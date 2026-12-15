@@ -1,7 +1,7 @@
 # DARK MOON — règles de génération de la carte
 
-> Révision 1 · 2026-12-15 · tenu par la conversation « build ». Une ligne par règle, avec les mots de Thomas.
-> Script de référence : `art/carte_v4.py` du dépôt (les versions précédentes sont gardées).
+> Révision 2 · 2026-12-15 · tenu par la conversation « build ». Une ligne par règle, avec les mots de Thomas.
+> Script de référence : `art/carte_v5.py` du dépôt (les versions précédentes sont gardées).
 > Statuts : DÉCIDÉ · PROPOSÉ · REFUSÉ · À VALIDER.
 
 ## 1. Format et forme
@@ -25,8 +25,9 @@
 |---|---|---|---|
 | Pré | DÉCIDÉ | 34 % | Herbe, fleurs rares, quelques arbres isolés. |
 | Bois | DÉCIDÉ | 30 % | Couvert d'arbres. |
-| Montagne | DÉCIDÉ | 20 % | Pics nettement plus grands que les arbres, plus hauts au cœur de la région, neige sur les grands ; pas gigantesques. |
-| Lac | DÉCIDÉ | 10 % | Un lac au milieu d'un sol de pré, roseaux sur la rive ; jamais au bord de l'île. |
+| Plateau rocheux | PROPOSÉ (relief par défaut) | 20 % | Sommet plat, falaise visible au sud, ombre portée, deux étages si la case est grande, rares arbres sur le dessus. Thomas : « À la place des montagnes, que penses-tu de plateaux rocheux ». |
+| Montagne | OPTION gardée | (20 %) | Pics plus grands que les arbres, plus hauts au cœur de la région. « Garde les options de côté » : `carte_v5.py <identité> montagnes`. |
+| Lac | DÉCIDÉ | 10 % | Le lac occupe toute sa case (rive fine), roseaux autour ; jamais au bord de l'île. |
 | Landes maudites | DÉCIDÉ | 6 % | Bruyère violette, arbres morts, pierres levées. « Raréfie les zones maudites. » |
 | Marais | REFUSÉ | — | « Retire marécage. » |
 | Répartition | DÉCIDÉ | — | Tirage au hasard selon les parts. « On peut avoir des zones identiques collées. » |
@@ -35,7 +36,7 @@
 | Paire | Statut | Transition |
 |---|---|---|
 | Pré ↔ Bois | DÉCIDÉ | Lisière : les arbres se raréfient dans le pré, sol plus sombre. |
-| Pré ↔ Montagne | DÉCIDÉ | Piémont : éboulis et rochers dans le pré. |
+| Pré ↔ Plateau / Montagne | DÉCIDÉ | Piémont : éboulis et rochers dans le pré. |
 | Bois / Pré ↔ Montagne | DÉCIDÉ | « Des arbres au bas des montagnes. » |
 | Tout ↔ Landes maudites | DÉCIDÉ | La souillure déborde : herbe flétrie, teinte violette sur une bande plus large. |
 | Tout ↔ Lac | DÉCIDÉ | Rive plus sombre, roseaux, eau plus claire près du bord. |
@@ -46,8 +47,8 @@
 |---|---|---|
 | Fleuves | DÉCIDÉ | Un fleuve d'est en ouest, un affluent du nord vers le sud. |
 | Sur les frontières | DÉCIDÉ | « Les rivières doivent être à la frontière de plusieurs cases. » |
-| Lacs reliés | DÉCIDÉ | « Certains connectés aux rivières » : un chenal si la rivière passe à moins de 90 px. |
-| Ponts | DÉCIDÉ | Réguliers sur les fleuves, pas près de la côte. |
+| Lacs et rivières | DÉCIDÉ | « Certains connectés aux rivières ». Les rivières peuvent traverser un lac (elles y entrent et en sortent) ; plus de chenal artificiel. |
+| Ponts | DÉCIDÉ | Réguliers sur les fleuves, ni près de la côte ni à moins de 40 px d'un lac. Thomas : « lac / ponts n'est pas logique ». |
 
 ## 6. Hors carte pour l'instant
 | Élément | Statut | Détail |
