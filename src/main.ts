@@ -1,6 +1,6 @@
 /**
  * Point d'entrée de la démo : logo du studio au démarrage, puis un écran vide « Dark Moon ».
- * Format portrait, canevas plafonné à une densité de 2 (leçon de Cave Roller, socle §6).
+ * Format paysage, canevas plafonné à une densité de 2 (leçon de Cave Roller, socle §6).
  */
 import { newGame, type Game } from "./core/game";
 import { setLang, tr } from "./i18n/i18n";
@@ -40,7 +40,7 @@ function draw(): void {
   } else {
     // Une lune noire cerclée de pâle : simple repère, le vrai style se choisira sur planches.
     const cx = w / 2;
-    const cy = h * 0.38;
+    const cy = h * 0.36;
     const rad = Math.min(w, h) * 0.18;
     ctx.fillStyle = "#c9c3d6";
     ctx.beginPath();
@@ -53,10 +53,10 @@ function draw(): void {
     ctx.fillStyle = "#e6e0f0";
     ctx.textAlign = "center";
     ctx.font = "bold 34px Georgia, serif";
-    ctx.fillText(tr("Dark Moon"), cx, h * 0.62);
+    ctx.fillText(tr("Dark Moon"), cx, h * 0.72);
     ctx.fillStyle = "#8d86a0";
     ctx.font = "16px Georgia, serif";
-    ctx.fillText(tr("Le prototype arrive bientôt."), cx, h * 0.68);
+    ctx.fillText(tr("Le prototype arrive bientôt."), cx, h * 0.8);
   }
   requestAnimationFrame(draw);
 }
