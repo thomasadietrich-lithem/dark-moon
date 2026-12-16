@@ -7,6 +7,7 @@
 - Nouvel objectif : il apparaît en grand au centre, puis glisse à sa place en bas à gauche.
 - Atelier : 16 nouvelles pistes de picto Peur (R à AG) en plus des anciennes.
 - Pictos en couleur dans le bandeau des ressources (fil assets) ; la carte garde les pictos blancs Verre.
+- Famine : un « ! » rouge et une bulle au-dessus de la citadelle quand la nourriture ne suffira pas le mois suivant (toucher pour replier).
 - Roue crantée = menu de la partie : Reprendre, Paramètres (langue, météo, Retour), Recommencer, Quitter la partie.
 - Bouton Arbre (Royaume) plus grand ; jauge d'une faction faible plus transparente ; plus de picto par-dessus un bâtiment peint.
 

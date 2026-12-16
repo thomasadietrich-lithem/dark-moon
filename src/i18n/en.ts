@@ -290,4 +290,6 @@ export const EN: Record<string, string> = {
   "Partie": "Game",
   "Quitter la partie": "Quit game",
   "Retour": "Back",
+  "Famine": "Famine",
+  "Les habitants meurent de faim. La Peur va monter et la population mourra si l'on ne trouve pas vite de la nourriture.": "Your people are starving. Fear will rise and the population will die unless food is found soon.",
 };

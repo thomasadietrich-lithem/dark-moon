@@ -96,6 +96,11 @@ export class Jeu {
     return c;
   }
 
+  /** Famine : le mois prochain, la nourriture ne suffira pas (stock + production < consommation). */
+  famine(): boolean {
+    return this.stocks.nourriture + this.production().nourriture < this.consommation().nourriture;
+  }
+
   /** Un mois passe : production, consommation, manques (la faim tue et fait peur), stocks plafonnés. */
   private unMois(): void {
     const prod = this.production();

@@ -19,6 +19,7 @@ import { WidgetFactions } from "./ui/factions";
 import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu } from "./core/jeu";
 import { WidgetObjectif } from "./ui/objectif";
+import { AlerteFamine } from "./ui/alerte";
 import { dessinerJauge } from "./render/jauges";
 import { DEPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
@@ -51,6 +52,7 @@ let radial: MenuCirculaire | null = null;
 let factions: WidgetFactions | null = null;
 let ressources: BarreRessources | null = null;
 let objectif: WidgetObjectif | null = null;
+let alerte: AlerteFamine | null = null;
 let dejaSang = false;
 let dernierJour = horloge.jour;
 let centreAuDepart = false;
@@ -334,6 +336,11 @@ function draw(): void {
       factions.place(cam.rx + cam.rw - 30, haut + dh + 6, fs);
       factions.maj(jeu.influence);
     }
+    // famine : un « ! » et une bulle au-dessus de la citadelle (Thomas, 2026-12-16)
+    if (alerte && map.citadelle >= 0) {
+      const [ax, ay] = map.centreEcran(map.citadelle, cam);
+      alerte.maj(jeu.famine(), ax, ay - 34 * Math.min(2, cam.zoom), !menu?.ouvert);
+    }
     // annexion : retour à la mécanique précédente (Thomas, 2026-12-16) ; la frontière change d'un coup à la fin
     if (ressources) {
       const kb = Math.min(1, fs);
@@ -435,6 +442,7 @@ function startMap(): void {
   factions = new WidgetFactions();
   ressources = new BarreRessources(horloge, etatEco);
   objectif = new WidgetObjectif();
+  alerte = new AlerteFamine();
   bandeau = new Bandeau(horloge, {
     centrer: centrer,
     arbre: () => arbre?.basculer(cam.rx, cam.ry, cam.rw, cam.rh),
