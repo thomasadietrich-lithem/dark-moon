@@ -1,7 +1,7 @@
 # DARK MOON — règles de génération de la carte
 
-> Révision 3 · 2026-12-16 · tenu par la conversation « build ». Une ligne par règle, avec les mots de Thomas.
-> Script de référence : `art/carte_v6.py` du dépôt (les versions précédentes sont gardées).
+> Révision 4 · 2026-12-16 · tenu par la conversation « build ». Une ligne par règle, avec les mots de Thomas.
+> Script de référence : `art/carte_v7.py` du dépôt (les versions précédentes sont gardées).
 > Statuts : DÉCIDÉ · PROPOSÉ · REFUSÉ · À VALIDER.
 
 ## 1. Format et forme
@@ -9,7 +9,8 @@
 |---|---|---|
 | Paysage, 16/9 | DÉCIDÉ | « Passons en mode paysage » (2026-12-15). Planches à 1280 × 720. |
 | Île presque rectangulaire | DÉCIDÉ | « Exploite mieux la surface, pour un rendu plus rectangulaire ». Super-ellipse aux côtes irrégulières. |
-| Hors carte | À VALIDER | Trois propositions (2026-12-16) : mer de nuages, brume sombre (ténèbres), mer sombre avec bancs de brume. |
+| Hors carte | DÉCIDÉ | Nuages fins et réalistes (bruit déformé, bords effilochés, éclairés du nord-ouest, ombre portée au sol). Thomas, 2026-12-16 : « Les nuages sont trop épais, pas assez réalistes. Ils seront communs aux tuiles pas encore découvertes. » |
+| Cases non découvertes | DÉCIDÉ | Couvertes par les mêmes nuages que le hors-carte. |
 | Même graine, même carte | DÉCIDÉ (socle) | Tout le hasard part de la graine. |
 
 ## 2. Régions
@@ -35,10 +36,10 @@
 ## 4. Transitions entre paires de biomes
 | Paire | Statut | Transition |
 |---|---|---|
-| Pré ↔ Bois | DÉCIDÉ | Lisière : les arbres se raréfient dans le pré, sol plus sombre. |
-| Pré ↔ Plateau / Montagne | DÉCIDÉ | Piémont : éboulis et rochers dans le pré. |
+| Pré ↔ Bois | DÉCIDÉ | Lisière : les arbres se raréfient dans le pré, buissons, sol plus sombre. |
+| Pré ↔ Plateau / Montagne | DÉCIDÉ | Piémont : petits rochers ombrés dans le pré, parfois en groupes, et éboulis au pied des falaises (« petits rochers dans les plaines à proximité des montagnes »). |
 | Bois / Pré ↔ Montagne | DÉCIDÉ | « Des arbres au bas des montagnes. » |
-| Tout ↔ Landes maudites | DÉCIDÉ | La souillure déborde : herbe flétrie, teinte violette sur une bande plus large. |
+| Tout ↔ Landes maudites | DÉCIDÉ | La souillure déborde : herbe sèche, quelques arbres morts, teinte violette sur une bande plus large. |
 | Tout ↔ Lac | DÉCIDÉ | Rive plus sombre, roseaux, eau plus claire près du bord. |
 | Prés | DÉCIDÉ | « Quelques-uns [arbres] sur les prés. » |
 
@@ -48,8 +49,8 @@
 | Fleuves | DÉCIDÉ | Un fleuve d'est en ouest, un affluent du nord vers le sud. |
 | Sur les frontières | DÉCIDÉ | « Les rivières doivent être à la frontière de plusieurs cases. » |
 | Fleuves toujours visibles | DÉCIDÉ | « Les fleuves se retrouvent parfois absorbés par le design des tuiles » (2026-12-16) : l'eau est redessinée par-dessus le décor, avec un reflet clair au milieu. |
-| Lacs et rivières | DÉCIDÉ | « Certains connectés aux rivières ». Une rivière peut traverser la case d'un lac en passant par le lac ; plus de chenal artificiel. |
-| Ponts | DÉCIDÉ | Réguliers sur les fleuves, ni près de la côte, ni à moins de 40 px d'un lac, ni à moins de 60 px d'un autre pont. Thomas : « lac / ponts n'est pas logique ». |
+| Lacs et rivières | DÉCIDÉ | « Certains connectés aux rivières ». Une rivière entre dans la case d'un lac et s'arrête à sa rive ; elle n'est jamais dessinée à travers le lac (Thomas : « Les fleuves traversent les lacs »). |
+| Ponts | DÉCIDÉ | En pierre : tablier pavé, parapets à bornes, culées sur les rives, ombre sur l'eau (« Améliore un peu les ponts »). Réguliers sur les fleuves, ni près de la côte, ni à moins de 40 px d'un lac, ni à moins de 60 px d'un autre pont. Thomas : « lac / ponts n'est pas logique ». |
 
 ## 6. Hors carte pour l'instant
 | Élément | Statut | Détail |
