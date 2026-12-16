@@ -117,6 +117,7 @@ export class Camera {
 
   /** Zoom amorti : fixe la cible, l'image y glisse en douceur (le point sous le pointeur reste en place). */
   zoomTo(z: number, sx: number, sy: number): void {
+    this.cible = null;
     this.tz = Math.min(4, Math.max(MIN_ZOOM, z));
     const [mx, my] = this.toMap(sx, sy);
     this.anchor = { mx, my, sx, sy };
@@ -124,6 +125,16 @@ export class Camera {
 
   zoomBy(f: number): void {
     this.zoomTo(this.tz * f, this.rx + this.rw / 2, this.ry + this.rh / 2);
+  }
+
+  private cible: { x: number; y: number } | null = null;
+
+  /** Centre la vue sur un point de la carte, au zoom donné, en glissant (bouton de centrage). */
+  focus(x: number, y: number, z: number): void {
+    this.tz = Math.min(4, Math.max(MIN_ZOOM, z));
+    this.anchor = null;
+    this.cible = { x, y };
+    this.fling = { x: 0, y: 0 };
   }
 
   /** Vue entière : zoom 1, carte recentrée, en glissant. */
@@ -145,7 +156,15 @@ export class Camera {
         this.cy = this.anchor.my - (this.anchor.sy - this.ry - this.rh / 2) / this.k;
       }
       this.clamp();
+      if (this.cible) this.clamp();
     } else this.anchor = null;
+    if (this.cible) {
+      const a = 1 - Math.exp(-dt * 6);
+      this.cx += (this.cible.x - this.cx) * a;
+      this.cy += (this.cible.y - this.cy) * a;
+      this.clamp();
+      if (Math.hypot(this.cible.x - this.cx, this.cible.y - this.cy) < 0.5 && Math.abs(this.zoom - this.tz) < 0.001) this.cible = null;
+    }
     if (Math.hypot(this.fling.x, this.fling.y) > 2) {
       this.cx += this.fling.x * dt;
       this.cy += this.fling.y * dt;
@@ -162,6 +181,7 @@ export class Camera {
   }
 
   pan(dx: number, dy: number): void {
+    this.cible = null;
     this.cx -= dx / this.k;
     this.cy -= dy / this.k;
     this.clamp();

@@ -3,6 +3,9 @@
  * Logique pure (aucun dessin) : la carte et la frise lisent ces valeurs. Le jour est un nombre à virgule (0 = 1er janvier).
  */
 export const JOURS_AN = 360;
+/** Une partie dure 4 années (Thomas, 2026-12-16). Le jour de l'horloge compte depuis le début de la partie. */
+export const ANNEES = 4;
+export const JOURS_PARTIE = JOURS_AN * ANNEES;
 export const JOURS_MOIS = 30;
 export const CYCLE_LUNE = 29.53;
 /** Jour de la première pleine lune de l'année. */
@@ -55,28 +58,38 @@ export function poids(j: number): Record<Saison, number> {
   return p;
 }
 
-/** Jours de pleine lune dans l'année (entre 0 et 360). */
-export function pleinesLunes(): number[] {
+/** Année de la partie (0 à 3) du jour j (compté depuis le début de la partie). */
+export function anneeDu(j: number): number {
+  return Math.min(ANNEES - 1, Math.max(0, Math.floor(j / JOURS_AN)));
+}
+
+/** Jours de pleine lune dans l'année a de la partie (entre 0 et 360, comptés depuis le début de cette année). */
+export function pleinesLunes(a = 0): number[] {
   const out: number[] = [];
-  for (let d = PREMIERE_LUNE; d < JOURS_AN; d += CYCLE_LUNE) out.push(d);
+  const k0 = Math.ceil((a * JOURS_AN - PREMIERE_LUNE) / CYCLE_LUNE);
+  for (let k = Math.max(0, k0); PREMIERE_LUNE + k * CYCLE_LUNE < (a + 1) * JOURS_AN; k++) out.push(PREMIERE_LUNE + k * CYCLE_LUNE - a * JOURS_AN);
   return out;
 }
 
 /**
- * Lunes de sang : une par saison, la pleine lune la plus proche du milieu de la saison (Thomas, 2026-12-16 :
- * « des lunes normales, et une fois par saison une lune de sang »).
+ * Lunes de sang de l'année a (Thomas, 2026-12-16) : « Année 1, une lune de sang à la fin de l'année ; année 2, 2 ;
+ * année 3, 3 ; année 4, 4. » Elles sont réparties dans l'année, la dernière étant toujours la dernière pleine lune.
  */
-export function lunesDeSang(): number[] {
-  const milieux = [15, 105, 195, 285];
-  const lunes = pleinesLunes();
-  return milieux.map((m) => lunes.reduce((best, d) => (Math.abs(d - m) < Math.abs(best - m) ? d : best), lunes[0]));
+export function lunesDeSang(a = 0): number[] {
+  const lunes = pleinesLunes(a);
+  const n = Math.min(lunes.length, a + 1);
+  const out: number[] = [];
+  for (let k = 1; k <= n; k++) out.push(lunes[Math.round((k * lunes.length) / n) - 1]);
+  return out;
 }
 
-/** La pleine lune la plus proche du jour j est-elle une lune de sang ? */
+/** La pleine lune la plus proche du jour j (compté depuis le début de la partie) est-elle une lune de sang ? */
 export function estLuneDeSang(j: number): boolean {
-  const k = Math.round((norm(j) - PREMIERE_LUNE) / CYCLE_LUNE);
+  const k = Math.round((j - PREMIERE_LUNE) / CYCLE_LUNE);
   const d = PREMIERE_LUNE + k * CYCLE_LUNE;
-  return lunesDeSang().some((s) => Math.abs(norm(d) - s) < 0.5);
+  const a = Math.floor(d / JOURS_AN);
+  if (a < 0 || a >= ANNEES) return false;
+  return lunesDeSang(a).some((s) => Math.abs(d - a * JOURS_AN - s) < 0.5);
 }
 
 /** Jours avant la prochaine pleine lune. */
@@ -109,34 +122,47 @@ export function moisDu(j: number): number {
 }
 
 /** Le temps qui passe : vitesse en jours par seconde, avance rapide vers un jour visé (changement de saison animé). */
+export const VITESSE_X1 = 1.5;
+export const VITESSES = [VITESSE_X1, VITESSE_X1 * 2, VITESSE_X1 * 3];
+
+/** Le jour suivant (après j) où le jour de l'année vaut d. */
+function prochain(j: number, d: number): number {
+  return j + norm(d - j) + (norm(d - j) < 0.01 ? JOURS_AN : 0);
+}
+
 export class Horloge {
   jour = 165;
-  /** Jours par seconde. ×1 = 0,5 jour par seconde, ×2 = 1, ×3 = 1,5 (Thomas, 2026-12-16). */
-  vitesse = 0.5;
+  /** Jours par seconde. ×1 = 1,5 jour par seconde : 4 années en 20 minutes environ, ralentis de pleine lune compris. */
+  vitesse = VITESSE_X1;
   enPause = false;
   private cible: number | null = null;
 
   avance(dt: number): void {
     if (this.cible !== null) {
-      const reste = norm(this.cible - this.jour);
+      const reste = this.cible - this.jour;
       const pas = Math.min(reste, Math.max(8, reste * 1.5) * dt);
-      this.jour = norm(this.jour + pas);
+      this.jour += pas;
       if (reste - pas < 0.01) this.cible = null;
+      if (this.jour >= JOURS_PARTIE) {
+        this.jour -= JOURS_PARTIE;
+        if (this.cible !== null) this.cible -= JOURS_PARTIE;
+      }
       return;
     }
     // le temps ralentit autour de la pleine lune (jusqu'à quatre fois plus lent au cœur de la nuit)
-    if (!this.enPause) this.jour = norm(this.jour + this.vitesse * dt * (1 - 0.75 * nuitDeLune(this.jour)));
+    // après 4 années, la démo recommence à la première (la fin de partie viendra plus tard)
+    if (!this.enPause) this.jour = (this.jour + this.vitesse * dt * (1 - 0.75 * nuitDeLune(this.jour))) % JOURS_PARTIE;
   }
 
   /** Aller (en avance rapide, donc avec les transitions) au milieu d'une saison. */
   allerA(s: Saison): void {
-    this.cible = norm(DEBUT_SAISON[s] + 45);
+    this.cible = prochain(this.jour, DEBUT_SAISON[s] + 45);
   }
 
   /** Aller à la prochaine pleine lune. */
   allerAPleineLune(): void {
     const k = Math.ceil((this.jour + 1 - PREMIERE_LUNE) / CYCLE_LUNE);
-    this.cible = norm(PREMIERE_LUNE + k * CYCLE_LUNE);
+    this.cible = PREMIERE_LUNE + k * CYCLE_LUNE;
   }
 
   get avanceRapide(): boolean {

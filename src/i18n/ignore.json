@@ -1,1 +1,19 @@
-["bold 34px Georgia, serif", "16px Georgia, serif", "{0}px Georgia, serif", "atl ferme", "Escape"]
+[
+ "bold 34px Georgia, serif",
+ "16px Georgia, serif",
+ "{0}px Georgia, serif",
+ "atl ferme",
+ "Escape",
+ "M{0},{1} Q{2},{3} {4},{5}",
+ "M{0},{1} C{2},{3} {4},{5} {6},{7}",
+ "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"6.5\"/><circle cx=\"12\" cy=\"12\" r=\"1.8\" fill=\"currentColor\"/><path d=\"M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4\"/></svg>",
+ "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"4.5\" r=\"2.4\"/><circle cx=\"5\" cy=\"19.5\" r=\"2.4\"/><circle cx=\"12\" cy=\"19.5\" r=\"2.4\"/><circle cx=\"19\" cy=\"19.5\" r=\"2.4\"/><path d=\"M12 7v10M12 11.5H5.8a.8.8 0 0 0-.8.8V17M12 11.5h6.2a.8.8 0 0 1 .8.8V17\"/></svg>",
+ "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M10.3 2.8h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.6.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6-2.6-.5v-3.4l2.6-.5.7-1.6-1.5-2.2 2.4-2.4 2.2 1.5 1.6-.7z\"/><circle cx=\"12\" cy=\"12\" r=\"3.2\"/></svg>",
+ "wid ic",
+ "DARK MOON",
+ "LTH Studio",
+ "Dark Moon · {0} {1} · LTH Studio",
+ "Français",
+ "English",
+ "tps wid"
+]

@@ -60,12 +60,15 @@ test("nuit de pleine lune : au cœur de la pleine lune, pas entre deux", () => {
   assert.ok(ecartPleineLune(h.jour) < 0.05);
 });
 
-test("une lune de sang par saison, et le temps ralentit à la pleine lune", () => {
-  const ls = lunesDeSang();
-  assert.equal(new Set(ls).size, 4);
-  assert.equal(new Set(ls.map((d) => saisonDu(d))).size, 4);
-  for (const d of ls) assert.ok(estLuneDeSang(d));
-  assert.equal(pleinesLunes().filter((d) => estLuneDeSang(d)).length, 4);
+test("lunes de sang : 1 la première année (la dernière pleine lune), puis 2, 3 et 4 ; le temps ralentit à la pleine lune", () => {
+  for (let a = 0; a < 4; a++) {
+    const ls = lunesDeSang(a);
+    assert.equal(ls.length, a + 1, `année ${a + 1}`);
+    const pl = pleinesLunes(a);
+    assert.equal(ls[ls.length - 1], pl[pl.length - 1]);
+    for (const d of ls) assert.ok(estLuneDeSang(d + a * 360));
+    assert.equal(pl.filter((d) => estLuneDeSang(d + a * 360)).length, a + 1);
+  }
   const h = new Horloge();
   h.jour = 85;
   h.avance(1);
@@ -74,4 +77,17 @@ test("une lune de sang par saison, et le temps ralentit à la pleine lune", () =
   const j0 = h.jour;
   h.avance(1);
   assert.ok(h.jour - j0 < loin * 0.5);
+});
+
+test("4 années durent environ 20 minutes à ×1", () => {
+  const h = new Horloge();
+  h.jour = 0;
+  let t = 0;
+  while (t < 3600) {
+    const avant = h.jour;
+    h.avance(0.1);
+    t += 0.1;
+    if (h.jour < avant) break;
+  }
+  assert.ok(t > 18 * 60 && t < 22 * 60, `${(t / 60).toFixed(1)} min`);
 });

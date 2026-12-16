@@ -21,16 +21,17 @@ export class Ambiance {
     g.clip();
     // lueur rougeoyante du bas
     const breath = 0.85 + 0.15 * Math.sin(t * 0.9);
-    const hh = rh * (sang ? 0.55 : 0.4);
+    // v0.0.9 : les pleines lunes blanches ont aussi leur lueur et leurs feux follets, en pâle et froid
+    const hh = rh * (sang ? 0.55 : 0.5);
     const grad = g.createLinearGradient(0, ry + rh, 0, ry + rh - hh);
-    grad.addColorStop(0, sang ? `rgba(200,30,20,${(0.5 * n * breath).toFixed(3)})` : `rgba(190,70,30,${(0.36 * n * breath).toFixed(3)})`);
-    grad.addColorStop(1, "rgba(120,20,10,0)");
+    grad.addColorStop(0, sang ? `rgba(200,30,20,${(0.5 * n * breath).toFixed(3)})` : `rgba(120,140,210,${(0.42 * n * breath).toFixed(3)})`);
+    grad.addColorStop(1, sang ? "rgba(120,20,10,0)" : "rgba(60,70,140,0)");
     g.globalCompositeOperation = "screen";
     g.fillStyle = grad;
     g.fillRect(rx, ry + rh - hh, rw, hh);
     // feux follets
     const k = rw / 1280;
-    this.acc += n * (sang ? 7 : 3.5) * dt;
+    this.acc += n * (sang ? 7 : 6) * dt;
     while (this.acc >= 1 && this.wisps.length < 60) {
       this.acc -= 1;
       const max = 4 + this.rng.next() * 4;
@@ -47,9 +48,9 @@ export class Ambiance {
       const a = Math.max(0, fade * flick * Math.max(n, 0.3));
       const r = w.size * 4;
       const wg = g.createRadialGradient(w.x, w.y, 0, w.x, w.y, r);
-      wg.addColorStop(0, sang ? `rgba(255,150,120,${a.toFixed(3)})` : `rgba(255,200,130,${a.toFixed(3)})`);
-      wg.addColorStop(0.25, sang ? `rgba(230,50,30,${(a * 0.7).toFixed(3)})` : `rgba(230,110,40,${(a * 0.6).toFixed(3)})`);
-      wg.addColorStop(1, "rgba(120,20,10,0)");
+      wg.addColorStop(0, sang ? `rgba(255,150,120,${a.toFixed(3)})` : `rgba(235,244,255,${a.toFixed(3)})`);
+      wg.addColorStop(0.25, sang ? `rgba(230,50,30,${(a * 0.7).toFixed(3)})` : `rgba(140,170,255,${(a * 0.65).toFixed(3)})`);
+      wg.addColorStop(1, sang ? "rgba(120,20,10,0)" : "rgba(60,80,180,0)");
       g.fillStyle = wg;
       g.beginPath();
       g.arc(w.x, w.y, r, 0, Math.PI * 2);

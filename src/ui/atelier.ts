@@ -5,14 +5,16 @@
  * voisine d'une case découverte, on sélectionne une case visible.
  */
 import { tr } from "../i18n/i18n";
+import { STATUTS, STATUT_NOM, type Statut } from "../data/carte";
 import type { AnimatedMap, Options } from "../render/carte";
 import type { Camera } from "./camera";
 import { SAISONS, SAISON_NOM, type Horloge } from "../core/calendrier";
 
-export type Mode = "selection" | "explorer" | "jeu";
+export type Mode = "selection" | "explorer" | "jeu" | "statut";
 
 export class Atelier {
   mode: Mode = "selection";
+  private pinceau: Statut | null = "possede";
   private root = document.createElement("div");
 
   constructor(private map: AnimatedMap, private cam: Camera, private horloge: Horloge) {
@@ -58,6 +60,21 @@ export class Atelier {
     modeBtns[1].classList.add("on");
     this.btn(carte, "Tout révéler", () => this.map.setAllHidden(false));
     this.btn(carte, "Tout cacher", () => this.map.setAllHidden(true));
+
+    // Statuts : choisir un pinceau, puis toucher une case découverte pour lui donner ce statut
+    const stat = this.group(bar, "Statut des cases");
+    const pins: [Statut | null, string][] = [[null, "Explorée"], ...STATUTS.map((k) => [k, STATUT_NOM[k]] as [Statut, string])];
+    const pinBtns: HTMLButtonElement[] = [];
+    pins.forEach(([k, label], i) => {
+      const b = this.btn(stat, label, () => {
+        this.mode = "statut";
+        this.pinceau = k;
+        modeBtns.forEach((x) => x.classList.remove("on"));
+        pinBtns.forEach((x, j) => x.classList.toggle("on", j === i));
+      });
+      pinBtns.push(b);
+    });
+    for (const b of modeBtns) b.addEventListener("click", () => pinBtns.forEach((x) => x.classList.remove("on")));
 
     // Temps : aller à une saison ou à la prochaine pleine lune (en avance rapide, donc avec les transitions)
     const saisons = this.group(bar, "Temps");
@@ -109,7 +126,9 @@ export class Atelier {
   tap(mx: number, my: number): void {
     const id = this.map.regionAt(mx, my);
     if (id === null) return;
-    if (this.mode === "explorer") {
+    if (this.mode === "statut") {
+      if (!this.map.hidden.has(id)) this.map.setStatut(id, this.pinceau);
+    } else if (this.mode === "explorer") {
       if (!this.map.hidden.has(id)) this.map.setHidden(id, true);
       else if (this.map.explorable(id)) this.map.setHidden(id, false);
     } else {

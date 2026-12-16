@@ -1,5 +1,5 @@
 /**
- * Carte animée (prototype visuel). Calques venant de art/carte_v13.py : sol 2560 × 1440 (un par saison), eau, glace,
+ * Carte animée (prototype visuel). Calques venant de art/carte_v14.py : sol 2560 × 1440 (un par saison), eau, glace,
  * régions, texture et bruit des nuages. Coordonnées de carte : 1280 × 720.
  * Saisons fondues l'une dans l'autre ; la neige arrive et fond par plaques (masque de bruit), pas d'un bloc.
  * Profondeur : au déplacement, sol, nuages, voiles et oiseaux glissent à des vitesses différentes.
@@ -10,10 +10,10 @@ import { Rng } from "../core/rng";
 import { Fog } from "./brouillard";
 import { FogFx } from "./brouillard_fx";
 import { Camera, MW, MH } from "../ui/camera";
-import { BIOME_NOM, RESSOURCE_NOM, RIEN, type Fiche } from "../data/carte";
+import { BIOME_NOM, RESSOURCE_NOM, type Fiche, type Statut, STATUT_COULEUR } from "../data/carte";
 import { tr } from "../i18n/i18n";
 import { SAISONS, type Saison } from "../core/calendrier";
-import { picto, pictoCercle } from "./pictos";
+import { picto, ALPHA_CHOISI } from "./pictos";
 import { Meteo } from "./meteo";
 
 declare const __SOLS__: Record<Saison, string>;
@@ -50,6 +50,10 @@ export class AnimatedMap {
   readonly fiches: Fiche[] = __FICHES__;
   hidden = new Set<number>(this.fiches.filter((f) => f.cachee).map((f) => f.id));
   selected: number | null = null;
+  /** Statut des cases découvertes (sans statut = explorée ; cachée = non explorée). */
+  statuts = new Map<number, Statut>();
+  private statutLayers = new Map<string, { c: HTMLCanvasElement[]; x0: number; y0: number }>();
+  private bounds: { x0: number; y0: number; x1: number; y1: number }[] = [];
   options: Options = { pictos: true, oiseaux: true, voiles: true, eclaircies: true, meteo: true, profondeur: true, brouillardVivant: true };
   /** Poids des saisons et nuit de pleine lune (0 à 1), donnés à chaque image par le calendrier. */
   poids: Record<Saison, number> = { printemps: 0, ete: 1, automne: 0, hiver: 0 };
@@ -93,6 +97,26 @@ export class AnimatedMap {
     g.drawImage(regions, 0, 0);
     const rd = g.getImageData(0, 0, MW, MH).data;
     for (let i = 0; i < MW * MH; i++) this.ids[i] = rd[i * 4];
+    this.bounds = this.fiches.map(() => ({ x0: MW, y0: MH, x1: 0, y1: 0 }));
+    for (let y = 0; y < MH; y++) {
+      for (let x = 0; x < MW; x++) {
+        const v = this.ids[y * MW + x];
+        if (!v) continue;
+        const b = this.bounds[v - 1];
+        if (x < b.x0) b.x0 = x;
+        if (x > b.x1) b.x1 = x;
+        if (y < b.y0) b.y0 = y;
+        if (y > b.y1) b.y1 = y;
+      }
+    }
+    // la colonie de départ est possédée : la case découverte la plus centrale
+    const vis = this.fiches.filter((f) => !f.cachee);
+    if (vis.length) {
+      const mx = vis.reduce((a, f) => a + f.x, 0) / vis.length;
+      const my = vis.reduce((a, f) => a + f.y, 0) / vis.length;
+      const dep = vis.reduce((a, f) => (Math.hypot(f.x - mx, f.y - my) < Math.hypot(a.x - mx, a.y - my) ? f : a));
+      this.statuts.set(dep.id, "possede");
+    }
     // voisinage des régions (pour n'explorer que les cases qui touchent une case découverte)
     this.neighbors = this.fiches.map(() => new Set<number>());
     for (let y = 0; y < MH - 1; y++) {
@@ -180,33 +204,17 @@ export class AnimatedMap {
     this.fx.refresh(front, this.ids);
   }
 
-  /** Sélection : lueur dorée douce sur le bord intérieur de la case, trait fin au bord, pas de voile. */
-  select(id: number | null): void {
-    this.selected = id;
-    const g = this.selLayer.getContext("2d")!;
-    g.clearRect(0, 0, MW, MH);
-    if (id === null) return;
+  /** Distance au bord, à l'intérieur de la case (en pixels, jusqu'à R), sur le rectangle qui l'entoure. */
+  private edgeDist(id: number, R: number): { x0: number; y0: number; w: number; h: number; dist: Float32Array } {
     const v = id + 1;
-    let x0 = MW;
-    let y0 = MH;
-    let x1 = 0;
-    let y1 = 0;
-    for (let y = 0; y < MH; y++) {
-      for (let x = 0; x < MW; x++) {
-        if (this.ids[y * MW + x] !== v) continue;
-        if (x < x0) x0 = x;
-        if (x > x1) x1 = x;
-        if (y < y0) y0 = y;
-        if (y > y1) y1 = y;
-      }
-    }
-    const R = 12;
-    const w = x1 - x0 + 1;
-    const h = y1 - y0 + 1;
+    const bb = this.bounds[id];
+    const x0 = bb.x0, y0 = bb.y0;
+    const w = bb.x1 - x0 + 1;
+    const h = bb.y1 - y0 + 1;
     const dist = new Float32Array(w * h).fill(R + 1);
     const q: number[] = [];
-    for (let y = y0; y <= y1; y++) {
-      for (let x = x0; x <= x1; x++) {
+    for (let y = y0; y <= bb.y1; y++) {
+      for (let x = x0; x <= bb.x1; x++) {
         const i = y * MW + x;
         if (this.ids[i] !== v) continue;
         if (x === 0 || y === 0 || x === MW - 1 || y === MH - 1 || this.ids[i - 1] !== v || this.ids[i + 1] !== v || this.ids[i - MW] !== v || this.ids[i + MW] !== v) {
@@ -232,17 +240,86 @@ export class AnimatedMap {
         }
       }
     }
+    return { x0, y0, w, h, dist };
+  }
+
+  /** Sélection : frontière épaisse et lumineuse, lueur dorée douce vers l'intérieur, pas de cercle (v0.0.9). */
+  select(id: number | null): void {
+    this.selected = id;
+    const g = this.selLayer.getContext("2d")!;
+    g.clearRect(0, 0, MW, MH);
+    if (id === null || !this.bounds.length) return;
+    const R = 14;
+    const { x0, y0, w, h, dist } = this.edgeDist(id, R);
     const img = g.createImageData(w, h);
     for (let i = 0; i < w * h; i++) {
       const d = dist[i];
       if (d > R) continue;
-      const a = d === 0 ? 0.95 : Math.pow(1 - d / R, 2.2) * 0.42;
+      const a = d <= 2 ? 1 : Math.pow(1 - (d - 2) / (R - 2), 2.2) * 0.45;
       img.data[i * 4] = 255;
-      img.data[i * 4 + 1] = d === 0 ? 226 : 214;
-      img.data[i * 4 + 2] = d === 0 ? 150 : 120;
+      img.data[i * 4 + 1] = d <= 2 ? 230 : 214;
+      img.data[i * 4 + 2] = d <= 2 ? 160 : 120;
       img.data[i * 4 + 3] = Math.round(a * 255);
     }
     g.putImageData(img, x0, y0);
+  }
+
+  /** Change le statut d'une case découverte (null = simplement explorée). */
+  setStatut(id: number, st: Statut | null): void {
+    if (st) this.statuts.set(id, st);
+    else this.statuts.delete(id);
+  }
+
+  /** Calque d'un statut : bord coloré et lueur intérieure ; pour les statuts « en cours », 4 temps de pointillés qui tournent. */
+  private statutLayer(id: number, st: Statut): { c: HTMLCanvasElement[]; x0: number; y0: number } {
+    const key = `${id}|${st}`;
+    const got = this.statutLayers.get(key);
+    if (got) return got;
+    const R = 12;
+    const { x0, y0, w, h, dist } = this.edgeDist(id, R);
+    const [r, gg, b] = STATUT_COULEUR[st];
+    const enCours = st === "conquete" || st === "corruption";
+    const f = this.fiches[id];
+    const cs: HTMLCanvasElement[] = [];
+    for (let ph = 0; ph < (enCours ? 4 : 1); ph++) {
+      const c = canvas(w, h);
+      const g = c.getContext("2d")!;
+      const img = g.createImageData(w, h);
+      for (let i = 0; i < w * h; i++) {
+        const d = dist[i];
+        if (d > R) {
+          if (st === "corrompu") {
+            img.data[i * 4] = r; img.data[i * 4 + 1] = gg; img.data[i * 4 + 2] = b; img.data[i * 4 + 3] = 26;
+          }
+          continue;
+        }
+        let a = d <= 1.5 ? 0.95 : Math.pow(1 - d / R, 2) * 0.5;
+        if (st === "corrompu") a = Math.max(a, 0.1);
+        if (enCours && d <= 2.5) {
+          const px = (i % w) + x0, py = Math.floor(i / w) + y0;
+          const ang = Math.atan2(py - f.y, px - f.x);
+          a *= 0.5 + 0.5 * Math.sin(ang * 18 - (ph * Math.PI) / 2) > 0.45 ? 1 : 0.15;
+        }
+        img.data[i * 4] = r; img.data[i * 4 + 1] = gg; img.data[i * 4 + 2] = b;
+        img.data[i * 4 + 3] = Math.round(a * 255);
+      }
+      g.putImageData(img, 0, 0);
+      cs.push(c);
+    }
+    const out = { c: cs, x0, y0 };
+    this.statutLayers.set(key, out);
+    return out;
+  }
+
+  /** Rectangle (en coordonnées carte) des cases découvertes, pour le bouton de centrage. */
+  zoneDecouverte(): { x0: number; y0: number; x1: number; y1: number } | null {
+    let z: { x0: number; y0: number; x1: number; y1: number } | null = null;
+    for (const f of this.fiches) {
+      if (this.hidden.has(f.id) || !this.bounds[f.id]) continue;
+      const b = this.bounds[f.id];
+      z = z ? { x0: Math.min(z.x0, b.x0), y0: Math.min(z.y0, b.y0), x1: Math.max(z.x1, b.x1), y1: Math.max(z.y1, b.y1) } : { ...b };
+    }
+    return z;
   }
 
   private makeVeil(x: number): Veil {
@@ -473,24 +550,48 @@ export class AnimatedMap {
 
     // sélection et pictos (taille constante à l'écran), calés sur le sol
     g.translate(gx, gy);
+    for (const [id, st] of this.statuts) {
+      if (this.hidden.has(id)) continue;
+      const L = this.statutLayer(id, st);
+      let a = 1;
+      if (st === "possede") a = 0.6 + 0.25 * Math.sin(t * 1.8);
+      else if (st === "corrompu") a = 0.7 + 0.3 * Math.sin(t * 2.6);
+      if (L.c.length > 1) {
+        // pointillés qui tournent : fondu entre deux temps voisins
+        const ph = (t * (st === "corruption" ? 1.6 : 2.4)) % 4;
+        const k = Math.floor(ph);
+        g.globalAlpha = a * (1 - (ph - k));
+        g.drawImage(L.c[k], L.x0, L.y0);
+        g.globalAlpha = a * (ph - k);
+        g.drawImage(L.c[(k + 1) % 4], L.x0, L.y0);
+      } else {
+        g.globalAlpha = a;
+        g.drawImage(L.c[0], L.x0, L.y0);
+      }
+    }
+    g.globalAlpha = 1;
     g.drawImage(this.selLayer, 0, 0);
     const px = 1 / cam.k;
+    // pictos plus petits en vue d'ensemble, à leur taille pleine une fois zoomé
+    const tz = Math.min(1, Math.max(0, (cam.zoom - 1) / 1.2));
+    const sp = 8 + 6 * tz;
     if (this.options.pictos) {
       for (const f of this.fiches) {
         if (f.id === this.selected) continue;
         if (this.hidden.has(f.id)) {
           // boussole sur les cases cachées qu'on peut explorer
-          if (this.explorable(f.id) && this.hidden.size < this.fiches.length) picto(g, "boussole", f.x, f.y, 12 * px);
+          if (this.explorable(f.id) && this.hidden.size < this.fiches.length) picto(g, "boussole", f.x, f.y, (sp - 1) * px);
           continue;
         }
-        if (f.ressource) picto(g, f.ressource, f.x, f.y, 14 * px);
+        if (f.ressource) picto(g, f.ressource, f.x, f.y, sp * px);
       }
     }
     if (this.selected !== null) {
       const f = this.fiches[this.selected];
-      const r = 26 * px;
-      pictoCercle(g, this.hidden.has(f.id) ? "boussole" : f.ressource, f.x, f.y, r, px);
-      const label = this.hidden.has(f.id) ? tr("Terre inconnue") : `${tr(BIOME_NOM[f.biome])} · ${tr(f.ressource ? RESSOURCE_NOM[f.ressource] : RIEN)}`;
+      const r = 22 * px;
+      // sans cercle : le picto agrandi, en blanc plein ; une case sans ressource montre un sac barré
+      picto(g, this.hidden.has(f.id) ? "boussole" : (f.ressource ?? "aucune"), f.x, f.y, r * 0.8, ALPHA_CHOISI);
+      const label = this.hidden.has(f.id) ? tr("Terre inconnue") : f.ressource ? `${tr(BIOME_NOM[f.biome])} · ${tr(RESSOURCE_NOM[f.ressource])}` : tr(BIOME_NOM[f.biome]);
       g.font = `${13 * px}px Georgia, serif`;
       g.textAlign = "center";
       g.textBaseline = "alphabetic";

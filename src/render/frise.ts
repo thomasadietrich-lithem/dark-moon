@@ -2,7 +2,7 @@
  * Frise du temps, en haut à droite : les douze mois, la saison de chacun (picto et couleur), les pleines lunes,
  * et un curseur sur le jour en cours. Dessinée en pixels d'écran, par-dessus la carte.
  */
-import { JOURS_AN, MOIS, estLuneDeSang, joursAvantPleineLune, SAISON_NOM, moisDu, phaseLune, pleinesLunes, saisonDu, type Saison } from "../core/calendrier";
+import { JOURS_AN, MOIS, anneeDu, lunesDeSang, norm, estLuneDeSang, joursAvantPleineLune, moisDu, phaseLune, pleinesLunes, saisonDu, type Saison } from "../core/calendrier";
 import { tr } from "../i18n/i18n";
 
 const COUL: Record<Saison, string> = { printemps: "rgba(120,190,110,0.5)", ete: "rgba(230,190,80,0.5)", automne: "rgba(214,110,50,0.55)", hiver: "rgba(150,180,230,0.5)" };
@@ -91,7 +91,9 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
   const pad = 10 * scale;
   const bx = x0 + pad;
   const bw = w - pad * 2;
-  const xd = (d: number) => bx + (d / JOURS_AN) * bw;
+  const xd = (d: number) => bx + (norm(d) / JOURS_AN) * bw;
+  const an = anneeDu(jour);
+  const sangs = lunesDeSang(an);
   g.save();
   g.fillStyle = "rgba(14,12,24,0.74)";
   g.strokeStyle = "rgba(255,214,120,0.35)";
@@ -134,12 +136,13 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
   g.lineTo(bx + bw, ly);
   g.stroke();
   // pleines lunes seulement (lisibles) ; la lune de sang de chaque saison en rouge, avec un halo
-  for (const d of pleinesLunes()) {
-    const sang = estLuneDeSang(d);
-    if (sang) {
+  for (const d of pleinesLunes(an)) {
+    const sang = sangs.some((x) => Math.abs(x - d) < 0.5);
+    {
+      // halo : rouge pour la lune de sang, pâle pour les pleines lunes blanches
       const hg = g.createRadialGradient(xd(d), ly, 0, xd(d), ly, 9 * scale);
-      hg.addColorStop(0, "rgba(230,60,40,0.55)");
-      hg.addColorStop(1, "rgba(230,60,40,0)");
+      hg.addColorStop(0, sang ? "rgba(230,60,40,0.55)" : "rgba(236,232,255,0.35)");
+      hg.addColorStop(1, sang ? "rgba(230,60,40,0)" : "rgba(236,232,255,0)");
       g.fillStyle = hg;
       g.beginPath();
       g.arc(xd(d), ly, 9 * scale, 0, Math.PI * 2);
@@ -155,17 +158,6 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
   g.moveTo(cx, by - 3 * scale);
   g.lineTo(cx, ly + 6 * scale);
   g.stroke();
-  // date et lune du jour, sous la frise
-  const jm = Math.floor(jour % 30) + 1;
-  const label = `${jm} ${tr(MOIS[mCur])} · ${tr(SAISON_NOM[saisonDu(jour)])}`;
-  g.font = `${Math.round(12 * scale)}px Georgia, serif`;
-  g.textAlign = "right";
-  g.textBaseline = "middle";
-  const ty = y0 + h + 12 * scale;
-  g.fillStyle = "rgba(8,6,16,0.8)";
-  g.fillText(label, right - 4 * scale + 1, ty + 1);
-  g.fillStyle = "#f6eedc";
-  g.fillText(label, right - 4 * scale, ty);
   g.restore();
 }
 
@@ -182,13 +174,7 @@ export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: 
   const cy = top + h / 2;
   const sang = estLuneDeSang(jour);
   g.save();
-  g.fillStyle = "rgba(14,12,24,0.74)";
-  g.strokeStyle = sang && nuit > 0.05 ? "rgba(255,110,90,0.6)" : "rgba(255,214,120,0.35)";
-  g.lineWidth = 1;
-  g.beginPath();
-  g.roundRect(left, top, w, h, 8 * scale);
-  g.fill();
-  g.stroke();
+  void w;
   if (nuit > 0.01) {
     const hg = g.createRadialGradient(cx, cy, r * 0.8, cx, cy, r * 2.4);
     hg.addColorStop(0, sang ? `rgba(230,50,36,${(0.6 * nuit).toFixed(3)})` : `rgba(240,236,220,${(0.45 * nuit).toFixed(3)})`);
@@ -220,9 +206,15 @@ export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: 
   g.textBaseline = "middle";
   g.fillStyle = prochaineSang || (sang && nuit > 0.5) ? "#ff9a86" : "#f6eedc";
   g.font = `${Math.round(13 * scale)}px Georgia, serif`;
-  g.fillText(titre, tx, top + h * 0.36);
+  g.fillText(titre, tx, top + h * 0.47);
   g.font = `${Math.round(11 * scale)}px Georgia, serif`;
   g.globalAlpha = 0.8;
-  g.fillText(sous, tx, top + h * 0.68);
+  g.fillText(sous, tx, top + h * 0.76);
+  // date du jour, en haut
+  const jm = Math.floor(jour % 30) + 1;
+  g.globalAlpha = 0.95;
+  g.fillStyle = "#f6eedc";
+  g.font = `${Math.round(11 * scale)}px Georgia, serif`;
+  g.fillText(`${tr("An")} ${anneeDu(jour) + 1} · ${jm} ${tr(MOIS[moisDu(jour)])}`, tx, top + h * 0.2);
   g.restore();
 }

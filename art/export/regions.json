@@ -274,7 +274,7 @@
 {
 "id": 34,
 "biome": "pre",
-"ressource": "nourriture",
+"ressource": "elevage",
 "x": 1191,
 "y": 417,
 "cachee": true
@@ -322,7 +322,7 @@
 {
 "id": 40,
 "biome": "pre",
-"ressource": "nourriture",
+"ressource": "elevage",
 "x": 1124,
 "y": 605,
 "cachee": true
@@ -354,7 +354,7 @@
 {
 "id": 44,
 "biome": "pre",
-"ressource": "nourriture",
+"ressource": "elevage",
 "x": 135,
 "y": 567,
 "cachee": false

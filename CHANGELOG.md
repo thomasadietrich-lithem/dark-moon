@@ -1,5 +1,19 @@
 # Journal des versions
 
+## 0.0.9 — 2026-12-16
+
+- Menu principal : Reprendre, Partie libre, Campagne, Encyclopédie, Succès, Paramètres, En savoir plus (Campagne, Encyclopédie et Succès : bientôt).
+- Bandeau du haut sur une seule ligne, tous les widgets de même hauteur : lune (année, date, prochaine pleine lune), centrage, arbre technologique, pause / accélérer, frise, roue crantée des paramètres.
+- Bouton de centrage : la vue glisse sur toutes les cases découvertes, au bon zoom.
+- Arbre technologique (exemple) : pause, panneau au-dessus de la carte, pastilles illustrées, description au clic, trois mises en page (par âges, par ressources, en cercle).
+- Paramètres : langue, météo, oiseaux, effets de profondeur, retour au menu.
+- Statuts de case : explorée, possédée (vert pulsant), conquête en cours, corruption en cours, corrompue (rouge pulsant) ; pinceaux dans l'atelier.
+- Sélection sans cercle, frontière plus épaisse ; friche : sac barré. Pictos plus petits en vue d'ensemble.
+- Pictos revus : briques, lot de 3 bûches, gerbe de blé, chariot de mine, boussole en biais ; nouveau picto vache (élevage).
+- Carte v14 : cases d'élevage (enclos, vaches), routes sinueuses, prés plus doux autour des lacs.
+- Pleines lunes blanches : lueur froide et feux follets pâles.
+- Calendrier : une partie = 4 années ; lunes de sang : 1 la première année (la dernière pleine lune), puis 2, 3 et 4. ×1 = 1,5 jour par seconde : 4 années en 20 minutes environ.
+
 ## 0.0.8 — 2026-12-16
 
 - Routes refaites (carte v13) : deux grands axes qui traversent l'île et sortent de la carte, plus quelques embranchements vers les ressources.
