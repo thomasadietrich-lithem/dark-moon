@@ -2,6 +2,7 @@
 
 ## 0.0.14 — 2026-12-16
 
+- Pictos « Verre » par défaut (9 ressources, dont or et population) ; Contour et 3D restent dans l'atelier.
 - Stock : chaque ressource a une capacité (100, +50 par niveau de bâtiment qui la produit).
 - Consommation chaque mois : nourriture (1 pour 4 habitants), bois (citadelle et Maisons). Les manques sont enregistrés.
 - Famine : des habitants meurent (picto population rouge, « † −n ») et la Peur monte ; manque de bois : Peur +2.

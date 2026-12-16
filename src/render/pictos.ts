@@ -420,27 +420,38 @@ const SHAPES: Record<string, Shape> = {
 };
 
 declare const __PICTOS_CONTOUR__: Record<string, Record<string, string>>;
-/** Pictos de ressources « Contour » (images du fil assets) ; le style se change dans l'atelier. */
-const CONTOUR_DE: Record<string, string> = { nourriture: "nourriture", elevage: "elevage", peche: "peche", bois: "bois", argile: "briques", pierre: "pierre", fer: "fer" };
-const CONTOUR: Record<string, Record<string, HTMLImageElement>> = {};
-if (typeof __PICTOS_CONTOUR__ !== "undefined" && typeof Image !== "undefined") {
-  for (const [k, t] of Object.entries(__PICTOS_CONTOUR__)) {
-    CONTOUR[k] = {};
+declare const __PICTOS_VERRE__: Record<string, Record<string, string>>;
+/**
+ * Pictos de ressources en images (fil assets). Style « Verre » validé par Thomas le 2026-12-16 (« on implémente en
+ * jeu les variations 1 de tout »), y compris or et population ; Contour et 3D restent à essayer dans l'atelier.
+ */
+const IMAGE_DE: Record<string, string> = { nourriture: "nourriture", elevage: "elevage", peche: "peche", bois: "bois", argile: "briques", pierre: "pierre", fer: "fer", or: "or", population: "population" };
+function charger(src: Record<string, Record<string, string>> | undefined): Record<string, Record<string, HTMLImageElement>> {
+  const r: Record<string, Record<string, HTMLImageElement>> = {};
+  if (!src || typeof Image === "undefined") return r;
+  for (const [k, t] of Object.entries(src)) {
+    r[k] = {};
     for (const [n, u] of Object.entries(t)) {
       const im = new Image();
       im.src = u;
-      CONTOUR[k][n] = im;
+      r[k][n] = im;
     }
   }
+  return r;
 }
-export let stylePictos: "contour" | "3d" = "contour";
-export function choisirStylePictos(s: "contour" | "3d"): void {
+const IMAGES: Record<string, Record<string, Record<string, HTMLImageElement>>> = {
+  verre: charger(typeof __PICTOS_VERRE__ !== "undefined" ? __PICTOS_VERRE__ : undefined),
+  contour: charger(typeof __PICTOS_CONTOUR__ !== "undefined" ? __PICTOS_CONTOUR__ : undefined),
+};
+export type StylePictos = "verre" | "contour" | "3d";
+export let stylePictos: StylePictos = "verre";
+export function choisirStylePictos(s: StylePictos): void {
   stylePictos = s;
 }
 
 /** Dessine un picto centré en (x, y), demi-taille s, avec l'opacité générale alpha. */
 export function picto(g: Ctx, kind: string, x: number, y: number, s: number, alpha = ALPHA_REPOS): void {
-  const ct = stylePictos === "contour" ? CONTOUR[CONTOUR_DE[kind]] : undefined;
+  const ct = IMAGES[stylePictos]?.[IMAGE_DE[kind]];
   if (ct) {
     const d = s * 2.7;
     const im = d * (g.getTransform().a || 1) > 70 ? ct[128] : ct[64];

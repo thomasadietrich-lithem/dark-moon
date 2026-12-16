@@ -250,4 +250,5 @@ export const EN: Record<string, string> = {
   "Chevaliers": "Knights",
   "Escouade": "Squad",
   "Une escouade de plus à chaque âge (jusqu'à trois). La recherche Militaire les améliore toutes.": "One more squad with each age (up to three). Military research improves them all.",
+  "Verre": "Glass",
 };

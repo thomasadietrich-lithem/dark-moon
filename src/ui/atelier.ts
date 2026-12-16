@@ -104,7 +104,7 @@ export class Atelier {
     };
     choix("Cadre", Object.keys(CADRES), choisirCadre, "A");
     choix("Peur", Object.keys(PEURS), (k) => this.peur(PEURS[k]), "A");
-    choix("Pictos", ["Contour", "3D"], (k) => choisirStylePictos(k === "3D" ? "3d" : "contour"), stylePictos === "3d" ? "3D" : "Contour");
+    choix("Pictos", ["Verre", "Contour", "3D"], (k) => choisirStylePictos(k === "3D" ? "3d" : k === "Verre" ? "verre" : "contour"), stylePictos === "3d" ? "3D" : stylePictos === "verre" ? "Verre" : "Contour");
 
     // Temps : aller à une saison ou à la prochaine pleine lune (en avance rapide, donc avec les transitions)
     const saisons = this.group(bar, "Temps");
