@@ -32,6 +32,8 @@ export class Bandeau {
   private grand = document.createElement("div");
   private grandFrise: HTMLCanvasElement | null = null;
   private pips: HTMLElement[] = [];
+  private cote = document.createElement("div");
+  private svgPeur = SVG.cri;
 
   constructor(horloge: Horloge, actions: ActionsBandeau) {
     const css = document.createElement("style");
@@ -45,13 +47,20 @@ export class Bandeau {
       .bdo button.wid.ic svg{width:56%;height:56%}
       .bdo .sp{flex:1;display:flex;justify-content:center;align-items:stretch}
       .bdo .peur{flex:1;display:flex;align-items:center;gap:10px;padding:0 14px;color:#f2ecdc;cursor:pointer}
-      .bdo .bq{position:relative}
-      .bdo .bq .pips{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;gap:3px}
-      .bdo .bq .pips i{width:5px;height:5px;border-radius:50%;background:rgba(242,236,220,.25)}
-      .bdo .bq .pips i.on{background:#ffd678}
+      .bdo{gap:var(--gap,6px)}
+      .bdc{position:fixed;z-index:9;display:flex;justify-content:center;gap:14px}
+      .bdc button{position:relative;background:none;border:0;padding:0;cursor:pointer;color:#f2ecdc;display:flex;align-items:center;justify-content:center}
+      .bdc button svg{width:100%;height:100%;filter:drop-shadow(0 1px 3px rgba(0,0,0,.95))}
+      .bdc button:hover svg{color:#ffd678}
+      .bdc .bq .pips{position:absolute;left:0;right:0;bottom:-8px;display:flex;justify-content:center;gap:3px}
+      .bdc .bq .pips i{width:5px;height:5px;border-radius:50%;background:rgba(242,236,220,.35);box-shadow:0 1px 2px #000}
+      .bdc .bq .pips i.on{background:#ffd678}
       .bdo canvas.wid.fr{cursor:pointer}
       .grand{position:fixed;inset:0;z-index:16;display:none;align-items:center;justify-content:center;background:rgba(6,5,12,.55);font-family:Georgia,serif;color:#f2ecdc}
-      .grand.on{display:flex}
+      .grand.on{display:flex;animation:fondu .25s ease-out}
+      .grand.on .box{animation:grandir .32s cubic-bezier(.2,.9,.3,1.15)}
+      @keyframes fondu{from{background:rgba(6,5,12,0)}}
+      @keyframes grandir{from{transform:translate(var(--dx,0),var(--dy,0)) scale(.18);opacity:.2}}
       .grand .box{background:rgba(14,12,24,.94);border:1px solid rgba(255,214,120,.45);border-radius:12px;padding:18px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:92vw}
       .grand h3{margin:0;font-weight:normal;font-size:20px;letter-spacing:.06em}
       .grand .gp{display:flex;align-items:center;gap:18px;width:min(640px,80vw)}
@@ -94,7 +103,14 @@ export class Bandeau {
       this.pips.push(d);
     }
     bq.appendChild(pips);
-    gauche.append(this.lune, bouton(SVG.centrer, "Centrer sur mes terres", actions.centrer), bouton(SVG.arbre, "Arbre technologique", actions.arbre), bq);
+    gauche.append(this.lune, bouton(SVG.centrer, "Centrer sur mes terres", actions.centrer));
+    // Recherche et Défense : à droite, au-dessus de l'influence, sans cadre (Thomas, 2026-12-16)
+    this.cote.className = "bdc";
+    const ar = bouton(SVG.arbre, "Arbre technologique", actions.arbre);
+    ar.className = bq.className = "";
+    bq.classList.add("bq");
+    this.cote.append(ar, bq);
+    document.body.appendChild(this.cote);
     const droite = document.createElement("div");
     droite.className = "grp";
     droite.append(this.temps.root, this.frise, bouton(SVG.roue, "Paramètres", actions.parametres));
@@ -137,6 +153,8 @@ export class Bandeau {
     s.width = `${rw - 20}px`;
     s.height = `${h}px`;
     this.root.querySelectorAll<HTMLElement>(".grp").forEach((g) => (g.style.gap = `${gap}px`));
+    // même marge entre tous les widgets : entre les groupes aussi
+    s.setProperty("--gap", `${gap}px`);
     this.root.querySelectorAll<HTMLElement>(".ic").forEach((b) => {
       b.style.width = `${h}px`;
     });
@@ -149,6 +167,19 @@ export class Bandeau {
     }
   }
 
+  /** Place Recherche et Défense (colonne de droite, au-dessus de l'influence) ; rend la hauteur occupée. */
+  placeCote(centreX: number, top: number, fs: number): number {
+    const d = Math.round(30 * fs);
+    const s = this.cote.style;
+    s.left = `${centreX - 60}px`;
+    s.width = "120px";
+    s.top = `${top}px`;
+    this.cote.querySelectorAll<HTMLElement>("button").forEach((b) => {
+      b.style.width = b.style.height = `${d}px`;
+    });
+    return d + 14;
+  }
+
   get grandOuvert(): boolean {
     return this.grand.classList.contains("on");
   }
@@ -159,7 +190,8 @@ export class Bandeau {
     this.grandFrise = null;
   }
 
-  private boite(titre: string): HTMLDivElement {
+  /** Le panneau s'ouvre en grandissant depuis le widget touché (Thomas, 2026-12-16). */
+  private boite(titre: string, depuis?: HTMLElement): HTMLDivElement {
     this.grand.innerHTML = "";
     const b = document.createElement("div");
     b.className = "box";
@@ -167,12 +199,17 @@ export class Bandeau {
     h.textContent = tr(titre);
     b.appendChild(h);
     this.grand.appendChild(b);
+    if (depuis) {
+      const r = depuis.getBoundingClientRect();
+      this.grand.style.setProperty("--dx", `${r.left + r.width / 2 - window.innerWidth / 2}px`);
+      this.grand.style.setProperty("--dy", `${r.top + r.height / 2 - window.innerHeight / 2}px`);
+    }
     this.grand.classList.add("on");
     return b;
   }
 
   private ouvrirFrise(): void {
-    const b = this.boite("Calendrier");
+    const b = this.boite("Calendrier", this.frise);
     const c = document.createElement("canvas");
     const k = Math.min(3, (window.innerWidth * 0.88) / 300);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -186,10 +223,10 @@ export class Bandeau {
   }
 
   private ouvrirPeur(): void {
-    const b = this.boite("Peur");
+    const b = this.boite("Peur", this.peur);
     const gp = document.createElement("div");
     gp.className = "gp";
-    gp.innerHTML = SVG.cri;
+    gp.innerHTML = this.svgPeur;
     const pb = document.createElement("div");
     pb.className = "pb";
     const f = document.createElement("div");
@@ -197,13 +234,13 @@ export class Bandeau {
     pb.appendChild(f);
     gp.appendChild(pb);
     const p = document.createElement("p");
-    p.textContent = tr("La peur monte chaque mois. Pleine, elle fait sombrer le royaume.");
+    p.textContent = tr("La peur monte avec les événements : lunes de sang, attaques, famines. Pleine, elle fait sombrer le royaume.");
     b.append(gp, p);
   }
 
   /** Panneau de défense : les unités que forme la caserne, selon son niveau. */
   ouvrirDefense(niveau: number, unites: string[]): void {
-    const b = this.boite("Défense");
+    const b = this.boite("Défense", this.cote.querySelector<HTMLElement>(".bq") ?? undefined);
     const un = document.createElement("div");
     un.className = "un";
     unites.forEach((u, i) => {
@@ -223,6 +260,13 @@ export class Bandeau {
   /** Niveau de la caserne (0 à 3), en points sous le bouclier. */
   majDefense(n: number): void {
     this.pips.forEach((p, i) => p.classList.toggle("on", i < n));
+  }
+
+  /** Change le picto de la Peur (essais de l'atelier). */
+  choisirPeur(svg: string): void {
+    this.svgPeur = svg;
+    this.peur.querySelector("svg")?.remove();
+    this.peur.insertAdjacentHTML("afterbegin", svg);
   }
 
   /** Jauge de Peur (0 à 100). */

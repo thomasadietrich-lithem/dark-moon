@@ -99,7 +99,6 @@ export const EN: Record<string, string> = {
   "Garde de la pleine lune": "Full moon watch",
   "Protège vos cases pendant les nuits de pleine lune.": "Protects your tiles on full moon nights.",
   "Arbre technologique": "Technology tree",
-  "Exemple, contenu à définir": "Example, content to be decided",
   "Par âges": "By age",
   "Par ressources": "By resource",
   "En cercle": "Circle",
@@ -200,4 +199,9 @@ export const EN: Record<string, string> = {
   "Construis une caserne dans la citadelle pour former des miliciens.": "Build barracks in the citadel to train militia.",
   "Recommencer": "Restart",
   "Âge": "Age",
+  "Styles": "Styles",
+  "Cadre": "Frame",
+  "Contour": "Outline",
+  "PAUSE": "PAUSE",
+  "La peur monte avec les événements : lunes de sang, attaques, famines. Pleine, elle fait sombrer le royaume.": "Fear rises with events: blood moons, raids, famines. When full, the realm falls.",
 };

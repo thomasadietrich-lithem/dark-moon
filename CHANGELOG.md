@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 0.0.13 — 2026-12-16
+
+- Pictos de ressources « Contour » (fil assets) sur la carte et dans les barres ; l'ancien style reste dans l'atelier.
+- Atelier, groupe Styles : 9 cadres de widgets (A à I), 8 pictos de Peur (A à H), pictos Contour / 3D.
+- Recherche et Défense à droite, sans cadre, au-dessus de l'Influence ; bandeau plus grand, même marge partout.
+- Pause très visible (voile « PAUSE », bord bleu) ; avance rapide animée (chevrons, bord doré) selon la vitesse.
+- Ressources en bas : jauges et réserves visibles, l'or et la population à part, animation quand une ressource baisse ; « Argile » devient « Briques ».
+- Peur : elle dépend des événements (pour l'instant la nuit d'une lune de sang), plus du temps qui passe.
+- Calendrier, Peur et Défense s'ouvrent en grandissant depuis leur widget.
+- Annexion : retour à la frontière qui change d'un coup. Arbre : plus de « Exemple, contenu à définir ».
+- Menus lisibles sur petit écran (menu principal qui tient en hauteur, barre du bas mise à l'échelle).
+
 ## 0.0.12 — 2026-12-16
 
 - Bâtiments : chaque case de ressource n'accueille que le sien (Champs, Pêcheurs, Scierie, Briqueterie, Carrière, Mine, I à III) ; la citadelle accueille la Caserne (I à III : Milicien, Soldat, Chevalier) et les Maisons (I à V).

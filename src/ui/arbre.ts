@@ -33,7 +33,7 @@ export class ArbreTechno {
       .arb .bd{position:relative;flex:1;display:flex;min-height:0}
       .arb .st{position:relative;flex:1}
       .arb svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-      .arb .nd{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;width:96px;text-align:center;font-size:11px;line-height:1.15;background:none;border:0;padding:0}
+      .arb .nd{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;width:112px;text-align:center;font-size:11px;line-height:1.15;text-wrap:balance;hyphens:auto;background:none;border:0;padding:0}
       .arb .nd canvas{border-radius:50%;background:rgba(40,34,60,.9);border:2px solid rgba(242,236,220,.35)}
       .arb .nd.acq canvas{border-color:#ffd678;box-shadow:0 0 10px rgba(255,214,120,.45)}
       .arb .nd.dis canvas{border-color:rgba(242,236,220,.9)}
@@ -49,9 +49,7 @@ export class ArbreTechno {
     hd.className = "hd";
     const h2 = document.createElement("h2");
     h2.textContent = tr("Arbre technologique");
-    const note = document.createElement("i");
-    note.textContent = tr("Exemple, contenu à définir");
-    hd.append(h2, note);
+    hd.append(h2);
     const lb: HTMLButtonElement[] = [];
     for (const k of ONGLETS) {
       const b = document.createElement("button");

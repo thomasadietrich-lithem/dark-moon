@@ -105,7 +105,9 @@ test("chantiers : découverte en 15 jours, revendiquer en 5 jours, construction 
   assert.equal(j.avance(15).length, 1);
   const p0 = j.peur;
   j.avance(90);
-  assert.ok(j.peur > p0, "la peur monte chaque mois");
+  assert.equal(j.peur, p0, "la peur ne monte pas avec le temps seul");
+  j.subir("luneDeSang");
+  assert.ok(j.peur > p0, "la peur monte avec les événements");
   assert.equal(dureeNiveau(2), 60);
   const or0 = j.stocks.or;
   assert.ok(!j.peutPayer({ or: or0 + 1 }));

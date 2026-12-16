@@ -45,6 +45,7 @@ let jeu = new Jeu();
 let radial: MenuCirculaire | null = null;
 let factions: WidgetFactions | null = null;
 let ressources: BarreRessources | null = null;
+let dejaSang = false;
 let dernierJour = horloge.jour;
 let centreAuDepart = false;
 const ambiance = new Ambiance();
@@ -194,21 +195,29 @@ function draw(): void {
     map.poids = poids(horloge.jour);
     map.nuit = nuitDeLune(horloge.jour);
     map.sang = estLuneDeSang(horloge.jour);
+    // la nuit d'une lune de sang fait monter la peur, une fois
+    const nuitSang = map.sang && map.nuit > 0.5;
+    if (nuitSang && !dejaSang) jeu.subir("luneDeSang");
+    dejaSang = nuitSang;
     map.draw(ctx, cam, t, dt);
     ambiance.draw(ctx, cam.rx, cam.ry, cam.rw, cam.rh, map.nuit, map.sang, t, Math.min(dt, 0.1));
     // bandeau : tient en largeur (lune 168 + 2 boutons + temps 52 + frise 300 + roue, et les écarts)
-    const fs = Math.min(1.3, Math.max(0.5, (cam.rw - 20) / 1150));
+    const fs = Math.min(1.3, Math.max(0.5, (cam.rw - 20) / 980));
     if (bandeau) {
       bandeau.place(cam.rx, cam.ry, cam.rw, fs);
       bandeau.draw(horloge.jour, map.nuit);
       bandeau.majPeur(jeu.peur);
       bandeau.majDefense(jeu.base.caserne);
+      bandeau.temps.placeVoile(cam.rx, cam.ry, cam.rw, cam.rh, !!(arbre?.ouvert || ressources?.ouvert || menu?.ouvert || bandeau.grandOuvert));
     }
     if (factions) {
-      factions.place(cam.rx + cam.rw - 30, cam.ry + 10 + Math.round(62 * fs) + 16, fs);
+      const haut = cam.ry + 10 + Math.round(62 * fs) + 14;
+      const largeur = Math.round(100 * fs);
+      const dh = bandeau ? bandeau.placeCote(cam.rx + cam.rw - 30 - largeur / 2, haut, fs) : 0;
+      factions.place(cam.rx + cam.rw - 30, haut + dh + 6, fs);
       factions.maj(jeu.influence);
     }
-    map.annexion = new Map(jeu.chantiers.filter((c) => c.type === "prise").map((c) => [c.tuile, jeu.progres(c, horloge.jour)]));
+    // annexion : retour à la mécanique précédente (Thomas, 2026-12-16) ; la frontière change d'un coup à la fin
     if (ressources) {
       ressources.place(cam.rx, cam.ry, cam.rw, cam.rh, fs);
       ressources.maj();
@@ -285,7 +294,7 @@ function startMap(): void {
     parametres: () => menu?.ouvrirParametres(),
     defense: () => bandeau?.ouvrirDefense(jeu.base.caserne, UNITES),
   });
-  if (!__PUBLIC__) atelier = new Atelier(map, cam, horloge, () => jeu);
+  if (!__PUBLIC__) atelier = new Atelier(map, cam, horloge, () => jeu, (svg) => bandeau?.choisirPeur(svg));
   menu.ouvrir();
 }
 

@@ -32,7 +32,19 @@ const CSS = `
   .prm .row button{min-width:110px;font-size:14px;padding:6px 10px}
   .prm .row button.on{border-color:#ffd678;background:rgba(255,214,120,.22)}
   .prm .act{display:flex;gap:8px;margin-top:6px}
-  .prm .act button{min-width:0;flex:1;font-size:14px}`;
+  .prm .act button{min-width:0;flex:1;font-size:14px}
+  .mnu,.prm{overflow:auto;padding:12px 0;box-sizing:border-box}
+  .mnu .box,.prm .box{max-width:calc(100vw - 24px);margin:auto}
+  .mnu button,.prm button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (max-height:520px){
+    .mnu .box{gap:6px}
+    .mnu h1{font-size:30px}
+    .mnu .lune{width:40px;height:40px;margin-bottom:2px}
+    .mnu .sous{margin-bottom:4px}
+    .mnu button{font-size:15px;padding:6px 14px}
+    .mnu .bas button{padding:5px 10px}
+  }
+  @media (max-width:420px){.mnu button{min-width:200px}.mnu .duo button,.mnu .bas button{min-width:95px}.mnu h1{font-size:30px}}`;
 
 export class Menu {
   private root = document.createElement("div");

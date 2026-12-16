@@ -16,7 +16,7 @@ export class Jeu {
   /** Réserves à la fin de chaque mois (mini graphiques du menu économique). */
   historique: Record<Stock, number>[] = [];
   influence: Record<Faction, number> = { aristocrates: 30, miliciens: 22, clerge: 38 };
-  /** Peur (0 à 100) : monte doucement chaque mois (valeurs d'exemple). */
+  /** Peur (0 à 100) : elle dépend des événements (Thomas, 2026-12-16), pas du temps qui passe. */
   peur = 8;
   chantiers: Chantier[] = [];
   /** Bâtiment et niveau de chaque case possédée qui en a un. */
@@ -27,6 +27,12 @@ export class Jeu {
 
   /** Atelier : ressources infinies (on peut tout payer, rien n'est retiré). */
   infini = false;
+
+  /** Un événement fait monter la peur (valeurs d'exemple) : pour l'instant, la nuit d'une lune de sang. */
+  subir(evt: "luneDeSang"): void {
+    const hausse = { luneDeSang: 8 }[evt];
+    this.peur = Math.min(100, this.peur + hausse);
+  }
 
   peutPayer(p: Prix): boolean {
     if (this.infini) return true;
@@ -79,7 +85,6 @@ export class Jeu {
         this.stocks.or += Math.floor(this.stocks.population / 5);
         this.historique.push({ ...this.stocks });
         if (this.historique.length > 36) this.historique.shift();
-        this.peur = Math.min(100, this.peur + 1.5);
       }
       this.dernierMois = mois;
     } else if (mois < this.dernierMois) this.dernierMois = mois;

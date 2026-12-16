@@ -8,7 +8,7 @@
 export type Stock = "or" | "population" | "nourriture" | "bois" | "argile" | "pierre" | "fer";
 export const STOCKS: Stock[] = ["or", "population", "nourriture", "bois", "argile", "pierre", "fer"];
 export type Prix = Partial<Record<Stock, number>>;
-export const NOM_STOCK: Record<Stock, string> = { or: "Or", population: "Population", nourriture: "Nourriture", bois: "Bois", argile: "Argile", pierre: "Pierre", fer: "Fer" };
+export const NOM_STOCK: Record<Stock, string> = { or: "Or", population: "Population", nourriture: "Nourriture", bois: "Bois", argile: "Briques", pierre: "Pierre", fer: "Fer" };
 /** Picto de chaque ressource (les mêmes que sur la carte). */
 export const PICTO_STOCK: Record<Stock, string> = { or: "or", population: "population", nourriture: "nourriture", bois: "bois", argile: "argile", pierre: "pierre", fer: "fer" };
 /** Âge où la ressource se débloque (âges des ressources du directeur). */

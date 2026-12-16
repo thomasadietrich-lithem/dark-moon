@@ -9,6 +9,8 @@ import { STATUTS, STATUT_NOM, type Statut } from "../data/carte";
 import type { AnimatedMap, Options } from "../render/carte";
 import type { Camera } from "./camera";
 import { SAISONS, SAISON_NOM, type Horloge } from "../core/calendrier";
+import { CADRES, PEURS, choisirCadre } from "./styles";
+import { choisirStylePictos, stylePictos } from "../render/pictos";
 
 export type Mode = "selection" | "explorer" | "jeu" | "statut";
 
@@ -17,7 +19,7 @@ export class Atelier {
   private pinceau: Statut | null = "possede";
   private root = document.createElement("div");
 
-  constructor(private map: AnimatedMap, private cam: Camera, private horloge: Horloge, private jeu: () => { infini: boolean; chantiers: { debut: number; duree: number }[] }) {
+  constructor(private map: AnimatedMap, private cam: Camera, private horloge: Horloge, private jeu: () => { infini: boolean; chantiers: { debut: number; duree: number }[] }, private peur: (svg: string) => void) {
     const css = document.createElement("style");
     css.textContent = `
       .atl{position:fixed;bottom:0;left:8px;z-index:10;display:flex;flex-direction:column-reverse;align-items:flex-start;font:12px/1.2 system-ui,sans-serif;color:#ece8f6}
@@ -86,6 +88,23 @@ export class Atelier {
     this.btn(jeuG, "Finir les chantiers", () => {
       for (const c of this.jeu().chantiers) c.debut = this.horloge.jour - c.duree;
     });
+
+    // Styles à essayer : cadres des widgets, picto de la Peur, pictos des ressources
+    const sty = this.group(bar, "Styles");
+    const choix = (prefixe: string, cles: string[], fn: (k: string) => void, actif: string) => {
+      const bs: HTMLButtonElement[] = [];
+      for (const k of cles) {
+        const b = this.btn(sty, `${prefixe} ${k}`, () => {
+          fn(k);
+          bs.forEach((x) => x.classList.toggle("on", x === b));
+        });
+        b.classList.toggle("on", k === actif);
+        bs.push(b);
+      }
+    };
+    choix("Cadre", Object.keys(CADRES), choisirCadre, "A");
+    choix("Peur", Object.keys(PEURS), (k) => this.peur(PEURS[k]), "A");
+    choix("Pictos", ["Contour", "3D"], (k) => choisirStylePictos(k === "3D" ? "3d" : "contour"), stylePictos === "3d" ? "3D" : "Contour");
 
     // Temps : aller à une saison ou à la prochaine pleine lune (en avance rapide, donc avec les transitions)
     const saisons = this.group(bar, "Temps");

@@ -419,8 +419,39 @@ const SHAPES: Record<string, Shape> = {
   },
 };
 
+declare const __PICTOS_CONTOUR__: Record<string, Record<string, string>>;
+/** Pictos de ressources « Contour » (images du fil assets) ; le style se change dans l'atelier. */
+const CONTOUR_DE: Record<string, string> = { nourriture: "nourriture", elevage: "elevage", peche: "peche", bois: "bois", argile: "briques", pierre: "pierre", fer: "fer" };
+const CONTOUR: Record<string, Record<string, HTMLImageElement>> = {};
+if (typeof __PICTOS_CONTOUR__ !== "undefined" && typeof Image !== "undefined") {
+  for (const [k, t] of Object.entries(__PICTOS_CONTOUR__)) {
+    CONTOUR[k] = {};
+    for (const [n, u] of Object.entries(t)) {
+      const im = new Image();
+      im.src = u;
+      CONTOUR[k][n] = im;
+    }
+  }
+}
+export let stylePictos: "contour" | "3d" = "contour";
+export function choisirStylePictos(s: "contour" | "3d"): void {
+  stylePictos = s;
+}
+
 /** Dessine un picto centré en (x, y), demi-taille s, avec l'opacité générale alpha. */
 export function picto(g: Ctx, kind: string, x: number, y: number, s: number, alpha = ALPHA_REPOS): void {
+  const ct = stylePictos === "contour" ? CONTOUR[CONTOUR_DE[kind]] : undefined;
+  if (ct) {
+    const d = s * 2.7;
+    const im = d * (g.getTransform().a || 1) > 70 ? ct[128] : ct[64];
+    if (im?.complete && im.naturalWidth) {
+      g.save();
+      g.globalAlpha *= Math.min(1, alpha + 0.15);
+      g.drawImage(im, x - d / 2, y - d / 2, d, d);
+      g.restore();
+      return;
+    }
+  }
   const shape = SHAPES[kind] ?? EXTRA[kind];
   if (!shape) return;
   A = alpha;

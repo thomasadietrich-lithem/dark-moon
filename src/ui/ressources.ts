@@ -30,7 +30,8 @@ function dessin(p: string, d: number, alpha: number): HTMLCanvasElement {
 
 export class BarreRessources {
   private root = document.createElement("div");
-  private cases = new Map<Stock, { el: HTMLButtonElement; fill: HTMLDivElement }>();
+  private cases = new Map<Stock, { el: HTMLButtonElement; fill: HTMLDivElement | null; nb: HTMLElement }>();
+  private avant = new Map<Stock, number>();
   private eco = document.createElement("div");
   private liste = document.createElement("div");
   private last = "";
@@ -40,12 +41,22 @@ export class BarreRessources {
   constructor(private horloge: Horloge, private etat: () => EtatEco) {
     const css = document.createElement("style");
     css.textContent = `
-      .res{position:fixed;z-index:9;display:flex;gap:6px;justify-content:center;pointer-events:none}
+      .res{position:fixed;z-index:9;display:flex;gap:6px;justify-content:center;align-items:flex-end;pointer-events:none;transform-origin:50% 100%}
       .res button{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:3px;background:rgba(14,12,24,.74);border:1px solid rgba(255,214,120,.35);border-radius:8px;padding:4px 8px 6px;cursor:pointer;color:#f2ecdc}
       .res button:hover{background:rgba(255,214,120,.14)}
       .res button.non{opacity:.4}
-      .res .jg{width:100%;height:6px;border-radius:3px;background:rgba(242,236,220,.14);overflow:hidden;position:relative}
-      .res .jg div{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#e9d9a8;transition:width .5s}
+      .res .sep{width:26px}
+      .res .jg{width:100%;height:9px;border-radius:5px;background:rgba(242,236,220,.16);border:1px solid rgba(242,236,220,.3);overflow:hidden;position:relative;box-sizing:border-box}
+      .res .jg div{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#c9b27a,#f2e3b4);transition:width .5s}
+      .res .nb{font:12px Georgia,serif;line-height:1}
+      .res .apart{flex-direction:row;gap:6px;padding:6px 12px}
+      .res .apart .nb{font-size:16px}
+      .res button{position:relative}
+      .res button.baisse{animation:baisse .7s ease-out}
+      .res button.baisse .jg div{background:#e2483a}
+      .res .moins{position:absolute;left:50%;top:-4px;transform:translateX(-50%);font:bold 13px Georgia,serif;color:#ff6a5a;text-shadow:0 1px 3px #000;pointer-events:none;animation:moins 1.2s ease-out forwards}
+      @keyframes baisse{0%{transform:translateX(0)}15%{transform:translateX(-3px)}30%{transform:translateX(3px)}45%{transform:translateX(-2px)}60%{transform:translateX(2px)}100%{transform:translateX(0)}}
+      @keyframes moins{0%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-22px}}
       .eco{position:fixed;z-index:20;display:none;flex-direction:column;box-sizing:border-box;background:rgba(12,10,22,.93);border:1px solid rgba(255,214,120,.4);border-radius:10px;color:#f2ecdc;font:13px Georgia,serif;overflow:hidden}
       .eco.on{display:flex}
       .eco .hd{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid rgba(255,214,120,.25)}
@@ -60,17 +71,33 @@ export class BarreRessources {
       .eco .rg .v{text-align:right;font-size:15px}`;
     document.head.appendChild(css);
     this.root.className = "res";
+    // l'or et la population sont à part (Thomas, 2026-12-16) : à gauche, un nombre et pas de jauge ;
+    // puis les ressources, chacune avec son picto, sa jauge et sa réserve
     for (const k of STOCKS) {
+      const apart = k === "or" || k === "population";
       const b = document.createElement("button");
       b.title = tr(NOM_STOCK[k]);
-      const jg = document.createElement("div");
-      jg.className = "jg";
-      const fill = document.createElement("div");
-      jg.appendChild(fill);
-      b.append(dessin(PICTO_STOCK[k], 34, 1), jg);
+      const nb = document.createElement("span");
+      nb.className = "nb";
+      let fill: HTMLDivElement | null = null;
+      if (apart) {
+        b.className = "apart";
+        b.append(dessin(PICTO_STOCK[k], 34, 1), nb);
+      } else {
+        const jg = document.createElement("div");
+        jg.className = "jg";
+        fill = document.createElement("div");
+        jg.appendChild(fill);
+        b.append(dessin(PICTO_STOCK[k], 30, 1), jg, nb);
+      }
       b.onclick = () => this.ouvrir();
       this.root.appendChild(b);
-      this.cases.set(k, { el: b, fill });
+      if (k === "population") {
+        const sep = document.createElement("span");
+        sep.className = "sep";
+        this.root.appendChild(sep);
+      }
+      this.cases.set(k, { el: b, fill, nb });
     }
     document.body.appendChild(this.root);
 
@@ -93,12 +120,15 @@ export class BarreRessources {
 
   /** Place la barre en bas du cadre de la carte. */
   place(rx: number, ry: number, rw: number, rh: number, fs: number): void {
+    // la barre garde ses proportions : elle est mise à l'échelle d'un bloc, ancrée en bas du cadre
+    const k = Math.min(1, fs);
     const s = this.root.style;
     s.left = `${rx + 10}px`;
-    s.width = `${rw - 20}px`;
-    s.top = `${ry + rh - Math.round(58 * fs) - 10}px`;
-    s.height = `${Math.round(58 * fs)}px`;
-    this.root.querySelectorAll<HTMLButtonElement>("button").forEach((b) => (b.style.minWidth = `${Math.round(64 * fs)}px`));
+    s.width = `${(rw - 20) / k}px`;
+    s.marginLeft = `${((rw - 20) - (rw - 20) / k) / 2}px`;
+    s.bottom = `${window.innerHeight - (ry + rh) + 10}px`;
+    s.transform = `scale(${k})`;
+    this.root.querySelectorAll<HTMLButtonElement>("button:not(.apart)").forEach((b) => (b.style.minWidth = "70px"));
     if (this.ouvert) {
       const e = this.eco.style;
       const w = Math.min(rw - 40, 620), hh = Math.min(rh - 30, 600);
@@ -115,9 +145,25 @@ export class BarreRessources {
     if (k === this.last) return;
     this.last = k;
     for (const [s, c] of this.cases) {
+      const v = Math.floor(e.stocks[s]);
       c.el.classList.toggle("non", !e.debloque.has(s));
-      c.fill.style.width = `${Math.min(100, (100 * e.stocks[s]) / RESERVE_MAX)}%`;
-      c.el.title = `${tr(NOM_STOCK[s])} : ${Math.floor(e.stocks[s])}`;
+      if (c.fill) c.fill.style.width = `${Math.min(100, (100 * e.stocks[s]) / RESERVE_MAX)}%`;
+      c.nb.textContent = e.debloque.has(s) ? String(v) : "";
+      c.el.title = `${tr(NOM_STOCK[s])} : ${v}`;
+      // une ressource qui baisse : la case tremble, la jauge rougit, « −N » s'envole
+      const a = this.avant.get(s);
+      if (a !== undefined && v < a) {
+        c.el.classList.remove("baisse");
+        void c.el.offsetWidth;
+        c.el.classList.add("baisse");
+        const m = document.createElement("span");
+        m.className = "moins";
+        m.textContent = `−${a - v}`;
+        c.el.appendChild(m);
+        setTimeout(() => m.remove(), 1200);
+        setTimeout(() => c.el.classList.remove("baisse"), 750);
+      }
+      this.avant.set(s, v);
     }
   }
 

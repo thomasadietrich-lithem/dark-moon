@@ -27,6 +27,8 @@ if (process.argv.includes("--tests")) {
       __NUAGES_BRUIT__: JSON.stringify(uri("art/export/nuages_bruit.png", "image/png")),
       __FICHES__: readFileSync("art/export/regions.json", "utf8"),
       __PONTS__: readFileSync("art/export/ponts.json", "utf8"),
+      // pictos « Contour » des ressources (fil assets, choisis par Thomas le 2026-12-16), 64 et 128 px
+      __PICTOS_CONTOUR__: JSON.stringify(Object.fromEntries(["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer"].map((k) => [k, { 64: uri(`art/export/pictos/${k}_64.png`, "image/png"), 128: uri(`art/export/pictos/${k}_128.png`, "image/png") }]))),
     },
     logLevel: "warning",
   });
