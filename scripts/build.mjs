@@ -33,6 +33,7 @@ if (process.argv.includes("--tests")) {
       // escouades sur la carte (art/escouades/escouades.py, dessin validé par Thomas le 2026-12-16) : 3 rangs × 6 images
       __ESCOUADES__: JSON.stringify({ meta: JSON.parse(readFileSync("art/export/escouades/escouades.json", "utf8")), images: Object.fromEntries([1, 2, 3].map((r) => [r, [0, 1, 2, 3, 4, 5].map((k) => uri(`art/export/escouades/rang${r}_${k}.webp`, "image/webp"))])) }),
       __PICTOS_VERRE__: JSON.stringify(Object.fromEntries(["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer", "population", "or"].map((k) => [k, { 64: uri(`art/export/pictos_verre/${k}_64.png`, "image/png"), 128: uri(`art/export/pictos_verre/${k}_128.png`, "image/png") }]))),
+      __PICTOS_COULEUR__: JSON.stringify(Object.fromEntries(["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer", "population", "or"].map((k) => [k, { 64: uri(`art/export/pictos_couleur/${k}_64.png`, "image/png"), 128: uri(`art/export/pictos_couleur/${k}_128.png`, "image/png") }]))),
       __PICTOS_CONTOUR__: JSON.stringify(Object.fromEntries(["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer"].map((k) => [k, { 64: uri(`art/export/pictos/${k}_64.png`, "image/png"), 128: uri(`art/export/pictos/${k}_128.png`, "image/png") }]))),
     },
     logLevel: "warning",

@@ -421,6 +421,7 @@ const SHAPES: Record<string, Shape> = {
 
 declare const __PICTOS_CONTOUR__: Record<string, Record<string, string>>;
 declare const __PICTOS_VERRE__: Record<string, Record<string, string>>;
+declare const __PICTOS_COULEUR__: Record<string, Record<string, string>>;
 /**
  * Pictos de ressources en images (fil assets). Style « Verre » validé par Thomas le 2026-12-16 (« on implémente en
  * jeu les variations 1 de tout »), y compris or et population ; Contour et 3D restent à essayer dans l'atelier.
@@ -442,7 +443,15 @@ function charger(src: Record<string, Record<string, string>> | undefined): Recor
 const IMAGES: Record<string, Record<string, Record<string, HTMLImageElement>>> = {
   verre: charger(typeof __PICTOS_VERRE__ !== "undefined" ? __PICTOS_VERRE__ : undefined),
   contour: charger(typeof __PICTOS_CONTOUR__ !== "undefined" ? __PICTOS_CONTOUR__ : undefined),
+  // couleur : seulement dans le bandeau des ressources, blanc Verre sur la carte (Thomas, 2026-12-16)
+  couleur: charger(typeof __PICTOS_COULEUR__ !== "undefined" ? __PICTOS_COULEUR__ : undefined),
 };
+
+/** Image d'un picto pas encore chargée : rappelle `fait` quand elle l'est (pour redessiner un bouton). */
+export function quandPicto(kind: string, style: string, fait: () => void): void {
+  const ct = IMAGES[style]?.[IMAGE_DE[kind]];
+  for (const im of Object.values(ct ?? {})) if (!im.complete) im.addEventListener("load", fait, { once: true });
+}
 export type StylePictos = "verre" | "contour" | "3d";
 export let stylePictos: StylePictos = "verre";
 export function choisirStylePictos(s: StylePictos): void {
@@ -450,8 +459,8 @@ export function choisirStylePictos(s: StylePictos): void {
 }
 
 /** Dessine un picto centré en (x, y), demi-taille s, avec l'opacité générale alpha. */
-export function picto(g: Ctx, kind: string, x: number, y: number, s: number, alpha = ALPHA_REPOS): void {
-  const ct = IMAGES[stylePictos]?.[IMAGE_DE[kind]];
+export function picto(g: Ctx, kind: string, x: number, y: number, s: number, alpha = ALPHA_REPOS, style?: string): void {
+  const ct = IMAGES[style ?? stylePictos]?.[IMAGE_DE[kind]];
   if (ct) {
     const d = s * 2.7;
     const im = d * (g.getTransform().a || 1) > 70 ? ct[128] : ct[64];

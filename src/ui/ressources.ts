@@ -7,7 +7,7 @@ import { MOIS } from "../core/calendrier";
  * graphique mois par mois (production au-dessus de l'axe, consommation dessous, manque en rouge sous l'axe).
  */
 import { tr } from "../i18n/i18n";
-import { picto } from "../render/pictos";
+import { picto, quandPicto } from "../render/pictos";
 import { AGE_STOCK, NOM_STOCK, PICTO_STOCK, STOCKS, type Stock } from "../data/batiments";
 import type { Horloge } from "../core/calendrier";
 import type { Mois } from "../core/jeu";
@@ -44,7 +44,13 @@ function dessin(p: string, d: number, alpha: number): HTMLCanvasElement {
   c.style.width = c.style.height = `${d}px`;
   const g = c.getContext("2d")!;
   g.scale(dpr, dpr);
-  picto(g, p, d / 2, d / 2, d * 0.36, alpha);
+  // pictos en couleur dans le bandeau des ressources (Thomas, 2026-12-16)
+  const trace = (): void => {
+    g.clearRect(0, 0, d, d);
+    picto(g, p, d / 2, d / 2, d * 0.36, alpha, "couleur");
+  };
+  trace();
+  quandPicto(p, "couleur", trace);
   return c;
 }
 
