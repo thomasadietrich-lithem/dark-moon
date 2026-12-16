@@ -1,7 +1,7 @@
 # DARK MOON — règles de génération de la carte
 
-> Révision 6 · 2026-12-16 · tenu par la conversation « build ». Une ligne par règle, avec les mots de Thomas.
-> Script de référence : `art/carte_v9.py` (il exporte aussi les calques sol / nuages / eau pour la démo animée) du dépôt (les versions précédentes sont gardées).
+> Révision 7 · 2026-12-16 · tenu par la conversation « build ». Une ligne par règle, avec les mots de Thomas.
+> Script de référence : `art/carte_v10.py <découverte> <relief> <graine> <saison>` (il exporte un sol par saison et les calques eau / glace / nuages / régions pour la démo animée) du dépôt (les versions précédentes sont gardées).
 > Statuts : DÉCIDÉ · PROPOSÉ · REFUSÉ · À VALIDER.
 
 ## 1. Format et forme
@@ -24,12 +24,13 @@
 ## 3. Biomes
 | Biome | Statut | Part visée | Rendu (le même partout) |
 |---|---|---|---|
-| Pré | DÉCIDÉ | 34 % | Herbe, fleurs rares, quelques arbres isolés. |
-| Bois | DÉCIDÉ | 30 % | Couvert d'arbres variés : feuillus (parfois à deux lobes), conifères en étoile, bouleaux clairs ; teinte et taille au hasard pour chaque arbre (« diversifie un peu les arbres »). |
-| Plateau rocheux | PROPOSÉ (relief par défaut) | 20 % | Sommet plat, falaise visible au sud, ombre portée, deux étages si la case est grande, rares arbres sur le dessus. Thomas : « À la place des montagnes, que penses-tu de plateaux rocheux ». |
+| Pré | DÉCIDÉ | 21 % | Herbe, fleurs rares, quelques arbres isolés. Toujours de la nourriture. |
+| Friche | PROPOSÉ (v10) | 34 % | **La case sans ressource, catégorie à part** (Thomas : « les tuiles qui ne proposent pas de ressources doivent être une catégorie de tuile à part »). Sol pauvre gris-olive, plaques de terre nue, ronces, cailloux, souches, herbe sèche, rares arbres isolés. |
+| Bois | DÉCIDÉ | 19 % | Couvert d'arbres variés : feuillus (parfois à deux lobes), conifères en étoile, bouleaux clairs ; teinte et taille au hasard pour chaque arbre (« diversifie un peu les arbres »). |
+| Plateau rocheux | PROPOSÉ (relief par défaut) | 13 % | Sommet plat, falaise visible au sud, ombre portée, **un seul étage** (v10), **une ou deux rampes avec un sentier** pour monter depuis les cases voisines (Thomas : « les montagnes doivent rester accessibles à un ou plusieurs endroits … pour éviter un effet mur »), rares arbres sur le dessus. Thomas : « À la place des montagnes, que penses-tu de plateaux rocheux ». |
 | Montagne | OPTION gardée | (20 %) | Pics plus grands que les arbres, plus hauts au cœur de la région. « Garde les options de côté » : `carte_v5.py <identité> montagnes`. |
-| Lac | DÉCIDÉ | 10 % | Forme au hasard, rives arrondies, ne couvre pas toute la case (Thomas, 2026-12-16 : « lac à forme plus aléatoire qui ne couvre pas toute la case ») ; roseaux autour ; jamais au bord de l'île. |
-| Landes maudites | DÉCIDÉ | 6 % | Bruyère violette, arbres morts, pierres levées. « Raréfie les zones maudites. » |
+| Lac | DÉCIDÉ | 9 % | Forme au hasard, rives arrondies, ne couvre pas toute la case (Thomas, 2026-12-16 : « lac à forme plus aléatoire qui ne couvre pas toute la case ») ; roseaux autour ; jamais au bord de l'île. |
+| Landes maudites | DÉCIDÉ | 4 % | Bruyère violette, arbres morts, pierres levées. « Raréfie les zones maudites. » **Pas de ressource pour l'instant** (Thomas, 2026-12-16). |
 | Marais | REFUSÉ | — | « Retire marécage. » |
 | Répartition | DÉCIDÉ | — | Tirage au hasard selon les parts. « On peut avoir des zones identiques collées. » |
 
@@ -72,22 +73,27 @@
 - Nuages plus épais et plus bouffants autour de l'île.
 - Pastilles d'événements sur les régions.
 
-## 9. Animation (démo 0.0.3)
+## 9. Animation (démo 0.0.5)
 | Élément | Statut | Détail |
 |---|---|---|
 | Eau | DÉCIDÉ | Reflets qui scintillent et glissent sur les fleuves et les lacs (« commencer à animer un peu l'eau »). |
 | Voiles de nuages | DÉCIDÉ | Nuages très fins qui passent lentement, avec leur ombre au sol. |
 | Oiseaux | DÉCIDÉ | Seuls ou en V de 3 à 7, avec leur ombre, toutes les 5 à 12 secondes. |
+| Saisons | PROPOSÉ (v10) | Quatre sols dessinés avec le même décor au même endroit, fondus l'un dans l'autre sur 20 jours autour de chaque changement de saison. Été = palette de base. Automne : feuillus roux, dorés, rouges, écran plus rouge-orangé, feuilles qui tombent. Hiver : neige au sol, feuillus et bouleaux nus, conifères poudrés, lacs gelés sauf une bande d'eau le long des rives, plus de voiles, grisaille, neige qui tombe, pas d'oiseaux. Printemps : prés plus verts et fleuris, feuillages tendres, quelques arbres en fleurs, pétales. |
+| Calendrier | PROPOSÉ (v10) | 12 mois de 30 jours ; printemps mars-mai, été juin-août, automne septembre-novembre, hiver décembre-février ; pleine lune tous les 29,5 jours (12 par an). Frise en haut à droite : mois, picto de saison, pleines lunes, curseur du jour, date et lune du jour. Départ le 15 juin. |
+| Profondeur | PROPOSÉ (v10) | Au déplacement, le sol traîne un peu, les nuages, les voiles et les oiseaux filent davantage, selon la vitesse de la caméra ; tout revient en place à l'arrêt. |
+| Zoom | DÉCIDÉ | Amorti (glisse vers sa cible), élan au lâcher du glisser. Au-delà de ×2 l'image devient floue (carte en 1280 × 720). |
 | Performance | À MESURER | Jamais mesurée sur téléphone. |
 
 ## 10. Contenu des cases (PROPOSÉ)
 | Règle | Statut | Détail |
 |---|---|---|
-| Cases vides | DÉCIDÉ à 40 % | Thomas : « Case vide, 40 % ». Un pré vide est une friche (herbe pauvre, ronces, pierres) ; les autres cases vides n'ont simplement pas le signe de leur ressource. Avant : environ la moitié des cases ne contient rien d'utile (paysage seulement). Thomas : « Il faut des tuiles très fréquentes qui ne servent à rien. » Repère : sur la capture d'After Inc. fournie, environ la moitié des cases n'a ni marque ni contour (estimation à l'œil sur une seule image). |
-| Cases à ressource | PROPOSÉ | Une seule ressource par case : pré → nourriture, bois → bois, lac → pêche, argilière → argile, plateau → pierre ou fer, landes → reliques. **Pas de poisson dans les rivières** (Thomas). |
+| Cases vides | DÉCIDÉ à 40 % | Thomas : « Case vide, 40 % ». v10 : ce sont les friches (environ 34 %) et les landes maudites (environ 4 %). Avant : environ la moitié des cases ne contient rien d'utile (paysage seulement). Thomas : « Il faut des tuiles très fréquentes qui ne servent à rien. » Repère : sur la capture d'After Inc. fournie, environ la moitié des cases n'a ni marque ni contour (estimation à l'œil sur une seule image). |
+| Cases à ressource | PROPOSÉ | Une seule ressource par case, toujours présente : pré → nourriture, bois → bois, lac → pêche, argilière → argile, plateau → pierre (70 %) ou fer (30 %). **Pas de poisson dans les rivières** (Thomas). |
 | Cases spéciales | PROPOSÉ | Environ 15 % : danger, ruines, reliques (surtout dans les landes maudites). |
-| Argilière | DÉCIDÉ | « Implémente argile. » Biome à part (au plus 3), toujours un pré voisin d'un lac ; fosses d'extraction avec flaque. |
-| Filons de fer | DÉCIDÉ | « OK fer. Ça doit être lisible (veine ?) » Environ un plateau sur trois : veine rouille qui serpente sur le dessus, avec des éclats. |
+| Argilière | DÉCIDÉ | « Implémente argile. » Biome à part (au plus 3), toujours un pré voisin d'un lac ; v10 : carrière à gradins (strates d'argile rouge, du clair au bord au sombre au fond), flaque au fond, tas de déblais, chemin de terre. « Revois complètement le design des carrières. » |
+| Fer | PROPOSÉ (v10) | « Propose autre chose pour le design des veines. » Affleurement : amas de roches de minerai sombres aux reflets rouille au centre du plateau, sol taché de rouille autour, coulures rouille sur la falaise. Environ un plateau sur trois. |
 | Lumière | DÉCIDÉ | « Ajoute de la lumière intelligente » : occlusion au pied des bois et des falaises, clair de lune du nord-ouest, éclaircies qui glissent (démo). |
 | Ordre des calques | DÉCIDÉ | Sol, eau, éclaircies, ombres, voiles fins, oiseaux, puis brouillard : voiles et oiseaux passent sous les nuages de brouillard. |
-| Pictos | PROPOSÉ | Un picto fin au trait par ressource (pas par biome), plus net dans un médaillon quand la case est sélectionnée. |
+| Pictos | PROPOSÉ (v10) | Silhouettes pleines, une seule couleur claire, ombre douce : épi, poisson, bûches, briques, bloc de pierre, lingot. À la sélection : le même picto, plus grand, dans un cercle, sans changer de couleur. |
+| Exploration | DÉCIDÉ | « On ne doit pouvoir explorer que les zones qui touchent une zone actuellement découverte. » Les frontières de ces voisines se voient sous le nuage ; les cases lointaines restent un nuage uni. |
