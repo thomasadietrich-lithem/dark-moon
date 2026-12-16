@@ -1,7 +1,7 @@
 # DARK MOON — règles de génération de la carte
 
-> Révision 4 · 2026-12-16 · tenu par la conversation « build ». Une ligne par règle, avec les mots de Thomas.
-> Script de référence : `art/carte_v7.py` du dépôt (les versions précédentes sont gardées).
+> Révision 5 · 2026-12-16 · tenu par la conversation « build ». Une ligne par règle, avec les mots de Thomas.
+> Script de référence : `art/carte_v8.py` (il exporte aussi les calques sol / nuages / eau pour la démo animée) du dépôt (les versions précédentes sont gardées).
 > Statuts : DÉCIDÉ · PROPOSÉ · REFUSÉ · À VALIDER.
 
 ## 1. Format et forme
@@ -10,7 +10,7 @@
 | Paysage, 16/9 | DÉCIDÉ | « Passons en mode paysage » (2026-12-15). Planches à 1280 × 720. |
 | Île presque rectangulaire | DÉCIDÉ | « Exploite mieux la surface, pour un rendu plus rectangulaire ». Super-ellipse aux côtes irrégulières. |
 | Hors carte | DÉCIDÉ | Nuages fins et réalistes (bruit déformé, bords effilochés, éclairés du nord-ouest, ombre portée au sol). Thomas, 2026-12-16 : « Les nuages sont trop épais, pas assez réalistes. Ils seront communs aux tuiles pas encore découvertes. » |
-| Cases non découvertes | DÉCIDÉ | Couvertes par les mêmes nuages que le hors-carte. |
+| Cases non découvertes | DÉCIDÉ | Couvertes par les mêmes nuages que le hors-carte. Opacité : cœur presque opaque, bords translucides, quelques trous (« continue à travailler sur les nuages et leur opacité »). |
 | Même graine, même carte | DÉCIDÉ (socle) | Tout le hasard part de la graine. |
 
 ## 2. Régions
@@ -25,7 +25,7 @@
 | Biome | Statut | Part visée | Rendu (le même partout) |
 |---|---|---|---|
 | Pré | DÉCIDÉ | 34 % | Herbe, fleurs rares, quelques arbres isolés. |
-| Bois | DÉCIDÉ | 30 % | Couvert d'arbres. |
+| Bois | DÉCIDÉ | 30 % | Couvert d'arbres variés : feuillus (parfois à deux lobes), conifères en étoile, bouleaux clairs ; teinte et taille au hasard pour chaque arbre (« diversifie un peu les arbres »). |
 | Plateau rocheux | PROPOSÉ (relief par défaut) | 20 % | Sommet plat, falaise visible au sud, ombre portée, deux étages si la case est grande, rares arbres sur le dessus. Thomas : « À la place des montagnes, que penses-tu de plateaux rocheux ». |
 | Montagne | OPTION gardée | (20 %) | Pics plus grands que les arbres, plus hauts au cœur de la région. « Garde les options de côté » : `carte_v5.py <identité> montagnes`. |
 | Lac | DÉCIDÉ | 10 % | Forme au hasard, rives arrondies, ne couvre pas toute la case (Thomas, 2026-12-16 : « lac à forme plus aléatoire qui ne couvre pas toute la case ») ; roseaux autour ; jamais au bord de l'île. |
@@ -71,3 +71,20 @@
 - Fleuve plus large et plus lumineux, qui structure la carte.
 - Nuages plus épais et plus bouffants autour de l'île.
 - Pastilles d'événements sur les régions.
+
+## 9. Animation (démo 0.0.3)
+| Élément | Statut | Détail |
+|---|---|---|
+| Eau | DÉCIDÉ | Reflets qui scintillent et glissent sur les fleuves et les lacs (« commencer à animer un peu l'eau »). |
+| Voiles de nuages | DÉCIDÉ | Nuages très fins qui passent lentement, avec leur ombre au sol. |
+| Oiseaux | DÉCIDÉ | Seuls ou en V de 3 à 7, avec leur ombre, toutes les 5 à 12 secondes. |
+| Performance | À MESURER | Jamais mesurée sur téléphone. |
+
+## 10. Contenu des cases (PROPOSÉ)
+| Règle | Statut | Détail |
+|---|---|---|
+| Cases vides | PROPOSÉ | Environ la moitié des cases ne contient rien d'utile (paysage seulement). Thomas : « Il faut des tuiles très fréquentes qui ne servent à rien. » Repère : sur la capture d'After Inc. fournie, environ la moitié des cases n'a ni marque ni contour (estimation à l'œil sur une seule image). |
+| Cases à ressource | PROPOSÉ | Environ 35 % : une seule ressource par case, selon le biome. |
+| Cases spéciales | PROPOSÉ | Environ 15 % : danger, ruines, reliques (surtout dans les landes maudites). |
+| Argilière | PROPOSÉ | Nouvelle petite zone pour les briques, toujours au bord d'une rivière ou d'un lac. |
+| Filons de fer | PROPOSÉ | Pas de biome à part : quelques plateaux rocheux portent un filon. |
