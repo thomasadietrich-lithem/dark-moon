@@ -13,7 +13,13 @@ if (process.argv.includes("--tests")) {
     target: "es2020",
     write: false,
     minify: true,
-    define: { __STUDIO__: JSON.stringify(studio) },
+    define: {
+      __STUDIO__: JSON.stringify(studio),
+      // Calques de la carte (art/carte_v8.py) : sol, nuages, masque de l'eau.
+      __SOL__: JSON.stringify(`data:image/webp;base64,${readFileSync("art/export/carte_sol.webp").toString("base64")}`),
+      __NUAGES__: JSON.stringify(`data:image/webp;base64,${readFileSync("art/export/carte_nuages.webp").toString("base64")}`),
+      __EAU__: JSON.stringify(`data:image/png;base64,${readFileSync("art/export/carte_eau.png").toString("base64")}`),
+    },
     logLevel: "warning",
   });
   const js = result.outputFiles[0].text.replaceAll("</script", "<\\/script");

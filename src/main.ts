@@ -1,9 +1,10 @@
 /**
- * Point d'entrée de la démo : logo du studio au démarrage, puis un écran vide « Dark Moon ».
+ * Point d'entrée de la démo : logo du studio au démarrage, puis la carte animée (prototype visuel).
  * Format paysage, canevas plafonné à une densité de 2 (leçon de Cave Roller, socle §6).
  */
 import { newGame, type Game } from "./core/game";
-import { setLang, tr } from "./i18n/i18n";
+import { setLang } from "./i18n/i18n";
+import { AnimatedMap } from "./render/carte";
 
 declare const __STUDIO__: string;
 
@@ -15,6 +16,8 @@ studio.src = __STUDIO__;
 let game: Game = newGame(Date.now());
 let phase: "studio" | "title" = "studio";
 const startedAt = performance.now();
+const map = new AnimatedMap();
+let lastT = performance.now() / 1000;
 
 if (navigator.language && !navigator.language.startsWith("fr")) setLang("en");
 
@@ -38,25 +41,17 @@ function draw(): void {
     if (studio.complete) ctx.drawImage(studio, (w - 80 * scale) / 2, (h - 64 * scale) / 2, 80 * scale, 64 * scale);
     if (performance.now() - startedAt > 2500) phase = "title";
   } else {
-    // Une lune noire cerclée de pâle : simple repère, le vrai style se choisira sur planches.
-    const cx = w / 2;
-    const cy = h * 0.36;
-    const rad = Math.min(w, h) * 0.18;
-    ctx.fillStyle = "#c9c3d6";
-    ctx.beginPath();
-    ctx.arc(cx, cy, rad + 3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#0d0b14";
-    ctx.beginPath();
-    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#e6e0f0";
-    ctx.textAlign = "center";
-    ctx.font = "bold 34px Georgia, serif";
-    ctx.fillText(tr("Dark Moon"), cx, h * 0.72);
-    ctx.fillStyle = "#8d86a0";
-    ctx.font = "16px Georgia, serif";
-    ctx.fillText(tr("Le prototype arrive bientôt."), cx, h * 0.8);
+    // La carte animée, au format 16/9, centrée.
+    const t = performance.now() / 1000;
+    const dt = t - lastT;
+    lastT = t;
+    let mw = w;
+    let mh = (w * 9) / 16;
+    if (mh > h) {
+      mh = h;
+      mw = (h * 16) / 9;
+    }
+    map.draw(ctx, t, dt, (w - mw) / 2, (h - mh) / 2, mw, mh);
   }
   requestAnimationFrame(draw);
 }
