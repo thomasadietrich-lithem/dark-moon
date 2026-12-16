@@ -243,4 +243,7 @@ export const EN: Record<string, string> = {
   "Posséder 5 terres": "Own 5 lands",
   "Vœux tenus": "Vows kept",
   "Objectif": "Objective",
+  "Les trois vœux du royaume": "The realm's three vows",
+  "Tenu": "Kept",
+  "Victoire : tenir les trois vœux au bout des trois années, sans qu'aucune faction ne dépasse 100 %.": "Victory: keep all three vows by the end of the three years, with no faction above 100%.",
 };
