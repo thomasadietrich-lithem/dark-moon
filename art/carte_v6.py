@@ -1,0 +1,477 @@
+"""Carte v6 de Dark Moon, identité crépuscule par défaut (retours de Thomas du 2026-12-16 sur la v5).
+
+    python3 art/carte_v6.py [identite] [relief] [hors_carte] [graine]   → art/carte_v6_<identite>_<relief>_<hors_carte>.png
+    identités : crepuscule (choisie), enluminure, cendre ; relief : plateaux, montagnes ; hors carte : nuages, brume, mer
+
+- les fleuves sont dessinés par-dessus le décor des cases : ils ne sont jamais recouverts ;
+- un lac a une forme au hasard et ne couvre pas toute sa case ; une rivière peut traverser la case du lac en passant par lui ;
+- trois traitements de l'extérieur de la carte à comparer.
+"""
+import heapq
+import math
+import random
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage
+
+IDENT = sys.argv[1] if len(sys.argv) > 1 else "crepuscule"
+RELIEF = sys.argv[2] if len(sys.argv) > 2 else "plateaux"
+HORS = sys.argv[3] if len(sys.argv) > 3 else "nuages"
+SEED = int(sys.argv[4]) if len(sys.argv) > 4 else 3
+W, H = 1280, 720
+N_REGIONS = 45
+rnd = random.Random(SEED)
+
+# ---------------------------------------------------------------- identités (palettes)
+def C(*c):
+    return np.array(c, dtype=float)
+
+IDENTITIES = {
+    # Enluminure : couleurs franches de manuscrit, prés dorés, contours à l'encre, nuages blancs
+    "enluminure": dict(
+        pre=(C(122, 158, 58), C(176, 178, 76)), bois=(C(34, 78, 40), C(52, 100, 48)), montagne=(C(150, 134, 110), C(178, 164, 140)),
+        lac_sol=(C(112, 150, 66), C(150, 168, 80)), landes=(C(108, 66, 90), C(136, 88, 104)), eau=C(54, 124, 150), eau_clair=C(118, 176, 184),
+        arbre=((22, 50, 26), (42, 88, 42), (98, 146, 62)), pic=((196, 182, 158), (128, 112, 96), (246, 244, 236)), encre=(36, 28, 22),
+        nuage=C(248, 248, 244), nuage_ombre=C(196, 206, 214), frontiere=C(250, 240, 200), lumiere=1.0, teinte=None),
+    # Crépuscule : la lumière de la lune noire, verts froids, ombres violettes, brume pâle
+    "crepuscule": dict(
+        pre=(C(82, 118, 84), C(110, 136, 96)), bois=(C(26, 54, 50), C(38, 70, 60)), montagne=(C(104, 100, 116), C(130, 126, 142)),
+        lac_sol=(C(78, 112, 84), C(100, 126, 92)), landes=(C(84, 52, 86), C(108, 70, 104)), eau=C(40, 82, 116), eau_clair=C(92, 140, 170),
+        arbre=((16, 34, 36), (30, 62, 56), (70, 112, 92)), pic=((150, 146, 166), (86, 80, 104), (220, 224, 240)), encre=None,
+        nuage=C(206, 210, 228), nuage_ombre=C(132, 130, 162), frontiere=C(210, 214, 240), lumiere=0.9, teinte=C(70, 60, 120)),
+    # Cendre : un automne sombre, prés ocre, bois roux, montagnes bleu-gris
+    "cendre": dict(
+        pre=(C(160, 146, 82), C(188, 166, 96)), bois=(C(92, 62, 34), C(120, 80, 40)), montagne=(C(116, 120, 126), C(142, 146, 150)),
+        lac_sol=(C(150, 140, 84), C(176, 158, 94)), landes=(C(70, 50, 52), C(94, 66, 64)), eau=C(48, 88, 98), eau_clair=C(104, 140, 140),
+        arbre=((60, 34, 20), (130, 70, 30), (196, 128, 56)), pic=((170, 174, 180), (92, 96, 106), (236, 236, 236)), encre=(40, 28, 20),
+        nuage=C(226, 220, 208), nuage_ombre=C(170, 160, 148), frontiere=C(250, 232, 190), lumiere=1.0, teinte=None),
+}
+P = IDENTITIES[IDENT]
+
+
+def fbm(octaves, base, persistence, off):
+    g = np.random.default_rng(SEED * 97 + off)
+    out = np.zeros((H, W))
+    amp, tot = 1.0, 0.0
+    for o in range(octaves):
+        n = base * 2 ** o
+        gh, gw = max(2, int(n * H / W) + 2), n + 2
+        out += amp * ndimage.zoom(g.random((gh, gw)), (H / (gh - 1.5), W / (gw - 1.5)), order=3)[:H, :W]
+        tot += amp
+        amp *= persistence
+    return out / tot
+
+
+yy, xx = np.mgrid[0:H, 0:W]
+nx, ny = (xx - W / 2) / (W / 2), (yy - H / 2) / (H / 2)
+
+# ---------------------------------------------------------------- île et régions
+shape = fbm(5, 4, 0.55, 1) - 0.5
+land = ((np.abs(nx) / 0.93) ** 5 + (np.abs(ny) / 0.86) ** 5 + shape * 1.1) < 1
+land = ndimage.binary_opening(land, iterations=3)
+lab, n = ndimage.label(land)
+land = ndimage.binary_fill_holes(lab == (1 + int(np.argmax(ndimage.sum(land, lab, range(1, n + 1))))))
+coast_d = ndimage.distance_transform_edt(land)
+
+pts = np.argwhere(coast_d > 14)
+rmin = math.sqrt(land.sum() / N_REGIONS) * 0.82
+seeds = []
+for _ in range(40000):
+    y, x = pts[rnd.randrange(len(pts))]
+    if all((y - a) ** 2 + (x - b) ** 2 > rmin ** 2 for a, b in seeds):
+        seeds.append((y, x))
+seeds = np.array(seeds)
+NR = len(seeds)
+wy = yy + (fbm(3, 8, 0.5, 2) - 0.5) * 70
+wx = xx + (fbm(3, 8, 0.5, 3) - 0.5) * 70
+region = np.argmin((wy[..., None] - seeds[:, 0]) ** 2 + (wx[..., None] - seeds[:, 1]) ** 2, axis=2)
+region[~land] = -1
+border = np.zeros((H, W), bool)
+border[:, 1:] |= region[:, 1:] != region[:, :-1]
+border[1:, :] |= region[1:, :] != region[:-1, :]
+border &= land
+
+# ---------------------------------------------------------------- biomes : tirage au hasard selon des parts ; voisines identiques permises
+BIOMES = ["pre", "bois", "montagne", "lac", "landes"]
+SHARE = {"pre": 0.34, "bois": 0.30, "montagne": 0.20, "lac": 0.10, "landes": 0.06}
+bag = []
+for k in BIOMES:
+    bag += [k] * round(SHARE[k] * NR)
+while len(bag) < NR:
+    bag.append("pre")
+rb_rng = random.Random(SEED + 1)
+rb_rng.shuffle(bag)
+rb = bag[:NR]
+# un lac ne touche pas la côte (sinon ce serait une baie)
+for i in range(NR):
+    if rb[i] == "lac" and coast_d[seeds[i][0], seeds[i][1]] < 90:
+        j = next((j for j in range(NR) if rb[j] == "pre" and coast_d[seeds[j][0], seeds[j][1]] >= 90), None)
+        if j is not None:
+            rb[i], rb[j] = rb[j], rb[i]
+count = {k: rb.count(k) for k in BIOMES}
+
+masks = {k: np.isin(region, [i for i in range(NR) if rb[i] == k]) for k in BIOMES}
+# un lac a un sol de pré autour de l'eau
+ground = {k: masks[k].copy() for k in BIOMES}
+ground["pre"] = ground["pre"] | ground["lac"]
+del ground["lac"]
+GKEYS = ["pre", "bois", "montagne", "landes"]
+edge_noise = fbm(4, 30, 0.55, 4) - 0.5
+# largeur de la transition propre à chaque sol (les landes « débordent » plus large, comme une souillure)
+SPREAD = {"pre": 8, "bois": 6, "montagne": 7, "landes": 14}
+wgt = {}
+for k in GKEYS:
+    m = ndimage.gaussian_filter(ground[k].astype(float), SPREAD[k])
+    wgt[k] = np.clip((m - 0.5) * 2.0 + 0.5 + edge_noise * 1.2, 0, 1) + 1e-4
+tot = sum(wgt.values())
+for k in GKEYS:
+    wgt[k] = ndimage.gaussian_filter(wgt[k] / tot, 1.5) * land
+# proximité d'un biome (pour les transitions entre paires)
+near = {k: ndimage.gaussian_filter(masks[k].astype(float), 16) for k in BIOMES}
+
+tex = fbm(3, 64, 0.6, 5) - 0.5
+blot = np.clip(0.5 + (fbm(3, 20, 0.6, 6) - 0.5) * 2.6, 0, 1)[..., None]
+img = np.zeros((H, W, 3))
+for k in GKEYS:
+    a, b = P["lac_sol"] if False else P[k]
+    img += wgt[k][..., None] * (a * (1 - blot) + b * blot)
+
+# transitions par paire, sur la couleur du sol
+# pré ↔ bois : sous-bois plus sombre sur le pré ; pré ↔ montagne : éboulis gris-brun ; * ↔ landes : herbe flétrie
+img = img * (1 - (0.25 * wgt["pre"] * near["bois"])[..., None]) + (0.25 * wgt["pre"] * near["bois"])[..., None] * P["bois"][1]
+scree = np.clip(wgt["pre"] * near["montagne"] * 1.6, 0, 0.45) * (fbm(3, 40, 0.5, 11) > 0.5)
+img = img * (1 - scree[..., None]) + scree[..., None] * P["montagne"][0]
+blight = np.clip(near["landes"] * (1 - wgt["landes"]) * 1.4, 0, 0.5)
+img = img * (1 - blight[..., None]) + blight[..., None] * P["landes"][0]
+
+# plateaux rocheux : sommet plat, falaise visible au sud (lumière du nord-ouest), ombre portée ; deux étages si la case est grande
+cliff_all = np.zeros((H, W), bool)
+if RELIEF == "plateaux":
+    pn1, pn2 = fbm(3, 26, 0.5, 40) - 0.5, fbm(3, 20, 0.5, 41) - 0.5
+    stripes = (0.85 + 0.15 * np.sin(xx * 1.3 + (fbm(2, 40, 0.5, 42) - 0.5) * 12))[..., None]
+    rock_top = P["montagne"][1] * 0.65 + P["pre"][0] * 0.35
+    for i in range(NR):
+        if rb[i] != "montagne":
+            continue
+        dm = ndimage.distance_transform_edt(region == i)
+        for tier, (inset, amp) in enumerate(((12, 16), (40, 22))):
+            top = (dm + (pn1 if tier == 0 else pn2) * amp) > inset
+            top = ndimage.binary_opening(top, iterations=2)
+            if top.sum() < 600:
+                continue
+            drop = 15 if tier == 0 else 11
+            low = np.roll(top, drop, axis=0) | np.roll(np.roll(top, drop // 2, axis=0), 3, axis=1)
+            cliff = low & ~top
+            shadow = np.roll(np.roll(top | cliff, 7, axis=0), 6, axis=1) & ~top & ~cliff
+            img[shadow] *= 0.62
+            depth = np.clip(ndimage.distance_transform_edt(~top) / drop, 0, 1)[..., None]
+            cc = (P["montagne"][0] * (0.8 - 0.4 * depth)) * stripes
+            img = np.where(cliff[..., None], cc, img)
+            t = (rock_top * (1 - blot) + P["montagne"][1] * blot) * (1.04 + 0.04 * tier)
+            img = np.where(top[..., None], t * (1 + tex[..., None] * 0.25), img)
+            rim = top & ~ndimage.binary_erosion(top, iterations=2) & ~np.roll(top, -3, axis=0)
+            img[rim] = img[rim] * 0.6 + C(236, 226, 200) * 0.4
+            cliff_all |= cliff
+
+# ---------------------------------------------------------------- lacs
+lake = np.zeros((H, W), bool)
+lake_region = np.zeros((H, W), bool)
+for i in range(NR):
+    if rb[i] != "lac":
+        continue
+    m = region == i
+    lake_region |= m
+    dm = ndimage.distance_transform_edt(m)
+    blob = dm / dm.max() + (fbm(3, 7, 0.55, 60 + i) - 0.5) * 1.3      # forme au hasard, basse fréquence
+    lk = (blob > 0.42) & (dm > 8)
+    lb, nb_ = ndimage.label(lk)
+    if nb_:
+        lk = lb == (1 + int(np.argmax(ndimage.sum(lk, lb, range(1, nb_ + 1)))))
+        lk = ndimage.gaussian_filter(lk.astype(float), 7) > 0.5          # rives arrondies
+        lake |= lk & (dm > 6)
+
+# ---------------------------------------------------------------- rivières sur les frontières (fleuve est → ouest, affluent nord → sud)
+S = 3
+bs = ndimage.binary_dilation(border, iterations=1)[::S, ::S]
+ls = land[::S, ::S]
+lks = lake[::S, ::S]
+lrs = lake_region[::S, ::S]
+hh, ww = bs.shape
+cds = coast_d[::S, ::S]
+wig = np.random.default_rng(SEED).random((hh, ww))
+
+
+def river(src, ok_end):
+    dist, prev, pq = {src: 0.0}, {}, [(0.0, src)]
+    while pq:
+        d, (y, x) = heapq.heappop(pq)
+        if d > dist[(y, x)]:
+            continue
+        if not ls[y, x]:
+            if ok_end(y * S, x * S):
+                path = [(y, x)]
+                while path[-1] in prev:
+                    path.append(prev[path[-1]])
+                return path[::-1]
+            continue
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+            v, u = y + dy, x + dx
+            if 0 <= v < hh and 0 <= u < ww and (bs[v, u] or lrs[v, u] or not ls[v, u]):
+                nd = d + math.hypot(dy, dx) * ((0.4 if lks[v, u] else 1.6 if lrs[v, u] and not bs[v, u] else 1) + 0.02 * max(0.0, 120 - cds[v, u]) + 0.8 * wig[v, u])
+                if nd < dist.get((v, u), 1e18):
+                    dist[(v, u)] = nd
+                    prev[(v, u)] = (y, x)
+                    heapq.heappush(pq, (nd, (v, u)))
+    return []
+
+
+cand = [(y, x) for y in range(2, hh - 2) for x in range(2, ww - 2) if bs[y, x] and cds[y, x] > 110]
+east = max(cand, key=lambda p: p[1] - abs(p[0] - hh / 2) * 0.8)
+north = min((c for c in cand if abs(c[1] * S - W * 0.45) < 200), key=lambda p: p[0])
+paths = [river(east, lambda y, x: x < W * 0.12), river(north, lambda y, x: y > H * 0.85)]
+
+
+def smooth(pp, it=3):
+    for _ in range(it):
+        pp = [pp[0]] + [((a[0] + 2 * b[0] + c[0]) / 4, (a[1] + 2 * b[1] + c[1]) / 4) for a, b, c in zip(pp, pp[1:], pp[2:])] + [pp[-1]]
+    return pp
+
+
+lines = [smooth([(x * S + 1, y * S + 1) for y, x in p]) for p in paths if len(p) > 20]
+channels = []
+nl = int(ndimage.label(lake)[1])
+lake_touch = ndimage.binary_dilation(lake, iterations=40)
+wm = Image.new("L", (W, H), 0)
+bm_ = Image.new("L", (W, H), 0)
+rd, bd = ImageDraw.Draw(wm), ImageDraw.Draw(bm_)
+for pp in lines + channels:
+    main = pp in lines
+    for i in range(len(pp) - 1):
+        w = (6 + 10 * i / len(pp)) if main else 6
+        rd.line([pp[i], pp[i + 1]], fill=255, width=int(w))
+        rd.ellipse([pp[i][0] - w / 2, pp[i][1] - w / 2, pp[i][0] + w / 2, pp[i][1] + w / 2], fill=255)
+        bd.line([pp[i], pp[i + 1]], fill=255, width=int(w + 8))
+water = np.maximum(np.asarray(wm) / 255.0, lake.astype(float))
+water = ndimage.gaussian_filter(water, 0.9)
+bank = np.maximum(ndimage.gaussian_filter(np.asarray(bm_) / 255.0, 2), ndimage.gaussian_filter(ndimage.binary_dilation(lake, iterations=5).astype(float), 2))
+img *= (1 - 0.2 * bank)[..., None]
+# eau : plus claire près du bord
+wd = ndimage.distance_transform_edt(water > 0.5)
+shallow = np.clip(1 - wd / 10, 0, 1)[..., None]
+wcol = P["eau"] * (1 - shallow) + P["eau_clair"] * shallow
+wcol *= (1 + tex[..., None] * 0.2)
+img = img * (1 - water[..., None]) + wcol * water[..., None]
+
+# relief léger, le même partout
+hs = ndimage.gaussian_filter(fbm(4, 6, 0.5, 8), 2)
+gy, gx = np.gradient(hs)
+img *= np.clip(1 + (-gx - gy) * 140, 0.85, 1.15)[..., None]
+img *= (1 + tex * 0.18)[..., None] * P["lumiere"]
+shore = (coast_d > 0) & (coast_d < 4)
+img[shore] = img[shore] * 0.6 + C(200, 192, 150) * 0.4
+img = np.clip(img, 0, 255)
+out = Image.fromarray(img.astype(np.uint8))
+d = ImageDraw.Draw(out, "RGBA")
+
+# ---------------------------------------------------------------- décor (un même dessin par biome, et transitions par paire)
+def ok(y, x):
+    return land[y, x] and water[y, x] < 0.05 and bank[y, x] < 0.5 and not cliff_all[y, x]
+
+
+mdist = ndimage.distance_transform_edt(masks["montagne"])
+items = []
+for _ in range(90000):
+    x, y = rnd.randrange(W), rnd.randrange(H)
+    if not ok(y, x):
+        continue
+    r = rnd.random()
+    pb = wgt["bois"][y, x]
+    # bosquets dans les prés ; lisière plus dense près des bois ; arbres au pied des montagnes
+    pb += wgt["pre"][y, x] * (0.025 + 0.45 * near["bois"][y, x] ** 1.5)
+    pb += wgt["montagne"][y, x] * (0.15 + 0.6 * near["bois"][y, x]) * (0.12 if (RELIEF == "plateaux" and mdist[y, x] > 14) else 0.5)
+    pb += wgt["landes"][y, x] * 0.0
+    if r < pb * 0.42:
+        items.append((y, x, "arbre"))
+    elif r < pb * 0.42 + wgt["landes"][y, x] * 0.05:
+        items.append((y, x, "mort" if rnd.random() < 0.6 else "pierre"))
+    elif r < pb * 0.42 + wgt["landes"][y, x] * 0.05 + wgt["pre"][y, x] * near["montagne"][y, x] * 0.03:
+        items.append((y, x, "rocher"))
+# roseaux autour des lacs
+ring = ndimage.binary_dilation(lake, iterations=6) & ~ndimage.binary_dilation(lake, iterations=1)
+rp = np.argwhere(ring)
+for k in rnd.sample(range(len(rp)), min(500, len(rp))):
+    y, x = rp[k]
+    items.append((y, x, "roseau"))
+# montagnes : de grands pics au cœur de la région, plus petits vers les bords (collines)
+mdist = ndimage.distance_transform_edt(masks["montagne"])
+mp = []
+for _ in range(60000 if RELIEF == "montagnes" else 0):
+    x, y = rnd.randrange(W), rnd.randrange(H)
+    if masks["montagne"][y, x] and water[y, x] < 0.05:
+        size = 11 + min(mdist[y, x], 50) * 0.36
+        if all((y - a) ** 2 + (x - b) ** 2 > (0.9 * max(size, s2)) ** 2 for a, b, s2 in mp):
+            mp.append((y, x, size))
+items += [(y, x, ("pic", s)) for y, x, s in mp]
+items.sort(key=lambda t: t[0])
+
+ink = P["encre"]
+ta, tb, tc = P["arbre"]
+pa, pb_, pc = P["pic"]
+
+
+def tree(x, y, r):
+    d.ellipse([x - r + 2, y - r + 3, x + r + 2, y + r + 3], fill=(10, 16, 10, 90))
+    d.ellipse([x - r, y - r, x + r, y + r], fill=ta, outline=ink + (150,) if ink else None)
+    d.ellipse([x - r * 0.8, y - r * 0.9, x + r * 0.6, y + r * 0.5], fill=tb)
+    d.ellipse([x - r * 0.55, y - r * 0.75, x - r * 0.05, y - r * 0.25], fill=tc)
+
+
+def peak(x, y, s):
+    h = s * 1.05
+    # ombre portée
+    d.polygon([(x - s + 4, y + 4), (x + 5, y - h + 6), (x + s + 6, y + 4)], fill=(20, 16, 20, 70))
+    # face éclairée (gauche) et face à l'ombre (droite), arête légèrement décalée
+    ax = x + s * 0.08
+    d.polygon([(x - s, y), (ax, y - h), (ax + s * 0.12, y)], fill=pa)
+    d.polygon([(ax, y - h), (x + s, y), (ax + s * 0.12, y)], fill=pb_)
+    # stries
+    for t in (0.35, 0.6):
+        d.line([(ax - s * t * 0.9, y - h * (1 - t) + 2), (ax - s * t * 0.5, y - h * (1 - t) + h * 0.25)], fill=pb_, width=1)
+    if s > 15:
+        sh = 0.38 if s > 20 else 0.28
+        d.polygon([(ax - s * sh, y - h * (1 - sh)), (ax, y - h), (ax + s * sh * 0.9, y - h * (1 - sh)), (ax + s * 0.05, y - h * (1 - sh) + 3)], fill=pc)
+    if ink:
+        d.line([(x - s, y), (ax, y - h), (x + s, y)], fill=ink + (170,), width=1)
+
+
+for y, x, kind in items:
+    if kind == "arbre":
+        tree(x, y, rnd.uniform(3.4, 5.0))
+    elif kind == "mort":
+        c = (44, 30, 40)
+        d.line([(x, y), (x, y - 8)], fill=c, width=2)
+        d.line([(x, y - 5), (x - 3, y - 9)], fill=c)
+        d.line([(x, y - 4), (x + 3, y - 8)], fill=c)
+    elif kind == "pierre":
+        d.polygon([(x - 2, y + 2), (x - 1, y - 7), (x + 2, y - 8), (x + 3, y + 2)], fill=(120, 110, 118), outline=(50, 44, 50))
+    elif kind == "rocher":
+        d.ellipse([x - 3, y - 2, x + 3, y + 2], fill=tuple(int(v) for v in pa), outline=tuple(int(v) for v in pb_))
+    elif kind == "roseau":
+        d.line([(x, y), (x + rnd.choice((-1, 0, 1)), y - 5)], fill=(150, 150, 90, 200))
+    else:
+        peak(x, y, kind[1])
+
+# herbe et bruyère
+for _ in range(70000):
+    x, y = rnd.randrange(W), rnd.randrange(H)
+    if not ok(y, x):
+        continue
+    if wgt["pre"][y, x] > 0.5:
+        if rnd.random() < 0.01:
+            d.point((x, y), fill=(240, 224, 130))
+        else:
+            c = tuple(int(v) for v in P["pre"][1] * 1.12)
+            d.line([(x, y), (x + rnd.choice((-1, 1)), y - 3)], fill=c + (90,))
+    elif wgt["landes"][y, x] > 0.5:
+        d.ellipse([x - 1, y - 1, x + 1, y + 1], fill=(160, 96, 140, 130) if rnd.random() < 0.6 else (70, 48, 60, 130))
+
+# l'eau repasse par-dessus le décor : un fleuve n'est jamais recouvert par les arbres ou les falaises
+arr0 = np.asarray(out).astype(float)
+wa = np.clip(water * 1.15, 0, 1)[..., None]
+arr0 = arr0 * (1 - wa) + wcol * wa
+# reflet clair au milieu du fleuve
+glint = np.asarray(wm).astype(float) / 255.0
+glint = np.clip(ndimage.gaussian_filter(ndimage.binary_erosion(glint > 0.5, iterations=2).astype(float), 1.0) * 0.35, 0, 0.35)[..., None]
+arr0 = arr0 * (1 - glint) + P["eau_clair"] * 1.15 * glint
+out = Image.fromarray(np.clip(arr0, 0, 255).astype(np.uint8))
+d = ImageDraw.Draw(out, "RGBA")
+
+# ponts
+def bridge(x, y, ang, half):
+    ca, sa = math.cos(ang), math.sin(ang)
+    px, py = -sa, ca
+    def pt(u, v):
+        return (x + ca * u + px * v, y + sa * u + py * v)
+    d.polygon([pt(-half, -5), pt(half, -5), pt(half, 5), pt(-half, 5)], fill=(40, 30, 24, 110))
+    d.polygon([pt(-half, -4), pt(half, -4), pt(half, 4), pt(-half, 4)], fill=(150, 112, 74), outline=(70, 48, 32))
+    for k in range(-int(half) + 3, int(half), 4):
+        d.line([pt(k, -4), pt(k, 4)], fill=(110, 80, 52))
+    d.line([pt(-half, -4), pt(half, -4)], fill=(196, 170, 130), width=2)
+    d.line([pt(-half, 4), pt(half, 4)], fill=(196, 170, 130), width=2)
+
+
+placed = []
+for pp in lines:
+    for k in range(27, len(pp) - 8, 55):
+        x, y = pp[k]
+        if coast_d[int(y), int(x)] < 20 or lake_touch[int(y), int(x)] or any(math.hypot(x - a, y - b) < 60 for a, b in placed):
+            continue
+        placed.append((x, y))
+        (x0, y0), (x1, y1) = pp[k - 2], pp[k + 2]
+        bridge(x, y, math.atan2(y1 - y0, x1 - x0) + math.pi / 2, 9 + 6 * k / len(pp))
+
+# frontières
+arr = np.asarray(out).astype(float)
+e = ndimage.gaussian_filter(border.astype(float), 0.7) * (1 - water)
+arr = arr * (1 - 0.38 * e[..., None]) + P["frontiere"] * 0.38 * e[..., None]
+
+# ---------------------------------------------------------------- hors carte : trois propositions
+outside = ~land
+dist_out = ndimage.distance_transform_edt(outside)
+wisp = fbm(5, 4, 0.55, 70)
+if HORS == "nuages":
+    # une mer de nuages bouffants qui couvre tout l'extérieur et mord un peu la côte
+    arr[outside] = P["nuage_ombre"]
+    cl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    cd_ = ImageDraw.Draw(cl)
+    puffs = []
+    for _ in range(14000):
+        x, y = rnd.randrange(-60, W + 60), rnd.randrange(-60, H + 60)
+        yc, xc = min(max(y, 0), H - 1), min(max(x, 0), W - 1)
+        if outside[yc, xc] and dist_out[yc, xc] > rnd.uniform(-8, 14):
+            puffs.append((y, x, rnd.uniform(12, 24) + min(dist_out[yc, xc], 120) * rnd.uniform(0.15, 0.4)))
+    puffs.sort()
+    nc, no = P["nuage"], P["nuage_ombre"]
+    for y, x, r in puffs:
+        cd_.ellipse([x - r, y - r + r * 0.25, x + r, y + r + r * 0.25], fill=tuple(int(v) for v in no * 0.92) + (255,))
+        cd_.ellipse([x - r * 0.95, y - r, x + r * 0.95, y + r * 0.85], fill=tuple(int(v) for v in (nc * 0.55 + no * 0.45)) + (255,))
+        cd_.ellipse([x - r * 0.7, y - r * 0.95, x + r * 0.55, y + r * 0.35], fill=tuple(int(v) for v in nc) + (255,))
+    cl_arr = np.asarray(cl).astype(float)
+    alpha = ndimage.gaussian_filter(cl_arr[..., 3] / 255.0, 1.0)
+    arr = arr * (1 - alpha[..., None]) + cl_arr[..., :3] * alpha[..., None]
+elif HORS == "brume":
+    # les ténèbres de la lune noire : une brume sombre qui ronge les bords, en volutes
+    dark = C(18, 14, 30)
+    mist = C(120, 112, 150)
+    fade = np.clip(dist_out / 50 + (wisp - 0.5) * 0.9, 0, 1) * outside
+    fade = np.maximum(fade, np.clip(1 - coast_d / 26, 0, 1) * 0.45 * (wisp > 0.45))
+    fade = ndimage.gaussian_filter(fade, 4)
+    vol = np.clip((fbm(4, 10, 0.6, 71) - 0.45) * 3, 0, 1) * np.clip(dist_out / 25, 0, 1) * np.clip(1 - dist_out / 160, 0, 1)
+    ext = dark * (1 - vol[..., None]) + mist * vol[..., None] * 0.6 + dark * 0.4 * vol[..., None]
+    arr = arr * (1 - fade[..., None]) + ext * fade[..., None]
+else:
+    # une mer sombre, vagues et bancs de brume au large
+    sea = C(28, 44, 66)
+    deep = np.clip(dist_out / 120, 0, 1)[..., None]
+    sea_c = sea * (1 - 0.35 * deep) * (1 + (fbm(3, 30, 0.6, 72)[..., None] - 0.5) * 0.25)
+    arr = np.where(outside[..., None], sea_c, arr)
+    foam = outside & (dist_out < 6) & (wisp > 0.4)
+    arr[foam] = arr[foam] * 0.5 + C(170, 180, 200) * 0.5
+    wv = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+    dw = ImageDraw.Draw(wv, "RGBA")
+    for _ in range(900):
+        x, y = rnd.randrange(W), rnd.randrange(H)
+        if outside[y, x] and dist_out[y, x] > 12:
+            dw.arc([x - 7, y - 3, x + 7, y + 3], 200, 340, fill=(120, 140, 170, 110))
+    arr = np.asarray(wv).astype(float)
+    bank_f = np.clip((wisp - 0.55) * 4, 0, 1) * np.clip(dist_out / 60, 0, 1) * 0.75
+    arr = arr * (1 - bank_f[..., None]) + P["nuage"] * bank_f[..., None]
+if P["teinte"] is not None:
+    arr = arr * 0.86 + P["teinte"] * 0.14
+vig = np.clip(1 - 0.25 * (nx ** 2 + ny ** 2) ** 1.5, 0.7, 1)
+arr *= vig[..., None]
+Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).save(f"art/carte_v6_{IDENT}_{RELIEF}_{HORS}.png")
+reliés = sum(1 for j in range(1, nl + 1) if any(ndimage.binary_dilation(ndimage.label(lake)[0] == j, iterations=12)[int(y), int(x)] for ln in lines for x, y in ln[::3]))
+print(IDENT, RELIEF, HORS, "régions", NR, count, "lacs", nl, "traversés par une rivière", reliés)

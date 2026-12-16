@@ -1,7 +1,7 @@
 # DARK MOON — règles de génération de la carte
 
-> Révision 2 · 2026-12-15 · tenu par la conversation « build ». Une ligne par règle, avec les mots de Thomas.
-> Script de référence : `art/carte_v5.py` du dépôt (les versions précédentes sont gardées).
+> Révision 3 · 2026-12-16 · tenu par la conversation « build ». Une ligne par règle, avec les mots de Thomas.
+> Script de référence : `art/carte_v6.py` du dépôt (les versions précédentes sont gardées).
 > Statuts : DÉCIDÉ · PROPOSÉ · REFUSÉ · À VALIDER.
 
 ## 1. Format et forme
@@ -9,7 +9,7 @@
 |---|---|---|
 | Paysage, 16/9 | DÉCIDÉ | « Passons en mode paysage » (2026-12-15). Planches à 1280 × 720. |
 | Île presque rectangulaire | DÉCIDÉ | « Exploite mieux la surface, pour un rendu plus rectangulaire ». Super-ellipse aux côtes irrégulières. |
-| Brume / nuages autour | DÉCIDÉ | Nuages bouffants sur les bords, pas de mer visible au large. |
+| Hors carte | À VALIDER | Trois propositions (2026-12-16) : mer de nuages, brume sombre (ténèbres), mer sombre avec bancs de brume. |
 | Même graine, même carte | DÉCIDÉ (socle) | Tout le hasard part de la graine. |
 
 ## 2. Régions
@@ -27,7 +27,7 @@
 | Bois | DÉCIDÉ | 30 % | Couvert d'arbres. |
 | Plateau rocheux | PROPOSÉ (relief par défaut) | 20 % | Sommet plat, falaise visible au sud, ombre portée, deux étages si la case est grande, rares arbres sur le dessus. Thomas : « À la place des montagnes, que penses-tu de plateaux rocheux ». |
 | Montagne | OPTION gardée | (20 %) | Pics plus grands que les arbres, plus hauts au cœur de la région. « Garde les options de côté » : `carte_v5.py <identité> montagnes`. |
-| Lac | DÉCIDÉ | 10 % | Le lac occupe toute sa case (rive fine), roseaux autour ; jamais au bord de l'île. |
+| Lac | DÉCIDÉ | 10 % | Forme au hasard, rives arrondies, ne couvre pas toute la case (Thomas, 2026-12-16 : « lac à forme plus aléatoire qui ne couvre pas toute la case ») ; roseaux autour ; jamais au bord de l'île. |
 | Landes maudites | DÉCIDÉ | 6 % | Bruyère violette, arbres morts, pierres levées. « Raréfie les zones maudites. » |
 | Marais | REFUSÉ | — | « Retire marécage. » |
 | Répartition | DÉCIDÉ | — | Tirage au hasard selon les parts. « On peut avoir des zones identiques collées. » |
@@ -47,8 +47,9 @@
 |---|---|---|
 | Fleuves | DÉCIDÉ | Un fleuve d'est en ouest, un affluent du nord vers le sud. |
 | Sur les frontières | DÉCIDÉ | « Les rivières doivent être à la frontière de plusieurs cases. » |
-| Lacs et rivières | DÉCIDÉ | « Certains connectés aux rivières ». Les rivières peuvent traverser un lac (elles y entrent et en sortent) ; plus de chenal artificiel. |
-| Ponts | DÉCIDÉ | Réguliers sur les fleuves, ni près de la côte ni à moins de 40 px d'un lac. Thomas : « lac / ponts n'est pas logique ». |
+| Fleuves toujours visibles | DÉCIDÉ | « Les fleuves se retrouvent parfois absorbés par le design des tuiles » (2026-12-16) : l'eau est redessinée par-dessus le décor, avec un reflet clair au milieu. |
+| Lacs et rivières | DÉCIDÉ | « Certains connectés aux rivières ». Une rivière peut traverser la case d'un lac en passant par le lac ; plus de chenal artificiel. |
+| Ponts | DÉCIDÉ | Réguliers sur les fleuves, ni près de la côte, ni à moins de 40 px d'un lac, ni à moins de 60 px d'un autre pont. Thomas : « lac / ponts n'est pas logique ». |
 
 ## 6. Hors carte pour l'instant
 | Élément | Statut | Détail |
@@ -60,7 +61,7 @@
 | Identité | Statut | Idée |
 |---|---|---|
 | Enluminure | PROPOSÉ | Couleurs franches de manuscrit, prés dorés, contours à l'encre, nuages blancs. |
-| Crépuscule | PROPOSÉ | La lumière de la lune noire : verts froids, ombres violettes, brume pâle. |
+| Crépuscule | DÉCIDÉ (2026-12-16, « La première PJ assez sombre est pas mal ») | La lumière de la lune noire : verts froids, ombres violettes, brume pâle. |
 | Cendre | PROPOSÉ | Automne sombre : prés ocre, bois roux, montagnes bleu-gris. |
 
 ## 8. Pistes tirées de l'exemple After Inc. (PROPOSÉ, rien n'est repris tel quel)
