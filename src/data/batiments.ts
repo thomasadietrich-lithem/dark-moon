@@ -3,7 +3,7 @@
  * Durées en jours de jeu (1 mois = 30 jours), décidées par Thomas le 2026-12-16 : explorer = 15 jours,
  * revendiquer = 5 jours, construire le niveau N = N mois.
  * Thomas, 2026-12-16 : « Sur les cases de ressources, on ne peut produire que les ressources associées » ;
- * la citadelle accueille la Caserne (I à III : Milicien, Soldat, Chevalier) et les Maisons (I à V).
+ * la citadelle accueille les Maisons (I à V) ; caserne retirée, remplacée par les escouades.
  */
 export type Stock = "or" | "population" | "nourriture" | "bois" | "argile" | "pierre" | "fer";
 export const STOCKS: Stock[] = ["or", "population", "nourriture", "bois", "argile", "pierre", "fer"];
@@ -32,13 +32,16 @@ export const BATIMENT_RESSOURCE: Record<string, Batiment> = {
   pierre: { id: "carriere", nom: "Carrière", picto: "pierre", produit: "pierre", niveaux: 3, detail: "Pierre" },
   fer: { id: "mine", nom: "Mine", picto: "fer", produit: "fer", niveaux: 3, detail: "Fer" },
 };
-export const CASERNE: Batiment = { id: "caserne", nom: "Caserne", picto: "tour", produit: null, niveaux: 3, detail: "Défense" };
 export const MAISONS: Batiment = { id: "maisons", nom: "Maisons", picto: "maison", produit: "population", niveaux: 5, detail: "Population" };
 export const CITADELLE: Batiment = { id: "citadelle", nom: "Citadelle", picto: "citadelle", produit: "or", niveaux: 1, detail: "Or" };
-/** Les bâtiments de base de la citadelle. */
-export const BATIMENTS_CITADELLE: Batiment[] = [CASERNE, MAISONS];
-/** Unité que forme la caserne à chaque niveau. */
-export const UNITES = ["Milicien", "Soldat", "Chevalier"];
+/** Les bâtiments de base de la citadelle : la caserne est retirée (Thomas, 2026-12-16), il reste les Maisons. */
+export const BATIMENTS_CITADELLE: Batiment[] = [MAISONS];
+/**
+ * Escouades (Thomas, 2026-12-16, modèle d'After Inc.) : 1 à l'âge I, 2 à l'âge II, 3 à l'âge III ; elles s'améliorent
+ * avec la recherche Militaire. Rang lu dans l'arbre : Milice, Soldats, Chevaliers.
+ */
+export const ESCOUADES_PAR_AGE = [0, 1, 2, 3, 3, 3];
+export const RANGS = ["Milice", "Soldats", "Chevaliers"];
 
 /** Prix d'un niveau (1 à 5). */
 export function prixNiveau(n: number): Prix {

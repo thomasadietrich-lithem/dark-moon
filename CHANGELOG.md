@@ -17,6 +17,7 @@
 - Graphique de l'économie refait : chiffres clés en cartes, graduations, mois nommés, courbe de stock, manque hachuré, le graphique remplit le panneau.
 - Vitesse : ×1 blanc, ×2 orange, ×3 rouge. Colonne de droite : titre « Royaume », boutons plus grands.
 - 9 nouveaux pictos Peur à essayer dans l'atelier (Peur I à Q : Cri, crâne, œil).
+- Caserne retirée : la Défense montre les escouades (1 à l'âge I, 2 à l'âge II, 3 à l'âge III), améliorées par la recherche Militaire.
 - Objectif en cours en bas à gauche, cliquable (liste des trois vœux en grand) ; ressources décalées à droite.
 - Graphique : barres de solde du mois (gain vert, perte orange, manque rouge hachuré), il ne descend sous zéro que s'il y a du négatif ; capacité, mois en cours, infobulle.
 - Bulles Explorer / Revendiquer dans la charte des widgets ; roues de chantier affinées (cadran, dégradé, tête lumineuse), qui clignotent en pause.

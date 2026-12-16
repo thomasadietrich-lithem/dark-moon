@@ -28,8 +28,12 @@ export class Jeu {
   chantiers: Chantier[] = [];
   /** Bâtiment et niveau de chaque case possédée qui en a un. */
   batiments = new Map<number, { id: string; niveau: number; produit: Stock | null }>();
-  /** Niveaux des bâtiments de base de la citadelle (caserne 0 à 3, maisons 0 à 5). */
-  base: Record<string, number> = { caserne: 0, maisons: 0 };
+  /** Niveaux des bâtiments de base de la citadelle (maisons 0 à 5 ; la caserne est retirée). */
+  base: Record<string, number> = { maisons: 0 };
+  /** Âge atteint (I à V) ; fixe le nombre d'escouades. */
+  age = 1;
+  /** Rang des escouades, donné par la recherche Militaire (0 = Milice). */
+  rangMilitaire = 0;
   private dernierMois = 0;
 
   /** Atelier : ressources infinies (on peut tout payer, rien n'est retiré). */
@@ -126,7 +130,7 @@ export class Jeu {
     for (const c of finis) {
       if (c.type === "construction" && c.batiment && c.batiment in this.base) {
         this.base[c.batiment] = c.niveau ?? 1;
-        this.influence[c.batiment === "caserne" ? "miliciens" : "aristocrates"] += 2;
+        this.influence.aristocrates += 2;
       } else if (c.type === "construction" && c.batiment) {
         const prod = this.batiments.get(c.tuile)?.produit ?? null;
         this.batiments.set(c.tuile, { id: c.batiment, niveau: c.niveau ?? 1, produit: prod });

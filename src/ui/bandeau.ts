@@ -3,6 +3,7 @@
  * À gauche : la lune (phase, prochaine pleine lune, date), le centrage sur les terres découvertes, l'arbre
  * technologique. À droite : pause / accélérer, la frise des mois, la roue crantée des paramètres.
  */
+import { ESCOUADES_PAR_AGE, RANGS } from "../data/batiments";
 import { SEUILS, PALIERS_PEUR, palier } from "../data/seuils";
 import type { Horloge } from "../core/calendrier";
 import { tr } from "../i18n/i18n";
@@ -285,26 +286,27 @@ export class Bandeau {
     b.append(gp, pal, p);
   }
 
-  /** Panneau de défense : les unités que forme la caserne, selon son niveau. */
-  ouvrirDefense(niveau: number, unites: string[]): void {
+  /** Panneau de défense : les escouades (1 à l'âge I, 2 à l'âge II, 3 à l'âge III), rang donné par la recherche. */
+  ouvrirDefense(age: number, rang: number): void {
     const b = this.boite("Défense", this.cote.querySelector<HTMLElement>(".bq") ?? undefined);
     const un = document.createElement("div");
     un.className = "un";
-    unites.forEach((u, i) => {
+    const dispo = ESCOUADES_PAR_AGE[age] ?? 3;
+    for (let i = 0; i < 3; i++) {
       const d = document.createElement("div");
-      d.className = i < niveau ? "" : "non";
+      d.className = i < dispo ? "" : "non";
       d.innerHTML = SVG.bouclier;
       const n = document.createElement("span");
-      n.textContent = `${tr(u)} · ${tr("Caserne")} ${["I", "II", "III"][i]}`;
+      n.textContent = i < dispo ? `${tr("Escouade")} ${i + 1} · ${tr(RANGS[Math.min(2, rang)])}` : `${tr("Âge")} ${["I", "II", "III"][i]}`;
       d.appendChild(n);
       un.appendChild(d);
-    });
+    }
     const p = document.createElement("p");
-    p.textContent = niveau ? tr("Les unités se forment à la caserne de la citadelle.") : tr("Construis une caserne dans la citadelle pour former des miliciens.");
+    p.textContent = tr("Une escouade de plus à chaque âge (jusqu'à trois). La recherche Militaire les améliore toutes.");
     b.append(un, p);
   }
 
-  /** Niveau de la caserne (0 à 3), en points sous le bouclier. */
+  /** Nombre d'escouades disponibles (0 à 3), en points sous le bouclier. */
   majDefense(n: number): void {
     this.pips.forEach((p, i) => p.classList.toggle("on", i < n));
   }

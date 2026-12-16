@@ -246,4 +246,8 @@ export const EN: Record<string, string> = {
   "Les trois vœux du royaume": "The realm's three vows",
   "Tenu": "Kept",
   "Victoire : tenir les trois vœux au bout des trois années, sans qu'aucune faction ne dépasse 100 %.": "Victory: keep all three vows by the end of the three years, with no faction above 100%.",
+  "Soldats": "Soldiers",
+  "Chevaliers": "Knights",
+  "Escouade": "Squad",
+  "Une escouade de plus à chaque âge (jusqu'à trois). La recherche Militaire les améliore toutes.": "One more squad with each age (up to three). Military research improves them all.",
 };

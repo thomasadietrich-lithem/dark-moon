@@ -20,7 +20,8 @@ import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu } from "./core/jeu";
 import { WidgetObjectif } from "./ui/objectif";
 import { dessinerJauge } from "./render/jauges";
-import { BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CASERNE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, UNITES, dureeNiveau, prixNiveau, AGE_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
+import { ESCOUADES_PAR_AGE } from "./data/batiments";
+import { BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixNiveau, AGE_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr } from "./i18n/i18n";
 import { MW, MH } from "./ui/camera";
 
@@ -59,7 +60,6 @@ function pictoChantier(id: number): string {
   if (!c) return "boussole";
   if (c.type === "decouverte") return "boussole";
   if (c.type === "prise") return "drapeau";
-  if (c.batiment === CASERNE.id) return CASERNE.picto;
   if (c.batiment === MAISONS.id) return MAISONS.picto;
   return map.fiches[id].ressource ?? "maison";
 }
@@ -73,7 +73,7 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
   return {
     picto: bat.picto,
     nom: `${tr(bat.nom)} ${ROMAIN[n]}`,
-    detail: bat.id === CASERNE.id ? tr(UNITES[n - 1]) : tr(bat.detail),
+    detail: tr(bat.detail),
     duree: dureeNiveau(n),
     prix: prixNiveau(n),
     valider: () => {
@@ -99,7 +99,7 @@ function choixRevendiquer(id: number): Choix {
 }
 
 /**
- * Les bâtiments possibles sur une case possédée : la citadelle accueille la Caserne (I à III) et les Maisons (I à V) ;
+ * Les bâtiments possibles sur une case possédée : la citadelle accueille les Maisons (I à V), la caserne est retirée ;
  * une case de ressource n'accueille que le bâtiment de sa ressource (I à III) ; une friche, rien pour l'instant.
  */
 function choixPour(id: number): Choix[] {
@@ -204,7 +204,7 @@ function draw(): void {
       bandeau.place(cam.rx, cam.ry, cam.rw, fs);
       bandeau.draw(horloge.jour, map.nuit);
       bandeau.majPeur(jeu.peur);
-      bandeau.majDefense(jeu.base.caserne);
+      bandeau.majDefense(ESCOUADES_PAR_AGE[jeu.age]);
     }
     if (factions) {
       const haut = cam.ry + 10 + Math.round(62 * fs) + 14;
@@ -304,7 +304,7 @@ function startMap(): void {
     centrer: centrer,
     arbre: () => arbre?.basculer(cam.rx, cam.ry, cam.rw, cam.rh),
     parametres: () => menu?.ouvrirParametres(),
-    defense: () => bandeau?.ouvrirDefense(jeu.base.caserne, UNITES),
+    defense: () => bandeau?.ouvrirDefense(jeu.age, jeu.rangMilitaire),
   });
   if (!__PUBLIC__) atelier = new Atelier(map, cam, horloge, () => jeu, (svg) => bandeau?.choisirPeur(svg));
   menu.ouvrir();
