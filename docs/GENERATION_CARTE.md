@@ -1,7 +1,7 @@
 # DARK MOON — règles de génération de la carte
 
-> Révision 7 · 2026-12-16 · tenu par la conversation « build ». Une ligne par règle, avec les mots de Thomas.
-> Script de référence : `art/carte_v10.py <découverte> <relief> <graine> <saison>` (il exporte un sol par saison et les calques eau / glace / nuages / régions pour la démo animée) du dépôt (les versions précédentes sont gardées).
+> Révision 8 · 2026-12-16 · tenu par la conversation « build ». Une ligne par règle, avec les mots de Thomas.
+> Script de référence : `art/carte_v11.py <découverte> <relief> <graine> <saison>` (il exporte un sol 2560 × 1440 par saison et les calques eau / glace / nuages / régions en 1280 × 720 pour la démo animée) du dépôt (les versions précédentes sont gardées).
 > Statuts : DÉCIDÉ · PROPOSÉ · REFUSÉ · À VALIDER.
 
 ## 1. Format et forme
@@ -25,9 +25,9 @@
 | Biome | Statut | Part visée | Rendu (le même partout) |
 |---|---|---|---|
 | Pré | DÉCIDÉ | 21 % | Herbe, fleurs rares, quelques arbres isolés. Toujours de la nourriture. |
-| Friche | PROPOSÉ (v10) | 34 % | **La case sans ressource, catégorie à part** (Thomas : « les tuiles qui ne proposent pas de ressources doivent être une catégorie de tuile à part »). Sol pauvre gris-olive, plaques de terre nue, ronces, cailloux, souches, herbe sèche, rares arbres isolés. |
-| Bois | DÉCIDÉ | 19 % | Couvert d'arbres variés : feuillus (parfois à deux lobes), conifères en étoile, bouleaux clairs ; teinte et taille au hasard pour chaque arbre (« diversifie un peu les arbres »). |
-| Plateau rocheux | PROPOSÉ (relief par défaut) | 13 % | Sommet plat, falaise visible au sud, ombre portée, **un seul étage** (v10), **une ou deux rampes avec un sentier** pour monter depuis les cases voisines (Thomas : « les montagnes doivent rester accessibles à un ou plusieurs endroits … pour éviter un effet mur »), rares arbres sur le dessus. Thomas : « À la place des montagnes, que penses-tu de plateaux rocheux ». |
+| Friche | PROPOSÉ (v11) | 34 % | **La case sans ressource, catégorie à part** (Thomas : « les tuiles qui ne proposent pas de ressources doivent être une catégorie de tuile à part »). v11 : un ancien champ laissé à l'abandon : sillons effacés (un sens par case), touffes d'herbe sèche, cailloux, quelques ronces et souches, rares arbres isolés. |
+| Bois | DÉCIDÉ | 19 % | Une ou deux clairières par bois (v11). Couvert d'arbres variés : feuillus (parfois à deux lobes), conifères en étoile, bouleaux clairs ; teinte et taille au hasard pour chaque arbre (« diversifie un peu les arbres »). |
+| Plateau rocheux | PROPOSÉ (relief par défaut) | 13 % | Sommet plat, falaise visible au sud, ombre portée, **plateau dans le plateau** quand la case est grande (sommet compact, jamais en ruban), falaises plus hautes (v11), roche de la même couleur à chaque saison (lisible en automne), **une ou deux rampes avec un sentier** pour monter depuis les cases voisines (Thomas : « les montagnes doivent rester accessibles à un ou plusieurs endroits … pour éviter un effet mur »), rares arbres sur le dessus. Thomas : « À la place des montagnes, que penses-tu de plateaux rocheux ». |
 | Montagne | OPTION gardée | (20 %) | Pics plus grands que les arbres, plus hauts au cœur de la région. « Garde les options de côté » : `carte_v5.py <identité> montagnes`. |
 | Lac | DÉCIDÉ | 9 % | Forme au hasard, rives arrondies, ne couvre pas toute la case (Thomas, 2026-12-16 : « lac à forme plus aléatoire qui ne couvre pas toute la case ») ; roseaux autour ; jamais au bord de l'île. |
 | Landes maudites | DÉCIDÉ | 4 % | Bruyère violette, arbres morts, pierres levées. « Raréfie les zones maudites. » **Pas de ressource pour l'instant** (Thomas, 2026-12-16). |
@@ -79,10 +79,12 @@
 | Eau | DÉCIDÉ | Reflets qui scintillent et glissent sur les fleuves et les lacs (« commencer à animer un peu l'eau »). |
 | Voiles de nuages | DÉCIDÉ | Nuages très fins qui passent lentement, avec leur ombre au sol. |
 | Oiseaux | DÉCIDÉ | Seuls ou en V de 3 à 7, avec leur ombre, toutes les 5 à 12 secondes. |
-| Saisons | PROPOSÉ (v10) | Quatre sols dessinés avec le même décor au même endroit, fondus l'un dans l'autre sur 20 jours autour de chaque changement de saison. Été = palette de base. Automne : feuillus roux, dorés, rouges, écran plus rouge-orangé, feuilles qui tombent. Hiver : neige au sol, feuillus et bouleaux nus, conifères poudrés, lacs gelés sauf une bande d'eau le long des rives, plus de voiles, grisaille, neige qui tombe, pas d'oiseaux. Printemps : prés plus verts et fleuris, feuillages tendres, quelques arbres en fleurs, pétales. |
+| Saisons | PROPOSÉ (v10) | Quatre sols dessinés avec le même décor au même endroit, fondus l'un dans l'autre sur 30 jours autour de chaque changement de saison ; la neige arrive et fond par plaques (v11). Été = palette de base, la plus lumineuse. Automne : feuillus or et roux, quelques rouges, peu de couleurs (v11), écran plus rouge-orangé, feuilles qui tombent. Hiver : neige au sol, feuillus et bouleaux nus, conifères poudrés, lacs gelés sauf une bande d'eau le long des rives et quelques trous d'eau libre pour la pêche, plus de voiles, grisaille, neige qui tombe, pas d'oiseaux. Printemps : prés plus verts et fleuris, feuillages tendres, quelques arbres en fleurs, pétales. |
+| Pleine lune | PROPOSÉ (v11, premier essai) | Autour de chaque pleine lune (environ deux jours), la carte passe au bleu nuit, lumière d'argent du nord-ouest, reflets argentés, la lune paraît dans le ciel au-dessus de l'île avec un halo pâle teinté de rouge ; ni éclaircies ni oiseaux. |
+| Brouillard | PROPOSÉ (v11) | Le nuage déborde d'environ 8 pixels sur les cases visibles ; sur les cases voisines il vit et s'éclaircit très discrètement par endroits (« laisser passer très discrètement ce qu'il y a dessous ») ; les cases lointaines restent un nuage uni ; à la découverte, il recule depuis le centre de la case. Frontières des voisines en pointillé doux. |
 | Calendrier | PROPOSÉ (v10) | 12 mois de 30 jours ; printemps mars-mai, été juin-août, automne septembre-novembre, hiver décembre-février ; pleine lune tous les 29,5 jours (12 par an). Frise en haut à droite : mois, picto de saison, pleines lunes, curseur du jour, date et lune du jour. Départ le 15 juin. |
 | Profondeur | PROPOSÉ (v10) | Au déplacement, le sol traîne un peu, les nuages, les voiles et les oiseaux filent davantage, selon la vitesse de la caméra ; tout revient en place à l'arrêt. |
-| Zoom | DÉCIDÉ | Amorti (glisse vers sa cible), élan au lâcher du glisser. Au-delà de ×2 l'image devient floue (carte en 1280 × 720). |
+| Zoom | DÉCIDÉ | Amorti (glisse vers sa cible), élan au lâcher du glisser. Sol en 2560 × 1440 (v11) : net jusqu'à environ ×2, encore correct à ×4. On peut reculer à ×0,85 et dépasser le cadre d'environ 14 %. |
 | Performance | À MESURER | Jamais mesurée sur téléphone. |
 
 ## 10. Contenu des cases (PROPOSÉ)
@@ -91,9 +93,9 @@
 | Cases vides | DÉCIDÉ à 40 % | Thomas : « Case vide, 40 % ». v10 : ce sont les friches (environ 34 %) et les landes maudites (environ 4 %). Avant : environ la moitié des cases ne contient rien d'utile (paysage seulement). Thomas : « Il faut des tuiles très fréquentes qui ne servent à rien. » Repère : sur la capture d'After Inc. fournie, environ la moitié des cases n'a ni marque ni contour (estimation à l'œil sur une seule image). |
 | Cases à ressource | PROPOSÉ | Une seule ressource par case, toujours présente : pré → nourriture, bois → bois, lac → pêche, argilière → argile, plateau → pierre (70 %) ou fer (30 %). **Pas de poisson dans les rivières** (Thomas). |
 | Cases spéciales | PROPOSÉ | Environ 15 % : danger, ruines, reliques (surtout dans les landes maudites). |
-| Argilière | DÉCIDÉ | « Implémente argile. » Biome à part (au plus 3), toujours un pré voisin d'un lac ; v10 : carrière à gradins (strates d'argile rouge, du clair au bord au sombre au fond), flaque au fond, tas de déblais, chemin de terre. « Revois complètement le design des carrières. » |
+| Argilière | DÉCIDÉ | « Implémente argile. » Biome à part (au plus 3), toujours un pré voisin d'un lac ; v11 : **à l'état sauvage**, seulement des trous d'eau boueuse aux berges d'argile rouge (« elle a juste les trous de flotte avant aménagement »). **Une fois la carrière construite** : gradins, strates, déblais, chemin (dessin de la v10 gardé pour plus tard). |
 | Fer | PROPOSÉ (v10) | « Propose autre chose pour le design des veines. » Affleurement : amas de roches de minerai sombres aux reflets rouille au centre du plateau, sol taché de rouille autour, coulures rouille sur la falaise. Environ un plateau sur trois. |
 | Lumière | DÉCIDÉ | « Ajoute de la lumière intelligente » : occlusion au pied des bois et des falaises, clair de lune du nord-ouest, éclaircies qui glissent (démo). |
 | Ordre des calques | DÉCIDÉ | Sol, eau, éclaircies, ombres, voiles fins, oiseaux, puis brouillard : voiles et oiseaux passent sous les nuages de brouillard. |
-| Pictos | PROPOSÉ (v10) | Silhouettes pleines, une seule couleur claire, ombre douce : épi, poisson, bûches, briques, bloc de pierre, lingot. À la sélection : le même picto, plus grand, dans un cercle, sans changer de couleur. |
+| Pictos | À REVOIR AVEC THOMAS | Silhouettes pleines, une seule couleur claire, liseré très fin (plus d'ombre ronde, v11) : épi, poisson, bûches, briques, bloc de pierre, lingot. À la sélection : le même picto, plus grand, dans un cercle clair, sans changer de couleur ; lueur dorée au bord intérieur de la case. |
 | Exploration | DÉCIDÉ | « On ne doit pouvoir explorer que les zones qui touchent une zone actuellement découverte. » Les frontières de ces voisines se voient sous le nuage ; les cases lointaines restent un nuage uni. |
