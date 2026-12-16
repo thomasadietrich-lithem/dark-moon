@@ -168,10 +168,18 @@ export class Menu {
       this.fermerParametres();
       this.ouvrir();
     };
+    // relancer la partie du début depuis les paramètres (Thomas, 2026-12-16)
+    const reco = document.createElement("button");
+    reco.textContent = tr("Recommencer");
+    reco.onclick = () => {
+      this.actions.nouvellePartie();
+      this.fermerParametres();
+      this.fermer();
+    };
     const ok = document.createElement("button");
     ok.textContent = tr("Fermer");
     ok.onclick = () => this.fermerParametres();
-    act.append(menu, ok);
+    act.append(menu, reco, ok);
     box.appendChild(act);
     p.appendChild(box);
     p.classList.add("on");
