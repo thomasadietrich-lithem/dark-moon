@@ -164,7 +164,8 @@ function escouadeA(mx: number, my: number): Escouade | null {
 
 /** Explorer une case inconnue voisine. */
 function choixExplorer(id: number): Choix {
-  return { picto: "boussole", nom: tr("Explorer"), detail: "", sansDuree: true, duree: DUREE_DECOUVERTE, prix: PRIX_DECOUVERTE, valider: () => jeu.lancer({ tuile: id, type: "decouverte", debut: horloge.jour, duree: DUREE_DECOUVERTE }, PRIX_DECOUVERTE) };
+  const bloque = jeu.explorationEnCours() ? tr("Une exploration est déjà en cours") : undefined;
+  return { picto: "boussole", nom: tr("Explorer"), detail: "", sansDuree: true, duree: DUREE_DECOUVERTE, prix: PRIX_DECOUVERTE, bloque, valider: () => jeu.lancer({ tuile: id, type: "decouverte", debut: horloge.jour, duree: DUREE_DECOUVERTE }, PRIX_DECOUVERTE) };
 }
 
 /** Revendiquer une case voisine du territoire. */
@@ -403,6 +404,7 @@ function nouvellePartie(): void {
   map.reinitialiser();
   poserCitadelle();
   radial?.fermer();
+  objectif?.reinitialiser();
   centrer();
 }
 

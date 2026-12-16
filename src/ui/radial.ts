@@ -7,7 +7,7 @@ import { tr } from "../i18n/i18n";
 import { picto } from "../render/pictos";
 import { NOM_STOCK, STOCKS, type Prix, type Stock } from "../data/batiments";
 
-export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[] }
+export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string }
 
 function dessin(p: string, d: number, alpha = 1): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -37,6 +37,7 @@ export class MenuCirculaire {
   constructor(private stocks: () => Record<Stock, number>) {
     const css = document.createElement("style");
     css.textContent = `
+      .rad .fi .bloque{display:block;font-size:12px;color:#f0b49a;opacity:.9;margin-top:4px;max-width:150px;white-space:normal;text-align:center;line-height:1.25}
       .rad{position:fixed;inset:0;z-index:15;display:none;font-family:Georgia,serif;color:#f2ecdc}
       .rad.on{display:block}
       .rad .roue{position:absolute;box-sizing:border-box;border-radius:50%;pointer-events:none;border-style:solid;border-color:rgba(18,14,30,.42);box-shadow:0 0 0 1px rgba(255,214,120,.28),inset 0 0 0 1px rgba(255,214,120,.28),0 4px 18px rgba(0,0,0,.35);transform:translate(-50%,-50%) scale(.55) rotate(-40deg);opacity:0;transition:transform .32s cubic-bezier(.2,1.3,.4,1),opacity .25s}
@@ -156,12 +157,19 @@ export class MenuCirculaire {
     const px = this.prix(c);
     const b = document.createElement("button");
     b.textContent = c.nom;
-    b.disabled = !px.ok;
+    b.disabled = !px.ok || !!c.bloque;
     b.onclick = () => {
       c.valider();
       this.fermer();
     };
     f.append(b, px.el);
+    // raison du refus sous le prix (ex. une seule exploration à la fois, Thomas 2026-12-16)
+    if (c.bloque) {
+      const r = document.createElement("small");
+      r.className = "bloque";
+      r.textContent = c.bloque;
+      f.appendChild(r);
+    }
     f.style.left = `${sx}px`;
     f.style.top = `${sy - 26}px`;
     this.root.appendChild(f);

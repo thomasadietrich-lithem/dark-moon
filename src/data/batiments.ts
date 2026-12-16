@@ -17,7 +17,8 @@ export const AGE_STOCK: Record<Stock, number> = { or: 1, population: 1, nourritu
 export const DUREE_DECOUVERTE = 15;
 export const DUREE_PRISE = 5;
 export const dureeNiveau = (n: number): number => 30 * n;
-export const PRIX_DECOUVERTE: Prix = { nourriture: 10 };
+/** Explorer coûte de l'or ; une seule exploration à la fois (Thomas, 2026-12-16). */
+export const PRIX_DECOUVERTE: Prix = { or: 15 };
 export const PRIX_PRISE: Prix = { or: 20 };
 
 export interface Batiment { id: string; nom: string; picto: string; produit: Stock | null; niveaux: number; detail: string }

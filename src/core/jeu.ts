@@ -144,7 +144,13 @@ export class Jeu {
     return this.chantiers.find((c) => c.tuile === tuile);
   }
 
+  /** Une seule exploration à la fois (Thomas, 2026-12-16). */
+  explorationEnCours(): boolean {
+    return this.chantiers.some((c) => c.type === "decouverte");
+  }
+
   lancer(c: Chantier, prix: Prix): boolean {
+    if (c.type === "decouverte" && this.explorationEnCours()) return false;
     if (this.chantierSur(c.tuile) || !this.payer(prix)) return false;
     this.chantiers.push(c);
     return true;

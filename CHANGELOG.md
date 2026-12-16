@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.17 — 2026-12-16
+
+- Explorer coûte de l'or (15, chiffre d'exemple) au lieu de nourriture.
+- Une seule exploration à la fois : la bulle d'une autre case l'indique et le bouton est grisé.
+- Nouvel objectif : il apparaît en grand au centre, puis glisse à sa place en bas à gauche.
+- Atelier : 16 nouvelles pistes de picto Peur (R à AG) en plus des anciennes.
+
 ## 0.0.16 — 2026-12-16
 
 - Citadelle : roues de sélection translucides sous les choix ; « Stockage » (caisse) ouvre un deuxième cercle avec un dépôt par ressource (Grenier, Bûcher, Dépôt de briques, de pierre, Magasin de fer ; +100 de place par niveau).

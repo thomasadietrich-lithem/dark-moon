@@ -285,4 +285,6 @@ export const EN: Record<string, string> = {
   "Braseros": "Braziers",
   "Des feux aux portes : les nuits de pleine lune font moins peur.": "Fires at the gates: full-moon nights are less frightening.",
   "Stockage": "Storage",
+  "Une exploration est déjà en cours": "An exploration is already under way",
+  "Nouvel objectif": "New objective",
 };

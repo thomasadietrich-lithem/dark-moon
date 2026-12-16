@@ -39,7 +39,10 @@ export class WidgetObjectif {
       .objg .jg{height:8px;border-radius:4px;background:rgba(242,236,220,.14);overflow:hidden}
       .objg .jg div{height:100%;background:linear-gradient(90deg,#c9983e,#ffe09a)}
       .objg .it.fait .jg div{background:#8fd06a}
-      .objg p{margin:0;font-size:13px;opacity:.75;text-align:center}`;
+      .objg p{margin:0;font-size:13px;opacity:.75;text-align:center}
+      .objan{position:fixed;z-index:18;left:0;top:0;box-sizing:border-box;width:300px;height:68px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:6px 12px;background:rgba(14,12,24,.9);border:1px solid rgba(255,214,120,.6);border-radius:8px;font-family:Georgia,serif;color:#f2ecdc;transform-origin:0 0;pointer-events:none;box-shadow:0 0 40px rgba(255,214,120,.25)}
+      .objan small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#ffe09a}
+      .objan b{font-weight:normal;font-size:15px;white-space:nowrap}`;
     document.head.appendChild(css);
     this.root.className = "obj";
     const lg = document.createElement("div");
@@ -109,6 +112,51 @@ export class WidgetObjectif {
     this.grand.classList.add("on");
   }
 
+  private indexAnnonce = -1;
+
+  /** Remet l'annonce à zéro (nouvelle partie). */
+  reinitialiser(): void {
+    this.indexAnnonce = -1;
+    this.last = "";
+  }
+
+  /**
+   * Nouvel objectif (Thomas, 2026-12-16) : il apparaît en grand au centre de la carte, puis glisse vers sa place en
+   * bas à gauche.
+   */
+  private annoncer(titre: string, texte: string): void {
+    const a = document.createElement("div");
+    a.className = "objan";
+    const s = document.createElement("small");
+    s.textContent = titre;
+    const b = document.createElement("b");
+    b.textContent = texte;
+    a.append(s, b);
+    document.body.appendChild(a);
+    const r = this.root.getBoundingClientRect();
+    const k0 = Math.min(1.8, (window.innerWidth * 0.8) / 300);
+    const x0 = window.innerWidth / 2 - 150 * k0;
+    const y0 = window.innerHeight * 0.42 - 34 * k0;
+    const k1 = r.width / 300 || 1;
+    const centre = `translate(${x0}px,${y0}px) scale(${k0})`;
+    const anim = a.animate(
+      [
+        { transform: `translate(${x0}px,${y0}px) scale(${k0 * 0.6})`, opacity: 0, offset: 0 },
+        { transform: centre, opacity: 1, offset: 0.1 },
+        { transform: centre, opacity: 1, offset: 0.72, easing: "cubic-bezier(.5,0,.3,1)" },
+        { transform: `translate(${r.left}px,${r.top}px) scale(${k1})`, opacity: 1, offset: 0.98 },
+        { transform: `translate(${r.left}px,${r.top}px) scale(${k1})`, opacity: 0, offset: 1 },
+      ],
+      { duration: 3200, fill: "forwards" },
+    );
+    this.root.style.visibility = "hidden";
+    anim.onfinish = () => {
+      a.remove();
+      this.root.style.visibility = "";
+      this.root.animate([{ boxShadow: "0 0 24px rgba(255,214,120,.8)" }, { boxShadow: "0 0 0 rgba(255,214,120,0)" }], { duration: 700 });
+    };
+  }
+
   /** Place le widget en bas à gauche ; rend la largeur occupée (pixels d'écran). */
   place(rx: number, bas: number, k: number): number {
     const s = this.root.style;
@@ -125,6 +173,10 @@ export class WidgetObjectif {
     const v = Math.min(o.but, o.mesure(e));
     const key = `${i}|${v}`;
     if (key === this.last) return;
+    if (i >= 0 && i !== this.indexAnnonce) {
+      this.indexAnnonce = i;
+      requestAnimationFrame(() => this.annoncer(`${tr("Nouvel objectif")} · ${i + 1} / ${OBJECTIFS.length}`, tr(o.titre)));
+    }
     this.last = key;
     this.titre.textContent = i < 0 ? tr("Vœux tenus") : `${tr("Objectif")} ${i + 1} / ${OBJECTIFS.length}`;
     this.texte.textContent = tr(o.titre);
