@@ -1,8 +1,10 @@
 /**
  * Widget vertical à droite (v0.0.10) : l'influence des trois factions, en jauges verticales. Une faction qui dépasse
  * 100 % fait perdre la partie (directeur). v0.0.11 : titre « Influence », sans cadre ni pourcentage, panneau « ! » blanc
- * à 60 %, rouge à 85 %, avec un pointillé à chaque seuil.
+ * à 60 %, rouge à 85 %, avec un pointillé à chaque seuil. v0.0.14 : paliers 50 / 70 / 90 (Chaos) comme la Peur, panneau
+ * blanc, orange puis rouge, et la colonne s'anime selon le palier.
  */
+import { SEUILS, PALIERS_INFLUENCE, palier } from "../data/seuils";
 import { tr } from "../i18n/i18n";
 import type { Faction } from "../core/jeu";
 
@@ -20,7 +22,7 @@ const COUL: Record<Faction, string> = { aristocrates: "#d9b45a", miliciens: "#9f
 
 export class WidgetFactions {
   private root = document.createElement("div");
-  private barres = new Map<Faction, { fill: HTMLDivElement; al: HTMLDivElement }>();
+  private barres = new Map<Faction, { fill: HTMLDivElement; al: HTMLDivElement; col: HTMLDivElement }>();
   private last = "";
 
   constructor() {
@@ -36,6 +38,12 @@ export class WidgetFactions {
       .fac .bar div{position:absolute;left:0;right:0;bottom:0;border-radius:6px;transition:height .4s}
       .fac .bar i{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.75)}
       .fac .bar i.r{border-top-color:rgba(255,90,70,.9)}
+      .fac .col.p2 .bar{animation:fP 2.4s ease-in-out infinite}
+      .fac .col.p3 .bar{animation:fC 1s ease-in-out infinite}
+      .fac .col.p3 .al svg{animation:fA .5s ease-in-out infinite alternate}
+      @keyframes fP{50%{box-shadow:0 0 10px rgba(240,140,60,.75);border-color:rgba(240,150,80,.8)}}
+      @keyframes fC{50%{box-shadow:0 0 14px rgba(255,50,40,.95);border-color:rgba(255,80,60,1)}}
+      @keyframes fA{to{transform:scale(1.25)}}
       .fac .em svg{width:20px;height:20px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}`;
     document.head.appendChild(css);
     this.root.className = "fac";
@@ -53,19 +61,20 @@ export class WidgetFactions {
       const bar = document.createElement("div");
       bar.className = "bar";
       const fill = document.createElement("div");
-      const i60 = document.createElement("i");
-      i60.style.top = "40%";
-      const i85 = document.createElement("i");
-      i85.className = "r";
-      i85.style.top = "15%";
-      bar.append(fill, i60, i85);
+      bar.appendChild(fill);
+      for (const v of SEUILS) {
+        const t = document.createElement("i");
+        t.style.top = `${100 - v}%`;
+        if (v >= 90) t.className = "r";
+        bar.appendChild(t);
+      }
       const em = document.createElement("span");
       em.className = "em";
       em.innerHTML = EMBLEME[f];
       em.style.color = COUL[f];
       col.append(al, bar, em);
       cols.appendChild(col);
-      this.barres.set(f, { fill, al });
+      this.barres.set(f, { fill, al, col });
     }
     document.body.appendChild(this.root);
   }
@@ -85,9 +94,12 @@ export class WidgetFactions {
     for (const [f, b] of this.barres) {
       const v = Math.round(inf[f]);
       b.fill.style.height = `${Math.min(100, v)}%`;
-      b.fill.style.background = v >= 85 ? "#e2483a" : COUL[f];
-      // panneau « ! » : blanc à partir de 60 %, rouge à partir de 85 % (Thomas, 2026-12-16)
-      b.al.innerHTML = v >= 60 ? alerte(v >= 85 ? "#ff5a46" : "#f6f0e2") : "";
+      const pa = palier(v);
+      b.fill.style.background = pa >= 3 ? "#e2483a" : pa === 2 ? "#e08a4a" : COUL[f];
+      // panneau « ! » : blanc à 50 %, orange à 70 %, rouge à 90 % (Thomas, 2026-12-16)
+      b.al.innerHTML = pa ? alerte(["#f6f0e2", "#f0a050", "#ff5a46"][pa - 1]) : "";
+      for (let i = 1; i <= 3; i++) b.col.classList.toggle(`p${i}`, pa === i);
+      b.col.title = pa ? `${tr(NOM[f])} · ${tr(PALIERS_INFLUENCE[pa - 1].nom)} : ${tr(PALIERS_INFLUENCE[pa - 1].texte)}` : tr(NOM[f]);
     }
   }
 }

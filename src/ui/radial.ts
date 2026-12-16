@@ -52,6 +52,7 @@ export class MenuCirculaire {
       .rad .fi button:disabled{opacity:.4;cursor:default;border-color:#777;background:none}
       .rad .fi.court{width:auto;min-width:120px;padding:7px 10px;gap:4px;transform:translate(-50%,-100%)}
       .rad .fi.court button{padding:5px 18px;font-size:15px}
+      .rad .fi.court.libre::after{display:none}
       .rad .fi.court::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:rgba(255,214,120,.45)}`;
     document.head.appendChild(css);
     this.root.className = "rad";
@@ -106,7 +107,7 @@ export class MenuCirculaire {
    * Proposition simple, sans menu circulaire (Thomas, 2026-12-16) : pour explorer une case inconnue ou revendiquer
    * une case voisine. Une bulle au-dessus de la case : le bouton, puis le prix.
    */
-  proposer(sx: number, sy: number, c: Choix): void {
+  proposer(sx: number, sy: number, c: Choix, cadre?: { x: number; y: number; w: number; h: number }): void {
     this.root.innerHTML = "";
     const f = document.createElement("div");
     f.className = "fi court";
@@ -124,6 +125,36 @@ export class MenuCirculaire {
     this.root.appendChild(f);
     this.ouvert = true;
     this.root.classList.add("on");
+    this.caser(f, sx, sy, cadre);
+  }
+
+  /**
+   * Garde la bulle dans le cadre de la carte et hors des widgets (Thomas, 2026-12-16) : au-dessus de la case si la
+   * place est libre, sinon en dessous, puis décalée sur le côté.
+   */
+  private caser(f: HTMLElement, sx: number, sy: number, cadre?: { x: number; y: number; w: number; h: number }): void {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const c = cadre ?? { x: 0, y: 0, w: vw, h: vh };
+    const obs = Array.from(document.querySelectorAll<HTMLElement>(".bdo .wid, .bdc, .fac, .res"))
+      .map((e) => e.getBoundingClientRect())
+      .filter((r) => r.width > 0 && r.height > 0);
+    const r0 = f.getBoundingClientRect();
+    const w = r0.width, h = r0.height, m = 6;
+    const gene = (x: number, y: number) => obs.filter((o) => x < o.right + m && x + w > o.left - m && y < o.bottom + m && y + h > o.top - m);
+    const dedans = (x: number, y: number) => x >= c.x + m && y >= c.y + m && x + w <= c.x + c.w - m && y + h <= c.y + c.h - m;
+    const cand: [number, number][] = [];
+    for (const y of [sy - 26 - h, sy + 26]) for (const dx of [0, -0.5, 0.5, -1, 1, -1.5, 1.5]) cand.push([sx - w / 2 + dx * w, y]);
+    let best = cand[0], score = Infinity;
+    for (const [x0, y0] of cand) {
+      const x = Math.min(Math.max(x0, c.x + m), c.x + c.w - w - m);
+      const y = Math.min(Math.max(y0, c.y + m), c.y + c.h - h - m);
+      const s = gene(x, y).length * 1000 + (dedans(x0, y0) ? 0 : 100) + Math.hypot(x + w / 2 - sx, y + h / 2 - sy) / 10;
+      if (s < score) [score, best] = [s, [x, y]];
+    }
+    f.style.transform = "none";
+    f.classList.add("libre");
+    f.style.left = `${Math.round(best[0])}px`;
+    f.style.top = `${Math.round(best[1])}px`;
   }
 
   private prix(c: Choix): { el: HTMLDivElement; ok: boolean } {

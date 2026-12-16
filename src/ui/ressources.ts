@@ -1,21 +1,29 @@
 /**
- * Ressources (v0.0.12, Thomas, 2026-12-16) : en bas de l'écran, une jauge par ressource avec son picto (picto,
- * puis jauge). Toucher un picto ouvre le menu économique, sur le modèle de l'arbre technologique : chaque
- * ressource avec son picto (grisée si elle n'est pas débloquée), sa réserve, sa production et un mini graphique.
+ * Ressources (v0.0.14). En bas de l'écran : l'or et la population à part (un nombre), puis une case par ressource,
+ * toutes de la même hauteur : picto, jauge du stock (réserve sur capacité), réserve. Toucher une case ouvre le menu
+ * économique sur cette ressource ; un onglet « Vue d'ensemble » montre tout (Thomas, 2026-12-16).
+ * Vue d'une ressource : stock et capacité, production et consommation par mois, bâtiments de production par niveau,
+ * graphique mois par mois (production au-dessus de l'axe, consommation dessous, manque en rouge sous l'axe).
  */
 import { tr } from "../i18n/i18n";
 import { picto } from "../render/pictos";
-import { AGE_STOCK, NOM_STOCK, PICTO_STOCK, RESERVE_MAX, STOCKS, type Stock } from "../data/batiments";
+import { AGE_STOCK, NOM_STOCK, PICTO_STOCK, STOCKS, type Stock } from "../data/batiments";
 import type { Horloge } from "../core/calendrier";
+import type { Mois } from "../core/jeu";
 
 export interface EtatEco {
   stocks: Record<Stock, number>;
-  historique: Record<Stock, number>[];
+  capacite: Record<Stock, number>;
+  historique: Record<Stock, Mois>[];
   debloque: Set<Stock>;
   production: Record<Stock, number>;
+  consommation: Record<Stock, number>;
+  /** Bâtiments qui produisent chaque ressource : nom et nombre par niveau (index 1 à 5). */
+  batiments: Record<Stock, { nom: string; niveaux: number[] }[]>;
 }
 
 const AGES = ["", "I", "II", "III", "IV", "V"];
+const APART: Stock[] = ["or", "population"];
 
 function dessin(p: string, d: number, alpha: number): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -28,12 +36,16 @@ function dessin(p: string, d: number, alpha: number): HTMLCanvasElement {
   return c;
 }
 
+const fmt = (v: number) => (Number.isFinite(v) ? String(Math.floor(v)) : "∞");
+
 export class BarreRessources {
   private root = document.createElement("div");
   private cases = new Map<Stock, { el: HTMLButtonElement; fill: HTMLDivElement | null; nb: HTMLElement }>();
   private avant = new Map<Stock, number>();
   private eco = document.createElement("div");
-  private liste = document.createElement("div");
+  private onglets = document.createElement("div");
+  private corps = document.createElement("div");
+  private vue: Stock | null = null;
   private last = "";
   private pauseAvant = false;
   ouvert = false;
@@ -41,40 +53,54 @@ export class BarreRessources {
   constructor(private horloge: Horloge, private etat: () => EtatEco) {
     const css = document.createElement("style");
     css.textContent = `
-      .res{position:fixed;z-index:9;display:flex;gap:6px;justify-content:center;align-items:flex-end;pointer-events:none;transform-origin:50% 100%}
-      .res button{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:3px;background:rgba(14,12,24,.74);border:1px solid rgba(255,214,120,.35);border-radius:8px;padding:4px 8px 6px;cursor:pointer;color:#f2ecdc}
+      .res{position:fixed;z-index:9;display:flex;gap:6px;justify-content:center;align-items:stretch;pointer-events:none;transform-origin:50% 100%}
+      .res button{pointer-events:auto;position:relative;box-sizing:border-box;height:68px;width:80px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;background:rgba(14,12,24,.74);border:1px solid rgba(255,214,120,.35);border-radius:8px;padding:5px 8px;cursor:pointer;color:#f2ecdc}
       .res button:hover{background:rgba(255,214,120,.14)}
       .res button.non{opacity:.4}
       .res .sep{width:26px}
-      .res .jg{width:100%;height:9px;border-radius:5px;background:rgba(242,236,220,.16);border:1px solid rgba(242,236,220,.3);overflow:hidden;position:relative;box-sizing:border-box}
+      .res .jg{width:100%;height:9px;border-radius:5px;background:rgba(242,236,220,.16);border:1px solid rgba(242,236,220,.3);overflow:hidden;position:relative;box-sizing:border-box;flex:none}
       .res .jg div{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#c9b27a,#f2e3b4);transition:width .5s}
-      .res .nb{font:12px Georgia,serif;line-height:1}
-      .res .apart{flex-direction:row;gap:6px;padding:6px 12px}
-      .res .apart .nb{font-size:16px}
-      .res button{position:relative}
+      .res .nb{font:12px Georgia,serif;line-height:1;min-height:12px}
+      .res .apart{flex-direction:row;justify-content:center;gap:8px;padding:5px 12px}
+      .res .apart .nb{font-size:17px}
       .res button.baisse{animation:baisse .7s ease-out}
       .res button.baisse .jg div{background:#e2483a}
-      .res .moins{position:absolute;left:50%;top:-4px;transform:translateX(-50%);font:bold 13px Georgia,serif;color:#ff6a5a;text-shadow:0 1px 3px #000;pointer-events:none;animation:moins 1.2s ease-out forwards}
+      .res button.morts{animation:morts 1.4s ease-out}
+      .res .moins{position:absolute;left:50%;top:-4px;transform:translateX(-50%);font:bold 13px Georgia,serif;color:#ff6a5a;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap;animation:moins 1.4s ease-out forwards}
       @keyframes baisse{0%{transform:translateX(0)}15%{transform:translateX(-3px)}30%{transform:translateX(3px)}45%{transform:translateX(-2px)}60%{transform:translateX(2px)}100%{transform:translateX(0)}}
-      @keyframes moins{0%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-22px}}
-      .eco{position:fixed;z-index:20;display:none;flex-direction:column;box-sizing:border-box;background:rgba(12,10,22,.93);border:1px solid rgba(255,214,120,.4);border-radius:10px;color:#f2ecdc;font:13px Georgia,serif;overflow:hidden}
+      @keyframes morts{0%,60%{background:rgba(170,30,30,.85);border-color:#ff5a46;box-shadow:0 0 16px rgba(255,60,40,.7)}100%{}}
+      @keyframes moins{0%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-24px}}
+      .eco{position:fixed;z-index:20;display:none;flex-direction:column;box-sizing:border-box;background:rgba(12,10,22,.94);border:1px solid rgba(255,214,120,.4);border-radius:10px;color:#f2ecdc;font:13px Georgia,serif;overflow:hidden}
       .eco.on{display:flex}
       .eco .hd{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid rgba(255,214,120,.25)}
-      .eco .hd h2{font-size:17px;font-weight:normal;margin:0 auto 0 0;letter-spacing:.04em}
-      .eco .hd button{font:inherit;color:inherit;background:rgba(255,214,120,.08);border:1px solid rgba(255,214,120,.35);border-radius:6px;padding:4px 10px;cursor:pointer}
-      .eco .li{flex:1;overflow:auto;padding:8px 14px;display:flex;flex-direction:column;gap:6px}
-      .eco .rg{display:grid;grid-template-columns:48px 1fr 90px 160px;align-items:center;gap:12px;padding:3px 8px;border-radius:8px;background:rgba(242,236,220,.04)}
-      .eco .rg.non{opacity:.38}
-      .eco .rg canvas.p{border-radius:50%;background:rgba(40,34,60,.9);border:2px solid rgba(242,236,220,.35)}
-      .eco .rg b{font-weight:normal;font-size:15px;display:block}
-      .eco .rg small{opacity:.6}
-      .eco .rg .v{text-align:right;font-size:15px}`;
+      .eco .hd h2{font-size:17px;font-weight:normal;margin:0 auto 0 0;letter-spacing:.04em;white-space:nowrap}
+      .eco button{font:inherit;color:inherit;background:rgba(255,214,120,.08);border:1px solid rgba(255,214,120,.35);border-radius:6px;padding:4px 10px;cursor:pointer}
+      .eco .og{display:flex;gap:4px;flex-wrap:wrap;padding:6px 12px;border-bottom:1px solid rgba(255,214,120,.15)}
+      .eco .og button{display:flex;align-items:center;gap:4px;padding:2px 8px}
+      .eco .og button.on{background:rgba(255,214,120,.3);border-color:#ffd678}
+      .eco .og button.non{opacity:.4}
+      .eco .cp{flex:1;overflow:auto;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+      .eco .rg{display:grid;grid-template-columns:44px minmax(0,1fr) 92px 150px;align-items:center;gap:12px;padding:3px 8px;border-radius:8px;background:rgba(242,236,220,.04);cursor:pointer}
+      .eco .rg:hover{background:rgba(255,214,120,.1)}
+      .eco .rg.non{opacity:.38;cursor:default}
+      .eco canvas.p{border-radius:50%;background:rgba(40,34,60,.9);border:2px solid rgba(242,236,220,.35)}
+      .eco b{font-weight:normal;font-size:15px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .eco small{opacity:.65;display:block}
+      .eco .v{text-align:right;font-size:15px;white-space:nowrap}
+      .eco .dt{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+      .eco .chif{display:grid;grid-template-columns:auto auto;gap:4px 14px;font-size:14px}
+      .eco .chif span:nth-child(odd){opacity:.7}
+      .eco .pl{color:#a8d88a}.eco .mo{color:#e9a070}.eco .rouge{color:#ff6a5a}
+      .eco table{border-collapse:collapse;font-size:13px}
+      .eco td,.eco th{padding:3px 10px;border-bottom:1px solid rgba(242,236,220,.08);text-align:center}
+      .eco th{font-weight:normal;opacity:.65}
+      .eco td:first-child,.eco th:first-child{text-align:left}
+      .eco .leg{display:flex;gap:14px;font-size:12px;opacity:.85;flex-wrap:wrap}
+      .eco .leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}`;
     document.head.appendChild(css);
     this.root.className = "res";
-    // l'or et la population sont à part (Thomas, 2026-12-16) : à gauche, un nombre et pas de jauge ;
-    // puis les ressources, chacune avec son picto, sa jauge et sa réserve
     for (const k of STOCKS) {
-      const apart = k === "or" || k === "population";
+      const apart = APART.includes(k);
       const b = document.createElement("button");
       b.title = tr(NOM_STOCK[k]);
       const nb = document.createElement("span");
@@ -90,7 +116,7 @@ export class BarreRessources {
         jg.appendChild(fill);
         b.append(dessin(PICTO_STOCK[k], 30, 1), jg, nb);
       }
-      b.onclick = () => this.ouvrir();
+      b.onclick = () => this.ouvrir(apart ? null : k);
       this.root.appendChild(b);
       if (k === "population") {
         const sep = document.createElement("span");
@@ -110,8 +136,9 @@ export class BarreRessources {
     x.textContent = "✕";
     x.onclick = () => this.fermer();
     hd.append(h, x);
-    this.liste.className = "li";
-    this.eco.append(hd, this.liste);
+    this.onglets.className = "og";
+    this.corps.className = "cp";
+    this.eco.append(hd, this.onglets, this.corps);
     document.body.appendChild(this.eco);
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && this.ouvert) this.fermer();
@@ -120,18 +147,16 @@ export class BarreRessources {
 
   /** Place la barre en bas du cadre de la carte. */
   place(rx: number, ry: number, rw: number, rh: number, fs: number): void {
-    // la barre garde ses proportions : elle est mise à l'échelle d'un bloc, ancrée en bas du cadre
     const k = Math.min(1, fs);
     const s = this.root.style;
     s.left = `${rx + 10}px`;
     s.width = `${(rw - 20) / k}px`;
-    s.marginLeft = `${((rw - 20) - (rw - 20) / k) / 2}px`;
+    s.marginLeft = `${(rw - 20 - (rw - 20) / k) / 2}px`;
     s.bottom = `${window.innerHeight - (ry + rh) + 10}px`;
     s.transform = `scale(${k})`;
-    this.root.querySelectorAll<HTMLButtonElement>("button:not(.apart)").forEach((b) => (b.style.minWidth = "70px"));
     if (this.ouvert) {
       const e = this.eco.style;
-      const w = Math.min(rw - 40, 620), hh = Math.min(rh - 30, 600);
+      const w = Math.min(rw - 30, 680), hh = Math.min(rh - 30, 620);
       e.left = `${rx + (rw - w) / 2}px`;
       e.top = `${ry + (rh - hh) / 2}px`;
       e.width = `${w}px`;
@@ -141,57 +166,51 @@ export class BarreRessources {
 
   maj(): void {
     const e = this.etat();
-    const k = JSON.stringify([STOCKS.map((s) => Math.round(e.stocks[s])), [...e.debloque]]);
+    const k = JSON.stringify([STOCKS.map((s) => Math.round(e.stocks[s])), [...e.debloque], STOCKS.map((s) => e.capacite[s])]);
     if (k === this.last) return;
     this.last = k;
     for (const [s, c] of this.cases) {
       const v = Math.floor(e.stocks[s]);
-      c.el.classList.toggle("non", !e.debloque.has(s));
-      if (c.fill) c.fill.style.width = `${Math.min(100, (100 * e.stocks[s]) / RESERVE_MAX)}%`;
-      c.nb.textContent = e.debloque.has(s) ? String(v) : "";
+      const ok = e.debloque.has(s);
+      c.el.classList.toggle("non", !ok);
+      if (c.fill) c.fill.style.width = ok ? `${Math.min(100, (100 * e.stocks[s]) / e.capacite[s])}%` : "0";
+      c.nb.textContent = ok ? (c.fill ? `${v}/${fmt(e.capacite[s])}` : String(v)) : "";
       c.el.title = `${tr(NOM_STOCK[s])} : ${v}`;
-      // une ressource qui baisse : la case tremble, la jauge rougit, « −N » s'envole
       const a = this.avant.get(s);
-      if (a !== undefined && v < a) {
-        c.el.classList.remove("baisse");
-        void c.el.offsetWidth;
-        c.el.classList.add("baisse");
-        const m = document.createElement("span");
-        m.className = "moins";
-        m.textContent = `−${a - v}`;
-        c.el.appendChild(m);
-        setTimeout(() => m.remove(), 1200);
-        setTimeout(() => c.el.classList.remove("baisse"), 750);
-      }
+      if (a !== undefined && v < a && s !== "population") this.signal(c.el, "baisse", `−${a - v}`, 750);
       this.avant.set(s, v);
     }
+    if (this.ouvert) this.dessinerVue();
   }
 
-  ouvrir(): void {
-    const e = this.etat();
-    this.liste.innerHTML = "";
-    for (const s of STOCKS) {
-      const ok = e.debloque.has(s);
-      const rg = document.createElement("div");
-      rg.className = ok ? "rg" : "rg non";
-      const p = dessin(PICTO_STOCK[s], 44, 1);
-      p.className = "p";
-      const n = document.createElement("div");
-      const b = document.createElement("b");
-      b.textContent = tr(NOM_STOCK[s]);
-      const sm = document.createElement("small");
-      sm.textContent = ok ? `+${e.production[s]} / ${tr("mois")}` : `${tr("Âge")} ${AGES[AGE_STOCK[s]]}`;
-      n.append(b, sm);
-      const v = document.createElement("div");
-      v.className = "v";
-      v.textContent = ok ? String(Math.floor(e.stocks[s])) : "—";
-      rg.append(p, n, v, this.graphe(e.historique.map((h) => h[s]).concat([e.stocks[s]]), ok));
-      this.liste.appendChild(rg);
+  /** Morts de faim (Thomas : « animations pour des morts sur le picto de population, rouge ») . */
+  morts(n: number): void {
+    const c = this.cases.get("population");
+    if (c && n > 0) this.signal(c.el, "morts", `† −${n}`, 1400);
+  }
+
+  private signal(el: HTMLElement, cls: string, texte: string, ms: number): void {
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+    const m = document.createElement("span");
+    m.className = "moins";
+    m.textContent = texte;
+    el.appendChild(m);
+    setTimeout(() => m.remove(), ms + 400);
+    setTimeout(() => el.classList.remove(cls), ms);
+  }
+
+  /** Ouvre le menu économique : sur une ressource, ou sur la vue d'ensemble (null). */
+  ouvrir(vue: Stock | null = null): void {
+    this.vue = vue;
+    if (!this.ouvert) {
+      this.ouvert = true;
+      this.eco.classList.add("on");
+      this.pauseAvant = this.horloge.enPause;
+      this.horloge.enPause = true;
     }
-    this.ouvert = true;
-    this.eco.classList.add("on");
-    this.pauseAvant = this.horloge.enPause;
-    this.horloge.enPause = true;
+    this.dessinerVue();
   }
 
   fermer(): void {
@@ -201,9 +220,81 @@ export class BarreRessources {
     this.horloge.enPause = this.pauseAvant;
   }
 
-  /** Mini graphique de la réserve, mois par mois. */
-  private graphe(v: number[], ok: boolean): HTMLCanvasElement {
-    const W = 160, H = 40;
+  private dessinerVue(): void {
+    const e = this.etat();
+    this.onglets.innerHTML = "";
+    const tab = (label: string, v: Stock | null, p?: string) => {
+      const b = document.createElement("button");
+      if (p) b.appendChild(dessin(p, 20, 1));
+      b.append(label);
+      b.classList.toggle("on", this.vue === v);
+      if (v && !e.debloque.has(v)) b.classList.add("non");
+      b.onclick = () => this.ouvrir(v);
+      this.onglets.appendChild(b);
+    };
+    tab(tr("Vue d'ensemble"), null);
+    for (const s of STOCKS) if (!APART.includes(s)) tab(tr(NOM_STOCK[s]), s, PICTO_STOCK[s]);
+    this.corps.innerHTML = "";
+    if (this.vue) this.detail(this.vue, e);
+    else this.ensemble(e);
+  }
+
+  private ensemble(e: EtatEco): void {
+    for (const s of STOCKS) {
+      const ok = e.debloque.has(s);
+      const rg = document.createElement("div");
+      rg.className = ok ? "rg" : "rg non";
+      const p = dessin(PICTO_STOCK[s], 40, 1);
+      p.className = "p";
+      const n = document.createElement("div");
+      const b = document.createElement("b");
+      b.textContent = tr(NOM_STOCK[s]);
+      const sm = document.createElement("small");
+      sm.innerHTML = ok ? `<span class="pl">+${e.production[s]}</span> · <span class="mo">−${e.consommation[s]}</span> / ${tr("mois")}` : `${tr("Âge")} ${AGES[AGE_STOCK[s]]}`;
+      n.append(b, sm);
+      const v = document.createElement("div");
+      v.className = "v";
+      v.textContent = ok ? (Number.isFinite(e.capacite[s]) ? `${fmt(e.stocks[s])} / ${fmt(e.capacite[s])}` : fmt(e.stocks[s])) : "—";
+      rg.append(p, n, v, this.graphe(e.historique.map((h) => h[s]), ok, 150, 40, false));
+      if (ok && !APART.includes(s)) rg.onclick = () => this.ouvrir(s);
+      this.corps.appendChild(rg);
+    }
+  }
+
+  private detail(s: Stock, e: EtatEco): void {
+    const ok = e.debloque.has(s);
+    const dt = document.createElement("div");
+    dt.className = "dt";
+    const p = dessin(PICTO_STOCK[s], 72, 1);
+    p.className = "p";
+    const chif = document.createElement("div");
+    chif.className = "chif";
+    const ligne = (a: string, b: string, cls = "") => chif.insertAdjacentHTML("beforeend", `<span>${a}</span><span class="${cls}">${b}</span>`);
+    ligne(tr("Stock"), ok ? `${fmt(e.stocks[s])} / ${fmt(e.capacite[s])}` : "—");
+    ligne(tr("Production"), `+${e.production[s]} / ${tr("mois")}`, "pl");
+    ligne(tr("Consommation"), `−${e.consommation[s]} / ${tr("mois")}`, "mo");
+    const der = e.historique[e.historique.length - 1]?.[s];
+    if (der?.manque) ligne(tr("Manque le mois dernier"), `−${der.manque}`, "rouge");
+    if (!ok) ligne(tr("Débloquée"), `${tr("Âge")} ${AGES[AGE_STOCK[s]]}`);
+    dt.append(p, chif);
+    // bâtiments de production, par niveau
+    const bats = e.batiments[s] ?? [];
+    const t = document.createElement("table");
+    const max = Math.max(3, ...bats.map((b) => b.niveaux.length - 1));
+    t.innerHTML = `<tr><th>${tr("Bâtiment")}</th>${Array.from({ length: max }, (_, i) => `<th>${AGES[i + 1]}</th>`).join("")}</tr>` +
+      (bats.length ? bats.map((b) => `<tr><td>${b.nom}</td>${Array.from({ length: max }, (_, i) => `<td>${b.niveaux[i + 1] ?? 0}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${max + 1}">${tr("Aucun bâtiment")}</td></tr>`);
+    dt.appendChild(t);
+    const leg = document.createElement("div");
+    leg.className = "leg";
+    leg.innerHTML = `<span><i style="background:#a8d88a"></i>${tr("Production")}</span><span><i style="background:#e9a070"></i>${tr("Consommation")}</span><span><i style="background:#ff5a46"></i>${tr("Manque")}</span><span><i style="background:#f2e3b4"></i>${tr("Stock")}</span>`;
+    this.corps.append(dt, this.graphe(e.historique.map((h) => h[s]), ok, Math.max(300, this.corps.clientWidth - 30), 190, true), leg);
+  }
+
+  /**
+   * Graphique mois par mois : production au-dessus de l'axe, consommation dessous, et ce qui a manqué en rouge sous
+   * la consommation ; la courbe du stock descend sous zéro du montant manquant (Thomas, 2026-12-16).
+   */
+  private graphe(v: Mois[], ok: boolean, W: number, H: number, complet: boolean): HTMLCanvasElement {
     const c = document.createElement("canvas");
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     c.width = W * dpr;
@@ -212,26 +303,60 @@ export class BarreRessources {
     c.style.height = `${H}px`;
     const g = c.getContext("2d")!;
     g.scale(dpr, dpr);
-    g.strokeStyle = "rgba(242,236,220,.15)";
+    if (!ok || !v.length) {
+      g.strokeStyle = "rgba(242,236,220,.15)";
+      g.beginPath();
+      g.moveTo(0, H / 2);
+      g.lineTo(W, H / 2);
+      g.stroke();
+      if (complet) {
+        g.fillStyle = "rgba(242,236,220,.5)";
+        g.font = "13px Georgia, serif";
+        g.textAlign = "center";
+        g.fillText(tr("Pas encore de mois écoulé"), W / 2, H / 2 - 8);
+      }
+      return c;
+    }
+    const net = v.map((m) => m.stock - m.manque);
+    const haut = Math.max(10, ...net, ...(complet ? v.map((m) => m.prod) : []));
+    const bas = Math.max(complet ? Math.max(...v.map((m) => m.conso + m.manque)) : 0, ...net.map((x) => -x), 0);
+    const total = haut + bas || 1;
+    const y0 = 4 + ((H - 8) * haut) / total;
+    const ky = (H - 8) / total;
+    const n = Math.max(2, v.length);
+    const bw = (W - 8) / n;
+    const X = (i: number) => 4 + bw * (i + 0.5);
+    if (complet) {
+      v.forEach((m, i) => {
+        const x = 4 + bw * i + bw * 0.18, w = bw * 0.64;
+        g.fillStyle = "rgba(168,216,138,.55)";
+        g.fillRect(x, y0 - m.prod * ky, w, m.prod * ky);
+        const servi = m.conso - m.manque;
+        g.fillStyle = "rgba(233,160,112,.55)";
+        g.fillRect(x, y0, w, servi * ky);
+        g.fillStyle = "rgba(255,90,70,.85)";
+        g.fillRect(x, y0 + servi * ky, w, m.manque * ky);
+      });
+    }
+    // axe
+    g.strokeStyle = "rgba(242,236,220,.35)";
     g.beginPath();
-    g.moveTo(0, H - 0.5);
-    g.lineTo(W, H - 0.5);
+    g.moveTo(0, y0);
+    g.lineTo(W, y0);
     g.stroke();
-    if (!ok || v.length < 2) return c;
-    const max = Math.max(10, ...v);
-    const pts = v.map((y, i) => [(i / (v.length - 1)) * (W - 4) + 2, H - 3 - (y / max) * (H - 8)] as const);
+    // stock (sous zéro en rouge quand il a manqué)
     g.beginPath();
-    g.moveTo(pts[0][0], H);
-    for (const [x, y] of pts) g.lineTo(x, y);
-    g.lineTo(pts[pts.length - 1][0], H);
-    g.closePath();
-    g.fillStyle = "rgba(233,217,168,.18)";
-    g.fill();
-    g.beginPath();
-    pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-    g.strokeStyle = "#e9d9a8";
-    g.lineWidth = 1.6;
+    net.forEach((y, i) => (i ? g.lineTo(X(i), y0 - y * ky) : g.moveTo(X(i), y0 - y * ky)));
+    g.strokeStyle = "#f2e3b4";
+    g.lineWidth = 1.8;
     g.stroke();
+    net.forEach((y, i) => {
+      if (y >= 0) return;
+      g.fillStyle = "#ff5a46";
+      g.beginPath();
+      g.arc(X(i), y0 - y * ky, 2.6, 0, Math.PI * 2);
+      g.fill();
+    });
     return c;
   }
 }

@@ -3,7 +3,12 @@
  * niveaux des bâtiments, influence des trois factions. Logique pure, sans dessin ni hasard.
  * Le temps est celui de l'horloge (jours de jeu) : un chantier se termine quand le jour atteint sa fin.
  */
-import { STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
+import { BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_NIVEAU, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
+
+/** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
+export interface Mois { stock: number; prod: number; conso: number; manque: number }
+/** Ce qui s'est passé ce mois-ci (pour les animations) : morts de faim, peur gagnée. */
+export interface Bilan { morts: number; peur: number }
 
 export type Faction = "aristocrates" | "miliciens" | "clerge";
 export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
@@ -13,8 +18,10 @@ export interface Chantier { tuile: number; type: TypeChantier; debut: number; du
 
 export class Jeu {
   stocks: Record<Stock, number> = { or: 60, population: 20, nourriture: 40, bois: 30, argile: 10, pierre: 0, fer: 0 };
-  /** Réserves à la fin de chaque mois (mini graphiques du menu économique). */
-  historique: Record<Stock, number>[] = [];
+  /** Comptes de chaque mois (graphiques du menu économique), 36 mois au plus. */
+  historique: Record<Stock, Mois>[] = [];
+  /** Bilans des mois écoulés depuis la dernière lecture (animations). */
+  bilans: Bilan[] = [];
   influence: Record<Faction, number> = { aristocrates: 30, miliciens: 22, clerge: 38 };
   /** Peur (0 à 100) : elle dépend des événements (Thomas, 2026-12-16), pas du temps qui passe. */
   peur = 8;
@@ -27,6 +34,57 @@ export class Jeu {
 
   /** Atelier : ressources infinies (on peut tout payer, rien n'est retiré). */
   infini = false;
+
+  /** Capacité de stockage d'une ressource (l'or et la population n'ont pas de limite). */
+  capacite(k: Stock): number {
+    if (!RESSOURCES.includes(k)) return Infinity;
+    let n = 0;
+    for (const b of this.batiments.values()) if (b.produit === k) n += b.niveau;
+    return CAPACITE_BASE + CAPACITE_PAR_NIVEAU * n;
+  }
+
+  /** Production par mois de chaque ressource. */
+  production(): Record<Stock, number> {
+    const p = Object.fromEntries(STOCKS.map((k) => [k, 0])) as Record<Stock, number>;
+    for (const b of this.batiments.values()) if (b.produit && b.niveau > 0) p[b.produit] += productionNiveau(b, b.niveau);
+    p.population += 10 * this.base.maisons;
+    p.or += Math.floor(this.stocks.population / 5);
+    return p;
+  }
+
+  /** Consommation demandée par mois de chaque ressource. */
+  consommation(): Record<Stock, number> {
+    const c = Object.fromEntries(STOCKS.map((k) => [k, 0])) as Record<Stock, number>;
+    c.nourriture = Math.ceil(this.stocks.population * MANGE_PAR_HABITANT);
+    c.bois = BOIS_CITADELLE + BOIS_PAR_MAISON * this.base.maisons;
+    return c;
+  }
+
+  /** Un mois passe : production, consommation, manques (la faim tue et fait peur), stocks plafonnés. */
+  private unMois(): void {
+    const prod = this.production();
+    const conso = this.consommation();
+    const mois = {} as Record<Stock, Mois>;
+    const bilan: Bilan = { morts: 0, peur: 0 };
+    for (const k of STOCKS) {
+      const dispo = this.stocks[k] + prod[k];
+      const manque = Math.max(0, conso[k] - dispo);
+      this.stocks[k] = Math.min(this.capacite(k), dispo - conso[k] + manque);
+      mois[k] = { stock: this.stocks[k], prod: prod[k], conso: conso[k], manque };
+    }
+    // la faim : un habitant meurt pour 2 rations manquantes ; le froid et la faim font peur
+    if (mois.nourriture.manque > 0) {
+      bilan.morts = Math.min(this.stocks.population, Math.ceil(mois.nourriture.manque / 2));
+      this.stocks.population -= bilan.morts;
+      mois.population.stock = this.stocks.population;
+      bilan.peur += Math.min(12, 2 + bilan.morts);
+    }
+    if (mois.bois.manque > 0) bilan.peur += 2;
+    this.peur = Math.min(100, this.peur + bilan.peur);
+    this.historique.push(mois);
+    if (this.historique.length > 36) this.historique.shift();
+    this.bilans.push(bilan);
+  }
 
   /** Un événement fait monter la peur (valeurs d'exemple) : pour l'instant, la nuit d'une lune de sang. */
   subir(evt: "luneDeSang"): void {
@@ -78,14 +136,7 @@ export class Jeu {
     }
     const mois = Math.floor(jour / 30);
     if (mois > this.dernierMois) {
-      for (let m = this.dernierMois; m < mois; m++) {
-        for (const b of this.batiments.values()) if (b.produit) this.stocks[b.produit] += productionNiveau(b, b.niveau);
-        this.stocks.population += 10 * this.base.maisons;
-        // impôt : un peu d'or par habitant
-        this.stocks.or += Math.floor(this.stocks.population / 5);
-        this.historique.push({ ...this.stocks });
-        if (this.historique.length > 36) this.historique.shift();
-      }
+      for (let m = this.dernierMois; m < mois; m++) this.unMois();
       this.dernierMois = mois;
     } else if (mois < this.dernierMois) this.dernierMois = mois;
     return finis;

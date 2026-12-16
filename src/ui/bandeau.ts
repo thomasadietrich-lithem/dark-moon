@@ -3,6 +3,7 @@
  * À gauche : la lune (phase, prochaine pleine lune, date), le centrage sur les terres découvertes, l'arbre
  * technologique. À droite : pause / accélérer, la frise des mois, la roue crantée des paramètres.
  */
+import { SEUILS, PALIERS_PEUR, palier } from "../data/seuils";
 import type { Horloge } from "../core/calendrier";
 import { tr } from "../i18n/i18n";
 import { drawFrise, drawGrandeLune } from "../render/frise";
@@ -11,13 +12,23 @@ import { CommandesTemps } from "./temps";
 const SVG = {
   centrer: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg>`,
   arbre: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="4.5" r="2.4"/><circle cx="5" cy="19.5" r="2.4"/><circle cx="12" cy="19.5" r="2.4"/><circle cx="19" cy="19.5" r="2.4"/><path d="M12 7v10M12 11.5H5.8a.8.8 0 0 0-.8.8V17M12 11.5h6.2a.8.8 0 0 1 .8.8V17"/></svg>`,
-  roue: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10.3 2.8h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.6.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6-2.6-.5v-3.4l2.6-.5.7-1.6-1.5-2.2 2.4-2.4 2.2 1.5 1.6-.7z"/><circle cx="12" cy="12" r="3.2"/></svg>`,
+  roue: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M18.74,9.46 L21.41,10.09 L21.41,13.91 L18.74,14.54 L18.56,14.97 L20.00,17.30 L17.30,20.00 L14.97,18.56 L14.54,18.74 L13.91,21.41 L10.09,21.41 L9.46,18.74 L9.03,18.56 L6.70,20.00 L4.00,17.30 L5.44,14.97 L5.26,14.54 L2.59,13.91 L2.59,10.09 L5.26,9.46 L5.44,9.03 L4.00,6.70 L6.70,4.00 L9.03,5.44 L9.46,5.26 L10.09,2.59 L13.91,2.59 L14.54,5.26 L14.97,5.44 L17.30,4.00 L20.00,6.70 L18.56,9.03Z"/><circle cx="12" cy="12" r="3.2"/></svg>`,
   bouclier: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2.8l7.5 3v5.6c0 5.2-3.4 8.6-7.5 10.4-4.1-1.8-7.5-5.2-7.5-10.4V5.8z"/><path d="M12 6.5v12M7.6 10.5h8.8"/></svg>`,
   // visage inspiré du Cri : crâne allongé, yeux creux, bouche en O, mains sur les joues
   cri: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.2c-3.4 0-5.2 2.6-5.2 6.2 0 3.1.9 5.3 1.7 7.4.8 2.2 1.8 4.2 3.5 4.2s2.7-2 3.5-4.2c.8-2.1 1.7-4.3 1.7-7.4 0-3.6-1.8-6.2-5.2-6.2z"/><ellipse cx="9.8" cy="8.6" rx="1.1" ry="1.6" fill="currentColor"/><ellipse cx="14.2" cy="8.6" rx="1.1" ry="1.6" fill="currentColor"/><ellipse cx="12" cy="14.6" rx="1.3" ry="2.3" fill="currentColor"/><path d="M6.8 10.5c-1.6.6-2.6 2.4-2.4 5.2.1 1.6.5 3.3.9 5.6M17.2 10.5c1.6.6 2.6 2.4 2.4 5.2-.1 1.6-.5 3.3-.9 5.6"/></svg>`,
 };
 
 export interface ActionsBandeau { centrer(): void; arbre(): void; parametres(): void; defense(): void }
+
+/** Traits pointillés des paliers 50 / 70 / 90 sur une jauge horizontale. */
+function seuilsTraits(): HTMLElement[] {
+  return SEUILS.map((v) => {
+    const i = document.createElement("i");
+    i.style.left = `${v}%`;
+    if (v >= 90) i.className = "c";
+    return i;
+  });
+}
 
 export class Bandeau {
   private root = document.createElement("div");
@@ -49,8 +60,8 @@ export class Bandeau {
       .bdo .peur{flex:1;display:flex;align-items:center;gap:10px;padding:0 14px;color:#f2ecdc;cursor:pointer}
       .bdo{gap:var(--gap,6px)}
       .bdc{position:fixed;z-index:9;display:flex;justify-content:center;gap:14px}
-      .bdc button{position:relative;background:none;border:0;padding:0;cursor:pointer;color:#f2ecdc;display:flex;align-items:center;justify-content:center}
-      .bdc button svg{width:100%;height:100%;filter:drop-shadow(0 1px 3px rgba(0,0,0,.95))}
+      .bdc button{position:relative;box-sizing:border-box;background:transparent;border:1px solid rgba(255,214,120,.5);border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 0 6px rgba(0,0,0,.25);padding:0;cursor:pointer;color:#f2ecdc;display:flex;align-items:center;justify-content:center}
+      .bdc button svg{width:68%;height:68%;flex:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.95))}
       .bdc button:hover svg{color:#ffd678}
       .bdc .bq .pips{position:absolute;left:0;right:0;bottom:-8px;display:flex;justify-content:center;gap:3px}
       .bdc .bq .pips i{width:5px;height:5px;border-radius:50%;background:rgba(242,236,220,.35);box-shadow:0 1px 2px #000}
@@ -73,6 +84,21 @@ export class Bandeau {
       .grand .un div.non{opacity:.35}
       .grand .un svg{width:54px;height:54px}
       .bdo .peur svg{height:64%;flex:none;color:#e9dcc0}
+      .bdo .peur .pb i,.grand .gp .pb i{position:absolute;top:0;bottom:0;border-left:1px dashed rgba(255,255,255,.55)}
+      .bdo .peur .pb i.c,.grand .gp .pb i.c{border-left-color:rgba(255,90,70,.95)}
+      .bdo.p1 .wid.peur{box-shadow:0 0 10px rgba(240,170,80,.45)}
+      .bdo.p2 .wid{animation:pulseP 2.4s ease-in-out infinite}
+      .bdo.p2 .wid.peur svg{color:#f0a070}
+      .bdo.p3 .wid{animation:pulseC 1.1s ease-in-out infinite}
+      .bdo.p3 .wid.peur svg{color:#ff6a50;animation:trem .35s linear infinite}
+      @keyframes pulseP{50%{box-shadow:0 0 12px rgba(230,110,60,.6);border-color:rgba(230,120,70,.7)}}
+      @keyframes pulseC{50%{box-shadow:0 0 18px rgba(255,50,40,.85);border-color:rgba(255,70,50,.95)}}
+      @keyframes trem{25%{transform:translate(1px,-1px)}75%{transform:translate(-1px,1px)}}
+      .grand .pal{display:flex;flex-direction:column;gap:6px;width:min(640px,80vw)}
+      .grand .pal div{display:flex;gap:10px;align-items:baseline;font-size:14px;opacity:.55}
+      .grand .pal div.on{opacity:1}
+      .grand .pal b{min-width:92px;font-weight:normal;color:#ffd678}
+      .grand .pal div.c b{color:#ff6a50}
       .bdo .peur .pb{position:relative;flex:1;height:10px;border-radius:5px;background:rgba(242,236,220,.12);border:1px solid rgba(242,236,220,.22);overflow:hidden}
       .bdo .peur .pb div{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#7a6a9a,#c0504a);transition:width .5s}
       .tps{display:flex;flex-direction:column}
@@ -122,6 +148,7 @@ export class Bandeau {
     pb.className = "pb";
     pb.appendChild(this.peurFill);
     this.peur.innerHTML = SVG.cri;
+    pb.append(...seuilsTraits());
     this.peur.appendChild(pb);
     sp.appendChild(this.peur);
     // la frise et la jauge de Peur s'ouvrent en grand (utile sur téléphone)
@@ -231,11 +258,23 @@ export class Bandeau {
     pb.className = "pb";
     const f = document.createElement("div");
     f.style.width = `${Math.min(100, Math.max(0, this.peurVal))}%`;
-    pb.appendChild(f);
+    pb.append(f, ...seuilsTraits());
     gp.appendChild(pb);
     const p = document.createElement("p");
     p.textContent = tr("La peur monte avec les événements : lunes de sang, attaques, famines. Pleine, elle fait sombrer le royaume.");
-    b.append(gp, p);
+    const pal = document.createElement("div");
+    pal.className = "pal";
+    for (const n of PALIERS_PEUR) {
+      const d = document.createElement("div");
+      d.className = (this.peurVal >= n.seuil ? "on" : "") + (n.seuil >= 90 ? " c" : "");
+      const t = document.createElement("b");
+      t.textContent = `${n.seuil} % · ${tr(n.nom)}`;
+      const x = document.createElement("span");
+      x.textContent = tr(n.texte);
+      d.append(t, x);
+      pal.appendChild(d);
+    }
+    b.append(gp, pal, p);
   }
 
   /** Panneau de défense : les unités que forme la caserne, selon son niveau. */
@@ -275,6 +314,10 @@ export class Bandeau {
     if (r === this.peurVal) return;
     this.peurVal = r;
     this.peurFill.style.width = `${Math.min(100, Math.max(0, r))}%`;
+    // le ruban s'anime selon le palier : 50 % lueur, 70 % pulsation, 90 % chaos
+    const pa = palier(r);
+    for (let i = 1; i <= 3; i++) this.root.classList.toggle(`p${i}`, pa === i);
+    this.peur.title = pa ? `${tr("Peur")} · ${tr(PALIERS_PEUR[pa - 1].nom)}` : tr("Peur");
   }
 
   /** Redessine la lune et la frise (à chaque image). */

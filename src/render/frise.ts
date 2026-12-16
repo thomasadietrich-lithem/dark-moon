@@ -85,7 +85,6 @@ function lune(g: CanvasRenderingContext2D, x: number, y: number, r: number, phas
 /** right, top : coin haut droit de la frise, en pixels d'écran. */
 export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: number, top: number, scale: number): void {
   const w = 300 * scale;
-  const h = 62 * scale;
   const x0 = right - w;
   const y0 = top;
   const pad = 10 * scale;
@@ -95,13 +94,7 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
   const an = anneeDu(jour);
   const sangs = lunesDeSang(an);
   g.save();
-  g.fillStyle = "rgba(14,12,24,0.74)";
-  g.strokeStyle = "rgba(255,214,120,0.35)";
-  g.lineWidth = 1;
-  g.beginPath();
-  g.roundRect(x0, y0, w, h, 8 * scale);
-  g.fill();
-  g.stroke();
+  // le fond et le bord viennent du cadre CSS du widget (styles de l'atelier, v0.0.14)
   // bandes de saison et mois
   const by = y0 + 22 * scale;
   const bh = 16 * scale;

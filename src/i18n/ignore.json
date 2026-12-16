@@ -39,5 +39,13 @@
  "<path d=\"M2 20.5h20M2 20.5l6-6h14\" opacity=\".6\"/><path d=\"M11 6.5c-1.8 0-2.6 1.4-2.6 3.1 0 1.4.5 2.4.9 3.4.4 1 .9 1.9 1.7 1.9s1.3-.9 1.7-1.9c.4-1 .9-2 .9-3.4 0-1.7-.8-3.1-2.6-3.1z\"/><ellipse cx=\"11\" cy=\"11.6\" rx=\".6\" ry=\"1.1\" fill=\"currentColor\"/><path d=\"M8.6 10.5c-.9.5-1.2 1.6-.9 3.2l.6 4.3M13.4 10.5c.9.5 1.2 1.6.9 3.2l-.6 4.3M9.5 15l-.6 5.5M12.5 15l.6 5.5\"/><path d=\"M3 5c3-2 6 0 9-1.5S18 3 21 5\" opacity=\".55\"/>",
  "<span>❚❚ {0}</span>",
  "<span class=\"pp\">{0}</span>",
- "<span class=\"chev\"><i>›</i><i>›</i><i>›</i></span>×{0}"
+ "<span class=\"chev\"><i>›</i><i>›</i><i>›</i></span>×{0}",
+ "<span class=\"pl\">+{0}</span> · <span class=\"mo\">−{1}</span> / {2}",
+ "<span>{0}</span><span class=\"{1}\">{2}</span>",
+ "<tr><td colspan=\"{0}\">{1}</td></tr>",
+ "<span><i style=\"background:#a8d88a\"></i>{0}</span><span><i style=\"background:#e9a070\"></i>{1}</span><span><i style=\"background:#ff5a46\"></i>{2}</span><span><i style=\"background:#f2e3b4\"></i>{3}</span>",
+ "13px Georgia, serif",
+ "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M18.74,9.46 L21.41,10.09 L21.41,13.91 L18.74,14.54 L18.56,14.97 L20.00,17.30 L17.30,20.00 L14.97,18.56 L14.54,18.74 L13.91,21.41 L10.09,21.41 L9.46,18.74 L9.03,18.56 L6.70,20.00 L4.00,17.30 L5.44,14.97 L5.26,14.54 L2.59,13.91 L2.59,10.09 L5.26,9.46 L5.44,9.03 L4.00,6.70 L6.70,4.00 L9.03,5.44 L9.46,5.26 L10.09,2.59 L13.91,2.59 L14.54,5.26 L14.97,5.44 L17.30,4.00 L20.00,6.70 L18.56,9.03Z\"/><circle cx=\"12\" cy=\"12\" r=\"3.2\"/></svg>",
+ ".bdo .wid, .bdc, .fac, .res",
+ "<span class=\"chev\"><i>›</i><i>›</i><i>›</i></span><span class=\"vx\">×{0}</span>"
 ]

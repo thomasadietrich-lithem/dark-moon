@@ -1,5 +1,19 @@
 # Journal des versions
 
+## 0.0.14 — 2026-12-16
+
+- Stock : chaque ressource a une capacité (100, +50 par niveau de bâtiment qui la produit).
+- Consommation chaque mois : nourriture (1 pour 4 habitants), bois (citadelle et Maisons). Les manques sont enregistrés.
+- Famine : des habitants meurent (picto population rouge, « † −n ») et la Peur monte ; manque de bois : Peur +2.
+- Menu économie : vue d'ensemble et une vue par ressource (stock, production, consommation, bâtiments par niveau).
+- Graphiques : production au-dessus de l'axe, consommation en dessous, manque en rouge sous l'axe.
+- Peur : paliers 50 / 70 / 90 (Chaos) décrits ; le ruban du haut s'anime selon le palier.
+- Influence : mêmes paliers, panneau blanc, orange puis rouge, colonne animée.
+- Cadre H2 (H légèrement transparent) dans l'atelier ; la frise suit le cadre choisi.
+- Arbre et Défense dans un cadre transparent ; tuiles du bas toutes de même taille ; roue crantée centrée.
+- Bulles Explorer / Revendiquer gardées dans l'écran, hors des widgets.
+- Pause : plus de voile, le picto pause clignote sur le widget ; ×1 / ×2 / ×3 plus gros et en gras.
+
 ## 0.0.13 — 2026-12-16
 
 - Pictos de ressources « Contour » (fil assets) sur la carte et dans les barres ; l'ancien style reste dans l'atelier.

@@ -19,7 +19,7 @@ import { WidgetFactions } from "./ui/factions";
 import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu } from "./core/jeu";
 import { dessinerJauge } from "./render/jauges";
-import { BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CASERNE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, UNITES, dureeNiveau, prixNiveau, productionNiveau, AGE_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
+import { BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CASERNE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, UNITES, dureeNiveau, prixNiveau, AGE_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr } from "./i18n/i18n";
 import { MW, MH } from "./ui/camera";
 
@@ -123,8 +123,8 @@ function jeuTap(mx: number, my: number): void {
   const fin = (c: Choix): Choix => ({ ...c, valider: () => c.valider() });
   const [sx, sy] = map.centreEcran(id, cam);
   const f = map.fiches[id];
-  if (map.hidden.has(id)) return radial.proposer(sx, sy, fin(choixExplorer(id)));
-  if (!map.statuts.get(id) && f.biome !== "landes" && map.toucheTerritoire(id)) return radial.proposer(sx, sy, fin(choixRevendiquer(id)));
+  if (map.hidden.has(id)) return radial.proposer(sx, sy, fin(choixExplorer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
+  if (!map.statuts.get(id) && f.biome !== "landes" && map.toucheTerritoire(id)) return radial.proposer(sx, sy, fin(choixRevendiquer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
   const ch = choixPour(id).map(fin);
   if (ch.length) radial.ouvrir(sx, sy, ch, cam.rx, cam.ry, cam.rw, cam.rh);
 }
@@ -208,7 +208,6 @@ function draw(): void {
       bandeau.draw(horloge.jour, map.nuit);
       bandeau.majPeur(jeu.peur);
       bandeau.majDefense(jeu.base.caserne);
-      bandeau.temps.placeVoile(cam.rx, cam.ry, cam.rw, cam.rh, !!(arbre?.ouvert || ressources?.ouvert || menu?.ouvert || bandeau.grandOuvert));
     }
     if (factions) {
       const haut = cam.ry + 10 + Math.round(62 * fs) + 14;
@@ -221,6 +220,8 @@ function draw(): void {
     if (ressources) {
       ressources.place(cam.rx, cam.ry, cam.rw, cam.rh, fs);
       ressources.maj();
+      // morts de faim : animation sur la population
+      for (const b of jeu.bilans.splice(0)) ressources.morts(b.morts);
     }
     for (const c of jeu.chantiers) {
       const [sx, sy] = map.centreEcran(c.tuile, cam);
@@ -246,18 +247,23 @@ function centrer(): void {
 /** État de l'économie pour la barre du bas et le menu économique. */
 function etatEco(): EtatEco {
   const debloque = new Set<Stock>(STOCKS.filter((k) => AGE_STOCK[k] <= 1));
-  const production = Object.fromEntries(STOCKS.map((k) => [k, 0])) as Record<Stock, number>;
+  const batiments = Object.fromEntries(STOCKS.map((k) => [k, [] as { nom: string; niveaux: number[] }[]])) as EtatEco["batiments"];
+  const ajoute = (k: Stock, nom: string, n: number) => {
+    let b = batiments[k].find((x) => x.nom === nom);
+    if (!b) batiments[k].push((b = { nom, niveaux: [0, 0, 0, 0, 0, 0] }));
+    if (n > 0) b.niveaux[n]++;
+  };
   for (const [id, st] of map.statuts) {
     if (st !== "possede") continue;
     const r = map.fiches[id].ressource;
     const b = r ? BATIMENT_RESSOURCE[r] : undefined;
-    if (b?.produit) debloque.add(b.produit);
-    const n = jeu.batiments.get(id)?.niveau ?? 0;
-    if (b?.produit && n > 0) production[b.produit] += productionNiveau(b, n);
+    if (!b?.produit) continue;
+    debloque.add(b.produit);
+    ajoute(b.produit, tr(b.nom), jeu.batiments.get(id)?.niveau ?? 0);
   }
-  production.population += 10 * jeu.base.maisons;
-  production.or += Math.floor(jeu.stocks.population / 5);
-  return { stocks: jeu.stocks, historique: jeu.historique, debloque, production };
+  if (jeu.base.maisons) ajoute("population", tr(MAISONS.nom), jeu.base.maisons);
+  const capacite = Object.fromEntries(STOCKS.map((k) => [k, jeu.capacite(k)])) as Record<Stock, number>;
+  return { stocks: jeu.stocks, capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: jeu.consommation(), batiments };
 }
 
 /** La citadelle est posée dès le début de la partie (niveau 1, elle rapporte de l'or). */

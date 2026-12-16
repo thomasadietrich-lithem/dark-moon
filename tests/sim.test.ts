@@ -119,3 +119,17 @@ test("chantiers : découverte en 15 jours, revendiquer en 5 jours, construction 
   j.avance(150);
   assert.ok(j.stocks.bois > b0);
 });
+
+test("économie : famine, morts, peur et manque enregistré", async () => {
+  const { Jeu } = await import("../src/core/jeu");
+  const j = new Jeu();
+  j.stocks.nourriture = 0;
+  const pop = j.stocks.population, peur = j.peur;
+  j.avance(31);
+  const dernier = j.historique[j.historique.length - 1];
+  assert.ok(dernier.nourriture.manque > 0, "manque de nourriture enregistré");
+  assert.ok(j.stocks.population < pop, "des habitants meurent");
+  assert.ok(j.peur > peur, "la peur monte");
+  assert.ok(j.bilans.some((b) => b.morts > 0));
+  assert.ok(j.stocks.bois <= j.capacite("bois"));
+});

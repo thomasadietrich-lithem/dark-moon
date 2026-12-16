@@ -50,5 +50,15 @@ export function prixNiveau(n: number): Prix {
 }
 /** Production par mois d'un bâtiment de niveau n. */
 export const productionNiveau = (b: Batiment | { produit: Stock | null }, n: number): number => (b.produit === "population" ? 10 * n : b.produit === "or" ? 5 : 6 * n);
-/** Réserve affichée pleine sur les jauges du bas. */
-export const RESERVE_MAX = 200;
+/**
+ * Stocks (v0.0.14, Thomas : « introduis la notion de stock ») : chaque ressource a une capacité ; ce qui dépasse est
+ * perdu. Capacité = 100, plus 50 par niveau de bâtiment qui la produit (exemple). L'or et la population n'en ont pas.
+ */
+export const CAPACITE_BASE = 100;
+export const CAPACITE_PAR_NIVEAU = 50;
+/** Consommation par mois (exemple) : la population mange, les maisons et la citadelle se chauffent au bois. */
+export const MANGE_PAR_HABITANT = 0.25;
+export const BOIS_PAR_MAISON = 2;
+export const BOIS_CITADELLE = 2;
+/** Ressources qui ont un stock (pas l'or ni la population). */
+export const RESSOURCES: Stock[] = ["nourriture", "bois", "argile", "pierre", "fer"];

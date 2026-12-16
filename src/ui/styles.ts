@@ -14,6 +14,7 @@ export const CADRES: Record<string, string> = {
   F: `${W("F")}{background:none!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.95))}`,
   G: `${W("G")}{background:radial-gradient(circle at 30% 20%,rgba(80,50,110,.85),rgba(16,10,28,.9))!important;border:2px solid #2a2036!important;border-radius:10px!important;box-shadow:inset 0 0 0 1px rgba(200,160,255,.25),0 2px 8px rgba(0,0,0,.6)!important}`,
   H: `${W("H")}{background:linear-gradient(#6e6a64,#4d4a45)!important;border:1px solid #2c2a27!important;border-radius:2px!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.25),0 2px 6px rgba(0,0,0,.6)!important}`,
+  H2: `${W("H2")}{background:linear-gradient(rgba(110,106,100,.62),rgba(77,74,69,.62))!important;border:1px solid rgba(44,42,39,.8)!important;border-radius:2px!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.16),inset 0 -3px 0 rgba(0,0,0,.2),0 2px 6px rgba(0,0,0,.5)!important;backdrop-filter:blur(2px)}`,
   I: `${W("I")}{background:rgba(18,20,34,.8)!important;border:1px solid rgba(220,226,240,.55)!important;border-radius:31px!important;box-shadow:0 0 12px rgba(200,210,255,.18)!important}`,
 };
 

@@ -24,14 +24,14 @@ export class CommandesTemps {
       .tps .chev i:nth-child(3){animation-delay:calc(var(--d,1.2s) * 2 / 3)}
       .tps.arret .chev i{animation:none;opacity:.3}
       .tps .pp{display:inline-block}
-      .tps:not(.arret) .pp{animation:pp 2.4s ease-in-out infinite}
       .tps.vite{border-color:#ffd678 !important;box-shadow:0 0 12px rgba(255,214,120,.55)}
       .tps.vite .chev i{color:#ffd678}
       .tps.arret{border-color:rgba(150,190,255,.8) !important;box-shadow:0 0 12px rgba(150,190,255,.45)}
       .tps.arret .pp{color:#bcd2ff}
-      .pause-ecran{position:fixed;z-index:8;pointer-events:none;display:none;align-items:center;justify-content:center;font:20px Georgia,serif;letter-spacing:.3em;color:#e6eeff;text-shadow:0 2px 6px #000;background:rgba(10,14,30,.28);box-shadow:inset 0 0 0 3px rgba(150,190,255,.35)}
-      .pause-ecran.on{display:flex}
-      .pause-ecran span{padding:6px 18px;border-radius:8px;background:rgba(10,14,30,.6);border:1px solid rgba(150,190,255,.45)}
+      .tps.arret .pp{animation:clig 1s steps(1) infinite}
+      @keyframes clig{50%{opacity:.15}}
+      .tps .vx{font-weight:bold;letter-spacing:.02em;text-shadow:0 1px 2px #000}
+      .tps .chev{font-size:.75em}
       @keyframes chev{0%,100%{opacity:.25}30%{opacity:1}60%{opacity:.25}}
       @keyframes pp{0%,100%{opacity:1}50%{opacity:.55}}`;
     document.head.appendChild(css);
@@ -48,21 +48,6 @@ export class CommandesTemps {
     this.root.append(this.play, this.fast);
   }
 
-  /** Voile « PAUSE » sur la carte (Thomas, 2026-12-16 : « il faut vraiment qu'on comprenne si on est en pause »). */
-  readonly voile = document.createElement("div");
-
-  /** Place le voile de pause sur le cadre de la carte ; caché quand un panneau (arbre, économie…) met en pause. */
-  placeVoile(rx: number, ry: number, rw: number, rh: number, cache: boolean): void {
-    const v = this.voile;
-    if (!v.parentNode) {
-      v.className = "pause-ecran";
-      v.innerHTML = `<span>❚❚ ${tr("PAUSE")}</span>`;
-      document.body.appendChild(v);
-    }
-    v.classList.toggle("on", this.horloge.enPause && !cache);
-    Object.assign(v.style, { left: `${rx}px`, top: `${ry}px`, width: `${rw}px`, height: `${rh}px` });
-  }
-
   update(scale: number): void {
     const key = `${scale}|${this.horloge.enPause}|${this.horloge.vitesse}`;
     if (key === this.last) return;
@@ -70,12 +55,13 @@ export class CommandesTemps {
     // même largeur que les boutons carrés du bandeau (paramètres, arbre, centrage)
     this.root.style.width = `${Math.round(62 * scale)}px`;
     this.play.style.fontSize = `${Math.round(15 * scale)}px`;
-    this.fast.style.fontSize = `${Math.round(12 * scale)}px`;
-    this.play.innerHTML = `<span class="pp">${this.horloge.enPause ? "▶" : "❚❚"}</span>`;
+    this.fast.style.fontSize = `${Math.round(16 * scale)}px`;
+    // en pause : le picto pause clignote sur le widget (Thomas, 2026-12-16 : « plutôt qu'un pop-up pause ») ; sinon ▶
+    this.play.innerHTML = `<span class="pp">${this.horloge.enPause ? "❚❚" : "▶"}</span>`;
     const k = Math.max(1, VITESSES.indexOf(this.horloge.vitesse) + 1);
     this.root.classList.toggle("arret", this.horloge.enPause);
     this.root.classList.toggle("vite", !this.horloge.enPause && k > 1);
     this.root.style.setProperty("--d", `${(1.2 / k).toFixed(2)}s`);
-    this.fast.innerHTML = `<span class="chev"><i>›</i><i>›</i><i>›</i></span>×${k}`;
+    this.fast.innerHTML = `<span class="chev"><i>›</i><i>›</i><i>›</i></span><span class="vx">×${k}</span>`;
   }
 }
