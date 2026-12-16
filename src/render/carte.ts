@@ -73,11 +73,13 @@ export class AnimatedMap {
   /** Groupes de bâtiments peints à dessiner (noms d'images, posés par le jeu). */
   peintures: string[] = [];
   /** Prospection en cours : bulles sur les cases qui portent cette ressource, jusqu'à `fin` (secondes). */
-  prospection: { ressources: string[]; debut: number; depart: number; cibles: number[] } | null = null;
+  /** Expéditions en cours (une loupe qui flâne) et gains qui montent de la citadelle à leur retour. */
+  expeditions: { ressource: string; t0: number; cibles: number[] }[] = [];
+  gains: { picto: string; quantite: number; t0: number }[] = [];
   /** Cases dont le bâtiment est peint sur la carte : leur picto n'est plus dessiné. */
   tuilesPeintes = new Set<number>();
   /** Bandes ennemies et mêlées : dessinées par le jeu (coordonnées de carte), avant les escouades. */
-  dessinerTroupes: ((g: CanvasRenderingContext2D, px: number, t: number) => void) | null = null;
+  dessinerTroupes: ((g: CanvasRenderingContext2D, px: number, t: number, couche: "sol" | "brume") => void) | null = null;
   /** Cases reliées à une case (terre ou pont). */
   voisins(id: number): number[] {
     return [...(this.relies[id] ?? [])];
@@ -786,6 +788,7 @@ export class AnimatedMap {
       g.restore();
       return;
     }
+    const px = 1 / cam.k;
     const [vx0, vy0] = cam.toMap(cam.rx, cam.ry);
     const [vx1, vy1] = cam.toMap(cam.rx + cam.rw, cam.ry + cam.rh);
     // profondeur : décalage de chaque calque selon la vitesse de la caméra ; tout revient en place à l'arrêt
@@ -865,6 +868,39 @@ export class AnimatedMap {
       g.stroke();
     }
 
+    // troupes SOUS le brouillard (Thomas, 2026-12-16 : « les troupes sont visibles au-dessus des nuages »)
+    this.dessinerTroupes?.(g, px, t, "sol");
+    // escouades : le chemin de la marche en pointillés, un halo sous l'escouade choisie, puis les soldats (du nord au sud)
+    for (const e of this.troupes) {
+      if (!e.vers) continue;
+      g.setLineDash([6 * px, 6 * px]);
+      g.lineDashOffset = -t * 18 * px;
+      g.lineWidth = 2.2 * px;
+      g.strokeStyle = "rgba(246,238,220,0.8)";
+      g.beginPath();
+      g.moveTo(e.x, e.y);
+      for (const [x, y] of e.trace ?? []) g.lineTo(x, y);
+      g.lineTo(e.vers[0], e.vers[1]);
+      g.stroke();
+      g.setLineDash([]);
+      g.beginPath();
+      g.arc(e.vers[0], e.vers[1], 4 * px, 0, Math.PI * 2);
+      g.fillStyle = "rgba(246,238,220,0.9)";
+      g.fill();
+    }
+    for (const e of [...this.troupes].sort((a, b) => a.y - b.y)) {
+      if (e.choisie) {
+        const r = 0.55 + 0.45 * Math.sin(t * 3);
+        g.beginPath();
+        g.ellipse(e.x + 4, e.y + 11, 26, 12, 0, 0, Math.PI * 2);
+        g.fillStyle = `rgba(226,186,90,${(0.22 + 0.18 * r).toFixed(3)})`;
+        g.fill();
+        g.lineWidth = 2 * px;
+        g.strokeStyle = "rgba(240,210,130,0.95)";
+        g.stroke();
+      }
+      dessinerEscouade(g, e.rang, e.x, e.y, t, e.decalage);
+    }
     // brouillard (vivant sur les cases voisines, recul à la découverte), puis les frontières des voisines
     this.fx.draw(g, this.fog.layer, t, dt, fx, fy, this.options.brouillardVivant);
     g.drawImage(this.fx.lines, fx, fy);
@@ -921,7 +957,6 @@ export class AnimatedMap {
     }
     g.globalAlpha = 1;
     g.drawImage(this.selLayer, 0, 0);
-    const px = 1 / cam.k;
     // pictos plus petits en vue d'ensemble, à leur taille pleine une fois zoomé
     const tz = Math.min(1, Math.max(0, (cam.zoom - 1) / 1.2));
     const sp = 8 + 6 * tz;
@@ -946,95 +981,51 @@ export class AnimatedMap {
         }
       }
     }
-    // prospection (Thomas, 2026-12-16) : une loupe part de la citadelle et se promène de case en case ; à chaque case
-    // qui porte la ressource, une bulle avec son picto apparaît, puis tout s'efface 10 s après la fin de la recherche
-    if (this.prospection) {
-      const P = this.prospection;
-      const HOP = 1.4;
-      const tt = t - P.debut;
-      const chemin = [P.depart, ...P.cibles];
-      const finLoupe = HOP * Math.max(1, P.cibles.length) + 0.6;
-      const fin = finLoupe + 10;
-      if (tt > fin) this.prospection = null;
-      else {
-        const aFin = Math.min(1, (fin - tt) / 2);
-        P.cibles.forEach((id, k) => {
-          const vu = tt - HOP * (k + 1);
-          if (vu < 0) return;
-          const f = this.fiches[id];
-          const pop = Math.min(1, vu * 4);
-          const r = 18 * px * (0.6 + 0.4 * pop) * (1 + 0.06 * Math.sin(t * 5 + k));
-          const cy = f.y - r * 1.6;
-          const a = pop * aFin;
-          g.save();
-          g.globalAlpha = a;
-          g.fillStyle = "rgba(14,12,24,.88)";
-          g.strokeStyle = "rgba(255,214,120,.85)";
-          g.lineWidth = 1.5 * px;
-          g.beginPath();
-          g.arc(f.x, cy, r, 0, Math.PI * 2);
-          g.moveTo(f.x - r * 0.35, cy + r * 0.92);
-          g.lineTo(f.x, cy + r * 1.45);
-          g.lineTo(f.x + r * 0.35, cy + r * 0.92);
-          g.fill();
-          g.stroke();
-          g.restore();
-          if (f.ressource) picto(g, f.ressource, f.x, cy, r * 0.62, a);
-        });
-        if (tt < finLoupe) {
-          // la loupe glisse d'une case à l'autre en flânant
-          const u = Math.min(chemin.length - 1, tt / HOP);
-          const k = Math.min(chemin.length - 2, Math.floor(u));
-          const a0 = this.fiches[chemin[Math.max(0, k)]], a1 = this.fiches[chemin[Math.max(0, k + 1)]] ?? a0;
-          const e = u - k;
-          const s = e * e * (3 - 2 * e);
-          const lx = a0.x + (a1.x - a0.x) * s + Math.sin(t * 2.3) * 10 * px;
-          const ly = a0.y + (a1.y - a0.y) * s + Math.cos(t * 1.9) * 7 * px - 30 * px;
-          const ap = Math.min(1, tt * 3, (finLoupe - tt) * 3);
-          g.save();
-          g.globalAlpha = ap * 0.35;
-          const gr = g.createRadialGradient(lx - 4 * px, ly - 4 * px, 0, lx - 4 * px, ly - 4 * px, 26 * px);
-          gr.addColorStop(0, "rgba(255,236,170,.9)");
-          gr.addColorStop(1, "rgba(255,236,170,0)");
-          g.fillStyle = gr;
-          g.fillRect(lx - 40 * px, ly - 40 * px, 80 * px, 80 * px);
-          g.restore();
-          picto(g, "loupe", lx, ly, 30 * px, ap);
-        }
-      }
+    // expéditions (Thomas, 2026-12-16 : prospecter envoie des gens chercher une ressource, sans montrer où elle est) :
+    // une loupe flâne de case en case autour du territoire tant que l'expédition dure, puis le gain monte de la citadelle
+    for (const P of this.expeditions) {
+      if (!P.cibles.length) continue;
+      const HOP = 2.2;
+      const chemin = [this.citadelle, ...P.cibles, this.citadelle];
+      const u = ((t - P.t0) / HOP) % (chemin.length - 1);
+      const k = Math.floor(u);
+      const a0 = this.fiches[chemin[k]], a1 = this.fiches[chemin[k + 1]];
+      const e = u - k;
+      const sm = e * e * (3 - 2 * e);
+      const lx = a0.x + (a1.x - a0.x) * sm + Math.sin(t * 2.3 + P.t0) * 10 * px;
+      const ly = a0.y + (a1.y - a0.y) * sm + Math.cos(t * 1.9) * 7 * px - 30 * px;
+      g.save();
+      g.globalAlpha = 0.35;
+      const gr = g.createRadialGradient(lx - 4 * px, ly - 4 * px, 0, lx - 4 * px, ly - 4 * px, 26 * px);
+      gr.addColorStop(0, "rgba(255,236,170,.9)");
+      gr.addColorStop(1, "rgba(255,236,170,0)");
+      g.fillStyle = gr;
+      g.fillRect(lx - 40 * px, ly - 40 * px, 80 * px, 80 * px);
+      g.restore();
+      picto(g, "loupe", lx, ly, 30 * px, 1);
+      picto(g, P.ressource, lx + 13 * px, ly + 11 * px, 11 * px, 0.95, "couleur");
     }
-    this.dessinerTroupes?.(g, px, t);
-    // escouades : le chemin de la marche en pointillés, un halo sous l'escouade choisie, puis les soldats (du nord au sud)
-    for (const e of this.troupes) {
-      if (!e.vers) continue;
-      g.setLineDash([6 * px, 6 * px]);
-      g.lineDashOffset = -t * 18 * px;
-      g.lineWidth = 2.2 * px;
-      g.strokeStyle = "rgba(246,238,220,0.8)";
-      g.beginPath();
-      g.moveTo(e.x, e.y);
-      for (const [x, y] of e.trace ?? []) g.lineTo(x, y);
-      g.lineTo(e.vers[0], e.vers[1]);
-      g.stroke();
-      g.setLineDash([]);
-      g.beginPath();
-      g.arc(e.vers[0], e.vers[1], 4 * px, 0, Math.PI * 2);
-      g.fillStyle = "rgba(246,238,220,0.9)";
-      g.fill();
+    this.gains = this.gains.filter((G) => t - G.t0 < 2.6);
+    for (const G of this.gains) {
+      const f = this.fiches[this.citadelle];
+      const age = t - G.t0;
+      const a = Math.min(1, age * 4, (2.6 - age) * 2);
+      const y = f.y - 40 * px - age * 22 * px;
+      picto(g, G.picto, f.x - 12 * px, y, 13 * px, a, "couleur");
+      g.save();
+      g.globalAlpha = a;
+      g.font = `bold ${16 * px}px Georgia, serif`;
+      g.textAlign = "left";
+      g.textBaseline = "middle";
+      g.lineWidth = 3 * px;
+      g.strokeStyle = "rgba(16,10,20,.9)";
+      g.fillStyle = "#ffe6a0";
+      g.strokeText(`+${G.quantite}`, f.x + 4 * px, y);
+      g.fillText(`+${G.quantite}`, f.x + 4 * px, y);
+      g.restore();
     }
-    for (const e of [...this.troupes].sort((a, b) => a.y - b.y)) {
-      if (e.choisie) {
-        const r = 0.55 + 0.45 * Math.sin(t * 3);
-        g.beginPath();
-        g.ellipse(e.x + 4, e.y + 11, 26, 12, 0, 0, Math.PI * 2);
-        g.fillStyle = `rgba(226,186,90,${(0.22 + 0.18 * r).toFixed(3)})`;
-        g.fill();
-        g.lineWidth = 2 * px;
-        g.strokeStyle = "rgba(240,210,130,0.95)";
-        g.stroke();
-      }
-      dessinerEscouade(g, e.rang, e.x, e.y, t, e.decalage);
-    }
+    // dans la brume, seulement des ombres d'ennemis qui rôdent (dessinées par-dessus le brouillard)
+    this.dessinerTroupes?.(g, px, t, "brume");
     if (this.selected !== null) {
       const f = this.fiches[this.selected];
       const r = 22 * px;

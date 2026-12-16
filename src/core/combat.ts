@@ -49,10 +49,17 @@ export interface Bande {
   vers?: number;
   depart?: number;
   arrivee?: number;
+  /**
+   * But de la bande (Thomas, 2026-12-16 : « certains doivent aller directement à la citadelle, d'autres non ») :
+   * citadelle = droit sur elle ; territoire = s'arrête à la première case possédée ; errance = rôde de case en case.
+   */
+  but?: "citadelle" | "territoire" | "errance";
+  /** Jour jusqu'auquel une bande errante reste sur sa case. */
+  repos?: number;
 }
 
 /** Un coup porté (pour l'affichage : la jauge descend, un chiffre s'envole). */
-export interface Coup { tuile: number; camp: "allie" | "ennemi"; degats: number; six: boolean; jour: number }
+export interface Coup { tuile: number; camp: "allie" | "ennemi"; degats: number; six: boolean; jour: number; /** tir de la citadelle sur cette bande (siège) */ bande?: number }
 /** Fin d'un combat (pour l'affichage : rayons d'or, étendard du vaincu, cercles dorés de grade). */
 export interface FinCombat { tuile: number; vainqueur: "allie" | "ennemi"; jour: number; grade?: number; famille: Famille; rang: number }
 
@@ -104,7 +111,9 @@ export class Bataille {
   ajouterBande(famille: Famille, cranes: number, tuile: number, jour: number): Bande {
     const c = Math.min(5, Math.max(1, cranes));
     const pvMax = Math.round(MEMBRES_CRANES[c] * STATS_FAMILLE[famille].pvMembre * multAnnee(jour));
-    const b: Bande = { id: this.prochaineBande++, famille, cranes: c, tuile, pv: pvMax, pvMax };
+    const h = this.hasard();
+    const but = h < 0.35 ? "citadelle" : h < 0.7 ? "territoire" : "errance";
+    const b: Bande = { id: this.prochaineBande++, famille, cranes: c, tuile, pv: pvMax, pvMax, but, repos: jour + 2 + this.hasard() * 4 };
     this.bandes.push(b);
     return b;
   }
@@ -129,7 +138,7 @@ export class Bataille {
     jour: number,
     allies: UniteAlliee[],
     rang: number,
-    carte: { voisins(id: number): number[]; possede(id: number): boolean; distance(a: number, b: number): number },
+    carte: { voisins(id: number): number[]; possede(id: number): boolean; distance(a: number, b: number): number; citadelle: number },
   ): number[] {
     const rng = this.rng();
     const morts: number[] = [];
@@ -155,8 +164,20 @@ export class Bataille {
         }
         continue;
       }
-      if (carte.possede(b.tuile)) continue;
-      const pas = this.versTerritoire(b.tuile, carte);
+      let pas: number | null = null;
+      if (b.but === "citadelle") {
+        if (b.tuile === carte.citadelle) continue;
+        pas = this.versCible(b.tuile, carte, (a) => a === carte.citadelle);
+      } else if (b.but === "errance") {
+        // rôde : se pose quelques jours, puis gagne une case voisine hors du territoire (rarement dedans)
+        if (jour < (b.repos ?? 0)) continue;
+        const v = carte.voisins(b.tuile).filter((x) => !carte.possede(x) || rng.next() < 0.15);
+        if (v.length) pas = v[Math.floor(rng.next() * v.length) % v.length];
+        b.repos = jour + STATS_FAMILLE[b.famille].marche + 3 + rng.next() * 6;
+      } else {
+        if (carte.possede(b.tuile)) continue;
+        pas = this.versCible(b.tuile, carte, (a) => carte.possede(a));
+      }
       if (pas !== null) {
         b.vers = pas;
         b.depart = jour;
@@ -264,12 +285,12 @@ export class Bataille {
   }
 
   /** Prochaine case vers le territoire (parcours en largeur sur les cases reliées). */
-  private versTerritoire(depart: number, carte: { voisins(id: number): number[]; possede(id: number): boolean }): number | null {
+  private versCible(depart: number, carte: { voisins(id: number): number[] }, cible: (id: number) => boolean): number | null {
     const prec = new Map<number, number>([[depart, -1]]);
     const file = [depart];
     while (file.length) {
       const a = file.shift()!;
-      if (carte.possede(a) && a !== depart) {
+      if (cible(a) && a !== depart) {
         let x = a;
         while (prec.get(x) !== depart) x = prec.get(x)!;
         return x;
@@ -284,11 +305,44 @@ export class Bataille {
   }
 
   /** Dégâts que la bande fait chaque jour sur une case possédée, sans escouade pour la chasser. */
-  ravages(jour: number, possede: (id: number) => boolean): { or: number; population: number; peur: number } {
-    const r = { or: 0, population: 0, peur: 0 };
+  /**
+   * Siège (Thomas, 2026-12-16 : « la citadelle doit pouvoir être assiégée ») : les bandes arrivées sur la case de la
+   * citadelle sans escouade pour les combattre l'entourent ; la garnison tire des flèches (dé caché) sur l'une
+   * d'elles toutes les 0,8 jour. `degatsJour` grandit avec les Maisons. Rend les bandes tuées.
+   */
+  private tirCitadelle = 0;
+  siege(jour: number, citadelle: number, degatsJour: number): Bande[] {
+    const A = this.bandes.filter((b) => b.tuile === citadelle && b.vers === undefined);
+    if (!A.length || this.combatSur(citadelle)) {
+      this.tirCitadelle = 0;
+      return [];
+    }
+    this.tirCitadelle += this.pasJours;
+    while (this.tirCitadelle >= 0.8) {
+      this.tirCitadelle -= 0.8;
+      const b = A[Math.floor(this.hasard() * A.length) % A.length];
+      const de = 1 + Math.floor(this.hasard() * 6);
+      const d = Math.max(1, Math.round(degatsJour * 0.8 * (de / 3.5)));
+      b.pv -= d;
+      this.coups.push({ tuile: citadelle, camp: "ennemi", degats: d, six: de === 6, jour, bande: b.id });
+    }
+    const morts = this.bandes.filter((b) => b.pv <= 0);
+    this.bandes = this.bandes.filter((b) => b.pv > 0);
+    return morts;
+  }
+
+  /** Bandes en train d'assiéger la citadelle. */
+  assiegeants(citadelle: number): Bande[] {
+    return this.combatSur(citadelle) ? [] : this.bandes.filter((b) => b.tuile === citadelle && b.vers === undefined);
+  }
+
+  ravages(jour: number, possede: (id: number) => boolean, citadelle = -1): { nourriture: number; population: number; peur: number } {
+    // plus de vol d'or (Thomas, 2026-12-16 : « on ne doit pas perdre de l'or quand on est assiégé ») : les brigands
+    // pillent les vivres ; sur la case de la citadelle, le siège frappe les murs (voir siege), pas les stocks
+    const r = { nourriture: 0, population: 0, peur: 0 };
     for (const b of this.bandes) {
-      if (b.vers !== undefined || !possede(b.tuile) || this.combatSur(b.tuile)) continue;
-      if (b.famille === "brigands") r.or += 1 * b.cranes;
+      if (b.vers !== undefined || !possede(b.tuile) || this.combatSur(b.tuile) || b.tuile === citadelle) continue;
+      if (b.famille === "brigands") r.nourriture += 0.8 * b.cranes;
       if (b.famille === "betes") r.population += 0.15 * b.cranes;
       if (b.famille === "morts") r.peur += 0.08 * b.cranes;
       if (b.famille === "engeance") r.peur += 0.15 * b.cranes;

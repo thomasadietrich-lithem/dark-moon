@@ -18,8 +18,8 @@ export const DUREE_DECOUVERTE = 15;
 export const DUREE_PRISE = 5;
 export const dureeNiveau = (n: number): number => 30 * n;
 /** Explorer coûte de l'or ; une seule exploration à la fois (Thomas, 2026-12-16). */
-export const PRIX_DECOUVERTE: Prix = { or: 15 };
-export const PRIX_PRISE: Prix = { or: 20 };
+export const PRIX_DECOUVERTE: Prix = { or: 5 };
+export const PRIX_PRISE: Prix = { or: 10 };
 
 export interface Batiment { id: string; nom: string; picto: string; produit: Stock | null; niveaux: number; detail: string }
 
@@ -48,7 +48,8 @@ export const RANGS = ["Milice", "Soldats", "Chevaliers"];
  * Construire une escouade (Thomas, 2026-12-16 : « pas automatiquement construites, on doit les construire depuis la
  * citadelle. Elles coûtent la même chose pour l'instant. ») : même prix pour toutes (exemple), 15 jours.
  */
-export const PRIX_ESCOUADE: Prix = { nourriture: 30, or: 30, population: 10 };
+// Thomas, 2026-12-16 : « 10 ou 15 pièces d'or », on doit pouvoir en construire très tôt
+export const PRIX_ESCOUADE: Prix = { or: 15 };
 export const DUREE_ESCOUADE = 15;
 /** Marche : unités de carte par jour (une case voisine à 150 unités prend une dizaine de jours). */
 export const MARCHE_PAR_JOUR = 15;
@@ -89,8 +90,17 @@ export const BOIS_CITADELLE = 2;
 /** Ressources qui ont un stock (pas l'or ni la population). */
 export const RESSOURCES: Stock[] = ["nourriture", "bois", "argile", "pierre", "fer"];
 
-/** Prospection depuis la citadelle (Thomas, 2026-12-16) : coûte de l'or, montre où se trouve une ressource déjà accessible. */
-export const PRIX_PROSPECTION: Prix = { or: 20 };
+/**
+ * Prospection depuis la citadelle (Thomas, 2026-12-16, remplace la version qui montrait les cases) : on envoie des gens
+ * chercher une ressource sans avoir de lieu de production. Ça dépanne, à prix élevé. Chiffres d'exemple.
+ */
+export const EXPEDITION: Record<string, { or: number; gain: number; jours: number }> = {
+  nourriture: { or: 35, gain: 40, jours: 10 },
+  bois: { or: 35, gain: 40, jours: 10 },
+  argile: { or: 45, gain: 30, jours: 12 },
+  pierre: { or: 55, gain: 25, jours: 14 },
+  fer: { or: 70, gain: 20, jours: 16 },
+};
 /** Ce qu'on cherche : une ressource du bandeau, et les cases qui la donnent (Thomas : « on cherche de la nourriture ou du bois »). */
 export const CASES_DE: Record<string, { cases: string[]; age: number }> = {
   nourriture: { cases: ["nourriture", "elevage", "peche"], age: 1 },

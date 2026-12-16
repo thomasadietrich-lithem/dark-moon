@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 0.0.20 — 2026-12-16
+
+- Citadelle assiégeable : les assiégeants l'entourent, frappent ses murs (jauge), la garnison tire des flèches ; feu, fumée et braises pendant le siège. Les murs se réparent hors siège.
+- Défaite : citadelle tombée, Peur pleine ou plus un habitant ; écran de défaite (Recommencer, Menu principal).
+- Menu Campagne : La Lune Noire, chapitre I « Les Marches de brume », 5 missions (la première jouable).
+- Ennemis : certains vont droit à la citadelle, d'autres s'arrêtent au territoire, d'autres rôdent. Plusieurs bandes se répartissent sur une case. Dans la brume, des ombres rôdent au bord de ce qu'on voit. Les troupes passent sous le brouillard.
+- Les loups regardent où ils vont ; chouettes de l'étendard fluides (16 images).
+- Habitants qui vont et viennent autour de la citadelle ; poussière et fumée sur une case qui se bat.
+- Prix en pictos (gris si la ressource manque), croix pour fermer les bulles, retoucher un choix referme sa deuxième roue.
+- Prospecter = expédition payante qui rapporte la ressource ; pas de perte d'or pendant un siège (les brigands pillent les vivres).
+- File d'attente des explorations ; explorer 5 or, revendiquer 10 or, escouade 15 or.
+
 ## 0.0.19 — 2026-12-16
 
 - Rivières environ deux fois plus larges : la frontière du territoire se lit par-dessus. Les routes gardent leurs deux ponts.

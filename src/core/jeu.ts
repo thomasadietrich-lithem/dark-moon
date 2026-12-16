@@ -30,6 +30,11 @@ export class Jeu {
   influence: Record<Faction, number> = { aristocrates: 30, miliciens: 22, clerge: 38 };
   /** Peur (0 à 100) : elle dépend des événements (Thomas, 2026-12-16), pas du temps qui passe. */
   peur = 8;
+  /** Murs de la citadelle : à 0, elle tombe et la partie est perdue (Thomas, 2026-12-16). */
+  citadellePv = 100;
+  citadellePvMax(): number {
+    return 100 + 50 * ((this.base.citadelle ?? 1) - 1) + 15 * (this.base.maisons ?? 0);
+  }
   chantiers: Chantier[] = [];
   /** Bâtiment et niveau de chaque case possédée qui en a un. */
   batiments = new Map<number, { id: string; niveau: number; produit: Stock | null }>();
@@ -157,9 +162,20 @@ export class Jeu {
     return this.chantiers.some((c) => c.type === "decouverte");
   }
 
+  /** Jour où la dernière exploration achetée se termine (file d'attente des explorations). */
+  finExplorations(jour: number): number {
+    return this.chantiers.filter((c) => c.type === "decouverte").reduce((m, c) => Math.max(m, c.debut + c.duree), jour);
+  }
+
+  /** Une exploration achetée qui attend son tour. */
+  enAttente(c: Chantier, jour: number): boolean {
+    return c.type === "decouverte" && c.debut > jour;
+  }
+
   lancer(c: Chantier, prix: Prix): boolean {
-    if (c.type === "decouverte" && this.explorationEnCours()) return false;
     if (this.chantierSur(c.tuile) || !this.payer(prix)) return false;
+    // file d'attente (Thomas, 2026-12-16) : une exploration achetée pendant une autre démarre quand la précédente finit
+    if (c.type === "decouverte") c.debut = this.finExplorations(c.debut);
     this.chantiers.push(c);
     return true;
   }
@@ -169,8 +185,19 @@ export class Jeu {
     return Math.min(1, Math.max(0, (jour - c.debut) / c.duree));
   }
 
+  /** Expéditions de prospection en cours : la ressource rapportée à leur retour. */
+  expeditions: { stock: Stock; gain: number; debut: number; fin: number }[] = [];
+  /** Retours d'expédition depuis la dernière lecture (pour l'affichage). */
+  retours: { stock: Stock; gain: number }[] = [];
+
   /** Fait avancer la partie au jour donné ; rend les chantiers terminés. Chaque mois : production et impôt. */
   avance(jour: number): Chantier[] {
+    for (const x of this.expeditions.filter((x) => jour >= x.fin)) {
+      const avant = this.stocks[x.stock];
+      this.stocks[x.stock] = Math.min(this.capacite(x.stock), avant + x.gain);
+      this.retours.push({ stock: x.stock, gain: Math.round(this.stocks[x.stock] - avant) });
+    }
+    this.expeditions = this.expeditions.filter((x) => jour < x.fin);
     const finis = this.chantiers.filter((c) => jour >= c.debut + c.duree);
     this.chantiers = this.chantiers.filter((c) => jour < c.debut + c.duree);
     for (const c of finis) {

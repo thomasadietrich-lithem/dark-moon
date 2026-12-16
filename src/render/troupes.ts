@@ -46,17 +46,22 @@ function sprite(g: Ctx, nom: string, x: number, y: number, flip = false, alpha =
 }
 
 function porteur(g: Ctx, type: string, x: number, y: number, t: number, alpha = 1, rot = 0): void {
-  const ph = (t * 4) % 6;
+  // 16 images par tour de 1,5 s, fondues l'une dans l'autre
+  const NP = 16;
+  const ph = ((t / 1.5) * NP) % NP;
   const k = Math.floor(ph);
   sprite(g, `${type}_porteur${k}`, x, y, false, alpha, rot);
-  sprite(g, `${type}_porteur${(k + 1) % 6}`, x, y, false, alpha * (ph - k), rot);
+  sprite(g, `${type}_porteur${(k + 1) % NP}`, x, y, false, alpha * (ph - k), rot);
 }
 
 /** Membres d'une bande selon ses crânes (rangées, comme les maquettes). */
 const RANGEES: Record<number, number[]> = { 1: [2, 2], 2: [3, 3], 3: [3, 3, 3], 4: [4, 4, 4], 5: [4, 5, 5, 4] };
 
 /** Bande au repos ou en marche ; x, y = pied du porteur. */
-export function dessinerBande(g: Ctx, famille: string, cranes: number, x: number, y: number, t: number, graine: number, marche: boolean): void {
+/** Direction de la tête du loup dans son image (vers le haut à droite). */
+const ANGLE_LOUP = Math.atan2(-1.2, 1);
+
+export function dessinerBande(g: Ctx, famille: string, cranes: number, x: number, y: number, t: number, graine: number, marche: boolean, dir?: [number, number]): void {
   const rangees = RANGEES[Math.min(5, Math.max(1, cranes))];
   const pos: [number, number, number][] = [];
   const ec = famille === "betes" ? 1.9 : 1.6;
@@ -74,10 +79,18 @@ export function dessinerBande(g: Ctx, famille: string, cranes: number, x: number
     const w = marche ? 0.15 : 0.35;
     const dx = Math.sin(t * (0.7 + hash(i + graine) * 0.6) + i * 2.1) * w;
     const dy = Math.cos(t * (0.6 + hash(i * 3 + graine) * 0.5) + i) * w * 0.6;
-    return { x: x + (px + dx) * U_CARTE, y: y + (py + dy) * U_CARTE, flip: marche ? false : hash(graine * 7 + i) < 0.5, i };
+    // en marche, chacun regarde où il va (Thomas, 2026-12-16 : « vérifie l'orientation des loups ») ; au repos, au hasard.
+    // Les loups, vus de dessus, tournent vers leur direction ; les autres se retournent seulement à gauche ou à droite.
+    const versGauche = dir ? dir[0] < 0 : hash(graine * 7 + i) < 0.5;
+    let rot = 0;
+    if (famille === "betes") {
+      const cap = dir && marche ? Math.atan2(dir[1], dir[0]) + (hash(i * 5 + graine) - 0.5) * 0.35 : hash(graine * 11 + i) * Math.PI * 2 + Math.sin(t * 0.3 + i) * 0.4;
+      rot = cap - ANGLE_LOUP;
+    }
+    return { x: x + (px + dx) * U_CARTE, y: y + (py + dy) * U_CARTE, flip: famille === "betes" ? false : marche ? versGauche : hash(graine * 7 + i) < 0.5, rot, i };
   });
   porteur(g, famille, x, y, t + graine);
-  for (const m of items.sort((a, b) => a.y - b.y)) sprite(g, `${famille}_homme0`, m.x, m.y, m.flip);
+  for (const m of items.sort((a, b) => a.y - b.y)) sprite(g, `${famille}_homme0`, m.x, m.y, m.flip, 1, m.rot);
 }
 
 /** Crânes de force sous la bande. */
@@ -171,7 +184,7 @@ export function dessinerMelee(g: Ctx, m: Melee, t: number, px: number, fantomes:
   const chaos = Math.max(2, m.groupes);
   const R = 10 + 6 * chaos;
   const periode = 4.5 / chaos;
-  const items: { x: number; y: number; nom: string; flip: boolean; a: number }[] = [];
+  const items: { x: number; y: number; nom: string; flip: boolean; a: number; rot?: number }[] = [];
   const point = (i: number, ep: number): [number, number] => {
     const a = hash(i * 13 + ep * 7 + m.tuile) * Math.PI * 2;
     const r = Math.sqrt(hash(i * 29 + ep * 3 + m.tuile)) * R;
@@ -198,7 +211,9 @@ export function dessinerMelee(g: Ctx, m: Melee, t: number, px: number, fantomes:
     const frappeA = Math.sin(t * 7 + i * 1.7) > 0.55;
     const frappeE = Math.sin(t * 6.3 + i * 2.3 + 1) > 0.55;
     if (i < m.hommesA) items.push({ x: cx - ecart, y: cy + Math.sin(t * 3 + i) * 0.8, nom: `${m.typeA}_homme${frappeA ? 1 : 0}`, flip: false, a: 1 });
-    if (i < m.hommesE) items.push({ x: cx + ecart, y: cy + Math.cos(t * 3 + i) * 0.8, nom: `${m.typeE}_homme${frappeE ? 1 : 0}`, flip: true, a: 1 });
+    // un loup ne se retourne pas en miroir : il tourne la tête vers son adversaire, à gauche
+    const loup = m.typeE === "betes";
+    if (i < m.hommesE) items.push({ x: cx + ecart, y: cy + Math.cos(t * 3 + i) * 0.8, nom: `${m.typeE}_homme${frappeE ? 1 : 0}`, flip: !loup, a: 1, rot: loup ? Math.PI + Math.sin(t * 2 + i) * 0.25 - ANGLE_LOUP : 0 });
     // un homme seul (l'autre camp a moins d'hommes) rejoint un duel voisin
   }
   // morts à terre, éparpillés
@@ -212,7 +227,7 @@ export function dessinerMelee(g: Ctx, m: Melee, t: number, px: number, fantomes:
   const bxA = m.x - R - 10, bxE = m.x + R + 10;
   porteur(g, m.typeA, bxA, m.y, t);
   porteur(g, m.typeE, bxE, m.y, t + 1.3);
-  for (const it of items.sort((a, b) => a.y - b.y)) sprite(g, it.nom, it.x, it.y, it.flip, it.a);
+  for (const it of items.sort((a, b) => a.y - b.y)) sprite(g, it.nom, it.x, it.y, it.flip, it.a, it.rot ?? 0);
   // jauges : la partie blanche (dégâts récents) rattrape doucement
   const top = (type: string) => (META.images[`${type}_porteur0`]?.ay ?? 60) * K + 6 * px;
   const fa = Math.max(m.pvA, (fantomes.get(`${m.tuile}a`) ?? m.pvA) - 0.012);
@@ -287,4 +302,117 @@ export function dessinerFin(g: Ctx, x: number, y: number, vainqueurAllie: boolea
       g.stroke();
     }
   }
+}
+
+/**
+ * Case qui se bat (Thomas, 2026-12-16 : « on doit sentir quand une tuile est en train de se battre ») : poussière au sol,
+ * fumée qui monte ; `feu` ajoute des braises et une lueur orangée (siège de la citadelle).
+ */
+export function fumeeCombat(g: Ctx, x: number, y: number, R: number, t: number, feu: boolean, graine: number): void {
+  g.save();
+  // voile de poussière au sol
+  const gr = g.createRadialGradient(x, y, 0, x, y, R * 1.5);
+  gr.addColorStop(0, "rgba(120,104,84,.30)");
+  gr.addColorStop(1, "rgba(120,104,84,0)");
+  g.fillStyle = gr;
+  g.beginPath();
+  g.ellipse(x, y, R * 1.5, R * 1.05, 0, 0, Math.PI * 2);
+  g.fill();
+  if (feu) {
+    const lu = g.createRadialGradient(x, y - 6, 0, x, y - 6, R * 1.3);
+    lu.addColorStop(0, `rgba(255,128,40,${0.18 + 0.06 * Math.sin(t * 5)})`);
+    lu.addColorStop(1, "rgba(255,128,40,0)");
+    g.fillStyle = lu;
+    g.fillRect(x - R * 1.4, y - R * 1.4, R * 2.8, R * 2.8);
+  }
+  // panaches qui montent et s'élargissent
+  const N = feu ? 14 : 10;
+  for (let k = 0; k < N; k++) {
+    const per = 3.2 + hash(k + graine) * 1.6;
+    const u = ((t + hash(k * 7 + graine) * per) % per) / per;
+    const ox = (hash(k * 3 + graine) - 0.5) * R * 1.6 + Math.sin(t * 0.7 + k) * 3;
+    const oy = (hash(k * 5 + graine) - 0.5) * R * 0.9;
+    const px_ = x + ox + u * 6;
+    const py_ = y + oy - u * 26;
+    const r = 4 + u * 9;
+    const a = (feu ? 0.34 : 0.26) * Math.sin(u * Math.PI);
+    const sg = g.createRadialGradient(px_, py_, 0, px_, py_, r);
+    const c = feu ? "52,44,46" : "96,88,84";
+    sg.addColorStop(0, `rgba(${c},${a.toFixed(3)})`);
+    sg.addColorStop(1, `rgba(${c},0)`);
+    g.fillStyle = sg;
+    g.fillRect(px_ - r, py_ - r, r * 2, r * 2);
+  }
+  if (feu) {
+    for (let k = 0; k < 10; k++) {
+      const per = 1.6 + hash(k * 13 + graine) * 1.2;
+      const u = ((t + hash(k * 17) * per) % per) / per;
+      const ex = x + (hash(k * 19 + graine) - 0.5) * R * 1.2 + Math.sin(t * 3 + k) * 2;
+      const ey = y - 4 - u * 30;
+      g.fillStyle = `rgba(255,${150 + Math.round(80 * (1 - u))},70,${(0.9 * (1 - u)).toFixed(3)})`;
+      g.fillRect(ex, ey, 1.1, 1.1);
+    }
+  }
+  g.restore();
+}
+
+/** Flèche de la garnison (0 à 1 le long d'un arc). */
+export function fleche(g: Ctx, x0: number, y0: number, x1: number, y1: number, f: number): void {
+  const h = 16 + Math.hypot(x1 - x0, y1 - y0) * 0.25;
+  const pt = (u: number): [number, number] => [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * h];
+  const [ax, ay] = pt(Math.max(0, f - 0.06));
+  const [bx, by] = pt(f);
+  g.save();
+  g.strokeStyle = "rgba(40,30,24,.9)";
+  g.lineWidth = 0.7;
+  g.beginPath();
+  g.moveTo(ax, ay);
+  g.lineTo(bx, by);
+  g.stroke();
+  g.fillStyle = "#e8dcc4";
+  g.fillRect(bx - 0.5, by - 0.5, 1, 1);
+  g.restore();
+}
+
+/**
+ * Vie de la citadelle (Thomas, 2026-12-16) : quelques habitants vont et viennent sur les chemins autour des murs.
+ * `n` grandit avec la population ; la nuit et pendant un siège, ils rentrent.
+ */
+export function habitants(g: Ctx, x: number, y: number, t: number, n: number, alpha: number): void {
+  if (alpha <= 0.01) return;
+  const HABITS = ["#7a5a3a", "#5d6b4a", "#8a3e34", "#4a5a78", "#a08a5a", "#6a4a6a"];
+  g.save();
+  g.globalAlpha *= alpha;
+  for (let i = 0; i < n; i++) {
+    const r0 = 20 + hash(i * 3) * 22;
+    const v = (0.05 + hash(i * 5) * 0.08) * (hash(i * 7) < 0.5 ? 1 : -1);
+    const a = hash(i * 11) * Math.PI * 2 + t * v;
+    // de temps en temps, un habitant fait halte
+    const halte = Math.sin(t * 0.4 + i * 2.1) > 0.75;
+    const aa = halte ? hash(i * 11) * Math.PI * 2 + Math.floor(t * v) : a;
+    const r = r0 + Math.sin(t * 0.3 + i) * 4;
+    const hx = x + Math.cos(aa) * r, hy = y + 4 + Math.sin(aa) * r * 0.62;
+    const pas = halte ? 0 : Math.sin(t * 9 + i) * 0.45;
+    g.fillStyle = "rgba(20,14,10,.28)";
+    g.beginPath();
+    g.ellipse(hx + 0.6, hy + 0.3, 1.5, 0.6, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#2a2018";
+    g.fillRect(hx - 0.7 + pas * 0.3, hy - 0.8, 0.5, 1);
+    g.fillRect(hx + 0.2 - pas * 0.3, hy - 0.8, 0.5, 1);
+    g.fillStyle = HABITS[i % HABITS.length];
+    g.beginPath();
+    g.ellipse(hx, hy - 1.9, 1.05, 1.35, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#e6c7a0";
+    g.beginPath();
+    g.arc(hx, hy - 3.6, 0.72, 0, Math.PI * 2);
+    g.fill();
+    // un fagot ou un panier pour certains
+    if (i % 3 === 0) {
+      g.fillStyle = "#9a7a4a";
+      g.fillRect(hx + 0.8, hy - 2.6, 1, 1.2);
+    }
+  }
+  g.restore();
 }

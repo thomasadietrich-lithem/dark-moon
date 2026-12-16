@@ -38,6 +38,23 @@ const CSS = `
   .mnu,.prm{overflow:auto;padding:12px 0;box-sizing:border-box}
   .mnu .box,.prm .box{max-width:calc(100vw - 24px);margin:auto}
   .mnu button,.prm button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .prm .def h2{font-size:34px;letter-spacing:.12em;color:#e2483a;text-align:center;margin-top:4px}
+  .prm .def .cause{font-size:16px;line-height:1.45;max-width:360px;text-align:center;color:#e8dcc4}
+  .prm .def .tenu{font-size:13px;opacity:.7;text-align:center}
+  .prm .camp{width:min(560px,calc(100vw - 40px))}
+  .prm .camp .titre{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#ffd678;opacity:.85}
+  .prm .camp h2{font-size:24px}
+  .prm .camp .chap{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(255,214,120,.25);padding:6px 0 4px;font-size:15px}
+  .prm .camp .chap.ferme{opacity:.45}
+  .prm .camp .chap small{font-size:12px;opacity:.75}
+  .prm .camp .mis{display:flex;gap:12px;align-items:center;padding:8px 10px;border:1px solid rgba(255,214,120,.18);border-radius:8px;background:rgba(255,255,255,.03)}
+  .prm .camp .mis.ferme{opacity:.42;filter:grayscale(.6)}
+  .prm .camp .mis .num{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,214,120,.55);display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+  .prm .camp .mis .txt{flex:1;min-width:0}
+  .prm .camp .mis .txt b{display:block;font-weight:normal;font-size:16px}
+  .prm .camp .mis .txt span{display:block;font-size:12.5px;opacity:.75;white-space:normal;line-height:1.35}
+  .prm .camp .mis button{min-width:0;font-size:14px;padding:6px 14px;flex:none}
+  .prm .camp .mis .cad{font-size:16px;flex:none;opacity:.8}
   @media (max-height:520px){
     .mnu .box{gap:6px}
     .mnu h1{font-size:30px}
@@ -101,7 +118,7 @@ export class Menu {
         this.actions.nouvellePartie();
         this.fermer();
       }),
-      b("Campagne", bientot("Campagne")),
+      b("Campagne", () => this.ouvrirCampagne()),
     );
     const bas = document.createElement("div");
     bas.className = "bas";
@@ -166,6 +183,129 @@ export class Menu {
       }),
     );
     box.append(h2, col);
+    p.appendChild(box);
+    p.classList.add("on");
+  }
+
+  /**
+   * Écran de défaite (Thomas, 2026-12-16 : « la destruction de la citadelle devient une condition de défaite ») :
+   * la cause, la date tenue, puis Recommencer ou Menu principal. Le temps est arrêté.
+   */
+  ouvrirDefaite(cause: "citadelle" | "peur" | "population", jour: number): void {
+    this.horloge.enPause = true;
+    const p = this.prm;
+    p.innerHTML = "";
+    const box = document.createElement("div");
+    box.className = "box def";
+    const h2 = document.createElement("h2");
+    h2.textContent = tr("DÉFAITE");
+    const c = document.createElement("div");
+    c.className = "cause";
+    c.textContent = cause === "citadelle"
+      ? tr("La citadelle est tombée. Les ennemis ont abattu ses murs, et le royaume s'est éteint avec elle.")
+      : cause === "peur"
+        ? tr("La peur a submergé le royaume. Les habitants ont fui dans la brume.")
+        : tr("Le dernier habitant est mort. La citadelle n'est plus qu'une ruine vide.");
+    const tenu = document.createElement("div");
+    tenu.className = "tenu";
+    const an = Math.floor(jour / 360) + 1;
+    tenu.textContent = `${tr("Tenu jusqu'à l'année")} ${an}, ${tr("jour")} ${Math.floor(jour % 360) + 1}`;
+    const col = document.createElement("div");
+    col.className = "col";
+    const bt = (t: string, f: () => void, cls = ""): HTMLButtonElement => {
+      const x = document.createElement("button");
+      x.textContent = tr(t);
+      if (cls) x.className = cls;
+      x.onclick = f;
+      return x;
+    };
+    col.append(
+      bt("Recommencer", () => {
+        this.actions.nouvellePartie();
+        this.fermerParametres();
+        this.horloge.enPause = false;
+      }, "prim"),
+      bt("Menu principal", () => {
+        this.actions.nouvellePartie();
+        this.fermerParametres();
+        this.ouvrir();
+        this.pauseAvant = false;
+      }),
+    );
+    box.append(h2, c, tenu, col);
+    p.appendChild(box);
+    p.classList.add("on");
+  }
+
+  /**
+   * Menu de campagne (Thomas, 2026-12-16 : simple pour l'instant, les 5 premières missions d'un premier chapitre).
+   * Proposition : campagne « La Lune Noire », chapitre I « Les Marches de brume » ; seule la mission 1 est ouverte.
+   */
+  ouvrirCampagne(): void {
+    const p = this.prm;
+    p.innerHTML = "";
+    const box = document.createElement("div");
+    box.className = "box camp";
+    const t = document.createElement("div");
+    t.className = "titre";
+    t.textContent = tr("Campagne");
+    const h2 = document.createElement("h2");
+    h2.textContent = tr("La Lune Noire");
+    box.append(t, h2);
+    const chap = (n: string, nom: string, etat: string, ouvert: boolean) => {
+      const d = document.createElement("div");
+      d.className = "chap" + (ouvert ? "" : " ferme");
+      d.innerHTML = `<span>${n} · ${tr(nom)}</span><small>${tr(etat)}</small>`;
+      return d;
+    };
+    box.append(chap(tr("Chapitre") + " I", "Les Marches de brume", "0 / 5", true));
+    const MISSIONS: [string, string][] = [
+      ["Les premières terres", "Un seigneur t'envoie gouverner une citadelle au bord du monde connu. Ton prédécesseur a disparu."],
+      ["Le serment des barons", "Les aristocrates exigent un serment. Le refuser, c'est les avoir contre toi."],
+      ["L'éclipse", "La lune s'éteint en plein jour. Les morts n'attendent plus la nuit."],
+      ["La tour du nord", "Ce que l'ancien gouverneur a trouvé là-haut t'attend encore."],
+      ["Le dernier rempart", "Tout ce qui rôde dans la brume marche sur la citadelle."],
+    ];
+    MISSIONS.forEach(([nom, txt], i) => {
+      const m = document.createElement("div");
+      m.className = "mis" + (i === 0 ? "" : " ferme");
+      const num = document.createElement("div");
+      num.className = "num";
+      num.textContent = String(i + 1);
+      const tx = document.createElement("div");
+      tx.className = "txt";
+      const b = document.createElement("b");
+      b.textContent = tr(nom);
+      const s = document.createElement("span");
+      s.textContent = tr(txt);
+      tx.append(b, s);
+      m.append(num, tx);
+      if (i === 0) {
+        const go = document.createElement("button");
+        go.className = "prim";
+        go.textContent = tr("Jouer");
+        go.onclick = () => {
+          this.actions.nouvellePartie();
+          this.fermerParametres();
+          this.fermer();
+        };
+        m.append(go);
+      } else {
+        const c = document.createElement("div");
+        c.className = "cad";
+        c.textContent = "🔒";
+        m.append(c);
+      }
+      box.append(m);
+    });
+    box.append(chap(tr("Chapitre") + " II", "Les Lacs gelés", "Verrouillé", false), chap(tr("Chapitre") + " III", "La Lune de sang", "Verrouillé", false));
+    const act = document.createElement("div");
+    act.className = "act";
+    const r = document.createElement("button");
+    r.textContent = tr("Retour");
+    r.onclick = () => this.fermerParametres();
+    act.append(r);
+    box.append(act);
     p.appendChild(box);
     p.classList.add("on");
   }

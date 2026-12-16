@@ -21,14 +21,14 @@ import { Jeu } from "./core/jeu";
 import { WidgetObjectif } from "./ui/objectif";
 import { AlerteFamine } from "./ui/alerte";
 import { ecrire, lire } from "./core/sauvegarde";
-import { Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, multAnnee, type Famille } from "./core/combat";
-import { chiffre, cranesSous, dessinerBande, dessinerFin, dessinerMelee, typeAllie } from "./render/troupes";
+import { Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille } from "./core/combat";
+import { chiffre, cranesSous, dessinerBande, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
 import { dessinerJauge } from "./render/jauges";
 import { DEPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { peintureCase, peintureCitadelle } from "./render/batiments";
 import type { Escouade } from "./core/jeu";
-import { BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixNiveau, AGE_STOCK, CASES_DE, NOM_STOCK, PRIX_PROSPECTION, STOCKS, type Batiment, type Stock } from "./data/batiments";
+import { BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixNiveau, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr } from "./i18n/i18n";
 import { MW, MH } from "./ui/camera";
 
@@ -173,8 +173,9 @@ function escouadeA(mx: number, my: number): Escouade | null {
 
 /** Explorer une case inconnue voisine. */
 function choixExplorer(id: number): Choix {
-  const bloque = jeu.explorationEnCours() ? tr("Une exploration est déjà en cours") : undefined;
-  return { picto: "boussole", nom: tr("Explorer"), detail: "", sansDuree: true, duree: DUREE_DECOUVERTE, prix: PRIX_DECOUVERTE, bloque, valider: () => jeu.lancer({ tuile: id, type: "decouverte", debut: horloge.jour, duree: DUREE_DECOUVERTE }, PRIX_DECOUVERTE) };
+  // pendant une autre exploration, on peut déjà acheter la suivante : elle attend son tour
+  const nom = jeu.explorationEnCours() ? tr("Explorer ensuite") : tr("Explorer");
+  return { picto: "boussole", nom, detail: "", sansDuree: true, duree: DUREE_DECOUVERTE, prix: PRIX_DECOUVERTE, valider: () => jeu.lancer({ tuile: id, type: "decouverte", debut: horloge.jour, duree: DUREE_DECOUVERTE }, PRIX_DECOUVERTE) };
 }
 
 /** Revendiquer une case voisine du territoire. */
@@ -205,21 +206,16 @@ function choixPour(id: number): Choix[] {
     // prospection : une loupe qui ouvre un deuxième cercle, une ressource déjà accessible par bouton (Thomas, 2026-12-16)
     const cherche = Object.keys(CASES_DE)
       .filter((k) => CASES_DE[k].age <= jeu.age)
-      .map((k): Choix => ({
-        picto: k, nom: tr(NOM_STOCK[k as Stock]), detail: tr("Montre où trouver cette ressource"), duree: 0, sansDuree: true, prix: PRIX_PROSPECTION,
-        valider: () => {
-          if (!jeu.payer(PRIX_PROSPECTION)) return;
-          // la pêche n'arrive qu'à l'âge II ; on visite les cases de la plus proche à la plus lointaine
-          const types = CASES_DE[k].cases.filter((c) => c !== "peche" || jeu.age >= 2);
-          const c0 = map.fiches[map.citadelle];
-          const cibles = map.fiches
-            .filter((f) => f.ressource && types.includes(f.ressource) && map.statuts.get(f.id) !== "possede")
-            .sort((a, b) => Math.hypot(a.x - c0.x, a.y - c0.y) - Math.hypot(b.x - c0.x, b.y - c0.y))
-            .slice(0, 6)
-            .map((f) => f.id);
-          map.prospection = { ressources: types, debut: performance.now() / 1000, depart: map.citadelle, cibles };
-        },
-      }));
+      .map((k): Choix => {
+        const X = EXPEDITION[k];
+        return {
+          picto: k, nom: tr(NOM_STOCK[k as Stock]), detail: `${tr("Une expédition rapporte")} ${X.gain}`, duree: X.jours, prix: { or: X.or },
+          valider: () => {
+            if (!jeu.payer({ or: X.or })) return;
+            jeu.expeditions.push({ stock: k as Stock, gain: X.gain, debut: horloge.jour, fin: horloge.jour + X.jours });
+          },
+        };
+      });
     ch.push({ picto: "loupe", nom: tr("Prospecter"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: cherche });
     const e = choixEscouade(id);
     return e ? [...ch, e] : ch;
@@ -347,6 +343,18 @@ function draw(): void {
     const pos = positions();
     const rg = rangDe(jeu.rangMilitaire);
     // une escouade en combat se dessine dans la mêlée
+    // expéditions : la loupe flâne vers les cases où la ressource pourrait être ; à leur retour, le gain monte
+    map.expeditions = jeu.expeditions.map((x) => {
+      const types = CASES_DE[x.stock]?.cases ?? [];
+      const c0 = map.fiches[map.citadelle];
+      const cibles = map.fiches
+        .filter((f) => f.ressource && types.includes(f.ressource) && map.statuts.get(f.id) !== "possede")
+        .sort((a, b) => Math.hypot(a.x - c0.x, a.y - c0.y) - Math.hypot(b.x - c0.x, b.y - c0.y))
+        .slice(0, 3)
+        .map((f) => f.id);
+      return { ressource: PICTO_STOCK[x.stock], t0: x.debut * 7, cibles: cibles.length ? cibles : map.voisins(map.citadelle).slice(0, 3) };
+    });
+    for (const r of jeu.retours.splice(0)) map.gains.push({ picto: PICTO_STOCK[r.stock], quantite: r.gain, t0: t });
     map.troupes = jeu.escouades
       .filter((e) => !(e.vers === undefined && jeu.bataille.combatSur(e.tuile)))
       .map((e) => ({ ...pos.get(e.id)!, rang: rg, choisie: e.id === escouadeChoisie, decalage: e.id * 1.7 }));
@@ -390,7 +398,7 @@ function draw(): void {
     for (const c of jeu.chantiers) {
       if (c.type === "escouade") rangDuPicto(rangDe(jeu.rangMilitaire));
       const [sx, sy] = map.centreEcran(c.tuile, cam);
-      dessinerJauge(ctx, c, pictoChantier(c.tuile), sx, sy, jeu.progres(c, horloge.jour), horloge.jour, t, horloge.enPause);
+      dessinerJauge(ctx, c, pictoChantier(c.tuile), sx, sy, jeu.progres(c, horloge.jour), horloge.jour, t, horloge.enPause || jeu.enAttente(c, horloge.jour));
     }
   }
   requestAnimationFrame(draw);
@@ -440,6 +448,9 @@ const graphe = {
   voisins: (id: number) => map.voisins(id),
   possede: (id: number) => map.statuts.get(id) === "possede",
   distance: (a: number, b: number) => Math.hypot(map.fiches[a].x - map.fiches[b].x, map.fiches[a].y - map.fiches[b].y),
+  get citadelle() {
+    return map.citadelle;
+  },
 };
 
 /** Une case d'où surgit une bande : à 2 ou 3 cases du territoire, de préférence dans la brume. */
@@ -486,31 +497,143 @@ function combats(): void {
     jeu.escouades = jeu.escouades.filter((e) => !morts.includes(e.id));
     if (escouadeChoisie !== null && morts.includes(escouadeChoisie)) escouadeChoisie = null;
   }
-  const r = B.ravages(horloge.jour, graphe.possede);
+  const r = B.ravages(horloge.jour, graphe.possede, map.citadelle);
   const dj = B.pasJours;
-  jeu.stocks.or = Math.max(0, jeu.stocks.or - r.or * dj);
+  jeu.stocks.nourriture = Math.max(0, jeu.stocks.nourriture - r.nourriture * dj);
   jeu.stocks.population = Math.max(0, jeu.stocks.population - r.population * dj);
   jeu.peur = Math.min(100, jeu.peur + r.peur * dj);
+  // siège : les assiégeants frappent les murs, la garnison tire des flèches ; hors siège, les murs se réparent
+  const ass = B.assiegeants(map.citadelle);
+  const pvMax = jeu.citadellePvMax();
+  if (ass.length) {
+    const coups = ass.reduce((s, b) => s + STATS_FAMILLE[b.famille].degats * MEMBRES_CRANES[b.cranes] * 0.5, 0);
+    jeu.citadellePv = Math.max(0, jeu.citadellePv - coups * dj);
+    B.siege(horloge.jour, map.citadelle, 4 + 2 * (jeu.base.maisons ?? 0) + 3 * ((jeu.base.citadelle ?? 1) - 1));
+  } else {
+    jeu.citadellePv = Math.min(pvMax, jeu.citadellePv + 3 * dj);
+  }
+  // défaites : citadelle tombée, Peur pleine, plus un habitant (Thomas, 2026-12-16)
+  const cause = jeu.citadellePv <= 0 ? "citadelle" : jeu.peur >= 100 ? "peur" : jeu.stocks.population < 1 ? "population" : null;
+  if (!finDePartie && cause) {
+    finDePartie = true;
+    menu?.ouvrirDefaite(cause, horloge.jour);
+  }
 }
+let finDePartie = false;
+let habitantsAlpha = 1;
 
 /** Bandes, mêlées, chiffres de dégâts et fins de combat (coordonnées de carte). */
-function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number): void {
+function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, couche: "sol" | "brume"): void {
   const B = jeu.bataille;
   const jour = horloge.jour;
   const vu = (id: number) => !map.hidden.has(id);
   const centre = (id: number): [number, number] => map.terreProche(map.fiches[id].x, map.fiches[id].y + 6, id);
-  for (const b of [...B.bandes].sort((a, c) => map.fiches[a.tuile].y - map.fiches[c.tuile].y)) {
-    if (B.combatSur(b.tuile) && b.vers === undefined) continue;
-    let [x, y] = centre(b.tuile);
-    x += 22;
+  // cases qui se battent : poussière et fumée (et le feu d'un siège sur la citadelle)
+  const assieges = B.assiegeants(map.citadelle);
+  for (const c of B.combats) {
+    if (!vu(c.tuile) || couche !== "sol") continue;
+    const [x, y] = centre(c.tuile);
+    fumeeCombat(g, x, y, 10 + 6 * Math.max(2, c.groupes), t, false, c.tuile);
+  }
+  const [cxC, cyC] = centre(map.citadelle);
+  if (couche === "sol" && assieges.length) fumeeCombat(g, cxC, cyC - 4, 40, t, true, map.citadelle);
+  // vie de la citadelle : des habitants vont et viennent, et rentrent la nuit ou pendant un siège
+  if (couche === "sol") habitantsAlpha += ((assieges.length || map.nuit > 0.5 ? 0 : 1) - habitantsAlpha) * 0.05;
+  if (couche === "sol") habitants(g, cxC, cyC - 6, t, Math.min(14, 4 + Math.floor(jeu.stocks.population / 8)), habitantsAlpha);
+  // bandes : réparties sur leur case (jamais toutes au même endroit) ; autour des murs pendant un siège
+  const libres = B.bandes.filter((b) => !(B.combatSur(b.tuile) && b.vers === undefined));
+  const parCase = new Map<number, number[]>();
+  for (const b of libres) {
+    const c = b.vers ?? b.tuile;
+    if (!parCase.has(c)) parCase.set(c, []);
+    parCase.get(c)!.push(b.id);
+  }
+  const place = (b: { id: number }, tuile: number): [number, number] => {
+    const ids = (parCase.get(tuile) ?? [b.id]).slice().sort((u, v) => u - v);
+    const n = ids.length, i = Math.max(0, ids.indexOf(b.id));
+    const [x, y] = centre(tuile);
+    if (tuile === map.citadelle) {
+      // tout autour des murs, sans recouvrir la citadelle : le porteur se place pour que ses hommes tombent sur l'anneau
+      const a = Math.PI * 0.95 + (i + 0.5) * ((Math.PI * 2) / Math.max(n, 3));
+      const [rx_, ry_] = map.terreProche(x + Math.cos(a) * 58, y + Math.sin(a) * 34, tuile);
+      return [rx_, ry_ - 18];
+    }
+    if (n === 1) return map.terreProche(x + 22, y, tuile);
+    const a = (tuile % 7) * 0.9 + (i * Math.PI * 2) / n;
+    return map.terreProche(x + Math.cos(a) * 30, y + Math.sin(a) * 20, tuile);
+  };
+  const lisiere = (id: number) => map.voisins(id).some((v) => vu(v));
+  const positionsBandes = new Map<number, [number, number]>();
+  const aDessiner: { b: (typeof libres)[number]; x: number; y: number; dir?: [number, number]; ombre: boolean }[] = [];
+  for (const b of libres) {
+    let [x, y] = place(b, b.tuile);
+    let dir: [number, number] | undefined;
+    let visible = vu(b.tuile), proche = lisiere(b.tuile);
     if (b.vers !== undefined && b.depart !== undefined && b.arrivee !== undefined) {
-      const [x1, y1] = centre(b.vers);
+      const [x1, y1] = place(b, b.vers);
       const p = Math.min(1, Math.max(0, (jour - b.depart) / (b.arrivee - b.depart)));
-      [x, y] = map.pointSur(map.chemin(x, y, x1 + 22, y1, b.tuile, b.vers), p);
-      if (!vu(b.tuile) && !vu(b.vers)) continue;
-    } else if (!vu(b.tuile)) continue;
-    dessinerBande(g, b.famille, b.cranes, x, y, t, b.id, b.vers !== undefined);
-    cranesSous(g, b.cranes, x, y + 30, px);
+      const ch = map.chemin(x, y, x1, y1, b.tuile, b.vers);
+      const [nx, ny] = map.pointSur(ch, Math.min(1, p + 0.03));
+      [x, y] = map.pointSur(ch, p);
+      dir = [nx - x, ny - y];
+      if (Math.hypot(dir[0], dir[1]) < 1e-3) dir = undefined;
+      visible ||= vu(b.vers);
+      proche ||= lisiere(b.vers);
+    }
+    positionsBandes.set(b.id, [x, y]);
+    // dans la brume : seulement des ombres qui rôdent, sur les cases au bord de ce qu'on voit (Thomas, 2026-12-16)
+    if (visible) aDessiner.push({ b, x, y, dir, ombre: false });
+    else if (proche) aDessiner.push({ b, x, y, dir, ombre: true });
+  }
+  if (couche === "brume") {
+    for (const d of aDessiner.sort((u, v) => u.y - v.y)) {
+      if (!d.ombre) continue;
+      g.save();
+      g.globalAlpha = 0.34 + 0.08 * Math.sin(t * 1.3 + d.b.id);
+      g.filter = "brightness(0.12) blur(0.6px)";
+      dessinerBande(g, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined, d.dir);
+      g.restore();
+    }
+    return;
+  }
+  for (const d of aDessiner.sort((u, v) => u.y - v.y)) {
+    if (d.ombre) {
+      g.save();
+      g.globalAlpha = 0.34 + 0.08 * Math.sin(t * 1.3 + d.b.id);
+      g.filter = "brightness(0.12) blur(0.6px)";
+      dessinerBande(g, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined, d.dir);
+      g.restore();
+      continue;
+    }
+    dessinerBande(g, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined, d.dir);
+    cranesSous(g, d.b.cranes, d.x, d.y + 30, px);
+  }
+  // siège : jauge des murs, flèches de la garnison, chiffres sur les assiégeants
+  const pvMax = jeu.citadellePvMax();
+  if (assieges.length || jeu.citadellePv < pvMax - 0.5) {
+    const w = 64 * px, h = 6 * px, x0 = cxC - w / 2, y0 = cyC - 46 - 14 * px;
+    g.save();
+    g.fillStyle = "rgba(16,12,22,.88)";
+    g.strokeStyle = "rgba(222,184,92,.95)";
+    g.lineWidth = 1.2 * px;
+    g.beginPath();
+    g.roundRect(x0 - 1.6 * px, y0 - 1.6 * px, w + 3.2 * px, h + 3.2 * px, h);
+    g.fill();
+    g.stroke();
+    const f = Math.max(0, jeu.citadellePv / pvMax);
+    g.fillStyle = f < 0.3 ? "#e84842" : f < 0.6 ? "#f0be46" : "#d8d2c4";
+    g.beginPath();
+    g.roundRect(x0, y0, Math.max(h, w * f), h, h / 2);
+    g.fill();
+    g.restore();
+  }
+  for (const k of B.coups) {
+    if (k.bande === undefined || jour < k.jour) continue;
+    const age = (jour - k.jour) / 0.5;
+    const cible = positionsBandes.get(k.bande);
+    if (!cible) continue;
+    if (age < 1) fleche(g, cxC, cyC - 30, cible[0], cible[1] - 8, age);
+    else if (jour - k.jour < 1.6) chiffre(g, cible[0], cible[1] - 46, k.degats, k.six, (jour - k.jour - 0.5) / 1.1, px);
   }
   const rang = jeu.rangMilitaire;
   const sR = STATS_RANG[Math.min(2, rang)];
@@ -590,6 +713,7 @@ function poserCitadelle(): void {
 /** Nouvelle partie : jour 165 de l'année 1, citadelle et deux cases découvertes, centrage sur la citadelle. */
 function nouvellePartie(): void {
   jeu = new Jeu();
+  finDePartie = false;
   escouadeChoisie = null;
   if (arbre) arbre.acquis = new Set(["charte", "bucheron", "champs", "milice"]);
   horloge.jour = 165;

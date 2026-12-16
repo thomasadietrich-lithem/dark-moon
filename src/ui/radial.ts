@@ -4,8 +4,8 @@
  * la fiche : illustration du bâtiment, durée, prix (en gris si on n'a pas les moyens), puis Valider.
  */
 import { tr } from "../i18n/i18n";
-import { picto } from "../render/pictos";
-import { NOM_STOCK, STOCKS, type Prix, type Stock } from "../data/batiments";
+import { picto, quandPicto } from "../render/pictos";
+import { NOM_STOCK, PICTO_STOCK, STOCKS, type Prix, type Stock } from "../data/batiments";
 
 export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string }
 
@@ -50,7 +50,13 @@ export class MenuCirculaire {
       .rad .fi h3{margin:0;font-weight:normal;font-size:16px}
       .rad .fi small{opacity:.7}
       .rad .px{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center}
-      .rad .px span.non{color:#8a8494;text-decoration:line-through}
+      .rad .fi{position:absolute}
+      .rad .fi.court{padding-right:26px!important;padding-left:26px!important}
+      .rad .fi>button.x.x{position:absolute;top:2px;right:4px;width:22px;height:22px;min-width:0;padding:0;border:none;background:none;color:#f2ecdc;opacity:.7;font-size:18px;line-height:20px;cursor:pointer;pointer-events:auto}
+      .rad .fi>button.x.x:hover{opacity:1}
+      .rad .px span.pp{display:inline-flex;align-items:center;gap:3px;font-weight:bold}
+      .rad .px span.pp b{font-weight:bold}
+      .rad .px span.non{color:#8a8494;filter:grayscale(1);opacity:.55}
       .rad .fi button{font:inherit;color:inherit;background:rgba(255,214,120,.2);border:1px solid #ffd678;border-radius:6px;padding:6px 16px;cursor:pointer}
       .rad .fi button:disabled{opacity:.4;cursor:default;border-color:#777;background:none}
       .rad .fi.court{width:auto;min-width:128px;padding:0;gap:0;transform:translate(-50%,-100%);background:rgba(14,12,24,.74);border:1px solid rgba(255,214,120,.35);border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.5)}
@@ -107,8 +113,11 @@ export class MenuCirculaire {
       n.textContent = c.nom;
       b.append(dessin(c.picto, 50), n);
       b.onclick = () => {
-        items.forEach((x) => x.classList.toggle("sel", x === b));
+        // retoucher un choix déjà ouvert le referme (deuxième roue ou bulle ; Thomas, 2026-12-16)
+        const ouvert = b.classList.contains("sel");
         this.root.querySelectorAll(".it.sous, .fi, .roue.deux").forEach((x) => x.remove());
+        items.forEach((x) => x.classList.toggle("sel", !ouvert && x === b));
+        if (ouvert) return;
         if (c.sous) {
           roue(R + 78, 58).classList.add("deux");
           // deuxième cercle (Thomas, 2026-12-16 : « au clic, ça ouvre une deuxième rangée de bâtiments ») : les dépôts
@@ -125,8 +134,10 @@ export class MenuCirculaire {
             n2.textContent = s.nom;
             b2.append(dessin(s.picto, 44), n2);
             b2.onclick = () => {
-              sousItems.forEach((x) => x.classList.toggle("sel", x === b2));
+              const ouvert2 = b2.classList.contains("sel");
               this.root.querySelectorAll(".fi").forEach((x) => x.remove());
+              sousItems.forEach((x) => x.classList.toggle("sel", !ouvert2 && x === b2));
+              if (ouvert2) return;
               this.fiche(s, sx + Math.cos(a2) * (R2 + 64), sy + Math.sin(a2) * (R2 + 64), a2, rx, ry, rw, rh);
             };
             sousItems.push(b2);
@@ -154,6 +165,15 @@ export class MenuCirculaire {
     this.root.innerHTML = "";
     const f = document.createElement("div");
     f.className = "fi court";
+    const croix = document.createElement("button");
+    croix.className = "x";
+    croix.textContent = "×";
+    croix.title = tr("Fermer");
+    croix.onclick = (ev) => {
+      ev.stopPropagation();
+      this.fermer();
+    };
+    f.append(croix);
     const px = this.prix(c);
     const b = document.createElement("button");
     b.textContent = c.nom;
@@ -216,8 +236,24 @@ export class MenuCirculaire {
       const s = document.createElement("span");
       const assez = st[k] >= v;
       ok &&= assez;
-      s.className = assez ? "" : "non";
-      s.textContent = `${tr(NOM_STOCK[k])} ${v} (${Math.floor(st[k])})`;
+      // prix en pictos colorés, sans nom (Thomas, 2026-12-16) ; gris quand la ressource manque, sans barre
+      s.className = assez ? "pp" : "pp non";
+      s.title = tr(NOM_STOCK[k]);
+      const ic = document.createElement("canvas");
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      ic.width = ic.height = Math.round(20 * dpr);
+      ic.style.width = ic.style.height = "20px";
+      const gi = ic.getContext("2d")!;
+      const trace = () => {
+        gi.setTransform(dpr, 0, 0, dpr, 0, 0);
+        gi.clearRect(0, 0, 20, 20);
+        picto(gi, PICTO_STOCK[k], 10, 10, 20 * 0.4, 1, "couleur");
+      };
+      trace();
+      quandPicto(PICTO_STOCK[k], "couleur", trace);
+      const nb = document.createElement("b");
+      nb.textContent = String(v);
+      s.append(ic, nb);
       px.appendChild(s);
     }
     if (!px.childElementCount) px.textContent = tr("Gratuit");
@@ -228,6 +264,17 @@ export class MenuCirculaire {
     this.root.querySelector(".fi")?.remove();
     const f = document.createElement("div");
     f.className = "fi";
+    // une croix pour fermer chaque bulle (Thomas, 2026-12-16)
+    const croix = document.createElement("button");
+    croix.className = "x";
+    croix.textContent = "×";
+    croix.title = tr("Fermer");
+    croix.onclick = (ev) => {
+      ev.stopPropagation();
+      f.remove();
+      this.root.querySelectorAll(".it.sel").forEach((x) => x.classList.remove("sel"));
+    };
+    f.append(croix);
     const h = document.createElement("h3");
     h.textContent = c.nom;
     const d = document.createElement("small");
