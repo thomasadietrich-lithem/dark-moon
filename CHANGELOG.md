@@ -1,5 +1,18 @@
 # Journal des versions
 
+## 0.0.26 — 2026-12-16
+
+- Fluidité : le territoire n'est plus renvoyé à la carte graphique à chaque image (×2 images par seconde en test) ; la résolution baisse seule si les images tardent, puis remonte.
+- Arbre technologique dans la charte des widgets, barre de défilement dorée, ressources du haut retirées ; pictos Militaire (milice, soldats, chevaliers, armes, torches, braseros, palissade, rempart).
+- Défenses : Palissade (bois, âge II) puis Rempart (pierre, âge IV).
+- Barre du bas alignée à droite avec le bouton Paramètres ; colonne Royaume et influence plus bas.
+- Annonce d'objectif nette en grand ; carte voilée quand un cercle de sélection est ouvert.
+- Petite croix pour annuler une exploration ou une revendication (or rendu, file d'attente avancée).
+- Escouades : nouvelle destination possible en pleine marche.
+- Exploration : seulement depuis une frontière terrestre commune avec le territoire possédé (ou un pont).
+- Réserves de départ réduites (30 or, 20 nourriture, 10 bois).
+- Événements d'influence : 12 fiches (4 par faction), tirées chaque mois selon le palier de la jauge (≤ 15, 50, 70, 90 %).
+
 ## 0.0.25 — 2026-12-16
 
 - Le mot PAUSE est plus étroit et ne déborde plus sur le widget d'à côté.

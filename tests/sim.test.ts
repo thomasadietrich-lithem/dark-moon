@@ -97,6 +97,8 @@ test("chantiers : découverte en 15 jours, revendiquer en 5 jours, construction 
   const { Jeu } = await import("../src/core/jeu");
   const { DUREE_DECOUVERTE, DUREE_PRISE, dureeNiveau, prixNiveau } = await import("../src/data/batiments");
   const j = new Jeu();
+  // réserves larges : ce test mesure les durées, pas la famine (départ réduit le 2026-12-16)
+  Object.assign(j.stocks, { or: 200, nourriture: 200, bois: 100, argile: 50 });
   assert.ok(j.lancer({ tuile: 3, type: "decouverte", debut: 0, duree: DUREE_DECOUVERTE }, {}));
   assert.ok(!j.lancer({ tuile: 3, type: "decouverte", debut: 0, duree: DUREE_DECOUVERTE }, {}));
   assert.equal(DUREE_DECOUVERTE, 15);

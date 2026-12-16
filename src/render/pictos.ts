@@ -422,11 +422,12 @@ const SHAPES: Record<string, Shape> = {
 declare const __PICTOS_CONTOUR__: Record<string, Record<string, string>>;
 declare const __PICTOS_VERRE__: Record<string, Record<string, string>>;
 declare const __PICTOS_COULEUR__: Record<string, Record<string, string>>;
+declare const __PICTOS_TECHNOS__: Record<string, Record<string, string>>;
 /**
  * Pictos de ressources en images (fil assets). Style « Verre » validé par Thomas le 2026-12-16 (« on implémente en
  * jeu les variations 1 de tout »), y compris or et population ; Contour et 3D restent à essayer dans l'atelier.
  */
-const IMAGE_DE: Record<string, string> = { nourriture: "nourriture", elevage: "elevage", peche: "peche", bois: "bois", argile: "briques", pierre: "pierre", fer: "fer", or: "or", population: "population" };
+const IMAGE_DE: Record<string, string> = { milice: "milice", soldats: "soldats", chevaliers: "chevaliers", armes1: "armes1", armes2: "armes2", armes3: "armes3", torches: "torches", braseros: "braseros", palissade: "palissade", remparts: "remparts", nourriture: "nourriture", elevage: "elevage", peche: "peche", bois: "bois", argile: "briques", pierre: "pierre", fer: "fer", or: "or", population: "population" };
 function charger(src: Record<string, Record<string, string>> | undefined): Record<string, Record<string, HTMLImageElement>> {
   const r: Record<string, Record<string, HTMLImageElement>> = {};
   if (!src || typeof Image === "undefined") return r;
@@ -444,7 +445,7 @@ const IMAGES: Record<string, Record<string, Record<string, HTMLImageElement>>> =
   verre: charger(typeof __PICTOS_VERRE__ !== "undefined" ? __PICTOS_VERRE__ : undefined),
   contour: charger(typeof __PICTOS_CONTOUR__ !== "undefined" ? __PICTOS_CONTOUR__ : undefined),
   // couleur : seulement dans le bandeau des ressources, blanc Verre sur la carte (Thomas, 2026-12-16)
-  couleur: charger(typeof __PICTOS_COULEUR__ !== "undefined" ? __PICTOS_COULEUR__ : undefined),
+  couleur: { ...charger(typeof __PICTOS_COULEUR__ !== "undefined" ? __PICTOS_COULEUR__ : undefined), ...charger(typeof __PICTOS_TECHNOS__ !== "undefined" ? __PICTOS_TECHNOS__ : undefined) },
 };
 
 /** Image d'un picto pas encore chargée : rappelle `fait` quand elle l'est (pour redessiner un bouton). */
@@ -465,10 +466,11 @@ export function picto(g: Ctx, kind: string, x: number, y: number, s: number, alp
     const d = s * 2.7;
     const im = d * (g.getTransform().a || 1) > 70 ? ct[128] : ct[64];
     if (im?.complete && im.naturalWidth) {
-      g.save();
-      g.globalAlpha *= Math.min(1, alpha + 0.15);
+      // sans save/restore : c'était 85 % du temps d'une image (profil du 2026-12-16)
+      const a0 = g.globalAlpha;
+      g.globalAlpha = a0 * Math.min(1, alpha + 0.15);
       g.drawImage(im, x - d / 2, y - d / 2, d, d);
-      g.restore();
+      g.globalAlpha = a0;
       return;
     }
   }

@@ -16,13 +16,14 @@ export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
 
 export type TypeChantier = "decouverte" | "prise" | "construction" | "escouade";
 /** Une escouade sur la carte : sur sa case, ou en marche de « de » vers « vers » entre deux jours. */
-export interface Escouade { id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; pv?: number; pvMax?: number; xp?: number }
+export interface Escouade { id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number; pv?: number; pvMax?: number; xp?: number }
 export interface Chantier { tuile: number; type: TypeChantier; debut: number; duree: number; batiment?: string; niveau?: number }
 
 export class Jeu {
   /** Bandes ennemies et combats (fil troupes, 2026-12-16). */
   bataille = new Bataille();
-  stocks: Record<Stock, number> = { or: 60, population: 20, nourriture: 40, bois: 30, argile: 10, pierre: 0, fer: 0 };
+  // réserves de départ beaucoup plus faibles (Thomas, 2026-12-16 soir)
+  stocks: Record<Stock, number> = { or: 30, population: 20, nourriture: 20, bois: 10, argile: 0, pierre: 0, fer: 0 };
   /** Comptes de chaque mois (graphiques du menu économique), 36 mois au plus. */
   historique: Record<Stock, Mois>[] = [];
   /** Bilans des mois écoulés depuis la dernière lecture (animations). */
@@ -67,7 +68,8 @@ export class Jeu {
   /** Envoie une escouade vers une case ; la marche dure selon la distance (unités de carte). */
   envoyer(id: number, vers: number, jour: number, distance: number): boolean {
     const e = this.escouades.find((x) => x.id === id);
-    if (!e || e.vers !== undefined || vers === e.tuile) return false;
+    if (!e || (e.vers === undefined && vers === e.tuile)) return false;
+    // changement d'avis en marche (Thomas, 2026-12-16) : l'escouade repart tout de suite d'où elle est
     e.vers = vers;
     e.depart = jour;
     e.arrivee = jour + Math.max(2, Math.round(distance / MARCHE_PAR_JOUR));
@@ -185,6 +187,22 @@ export class Jeu {
     return true;
   }
 
+  /**
+   * Annule une exploration ou une revendication (petite croix, Thomas 2026-12-16) : l'or est rendu et la file
+   * d'attente avance d'autant.
+   */
+  annuler(c: Chantier, jour: number, prix: Prix): void {
+    const i = this.chantiers.indexOf(c);
+    if (i < 0) return;
+    this.chantiers.splice(i, 1);
+    for (const k of STOCKS) if (prix[k]) this.stocks[k] += prix[k]!;
+    let fin = jour;
+    for (const x of this.chantiers.filter((y) => y.type === c.type).sort((a, b) => a.debut - b.debut)) {
+      if (x.debut <= jour) fin = Math.max(fin, x.debut + x.duree);
+      else { x.debut = fin; fin = x.debut + x.duree; }
+    }
+  }
+
   /** Avancement d'un chantier (0 à 1) au jour donné. */
   progres(c: Chantier, jour: number): number {
     return Math.min(1, Math.max(0, (jour - c.debut) / c.duree));
@@ -233,7 +251,7 @@ export class Jeu {
     for (const e of this.escouades) {
       if (e.vers !== undefined && e.arrivee !== undefined && jour >= e.arrivee) {
         e.tuile = e.vers;
-        e.vers = e.depart = e.arrivee = undefined;
+        e.vers = e.depart = e.arrivee = e.ox = e.oy = undefined;
       }
     }
     const mois = Math.floor(jour / 30);

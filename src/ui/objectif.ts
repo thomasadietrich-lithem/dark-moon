@@ -135,12 +135,17 @@ export class WidgetObjectif {
     const b = document.createElement("b");
     b.textContent = texte;
     a.append(s, b);
-    document.body.appendChild(a);
     const r = this.root.getBoundingClientRect();
-    const k0 = Math.min(1.8, (window.innerWidth * 0.8) / 300);
-    const x0 = window.innerWidth / 2 - 150 * k0;
-    const y0 = window.innerHeight * 0.42 - 34 * k0;
-    const k1 = r.width / 300 || 1;
+    const K = Math.min(1.8, (window.innerWidth * 0.8) / 300);
+    // dessiné directement à la grande taille puis réduit : net au centre (Thomas, 2026-12-16 : « résolution faible »)
+    Object.assign(a.style, { width: `${300 * K}px`, height: `${68 * K}px`, padding: `${6 * K}px ${12 * K}px`, gap: `${4 * K}px`, borderRadius: `${8 * K}px` });
+    s.style.fontSize = `${11 * K}px`;
+    b.style.fontSize = `${15 * K}px`;
+    document.body.appendChild(a);
+    const k0 = 1;
+    const x0 = window.innerWidth / 2 - 150 * K;
+    const y0 = window.innerHeight * 0.42 - 34 * K;
+    const k1 = (r.width / 300 || 1) / K;
     const centre = `translate(${x0}px,${y0}px) scale(${k0})`;
     const anim = a.animate(
       [

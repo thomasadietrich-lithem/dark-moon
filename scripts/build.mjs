@@ -35,6 +35,8 @@ if (process.argv.includes("--tests")) {
       // combat : un homme par type et les porteurs (fil troupes, art/troupes/exporter.py)
       __TROUPES__: (() => { const meta = JSON.parse(readFileSync("art/export/troupes/troupes.json", "utf8")); return JSON.stringify({ meta, images: Object.fromEntries(Object.keys(meta.images).map((n) => [n, uri(`art/export/troupes/${n}.webp`, "image/webp")])) }); })(),
       __PICTOS_VERRE__: JSON.stringify(Object.fromEntries(["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer", "population", "or"].map((k) => [k, { 64: uri(`art/export/pictos_verre/${k}_64.png`, "image/png"), 128: uri(`art/export/pictos_verre/${k}_128.png`, "image/png") }]))),
+      // pictos de l'onglet Militaire de l'arbre (fil assets, validés par Thomas le 2026-12-16)
+      __PICTOS_TECHNOS__: JSON.stringify(Object.fromEntries(["milice", "soldats", "chevaliers", "armes1", "armes2", "armes3", "torches", "braseros", "palissade", "remparts"].map((k) => [k, { 64: uri(`art/export/technos/${k}_64.webp`, "image/webp"), 128: uri(`art/export/technos/${k}_128.webp`, "image/webp") }]))),
       __PICTOS_COULEUR__: JSON.stringify(Object.fromEntries(["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer", "population", "or"].map((k) => [k, { 64: uri(`art/export/pictos_couleur/${k}_64.png`, "image/png"), 128: uri(`art/export/pictos_couleur/${k}_128.png`, "image/png") }]))),
       __PICTOS_CONTOUR__: JSON.stringify(Object.fromEntries(["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer"].map((k) => [k, { 64: uri(`art/export/pictos/${k}_64.png`, "image/png"), 128: uri(`art/export/pictos/${k}_128.png`, "image/png") }]))),
     },

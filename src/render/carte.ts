@@ -67,6 +67,9 @@ export class AnimatedMap {
   /** Fin de l'animation de découverte de chaque case : le picto apparaît à la fin. */
   private revealAt = new Map<number, number>();
   private territoire = canvas(MW, MH);
+  /** Calcul du territoire sur le processeur ; la copie affichée reste sur la carte graphique (sinon envoi à chaque image). */
+  private territoireCalc = canvas(MW, MH);
+  private selVide = true;
   private territoireCle = "";
   /** Cases en cours d'annexion et leur avancement (0 à 1) : le territoire s'y étend peu à peu. */
   annexion = new Map<number, number>();
@@ -195,7 +198,8 @@ export class AnimatedMap {
       this.relies[a].add(b);
       this.relies[b].add(a);
     };
-    for (const [k, n] of terre) if (n >= 4) relier(Math.floor(k / 256) - 1, (k % 256) - 1);
+    // au moins une vraie frontière (plus qu'un coin) hors de l'eau
+    for (const [k, n] of terre) if (n >= 14) relier(Math.floor(k / 256) - 1, (k % 256) - 1);
     for (const [px, py] of __PONTS__) {
       const ids = new Set<number>();
       for (let dy = -14; dy <= 14; dy++) {
@@ -478,8 +482,10 @@ export class AnimatedMap {
     const cle = ids.join(",") + "|" + ann.map(([id, p]) => `${id}:${p}`).join(",");
     if (cle === this.territoireCle) return;
     this.territoireCle = cle;
-    const g = this.territoire.getContext("2d", { willReadFrequently: true })!;
+    const g = this.territoireCalc.getContext("2d", { willReadFrequently: true })!;
+    const aff = this.territoire.getContext("2d")!;
     g.clearRect(0, 0, MW, MH);
+    aff.clearRect(0, 0, MW, MH);
     if (!ids.length && !ann.length) return;
     const m = canvas(MW, MH);
     const mg = m.getContext("2d")!;
@@ -520,6 +526,7 @@ export class AnimatedMap {
       d.data[i * 4] = r; d.data[i * 4 + 1] = gg; d.data[i * 4 + 2] = b; d.data[i * 4 + 3] = Math.round(a * 255);
     }
     g.putImageData(d, 0, 0);
+    aff.drawImage(this.territoireCalc, 0, 0);
   }
 
   setAllHidden(hide: boolean): void {
@@ -535,7 +542,9 @@ export class AnimatedMap {
   explorable(id: number): boolean {
     if (!this.hidden.has(id)) return false;
     if (this.hidden.size === this.fiches.length) return true;
-    return [...(this.relies[id] ?? [])].some((j) => !this.hidden.has(j));
+    // frontière terrestre commune avec le territoire possédé (Thomas, 2026-12-16 soir), ou un pont
+    const possede = [...this.statuts.values()].some((s) => s === "possede");
+    return [...(this.relies[id] ?? [])].some((j) => (possede ? this.statuts.get(j) === "possede" : !this.hidden.has(j)));
   }
 
   private refreshFog(): void {
@@ -589,7 +598,8 @@ export class AnimatedMap {
     this.selected = id;
     const g = this.selLayer.getContext("2d")!;
     g.clearRect(0, 0, MW, MH);
-    if (id === null || !this.bounds.length) return;
+    this.selVide = id === null || !this.bounds.length;
+    if (id === null || this.selVide) return;
     const R = 14;
     const { x0, y0, w, h, dist } = this.edgeDist(id, R);
     const img = g.createImageData(w, h);
@@ -607,8 +617,11 @@ export class AnimatedMap {
 
   /** Change le statut d'une case découverte (null = simplement explorée). */
   setStatut(id: number, st: Statut | null): void {
+    const avant = this.statuts.get(id) === "possede";
     if (st) this.statuts.set(id, st);
     else this.statuts.delete(id);
+    // la zone explorable suit le territoire possédé
+    if (avant !== (st === "possede")) this.refreshFog();
   }
 
   /** Calque d'un statut : bord coloré et lueur intérieure ; pour les statuts « en cours », 4 temps de pointillés qui tournent. */
@@ -956,7 +969,7 @@ export class AnimatedMap {
       }
     }
     g.globalAlpha = 1;
-    g.drawImage(this.selLayer, 0, 0);
+    if (!this.selVide) g.drawImage(this.selLayer, 0, 0);
     // pictos plus petits en vue d'ensemble, à leur taille pleine une fois zoomé
     const tz = Math.min(1, Math.max(0, (cam.zoom - 1) / 1.2));
     const sp = 8 + 6 * tz;

@@ -4,6 +4,7 @@
  * publique, le ruban d'outils de l'atelier.
  * Format paysage, canevas plafonné à une densité de 2 (leçon de Cave Roller, socle §6).
  */
+import { CHANCE_NIVEAU, EV_INFLUENCE, niveauInfluence } from "./data/scenarios/influence";
 import { newGame, type Game } from "./core/game";
 import { setLang } from "./i18n/i18n";
 import { AnimatedMap } from "./render/carte";
@@ -26,7 +27,7 @@ import { AlerteFamine } from "./ui/alerte";
 import { ecrire, lire } from "./core/sauvegarde";
 import { Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille } from "./core/combat";
 import { chiffre, cranesSous, dessinerBande, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
-import { dessinerJauge } from "./render/jauges";
+import { croixJauge, dessinerJauge } from "./render/jauges";
 import { DEPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { peintureCase, peintureCitadelle } from "./render/batiments";
@@ -143,7 +144,7 @@ function positions(): Map<number, { x: number; y: number; vers?: [number, number
     return k;
   };
   for (const e of jeu.escouades) {
-    const [x0, y0] = placeSur(e.tuile, rang(e.tuile));
+    const [x0, y0] = e.ox !== undefined && e.oy !== undefined && e.vers !== undefined ? [e.ox, e.oy] : placeSur(e.tuile, rang(e.tuile));
     if (e.vers === undefined || e.depart === undefined || e.arrivee === undefined) {
       out.set(e.id, { x: x0, y: y0 });
       continue;
@@ -238,6 +239,16 @@ function choixPour(id: number): Choix[] {
  * territoire : de revendiquer ; case possédée : le menu circulaire. Les cases inconnues lointaines ne réagissent pas.
  */
 function jeuTap(mx: number, my: number): void {
+  // petite croix sur la jauge : annule l'exploration ou la revendication (Thomas, 2026-12-16)
+  for (const c of [...jeu.chantiers]) {
+    if (c.type !== "decouverte" && c.type !== "prise") continue;
+    const [sx, sy] = map.centreEcran(c.tuile, cam);
+    const [cx, cy] = cam.toMap(...croixJauge(sx, sy));
+    if (Math.hypot(mx - cx, my - cy) < 11 / cam.k) {
+      jeu.annuler(c, horloge.jour, c.type === "decouverte" ? PRIX_DECOUVERTE : PRIX_PRISE);
+      return map.select(null);
+    }
+  }
   // escouades (Thomas, 2026-12-16) : on touche l'escouade, puis une case découverte ; elle y marche
   const esc = escouadeA(mx, my);
   if (esc) {
@@ -249,10 +260,23 @@ function jeuTap(mx: number, my: number): void {
   if (escouadeChoisie !== null) {
     const e = jeu.escouades.find((x) => x.id === escouadeChoisie);
     escouadeChoisie = null;
-    if (e && id !== null && !map.hidden.has(id) && e.vers === undefined) {
-      const a = map.fiches[e.tuile];
+    if (e && id !== null && !map.hidden.has(id)) {
       const b = map.fiches[id];
-      jeu.envoyer(e.id, id, horloge.jour, Math.hypot(b.x - a.x, b.y - a.y));
+      const p = e.vers !== undefined ? positions().get(e.id) : undefined;
+      if (p) {
+        // en marche : repart du point où elle se trouve, rattachée à la case sous ses pieds
+        const sous = map.regionAt(p.x, p.y);
+        e.tuile = sous ?? e.tuile;
+        if (id === e.tuile) {
+          e.vers = e.depart = e.arrivee = e.ox = e.oy = undefined;
+        } else {
+          e.ox = p.x; e.oy = p.y;
+          jeu.envoyer(e.id, id, horloge.jour, Math.hypot(b.x - p.x, b.y - p.y));
+        }
+      } else {
+        const a = map.fiches[e.tuile];
+        jeu.envoyer(e.id, id, horloge.jour, Math.hypot(b.x - a.x, b.y - a.y));
+      }
     }
     return map.select(null);
   }
@@ -289,8 +313,29 @@ const cam = new Camera(canvas, (mx, my) => {
 });
 let lastT = performance.now() / 1000;
 
+/**
+ * Résolution adaptative (Thomas, 2026-12-16 : chutes d'images) : si les images tardent, la carte est rendue
+ * avec moins de pixels (jusqu'à 1 pixel par point), puis remonte quand tout redevient fluide.
+ */
+let qualite = 0;
+let moisInfluence = -1;
+let voileRoue = 0;
+let perfT = 0, perfN = 0, perfLent = 0;
+function suivrePerf(dt: number): void {
+  if (phase !== "carte" || dt <= 0 || dt > 0.25) return;
+  perfT += dt; perfN++;
+  if (dt > 1 / 40) perfLent++;
+  if (perfT < 2) return;
+  const lent = perfLent / perfN;
+  const max = Math.min(window.devicePixelRatio || 1, 2);
+  if (lent > 0.3 && max * Math.pow(0.8, qualite) > 1) { qualite++; resize(); }
+  else if (lent < 0.03 && qualite > 0 && perfT > 6) { qualite--; resize(); }
+  else if (lent >= 0.03 && perfT < 6) return;
+  perfT = 0; perfN = 0; perfLent = 0;
+}
+
 function resize(): void {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2) * Math.pow(0.8, qualite));
   const r = canvas.getBoundingClientRect();
   canvas.width = Math.round(r.width * dpr);
   canvas.height = Math.round(r.height * dpr);
@@ -306,6 +351,7 @@ function draw(): void {
   const t = performance.now() / 1000;
   const dt = t - lastT;
   lastT = t;
+  suivrePerf(dt);
   if (phase === "studio") {
     ctx.imageSmoothingEnabled = false;
     const scale = Math.max(1, Math.floor(Math.min(w / 80, h / 64) * 0.6));
@@ -369,6 +415,12 @@ function draw(): void {
       .map((e) => ({ ...pos.get(e.id)!, rang: rg, choisie: e.id === escouadeChoisie, decalage: e.id * 1.7 }));
     map.draw(ctx, cam, t, dt);
     ambiance.draw(ctx, cam.rx, cam.ry, cam.rw, cam.rh, map.nuit, map.sang, t, Math.min(dt, 0.1));
+    // cercle de sélection ouvert : la carte se voile pour ne pas surcharger (Thomas, 2026-12-16)
+    voileRoue += ((radial?.ouvert ? 1 : 0) - voileRoue) * Math.min(1, dt * 8);
+    if (voileRoue > 0.01) {
+      ctx.fillStyle = `rgba(7,6,11,${(0.55 * voileRoue).toFixed(3)})`;
+      ctx.fillRect(cam.rx, cam.ry, cam.rw, cam.rh);
+    }
     // bandeau : tient en largeur (lune 168 + 2 boutons + temps 52 + frise 300 + roue, et les écarts)
     const fs = Math.min(1.3, Math.max(0.5, (cam.rw - 20) / 980));
     if (bandeau) {
@@ -378,7 +430,7 @@ function draw(): void {
       bandeau.majDefense(jeu.escouades.length);
     }
     if (factions) {
-      const haut = cam.ry + 10 + Math.round(62 * fs) + 14;
+      const haut = cam.ry + 10 + Math.round(62 * fs) + 14 + Math.round(22 * fs); // un peu plus bas (Thomas, 2026-12-16)
       const largeur = Math.round(100 * fs);
       const dh = bandeau ? bandeau.placeCote(cam.rx + cam.rw - 30 - largeur / 2, haut, fs) : 0;
       factions.place(cam.rx + cam.rw - 30, haut + dh + 6, fs);
@@ -547,14 +599,14 @@ function caseElement(el: ElementCarte): number | null {
 
 /** Lance un événement du scénario : pause, fenêtre, puis coûts, effets et suite de l'option choisie. */
 function lancerEvenement(id: string, sur: string): void {
-  const e = S01.evenements.find((x) => x.id === id);
+  const e = S01.evenements.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id);
   if (!e || jeu.evenementsFaits.includes(id) || !evenement) return;
   jeu.evenementsFaits.push(id);
   const avant = horloge.enPause;
   horloge.enPause = true;
   evenement.ouvrir(e, sur, (i) => {
     const [, cout, eff, suite] = e.o[i];
-    const STOCK: Record<string, Stock> = { or: "or", nou: "nourriture", bois: "bois", pop: "population" };
+    const STOCK: Record<string, Stock> = { or: "or", nou: "nourriture", bois: "bois", pop: "population", pie: "pierre" };
     for (const [k, v] of Object.entries(cout)) {
       const s = STOCK[k] ?? (k as Stock);
       jeu.stocks[s] = Math.max(0, jeu.stocks[s] - v);
@@ -600,6 +652,19 @@ function scenario(): void {
   }
   for (const s of jeu.suites) {
     if (jour >= s.jour && !jeu.evenementsFaits.includes(s.id)) return lancerEvenement(s.id, `${tr("Suite")} · ${dateTexte(jour)}`);
+  }
+  // événements d'influence : une fois par mois, chaque faction critique peut en déclencher un (fil événements)
+  const moisJ = Math.floor(jour / 30);
+  if (moisInfluence < 0) moisInfluence = moisJ;
+  if (moisJ !== moisInfluence) {
+    moisInfluence = moisJ;
+    const FAC: ["a" | "m" | "c", "aristocrates" | "miliciens" | "clerge"][] = [["a", "aristocrates"], ["m", "miliciens"], ["c", "clerge"]];
+    for (const [c, f] of FAC) {
+      const niv = niveauInfluence(jeu.influence[f]);
+      if (niv === null || Math.random() >= CHANCE_NIVEAU[niv]) continue;
+      const libres = EV_INFLUENCE.filter((e) => e.fac === c && e.niv === niv && !jeu.evenementsFaits.includes(e.id));
+      if (libres.length) return lancerEvenement(libres[Math.floor(Math.random() * libres.length)].id, `${tr("Événement")} · ${dateTexte(jour)}`);
+    }
   }
   // éléments de la carte : explorer la case, ou que la frontière la touche
   for (const el of S01.carte) {

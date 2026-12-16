@@ -37,7 +37,6 @@ export interface LienArbre {
 
 export class ArbreTechno {
   private root = document.createElement("div");
-  private res = document.createElement("div");
   private stage = document.createElement("div");
   private fiche = document.createElement("div");
   private onglet: Onglet = "economie";
@@ -52,18 +51,24 @@ export class ArbreTechno {
   constructor(private horloge: Horloge, private lien: LienArbre) {
     const css = document.createElement("style");
     css.textContent = `
-      .arb{position:fixed;z-index:20;display:none;flex-direction:column;box-sizing:border-box;background:rgba(14,12,24,.97);border:1px solid rgba(255,214,120,.35);border-radius:8px;color:#f2ecdc;font:13px Georgia,serif;overflow:hidden;box-shadow:0 6px 30px rgba(0,0,0,.5)}
+      .arb{position:fixed;z-index:20;display:none;flex-direction:column;gap:8px;box-sizing:border-box;color:#f2ecdc;font:13px Georgia,serif}
       .arb.on{display:flex}
-      .arb .hd{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid rgba(255,214,120,.25);flex-wrap:wrap}
-      .arb .hd h2{font-size:17px;font-weight:normal;margin:0 6px 0 0;letter-spacing:.04em}
-      .arb button{font:inherit;color:inherit;background:rgba(255,214,120,.08);border:1px solid rgba(255,214,120,.35);border-radius:6px;padding:4px 10px;cursor:pointer}
-      .arb button.on{background:rgba(255,214,120,.3)}
-      .arb .rs{display:flex;gap:10px;margin-left:auto;align-items:center}
-      .arb .rs span{display:inline-flex;align-items:center;gap:2px;font-weight:bold;font-size:13px}
-      .arb .bd{position:relative;flex:1;display:flex;min-height:0}
-      .arb .st{flex:1;overflow:auto;min-width:0}
-      .arb table{border-collapse:collapse;width:100%;min-width:640px;table-layout:fixed}
-      .arb th{position:sticky;top:0;z-index:2;background:rgba(20,17,32,.97);font-weight:normal;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:7px 0;color:rgba(242,236,220,.7)}
+      .arb .w{background:rgba(14,12,24,.86);border:1px solid rgba(255,214,120,.35);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.45);backdrop-filter:blur(3px)}
+      .arb .hd{display:flex;align-items:center;gap:8px;padding:8px 12px}
+      .arb .hd h2{font-size:17px;font-weight:normal;margin:0 auto 0 0;letter-spacing:.04em}
+      .arb button{font:inherit;color:inherit;background:rgba(255,214,120,.06);border:1px solid rgba(255,214,120,.35);border-radius:8px;padding:5px 12px;cursor:pointer}
+      .arb button:hover:not(:disabled){background:rgba(255,214,120,.16)}
+      .arb button.on{background:rgba(255,214,120,.28);border-color:#ffd678}
+      .arb .bd{position:relative;flex:1;display:flex;gap:8px;min-height:0}
+      .arb .st{flex:1;overflow-y:auto;overflow-x:hidden;min-width:0;scrollbar-width:thin;scrollbar-color:rgba(255,214,120,.55) transparent}
+      .arb .st::-webkit-scrollbar{width:10px}
+      .arb .st::-webkit-scrollbar-track{background:rgba(255,214,120,.05);border-radius:5px;margin:34px 0 6px}
+      .arb .st::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(255,214,120,.65),rgba(200,160,80,.5));border-radius:5px;border:2px solid rgba(14,12,24,.86)}
+      .arb .st::-webkit-scrollbar-thumb:hover{background:#ffd678}
+      .arb table{border-collapse:collapse;width:100%;table-layout:fixed}
+      .arb th{position:sticky;top:0;z-index:2;background:rgba(20,17,32,.98);font-weight:normal;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:8px 0;color:rgba(242,236,220,.7);border-bottom:1px solid rgba(255,214,120,.25)}
+      .arb th:first-child{border-top-left-radius:8px}
+      .arb th:last-child{border-top-right-radius:8px}
       .arb th.cour{color:#ffd678}
       .arb td{padding:0;height:86px;text-align:center;vertical-align:middle;border-bottom:1px solid rgba(255,214,120,.08)}
       .arb td.age{border-left:1px solid rgba(255,214,120,.08)}
@@ -72,19 +77,19 @@ export class ArbreTechno {
       .arb td.nm div{display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.15}
       .arb td.nm.fils{padding-left:40px}
       .arb td.nm.fils:before{content:"";position:absolute;left:22px;top:-1px;height:50%;width:12px;border-left:1px solid rgba(255,214,120,.45);border-bottom:1px solid rgba(255,214,120,.45);border-bottom-left-radius:6px}
-      .arb .nd{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:2px;cursor:pointer}
-      .arb .nd .rd{position:relative;width:48px;height:48px;border-radius:50%;background:rgba(40,34,60,.95);border:2px solid rgba(242,236,220,.3);display:flex;align-items:center;justify-content:center}
-      .arb .nd .rm{position:absolute;right:-8px;top:-6px;min-width:20px;height:20px;border-radius:10px;background:#1c1830;border:1.5px solid rgba(242,236,220,.45);font-size:11px;font-weight:bold;line-height:17px;text-align:center;padding:0 2px;box-sizing:border-box}
-      .arb .nd.acq .rd{border-color:#ffd678;box-shadow:0 0 10px rgba(255,214,120,.45)}
+      .arb .nd{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:3px;background:none!important;border:0!important;padding:2px;cursor:pointer}
+      .arb .nd .rd{position:relative;width:48px;height:48px;border-radius:8px;background:rgba(14,12,24,.74);border:1px solid rgba(255,214,120,.35);display:flex;align-items:center;justify-content:center}
+      .arb .nd .rm{position:absolute;right:-8px;top:-7px;min-width:20px;height:20px;border-radius:10px;background:#1c1830;border:1px solid rgba(255,214,120,.45);font-size:11px;font-weight:bold;line-height:18px;text-align:center;padding:0 2px;box-sizing:border-box}
+      .arb .nd.acq .rd{border-color:#ffd678;background:rgba(255,214,120,.16);box-shadow:0 0 10px rgba(255,214,120,.35)}
       .arb .nd.acq .rm{border-color:#ffd678;color:#ffd678}
-      .arb .nd.dis .rd{border-color:rgba(242,236,220,.95)}
+      .arb .nd.dis .rd{border-color:rgba(242,236,220,.9)}
       .arb .nd.ver{opacity:.4}
-      .arb .nd.sel .rd{box-shadow:0 0 0 3px rgba(255,214,120,.85)}
+      .arb .nd.sel .rd{box-shadow:0 0 0 2px #ffd678}
       .arb .pz{display:flex;gap:6px;justify-content:center;font-size:11px;font-weight:bold}
       .arb .pz span{display:inline-flex;align-items:center;gap:1px}
       .arb .pz span.non{filter:grayscale(1);opacity:.55}
       .arb .nd.acq .pz{visibility:hidden}
-      .arb .fi{width:220px;padding:14px;border-left:1px solid rgba(255,214,120,.25);display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;overflow:auto}
+      .arb .fi{width:220px;padding:14px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;overflow:auto}
       .arb .fi h3{margin:0;font-weight:normal;font-size:16px}
       .arb .fi p{margin:0;opacity:.9}
       .arb .fi small{opacity:.65}
@@ -92,7 +97,7 @@ export class ArbreTechno {
     document.head.appendChild(css);
     this.root.className = "arb";
     const hd = document.createElement("div");
-    hd.className = "hd";
+    hd.className = "hd w";
     const h2 = document.createElement("h2");
     h2.textContent = tr("Arbre technologique");
     hd.append(h2);
@@ -107,16 +112,15 @@ export class ArbreTechno {
       this.onglets.push(b);
       hd.appendChild(b);
     }
-    this.res.className = "rs";
     const close = document.createElement("button");
     close.textContent = "✕";
     close.title = tr("Fermer");
     close.onclick = () => this.fermer();
-    hd.append(this.res, close);
+    hd.append(close);
     const bd = document.createElement("div");
     bd.className = "bd";
-    this.stage.className = "st";
-    this.fiche.className = "fi";
+    this.stage.className = "st w";
+    this.fiche.className = "fi w";
     bd.append(this.stage, this.fiche);
     this.root.append(hd, bd);
     document.body.appendChild(this.root);
@@ -187,25 +191,8 @@ export class ArbreTechno {
     return d;
   }
 
-  private majRessources(): void {
-    this.res.innerHTML = "";
-    const st = this.lien.stocks();
-    for (const k of STOCKS) {
-      if (k === "population") continue;
-      const v = st[k];
-      if (!v && k !== "or") continue;
-      const s = document.createElement("span");
-      s.title = tr(NOM_STOCK[k]);
-      const b = document.createElement("b");
-      b.textContent = Number.isFinite(v) ? String(Math.floor(v)) : "∞";
-      s.append(icone(PICTO_STOCK[k], 20, "couleur"), b);
-      this.res.appendChild(s);
-    }
-  }
-
   private render(): void {
     this.onglets.forEach((b, i) => b.classList.toggle("on", ONGLETS[i] === this.onglet));
-    this.majRessources();
     const scroll = this.stage.scrollTop;
     this.stage.innerHTML = "";
     const tab = document.createElement("table");
@@ -244,7 +231,7 @@ export class ArbreTechno {
       const dv = document.createElement("div");
       const ns = document.createElement("span");
       ns.textContent = tr(l.nom);
-      dv.append(icone(l.picto, 26, "couleur"), ns);
+      dv.append(icone(l.pictos?.[0] ?? l.picto, 26, "couleur"), ns);
       nm.appendChild(dv);
       ligne.appendChild(nm);
       const techs = TECHNOS.filter((t) => t.ligne === l.id);

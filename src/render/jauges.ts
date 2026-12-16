@@ -65,4 +65,28 @@ export function dessinerJauge(g: CanvasRenderingContext2D, c: Chantier, kind: st
   picto(g, kind, x, y, 11, 1);
   // jamais de durée sous la jauge (Thomas, 2026-12-16)
   g.restore();
+  // petite croix d'annulation (exploration, revendication)
+  if (c.type === "decouverte" || c.type === "prise") {
+    const [cx, cy] = croixJauge(x, y);
+    g.globalAlpha = 1;
+    g.beginPath();
+    g.arc(cx, cy, 8, 0, Math.PI * 2);
+    g.fillStyle = "rgba(14,12,24,0.9)";
+    g.fill();
+    g.lineWidth = 1;
+    g.strokeStyle = "rgba(255,214,120,0.55)";
+    g.stroke();
+    g.lineWidth = 1.6;
+    g.strokeStyle = "#f2ecdc";
+    g.beginPath();
+    g.moveTo(cx - 3, cy - 3); g.lineTo(cx + 3, cy + 3);
+    g.moveTo(cx + 3, cy - 3); g.lineTo(cx - 3, cy + 3);
+    g.stroke();
+  }
+
+}
+
+/** Position (écran) de la croix d'annulation d'une jauge centrée en x, y. */
+export function croixJauge(x: number, y: number): [number, number] {
+  return [x + 19, y - 19];
 }

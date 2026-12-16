@@ -71,7 +71,7 @@ export class BarreRessources {
   constructor(private horloge: Horloge, private etat: () => EtatEco) {
     const css = document.createElement("style");
     css.textContent = `
-      .res{position:fixed;z-index:9;display:flex;gap:6px;justify-content:center;align-items:stretch;pointer-events:none;transform-origin:50% 100%}
+      .res{position:fixed;z-index:9;display:flex;gap:6px;justify-content:flex-end;align-items:stretch;pointer-events:none;transform-origin:100% 100%}
       .res button{pointer-events:auto;position:relative;box-sizing:border-box;height:68px;width:80px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;background:rgba(14,12,24,.74);border:1px solid rgba(255,214,120,.35);border-radius:8px;padding:5px 8px;cursor:pointer;color:#f2ecdc}
       .res button:hover{background:rgba(255,214,120,.14)}
       .res button.non{opacity:.4}
@@ -182,10 +182,13 @@ export class BarreRessources {
     const k = Math.min(1, fs);
     const s = this.root.style;
     // « gauche » : place laissée à l'objectif en cours, en bas à gauche
+    // le fer (dernier bloc) s'aligne sur le bord droit de la roue crantée du haut (Thomas, 2026-12-16 soir : symétrie
+    // entre le haut et le bas de l'écran)
     const lw = rw - 20 - gauche;
-    s.left = `${rx + 10 + gauche}px`;
+    s.left = "auto";
+    s.right = `${window.innerWidth - (rx + rw - 10)}px`;
     s.width = `${lw / k}px`;
-    s.marginLeft = `${(lw - lw / k) / 2}px`;
+    s.marginLeft = "0";
     s.bottom = `${window.innerHeight - (ry + rh) + 10}px`;
     s.transform = `scale(${k})`;
     if (this.ouvert) {
