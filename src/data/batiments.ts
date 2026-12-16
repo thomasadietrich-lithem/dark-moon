@@ -25,7 +25,7 @@ export interface Batiment { id: string; nom: string; picto: string; produit: Sto
 /** Le bâtiment de production qui va avec la ressource d'une case (I à III), et rien d'autre sur cette case. */
 export const BATIMENT_RESSOURCE: Record<string, Batiment> = {
   nourriture: { id: "champs", nom: "Champs", picto: "nourriture", produit: "nourriture", niveaux: 3, detail: "Nourriture" },
-  elevage: { id: "champs", nom: "Champs", picto: "elevage", produit: "nourriture", niveaux: 3, detail: "Nourriture (élevage)" },
+  elevage: { id: "elevage", nom: "Élevage", picto: "elevage", produit: "nourriture", niveaux: 3, detail: "Nourriture (élevage)" },
   peche: { id: "pecheurs", nom: "Pêcheurs", picto: "peche", produit: "nourriture", niveaux: 3, detail: "Nourriture (lac)" },
   bois: { id: "scierie", nom: "Scierie", picto: "bois", produit: "bois", niveaux: 3, detail: "Bois" },
   argile: { id: "briqueterie", nom: "Briqueterie", picto: "argile", produit: "argile", niveaux: 3, detail: "Briques" },
@@ -68,6 +68,19 @@ export const productionNiveau = (b: Batiment | { produit: Stock | null }, n: num
  */
 export const CAPACITE_BASE = 100;
 export const CAPACITE_PAR_NIVEAU = 50;
+/**
+ * Stockage (Thomas, 2026-12-16 : « Ajouter du stockage. Au clic, ça ouvre une deuxième rangée de bâtiments (deuxième
+ * cercle), caisse, avec un type de dépôt par ressource ») : un dépôt par ressource à la citadelle, niveaux I à III,
+ * chacun ajoute de la place (exemple : +100 par niveau). Les champs de blé ne produisent rien en hiver.
+ */
+export const CAPACITE_PAR_DEPOT = 100;
+export const DEPOTS: Record<string, Batiment> = {
+  nourriture: { id: "depot_nourriture", nom: "Grenier", picto: "nourriture", produit: null, niveaux: 3, detail: "Place pour la nourriture" },
+  bois: { id: "depot_bois", nom: "Bûcher", picto: "bois", produit: null, niveaux: 3, detail: "Place pour le bois" },
+  argile: { id: "depot_argile", nom: "Dépôt de briques", picto: "argile", produit: null, niveaux: 3, detail: "Place pour les briques" },
+  pierre: { id: "depot_pierre", nom: "Dépôt de pierre", picto: "pierre", produit: null, niveaux: 3, detail: "Place pour la pierre" },
+  fer: { id: "depot_fer", nom: "Magasin de fer", picto: "fer", produit: null, niveaux: 3, detail: "Place pour le fer" },
+};
 /** Consommation par mois (exemple) : la population mange, les maisons et la citadelle se chauffent au bois. */
 export const MANGE_PAR_HABITANT = 0.25;
 export const BOIS_PAR_MAISON = 2;

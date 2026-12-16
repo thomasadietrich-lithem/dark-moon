@@ -20,7 +20,7 @@ import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu } from "./core/jeu";
 import { WidgetObjectif } from "./ui/objectif";
 import { dessinerJauge } from "./render/jauges";
-import { DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS } from "./data/batiments";
+import { DEPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { peintureCase, peintureCitadelle } from "./render/batiments";
 import type { Escouade } from "./core/jeu";
@@ -63,9 +63,10 @@ function pictoChantier(id: number): string {
   if (!c) return "boussole";
   if (c.type === "decouverte") return "boussole";
   if (c.type === "prise") return "drapeau";
-  if (c.type === "escouade") return "escouade";
+  if (c.type === "escouade") return "epees";
   if (c.batiment === MAISONS.id) return MAISONS.picto;
   if (c.batiment === CITADELLE.id) return CITADELLE.picto;
+  if (c.batiment?.startsWith("depot_")) return "caisse";
   return map.fiches[id].ressource ?? "maison";
 }
 
@@ -98,7 +99,7 @@ function choixEscouade(id: number): Choix | null {
   if (n >= max) return null;
   rangDuPicto(rangDe(jeu.rangMilitaire));
   return {
-    picto: "escouade",
+    picto: "epees",
     nom: `${tr("Escouade")} ${n + 1} / ${max}`,
     detail: tr(RANGS[Math.min(2, jeu.rangMilitaire)]),
     duree: DUREE_ESCOUADE,
@@ -185,6 +186,12 @@ function choixPour(id: number): Choix[] {
   const f = map.fiches[id];
   if (id === map.citadelle) {
     const ch = BATIMENTS_CITADELLE.map((b) => construire(id, b, jeu.base[b.id] ?? 0)).filter((c): c is Choix => !!c);
+    // stockage : un bouton « caisse » qui ouvre un deuxième cercle, un dépôt par ressource débloquée
+    const depots = Object.entries(DEPOTS)
+      .filter(([k]) => AGE_STOCK[k as Stock] <= jeu.age)
+      .map(([, b]) => construire(id, b, jeu.base[b.id] ?? 0))
+      .filter((c): c is Choix => !!c);
+    if (depots.length) ch.push({ picto: "caisse", nom: tr("Stockage"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: depots });
     const e = choixEscouade(id);
     return e ? [...ch, e] : ch;
   }
@@ -390,6 +397,7 @@ function poserCitadelle(): void {
 function nouvellePartie(): void {
   jeu = new Jeu();
   escouadeChoisie = null;
+  if (arbre) arbre.acquis = new Set(["charte", "bucheron", "champs", "milice"]);
   horloge.jour = 165;
   dernierJour = horloge.jour;
   map.reinitialiser();
@@ -402,6 +410,13 @@ function startMap(): void {
   if (phase === "carte") return;
   phase = "carte";
   arbre = new ArbreTechno(horloge);
+  // l'arbre règle le jeu : passages d'âge (nombre d'escouades, ressources) et rang des escouades (Militaire I à III)
+  arbre.quandAcquis = (id) => {
+    const age = { bourg: 2, ville: 3, cite: 4, capitale: 5 }[id];
+    if (age) jeu.age = Math.max(jeu.age, age);
+    const rang = { soldats: 1, chevaliers: 2 }[id];
+    if (rang) jeu.rangMilitaire = Math.max(jeu.rangMilitaire, rang);
+  };
   menu = new Menu(horloge, map, { nouvellePartie });
   radial = new MenuCirculaire(() => (jeu.infini ? (Object.fromEntries(STOCKS.map((k) => [k, 9999])) as Record<Stock, number>) : jeu.stocks));
   radial.quandFerme = () => map.select(null);

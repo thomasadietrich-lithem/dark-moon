@@ -3,7 +3,7 @@
  * niveaux des bâtiments, influence des trois factions. Logique pure, sans dessin ni hasard.
  * Le temps est celui de l'horloge (jours de jeu) : un chantier se termine quand le jour atteint sa fin.
  */
-import { BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
+import { BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
 
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
 export interface Mois { stock: number; prod: number; conso: number; manque: number }
@@ -31,7 +31,9 @@ export class Jeu {
   /** Bâtiment et niveau de chaque case possédée qui en a un. */
   batiments = new Map<number, { id: string; niveau: number; produit: Stock | null }>();
   /** Niveaux des bâtiments de base de la citadelle (maisons 0 à 5 ; la caserne est retirée). */
-  base: Record<string, number> = { maisons: 0, citadelle: 1 };
+  base: Record<string, number> = { maisons: 0, citadelle: 1, depot_nourriture: 0, depot_bois: 0, depot_argile: 0, depot_pierre: 0, depot_fer: 0 };
+  /** Mois de jeu en cours de compte (0 = janvier de l'an 1) : les champs de blé ne produisent rien en hiver. */
+  moisEnCours = 0;
   /** Âge atteint (I à V) ; fixe le nombre d'escouades. */
   age = 1;
   /** Rang des escouades, donné par la recherche Militaire (0 = Milice). */
@@ -69,13 +71,18 @@ export class Jeu {
     if (!RESSOURCES.includes(k)) return Infinity;
     let n = 0;
     for (const b of this.batiments.values()) if (b.produit === k) n += b.niveau;
-    return CAPACITE_BASE + CAPACITE_PAR_NIVEAU * n;
+    return CAPACITE_BASE + CAPACITE_PAR_NIVEAU * n + CAPACITE_PAR_DEPOT * (this.base[`depot_${k}`] ?? 0);
   }
 
   /** Production par mois de chaque ressource. */
   production(): Record<Stock, number> {
     const p = Object.fromEntries(STOCKS.map((k) => [k, 0])) as Record<Stock, number>;
-    for (const b of this.batiments.values()) if (b.produit && b.niveau > 0) p[b.produit] += productionNiveau(b, b.niveau);
+    // hiver (décembre à février) : les champs de blé ne produisent rien (Thomas, 2026-12-16) ; élevage et pêche continuent
+    const hiver = [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
+    for (const b of this.batiments.values()) {
+      if (!b.produit || b.niveau <= 0 || (hiver && b.id === "champs")) continue;
+      p[b.produit] += productionNiveau(b, b.niveau);
+    }
     p.population += 10 * this.base.maisons;
     p.or += Math.floor(this.stocks.population / 5);
     return p;
@@ -175,7 +182,11 @@ export class Jeu {
     }
     const mois = Math.floor(jour / 30);
     if (mois > this.dernierMois) {
-      for (let m = this.dernierMois; m < mois; m++) this.unMois();
+      for (let m = this.dernierMois; m < mois; m++) {
+        this.moisEnCours = m;
+        this.unMois();
+      }
+      this.moisEnCours = mois;
       this.dernierMois = mois;
     } else if (mois < this.dernierMois) this.dernierMois = mois;
     return finis;

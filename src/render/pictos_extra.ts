@@ -75,6 +75,65 @@ const BATIMENTS: Record<string, Shape> = {
     poly(g, [iso(0, 0, 1.15), iso(0.35, 0, 1.05), iso(0, 0, 0.95)], 1);
     g.restore();
   },
+  // troupes (Thomas, 2026-12-16 : « un pictogramme avec 2 épées croisées ») : lames, gardes et pommeaux
+  epees: (g) => {
+    for (const s of [1, -1]) {
+      g.save();
+      g.rotate(s * Math.PI / 4);
+      // lame
+      g.beginPath();
+      g.moveTo(0, -1.05);
+      g.lineTo(0.11, -0.85);
+      g.lineTo(0.11, 0.38);
+      g.lineTo(-0.11, 0.38);
+      g.lineTo(-0.11, -0.85);
+      g.closePath();
+      g.fillStyle = blanc(0.95);
+      g.fill();
+      g.lineWidth = 0.06;
+      g.strokeStyle = trait();
+      g.stroke();
+      g.beginPath();
+      g.moveTo(0, -0.85);
+      g.lineTo(0, 0.34);
+      g.lineWidth = 0.03;
+      g.stroke();
+      // garde, poignée, pommeau
+      g.beginPath();
+      g.roundRect(-0.36, 0.38, 0.72, 0.12, 0.05);
+      g.fillStyle = blanc(0.8);
+      g.fill();
+      g.lineWidth = 0.05;
+      g.stroke();
+      g.beginPath();
+      g.rect(-0.06, 0.5, 0.12, 0.34);
+      g.fillStyle = blanc(0.6);
+      g.fill();
+      g.stroke();
+      g.beginPath();
+      g.arc(0, 0.92, 0.1, 0, Math.PI * 2);
+      g.fillStyle = blanc(0.9);
+      g.fill();
+      g.stroke();
+      g.restore();
+    }
+  },
+  // stockage (Thomas, 2026-12-16) : une caisse en bois, planches et traverse en diagonale
+  caisse: (g) => {
+    pave(g, -0.6, -0.6, -0.5, 1.2, 1.2, 0.95);
+    g.lineWidth = 0.06;
+    g.strokeStyle = trait();
+    g.beginPath();
+    for (const y of [-0.2, 0.2]) {
+      g.moveTo(...iso(-0.6, y, 0.45));
+      g.lineTo(...iso(0.6, y, 0.45));
+    }
+    g.moveTo(...iso(-0.5, 0.6, -0.4));
+    g.lineTo(...iso(0.5, 0.6, 0.35));
+    g.moveTo(...iso(0.6, -0.5, -0.4));
+    g.lineTo(...iso(0.6, 0.5, 0.35));
+    g.stroke();
+  },
   drapeau: (g) => {
     g.lineWidth = 0.1;
     g.beginPath();

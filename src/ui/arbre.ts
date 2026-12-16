@@ -18,6 +18,8 @@ export class ArbreTechno {
   private pauseAvant = false;
   /** Technologies déjà acquises (exemple). */
   acquis = new Set(["charte", "bucheron", "champs", "milice"]);
+  /** Appelé quand une technologie est acquise (le jeu en tire l'âge et le rang des escouades). */
+  quandAcquis?: (id: string) => void;
   ouvert = false;
 
   constructor(private horloge: Horloge) {
@@ -225,6 +227,7 @@ export class ArbreTechno {
       b.textContent = tr("Rechercher");
       b.onclick = () => {
         this.acquis.add(t.id);
+        this.quandAcquis?.(t.id);
         this.render();
       };
       f.appendChild(b);

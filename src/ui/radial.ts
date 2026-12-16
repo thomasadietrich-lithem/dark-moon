@@ -7,7 +7,7 @@ import { tr } from "../i18n/i18n";
 import { picto } from "../render/pictos";
 import { NOM_STOCK, STOCKS, type Prix, type Stock } from "../data/batiments";
 
-export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean }
+export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[] }
 
 function dessin(p: string, d: number, alpha = 1): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -39,6 +39,8 @@ export class MenuCirculaire {
     css.textContent = `
       .rad{position:fixed;inset:0;z-index:15;display:none;font-family:Georgia,serif;color:#f2ecdc}
       .rad.on{display:block}
+      .rad .roue{position:absolute;box-sizing:border-box;border-radius:50%;pointer-events:none;border-style:solid;border-color:rgba(18,14,30,.42);box-shadow:0 0 0 1px rgba(255,214,120,.28),inset 0 0 0 1px rgba(255,214,120,.28),0 4px 18px rgba(0,0,0,.35);transform:translate(-50%,-50%) scale(.55) rotate(-40deg);opacity:0;transition:transform .32s cubic-bezier(.2,1.3,.4,1),opacity .25s}
+      .rad .roue.on{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}
       .rad .it{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;font-size:11px;text-shadow:0 1px 2px #000;opacity:0;transition:opacity .18s, transform .18s}
       .rad.on .it{opacity:1}
       .rad .it canvas{border-radius:50%;background:rgba(14,12,24,.86);border:2px solid rgba(255,214,120,.55);box-shadow:0 2px 8px rgba(0,0,0,.5)}
@@ -83,6 +85,17 @@ export class MenuCirculaire {
     const R = 84;
     const pas = 0.95;
     const items: HTMLButtonElement[] = [];
+    // roue de sélection translucide qui s'ouvre sous les choix (Thomas, 2026-12-16)
+    const roue = (rayon: number, epais: number) => {
+      const o = document.createElement("div");
+      o.className = "roue";
+      const d = 2 * (rayon + epais / 2);
+      o.style.cssText = `left:${sx}px;top:${sy}px;width:${d}px;height:${d}px;border-width:${epais}px`;
+      this.root.prepend(o);          // sous tous les choix
+      requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add("on")));
+      return o;
+    };
+    roue(R, 66);
     choix.forEach((c, i) => {
       const a = dir + (i - (choix.length - 1) / 2) * pas;
       const b = document.createElement("button");
@@ -94,6 +107,32 @@ export class MenuCirculaire {
       b.append(dessin(c.picto, 50), n);
       b.onclick = () => {
         items.forEach((x) => x.classList.toggle("sel", x === b));
+        this.root.querySelectorAll(".it.sous, .fi, .roue.deux").forEach((x) => x.remove());
+        if (c.sous) {
+          roue(R + 78, 58).classList.add("deux");
+          // deuxième cercle (Thomas, 2026-12-16 : « au clic, ça ouvre une deuxième rangée de bâtiments ») : les dépôts
+          const R2 = R + 78;
+          const pas2 = Math.min(0.5, 2.4 / Math.max(1, c.sous.length));
+          const sousItems: HTMLButtonElement[] = [];
+          c.sous.forEach((s, k) => {
+            const a2 = a + (k - (c.sous!.length - 1) / 2) * pas2;
+            const b2 = document.createElement("button");
+            b2.className = "it sous";
+            b2.style.left = `${sx + Math.cos(a2) * R2}px`;
+            b2.style.top = `${sy + Math.sin(a2) * R2}px`;
+            const n2 = document.createElement("span");
+            n2.textContent = s.nom;
+            b2.append(dessin(s.picto, 44), n2);
+            b2.onclick = () => {
+              sousItems.forEach((x) => x.classList.toggle("sel", x === b2));
+              this.root.querySelectorAll(".fi").forEach((x) => x.remove());
+              this.fiche(s, sx + Math.cos(a2) * (R2 + 64), sy + Math.sin(a2) * (R2 + 64), a2, rx, ry, rw, rh);
+            };
+            sousItems.push(b2);
+            this.root.appendChild(b2);
+          });
+          return;
+        }
         this.fiche(c, sx + Math.cos(dir) * (R + 70), sy + Math.sin(dir) * (R + 70), dir, rx, ry, rw, rh);
       };
       items.push(b);

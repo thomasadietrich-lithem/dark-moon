@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.0.16 — 2026-12-16
+
+- Citadelle : roues de sélection translucides sous les choix ; « Stockage » (caisse) ouvre un deuxième cercle avec un dépôt par ressource (Grenier, Bûcher, Dépôt de briques, de pierre, Magasin de fer ; +100 de place par niveau).
+- Troupes : picto aux deux épées croisées ; bouton Défense du bandeau retiré (on construit à la citadelle).
+- Arbre : Société = passages d'âge seulement ; Pêche à l'âge II ; Hôtel des monnaies retiré ; Militaire = Milice, Soldats, Chevaliers (rang des escouades), Armes I à III, Torches, Braseros, Remparts. Les passages d'âge et les rangs règlent le jeu.
+- Les champs de blé ne produisent rien en hiver.
+- Widget de la lune : le texte rétrécit au lieu d'être coupé.
+
 ## 0.0.15 — 2026-12-16
 
 - Escouades sur la carte : construites une par une à la citadelle (même prix, maximum 1, 2 puis 3 selon l'âge), dessinées avec un grand porte-étendard ; 6, 10 puis 15 hommes selon la recherche Militaire I à III.

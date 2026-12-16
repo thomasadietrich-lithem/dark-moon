@@ -143,7 +143,8 @@ export class Bandeau {
     tc.textContent = tr("Royaume");
     const rg = document.createElement("div");
     rg.className = "rg";
-    rg.append(ar, bq);
+    // le bouton Défense est retiré (Thomas, 2026-12-16) : les troupes se construisent à la citadelle
+    rg.append(ar);
     this.cote.append(tc, rg);
     document.body.appendChild(this.cote);
     const droite = document.createElement("div");

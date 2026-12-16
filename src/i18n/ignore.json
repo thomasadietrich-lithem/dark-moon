@@ -63,5 +63,8 @@
  "<circle cx=\"12\" cy=\"12\" r=\"9.6\" opacity=\".5\"/><path d=\"M4.6 12c2.2-3.2 4.8-4.8 7.4-4.8s5.2 1.6 7.4 4.8c-2.2 3.2-4.8 4.8-7.4 4.8S6.8 15.2 4.6 12z\"/><circle cx=\"12\" cy=\"12\" r=\"2.8\"/><ellipse cx=\"12\" cy=\"12\" rx=\".7\" ry=\"2\" fill=\"currentColor\"/>",
  "<span class=\"vx\">{0}</span>",
  "<div><span>{0}</span><b class=\"{1}\">{2}</b></div>",
- "body.cadre-{0} .bdo .wid,body.cadre-{1} .res button,body.cadre-{2} .rad .fi.court,body.cadre-{3} .obj"
+ "body.cadre-{0} .bdo .wid,body.cadre-{1} .res button,body.cadre-{2} .rad .fi.court,body.cadre-{3} .obj",
+ ".it.sous, .fi",
+ "it sous",
+ ".it.sous, .fi, .roue.deux"
 ]

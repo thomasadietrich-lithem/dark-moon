@@ -198,13 +198,32 @@ export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: 
   g.textBaseline = "middle";
   g.fillStyle = prochaineSang || (sang && nuit > 0.5) ? "#ff9a86" : "#f6eedc";
   g.font = `${Math.round(13 * scale)}px Georgia, serif`;
+  {
+    const dispo = g.canvas.width / (g.getTransform().a || 1) - tx - 8 * scale;
+    let f = 13 * scale;
+    while (f > 8 && g.measureText(titre).width > dispo) {
+      f -= 0.5;
+      g.font = `${f}px Georgia, serif`;
+    }
+  }
   // plus de décompte en jours (Thomas, 2026-12-16 : « pour gagner de la place »)
   g.fillText(titre, tx, top + h * 0.64);
   // date du jour, en haut
   const jm = Math.floor(jour % 30) + 1;
   g.globalAlpha = 0.95;
   g.fillStyle = "#f6eedc";
-  g.font = `${Math.round(11 * scale)}px Georgia, serif`;
-  g.fillText(`${tr("An")} ${anneeDu(jour) + 1} · ${jm} ${tr(MOIS[moisDu(jour)])}`, tx, top + h * 0.34);
+  // le texte ne déborde jamais du widget (Thomas, 2026-12-16 : « le texte crop ici ») : la police rétrécit au besoin
+  const dispo = g.canvas.width / (g.getTransform().a || 1) - tx - 8 * scale;
+  const ajuster = (txt: string, px: number): void => {
+    let f = px;
+    g.font = `${Math.round(f)}px Georgia, serif`;
+    while (f > 7 && g.measureText(txt).width > dispo) {
+      f -= 0.5;
+      g.font = `${Math.round(f * 2) / 2}px Georgia, serif`;
+    }
+  };
+  const date = `${tr("An")} ${anneeDu(jour) + 1} · ${jm} ${tr(MOIS[moisDu(jour)])}`;
+  ajuster(date, 11 * scale);
+  g.fillText(date, tx, top + h * 0.34);
   g.restore();
 }
