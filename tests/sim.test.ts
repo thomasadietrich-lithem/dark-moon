@@ -19,3 +19,34 @@ test("la sauvegarde reprend la même suite de hasard", () => {
 test("une sauvegarde d'une autre version est refusée", () => {
   assert.equal(load({ version: -1, seed: 1, rngState: 1 }), null);
 });
+
+import { saisonDu, poids, pleinesLunes, Horloge, melange } from "../src/core/calendrier";
+
+test("calendrier : saisons, transitions et pleines lunes", () => {
+  assert.equal(saisonDu(165), "ete");
+  assert.equal(saisonDu(10), "hiver");
+  assert.equal(saisonDu(350), "hiver");
+  assert.equal(saisonDu(100), "printemps");
+  assert.equal(saisonDu(260), "automne");
+  for (let j = 0; j < 360; j += 0.5) {
+    const p = poids(j);
+    const s = p.printemps + p.ete + p.automne + p.hiver;
+    assert.ok(Math.abs(s - 1) < 1e-9, `somme des poids au jour ${j}`);
+  }
+  // transition continue : pas de saut au changement de saison
+  for (const d of [60, 150, 240, 330]) {
+    const a = poids(d - 0.01);
+    const b = poids(d + 0.01);
+    for (const k of ["printemps", "ete", "automne", "hiver"] as const) assert.ok(Math.abs(a[k] - b[k]) < 0.01, `${k} au jour ${d}`);
+  }
+  assert.equal(melange(195).t, 0);
+  assert.equal(pleinesLunes().length, 12);
+});
+
+test("horloge : avance rapide jusqu'à la saison visée", () => {
+  const h = new Horloge();
+  h.allerA("hiver");
+  for (let i = 0; i < 2000 && h.avanceRapide; i++) h.avance(1 / 60);
+  assert.equal(h.avanceRapide, false);
+  assert.equal(saisonDu(h.jour), "hiver");
+});

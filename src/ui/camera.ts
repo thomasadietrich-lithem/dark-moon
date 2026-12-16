@@ -1,6 +1,8 @@
 /**
  * Zoom et déplacement sur la carte : molette (autour du pointeur), pincement à deux doigts, glisser pour déplacer.
  * Un appui court sans glisser est un « clic » sur la carte (coordonnées de la carte, 1280 × 720).
+ * v0.0.5 : le zoom glisse en douceur vers sa cible (amorti), le déplacement garde un peu d'élan au lâcher,
+ * et la caméra mesure sa vitesse (vx, vy) pour l'effet de profondeur des calques.
  */
 export const MW = 1280;
 export const MH = 720;
@@ -14,6 +16,15 @@ export class Camera {
   ry = 0;
   rw = MW;
   rh = MH;
+  /** Vitesse de la caméra lissée, en pixels de carte par seconde. */
+  vx = 0;
+  vy = 0;
+  private tz = 1;
+  private anchor: { mx: number; my: number; sx: number; sy: number } | null = null;
+  private fling = { x: 0, y: 0 };
+  private dragV = { x: 0, y: 0 };
+  private lastCx = MW / 2;
+  private lastCy = MH / 2;
   private pointers = new Map<number, { x: number; y: number }>();
   private moved = 0;
   private pinch = 0;
@@ -22,13 +33,15 @@ export class Camera {
     canvas.addEventListener("wheel", (e) => {
       e.preventDefault();
       const r = canvas.getBoundingClientRect();
-      this.zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+      this.zoomTo(this.tz * Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
     }, { passive: false });
     canvas.addEventListener("pointerdown", (e) => {
       canvas.setPointerCapture(e.pointerId);
       this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       this.moved = 0;
       this.pinch = this.pinchDist();
+      this.fling = { x: 0, y: 0 };
+      this.dragV = { x: 0, y: 0 };
     });
     canvas.addEventListener("pointermove", (e) => {
       const p = this.pointers.get(e.pointerId);
@@ -39,7 +52,12 @@ export class Camera {
       p.y = e.clientY;
       if (this.pointers.size === 1) {
         this.moved += Math.abs(dx) + Math.abs(dy);
-        if (this.moved > 6) this.pan(dx, dy);
+        if (this.moved > 6) {
+          this.pan(dx, dy);
+          const t = performance.now();
+          this.dragV = { x: this.dragV.x * 0.6 + (-dx / this.k) * 0.4 * 60, y: this.dragV.y * 0.6 + (-dy / this.k) * 0.4 * 60 };
+          this.lastMove = t;
+        }
       } else if (this.pointers.size === 2) {
         this.moved = 99;
         const d = this.pinchDist();
@@ -47,6 +65,8 @@ export class Camera {
           const r = canvas.getBoundingClientRect();
           const pts = [...this.pointers.values()];
           this.zoomAt(d / this.pinch, (pts[0].x + pts[1].x) / 2 - r.left, (pts[0].y + pts[1].y) / 2 - r.top);
+          this.tz = this.zoom;
+          this.anchor = null;
         }
         this.pinch = d;
       }
@@ -56,6 +76,8 @@ export class Camera {
         const r = canvas.getBoundingClientRect();
         const [mx, my] = this.toMap(e.clientX - r.left, e.clientY - r.top);
         if (mx >= 0 && my >= 0 && mx < MW && my < MH) this.onTap(mx, my);
+      } else if (this.pointers.size === 1 && performance.now() - this.lastMove < 80) {
+        this.fling = { ...this.dragV };                       // élan au lâcher
       }
       this.pointers.delete(e.pointerId);
       this.pinch = this.pinchDist();
@@ -63,6 +85,8 @@ export class Camera {
     canvas.addEventListener("pointerup", end);
     canvas.addEventListener("pointercancel", (e) => this.pointers.delete(e.pointerId));
   }
+
+  private lastMove = 0;
 
   private pinchDist(): number {
     if (this.pointers.size !== 2) return 0;
@@ -88,14 +112,47 @@ export class Camera {
     this.clamp();
   }
 
+  /** Zoom amorti : fixe la cible, l'image y glisse en douceur (le point sous le pointeur reste en place). */
+  zoomTo(z: number, sx: number, sy: number): void {
+    this.tz = Math.min(4, Math.max(1, z));
+    const [mx, my] = this.toMap(sx, sy);
+    this.anchor = { mx, my, sx, sy };
+  }
+
   zoomBy(f: number): void {
-    this.zoomAt(f, this.rx + this.rw / 2, this.ry + this.rh / 2);
+    this.zoomTo(this.tz * f, this.rx + this.rw / 2, this.ry + this.rh / 2);
   }
 
   reset(): void {
-    this.zoom = 1;
-    this.cx = MW / 2;
-    this.cy = MH / 2;
+    this.zoomTo(1, this.rx + this.rw / 2, this.ry + this.rh / 2);
+  }
+
+  /** À chaque image : zoom vers sa cible, élan, et mesure de la vitesse. */
+  update(dt: number): void {
+    if (dt <= 0) return;
+    if (Math.abs(this.zoom - this.tz) > 0.0005) {
+      const a = 1 - Math.exp(-dt * 10);
+      this.zoom += (this.tz - this.zoom) * a;
+      if (Math.abs(this.zoom - this.tz) < 0.0005) this.zoom = this.tz;
+      if (this.anchor) {
+        this.cx = this.anchor.mx - (this.anchor.sx - this.rx - this.rw / 2) / this.k;
+        this.cy = this.anchor.my - (this.anchor.sy - this.ry - this.rh / 2) / this.k;
+      }
+      this.clamp();
+    } else this.anchor = null;
+    if (Math.hypot(this.fling.x, this.fling.y) > 2) {
+      this.cx += this.fling.x * dt;
+      this.cy += this.fling.y * dt;
+      this.clamp();
+      const f = Math.exp(-dt * 4);
+      this.fling.x *= f;
+      this.fling.y *= f;
+    }
+    const a = 1 - Math.exp(-dt * 8);
+    this.vx += ((this.cx - this.lastCx) / dt - this.vx) * a;
+    this.vy += ((this.cy - this.lastCy) / dt - this.vy) * a;
+    this.lastCx = this.cx;
+    this.lastCy = this.cy;
   }
 
   pan(dx: number, dy: number): void {

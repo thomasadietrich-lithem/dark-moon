@@ -6,6 +6,7 @@ export const BIOME_NOM: Record<string, string> = {
   lac: "Lac",
   landes: "Landes maudites",
   argile: "Argilière",
+  friche: "Friche",
 };
 
 export const RESSOURCE_NOM: Record<string, string> = {

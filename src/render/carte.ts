@@ -1,5 +1,8 @@
 /**
- * Carte animée (prototype visuel). Calques venant de art/carte_v9.py : sol, eau, régions, texture et bruit des nuages.
+ * Carte animée (prototype visuel). Calques venant de art/carte_v10.py : sol (un par saison), eau, glace, régions,
+ * texture et bruit des nuages. Les saisons se fondent l'une dans l'autre (poids du calendrier).
+ * Profondeur : au déplacement, le sol, les nuages, les voiles et les oiseaux glissent à des vitesses différentes,
+ * selon la vitesse de la caméra (Thomas, 2026-12-16).
  * Ordre d'affichage : sol → eau qui scintille → éclaircies → ombres → voiles fins → oiseaux → brouillard → pictos et
  * sélection. Les voiles et les oiseaux passent donc SOUS les nuages de brouillard (Thomas, 2026-12-16).
  * Affichage seulement : aucune règle de jeu ici. Le hasard passe par Rng (jamais Math.random).
@@ -9,8 +12,12 @@ import { Fog } from "./brouillard";
 import { Camera, MW, MH } from "../ui/camera";
 import { BIOME_NOM, RESSOURCE_NOM, RIEN, type Fiche } from "../data/carte";
 import { tr } from "../i18n/i18n";
+import { SAISONS, type Saison } from "../core/calendrier";
+import { picto, pictoCercle } from "./pictos";
+import { Meteo } from "./meteo";
 
-declare const __SOL__: string;
+declare const __SOLS__: Record<Saison, string>;
+declare const __GLACE__: string;
 declare const __EAU__: string;
 declare const __REGIONS__: string;
 declare const __NUAGES_TEX__: string;
@@ -25,19 +32,25 @@ function load(src: string): Promise<HTMLImageElement> {
   });
 }
 
-interface Sparkle { x: number; y: number; phase: number; speed: number; len: number }
+interface Sparkle { x: number; y: number; phase: number; speed: number; len: number; ice: number }
 interface Veil { x: number; y: number; vx: number; sprite: HTMLCanvasElement; alpha: number }
 interface Bird { x: number; y: number; vx: number; vy: number; flap: number; size: number }
 interface Light { x: number; y: number; vx: number; vy: number; r: number }
 
-export interface Options { pictos: boolean; oiseaux: boolean; voiles: boolean; eclaircies: boolean }
+export interface Options { pictos: boolean; oiseaux: boolean; voiles: boolean; eclaircies: boolean; meteo: boolean; profondeur: boolean }
 
 export class AnimatedMap {
   readonly fiches: Fiche[] = __FICHES__;
   hidden = new Set<number>(this.fiches.filter((f) => f.cachee).map((f) => f.id));
   selected: number | null = null;
-  options: Options = { pictos: true, oiseaux: true, voiles: true, eclaircies: true };
+  options: Options = { pictos: true, oiseaux: true, voiles: true, eclaircies: true, meteo: true, profondeur: true };
+  /** Poids des saisons, donnés à chaque image par le calendrier. */
+  poids: Record<Saison, number> = { printemps: 0, ete: 1, automne: 0, hiver: 0 };
+  private sols = new Map<Saison, HTMLImageElement>();
   private sol?: HTMLImageElement;
+  private neighbors: Set<number>[] = [];
+  private frontLayer = document.createElement("canvas");
+  private meteo = new Meteo(new Rng(7));
   private eau?: HTMLImageElement;
   private fog?: Fog;
   private ids = new Uint8Array(MW * MH);
@@ -59,7 +72,9 @@ export class AnimatedMap {
   }
 
   private async init(): Promise<void> {
-    const [sol, eau, regions, tex, bruit] = await Promise.all([load(__SOL__), load(__EAU__), load(__REGIONS__), load(__NUAGES_TEX__), load(__NUAGES_BRUIT__)]);
+    const [eau, regions, tex, bruit, glace, ...sols] = await Promise.all([load(__EAU__), load(__REGIONS__), load(__NUAGES_TEX__), load(__NUAGES_BRUIT__), load(__GLACE__), ...SAISONS.map((k) => load(__SOLS__[k]))]);
+    SAISONS.forEach((k, i) => this.sols.set(k, sols[i]));
+    const sol = sols[SAISONS.indexOf("ete")];
     const c = document.createElement("canvas");
     c.width = MW;
     c.height = MH;
@@ -67,6 +82,22 @@ export class AnimatedMap {
     g.drawImage(regions, 0, 0);
     const rd = g.getImageData(0, 0, MW, MH).data;
     for (let i = 0; i < MW * MH; i++) this.ids[i] = rd[i * 4];
+    // voisinage des régions (pour n'explorer que les cases qui touchent une case découverte)
+    this.neighbors = this.fiches.map(() => new Set<number>());
+    for (let y = 0; y < MH - 1; y++) {
+      for (let x = 0; x < MW - 1; x++) {
+        const a = this.ids[y * MW + x];
+        for (const b of [this.ids[y * MW + x + 1], this.ids[(y + 1) * MW + x]]) {
+          if (a && b && a !== b) {
+            this.neighbors[a - 1].add(b - 1);
+            this.neighbors[b - 1].add(a - 1);
+          }
+        }
+      }
+    }
+    g.clearRect(0, 0, MW, MH);
+    g.drawImage(glace, 0, 0);
+    const gd = g.getImageData(0, 0, MW, MH).data;
     g.clearRect(0, 0, MW, MH);
     g.drawImage(eau, 0, 0);
     const wd = g.getImageData(0, 0, MW, MH).data;
@@ -74,15 +105,17 @@ export class AnimatedMap {
       const x = this.rng.int(0, MW - 1);
       const y = this.rng.int(0, MH - 1);
       if (wd[(y * MW + x) * 4] > 160) {
-        this.sparkles.push({ x, y, phase: this.rng.next() * 6.28, speed: 0.8 + this.rng.next() * 1.6, len: 2 + this.rng.int(0, 4) });
+        this.sparkles.push({ x, y, phase: this.rng.next() * 6.28, speed: 0.8 + this.rng.next() * 1.6, len: 2 + this.rng.int(0, 4), ice: gd[(y * MW + x) * 4] / 255 });
       }
     }
     this.waterLayer.width = MW;
     this.waterLayer.height = MH;
     this.selLayer.width = MW;
     this.selLayer.height = MH;
+    this.frontLayer.width = MW;
+    this.frontLayer.height = MH;
     this.fog = new Fog(regions, bruit, tex);
-    this.fog.rebuild(this.hidden);
+    this.refreshFog();
     this.sol = sol;
     this.eau = eau;
   }
@@ -97,13 +130,43 @@ export class AnimatedMap {
     if (hide) this.hidden.add(id);
     else this.hidden.delete(id);
     if (hide && this.selected === id) this.select(null);
-    this.fog?.rebuild(this.hidden);
+    this.refreshFog();
   }
 
   setAllHidden(hide: boolean): void {
     this.hidden = new Set(hide ? this.fiches.map((f) => f.id) : []);
     if (hide) this.select(null);
-    this.fog?.rebuild(this.hidden);
+    this.refreshFog();
+  }
+
+  /** Une case cachée qui touche une case découverte : la seule qu'on peut explorer. */
+  explorable(id: number): boolean {
+    return this.hidden.has(id) && [...(this.neighbors[id] ?? [])].some((j) => !this.hidden.has(j));
+  }
+
+  /** Brouillard et frontières des cases voisines (visibles sous le nuage) ; les cases lointaines restent un nuage uni. */
+  private refreshFog(): void {
+    if (!this.fog) return;
+    this.fog.rebuild(this.hidden);
+    const g = this.frontLayer.getContext("2d")!;
+    g.clearRect(0, 0, MW, MH);
+    const front = new Set(this.fiches.filter((f) => this.explorable(f.id)).map((f) => f.id + 1));
+    if (!front.size) return;
+    const img = g.createImageData(MW, MH);
+    for (let y = 1; y < MH - 1; y++) {
+      for (let x = 1; x < MW - 1; x++) {
+        const i = y * MW + x;
+        const v = this.ids[i];
+        if (!front.has(v)) continue;
+        if (this.ids[i - 1] !== v || this.ids[i + 1] !== v || this.ids[i - MW] !== v || this.ids[i + MW] !== v) {
+          img.data[i * 4] = 236;
+          img.data[i * 4 + 1] = 232;
+          img.data[i * 4 + 2] = 250;
+          img.data[i * 4 + 3] = 120;
+        }
+      }
+    }
+    g.putImageData(img, 0, 0);
   }
 
   /** Sélection : contour doré et léger voile sur la case choisie. */
@@ -196,66 +259,10 @@ export class AnimatedMap {
     g.stroke();
   }
 
-  /** Pictos fins, au trait. s = taille en pixels de carte. */
-  private picto(g: CanvasRenderingContext2D, kind: string, x: number, y: number, s: number): void {
-    g.beginPath();
-    switch (kind) {
-      case "nourriture": // épi
-        g.moveTo(x, y + s);
-        g.lineTo(x, y - s);
-        for (let k = -0.6; k <= 0.4; k += 0.5) {
-          g.moveTo(x, y + k * s);
-          g.quadraticCurveTo(x - s * 0.5, y + (k - 0.3) * s, x - s * 0.45, y + (k - 0.55) * s);
-          g.moveTo(x, y + k * s);
-          g.quadraticCurveTo(x + s * 0.5, y + (k - 0.3) * s, x + s * 0.45, y + (k - 0.55) * s);
-        }
-        break;
-      case "peche": // poisson
-        g.ellipse(x - s * 0.15, y, s * 0.7, s * 0.38, 0, 0, Math.PI * 2);
-        g.moveTo(x + s * 0.5, y);
-        g.lineTo(x + s, y - s * 0.4);
-        g.lineTo(x + s, y + s * 0.4);
-        g.closePath();
-        break;
-      case "bois": // arbre
-        g.arc(x, y - s * 0.3, s * 0.6, 0, Math.PI * 2);
-        g.moveTo(x, y + s * 0.3);
-        g.lineTo(x, y + s);
-        break;
-      case "argile": // briques
-        g.rect(x - s, y - s * 0.2, s * 0.95, s * 0.55);
-        g.rect(x + s * 0.05, y - s * 0.2, s * 0.95, s * 0.55);
-        g.rect(x - s * 0.5, y - s * 0.75, s * 0.95, s * 0.55);
-        break;
-      case "pierre": // bloc taillé
-        g.moveTo(x - s, y + s * 0.6);
-        g.lineTo(x - s * 0.6, y - s * 0.5);
-        g.lineTo(x + s * 0.5, y - s * 0.7);
-        g.lineTo(x + s, y + s * 0.4);
-        g.closePath();
-        g.moveTo(x - s * 0.6, y - s * 0.5);
-        g.lineTo(x + s * 0.1, y + s * 0.1);
-        g.lineTo(x + s, y + s * 0.4);
-        break;
-      case "fer": // pioche
-        g.moveTo(x - s * 0.7, y + s);
-        g.lineTo(x + s * 0.4, y - s * 0.5);
-        g.moveTo(x - s * 0.5, y - s * 0.9);
-        g.quadraticCurveTo(x + s * 0.4, y - s * 0.9, x + s, y - s * 0.1);
-        break;
-      case "reliques": // œil
-        g.moveTo(x - s, y);
-        g.quadraticCurveTo(x, y - s * 0.9, x + s, y);
-        g.quadraticCurveTo(x, y + s * 0.9, x - s, y);
-        g.moveTo(x + s * 0.28, y);
-        g.arc(x, y, s * 0.28, 0, Math.PI * 2);
-        break;
-    }
-    g.stroke();
-  }
-
   draw(g: CanvasRenderingContext2D, cam: Camera, t: number, dt: number): void {
     this.update(Math.min(dt, 0.1));
+    const p = this.poids;
+    if (this.options.meteo) this.meteo.update(Math.min(dt, 0.1), p, cam.vx, cam.vy);
     g.save();
     g.beginPath();
     g.rect(cam.rx, cam.ry, cam.rw, cam.rh);
@@ -266,88 +273,105 @@ export class AnimatedMap {
       g.restore();
       return;
     }
-    g.drawImage(this.sol, 0, 0);
+    // profondeur : décalage de chaque calque selon la vitesse de la caméra (le sol traîne un peu, les nuages et
+    // les oiseaux, plus « hauts », filent davantage) ; tout revient en place à l'arrêt
+    const depth = this.options.profondeur ? 1 : 0;
+    const lag = (f: number, lim: number): [number, number] => [
+      Math.max(-lim, Math.min(lim, -cam.vx * f * depth)),
+      Math.max(-lim, Math.min(lim, -cam.vy * f * depth)),
+    ];
+    const [gx, gy] = lag(-0.01, 6);
+    const [fx, fy] = lag(0.03, 14);
+    const [vx2, vy2] = lag(0.05, 22);
+    const [bx2, by2] = lag(0.07, 28);
 
-    // eau : reflets qui scintillent et glissent doucement
+    g.save();
+    g.translate(gx, gy);
+    // sol : les deux saisons du moment, fondues
+    const order = SAISONS.filter((k) => p[k] > 0.001).sort((a, b) => p[b] - p[a]);
+    g.drawImage(this.sols.get(order[0] ?? "ete")!, 0, 0);
+    if (order[1]) {
+      g.globalAlpha = p[order[1]] / (p[order[0]] + p[order[1]]);
+      g.drawImage(this.sols.get(order[1])!, 0, 0);
+      g.globalAlpha = 1;
+    }
+
+    // eau : reflets qui scintillent et glissent doucement (presque pas sur la glace en hiver)
     const wl = this.waterLayer.getContext("2d")!;
     wl.clearRect(0, 0, MW, MH);
     for (const s of this.sparkles) {
-      const a = Math.pow(Math.max(0, Math.sin(t * s.speed + s.phase)), 6);
+      const a = Math.pow(Math.max(0, Math.sin(t * s.speed + s.phase)), 6) * (1 - p.hiver * s.ice * 0.9);
       if (a < 0.03) continue;
       wl.fillStyle = `rgba(200,220,255,${(a * 0.75).toFixed(3)})`;
-      wl.fillRect(s.x + Math.sin(t * 0.6 + s.phase) * 2, s.y, s.len, 1);
+      wl.fillRect(s.x + Math.sin(t * 0.6 + s.phase) * 2 * (1 - p.hiver * s.ice), s.y, s.len, 1);
     }
     wl.globalCompositeOperation = "destination-in";
     wl.drawImage(this.eau, 0, 0);
     wl.globalCompositeOperation = "source-over";
     g.drawImage(this.waterLayer, 0, 0);
 
-    // éclaircies : des taches de lumière qui glissent lentement sur le paysage
+    // éclaircies : des taches de lumière qui glissent lentement (moins en hiver)
     if (this.options.eclaircies) {
       g.globalCompositeOperation = "soft-light";
+      const li = 0.55 * (1 - 0.7 * p.hiver);
       for (const l of this.lights) {
         const grad = g.createRadialGradient(l.x, l.y, 0, l.x, l.y, l.r);
-        grad.addColorStop(0, "rgba(255,240,210,0.55)");
+        grad.addColorStop(0, `rgba(255,240,210,${li.toFixed(3)})`);
         grad.addColorStop(1, "rgba(255,240,210,0)");
         g.fillStyle = grad;
         g.fillRect(l.x - l.r, l.y - l.r, l.r * 2, l.r * 2);
       }
       g.globalCompositeOperation = "source-over";
     }
+    g.restore();
 
     // ombres : brouillard, voiles, oiseaux
+    const veilBoost = 1 + 0.9 * p.hiver + 0.3 * p.automne; // plus de nuages en hiver
     g.globalAlpha = 0.3;
     g.filter = "brightness(0)";
-    g.drawImage(this.fog.layer, 12, 14);
-    if (this.options.voiles) for (const v of this.veils) g.drawImage(v.sprite, v.x + 40, v.y + 50);
+    g.drawImage(this.fog.layer, 12 + fx, 14 + fy);
+    if (this.options.voiles) for (const v of this.veils) g.drawImage(v.sprite, v.x + 40 + vx2, v.y + 50 + vy2);
     g.filter = "none";
     g.globalAlpha = 1;
-    if (this.options.oiseaux) for (const b of this.birds) this.drawBird(g, b.x + 18, b.y + 26, b.size, b.flap, "rgba(10,10,20,0.25)");
+    const birds = this.options.oiseaux && p.hiver < 0.7;
+    if (birds) for (const b of this.birds) this.drawBird(g, b.x + 18 + bx2 * 0.5, b.y + 26 + by2 * 0.5, b.size, b.flap, "rgba(10,10,20,0.25)");
 
     // voiles et oiseaux, SOUS le brouillard
     if (this.options.voiles) {
       for (const v of this.veils) {
-        g.globalAlpha = v.alpha;
-        g.drawImage(v.sprite, v.x, v.y);
+        g.globalAlpha = Math.min(1, v.alpha * veilBoost);
+        g.drawImage(v.sprite, v.x + vx2, v.y + vy2);
       }
       g.globalAlpha = 1;
     }
-    if (this.options.oiseaux) for (const b of this.birds) this.drawBird(g, b.x, b.y, b.size, b.flap, "rgba(24,20,34,0.9)");
+    if (birds) for (const b of this.birds) this.drawBird(g, b.x + bx2, b.y + by2, b.size, b.flap, "rgba(24,20,34,0.9)");
 
-    // brouillard (hors carte et cases cachées)
-    g.drawImage(this.fog.layer, 0, 0);
+    // brouillard (hors carte et cases cachées), puis les frontières des cases voisines par-dessus
+    g.drawImage(this.fog.layer, fx, fy);
+    g.drawImage(this.frontLayer, fx, fy);
 
-    // sélection et pictos (taille constante à l'écran)
+    // teinte de la saison et météo (au-dessus de tout le paysage)
+    this.meteo.teinte(g, p);
+    if (this.options.meteo) this.meteo.draw(g);
+
+    // sélection et pictos (taille constante à l'écran), calés sur le sol
+    g.translate(gx, gy);
     g.drawImage(this.selLayer, 0, 0);
     const px = 1 / cam.k;
     if (this.options.pictos) {
-      g.lineWidth = 1.1 * px;
-      g.lineCap = "round";
-      g.lineJoin = "round";
       for (const f of this.fiches) {
         if (!f.ressource || this.hidden.has(f.id) || f.id === this.selected) continue;
-        g.strokeStyle = "rgba(236,232,248,0.55)";
-        this.picto(g, f.ressource, f.x, f.y, 6 * px);
+        picto(g, f.ressource, f.x, f.y, 8.5 * px);
       }
     }
     if (this.selected !== null) {
       const f = this.fiches[this.selected];
-      const r = 17 * px;
-      g.fillStyle = "rgba(20,16,32,0.82)";
-      g.strokeStyle = "rgba(255,214,120,0.95)";
-      g.lineWidth = 1.6 * px;
-      g.beginPath();
-      g.arc(f.x, f.y, r, 0, Math.PI * 2);
-      g.fill();
-      g.stroke();
-      if (f.ressource) {
-        g.strokeStyle = "rgba(255,240,210,1)";
-        g.lineWidth = 1.6 * px;
-        this.picto(g, f.ressource, f.x, f.y, 10 * px);
-      }
+      const r = 20 * px;
+      pictoCercle(g, f.ressource, f.x, f.y, r, px);
       const label = `${tr(BIOME_NOM[f.biome])} · ${tr(f.ressource ? RESSOURCE_NOM[f.ressource] : RIEN)}`;
       g.font = `${13 * px}px Georgia, serif`;
       g.textAlign = "center";
+      g.textBaseline = "alphabetic";
       const w = g.measureText(label).width + 16 * px;
       g.fillStyle = "rgba(20,16,32,0.82)";
       g.fillRect(f.x - w / 2, f.y + r + 5 * px, w, 20 * px);

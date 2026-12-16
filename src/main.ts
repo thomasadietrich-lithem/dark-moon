@@ -1,6 +1,7 @@
 /**
  * Point d'entrée de la démo : logo du studio au démarrage, puis la carte animée (prototype visuel) avec le zoom,
- * la sélection d'une zone et, hors version publique, le ruban d'outils de l'atelier.
+ * la sélection d'une zone, le temps qui passe (saisons, frise des mois et des pleines lunes) et, hors version
+ * publique, le ruban d'outils de l'atelier.
  * Format paysage, canevas plafonné à une densité de 2 (leçon de Cave Roller, socle §6).
  */
 import { newGame, type Game } from "./core/game";
@@ -8,6 +9,8 @@ import { setLang } from "./i18n/i18n";
 import { AnimatedMap } from "./render/carte";
 import { Camera } from "./ui/camera";
 import { Atelier } from "./ui/atelier";
+import { Horloge, poids } from "./core/calendrier";
+import { drawFrise } from "./render/frise";
 
 declare const __STUDIO__: string;
 declare const __PUBLIC__: boolean;
@@ -23,6 +26,7 @@ const startedAt = performance.now();
 if (navigator.language && !navigator.language.startsWith("fr")) setLang("en");
 
 const map = new AnimatedMap();
+const horloge = new Horloge();
 let atelier: Atelier | null = null;
 const cam = new Camera(canvas, (mx, my) => {
   if (phase !== "carte") return;
@@ -67,7 +71,11 @@ function draw(): void {
     cam.ry = (h - mh) / 2;
     cam.rw = mw;
     cam.rh = mh;
+    cam.update(Math.min(dt, 0.1));
+    horloge.avance(Math.min(dt, 0.1));
+    map.poids = poids(horloge.jour);
     map.draw(ctx, cam, t, dt);
+    drawFrise(ctx, horloge.jour, cam.rx + cam.rw - 10, cam.ry + 10, Math.min(1.3, Math.max(0.75, cam.rw / 1100)));
   }
   requestAnimationFrame(draw);
 }
@@ -75,7 +83,7 @@ function draw(): void {
 function startMap(): void {
   if (phase === "carte") return;
   phase = "carte";
-  if (!__PUBLIC__) atelier = new Atelier(map, cam);
+  if (!__PUBLIC__) atelier = new Atelier(map, cam, horloge);
 }
 
 canvas.addEventListener("pointerdown", () => {
@@ -93,4 +101,5 @@ requestAnimationFrame(draw);
   },
   map: () => map,
   camera: () => cam,
+  horloge: () => horloge,
 };

@@ -17,8 +17,9 @@ if (process.argv.includes("--tests")) {
     define: {
       __STUDIO__: JSON.stringify(studio),
       __PUBLIC__: process.argv.includes("--public") ? "true" : "false",
-      // Calques de la carte (art/carte_v9.py) : sol, eau, régions, texture et bruit des nuages, fiches des régions.
-      __SOL__: JSON.stringify(uri("art/export/carte_sol.webp", "image/webp")),
+      // Calques de la carte (art/carte_v10.py) : un sol par saison, eau, glace, régions, nuages, fiches des régions.
+      __SOLS__: JSON.stringify(Object.fromEntries(["printemps", "ete", "automne", "hiver"].map((k) => [k, uri(`art/export/carte_sol_${k}.webp`, "image/webp")]))),
+      __GLACE__: JSON.stringify(uri("art/export/carte_glace.png", "image/png")),
       __EAU__: JSON.stringify(uri("art/export/carte_eau.png", "image/png")),
       __REGIONS__: JSON.stringify(uri("art/export/regions.png", "image/png")),
       __NUAGES_TEX__: JSON.stringify(uri("art/export/nuages_texture.webp", "image/webp")),

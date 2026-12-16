@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 0.0.5 — 2026-12-16
+
+- Carte v10 : la case sans ressource devient une catégorie à part, la friche ; chaque autre biome a toujours sa ressource ; landes maudites sans ressource.
+- Argilières redessinées (carrière à gradins, flaque au fond, déblais, chemin) ; fer redessiné (roches de minerai, sol rouillé, coulures sur la falaise).
+- Plateaux sur un seul étage, avec une ou deux rampes et un sentier (pas d'effet mur).
+- Quatre saisons (printemps, été, automne, hiver) qui se fondent l'une dans l'autre : couleurs, feuillages, neige, lacs gelés sauf aux bords, fleurs ; teinte de l'écran ; feuilles, neige et pétales qui tombent.
+- Frise du temps en haut à droite : mois, saisons, pleines lunes, jour en cours et lune du jour.
+- Pictos redessinés (silhouettes pleines) ; à la sélection, le même picto, plus grand, dans un cercle.
+- Zoom amorti, élan au lâcher ; effet de profondeur des calques selon la vitesse de la caméra.
+- On n'explore qu'une case voisine d'une case découverte ; seules ces voisines montrent leurs frontières sous le nuage.
+- Atelier rangé en groupes (Carte, Temps, Saison, Affichage, Vue).
+
 ## 0.0.1 — 2026-12-15
 - Démarrage : écran du studio, puis écran vide « Dark Moon ». Français et anglais.
 
