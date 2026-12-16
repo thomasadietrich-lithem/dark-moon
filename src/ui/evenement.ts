@@ -103,11 +103,7 @@ export class FenetreEvenement {
       c.className = "col cout";
       let ok = true;
       const cles = Object.keys(cout);
-      if (!cles.length) {
-        const g = document.createElement("em");
-        g.textContent = tr("gratuit");
-        c.appendChild(g);
-      }
+      // gratuit : la case reste vide (Thomas, 2026-12-16 soir)
       for (const k of cles) {
         const stock = STOCK_DE[k] ?? k;
         const assez = (st[stock] ?? 0) >= cout[k];

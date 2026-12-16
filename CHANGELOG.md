@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.25 — 2026-12-16
+
+- Le mot PAUSE est plus étroit et ne déborde plus sur le widget d'à côté.
+- Une option gratuite laisse la colonne Coût vide.
+
 ## 0.0.24 — 2026-12-16
 
 - Champs, élevage, pêche et scierie ne coûtent que de l'or (I : 25, II : 55, III : 100), dans l'arbre comme sur la carte.

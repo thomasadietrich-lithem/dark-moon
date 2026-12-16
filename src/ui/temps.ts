@@ -69,7 +69,7 @@ export class CommandesTemps {
     this.root.classList.toggle("v3", !this.horloge.enPause && k >= 3);
     this.root.style.setProperty("--d", `${(1.2 / k).toFixed(2)}s`);
     this.fast.innerHTML = this.horloge.enPause
-      ? `<span class="vx">${tr("PAUSE")}</span>`
+      ? `<span class="vx" style="font-size:.78em;letter-spacing:0">${tr("PAUSE")}</span>`
       : `<span class="chev"><i>›</i><i>›</i><i>›</i></span><span class="vx">×${k}</span>`;
   }
 }
