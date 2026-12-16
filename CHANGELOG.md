@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.0.11 — 2026-12-16
+
+- Jauge de Peur en haut, avec un visage inspiré du Cri de Munch.
+- Influence : titre, sans cadre ni pourcentages, panneau « ! » blanc à 60 %, rouge à 85 %, pointillés aux deux seuils.
+- Explorer : 15 jours, durée non affichée ; « Explorer » sur la case au lieu de « Terre inconnue ».
+- Revendiquer : 5 jours.
+- Citadelle posée dès le départ (niveau 1, rapporte de l'or) ; son menu propose « Améliorer la citadelle ».
+- Jauge de chantier sans pulsation ; frontières plus épaisses (territoire, sélection, statuts, voisines).
+
 ## 0.0.10 — 2026-12-16
 
 - Partie en 3 années (~20 min à ×1), lunes de sang 1, 2 puis 4.

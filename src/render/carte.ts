@@ -251,14 +251,14 @@ export class AnimatedMap {
     const set = new Set(ids.map((i) => i + 1));
     for (let i = 0; i < MW * MH; i++) if (set.has(this.ids[i])) img.data[i * 4 + 3] = 255;
     mg.putImageData(img, 0, 0);
-    g.filter = "blur(5px)";
+    g.filter = "blur(6px)";
     g.drawImage(m, 0, 0);
     g.filter = "none";
     const d = g.getImageData(0, 0, MW, MH);
     const [r, gg, b] = STATUT_COULEUR.possede;
     for (let i = 0; i < MW * MH; i++) {
       const v = d.data[i * 4 + 3] / 255;
-      const bord = Math.max(0, 1 - Math.abs(v - 0.5) / 0.16);
+      const bord = Math.max(0, 1 - Math.abs(v - 0.5) / 0.27);
       const dedans = v > 0.5 ? Math.max(0, 0.35 - (v - 0.5) * 0.7) : 0;
       const a = Math.min(1, bord * 0.95 + dedans);
       d.data[i * 4] = r; d.data[i * 4 + 1] = gg; d.data[i * 4 + 2] = b; d.data[i * 4 + 3] = Math.round(a * 255);
@@ -340,10 +340,10 @@ export class AnimatedMap {
     for (let i = 0; i < w * h; i++) {
       const d = dist[i];
       if (d > R) continue;
-      const a = d <= 2 ? 1 : Math.pow(1 - (d - 2) / (R - 2), 2.2) * 0.45;
+      const a = d <= 3.2 ? 1 : Math.pow(1 - (d - 3.2) / (R - 3.2), 2.2) * 0.45;
       img.data[i * 4] = 255;
-      img.data[i * 4 + 1] = d <= 2 ? 230 : 214;
-      img.data[i * 4 + 2] = d <= 2 ? 160 : 120;
+      img.data[i * 4 + 1] = d <= 3.2 ? 230 : 214;
+      img.data[i * 4 + 2] = d <= 3.2 ? 160 : 120;
       img.data[i * 4 + 3] = Math.round(a * 255);
     }
     g.putImageData(img, x0, y0);
@@ -378,9 +378,9 @@ export class AnimatedMap {
           }
           continue;
         }
-        let a = d <= 1.5 ? 0.95 : Math.pow(1 - d / R, 2) * 0.5;
+        let a = d <= 2.8 ? 0.95 : Math.pow(1 - d / R, 2) * 0.5;
         if (st === "corrompu") a = Math.max(a, 0.1);
-        if (enCours && d <= 2.5) {
+        if (enCours && d <= 3.8) {
           const px = (i % w) + x0, py = Math.floor(i / w) + y0;
           const ang = Math.atan2(py - f.y, px - f.x);
           a *= 0.5 + 0.5 * Math.sin(ang * 18 - (ph * Math.PI) / 2) > 0.45 ? 1 : 0.15;
@@ -689,7 +689,7 @@ export class AnimatedMap {
       // sans cercle : le picto agrandi, en blanc plein ; une case sans ressource montre un sac barré
       const bat = this.batiments.get(f.id);
       picto(g, this.hidden.has(f.id) ? "boussole" : (bat?.picto ?? f.ressource ?? "aucune"), f.x, f.y, r * 0.8, ALPHA_CHOISI);
-      const label = this.hidden.has(f.id) ? tr("Terre inconnue") : bat?.picto === "citadelle" ? tr("Citadelle") : f.ressource ? `${tr(BIOME_NOM[f.biome])} · ${tr(RESSOURCE_NOM[f.ressource])}` : tr(BIOME_NOM[f.biome]);
+      const label = this.hidden.has(f.id) ? tr("Explorer") : bat?.picto === "citadelle" ? tr("Citadelle") : f.ressource ? `${tr(BIOME_NOM[f.biome])} · ${tr(RESSOURCE_NOM[f.ressource])}` : tr(BIOME_NOM[f.biome]);
       g.font = `${13 * px}px Georgia, serif`;
       g.textAlign = "center";
       g.textBaseline = "alphabetic";

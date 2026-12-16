@@ -7,7 +7,7 @@ import type { Chantier } from "../core/jeu";
 import { picto } from "./pictos";
 import { duree } from "../ui/radial";
 
-export function dessinerJauge(g: CanvasRenderingContext2D, c: Chantier, kind: string, x: number, y: number, p: number, jour: number, t: number): void {
+export function dessinerJauge(g: CanvasRenderingContext2D, c: Chantier, kind: string, x: number, y: number, p: number, jour: number, _t: number): void {
   const r = 21;
   g.save();
   g.beginPath();
@@ -28,10 +28,12 @@ export function dessinerJauge(g: CanvasRenderingContext2D, c: Chantier, kind: st
   // petite lueur qui court au bout de l'arc
   const a = -Math.PI / 2 + Math.PI * 2 * p;
   g.beginPath();
-  g.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, 3 + Math.sin(t * 6), 0, Math.PI * 2);
+  g.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, 3, 0, Math.PI * 2);
   g.fillStyle = coul;
   g.fill();
   picto(g, kind, x, y, 11, 1);
+  // exploration : la durée n'est pas affichée (Thomas, 2026-12-16)
+  if (c.type === "decouverte") return g.restore();
   const reste = Math.max(0, c.debut + c.duree - jour);
   g.font = "11px Georgia, serif";
   g.textAlign = "center";

@@ -7,8 +7,8 @@ export type Stock = "or" | "nourriture" | "bois" | "argile" | "pierre" | "fer";
 export const STOCKS: Stock[] = ["or", "nourriture", "bois", "argile", "pierre", "fer"];
 export type Prix = Partial<Record<Stock, number>>;
 
-export const DUREE_DECOUVERTE = 90;
-export const DUREE_PRISE = 30;
+export const DUREE_DECOUVERTE = 15;
+export const DUREE_PRISE = 5;
 export const dureeNiveau = (n: number): number => 30 * n;
 export const PRIX_DECOUVERTE: Prix = { nourriture: 10 };
 export const PRIX_PRISE: Prix = { or: 20 };

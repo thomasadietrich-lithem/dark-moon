@@ -7,7 +7,7 @@ import { tr } from "../i18n/i18n";
 import { picto } from "../render/pictos";
 import { STOCKS, type Prix, type Stock } from "../data/batiments";
 
-export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void }
+export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean }
 
 const NOM_STOCK: Record<Stock, string> = { or: "Or", nourriture: "Nourriture", bois: "Bois", argile: "Argile", pierre: "Pierre", fer: "Fer" };
 
@@ -106,7 +106,7 @@ export class MenuCirculaire {
     const h = document.createElement("h3");
     h.textContent = c.nom;
     const d = document.createElement("small");
-    d.textContent = `${c.detail} · ${duree(c.duree)}`;
+    d.textContent = c.sansDuree ? c.detail : `${c.detail} · ${duree(c.duree)}`;
     const px = document.createElement("div");
     px.className = "px";
     const st = this.stocks();

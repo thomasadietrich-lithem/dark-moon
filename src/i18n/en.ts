@@ -175,4 +175,8 @@ export const EN: Record<string, string> = {
   "Ouvre l'Âge IV et le fer.": "Opens Age IV and iron.",
   "Passage à l'Âge V : la capitale": "Into Age V: the capital",
   "Frappe l'or de la capitale.": "Mints the capital's gold.",
+  "Améliorer la citadelle": "Upgrade the citadel",
+  "Améliorer": "Upgrade",
+  "Peur": "Fear",
+  "Influence": "Influence",
 };

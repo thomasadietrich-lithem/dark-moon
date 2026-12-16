@@ -93,14 +93,19 @@ test("3 années durent environ 20 minutes à ×1", () => {
   assert.ok(t > 18 * 60 && t < 22 * 60, `${(t / 60).toFixed(1)} min`);
 });
 
-test("chantiers : découverte en 3 mois, construction niveau 2 en 2 mois, production mensuelle", async () => {
+test("chantiers : découverte en 15 jours, revendiquer en 5 jours, construction niveau 2 en 2 mois, production mensuelle", async () => {
   const { Jeu } = await import("../src/core/jeu");
-  const { DUREE_DECOUVERTE, dureeNiveau, prixNiveau } = await import("../src/data/batiments");
+  const { DUREE_DECOUVERTE, DUREE_PRISE, dureeNiveau, prixNiveau } = await import("../src/data/batiments");
   const j = new Jeu();
   assert.ok(j.lancer({ tuile: 3, type: "decouverte", debut: 0, duree: DUREE_DECOUVERTE }, {}));
   assert.ok(!j.lancer({ tuile: 3, type: "decouverte", debut: 0, duree: DUREE_DECOUVERTE }, {}));
-  assert.equal(j.avance(89).length, 0);
-  assert.equal(j.avance(90).length, 1);
+  assert.equal(DUREE_DECOUVERTE, 15);
+  assert.equal(DUREE_PRISE, 5);
+  assert.equal(j.avance(14).length, 0);
+  assert.equal(j.avance(15).length, 1);
+  const p0 = j.peur;
+  j.avance(90);
+  assert.ok(j.peur > p0, "la peur monte chaque mois");
   assert.equal(dureeNiveau(2), 60);
   const or0 = j.stocks.or;
   assert.ok(!j.peutPayer({ or: or0 + 1 }));

@@ -68,7 +68,7 @@ function choixPour(id: number): Choix[] {
   const jour = horloge.jour;
   if (map.hidden.has(id)) {
     if (!map.explorable(id)) return [];
-    return [{ picto: "boussole", nom: tr("Explorer"), detail: tr("Terre inconnue"), duree: DUREE_DECOUVERTE, prix: PRIX_DECOUVERTE, valider: () => jeu.lancer({ tuile: id, type: "decouverte", debut: jour, duree: DUREE_DECOUVERTE }, PRIX_DECOUVERTE) }];
+    return [{ picto: "boussole", nom: tr("Explorer"), detail: tr("Case voisine"), sansDuree: true, duree: DUREE_DECOUVERTE, prix: PRIX_DECOUVERTE, valider: () => jeu.lancer({ tuile: id, type: "decouverte", debut: jour, duree: DUREE_DECOUVERTE }, PRIX_DECOUVERTE) }];
   }
   const st = map.statuts.get(id);
   if (st === "possede") {
@@ -78,7 +78,7 @@ function choixPour(id: number): Choix[] {
     const n = niv + 1;
     const construire = (bat: { id: string; nom: string; picto: string; produit: import("./data/batiments").Stock | null }): Choix => ({
       picto: bat.picto,
-      nom: tr(bat.nom),
+      nom: bat.id === CITADELLE.id ? tr("Améliorer la citadelle") : n > 1 ? `${tr("Améliorer")} : ${tr(bat.nom)}` : tr(bat.nom),
       detail: `${tr("Niveau")} ${n}`,
       duree: dureeNiveau(n),
       prix: prixNiveau(n),
@@ -183,6 +183,7 @@ function draw(): void {
     finirChantiers();
     if (map.ready && !centreAuDepart) {
       centreAuDepart = true;
+      poserCitadelle();
       centrer();
     }
     map.poids = poids(horloge.jour);
@@ -191,10 +192,11 @@ function draw(): void {
     map.draw(ctx, cam, t, dt);
     ambiance.draw(ctx, cam.rx, cam.ry, cam.rw, cam.rh, map.nuit, map.sang, t, Math.min(dt, 0.1));
     // bandeau : tient en largeur (lune 168 + 2 boutons + temps 52 + frise 300 + roue, et les écarts)
-    const fs = Math.min(1.3, Math.max(0.55, (cam.rw - 20) / 940));
+    const fs = Math.min(1.3, Math.max(0.5, (cam.rw - 20) / 1150));
     if (bandeau) {
       bandeau.place(cam.rx, cam.ry, cam.rw, fs);
       bandeau.draw(horloge.jour, map.nuit);
+      bandeau.majPeur(jeu.peur);
     }
     if (factions) {
       factions.place(cam.rx + cam.rw - 10, cam.ry + 10 + Math.round(62 * fs) + 8, fs);
@@ -221,12 +223,18 @@ function centrer(): void {
   cam.focus((z.x0 + z.x1) / 2, (z.y0 + z.y1) / 2 - (h * 0.1), zoom);
 }
 
+/** La citadelle est posée dès le début de la partie (niveau 1, elle rapporte de l'or). */
+function poserCitadelle(): void {
+  if (map.citadelle >= 0) jeu.batiments.set(map.citadelle, { id: CITADELLE.id, niveau: 1, produit: "or" });
+}
+
 /** Nouvelle partie : jour 165 de l'année 1, citadelle et deux cases découvertes, centrage sur la citadelle. */
 function nouvellePartie(): void {
   jeu = new Jeu();
   horloge.jour = 165;
   dernierJour = horloge.jour;
   map.reinitialiser();
+  poserCitadelle();
   radial?.fermer();
   centrer();
 }
@@ -266,4 +274,5 @@ requestAnimationFrame(draw);
   menu: () => menu,
   arbre: () => arbre,
   centrer,
+  jeu: () => jeu,
 };

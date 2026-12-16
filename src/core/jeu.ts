@@ -14,6 +14,8 @@ export interface Chantier { tuile: number; type: TypeChantier; debut: number; du
 export class Jeu {
   stocks: Record<Stock, number> = { or: 60, nourriture: 40, bois: 30, argile: 10, pierre: 0, fer: 0 };
   influence: Record<Faction, number> = { aristocrates: 30, miliciens: 22, clerge: 38 };
+  /** Peur (0 à 100) : monte doucement chaque mois (valeurs d'exemple). */
+  peur = 8;
   chantiers: Chantier[] = [];
   /** Bâtiment et niveau de chaque case possédée qui en a un. */
   batiments = new Map<number, { id: string; niveau: number; produit: Stock | null }>();
@@ -61,6 +63,7 @@ export class Jeu {
       for (let m = this.dernierMois; m < mois; m++) {
         for (const b of this.batiments.values()) if (b.produit) this.stocks[b.produit] += 6 * b.niveau;
         this.stocks.or += 5;
+        this.peur = Math.min(100, this.peur + 1.5);
       }
       this.dernierMois = mois;
     } else if (mois < this.dernierMois) this.dernierMois = mois;

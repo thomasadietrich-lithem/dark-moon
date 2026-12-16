@@ -70,7 +70,7 @@ export class FogFx {
         const v = ids[i];
         if (!frontIds.has(v)) continue;
         if ((x + y) % 14 > 8) continue;
-        if (ids[i - 1] !== v || ids[i + 1] !== v || ids[i - MW] !== v || ids[i + MW] !== v) {
+        if (ids[i - 1] !== v || ids[i + 1] !== v || ids[i - MW] !== v || ids[i + MW] !== v || (x > 1 && ids[i - 2] !== v) || (x < MW - 2 && ids[i + 2] !== v) || (y > 1 && ids[i - 2 * MW] !== v) || (y < MH - 2 && ids[i + 2 * MW] !== v)) {
           li.data[i * 4] = 240;
           li.data[i * 4 + 1] = 236;
           li.data[i * 4 + 2] = 255;
@@ -80,7 +80,7 @@ export class FogFx {
     }
     rg.putImageData(li, 0, 0);
     lg.filter = "blur(0.8px)";
-    lg.globalAlpha = 0.55;
+    lg.globalAlpha = 0.7;
     lg.drawImage(raw, 0, 0);
     lg.globalAlpha = 1;
     lg.filter = "none";
