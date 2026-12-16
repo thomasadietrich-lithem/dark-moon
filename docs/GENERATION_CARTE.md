@@ -1,6 +1,6 @@
 # DARK MOON — règles de génération de la carte
 
-> Révision 13 · 2026-12-16 · tenu par la conversation « build ». Une ligne par règle, avec les mots de Thomas.
+> Révision 14 · 2026-12-16 · tenu par la conversation « build ». Une ligne par règle, avec les mots de Thomas.
 > Script de référence : `art/carte_v12.py <découverte> <relief> <graine> <saison>` (il exporte un sol 2560 × 1440 par saison et les calques eau / glace / nuages / régions en 1280 × 720 pour la démo animée) du dépôt (les versions précédentes sont gardées).
 > Statuts : DÉCIDÉ · PROPOSÉ · REFUSÉ · À VALIDER.
 
@@ -111,3 +111,6 @@
 | Territoire | PROPOSÉ (0.0.11) | Une seule frontière autour de toutes les cases possédées, lissée, sans angles brusques ; épaissie encore en 0.0.11 (« Épaissis les frontières »), comme la sélection, les statuts et les voisines explorables. Une case cachée sélectionnée affiche « Explorer », plus « Terre inconnue ». |
 | Citadelle et départ | PROPOSÉ (0.0.10) | Citadelle sur la case visible la plus centrale (ni lac ni landes), plus ses 2 voisines les plus proches : 3 cases découvertes au départ. |
 | Révélation | PROPOSÉ (0.0.10) | « Au moment de découvrir une tuile, le picto ressource apparaît à la fin » : fondu 0,6 s après le recul du brouillard. |
+| Liaisons par la terre | DÉCIDÉ (0.0.12) | Deux cases voisines sont reliées si au moins 4 points de leur frontière sont hors de l'eau, ou si un pont de route les relie (`art/export/ponts.json`, sorti par `carte_v15.py`). On n'explore et ne revendique que par ces liaisons. |
+| Recul du brouillard | DÉCIDÉ (0.0.12) | « Le brouillard se retire en direction de l'inconnu » : le cercle part du côté des cases connues. |
+| Annexion | DÉCIDÉ (0.0.12) | La frontière s'avance dans la case annexée depuis le territoire, puis se raccorde à la nouvelle. |
