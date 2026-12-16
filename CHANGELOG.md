@@ -3,7 +3,7 @@
 ## 0.0.17 — 2026-12-16
 
 - Explorer coûte de l'or (15, chiffre d'exemple) au lieu de nourriture.
-- Une seule exploration à la fois : la bulle d'une autre case l'indique et le bouton est grisé.
+- Une seule exploration à la fois : sur une autre case, le titre et le prix de la bulle sont grisés (sans phrase).
 - Nouvel objectif : il apparaît en grand au centre, puis glisse à sa place en bas à gauche.
 - Atelier : 16 nouvelles pistes de picto Peur (R à AG) en plus des anciennes.
 - Pictos en couleur dans le bandeau des ressources (fil assets) ; la carte garde les pictos blancs Verre.

@@ -37,7 +37,7 @@ export class MenuCirculaire {
   constructor(private stocks: () => Record<Stock, number>) {
     const css = document.createElement("style");
     css.textContent = `
-      .rad .fi .bloque{display:block;font-size:12px;color:#f0b49a;opacity:.9;margin-top:4px;max-width:150px;white-space:normal;text-align:center;line-height:1.25}
+      .rad .fi.gris button,.rad .fi.gris .px{opacity:.4!important;filter:grayscale(1)}
       .rad{position:fixed;inset:0;z-index:15;display:none;font-family:Georgia,serif;color:#f2ecdc}
       .rad.on{display:block}
       .rad .roue{position:absolute;box-sizing:border-box;border-radius:50%;pointer-events:none;border-style:solid;border-color:rgba(18,14,30,.42);box-shadow:0 0 0 1px rgba(255,214,120,.28),inset 0 0 0 1px rgba(255,214,120,.28),0 4px 18px rgba(0,0,0,.35);transform:translate(-50%,-50%) scale(.55) rotate(-40deg);opacity:0;transition:transform .32s cubic-bezier(.2,1.3,.4,1),opacity .25s}
@@ -163,12 +163,10 @@ export class MenuCirculaire {
       this.fermer();
     };
     f.append(b, px.el);
-    // raison du refus sous le prix (ex. une seule exploration à la fois, Thomas 2026-12-16)
+    // bloqué (ex. une seule exploration à la fois) : titre et prix grisés, sans phrase (Thomas, 2026-12-16)
     if (c.bloque) {
-      const r = document.createElement("small");
-      r.className = "bloque";
-      r.textContent = c.bloque;
-      f.appendChild(r);
+      f.classList.add("gris");
+      f.title = c.bloque;
     }
     f.style.left = `${sx}px`;
     f.style.top = `${sy - 26}px`;
