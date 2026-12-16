@@ -287,22 +287,22 @@ export class Bandeau {
   }
 
   /** Panneau de défense : les escouades (1 à l'âge I, 2 à l'âge II, 3 à l'âge III), rang donné par la recherche. */
-  ouvrirDefense(age: number, rang: number): void {
+  ouvrirDefense(age: number, rang: number, construites = 0): void {
     const b = this.boite("Défense", this.cote.querySelector<HTMLElement>(".bq") ?? undefined);
     const un = document.createElement("div");
     un.className = "un";
     const dispo = ESCOUADES_PAR_AGE[age] ?? 3;
     for (let i = 0; i < 3; i++) {
       const d = document.createElement("div");
-      d.className = i < dispo ? "" : "non";
+      d.className = i < construites ? "" : "non";
       d.innerHTML = SVG.bouclier;
       const n = document.createElement("span");
-      n.textContent = i < dispo ? `${tr("Escouade")} ${i + 1} · ${tr(RANGS[Math.min(2, rang)])}` : `${tr("Âge")} ${["I", "II", "III"][i]}`;
+      n.textContent = i < construites ? `${tr("Escouade")} ${i + 1} · ${tr(RANGS[Math.min(2, rang)])}` : i < dispo ? tr("À construire à la citadelle") : `${tr("Âge")} ${["I", "II", "III"][i]}`;
       d.appendChild(n);
       un.appendChild(d);
     }
     const p = document.createElement("p");
-    p.textContent = tr("Une escouade de plus à chaque âge (jusqu'à trois). La recherche Militaire les améliore toutes.");
+    p.textContent = tr("Une escouade de plus à chaque âge (jusqu'à trois), à construire à la citadelle. La recherche Militaire les améliore toutes. Touchez une escouade, puis une case : elle y marche.");
     b.append(un, p);
   }
 

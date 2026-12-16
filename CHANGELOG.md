@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.15 — 2026-12-16
+
+- Escouades sur la carte : construites une par une à la citadelle (même prix, maximum 1, 2 puis 3 selon l'âge), dessinées avec un grand porte-étendard ; 6, 10 puis 15 hommes selon la recherche Militaire I à III.
+- Toucher une escouade, puis une case découverte : elle y marche (chemin en pointillés).
+- Atelier : boutons Âge I à III et Militaire I à III pour essayer.
+
 ## 0.0.14 — 2026-12-16
 
 - Plus d’enclos ni de vaches peints sur la carte : ils viendront du bâtiment Élevage.

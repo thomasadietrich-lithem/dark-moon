@@ -20,7 +20,9 @@ import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu } from "./core/jeu";
 import { WidgetObjectif } from "./ui/objectif";
 import { dessinerJauge } from "./render/jauges";
-import { ESCOUADES_PAR_AGE } from "./data/batiments";
+import { DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS } from "./data/batiments";
+import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
+import type { Escouade } from "./core/jeu";
 import { BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixNiveau, AGE_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr } from "./i18n/i18n";
 import { MW, MH } from "./ui/camera";
@@ -60,6 +62,7 @@ function pictoChantier(id: number): string {
   if (!c) return "boussole";
   if (c.type === "decouverte") return "boussole";
   if (c.type === "prise") return "drapeau";
+  if (c.type === "escouade") return "escouade";
   if (c.batiment === MAISONS.id) return MAISONS.picto;
   return map.fiches[id].ressource ?? "maison";
 }
@@ -81,6 +84,79 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
       jeu.lancer({ tuile: id, type: "construction", debut: horloge.jour, duree: dureeNiveau(n), batiment: bat.id, niveau: n }, prixNiveau(n));
     },
   };
+}
+
+/**
+ * Construire une escouade depuis la citadelle (Thomas, 2026-12-16) : une par une, toutes au même prix ; l'âge fixe le
+ * nombre maximum (1, 2 puis 3). Le rang vient de la recherche Militaire et vaut pour toutes.
+ */
+function choixEscouade(id: number): Choix | null {
+  const n = jeu.escouadesPrevues();
+  const max = jeu.maxEscouades();
+  if (n >= max) return null;
+  rangDuPicto(rangDe(jeu.rangMilitaire));
+  return {
+    picto: "escouade",
+    nom: `${tr("Escouade")} ${n + 1} / ${max}`,
+    detail: tr(RANGS[Math.min(2, jeu.rangMilitaire)]),
+    duree: DUREE_ESCOUADE,
+    prix: PRIX_ESCOUADE,
+    valider: () => jeu.lancer({ tuile: id, type: "escouade", debut: horloge.jour, duree: DUREE_ESCOUADE }, PRIX_ESCOUADE),
+  };
+}
+
+/** Escouade choisie (on l'a touchée) : la prochaine case touchée devient sa destination. */
+let escouadeChoisie: number | null = null;
+
+/** Place d'une escouade arrêtée sur sa case : à droite du picto, les suivantes en file. */
+function placeSur(tuile: number, rangSurCase: number): [number, number] {
+  const f = map.fiches[tuile];
+  const d = tuile === map.citadelle ? 30 : 22;
+  const places: [number, number][] = [[d, 16], [-d - 40, 16], [-6, 52]];
+  const [dx, dy] = places[rangSurCase % 3];
+  return [f.x + dx + Math.floor(rangSurCase / 3) * 20, f.y + dy];
+}
+
+/** Position de chaque escouade (pied du porte-étendard) : sur sa case, ou sur le chemin de sa marche. */
+function positions(): Map<number, { x: number; y: number; vers?: [number, number] }> {
+  const parCase = new Map<number, number>();
+  const out = new Map<number, { x: number; y: number; vers?: [number, number] }>();
+  const rang = (tuile: number) => {
+    const k = parCase.get(tuile) ?? 0;
+    parCase.set(tuile, k + 1);
+    return k;
+  };
+  for (const e of jeu.escouades) {
+    const [x0, y0] = placeSur(e.tuile, rang(e.tuile));
+    if (e.vers === undefined || e.depart === undefined || e.arrivee === undefined) {
+      out.set(e.id, { x: x0, y: y0 });
+      continue;
+    }
+    const [x1, y1] = placeSur(e.vers, 0);
+    const p = Math.min(1, Math.max(0, (horloge.jour - e.depart) / (e.arrivee - e.depart)));
+    const q = p * p * (3 - 2 * p);
+    out.set(e.id, { x: x0 + (x1 - x0) * q, y: y0 + (y1 - y0) * q, vers: [x1, y1] });
+  }
+  return out;
+}
+
+/** Escouade sous le doigt (coordonnées de carte), la plus au sud d'abord. */
+function escouadeA(mx: number, my: number): Escouade | null {
+  const pos = positions();
+  const r = rangDe(jeu.rangMilitaire);
+  let best: Escouade | null = null;
+  let by = -Infinity;
+  for (const e of jeu.escouades) {
+    const p = pos.get(e.id);
+    if (!p) continue;
+    const b = boiteEscouade(r, p.x, p.y);
+    const pad = 6 / cam.k;
+    if (mx >= b.x0 - pad && mx <= b.x1 + pad && my >= b.y0 - pad && my <= b.y1 + pad && p.y > by) {
+      best = e;
+      by = p.y;
+    }
+  }
+  return best;
 }
 
 /** Explorer une case inconnue voisine. */
@@ -105,7 +181,11 @@ function choixRevendiquer(id: number): Choix {
 function choixPour(id: number): Choix[] {
   if (jeu.chantierSur(id) || map.statuts.get(id) !== "possede") return [];
   const f = map.fiches[id];
-  if (id === map.citadelle) return BATIMENTS_CITADELLE.map((b) => construire(id, b, jeu.base[b.id] ?? 0)).filter((c): c is Choix => !!c);
+  if (id === map.citadelle) {
+    const ch = BATIMENTS_CITADELLE.map((b) => construire(id, b, jeu.base[b.id] ?? 0)).filter((c): c is Choix => !!c);
+    const e = choixEscouade(id);
+    return e ? [...ch, e] : ch;
+  }
   const bat = f.ressource ? BATIMENT_RESSOURCE[f.ressource] : undefined;
   const c = bat ? construire(id, bat, jeu.batiments.get(id)?.niveau ?? 0) : null;
   return c ? [c] : [];
@@ -116,7 +196,24 @@ function choixPour(id: number): Choix[] {
  * territoire : de revendiquer ; case possédée : le menu circulaire. Les cases inconnues lointaines ne réagissent pas.
  */
 function jeuTap(mx: number, my: number): void {
+  // escouades (Thomas, 2026-12-16) : on touche l'escouade, puis une case découverte ; elle y marche
+  const esc = escouadeA(mx, my);
+  if (esc) {
+    escouadeChoisie = escouadeChoisie === esc.id ? null : esc.id;
+    radial?.fermer();
+    return map.select(null);
+  }
   const id = map.regionAt(mx, my);
+  if (escouadeChoisie !== null) {
+    const e = jeu.escouades.find((x) => x.id === escouadeChoisie);
+    escouadeChoisie = null;
+    if (e && id !== null && !map.hidden.has(id) && e.vers === undefined) {
+      const a = map.fiches[e.tuile];
+      const b = map.fiches[id];
+      jeu.envoyer(e.id, id, horloge.jour, Math.hypot(b.x - a.x, b.y - a.y));
+    }
+    return map.select(null);
+  }
   if (id === null) return map.select(null);
   // toucher à nouveau la case choisie, le vide ou une case lointaine : rien n'est sélectionné (Thomas, 2026-12-16)
   if ((map.hidden.has(id) && !map.explorable(id)) || map.selected === id) return map.select(null);
@@ -196,6 +293,9 @@ function draw(): void {
     const nuitSang = map.sang && map.nuit > 0.5;
     if (nuitSang && !dejaSang) jeu.subir("luneDeSang");
     dejaSang = nuitSang;
+    const pos = positions();
+    const rg = rangDe(jeu.rangMilitaire);
+    map.troupes = jeu.escouades.map((e) => ({ ...pos.get(e.id)!, rang: rg, choisie: e.id === escouadeChoisie, decalage: e.id * 1.7 }));
     map.draw(ctx, cam, t, dt);
     ambiance.draw(ctx, cam.rx, cam.ry, cam.rw, cam.rh, map.nuit, map.sang, t, Math.min(dt, 0.1));
     // bandeau : tient en largeur (lune 168 + 2 boutons + temps 52 + frise 300 + roue, et les écarts)
@@ -204,7 +304,7 @@ function draw(): void {
       bandeau.place(cam.rx, cam.ry, cam.rw, fs);
       bandeau.draw(horloge.jour, map.nuit);
       bandeau.majPeur(jeu.peur);
-      bandeau.majDefense(ESCOUADES_PAR_AGE[jeu.age]);
+      bandeau.majDefense(jeu.escouades.length);
     }
     if (factions) {
       const haut = cam.ry + 10 + Math.round(62 * fs) + 14;
@@ -229,6 +329,7 @@ function draw(): void {
       for (const b of jeu.bilans.splice(0)) ressources.morts(b.morts);
     }
     for (const c of jeu.chantiers) {
+      if (c.type === "escouade") rangDuPicto(rangDe(jeu.rangMilitaire));
       const [sx, sy] = map.centreEcran(c.tuile, cam);
       dessinerJauge(ctx, c, pictoChantier(c.tuile), sx, sy, jeu.progres(c, horloge.jour), horloge.jour, t, horloge.enPause);
     }
@@ -279,6 +380,7 @@ function poserCitadelle(): void {
 /** Nouvelle partie : jour 165 de l'année 1, citadelle et deux cases découvertes, centrage sur la citadelle. */
 function nouvellePartie(): void {
   jeu = new Jeu();
+  escouadeChoisie = null;
   horloge.jour = 165;
   dernierJour = horloge.jour;
   map.reinitialiser();
@@ -295,7 +397,10 @@ function startMap(): void {
   radial = new MenuCirculaire(() => (jeu.infini ? (Object.fromEntries(STOCKS.map((k) => [k, 9999])) as Record<Stock, number>) : jeu.stocks));
   radial.quandFerme = () => map.select(null);
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") map.select(null);
+    if (e.key === "Escape") {
+      map.select(null);
+      escouadeChoisie = null;
+    }
   });
   factions = new WidgetFactions();
   ressources = new BarreRessources(horloge, etatEco);
@@ -304,7 +409,7 @@ function startMap(): void {
     centrer: centrer,
     arbre: () => arbre?.basculer(cam.rx, cam.ry, cam.rw, cam.rh),
     parametres: () => menu?.ouvrirParametres(),
-    defense: () => bandeau?.ouvrirDefense(jeu.age, jeu.rangMilitaire),
+    defense: () => bandeau?.ouvrirDefense(jeu.age, jeu.rangMilitaire, jeu.escouades.length),
   });
   if (!__PUBLIC__) atelier = new Atelier(map, cam, horloge, () => jeu, (svg) => bandeau?.choisirPeur(svg));
   menu.ouvrir();

@@ -1,0 +1,70 @@
+/**
+ * Escouades sur la carte (Thomas, 2026-12-16) : un groupe de soldats peints mené par un grand porte-étendard.
+ * Rang 1 à 3 = recherche Militaire I à III : 6, 10 puis 15 hommes, sans chevaux. La bannière ondule (6 images en
+ * fondu). Images : art/escouades/escouades.py (dessin du fil troupes, style « Maquette peinte »).
+ */
+import { ajouterPictos, type Ctx } from "./pictos";
+
+declare const __ESCOUADES__: { meta: { u: number; phases: number; rangs: Record<string, { w: number; h: number; ax: number; ay: number; hommes: number }> }; images: Record<string, string[]> };
+
+/** Un pas de soldat vaut 6 unités de carte : la bannière se voit bien, même en vue d'ensemble. */
+const U_CARTE = 6;
+const META = __ESCOUADES__.meta;
+const K = U_CARTE / META.u; // unités de carte par pixel d'image
+const IMAGES: Record<number, HTMLImageElement[]> = {};
+for (const r of [1, 2, 3]) {
+  IMAGES[r] = __ESCOUADES__.images[r].map((src) => {
+    const im = new Image();
+    im.src = src;
+    return im;
+  });
+}
+
+/** Rang affiché (1 à 3) à partir du rang de recherche (0 à 2). */
+export function rangDe(rangMilitaire: number): number {
+  return Math.min(3, Math.max(1, rangMilitaire + 1));
+}
+
+/** Rectangle de l'escouade sur la carte (pour toucher) ; x, y = pied du porte-étendard. */
+export function boiteEscouade(rang: number, x: number, y: number): { x0: number; y0: number; x1: number; y1: number } {
+  const m = META.rangs[rang];
+  return { x0: x - m.ax * K, y0: y - m.ay * K, x1: x + (m.w - m.ax) * K, y1: y + (m.h - m.ay) * K };
+}
+
+/** Dessine une escouade, coordonnées de carte. */
+export function dessinerEscouade(g: Ctx, rang: number, x: number, y: number, t: number, decalage: number): void {
+  const m = META.rangs[rang];
+  const ims = IMAGES[rang];
+  const ph = (t * 4 + decalage) % META.phases;
+  const k = Math.floor(ph);
+  const a = ims[k];
+  const b = ims[(k + 1) % META.phases];
+  if (!a.complete || !a.naturalWidth) return;
+  const x0 = x - m.ax * K;
+  const y0 = y - m.ay * K;
+  const w = m.w * K;
+  const h = m.h * K;
+  // les soldats sont identiques d'une image à l'autre : seul le gonfanon change, le fondu ne laisse pas de double
+  g.drawImage(a, x0, y0, w, h);
+  if (b.complete && b.naturalWidth) {
+    const s = g.globalAlpha;
+    g.globalAlpha = s * (ph - k);
+    g.drawImage(b, x0, y0, w, h);
+    g.globalAlpha = s;
+  }
+}
+
+/** Picto « escouade » (menu de la citadelle) : l'escouade de Milice, réduite. */
+let rangPicto = 1;
+export function rangDuPicto(r: number): void {
+  rangPicto = r;
+}
+ajouterPictos({
+  escouade: (g) => {
+    const m = META.rangs[rangPicto];
+    const im = IMAGES[rangPicto][0];
+    if (!im.complete || !im.naturalWidth) return;
+    const s = 2.3 / Math.max(m.w, m.h);
+    g.drawImage(im, -m.w * s / 2, -m.h * s / 2 - 0.05, m.w * s, m.h * s);
+  },
+});

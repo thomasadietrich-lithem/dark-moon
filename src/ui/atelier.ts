@@ -19,7 +19,7 @@ export class Atelier {
   private pinceau: Statut | null = "possede";
   private root = document.createElement("div");
 
-  constructor(private map: AnimatedMap, private cam: Camera, private horloge: Horloge, private jeu: () => { infini: boolean; chantiers: { debut: number; duree: number }[] }, private peur: (svg: string) => void) {
+  constructor(private map: AnimatedMap, private cam: Camera, private horloge: Horloge, private jeu: () => { infini: boolean; chantiers: { debut: number; duree: number }[]; age: number; rangMilitaire: number }, private peur: (svg: string) => void) {
     const css = document.createElement("style");
     css.textContent = `
       .atl{position:fixed;bottom:0;left:8px;z-index:10;display:flex;flex-direction:column-reverse;align-items:flex-start;font:12px/1.2 system-ui,sans-serif;color:#ece8f6}
@@ -88,6 +88,25 @@ export class Atelier {
     this.btn(jeuG, "Finir les chantiers", () => {
       for (const c of this.jeu().chantiers) c.debut = this.horloge.jour - c.duree;
     });
+    // escouades : l'âge fixe leur nombre maximum, la recherche Militaire leur rang (à essayer sans l'arbre)
+    const ages: HTMLButtonElement[] = [];
+    for (const a of [1, 2, 3]) {
+      const b = this.btn(jeuG, `Âge ${["I", "II", "III"][a - 1]}`, () => {
+        this.jeu().age = a;
+        ages.forEach((x, i) => x.classList.toggle("on", i === a - 1));
+      });
+      ages.push(b);
+    }
+    ages[0].classList.add("on");
+    const rangs: HTMLButtonElement[] = [];
+    ["Militaire I", "Militaire II", "Militaire III"].forEach((label, r) => {
+      const b = this.btn(jeuG, label, () => {
+        this.jeu().rangMilitaire = r;
+        rangs.forEach((x, i) => x.classList.toggle("on", i === r));
+      });
+      rangs.push(b);
+    });
+    rangs[0].classList.add("on");
 
     // Styles à essayer : cadres des widgets, picto de la Peur, pictos des ressources
     const sty = this.group(bar, "Styles");

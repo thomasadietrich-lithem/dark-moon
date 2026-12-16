@@ -42,6 +42,14 @@ export const BATIMENTS_CITADELLE: Batiment[] = [MAISONS];
  */
 export const ESCOUADES_PAR_AGE = [0, 1, 2, 3, 3, 3];
 export const RANGS = ["Milice", "Soldats", "Chevaliers"];
+/**
+ * Construire une escouade (Thomas, 2026-12-16 : « pas automatiquement construites, on doit les construire depuis la
+ * citadelle. Elles coûtent la même chose pour l'instant. ») : même prix pour toutes (exemple), 15 jours.
+ */
+export const PRIX_ESCOUADE: Prix = { nourriture: 30, or: 30, population: 10 };
+export const DUREE_ESCOUADE = 15;
+/** Marche : unités de carte par jour (une case voisine à 150 unités prend une dizaine de jours). */
+export const MARCHE_PAR_JOUR = 15;
 
 /** Prix d'un niveau (1 à 5). */
 export function prixNiveau(n: number): Prix {

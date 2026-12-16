@@ -251,4 +251,10 @@ export const EN: Record<string, string> = {
   "Escouade": "Squad",
   "Une escouade de plus à chaque âge (jusqu'à trois). La recherche Militaire les améliore toutes.": "One more squad with each age (up to three). Military research improves them all.",
   "Verre": "Glass",
+  "À construire à la citadelle": "Build at the citadel",
+  "Une escouade de plus à chaque âge (jusqu'à trois), à construire à la citadelle. La recherche Militaire les améliore toutes. Touchez une escouade, puis une case : elle y marche.": "One more squad each age (up to three), built at the citadel. Military research improves them all. Tap a squad, then a tile: it marches there.",
+  "Âge {0}": "Age {0}",
+  "Militaire I": "Military I",
+  "Militaire II": "Military II",
+  "Militaire III": "Military III",
 };

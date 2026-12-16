@@ -6,6 +6,7 @@
  * Nuit de pleine lune : la carte s'assombrit, lumière d'argent, la lune paraît dans le ciel.
  * Affichage seulement : aucune règle de jeu ici. Le hasard passe par Rng (jamais Math.random).
  */
+import { dessinerEscouade } from "./escouades";
 import { Rng } from "../core/rng";
 import { Fog } from "./brouillard";
 import { FogFx } from "./brouillard_fx";
@@ -68,6 +69,8 @@ export class AnimatedMap {
   private territoireCle = "";
   /** Cases en cours d'annexion et leur avancement (0 à 1) : le territoire s'y étend peu à peu. */
   annexion = new Map<number, number>();
+  /** Escouades à dessiner (posées par le jeu à chaque image) : pied du porte-étendard, rang, marche en cours. */
+  troupes: { x: number; y: number; rang: number; choisie: boolean; vers?: [number, number]; decalage: number }[] = [];
   private now = 0;
   options: Options = { pictos: true, oiseaux: true, voiles: true, eclaircies: true, meteo: true, profondeur: true, brouillardVivant: true };
   /** Poids des saisons et nuit de pleine lune (0 à 1), donnés à chaque image par le calendrier. */
@@ -761,6 +764,36 @@ export class AnimatedMap {
           if (bat && bat.niveau > 0 && bat.picto !== "citadelle") this.points(g, f.x, f.y + sp * px * 1.3, bat.niveau, px);
         }
       }
+    }
+    // escouades : le chemin de la marche en pointillés, un halo sous l'escouade choisie, puis les soldats (du nord au sud)
+    for (const e of this.troupes) {
+      if (!e.vers) continue;
+      g.setLineDash([6 * px, 6 * px]);
+      g.lineDashOffset = -t * 18 * px;
+      g.lineWidth = 2.2 * px;
+      g.strokeStyle = "rgba(246,238,220,0.8)";
+      g.beginPath();
+      g.moveTo(e.x, e.y);
+      g.lineTo(e.vers[0], e.vers[1]);
+      g.stroke();
+      g.setLineDash([]);
+      g.beginPath();
+      g.arc(e.vers[0], e.vers[1], 4 * px, 0, Math.PI * 2);
+      g.fillStyle = "rgba(246,238,220,0.9)";
+      g.fill();
+    }
+    for (const e of [...this.troupes].sort((a, b) => a.y - b.y)) {
+      if (e.choisie) {
+        const r = 0.55 + 0.45 * Math.sin(t * 3);
+        g.beginPath();
+        g.ellipse(e.x + 4, e.y + 11, 26, 12, 0, 0, Math.PI * 2);
+        g.fillStyle = `rgba(226,186,90,${(0.22 + 0.18 * r).toFixed(3)})`;
+        g.fill();
+        g.lineWidth = 2 * px;
+        g.strokeStyle = "rgba(240,210,130,0.95)";
+        g.stroke();
+      }
+      dessinerEscouade(g, e.rang, e.x, e.y, t, e.decalage);
     }
     if (this.selected !== null) {
       const f = this.fiches[this.selected];

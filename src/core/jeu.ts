@@ -3,7 +3,7 @@
  * niveaux des bâtiments, influence des trois factions. Logique pure, sans dessin ni hasard.
  * Le temps est celui de l'horloge (jours de jeu) : un chantier se termine quand le jour atteint sa fin.
  */
-import { BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_NIVEAU, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
+import { BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
 
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
 export interface Mois { stock: number; prod: number; conso: number; manque: number }
@@ -13,7 +13,9 @@ export interface Bilan { morts: number; peur: number }
 export type Faction = "aristocrates" | "miliciens" | "clerge";
 export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
 
-export type TypeChantier = "decouverte" | "prise" | "construction";
+export type TypeChantier = "decouverte" | "prise" | "construction" | "escouade";
+/** Une escouade sur la carte : sur sa case, ou en marche de « de » vers « vers » entre deux jours. */
+export interface Escouade { id: number; tuile: number; vers?: number; depart?: number; arrivee?: number }
 export interface Chantier { tuile: number; type: TypeChantier; debut: number; duree: number; batiment?: string; niveau?: number }
 
 export class Jeu {
@@ -34,7 +36,30 @@ export class Jeu {
   age = 1;
   /** Rang des escouades, donné par la recherche Militaire (0 = Milice). */
   rangMilitaire = 0;
+  /** Escouades construites (au plus 1, 2 ou 3 selon l'âge). */
+  escouades: Escouade[] = [];
+  private prochaineEscouade = 1;
   private dernierMois = 0;
+
+  /** Nombre maximum d'escouades à l'âge atteint. */
+  maxEscouades(): number {
+    return ESCOUADES_PAR_AGE[this.age] ?? 3;
+  }
+
+  /** Escouades construites ou en construction. */
+  escouadesPrevues(): number {
+    return this.escouades.length + this.chantiers.filter((c) => c.type === "escouade").length;
+  }
+
+  /** Envoie une escouade vers une case ; la marche dure selon la distance (unités de carte). */
+  envoyer(id: number, vers: number, jour: number, distance: number): boolean {
+    const e = this.escouades.find((x) => x.id === id);
+    if (!e || e.vers !== undefined || vers === e.tuile) return false;
+    e.vers = vers;
+    e.depart = jour;
+    e.arrivee = jour + Math.max(2, Math.round(distance / MARCHE_PAR_JOUR));
+    return true;
+  }
 
   /** Atelier : ressources infinies (on peut tout payer, rien n'est retiré). */
   infini = false;
@@ -136,7 +161,17 @@ export class Jeu {
         this.batiments.set(c.tuile, { id: c.batiment, niveau: c.niveau ?? 1, produit: prod });
         this.influence.aristocrates = Math.min(100, this.influence.aristocrates + 2);
       }
+      if (c.type === "escouade") {
+        this.escouades.push({ id: this.prochaineEscouade++, tuile: c.tuile });
+        this.influence.miliciens = Math.min(100, this.influence.miliciens + 2);
+      }
       if (c.type === "prise") this.influence.miliciens = Math.min(100, this.influence.miliciens + 3);
+    }
+    for (const e of this.escouades) {
+      if (e.vers !== undefined && e.arrivee !== undefined && jour >= e.arrivee) {
+        e.tuile = e.vers;
+        e.vers = e.depart = e.arrivee = undefined;
+      }
     }
     const mois = Math.floor(jour / 30);
     if (mois > this.dernierMois) {
