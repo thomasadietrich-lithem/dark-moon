@@ -1,7 +1,7 @@
 # DARK MOON — règles de génération de la carte
 
-> Révision 5 · 2026-12-16 · tenu par la conversation « build ». Une ligne par règle, avec les mots de Thomas.
-> Script de référence : `art/carte_v8.py` (il exporte aussi les calques sol / nuages / eau pour la démo animée) du dépôt (les versions précédentes sont gardées).
+> Révision 6 · 2026-12-16 · tenu par la conversation « build ». Une ligne par règle, avec les mots de Thomas.
+> Script de référence : `art/carte_v9.py` (il exporte aussi les calques sol / nuages / eau pour la démo animée) du dépôt (les versions précédentes sont gardées).
 > Statuts : DÉCIDÉ · PROPOSÉ · REFUSÉ · À VALIDER.
 
 ## 1. Format et forme
@@ -10,7 +10,7 @@
 | Paysage, 16/9 | DÉCIDÉ | « Passons en mode paysage » (2026-12-15). Planches à 1280 × 720. |
 | Île presque rectangulaire | DÉCIDÉ | « Exploite mieux la surface, pour un rendu plus rectangulaire ». Super-ellipse aux côtes irrégulières. |
 | Hors carte | DÉCIDÉ | Nuages fins et réalistes (bruit déformé, bords effilochés, éclairés du nord-ouest, ombre portée au sol). Thomas, 2026-12-16 : « Les nuages sont trop épais, pas assez réalistes. Ils seront communs aux tuiles pas encore découvertes. » |
-| Cases non découvertes | DÉCIDÉ | Couvertes par les mêmes nuages que le hors-carte. Opacité : cœur presque opaque, bords translucides, quelques trous (« continue à travailler sur les nuages et leur opacité »). |
+| Cases non découvertes | DÉCIDÉ | Un seul champ de nuages avec le hors-carte, sans bord entre les deux ; aussi opaque qu'au large : on ne distingue pas la ressource (Thomas, 2026-12-16). Calculé en direct dans le jeu quand on explore ou cache une case. |
 | Même graine, même carte | DÉCIDÉ (socle) | Tout le hasard part de la graine. |
 
 ## 2. Régions
@@ -83,8 +83,11 @@
 ## 10. Contenu des cases (PROPOSÉ)
 | Règle | Statut | Détail |
 |---|---|---|
-| Cases vides | PROPOSÉ | Environ la moitié des cases ne contient rien d'utile (paysage seulement). Thomas : « Il faut des tuiles très fréquentes qui ne servent à rien. » Repère : sur la capture d'After Inc. fournie, environ la moitié des cases n'a ni marque ni contour (estimation à l'œil sur une seule image). |
-| Cases à ressource | PROPOSÉ | Environ 35 % : une seule ressource par case, selon le biome. |
+| Cases vides | DÉCIDÉ à 40 % | Thomas : « Case vide, 40 % ». Un pré vide est une friche (herbe pauvre, ronces, pierres) ; les autres cases vides n'ont simplement pas le signe de leur ressource. Avant : environ la moitié des cases ne contient rien d'utile (paysage seulement). Thomas : « Il faut des tuiles très fréquentes qui ne servent à rien. » Repère : sur la capture d'After Inc. fournie, environ la moitié des cases n'a ni marque ni contour (estimation à l'œil sur une seule image). |
+| Cases à ressource | PROPOSÉ | Une seule ressource par case : pré → nourriture, bois → bois, lac → pêche, argilière → argile, plateau → pierre ou fer, landes → reliques. **Pas de poisson dans les rivières** (Thomas). |
 | Cases spéciales | PROPOSÉ | Environ 15 % : danger, ruines, reliques (surtout dans les landes maudites). |
-| Argilière | PROPOSÉ | Nouvelle petite zone pour les briques, toujours au bord d'une rivière ou d'un lac. |
-| Filons de fer | PROPOSÉ | Pas de biome à part : quelques plateaux rocheux portent un filon. |
+| Argilière | DÉCIDÉ | « Implémente argile. » Biome à part (au plus 3), toujours un pré voisin d'un lac ; fosses d'extraction avec flaque. |
+| Filons de fer | DÉCIDÉ | « OK fer. Ça doit être lisible (veine ?) » Environ un plateau sur trois : veine rouille qui serpente sur le dessus, avec des éclats. |
+| Lumière | DÉCIDÉ | « Ajoute de la lumière intelligente » : occlusion au pied des bois et des falaises, clair de lune du nord-ouest, éclaircies qui glissent (démo). |
+| Ordre des calques | DÉCIDÉ | Sol, eau, éclaircies, ombres, voiles fins, oiseaux, puis brouillard : voiles et oiseaux passent sous les nuages de brouillard. |
+| Pictos | PROPOSÉ | Un picto fin au trait par ressource (pas par biome), plus net dans un médaillon quand la case est sélectionnée. |
