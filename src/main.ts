@@ -9,9 +9,10 @@ import { setLang } from "./i18n/i18n";
 import { AnimatedMap } from "./render/carte";
 import { Camera } from "./ui/camera";
 import { Atelier } from "./ui/atelier";
-import { Horloge, poids, nuitDeLune } from "./core/calendrier";
+import { Horloge, poids, nuitDeLune, estLuneDeSang } from "./core/calendrier";
+import { Ambiance } from "./render/nuit";
 import { CommandesTemps } from "./ui/temps";
-import { drawFrise } from "./render/frise";
+import { drawFrise, drawGrandeLune } from "./render/frise";
 
 declare const __STUDIO__: string;
 declare const __PUBLIC__: boolean;
@@ -29,6 +30,7 @@ if (navigator.language && !navigator.language.startsWith("fr")) setLang("en");
 const map = new AnimatedMap();
 const horloge = new Horloge();
 let temps: CommandesTemps | null = null;
+const ambiance = new Ambiance();
 
 /** Appui en mode jeu (et dans la version publique) : on explore une case voisine, on sélectionne une case visible. */
 function jeuTap(mx: number, my: number): void {
@@ -83,14 +85,14 @@ function draw(): void {
     horloge.avance(Math.min(dt, 0.1));
     map.poids = poids(horloge.jour);
     map.nuit = nuitDeLune(horloge.jour);
+    map.sang = estLuneDeSang(horloge.jour);
     map.draw(ctx, cam, t, dt);
+    ambiance.draw(ctx, cam.rx, cam.ry, cam.rw, cam.rh, map.nuit, map.sang, t, Math.min(dt, 0.1));
     const fs = Math.min(1.3, Math.max(0.75, cam.rw / 1100));
     const fr = cam.rx + cam.rw - 10;
     drawFrise(ctx, horloge.jour, fr, cam.ry + 10, fs);
-    if (temps) {
-      temps.place(fr - 300 * fs, cam.ry + 10, 62 * fs);
-      temps.refresh();
-    }
+    drawGrandeLune(ctx, horloge.jour, map.nuit, cam.rx + 10, cam.ry + 34, fs);
+    if (temps) temps.place(fr - 300 * fs, cam.ry + 10, 62 * fs, fs);
   }
   requestAnimationFrame(draw);
 }

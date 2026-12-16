@@ -1,5 +1,5 @@
 /**
- * Carte animée (prototype visuel). Calques venant de art/carte_v11.py : sol 2560 × 1440 (un par saison), eau, glace,
+ * Carte animée (prototype visuel). Calques venant de art/carte_v12.py : sol 2560 × 1440 (un par saison), eau, glace,
  * régions, texture et bruit des nuages. Coordonnées de carte : 1280 × 720.
  * Saisons fondues l'une dans l'autre ; la neige arrive et fond par plaques (masque de bruit), pas d'un bloc.
  * Profondeur : au déplacement, sol, nuages, voiles et oiseaux glissent à des vitesses différentes.
@@ -54,6 +54,8 @@ export class AnimatedMap {
   /** Poids des saisons et nuit de pleine lune (0 à 1), donnés à chaque image par le calendrier. */
   poids: Record<Saison, number> = { printemps: 0, ete: 1, automne: 0, hiver: 0 };
   nuit = 0;
+  /** La pleine lune du moment est une lune de sang. */
+  sang = false;
   /** Couleur du ciel au-delà de la carte (lue sur la texture des nuages). */
   ciel = "#8e8aa8";
   private sols = new Map<Saison, HTMLImageElement>();
@@ -367,21 +369,8 @@ export class AnimatedMap {
       g.restore();
       return;
     }
-    // au-delà de la carte : la texture des nuages en miroir, sans couture (on peut regarder un peu hors du cadre)
     const [vx0, vy0] = cam.toMap(cam.rx, cam.ry);
     const [vx1, vy1] = cam.toMap(cam.rx + cam.rw, cam.ry + cam.rh);
-    if (vx0 < 0 || vy0 < 0 || vx1 > MW || vy1 > MH) {
-      for (const i of [-1, 0, 1]) {
-        for (const j of [-1, 0, 1]) {
-          if (i === 0 && j === 0) continue;
-          g.save();
-          g.translate(i === 0 ? 0 : i < 0 ? 0 : 2 * MW, j === 0 ? 0 : j < 0 ? 0 : 2 * MH);
-          g.scale(i === 0 ? 1 : -1, j === 0 ? 1 : -1);
-          g.drawImage(this.tex, 0, 0, MW, MH);
-          g.restore();
-        }
-      }
-    }
     // profondeur : décalage de chaque calque selon la vitesse de la caméra ; tout revient en place à l'arrêt
     const depth = this.options.profondeur ? 1 : 0;
     const lag = (f: number, lim: number): [number, number] => [
@@ -461,10 +450,25 @@ export class AnimatedMap {
     // brouillard (vivant sur les cases voisines, recul à la découverte), puis les frontières des voisines
     this.fx.draw(g, this.fog.layer, t, dt, fx, fy, this.options.brouillardVivant);
     g.drawImage(this.fx.lines, fx, fy);
+    // au-delà de la carte : la texture des nuages en miroir, calée comme le brouillard, par-dessus tout ce qui dépasse
+    // (plus de bord rectangulaire visible, même quand les calques glissent ou qu'on regarde hors du cadre)
+    for (const i of [-1, 0, 1]) {
+      for (const j of [-1, 0, 1]) {
+        if (i === 0 && j === 0) continue;
+        const tx0 = i * MW + fx;
+        const ty0 = j * MH + fy;
+        if (tx0 + MW <= vx0 || tx0 >= vx1 || ty0 + MH <= vy0 || ty0 >= vy1) continue;
+        g.save();
+        g.translate(fx + (i > 0 ? 2 * MW : 0), fy + (j > 0 ? 2 * MH : 0));
+        g.scale(i === 0 ? 1 : -1, j === 0 ? 1 : -1);
+        g.drawImage(this.tex, 0, 0, MW, MH);
+        g.restore();
+      }
+    }
 
     // teinte de la saison, nuit de pleine lune, météo
     this.meteo.teinte(g, p);
-    if (n > 0.01) this.drawNight(g, n);
+    if (n > 0.01) this.drawNight(g, n, this.sang);
     if (this.options.meteo) this.meteo.draw(g);
 
     // sélection et pictos (taille constante à l'écran), calés sur le sol
@@ -497,38 +501,18 @@ export class AnimatedMap {
   }
 
   /**
-   * Nuit de pleine lune (premier essai) : la carte passe au bleu nuit, une lumière d'argent tombe du nord-ouest,
-   * et la lune, auréolée d'un halo pâle avec une pointe de rouge, se lève dans le ciel au-dessus de l'île.
+   * Nuit de pleine lune : la carte passe au bleu nuit (rouge sombre pour la lune de sang), avec une lumière d'argent
+   * venue du haut à gauche, où se tient la grande lune. La lueur rougeoyante et les feux follets sont dans nuit.ts.
    */
-  private drawNight(g: CanvasRenderingContext2D, n: number): void {
-    g.fillStyle = `rgba(8,10,34,${(0.55 * n).toFixed(3)})`;
+  private drawNight(g: CanvasRenderingContext2D, n: number, sang: boolean): void {
+    g.fillStyle = sang ? `rgba(30,4,10,${(0.58 * n).toFixed(3)})` : `rgba(8,10,34,${(0.55 * n).toFixed(3)})`;
     g.fillRect(-MW, -MH, MW * 3, MH * 3);
-    const lx = 70;
-    const ly = 34;
     g.globalCompositeOperation = "soft-light";
-    const lg = g.createRadialGradient(lx, ly, 0, lx, ly, 900);
-    lg.addColorStop(0, `rgba(210,220,255,${(0.7 * n).toFixed(3)})`);
+    const lg = g.createRadialGradient(0, 0, 0, 0, 0, 1000);
+    lg.addColorStop(0, sang ? `rgba(255,120,100,${(0.6 * n).toFixed(3)})` : `rgba(210,220,255,${(0.7 * n).toFixed(3)})`);
     lg.addColorStop(1, "rgba(210,220,255,0)");
     g.fillStyle = lg;
     g.fillRect(-MW, -MH, MW * 3, MH * 3);
     g.globalCompositeOperation = "source-over";
-    const halo = g.createRadialGradient(lx, ly, 10, lx, ly, 90);
-    halo.addColorStop(0, `rgba(255,236,226,${(0.5 * n).toFixed(3)})`);
-    halo.addColorStop(0.5, `rgba(200,120,130,${(0.14 * n).toFixed(3)})`);
-    halo.addColorStop(1, "rgba(160,80,110,0)");
-    g.fillStyle = halo;
-    g.beginPath();
-    g.arc(lx, ly, 90, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = `rgba(250,244,230,${n.toFixed(3)})`;
-    g.beginPath();
-    g.arc(lx, ly, 16, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = `rgba(210,200,200,${(0.5 * n).toFixed(3)})`;
-    for (const [dx, dy, r] of [[-5, -4, 4], [4, 3, 3], [6, -6, 2]]) {
-      g.beginPath();
-      g.arc(lx + dx, ly + dy, r, 0, Math.PI * 2);
-      g.fill();
-    }
   }
 }

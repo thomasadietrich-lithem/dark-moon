@@ -62,6 +62,29 @@ export function pleinesLunes(): number[] {
   return out;
 }
 
+/**
+ * Lunes de sang : une par saison, la pleine lune la plus proche du milieu de la saison (Thomas, 2026-12-16 :
+ * « des lunes normales, et une fois par saison une lune de sang »).
+ */
+export function lunesDeSang(): number[] {
+  const milieux = [15, 105, 195, 285];
+  const lunes = pleinesLunes();
+  return milieux.map((m) => lunes.reduce((best, d) => (Math.abs(d - m) < Math.abs(best - m) ? d : best), lunes[0]));
+}
+
+/** La pleine lune la plus proche du jour j est-elle une lune de sang ? */
+export function estLuneDeSang(j: number): boolean {
+  const k = Math.round((norm(j) - PREMIERE_LUNE) / CYCLE_LUNE);
+  const d = PREMIERE_LUNE + k * CYCLE_LUNE;
+  return lunesDeSang().some((s) => Math.abs(norm(d) - s) < 0.5);
+}
+
+/** Jours avant la prochaine pleine lune. */
+export function joursAvantPleineLune(j: number): number {
+  const p = ((((j - PREMIERE_LUNE) / CYCLE_LUNE) % 1) + 1) % 1;
+  return (1 - p) * CYCLE_LUNE;
+}
+
 /** Phase de la lune au jour j : 0 = nouvelle lune, 0,5 = pleine lune. */
 export function phaseLune(j: number): number {
   const p = ((j - PREMIERE_LUNE) / CYCLE_LUNE + 0.5) % 1;
@@ -88,7 +111,8 @@ export function moisDu(j: number): number {
 /** Le temps qui passe : vitesse en jours par seconde, avance rapide vers un jour visé (changement de saison animé). */
 export class Horloge {
   jour = 165;
-  vitesse = 1;
+  /** Jours par seconde. ×1 = 0,5 jour par seconde, ×2 = 1, ×3 = 1,5 (Thomas, 2026-12-16). */
+  vitesse = 0.5;
   enPause = false;
   private cible: number | null = null;
 
@@ -100,7 +124,8 @@ export class Horloge {
       if (reste - pas < 0.01) this.cible = null;
       return;
     }
-    if (!this.enPause) this.jour = norm(this.jour + this.vitesse * dt);
+    // le temps ralentit autour de la pleine lune (jusqu'à quatre fois plus lent au cœur de la nuit)
+    if (!this.enPause) this.jour = norm(this.jour + this.vitesse * dt * (1 - 0.75 * nuitDeLune(this.jour)));
   }
 
   /** Aller (en avance rapide, donc avec les transitions) au milieu d'une saison. */

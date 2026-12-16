@@ -20,7 +20,7 @@ test("une sauvegarde d'une autre version est refusée", () => {
   assert.equal(load({ version: -1, seed: 1, rngState: 1 }), null);
 });
 
-import { saisonDu, poids, pleinesLunes, Horloge, melange, nuitDeLune, ecartPleineLune } from "../src/core/calendrier";
+import { saisonDu, poids, pleinesLunes, Horloge, melange, nuitDeLune, ecartPleineLune, lunesDeSang, estLuneDeSang } from "../src/core/calendrier";
 
 test("calendrier : saisons, transitions et pleines lunes", () => {
   assert.equal(saisonDu(165), "ete");
@@ -58,4 +58,20 @@ test("nuit de pleine lune : au cœur de la pleine lune, pas entre deux", () => {
   h.allerAPleineLune();
   for (let i = 0; i < 2000 && h.avanceRapide; i++) h.avance(1 / 60);
   assert.ok(ecartPleineLune(h.jour) < 0.05);
+});
+
+test("une lune de sang par saison, et le temps ralentit à la pleine lune", () => {
+  const ls = lunesDeSang();
+  assert.equal(new Set(ls).size, 4);
+  assert.equal(new Set(ls.map((d) => saisonDu(d))).size, 4);
+  for (const d of ls) assert.ok(estLuneDeSang(d));
+  assert.equal(pleinesLunes().filter((d) => estLuneDeSang(d)).length, 4);
+  const h = new Horloge();
+  h.jour = 85;
+  h.avance(1);
+  const loin = h.jour - 85;
+  h.jour = pleinesLunes()[3];
+  const j0 = h.jour;
+  h.avance(1);
+  assert.ok(h.jour - j0 < loin * 0.5);
 });

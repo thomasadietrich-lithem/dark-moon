@@ -2,7 +2,7 @@
  * Frise du temps, en haut à droite : les douze mois, la saison de chacun (picto et couleur), les pleines lunes,
  * et un curseur sur le jour en cours. Dessinée en pixels d'écran, par-dessus la carte.
  */
-import { CYCLE_LUNE, JOURS_AN, MOIS, SAISON_NOM, moisDu, phaseLune, pleinesLunes, saisonDu, type Saison } from "../core/calendrier";
+import { JOURS_AN, MOIS, estLuneDeSang, joursAvantPleineLune, SAISON_NOM, moisDu, phaseLune, pleinesLunes, saisonDu, type Saison } from "../core/calendrier";
 import { tr } from "../i18n/i18n";
 
 const COUL: Record<Saison, string> = { printemps: "rgba(120,190,110,0.5)", ete: "rgba(230,190,80,0.5)", automne: "rgba(214,110,50,0.55)", hiver: "rgba(150,180,230,0.5)" };
@@ -59,14 +59,14 @@ function saisonPicto(g: CanvasRenderingContext2D, s: Saison, x: number, y: numbe
   }
 }
 
-function lune(g: CanvasRenderingContext2D, x: number, y: number, r: number, phase: number): void {
+function lune(g: CanvasRenderingContext2D, x: number, y: number, r: number, phase: number, sang = false): void {
   // phase : 0 = nouvelle lune, 0,5 = pleine lune. Disque clair, mordu par un disque sombre décalé.
   const lum = 1 - Math.abs(phase - 0.5) * 2;
   g.save();
   g.beginPath();
   g.arc(x, y, r, 0, Math.PI * 2);
   g.clip();
-  g.fillStyle = "rgba(246,240,214,0.95)";
+  g.fillStyle = sang ? "rgba(214,58,44,1)" : "rgba(246,240,214,0.95)";
   g.fillRect(x - r, y - r, r * 2, r * 2);
   if (lum < 0.98) {
     g.fillStyle = "rgba(30,26,46,0.97)";
@@ -75,7 +75,7 @@ function lune(g: CanvasRenderingContext2D, x: number, y: number, r: number, phas
     g.fill();
   }
   g.restore();
-  g.strokeStyle = "rgba(246,240,214,0.6)";
+  g.strokeStyle = sang ? "rgba(255,120,100,0.8)" : "rgba(246,240,214,0.6)";
   g.lineWidth = 0.8;
   g.beginPath();
   g.arc(x, y, r, 0, Math.PI * 2);
@@ -133,13 +133,19 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
   g.moveTo(bx, ly);
   g.lineTo(bx + bw, ly);
   g.stroke();
-  // pleines lunes (grandes) et croissants aux premiers et derniers quartiers (petits), sans les nouvelles lunes
+  // pleines lunes seulement (lisibles) ; la lune de sang de chaque saison en rouge, avec un halo
   for (const d of pleinesLunes()) {
-    for (const [dd, ph] of [[-CYCLE_LUNE / 4, 0.25], [CYCLE_LUNE / 4, 0.75]] as const) {
-      const q = d + dd;
-      if (q >= 0 && q < JOURS_AN) lune(g, xd(q), ly, 2.3 * scale, ph);
+    const sang = estLuneDeSang(d);
+    if (sang) {
+      const hg = g.createRadialGradient(xd(d), ly, 0, xd(d), ly, 9 * scale);
+      hg.addColorStop(0, "rgba(230,60,40,0.55)");
+      hg.addColorStop(1, "rgba(230,60,40,0)");
+      g.fillStyle = hg;
+      g.beginPath();
+      g.arc(xd(d), ly, 9 * scale, 0, Math.PI * 2);
+      g.fill();
     }
-    lune(g, xd(d), ly, 3.8 * scale, 0.5);
+    lune(g, xd(d), ly, 4.6 * scale, 0.5, sang);
   }
   // curseur du jour
   const cx = xd(jour);
@@ -157,9 +163,59 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
   g.textBaseline = "middle";
   const ty = y0 + h + 12 * scale;
   g.fillStyle = "rgba(8,6,16,0.8)";
-  g.fillText(label, right - 21 * scale + 1, ty + 1);
+  g.fillText(label, right - 4 * scale + 1, ty + 1);
   g.fillStyle = "#f6eedc";
-  g.fillText(label, right - 21 * scale, ty);
-  lune(g, right - 9 * scale, ty, 6 * scale, phaseLune(jour));
+  g.fillText(label, right - 4 * scale, ty);
+  g.restore();
+}
+
+/**
+ * Grande lune en haut à gauche, collée au cadre comme la frise : la phase du jour, son halo la nuit de pleine lune,
+ * rouge pour la lune de sang, et le nombre de jours avant la prochaine pleine lune.
+ */
+export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: number, left: number, top: number, scale: number): void {
+  const r = 26 * scale;
+  const pad = 9 * scale;
+  const cx = left + pad + r;
+  const cy = top + pad + r;
+  const sang = estLuneDeSang(jour);
+  g.save();
+  g.fillStyle = "rgba(14,12,24,0.74)";
+  g.strokeStyle = sang && nuit > 0.05 ? "rgba(255,110,90,0.6)" : "rgba(255,214,120,0.35)";
+  g.lineWidth = 1;
+  g.beginPath();
+  g.roundRect(left, top, (r + pad) * 2, (r + pad) * 2 + 18 * scale, 8 * scale);
+  g.fill();
+  g.stroke();
+  if (nuit > 0.01) {
+    const hg = g.createRadialGradient(cx, cy, r * 0.8, cx, cy, r * 2.4);
+    hg.addColorStop(0, sang ? `rgba(230,50,36,${(0.6 * nuit).toFixed(3)})` : `rgba(240,236,220,${(0.45 * nuit).toFixed(3)})`);
+    hg.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = hg;
+    g.beginPath();
+    g.arc(cx, cy, r * 2.4, 0, Math.PI * 2);
+    g.fill();
+  }
+  lune(g, cx, cy, r, phaseLune(jour), sang && nuit > 0.05);
+  // quelques mers sur la face éclairée
+  g.save();
+  g.beginPath();
+  g.arc(cx, cy, r, 0, Math.PI * 2);
+  g.clip();
+  g.fillStyle = "rgba(60,40,50,0.18)";
+  for (const [dx, dy, rr] of [[-0.3, -0.25, 0.22], [0.25, 0.15, 0.17], [0.05, -0.45, 0.1], [-0.1, 0.35, 0.12]]) {
+    g.beginPath();
+    g.arc(cx + dx * r, cy + dy * r, rr * r, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.restore();
+  const jl = joursAvantPleineLune(jour);
+  const prochaineSang = estLuneDeSang(jour + jl);
+  const txt = nuit > 0.5 ? tr(sang ? "Lune de sang" : "Pleine lune") : `${tr(prochaineSang ? "Lune de sang" : "Pleine lune")} : ${Math.ceil(jl)} ${tr("j")}`;
+  g.font = `${Math.round(10 * scale)}px Georgia, serif`;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillStyle = prochaineSang || (sang && nuit > 0.5) ? "#ff9a86" : "#f6eedc";
+  g.fillText(txt, cx, top + (r + pad) * 2 + 7 * scale);
   g.restore();
 }

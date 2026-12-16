@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.0.7 — 2026-12-16
+
+- Carte v12 : routes de terre entre les cases (sauf lacs et landes maudites), qui montent sur les plateaux par les rampes ; un pont de bois là où une route croise une rivière.
+- Plus de bord rectangulaire : le ciel nuageux en miroir recouvre tout ce qui dépasse de la carte.
+- Grande lune en haut à gauche (phase du jour, jours avant la prochaine pleine lune) ; frise avec les seules pleines lunes, plus grandes.
+- Lune de sang : une par saison (la pleine lune la plus proche du milieu de la saison), en rouge dans la frise et dans la nuit.
+- Nuits de pleine lune : le temps ralentit, lueur rougeoyante en bas de l'écran et feux follets qui montent.
+- Pause et accélérer collés à la frise, dans son style ; vitesses ×1 (0,5 jour/s), ×2, ×3.
+
 ## 0.0.6 — 2026-12-16
 
 - Carte v11 dessinée en 2560 × 1440 : nette au zoom.
