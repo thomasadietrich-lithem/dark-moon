@@ -22,10 +22,11 @@ export const STATS_RANG = [
 /** Bandes ennemies : membres selon la force (crânes 1 à 5). */
 export const MEMBRES_CRANES = [0, 4, 6, 9, 12, 18];
 export const STATS_FAMILLE: Record<Famille, { pvMembre: number; degats: number; marche: number; nom: string }> = {
-  morts: { pvMembre: 10, degats: 0.8, marche: 6, nom: "Morts-vivants" },
-  betes: { pvMembre: 9, degats: 1.6, marche: 2, nom: "Bêtes" },
-  brigands: { pvMembre: 11, degats: 1.1, marche: 3, nom: "Brigands" },
-  engeance: { pvMembre: 20, degats: 2.2, marche: 5, nom: "Engeance de la brume" },
+  // marche = jours pour passer d'une case à l'autre (Thomas, 2026-12-16 : certaines allaient « ridiculement » vite)
+  morts: { pvMembre: 10, degats: 0.8, marche: 16, nom: "Morts-vivants" },
+  betes: { pvMembre: 9, degats: 1.6, marche: 9, nom: "Bêtes" },
+  brigands: { pvMembre: 11, degats: 1.1, marche: 11, nom: "Brigands" },
+  engeance: { pvMembre: 20, degats: 2.2, marche: 13, nom: "Engeance de la brume" },
 };
 export const GRADES = [
   { xp: 0, degats: 1, pv: 1, nom: "Recrue" },

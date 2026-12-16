@@ -10,7 +10,7 @@ import { tr } from "../i18n/i18n";
 import { drawFrise, drawGrandeLune } from "../render/frise";
 import { CommandesTemps } from "./temps";
 
-const SVG = {
+export const SVG = {
   centrer: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg>`,
   arbre: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="4.5" r="2.4"/><circle cx="5" cy="19.5" r="2.4"/><circle cx="12" cy="19.5" r="2.4"/><circle cx="19" cy="19.5" r="2.4"/><path d="M12 7v10M12 11.5H5.8a.8.8 0 0 0-.8.8V17M12 11.5h6.2a.8.8 0 0 1 .8.8V17"/></svg>`,
   roue: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M18.74,9.46 L21.41,10.09 L21.41,13.91 L18.74,14.54 L18.56,14.97 L20.00,17.30 L17.30,20.00 L14.97,18.56 L14.54,18.74 L13.91,21.41 L10.09,21.41 L9.46,18.74 L9.03,18.56 L6.70,20.00 L4.00,17.30 L5.44,14.97 L5.26,14.54 L2.59,13.91 L2.59,10.09 L5.26,9.46 L5.44,9.03 L4.00,6.70 L6.70,4.00 L9.03,5.44 L9.46,5.26 L10.09,2.59 L13.91,2.59 L14.54,5.26 L14.97,5.44 L17.30,4.00 L20.00,6.70 L18.56,9.03Z"/><circle cx="12" cy="12" r="3.2"/></svg>`,

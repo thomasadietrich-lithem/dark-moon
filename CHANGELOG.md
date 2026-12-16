@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.0.21 — 2026-12-16
+
+- Scénario 1 « Les premières terres » : briefing, 4 événements clés datés (fenêtre d'événement, option gratuite en dernier, flèches d'influence et de Peur), suite du loup blanc, objectifs successifs, la tour du nord comme victoire finale, défaite après 3 ans.
+- Éléments sur la carte : « ? » vert de l'objectif actif, « ! » rouge, caverne, tour.
+- Ennemis plus lents (morts 16 jours par case, bêtes 9, brigands 11, engeance 13) et aucun ennemi la première année.
+- Influence des factions : toucher les jauges ouvre un panneau détaillé (paliers 50/70/90/100, d'où vient l'influence). Une faction à 100 % = défaite.
+- Écran de victoire.
+
 ## 0.0.20 — 2026-12-16
 
 - Citadelle assiégeable : les assiégeants l'entourent, frappent ses murs (jauge), la garnison tire des flèches ; feu, fumée et braises pendant le siège. Les murs se réparent hors siège.

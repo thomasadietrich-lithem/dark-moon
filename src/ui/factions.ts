@@ -8,7 +8,7 @@ import { SEUILS, PALIERS_INFLUENCE, palier } from "../data/seuils";
 import { tr } from "../i18n/i18n";
 import type { Faction } from "../core/jeu";
 
-const EMBLEME: Record<Faction, string> = {
+export const EMBLEME: Record<Faction, string> = {
   aristocrates: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z"/><rect x="5" y="19" width="14" height="2" rx="1"/></svg>`,
   miliciens: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.2 8.3-7 10-3.8-1.7-7-5-7-10V6z"/><path d="M12 7v10M8.5 11h7"/></svg>`,
   clerge: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a1.4 1.4 0 0 1 1.4 1.4V5a6 6 0 0 1 4.6 5.8V15l2 3H4l2-3v-4.2A6 6 0 0 1 10.6 5v-.6A1.4 1.4 0 0 1 12 3z"/><circle cx="12" cy="20.3" r="1.7"/></svg>`,
@@ -18,7 +18,7 @@ function alerte(c: string): string {
 }
 
 const NOM: Record<Faction, string> = { aristocrates: "Aristocrates", miliciens: "Miliciens", clerge: "Clergé" };
-const COUL: Record<Faction, string> = { aristocrates: "#d9b45a", miliciens: "#9fb4c8", clerge: "#c9a0d8" };
+export const COUL: Record<Faction, string> = { aristocrates: "#d9b45a", miliciens: "#9fb4c8", clerge: "#c9a0d8" };
 
 export class WidgetFactions {
   private root = document.createElement("div");
@@ -77,6 +77,91 @@ export class WidgetFactions {
       this.barres.set(f, { fill, al, col });
     }
     document.body.appendChild(this.root);
+    // un toucher ouvre l'influence en grand, avec ce qui la fait monter (Thomas, 2026-12-16)
+    this.root.style.cursor = "pointer";
+    this.root.onclick = () => this.ouvrir();
+    this.grand.className = "facg";
+    this.grand.onclick = (e) => {
+      if (e.target === this.grand) this.grand.classList.remove("on");
+    };
+    document.body.appendChild(this.grand);
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") this.grand.classList.remove("on");
+    });
+    const c2 = document.createElement("style");
+    c2.textContent = `
+      .facg{position:fixed;inset:0;z-index:18;display:none;align-items:center;justify-content:center;background:rgba(6,5,12,.55);font-family:Georgia,serif;color:#f2ecdc}
+      .facg.on{display:flex}
+      .facg .box{width:min(560px,92vw);max-height:92vh;overflow:auto;background:rgba(14,12,24,.95);border:1px solid rgba(255,214,120,.45);border-radius:12px;padding:16px 20px;display:flex;flex-direction:column;gap:12px;animation:objb .3s cubic-bezier(.2,.9,.3,1.15)}
+      .facg h3{margin:0;font-weight:normal;font-size:20px;text-align:center}
+      .facg .f{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:rgba(242,236,220,.05);border:1px solid rgba(242,236,220,.1)}
+      .facg .f .em svg{width:30px;height:30px}
+      .facg .f .tx{flex:1;display:flex;flex-direction:column;gap:5px}
+      .facg .f .t{display:flex;justify-content:space-between;font-size:16px}
+      .facg .f .jg{position:relative;height:9px;border-radius:5px;background:rgba(242,236,220,.12);overflow:hidden}
+      .facg .f .jg div{height:100%}
+      .facg .f .jg i{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.45)}
+      .facg .f small{font-size:13px;line-height:1.4;opacity:.8}
+      .facg .regle{font-size:13px;line-height:1.5;opacity:.85;margin:0}
+      .facg .regle b{color:#ffd678;font-weight:normal}
+      .facg button{align-self:center;font:inherit;color:inherit;background:rgba(14,12,24,.74);border:1px solid rgba(255,214,120,.35);border-radius:8px;padding:7px 22px;cursor:pointer}`;
+    document.head.appendChild(c2);
+  }
+
+  private grand = document.createElement("div");
+  private valeurs: Record<Faction, number> = { aristocrates: 0, miliciens: 0, clerge: 0 };
+
+  private ouvrir(): void {
+    const SOURCES: Record<Faction, string> = {
+      aristocrates: "Montent à chaque bâtiment terminé (+2) et avec certains choix d'événements.",
+      miliciens: "Montent à chaque escouade formée (+2), à chaque case revendiquée (+3) et avec certains choix d'événements.",
+      clerge: "Monte avec les offrandes et certains choix d'événements.",
+    };
+    const box = document.createElement("div");
+    box.className = "box";
+    const h = document.createElement("h3");
+    h.textContent = tr("Influence des factions");
+    box.appendChild(h);
+    for (const f of ["aristocrates", "miliciens", "clerge"] as Faction[]) {
+      const v = Math.round(this.valeurs[f]);
+      const d = document.createElement("div");
+      d.className = "f";
+      const em = document.createElement("span");
+      em.className = "em";
+      em.innerHTML = EMBLEME[f];
+      em.style.color = COUL[f];
+      const tx = document.createElement("div");
+      tx.className = "tx";
+      const t = document.createElement("div");
+      t.className = "t";
+      t.innerHTML = `<span>${tr(NOM[f])}</span><span>${v} %</span>`;
+      const jg = document.createElement("div");
+      jg.className = "jg";
+      const fl = document.createElement("div");
+      fl.style.width = `${v}%`;
+      fl.style.background = COUL[f];
+      jg.appendChild(fl);
+      for (const s of SEUILS) {
+        const i = document.createElement("i");
+        i.style.left = `${s}%`;
+        jg.appendChild(i);
+      }
+      const sm = document.createElement("small");
+      sm.textContent = tr(SOURCES[f]);
+      tx.append(t, jg, sm);
+      d.append(em, tx);
+      box.appendChild(d);
+    }
+    const r = document.createElement("p");
+    r.className = "regle";
+    r.innerHTML = tr("Chaque faction veut le pouvoir. <b>À 50 %</b>, elle s'impatiente ; <b>à 70 %</b>, elle exige ; <b>à 90 %</b>, c'est le Chaos. <b>À 100 %</b>, elle prend la citadelle : la partie est perdue. Pour la faire baisser, choisis dans les événements les options qui favorisent les deux autres.");
+    const ok = document.createElement("button");
+    ok.textContent = tr("Fermer");
+    ok.onclick = () => this.grand.classList.remove("on");
+    box.append(r, ok);
+    this.grand.innerHTML = "";
+    this.grand.appendChild(box);
+    this.grand.classList.add("on");
   }
 
   place(right: number, top: number, fs: number): void {
@@ -88,6 +173,7 @@ export class WidgetFactions {
   }
 
   maj(inf: Record<Faction, number>): void {
+    this.valeurs = { ...inf };
     const k = JSON.stringify(inf);
     if (k === this.last) return;
     this.last = k;

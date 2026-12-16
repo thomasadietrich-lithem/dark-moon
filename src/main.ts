@@ -9,7 +9,7 @@ import { setLang } from "./i18n/i18n";
 import { AnimatedMap } from "./render/carte";
 import { Camera } from "./ui/camera";
 import { Atelier } from "./ui/atelier";
-import { Horloge, poids, nuitDeLune, estLuneDeSang, moisDu } from "./core/calendrier";
+import { Horloge, poids, nuitDeLune, estLuneDeSang, moisDu, MOIS } from "./core/calendrier";
 import { Ambiance } from "./render/nuit";
 import { Bandeau } from "./ui/bandeau";
 import { ArbreTechno } from "./ui/arbre";
@@ -18,6 +18,9 @@ import { MenuCirculaire, type Choix } from "./ui/radial";
 import { WidgetFactions } from "./ui/factions";
 import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu } from "./core/jeu";
+import { FenetreEvenement } from "./ui/evenement";
+import { S01, type ElementCarte } from "./data/scenarios/s01";
+import { OBJECTIFS, type EtatObjectif } from "./data/objectifs";
 import { WidgetObjectif } from "./ui/objectif";
 import { AlerteFamine } from "./ui/alerte";
 import { ecrire, lire } from "./core/sauvegarde";
@@ -340,6 +343,7 @@ function draw(): void {
     }
     map.peintures = peintures;
     combats();
+    scenario();
     const pos = positions();
     const rg = rangDe(jeu.rangMilitaire);
     // une escouade en combat se dessine dans la mêlée
@@ -385,12 +389,15 @@ function draw(): void {
       const kb = Math.min(1, fs);
       const ow = objectif ? objectif.place(cam.rx, window.innerHeight - (cam.ry + cam.rh) + 10, kb) + 10 : 0;
       ressources.place(cam.rx, cam.ry, cam.rw, cam.rh, fs, ow);
-      objectif?.maj({
-        explorees: map.fiches.length - map.hidden.size,
-        possedees: [...map.statuts.values()].filter((x) => x === "possede").length,
-        population: Math.floor(jeu.stocks.population),
-        bois: Math.floor(jeu.stocks.bois),
-      });
+      // objectifs successifs : on passe au suivant quand celui en cours est tenu ; le dernier fait gagner
+      const eo = etatObjectifs();
+      while (jeu.objectif < OBJECTIFS.length && OBJECTIFS[jeu.objectif].mesure(eo) >= OBJECTIFS[jeu.objectif].but) jeu.objectif++;
+      objectif?.maj(eo, jeu.objectif);
+      if (jeu.objectif >= OBJECTIFS.length && !jeu.victoire && !finDePartie) {
+        jeu.victoire = true;
+        finDePartie = true;
+        menu?.ouvrirVictoire(horloge.jour);
+      }
       ressources.maj();
       // morts de faim : animation sur la population
       for (const b of jeu.bilans.splice(0)) ressources.morts(b.morts);
@@ -485,11 +492,13 @@ function combats(): void {
   const B = jeu.bataille;
   // pleine lune : les morts se lèvent (l'engeance de la brume les nuits de lune de sang) ; chaque mois, brigands ou bêtes
   const pleine = map.nuit > 0.5;
-  if (pleine && !dejaPleine && horloge.jour > 190) apparition(map.sang ? "engeance" : "morts");
+  // la première année, on laisse le joueur en paix (Thomas, 2026-12-16) : rien n'apparaît avant l'an 2
+  const paix = horloge.jour < 360;
+  if (pleine && !dejaPleine && !paix) apparition(map.sang ? "engeance" : "morts");
   dejaPleine = pleine;
   const mois = Math.floor(horloge.jour / 30);
   if (mois !== moisApparition) {
-    if (moisApparition >= 0 && horloge.jour > 190 && B.hasard() < 0.45) apparition(B.hasard() < 0.5 ? "brigands" : "betes");
+    if (moisApparition >= 0 && !paix && B.hasard() < 0.45) apparition(B.hasard() < 0.5 ? "brigands" : "betes");
     moisApparition = mois;
   }
   const morts = B.avance(horloge.jour, jeu.escouades, jeu.rangMilitaire, graphe);
@@ -513,13 +522,214 @@ function combats(): void {
     jeu.citadellePv = Math.min(pvMax, jeu.citadellePv + 3 * dj);
   }
   // défaites : citadelle tombée, Peur pleine, plus un habitant (Thomas, 2026-12-16)
-  const cause = jeu.citadellePv <= 0 ? "citadelle" : jeu.peur >= 100 ? "peur" : jeu.stocks.population < 1 ? "population" : null;
+  const faction = (["aristocrates", "miliciens", "clerge"] as const).find((f) => jeu.influence[f] >= 100);
+  const cause = jeu.citadellePv <= 0 ? "citadelle" : jeu.peur >= 100 ? "peur" : jeu.stocks.population < 1 ? "population" : faction ? "faction" : null;
   if (!finDePartie && cause) {
     finDePartie = true;
     menu?.ouvrirDefaite(cause, horloge.jour);
   }
 }
 let finDePartie = false;
+let briefingFait = false;
+let evenement: FenetreEvenement | null = null;
+let luneSangEnCours = false;
+let possedeesAvantLune = 0;
+
+/** Case de la carte sous un élément du scénario (coordonnées 1600 × 900 → carte 1280 × 720). */
+function caseElement(el: ElementCarte): number | null {
+  return map.regionAt(el.x * 0.8, el.y * 0.8);
+}
+
+/** Lance un événement du scénario : pause, fenêtre, puis coûts, effets et suite de l'option choisie. */
+function lancerEvenement(id: string, sur: string): void {
+  const e = S01.evenements.find((x) => x.id === id);
+  if (!e || jeu.evenementsFaits.includes(id) || !evenement) return;
+  jeu.evenementsFaits.push(id);
+  const avant = horloge.enPause;
+  horloge.enPause = true;
+  evenement.ouvrir(e, sur, (i) => {
+    const [, cout, eff, suite] = e.o[i];
+    const STOCK: Record<string, Stock> = { or: "or", nou: "nourriture", bois: "bois", pop: "population" };
+    for (const [k, v] of Object.entries(cout)) {
+      const s = STOCK[k] ?? (k as Stock);
+      jeu.stocks[s] = Math.max(0, jeu.stocks[s] - v);
+    }
+    // une flèche = 3,5 points, × l'année (brief événements, proposé)
+    const k = 3.5 * multAnnee(horloge.jour);
+    const F: [keyof typeof eff, "aristocrates" | "miliciens" | "clerge"][] = [["a", "aristocrates"], ["m", "miliciens"], ["c", "clerge"]];
+    for (const [c, f] of F) if (eff[c]) jeu.influence[f] = Math.max(0, Math.min(100, jeu.influence[f] + eff[c]! * k));
+    if (eff.p) jeu.peur = Math.max(0, Math.min(100, jeu.peur + eff.p * k));
+    if (suite?.suite) jeu.suites.push({ id: suite.suite[0], jour: horloge.jour + suite.suite[1] * 30 });
+    horloge.enPause = avant;
+  });
+}
+
+/** Date lisible pour l'en-tête des événements. */
+function dateTexte(j: number): string {
+  const an = Math.floor(j / 360) + 1;
+  const jm = Math.floor(((j % 360) + 360) % 360 % 30) + 1;
+  return `${tr("An")} ${an} · ${jm} ${tr(MOIS[moisDu(j)])}`;
+}
+
+/**
+ * Scénario 1 (Thomas, 2026-12-16 : « implémente le s01 ») : événements clés datés, suites, éléments de la carte
+ * (caverne à l'exploration, tour quand la frontière la touche), objectifs successifs, victoire et fin du temps.
+ */
+function scenario(): void {
+  if (!map.ready || !centreAuDepart || finDePartie || evenement?.ouvert || menu?.ouvert) return;
+  const jour = horloge.jour;
+  const possede = (id: number) => map.statuts.get(id) === "possede";
+  // récit de la mission, une fois au début de la partie
+  if (!briefingFait && !jeu.evenementsFaits.length && evenement) {
+    briefingFait = true;
+    const avant = horloge.enPause;
+    horloge.enPause = true;
+    evenement.briefing(`${tr(S01.campagne)} · ${tr("Mission")} ${S01.mission}`, tr(S01.titre), tr(S01.recit), () => (horloge.enPause = avant));
+    return;
+  }
+  // événements clés : le mois N de la partie (le mois 1 commence à l'arrivée)
+  for (const k of S01.evenements_cles) {
+    if (jour >= jeu.debutPartie + (k.mois - 1) * 30 + 1 && !jeu.evenementsFaits.includes(k.id)) {
+      return lancerEvenement(k.id, `${tr("Événement")} · ${dateTexte(jour)}`);
+    }
+  }
+  for (const s of jeu.suites) {
+    if (jour >= s.jour && !jeu.evenementsFaits.includes(s.id)) return lancerEvenement(s.id, `${tr("Suite")} · ${dateTexte(jour)}`);
+  }
+  // éléments de la carte : explorer la case, ou que la frontière la touche
+  for (const el of S01.carte) {
+    if (!el.l?.startsWith("e:")) continue;
+    const id = el.l.slice(2);
+    const c = caseElement(el);
+    if (c === null || jeu.evenementsFaits.includes(id)) continue;
+    const ok = el.d === "explo" ? !map.hidden.has(c) : el.d === "bord" ? possede(c) || map.voisins(c).some(possede) : false;
+    if (ok) return lancerEvenement(id, `${tr("Découverte")} · ${dateTexte(jour)}`);
+  }
+  // première lune de sang : passée sans perdre de case
+  const sang = map.sang && map.nuit > 0.5;
+  const nb = [...map.statuts.values()].filter((x) => x === "possede").length;
+  if (sang && !luneSangEnCours) {
+    luneSangEnCours = true;
+    possedeesAvantLune = nb;
+  } else if (!sang && luneSangEnCours) {
+    luneSangEnCours = false;
+    if (nb >= possedeesAvantLune) jeu.luneSang = 1;
+  }
+  // fin du temps (proposé) : trois années sans atteindre la tour
+  if (jour >= jeu.debutPartie + 3 * 360 && !jeu.victoire) {
+    finDePartie = true;
+    menu?.ouvrirDefaite("temps", jour);
+  }
+}
+
+/**
+ * Éléments du scénario sur la carte, visibles à travers la brume (atelier des événements) : « ? » vert qui gigote
+ * (objectif), « ! » rouge qui palpite (événement daté), caverne, tour du nord (le but final, dorée quand il est actif).
+ */
+function dessinerElementsScenario(g: CanvasRenderingContext2D, px: number, t: number): void {
+  for (const el of S01.carte) {
+    if (el.el === "base") continue;
+    const x = el.x * 0.8, y = el.y * 0.8;
+    const lien = el.l ?? "";
+    const fait = lien.startsWith("e:") && jeu.evenementsFaits.includes(lien.slice(2));
+    if (el.el === "obj") {
+      if (OBJECTIFS[jeu.objectif]?.id !== lien.slice(2)) continue;
+      pastille(g, x + Math.sin(t * 5) * 1.5 * px, y - Math.abs(Math.sin(t * 3)) * 3 * px, 11 * px, "#5fc46a", "?", px, 1);
+    } else if (el.el === "men") {
+      if (fait) continue;
+      const k = 1 + 0.12 * Math.sin(t * 4);
+      pastille(g, x, y, 11 * px * k, "#d8473c", "!", px, 1);
+    } else if (el.el === "caverne") {
+      if (fait) continue;
+      g.save();
+      g.translate(x, y);
+      g.scale(px, px);
+      g.fillStyle = "rgba(14,12,24,.85)";
+      g.strokeStyle = "rgba(220,200,160,.9)";
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.moveTo(-13, 7);
+      g.quadraticCurveTo(-12, -12, 0, -13);
+      g.quadraticCurveTo(12, -12, 13, 7);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      g.fillStyle = "#000";
+      g.beginPath();
+      g.moveTo(-6, 7);
+      g.quadraticCurveTo(-5, -5, 0, -6);
+      g.quadraticCurveTo(5, -5, 6, 7);
+      g.fill();
+      g.restore();
+    } else if (el.el === "tour") {
+      const actif = OBJECTIFS[jeu.objectif]?.id === "final";
+      g.save();
+      g.translate(x, y);
+      g.scale(px, px);
+      if (actif) {
+        const gr = g.createRadialGradient(0, -8, 0, 0, -8, 30);
+        gr.addColorStop(0, `rgba(255,214,120,${(0.45 + 0.15 * Math.sin(t * 3)).toFixed(3)})`);
+        gr.addColorStop(1, "rgba(255,214,120,0)");
+        g.fillStyle = gr;
+        g.fillRect(-30, -38, 60, 60);
+      }
+      g.fillStyle = "rgba(14,12,24,.85)";
+      g.strokeStyle = actif ? "#ffd678" : "rgba(220,200,160,.9)";
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.moveTo(-6, 9);
+      g.lineTo(-5, -12);
+      g.lineTo(-8, -12);
+      g.lineTo(-8, -18);
+      g.lineTo(8, -18);
+      g.lineTo(8, -12);
+      g.lineTo(5, -12);
+      g.lineTo(6, 9);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      g.fillStyle = actif ? "#ffd678" : "#e8dcc4";
+      g.fillRect(-1.2, -8, 2.4, 4);
+      g.restore();
+    }
+  }
+}
+
+function pastille(g: CanvasRenderingContext2D, x: number, y: number, r: number, c: string, s: string, px: number, a: number): void {
+  g.save();
+  g.globalAlpha = a;
+  g.fillStyle = "rgba(14,12,24,.9)";
+  g.strokeStyle = c;
+  g.lineWidth = 2 * px;
+  g.beginPath();
+  g.arc(x, y, r, 0, Math.PI * 2);
+  g.fill();
+  g.stroke();
+  g.fillStyle = c;
+  g.font = `bold ${Math.round(r * 1.4 * 10) / 10}px Georgia, serif`;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText(s, x, y + r * 0.08);
+  g.restore();
+}
+
+/** État mesuré pour les objectifs. */
+function etatObjectifs(): EtatObjectif {
+  const tour = S01.carte.find((e) => e.el === "tour");
+  const ct = tour ? caseElement(tour) : null;
+  const possede = (id: number) => map.statuts.get(id) === "possede";
+  return {
+    explorations: jeu.explorations,
+    possedees: [...map.statuts.values()].filter((x) => x === "possede").length,
+    champs: [...jeu.batiments.values()].filter((b) => b.id === "champs").length,
+    scieries: [...jeu.batiments.values()].filter((b) => b.id === "scierie").length,
+    escouades: jeu.escouades.length,
+    age: jeu.age,
+    luneSang: jeu.luneSang,
+    tour: ct !== null && (possede(ct) || map.voisins(ct).some(possede)) ? 1 : 0,
+    population: Math.floor(jeu.stocks.population),
+  };
+}
 let habitantsAlpha = 1;
 
 /** Bandes, mêlées, chiffres de dégâts et fins de combat (coordonnées de carte). */
@@ -586,6 +796,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     else if (proche) aDessiner.push({ b, x, y, dir, ombre: true });
   }
   if (couche === "brume") {
+    dessinerElementsScenario(g, px, t);
     for (const d of aDessiner.sort((u, v) => u.y - v.y)) {
       if (!d.ombre) continue;
       g.save();
@@ -714,6 +925,7 @@ function poserCitadelle(): void {
 function nouvellePartie(): void {
   jeu = new Jeu();
   finDePartie = false;
+  briefingFait = false;
   escouadeChoisie = null;
   if (arbre) arbre.acquis = new Set(["charte", "bucheron", "champs", "milice"]);
   horloge.jour = 165;
@@ -750,6 +962,7 @@ function startMap(): void {
   objectif = new WidgetObjectif();
   map.dessinerTroupes = dessinerTroupes;
   alerte = new AlerteFamine();
+  evenement = new FenetreEvenement(() => jeu.stocks);
   bandeau = new Bandeau(horloge, {
     centrer: centrer,
     arbre: () => arbre?.basculer(cam.rx, cam.ry, cam.rw, cam.rh),

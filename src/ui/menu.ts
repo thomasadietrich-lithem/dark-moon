@@ -39,6 +39,7 @@ const CSS = `
   .mnu .box,.prm .box{max-width:calc(100vw - 24px);margin:auto}
   .mnu button,.prm button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .prm .def h2{font-size:34px;letter-spacing:.12em;color:#e2483a;text-align:center;margin-top:4px}
+  .prm .def.vic h2{color:#ffd678}
   .prm .def .cause{font-size:16px;line-height:1.45;max-width:360px;text-align:center;color:#e8dcc4}
   .prm .def .tenu{font-size:13px;opacity:.7;text-align:center}
   .prm .camp{width:min(560px,calc(100vw - 40px))}
@@ -191,7 +192,7 @@ export class Menu {
    * Écran de défaite (Thomas, 2026-12-16 : « la destruction de la citadelle devient une condition de défaite ») :
    * la cause, la date tenue, puis Recommencer ou Menu principal. Le temps est arrêté.
    */
-  ouvrirDefaite(cause: "citadelle" | "peur" | "population", jour: number): void {
+  ouvrirDefaite(cause: "citadelle" | "peur" | "population" | "temps" | "faction", jour: number, victoire = false): void {
     this.horloge.enPause = true;
     const p = this.prm;
     p.innerHTML = "";
@@ -205,7 +206,16 @@ export class Menu {
       ? tr("La citadelle est tombée. Les ennemis ont abattu ses murs, et le royaume s'est éteint avec elle.")
       : cause === "peur"
         ? tr("La peur a submergé le royaume. Les habitants ont fui dans la brume.")
-        : tr("Le dernier habitant est mort. La citadelle n'est plus qu'une ruine vide.");
+        : cause === "population"
+          ? tr("Le dernier habitant est mort. La citadelle n'est plus qu'une ruine vide.")
+          : cause === "faction"
+          ? tr("Une faction a pris tout le pouvoir. Elle t'a chassé de la citadelle.")
+          : tr("Trois années ont passé sans que tu atteignes la tour du nord. Ton seigneur t'a rappelé.");
+    if (victoire) {
+      box.classList.add("vic");
+      h2.textContent = tr("VICTOIRE");
+      c.textContent = tr("Tu as atteint la tour du nord. Ce que l'ancien gouverneur y a laissé t'attend dans la mission suivante.");
+    }
     const tenu = document.createElement("div");
     tenu.className = "tenu";
     const an = Math.floor(jour / 360) + 1;
@@ -235,6 +245,11 @@ export class Menu {
     box.append(h2, c, tenu, col);
     p.appendChild(box);
     p.classList.add("on");
+  }
+
+  /** Victoire de la mission : même écran que la défaite, en or. */
+  ouvrirVictoire(jour: number): void {
+    this.ouvrirDefaite("temps", jour, true);
   }
 
   /**

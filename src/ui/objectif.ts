@@ -33,6 +33,7 @@ export class WidgetObjectif {
       .objg h3{margin:0;font-weight:normal;font-size:19px;letter-spacing:.05em;text-align:center}
       .objg .it{display:flex;flex-direction:column;gap:5px;padding:8px 10px;border-radius:8px;background:rgba(242,236,220,.05);border:1px solid rgba(242,236,220,.1)}
       .objg .it.cours{border-color:rgba(255,214,120,.6);background:rgba(255,214,120,.08)}
+      .objg .it.futur{opacity:.45}
       .objg .it.fait{border-color:rgba(143,208,106,.6)}
       .objg .it .t{display:flex;justify-content:space-between;gap:10px;font-size:15px}
       .objg .it small{opacity:.7;font-size:12px}
@@ -79,22 +80,24 @@ export class WidgetObjectif {
   private ouvrir(): void {
     if (!this.etat) return;
     const e = this.etat;
-    const cours = OBJECTIFS.findIndex((o) => o.mesure(e) < o.but);
+    const cours = this.index;
     const box = document.createElement("div");
     box.className = "box";
     const h = document.createElement("h3");
-    h.textContent = tr("Les trois vœux du royaume");
+    h.textContent = tr("Les premières terres");
     box.appendChild(h);
     OBJECTIFS.forEach((o, i) => {
-      const v = Math.min(o.but, o.mesure(e));
+      // successifs : ceux d'avant sont tenus, ceux d'après restent cachés derrière un « ? »
+      const tenu = i < cours || cours < 0;
+      const v = tenu ? o.but : i === cours ? Math.min(o.but, o.mesure(e)) : 0;
       const it = document.createElement("div");
-      it.className = "it" + (v >= o.but ? " fait" : i === cours ? " cours" : "");
+      it.className = "it" + (tenu ? " fait" : i === cours ? " cours" : " futur");
       const t = document.createElement("div");
       t.className = "t";
       const a = document.createElement("span");
-      a.textContent = `${i + 1}. ${tr(o.titre)}`;
+      a.textContent = `${i + 1}. ${i > cours && cours >= 0 ? "?" : tr(o.titre)}`;
       const b = document.createElement("span");
-      b.textContent = v >= o.but ? tr("Tenu") : `${v} / ${o.but}`;
+      b.textContent = tenu ? tr("Tenu") : i === cours ? `${v} / ${o.but}` : "";
       t.append(a, b);
       const jg = document.createElement("div");
       jg.className = "jg";
@@ -105,7 +108,7 @@ export class WidgetObjectif {
       box.appendChild(it);
     });
     const p = document.createElement("p");
-    p.textContent = tr("Victoire : tenir les trois vœux au bout des trois années, sans qu'aucune faction ne dépasse 100 %.");
+    p.textContent = tr("Victoire : remplir le dernier objectif avant la fin de la troisième année.");
     box.appendChild(p);
     this.grand.innerHTML = "";
     this.grand.appendChild(box);
@@ -166,9 +169,13 @@ export class WidgetObjectif {
     return Math.round(300 * k);
   }
 
-  maj(e: EtatObjectif): void {
+  /** Objectif en cours (successifs : il ne revient jamais en arrière) ; -1 quand tout est tenu. */
+  private index = 0;
+
+  maj(e: EtatObjectif, index: number): void {
     this.etat = e;
-    const i = OBJECTIFS.findIndex((o) => o.mesure(e) < o.but);
+    this.index = index;
+    const i = index >= OBJECTIFS.length ? -1 : index;
     const o = OBJECTIFS[i < 0 ? OBJECTIFS.length - 1 : i];
     const v = Math.min(o.but, o.mesure(e));
     const key = `${i}|${v}`;
@@ -178,7 +185,7 @@ export class WidgetObjectif {
       requestAnimationFrame(() => this.annoncer(`${tr("Nouvel objectif")} · ${i + 1} / ${OBJECTIFS.length}`, tr(o.titre)));
     }
     this.last = key;
-    this.titre.textContent = i < 0 ? tr("Vœux tenus") : `${tr("Objectif")} ${i + 1} / ${OBJECTIFS.length}`;
+    this.titre.textContent = i < 0 ? tr("Mission accomplie") : `${tr("Objectif")} ${i + 1} / ${OBJECTIFS.length}`;
     this.texte.textContent = tr(o.titre);
     this.barre.style.width = `${(v / o.but) * 100}%`;
     this.val.textContent = `${v} / ${o.but}`;

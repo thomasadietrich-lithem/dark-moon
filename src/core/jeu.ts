@@ -185,6 +185,15 @@ export class Jeu {
     return Math.min(1, Math.max(0, (jour - c.debut) / c.duree));
   }
 
+  /** Scénario (s01) : événements déjà joués, suites programmées, objectif en cours, compteurs. */
+  evenementsFaits: string[] = [];
+  suites: { id: string; jour: number }[] = [];
+  objectif = 0;
+  explorations = 0;
+  debutPartie = 165;
+  luneSang = 0;
+  victoire = false;
+
   /** Expéditions de prospection en cours : la ressource rapportée à leur retour. */
   expeditions: { stock: Stock; gain: number; debut: number; fin: number }[] = [];
   /** Retours d'expédition depuis la dernière lecture (pour l'affichage). */
@@ -213,6 +222,7 @@ export class Jeu {
         this.escouades.push({ id: this.prochaineEscouade++, tuile: c.tuile });
         this.influence.miliciens = Math.min(100, this.influence.miliciens + 2);
       }
+      if (c.type === "decouverte") this.explorations++;
       if (c.type === "prise") this.influence.miliciens = Math.min(100, this.influence.miliciens + 3);
     }
     for (const e of this.escouades) {
