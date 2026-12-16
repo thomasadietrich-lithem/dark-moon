@@ -6,29 +6,61 @@
 import type { Chantier } from "../core/jeu";
 import { picto } from "./pictos";
 
-export function dessinerJauge(g: CanvasRenderingContext2D, c: Chantier, kind: string, x: number, y: number, p: number, _jour: number, _t: number): void {
-  const r = 21;
+export function dessinerJauge(g: CanvasRenderingContext2D, c: Chantier, kind: string, x: number, y: number, p: number, _jour: number, t: number, pause = false): void {
+  const r = 20;
   g.save();
+  // en pause, la roue clignote doucement (Thomas, 2026-12-16)
+  if (pause) g.globalAlpha = 0.55 + 0.45 * (0.5 + 0.5 * Math.cos(t * 3));
+  // pastille dans la charte des widgets : fond sombre, fin liseré doré
   g.beginPath();
-  g.arc(x, y, r + 5, 0, Math.PI * 2);
-  g.fillStyle = "rgba(14,12,24,0.72)";
+  g.arc(x, y, r + 6, 0, Math.PI * 2);
+  g.fillStyle = "rgba(14,12,24,0.78)";
   g.fill();
-  g.lineWidth = 4;
-  g.strokeStyle = "rgba(242,236,220,0.18)";
+  g.lineWidth = 1;
+  g.strokeStyle = "rgba(255,214,120,0.4)";
+  g.stroke();
+  // graduations : 12 crans, comme un cadran
+  g.strokeStyle = "rgba(242,236,220,0.22)";
+  g.lineWidth = 1;
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * Math.PI * 2 - Math.PI / 2;
+    g.beginPath();
+    g.moveTo(x + Math.cos(a) * (r - 3.5), y + Math.sin(a) * (r - 3.5));
+    g.lineTo(x + Math.cos(a) * (r + 3.5), y + Math.sin(a) * (r + 3.5));
+    g.stroke();
+  }
+  g.lineWidth = 3;
+  g.strokeStyle = "rgba(242,236,220,0.12)";
   g.beginPath();
   g.arc(x, y, r, 0, Math.PI * 2);
   g.stroke();
-  const coul = c.type === "decouverte" ? "rgba(170,200,255,0.95)" : c.type === "prise" ? "rgba(150,230,130,0.95)" : "rgba(255,214,120,0.95)";
-  g.strokeStyle = coul;
-  g.lineCap = "round";
+  const [c1, c2] = c.type === "decouverte" ? ["#7d9be0", "#cfe0ff"] : c.type === "prise" ? ["#6fbf5a", "#c8f0b0"] : ["#c9983e", "#ffe09a"];
+  const a0 = -Math.PI / 2, a1 = a0 + Math.PI * 2 * p;
+  if (p > 0.002) {
+    const gr = g.createConicGradient ? g.createConicGradient(a0, x, y) : null;
+    if (gr) {
+      gr.addColorStop(0, c1);
+      gr.addColorStop(Math.max(0.01, p), c2);
+      gr.addColorStop(Math.min(1, p + 0.001), c1);
+    }
+    g.strokeStyle = gr ?? c2;
+    g.lineCap = "round";
+    g.shadowColor = c2;
+    g.shadowBlur = 6;
+    g.beginPath();
+    g.arc(x, y, r, a0, a1);
+    g.stroke();
+    g.shadowBlur = 0;
+  }
+  // tête lumineuse au bout de l'arc
+  const hx = x + Math.cos(a1) * r, hy = y + Math.sin(a1) * r;
+  const halo = g.createRadialGradient(hx, hy, 0, hx, hy, 7);
+  halo.addColorStop(0, "rgba(255,255,255,0.95)");
+  halo.addColorStop(0.35, c2);
+  halo.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = halo;
   g.beginPath();
-  if (p > 0.002) g.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p);
-  g.stroke();
-  // petite lueur qui court au bout de l'arc
-  const a = -Math.PI / 2 + Math.PI * 2 * p;
-  g.beginPath();
-  g.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, 3, 0, Math.PI * 2);
-  g.fillStyle = coul;
+  g.arc(hx, hy, 7, 0, Math.PI * 2);
   g.fill();
   picto(g, kind, x, y, 11, 1);
   // jamais de durée sous la jauge (Thomas, 2026-12-16)

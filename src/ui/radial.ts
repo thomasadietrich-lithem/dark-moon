@@ -50,8 +50,11 @@ export class MenuCirculaire {
       .rad .px span.non{color:#8a8494;text-decoration:line-through}
       .rad .fi button{font:inherit;color:inherit;background:rgba(255,214,120,.2);border:1px solid #ffd678;border-radius:6px;padding:6px 16px;cursor:pointer}
       .rad .fi button:disabled{opacity:.4;cursor:default;border-color:#777;background:none}
-      .rad .fi.court{width:auto;min-width:120px;padding:7px 10px;gap:4px;transform:translate(-50%,-100%)}
-      .rad .fi.court button{padding:5px 18px;font-size:15px}
+      .rad .fi.court{width:auto;min-width:128px;padding:0;gap:0;transform:translate(-50%,-100%);background:rgba(14,12,24,.74);border:1px solid rgba(255,214,120,.35);border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+      .rad .fi.court button{width:100%;background:none;border:0;border-radius:0;padding:8px 18px 4px;font-size:15px;letter-spacing:.04em;color:#f2ecdc}
+      .rad .fi.court button:hover:not(:disabled){background:rgba(255,214,120,.14)}
+      .rad .fi.court button:disabled{background:none;opacity:.45}
+      .rad .fi.court .px{padding:0 12px 7px;font-size:12px;opacity:.75}
       .rad .fi.court.libre::after{display:none}
       .rad .fi.court::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:rgba(255,214,120,.45)}`;
     document.head.appendChild(css);

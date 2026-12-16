@@ -236,4 +236,11 @@ export const EN: Record<string, string> = {
   "déc.": "Dec",
   "Capacité": "Capacity",
   "en cours": "ongoing",
+  "Gain du mois": "Monthly gain",
+  "Perte du mois": "Monthly loss",
+  "Explorer 6 terres": "Explore 6 lands",
+  "Atteindre 40 habitants": "Reach 40 inhabitants",
+  "Posséder 5 terres": "Own 5 lands",
+  "Vœux tenus": "Vows kept",
+  "Objectif": "Objective",
 };

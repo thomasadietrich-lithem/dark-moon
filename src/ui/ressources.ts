@@ -172,12 +172,14 @@ export class BarreRessources {
   }
 
   /** Place la barre en bas du cadre de la carte. */
-  place(rx: number, ry: number, rw: number, rh: number, fs: number): void {
+  place(rx: number, ry: number, rw: number, rh: number, fs: number, gauche = 0): void {
     const k = Math.min(1, fs);
     const s = this.root.style;
-    s.left = `${rx + 10}px`;
-    s.width = `${(rw - 20) / k}px`;
-    s.marginLeft = `${(rw - 20 - (rw - 20) / k) / 2}px`;
+    // « gauche » : place laissée à l'objectif en cours, en bas à gauche
+    const lw = rw - 20 - gauche;
+    s.left = `${rx + 10 + gauche}px`;
+    s.width = `${lw / k}px`;
+    s.marginLeft = `${(lw - lw / k) / 2}px`;
     s.bottom = `${window.innerHeight - (ry + rh) + 10}px`;
     s.transform = `scale(${k})`;
     if (this.ouvert) {
@@ -313,7 +315,7 @@ export class BarreRessources {
       (bats.length ? bats.map((b) => `<tr><td>${b.nom}</td>${Array.from({ length: max }, (_, i) => `<td>${b.niveaux[i + 1] ?? 0}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${max + 1}">${tr("Aucun bâtiment")}</td></tr>`);
     const leg = document.createElement("div");
     leg.className = "leg";
-    leg.innerHTML = `<span><i style="background:#8fd06a"></i>${tr("Production")}</span><span><i style="background:#e9a070"></i>${tr("Consommation")}</span><span><i style="background:#ff5a46"></i>${tr("Manque")}</span><span><i style="background:#f2d27a"></i>${tr("Stock")}</span>`;
+    leg.innerHTML = `<span><i style="background:#8fd06a"></i>${tr("Gain du mois")}</span><span><i style="background:#e9a070"></i>${tr("Perte du mois")}</span><span><i style="background:#ff5a46"></i>${tr("Manque")}</span><span><i style="background:#f2d27a"></i>${tr("Stock")}</span>`;
     const bas = document.createElement("div");
     bas.className = "bas";
     bas.append(t, leg);
@@ -359,8 +361,12 @@ export class BarreRessources {
     // marges : graduations à gauche, mois en bas (version complète)
     const ml = complet ? 40 : 3, mr = complet ? 12 : 3, mt = complet ? 12 : 3, mb = complet ? 24 : 3;
     const cap = ext && Number.isFinite(ext.cap) ? ext.cap : 0;
-    const haut = Math.max(10, ...net, ...(complet ? v.map((m) => m.prod) : []), cap, ext?.stock ?? 0, ext?.prod ?? 0);
-    const bas = Math.max(complet ? Math.max(...v.map((m) => m.conso)) : 0, ...net.map((x) => -x), ext?.conso ?? 0, 0);
+    // solde du mois (production − consommation) : le graphique ne descend sous zéro que s'il y a du négatif
+    // (Thomas, 2026-12-16 : « le schéma entier devrait se décaler vers le bas si on est en négatif »)
+    const solde = v.map((m) => m.prod - m.conso);
+    const soldeExt = ext ? ext.prod - ext.conso : 0;
+    const haut = Math.max(10, ...net, ...(complet ? solde : []), cap, ext?.stock ?? 0, soldeExt);
+    const bas = Math.max(0, ...net.map((x) => -x), ...(complet ? solde.map((x) => -x) : []), -soldeExt);
     const pas = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find((p) => (haut + bas) / p <= 6) ?? 1000;
     const hMax = Math.ceil(haut / pas) * pas, bMax = Math.ceil(bas / pas) * pas;
     const ky = (H - mt - mb) / (hMax + bMax || 1);
@@ -414,9 +420,9 @@ export class BarreRessources {
         g.setLineDash([3, 3]);
         g.lineWidth = 1.4;
         g.strokeStyle = "#8fd06a";
-        if (ext.prod) g.strokeRect(x, y0 - ext.prod * ky, w, ext.prod * ky);
+        if (soldeExt > 0) g.strokeRect(x, y0 - soldeExt * ky, w, soldeExt * ky);
         g.strokeStyle = "#e9a070";
-        if (ext.conso) g.strokeRect(x, y0, w, ext.conso * ky);
+        if (soldeExt < 0) g.strokeRect(x, y0, w, -soldeExt * ky);
         g.setLineDash([]);
         g.fillStyle = "#ffd678";
         g.textBaseline = "alphabetic";
@@ -441,17 +447,24 @@ export class BarreRessources {
       }
       v.forEach((m, i) => {
         const w = Math.min(34, bw * 0.56), x = X(i) - w / 2;
-        g.fillStyle = "#8fd06a";
-        rond(x, y0 - m.prod * ky, w, m.prod * ky, true);
-        const servi = m.conso - m.manque;
-        g.fillStyle = "#e9a070";
-        rond(x, y0, w, servi * ky, !m.manque && false);
-        if (m.manque) {
-          g.fillStyle = motif;
-          rond(x, y0 + servi * ky, w, m.manque * ky, false);
-          g.fillStyle = "#ff8a78";
-          g.textBaseline = "top";
-          g.fillText(`−${m.manque}`, X(i), y0 + m.conso * ky + 3);
+        const sd = solde[i];
+        if (sd > 0) {
+          g.fillStyle = "#8fd06a";
+          rond(x, y0 - sd * ky, w, sd * ky, true);
+        } else if (sd < 0) {
+          // déficit : la part couverte par le stock en orange, la part qui a manqué en rouge hachuré, tout au fond
+          const manque = Math.min(m.manque, -sd);
+          g.fillStyle = "#e9a070";
+          rond(x, y0, w, (-sd - manque) * ky, false);
+          if (manque) {
+            g.fillStyle = motif;
+            rond(x, y0 + (-sd - manque) * ky, w, manque * ky, false);
+          }
+        }
+        if (sd) {
+          g.fillStyle = sd > 0 ? "#b8e49a" : m.manque ? "#ff8a78" : "#f0b890";
+          g.textBaseline = sd > 0 ? "bottom" : "top";
+          g.fillText(sd > 0 ? `+${sd}` : `−${-sd}`, X(i), sd > 0 ? y0 - sd * ky - 2 : y0 - sd * ky + 2);
         }
         // nom du mois
         const mo = (((moisActuel - (v.length - i)) % 12) + 12) % 12;

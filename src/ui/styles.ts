@@ -2,7 +2,7 @@
  * Styles à essayer dans l'atelier (Thomas, 2026-12-16 : « implémente tous les designs de boutons que tu proposes via
  * un bouton dans l'atelier ») : 9 cadres de widgets (A = actuel) et 8 pictos de Peur (A = actuel).
  */
-const W = (k: string) => `body.cadre-${k} .bdo .wid,body.cadre-${k} .res button`;
+const W = (k: string) => `body.cadre-${k} .bdo .wid,body.cadre-${k} .res button,body.cadre-${k} .rad .fi.court,body.cadre-${k} .obj`;
 
 export const CADRES: Record<string, string> = {
   A: "",

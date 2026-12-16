@@ -18,6 +18,7 @@ import { MenuCirculaire, type Choix } from "./ui/radial";
 import { WidgetFactions } from "./ui/factions";
 import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu } from "./core/jeu";
+import { WidgetObjectif } from "./ui/objectif";
 import { dessinerJauge } from "./render/jauges";
 import { BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CASERNE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, UNITES, dureeNiveau, prixNiveau, AGE_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr } from "./i18n/i18n";
@@ -45,6 +46,7 @@ let jeu = new Jeu();
 let radial: MenuCirculaire | null = null;
 let factions: WidgetFactions | null = null;
 let ressources: BarreRessources | null = null;
+let objectif: WidgetObjectif | null = null;
 let dejaSang = false;
 let dernierJour = horloge.jour;
 let centreAuDepart = false;
@@ -213,14 +215,22 @@ function draw(): void {
     }
     // annexion : retour à la mécanique précédente (Thomas, 2026-12-16) ; la frontière change d'un coup à la fin
     if (ressources) {
-      ressources.place(cam.rx, cam.ry, cam.rw, cam.rh, fs);
+      const kb = Math.min(1, fs);
+      const ow = objectif ? objectif.place(cam.rx, window.innerHeight - (cam.ry + cam.rh) + 10, kb) + 10 : 0;
+      ressources.place(cam.rx, cam.ry, cam.rw, cam.rh, fs, ow);
+      objectif?.maj({
+        explorees: map.fiches.length - map.hidden.size,
+        possedees: [...map.statuts.values()].filter((x) => x === "possede").length,
+        population: Math.floor(jeu.stocks.population),
+        bois: Math.floor(jeu.stocks.bois),
+      });
       ressources.maj();
       // morts de faim : animation sur la population
       for (const b of jeu.bilans.splice(0)) ressources.morts(b.morts);
     }
     for (const c of jeu.chantiers) {
       const [sx, sy] = map.centreEcran(c.tuile, cam);
-      dessinerJauge(ctx, c, pictoChantier(c.tuile), sx, sy, jeu.progres(c, horloge.jour), horloge.jour, t);
+      dessinerJauge(ctx, c, pictoChantier(c.tuile), sx, sy, jeu.progres(c, horloge.jour), horloge.jour, t, horloge.enPause);
     }
   }
   requestAnimationFrame(draw);
@@ -289,6 +299,7 @@ function startMap(): void {
   });
   factions = new WidgetFactions();
   ressources = new BarreRessources(horloge, etatEco);
+  objectif = new WidgetObjectif();
   bandeau = new Bandeau(horloge, {
     centrer: centrer,
     arbre: () => arbre?.basculer(cam.rx, cam.ry, cam.rw, cam.rh),
