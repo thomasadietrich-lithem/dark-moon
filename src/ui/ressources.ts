@@ -1,3 +1,4 @@
+import { MOIS } from "../core/calendrier";
 /**
  * Ressources (v0.0.14). En bas de l'écran : l'or et la population à part (un nombre), puis une case par ressource,
  * toutes de la même hauteur : picto, jauge du stock (réserve sur capacité), réserve. Toucher une case ouvre le menu
@@ -11,6 +12,13 @@ import { AGE_STOCK, NOM_STOCK, PICTO_STOCK, STOCKS, type Stock } from "../data/b
 import type { Horloge } from "../core/calendrier";
 import type { Mois } from "../core/jeu";
 
+/** Mois en cours : capacité du stock et prévision (production, consommation, stock actuel). */
+interface EnCours {
+  cap: number;
+  prod: number;
+  conso: number;
+  stock: number;
+}
 const MOIS_COURT = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 
 export interface EtatEco {
@@ -107,7 +115,11 @@ export class BarreRessources {
       .eco .carte strong{display:block;font-weight:normal;font-size:22px;line-height:1.2;white-space:nowrap}
       .eco .carte.alerte{border-color:rgba(255,90,70,.7);background:rgba(255,90,70,.12)}
       .eco .gr{flex:1;min-height:180px;position:relative;overflow:hidden}
-      .eco .gr canvas{position:absolute;left:0;top:0}
+      .eco .gr canvas{position:absolute;left:0;top:0;cursor:crosshair}
+      .eco .gr .tip{position:absolute;display:none;width:156px;box-sizing:border-box;pointer-events:none;background:rgba(10,8,18,.95);border:1px solid rgba(255,214,120,.45);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+      .eco .gr .tip h5{margin:0 0 4px;font-weight:normal;font-size:13px;color:#ffd678;text-transform:capitalize}
+      .eco .gr .tip div{display:flex;justify-content:space-between;gap:8px}
+      .eco .gr .tip b{font-weight:normal}
       .eco .cp>.rg{flex:1 1 0;min-height:44px;max-height:76px}
       .eco .bas{display:flex;gap:18px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
       .eco .leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}`;
@@ -311,7 +323,8 @@ export class BarreRessources {
     this.corps.append(tete, gr, bas);
     requestAnimationFrame(() => {
       if (!gr.isConnected) return;
-      gr.appendChild(this.graphe(e.historique.map((h) => h[s]), ok, Math.max(280, gr.clientWidth), Math.max(180, gr.clientHeight), true, e.moisActuel));
+      const ext: EnCours = { cap: e.capacite[s], prod: e.production[s], conso: e.consommation[s], stock: e.stocks[s] };
+      gr.appendChild(this.graphe(e.historique.map((h) => h[s]), ok, Math.max(280, gr.clientWidth), Math.max(180, gr.clientHeight), true, e.moisActuel, ext));
     });
   }
 
@@ -319,7 +332,7 @@ export class BarreRessources {
    * Graphique mois par mois : production au-dessus de l'axe, consommation dessous, et ce qui a manqué en rouge sous
    * la consommation ; la courbe du stock descend sous zéro du montant manquant (Thomas, 2026-12-16).
    */
-  private graphe(v: Mois[], ok: boolean, W: number, H: number, complet: boolean, moisActuel = 0): HTMLCanvasElement {
+  private graphe(v: Mois[], ok: boolean, W: number, H: number, complet: boolean, moisActuel = 0, ext?: EnCours): HTMLCanvasElement {
     const c = document.createElement("canvas");
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     c.width = W * dpr;
@@ -345,13 +358,14 @@ export class BarreRessources {
     const net = v.map((m) => m.stock - m.manque);
     // marges : graduations à gauche, mois en bas (version complète)
     const ml = complet ? 40 : 3, mr = complet ? 12 : 3, mt = complet ? 12 : 3, mb = complet ? 24 : 3;
-    const haut = Math.max(10, ...net, ...(complet ? v.map((m) => m.prod) : []));
-    const bas = Math.max(complet ? Math.max(...v.map((m) => m.conso)) : 0, ...net.map((x) => -x), 0);
+    const cap = ext && Number.isFinite(ext.cap) ? ext.cap : 0;
+    const haut = Math.max(10, ...net, ...(complet ? v.map((m) => m.prod) : []), cap, ext?.stock ?? 0, ext?.prod ?? 0);
+    const bas = Math.max(complet ? Math.max(...v.map((m) => m.conso)) : 0, ...net.map((x) => -x), ext?.conso ?? 0, 0);
     const pas = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find((p) => (haut + bas) / p <= 6) ?? 1000;
     const hMax = Math.ceil(haut / pas) * pas, bMax = Math.ceil(bas / pas) * pas;
     const ky = (H - mt - mb) / (hMax + bMax || 1);
     const y0 = mt + hMax * ky;
-    const n = Math.max(complet ? 6 : 2, v.length);
+    const n = Math.max(complet ? 6 : 2, v.length + (ext ? 1 : 0));
     const bw = (W - ml - mr) / n;
     const X = (i: number) => ml + bw * (i + 0.5);
     if (complet) {
@@ -392,6 +406,39 @@ export class BarreRessources {
       hg.stroke();
       const motif = g.createPattern(hach, "repeat")!;
       g.textAlign = "center";
+      // mois en cours : bande claire et prévision en pointillé (production, consommation, stock actuel)
+      if (ext) {
+        const i = v.length, w = Math.min(34, bw * 0.56), x = X(i) - w / 2;
+        g.fillStyle = "rgba(255,214,120,.07)";
+        g.fillRect(ml + bw * i + 2, mt, bw - 4, H - mt - mb);
+        g.setLineDash([3, 3]);
+        g.lineWidth = 1.4;
+        g.strokeStyle = "#8fd06a";
+        if (ext.prod) g.strokeRect(x, y0 - ext.prod * ky, w, ext.prod * ky);
+        g.strokeStyle = "#e9a070";
+        if (ext.conso) g.strokeRect(x, y0, w, ext.conso * ky);
+        g.setLineDash([]);
+        g.fillStyle = "#ffd678";
+        g.textBaseline = "alphabetic";
+        g.fillText(tr(MOIS_COURT[moisActuel]), X(i), H - 6);
+      }
+      // capacité du stock
+      if (cap) {
+        const py = Math.round(y0 - cap * ky) + 0.5;
+        g.setLineDash([6, 4]);
+        g.strokeStyle = "rgba(242,210,122,.6)";
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(ml, py);
+        g.lineTo(W - mr, py);
+        g.stroke();
+        g.setLineDash([]);
+        g.fillStyle = "rgba(242,210,122,.85)";
+        g.textAlign = "left";
+        g.textBaseline = "bottom";
+        g.fillText(`${tr("Capacité")} ${cap}`, ml + 4, py - 2);
+        g.textAlign = "center";
+      }
       v.forEach((m, i) => {
         const w = Math.min(34, bw * 0.56), x = X(i) - w / 2;
         g.fillStyle = "#8fd06a";
@@ -408,7 +455,7 @@ export class BarreRessources {
         }
         // nom du mois
         const mo = (((moisActuel - (v.length - i)) % 12) + 12) % 12;
-        g.fillStyle = i === v.length - 1 ? "#ffd678" : "rgba(242,236,220,.6)";
+        g.fillStyle = "rgba(242,236,220,.6)";
         g.textBaseline = "alphabetic";
         g.fillText(tr(MOIS_COURT[mo]), X(i), H - 6);
       });
@@ -447,12 +494,59 @@ export class BarreRessources {
         g.fill();
         g.stroke();
       });
-      const [lx, ly] = pts[pts.length - 1];
+      let [lx, ly] = pts[pts.length - 1];
+      let stockFin = Math.round(net[net.length - 1]);
+      if (ext) {
+        const nx = X(v.length), ny = y0 - ext.stock * ky;
+        g.setLineDash([4, 4]);
+        g.strokeStyle = "#f2d27a";
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(lx, ly);
+        g.lineTo(nx, ny);
+        g.stroke();
+        g.setLineDash([]);
+        g.fillStyle = "#14101e";
+        g.strokeStyle = "#f2d27a";
+        g.beginPath();
+        g.arc(nx, ny, 4.5, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+        [lx, ly, stockFin] = [nx, ny, Math.round(ext.stock)];
+      }
       g.font = "bold 12px Georgia, serif";
-      g.textAlign = lx > W - 60 ? "right" : "left";
+      g.textAlign = lx > W - 70 ? "right" : "left";
       g.textBaseline = "bottom";
       g.fillStyle = "#f2d27a";
-      g.fillText(`${tr("Stock")} ${Math.round(net[net.length - 1])}`, lx + (g.textAlign === "right" ? -6 : 6), ly - 6);
+      g.fillText(`${tr("Stock")} ${stockFin}`, lx + (g.textAlign === "right" ? -6 : 6), ly - 6);
+      // infobulle au survol ou au toucher d'un mois
+      c.onpointermove = c.onpointerdown = (ev) => {
+        const r = c.getBoundingClientRect();
+        const i = Math.floor((ev.clientX - r.left - ml) / bw);
+        let tip = c.parentElement?.querySelector<HTMLDivElement>(".tip");
+        if (!tip && c.parentElement) {
+          tip = document.createElement("div");
+          tip.className = "tip";
+          c.parentElement.appendChild(tip);
+        }
+        if (!tip) return;
+        const m = v[i];
+        const enCours = ext && i === v.length;
+        if (!m && !enCours) return void (tip.style.display = "none");
+        const mo = enCours ? moisActuel : (((moisActuel - (v.length - i)) % 12) + 12) % 12;
+        const l = (a: string, b: string, cls = "") => `<div><span>${a}</span><b class="${cls}">${b}</b></div>`;
+        tip.innerHTML = `<h5>${tr(MOIS[mo])}${enCours ? ` · ${tr("en cours")}` : ""}</h5>` + (m
+          ? l(tr("Stock"), String(Math.round(m.stock))) + l(tr("Production"), `+${m.prod}`, "pl") + l(tr("Consommation"), `−${m.conso}`, "mo") + (m.manque ? l(tr("Manque"), `−${m.manque}`, "rouge") : "")
+          : l(tr("Stock"), String(Math.round(ext!.stock))) + l(tr("Production"), `+${ext!.prod}`, "pl") + l(tr("Consommation"), `−${ext!.conso}`, "mo"));
+        tip.style.display = "block";
+        const x = X(i);
+        tip.style.left = `${Math.min(W - 160, Math.max(0, x + bw / 2 + 4 > W - 160 ? x - bw / 2 - 164 : x + bw / 2 + 4))}px`;
+        tip.style.top = `${mt + 4}px`;
+      };
+      c.onpointerleave = () => {
+        const tip = c.parentElement?.querySelector<HTMLDivElement>(".tip");
+        if (tip) tip.style.display = "none";
+      };
     }
     return c;
   }

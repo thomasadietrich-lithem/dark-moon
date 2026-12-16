@@ -234,4 +234,6 @@ export const EN: Record<string, string> = {
   "oct.": "Oct",
   "nov.": "Nov",
   "déc.": "Dec",
+  "Capacité": "Capacity",
+  "en cours": "ongoing",
 };
