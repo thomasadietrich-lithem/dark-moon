@@ -96,6 +96,8 @@ export class WidgetFactions {
       b.fill.style.height = `${Math.min(100, v)}%`;
       const pa = palier(v);
       b.fill.style.background = COUL[f]; // la jauge garde la couleur de sa faction (Thomas, 2026-12-16)
+      // influence faible : la jauge devient plus transparente (Thomas, 2026-12-16)
+      b.fill.style.opacity = `${0.3 + 0.7 * Math.min(1, v / 50)}`;
       // panneau « ! » : blanc à 50 %, orange à 70 %, rouge à 90 % (Thomas, 2026-12-16)
       b.al.innerHTML = pa ? alerte(["#f6f0e2", "#f0a050", "#ff5a46"][pa - 1]) : "";
       for (let i = 1; i <= 3; i++) b.col.classList.toggle(`p${i}`, pa === i);

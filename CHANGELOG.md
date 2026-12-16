@@ -6,6 +6,7 @@
 - Une seule exploration à la fois : la bulle d'une autre case l'indique et le bouton est grisé.
 - Nouvel objectif : il apparaît en grand au centre, puis glisse à sa place en bas à gauche.
 - Atelier : 16 nouvelles pistes de picto Peur (R à AG) en plus des anciennes.
+- Bouton Arbre (Royaume) plus grand ; jauge d'une faction faible plus transparente ; plus de picto par-dessus un bâtiment peint.
 
 ## 0.0.16 — 2026-12-16
 

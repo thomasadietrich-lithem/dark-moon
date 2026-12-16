@@ -72,6 +72,8 @@ export class AnimatedMap {
   annexion = new Map<number, number>();
   /** Groupes de bâtiments peints à dessiner (noms d'images, posés par le jeu). */
   peintures: string[] = [];
+  /** Cases dont le bâtiment est peint sur la carte : leur picto n'est plus dessiné. */
+  tuilesPeintes = new Set<number>();
   /** Escouades à dessiner (posées par le jeu à chaque image) : pied du porte-étendard, rang, marche en cours. */
   troupes: { x: number; y: number; rang: number; choisie: boolean; vers?: [number, number]; decalage: number }[] = [];
   private now = 0;
@@ -768,6 +770,8 @@ export class AnimatedMap {
         const fin = this.revealAt.get(f.id);
         const ap = fin === undefined ? 1 : Math.min(1, Math.max(0, (t - fin) / 0.6));
         const bat = this.batiments.get(f.id);
+        // pas de picto par-dessus un bâtiment peint (Thomas, 2026-12-16)
+        if (this.tuilesPeintes.has(f.id)) continue;
         const k = bat?.picto ?? f.ressource;
         if (k && ap > 0) {
           picto(g, k, f.x, f.y, sp * px * (bat?.picto === "citadelle" ? 1.4 : 1) * (0.6 + 0.4 * ap), 0.62 * ap);

@@ -305,9 +305,13 @@ function draw(): void {
     dejaSang = nuitSang;
     // bâtiments peints : un groupe par case construite ; la citadelle suit ses deux niveaux (enceintes, maisons)
     const peintures: string[] = [];
+    map.tuilesPeintes.clear();
     for (const [id, b] of jeu.batiments) {
       const nom = id === map.citadelle ? peintureCitadelle(id, jeu.base.citadelle ?? 1, jeu.base.maisons ?? 0) : b.niveau > 0 ? peintureCase(id, b.niveau) : null;
-      if (nom) peintures.push(nom);
+      if (nom) {
+        peintures.push(nom);
+        map.tuilesPeintes.add(id);
+      }
     }
     map.peintures = peintures;
     const pos = positions();

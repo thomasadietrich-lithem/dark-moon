@@ -206,7 +206,7 @@ export class Bandeau {
 
   /** Place Recherche et Défense (colonne de droite, au-dessus de l'influence) ; rend la hauteur occupée. */
   placeCote(centreX: number, top: number, fs: number): number {
-    const d = Math.round(42 * fs);
+    const d = Math.round(58 * fs); // plus grand (Thomas, 2026-12-16)
     const s = this.cote.style;
     s.left = `${centreX - 60}px`;
     s.width = "120px";
