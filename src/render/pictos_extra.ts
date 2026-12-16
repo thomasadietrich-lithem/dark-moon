@@ -118,6 +118,34 @@ const BATIMENTS: Record<string, Shape> = {
       g.restore();
     }
   },
+  // prospection (Thomas, 2026-12-16) : une loupe
+  loupe: (g) => {
+    // manche puis verre cerclé, en blanc pour se lire sur fond sombre
+    g.lineCap = "round";
+    g.strokeStyle = trait();
+    g.lineWidth = 0.42;
+    g.beginPath();
+    g.moveTo(0.22, 0.22);
+    g.lineTo(0.72, 0.72);
+    g.stroke();
+    g.strokeStyle = blanc(1);
+    g.lineWidth = 0.26;
+    g.stroke();
+    g.beginPath();
+    g.arc(-0.15, -0.15, 0.52, 0, Math.PI * 2);
+    g.fillStyle = blanc(0.45);
+    g.fill();
+    g.strokeStyle = trait();
+    g.lineWidth = 0.3;
+    g.stroke();
+    g.strokeStyle = blanc(1);
+    g.lineWidth = 0.17;
+    g.stroke();
+    g.lineWidth = 0.08;
+    g.beginPath();
+    g.arc(-0.15, -0.15, 0.32, Math.PI * 1.05, Math.PI * 1.5);
+    g.stroke();
+  },
   // stockage (Thomas, 2026-12-16) : une caisse en bois, planches et traverse en diagonale
   caisse: (g) => {
     pave(g, -0.6, -0.6, -0.5, 1.2, 1.2, 0.95);

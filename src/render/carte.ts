@@ -72,6 +72,8 @@ export class AnimatedMap {
   annexion = new Map<number, number>();
   /** Groupes de bâtiments peints à dessiner (noms d'images, posés par le jeu). */
   peintures: string[] = [];
+  /** Prospection en cours : bulles sur les cases qui portent cette ressource, jusqu'à `fin` (secondes). */
+  prospection: { ressource: string; fin: number } | null = null;
   /** Cases dont le bâtiment est peint sur la carte : leur picto n'est plus dessiné. */
   tuilesPeintes = new Set<number>();
   /** Escouades à dessiner (posées par le jeu à chaque image) : pied du porte-étendard, rang, marche en cours. */
@@ -273,6 +275,15 @@ export class AnimatedMap {
       this.statuts.set(this.citadelle, "possede");
       this.batiments.set(this.citadelle, { picto: "citadelle", niveau: 1 });
     }
+    this.select(null);
+    this.refreshFog();
+  }
+
+  /** Reprise d'une partie sauvegardée : cases découvertes, statuts et bâtiments, sans animation. */
+  restaurer(cachees: Set<number>, statuts: Map<number, Statut>, batiments: Map<number, { picto: string; niveau: number }>): void {
+    this.hidden = new Set(cachees);
+    this.statuts = new Map(statuts);
+    this.batiments = new Map(batiments);
     this.select(null);
     this.refreshFog();
   }
@@ -776,6 +787,35 @@ export class AnimatedMap {
         if (k && ap > 0) {
           picto(g, k, f.x, f.y, sp * px * (bat?.picto === "citadelle" ? 1.4 : 1) * (0.6 + 0.4 * ap), 0.62 * ap);
           if (bat && bat.niveau > 0 && bat.picto !== "citadelle") this.points(g, f.x, f.y + sp * px * 1.3, bat.niveau, px);
+        }
+      }
+    }
+    // prospection (Thomas, 2026-12-16) : une bulle avec le picto au-dessus de chaque case qui porte la ressource,
+    // découverte ou non, hors du territoire possédé ; elle pulse puis s'efface
+    if (this.prospection) {
+      const reste = this.prospection.fin - t;
+      if (reste <= 0) this.prospection = null;
+      else {
+        const a = Math.min(1, reste / 2) * Math.min(1, (12 - reste) * 3);
+        const pul = 1 + 0.08 * Math.sin(t * 5);
+        for (const f of this.fiches) {
+          if (f.ressource !== this.prospection.ressource || this.statuts.get(f.id) === "possede") continue;
+          const r = 18 * px * pul;
+          const cy = f.y - r * 1.6;
+          g.save();
+          g.globalAlpha = a;
+          g.fillStyle = "rgba(14,12,24,.88)";
+          g.strokeStyle = "rgba(255,214,120,.85)";
+          g.lineWidth = 1.5 * px;
+          g.beginPath();
+          g.arc(f.x, cy, r, 0, Math.PI * 2);
+          g.moveTo(f.x - r * 0.35, cy + r * 0.92);
+          g.lineTo(f.x, cy + r * 1.45);
+          g.lineTo(f.x + r * 0.35, cy + r * 0.92);
+          g.fill();
+          g.stroke();
+          g.restore();
+          picto(g, f.ressource, f.x, cy, r * 0.62, a);
         }
       }
     }

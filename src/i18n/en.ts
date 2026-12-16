@@ -292,4 +292,13 @@ export const EN: Record<string, string> = {
   "Retour": "Back",
   "Famine": "Famine",
   "Les habitants meurent de faim. La Peur va monter et la population mourra si l'on ne trouve pas vite de la nourriture.": "Your people are starving. Fear will rise and the population will die unless food is found soon.",
+  "Réserve de vivres": "Food store",
+  "Réserve de bois": "Wood store",
+  "Réserve de briques": "Brick store",
+  "Réserve de pierre": "Stone store",
+  "Réserve de fer": "Iron store",
+  "Prospecter": "Prospect",
+  "Montre où trouver cette ressource": "Shows where to find this resource",
+  "Pâturages": "Pastures",
+  "Poissons": "Fish",
 };

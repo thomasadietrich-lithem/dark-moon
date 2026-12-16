@@ -7,6 +7,9 @@
 - Nouvel objectif : il apparaît en grand au centre, puis glisse à sa place en bas à gauche.
 - Atelier : 16 nouvelles pistes de picto Peur (R à AG) en plus des anciennes.
 - Pictos en couleur dans le bandeau des ressources (fil assets) ; la carte garde les pictos blancs Verre.
+- Sauvegarde automatique de la partie dans le navigateur (toutes les 4 s et à la fermeture) : elle reprend après une mise à jour de la démo.
+- Prospection : loupe à la citadelle, deuxième cercle des ressources accessibles (20 or) ; des bulles montrent pendant 12 s les cases qui portent la ressource.
+- Stockages renommés « Réserve de vivres / bois / briques / pierre / fer » (« Bûcher » prêtait à confusion).
 - Famine : un « ! » rouge et une bulle au-dessus de la citadelle quand la nourriture ne suffira pas le mois suivant (toucher pour replier).
 - Roue crantée = menu de la partie : Reprendre, Paramètres (langue, météo, Retour), Recommencer, Quitter la partie.
 - Bouton Arbre (Royaume) plus grand ; jauge d'une faction faible plus transparente ; plus de picto par-dessus un bâtiment peint.

@@ -20,12 +20,13 @@ import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu } from "./core/jeu";
 import { WidgetObjectif } from "./ui/objectif";
 import { AlerteFamine } from "./ui/alerte";
+import { ecrire, lire } from "./core/sauvegarde";
 import { dessinerJauge } from "./render/jauges";
 import { DEPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { peintureCase, peintureCitadelle } from "./render/batiments";
 import type { Escouade } from "./core/jeu";
-import { BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixNiveau, AGE_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
+import { BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixNiveau, AGE_STOCK, AGE_PROSPECTION, NOM_PROSPECTION, PRIX_PROSPECTION, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr } from "./i18n/i18n";
 import { MW, MH } from "./ui/camera";
 
@@ -195,6 +196,16 @@ function choixPour(id: number): Choix[] {
       .map(([, b]) => construire(id, b, jeu.base[b.id] ?? 0))
       .filter((c): c is Choix => !!c);
     if (depots.length) ch.push({ picto: "caisse", nom: tr("Stockage"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: depots });
+    // prospection : une loupe qui ouvre un deuxième cercle, une ressource déjà accessible par bouton (Thomas, 2026-12-16)
+    const cherche = Object.keys(AGE_PROSPECTION)
+      .filter((k) => AGE_PROSPECTION[k] <= jeu.age)
+      .map((k): Choix => ({
+        picto: k, nom: tr(NOM_PROSPECTION[k]), detail: tr("Montre où trouver cette ressource"), duree: 0, sansDuree: true, prix: PRIX_PROSPECTION,
+        valider: () => {
+          if (jeu.payer(PRIX_PROSPECTION)) map.prospection = { ressource: k, fin: performance.now() / 1000 + 12 };
+        },
+      }));
+    ch.push({ picto: "loupe", nom: tr("Prospecter"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: cherche });
     const e = choixEscouade(id);
     return e ? [...ch, e] : ch;
   }
@@ -296,6 +307,7 @@ function draw(): void {
     if (map.ready && !centreAuDepart) {
       centreAuDepart = true;
       poserCitadelle();
+      charger();
       centrer();
     }
     map.poids = poids(horloge.jour);
@@ -401,6 +413,42 @@ function etatEco(): EtatEco {
 }
 
 /** La citadelle est posée dès le début de la partie (niveau 1, elle rapporte de l'or). */
+interface Sauvegarde {
+  v: 1;
+  jour: number;
+  jeu: Record<string, unknown>;
+  cachees: Set<number>;
+  statuts: Map<number, "possede" | "conquete">;
+  batiments: Map<number, { picto: string; niveau: number }>;
+  acquis: Set<string>;
+}
+
+/** Écrit la partie en cours (toutes les quelques secondes et quand la page se ferme). */
+function sauver(): void {
+  if (phase !== "carte" || !map.ready || !centreAuDepart) return;
+  ecrire({ v: 1, jour: horloge.jour, jeu: { ...jeu }, cachees: map.hidden, statuts: map.statuts, batiments: map.batiments, acquis: arbre?.acquis ?? new Set() } as Sauvegarde);
+}
+
+/** Reprend la partie sauvegardée, s'il y en a une (après une mise à jour de la démo, Thomas 2026-12-16). */
+function charger(): void {
+  const s = lire<Sauvegarde>();
+  if (!s || s.v !== 1) return;
+  try {
+    jeu = Object.assign(new Jeu(), s.jeu);
+    horloge.jour = s.jour;
+    dernierJour = s.jour;
+    map.restaurer(s.cachees, s.statuts as never, s.batiments);
+    if (arbre) arbre.acquis = new Set(s.acquis);
+  } catch {
+    nouvellePartie();
+  }
+}
+setInterval(sauver, 4000);
+window.addEventListener("pagehide", sauver);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) sauver();
+});
+
 function poserCitadelle(): void {
   if (map.citadelle >= 0) jeu.batiments.set(map.citadelle, { id: CITADELLE.id, niveau: 1, produit: "or" });
 }

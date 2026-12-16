@@ -76,11 +76,11 @@ export const CAPACITE_PAR_NIVEAU = 50;
  */
 export const CAPACITE_PAR_DEPOT = 100;
 export const DEPOTS: Record<string, Batiment> = {
-  nourriture: { id: "depot_nourriture", nom: "Grenier", picto: "nourriture", produit: null, niveaux: 3, detail: "Place pour la nourriture" },
-  bois: { id: "depot_bois", nom: "Bûcher", picto: "bois", produit: null, niveaux: 3, detail: "Place pour le bois" },
-  argile: { id: "depot_argile", nom: "Dépôt de briques", picto: "argile", produit: null, niveaux: 3, detail: "Place pour les briques" },
-  pierre: { id: "depot_pierre", nom: "Dépôt de pierre", picto: "pierre", produit: null, niveaux: 3, detail: "Place pour la pierre" },
-  fer: { id: "depot_fer", nom: "Magasin de fer", picto: "fer", produit: null, niveaux: 3, detail: "Place pour le fer" },
+  nourriture: { id: "depot_nourriture", nom: "Réserve de vivres", picto: "nourriture", produit: null, niveaux: 3, detail: "Place pour la nourriture" },
+  bois: { id: "depot_bois", nom: "Réserve de bois", picto: "bois", produit: null, niveaux: 3, detail: "Place pour le bois" },
+  argile: { id: "depot_argile", nom: "Réserve de briques", picto: "argile", produit: null, niveaux: 3, detail: "Place pour les briques" },
+  pierre: { id: "depot_pierre", nom: "Réserve de pierre", picto: "pierre", produit: null, niveaux: 3, detail: "Place pour la pierre" },
+  fer: { id: "depot_fer", nom: "Réserve de fer", picto: "fer", produit: null, niveaux: 3, detail: "Place pour le fer" },
 };
 /** Consommation par mois (exemple) : la population mange, les maisons et la citadelle se chauffent au bois. */
 export const MANGE_PAR_HABITANT = 0.25;
@@ -88,3 +88,9 @@ export const BOIS_PAR_MAISON = 2;
 export const BOIS_CITADELLE = 2;
 /** Ressources qui ont un stock (pas l'or ni la population). */
 export const RESSOURCES: Stock[] = ["nourriture", "bois", "argile", "pierre", "fer"];
+
+/** Prospection depuis la citadelle (Thomas, 2026-12-16) : coûte de l'or, montre où se trouve une ressource déjà accessible. */
+export const PRIX_PROSPECTION: Prix = { or: 20 };
+/** Âge où chaque ressource de case devient cherchable (la pêche arrive à l'âge II). */
+export const AGE_PROSPECTION: Record<string, number> = { nourriture: 1, elevage: 1, bois: 1, peche: 2, argile: 2, pierre: 3, fer: 4 };
+export const NOM_PROSPECTION: Record<string, string> = { nourriture: "Champs", elevage: "Pâturages", peche: "Poissons", bois: "Bois", argile: "Argile", pierre: "Pierre", fer: "Fer" };
