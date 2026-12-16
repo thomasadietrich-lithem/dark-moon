@@ -22,6 +22,7 @@ import { WidgetObjectif } from "./ui/objectif";
 import { dessinerJauge } from "./render/jauges";
 import { DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
+import { peintureCase, peintureCitadelle } from "./render/batiments";
 import type { Escouade } from "./core/jeu";
 import { BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixNiveau, AGE_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr } from "./i18n/i18n";
@@ -64,6 +65,7 @@ function pictoChantier(id: number): string {
   if (c.type === "prise") return "drapeau";
   if (c.type === "escouade") return "escouade";
   if (c.batiment === MAISONS.id) return MAISONS.picto;
+  if (c.batiment === CITADELLE.id) return CITADELLE.picto;
   return map.fiches[id].ressource ?? "maison";
 }
 
@@ -293,6 +295,13 @@ function draw(): void {
     const nuitSang = map.sang && map.nuit > 0.5;
     if (nuitSang && !dejaSang) jeu.subir("luneDeSang");
     dejaSang = nuitSang;
+    // bâtiments peints : un groupe par case construite ; la citadelle suit ses deux niveaux (enceintes, maisons)
+    const peintures: string[] = [];
+    for (const [id, b] of jeu.batiments) {
+      const nom = id === map.citadelle ? peintureCitadelle(id, jeu.base.citadelle ?? 1, jeu.base.maisons ?? 0) : b.niveau > 0 ? peintureCase(id, b.niveau) : null;
+      if (nom) peintures.push(nom);
+    }
+    map.peintures = peintures;
     const pos = positions();
     const rg = rangDe(jeu.rangMilitaire);
     map.troupes = jeu.escouades.map((e) => ({ ...pos.get(e.id)!, rang: rg, choisie: e.id === escouadeChoisie, decalage: e.id * 1.7 }));

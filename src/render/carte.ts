@@ -7,6 +7,7 @@
  * Affichage seulement : aucune règle de jeu ici. Le hasard passe par Rng (jamais Math.random).
  */
 import { dessinerEscouade } from "./escouades";
+import { dessinerBatiments, dessinerLumieres } from "./batiments";
 import { Rng } from "../core/rng";
 import { Fog } from "./brouillard";
 import { FogFx } from "./brouillard_fx";
@@ -69,6 +70,8 @@ export class AnimatedMap {
   private territoireCle = "";
   /** Cases en cours d'annexion et leur avancement (0 à 1) : le territoire s'y étend peu à peu. */
   annexion = new Map<number, number>();
+  /** Groupes de bâtiments peints à dessiner (noms d'images, posés par le jeu). */
+  peintures: string[] = [];
   /** Escouades à dessiner (posées par le jeu à chaque image) : pied du porte-étendard, rang, marche en cours. */
   troupes: { x: number; y: number; rang: number; choisie: boolean; vers?: [number, number]; decalage: number }[] = [];
   private now = 0;
@@ -630,6 +633,7 @@ export class AnimatedMap {
     g.save();
     g.translate(gx, gy);
     this.drawGround(g);
+    dessinerBatiments(g, this.peintures);
 
     // eau : reflets qui scintillent (presque pas sur la glace) ; argentés la nuit de pleine lune
     g.fillStyle = n > 0.3 ? "rgb(226,232,255)" : "rgb(200,220,255)";
@@ -713,7 +717,13 @@ export class AnimatedMap {
 
     // teinte de la saison, nuit de pleine lune, météo
     this.meteo.teinte(g, p);
-    if (n > 0.01) this.drawNight(g, n, this.sang);
+    if (n > 0.01) {
+      this.drawNight(g, n, this.sang);
+      g.save();
+      g.translate(gx, gy);
+      dessinerLumieres(g, this.peintures, n, t);
+      g.restore();
+    }
     if (this.options.meteo) this.meteo.draw(g);
 
     // sélection et pictos (taille constante à l'écran), calés sur le sol

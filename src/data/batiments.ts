@@ -33,9 +33,10 @@ export const BATIMENT_RESSOURCE: Record<string, Batiment> = {
   fer: { id: "mine", nom: "Mine", picto: "fer", produit: "fer", niveaux: 3, detail: "Fer" },
 };
 export const MAISONS: Batiment = { id: "maisons", nom: "Maisons", picto: "maison", produit: "population", niveaux: 5, detail: "Population" };
-export const CITADELLE: Batiment = { id: "citadelle", nom: "Citadelle", picto: "citadelle", produit: "or", niveaux: 1, detail: "Or" };
+/** Citadelle I à III (enceintes), indépendante des Maisons I à V (Thomas, 2026-12-16, citadelle v5). */
+export const CITADELLE: Batiment = { id: "citadelle", nom: "Citadelle", picto: "citadelle", produit: "or", niveaux: 3, detail: "Enceintes" };
 /** Les bâtiments de base de la citadelle : la caserne est retirée (Thomas, 2026-12-16), il reste les Maisons. */
-export const BATIMENTS_CITADELLE: Batiment[] = [MAISONS];
+export const BATIMENTS_CITADELLE: Batiment[] = [CITADELLE, MAISONS];
 /**
  * Escouades (Thomas, 2026-12-16, modèle d'After Inc.) : 1 à l'âge I, 2 à l'âge II, 3 à l'âge III ; elles s'améliorent
  * avec la recherche Militaire. Rang lu dans l'arbre : Milice, Soldats, Chevaliers.

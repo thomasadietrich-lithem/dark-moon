@@ -257,4 +257,5 @@ export const EN: Record<string, string> = {
   "Militaire I": "Military I",
   "Militaire II": "Military II",
   "Militaire III": "Military III",
+  "Enceintes": "Walls",
 };

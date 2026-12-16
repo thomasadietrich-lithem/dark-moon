@@ -4,6 +4,8 @@
 
 - Escouades sur la carte : construites une par une à la citadelle (même prix, maximum 1, 2 puis 3 selon l'âge), dessinées avec un grand porte-étendard ; 6, 10 puis 15 hommes selon la recherche Militaire I à III.
 - Toucher une escouade, puis une case découverte : elle y marche (chemin en pointillés).
+- Bâtiments peints sur la carte (« Maquette peinte ») : chaque case construite montre son groupe (niveau I à III), la citadelle ses enceintes (Citadelle I à III, nouvelle amélioration) et ses maisons (I à V), indépendamment. Caserne retirée des dessins.
+- Les nuits de pleine lune, les lumières des groupes s'allument une à une.
 - Atelier : boutons Âge I à III et Militaire I à III pour essayer.
 
 ## 0.0.14 — 2026-12-16

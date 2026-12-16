@@ -31,7 +31,7 @@ export class Jeu {
   /** Bâtiment et niveau de chaque case possédée qui en a un. */
   batiments = new Map<number, { id: string; niveau: number; produit: Stock | null }>();
   /** Niveaux des bâtiments de base de la citadelle (maisons 0 à 5 ; la caserne est retirée). */
-  base: Record<string, number> = { maisons: 0 };
+  base: Record<string, number> = { maisons: 0, citadelle: 1 };
   /** Âge atteint (I à V) ; fixe le nombre d'escouades. */
   age = 1;
   /** Rang des escouades, donné par la recherche Militaire (0 = Milice). */

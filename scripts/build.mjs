@@ -28,6 +28,8 @@ if (process.argv.includes("--tests")) {
       __FICHES__: readFileSync("art/export/regions.json", "utf8"),
       __PONTS__: readFileSync("art/export/ponts.json", "utf8"),
       // pictos « Contour » des ressources (fil assets, choisis par Thomas le 2026-12-16), 64 et 128 px
+      // bâtiments peints (art/batiments/exporter.py, orientation A validée par Thomas le 2026-12-16)
+      __BATIMENTS__: JSON.stringify({ meta: JSON.parse(readFileSync("art/export/batiments/batiments.json", "utf8")), images: Object.fromEntries(Object.keys(JSON.parse(readFileSync("art/export/batiments/batiments.json", "utf8")).images).map((k) => [k, uri(`art/export/batiments/${k}.webp`, "image/webp")])) }),
       // escouades sur la carte (art/escouades/escouades.py, dessin validé par Thomas le 2026-12-16) : 3 rangs × 6 images
       __ESCOUADES__: JSON.stringify({ meta: JSON.parse(readFileSync("art/export/escouades/escouades.json", "utf8")), images: Object.fromEntries([1, 2, 3].map((r) => [r, [0, 1, 2, 3, 4, 5].map((k) => uri(`art/export/escouades/rang${r}_${k}.webp`, "image/webp"))])) }),
       __PICTOS_VERRE__: JSON.stringify(Object.fromEntries(["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer", "population", "or"].map((k) => [k, { 64: uri(`art/export/pictos_verre/${k}_64.png`, "image/png"), 128: uri(`art/export/pictos_verre/${k}_128.png`, "image/png") }]))),
