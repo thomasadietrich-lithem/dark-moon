@@ -32,7 +32,7 @@ import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { peintureCase, peintureCitadelle } from "./render/batiments";
 import type { Escouade } from "./core/jeu";
 import { ACQUIS_DEPART, LIGNE_BATIMENT, niveauLigne } from "./data/technologies";
-import { BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixNiveau, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
+import { BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr } from "./i18n/i18n";
 import { MW, MH } from "./ui/camera";
 
@@ -94,10 +94,10 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
     nom: `${tr(bat.nom)} ${ROMAIN[n]}`,
     detail: tr(bat.detail),
     duree: dureeNiveau(n),
-    prix: prixNiveau(n),
+    prix: prixBatiment(bat, n),
     valider: () => {
       if (!(bat.id in jeu.base)) jeu.prevoir(id, bat.produit);
-      jeu.lancer({ tuile: id, type: "construction", debut: horloge.jour, duree: dureeNiveau(n), batiment: bat.id, niveau: n }, prixNiveau(n));
+      jeu.lancer({ tuile: id, type: "construction", debut: horloge.jour, duree: dureeNiveau(n), batiment: bat.id, niveau: n }, prixBatiment(bat, n));
     },
   };
 }

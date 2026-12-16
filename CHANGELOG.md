@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.24 — 2026-12-16
+
+- Champs, élevage, pêche et scierie ne coûtent que de l'or (I : 25, II : 55, III : 100), dans l'arbre comme sur la carte.
+
 ## 0.0.23 — 2026-12-16
 
 - Fenêtre d'événement redessinée : trois colonnes (coût, influence, peur), cadre double, titres en petites capitales, « Le jeu est en pause ».

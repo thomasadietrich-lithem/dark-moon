@@ -55,6 +55,11 @@ export const DUREE_ESCOUADE = 15;
 export const MARCHE_PAR_JOUR = 15;
 
 /** Prix d'un niveau (1 à 5). */
+/** Prix d'un niveau. Champs, élevage, pêche et scierie ne coûtent que de l'or (Thomas, 2026-12-16 soir). */
+export function prixBatiment(b: Batiment, n: number): Prix {
+  if (b.produit === "nourriture" || b.produit === "bois") return { or: [0, 25, 55, 100, 150, 210][Math.min(5, n)] };
+  return prixNiveau(n);
+}
 export function prixNiveau(n: number): Prix {
   if (n <= 1) return { or: 20, bois: 15 };
   if (n === 2) return { or: 45, bois: 25, argile: 15 };

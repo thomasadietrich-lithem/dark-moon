@@ -3,7 +3,7 @@
  * v0.0.22 (Thomas, 2026-12-16 soir) : une ligne par production, qui progresse avec les âges (« à l'âge 1, bûcheronnage 1.
  * À l'âge 3, bûcheronnage 2. À l'âge 5, bûcheronnage 3 »). Un niveau débloqué dans l'arbre se construit ensuite sur
  * la carte, pas avant. Nourriture : champ de blé, puis moulin, élevage et pêche qui en dépendent ; bûcheron, puis
- * argilière qui en dépend. Passage d'âge : la ressource de l'âge précédent et de l'or, de plus en plus.
+ * argilière qui en dépend. Nourriture et bois ne coûtent que de l'or (Thomas). Passage d'âge : la ressource de l'âge précédent et de l'or, de plus en plus.
  */
 import type { Prix, Stock } from "./batiments";
 
@@ -46,12 +46,12 @@ export const LIGNES: Ligne[] = [
   // Société : les passages d'âge
   { id: "age", nom: "Âges de la colonie", picto: "citadelle", onglet: "societe", groupe: "Société", ages: [1, 2, 3, 4, 5], effets: ["La colonie est fondée autour de sa citadelle.", "Le bourg : ouvre les briques et une 2e escouade.", "La ville : ouvre la pierre et une 3e escouade.", "La cité : ouvre le fer.", "La capitale."] },
   // Économie : nourriture
-  { id: "champs", nom: "Champs de blé", picto: "nourriture", onglet: "economie", groupe: "Nourriture", ages: [1, 3, 5], effets: ["Champs I sur les prés.", "Champs II.", "Champs III."], matiere: "nourriture" },
-  { id: "moulin", nom: "Moulin", picto: "nourriture", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 4], effets: ["+1 nourriture par mois et par champ.", "+2 nourriture par mois et par champ."], matiere: "bois" },
-  { id: "elevage", nom: "Élevage", picto: "elevage", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 3, 5], effets: ["Élevage I sur les pâturages.", "Élevage II.", "Élevage III."], matiere: "nourriture" },
-  { id: "peche", nom: "Pêche", picto: "peche", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 4, 5], effets: ["Pêcheurs I sur les lacs.", "Pêcheurs II.", "Pêcheurs III."], matiere: "bois" },
+  { id: "champs", nom: "Champs de blé", picto: "nourriture", onglet: "economie", groupe: "Nourriture", ages: [1, 3, 5], effets: ["Champs I sur les prés.", "Champs II.", "Champs III."] },
+  { id: "moulin", nom: "Moulin", picto: "nourriture", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 4], effets: ["+1 nourriture par mois et par champ.", "+2 nourriture par mois et par champ."] },
+  { id: "elevage", nom: "Élevage", picto: "elevage", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 3, 5], effets: ["Élevage I sur les pâturages.", "Élevage II.", "Élevage III."] },
+  { id: "peche", nom: "Pêche", picto: "peche", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 4, 5], effets: ["Pêcheurs I sur les lacs.", "Pêcheurs II.", "Pêcheurs III."] },
   // Économie : matériaux
-  { id: "bucheron", nom: "Bûcheronnage", picto: "bois", onglet: "economie", groupe: "Matériaux", ages: [1, 3, 5], effets: ["Scierie I dans les bois.", "Scierie II.", "Scierie III."], matiere: "bois" },
+  { id: "bucheron", nom: "Bûcheronnage", picto: "bois", onglet: "economie", groupe: "Matériaux", ages: [1, 3, 5], effets: ["Scierie I dans les bois.", "Scierie II.", "Scierie III."] },
   { id: "argiliere", nom: "Argilière", picto: "argile", onglet: "economie", groupe: "Matériaux", parent: "bucheron", ages: [2, 3, 5], effets: ["Briqueterie I sur l'argile.", "Briqueterie II.", "Briqueterie III."], matiere: "argile" },
   { id: "taille", nom: "Taille de pierre", picto: "pierre", onglet: "economie", groupe: "Matériaux", parent: "argiliere", ages: [3, 4, 5], effets: ["Carrière I sur les plateaux.", "Carrière II.", "Carrière III."], matiere: "pierre" },
   { id: "mine", nom: "Mine", picto: "fer", onglet: "economie", groupe: "Matériaux", parent: "taille", ages: [4, 5, 5], effets: ["Mine I sur les filons.", "Mine II.", "Mine III."], matiere: "fer" },
