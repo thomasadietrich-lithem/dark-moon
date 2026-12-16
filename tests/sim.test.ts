@@ -20,7 +20,7 @@ test("une sauvegarde d'une autre version est refusée", () => {
   assert.equal(load({ version: -1, seed: 1, rngState: 1 }), null);
 });
 
-import { saisonDu, poids, pleinesLunes, Horloge, melange } from "../src/core/calendrier";
+import { saisonDu, poids, pleinesLunes, Horloge, melange, nuitDeLune, ecartPleineLune } from "../src/core/calendrier";
 
 test("calendrier : saisons, transitions et pleines lunes", () => {
   assert.equal(saisonDu(165), "ete");
@@ -49,4 +49,13 @@ test("horloge : avance rapide jusqu'à la saison visée", () => {
   for (let i = 0; i < 2000 && h.avanceRapide; i++) h.avance(1 / 60);
   assert.equal(h.avanceRapide, false);
   assert.equal(saisonDu(h.jour), "hiver");
+});
+
+test("nuit de pleine lune : au cœur de la pleine lune, pas entre deux", () => {
+  assert.equal(nuitDeLune(12), 1);
+  assert.equal(nuitDeLune(12 + 14.7), 0);
+  const h = new Horloge();
+  h.allerAPleineLune();
+  for (let i = 0; i < 2000 && h.avanceRapide; i++) h.avance(1 / 60);
+  assert.ok(ecartPleineLune(h.jour) < 0.05);
 });

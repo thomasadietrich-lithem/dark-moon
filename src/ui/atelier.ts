@@ -1,14 +1,15 @@
 /**
  * Ruban d'outils de l'atelier de création (Thomas, 2026-12-16 : « Il ne sera pas dans le jeu final »).
- * Absent de la version publique (__PUBLIC__). Ruban repliable en haut de l'écran, rangé en quatre groupes :
- * Carte, Temps, Affichage, Vue.
+ * Absent de la version publique (__PUBLIC__). Ruban repliable en haut à gauche, rangé en groupes :
+ * Carte, Temps, Affichage, Vue. Échap le referme. Le mode jeu se comporte comme le jeu : on n'ouvre qu'une case
+ * voisine d'une case découverte, on sélectionne une case visible.
  */
 import { tr } from "../i18n/i18n";
 import type { AnimatedMap, Options } from "../render/carte";
 import type { Camera } from "./camera";
 import { SAISONS, SAISON_NOM, type Horloge } from "../core/calendrier";
 
-export type Mode = "selection" | "explorer";
+export type Mode = "selection" | "explorer" | "jeu";
 
 export class Atelier {
   mode: Mode = "selection";
@@ -33,48 +34,39 @@ export class Atelier {
     const tog = document.createElement("button");
     tog.className = "tog";
     tog.textContent = tr("Atelier") + " ▾";
-    tog.onclick = () => {
-      this.root.classList.toggle("ferme");
-      tog.textContent = tr("Atelier") + (this.root.classList.contains("ferme") ? " ▾" : " ▴");
+    const setOpen = (open: boolean) => {
+      this.root.classList.toggle("ferme", !open);
+      tog.textContent = tr("Atelier") + (open ? " ▴" : " ▾");
     };
+    tog.onclick = () => setOpen(this.root.classList.contains("ferme"));
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") setOpen(false);
+    });
 
     // Carte : sélection ou exploration (seulement les cases voisines d'une case découverte), tout révéler / cacher
     const carte = this.group(bar, "Carte");
-    const modes: [Mode, string][] = [["selection", "Sélection"], ["explorer", "Explorer / cacher"]];
+    const modes: [Mode, string][] = [["jeu", "Mode jeu"], ["selection", "Sélection"], ["explorer", "Explorer / cacher"]];
     const modeBtns: HTMLButtonElement[] = [];
     for (const [m, label] of modes) {
       const b = this.btn(carte, label, () => {
         this.mode = m;
         modeBtns.forEach((x, i) => x.classList.toggle("on", modes[i][0] === m));
+        if (m === "jeu") setOpen(false);
       });
       modeBtns.push(b);
     }
-    modeBtns[0].classList.add("on");
+    modeBtns[1].classList.add("on");
     this.btn(carte, "Tout révéler", () => this.map.setAllHidden(false));
     this.btn(carte, "Tout cacher", () => this.map.setAllHidden(true));
 
-    // Temps : pause, vitesse, saison visée (avance rapide, donc avec les transitions)
-    const temps = this.group(bar, "Temps");
-    const pause = this.btn(temps, "Pause", () => {
-      this.horloge.enPause = !this.horloge.enPause;
-      pause.classList.toggle("on", this.horloge.enPause);
-    });
-    const speeds: [number, string][] = [[1, "1 jour/s"], [10, "10 jours/s"], [40, "40 jours/s"]];
-    const sb: HTMLButtonElement[] = [];
-    for (const [v, label] of speeds) {
-      const b = this.btn(temps, label, () => {
-        this.horloge.vitesse = v;
-        sb.forEach((x, i) => x.classList.toggle("on", speeds[i][0] === v));
-      });
-      b.classList.toggle("on", this.horloge.vitesse === v);
-      sb.push(b);
-    }
-    const saisons = this.group(bar, "Saison");
+    // Temps : aller à une saison ou à la prochaine pleine lune (en avance rapide, donc avec les transitions)
+    const saisons = this.group(bar, "Temps");
     for (const s of SAISONS) this.btn(saisons, SAISON_NOM[s], () => this.horloge.allerA(s));
+    this.btn(saisons, "Pleine lune", () => this.horloge.allerAPleineLune());
 
     // Affichage
     const aff = this.group(bar, "Affichage");
-    const opts: [keyof Options, string][] = [["pictos", "Pictos"], ["oiseaux", "Oiseaux"], ["voiles", "Voiles"], ["eclaircies", "Éclaircies"], ["meteo", "Météo"], ["profondeur", "Profondeur"]];
+    const opts: [keyof Options, string][] = [["pictos", "Pictos"], ["oiseaux", "Oiseaux"], ["voiles", "Voiles"], ["eclaircies", "Éclaircies"], ["meteo", "Météo"], ["profondeur", "Profondeur"], ["brouillardVivant", "Brouillard vivant"]];
     for (const [k, label] of opts) {
       const b = this.btn(aff, label, () => {
         this.map.options[k] = !this.map.options[k];

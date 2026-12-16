@@ -8,7 +8,7 @@ export const CYCLE_LUNE = 29.53;
 /** Jour de la première pleine lune de l'année. */
 export const PREMIERE_LUNE = 12;
 /** Durée d'une transition entre deux saisons, en jours (à cheval sur le changement de mois). */
-export const TRANSITION = 20;
+export const TRANSITION = 30;
 
 export const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 export type Saison = "printemps" | "ete" | "automne" | "hiver";
@@ -68,6 +68,19 @@ export function phaseLune(j: number): number {
   return (p + 1) % 1;
 }
 
+/** Écart en jours à la pleine lune la plus proche. */
+export function ecartPleineLune(j: number): number {
+  const p = (((j - PREMIERE_LUNE) / CYCLE_LUNE) % 1 + 1) % 1;
+  return Math.min(p, 1 - p) * CYCLE_LUNE;
+}
+
+/** Nuit de pleine lune : 1 au cœur (moins d'un jour de la pleine lune), 0 au-delà de 2,2 jours, fondu entre les deux. */
+export function nuitDeLune(j: number): number {
+  const e = ecartPleineLune(j);
+  const t = Math.min(1, Math.max(0, (2.2 - e) / 1.4));
+  return t * t * (3 - 2 * t);
+}
+
 export function moisDu(j: number): number {
   return Math.floor(norm(j) / JOURS_MOIS);
 }
@@ -93,6 +106,12 @@ export class Horloge {
   /** Aller (en avance rapide, donc avec les transitions) au milieu d'une saison. */
   allerA(s: Saison): void {
     this.cible = norm(DEBUT_SAISON[s] + 45);
+  }
+
+  /** Aller à la prochaine pleine lune. */
+  allerAPleineLune(): void {
+    const k = Math.ceil((this.jour + 1 - PREMIERE_LUNE) / CYCLE_LUNE);
+    this.cible = norm(PREMIERE_LUNE + k * CYCLE_LUNE);
   }
 
   get avanceRapide(): boolean {

@@ -11,7 +11,7 @@ const MH = 720;
 
 interface Particle { kind: "feuille" | "neige" | "petale"; x: number; y: number; vx: number; vy: number; rot: number; spin: number; size: number; color: string; phase: number }
 
-const FEUILLES = ["#a8501e", "#c27a2a", "#8c3422", "#d0a040", "#7a5428"];
+const FEUILLES = ["#e0602a", "#f09a2a", "#c8302a", "#f2c040", "#b8461c", "#e8782a"];
 const PETALES = ["#f0d4e4", "#ffffff", "#f4e2a0", "#e8b8d0"];
 
 export class Meteo {
@@ -61,26 +61,38 @@ export class Meteo {
   }
 
   /** Teinte de l'écran selon la saison (au-dessus de la carte et des nuages). */
+  /**
+   * Teinte de l'écran selon la saison, en deux aplats seulement (perf) : une lumière douce (été lumineux et chaud,
+   * automne rouge-orangé, printemps clair) puis un voile froid et gris en hiver.
+   */
   teinte(g: CanvasRenderingContext2D, p: Record<Saison, number>): void {
-    if (p.automne > 0.01) {
+    const parts: [number, number, number, number, number][] = [
+      [p.ete, 255, 238, 200, 0.34],
+      [p.automne, 255, 110, 30, 0.32],
+      [p.printemps, 255, 236, 190, 0.3],
+    ];
+    let w = 0;
+    let r = 0;
+    let gg = 0;
+    let b = 0;
+    let a = 0;
+    for (const [k, cr, cg, cb, ca] of parts) {
+      w += k;
+      r += k * cr;
+      gg += k * cg;
+      b += k * cb;
+      a += k * ca;
+    }
+    if (w > 0.01) {
       g.globalCompositeOperation = "soft-light";
-      g.fillStyle = `rgba(255,110,30,${(0.34 * p.automne).toFixed(3)})`;
-      g.fillRect(0, 0, MW, MH);
+      g.fillStyle = `rgba(${Math.round(r / w)},${Math.round(gg / w)},${Math.round(b / w)},${a.toFixed(3)})`;
+      g.fillRect(-MW, -MH, MW * 3, MH * 3);
+      g.globalCompositeOperation = "source-over";
     }
     if (p.hiver > 0.01) {
-      g.globalCompositeOperation = "saturation";
-      g.fillStyle = `rgba(128,128,128,${(0.45 * p.hiver).toFixed(3)})`;
-      g.fillRect(0, 0, MW, MH);
-      g.globalCompositeOperation = "source-over";
-      g.fillStyle = `rgba(150,166,200,${(0.16 * p.hiver).toFixed(3)})`;
-      g.fillRect(0, 0, MW, MH);
+      g.fillStyle = `rgba(150,160,186,${(0.24 * p.hiver).toFixed(3)})`;
+      g.fillRect(-MW, -MH, MW * 3, MH * 3);
     }
-    if (p.printemps > 0.01) {
-      g.globalCompositeOperation = "soft-light";
-      g.fillStyle = `rgba(255,236,190,${(0.3 * p.printemps).toFixed(3)})`;
-      g.fillRect(0, 0, MW, MH);
-    }
-    g.globalCompositeOperation = "source-over";
   }
 
   draw(g: CanvasRenderingContext2D): void {
@@ -98,8 +110,26 @@ export class Meteo {
       g.scale(1, 0.45 + 0.55 * Math.abs(Math.sin(q.phase * 3)));   // la feuille tourne sur elle-même
       g.fillStyle = q.color;
       g.beginPath();
-      g.ellipse(0, 0, q.size, q.size * 0.55, 0, 0, Math.PI * 2);
-      g.fill();
+      const s = q.size;
+      if (q.kind === "feuille") {
+        // feuille pointue aux deux bouts, avec sa nervure et sa queue (pas une bille)
+        g.moveTo(-s * 1.2, 0);
+        g.quadraticCurveTo(0, -s * 0.9, s * 1.2, 0);
+        g.quadraticCurveTo(0, s * 0.9, -s * 1.2, 0);
+        g.fill();
+        g.strokeStyle = "rgba(60,30,10,0.6)";
+        g.lineWidth = 0.4;
+        g.beginPath();
+        g.moveTo(-s * 1.6, 0);
+        g.lineTo(s * 1.0, 0);
+        g.stroke();
+      } else {
+        // pétale : goutte arrondie
+        g.moveTo(-s * 0.8, 0);
+        g.quadraticCurveTo(0, -s * 0.8, s * 0.8, 0);
+        g.quadraticCurveTo(0, s * 0.5, -s * 0.8, 0);
+        g.fill();
+      }
       g.restore();
     }
   }

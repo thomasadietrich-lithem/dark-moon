@@ -2,6 +2,8 @@
  * Brouillard calculé en direct : un seul champ de nuages pour le hors-carte et les cases cachées (pas de bord entre
  * les deux), aussi opaque sur une case cachée qu'au large. Recalculé quand on explore ou cache une case.
  * Travaille à demi-résolution (640 × 360) puis agrandit : rapide, et assez doux pour des nuages.
+ * v0.0.6 : le nuage déborde un peu sur les cases visibles (le fondu ne trahit pas le dessous) ; l'ombre portée du
+ * brouillard est calculée une fois ici (et non plus à chaque image).
  */
 const MW = 1280;
 const MH = 720;
@@ -31,20 +33,24 @@ function boxBlur(src: Float32Array, r: number): Float32Array {
   return out;
 }
 
-function blur(src: Float32Array, r: number): Float32Array {
+export function blur(src: Float32Array, r: number): Float32Array {
   // trois flous en boîte ≈ un flou gaussien
   return boxBlur(boxBlur(boxBlur(src, r), r), r);
 }
 
 export class Fog {
   readonly layer = document.createElement("canvas");
+  /** Ombre portée du brouillard (silhouette sombre), pour le sol. */
+  readonly shadow = document.createElement("canvas");
   private alpha = document.createElement("canvas");
-  private ids = new Uint8Array(W2 * H2);
-  private noise = new Float32Array(W2 * H2);
+  readonly ids = new Uint8Array(W2 * H2);
+  readonly noise = new Float32Array(W2 * H2);
 
   constructor(regions: HTMLImageElement, bruit: HTMLImageElement, private texture: HTMLImageElement) {
-    this.layer.width = MW;
-    this.layer.height = MH;
+    for (const c of [this.layer, this.shadow]) {
+      c.width = MW;
+      c.height = MH;
+    }
     this.alpha.width = W2;
     this.alpha.height = H2;
     const c = document.createElement("canvas");
@@ -63,13 +69,17 @@ export class Fog {
 
   /** hidden : identifiants des régions cachées. */
   rebuild(hidden: Set<number>): void {
-    const mask = new Float32Array(W2 * H2);
+    const raw = new Float32Array(W2 * H2);
     for (let i = 0; i < W2 * H2; i++) {
       const v = this.ids[i];
-      mask[i] = v === 0 || hidden.has(v - 1) ? 1 : 0;
+      raw[i] = v === 0 || hidden.has(v - 1) ? 1 : 0;
     }
-    const cover = blur(mask, 2);
-    const core = blur(mask, 4);
+    // débord : le nuage avance d'environ 8 pixels de carte sur les cases visibles
+    const grown = blur(raw, 3);
+    const mask = new Float32Array(W2 * H2);
+    for (let i = 0; i < W2 * H2; i++) mask[i] = grown[i] > 0.1 ? 1 : 0;
+    const cover = blur(mask, 3);
+    const core = blur(raw, 4);
     const ag = this.alpha.getContext("2d")!;
     const img = ag.createImageData(W2, H2);
     for (let i = 0; i < W2 * H2; i++) {
@@ -90,5 +100,10 @@ export class Fog {
     lg.imageSmoothingEnabled = true;
     lg.drawImage(this.alpha, 0, 0, MW, MH);
     lg.globalCompositeOperation = "source-over";
+    const sg = this.shadow.getContext("2d")!;
+    sg.clearRect(0, 0, MW, MH);
+    sg.filter = "brightness(0)";
+    sg.drawImage(this.layer, 0, 0);
+    sg.filter = "none";
   }
 }

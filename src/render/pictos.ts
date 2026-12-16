@@ -91,16 +91,13 @@ export function picto(g: CanvasRenderingContext2D, kind: string, x: number, y: n
   g.save();
   g.translate(x, y);
   g.scale(s, s);
-  // ombre douce
-  g.save();
-  g.translate(0.08, 0.12);
+  // v0.0.6 : plus d'ombre ronde autour (« retire les cercles noirs ») ; un liseré très fin garde la lisibilité sur la neige
   g.beginPath();
   shape(g);
-  g.fillStyle = "rgba(8,6,16,0.55)";
-  g.fill("evenodd");
-  g.restore();
-  g.beginPath();
-  shape(g);
+  g.lineWidth = 0.09;
+  g.lineJoin = "round";
+  g.strokeStyle = "rgba(20,16,30,0.45)";
+  g.stroke();
   g.fillStyle = color;
   g.fill("evenodd");
   g.restore();
@@ -110,7 +107,7 @@ export function picto(g: CanvasRenderingContext2D, kind: string, x: number, y: n
 export function pictoCercle(g: CanvasRenderingContext2D, kind: string | null, x: number, y: number, r: number, px: number): void {
   g.beginPath();
   g.arc(x, y, r, 0, Math.PI * 2);
-  g.fillStyle = "rgba(16,12,28,0.72)";
+  g.fillStyle = "rgba(242,236,220,0.14)";
   g.fill();
   g.lineWidth = 1.6 * px;
   g.strokeStyle = PICTO_COULEUR;

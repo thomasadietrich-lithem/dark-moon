@@ -6,6 +6,9 @@
  */
 export const MW = 1280;
 export const MH = 720;
+/** On peut reculer un peu et aller un peu au-delà du cadre (Thomas : regarder sans être gêné par les futurs widgets). */
+const MIN_ZOOM = 0.85;
+const MARGE = 0.14;
 
 export class Camera {
   zoom = 1;
@@ -75,7 +78,7 @@ export class Camera {
       if (this.pointers.size === 1 && this.moved <= 6) {
         const r = canvas.getBoundingClientRect();
         const [mx, my] = this.toMap(e.clientX - r.left, e.clientY - r.top);
-        if (mx >= 0 && my >= 0 && mx < MW && my < MH) this.onTap(mx, my);
+        this.onTap(mx, my);
       } else if (this.pointers.size === 1 && performance.now() - this.lastMove < 80) {
         this.fling = { ...this.dragV };                       // élan au lâcher
       }
@@ -105,7 +108,7 @@ export class Camera {
 
   zoomAt(f: number, sx: number, sy: number): void {
     const [mx, my] = this.toMap(sx, sy);
-    this.zoom = Math.min(4, Math.max(1, this.zoom * f));
+    this.zoom = Math.min(4, Math.max(MIN_ZOOM, this.zoom * f));
     // garder le point sous le pointeur au même endroit
     this.cx = mx - (sx - this.rx - this.rw / 2) / this.k;
     this.cy = my - (sy - this.ry - this.rh / 2) / this.k;
@@ -114,7 +117,7 @@ export class Camera {
 
   /** Zoom amorti : fixe la cible, l'image y glisse en douceur (le point sous le pointeur reste en place). */
   zoomTo(z: number, sx: number, sy: number): void {
-    this.tz = Math.min(4, Math.max(1, z));
+    this.tz = Math.min(4, Math.max(MIN_ZOOM, z));
     const [mx, my] = this.toMap(sx, sy);
     this.anchor = { mx, my, sx, sy };
   }
@@ -123,8 +126,11 @@ export class Camera {
     this.zoomTo(this.tz * f, this.rx + this.rw / 2, this.ry + this.rh / 2);
   }
 
+  /** Vue entière : zoom 1, carte recentrée, en glissant. */
   reset(): void {
-    this.zoomTo(1, this.rx + this.rw / 2, this.ry + this.rh / 2);
+    this.tz = 1;
+    this.anchor = { mx: MW / 2, my: MH / 2, sx: this.rx + this.rw / 2, sy: this.ry + this.rh / 2 };
+    this.fling = { x: 0, y: 0 };
   }
 
   /** À chaque image : zoom vers sa cible, élan, et mesure de la vitesse. */
@@ -164,8 +170,12 @@ export class Camera {
   private clamp(): void {
     const hw = MW / 2 / this.zoom;
     const hh = MH / 2 / this.zoom;
-    this.cx = Math.min(MW - hw, Math.max(hw, this.cx));
-    this.cy = Math.min(MH - hh, Math.max(hh, this.cy));
+    const mx = MW * MARGE;
+    const my = MH * MARGE;
+    this.cx = Math.min(MW + mx - hw, Math.max(hw - mx, this.cx));
+    this.cy = Math.min(MH + my - hh, Math.max(hh - my, this.cy));
+    if (hw - mx > MW + mx - hw) this.cx = MW / 2;
+    if (hh - my > MH + my - hh) this.cy = MH / 2;
   }
 
   /** Applique la transformation carte → écran au contexte. */

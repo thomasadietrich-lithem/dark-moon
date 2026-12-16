@@ -1,5 +1,18 @@
 # Journal des versions
 
+## 0.0.6 — 2026-12-16
+
+- Carte v11 dessinée en 2560 × 1440 : nette au zoom.
+- Fluidité : ombres du brouillard et des voiles calculées une fois, teinte des saisons en deux aplats, reflets dessinés directement.
+- Ponts en bois ; friche en ancien champ abandonné (sillons, touffes d'herbe sèche) ; argilière à l'état sauvage (trous d'eau boueuse ; les gradins viendront une fois construite).
+- Plateaux : roche de la même couleur à chaque saison, falaises plus hautes, plateau dans le plateau quand la case est grande, rampes.
+- Automne moins bariolé, clairières dans les bois, feuilles qui tombent en forme de feuille ; été plus lumineux.
+- Hiver : trous d'eau libre dans la glace ; la neige arrive et fond par plaques ; transitions de 30 jours.
+- Brouillard : déborde un peu sur les cases visibles, vit discrètement sur les cases voisines, recule à la découverte ; frontières des voisines en pointillé doux.
+- Nuits de pleine lune (premier essai) ; frise avec pleines lunes et croissants ; lecture, pause, accélérer à côté de la frise.
+- Sélection en lueur dorée ; pictos sans ombre ronde ; on peut reculer et aller un peu au-delà du cadre.
+- Atelier : mode jeu, aller à la pleine lune, brouillard vivant ; Échap le referme. Tout caché : une case peut être ouverte seule.
+
 ## 0.0.5 — 2026-12-16
 
 - Carte v10 : la case sans ressource devient une catégorie à part, la friche ; chaque autre biome a toujours sa ressource ; landes maudites sans ressource.

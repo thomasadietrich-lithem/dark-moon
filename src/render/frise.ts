@@ -2,7 +2,7 @@
  * Frise du temps, en haut à droite : les douze mois, la saison de chacun (picto et couleur), les pleines lunes,
  * et un curseur sur le jour en cours. Dessinée en pixels d'écran, par-dessus la carte.
  */
-import { JOURS_AN, MOIS, SAISON_NOM, moisDu, phaseLune, pleinesLunes, saisonDu, type Saison } from "../core/calendrier";
+import { CYCLE_LUNE, JOURS_AN, MOIS, SAISON_NOM, moisDu, phaseLune, pleinesLunes, saisonDu, type Saison } from "../core/calendrier";
 import { tr } from "../i18n/i18n";
 
 const COUL: Record<Saison, string> = { printemps: "rgba(120,190,110,0.5)", ete: "rgba(230,190,80,0.5)", automne: "rgba(214,110,50,0.55)", hiver: "rgba(150,180,230,0.5)" };
@@ -133,7 +133,14 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
   g.moveTo(bx, ly);
   g.lineTo(bx + bw, ly);
   g.stroke();
-  for (const d of pleinesLunes()) lune(g, xd(d), ly, 3.6 * scale, 0.5);
+  // pleines lunes (grandes) et croissants aux premiers et derniers quartiers (petits), sans les nouvelles lunes
+  for (const d of pleinesLunes()) {
+    for (const [dd, ph] of [[-CYCLE_LUNE / 4, 0.25], [CYCLE_LUNE / 4, 0.75]] as const) {
+      const q = d + dd;
+      if (q >= 0 && q < JOURS_AN) lune(g, xd(q), ly, 2.3 * scale, ph);
+    }
+    lune(g, xd(d), ly, 3.8 * scale, 0.5);
+  }
   // curseur du jour
   const cx = xd(jour);
   g.strokeStyle = "rgba(255,214,120,1)";
