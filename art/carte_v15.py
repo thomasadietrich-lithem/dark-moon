@@ -712,10 +712,13 @@ rp = np.argwhere(ring)
 for k in rnd.sample(range(len(rp)), min(500, len(rp))):
     y, x = rp[k]
     items.append((y, x, "roseau"))
-# élevage : un enclos de piquets (décalé du picto) et quelques vaches qui paissent, dedans et autour
+# élevage : un enclos de piquets (décalé du picto) et quelques vaches qui paissent, dedans et autour.
+# RETIRÉ du décor peint (Thomas, 2026-12-16 soir : « on ne devrait pas avoir d'enclos sur les layouts ») :
+# l'enclos et le bétail viennent seulement du bâtiment Élevage construit. Remettre True pour les revoir.
+ENCLOS_PEINTS = False
 cow_rnd = random.Random(SEED + 90)
 for i in range(NR):
-    if res[i] != "elevage":
+    if not ENCLOS_PEINTS or res[i] != "elevage":
         continue
     dm = ndimage.distance_transform_edt((region == i) & ~road_zone & (water < 0.05))
     py0, px0 = np.unravel_index(int(np.argmax(dm)), dm.shape)
