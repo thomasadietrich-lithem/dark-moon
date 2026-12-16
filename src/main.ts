@@ -438,7 +438,7 @@ function startMap(): void {
   bandeau = new Bandeau(horloge, {
     centrer: centrer,
     arbre: () => arbre?.basculer(cam.rx, cam.ry, cam.rw, cam.rh),
-    parametres: () => menu?.ouvrirParametres(),
+    parametres: () => menu?.ouvrirMenuPartie(),
     defense: () => bandeau?.ouvrirDefense(jeu.age, jeu.rangMilitaire, jeu.escouades.length),
   });
   if (!__PUBLIC__) atelier = new Atelier(map, cam, horloge, () => jeu, (svg) => bandeau?.choisirPeur(svg));

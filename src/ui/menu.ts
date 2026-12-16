@@ -33,6 +33,8 @@ const CSS = `
   .prm .row button.on{border-color:#ffd678;background:rgba(255,214,120,.22)}
   .prm .act{display:flex;gap:8px;margin-top:6px}
   .prm .act button{min-width:0;flex:1;font-size:14px}
+  .prm .col{display:flex;flex-direction:column;gap:8px;min-width:220px}
+  .prm .col button{font-size:16px;padding:9px 14px}
   .mnu,.prm{overflow:auto;padding:12px 0;box-sizing:border-box}
   .mnu .box,.prm .box{max-width:calc(100vw - 24px);margin:auto}
   .mnu button,.prm button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -103,7 +105,7 @@ export class Menu {
     );
     const bas = document.createElement("div");
     bas.className = "bas";
-    bas.append(b("Paramètres", () => this.ouvrirParametres()), b("En savoir plus", () => {
+    bas.append(b("Paramètres", () => ((this.depuisPartie = false), this.ouvrirParametres())), b("En savoir plus", () => {
       this.note.textContent = `Dark Moon · ${tr("prototype")} ${__VERSION__} · LTH Studio`;
     }));
     this.note.className = "note";
@@ -126,7 +128,49 @@ export class Menu {
     this.horloge.enPause = this.pauseAvant;
   }
 
-  /** Panneau des paramètres (roue crantée du bandeau, ou bouton du menu). */
+  private depuisPartie = false;
+
+  /**
+   * Menu de la partie (roue crantée du bandeau, Thomas 2026-12-16) : Reprendre, Paramètres (langue, météo),
+   * Recommencer, Quitter la partie (retour au menu principal).
+   */
+  ouvrirMenuPartie(): void {
+    const p = this.prm;
+    p.innerHTML = "";
+    const box = document.createElement("div");
+    box.className = "box";
+    const h2 = document.createElement("h2");
+    h2.textContent = tr("Partie");
+    const col = document.createElement("div");
+    col.className = "col";
+    const bt = (t: string, f: () => void, cls = ""): HTMLButtonElement => {
+      const x = document.createElement("button");
+      x.textContent = tr(t);
+      if (cls) x.className = cls;
+      x.onclick = f;
+      return x;
+    };
+    col.append(
+      bt("Reprendre", () => this.fermerParametres(), "prim"),
+      bt("Paramètres", () => {
+        this.depuisPartie = true;
+        this.ouvrirParametres();
+      }),
+      bt("Recommencer", () => {
+        this.actions.nouvellePartie();
+        this.fermerParametres();
+      }),
+      bt("Quitter la partie", () => {
+        this.fermerParametres();
+        this.ouvrir();
+      }),
+    );
+    box.append(h2, col);
+    p.appendChild(box);
+    p.classList.add("on");
+  }
+
+  /** Panneau des paramètres : langue et météo (depuis le menu de la partie ou le menu principal). */
   ouvrirParametres(): void {
     const p = this.prm;
     p.innerHTML = "";
@@ -162,24 +206,10 @@ export class Menu {
     // v0.0.10 (Thomas) : liste vidée, on ne garde que la langue et la météo
     const act = document.createElement("div");
     act.className = "act";
-    const menu = document.createElement("button");
-    menu.textContent = tr("Menu principal");
-    menu.onclick = () => {
-      this.fermerParametres();
-      this.ouvrir();
-    };
-    // relancer la partie du début depuis les paramètres (Thomas, 2026-12-16)
-    const reco = document.createElement("button");
-    reco.textContent = tr("Recommencer");
-    reco.onclick = () => {
-      this.actions.nouvellePartie();
-      this.fermerParametres();
-      this.fermer();
-    };
     const ok = document.createElement("button");
-    ok.textContent = tr("Fermer");
-    ok.onclick = () => this.fermerParametres();
-    act.append(menu, reco, ok);
+    ok.textContent = tr(this.depuisPartie ? "Retour" : "Fermer");
+    ok.onclick = () => (this.depuisPartie ? this.ouvrirMenuPartie() : this.fermerParametres());
+    act.append(ok);
     box.appendChild(act);
     p.appendChild(box);
     p.classList.add("on");

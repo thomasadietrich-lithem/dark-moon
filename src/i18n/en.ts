@@ -287,4 +287,7 @@ export const EN: Record<string, string> = {
   "Stockage": "Storage",
   "Une exploration est déjà en cours": "An exploration is already under way",
   "Nouvel objectif": "New objective",
+  "Partie": "Game",
+  "Quitter la partie": "Quit game",
+  "Retour": "Back",
 };
