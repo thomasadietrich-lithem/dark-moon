@@ -31,7 +31,8 @@ export class CommandesTemps {
     const key = `${scale}|${this.horloge.enPause}|${this.horloge.vitesse}`;
     if (key === this.last) return;
     this.last = key;
-    this.root.style.width = `${Math.round(52 * scale)}px`;
+    // même largeur que les boutons carrés du bandeau (paramètres, arbre, centrage)
+    this.root.style.width = `${Math.round(62 * scale)}px`;
     this.play.style.fontSize = `${Math.round(15 * scale)}px`;
     this.fast.style.fontSize = `${Math.round(12 * scale)}px`;
     this.play.textContent = this.horloge.enPause ? "▶" : "❚❚";

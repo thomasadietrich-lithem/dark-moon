@@ -16,9 +16,10 @@ import { ArbreTechno } from "./ui/arbre";
 import { Menu } from "./ui/menu";
 import { MenuCirculaire, type Choix } from "./ui/radial";
 import { WidgetFactions } from "./ui/factions";
+import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu } from "./core/jeu";
 import { dessinerJauge } from "./render/jauges";
-import { BATIMENT_RESSOURCE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, TOUR, dureeNiveau, prixNiveau } from "./data/batiments";
+import { BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CASERNE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, UNITES, dureeNiveau, prixNiveau, productionNiveau, AGE_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr } from "./i18n/i18n";
 import { MW, MH } from "./ui/camera";
 
@@ -43,6 +44,7 @@ let menu: Menu | null = null;
 let jeu = new Jeu();
 let radial: MenuCirculaire | null = null;
 let factions: WidgetFactions | null = null;
+let ressources: BarreRessources | null = null;
 let dernierJour = horloge.jour;
 let centreAuDepart = false;
 const ambiance = new Ambiance();
@@ -54,72 +56,76 @@ function pictoChantier(id: number): string {
   if (!c) return "boussole";
   if (c.type === "decouverte") return "boussole";
   if (c.type === "prise") return "drapeau";
-  const f = map.fiches[id];
-  if (c.batiment === CITADELLE.id) return "citadelle";
-  if (c.batiment === MAISONS.id) return "maison";
-  if (c.batiment === TOUR.id) return "tour";
-  return f.ressource ?? "maison";
+  if (c.batiment === CASERNE.id) return CASERNE.picto;
+  if (c.batiment === MAISONS.id) return MAISONS.picto;
+  return map.fiches[id].ressource ?? "maison";
 }
 
-/** Les choix du menu circulaire pour une case, selon qu'on la possède, qu'elle touche le territoire, ou qu'elle est cachée. */
+const ROMAIN = ["", "I", "II", "III", "IV", "V"];
+
+/** Construire ou améliorer un bâtiment : son niveau suivant, s'il en reste. */
+function construire(id: number, bat: Batiment, niv: number): Choix | null {
+  if (niv >= bat.niveaux) return null;
+  const n = niv + 1;
+  return {
+    picto: bat.picto,
+    nom: `${tr(bat.nom)} ${ROMAIN[n]}`,
+    detail: bat.id === CASERNE.id ? tr(UNITES[n - 1]) : tr(bat.detail),
+    duree: dureeNiveau(n),
+    prix: prixNiveau(n),
+    valider: () => {
+      if (!(bat.id in jeu.base)) jeu.prevoir(id, bat.produit);
+      jeu.lancer({ tuile: id, type: "construction", debut: horloge.jour, duree: dureeNiveau(n), batiment: bat.id, niveau: n }, prixNiveau(n));
+    },
+  };
+}
+
+/** Explorer une case inconnue voisine. */
+function choixExplorer(id: number): Choix {
+  return { picto: "boussole", nom: tr("Explorer"), detail: "", sansDuree: true, duree: DUREE_DECOUVERTE, prix: PRIX_DECOUVERTE, valider: () => jeu.lancer({ tuile: id, type: "decouverte", debut: horloge.jour, duree: DUREE_DECOUVERTE }, PRIX_DECOUVERTE) };
+}
+
+/** Revendiquer une case voisine du territoire. */
+function choixRevendiquer(id: number): Choix {
+  return {
+    picto: "drapeau", nom: tr("Revendiquer"), detail: "", sansDuree: true, duree: DUREE_PRISE, prix: PRIX_PRISE,
+    valider: () => {
+      if (jeu.lancer({ tuile: id, type: "prise", debut: horloge.jour, duree: DUREE_PRISE }, PRIX_PRISE)) map.setStatut(id, "conquete");
+    },
+  };
+}
+
+/**
+ * Les bâtiments possibles sur une case possédée : la citadelle accueille la Caserne (I à III) et les Maisons (I à V) ;
+ * une case de ressource n'accueille que le bâtiment de sa ressource (I à III) ; une friche, rien pour l'instant.
+ */
 function choixPour(id: number): Choix[] {
-  if (jeu.chantierSur(id)) return [];
+  if (jeu.chantierSur(id) || map.statuts.get(id) !== "possede") return [];
   const f = map.fiches[id];
-  const jour = horloge.jour;
-  if (map.hidden.has(id)) {
-    if (!map.explorable(id)) return [];
-    return [{ picto: "boussole", nom: tr("Explorer"), detail: tr("Case voisine"), sansDuree: true, duree: DUREE_DECOUVERTE, prix: PRIX_DECOUVERTE, valider: () => jeu.lancer({ tuile: id, type: "decouverte", debut: jour, duree: DUREE_DECOUVERTE }, PRIX_DECOUVERTE) }];
-  }
-  const st = map.statuts.get(id);
-  if (st === "possede") {
-    const b = jeu.batiments.get(id);
-    const niv = id === map.citadelle ? (map.batiments.get(id)?.niveau ?? 1) : (b?.niveau ?? 0);
-    if (niv >= 3) return [];
-    const n = niv + 1;
-    const construire = (bat: { id: string; nom: string; picto: string; produit: import("./data/batiments").Stock | null }): Choix => ({
-      picto: bat.picto,
-      nom: bat.id === CITADELLE.id ? tr("Améliorer la citadelle") : n > 1 ? `${tr("Améliorer")} : ${tr(bat.nom)}` : tr(bat.nom),
-      detail: `${tr("Niveau")} ${n}`,
-      duree: dureeNiveau(n),
-      prix: prixNiveau(n),
-      valider: () => {
-        jeu.prevoir(id, bat.produit);
-        jeu.lancer({ tuile: id, type: "construction", debut: jour, duree: dureeNiveau(n), batiment: bat.id, niveau: n }, prixNiveau(n));
-      },
-    });
-    if (id === map.citadelle) return [construire(CITADELLE)];
-    const courant = b && b.niveau > 0 ? [BATIMENT_RESSOURCE[f.ressource ?? ""], MAISONS, TOUR].find((x) => x && x.id === b.id) : undefined;
-    if (courant) return [construire(courant)];
-    const l = [f.ressource ? BATIMENT_RESSOURCE[f.ressource] : MAISONS, TOUR];
-    if (f.ressource) l.push(MAISONS);
-    return l.filter((x) => x).map(construire);
-  }
-  if (!st && f.biome !== "landes" && map.toucheTerritoire(id)) {
-    return [{
-      picto: "drapeau",
-      nom: tr("Revendiquer"),
-      detail: tr(f.biome === "friche" ? "Friche" : "Case voisine"),
-      duree: DUREE_PRISE,
-      prix: PRIX_PRISE,
-      valider: () => {
-        if (jeu.lancer({ tuile: id, type: "prise", debut: jour, duree: DUREE_PRISE }, PRIX_PRISE)) map.setStatut(id, "conquete");
-      },
-    }];
-  }
-  return [];
+  if (id === map.citadelle) return BATIMENTS_CITADELLE.map((b) => construire(id, b, jeu.base[b.id] ?? 0)).filter((c): c is Choix => !!c);
+  const bat = f.ressource ? BATIMENT_RESSOURCE[f.ressource] : undefined;
+  const c = bat ? construire(id, bat, jeu.batiments.get(id)?.niveau ?? 0) : null;
+  return c ? [c] : [];
 }
 
-/** Appui en mode jeu (et dans la version publique) : menu circulaire sur la case, sinon simple sélection. */
+/**
+ * Appui en mode jeu (et dans la version publique). Case inconnue voisine : on propose d'explorer ; case voisine du
+ * territoire : de revendiquer ; case possédée : le menu circulaire. Les cases inconnues lointaines ne réagissent pas.
+ */
 function jeuTap(mx: number, my: number): void {
   const id = map.regionAt(mx, my);
   if (id === null) return map.select(null);
+  // toucher à nouveau la case choisie, le vide ou une case lointaine : rien n'est sélectionné (Thomas, 2026-12-16)
+  if ((map.hidden.has(id) && !map.explorable(id)) || map.selected === id) return map.select(null);
   map.select(id);
-  // une fois validé, la case est désélectionnée : seule sa jauge reste visible
-  const ch = choixPour(id).map((c) => ({ ...c, valider: () => (c.valider(), map.select(null)) }));
-  if (ch.length && radial) {
-    const [sx, sy] = map.centreEcran(id, cam);
-    radial.ouvrir(sx, sy, ch, cam.rx, cam.ry, cam.rw, cam.rh);
-  }
+  if (!radial || jeu.chantierSur(id)) return;
+  const fin = (c: Choix): Choix => ({ ...c, valider: () => c.valider() });
+  const [sx, sy] = map.centreEcran(id, cam);
+  const f = map.fiches[id];
+  if (map.hidden.has(id)) return radial.proposer(sx, sy, fin(choixExplorer(id)));
+  if (!map.statuts.get(id) && f.biome !== "landes" && map.toucheTerritoire(id)) return radial.proposer(sx, sy, fin(choixRevendiquer(id)));
+  const ch = choixPour(id).map(fin);
+  if (ch.length) radial.ouvrir(sx, sy, ch, cam.rx, cam.ry, cam.rw, cam.rh);
 }
 
 /** Fin des chantiers : découverte, prise d'une case, bâtiment construit. */
@@ -127,16 +133,15 @@ function finirChantiers(): void {
   for (const c of jeu.avance(horloge.jour)) {
     if (c.type === "decouverte") map.setHidden(c.tuile, false);
     else if (c.type === "prise") map.setStatut(c.tuile, "possede");
-    else if (c.type === "construction") {
-      const pict = c.batiment === CITADELLE.id ? "citadelle" : c.batiment === MAISONS.id ? "maison" : c.batiment === TOUR.id ? "tour" : (map.fiches[c.tuile].ressource ?? "maison");
-      map.batiments.set(c.tuile, { picto: pict, niveau: c.niveau ?? 1 });
+    else if (c.type === "construction" && c.tuile !== map.citadelle) {
+      map.batiments.set(c.tuile, { picto: map.fiches[c.tuile].ressource ?? "maison", niveau: c.niveau ?? 1 });
     }
   }
 }
 
 let atelier: Atelier | null = null;
 const cam = new Camera(canvas, (mx, my) => {
-  if (phase !== "carte" || menu?.ouvert || arbre?.ouvert || radial?.ouvert) return;
+  if (phase !== "carte" || menu?.ouvert || arbre?.ouvert || radial?.ouvert || ressources?.ouvert || bandeau?.grandOuvert) return;
   if (atelier && atelier.mode !== "jeu") atelier.tap(mx, my);
   else jeuTap(mx, my);
 });
@@ -197,10 +202,16 @@ function draw(): void {
       bandeau.place(cam.rx, cam.ry, cam.rw, fs);
       bandeau.draw(horloge.jour, map.nuit);
       bandeau.majPeur(jeu.peur);
+      bandeau.majDefense(jeu.base.caserne);
     }
     if (factions) {
-      factions.place(cam.rx + cam.rw - 10, cam.ry + 10 + Math.round(62 * fs) + 8, fs);
+      factions.place(cam.rx + cam.rw - 30, cam.ry + 10 + Math.round(62 * fs) + 16, fs);
       factions.maj(jeu.influence);
+    }
+    map.annexion = new Map(jeu.chantiers.filter((c) => c.type === "prise").map((c) => [c.tuile, jeu.progres(c, horloge.jour)]));
+    if (ressources) {
+      ressources.place(cam.rx, cam.ry, cam.rw, cam.rh, fs);
+      ressources.maj();
     }
     for (const c of jeu.chantiers) {
       const [sx, sy] = map.centreEcran(c.tuile, cam);
@@ -221,6 +232,23 @@ function centrer(): void {
   const h = z.y1 - z.y0 + 1;
   const zoom = Math.min(3, MW / (w * 2.2), MH / (h * 2.4));
   cam.focus((z.x0 + z.x1) / 2, (z.y0 + z.y1) / 2 - (h * 0.1), zoom);
+}
+
+/** État de l'économie pour la barre du bas et le menu économique. */
+function etatEco(): EtatEco {
+  const debloque = new Set<Stock>(STOCKS.filter((k) => AGE_STOCK[k] <= 1));
+  const production = Object.fromEntries(STOCKS.map((k) => [k, 0])) as Record<Stock, number>;
+  for (const [id, st] of map.statuts) {
+    if (st !== "possede") continue;
+    const r = map.fiches[id].ressource;
+    const b = r ? BATIMENT_RESSOURCE[r] : undefined;
+    if (b?.produit) debloque.add(b.produit);
+    const n = jeu.batiments.get(id)?.niveau ?? 0;
+    if (b?.produit && n > 0) production[b.produit] += productionNiveau(b, n);
+  }
+  production.population += 10 * jeu.base.maisons;
+  production.or += Math.floor(jeu.stocks.population / 5);
+  return { stocks: jeu.stocks, historique: jeu.historique, debloque, production };
 }
 
 /** La citadelle est posée dès le début de la partie (niveau 1, elle rapporte de l'or). */
@@ -244,14 +272,20 @@ function startMap(): void {
   phase = "carte";
   arbre = new ArbreTechno(horloge);
   menu = new Menu(horloge, map, { nouvellePartie });
-  radial = new MenuCirculaire(() => jeu.stocks);
+  radial = new MenuCirculaire(() => (jeu.infini ? (Object.fromEntries(STOCKS.map((k) => [k, 9999])) as Record<Stock, number>) : jeu.stocks));
+  radial.quandFerme = () => map.select(null);
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") map.select(null);
+  });
   factions = new WidgetFactions();
+  ressources = new BarreRessources(horloge, etatEco);
   bandeau = new Bandeau(horloge, {
     centrer: centrer,
     arbre: () => arbre?.basculer(cam.rx, cam.ry, cam.rw, cam.rh),
     parametres: () => menu?.ouvrirParametres(),
+    defense: () => bandeau?.ouvrirDefense(jeu.base.caserne, UNITES),
   });
-  if (!__PUBLIC__) atelier = new Atelier(map, cam, horloge);
+  if (!__PUBLIC__) atelier = new Atelier(map, cam, horloge, () => jeu);
   menu.ouvrir();
 }
 

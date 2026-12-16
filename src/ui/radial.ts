@@ -5,11 +5,9 @@
  */
 import { tr } from "../i18n/i18n";
 import { picto } from "../render/pictos";
-import { STOCKS, type Prix, type Stock } from "../data/batiments";
+import { NOM_STOCK, STOCKS, type Prix, type Stock } from "../data/batiments";
 
 export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean }
-
-const NOM_STOCK: Record<Stock, string> = { or: "Or", nourriture: "Nourriture", bois: "Bois", argile: "Argile", pierre: "Pierre", fer: "Fer" };
 
 function dessin(p: string, d: number, alpha = 1): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -33,6 +31,8 @@ export function duree(j: number): string {
 export class MenuCirculaire {
   private root = document.createElement("div");
   ouvert = false;
+  /** Appelé quand le menu se ferme (pour désélectionner la case). */
+  quandFerme: () => void = () => {};
 
   constructor(private stocks: () => Record<Stock, number>) {
     const css = document.createElement("style");
@@ -49,7 +49,10 @@ export class MenuCirculaire {
       .rad .px{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center}
       .rad .px span.non{color:#8a8494;text-decoration:line-through}
       .rad .fi button{font:inherit;color:inherit;background:rgba(255,214,120,.2);border:1px solid #ffd678;border-radius:6px;padding:6px 16px;cursor:pointer}
-      .rad .fi button:disabled{opacity:.4;cursor:default;border-color:#777;background:none}`;
+      .rad .fi button:disabled{opacity:.4;cursor:default;border-color:#777;background:none}
+      .rad .fi.court{width:auto;min-width:120px;padding:7px 10px;gap:4px;transform:translate(-50%,-100%)}
+      .rad .fi.court button{padding:5px 18px;font-size:15px}
+      .rad .fi.court::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:rgba(255,214,120,.45)}`;
     document.head.appendChild(css);
     this.root.className = "rad";
     this.root.addEventListener("pointerdown", (e) => {
@@ -73,8 +76,8 @@ export class MenuCirculaire {
       [Math.PI, sx - rx],
     ];
     const dir = place.reduce((a, b) => (b[1] > a[1] ? b : a))[0];
-    const R = 74;
-    const pas = 0.62;
+    const R = 84;
+    const pas = 0.95;
     const items: HTMLButtonElement[] = [];
     choix.forEach((c, i) => {
       const a = dir + (i - (choix.length - 1) / 2) * pas;
@@ -99,14 +102,31 @@ export class MenuCirculaire {
     if (choix.length === 1) items[0].click();
   }
 
-  private fiche(c: Choix, x: number, y: number, dir: number, rx: number, ry: number, rw: number, rh: number): void {
-    this.root.querySelector(".fi")?.remove();
+  /**
+   * Proposition simple, sans menu circulaire (Thomas, 2026-12-16) : pour explorer une case inconnue ou revendiquer
+   * une case voisine. Une bulle au-dessus de la case : le bouton, puis le prix.
+   */
+  proposer(sx: number, sy: number, c: Choix): void {
+    this.root.innerHTML = "";
     const f = document.createElement("div");
-    f.className = "fi";
-    const h = document.createElement("h3");
-    h.textContent = c.nom;
-    const d = document.createElement("small");
-    d.textContent = c.sansDuree ? c.detail : `${c.detail} · ${duree(c.duree)}`;
+    f.className = "fi court";
+    const px = this.prix(c);
+    const b = document.createElement("button");
+    b.textContent = c.nom;
+    b.disabled = !px.ok;
+    b.onclick = () => {
+      c.valider();
+      this.fermer();
+    };
+    f.append(b, px.el);
+    f.style.left = `${sx}px`;
+    f.style.top = `${sy - 26}px`;
+    this.root.appendChild(f);
+    this.ouvert = true;
+    this.root.classList.add("on");
+  }
+
+  private prix(c: Choix): { el: HTMLDivElement; ok: boolean } {
     const px = document.createElement("div");
     px.className = "px";
     const st = this.stocks();
@@ -122,6 +142,18 @@ export class MenuCirculaire {
       px.appendChild(s);
     }
     if (!px.childElementCount) px.textContent = tr("Gratuit");
+    return { el: px, ok };
+  }
+
+  private fiche(c: Choix, x: number, y: number, dir: number, rx: number, ry: number, rw: number, rh: number): void {
+    this.root.querySelector(".fi")?.remove();
+    const f = document.createElement("div");
+    f.className = "fi";
+    const h = document.createElement("h3");
+    h.textContent = c.nom;
+    const d = document.createElement("small");
+    d.textContent = c.sansDuree ? c.detail : `${c.detail} · ${duree(c.duree)}`;
+    const { el: px, ok } = this.prix(c);
     const b = document.createElement("button");
     b.textContent = tr("Valider");
     b.disabled = !ok;
@@ -141,6 +173,7 @@ export class MenuCirculaire {
   }
 
   fermer(): void {
+    if (this.ouvert) this.quandFerme();
     this.ouvert = false;
     this.root.classList.remove("on");
     this.root.innerHTML = "";

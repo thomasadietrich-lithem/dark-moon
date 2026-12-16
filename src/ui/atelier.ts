@@ -17,7 +17,7 @@ export class Atelier {
   private pinceau: Statut | null = "possede";
   private root = document.createElement("div");
 
-  constructor(private map: AnimatedMap, private cam: Camera, private horloge: Horloge) {
+  constructor(private map: AnimatedMap, private cam: Camera, private horloge: Horloge, private jeu: () => { infini: boolean; chantiers: { debut: number; duree: number }[] }) {
     const css = document.createElement("style");
     css.textContent = `
       .atl{position:fixed;bottom:0;left:8px;z-index:10;display:flex;flex-direction:column-reverse;align-items:flex-start;font:12px/1.2 system-ui,sans-serif;color:#ece8f6}
@@ -75,6 +75,17 @@ export class Atelier {
       pinBtns.push(b);
     });
     for (const b of modeBtns) b.addEventListener("click", () => pinBtns.forEach((x) => x.classList.remove("on")));
+
+    // Jeu : ressources infinies (Thomas, 2026-12-16), finir les chantiers en cours
+    const jeuG = this.group(bar, "Jeu");
+    const inf = this.btn(jeuG, "Ressources infinies", () => {
+      const j = this.jeu();
+      j.infini = !j.infini;
+      inf.classList.toggle("on", j.infini);
+    });
+    this.btn(jeuG, "Finir les chantiers", () => {
+      for (const c of this.jeu().chantiers) c.debut = this.horloge.jour - c.duree;
+    });
 
     // Temps : aller à une saison ou à la prochaine pleine lune (en avance rapide, donc avec les transitions)
     const saisons = this.group(bar, "Temps");

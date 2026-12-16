@@ -32,7 +32,7 @@ export class WidgetFactions {
       .fac .al{height:16px;display:flex;align-items:center;justify-content:center}
       .fac .al svg{width:16px;height:16px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
       .fac .col{display:flex;flex-direction:column;align-items:center;gap:5px}
-      .fac .bar{position:relative;width:12px;flex:1;border-radius:6px;background:rgba(14,12,24,.55);overflow:hidden;border:1px solid rgba(242,236,220,.3);box-shadow:0 1px 4px rgba(0,0,0,.6)}
+      .fac .bar{position:relative;width:14px;flex:1;border-radius:6px;background:rgba(14,12,24,.55);overflow:hidden;border:1px solid rgba(242,236,220,.3);box-shadow:0 1px 4px rgba(0,0,0,.6)}
       .fac .bar div{position:absolute;left:0;right:0;bottom:0;border-radius:6px;transition:height .4s}
       .fac .bar i{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.75)}
       .fac .bar i.r{border-top-color:rgba(255,90,70,.9)}
@@ -75,7 +75,7 @@ export class WidgetFactions {
     s.left = `${right - Math.round(100 * fs)}px`;
     s.top = `${top}px`;
     s.width = `${Math.round(100 * fs)}px`;
-    s.height = `${Math.round(190 * fs)}px`;
+    s.height = `${Math.round(290 * fs)}px`;
   }
 
   maj(inf: Record<Faction, number>): void {

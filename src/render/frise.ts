@@ -168,7 +168,7 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
 export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: number, left: number, top: number, scale: number): void {
   // v0.0.8 : même hauteur que la frise (62) et même ligne de haut ; le texte passe à droite de la lune
   const h = 62 * scale;
-  const w = 168 * scale;
+  const w = 140 * scale;
   const r = 22 * scale;
   const cx = left + 9 * scale + r;
   const cy = top + h / 2;
@@ -200,21 +200,18 @@ export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: 
   const jl = joursAvantPleineLune(jour);
   const prochaineSang = estLuneDeSang(jour + jl);
   const titre = nuit > 0.5 ? tr(sang ? "Lune de sang" : "Pleine lune") : tr(prochaineSang ? "Lune de sang" : "Pleine lune");
-  const sous = nuit > 0.5 ? tr("Cette nuit") : `${Math.ceil(jl)} ${tr("j")}`;
   const tx = cx + r + 12 * scale;
   g.textAlign = "left";
   g.textBaseline = "middle";
   g.fillStyle = prochaineSang || (sang && nuit > 0.5) ? "#ff9a86" : "#f6eedc";
   g.font = `${Math.round(13 * scale)}px Georgia, serif`;
-  g.fillText(titre, tx, top + h * 0.47);
-  g.font = `${Math.round(11 * scale)}px Georgia, serif`;
-  g.globalAlpha = 0.8;
-  g.fillText(sous, tx, top + h * 0.76);
+  // plus de décompte en jours (Thomas, 2026-12-16 : « pour gagner de la place »)
+  g.fillText(titre, tx, top + h * 0.64);
   // date du jour, en haut
   const jm = Math.floor(jour % 30) + 1;
   g.globalAlpha = 0.95;
   g.fillStyle = "#f6eedc";
   g.font = `${Math.round(11 * scale)}px Georgia, serif`;
-  g.fillText(`${tr("An")} ${anneeDu(jour) + 1} · ${jm} ${tr(MOIS[moisDu(jour)])}`, tx, top + h * 0.2);
+  g.fillText(`${tr("An")} ${anneeDu(jour) + 1} · ${jm} ${tr(MOIS[moisDu(jour)])}`, tx, top + h * 0.34);
   g.restore();
 }

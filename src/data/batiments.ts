@@ -1,11 +1,18 @@
 /**
- * Bâtiments et chantiers (EXEMPLE pour la maquette 0.0.10, chiffres à régler avec Thomas).
- * Durées en jours de jeu (1 mois = 30 jours), demandées par Thomas le 2026-12-16 : découvrir une case = 3 mois,
- * construire le niveau 1 = 1 mois, le niveau 2 = 2 mois, le niveau 3 = 3 mois. Prendre une case voisine : 1 mois (proposé).
+ * Bâtiments, ressources et chantiers (maquette 0.0.12, chiffres d'exemple à régler avec Thomas).
+ * Durées en jours de jeu (1 mois = 30 jours), décidées par Thomas le 2026-12-16 : explorer = 15 jours,
+ * revendiquer = 5 jours, construire le niveau N = N mois.
+ * Thomas, 2026-12-16 : « Sur les cases de ressources, on ne peut produire que les ressources associées » ;
+ * la citadelle accueille la Caserne (I à III : Milicien, Soldat, Chevalier) et les Maisons (I à V).
  */
-export type Stock = "or" | "nourriture" | "bois" | "argile" | "pierre" | "fer";
-export const STOCKS: Stock[] = ["or", "nourriture", "bois", "argile", "pierre", "fer"];
+export type Stock = "or" | "population" | "nourriture" | "bois" | "argile" | "pierre" | "fer";
+export const STOCKS: Stock[] = ["or", "population", "nourriture", "bois", "argile", "pierre", "fer"];
 export type Prix = Partial<Record<Stock, number>>;
+export const NOM_STOCK: Record<Stock, string> = { or: "Or", population: "Population", nourriture: "Nourriture", bois: "Bois", argile: "Argile", pierre: "Pierre", fer: "Fer" };
+/** Picto de chaque ressource (les mêmes que sur la carte). */
+export const PICTO_STOCK: Record<Stock, string> = { or: "or", population: "population", nourriture: "nourriture", bois: "bois", argile: "argile", pierre: "pierre", fer: "fer" };
+/** Âge où la ressource se débloque (âges des ressources du directeur). */
+export const AGE_STOCK: Record<Stock, number> = { or: 1, population: 1, nourriture: 1, bois: 1, argile: 2, pierre: 3, fer: 4 };
 
 export const DUREE_DECOUVERTE = 15;
 export const DUREE_PRISE = 5;
@@ -13,25 +20,35 @@ export const dureeNiveau = (n: number): number => 30 * n;
 export const PRIX_DECOUVERTE: Prix = { nourriture: 10 };
 export const PRIX_PRISE: Prix = { or: 20 };
 
-export interface Batiment { id: string; nom: string; picto: string; produit: Stock | null }
+export interface Batiment { id: string; nom: string; picto: string; produit: Stock | null; niveaux: number; detail: string }
 
-/** Le bâtiment de production qui va avec la ressource d'une case. */
+/** Le bâtiment de production qui va avec la ressource d'une case (I à III), et rien d'autre sur cette case. */
 export const BATIMENT_RESSOURCE: Record<string, Batiment> = {
-  nourriture: { id: "ferme", nom: "Ferme", picto: "nourriture", produit: "nourriture" },
-  elevage: { id: "etable", nom: "Étable", picto: "elevage", produit: "nourriture" },
-  peche: { id: "pecherie", nom: "Cabane de pêcheur", picto: "peche", produit: "nourriture" },
-  bois: { id: "bucherons", nom: "Camp de bûcherons", picto: "bois", produit: "bois" },
-  argile: { id: "briqueterie", nom: "Briqueterie", picto: "argile", produit: "argile" },
-  pierre: { id: "carriere", nom: "Carrière", picto: "pierre", produit: "pierre" },
-  fer: { id: "mine", nom: "Mine", picto: "fer", produit: "fer" },
+  nourriture: { id: "champs", nom: "Champs", picto: "nourriture", produit: "nourriture", niveaux: 3, detail: "Nourriture" },
+  elevage: { id: "champs", nom: "Champs", picto: "elevage", produit: "nourriture", niveaux: 3, detail: "Nourriture (élevage)" },
+  peche: { id: "pecheurs", nom: "Pêcheurs", picto: "peche", produit: "nourriture", niveaux: 3, detail: "Nourriture (lac)" },
+  bois: { id: "scierie", nom: "Scierie", picto: "bois", produit: "bois", niveaux: 3, detail: "Bois" },
+  argile: { id: "briqueterie", nom: "Briqueterie", picto: "argile", produit: "argile", niveaux: 3, detail: "Briques" },
+  pierre: { id: "carriere", nom: "Carrière", picto: "pierre", produit: "pierre", niveaux: 3, detail: "Pierre" },
+  fer: { id: "mine", nom: "Mine", picto: "fer", produit: "fer", niveaux: 3, detail: "Fer" },
 };
-export const MAISONS: Batiment = { id: "maisons", nom: "Maisons", picto: "maison", produit: "or" };
-export const TOUR: Batiment = { id: "tour", nom: "Tour de guet", picto: "tour", produit: null };
-export const CITADELLE: Batiment = { id: "citadelle", nom: "Citadelle", picto: "citadelle", produit: "or" };
+export const CASERNE: Batiment = { id: "caserne", nom: "Caserne", picto: "tour", produit: null, niveaux: 3, detail: "Défense" };
+export const MAISONS: Batiment = { id: "maisons", nom: "Maisons", picto: "maison", produit: "population", niveaux: 5, detail: "Population" };
+export const CITADELLE: Batiment = { id: "citadelle", nom: "Citadelle", picto: "citadelle", produit: "or", niveaux: 1, detail: "Or" };
+/** Les bâtiments de base de la citadelle. */
+export const BATIMENTS_CITADELLE: Batiment[] = [CASERNE, MAISONS];
+/** Unité que forme la caserne à chaque niveau. */
+export const UNITES = ["Milicien", "Soldat", "Chevalier"];
 
-/** Prix d'un niveau (1 à 3). */
+/** Prix d'un niveau (1 à 5). */
 export function prixNiveau(n: number): Prix {
   if (n <= 1) return { or: 20, bois: 15 };
   if (n === 2) return { or: 45, bois: 25, argile: 15 };
-  return { or: 90, argile: 25, pierre: 25 };
+  if (n === 3) return { or: 90, argile: 25, pierre: 25 };
+  if (n === 4) return { or: 140, pierre: 40 };
+  return { or: 200, pierre: 50, fer: 20 };
 }
+/** Production par mois d'un bâtiment de niveau n. */
+export const productionNiveau = (b: Batiment | { produit: Stock | null }, n: number): number => (b.produit === "population" ? 10 * n : b.produit === "or" ? 5 : 6 * n);
+/** Réserve affichée pleine sur les jauges du bas. */
+export const RESERVE_MAX = 200;

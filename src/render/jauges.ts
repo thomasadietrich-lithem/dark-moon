@@ -5,9 +5,8 @@
  */
 import type { Chantier } from "../core/jeu";
 import { picto } from "./pictos";
-import { duree } from "../ui/radial";
 
-export function dessinerJauge(g: CanvasRenderingContext2D, c: Chantier, kind: string, x: number, y: number, p: number, jour: number, _t: number): void {
+export function dessinerJauge(g: CanvasRenderingContext2D, c: Chantier, kind: string, x: number, y: number, p: number, _jour: number, _t: number): void {
   const r = 21;
   g.save();
   g.beginPath();
@@ -23,7 +22,7 @@ export function dessinerJauge(g: CanvasRenderingContext2D, c: Chantier, kind: st
   g.strokeStyle = coul;
   g.lineCap = "round";
   g.beginPath();
-  g.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.01, p));
+  if (p > 0.002) g.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p);
   g.stroke();
   // petite lueur qui court au bout de l'arc
   const a = -Math.PI / 2 + Math.PI * 2 * p;
@@ -32,15 +31,6 @@ export function dessinerJauge(g: CanvasRenderingContext2D, c: Chantier, kind: st
   g.fillStyle = coul;
   g.fill();
   picto(g, kind, x, y, 11, 1);
-  // exploration : la durée n'est pas affichée (Thomas, 2026-12-16)
-  if (c.type === "decouverte") return g.restore();
-  const reste = Math.max(0, c.debut + c.duree - jour);
-  g.font = "11px Georgia, serif";
-  g.textAlign = "center";
-  g.textBaseline = "top";
-  g.fillStyle = "rgba(8,6,16,0.8)";
-  g.fillText(duree(Math.ceil(reste)), x + 1, y + r + 8);
-  g.fillStyle = "#f6eedc";
-  g.fillText(duree(Math.ceil(reste)), x, y + r + 7);
+  // jamais de durée sous la jauge (Thomas, 2026-12-16)
   g.restore();
 }

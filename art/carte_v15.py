@@ -1159,5 +1159,7 @@ if DECOUV == "brouillard" and SAISON == "ete":
         py_, px_ = np.unravel_index(int(np.argmax(dm)), dm.shape)
         fiches.append({"id": i, "biome": rb[i], "ressource": res[i], "x": int(px_), "y": int(py_), "cachee": bool(hidden[py_, px_])})
     json.dump(fiches, open("art/export/regions.json", "w"), ensure_ascii=False, indent=0)
+    # ponts des routes (v0.0.12) : ils relient deux cases séparées par une rivière
+    json.dump([[round(x, 1), round(y, 1)] for x, y, _, _ in road_bridges], open("art/export/ponts.json", "w"))
 reliés = sum(1 for j in range(1, nl + 1) if any(ndimage.binary_dilation(ndimage.label(lake)[0] == j, iterations=12)[int(y), int(x)] for ln in lines for x, y in ln[::3]))
 print("v15", DECOUV, SAISON, "routes", len(road_lines), "ponts", len(road_bridges), "vides %.0f%%" % (empty_share * 100), "fer", len(fer_tops), "fosses", len(pits), "régions", NR, count, "lacs", nl, "traversés par une rivière", reliés)

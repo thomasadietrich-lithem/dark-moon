@@ -24,6 +24,34 @@ function toit(g: Ctx, x: number, y: number, z: number, w: number, d: number, h: 
 }
 
 const BATIMENTS: Record<string, Shape> = {
+  // or (v0.0.12) : une pile de pièces et une pièce posée à côté
+  or: (g) => {
+    const piece = (x: number, y: number, z: number, k: number) => {
+      const c = iso(x, y, z), h = 0.13, rx = 0.46 * 1.22, ry = 0.46 * 0.7;
+      ell(g, c[0], c[1], rx, ry, k * 0.55);
+      face(g, [[c[0] - rx, c[1] - h], [c[0] + rx, c[1] - h], [c[0] + rx, c[1]], [c[0] - rx, c[1]]], k * 0.6);
+      ell(g, c[0], c[1] - h, rx, ry, k);
+      ell(g, c[0], c[1] - h, rx * 0.62, ry * 0.62, k * 0.75);
+    };
+    piece(0.5, 0.45, -0.55, 0.9);
+    for (let i = 0; i < 4; i++) piece(-0.25 + (i % 2) * 0.04, -0.2, -0.75 + i * 0.16, 0.95);
+  },
+  // population (v0.0.12) : deux silhouettes
+  population: (g) => {
+    const perso = (x: number, y: number, s: number, k: number) => {
+      ell(g, x, y - 0.62 * s, 0.24 * s, 0.24 * s, k);
+      g.beginPath();
+      g.moveTo(x - 0.42 * s, y + 0.55 * s);
+      g.quadraticCurveTo(x - 0.44 * s, y - 0.3 * s, x, y - 0.32 * s);
+      g.quadraticCurveTo(x + 0.44 * s, y - 0.3 * s, x + 0.42 * s, y + 0.55 * s);
+      g.closePath();
+      g.fillStyle = blanc(k);
+      g.fill();
+      g.stroke();
+    };
+    perso(0.32, -0.05, 0.85, 0.6);
+    perso(-0.22, 0.12, 1, 0.95);
+  },
   maison: (g) => {
     pave(g, -0.6, -0.45, -0.55, 1.1, 0.8, 0.55);
     toit(g, -0.68, -0.53, 0.0, 1.26, 0.96, 0.5);

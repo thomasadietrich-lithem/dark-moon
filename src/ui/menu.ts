@@ -1,6 +1,6 @@
 /**
  * Menu principal (v0.0.9, maquette) et panneau des paramètres.
- * Menu : titre, puis Reprendre, Partie libre / Campagne, Encyclopédie, Succès, Paramètres, En savoir plus.
+ * Menu : titre, puis Reprendre, Recommencer (0.0.12), Partie libre / Campagne, Encyclopédie, Succès, Paramètres, En savoir plus.
  * La carte reste visible derrière, assombrie, et le temps est en pause tant que le menu est ouvert.
  */
 import type { Horloge } from "../core/calendrier";
@@ -95,7 +95,7 @@ export class Menu {
       this.note.textContent = `Dark Moon · ${tr("prototype")} ${__VERSION__} · LTH Studio`;
     }));
     this.note.className = "note";
-    box.append(lune, h1, sous, b("Reprendre", () => this.fermer(), "prim"), duo, b("Encyclopédie", bientot("Encyclopédie")), b("Succès", bientot("Succès")), bas, this.note);
+    box.append(lune, h1, sous, b("Reprendre", () => this.fermer(), "prim"), b("Recommencer", () => (this.actions.nouvellePartie(), this.fermer())), duo, b("Encyclopédie", bientot("Encyclopédie")), b("Succès", bientot("Succès")), bas, this.note);
     r.appendChild(box);
   }
 

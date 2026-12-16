@@ -26,6 +26,7 @@ if (process.argv.includes("--tests")) {
       __NUAGES_TEX__: JSON.stringify(uri("art/export/nuages_texture.webp", "image/webp")),
       __NUAGES_BRUIT__: JSON.stringify(uri("art/export/nuages_bruit.png", "image/png")),
       __FICHES__: readFileSync("art/export/regions.json", "utf8"),
+      __PONTS__: readFileSync("art/export/ponts.json", "utf8"),
     },
     logLevel: "warning",
   });

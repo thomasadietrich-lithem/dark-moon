@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 0.0.12 — 2026-12-16
+
+- Bâtiments : chaque case de ressource n'accueille que le sien (Champs, Pêcheurs, Scierie, Briqueterie, Carrière, Mine, I à III) ; la citadelle accueille la Caserne (I à III : Milicien, Soldat, Chevalier) et les Maisons (I à V).
+- Ressources en bas de l'écran (picto + jauge), dont Or et Population ; un clic ouvre le menu économique (grisé si verrouillé, mini graphique).
+- Explorer et Revendiquer : une simple bulle, sans menu circulaire ; seulement vers une case reliée par la terre ou par un pont.
+- Cases inconnues lointaines sans réaction ; on peut ne rien sélectionner (re-toucher la case, toucher ailleurs, Échap).
+- Le brouillard recule depuis les terres connues ; l'annexion étend la frontière peu à peu.
+- Bouclier (défense) en haut, jauge de Peur élargie, calendrier et Peur s'ouvrent en grand.
+- Lune sans décompte de jours, Pause / avance rapide de la même largeur que les autres boutons, influence plus haute et décollée du bord.
+- Départ sur la friche au-dessus (argilière, bois et pré voisins). Menu : Recommencer. Atelier : ressources infinies, finir les chantiers.
+- Jauges de chantier sans texte, à partir de 0.
+
 ## 0.0.11 — 2026-12-16
 
 - Jauge de Peur en haut, avec un visage inspiré du Cri de Munch.

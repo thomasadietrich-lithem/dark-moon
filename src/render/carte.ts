@@ -20,6 +20,8 @@ import { Meteo } from "./meteo";
 declare const __SOLS__: Record<Saison, string>;
 declare const __GLACE__: string;
 declare const __EAU__: string;
+/** Ponts des routes (art/export/ponts.json), en coordonnées 1280 × 720. */
+declare const __PONTS__: [number, number][];
 declare const __REGIONS__: string;
 declare const __NUAGES_TEX__: string;
 declare const __NUAGES_BRUIT__: string;
@@ -64,6 +66,8 @@ export class AnimatedMap {
   private revealAt = new Map<number, number>();
   private territoire = canvas(MW, MH);
   private territoireCle = "";
+  /** Cases en cours d'annexion et leur avancement (0 à 1) : le territoire s'y étend peu à peu. */
+  annexion = new Map<number, number>();
   private now = 0;
   options: Options = { pictos: true, oiseaux: true, voiles: true, eclaircies: true, meteo: true, profondeur: true, brouillardVivant: true };
   /** Poids des saisons et nuit de pleine lune (0 à 1), donnés à chaque image par le calendrier. */
@@ -76,6 +80,11 @@ export class AnimatedMap {
   private sols = new Map<Saison, HTMLImageElement>();
   ready = false;
   private neighbors: Set<number>[] = [];
+  /**
+   * Cases reliées par la terre (Thomas, 2026-12-16 : « On ne doit pas pouvoir explorer / revendiquer un territoire
+   * sans connexion physique (pas rivière / lac) ») : une frontière commune qui n'est pas toute en eau, ou un pont.
+   */
+  private relies: Set<number>[] = [];
   private meteo = new Meteo(new Rng(7));
   private fog?: Fog;
   private fx?: FogFx;
@@ -146,6 +155,37 @@ export class AnimatedMap {
     g.clearRect(0, 0, MW, MH);
     g.drawImage(eau, 0, 0);
     const wd = g.getImageData(0, 0, MW, MH).data;
+    // liaisons par la terre : on compte les points de frontière hors de l'eau, puis on ajoute les ponts
+    const terre = new Map<number, number>();
+    for (let y = 0; y < MH - 1; y++) {
+      for (let x = 0; x < MW - 1; x++) {
+        const i = y * MW + x;
+        const a = this.ids[i];
+        for (const j of [i + 1, i + MW]) {
+          const b = this.ids[j];
+          if (a && b && a !== b && wd[i * 4] < 76 && wd[j * 4] < 76) {
+            const k = Math.min(a, b) * 256 + Math.max(a, b);
+            terre.set(k, (terre.get(k) ?? 0) + 1);
+          }
+        }
+      }
+    }
+    this.relies = this.fiches.map(() => new Set<number>());
+    const relier = (a: number, b: number) => {
+      this.relies[a].add(b);
+      this.relies[b].add(a);
+    };
+    for (const [k, n] of terre) if (n >= 4) relier(Math.floor(k / 256) - 1, (k % 256) - 1);
+    for (const [px, py] of __PONTS__) {
+      const ids = new Set<number>();
+      for (let dy = -14; dy <= 14; dy++) {
+        for (let dx = -14; dx <= 14; dx++) {
+          const x = Math.round(px + dx), y = Math.round(py + dy);
+          if (x >= 0 && y >= 0 && x < MW && y < MH && this.ids[y * MW + x]) ids.add(this.ids[y * MW + x] - 1);
+        }
+      }
+      for (const a of ids) for (const b of ids) if (a < b && this.neighbors[a].has(b)) relier(a, b);
+    }
     for (let tries = 0; tries < 60000 && this.sparkles.length < 600; tries++) {
       const x = this.rng.int(0, MW - 1);
       const y = this.rng.int(0, MH - 1);
@@ -161,11 +201,21 @@ export class AnimatedMap {
     const sky = g.getImageData(4, 4, 1, 1).data;
     this.ciel = `rgb(${sky[0]},${sky[1]},${sky[2]})`;
     this.tex = tex;
-    // départ : la citadelle et deux cases voisines seulement (Thomas, 2026-12-16 : « on n'a exploré que 2/3 tuiles »)
+    // départ (Thomas, 2026-12-16 : « commencer la partie sur la cellule vierge au-dessus, afin d'avoir les briques,
+    // la forêt et le champ à côté ») : la citadelle sur la friche proche du centre de départ qui touche une argilière,
+    // un bois et un pré ; on voit la citadelle et ces trois voisines.
     if (this.citadelle >= 0) {
-      const v = [...this.neighbors[this.citadelle]].filter((j) => this.fiches[j].biome !== "landes");
-      v.sort((a, b) => Math.hypot(this.fiches[a].x - this.fiches[this.citadelle].x, this.fiches[a].y - this.fiches[this.citadelle].y) - Math.hypot(this.fiches[b].x - this.fiches[this.citadelle].x, this.fiches[b].y - this.fiches[this.citadelle].y));
-      this.depart = [this.citadelle, ...v.slice(0, 2)];
+      const c0 = this.fiches[this.citadelle];
+      const veut = ["argile", "bois", "nourriture"];
+      const ok = (f: Fiche) => f.biome === "friche" && veut.every((r) => [...this.relies[f.id]].some((j) => this.fiches[j].ressource === r));
+      // la friche voisine au-dessus de la case centrale, sinon la plus proche qui convient
+      const dessus = [...this.neighbors[c0.id]].map((j) => this.fiches[j]).filter((f) => ok(f) && f.y < c0.y);
+      const cand = dessus.length ? dessus : this.fiches.filter(ok);
+      if (cand.length) this.citadelle = cand.reduce((a, f) => (Math.hypot(f.x - c0.x, f.y - c0.y) < Math.hypot(a.x - c0.x, a.y - c0.y) ? f : a)).id;
+      const c = this.fiches[this.citadelle];
+      const pres = (j: number) => Math.hypot(this.fiches[j].x - c.x, this.fiches[j].y - c.y);
+      const nb = [...this.relies[this.citadelle]].sort((a, b) => pres(a) - pres(b));
+      this.depart = [this.citadelle, ...veut.map((r) => nb.find((j) => this.fiches[j].ressource === r)).filter((j): j is number => j !== undefined)];
     }
     this.fog = new Fog(regions, bruit, tex);
     this.fx = new FogFx(this.fog.ids, this.fog.noise);
@@ -192,8 +242,16 @@ export class AnimatedMap {
     if (hide && this.selected === id) this.select(null);
     this.refreshFog();
     if (prev && this.fx) {
+      // le brouillard recule depuis les terres découvertes vers l'inconnu (Thomas, 2026-12-16), pas depuis le centre
       const f = this.fiches[id];
-      this.fx.reveal(prev, f.x, f.y, 70);
+      const vus = [...this.relies[id]].filter((j) => !this.hidden.has(j)).map((j) => this.fiches[j]);
+      let ox = f.x, oy = f.y;
+      if (vus.length) {
+        const nx = vus.reduce((a, v) => a + v.x, 0) / vus.length, ny = vus.reduce((a, v) => a + v.y, 0) / vus.length;
+        ox = f.x + (nx - f.x) * 0.55;
+        oy = f.y + (ny - f.y) * 0.55;
+      }
+      this.fx.reveal(prev, ox, oy, 75 + Math.hypot(f.x - ox, f.y - oy));
       this.revealAt.set(id, this.now + 1.6);
     }
   }
@@ -224,7 +282,7 @@ export class AnimatedMap {
 
   /** La case touche-t-elle une case possédée ? */
   toucheTerritoire(id: number): boolean {
-    return [...(this.neighbors[id] ?? [])].some((j) => this.statuts.get(j) === "possede");
+    return [...(this.relies[id] ?? [])].some((j) => this.statuts.get(j) === "possede");
   }
 
   /** Point d'écran du centre d'une case. */
@@ -239,17 +297,38 @@ export class AnimatedMap {
    */
   private refaireTerritoire(): void {
     const ids = [...this.statuts].filter(([, s]) => s === "possede").map(([id]) => id).sort((a, b) => a - b);
-    const cle = ids.join(",");
+    const ann = [...this.annexion].map(([id, p]) => [id, Math.round(p * 20) / 20] as const).filter(([, p]) => p > 0);
+    const cle = ids.join(",") + "|" + ann.map(([id, p]) => `${id}:${p}`).join(",");
     if (cle === this.territoireCle) return;
     this.territoireCle = cle;
     const g = this.territoire.getContext("2d", { willReadFrequently: true })!;
     g.clearRect(0, 0, MW, MH);
-    if (!ids.length) return;
+    if (!ids.length && !ann.length) return;
     const m = canvas(MW, MH);
     const mg = m.getContext("2d")!;
     const img = mg.createImageData(MW, MH);
     const set = new Set(ids.map((i) => i + 1));
     for (let i = 0; i < MW * MH; i++) if (set.has(this.ids[i])) img.data[i * 4 + 3] = 255;
+    // annexion progressive (Thomas, 2026-12-16) : la frontière s'avance dans la case depuis le territoire, comme une
+    // tache qui grandit, puis se raccorde à la nouvelle frontière
+    for (const [id, p] of ann) {
+      const f = this.fiches[id];
+      const own = [...this.neighbors[id]].filter((j) => set.has(j + 1)).map((j) => this.fiches[j]);
+      let ox = f.x, oy = f.y;
+      if (own.length) {
+        ox = f.x + (own.reduce((a, v) => a + v.x, 0) / own.length - f.x) * 0.6;
+        oy = f.y + (own.reduce((a, v) => a + v.y, 0) / own.length - f.y) * 0.6;
+      }
+      const R = p * (150 + Math.hypot(f.x - ox, f.y - oy));
+      const x0 = Math.max(0, Math.floor(ox - R)), x1 = Math.min(MW - 1, Math.ceil(ox + R));
+      const y0 = Math.max(0, Math.floor(oy - R)), y1 = Math.min(MH - 1, Math.ceil(oy + R));
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          const i = y * MW + x;
+          if (this.ids[i] === id + 1 && (x - ox) ** 2 + (y - oy) ** 2 < R * R) img.data[i * 4 + 3] = 255;
+        }
+      }
+    }
     mg.putImageData(img, 0, 0);
     g.filter = "blur(6px)";
     g.drawImage(m, 0, 0);
@@ -279,7 +358,7 @@ export class AnimatedMap {
   explorable(id: number): boolean {
     if (!this.hidden.has(id)) return false;
     if (this.hidden.size === this.fiches.length) return true;
-    return [...(this.neighbors[id] ?? [])].some((j) => !this.hidden.has(j));
+    return [...(this.relies[id] ?? [])].some((j) => !this.hidden.has(j));
   }
 
   private refreshFog(): void {
@@ -689,10 +768,11 @@ export class AnimatedMap {
       // sans cercle : le picto agrandi, en blanc plein ; une case sans ressource montre un sac barré
       const bat = this.batiments.get(f.id);
       picto(g, this.hidden.has(f.id) ? "boussole" : (bat?.picto ?? f.ressource ?? "aucune"), f.x, f.y, r * 0.8, ALPHA_CHOISI);
-      const label = this.hidden.has(f.id) ? tr("Explorer") : bat?.picto === "citadelle" ? tr("Citadelle") : f.ressource ? `${tr(BIOME_NOM[f.biome])} · ${tr(RESSOURCE_NOM[f.ressource])}` : tr(BIOME_NOM[f.biome]);
+      const label = this.hidden.has(f.id) ? "" : bat?.picto === "citadelle" ? tr("Citadelle") : f.ressource ? `${tr(BIOME_NOM[f.biome])} · ${tr(RESSOURCE_NOM[f.ressource])}` : tr(BIOME_NOM[f.biome]);
       g.font = `${13 * px}px Georgia, serif`;
       g.textAlign = "center";
       g.textBaseline = "alphabetic";
+      if (!label) return g.restore();
       const w = g.measureText(label).width + 16 * px;
       g.fillStyle = "rgba(20,16,32,0.72)";
       g.beginPath();
