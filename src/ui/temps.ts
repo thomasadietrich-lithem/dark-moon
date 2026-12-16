@@ -24,8 +24,10 @@ export class CommandesTemps {
       .tps .chev i:nth-child(3){animation-delay:calc(var(--d,1.2s) * 2 / 3)}
       .tps.arret .chev i{animation:none;opacity:.3}
       .tps .pp{display:inline-block}
-      .tps.vite{border-color:#ffd678 !important;box-shadow:0 0 12px rgba(255,214,120,.55)}
-      .tps.vite .chev i{color:#ffd678}
+      .tps.v2{border-color:#f0a050 !important;box-shadow:0 0 12px rgba(240,160,80,.55)}
+      .tps.v3{border-color:#ff5a46 !important;box-shadow:0 0 14px rgba(255,90,70,.65)}
+      .tps.v2 .vx,.tps.v2 .chev i{color:#f0a050}
+      .tps.v3 .vx,.tps.v3 .chev i{color:#ff5a46}
       .tps.arret{border-color:rgba(150,190,255,.8) !important;box-shadow:0 0 12px rgba(150,190,255,.45)}
       .tps.arret .pp{color:#bcd2ff}
       .tps.arret .pp{animation:clig 1s steps(1) infinite}
@@ -60,7 +62,9 @@ export class CommandesTemps {
     this.play.innerHTML = `<span class="pp">${this.horloge.enPause ? "❚❚" : "▶"}</span>`;
     const k = Math.max(1, VITESSES.indexOf(this.horloge.vitesse) + 1);
     this.root.classList.toggle("arret", this.horloge.enPause);
-    this.root.classList.toggle("vite", !this.horloge.enPause && k > 1);
+    // ×1 blanc, ×2 orange, ×3 rouge (Thomas, 2026-12-16)
+    this.root.classList.toggle("v2", !this.horloge.enPause && k === 2);
+    this.root.classList.toggle("v3", !this.horloge.enPause && k >= 3);
     this.root.style.setProperty("--d", `${(1.2 / k).toFixed(2)}s`);
     this.fast.innerHTML = `<span class="chev"><i>›</i><i>›</i><i>›</i></span><span class="vx">×${k}</span>`;
   }

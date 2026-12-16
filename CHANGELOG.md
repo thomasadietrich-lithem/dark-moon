@@ -13,6 +13,10 @@
 - Arbre et Défense dans un cadre transparent ; tuiles du bas toutes de même taille ; roue crantée centrée.
 - Bulles Explorer / Revendiquer gardées dans l'écran, hors des widgets.
 - Pause : plus de voile, le picto pause clignote sur le widget ; ×1 / ×2 / ×3 plus gros et en gras.
+- Carte en plein écran quel que soit le format (PC, téléphone, tablette) : plus de bandes noires ; mêmes marges en haut et en bas.
+- Graphique de l'économie refait : chiffres clés en cartes, graduations, mois nommés, courbe de stock, manque hachuré, le graphique remplit le panneau.
+- Vitesse : ×1 blanc, ×2 orange, ×3 rouge. Colonne de droite : titre « Royaume », boutons plus grands.
+- 9 nouveaux pictos Peur à essayer dans l'atelier (Peur I à Q : Cri, crâne, œil).
 
 ## 0.0.13 — 2026-12-16
 

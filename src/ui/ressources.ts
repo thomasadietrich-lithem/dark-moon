@@ -11,6 +11,8 @@ import { AGE_STOCK, NOM_STOCK, PICTO_STOCK, STOCKS, type Stock } from "../data/b
 import type { Horloge } from "../core/calendrier";
 import type { Mois } from "../core/jeu";
 
+const MOIS_COURT = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+
 export interface EtatEco {
   stocks: Record<Stock, number>;
   capacite: Record<Stock, number>;
@@ -20,6 +22,8 @@ export interface EtatEco {
   consommation: Record<Stock, number>;
   /** Bâtiments qui produisent chaque ressource : nom et nombre par niveau (index 1 à 5). */
   batiments: Record<Stock, { nom: string; niveaux: number[] }[]>;
+  /** Mois en cours (0 = janvier), pour nommer les mois du graphique. */
+  moisActuel: number;
 }
 
 const AGES = ["", "I", "II", "III", "IV", "V"];
@@ -96,6 +100,16 @@ export class BarreRessources {
       .eco th{font-weight:normal;opacity:.65}
       .eco td:first-child,.eco th:first-child{text-align:left}
       .eco .leg{display:flex;gap:14px;font-size:12px;opacity:.85;flex-wrap:wrap}
+      .eco .tete{display:flex;gap:12px;align-items:center}
+      .eco .cartes{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+      .eco .carte{background:rgba(242,236,220,.05);border:1px solid rgba(242,236,220,.12);border-radius:8px;padding:6px 10px}
+      .eco .carte small{font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+      .eco .carte strong{display:block;font-weight:normal;font-size:22px;line-height:1.2;white-space:nowrap}
+      .eco .carte.alerte{border-color:rgba(255,90,70,.7);background:rgba(255,90,70,.12)}
+      .eco .gr{flex:1;min-height:180px;position:relative;overflow:hidden}
+      .eco .gr canvas{position:absolute;left:0;top:0}
+      .eco .cp>.rg{flex:1 1 0;min-height:44px;max-height:76px}
+      .eco .bas{display:flex;gap:18px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
       .eco .leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}`;
     document.head.appendChild(css);
     this.root.className = "res";
@@ -255,7 +269,7 @@ export class BarreRessources {
       const v = document.createElement("div");
       v.className = "v";
       v.textContent = ok ? (Number.isFinite(e.capacite[s]) ? `${fmt(e.stocks[s])} / ${fmt(e.capacite[s])}` : fmt(e.stocks[s])) : "—";
-      rg.append(p, n, v, this.graphe(e.historique.map((h) => h[s]), ok, 150, 40, false));
+      rg.append(p, n, v, this.graphe(e.historique.map((h) => h[s]), ok, 150, 40, false, e.moisActuel));
       if (ok && !APART.includes(s)) rg.onclick = () => this.ouvrir(s);
       this.corps.appendChild(rg);
     }
@@ -263,38 +277,49 @@ export class BarreRessources {
 
   private detail(s: Stock, e: EtatEco): void {
     const ok = e.debloque.has(s);
-    const dt = document.createElement("div");
-    dt.className = "dt";
-    const p = dessin(PICTO_STOCK[s], 72, 1);
+    // en-tête : picto et quatre chiffres clés en cartes (Thomas, 2026-12-16 : « tu peux faire mieux »)
+    const tete = document.createElement("div");
+    tete.className = "tete";
+    const p = dessin(PICTO_STOCK[s], 64, 1);
     p.className = "p";
-    const chif = document.createElement("div");
-    chif.className = "chif";
-    const ligne = (a: string, b: string, cls = "") => chif.insertAdjacentHTML("beforeend", `<span>${a}</span><span class="${cls}">${b}</span>`);
-    ligne(tr("Stock"), ok ? `${fmt(e.stocks[s])} / ${fmt(e.capacite[s])}` : "—");
-    ligne(tr("Production"), `+${e.production[s]} / ${tr("mois")}`, "pl");
-    ligne(tr("Consommation"), `−${e.consommation[s]} / ${tr("mois")}`, "mo");
+    const cartes = document.createElement("div");
+    cartes.className = "cartes";
     const der = e.historique[e.historique.length - 1]?.[s];
-    if (der?.manque) ligne(tr("Manque le mois dernier"), `−${der.manque}`, "rouge");
-    if (!ok) ligne(tr("Débloquée"), `${tr("Âge")} ${AGES[AGE_STOCK[s]]}`);
-    dt.append(p, chif);
-    // bâtiments de production, par niveau
+    const carte = (titre: string, val: string, cls = "", alerte = false) =>
+      cartes.insertAdjacentHTML("beforeend", `<div class="carte${alerte ? " alerte" : ""}"><small>${titre}</small><strong class="${cls}">${val}</strong></div>`);
+    carte(tr("Stock"), ok ? `${fmt(e.stocks[s])} / ${fmt(e.capacite[s])}` : "—");
+    carte(tr("Production"), `+${e.production[s]} / ${tr("mois")}`, "pl");
+    carte(tr("Consommation"), `−${e.consommation[s]} / ${tr("mois")}`, "mo");
+    if (ok) carte(tr("Manque le mois dernier"), der?.manque ? `−${der.manque}` : "0", der?.manque ? "rouge" : "", !!der?.manque);
+    else carte(tr("Débloquée"), `${tr("Âge")} ${AGES[AGE_STOCK[s]]}`);
+    tete.append(p, cartes);
+    // bas : bâtiments par niveau et légende
     const bats = e.batiments[s] ?? [];
     const t = document.createElement("table");
     const max = Math.max(3, ...bats.map((b) => b.niveaux.length - 1));
     t.innerHTML = `<tr><th>${tr("Bâtiment")}</th>${Array.from({ length: max }, (_, i) => `<th>${AGES[i + 1]}</th>`).join("")}</tr>` +
       (bats.length ? bats.map((b) => `<tr><td>${b.nom}</td>${Array.from({ length: max }, (_, i) => `<td>${b.niveaux[i + 1] ?? 0}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${max + 1}">${tr("Aucun bâtiment")}</td></tr>`);
-    dt.appendChild(t);
     const leg = document.createElement("div");
     leg.className = "leg";
-    leg.innerHTML = `<span><i style="background:#a8d88a"></i>${tr("Production")}</span><span><i style="background:#e9a070"></i>${tr("Consommation")}</span><span><i style="background:#ff5a46"></i>${tr("Manque")}</span><span><i style="background:#f2e3b4"></i>${tr("Stock")}</span>`;
-    this.corps.append(dt, this.graphe(e.historique.map((h) => h[s]), ok, Math.max(300, this.corps.clientWidth - 30), 190, true), leg);
+    leg.innerHTML = `<span><i style="background:#8fd06a"></i>${tr("Production")}</span><span><i style="background:#e9a070"></i>${tr("Consommation")}</span><span><i style="background:#ff5a46"></i>${tr("Manque")}</span><span><i style="background:#f2d27a"></i>${tr("Stock")}</span>`;
+    const bas = document.createElement("div");
+    bas.className = "bas";
+    bas.append(t, leg);
+    // le graphique prend toute la place qui reste, mesurée une fois le panneau posé
+    const gr = document.createElement("div");
+    gr.className = "gr";
+    this.corps.append(tete, gr, bas);
+    requestAnimationFrame(() => {
+      if (!gr.isConnected) return;
+      gr.appendChild(this.graphe(e.historique.map((h) => h[s]), ok, Math.max(280, gr.clientWidth), Math.max(180, gr.clientHeight), true, e.moisActuel));
+    });
   }
 
   /**
    * Graphique mois par mois : production au-dessus de l'axe, consommation dessous, et ce qui a manqué en rouge sous
    * la consommation ; la courbe du stock descend sous zéro du montant manquant (Thomas, 2026-12-16).
    */
-  private graphe(v: Mois[], ok: boolean, W: number, H: number, complet: boolean): HTMLCanvasElement {
+  private graphe(v: Mois[], ok: boolean, W: number, H: number, complet: boolean, moisActuel = 0): HTMLCanvasElement {
     const c = document.createElement("canvas");
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     c.width = W * dpr;
@@ -311,52 +336,124 @@ export class BarreRessources {
       g.stroke();
       if (complet) {
         g.fillStyle = "rgba(242,236,220,.5)";
-        g.font = "13px Georgia, serif";
+        g.font = "14px Georgia, serif";
         g.textAlign = "center";
-        g.fillText(tr("Pas encore de mois écoulé"), W / 2, H / 2 - 8);
+        g.fillText(tr("Pas encore de mois écoulé"), W / 2, H / 2 - 10);
       }
       return c;
     }
     const net = v.map((m) => m.stock - m.manque);
+    // marges : graduations à gauche, mois en bas (version complète)
+    const ml = complet ? 40 : 3, mr = complet ? 12 : 3, mt = complet ? 12 : 3, mb = complet ? 24 : 3;
     const haut = Math.max(10, ...net, ...(complet ? v.map((m) => m.prod) : []));
-    const bas = Math.max(complet ? Math.max(...v.map((m) => m.conso + m.manque)) : 0, ...net.map((x) => -x), 0);
-    const total = haut + bas || 1;
-    const y0 = 4 + ((H - 8) * haut) / total;
-    const ky = (H - 8) / total;
-    const n = Math.max(2, v.length);
-    const bw = (W - 8) / n;
-    const X = (i: number) => 4 + bw * (i + 0.5);
+    const bas = Math.max(complet ? Math.max(...v.map((m) => m.conso)) : 0, ...net.map((x) => -x), 0);
+    const pas = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find((p) => (haut + bas) / p <= 6) ?? 1000;
+    const hMax = Math.ceil(haut / pas) * pas, bMax = Math.ceil(bas / pas) * pas;
+    const ky = (H - mt - mb) / (hMax + bMax || 1);
+    const y0 = mt + hMax * ky;
+    const n = Math.max(complet ? 6 : 2, v.length);
+    const bw = (W - ml - mr) / n;
+    const X = (i: number) => ml + bw * (i + 0.5);
     if (complet) {
+      // graduations
+      g.font = "11px Georgia, serif";
+      g.textAlign = "right";
+      g.textBaseline = "middle";
+      for (let y = -bMax; y <= hMax; y += pas) {
+        const py = y0 - y * ky;
+        g.strokeStyle = y === 0 ? "rgba(242,236,220,.55)" : "rgba(242,236,220,.08)";
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(ml, Math.round(py) + 0.5);
+        g.lineTo(W - mr, Math.round(py) + 0.5);
+        g.stroke();
+        g.fillStyle = "rgba(242,236,220,.55)";
+        g.fillText(y > 0 ? `+${y}` : y < 0 ? `−${-y}` : "0", ml - 6, py);
+      }
+      // barres : production au-dessus, consommation servie dessous, manque en rouge hachuré à la suite
+      const rond = (x: number, y: number, w: number, h: number, versLeHaut: boolean) => {
+        if (h <= 0) return;
+        const r = Math.min(4, w / 3, h);
+        g.beginPath();
+        if (versLeHaut) g.roundRect(x, y, w, h, [r, r, 0, 0]);
+        else g.roundRect(x, y, w, h, [0, 0, r, r]);
+        g.fill();
+      };
+      const hach = document.createElement("canvas");
+      hach.width = hach.height = 8;
+      const hg = hach.getContext("2d")!;
+      hg.fillStyle = "rgba(255,90,70,.9)";
+      hg.fillRect(0, 0, 8, 8);
+      hg.strokeStyle = "rgba(90,10,10,.6)";
+      hg.lineWidth = 2;
+      hg.beginPath();
+      hg.moveTo(-2, 10);
+      hg.lineTo(10, -2);
+      hg.stroke();
+      const motif = g.createPattern(hach, "repeat")!;
+      g.textAlign = "center";
       v.forEach((m, i) => {
-        const x = 4 + bw * i + bw * 0.18, w = bw * 0.64;
-        g.fillStyle = "rgba(168,216,138,.55)";
-        g.fillRect(x, y0 - m.prod * ky, w, m.prod * ky);
+        const w = Math.min(34, bw * 0.56), x = X(i) - w / 2;
+        g.fillStyle = "#8fd06a";
+        rond(x, y0 - m.prod * ky, w, m.prod * ky, true);
         const servi = m.conso - m.manque;
-        g.fillStyle = "rgba(233,160,112,.55)";
-        g.fillRect(x, y0, w, servi * ky);
-        g.fillStyle = "rgba(255,90,70,.85)";
-        g.fillRect(x, y0 + servi * ky, w, m.manque * ky);
+        g.fillStyle = "#e9a070";
+        rond(x, y0, w, servi * ky, !m.manque && false);
+        if (m.manque) {
+          g.fillStyle = motif;
+          rond(x, y0 + servi * ky, w, m.manque * ky, false);
+          g.fillStyle = "#ff8a78";
+          g.textBaseline = "top";
+          g.fillText(`−${m.manque}`, X(i), y0 + m.conso * ky + 3);
+        }
+        // nom du mois
+        const mo = (((moisActuel - (v.length - i)) % 12) + 12) % 12;
+        g.fillStyle = i === v.length - 1 ? "#ffd678" : "rgba(242,236,220,.6)";
+        g.textBaseline = "alphabetic";
+        g.fillText(tr(MOIS_COURT[mo]), X(i), H - 6);
       });
-    }
-    // axe
-    g.strokeStyle = "rgba(242,236,220,.35)";
-    g.beginPath();
-    g.moveTo(0, y0);
-    g.lineTo(W, y0);
-    g.stroke();
-    // stock (sous zéro en rouge quand il a manqué)
-    g.beginPath();
-    net.forEach((y, i) => (i ? g.lineTo(X(i), y0 - y * ky) : g.moveTo(X(i), y0 - y * ky)));
-    g.strokeStyle = "#f2e3b4";
-    g.lineWidth = 1.8;
-    g.stroke();
-    net.forEach((y, i) => {
-      if (y >= 0) return;
-      g.fillStyle = "#ff5a46";
+    } else {
+      g.strokeStyle = "rgba(242,236,220,.3)";
       g.beginPath();
-      g.arc(X(i), y0 - y * ky, 2.6, 0, Math.PI * 2);
-      g.fill();
-    });
+      g.moveTo(0, y0);
+      g.lineTo(W, y0);
+      g.stroke();
+    }
+    // stock : courbe dorée avec aire, sous zéro en rouge quand il a manqué
+    const pts = net.map((y, i) => [X(i), y0 - y * ky] as const);
+    const aire = g.createLinearGradient(0, mt, 0, y0);
+    aire.addColorStop(0, "rgba(242,210,122,.35)");
+    aire.addColorStop(1, "rgba(242,210,122,0)");
+    g.beginPath();
+    g.moveTo(pts[0][0], y0);
+    for (const [x, y] of pts) g.lineTo(x, Math.min(y, y0));
+    g.lineTo(pts[pts.length - 1][0], y0);
+    g.closePath();
+    g.fillStyle = aire;
+    g.fill();
+    g.beginPath();
+    pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+    g.strokeStyle = "#f2d27a";
+    g.lineWidth = complet ? 2.4 : 1.8;
+    g.lineJoin = "round";
+    g.stroke();
+    if (complet) {
+      pts.forEach(([x, y], i) => {
+        g.fillStyle = net[i] < 0 ? "#ff5a46" : "#f2d27a";
+        g.strokeStyle = "#14101e";
+        g.lineWidth = 1.5;
+        g.beginPath();
+        g.arc(x, y, i === pts.length - 1 ? 4.5 : 3, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+      });
+      const [lx, ly] = pts[pts.length - 1];
+      g.font = "bold 12px Georgia, serif";
+      g.textAlign = lx > W - 60 ? "right" : "left";
+      g.textBaseline = "bottom";
+      g.fillStyle = "#f2d27a";
+      g.fillText(`${tr("Stock")} ${Math.round(net[net.length - 1])}`, lx + (g.textAlign === "right" ? -6 : 6), ly - 6);
+    }
     return c;
   }
 }

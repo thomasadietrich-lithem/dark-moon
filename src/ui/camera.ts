@@ -99,7 +99,8 @@ export class Camera {
 
   /** Échelle écran / carte. */
   get k(): number {
-    return (this.rw / MW) * this.zoom;
+    // « couvrir » : la carte remplit le cadre dans les deux sens (téléphone allongé comme tablette carrée)
+    return Math.max(this.rw / MW, this.rh / MH) * this.zoom;
   }
 
   toMap(sx: number, sy: number): [number, number] {
@@ -188,8 +189,8 @@ export class Camera {
   }
 
   private clamp(): void {
-    const hw = MW / 2 / this.zoom;
-    const hh = MH / 2 / this.zoom;
+    const hw = this.rw / 2 / this.k;
+    const hh = this.rh / 2 / this.k;
     const mx = MW * MARGE;
     const my = MH * MARGE;
     this.cx = Math.min(MW + mx - hw, Math.max(hw - mx, this.cx));

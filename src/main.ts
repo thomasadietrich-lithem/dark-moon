@@ -9,7 +9,7 @@ import { setLang } from "./i18n/i18n";
 import { AnimatedMap } from "./render/carte";
 import { Camera } from "./ui/camera";
 import { Atelier } from "./ui/atelier";
-import { Horloge, poids, nuitDeLune, estLuneDeSang } from "./core/calendrier";
+import { Horloge, poids, nuitDeLune, estLuneDeSang, moisDu } from "./core/calendrier";
 import { Ambiance } from "./render/nuit";
 import { Bandeau } from "./ui/bandeau";
 import { ArbreTechno } from "./ui/arbre";
@@ -171,16 +171,11 @@ function draw(): void {
     if (studio.complete) ctx.drawImage(studio, (w - 80 * scale) / 2, (h - 64 * scale) / 2, 80 * scale, 64 * scale);
     if (performance.now() - startedAt > 2500) startMap();
   } else {
-    let mw = w;
-    let mh = (w * 9) / 16;
-    if (mh > h) {
-      mh = h;
-      mw = (h * 16) / 9;
-    }
-    cam.rx = (w - mw) / 2;
-    cam.ry = (h - mh) / 2;
-    cam.rw = mw;
-    cam.rh = mh;
+    // la carte remplit tout l'écran, quel que soit son format : plus de bandes noires (Thomas, 2026-12-16)
+    cam.rx = 0;
+    cam.ry = 0;
+    cam.rw = w;
+    cam.rh = h;
     cam.update(Math.min(dt, 0.1));
     horloge.avance(Math.min(dt, 0.1));
     // fin des 3 années : la démo repart sur une nouvelle partie
@@ -263,7 +258,7 @@ function etatEco(): EtatEco {
   }
   if (jeu.base.maisons) ajoute("population", tr(MAISONS.nom), jeu.base.maisons);
   const capacite = Object.fromEntries(STOCKS.map((k) => [k, jeu.capacite(k)])) as Record<Stock, number>;
-  return { stocks: jeu.stocks, capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: jeu.consommation(), batiments };
+  return { stocks: jeu.stocks, capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: jeu.consommation(), batiments, moisActuel: moisDu(horloge.jour) };
 }
 
 /** La citadelle est posée dès le début de la partie (niveau 1, elle rapporte de l'or). */
