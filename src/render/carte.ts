@@ -83,7 +83,7 @@ export class AnimatedMap {
     return [...(this.relies[id] ?? [])];
   }
   /** Escouades à dessiner (posées par le jeu à chaque image) : pied du porte-étendard, rang, marche en cours. */
-  troupes: { x: number; y: number; rang: number; choisie: boolean; vers?: [number, number]; decalage: number }[] = [];
+  troupes: { x: number; y: number; rang: number; choisie: boolean; vers?: [number, number]; trace?: [number, number][]; decalage: number }[] = [];
   private now = 0;
   options: Options = { pictos: true, oiseaux: true, voiles: true, eclaircies: true, meteo: true, profondeur: true, brouillardVivant: true };
   /** Poids des saisons et nuit de pleine lune (0 à 1), donnés à chaque image par le calendrier. */
@@ -248,6 +248,146 @@ export class AnimatedMap {
     const x = Math.round(mx), y = Math.round(my);
     if (!this.eau || x < 0 || y < 0 || x >= MW || y >= MH) return false;
     return this.eau[y * MW + x] === 1;
+  }
+
+  private chemins = new Map<string, { pts: [number, number][]; cum: number[] }>();
+  /**
+   * Trajet à pied entre deux points de deux cases voisines (Thomas, 2026-12-16 : « les troupes doivent passer
+   * sur les ponts et ne peuvent pas traverser les rivières », trajets moins droits). Recherche sur une grille de
+   * 4 unités : l'eau est interdite sauf près d'un pont ; un bruit doux sur le coût fait serpenter le chemin.
+   */
+  chemin(x0: number, y0: number, x1: number, y1: number, a: number, b: number, libre = false): { pts: [number, number][]; cum: number[] } {
+    const key = `${Math.round(x0)},${Math.round(y0)},${Math.round(x1)},${Math.round(y1)}`;
+    const deja = this.chemins.get(key);
+    if (deja) return deja;
+    const S = 4, GW = Math.ceil(MW / S), GH = Math.ceil(MH / S);
+    const pont = (x: number, y: number) => __PONTS__.some(([px, py]) => (px - x) ** 2 + (py - y) ** 2 < 15 * 15);
+    const ok = new Uint8Array(GW * GH);
+    const regionOk = (r: number) => libre || r === a + 1 || r === b + 1;
+    for (let gy = 0; gy < GH; gy++) {
+      for (let gx = 0; gx < GW; gx++) {
+        const x = Math.min(MW - 1, gx * S + 2), y = Math.min(MH - 1, gy * S + 2);
+        const i = y * MW + x;
+        const r = this.ids[i];
+        // marge d'une case autour de l'eau, pour que le lissage ne coupe pas les berges
+        const mouille = this.surEau(x, y) || this.surEau(x + 5, y) || this.surEau(x - 5, y) || this.surEau(x, y + 5) || this.surEau(x, y - 5);
+        ok[gy * GW + gx] = r && (regionOk(r) || pont(x, y)) && (!mouille || pont(x, y)) ? 1 : 0;
+      }
+    }
+    const h = (gx: number, gy: number) => {
+      const v = Math.sin(gx * 0.16 + a * 1.7) * Math.cos(gy * 0.19 + b * 2.3) + 0.6 * Math.sin((gx - gy) * 0.11 + a + b) + 0.4 * Math.cos(gx * 0.31 - gy * 0.07 + b);
+      return 1 + 2.6 * Math.max(0, (v + 2) / 4);
+    };
+    const start = Math.round(y0 / S) * GW + Math.round(x0 / S), goal = Math.round(y1 / S) * GW + Math.round(x1 / S);
+    ok[start] = 1;
+    ok[goal] = 1;
+    const dist = new Float32Array(GW * GH).fill(Infinity), prev = new Int32Array(GW * GH).fill(-1);
+    // tas binaire minimal
+    const heap: number[] = [], hk: number[] = [];
+    const push = (n: number, k: number) => {
+      heap.push(n); hk.push(k);
+      let i = heap.length - 1;
+      while (i > 0) {
+        const p = (i - 1) >> 1;
+        if (hk[p] <= hk[i]) break;
+        [heap[p], heap[i]] = [heap[i], heap[p]]; [hk[p], hk[i]] = [hk[i], hk[p]];
+        i = p;
+      }
+    };
+    const pop = (): number => {
+      const top = heap[0];
+      const ln = heap.pop()!, lk = hk.pop()!;
+      if (heap.length) {
+        heap[0] = ln; hk[0] = lk;
+        let i = 0;
+        for (;;) {
+          const l = 2 * i + 1, r = l + 1;
+          let m = i;
+          if (l < heap.length && hk[l] < hk[m]) m = l;
+          if (r < heap.length && hk[r] < hk[m]) m = r;
+          if (m === i) break;
+          [heap[m], heap[i]] = [heap[i], heap[m]]; [hk[m], hk[i]] = [hk[i], hk[m]];
+          i = m;
+        }
+      }
+      return top;
+    };
+    const gx1 = goal % GW, gy1 = Math.floor(goal / GW);
+    dist[start] = 0;
+    push(start, 0);
+    while (heap.length) {
+      const n = pop();
+      if (n === goal) break;
+      const nx = n % GW, ny = Math.floor(n / GW);
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          const mx = nx + dx, my = ny + dy;
+          if (mx < 0 || my < 0 || mx >= GW || my >= GH) continue;
+          const m = my * GW + mx;
+          if (!ok[m]) continue;
+          const d = dist[n] + (dx && dy ? 1.414 : 1) * h(mx, my);
+          if (d < dist[m]) {
+            dist[m] = d;
+            prev[m] = n;
+            push(m, d + Math.hypot(mx - gx1, my - gy1));
+          }
+        }
+      }
+    }
+    let pts: [number, number][] = [];
+    if (prev[goal] >= 0) {
+      for (let n = goal; n >= 0; n = prev[n]) pts.push([(n % GW) * S + 2, Math.floor(n / GW) * S + 2]);
+      pts.reverse();
+      // un point sur trois, puis lissage (Chaikin, trois passes) : plus de lignes droites en escalier
+      pts = pts.filter((_, i) => i % 3 === 0 || i === pts.length - 1);
+      pts[0] = [x0, y0];
+      pts[pts.length - 1] = [x1, y1];
+      for (let k = 0; k < 3; k++) {
+        const q: [number, number][] = [pts[0]];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
+          q.push([ax * 0.75 + bx * 0.25, ay * 0.75 + by * 0.25], [ax * 0.25 + bx * 0.75, ay * 0.25 + by * 0.75]);
+        }
+        q.push(pts[pts.length - 1]);
+        pts = q;
+      }
+    } else if (!libre) {
+      // pas de passage entre les deux cases seules : on autorise la terre des cases autour
+      const r = this.chemin(x0, y0, x1, y1, a, b, true);
+      this.chemins.set(key, r);
+      return r;
+    } else {
+      pts = [[x0, y0], [x1, y1]];
+    }
+    const cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const res = { pts, cum };
+    this.chemins.set(key, res);
+    return res;
+  }
+
+  /** Point de terre le plus proche dans la même case (les cases de lac : on se tient sur la rive). */
+  terreProche(x: number, y: number, tuile: number): [number, number] {
+    if (!this.surEau(x, y)) return [x, y];
+    for (let r = 4; r < 90; r += 3) {
+      for (let k = 0; k < 24; k++) {
+        const a = (k / 24) * Math.PI * 2;
+        const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r * 0.8;
+        if (!this.surEau(px, py) && this.regionAt(px, py) === tuile) return [px, py];
+      }
+    }
+    return [x, y];
+  }
+
+  /** Point d'un trajet à la fraction q (0 à 1) de sa longueur. */
+  pointSur(c: { pts: [number, number][]; cum: number[] }, q: number): [number, number] {
+    const L = c.cum[c.cum.length - 1] * Math.min(1, Math.max(0, q));
+    let i = 1;
+    while (i < c.cum.length - 1 && c.cum[i] < L) i++;
+    const s = c.cum[i] - c.cum[i - 1] || 1, f = (L - c.cum[i - 1]) / s;
+    const [ax, ay] = c.pts[i - 1], [bx, by] = c.pts[i];
+    return [ax + (bx - ax) * f, ay + (by - ay) * f];
   }
 
   regionAt(mx: number, my: number): number | null {
@@ -873,6 +1013,7 @@ export class AnimatedMap {
       g.strokeStyle = "rgba(246,238,220,0.8)";
       g.beginPath();
       g.moveTo(e.x, e.y);
+      for (const [x, y] of e.trace ?? []) g.lineTo(x, y);
       g.lineTo(e.vers[0], e.vers[1]);
       g.stroke();
       g.setLineDash([]);

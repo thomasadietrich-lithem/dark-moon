@@ -486,10 +486,11 @@ rd, bd = ImageDraw.Draw(wm), ImageDraw.Draw(bm_)
 for pp in lines + channels:
     main = pp in lines
     for i in range(len(pp) - 1):
-        w = (6 + 10 * i / len(pp)) if main else 6
+        # rivières nettement élargies (Thomas, 2026-12-16 : la frontière du territoire doit se lire par-dessus)
+        w = (14 + 14 * i / len(pp)) if main else 11
         rd.line([pp[i], pp[i + 1]], fill=255, width=int(w))
         rd.ellipse([pp[i][0] - w / 2, pp[i][1] - w / 2, pp[i][0] + w / 2, pp[i][1] + w / 2], fill=255)
-        bd.line([pp[i], pp[i + 1]], fill=255, width=int(w + 8))
+        bd.line([pp[i], pp[i + 1]], fill=255, width=int(w + 12))
 lake_halo = ndimage.binary_dilation(lake, iterations=2)
 riv = (np.asarray(wm) / 255.0) * ~lake_halo
 riv = np.maximum(riv, (np.asarray(wm) / 255.0) * (lake_halo & ~lake))   # la rivière rejoint la rive, sans traverser le lac
@@ -535,7 +536,7 @@ cost += 2.6 * fbm(2, 70, 0.5, 96)                     # v14 : grandes ondulation
 cost += 2.5 * (wgt["bois"] > 0.5)
 cost += 1.2 * (wgt["montagne"] > 0.5)
 cost += 6.0 * (wgt["landes"] > 0.5)
-cost += 40.0 * (riv > 0.4)
+cost += 18.0 * (riv > 0.4)  # rivieres deux fois plus larges : meme cout de traversee
 cost[lake | ~land | barrier | ndimage.binary_dilation(pit_mask, iterations=3)] = 1e6
 cs = cost[::RS, ::RS].copy()
 # les sorties de carte sont au bord de l'île : la côte elle-même doit rester franchissable

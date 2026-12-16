@@ -122,13 +122,13 @@ function placeSur(tuile: number, rangSurCase: number): [number, number] {
   const d = tuile === map.citadelle ? 30 : 22;
   const places: [number, number][] = [[d, 16], [-d - 40, 16], [-6, 52]];
   const [dx, dy] = places[rangSurCase % 3];
-  return [f.x + dx + Math.floor(rangSurCase / 3) * 20, f.y + dy];
+  return map.terreProche(f.x + dx + Math.floor(rangSurCase / 3) * 20, f.y + dy, tuile);
 }
 
 /** Position de chaque escouade (pied du porte-étendard) : sur sa case, ou sur le chemin de sa marche. */
-function positions(): Map<number, { x: number; y: number; vers?: [number, number] }> {
+function positions(): Map<number, { x: number; y: number; vers?: [number, number]; trace?: [number, number][] }> {
   const parCase = new Map<number, number>();
-  const out = new Map<number, { x: number; y: number; vers?: [number, number] }>();
+  const out = new Map<number, { x: number; y: number; vers?: [number, number]; trace?: [number, number][] }>();
   const rang = (tuile: number) => {
     const k = parCase.get(tuile) ?? 0;
     parCase.set(tuile, k + 1);
@@ -143,7 +143,11 @@ function positions(): Map<number, { x: number; y: number; vers?: [number, number
     const [x1, y1] = placeSur(e.vers, 0);
     const p = Math.min(1, Math.max(0, (horloge.jour - e.depart) / (e.arrivee - e.depart)));
     const q = p * p * (3 - 2 * p);
-    out.set(e.id, { x: x0 + (x1 - x0) * q, y: y0 + (y1 - y0) * q, vers: [x1, y1] });
+    // le long d'un vrai chemin : par les ponts, jamais à travers l'eau
+    const ch = map.chemin(x0, y0, x1, y1, e.tuile, e.vers);
+    const [x, y] = map.pointSur(ch, q);
+    const L = ch.cum[ch.cum.length - 1] * q;
+    out.set(e.id, { x, y, vers: [x1, y1], trace: ch.pts.filter((_, i) => ch.cum[i] > L) });
   }
   return out;
 }
@@ -494,7 +498,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number): vo
   const B = jeu.bataille;
   const jour = horloge.jour;
   const vu = (id: number) => !map.hidden.has(id);
-  const centre = (id: number): [number, number] => [map.fiches[id].x, map.fiches[id].y + 6];
+  const centre = (id: number): [number, number] => map.terreProche(map.fiches[id].x, map.fiches[id].y + 6, id);
   for (const b of [...B.bandes].sort((a, c) => map.fiches[a.tuile].y - map.fiches[c.tuile].y)) {
     if (B.combatSur(b.tuile) && b.vers === undefined) continue;
     let [x, y] = centre(b.tuile);
@@ -502,8 +506,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number): vo
     if (b.vers !== undefined && b.depart !== undefined && b.arrivee !== undefined) {
       const [x1, y1] = centre(b.vers);
       const p = Math.min(1, Math.max(0, (jour - b.depart) / (b.arrivee - b.depart)));
-      x += (x1 + 22 - x) * p;
-      y += (y1 - y) * p;
+      [x, y] = map.pointSur(map.chemin(x, y, x1 + 22, y1, b.tuile, b.vers), p);
       if (!vu(b.tuile) && !vu(b.vers)) continue;
     } else if (!vu(b.tuile)) continue;
     dessinerBande(g, b.famille, b.cranes, x, y, t, b.id, b.vers !== undefined);

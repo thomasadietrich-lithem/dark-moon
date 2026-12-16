@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.19 — 2026-12-16
+
+- Rivières environ deux fois plus larges : la frontière du territoire se lit par-dessus. Les routes gardent leurs deux ponts.
+- Les troupes et les bandes suivent un vrai chemin : par les ponts, jamais à travers une rivière ou un lac, avec des trajets qui serpentent. Sur une case de lac, on se tient sur la rive.
+- La ligne de marche en pointillés suit ce chemin.
+
 ## 0.0.18 — 2026-12-16
 
 - Combat : morts (pleines lunes, engeance les lunes de sang), brigands et bêtes (tirage mensuel) marchent vers le territoire, porte-étendard entre deux chouettes.
