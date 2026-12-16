@@ -225,4 +225,5 @@ export const EN: Record<string, string> = {
   "Pression": "Pressure",
   "La faction menace de se soulever.": "The faction threatens to rise up.",
   "Au-delà de 100 %, elle prend le pouvoir et la partie est perdue.": "Beyond 100%, it seizes power and the game is lost.",
+  "Royaume": "Realm",
 };

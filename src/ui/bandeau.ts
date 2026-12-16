@@ -59,7 +59,9 @@ export class Bandeau {
       .bdo .sp{flex:1;display:flex;justify-content:center;align-items:stretch}
       .bdo .peur{flex:1;display:flex;align-items:center;gap:10px;padding:0 14px;color:#f2ecdc;cursor:pointer}
       .bdo{gap:var(--gap,6px)}
-      .bdc{position:fixed;z-index:9;display:flex;justify-content:center;gap:14px}
+      .bdc{position:fixed;z-index:9;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:Georgia,serif;color:#f2ecdc;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+      .bdc h4{margin:0;font-size:12px;font-weight:normal;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+      .bdc .rg{display:flex;justify-content:center;gap:12px}
       .bdc button{position:relative;box-sizing:border-box;background:transparent;border:1px solid rgba(255,214,120,.5);border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 0 6px rgba(0,0,0,.25);padding:0;cursor:pointer;color:#f2ecdc;display:flex;align-items:center;justify-content:center}
       .bdc button svg{width:68%;height:68%;flex:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.95))}
       .bdc button:hover svg{color:#ffd678}
@@ -135,7 +137,13 @@ export class Bandeau {
     const ar = bouton(SVG.arbre, "Arbre technologique", actions.arbre);
     ar.className = bq.className = "";
     bq.classList.add("bq");
-    this.cote.append(ar, bq);
+    // titre au-dessus, comme « Influence », et boutons plus grands (Thomas, 2026-12-16)
+    const tc = document.createElement("h4");
+    tc.textContent = tr("Royaume");
+    const rg = document.createElement("div");
+    rg.className = "rg";
+    rg.append(ar, bq);
+    this.cote.append(tc, rg);
     document.body.appendChild(this.cote);
     const droite = document.createElement("div");
     droite.className = "grp";
@@ -196,7 +204,7 @@ export class Bandeau {
 
   /** Place Recherche et Défense (colonne de droite, au-dessus de l'influence) ; rend la hauteur occupée. */
   placeCote(centreX: number, top: number, fs: number): number {
-    const d = Math.round(30 * fs);
+    const d = Math.round(42 * fs);
     const s = this.cote.style;
     s.left = `${centreX - 60}px`;
     s.width = "120px";
@@ -204,7 +212,7 @@ export class Bandeau {
     this.cote.querySelectorAll<HTMLElement>("button").forEach((b) => {
       b.style.width = b.style.height = `${d}px`;
     });
-    return d + 14;
+    return d + 34;
   }
 
   get grandOuvert(): boolean {
