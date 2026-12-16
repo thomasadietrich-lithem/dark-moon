@@ -10,17 +10,26 @@ export const PICTO_COULEUR = "rgba(242,236,220,0.95)";
 export const ALPHA_REPOS = 0.62;
 export const ALPHA_CHOISI = 1;
 
-type V = [number, number];
-type Ctx = CanvasRenderingContext2D;
+export type V = [number, number];
+export type Ctx = CanvasRenderingContext2D;
 
 /** Projection isométrique : x vers la droite-bas, y vers la gauche-bas, z vers le haut. */
-const iso = (x: number, y: number, z: number): V => [(x - y) * 0.866, (x + y) * 0.5 - z];
+export const iso = (x: number, y: number, z: number): V => [(x - y) * 0.866, (x + y) * 0.5 - z];
 
 let A = 1; // opacité générale du picto en cours
-const blanc = (k: number): string => `rgba(242,236,220,${(A * k).toFixed(3)})`;
-const trait = (): string => `rgba(20,16,30,${(0.5 * A).toFixed(3)})`;
+/** Mode opaque (v0.0.10, « essaye des briques pas transparentes ») : les faces sont nuancées de blanc à gris. */
+let OPQ = false;
+export function opaque(on: boolean): void {
+  OPQ = on;
+}
+export const blanc = (k: number): string => {
+  if (!OPQ) return `rgba(242,236,220,${(A * k).toFixed(3)})`;
+  const m = 0.35 + 0.65 * Math.min(1, k);
+  return `rgba(${Math.round(70 + 172 * m)},${Math.round(64 + 172 * m)},${Math.round(76 + 144 * m)},${A.toFixed(3)})`;
+};
+export const trait = (): string => `rgba(20,16,30,${(0.5 * A).toFixed(3)})`;
 
-function face(g: Ctx, pts: V[], k: number): void {
+export function face(g: Ctx, pts: V[], k: number): void {
   g.beginPath();
   g.moveTo(pts[0][0], pts[0][1]);
   for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
@@ -31,7 +40,7 @@ function face(g: Ctx, pts: V[], k: number): void {
 }
 
 /** Pavé (coin bas en x, y, z ; tailles w, d, h) : dessus, flanc gauche, flanc droit. */
-function pave(g: Ctx, x: number, y: number, z: number, w: number, d: number, h: number, kd = 0.95, kg = 0.68, kr = 0.45): void {
+export function pave(g: Ctx, x: number, y: number, z: number, w: number, d: number, h: number, kd = 0.95, kg = 0.68, kr = 0.45): void {
   const t = z + h;
   face(g, [iso(x, y, t), iso(x + w, y, t), iso(x + w, y + d, t), iso(x, y + d, t)], kd);
   face(g, [iso(x, y + d, z), iso(x + w, y + d, z), iso(x + w, y + d, t), iso(x, y + d, t)], kg);
@@ -39,7 +48,7 @@ function pave(g: Ctx, x: number, y: number, z: number, w: number, d: number, h: 
 }
 
 /** Cercle dans le plan défini par les vecteurs écran u et v (déjà multipliés par le rayon). */
-function anneau(g: Ctx, c: V, u: V, v: V, n = 28, neuf = true): void {
+export function anneau(g: Ctx, c: V, u: V, v: V, n = 28, neuf = true): void {
   for (let i = 0; i <= n; i++) {
     const a = (i / n) * Math.PI * 2;
     const x = c[0] + u[0] * Math.cos(a) + v[0] * Math.sin(a);
@@ -50,10 +59,10 @@ function anneau(g: Ctx, c: V, u: V, v: V, n = 28, neuf = true): void {
   g.closePath();
 }
 
-type Shape = (g: Ctx) => void;
+export type Shape = (g: Ctx) => void;
 
 /** Une bûche couchée selon x (de x0 à x1), centrée en (y, z) : écorce plus transparente, bout coupé clair avec cernes. */
-function buche(g: Ctx, y: number, z: number, r: number, x0: number, x1: number): void {
+export function buche(g: Ctx, y: number, z: number, r: number, x0: number, x1: number): void {
   const u: V = [-0.866 * r, 0.5 * r];
   const v: V = [0, -r];
   const pts: V[] = [];
@@ -88,7 +97,7 @@ function buche(g: Ctx, y: number, z: number, r: number, x0: number, x1: number):
 }
 
 /** Enveloppe convexe (chaîne monotone). */
-function enveloppe(p: V[]): V[] {
+export function enveloppe(p: V[]): V[] {
   const q = [...p].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const cr = (o: V, a: V, b: V) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
   const lo: V[] = [];
@@ -110,6 +119,7 @@ const SHAPES: Record<string, Shape> = {
   },
   // briques : deux briques côte à côte, une troisième posée en travers dessus
   argile: (g) => {
+    opaque(true);
     g.save();
     g.scale(0.92, 0.92);
     const L = 1.3, E = 0.56, H = 0.34;
@@ -411,7 +421,7 @@ const SHAPES: Record<string, Shape> = {
 
 /** Dessine un picto centré en (x, y), demi-taille s, avec l'opacité générale alpha. */
 export function picto(g: Ctx, kind: string, x: number, y: number, s: number, alpha = ALPHA_REPOS): void {
-  const shape = SHAPES[kind];
+  const shape = SHAPES[kind] ?? EXTRA[kind];
   if (!shape) return;
   A = alpha;
   g.save();
@@ -421,8 +431,16 @@ export function picto(g: Ctx, kind: string, x: number, y: number, s: number, alp
   g.lineJoin = "round";
   g.lineCap = "round";
   g.strokeStyle = trait();
+  OPQ = false;
   shape(g);
+  OPQ = false;
   g.restore();
+}
+
+/** Autres dessins (variantes, bâtiments) enregistrés par d'autres fichiers. */
+const EXTRA: Record<string, Shape> = {};
+export function ajouterPictos(m: Record<string, Shape>): void {
+  Object.assign(EXTRA, m);
 }
 
 /** Picto sélectionné : plus grand, blanc ferme, dans un cercle. */

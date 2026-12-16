@@ -3,8 +3,10 @@
  * Logique pure (aucun dessin) : la carte et la frise lisent ces valeurs. Le jour est un nombre à virgule (0 = 1er janvier).
  */
 export const JOURS_AN = 360;
-/** Une partie dure 4 années (Thomas, 2026-12-16). Le jour de l'horloge compte depuis le début de la partie. */
-export const ANNEES = 4;
+/** Une partie dure 3 années (Thomas, 2026-12-16, après 4). Le jour de l'horloge compte depuis le début de la partie. */
+export const ANNEES = 3;
+/** Nombre de lunes de sang par année : 1, 2, puis 4 la troisième année (Thomas, 2026-12-16). */
+export const SANG_PAR_AN = [1, 2, 4];
 export const JOURS_PARTIE = JOURS_AN * ANNEES;
 export const JOURS_MOIS = 30;
 export const CYCLE_LUNE = 29.53;
@@ -77,7 +79,7 @@ export function pleinesLunes(a = 0): number[] {
  */
 export function lunesDeSang(a = 0): number[] {
   const lunes = pleinesLunes(a);
-  const n = Math.min(lunes.length, a + 1);
+  const n = Math.min(lunes.length, SANG_PAR_AN[a] ?? a + 1);
   const out: number[] = [];
   for (let k = 1; k <= n; k++) out.push(lunes[Math.round((k * lunes.length) / n) - 1]);
   return out;
@@ -122,7 +124,7 @@ export function moisDu(j: number): number {
 }
 
 /** Le temps qui passe : vitesse en jours par seconde, avance rapide vers un jour visé (changement de saison animé). */
-export const VITESSE_X1 = 1.5;
+export const VITESSE_X1 = 1.1;
 export const VITESSES = [VITESSE_X1, VITESSE_X1 * 2, VITESSE_X1 * 3];
 
 /** Le jour suivant (après j) où le jour de l'année vaut d. */
@@ -132,7 +134,7 @@ function prochain(j: number, d: number): number {
 
 export class Horloge {
   jour = 165;
-  /** Jours par seconde. ×1 = 1,5 jour par seconde : 4 années en 20 minutes environ, ralentis de pleine lune compris. */
+  /** Jours par seconde. ×1 = 1,1 jour par seconde : 3 années en 20 minutes environ, ralentis de pleine lune compris. */
   vitesse = VITESSE_X1;
   enPause = false;
   private cible: number | null = null;

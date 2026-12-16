@@ -1,0 +1,148 @@
+/**
+ * Menu circulaire autour d'une case (v0.0.10) : les choix s'ouvrent en arc, du côté où il y a de la place
+ * (vers le centre de l'écran : au-dessus, en dessous, à droite ou à gauche de la case). Toucher un choix montre
+ * la fiche : illustration du bâtiment, durée, prix (en gris si on n'a pas les moyens), puis Valider.
+ */
+import { tr } from "../i18n/i18n";
+import { picto } from "../render/pictos";
+import { STOCKS, type Prix, type Stock } from "../data/batiments";
+
+export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void }
+
+const NOM_STOCK: Record<Stock, string> = { or: "Or", nourriture: "Nourriture", bois: "Bois", argile: "Argile", pierre: "Pierre", fer: "Fer" };
+
+function dessin(p: string, d: number, alpha = 1): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  c.width = c.height = Math.round(d * dpr);
+  c.style.width = c.style.height = `${d}px`;
+  const g = c.getContext("2d")!;
+  g.scale(dpr, dpr);
+  picto(g, p, d / 2, d / 2, d * 0.34, alpha);
+  return c;
+}
+
+/** Durée en mois et jours, lisible. */
+export function duree(j: number): string {
+  const m = Math.floor(j / 30);
+  const r = Math.round(j - m * 30);
+  if (m && r) return `${m} ${tr("mois")} ${r} ${tr("j")}`;
+  return m ? `${m} ${tr("mois")}` : `${r} ${tr("j")}`;
+}
+
+export class MenuCirculaire {
+  private root = document.createElement("div");
+  ouvert = false;
+
+  constructor(private stocks: () => Record<Stock, number>) {
+    const css = document.createElement("style");
+    css.textContent = `
+      .rad{position:fixed;inset:0;z-index:15;display:none;font-family:Georgia,serif;color:#f2ecdc}
+      .rad.on{display:block}
+      .rad .it{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;font-size:11px;text-shadow:0 1px 2px #000;opacity:0;transition:opacity .18s, transform .18s}
+      .rad.on .it{opacity:1}
+      .rad .it canvas{border-radius:50%;background:rgba(14,12,24,.86);border:2px solid rgba(255,214,120,.55);box-shadow:0 2px 8px rgba(0,0,0,.5)}
+      .rad .it.sel canvas{border-color:#ffd678;box-shadow:0 0 0 3px rgba(255,214,120,.45)}
+      .rad .fi{position:absolute;width:210px;box-sizing:border-box;background:rgba(14,12,24,.94);border:1px solid rgba(255,214,120,.45);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;font-size:13px}
+      .rad .fi h3{margin:0;font-weight:normal;font-size:16px}
+      .rad .fi small{opacity:.7}
+      .rad .px{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center}
+      .rad .px span.non{color:#8a8494;text-decoration:line-through}
+      .rad .fi button{font:inherit;color:inherit;background:rgba(255,214,120,.2);border:1px solid #ffd678;border-radius:6px;padding:6px 16px;cursor:pointer}
+      .rad .fi button:disabled{opacity:.4;cursor:default;border-color:#777;background:none}`;
+    document.head.appendChild(css);
+    this.root.className = "rad";
+    this.root.addEventListener("pointerdown", (e) => {
+      if (e.target === this.root) this.fermer();
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && this.ouvert) this.fermer();
+    });
+    document.body.appendChild(this.root);
+  }
+
+  /** Ouvre le menu autour du point (sx, sy) ; le cadre (rx, ry, rw, rh) sert à choisir le côté. */
+  ouvrir(sx: number, sy: number, choix: Choix[], rx: number, ry: number, rw: number, rh: number): void {
+    this.root.innerHTML = "";
+    if (!choix.length) return this.fermer();
+    // côté franc où il y a le plus de place : au-dessus (sous le bandeau), en dessous, à droite (avant les factions) ou à gauche
+    const place: [number, number][] = [
+      [-Math.PI / 2, (sy - ry - 90) * 1.15],
+      [Math.PI / 2, (ry + rh - sy) * 1.15],
+      [0, rx + rw - 120 - sx],
+      [Math.PI, sx - rx],
+    ];
+    const dir = place.reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+    const R = 74;
+    const pas = 0.62;
+    const items: HTMLButtonElement[] = [];
+    choix.forEach((c, i) => {
+      const a = dir + (i - (choix.length - 1) / 2) * pas;
+      const b = document.createElement("button");
+      b.className = "it";
+      b.style.left = `${sx + Math.cos(a) * R}px`;
+      b.style.top = `${sy + Math.sin(a) * R}px`;
+      const n = document.createElement("span");
+      n.textContent = c.nom;
+      b.append(dessin(c.picto, 50), n);
+      b.onclick = () => {
+        items.forEach((x) => x.classList.toggle("sel", x === b));
+        this.fiche(c, sx + Math.cos(dir) * (R + 70), sy + Math.sin(dir) * (R + 70), dir, rx, ry, rw, rh);
+      };
+      items.push(b);
+      this.root.appendChild(b);
+    });
+    this.ouvert = true;
+    this.root.classList.remove("on");
+    void this.root.offsetWidth;
+    this.root.classList.add("on");
+    if (choix.length === 1) items[0].click();
+  }
+
+  private fiche(c: Choix, x: number, y: number, dir: number, rx: number, ry: number, rw: number, rh: number): void {
+    this.root.querySelector(".fi")?.remove();
+    const f = document.createElement("div");
+    f.className = "fi";
+    const h = document.createElement("h3");
+    h.textContent = c.nom;
+    const d = document.createElement("small");
+    d.textContent = `${c.detail} · ${duree(c.duree)}`;
+    const px = document.createElement("div");
+    px.className = "px";
+    const st = this.stocks();
+    let ok = true;
+    for (const k of STOCKS) {
+      const v = c.prix[k];
+      if (!v) continue;
+      const s = document.createElement("span");
+      const assez = st[k] >= v;
+      ok &&= assez;
+      s.className = assez ? "" : "non";
+      s.textContent = `${tr(NOM_STOCK[k])} ${v} (${Math.floor(st[k])})`;
+      px.appendChild(s);
+    }
+    if (!px.childElementCount) px.textContent = tr("Gratuit");
+    const b = document.createElement("button");
+    b.textContent = tr("Valider");
+    b.disabled = !ok;
+    b.onclick = () => {
+      c.valider();
+      this.fermer();
+    };
+    f.append(dessin(c.picto, 84, 1), h, d, px, b);
+    this.root.appendChild(f);
+    const w = 210, hh = f.offsetHeight || 220;
+    let left = x - w / 2 + Math.cos(dir) * (w / 2 - 20);
+    let top = y - hh / 2 + Math.sin(dir) * (hh / 2 - 20);
+    left = Math.min(rx + rw - w - 8, Math.max(rx + 8, left));
+    top = Math.min(ry + rh - hh - 8, Math.max(ry + 80, top));
+    f.style.left = `${left}px`;
+    f.style.top = `${top}px`;
+  }
+
+  fermer(): void {
+    this.ouvert = false;
+    this.root.classList.remove("on");
+    this.root.innerHTML = "";
+  }
+}

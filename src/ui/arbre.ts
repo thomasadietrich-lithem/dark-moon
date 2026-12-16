@@ -1,26 +1,23 @@
 /**
- * Arbre technologique (maquette, v0.0.9) : bouton du bandeau → le temps se met en pause, un panneau s'ouvre
- * au-dessus de la carte. Pastilles illustrées (pictos 3D), liens entre technologies, description au clic.
- * Trois mises en page à comparer : par âges (colonnes), par ressources (lignes), en cercle.
+ * Arbre technologique (maquette) : bouton du bandeau → le temps se met en pause, un panneau s'ouvre au-dessus de la
+ * carte. v0.0.10 (Thomas) : mise en page par âges (colonnes Âge I à V), onglets Société / Économie / Militaire.
+ * Pastilles illustrées (pictos 3D), liens entre technologies, description au clic.
  */
 import type { Horloge } from "../core/calendrier";
 import { tr } from "../i18n/i18n";
 import { picto } from "../render/pictos";
-import { AGE_NOM, BRANCHE_NOM, TECHNOS, type Branche, type Techno } from "../data/technologies";
-
-type Layout = "ages" | "ressources" | "cercle";
-const BRANCHES: Branche[] = ["nourriture", "bois", "argile", "pierre", "fer"];
+import { AGE_NOM, ONGLETS, ONGLET_NOM, TECHNOS, type Onglet, type Techno } from "../data/technologies";
 
 export class ArbreTechno {
   private root = document.createElement("div");
   private stage = document.createElement("div");
   private svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   private fiche = document.createElement("div");
-  private layout: Layout = "ages";
+  private onglet: Onglet = "societe";
   private choisi: Techno | null = null;
   private pauseAvant = false;
   /** Technologies déjà acquises (exemple). */
-  acquis = new Set(["bucheron", "champs"]);
+  acquis = new Set(["charte", "bucheron", "champs", "milice"]);
   ouvert = false;
 
   constructor(private horloge: Horloge) {
@@ -55,17 +52,17 @@ export class ArbreTechno {
     const note = document.createElement("i");
     note.textContent = tr("Exemple, contenu à définir");
     hd.append(h2, note);
-    const lays: [Layout, string][] = [["ages", "Par âges"], ["ressources", "Par ressources"], ["cercle", "En cercle"]];
     const lb: HTMLButtonElement[] = [];
-    for (const [k, n] of lays) {
+    for (const k of ONGLETS) {
       const b = document.createElement("button");
-      b.textContent = tr(n);
+      b.textContent = tr(ONGLET_NOM[k]);
       b.onclick = () => {
-        this.layout = k;
-        lb.forEach((x, i) => x.classList.toggle("on", lays[i][0] === k));
+        this.onglet = k;
+        this.choisi = null;
+        lb.forEach((x, i) => x.classList.toggle("on", ONGLETS[i] === k));
         this.render();
       };
-      b.classList.toggle("on", k === this.layout);
+      b.classList.toggle("on", k === this.onglet);
       lb.push(b);
       hd.appendChild(b);
     }
@@ -117,31 +114,16 @@ export class ArbreTechno {
     return t.requis.every((r) => this.acquis.has(r)) ? "dis" : "ver";
   }
 
-  /** Positions des pastilles en fraction de la scène (0 à 1). */
+  private liste(): Techno[] {
+    return TECHNOS.filter((t) => t.onglet === this.onglet);
+  }
+
+  /** Positions des pastilles en fraction de la scène (0 à 1) : une colonne par âge. */
   private positions(): Map<string, [number, number]> {
     const pos = new Map<string, [number, number]>();
-    if (this.layout === "ages") {
-      for (let a = 1; a <= 4; a++) {
-        const l = TECHNOS.filter((t) => t.age === a);
-        l.forEach((t, i) => pos.set(t.id, [(a - 0.5) / 4, (i + 1) / (l.length + 1)]));
-      }
-    } else if (this.layout === "ressources") {
-      BRANCHES.forEach((b, j) => {
-        const l = TECHNOS.filter((t) => t.branche === b);
-        const parAge = new Map<number, number>();
-        for (const t of l) {
-          const k = parAge.get(t.age) ?? 0;
-          parAge.set(t.age, k + 1);
-          pos.set(t.id, [0.12 + ((t.age - 0.5) / 4) * 0.86 + k * 0.08, (j + 0.5) / BRANCHES.length]);
-        }
-      });
-    } else {
-      const sorted = [...TECHNOS].sort((a, b) => BRANCHES.indexOf(a.branche) - BRANCHES.indexOf(b.branche) || a.age - b.age);
-      sorted.forEach((t, i) => {
-        const ang = -Math.PI / 2 + (i / sorted.length) * Math.PI * 2;
-        const r = 0.1 + t.age * 0.095;
-        pos.set(t.id, [0.5 + Math.cos(ang) * r * 1.45, 0.5 + Math.sin(ang) * r * 1.9]);
-      });
+    for (let a = 1; a <= 5; a++) {
+      const l = this.liste().filter((t) => t.age === a);
+      l.forEach((t, i) => pos.set(t.id, [(a - 0.5) / 5, 0.1 + (0.9 * (i + 1)) / (l.length + 1)]));
     }
     return pos;
   }
@@ -166,29 +148,15 @@ export class ArbreTechno {
       d.style.top = `${y}px`;
       this.stage.appendChild(d);
     };
-    if (this.layout === "ages") for (let a = 1; a <= 4; a++) lab(tr(AGE_NOM[a]), ((a - 0.5) / 4) * W - 50, 6);
-    else if (this.layout === "ressources") BRANCHES.forEach((b, j) => lab(tr(BRANCHE_NOM[b]), 10, ((j + 0.5) / BRANCHES.length) * H - 7));
-    else {
-      for (let a = 1; a <= 4; a++) {
-        const r = 0.1 + a * 0.095;
-        const e = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
-        e.setAttribute("cx", `${W / 2}`);
-        e.setAttribute("cy", `${H / 2}`);
-        e.setAttribute("rx", `${r * 1.45 * W}`);
-        e.setAttribute("ry", `${r * 1.9 * H}`);
-        e.setAttribute("fill", "none");
-        e.setAttribute("stroke", "rgba(255,214,120,0.12)");
-        this.svg.appendChild(e);
-      }
-    }
+    for (let a = 1; a <= 5; a++) lab(tr(AGE_NOM[a]), ((a - 0.5) / 5) * W - 22, 8);
     // liens
-    for (const t of TECHNOS) {
-      for (const r of t.requis) {
+    for (const t of this.liste()) {
+      for (const r of t.requis.filter((x) => pos.has(x))) {
         const [x0, y0] = P(r);
         const [x1, y1] = P(t.id);
         const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
         const mx = (x0 + x1) / 2;
-        path.setAttribute("d", this.layout === "cercle" ? `M${x0},${y0} Q${W / 2},${H / 2} ${x1},${y1}` : `M${x0},${y0} C${mx},${y0} ${mx},${y1} ${x1},${y1}`);
+        path.setAttribute("d", `M${x0},${y0} C${mx},${y0} ${mx},${y1} ${x1},${y1}`);
         path.setAttribute("fill", "none");
         const on = this.acquis.has(r);
         path.setAttribute("stroke", on ? "rgba(255,214,120,0.7)" : "rgba(242,236,220,0.22)");
@@ -198,7 +166,7 @@ export class ArbreTechno {
     }
     // pastilles
     const D = Math.max(40, Math.min(58, H / 7));
-    for (const t of TECHNOS) {
+    for (const t of this.liste()) {
       const [x, y] = P(t.id);
       const b = document.createElement("button");
       b.className = `nd ${this.etat(t)}${this.choisi === t ? " sel" : ""}`;
@@ -245,7 +213,7 @@ export class ArbreTechno {
     h.style.fontWeight = "normal";
     h.textContent = tr(t.nom);
     const age = document.createElement("small");
-    age.textContent = `${tr(AGE_NOM[t.age])} · ${tr(BRANCHE_NOM[t.branche])}`;
+    age.textContent = `${tr(AGE_NOM[t.age])} · ${tr(ONGLET_NOM[t.onglet])}`;
     const p = document.createElement("p");
     p.textContent = tr(t.desc);
     const req = document.createElement("small");

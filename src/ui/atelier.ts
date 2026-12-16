@@ -13,7 +13,7 @@ import { SAISONS, SAISON_NOM, type Horloge } from "../core/calendrier";
 export type Mode = "selection" | "explorer" | "jeu" | "statut";
 
 export class Atelier {
-  mode: Mode = "selection";
+  mode: Mode = "jeu";
   private pinceau: Statut | null = "possede";
   private root = document.createElement("div");
 
@@ -57,7 +57,7 @@ export class Atelier {
       });
       modeBtns.push(b);
     }
-    modeBtns[1].classList.add("on");
+    modeBtns[0].classList.add("on");
     this.btn(carte, "Tout révéler", () => this.map.setAllHidden(false));
     this.btn(carte, "Tout cacher", () => this.map.setAllHidden(true));
 

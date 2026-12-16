@@ -147,8 +147,7 @@ export class Menu {
     const o = this.map.options;
     ligne("Langue", [["Français", getLang() === "fr", () => this.langue("fr")], ["English", getLang() === "en", () => this.langue("en")]]);
     ligne("Météo", [[o.meteo ? "Oui" : "Non", o.meteo, () => (o.meteo = !o.meteo)]]);
-    ligne("Oiseaux", [[o.oiseaux ? "Oui" : "Non", o.oiseaux, () => (o.oiseaux = !o.oiseaux)]]);
-    ligne("Effets de profondeur", [[o.profondeur ? "Oui" : "Non", o.profondeur, () => (o.profondeur = !o.profondeur)]]);
+    // v0.0.10 (Thomas) : liste vidée, on ne garde que la langue et la météo
     const act = document.createElement("div");
     act.className = "act";
     const menu = document.createElement("button");

@@ -1,5 +1,18 @@
 # Journal des versions
 
+## 0.0.10 — 2026-12-16
+
+- Partie en 3 années (~20 min à ×1), lunes de sang 1, 2 puis 4.
+- Départ avec 3 cases découvertes autour de la citadelle ; centrage zoomé sur le territoire.
+- Chantiers avec jauge circulaire : explorer 3 mois, revendiquer 1 mois, construire niveau N = N mois.
+- Menu circulaire sur les cases : illustration, prix (grisé si trop cher), Valider.
+- Territoire possédé : frontière verte lissée, épaisse, pulsante.
+- Widget des 3 factions à droite.
+- Arbre technologique par âges I à V, onglets Société / Économie / Militaire.
+- Paramètres réduits à Langue et Météo.
+- Carte v15 : neige sur le dessus des arbres en hiver, bouleaux adoucis, moins de fleurs au printemps.
+- Picto argile en briques opaques ; planche de 4 variantes par ressource.
+
 ## 0.0.9 — 2026-12-16
 
 - Menu principal : Reprendre, Partie libre, Campagne, Encyclopédie, Succès, Paramètres, En savoir plus (Campagne, Encyclopédie et Succès : bientôt).

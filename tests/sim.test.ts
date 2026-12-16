@@ -60,14 +60,15 @@ test("nuit de pleine lune : au cœur de la pleine lune, pas entre deux", () => {
   assert.ok(ecartPleineLune(h.jour) < 0.05);
 });
 
-test("lunes de sang : 1 la première année (la dernière pleine lune), puis 2, 3 et 4 ; le temps ralentit à la pleine lune", () => {
-  for (let a = 0; a < 4; a++) {
+test("lunes de sang : 1 la première année (la dernière pleine lune), puis 2, puis 4 ; le temps ralentit à la pleine lune", () => {
+  for (let a = 0; a < 3; a++) {
+    const n = [1, 2, 4][a];
     const ls = lunesDeSang(a);
-    assert.equal(ls.length, a + 1, `année ${a + 1}`);
+    assert.equal(ls.length, n, `année ${a + 1}`);
     const pl = pleinesLunes(a);
     assert.equal(ls[ls.length - 1], pl[pl.length - 1]);
     for (const d of ls) assert.ok(estLuneDeSang(d + a * 360));
-    assert.equal(pl.filter((d) => estLuneDeSang(d + a * 360)).length, a + 1);
+    assert.equal(pl.filter((d) => estLuneDeSang(d + a * 360)).length, n);
   }
   const h = new Horloge();
   h.jour = 85;
@@ -79,7 +80,7 @@ test("lunes de sang : 1 la première année (la dernière pleine lune), puis 2, 
   assert.ok(h.jour - j0 < loin * 0.5);
 });
 
-test("4 années durent environ 20 minutes à ×1", () => {
+test("3 années durent environ 20 minutes à ×1", () => {
   const h = new Horloge();
   h.jour = 0;
   let t = 0;
@@ -90,4 +91,24 @@ test("4 années durent environ 20 minutes à ×1", () => {
     if (h.jour < avant) break;
   }
   assert.ok(t > 18 * 60 && t < 22 * 60, `${(t / 60).toFixed(1)} min`);
+});
+
+test("chantiers : découverte en 3 mois, construction niveau 2 en 2 mois, production mensuelle", async () => {
+  const { Jeu } = await import("../src/core/jeu");
+  const { DUREE_DECOUVERTE, dureeNiveau, prixNiveau } = await import("../src/data/batiments");
+  const j = new Jeu();
+  assert.ok(j.lancer({ tuile: 3, type: "decouverte", debut: 0, duree: DUREE_DECOUVERTE }, {}));
+  assert.ok(!j.lancer({ tuile: 3, type: "decouverte", debut: 0, duree: DUREE_DECOUVERTE }, {}));
+  assert.equal(j.avance(89).length, 0);
+  assert.equal(j.avance(90).length, 1);
+  assert.equal(dureeNiveau(2), 60);
+  const or0 = j.stocks.or;
+  assert.ok(!j.peutPayer({ or: or0 + 1 }));
+  j.prevoir(5, "bois");
+  assert.ok(j.lancer({ tuile: 5, type: "construction", debut: 90, duree: 30, batiment: "bucherons", niveau: 1 }, prixNiveau(1)));
+  j.avance(120);
+  assert.equal(j.batiments.get(5)?.niveau, 1);
+  const b0 = j.stocks.bois;
+  j.avance(150);
+  assert.ok(j.stocks.bois > b0);
 });

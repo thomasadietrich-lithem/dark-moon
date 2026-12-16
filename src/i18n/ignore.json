@@ -15,5 +15,9 @@
  "Dark Moon · {0} {1} · LTH Studio",
  "Français",
  "English",
- "tps wid"
+ "tps wid",
+ "11px Georgia, serif",
+ "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z\"/><rect x=\"5\" y=\"19\" width=\"14\" height=\"2\" rx=\"1\"/></svg>",
+ "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><path d=\"M12 3l7 3v5c0 5-3.2 8.3-7 10-3.8-1.7-7-5-7-10V6z\"/><path d=\"M12 7v10M8.5 11h7\"/></svg>",
+ "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 3a1.4 1.4 0 0 1 1.4 1.4V5a6 6 0 0 1 4.6 5.8V15l2 3H4l2-3v-4.2A6 6 0 0 1 10.6 5v-.6A1.4 1.4 0 0 1 12 3z\"/><circle cx=\"12\" cy=\"20.3\" r=\"1.7\"/></svg>"
 ]

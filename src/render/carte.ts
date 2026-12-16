@@ -1,5 +1,5 @@
 /**
- * Carte animée (prototype visuel). Calques venant de art/carte_v14.py : sol 2560 × 1440 (un par saison), eau, glace,
+ * Carte animée (prototype visuel). Calques venant de art/carte_v15.py : sol 2560 × 1440 (un par saison), eau, glace,
  * régions, texture et bruit des nuages. Coordonnées de carte : 1280 × 720.
  * Saisons fondues l'une dans l'autre ; la neige arrive et fond par plaques (masque de bruit), pas d'un bloc.
  * Profondeur : au déplacement, sol, nuages, voiles et oiseaux glissent à des vitesses différentes.
@@ -14,6 +14,7 @@ import { BIOME_NOM, RESSOURCE_NOM, type Fiche, type Statut, STATUT_COULEUR } fro
 import { tr } from "../i18n/i18n";
 import { SAISONS, type Saison } from "../core/calendrier";
 import { picto, ALPHA_CHOISI } from "./pictos";
+import "./pictos_extra";
 import { Meteo } from "./meteo";
 
 declare const __SOLS__: Record<Saison, string>;
@@ -54,6 +55,16 @@ export class AnimatedMap {
   statuts = new Map<number, Statut>();
   private statutLayers = new Map<string, { c: HTMLCanvasElement[]; x0: number; y0: number }>();
   private bounds: { x0: number; y0: number; x1: number; y1: number }[] = [];
+  /** Case de la citadelle (départ) et cases découvertes au départ (v0.0.10 : 2 ou 3 seulement). */
+  citadelle = -1;
+  depart: number[] = [];
+  /** Picto et niveau du bâtiment de chaque case qui en a un (donnés par le jeu). */
+  batiments = new Map<number, { picto: string; niveau: number }>();
+  /** Fin de l'animation de découverte de chaque case : le picto apparaît à la fin. */
+  private revealAt = new Map<number, number>();
+  private territoire = canvas(MW, MH);
+  private territoireCle = "";
+  private now = 0;
   options: Options = { pictos: true, oiseaux: true, voiles: true, eclaircies: true, meteo: true, profondeur: true, brouillardVivant: true };
   /** Poids des saisons et nuit de pleine lune (0 à 1), donnés à chaque image par le calendrier. */
   poids: Record<Saison, number> = { printemps: 0, ete: 1, automne: 0, hiver: 0 };
@@ -63,7 +74,7 @@ export class AnimatedMap {
   /** Couleur du ciel au-delà de la carte (lue sur la texture des nuages). */
   ciel = "#8e8aa8";
   private sols = new Map<Saison, HTMLImageElement>();
-  private ready = false;
+  ready = false;
   private neighbors: Set<number>[] = [];
   private meteo = new Meteo(new Rng(7));
   private fog?: Fog;
@@ -109,13 +120,12 @@ export class AnimatedMap {
         if (y > b.y1) b.y1 = y;
       }
     }
-    // la colonie de départ est possédée : la case découverte la plus centrale
-    const vis = this.fiches.filter((f) => !f.cachee);
+    // la citadelle : la case découverte la plus centrale de la zone de départ dessinée sur la carte
+    const vis = this.fiches.filter((f) => !f.cachee && f.biome !== "lac" && f.biome !== "landes");
     if (vis.length) {
       const mx = vis.reduce((a, f) => a + f.x, 0) / vis.length;
       const my = vis.reduce((a, f) => a + f.y, 0) / vis.length;
-      const dep = vis.reduce((a, f) => (Math.hypot(f.x - mx, f.y - my) < Math.hypot(a.x - mx, a.y - my) ? f : a));
-      this.statuts.set(dep.id, "possede");
+      this.citadelle = vis.reduce((a, f) => (Math.hypot(f.x - mx, f.y - my) < Math.hypot(a.x - mx, a.y - my) ? f : a)).id;
     }
     // voisinage des régions (pour n'explorer que les cases qui touchent une case découverte)
     this.neighbors = this.fiches.map(() => new Set<number>());
@@ -151,9 +161,15 @@ export class AnimatedMap {
     const sky = g.getImageData(4, 4, 1, 1).data;
     this.ciel = `rgb(${sky[0]},${sky[1]},${sky[2]})`;
     this.tex = tex;
+    // départ : la citadelle et deux cases voisines seulement (Thomas, 2026-12-16 : « on n'a exploré que 2/3 tuiles »)
+    if (this.citadelle >= 0) {
+      const v = [...this.neighbors[this.citadelle]].filter((j) => this.fiches[j].biome !== "landes");
+      v.sort((a, b) => Math.hypot(this.fiches[a].x - this.fiches[this.citadelle].x, this.fiches[a].y - this.fiches[this.citadelle].y) - Math.hypot(this.fiches[b].x - this.fiches[this.citadelle].x, this.fiches[b].y - this.fiches[this.citadelle].y));
+      this.depart = [this.citadelle, ...v.slice(0, 2)];
+    }
     this.fog = new Fog(regions, bruit, tex);
     this.fx = new FogFx(this.fog.ids, this.fog.noise);
-    this.refreshFog();
+    this.reinitialiser();
     this.ready = true;
   }
 
@@ -178,7 +194,76 @@ export class AnimatedMap {
     if (prev && this.fx) {
       const f = this.fiches[id];
       this.fx.reveal(prev, f.x, f.y, 70);
+      this.revealAt.set(id, this.now + 1.6);
     }
+  }
+
+  /** Nouvelle partie : seules la citadelle (possédée) et ses deux voisines sont découvertes. */
+  reinitialiser(): void {
+    this.hidden = new Set(this.fiches.map((f) => f.id).filter((id) => !this.depart.includes(id)));
+    this.statuts.clear();
+    this.batiments.clear();
+    if (this.citadelle >= 0) {
+      this.statuts.set(this.citadelle, "possede");
+      this.batiments.set(this.citadelle, { picto: "citadelle", niveau: 1 });
+    }
+    this.select(null);
+    this.refreshFog();
+  }
+
+  /** Rectangle (coordonnées carte) des cases possédées : le centrage y revient. */
+  zonePossedee(): { x0: number; y0: number; x1: number; y1: number } | null {
+    let z: { x0: number; y0: number; x1: number; y1: number } | null = null;
+    for (const [id, st] of this.statuts) {
+      if (st !== "possede" || !this.bounds[id]) continue;
+      const b = this.bounds[id];
+      z = z ? { x0: Math.min(z.x0, b.x0), y0: Math.min(z.y0, b.y0), x1: Math.max(z.x1, b.x1), y1: Math.max(z.y1, b.y1) } : { ...b };
+    }
+    return z;
+  }
+
+  /** La case touche-t-elle une case possédée ? */
+  toucheTerritoire(id: number): boolean {
+    return [...(this.neighbors[id] ?? [])].some((j) => this.statuts.get(j) === "possede");
+  }
+
+  /** Point d'écran du centre d'une case. */
+  centreEcran(id: number, cam: Camera): [number, number] {
+    const f = this.fiches[id];
+    return [cam.rx + cam.rw / 2 + (f.x - cam.cx) * cam.k, cam.ry + cam.rh / 2 + (f.y - cam.cy) * cam.k];
+  }
+
+  /**
+   * Territoire possédé (v0.0.10, Thomas : « plus smooth, plus épaisse, on évite les angles trop abrupts ») : l'union
+   * des cases possédées, adoucie par un flou, puis une bordure épaisse au niveau 0,5 et une lueur intérieure.
+   */
+  private refaireTerritoire(): void {
+    const ids = [...this.statuts].filter(([, s]) => s === "possede").map(([id]) => id).sort((a, b) => a - b);
+    const cle = ids.join(",");
+    if (cle === this.territoireCle) return;
+    this.territoireCle = cle;
+    const g = this.territoire.getContext("2d", { willReadFrequently: true })!;
+    g.clearRect(0, 0, MW, MH);
+    if (!ids.length) return;
+    const m = canvas(MW, MH);
+    const mg = m.getContext("2d")!;
+    const img = mg.createImageData(MW, MH);
+    const set = new Set(ids.map((i) => i + 1));
+    for (let i = 0; i < MW * MH; i++) if (set.has(this.ids[i])) img.data[i * 4 + 3] = 255;
+    mg.putImageData(img, 0, 0);
+    g.filter = "blur(5px)";
+    g.drawImage(m, 0, 0);
+    g.filter = "none";
+    const d = g.getImageData(0, 0, MW, MH);
+    const [r, gg, b] = STATUT_COULEUR.possede;
+    for (let i = 0; i < MW * MH; i++) {
+      const v = d.data[i * 4 + 3] / 255;
+      const bord = Math.max(0, 1 - Math.abs(v - 0.5) / 0.16);
+      const dedans = v > 0.5 ? Math.max(0, 0.35 - (v - 0.5) * 0.7) : 0;
+      const a = Math.min(1, bord * 0.95 + dedans);
+      d.data[i * 4] = r; d.data[i * 4 + 1] = gg; d.data[i * 4 + 2] = b; d.data[i * 4 + 3] = Math.round(a * 255);
+    }
+    g.putImageData(d, 0, 0);
   }
 
   setAllHidden(hide: boolean): void {
@@ -429,6 +514,7 @@ export class AnimatedMap {
   }
 
   draw(g: CanvasRenderingContext2D, cam: Camera, t: number, dt: number): void {
+    this.now = t;
     dt = Math.min(dt, 0.1);
     this.update(dt);
     const p = this.poids;
@@ -550,12 +636,15 @@ export class AnimatedMap {
 
     // sélection et pictos (taille constante à l'écran), calés sur le sol
     g.translate(gx, gy);
+    this.refaireTerritoire();
+    g.globalAlpha = 0.7 + 0.3 * Math.sin(t * 1.8);
+    g.drawImage(this.territoire, 0, 0);
+    g.globalAlpha = 1;
     for (const [id, st] of this.statuts) {
-      if (this.hidden.has(id)) continue;
+      if (this.hidden.has(id) || st === "possede") continue;
       const L = this.statutLayer(id, st);
       let a = 1;
-      if (st === "possede") a = 0.6 + 0.25 * Math.sin(t * 1.8);
-      else if (st === "corrompu") a = 0.7 + 0.3 * Math.sin(t * 2.6);
+      if (st === "corrompu") a = 0.7 + 0.3 * Math.sin(t * 2.6);
       if (L.c.length > 1) {
         // pointillés qui tournent : fondu entre deux temps voisins
         const ph = (t * (st === "corruption" ? 1.6 : 2.4)) % 4;
@@ -583,15 +672,24 @@ export class AnimatedMap {
           if (this.explorable(f.id) && this.hidden.size < this.fiches.length) picto(g, "boussole", f.x, f.y, (sp - 1) * px);
           continue;
         }
-        if (f.ressource) picto(g, f.ressource, f.x, f.y, sp * px);
+        // à la découverte, le picto n'apparaît qu'à la fin du recul du brouillard
+        const fin = this.revealAt.get(f.id);
+        const ap = fin === undefined ? 1 : Math.min(1, Math.max(0, (t - fin) / 0.6));
+        const bat = this.batiments.get(f.id);
+        const k = bat?.picto ?? f.ressource;
+        if (k && ap > 0) {
+          picto(g, k, f.x, f.y, sp * px * (bat?.picto === "citadelle" ? 1.4 : 1) * (0.6 + 0.4 * ap), 0.62 * ap);
+          if (bat && bat.niveau > 0 && bat.picto !== "citadelle") this.points(g, f.x, f.y + sp * px * 1.3, bat.niveau, px);
+        }
       }
     }
     if (this.selected !== null) {
       const f = this.fiches[this.selected];
       const r = 22 * px;
       // sans cercle : le picto agrandi, en blanc plein ; une case sans ressource montre un sac barré
-      picto(g, this.hidden.has(f.id) ? "boussole" : (f.ressource ?? "aucune"), f.x, f.y, r * 0.8, ALPHA_CHOISI);
-      const label = this.hidden.has(f.id) ? tr("Terre inconnue") : f.ressource ? `${tr(BIOME_NOM[f.biome])} · ${tr(RESSOURCE_NOM[f.ressource])}` : tr(BIOME_NOM[f.biome]);
+      const bat = this.batiments.get(f.id);
+      picto(g, this.hidden.has(f.id) ? "boussole" : (bat?.picto ?? f.ressource ?? "aucune"), f.x, f.y, r * 0.8, ALPHA_CHOISI);
+      const label = this.hidden.has(f.id) ? tr("Terre inconnue") : bat?.picto === "citadelle" ? tr("Citadelle") : f.ressource ? `${tr(BIOME_NOM[f.biome])} · ${tr(RESSOURCE_NOM[f.ressource])}` : tr(BIOME_NOM[f.biome]);
       g.font = `${13 * px}px Georgia, serif`;
       g.textAlign = "center";
       g.textBaseline = "alphabetic";
@@ -604,6 +702,16 @@ export class AnimatedMap {
       g.fillText(label, f.x, f.y + r + 20 * px);
     }
     g.restore();
+  }
+
+  /** Niveau d'un bâtiment : de petits points sous le picto. */
+  private points(g: CanvasRenderingContext2D, x: number, y: number, n: number, px: number): void {
+    for (let i = 0; i < n; i++) {
+      g.beginPath();
+      g.arc(x + (i - (n - 1) / 2) * 5 * px, y, 1.8 * px, 0, Math.PI * 2);
+      g.fillStyle = "rgba(255,226,150,0.95)";
+      g.fill();
+    }
   }
 
   /**
