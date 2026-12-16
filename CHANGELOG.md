@@ -8,7 +8,7 @@
 - Atelier : 16 nouvelles pistes de picto Peur (R à AG) en plus des anciennes.
 - Pictos en couleur dans le bandeau des ressources (fil assets) ; la carte garde les pictos blancs Verre.
 - Sauvegarde automatique de la partie dans le navigateur (toutes les 4 s et à la fermeture) : elle reprend après une mise à jour de la démo.
-- Prospection : loupe à la citadelle, deuxième cercle des ressources accessibles (20 or) ; des bulles montrent pendant 12 s les cases qui portent la ressource.
+- Prospection : loupe à la citadelle, on choisit une ressource du bandeau (nourriture, bois, puis briques, pierre, fer) pour 20 or ; une loupe part de la citadelle et se promène vers les 6 cases les plus proches qui la donnent, une bulle apparaît sur chacune.
 - Stockages renommés « Réserve de vivres / bois / briques / pierre / fer » (« Bûcher » prêtait à confusion).
 - Famine : un « ! » rouge et une bulle au-dessus de la citadelle quand la nourriture ne suffira pas le mois suivant (toucher pour replier).
 - Roue crantée = menu de la partie : Reprendre, Paramètres (langue, météo, Retour), Recommencer, Quitter la partie.

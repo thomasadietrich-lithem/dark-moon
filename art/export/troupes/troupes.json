@@ -1,0 +1,383 @@
+{
+ "u": 24,
+ "images": {
+  "milice_homme0": {
+   "w": 73,
+   "h": 89,
+   "ax": 16.0,
+   "ay": 59.6
+  },
+  "milice_homme1": {
+   "w": 73,
+   "h": 53,
+   "ax": 16.0,
+   "ay": 23.6
+  },
+  "milice_mort": {
+   "w": 34,
+   "h": 13,
+   "ax": 17.0,
+   "ay": 2.6
+  },
+  "milice_porteur0": {
+   "w": 149,
+   "h": 273,
+   "ax": 16.0,
+   "ay": 195.6
+  },
+  "milice_porteur1": {
+   "w": 148,
+   "h": 273,
+   "ax": 16.0,
+   "ay": 195.6
+  },
+  "milice_porteur2": {
+   "w": 150,
+   "h": 273,
+   "ax": 16.0,
+   "ay": 195.6
+  },
+  "milice_porteur3": {
+   "w": 153,
+   "h": 273,
+   "ax": 16.0,
+   "ay": 195.6
+  },
+  "milice_porteur4": {
+   "w": 153,
+   "h": 273,
+   "ax": 16.0,
+   "ay": 195.6
+  },
+  "milice_porteur5": {
+   "w": 151,
+   "h": 273,
+   "ax": 16.0,
+   "ay": 195.6
+  },
+  "soldats_homme0": {
+   "w": 82,
+   "h": 101,
+   "ax": 25.0,
+   "ay": 71.6
+  },
+  "soldats_homme1": {
+   "w": 82,
+   "h": 65,
+   "ax": 25.0,
+   "ay": 35.6
+  },
+  "soldats_mort": {
+   "w": 34,
+   "h": 13,
+   "ax": 17.0,
+   "ay": 2.6
+  },
+  "soldats_porteur0": {
+   "w": 149,
+   "h": 273,
+   "ax": 16.0,
+   "ay": 195.6
+  },
+  "soldats_porteur1": {
+   "w": 148,
+   "h": 273,
+   "ax": 16.0,
+   "ay": 195.6
+  },
+  "soldats_porteur2": {
+   "w": 150,
+   "h": 273,
+   "ax": 16.0,
+   "ay": 195.6
+  },
+  "soldats_porteur3": {
+   "w": 153,
+   "h": 273,
+   "ax": 16.0,
+   "ay": 195.6
+  },
+  "soldats_porteur4": {
+   "w": 153,
+   "h": 273,
+   "ax": 16.0,
+   "ay": 195.6
+  },
+  "soldats_porteur5": {
+   "w": 151,
+   "h": 273,
+   "ax": 16.0,
+   "ay": 195.6
+  },
+  "chevaliers_homme0": {
+   "w": 81,
+   "h": 115,
+   "ax": 24.0,
+   "ay": 85.6
+  },
+  "chevaliers_homme1": {
+   "w": 81,
+   "h": 80,
+   "ax": 24.0,
+   "ay": 50.6
+  },
+  "chevaliers_mort": {
+   "w": 34,
+   "h": 13,
+   "ax": 17.0,
+   "ay": 2.6
+  },
+  "chevaliers_porteur0": {
+   "w": 149,
+   "h": 273,
+   "ax": 16.0,
+   "ay": 195.6
+  },
+  "chevaliers_porteur1": {
+   "w": 148,
+   "h": 273,
+   "ax": 16.0,
+   "ay": 195.6
+  },
+  "chevaliers_porteur2": {
+   "w": 150,
+   "h": 273,
+   "ax": 16.0,
+   "ay": 195.6
+  },
+  "chevaliers_porteur3": {
+   "w": 153,
+   "h": 273,
+   "ax": 16.0,
+   "ay": 195.6
+  },
+  "chevaliers_porteur4": {
+   "w": 153,
+   "h": 273,
+   "ax": 16.0,
+   "ay": 195.6
+  },
+  "chevaliers_porteur5": {
+   "w": 151,
+   "h": 273,
+   "ax": 16.0,
+   "ay": 195.6
+  },
+  "morts_homme0": {
+   "w": 81,
+   "h": 85,
+   "ax": 24.0,
+   "ay": 55.6
+  },
+  "morts_homme1": {
+   "w": 81,
+   "h": 55,
+   "ax": 24.0,
+   "ay": 25.6
+  },
+  "morts_mort": {
+   "w": 27,
+   "h": 13,
+   "ax": 13.0,
+   "ay": 5.6
+  },
+  "morts_porteur0": {
+   "w": 146,
+   "h": 277,
+   "ax": 15.0,
+   "ay": 199.6
+  },
+  "morts_porteur1": {
+   "w": 144,
+   "h": 277,
+   "ax": 15.0,
+   "ay": 199.6
+  },
+  "morts_porteur2": {
+   "w": 144,
+   "h": 277,
+   "ax": 15.0,
+   "ay": 199.6
+  },
+  "morts_porteur3": {
+   "w": 147,
+   "h": 277,
+   "ax": 15.0,
+   "ay": 199.6
+  },
+  "morts_porteur4": {
+   "w": 149,
+   "h": 277,
+   "ax": 15.0,
+   "ay": 199.6
+  },
+  "morts_porteur5": {
+   "w": 150,
+   "h": 277,
+   "ax": 15.0,
+   "ay": 199.6
+  },
+  "betes_homme0": {
+   "w": 60,
+   "h": 71,
+   "ax": 25.0,
+   "ay": 33.6
+  },
+  "betes_homme1": {
+   "w": 65,
+   "h": 77,
+   "ax": 25.0,
+   "ay": 39.6
+  },
+  "betes_mort": {
+   "w": 34,
+   "h": 13,
+   "ax": 17.0,
+   "ay": 2.6
+  },
+  "betes_porteur0": {
+   "w": 220,
+   "h": 223,
+   "ax": 74.0,
+   "ay": 177.6
+  },
+  "betes_porteur1": {
+   "w": 211,
+   "h": 221,
+   "ax": 80.0,
+   "ay": 168.6
+  },
+  "betes_porteur2": {
+   "w": 206,
+   "h": 226,
+   "ax": 65.0,
+   "ay": 177.6
+  },
+  "betes_porteur3": {
+   "w": 222,
+   "h": 223,
+   "ax": 79.0,
+   "ay": 182.6
+  },
+  "betes_porteur4": {
+   "w": 206,
+   "h": 223,
+   "ax": 75.0,
+   "ay": 182.6
+  },
+  "betes_porteur5": {
+   "w": 211,
+   "h": 225,
+   "ax": 66.0,
+   "ay": 176.6
+  },
+  "brigands_homme0": {
+   "w": 73,
+   "h": 86,
+   "ax": 16.0,
+   "ay": 56.6
+  },
+  "brigands_homme1": {
+   "w": 73,
+   "h": 53,
+   "ax": 16.0,
+   "ay": 23.6
+  },
+  "brigands_mort": {
+   "w": 34,
+   "h": 13,
+   "ax": 17.0,
+   "ay": 2.6
+  },
+  "brigands_porteur0": {
+   "w": 147,
+   "h": 244,
+   "ax": 16.0,
+   "ay": 166.6
+  },
+  "brigands_porteur1": {
+   "w": 146,
+   "h": 244,
+   "ax": 16.0,
+   "ay": 166.6
+  },
+  "brigands_porteur2": {
+   "w": 151,
+   "h": 244,
+   "ax": 16.0,
+   "ay": 166.6
+  },
+  "brigands_porteur3": {
+   "w": 152,
+   "h": 244,
+   "ax": 16.0,
+   "ay": 166.6
+  },
+  "brigands_porteur4": {
+   "w": 149,
+   "h": 244,
+   "ax": 16.0,
+   "ay": 166.6
+  },
+  "brigands_porteur5": {
+   "w": 147,
+   "h": 244,
+   "ax": 16.0,
+   "ay": 166.6
+  },
+  "engeance_homme0": {
+   "w": 54,
+   "h": 54,
+   "ax": 24.0,
+   "ay": 24.6
+  },
+  "engeance_homme1": {
+   "w": 59,
+   "h": 60,
+   "ax": 24.0,
+   "ay": 30.6
+  },
+  "engeance_mort": {
+   "w": 46,
+   "h": 28,
+   "ax": 23.0,
+   "ay": 13.6
+  },
+  "engeance_porteur0": {
+   "w": 155,
+   "h": 279,
+   "ax": 31.0,
+   "ay": 201.6
+  },
+  "engeance_porteur1": {
+   "w": 161,
+   "h": 279,
+   "ax": 37.0,
+   "ay": 201.6
+  },
+  "engeance_porteur2": {
+   "w": 163,
+   "h": 279,
+   "ax": 39.0,
+   "ay": 201.6
+  },
+  "engeance_porteur3": {
+   "w": 167,
+   "h": 279,
+   "ax": 43.0,
+   "ay": 201.6
+  },
+  "engeance_porteur4": {
+   "w": 165,
+   "h": 279,
+   "ax": 41.0,
+   "ay": 201.6
+  },
+  "engeance_porteur5": {
+   "w": 165,
+   "h": 279,
+   "ax": 41.0,
+   "ay": 201.6
+  }
+ }
+}

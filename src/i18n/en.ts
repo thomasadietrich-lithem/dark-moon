@@ -4,7 +4,7 @@ export const EN: Record<string, string> = {
   "Le prototype arrive bientôt.": "The prototype is coming soon.",
   "Dark Moon — démo": "Dark Moon — demo",
   "Pré": "Meadow",
-  "Bois": "Woods",
+  "Bois": "Wood",
   "Plateau rocheux": "Rocky plateau",
   "Lac": "Lake",
   "Landes maudites": "Cursed moors",

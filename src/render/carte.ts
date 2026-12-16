@@ -73,7 +73,7 @@ export class AnimatedMap {
   /** Groupes de bâtiments peints à dessiner (noms d'images, posés par le jeu). */
   peintures: string[] = [];
   /** Prospection en cours : bulles sur les cases qui portent cette ressource, jusqu'à `fin` (secondes). */
-  prospection: { ressource: string; fin: number } | null = null;
+  prospection: { ressources: string[]; debut: number; depart: number; cibles: number[] } | null = null;
   /** Cases dont le bâtiment est peint sur la carte : leur picto n'est plus dessiné. */
   tuilesPeintes = new Set<number>();
   /** Escouades à dessiner (posées par le jeu à chaque image) : pied du porte-étendard, rang, marche en cours. */
@@ -790,18 +790,26 @@ export class AnimatedMap {
         }
       }
     }
-    // prospection (Thomas, 2026-12-16) : une bulle avec le picto au-dessus de chaque case qui porte la ressource,
-    // découverte ou non, hors du territoire possédé ; elle pulse puis s'efface
+    // prospection (Thomas, 2026-12-16) : une loupe part de la citadelle et se promène de case en case ; à chaque case
+    // qui porte la ressource, une bulle avec son picto apparaît, puis tout s'efface 10 s après la fin de la recherche
     if (this.prospection) {
-      const reste = this.prospection.fin - t;
-      if (reste <= 0) this.prospection = null;
+      const P = this.prospection;
+      const HOP = 1.4;
+      const tt = t - P.debut;
+      const chemin = [P.depart, ...P.cibles];
+      const finLoupe = HOP * Math.max(1, P.cibles.length) + 0.6;
+      const fin = finLoupe + 10;
+      if (tt > fin) this.prospection = null;
       else {
-        const a = Math.min(1, reste / 2) * Math.min(1, (12 - reste) * 3);
-        const pul = 1 + 0.08 * Math.sin(t * 5);
-        for (const f of this.fiches) {
-          if (f.ressource !== this.prospection.ressource || this.statuts.get(f.id) === "possede") continue;
-          const r = 18 * px * pul;
+        const aFin = Math.min(1, (fin - tt) / 2);
+        P.cibles.forEach((id, k) => {
+          const vu = tt - HOP * (k + 1);
+          if (vu < 0) return;
+          const f = this.fiches[id];
+          const pop = Math.min(1, vu * 4);
+          const r = 18 * px * (0.6 + 0.4 * pop) * (1 + 0.06 * Math.sin(t * 5 + k));
           const cy = f.y - r * 1.6;
+          const a = pop * aFin;
           g.save();
           g.globalAlpha = a;
           g.fillStyle = "rgba(14,12,24,.88)";
@@ -815,7 +823,27 @@ export class AnimatedMap {
           g.fill();
           g.stroke();
           g.restore();
-          picto(g, f.ressource, f.x, cy, r * 0.62, a);
+          if (f.ressource) picto(g, f.ressource, f.x, cy, r * 0.62, a);
+        });
+        if (tt < finLoupe) {
+          // la loupe glisse d'une case à l'autre en flânant
+          const u = Math.min(chemin.length - 1, tt / HOP);
+          const k = Math.min(chemin.length - 2, Math.floor(u));
+          const a0 = this.fiches[chemin[Math.max(0, k)]], a1 = this.fiches[chemin[Math.max(0, k + 1)]] ?? a0;
+          const e = u - k;
+          const s = e * e * (3 - 2 * e);
+          const lx = a0.x + (a1.x - a0.x) * s + Math.sin(t * 2.3) * 10 * px;
+          const ly = a0.y + (a1.y - a0.y) * s + Math.cos(t * 1.9) * 7 * px - 30 * px;
+          const ap = Math.min(1, tt * 3, (finLoupe - tt) * 3);
+          g.save();
+          g.globalAlpha = ap * 0.35;
+          const gr = g.createRadialGradient(lx - 4 * px, ly - 4 * px, 0, lx - 4 * px, ly - 4 * px, 26 * px);
+          gr.addColorStop(0, "rgba(255,236,170,.9)");
+          gr.addColorStop(1, "rgba(255,236,170,0)");
+          g.fillStyle = gr;
+          g.fillRect(lx - 40 * px, ly - 40 * px, 80 * px, 80 * px);
+          g.restore();
+          picto(g, "loupe", lx, ly, 30 * px, ap);
         }
       }
     }

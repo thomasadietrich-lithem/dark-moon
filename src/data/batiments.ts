@@ -91,6 +91,11 @@ export const RESSOURCES: Stock[] = ["nourriture", "bois", "argile", "pierre", "f
 
 /** Prospection depuis la citadelle (Thomas, 2026-12-16) : coûte de l'or, montre où se trouve une ressource déjà accessible. */
 export const PRIX_PROSPECTION: Prix = { or: 20 };
-/** Âge où chaque ressource de case devient cherchable (la pêche arrive à l'âge II). */
-export const AGE_PROSPECTION: Record<string, number> = { nourriture: 1, elevage: 1, bois: 1, peche: 2, argile: 2, pierre: 3, fer: 4 };
-export const NOM_PROSPECTION: Record<string, string> = { nourriture: "Champs", elevage: "Pâturages", peche: "Poissons", bois: "Bois", argile: "Argile", pierre: "Pierre", fer: "Fer" };
+/** Ce qu'on cherche : une ressource du bandeau, et les cases qui la donnent (Thomas : « on cherche de la nourriture ou du bois »). */
+export const CASES_DE: Record<string, { cases: string[]; age: number }> = {
+  nourriture: { cases: ["nourriture", "elevage", "peche"], age: 1 },
+  bois: { cases: ["bois"], age: 1 },
+  argile: { cases: ["argile"], age: 2 },
+  pierre: { cases: ["pierre"], age: 3 },
+  fer: { cases: ["fer"], age: 4 },
+};

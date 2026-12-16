@@ -26,7 +26,7 @@ import { DEPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { peintureCase, peintureCitadelle } from "./render/batiments";
 import type { Escouade } from "./core/jeu";
-import { BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixNiveau, AGE_STOCK, AGE_PROSPECTION, NOM_PROSPECTION, PRIX_PROSPECTION, STOCKS, type Batiment, type Stock } from "./data/batiments";
+import { BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixNiveau, AGE_STOCK, CASES_DE, NOM_STOCK, PRIX_PROSPECTION, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr } from "./i18n/i18n";
 import { MW, MH } from "./ui/camera";
 
@@ -197,12 +197,21 @@ function choixPour(id: number): Choix[] {
       .filter((c): c is Choix => !!c);
     if (depots.length) ch.push({ picto: "caisse", nom: tr("Stockage"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: depots });
     // prospection : une loupe qui ouvre un deuxième cercle, une ressource déjà accessible par bouton (Thomas, 2026-12-16)
-    const cherche = Object.keys(AGE_PROSPECTION)
-      .filter((k) => AGE_PROSPECTION[k] <= jeu.age)
+    const cherche = Object.keys(CASES_DE)
+      .filter((k) => CASES_DE[k].age <= jeu.age)
       .map((k): Choix => ({
-        picto: k, nom: tr(NOM_PROSPECTION[k]), detail: tr("Montre où trouver cette ressource"), duree: 0, sansDuree: true, prix: PRIX_PROSPECTION,
+        picto: k, nom: tr(NOM_STOCK[k as Stock]), detail: tr("Montre où trouver cette ressource"), duree: 0, sansDuree: true, prix: PRIX_PROSPECTION,
         valider: () => {
-          if (jeu.payer(PRIX_PROSPECTION)) map.prospection = { ressource: k, fin: performance.now() / 1000 + 12 };
+          if (!jeu.payer(PRIX_PROSPECTION)) return;
+          // la pêche n'arrive qu'à l'âge II ; on visite les cases de la plus proche à la plus lointaine
+          const types = CASES_DE[k].cases.filter((c) => c !== "peche" || jeu.age >= 2);
+          const c0 = map.fiches[map.citadelle];
+          const cibles = map.fiches
+            .filter((f) => f.ressource && types.includes(f.ressource) && map.statuts.get(f.id) !== "possede")
+            .sort((a, b) => Math.hypot(a.x - c0.x, a.y - c0.y) - Math.hypot(b.x - c0.x, b.y - c0.y))
+            .slice(0, 6)
+            .map((f) => f.id);
+          map.prospection = { ressources: types, debut: performance.now() / 1000, depart: map.citadelle, cibles };
         },
       }));
     ch.push({ picto: "loupe", nom: tr("Prospecter"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: cherche });
