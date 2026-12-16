@@ -54,6 +54,8 @@ export const EN: Record<string, string> = {
   "{0} {1} · {2}": "{1} {0} · {2}",
   "Mode jeu": "Game mode",
   "Pleine lune": "Full moon",
+  "Cette nuit": "Tonight",
+  "Terre inconnue": "Unknown land",
   "Brouillard vivant": "Living fog",
   "Pause / lecture": "Pause / play",
   "Accélérer": "Speed up",

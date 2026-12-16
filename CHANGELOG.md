@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.0.8 — 2026-12-16
+
+- Routes refaites (carte v13) : deux grands axes qui traversent l'île et sortent de la carte, plus quelques embranchements vers les ressources.
+- Les trois widgets du haut (lune, temps, frise) ont la même hauteur et la même ligne de haut. Le bouton Atelier passe en bas à gauche.
+- Pictos en 3D blancs : cube (pierre), chariot de mine (fer), rondin (bois), briques (argile), poisson et filet (pêche), gerbe de blé (nourriture).
+- Boussole sur les cases cachées qu'on peut explorer. Une case cachée sélectionnée affiche « Terre inconnue ».
+- Pictos légèrement transparents au repos, blanc ferme quand ils sont sélectionnés. Pictos plus grands.
+
 ## 0.0.7 — 2026-12-16
 
 - Carte v12 : routes de terre entre les cases (sauf lacs et landes maudites), qui montent sur les plateaux par les rampes ; un pont de bois là où une route croise une rivière.

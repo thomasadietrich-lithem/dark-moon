@@ -91,7 +91,7 @@ function draw(): void {
     const fs = Math.min(1.3, Math.max(0.75, cam.rw / 1100));
     const fr = cam.rx + cam.rw - 10;
     drawFrise(ctx, horloge.jour, fr, cam.ry + 10, fs);
-    drawGrandeLune(ctx, horloge.jour, map.nuit, cam.rx + 10, cam.ry + 34, fs);
+    drawGrandeLune(ctx, horloge.jour, map.nuit, cam.rx + 10, cam.ry + 10, fs);
     if (temps) temps.place(fr - 300 * fs, cam.ry + 10, 62 * fs, fs);
   }
   requestAnimationFrame(draw);

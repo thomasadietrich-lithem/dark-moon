@@ -1,5 +1,5 @@
 /**
- * Carte animée (prototype visuel). Calques venant de art/carte_v12.py : sol 2560 × 1440 (un par saison), eau, glace,
+ * Carte animée (prototype visuel). Calques venant de art/carte_v13.py : sol 2560 × 1440 (un par saison), eau, glace,
  * régions, texture et bruit des nuages. Coordonnées de carte : 1280 × 720.
  * Saisons fondues l'une dans l'autre ; la neige arrive et fond par plaques (masque de bruit), pas d'un bloc.
  * Profondeur : au déplacement, sol, nuages, voiles et oiseaux glissent à des vitesses différentes.
@@ -477,15 +477,20 @@ export class AnimatedMap {
     const px = 1 / cam.k;
     if (this.options.pictos) {
       for (const f of this.fiches) {
-        if (!f.ressource || this.hidden.has(f.id) || f.id === this.selected) continue;
-        picto(g, f.ressource, f.x, f.y, 8.5 * px);
+        if (f.id === this.selected) continue;
+        if (this.hidden.has(f.id)) {
+          // boussole sur les cases cachées qu'on peut explorer
+          if (this.explorable(f.id) && this.hidden.size < this.fiches.length) picto(g, "boussole", f.x, f.y, 12 * px);
+          continue;
+        }
+        if (f.ressource) picto(g, f.ressource, f.x, f.y, 14 * px);
       }
     }
     if (this.selected !== null) {
       const f = this.fiches[this.selected];
-      const r = 20 * px;
-      pictoCercle(g, f.ressource, f.x, f.y, r, px);
-      const label = `${tr(BIOME_NOM[f.biome])} · ${tr(f.ressource ? RESSOURCE_NOM[f.ressource] : RIEN)}`;
+      const r = 26 * px;
+      pictoCercle(g, this.hidden.has(f.id) ? "boussole" : f.ressource, f.x, f.y, r, px);
+      const label = this.hidden.has(f.id) ? tr("Terre inconnue") : `${tr(BIOME_NOM[f.biome])} · ${tr(f.ressource ? RESSOURCE_NOM[f.ressource] : RIEN)}`;
       g.font = `${13 * px}px Georgia, serif`;
       g.textAlign = "center";
       g.textBaseline = "alphabetic";

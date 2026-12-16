@@ -18,25 +18,25 @@ export class Atelier {
   constructor(private map: AnimatedMap, private cam: Camera, private horloge: Horloge) {
     const css = document.createElement("style");
     css.textContent = `
-      .atl{position:fixed;top:0;left:8px;z-index:10;font:12px/1.2 system-ui,sans-serif;color:#ece8f6}
-      .atl .bar{display:flex;flex-wrap:wrap;gap:6px;padding:6px;background:rgba(20,16,32,.9);border:1px solid #5a4e78;border-top:0;border-radius:0 0 8px 8px;max-width:calc(100vw - 390px);min-width:280px}
+      .atl{position:fixed;bottom:0;left:8px;z-index:10;display:flex;flex-direction:column-reverse;align-items:flex-start;font:12px/1.2 system-ui,sans-serif;color:#ece8f6}
+      .atl .bar{display:flex;flex-wrap:wrap;gap:6px;padding:6px;background:rgba(20,16,32,.9);border:1px solid #5a4e78;border-bottom:0;border-radius:8px 8px 0 0;max-width:calc(100vw - 24px);min-width:280px}
       .atl.ferme .bar{display:none}
       .atl .grp{display:flex;flex-direction:column;gap:3px;padding:4px 6px;border:1px solid #3c3256;border-radius:6px}
       .atl .grp b{font-weight:600;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#bfb2dc}
       .atl .row{display:flex;flex-wrap:wrap;gap:3px}
       .atl button{font:inherit;color:inherit;background:#2c2444;border:1px solid #5a4e78;border-radius:5px;padding:5px 8px;min-height:30px;cursor:pointer}
       .atl button.on{background:#6b5a2a;border-color:#ffd678}
-      .atl .tog{display:block;margin:0;border-radius:0 0 8px 8px;border-top:0;padding:3px 14px;min-height:22px}`;
+      .atl .tog{display:block;margin:0;border-radius:8px 8px 0 0;border-bottom:0;padding:3px 14px;min-height:22px}`;
     document.head.appendChild(css);
     this.root.className = "atl ferme";
     const bar = document.createElement("div");
     bar.className = "bar";
     const tog = document.createElement("button");
     tog.className = "tog";
-    tog.textContent = tr("Atelier") + " ▾";
+    tog.textContent = tr("Atelier") + " ▴";
     const setOpen = (open: boolean) => {
       this.root.classList.toggle("ferme", !open);
-      tog.textContent = tr("Atelier") + (open ? " ▴" : " ▾");
+      tog.textContent = tr("Atelier") + (open ? " ▾" : " ▴");
     };
     tog.onclick = () => setOpen(this.root.classList.contains("ferme"));
     window.addEventListener("keydown", (e) => {

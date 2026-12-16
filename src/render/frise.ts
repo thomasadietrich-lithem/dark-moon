@@ -174,17 +174,19 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
  * rouge pour la lune de sang, et le nombre de jours avant la prochaine pleine lune.
  */
 export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: number, left: number, top: number, scale: number): void {
-  const r = 26 * scale;
-  const pad = 9 * scale;
-  const cx = left + pad + r;
-  const cy = top + pad + r;
+  // v0.0.8 : même hauteur que la frise (62) et même ligne de haut ; le texte passe à droite de la lune
+  const h = 62 * scale;
+  const w = 168 * scale;
+  const r = 22 * scale;
+  const cx = left + 9 * scale + r;
+  const cy = top + h / 2;
   const sang = estLuneDeSang(jour);
   g.save();
   g.fillStyle = "rgba(14,12,24,0.74)";
   g.strokeStyle = sang && nuit > 0.05 ? "rgba(255,110,90,0.6)" : "rgba(255,214,120,0.35)";
   g.lineWidth = 1;
   g.beginPath();
-  g.roundRect(left, top, (r + pad) * 2, (r + pad) * 2 + 18 * scale, 8 * scale);
+  g.roundRect(left, top, w, h, 8 * scale);
   g.fill();
   g.stroke();
   if (nuit > 0.01) {
@@ -211,11 +213,16 @@ export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: 
   g.restore();
   const jl = joursAvantPleineLune(jour);
   const prochaineSang = estLuneDeSang(jour + jl);
-  const txt = nuit > 0.5 ? tr(sang ? "Lune de sang" : "Pleine lune") : `${tr(prochaineSang ? "Lune de sang" : "Pleine lune")} : ${Math.ceil(jl)} ${tr("j")}`;
-  g.font = `${Math.round(10 * scale)}px Georgia, serif`;
-  g.textAlign = "center";
+  const titre = nuit > 0.5 ? tr(sang ? "Lune de sang" : "Pleine lune") : tr(prochaineSang ? "Lune de sang" : "Pleine lune");
+  const sous = nuit > 0.5 ? tr("Cette nuit") : `${Math.ceil(jl)} ${tr("j")}`;
+  const tx = cx + r + 12 * scale;
+  g.textAlign = "left";
   g.textBaseline = "middle";
   g.fillStyle = prochaineSang || (sang && nuit > 0.5) ? "#ff9a86" : "#f6eedc";
-  g.fillText(txt, cx, top + (r + pad) * 2 + 7 * scale);
+  g.font = `${Math.round(13 * scale)}px Georgia, serif`;
+  g.fillText(titre, tx, top + h * 0.36);
+  g.font = `${Math.round(11 * scale)}px Georgia, serif`;
+  g.globalAlpha = 0.8;
+  g.fillText(sous, tx, top + h * 0.68);
   g.restore();
 }
