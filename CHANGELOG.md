@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.27 — 2026-12-16
+
+- Alerte de famine plus simple : « Les habitants meurent de faim, la peur augmente. »
+
 ## 0.0.26 — 2026-12-16
 
 - Fluidité : le territoire n'est plus renvoyé à la carte graphique à chaque image (×2 images par seconde en test) ; la résolution baisse seule si les images tardent, puis remonte.

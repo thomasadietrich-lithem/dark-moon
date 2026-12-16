@@ -33,7 +33,7 @@ export class AlerteFamine {
   }
 
   private texte(): void {
-    this.root.innerHTML = `<i>!</i><span><b>${tr("Famine")}</b>${tr("Les habitants meurent de faim. La Peur va monter et la population mourra si l'on ne trouve pas vite de la nourriture.")}</span>`;
+    this.root.innerHTML = `<i>!</i><span><b>${tr("Famine")}</b>${tr("Les habitants meurent de faim, la peur augmente.")}</span>`;
   }
 
   /** Montre ou cache l'alerte, posée au-dessus de la citadelle (coordonnées d'écran). */
