@@ -3,6 +3,7 @@
  * niveaux des bâtiments, influence des trois factions. Logique pure, sans dessin ni hasard.
  * Le temps est celui de l'horloge (jours de jeu) : un chantier se termine quand le jour atteint sa fin.
  */
+import { Bataille } from "./combat";
 import { BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
 
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
@@ -15,10 +16,12 @@ export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
 
 export type TypeChantier = "decouverte" | "prise" | "construction" | "escouade";
 /** Une escouade sur la carte : sur sa case, ou en marche de « de » vers « vers » entre deux jours. */
-export interface Escouade { id: number; tuile: number; vers?: number; depart?: number; arrivee?: number }
+export interface Escouade { id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; pv?: number; pvMax?: number; xp?: number }
 export interface Chantier { tuile: number; type: TypeChantier; debut: number; duree: number; batiment?: string; niveau?: number }
 
 export class Jeu {
+  /** Bandes ennemies et combats (fil troupes, 2026-12-16). */
+  bataille = new Bataille();
   stocks: Record<Stock, number> = { or: 60, population: 20, nourriture: 40, bois: 30, argile: 10, pierre: 0, fer: 0 };
   /** Comptes de chaque mois (graphiques du menu économique), 36 mois au plus. */
   historique: Record<Stock, Mois>[] = [];

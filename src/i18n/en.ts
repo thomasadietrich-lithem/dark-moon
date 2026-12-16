@@ -301,4 +301,10 @@ export const EN: Record<string, string> = {
   "Montre où trouver cette ressource": "Shows where to find this resource",
   "Pâturages": "Pastures",
   "Poissons": "Fish",
+  "Bêtes": "Beasts",
+  "Brigands": "Brigands",
+  "Engeance de la brume": "Mist spawn",
+  "Recrue": "Recruit",
+  "Bronze": "Bronze",
+  "Argent": "Silver",
 };

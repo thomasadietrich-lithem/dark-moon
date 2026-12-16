@@ -76,6 +76,12 @@ export class AnimatedMap {
   prospection: { ressources: string[]; debut: number; depart: number; cibles: number[] } | null = null;
   /** Cases dont le bâtiment est peint sur la carte : leur picto n'est plus dessiné. */
   tuilesPeintes = new Set<number>();
+  /** Bandes ennemies et mêlées : dessinées par le jeu (coordonnées de carte), avant les escouades. */
+  dessinerTroupes: ((g: CanvasRenderingContext2D, px: number, t: number) => void) | null = null;
+  /** Cases reliées à une case (terre ou pont). */
+  voisins(id: number): number[] {
+    return [...(this.relies[id] ?? [])];
+  }
   /** Escouades à dessiner (posées par le jeu à chaque image) : pied du porte-étendard, rang, marche en cours. */
   troupes: { x: number; y: number; rang: number; choisie: boolean; vers?: [number, number]; decalage: number }[] = [];
   private now = 0;
@@ -165,6 +171,8 @@ export class AnimatedMap {
     g.clearRect(0, 0, MW, MH);
     g.drawImage(eau, 0, 0);
     const wd = g.getImageData(0, 0, MW, MH).data;
+    this.eau = new Uint8Array(MW * MH);
+    for (let i = 0; i < MW * MH; i++) this.eau[i] = wd[i * 4] >= 76 ? 1 : 0;
     // liaisons par la terre : on compte les points de frontière hors de l'eau, puis on ajoute les ponts
     const terre = new Map<number, number>();
     for (let y = 0; y < MH - 1; y++) {
@@ -234,6 +242,14 @@ export class AnimatedMap {
   }
 
   /** Région sous un point de la carte (null hors de l'île). */
+  /** Masque de l'eau (rivières, lacs) : les troupes n'y marchent jamais. */
+  private eau?: Uint8Array;
+  surEau(mx: number, my: number): boolean {
+    const x = Math.round(mx), y = Math.round(my);
+    if (!this.eau || x < 0 || y < 0 || x >= MW || y >= MH) return false;
+    return this.eau[y * MW + x] === 1;
+  }
+
   regionAt(mx: number, my: number): number | null {
     if (mx < 0 || my < 0 || mx >= MW || my >= MH) return null;
     const v = this.ids[Math.floor(my) * MW + Math.floor(mx)];
@@ -847,6 +863,7 @@ export class AnimatedMap {
         }
       }
     }
+    this.dessinerTroupes?.(g, px, t);
     // escouades : le chemin de la marche en pointillés, un halo sous l'escouade choisie, puis les soldats (du nord au sud)
     for (const e of this.troupes) {
       if (!e.vers) continue;

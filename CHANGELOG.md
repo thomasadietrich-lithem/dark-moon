@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.18 — 2026-12-16
+
+- Combat : morts (pleines lunes, engeance les lunes de sang), brigands et bêtes (tirage mensuel) marchent vers le territoire, porte-étendard entre deux chouettes.
+- Jauges de vie, dé caché par à-coups (un 6 plus gros), grades bronze / argent / or à 30 / 80 / 160 XP, renforts des deux camps.
+- Mêlée éclatée, plus de chaos avec les renforts ; rayons d'or, étendard du vaincu qui tombe, cercles dorés de grade ; pas de bandeau.
+- Une escouade vaincue meurt. Personne ne se tient dans l'eau.
+
 ## 0.0.17 — 2026-12-16
 
 - Explorer coûte de l'or (15, chiffre d'exemple) au lieu de nourriture.

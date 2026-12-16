@@ -21,6 +21,8 @@ import { Jeu } from "./core/jeu";
 import { WidgetObjectif } from "./ui/objectif";
 import { AlerteFamine } from "./ui/alerte";
 import { ecrire, lire } from "./core/sauvegarde";
+import { Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, multAnnee, type Famille } from "./core/combat";
+import { chiffre, cranesSous, dessinerBande, dessinerFin, dessinerMelee, typeAllie } from "./render/troupes";
 import { dessinerJauge } from "./render/jauges";
 import { DEPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
@@ -337,9 +339,13 @@ function draw(): void {
       }
     }
     map.peintures = peintures;
+    combats();
     const pos = positions();
     const rg = rangDe(jeu.rangMilitaire);
-    map.troupes = jeu.escouades.map((e) => ({ ...pos.get(e.id)!, rang: rg, choisie: e.id === escouadeChoisie, decalage: e.id * 1.7 }));
+    // une escouade en combat se dessine dans la mêlée
+    map.troupes = jeu.escouades
+      .filter((e) => !(e.vers === undefined && jeu.bataille.combatSur(e.tuile)))
+      .map((e) => ({ ...pos.get(e.id)!, rang: rg, choisie: e.id === escouadeChoisie, decalage: e.id * 1.7 }));
     map.draw(ctx, cam, t, dt);
     ambiance.draw(ctx, cam.rx, cam.ry, cam.rw, cam.rh, map.nuit, map.sang, t, Math.min(dt, 0.1));
     // bandeau : tient en largeur (lune 168 + 2 boutons + temps 52 + frise 300 + roue, et les écarts)
@@ -422,6 +428,121 @@ function etatEco(): EtatEco {
 }
 
 /** La citadelle est posée dès le début de la partie (niveau 1, elle rapporte de l'or). */
+// ---------------------------------------------------------------- combat (fil troupes, 2026-12-16)
+let dejaPleine = false;
+let moisApparition = -1;
+const fantomes = new Map<string, number>();
+const graphe = {
+  voisins: (id: number) => map.voisins(id),
+  possede: (id: number) => map.statuts.get(id) === "possede",
+  distance: (a: number, b: number) => Math.hypot(map.fiches[a].x - map.fiches[b].x, map.fiches[a].y - map.fiches[b].y),
+};
+
+/** Une case d'où surgit une bande : à 2 ou 3 cases du territoire, de préférence dans la brume. */
+function caseApparition(): number | null {
+  const dist = new Map<number, number>();
+  const file: number[] = [];
+  for (const [id, s] of map.statuts) if (s === "possede") { dist.set(id, 0); file.push(id); }
+  while (file.length) {
+    const a = file.shift()!;
+    for (const v of map.voisins(a)) if (!dist.has(v)) { dist.set(v, dist.get(a)! + 1); file.push(v); }
+  }
+  const occupees = new Set(jeu.bataille.bandes.map((b) => b.tuile));
+  let choix = [...dist].filter(([id, d]) => d >= 2 && d <= 3 && !occupees.has(id)).map(([id]) => id);
+  if (!choix.length) choix = [...dist].filter(([id, d]) => d >= 1 && !occupees.has(id)).map(([id]) => id);
+  if (!choix.length) return null;
+  const caches = choix.filter((id) => map.hidden.has(id));
+  const liste = caches.length ? caches : choix;
+  return liste[Math.floor(jeu.bataille.hasard() * liste.length)];
+}
+
+function apparition(famille: Famille): void {
+  const tuile = caseApparition();
+  if (tuile === null) return;
+  const annee = Math.floor(horloge.jour / 360);
+  const cranes = 1 + annee + (jeu.bataille.hasard() < 0.35 ? 1 : 0);
+  jeu.bataille.ajouterBande(famille, cranes, tuile, horloge.jour);
+}
+
+/** Apparitions, combats, ravages ; une escouade vaincue meurt. */
+function combats(): void {
+  if (!map.ready || !centreAuDepart) return;
+  const B = jeu.bataille;
+  // pleine lune : les morts se lèvent (l'engeance de la brume les nuits de lune de sang) ; chaque mois, brigands ou bêtes
+  const pleine = map.nuit > 0.5;
+  if (pleine && !dejaPleine && horloge.jour > 190) apparition(map.sang ? "engeance" : "morts");
+  dejaPleine = pleine;
+  const mois = Math.floor(horloge.jour / 30);
+  if (mois !== moisApparition) {
+    if (moisApparition >= 0 && horloge.jour > 190 && B.hasard() < 0.45) apparition(B.hasard() < 0.5 ? "brigands" : "betes");
+    moisApparition = mois;
+  }
+  const morts = B.avance(horloge.jour, jeu.escouades, jeu.rangMilitaire, graphe);
+  if (morts.length) {
+    jeu.escouades = jeu.escouades.filter((e) => !morts.includes(e.id));
+    if (escouadeChoisie !== null && morts.includes(escouadeChoisie)) escouadeChoisie = null;
+  }
+  const r = B.ravages(horloge.jour, graphe.possede);
+  const dj = B.pasJours;
+  jeu.stocks.or = Math.max(0, jeu.stocks.or - r.or * dj);
+  jeu.stocks.population = Math.max(0, jeu.stocks.population - r.population * dj);
+  jeu.peur = Math.min(100, jeu.peur + r.peur * dj);
+}
+
+/** Bandes, mêlées, chiffres de dégâts et fins de combat (coordonnées de carte). */
+function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number): void {
+  const B = jeu.bataille;
+  const jour = horloge.jour;
+  const vu = (id: number) => !map.hidden.has(id);
+  const centre = (id: number): [number, number] => [map.fiches[id].x, map.fiches[id].y + 6];
+  for (const b of [...B.bandes].sort((a, c) => map.fiches[a.tuile].y - map.fiches[c.tuile].y)) {
+    if (B.combatSur(b.tuile) && b.vers === undefined) continue;
+    let [x, y] = centre(b.tuile);
+    x += 22;
+    if (b.vers !== undefined && b.depart !== undefined && b.arrivee !== undefined) {
+      const [x1, y1] = centre(b.vers);
+      const p = Math.min(1, Math.max(0, (jour - b.depart) / (b.arrivee - b.depart)));
+      x += (x1 + 22 - x) * p;
+      y += (y1 - y) * p;
+      if (!vu(b.tuile) && !vu(b.vers)) continue;
+    } else if (!vu(b.tuile)) continue;
+    dessinerBande(g, b.famille, b.cranes, x, y, t, b.id, b.vers !== undefined);
+    cranesSous(g, b.cranes, x, y + 30, px);
+  }
+  const rang = jeu.rangMilitaire;
+  const sR = STATS_RANG[Math.min(2, rang)];
+  for (const c of B.combats) {
+    const A = jeu.escouades.filter((e) => e.tuile === c.tuile && e.vers === undefined);
+    const E = B.bandes.filter((b) => b.tuile === c.tuile && b.vers === undefined);
+    if (!A.length || !E.length) continue;
+    const [x, y] = centre(c.tuile);
+    const mult = multAnnee(jour);
+    const pvA = A.reduce((s, e) => s + (e.pv ?? 0), 0), maxA = A.reduce((s, e) => s + (e.pvMax ?? 1), 0);
+    const pvE = E.reduce((s, b) => s + b.pv, 0), maxE = E.reduce((s, b) => s + b.pvMax, 0);
+    const xp = Math.max(...A.map((e) => e.xp ?? 0));
+    dessinerMelee(g, {
+      tuile: c.tuile, x, y, typeA: typeAllie(rang), typeE: E[0].famille,
+      hommesA: A.reduce((s, e) => s + hommesDebout(e.pv ?? 0, sR.pvHomme), 0),
+      hommesE: E.reduce((s, b) => s + hommesDebout(b.pv, STATS_FAMILLE[b.famille].pvMembre * mult), 0),
+      totalA: A.length * sR.hommes, totalE: E.reduce((s, b) => s + Math.round(b.pvMax / (STATS_FAMILLE[b.famille].pvMembre * mult)), 0),
+      pvA: pvA / maxA, pvE: pvE / maxE, groupes: c.groupes, grade: gradeDe(xp), xp,
+    }, t, px, fantomes, (mx, my) => map.regionAt(mx, my) === c.tuile && !map.surEau(mx, my));
+    // chiffres : au-dessus de la jauge du camp touché ; un 6 s'affiche plus gros
+    const R = 10 + 6 * Math.max(2, c.groupes);
+    for (const k of B.coups) {
+      if (k.tuile !== c.tuile || jour - k.jour > 1.6 || jour < k.jour) continue;
+      const bx = k.camp === "allie" ? x - R - 10 : x + R + 10;
+      chiffre(g, bx, y - 70, k.degats, k.six, (jour - k.jour) / 1.6, px);
+    }
+  }
+  for (const f of B.fins) {
+    const age = (jour - f.jour) * 0.9;
+    if (age < 0 || age > 3.2) continue;
+    const [x, y] = centre(f.tuile);
+    dessinerFin(g, x, y, f.vainqueur === "allie", typeAllie(f.rang), f.famille, age, f.grade !== undefined, t, px);
+  }
+}
+
 interface Sauvegarde {
   v: 1;
   jour: number;
@@ -444,6 +565,7 @@ function charger(): void {
   if (!s || s.v !== 1) return;
   try {
     jeu = Object.assign(new Jeu(), s.jeu);
+    jeu.bataille = Object.assign(new Bataille(), s.jeu.bataille ?? {});
     horloge.jour = s.jour;
     dernierJour = s.jour;
     map.restaurer(s.cachees, s.statuts as never, s.batiments);
@@ -499,6 +621,7 @@ function startMap(): void {
   factions = new WidgetFactions();
   ressources = new BarreRessources(horloge, etatEco);
   objectif = new WidgetObjectif();
+  map.dessinerTroupes = dessinerTroupes;
   alerte = new AlerteFamine();
   bandeau = new Bandeau(horloge, {
     centrer: centrer,
