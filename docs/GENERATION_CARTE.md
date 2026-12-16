@@ -1,6 +1,6 @@
 # DARK MOON — règles de génération de la carte
 
-> Révision 12 · 2026-12-16 · tenu par la conversation « build ». Une ligne par règle, avec les mots de Thomas.
+> Révision 13 · 2026-12-16 · tenu par la conversation « build ». Une ligne par règle, avec les mots de Thomas.
 > Script de référence : `art/carte_v12.py <découverte> <relief> <graine> <saison>` (il exporte un sol 2560 × 1440 par saison et les calques eau / glace / nuages / régions en 1280 × 720 pour la démo animée) du dépôt (les versions précédentes sont gardées).
 > Statuts : DÉCIDÉ · PROPOSÉ · REFUSÉ · À VALIDER.
 
@@ -108,6 +108,6 @@
 | Statuts de case | PROPOSÉ (0.0.9) | Possédée : bord vert pulsant ; conquête en cours : pointillés vert-jaune qui tournent ; corruption en cours : pointillés pourpres qui tournent ; corrompue : bord rouge pulsant et voile rouge léger. La colonie de départ est possédée. |
 | Sélection | PROPOSÉ (0.0.9) | Sans cercle : frontière épaisse dorée, picto agrandi en blanc plein. Friche : sac barré, pas de texte « Rien à exploiter ». |
 | Neige sur les arbres | PROPOSÉ (v15) | « Applique de la neige sur le dessus de certains arbres. » En hiver, environ 45 % des feuillus gardent une couronne sombre coiffée de neige ; les conifères ont un chapeau de neige. Bouleaux adoucis, moins de fleurs au printemps. |
-| Territoire | PROPOSÉ (0.0.10) | Une seule frontière autour de toutes les cases possédées, lissée et épaisse, sans angles brusques. |
+| Territoire | PROPOSÉ (0.0.11) | Une seule frontière autour de toutes les cases possédées, lissée, sans angles brusques ; épaissie encore en 0.0.11 (« Épaissis les frontières »), comme la sélection, les statuts et les voisines explorables. Une case cachée sélectionnée affiche « Explorer », plus « Terre inconnue ». |
 | Citadelle et départ | PROPOSÉ (0.0.10) | Citadelle sur la case visible la plus centrale (ni lac ni landes), plus ses 2 voisines les plus proches : 3 cases découvertes au départ. |
 | Révélation | PROPOSÉ (0.0.10) | « Au moment de découvrir une tuile, le picto ressource apparaît à la fin » : fondu 0,6 s après le recul du brouillard. |
