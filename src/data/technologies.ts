@@ -1,50 +1,111 @@
 /**
- * Arbre technologique (EXEMPLE pour la maquette, contenu à définir avec Thomas).
- * v0.0.10 (Thomas, 2026-12-16) : par âges, Âge I à V ; onglets Société (passages d'âge), Économie, Militaire.
- * Les ressources suivent les âges : I bois et nourriture, II briques, III pierre, IV fer.
+ * Arbre technologique (chiffres d'EXEMPLE, à régler avec Thomas).
+ * v0.0.22 (Thomas, 2026-12-16 soir) : une ligne par production, qui progresse avec les âges (« à l'âge 1, bûcheronnage 1.
+ * À l'âge 3, bûcheronnage 2. À l'âge 5, bûcheronnage 3 »). Un niveau débloqué dans l'arbre se construit ensuite sur
+ * la carte, pas avant. Nourriture : champ de blé, puis moulin, élevage et pêche qui en dépendent ; bûcheron, puis
+ * argilière qui en dépend. Passage d'âge : la ressource de l'âge précédent et de l'or, de plus en plus.
  */
+import type { Prix, Stock } from "./batiments";
+
 export type Onglet = "societe" | "economie" | "militaire";
 export const ONGLETS: Onglet[] = ["societe", "economie", "militaire"];
 export const ONGLET_NOM: Record<Onglet, string> = { societe: "Société", economie: "Économie", militaire: "Militaire" };
+export const AGE_NOM = ["", "Âge I", "Âge II", "Âge III", "Âge IV", "Âge V"];
+
+/** Une ligne de l'arbre : une production (ou une recherche) qui monte de niveau avec les âges. */
+export interface Ligne {
+  id: string;
+  nom: string;
+  picto: string;
+  onglet: Onglet;
+  groupe: string;
+  /** Ligne dont elle dépend (son niveau I demande le niveau I du parent). */
+  parent?: string;
+  /** Âge de chaque niveau (I, II, III). */
+  ages: number[];
+  /** Ce que chaque niveau apporte. */
+  effets: string[];
+  /** Ressource payée en plus de l'or à partir du niveau II. */
+  matiere?: Stock;
+}
+
 export interface Techno {
   id: string;
   nom: string;
   desc: string;
-  age: 1 | 2 | 3 | 4 | 5;
+  age: number;
   onglet: Onglet;
   picto: string;
   requis: string[];
+  prix: Prix;
+  ligne: string;
+  niveau: number;
 }
 
-export const AGE_NOM = ["", "Âge I", "Âge II", "Âge III", "Âge IV", "Âge V"];
-
-export const TECHNOS: Techno[] = [
-  // Société : seulement les passages d'âge pour l'instant (Thomas, 2026-12-16)
-  { id: "charte", nom: "Charte de la colonie", desc: "La colonie est fondée autour de sa citadelle.", age: 1, onglet: "societe", picto: "citadelle", requis: [] },
-  { id: "bourg", nom: "Passage à l'Âge II : le bourg", desc: "Ouvre l'Âge II et les briques.", age: 2, onglet: "societe", picto: "maison", requis: ["charte"] },
-  { id: "ville", nom: "Passage à l'Âge III : la ville", desc: "Ouvre l'Âge III et la pierre.", age: 3, onglet: "societe", picto: "maison", requis: ["bourg"] },
-  { id: "cite", nom: "Passage à l'Âge IV : la cité", desc: "Ouvre l'Âge IV et le fer.", age: 4, onglet: "societe", picto: "citadelle", requis: ["ville"] },
-  { id: "capitale", nom: "Passage à l'Âge V : la capitale", desc: "La colonie devient une capitale.", age: 5, onglet: "societe", picto: "citadelle", requis: ["cite"] },
-  // Économie
-  { id: "bucheron", nom: "Bûcheronnage", desc: "Exploite les bois voisins de la colonie.", age: 1, onglet: "economie", picto: "bois", requis: [] },
-  { id: "champs", nom: "Champs de blé", desc: "Les prés possédés deviennent des champs.", age: 1, onglet: "economie", picto: "nourriture", requis: [] },
-  { id: "peche", nom: "Pêche", desc: "Barques et filets sur les lacs.", age: 2, onglet: "economie", picto: "peche", requis: [] },
-  { id: "elevage", nom: "Élevage", desc: "Des vaches dans les prés enclos.", age: 1, onglet: "economie", picto: "elevage", requis: ["champs"] },
-  { id: "argiliere", nom: "Argilière", desc: "Creuse les fosses d'argile et cuit les briques.", age: 2, onglet: "economie", picto: "argile", requis: ["bucheron"] },
-  { id: "moulin", nom: "Moulin", desc: "Plus de nourriture par champ.", age: 2, onglet: "economie", picto: "nourriture", requis: ["champs"] },
-  { id: "taille", nom: "Taille de pierre", desc: "Ouvre les carrières des plateaux rocheux.", age: 3, onglet: "economie", picto: "pierre", requis: ["argiliere"] },
-  { id: "mine", nom: "Mine", desc: "Extrait le fer des filons.", age: 4, onglet: "economie", picto: "fer", requis: ["taille"] },
-  // Militaire (Thomas, 2026-12-16 : « Ajoute les troupes sur cet écran. Recherches sur des armes / Torches & braseros. »)
-  // Les troupes : le rang de toutes les escouades (Militaire I à III), le nombre d'escouades venant de l'âge
-  { id: "milice", nom: "Militaire I : la Milice", desc: "Escouades de 6 hommes à fourches.", age: 1, onglet: "militaire", picto: "epees", requis: [] },
-  { id: "soldats", nom: "Militaire II : les Soldats", desc: "Escouades de 10 hommes, lances et boucliers.", age: 2, onglet: "militaire", picto: "epees", requis: ["milice"] },
-  { id: "chevaliers", nom: "Militaire III : les Chevaliers", desc: "Escouades de 15 hommes, piques et écus.", age: 3, onglet: "militaire", picto: "epees", requis: ["soldats"] },
-  // Les armes : les escouades frappent plus fort
-  { id: "armes1", nom: "Armes I : fers de lance", desc: "Dégâts des escouades ×1,15.", age: 2, onglet: "militaire", picto: "fer", requis: ["milice"] },
-  { id: "armes2", nom: "Armes II : épées", desc: "Dégâts des escouades ×1,3.", age: 3, onglet: "militaire", picto: "fer", requis: ["armes1"] },
-  { id: "armes3", nom: "Armes III : acier trempé", desc: "Dégâts des escouades ×1,5.", age: 4, onglet: "militaire", picto: "fer", requis: ["armes2"] },
-  // La lumière contre la nuit : torches puis braseros sur les cases possédées
-  { id: "torches", nom: "Torches", desc: "Les cases possédées s'éclairent la nuit : la corruption y avance moins vite.", age: 1, onglet: "militaire", picto: "tour", requis: [] },
-  { id: "braseros", nom: "Braseros", desc: "Des feux aux portes : les nuits de pleine lune font moins peur.", age: 3, onglet: "militaire", picto: "tour", requis: ["torches"] },
-  { id: "remparts", nom: "Remparts", desc: "Les cases possédées résistent mieux à la corruption.", age: 3, onglet: "militaire", picto: "pierre", requis: ["milice"] },
+export const LIGNES: Ligne[] = [
+  // Société : les passages d'âge
+  { id: "age", nom: "Âges de la colonie", picto: "citadelle", onglet: "societe", groupe: "Société", ages: [1, 2, 3, 4, 5], effets: ["La colonie est fondée autour de sa citadelle.", "Le bourg : ouvre les briques et une 2e escouade.", "La ville : ouvre la pierre et une 3e escouade.", "La cité : ouvre le fer.", "La capitale."] },
+  // Économie : nourriture
+  { id: "champs", nom: "Champs de blé", picto: "nourriture", onglet: "economie", groupe: "Nourriture", ages: [1, 3, 5], effets: ["Champs I sur les prés.", "Champs II.", "Champs III."], matiere: "nourriture" },
+  { id: "moulin", nom: "Moulin", picto: "nourriture", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 4], effets: ["+1 nourriture par mois et par champ.", "+2 nourriture par mois et par champ."], matiere: "bois" },
+  { id: "elevage", nom: "Élevage", picto: "elevage", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 3, 5], effets: ["Élevage I sur les pâturages.", "Élevage II.", "Élevage III."], matiere: "nourriture" },
+  { id: "peche", nom: "Pêche", picto: "peche", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 4, 5], effets: ["Pêcheurs I sur les lacs.", "Pêcheurs II.", "Pêcheurs III."], matiere: "bois" },
+  // Économie : matériaux
+  { id: "bucheron", nom: "Bûcheronnage", picto: "bois", onglet: "economie", groupe: "Matériaux", ages: [1, 3, 5], effets: ["Scierie I dans les bois.", "Scierie II.", "Scierie III."], matiere: "bois" },
+  { id: "argiliere", nom: "Argilière", picto: "argile", onglet: "economie", groupe: "Matériaux", parent: "bucheron", ages: [2, 3, 5], effets: ["Briqueterie I sur l'argile.", "Briqueterie II.", "Briqueterie III."], matiere: "argile" },
+  { id: "taille", nom: "Taille de pierre", picto: "pierre", onglet: "economie", groupe: "Matériaux", parent: "argiliere", ages: [3, 4, 5], effets: ["Carrière I sur les plateaux.", "Carrière II.", "Carrière III."], matiere: "pierre" },
+  { id: "mine", nom: "Mine", picto: "fer", onglet: "economie", groupe: "Matériaux", parent: "taille", ages: [4, 5, 5], effets: ["Mine I sur les filons.", "Mine II.", "Mine III."], matiere: "fer" },
+  // Militaire : troupes, armes, lumière, fortifications
+  { id: "troupes", nom: "Troupes", picto: "epees", onglet: "militaire", groupe: "Escouades", ages: [1, 2, 3], effets: ["La Milice : escouades de 6 hommes à fourches.", "Les Soldats : 10 hommes, lances et boucliers.", "Les Chevaliers : 15 hommes, piques et écus."], matiere: "bois" },
+  { id: "armes", nom: "Armes", picto: "fer", onglet: "militaire", groupe: "Escouades", parent: "troupes", ages: [2, 3, 4], effets: ["Fers de lance : dégâts ×1,15.", "Épées : dégâts ×1,3.", "Acier trempé : dégâts ×1,5."], matiere: "fer" },
+  { id: "lumiere", nom: "Lumière", picto: "tour", onglet: "militaire", groupe: "Contre la nuit", ages: [1, 3], effets: ["Torches : la corruption avance moins vite sur les cases possédées.", "Braseros : les pleines lunes font moins peur."], matiere: "bois" },
+  { id: "remparts", nom: "Remparts", picto: "pierre", onglet: "militaire", groupe: "Contre la nuit", parent: "lumiere", ages: [3, 5], effets: ["Les cases possédées résistent mieux à la corruption.", "Remparts de la citadelle plus solides."], matiere: "pierre" },
 ];
+
+/** Ressource propre à chaque âge, payée pour passer à l'âge suivant (Thomas, 2026-12-16 soir). */
+const RESSOURCE_AGE: Record<number, Stock> = { 1: "bois", 2: "argile", 3: "pierre", 4: "fer" };
+
+function prixDe(l: Ligne, n: number, age: number): Prix {
+  if (l.id === "age") {
+    if (n === 1) return {};
+    // passer à l'âge N : la ressource de l'âge N-1 et de l'or, en crescendo
+    return { or: [0, 0, 60, 120, 200, 300][age], [RESSOURCE_AGE[age - 1]]: [0, 0, 60, 80, 100, 120][age] };
+  }
+  const p: Prix = { or: 10 + 15 * (age - 1) };
+  if (n > 1 && l.matiere) p[l.matiere] = 15 * n + 5 * age;
+  return p;
+}
+
+const ROMAIN = ["", "I", "II", "III", "IV", "V"];
+
+export const TECHNOS: Techno[] = LIGNES.flatMap((l) =>
+  l.ages.map((age, i) => {
+    const n = i + 1;
+    const requis = n > 1 ? [`${l.id}${n - 1}`] : l.parent ? [`${l.parent}1`] : [];
+    return {
+      id: `${l.id}${n}`,
+      nom: l.id === "age" ? AGE_NOM[n] : `${l.nom} ${ROMAIN[n]}`,
+      desc: l.effets[i],
+      age,
+      onglet: l.onglet,
+      picto: l.picto,
+      requis,
+      prix: prixDe(l, n, age),
+      ligne: l.id,
+      niveau: n,
+    };
+  }),
+);
+
+/** Ce qu'on possède dès le départ. */
+export const ACQUIS_DEPART = ["age1", "champs1", "bucheron1", "troupes1"];
+
+/** Ligne de l'arbre qui débloque chaque bâtiment de case. */
+export const LIGNE_BATIMENT: Record<string, string> = { champs: "champs", elevage: "elevage", pecheurs: "peche", scierie: "bucheron", briqueterie: "argiliere", carriere: "taille", mine: "mine" };
+
+/** Niveau atteint dans une ligne. */
+export function niveauLigne(acquis: Set<string>, ligne: string): number {
+  let n = 0;
+  while (acquis.has(`${ligne}${n + 1}`)) n++;
+  return n;
+}

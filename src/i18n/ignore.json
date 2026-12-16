@@ -102,5 +102,9 @@
  "<span>{0}</span><span>{1} %</span>",
  ".opt .cout",
  ".opt .eff",
- ".pied"
+ ".pied",
+ "italic bold {0}px Georgia, serif",
+ ".bdo .wid",
+ ".res, .obj",
+ "nm fils"
 ]

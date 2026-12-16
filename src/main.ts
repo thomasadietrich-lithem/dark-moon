@@ -31,6 +31,7 @@ import { DEPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { peintureCase, peintureCitadelle } from "./render/batiments";
 import type { Escouade } from "./core/jeu";
+import { ACQUIS_DEPART, LIGNE_BATIMENT, niveauLigne } from "./data/technologies";
 import { BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixNiveau, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr } from "./i18n/i18n";
 import { MW, MH } from "./ui/camera";
@@ -84,7 +85,11 @@ const ROMAIN = ["", "I", "II", "III", "IV", "V"];
 function construire(id: number, bat: Batiment, niv: number): Choix | null {
   if (niv >= bat.niveaux) return null;
   const n = niv + 1;
+  // un niveau se construit seulement une fois débloqué dans l'arbre technologique (Thomas, 2026-12-16 soir) : grisé avant
+  const ligne = LIGNE_BATIMENT[bat.id];
+  const bloque = ligne && arbre && niveauLigne(arbre.acquis, ligne) < n ? tr("À débloquer dans l'arbre technologique") : undefined;
   return {
+    bloque,
     picto: bat.picto,
     nom: `${tr(bat.nom)} ${ROMAIN[n]}`,
     detail: tr(bat.detail),
@@ -740,6 +745,29 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   const centre = (id: number): [number, number] => map.terreProche(map.fiches[id].x, map.fiches[id].y + 6, id);
   // cases qui se battent : poussière et fumée (et le feu d'un siège sur la citadelle)
   const assieges = B.assiegeants(map.citadelle);
+  // hiver : les champs dorment (Thomas, 2026-12-16 soir) : des « z » montent doucement au-dessus de chaque champ
+  if (couche === "brume" && [11, 0, 1].includes(((jeu.moisEnCours % 12) + 12) % 12)) {
+    for (const [tid, b] of jeu.batiments) {
+      if (b.id !== "champs" || map.hidden.has(tid)) continue;
+      const [cx, cy] = centre(tid);
+      g.save();
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      for (let k = 0; k < 3; k++) {
+        const ph = (t * 0.35 + k / 3 + tid * 0.17) % 1;
+        g.globalAlpha = Math.sin(ph * Math.PI) * 0.85;
+        g.font = `italic bold ${(13 + 9 * ph) * px}px Georgia, serif`;
+        g.fillStyle = "#eef4ff";
+        g.strokeStyle = "rgba(20,24,40,.7)";
+        g.lineWidth = 2.2 * px;
+        const x = cx + (8 + 14 * ph + 4 * Math.sin(ph * 6)) * px;
+        const y = cy - (14 + 36 * ph) * px;
+        g.strokeText("z", x, y);
+        g.fillText("z", x, y);
+      }
+      g.restore();
+    }
+  }
   for (const c of B.combats) {
     if (!vu(c.tuile) || couche !== "sol") continue;
     const [x, y] = centre(c.tuile);
@@ -906,7 +934,8 @@ function charger(): void {
     horloge.jour = s.jour;
     dernierJour = s.jour;
     map.restaurer(s.cachees, s.statuts as never, s.batiments);
-    if (arbre) arbre.acquis = new Set(s.acquis);
+    // anciennes sauvegardes (arbre d'avant 0.0.22) : on repart des acquis de départ
+    if (arbre) arbre.acquis = new Set([...s.acquis].some((x) => x === "charte") ? ACQUIS_DEPART : s.acquis);
   } catch {
     nouvellePartie();
   }
@@ -927,7 +956,7 @@ function nouvellePartie(): void {
   finDePartie = false;
   briefingFait = false;
   escouadeChoisie = null;
-  if (arbre) arbre.acquis = new Set(["charte", "bucheron", "champs", "milice"]);
+  if (arbre) arbre.acquis = new Set(ACQUIS_DEPART);
   horloge.jour = 165;
   dernierJour = horloge.jour;
   map.reinitialiser();
@@ -940,13 +969,18 @@ function nouvellePartie(): void {
 function startMap(): void {
   if (phase === "carte") return;
   phase = "carte";
-  arbre = new ArbreTechno(horloge);
-  // l'arbre règle le jeu : passages d'âge (nombre d'escouades, ressources) et rang des escouades (Militaire I à III)
+  arbre = new ArbreTechno(horloge, {
+    stocks: () => (jeu.infini ? (Object.fromEntries(STOCKS.map((k) => [k, 9999])) as Record<Stock, number>) : jeu.stocks),
+    payer: (p) => jeu.payer(p),
+  });
+  // l'arbre règle le jeu : passages d'âge (nombre d'escouades, ressources), rang des escouades (Troupes I à III), moulin
   arbre.quandAcquis = (id) => {
-    const age = { bourg: 2, ville: 3, cite: 4, capitale: 5 }[id];
+    const age = { age2: 2, age3: 3, age4: 4, age5: 5 }[id];
     if (age) jeu.age = Math.max(jeu.age, age);
-    const rang = { soldats: 1, chevaliers: 2 }[id];
+    const rang = { troupes2: 1, troupes3: 2 }[id];
     if (rang) jeu.rangMilitaire = Math.max(jeu.rangMilitaire, rang);
+    const moulin = { moulin1: 1, moulin2: 2 }[id];
+    if (moulin) jeu.moulin = Math.max(jeu.moulin, moulin);
   };
   menu = new Menu(horloge, map, { nouvellePartie });
   radial = new MenuCirculaire(() => (jeu.infini ? (Object.fromEntries(STOCKS.map((k) => [k, 9999])) as Record<Stock, number>) : jeu.stocks));

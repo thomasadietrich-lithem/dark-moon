@@ -46,6 +46,8 @@ export class Jeu {
   age = 1;
   /** Rang des escouades, donné par la recherche Militaire (0 = Milice). */
   rangMilitaire = 0;
+  /** Niveau du Moulin (arbre technologique) : +N nourriture par mois et par champ. */
+  moulin = 0;
   /** Escouades construites (au plus 1, 2 ou 3 selon l'âge). */
   escouades: Escouade[] = [];
   private prochaineEscouade = 1;
@@ -90,6 +92,7 @@ export class Jeu {
     for (const b of this.batiments.values()) {
       if (!b.produit || b.niveau <= 0 || (hiver && b.id === "champs")) continue;
       p[b.produit] += productionNiveau(b, b.niveau);
+      if (b.id === "champs") p.nourriture += this.moulin;
     }
     p.population += 10 * this.base.maisons;
     p.or += Math.floor(this.stocks.population / 5);

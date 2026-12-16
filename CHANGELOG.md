@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 0.0.22 — 2026-12-16
+
+- Arbre technologique refait : une ligne par production, des colonnes par âge, niveaux I à III en chiffres romains dans un petit cercle, prix en pictos (gris si manquant), ressources visibles, défilement, fenêtre élargie au style des widgets, aucun trait devant les pastilles.
+- Nourriture : champ de blé, puis moulin, élevage et pêche ; matériaux : bûcheronnage, puis argilière, taille de pierre, mine. Onglet militaire classé : Escouades (troupes, armes) et Contre la nuit (lumière, remparts).
+- Un niveau de bâtiment se construit sur la carte seulement une fois débloqué dans l'arbre (grisé avant).
+- Passage d'âge : la ressource de l'âge précédent et de l'or, en crescendo ; texte réduit.
+- Les champs dorment en hiver (des « z » montent au-dessus).
+- Menu principal opaque.
+- Scénario 1 : textes réécrits (révision 2 de s01.json), tour de Malbuisson.
+
 ## 0.0.21 — 2026-12-16
 
 - Scénario 1 « Les premières terres » : briefing, 4 événements clés datés (fenêtre d'événement, option gratuite en dernier, flèches d'influence et de Peur), suite du loup blanc, objectifs successifs, la tour du nord comme victoire finale, défaite après 3 ans.

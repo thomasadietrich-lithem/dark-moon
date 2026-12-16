@@ -9,17 +9,23 @@ export type Option = [string, Record<string, number>, Effets, { suite?: [string,
 export interface Evenement { id: string; t: string; th: string; ty: string; an: number[]; tx: string; o: Option[] }
 export interface ElementCarte { el: string; x: number; y: number; l?: string; d?: string }
 export interface Scenario {
-  id: string; campagne: string; mission: number; titre: string; recit: string;
+  id: string; revision?: number; themes?: string[]; campagne: string; mission: number; titre: string; recit: string;
   objectifs: { id: string; texte: string; categorie?: string; difficulte?: number }[]; objectif_final: string;
   evenements_cles: { id: string; mois: number }[]; evenements: Evenement[]; carte: ElementCarte[];
+  [cle: string]: unknown;
 }
 
 export const S01: Scenario = {
  "id": "s01",
+ "revision": 2,
  "campagne": "La Lune Noire",
  "mission": 1,
  "titre": "Les premières terres",
- "recit": "Un seigneur que tu n'as jamais vu t'envoie gouverner une citadelle au bord du monde connu. Ton prédécesseur a disparu sans laisser un mot. Les vingt survivants qui t'attendent ne parlent pas de ce qui rôde dans la brume : ils ferment leurs volets avant la nuit.",
+ "recit": "Le duc Enguerrand t'a confié une citadelle, vingt bouches à nourrir et une lettre pour ton prédécesseur, messire Aymeric. Aymeric n'est plus là pour la lire.",
+ "themes": [
+  "betes",
+  "clim"
+ ],
  "objectifs": [
   {
    "id": "explore3",
@@ -52,19 +58,19 @@ export const S01: Scenario = {
    "difficulte": 1
   },
   {
-   "id": "lune1",
-   "texte": "Passer la première lune de sang sans perdre de case",
-   "categorie": "def",
-   "difficulte": 2
-  },
-  {
    "id": "reg8",
    "texte": "Reprendre 8 régions",
    "categorie": "ter",
    "difficulte": 1
+  },
+  {
+   "id": "lune1",
+   "texte": "Passer la première lune de sang sans perdre de case",
+   "categorie": "def",
+   "difficulte": 2
   }
  ],
- "objectif_final": "Atteindre la tour du nord et apprendre ce qu'il est advenu de l'ancien gouverneur",
+ "objectif_final": "Atteindre la tour de Malbuisson et apprendre ce qu'est devenu Aymeric",
  "evenements_cles": [
   {
    "id": "arrivee",
@@ -93,10 +99,10 @@ export const S01: Scenario = {
     1,
     1
    ],
-   "tx": "Tu arrives avec la lettre scellée de ton seigneur. Dans la grande salle, la chaise du gouverneur est renversée, son repas encore sur la table. Les survivants attendent de savoir à qui obéir.",
+   "tx": "La lettre du duc est adressée à messire Aymeric. Son assiette est encore sur la table, le pain pas entamé.",
    "o": [
     [
-     "Lire la lettre lors d'un banquet",
+     "La lire aux nobles, au banquet",
      {
       "nou": 20
      },
@@ -106,7 +112,7 @@ export const S01: Scenario = {
      }
     ],
     [
-     "Verser une offrande pour que le prêtre la bénisse",
+     "La faire bénir par le père Odon",
      {
       "or": 15
      },
@@ -116,7 +122,7 @@ export const S01: Scenario = {
      }
     ],
     [
-     "Brûler la lettre",
+     "La brûler sans l'ouvrir",
      {},
      {
       "a": 1,
@@ -135,10 +141,10 @@ export const S01: Scenario = {
     1,
     1
    ],
-   "tx": "Trois bergers ne sont pas rentrés. On a retrouvé leurs moutons, intacts, rangés en cercle au bord de la brume. Aucune trace ne mène plus loin.",
+   "tx": "Trois bergers manquent depuis la Saint-Jean. Leurs bêtes sont rentrées seules, la laine sèche, alors qu'il a plu toute la nuit.",
    "o": [
     [
-     "Envoyer la milice fouiller",
+     "Envoyer Gautier et ses hommes",
      {
       "or": 20,
       "nou": 10
@@ -149,7 +155,7 @@ export const S01: Scenario = {
      }
     ],
     [
-     "Faire sonner les cloches toute la nuit",
+     "Sonner les cloches jusqu'à l'aube",
      {
       "or": 10
      },
@@ -158,7 +164,7 @@ export const S01: Scenario = {
      }
     ],
     [
-     "Interdire de parler des bergers",
+     "Défendre d'en parler",
      {},
      {
       "p": 2,
@@ -182,10 +188,10 @@ export const S01: Scenario = {
     1,
     1
    ],
-   "tx": "Au fond d'une caverne, un carnet trempé. Les dernières pages comptent les nuits jusqu'à la lune rouge, puis s'arrêtent sur un mot : « nord ».",
+   "tx": "Dans la caverne, un carnet de la main d'Aymeric. Les dernières pages ne contiennent que des dates, et un nom : Malbuisson.",
    "o": [
     [
-     "Le confier au Clergé avec une dot",
+     "Le donner au père Odon",
      {
       "or": 10
      },
@@ -195,7 +201,7 @@ export const S01: Scenario = {
      }
     ],
     [
-     "Le garder pour toi",
+     "Le garder sous clé",
      {},
      {
       "a": 1,
@@ -203,7 +209,7 @@ export const S01: Scenario = {
      }
     ],
     [
-     "Le jeter au feu",
+     "Le brûler",
      {},
      {
       "p": 2,
@@ -221,7 +227,7 @@ export const S01: Scenario = {
     1,
     1
    ],
-   "tx": "La neige tombe trop tôt. La nuit, on entend marcher sur les remparts, alors qu'aucune sentinelle n'y est postée.",
+   "tx": "Il neige à la Toussaint. Gautier jure qu'on a marché sur le chemin de ronde cette nuit ; il était seul de garde.",
    "o": [
     [
      "Rentrer tout le bois",
@@ -260,7 +266,7 @@ export const S01: Scenario = {
     1,
     3
    ],
-   "tx": "Il est revenu, plus grand que dans les récits, et il ne chasse pas : il observe la citadelle depuis la lisière. Les chiens ne dorment plus.",
+   "tx": "Il est assis à la lisière depuis trois soirs, comme un chien qui attend son maître. Les chiens de la ville ne quittent plus le chenil.",
    "o": [
     [
      "Organiser une battue",
@@ -327,5 +333,24 @@ export const S01: Scenario = {
    "l": "e:loupblanc",
    "d": "bord"
   }
- ]
+ ],
+ "declencheurs": {
+  "explo": "Quand on explore la case",
+  "rev": "Quand on revendique la case",
+  "bord": "Quand notre frontière touche la case",
+  "bat": "Quand on construit sur la case",
+  "lune": "À la pleine lune si la case est à nous",
+  "date": "À date fixe (événement clé)"
+ },
+ "personnages": {
+  "duc": "le duc Enguerrand",
+  "ancien_gouverneur": "messire Aymeric",
+  "aristocrates": "dame Ysolde",
+  "miliciens": "le capitaine Gautier",
+  "clerge": "le père Odon"
+ },
+ "lieux": {
+  "tour_du_nord": "la tour de Malbuisson"
+ },
+ "standard": "claude/STANDARD_ECRITURE.md"
 };

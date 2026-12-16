@@ -12,7 +12,7 @@ declare const __VERSION__: string;
 const CSS = `
   .mnu,.prm{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;font-family:Georgia,serif;color:#f2ecdc}
   .mnu.on,.prm.on{display:flex}
-  .mnu{background:radial-gradient(ellipse at 50% 30%,rgba(30,24,50,.55),rgba(6,5,12,.88))}
+  .mnu{background:radial-gradient(ellipse at 50% 30%,#1e1832,#06050c)}
   .mnu .box{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:280px}
   .mnu h1{font-weight:normal;font-size:46px;letter-spacing:.3em;margin:0 0 2px;text-shadow:0 0 18px rgba(255,214,120,.35)}
   .mnu .lune{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fbf6e4,#d9cfae 60%,#a99f86);box-shadow:0 0 40px rgba(240,236,220,.45);margin-bottom:6px}
@@ -210,11 +210,11 @@ export class Menu {
           ? tr("Le dernier habitant est mort. La citadelle n'est plus qu'une ruine vide.")
           : cause === "faction"
           ? tr("Une faction a pris tout le pouvoir. Elle t'a chassé de la citadelle.")
-          : tr("Trois années ont passé sans que tu atteignes la tour du nord. Ton seigneur t'a rappelé.");
+          : tr("Trois années ont passé sans que tu atteignes la tour de Malbuisson. Le duc t'a rappelé.");
     if (victoire) {
       box.classList.add("vic");
       h2.textContent = tr("VICTOIRE");
-      c.textContent = tr("Tu as atteint la tour du nord. Ce que l'ancien gouverneur y a laissé t'attend dans la mission suivante.");
+      c.textContent = tr("Tu as atteint la tour de Malbuisson. Ce qu'Aymeric y a laissé t'attend dans la mission suivante.");
     }
     const tenu = document.createElement("div");
     tenu.className = "tenu";
@@ -278,7 +278,7 @@ export class Menu {
       ["Les premières terres", "Un seigneur t'envoie gouverner une citadelle au bord du monde connu. Ton prédécesseur a disparu."],
       ["Le serment des barons", "Les aristocrates exigent un serment. Le refuser, c'est les avoir contre toi."],
       ["L'éclipse", "La lune s'éteint en plein jour. Les morts n'attendent plus la nuit."],
-      ["La tour du nord", "Ce que l'ancien gouverneur a trouvé là-haut t'attend encore."],
+      ["La tour de Malbuisson", "Ce qu'Aymeric a trouvé là-haut t'attend encore."],
       ["Le dernier rempart", "Tout ce qui rôde dans la brume marche sur la citadelle."],
     ];
     MISSIONS.forEach(([nom, txt], i) => {
