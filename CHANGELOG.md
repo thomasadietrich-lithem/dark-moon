@@ -8,7 +8,7 @@
 - Menu économie : vue d'ensemble et une vue par ressource (stock, production, consommation, bâtiments par niveau).
 - Graphiques : production au-dessus de l'axe, consommation en dessous, manque en rouge sous l'axe.
 - Peur : paliers 50 / 70 / 90 (Chaos) décrits ; le ruban du haut s'anime selon le palier.
-- Influence : mêmes paliers, panneau blanc, orange puis rouge, colonne animée.
+- Influence : mêmes paliers, panneau blanc, orange puis rouge, colonne animée ; la jauge garde la couleur de sa faction.
 - Cadre H2 (H légèrement transparent) dans l'atelier ; la frise suit le cadre choisi.
 - Arbre et Défense dans un cadre transparent ; tuiles du bas toutes de même taille ; roue crantée centrée.
 - Bulles Explorer / Revendiquer gardées dans l'écran, hors des widgets.
