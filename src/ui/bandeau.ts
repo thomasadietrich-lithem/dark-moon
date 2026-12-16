@@ -41,6 +41,7 @@ export class Bandeau {
   private peur = document.createElement("div");
   private peurFill = document.createElement("div");
   private peurVal = -1;
+  private peurAnim = 0;
   private grand = document.createElement("div");
   private grandFrise: HTMLCanvasElement | null = null;
   private pips: HTMLElement[] = [];
@@ -103,7 +104,16 @@ export class Bandeau {
       .grand .pal b{min-width:92px;font-weight:normal;color:#ffd678}
       .grand .pal div.c b{color:#ff6a50}
       .bdo .peur .pb{position:relative;flex:1;height:10px;border-radius:5px;background:rgba(242,236,220,.12);border:1px solid rgba(242,236,220,.22);overflow:hidden}
-      .bdo .peur .pb div{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#7a6a9a,#c0504a);transition:width .5s}
+      .bdo .peur .pb div{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#7a6a9a,#c0504a);transition:width 1.6s cubic-bezier(.3,.8,.3,1)}
+      .bdo .wid.peur{position:relative}
+      .bdo .wid.peur.monte{animation:peurMonte .9s ease-in-out 3}
+      .bdo .wid.peur.baisse{animation:peurBaisse .9s ease-in-out 3}
+      .bdo .wid.peur.monte svg{animation:trem .3s linear 9;color:#ff7a5a}
+      .bdo .wid.peur.baisse svg{color:#a8e08a}
+      @keyframes peurMonte{50%{box-shadow:0 0 22px rgba(230,70,50,.85);border-color:#e2604a}}
+      @keyframes peurBaisse{50%{box-shadow:0 0 22px rgba(130,210,100,.8);border-color:#8fd06a}}
+      .bdo .wid.peur .dlt{position:absolute;right:10px;top:4px;font-weight:bold;font-size:15px;pointer-events:none;animation:dlt 2.8s ease-out forwards}
+      @keyframes dlt{0%{opacity:0;transform:translateY(6px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
       .tps{display:flex;flex-direction:column}
       .tps button{flex:1;font-family:Georgia,serif;color:#f2ecdc;background:none;border:0;cursor:pointer;padding:0}
       .tps button+button{border-top:1px solid rgba(255,214,120,.25)}`;
@@ -323,6 +333,24 @@ export class Bandeau {
   majPeur(v: number): void {
     const r = Math.round(v);
     if (r === this.peurVal) return;
+    // décision qui change la Peur (Thomas, 2026-12-16 soir) : la jauge s'anime quelques secondes, rouge si elle monte
+    if (this.peurVal >= 0 && Math.abs(r - this.peurVal) >= 1) {
+      const monte = r > this.peurVal;
+      this.peur.classList.remove("monte", "baisse");
+      void this.peur.offsetWidth;
+      this.peur.classList.add(monte ? "monte" : "baisse");
+      this.peur.querySelector(".dlt")?.remove();
+      const d = document.createElement("span");
+      d.className = "dlt";
+      d.style.color = monte ? "#ff7a5a" : "#a8e08a";
+      d.textContent = monte ? "↗" : "↘";
+      this.peur.appendChild(d);
+      clearTimeout(this.peurAnim);
+      this.peurAnim = window.setTimeout(() => {
+        this.peur.classList.remove("monte", "baisse");
+        d.remove();
+      }, 2900);
+    }
     this.peurVal = r;
     this.peurFill.style.width = `${Math.min(100, Math.max(0, r))}%`;
     // le ruban s'anime selon le palier : 50 % lueur, 70 % pulsation, 90 % chaos

@@ -51,7 +51,6 @@ export class MenuCirculaire {
       .rad .fi small{opacity:.7}
       .rad .px{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center}
       .rad .fi{position:absolute}
-      .rad .fi.court{padding-right:26px!important;padding-left:26px!important}
       .rad .fi>button.x.x{position:absolute;top:2px;right:4px;width:22px;height:22px;min-width:0;padding:0;border:none;background:none;color:#f2ecdc;opacity:.7;font-size:18px;line-height:20px;cursor:pointer;pointer-events:auto}
       .rad .fi>button.x.x:hover{opacity:1}
       .rad .px span.pp{display:inline-flex;align-items:center;gap:3px;font-weight:bold}
@@ -59,8 +58,9 @@ export class MenuCirculaire {
       .rad .px span.non{color:#8a8494;filter:grayscale(1);opacity:.55}
       .rad .fi button{font:inherit;color:inherit;background:rgba(255,214,120,.2);border:1px solid #ffd678;border-radius:6px;padding:6px 16px;cursor:pointer}
       .rad .fi button:disabled{opacity:.4;cursor:default;border-color:#777;background:none}
-      .rad .fi.court{width:auto;min-width:128px;padding:0;gap:0;transform:translate(-50%,-100%);background:rgba(14,12,24,.74);border:1px solid rgba(255,214,120,.35);border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.5)}
-      .rad .fi.court button{width:100%;background:none;border:0;border-radius:0;padding:8px 18px 4px;font-size:15px;letter-spacing:.04em;color:#f2ecdc}
+      .rad .fi.court{width:auto;min-width:128px;padding:0;gap:0;transform:translate(-50%,-100%);background:rgba(14,12,24,.74);border:1px solid rgba(255,214,120,.35);border-radius:8px;overflow:visible;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+      .rad .fi.court>button.x.x{top:-12px;right:-12px;width:24px;height:24px;border-radius:50%!important;padding:0!important;background:#1c1830;border:1px solid rgba(255,214,120,.55);opacity:1;font-size:14px;line-height:22px;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+      .rad .fi.court button{width:100%;border-radius:7px 7px 0 0!important;background:none;border:0;border-radius:0;padding:8px 18px 4px;font-size:15px;letter-spacing:.04em;color:#f2ecdc}
       .rad .fi.court button:hover:not(:disabled){background:rgba(255,214,120,.14)}
       .rad .fi.court button:disabled{background:none;opacity:.45}
       .rad .fi.court .px{padding:0 12px 7px;font-size:12px;opacity:.75}

@@ -189,7 +189,7 @@ function choixExplorer(id: number): Choix {
 /** Revendiquer une case voisine du territoire. */
 function choixRevendiquer(id: number): Choix {
   return {
-    picto: "drapeau", nom: tr("Revendiquer"), detail: "", sansDuree: true, duree: DUREE_PRISE, prix: PRIX_PRISE,
+    picto: "drapeau", nom: jeu.explorationEnCours("prise") ? tr("Revendiquer ensuite") : tr("Revendiquer"), detail: "", sansDuree: true, duree: DUREE_PRISE, prix: PRIX_PRISE,
     valider: () => {
       if (jeu.lancer({ tuile: id, type: "prise", debut: horloge.jour, duree: DUREE_PRISE }, PRIX_PRISE)) map.setStatut(id, "conquete");
     },

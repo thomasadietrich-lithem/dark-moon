@@ -124,6 +124,7 @@ test("économie : famine, morts, peur et manque enregistré", async () => {
   const { Jeu } = await import("../src/core/jeu");
   const j = new Jeu();
   j.stocks.nourriture = 0;
+  j.avance(1); // le premier passage fixe le mois de départ
   const pop = j.stocks.population, peur = j.peur;
   j.avance(31);
   const dernier = j.historique[j.historique.length - 1];

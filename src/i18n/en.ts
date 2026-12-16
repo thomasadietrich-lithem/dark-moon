@@ -461,4 +461,8 @@ export const EN: Record<string, string> = {
   "Tu as atteint la tour de Malbuisson. Ce qu'Aymeric y a laissé t'attend dans la mission suivante.": "You reached the tower of Malbuisson. What Aymeric left there awaits you in the next mission.",
   "La tour de Malbuisson": "The tower of Malbuisson",
   "Ce qu'Aymeric a trouvé là-haut t'attend encore.": "What Aymeric found up there still awaits you.",
+  "Revendiquer ensuite": "Claim next",
+  "Le jeu est en pause": "The game is paused",
+  "gratuit": "free",
+  "Coût": "Cost",
 };

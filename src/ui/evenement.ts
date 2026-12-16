@@ -10,31 +10,34 @@ import { EMBLEME, COUL } from "./factions";
 import { SVG } from "./bandeau";
 
 const CSS = `
-.evt{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(6,5,12,.5);font-family:Georgia,serif;color:#f2ecdc}
+.evt{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(6,5,12,.55);font-family:Georgia,serif;color:#f2ecdc}
 .evt.on{display:flex;animation:evf .3s ease-out}
 @keyframes evf{from{background:rgba(6,5,12,0)}}
-.evt .box{display:flex;width:min(820px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:rgba(14,12,24,.96);border:1px solid rgba(255,214,120,.45);border-radius:12px;animation:evb .35s cubic-bezier(.2,.9,.3,1.1)}
-@keyframes evb{from{transform:scale(.85);opacity:0}}
-.evt .ill{flex:0 0 26%;min-width:120px;background:radial-gradient(circle at 50% 40%,rgba(80,64,120,.55),rgba(14,12,24,0) 70%),linear-gradient(180deg,#1c1830,#0e0c18);display:flex;align-items:center;justify-content:center;border-radius:12px 0 0 12px}
+.evt .box{display:flex;width:min(900px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:#15121f;border:1px solid rgba(255,214,120,.55);outline:1px solid rgba(255,214,120,.22);outline-offset:-6px;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.6);animation:evb .35s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes evb{from{transform:translateY(14px);opacity:0}}
+.evt .ill{flex:0 0 24%;min-width:120px;background:radial-gradient(circle at 50% 38%,rgba(80,64,120,.5),rgba(14,12,24,0) 70%),linear-gradient(180deg,#1c1830,#0e0c18);display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,214,120,.25)}
 .evt .ill i{display:block;width:44%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 40px rgba(255,255,255,.12)}
-.evt .cor{flex:1;padding:18px 22px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.evt .sur{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#ffd678;opacity:.9}
-.evt h2{margin:0;font-weight:normal;font-size:26px}
-.evt p{margin:0;font-size:15.5px;line-height:1.5;color:#e8dcc4}
-.evt .opt{display:flex;align-items:center;gap:12px;text-align:left;font:inherit;color:inherit;background:rgba(255,255,255,.03);border:1px solid rgba(255,214,120,.35);border-radius:8px;padding:9px 14px;cursor:pointer;width:100%}
-.evt .opt:hover:not(:disabled){background:rgba(255,214,120,.12)}
+.evt .cor{flex:1;padding:20px 24px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.evt .sur{font-size:12px;font-variant:small-caps;letter-spacing:.12em;color:#ffd678;opacity:.85}
+.evt h2{margin:0;font-weight:normal;font-size:27px;font-variant:small-caps;letter-spacing:.03em;border-bottom:1px solid rgba(255,214,120,.25);padding-bottom:6px}
+.evt p{margin:4px 0 6px;font-size:15.5px;line-height:1.55;color:#e8dcc4}
+.evt .tete,.evt .opt{display:grid;grid-template-columns:minmax(0,1fr) 120px 150px 70px;align-items:center;column-gap:12px}
+.evt .tete{font-size:11px;font-variant:small-caps;letter-spacing:.12em;color:rgba(242,236,220,.55);padding:0 12px 2px;border-bottom:1px solid rgba(255,214,120,.3)}
+.evt .tete span:not(:first-child){text-align:center}
+.evt .opt{text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid rgba(255,214,120,.14);padding:10px 12px;cursor:pointer;width:100%}
+.evt .opt:hover:not(:disabled){background:linear-gradient(90deg,rgba(255,214,120,.16),rgba(255,214,120,.04))}
 .evt .opt:disabled{opacity:.45;cursor:default}
-.evt .opt .nom{flex:1 1 40%;font-size:16px;min-width:0}
-.evt .opt .cout{flex:0 0 auto;display:flex;gap:10px;align-items:center;font-size:15px;min-width:120px}
-.evt .opt .cout span{display:inline-flex;align-items:center;gap:4px}
-.evt .opt .cout span.non{filter:grayscale(1);opacity:.55}
-.evt .opt .cout em{font-style:normal;font-size:12px;letter-spacing:.14em;opacity:.7}
-.evt .opt .eff{flex:0 0 auto;display:flex;gap:12px;align-items:center;border-left:1px solid rgba(255,214,120,.25);padding-left:12px;min-width:110px}
-.evt .opt .eff span{display:inline-flex;align-items:center;gap:1px}
-.evt .opt .eff svg{width:18px;height:18px}
-.evt .opt .eff b{font-weight:bold;font-size:17px;line-height:1}
-.evt .pied{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.55;text-align:center;margin-top:2px}
-@media (max-width:640px){.evt .ill{display:none}.evt .opt{flex-wrap:wrap}.evt .opt .nom{flex-basis:100%}}
+.evt .opt .nom{font-size:16px;min-width:0}
+.evt .opt .nom:before{content:"❧ ";color:#ffd678;opacity:.7}
+.evt .opt .col{display:flex;gap:10px;align-items:center;justify-content:center;font-size:15px}
+.evt .opt .col span{display:inline-flex;align-items:center;gap:2px}
+.evt .opt .col span.non{filter:grayscale(1);opacity:.55}
+.evt .opt .col em{font-style:italic;font-size:13px;opacity:.7}
+.evt .opt .col i{font-style:normal;opacity:.3}
+.evt .opt svg{width:18px;height:18px}
+.evt .opt b{font-weight:bold;font-size:17px;line-height:1}
+.evt .pied{font-size:12.5px;font-style:italic;opacity:.55;text-align:right;margin-top:4px}
+@media (max-width:640px){.evt .ill{display:none}.evt .tete,.evt .opt{grid-template-columns:minmax(0,1fr) 90px 110px 50px;column-gap:6px}}
 `;
 
 /** Pictos des coûts (clés de l'événement vers les stocks du jeu). */
@@ -78,6 +81,17 @@ export class FenetreEvenement {
     const st = this.stocks();
     // l'option gratuite en dernier
     const ordre = e.o.map((o, i) => ({ o, i })).sort((a, b) => Number(Object.keys(a.o[1]).length === 0) - Number(Object.keys(b.o[1]).length === 0));
+    // trois colonnes (Thomas, 2026-12-16 soir) : coût, influence, peur
+    if (e.o.some((o) => Object.keys(o[1]).length || Object.keys(o[2]).length)) {
+      const t = document.createElement("div");
+      t.className = "tete";
+      for (const x of ["", tr("Coût"), tr("Influence"), tr("Peur")]) {
+        const sp = document.createElement("span");
+        sp.textContent = x;
+        t.appendChild(sp);
+      }
+      cor.appendChild(t);
+    }
     for (const { o, i } of ordre) {
       const [nom, cout, eff] = o;
       const b = document.createElement("button");
@@ -86,12 +100,12 @@ export class FenetreEvenement {
       n.className = "nom";
       n.textContent = tr(nom);
       const c = document.createElement("span");
-      c.className = "cout";
+      c.className = "col cout";
       let ok = true;
       const cles = Object.keys(cout);
       if (!cles.length) {
         const g = document.createElement("em");
-        g.textContent = tr("GRATUIT");
+        g.textContent = tr("gratuit");
         c.appendChild(g);
       }
       for (const k of cles) {
@@ -103,10 +117,13 @@ export class FenetreEvenement {
         sp.append(icone(stock), String(cout[k]));
         c.appendChild(sp);
       }
-      const ef = document.createElement("span");
-      ef.className = "eff";
-      ef.innerHTML = effets(eff);
-      b.append(n, c, ef);
+      const inf = document.createElement("span");
+      inf.className = "col eff";
+      inf.innerHTML = influence(eff) || "<i>—</i>";
+      const pe = document.createElement("span");
+      pe.className = "col eff";
+      pe.innerHTML = peur(eff) || "<i>—</i>";
+      b.append(n, c, inf, pe);
       b.disabled = !ok;
       b.onclick = () => {
         this.fermer();
@@ -116,7 +133,7 @@ export class FenetreEvenement {
     }
     const pied = document.createElement("div");
     pied.className = "pied";
-    pied.textContent = tr("Le temps est en pause");
+    pied.textContent = tr("Le jeu est en pause");
     cor.appendChild(pied);
     box.append(ill, cor);
     r.appendChild(box);
@@ -127,8 +144,9 @@ export class FenetreEvenement {
   briefing(sur: string, titre: string, texte: string, fin: () => void): void {
     this.ouvrir({ id: "briefing", t: titre, th: "lune", ty: "B", an: [], tx: texte, o: [[tr("Commencer"), {}, {}]] }, sur, () => fin());
     this.root.querySelector(".pied")?.remove();
-    this.root.querySelector(".opt .cout")?.remove();
-    this.root.querySelector(".opt .eff")?.remove();
+    this.root.querySelectorAll(".opt .col").forEach((x) => x.remove());
+    const o = this.root.querySelector<HTMLElement>(".opt");
+    if (o) o.style.gridTemplateColumns = "1fr";
   }
 
   fermer(): void {
@@ -153,21 +171,16 @@ function icone(stock: string): HTMLCanvasElement {
   return c;
 }
 
+const VERT = "#8fd06a", ROUGE = "#e2604a";
 /** Flèches : une = léger, deux = fort ; vert si c'est bon pour le royaume (la Peur qui monte est rouge). */
-function effets(e: Effets): string {
-  const VERT = "#8fd06a", ROUGE = "#e2604a";
-  const out: string[] = [];
-  const fl = (n: number, bon: boolean) => {
-    const c = bon ? VERT : ROUGE;
-    const f = n > 0 ? "↗" : "↘";
-    return `<b style="color:${c}">${f.repeat(Math.min(3, Math.abs(n)))}</b>`;
-  };
+function fl(n: number, bon: boolean): string {
+  const f = n > 0 ? "↗" : "↘";
+  return `<b style="color:${bon ? VERT : ROUGE}">${f.repeat(Math.min(3, Math.abs(n)))}</b>`;
+}
+function influence(e: Effets): string {
   const F: [keyof Effets, "aristocrates" | "miliciens" | "clerge"][] = [["a", "aristocrates"], ["m", "miliciens"], ["c", "clerge"]];
-  for (const [k, f] of F) {
-    const n = e[k];
-    if (!n) continue;
-    out.push(`<span style="color:${COUL[f]}">${EMBLEME[f]}${fl(n, n > 0)}</span>`);
-  }
-  if (e.p) out.push(`<span style="color:#e8dcc4">${SVG.cri}${fl(e.p, e.p < 0)}</span>`);
-  return out.join("");
+  return F.filter(([k]) => e[k]).map(([k, f]) => `<span style="color:${COUL[f]}">${EMBLEME[f]}${fl(e[k]!, e[k]! > 0)}</span>`).join("");
+}
+function peur(e: Effets): string {
+  return e.p ? `<span style="color:#e8dcc4">${SVG.cri}${fl(e.p, e.p < 0)}</span>` : "";
 }

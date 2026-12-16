@@ -51,7 +51,8 @@ export class Jeu {
   /** Escouades construites (au plus 1, 2 ou 3 selon l'âge). */
   escouades: Escouade[] = [];
   private prochaineEscouade = 1;
-  private dernierMois = 0;
+  /** -1 : pas encore de mois compté (sinon une partie qui commence au jour 165 encaissait 5 mois d'un coup). */
+  private dernierMois = -1;
 
   /** Nombre maximum d'escouades à l'âge atteint. */
   maxEscouades(): number {
@@ -161,24 +162,25 @@ export class Jeu {
   }
 
   /** Une seule exploration à la fois (Thomas, 2026-12-16). */
-  explorationEnCours(): boolean {
-    return this.chantiers.some((c) => c.type === "decouverte");
+  explorationEnCours(type: TypeChantier = "decouverte"): boolean {
+    return this.chantiers.some((c) => c.type === type);
   }
 
   /** Jour où la dernière exploration achetée se termine (file d'attente des explorations). */
-  finExplorations(jour: number): number {
-    return this.chantiers.filter((c) => c.type === "decouverte").reduce((m, c) => Math.max(m, c.debut + c.duree), jour);
+  finExplorations(jour: number, type: TypeChantier = "decouverte"): number {
+    return this.chantiers.filter((c) => c.type === type).reduce((m, c) => Math.max(m, c.debut + c.duree), jour);
   }
 
   /** Une exploration achetée qui attend son tour. */
   enAttente(c: Chantier, jour: number): boolean {
-    return c.type === "decouverte" && c.debut > jour;
+    return (c.type === "decouverte" || c.type === "prise") && c.debut > jour;
   }
 
   lancer(c: Chantier, prix: Prix): boolean {
     if (this.chantierSur(c.tuile) || !this.payer(prix)) return false;
     // file d'attente (Thomas, 2026-12-16) : une exploration achetée pendant une autre démarre quand la précédente finit
-    if (c.type === "decouverte") c.debut = this.finExplorations(c.debut);
+    // pareil pour les revendications (Thomas, 2026-12-16 soir) : une seule à la fois, les autres attendent
+    if (c.type === "decouverte" || c.type === "prise") c.debut = this.finExplorations(c.debut, c.type);
     this.chantiers.push(c);
     return true;
   }
@@ -235,6 +237,7 @@ export class Jeu {
       }
     }
     const mois = Math.floor(jour / 30);
+    if (this.dernierMois < 0) this.dernierMois = mois;
     if (mois > this.dernierMois) {
       for (let m = this.dernierMois; m < mois; m++) {
         this.moisEnCours = m;

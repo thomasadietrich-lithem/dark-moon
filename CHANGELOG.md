@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.0.23 — 2026-12-16
+
+- Fenêtre d'événement redessinée : trois colonnes (coût, influence, peur), cadre double, titres en petites capitales, « Le jeu est en pause ».
+- Correctif : une nouvelle partie encaissait 5 mois d'un coup (la nourriture tombait de 40 à 15) ; le premier événement est de nouveau payable en entier.
+- Bulle de case : le choix prend toute la largeur, la croix est au-dessus, dans l'angle.
+- Revendications en file d'attente, une seule à la fois (« Revendiquer ensuite »).
+- La jauge de Peur s'anime quelques secondes quand elle change (rouge si elle monte, verte si elle baisse).
+
 ## 0.0.22 — 2026-12-16
 
 - Arbre technologique refait : une ligne par production, des colonnes par âge, niveaux I à III en chiffres romains dans un petit cercle, prix en pictos (gris si manquant), ressources visibles, défilement, fenêtre élargie au style des widgets, aucun trait devant les pastilles.

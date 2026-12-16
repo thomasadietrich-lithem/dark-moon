@@ -106,5 +106,8 @@
  "italic bold {0}px Georgia, serif",
  ".bdo .wid",
  ".res, .obj",
- "nm fils"
+ "nm fils",
+ "col cout",
+ "col eff",
+ ".opt .col"
 ]
