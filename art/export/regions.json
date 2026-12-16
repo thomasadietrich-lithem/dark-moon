@@ -1,0 +1,378 @@
+[
+{
+"id": 0,
+"biome": "lac",
+"ressource": "peche",
+"x": 1141,
+"y": 320,
+"cachee": true
+},
+{
+"id": 1,
+"biome": "bois",
+"ressource": "bois",
+"x": 539,
+"y": 613,
+"cachee": false
+},
+{
+"id": 2,
+"biome": "pre",
+"ressource": null,
+"x": 400,
+"y": 601,
+"cachee": false
+},
+{
+"id": 3,
+"biome": "pre",
+"ressource": "nourriture",
+"x": 1178,
+"y": 226,
+"cachee": true
+},
+{
+"id": 4,
+"biome": "lac",
+"ressource": null,
+"x": 857,
+"y": 425,
+"cachee": true
+},
+{
+"id": 5,
+"biome": "montagne",
+"ressource": null,
+"x": 1042,
+"y": 537,
+"cachee": true
+},
+{
+"id": 6,
+"biome": "montagne",
+"ressource": "pierre",
+"x": 837,
+"y": 104,
+"cachee": true
+},
+{
+"id": 7,
+"biome": "landes",
+"ressource": "reliques",
+"x": 613,
+"y": 519,
+"cachee": false
+},
+{
+"id": 8,
+"biome": "bois",
+"ressource": "bois",
+"x": 565,
+"y": 326,
+"cachee": false
+},
+{
+"id": 9,
+"biome": "bois",
+"ressource": "bois",
+"x": 795,
+"y": 569,
+"cachee": true
+},
+{
+"id": 10,
+"biome": "montagne",
+"ressource": "fer",
+"x": 787,
+"y": 341,
+"cachee": true
+},
+{
+"id": 11,
+"biome": "lac",
+"ressource": "peche",
+"x": 463,
+"y": 274,
+"cachee": false
+},
+{
+"id": 12,
+"biome": "landes",
+"ressource": "reliques",
+"x": 244,
+"y": 597,
+"cachee": false
+},
+{
+"id": 13,
+"biome": "montagne",
+"ressource": null,
+"x": 1184,
+"y": 523,
+"cachee": true
+},
+{
+"id": 14,
+"biome": "lac",
+"ressource": null,
+"x": 222,
+"y": 461,
+"cachee": false
+},
+{
+"id": 15,
+"biome": "pre",
+"ressource": "nourriture",
+"x": 110,
+"y": 259,
+"cachee": false
+},
+{
+"id": 16,
+"biome": "pre",
+"ressource": null,
+"x": 460,
+"y": 104,
+"cachee": false
+},
+{
+"id": 17,
+"biome": "montagne",
+"ressource": "pierre",
+"x": 645,
+"y": 122,
+"cachee": false
+},
+{
+"id": 18,
+"biome": "lac",
+"ressource": "peche",
+"x": 361,
+"y": 241,
+"cachee": false
+},
+{
+"id": 19,
+"biome": "bois",
+"ressource": "bois",
+"x": 752,
+"y": 144,
+"cachee": true
+},
+{
+"id": 20,
+"biome": "montagne",
+"ressource": "pierre",
+"x": 727,
+"y": 460,
+"cachee": false
+},
+{
+"id": 21,
+"biome": "bois",
+"ressource": "bois",
+"x": 108,
+"y": 486,
+"cachee": false
+},
+{
+"id": 22,
+"biome": "bois",
+"ressource": null,
+"x": 253,
+"y": 317,
+"cachee": false
+},
+{
+"id": 23,
+"biome": "bois",
+"ressource": null,
+"x": 1014,
+"y": 267,
+"cachee": true
+},
+{
+"id": 24,
+"biome": "pre",
+"ressource": "nourriture",
+"x": 865,
+"y": 238,
+"cachee": true
+},
+{
+"id": 25,
+"biome": "landes",
+"ressource": "reliques",
+"x": 685,
+"y": 617,
+"cachee": false
+},
+{
+"id": 26,
+"biome": "pre",
+"ressource": null,
+"x": 200,
+"y": 176,
+"cachee": false
+},
+{
+"id": 27,
+"biome": "montagne",
+"ressource": null,
+"x": 374,
+"y": 381,
+"cachee": false
+},
+{
+"id": 28,
+"biome": "bois",
+"ressource": null,
+"x": 337,
+"y": 123,
+"cachee": false
+},
+{
+"id": 29,
+"biome": "pre",
+"ressource": null,
+"x": 945,
+"y": 130,
+"cachee": true
+},
+{
+"id": 30,
+"biome": "bois",
+"ressource": "bois",
+"x": 127,
+"y": 370,
+"cachee": false
+},
+{
+"id": 31,
+"biome": "bois",
+"ressource": "bois",
+"x": 893,
+"y": 619,
+"cachee": true
+},
+{
+"id": 32,
+"biome": "bois",
+"ressource": "bois",
+"x": 1061,
+"y": 405,
+"cachee": true
+},
+{
+"id": 33,
+"biome": "argile",
+"ressource": "argile",
+"x": 922,
+"y": 516,
+"cachee": true
+},
+{
+"id": 34,
+"biome": "argile",
+"ressource": "argile",
+"x": 1191,
+"y": 417,
+"cachee": true
+},
+{
+"id": 35,
+"biome": "bois",
+"ressource": null,
+"x": 673,
+"y": 350,
+"cachee": false
+},
+{
+"id": 36,
+"biome": "montagne",
+"ressource": "fer",
+"x": 645,
+"y": 237,
+"cachee": false
+},
+{
+"id": 37,
+"biome": "pre",
+"ressource": "nourriture",
+"x": 1068,
+"y": 161,
+"cachee": true
+},
+{
+"id": 38,
+"biome": "argile",
+"ressource": "argile",
+"x": 491,
+"y": 410,
+"cachee": false
+},
+{
+"id": 39,
+"biome": "pre",
+"ressource": null,
+"x": 491,
+"y": 522,
+"cachee": false
+},
+{
+"id": 40,
+"biome": "pre",
+"ressource": "nourriture",
+"x": 1124,
+"y": 605,
+"cachee": true
+},
+{
+"id": 41,
+"biome": "pre",
+"ressource": null,
+"x": 1169,
+"y": 137,
+"cachee": true
+},
+{
+"id": 42,
+"biome": "montagne",
+"ressource": "pierre",
+"x": 945,
+"y": 366,
+"cachee": true
+},
+{
+"id": 43,
+"biome": "bois",
+"ressource": "bois",
+"x": 544,
+"y": 174,
+"cachee": false
+},
+{
+"id": 44,
+"biome": "pre",
+"ressource": null,
+"x": 135,
+"y": 567,
+"cachee": false
+},
+{
+"id": 45,
+"biome": "bois",
+"ressource": null,
+"x": 989,
+"y": 621,
+"cachee": true
+},
+{
+"id": 46,
+"biome": "pre",
+"ressource": "nourriture",
+"x": 336,
+"y": 497,
+"cachee": false
+}
+]

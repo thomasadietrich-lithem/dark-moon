@@ -1,12 +1,16 @@
 /**
- * Point d'entrée de la démo : logo du studio au démarrage, puis la carte animée (prototype visuel).
+ * Point d'entrée de la démo : logo du studio au démarrage, puis la carte animée (prototype visuel) avec le zoom,
+ * la sélection d'une zone et, hors version publique, le ruban d'outils de l'atelier.
  * Format paysage, canevas plafonné à une densité de 2 (leçon de Cave Roller, socle §6).
  */
 import { newGame, type Game } from "./core/game";
 import { setLang } from "./i18n/i18n";
 import { AnimatedMap } from "./render/carte";
+import { Camera } from "./ui/camera";
+import { Atelier } from "./ui/atelier";
 
 declare const __STUDIO__: string;
+declare const __PUBLIC__: boolean;
 
 const canvas = document.getElementById("screen") as HTMLCanvasElement;
 const ctx = canvas.getContext("2d")!;
@@ -14,12 +18,21 @@ const studio = new Image();
 studio.src = __STUDIO__;
 
 let game: Game = newGame(Date.now());
-let phase: "studio" | "title" = "studio";
+let phase: "studio" | "carte" = "studio";
 const startedAt = performance.now();
-const map = new AnimatedMap();
-let lastT = performance.now() / 1000;
-
 if (navigator.language && !navigator.language.startsWith("fr")) setLang("en");
+
+const map = new AnimatedMap();
+let atelier: Atelier | null = null;
+const cam = new Camera(canvas, (mx, my) => {
+  if (phase !== "carte") return;
+  if (atelier) atelier.tap(mx, my);
+  else {
+    const id = map.regionAt(mx, my);
+    map.select(id === null || map.hidden.has(id) || map.selected === id ? null : id);
+  }
+});
+let lastT = performance.now() / 1000;
 
 function resize(): void {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -27,7 +40,6 @@ function resize(): void {
   canvas.width = Math.round(r.width * dpr);
   canvas.height = Math.round(r.height * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.imageSmoothingEnabled = false;
 }
 
 function draw(): void {
@@ -36,37 +48,49 @@ function draw(): void {
   const h = r.height;
   ctx.fillStyle = "#07060b";
   ctx.fillRect(0, 0, w, h);
+  const t = performance.now() / 1000;
+  const dt = t - lastT;
+  lastT = t;
   if (phase === "studio") {
+    ctx.imageSmoothingEnabled = false;
     const scale = Math.max(1, Math.floor(Math.min(w / 80, h / 64) * 0.6));
     if (studio.complete) ctx.drawImage(studio, (w - 80 * scale) / 2, (h - 64 * scale) / 2, 80 * scale, 64 * scale);
-    if (performance.now() - startedAt > 2500) phase = "title";
+    if (performance.now() - startedAt > 2500) startMap();
   } else {
-    // La carte animée, au format 16/9, centrée.
-    const t = performance.now() / 1000;
-    const dt = t - lastT;
-    lastT = t;
     let mw = w;
     let mh = (w * 9) / 16;
     if (mh > h) {
       mh = h;
       mw = (h * 16) / 9;
     }
-    map.draw(ctx, t, dt, (w - mw) / 2, (h - mh) / 2, mw, mh);
+    cam.rx = (w - mw) / 2;
+    cam.ry = (h - mh) / 2;
+    cam.rw = mw;
+    cam.rh = mh;
+    map.draw(ctx, cam, t, dt);
   }
   requestAnimationFrame(draw);
 }
 
+function startMap(): void {
+  if (phase === "carte") return;
+  phase = "carte";
+  if (!__PUBLIC__) atelier = new Atelier(map, cam);
+}
+
 canvas.addEventListener("pointerdown", () => {
-  if (phase === "studio") phase = "title";
+  if (phase === "studio") startMap();
 });
 window.addEventListener("resize", resize);
 resize();
 requestAnimationFrame(draw);
 
 /** Accès pour les navigateurs automatisés (socle §4). */
-(window as unknown as { darkmoon: { game: () => Game; reset: (seed: number) => void } }).darkmoon = {
+(window as unknown as { darkmoon: object }).darkmoon = {
   game: () => game,
   reset: (seed: number) => {
     game = newGame(seed);
   },
+  map: () => map,
+  camera: () => cam,
 };

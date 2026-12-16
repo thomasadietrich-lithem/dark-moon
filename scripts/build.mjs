@@ -5,7 +5,8 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 if (process.argv.includes("--tests")) {
   await build({ entryPoints: ["tests/sim.test.ts"], bundle: true, platform: "node", format: "cjs", outfile: "dist/tests.cjs", logLevel: "warning" });
 } else {
-  const studio = `data:image/png;base64,${readFileSync("art/logo_studio.png").toString("base64")}`;
+  const uri = (f, mime) => `data:${mime};base64,${readFileSync(f).toString("base64")}`;
+  const studio = uri("art/logo_studio.png", "image/png");
   const result = await build({
     entryPoints: ["src/main.ts"],
     bundle: true,
@@ -15,10 +16,14 @@ if (process.argv.includes("--tests")) {
     minify: true,
     define: {
       __STUDIO__: JSON.stringify(studio),
-      // Calques de la carte (art/carte_v8.py) : sol, nuages, masque de l'eau.
-      __SOL__: JSON.stringify(`data:image/webp;base64,${readFileSync("art/export/carte_sol.webp").toString("base64")}`),
-      __NUAGES__: JSON.stringify(`data:image/webp;base64,${readFileSync("art/export/carte_nuages.webp").toString("base64")}`),
-      __EAU__: JSON.stringify(`data:image/png;base64,${readFileSync("art/export/carte_eau.png").toString("base64")}`),
+      __PUBLIC__: process.argv.includes("--public") ? "true" : "false",
+      // Calques de la carte (art/carte_v9.py) : sol, eau, régions, texture et bruit des nuages, fiches des régions.
+      __SOL__: JSON.stringify(uri("art/export/carte_sol.webp", "image/webp")),
+      __EAU__: JSON.stringify(uri("art/export/carte_eau.png", "image/png")),
+      __REGIONS__: JSON.stringify(uri("art/export/regions.png", "image/png")),
+      __NUAGES_TEX__: JSON.stringify(uri("art/export/nuages_texture.webp", "image/webp")),
+      __NUAGES_BRUIT__: JSON.stringify(uri("art/export/nuages_bruit.png", "image/png")),
+      __FICHES__: readFileSync("art/export/regions.json", "utf8"),
     },
     logLevel: "warning",
   });
