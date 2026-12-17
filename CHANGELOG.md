@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.51 — 2026-12-17
+
+- Annonce d'objectif : c'est le widget lui-même, à l'identique (titre, texte, jauge), agrandi au centre puis posé exactement à sa place en bas à gauche.
+- Le nouvel objectif n'apparaît plus en bas à gauche avant d'être passé au centre de l'écran.
+
 ## 0.0.50 — 2026-12-17
 
 - Fluidité (audit du 17 décembre) : le brouillard vivant est recomposé 12 fois par seconde au lieu de chaque image.

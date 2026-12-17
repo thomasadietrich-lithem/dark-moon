@@ -53,9 +53,7 @@ export class WidgetObjectif {
         .objg .fin{font-size:15px;margin-top:8px}
         .objg .defile{max-height:calc(100vh - 90px);margin-left:-56px;padding-left:56px}
       }
-      .objan{position:fixed;z-index:40;left:0;top:0;box-sizing:border-box;width:300px;height:68px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:6px 12px;background:rgba(14,12,24,.9);border:1px solid rgba(255,214,120,.6);border-radius:8px;font-family:Georgia,serif;color:#f2ecdc;transform-origin:0 0;pointer-events:none;box-shadow:0 0 40px rgba(255,214,120,.25)}
-      .objan small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#ffe09a}
-      .objan b{font-weight:normal;font-size:15px;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}`;
+      .obj.objan{position:fixed;z-index:40;left:0;top:0;bottom:auto;margin:0;transform-origin:0 0;pointer-events:none}`;
     document.head.appendChild(css);
     this.root.className = "obj";
     const lg = document.createElement("div");
@@ -150,6 +148,7 @@ export class WidgetObjectif {
     this.indexAnnonce = index;
     this.attente = null;
     this.last = "";
+    this.root.style.visibility = "";
   }
 
   /** Largeur du widget (pixels non mis à l'échelle) : il s'étire jusqu'aux ressources. */
@@ -162,33 +161,33 @@ export class WidgetObjectif {
   /** Annonce en train de jouer : si un menu s'ouvre par-dessus, on l'arrête et on la rejoue après. */
   private enCours: { el: HTMLElement; anim: Animation; titre: string; texte: string } | null = null;
   private annoncer(titre: string, texte: string): void {
-    const a = document.createElement("div");
-    a.className = "objan";
-    const s = document.createElement("small");
-    s.textContent = titre;
-    const b = document.createElement("b");
-    b.textContent = texte;
-    a.append(s, b);
+    // l'annonce est le widget lui-même, à l'identique (Thomas, 2026-12-17 : « le pop-up d'objectif doit être le même
+    // quand il apparaît en grand et quand il est placé en petit en bas à gauche ») : une copie du widget, agrandie par
+    // zoom (net au centre, pas un agrandissement flou), qui vient se poser exactement à sa place
+    void titre;
+    void texte;
+    const a = this.root.cloneNode(true) as HTMLElement;
+    a.classList.add("objan");
+    a.removeAttribute("style");
     const r = this.root.getBoundingClientRect();
     const L = this.largeur;
     const K = Math.min(1.8, (window.innerWidth * 0.8) / L);
-    // dessiné directement à la grande taille puis réduit : net au centre (Thomas, 2026-12-16 : « résolution faible »)
-    Object.assign(a.style, { width: `${L * K}px`, height: `${68 * K}px`, padding: `${6 * K}px ${12 * K}px`, gap: `${4 * K}px`, borderRadius: `${8 * K}px` });
-    s.style.fontSize = `${11 * K}px`;
-    b.style.fontSize = `${15 * K}px`;
+    Object.assign(a.style, { width: `${L}px`, zoom: String(K), visibility: "visible" });
     document.body.appendChild(a);
+    // sous zoom, les déplacements sont aussi multipliés par K : on les divise
     const k0 = 1;
-    const x0 = window.innerWidth / 2 - (L / 2) * K;
-    const y0 = window.innerHeight * 0.42 - 34 * K;
+    const x0 = (window.innerWidth / 2 - (L / 2) * K) / K;
+    const y0 = (window.innerHeight * 0.42 - 34 * K) / K;
     const k1 = (r.width / L || 1) / K;
+    const xr = r.left / K, yr = r.top / K;
     const centre = `translate(${x0}px,${y0}px) scale(${k0})`;
     const anim = a.animate(
       [
         { transform: `translate(${x0}px,${y0}px) scale(${k0 * 0.6})`, opacity: 0, offset: 0 },
         { transform: centre, opacity: 1, offset: 0.1 },
         { transform: centre, opacity: 1, offset: 0.72, easing: "cubic-bezier(.5,0,.3,1)" },
-        { transform: `translate(${r.left}px,${r.top}px) scale(${k1})`, opacity: 1, offset: 0.98 },
-        { transform: `translate(${r.left}px,${r.top}px) scale(${k1})`, opacity: 0, offset: 1 },
+        { transform: `translate(${xr}px,${yr}px) scale(${k1})`, opacity: 1, offset: 0.98 },
+        { transform: `translate(${xr}px,${yr}px) scale(${k1})`, opacity: 0, offset: 1 },
       ],
       { duration: 3200, fill: "forwards" },
     );
@@ -232,7 +231,6 @@ export class WidgetObjectif {
       c.anim.onfinish = null;
       c.anim.cancel();
       c.el.remove();
-      this.root.style.visibility = "";
       this.attente = { titre: c.titre, texte: c.texte, libre: performance.now() / 1000 + 0.7 };
     }
     if (this.attente) {
@@ -254,6 +252,8 @@ export class WidgetObjectif {
     if (i >= 0 && i !== this.indexAnnonce) {
       this.indexAnnonce = i;
       this.attente = { titre: `${tr("Nouvel objectif")} · ${i + 1} / ${OBJECTIFS.length}`, texte: tr(o.titre), libre: performance.now() / 1000 + 0.7 };
+      // le nouvel objectif n'apparaît pas en bas à gauche avant d'être passé au centre (Thomas, 2026-12-17)
+      this.root.style.visibility = "hidden";
     }
     this.last = key;
     this.titre.textContent = i < 0 ? tr("Mission accomplie") : `${tr("Objectif")} ${i + 1} / ${OBJECTIFS.length}`;
