@@ -1,0 +1,98 @@
+/**
+ * Widgets animés par l'objectif (Thomas, 2026-12-17 : « si on me demande d'augmenter le niveau de la citadelle, il faut
+ * que le widget arbre technologique gigote un peu » ; validé « OK » le 2026-12-17). Note : claude/BRIEF_EVENEMENTS.md.
+ * Les cibles de l'objectif en cours gigotent (±6°, liseré doré, toutes les 2,4 s), s'arrêtent dès que le joueur les
+ * touche, reprennent après 30 s sans progrès ; jamais pendant une fenêtre d'événement ; rien si l'appareil demande moins
+ * de mouvement. Les cases de la carte ont un halo pulsé ; « direction » est une flèche au bord de l'écran.
+ */
+export const PERIODE = 2.4;
+const REPRISE = 30;
+
+/** Éléments de l'interface par nom de cible. */
+const SELECTEURS: Record<string, string> = {
+  lune: ".wid.lune",
+  arbre: "button.ar",
+  peur: ".wid.peur",
+  factions: ".fac",
+  res_or: '.res button[data-k="or"]',
+  res_pop: '.res button[data-k="population"]',
+  res_nou: '.res button[data-k="nourriture"]',
+  res_bois: '.res button[data-k="bois"]',
+  res_bri: '.res button[data-k="argile"]',
+  res_pie: '.res button[data-k="pierre"]',
+  res_fer: '.res button[data-k="fer"]',
+};
+/** Cibles dessinées sur la carte (cases, citadelle, flèche). */
+export const CIBLES_CARTE = ["c_inc", "c_vois", "c_bat", "defense", "citadelle", "direction"];
+
+let css = false;
+function style(): void {
+  if (css) return;
+  css = true;
+  const s = document.createElement("style");
+  s.textContent = `
+    .gigote{animation:gigote ${PERIODE}s ease-in-out infinite}
+    @keyframes gigote{
+      0%,72%,100%{rotate:0deg;box-shadow:none}
+      76%{rotate:6deg;box-shadow:0 0 0 2px rgba(255,214,120,.9),0 0 14px rgba(255,214,120,.5)}
+      82%{rotate:-6deg;box-shadow:0 0 0 2px rgba(255,214,120,.9),0 0 14px rgba(255,214,120,.5)}
+      88%{rotate:4deg;box-shadow:0 0 0 2px rgba(255,214,120,.7)}
+      94%{rotate:-2deg;box-shadow:0 0 0 1px rgba(255,214,120,.4)}
+    }
+    @media (prefers-reduced-motion: reduce){.gigote{animation:none}}`;
+  document.head.appendChild(s);
+}
+
+export class Cibles {
+  private objectif = "";
+  private touchees = new Set<string>();
+  private dernierProgres = 0;
+  private dernierEtat = "";
+  private animees = new Set<HTMLElement>();
+  private ecoutes = new WeakSet<HTMLElement>();
+  readonly calme = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  constructor(private widgets: Record<string, string[]>) {
+    style();
+  }
+
+  /** Le joueur a touché une cible : elle se calme jusqu'à 30 s sans progrès. */
+  touche(nom: string): void {
+    this.touchees.add(nom);
+    this.dernierProgres = performance.now() / 1000;
+  }
+
+  /**
+   * À chaque image : objectif en cours, état mesuré (pour voir s'il progresse), et si une fenêtre bloque.
+   * Rend les cibles de carte à dessiner.
+   */
+  maj(objectif: string, etat: string, bloque: boolean): string[] {
+    const now = performance.now() / 1000;
+    if (objectif !== this.objectif) {
+      this.objectif = objectif;
+      this.touchees.clear();
+      this.dernierProgres = now;
+    }
+    if (etat !== this.dernierEtat) {
+      this.dernierEtat = etat;
+      this.dernierProgres = now;
+    }
+    if (this.touchees.size && now - this.dernierProgres > REPRISE) this.touchees.clear();
+    const noms = this.calme || bloque ? [] : (this.widgets[objectif] ?? []).filter((n) => !this.touchees.has(n));
+    const voulues = new Set<HTMLElement>();
+    for (const n of noms) {
+      const q = SELECTEURS[n];
+      const el = q ? document.querySelector<HTMLElement>(q) : null;
+      if (!el) continue;
+      voulues.add(el);
+      if (!this.ecoutes.has(el)) {
+        this.ecoutes.add(el);
+        el.addEventListener("pointerdown", () => this.touche(n));
+      }
+    }
+    for (const el of this.animees) if (!voulues.has(el)) el.classList.remove("gigote");
+    for (const el of voulues) el.classList.add("gigote");
+    this.animees = voulues;
+    return noms.filter((n) => CIBLES_CARTE.includes(n));
+  }
+}

@@ -140,6 +140,7 @@ export class BarreRessources {
       const apart = APART.includes(k);
       const b = document.createElement("button");
       b.title = tr(NOM_STOCK[k]);
+      b.dataset.k = k;
       const nb = document.createElement("span");
       nb.className = "nb";
       let fill: HTMLDivElement | null = null;

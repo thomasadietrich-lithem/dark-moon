@@ -145,7 +145,7 @@ export class Bandeau {
       .tps button+button{border-top:1px solid rgba(255,214,120,.25)}`;
     document.head.appendChild(css);
     this.root.className = "bdo";
-    this.lune.className = "wid";
+    this.lune.className = "wid lune";
     this.frise.className = "wid";
     this.temps = new CommandesTemps(horloge);
     const bouton = (svg: string, titre: string, f: () => void) => {

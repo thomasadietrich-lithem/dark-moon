@@ -43,7 +43,7 @@ export class WidgetObjectif {
       .objg p{margin:0;font-size:13px;opacity:.75;text-align:center}
       .objan{position:fixed;z-index:40;left:0;top:0;box-sizing:border-box;width:300px;height:68px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:6px 12px;background:rgba(14,12,24,.9);border:1px solid rgba(255,214,120,.6);border-radius:8px;font-family:Georgia,serif;color:#f2ecdc;transform-origin:0 0;pointer-events:none;box-shadow:0 0 40px rgba(255,214,120,.25)}
       .objan small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#ffe09a}
-      .objan b{font-weight:normal;font-size:15px;white-space:nowrap}`;
+      .objan b{font-weight:normal;font-size:15px;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}`;
     document.head.appendChild(css);
     this.root.className = "obj";
     const lg = document.createElement("div");

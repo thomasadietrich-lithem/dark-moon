@@ -4,6 +4,7 @@
  * publique, le ruban d'outils de l'atelier.
  * Format paysage, canevas plafonné à une densité de 2 (leçon de Cave Roller, socle §6).
  */
+import { Cibles, PERIODE } from "./ui/cibles";
 import { picto } from "./render/pictos";
 import { rafraichirPrix } from "./ui/prixvivants";
 import type { Statut } from "./data/carte";
@@ -296,6 +297,13 @@ function jeuTap(mx: number, my: number): void {
     return map.select(null);
   }
   const id = map.regionAt(mx, my);
+  // toucher une case visée par l'objectif calme son halo (reprise après 30 s sans progrès)
+  if (id !== null) {
+    if (map.explorable(id)) cibles.touche("c_inc");
+    if (!map.hidden.has(id) && !map.statuts.get(id) && map.toucheTerritoire(id)) cibles.touche("c_vois");
+    if (map.statuts.get(id) === "possede" && !jeu.batiments.has(id)) cibles.touche("c_bat");
+    if (id === map.citadelle) { cibles.touche("defense"); cibles.touche("citadelle"); }
+  }
   if (escouadeChoisie !== null) {
     const e = jeu.escouades.find((x) => x.id === escouadeChoisie);
     escouadeChoisie = null;
@@ -323,7 +331,7 @@ function jeuTap(mx: number, my: number): void {
   // toucher à nouveau la case choisie, le vide ou une case lointaine : rien n'est sélectionné (Thomas, 2026-12-16)
   if (map.hidden.has(id) && !map.explorable(id) && map.hidden.size < map.fiches.length) {
     // on n'explore que depuis une case déjà explorée : le dire, sinon on croit que l'exploration est cassée (Thomas, 2026-12-17)
-    toast(tr("Trop loin : explore d'abord une case voisine."));
+    toast(tr("Trop loin : explorez d'abord une case voisine."));
     return map.select(null);
   }
   if ((map.hidden.has(id) && !map.explorable(id)) || map.selected === id) return map.select(null);
@@ -518,6 +526,7 @@ function draw(): void {
       const eo = etatObjectifs();
       while (jeu.objectif < OBJECTIFS.length && OBJECTIFS[jeu.objectif].mesure(eo) >= OBJECTIFS[jeu.objectif].but) jeu.objectif++;
       objectif?.maj(eo, jeu.objectif);
+      dessinerCibles(eo, t);
       if (jeu.objectif >= OBJECTIFS.length && !jeu.victoire && !finDePartie) {
         jeu.victoire = true;
         finDePartie = true;
@@ -688,7 +697,7 @@ function combats(): void {
   if (pille > 0) jeu.noter("Pillages", { nourriture: pille });
   jeu.stocks.nourriture -= pille;
   jeu.stocks.population = Math.max(0, jeu.stocks.population - r.population * dj);
-  jeu.effrayer(r.peur * dj, "Morts-vivants sur tes terres");
+  jeu.effrayer(r.peur * dj, "Morts-vivants sur vos terres");
   // siège : les assiégeants frappent les murs, la garnison tire des flèches ; hors siège, les murs se réparent
   const ass = B.assiegeants(map.citadelle);
   const pvMax = jeu.citadellePvMax();
@@ -929,6 +938,88 @@ function pastille(g: CanvasRenderingContext2D, x: number, y: number, r: number, 
 }
 
 /** État mesuré pour les objectifs. */
+/** Widgets animés par l'objectif en cours (Thomas, 2026-12-17) : interface qui gigote, halos sur les cases, flèche. */
+const cibles = new Cibles(S01.widgets ?? {});
+let flecheDbg: [number, number] = [0, 0];
+let cartesDbg: unknown = null;
+function dessinerCibles(eo: EtatObjectif, t: number): void {
+  const o = OBJECTIFS[jeu.objectif];
+  const cle = !o ? "" : o.id === "final" ? "_fin" : o.id;
+  const bloque = !!objectif?.bloque() || !!radial?.ouvert;
+  const carte = cibles.maj(cle, JSON.stringify(eo), bloque);
+  cartesDbg = { cle, bloque, carte };
+  if (!carte.length) return;
+  const g = ctx;
+  // halo pulsé toutes les 2,4 s, au rythme des widgets
+  const ph = (t % PERIODE) / PERIODE;
+  const a = ph > 0.7 ? Math.sin(((ph - 0.7) / 0.3) * Math.PI) : 0;
+  const k = Math.min(2, cam.zoom);
+  const ids: number[] = [];
+  for (const n of carte) {
+    if (n === "c_inc") ids.push(...map.fiches.filter((f) => map.explorable(f.id)).map((f) => f.id));
+    if (n === "c_vois") ids.push(...map.fiches.filter((f) => !map.hidden.has(f.id) && !map.statuts.get(f.id) && f.biome !== "landes" && map.toucheTerritoire(f.id)).map((f) => f.id));
+    if (n === "c_bat") ids.push(...map.fiches.filter((f) => map.statuts.get(f.id) === "possede" && f.id !== map.citadelle && f.ressource && map.ressourceConnue(f.ressource) && !jeu.batiments.has(f.id)).map((f) => f.id));
+    if (n === "defense" || n === "citadelle") ids.push(map.citadelle);
+  }
+  g.save();
+  for (const id of new Set(ids)) {
+    const [sx, sy] = map.centreEcran(id, cam);
+    if (sx < cam.rx - 40 || sy < cam.ry - 40 || sx > cam.rx + cam.rw + 40 || sy > cam.ry + cam.rh + 40) continue;
+    const r = (22 + 10 * a) * k;
+    const gr = g.createRadialGradient(sx, sy, r * 0.3, sx, sy, r);
+    gr.addColorStop(0, "rgba(255,214,120,0)");
+    gr.addColorStop(0.75, `rgba(255,214,120,${0.12 + 0.3 * a})`);
+    gr.addColorStop(1, "rgba(255,214,120,0)");
+    g.fillStyle = gr;
+    g.beginPath();
+    g.arc(sx, sy, r, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = `rgba(255,214,120,${0.25 + 0.55 * a})`;
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.arc(sx, sy, r * 0.82, 0, Math.PI * 2);
+    g.stroke();
+  }
+  // flèche au bord de l'écran vers le lieu final (la tour de Malbuisson), qui respire avec le halo
+  const lf = S01.lieu_final;
+  if (carte.includes("direction") && lf) {
+    // coordonnées du scénario (atelier) → carte : × 0,8, comme les autres éléments
+    const sx = cam.rx + cam.rw / 2 + (lf.x * 0.8 - cam.cx) * cam.k;
+    const sy = cam.ry + cam.rh / 2 + (lf.y * 0.8 - cam.cy) * cam.k;
+    flecheDbg = [sx, sy];
+    const m = 70;
+    // à l'écart de la colonne Royaume / Influence à droite et des bandeaux du haut et du bas
+    const x0 = cam.rx + m, x1 = cam.rx + cam.rw - 170, y0 = cam.ry + 120, y1 = cam.ry + cam.rh - 110;
+    const dedans = sx > x0 && sx < x1 && sy > y0 && sy < y1;
+    const cxE = cam.rx + cam.rw / 2, cyE = cam.ry + cam.rh / 2;
+    const ang = Math.atan2(sy - cyE, sx - cxE);
+    let px = sx, py = sy;
+    if (!dedans) {
+      const tx = Math.cos(ang) > 0 ? (x1 - cxE) / Math.cos(ang) : (x0 - cxE) / Math.cos(ang);
+      const ty = Math.sin(ang) > 0 ? (y1 - cyE) / Math.sin(ang) : (y0 - cyE) / Math.sin(ang);
+      const d = Math.min(Math.abs(tx), Math.abs(ty));
+      px = cxE + Math.cos(ang) * d;
+      py = cyE + Math.sin(ang) * d;
+    }
+    g.translate(px, py);
+    g.rotate(dedans ? Math.PI / 2 : ang);
+    const s = 1.5 * (1 + 0.15 * a);
+    g.scale(s, s);
+    g.fillStyle = "rgba(14,12,24,.75)";
+    g.strokeStyle = `rgba(255,214,120,${0.7 + 0.3 * a})`;
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(16, 0);
+    g.lineTo(-10, -12);
+    g.lineTo(-4, 0);
+    g.lineTo(-10, 12);
+    g.closePath();
+    g.fill();
+    g.stroke();
+  }
+  g.restore();
+}
+
 function etatObjectifs(): EtatObjectif {
   // la tour de Malbuisson : un lieu final sans picto (scénario cimenté), sinon l'ancien élément « tour »
   const tour = S01.lieu_final ? { el: "tour", x: S01.lieu_final.x, y: S01.lieu_final.y } : S01.carte.find((e) => e.el === "tour");
@@ -1295,7 +1386,7 @@ function startMap(): void {
     const im = IMPOTS[jeu.impot];
     if (im.peur > 0) menaces.push(tr("Impôts « {x} » : la Peur monte un peu chaque mois.").replace("{x}", tr(im.nom)));
     const sur = jeu.bataille.bandes.filter((b) => map.statuts.get(b.tuile) === "possede").length;
-    if (sur) menaces.push(tr("Bandes ennemies sur tes terres : {n}.").replace("{n}", String(sur)));
+    if (sur) menaces.push(tr("Bandes ennemies sur vos terres : {n}.").replace("{n}", String(sur)));
     return { menaces, causes: jeu.causesPeur() };
   };
   if (!__PUBLIC__) atelier = new Atelier(map, cam, horloge, () => jeu, (svg) => bandeau?.choisirPeur(svg));
@@ -1320,6 +1411,7 @@ requestAnimationFrame(draw);
   horloge: () => horloge,
   menu: () => menu,
   arbre: () => arbre,
+  fleche: () => [flecheDbg, cartesDbg],
   centrer,
   jeu: () => jeu,
 };

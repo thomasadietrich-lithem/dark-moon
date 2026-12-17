@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.38 — 2026-12-17
+
+- Widgets animés par l'objectif : les widgets visés gigotent avec un liseré doré, les cases visées ont un halo, une flèche montre la tour de Malbuisson ; arrêt au toucher, reprise après 30 s sans progrès.
+- Scénario 1 révision 4 et événements d'influence au vous ; textes du jeu passés au vous.
+- Correctif : la tour de Malbuisson manquait dans les données (objectif final inatteignable).
+- Annonce d'objectif sur deux lignes si le texte est long.
+
 ## 0.0.37 — 2026-12-17
 
 - Attaque surprise : une bande qui sort d'une case non explorée frappe la première et plus fort pendant 3 jours.

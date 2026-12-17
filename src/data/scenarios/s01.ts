@@ -11,6 +11,8 @@ export interface ElementCarte { el: string; x: number; y: number; l?: string; d?
 export interface Scenario {
   id: string; revision?: number; themes?: string[]; campagne: string; mission: number; titre: string; recit: string;
   objectifs: { id: string; texte: string; categorie?: string; difficulte?: number }[]; objectif_final: string;
+  /** Widgets animés par objectif (Thomas, 2026-12-17) ; « _fin » = objectif final. */
+  widgets?: Record<string, string[]>;
   evenements_cles: { id: string; mois: number }[]; evenements: Evenement[]; carte: ElementCarte[];
   /** Lieu de l'objectif final, sans picto sur la carte (Thomas, 2026-12-17). */
   lieu_final?: { nom: string; x: number; y: number; note?: string };
@@ -19,11 +21,11 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 3,
+ "revision": 4,
  "campagne": "La Lune Noire",
  "mission": 1,
  "titre": "Les premières terres",
- "recit": "Le duc Enguerrand t'a confié une citadelle, vingt bouches à nourrir et une lettre pour ton prédécesseur, messire Aymeric. Aymeric n'est plus là pour la lire.",
+ "recit": "Le duc Enguerrand vous a confié une citadelle, vingt bouches à nourrir et une lettre pour votre prédécesseur, messire Aymeric. Aymeric n'est plus là pour la lire.",
  "themes": [
   "morts",
   "clim"
@@ -114,7 +116,7 @@ export const S01: Scenario = {
      }
     ],
     [
-     "La faire bénir par le père Odon",
+     "Faire dire une messe pour Aymeric",
      {
       "or": 15
      },
@@ -193,21 +195,23 @@ export const S01: Scenario = {
    "tx": "Dans la caverne, un carnet de la main d'Aymeric. Les dernières pages ne contiennent que des dates, et un nom : Malbuisson.",
    "o": [
     [
-     "Le donner au père Odon",
+     "Le faire recopier pour le duc",
      {
-      "or": 10
+      "or": 20
      },
      {
-      "c": 1,
+      "a": 1,
       "p": -1
      }
     ],
     [
-     "Le garder sous clé",
-     {},
+     "Le confier au père Odon, avec un cierge pour Aymeric",
      {
-      "a": 1,
-      "p": 1
+      "or": 5
+     },
+     {
+      "c": 1,
+      "p": -1
      }
     ],
     [
@@ -241,12 +245,12 @@ export const S01: Scenario = {
      }
     ],
     [
-     "Abattre le bétail",
+     "Nourrir au grain les troupeaux des nobles",
      {
       "nou": 20
      },
      {
-      "a": 1
+      "a": -1
      }
     ],
     [
@@ -282,7 +286,7 @@ export const S01: Scenario = {
      }
     ],
     [
-     "Lui laisser une offrande",
+     "Faire exorciser la lisière",
      {
       "or": 20
      },
@@ -307,33 +311,6 @@ export const S01: Scenario = {
    "el": "base",
    "x": 451,
    "y": 291
-  },
-  {
-   "el": "obj",
-   "x": 640,
-   "y": 600,
-   "l": "o:explore3"
-  },
-  {
-   "el": "men",
-   "x": 300,
-   "y": 250,
-   "l": "e:disparus",
-   "d": "date"
-  },
-  {
-   "el": "caverne",
-   "x": 900,
-   "y": 740,
-   "l": "e:journal",
-   "d": "explo"
-  },
-  {
-   "el": "tour",
-   "x": 1010,
-   "y": 120,
-   "l": "e:guetteur",
-   "d": "bord"
   }
  ],
  "declencheurs": {
@@ -358,6 +335,42 @@ export const S01: Scenario = {
  "cimente": {
   "version": 1,
   "date": "2026-12-17",
-  "note": "Base déplacée par Thomas, 4 éléments gardés"
- }
+  "note": "Thomas : seulement la base sur la carte pour l'instant"
+ },
+ "lieu_final": {
+  "nom": "tour de Malbuisson",
+  "x": 1010,
+  "y": 120,
+  "note": "Lieu de l'objectif final, sans picto sur la carte pour l'instant"
+ },
+ "widgets": {
+  "explore3": [
+   "c_inc"
+  ],
+  "champs1": [
+   "c_vois",
+   "res_nou"
+  ],
+  "scierie": [
+   "c_bat",
+   "res_bois"
+  ],
+  "escouade": [
+   "defense"
+  ],
+  "age2": [
+   "arbre"
+  ],
+  "reg8": [
+   "c_vois"
+  ],
+  "lune1": [
+   "lune",
+   "peur"
+  ],
+  "_fin": [
+   "direction"
+  ]
+ },
+ "standard_note": "Vouvoiement et règles d influence : STANDARD_ECRITURE.md"
 };

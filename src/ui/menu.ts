@@ -215,12 +215,12 @@ export class Menu {
         : cause === "population"
           ? tr("Le dernier habitant est mort. La citadelle n'est plus qu'une ruine vide.")
           : cause === "faction"
-          ? tr("Une faction a pris tout le pouvoir. Elle t'a chassé de la citadelle.")
-          : tr("Trois années ont passé sans que tu atteignes la tour de Malbuisson. Le duc t'a rappelé.");
+          ? tr("Une faction a pris tout le pouvoir. Elle vous a chassé de la citadelle.")
+          : tr("Trois années ont passé sans que vous atteigniez la tour de Malbuisson. Le duc vous a rappelé.");
     if (victoire) {
       box.classList.add("vic");
       h2.textContent = tr("VICTOIRE");
-      c.textContent = tr("Tu as atteint la tour de Malbuisson. Ce qu'Aymeric y a laissé t'attend dans la mission suivante.");
+      c.textContent = tr("Vous avez atteint la tour de Malbuisson. Ce qu'Aymeric y a laissé vous attend dans la mission suivante.");
     }
     const tenu = document.createElement("div");
     tenu.className = "tenu";
@@ -297,10 +297,10 @@ export class Menu {
     };
     box.append(chap(tr("Chapitre") + " I", "Les Marches de brume", "0 / 5", true));
     const MISSIONS: [string, string][] = [
-      ["Les premières terres", "Un seigneur t'envoie gouverner une citadelle au bord du monde connu. Ton prédécesseur a disparu."],
-      ["Le serment des barons", "Les aristocrates exigent un serment. Le refuser, c'est les avoir contre toi."],
+      ["Les premières terres", "Un seigneur vous envoie gouverner une citadelle au bord du monde connu. Votre prédécesseur a disparu."],
+      ["Le serment des barons", "Les aristocrates exigent un serment. Le refuser, c'est les avoir contre vous."],
       ["L'éclipse", "La lune s'éteint en plein jour. Les morts n'attendent plus la nuit."],
-      ["La tour de Malbuisson", "Ce qu'Aymeric a trouvé là-haut t'attend encore."],
+      ["La tour de Malbuisson", "Ce qu'Aymeric a trouvé là-haut vous attend encore."],
       ["Le dernier rempart", "Tout ce qui rôde dans la brume marche sur la citadelle."],
     ];
     MISSIONS.forEach(([nom, txt], i) => {

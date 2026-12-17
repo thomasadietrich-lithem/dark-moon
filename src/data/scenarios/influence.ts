@@ -49,8 +49,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
           "bois": 30
         },
         {
-          "a": -1,
-          "m": 1
+          "a": -1
         }
       ],
       [
@@ -73,7 +72,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
       1,
       3
     ],
-    "tx": "Les nobles tiennent conseil sans toi. La porte est gardée par tes propres hommes.",
+    "tx": "Les nobles tiennent conseil sans vous. La porte est gardée par vos propres hommes.",
     "o": [
       [
         "Acheter les gardes",
@@ -115,7 +114,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
       1,
       3
     ],
-    "tx": "Dans la cour, on a couronné un épouvantail à ton effigie. Dame Ysolde a applaudi la première.",
+    "tx": "Dans la cour, on a couronné un épouvantail à votre effigie. Dame Ysolde a applaudi la première.",
     "o": [
       [
         "Faire arrêter dame Ysolde",
@@ -161,7 +160,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     "tx": "Trois familles nobles ont quitté la citadelle à l'aube. Elles ont emporté les chevaux.",
     "o": [
       [
-        "Les rappeler par lettre",
+        "Leur promettre une rente",
         {
           "or": 20
         },
@@ -213,7 +212,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
         }
       ],
       [
-        "Leur céder les cuisines",
+        "Prendre sur la table des nobles",
         {
           "nou": 30
         },
@@ -242,7 +241,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
       1,
       3
     ],
-    "tx": "Gautier a décrété le couvre-feu sans te consulter. Les patrouilles fouillent les maisons, la tienne comprise.",
+    "tx": "Gautier a décrété le couvre-feu sans vous consulter. Les patrouilles fouillent les maisons, la vôtre comprise.",
     "o": [
       [
         "Nommer un second capitaine",
@@ -286,7 +285,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
       1,
       3
     ],
-    "tx": "Gautier se présente avec les clés de la ville. Il ne vient pas te les rendre.",
+    "tx": "Gautier se présente avec les clés de la ville. Il ne vient pas vous les rendre.",
     "o": [
       [
         "Payer la troupe un an d'avance",
@@ -371,7 +370,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
       1,
       3
     ],
-    "tx": "Le père Odon prêche contre l'impôt. Il cite ton nom deux fois, celui du duc une seule.",
+    "tx": "Le père Odon prêche contre l'impôt. Il cite votre nom deux fois, celui du duc une seule.",
     "o": [
       [
         "Payer la nouvelle cloche",
@@ -383,7 +382,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
         }
       ],
       [
-        "Inviter Odon à ta table",
+        "Inviter Odon à votre table",
         {
           "nou": 20
         },
@@ -412,13 +411,13 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
       1,
       3
     ],
-    "tx": "Odon promène les reliques autour des remparts, de nuit, sans ton accord. La foule le suit jusqu'à ta porte.",
+    "tx": "Odon promène les reliques autour des remparts, de nuit, sans votre accord. La foule le suit jusqu'à votre porte.",
     "o": [
       [
         "Fermer la chapelle pour travaux",
         {
           "or": 30,
-          "pierre": 20
+          "pie": 20
         },
         {
           "c": -2,
@@ -455,7 +454,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
       1,
       3
     ],
-    "tx": "Odon a convoqué un tribunal d'Église. La plaque du banc des accusés est déjà gravée à ton nom.",
+    "tx": "Odon a convoqué un tribunal d'Église. La plaque du banc des accusés est déjà gravée à votre nom.",
     "o": [
       [
         "Payer l'évêque pour le rappeler",
@@ -513,7 +512,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
       [
         "Rendre la messe obligatoire",
         {
-          "nou": 20
+          "or": 15
         },
         {
           "c": 1,

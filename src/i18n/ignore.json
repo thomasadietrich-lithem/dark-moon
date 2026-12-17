@@ -138,5 +138,18 @@
  "1px solid rgba(255,214,120,.45)",
  "15px Georgia, serif",
  "opacity .4s",
- "sepia(.6) saturate(.4) brightness(.78) contrast(.92)"
+ "sepia(.6) saturate(.4) brightness(.78) contrast(.92)",
+ "wid lune",
+ ".res button[data-k=\"or\"]",
+ ".res button[data-k=\"population\"]",
+ ".res button[data-k=\"nourriture\"]",
+ ".res button[data-k=\"bois\"]",
+ ".res button[data-k=\"argile\"]",
+ ".res button[data-k=\"pierre\"]",
+ ".res button[data-k=\"fer\"]",
+ "(prefers-reduced-motion: reduce)",
+ "Thomas : seulement la base sur la carte pour l'instant",
+ "tour de Malbuisson",
+ "Lieu de l'objectif final, sans picto sur la carte pour l'instant",
+ "Vouvoiement et règles d influence : STANDARD_ECRITURE.md"
 ]
