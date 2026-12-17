@@ -55,7 +55,11 @@ export class Astuces {
   }
 
   /** Place la bulle : coin bas gauche à (x, bas) en pixels d'écran. */
+  private cle = "";
   place(x: number, bas: number, k: number): void {
+    const c = `${x}|${bas}|${k}`;
+    if (c === this.cle) return;
+    this.cle = c;
     const s = this.root.style;
     s.left = `${x}px`;
     s.bottom = `${bas}px`;
