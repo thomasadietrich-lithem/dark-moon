@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.57 (2026-12-17)
+- Bulle de validation des constructions : picto en couleur au lieu du picto translucide.
+
 ## 0.0.56 (2026-12-17)
 - Événement critique (choix C de Thomas) : un losange rouge s'agite au-dessus de la citadelle sans arrêter le temps ; sa bordure rouge vif raccourcit (20 jours, chiffre d'exemple), sans chiffre. Le toucher ouvre l'événement ; à zéro, l'option gratuite est prise d'office. Concerne les événements datés, les suites et les événements d'influence ; les lunes de sang restent obligatoires.
 

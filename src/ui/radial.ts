@@ -10,14 +10,19 @@ import { NOM_STOCK, PICTO_STOCK, STOCKS, type Prix, type Stock } from "../data/b
 
 export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string }
 
-function dessin(p: string, d: number, alpha = 1): HTMLCanvasElement {
+function dessin(p: string, d: number, alpha = 1, style?: string): HTMLCanvasElement {
   const c = document.createElement("canvas");
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   c.width = c.height = Math.round(d * dpr);
   c.style.width = c.style.height = `${d}px`;
   const g = c.getContext("2d")!;
-  g.scale(dpr, dpr);
-  picto(g, p, d / 2, d / 2, d * 0.34, alpha);
+  const trace = () => {
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, d, d);
+    picto(g, p, d / 2, d / 2, d * 0.34, alpha, style);
+  };
+  trace();
+  if (style) quandPicto(p, style, trace);
   return c;
 }
 
@@ -305,7 +310,8 @@ export class MenuCirculaire {
       c.valider();
       this.fermer();
     };
-    f.append(dessin(c.picto, 84, 1), h, d, px, b);
+    // bulle de validation : pictos en couleur plutôt que translucides (Thomas, 2026-12-17)
+    f.append(dessin(c.picto, 84, 1, "couleur"), h, d, px, b);
     this.root.appendChild(f);
     const w = 210, hh = f.offsetHeight || 220;
     let left = x - w / 2 + Math.cos(dir) * (w / 2 - 20);
