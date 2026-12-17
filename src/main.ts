@@ -1091,6 +1091,7 @@ function startMap(): void {
   factions = new WidgetFactions();
   ressources = new BarreRessources(horloge, etatEco);
   objectif = new WidgetObjectif();
+  objectif.bloque = () => !!evenement?.ouvert || !!menu?.ouvert;
   map.dessinerTroupes = dessinerTroupes;
   alerte = new AlerteFamine();
   evenement = new FenetreEvenement(() => jeu.stocks);

@@ -176,8 +176,23 @@ export class WidgetObjectif {
 
   /** Objectif en cours (successifs : il ne revient jamais en arrière) ; -1 quand tout est tenu. */
   private index = 0;
+  /**
+   * Une fenêtre (mission, événement) est ouverte : l'annonce attend qu'elle se ferme, puis un court délai
+   * (Thomas, 2026-12-17 : « sinon, on le rate »).
+   */
+  bloque: () => boolean = () => false;
+  private attente: { titre: string; texte: string; libre: number } | null = null;
 
   maj(e: EtatObjectif, index: number): void {
+    if (this.attente) {
+      const t = performance.now() / 1000;
+      if (this.bloque()) this.attente.libre = t + 0.7;
+      else if (t >= this.attente.libre) {
+        const a = this.attente;
+        this.attente = null;
+        this.annoncer(a.titre, a.texte);
+      }
+    }
     this.etat = e;
     this.index = index;
     const i = index >= OBJECTIFS.length ? -1 : index;
@@ -187,7 +202,7 @@ export class WidgetObjectif {
     if (key === this.last) return;
     if (i >= 0 && i !== this.indexAnnonce) {
       this.indexAnnonce = i;
-      requestAnimationFrame(() => this.annoncer(`${tr("Nouvel objectif")} · ${i + 1} / ${OBJECTIFS.length}`, tr(o.titre)));
+      this.attente = { titre: `${tr("Nouvel objectif")} · ${i + 1} / ${OBJECTIFS.length}`, texte: tr(o.titre), libre: performance.now() / 1000 + 0.7 };
     }
     this.last = key;
     this.titre.textContent = i < 0 ? tr("Mission accomplie") : `${tr("Objectif")} ${i + 1} / ${OBJECTIFS.length}`;

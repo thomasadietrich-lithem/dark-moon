@@ -28,7 +28,6 @@ const CSS = `
 .evt .opt:hover:not(:disabled){background:linear-gradient(90deg,rgba(255,214,120,.16),rgba(255,214,120,.04))}
 .evt .opt:disabled{opacity:.45;cursor:default}
 .evt .opt .nom{font-size:16px;min-width:0}
-.evt .opt .nom:before{content:"❧ ";color:#ffd678;opacity:.7}
 .evt .opt .col{display:flex;gap:10px;align-items:center;justify-content:center;font-size:15px}
 .evt .opt .col span{display:inline-flex;align-items:center;gap:2px}
 .evt .opt .col span.non{filter:grayscale(1);opacity:.55}

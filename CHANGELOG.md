@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.29 — 2026-12-17
+
+- Fenêtres d'événement : plus de petit symbole devant les choix.
+- Annonce d'un nouvel objectif : elle attend que la fenêtre de mission ou d'événement soit fermée, puis apparaît 0,7 s après le clic.
+
 ## 0.0.28 — 2026-12-17
 
 - Corruption v3 (validée par Thomas, note troupes §1) : seules les bandes de morts et d'engeance corrompent, une case à la fois ; en entrant dans une case, elles tentent de la corrompre (morts 40 %, engeance 75 %) ou rôdent 8 à 17 jours puis repartent (une fois sur deux vers tes terres).
