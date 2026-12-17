@@ -430,7 +430,7 @@ export const EN: Record<string, string> = {
   "Un niveau débloqué ici se construit ensuite sur la carte.": "A level unlocked here can then be built on the map.",
   "Le duc Enguerrand t'a confié une citadelle, vingt bouches à nourrir et une lettre pour ton prédécesseur, messire Aymeric. Aymeric n'est plus là pour la lire.": "Duke Enguerrand has given you a citadel, twenty mouths to feed and a letter for your predecessor, Sir Aymeric. Aymeric is no longer here to read it.",
   "Atteindre la tour de Malbuisson et apprendre ce qu'est devenu Aymeric": "Reach the tower of Malbuisson and learn what became of Aymeric",
-  "La lettre du duc est adressée à messire Aymeric. Son assiette est encore sur la table, le pain pas entamé.": "The duke's letter is addressed to Sir Aymeric. His plate is still on the table, the bread untouched.",
+  "La lettre du duc est adressée à messire Aymeric. Son assiette est encore sur la table, le pain n'est pas entamé.": "The duke's letter is addressed to Sir Aymeric. His plate is still on the table, the bread untouched.",
   "La lire aux nobles, au banquet": "Read it to the nobles at the banquet",
   "La brûler sans l'ouvrir": "Burn it unopened",
   "Envoyer Gautier et ses hommes": "Send Gautier and his men",

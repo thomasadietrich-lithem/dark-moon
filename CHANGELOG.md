@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.59 (2026-12-17)
+- « Le sceau du seigneur » : « le pain n'est pas entamé » (Thomas).
+
 ## 0.0.58 (2026-12-17)
 - Alerte de famine en bleu (alerte secondaire), pour ne plus se confondre avec le losange rouge de l'événement critique ; quand les deux sont là, ils se placent côte à côte au-dessus de la citadelle.
 

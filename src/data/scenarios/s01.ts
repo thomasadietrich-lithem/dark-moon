@@ -105,7 +105,7 @@ export const S01: Scenario = {
     1,
     1
    ],
-   "tx": "La lettre du duc est adressée à messire Aymeric. Son assiette est encore sur la table, le pain pas entamé.",
+   "tx": "La lettre du duc est adressée à messire Aymeric. Son assiette est encore sur la table, le pain n'est pas entamé.",
    "o": [
     [
      "La lire aux nobles, au banquet",
