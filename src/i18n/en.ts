@@ -544,4 +544,9 @@ export const EN: Record<string, string> = {
   "Chaque mois": "Each month",
   "Sur 12 mois": "Last 12 months",
   "Rien pour l'instant": "Nothing yet",
+  "Léger": "Light",
+  "Normal": "Normal",
+  "Lourd": "Heavy",
+  "Impôts": "Taxes",
+  "or par mois": "gold per month",
 };

@@ -4,6 +4,7 @@
  * à 60 %, rouge à 85 %, avec un pointillé à chaque seuil. v0.0.14 : paliers 50 / 70 / 90 (Chaos) comme la Peur, panneau
  * blanc, orange puis rouge, et la colonne s'anime selon le palier.
  */
+import { IMPOTS } from "../data/batiments";
 import { SEUILS, PALIERS_INFLUENCE, palier } from "../data/seuils";
 import { tr } from "../i18n/i18n";
 import type { Faction } from "../core/jeu";
@@ -28,6 +29,10 @@ export class WidgetFactions {
   constructor() {
     const css = document.createElement("style");
     css.textContent = `
+      .facg .imp{display:flex;gap:8px;margin:4px 0}
+      .facg .imp button{flex:1;background:transparent;border:1px solid rgba(255,214,120,.35);border-radius:8px;color:#f2ecdc;font:inherit;padding:6px 0;cursor:pointer}
+      .facg .imp button.on{background:rgba(255,214,120,.18);border-color:#ffd678;color:#ffe09a}
+      .facg h4{margin:10px 0 0;font-weight:normal;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#ffd678}
       .fac{position:fixed;z-index:9;display:flex;flex-direction:column;align-items:center;gap:6px;box-sizing:border-box;padding:4px 0;font-family:Georgia,serif;color:#f2ecdc;text-shadow:0 1px 3px rgba(0,0,0,.9)}
       .fac h4{margin:0;font-size:12px;font-weight:normal;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
       .fac .cols{display:flex;gap:10px;flex:1;justify-content:center}
@@ -111,6 +116,9 @@ export class WidgetFactions {
   private grand = document.createElement("div");
   private valeurs: Record<Faction, number> = { aristocrates: 0, miliciens: 0, clerge: 0 };
 
+  /** Lien vers le cran d'impôts de la partie. */
+  impots?: { cran: () => number; changer: (n: number) => void; or: (n: number) => number };
+
   private ouvrir(): void {
     const SOURCES: Record<Faction, string> = {
       aristocrates: "Montent à chaque bâtiment terminé (+2) et avec certains choix d'événements.",
@@ -151,6 +159,32 @@ export class WidgetFactions {
       tx.append(t, jg, sm);
       d.append(em, tx);
       box.appendChild(d);
+    }
+    // impôts : curseur à 3 crans (Thomas, 2026-12-17)
+    if (this.impots) {
+      const I = this.impots;
+      const ti = document.createElement("h4");
+      ti.textContent = tr("Impôts");
+      const rg = document.createElement("div");
+      rg.className = "imp";
+      const detail = document.createElement("small");
+      const maj = () => {
+        rg.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === I.cran()));
+        const im = IMPOTS[I.cran()];
+        const fl = im.aristocrates > 2 ? "↗↗" : "↗";
+        detail.textContent = `+${I.or(I.cran())} ${tr("or par mois")}` + (im.aristocrates ? ` · ${tr("Aristocrates")} ${fl} · ${tr("Peur")} ${fl}` : "");
+      };
+      IMPOTS.forEach((im, i) => {
+        const b = document.createElement("button");
+        b.textContent = tr(im.nom);
+        b.onclick = () => {
+          I.changer(i);
+          maj();
+        };
+        rg.appendChild(b);
+      });
+      maj();
+      box.append(ti, rg, detail);
     }
     const r = document.createElement("p");
     r.className = "regle";

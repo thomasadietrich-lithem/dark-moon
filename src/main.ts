@@ -30,7 +30,7 @@ import { ecrire, lire } from "./core/sauvegarde";
 import { Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille } from "./core/combat";
 import { chiffre, cranesSous, dessinerBande, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
-import { DEPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS } from "./data/batiments";
+import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { peintureCase, peintureCitadelle } from "./render/batiments";
 import type { Escouade } from "./core/jeu";
@@ -1106,6 +1106,7 @@ function startMap(): void {
     }
   });
   factions = new WidgetFactions();
+  factions.impots = { cran: () => jeu.impot, changer: (n) => { jeu.impot = n; }, or: (n) => Math.floor((jeu.stocks.population / 5) * IMPOTS[n].or) };
   ressources = new BarreRessources(horloge, etatEco);
   objectif = new WidgetObjectif();
   objectif.bloque = () => !!evenement?.ouvert || !!menu?.ouvert;

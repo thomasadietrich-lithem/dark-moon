@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.33 — 2026-12-17
+
+- Impôts à 3 crans dans le panneau d'influence : Léger / Normal / Lourd = 1, 2 ou 3 or par tranche de 5 habitants et par mois. Normal : Aristocrates +1 et Peur +1 par mois ; Lourd : +2,5 et +2,5 (chiffres d'exemple).
+
 ## 0.0.32 — 2026-12-17
 
 - Bâtiments de niveau I construits en 10 jours (au lieu d'un mois) ; les niveaux suivants gardent N mois.

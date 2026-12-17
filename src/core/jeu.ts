@@ -4,7 +4,7 @@
  * Le temps est celui de l'horloge (jours de jeu) : un chantier se termine quand le jour atteint sa fin.
  */
 import { Bataille } from "./combat";
-import { BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
+import { IMPOTS, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
 
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
 export interface Mois { stock: number; prod: number; conso: number; manque: number }
@@ -87,6 +87,9 @@ export class Jeu {
     return CAPACITE_BASE + CAPACITE_PAR_NIVEAU * n + CAPACITE_PAR_DEPOT * (this.base[`depot_${k}`] ?? 0);
   }
 
+  /** Cran d'impôts : 0 léger, 1 normal, 2 lourd. */
+  impot = 0;
+
   /** Production par mois de chaque ressource. */
   production(): Record<Stock, number> {
     const p = Object.fromEntries(STOCKS.map((k) => [k, 0])) as Record<Stock, number>;
@@ -99,7 +102,7 @@ export class Jeu {
       if (b.id === "champs") p.nourriture += this.moulin;
     }
     p.population += 10 * this.base.maisons;
-    p.or += Math.floor(this.stocks.population / 5);
+    p.or += Math.floor((this.stocks.population / 5) * IMPOTS[this.impot].or);
     return p;
   }
 
@@ -147,6 +150,10 @@ export class Jeu {
       bilan.peur += Math.min(12, 2 + bilan.morts);
     }
     if (mois.bois.manque > 0) bilan.peur += 2;
+    // impôts : l'Aristocratie et la Peur montent avec le cran
+    const im = IMPOTS[this.impot];
+    this.influence.aristocrates = Math.min(100, this.influence.aristocrates + im.aristocrates);
+    bilan.peur += im.peur;
     this.peur = Math.min(100, this.peur + bilan.peur);
     this.historique.push(mois);
     if (this.historique.length > 36) this.historique.shift();
