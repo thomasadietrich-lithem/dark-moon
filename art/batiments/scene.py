@@ -88,7 +88,7 @@ class Scene:
                     break
         return posees
 
-    def chemin_vers_sortie(self, depart, rng, largeur=4.2):
+    def chemin_vers_sortie(self, depart, rng, largeur=6.0):
         """Relie le groupe au réseau routier (routes de la carte et routes déjà posées par les autres groupes)."""
         c = self.case
         pts = c.relier(depart, c.occupe)
@@ -100,7 +100,7 @@ class Scene:
             return pts
         return []
 
-    def _ancien_chemin(self, depart, rng, largeur=2.6):
+    def _ancien_chemin(self, depart, rng, largeur=6.0):
         c = self.case
         dx, dy = c.vers_centre
         x, y = depart
@@ -115,7 +115,7 @@ class Scene:
         self.chemins.append((lisse(pts), largeur))
         return pts
 
-    def sentier(self, a, b, largeur=1.6, rng=None):
+    def sentier(self, a, b, largeur=6.0, rng=None):
         n = max(2, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 5))
         pts = []
         for i in range(n + 1):

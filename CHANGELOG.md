@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.44 — 2026-12-17
+
+- Routes : un seul style partout (carte des quatre saisons et chemins des bâtiments), même largeur, terre battue plus brune au bord plus sombre, pour ne jamais ressembler à une frontière.
+
 ## 0.0.43 — 2026-12-17
 
 - Correctif : la loupe de prospection faisait planter le jeu en partie avancée (modulo négatif).

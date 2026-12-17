@@ -189,7 +189,7 @@ def peche(case, N, g):
             S.sentier((a["x"], a["y"]), (b["x"], b["y"]), 1.3, r)
     sortie = S.chemin_vers_sortie((posees[0]["x"], posees[0]["y"]), S.r("chemin")) if posees else []
     for cab in villages:          # chaque village rejoint le réseau (autour de l'eau, jamais dedans)
-        S.chemin_vers_sortie((cab[0]["x"], cab[0]["y"]), S.r(f"chv{cab[0]['x']:.0f}"), largeur=2.6)
+        S.chemin_vers_sortie((cab[0]["x"], cab[0]["y"]), S.r(f"chv{cab[0]['x']:.0f}"))
     S.gens([2, 5, 9][N - 1], (ax, ay), S.r("gens"), rayon=22)
     _lumieres_communes(S, S.r("lum"), (ax, ay), sortie)
     return S
@@ -468,7 +468,7 @@ def citadelle(case, N, g, caserne=1):
         if len(seg) > 3:
             rues.append(seg)
     for sg in rues:
-        S.chemins.append((sg, 3.0))
+        S.chemins.append((sg, 6.0))
         case.prendre_masque(_trace(T, sg, 3.2))
     # les cours entre les murs sont pavées de terre battue
     for R in murs[1:]:
@@ -480,7 +480,7 @@ def citadelle(case, N, g, caserne=1):
         pts = [(ax + t * math.cos(a), ay + t * math.sin(a)) for t in range(int(murs[0]) - 1, int(anneaux[-1]) + 4, 2)]
         pts = [p for p in pts if 0 <= int(p[0]) < T and 0 <= int(p[1]) < T and case.terre[int(p[1]), int(p[0])]]
         if len(pts) > 3:
-            S.chemins.append((pts, 3.0))
+            S.chemins.append((pts, 6.0))
             case.prendre_masque(_trace(T, [p for p in pts if all(abs(math.hypot(p[0] - ax, p[1] - ay) - R) > 4 for R in murs)], 3.2))
             radiales.append(a)
     S.chemin_vers_sortie((ax + anneaux[-1] * math.cos(portes[0]), ay + anneaux[-1] * math.sin(portes[0])), rng)

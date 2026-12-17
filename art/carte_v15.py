@@ -597,17 +597,19 @@ for i in targets:
 rm_ = Image.new("L", (W, H), 0)
 rdw = ImageDraw.Draw(rm_)
 for pts in road_lines:
-    rdw.line(pts, fill=255, width=4, joint="curve")
+    # une seule largeur de route partout, la même que les chemins des bâtiments (Thomas, 2026-12-17 : « uniformiser »)
+    rdw.line(pts, fill=255, width=3, joint="curve")
 # chaque sortie se prolonge vers le large, sous les nuages (la route quitte la carte)
 for ex_, ey_ in exit_px:
     d0 = np.array([ex_ - W / 2, ey_ - H / 2])
     d0 = d0 / np.linalg.norm(d0)
-    rdw.line([(ex_, ey_), (ex_ + d0[0] * 60, ey_ + d0[1] * 60)], fill=255, width=4)
+    rdw.line([(ex_, ey_), (ex_ + d0[0] * 60, ey_ + d0[1] * 60)], fill=255, width=3)
 road = ndimage.gaussian_filter(np.asarray(rm_) / 255.0, 0.7) * (riv < 0.3) * ~lake
 road_zone = ndimage.binary_dilation(np.asarray(rm_) > 0, iterations=2)
-rc_ = {"ete": C(178, 150, 110), "automne": C(166, 134, 96), "hiver": C(150, 136, 130), "printemps": C(174, 150, 112)}[SAISON]
+# terre battue plus brune, bord plus sombre : une route ne se confond jamais avec une frontière (Thomas, 2026-12-17)
+rc_ = {"ete": C(150, 118, 82), "automne": C(140, 108, 74), "hiver": C(132, 116, 108), "printemps": C(146, 118, 84)}[SAISON]
 edge_r = np.clip(ndimage.gaussian_filter(road, 1.2) - road, 0, 1)[..., None]
-img = img * (1 - 0.45 * edge_r)
+img = img * (1 - 0.6 * edge_r)
 img = img * (1 - 0.8 * road[..., None]) + rc_ * (1 + tex[..., None] * 0.3) * 0.8 * road[..., None]
 # ponts : là où une route croise une rivière
 road_bridges = []

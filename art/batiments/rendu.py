@@ -205,7 +205,8 @@ class Rendu:
         cc = self.case.couleur_route          # la couleur exacte des routes de la carte, à cette saison
         for pts, w in sorted(self.S.chemins, key=lambda c: -c[1]):
             p = [(x * K, y * K) for x, y in pts]
-            dc.line(p, fill=mul(cc, 0.92) + (70,), width=int((w + 1.0) * K), joint="curve")
+            # un seul style de route : même largeur, même bord sombre que les routes de la carte (Thomas, 2026-12-17)
+            dc.line(p, fill=mul(cc, 0.8) + (80,), width=int((w + 1.0) * K), joint="curve")
         for pts, w in sorted(self.S.chemins, key=lambda c: -c[1]):
             p = [(x * K, y * K) for x, y in pts]
             dc.line(p, fill=cc + (215,), width=int(w * K), joint="curve")
