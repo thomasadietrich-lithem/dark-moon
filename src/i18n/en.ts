@@ -679,4 +679,11 @@ export const EN: Record<string, string> = {
   "Confier les dormeurs au temple": "Entrust the sleepers to the temple",
   "Continuer à boire": "Keep drinking",
   "Les cloches sonnent l'aube et il fait nuit. À midi, il fera encore nuit.": "The bells ring for dawn and it is dark. At noon, it will still be dark.",
+  "abandon, sous 15 %": "neglect, below 15%",
+  "au-dessus de 50 %": "above 50%",
+  "au-dessus de 70 %": "above 70%",
+  "Chaos, au-dessus de 90 %": "Chaos, above 90%",
+  "Factions": "Factions",
+  "Ordres du duc · un à la fois": "The duke's orders · one at a time",
+  "Dernier ordre": "Final order",
 };

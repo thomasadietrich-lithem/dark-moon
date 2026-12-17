@@ -1733,6 +1733,11 @@ requestAnimationFrame(draw);
   centrer,
   jeu: () => jeu,
   escouadeChoisie: () => escouadeChoisie,
+  /** Ouvre une fiche pour vérifier sa mise en page (tests). */
+  fiche: (id: string) => {
+    const e = [...S01.evenements, ...(S01.lunes_sang ?? []), ...EV_INFLUENCE].find((x) => x.id === id);
+    if (e) evenement?.ouvrir(e, e.ty === "L" ? `${tr("Lune de sang")}` : "", () => undefined);
+  },
   astuces: () => astuces,
 };
 

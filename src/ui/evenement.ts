@@ -1,69 +1,100 @@
 /**
- * Fenêtre d'événement (brief événements, maquette captures/evenement_v3.png ; Thomas, 2026-12-16) : le temps s'arrête,
- * un titre, un récit, puis les options. À gauche de chaque option, son coût chiffré en pictos ; à droite, ses effets en
- * flèches (influence des factions, Peur : monter est rouge). L'option gratuite est la dernière et la plus pénalisante.
+ * Fenêtre d'événement « parchemin » v7 (fil événements, maquette claude/maquettes_menus/parchemins_s01 ; Thomas :
+ * « Gratuit en noir, puis implémente », 2026-12-17). Le temps s'arrête. À gauche la gravure à l'encre de la fiche,
+ * à droite la ligne du dessus, le titre, le récit, puis un billet par option : coût, factions, Peur. L'option
+ * gratuite (bord rouge) est la dernière et la plus pénalisante. Gravures retirées le 2026-12-17 (Thomas : « on dirait du
+ * paint ») : sans image, la colonne disparaît ; le code les reprendra dès qu'un define __GRAVURES__ existe. Le parchemin s'use selon la fiche (usure 0 à 3) :
+ * bords plus déchirés, coins arrachés, taches, brûlure, sang.
  */
 import { tr } from "../i18n/i18n";
 import { picto, quandPicto } from "../render/pictos";
 import type { Evenement, Effets } from "../data/scenarios/s01";
-import { dateRegistre, feuille, romain, sceau, VIGNETTE } from "./registre";
+import { dateRegistre, poserRegistre } from "./registre";
+import { SVG } from "./bandeau";
+
+declare const __GRAVURES__: { ix: Record<string, string>; im: Record<string, string> };
+const GRAVURES = typeof __GRAVURES__ === "object" ? __GRAVURES__ : { ix: {}, im: {} };
+
+/** Couleur du bord du parchemin et coins arrachés, par niveau d'usure (gen.py du fil événements). */
+const BORD = ["#d3bb90", "#c9a878", "#b8925e", "#9c7444"];
+const COIN = ["none", "none", "polygon(0 0,100% 0,100% 100%,7% 100%,0 88%)", "polygon(0 0,93% 0,100% 9%,100% 100%,4% 100%,0 93%)"];
 
 const CSS = `
 .evt{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(6,5,12,.55)}
 .evt.on{display:flex;animation:evf .3s ease-out}
 @keyframes evf{from{background:rgba(6,5,12,0)}}
-.evt .reg{width:min(840px,calc(100vw - 24px));max-height:calc(100vh - 34px);display:flex;flex-direction:column;animation:evb .35s cubic-bezier(.2,.9,.3,1.1)}
+.evt .let{position:relative;box-sizing:border-box;width:1060px;padding:28px 34px 24px 24px;display:grid;grid-template-columns:300px 1fr;gap:22px;font-family:'IM Fell English',Georgia,serif;color:#2a1f16;animation:evb .35s cubic-bezier(.2,.9,.3,1.1)}
 @keyframes evb{from{transform:translateY(14px) rotate(-.4deg);opacity:0}}
-.evt .defile{overflow:auto;min-height:0;margin:0 -12px 0 -82px;padding:0 12px 0 82px;scrollbar-width:thin;scrollbar-color:#b39468 transparent}
-.evt .sur{font-family:'IM Fell English SC',Georgia,serif;font-size:13px;letter-spacing:.08em;color:#9b2a1e}
-.evt .rc{display:grid;grid-template-columns:1fr 176px;gap:24px;align-items:start}
-.evt .rc p{margin:0;font-size:20px;line-height:1.5;color:#33271c}
-.evt .rc img{width:176px;height:136px;object-fit:cover;filter:sepia(.8) contrast(1.05) brightness(.95);transform:rotate(1.6deg);box-shadow:0 2px 4px rgba(60,40,20,.35);border:5px solid #f4ead2;box-sizing:border-box}
-.evt .rc img.sang{filter:sepia(.6) hue-rotate(-28deg) saturate(2.4) contrast(1.1) brightness(.8)}
-.evt .lst{margin-top:16px;border-top:1px solid rgba(120,90,60,.55)}
-.evt .opt{display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,230px);align-items:center;column-gap:10px;width:100%;padding:10px 6px 10px 0;border:0;border-bottom:1px solid rgba(120,90,60,.35);background:none;font:inherit;font-size:20px;color:#2a1f16;text-align:left;cursor:pointer;position:relative}
-.evt .opt:hover:not(:disabled){background:linear-gradient(90deg,rgba(170,120,50,.12),transparent)}
-.evt .opt.choisie{background:linear-gradient(90deg,rgba(170,120,50,.22),transparent)}
-.evt .opt.choisie::before{content:'';position:absolute;left:-78px;top:8px;width:24px;height:28px;background:#8e2219;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,22% 50%)}
-.evt .opt:disabled{cursor:default;color:#9a8466}
-.evt .opt:disabled .c{opacity:.6}
-.evt .opt .c{font-size:19px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.evt .opt .c span{display:inline-flex;align-items:center;gap:3px}
-.evt .opt .c span.non{color:#9b2a1e;text-decoration:line-through}
-.evt .opt .e{font-size:16px;text-align:right}
-.evt .fr{font-style:italic;color:#9b2a1e;font-size:16px}
-.evt .pied{margin-top:10px;font-size:14px;font-style:italic;color:#7a6146;min-height:20px;padding-right:80px}
+.evt .let::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 40% 40%,#f0e5ca,#e6d6b2 60%,var(--bord));clip-path:var(--coin);box-shadow:0 20px 60px rgba(0,0,0,.75)}
+.evt .let>*{position:relative}
+.evt .let>.grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.5;clip-path:var(--coin)}
+.evt .dgb,.evt .dgf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.evt .dgb{mix-blend-mode:multiply;z-index:0;clip-path:var(--coin)}.evt .dgf{z-index:3}
+.evt .main,.evt .side{z-index:1;min-width:0}
+.evt .side{display:flex;align-items:center;justify-content:center}
+.evt .side img{width:320px;height:320px;margin:-10px;mix-blend-mode:multiply;object-fit:contain}
+.evt .sur{font-family:'IM Fell English SC',Georgia,serif;color:#7a5d3c;font-size:14px;letter-spacing:.06em}
+.evt h1{font-weight:normal;font-size:36px;margin:2px 0 6px;color:#2a1f16;font-style:italic;line-height:1.1}
+.evt p{font-size:19px;line-height:1.5;color:#33271c;margin:6px 0 0}
+.evt .grd{display:grid;grid-template-columns:minmax(0,1fr) 20px 92px 20px 50px 50px 50px 20px 50px;align-items:center}
+.evt .leg{font-family:'IM Fell English SC',Georgia,serif;font-size:13px;color:#8a6c48;padding:0 16px;margin:14px 0 2px}
+.evt .leg .k,.evt .leg .f,.evt .leg .p{text-align:center;border-bottom:1px solid rgba(120,90,60,.45);line-height:1;padding-bottom:1px}
+.evt .leg .k{grid-column:3}.evt .leg .f{grid-column:5/8;margin:0 6px}.evt .leg .p{grid-column:9}
+.evt .bil{box-sizing:border-box;width:100%;padding:8px 16px;margin:0 0 8px;background:#f6eedb;box-shadow:0 2px 3px rgba(70,50,30,.35);border:0;border-left:4px solid #8a6c48;font:inherit;font-size:17.5px;color:#2a1f16;text-align:left;cursor:pointer;transition:background .15s,box-shadow .15s}
+.evt .bil:nth-child(odd){transform:rotate(-.35deg)}.evt .bil:nth-child(even){transform:rotate(.3deg)}
+.evt .bil.free{border-left-color:#9b2a1e;background:#efe2cc}
+.evt .bil:hover:not(:disabled){background:#fbf4e4;box-shadow:0 3px 6px rgba(70,50,30,.45)}
+.evt .bil.choisie{background:#fff7e3;box-shadow:0 0 0 2px #8e2219,0 3px 8px rgba(70,50,30,.5)}
+.evt .bil:disabled{cursor:default;opacity:.55}
+.evt .lv3 .bil{background:#efe3cc}
+.evt .lv0::before{filter:url(#dmEdge0)}.evt .lv1::before{filter:url(#dmEdge1)}.evt .lv2::before{filter:url(#dmEdge2)}.evt .lv3::before{filter:url(#dmEdge3)}
+.evt .c{display:flex;gap:8px;align-items:center;justify-content:center;font-size:17px;flex-wrap:wrap}
+.evt .cc{display:inline-flex;align-items:center;gap:1px}.evt .cc.non{color:#9b2a1e;text-decoration:line-through}
+.evt .fr{font-style:italic;color:#2a1f16;font-size:15px}
+.evt .fx{display:inline-flex;align-items:center;justify-content:center;gap:1px}
+.evt .fx svg{width:23px;height:23px}
+.evt .fx b{font-weight:normal;font-size:17px;letter-spacing:-3px}
+.evt .fx.vide{color:#c2ab86;font-size:22px}
+.evt .ok{color:#3f6b2a}.evt .ko{color:#9b2a1e}
+.evt .sep{justify-self:center;width:1px;height:26px;background:rgba(120,90,60,.5)}
+.evt .pied{margin-top:4px;font-size:14px;font-style:italic;color:#7a6146;min-height:22px;display:flex;justify-content:flex-end}
 .evt .pied .conf{font:inherit;font-style:normal;font-size:17px;color:#f4ead2;background:#7d1b14;border:0;border-radius:3px;padding:7px 14px;cursor:pointer;box-shadow:0 2px 0 #4a0f0a;animation:confv .9s ease-in-out infinite alternate}
 @keyframes confv{from{box-shadow:0 2px 0 #4a0f0a,0 0 0 rgba(160,40,30,0)}to{box-shadow:0 2px 0 #4a0f0a,0 0 12px rgba(160,40,30,.55)}}
-.evt .bref .opt{grid-template-columns:1fr}
-@media (max-height:520px),(max-width:700px){
-  .evt .defile{margin-left:-56px;padding-left:56px}
-  .evt .rc{grid-template-columns:1fr 112px;gap:14px}
-  .evt .rc p{font-size:15px;line-height:1.4}
-  .evt .rc img{width:112px;height:86px;border-width:3px}
-  .evt .lst{margin-top:8px}
-  .evt .opt{font-size:15px;padding:6px 4px 6px 0;grid-template-columns:minmax(0,1fr) 70px minmax(0,170px)}
-  .evt .opt .c{font-size:15px}
-  .evt .opt .e,.evt .fr{font-size:13px}
-  .evt .opt.choisie::before{left:-53px;width:16px;height:20px;top:6px}
-  .evt .pied{font-size:12px;margin-top:6px}
-  .evt .pied .conf{font-size:14px;padding:5px 10px}
-}
+.evt .bref .bil{text-align:center;font-size:19px;padding:10px 16px;margin-top:16px;border-left-color:#9b2a1e}
+.evt .etroit{width:760px;grid-template-columns:1fr}
+.evt .etroit .side{display:none}
 `;
 
-/** Pictos des coûts (clés de l'événement vers les stocks du jeu). */
-const STOCK_DE: Record<string, string> = { or: "or", nou: "nourriture", bois: "bois", pop: "population", argile: "argile", pierre: "pierre", fer: "fer" };
+const STOCK_DE: Record<string, string> = { or: "or", nou: "nourriture", bois: "bois", pop: "population", argile: "argile", pierre: "pierre", pie: "pierre", fer: "fer", bri: "argile" };
+
+/** Emblèmes des factions (couronne, écu, cloche) et de la Peur (crâne du bandeau). */
+const EMB: Record<"a" | "m" | "c" | "p", [string, string]> = {
+  a: ['<svg viewBox="0 0 24 24" fill="C"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z"/><rect x="5" y="19" width="14" height="2" rx="1"/></svg>', "#8f6a18"],
+  m: ['<svg viewBox="0 0 24 24" fill="none" stroke="C" stroke-width="2" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.2 8.3-7 10-3.8-1.7-7-5-7-10V6z"/><path d="M12 7v10M8.5 11h7"/></svg>', "#3f5c78"],
+  c: ['<svg viewBox="0 0 24 24" fill="C"><path d="M12 3a1.4 1.4 0 0 1 1.4 1.4V5a6 6 0 0 1 4.6 5.8V15l2 3H4l2-3v-4.2A6 6 0 0 1 10.6 5v-.6A1.4 1.4 0 0 1 12 3z"/><circle cx="12" cy="20.3" r="1.7"/></svg>', "#74468a"],
+  p: ["", "#4a3a2c"],
+};
+function embleme(k: "a" | "m" | "c" | "p"): string {
+  const [s, c] = EMB[k];
+  if (k === "p") return `<span style="color:${c};display:inline-flex">${SVG.cri}</span>`;
+  return s.replace(/"C"/g, `"${c}"`);
+}
+const NOM_FAC = { a: "Aristocrates", m: "Miliciens", c: "Clergé" } as const;
+const PALIER = ["abandon, sous 15 %", "au-dessus de 50 %", "au-dessus de 70 %", "Chaos, au-dessus de 90 %"];
 
 export class FenetreEvenement {
   readonly root = document.createElement("div");
   ouvert = false;
+  private let: HTMLDivElement | null = null;
 
-  constructor(private stocks: () => Record<string, number>, private jour: () => number = () => 165, private folio: () => number = () => 1) {
+  constructor(private stocks: () => Record<string, number>, private jour: () => number = () => 165, _folio: () => number = () => 1) {
+    poserRegistre();
     const css = document.createElement("style");
     css.textContent = CSS;
     document.head.appendChild(css);
     this.root.className = "evt";
     document.body.appendChild(this.root);
+    window.addEventListener("resize", () => this.ouvert && this.ajuster());
   }
 
   /** Ouvre l'événement ; `choisir(i)` reçoit l'option prise. */
@@ -71,72 +102,75 @@ export class FenetreEvenement {
     this.ouvert = true;
     const r = this.root;
     r.innerHTML = "";
-    const box = feuille("");
-    // en-tête du registre : folio et date ; le titre en italique ; le récit avec sa vignette sépia
-    const hd = document.createElement("div");
-    hd.className = "hd";
-    const g = document.createElement("span");
-    g.textContent = `${tr("Registre de la citadelle")} · ${tr("folio")} ${romain(Math.max(1, this.folio())).toUpperCase()}`;
-    const d = document.createElement("span");
-    d.textContent = dateRegistre(this.jour());
-    hd.append(g, d);
-    const defile = document.createElement("div");
-    defile.className = "defile";
+    const lv = Math.max(0, Math.min(3, e.usure ?? 0));
+    const graine = hasard(e.id);
+    const L = document.createElement("div");
+    L.className = `let lv${lv}`;
+    L.style.setProperty("--bord", BORD[lv]);
+    L.style.setProperty("--coin", COIN[lv]);
+    // bord déchiré : un filtre par niveau, plus fort quand la fiche est usée
+    poserFiltres();
+    const grain = document.createElement("div");
+    grain.className = "grain";
+    grain.style.backgroundImage = GRAIN;
+    L.appendChild(grain);
+    const [dgb, dgf] = lv ? degats(lv, graine) : ["", ""];
+    if (dgb) L.insertAdjacentHTML("beforeend", dgb);
+    // gravure à l'encre de la fiche (rouge pour les lunes de sang)
+    const side = document.createElement("div");
+    side.className = "side";
+    const g = gravure(e);
+    if (g) {
+      const im = document.createElement("img");
+      im.src = g;
+      im.alt = "";
+      side.appendChild(im);
+    }
+    const main = document.createElement("div");
+    main.className = "main";
     const s = document.createElement("div");
     s.className = "sur";
-    s.textContent = sur;
-    // la date est déjà dans l'en-tête : la ligne du dessus ne sert qu'aux lunes de sang et au récit de mission
-    if (e.ty !== "L" && e.ty !== "B") s.style.display = "none";
+    s.textContent = ligneDuDessus(e, sur, this.jour());
     const h = document.createElement("h1");
     h.textContent = tr(e.t);
-    const rc = document.createElement("div");
-    rc.className = "rc";
     const p = document.createElement("p");
     p.textContent = tr(e.tx);
-    rc.appendChild(p);
-    if (VIGNETTE) {
-      const im = document.createElement("img");
-      im.src = VIGNETTE;
-      im.alt = "";
-      // fiche de lune de sang (ty « L ») : la vignette rougit (fil événements, 2026-12-17)
-      if (e.ty === "L") im.className = "sang";
-      rc.appendChild(im);
-    }
-    const cor = document.createElement("div");
-    cor.className = "lst";
-    defile.append(s, h, rc, cor);
+    const leg = document.createElement("div");
+    leg.className = "leg grd";
+    leg.innerHTML = `<span></span><span></span><span class="k">${tr("Coût")}</span><span></span><span class="f">${tr("Factions")}</span><span></span><span class="p">${tr("Peur")}</span>`;
+    const lst = document.createElement("div");
+    main.append(s, h, p, leg, lst);
     const st = this.stocks();
     // l'option gratuite en dernier
     const ordre = e.o.map((o, i) => ({ o, i })).sort((a, b) => Number(Object.keys(a.o[1]).length === 0) - Number(Object.keys(b.o[1]).length === 0));
-    let rang = 0;
+    let choisie = -1;
+    const pied = document.createElement("div");
+    pied.className = "pied";
+    pied.textContent = tr("Le temps est suspendu jusqu'à votre décision.");
     for (const { o, i } of ordre) {
       const [nom, cout, eff] = o;
       const b = document.createElement("button");
-      b.className = "opt";
-      const num = document.createElement("span");
-      num.className = "n";
-      num.textContent = `${romain(++rang)}.`;
+      const cles = Object.keys(cout);
+      b.className = `bil grd${cles.length ? "" : " free"}`;
       const n = document.createElement("span");
-      n.className = "nom";
       n.textContent = tr(nom);
       const c = document.createElement("span");
       c.className = "c";
       let ok = true;
-      const cles = Object.keys(cout);
-      if (!cles.length) c.innerHTML = `<span class="fr">${tr("sans frais")}</span>`;
+      if (!cles.length) c.innerHTML = `<span class="fr">${tr("gratuit")}</span>`;
       for (const k of cles) {
         const stock = STOCK_DE[k] ?? k;
         const assez = (st[stock] ?? 0) >= cout[k];
         ok &&= assez;
         const sp = document.createElement("span");
-        if (!assez) sp.className = "non";
-        sp.append(icone(stock), `\u202f${cout[k]}`);
+        sp.className = assez ? "cc" : "cc non";
+        sp.append(icone(stock), `${cout[k]}`);
         c.appendChild(sp);
       }
-      const ef = document.createElement("span");
-      ef.className = "e";
-      ef.innerHTML = effets(eff);
-      b.append(num, n, c, ef);
+      b.append(n, sep(), c, sep());
+      for (const k of ["a", "m", "c"] as const) b.insertAdjacentHTML("beforeend", fx(k, eff));
+      b.appendChild(sep());
+      b.insertAdjacentHTML("beforeend", fx("p", eff));
       b.disabled = !ok;
       // deux temps (Thomas, 2026-12-17) : un premier clic choisit l'option, un second (ou « Confirmer ») la valide
       b.onclick = () => {
@@ -146,7 +180,7 @@ export class FenetreEvenement {
           return;
         }
         choisie = i;
-        cor.querySelectorAll(".opt").forEach((x) => x.classList.toggle("choisie", x === b));
+        lst.querySelectorAll(".bil").forEach((x) => x.classList.toggle("choisie", x === b));
         pied.innerHTML = "";
         const conf = document.createElement("button");
         conf.className = "conf";
@@ -157,35 +191,56 @@ export class FenetreEvenement {
         };
         pied.appendChild(conf);
       };
-      cor.appendChild(b);
+      lst.appendChild(b);
     }
-    let choisie = -1;
-    const pied = document.createElement("div");
-    pied.className = "pied";
-    pied.textContent = tr("Le temps est suspendu jusqu'à votre décision.");
-    defile.appendChild(pied);
-    box.append(hd, defile, sceau("D"));
-    r.appendChild(box);
+    main.appendChild(pied);
+    L.append(side, main);
+    if (dgf) L.insertAdjacentHTML("beforeend", dgf);
+    r.appendChild(L);
+    this.let = L;
     r.classList.add("on");
-    // les jauges d'influence restent visibles à droite pour décider en connaissance de cause (Thomas, 2026-12-17)
+    this.ajuster();
+  }
+
+  /** Place la feuille : les jauges d'influence restent visibles à droite, et la feuille rétrécit sur petit écran. */
+  private ajuster(): void {
+    const L = this.let;
+    if (!L) return;
+    const r = this.root;
+    let droite = 12;
     const fac = document.querySelector<HTMLElement>(".fac");
     const q = fac?.getBoundingClientRect();
     if (fac && q && q.width > 0) {
-      const droite = Math.max(12, window.innerWidth - q.left + 12);
-      r.style.paddingRight = `${droite}px`;
-      r.style.paddingLeft = "12px";
-      box.style.width = `min(840px, calc(100vw - ${droite + 24}px))`;
+      droite = Math.max(12, window.innerWidth - q.left + 12);
       fac.classList.add("audessus");
     }
+    r.style.paddingRight = `${droite}px`;
+    r.style.paddingLeft = "12px";
+    const W = window.innerWidth - droite - 24, H = window.innerHeight - 24;
+    // sans gravure quand la place manque (téléphone en paysage)
+    // sans gravure (Thomas a refusé les premières, 2026-12-17) : pas de colonne vide, la feuille se resserre
+    L.classList.toggle("etroit", W < 760 || H < 470 || !L.querySelector(".side img"));
+    L.style.zoom = "1";
+    const bw = L.offsetWidth, bh = L.offsetHeight;
+    L.style.zoom = String(Math.max(0.4, Math.min(1, W / bw, H / bh)));
   }
 
-  /** Récit de début de mission : une seule option, « Commencer ». */
+  /** Récit de début de mission : un seul billet, « Commencer ». */
   briefing(sur: string, titre: string, texte: string, fin: () => void): void {
     this.direct = true;
-    this.ouvrir({ id: "briefing", t: titre, th: "lune", ty: "B", an: [], tx: texte, o: [[tr("Commencer"), {}, {}]] }, sur, () => fin());
-    this.root.querySelector(".pied")?.remove();
-    this.root.querySelector(".reg")?.classList.add("bref");
-    this.root.querySelectorAll(".opt .c, .opt .e").forEach((x) => x.remove());
+    this.ouvrir({ id: "arrivee", t: titre, th: "lune", ty: "B", an: [], tx: texte, o: [[tr("Commencer"), {}, {}]] }, sur, () => fin());
+    const L = this.let;
+    if (!L) return;
+    L.classList.add("bref");
+    L.querySelector(".leg")?.remove();
+    L.querySelector(".pied")?.remove();
+    L.querySelectorAll(".bil").forEach((b) => {
+      const t = b.firstElementChild;
+      b.innerHTML = "";
+      if (t) b.appendChild(t);
+      b.classList.remove("grd", "free");
+    });
+    this.ajuster();
   }
 
   /** Une seule option (récit de mission) : pas de confirmation. */
@@ -194,35 +249,125 @@ export class FenetreEvenement {
   fermer(): void {
     this.direct = false;
     this.ouvert = false;
+    this.let = null;
     this.root.classList.remove("on");
     document.querySelector(".fac")?.classList.remove("audessus");
   }
 }
 
+/** Ligne du dessus : lune de sang et récit tels quels, palier pour les fiches de faction, sinon la date. */
+function ligneDuDessus(e: Evenement, sur: string, jour: number): string {
+  const f = (e as Evenement & { fac?: "a" | "m" | "c"; niv?: number }).fac;
+  const niv = (e as Evenement & { niv?: number }).niv;
+  if (f && niv !== undefined) return `${tr(NOM_FAC[f])} · ${tr(PALIER[niv] ?? "")}`;
+  if (e.ty === "L" || e.ty === "B") return sur;
+  const d = dateRegistre(jour);
+  return `${tr("Événement")} · ${d.charAt(0).toLowerCase()}${d.slice(1)}`;
+}
+
+function gravure(e: Evenement): string {
+  const nom = e.gravure ? (e.gravure.match(/g_([^/]+)\.png$/)?.[1] ?? e.id) : e.id;
+  const cle = GRAVURES.ix[nom] ?? GRAVURES.ix[e.id];
+  return (cle && GRAVURES.im[cle]) || "";
+}
+
+function sep(): HTMLSpanElement {
+  const s = document.createElement("span");
+  s.className = "sep";
+  return s;
+}
+
+/** Une case d'effet : emblème et flèche (doublée si l'effet est fort), point pâle si rien. */
+function fx(k: "a" | "m" | "c" | "p", e: Effets): string {
+  const v = e[k] ?? 0;
+  if (!v) return `<span class="fx vide">·</span>`;
+  const monte = v > 0;
+  const bon = k === "p" ? !monte : monte;
+  const f = (monte ? "↗" : "↘").repeat(Math.abs(v) >= 3 ? 2 : 1);
+  return `<span class="fx">${embleme(k)}<b class="${bon ? "ok" : "ko"}">${f}</b></span>`;
+}
+
 function icone(stock: string): HTMLCanvasElement {
   const c = document.createElement("canvas");
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  c.width = c.height = Math.round(22 * dpr);
-  c.style.width = c.style.height = "22px";
+  c.width = c.height = Math.round(21 * dpr);
+  c.style.width = c.style.height = "21px";
   const g = c.getContext("2d")!;
   const trace = () => {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, 22, 22);
-    picto(g, stock, 11, 11, 22 * 0.4, 1, "couleur");
+    g.clearRect(0, 0, 21, 21);
+    picto(g, stock, 10.5, 10.5, 21 * 0.4, 1, "couleur");
   };
   trace();
   quandPicto(stock, "couleur", trace);
   return c;
 }
 
-/** Effets en texte d'encre : « Aristocrates ↗ · Peur ↘ », vert si c'est bon pour le royaume (la Peur qui monte est rouge). */
-function effets(e: Effets): string {
-  const F: [keyof Effets, string][] = [["a", "Aristocrates"], ["m", "Miliciens"], ["c", "Clergé"]];
-  const out = F.filter(([k]) => e[k]).map(([k, nom]) => mot(tr(nom), e[k]!, e[k]! > 0));
-  if (e.p) out.push(mot(tr("Peur"), e.p, e.p < 0));
-  return out.join(" · ");
+const GRAIN = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .2  0 0 0 .35 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")`;
+
+let filtresPoses = false;
+/** Bords déchirés, un filtre par niveau d'usure (déplacement 5, 8, 11, 14). */
+function poserFiltres(): void {
+  if (filtresPoses) return;
+  filtresPoses = true;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("width", "0");
+  svg.setAttribute("height", "0");
+  svg.style.position = "absolute";
+  svg.innerHTML = [0, 1, 2, 3]
+    .map((lv) => `<filter id='dmEdge${lv}'><feTurbulence baseFrequency='.08' numOctaves='2' seed='${7 + lv}' result='t'/><feDisplacementMap in='SourceGraphic' in2='t' scale='${5 + lv * 3}'/></filter>`)
+    .join("");
+  document.body.appendChild(svg);
 }
-function mot(nom: string, n: number, bon: boolean): string {
-  const f = (n > 0 ? "↗" : "↘").repeat(Math.min(3, Math.abs(n)));
-  return `<span class="${bon ? "bien" : "mal"}">${nom}\u202f${f}</span>`;
+
+/** Graine stable tirée de l'identifiant de la fiche : la même fiche s'use toujours de la même façon. */
+function hasard(id: string): number {
+  let h = 2166136261;
+  for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+function rng(seed: number): () => number {
+  let s = seed || 1;
+  return () => {
+    s = (Math.imul(s ^ (s >>> 15), 2246822507) + 0x6d2b79f5) | 0;
+    return ((s >>> 0) % 100000) / 100000;
+  };
+}
+
+/** Usure (gen.py) : taches d'eau sous le texte, brûlure des bords, sang au-dessus (niveaux 2 et 3). */
+function degats(lv: number, seed: number, W = 1060, H = 420): [string, string] {
+  const R = rng(seed);
+  const u = (a: number, b: number) => a + (b - a) * R();
+  let bk = "", fr = "";
+  for (let k = 0; k < 2 + lv * 2; k++) {
+    const x = u(0, W), y = u(0, H), r = u(25, 70);
+    bk += `<circle cx='${x.toFixed(0)}' cy='${y.toFixed(0)}' r='${r.toFixed(0)}' fill='none' stroke='#7a4a1e' stroke-width='${u(2, 5).toFixed(1)}' opacity='${(0.12 + 0.06 * lv).toFixed(2)}' filter='url(#irr${seed})'/><circle cx='${x.toFixed(0)}' cy='${y.toFixed(0)}' r='${(r * 0.9).toFixed(0)}' fill='#8a5a2a' opacity='${(0.04 + 0.03 * lv).toFixed(2)}' filter='url(#irr${seed})'/>`;
+  }
+  if (lv >= 2) bk += `<rect x='0' y='0' width='${W}' height='${H}' fill='url(#brule${seed})' opacity='${(0.4 * (lv - 1)).toFixed(2)}'/>`;
+  if (lv >= 3) {
+    const y = u(H * 0.88, H * 0.97), x = u(W * 0.3, W * 0.5);
+    bk += `<path d='M${x.toFixed(0)},${y.toFixed(0)} q80,-10 200,4 t180,-6' stroke='#5c0b08' stroke-width='18' stroke-linecap='round' fill='none' opacity='.45' filter='url(#flou${seed})'/>`;
+  }
+  const nb = lv === 2 ? 2 : lv === 3 ? 4 : 0;
+  const taches: [number, number][] = [
+    [u(W * 0.4, W * 0.98), u(H * 0.01, H * 0.07)],
+    [u(W * 0.96, W * 0.99), u(H * 0.2, H * 0.5)],
+    [u(W * 0.02, W * 0.25), u(H * 0.02, H * 0.08)],
+    [u(W * 0.05, W * 0.28), u(H * 0.85, H * 0.97)],
+  ];
+  for (const [x, y] of taches.slice(0, nb)) fr += sang(R, Math.floor(u(8, 19)), x, y, lv < 3 ? u(6, 12) : u(9, 16));
+  const defs = `<defs><filter id='irr${seed}'><feTurbulence baseFrequency='.04' numOctaves='3' seed='${seed % 1000}' result='t'/><feDisplacementMap in='SourceGraphic' in2='t' scale='18'/></filter><filter id='flou${seed}'><feGaussianBlur stdDeviation='2'/><feTurbulence baseFrequency='.05' result='t'/><feDisplacementMap in='SourceGraphic' in2='t' scale='14'/></filter><radialGradient id='brule${seed}' cx='50%' cy='50%' r='75%'><stop offset='.7' stop-color='#5a3412' stop-opacity='0'/><stop offset='1' stop-color='#3a1e08' stop-opacity='.9'/></radialGradient></defs>`;
+  const sv = (c: string, corps: string) => `<svg class='${c}' viewBox='0 0 ${W} ${H}' preserveAspectRatio='none'>${defs}${corps}</svg>`;
+  return [sv("dgb", bk), fr ? sv("dgf", fr) : ""];
+}
+function sang(R: () => number, n: number, cx: number, cy: number, r0: number, col = "#6e0d0a"): string {
+  const u = (a: number, b: number) => a + (b - a) * R();
+  let s = `<circle cx='${cx.toFixed(1)}' cy='${cy.toFixed(1)}' r='${r0.toFixed(1)}' fill='${col}' opacity='.85'/>`;
+  for (let i = 0; i < n; i++) {
+    const a = u(0, 6.28), dd = r0 * u(1.1, 3.2), r = r0 * u(0.05, 0.28);
+    s += `<circle cx='${(cx + Math.cos(a) * dd).toFixed(1)}' cy='${(cy + Math.sin(a) * dd).toFixed(1)}' r='${r.toFixed(1)}' fill='${col}' opacity='${u(0.6, 0.9).toFixed(2)}'/>`;
+    if (R() < 0.35)
+      s += `<line x1='${(cx + Math.cos(a) * r0 * 0.8).toFixed(1)}' y1='${(cy + Math.sin(a) * r0 * 0.8).toFixed(1)}' x2='${(cx + Math.cos(a) * dd).toFixed(1)}' y2='${(cy + Math.sin(a) * dd).toFixed(1)}' stroke='${col}' stroke-width='${(r * 0.7).toFixed(1)}' stroke-linecap='round' opacity='.7'/>`;
+  }
+  return s;
 }

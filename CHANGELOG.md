@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.55 (2026-12-17)
+- Fenêtre d'événement en parchemin v7 (fil événements) : ligne du dessus (date, palier de faction ou lune de sang), titre, récit, un billet par option avec coût, emblèmes des factions et crâne de la Peur, flèches doublées pour les effets forts, billet gratuit bordé de rouge ; usure 0 à 3 par fiche (bords déchirés, coin arraché, taches, brûlure, sang) ; choix en deux temps gardé ; la feuille rétrécit sur téléphone.
+- Gravures retirées (Thomas : « on dirait du paint ») : sans illustration, la feuille se resserre, sans colonne vide.
+- Ordres du duc en parchemin roulé (barres de bois) : ordres faits cochés, ordre en cours surligné avec sa progression, suivants pâles, dernier ordre en bas.
+
 ## 0.0.54 (2026-12-17)
 - Escouades touchables près d'un bâtiment ou de la citadelle : le toucher qui ferme le menu circulaire choisit l'escouade sous le doigt.
 - Objectifs un à la fois : même déjà tenu à son arrivée, on voit d'abord sa jauge se remplir en bas à gauche, puis le suivant s'annonce. Pendant l'annonce, la carte ne réagit pas aux touchers.

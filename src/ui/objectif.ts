@@ -4,7 +4,7 @@
  */
 import { tr } from "../i18n/i18n";
 import { OBJECTIFS, type EtatObjectif } from "../data/objectifs";
-import { feuille, romain, sceau } from "./registre";
+import { poserRegistre } from "./registre";
 
 export class WidgetObjectif {
   readonly root = document.createElement("div");
@@ -15,6 +15,7 @@ export class WidgetObjectif {
   private last = "";
 
   constructor() {
+    poserRegistre();
     const css = document.createElement("style");
     css.textContent = `
       .obj{position:fixed;z-index:9;box-sizing:border-box;height:68px;width:300px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:6px 12px;background:rgba(14,12,24,.74);border:1px solid rgba(255,214,120,.35);border-radius:8px;font-family:Georgia,serif;color:#f2ecdc;transform-origin:0 100%}
@@ -29,29 +30,34 @@ export class WidgetObjectif {
       .objg{position:fixed;inset:0;z-index:17;display:none;align-items:center;justify-content:center;background:rgba(6,5,12,.55)}
       .objg.on{display:flex;animation:objf .25s ease-out}
       @keyframes objf{from{background:rgba(6,5,12,0)}}
-      .objg .reg{width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 34px);overflow:visible;animation:objb .3s cubic-bezier(.2,.9,.3,1.1)}
+      .objg .rou{position:relative;width:min(520px,calc(100vw - 80px));font-family:'IM Fell English',Georgia,serif;color:#2a1f16;animation:objb .3s cubic-bezier(.2,.9,.3,1.1)}
       @keyframes objb{from{transform:translateY(14px) rotate(.4deg);opacity:0}}
-      .objg .defile{overflow:auto;max-height:calc(100vh - 140px);margin:0 -12px 0 -82px;padding:0 12px 0 82px;scrollbar-width:thin;scrollbar-color:#b39468 transparent}
-      .objg h1{font-size:36px}
-      .objg .it{position:relative;padding:8px 0;border-bottom:1px solid rgba(120,90,60,.3);font-size:19px;display:flex;justify-content:space-between;gap:12px}
-      .objg .it.fait .t{text-decoration:line-through;text-decoration-color:#5a3d22;text-decoration-thickness:2px;color:#6b5136}
-      .objg .it.fait em{color:#3f6b2a;font-style:italic;font-size:16px}
-      .objg .it.cours{font-size:21px}
-      .objg .it.cours::before{content:'';position:absolute;left:-78px;top:4px;width:26px;height:34px;background:#8e2219;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,22% 50%)}
+      .objg .bar{position:relative;z-index:2;height:26px;margin:0 -24px;border-radius:13px;background:linear-gradient(#7a4e26,#4a2c12 55%,#2c190a);box-shadow:0 4px 10px rgba(0,0,0,.6)}
+      .objg .bar::before,.objg .bar::after{content:'';position:absolute;top:-4px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#c99d5e,#8a5d2c 60%,#4e3216);box-shadow:0 3px 6px rgba(0,0,0,.55)}
+      .objg .bar::before{left:-16px}.objg .bar::after{right:-16px}
+      .objg .pap{position:relative;z-index:1;margin:-4px 0;padding:22px 28px 18px;background:radial-gradient(ellipse at 50% 40%,#f2e8cc,#e7d7b1 70%,#cfb487);box-shadow:inset 6px 0 8px -6px rgba(90,60,30,.6),inset -6px 0 8px -6px rgba(90,60,30,.6),0 10px 40px rgba(0,0,0,.6)}
+      .objg h1{margin:0;text-align:center;font-weight:normal;font-style:italic;font-size:34px;line-height:1.1}
+      .objg .sur{text-align:center;font-family:'IM Fell English SC',Georgia,serif;font-size:14px;letter-spacing:.06em;color:#7a5d3c;margin:2px 0 10px}
+      .objg .defile{overflow:auto;max-height:calc(100vh - 260px);scrollbar-width:thin;scrollbar-color:#b39468 transparent}
+      .objg .it{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px dotted rgba(120,90,60,.55);font-size:19px}
+      .objg .it .m{text-align:center}
+      .objg .it.fait{color:#5a4530}.objg .it.fait .m{color:#3f6b2a}
+      .objg .it.cours{background:rgba(200,140,100,.25);color:#2a1f16;font-size:20px}.objg .it.cours .m{color:#9b2a1e}
       .objg .it.cours em{font-style:normal;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:19px;white-space:nowrap}
-      .objg .it.futur{color:#9a8466}
-      .objg .fin{margin-top:14px;font-size:20px;font-style:italic;padding:10px 70px 0 0;border-top:3px double rgba(120,90,60,.6)}
-      .objg .fin.fait{text-decoration:line-through;text-decoration-color:#5a3d22}
-      .objg .fin.cours{color:#2a1f16}
-      .objg .fin small{display:block;font-family:'IM Fell English SC',Georgia,serif;font-style:normal;font-size:13px;color:#6b5136;letter-spacing:.06em;text-decoration:none}
+      .objg .it.futur{color:#a48d6c}.objg .it.futur .m{color:#b09a78}
+      .objg .fin{margin-top:12px;text-align:center;font-size:19px;font-style:italic;line-height:1.3}
+      .objg .fin small{display:block;font-family:'IM Fell English SC',Georgia,serif;font-style:normal;font-size:13px;color:#9b2a1e;letter-spacing:.06em}
+      .objg .fin.fait{color:#5a4530}
       @media (max-height:520px),(max-width:700px){
         .objg h1{font-size:24px}
-        .objg .it{font-size:15px;padding:5px 0}
+        .objg .sur{font-size:12px;margin-bottom:4px}
+        .objg .pap{padding:12px 20px 10px}
+        .objg .it{font-size:15px;padding:4px 8px}
         .objg .it.cours{font-size:16px}
-        .objg .it.cours::before{left:-53px;width:16px;height:22px}
         .objg .it.cours em{font-size:15px}
-        .objg .fin{font-size:15px;margin-top:8px}
-        .objg .defile{max-height:calc(100vh - 90px);margin-left:-56px;padding-left:56px}
+        .objg .fin{font-size:15px;margin-top:6px}
+        .objg .defile{max-height:calc(100vh - 150px)}
+        .objg .bar{height:18px}.objg .bar::before,.objg .bar::after{width:24px;height:24px;top:-3px}
       }
       .obj.objan{position:fixed;z-index:40;left:0;top:0;bottom:auto;margin:0;transform-origin:0 0;pointer-events:none}`;
     document.head.appendChild(css);
@@ -91,18 +97,26 @@ export class WidgetObjectif {
     if (!this.etat) return;
     const e = this.etat;
     const cours = this.index;
-    // « Ordres du duc Enguerrand » (mise en page A choisie par Thomas, 2026-12-17) : les ordres faits sont barrés à
-    // l'encre, l'ordre en cours porte un signet rouge et sa progression, les suivants sont pâles ; l'ordre final est
-    // sous un double filet, avec le sceau
-    const box = feuille("");
-    const hd = document.createElement("div");
-    hd.className = "hd";
-    hd.textContent = tr("Ordres du duc Enguerrand");
+    // « Ordres du duc » en parchemin roulé B (fil événements, validé par Thomas le 2026-12-17) : barres de bois, ordres
+    // faits cochés en vert, ordre en cours surligné avec sa progression, suivants pâles, dernier ordre en bas
+    const rou = document.createElement("div");
+    rou.className = "rou";
+    const pap = document.createElement("div");
+    pap.className = "pap";
     const h = document.createElement("h1");
     h.textContent = tr("Les premières terres");
+    const sur = document.createElement("div");
+    sur.className = "sur";
+    sur.textContent = tr("Ordres du duc · un à la fois");
     const defile = document.createElement("div");
     defile.className = "defile";
-    box.append(hd, h, defile);
+    pap.append(h, sur, defile);
+    const barre = () => {
+      const d = document.createElement("div");
+      d.className = "bar";
+      return d;
+    };
+    rou.append(barre(), pap, barre());
     OBJECTIFS.forEach((o, i) => {
       const tenu = i < cours || cours < 0;
       const v = tenu ? o.but : i === cours ? Math.min(o.but, o.mesure(e)) : 0;
@@ -111,27 +125,25 @@ export class WidgetObjectif {
         const fin = document.createElement("div");
         fin.className = `fin ${etat}`;
         const sm = document.createElement("small");
-        sm.textContent = tr("Dernier ordre · la partie est gagnée");
+        sm.textContent = tr("Dernier ordre");
         fin.append(sm, tr(o.titre));
         defile.appendChild(fin);
         return;
       }
       const it = document.createElement("div");
       it.className = `it ${etat}`;
-      const n = document.createElement("span");
-      n.className = "n";
-      n.textContent = `${romain(i + 1)}.`;
+      const m = document.createElement("span");
+      m.className = "m";
+      m.textContent = tenu ? "✓" : i === cours ? "❧" : "·";
       const t = document.createElement("span");
-      t.className = "t";
       t.textContent = tr(o.titre);
       const em = document.createElement("em");
-      em.textContent = tenu ? tr("fait") : i === cours ? `${v} / ${o.but}` : "";
-      it.append(n, t, em);
+      em.textContent = i === cours && !tenu ? `${v} / ${o.but}` : "";
+      it.append(m, t, em);
       defile.appendChild(it);
     });
-    box.appendChild(sceau("D"));
     this.grand.innerHTML = "";
-    this.grand.appendChild(box);
+    this.grand.appendChild(rou);
     this.grand.classList.add("on");
   }
 

@@ -8,9 +8,7 @@ import { tr } from "../i18n/i18n";
 import { JOURS_AN, JOURS_MOIS, MOIS } from "../core/calendrier";
 
 declare const __POLICES__: Record<string, string>;
-declare const __VIGNETTE__: string;
 
-export const VIGNETTE = typeof __VIGNETTE__ === "string" ? __VIGNETTE__ : "";
 
 /** Encre : vert si c'est bon pour le royaume, rouge sinon. */
 export const ENCRE_BONNE = "#3f6b2a", ENCRE_MAUVAISE = "#9b2a1e";
