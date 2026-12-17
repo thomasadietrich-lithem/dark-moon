@@ -40,7 +40,9 @@ function style(): void {
   css = true;
   const s = document.createElement("style");
   s.textContent = `
-    .rad .it.gigote{filter:drop-shadow(0 0 3px #ffd678) drop-shadow(0 0 10px rgba(255,200,90,.9))}
+    .rad .it.gigote{animation:gigoteRond ${PERIODE}s ease-in-out infinite}
+    .rad .it.gigote canvas{border-color:#ffd678;box-shadow:0 0 0 2px rgba(255,214,120,.9),0 0 18px 6px rgba(255,200,90,.75)}
+    @keyframes gigoteRond{0%,72%,100%{rotate:0deg}76%{rotate:6deg}82%{rotate:-6deg}88%{rotate:4deg}94%{rotate:-2deg}}
     .gigote{animation:gigote ${PERIODE}s ease-in-out infinite}
     @keyframes gigote{
       0%,72%,100%{rotate:0deg;box-shadow:none}
