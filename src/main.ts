@@ -490,7 +490,23 @@ function jeuTap(mx: number, my: number): void {
   if (map.hidden.has(id)) return radial.proposer(sx, sy, fin(choixExplorer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
   if (!map.statuts.get(id) && f.biome !== "landes" && map.toucheTerritoire(id)) return radial.proposer(sx, sy, fin(choixRevendiquer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
   const ch = choixPour(id).map(fin);
-  if (ch.length) radial.ouvrir(sx, sy, ch, cam.rx, cam.ry, cam.rw, cam.rh);
+  if (!ch.length) return;
+  // téléphone (Thomas, 2026-12-17 22 h 12 : la même intelligence que sur tablette) : la case glisse vers le centre de
+  // l'écran, puis la roue s'ouvre en entier, chaque bouton à sa place habituelle
+  const cxE = cam.rx + cam.rw / 2, cyE = cam.ry + cam.rh / 2;
+  if (modeTelephone() && (Math.abs(sx - cxE) > cam.rw * 0.12 || Math.abs(sy - cyE) > cam.rh * 0.1)) {
+    const [mx, my] = cam.toMap(sx, sy);
+    cam.focus(mx, my, cam.zoom);
+    const t0 = performance.now();
+    const attendre = (): void => {
+      if (map.selected !== id || !radial) return;
+      if (cam.enRoute && performance.now() - t0 < 700) return void requestAnimationFrame(attendre);
+      const [x2, y2] = map.centreEcran(id, cam);
+      radial.ouvrir(x2, y2, ch, cam.rx, cam.ry, cam.rw, cam.rh);
+    };
+    return void requestAnimationFrame(attendre);
+  }
+  radial.ouvrir(sx, sy, ch, cam.rx, cam.ry, cam.rw, cam.rh);
 }
 
 /** Fin des chantiers : découverte, prise d'une case, bâtiment construit. */
@@ -749,7 +765,7 @@ function draw(): void {
       if (tel) {
         const bas = window.innerHeight - basT;
         objectif?.placeTel(cam.rx + cam.rw / 2, bas, Math.min(TELEPHONE.objectif, cam.rw * 0.5));
-        astuces.place(gT + 92, bas + 40, 1);
+        astuces.place(gT, bas + 36, 1);
         ressources.placeTel(gT, hautT, basT - 40, cam.rx, cam.ry, cam.rw, cam.rh, TELEPHONE.ligne.min, TELEPHONE.ligne.max);
       } else {
         const ow = objectif ? objectif.place(cam.rx, window.innerHeight - (cam.ry + cam.rh) + 10, kb, libre) + 6 * kb : 0;

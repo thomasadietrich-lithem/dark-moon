@@ -30,7 +30,7 @@ const CSS = `
 .evt.sang .let::before{background:radial-gradient(ellipse at 40% 40%,#f0e2cc,#e4cdb0 60%,#8e3a2a)}
 @keyframes lsang{0%,100%{box-shadow:0 0 18px 6px rgba(200,20,30,.5),inset -6px -6px 12px rgba(0,0,0,.45)}50%{box-shadow:0 0 30px 12px rgba(230,30,40,.75),inset -6px -6px 12px rgba(0,0,0,.45)}}
 @keyframes evf{from{background:rgba(6,5,12,0)}}
-.evt .let{position:relative;box-sizing:border-box;width:1060px;padding:28px 34px 24px 24px;display:grid;grid-template-columns:300px 1fr;gap:22px;font-family:'IM Fell English',Georgia,serif;color:#2a1f16;animation:evb .35s cubic-bezier(.2,.9,.3,1.1)}
+.evt .let{position:relative;box-sizing:border-box;flex:none;width:1060px;padding:28px 34px 24px 24px;display:grid;grid-template-columns:300px 1fr;gap:22px;font-family:'IM Fell English',Georgia,serif;color:#2a1f16;animation:evb .35s cubic-bezier(.2,.9,.3,1.1)}
 @keyframes evb{from{transform:translateY(14px) rotate(-.4deg);opacity:0}}
 .evt .let::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 40% 40%,#f0e5ca,#e6d6b2 60%,var(--bord));clip-path:var(--coin)}
 .evt .let{filter:drop-shadow(0 12px 24px rgba(0,0,0,.4))}
@@ -246,6 +246,15 @@ export class FenetreEvenement {
     }
     r.classList.add("on");
     this.ajuster();
+    // la taille se recalcule une fois l'illustration et les polices chargées (sur petit téléphone, le premier calcul
+    // rendait la feuille deux fois trop petite ; Thomas, 2026-12-17 22 h 07)
+    const feuille = this.let;
+    const reprendre = (): void => {
+      if (this.ouvert && this.let === feuille) this.ajuster();
+    };
+    requestAnimationFrame(() => requestAnimationFrame(reprendre));
+    feuille?.querySelectorAll("img").forEach((im) => im.addEventListener("load", reprendre, { once: true }));
+    document.fonts?.ready.then(reprendre);
   }
 
   /** Place la feuille : les jauges d'influence restent visibles à droite, et la feuille rétrécit sur petit écran. */
@@ -265,14 +274,16 @@ export class FenetreEvenement {
     // sur téléphone les ressources forment une colonne à gauche : la feuille se met à sa droite
     const res = document.querySelector<HTMLElement>(".res")?.getBoundingClientRect();
     const enColonne = !!res && res.width > 0 && res.height > res.width;
-    const gauche = enColonne ? Math.max(12, res!.right + 12) : 12;
+    // téléphone (Thomas, 2026-12-17 22 h 07 : « beaucoup trop petits ») : le jeu est en pause et les coûts sont sur la
+    // feuille ; elle passe par-dessus la colonne des ressources pour gagner la largeur qui lui manque
+    const gauche = enColonne ? Math.max(8, res!.left) : 12;
     r.style.paddingLeft = `${gauche}px`;
-    const haut = Math.max(12, (document.querySelector<HTMLElement>(".bdo")?.getBoundingClientRect().bottom ?? 0) + 10);
-    const bas = enColonne || !res || res.width === 0 ? 12 : Math.max(12, window.innerHeight - res.top + 10);
+    const haut = Math.max(12, (document.querySelector<HTMLElement>(".bdo")?.getBoundingClientRect().bottom ?? 0) + (enColonne ? 6 : 10));
+    const bas = enColonne ? 6 : !res || res.width === 0 ? 12 : Math.max(12, window.innerHeight - res.top + 10);
     r.style.paddingTop = `${haut}px`;
     r.style.paddingBottom = `${bas}px`;
     r.style.boxSizing = "border-box";
-    const W = window.innerWidth - droite - gauche - 12, H = window.innerHeight - haut - bas;
+    const W = window.innerWidth - droite - gauche - (enColonne ? 4 : 12), H = window.innerHeight - haut - bas;
     // sans gravure : pas de colonne vide ; petit écran : la gravure reste, en colonne étroite (Thomas, 2026-12-17 21 h 59)
     const img = !!L.querySelector(".side img");
     L.classList.toggle("etroit", !img);

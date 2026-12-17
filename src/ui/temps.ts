@@ -35,7 +35,11 @@ export class CommandesTemps {
       .tps .vx{font-weight:bold;letter-spacing:.02em;text-shadow:0 1px 2px #000}
       .tps .chev{font-size:.75em}
       @keyframes chev{0%,100%{opacity:.25}30%{opacity:1}60%{opacity:.25}}
-      @keyframes pp{0%,100%{opacity:1}50%{opacity:.55}}`;
+      @keyframes pp{0%,100%{opacity:1}50%{opacity:.55}}
+      .tps.tel{flex-direction:row}
+      .tps.tel button+button{border-top:0;border-left:1px solid rgba(255,214,120,.25)}
+      .tps.tel .chev{display:flex;margin:0 0 1px}
+      .tps.tel .fast{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}`;
     document.head.appendChild(css);
     // la pause écrase la vitesse ; au clic suivant, on repart à ×1 (Thomas, 2026-12-16)
     this.play.onclick = () => {
@@ -52,14 +56,20 @@ export class CommandesTemps {
     this.root.append(this.play, this.fast);
   }
 
-  update(scale: number): void {
-    const key = `${scale}|${this.horloge.enPause}|${this.horloge.vitesse}`;
+  /**
+   * tel : interface téléphone (Thomas, 2026-12-17 : « sinon les touches sont trop petites ») : lecture / pause et
+   * avance rapide côte à côte, deux boutons carrés de la hauteur du bandeau au lieu de deux demi-boutons empilés.
+   */
+  update(scale: number, tel = false): void {
+    const key = `${scale}|${this.horloge.enPause}|${this.horloge.vitesse}|${tel}`;
     if (key === this.last) return;
     this.last = key;
-    // même largeur que les boutons carrés du bandeau (paramètres, arbre, centrage)
-    this.root.style.width = `${Math.round(62 * scale)}px`;
-    this.play.style.fontSize = `${Math.round(15 * scale)}px`;
-    this.fast.style.fontSize = `${Math.round(16 * scale)}px`;
+    this.root.classList.toggle("tel", tel);
+    this.fast.classList.toggle("fast", tel);
+    // même largeur que les boutons carrés du bandeau (paramètres, arbre, centrage) ; deux carrés sur téléphone
+    this.root.style.width = `${Math.round(62 * scale * (tel ? 2 : 1))}px`;
+    this.play.style.fontSize = `${Math.round(15 * scale * (tel ? 1.6 : 1))}px`;
+    this.fast.style.fontSize = `${Math.round(16 * scale * (tel ? 1.3 : 1))}px`;
     // en pause : le picto pause clignote sur le widget (Thomas, 2026-12-16 : « plutôt qu'un pop-up pause ») ; sinon ▶
     this.play.innerHTML = `<span class="pp">${this.horloge.enPause ? "❚❚" : "▶"}</span>`;
     const k = Math.max(1, VITESSES.indexOf(this.horloge.vitesse) + 1);

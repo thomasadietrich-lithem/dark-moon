@@ -130,6 +130,11 @@ export class Camera {
 
   private cible: { x: number; y: number } | null = null;
 
+  /** La vue glisse encore vers un point demandé (focus). */
+  get enRoute(): boolean {
+    return this.cible !== null;
+  }
+
   /** Centre la vue sur un point de la carte, au zoom donné, en glissant (bouton de centrage). */
   focus(x: number, y: number, z: number): void {
     this.tz = Math.min(4, Math.max(MIN_ZOOM, z));
