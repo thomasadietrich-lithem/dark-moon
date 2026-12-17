@@ -40,7 +40,7 @@ import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { peintureCase, peintureCitadelle } from "./render/batiments";
 import type { Chantier, Escouade } from "./core/jeu";
 import { ACQUIS_DEPART, LIGNE_BATIMENT, TECHNOS, niveauLigne } from "./data/technologies";
-import { IMPOT_EXCEPTIONNEL, FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
+import { IMPOT_EXCEPTIONNEL, FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, gainExpedition, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr } from "./i18n/i18n";
 import { MW, MH } from "./ui/camera";
 
@@ -324,11 +324,12 @@ function choixPour(id: number): Choix[] {
       .filter((k) => CASES_DE[k].age <= jeu.age)
       .map((k): Choix => {
         const X = EXPEDITION[k];
+        const gain = gainExpedition(k, jeu.age);
         return {
-          picto: k, nom: tr(NOM_STOCK[k as Stock]), detail: `${tr("Une expédition rapporte")} ${X.gain}`, duree: X.jours, prix: { or: X.or },
+          picto: k, nom: tr(NOM_STOCK[k as Stock]), detail: `${tr("Une expédition rapporte")} ${gain}`, duree: X.jours, prix: { or: X.or },
           valider: () => {
             if (!jeu.payer({ or: X.or }, "Expéditions")) return;
-            jeu.expeditions.push({ stock: k as Stock, gain: X.gain, debut: horloge.jour, fin: horloge.jour + X.jours });
+            jeu.expeditions.push({ stock: k as Stock, gain, debut: horloge.jour, fin: horloge.jour + X.jours });
           },
         };
       });
@@ -372,9 +373,9 @@ function jeuTap(mx: number, my: number): void {
     const [ax, ay] = cam.toMap(...posAlerte());
     if (Math.hypot(mx - ax, my - ay) < 30 / cam.k) return ouvrirAlerte();
   }
-  // petite croix sur la jauge : annule l'exploration ou la revendication (Thomas, 2026-12-16)
+  // petite croix sur la jauge : annule l'exploration, la revendication (Thomas, 2026-12-16), et aussi une construction
+  // ou une escouade en cours, à la citadelle comme sur les cases (Thomas, 2026-12-17 20 h 09)
   for (const c of [...jeu.chantiers]) {
-    if (c.type !== "decouverte" && c.type !== "prise") continue;
     const [sx, sy] = map.centreEcran(c.tuile, cam);
     const [cx, cy] = cam.toMap(...croixJauge(sx, sy));
     if (Math.hypot(mx - cx, my - cy) < 11 / cam.k) {
@@ -746,7 +747,11 @@ function etatEco(): EtatEco {
     debloque.add(b.produit);
     ajoute(b.produit, tr(b.nom), jeu.batiments.get(id)?.niveau ?? 0);
   }
-  if (jeu.base.maisons) ajoute("population", tr(MAISONS.nom), jeu.base.maisons);
+  if (jeu.base.maisons) {
+    ajoute("population", tr(MAISONS.nom), jeu.base.maisons);
+    // les maisons rapportent aussi de l'or (loyers et impôt des habitants)
+    ajoute("or", tr(MAISONS.nom), jeu.base.maisons);
+  }
   const capacite = Object.fromEntries(STOCKS.map((k) => [k, jeu.capacite(k)])) as Record<Stock, number>;
   // ce qui consomme chaque mois (prévu), puis tout ce qui est sorti sur 12 mois
   const conso = jeu.consommation();
@@ -976,15 +981,43 @@ function caseElement(el: ElementCarte): number | null {
 }
 
 /** Lance un événement du scénario : pause, fenêtre, puis coûts, effets et suite de l'option choisie. */
-function lancerEvenement(id: string, sur: string): void {
+function lancerEvenement(id: string, sur: string, alerte?: { debut: number; duree: number }, force = false): void {
   const e = S01.evenements.find((x) => x.id === id) ?? S01.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id);
   if (!e || jeu.evenementsFaits.includes(id) || !evenement) return;
-  jeu.evenementsFaits.push(id);
+  // la fenêtre d'événement passe devant tout : on referme les panneaux ouverts (économie, arbre, cercle, influence)
+  // pour qu'elle ne s'ouvre pas par-dessus (Thomas, 2026-12-17 20 h 11 : « ouverte par-dessus un menu économique »)
+  radial?.fermer();
+  arbre?.fermer();
+  ressources?.fermer();
+  document.querySelectorAll(".facg.on").forEach((el) => el.classList.remove("on"));
+  // lune de sang : obligatoire, le temps s'arrête et on ne peut pas refermer la fenêtre
+  // et aussi un événement dont le losange est arrivé au bout : il force sa propre ouverture, jamais réglé seul (Thomas, 2026-12-17)
+  if (e.ty === "L" || force || jeu.alerteEvt) {
+    jeu.evenementsFaits.push(id);
+    horloge.bloquer("evt:" + id, true);
+    evenement.ouvrir(e, sur, (i) => {
+      appliquerOption(e, i);
+      horloge.bloquer("evt:" + id, false);
+    });
+    return;
+  }
+  // les autres : le temps s'arrête tant que la fenêtre est ouverte, et l'on peut revenir à la carte (attendre une ressource
+  // pour payer, par exemple) ; le temps reprend, et l'événement reste dans le losange avec le temps qu'il lui restait (Thomas, 2026-12-17)
+  const a = alerte ?? { debut: horloge.jour, duree: ALERTE_DUREE };
   horloge.bloquer("evt:" + id, true);
-  evenement.ouvrir(e, sur, (i) => {
-    appliquerOption(e, i);
-    horloge.bloquer("evt:" + id, false);
-  });
+  evenement.ouvrir(
+    e,
+    sur,
+    (i) => {
+      jeu.evenementsFaits.push(id);
+      appliquerOption(e, i);
+      horloge.bloquer("evt:" + id, false);
+    },
+    () => {
+      jeu.alerteEvt = { id, sur, debut: a.debut, duree: a.duree };
+      horloge.bloquer("evt:" + id, false);
+    },
+  );
 }
 
 /** Coûts et effets de l'option prise. */
@@ -1008,7 +1041,8 @@ function appliquerOption(e: Evenement, i: number): void {
 }
 
 /** Durée du losange au-dessus de la citadelle avant que l'événement ne se règle seul (jours, chiffre d'exemple). */
-const ALERTE_DUREE = 20;
+// le losange reste un mois au moins (Thomas, 2026-12-17 20 h 05 : le temps d'ouvrir, lire, ressortir)
+const ALERTE_DUREE = 30;
 
 /**
  * Événement critique (choix C de Thomas, 2026-12-17, relayé par les assets) : un losange rouge s'agite au-dessus de la
@@ -1019,25 +1053,19 @@ function alerterEvenement(id: string, sur: string): void {
   if (jeu.evenementsFaits.includes(id) || jeu.alerteEvt) return;
   jeu.alerteEvt = { id, sur, debut: horloge.jour, duree: ALERTE_DUREE };
 }
-function ficheDe(id: string): Evenement | undefined {
-  return S01.evenements.find((x) => x.id === id) ?? S01.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id);
-}
 function ouvrirAlerte(): void {
   const a = jeu.alerteEvt;
   if (!a) return;
   jeu.alerteEvt = null;
-  lancerEvenement(a.id, a.sur);
+  lancerEvenement(a.id, a.sur, a);
 }
 function majAlerte(): void {
   const a = jeu.alerteEvt;
   if (!a || horloge.jour < a.debut + a.duree) return;
+  if (evenement?.ouvert) return;
+  // au bout du temps, l'événement ne se règle jamais seul : sa fenêtre s'ouvre, temps arrêté, et il faut choisir (Thomas, 2026-12-17)
   jeu.alerteEvt = null;
-  const e = ficheDe(a.id);
-  if (!e || jeu.evenementsFaits.includes(a.id)) return;
-  jeu.evenementsFaits.push(a.id);
-  const libre = e.o.findIndex((o) => Object.keys(o[1]).length === 0);
-  appliquerOption(e, libre >= 0 ? libre : e.o.length - 1);
-  toast(tr("Faute de décision, l'événement s'est réglé seul : « {t} ».").replace("{t}", tr(e.t)));
+  lancerEvenement(a.id, a.sur, undefined, true);
 }
 
 /** Position du losange à l'écran : au-dessus de la citadelle. */
@@ -1289,12 +1317,25 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
   const a = ph > 0.7 ? Math.sin(((ph - 0.7) / 0.3) * Math.PI) : 0;
   const k = Math.min(2, cam.zoom);
   const ids: number[] = [];
+  // ressource visée par l'objectif (res_nou → pré à blé, res_bois → forêt) : seules ces cases s'allument
+  // (Thomas, 2026-12-17 20 h : « les forêts et la pêche clignotent aussi, c'est incohérent avec l'objectif »)
+  const RES: Record<string, string> = { res_nou: "nourriture", res_bois: "bois" };
+  const res = ((S01.widgets ?? {})[cle] ?? []).map((n: string) => RES[n]).find(Boolean);
+  const bonne = (r?: string | null): boolean => !!r && (!res || r === res);
+  const aBatir = (f: { id: number; ressource?: string | null }): boolean =>
+    map.statuts.get(f.id) === "possede" && f.id !== map.citadelle && bonne(f.ressource) && map.ressourceConnue(f.ressource!) && !jeu.batiments.has(f.id);
   for (const n of carte) {
     if (n === "c_inc") ids.push(...map.fiches.filter((f) => map.explorable(f.id)).map((f) => f.id));
-    if (n === "c_vois") ids.push(...map.fiches.filter((f) => !map.hidden.has(f.id) && !map.statuts.get(f.id) && f.biome !== "landes" && map.toucheTerritoire(f.id)).map((f) => f.id));
-    if (n === "c_bat") ids.push(...map.fiches.filter((f) => map.statuts.get(f.id) === "possede" && f.id !== map.citadelle && f.ressource && map.ressourceConnue(f.ressource) && !jeu.batiments.has(f.id)).map((f) => f.id));
+    if (n === "c_vois") {
+      // une case déjà à vous de la bonne ressource, encore sans bâtiment : c'est elle seule qu'on propose de toucher
+      const miens = res ? map.fiches.filter(aBatir).map((f) => f.id) : [];
+      if (miens.length) { ids.push(...miens); continue; }
+      ids.push(...map.fiches.filter((f) => !map.hidden.has(f.id) && !map.statuts.get(f.id) && f.biome !== "landes" && map.toucheTerritoire(f.id) && (!res || f.ressource === res)).map((f) => f.id));
+    }
+    if (n === "c_bat") ids.push(...map.fiches.filter(aBatir).map((f) => f.id));
     if (n === "defense" || n === "citadelle") ids.push(map.citadelle);
   }
+  cartesDbg = { cle, bloque, carte, ids: [...new Set(ids)] };
   g.save();
   for (const id of new Set(ids)) {
     const [sx, sy] = map.centreEcran(id, cam);
@@ -1375,7 +1416,9 @@ let habitantsAlpha = 1;
 
 /** Bandes, mêlées, chiffres de dégâts et fins de combat (coordonnées de carte). */
 
-type DispoBande = { b: Bande; x: number; y: number; dir?: [number, number]; ombre: boolean; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number } };
+/** Jours de jeu pendant lesquels une nouvelle bande approche de loin. */
+const ARRIVEE_BANDE = 3;
+type DispoBande = { b: Bande; x: number; y: number; dir?: [number, number]; ombre: boolean; a?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number } };
 let dispoBandes: { t: number; liste: DispoBande[] } = { t: -1, liste: [] };
 const tampOmbre = document.createElement("canvas");
 const gOmbre = tampOmbre.getContext("2d")!;
@@ -1406,10 +1449,11 @@ function ombresBandes(g: CanvasRenderingContext2D, liste: DispoBande[], t: numbe
     gOmbre.fillStyle = "#0b0910";
     gOmbre.fillRect(0, 0, w, h);
     g.save();
-    g.globalAlpha = 0.34 + 0.08 * Math.sin(t * 1.3 + d.b.id);
+    g.globalAlpha = (0.34 + 0.08 * Math.sin(t * 1.3 + d.b.id)) * (d.a ?? 1);
     g.drawImage(tampOmbre, 0, 0, w, h, x0, y0, L, H);
-    g.restore();
+    g.globalAlpha = d.a ?? 1;
     etendardHorsBrume(g, d.b.famille, d.x, d.y, t, d.b.id, d.y - 18);
+    g.restore();
   }
 }
 
@@ -1566,11 +1610,23 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       visible ||= vu(b.vers);
       proche ||= lisiere(b.vers);
     }
+    // arrivée : la bande vient de loin, à l'opposé de la citadelle, et sort peu à peu de la brume (3 jours de jeu)
+    let a = 1;
+    if (b.ne !== undefined && jour - b.ne < ARRIVEE_BANDE) {
+      const k = Math.max(0, (jour - b.ne) / ARRIVEE_BANDE);
+      const e = 1 - (1 - k) * (1 - k);
+      const [cx0, cy0] = centre(map.citadelle);
+      const dx = x - cx0, dy = y - cy0, n = Math.hypot(dx, dy) || 1;
+      x += (dx / n) * 140 * (1 - e);
+      y += (dy / n) * 140 * (1 - e);
+      dir ??= [-dx / n, -dy / n];
+      a = Math.min(1, k * 1.4);
+    }
     positionsBandes.set(b.id, [x, y]);
     derniereE.set(b.id, [x, y]);
     // dans la brume : seulement des ombres qui rôdent, sur les cases au bord de ce qu'on voit (Thomas, 2026-12-16)
-    if (visible) aDessiner.push({ b, x, y, dir, ombre: false, colonne });
-    else if (proche) aDessiner.push({ b, x, y, dir, ombre: true });
+    if (visible) aDessiner.push({ b, x, y, dir, ombre: false, colonne: a < 1 ? undefined : colonne, a });
+    else if (proche) aDessiner.push({ b, x, y, dir, ombre: true, a });
   }
   aDessiner.sort((u, v) => u.y - v.y);
   dispoBandes = { t, liste: aDessiner };
@@ -1589,8 +1645,10 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       cranesSous(g, d.b.cranes, d.x, d.y + 14, px);
       continue;
     }
-    dessinerBande(g, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined, d.dir);
+    g.globalAlpha = d.a ?? 1;
+    dessinerBande(g, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined || (d.a ?? 1) < 1, d.dir);
     cranesSous(g, d.b.cranes, d.x, d.y + 30, px);
+    g.globalAlpha = 1;
   }
   // siège : jauge des murs, flèches de la garnison, chiffres sur les assiégeants
   const pvMax = jeu.citadellePvMax();

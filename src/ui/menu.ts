@@ -70,7 +70,16 @@ const CSS = `
     .mnu button{font-size:15px;padding:6px 14px}
     .mnu .bas button{padding:5px 10px}
   }
-  @media (max-width:420px){.mnu button{min-width:200px}.mnu .duo button,.mnu .bas button{min-width:95px}.mnu h1{font-size:30px}}`;
+  @media (max-width:420px){.mnu button{min-width:200px}.mnu .duo button,.mnu .bas button{min-width:95px}.mnu h1{font-size:30px}}
+  /* refonte dans le style des widgets du jeu (Thomas, 2026-12-17 20 h 03) : fond sombre translucide, liseré doré fin,
+     coins de 8 px, titres en petites capitales dorées, boutons clairs qui s'allument en doré */
+  .prm .box{background:rgba(14,12,24,.86);border:1px solid rgba(255,214,120,.35);border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.6),0 12px 36px rgba(0,0,0,.55);padding:14px 16px 16px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  .prm h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#ffd678;text-align:center;padding-bottom:8px;margin:0 0 2px;border-bottom:1px solid rgba(255,214,120,.22);text-shadow:0 1px 3px rgba(0,0,0,.9)}
+  .mnu button,.prm button{background:rgba(14,12,24,.55);border:1px solid rgba(255,214,120,.3);border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 0 6px rgba(0,0,0,.25);text-shadow:0 1px 3px rgba(0,0,0,.9);transition:border-color .15s,color .15s,background .15s}
+  .mnu button:hover,.prm button:hover{background:rgba(255,214,120,.1);border-color:rgba(255,214,120,.7);color:#ffe09a}
+  .mnu button.prim,.prm button.prim{border-color:#ffd678;background:rgba(255,214,120,.14);color:#ffe09a;box-shadow:0 1px 4px rgba(0,0,0,.45),0 0 12px rgba(255,214,120,.22)}
+  .prm .col{gap:7px}
+  .prm .col button{font-size:15px;padding:9px 14px}`;
 
 export class Menu {
   private root = document.createElement("div");
@@ -162,7 +171,8 @@ export class Menu {
     const box = document.createElement("div");
     box.className = "box";
     const h2 = document.createElement("h2");
-    h2.textContent = tr("Partie");
+    // le menu s'appelle « Pause » (Thomas, 2026-12-17 20 h 03)
+    h2.textContent = tr("Pause");
     const col = document.createElement("div");
     col.className = "col";
     const bt = (t: string, f: () => void, cls = ""): HTMLButtonElement => {

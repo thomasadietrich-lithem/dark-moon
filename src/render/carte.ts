@@ -138,6 +138,8 @@ export class AnimatedMap {
   private lights: Light[] = [];
   private nextFlock = 2;
   private selLayer = canvas(MW, MH);
+  /** Cases en cours d'annexion, dont les bords n'ont pas de pointillés du brouillard. */
+  private fogConquete = new Set<number>();
   private snowMask = canvas(320, 180);
   private snowTmp = canvas(MW, MH);
   private snowNoise = new Float32Array(320 * 180);
@@ -698,7 +700,8 @@ export class AnimatedMap {
     if (!this.fog || !this.fx) return;
     this.fog.rebuild(this.hidden);
     const front = this.hidden.size === this.fiches.length ? new Set<number>() : new Set(this.fiches.filter((f) => this.explorable(f.id)).map((f) => f.id + 1));
-    this.fx.refresh(front, this.ids);
+    const enCours = new Set([...this.statuts].filter(([, st]) => st === "conquete").map(([id]) => id + 1));
+    this.fx.refresh(front, this.ids, enCours);
   }
 
   /** Distance au bord, à l'intérieur de la case (en pixels, jusqu'à R), sur le rectangle qui l'entoure. */
@@ -768,7 +771,10 @@ export class AnimatedMap {
     if (st) this.statuts.set(id, st);
     else this.statuts.delete(id);
     // la zone explorable suit le territoire possédé
-    if (avant !== (st === "possede")) this.refreshFog();
+    // et les pointillés du brouillard s'effacent le long d'une case en cours d'annexion
+    if (avant !== (st === "possede") || st === "conquete" || this.fogConquete.has(id)) this.refreshFog();
+    if (st === "conquete") this.fogConquete.add(id);
+    else this.fogConquete.delete(id);
   }
 
   /** Calque d'un statut : bord coloré et lueur intérieure ; pour les statuts « en cours », 4 temps de pointillés qui tournent. */

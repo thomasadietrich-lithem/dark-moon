@@ -59,6 +59,8 @@ export interface Bande {
   surprise?: number;
   /** Jour jusqu'auquel une bande errante reste sur sa case. */
   repos?: number;
+  /** Jour d'apparition : la bande arrive de loin dans la brume au lieu de surgir (Thomas, 2026-12-17 20 h 16). */
+  ne?: number;
   /** Corruption v3 : la bande corrompt la case où elle se tient (sinon elle rôde puis repart). */
   corrompt?: boolean;
 }
@@ -143,7 +145,7 @@ export class Bataille {
     const pvMax = Math.round(MEMBRES_CRANES[c] * STATS_FAMILLE[famille].pvMembre * multAnnee(jour));
     const h = this.hasard();
     const but = h < 0.35 ? "citadelle" : h < 0.7 ? "territoire" : "errance";
-    const b: Bande = { id: this.prochaineBande++, famille, cranes: c, tuile, pv: pvMax, pvMax, but, repos: jour + 2 + this.hasard() * 4 };
+    const b: Bande = { id: this.prochaineBande++, famille, cranes: c, tuile, pv: pvMax, pvMax, but, repos: jour + 2 + this.hasard() * 4, ne: jour };
     this.bandes.push(b);
     if (CORRUPTION[famille]) this.choisir(b, jour, this.rng());
     return b;

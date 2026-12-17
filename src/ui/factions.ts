@@ -36,9 +36,10 @@ export class WidgetFactions {
       .fac{position:fixed;z-index:9;display:flex;flex-direction:column;align-items:center;gap:6px;box-sizing:border-box;padding:4px 0;font-family:Georgia,serif;color:#f2ecdc;text-shadow:0 1px 3px rgba(0,0,0,.9)}
       .fac h4{margin:0;font-size:12px;font-weight:normal;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
       .fac .cols{display:flex;gap:10px;flex:1;justify-content:center}
-      .fac .al{height:16px;display:flex;align-items:center;justify-content:center}
+      /* l'alerte se pose sur le haut de la jauge : même écart sous « Influence » que sous « Royaume » (Thomas, 2026-12-17 20 h 06) */
+      .fac .al{position:absolute;top:3px;left:50%;transform:translateX(-50%);z-index:2;height:16px;display:flex;align-items:center;justify-content:center}
       .fac .al svg{width:16px;height:16px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
-      .fac .col{display:flex;flex-direction:column;align-items:center;gap:5px}
+      .fac .col{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px}
       .fac .bar{position:relative;width:14px;flex:1;border-radius:6px;background:rgba(14,12,24,.55);overflow:hidden;border:1px solid rgba(242,236,220,.3);box-shadow:0 1px 4px rgba(0,0,0,.6)}
       .fac .bar div{position:absolute;left:0;right:0;bottom:0;border-radius:6px;transition:height .4s}
       .fac .bar i{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.75)}
@@ -122,9 +123,9 @@ export class WidgetFactions {
   private ouvrir(): void {
     const SOURCES: Record<Faction, string> = {
       // descriptions courtes (Thomas, 2026-12-17 : « moins verbeuses »)
-      aristocrates: "Montent : bâtiments terminés, événements.",
-      miliciens: "Montent : escouades, cases revendiquées, événements.",
-      clerge: "Monte : offrandes, événements.",
+      aristocrates: "Augmente avec les bâtiments terminés et certains événements.",
+      miliciens: "Augmente avec les escouades, les cases revendiquées et certains événements.",
+      clerge: "Augmente avec les offrandes et certains événements.",
     };
     const box = document.createElement("div");
     box.className = "box";
@@ -164,7 +165,7 @@ export class WidgetFactions {
     // onglet Impôts retiré du panneau (Thomas, 2026-12-17 18 h 41) : le cran reste celui du départ
     const r = document.createElement("p");
     r.className = "regle";
-    r.innerHTML = tr("<b>50 %</b> impatiente · <b>70 %</b> exige · <b>90 %</b> Chaos · <b>100 %</b> la citadelle tombe.<br>Pour en faire baisser une, favorisez les deux autres.");
+    r.innerHTML = tr("À <b>50 %</b>, la faction réclame des faveurs. À <b>70 %</b>, elle menace de se soulever. À <b>90 %</b>, c'est le Chaos. À <b>100 %</b>, elle prend le pouvoir : partie perdue.<br>Pour en faire baisser une, favorisez les deux autres.");
     const ok = document.createElement("button");
     ok.textContent = tr("Fermer");
     ok.onclick = () => this.grand.classList.remove("on");

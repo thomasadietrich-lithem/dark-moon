@@ -4,7 +4,7 @@
  * Le temps est celui de l'horloge (jours de jeu) : un chantier se termine quand le jour atteint sa fin.
  */
 import { Bataille } from "./combat";
-import { IMPOT_EXCEPTIONNEL, IMPOTS, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
+import { IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
 
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
 export interface Mois { stock: number; prod: number; conso: number; manque: number }
@@ -17,7 +17,7 @@ export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
 export type TypeChantier = "decouverte" | "prise" | "construction" | "escouade";
 /** Une escouade sur la carte : sur sa case, ou en marche de « de » vers « vers » entre deux jours. */
 export interface Escouade { id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number; /** Place choisie sur la case st (rive accessible d'une case d'eau). */ sx?: number; sy?: number; st?: number; pv?: number; pvMax?: number; xp?: number; recolte?: number }
-export interface Chantier { tuile: number; type: TypeChantier; debut: number; duree: number; batiment?: string; niveau?: number }
+export interface Chantier { tuile: number; type: TypeChantier; debut: number; duree: number; batiment?: string; niveau?: number; /** ce qui a été payé, rendu si on annule */ prix?: Prix }
 
 /**
  * Étoiles de fin de partie (Thomas, 2026-12-17 : « entre 1 et 5 étoiles, argent à or, en fonction du temps et du niveau
@@ -157,7 +157,7 @@ export class Jeu {
       if (b.id === "champs") p.nourriture += this.moulin;
     }
     p.population += 10 * this.base.maisons;
-    p.or += Math.floor((this.stocks.population / 5) * IMPOTS[this.impot].or);
+    p.or += Math.floor((this.stocks.population / 5) * IMPOTS[this.impot].or) + OR_PAR_MAISON * this.base.maisons;
     return p;
   }
 
@@ -313,6 +313,7 @@ export class Jeu {
     // file d'attente (Thomas, 2026-12-16) : une exploration achetée pendant une autre démarre quand la précédente finit
     // pareil pour les revendications (Thomas, 2026-12-16 soir) : une seule à la fois, les autres attendent
     if (c.type === "decouverte" || c.type === "prise") c.debut = this.finExplorations(c.debut, c.type);
+    c.prix = { ...prix };
     this.chantiers.push(c);
     return true;
   }
@@ -321,12 +322,15 @@ export class Jeu {
    * Annule une exploration ou une revendication (petite croix, Thomas 2026-12-16) : l'or est rendu et la file
    * d'attente avance d'autant.
    */
-  annuler(c: Chantier, jour: number, prix: Prix): void {
+  annuler(c: Chantier, jour: number, prixDefaut: Prix = {}): void {
     const i = this.chantiers.indexOf(c);
     if (i < 0) return;
     this.chantiers.splice(i, 1);
+    // tout chantier s'annule désormais, constructions et escouades comprises (Thomas, 2026-12-17 20 h 09)
+    const prix = c.prix ?? prixDefaut;
+    const POSTE: Record<string, string> = { decouverte: "Explorations", prise: "Revendications", construction: "Constructions", escouade: "Escouades" };
     for (const k of STOCKS) if (prix[k]) this.stocks[k] += prix[k]!;
-    this.noter(c.type === "decouverte" ? "Explorations" : "Revendications", Object.fromEntries(STOCKS.filter((k) => prix[k]).map((k) => [k, -prix[k]!])));
+    this.noter(POSTE[c.type] ?? "Constructions", Object.fromEntries(STOCKS.filter((k) => prix[k]).map((k) => [k, -prix[k]!])));
     let fin = jour;
     for (const x of this.chantiers.filter((y) => y.type === c.type).sort((a, b) => a.debut - b.debut)) {
       if (x.debut <= jour) fin = Math.max(fin, x.debut + x.duree);

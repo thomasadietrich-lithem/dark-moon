@@ -48,7 +48,7 @@ export interface Techno {
 
 export const LIGNES: Ligne[] = [
   // Société : les passages d'âge
-  { id: "age", nom: "Âges de la colonie", picto: "t_age1", pictos: ["t_age1", "t_age2", "t_age3", "t_age4", "t_age5"], onglet: "societe", groupe: "Société", ages: [1, 2, 3, 4, 5], effets: ["La colonie est fondée autour de sa citadelle.", "Le bourg : ouvre les briques et une 2e escouade.", "La ville : ouvre la pierre et une 3e escouade.", "La cité : ouvre le fer.", "La capitale."] },
+  { id: "age", nom: "Âges de la colonie", picto: "t_age1", pictos: ["t_age1", "t_age2", "t_age3", "t_age4", "t_age5"], onglet: "societe", groupe: "Société", ages: [1, 2, 3, 4, 5], effets: ["La colonie est fondée autour de sa citadelle.", "La colonie devient un bourg.", "Le bourg devient une ville.", "La ville devient une cité.", "La cité devient la capitale."] },
   // Économie : nourriture
   { id: "champs", nom: "Champs de blé", picto: "t_champs", onglet: "economie", groupe: "Nourriture", ages: [1, 3, 5], effets: ["Champs I sur les prés.", "Champs II.", "Champs III."] },
   { id: "moulin", nom: "Moulin", picto: "t_moulin", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 4], effets: ["+1 nourriture par mois et par champ.", "+2 nourriture par mois et par champ."] },
@@ -115,3 +115,15 @@ export function niveauLigne(acquis: Set<string>, ligne: string): number {
   while (acquis.has(`${ligne}${n + 1}`)) n++;
   return n;
 }
+
+/**
+ * Ce que chaque âge rend accessible, montré en pictos sous l'âge dans l'arbre (Thomas, 2026-12-17 20 h 12 : « en
+ * transparence en dessous, les éléments débloqués avec leur représentation visuelle, les tuiles rendues accessibles »).
+ */
+export const DEBLOQUE_AGE: Record<number, { picto: string; nom: string }[]> = {
+  1: [{ picto: "nourriture", nom: "Prés" }, { picto: "bois", nom: "Forêts" }, { picto: "epees", nom: "1re escouade" }],
+  2: [{ picto: "argile", nom: "Argile" }, { picto: "epees", nom: "2e escouade" }],
+  3: [{ picto: "pierre", nom: "Pierre" }, { picto: "epees", nom: "3e escouade" }],
+  4: [{ picto: "fer", nom: "Fer" }],
+  5: [],
+};

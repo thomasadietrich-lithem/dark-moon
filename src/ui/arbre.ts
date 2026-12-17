@@ -10,7 +10,7 @@ import type { Horloge } from "../core/calendrier";
 import { tr } from "../i18n/i18n";
 import { picto, quandPicto } from "../render/pictos";
 import { NOM_STOCK, PICTO_STOCK, STOCKS, type Prix, type Stock } from "../data/batiments";
-import { ACQUIS_DEPART, AGE_NOM, LIGNES, ONGLETS, ONGLET_NOM, TECHNOS, niveauLigne, type Ligne, type Onglet, type Techno } from "../data/technologies";
+import { ACQUIS_DEPART, AGE_NOM, DEBLOQUE_AGE, LIGNES, ONGLETS, ONGLET_NOM, TECHNOS, niveauLigne, type Ligne, type Onglet, type Techno } from "../data/technologies";
 
 const ROMAIN = ["", "I", "II", "III", "IV", "V"];
 const nomT = (t: Techno): string => (t.ligne === "age" ? tr(AGE_NOM[t.niveau]) : `${tr(LIGNES.find((l) => l.id === t.ligne)!.nom)} ${ROMAIN[t.niveau]}`);
@@ -62,6 +62,10 @@ export class ArbreTechno {
   constructor(private horloge: Horloge, private lien: LienArbre) {
     const css = document.createElement("style");
     css.textContent = `
+      .arb .nd .deb{display:flex;justify-content:center;gap:2px;margin-top:3px;opacity:.85}
+      .arb .fi .debf{display:flex;justify-content:center;gap:12px;margin:6px 0}
+      .arb .fi .debf span{display:flex;flex-direction:column;align-items:center;gap:2px}
+      .arb .fi .debf small{opacity:.75}
       .arb{position:fixed;z-index:20;display:none;flex-direction:column;gap:8px;box-sizing:border-box;color:#f2ecdc;font:13px Georgia,serif}
       .arb.on{display:flex}
       .arb .w{background:rgba(14,12,24,.86);border:1px solid rgba(255,214,120,.35);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.45);backdrop-filter:blur(3px)}
@@ -294,6 +298,17 @@ export class ArbreTechno {
     rm.textContent = ROMAIN[t.niveau];
     rd.appendChild(rm);
     b.append(rd, this.prixEl(t.prix, 14));
+    // sous un âge, en transparence : ce qu'il ouvre (cases et escouades)
+    if (t.ligne === "age" && DEBLOQUE_AGE[t.age]?.length) {
+      const d = document.createElement("div");
+      d.className = "deb";
+      for (const x of DEBLOQUE_AGE[t.age]) {
+        const c = icone(x.picto, 20, "couleur", 0.55);
+        c.title = tr(x.nom);
+        d.appendChild(c);
+      }
+      b.appendChild(d);
+    }
     b.onclick = () => {
       this.choisi = this.choisi === t ? null : t;
       this.render();
@@ -323,7 +338,20 @@ export class ArbreTechno {
     else if (e === "dis") st.textContent = tr("Disponible");
     else if (!t.requis.every((r) => this.acquis.has(r))) st.textContent = `${tr("Demande")} : ${t.requis.map((r) => nomT(TECHNOS.find((x) => x.id === r)!)).join(", ")}`;
     else st.textContent = `${tr("Demande")} : ${tr(AGE_NOM[t.ligne === "age" ? t.age - 1 : t.age])}`;
-    f.append(icone(t.picto, 80, "couleur"), h, p, st);
+    f.append(icone(t.picto, 80, "couleur"), h, p);
+    if (t.ligne === "age" && DEBLOQUE_AGE[t.age]?.length) {
+      const d = document.createElement("div");
+      d.className = "debf";
+      for (const x of DEBLOQUE_AGE[t.age]) {
+        const it = document.createElement("span");
+        const lb = document.createElement("small");
+        lb.textContent = tr(x.nom);
+        it.append(icone(x.picto, 30, "couleur", 0.75), lb);
+        d.appendChild(it);
+      }
+      f.appendChild(d);
+    }
+    f.appendChild(st);
     if (this.enCours?.id === t.id) {
       const pr = this.progres(this.horloge.jour) ?? 0;
       const s = document.createElement("small");

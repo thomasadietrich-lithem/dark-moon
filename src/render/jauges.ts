@@ -68,8 +68,8 @@ export function dessinerJauge(g: CanvasRenderingContext2D, c: Chantier, kind: st
   picto(g, kind, x, y, 11, 1);
   // jamais de durée sous la jauge (Thomas, 2026-12-16)
   g.restore();
-  // petite croix d'annulation (exploration, revendication)
-  if (c.type === "decouverte" || c.type === "prise") {
+  // petite croix d'annulation : exploration, revendication, et aussi construction et escouade (Thomas, 2026-12-17)
+  if (c.type === "decouverte" || c.type === "prise" || c.type === "construction" || c.type === "escouade") {
     const [cx, cy] = croixJauge(x, y);
     g.globalAlpha = 1;
     g.beginPath();

@@ -34,7 +34,12 @@ export const BATIMENT_RESSOURCE: Record<string, Batiment> = {
   pierre: { id: "carriere", nom: "Carrière", picto: "pierre", produit: "pierre", niveaux: 3, detail: "Pierre" },
   fer: { id: "mine", nom: "Mine", picto: "fer", produit: "fer", niveaux: 3, detail: "Fer" },
 };
-export const MAISONS: Batiment = { id: "maisons", nom: "Maisons", picto: "maison", produit: "population", niveaux: 5, detail: "Population" };
+export const MAISONS: Batiment = { id: "maisons", nom: "Maisons", picto: "maison", produit: "population", niveaux: 5, detail: "Habitants et or" };
+/**
+ * Les maisons sont le moteur de l'or (Thomas, 2026-12-17 20 h 09, piste 1 de la proposition) : chaque niveau loge des
+ * habitants qui paient l'impôt, plus un loyer fixe chaque mois ; ces habitants mangent. Chiffre d'exemple.
+ */
+export const OR_PAR_MAISON = 4;
 /** Citadelle I à III (enceintes), indépendante des Maisons I à V (Thomas, 2026-12-16, citadelle v5). */
 export const CITADELLE: Batiment = { id: "citadelle", nom: "Citadelle", picto: "citadelle", produit: "or", niveaux: 3, detail: "Enceintes" };
 /** Les bâtiments de base de la citadelle : la caserne est retirée (Thomas, 2026-12-16), il reste les Maisons. */
@@ -55,7 +60,8 @@ export const DUREE_ESCOUADE = 15;
 /** Marche : unités de carte par jour (une case voisine à 150 unités prend une dizaine de jours). */
 // troupes plus vives (Thomas, 2026-12-17 : « les personnages ne se sont pas engagés immédiatement ») : 15 → 50
 // troupes plus lentes (Thomas, 2026-12-17 : « réduis la vitesse des troupes, de manière générale »)
-export const MARCHE_PAR_JOUR = 30;
+// encore plus lentes (Thomas, 2026-12-17 20 h 16 : « ralentis la vitesse de déplacement des troupes »)
+export const MARCHE_PAR_JOUR = 20;
 /** Siège d'une case à vous sans défense : perdue après ce nombre de jours, + 10 par niveau de bâtiment (Thomas, 2026-12-17). */
 export const SIEGE_PERTE = 15;
 export const SIEGE_PAR_NIVEAU = 10;
@@ -116,12 +122,19 @@ export const RESSOURCES: Stock[] = ["nourriture", "bois", "argile", "pierre", "f
  */
 export const EXPEDITION: Record<string, { or: number; gain: number; jours: number }> = {
   // prix divisés par trois environ (Thomas, 2026-12-17 : « ne doit pas coûter aussi cher »)
-  nourriture: { or: 12, gain: 40, jours: 10 },
-  bois: { or: 12, gain: 40, jours: 10 },
-  argile: { or: 15, gain: 30, jours: 12 },
-  pierre: { or: 18, gain: 25, jours: 14 },
-  fer: { or: 24, gain: 20, jours: 16 },
+  // gain de départ petit, 12 (Thomas, 2026-12-17 20 h 14 : « c'est excessif, on démarre à 10 ou 12 ») ; il grandit avec l'âge
+  nourriture: { or: 12, gain: 12, jours: 10 },
+  bois: { or: 12, gain: 12, jours: 10 },
+  argile: { or: 15, gain: 12, jours: 12 },
+  pierre: { or: 18, gain: 12, jours: 14 },
+  fer: { or: 24, gain: 12, jours: 16 },
 };
+/** Ce que rapporte une expédition selon l'âge : +50 % par âge passé depuis que la ressource est ouverte (exemple). */
+export function gainExpedition(k: string, age: number): number {
+  const X = EXPEDITION[k];
+  const depuis = Math.max(0, age - (CASES_DE[k]?.age ?? 1));
+  return Math.round(X.gain * (1 + 0.5 * depuis));
+}
 /** Ce qu'on cherche : une ressource du bandeau, et les cases qui la donnent (Thomas : « on cherche de la nourriture ou du bois »). */
 export const CASES_DE: Record<string, { cases: string[]; age: number }> = {
   nourriture: { cases: ["nourriture", "elevage", "peche"], age: 1 },

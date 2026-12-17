@@ -1,5 +1,18 @@
 # Journal des versions
 
+## 0.0.60 (2026-12-17)
+- Événements : le temps s'arrête tant que la fenêtre est ouverte ; une croix ramène à la carte, l'événement reste dans le losange (un mois au moins) ; au bout du mois la fenêtre s'ouvre d'elle-même, jamais réglée seule.
+- Lune de sang : referme les panneaux ouverts, fenêtre à part (voile rouge sombre, lune rouge au-dessus de la feuille).
+- Objectif 2 : seules les cases de blé s'allument (le pré à vous sans champ d'abord).
+- Pointillés du brouillard tracés une seule fois, effacés le long d'une case en cours d'annexion.
+- Même écart sous « Royaume » et « Influence » ; textes d'influence plus clairs (« Augmente avec… », paliers en phrases).
+- Arbre : sous chaque âge, les pictos de ce qu'il ouvre (cases, escouades).
+- Croix d'annulation sur toute construction en cours (escouade, maisons, bâtiments), prix rendu.
+- Maisons = moteur de l'or : +4 or par niveau et par mois, en plus de l'impôt des habitants (exemple).
+- Expéditions : 12 au départ, +50 % par âge.
+- Menu « Pause » ; menus dans le style des widgets.
+- Escouades plus lentes ; les bandes ennemies arrivent de loin et sortent peu à peu de la brume.
+
 ## 0.0.59 (2026-12-17)
 - « Le sceau du seigneur » : « le pain n'est pas entamé » (Thomas).
 

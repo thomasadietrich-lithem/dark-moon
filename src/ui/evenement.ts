@@ -22,6 +22,10 @@ const COIN = ["none", "none", "polygon(0 0,100% 0,100% 100%,7% 100%,0 88%)", "po
 const CSS = `
 .evt{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(6,5,12,.55)}
 .evt.on{display:flex;animation:evf .3s ease-out}
+.evt.sang{background:radial-gradient(ellipse at center,rgba(70,4,10,.62),rgba(12,0,4,.88))}
+.evt.sang .let{box-shadow:0 0 0 2px rgba(122,13,18,.9),0 0 46px 12px rgba(170,20,30,.55)}
+.evt.sang .let::before{content:'';position:absolute;left:50%;top:-34px;width:52px;height:52px;margin-left:-26px;border-radius:50%;z-index:3;background:radial-gradient(circle at 38% 35%,#ff7a6a,#c3121c 45%,#5a0308 100%);box-shadow:0 0 22px 8px rgba(200,20,30,.6),inset -6px -6px 12px rgba(0,0,0,.45);animation:lsang 3.2s ease-in-out infinite}
+@keyframes lsang{0%,100%{box-shadow:0 0 18px 6px rgba(200,20,30,.5),inset -6px -6px 12px rgba(0,0,0,.45)}50%{box-shadow:0 0 30px 12px rgba(230,30,40,.75),inset -6px -6px 12px rgba(0,0,0,.45)}}
 @keyframes evf{from{background:rgba(6,5,12,0)}}
 .evt .let{position:relative;box-sizing:border-box;width:1060px;padding:28px 34px 24px 24px;display:grid;grid-template-columns:300px 1fr;gap:22px;font-family:'IM Fell English',Georgia,serif;color:#2a1f16;animation:evb .35s cubic-bezier(.2,.9,.3,1.1)}
 @keyframes evb{from{transform:translateY(14px) rotate(-.4deg);opacity:0}}
@@ -61,6 +65,8 @@ const CSS = `
 .evt .pied .conf{font:inherit;font-style:normal;font-size:17px;color:#f4ead2;background:#7d1b14;border:0;border-radius:3px;padding:7px 14px;cursor:pointer;box-shadow:0 2px 0 #4a0f0a;animation:confv .9s ease-in-out infinite alternate}
 @keyframes confv{from{box-shadow:0 2px 0 #4a0f0a,0 0 0 rgba(160,40,30,0)}to{box-shadow:0 2px 0 #4a0f0a,0 0 12px rgba(160,40,30,.55)}}
 .evt .bref .bil{text-align:center;font-size:19px;padding:10px 16px;margin-top:16px;border-left-color:#9b2a1e}
+.evt .let>.x{position:absolute;z-index:4;top:-14px;right:-14px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,214,120,.6);background:#1c1830;color:#f2ecdc;font-size:20px;line-height:30px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.evt .let>.x:hover{background:#2c2648}
 .evt .etroit{width:760px;grid-template-columns:1fr}
 .evt .etroit .side{display:none}
 `;
@@ -93,13 +99,17 @@ export class FenetreEvenement {
     css.textContent = CSS;
     document.head.appendChild(css);
     this.root.className = "evt";
+    this.root.addEventListener("pointerdown", (ev) => {
+      if (ev.target === this.root) this.retour();
+    });
     document.body.appendChild(this.root);
     window.addEventListener("resize", () => this.ouvert && this.ajuster());
   }
 
   /** Ouvre l'événement ; `choisir(i)` reçoit l'option prise. */
-  ouvrir(e: Evenement, sur: string, choisir: (i: number) => void): void {
+  ouvrir(e: Evenement, sur: string, choisir: (i: number) => void, refermer?: () => void): void {
     this.ouvert = true;
+    this.refermer = refermer ?? null;
     const r = this.root;
     r.innerHTML = "";
     const lv = Math.max(0, Math.min(3, e.usure ?? 0));
@@ -146,7 +156,6 @@ export class FenetreEvenement {
     let choisie = -1;
     const pied = document.createElement("div");
     pied.className = "pied";
-    pied.textContent = tr("Le temps est suspendu jusqu'à votre décision.");
     for (const { o, i } of ordre) {
       const [nom, cout, eff] = o;
       const b = document.createElement("button");
@@ -195,9 +204,21 @@ export class FenetreEvenement {
     }
     main.appendChild(pied);
     L.append(side, main);
+    // retour à la carte sans choisir (Thomas, 2026-12-17) : une croix, ou un toucher hors de la feuille
+    if (refermer) {
+      const x = document.createElement("button");
+      x.className = "x";
+      x.textContent = "×";
+      x.title = tr("Revenir à la carte");
+      x.onclick = () => this.retour();
+      L.appendChild(x);
+    }
     if (dgf) L.insertAdjacentHTML("beforeend", dgf);
     r.appendChild(L);
     this.let = L;
+    // lune de sang : fenêtre à part, voile rouge sombre et lune rouge au-dessus de la feuille, pour ne pas la confondre
+    // avec un événement ordinaire (Thomas, 2026-12-17 20 h 11)
+    r.classList.toggle("sang", e.ty === "L");
     r.classList.add("on");
     this.ajuster();
   }
@@ -245,8 +266,17 @@ export class FenetreEvenement {
 
   /** Une seule option (récit de mission) : pas de confirmation. */
   private direct = false;
+  /** Retour à la carte sans choisir, quand l'événement le permet. */
+  private refermer: (() => void) | null = null;
+  private retour(): void {
+    const f = this.refermer;
+    if (!f) return;
+    this.fermer();
+    f();
+  }
 
   fermer(): void {
+    this.refermer = null;
     this.direct = false;
     this.ouvert = false;
     this.let = null;

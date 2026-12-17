@@ -50,7 +50,7 @@ export class FogFx {
   }
 
   /** frontIds : identifiants (+1) des cases cachées voisines d'une case découverte. ids : régions en 1280 × 720. */
-  refresh(frontIds: Set<number>, ids: Uint8Array): void {
+  refresh(frontIds: Set<number>, ids: Uint8Array, enCours: Set<number> = new Set()): void {
     this.hasFront = frontIds.size > 0;
     this.derniere = -1;
     // masque des voisines, adouci
@@ -73,9 +73,12 @@ export class FogFx {
     lg.setLineDash([7, 6]);
     lg.lineCap = "round";
     lg.lineJoin = "round";
+    // chaque bord n'est tracé qu'une fois (Thomas, 2026-12-17 20 h : « certains apparaissent pleins, deux pointillés mal
+    // alignés ») : entre deux voisines, seule celle au plus petit numéro le trace ; et rien le long d'une case en cours
+    // d'annexion, qui a déjà ses propres pointillés (« ils se superposent maladroitement »)
     for (const v of frontIds) {
-      for (const ligne of contours(ids, MW, MH, v)) {
-        if (ligne.length < 6) continue;
+      for (const ligne of contours(ids, MW, MH, v, (n) => (frontIds.has(n) && n < v) || enCours.has(n))) {
+        if (ligne.length < 3) continue;
         lg.beginPath();
         lg.moveTo(ligne[0][0], ligne[0][1]);
         // lissage : milieu des segments, pour des courbes douces
@@ -157,8 +160,11 @@ export class FogFx {
  * Bords d'une région en lignes continues (carrés de marche sur la grille des ids), sous-échantillonnées tous les
  * 3 points pour que les tirets restent réguliers.
  */
-function contours(ids: ArrayLike<number>, W: number, H: number, v: number): [number, number][][] {
+function contours(ids: ArrayLike<number>, W: number, H: number, v: number, saute: (voisin: number) => boolean = () => false): [number, number][][] {
   const dans = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && ids[y * W + x] === v;
+  const val = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H ? ids[y * W + x] : 0);
+  // une arête n'est gardée que si la case d'en face ne la trace pas déjà (ou n'a pas son propre tracé)
+  const garde = (x: number, y: number) => !saute(val(x, y));
   const cle = (x: number, y: number) => x * 4096 + y;
   const seg = new Map<number, number>();
   let x0 = W, y0 = H, x1 = 0, y1 = 0;
@@ -168,14 +174,16 @@ function contours(ids: ArrayLike<number>, W: number, H: number, v: number): [num
   for (let y = y0; y <= y1; y++)
     for (let x = x0; x <= x1; x++) {
       if (!dans(x, y)) continue;
-      if (!dans(x, y - 1)) seg.set(cle(x, y), cle(x + 1, y));
-      if (!dans(x + 1, y)) seg.set(cle(x + 1, y), cle(x + 1, y + 1));
-      if (!dans(x, y + 1)) seg.set(cle(x + 1, y + 1), cle(x, y + 1));
-      if (!dans(x - 1, y)) seg.set(cle(x, y + 1), cle(x, y));
+      if (!dans(x, y - 1) && garde(x, y - 1)) seg.set(cle(x, y), cle(x + 1, y));
+      if (!dans(x + 1, y) && garde(x + 1, y)) seg.set(cle(x + 1, y), cle(x + 1, y + 1));
+      if (!dans(x, y + 1) && garde(x, y + 1)) seg.set(cle(x + 1, y + 1), cle(x, y + 1));
+      if (!dans(x - 1, y) && garde(x - 1, y)) seg.set(cle(x, y + 1), cle(x, y));
     }
   const lignes: [number, number][][] = [];
+  const arrivees = new Set(seg.values());
   while (seg.size) {
-    const debut = seg.keys().next().value as number;
+    let debut = seg.keys().next().value as number;
+    for (const k of seg.keys()) if (!arrivees.has(k)) { debut = k; break; }
     const pts: [number, number][] = [];
     let k: number | undefined = debut, n = 0;
     while (k !== undefined && seg.has(k)) {
