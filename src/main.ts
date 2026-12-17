@@ -223,14 +223,14 @@ function escouadeA(mx: number, my: number): Escouade | null {
 /** Explorer une case inconnue voisine. */
 function choixExplorer(id: number): Choix {
   // pendant une autre exploration, on peut déjà acheter la suivante : elle attend son tour
-  const nom = jeu.explorationEnCours() ? tr("Explorer ensuite") : tr("Explorer");
+  const nom = tr("Explorer");
   return { picto: "boussole", nom, detail: "", sansDuree: true, duree: DUREE_DECOUVERTE, prix: PRIX_DECOUVERTE, valider: () => jeu.lancer({ tuile: id, type: "decouverte", debut: horloge.jour, duree: DUREE_DECOUVERTE }, PRIX_DECOUVERTE) };
 }
 
 /** Revendiquer une case voisine du territoire. */
 function choixRevendiquer(id: number): Choix {
   return {
-    picto: "drapeau", nom: jeu.explorationEnCours("prise") ? tr("Revendiquer ensuite") : tr("Revendiquer"), detail: "", sansDuree: true, duree: DUREE_PRISE, prix: PRIX_PRISE,
+    picto: "drapeau", nom: tr("Revendiquer"), detail: "", sansDuree: true, duree: DUREE_PRISE, prix: PRIX_PRISE,
     valider: () => {
       if (jeu.lancer({ tuile: id, type: "prise", debut: horloge.jour, duree: DUREE_PRISE }, PRIX_PRISE)) map.setStatut(id, "conquete");
     },

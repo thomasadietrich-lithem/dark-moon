@@ -21,7 +21,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 4,
+ "revision": 5,
  "campagne": "La Lune Noire",
  "mission": 1,
  "titre": "Les premières terres",
@@ -108,7 +108,7 @@ export const S01: Scenario = {
     [
      "La lire aux nobles, au banquet",
      {
-      "nou": 20
+      "nou": 3
      },
      {
       "a": 1,
@@ -118,7 +118,7 @@ export const S01: Scenario = {
     [
      "Faire dire une messe pour Aymeric",
      {
-      "or": 15
+      "or": 5
      },
      {
       "c": 1,
@@ -150,8 +150,8 @@ export const S01: Scenario = {
     [
      "Envoyer Gautier et ses hommes",
      {
-      "or": 20,
-      "nou": 10
+      "or": 8,
+      "nou": 3
      },
      {
       "m": 1,
@@ -161,7 +161,7 @@ export const S01: Scenario = {
     [
      "Sonner les cloches jusqu'à l'aube",
      {
-      "or": 10
+      "or": 4
      },
      {
       "c": 1
@@ -197,7 +197,7 @@ export const S01: Scenario = {
     [
      "Le faire recopier pour le duc",
      {
-      "or": 20
+      "or": 10
      },
      {
       "a": 1,
@@ -207,7 +207,7 @@ export const S01: Scenario = {
     [
      "Le confier au père Odon, avec un cierge pour Aymeric",
      {
-      "or": 5
+      "or": 2
      },
      {
       "c": 1,
@@ -238,7 +238,7 @@ export const S01: Scenario = {
     [
      "Rentrer tout le bois",
      {
-      "bois": 40
+      "bois": 10
      },
      {
       "p": -1
@@ -247,7 +247,7 @@ export const S01: Scenario = {
     [
      "Nourrir au grain les troupeaux des nobles",
      {
-      "nou": 20
+      "nou": 6
      },
      {
       "a": -1
@@ -277,8 +277,8 @@ export const S01: Scenario = {
     [
      "Organiser une battue",
      {
-      "or": 40,
-      "nou": 20
+      "or": 12,
+      "nou": 5
      },
      {
       "m": 2,
@@ -288,7 +288,7 @@ export const S01: Scenario = {
     [
      "Faire exorciser la lisière",
      {
-      "or": 20
+      "or": 8
      },
      {
       "c": 2,
@@ -372,5 +372,6 @@ export const S01: Scenario = {
    "direction"
   ]
  },
- "standard_note": "Vouvoiement et règles d influence : STANDARD_ECRITURE.md"
+ "standard_note": "Vouvoiement et règles d influence : STANDARD_ECRITURE.md",
+ "couts_note": "Coûts de la mission 1 à l échelle du stock de départ (or 30, nourriture 20, bois 10) : Thomas, 2026-12-17"
 };

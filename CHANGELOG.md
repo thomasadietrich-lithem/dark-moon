@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.40 — 2026-12-17
+
+- Boutons « Explorer » et « Revendiquer » sans « ensuite », même quand une exploration est déjà en cours (Thomas).
+- Scénario 1, révision 5 : coûts des événements à l'échelle du stock de départ (l'arrivée coûte 3 de nourriture au lieu de 20).
+
 ## 0.0.39 — 2026-12-17
 
 - Lancement d'une attaque plus fluide (audit de performance) : chemins des troupes mis en cache par paire de cases, un seul calcul lourd par image ; images des troupes décodées dès le chargement ; disposition des bandes calculée une fois par image ; ombres dans la brume sans filtre (tampon noirci).
