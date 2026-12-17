@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.49 — 2026-12-17
+
+- Picto de la Peur : le crâne plein (S1), choisi par Thomas, remplace le Cri partout. Le haut du crâne est redessiné en un seul arc, sans la marche de pixels ; corrigé aussi sur les autres crânes de l'atelier.
+
 ## 0.0.48 — 2026-12-17
 
 - Menus « Registre du greffier » (mise en page A, choisie par Thomas) : fenêtre d'événement et liste des objectifs sur papier crème au bord déchiré, marge rouge, numéros romains, sceau de cire.
