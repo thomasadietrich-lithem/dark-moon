@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.67 — 2026-12-17
+- Lune de sang : voile rouge plus léger (les ressources restent lisibles), halo adouci, boule rouge retirée ; vraie lune gravée en rouge (Nano Banana) en haut à gauche de l'illustration.
+- Scénario 1 révision 13 : « Barricader les portes jusqu'à l'aube » remplace « Abandonner les hameaux ».
+
 ## 0.0.66 — 2026-12-17
 - Liste des ordres du duc : plus de rouleau à barres de bois, même feuille de parchemin que les événements ; étapes numérotées (pastille rouge pour l'étape en cours, ✓ vert pour les faites), sans fleuron.
 - Objectif trop long pour sa cellule : il défile lentement, aller et retour, bords estompés.

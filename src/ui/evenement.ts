@@ -22,8 +22,10 @@ const COIN = ["none", "none", "polygon(0 0,100% 0,100% 100%,7% 100%,0 88%)", "po
 const CSS = `
 .evt{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(6,5,12,.55)}
 .evt.on{display:flex;animation:evf .3s ease-out}
-.evt.sang{background:radial-gradient(ellipse at center,rgba(70,4,10,.62),rgba(12,0,4,.88))}
-.evt.sang .let{box-shadow:0 0 0 2px rgba(122,13,18,.9),0 0 46px 12px rgba(170,20,30,.55)}
+.evt.sang{background:radial-gradient(ellipse at center,rgba(70,4,10,.42),rgba(30,2,8,.55))}
+.evt.sang .let{box-shadow:0 0 30px 6px rgba(150,20,30,.35)}
+.evt .side{position:relative}
+.evt .side .lunegr{position:absolute;left:-6px;top:-14px;width:96px;height:96px;margin:0;mix-blend-mode:multiply}
 .evt .let>.lunesang{position:absolute;left:50%;top:-30px;width:52px;height:52px;margin-left:-26px;border-radius:50%;z-index:4;pointer-events:none;background:radial-gradient(circle at 38% 35%,#ff7a6a,#c3121c 45%,#5a0308 100%);box-shadow:0 0 22px 8px rgba(200,20,30,.6),inset -6px -6px 12px rgba(0,0,0,.45);animation:lsang 2.4s ease-in-out infinite}
 .evt.sang .let::before{background:radial-gradient(ellipse at 40% 40%,#f0e2cc,#e4cdb0 60%,#8e3a2a)}
 @keyframes lsang{0%,100%{box-shadow:0 0 18px 6px rgba(200,20,30,.5),inset -6px -6px 12px rgba(0,0,0,.45)}50%{box-shadow:0 0 30px 12px rgba(230,30,40,.75),inset -6px -6px 12px rgba(0,0,0,.45)}}
@@ -222,10 +224,15 @@ export class FenetreEvenement {
     // la feuille garde son parchemin lisible (Thomas, 2026-12-17 20 h 38 : « totalement illisibles ») : seuls le voile,
     // le liseré rouge, la lune au-dessus et le bord teinté la distinguent
     r.classList.toggle("sang", e.ty === "L");
-    if (e.ty === "L") {
-      const lune = document.createElement("span");
-      lune.className = "lunesang";
-      L.appendChild(lune);
+    // la boule rouge au-dessus de la feuille est retirée (Thomas, 2026-12-17 20 h 47 : « trop violent ») : une vraie lune
+    // gravée (Nano Banana, fil illustrations) en haut à gauche de l'illustration
+    const gl = GRAVURES.im[GRAVURES.ix.lune ?? ""];
+    if (e.ty === "L" && gl) {
+      const lune = document.createElement("img");
+      lune.className = "lunegr";
+      lune.src = gl;
+      lune.alt = "";
+      side.appendChild(lune);
     }
     r.classList.add("on");
     this.ajuster();
