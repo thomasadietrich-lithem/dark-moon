@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.32 — 2026-12-17
+
+- Bâtiments de niveau I construits en 10 jours (au lieu d'un mois) ; les niveaux suivants gardent N mois.
+
 ## 0.0.31 — 2026-12-17
 
 - Champ de niveau I : 10 or et 5 bois.

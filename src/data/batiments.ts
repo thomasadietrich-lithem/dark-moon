@@ -16,7 +16,8 @@ export const AGE_STOCK: Record<Stock, number> = { or: 1, population: 1, nourritu
 
 export const DUREE_DECOUVERTE = 15;
 export const DUREE_PRISE = 5;
-export const dureeNiveau = (n: number): number => 30 * n;
+// niveau I plus rapide (Thomas, 2026-12-17) : 10 jours ; ensuite N mois
+export const dureeNiveau = (n: number): number => (n <= 1 ? 10 : 30 * n);
 /** Explorer coûte de l'or ; une seule exploration à la fois (Thomas, 2026-12-16). */
 export const PRIX_DECOUVERTE: Prix = { or: 5 };
 export const PRIX_PRISE: Prix = { or: 10 };
