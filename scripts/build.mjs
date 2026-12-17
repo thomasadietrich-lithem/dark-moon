@@ -27,6 +27,9 @@ if (process.argv.includes("--tests")) {
       __NUAGES_BRUIT__: JSON.stringify(uri("art/export/nuages_bruit.png", "image/png")),
       __FICHES__: readFileSync("art/export/regions.json", "utf8"),
       __PONTS__: readFileSync("art/export/ponts.json", "utf8"),
+      // menus « Registre du greffier » (choix de Thomas, 2026-12-17) : polices embarquées (OFL, art/polices) et vignette sépia
+      __POLICES__: JSON.stringify(Object.fromEntries(["fell", "fell_it", "fell_sc", "cormorant_600"].map((k) => [k, uri(`art/polices/${k}.woff2`, "font/woff2")]))),
+      __VIGNETTE__: JSON.stringify(uri("art/menus/vignette.jpg", "image/jpeg")),
       // pictos « Contour » des ressources (fil assets, choisis par Thomas le 2026-12-16), 64 et 128 px
       // bâtiments peints (art/batiments/exporter.py, orientation A validée par Thomas le 2026-12-16)
       __BATIMENTS__: JSON.stringify({ meta: JSON.parse(readFileSync("art/export/batiments/batiments.json", "utf8")), images: Object.fromEntries(Object.keys(JSON.parse(readFileSync("art/export/batiments/batiments.json", "utf8")).images).map((k) => [k, uri(`art/export/batiments/${k}.webp`, "image/webp")])) }),

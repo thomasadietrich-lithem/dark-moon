@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.48 — 2026-12-17
+
+- Menus « Registre du greffier » (mise en page A, choisie par Thomas) : fenêtre d'événement et liste des objectifs sur papier crème au bord déchiré, marge rouge, numéros romains, sceau de cire.
+- Événement : folio et date du registre, titre en italique, récit avec vignette sépia (rougie pour une lune de sang), options en lignes réglées (coût en pictos, « sans frais » en rouge, effets en mots d'encre verts ou rouges), signet rouge sur l'option choisie.
+- Objectifs : « Ordres du duc Enguerrand », ordres faits barrés « fait », ordre en cours avec signet et progression, suivants pâles, dernier ordre sous un double filet.
+- Polices IM Fell English et Cormorant Garamond embarquées (licence libre OFL), sans chargement en ligne.
+
 ## 0.0.47 — 2026-12-17
 
 - Un lac est un mur d'eau : on peut explorer une case de lac, mais pas s'étendre au-delà (les lacs 44 et 9 ne relient plus 12 et 37).

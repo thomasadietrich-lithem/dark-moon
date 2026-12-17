@@ -1,0 +1,4 @@
+Polices libres (SIL Open Font License 1.1), téléchargées depuis Google Fonts le 2026-12-17 :
+- IM Fell English, IM Fell English SC (Igino Marini)
+- Cormorant Garamond 600 (Christian Thalmann)
+Embarquées dans la démo (pas de chargement en ligne).

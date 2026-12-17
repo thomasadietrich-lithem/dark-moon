@@ -1587,7 +1587,7 @@ function startMap(): void {
       Array.from(document.querySelectorAll<HTMLElement>(q)).some((el) => getComputedStyle(el).display !== "none"));
   map.dessinerTroupes = dessinerTroupes;
   alerte = new AlerteFamine();
-  evenement = new FenetreEvenement(() => jeu.stocks);
+  evenement = new FenetreEvenement(() => jeu.stocks, () => horloge.jour, () => jeu.evenementsFaits.length + 1);
   bandeau = new Bandeau(horloge, {
     centrer: centrer,
     arbre: () => arbre?.basculer(cam.rx, cam.ry, cam.rw, cam.rh),

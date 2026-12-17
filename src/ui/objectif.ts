@@ -4,6 +4,7 @@
  */
 import { tr } from "../i18n/i18n";
 import { OBJECTIFS, type EtatObjectif } from "../data/objectifs";
+import { feuille, romain, sceau } from "./registre";
 
 export class WidgetObjectif {
   readonly root = document.createElement("div");
@@ -25,22 +26,33 @@ export class WidgetObjectif {
       .obj span{font-size:12px;opacity:.85;white-space:nowrap}
       .obj.fait{border-color:#8fd06a}
       .obj:hover{background:rgba(40,32,56,.85)}
-      .objg{position:fixed;inset:0;z-index:17;display:none;align-items:center;justify-content:center;background:rgba(6,5,12,.55);font-family:Georgia,serif;color:#f2ecdc}
+      .objg{position:fixed;inset:0;z-index:17;display:none;align-items:center;justify-content:center;background:rgba(6,5,12,.55)}
       .objg.on{display:flex;animation:objf .25s ease-out}
       @keyframes objf{from{background:rgba(6,5,12,0)}}
-      .objg .box{width:min(460px,90vw);background:rgba(14,12,24,.94);border:1px solid rgba(255,214,120,.45);border-radius:12px;padding:16px 20px;display:flex;flex-direction:column;gap:12px;animation:objb .3s cubic-bezier(.2,.9,.3,1.15);transform-origin:0 100%}
-      @keyframes objb{from{transform:scale(.3);opacity:.2}}
-      .objg h3{margin:0;font-weight:normal;font-size:19px;letter-spacing:.05em;text-align:center}
-      .objg .it{display:flex;flex-direction:column;gap:5px;padding:8px 10px;border-radius:8px;background:rgba(242,236,220,.05);border:1px solid rgba(242,236,220,.1)}
-      .objg .it.cours{border-color:rgba(255,214,120,.6);background:rgba(255,214,120,.08)}
-      .objg .it.futur{opacity:.45}
-      .objg .it.fait{border-color:rgba(143,208,106,.6)}
-      .objg .it .t{display:flex;justify-content:space-between;gap:10px;font-size:15px}
-      .objg .it small{opacity:.7;font-size:12px}
-      .objg .jg{height:8px;border-radius:4px;background:rgba(242,236,220,.14);overflow:hidden}
-      .objg .jg div{height:100%;background:linear-gradient(90deg,#c9983e,#ffe09a)}
-      .objg .it.fait .jg div{background:#8fd06a}
-      .objg p{margin:0;font-size:13px;opacity:.75;text-align:center}
+      .objg .reg{width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 34px);overflow:visible;animation:objb .3s cubic-bezier(.2,.9,.3,1.1)}
+      @keyframes objb{from{transform:translateY(14px) rotate(.4deg);opacity:0}}
+      .objg .defile{overflow:auto;max-height:calc(100vh - 140px);margin:0 -12px 0 -82px;padding:0 12px 0 82px;scrollbar-width:thin;scrollbar-color:#b39468 transparent}
+      .objg h1{font-size:36px}
+      .objg .it{position:relative;padding:8px 0;border-bottom:1px solid rgba(120,90,60,.3);font-size:19px;display:flex;justify-content:space-between;gap:12px}
+      .objg .it.fait .t{text-decoration:line-through;text-decoration-color:#5a3d22;text-decoration-thickness:2px;color:#6b5136}
+      .objg .it.fait em{color:#3f6b2a;font-style:italic;font-size:16px}
+      .objg .it.cours{font-size:21px}
+      .objg .it.cours::before{content:'';position:absolute;left:-78px;top:4px;width:26px;height:34px;background:#8e2219;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,22% 50%)}
+      .objg .it.cours em{font-style:normal;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:19px;white-space:nowrap}
+      .objg .it.futur{color:#9a8466}
+      .objg .fin{margin-top:14px;font-size:20px;font-style:italic;padding:10px 70px 0 0;border-top:3px double rgba(120,90,60,.6)}
+      .objg .fin.fait{text-decoration:line-through;text-decoration-color:#5a3d22}
+      .objg .fin.cours{color:#2a1f16}
+      .objg .fin small{display:block;font-family:'IM Fell English SC',Georgia,serif;font-style:normal;font-size:13px;color:#6b5136;letter-spacing:.06em;text-decoration:none}
+      @media (max-height:520px),(max-width:700px){
+        .objg h1{font-size:24px}
+        .objg .it{font-size:15px;padding:5px 0}
+        .objg .it.cours{font-size:16px}
+        .objg .it.cours::before{left:-53px;width:16px;height:22px}
+        .objg .it.cours em{font-size:15px}
+        .objg .fin{font-size:15px;margin-top:8px}
+        .objg .defile{max-height:calc(100vh - 90px);margin-left:-56px;padding-left:56px}
+      }
       .objan{position:fixed;z-index:40;left:0;top:0;box-sizing:border-box;width:300px;height:68px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:6px 12px;background:rgba(14,12,24,.9);border:1px solid rgba(255,214,120,.6);border-radius:8px;font-family:Georgia,serif;color:#f2ecdc;transform-origin:0 0;pointer-events:none;box-shadow:0 0 40px rgba(255,214,120,.25)}
       .objan small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#ffe09a}
       .objan b{font-weight:normal;font-size:15px;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}`;
@@ -81,35 +93,45 @@ export class WidgetObjectif {
     if (!this.etat) return;
     const e = this.etat;
     const cours = this.index;
-    const box = document.createElement("div");
-    box.className = "box";
-    const h = document.createElement("h3");
+    // « Ordres du duc Enguerrand » (mise en page A choisie par Thomas, 2026-12-17) : les ordres faits sont barrés à
+    // l'encre, l'ordre en cours porte un signet rouge et sa progression, les suivants sont pâles ; l'ordre final est
+    // sous un double filet, avec le sceau
+    const box = feuille("");
+    const hd = document.createElement("div");
+    hd.className = "hd";
+    hd.textContent = tr("Ordres du duc Enguerrand");
+    const h = document.createElement("h1");
     h.textContent = tr("Les premières terres");
-    box.appendChild(h);
+    const defile = document.createElement("div");
+    defile.className = "defile";
+    box.append(hd, h, defile);
     OBJECTIFS.forEach((o, i) => {
-      // successifs : ceux d'avant sont tenus, ceux d'après restent cachés derrière un « ? »
       const tenu = i < cours || cours < 0;
       const v = tenu ? o.but : i === cours ? Math.min(o.but, o.mesure(e)) : 0;
+      const etat = tenu ? "fait" : i === cours ? "cours" : "futur";
+      if (i === OBJECTIFS.length - 1) {
+        const fin = document.createElement("div");
+        fin.className = `fin ${etat}`;
+        const sm = document.createElement("small");
+        sm.textContent = tr("Dernier ordre · la partie est gagnée");
+        fin.append(sm, tr(o.titre));
+        defile.appendChild(fin);
+        return;
+      }
       const it = document.createElement("div");
-      it.className = "it" + (tenu ? " fait" : i === cours ? " cours" : " futur");
-      const t = document.createElement("div");
+      it.className = `it ${etat}`;
+      const n = document.createElement("span");
+      n.className = "n";
+      n.textContent = `${romain(i + 1)}.`;
+      const t = document.createElement("span");
       t.className = "t";
-      const a = document.createElement("span");
-      a.textContent = `${i + 1}. ${i > cours && cours >= 0 ? "?" : tr(o.titre)}`;
-      const b = document.createElement("span");
-      b.textContent = tenu ? tr("Tenu") : i === cours ? `${v} / ${o.but}` : "";
-      t.append(a, b);
-      const jg = document.createElement("div");
-      jg.className = "jg";
-      const f = document.createElement("div");
-      f.style.width = `${(v / o.but) * 100}%`;
-      jg.appendChild(f);
-      it.append(t, jg);
-      box.appendChild(it);
+      t.textContent = tr(o.titre);
+      const em = document.createElement("em");
+      em.textContent = tenu ? tr("fait") : i === cours ? `${v} / ${o.but}` : "";
+      it.append(n, t, em);
+      defile.appendChild(it);
     });
-    const p = document.createElement("p");
-    p.textContent = tr("Victoire : remplir le dernier objectif avant la fin de la troisième année.");
-    box.appendChild(p);
+    box.appendChild(sceau("D"));
     this.grand.innerHTML = "";
     this.grand.appendChild(box);
     this.grand.classList.add("on");

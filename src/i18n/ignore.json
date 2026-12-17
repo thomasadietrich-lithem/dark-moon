@@ -161,5 +161,13 @@
  "bold {0}px sans-serif",
  "Événement OBLIGATOIRE à chaque lune de sang (Thomas, 2026-12-17) : la nuit tombe, puis l'événement suivant de la liste s'ouvre, jeu en pause. Chaque lune est pire que la précédente. Ordre = ordre des lunes de la partie (1 en an 1, 2 en an 2, 4 en an 3).",
  "0 0 40px 10px rgba(201,74,66,.55)",
- "linear-gradient(180deg,#3a0e12 0%,#5a1418 55%,#1a0a10 100%)"
+ "linear-gradient(180deg,#3a0e12 0%,#5a1418 55%,#1a0a10 100%)",
+ "<span class=\"fr\">{0}</span>",
+ "min(840px, calc(100vw - {0}px))",
+ ".opt .c, .opt .e",
+ "<span class=\"{0}\">{1} {2}</span>",
+ "IM Fell English",
+ "IM Fell English SC",
+ "Cormorant Garamond",
+ "<filter id='dmBord'><feTurbulence baseFrequency='.04' numOctaves='3' seed='3' result='t'/><feDisplacementMap in='SourceGraphic' in2='t' scale='8'/></filter>"
 ]
