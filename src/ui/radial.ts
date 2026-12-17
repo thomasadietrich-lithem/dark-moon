@@ -8,6 +8,40 @@ import { tr } from "../i18n/i18n";
 import { picto, quandPicto } from "../render/pictos";
 import { NOM_STOCK, PICTO_STOCK, STOCKS, type Prix, type Stock } from "../data/batiments";
 
+/**
+ * Emplacements préférés par type (Thomas, 2026-12-17 20 h 41) : la roue reste dynamique, mais quand elle a le choix,
+ * chaque bouton revient à la même place (le stockage toujours au même endroit). Six places, de 60° en 60°, à partir du
+ * haut et dans le sens des aiguilles d'une montre.
+ */
+const PLACE_PREFEREE: Record<string, number> = { maison: 0, boussole: 0, drapeau: 0, epees: 5, caisse: 1, loupe: 2, citadelle: 4 };
+const SIX = [0, 1, 2, 3, 4, 5].map((k) => -Math.PI / 2 + (k * Math.PI) / 3);
+
+function placerAngles(choix: Choix[], sx: number, sy: number, R: number, rx: number, ry: number, rw: number, rh: number): number[] | null {
+  // une place est permise si le bouton reste dans l'écran utile (sous le bandeau, avant les jauges d'influence)
+  const ok = SIX.map((a) => {
+    const x = sx + Math.cos(a) * R, y = sy + Math.sin(a) * R;
+    return x > rx + 40 && x < rx + rw - 120 && y > ry + 90 && y < ry + rh - 70;
+  });
+  if (ok.filter(Boolean).length < choix.length) return null;
+  const pris = new Array(6).fill(false);
+  const out: number[] = new Array(choix.length);
+  // d'abord ceux qui ont une place préférée, puis les autres (bâtiment de case : en haut par défaut)
+  const ordre = choix.map((c, i) => i).sort((i, j) => (PLACE_PREFEREE[choix[i].picto] === undefined ? 1 : 0) - (PLACE_PREFEREE[choix[j].picto] === undefined ? 1 : 0));
+  for (const i of ordre) {
+    const pref = PLACE_PREFEREE[choix[i].picto] ?? 0;
+    // la place libre et permise la plus proche de la préférée (à égalité, sens des aiguilles d'une montre)
+    let best = -1;
+    for (const d of [0, 1, -1, 2, -2, 3]) {
+      const k = (pref + d + 6) % 6;
+      if (ok[k] && !pris[k]) { best = k; break; }
+    }
+    if (best < 0) return null;
+    pris[best] = true;
+    out[i] = SIX[best];
+  }
+  return out;
+}
+
 export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string }
 
 function dessin(p: string, d: number, alpha = 1, style?: string): HTMLCanvasElement {
@@ -119,8 +153,9 @@ export class MenuCirculaire {
       return o;
     };
     roue(R, 66);
+    const angles = placerAngles(choix, sx, sy, R, rx, ry, rw, rh) ?? choix.map((_, i) => dir + (i - (choix.length - 1) / 2) * pas);
     choix.forEach((c, i) => {
-      const a = dir + (i - (choix.length - 1) / 2) * pas;
+      const a = angles[i];
       const b = document.createElement("button");
       b.className = "it";
       b.dataset.picto = c.picto;
@@ -162,7 +197,7 @@ export class MenuCirculaire {
           });
           return;
         }
-        this.fiche(c, sx + Math.cos(dir) * (R + 70), sy + Math.sin(dir) * (R + 70), dir, rx, ry, rw, rh);
+        this.fiche(c, sx + Math.cos(a) * (R + 70), sy + Math.sin(a) * (R + 70), a, rx, ry, rw, rh);
       };
       items.push(b);
       this.root.appendChild(b);
