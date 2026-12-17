@@ -29,6 +29,12 @@ export class WidgetObjectif {
       .obj .jg div{height:100%;background:linear-gradient(90deg,#c9983e,#ffe09a);transition:width .9s ease-out}
       .obj span{font-size:12px;opacity:.85;white-space:nowrap}
       .obj.fait{border-color:#8fd06a}
+      .obj.tel{height:auto;flex-direction:row;align-items:center;gap:8px;padding:4px 12px;border-radius:14px;background:rgba(14,12,24,.55);border-color:rgba(255,214,120,.22)}
+      .obj.tel small{font-size:10.5px;flex:none}
+      .obj.tel b{flex:1;min-width:0;font-size:14px}
+      .obj.tel .lg{flex:none}
+      .obj.tel .jg{display:none}
+      .obj.tel .lg span{font-size:13px;color:#ffd678;opacity:1}
       .obj:hover{background:rgba(40,32,56,.85)}
       .objg{position:fixed;inset:0;z-index:17;display:none;align-items:center;justify-content:center;background:rgba(6,5,12,.55)}
       .objg.on{display:flex;animation:objf .25s ease-out}
@@ -262,9 +268,31 @@ export class WidgetObjectif {
     };
   }
 
+  /**
+   * Interface téléphone (Thomas, 2026-12-17) : l'objectif tient sur une ligne, sans jauge, centré en bas ; seul le
+   * compteur reste (0 / 3).
+   */
+  placeTel(centreX: number, bas: number, largeur: number): void {
+    const s = this.root.style;
+    const L = Math.round(largeur);
+    if (!this.root.classList.contains("tel") || (L !== this.largeur && !this.enCours)) {
+      this.root.classList.add("tel");
+      this.largeur = L;
+      s.width = `${L}px`;
+      this.defiler();
+    }
+    s.left = `${Math.round(centreX - this.largeur / 2)}px`;
+    s.bottom = `${bas}px`;
+    s.transform = "none";
+  }
+
   /** Place le widget en bas à gauche ; rend la largeur occupée (pixels d'écran). */
   place(rx: number, bas: number, k: number, largeur = 300): number {
     const s = this.root.style;
+    if (this.root.classList.contains("tel")) {
+      this.root.classList.remove("tel");
+      this.largeur = -1;
+    }
     const L = Math.max(300, Math.round(largeur));
     if (L !== this.largeur && !this.enCours) {
       this.largeur = L;

@@ -70,6 +70,8 @@ export class BarreRessources {
   private corps = document.createElement("div");
   private vue: Stock | null = null;
   private last = "";
+  /** Interface téléphone : colonne transparente sur le bord gauche (proposition C, Thomas 2026-12-17). */
+  private tel = false;
   ouvert = false;
 
   constructor(private horloge: Horloge, private etat: () => EtatEco) {
@@ -142,7 +144,16 @@ export class BarreRessources {
       .eco .gr .tip b{font-weight:normal}
       .eco .cp>.rg{flex:1 1 0;min-height:44px;max-height:76px}
       .eco .bas{display:flex;gap:18px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
-      .eco .leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}`;
+      .eco .leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+      .res.tel{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;transform:none!important}
+      .res.tel button,.res.tel .apart{flex-direction:row;justify-content:flex-start;align-items:center;gap:6px;height:var(--lh);width:auto;min-width:66px;padding:0 10px 0 13px;background:rgba(14,12,24,.42);border-color:rgba(255,214,120,.16)}
+      .res.tel canvas{width:calc(var(--lh) - 6px)!important;height:calc(var(--lh) - 6px)!important;flex:none}
+      .res.tel .nb,.res.tel .apart .nb{font:600 16px Georgia,serif;min-height:0}
+      .res.tel .jg{position:absolute;left:7px;bottom:5px;width:calc(var(--lh) - 10px);height:4px;border:0;transform-origin:0 100%;transform:rotate(-90deg)}
+      .res.tel .sep,.res.tel button.non{display:none}
+      .res.tel button.bas{background:rgba(80,14,14,.78);border-color:rgba(255,106,80,.8);box-shadow:0 0 10px rgba(255,90,70,.45)}
+      .res.tel button.bas .nb{color:#ff8a70}
+      .res.tel button.bas .jg div{background:#e2483a}`;
     document.head.appendChild(css);
     this.root.className = "res";
     for (const k of STOCKS) {
@@ -212,7 +223,39 @@ export class BarreRessources {
     s.width = `${lw / k}px`;
     s.marginLeft = "0";
     s.bottom = `${window.innerHeight - (ry + rh) + 10}px`;
+    s.top = "auto";
     s.transform = `scale(${k})`;
+    this.modeTel(false);
+    this.placerEco(rx, ry, rw, rh);
+  }
+
+  private modeTel(on: boolean): void {
+    if (on === this.tel) return;
+    this.tel = on;
+    this.root.classList.toggle("tel", on);
+    this.last = "";
+    this.maj();
+  }
+
+  /**
+   * Interface téléphone : l'or, les habitants et les seules ressources débloquées en colonne, en haut à gauche ;
+   * hauteur des lignes selon la place (de top jusqu'à bas, pixels d'écran).
+   */
+  placeTel(left: number, top: number, bas: number, rx: number, ry: number, rw: number, rh: number, lmin: number, lmax: number): void {
+    this.modeTel(true);
+    const n = Array.from(this.root.querySelectorAll("button")).filter((b) => !b.classList.contains("non")).length;
+    const lh = Math.max(lmin, Math.min(lmax, Math.floor((bas - top - 4 * (n - 1)) / Math.max(1, n))));
+    const s = this.root.style;
+    s.setProperty("--lh", `${lh}px`);
+    s.left = `${left}px`;
+    s.top = `${top}px`;
+    s.right = s.bottom = "auto";
+    s.width = "auto";
+    s.transform = "none";
+    this.placerEco(rx, ry, rw, rh);
+  }
+
+  private placerEco(rx: number, ry: number, rw: number, rh: number): void {
     if (this.ouvert) {
       const e = this.eco.style;
       const w = Math.min(rw - 30, 680), hh = Math.min(rh - 30, 620);
@@ -235,7 +278,10 @@ export class BarreRessources {
       // réserve pleine : la case clignote avec son stock (Thomas, 2026-12-17)
       c.el.classList.toggle("plein", ok && !!c.fill && Number.isFinite(e.capacite[s]) && e.stocks[s] >= e.capacite[s] - 0.5);
       if (c.fill) c.fill.style.width = ok ? `${Math.min(100, (100 * e.stocks[s]) / e.capacite[s])}%` : "0";
-      c.nb.textContent = ok ? (c.fill ? `${v}/${fmt(e.capacite[s])}` : String(v)) : "";
+      c.nb.textContent = ok ? (c.fill && !this.tel ? `${v}/${fmt(e.capacite[s])}` : String(v)) : "";
+      // ressource en danger (elle s'épuise en moins de deux mois) : la ligne s'allume en rouge (interface téléphone)
+      const manque = e.consommation[s] - e.production[s];
+      c.el.classList.toggle("bas", ok && !!c.fill && manque > 0 && e.stocks[s] < 2 * manque);
       c.el.title = `${tr(NOM_STOCK[s])} : ${v}`;
       const a = this.avant.get(s);
       if (a !== undefined && v < a && s !== "population") {

@@ -4,6 +4,8 @@
  * publique, le ruban d'outils de l'atelier.
  * Format paysage, canevas plafonné à une densité de 2 (leçon de Cave Roller, socle §6).
  */
+import { TELEPHONE } from "./data/interface";
+import { modeTelephone, zonesSures } from "./ui/ecran";
 import { dessinerFeu } from "./render/feu";
 import { Astuces } from "./ui/astuces";
 import { Cibles, PERIODE } from "./ui/cibles";
@@ -699,14 +701,30 @@ function draw(): void {
       ctx.fillRect(cam.rx, cam.ry, cam.rw, cam.rh);
     }
     // bandeau : tient en largeur (lune 168 + 2 boutons + temps 52 + frise 300 + roue, et les écarts)
-    const fs = Math.min(1.3, Math.max(0.5, (cam.rw - 20) / 980));
+    let fs = Math.min(1.3, Math.max(0.5, (cam.rw - 20) / 980));
+    // interface téléphone (proposition C, validée par Thomas le 2026-12-17) : une ligne fine en haut, les ressources en
+    // colonne à gauche, l'arbre et l'influence fine à droite, l'objectif d'une ligne en bas ; rien dans l'encoche
+    const tel = modeTelephone();
+    const zs = tel ? zonesSures() : { l: 0, r: 0, t: 0, b: 0 };
+    const mt = TELEPHONE.marge;
+    const hb = tel ? Math.round(Math.min(TELEPHONE.bande.max, Math.max(TELEPHONE.bande.min, window.innerHeight * TELEPHONE.bande.part))) : Math.round(62 * fs);
+    if (tel) fs = hb / 62;
+    const gT = cam.rx + zs.l + mt, dT = cam.rx + cam.rw - zs.r - mt;
+    const hautT = cam.ry + zs.t + mt + hb + TELEPHONE.ecart;
+    const basT = cam.ry + cam.rh - zs.b - mt;
     if (bandeau) {
-      bandeau.place(cam.rx, cam.ry, cam.rw, fs);
+      if (tel) bandeau.place(gT - 10, cam.ry + zs.t + mt - 10, dT - gT + 20, fs, TELEPHONE.texte);
+      else bandeau.place(cam.rx, cam.ry, cam.rw, fs);
       bandeau.draw(horloge.jour, map.nuit);
       bandeau.majPeur(jeu.peur);
       bandeau.majDefense(jeu.escouades.length);
     }
-    if (factions) {
+    if (factions && tel) {
+      const d = bandeau ? bandeau.placeCoteTel(dT, hautT, hb + 2) : hb + 2;
+      const top = hautT + d + 12;
+      factions.placeTel(dT, top, d, Math.min(window.innerHeight * TELEPHONE.influence, basT - top));
+      factions.maj(jeu.influence);
+    } else if (factions) {
       const haut = cam.ry + 10 + Math.round(62 * fs) + 14 + Math.round(22 * fs); // un peu plus bas (Thomas, 2026-12-16)
       const largeur = Math.round(100 * fs);
       const dh = bandeau ? bandeau.placeCote(cam.rx + cam.rw - 30 - largeur / 2, haut, fs) : 0;
@@ -727,10 +745,17 @@ function draw(): void {
       const kb = Math.min(1, fs);
       // l'objectif s'étire jusqu'à l'or : même écart (6) qu'entre l'or, la population et la nourriture (Thomas, 2026-12-17)
       const libre = (cam.rw - 20) / kb - ressources.largeurContenu() - 6;
-      const ow = objectif ? objectif.place(cam.rx, window.innerHeight - (cam.ry + cam.rh) + 10, kb, libre) + 6 * kb : 0;
-      astuces.place(cam.rx + 10, window.innerHeight - (cam.ry + cam.rh) + 10 + 80 * kb, kb);
+      if (tel) {
+        const bas = window.innerHeight - basT;
+        objectif?.placeTel(cam.rx + cam.rw / 2, bas, Math.min(TELEPHONE.objectif, cam.rw * 0.5));
+        astuces.place(gT + 92, bas + 40, 1);
+        ressources.placeTel(gT, hautT, basT - 40, cam.rx, cam.ry, cam.rw, cam.rh, TELEPHONE.ligne.min, TELEPHONE.ligne.max);
+      } else {
+        const ow = objectif ? objectif.place(cam.rx, window.innerHeight - (cam.ry + cam.rh) + 10, kb, libre) + 6 * kb : 0;
+        astuces.place(cam.rx + 10, window.innerHeight - (cam.ry + cam.rh) + 10 + 80 * kb, kb);
+        ressources.place(cam.rx, cam.ry, cam.rw, cam.rh, fs, ow);
+      }
       astuces.maj(horloge.enPause ? 0 : Math.min(0.25, dt), !!objectif?.bloque() || !!radial?.ouvert);
-      ressources.place(cam.rx, cam.ry, cam.rw, cam.rh, fs, ow);
       // objectifs successifs : on passe au suivant quand celui en cours est tenu ; le dernier fait gagner
       const eo = etatObjectifs();
       objectif?.maj(eo, jeu.objectif);

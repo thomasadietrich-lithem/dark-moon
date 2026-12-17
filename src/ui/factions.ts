@@ -58,7 +58,16 @@ export class WidgetFactions {
       @keyframes fP{50%{box-shadow:0 0 10px rgba(240,140,60,.75);border-color:rgba(240,150,80,.8)}}
       @keyframes fC{50%{box-shadow:0 0 14px rgba(255,50,40,.95);border-color:rgba(255,80,60,1)}}
       @keyframes fA{to{transform:scale(1.25)}}
-      .fac .em svg{width:20px;height:20px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}`;
+      .fac .em svg{width:20px;height:20px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+      .fac.tel{padding:0;gap:0}
+      .fac.tel h4{display:none}
+      .fac.tel .cols{gap:var(--eg)}
+      .fac.tel .col{width:var(--bw);gap:4px}
+      .fac.tel .bar{width:var(--bw);border-radius:3px}
+      .fac.tel .bar div{border-radius:2px}
+      .fac.tel .al{top:1px}
+      .fac.tel .al svg{width:12px;height:12px}
+      .fac.tel .em svg{width:13px;height:13px}`;
     document.head.appendChild(css);
     this.root.className = "fac";
     const titre = document.createElement("h4");
@@ -184,7 +193,24 @@ export class WidgetFactions {
     this.grand.classList.add("on");
   }
 
+  /**
+   * Interface téléphone (Thomas, 2026-12-17) : trois jauges fines qui tiennent exactement dans la largeur du bouton
+   * de l'arbre, juste dessous, collées au bord droit.
+   */
+  placeTel(droite: number, top: number, largeur: number, hauteur: number): void {
+    const bw = Math.max(5, Math.round(largeur * 0.2));
+    const s = this.root.style;
+    this.root.classList.add("tel");
+    s.setProperty("--bw", `${bw}px`);
+    s.setProperty("--eg", `${Math.floor((largeur - 3 * bw) / 2)}px`);
+    s.left = `${droite - largeur}px`;
+    s.top = `${top}px`;
+    s.width = `${largeur}px`;
+    s.height = `${Math.max(60, Math.round(hauteur))}px`;
+  }
+
   place(right: number, top: number, fs: number): void {
+    this.root.classList.remove("tel");
     const s = this.root.style;
     s.left = `${right - Math.round(100 * fs)}px`;
     s.top = `${top}px`;

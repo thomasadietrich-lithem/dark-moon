@@ -83,7 +83,8 @@ function lune(g: CanvasRenderingContext2D, x: number, y: number, r: number, phas
 }
 
 /** right, top : coin haut droit de la frise, en pixels d'écran. */
-export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: number, top: number, scale: number): void {
+/** kt : agrandit les lettres des mois (interface téléphone). */
+export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: number, top: number, scale: number, kt = 1): void {
   const w = 300 * scale;
   const x0 = right - w;
   const y0 = top;
@@ -108,7 +109,7 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
       g.strokeRect(xd(m * 30) + 0.5, by + 0.5, bw / 12 - 1, bh - 1);
     }
     g.fillStyle = m === mCur ? "#fff6dc" : "rgba(242,236,220,0.8)";
-    g.font = `${(m === mCur ? "bold " : "") + Math.round(10 * scale)}px Georgia, serif`;
+    g.font = `${(m === mCur ? "bold " : "") + Math.round(10 * scale * kt)}px Georgia, serif`;
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText(tr(MOIS[m]).charAt(0).toUpperCase(), xd(m * 30 + 15), by + bh / 2 + 0.5);
@@ -158,7 +159,7 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
  * Grande lune en haut à gauche, collée au cadre comme la frise : la phase du jour, son halo la nuit de pleine lune,
  * rouge pour la lune de sang, et le nombre de jours avant la prochaine pleine lune.
  */
-export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: number, left: number, top: number, scale: number): void {
+export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: number, left: number, top: number, scale: number, kt = 1): void {
   // v0.0.8 : même hauteur que la frise (62) et même ligne de haut ; le texte passe à droite de la lune
   const h = 62 * scale;
   const w = 140 * scale;
@@ -197,10 +198,10 @@ export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: 
   g.textAlign = "left";
   g.textBaseline = "middle";
   g.fillStyle = prochaineSang || (sang && nuit > 0.5) ? "#ff9a86" : "#f6eedc";
-  g.font = `${Math.round(13 * scale)}px Georgia, serif`;
+  g.font = `${Math.round(13 * scale * kt)}px Georgia, serif`;
   {
     const dispo = g.canvas.width / (g.getTransform().a || 1) - tx - 8 * scale;
-    let f = 13 * scale;
+    let f = 13 * scale * kt;
     while (f > 8 && g.measureText(titre).width > dispo) {
       f -= 0.5;
       g.font = `${f}px Georgia, serif`;
@@ -223,7 +224,7 @@ export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: 
     }
   };
   const date = `${tr("An")} ${anneeDu(jour) + 1} · ${jm} ${tr(MOIS[moisDu(jour)])}`;
-  ajuster(date, 11 * scale);
+  ajuster(date, 11 * scale * kt);
   g.fillText(date, tx, top + h * 0.34);
   g.restore();
 }

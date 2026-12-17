@@ -40,6 +40,8 @@ export class Bandeau {
   readonly temps: CommandesTemps;
   private last = "";
   private fs = 1;
+  /** Interface téléphone : textes de la lune et du calendrier un peu plus grands. */
+  private kt = 1;
   private peur = document.createElement("div");
   private peurFill = document.createElement("div");
   private peurVal = -1;
@@ -146,7 +148,11 @@ export class Bandeau {
       @keyframes dlt{0%{opacity:0;transform:translateY(6px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
       .tps{display:flex;flex-direction:column}
       .tps button{flex:1;font-family:Georgia,serif;color:#f2ecdc;background:none;border:0;cursor:pointer;padding:0}
-      .tps button+button{border-top:1px solid rgba(255,214,120,.25)}`;
+      .tps button+button{border-top:1px solid rgba(255,214,120,.25)}
+      .bdo.tel .peur{gap:8px;padding:0 10px}
+      .bdo.tel .peur .pb{height:8px}
+      .bdc.tel h4{display:none}
+      .bdc.tel button{background:rgba(14,12,24,.6)}`;
     document.head.appendChild(css);
     this.root.className = "bdo";
     this.lune.className = "wid lune";
@@ -222,12 +228,15 @@ export class Bandeau {
   }
 
   /** Place le bandeau en haut du cadre de la carte (pixels d'écran). */
-  place(rx: number, ry: number, rw: number, fs: number): void {
+  place(rx: number, ry: number, rw: number, fs: number, kt = 1): void {
     this.fs = fs;
+    this.kt = kt;
     this.temps.update(fs);
-    const key = `${rx}|${ry}|${rw}|${fs}`;
+    const key = `${rx}|${ry}|${rw}|${fs}|${kt}`;
     if (key === this.last) return;
     this.last = key;
+    // interface téléphone (proposition C, Thomas 2026-12-17) : la lune s'élargit pour garder une date lisible
+    this.root.classList.toggle("tel", kt !== 1);
     const h = Math.round(62 * fs);
     const gap = Math.round(6 * fs);
     const s = this.root.style;
@@ -242,7 +251,7 @@ export class Bandeau {
       b.style.width = `${h}px`;
     });
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    for (const [c, w] of [[this.lune, 140], [this.frise, 300]] as const) {
+    for (const [c, w] of [[this.lune, 140 * kt], [this.frise, 300]] as const) {
       c.style.width = `${Math.round(w * fs)}px`;
       c.style.height = `${h}px`;
       c.width = Math.round(w * fs * dpr);
@@ -253,6 +262,7 @@ export class Bandeau {
   /** Place Recherche et Défense (colonne de droite, au-dessus de l'influence) ; rend la hauteur occupée. */
   placeCote(centreX: number, top: number, fs: number): number {
     const d = Math.round(58 * fs); // plus grand (Thomas, 2026-12-16)
+    this.cote.classList.remove("tel");
     const s = this.cote.style;
     s.left = `${centreX - 60}px`;
     s.width = "120px";
@@ -261,6 +271,22 @@ export class Bandeau {
       b.style.width = b.style.height = `${d}px`;
     });
     return d + 34;
+  }
+
+  /**
+   * Interface téléphone : le bouton de l'arbre seul, sans titre, collé au bord droit (droite = son bord droit) et
+   * séparé de la ligne du haut par un espace (Thomas, 2026-12-17). Rend sa taille.
+   */
+  placeCoteTel(droite: number, top: number, d: number): number {
+    this.cote.classList.add("tel");
+    const s = this.cote.style;
+    s.left = `${droite - d}px`;
+    s.width = `${d}px`;
+    s.top = `${top}px`;
+    this.cote.querySelectorAll<HTMLElement>("button").forEach((b) => {
+      b.style.width = b.style.height = `${d}px`;
+    });
+    return d;
   }
 
   get grandOuvert(): boolean {
@@ -449,8 +475,8 @@ export class Bandeau {
   draw(jour: number, nuit: number): void {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     for (const [c, f] of [
-      [this.lune, (g: CanvasRenderingContext2D) => drawGrandeLune(g, jour, nuit, 0, 0, this.fs)],
-      [this.frise, (g: CanvasRenderingContext2D) => drawFrise(g, jour, 300 * this.fs, 0, this.fs)],
+      [this.lune, (g: CanvasRenderingContext2D) => drawGrandeLune(g, jour, nuit, 0, 0, this.fs, this.kt)],
+      [this.frise, (g: CanvasRenderingContext2D) => drawFrise(g, jour, 300 * this.fs, 0, this.fs, this.kt)],
     ] as const) {
       const g = c.getContext("2d")!;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
