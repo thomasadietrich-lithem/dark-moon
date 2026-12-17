@@ -261,14 +261,18 @@ export class FenetreEvenement {
       fac.classList.add("audessus");
     }
     r.style.paddingRight = `${droite}px`;
-    r.style.paddingLeft = "12px";
-    // la feuille tient entre le bandeau du haut et la barre des ressources, sans jamais les couvrir (Thomas, 2026-12-17)
+    // la feuille tient entre le bandeau du haut et la barre des ressources, sans jamais les couvrir (Thomas, 2026-12-17) ;
+    // sur téléphone les ressources forment une colonne à gauche : la feuille se met à sa droite
+    const res = document.querySelector<HTMLElement>(".res")?.getBoundingClientRect();
+    const enColonne = !!res && res.width > 0 && res.height > res.width;
+    const gauche = enColonne ? Math.max(12, res!.right + 12) : 12;
+    r.style.paddingLeft = `${gauche}px`;
     const haut = Math.max(12, (document.querySelector<HTMLElement>(".bdo")?.getBoundingClientRect().bottom ?? 0) + 10);
-    const bas = Math.max(12, window.innerHeight - (document.querySelector<HTMLElement>(".res")?.getBoundingClientRect().top ?? window.innerHeight) + 10);
+    const bas = enColonne || !res || res.width === 0 ? 12 : Math.max(12, window.innerHeight - res.top + 10);
     r.style.paddingTop = `${haut}px`;
     r.style.paddingBottom = `${bas}px`;
     r.style.boxSizing = "border-box";
-    const W = window.innerWidth - droite - 24, H = window.innerHeight - haut - bas;
+    const W = window.innerWidth - droite - gauche - 12, H = window.innerHeight - haut - bas;
     // sans gravure : pas de colonne vide ; petit écran : la gravure reste, en colonne étroite (Thomas, 2026-12-17 21 h 59)
     const img = !!L.querySelector(".side img");
     L.classList.toggle("etroit", !img);
