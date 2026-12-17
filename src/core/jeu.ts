@@ -58,6 +58,8 @@ export class Jeu {
   moisEnCours = 0;
   /** Âge atteint (I à V) ; fixe le nombre d'escouades. */
   age = 1;
+  /** La première bande ennemie est déjà venue. */
+  premiereAttaque = false;
   /** Rang des escouades, donné par la recherche Militaire (0 = Milice). */
   rangMilitaire = 0;
   /** Niveau du Moulin (arbre technologique) : +N nourriture par mois et par champ. */
@@ -104,6 +106,20 @@ export class Jeu {
   impot = 0;
 
   /** Production par mois de chaque ressource. */
+  /** Récoltes du mois case par case, pour les montrer sur la carte (Thomas, 2026-12-17). Le jeu les vide. */
+  recoltesCases: { tuile: number; batiment: string; stock: Stock; n: number }[] = [];
+  productionParCase(): { tuile: number; batiment: string; stock: Stock; n: number }[] {
+    const hiver = [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
+    const out: { tuile: number; batiment: string; stock: Stock; n: number }[] = [];
+    for (const [tuile, b] of this.batiments) {
+      if (!b.produit || b.niveau <= 0 || (hiver && b.id === "champs")) continue;
+      let n = Math.round(productionNiveau(b, b.niveau) * ((this.bataille.corruption[tuile] ?? 0) >= 50 ? 0.5 : 1));
+      if (b.id === "champs") n += this.moulin;
+      if (n > 0) out.push({ tuile, batiment: b.id, stock: b.produit, n });
+    }
+    return out;
+  }
+
   production(): Record<Stock, number> {
     const p = Object.fromEntries(STOCKS.map((k) => [k, 0])) as Record<Stock, number>;
     // hiver (décembre à février) : les champs de blé ne produisent rien (Thomas, 2026-12-16) ; élevage et pêche continuent
@@ -321,6 +337,7 @@ export class Jeu {
     if (mois > this.dernierMois) {
       for (let m = this.dernierMois; m < mois; m++) {
         this.moisEnCours = m;
+        this.recoltesCases.push(...this.productionParCase());
         this.unMois();
       }
       this.moisEnCours = mois;

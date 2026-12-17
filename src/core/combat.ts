@@ -15,7 +15,7 @@ export type Famille = "morts" | "betes" | "brigands" | "engeance";
 
 /** Escouades du joueur par rang (0 Milice, 1 Soldats, 2 Chevaliers). */
 export const STATS_RANG = [
-  { hommes: 6, pvHomme: 10, degats: 1.0, marche: 4 },
+  { hommes: 6, pvHomme: 14, degats: 1.0, marche: 4 }, // assez solide pour gagner la première attaque (Thomas, 2026-12-17)
   { hommes: 10, pvHomme: 14, degats: 1.4, marche: 3.5 },
   { hommes: 15, pvHomme: 20, degats: 2.0, marche: 3 },
 ];

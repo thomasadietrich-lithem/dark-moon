@@ -12,18 +12,20 @@ export interface Scenario {
   id: string; revision?: number; themes?: string[]; campagne: string; mission: number; titre: string; recit: string;
   objectifs: { id: string; texte: string; categorie?: string; difficulte?: number }[]; objectif_final: string;
   evenements_cles: { id: string; mois: number }[]; evenements: Evenement[]; carte: ElementCarte[];
+  /** Lieu de l'objectif final, sans picto sur la carte (Thomas, 2026-12-17). */
+  lieu_final?: { nom: string; x: number; y: number; note?: string };
   [cle: string]: unknown;
 }
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 2,
+ "revision": 3,
  "campagne": "La Lune Noire",
  "mission": 1,
  "titre": "Les premières terres",
  "recit": "Le duc Enguerrand t'a confié une citadelle, vingt bouches à nourrir et une lettre pour ton prédécesseur, messire Aymeric. Aymeric n'est plus là pour la lire.",
  "themes": [
-  "betes",
+  "morts",
   "clim"
  ],
  "objectifs": [
@@ -172,7 +174,7 @@ export const S01: Scenario = {
      },
      {
       "suite": [
-       "loupblanc",
+       "guetteur",
        5
       ]
      }
@@ -258,15 +260,15 @@ export const S01: Scenario = {
    ]
   },
   {
-   "id": "loupblanc",
-   "t": "Le loup blanc",
-   "th": "betes",
+   "id": "guetteur",
+   "t": "Le guetteur de la lisière",
+   "th": "morts",
    "ty": "C",
    "an": [
     1,
     3
    ],
-   "tx": "Il est assis à la lisière depuis trois soirs, comme un chien qui attend son maître. Les chiens de la ville ne quittent plus le chenil.",
+   "tx": "Un squelette se tient debout à la lisière depuis trois soirs, la mâchoire tournée vers la citadelle. Les chiens ne quittent plus le chenil.",
    "o": [
     [
      "Organiser une battue",
@@ -303,8 +305,8 @@ export const S01: Scenario = {
  "carte": [
   {
    "el": "base",
-   "x": 766,
-   "y": 640
+   "x": 451,
+   "y": 291
   },
   {
    "el": "obj",
@@ -330,7 +332,7 @@ export const S01: Scenario = {
    "el": "tour",
    "x": 1010,
    "y": 120,
-   "l": "e:loupblanc",
+   "l": "e:guetteur",
    "d": "bord"
   }
  ],
@@ -352,5 +354,10 @@ export const S01: Scenario = {
  "lieux": {
   "tour_du_nord": "la tour de Malbuisson"
  },
- "standard": "claude/STANDARD_ECRITURE.md"
+ "standard": "claude/STANDARD_ECRITURE.md",
+ "cimente": {
+  "version": 1,
+  "date": "2026-12-17",
+  "note": "Base déplacée par Thomas, 4 éléments gardés"
+ }
 };

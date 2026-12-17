@@ -549,4 +549,9 @@ export const EN: Record<string, string> = {
   "Lourd": "Heavy",
   "Impôts": "Taxes",
   "or par mois": "gold per month",
+  "Le guetteur de la lisière": "The watcher at the forest edge",
+  "Un squelette se tient debout à la lisière depuis trois soirs, la mâchoire tournée vers la citadelle. Les chiens ne quittent plus le chenil.": "A skeleton has stood at the forest edge for three evenings, its jaw turned toward the citadel. The dogs no longer leave the kennel.",
+  "Pour explorer plus loin, revendique d'abord une case voisine.": "To explore further, first claim a neighbouring region.",
+  "Base déplacée par Thomas, 4 éléments gardés": "Base moved by Thomas, 4 elements kept",
+  "Trop loin : explore d'abord une case voisine.": "Too far: explore a neighbouring tile first.",
 };

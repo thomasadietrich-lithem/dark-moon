@@ -2,7 +2,8 @@
  * Sauvegarde automatique de la partie dans le navigateur (Thomas, 2026-12-16 : « sauvegarde la partie entre chaque
  * mise à jour du jeu »). Les Map et Set sont écrits sous une forme marquée, puis relus tels quels.
  */
-const CLE = "darkmoon.partie.v1";
+// v2 : départ déplacé par le scénario cimenté (2026-12-17) ; les anciennes parties repartent de zéro
+const CLE = "darkmoon.partie.v2";
 
 function encoder(_k: string, v: unknown): unknown {
   if (v instanceof Map) return { __map: [...v] };

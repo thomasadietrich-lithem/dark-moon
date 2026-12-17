@@ -54,6 +54,27 @@ function porteur(g: Ctx, type: string, x: number, y: number, t: number, alpha = 
   sprite(g, `${type}_porteur${(k + 1) % NP}`, x, y, false, alpha * (ph - k), rot);
 }
 
+/**
+ * Le vrai étendard d'une bande cachée qui dépasse du brouillard (Thomas, 2026-12-17) : seulement le haut du porteur,
+ * au-dessus de `coupe` (en coordonnées de carte), avec une lueur rouge qui pulse derrière.
+ */
+export function etendardHorsBrume(g: Ctx, famille: string, x: number, y: number, t: number, graine: number, coupe: number): void {
+  const p = 0.5 + 0.5 * Math.sin(t * 2.1 + graine);
+  const cy = coupe - 10;
+  const r = 24 + 8 * p;
+  const lu = g.createRadialGradient(x + 4, cy, 0, x + 4, cy, r);
+  lu.addColorStop(0, `rgba(255,70,40,${(0.42 + 0.25 * p).toFixed(3)})`);
+  lu.addColorStop(1, "rgba(255,40,20,0)");
+  g.fillStyle = lu;
+  g.fillRect(x + 4 - r, cy - r, 2 * r, 2 * r);
+  g.save();
+  g.beginPath();
+  g.rect(x - 60, coupe - 200, 120, 200);
+  g.clip();
+  porteur(g, famille, x, y, t + graine);
+  g.restore();
+}
+
 /** Membres d'une bande selon ses crânes (rangées, comme les maquettes). */
 const RANGEES: Record<number, number[]> = { 1: [2, 2], 2: [3, 3], 3: [3, 3, 3], 4: [4, 4, 4], 5: [4, 5, 5, 4] };
 

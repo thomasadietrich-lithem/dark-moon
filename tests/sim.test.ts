@@ -161,3 +161,18 @@ test("étoiles de fin : 5 pour une victoire rapide et calme, au moins 1", async 
   assert.equal(etoilesFin(1000, 90), 1);
   assert.ok(etoilesFin(700, 35) < 5);
 });
+
+test("première attaque : l'escouade de base bat une bande d'un crâne, quel que soit le hasard", async () => {
+  const { Bataille, pvMaxEscouade } = await import("../src/core/combat");
+  for (let graine = 1; graine <= 30; graine++) {
+    const B = new Bataille();
+    B.rngEtat = graine * 7919;
+    const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 10), possede: (id: number) => id === 2, distance: () => 1, citadelle: 0 };
+    const b = B.ajouterBande("morts", 1, 2, 400);
+    b.repos = 9999;
+    const pv = pvMaxEscouade(0, 0);
+    const A = [{ id: 1, tuile: 2, pv, pvMax: pv, xp: 0 }];
+    for (let j = 401; j <= 460; j++) B.avance(j, A, 0, carte);
+    assert.ok(A[0].pv > 0 && !B.bandes.length, `graine ${graine} : l'escouade doit gagner (pv ${A[0].pv}, bandes ${B.bandes.length})`);
+  }
+});

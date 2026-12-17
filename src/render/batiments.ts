@@ -39,12 +39,35 @@ export function peintureCitadelle(tuile: number, citadelle: number, maisons: num
 }
 
 /** Dessine les groupes construits, en coordonnées de carte (sous le brouillard et la nuit). */
-export function dessinerBatiments(g: CanvasRenderingContext2D, noms: Iterable<string>): void {
+export function dessinerBatiments(g: CanvasRenderingContext2D, noms: Iterable<string>, jachere?: Set<string>, hiver = 0): void {
   for (const nom of noms) {
     const m = META.images[nom];
     const im = m && image(nom);
-    if (im) g.drawImage(im, m.x, m.y, m.w, m.h);
+    if (!im) continue;
+    g.drawImage(im, m.x, m.y, m.w, m.h);
+    // champs en jachère l'hiver (Thomas, 2026-12-17) : le blé disparaît, la terre reste brune et nue
+    if (hiver > 0.01 && jachere?.has(nom)) {
+      const f = versionJachere(nom, im);
+      g.globalAlpha = Math.min(1, hiver);
+      g.drawImage(f, m.x, m.y, m.w, m.h);
+      g.globalAlpha = 1;
+    }
   }
+}
+
+const JACHERE = new Map<string, HTMLCanvasElement>();
+function versionJachere(nom: string, im: HTMLImageElement): HTMLCanvasElement {
+  let c = JACHERE.get(nom);
+  if (!c) {
+    c = document.createElement("canvas");
+    c.width = im.naturalWidth;
+    c.height = im.naturalHeight;
+    const x = c.getContext("2d")!;
+    x.filter = "sepia(.6) saturate(.4) brightness(.78) contrast(.92)";
+    x.drawImage(im, 0, 0);
+    JACHERE.set(nom, c);
+  }
+  return c;
 }
 
 const RAYON: Record<string, number> = { torche: 4.5, brasero: 6.5, four: 8, lanterne: 3, feu: 5, braise: 4 };

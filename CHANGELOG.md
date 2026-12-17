@@ -1,5 +1,18 @@
 # Journal des versions
 
+## 0.0.35 — 2026-12-17
+
+- Exploration : toute case qui touche une case déjà explorée (par la terre ou un pont), possédée ou non.
+- Les troupes ne passent plus par les cases non explorées.
+- Chaque case qui produit montre sa récolte du mois (picto et +N).
+- Champs en jachère l'hiver.
+- Zone de sélection d'une escouade ronde.
+- Première attaque plus petite : l'escouade de base la gagne.
+- Jauge d'influence presque transparente sous 40 %.
+- Le vrai étendard ennemi dépasse du brouillard, avec une lueur rouge.
+- Scénario 1 cimenté (guetteur squelette, base déplacée, tour de Malbuisson) ; nouvelle sauvegarde.
+- Pictos de l'arbre : âges de la colonie et lignes d'économie.
+
 ## 0.0.34 — 2026-12-17
 
 - Fin de partie : 1 à 5 étoiles (argent sous 3, or à partir de 3), selon la Peur (−1 par palier 30/50/70) et le temps (−1 par demi-année après 18 mois).

@@ -75,6 +75,10 @@ export class AnimatedMap {
   annexion = new Map<number, number>();
   /** Groupes de bâtiments peints à dessiner (noms d'images, posés par le jeu). */
   peintures: string[] = [];
+  /** Point de départ imposé par le scénario (coordonnées de carte), avant l'initialisation. */
+  departImpose: [number, number] | null = null;
+  /** Images des champs de blé : en jachère l'hiver. */
+  jachere = new Set<string>();
   /** Prospection en cours : bulles sur les cases qui portent cette ressource, jusqu'à `fin` (secondes). */
   /** Expéditions en cours (une loupe qui flâne) et gains qui montent de la citadelle à leur retour. */
   expeditions: { ressource: string; t0: number; cibles: number[] }[] = [];
@@ -236,6 +240,9 @@ export class AnimatedMap {
       const dessus = [...this.neighbors[c0.id]].map((j) => this.fiches[j]).filter((f) => ok(f) && f.y < c0.y);
       const cand = dessus.length ? dessus : this.fiches.filter(ok);
       if (cand.length) this.citadelle = cand.reduce((a, f) => (Math.hypot(f.x - c0.x, f.y - c0.y) < Math.hypot(a.x - c0.x, a.y - c0.y) ? f : a)).id;
+      // base posée à la main dans le scénario (Thomas l'a déplacée dans l'atelier, 2026-12-17) : elle prime
+      const imposee = this.departImpose ? this.regionAt(this.departImpose[0], this.departImpose[1]) : null;
+      if (imposee !== null) this.citadelle = imposee;
       const c = this.fiches[this.citadelle];
       const pres = (j: number) => Math.hypot(this.fiches[j].x - c.x, this.fiches[j].y - c.y);
       const nb = [...this.relies[this.citadelle]].sort((a, b) => pres(a) - pres(b));
@@ -263,13 +270,14 @@ export class AnimatedMap {
    * 4 unités : l'eau est interdite sauf près d'un pont ; un bruit doux sur le coût fait serpenter le chemin.
    */
   chemin(x0: number, y0: number, x1: number, y1: number, a: number, b: number, libre = false): { pts: [number, number][]; cum: number[] } {
-    const key = `${Math.round(x0)},${Math.round(y0)},${Math.round(x1)},${Math.round(y1)}`;
+    const key = `${Math.round(x0)},${Math.round(y0)},${Math.round(x1)},${Math.round(y1)},${this.hidden.size}`;
     const deja = this.chemins.get(key);
     if (deja) return deja;
     const S = 4, GW = Math.ceil(MW / S), GH = Math.ceil(MH / S);
     const pont = (x: number, y: number) => __PONTS__.some(([px, py]) => (px - x) ** 2 + (py - y) ** 2 < 15 * 15);
     const ok = new Uint8Array(GW * GH);
-    const regionOk = (r: number) => libre || r === a + 1 || r === b + 1;
+    // jamais à travers une case non explorée (Thomas, 2026-12-17)
+    const regionOk = (r: number) => !this.hidden.has(r - 1) && (libre || r === a + 1 || r === b + 1);
     for (let gy = 0; gy < GH; gy++) {
       for (let gx = 0; gx < GW; gx++) {
         const x = Math.min(MW - 1, gx * S + 2), y = Math.min(MH - 1, gy * S + 2);
@@ -277,7 +285,7 @@ export class AnimatedMap {
         const r = this.ids[i];
         // marge d'une case autour de l'eau, pour que le lissage ne coupe pas les berges
         const mouille = this.surEau(x, y) || this.surEau(x + 5, y) || this.surEau(x - 5, y) || this.surEau(x, y + 5) || this.surEau(x, y - 5);
-        ok[gy * GW + gx] = r && (regionOk(r) || pont(x, y)) && (!mouille || pont(x, y)) ? 1 : 0;
+        ok[gy * GW + gx] = r && !this.hidden.has(r - 1) && (regionOk(r) || pont(x, y)) && (!mouille || pont(x, y)) ? 1 : 0;
       }
     }
     const h = (gx: number, gy: number) => {
@@ -542,9 +550,8 @@ export class AnimatedMap {
   explorable(id: number): boolean {
     if (!this.hidden.has(id)) return false;
     if (this.hidden.size === this.fiches.length) return true;
-    // frontière terrestre commune avec le territoire possédé (Thomas, 2026-12-16 soir), ou un pont
-    const possede = [...this.statuts.values()].some((s) => s === "possede");
-    return [...(this.relies[id] ?? [])].some((j) => (possede ? this.statuts.get(j) === "possede" : !this.hidden.has(j)));
+    // frontière terrestre commune (ou un pont) avec une case déjà explorée, possédée ou non (Thomas, 2026-12-17)
+    return [...(this.relies[id] ?? [])].some((j) => !this.hidden.has(j));
   }
 
   private refreshFog(): void {
@@ -819,7 +826,7 @@ export class AnimatedMap {
     g.save();
     g.translate(gx, gy);
     this.drawGround(g);
-    dessinerBatiments(g, this.peintures);
+    dessinerBatiments(g, this.peintures, this.jachere, this.poids.hiver);
 
     // eau : reflets qui scintillent (presque pas sur la glace) ; argentés la nuit de pleine lune
     g.fillStyle = n > 0.3 ? "rgb(226,232,255)" : "rgb(200,220,255)";

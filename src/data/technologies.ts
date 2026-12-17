@@ -48,17 +48,17 @@ export interface Techno {
 
 export const LIGNES: Ligne[] = [
   // Société : les passages d'âge
-  { id: "age", nom: "Âges de la colonie", picto: "citadelle", onglet: "societe", groupe: "Société", ages: [1, 2, 3, 4, 5], effets: ["La colonie est fondée autour de sa citadelle.", "Le bourg : ouvre les briques et une 2e escouade.", "La ville : ouvre la pierre et une 3e escouade.", "La cité : ouvre le fer.", "La capitale."] },
+  { id: "age", nom: "Âges de la colonie", picto: "t_age1", pictos: ["t_age1", "t_age2", "t_age3", "t_age4", "t_age5"], onglet: "societe", groupe: "Société", ages: [1, 2, 3, 4, 5], effets: ["La colonie est fondée autour de sa citadelle.", "Le bourg : ouvre les briques et une 2e escouade.", "La ville : ouvre la pierre et une 3e escouade.", "La cité : ouvre le fer.", "La capitale."] },
   // Économie : nourriture
-  { id: "champs", nom: "Champs de blé", picto: "nourriture", onglet: "economie", groupe: "Nourriture", ages: [1, 3, 5], effets: ["Champs I sur les prés.", "Champs II.", "Champs III."] },
-  { id: "moulin", nom: "Moulin", picto: "nourriture", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 4], effets: ["+1 nourriture par mois et par champ.", "+2 nourriture par mois et par champ."] },
-  { id: "elevage", nom: "Élevage", picto: "elevage", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 3, 5], effets: ["Élevage I sur les pâturages.", "Élevage II.", "Élevage III."] },
-  { id: "peche", nom: "Pêche", picto: "peche", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 4, 5], effets: ["Pêcheurs I sur les lacs.", "Pêcheurs II.", "Pêcheurs III."] },
+  { id: "champs", nom: "Champs de blé", picto: "t_champs", onglet: "economie", groupe: "Nourriture", ages: [1, 3, 5], effets: ["Champs I sur les prés.", "Champs II.", "Champs III."] },
+  { id: "moulin", nom: "Moulin", picto: "t_moulin", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 4], effets: ["+1 nourriture par mois et par champ.", "+2 nourriture par mois et par champ."] },
+  { id: "elevage", nom: "Élevage", picto: "t_elevage", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 3, 5], effets: ["Élevage I sur les pâturages.", "Élevage II.", "Élevage III."] },
+  { id: "peche", nom: "Pêche", picto: "t_peche", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 4, 5], effets: ["Pêcheurs I sur les lacs.", "Pêcheurs II.", "Pêcheurs III."] },
   // Économie : matériaux
-  { id: "bucheron", nom: "Bûcheronnage", picto: "bois", onglet: "economie", groupe: "Matériaux", ages: [1, 3, 5], effets: ["Scierie I dans les bois.", "Scierie II.", "Scierie III."] },
-  { id: "argiliere", nom: "Argilière", picto: "argile", onglet: "economie", groupe: "Matériaux", parent: "bucheron", ages: [2, 3, 5], effets: ["Briqueterie I sur l'argile.", "Briqueterie II.", "Briqueterie III."], matiere: "argile" },
-  { id: "taille", nom: "Taille de pierre", picto: "pierre", onglet: "economie", groupe: "Matériaux", parent: "argiliere", ages: [3, 4, 5], effets: ["Carrière I sur les plateaux.", "Carrière II.", "Carrière III."], matiere: "pierre" },
-  { id: "mine", nom: "Mine", picto: "fer", onglet: "economie", groupe: "Matériaux", parent: "taille", ages: [4, 5, 5], effets: ["Mine I sur les filons.", "Mine II.", "Mine III."], matiere: "fer" },
+  { id: "bucheron", nom: "Bûcheronnage", picto: "t_bucheron", onglet: "economie", groupe: "Matériaux", ages: [1, 3, 5], effets: ["Scierie I dans les bois.", "Scierie II.", "Scierie III."] },
+  { id: "argiliere", nom: "Argilière", picto: "t_argiliere", onglet: "economie", groupe: "Matériaux", parent: "bucheron", ages: [2, 3, 5], effets: ["Briqueterie I sur l'argile.", "Briqueterie II.", "Briqueterie III."], matiere: "argile" },
+  { id: "taille", nom: "Taille de pierre", picto: "t_taille", onglet: "economie", groupe: "Matériaux", parent: "argiliere", ages: [3, 4, 5], effets: ["Carrière I sur les plateaux.", "Carrière II.", "Carrière III."], matiere: "pierre" },
+  { id: "mine", nom: "Mine", picto: "t_mine", onglet: "economie", groupe: "Matériaux", parent: "taille", ages: [4, 5, 5], effets: ["Mine I sur les filons.", "Mine II.", "Mine III."], matiere: "fer" },
   // Militaire : troupes, armes, lumière, fortifications
   { id: "troupes", nom: "Troupes", picto: "epees", onglet: "militaire", groupe: "Escouades", pictos: ["milice", "soldats", "chevaliers"], noms: ["Milice", "Soldats", "Chevaliers"], ages: [1, 2, 3], effets: ["La Milice : escouades de 6 hommes à fourches.", "Les Soldats : 10 hommes, lances et boucliers.", "Les Chevaliers : 15 hommes, piques et écus."], matiere: "bois" },
   { id: "armes", nom: "Armes", picto: "fer", onglet: "militaire", groupe: "Escouades", parent: "troupes", pictos: ["armes1", "armes2", "armes3"], ages: [2, 3, 4], effets: ["Fers de lance : dégâts ×1,15.", "Épées : dégâts ×1,3.", "Acier trempé : dégâts ×1,5."], matiere: "fer" },

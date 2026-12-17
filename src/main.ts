@@ -30,7 +30,7 @@ import { WidgetObjectif } from "./ui/objectif";
 import { AlerteFamine } from "./ui/alerte";
 import { ecrire, lire } from "./core/sauvegarde";
 import { Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille } from "./core/combat";
-import { chiffre, cranesSous, dessinerBande, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
+import { chiffre, cranesSous, dessinerBande, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
@@ -55,6 +55,11 @@ const startedAt = performance.now();
 if (navigator.language && !navigator.language.startsWith("fr")) setLang("en");
 
 const map = new AnimatedMap();
+{
+  // base du scénario 1 (carte de l'atelier en 1600 × 900, ×0,8 pour la carte du jeu)
+  const b = S01.carte.find((e) => e.el === "base");
+  if (b) map.departImpose = [b.x * 0.8, b.y * 0.8];
+}
 const horloge = new Horloge();
 let bandeau: Bandeau | null = null;
 let arbre: ArbreTechno | null = null;
@@ -75,7 +80,7 @@ const ambiance = new Ambiance();
 /** Escouade au repos : ressource ramassée par jour (chiffre d'exemple, environ 7 par mois). */
 const RECOLTE_JOUR = 0.25;
 /** « +1 » qui flottent au-dessus des escouades qui ramassent. */
-const recoltes: { tuile: number; id: number; stock: Stock; t: number }[] = [];
+const recoltes: { tuile: number; id?: number; picto: string; n: number; t: number }[] = [];
 
 function pictoChantier(id: number): string {
   const c = jeu.chantierSur(id);
@@ -171,6 +176,27 @@ function positions(): Map<number, { x: number; y: number; vers?: [number, number
 }
 
 /** Escouade sous le doigt (coordonnées de carte), la plus au sud d'abord. */
+/** Petit message en bas de l'écran, qui s'efface seul. */
+let toastEl: HTMLDivElement | null = null;
+let toastFin = 0;
+function toast(texte: string): void {
+  if (!toastEl) {
+    toastEl = document.createElement("div");
+    Object.assign(toastEl.style, {
+      position: "fixed", left: "50%", bottom: "96px", transform: "translateX(-50%)", zIndex: "35", pointerEvents: "none",
+      padding: "8px 16px", borderRadius: "8px", background: "rgba(14,12,24,.9)", border: "1px solid rgba(255,214,120,.45)",
+      color: "#f2ecdc", font: "15px Georgia, serif", transition: "opacity .4s", opacity: "0", maxWidth: "80vw", textAlign: "center",
+    });
+    document.body.appendChild(toastEl);
+  }
+  toastEl.textContent = texte;
+  toastEl.style.opacity = "1";
+  const fin = (toastFin = performance.now() + 2600);
+  setTimeout(() => {
+    if (toastEl && toastFin === fin) toastEl.style.opacity = "0";
+  }, 2600);
+}
+
 function escouadeA(mx: number, my: number): Escouade | null {
   const pos = positions();
   const r = rangDe(jeu.rangMilitaire);
@@ -180,8 +206,11 @@ function escouadeA(mx: number, my: number): Escouade | null {
     const p = pos.get(e.id);
     if (!p) continue;
     const b = boiteEscouade(r, p.x, p.y);
-    const pad = 6 / cam.k;
-    if (mx >= b.x0 - pad && mx <= b.x1 + pad && my >= b.y0 - pad && my <= b.y1 + pad && p.y > by) {
+    // zone de toucher ronde (ellipse autour de l'escouade), pas un rectangle (Thomas, 2026-12-17)
+    const pad = 8 / cam.k;
+    const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+    const rx = (b.x1 - b.x0) / 2 + pad, ry = (b.y1 - b.y0) / 2 + pad;
+    if (((mx - cx) / rx) ** 2 + ((my - cy) / ry) ** 2 <= 1 && p.y > by) {
       best = e;
       by = p.y;
     }
@@ -291,6 +320,11 @@ function jeuTap(mx: number, my: number): void {
   }
   if (id === null) return map.select(null);
   // toucher à nouveau la case choisie, le vide ou une case lointaine : rien n'est sélectionné (Thomas, 2026-12-16)
+  if (map.hidden.has(id) && !map.explorable(id) && map.hidden.size < map.fiches.length) {
+    // on n'explore que depuis une case déjà explorée : le dire, sinon on croit que l'exploration est cassée (Thomas, 2026-12-17)
+    toast(tr("Trop loin : explore d'abord une case voisine."));
+    return map.select(null);
+  }
   if ((map.hidden.has(id) && !map.explorable(id)) || map.selected === id) return map.select(null);
   map.select(id);
   if (!radial || jeu.chantierSur(id)) return;
@@ -400,11 +434,13 @@ function draw(): void {
     // bâtiments peints : un groupe par case construite ; la citadelle suit ses deux niveaux (enceintes, maisons)
     const peintures: string[] = [];
     map.tuilesPeintes.clear();
+    map.jachere.clear();
     for (const [id, b] of jeu.batiments) {
       const nom = id === map.citadelle ? peintureCitadelle(id, jeu.base.citadelle ?? 1, jeu.base.maisons ?? 0) : b.niveau > 0 ? peintureCase(id, b.niveau) : null;
       if (nom) {
         peintures.push(nom);
         map.tuilesPeintes.add(id);
+        if (b.id === "champs") map.jachere.add(nom);
       }
     }
     map.peintures = peintures;
@@ -578,7 +614,9 @@ function apparition(famille: Famille): void {
   const tuile = caseApparition();
   if (tuile === null) return;
   const annee = Math.floor(horloge.jour / 360);
-  const cranes = 1 + annee + (jeu.bataille.hasard() < 0.35 ? 1 : 0);
+  // la première attaque de la partie est une petite bande : l'escouade de base doit la gagner (Thomas, 2026-12-17)
+  const cranes = jeu.premiereAttaque ? 1 + annee + (jeu.bataille.hasard() < 0.35 ? 1 : 0) : 1;
+  jeu.premiereAttaque = true;
   jeu.bataille.ajouterBande(famille, cranes, tuile, horloge.jour);
 }
 
@@ -640,6 +678,14 @@ function combats(): void {
   } else {
     jeu.citadellePv = Math.min(pvMax, jeu.citadellePv + 3 * dj);
   }
+  // récolte du mois : chaque case qui produit montre ce qu'elle ramasse, l'une après l'autre (Thomas, 2026-12-17)
+  if (jeu.recoltesCases.length) {
+    const t0 = performance.now() / 1000;
+    jeu.recoltesCases.splice(0).forEach((r, i) => {
+      const picto = Object.values(BATIMENT_RESSOURCE).find((x) => x.id === r.batiment)?.picto ?? PICTO_STOCK[r.stock];
+      recoltes.push({ tuile: r.tuile, picto, n: r.n, t: t0 + i * 0.18 + Math.random() * 0.15 });
+    });
+  }
   // escouade au repos sur une case : elle y ramasse doucement la ressource (Thomas, 2026-12-17)
   for (const e of jeu.escouades) {
     if (e.vers !== undefined || e.tuile === map.citadelle || B.combats.some((c) => c.tuile === e.tuile)) continue;
@@ -651,7 +697,7 @@ function combats(): void {
       const n = Math.floor(e.recolte);
       e.recolte -= n;
       jeu.stocks[stock] = Math.min(jeu.capacite(stock), jeu.stocks[stock] + n);
-      recoltes.push({ tuile: e.tuile, id: e.id, stock, t: performance.now() / 1000 });
+      recoltes.push({ tuile: e.tuile, id: e.id, picto: PICTO_STOCK[stock], n, t: performance.now() / 1000 });
     }
   }
   // défaites : citadelle tombée, Peur pleine, plus un habitant (Thomas, 2026-12-16)
@@ -863,7 +909,8 @@ function pastille(g: CanvasRenderingContext2D, x: number, y: number, r: number, 
 
 /** État mesuré pour les objectifs. */
 function etatObjectifs(): EtatObjectif {
-  const tour = S01.carte.find((e) => e.el === "tour");
+  // la tour de Malbuisson : un lieu final sans picto (scénario cimenté), sinon l'ancien élément « tour »
+  const tour = S01.lieu_final ? { el: "tour", x: S01.lieu_final.x, y: S01.lieu_final.y } : S01.carte.find((e) => e.el === "tour");
   const ct = tour ? caseElement(tour) : null;
   const possede = (id: number) => map.statuts.get(id) === "possede";
   return {
@@ -881,45 +928,6 @@ function etatObjectifs(): EtatObjectif {
 let habitantsAlpha = 1;
 
 /** Bandes, mêlées, chiffres de dégâts et fins de combat (coordonnées de carte). */
-/** Bannière d'une bande cachée qui dépasse du brouillard, avec une lueur rouge qui pulse (Thomas, 2026-12-17). */
-function banniereEnnemie(g: CanvasRenderingContext2D, x: number, y: number, t: number, id: number, px: number): void {
-  const k = Math.max(1, px * 0.8);
-  const bx = x + 6 * k, top = y - 58 * k, bas = y - 6 * k;
-  const p = 0.5 + 0.5 * Math.sin(t * 2.1 + id);
-  g.save();
-  const r = (26 + 8 * p) * k;
-  const lu = g.createRadialGradient(bx + 8 * k, top + 10 * k, 0, bx + 8 * k, top + 10 * k, r);
-  lu.addColorStop(0, `rgba(255,70,40,${(0.45 + 0.25 * p).toFixed(3)})`);
-  lu.addColorStop(1, "rgba(255,40,20,0)");
-  g.fillStyle = lu;
-  g.fillRect(bx + 8 * k - r, top + 10 * k - r, 2 * r, 2 * r);
-  g.strokeStyle = "rgba(20,14,16,.95)";
-  g.lineWidth = 1.8 * k;
-  g.beginPath();
-  g.moveTo(bx, bas);
-  g.lineTo(bx, top);
-  g.stroke();
-  // étendard en lambeaux qui ondule
-  const o = Math.sin(t * 3 + id) * 2 * k;
-  g.beginPath();
-  g.moveTo(bx, top + 1 * k);
-  g.quadraticCurveTo(bx + 9 * k, top - 1 * k + o, bx + 18 * k, top + 2 * k + o);
-  g.lineTo(bx + 15 * k, top + 8 * k + o * 0.6);
-  g.lineTo(bx + 18 * k, top + 14 * k + o);
-  g.quadraticCurveTo(bx + 9 * k, top + 15 * k + o, bx, top + 18 * k);
-  g.closePath();
-  g.fillStyle = `rgb(${Math.round(120 + 40 * p)},18,22)`;
-  g.fill();
-  g.lineWidth = 1 * k;
-  g.strokeStyle = "rgba(255,120,90,.6)";
-  g.stroke();
-  // crâne pâle sur l'étendard
-  g.fillStyle = "rgba(236,220,200,.85)";
-  g.beginPath();
-  g.arc(bx + 8 * k, top + 8 * k + o * 0.5, 2.6 * k, 0, Math.PI * 2);
-  g.fill();
-  g.restore();
-}
 
 function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, couche: "sol" | "brume"): void {
   const B = jeu.bataille;
@@ -931,12 +939,13 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     for (let i = recoltes.length - 1; i >= 0; i--) if (now - recoltes[i].t > 2.2) recoltes.splice(i, 1);
     const pos = positions();
     for (const r of recoltes) {
-      const p = pos.get(r.id);
+      if (now < r.t || !vu(r.tuile)) continue;
+      const p = r.id !== undefined ? pos.get(r.id) : (() => { const f = map.fiches[r.tuile]; const c = map.terreProche(f.x, f.y + 6, r.tuile); return { x: c[0], y: c[1] + 10 }; })();
       if (!p) continue;
       const a = (now - r.t) / 2.2;
       const y = p.y - 34 - 16 * a;
       const al = a < 0.15 ? a / 0.15 : 1 - Math.max(0, (a - 0.6) / 0.4);
-      picto(g, PICTO_STOCK[r.stock], p.x - 7 * px, y, 9 * px, 0.9 * al);
+      picto(g, r.picto, p.x - 7 * px, y, 9 * px, 0.9 * al);
       g.save();
       g.globalAlpha = al;
       g.font = `${Math.round(11 * px)}px Georgia, serif`;
@@ -944,9 +953,9 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       g.textBaseline = "middle";
       g.lineWidth = 3 * px;
       g.strokeStyle = "rgba(10,8,16,.85)";
-      g.strokeText("+1", p.x + 3 * px, y);
+      g.strokeText(`+${r.n}`, p.x + 3 * px, y);
       g.fillStyle = "#cfe8a8";
-      g.fillText("+1", p.x + 3 * px, y);
+      g.fillText(`+${r.n}`, p.x + 3 * px, y);
       g.restore();
     }
   }
@@ -1040,7 +1049,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       g.filter = "brightness(0.12) blur(0.6px)";
       dessinerBande(g, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined, d.dir);
       g.restore();
-      banniereEnnemie(g, d.x, d.y, t, d.b.id, px);
+      etendardHorsBrume(g, d.b.famille, d.x, d.y, t, d.b.id, d.y - 18);
     }
     return;
   }
