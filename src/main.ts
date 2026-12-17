@@ -419,7 +419,9 @@ let lastT = performance.now() / 1000;
  * Résolution adaptative (Thomas, 2026-12-16 : chutes d'images) : si les images tardent, la carte est rendue
  * avec moins de pixels (jusqu'à 1 pixel par point), puis remonte quand tout redevient fluide.
  */
-let qualite = 0;
+// téléphones (écran dense et tactile) : on démarre à une densité de 1,6 et on monte si ça tient, plutôt que de partir de 2
+// et de descendre après des saccades (audit de fluidité, 2026-12-17)
+let qualite = typeof window !== "undefined" && (window.devicePixelRatio || 1) >= 2 && window.matchMedia?.("(pointer: coarse)").matches ? 1 : 0;
 let dernierPrix = 0;
 let moisInfluence = -1;
 let voileRoue = 0;

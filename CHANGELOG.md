@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.50 — 2026-12-17
+
+- Fluidité (audit du 17 décembre) : le brouillard vivant est recomposé 12 fois par seconde au lieu de chaque image.
+- Téléphones : la démo démarre à une densité de 1,6 et monte si tout reste fluide, au lieu de partir de 2.
+- Pictos en webp sans perte (identiques au pixel près) : la page passe de 9,98 à 9,27 Mo.
+
 ## 0.0.49 — 2026-12-17
 
 - Picto de la Peur : le crâne plein (S1), choisi par Thomas, remplace le Cri partout. Le haut du crâne est redessiné en un seul arc, sans la marche de pixels ; corrigé aussi sur les autres crânes de l'atelier.

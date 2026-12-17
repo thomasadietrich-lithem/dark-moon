@@ -24,6 +24,11 @@ export class FogFx {
   readonly lines = document.createElement("canvas");
   private reveals: Reveal[] = [];
   private hasFront = false;
+  /**
+   * Instant de la dernière recomposition du brouillard vivant. Il bouge lentement : le recomposer 12 fois par seconde
+   * et redessiner la même image entre-temps suffit à l'œil et gagne 5 à 6 ms par image (audit de fluidité, 2026-12-17).
+   */
+  private derniere = -1;
 
   constructor(private ids2: Uint8Array, noise2: Float32Array) {
     this.frame.width = MW;
@@ -47,6 +52,7 @@ export class FogFx {
   /** frontIds : identifiants (+1) des cases cachées voisines d'une case découverte. ids : régions en 1280 × 720. */
   refresh(frontIds: Set<number>, ids: Uint8Array): void {
     this.hasFront = frontIds.size > 0;
+    this.derniere = -1;
     // masque des voisines, adouci
     const m = new Float32Array(W2 * H2);
     for (let i = 0; i < W2 * H2; i++) m[i] = frontIds.has(this.ids2[i]) ? 1 : 0;
@@ -94,7 +100,10 @@ export class FogFx {
 
   /** Dessine le brouillard (déjà calé sur la carte) ; dt en secondes, t = temps. */
   draw(g: CanvasRenderingContext2D, layer: HTMLCanvasElement, t: number, dt: number, ox: number, oy: number, discret: boolean): void {
-    if (discret && this.hasFront) {
+    if (discret && this.hasFront && this.derniere >= 0 && t >= this.derniere && t - this.derniere < 1 / 12) {
+      g.drawImage(this.frame, ox, oy);
+    } else if (discret && this.hasFront) {
+      this.derniere = t;
       const tg = this.tmp.getContext("2d")!;
       tg.globalCompositeOperation = "source-over";
       tg.clearRect(0, 0, W2, H2);
