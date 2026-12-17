@@ -165,7 +165,8 @@ function positions(): Map<number, { x: number; y: number; vers?: [number, number
     }
     const [x1, y1] = placeSur(e.vers, 0);
     const p = Math.min(1, Math.max(0, (horloge.jour - e.depart) / (e.arrivee - e.depart)));
-    const q = p * p * (3 - 2 * p);
+    // part tout de suite, ralentit à l'arrivée
+    const q = 1 - (1 - p) * (1 - p);
     // le long d'un vrai chemin : par les ponts, jamais à travers l'eau
     const ch = map.chemin(x0, y0, x1, y1, e.tuile, e.vers);
     const [x, y] = map.pointSur(ch, q);
@@ -339,6 +340,9 @@ function jeuTap(mx: number, my: number): void {
 
 /** Fin des chantiers : découverte, prise d'une case, bâtiment construit. */
 function finirChantiers(): void {
+  // recherches : elles prennent du temps (Thomas, 2026-12-17)
+  if (arbre?.avancer(horloge.jour)) toast(tr("Recherche achevée."));
+  bandeau?.majRecherche(arbre?.progres(horloge.jour) ?? null);
   for (const c of jeu.avance(horloge.jour)) {
     if (c.type === "decouverte") map.setHidden(c.tuile, false);
     else if (c.type === "prise") map.setStatut(c.tuile, "possede");
@@ -603,6 +607,7 @@ const graphe = {
   },
   // toute case colonisée résiste à un siège, d'autant plus que son bâtiment est haut (Thomas, 2026-12-17)
   defenseMax: (id: number) => defenseCase(jeu.batiments.get(id)?.niveau ?? 0),
+  cachee: (id: number) => map.hidden.has(id),
 };
 
 /** Une case d'où surgit une bande : à 2 ou 3 cases du territoire, de préférence dans la brume. */
@@ -657,6 +662,9 @@ function combats(): void {
     if (escouadeChoisie !== null && morts.includes(escouadeChoisie)) escouadeChoisie = null;
   }
   // cases tombées à 100 : perdues pour le joueur (bâtiment compris), corrompues sur la carte
+  // purifiée sous 100 : la case n'est plus « corrompue » (elle reste à reprendre)
+  for (const [id, st] of map.statuts) if (st === "corrompu" && (B.corruption[id] ?? 0) < 100) map.setStatut(id, null);
+  if (B.surprises.splice(0).length) toast(tr("Attaque surprise ! L'ennemi sort de la brume et frappe le premier."));
   for (const id of B.tombees.splice(0)) {
     if (id === map.citadelle) continue;
     if (map.statuts.get(id) === "possede") {
@@ -1171,12 +1179,13 @@ interface Sauvegarde {
   statuts: Map<number, Statut>;
   batiments: Map<number, { picto: string; niveau: number }>;
   acquis: Set<string>;
+  recherche?: { id: string; debut: number; fin: number } | null;
 }
 
 /** Écrit la partie en cours (toutes les quelques secondes et quand la page se ferme). */
 function sauver(): void {
   if (phase !== "carte" || !map.ready || !centreAuDepart) return;
-  ecrire({ v: 1, jour: horloge.jour, jeu: { ...jeu }, cachees: map.hidden, statuts: map.statuts, batiments: map.batiments, acquis: arbre?.acquis ?? new Set() } as Sauvegarde);
+  ecrire({ v: 1, jour: horloge.jour, jeu: { ...jeu }, cachees: map.hidden, statuts: map.statuts, batiments: map.batiments, acquis: arbre?.acquis ?? new Set(), recherche: arbre?.enCours ?? null } as Sauvegarde);
 }
 
 /** Reprend la partie sauvegardée, s'il y en a une (après une mise à jour de la démo, Thomas 2026-12-16). */
@@ -1191,6 +1200,7 @@ function charger(): void {
     map.restaurer(s.cachees, s.statuts as never, s.batiments);
     // anciennes sauvegardes (arbre d'avant 0.0.22) : on repart des acquis de départ
     if (arbre) arbre.acquis = new Set([...s.acquis].some((x) => x === "charte") ? ACQUIS_DEPART : s.acquis);
+    if (arbre) arbre.enCours = s.recherche ?? null;
   } catch {
     nouvellePartie();
   }

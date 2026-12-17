@@ -55,6 +55,8 @@ export interface Bande {
    * citadelle = droit sur elle ; territoire = s'arrête à la première case possédée ; errance = rôde de case en case.
    */
   but?: "citadelle" | "territoire" | "errance";
+  /** Attaque surprise jusqu'à ce jour : la bande sort d'une case non explorée (Thomas, 2026-12-17). */
+  surprise?: number;
   /** Jour jusqu'auquel une bande errante reste sur sa case. */
   repos?: number;
   /** Corruption v3 : la bande corrompt la case où elle se tient (sinon elle rôde puis repart). */
@@ -85,7 +87,14 @@ export interface Combat {
   sortE: number;
   /** Nombre de groupes arrivés (escouades + bandes) : plus il y en a, plus la mêlée devient chaos. */
   groupes: number;
+  /** Attaque surprise : l'ennemi frappe le premier et plus fort jusqu'à ce jour. */
+  surprise?: number;
 }
+
+/** Attaque surprise (Thomas, 2026-12-17 : « une attaque qui vient d'une tuile qu'on n'a pas explorée … dispose de l'avantage »). */
+export const SURPRISE = { jours: 3, ennemi: 1.5, allie: 0.7 };
+/** Points de corruption retirés par jour par une escouade présente (100 → 0 en 25 jours). */
+export const PURIFICATION_JOUR = 4;
 
 export interface UniteAlliee { id: number; tuile: number; pv?: number; pvMax?: number; xp?: number; vers?: number }
 
@@ -121,6 +130,8 @@ export class Bataille {
   defenses: Record<number, number> = {};
   /** Cases qui viennent d'atteindre 100 (à retirer au joueur). */
   tombees: number[] = [];
+  /** Cases où une attaque surprise vient d'éclater (pour le message à l'écran). */
+  surprises: number[] = [];
 
   private rng(): Rng {
     return Rng.fromState(this.rngEtat);
@@ -172,7 +183,7 @@ export class Bataille {
     jour: number,
     allies: UniteAlliee[],
     rang: number,
-    carte: { voisins(id: number): number[]; possede(id: number): boolean; distance(a: number, b: number): number; citadelle: number; remparts?: number; defenseMax?: (id: number) => number },
+    carte: { voisins(id: number): number[]; possede(id: number): boolean; distance(a: number, b: number): number; citadelle: number; remparts?: number; defenseMax?: (id: number) => number; cachee?: (id: number) => boolean },
   ): number[] {
     const rng = this.rng();
     const morts: number[] = [];
@@ -193,6 +204,8 @@ export class Bataille {
       if (this.combatSur(b.tuile)) continue;
       if (b.vers !== undefined && b.arrivee !== undefined) {
         if (jour >= b.arrivee) {
+          // sortir de la brume (case non explorée) vers une case vue : attaque surprise
+          b.surprise = carte.cachee?.(b.tuile) && !carte.cachee(b.vers) ? jour + SURPRISE.jours : undefined;
           b.tuile = b.vers;
           b.vers = b.depart = b.arrivee = undefined;
           this.choisir(b, jour, rng);
@@ -271,11 +284,15 @@ export class Bataille {
       if (n >= m || !carte.possede(id)) delete this.defenses[id];
       else this.defenses[id] = n;
     }
+    // une escouade au repos sur une case souillée ou corrompue la purifie peu à peu (Thomas, 2026-12-17)
+    const gardees = new Set(allies.filter((e) => e.vers === undefined && (e.pv ?? 0) > 0 && !this.combatSur(e.tuile)).map((e) => e.tuile));
     for (const k of Object.keys(this.corruption)) {
       const id = Number(k);
       const v = this.corruption[id];
-      if (v >= 100 || sous.has(id) || !carte.possede(id)) continue;
-      const n = v - dj;
+      if (sous.has(id)) continue;
+      const garde = gardees.has(id);
+      if (!garde && (v >= 100 || !carte.possede(id))) continue;
+      const n = v - (garde ? PURIFICATION_JOUR : 1) * dj;
       if (n <= 0) delete this.corruption[id];
       else this.corruption[id] = n;
     }
@@ -287,10 +304,27 @@ export class Bataille {
       let c = this.combatSur(b.tuile);
       if (!c) {
         c = {
-          tuile: b.tuile, debut: jour, prochainA: jour + 0.3, prochainE: jour + 0.5,
+          tuile: b.tuile, debut: jour, prochainA: jour + 0.08, prochainE: jour + 0.2,
           sortA: 0.75 + rng.next() * 0.5, sortE: 0.75 + rng.next() * 0.5, groupes: 0,
         };
+        // surprise : la bande frappe la première
+        if ((b.surprise ?? -1) > jour) {
+          c.surprise = b.surprise;
+          c.prochainE = jour + 0.05;
+          this.surprises.push(c.tuile);
+        }
         this.combats.push(c);
+      }
+    }
+    // le bruit du combat attire les bandes des cases voisines (Thomas, 2026-12-17)
+    for (const c of this.combats) {
+      const autour = new Set(carte.voisins(c.tuile));
+      for (const b of this.bandes) {
+        if (b.vers !== undefined || b.tuile === c.tuile || !autour.has(b.tuile) || this.combatSur(b.tuile)) continue;
+        b.vers = c.tuile;
+        b.depart = jour;
+        b.arrivee = jour + STATS_FAMILLE[b.famille].marche * 0.5;
+        b.but = "territoire";
       }
     }
     for (const c of this.combats) {
@@ -306,7 +340,7 @@ export class Bataille {
         const de = rng.int(1, 6);
         const dpj = A.reduce((s, e) => s + hommesDebout(e.pv!, sR.pvHomme) * sR.degats * GRADES[gradeDe(e.xp ?? 0)].degats, 0);
         const pas = 0.6 + rng.next() * 0.4;
-        const deg = dpj * pas * (de / 3.5) * c.sortA;
+        const deg = dpj * pas * (de / 3.5) * c.sortA * ((c.surprise ?? -1) > jour ? SURPRISE.allie : 1);
         this.repartir(E, deg);
         this.coups.push({ tuile: c.tuile, camp: "ennemi", degats: Math.round(deg), six: de === 6, jour: c.prochainA });
         c.prochainA += pas;
@@ -317,7 +351,7 @@ export class Bataille {
         const mult = multAnnee(jour);
         const dpj = E.reduce((s, b) => s + hommesDebout(b.pv, STATS_FAMILLE[b.famille].pvMembre * mult) * STATS_FAMILLE[b.famille].degats * mult, 0);
         const pas = 0.6 + rng.next() * 0.4;
-        const deg = dpj * pas * (de / 3.5) * c.sortE * defense;
+        const deg = dpj * pas * (de / 3.5) * c.sortE * defense * ((c.surprise ?? -1) > jour ? SURPRISE.ennemi : 1);
         this.repartirA(A, deg);
         this.coups.push({ tuile: c.tuile, camp: "allie", degats: Math.round(deg), six: de === 6, jour: c.prochainE });
         c.prochainE += pas;

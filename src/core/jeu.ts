@@ -87,7 +87,7 @@ export class Jeu {
     // changement d'avis en marche (Thomas, 2026-12-16) : l'escouade repart tout de suite d'où elle est
     e.vers = vers;
     e.depart = jour;
-    e.arrivee = jour + Math.max(2, Math.round(distance / MARCHE_PAR_JOUR));
+    e.arrivee = jour + Math.max(1.2, distance / MARCHE_PAR_JOUR);
     return true;
   }
 

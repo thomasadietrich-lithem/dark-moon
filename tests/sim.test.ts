@@ -170,9 +170,28 @@ test("première attaque : l'escouade de base bat une bande d'un crâne, quel que
     const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 10), possede: (id: number) => id === 2, distance: () => 1, citadelle: 0 };
     const b = B.ajouterBande("morts", 1, 2, 400);
     b.repos = 9999;
+    b.surprise = 400 + 3; // même par surprise (3 jours d'avantage) (elle sort de la brume), la première attaque reste gagnable
     const pv = pvMaxEscouade(0, 0);
     const A = [{ id: 1, tuile: 2, pv, pvMax: pv, xp: 0 }];
     for (let j = 401; j <= 460; j++) B.avance(j, A, 0, carte);
     assert.ok(A[0].pv > 0 && !B.bandes.length, `graine ${graine} : l'escouade doit gagner (pv ${A[0].pv}, bandes ${B.bandes.length})`);
   }
+});
+
+test("une escouade présente purifie une case corrompue, et le bruit attire les bandes voisines", async () => {
+  const { Bataille, pvMaxEscouade } = await import("../src/core/combat");
+  const B = new Bataille();
+  const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 10), possede: () => false, distance: () => 1, citadelle: 0 };
+  B.corruption[5] = 100;
+  const pv = pvMaxEscouade(0, 0);
+  const A = [{ id: 1, tuile: 5, pv, pvMax: pv, xp: 0 }];
+  for (let j = 401; j <= 411; j++) B.avance(j, A, 0, carte);
+  assert.ok((B.corruption[5] ?? 0) < 100 - 30, `corruption ${B.corruption[5]}`);
+  // combat sur la case 5 : une bande au repos en 6 accourt
+  const b1 = B.ajouterBande("morts", 1, 5, 412);
+  b1.repos = 9999;
+  const b2 = B.ajouterBande("morts", 1, 6, 412);
+  b2.repos = 9999;
+  B.avance(412.5, A, 0, carte);
+  assert.equal(b2.vers, 5);
 });

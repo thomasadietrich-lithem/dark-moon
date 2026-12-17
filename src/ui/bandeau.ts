@@ -47,6 +47,17 @@ export class Bandeau {
   private pips: HTMLElement[] = [];
   private cote = document.createElement("div");
   private svgPeur = SVG.cri;
+  private boutonArbre: HTMLElement | null = null;
+  private rechercheVal = -2;
+  /** Recherche en cours : un anneau bleu se remplit autour du bouton de l'arbre. */
+  majRecherche(p: number | null): void {
+    const v = p === null ? -1 : Math.round(p * 100);
+    if (v === this.rechercheVal || !this.boutonArbre) return;
+    this.rechercheVal = v;
+    this.boutonArbre.style.boxShadow = "";
+    this.boutonArbre.classList.toggle("rch", v >= 0);
+    this.boutonArbre.style.setProperty("--rch", `${Math.max(0, v)}%`);
+  }
   /** Ce qui fait monter la Peur : menaces en ce moment et causes des 12 derniers mois (fourni par le jeu). */
   causesPeur?: () => { menaces: string[]; causes: { cause: string; v: number }[] };
 
@@ -70,6 +81,8 @@ export class Bandeau {
       .bdc button{position:relative;box-sizing:border-box;background:transparent;border:1px solid rgba(255,214,120,.5);border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 0 6px rgba(0,0,0,.25);padding:0;cursor:pointer;color:#f2ecdc;display:flex;align-items:center;justify-content:center}
       .bdc button svg{width:68%;height:68%;flex:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.95))}
       @media (hover:hover){.bdc button:hover svg{color:#ffd678}}
+      .bdc .ar{position:relative}
+      .bdc .ar.rch::after{content:'';position:absolute;inset:-4px;border-radius:inherit;padding:3px;background:conic-gradient(#8fd0ff var(--rch),rgba(143,208,255,.15) 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
       .bdc .bq .pips{position:absolute;left:0;right:0;bottom:-8px;display:flex;justify-content:center;gap:3px}
       .bdc .bq .pips i{width:5px;height:5px;border-radius:50%;background:rgba(242,236,220,.35);box-shadow:0 1px 2px #000}
       .bdc .bq .pips i.on{background:#ffd678}
@@ -164,6 +177,8 @@ export class Bandeau {
     this.cote.className = "bdc";
     const ar = bouton(SVG.arbre, "Arbre technologique", actions.arbre);
     ar.className = bq.className = "";
+    ar.classList.add("ar");
+    this.boutonArbre = ar;
     bq.classList.add("bq");
     // titre au-dessus, comme « Influence », et boutons plus grands (Thomas, 2026-12-16)
     const tc = document.createElement("h4");

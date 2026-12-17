@@ -53,7 +53,8 @@ export const RANGS = ["Milice", "Soldats", "Chevaliers"];
 export const PRIX_ESCOUADE: Prix = { or: 15 };
 export const DUREE_ESCOUADE = 15;
 /** Marche : unités de carte par jour (une case voisine à 150 unités prend une dizaine de jours). */
-export const MARCHE_PAR_JOUR = 15;
+// troupes plus vives (Thomas, 2026-12-17 : « les personnages ne se sont pas engagés immédiatement ») : 15 → 50
+export const MARCHE_PAR_JOUR = 50;
 
 /** Prix d'un niveau (1 à 5). */
 /** Prix d'un niveau. Champs, élevage, pêche et scierie ne coûtent que de l'or (Thomas, 2026-12-16 soir). */

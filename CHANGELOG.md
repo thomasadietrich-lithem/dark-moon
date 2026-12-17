@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.0.37 — 2026-12-17
+
+- Attaque surprise : une bande qui sort d'une case non explorée frappe la première et plus fort pendant 3 jours.
+- Troupes plus vives : marche 3 fois plus rapide, départ immédiat, premier coup plus tôt.
+- Le bruit d'un combat attire les bandes des cases voisines.
+- Une escouade présente sur une case corrompue la purifie peu à peu (4 points par jour).
+- Recherches en temps : 15, 25 ou 40 jours selon le niveau, une à la fois, anneau bleu sur le bouton Royaume.
+- Correctif : les pictos de l'arbre (économie, âges) et de la friche s'affichent.
+
 ## 0.0.36 — 2026-12-17
 
 - Les constructions montent peu à peu sur la carte pendant le chantier.

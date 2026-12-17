@@ -450,7 +450,7 @@ const IMAGES: Record<string, Record<string, Record<string, HTMLImageElement>>> =
 
 /** Image d'un picto pas encore chargée : rappelle `fait` quand elle l'est (pour redessiner un bouton). */
 export function quandPicto(kind: string, style: string, fait: () => void): void {
-  const ct = IMAGES[style]?.[IMAGE_DE[kind]];
+  const ct = IMAGES[style]?.[IMAGE_DE[kind] ?? kind];
   for (const im of Object.values(ct ?? {})) if (!im.complete) im.addEventListener("load", fait, { once: true });
 }
 export type StylePictos = "verre" | "contour" | "3d";
@@ -461,7 +461,7 @@ export function choisirStylePictos(s: StylePictos): void {
 
 /** Dessine un picto centré en (x, y), demi-taille s, avec l'opacité générale alpha. */
 export function picto(g: Ctx, kind: string, x: number, y: number, s: number, alpha = ALPHA_REPOS, style?: string): void {
-  const ct = IMAGES[style ?? stylePictos]?.[IMAGE_DE[kind]];
+  const ct = IMAGES[style ?? stylePictos]?.[IMAGE_DE[kind] ?? kind];
   if (ct) {
     const d = s * 2.7;
     const im = d * (g.getTransform().a || 1) > 70 ? ct[128] : ct[64];

@@ -569,4 +569,10 @@ export const EN: Record<string, string> = {
   "Rien ne menace pour l'instant.": "Nothing threatens for now.",
   "Ce qui a fait monter la Peur (12 derniers mois)": "What raised Fear (last 12 months)",
   "Rien pour l'instant.": "Nothing yet.",
+  "Attaque surprise ! L'ennemi sort de la brume et frappe le premier.": "Surprise attack! The enemy comes out of the mist and strikes first.",
+  "Recherche achevée.": "Research complete.",
+  "Recherche en cours": "Research under way",
+  "encore {n} jours": "{n} days left",
+  "Une recherche à la fois": "One research at a time",
+  "Durée : {n} jours": "Duration: {n} days",
 };

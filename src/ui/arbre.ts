@@ -36,7 +36,18 @@ export interface LienArbre {
   payer(p: Prix): boolean;
 }
 
+/**
+ * Durée d'une recherche, en jours (Thomas, 2026-12-17 : « les recherches doivent prendre du temps »). Chiffres d'exemple :
+ * niveau I = 15 jours, II = 25, III = 40 ; passage d'âge = 30 jours × l'âge visé ÷ 2. Une seule recherche à la fois.
+ */
+export function dureeRecherche(t: Techno): number {
+  if (t.ligne === "age") return 15 * t.niveau;
+  return [0, 15, 25, 40][Math.min(3, t.niveau)] ?? 40;
+}
+
 export class ArbreTechno {
+  /** Recherche en cours : une seule à la fois. */
+  enCours: { id: string; debut: number; fin: number } | null = null;
   private root = document.createElement("div");
   private stage = document.createElement("div");
   private fiche = document.createElement("div");
@@ -85,6 +96,9 @@ export class ArbreTechno {
       .arb .nd.acq .rm{border-color:#ffd678;color:#ffd678}
       .arb .nd.dis .rd{border-color:rgba(242,236,220,.9)}
       .arb .nd.ver{opacity:.4}
+      .arb .nd.enc .rd{border-color:#8fd0ff;box-shadow:0 0 12px rgba(143,208,255,.55);animation:rchp 1.6s ease-in-out infinite}
+      @keyframes rchp{50%{box-shadow:0 0 4px rgba(143,208,255,.2)}}
+      .arb small.enc{color:#8fd0ff}
       .arb .nd.sel .rd{box-shadow:0 0 0 2px #ffd678}
       .arb .pz{display:flex;gap:6px;justify-content:center;font-size:11px;font-weight:bold}
       .arb .pz span{display:inline-flex;align-items:center;gap:1px}
@@ -166,6 +180,23 @@ export class ArbreTechno {
   basculer(rx: number, ry: number, rw: number, rh: number): void {
     if (this.ouvert) this.fermer();
     else this.ouvrir(rx, ry, rw, rh);
+  }
+
+  /** Avance la recherche en cours ; rend son id quand elle s'achève. */
+  avancer(jour: number): string | null {
+    const r = this.enCours;
+    if (!r || jour < r.fin) return null;
+    this.enCours = null;
+    this.acquis.add(r.id);
+    this.quandAcquis?.(r.id);
+    if (this.ouvert) this.render();
+    return r.id;
+  }
+
+  /** Avancement de la recherche en cours (0 à 1), ou null. */
+  progres(jour: number): number | null {
+    const r = this.enCours;
+    return r ? Math.min(1, Math.max(0, (jour - r.debut) / (r.fin - r.debut))) : null;
   }
 
   private etat(t: Techno): "acq" | "dis" | "ver" {
@@ -253,7 +284,7 @@ export class ArbreTechno {
   private pastille(t: Techno): HTMLButtonElement {
     const e = this.etat(t);
     const b = document.createElement("button");
-    b.className = `nd ${e}${this.choisi === t ? " sel" : ""}`;
+    b.className = `nd ${e}${this.choisi === t ? " sel" : ""}${this.enCours?.id === t.id ? " enc" : ""}`;
     b.title = nomT(t);
     const rd = document.createElement("div");
     rd.className = "rd";
@@ -293,19 +324,30 @@ export class ArbreTechno {
     else if (!t.requis.every((r) => this.acquis.has(r))) st.textContent = `${tr("Demande")} : ${t.requis.map((r) => nomT(TECHNOS.find((x) => x.id === r)!)).join(", ")}`;
     else st.textContent = `${tr("Demande")} : ${tr(AGE_NOM[t.ligne === "age" ? t.age - 1 : t.age])}`;
     f.append(icone(t.picto, 80, "couleur"), h, p, st);
-    if (e === "dis") {
+    if (this.enCours?.id === t.id) {
+      const pr = this.progres(this.horloge.jour) ?? 0;
+      const s = document.createElement("small");
+      s.className = "enc";
+      s.textContent = `${tr("Recherche en cours")} · ${Math.round(pr * 100)} % · ${tr("encore {n} jours").replace("{n}", String(Math.ceil(this.enCours.fin - this.horloge.jour)))}`;
+      f.appendChild(s);
+    } else if (e === "dis") {
       f.appendChild(this.prixEl(t.prix, 22));
+      const duree = document.createElement("small");
+      duree.textContent = tr("Durée : {n} jours").replace("{n}", String(dureeRecherche(t)));
+      f.appendChild(duree);
       const st2 = this.lien.stocks();
       const ok = STOCKS.every((k) => (t.prix[k] ?? 0) <= st2[k]);
       const b = document.createElement("button");
       b.textContent = tr("Rechercher");
-      b.disabled = !ok;
-      if (!ok) b.style.opacity = "0.45";
-      marquerBouton(b, t.prix, false, true);
+      const occupe = !!this.enCours;
+      b.disabled = !ok || occupe;
+      if (!ok || occupe) b.style.opacity = "0.45";
+      if (occupe) b.textContent = tr("Une recherche à la fois");
+      else marquerBouton(b, t.prix, false, true);
       b.onclick = () => {
-        if (!this.lien.payer(t.prix)) return;
-        this.acquis.add(t.id);
-        this.quandAcquis?.(t.id);
+        if (this.enCours || !this.lien.payer(t.prix)) return;
+        const j = this.horloge.jour;
+        this.enCours = { id: t.id, debut: j, fin: j + dureeRecherche(t) };
         this.render();
       };
       f.appendChild(b);
