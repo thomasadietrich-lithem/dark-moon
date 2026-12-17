@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.54 (2026-12-17)
+- Escouades touchables près d'un bâtiment ou de la citadelle : le toucher qui ferme le menu circulaire choisit l'escouade sous le doigt.
+- Objectifs un à la fois : même déjà tenu à son arrivée, on voit d'abord sa jauge se remplir en bas à gauche, puis le suivant s'annonce. Pendant l'annonce, la carte ne réagit pas aux touchers.
+- Défaite par la Peur : la jauge finit de se remplir lentement et tremble, la citadelle prend feu, puis la fenêtre de défaite (4 s).
+- Impôt exceptionnel : chaque levée rapporte 20 % de moins que la précédente (jusqu'à −80 %) ; l'impôt du mois n'est plus touché.
+- Scénario 1 révision 9 et événements d'influence : plus de religion chrétienne (temple, prêtre Odon, offrandes…), 5e lune de sang « Le puits rouge » ; gravures redessinées.
+
 ## 0.0.53 — 2026-12-17
 
 - Impôt exceptionnel : chaque levée fait monter l'Aristocratie un peu plus et baisse pour de bon le revenu d'impôt du mois (−10 % par levée, au plus −50 %) ; détail présenté ligne par ligne.

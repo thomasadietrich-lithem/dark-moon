@@ -77,7 +77,10 @@ export class MenuCirculaire {
     document.head.appendChild(css);
     this.root.className = "rad";
     this.root.addEventListener("pointerdown", (e) => {
-      if (e.target === this.root) this.fermer();
+      if (e.target !== this.root) return;
+      this.fermer();
+      // le toucher qui ferme le menu peut aussi choisir une escouade sous le doigt (Thomas, 2026-12-17)
+      this.surFond?.(e.clientX, e.clientY);
     });
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && this.ouvert) this.fermer();
@@ -312,6 +315,9 @@ export class MenuCirculaire {
     f.style.left = `${left}px`;
     f.style.top = `${top}px`;
   }
+
+  /** Appelé quand on touche hors des bulles (coordonnées écran), après la fermeture. */
+  surFond?: (x: number, y: number) => void;
 
   fermer(): void {
     if (this.ouvert) this.quandFerme();

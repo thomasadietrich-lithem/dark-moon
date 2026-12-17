@@ -30,6 +30,8 @@ if (process.argv.includes("--tests")) {
       // menus « Registre du greffier » (choix de Thomas, 2026-12-17) : polices embarquées (OFL, art/polices) et vignette sépia
       __POLICES__: JSON.stringify(Object.fromEntries(["fell", "fell_it", "fell_sc", "cormorant_600"].map((k) => [k, uri(`art/polices/${k}.woff2`, "font/woff2")]))),
       __VIGNETTE__: JSON.stringify(uri("art/menus/vignette.jpg", "image/jpeg")),
+      // gravures à l'encre des parchemins d'événement (fil événements, révision 8 ; art/gravures/index.json : id → image)
+      __GRAVURES__: (() => { const ix = JSON.parse(readFileSync("art/gravures/index.json", "utf8")); const f = [...new Set(Object.values(ix))]; return JSON.stringify({ ix, im: Object.fromEntries(f.map((k) => [k, uri(`art/gravures/${k}.webp`, "image/webp")])) }); })(),
       // pictos « Contour » des ressources (fil assets, choisis par Thomas le 2026-12-16), 64 et 128 px
       // bâtiments peints (art/batiments/exporter.py, orientation A validée par Thomas le 2026-12-16)
       __BATIMENTS__: JSON.stringify({ meta: JSON.parse(readFileSync("art/export/batiments/batiments.json", "utf8")), images: Object.fromEntries(Object.keys(JSON.parse(readFileSync("art/export/batiments/batiments.json", "utf8")).images).map((k) => [k, uri(`art/export/batiments/${k}.webp`, "image/webp")])) }),

@@ -110,7 +110,7 @@ export class Jeu {
   impotExceptionnel = -999;
   /** Nombre d'impôts exceptionnels déjà levés (chacun baisse le revenu d'impôt pour de bon). */
   impotsLeves = 0;
-  /** Revenu d'impôt restant après les impôts exceptionnels (1 = intact). */
+  /** Ce que rapportera la prochaine levée exceptionnelle (1 = plein), de moins en moins à chaque levée. */
   get facteurImpot(): number {
     return 1 - Math.min(IMPOT_EXCEPTIONNEL.baisseMax, IMPOT_EXCEPTIONNEL.baisseRevenu * (this.impotsLeves ?? 0));
   }
@@ -157,7 +157,7 @@ export class Jeu {
       if (b.id === "champs") p.nourriture += this.moulin;
     }
     p.population += 10 * this.base.maisons;
-    p.or += Math.floor((this.stocks.population / 5) * IMPOTS[this.impot].or * this.facteurImpot);
+    p.or += Math.floor((this.stocks.population / 5) * IMPOTS[this.impot].or);
     return p;
   }
 

@@ -1,0 +1,657 @@
+{
+ "id": "s01",
+ "revision": 9,
+ "campagne": "La Lune Noire",
+ "mission": 1,
+ "titre": "Les premières terres",
+ "recit": "Le duc Enguerrand vous a confié une citadelle, vingt bouches à nourrir et une lettre pour votre prédécesseur, messire Aymeric. Aymeric n'est plus là pour la lire.",
+ "themes": [
+  "morts",
+  "clim"
+ ],
+ "objectifs": [
+  {
+   "id": "explore3",
+   "texte": "Explorer 3 régions autour de la citadelle",
+   "categorie": "ter",
+   "difficulte": 1
+  },
+  {
+   "id": "champs1",
+   "texte": "Revendiquer un pré et y bâtir des Champs",
+   "categorie": "eco",
+   "difficulte": 1
+  },
+  {
+   "id": "scierie",
+   "texte": "Bâtir une Scierie",
+   "categorie": "eco",
+   "difficulte": 1
+  },
+  {
+   "id": "escouade",
+   "texte": "Former une escouade",
+   "categorie": "def",
+   "difficulte": 1
+  },
+  {
+   "id": "age2",
+   "texte": "Atteindre l'Âge II",
+   "categorie": "sav",
+   "difficulte": 1
+  },
+  {
+   "id": "reg8",
+   "texte": "Reprendre 8 régions",
+   "categorie": "ter",
+   "difficulte": 1
+  },
+  {
+   "id": "lune1",
+   "texte": "Passer la première lune de sang sans perdre de case",
+   "categorie": "def",
+   "difficulte": 2
+  }
+ ],
+ "objectif_final": "Atteindre la tour de Malbuisson et apprendre ce qu'est devenu Aymeric",
+ "evenements_cles": [
+  {
+   "id": "arrivee",
+   "mois": 1
+  },
+  {
+   "id": "disparus",
+   "mois": 4
+  },
+  {
+   "id": "premierhiver",
+   "mois": 5
+  },
+  {
+   "id": "journal",
+   "mois": 8
+  }
+ ],
+ "evenements": [
+  {
+   "id": "arrivee",
+   "t": "Le sceau du seigneur",
+   "th": "nob",
+   "ty": "K",
+   "an": [
+    1,
+    1
+   ],
+   "tx": "La lettre du duc est adressée à messire Aymeric. Son assiette est encore sur la table, le pain pas entamé.",
+   "o": [
+    [
+     "La lire aux nobles, au banquet",
+     {
+      "nou": 3
+     },
+     {
+      "a": 1,
+      "p": -1
+     }
+    ],
+    [
+     "Faire veiller Aymeric au temple",
+     {
+      "or": 5
+     },
+     {
+      "c": 1,
+      "p": -1
+     }
+    ],
+    [
+     "La brûler sans l'ouvrir",
+     {},
+     {
+      "a": 1,
+      "c": 1,
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_arrivee.png",
+   "usure": 0
+  },
+  {
+   "id": "disparus",
+   "t": "Les bergers disparus",
+   "th": "betes",
+   "ty": "K",
+   "an": [
+    1,
+    1
+   ],
+   "tx": "Trois bergers manquent depuis la nuit du solstice. Leurs bêtes sont rentrées seules, la laine sèche, alors qu'il a plu toute la nuit.",
+   "o": [
+    [
+     "Envoyer Gautier et ses hommes",
+     {
+      "or": 8,
+      "nou": 3
+     },
+     {
+      "m": 1,
+      "p": -1
+     }
+    ],
+    [
+     "Sonner les cloches jusqu'à l'aube",
+     {
+      "or": 4
+     },
+     {
+      "c": 1
+     }
+    ],
+    [
+     "Défendre d'en parler",
+     {},
+     {
+      "p": 2,
+      "a": 1
+     },
+     {
+      "suite": [
+       "guetteur",
+       5
+      ]
+     }
+    ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_disparus.png",
+   "usure": 0
+  },
+  {
+   "id": "journal",
+   "t": "Le journal de l'ancien gouverneur",
+   "th": "lune",
+   "ty": "K",
+   "an": [
+    1,
+    1
+   ],
+   "tx": "Dans la caverne, un carnet de la main d'Aymeric. Les dernières pages ne contiennent que des dates, et un nom : Malbuisson.",
+   "o": [
+    [
+     "Le faire recopier pour le duc",
+     {
+      "or": 10
+     },
+     {
+      "a": 1,
+      "p": -1
+     }
+    ],
+    [
+     "Le confier au prêtre Odon, avec une lampe pour Aymeric",
+     {
+      "or": 2
+     },
+     {
+      "c": 1,
+      "p": -1
+     }
+    ],
+    [
+     "Le brûler",
+     {},
+     {
+      "p": 2,
+      "c": 1
+     }
+    ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_journal.png",
+   "usure": 0
+  },
+  {
+   "id": "premierhiver",
+   "t": "Avant le premier hiver",
+   "th": "clim",
+   "ty": "K",
+   "an": [
+    1,
+    1
+   ],
+   "tx": "Gel blanc sur les prés dès la mi-octobre. Gautier a compté les sacs du grenier : de quoi tenir jusqu'au solstice d'hiver, pas au-delà.",
+   "o": [
+    [
+     "Acheter du grain aux nobles",
+     {
+      "or": 10
+     },
+     {
+      "a": 1,
+      "p": -1
+     }
+    ],
+    [
+     "Fumer la viande du bétail",
+     {
+      "bois": 6
+     },
+     {
+      "p": -1
+     }
+    ],
+    [
+     "Compter sur les dieux",
+     {},
+     {
+      "p": 2,
+      "c": 1
+     }
+    ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_premierhiver.png",
+   "usure": 0
+  },
+  {
+   "id": "guetteur",
+   "t": "Le guetteur de la lisière",
+   "th": "morts",
+   "ty": "C",
+   "an": [
+    1,
+    3
+   ],
+   "tx": "Un squelette se tient debout à la lisière depuis trois soirs, la mâchoire tournée vers la citadelle. Les chiens ne quittent plus le chenil.",
+   "o": [
+    [
+     "Organiser une battue",
+     {
+      "or": 12,
+      "nou": 5
+     },
+     {
+      "m": 2,
+      "p": -2
+     }
+    ],
+    [
+     "Faire purifier la lisière",
+     {
+      "or": 8
+     },
+     {
+      "c": 2,
+      "p": -1
+     }
+    ],
+    [
+     "Abandonner les champs",
+     {},
+     {
+      "p": 2,
+      "a": 1
+     }
+    ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_guetteur.png",
+   "usure": 1
+  }
+ ],
+ "carte": [
+  {
+   "el": "base",
+   "x": 451,
+   "y": 291
+  }
+ ],
+ "declencheurs": {
+  "explo": "Quand on explore la case",
+  "rev": "Quand on revendique la case",
+  "bord": "Quand notre frontière touche la case",
+  "bat": "Quand on construit sur la case",
+  "lune": "À la pleine lune si la case est à nous",
+  "date": "À date fixe (événement clé)"
+ },
+ "personnages": {
+  "duc": "le duc Enguerrand",
+  "ancien_gouverneur": "messire Aymeric",
+  "aristocrates": "dame Ysolde",
+  "miliciens": "le capitaine Gautier",
+  "clerge": "le prêtre Odon"
+ },
+ "lieux": {
+  "tour_du_nord": "la tour de Malbuisson"
+ },
+ "standard": "claude/STANDARD_ECRITURE.md",
+ "cimente": {
+  "version": 1,
+  "date": "2026-12-17",
+  "note": "Thomas : seulement la base sur la carte pour l'instant"
+ },
+ "lieu_final": {
+  "nom": "tour de Malbuisson",
+  "x": 1010,
+  "y": 120,
+  "note": "Lieu de l'objectif final, sans picto sur la carte pour l'instant"
+ },
+ "widgets": {
+  "explore3": [
+   "c_inc"
+  ],
+  "champs1": [
+   "c_vois",
+   "res_nou"
+  ],
+  "scierie": [
+   "c_bat",
+   "res_bois"
+  ],
+  "escouade": [
+   "defense"
+  ],
+  "age2": [
+   "arbre"
+  ],
+  "reg8": [
+   "c_vois"
+  ],
+  "lune1": [
+   "lune",
+   "peur"
+  ],
+  "_fin": [
+   "direction"
+  ]
+ },
+ "standard_note": "Vouvoiement et règles d influence : STANDARD_ECRITURE.md",
+ "couts_note": "Coûts de la mission 1 à l échelle du stock de départ (or 30, nourriture 20, bois 10) : Thomas, 2026-12-17",
+ "lunes_sang": [
+  {
+   "rang": 1,
+   "id": "ecarlate",
+   "t": "La lune écarlate",
+   "th": "lune",
+   "ty": "L",
+   "tx": "La lune rougit les toits. Toute la nuit, on frappe trois coups à chaque porte, et personne n'est dehors.",
+   "o": [
+    [
+     "Veillée au temple",
+     {
+      "or": 6
+     },
+     {
+      "c": 1,
+      "p": -1
+     }
+    ],
+    [
+     "Couvre-feu armé",
+     {
+      "or": 5,
+      "nou": 3
+     },
+     {
+      "m": 1,
+      "p": -1
+     }
+    ],
+    [
+     "Attendre l'aube",
+     {},
+     {
+      "p": 2
+     }
+    ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_ecarlate.png",
+   "usure": 1
+  },
+  {
+   "rang": 2,
+   "id": "lac",
+   "t": "Des ombres sur l'étang",
+   "th": "morts",
+   "ty": "L",
+   "tx": "Des gens marchent sur l'étang, vers la rive. L'eau ne bouge pas sous eux.",
+   "o": [
+    [
+     "Allumer des feux sur la rive",
+     {
+      "bois": 15,
+      "or": 5
+     },
+     {
+      "p": -1
+     }
+    ],
+    [
+     "Envoyer la milice",
+     {
+      "or": 15
+     },
+     {
+      "m": 2,
+      "p": -1
+     }
+    ],
+    [
+     "Rester derrière les murs",
+     {},
+     {
+      "p": 2,
+      "a": 1
+     }
+    ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_lac.png",
+   "usure": 1
+  },
+  {
+   "rang": 3,
+   "id": "goule",
+   "t": "La goule du cimetière",
+   "th": "morts",
+   "ty": "L",
+   "tx": "Une tombe ouverte, la terre rejetée vers l'extérieur. Le fossoyeur veut être payé double, ou pas du tout.",
+   "o": [
+    [
+     "Brûler le cimetière",
+     {
+      "bois": 20
+     },
+     {
+      "c": 2,
+      "p": -1
+     }
+    ],
+    [
+     "Chasseurs de nuit",
+     {
+      "or": 25,
+      "nou": 10
+     },
+     {
+      "m": 2,
+      "p": -2
+     }
+    ],
+    [
+     "Murer le cimetière",
+     {},
+     {
+      "p": 3,
+      "c": 1
+     }
+    ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_goule.png",
+   "usure": 2
+  },
+  {
+   "rang": 4,
+   "id": "morts",
+   "t": "Les morts ne dorment plus",
+   "th": "morts",
+   "ty": "L",
+   "tx": "Les morts rentrent chez eux. Ils frappent avant d'entrer.",
+   "o": [
+    [
+     "Consacrer chaque tombe",
+     {
+      "or": 40
+     },
+     {
+      "c": 3,
+      "p": -2
+     }
+    ],
+    [
+     "Lever les chevaliers",
+     {
+      "or": 30,
+      "fer": 10
+     },
+     {
+      "m": 3,
+      "p": -2
+     }
+    ],
+    [
+     "Abandonner les hameaux",
+     {},
+     {
+      "p": 3,
+      "a": 2
+     }
+    ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_morts.png",
+   "usure": 2
+  },
+  {
+   "rang": 5,
+   "id": "puits",
+   "t": "Le puits rouge",
+   "th": "morts",
+   "ty": "L",
+   "tx": "Au matin, l'eau du grand puits est rouge. Ceux qui en ont bu dorment encore, les yeux ouverts.",
+   "o": [
+    [
+     "Creuser un autre puits",
+     {
+      "bois": 50,
+      "or": 30
+     },
+     {
+      "m": 1,
+      "p": -2
+     }
+    ],
+    [
+     "Confier les dormeurs au temple",
+     {
+      "or": 40,
+      "nou": 20
+     },
+     {
+      "c": 2,
+      "p": -1
+     }
+    ],
+    [
+     "Continuer à boire",
+     {},
+     {
+      "p": 4,
+      "a": 1
+     }
+    ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_puits.png",
+   "usure": 3
+  },
+  {
+   "rang": 6,
+   "id": "horde",
+   "t": "La horde des cendres",
+   "th": "morts",
+   "ty": "L",
+   "tx": "Elle vient des landes, couverte de cendre. Derrière elle, l'herbe ne repousse pas.",
+   "o": [
+    [
+     "Brûler les ponts",
+     {
+      "bois": 80,
+      "pie": 20
+     },
+     {
+      "m": 1,
+      "p": -1
+     }
+    ],
+    [
+     "Sortie des chevaliers",
+     {
+      "or": 80,
+      "fer": 30
+     },
+     {
+      "m": 3,
+      "p": -3
+     }
+    ],
+    [
+     "Prier toute la nuit",
+     {},
+     {
+      "c": 3,
+      "p": 4
+     }
+    ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_horde.png",
+   "usure": 3
+  },
+  {
+   "rang": 7,
+   "id": "nuit",
+   "t": "La nuit sans aube",
+   "th": "lune",
+   "ty": "L",
+   "tx": "Les cloches sonnent l'aube et il fait nuit. À midi, il fera encore nuit.",
+   "o": [
+    [
+     "Allumer tous les feux",
+     {
+      "bois": 100,
+      "nou": 40
+     },
+     {
+      "p": -2
+     }
+    ],
+    [
+     "Tout donner au temple",
+     {
+      "or": 120
+     },
+     {
+      "c": 4,
+      "p": -2
+     }
+    ],
+    [
+     "Attendre",
+     {},
+     {
+      "p": 5,
+      "a": 2,
+      "m": 2
+     }
+    ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_nuit.png",
+   "usure": 3
+  }
+ ],
+ "lunes_sang_regle": "Événement OBLIGATOIRE à chaque lune de sang (Thomas, 2026-12-17) : la nuit tombe, puis l'événement suivant de la liste s'ouvre, jeu en pause. Chaque lune est pire que la précédente. Ordre = ordre des lunes de la partie (1 en an 1, 2 en an 2, 4 en an 3)."
+}

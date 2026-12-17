@@ -6,7 +6,7 @@
  */
 export type Effets = Partial<Record<"a" | "m" | "c" | "p", number>>;
 export type Option = [string, Record<string, number>, Effets, { suite?: [string, number] }?];
-export interface Evenement { id: string; t: string; th: string; ty: string; an?: number[]; tx: string; o: Option[]; rang?: number }
+export interface Evenement { id: string; t: string; th: string; ty: string; an?: number[]; tx: string; o: Option[]; rang?: number; /** Gravure à l'encre (claude/maquettes_menus/parchemins_s01/g_<id>.png, fil événements, révision 9). */ gravure?: string; /** Usure du parchemin, 0 à 3 (taches, bords brûlés, sang). */ usure?: number }
 export interface ElementCarte { el: string; x: number; y: number; l?: string; d?: string }
 export interface Scenario {
   id: string; revision?: number; themes?: string[]; campagne: string; mission: number; titre: string; recit: string;
@@ -23,7 +23,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 7,
+ "revision": 9,
  "campagne": "La Lune Noire",
  "mission": 1,
  "titre": "Les premières terres",
@@ -118,7 +118,7 @@ export const S01: Scenario = {
      }
     ],
     [
-     "Faire dire une messe pour Aymeric",
+     "Faire veiller Aymeric au temple",
      {
       "or": 5
      },
@@ -136,7 +136,9 @@ export const S01: Scenario = {
       "p": 1
      }
     ]
-   ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_arrivee.png",
+   "usure": 0
   },
   {
    "id": "disparus",
@@ -147,7 +149,7 @@ export const S01: Scenario = {
     1,
     1
    ],
-   "tx": "Trois bergers manquent depuis la Saint-Jean. Leurs bêtes sont rentrées seules, la laine sèche, alors qu'il a plu toute la nuit.",
+   "tx": "Trois bergers manquent depuis la nuit du solstice. Leurs bêtes sont rentrées seules, la laine sèche, alors qu'il a plu toute la nuit.",
    "o": [
     [
      "Envoyer Gautier et ses hommes",
@@ -183,7 +185,9 @@ export const S01: Scenario = {
       ]
      }
     ]
-   ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_disparus.png",
+   "usure": 0
   },
   {
    "id": "journal",
@@ -207,7 +211,7 @@ export const S01: Scenario = {
      }
     ],
     [
-     "Le confier au père Odon, avec un cierge pour Aymeric",
+     "Le confier au prêtre Odon, avec une lampe pour Aymeric",
      {
       "or": 2
      },
@@ -224,7 +228,9 @@ export const S01: Scenario = {
       "c": 1
      }
     ]
-   ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_journal.png",
+   "usure": 0
   },
   {
    "id": "premierhiver",
@@ -235,7 +241,7 @@ export const S01: Scenario = {
     1,
     1
    ],
-   "tx": "Gel blanc sur les prés à la Saint-Denis. Gautier a compté les sacs du grenier : de quoi tenir jusqu'à Noël, pas au-delà.",
+   "tx": "Gel blanc sur les prés dès la mi-octobre. Gautier a compté les sacs du grenier : de quoi tenir jusqu'au solstice d'hiver, pas au-delà.",
    "o": [
     [
      "Acheter du grain aux nobles",
@@ -257,14 +263,16 @@ export const S01: Scenario = {
      }
     ],
     [
-     "Compter sur la Providence",
+     "Compter sur les dieux",
      {},
      {
       "p": 2,
       "c": 1
      }
     ]
-   ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_premierhiver.png",
+   "usure": 0
   },
   {
    "id": "guetteur",
@@ -289,7 +297,7 @@ export const S01: Scenario = {
      }
     ],
     [
-     "Faire exorciser la lisière",
+     "Faire purifier la lisière",
      {
       "or": 8
      },
@@ -306,7 +314,9 @@ export const S01: Scenario = {
       "a": 1
      }
     ]
-   ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_guetteur.png",
+   "usure": 1
   }
  ],
  "carte": [
@@ -329,7 +339,7 @@ export const S01: Scenario = {
   "ancien_gouverneur": "messire Aymeric",
   "aristocrates": "dame Ysolde",
   "miliciens": "le capitaine Gautier",
-  "clerge": "le père Odon"
+  "clerge": "le prêtre Odon"
  },
  "lieux": {
   "tour_du_nord": "la tour de Malbuisson"
@@ -387,7 +397,7 @@ export const S01: Scenario = {
    "tx": "La lune rougit les toits. Toute la nuit, on frappe trois coups à chaque porte, et personne n'est dehors.",
    "o": [
     [
-     "Veillée à la chapelle",
+     "Veillée au temple",
      {
       "or": 6
      },
@@ -414,7 +424,9 @@ export const S01: Scenario = {
       "p": 2
      }
     ]
-   ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_ecarlate.png",
+   "usure": 1
   },
   {
    "rang": 2,
@@ -452,7 +464,9 @@ export const S01: Scenario = {
       "a": 1
      }
     ]
-   ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_lac.png",
+   "usure": 1
   },
   {
    "rang": 3,
@@ -491,7 +505,9 @@ export const S01: Scenario = {
       "c": 1
      }
     ]
-   ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_goule.png",
+   "usure": 2
   },
   {
    "rang": 4,
@@ -502,7 +518,7 @@ export const S01: Scenario = {
    "tx": "Les morts rentrent chez eux. Ils frappent avant d'entrer.",
    "o": [
     [
-     "Bénir chaque tombe",
+     "Consacrer chaque tombe",
      {
       "or": 40
      },
@@ -530,47 +546,51 @@ export const S01: Scenario = {
       "a": 2
      }
     ]
-   ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_morts.png",
+   "usure": 2
   },
   {
    "rang": 5,
-   "id": "siege",
-   "t": "Le siège",
+   "id": "puits",
+   "t": "Le puits rouge",
    "th": "morts",
    "ty": "L",
-   "tx": "Une armée sans bannière entoure les murs. En quatre nuits, elle n'a pas allumé un feu ni mangé une miette.",
+   "tx": "Au matin, l'eau du grand puits est rouge. Ceux qui en ont bu dorment encore, les yeux ouverts.",
    "o": [
     [
-     "Tenir les murs",
+     "Creuser un autre puits",
      {
-      "pie": 40,
-      "nou": 30
+      "bois": 50,
+      "or": 30
      },
      {
-      "m": 3,
+      "m": 1,
+      "p": -2
+     }
+    ],
+    [
+     "Confier les dormeurs au temple",
+     {
+      "or": 40,
+      "nou": 20
+     },
+     {
+      "c": 2,
       "p": -1
      }
     ],
     [
-     "Payer les reliques de l'évêque",
-     {
-      "or": 60
-     },
-     {
-      "c": 3,
-      "p": -1
-     }
-    ],
-    [
-     "Ouvrir les portes",
+     "Continuer à boire",
      {},
      {
       "p": 4,
-      "m": 2,
       "a": 1
      }
     ]
-   ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_puits.png",
+   "usure": 3
   },
   {
    "rang": 6,
@@ -610,7 +630,9 @@ export const S01: Scenario = {
       "p": 4
      }
     ]
-   ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_horde.png",
+   "usure": 3
   },
   {
    "rang": 7,
@@ -618,7 +640,7 @@ export const S01: Scenario = {
    "t": "La nuit sans aube",
    "th": "lune",
    "ty": "L",
-   "tx": "Les cloches sonnent matines et il fait nuit. À none, il fera encore nuit.",
+   "tx": "Les cloches sonnent l'aube et il fait nuit. À midi, il fera encore nuit.",
    "o": [
     [
      "Allumer tous les feux",
@@ -649,7 +671,9 @@ export const S01: Scenario = {
       "m": 2
      }
     ]
-   ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_nuit.png",
+   "usure": 3
   }
  ],
  "lunes_sang_regle": "Événement OBLIGATOIRE à chaque lune de sang (Thomas, 2026-12-17) : la nuit tombe, puis l'événement suivant de la liste s'ouvre, jeu en pause. Chaque lune est pire que la précédente. Ordre = ordre des lunes de la partie (1 en an 1, 2 en an 2, 4 en an 3)."

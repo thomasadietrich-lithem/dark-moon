@@ -116,6 +116,8 @@ export class Bandeau {
       @keyframes pulseP{50%{box-shadow:0 0 12px rgba(230,110,60,.6);border-color:rgba(230,120,70,.7)}}
       @keyframes pulseC{50%{box-shadow:0 0 18px rgba(255,50,40,.85);border-color:rgba(255,70,50,.95)}}
       @keyframes trem{25%{transform:translate(1px,-1px)}75%{transform:translate(-1px,1px)}}
+      .wid.fin{animation:pulseC .5s ease-in-out infinite,trem .12s linear infinite}
+      @keyframes finPeur{from{filter:brightness(1)}to{filter:brightness(1.6) saturate(1.4)}}
       .grand .pca{width:min(640px,80vw);display:flex;flex-direction:column;gap:6px}
       .grand .pca h4{margin:6px 0 0;font:600 12px Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:#d8b36a}
       .grand .pca ul{margin:0;padding-left:18px;font-size:14px;color:#f0b49a}
@@ -430,6 +432,12 @@ export class Bandeau {
       }, 2900);
     }
     this.peurVal = r;
+    // Peur pleine : la jauge finit de se remplir lentement sous les yeux du joueur, avant la défaite (Thomas, 2026-12-17)
+    if (r >= 100 && !this.peur.classList.contains("fin")) {
+      this.peurFill.style.transition = "width 2.6s cubic-bezier(.35,0,.2,1)";
+      this.peurFill.style.animation = "finPeur .4s ease-in-out infinite alternate";
+      this.peur.classList.add("fin");
+    }
     this.peurFill.style.width = `${Math.min(100, Math.max(0, r))}%`;
     // le ruban s'anime selon le palier : 50 % lueur, 70 % pulsation, 90 % chaos
     const pa = palier(r);

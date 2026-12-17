@@ -139,7 +139,8 @@ export const CASES_DE: Record<string, { cases: string[]; age: number }> = {
 // chaque levée fait aussi monter l'Aristocratie de plus en plus et baisse le revenu d'impôt de chaque mois, pour de bon
 // (Thomas, 2026-12-17 18 h 38 : « à chaque fois qu'on utilise l'impôt exceptionnel, ça augmente l'influence et ça baisse
 // le revenu ») : +2 d'Aristocratie de plus à chaque fois, −10 % de revenu d'impôt par levée (au plus −50 %).
-export const IMPOT_EXCEPTIONNEL = { orParHabitant: 0.6, aristocrates: 4, aristocratesEnPlus: 2, peur: 4, attente: 30, baisseRevenu: 0.1, baisseMax: 0.5 };
+export const IMPOT_EXCEPTIONNEL = { orParHabitant: 0.6, aristocrates: 4, aristocratesEnPlus: 2, peur: 4, attente: 30, baisseRevenu: 0.2, baisseMax: 0.8 };
+// chaque levée rapporte moins à la suivante (−20 %, jusqu'à −80 %) : l'impôt du mois n'est pas touché (Thomas, 2026-12-17 19 h)
 export const IMPOTS = [
   { nom: "Léger", or: 1, aristocrates: 0, peur: 0 },
   { nom: "Normal", or: 2, aristocrates: 1, peur: 1 },

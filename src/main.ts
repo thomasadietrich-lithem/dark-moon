@@ -295,14 +295,14 @@ function choixRevendiquer(id: number): Choix {
 function impotDetail(gain: number): string {
   const X = IMPOT_EXCEPTIONNEL;
   const n = jeu.impotsLeves ?? 0;
-  const deja = Math.round((1 - jeu.facteurImpot) * 100);
   const apres = Math.round(Math.min(X.baisseMax, X.baisseRevenu * (n + 1)) * 100);
+  const deja = Math.round(Math.min(X.baisseMax, X.baisseRevenu * n) * 100);
   const fl = (k: number): string => (k >= 6 ? "↗↗" : "↗");
   const l1 = `<span class="ie"><b class="bien">+${gain} ${tr("or")}</b> <em>${tr("tout de suite")}</em></span>`;
   const l2 =
     apres > deja
-      ? `<span class="ie mal">${tr("Revenu d'impôt du mois")} <b>−${apres} %</b> ${tr("pour de bon")}${deja ? ` <em>(${tr("aujourd'hui")} −${deja} %)</em>` : ""}</span>`
-      : `<span class="ie mal">${tr("Revenu d'impôt du mois déjà au plus bas")} <b>−${deja} %</b></span>`;
+      ? `<span class="ie mal">${tr("La prochaine levée rapportera")} <b>−${apres} %</b></span>`
+      : `<span class="ie mal">${tr("Levée déjà au plus bas")} <b>−${deja} %</b></span>`;
   const l3 = `<span class="ie">${tr("Aristocratie")} <b class="mal">${fl(X.aristocrates + X.aristocratesEnPlus * n)}</b> · ${tr("Peur")} <b class="mal">${fl(X.peur)}</b></span>`;
   return l1 + l2 + l3;
 }
@@ -334,7 +334,7 @@ function choixPour(id: number): Choix[] {
     // impôt exceptionnel, d'un seul coup : de l'or tout de suite, l'Aristocratie et la Peur montent ; une fois par mois
     {
       const X = IMPOT_EXCEPTIONNEL;
-      const gain = Math.max(1, Math.floor(jeu.stocks.population * X.orParHabitant));
+      const gain = Math.max(1, Math.floor(jeu.stocks.population * X.orParHabitant * jeu.facteurImpot));
       const reste = Math.ceil(jeu.impotExceptionnel + X.attente - horloge.jour);
       cherche.push({
         picto: "or", nom: tr("Impôt exceptionnel"), detail: "",
@@ -453,6 +453,8 @@ function finirChantiers(): void {
 let atelier: Atelier | null = null;
 const cam = new Camera(canvas, (mx, my) => {
   if (phase !== "carte" || menu?.ouvert || arbre?.ouvert || radial?.ouvert || ressources?.ouvert || bandeau?.grandOuvert) return;
+  // annonce d'un objectif au centre : la carte attend (Thomas, 2026-12-17 : « sinon je dérange le pop-up »)
+  if (objectif?.annonce()) return;
   if (atelier && atelier.mode !== "jeu") atelier.tap(mx, my);
   else jeuTap(mx, my);
 });
@@ -656,8 +658,12 @@ function draw(): void {
       ressources.place(cam.rx, cam.ry, cam.rw, cam.rh, fs, ow);
       // objectifs successifs : on passe au suivant quand celui en cours est tenu ; le dernier fait gagner
       const eo = etatObjectifs();
-      while (jeu.objectif < OBJECTIFS.length && OBJECTIFS[jeu.objectif].mesure(eo) >= OBJECTIFS[jeu.objectif].but) jeu.objectif++;
       objectif?.maj(eo, jeu.objectif);
+      // un objectif à la fois : on voit d'abord sa jauge se remplir (Thomas, 2026-12-17)
+      if (jeu.objectif < OBJECTIFS.length && OBJECTIFS[jeu.objectif].mesure(eo) >= OBJECTIFS[jeu.objectif].but && (!objectif || objectif.peutPasser())) {
+        jeu.objectif++;
+        objectif?.maj(eo, jeu.objectif);
+      }
       dessinerCibles(eo, t);
       if (jeu.objectif >= OBJECTIFS.length && !jeu.victoire && !finDePartie) {
         jeu.victoire = true;
@@ -936,10 +942,18 @@ function combats(): void {
   const cause = jeu.citadellePv <= 0 ? "citadelle" : jeu.peur >= 100 ? "peur" : jeu.stocks.population < 1 ? "population" : faction ? "faction" : null;
   if (!finDePartie && cause) {
     finDePartie = true;
-    menu?.ouvrirDefaite(cause, horloge.jour);
+    if (cause === "peur") {
+      // chaos : la jauge se remplit, la citadelle prend feu, puis la défaite (Thomas, 2026-12-17)
+      chaosDepuis = performance.now() / 1000;
+      centrer();
+      const jour = horloge.jour;
+      setTimeout(() => menu?.ouvrirDefaite(cause, jour), 4200);
+    } else menu?.ouvrirDefaite(cause, horloge.jour);
   }
 }
 let finDePartie = false;
+/** Chaos de fin par la Peur : la citadelle brûle (secondes, horloge de l'écran). */
+let chaosDepuis: number | null = null;
 let briefingFait = false;
 let evenement: FenetreEvenement | null = null;
 let luneSangEnCours = false;
@@ -1355,14 +1369,19 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   }
   // bâtiments en feu : flammes et fumée noire sur la case (Thomas, 2026-12-17)
   if (couche === "sol") {
-    for (const [id, p] of map.feux) {
+    const feux = new Map(map.feux);
+    if (chaosDepuis !== null) feux.set(map.citadelle, 0);
+    for (const [id, p] of feux) {
       if (!vu(id)) continue;
       const [fx, fy] = centre(id);
-      fumeeCombat(g, fx, fy - 6, 22, t, true, id);
-      for (let k = 0; k < 7; k++) {
-        const a = (k / 7) * Math.PI * 2 + id;
-        const bx = fx + Math.cos(a) * 14 * (0.5 + 0.5 * Math.sin(k * 2.3)), by = fy + Math.sin(a) * 8;
-        const h = (8 + 6 * Math.sin(t * 7 + k * 1.9)) * (1 - p * 0.5);
+      // la citadelle dans le chaos brûle plus fort, et de plus en plus
+      const z = chaosDepuis !== null && id === map.citadelle ? 1.6 + Math.min(1.2, performance.now() / 1000 - chaosDepuis) * 0.6 : 1;
+      const nf = Math.round(7 * z);
+      fumeeCombat(g, fx, fy - 6, 22 * z, t, true, id);
+      for (let k = 0; k < nf; k++) {
+        const a = (k / nf) * Math.PI * 2 + id;
+        const bx = fx + Math.cos(a) * 14 * z * (0.5 + 0.5 * Math.sin(k * 2.3)), by = fy + Math.sin(a) * 8 * z;
+        const h = (8 + 6 * Math.sin(t * 7 + k * 1.9)) * (1 - p * 0.5) * (0.6 + 0.4 * z);
         g.beginPath();
         g.moveTo(bx - 3, by);
         g.quadraticCurveTo(bx - 2, by - h * 0.6, bx, by - h);
@@ -1629,6 +1648,16 @@ function startMap(): void {
   };
   menu = new Menu(horloge, map, { nouvellePartie });
   radial = new MenuCirculaire(() => (jeu.infini ? (Object.fromEntries(STOCKS.map((k) => [k, 9999])) as Record<Stock, number>) : jeu.stocks));
+  radial.surFond = (x, y) => {
+    if (phase !== "carte" || (atelier && atelier.mode !== "jeu")) return;
+    const r = canvas.getBoundingClientRect();
+    const [mx, my] = cam.toMap(x - r.left, y - r.top);
+    const esc = escouadeA(mx, my);
+    if (esc) {
+      escouadeChoisie = esc.id;
+      map.select(null);
+    }
+  };
   radial.quandFerme = () => map.select(null);
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
@@ -1703,6 +1732,7 @@ requestAnimationFrame(draw);
   fleche: () => [flecheDbg, cartesDbg],
   centrer,
   jeu: () => jeu,
+  escouadeChoisie: () => escouadeChoisie,
   astuces: () => astuces,
 };
 

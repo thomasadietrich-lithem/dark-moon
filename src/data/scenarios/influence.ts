@@ -59,7 +59,9 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
           "a": 2
         }
       ]
-    ]
+    ],
+    "gravure": "claude/maquettes_menus/parchemins_s01/g_fa50.png",
+    "usure": 1
   },
   {
     "id": "fa70",
@@ -101,7 +103,9 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
           "a": 3
         }
       ]
-    ]
+    ],
+    "gravure": "claude/maquettes_menus/parchemins_s01/g_fa70.png",
+    "usure": 2
   },
   {
     "id": "fa90",
@@ -144,7 +148,9 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
           "a": 4
         }
       ]
-    ]
+    ],
+    "gravure": "claude/maquettes_menus/parchemins_s01/g_fa90.png",
+    "usure": 3
   },
   {
     "id": "fa15",
@@ -187,7 +193,9 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
           "c": 1
         }
       ]
-    ]
+    ],
+    "gravure": "claude/maquettes_menus/parchemins_s01/g_fa15.png",
+    "usure": 0
   },
   {
     "id": "fm50",
@@ -228,7 +236,9 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
           "m": 2
         }
       ]
-    ]
+    ],
+    "gravure": "claude/maquettes_menus/parchemins_s01/g_fm50.png",
+    "usure": 1
   },
   {
     "id": "fm70",
@@ -272,7 +282,9 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
           "p": 1
         }
       ]
-    ]
+    ],
+    "gravure": "claude/maquettes_menus/parchemins_s01/g_fm70.png",
+    "usure": 2
   },
   {
     "id": "fm90",
@@ -315,7 +327,9 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
           "p": 1
         }
       ]
-    ]
+    ],
+    "gravure": "claude/maquettes_menus/parchemins_s01/g_fm90.png",
+    "usure": 3
   },
   {
     "id": "fm15",
@@ -357,11 +371,13 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
           "a": 1
         }
       ]
-    ]
+    ],
+    "gravure": "claude/maquettes_menus/parchemins_s01/g_fm15.png",
+    "usure": 0
   },
   {
     "id": "fc50",
-    "t": "Le sermon de la Saint-Martin",
+    "t": "Le sermon de la nouvelle lune",
     "th": "foi",
     "ty": "F",
     "fac": "c",
@@ -370,7 +386,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
       1,
       3
     ],
-    "tx": "Le père Odon prêche contre l'impôt. Il cite votre nom deux fois, celui du duc une seule.",
+    "tx": "Le prêtre Odon prêche contre l'impôt. Il cite votre nom deux fois, celui du duc une seule.",
     "o": [
       [
         "Payer la nouvelle cloche",
@@ -398,7 +414,9 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
           "c": 2
         }
       ]
-    ]
+    ],
+    "gravure": "claude/maquettes_menus/parchemins_s01/g_fc50.png",
+    "usure": 1
   },
   {
     "id": "fc70",
@@ -411,10 +429,10 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
       1,
       3
     ],
-    "tx": "Odon promène les reliques autour des remparts, de nuit, sans votre accord. La foule le suit jusqu'à votre porte.",
+    "tx": "Odon promène les ossements sacrés autour des remparts, de nuit, sans votre accord. La foule le suit jusqu'à votre porte.",
     "o": [
       [
-        "Fermer la chapelle pour travaux",
+        "Fermer le temple pour travaux",
         {
           "or": 30,
           "pie": 20
@@ -441,11 +459,13 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
           "c": 3
         }
       ]
-    ]
+    ],
+    "gravure": "claude/maquettes_menus/parchemins_s01/g_fc70.png",
+    "usure": 2
   },
   {
     "id": "fc90",
-    "t": "Le tribunal d'Église",
+    "t": "Le tribunal du temple",
     "th": "foi",
     "ty": "F",
     "fac": "c",
@@ -454,10 +474,10 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
       1,
       3
     ],
-    "tx": "Odon a convoqué un tribunal d'Église. La plaque du banc des accusés est déjà gravée à votre nom.",
+    "tx": "Odon a convoqué un tribunal du temple. La plaque du banc des accusés est déjà gravée à votre nom.",
     "o": [
       [
-        "Payer l'évêque pour le rappeler",
+        "Payer le grand prêtre pour le rappeler",
         {
           "or": 100
         },
@@ -485,11 +505,13 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
           "p": 2
         }
       ]
-    ]
+    ],
+    "gravure": "claude/maquettes_menus/parchemins_s01/g_fc90.png",
+    "usure": 3
   },
   {
     "id": "fc15",
-    "t": "La chapelle vide",
+    "t": "Le temple vide",
     "th": "foi",
     "ty": "F",
     "fac": "c",
@@ -498,10 +520,10 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
       1,
       3
     ],
-    "tx": "Plus personne à la messe depuis la Saint-Luc. Odon la dit pour les chaises ; il trouve qu'elles écoutent mieux.",
+    "tx": "Plus personne au temple depuis la fête des moissons. Odon prêche pour les bancs ; il trouve qu'ils écoutent mieux.",
     "o": [
       [
-        "Faire repeindre la chapelle",
+        "Faire repeindre le temple",
         {
           "or": 30
         },
@@ -510,7 +532,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
         }
       ],
       [
-        "Rendre la messe obligatoire",
+        "Rendre les offices obligatoires",
         {
           "or": 15
         },
@@ -520,13 +542,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
         }
       ],
       [
-        "Laisser la chapelle fermer",
+        "Laisser le temple fermer",
         {},
         {
           "p": 2,
           "a": 1
         }
       ]
-    ]
+    ],
+    "gravure": "claude/maquettes_menus/parchemins_s01/g_fc15.png",
+    "usure": 0
   }
 ];

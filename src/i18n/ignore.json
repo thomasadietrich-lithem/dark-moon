@@ -182,5 +182,7 @@
  "<span class=\"ie mal\">{0} <b>−{1} %</b> {2}{3}</span>",
  " <em>({0} −{1} %)</em>",
  "<span class=\"ie mal\">{0} <b>−{1} %</b></span>",
- "<span class=\"ie\">{0} <b class=\"mal\">{1}</b> · {2} <b class=\"mal\">{3}</b></span>"
+ "<span class=\"ie\">{0} <b class=\"mal\">{1}</b> · {2} <b class=\"mal\">{3}</b></span>",
+ "width 2.6s cubic-bezier(.35,0,.2,1)",
+ "finPeur .4s ease-in-out infinite alternate"
 ]

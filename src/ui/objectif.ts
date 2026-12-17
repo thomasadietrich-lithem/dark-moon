@@ -22,7 +22,7 @@ export class WidgetObjectif {
       .obj b{font-weight:normal;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .obj .lg{display:flex;align-items:center;gap:8px}
       .obj .jg{flex:1;height:8px;border-radius:4px;background:rgba(242,236,220,.14);border:1px solid rgba(242,236,220,.28);overflow:hidden}
-      .obj .jg div{height:100%;background:linear-gradient(90deg,#c9983e,#ffe09a);transition:width .5s}
+      .obj .jg div{height:100%;background:linear-gradient(90deg,#c9983e,#ffe09a);transition:width .9s ease-out}
       .obj span{font-size:12px;opacity:.85;white-space:nowrap}
       .obj.fait{border-color:#8fd06a}
       .obj:hover{background:rgba(40,32,56,.85)}
@@ -244,6 +244,21 @@ export class WidgetObjectif {
    * (Thomas, 2026-12-17 : « sinon, on le rate »).
    */
   bloque: () => boolean = () => false;
+  /** Depuis quand la jauge de l'objectif en cours s'affiche pleine, en bas à gauche (secondes). */
+  private pleinDepuis: number | null = null;
+
+  /** Annonce d'objectif à l'écran : la carte ne réagit pas aux touchers (Thomas, 2026-12-17). */
+  annonce(): boolean {
+    return !!this.enCours || (!!this.attente && !this.bloque());
+  }
+
+  /**
+   * On ne passe à l'objectif suivant qu'après avoir vu la jauge se remplir en bas à gauche, même s'il est déjà tenu
+   * à son arrivée (Thomas, 2026-12-17 : le pré déjà possédé faisait sauter l'objectif sans rien montrer).
+   */
+  peutPasser(): boolean {
+    return this.pleinDepuis !== null && performance.now() / 1000 - this.pleinDepuis > 1.6;
+  }
   private attente: { titre: string; texte: string; libre: number } | null = null;
 
   maj(e: EtatObjectif, index: number): void {
@@ -269,6 +284,9 @@ export class WidgetObjectif {
     const i = index >= OBJECTIFS.length ? -1 : index;
     const o = OBJECTIFS[i < 0 ? OBJECTIFS.length - 1 : i];
     const v = Math.min(o.but, o.mesure(e));
+    const visible = !this.attente && !this.enCours && this.root.style.visibility !== "hidden";
+    if (i >= 0 && v >= o.but && visible) this.pleinDepuis ??= performance.now() / 1000;
+    else this.pleinDepuis = null;
     const key = `${i}|${v}`;
     if (key === this.last) return;
     if (i >= 0 && i !== this.indexAnnonce) {
