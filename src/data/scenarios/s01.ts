@@ -6,7 +6,7 @@
  */
 export type Effets = Partial<Record<"a" | "m" | "c" | "p", number>>;
 export type Option = [string, Record<string, number>, Effets, { suite?: [string, number] }?];
-export interface Evenement { id: string; t: string; th: string; ty: string; an: number[]; tx: string; o: Option[] }
+export interface Evenement { id: string; t: string; th: string; ty: string; an?: number[]; tx: string; o: Option[]; rang?: number }
 export interface ElementCarte { el: string; x: number; y: number; l?: string; d?: string }
 export interface Scenario {
   id: string; revision?: number; themes?: string[]; campagne: string; mission: number; titre: string; recit: string;
@@ -23,7 +23,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 6,
+ "revision": 7,
  "campagne": "La Lune Noire",
  "mission": 1,
  "titre": "Les premières terres",
@@ -376,5 +376,281 @@ export const S01: Scenario = {
   ]
  },
  "standard_note": "Vouvoiement et règles d influence : STANDARD_ECRITURE.md",
- "couts_note": "Coûts de la mission 1 à l échelle du stock de départ (or 30, nourriture 20, bois 10) : Thomas, 2026-12-17"
+ "couts_note": "Coûts de la mission 1 à l échelle du stock de départ (or 30, nourriture 20, bois 10) : Thomas, 2026-12-17",
+ "lunes_sang": [
+  {
+   "rang": 1,
+   "id": "ecarlate",
+   "t": "La lune écarlate",
+   "th": "lune",
+   "ty": "L",
+   "tx": "La lune rougit les toits. Toute la nuit, on frappe trois coups à chaque porte, et personne n'est dehors.",
+   "o": [
+    [
+     "Veillée à la chapelle",
+     {
+      "or": 6
+     },
+     {
+      "c": 1,
+      "p": -1
+     }
+    ],
+    [
+     "Couvre-feu armé",
+     {
+      "or": 5,
+      "nou": 3
+     },
+     {
+      "m": 1,
+      "p": -1
+     }
+    ],
+    [
+     "Attendre l'aube",
+     {},
+     {
+      "p": 2
+     }
+    ]
+   ]
+  },
+  {
+   "rang": 2,
+   "id": "lac",
+   "t": "Des ombres sur l'étang",
+   "th": "morts",
+   "ty": "L",
+   "tx": "Des gens marchent sur l'étang, vers la rive. L'eau ne bouge pas sous eux.",
+   "o": [
+    [
+     "Allumer des feux sur la rive",
+     {
+      "bois": 15,
+      "or": 5
+     },
+     {
+      "p": -1
+     }
+    ],
+    [
+     "Envoyer la milice",
+     {
+      "or": 15
+     },
+     {
+      "m": 2,
+      "p": -1
+     }
+    ],
+    [
+     "Rester derrière les murs",
+     {},
+     {
+      "p": 2,
+      "a": 1
+     }
+    ]
+   ]
+  },
+  {
+   "rang": 3,
+   "id": "goule",
+   "t": "La goule du cimetière",
+   "th": "morts",
+   "ty": "L",
+   "tx": "Une tombe ouverte, la terre rejetée vers l'extérieur. Le fossoyeur veut être payé double, ou pas du tout.",
+   "o": [
+    [
+     "Brûler le cimetière",
+     {
+      "bois": 20
+     },
+     {
+      "c": 2,
+      "p": -1
+     }
+    ],
+    [
+     "Chasseurs de nuit",
+     {
+      "or": 25,
+      "nou": 10
+     },
+     {
+      "m": 2,
+      "p": -2
+     }
+    ],
+    [
+     "Murer le cimetière",
+     {},
+     {
+      "p": 3,
+      "c": 1
+     }
+    ]
+   ]
+  },
+  {
+   "rang": 4,
+   "id": "morts",
+   "t": "Les morts ne dorment plus",
+   "th": "morts",
+   "ty": "L",
+   "tx": "Les morts rentrent chez eux. Ils frappent avant d'entrer.",
+   "o": [
+    [
+     "Bénir chaque tombe",
+     {
+      "or": 40
+     },
+     {
+      "c": 3,
+      "p": -2
+     }
+    ],
+    [
+     "Lever les chevaliers",
+     {
+      "or": 30,
+      "fer": 10
+     },
+     {
+      "m": 3,
+      "p": -2
+     }
+    ],
+    [
+     "Abandonner les hameaux",
+     {},
+     {
+      "p": 3,
+      "a": 2
+     }
+    ]
+   ]
+  },
+  {
+   "rang": 5,
+   "id": "siege",
+   "t": "Le siège",
+   "th": "morts",
+   "ty": "L",
+   "tx": "Une armée sans bannière entoure les murs. En quatre nuits, elle n'a pas allumé un feu ni mangé une miette.",
+   "o": [
+    [
+     "Tenir les murs",
+     {
+      "pie": 40,
+      "nou": 30
+     },
+     {
+      "m": 3,
+      "p": -1
+     }
+    ],
+    [
+     "Payer les reliques de l'évêque",
+     {
+      "or": 60
+     },
+     {
+      "c": 3,
+      "p": -1
+     }
+    ],
+    [
+     "Ouvrir les portes",
+     {},
+     {
+      "p": 4,
+      "m": 2,
+      "a": 1
+     }
+    ]
+   ]
+  },
+  {
+   "rang": 6,
+   "id": "horde",
+   "t": "La horde des cendres",
+   "th": "morts",
+   "ty": "L",
+   "tx": "Elle vient des landes, couverte de cendre. Derrière elle, l'herbe ne repousse pas.",
+   "o": [
+    [
+     "Brûler les ponts",
+     {
+      "bois": 80,
+      "pie": 20
+     },
+     {
+      "m": 1,
+      "p": -1
+     }
+    ],
+    [
+     "Sortie des chevaliers",
+     {
+      "or": 80,
+      "fer": 30
+     },
+     {
+      "m": 3,
+      "p": -3
+     }
+    ],
+    [
+     "Prier toute la nuit",
+     {},
+     {
+      "c": 3,
+      "p": 4
+     }
+    ]
+   ]
+  },
+  {
+   "rang": 7,
+   "id": "nuit",
+   "t": "La nuit sans aube",
+   "th": "lune",
+   "ty": "L",
+   "tx": "Les cloches sonnent matines et il fait nuit. À none, il fera encore nuit.",
+   "o": [
+    [
+     "Allumer tous les feux",
+     {
+      "bois": 100,
+      "nou": 40
+     },
+     {
+      "p": -2
+     }
+    ],
+    [
+     "Tout donner au temple",
+     {
+      "or": 120
+     },
+     {
+      "c": 4,
+      "p": -2
+     }
+    ],
+    [
+     "Attendre",
+     {},
+     {
+      "p": 5,
+      "a": 2,
+      "m": 2
+     }
+    ]
+   ]
+  }
+ ],
+ "lunes_sang_regle": "Événement OBLIGATOIRE à chaque lune de sang (Thomas, 2026-12-17) : la nuit tombe, puis l'événement suivant de la liste s'ouvre, jeu en pause. Chaque lune est pire que la précédente. Ordre = ordre des lunes de la partie (1 en an 1, 2 en an 2, 4 en an 3)."
 };

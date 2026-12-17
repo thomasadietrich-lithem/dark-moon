@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.46 — 2026-12-17
+
+- Lune de sang : événement critique obligatoire. La nuit tombe, puis la fenêtre s'ouvre (jeu en pause). Une fiche par lune, de pire en pire (s01.json révision 7 : 7 lunes).
+- Atelier : numéros des cases.
+
 ## 0.0.45 — 2026-12-17
 
 - « ! » des ressources pas encore exploitables en blanc.
