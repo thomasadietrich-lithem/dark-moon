@@ -28,6 +28,8 @@ const SELECTEURS: Record<string, string> = {
  */
 const SOUS_CIBLES: Record<string, string[]> = {
   arbre: ['.arb button[data-ong="societe"]:not(.on)', '.arb button.nd[data-id="age2"]'],
+  // former une escouade : le bouton Escouade brille dans la roue de la citadelle (Thomas, 2026-12-17)
+  defense: ['.rad .it[data-picto="epees"]'],
 };
 /** Cibles dessinées sur la carte (cases, citadelle, flèche). */
 export const CIBLES_CARTE = ["c_inc", "c_vois", "c_bat", "defense", "citadelle", "direction"];
@@ -38,6 +40,7 @@ function style(): void {
   css = true;
   const s = document.createElement("style");
   s.textContent = `
+    .rad .it.gigote{filter:drop-shadow(0 0 3px #ffd678) drop-shadow(0 0 10px rgba(255,200,90,.9))}
     .gigote{animation:gigote ${PERIODE}s ease-in-out infinite}
     @keyframes gigote{
       0%,72%,100%{rotate:0deg;box-shadow:none}

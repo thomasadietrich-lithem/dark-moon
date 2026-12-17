@@ -6,7 +6,7 @@
  */
 import { Astuces } from "./ui/astuces";
 import { Cibles, PERIODE } from "./ui/cibles";
-import { picto } from "./render/pictos";
+import { fixerAgeCitadelle, picto } from "./render/pictos";
 import { rafraichirPrix } from "./ui/prixvivants";
 import type { Statut } from "./data/carte";
 import { CHANCE_NIVEAU, EV_INFLUENCE, niveauInfluence } from "./data/scenarios/influence";
@@ -32,14 +32,14 @@ import { WidgetObjectif } from "./ui/objectif";
 import { AlerteFamine } from "./ui/alerte";
 import { ecrire, lire } from "./core/sauvegarde";
 import { Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
-import { chiffre, cranesSous, dessinerBande, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
+import { chiffre, cranesSous, dessinerBande, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { peintureCase, peintureCitadelle } from "./render/batiments";
 import type { Escouade } from "./core/jeu";
-import { ACQUIS_DEPART, LIGNE_BATIMENT, niveauLigne } from "./data/technologies";
-import { BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
+import { ACQUIS_DEPART, LIGNE_BATIMENT, TECHNOS, niveauLigne } from "./data/technologies";
+import { FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr } from "./i18n/i18n";
 import { MW, MH } from "./ui/camera";
 
@@ -82,6 +82,7 @@ const astuces = new Astuces([
 let objectif: WidgetObjectif | null = null;
 let alerte: AlerteFamine | null = null;
 let dejaSang = false;
+let dejaSansFeu = false;
 let dernierJour = horloge.jour;
 let centreAuDepart = false;
 const ambiance = new Ambiance();
@@ -113,7 +114,14 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
   const n = niv + 1;
   // un niveau se construit seulement une fois débloqué dans l'arbre technologique (Thomas, 2026-12-16 soir) : grisé avant
   const ligne = LIGNE_BATIMENT[bat.id];
-  const bloque = ligne && arbre && niveauLigne(arbre.acquis, ligne) < n ? tr("À débloquer dans l'arbre technologique") : undefined;
+  // ressource pas encore exploitable : on dit à quel âge (Thomas, 2026-12-17 : « débloqué à l'âge II »)
+  let bloque: string | undefined;
+  if (ligne && arbre && niveauLigne(arbre.acquis, ligne) < n) {
+    const tech = TECHNOS.find((x) => x.ligne === ligne && x.niveau === n);
+    bloque = tech && tech.age > jeu.age
+      ? tr("Débloqué à l'âge {a}").replace("{a}", ROMAIN[tech.age])
+      : tr("À débloquer dans l'arbre technologique");
+  }
   return {
     bloque,
     picto: bat.picto,
@@ -160,9 +168,10 @@ function placeSur(tuile: number, rangSurCase: number): [number, number] {
 }
 
 /** Position de chaque escouade (pied du porte-étendard) : sur sa case, ou sur le chemin de sa marche. */
-function positions(): Map<number, { x: number; y: number; vers?: [number, number]; trace?: [number, number][] }> {
+type PosEscouade = { x: number; y: number; vers?: [number, number]; trace?: [number, number][]; ch?: { pts: [number, number][]; cum: number[] }; L?: number };
+function positions(): Map<number, PosEscouade> {
   const parCase = new Map<number, number>();
-  const out = new Map<number, { x: number; y: number; vers?: [number, number]; trace?: [number, number][] }>();
+  const out = new Map<number, PosEscouade>();
   const rang = (tuile: number) => {
     const k = parCase.get(tuile) ?? 0;
     parCase.set(tuile, k + 1);
@@ -182,7 +191,7 @@ function positions(): Map<number, { x: number; y: number; vers?: [number, number
     const ch = map.chemin(x0, y0, x1, y1, e.tuile, e.vers);
     const [x, y] = map.pointSur(ch, q);
     const L = ch.cum[ch.cum.length - 1] * q;
-    out.set(e.id, { x, y, vers: [x1, y1], trace: ch.pts.filter((_, i) => ch.cum[i] > L) });
+    out.set(e.id, { x, y, vers: [x1, y1], trace: ch.pts.filter((_, i) => ch.cum[i] > L), ch, L });
   }
   return out;
 }
@@ -456,6 +465,8 @@ function draw(): void {
     }
     map.poids = poids(horloge.jour);
     map.nuit = nuitDeLune(horloge.jour);
+    map.pause = horloge.enPause;
+    fixerAgeCitadelle(jeu.age);
     map.sang = estLuneDeSang(horloge.jour);
     // la nuit d'une lune de sang fait monter la peur, une fois
     const nuitSang = map.sang && map.nuit > 0.5;
@@ -474,6 +485,14 @@ function draw(): void {
       }
     }
     map.peintures = peintures;
+    // pleine lune sans bois : les feux de la citadelle s'éteignent, la peur monte, une fois par nuit (Thomas, 2026-12-17)
+    const sansFeu = map.nuit > 0.5 && jeu.stocks.bois < 1;
+    map.sansFeu = sansFeu && map.citadelle >= 0 ? peintureCitadelle(map.citadelle, jeu.base.citadelle ?? 1, jeu.base.maisons ?? 0) : null;
+    if (sansFeu && !dejaSansFeu) {
+      jeu.effrayer(5, "Citadelle sans feu");
+      toast(tr("Plus de bois : les feux de la citadelle s'éteignent sous la pleine lune. La peur monte."));
+    }
+    dejaSansFeu = sansFeu;
     // chantiers : le niveau visé monte peu à peu sur la carte (Thomas, 2026-12-17)
     map.chantiersPeints.clear();
     for (const c of jeu.chantiers) {
@@ -504,11 +523,19 @@ function draw(): void {
       return { ressource: PICTO_STOCK[x.stock], t0: x.debut * 7, cibles: cibles.length ? cibles : map.voisins(map.citadelle).slice(0, 3) };
     });
     for (const r of jeu.retours.splice(0)) map.gains.push({ picto: PICTO_STOCK[r.stock], quantite: r.gain, t0: t });
+    // dernière place de chaque escouade hors combat : la mêlée part de là (Thomas, 2026-12-17 : pas de saut au contact)
+    for (const e of jeu.escouades) if (!(e.vers === undefined && jeu.bataille.combatSur(e.tuile)) && pos.get(e.id)) derniereA.set(e.id, [pos.get(e.id)!.x, pos.get(e.id)!.y]);
     map.troupes = jeu.escouades
       .filter((e) => !(e.vers === undefined && jeu.bataille.combatSur(e.tuile)))
-      .map((e) => ({ ...pos.get(e.id)!, rang: rg, choisie: e.id === escouadeChoisie, decalage: e.id * 1.7 }));
+      .map((e) => {
+        const p = pos.get(e.id)!;
+        // en marche : une colonne lâche qui suit le chemin, homme par homme (Thomas, 2026-12-17)
+        const hommes = hommesDebout(e.pv ?? e.pvMax ?? 1, STATS_RANG[Math.min(2, rg)].pvHomme) || STATS_RANG[Math.min(2, rg)].hommes;
+        const colonne = p.ch && p.L !== undefined ? { ch: p.ch, L: p.L, hommes: Math.min(STATS_RANG[Math.min(2, rg)].hommes, hommes) } : undefined;
+        return { x: p.x, y: p.y, vers: p.vers, trace: p.trace, colonne, rang: rg, choisie: e.id === escouadeChoisie, decalage: e.id * 1.7 };
+      });
     map.draw(ctx, cam, t, dt);
-    ambiance.draw(ctx, cam.rx, cam.ry, cam.rw, cam.rh, map.nuit, map.sang, t, Math.min(dt, 0.1));
+    ambiance.draw(ctx, cam.rx, cam.ry, cam.rw, cam.rh, map.nuit, map.sang, t, Math.min(dt, 0.1), horloge.enPause);
     // cercle de sélection ouvert : la carte se voile pour ne pas surcharger (Thomas, 2026-12-16)
     voileRoue += ((radial?.ouvert ? 1 : 0) - voileRoue) * Math.min(1, dt * 8);
     if (voileRoue > 0.01) {
@@ -562,6 +589,20 @@ function draw(): void {
       if (c.type === "escouade") rangDuPicto(rangDe(jeu.rangMilitaire));
       const [sx, sy] = map.centreEcran(c.tuile, cam);
       dessinerJauge(ctx, c, pictoChantier(c.tuile), sx, sy, jeu.progres(c, horloge.jour), horloge.jour, t, horloge.enPause || jeu.enAttente(c, horloge.jour));
+    }
+    // cases attaquées : pause de production et compte à rebours avant la perte ; bâtiments en feu : jours avant destruction
+    for (const id of jeu.contestees ?? []) {
+      if (map.hidden.has(id)) continue;
+      const [sx, sy] = map.centreEcran(id, cam);
+      const niv = jeu.batiments.get(id)?.niveau ?? 0;
+      const tot = SIEGE_PERTE + SIEGE_PAR_NIVEAU * niv, fait = jeu.siege?.[id] ?? 0;
+      alerteCase(ctx, sx, sy + 30, fait / tot, Math.max(0, Math.ceil(tot - fait)), "pause", t, jeu.escouades.some((e) => e.tuile === id && e.vers === undefined));
+    }
+    for (const [k, f] of Object.entries(jeu.feux ?? {})) {
+      const id = Number(k);
+      if (map.hidden.has(id)) continue;
+      const [sx, sy] = map.centreEcran(id, cam);
+      alerteCase(ctx, sx, sy + 30, (horloge.jour - f.debut) / f.duree, Math.max(0, Math.ceil(f.debut + f.duree - horloge.jour)), "feu", t, false);
     }
     // corruption en cours : petit cadran violet de 0 à 100 sous la case (jamais sous les nuages)
     for (const [k, v] of Object.entries(jeu.bataille.corruption)) {
@@ -691,6 +732,49 @@ function combats(): void {
   if (morts.length) {
     jeu.escouades = jeu.escouades.filter((e) => !morts.includes(e.id));
     if (escouadeChoisie !== null && morts.includes(escouadeChoisie)) escouadeChoisie = null;
+  }
+  // cases à vous attaquées (Thomas, 2026-12-17) : une bande s'y tient → production en pause, frontière qui clignote ;
+  // sans défense, la case est perdue au bout d'un temps (plus long si le bâtiment est d'un haut niveau), puis ses
+  // bâtiments brûlent et finissent détruits, sauf si une escouade chasse l'ennemi avant
+  {
+    const pasJ = B.pasJours;
+    const occupees = new Set(B.bandes.filter((b) => b.vers === undefined).map((b) => b.tuile));
+    const gardees = new Set(jeu.escouades.filter((e) => e.vers === undefined).map((e) => e.tuile));
+    jeu.siege ??= {};
+    jeu.feux ??= {};
+    jeu.contestees = [...map.statuts].filter(([id, s]) => s === "possede" && id !== map.citadelle && occupees.has(id)).map(([id]) => id);
+    for (const id of jeu.contestees) {
+      if (gardees.has(id)) continue;
+      jeu.siege[id] = (jeu.siege[id] ?? 0) + pasJ;
+      const niv = jeu.batiments.get(id)?.niveau ?? 0;
+      if (jeu.siege[id] >= SIEGE_PERTE + SIEGE_PAR_NIVEAU * niv) {
+        delete jeu.siege[id];
+        map.setStatut(id, null);
+        jeu.chantiers = jeu.chantiers.filter((c) => c.tuile !== id);
+        jeu.effrayer(4, "Cases perdues");
+        if (jeu.batiments.has(id)) {
+          jeu.feux[id] = { debut: horloge.jour, duree: FEU_DUREE + 5 * niv };
+          toast(tr("Une case est tombée : ses bâtiments brûlent. Envoyez une escouade pour les sauver."));
+        } else toast(tr("Une case est tombée aux mains de l'ennemi."));
+      }
+    }
+    for (const k of Object.keys(jeu.siege)) if (!jeu.contestees.includes(Number(k))) delete jeu.siege[Number(k)];
+    for (const k of Object.keys(jeu.feux)) {
+      const id = Number(k), f = jeu.feux[id];
+      if (gardees.has(id) && !occupees.has(id)) {
+        // une escouade a chassé l'ennemi : l'incendie est éteint, la case vous revient
+        delete jeu.feux[id];
+        map.setStatut(id, "possede");
+        toast(tr("Incendie éteint : la case vous revient."));
+      } else if (horloge.jour >= f.debut + f.duree) {
+        delete jeu.feux[id];
+        jeu.batiments.delete(id);
+        map.batiments.delete(id);
+        toast(tr("Un bâtiment a brûlé jusqu'aux fondations."));
+      }
+    }
+    map.contestees = jeu.contestees;
+    map.feux = new Map(Object.entries(jeu.feux).map(([k, f]) => [Number(k), Math.min(1, (horloge.jour - f.debut) / f.duree)]));
   }
   // cases tombées à 100 : perdues pour le joueur (bâtiment compris), corrompues sur la carte
   // purifiée sous 100 : la case n'est plus « corrompue » (elle reste à reprendre)
@@ -1067,7 +1151,7 @@ let habitantsAlpha = 1;
 
 /** Bandes, mêlées, chiffres de dégâts et fins de combat (coordonnées de carte). */
 
-type DispoBande = { b: Bande; x: number; y: number; dir?: [number, number]; ombre: boolean };
+type DispoBande = { b: Bande; x: number; y: number; dir?: [number, number]; ombre: boolean; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number } };
 let dispoBandes: { t: number; liste: DispoBande[] } = { t: -1, liste: [] };
 const tampOmbre = document.createElement("canvas");
 const gOmbre = tampOmbre.getContext("2d")!;
@@ -1105,6 +1189,9 @@ function ombresBandes(g: CanvasRenderingContext2D, liste: DispoBande[], t: numbe
   }
 }
 
+/** Dernières places hors mêlée (escouades, bandes), en coordonnées de carte. */
+const derniereA = new Map<number, [number, number]>();
+const derniereE = new Map<number, [number, number]>();
 function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, couche: "sol" | "brume"): void {
   const B = jeu.bataille;
   const jour = horloge.jour;
@@ -1112,26 +1199,37 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   // récolte des escouades au repos : un petit « +1 » et le picto de la ressource qui montent doucement
   if (couche === "brume" && recoltes.length) {
     const now = performance.now() / 1000;
-    for (let i = recoltes.length - 1; i >= 0; i--) if (now - recoltes[i].t > 2.2) recoltes.splice(i, 1);
+    for (let i = recoltes.length - 1; i >= 0; i--) if (now - recoltes[i].t > 2.8) recoltes.splice(i, 1);
     const pos = positions();
     for (const r of recoltes) {
       if (now < r.t || !vu(r.tuile)) continue;
       const p = r.id !== undefined ? pos.get(r.id) : (() => { const f = map.fiches[r.tuile]; const c = map.terreProche(f.x, f.y + 6, r.tuile); return { x: c[0], y: c[1] + 10 }; })();
       if (!p) continue;
-      const a = (now - r.t) / 2.2;
-      const y = p.y - 34 - 16 * a;
-      const al = a < 0.15 ? a / 0.15 : 1 - Math.max(0, (a - 0.6) / 0.4);
-      picto(g, r.picto, p.x - 7 * px, y, 9 * px, 0.9 * al);
+      // plus visible (Thomas, 2026-12-17) : picto en couleur plus grand, halo clair derrière, chiffre en gras
+      const a = (now - r.t) / 2.8;
+      const y = p.y - 38 * px - 22 * px * a;
+      const al = a < 0.12 ? a / 0.12 : 1 - Math.max(0, (a - 0.65) / 0.35);
+      if (al <= 0) continue;
+      g.save();
+      g.globalAlpha = al * 0.55;
+      const hx = p.x - 4 * px;
+      const hg = g.createRadialGradient(hx, y, 0, hx, y, 26 * px);
+      hg.addColorStop(0, "rgba(255,240,190,.9)");
+      hg.addColorStop(1, "rgba(255,240,190,0)");
+      g.fillStyle = hg;
+      g.fillRect(hx - 26 * px, y - 26 * px, 52 * px, 52 * px);
+      g.restore();
+      picto(g, r.picto, p.x - 11 * px, y, 15 * px, al, "couleur");
       g.save();
       g.globalAlpha = al;
-      g.font = `${Math.round(11 * px)}px Georgia, serif`;
+      g.font = `bold ${Math.round(17 * px)}px Georgia, serif`;
       g.textAlign = "left";
       g.textBaseline = "middle";
-      g.lineWidth = 3 * px;
-      g.strokeStyle = "rgba(10,8,16,.85)";
-      g.strokeText(`+${r.n}`, p.x + 3 * px, y);
-      g.fillStyle = "#cfe8a8";
-      g.fillText(`+${r.n}`, p.x + 3 * px, y);
+      g.lineWidth = 4 * px;
+      g.strokeStyle = "rgba(10,8,16,.9)";
+      g.strokeText(`+${r.n}`, p.x + 6 * px, y);
+      g.fillStyle = "#e4f7b8";
+      g.fillText(`+${r.n}`, p.x + 6 * px, y);
       g.restore();
     }
   }
@@ -1165,6 +1263,26 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     if (!vu(c.tuile) || couche !== "sol") continue;
     const [x, y] = centre(c.tuile);
     fumeeCombat(g, x, y, 10 + 6 * Math.max(2, c.groupes), t, false, c.tuile);
+  }
+  // bâtiments en feu : flammes et fumée noire sur la case (Thomas, 2026-12-17)
+  if (couche === "sol") {
+    for (const [id, p] of map.feux) {
+      if (!vu(id)) continue;
+      const [fx, fy] = centre(id);
+      fumeeCombat(g, fx, fy - 6, 22, t, true, id);
+      for (let k = 0; k < 7; k++) {
+        const a = (k / 7) * Math.PI * 2 + id;
+        const bx = fx + Math.cos(a) * 14 * (0.5 + 0.5 * Math.sin(k * 2.3)), by = fy + Math.sin(a) * 8;
+        const h = (8 + 6 * Math.sin(t * 7 + k * 1.9)) * (1 - p * 0.5);
+        g.beginPath();
+        g.moveTo(bx - 3, by);
+        g.quadraticCurveTo(bx - 2, by - h * 0.6, bx, by - h);
+        g.quadraticCurveTo(bx + 2, by - h * 0.6, bx + 3, by);
+        g.closePath();
+        g.fillStyle = k % 2 ? "rgba(255,170,50,0.9)" : "rgba(255,110,30,0.85)";
+        g.fill();
+      }
+    }
   }
   const [cxC, cyC] = centre(map.citadelle);
   if (couche === "sol" && assieges.length) fumeeCombat(g, cxC, cyC - 4, 40, t, true, map.citadelle);
@@ -1201,10 +1319,11 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   };
   const lisiere = (id: number) => map.voisins(id).some((v) => vu(v));
   const positionsBandes = new Map<number, [number, number]>();
-  const aDessiner: { b: (typeof libres)[number]; x: number; y: number; dir?: [number, number]; ombre: boolean }[] = [];
+  const aDessiner: DispoBande[] = [];
   for (const b of libres) {
     let [x, y] = place(b, b.tuile);
     let dir: [number, number] | undefined;
+    let colonne: DispoBande["colonne"];
     let visible = vu(b.tuile), proche = lisiere(b.tuile);
     if (b.vers !== undefined && b.depart !== undefined && b.arrivee !== undefined) {
       const [x1, y1] = place(b, b.vers);
@@ -1213,13 +1332,15 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       const [nx, ny] = map.pointSur(ch, Math.min(1, p + 0.03));
       [x, y] = map.pointSur(ch, p);
       dir = [nx - x, ny - y];
+      colonne = { ch, L: ch.cum[ch.cum.length - 1] * p };
       if (Math.hypot(dir[0], dir[1]) < 1e-3) dir = undefined;
       visible ||= vu(b.vers);
       proche ||= lisiere(b.vers);
     }
     positionsBandes.set(b.id, [x, y]);
+    derniereE.set(b.id, [x, y]);
     // dans la brume : seulement des ombres qui rôdent, sur les cases au bord de ce qu'on voit (Thomas, 2026-12-16)
-    if (visible) aDessiner.push({ b, x, y, dir, ombre: false });
+    if (visible) aDessiner.push({ b, x, y, dir, ombre: false, colonne });
     else if (proche) aDessiner.push({ b, x, y, dir, ombre: true });
   }
   aDessiner.sort((u, v) => u.y - v.y);
@@ -1232,6 +1353,13 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   for (const d of aDessiner) {
     // les ombres dans la brume ne se dessinent que dans la passe « brume » (au-dessus des nuages)
     if (d.ombre) continue;
+    if (d.colonne) {
+      // en marche : en colonne lâche sur son chemin, jamais sur l'eau (Thomas, 2026-12-17)
+      const c = d.colonne;
+      dessinerColonne(g, d.b.famille, MEMBRES_CRANES[Math.min(5, d.b.cranes)], (r) => map.pointRecul(c.ch, c.L, r), t, d.b.id, (x, y) => !map.surEau(x, y));
+      cranesSous(g, d.b.cranes, d.x, d.y + 14, px);
+      continue;
+    }
     dessinerBande(g, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined, d.dir);
     cranesSous(g, d.b.cranes, d.x, d.y + 30, px);
   }
@@ -1297,7 +1425,13 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     const pvA = A.reduce((s, e) => s + (e.pv ?? 0), 0), maxA = A.reduce((s, e) => s + (e.pvMax ?? 1), 0);
     const pvE = E.reduce((s, b) => s + b.pv, 0), maxE = E.reduce((s, b) => s + b.pvMax, 0);
     const xp = Math.max(...A.map((e) => e.xp ?? 0));
+    const moy = (l: ([number, number] | undefined)[]): [number, number] | undefined => {
+      const v = l.filter((p): p is [number, number] => !!p);
+      return v.length ? [v.reduce((s, p) => s + p[0], 0) / v.length, v.reduce((s, p) => s + p[1], 0) / v.length] : undefined;
+    };
     dessinerMelee(g, {
+      origA: moy(A.map((e) => derniereA.get(e.id))), origE: moy(E.map((b) => derniereE.get(b.id))),
+      entree: Math.min(1, Math.max(0, (jour - c.debut) / 0.9)),
       tuile: c.tuile, x, y, typeA: typeAllie(rang), typeE: E[0].famille,
       hommesA: A.reduce((s, e) => s + hommesDebout(e.pv ?? 0, sR.pvHomme), 0),
       hommesE: E.reduce((s, b) => s + hommesDebout(b.pv, STATS_FAMILLE[b.famille].pvMembre * mult), 0),
@@ -1475,6 +1609,61 @@ requestAnimationFrame(draw);
   jeu: () => jeu,
   astuces: () => astuces,
 };
+
+/**
+ * Alerte sous une case (Thomas, 2026-12-17) : « pause » = case attaquée, production arrêtée, anneau rouge qui se
+ * remplit jusqu'à la perte ; « feu » = bâtiment en feu, anneau orange jusqu'à la destruction. Le nombre de jours
+ * restants est écrit à côté, pour pousser à défendre. `tenue` : une escouade défend, le compte est suspendu.
+ */
+function alerteCase(g: CanvasRenderingContext2D, x: number, y: number, p: number, jours: number, kind: "pause" | "feu", t: number, tenue: boolean): void {
+  const r = 13;
+  const coul = kind === "feu" ? "255,150,40" : "235,60,45";
+  g.save();
+  const pulse = tenue ? 0.6 : 0.75 + 0.25 * Math.sin(t * 5);
+  g.globalAlpha = pulse;
+  g.beginPath();
+  g.arc(x, y, r + 4, 0, Math.PI * 2);
+  g.fillStyle = "rgba(14,12,24,0.88)";
+  g.fill();
+  g.lineWidth = 1;
+  g.strokeStyle = `rgba(${coul},0.6)`;
+  g.stroke();
+  g.beginPath();
+  g.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, Math.max(0, p)));
+  g.lineWidth = 3.5;
+  g.strokeStyle = `rgb(${coul})`;
+  g.stroke();
+  g.globalAlpha = 1;
+  if (kind === "pause") {
+    g.fillStyle = "#f2ecdc";
+    g.fillRect(x - 5, y - 6, 3.6, 12);
+    g.fillRect(x + 1.4, y - 6, 3.6, 12);
+  } else {
+    // petite flamme
+    const h = 1 + 0.12 * Math.sin(t * 9);
+    g.beginPath();
+    g.moveTo(x, y - 8 * h);
+    g.quadraticCurveTo(x + 7, y - 1, x + 4, y + 5);
+    g.quadraticCurveTo(x, y + 8, x - 4, y + 5);
+    g.quadraticCurveTo(x - 7, y - 1, x, y - 8 * h);
+    g.fillStyle = "#ffb03a";
+    g.fill();
+    g.beginPath();
+    g.ellipse(x, y + 2, 2.4, 3.6, 0, 0, Math.PI * 2);
+    g.fillStyle = "#fff1b8";
+    g.fill();
+  }
+  g.font = "bold 12px Georgia, serif";
+  g.textAlign = "left";
+  g.textBaseline = "middle";
+  g.lineWidth = 3;
+  g.strokeStyle = "rgba(14,12,24,0.9)";
+  const txt = tenue ? tr("défendue") : tr("{n} j").replace("{n}", String(jours));
+  g.strokeText(txt, x + r + 7, y);
+  g.fillStyle = `rgb(${coul})`;
+  g.fillText(txt, x + r + 7, y);
+  g.restore();
+}
 
 /** Cadran de corruption : anneau violet qui se remplit, rouge au-delà de 50 (production divisée par deux). */
 function cadranCorruption(g: CanvasRenderingContext2D, x: number, y: number, v: number, t: number): void {

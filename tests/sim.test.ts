@@ -162,13 +162,13 @@ test("étoiles de fin : 5 pour une victoire rapide et calme, au moins 1", async 
   assert.ok(etoilesFin(700, 35) < 5);
 });
 
-test("première attaque : l'escouade de base bat une bande d'un crâne, quel que soit le hasard", async () => {
+test("l'escouade de niveau I bat aisément une bande de squelettes (2 crânes, même par surprise), quel que soit le hasard", async () => {
   const { Bataille, pvMaxEscouade } = await import("../src/core/combat");
   for (let graine = 1; graine <= 30; graine++) {
     const B = new Bataille();
     B.rngEtat = graine * 7919;
     const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 10), possede: (id: number) => id === 2, distance: () => 1, citadelle: 0 };
-    const b = B.ajouterBande("morts", 1, 2, 400);
+    const b = B.ajouterBande("morts", 2, 2, 400);
     b.repos = 9999;
     b.surprise = 400 + 3; // même par surprise (3 jours d'avantage) (elle sort de la brume), la première attaque reste gagnable
     const pv = pvMaxEscouade(0, 0);

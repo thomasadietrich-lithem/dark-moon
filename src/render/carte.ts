@@ -7,6 +7,7 @@
  * Affichage seulement : aucune règle de jeu ici. Le hasard passe par Rng (jamais Math.random).
  */
 import { dessinerEscouade } from "./escouades";
+import { dessinerColonne, typeAllie } from "./troupes";
 import { dessinerBatiments, dessinerChantiers, dessinerLumieres } from "./batiments";
 import { Rng } from "../core/rng";
 import { Fog } from "./brouillard";
@@ -96,7 +97,7 @@ export class AnimatedMap {
     return [...(this.relies[id] ?? [])];
   }
   /** Escouades à dessiner (posées par le jeu à chaque image) : pied du porte-étendard, rang, marche en cours. */
-  troupes: { x: number; y: number; rang: number; choisie: boolean; vers?: [number, number]; trace?: [number, number][]; decalage: number }[] = [];
+  troupes: { x: number; y: number; rang: number; choisie: boolean; vers?: [number, number]; trace?: [number, number][]; decalage: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number; hommes: number } }[] = [];
   private now = 0;
   options: Options = { pictos: true, oiseaux: true, voiles: true, eclaircies: true, meteo: true, profondeur: true, brouillardVivant: true };
   /** Poids des saisons et nuit de pleine lune (0 à 1), donnés à chaque image par le calendrier. */
@@ -115,6 +116,10 @@ export class AnimatedMap {
    */
   private relies: Set<number>[] = [];
   private meteo = new Meteo(new Rng(7));
+  /** Jeu en pause : la météo se fige. */
+  pause = false;
+  /** Peinture de la citadelle dont les feux sont éteints (plus de bois une nuit de pleine lune). */
+  sansFeu: string | null = null;
   private fog?: Fog;
   private fx?: FogFx;
   private ids = new Uint8Array(MW * MH);
@@ -445,6 +450,16 @@ export class AnimatedMap {
   }
 
   /** Point d'un trajet à la fraction q (0 à 1) de sa longueur. */
+  /** Point du chemin `recul` unités derrière la distance L parcourue, et direction locale (dx, dy). */
+  pointRecul(c: { pts: [number, number][]; cum: number[] }, L: number, recul: number): [number, number, number, number] {
+    const D = Math.max(0, L - recul);
+    let i = 1;
+    while (i < c.cum.length - 1 && c.cum[i] < D) i++;
+    const s = c.cum[i] - c.cum[i - 1] || 1, f = Math.min(1, (D - c.cum[i - 1]) / s);
+    const [ax, ay] = c.pts[i - 1] ?? c.pts[0], [bx, by] = c.pts[i] ?? c.pts[0];
+    return [ax + (bx - ax) * f, ay + (by - ay) * f, bx - ax, by - ay];
+  }
+
   pointSur(c: { pts: [number, number][]; cum: number[] }, q: number): [number, number] {
     const L = c.cum[c.cum.length - 1] * Math.min(1, Math.max(0, q));
     let i = 1;
@@ -534,6 +549,46 @@ export class AnimatedMap {
    * Territoire possédé (v0.0.10, Thomas : « plus smooth, plus épaisse, on évite les angles trop abrupts ») : l'union
    * des cases possédées, adoucie par un flou, puis une bordure épaisse au niveau 0,5 et une lueur intérieure.
    */
+  /**
+   * Frontière lisse d'un ensemble de cases (même dessin que le territoire du joueur : contour flouté puis bord net),
+   * pour les zones ennemies et les cases attaquées (Thomas, 2026-12-17 : « les mêmes courbes »).
+   */
+  private calqueUni(ids: number[], couleur: [number, number, number], out: HTMLCanvasElement): void {
+    const aff = out.getContext("2d")!;
+    aff.clearRect(0, 0, MW, MH);
+    if (!ids.length) return;
+    const g = this.territoireCalc.getContext("2d", { willReadFrequently: true })!;
+    g.clearRect(0, 0, MW, MH);
+    const m = canvas(MW, MH);
+    const mg = m.getContext("2d")!;
+    const img = mg.createImageData(MW, MH);
+    const set = new Set(ids.map((i) => i + 1));
+    for (let i = 0; i < MW * MH; i++) if (set.has(this.ids[i])) img.data[i * 4 + 3] = 255;
+    mg.putImageData(img, 0, 0);
+    g.filter = "blur(6px)";
+    g.drawImage(m, 0, 0);
+    g.filter = "none";
+    const d = g.getImageData(0, 0, MW, MH);
+    const [r, gg, b] = couleur;
+    for (let i = 0; i < MW * MH; i++) {
+      const v = d.data[i * 4 + 3] / 255;
+      const bord = Math.max(0, 1 - Math.abs(v - 0.5) / 0.27);
+      const dedans = v > 0.5 ? Math.max(0, 0.35 - (v - 0.5) * 0.7) : 0;
+      const a = Math.min(1, bord * 0.95 + dedans);
+      d.data[i * 4] = r; d.data[i * 4 + 1] = gg; d.data[i * 4 + 2] = b; d.data[i * 4 + 3] = Math.round(a * 255);
+    }
+    g.putImageData(d, 0, 0);
+    aff.drawImage(this.territoireCalc, 0, 0);
+  }
+  private ennemi = canvas(MW, MH);
+  private ennemiCle = "";
+  private attaque = canvas(MW, MH);
+  private attaqueCle = "";
+  /** Cases à vous attaquées (une bande s'y tient) : leur frontière clignote en rouge. */
+  contestees: number[] = [];
+  /** Bâtiments en feu : case → avancement de la destruction (0 à 1). */
+  feux = new Map<number, number>();
+
   private refaireTerritoire(): void {
     const ids = [...this.statuts].filter(([, s]) => s === "possede").map(([id]) => id).sort((a, b) => a - b);
     const ann = [...this.annexion].map(([id, p]) => [id, Math.round(p * 20) / 20] as const).filter(([, p]) => p > 0);
@@ -847,7 +902,8 @@ export class AnimatedMap {
     this.update(dt);
     const p = this.poids;
     const n = this.nuit;
-    if (this.options.meteo) this.meteo.update(dt, p, cam.vx, cam.vy);
+    // en pause, flocons, feuilles et pétales restent suspendus là où ils sont (Thomas, 2026-12-17)
+    if (this.options.meteo && !this.pause) this.meteo.update(dt, p, cam.vx, cam.vy);
     g.save();
     g.beginPath();
     g.rect(cam.rx, cam.ry, cam.rw, cam.rh);
@@ -973,7 +1029,10 @@ export class AnimatedMap {
         g.strokeStyle = "rgba(240,210,130,0.95)";
         g.stroke();
       }
-      dessinerEscouade(g, e.rang, e.x, e.y, t, e.decalage);
+      if (e.colonne) {
+        const c = e.colonne;
+        dessinerColonne(g, typeAllie(e.rang), c.hommes, (r) => this.pointRecul(c.ch, c.L, r), t, Math.round(e.decalage * 10), (x, y) => !this.surEau(x, y));
+      } else dessinerEscouade(g, e.rang, e.x, e.y, t, e.decalage);
     }
     // brouillard (vivant sur les cases voisines, recul à la découverte), puis les frontières des voisines
     this.fx.draw(g, this.fog.layer, t, dt, fx, fy, this.options.brouillardVivant);
@@ -1008,7 +1067,7 @@ export class AnimatedMap {
       this.drawNight(g, n, this.sang);
       g.save();
       g.translate(gx, gy);
-      dessinerLumieres(g, this.peintures, n, t);
+      dessinerLumieres(g, this.sansFeu ? this.peintures.filter((p) => p !== this.sansFeu) : this.peintures, n, t);
       g.restore();
     }
     if (this.options.meteo) this.meteo.draw(g);
@@ -1018,12 +1077,33 @@ export class AnimatedMap {
     this.refaireTerritoire();
     g.globalAlpha = 0.7 + 0.3 * Math.sin(t * 1.8);
     g.drawImage(this.territoire, 0, 0);
+    // zones ennemies (cases corrompues) : la même frontière lisse que la vôtre, en rouge qui pulse
+    const corr = [...this.statuts].filter(([id, s]) => s === "corrompu" && !this.hidden.has(id)).map(([id]) => id).sort((a, b) => a - b);
+    const ce = corr.join(",");
+    if (ce !== this.ennemiCle) {
+      this.ennemiCle = ce;
+      this.calqueUni(corr, STATUT_COULEUR.corrompu, this.ennemi);
+    }
+    if (corr.length) {
+      g.globalAlpha = 0.7 + 0.3 * Math.sin(t * 2.6);
+      g.drawImage(this.ennemi, 0, 0);
+    }
+    // cases à vous attaquées : frontière rouge qui clignote franchement
+    const att = [...this.contestees].sort((a, b) => a - b);
+    const ca = att.join(",");
+    if (ca !== this.attaqueCle) {
+      this.attaqueCle = ca;
+      this.calqueUni(att, [255, 60, 40], this.attaque);
+    }
+    if (att.length) {
+      g.globalAlpha = Math.max(0, Math.sin(t * 5));
+      g.drawImage(this.attaque, 0, 0);
+    }
     g.globalAlpha = 1;
     for (const [id, st] of this.statuts) {
-      if (this.hidden.has(id) || st === "possede") continue;
+      if (this.hidden.has(id) || st === "possede" || st === "corrompu") continue;
       const L = this.statutLayer(id, st);
-      let a = 1;
-      if (st === "corrompu") a = 0.7 + 0.3 * Math.sin(t * 2.6);
+      const a = 1;
       if (L.c.length > 1) {
         // pointillés qui tournent : fondu entre deux temps voisins
         const ph = (t * (st === "corruption" ? 1.6 : 2.4)) % 4;
@@ -1057,10 +1137,28 @@ export class AnimatedMap {
         // pas de picto par-dessus un bâtiment peint (Thomas, 2026-12-16)
         if (this.tuilesPeintes.has(f.id)) continue;
         // case vide : caisse à croix peinte (Thomas, 2026-12-17, option 3c) ; une ressource qu'on ne sait pas encore
-        // exploiter (recherche pas acquise) ne montre pas son picto (Thomas, 2026-12-17)
-        const k = bat?.picto ?? (f.ressource ? (this.ressourceConnue(f.ressource) ? f.ressource : null) : "friche");
+        // exploiter montre son picto avec un « ! » (Thomas, 2026-12-17, remplace « picto caché »)
+        const k = bat?.picto ?? (f.ressource ?? "friche");
         if (k && ap > 0) {
           picto(g, k, f.x, f.y, sp * px * (bat?.picto === "citadelle" ? 1.4 : 1) * (0.6 + 0.4 * ap), 0.62 * ap);
+          if (!bat && f.ressource && !this.ressourceConnue(f.ressource)) {
+            const bx = f.x + sp * px * 0.85, by = f.y - sp * px * 0.85, rr = 5.5 * px;
+            g.save();
+            g.globalAlpha = ap;
+            g.beginPath();
+            g.arc(bx, by, rr, 0, Math.PI * 2);
+            g.fillStyle = "#e2a93a";
+            g.fill();
+            g.lineWidth = 1.2 * px;
+            g.strokeStyle = "rgba(14,12,24,0.9)";
+            g.stroke();
+            g.fillStyle = "#1a1424";
+            g.font = `bold ${Math.round(8.5 * px * 10) / 10}px Georgia, serif`;
+            g.textAlign = "center";
+            g.textBaseline = "middle";
+            g.fillText("!", bx, by + 0.4 * px);
+            g.restore();
+          }
           if (bat && bat.niveau > 0 && bat.picto !== "citadelle") this.points(g, f.x, f.y + sp * px * 1.3, bat.niveau, px);
         }
       }
@@ -1071,9 +1169,12 @@ export class AnimatedMap {
       if (!P.cibles.length) continue;
       const HOP = 2.2;
       const chemin = [this.citadelle, ...P.cibles, this.citadelle];
-      const u = ((t - P.t0) / HOP) % (chemin.length - 1);
+      // modulo toujours positif : t0 vient du jour de jeu, il peut dépasser l'horloge d'écran (plantage du 2026-12-17)
+      const L = chemin.length - 1;
+      const u = ((((t - P.t0) / HOP) % L) + L) % L;
       const k = Math.floor(u);
       const a0 = this.fiches[chemin[k]], a1 = this.fiches[chemin[k + 1]];
+      if (!a0 || !a1) continue;
       const e = u - k;
       const sm = e * e * (3 - 2 * e);
       const lx = a0.x + (a1.x - a0.x) * sm + Math.sin(t * 2.3 + P.t0) * 10 * px;
@@ -1115,7 +1216,7 @@ export class AnimatedMap {
       const r = 22 * px;
       // sans cercle : le picto agrandi, en blanc plein ; une case sans ressource montre un sac barré
       const bat = this.batiments.get(f.id);
-      const res = f.ressource && this.ressourceConnue(f.ressource) ? f.ressource : null;
+      const res = f.ressource ?? null;
       picto(g, this.hidden.has(f.id) ? "boussole" : (bat?.picto ?? res ?? (f.ressource ? "aucune" : "friche")), f.x, f.y, r * 0.8, ALPHA_CHOISI);
       const label = this.hidden.has(f.id) ? "" : bat?.picto === "citadelle" ? tr("Citadelle") : res ? `${tr(BIOME_NOM[f.biome])} · ${tr(RESSOURCE_NOM[res])}` : tr(BIOME_NOM[f.biome]);
       g.font = `${13 * px}px Georgia, serif`;

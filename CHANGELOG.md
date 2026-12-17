@@ -1,5 +1,19 @@
 # Journal des versions
 
+## 0.0.43 — 2026-12-17
+
+- Correctif : la loupe de prospection faisait planter le jeu en partie avancée (modulo négatif).
+- Cases attaquées : production en pause, frontière rouge qui clignote, compte à rebours ; sans défense la case tombe, ses bâtiments brûlent (jours restants affichés) ; une escouade éteint l'incendie.
+- Frontières ennemies lissées comme celles du joueur.
+- Troupes plus lentes ; escouade de rang I plus solide ; colonnes qui suivent le chemin sans marcher sur l'eau ; entrée en mêlée depuis la dernière position.
+- Ressource pas encore exploitable : picto avec « ! » et « Débloqué à l'âge … ».
+- Événements : choix en deux temps (choisir, puis confirmer).
+- Pleine lune sans bois : feux de la citadelle éteints, la Peur monte.
+- En pause, la météo et la lueur de pleine lune se figent.
+- Bouton Escouade qui brille dans la roue de la citadelle quand l'objectif le demande ; picto de citadelle = château de l'âge.
+- Récoltes au-dessus des cases plus visibles, pictos en couleur.
+- Reprend 0.0.41 et 0.0.42 (objectif, arbre, astuces, sélection carrée).
+
 ## 0.0.42 — 2026-12-17
 
 - Sélection d'une escouade carrée (dessin et zone de toucher).

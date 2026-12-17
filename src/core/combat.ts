@@ -15,18 +15,18 @@ export type Famille = "morts" | "betes" | "brigands" | "engeance";
 
 /** Escouades du joueur par rang (0 Milice, 1 Soldats, 2 Chevaliers). */
 export const STATS_RANG = [
-  { hommes: 6, pvHomme: 14, degats: 1.0, marche: 4 }, // assez solide pour gagner la première attaque (Thomas, 2026-12-17)
-  { hommes: 10, pvHomme: 14, degats: 1.4, marche: 3.5 },
-  { hommes: 15, pvHomme: 20, degats: 2.0, marche: 3 },
+  { hommes: 6, pvHomme: 18, degats: 1.6, marche: 4 }, // bat aisément une bande de squelettes (Thomas, 2026-12-17 : « aisément »)
+  { hommes: 10, pvHomme: 20, degats: 1.9, marche: 3.5 },
+  { hommes: 15, pvHomme: 24, degats: 2.4, marche: 3 },
 ];
 /** Bandes ennemies : membres selon la force (crânes 1 à 5). */
 export const MEMBRES_CRANES = [0, 4, 6, 9, 12, 18];
 export const STATS_FAMILLE: Record<Famille, { pvMembre: number; degats: number; marche: number; nom: string }> = {
   // marche = jours pour passer d'une case à l'autre (Thomas, 2026-12-16 : certaines allaient « ridiculement » vite)
-  morts: { pvMembre: 10, degats: 0.8, marche: 16, nom: "Morts-vivants" },
-  betes: { pvMembre: 9, degats: 1.6, marche: 9, nom: "Bêtes" },
-  brigands: { pvMembre: 11, degats: 1.1, marche: 11, nom: "Brigands" },
-  engeance: { pvMembre: 20, degats: 2.2, marche: 13, nom: "Engeance de la brume" },
+  morts: { pvMembre: 10, degats: 0.8, marche: 22, nom: "Morts-vivants" },
+  betes: { pvMembre: 9, degats: 1.6, marche: 13, nom: "Bêtes" },
+  brigands: { pvMembre: 11, degats: 1.1, marche: 15, nom: "Brigands" },
+  engeance: { pvMembre: 20, degats: 2.2, marche: 18, nom: "Engeance de la brume" },
 };
 export const GRADES = [
   { xp: 0, degats: 1, pv: 1, nom: "Recrue" },

@@ -460,7 +460,16 @@ export function choisirStylePictos(s: StylePictos): void {
 }
 
 /** Dessine un picto centré en (x, y), demi-taille s, avec l'opacité générale alpha. */
+let ageCitadelle = 1;
+/** Âge actuel : le picto de la citadelle devient le château validé de cet âge (Thomas, 2026-12-17). */
+export function fixerAgeCitadelle(n: number): void {
+  ageCitadelle = Math.max(1, Math.min(5, n));
+}
 export function picto(g: Ctx, kind: string, x: number, y: number, s: number, alpha = ALPHA_REPOS, style?: string): void {
+  if (kind === "citadelle" && IMAGES.couleur?.[`t_age${ageCitadelle}`]) {
+    kind = `t_age${ageCitadelle}`;
+    style = "couleur";
+  }
   const ct = IMAGES[style ?? stylePictos]?.[IMAGE_DE[kind] ?? kind];
   if (ct) {
     const d = s * 2.7;

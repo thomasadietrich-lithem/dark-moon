@@ -54,7 +54,13 @@ export const PRIX_ESCOUADE: Prix = { or: 15 };
 export const DUREE_ESCOUADE = 15;
 /** Marche : unités de carte par jour (une case voisine à 150 unités prend une dizaine de jours). */
 // troupes plus vives (Thomas, 2026-12-17 : « les personnages ne se sont pas engagés immédiatement ») : 15 → 50
-export const MARCHE_PAR_JOUR = 50;
+// troupes plus lentes (Thomas, 2026-12-17 : « réduis la vitesse des troupes, de manière générale »)
+export const MARCHE_PAR_JOUR = 30;
+/** Siège d'une case à vous sans défense : perdue après ce nombre de jours, + 10 par niveau de bâtiment (Thomas, 2026-12-17). */
+export const SIEGE_PERTE = 15;
+export const SIEGE_PAR_NIVEAU = 10;
+/** Bâtiment en feu après la perte : jours avant sa destruction, + 5 par niveau. */
+export const FEU_DUREE = 15;
 
 /** Prix d'un niveau (1 à 5). */
 /** Prix d'un niveau. Champs, élevage, pêche et scierie ne coûtent que de l'or (Thomas, 2026-12-16 soir). */

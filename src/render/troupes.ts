@@ -116,6 +116,36 @@ export function dessinerBande(g: Ctx, famille: string, cranes: number, x: number
   for (const m of items.sort((a, b) => a.y - b.y)) sprite(g, `${famille}_homme0`, m.x, m.y, m.flip, 1, m.rot);
 }
 
+/**
+ * Troupe en marche, en colonne lâche le long de son chemin (Thomas, 2026-12-17 : « chaque troupe se met en vrac dans
+ * la bonne direction », « des escouades qui marchent sur l'eau, c'est pas normal ») : l'étendard ouvre la marche,
+ * chaque homme suit le même chemin avec son propre retard et un léger écart sur le côté, jamais sur l'eau.
+ * `pos(recul)` rend le point du chemin `recul` unités de carte derrière la tête, et la direction locale.
+ */
+export function dessinerColonne(
+  g: Ctx, type: string, n: number, pos: (recul: number) => [number, number, number, number], t: number, graine: number,
+  terre: (x: number, y: number) => boolean, avecPorteur = true,
+): void {
+  const items: { x: number; y: number; flip: boolean; rot: number; nom: string }[] = [];
+  const pas = type === "betes" ? 5.5 : 4.6;
+  for (let i = 0; i < n; i++) {
+    const recul = 7 + i * pas + (hash(graine * 13 + i) - 0.5) * 3.5 + Math.sin(t * 1.7 + i * 1.3) * 0.8;
+    const [x, y, dx, dy] = pos(recul);
+    const l = Math.hypot(dx, dy) || 1;
+    // un peu de côté, à gauche ou à droite de la file, en vrac
+    const cote = (hash(graine * 29 + i) - 0.5) * 14;
+    let hx = x - (dy / l) * cote, hy = y + (dx / l) * cote * 0.6;
+    if (!terre(hx, hy)) [hx, hy] = [x, y];
+    const rot = type === "betes" ? Math.atan2(dy, dx) - ANGLE_LOUP : 0;
+    items.push({ x: hx, y: hy + Math.abs(Math.sin(t * 9 + i)) * -0.6, flip: type === "betes" ? false : dx < 0, rot, nom: `${type}_homme0` });
+  }
+  if (avecPorteur) {
+    const [x, y] = pos(0);
+    porteur(g, type, x, y, t + graine);
+  }
+  for (const m of items.sort((a, b) => a.y - b.y)) sprite(g, m.nom, m.x, m.y, m.flip, 1, m.rot);
+}
+
 /** Crânes de force sous la bande. */
 export function cranesSous(g: Ctx, n: number, x: number, y: number, px: number): void {
   for (let k = 0; k < n; k++) {
@@ -200,6 +230,10 @@ export interface Melee {
   groupes: number;
   grade: number;
   xp: number;
+  /** Où se tenait chaque camp juste avant le contact, et avancement de l'entrée en mêlée (0 à 1). */
+  origA?: [number, number];
+  origE?: [number, number];
+  entree?: number;
 }
 
 /** Mêlée éclatée au centre d'une case. */
@@ -231,12 +265,34 @@ export function dessinerMelee(g: Ctx, m: Melee, t: number, px: number, fantomes:
     const cx = x0 + (x1 - x0) * (s * s * (3 - 2 * s));
     const cy = y0 + (y1 - y0) * (s * s * (3 - 2 * s));
     const ecart = 3.2 + Math.sin(t * 6 + i) * 0.8;
+    // entrée en mêlée (Thomas, 2026-12-17) : chaque homme part de la place de son camp et court vers son duel,
+    // en vrac (départ et trajet propres à chacun), au lieu d'apparaître d'un coup au centre
+    const venue = (o: [number, number] | undefined, k: number, gx: number, gy: number): [number, number, number] => {
+      const en = m.entree ?? 1;
+      if (!o || en >= 1) return [gx, gy, 1];
+      const d = hash(i * 17 + k) * 0.45;
+      const u = Math.min(1, Math.max(0, (en - d) / (1 - d)));
+      const e2 = u * u * (3 - 2 * u);
+      const sx = o[0] + (hash(i * 5 + k) - 0.5) * 26, sy = o[1] + (hash(i * 11 + k) - 0.5) * 14;
+      const bx = (sx + gx) / 2 + (hash(i * 23 + k) - 0.5) * 18, by = (sy + gy) / 2 + (hash(i * 31 + k) - 0.5) * 10;
+      const a = (1 - e2) * (1 - e2), b2 = 2 * (1 - e2) * e2, c2 = e2 * e2;
+      let x = a * sx + b2 * bx + c2 * gx, y = a * sy + b2 * by + c2 * gy;
+      if (!dansCase(x, y) && !dansCase(gx, gy)) [x, y] = [gx, gy];
+      return [x, y, e2];
+    };
     const frappeA = Math.sin(t * 7 + i * 1.7) > 0.55;
     const frappeE = Math.sin(t * 6.3 + i * 2.3 + 1) > 0.55;
-    if (i < m.hommesA) items.push({ x: cx - ecart, y: cy + Math.sin(t * 3 + i) * 0.8, nom: `${m.typeA}_homme${frappeA ? 1 : 0}`, flip: false, a: 1 });
+    if (i < m.hommesA) {
+      const [ax, ay, ua] = venue(m.origA, 1, cx - ecart, cy + Math.sin(t * 3 + i) * 0.8);
+      items.push({ x: ax, y: ay, nom: `${m.typeA}_homme${ua >= 1 ? (frappeA ? 1 : 0) : Math.floor(t * 6 + i) % 2}`, flip: ua < 1 && !!m.origA && m.origA[0] > cx, a: 1 });
+    }
     // un loup ne se retourne pas en miroir : il tourne la tête vers son adversaire, à gauche
     const loup = m.typeE === "betes";
-    if (i < m.hommesE) items.push({ x: cx + ecart, y: cy + Math.cos(t * 3 + i) * 0.8, nom: `${m.typeE}_homme${frappeE ? 1 : 0}`, flip: !loup, a: 1, rot: loup ? Math.PI + Math.sin(t * 2 + i) * 0.25 - ANGLE_LOUP : 0 });
+    if (i < m.hommesE) {
+      const [ex, ey, ue] = venue(m.origE, 2, cx + ecart, cy + Math.cos(t * 3 + i) * 0.8);
+      const flipE = ue < 1 && m.origE ? m.origE[0] > cx : true;
+      items.push({ x: ex, y: ey, nom: `${m.typeE}_homme${frappeE ? 1 : 0}`, flip: loup ? false : flipE, a: 1, rot: loup ? Math.PI + Math.sin(t * 2 + i) * 0.25 - ANGLE_LOUP : 0 });
+    }
     // un homme seul (l'autre camp a moins d'hommes) rejoint un duel voisin
   }
   // morts à terre, éparpillés
@@ -248,8 +304,12 @@ export function dessinerMelee(g: Ctx, m: Melee, t: number, px: number, fantomes:
   }
   // étendards derrière leurs hommes
   const bxA = m.x - R - 10, bxE = m.x + R + 10;
-  porteur(g, m.typeA, bxA, m.y, t);
-  porteur(g, m.typeE, bxE, m.y, t + 1.3);
+  // les étendards glissent de leur place d'avant vers les flancs de la mêlée
+  const en = m.entree ?? 1, ue = en * en * (3 - 2 * en);
+  const pA: [number, number] = m.origA && en < 1 ? [m.origA[0] + (bxA - m.origA[0]) * ue, m.origA[1] + (m.y - m.origA[1]) * ue] : [bxA, m.y];
+  const pE: [number, number] = m.origE && en < 1 ? [m.origE[0] + (bxE - m.origE[0]) * ue, m.origE[1] + (m.y - m.origE[1]) * ue] : [bxE, m.y];
+  porteur(g, m.typeA, pA[0], pA[1], t);
+  porteur(g, m.typeE, pE[0], pE[1], t + 1.3);
   for (const it of items.sort((a, b) => a.y - b.y)) sprite(g, it.nom, it.x, it.y, it.flip, it.a, it.rot ?? 0);
   // jauges : la partie blanche (dégâts récents) rattrape doucement
   const top = (type: string) => (META.images[`${type}_porteur0`]?.ay ?? 60) * K + 6 * px;

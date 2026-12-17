@@ -108,6 +108,7 @@ export class MenuCirculaire {
       const a = dir + (i - (choix.length - 1) / 2) * pas;
       const b = document.createElement("button");
       b.className = "it";
+      b.dataset.picto = c.picto;
       b.style.left = `${sx + Math.cos(a) * R}px`;
       b.style.top = `${sy + Math.sin(a) * R}px`;
       const n = document.createElement("span");

@@ -27,6 +27,9 @@ const CSS = `
 .evt .opt{text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid rgba(255,214,120,.14);padding:10px 12px;cursor:pointer;width:100%}
 .evt .opt:hover:not(:disabled){background:linear-gradient(90deg,rgba(255,214,120,.16),rgba(255,214,120,.04))}
 .evt .opt:disabled{opacity:.45;cursor:default}
+.evt .opt.choisie{background:linear-gradient(90deg,rgba(255,214,120,.26),rgba(255,214,120,.08));box-shadow:inset 3px 0 0 #ffd678}
+.evt .pied .conf{font:inherit;font-size:15px;color:#1a1424;background:#ffd678;border:0;border-radius:6px;padding:8px 16px;cursor:pointer;animation:confv .9s ease-in-out infinite alternate}
+@keyframes confv{from{box-shadow:0 0 0 rgba(255,214,120,0)}to{box-shadow:0 0 14px rgba(255,214,120,.6)}}
 .evt .opt .nom{font-size:16px;min-width:0}
 .evt .opt .col{display:flex;gap:10px;align-items:center;justify-content:center;font-size:15px}
 .evt .opt .col span{display:inline-flex;align-items:center;gap:2px}
@@ -120,12 +123,29 @@ export class FenetreEvenement {
       pe.innerHTML = peur(eff) || "<i>—</i>";
       b.append(n, c, inf, pe);
       b.disabled = !ok;
+      // deux temps (Thomas, 2026-12-17) : un premier clic choisit l'option, un second (ou « Confirmer ») la valide
       b.onclick = () => {
-        this.fermer();
-        choisir(i);
+        if (this.direct || choisie === i) {
+          this.fermer();
+          choisir(i);
+          return;
+        }
+        choisie = i;
+        cor.querySelectorAll(".opt").forEach((x) => x.classList.toggle("choisie", x === b));
+        pied.innerHTML = "";
+        Object.assign(pied.style, { opacity: "1", fontStyle: "normal" });
+        const conf = document.createElement("button");
+        conf.className = "conf";
+        conf.textContent = `${tr("Confirmer")} : ${tr(nom)}`;
+        conf.onclick = () => {
+          this.fermer();
+          choisir(i);
+        };
+        pied.appendChild(conf);
       };
       cor.appendChild(b);
     }
+    let choisie = -1;
     const pied = document.createElement("div");
     pied.className = "pied";
     pied.textContent = tr("Le jeu est en pause");
@@ -147,6 +167,7 @@ export class FenetreEvenement {
 
   /** Récit de début de mission : une seule option, « Commencer ». */
   briefing(sur: string, titre: string, texte: string, fin: () => void): void {
+    this.direct = true;
     this.ouvrir({ id: "briefing", t: titre, th: "lune", ty: "B", an: [], tx: texte, o: [[tr("Commencer"), {}, {}]] }, sur, () => fin());
     this.root.querySelector(".pied")?.remove();
     this.root.querySelectorAll(".opt .col").forEach((x) => x.remove());
@@ -154,7 +175,11 @@ export class FenetreEvenement {
     if (o) o.style.gridTemplateColumns = "1fr";
   }
 
+  /** Une seule option (récit de mission) : pas de confirmation. */
+  private direct = false;
+
   fermer(): void {
+    this.direct = false;
     this.ouvert = false;
     this.root.classList.remove("on");
     document.querySelector(".fac")?.classList.remove("audessus");

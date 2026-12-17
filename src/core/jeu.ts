@@ -87,7 +87,7 @@ export class Jeu {
     // changement d'avis en marche (Thomas, 2026-12-16) : l'escouade repart tout de suite d'où elle est
     e.vers = vers;
     e.depart = jour;
-    e.arrivee = jour + Math.max(1.2, distance / MARCHE_PAR_JOUR);
+    e.arrivee = jour + Math.max(2, distance / MARCHE_PAR_JOUR);
     return true;
   }
 
@@ -109,12 +109,24 @@ export class Jeu {
   /** Récoltes du mois case par case, pour les montrer sur la carte (Thomas, 2026-12-17). Le jeu les vide. */
   /** Jours passés par une escouade sur une case pas encore à nous : revendiquer y coûte moins cher (Thomas, 2026-12-17). */
   presence: Record<number, number> = {};
+  /**
+   * Cases à vous où une bande ennemie se tient (Thomas, 2026-12-17) : production en pause. Mises à jour par la boucle.
+   * siege[case] = jours passés sans défense ; à SIEGE_PERTE (+ 10 par niveau de bâtiment), la case est perdue.
+   */
+  contestees: number[] = [];
+  siege: Record<number, number> = {};
+  /** Bâtiments en feu après la perte d'une case : détruits à la fin, sauvés si une escouade chasse l'ennemi avant. */
+  feux: Record<number, { debut: number; duree: number }> = {};
+  /** Production arrêtée sur cette case (combat, siège, bâtiment en feu ou case perdue). */
+  enPause(tuile: number): boolean {
+    return (this.contestees ?? []).includes(tuile) || !!this.feux?.[tuile];
+  }
   recoltesCases: { tuile: number; batiment: string; stock: Stock; n: number }[] = [];
   productionParCase(): { tuile: number; batiment: string; stock: Stock; n: number }[] {
     const hiver = [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
     const out: { tuile: number; batiment: string; stock: Stock; n: number }[] = [];
     for (const [tuile, b] of this.batiments) {
-      if (!b.produit || b.niveau <= 0 || (hiver && b.id === "champs")) continue;
+      if (!b.produit || b.niveau <= 0 || (hiver && b.id === "champs") || this.enPause(tuile)) continue;
       let n = Math.round(productionNiveau(b, b.niveau) * ((this.bataille.corruption[tuile] ?? 0) >= 50 ? 0.5 : 1));
       if (b.id === "champs") n += this.moulin;
       if (n > 0) out.push({ tuile, batiment: b.id, stock: b.produit, n });
@@ -127,7 +139,7 @@ export class Jeu {
     // hiver (décembre à février) : les champs de blé ne produisent rien (Thomas, 2026-12-16) ; élevage et pêche continuent
     const hiver = [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
     for (const [tuile, b] of this.batiments) {
-      if (!b.produit || b.niveau <= 0 || (hiver && b.id === "champs")) continue;
+      if (!b.produit || b.niveau <= 0 || (hiver && b.id === "champs") || this.enPause(tuile)) continue;
       // case corrompue à 50 ou plus : production divisée par deux (note troupes §1)
       p[b.produit] += Math.round(productionNiveau(b, b.niveau) * ((this.bataille.corruption[tuile] ?? 0) >= 50 ? 0.5 : 1));
       if (b.id === "champs") p.nourriture += this.moulin;

@@ -13,14 +13,16 @@ export class Ambiance {
   private acc = 0;
   private rng = new Rng(1313);
 
-  draw(g: CanvasRenderingContext2D, rx: number, ry: number, rw: number, rh: number, n: number, sang: boolean, t: number, dt: number): void {
+  draw(g: CanvasRenderingContext2D, rx: number, ry: number, rw: number, rh: number, n: number, sang: boolean, t: number, dt: number, pause = false): void {
+    // en pause, les feux follets se figent sur place et la lueur ne fait que respirer doucement (Thomas, 2026-12-17)
+    if (pause) dt = 0;
     if (n < 0.01 && !this.wisps.length) return;
     g.save();
     g.beginPath();
     g.rect(rx, ry, rw, rh);
     g.clip();
     // lueur rougeoyante du bas
-    const breath = 0.85 + 0.15 * Math.sin(t * 0.9);
+    const breath = pause ? 0.88 + 0.12 * Math.sin(t * 1.6) : 0.85 + 0.15 * Math.sin(t * 0.9);
     // v0.0.9 : les pleines lunes blanches ont aussi leur lueur et leurs feux follets, en pâle et froid
     const hh = rh * (sang ? 0.55 : 0.5);
     const grad = g.createLinearGradient(0, ry + rh, 0, ry + rh - hh);
