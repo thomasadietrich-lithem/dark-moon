@@ -28,7 +28,7 @@ jobs:
       - name: Assembler le site
         run: |
           mkdir -p _site
-          cp demo/index.html _site/
+          cp demo/index.html demo/version.json _site/
           cp pwa/* _site/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
