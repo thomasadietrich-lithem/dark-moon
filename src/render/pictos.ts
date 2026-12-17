@@ -386,6 +386,16 @@ const SHAPES: Record<string, Shape> = {
     g.stroke();
   },
   // boussole : case cachée qu'on peut explorer
+  // landes maudites : le crâne de la Peur (Thomas, 2026-12-17 20 h 50), même tracé que la jauge du haut
+  crane: (g) => {
+    g.save();
+    g.scale(1 / 9, 1 / 9);
+    g.translate(-12, -12.6);
+    const p = new Path2D("M4 10.1A8 7.6 0 0 1 20 10.1C20 12.7 18.8 14.5 17.2 15.6V19C17.2 19.9 16.5 20.6 15.6 20.6H8.4C7.5 20.6 6.8 19.9 6.8 19V15.6C5.2 14.5 4 12.7 4 10.1ZM8.7 8.6c-1.4 0-2.3 1-2.3 2.3 0 1.3 1 2.2 2.3 2.2s2.4-.9 2.4-2.1c0-1.4-1-2.4-2.4-2.4zM15.3 8.6c1.4 0 2.3 1 2.3 2.3 0 1.3-1 2.2-2.3 2.2s-2.4-.9-2.4-2.1c0-1.4 1-2.4 2.4-2.4zM12 13.6l-1.2 2.4h2.4zM9.9 17.6h.7v3h-.7zM11.65 17.6h.7v3h-.7zM13.4 17.6h.7v3h-.7z");
+    g.fillStyle = blanc(0.92);
+    g.fill(p, "evenodd");
+    g.restore();
+  },
   boussole: (g) => {
     g.beginPath();
     g.arc(0, 0, 0.9, 0, Math.PI * 2);

@@ -164,7 +164,7 @@ function distanceMarche(x0: number, y0: number, x1: number, y1: number): number 
   for (let i = 0; i < n; i++) {
     const x = x0 + ((x1 - x0) * (i + 0.5)) / n, y = y0 + ((y1 - y0) * (i + 0.5)) / n;
     const r = map.regionAt(x, y);
-    if (r !== null && r !== undefined && map.fiches[r]?.biome === "lac" && map.surEau(x, y)) eau += L / n;
+    if (r !== null && r !== undefined && map.caseDEau(r) && map.surEau(x, y)) eau += L / n;
   }
   return L + 1.5 * eau;
 }
@@ -275,8 +275,9 @@ function escouadeA(mx: number, my: number): Escouade | null {
     const p = pos.get(e.id);
     if (!p) continue;
     const b = boiteEscouade(r, p.x, p.y);
-    // zone de toucher carrée autour de l'escouade, comme la sélection (Thomas, 2026-12-17 : « un carré, pas un rond »)
-    const pad = 8 / cam.k;
+    // zone de toucher carrée autour de l'escouade, comme la sélection (Thomas, 2026-12-17 : « un carré, pas un rond ») ;
+    // au repos, les hommes se promènent : la zone couvre toute leur boucle (Thomas, 2026-12-17 20 h 49)
+    const pad = (e.vers === undefined ? 26 : 8) / cam.k + (e.vers === undefined ? 20 : 0);
     if (mx >= b.x0 - pad && mx <= b.x1 + pad && my >= b.y0 - pad && my <= b.y1 + pad && p.y > by) {
       best = e;
       by = p.y;
@@ -817,7 +818,7 @@ let moisApparition = -1;
 const fantomes = new Map<string, number>();
 const graphe = {
   // les ennemis ne traversent pas les lacs (Thomas, 2026-12-17 20 h 23 : seuls nos soldats ont des barques)
-  voisins: (id: number) => map.voisins(id).filter((j) => map.fiches[j].biome !== "lac" && map.fiches[id].biome !== "lac"),
+  voisins: (id: number) => map.voisins(id).filter((j) => !map.caseDEau(j) && !map.caseDEau(id)),
   possede: (id: number) => map.statuts.get(id) === "possede",
   distance: (a: number, b: number) => Math.hypot(map.fiches[a].x - map.fiches[b].x, map.fiches[a].y - map.fiches[b].y),
   get citadelle() {
@@ -1466,7 +1467,6 @@ function etatObjectifs(): EtatObjectif {
   // la tour de Malbuisson : un lieu final sans picto (scénario cimenté), sinon l'ancien élément « tour »
   const tour = S01.lieu_final ? { el: "tour", x: S01.lieu_final.x, y: S01.lieu_final.y } : S01.carte.find((e) => e.el === "tour");
   const ct = tour ? caseElement(tour) : null;
-  const possede = (id: number) => map.statuts.get(id) === "possede";
   return {
     explorations: jeu.explorations,
     possedees: [...map.statuts.values()].filter((x) => x === "possede").length,
@@ -1475,7 +1475,8 @@ function etatObjectifs(): EtatObjectif {
     escouades: jeu.escouades.length,
     age: jeu.age,
     luneSang: jeu.luneSang,
-    tour: ct !== null && (possede(ct) || map.voisins(ct).some(possede)) ? 1 : 0,
+    // mission 1 : il suffit de découvrir la tour, sans y mettre de troupes (Thomas, 2026-12-17 20 h 49)
+    tour: ct !== null && !map.hidden.has(ct) ? 1 : 0,
     population: Math.floor(jeu.stocks.population),
   };
 }

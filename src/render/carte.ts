@@ -293,6 +293,27 @@ export class AnimatedMap {
   private cheminsCases = new Map<string, { pts: [number, number][]; cum: number[] }>();
   /** Grille de base, calculée une fois : case de chaque cellule, et cellule praticable (terre, ou eau près d'un pont). */
   private grille: { rid: Int32Array; sec: Uint8Array; pont: Uint8Array } | null = null;
+  /**
+   * Règle de l'eau (Thomas, 2026-12-17 20 h 49, cimentée dans GENERATION_CARTE.md) : une case dont l'eau couvre au moins
+   * 60 % de la surface est une « case d'eau » : nos escouades la traversent en barque, tout droit et plus lentement, les
+   * ennemis jamais. En dessous, c'est une case de terre avec un étang : on en fait le tour à pied par la rive.
+   */
+  private partEau: Float32Array | null = null;
+  caseDEau(id: number): boolean {
+    if (!this.partEau) {
+      const G = this.grilleBase();
+      const n = new Float32Array(this.fiches.length), e = new Float32Array(this.fiches.length);
+      for (let m = 0; m < G.rid.length; m++) {
+        const r = G.rid[m] - 1;
+        if (r < 0) continue;
+        n[r]++;
+        if (!G.sec[m] && !G.pont[m]) e[r]++;
+      }
+      this.partEau = n.map((v, i) => (v ? e[i] / v : 0));
+    }
+    return (this.partEau[id] ?? 0) >= 0.6;
+  }
+
   private grilleBase(): { rid: Int32Array; sec: Uint8Array; pont: Uint8Array } {
     if (this.grille) return this.grille;
     const S = 4, GW = Math.ceil(MW / S), GH = Math.ceil(MH / S);
@@ -334,7 +355,8 @@ export class AnimatedMap {
       this.budgetChemin--;
       const fa = this.fiches[a], fb = this.fiches[b];
       const [ax, ay] = lacA ? [x0, y0] : this.terreProche(fa.x, fa.y + 6, a), [bx, by] = lacB ? [x1, y1] : this.terreProche(fb.x, fb.y + 6, b);
-      fond = this.cheminBrut(ax, ay, bx, by, a, b, false, bateau);
+      // escouades : toutes les cases déjà découvertes, jamais à travers les nuages (Thomas, 2026-12-17 20 h 49)
+      fond = this.cheminBrut(ax, ay, bx, by, a, b, bateau, bateau);
       this.cheminsCases.set(kc, fond);
     }
     // raccord : on remplace les bouts du chemin de fond par les vrais points (en sautant les points trop proches)
@@ -352,7 +374,7 @@ export class AnimatedMap {
     if (!bateau && (eauEntre(pts[0], pts[1]) || eauEntre(pts[pts.length - 2], pts[pts.length - 1]))) {
       if (this.budgetChemin <= 0) return { pts: [[x0, y0], [x0, y0]], cum: [0, 0] };
       this.budgetChemin--;
-      pts = this.cheminBrut(x0, y0, x1, y1, a, b).pts;
+      pts = this.cheminBrut(x0, y0, x1, y1, a, b, bateau, bateau).pts;
       if (pts.length < 2) pts = [[x0, y0], [x1, y1]];
     }
     // en barque, l'eau compte 2,5 fois : la troupe y avance plus lentement (Thomas, 2026-12-17 20 h 23)
@@ -375,7 +397,7 @@ export class AnimatedMap {
     // jamais à travers une case non explorée (Thomas, 2026-12-17)
     for (let m = 0; m < ok.length; m++) {
       const r = G.rid[m];
-      const lac = bateau && r > 0 && this.fiches[r - 1]?.biome === "lac";
+      const lac = bateau && r > 0 && this.caseDEau(r - 1);
       // barques : nos escouades traversent les lacs explorés, plus lentement ; jamais les rivières
       ok[m] = r && !this.hidden.has(r - 1) && (libre || r === a + 1 || r === b + 1 || G.pont[m] || lac) && (G.sec[m] || lac) ? (G.sec[m] ? 1 : 3) : 0;
     }
@@ -431,7 +453,8 @@ export class AnimatedMap {
           if (mx < 0 || my < 0 || mx >= GW || my >= GH) continue;
           const m = my * GW + mx;
           if (!ok[m]) continue;
-          const d = dist[n] + (dx && dy ? 1.414 : 1) * h(mx, my) * (ok[m] === 3 ? 2.5 : 1);
+          // sur une case de lac, la barque va droit (le temps compte l'eau ×2,5 ailleurs) : pas de détour par la rive
+          const d = dist[n] + (dx && dy ? 1.414 : 1) * (ok[m] === 3 ? 1 : h(mx, my));
           if (d < dist[m]) {
             dist[m] = d;
             prev[m] = n;
@@ -1282,7 +1305,7 @@ export class AnimatedMap {
         if (this.tuilesPeintes.has(f.id)) continue;
         // case vide : caisse à croix peinte (Thomas, 2026-12-17, option 3c) ; une ressource qu'on ne sait pas encore
         // exploiter montre son picto avec un « ! » (Thomas, 2026-12-17, remplace « picto caché »)
-        const k = bat?.picto ?? (f.ressource ?? "friche");
+        const k = bat?.picto ?? (f.ressource ?? (f.biome === "landes" ? "crane" : "friche"));
         if (k && ap > 0) {
           picto(g, k, f.x, f.y, sp * px * (bat?.picto === "citadelle" ? 1.4 : 1) * (0.6 + 0.4 * ap), 0.62 * ap);
           if (!bat && f.ressource && !this.ressourceConnue(f.ressource)) {

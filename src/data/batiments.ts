@@ -76,6 +76,8 @@ export function prixBatiment(b: Batiment, n: number): Prix {
   // champ de niveau I : 10 or et 5 bois (Thomas, 2026-12-17)
   if (b.id === "champs" && n <= 1) return { or: 10, bois: 5 };
   if (b.produit === "nourriture") return { or: [0, 25, 55, 100, 150, 210][Math.min(5, n)] };
+  // réserves bon marché pour obliger à en bâtir (Thomas, 2026-12-17 20 h 49 : niveau I = 5 or et 10 bois)
+  if (b.id.startsWith("depot_")) return [{ or: 5, bois: 10 }, { or: 5, bois: 10 }, { or: 15, bois: 20 }, { or: 30, bois: 30, argile: 10 }][Math.min(3, n)];
   return prixNiveau(n);
 }
 export function prixNiveau(n: number): Prix {

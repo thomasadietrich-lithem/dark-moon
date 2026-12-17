@@ -23,7 +23,7 @@ const CSS = `
 .evt{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(6,5,12,.55)}
 .evt.on{display:flex;animation:evf .3s ease-out}
 .evt.sang{background:radial-gradient(ellipse at center,rgba(70,4,10,.42),rgba(30,2,8,.55))}
-.evt.sang .let{box-shadow:0 0 30px 6px rgba(150,20,30,.35)}
+.evt.sang .let{filter:drop-shadow(0 0 16px rgba(150,20,30,.45))}
 .evt .side{position:relative}
 .evt .side .lunegr{position:absolute;left:-6px;top:-14px;width:96px;height:96px;margin:0;mix-blend-mode:multiply}
 .evt .let>.lunesang{position:absolute;left:50%;top:-30px;width:52px;height:52px;margin-left:-26px;border-radius:50%;z-index:4;pointer-events:none;background:radial-gradient(circle at 38% 35%,#ff7a6a,#c3121c 45%,#5a0308 100%);box-shadow:0 0 22px 8px rgba(200,20,30,.6),inset -6px -6px 12px rgba(0,0,0,.45);animation:lsang 2.4s ease-in-out infinite}
@@ -32,7 +32,8 @@ const CSS = `
 @keyframes evf{from{background:rgba(6,5,12,0)}}
 .evt .let{position:relative;box-sizing:border-box;width:1060px;padding:28px 34px 24px 24px;display:grid;grid-template-columns:300px 1fr;gap:22px;font-family:'IM Fell English',Georgia,serif;color:#2a1f16;animation:evb .35s cubic-bezier(.2,.9,.3,1.1)}
 @keyframes evb{from{transform:translateY(14px) rotate(-.4deg);opacity:0}}
-.evt .let::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 40% 40%,#f0e5ca,#e6d6b2 60%,var(--bord));clip-path:var(--coin);box-shadow:0 20px 60px rgba(0,0,0,.75)}
+.evt .let::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 40% 40%,#f0e5ca,#e6d6b2 60%,var(--bord));clip-path:var(--coin)}
+.evt .let{filter:drop-shadow(0 12px 24px rgba(0,0,0,.4))}
 .evt .let>*{position:relative}
 .evt .let>.grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.5;clip-path:var(--coin)}
 .evt .dgb,.evt .dgf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -127,7 +128,10 @@ export class FenetreEvenement {
     grain.className = "grain";
     grain.style.backgroundImage = GRAIN;
     L.appendChild(grain);
-    const [dgb, dgf] = lv ? degats(lv, graine) : ["", ""];
+    // taches d'eau et de sang dessinées en code retirées de tous les parchemins (Thomas, 2026-12-17 20 h 51 : « pas belles ») ;
+    // l'usure ne garde que la teinte du bord et les coins arrachés
+    void degats; void graine;
+    const [dgb, dgf] = ["", ""];
     if (dgb) L.insertAdjacentHTML("beforeend", dgb);
     // gravure à l'encre de la fiche (rouge pour les lunes de sang)
     const side = document.createElement("div");
@@ -252,7 +256,13 @@ export class FenetreEvenement {
     }
     r.style.paddingRight = `${droite}px`;
     r.style.paddingLeft = "12px";
-    const W = window.innerWidth - droite - 24, H = window.innerHeight - 24;
+    // la feuille tient entre le bandeau du haut et la barre des ressources, sans jamais les couvrir (Thomas, 2026-12-17)
+    const haut = Math.max(12, (document.querySelector<HTMLElement>(".bdo")?.getBoundingClientRect().bottom ?? 0) + 10);
+    const bas = Math.max(12, window.innerHeight - (document.querySelector<HTMLElement>(".res")?.getBoundingClientRect().top ?? window.innerHeight) + 10);
+    r.style.paddingTop = `${haut}px`;
+    r.style.paddingBottom = `${bas}px`;
+    r.style.boxSizing = "border-box";
+    const W = window.innerWidth - droite - 24, H = window.innerHeight - haut - bas;
     // sans gravure quand la place manque (téléphone en paysage)
     // sans gravure (Thomas a refusé les premières, 2026-12-17) : pas de colonne vide, la feuille se resserre
     L.classList.toggle("etroit", W < 760 || H < 470 || !L.querySelector(".side img"));

@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.0.68 — 2026-12-17
+- Règle de l'eau, calculée sur toute carte : case couverte d'eau à 60 % ou plus = traversée en barque, tout droit et plus lentement (ennemis jamais) ; en dessous, étang qu'on contourne à pied.
+- Trajets des escouades uniquement sur les cases découvertes, jamais à travers les nuages.
+- Escouades au repos : zone de toucher couvrant toute leur promenade.
+- Objectif final de la mission 1 : découvrir la tour suffit.
+- Réserves : niveau I = 5 or et 10 bois (II = 15 or et 20 bois, III = 30 or, 30 bois et 10 briques).
+- Landes maudites : picto crâne de la Peur.
+- Parchemins : plus de taches dessinées en code, ombre douce au lieu du bord noir ; la fenêtre tient entre le bandeau du haut et les ressources, sans les couvrir.
+
 ## 0.0.67 — 2026-12-17
 - Lune de sang : voile rouge plus léger (les ressources restent lisibles), halo adouci, boule rouge retirée ; vraie lune gravée en rouge (Nano Banana) en haut à gauche de l'illustration.
 - Scénario 1 révision 13 : « Barricader les portes jusqu'à l'aube » remplace « Abandonner les hameaux ».
