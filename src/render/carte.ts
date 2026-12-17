@@ -110,6 +110,10 @@ export class AnimatedMap {
   options: Options = { numeros: false, pictos: true, oiseaux: true, voiles: true, eclaircies: true, meteo: true, profondeur: true, brouillardVivant: true };
   /** Poids des saisons et nuit de pleine lune (0 à 1), donnés à chaque image par le calendrier. */
   poids: Record<Saison, number> = { printemps: 0, ete: 1, automne: 0, hiver: 0 };
+  /** Lacs gelés en hiver : on les traverse à pied, sans barque ni lenteur (Thomas, 2026-12-17 22 h 16). */
+  get gele(): boolean {
+    return this.poids.hiver > 0.6;
+  }
   nuit = 0;
   /** La pleine lune du moment est une lune de sang. */
   sang = false;
@@ -340,7 +344,7 @@ export class AnimatedMap {
    * au-delà, ligne droite le temps d'une image (audit perf du 2026-12-17).
    */
   chemin(x0: number, y0: number, x1: number, y1: number, a: number, b: number, bateau = false): { pts: [number, number][]; cum: number[] } {
-    const key = `${Math.round(x0)},${Math.round(y0)},${Math.round(x1)},${Math.round(y1)},${a},${b},${this.hidden.size}${bateau ? ",B" : ""}`;
+    const key = `${Math.round(x0)},${Math.round(y0)},${Math.round(x1)},${Math.round(y1)},${a},${b},${this.hidden.size}${bateau ? ",B" : ""}${this.gele ? ",G" : ""}`;
     const deja = this.chemins.get(key);
     if (deja) return deja;
     // case d'eau (lac) au départ ou à l'arrivée : le chemin de fond part ou arrive au vrai point, sur la bonne rive
@@ -382,7 +386,7 @@ export class AnimatedMap {
     for (let i = 1; i < pts.length; i++) {
       const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
       const eau = bateau && this.surEau((pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2);
-      cum.push(cum[i - 1] + l * (eau ? 2.5 : 1));
+      cum.push(cum[i - 1] + l * (eau && !this.gele ? 2.5 : 1));
     }
     const res = { pts, cum };
     if (this.chemins.size > 400) this.chemins.clear();
@@ -1121,13 +1125,16 @@ export class AnimatedMap {
       }
       if (e.colonne) {
         const c = e.colonne;
-        // sur un lac : les hommes montent en barques (une pour trois), la file à pied reprend sur la rive
-        const nb = Math.ceil(c.hommes / 3);
-        for (let k = 0; k < nb; k++) {
-          const [bx, by, bdx, bdy] = this.pointRecul(c.ch, c.L, 10 + k * 26);
-          if (this.surEau(bx, by)) barque(g, bx, by, bdx, bdy, t, e.decalage * 10 + k);
-        }
-        dessinerColonne(g, typeAllie(e.rang), c.hommes, (r) => this.pointRecul(c.ch, c.L, r), t, Math.round(e.decalage * 10), (x, y) => !this.surEau(x, y), true, (x, y) => !this.surEau(x, y));
+        // sur un lac : toute l'escouade dans UNE grande barque, l'étendard à la poupe ; la file à pied reprend sur la
+        // rive (Thomas, 2026-12-17 22 h 16 : « le bateau s'est doublé ») ; l'hiver, le lac gelé se traverse à pied
+        const pos = (r: number) => this.pointRecul(c.ch, c.L, r);
+        const [bx, by, bdx, bdy] = pos(14);
+        const enBarque = !this.gele && this.surEau(bx, by);
+        if (enBarque) barque(g, bx, by, bdx, bdy, t, e.decalage * 10, Math.min(8, Math.max(4, c.hommes)));
+        const aPied = this.gele ? () => true : (x: number, y: number) => !this.surEau(x, y);
+        // l'étendard monte dans la barque : plus de porteur (ni d'ombre) sur l'eau ou juste devant
+        const porteurAPied = !enBarque && aPied(...(pos(0).slice(0, 2) as [number, number]));
+        dessinerColonne(g, typeAllie(e.rang), c.hommes, pos, t, Math.round(e.decalage * 10), aPied, porteurAPied, aPied);
       } else dessinerEscouade(g, e.rang, e.x, e.y, t, e.decalage);
     }
     // brouillard (vivant sur les cases voisines, recul à la découverte), puis les frontières des voisines

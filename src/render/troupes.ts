@@ -530,42 +530,83 @@ export function habitants(g: Ctx, x: number, y: number, t: number, n: number, al
 }
 
 /** Barque d'escouade sur un lac (Thomas, 2026-12-17 20 h 23) : coque de bois, trois hommes assis, rames qui battent. */
-export function barque(g: Ctx, x: number, y: number, dx: number, dy: number, t: number, graine: number): void {
+export function barque(g: Ctx, x: number, y: number, dx: number, dy: number, t: number, graine: number, places = 4): void {
   const a = Math.atan2(dy, dx);
+  // coque plus large et plus longue selon le nombre de places (Thomas, 2026-12-17 22 h 16)
+  const Lh = 10 + Math.ceil(places / 2) * 9, lh = 5.4;
   g.save();
   g.translate(x, y + Math.sin(t * 2.2 + graine) * 0.5);
   g.rotate(a);
   g.scale(1.4, 1.4);
-  // sillage
-  g.strokeStyle = "rgba(220,235,245,0.35)";
+  // sillage animé : des vagues en V qui partent de la poupe, s'écartent et s'effacent
+  const poupe = -Lh / 2;
+  g.lineCap = "round";
+  for (let k = 0; k < 4; k++) {
+    const u = ((t * 0.9 + k / 4) % 1 + 1) % 1;
+    const d = poupe - 2 - u * 22, ec = lh + u * 9;
+    g.strokeStyle = `rgba(225,238,248,${(0.5 * (1 - u)).toFixed(3)})`;
+    g.lineWidth = 1.1 - u * 0.5;
+    g.beginPath();
+    g.moveTo(d + 4, -lh * 0.8 - u * 2); g.quadraticCurveTo(d, -ec * 0.7, d - 3, -ec);
+    g.moveTo(d + 4, lh * 0.8 + u * 2); g.quadraticCurveTo(d, ec * 0.7, d - 3, ec);
+    g.stroke();
+  }
+  // remous à la proue et le long des flancs
+  g.strokeStyle = `rgba(235,244,250,${(0.35 + 0.15 * Math.sin(t * 5 + graine)).toFixed(3)})`;
   g.lineWidth = 0.8;
   g.beginPath();
-  g.moveTo(-11, -3.5); g.quadraticCurveTo(-18, -5, -24, -7);
-  g.moveTo(-11, 3.5); g.quadraticCurveTo(-18, 5, -24, 7);
+  g.moveTo(Lh / 2 + 3, -1.5); g.quadraticCurveTo(Lh / 2 + 1, -lh - 1, Lh / 2 - 6, -lh - 1.4);
+  g.moveTo(Lh / 2 + 3, 1.5); g.quadraticCurveTo(Lh / 2 + 1, lh + 1, Lh / 2 - 6, lh + 1.4);
   g.stroke();
   // coque
   g.fillStyle = "#5a3a22";
   g.strokeStyle = "#2a1a10";
   g.lineWidth = 0.9;
   g.beginPath();
-  g.moveTo(-10, -3.2); g.lineTo(7, -3.2); g.quadraticCurveTo(12, 0, 7, 3.2); g.lineTo(-10, 3.2); g.closePath();
+  g.moveTo(poupe, -lh); g.lineTo(Lh / 2 - 5, -lh); g.quadraticCurveTo(Lh / 2 + 4, 0, Lh / 2 - 5, lh); g.lineTo(poupe, lh); g.closePath();
   g.fill(); g.stroke();
   g.fillStyle = "#7a5232";
-  g.fillRect(-9, -2, 15, 4);
-  // rames
-  const r = Math.sin(t * 3.4 + graine) * 0.5;
+  g.fillRect(poupe + 1, -lh + 1.3, Lh - 6, 2 * lh - 2.6);
+  // rames, une paire par rangée de deux, en cadence
+  const r = Math.sin(t * 3.4 + graine) * 0.55;
   g.strokeStyle = "#3a2616";
   g.lineWidth = 0.9;
   g.beginPath();
-  g.moveTo(-1, -3); g.lineTo(-1 - 4 * Math.cos(r), -9);
-  g.moveTo(-1, 3); g.lineTo(-1 - 4 * Math.cos(r), 9);
-  g.stroke();
-  // hommes assis : têtes et épaules bleu nuit
-  for (const hx of [-6, -1, 4]) {
-    g.fillStyle = "#26304a";
-    g.beginPath(); g.ellipse(hx, 0, 1.9, 2.4, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = "#d9c2a0";
-    g.beginPath(); g.arc(hx + 0.4, 0, 1.1, 0, Math.PI * 2); g.fill();
+  for (let k = 0; k < Math.ceil(places / 2); k++) {
+    const ox = poupe + 6 + k * 9;
+    g.moveTo(ox, -lh); g.lineTo(ox - 4.5 * Math.cos(r), -lh - 6);
+    g.moveTo(ox, lh); g.lineTo(ox - 4.5 * Math.cos(r), lh + 6);
   }
+  g.stroke();
+  // hommes assis deux par deux : épaules bleu nuit, têtes
+  for (let k = 0; k < places; k++) {
+    const hx = poupe + 6 + Math.floor(k / 2) * 9, hy = places > 3 ? (k % 2 ? 2 : -2) : 0;
+    g.fillStyle = "#26304a";
+    g.beginPath(); g.ellipse(hx, hy, 1.9, 2.2, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#d9c2a0";
+    g.beginPath(); g.arc(hx + 0.4, hy, 1.05, 0, Math.PI * 2); g.fill();
+  }
+  // l'étendard à la poupe : mât et gonfanon bleu nuit au croissant d'or qui flotte
+  g.strokeStyle = "#2a1a10";
+  g.lineWidth = 0.9;
+  g.beginPath(); g.moveTo(poupe + 2, 0); g.lineTo(poupe - 1, -1); g.stroke();
+  g.restore();
+  // le gonfanon se dessine debout (pas tourné avec la barque)
+  const c = Math.cos(a) * 1.4, sn = Math.sin(a) * 1.4;
+  const mx = x + c * (poupe + 2), my = y + sn * (poupe + 2) + Math.sin(t * 2.2 + graine) * 0.5;
+  g.save();
+  g.strokeStyle = "#2a1a10";
+  g.lineWidth = 1.2;
+  g.beginPath(); g.moveTo(mx, my); g.lineTo(mx, my - 22); g.stroke();
+  const fl = Math.sin(t * 4 + graine) * 1.5;
+  g.fillStyle = "#1e2a52";
+  g.strokeStyle = "#0e1430";
+  g.lineWidth = 0.7;
+  g.beginPath();
+  g.moveTo(mx, my - 22); g.lineTo(mx + 11, my - 21 + fl * 0.4); g.lineTo(mx + 9, my - 16 + fl * 0.6); g.lineTo(mx + 11, my - 12 + fl);
+  g.lineTo(mx, my - 13); g.closePath();
+  g.fill(); g.stroke();
+  g.fillStyle = "#e2b64a";
+  g.beginPath(); g.arc(mx + 4.6, my - 17.5, 2.2, Math.PI * 0.3, Math.PI * 1.7); g.arc(mx + 5.6, my - 17.5, 1.7, Math.PI * 1.6, Math.PI * 0.4, true); g.fill();
   g.restore();
 }
