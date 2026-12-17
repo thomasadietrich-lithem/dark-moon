@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.70 — 2026-12-17
+- Scénario 1 révision 15 : les trois premiers événements servent d'apprentissage (coûts de 2 à 5, un seul petit effet par option) (C92).
+
 ## 0.0.69 — 2026-12-17
 - Nouvelle partie ou reprise : le feu du chaos de la partie d'avant ne déborde plus (C85).
 - Incendies refaits : flammes en particules, braises, colonne de fumée noire qui dérive (C86).

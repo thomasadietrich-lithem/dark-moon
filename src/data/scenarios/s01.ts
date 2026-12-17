@@ -25,7 +25,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 14,
+ "revision": 15,
  "campagne": "La Lune Noire",
  "mission": 1,
  "titre": "Les premières terres",
@@ -112,7 +112,7 @@ export const S01: Scenario = {
     [
      "La lire aux nobles, au banquet",
      {
-      "nou": 3
+      "nou": 2
      },
      {
       "a": 1,
@@ -122,7 +122,7 @@ export const S01: Scenario = {
     [
      "Faire veiller Aymeric au temple",
      {
-      "or": 5
+      "or": 2
      },
      {
       "c": 1,
@@ -133,8 +133,6 @@ export const S01: Scenario = {
      "La brûler sans l'ouvrir",
      {},
      {
-      "a": 1,
-      "c": 1,
       "p": 1
      }
     ]
@@ -156,8 +154,7 @@ export const S01: Scenario = {
     [
      "Envoyer Gautier et ses hommes",
      {
-      "or": 5,
-      "nou": 3
+      "or": 3
      },
      {
       "m": 1,
@@ -167,18 +164,18 @@ export const S01: Scenario = {
     [
      "Sonner les cloches jusqu'à l'aube",
      {
-      "or": 5
+      "or": 2
      },
      {
-      "c": 1
+      "c": 1,
+      "p": -1
      }
     ],
     [
      "Défendre d'en parler",
      {},
      {
-      "p": 2,
-      "a": 1
+      "p": 1
      },
      {
       "suite": [
@@ -248,7 +245,7 @@ export const S01: Scenario = {
     [
      "Acheter du grain aux nobles",
      {
-      "or": 10
+      "or": 5
      },
      {
       "a": 1,
@@ -258,7 +255,7 @@ export const S01: Scenario = {
     [
      "Fumer la viande du bétail",
      {
-      "bois": 5
+      "bois": 3
      },
      {
       "p": -1
@@ -268,7 +265,7 @@ export const S01: Scenario = {
      "Compter sur les dieux",
      {},
      {
-      "p": 2,
+      "p": 1,
       "c": 1
      }
     ]
@@ -387,7 +384,7 @@ export const S01: Scenario = {
   ]
  },
  "standard_note": "Vouvoiement et règles d influence : STANDARD_ECRITURE.md",
- "couts_note": "Coûts recalés le 2026-12-17 sur une partie simulée (démo 0.0.68) : an 1 environ 12 or-équivalent par option, lunes de sang 12 → 70 selon le rang, événements d'influence 15 / 20 / 35 / 55 selon le palier. Ni pierre ni fer dans le scénario 1 (on n'y atteint pas l'Âge III), briques seulement aux deux dernières lunes. Vivres et bois plafonnés à 5 (an 1), 8 puis 12.",
+ "couts_note": "Coûts recalés le 2026-12-17 sur une partie simulée (démo 0.0.68) : an 1 environ 12 or-équivalent par option, lunes de sang 12 → 70 selon le rang, événements d'influence 15 / 20 / 35 / 55 selon le palier. Ni pierre ni fer dans le scénario 1 (on n'y atteint pas l'Âge III), briques seulement aux deux dernières lunes. Vivres et bois plafonnés à 5 (an 1), 8 puis 12. Les 3 premières fiches (sceau, bergers, premier hiver) servent d'apprentissage : coûts de 2 à 5 et un seul petit effet par option (Thomas, 2026-12-17).",
  "lunes_sang": [
   {
    "rang": 1,
