@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.31 — 2026-12-17
+
+- Champ de niveau I : 10 or et 5 bois.
+
 ## 0.0.30 — 2026-12-17
 
 - Boutons vivants : dans les bulles de la carte et l'arbre, prix et boutons se réactivent (ou se grisent) tout seuls quand les réserves changent.
