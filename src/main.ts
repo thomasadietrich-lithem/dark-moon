@@ -211,6 +211,27 @@ function positions(): Map<number, PosEscouade> {
   return out;
 }
 
+/** Boucle de promenade d'une escouade au repos (trois tours enchaînés, pour que la file ne bute jamais sur un bout). */
+const boucles = new Map<string, { pts: [number, number][]; cum: number[] }>();
+function boucleRepos(id: number, tuile: number, x: number, y: number): { pts: [number, number][]; cum: number[] } {
+  const cle = `${id},${tuile},${Math.round(x)},${Math.round(y)}`;
+  const deja = boucles.get(cle);
+  if (deja) return deja;
+  const un: [number, number][] = [];
+  for (let k = 0; k < 24; k++) {
+    const a = (k / 24) * Math.PI * 2;
+    const r = 1 + 0.25 * Math.sin(a * 3 + id);
+    un.push(map.terreProche(x + Math.cos(a) * 34 * r, y + 4 + Math.sin(a) * 18 * r, tuile));
+  }
+  const pts = [...un, ...un, ...un, un[0]];
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const res = { pts, cum };
+  if (boucles.size > 200) boucles.clear();
+  boucles.set(cle, res);
+  return res;
+}
+
 /** Escouade sous le doigt (coordonnées de carte), la plus au sud d'abord. */
 /** Petit message en bas de l'écran, qui s'efface seul. */
 let toastEl: HTMLDivElement | null = null;
@@ -623,7 +644,14 @@ function draw(): void {
         const p = pos.get(e.id)!;
         // en marche : une colonne lâche qui suit le chemin, homme par homme (Thomas, 2026-12-17)
         const hommes = hommesDebout(e.pv ?? e.pvMax ?? 1, STATS_RANG[Math.min(2, rg)].pvHomme) || STATS_RANG[Math.min(2, rg)].hommes;
-        const colonne = p.ch && p.L !== undefined ? { ch: p.ch, L: p.L, hommes: Math.min(STATS_RANG[Math.min(2, rg)].hommes, hommes) } : undefined;
+        const h = Math.min(STATS_RANG[Math.min(2, rg)].hommes, hommes);
+        // au repos : pas de rang serré figé, les hommes se promènent lentement sur la case (Thomas, 2026-12-17 20 h 21)
+        let colonne = p.ch && p.L !== undefined ? { ch: p.ch, L: p.L, hommes: h } : undefined;
+        if (!colonne) {
+          const ch = boucleRepos(e.id, e.tuile, p.x, p.y);
+          const tour = ch.cum[ch.cum.length - 1] / 3;
+          colonne = { ch, L: tour + ((horloge.jour * 3 + e.id * 17) % tour), hommes: h };
+        }
         return { x: p.x, y: p.y, vers: p.vers, trace: p.trace, colonne, rang: rg, choisie: e.id === escouadeChoisie, decalage: e.id * 1.7 };
       });
     map.draw(ctx, cam, t, dt);
@@ -812,7 +840,9 @@ function caseApparition(): number | null {
  */
 const ATTAQUES_MAX_S01 = 2;
 function apparition(famille: Famille): void {
-  if ((jeu.attaques ?? 0) >= ATTAQUES_MAX_S01) return;
+  // les attaques écrites dans l'atelier gardent leur place dans le plafond de 2 (fil des événements, révision 10)
+  const reservees = (S01.attaques ?? []).filter((a) => (jeu.attaquesEcrites ??= {})[a.id] !== -1).length;
+  if ((jeu.attaques ?? 0) + reservees >= ATTAQUES_MAX_S01) return;
   const tuile = caseApparition();
   if (tuile === null) return;
   const annee = Math.floor(horloge.jour / 360);
@@ -840,6 +870,23 @@ function combats(): void {
   if (mois !== moisApparition) {
     if (moisApparition >= 0 && !paix && B.hasard() < 0.3) apparition("morts");
     moisApparition = mois;
+  }
+  // attaques écrites dans l'atelier (Thomas, 2026-12-17 : « fais venir un groupe d'ennemis par le sud autour de
+  // l'objectif 6 ») : le compte à rebours part à l'ouverture de l'objectif, puis la bande sort de sa case de départ
+  jeu.attaquesEcrites ??= {};
+  for (const a of S01.attaques ?? []) {
+    const etat = jeu.attaquesEcrites[a.id];
+    if (etat === -1) continue;
+    if (etat === undefined) {
+      if (a.quand === "objectif" && OBJECTIFS[jeu.objectif]?.id === a.objectif) jeu.attaquesEcrites[a.id] = horloge.jour;
+      continue;
+    }
+    if (horloge.jour < etat + (a.delai_jours ?? 0)) continue;
+    jeu.attaquesEcrites[a.id] = -1;
+    jeu.attaques = (jeu.attaques ?? 0) + 1;
+    jeu.premiereAttaque = true;
+    const b = B.ajouterBande(a.famille as Famille, a.cranes, a.tuile, horloge.jour);
+    if (a.but) b.but = a.but as typeof b.but;
   }
   const morts = B.avance(horloge.jour, jeu.escouades, jeu.rangMilitaire, graphe);
   if (morts.length) {
@@ -940,7 +987,11 @@ function combats(): void {
     if (e.vers !== undefined || e.tuile === map.citadelle || B.combats.some((c) => c.tuile === e.tuile)) continue;
     if (!map.statuts.get(e.tuile)) {
       jeu.presence ??= {};
+      const avant = prixPrise(e.tuile).or ?? 0;
       jeu.presence[e.tuile] = (jeu.presence[e.tuile] ?? 0) + dj;
+      const apres = prixPrise(e.tuile).or ?? 0;
+      // le prix de revendication baisse : la frontière de la case pulse en doré et « −1 or » monte (Thomas, 2026-12-17)
+      if (apres < avant) map.baisses.set(e.tuile, [performance.now() / 1000, avant - apres]);
     }
     const r = map.fiches[e.tuile]?.ressource;
     const stock = r ? (Object.keys(CASES_DE) as Stock[]).find((k) => CASES_DE[k].cases.includes(r)) : undefined;
@@ -1847,6 +1898,7 @@ function startMap(): void {
   factions = new WidgetFactions();
   factions.impots = { cran: () => jeu.impot, changer: (n) => { jeu.impot = n; }, or: (n) => Math.floor((jeu.stocks.population / 5) * IMPOTS[n].or) };
   ressources = new BarreRessources(horloge, etatEco);
+  Jeu.quandDepense = (p) => ressources?.depense(p);
   objectif = new WidgetObjectif();
   // l'annonce attend que tous les panneaux soient fermés, pas seulement les événements (Thomas, 2026-12-17)
   objectif.bloque = () =>

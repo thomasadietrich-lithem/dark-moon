@@ -78,7 +78,8 @@ function prixDe(l: Ligne, n: number, age: number): Prix {
     return { or: [0, 0, 30, 60, 100, 150][age], [RESSOURCE_AGE[age - 1]]: [0, 0, 30, 40, 50, 60][age] };
   }
   const p: Prix = { or: 10 + 15 * (age - 1) };
-  if (n > 1 && l.matiere) p[l.matiere] = 15 * n + 5 * age;
+  // matériaux rares : prix réduits à l'échelle des réserves (Thomas, 2026-12-17 20 h 24)
+  if (n > 1 && l.matiere) p[l.matiere] = Math.max(2, Math.round((15 * n + 5 * age) * ({ argile: 0.4, pierre: 0.3, fer: 0.15 }[l.matiere as string] ?? 1)));
   return p;
 }
 

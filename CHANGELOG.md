@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 0.0.61 — 2026-12-17
+- Stockage de départ par ressource : vivres 30, bois 30, briques 20, pierre 10, fer 5 ; chaque niveau de réserve ajoute 25 (vivres, bois), 20, 10 ou 5. Les bâtiments de production n'ajoutent plus de place.
+- Briques, pierre et fer produits bien plus lentement (3, 2, 1 par niveau et par mois) ; prix des bâtiments et des recherches ramenés à l'échelle de ces réserves.
+- Dépense voulue : les pictos quittent le stock en montant, montant en or pâle. Perte (événement, vol) : rouge, la ressource tombe.
+- Jauge d'influence qui monte : clignote en rouge ; faction faible = jauge entière transparente.
+- Prix de revendication qui baisse : frontière dorée qui pulse et « −n or » qui flotte.
+- Escouades au repos : elles se promènent lentement sur leur case.
+- Chemins des escouades : contournent l'eau aux deux bouts.
+- Scénario 1 révision 10 : attaques écrites dans l'atelier (bande du sud autour de l'objectif 6).
+- Champs v5 : zones agricoles plus grandes dès le niveau I et disposées au hasard.
+
 ## 0.0.60 (2026-12-17)
 - Événements : le temps s'arrête tant que la fenêtre est ouverte ; une croix ramène à la carte, l'événement reste dans le losange (un mois au moins) ; au bout du mois la fenêtre s'ouvre d'elle-même, jamais réglée seule.
 - Lune de sang : referme les panneaux ouverts, fenêtre à part (voile rouge sombre, lune rouge au-dessus de la feuille).

@@ -1,6 +1,6 @@
 {
  "id": "s01",
- "revision": 9,
+ "revision": 10,
  "campagne": "La Lune Noire",
  "mission": 1,
  "titre": "Les premières terres",
@@ -653,5 +653,19 @@
    "usure": 3
   }
  ],
- "lunes_sang_regle": "Événement OBLIGATOIRE à chaque lune de sang (Thomas, 2026-12-17) : la nuit tombe, puis l'événement suivant de la liste s'ouvre, jeu en pause. Chaque lune est pire que la précédente. Ordre = ordre des lunes de la partie (1 en an 1, 2 en an 2, 4 en an 3)."
+ "lunes_sang_regle": "Événement OBLIGATOIRE à chaque lune de sang (Thomas, 2026-12-17) : la nuit tombe, puis l'événement suivant de la liste s'ouvre, jeu en pause. Chaque lune est pire que la précédente. Ordre = ordre des lunes de la partie (1 en an 1, 2 en an 2, 4 en an 3).",
+ "attaques": [
+  {
+   "id": "sud_obj6",
+   "quand": "objectif",
+   "objectif": "reg8",
+   "delai_jours": 10,
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": 1,
+   "but": "citadelle",
+   "surprise": true,
+   "note": "Une bande de squelettes sort de la forêt du sud (case 1) 10 jours après l'ouverture de l'objectif 6 « Reprendre 8 régions », et marche droit sur la citadelle (Thomas, 2026-12-17)."
+  }
+ ]
 }

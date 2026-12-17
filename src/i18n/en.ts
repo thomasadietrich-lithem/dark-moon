@@ -698,4 +698,5 @@ export const EN: Record<string, string> = {
   "3e escouade": "3rd squad",
   "Habitants et or": "Residents and gold",
   "Pause": "Pause",
+  "−{n} or": "−{n} gold",
 };

@@ -47,6 +47,12 @@ export class WidgetFactions {
       .fac .col.p2 .bar{animation:fP 2.4s ease-in-out infinite}
       .fac .col.p3 .bar{animation:fC 1s ease-in-out infinite}
       .fac .col.p3 .al svg{animation:fA .5s ease-in-out infinite alternate}
+      .fac .col{transition:opacity .6s}
+      .fac .col.monte{opacity:1!important}
+      .fac .col.monte .bar{animation:fMonte .6s ease-in-out 4}
+      .fac .col.monte .bar div{animation:fMonteL .6s ease-in-out 4}
+      @keyframes fMonte{50%{box-shadow:0 0 14px rgba(255,50,40,.95);border-color:rgba(255,80,60,1)}}
+      @keyframes fMonteL{50%{filter:brightness(1.3) saturate(.4) sepia(1) hue-rotate(-50deg) saturate(5)}}
       @keyframes fP{50%{box-shadow:0 0 10px rgba(240,140,60,.75);border-color:rgba(240,150,80,.8)}}
       @keyframes fC{50%{box-shadow:0 0 14px rgba(255,50,40,.95);border-color:rgba(255,80,60,1)}}
       @keyframes fA{to{transform:scale(1.25)}}
@@ -183,6 +189,8 @@ export class WidgetFactions {
     s.height = `${Math.round(290 * fs)}px`;
   }
 
+  private precedent: Partial<Record<Faction, number>> = {};
+  private minuteurs: Partial<Record<Faction, number>> = {};
   maj(inf: Record<Faction, number>): void {
     this.valeurs = { ...inf };
     const k = JSON.stringify(inf);
@@ -193,8 +201,21 @@ export class WidgetFactions {
       b.fill.style.height = `${Math.min(100, v)}%`;
       const pa = palier(v);
       b.fill.style.background = COUL[f]; // la jauge garde la couleur de sa faction (Thomas, 2026-12-16)
-      // sous 40 % la jauge est presque transparente, puis elle s'affirme jusqu'à 60 % (Thomas, 2026-12-17)
-      b.fill.style.opacity = `${v < 40 ? 0.18 : 0.18 + 0.82 * Math.min(1, (v - 40) / 20)}`;
+      // sous 40 % toute la jauge est presque transparente (tube, liquide et emblème), puis elle s'affirme jusqu'à 60 %
+      // (Thomas, 2026-12-17 : « toute la jauge transparente, pas uniquement le liquide »)
+      b.fill.style.opacity = "1";
+      b.col.style.opacity = `${v < 40 ? 0.3 : 0.3 + 0.7 * Math.min(1, (v - 40) / 20)}`;
+      // l'influence qui monte est une mauvaise nouvelle : la jauge clignote en rouge un moment, comme la Peur
+      // (Thomas, 2026-12-17 20 h 18)
+      const avant = this.precedent[f];
+      if (avant !== undefined && inf[f] - avant >= 0.5) {
+        b.col.classList.remove("monte");
+        void b.col.offsetWidth;
+        b.col.classList.add("monte");
+        clearTimeout(this.minuteurs[f]);
+        this.minuteurs[f] = window.setTimeout(() => b.col.classList.remove("monte"), 2400);
+      }
+      this.precedent[f] = inf[f];
       // panneau « ! » : blanc à 50 %, orange à 70 %, rouge à 90 % (Thomas, 2026-12-16)
       b.al.innerHTML = pa ? alerte(["#f6f0e2", "#f0a050", "#ff5a46"][pa - 1]) : "";
       for (let i = 1; i <= 3; i++) b.col.classList.toggle(`p${i}`, pa === i);

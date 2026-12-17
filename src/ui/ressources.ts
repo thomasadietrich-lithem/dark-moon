@@ -85,6 +85,11 @@ export class BarreRessources {
       .res .apart{flex-direction:row;justify-content:center;gap:8px;padding:5px 12px}
       .res .apart .nb{font-size:17px}
       .res button.baisse{animation:baisse .7s ease-out}
+      .res .part{position:absolute;top:6px;transform:translateX(-50%);pointer-events:none;opacity:0;animation:part 1.1s ease-out forwards}
+      .res .tombe{position:absolute;top:8px;transform:translateX(-50%);pointer-events:none;opacity:0;filter:drop-shadow(0 0 4px #e2483a) sepia(1) saturate(4) hue-rotate(-40deg);animation:tombe 1.2s cubic-bezier(.5,0,.9,.6) forwards}
+      .res .moins.paye{color:#f2dca0}
+      @keyframes part{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-46px) scale(.5)}}
+      @keyframes tombe{0%{opacity:1;transform:translate(-50%,0) rotate(0)}100%{opacity:0;transform:translate(-50%,90px) rotate(var(--r))}}
       .res button.baisse .jg div{background:#e2483a}
       .res button.morts{animation:morts 1.4s ease-out}
       .res .moins{position:absolute;left:50%;top:-4px;transform:translateX(-50%);font:bold 13px Georgia,serif;color:#ff6a5a;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap;animation:moins 1.4s ease-out forwards}
@@ -231,10 +236,55 @@ export class BarreRessources {
       c.nb.textContent = ok ? (c.fill ? `${v}/${fmt(e.capacite[s])}` : String(v)) : "";
       c.el.title = `${tr(NOM_STOCK[s])} : ${v}`;
       const a = this.avant.get(s);
-      if (a !== undefined && v < a && s !== "population") this.signal(c.el, "baisse", `−${a - v}`, 750);
+      if (a !== undefined && v < a && s !== "population") {
+        // dépense voulue : les pièces quittent le stock en douceur ; perte (événement, vol, pourriture) : rouge, la
+        // ressource tombe (Thomas, 2026-12-17 20 h 26)
+        const voulu = Math.min(a - v, Math.round(this.depenses.get(s) ?? 0));
+        if (voulu > 0) this.depart(c.el, s, voulu);
+        if (a - v - voulu > 0) { this.signal(c.el, "baisse", `−${a - v - voulu}`, 750); this.chute(c.el, s, a - v - voulu); }
+      }
+      this.depenses.delete(s);
       this.avant.set(s, v);
     }
     if (this.ouvert) this.dessinerVue();
+  }
+
+  private depenses = new Map<Stock, number>();
+  /** Dépense voulue (construction, recherche, expédition) : animée en douceur au prochain affichage. */
+  depense(p: Partial<Record<Stock, number>>): void {
+    for (const k of STOCKS) if ((p[k] ?? 0) > 0) this.depenses.set(k, (this.depenses.get(k) ?? 0) + (p[k] ?? 0));
+  }
+
+  /** Petits pictos qui montent et s'effacent, avec le montant en or pâle. */
+  private depart(el: HTMLElement, s: Stock, n: number): void {
+    const k = Math.min(4, 1 + Math.floor(n / 8));
+    for (let i = 0; i < k; i++) {
+      const p = dessin(s, 20, 1);
+      p.className = "part";
+      p.style.left = `${50 + (i - (k - 1) / 2) * 16}%`;
+      p.style.animationDelay = `${i * 90}ms`;
+      el.appendChild(p);
+      setTimeout(() => p.remove(), 1200 + i * 90);
+    }
+    const m = document.createElement("span");
+    m.className = "moins paye";
+    m.textContent = `−${n}`;
+    el.appendChild(m);
+    setTimeout(() => m.remove(), 1500);
+  }
+
+  /** Perte : le picto tombe sous la barre en tournant, teinté de rouge. */
+  private chute(el: HTMLElement, s: Stock, n: number): void {
+    const k = Math.min(3, 1 + Math.floor(n / 10));
+    for (let i = 0; i < k; i++) {
+      const p = dessin(s, 22, 1);
+      p.className = "tombe";
+      p.style.left = `${50 + (i - (k - 1) / 2) * 18}%`;
+      p.style.animationDelay = `${i * 110}ms`;
+      p.style.setProperty("--r", `${(i % 2 ? -1 : 1) * (40 + i * 25)}deg`);
+      el.appendChild(p);
+      setTimeout(() => p.remove(), 1300 + i * 110);
+    }
   }
 
   /** Morts de faim (Thomas : « animations pour des morts sur le picto de population, rouge ») . */

@@ -80,28 +80,35 @@ export function prixBatiment(b: Batiment, n: number): Prix {
 }
 export function prixNiveau(n: number): Prix {
   if (n <= 1) return { or: 20, bois: 15 };
-  if (n === 2) return { or: 45, bois: 25, argile: 15 };
-  if (n === 3) return { or: 90, argile: 25, pierre: 25 };
-  if (n === 4) return { or: 140, pierre: 40 };
-  return { or: 200, pierre: 50, fer: 20 };
+  // briques, pierre et fer rares et lents (Thomas, 2026-12-17 20 h 24) : prix à l'échelle des réserves
+  if (n === 2) return { or: 45, bois: 25, argile: 10 };
+  if (n === 3) return { or: 90, argile: 15, pierre: 8 };
+  if (n === 4) return { or: 140, pierre: 15, fer: 4 };
+  return { or: 200, pierre: 20, fer: 8 };
 }
 /** Production par mois d'un bâtiment de niveau n. */
 // scierie : 4 de bois par niveau au lieu de 6 (Thomas, 2026-12-17 : « réduis la production de bois d'une scierie »)
 export const productionNiveau = (b: Batiment | { produit: Stock | null }, n: number): number =>
-  b.produit === "population" ? 10 * n : b.produit === "or" ? 5 : b.produit === "bois" ? 4 * n : 6 * n;
+  b.produit === "population" ? 10 * n : b.produit === "or" ? 5 : (PROD_PAR_NIVEAU[b.produit ?? ""] ?? 6) * n;
+// briques, pierre, fer : bien plus lents et en plus petite quantité (Thomas, 2026-12-17 20 h 24)
+const PROD_PAR_NIVEAU: Record<string, number> = { nourriture: 6, bois: 4, argile: 3, pierre: 2, fer: 1 };
 /**
  * Stocks (v0.0.14, Thomas : « introduis la notion de stock ») : chaque ressource a une capacité ; ce qui dépasse est
  * perdu. Capacité = 100, plus 50 par niveau de bâtiment qui la produit (exemple). L'or et la population n'en ont pas.
  */
-// stockage de base : 50 (Thomas, 2026-12-17 18 h 42)
-export const CAPACITE_BASE = 50;
-export const CAPACITE_PAR_NIVEAU = 50;
+// stockage de base : 25, et les bâtiments de production n'ajoutent plus de place : il faut bâtir des réserves
+// (Thomas, 2026-12-17 20 h 18 : « on va même mettre un stockage de 25, il faut obliger à construire du stockage »)
+// puis par ressource (Thomas, 2026-12-17 20 h 24 : « 30, 30 et 20 », « 10 pour la pierre et 5 pour le fer »)
+export const CAPACITE_BASE: Record<string, number> = { nourriture: 30, bois: 30, argile: 20, pierre: 10, fer: 5 };
+export const CAPACITE_PAR_NIVEAU = 0;
 /**
  * Stockage (Thomas, 2026-12-16 : « Ajouter du stockage. Au clic, ça ouvre une deuxième rangée de bâtiments (deuxième
  * cercle), caisse, avec un type de dépôt par ressource ») : un dépôt par ressource à la citadelle, niveaux I à III,
  * chacun ajoute de la place (exemple : +100 par niveau). Les champs de blé ne produisent rien en hiver.
  */
-export const CAPACITE_PAR_DEPOT = 100;
+// chaque niveau de réserve : +25 (proposé à Thomas, qui hésitait entre 20 et 25)
+// chaque niveau de réserve ajoute autant que la place de départ, sauf vivres et bois : +25
+export const CAPACITE_PAR_DEPOT: Record<string, number> = { nourriture: 25, bois: 25, argile: 20, pierre: 10, fer: 5 };
 export const DEPOTS: Record<string, Batiment> = {
   nourriture: { id: "depot_nourriture", nom: "Réserve de vivres", picto: "nourriture", produit: null, niveaux: 3, detail: "Place pour la nourriture" },
   bois: { id: "depot_bois", nom: "Réserve de bois", picto: "bois", produit: null, niveaux: 3, detail: "Place pour le bois" },

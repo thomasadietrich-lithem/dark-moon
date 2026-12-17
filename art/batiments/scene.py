@@ -206,6 +206,26 @@ def champs(case, N, g, elevage=False):
     S.obj("puits_eau", ax + math.cos(ang + 1.9) * 9, ay + math.sin(ang + 1.9) * 9)
     S.obj("charrette", ax + math.cos(ang - 1.2) * 11, ay + math.sin(ang - 1.2) * 11, ang=ang + 0.4, plein="foin")
     S.potager(ax + math.cos(ang + 3.4) * (15 + 3 * N), ay + math.sin(ang + 3.4) * (15 + 3 * N), ang, rd, 7, 10)
+    # parcelles : plusieurs zones agricoles de formes et tailles libres, semées au hasard autour de la ferme
+    # (et non un disque découpé en parts de gâteau). Chaque niveau ajoute des zones sans déplacer les anciennes.
+    R = [60, 86, 118][N - 1]
+    rz = random.Random(g * 11)
+    zone = np.zeros((T, T), bool)
+    n_zones = [3, 5, 8][N - 1]
+    centres_z = []
+    for k in range(8):                       # tirage fixe des 8 zones possibles ; le niveau en garde n
+        d_ = rz.uniform(0, 14) if k == 0 else (rz.uniform(26, 50) if k < 3 else rz.uniform(45, 112))
+        a_ = rz.uniform(0, 6.28)
+        rr_ = rz.uniform(20, 30) if k < 3 else rz.uniform(14, 27)
+        centres_z.append((ax + d_ * math.cos(a_), ay + d_ * math.sin(a_), rr_, rz.random()))
+    for (zx, zy, zr, gr) in centres_z[:n_zones]:
+        if math.hypot(zx - ax, zy - ay) > R:
+            continue
+        zone |= tache(T, zx, zy, zr * 1.15, random.Random(int(gr * 1e6)), bosses=5, amp=0.45)
+    zone &= case.terre
+    zone &= ndimage.binary_erosion(case.terre, iterations=4) & ~ndimage.binary_dilation(cour, iterations=3)
+    zone &= case.deau > 4
+    zone &= ~ndimage.binary_dilation(case.masque_routes(9), iterations=1)
     # îlots : d'autres fermes apparaissent au milieu des cultures avec le niveau (0, 1, puis 3)
     rh = S.r("ilots")
     ilots = []
@@ -213,7 +233,7 @@ def champs(case, N, g, elevage=False):
         for _ in range(120):
             a, rr = rh.uniform(0, 6.28), rh.uniform(38, 80)
             hx, hy = ax + rr * math.cos(a), ay + rr * math.sin(a)
-            if case.libre(hx, hy, 16, marge=10) and all(math.hypot(hx - p[0], hy - p[1]) > 34 for p in ilots):
+            if case.libre(hx, hy, 16, marge=10) and not zone[max(0, int(hy) - 10):int(hy) + 11, max(0, int(hx) - 10):int(hx) + 11].any() and all(math.hypot(hx - p[0], hy - p[1]) > 34 for p in ilots):
                 c2 = tache(T, hx, hy, 10, rh, amp=0.15) & case.terre
                 S.sols.append(("cour", c2, {}))
                 an2 = ang + rh.uniform(-0.6, 0.6)
@@ -228,22 +248,14 @@ def champs(case, N, g, elevage=False):
                 S.lumieres.append((hx + 3, hy + 4, 2, "feu"))
                 ilots.append((hx, hy))
                 break
-    # parcelles qui s'étendent avec le niveau
-    R = [48, 78, 115][N - 1]
-    zone = case.terre & tache(T, ax, ay, R, random.Random(g * 11), bosses=6, amp=0.35)
-    zone &= ndimage.binary_erosion(case.terre, iterations=4) & ~ndimage.binary_dilation(cour, iterations=3)
-    zone &= case.deau > 4
-    zone &= ~ndimage.binary_dilation(case.masque_routes(9), iterations=1)
-    for (hx, hy) in ilots:
-        zone &= ~tache(T, hx, hy, 15, random.Random(1), amp=0.1)
-    nb = [4, 9, 16][N - 1] if not elevage else [2, 3, 5][N - 1]
+    nb = [7, 13, 22][N - 1] if not elevage else [2, 3, 5][N - 1]
     graines = []
     rng2 = random.Random(g * 7 + 1)
-    Rmax = 115
-    for k in range(400):
-        a, r = rng2.uniform(0, 6.28), math.sqrt(rng2.random()) * Rmax
-        p = (ax + r * math.cos(a), ay + r * math.sin(a))
-        if r < R and 0 <= p[0] < T and 0 <= p[1] < T and zone[int(p[1]), int(p[0])]:
+    ys_, xs_ = np.nonzero(zone)
+    tir = [rng2.randrange(len(xs_)) for _ in range(600)] if len(xs_) else []
+    for i in tir:                            # graines espacées : parcelles de tailles variées
+        p = (float(xs_[i]), float(ys_[i]))
+        if all(math.hypot(p[0] - q[0], p[1] - q[1]) > rng2.uniform(9, 17) for q in graines):
             graines.append(p)
         if len(graines) >= nb:
             break

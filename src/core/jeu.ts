@@ -60,6 +60,8 @@ export class Jeu {
   age = 1;
   /** La première bande ennemie est déjà venue. */
   premiereAttaque = false;
+  /** Attaques écrites du scénario (atelier) : id → jour où leur compte à rebours a commencé, −1 une fois lancées. */
+  attaquesEcrites: Record<string, number> = {};
   /** Bandes ennemies apparues depuis le début de la partie. */
   attaques = 0;
   /** Rang des escouades, donné par la recherche Militaire (0 = Milice). */
@@ -101,7 +103,7 @@ export class Jeu {
     if (!RESSOURCES.includes(k)) return Infinity;
     let n = 0;
     for (const b of this.batiments.values()) if (b.produit === k) n += b.niveau;
-    return CAPACITE_BASE + CAPACITE_PAR_NIVEAU * n + CAPACITE_PAR_DEPOT * (this.base[`depot_${k}`] ?? 0);
+    return (CAPACITE_BASE[k] ?? 25) + CAPACITE_PAR_NIVEAU * n + (CAPACITE_PAR_DEPOT[k] ?? 25) * (this.base[`depot_${k}`] ?? 0);
   }
 
   /** Cran d'impôts : 0 léger, 1 normal, 2 lourd. */
@@ -253,11 +255,15 @@ export class Jeu {
     return STOCKS.every((k) => (p[k] ?? 0) <= this.stocks[k]);
   }
 
+  /** Prévient l'interface d'une dépense voulue (construction, recherche…), pour l'animer autrement qu'une perte. */
+  static quandDepense: ((p: Prix) => void) | null = null;
+
   payer(p: Prix, poste = "Autres dépenses"): boolean {
     if (!this.peutPayer(p)) return false;
     if (this.infini) return true;
     for (const k of STOCKS) this.stocks[k] -= p[k] ?? 0;
     this.noter(poste, p);
+    Jeu.quandDepense?.(p);
     return true;
   }
 

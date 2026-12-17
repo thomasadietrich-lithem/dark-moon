@@ -341,7 +341,20 @@ export class AnimatedMap {
     const f = fond.pts;
     const loin = (p: [number, number], q: [number, number]) => Math.hypot(p[0] - q[0], p[1] - q[1]) > 14;
     const milieu = f.slice(1, -1).filter((p) => loin(p, [x0, y0]) && loin(p, [x1, y1]));
-    const pts: [number, number][] = [[x0, y0], ...milieu, [x1, y1]];
+    let pts: [number, number][] = [[x0, y0], ...milieu, [x1, y1]];
+    // le raccord en ligne droite ne doit jamais passer sur l'eau (Thomas, 2026-12-17 20 h 18 : « des troupes qui se
+    // promènent dans l'eau ») : une rivière peut couper une case ; sinon on refait tout le trajet depuis les vrais points
+    const eauEntre = (p: [number, number], q: [number, number]): boolean => {
+      const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3);
+      for (let i = 1; i < n; i++) if (this.surEau(p[0] + ((q[0] - p[0]) * i) / n, p[1] + ((q[1] - p[1]) * i) / n)) return true;
+      return false;
+    };
+    if (eauEntre(pts[0], pts[1]) || eauEntre(pts[pts.length - 2], pts[pts.length - 1])) {
+      if (this.budgetChemin <= 0) return { pts: [[x0, y0], [x0, y0]], cum: [0, 0] };
+      this.budgetChemin--;
+      pts = this.cheminBrut(x0, y0, x1, y1, a, b).pts;
+      if (pts.length < 2) pts = [[x0, y0], [x1, y1]];
+    }
     const cum = [0];
     for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     const res = { pts, cum };
@@ -619,6 +632,13 @@ export class AnimatedMap {
   private ennemiCle = "";
   private attaque = canvas(MW, MH);
   private attaqueCle = "";
+  /**
+   * Cases dont le prix de revendication vient de baisser (Thomas, 2026-12-17 20 h 19 : « il faut que visuellement on
+   * s'en rende compte ») : id → [instant, baisse en or]. Frontière dorée qui pulse trois fois et « −1 » qui monte.
+   */
+  baisses = new Map<number, [number, number]>();
+  private baisse = canvas(MW, MH);
+  private baisseCle = "";
   /** Cases à vous attaquées (une bande s'y tient) : leur frontière clignote en rouge. */
   contestees: number[] = [];
   /** Bâtiments en feu : case → avancement de la destruction (0 à 1). */
@@ -1167,6 +1187,38 @@ export class AnimatedMap {
     if (corr.length) {
       g.globalAlpha = 0.7 + 0.3 * Math.sin(t * 2.6);
       g.drawImage(this.ennemi, 0, 0);
+    }
+    // prix de revendication en baisse : frontière dorée qui pulse, puis s'efface (2,4 s)
+    for (const [id, [t0]] of this.baisses) if (t - t0 > 2.4 || t < t0) this.baisses.delete(id);
+    const bs = [...this.baisses.keys()].filter((id) => !this.hidden.has(id)).sort((a, b) => a - b);
+    const cb = bs.join(",");
+    if (cb !== this.baisseCle) {
+      this.baisseCle = cb;
+      this.calqueUni(bs, [255, 214, 120], this.baisse);
+    }
+    if (bs.length) {
+      const t0 = Math.min(...bs.map((id) => this.baisses.get(id)![0]));
+      const k = (t - t0) / 2.4;
+      g.globalAlpha = Math.max(0, Math.sin(k * Math.PI * 3)) * (1 - k * 0.6);
+      g.drawImage(this.baisse, 0, 0);
+      g.globalAlpha = 1;
+      for (const id of bs) {
+        const [t1, d] = this.baisses.get(id)!;
+        const q = Math.min(1, (t - t1) / 2.4);
+        const f = this.fiches[id];
+        g.save();
+        g.globalAlpha = q < 0.15 ? q / 0.15 : 1 - Math.max(0, (q - 0.6) / 0.4);
+        g.font = `bold ${Math.round(17 * px)}px Georgia, serif`;
+        g.textAlign = "center";
+        g.lineWidth = 3 * px;
+        g.strokeStyle = "rgba(14,12,24,.85)";
+        g.fillStyle = "#ffd678";
+        const ty = f.y - 26 * px - 22 * px * q;
+        const txt = tr("−{n} or").replace("{n}", String(d));
+        g.strokeText(txt, f.x, ty);
+        g.fillText(txt, f.x, ty);
+        g.restore();
+      }
     }
     // cases à vous attaquées : frontière rouge qui clignote franchement
     const att = [...this.contestees].sort((a, b) => a - b);
