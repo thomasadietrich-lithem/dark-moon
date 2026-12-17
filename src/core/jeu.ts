@@ -107,6 +107,8 @@ export class Jeu {
 
   /** Production par mois de chaque ressource. */
   /** Récoltes du mois case par case, pour les montrer sur la carte (Thomas, 2026-12-17). Le jeu les vide. */
+  /** Jours passés par une escouade sur une case pas encore à nous : revendiquer y coûte moins cher (Thomas, 2026-12-17). */
+  presence: Record<number, number> = {};
   recoltesCases: { tuile: number; batiment: string; stock: Stock; n: number }[] = [];
   productionParCase(): { tuile: number; batiment: string; stock: Stock; n: number }[] {
     const hiver = [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);

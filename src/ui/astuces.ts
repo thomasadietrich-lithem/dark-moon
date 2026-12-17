@@ -1,0 +1,92 @@
+/**
+ * Bulles d'astuces (Thomas, 2026-12-17) : une petite bulle en bas à gauche, au-dessus de l'objectif, qui apparaît
+ * selon les circonstances, avec une croix pour la fermer. Une seule à la fois ; elle s'efface seule au bout de
+ * quelques secondes. Chaque astuce revient de temps en temps, de plus en plus rarement si on la ferme.
+ */
+import { tr } from "../i18n/i18n";
+
+export interface Astuce {
+  id: string;
+  texte: string;
+  /** Vrai quand la situation s'y prête. */
+  quand: () => boolean;
+  /** Secondes de jeu avant la première apparition, puis entre deux apparitions. */
+  delai: number;
+}
+
+const DUREE = 14;
+
+export class Astuces {
+  private root = document.createElement("div");
+  private txt = document.createElement("p");
+  private active: string | null = null;
+  private finAffichage = 0;
+  /** Prochaine apparition possible (secondes de jeu) et nombre de fermetures, par astuce. */
+  private prochaine = new Map<string, number>();
+  private fermetures = new Map<string, number>();
+  private temps = 0;
+
+  constructor(private liste: Astuce[]) {
+    const css = document.createElement("style");
+    css.textContent = `
+      .ast{position:fixed;z-index:12;display:flex;gap:10px;align-items:flex-start;box-sizing:border-box;max-width:340px;padding:10px 34px 10px 12px;background:rgba(14,12,24,.9);border:1px solid rgba(255,214,120,.5);border-radius:10px;font-family:Georgia,serif;color:#f2ecdc;box-shadow:0 6px 24px rgba(0,0,0,.45);opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s;pointer-events:none;transform-origin:0 100%}
+      .ast.on{opacity:1;transform:none;pointer-events:auto}
+      .ast svg{flex:none;width:22px;height:22px;margin-top:1px}
+      .ast small{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#ffd678;opacity:.85;margin-bottom:2px}
+      .ast p{margin:0;font-size:14px;line-height:1.35}
+      .ast button{position:absolute;top:4px;right:4px;width:26px;height:26px;border:0;background:none;color:#f2ecdc;opacity:.7;font:18px/1 Georgia,serif;cursor:pointer;border-radius:6px}
+      .ast button:hover{opacity:1;background:rgba(255,214,120,.14)}
+    `;
+    document.head.appendChild(css);
+    this.root.className = "ast";
+    this.root.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="#ffd678" stroke-width="1.6" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>';
+    const corps = document.createElement("div");
+    const s = document.createElement("small");
+    s.textContent = tr("Astuce");
+    corps.append(s, this.txt);
+    const x = document.createElement("button");
+    x.textContent = "×";
+    x.title = tr("Fermer");
+    x.onclick = () => this.fermer(true);
+    this.root.append(corps, x);
+    document.body.appendChild(this.root);
+    for (const a of liste) this.prochaine.set(a.id, a.delai);
+  }
+
+  /** Place la bulle : coin bas gauche à (x, bas) en pixels d'écran. */
+  place(x: number, bas: number, k: number): void {
+    const s = this.root.style;
+    s.left = `${x}px`;
+    s.bottom = `${bas}px`;
+    s.scale = `${Math.min(1, k)}`;
+  }
+
+  /** dt : secondes de jeu écoulées (0 en pause) ; bloque : une fenêtre est ouverte. */
+  maj(dt: number, bloque: boolean): void {
+    this.temps += dt;
+    if (this.active) {
+      if (bloque || this.temps >= this.finAffichage) this.fermer(false);
+      return;
+    }
+    if (bloque || dt <= 0) return;
+    const a = this.liste.find((x) => this.temps >= (this.prochaine.get(x.id) ?? 0) && x.quand());
+    if (!a) return;
+    this.active = a.id;
+    this.txt.textContent = tr(a.texte);
+    this.finAffichage = this.temps + DUREE;
+    this.root.classList.add("on");
+  }
+
+  private fermer(parLeJoueur: boolean): void {
+    const id = this.active;
+    this.root.classList.remove("on");
+    this.active = null;
+    if (!id) return;
+    const a = this.liste.find((x) => x.id === id)!;
+    const n = (this.fermetures.get(id) ?? 0) + (parLeJoueur ? 1 : 0);
+    this.fermetures.set(id, n);
+    // revient de temps en temps, deux fois plus tard chaque fois qu'on l'a fermée
+    this.prochaine.set(id, this.temps + a.delai * 2 ** n);
+  }
+}

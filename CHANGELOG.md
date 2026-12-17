@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.42 — 2026-12-17
+
+- Sélection d'une escouade carrée (dessin et zone de toucher).
+- Bulles d'astuces : une bulle en bas à gauche, avec une croix ; première astuce « escouade postée sur une ressource ».
+- Escouade postée sur une case pas encore à vous : revendiquer y coûte 1 or de moins tous les 3 jours (minimum 3).
+- Scénario 1, révision 6 : plus de Toussaint ; « Avant le premier hiver » tombe en octobre et invite à faire des réserves.
+
 ## 0.0.41 — 2026-12-17
 
 - Objectif : plus d'annonce rejouée à chaque relance de partie ; le bandeau s'étire jusqu'à l'or, même écart qu'entre les ressources.

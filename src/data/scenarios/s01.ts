@@ -21,7 +21,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 5,
+ "revision": 6,
  "campagne": "La Lune Noire",
  "mission": 1,
  "titre": "Les premières terres",
@@ -85,12 +85,12 @@ export const S01: Scenario = {
    "mois": 4
   },
   {
-   "id": "journal",
-   "mois": 8
+   "id": "premierhiver",
+   "mois": 5
   },
   {
-   "id": "premierhiver",
-   "mois": 11
+   "id": "journal",
+   "mois": 8
   }
  ],
  "evenements": [
@@ -226,39 +226,40 @@ export const S01: Scenario = {
   },
   {
    "id": "premierhiver",
-   "t": "Le premier hiver",
+   "t": "Avant le premier hiver",
    "th": "clim",
    "ty": "K",
    "an": [
     1,
     1
    ],
-   "tx": "Il neige à la Toussaint. Gautier jure qu'on a marché sur le chemin de ronde cette nuit ; il était seul de garde.",
+   "tx": "Gel blanc sur les prés à la Saint-Denis. Gautier a compté les sacs du grenier : de quoi tenir jusqu'à Noël, pas au-delà.",
    "o": [
     [
-     "Rentrer tout le bois",
+     "Acheter du grain aux nobles",
      {
-      "bois": 10
+      "or": 10
+     },
+     {
+      "a": 1,
+      "p": -1
+     }
+    ],
+    [
+     "Fumer la viande du bétail",
+     {
+      "bois": 6
      },
      {
       "p": -1
      }
     ],
     [
-     "Nourrir au grain les troupeaux des nobles",
-     {
-      "nou": 6
-     },
-     {
-      "a": -1
-     }
-    ],
-    [
-     "Serrer les dents",
+     "Compter sur la Providence",
      {},
      {
       "p": 2,
-      "m": 1
+      "c": 1
      }
     ]
    ]

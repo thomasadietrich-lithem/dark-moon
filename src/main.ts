@@ -4,6 +4,7 @@
  * publique, le ruban d'outils de l'atelier.
  * Format paysage, canevas plafonné à une densité de 2 (leçon de Cave Roller, socle §6).
  */
+import { Astuces } from "./ui/astuces";
 import { Cibles, PERIODE } from "./ui/cibles";
 import { picto } from "./render/pictos";
 import { rafraichirPrix } from "./ui/prixvivants";
@@ -69,6 +70,15 @@ let jeu = new Jeu();
 let radial: MenuCirculaire | null = null;
 let factions: WidgetFactions | null = null;
 let ressources: BarreRessources | null = null;
+/** Bulles d'astuces (Thomas, 2026-12-17). Textes au vouvoiement, deux phrases au plus. */
+const astuces = new Astuces([
+  {
+    id: "troupe",
+    texte: "Postez une escouade sur une case de ressource : elle y récolte peu à peu, et la revendiquer vous coûtera moins d'or.",
+    quand: () => jeu.escouades.length > 0,
+    delai: 150,
+  },
+]);
 let objectif: WidgetObjectif | null = null;
 let alerte: AlerteFamine | null = null;
 let dejaSang = false;
@@ -208,11 +218,9 @@ function escouadeA(mx: number, my: number): Escouade | null {
     const p = pos.get(e.id);
     if (!p) continue;
     const b = boiteEscouade(r, p.x, p.y);
-    // zone de toucher ronde (ellipse autour de l'escouade), pas un rectangle (Thomas, 2026-12-17)
+    // zone de toucher carrée autour de l'escouade, comme la sélection (Thomas, 2026-12-17 : « un carré, pas un rond »)
     const pad = 8 / cam.k;
-    const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
-    const rx = (b.x1 - b.x0) / 2 + pad, ry = (b.y1 - b.y0) / 2 + pad;
-    if (((mx - cx) / rx) ** 2 + ((my - cy) / ry) ** 2 <= 1 && p.y > by) {
+    if (mx >= b.x0 - pad && mx <= b.x1 + pad && my >= b.y0 - pad && my <= b.y1 + pad && p.y > by) {
       best = e;
       by = p.y;
     }
@@ -227,12 +235,22 @@ function choixExplorer(id: number): Choix {
   return { picto: "boussole", nom, detail: "", sansDuree: true, duree: DUREE_DECOUVERTE, prix: PRIX_DECOUVERTE, valider: () => jeu.lancer({ tuile: id, type: "decouverte", debut: horloge.jour, duree: DUREE_DECOUVERTE }, PRIX_DECOUVERTE) };
 }
 
+/**
+ * Prix pour revendiquer : une escouade postée sur la case le fait baisser peu à peu (Thomas, 2026-12-17),
+ * 1 or de moins tous les 3 jours de présence, jamais moins de 3 or (chiffres d'exemple).
+ */
+function prixPrise(id: number): typeof PRIX_PRISE {
+  const base = PRIX_PRISE.or ?? 0;
+  return { ...PRIX_PRISE, or: Math.max(Math.min(3, base), base - Math.floor((jeu.presence?.[id] ?? 0) / 3)) };
+}
+
 /** Revendiquer une case voisine du territoire. */
 function choixRevendiquer(id: number): Choix {
+  const prix = prixPrise(id);
   return {
-    picto: "drapeau", nom: tr("Revendiquer"), detail: "", sansDuree: true, duree: DUREE_PRISE, prix: PRIX_PRISE,
+    picto: "drapeau", nom: tr("Revendiquer"), detail: "", sansDuree: true, duree: DUREE_PRISE, prix,
     valider: () => {
-      if (jeu.lancer({ tuile: id, type: "prise", debut: horloge.jour, duree: DUREE_PRISE }, PRIX_PRISE)) map.setStatut(id, "conquete");
+      if (jeu.lancer({ tuile: id, type: "prise", debut: horloge.jour, duree: DUREE_PRISE }, prix)) map.setStatut(id, "conquete");
     },
   };
 }
@@ -285,7 +303,7 @@ function jeuTap(mx: number, my: number): void {
     const [sx, sy] = map.centreEcran(c.tuile, cam);
     const [cx, cy] = cam.toMap(...croixJauge(sx, sy));
     if (Math.hypot(mx - cx, my - cy) < 11 / cam.k) {
-      jeu.annuler(c, horloge.jour, c.type === "decouverte" ? PRIX_DECOUVERTE : PRIX_PRISE);
+      jeu.annuler(c, horloge.jour, c.type === "decouverte" ? PRIX_DECOUVERTE : prixPrise(c.tuile));
       return map.select(null);
     }
   }
@@ -523,6 +541,8 @@ function draw(): void {
       // l'objectif s'étire jusqu'à l'or : même écart (6) qu'entre l'or, la population et la nourriture (Thomas, 2026-12-17)
       const libre = (cam.rw - 20) / kb - ressources.largeurContenu() - 6;
       const ow = objectif ? objectif.place(cam.rx, window.innerHeight - (cam.ry + cam.rh) + 10, kb, libre) + 6 * kb : 0;
+      astuces.place(cam.rx + 10, window.innerHeight - (cam.ry + cam.rh) + 10 + 80 * kb, kb);
+      astuces.maj(horloge.enPause ? 0 : Math.min(0.25, dt), !!objectif?.bloque() || !!radial?.ouvert);
       ressources.place(cam.rx, cam.ry, cam.rw, cam.rh, fs, ow);
       // objectifs successifs : on passe au suivant quand celui en cours est tenu ; le dernier fait gagner
       const eo = etatObjectifs();
@@ -721,6 +741,10 @@ function combats(): void {
   // escouade au repos sur une case : elle y ramasse doucement la ressource (Thomas, 2026-12-17)
   for (const e of jeu.escouades) {
     if (e.vers !== undefined || e.tuile === map.citadelle || B.combats.some((c) => c.tuile === e.tuile)) continue;
+    if (!map.statuts.get(e.tuile)) {
+      jeu.presence ??= {};
+      jeu.presence[e.tuile] = (jeu.presence[e.tuile] ?? 0) + dj;
+    }
     const r = map.fiches[e.tuile]?.ressource;
     const stock = r ? (Object.keys(CASES_DE) as Stock[]).find((k) => CASES_DE[k].cases.includes(r)) : undefined;
     if (!stock || AGE_STOCK[stock] > jeu.age) continue;
@@ -1449,6 +1473,7 @@ requestAnimationFrame(draw);
   fleche: () => [flecheDbg, cartesDbg],
   centrer,
   jeu: () => jeu,
+  astuces: () => astuces,
 };
 
 /** Cadran de corruption : anneau violet qui se remplit, rouge au-delà de 50 (production divisée par deux). */

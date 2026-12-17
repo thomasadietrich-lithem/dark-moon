@@ -964,8 +964,9 @@ export class AnimatedMap {
     for (const e of [...this.troupes].sort((a, b) => a.y - b.y)) {
       if (e.choisie) {
         const r = 0.55 + 0.45 * Math.sin(t * 3);
+        // sélection carrée, pas ronde (Thomas, 2026-12-17)
         g.beginPath();
-        g.ellipse(e.x + 4, e.y + 11, 26, 12, 0, 0, Math.PI * 2);
+        g.roundRect(e.x + 4 - 30, e.y - 16, 60, 40, 4);
         g.fillStyle = `rgba(226,186,90,${(0.22 + 0.18 * r).toFixed(3)})`;
         g.fill();
         g.lineWidth = 2 * px;
