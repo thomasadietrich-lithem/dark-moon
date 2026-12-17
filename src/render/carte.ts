@@ -7,7 +7,7 @@
  * Affichage seulement : aucune règle de jeu ici. Le hasard passe par Rng (jamais Math.random).
  */
 import { dessinerEscouade } from "./escouades";
-import { dessinerBatiments, dessinerLumieres } from "./batiments";
+import { dessinerBatiments, dessinerChantiers, dessinerLumieres } from "./batiments";
 import { Rng } from "../core/rng";
 import { Fog } from "./brouillard";
 import { FogFx } from "./brouillard_fx";
@@ -75,6 +75,10 @@ export class AnimatedMap {
   annexion = new Map<number, number>();
   /** Groupes de bâtiments peints à dessiner (noms d'images, posés par le jeu). */
   peintures: string[] = [];
+  /** Vrai si la recherche qui exploite cette ressource est acquise (fourni par le jeu). */
+  ressourceConnue: (r: string) => boolean = () => true;
+  /** Groupes en chantier : nom de l'image visée → avancement (0 à 1). */
+  chantiersPeints = new Map<string, number>();
   /** Point de départ imposé par le scénario (coordonnées de carte), avant l'initialisation. */
   departImpose: [number, number] | null = null;
   /** Images des champs de blé : en jachère l'hiver. */
@@ -827,6 +831,7 @@ export class AnimatedMap {
     g.translate(gx, gy);
     this.drawGround(g);
     dessinerBatiments(g, this.peintures, this.jachere, this.poids.hiver);
+    dessinerChantiers(g, this.chantiersPeints);
 
     // eau : reflets qui scintillent (presque pas sur la glace) ; argentés la nuit de pleine lune
     g.fillStyle = n > 0.3 ? "rgb(226,232,255)" : "rgb(200,220,255)";
@@ -1003,7 +1008,9 @@ export class AnimatedMap {
         const bat = this.batiments.get(f.id);
         // pas de picto par-dessus un bâtiment peint (Thomas, 2026-12-16)
         if (this.tuilesPeintes.has(f.id)) continue;
-        const k = bat?.picto ?? f.ressource;
+        // case vide : caisse à croix peinte (Thomas, 2026-12-17, option 3c) ; une ressource qu'on ne sait pas encore
+        // exploiter (recherche pas acquise) ne montre pas son picto (Thomas, 2026-12-17)
+        const k = bat?.picto ?? (f.ressource ? (this.ressourceConnue(f.ressource) ? f.ressource : null) : "friche");
         if (k && ap > 0) {
           picto(g, k, f.x, f.y, sp * px * (bat?.picto === "citadelle" ? 1.4 : 1) * (0.6 + 0.4 * ap), 0.62 * ap);
           if (bat && bat.niveau > 0 && bat.picto !== "citadelle") this.points(g, f.x, f.y + sp * px * 1.3, bat.niveau, px);
@@ -1060,8 +1067,9 @@ export class AnimatedMap {
       const r = 22 * px;
       // sans cercle : le picto agrandi, en blanc plein ; une case sans ressource montre un sac barré
       const bat = this.batiments.get(f.id);
-      picto(g, this.hidden.has(f.id) ? "boussole" : (bat?.picto ?? f.ressource ?? "aucune"), f.x, f.y, r * 0.8, ALPHA_CHOISI);
-      const label = this.hidden.has(f.id) ? "" : bat?.picto === "citadelle" ? tr("Citadelle") : f.ressource ? `${tr(BIOME_NOM[f.biome])} · ${tr(RESSOURCE_NOM[f.ressource])}` : tr(BIOME_NOM[f.biome]);
+      const res = f.ressource && this.ressourceConnue(f.ressource) ? f.ressource : null;
+      picto(g, this.hidden.has(f.id) ? "boussole" : (bat?.picto ?? res ?? (f.ressource ? "aucune" : "friche")), f.x, f.y, r * 0.8, ALPHA_CHOISI);
+      const label = this.hidden.has(f.id) ? "" : bat?.picto === "citadelle" ? tr("Citadelle") : res ? `${tr(BIOME_NOM[f.biome])} · ${tr(RESSOURCE_NOM[res])}` : tr(BIOME_NOM[f.biome]);
       g.font = `${13 * px}px Georgia, serif`;
       g.textAlign = "center";
       g.textBaseline = "alphabetic";

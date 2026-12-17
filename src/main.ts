@@ -444,6 +444,19 @@ function draw(): void {
       }
     }
     map.peintures = peintures;
+    // chantiers : le niveau visé monte peu à peu sur la carte (Thomas, 2026-12-17)
+    map.chantiersPeints.clear();
+    for (const c of jeu.chantiers) {
+      if (c.type !== "construction" || !c.batiment) continue;
+      const n = c.niveau ?? 1;
+      const nom =
+        c.tuile === map.citadelle
+          ? peintureCitadelle(c.tuile, c.batiment === "citadelle" ? n : jeu.base.citadelle ?? 1, c.batiment === "maisons" ? n : jeu.base.maisons ?? 0)
+          : peintureCase(c.tuile, n);
+      if (nom && !peintures.includes(nom)) {
+        map.chantiersPeints.set(nom, jeu.progres(c, horloge.jour));
+      }
+    }
     combats();
     scenario();
     const pos = positions();
@@ -649,7 +662,7 @@ function combats(): void {
     if (map.statuts.get(id) === "possede") {
       jeu.batiments.delete(id);
       map.batiments.delete(id);
-      jeu.peur = Math.min(100, jeu.peur + 4);
+      jeu.effrayer(4, "Cases perdues");
     }
     jeu.chantiers = jeu.chantiers.filter((c) => c.tuile !== id);
     map.setStatut(id, "corrompu");
@@ -667,7 +680,7 @@ function combats(): void {
   if (pille > 0) jeu.noter("Pillages", { nourriture: pille });
   jeu.stocks.nourriture -= pille;
   jeu.stocks.population = Math.max(0, jeu.stocks.population - r.population * dj);
-  jeu.peur = Math.min(100, jeu.peur + r.peur * dj);
+  jeu.effrayer(r.peur * dj, "Morts-vivants sur tes terres");
   // siège : les assiégeants frappent les murs, la garnison tire des flèches ; hors siège, les murs se réparent
   const ass = B.assiegeants(map.citadelle);
   const pvMax = jeu.citadellePvMax();
@@ -739,7 +752,7 @@ function lancerEvenement(id: string, sur: string): void {
     const k = 3.5 * multAnnee(horloge.jour);
     const F: [keyof typeof eff, "aristocrates" | "miliciens" | "clerge"][] = [["a", "aristocrates"], ["m", "miliciens"], ["c", "clerge"]];
     for (const [c, f] of F) if (eff[c]) jeu.influence[f] = Math.max(0, Math.min(100, jeu.influence[f] + eff[c]! * k));
-    if (eff.p) jeu.peur = Math.max(0, Math.min(100, jeu.peur + eff.p * k));
+    if (eff.p) jeu.effrayer(eff.p * k, "Événements");
     if (suite?.suite) jeu.suites.push({ id: suite.suite[0], jour: horloge.jour + suite.suite[1] * 30 });
     horloge.enPause = avant;
   });
@@ -1251,6 +1264,30 @@ function startMap(): void {
     parametres: () => menu?.ouvrirMenuPartie(),
     defense: () => bandeau?.ouvrirDefense(jeu.age, jeu.rangMilitaire, jeu.escouades.length),
   });
+  map.ressourceConnue = (r) => {
+    const bat = BATIMENT_RESSOURCE[r];
+    const ligne = bat && LIGNE_BATIMENT[bat.id];
+    return !ligne || !arbre || niveauLigne(arbre.acquis, ligne) >= 1;
+  };
+  bandeau.causesPeur = () => {
+    const menaces: string[] = [];
+    const prod = jeu.production(), conso = jeu.consommation();
+    const MANQUE: [Stock, string, string][] = [
+      ["nourriture", "Nourriture : réserve vide, la famine fait monter la Peur chaque mois.", "Nourriture : il en manque {n} par mois, réserve vide dans {m} mois."],
+      ["bois", "Bois : réserve vide, le froid fait monter la Peur chaque mois.", "Bois : il en manque {n} par mois, réserve vide dans {m} mois."],
+    ];
+    for (const [k, vide, bientot] of MANQUE) {
+      const solde = prod[k] - conso[k];
+      if (solde >= 0) continue;
+      const mois = Math.max(1, Math.floor(jeu.stocks[k] / -solde));
+      menaces.push(jeu.stocks[k] <= 0 ? tr(vide) : tr(bientot).replace("{n}", String(Math.round(-solde))).replace("{m}", String(mois)));
+    }
+    const im = IMPOTS[jeu.impot];
+    if (im.peur > 0) menaces.push(tr("Impôts « {x} » : la Peur monte un peu chaque mois.").replace("{x}", tr(im.nom)));
+    const sur = jeu.bataille.bandes.filter((b) => map.statuts.get(b.tuile) === "possede").length;
+    if (sur) menaces.push(tr("Bandes ennemies sur tes terres : {n}.").replace("{n}", String(sur)));
+    return { menaces, causes: jeu.causesPeur() };
+  };
   if (!__PUBLIC__) atelier = new Atelier(map, cam, horloge, () => jeu, (svg) => bandeau?.choisirPeur(svg));
   menu.ouvrir();
 }

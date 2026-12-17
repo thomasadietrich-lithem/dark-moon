@@ -47,6 +47,8 @@ export class Bandeau {
   private pips: HTMLElement[] = [];
   private cote = document.createElement("div");
   private svgPeur = SVG.cri;
+  /** Ce qui fait monter la Peur : menaces en ce moment et causes des 12 derniers mois (fourni par le jeu). */
+  causesPeur?: () => { menaces: string[]; causes: { cause: string; v: number }[] };
 
   constructor(horloge: Horloge, actions: ActionsBandeau) {
     const css = document.createElement("style");
@@ -56,7 +58,8 @@ export class Bandeau {
       .bdo .wid{pointer-events:auto;box-sizing:border-box;background:rgba(14,12,24,.74);border:1px solid rgba(255,214,120,.35);border-radius:8px;overflow:hidden}
       .bdo canvas.wid{display:block}
       .bdo button.wid.ic{color:#f2ecdc;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
-      .bdo button.wid.ic:hover,.tps button:hover{background:rgba(255,214,120,.14)}
+      @media (hover:hover){.bdo button.wid.ic:hover,.tps button:hover{background:rgba(255,214,120,.14)}}
+      .bdo button.wid.ic:active{background:rgba(255,214,120,.22)}
       .bdo button.wid.ic svg{width:56%;height:56%}
       .bdo .sp{flex:1;display:flex;justify-content:center;align-items:stretch}
       .bdo .peur{flex:1;display:flex;align-items:center;gap:10px;padding:0 14px;color:#f2ecdc;cursor:pointer}
@@ -66,7 +69,7 @@ export class Bandeau {
       .bdc .rg{display:flex;justify-content:center;gap:12px}
       .bdc button{position:relative;box-sizing:border-box;background:transparent;border:1px solid rgba(255,214,120,.5);border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 0 6px rgba(0,0,0,.25);padding:0;cursor:pointer;color:#f2ecdc;display:flex;align-items:center;justify-content:center}
       .bdc button svg{width:68%;height:68%;flex:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.95))}
-      .bdc button:hover svg{color:#ffd678}
+      @media (hover:hover){.bdc button:hover svg{color:#ffd678}}
       .bdc .bq .pips{position:absolute;left:0;right:0;bottom:-8px;display:flex;justify-content:center;gap:3px}
       .bdc .bq .pips i{width:5px;height:5px;border-radius:50%;background:rgba(242,236,220,.35);box-shadow:0 1px 2px #000}
       .bdc .bq .pips i.on{background:#ffd678}
@@ -98,6 +101,16 @@ export class Bandeau {
       @keyframes pulseP{50%{box-shadow:0 0 12px rgba(230,110,60,.6);border-color:rgba(230,120,70,.7)}}
       @keyframes pulseC{50%{box-shadow:0 0 18px rgba(255,50,40,.85);border-color:rgba(255,70,50,.95)}}
       @keyframes trem{25%{transform:translate(1px,-1px)}75%{transform:translate(-1px,1px)}}
+      .grand .pca{width:min(640px,80vw);display:flex;flex-direction:column;gap:6px}
+      .grand .pca h4{margin:6px 0 0;font:600 12px Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:#d8b36a}
+      .grand .pca ul{margin:0;padding-left:18px;font-size:14px;color:#f0b49a}
+      .grand .pca .ok{color:#a8c890;list-style:none;margin-left:-18px}
+      .grand .pcl div{display:grid;grid-template-columns:minmax(140px,1fr) 2fr 48px;gap:10px;align-items:center;font-size:14px}
+      .grand .pcl em{height:8px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden}
+      .grand .pcl i{display:block;height:100%;background:#c8503a;border-radius:4px}
+      .grand .pcl i.bas{background:#6fa86a}
+      .grand .pcl b{text-align:right;color:#f0b49a}
+      .grand .pcl div.bas b{color:#a8c890}
       .grand .pal{display:flex;flex-direction:column;gap:6px;width:min(640px,80vw)}
       .grand .pal div{display:flex;gap:10px;align-items:baseline;font-size:14px;opacity:.55}
       .grand .pal div.on{opacity:1}
@@ -127,7 +140,11 @@ export class Bandeau {
       b.className = "wid ic";
       b.innerHTML = svg;
       b.title = tr(titre);
-      b.onclick = f;
+      // un seul toucher : le bouton ne reste pas allumé après coup (Thomas, 2026-12-17)
+      b.onclick = () => {
+        f();
+        b.blur();
+      };
       return b;
     };
     const gauche = document.createElement("div");
@@ -294,7 +311,51 @@ export class Bandeau {
       d.append(t, x);
       pal.appendChild(d);
     }
-    b.append(gp, pal, p);
+    // ce qui pèse sur la Peur (Thomas, 2026-12-17) : les menaces du moment, puis le détail des 12 derniers mois
+    const c = this.causesPeur?.();
+    const det = document.createElement("div");
+    det.className = "pca";
+    if (c) {
+      const t1 = document.createElement("h4");
+      t1.textContent = tr("En ce moment");
+      det.appendChild(t1);
+      const ul = document.createElement("ul");
+      for (const m of c.menaces.length ? c.menaces : [tr("Rien ne menace pour l'instant.")]) {
+        const li = document.createElement("li");
+        li.textContent = m;
+        if (!c.menaces.length) li.className = "ok";
+        ul.appendChild(li);
+      }
+      det.appendChild(ul);
+      const t2 = document.createElement("h4");
+      t2.textContent = tr("Ce qui a fait monter la Peur (12 derniers mois)");
+      det.appendChild(t2);
+      const tab = document.createElement("div");
+      tab.className = "pcl";
+      const max = Math.max(1, ...c.causes.map((x) => Math.abs(x.v)));
+      if (!c.causes.length) {
+        const s = document.createElement("span");
+        s.className = "ok";
+        s.textContent = tr("Rien pour l'instant.");
+        tab.appendChild(s);
+      }
+      for (const x of c.causes) {
+        const l = document.createElement("div");
+        const n = document.createElement("span");
+        n.textContent = tr(x.cause);
+        const barre = document.createElement("i");
+        barre.style.width = `${Math.round((80 * Math.abs(x.v)) / max)}%`;
+        if (x.v < 0) barre.className = l.className = "bas";
+        const v = document.createElement("b");
+        v.textContent = `${x.v > 0 ? "+" : "−"}${Math.round(Math.abs(x.v))}`;
+        const bw = document.createElement("em");
+        bw.appendChild(barre);
+        l.append(n, bw, v);
+        tab.appendChild(l);
+      }
+      det.appendChild(tab);
+    }
+    b.append(gp, det, pal, p);
   }
 
   /** Panneau de défense : les escouades (1 à l'âge I, 2 à l'âge II, 3 à l'âge III), rang donné par la recherche. */

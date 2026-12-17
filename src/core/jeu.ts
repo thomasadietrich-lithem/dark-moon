@@ -177,13 +177,20 @@ export class Jeu {
       this.stocks.population -= bilan.morts;
       mois.population.stock = this.stocks.population;
       bilan.peur += Math.min(12, 2 + bilan.morts);
+      this.effrayer(Math.min(12, 2 + bilan.morts), "Manque de nourriture");
     }
-    if (mois.bois.manque > 0) bilan.peur += 2;
+    if (mois.bois.manque > 0) {
+      bilan.peur += 2;
+      this.effrayer(2, "Manque de bois");
+    }
     // impôts : l'Aristocratie et la Peur montent avec le cran
     const im = IMPOTS[this.impot];
     this.influence.aristocrates = Math.min(100, this.influence.aristocrates + im.aristocrates);
     bilan.peur += im.peur;
-    this.peur = Math.min(100, this.peur + bilan.peur);
+    this.effrayer(im.peur, "Impôts");
+    this.peurHist.push(this.peurPostes);
+    if (this.peurHist.length > 12) this.peurHist.shift();
+    this.peurPostes = {};
     this.historique.push(mois);
     if (this.historique.length > 36) this.historique.shift();
     this.bilans.push(bilan);
@@ -191,8 +198,28 @@ export class Jeu {
 
   /** Un événement fait monter la peur (valeurs d'exemple) : pour l'instant, la nuit d'une lune de sang. */
   subir(evt: "luneDeSang"): void {
-    const hausse = { luneDeSang: 8 }[evt];
-    this.peur = Math.min(100, this.peur + hausse);
+    this.effrayer({ luneDeSang: 8 }[evt], "Lunes de sang");
+  }
+
+  /**
+   * Ce qui fait bouger la Peur, par cause (Thomas, 2026-12-17 : « quand j'ouvre l'encart de peur, je dois voir ce qui
+   * affecte négativement, par exemple le manque de bois ou de nourriture »). Mois en cours + 12 derniers mois.
+   */
+  peurPostes: Record<string, number> = {};
+  peurHist: Record<string, number>[] = [];
+  effrayer(v: number, cause: string): void {
+    if (!v) return;
+    this.peur = Math.max(0, Math.min(100, this.peur + v));
+    this.peurPostes[cause] = (this.peurPostes[cause] ?? 0) + v;
+  }
+  /** Total par cause sur les 12 derniers mois et le mois en cours, du plus lourd au plus léger. */
+  causesPeur(): { cause: string; v: number }[] {
+    const t: Record<string, number> = {};
+    for (const m of [...this.peurHist, this.peurPostes]) for (const [c, v] of Object.entries(m)) t[c] = (t[c] ?? 0) + v;
+    return Object.entries(t)
+      .map(([cause, v]) => ({ cause, v }))
+      .filter((x) => Math.abs(x.v) >= 0.5)
+      .sort((a, b) => b.v - a.v);
   }
 
   peutPayer(p: Prix): boolean {

@@ -39,8 +39,9 @@ export function peintureCitadelle(tuile: number, citadelle: number, maisons: num
 }
 
 /** Dessine les groupes construits, en coordonnées de carte (sous le brouillard et la nuit). */
-export function dessinerBatiments(g: CanvasRenderingContext2D, noms: Iterable<string>, jachere?: Set<string>, hiver = 0): void {
+export function dessinerBatiments(g: CanvasRenderingContext2D, noms: Iterable<string>, jachere?: Set<string>, hiver = 0, enCours?: Map<string, number>): void {
   for (const nom of noms) {
+    if (enCours?.has(nom)) continue;
     const m = META.images[nom];
     const im = m && image(nom);
     if (!im) continue;
@@ -51,6 +52,40 @@ export function dessinerBatiments(g: CanvasRenderingContext2D, noms: Iterable<st
       g.globalAlpha = Math.min(1, hiver);
       g.drawImage(f, m.x, m.y, m.w, m.h);
       g.globalAlpha = 1;
+    }
+  }
+}
+
+/**
+ * Chantier en cours (Thomas, 2026-12-17 : « les constructions doivent apparaître progressivement, pas en bloc ») :
+ * le groupe du niveau visé monte du sol au fil du chantier, avec un bord adouci et une légère transparence au début.
+ * Un niveau ajoute sans déplacer : le niveau d'avant reste dessiné dessous.
+ */
+export function dessinerChantiers(g: CanvasRenderingContext2D, enCours: Map<string, number>): void {
+  for (const [nom, p0] of enCours) {
+    const m = META.images[nom];
+    const im = m && image(nom);
+    if (!im || p0 <= 0) continue;
+    const p = Math.min(1, p0);
+    const haut = m.y + m.h * (1 - p);
+    const bord = Math.min(10, m.h * 0.12);
+    g.save();
+    g.globalAlpha = 0.45 + 0.55 * p;
+    g.beginPath();
+    g.rect(m.x, haut, m.w, m.y + m.h - haut);
+    g.clip();
+    g.drawImage(im, m.x, m.y, m.w, m.h);
+    g.restore();
+    // bord adouci : deux bandes de plus en plus pâles au-dessus de la ligne de chantier
+    for (let k = 1; k <= 2; k++) {
+      const y0 = haut - (bord * k) / 2;
+      g.save();
+      g.globalAlpha = (0.45 + 0.55 * p) * (k === 1 ? 0.45 : 0.18);
+      g.beginPath();
+      g.rect(m.x, Math.max(m.y, y0), m.w, haut - Math.max(m.y, y0));
+      g.clip();
+      g.drawImage(im, m.x, m.y, m.w, m.h);
+      g.restore();
     }
   }
 }

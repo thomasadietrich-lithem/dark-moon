@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.0.36 — 2026-12-17
+
+- Les constructions montent peu à peu sur la carte pendant le chantier.
+- Encart de Peur : menaces du moment (manque de nourriture ou de bois, impôts, bandes) et causes des 12 derniers mois.
+- Bouton de recentrage : un seul toucher, il ne reste plus allumé.
+- Picto de friche (caisse à croix peinte) sur les cases vides.
+- Le picto d'une ressource n'apparaît qu'une fois sa recherche acquise.
+
 ## 0.0.35 — 2026-12-17
 
 - Exploration : toute case qui touche une case déjà explorée (par la terre ou un pont), possédée ou non.
