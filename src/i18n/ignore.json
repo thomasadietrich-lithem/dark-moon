@@ -159,5 +159,7 @@
  "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#ffd678\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z\"/></svg>",
  ".rad .it[data-picto=\"epees\"]",
  "bold {0}px sans-serif",
- "Événement OBLIGATOIRE à chaque lune de sang (Thomas, 2026-12-17) : la nuit tombe, puis l'événement suivant de la liste s'ouvre, jeu en pause. Chaque lune est pire que la précédente. Ordre = ordre des lunes de la partie (1 en an 1, 2 en an 2, 4 en an 3)."
+ "Événement OBLIGATOIRE à chaque lune de sang (Thomas, 2026-12-17) : la nuit tombe, puis l'événement suivant de la liste s'ouvre, jeu en pause. Chaque lune est pire que la précédente. Ordre = ordre des lunes de la partie (1 en an 1, 2 en an 2, 4 en an 3).",
+ "0 0 40px 10px rgba(201,74,66,.55)",
+ "linear-gradient(180deg,#3a0e12 0%,#5a1418 55%,#1a0a10 100%)"
 ]

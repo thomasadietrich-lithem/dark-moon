@@ -4,6 +4,7 @@
 
 - Lune de sang : événement critique obligatoire. La nuit tombe, puis la fenêtre s'ouvre (jeu en pause). Une fiche par lune, de pire en pire (s01.json révision 7 : 7 lunes).
 - Atelier : numéros des cases.
+- Fiches de lune de sang (ty « L ») : lune rouge sang sur ciel rouge.
 
 ## 0.0.45 — 2026-12-17
 

@@ -68,7 +68,16 @@ export class FenetreEvenement {
     const ill = document.createElement("div");
     ill.className = "ill";
     const disque = document.createElement("i");
-    disque.style.background = COULEUR_THEME[e.th] ?? "#c8c0b0";
+    // fiche de lune de sang (ty « L ») : lune rouge sang et ciel rouge, quel que soit le thème (fil événements, 2026-12-17)
+    const sang = e.ty === "L";
+    disque.style.background = sang ? COULEUR_THEME.sang : COULEUR_THEME[e.th] ?? "#c8c0b0";
+    if (sang) {
+      disque.style.boxShadow = "0 0 40px 10px rgba(201,74,66,.55)";
+      ill.style.background = "linear-gradient(180deg,#3a0e12 0%,#5a1418 55%,#1a0a10 100%)";
+    } else {
+      disque.style.boxShadow = "";
+      ill.style.background = "";
+    }
     ill.appendChild(disque);
     const cor = document.createElement("div");
     cor.className = "cor";
