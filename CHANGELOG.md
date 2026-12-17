@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.66 — 2026-12-17
+- Liste des ordres du duc : plus de rouleau à barres de bois, même feuille de parchemin que les événements ; étapes numérotées (pastille rouge pour l'étape en cours, ✓ vert pour les faites), sans fleuron.
+- Objectif trop long pour sa cellule : il défile lentement, aller et retour, bords estompés.
+
 ## 0.0.65 — 2026-12-17
 - Roue de construction : chaque type de bouton a sa place préférée (Maisons en haut, Stockage en haut à droite, Prospecter à droite, Citadelle en bas à gauche, Escouade en haut à gauche) ; la roue ne s'en écarte que si le bord de l'écran l'y oblige. La fiche s'ouvre du côté du bouton touché.
 

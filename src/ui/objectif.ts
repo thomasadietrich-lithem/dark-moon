@@ -21,6 +21,9 @@ export class WidgetObjectif {
       .obj{position:fixed;z-index:9;box-sizing:border-box;height:68px;width:300px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:6px 12px;background:rgba(14,12,24,.74);border:1px solid rgba(255,214,120,.35);border-radius:8px;font-family:Georgia,serif;color:#f2ecdc;transform-origin:0 100%}
       .obj small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
       .obj b{font-weight:normal;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .obj b.defil{text-overflow:clip;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent);mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent)}
+      .obj b.defil i{display:inline-block;font-style:normal;animation:objdefil var(--d) ease-in-out infinite alternate}
+      @keyframes objdefil{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(var(--dx))}}
       .obj .lg{display:flex;align-items:center;gap:8px}
       .obj .jg{flex:1;height:8px;border-radius:4px;background:rgba(242,236,220,.14);border:1px solid rgba(242,236,220,.28);overflow:hidden}
       .obj .jg div{height:100%;background:linear-gradient(90deg,#c9983e,#ffe09a);transition:width .9s ease-out}
@@ -35,14 +38,16 @@ export class WidgetObjectif {
       .objg .bar{position:relative;z-index:2;height:26px;margin:0 -24px;border-radius:13px;background:linear-gradient(#7a4e26,#4a2c12 55%,#2c190a);box-shadow:0 4px 10px rgba(0,0,0,.6)}
       .objg .bar::before,.objg .bar::after{content:'';position:absolute;top:-4px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#c99d5e,#8a5d2c 60%,#4e3216);box-shadow:0 3px 6px rgba(0,0,0,.55)}
       .objg .bar::before{left:-16px}.objg .bar::after{right:-16px}
-      .objg .pap{position:relative;z-index:1;margin:-4px 0;padding:22px 28px 18px;background:radial-gradient(ellipse at 50% 40%,#f2e8cc,#e7d7b1 70%,#cfb487);box-shadow:inset 6px 0 8px -6px rgba(90,60,30,.6),inset -6px 0 8px -6px rgba(90,60,30,.6),0 10px 40px rgba(0,0,0,.6)}
+      .objg .pap{position:relative;z-index:1;padding:26px 34px 22px}
+      .objg .pap::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 40% 40%,#f0e5ca,#e6d6b2 60%,#c9a878);box-shadow:0 20px 60px rgba(0,0,0,.75);filter:url(#dmBord)}
       .objg h1{margin:0;text-align:center;font-weight:normal;font-style:italic;font-size:34px;line-height:1.1}
       .objg .sur{text-align:center;font-family:'IM Fell English SC',Georgia,serif;font-size:14px;letter-spacing:.06em;color:#7a5d3c;margin:2px 0 10px}
       .objg .defile{overflow:auto;max-height:calc(100vh - 260px);scrollbar-width:thin;scrollbar-color:#b39468 transparent}
-      .objg .it{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px dotted rgba(120,90,60,.55);font-size:19px}
-      .objg .it .m{text-align:center}
+      .objg .it{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid rgba(120,90,60,.25);font-size:19px}
+      .objg .it .m{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:15px}
+      .objg .it .ok{color:#3f6b2a;font-size:18px}
       .objg .it.fait{color:#5a4530}.objg .it.fait .m{color:#3f6b2a}
-      .objg .it.cours{background:rgba(200,140,100,.25);color:#2a1f16;font-size:20px}.objg .it.cours .m{color:#9b2a1e}
+      .objg .it.cours{background:rgba(255,248,230,.7);box-shadow:inset 3px 0 0 #9b2a1e;color:#2a1f16;font-size:20px}.objg .it.cours .m{color:#fff;background:#9b2a1e;border-color:#9b2a1e}
       .objg .it.cours em{font-style:normal;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:19px;white-space:nowrap}
       .objg .it.futur{color:#a48d6c}.objg .it.futur .m{color:#b09a78}
       .objg .fin{margin-top:12px;text-align:center;font-size:19px;font-style:italic;line-height:1.3}
@@ -116,7 +121,9 @@ export class WidgetObjectif {
       d.className = "bar";
       return d;
     };
-    rou.append(barre(), pap, barre());
+    // sans barres de bois : même feuille que les événements (Thomas, 2026-12-17 20 h 44 : le rouleau « extrêmement laid »)
+    void barre;
+    rou.append(pap);
     OBJECTIFS.forEach((o, i) => {
       const tenu = i < cours || cours < 0;
       const v = tenu ? o.but : i === cours ? Math.min(o.but, o.mesure(e)) : 0;
@@ -125,7 +132,7 @@ export class WidgetObjectif {
         const fin = document.createElement("div");
         fin.className = `fin ${etat}`;
         const sm = document.createElement("small");
-        sm.textContent = tr("Dernier ordre");
+        sm.textContent = `${i + 1} · ${tr("Dernier ordre")}`;
         fin.append(sm, tr(o.titre));
         defile.appendChild(fin);
         return;
@@ -134,17 +141,37 @@ export class WidgetObjectif {
       it.className = `it ${etat}`;
       const m = document.createElement("span");
       m.className = "m";
-      m.textContent = tenu ? "✓" : i === cours ? "❧" : "·";
+      // étapes numérotées, sans fleuron sur l'étape en cours (Thomas, 2026-12-17 20 h 44)
+      m.textContent = String(i + 1);
       const t = document.createElement("span");
       t.textContent = tr(o.titre);
       const em = document.createElement("em");
-      em.textContent = i === cours && !tenu ? `${v} / ${o.but}` : "";
+      em.textContent = i === cours && !tenu ? `${v} / ${o.but}` : tenu ? "✓" : "";
+      if (tenu) em.className = "ok";
       it.append(m, t, em);
       defile.appendChild(it);
     });
     this.grand.innerHTML = "";
     this.grand.appendChild(rou);
     this.grand.classList.add("on");
+  }
+
+  /** Objectif trop long pour sa cellule : il défile lentement, aller et retour (Thomas, 2026-12-17 20 h 44). */
+  private defiler(): void {
+    const b = this.texte;
+    if (b.classList.contains("defil")) b.textContent = b.textContent;
+    b.classList.remove("defil");
+    requestAnimationFrame(() => {
+      const trop = b.scrollWidth - b.clientWidth;
+      if (trop <= 2) return;
+      const i = document.createElement("i");
+      i.textContent = b.textContent;
+      b.textContent = "";
+      b.appendChild(i);
+      b.classList.add("defil");
+      b.style.setProperty("--dx", `${-trop - 6}px`);
+      b.style.setProperty("--d", `${Math.max(3, trop / 18)}s`);
+    });
   }
 
   private indexAnnonce = -1;
@@ -242,6 +269,7 @@ export class WidgetObjectif {
     if (L !== this.largeur && !this.enCours) {
       this.largeur = L;
       s.width = `${L}px`;
+      this.defiler();
     }
     s.left = `${rx + 10}px`;
     s.bottom = `${bas}px`;
@@ -310,6 +338,7 @@ export class WidgetObjectif {
     this.last = key;
     this.titre.textContent = i < 0 ? tr("Mission accomplie") : `${tr("Objectif")} ${i + 1} / ${OBJECTIFS.length}`;
     this.texte.textContent = tr(o.titre);
+    this.defiler();
     this.barre.style.width = `${(v / o.but) * 100}%`;
     this.val.textContent = `${v} / ${o.but}`;
     this.root.classList.toggle("fait", i < 0);
