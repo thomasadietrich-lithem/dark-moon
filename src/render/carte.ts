@@ -87,6 +87,14 @@ export class AnimatedMap {
   /** Prospection en cours : bulles sur les cases qui portent cette ressource, jusqu'à `fin` (secondes). */
   /** Expéditions en cours (une loupe qui flâne) et gains qui montent de la citadelle à leur retour. */
   expeditions: { ressource: string; t0: number; cibles: number[] }[] = [];
+  /**
+   * Combats en cours (Thomas, 2026-12-17 18 h 45 : sur la bordure, le brouillard proche se disperse le temps du
+   * combat) : centres en coordonnées de carte. Les trous s'ouvrent et se referment en douceur.
+   */
+  combatsVisibles: { cle: number; x: number; y: number }[] = [];
+  private trous = new Map<number, { x: number; y: number; a: number }>();
+  private calqueTrous: HTMLCanvasElement | null = null;
+  private dernierTrou = 0;
   gains: { picto: string; quantite: number; t0: number }[] = [];
   /** Cases dont le bâtiment est peint sur la carte : leur picto n'est plus dessiné. */
   tuilesPeintes = new Set<number>();
@@ -312,7 +320,9 @@ export class AnimatedMap {
     const key = `${Math.round(x0)},${Math.round(y0)},${Math.round(x1)},${Math.round(y1)},${a},${b},${this.hidden.size}`;
     const deja = this.chemins.get(key);
     if (deja) return deja;
-    const kc = `${a},${b},${this.hidden.size}`;
+    // case d'eau (lac) au départ ou à l'arrivée : le chemin de fond part ou arrive au vrai point, sur la bonne rive
+    const lacA = this.fiches[a].biome === "lac", lacB = this.fiches[b].biome === "lac";
+    const kc = `${a},${b},${this.hidden.size}${lacA ? `,${Math.round(x0 / 8)},${Math.round(y0 / 8)}` : ""}${lacB ? `,${Math.round(x1 / 8)},${Math.round(y1 / 8)}` : ""}`;
     let fond = this.cheminsCases.get(kc);
     if (!fond) {
       if (this.budgetChemin <= 0) {
@@ -321,7 +331,7 @@ export class AnimatedMap {
       }
       this.budgetChemin--;
       const fa = this.fiches[a], fb = this.fiches[b];
-      const [ax, ay] = this.terreProche(fa.x, fa.y + 6, a), [bx, by] = this.terreProche(fb.x, fb.y + 6, b);
+      const [ax, ay] = lacA ? [x0, y0] : this.terreProche(fa.x, fa.y + 6, a), [bx, by] = lacB ? [x1, y1] : this.terreProche(fb.x, fb.y + 6, b);
       fond = this.cheminBrut(ax, ay, bx, by, a, b);
       this.cheminsCases.set(kc, fond);
     }
@@ -437,6 +447,28 @@ export class AnimatedMap {
   }
 
   /** Point de terre le plus proche dans la même case (les cases de lac : on se tient sur la rive). */
+  /**
+   * Terre ferme de la case la plus proche d'un point d'où l'on vient (Thomas, 2026-12-17 : sur une case pleine d'eau,
+   * les troupes restent sur la rive du côté accessible au lieu de traverser) : un peu en retrait du bord de l'eau.
+   */
+  terreVers(tuile: number, ox: number, oy: number): [number, number] {
+    const S = 4, GW = Math.ceil(MW / S), GH = Math.ceil(MH / S);
+    const G = this.grilleBase();
+    const sec = (gx: number, gy: number) => gx >= 0 && gy >= 0 && gx < GW && gy < GH && G.sec[gy * GW + gx] === 1;
+    let best: [number, number] | null = null, bd = Infinity, best2: [number, number] | null = null, bd2 = Infinity;
+    for (let gy = 0; gy < GH; gy++) {
+      for (let gx = 0; gx < GW; gx++) {
+        const m = gy * GW + gx;
+        if (G.rid[m] !== tuile + 1 || !G.sec[m]) continue;
+        const x = gx * S, y = gy * S, d = (x - ox) ** 2 + (y - oy) ** 2;
+        if (d < bd2) { bd2 = d; best2 = [x, y]; }
+        // en retrait : 3 cases de terre tout autour
+        if (d < bd && sec(gx - 3, gy) && sec(gx + 3, gy) && sec(gx, gy - 3) && sec(gx, gy + 3)) { bd = d; best = [x, y]; }
+      }
+    }
+    return best ?? best2 ?? this.terreProche(this.fiches[tuile].x, this.fiches[tuile].y, tuile);
+  }
+
   terreProche(x: number, y: number, tuile: number): [number, number] {
     if (!this.surEau(x, y)) return [x, y];
     for (let r = 4; r < 90; r += 3) {
@@ -1038,14 +1070,53 @@ export class AnimatedMap {
       } else dessinerEscouade(g, e.rang, e.x, e.y, t, e.decalage);
     }
     // brouillard (vivant sur les cases voisines, recul à la découverte), puis les frontières des voisines
-    this.fx.draw(g, this.fog.layer, t, dt, fx, fy, this.options.brouillardVivant);
+    for (const c of this.combatsVisibles) {
+      const h = this.trous.get(c.cle);
+      if (h) { h.x = c.x; h.y = c.y; } else this.trous.set(c.cle, { x: c.x, y: c.y, a: 0 });
+    }
+    // horloge propre : le dt de la carte vaut 0 en pause, le brouillard doit quand même s'ouvrir
+    const maintenant = performance.now() / 1000;
+    const dtt = Math.min(0.1, Math.max(0, maintenant - (this.dernierTrou || maintenant)));
+    this.dernierTrou = maintenant;
+    for (const [k, h] of this.trous) {
+      const vif = this.combatsVisibles.some((c) => c.cle === k);
+      h.a = Math.max(0, Math.min(1, h.a + (vif ? dtt / 1.2 : -dtt / 2)));
+      if (!vif && h.a <= 0) this.trous.delete(k);
+    }
+    const troue = this.trous.size > 0;
+    let gb: CanvasRenderingContext2D = g, bx = fx, by = fy;
+    if (troue) {
+      if (!this.calqueTrous) {
+        this.calqueTrous = document.createElement("canvas");
+        this.calqueTrous.width = MW;
+        this.calqueTrous.height = MH;
+      }
+      gb = this.calqueTrous.getContext("2d")!;
+      gb.clearRect(0, 0, MW, MH);
+      bx = by = 0;
+    }
+    this.fx.draw(gb, this.fog.layer, t, dt, bx, by, this.options.brouillardVivant);
     // mouvement très doux à l'intérieur du brouillard (Thomas, 2026-12-17) : deux copies qui dérivent lentement
     if (this.options.brouillardVivant) {
-      g.globalAlpha = 0.2;
-      g.drawImage(this.fog.layer, fx + 6 * Math.sin(t * 0.11), fy + 4 * Math.cos(t * 0.083));
-      g.globalAlpha = 0.16;
-      g.drawImage(this.fog.layer, fx - 5 * Math.sin(t * 0.071 + 1.3), fy + 5 * Math.sin(t * 0.097 + 0.4));
-      g.globalAlpha = 1;
+      gb.globalAlpha = 0.2;
+      gb.drawImage(this.fog.layer, bx + 6 * Math.sin(t * 0.11), by + 4 * Math.cos(t * 0.083));
+      gb.globalAlpha = 0.16;
+      gb.drawImage(this.fog.layer, bx - 5 * Math.sin(t * 0.071 + 1.3), by + 5 * Math.sin(t * 0.097 + 0.4));
+      gb.globalAlpha = 1;
+    }
+    if (troue && this.calqueTrous) {
+      gb.globalCompositeOperation = "destination-out";
+      for (const h of this.trous.values()) {
+        const e = h.a * h.a * (3 - 2 * h.a);
+        const R = 110 + 8 * Math.sin(t * 0.9 + h.x);
+        const gr = gb.createRadialGradient(h.x, h.y, R * 0.25, h.x, h.y, R);
+        gr.addColorStop(0, `rgba(0,0,0,${0.85 * e})`);
+        gr.addColorStop(1, "rgba(0,0,0,0)");
+        gb.fillStyle = gr;
+        gb.fillRect(h.x - R, h.y - R, 2 * R, 2 * R);
+      }
+      gb.globalCompositeOperation = "source-over";
+      g.drawImage(this.calqueTrous, fx, fy);
     }
     g.drawImage(this.fx.lines, fx, fy);
     // au-delà de la carte : la texture des nuages en miroir, calée comme le brouillard, par-dessus tout ce qui dépasse
@@ -1170,28 +1241,32 @@ export class AnimatedMap {
     // une loupe flâne de case en case autour du territoire tant que l'expédition dure, puis le gain monte de la citadelle
     for (const P of this.expeditions) {
       if (!P.cibles.length) continue;
-      const HOP = 2.2;
-      const chemin = [this.citadelle, ...P.cibles, this.citadelle];
+      // la loupe apparaît sur une case qui porte la ressource cherchée, s'y attarde, s'efface, puis réapparaît sur la
+      // suivante (Thomas, 2026-12-17 18 h 43 : « fait apparaître et disparaître la loupe en privilégiant les régions
+      // en lien avec la ressource », la ressource au centre du verre, pas au manche)
+      const HOP = 2.4;
+      const L = P.cibles.length;
       // modulo toujours positif : t0 vient du jour de jeu, il peut dépasser l'horloge d'écran (plantage du 2026-12-17)
-      const L = chemin.length - 1;
       const u = ((((t - P.t0) / HOP) % L) + L) % L;
       const k = Math.floor(u);
-      const a0 = this.fiches[chemin[k]], a1 = this.fiches[chemin[k + 1]];
-      if (!a0 || !a1) continue;
+      const f0 = this.fiches[P.cibles[k]];
+      if (!f0) continue;
       const e = u - k;
-      const sm = e * e * (3 - 2 * e);
-      const lx = a0.x + (a1.x - a0.x) * sm + Math.sin(t * 2.3 + P.t0) * 10 * px;
-      const ly = a0.y + (a1.y - a0.y) * sm + Math.cos(t * 1.9) * 7 * px - 30 * px;
+      const al = Math.min(1, e / 0.18, (1 - e) / 0.18);
+      const lx = f0.x + Math.sin(t * 1.3 + k) * 6 * px;
+      const ly = f0.y - 26 * px + Math.cos(t * 1.1 + k) * 4 * px;
       g.save();
-      g.globalAlpha = 0.35;
+      g.globalAlpha = 0.35 * al;
       const gr = g.createRadialGradient(lx - 4 * px, ly - 4 * px, 0, lx - 4 * px, ly - 4 * px, 26 * px);
       gr.addColorStop(0, "rgba(255,236,170,.9)");
       gr.addColorStop(1, "rgba(255,236,170,0)");
       g.fillStyle = gr;
       g.fillRect(lx - 40 * px, ly - 40 * px, 80 * px, 80 * px);
-      g.restore();
+      g.globalAlpha = al;
       picto(g, "loupe", lx, ly, 30 * px, 1);
-      picto(g, P.ressource, lx + 13 * px, ly + 11 * px, 11 * px, 0.95, "couleur");
+      // la ressource dans le verre (centre du cercle : −0,15 × taille)
+      picto(g, P.ressource, lx - 4.5 * px, ly - 4.5 * px, 7.5 * px, 1, "couleur");
+      g.restore();
     }
     // numéros des cases (atelier ; Thomas, 2026-12-17 : « intègre les numéros dans l'atelier ») : les mêmes que sur
     // captures/carte_numerotee.png, id + 1

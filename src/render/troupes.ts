@@ -33,6 +33,30 @@ function hash(n: number): number {
   return x - Math.floor(x);
 }
 
+/**
+ * Liseré clair autour des troupes (Thomas, 2026-12-17 : « davantage contraster les troupes pour qu'on puisse
+ * facilement les identifier, quelle que soit la météo ») : une copie de chaque image avec un halo, faite une fois.
+ */
+const HALO_PAD = 6;
+const halos = new Map<HTMLImageElement, HTMLCanvasElement>();
+export function avecHalo(im: HTMLImageElement): HTMLCanvasElement | HTMLImageElement {
+  const deja = halos.get(im);
+  if (deja) return deja;
+  if (!im.complete || !im.naturalWidth) return im;
+  const c = document.createElement("canvas");
+  c.width = im.naturalWidth + 2 * HALO_PAD;
+  c.height = im.naturalHeight + 2 * HALO_PAD;
+  const x = c.getContext("2d")!;
+  x.shadowColor = "rgba(255,246,222,.95)";
+  x.shadowBlur = 4;
+  for (let k = 0; k < 3; k++) x.drawImage(im, HALO_PAD, HALO_PAD);
+  x.shadowColor = "transparent";
+  x.globalCompositeOperation = "source-over";
+  x.drawImage(im, HALO_PAD, HALO_PAD);
+  halos.set(im, c);
+  return c;
+}
+
 /** Une image de la feuille, pied en (x, y) ; flip = regarde à gauche. */
 function sprite(g: Ctx, nom: string, x: number, y: number, flip = false, alpha = 1, rot = 0): void {
   const m = META.images[nom];
@@ -43,7 +67,9 @@ function sprite(g: Ctx, nom: string, x: number, y: number, flip = false, alpha =
   g.translate(x, y);
   if (rot) g.rotate(rot);
   if (flip) g.scale(-1, 1);
-  g.drawImage(im, -m.ax * K, -m.ay * K, m.w * K, m.h * K);
+  const h = avecHalo(im);
+  const p = h === im ? 0 : (HALO_PAD * m.w) / im.naturalWidth;
+  g.drawImage(h, (-m.ax - p) * K, (-m.ay - p) * K, (m.w + 2 * p) * K, (m.h + 2 * p) * K);
   g.restore();
 }
 

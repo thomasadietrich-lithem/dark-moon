@@ -4,6 +4,7 @@
  * fondu). Images : art/escouades/escouades.py (dessin du fil troupes, style « Maquette peinte »).
  */
 import { ajouterPictos, type Ctx } from "./pictos";
+import { avecHalo } from "./troupes";
 
 declare const __ESCOUADES__: { meta: { u: number; phases: number; rangs: Record<string, { w: number; h: number; ax: number; ay: number; hommes: number }> }; images: Record<string, string[]> };
 
@@ -46,11 +47,14 @@ export function dessinerEscouade(g: Ctx, rang: number, x: number, y: number, t: 
   const w = m.w * K;
   const h = m.h * K;
   // les soldats sont identiques d'une image à l'autre : seul le gonfanon change, le fondu ne laisse pas de double
-  g.drawImage(a, x0, y0, w, h);
+  // liseré clair (contraste sous la météo) : copies avec halo, faites une fois
+  const ha = avecHalo(a), hb = avecHalo(b);
+  const pa = ha === a ? 0 : (6 * w) / a.naturalWidth, pb = hb === b ? 0 : (6 * w) / (b.naturalWidth || 1);
+  g.drawImage(ha, x0 - pa, y0 - pa * (h / w) * (a.naturalWidth / a.naturalHeight), w + 2 * pa, h + 2 * pa * (h / w) * (a.naturalWidth / a.naturalHeight));
   if (b.complete && b.naturalWidth) {
     const s = g.globalAlpha;
     g.globalAlpha = s * (ph - k);
-    g.drawImage(b, x0, y0, w, h);
+    g.drawImage(hb, x0 - pb, y0 - pb * (h / w) * (b.naturalWidth / b.naturalHeight), w + 2 * pb, h + 2 * pb * (h / w) * (b.naturalWidth / b.naturalHeight));
     g.globalAlpha = s;
   }
 }

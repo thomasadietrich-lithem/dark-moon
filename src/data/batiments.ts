@@ -87,7 +87,8 @@ export const productionNiveau = (b: Batiment | { produit: Stock | null }, n: num
  * Stocks (v0.0.14, Thomas : « introduis la notion de stock ») : chaque ressource a une capacité ; ce qui dépasse est
  * perdu. Capacité = 100, plus 50 par niveau de bâtiment qui la produit (exemple). L'or et la population n'en ont pas.
  */
-export const CAPACITE_BASE = 100;
+// stockage de base : 50 (Thomas, 2026-12-17 18 h 42)
+export const CAPACITE_BASE = 50;
 export const CAPACITE_PAR_NIVEAU = 50;
 /**
  * Stockage (Thomas, 2026-12-16 : « Ajouter du stockage. Au clic, ça ouvre une deuxième rangée de bâtiments (deuxième
@@ -135,7 +136,10 @@ export const CASES_DE: Record<string, { cases: string[]; age: number }> = {
  * avec le cran. Chiffres d'exemple. L'or de base vient de la population (1 pour 5 habitants).
  */
 /** Impôt exceptionnel, levé d'un coup (Thomas, 2026-12-17 16 h 57 : « dans prospecter ajoute l'impôt en mode oneshot »). */
-export const IMPOT_EXCEPTIONNEL = { orParHabitant: 0.6, aristocrates: 4, peur: 4, attente: 30 };
+// chaque levée fait aussi monter l'Aristocratie de plus en plus et baisse le revenu d'impôt de chaque mois, pour de bon
+// (Thomas, 2026-12-17 18 h 38 : « à chaque fois qu'on utilise l'impôt exceptionnel, ça augmente l'influence et ça baisse
+// le revenu ») : +2 d'Aristocratie de plus à chaque fois, −10 % de revenu d'impôt par levée (au plus −50 %).
+export const IMPOT_EXCEPTIONNEL = { orParHabitant: 0.6, aristocrates: 4, aristocratesEnPlus: 2, peur: 4, attente: 30, baisseRevenu: 0.1, baisseMax: 0.5 };
 export const IMPOTS = [
   { nom: "Léger", or: 1, aristocrates: 0, peur: 0 },
   { nom: "Normal", or: 2, aristocrates: 1, peur: 1 },

@@ -88,6 +88,9 @@ export class BarreRessources {
       .res button.baisse .jg div{background:#e2483a}
       .res button.morts{animation:morts 1.4s ease-out}
       .res .moins{position:absolute;left:50%;top:-4px;transform:translateX(-50%);font:bold 13px Georgia,serif;color:#ff6a5a;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap;animation:moins 1.4s ease-out forwards}
+      @keyframes plein{0%,100%{border-color:rgba(255,214,120,.35);box-shadow:none}50%{border-color:#ffd678;box-shadow:0 0 12px rgba(255,214,120,.65)}}
+      .res .plein{animation:plein 1.1s ease-in-out infinite}
+      .res .plein .nb{color:#ffd678}
       @keyframes baisse{0%{transform:translateX(0)}15%{transform:translateX(-3px)}30%{transform:translateX(3px)}45%{transform:translateX(-2px)}60%{transform:translateX(2px)}100%{transform:translateX(0)}}
       @keyframes morts{0%,60%{background:rgba(170,30,30,.85);border-color:#ff5a46;box-shadow:0 0 16px rgba(255,60,40,.7)}100%{}}
       @keyframes moins{0%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-24px}}
@@ -222,6 +225,8 @@ export class BarreRessources {
       const v = Math.floor(e.stocks[s]);
       const ok = e.debloque.has(s);
       c.el.classList.toggle("non", !ok);
+      // réserve pleine : la case clignote avec son stock (Thomas, 2026-12-17)
+      c.el.classList.toggle("plein", ok && !!c.fill && Number.isFinite(e.capacite[s]) && e.stocks[s] >= e.capacite[s] - 0.5);
       if (c.fill) c.fill.style.width = ok ? `${Math.min(100, (100 * e.stocks[s]) / e.capacite[s])}%` : "0";
       c.nb.textContent = ok ? (c.fill ? `${v}/${fmt(e.capacite[s])}` : String(v)) : "";
       c.el.title = `${tr(NOM_STOCK[s])} : ${v}`;

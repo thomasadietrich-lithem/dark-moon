@@ -4,7 +4,7 @@
  * Le temps est celui de l'horloge (jours de jeu) : un chantier se termine quand le jour atteint sa fin.
  */
 import { Bataille } from "./combat";
-import { IMPOTS, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
+import { IMPOT_EXCEPTIONNEL, IMPOTS, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
 
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
 export interface Mois { stock: number; prod: number; conso: number; manque: number }
@@ -16,7 +16,7 @@ export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
 
 export type TypeChantier = "decouverte" | "prise" | "construction" | "escouade";
 /** Une escouade sur la carte : sur sa case, ou en marche de « de » vers « vers » entre deux jours. */
-export interface Escouade { id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number; pv?: number; pvMax?: number; xp?: number; recolte?: number }
+export interface Escouade { id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number; /** Place choisie sur la case st (rive accessible d'une case d'eau). */ sx?: number; sy?: number; st?: number; pv?: number; pvMax?: number; xp?: number; recolte?: number }
 export interface Chantier { tuile: number; type: TypeChantier; debut: number; duree: number; batiment?: string; niveau?: number }
 
 /**
@@ -60,6 +60,8 @@ export class Jeu {
   age = 1;
   /** La première bande ennemie est déjà venue. */
   premiereAttaque = false;
+  /** Bandes ennemies apparues depuis le début de la partie. */
+  attaques = 0;
   /** Rang des escouades, donné par la recherche Militaire (0 = Milice). */
   rangMilitaire = 0;
   /** Niveau du Moulin (arbre technologique) : +N nourriture par mois et par champ. */
@@ -106,6 +108,12 @@ export class Jeu {
   impot = 0;
   /** Jour du dernier impôt exceptionnel (levé d'un coup depuis Prospecter). */
   impotExceptionnel = -999;
+  /** Nombre d'impôts exceptionnels déjà levés (chacun baisse le revenu d'impôt pour de bon). */
+  impotsLeves = 0;
+  /** Revenu d'impôt restant après les impôts exceptionnels (1 = intact). */
+  get facteurImpot(): number {
+    return 1 - Math.min(IMPOT_EXCEPTIONNEL.baisseMax, IMPOT_EXCEPTIONNEL.baisseRevenu * (this.impotsLeves ?? 0));
+  }
   /** Lunes de sang déjà passées (pour choisir l'événement obligatoire suivant). */
   lunesSang = 0;
 
@@ -149,7 +157,7 @@ export class Jeu {
       if (b.id === "champs") p.nourriture += this.moulin;
     }
     p.population += 10 * this.base.maisons;
-    p.or += Math.floor((this.stocks.population / 5) * IMPOTS[this.impot].or);
+    p.or += Math.floor((this.stocks.population / 5) * IMPOTS[this.impot].or * this.facteurImpot);
     return p;
   }
 

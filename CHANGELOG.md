@@ -1,5 +1,18 @@
 # Journal des versions
 
+## 0.0.53 — 2026-12-17
+
+- Impôt exceptionnel : chaque levée fait monter l'Aristocratie un peu plus et baisse pour de bon le revenu d'impôt du mois (−10 % par levée, au plus −50 %) ; détail présenté ligne par ligne.
+- Panneau d'influence : onglet Impôts retiré, descriptions raccourcies.
+- Escouades : ombre du gonfanon douce et fixe (plus de rectangle qui clignote) ; sur une case de lac, elles s'arrêtent sur la rive accessible.
+- Troupes plus lisibles : liseré clair autour de chaque soldat, quelle que soit la météo.
+- Stockage de base 50 ; une réserve pleine clignote dans la barre.
+- Prospection : la loupe apparaît et s'efface sur les cases qui portent la ressource cherchée, la ressource au centre du verre.
+- Combat au bord du brouillard : le brouillard proche s'écarte le temps du combat.
+- Scénario 1 : deux attaques au plus dans toute la partie.
+- Revendiquer impossible sur une case où l'ennemi est actif.
+- Siège, corruption et feu : la même roue que les chantiers (rouge pour l'ennemi, orange pour le feu).
+
 ## 0.0.52 — 2026-12-17
 
 - Annonce d'objectif nette au centre : apparition en fondu, pose fixe sans animation pendant la lecture, puis vol vers le widget.

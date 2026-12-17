@@ -4,7 +4,6 @@
  * à 60 %, rouge à 85 %, avec un pointillé à chaque seuil. v0.0.14 : paliers 50 / 70 / 90 (Chaos) comme la Peur, panneau
  * blanc, orange puis rouge, et la colonne s'anime selon le palier.
  */
-import { IMPOTS } from "../data/batiments";
 import { SEUILS, PALIERS_INFLUENCE, palier } from "../data/seuils";
 import { tr } from "../i18n/i18n";
 import type { Faction } from "../core/jeu";
@@ -122,9 +121,10 @@ export class WidgetFactions {
 
   private ouvrir(): void {
     const SOURCES: Record<Faction, string> = {
-      aristocrates: "Montent à chaque bâtiment terminé (+2) et avec certains choix d'événements.",
-      miliciens: "Montent à chaque escouade formée (+2), à chaque case revendiquée (+3) et avec certains choix d'événements.",
-      clerge: "Monte avec les offrandes et certains choix d'événements.",
+      // descriptions courtes (Thomas, 2026-12-17 : « moins verbeuses »)
+      aristocrates: "Montent : bâtiments terminés, événements.",
+      miliciens: "Montent : escouades, cases revendiquées, événements.",
+      clerge: "Monte : offrandes, événements.",
     };
     const box = document.createElement("div");
     box.className = "box";
@@ -161,35 +161,10 @@ export class WidgetFactions {
       d.append(em, tx);
       box.appendChild(d);
     }
-    // impôts : curseur à 3 crans (Thomas, 2026-12-17)
-    if (this.impots) {
-      const I = this.impots;
-      const ti = document.createElement("h4");
-      ti.textContent = tr("Impôts");
-      const rg = document.createElement("div");
-      rg.className = "imp";
-      const detail = document.createElement("small");
-      const maj = () => {
-        rg.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === I.cran()));
-        const im = IMPOTS[I.cran()];
-        const fl = im.aristocrates > 2 ? "↗↗" : "↗";
-        detail.textContent = `+${I.or(I.cran())} ${tr("or par mois")}` + (im.aristocrates ? ` · ${tr("Aristocrates")} ${fl} · ${tr("Peur")} ${fl}` : "");
-      };
-      IMPOTS.forEach((im, i) => {
-        const b = document.createElement("button");
-        b.textContent = tr(im.nom);
-        b.onclick = () => {
-          I.changer(i);
-          maj();
-        };
-        rg.appendChild(b);
-      });
-      maj();
-      box.append(ti, rg, detail);
-    }
+    // onglet Impôts retiré du panneau (Thomas, 2026-12-17 18 h 41) : le cran reste celui du départ
     const r = document.createElement("p");
     r.className = "regle";
-    r.innerHTML = tr("Chaque faction veut le pouvoir. <b>À 50 %</b>, elle s'impatiente ; <b>à 70 %</b>, elle exige ; <b>à 90 %</b>, c'est le Chaos. <b>À 100 %</b>, elle prend la citadelle : la partie est perdue. Pour la faire baisser, choisis dans les événements les options qui favorisent les deux autres.");
+    r.innerHTML = tr("<b>50 %</b> impatiente · <b>70 %</b> exige · <b>90 %</b> Chaos · <b>100 %</b> la citadelle tombe.<br>Pour en faire baisser une, favorisez les deux autres.");
     const ok = document.createElement("button");
     ok.textContent = tr("Fermer");
     ok.onclick = () => this.grand.classList.remove("on");

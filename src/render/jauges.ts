@@ -34,7 +34,10 @@ export function dessinerJauge(g: CanvasRenderingContext2D, c: Chantier, kind: st
   g.beginPath();
   g.arc(x, y, r, 0, Math.PI * 2);
   g.stroke();
-  const [c1, c2] = c.type === "decouverte" ? ["#7d9be0", "#cfe0ff"] : c.type === "prise" ? ["#6fbf5a", "#c8f0b0"] : ["#c9983e", "#ffe09a"];
+  // ennemi (siège, corruption) et feu : la même roue, en rouge ou en orange (Thomas, 2026-12-17 : « utilise le même
+  // timer standard plutôt que le petit timer violet ou rouge »)
+  const ty = c.type as string;
+  const [c1, c2] = ty === "decouverte" ? ["#7d9be0", "#cfe0ff"] : ty === "prise" ? ["#6fbf5a", "#c8f0b0"] : ty === "ennemi" ? ["#9b2a1e", "#ff8a6a"] : ty === "feu" ? ["#c2561a", "#ffb35a"] : ["#c9983e", "#ffe09a"];
   const a0 = -Math.PI / 2, a1 = a0 + Math.PI * 2 * p;
   if (p > 0.002) {
     const gr = g.createConicGradient ? g.createConicGradient(a0, x, y) : null;

@@ -8,7 +8,7 @@ import { tr } from "../i18n/i18n";
 import { picto, quandPicto } from "../render/pictos";
 import { NOM_STOCK, PICTO_STOCK, STOCKS, type Prix, type Stock } from "../data/batiments";
 
-export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string }
+export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string }
 
 function dessin(p: string, d: number, alpha = 1): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -50,6 +50,13 @@ export class MenuCirculaire {
       .rad .fi{position:absolute;width:210px;box-sizing:border-box;background:rgba(14,12,24,.94);border:1px solid rgba(255,214,120,.45);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;font-size:13px}
       .rad .fi h3{margin:0;font-weight:normal;font-size:16px}
       .rad .fi small{opacity:.7}
+  .rad .fi small.dh{opacity:1;display:flex;flex-direction:column;gap:3px;margin:4px 0 2px;font-size:13px;line-height:1.3;color:#d8cfbd}
+  .rad .fi small.dh .ie{display:block}
+  .rad .fi small.dh em{opacity:.7}
+  .rad .fi small.dh b{font-weight:600}
+  .rad .fi small.dh .bien{color:#8fd16a}
+  .rad .fi small.dh .mal{color:#f08a74}
+  .rad .fi small.dh .ie.mal b{color:#f08a74}
       .rad .px{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center}
       .rad .fi{position:absolute}
       .rad .fi>button.x.x{position:absolute;top:2px;right:4px;width:22px;height:22px;min-width:0;padding:0;border:none;background:none;color:#f2ecdc;opacity:.7;font-size:18px;line-height:20px;cursor:pointer;pointer-events:auto}
@@ -282,7 +289,10 @@ export class MenuCirculaire {
     const h = document.createElement("h3");
     h.textContent = c.nom;
     const d = document.createElement("small");
-    d.textContent = c.sansDuree ? c.detail : `${c.detail} · ${duree(c.duree)}`;
+    if (c.detailHtml) {
+      d.className = "dh";
+      d.innerHTML = c.detailHtml;
+    } else d.textContent = c.sansDuree ? c.detail : `${c.detail} · ${duree(c.duree)}`;
     const { el: px, ok } = this.prix(c);
     const b = document.createElement("button");
     b.textContent = tr("Valider");

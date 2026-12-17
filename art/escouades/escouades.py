@@ -126,7 +126,10 @@ def escouade(rang, u=20, phase=0.0):
     flag = gauche + bas[::-1][1:-1][::-1] if False else gauche + [p for p in reversed(bas)]
     flag = gauche + list(reversed(bas))[::-1] if False else None
     flag = [(tx0 + wave(0, 0), top[1] + U * .35)] + [(tx0 + bw + wave(1, 0), top[1] + U * .35)] + droite[1:] + bas + gauche[::-1][:-1]
-    gs.polygon([(x + U * 2.4, y + U * 3.4) for x, y in flag], fill=85)
+    # ombre du gonfanon : une tache douce et fixe (Thomas, 2026-12-17 : l'ombre rectangulaire est maladroite et
+    # clignote au sol quand la bannière ondule) ; elle ne dépend plus de l'ondulation
+    ocx, ocy = tx0 + bw * .5 + U * 2.4, top[1] + U * .35 + bh * .5 + U * 3.4
+    gs.ellipse([ocx - bw * .42, ocy - bh * .2, ocx + bw * .42, ocy + bh * .2], fill=60)
     g.polygon(flag, fill=BLEU)
     # plis : bandes claires / sombres verticales
     for k in range(6):
