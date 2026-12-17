@@ -5,6 +5,7 @@
  * Fenêtre au style des widgets, large (du bord gauche des widgets à la roue crantée), ressources visibles en haut,
  * défilement vertical. Le temps se met en pause pendant la lecture.
  */
+import { enregistrerPanneau, ouvrirSeul } from "./panneaux";
 import { marquerBouton, marquerPrix } from "./prixvivants";
 import type { Horloge } from "../core/calendrier";
 import { tr } from "../i18n/i18n";
@@ -60,6 +61,7 @@ export class ArbreTechno {
   ouvert = false;
 
   constructor(private horloge: Horloge, private lien: LienArbre) {
+    enregistrerPanneau("arbre", () => { if (this.ouvert) this.fermer(); });
     const css = document.createElement("style");
     css.textContent = `
       .arb .nd .deb{display:flex;justify-content:center;gap:2px;margin-top:3px;opacity:.85}
@@ -168,6 +170,7 @@ export class ArbreTechno {
     s.top = `${top}px`;
     s.width = `${Math.max(320, right - left)}px`;
     s.height = `${Math.max(240, bottom - top)}px`;
+    ouvrirSeul("arbre");
     this.horloge.bloquer("arbre", true);
     this.ouvert = true;
     this.root.classList.add("on");

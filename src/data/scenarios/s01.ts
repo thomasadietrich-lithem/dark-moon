@@ -25,7 +25,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 13,
+ "revision": 14,
  "campagne": "La Lune Noire",
  "mission": 1,
  "titre": "Les premières terres",
@@ -156,7 +156,7 @@ export const S01: Scenario = {
     [
      "Envoyer Gautier et ses hommes",
      {
-      "or": 8,
+      "or": 5,
       "nou": 3
      },
      {
@@ -167,7 +167,7 @@ export const S01: Scenario = {
     [
      "Sonner les cloches jusqu'à l'aube",
      {
-      "or": 4
+      "or": 5
      },
      {
       "c": 1
@@ -215,7 +215,7 @@ export const S01: Scenario = {
     [
      "Le confier au prêtre Odon, avec une lampe pour Aymeric",
      {
-      "or": 2
+      "or": 5
      },
      {
       "c": 1,
@@ -258,7 +258,7 @@ export const S01: Scenario = {
     [
      "Fumer la viande du bétail",
      {
-      "bois": 6
+      "bois": 5
      },
      {
       "p": -1
@@ -290,8 +290,8 @@ export const S01: Scenario = {
     [
      "Organiser une battue",
      {
-      "or": 12,
-      "nou": 5
+      "or": 5,
+      "nou": 3
      },
      {
       "m": 2,
@@ -301,7 +301,7 @@ export const S01: Scenario = {
     [
      "Faire purifier la lisière",
      {
-      "or": 8
+      "or": 5
      },
      {
       "c": 2,
@@ -387,7 +387,7 @@ export const S01: Scenario = {
   ]
  },
  "standard_note": "Vouvoiement et règles d influence : STANDARD_ECRITURE.md",
- "couts_note": "Coûts de la mission 1 à l échelle du stock de départ (or 30, nourriture 20, bois 10) : Thomas, 2026-12-17",
+ "couts_note": "Coûts recalés le 2026-12-17 sur une partie simulée (démo 0.0.68) : an 1 environ 12 or-équivalent par option, lunes de sang 12 → 70 selon le rang, événements d'influence 15 / 20 / 35 / 55 selon le palier. Ni pierre ni fer dans le scénario 1 (on n'y atteint pas l'Âge III), briques seulement aux deux dernières lunes. Vivres et bois plafonnés à 5 (an 1), 8 puis 12.",
  "lunes_sang": [
   {
    "rang": 1,
@@ -400,7 +400,7 @@ export const S01: Scenario = {
     [
      "Veillée au temple",
      {
-      "or": 6
+      "or": 5
      },
      {
       "c": 1,
@@ -440,7 +440,7 @@ export const S01: Scenario = {
     [
      "Allumer des feux sur la rive",
      {
-      "bois": 15,
+      "bois": 8,
       "or": 5
      },
      {
@@ -450,7 +450,7 @@ export const S01: Scenario = {
     [
      "Envoyer la milice",
      {
-      "or": 15
+      "or": 10
      },
      {
       "m": 2,
@@ -480,7 +480,7 @@ export const S01: Scenario = {
     [
      "Brûler le cimetière",
      {
-      "bois": 20
+      "bois": 8
      },
      {
       "c": 2,
@@ -490,8 +490,8 @@ export const S01: Scenario = {
     [
      "Chasseurs de nuit",
      {
-      "or": 25,
-      "nou": 10
+      "or": 15,
+      "nou": 6
      },
      {
       "m": 2,
@@ -521,7 +521,7 @@ export const S01: Scenario = {
     [
      "Consacrer chaque tombe",
      {
-      "or": 40
+      "or": 25
      },
      {
       "c": 3,
@@ -531,8 +531,7 @@ export const S01: Scenario = {
     [
      "Lever les chevaliers",
      {
-      "or": 30,
-      "fer": 3
+      "or": 35
      },
      {
       "m": 3,
@@ -562,8 +561,8 @@ export const S01: Scenario = {
     [
      "Creuser un autre puits",
      {
-      "bois": 50,
-      "or": 30
+      "bois": 12,
+      "or": 20
      },
      {
       "m": 1,
@@ -573,8 +572,8 @@ export const S01: Scenario = {
     [
      "Confier les dormeurs au temple",
      {
-      "or": 40,
-      "nou": 20
+      "or": 15,
+      "nou": 7
      },
      {
       "c": 2,
@@ -604,8 +603,8 @@ export const S01: Scenario = {
     [
      "Brûler les ponts",
      {
-      "bois": 80,
-      "pie": 5
+      "bois": 12,
+      "or": 30
      },
      {
       "m": 1,
@@ -615,8 +614,7 @@ export const S01: Scenario = {
     [
      "Sortie des chevaliers",
      {
-      "or": 80,
-      "fer": 8
+      "or": 45
      },
      {
       "m": 3,
@@ -646,8 +644,9 @@ export const S01: Scenario = {
     [
      "Allumer tous les feux",
      {
-      "bois": 100,
-      "nou": 40
+      "bois": 12,
+      "nou": 10,
+      "or": 25
      },
      {
       "p": -2
@@ -656,7 +655,7 @@ export const S01: Scenario = {
     [
      "Tout donner au temple",
      {
-      "or": 120
+      "or": 30
      },
      {
       "c": 4,

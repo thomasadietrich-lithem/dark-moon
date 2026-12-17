@@ -4,6 +4,7 @@
  * publique, le ruban d'outils de l'atelier.
  * Format paysage, canevas plafonné à une densité de 2 (leçon de Cave Roller, socle §6).
  */
+import { dessinerFeu } from "./render/feu";
 import { Astuces } from "./ui/astuces";
 import { Cibles, PERIODE } from "./ui/cibles";
 import { fixerAgeCitadelle, picto } from "./render/pictos";
@@ -73,6 +74,13 @@ let factions: WidgetFactions | null = null;
 let ressources: BarreRessources | null = null;
 /** Bulles d'astuces (Thomas, 2026-12-17). Textes au vouvoiement, deux phrases au plus. */
 const astuces = new Astuces([
+  {
+    // Thomas, 2026-12-17 20 h 58
+    id: "faim",
+    texte: "Vos habitants ont faim : touchez la citadelle et prospectez avec la loupe pour trouver des vivres.",
+    quand: () => jeu.famine(),
+    delai: 4,
+  },
   {
     id: "troupe",
     texte: "Postez une escouade sur une case de ressource : elle y récolte peu à peu, et la revendiquer vous coûtera moins d'or.",
@@ -277,7 +285,12 @@ function escouadeA(mx: number, my: number): Escouade | null {
     const b = boiteEscouade(r, p.x, p.y);
     // zone de toucher carrée autour de l'escouade, comme la sélection (Thomas, 2026-12-17 : « un carré, pas un rond ») ;
     // au repos, les hommes se promènent : la zone couvre toute leur boucle (Thomas, 2026-12-17 20 h 49)
-    const pad = (e.vers === undefined ? 26 : 8) / cam.k + (e.vers === undefined ? 20 : 0);
+    // (Thomas, 21 h 01 : la case doit rester touchable partout : zone resserrée, et le picto de la case passe avant)
+    const pad = (e.vers === undefined ? 12 : 8) / cam.k + (e.vers === undefined ? 6 : 0);
+    if (e.vers === undefined) {
+      const f = map.fiches[e.tuile];
+      if (f && Math.hypot(mx - f.x, my - f.y) < 22 / cam.k + 6) continue;
+    }
     if (mx >= b.x0 - pad && mx <= b.x1 + pad && my >= b.y0 - pad && my <= b.y1 + pad && p.y > by) {
       best = e;
       by = p.y;
@@ -641,12 +654,19 @@ function draw(): void {
     map.expeditions = jeu.expeditions.map((x) => {
       const types = CASES_DE[x.stock]?.cases ?? [];
       const c0 = map.fiches[map.citadelle];
-      const cibles = map.fiches
-        .filter((f) => f.ressource && types.includes(f.ressource) && map.statuts.get(f.id) !== "possede")
-        .sort((a, b) => Math.hypot(a.x - c0.x, a.y - c0.y) - Math.hypot(b.x - c0.x, b.y - c0.y))
+      // jamais dans la brume (Thomas, 2026-12-17 20 h 59) : seulement les cases vues, les vôtres d'abord ;
+      // sans case qui porte la ressource, la loupe reste sur vos terres
+      const d = (f: { x: number; y: number }) => Math.hypot(f.x - c0.x, f.y - c0.y);
+      const vues = map.fiches.filter((f) => !map.hidden.has(f.id));
+      const a = (f: { id: number }) => (map.statuts.get(f.id) === "possede" ? 0 : 1);
+      let cibles = vues
+        .filter((f) => f.ressource && types.includes(f.ressource))
+        .sort((p, q) => a(p) - a(q) || d(p) - d(q))
         .slice(0, 6)
         .map((f) => f.id);
-      return { ressource: PICTO_STOCK[x.stock], t0: x.debut * 7, cibles: cibles.length ? cibles : map.voisins(map.citadelle).slice(0, 3) };
+      if (!cibles.length) cibles = vues.filter((f) => map.statuts.get(f.id) === "possede").sort((p, q) => d(p) - d(q)).slice(0, 4).map((f) => f.id);
+      if (!cibles.length) cibles = [map.citadelle];
+      return { ressource: PICTO_STOCK[x.stock], t0: x.debut * 7, cibles };
     });
     for (const r of jeu.retours.splice(0)) map.gains.push({ picto: PICTO_STOCK[r.stock], quantite: r.gain, t0: t });
     // dernière place de chaque escouade hors combat : la mêlée part de là (Thomas, 2026-12-17 : pas de saut au contact)
@@ -1030,14 +1050,21 @@ function combats(): void {
       // chaos : la jauge se remplit, la citadelle prend feu, puis la défaite (Thomas, 2026-12-17)
       chaosDepuis = performance.now() / 1000;
       centrer();
-      const jour = horloge.jour;
-      setTimeout(() => menu?.ouvrirDefaite(cause, jour), 4200);
+      const jour = horloge.jour, partie = numeroPartie;
+      setTimeout(() => { if (partie === numeroPartie) menu?.ouvrirDefaite(cause, jour); }, 4200);
     } else menu?.ouvrirDefaite(cause, horloge.jour);
   }
 }
 let finDePartie = false;
 /** Chaos de fin par la Peur : la citadelle brûle (secondes, horloge de l'écran). */
 let chaosDepuis: number | null = null;
+/** Change à chaque nouvelle partie ou reprise : un chaos de la partie d'avant ne déborde pas (Thomas, 2026-12-17 20 h 53). */
+let numeroPartie = 0;
+function oublierChaos(): void {
+  chaosDepuis = null;
+  numeroPartie++;
+  map.feux = new Map();
+}
 let briefingFait = false;
 let evenement: FenetreEvenement | null = null;
 let luneSangEnCours = false;
@@ -1609,20 +1636,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       const [fx, fy] = centre(id);
       // la citadelle dans le chaos brûle plus fort, et de plus en plus
       const z = chaosDepuis !== null && id === map.citadelle ? 1.6 + Math.min(1.2, performance.now() / 1000 - chaosDepuis) * 0.6 : 1;
-      const nf = Math.round(7 * z);
-      fumeeCombat(g, fx, fy - 6, 22 * z, t, true, id);
-      for (let k = 0; k < nf; k++) {
-        const a = (k / nf) * Math.PI * 2 + id;
-        const bx = fx + Math.cos(a) * 14 * z * (0.5 + 0.5 * Math.sin(k * 2.3)), by = fy + Math.sin(a) * 8 * z;
-        const h = (8 + 6 * Math.sin(t * 7 + k * 1.9)) * (1 - p * 0.5) * (0.6 + 0.4 * z);
-        g.beginPath();
-        g.moveTo(bx - 3, by);
-        g.quadraticCurveTo(bx - 2, by - h * 0.6, bx, by - h);
-        g.quadraticCurveTo(bx + 2, by - h * 0.6, bx + 3, by);
-        g.closePath();
-        g.fillStyle = k % 2 ? "rgba(255,170,50,0.9)" : "rgba(255,110,30,0.85)";
-        g.fill();
-      }
+      dessinerFeu(g, fx, fy, z, t, id, 1 - p * 0.6);
     }
   }
   const [cxC, cyC] = centre(map.citadelle);
@@ -1833,6 +1847,8 @@ function charger(): void {
   try {
     jeu = Object.assign(new Jeu(), s.jeu);
     jeu.bataille = Object.assign(new Bataille(), s.jeu.bataille ?? {});
+    finDePartie = false;
+    oublierChaos();
     horloge.jour = s.jour;
     // reprise pendant une nuit de lune de sang : son événement a déjà eu lieu, ne pas le relancer
     // (Thomas, 2026-12-17 : « la partie semble démarrer sur une lune rouge »)
@@ -1862,6 +1878,7 @@ function poserCitadelle(): void {
 function nouvellePartie(): void {
   jeu = new Jeu();
   finDePartie = false;
+  oublierChaos();
   briefingFait = false;
   escouadeChoisie = null;
   dejaSang = false;

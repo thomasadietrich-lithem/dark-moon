@@ -1343,7 +1343,7 @@ export class AnimatedMap {
       const u = ((((t - P.t0) / HOP) % L) + L) % L;
       const k = Math.floor(u);
       const f0 = this.fiches[P.cibles[k]];
-      if (!f0) continue;
+      if (!f0 || this.hidden.has(f0.id)) continue;
       const e = u - k;
       const al = Math.min(1, e / 0.18, (1 - e) / 0.18);
       const lx = f0.x + Math.sin(t * 1.3 + k) * 6 * px;

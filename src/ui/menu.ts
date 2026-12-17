@@ -3,6 +3,7 @@
  * Menu : titre, puis Reprendre, Recommencer (0.0.12), Partie libre / Campagne, Encyclopédie, Succès, Paramètres, En savoir plus.
  * La carte reste visible derrière, assombrie, et le temps est en pause tant que le menu est ouvert.
  */
+import { enregistrerPanneau, ouvrirSeul } from "./panneaux";
 import type { Horloge } from "../core/calendrier";
 import { getLang, setLang, tr } from "../i18n/i18n";
 import type { AnimatedMap } from "../render/carte";
@@ -88,6 +89,7 @@ export class Menu {
   ouvert = false;
 
   constructor(private horloge: Horloge, private map: AnimatedMap, private actions: { nouvellePartie(): void }) {
+    enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
     const css = document.createElement("style");
     css.textContent = CSS;
     document.head.appendChild(css);
@@ -147,6 +149,7 @@ export class Menu {
 
   ouvrir(): void {
     if (this.ouvert) return;
+    ouvrirSeul("menu");
     this.horloge.bloquer("menu", true);
     this.ouvert = true;
     this.note.textContent = "";

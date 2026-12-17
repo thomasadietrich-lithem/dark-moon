@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 0.0.69 — 2026-12-17
+- Nouvelle partie ou reprise : le feu du chaos de la partie d'avant ne déborde plus (C85).
+- Incendies refaits : flammes en particules, braises, colonne de fumée noire qui dérive (C86).
+- Cartes de choix : l'action sur toute la largeur, coût, factions et Peur en dessous (C87).
+- Un seul grand panneau ouvert à la fois : menu, économie, influence, arbre (C88).
+- Astuce en cas de famine : prospecter avec la loupe depuis la citadelle.
+- Prospection : la loupe ne se pose jamais dans la brume, vos terres d'abord (C90).
+- Case touchable partout même avec une escouade au repos dessus (C91).
+- Scénario 1 révision 14 et événements d'influence : coûts recalés sur une partie simulée (C89).
+
 ## 0.0.68 — 2026-12-17
 - Règle de l'eau, calculée sur toute carte : case couverte d'eau à 60 % ou plus = traversée en barque, tout droit et plus lentement (ennemis jamais) ; en dessous, étang qu'on contourne à pied.
 - Trajets des escouades uniquement sur les cases découvertes, jamais à travers les nuages.

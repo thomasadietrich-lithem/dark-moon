@@ -6,6 +6,7 @@ import { MOIS } from "../core/calendrier";
  * Vue d'une ressource : stock et capacité, production et consommation par mois, bâtiments de production par niveau,
  * graphique mois par mois (production au-dessus de l'axe, consommation dessous, manque en rouge sous l'axe).
  */
+import { enregistrerPanneau, ouvrirSeul } from "./panneaux";
 import { tr } from "../i18n/i18n";
 import { picto, quandPicto } from "../render/pictos";
 import { AGE_STOCK, NOM_STOCK, PICTO_STOCK, STOCKS, type Stock } from "../data/batiments";
@@ -72,6 +73,7 @@ export class BarreRessources {
   ouvert = false;
 
   constructor(private horloge: Horloge, private etat: () => EtatEco) {
+    enregistrerPanneau("eco", () => this.fermer());
     const css = document.createElement("style");
     css.textContent = `
       .res{position:fixed;z-index:9;display:flex;gap:6px;justify-content:flex-end;align-items:stretch;pointer-events:none;transform-origin:100% 100%}
@@ -309,6 +311,7 @@ export class BarreRessources {
   ouvrir(vue: Stock | null = null): void {
     this.vue = vue;
     if (!this.ouvert) {
+      ouvrirSeul("eco");
       this.ouvert = true;
       this.eco.classList.add("on");
       this.horloge.bloquer("eco", true);

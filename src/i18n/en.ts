@@ -703,4 +703,5 @@ export const EN: Record<string, string> = {
   "Entretien : {o} or et {n} vivres par mois": "Upkeep: {o} gold and {n} food per month",
   "Rentrer avant la nuit tombée": "Be home before nightfall",
   "Barricader les portes jusqu'à l'aube": "Bar the doors until dawn",
+  "Vos habitants ont faim : touchez la citadelle et prospectez avec la loupe pour trouver des vivres.": "Your people are starving: tap the citadel and prospect with the magnifier to find food.",
 };

@@ -44,10 +44,12 @@ const CSS = `
 .evt .sur{font-family:'IM Fell English SC',Georgia,serif;color:#7a5d3c;font-size:14px;letter-spacing:.06em}
 .evt h1{font-weight:normal;font-size:36px;margin:2px 0 6px;color:#2a1f16;font-style:italic;line-height:1.1}
 .evt p{font-size:19px;line-height:1.5;color:#33271c;margin:6px 0 0}
-.evt .grd{display:grid;grid-template-columns:minmax(0,1fr) 20px 92px 20px 50px 50px 50px 20px 50px;align-items:center}
+.evt .grd{display:grid;grid-template-columns:92px 20px 50px 50px 50px 20px 50px minmax(0,1fr);align-items:center}
+.evt .grd>.nm{grid-column:1/-1;margin:0 0 5px;line-height:1.25}
+.evt .bil.grd>.sep{height:20px}
 .evt .leg{font-family:'IM Fell English SC',Georgia,serif;font-size:13px;color:#8a6c48;padding:0 16px;margin:14px 0 2px}
 .evt .leg .k,.evt .leg .f,.evt .leg .p{text-align:center;border-bottom:1px solid rgba(120,90,60,.45);line-height:1;padding-bottom:1px}
-.evt .leg .k{grid-column:3}.evt .leg .f{grid-column:5/8;margin:0 6px}.evt .leg .p{grid-column:9}
+.evt .leg .k{grid-column:1}.evt .leg .f{grid-column:3/6;margin:0 6px}.evt .leg .p{grid-column:7}
 .evt .bil{box-sizing:border-box;width:100%;padding:8px 16px;margin:0 0 8px;background:#f6eedb;box-shadow:0 2px 3px rgba(70,50,30,.35);border:0;border-left:4px solid #8a6c48;font:inherit;font-size:17.5px;color:#2a1f16;text-align:left;cursor:pointer;transition:background .15s,box-shadow .15s}
 .evt .bil:nth-child(odd){transform:rotate(-.35deg)}.evt .bil:nth-child(even){transform:rotate(.3deg)}
 .evt .bil.free{border-left-color:#9b2a1e;background:#efe2cc}
@@ -154,7 +156,7 @@ export class FenetreEvenement {
     p.textContent = tr(e.tx);
     const leg = document.createElement("div");
     leg.className = "leg grd";
-    leg.innerHTML = `<span></span><span></span><span class="k">${tr("Coût")}</span><span></span><span class="f">${tr("Factions")}</span><span></span><span class="p">${tr("Peur")}</span>`;
+    leg.innerHTML = `<span class="k">${tr("Coût")}</span><span></span><span class="f">${tr("Factions")}</span><span></span><span class="p">${tr("Peur")}</span>`;
     const lst = document.createElement("div");
     main.append(s, h, p, leg, lst);
     const st = this.stocks();
@@ -168,7 +170,9 @@ export class FenetreEvenement {
       const b = document.createElement("button");
       const cles = Object.keys(cout);
       b.className = `bil grd${cles.length ? "" : " free"}`;
+      // l'action sur toute la largeur, coûts, factions et Peur en dessous (Thomas, 2026-12-17 20 h 53)
       const n = document.createElement("span");
+      n.className = "nm";
       n.textContent = tr(nom);
       const c = document.createElement("span");
       c.className = "c";
@@ -183,7 +187,7 @@ export class FenetreEvenement {
         sp.append(icone(stock), `${cout[k]}`);
         c.appendChild(sp);
       }
-      b.append(n, sep(), c, sep());
+      b.append(n, c, sep());
       for (const k of ["a", "m", "c"] as const) b.insertAdjacentHTML("beforeend", fx(k, eff));
       b.appendChild(sep());
       b.insertAdjacentHTML("beforeend", fx("p", eff));

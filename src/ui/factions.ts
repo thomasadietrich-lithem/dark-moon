@@ -4,6 +4,7 @@
  * à 60 %, rouge à 85 %, avec un pointillé à chaque seuil. v0.0.14 : paliers 50 / 70 / 90 (Chaos) comme la Peur, panneau
  * blanc, orange puis rouge, et la colonne s'anime selon le palier.
  */
+import { enregistrerPanneau, ouvrirSeul } from "./panneaux";
 import { SEUILS, PALIERS_INFLUENCE, palier } from "../data/seuils";
 import { tr } from "../i18n/i18n";
 import type { Faction } from "../core/jeu";
@@ -26,6 +27,7 @@ export class WidgetFactions {
   private last = "";
 
   constructor() {
+    enregistrerPanneau("influence", () => this.grand.classList.remove("on"));
     const css = document.createElement("style");
     css.textContent = `
       .facg .imp{display:flex;gap:8px;margin:4px 0}
@@ -178,6 +180,7 @@ export class WidgetFactions {
     box.append(r, ok);
     this.grand.innerHTML = "";
     this.grand.appendChild(box);
+    ouvrirSeul("influence");
     this.grand.classList.add("on");
   }
 
