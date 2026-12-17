@@ -611,4 +611,5 @@ export const EN: Record<string, string> = {
   "+{n} or tout de suite. L'Aristocratie et la Peur montent.": "+{n} gold right away. The Aristocracy and Fear rise.",
   "De nouveau possible dans {n} j": "Available again in {n} d",
   "Impôt exceptionnel levé : +{n} or.": "Special tax levied: +{n} gold.",
+  "Numéros des cases": "Tile numbers",
 };
