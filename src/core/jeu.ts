@@ -104,6 +104,8 @@ export class Jeu {
 
   /** Cran d'impôts : 0 léger, 1 normal, 2 lourd. */
   impot = 0;
+  /** Jour du dernier impôt exceptionnel (levé d'un coup depuis Prospecter). */
+  impotExceptionnel = -999;
 
   /** Production par mois de chaque ressource. */
   /** Récoltes du mois case par case, pour les montrer sur la carte (Thomas, 2026-12-17). Le jeu les vide. */

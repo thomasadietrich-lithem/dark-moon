@@ -59,31 +59,28 @@ export class FogFx {
     const lg = this.lines.getContext("2d")!;
     lg.clearRect(0, 0, MW, MH);
     if (!this.hasFront) return;
-    const raw = document.createElement("canvas");
-    raw.width = MW;
-    raw.height = MH;
-    const rg = raw.getContext("2d")!;
-    const li = rg.createImageData(MW, MH);
-    for (let y = 1; y < MH - 1; y++) {
-      for (let x = 1; x < MW - 1; x++) {
-        const i = y * MW + x;
-        const v = ids[i];
-        if (!frontIds.has(v)) continue;
-        if ((x + y) % 14 > 8) continue;
-        if (ids[i - 1] !== v || ids[i + 1] !== v || ids[i - MW] !== v || ids[i + MW] !== v || (x > 1 && ids[i - 2] !== v) || (x < MW - 2 && ids[i + 2] !== v) || (y > 1 && ids[i - 2 * MW] !== v) || (y < MH - 2 && ids[i + 2 * MW] !== v)) {
-          li.data[i * 4] = 240;
-          li.data[i * 4 + 1] = 236;
-          li.data[i * 4 + 2] = 255;
-          li.data[i * 4 + 3] = 255;
+    // pointillés réguliers (Thomas, 2026-12-17 16 h 57 : « plutôt régulier que à main levée ») : on suit le bord de
+    // chaque voisine en ligne continue, puis on la trace avec des tirets de longueur fixe
+    lg.save();
+    lg.lineWidth = 1.4;
+    lg.strokeStyle = "rgba(240,236,255,0.72)";
+    lg.setLineDash([7, 6]);
+    lg.lineCap = "round";
+    lg.lineJoin = "round";
+    for (const v of frontIds) {
+      for (const ligne of contours(ids, MW, MH, v)) {
+        if (ligne.length < 6) continue;
+        lg.beginPath();
+        lg.moveTo(ligne[0][0], ligne[0][1]);
+        // lissage : milieu des segments, pour des courbes douces
+        for (let k = 1; k < ligne.length - 1; k++) {
+          const mx = (ligne[k][0] + ligne[k + 1][0]) / 2, my = (ligne[k][1] + ligne[k + 1][1]) / 2;
+          lg.quadraticCurveTo(ligne[k][0], ligne[k][1], mx, my);
         }
+        lg.stroke();
       }
     }
-    rg.putImageData(li, 0, 0);
-    lg.filter = "blur(0.8px)";
-    lg.globalAlpha = 0.7;
-    lg.drawImage(raw, 0, 0);
-    lg.globalAlpha = 1;
-    lg.filter = "none";
+    lg.restore();
   }
 
   /** Lance le recul du brouillard depuis (x, y) ; prev = calque du brouillard d'avant la découverte. */
@@ -145,4 +142,41 @@ export class FogFx {
     }
     this.reveals = this.reveals.filter((r) => r.t < 1.6);
   }
+}
+
+/**
+ * Bords d'une région en lignes continues (carrés de marche sur la grille des ids), sous-échantillonnées tous les
+ * 3 points pour que les tirets restent réguliers.
+ */
+function contours(ids: ArrayLike<number>, W: number, H: number, v: number): [number, number][][] {
+  const dans = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && ids[y * W + x] === v;
+  const cle = (x: number, y: number) => x * 4096 + y;
+  const seg = new Map<number, number>();
+  let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (ids[y * W + x] === v) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < x0) return [];
+  // arêtes orientées autour des pixels de la région (sens horaire)
+  for (let y = y0; y <= y1; y++)
+    for (let x = x0; x <= x1; x++) {
+      if (!dans(x, y)) continue;
+      if (!dans(x, y - 1)) seg.set(cle(x, y), cle(x + 1, y));
+      if (!dans(x + 1, y)) seg.set(cle(x + 1, y), cle(x + 1, y + 1));
+      if (!dans(x, y + 1)) seg.set(cle(x + 1, y + 1), cle(x, y + 1));
+      if (!dans(x - 1, y)) seg.set(cle(x, y + 1), cle(x, y));
+    }
+  const lignes: [number, number][][] = [];
+  while (seg.size) {
+    const debut = seg.keys().next().value as number;
+    const pts: [number, number][] = [];
+    let k: number | undefined = debut, n = 0;
+    while (k !== undefined && seg.has(k)) {
+      const s2: number = seg.get(k)!;
+      seg.delete(k);
+      if (n++ % 3 === 0) pts.push([Math.floor(k / 4096), k % 4096]);
+      k = s2;
+    }
+    if (k !== undefined) pts.push([Math.floor(k / 4096), k % 4096]);
+    lignes.push(pts);
+  }
+  return lignes;
 }

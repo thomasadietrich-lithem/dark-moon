@@ -1147,7 +1147,7 @@ export class AnimatedMap {
             g.globalAlpha = ap;
             g.beginPath();
             g.arc(bx, by, rr, 0, Math.PI * 2);
-            g.fillStyle = "#e2a93a";
+            g.fillStyle = "#f6f1e6"; // en blanc (Thomas, 2026-12-17 16 h 57)
             g.fill();
             g.lineWidth = 1.2 * px;
             g.strokeStyle = "rgba(14,12,24,0.9)";

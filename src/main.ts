@@ -39,7 +39,7 @@ import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { peintureCase, peintureCitadelle } from "./render/batiments";
 import type { Escouade } from "./core/jeu";
 import { ACQUIS_DEPART, LIGNE_BATIMENT, TECHNOS, niveauLigne } from "./data/technologies";
-import { FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
+import { IMPOT_EXCEPTIONNEL, FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr } from "./i18n/i18n";
 import { MW, MH } from "./ui/camera";
 
@@ -292,6 +292,25 @@ function choixPour(id: number): Choix[] {
           },
         };
       });
+    // impôt exceptionnel, d'un seul coup : de l'or tout de suite, l'Aristocratie et la Peur montent ; une fois par mois
+    {
+      const X = IMPOT_EXCEPTIONNEL;
+      const gain = Math.max(1, Math.floor(jeu.stocks.population * X.orParHabitant));
+      const reste = Math.ceil(jeu.impotExceptionnel + X.attente - horloge.jour);
+      cherche.push({
+        picto: "or", nom: tr("Impôt exceptionnel"), detail: tr("+{n} or tout de suite. L'Aristocratie et la Peur montent.").replace("{n}", String(gain)),
+        duree: 0, sansDuree: true, prix: {},
+        bloque: reste > 0 ? tr("De nouveau possible dans {n} j").replace("{n}", String(reste)) : undefined,
+        valider: () => {
+          if (horloge.jour < jeu.impotExceptionnel + X.attente) return;
+          jeu.impotExceptionnel = horloge.jour;
+          jeu.stocks.or += gain;
+          jeu.influence.aristocrates = Math.min(100, jeu.influence.aristocrates + X.aristocrates);
+          jeu.effrayer(X.peur, "Impôts");
+          toast(tr("Impôt exceptionnel levé : +{n} or.").replace("{n}", String(gain)));
+        },
+      });
+    }
     ch.push({ picto: "loupe", nom: tr("Prospecter"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: cherche });
     const e = choixEscouade(id);
     return e ? [...ch, e] : ch;

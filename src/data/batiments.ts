@@ -134,6 +134,8 @@ export const CASES_DE: Record<string, { cases: string[]; age: number }> = {
  * Impôts (Thomas, 2026-12-17 : curseur à 3 crans) : plus d'or chaque mois, mais l'Aristocratie et la Peur montent
  * avec le cran. Chiffres d'exemple. L'or de base vient de la population (1 pour 5 habitants).
  */
+/** Impôt exceptionnel, levé d'un coup (Thomas, 2026-12-17 16 h 57 : « dans prospecter ajoute l'impôt en mode oneshot »). */
+export const IMPOT_EXCEPTIONNEL = { orParHabitant: 0.6, aristocrates: 4, peur: 4, attente: 30 };
 export const IMPOTS = [
   { nom: "Léger", or: 1, aristocrates: 0, peur: 0 },
   { nom: "Normal", or: 2, aristocrates: 1, peur: 1 },

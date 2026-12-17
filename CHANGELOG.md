@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.45 — 2026-12-17
+
+- « ! » des ressources pas encore exploitables en blanc.
+- Cases à découvrir : pointillés réguliers qui suivent le bord.
+- Prospecter : impôt exceptionnel levé d'un coup (0,6 or par habitant ; Aristocratie +4, Peur +4 ; une fois par mois).
+
 ## 0.0.44 — 2026-12-17
 
 - Routes : un seul style partout (carte des quatre saisons et chemins des bâtiments), même largeur, terre battue plus brune au bord plus sombre, pour ne jamais ressembler à une frontière.

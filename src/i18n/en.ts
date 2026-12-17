@@ -607,4 +607,8 @@ export const EN: Record<string, string> = {
   "Plus de bois : les feux de la citadelle s'éteignent sous la pleine lune. La peur monte.": "No wood left: the citadel fires go out under the full moon. Fear rises.",
   "Citadelle sans feu": "Citadel without fire",
   "Débloqué à l'âge {a}": "Unlocked at age {a}",
+  "Impôt exceptionnel": "Special tax",
+  "+{n} or tout de suite. L'Aristocratie et la Peur montent.": "+{n} gold right away. The Aristocracy and Fear rise.",
+  "De nouveau possible dans {n} j": "Available again in {n} d",
+  "Impôt exceptionnel levé : +{n} or.": "Special tax levied: +{n} gold.",
 };
