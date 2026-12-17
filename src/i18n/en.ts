@@ -701,4 +701,5 @@ export const EN: Record<string, string> = {
   "−{n} or": "−{n} gold",
   "Entretien des escouades": "Squad upkeep",
   "Entretien : {o} or et {n} vivres par mois": "Upkeep: {o} gold and {n} food per month",
+  "Rentrer avant la nuit tombée": "Be home before nightfall",
 };

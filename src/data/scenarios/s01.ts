@@ -25,7 +25,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 11,
+ "revision": 12,
  "campagne": "La Lune Noire",
  "mission": 1,
  "titre": "Les premières terres",
@@ -309,11 +309,10 @@ export const S01: Scenario = {
      }
     ],
     [
-     "Abandonner les champs",
+     "Rentrer avant la nuit tombée",
      {},
      {
-      "p": 2,
-      "a": 1
+      "p": 2
      }
     ]
    ],
