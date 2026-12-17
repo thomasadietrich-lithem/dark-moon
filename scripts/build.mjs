@@ -48,7 +48,17 @@ if (process.argv.includes("--tests")) {
     logLevel: "warning",
   });
   const js = result.outputFiles[0].text.replaceAll("</script", "<\\/script");
-  const html = readFileSync("scripts/template.html", "utf8").replace("/*__BUNDLE__*/", () => js);
+  // Version publique (--public) : appli installable (pwa/ : manifeste, icônes, copie hors ligne), publiée sur GitHub Pages.
+  const pwa = process.argv.includes("--public")
+    ? `<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone_192.png">
+<link rel="apple-touch-icon" href="icone_apple_180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>`
+    : "";
+  const html = readFileSync("scripts/template.html", "utf8").replace("<!--__PWA__-->", () => pwa).replace("/*__BUNDLE__*/", () => js);
   mkdirSync("demo", { recursive: true });
   writeFileSync("demo/index.html", html);
   console.log(`demo/index.html : ${(html.length / 1024).toFixed(1)} Ko`);
