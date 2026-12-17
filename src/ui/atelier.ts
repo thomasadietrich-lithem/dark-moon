@@ -132,7 +132,7 @@ export class Atelier {
 
     // Affichage
     const aff = this.group(bar, "Affichage");
-    const opts: [keyof Options, string][] = [["pictos", "Pictos"], ["oiseaux", "Oiseaux"], ["voiles", "Voiles"], ["eclaircies", "Éclaircies"], ["meteo", "Météo"], ["profondeur", "Profondeur"], ["brouillardVivant", "Brouillard vivant"]];
+    const opts: [keyof Options, string][] = [["numeros", "Numéros des cases"], ["pictos", "Pictos"], ["oiseaux", "Oiseaux"], ["voiles", "Voiles"], ["eclaircies", "Éclaircies"], ["meteo", "Météo"], ["profondeur", "Profondeur"], ["brouillardVivant", "Brouillard vivant"]];
     for (const [k, label] of opts) {
       const b = this.btn(aff, label, () => {
         this.map.options[k] = !this.map.options[k];

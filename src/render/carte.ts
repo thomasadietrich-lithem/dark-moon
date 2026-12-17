@@ -50,7 +50,7 @@ interface Veil { x: number; y: number; vx: number; sprite: HTMLCanvasElement; sh
 interface Bird { x: number; y: number; vx: number; vy: number; flap: number; size: number }
 interface Light { x: number; y: number; vx: number; vy: number; r: number }
 
-export interface Options { pictos: boolean; oiseaux: boolean; voiles: boolean; eclaircies: boolean; meteo: boolean; profondeur: boolean; brouillardVivant: boolean }
+export interface Options { numeros: boolean; pictos: boolean; oiseaux: boolean; voiles: boolean; eclaircies: boolean; meteo: boolean; profondeur: boolean; brouillardVivant: boolean }
 
 export class AnimatedMap {
   readonly fiches: Fiche[] = __FICHES__;
@@ -99,7 +99,7 @@ export class AnimatedMap {
   /** Escouades à dessiner (posées par le jeu à chaque image) : pied du porte-étendard, rang, marche en cours. */
   troupes: { x: number; y: number; rang: number; choisie: boolean; vers?: [number, number]; trace?: [number, number][]; decalage: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number; hommes: number } }[] = [];
   private now = 0;
-  options: Options = { pictos: true, oiseaux: true, voiles: true, eclaircies: true, meteo: true, profondeur: true, brouillardVivant: true };
+  options: Options = { numeros: false, pictos: true, oiseaux: true, voiles: true, eclaircies: true, meteo: true, profondeur: true, brouillardVivant: true };
   /** Poids des saisons et nuit de pleine lune (0 à 1), donnés à chaque image par le calendrier. */
   poids: Record<Saison, number> = { printemps: 0, ete: 1, automne: 0, hiver: 0 };
   nuit = 0;
@@ -1189,6 +1189,28 @@ export class AnimatedMap {
       g.restore();
       picto(g, "loupe", lx, ly, 30 * px, 1);
       picto(g, P.ressource, lx + 13 * px, ly + 11 * px, 11 * px, 0.95, "couleur");
+    }
+    // numéros des cases (atelier ; Thomas, 2026-12-17 : « intègre les numéros dans l'atelier ») : les mêmes que sur
+    // captures/carte_numerotee.png, id + 1
+    if (this.options.numeros) {
+      g.save();
+      g.font = `bold ${Math.round(12 * px)}px sans-serif`;
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      for (const f of this.fiches) {
+        const txt = String(f.id + 1);
+        const w = g.measureText(txt).width + 10 * px, h = 18 * px;
+        g.beginPath();
+        g.roundRect(f.x - w / 2, f.y - h / 2, w, h, 8 * px);
+        g.fillStyle = this.hidden.has(f.id) ? "rgba(200,200,210,.92)" : "rgba(255,250,235,.95)";
+        g.fill();
+        g.lineWidth = 1.6 * px;
+        g.strokeStyle = "#111";
+        g.stroke();
+        g.fillStyle = "#111";
+        g.fillText(txt, f.x, f.y + 0.5 * px);
+      }
+      g.restore();
     }
     this.gains = this.gains.filter((G) => t - G.t0 < 2.6);
     for (const G of this.gains) {

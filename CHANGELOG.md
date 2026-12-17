@@ -6,6 +6,7 @@
 - Cases à découvrir : pointillés réguliers qui suivent le bord.
 - Prospecter : impôt exceptionnel levé d'un coup (0,6 or par habitant ; Aristocratie +4, Peur +4 ; une fois par mois).
 - Bouton Escouade de la roue : halo rond (plus de cadre carré).
+- Atelier : bouton « Numéros des cases » (mêmes numéros que captures/carte_numerotee.png).
 
 ## 0.0.44 — 2026-12-17
 
