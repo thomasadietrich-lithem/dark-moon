@@ -133,6 +133,16 @@ export class FenetreEvenement {
     box.append(ill, cor);
     r.appendChild(box);
     r.classList.add("on");
+    // les jauges d'influence restent visibles à droite pour décider en connaissance de cause (Thomas, 2026-12-17)
+    const fac = document.querySelector<HTMLElement>(".fac");
+    const q = fac?.getBoundingClientRect();
+    if (fac && q && q.width > 0) {
+      const droite = Math.max(12, window.innerWidth - q.left + 12);
+      r.style.paddingRight = `${droite}px`;
+      r.style.paddingLeft = "12px";
+      box.style.width = `min(900px, calc(100vw - ${droite + 24}px))`;
+      fac.classList.add("audessus");
+    }
   }
 
   /** Récit de début de mission : une seule option, « Commencer ». */
@@ -147,6 +157,7 @@ export class FenetreEvenement {
   fermer(): void {
     this.ouvert = false;
     this.root.classList.remove("on");
+    document.querySelector(".fac")?.classList.remove("audessus");
   }
 }
 

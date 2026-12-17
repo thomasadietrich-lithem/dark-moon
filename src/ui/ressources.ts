@@ -184,6 +184,13 @@ export class BarreRessources {
   }
 
   /** Place la barre en bas du cadre de la carte. */
+  /** Largeur naturelle des blocs de ressources (pixels non mis à l'échelle), écarts compris. */
+  largeurContenu(): number {
+    const enfants = Array.from(this.root.children) as HTMLElement[];
+    const w = enfants.reduce((t, c) => t + c.offsetWidth, 0);
+    return w + 6 * Math.max(0, enfants.length - 1);
+  }
+
   place(rx: number, ry: number, rw: number, rh: number, fs: number, gauche = 0): void {
     const k = Math.min(1, fs);
     const s = this.root.style;

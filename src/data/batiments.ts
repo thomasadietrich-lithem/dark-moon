@@ -74,7 +74,9 @@ export function prixNiveau(n: number): Prix {
   return { or: 200, pierre: 50, fer: 20 };
 }
 /** Production par mois d'un bâtiment de niveau n. */
-export const productionNiveau = (b: Batiment | { produit: Stock | null }, n: number): number => (b.produit === "population" ? 10 * n : b.produit === "or" ? 5 : 6 * n);
+// scierie : 4 de bois par niveau au lieu de 6 (Thomas, 2026-12-17 : « réduis la production de bois d'une scierie »)
+export const productionNiveau = (b: Batiment | { produit: Stock | null }, n: number): number =>
+  b.produit === "population" ? 10 * n : b.produit === "or" ? 5 : b.produit === "bois" ? 4 * n : 6 * n;
 /**
  * Stocks (v0.0.14, Thomas : « introduis la notion de stock ») : chaque ressource a une capacité ; ce qui dépasse est
  * perdu. Capacité = 100, plus 50 par niveau de bâtiment qui la produit (exemple). L'or et la population n'en ont pas.

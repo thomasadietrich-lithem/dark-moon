@@ -152,5 +152,8 @@
  "tour de Malbuisson",
  "Lieu de l'objectif final, sans picto sur la carte pour l'instant",
  "Vouvoiement et règles d influence : STANDARD_ECRITURE.md",
- "Coûts de la mission 1 à l échelle du stock de départ (or 30, nourriture 20, bois 10) : Thomas, 2026-12-17"
+ "Coûts de la mission 1 à l échelle du stock de départ (or 30, nourriture 20, bois 10) : Thomas, 2026-12-17",
+ ".arb button[data-ong=\"societe\"]:not(.on)",
+ ".arb button.nd[data-id=\"age2\"]",
+ "min(900px, calc(100vw - {0}px))"
 ]

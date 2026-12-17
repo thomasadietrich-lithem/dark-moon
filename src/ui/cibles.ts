@@ -22,6 +22,13 @@ const SELECTEURS: Record<string, string> = {
   res_pie: '.res button[data-k="pierre"]',
   res_fer: '.res button[data-k="fer"]',
 };
+/**
+ * Dans un panneau ouvert, ce qui gigote encore (Thomas, 2026-12-17 : passage à l'âge II, l'onglet Société puis
+ * le bouton Âge II). Animés même quand le panneau bloque les autres cibles ; l'onglet s'arrête une fois choisi.
+ */
+const SOUS_CIBLES: Record<string, string[]> = {
+  arbre: ['.arb button[data-ong="societe"]:not(.on)', '.arb button.nd[data-id="age2"]'],
+};
 /** Cibles dessinées sur la carte (cases, citadelle, flèche). */
 export const CIBLES_CARTE = ["c_inc", "c_vois", "c_bat", "defense", "citadelle", "direction"];
 
@@ -90,6 +97,12 @@ export class Cibles {
         el.addEventListener("pointerdown", () => this.touche(n));
       }
     }
+    if (!this.calme)
+      for (const n of this.widgets[objectif] ?? [])
+        for (const q of SOUS_CIBLES[n] ?? []) {
+          const el = document.querySelector<HTMLElement>(q);
+          if (el) voulues.add(el);
+        }
     for (const el of this.animees) if (!voulues.has(el)) el.classList.remove("gigote");
     for (const el of voulues) el.classList.add("gigote");
     this.animees = voulues;

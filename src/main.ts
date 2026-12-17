@@ -520,7 +520,9 @@ function draw(): void {
     // annexion : retour à la mécanique précédente (Thomas, 2026-12-16) ; la frontière change d'un coup à la fin
     if (ressources) {
       const kb = Math.min(1, fs);
-      const ow = objectif ? objectif.place(cam.rx, window.innerHeight - (cam.ry + cam.rh) + 10, kb) + 10 : 0;
+      // l'objectif s'étire jusqu'à l'or : même écart (6) qu'entre l'or, la population et la nourriture (Thomas, 2026-12-17)
+      const libre = (cam.rw - 20) / kb - ressources.largeurContenu() - 6;
+      const ow = objectif ? objectif.place(cam.rx, window.innerHeight - (cam.ry + cam.rh) + 10, kb, libre) + 6 * kb : 0;
       ressources.place(cam.rx, cam.ry, cam.rw, cam.rh, fs, ow);
       // objectifs successifs : on passe au suivant quand celui en cours est tenu ; le dernier fait gagner
       const eo = etatObjectifs();
@@ -1324,6 +1326,7 @@ function charger(): void {
     // anciennes sauvegardes (arbre d'avant 0.0.22) : on repart des acquis de départ
     if (arbre) arbre.acquis = new Set([...s.acquis].some((x) => x === "charte") ? ACQUIS_DEPART : s.acquis);
     if (arbre) arbre.enCours = s.recherche ?? null;
+    objectif?.dejaAnnonce(jeu.objectif);
   } catch {
     nouvellePartie();
   }

@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.41 — 2026-12-17
+
+- Objectif : plus d'annonce rejouée à chaque relance de partie ; le bandeau s'étire jusqu'à l'or, même écart qu'entre les ressources.
+- Objectif « Âge II » : dans l'arbre, l'onglet Société puis le bouton Âge II gigotent.
+- Fenêtre d'événement : elle laisse visibles les jauges d'influence à droite.
+- Passages d'âge deux fois moins chers ; scierie : 4 de bois par niveau au lieu de 6.
+
 ## 0.0.40 — 2026-12-17
 
 - Boutons « Explorer » et « Revendiquer » sans « ensuite », même quand une exploration est déjà en cours (Thomas).

@@ -119,6 +119,7 @@ export class ArbreTechno {
     for (const k of ONGLETS) {
       const b = document.createElement("button");
       b.textContent = tr(ONGLET_NOM[k]);
+      b.dataset.ong = k;
       b.onclick = () => {
         this.onglet = k;
         this.choisi = null;
@@ -286,6 +287,7 @@ export class ArbreTechno {
     const b = document.createElement("button");
     b.className = `nd ${e}${this.choisi === t ? " sel" : ""}${this.enCours?.id === t.id ? " enc" : ""}`;
     b.title = nomT(t);
+    b.dataset.id = t.id;
     const rd = document.createElement("div");
     rd.className = "rd";
     rd.appendChild(icone(t.picto, 40, "couleur", e === "ver" ? 0.7 : 1));

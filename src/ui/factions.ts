@@ -33,6 +33,7 @@ export class WidgetFactions {
       .facg .imp button{flex:1;background:transparent;border:1px solid rgba(255,214,120,.35);border-radius:8px;color:#f2ecdc;font:inherit;padding:6px 0;cursor:pointer}
       .facg .imp button.on{background:rgba(255,214,120,.18);border-color:#ffd678;color:#ffe09a}
       .facg h4{margin:10px 0 0;font-weight:normal;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#ffd678}
+      .fac.audessus{z-index:26;pointer-events:none}
       .fac{position:fixed;z-index:9;display:flex;flex-direction:column;align-items:center;gap:6px;box-sizing:border-box;padding:4px 0;font-family:Georgia,serif;color:#f2ecdc;text-shadow:0 1px 3px rgba(0,0,0,.9)}
       .fac h4{margin:0;font-size:12px;font-weight:normal;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
       .fac .cols{display:flex;gap:10px;flex:1;justify-content:center}

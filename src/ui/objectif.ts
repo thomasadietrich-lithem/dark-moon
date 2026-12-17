@@ -123,6 +123,16 @@ export class WidgetObjectif {
     this.last = "";
   }
 
+  /** Partie rechargée : l'objectif en cours est déjà connu, on ne rejoue pas son annonce (Thomas, 2026-12-17). */
+  dejaAnnonce(index: number): void {
+    this.indexAnnonce = index;
+    this.attente = null;
+    this.last = "";
+  }
+
+  /** Largeur du widget (pixels non mis à l'échelle) : il s'étire jusqu'aux ressources. */
+  private largeur = 300;
+
   /**
    * Nouvel objectif (Thomas, 2026-12-16) : il apparaît en grand au centre de la carte, puis glisse vers sa place en
    * bas à gauche.
@@ -138,16 +148,17 @@ export class WidgetObjectif {
     b.textContent = texte;
     a.append(s, b);
     const r = this.root.getBoundingClientRect();
-    const K = Math.min(1.8, (window.innerWidth * 0.8) / 300);
+    const L = this.largeur;
+    const K = Math.min(1.8, (window.innerWidth * 0.8) / L);
     // dessiné directement à la grande taille puis réduit : net au centre (Thomas, 2026-12-16 : « résolution faible »)
-    Object.assign(a.style, { width: `${300 * K}px`, height: `${68 * K}px`, padding: `${6 * K}px ${12 * K}px`, gap: `${4 * K}px`, borderRadius: `${8 * K}px` });
+    Object.assign(a.style, { width: `${L * K}px`, height: `${68 * K}px`, padding: `${6 * K}px ${12 * K}px`, gap: `${4 * K}px`, borderRadius: `${8 * K}px` });
     s.style.fontSize = `${11 * K}px`;
     b.style.fontSize = `${15 * K}px`;
     document.body.appendChild(a);
     const k0 = 1;
-    const x0 = window.innerWidth / 2 - 150 * K;
+    const x0 = window.innerWidth / 2 - (L / 2) * K;
     const y0 = window.innerHeight * 0.42 - 34 * K;
-    const k1 = (r.width / 300 || 1) / K;
+    const k1 = (r.width / L || 1) / K;
     const centre = `translate(${x0}px,${y0}px) scale(${k0})`;
     const anim = a.animate(
       [
@@ -170,12 +181,17 @@ export class WidgetObjectif {
   }
 
   /** Place le widget en bas à gauche ; rend la largeur occupée (pixels d'écran). */
-  place(rx: number, bas: number, k: number): number {
+  place(rx: number, bas: number, k: number, largeur = 300): number {
     const s = this.root.style;
+    const L = Math.max(300, Math.round(largeur));
+    if (L !== this.largeur && !this.enCours) {
+      this.largeur = L;
+      s.width = `${L}px`;
+    }
     s.left = `${rx + 10}px`;
     s.bottom = `${bas}px`;
     s.transform = `scale(${k})`;
-    return Math.round(300 * k);
+    return Math.round(this.largeur * k);
   }
 
   /** Objectif en cours (successifs : il ne revient jamais en arrière) ; -1 quand tout est tenu. */

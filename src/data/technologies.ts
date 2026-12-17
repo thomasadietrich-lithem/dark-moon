@@ -74,7 +74,8 @@ function prixDe(l: Ligne, n: number, age: number): Prix {
   if (l.id === "age") {
     if (n === 1) return {};
     // passer à l'âge N : la ressource de l'âge N-1 et de l'or, en crescendo
-    return { or: [0, 0, 60, 120, 200, 300][age], [RESSOURCE_AGE[age - 1]]: [0, 0, 60, 80, 100, 120][age] };
+    // coûts divisés par deux (Thomas, 2026-12-17)
+    return { or: [0, 0, 30, 60, 100, 150][age], [RESSOURCE_AGE[age - 1]]: [0, 0, 30, 40, 50, 60][age] };
   }
   const p: Prix = { or: 10 + 15 * (age - 1) };
   if (n > 1 && l.matiere) p[l.matiere] = 15 * n + 5 * age;
