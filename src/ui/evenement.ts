@@ -24,7 +24,8 @@ const CSS = `
 .evt.on{display:flex;animation:evf .3s ease-out}
 .evt.sang{background:radial-gradient(ellipse at center,rgba(70,4,10,.62),rgba(12,0,4,.88))}
 .evt.sang .let{box-shadow:0 0 0 2px rgba(122,13,18,.9),0 0 46px 12px rgba(170,20,30,.55)}
-.evt.sang .let::before{content:'';position:absolute;left:50%;top:-34px;width:52px;height:52px;margin-left:-26px;border-radius:50%;z-index:3;background:radial-gradient(circle at 38% 35%,#ff7a6a,#c3121c 45%,#5a0308 100%);box-shadow:0 0 22px 8px rgba(200,20,30,.6),inset -6px -6px 12px rgba(0,0,0,.45);animation:lsang 3.2s ease-in-out infinite}
+.evt .let>.lunesang{position:absolute;left:50%;top:-30px;width:52px;height:52px;margin-left:-26px;border-radius:50%;z-index:4;pointer-events:none;background:radial-gradient(circle at 38% 35%,#ff7a6a,#c3121c 45%,#5a0308 100%);box-shadow:0 0 22px 8px rgba(200,20,30,.6),inset -6px -6px 12px rgba(0,0,0,.45);animation:lsang 2.4s ease-in-out infinite}
+.evt.sang .let::before{background:radial-gradient(ellipse at 40% 40%,#f0e2cc,#e4cdb0 60%,#8e3a2a)}
 @keyframes lsang{0%,100%{box-shadow:0 0 18px 6px rgba(200,20,30,.5),inset -6px -6px 12px rgba(0,0,0,.45)}50%{box-shadow:0 0 30px 12px rgba(230,30,40,.75),inset -6px -6px 12px rgba(0,0,0,.45)}}
 @keyframes evf{from{background:rgba(6,5,12,0)}}
 .evt .let{position:relative;box-sizing:border-box;width:1060px;padding:28px 34px 24px 24px;display:grid;grid-template-columns:300px 1fr;gap:22px;font-family:'IM Fell English',Georgia,serif;color:#2a1f16;animation:evb .35s cubic-bezier(.2,.9,.3,1.1)}
@@ -218,7 +219,14 @@ export class FenetreEvenement {
     this.let = L;
     // lune de sang : fenêtre à part, voile rouge sombre et lune rouge au-dessus de la feuille, pour ne pas la confondre
     // avec un événement ordinaire (Thomas, 2026-12-17 20 h 11)
+    // la feuille garde son parchemin lisible (Thomas, 2026-12-17 20 h 38 : « totalement illisibles ») : seuls le voile,
+    // le liseré rouge, la lune au-dessus et le bord teinté la distinguent
     r.classList.toggle("sang", e.ty === "L");
+    if (e.ty === "L") {
+      const lune = document.createElement("span");
+      lune.className = "lunesang";
+      L.appendChild(lune);
+    }
     r.classList.add("on");
     this.ajuster();
   }

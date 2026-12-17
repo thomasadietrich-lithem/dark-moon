@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.64 — 2026-12-17
+- Fenêtre de lune de sang lisible : même parchemin que les événements, distinguée par le voile rouge, le halo, la lune rouge au-dessus et un bord teinté.
+
 ## 0.0.63 — 2026-12-17
 - Barques : nos escouades traversent les lacs explorés, 2,5 fois plus lentement ; les ennemis ne les traversent pas. On explore et on revendique aussi l'autre rive (remplace le « mur d'eau »).
 - Entretien des escouades chaque mois selon le rang : I = 2 or + 2 vivres, II = 4 + 3, III = 7 + 4 ; solde impayée = Miliciens +3.
