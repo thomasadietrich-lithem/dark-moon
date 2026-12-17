@@ -273,24 +273,74 @@ export class AnimatedMap {
    * sur les ponts et ne peuvent pas traverser les rivières », trajets moins droits). Recherche sur une grille de
    * 4 unités : l'eau est interdite sauf près d'un pont ; un bruit doux sur le coût fait serpenter le chemin.
    */
-  chemin(x0: number, y0: number, x1: number, y1: number, a: number, b: number, libre = false): { pts: [number, number][]; cum: number[] } {
-    const key = `${Math.round(x0)},${Math.round(y0)},${Math.round(x1)},${Math.round(y1)},${this.hidden.size}`;
-    const deja = this.chemins.get(key);
-    if (deja) return deja;
+  /** Recherches de chemin permises pour cette image (audit perf 2026-12-17 : pas de rafale au lancement d'une attaque). */
+  budgetChemin = 1;
+  private cheminsCases = new Map<string, { pts: [number, number][]; cum: number[] }>();
+  /** Grille de base, calculée une fois : case de chaque cellule, et cellule praticable (terre, ou eau près d'un pont). */
+  private grille: { rid: Int32Array; sec: Uint8Array; pont: Uint8Array } | null = null;
+  private grilleBase(): { rid: Int32Array; sec: Uint8Array; pont: Uint8Array } {
+    if (this.grille) return this.grille;
     const S = 4, GW = Math.ceil(MW / S), GH = Math.ceil(MH / S);
+    const rid = new Int32Array(GW * GH), sec = new Uint8Array(GW * GH), pt = new Uint8Array(GW * GH);
     const pont = (x: number, y: number) => __PONTS__.some(([px, py]) => (px - x) ** 2 + (py - y) ** 2 < 15 * 15);
-    const ok = new Uint8Array(GW * GH);
-    // jamais à travers une case non explorée (Thomas, 2026-12-17)
-    const regionOk = (r: number) => !this.hidden.has(r - 1) && (libre || r === a + 1 || r === b + 1);
     for (let gy = 0; gy < GH; gy++) {
       for (let gx = 0; gx < GW; gx++) {
         const x = Math.min(MW - 1, gx * S + 2), y = Math.min(MH - 1, gy * S + 2);
-        const i = y * MW + x;
-        const r = this.ids[i];
+        const m = gy * GW + gx;
+        rid[m] = this.ids[y * MW + x];
         // marge d'une case autour de l'eau, pour que le lissage ne coupe pas les berges
         const mouille = this.surEau(x, y) || this.surEau(x + 5, y) || this.surEau(x - 5, y) || this.surEau(x, y + 5) || this.surEau(x, y - 5);
-        ok[gy * GW + gx] = r && !this.hidden.has(r - 1) && (regionOk(r) || pont(x, y)) && (!mouille || pont(x, y)) ? 1 : 0;
+        pt[m] = pont(x, y) ? 1 : 0;
+        sec[m] = !mouille || pt[m] ? 1 : 0;
       }
+    }
+    this.grille = { rid, sec, pont: pt };
+    return this.grille;
+  }
+
+  /**
+   * Trajet entre deux points de deux cases : le chemin de fond se calcule une fois par paire de cases (et par état de
+   * la brume), puis on le raccorde aux vrais points de départ et d'arrivée. Au plus une nouvelle recherche par image :
+   * au-delà, ligne droite le temps d'une image (audit perf du 2026-12-17).
+   */
+  chemin(x0: number, y0: number, x1: number, y1: number, a: number, b: number): { pts: [number, number][]; cum: number[] } {
+    const key = `${Math.round(x0)},${Math.round(y0)},${Math.round(x1)},${Math.round(y1)},${a},${b},${this.hidden.size}`;
+    const deja = this.chemins.get(key);
+    if (deja) return deja;
+    const kc = `${a},${b},${this.hidden.size}`;
+    let fond = this.cheminsCases.get(kc);
+    if (!fond) {
+      if (this.budgetChemin <= 0) {
+        const pts: [number, number][] = [[x0, y0], [x1, y1]];
+        return { pts, cum: [0, Math.hypot(x1 - x0, y1 - y0)] };
+      }
+      this.budgetChemin--;
+      const fa = this.fiches[a], fb = this.fiches[b];
+      const [ax, ay] = this.terreProche(fa.x, fa.y + 6, a), [bx, by] = this.terreProche(fb.x, fb.y + 6, b);
+      fond = this.cheminBrut(ax, ay, bx, by, a, b);
+      this.cheminsCases.set(kc, fond);
+    }
+    // raccord : on remplace les bouts du chemin de fond par les vrais points (en sautant les points trop proches)
+    const f = fond.pts;
+    const loin = (p: [number, number], q: [number, number]) => Math.hypot(p[0] - q[0], p[1] - q[1]) > 14;
+    const milieu = f.slice(1, -1).filter((p) => loin(p, [x0, y0]) && loin(p, [x1, y1]));
+    const pts: [number, number][] = [[x0, y0], ...milieu, [x1, y1]];
+    const cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const res = { pts, cum };
+    if (this.chemins.size > 400) this.chemins.clear();
+    this.chemins.set(key, res);
+    return res;
+  }
+
+  private cheminBrut(x0: number, y0: number, x1: number, y1: number, a: number, b: number, libre = false): { pts: [number, number][]; cum: number[] } {
+    const S = 4, GW = Math.ceil(MW / S), GH = Math.ceil(MH / S);
+    const G = this.grilleBase();
+    const ok = new Uint8Array(GW * GH);
+    // jamais à travers une case non explorée (Thomas, 2026-12-17)
+    for (let m = 0; m < ok.length; m++) {
+      const r = G.rid[m];
+      ok[m] = r && !this.hidden.has(r - 1) && (libre || r === a + 1 || r === b + 1 || G.pont[m]) && G.sec[m] ? 1 : 0;
     }
     const h = (gx: number, gy: number) => {
       const v = Math.sin(gx * 0.16 + a * 1.7) * Math.cos(gy * 0.19 + b * 2.3) + 0.6 * Math.sin((gx - gy) * 0.11 + a + b) + 0.4 * Math.cos(gx * 0.31 - gy * 0.07 + b);
@@ -372,17 +422,13 @@ export class AnimatedMap {
       }
     } else if (!libre) {
       // pas de passage entre les deux cases seules : on autorise la terre des cases autour
-      const r = this.chemin(x0, y0, x1, y1, a, b, true);
-      this.chemins.set(key, r);
-      return r;
+      return this.cheminBrut(x0, y0, x1, y1, a, b, true);
     } else {
       pts = [[x0, y0], [x1, y1]];
     }
     const cum = [0];
     for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-    const res = { pts, cum };
-    this.chemins.set(key, res);
-    return res;
+    return { pts, cum };
   }
 
   /** Point de terre le plus proche dans la même case (les cases de lac : on se tient sur la rive). */
@@ -795,6 +841,7 @@ export class AnimatedMap {
   }
 
   draw(g: CanvasRenderingContext2D, cam: Camera, t: number, dt: number): void {
+    this.budgetChemin = 1;
     this.now = t;
     dt = Math.min(dt, 0.1);
     this.update(dt);

@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.39 — 2026-12-17
+
+- Lancement d'une attaque plus fluide (audit de performance) : chemins des troupes mis en cache par paire de cases, un seul calcul lourd par image ; images des troupes décodées dès le chargement ; disposition des bandes calculée une fois par image ; ombres dans la brume sans filtre (tampon noirci).
+- Mesure (attaque surprise, 4 bandes attirées) : PC, pire image 117 → 67 ms ; téléphone simulé (CPU ×4), pire image 450 → 233 ms, calcul des chemins 205 → 96 ms.
+
 ## 0.0.38 — 2026-12-17
 
 - Widgets animés par l'objectif : les widgets visés gigotent avec un liseré doré, les cases visées ont un halo, une flèche montre la tour de Malbuisson ; arrêt au toucher, reprise après 30 s sans progrès.

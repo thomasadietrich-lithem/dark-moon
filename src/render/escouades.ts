@@ -16,6 +16,7 @@ for (const r of [1, 2, 3]) {
   IMAGES[r] = __ESCOUADES__.images[r].map((src) => {
     const im = new Image();
     im.src = src;
+    im.decode?.().catch(() => {});
     return im;
   });
 }

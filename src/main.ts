@@ -30,7 +30,7 @@ import { OBJECTIFS, type EtatObjectif } from "./data/objectifs";
 import { WidgetObjectif } from "./ui/objectif";
 import { AlerteFamine } from "./ui/alerte";
 import { ecrire, lire } from "./core/sauvegarde";
-import { Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille } from "./core/combat";
+import { Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
 import { chiffre, cranesSous, dessinerBande, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS } from "./data/batiments";
@@ -1041,6 +1041,44 @@ let habitantsAlpha = 1;
 
 /** Bandes, mêlées, chiffres de dégâts et fins de combat (coordonnées de carte). */
 
+type DispoBande = { b: Bande; x: number; y: number; dir?: [number, number]; ombre: boolean };
+let dispoBandes: { t: number; liste: DispoBande[] } = { t: -1, liste: [] };
+const tampOmbre = document.createElement("canvas");
+const gOmbre = tampOmbre.getContext("2d")!;
+/**
+ * Ombres des bandes dans la brume, sans g.filter (trop lent, audit 2026-12-17) : la bande est dessinée
+ * dans un petit tampon, noircie par « source-atop », puis posée en transparence.
+ */
+function ombresBandes(g: CanvasRenderingContext2D, liste: DispoBande[], t: number): void {
+  const m = g.getTransform();
+  const s = Math.hypot(m.a, m.b);
+  const L = 170, H = 150; // boîte de la bande en unités de carte, autour du porteur
+  const w = Math.ceil(L * s), h = Math.ceil(H * s);
+  if (w < 2 || h < 2) return;
+  if (tampOmbre.width < w || tampOmbre.height < h) {
+    tampOmbre.width = Math.max(tampOmbre.width, w);
+    tampOmbre.height = Math.max(tampOmbre.height, h);
+  }
+  for (const d of liste) {
+    if (!d.ombre) continue;
+    const x0 = d.x - L / 2, y0 = d.y - H * 0.62;
+    gOmbre.setTransform(1, 0, 0, 1, 0, 0);
+    gOmbre.globalCompositeOperation = "source-over";
+    gOmbre.clearRect(0, 0, w, h);
+    gOmbre.setTransform(s, 0, 0, s, -x0 * s, -y0 * s);
+    dessinerBande(gOmbre, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined, d.dir);
+    gOmbre.setTransform(1, 0, 0, 1, 0, 0);
+    gOmbre.globalCompositeOperation = "source-atop";
+    gOmbre.fillStyle = "#0b0910";
+    gOmbre.fillRect(0, 0, w, h);
+    g.save();
+    g.globalAlpha = 0.34 + 0.08 * Math.sin(t * 1.3 + d.b.id);
+    g.drawImage(tampOmbre, 0, 0, w, h, x0, y0, L, H);
+    g.restore();
+    etendardHorsBrume(g, d.b.famille, d.x, d.y, t, d.b.id, d.y - 18);
+  }
+}
+
 function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, couche: "sol" | "brume"): void {
   const B = jeu.bataille;
   const jour = horloge.jour;
@@ -1108,6 +1146,12 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   if (couche === "sol") habitantsAlpha += ((assieges.length || map.nuit > 0.5 ? 0 : 1) - habitantsAlpha) * 0.05;
   if (couche === "sol") habitants(g, cxC, cyC - 6, t, Math.min(14, 4 + Math.floor(jeu.stocks.population / 8)), habitantsAlpha);
   // bandes : réparties sur leur case (jamais toutes au même endroit) ; autour des murs pendant un siège
+  // perf (audit 2026-12-17) : la disposition se calcule une fois par image, la passe « brume » la réutilise
+  if (couche === "brume" && dispoBandes.t === t) {
+    dessinerElementsScenario(g, px, t);
+    ombresBandes(g, dispoBandes.liste, t);
+    return;
+  }
   const libres = B.bandes.filter((b) => !(B.combatSur(b.tuile) && b.vers === undefined));
   const parCase = new Map<number, number[]>();
   for (const b of libres) {
@@ -1152,28 +1196,16 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     if (visible) aDessiner.push({ b, x, y, dir, ombre: false });
     else if (proche) aDessiner.push({ b, x, y, dir, ombre: true });
   }
+  aDessiner.sort((u, v) => u.y - v.y);
+  dispoBandes = { t, liste: aDessiner };
   if (couche === "brume") {
     dessinerElementsScenario(g, px, t);
-    for (const d of aDessiner.sort((u, v) => u.y - v.y)) {
-      if (!d.ombre) continue;
-      g.save();
-      g.globalAlpha = 0.34 + 0.08 * Math.sin(t * 1.3 + d.b.id);
-      g.filter = "brightness(0.12) blur(0.6px)";
-      dessinerBande(g, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined, d.dir);
-      g.restore();
-      etendardHorsBrume(g, d.b.famille, d.x, d.y, t, d.b.id, d.y - 18);
-    }
+    ombresBandes(g, aDessiner, t);
     return;
   }
-  for (const d of aDessiner.sort((u, v) => u.y - v.y)) {
-    if (d.ombre) {
-      g.save();
-      g.globalAlpha = 0.34 + 0.08 * Math.sin(t * 1.3 + d.b.id);
-      g.filter = "brightness(0.12) blur(0.6px)";
-      dessinerBande(g, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined, d.dir);
-      g.restore();
-      continue;
-    }
+  for (const d of aDessiner) {
+    // les ombres dans la brume ne se dessinent que dans la passe « brume » (au-dessus des nuages)
+    if (d.ombre) continue;
     dessinerBande(g, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined, d.dir);
     cranesSous(g, d.b.cranes, d.x, d.y + 30, px);
   }

@@ -19,6 +19,8 @@ const IM: Record<string, HTMLImageElement> = {};
 for (const [n, src] of Object.entries(__TROUPES__.images)) {
   const im = new Image();
   im.src = src;
+  // décodée tout de suite, pas au premier affichage d'une bande (audit perf 2026-12-17)
+  im.decode?.().catch(() => {});
   IM[n] = im;
 }
 const TYPE_RANG = ["milice", "soldats", "chevaliers"];
