@@ -211,7 +211,7 @@ export class Menu {
     c.textContent = cause === "citadelle"
       ? tr("La citadelle est tombée. Les ennemis ont abattu ses murs, et le royaume s'est éteint avec elle.")
       : cause === "peur"
-        ? tr("La peur a submergé le royaume. Les habitants ont fui dans la brume.")
+        ? tr("La peur a submergé le royaume.")
         : cause === "population"
           ? tr("Le dernier habitant est mort. La citadelle n'est plus qu'une ruine vide.")
           : cause === "faction"

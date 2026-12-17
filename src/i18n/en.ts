@@ -310,7 +310,7 @@ export const EN: Record<string, string> = {
   "Une expédition rapporte": "An expedition brings back",
   "DÉFAITE": "DEFEAT",
   "La citadelle est tombée. Les ennemis ont abattu ses murs, et le royaume s'est éteint avec elle.": "The citadel has fallen. The enemy tore down its walls, and the realm died with it.",
-  "La peur a submergé le royaume. Les habitants ont fui dans la brume.": "Fear has overwhelmed the realm. The people fled into the mist.",
+  "La peur a submergé le royaume.": "Fear has overwhelmed the realm.",
   "Le dernier habitant est mort. La citadelle n'est plus qu'une ruine vide.": "The last inhabitant is dead. The citadel is nothing but an empty ruin.",
   "Tenu jusqu'à l'année": "Held until year",
   "La Lune Noire": "The Black Moon",
