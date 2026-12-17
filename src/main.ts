@@ -654,6 +654,9 @@ function draw(): void {
         }
         return { x: p.x, y: p.y, vers: p.vers, trace: p.trace, colonne, rang: rg, choisie: e.id === escouadeChoisie, decalage: e.id * 1.7 };
       });
+    // menu principal opaque par-dessus : la carte n'est pas redessinée (audit de fluidité, validé par Thomas le
+    // 2026-12-17 20 h 31) ; la dernière image reste dessous
+    if (menu?.ouvert) { requestAnimationFrame(draw); return; }
     map.draw(ctx, cam, t, dt);
     ambiance.draw(ctx, cam.rx, cam.ry, cam.rw, cam.rh, map.nuit, map.sang, t, Math.min(dt, 0.1), horloge.enPause);
     // cercle de sélection ouvert : la carte se voile pour ne pas surcharger (Thomas, 2026-12-16)

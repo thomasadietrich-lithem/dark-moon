@@ -25,7 +25,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 10,
+ "revision": 11,
  "campagne": "La Lune Noire",
  "mission": 1,
  "titre": "Les premières terres",
@@ -533,7 +533,7 @@ export const S01: Scenario = {
      "Lever les chevaliers",
      {
       "or": 30,
-      "fer": 10
+      "fer": 3
      },
      {
       "m": 3,
@@ -606,7 +606,7 @@ export const S01: Scenario = {
      "Brûler les ponts",
      {
       "bois": 80,
-      "pie": 20
+      "pie": 5
      },
      {
       "m": 1,
@@ -617,7 +617,7 @@ export const S01: Scenario = {
      "Sortie des chevaliers",
      {
       "or": 80,
-      "fer": 30
+      "fer": 8
      },
      {
       "m": 3,

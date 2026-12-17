@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.62 — 2026-12-17
+- Illustrations à l'encre des 24 fiches du scénario 1 (validées par Thomas), rouges pour les lunes de sang.
+- Scénario 1 révision 11 et événements d'influence : coûts en briques, pierre et fer à l'échelle des nouvelles réserves.
+- La carte n'est plus redessinée sous le menu principal opaque.
+
 ## 0.0.61 — 2026-12-17
 - Stockage de départ par ressource : vivres 30, bois 30, briques 20, pierre 10, fer 5 ; chaque niveau de réserve ajoute 25 (vivres, bois), 20, 10 ou 5. Les bâtiments de production n'ajoutent plus de place.
 - Briques, pierre et fer produits bien plus lentement (3, 2, 1 par niveau et par mois) ; prix des bâtiments et des recherches ramenés à l'échelle de ces réserves.

@@ -124,7 +124,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
         "Faire arrêter dame Ysolde",
         {
           "or": 40,
-          "fer": 10
+          "fer": 3
         },
         {
           "a": -3,
@@ -257,7 +257,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
         "Nommer un second capitaine",
         {
           "or": 50,
-          "fer": 10
+          "fer": 3
         },
         {
           "m": -2,
@@ -435,7 +435,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
         "Fermer le temple pour travaux",
         {
           "or": 30,
-          "pie": 20
+          "pie": 5
         },
         {
           "c": -2,
@@ -489,7 +489,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
         "Faire enfermer Odon",
         {
           "or": 30,
-          "fer": 10
+          "fer": 3
         },
         {
           "c": -2,
