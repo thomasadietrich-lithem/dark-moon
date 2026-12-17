@@ -53,7 +53,6 @@ export class ArbreTechno {
   private fiche = document.createElement("div");
   private onglet: Onglet = "economie";
   private choisi: Techno | null = null;
-  private pauseAvant = false;
   private onglets: HTMLButtonElement[] = [];
   acquis = new Set(ACQUIS_DEPART);
   /** Appelé quand une technologie est acquise (le jeu en tire l'âge et le rang des escouades). */
@@ -165,8 +164,7 @@ export class ArbreTechno {
     s.top = `${top}px`;
     s.width = `${Math.max(320, right - left)}px`;
     s.height = `${Math.max(240, bottom - top)}px`;
-    this.pauseAvant = this.horloge.enPause;
-    this.horloge.enPause = true;
+    this.horloge.bloquer("arbre", true);
     this.ouvert = true;
     this.root.classList.add("on");
     this.render();
@@ -175,7 +173,7 @@ export class ArbreTechno {
   fermer(): void {
     this.ouvert = false;
     this.root.classList.remove("on");
-    this.horloge.enPause = this.pauseAvant;
+    this.horloge.bloquer("arbre", false);
   }
 
   basculer(rx: number, ry: number, rw: number, rh: number): void {

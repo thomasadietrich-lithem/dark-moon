@@ -536,7 +536,8 @@ export class AnimatedMap {
 
   /** La case touche-t-elle une case possédée ? */
   toucheTerritoire(id: number): boolean {
-    return [...(this.relies[id] ?? [])].some((j) => this.statuts.get(j) === "possede");
+    // un lac est un mur d'eau : on ne s'étend pas au-delà d'une case de lac (Thomas, 2026-12-17)
+    return [...(this.relies[id] ?? [])].some((j) => this.statuts.get(j) === "possede" && this.fiches[j].biome !== "lac");
   }
 
   /** Point d'écran du centre d'une case. */
@@ -656,7 +657,9 @@ export class AnimatedMap {
     if (!this.hidden.has(id)) return false;
     if (this.hidden.size === this.fiches.length) return true;
     // frontière terrestre commune (ou un pont) avec une case déjà explorée, possédée ou non (Thomas, 2026-12-17)
-    return [...(this.relies[id] ?? [])].some((j) => !this.hidden.has(j));
+    // un lac est un mur d'eau (Thomas, 2026-12-17 : « la 44 et la 9 forment un mur d'eau entre la 12 et la 37 ») :
+    // on peut explorer le lac lui-même, mais pas ce qui est de l'autre côté
+    return [...(this.relies[id] ?? [])].some((j) => !this.hidden.has(j) && this.fiches[j].biome !== "lac");
   }
 
   private refreshFog(): void {

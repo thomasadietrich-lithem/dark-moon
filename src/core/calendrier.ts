@@ -136,7 +136,27 @@ export class Horloge {
   jour = 165;
   /** Jours par seconde. ×1 = 1,1 jour par seconde : 3 années en 20 minutes environ, ralentis de pleine lune compris. */
   vitesse = VITESSE_X1;
-  enPause = false;
+  /**
+   * Pause : celle du joueur (bouton), plus une par fenêtre ouverte (événement, menu, arbre, économie).
+   * Chaque fenêtre lève la sienne en se fermant, sans toucher à celle des autres : avant, chaque fenêtre
+   * remettait « l'état d'avant », et deux fenêtres l'une sur l'autre relançaient le temps (Thomas, 2026-12-17).
+   */
+  pauseJoueur = false;
+  private bloqueurs = new Set<string>();
+  get enPause(): boolean {
+    return this.pauseJoueur || this.bloqueurs.size > 0;
+  }
+  set enPause(v: boolean) {
+    this.pauseJoueur = v;
+  }
+  bloquer(cle: string, oui: boolean): void {
+    if (oui) this.bloqueurs.add(cle);
+    else this.bloqueurs.delete(cle);
+  }
+  /** Nouvelle partie : plus aucune fenêtre ne retient le temps, sauf celles qui se rouvrent. */
+  debloquerTout(): void {
+    for (const k of [...this.bloqueurs]) if (k !== "menu") this.bloqueurs.delete(k);
+  }
   private cible: number | null = null;
 
   avance(dt: number): void {

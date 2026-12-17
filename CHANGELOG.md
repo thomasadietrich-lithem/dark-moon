@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.47 — 2026-12-17
+
+- Un lac est un mur d'eau : on peut explorer une case de lac, mais pas s'étendre au-delà (les lacs 44 et 9 ne relient plus 12 et 37).
+- Case 27 : l'argile devient un pré à nourriture (champs). Carte des quatre saisons et bâtiments refaits.
+- Pause : chaque fenêtre (événement, menu, arbre, économie) tient sa propre pause. Deux fenêtres l'une sur l'autre ne relancent plus le temps.
+- Une partie reprise pendant une nuit de lune de sang ne relance plus son événement.
+
 ## 0.0.46 — 2026-12-17
 
 - Lune de sang : événement critique obligatoire. La nuit tombe, puis la fenêtre s'ouvre (jeu en pause). Une fiche par lune, de pire en pire (s01.json révision 7 : 7 lunes).

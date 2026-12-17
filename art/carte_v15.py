@@ -219,6 +219,10 @@ _pres = [i for i in range(NR) if res[i] == "nourriture"]
 rr.shuffle(_pres)
 for i in _pres[: max(2, round(len(_pres) * 0.4))]:
     res[i] = "elevage"
+# retouches de Thomas, case par case (numéro affiché = id + 1), posées après les tirages pour ne rien changer ailleurs
+RETOUCHES = {26: ("pre", "nourriture")}   # 2026-12-17 : « transforme la 27 en champ de blé »
+for i, (b_, r_) in RETOUCHES.items():
+    rb[i], res[i] = b_, r_
 empty_share = sum(1 for r in res if r is None) / NR
 
 masks = {k: np.isin(region, [i for i in range(NR) if rb[i] == k]) for k in BIOMES}

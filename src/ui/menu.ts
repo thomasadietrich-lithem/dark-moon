@@ -76,7 +76,6 @@ export class Menu {
   private root = document.createElement("div");
   private prm = document.createElement("div");
   private note = document.createElement("div");
-  private pauseAvant = false;
   ouvert = false;
 
   constructor(private horloge: Horloge, private map: AnimatedMap, private actions: { nouvellePartie(): void }) {
@@ -139,8 +138,7 @@ export class Menu {
 
   ouvrir(): void {
     if (this.ouvert) return;
-    this.pauseAvant = this.horloge.enPause;
-    this.horloge.enPause = true;
+    this.horloge.bloquer("menu", true);
     this.ouvert = true;
     this.note.textContent = "";
     this.root.classList.add("on");
@@ -149,7 +147,7 @@ export class Menu {
   fermer(): void {
     this.ouvert = false;
     this.root.classList.remove("on");
-    this.horloge.enPause = this.pauseAvant;
+    this.horloge.bloquer("menu", false);
   }
 
   private depuisPartie = false;
@@ -199,7 +197,7 @@ export class Menu {
    * la cause, la date tenue, puis Recommencer ou Menu principal. Le temps est arrêté.
    */
   ouvrirDefaite(cause: "citadelle" | "peur" | "population" | "temps" | "faction", jour: number, victoire = false, etoiles = 0): void {
-    this.horloge.enPause = true;
+    this.horloge.bloquer("defaite", true);
     const p = this.prm;
     p.innerHTML = "";
     const box = document.createElement("div");
@@ -239,13 +237,15 @@ export class Menu {
       bt("Recommencer", () => {
         this.actions.nouvellePartie();
         this.fermerParametres();
+        this.horloge.bloquer("defaite", false);
         this.horloge.enPause = false;
       }, "prim"),
       bt("Menu principal", () => {
         this.actions.nouvellePartie();
         this.fermerParametres();
+        this.horloge.bloquer("defaite", false);
+        this.horloge.enPause = false;
         this.ouvrir();
-        this.pauseAvant = false;
       }),
     );
     box.append(h2);

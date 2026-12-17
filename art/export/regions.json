@@ -209,8 +209,8 @@
 },
 {
 "id": 26,
-"biome": "argile",
-"ressource": "argile",
+"biome": "pre",
+"ressource": "nourriture",
 "x": 200,
 "y": 176,
 "cachee": false

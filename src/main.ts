@@ -895,8 +895,7 @@ function lancerEvenement(id: string, sur: string): void {
   const e = S01.evenements.find((x) => x.id === id) ?? S01.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id);
   if (!e || jeu.evenementsFaits.includes(id) || !evenement) return;
   jeu.evenementsFaits.push(id);
-  const avant = horloge.enPause;
-  horloge.enPause = true;
+  horloge.bloquer("evt:" + id, true);
   evenement.ouvrir(e, sur, (i) => {
     const [, cout, eff, suite] = e.o[i];
     const STOCK: Record<string, Stock> = { or: "or", nou: "nourriture", bois: "bois", pop: "population", pie: "pierre" };
@@ -912,7 +911,7 @@ function lancerEvenement(id: string, sur: string): void {
     for (const [c, f] of F) if (eff[c]) jeu.influence[f] = Math.max(0, Math.min(100, jeu.influence[f] + eff[c]! * k));
     if (eff.p) jeu.effrayer(eff.p * k, "Événements");
     if (suite?.suite) jeu.suites.push({ id: suite.suite[0], jour: horloge.jour + suite.suite[1] * 30 });
-    horloge.enPause = avant;
+    horloge.bloquer("evt:" + id, false);
   });
 }
 
@@ -934,9 +933,8 @@ function scenario(): void {
   // récit de la mission, une fois au début de la partie
   if (!briefingFait && !jeu.evenementsFaits.length && evenement) {
     briefingFait = true;
-    const avant = horloge.enPause;
-    horloge.enPause = true;
-    evenement.briefing(`${tr(S01.campagne)} · ${tr("Mission")} ${S01.mission}`, tr(S01.titre), tr(S01.recit), () => (horloge.enPause = avant));
+    horloge.bloquer("briefing", true);
+    evenement.briefing(`${tr(S01.campagne)} · ${tr("Mission")} ${S01.mission}`, tr(S01.titre), tr(S01.recit), () => horloge.bloquer("briefing", false));
     return;
   }
   // événements clés : le mois N de la partie (le mois 1 commence à l'arrivée)
@@ -1510,6 +1508,10 @@ function charger(): void {
     jeu = Object.assign(new Jeu(), s.jeu);
     jeu.bataille = Object.assign(new Bataille(), s.jeu.bataille ?? {});
     horloge.jour = s.jour;
+    // reprise pendant une nuit de lune de sang : son événement a déjà eu lieu, ne pas le relancer
+    // (Thomas, 2026-12-17 : « la partie semble démarrer sur une lune rouge »)
+    dejaSang = estLuneDeSang(s.jour) && nuitDeLune(s.jour) > 0.5;
+    sangEnAttente = null;
     dernierJour = s.jour;
     map.restaurer(s.cachees, s.statuts as never, s.batiments);
     // anciennes sauvegardes (arbre d'avant 0.0.22) : on repart des acquis de départ
@@ -1536,6 +1538,9 @@ function nouvellePartie(): void {
   finDePartie = false;
   briefingFait = false;
   escouadeChoisie = null;
+  dejaSang = false;
+  sangEnAttente = null;
+  horloge.debloquerTout();
   if (arbre) arbre.acquis = new Set(ACQUIS_DEPART);
   horloge.jour = 165;
   dernierJour = horloge.jour;

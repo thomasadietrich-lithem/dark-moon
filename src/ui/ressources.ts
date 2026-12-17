@@ -69,7 +69,6 @@ export class BarreRessources {
   private corps = document.createElement("div");
   private vue: Stock | null = null;
   private last = "";
-  private pauseAvant = false;
   ouvert = false;
 
   constructor(private horloge: Horloge, private etat: () => EtatEco) {
@@ -257,8 +256,7 @@ export class BarreRessources {
     if (!this.ouvert) {
       this.ouvert = true;
       this.eco.classList.add("on");
-      this.pauseAvant = this.horloge.enPause;
-      this.horloge.enPause = true;
+      this.horloge.bloquer("eco", true);
     }
     this.dessinerVue();
   }
@@ -267,7 +265,7 @@ export class BarreRessources {
     if (!this.ouvert) return;
     this.ouvert = false;
     this.eco.classList.remove("on");
-    this.horloge.enPause = this.pauseAvant;
+    this.horloge.bloquer("eco", false);
   }
 
   private dessinerVue(): void {
