@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.0.28 — 2026-12-17
+
+- Corruption v3 (validée par Thomas, note troupes §1) : seules les bandes de morts et d'engeance corrompent, une case à la fois ; en entrant dans une case, elles tentent de la corrompre (morts 40 %, engeance 75 %) ou rôdent 8 à 17 jours puis repartent (une fois sur deux vers tes terres).
+- Vitesse : morts +0,8 par jour, engeance +1,5 ; palissade ×0,5 sur tes cases ; une case à toi sans bande redescend de 1 par jour.
+- Cadran violet de 0 à 100 sous la case (rouge à partir de 50 : production divisée par deux) ; à 100, la case est perdue (bâtiment compris) et passe en rouge.
+- Bandes de morts rares : pleines lunes des mois 2, 4 et 9 de chaque année (à partir de l'an 2) ; engeance aux lunes de sang.
+- Correctif : le voile rouge d'une case corrompue ne déborde plus en rectangle.
+
 ## 0.0.27 — 2026-12-16
 
 - Alerte de famine plus simple : « Les habitants meurent de faim, la peur augmente. »

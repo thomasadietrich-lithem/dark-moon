@@ -642,7 +642,8 @@ export class AnimatedMap {
       for (let i = 0; i < w * h; i++) {
         const d = dist[i];
         if (d > R) {
-          if (st === "corrompu") {
+          // voile rouge seulement dans la case (pas dans tout le rectangle autour)
+          if (st === "corrompu" && this.ids[(Math.floor(i / w) + y0) * MW + (i % w) + x0] === id + 1) {
             img.data[i * 4] = r; img.data[i * 4 + 1] = gg; img.data[i * 4 + 2] = b; img.data[i * 4 + 3] = 26;
           }
           continue;

@@ -4,6 +4,7 @@
  * publique, le ruban d'outils de l'atelier.
  * Format paysage, canevas plafonné à une densité de 2 (leçon de Cave Roller, socle §6).
  */
+import type { Statut } from "./data/carte";
 import { CHANCE_NIVEAU, EV_INFLUENCE, niveauInfluence } from "./data/scenarios/influence";
 import { newGame, type Game } from "./core/game";
 import { setLang } from "./i18n/i18n";
@@ -464,6 +465,13 @@ function draw(): void {
       const [sx, sy] = map.centreEcran(c.tuile, cam);
       dessinerJauge(ctx, c, pictoChantier(c.tuile), sx, sy, jeu.progres(c, horloge.jour), horloge.jour, t, horloge.enPause || jeu.enAttente(c, horloge.jour));
     }
+    // corruption en cours : petit cadran violet de 0 à 100 sous la case (jamais sous les nuages)
+    for (const [k, v] of Object.entries(jeu.bataille.corruption)) {
+      const id = Number(k);
+      if (v <= 0 || v >= 100 || map.hidden.has(id)) continue;
+      const [sx, sy] = map.centreEcran(id, cam);
+      cadranCorruption(ctx, sx, sy + 30, v, t);
+    }
   }
   requestAnimationFrame(draw);
 }
@@ -515,6 +523,10 @@ const graphe = {
   get citadelle() {
     return map.citadelle;
   },
+  // Défenses (palissade) : la corruption avance deux fois moins vite sur tes cases (note troupes §1)
+  get remparts() {
+    return arbre?.acquis.has("remparts1") ? 0.5 : 1;
+  },
 };
 
 /** Une case d'où surgit une bande : à 2 ou 3 cases du territoire, de préférence dans la brume. */
@@ -551,7 +563,9 @@ function combats(): void {
   const pleine = map.nuit > 0.5;
   // la première année, on laisse le joueur en paix (Thomas, 2026-12-16) : rien n'apparaît avant l'an 2
   const paix = horloge.jour < 360;
-  if (pleine && !dejaPleine && !paix) apparition(map.sang ? "engeance" : "morts");
+  // corruption v3 : bandes de morts rares, vers les mois 1-2, 3-4 et 9 de chaque année ; l'engeance aux lunes de sang
+  const moisAn = Math.floor((((horloge.jour - jeu.debutPartie) % 360) + 360) % 360 / 30);
+  if (pleine && !dejaPleine && !paix && (map.sang || [1, 3, 8].includes(moisAn))) apparition(map.sang ? "engeance" : "morts");
   dejaPleine = pleine;
   const mois = Math.floor(horloge.jour / 30);
   if (mois !== moisApparition) {
@@ -562,6 +576,24 @@ function combats(): void {
   if (morts.length) {
     jeu.escouades = jeu.escouades.filter((e) => !morts.includes(e.id));
     if (escouadeChoisie !== null && morts.includes(escouadeChoisie)) escouadeChoisie = null;
+  }
+  // cases tombées à 100 : perdues pour le joueur (bâtiment compris), corrompues sur la carte
+  for (const id of B.tombees.splice(0)) {
+    if (id === map.citadelle) continue;
+    if (map.statuts.get(id) === "possede") {
+      jeu.batiments.delete(id);
+      map.batiments.delete(id);
+      jeu.peur = Math.min(100, jeu.peur + 4);
+    }
+    jeu.chantiers = jeu.chantiers.filter((c) => c.tuile !== id);
+    map.setStatut(id, "corrompu");
+  }
+  // case qui se corrompt (pas encore à toi) : liseré violet ; nettoyée : le statut s'efface
+  for (const [id, st] of [...map.statuts]) if (st === "corruption" && !(B.corruption[id] > 0)) map.setStatut(id, null);
+  for (const k of Object.keys(B.corruption)) {
+    const id = Number(k);
+    const st = map.statuts.get(id);
+    if (B.corruption[id] < 100 && !st) map.setStatut(id, "corruption");
   }
   const r = B.ravages(horloge.jour, graphe.possede, map.citadelle);
   const dj = B.pasJours;
@@ -978,7 +1010,7 @@ interface Sauvegarde {
   jour: number;
   jeu: Record<string, unknown>;
   cachees: Set<number>;
-  statuts: Map<number, "possede" | "conquete">;
+  statuts: Map<number, Statut>;
   batiments: Map<number, { picto: string; niveau: number }>;
   acquis: Set<string>;
 }
@@ -1093,3 +1125,31 @@ requestAnimationFrame(draw);
   centrer,
   jeu: () => jeu,
 };
+
+/** Cadran de corruption : anneau violet qui se remplit, rouge au-delà de 50 (production divisée par deux). */
+function cadranCorruption(g: CanvasRenderingContext2D, x: number, y: number, v: number, t: number): void {
+  const r = 10;
+  g.save();
+  g.beginPath();
+  g.arc(x, y, r + 4, 0, Math.PI * 2);
+  g.fillStyle = "rgba(14,12,24,0.8)";
+  g.fill();
+  g.lineWidth = 1;
+  g.strokeStyle = "rgba(190,120,230,0.5)";
+  g.stroke();
+  g.lineWidth = 3;
+  g.strokeStyle = "rgba(242,236,220,0.12)";
+  g.beginPath();
+  g.arc(x, y, r, 0, Math.PI * 2);
+  g.stroke();
+  g.strokeStyle = v >= 50 ? `rgba(226,72,58,${0.75 + 0.25 * Math.sin(t * 3)})` : "#b77be0";
+  g.beginPath();
+  g.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * v) / 100);
+  g.stroke();
+  g.fillStyle = "#f2ecdc";
+  g.font = "bold 9px Georgia, serif";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText(String(Math.floor(v)), x, y + 0.5);
+  g.restore();
+}

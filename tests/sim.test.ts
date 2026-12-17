@@ -136,3 +136,20 @@ test("économie : famine, morts, peur et manque enregistré", async () => {
   assert.ok(j.bilans.some((b) => b.morts > 0));
   assert.ok(j.stocks.bois <= j.capacite("bois"));
 });
+
+test("corruption v3 : seule une bande qui corrompt fait monter la case, une case du joueur redescend sans bande", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  const B = new Bataille();
+  const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 10), possede: (id: number) => id === 2, distance: () => 1, citadelle: 0 };
+  const b = B.ajouterBande("morts", 1, 5, 0);
+  b.corrompt = true;
+  b.repos = 0;
+  for (let j = 1; j <= 50; j++) B.avance(j, [], 1, carte);
+  const v = B.corruption[5] ?? 0;
+  assert.ok(v > 30 && v < 50, `morts : environ 0,8 par jour (${v})`);
+  assert.equal(B.corruption[4] ?? 0, 0, "pas de propagation toute seule");
+  B.corruption[2] = 20;
+  B.bandes = [];
+  for (let j = 51; j <= 60; j++) B.avance(j, [], 1, carte);
+  assert.ok((B.corruption[2] ?? 0) <= 11, "une case du joueur se nettoie de 1 par jour");
+});

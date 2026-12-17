@@ -113,5 +113,6 @@
   "hd w",
   "st w",
   "fi w",
-  "{0}px {1}px"
+  "{0}px {1}px",
+  "bold 9px Georgia, serif"
 ]

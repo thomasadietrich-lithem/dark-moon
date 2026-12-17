@@ -92,9 +92,10 @@ export class Jeu {
     const p = Object.fromEntries(STOCKS.map((k) => [k, 0])) as Record<Stock, number>;
     // hiver (décembre à février) : les champs de blé ne produisent rien (Thomas, 2026-12-16) ; élevage et pêche continuent
     const hiver = [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
-    for (const b of this.batiments.values()) {
+    for (const [tuile, b] of this.batiments) {
       if (!b.produit || b.niveau <= 0 || (hiver && b.id === "champs")) continue;
-      p[b.produit] += productionNiveau(b, b.niveau);
+      // case corrompue à 50 ou plus : production divisée par deux (note troupes §1)
+      p[b.produit] += Math.round(productionNiveau(b, b.niveau) * ((this.bataille.corruption[tuile] ?? 0) >= 50 ? 0.5 : 1));
       if (b.id === "champs") p.nourriture += this.moulin;
     }
     p.population += 10 * this.base.maisons;

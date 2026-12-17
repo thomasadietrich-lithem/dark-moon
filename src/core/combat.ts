@@ -57,7 +57,19 @@ export interface Bande {
   but?: "citadelle" | "territoire" | "errance";
   /** Jour jusqu'auquel une bande errante reste sur sa case. */
   repos?: number;
+  /** Corruption v3 : la bande corrompt la case où elle se tient (sinon elle rôde puis repart). */
+  corrompt?: boolean;
 }
+
+/**
+ * Corruption v3 (VALIDÉ par Thomas le 2026-12-17, claude/BRIEF_TROUPES.md §1) : seules les bandes de morts et
+ * d'engeance corrompent, une case à la fois. En entrant dans une case, elles tentent de la corrompre (chance) ou
+ * rôdent 8 à 17 jours puis repartent. Vitesse par jour ; une case du joueur sans bande redescend de 1 par jour.
+ */
+export const CORRUPTION: Partial<Record<Famille, { chance: number; parJour: number }>> = {
+  morts: { chance: 0.4, parJour: 0.8 },
+  engeance: { chance: 0.75, parJour: 1.5 },
+};
 
 /** Un coup porté (pour l'affichage : la jauge descend, un chiffre s'envole). */
 export interface Coup { tuile: number; camp: "allie" | "ennemi"; degats: number; six: boolean; jour: number; /** tir de la citadelle sur cette bande (siège) */ bande?: number }
@@ -103,6 +115,10 @@ export class Bataille {
   dernier = -1;
   /** Jours écoulés au dernier pas (pour les soins et les ravages). */
   pasJours = 0;
+  /** Niveau de corruption des cases (0 à 100) ; 100 = case corrompue. */
+  corruption: Record<number, number> = {};
+  /** Cases qui viennent d'atteindre 100 (à retirer au joueur). */
+  tombees: number[] = [];
 
   private rng(): Rng {
     return Rng.fromState(this.rngEtat);
@@ -116,7 +132,22 @@ export class Bataille {
     const but = h < 0.35 ? "citadelle" : h < 0.7 ? "territoire" : "errance";
     const b: Bande = { id: this.prochaineBande++, famille, cranes: c, tuile, pv: pvMax, pvMax, but, repos: jour + 2 + this.hasard() * 4 };
     this.bandes.push(b);
+    if (CORRUPTION[famille]) this.choisir(b, jour, this.rng());
     return b;
+  }
+
+  /** En entrant dans une case : tenter de la corrompre, ou rôder quelques jours. */
+  private choisir(b: Bande, jour: number, rng: Rng): void {
+    const cor = CORRUPTION[b.famille];
+    if (!cor) return;
+    if ((this.corruption[b.tuile] ?? 0) >= 100) {
+      b.corrompt = false;
+      b.repos = jour + 2;
+      return;
+    }
+    b.corrompt = rng.next() < cor.chance;
+    b.repos = jour + 8 + rng.next() * 9;
+    this.rngEtat = rng.getState();
   }
 
   /** Un tirage (0 à 1) sur la graine de la partie. */
@@ -139,7 +170,7 @@ export class Bataille {
     jour: number,
     allies: UniteAlliee[],
     rang: number,
-    carte: { voisins(id: number): number[]; possede(id: number): boolean; distance(a: number, b: number): number; citadelle: number },
+    carte: { voisins(id: number): number[]; possede(id: number): boolean; distance(a: number, b: number): number; citadelle: number; remparts?: number },
   ): number[] {
     const rng = this.rng();
     const morts: number[] = [];
@@ -162,6 +193,28 @@ export class Bataille {
         if (jour >= b.arrivee) {
           b.tuile = b.vers;
           b.vers = b.depart = b.arrivee = undefined;
+          this.choisir(b, jour, rng);
+        }
+        continue;
+      }
+      // corruption v3 : la bande reste tant que la case n'est pas prise, puis gagne une case voisine
+      const cor = CORRUPTION[b.famille];
+      if (cor) {
+        if (b.corrompt && (this.corruption[b.tuile] ?? 0) < 100) continue;
+        if (!b.corrompt && jour < (b.repos ?? 0)) continue;
+        const v = carte.voisins(b.tuile).filter((x) => (this.corruption[x] ?? 0) < 100);
+        // une fois sur deux vers les terres du joueur, sinon au hasard
+        let pas: number | null = null;
+        if (v.length) {
+          if (rng.next() < 0.5) pas = this.versCible(b.tuile, carte, (a) => carte.possede(a));
+          if (pas === null || !v.includes(pas)) pas = v[Math.floor(rng.next() * v.length) % v.length];
+        }
+        b.corrompt = false;
+        b.repos = jour + 8 + rng.next() * 9;
+        if (pas !== null) {
+          b.vers = pas;
+          b.depart = jour;
+          b.arrivee = jour + STATS_FAMILLE[b.famille].marche;
         }
         continue;
       }
@@ -184,6 +237,28 @@ export class Bataille {
         b.depart = jour;
         b.arrivee = jour + STATS_FAMILLE[b.famille].marche;
       }
+    }
+    // corruption : monte sous une bande qui corrompt (hors combat), redescend seule sur une case du joueur
+    const dj = this.pasJours;
+    const sous = new Set<number>();
+    for (const b of this.bandes) {
+      const cor = CORRUPTION[b.famille];
+      if (!cor || !b.corrompt || b.vers !== undefined || this.combatSur(b.tuile)) continue;
+      sous.add(b.tuile);
+      const avant = this.corruption[b.tuile] ?? 0;
+      if (avant >= 100) continue;
+      const ralenti = carte.possede(b.tuile) ? (carte.remparts ?? 1) : 1;
+      const apres = Math.min(100, avant + cor.parJour * dj * ralenti);
+      this.corruption[b.tuile] = apres;
+      if (apres >= 100) this.tombees.push(b.tuile);
+    }
+    for (const k of Object.keys(this.corruption)) {
+      const id = Number(k);
+      const v = this.corruption[id];
+      if (v >= 100 || sous.has(id) || !carte.possede(id)) continue;
+      const n = v - dj;
+      if (n <= 0) delete this.corruption[id];
+      else this.corruption[id] = n;
     }
     // ouverture des combats : une escouade (arrivée) et une bande (arrivée) sur la même case
     for (const b of this.bandes) {
