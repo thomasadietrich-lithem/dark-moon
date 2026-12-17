@@ -686,4 +686,5 @@ export const EN: Record<string, string> = {
   "Factions": "Factions",
   "Ordres du duc · un à la fois": "The duke's orders · one at a time",
   "Dernier ordre": "Final order",
+  "Faute de décision, l'événement s'est réglé seul : « {t} ».": "With no decision taken, the event settled itself: “{t}”.",
 };

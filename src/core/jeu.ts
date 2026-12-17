@@ -341,6 +341,8 @@ export class Jeu {
 
   /** Scénario (s01) : événements déjà joués, suites programmées, objectif en cours, compteurs. */
   evenementsFaits: string[] = [];
+  /** Événement critique en attente au-dessus de la citadelle (losange rouge, choix C de Thomas, 2026-12-17). */
+  alerteEvt: { id: string; sur: string; debut: number; duree: number } | null = null;
   suites: { id: string; jour: number }[] = [];
   objectif = 0;
   explorations = 0;

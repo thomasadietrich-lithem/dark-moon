@@ -206,5 +206,6 @@
  "<circle cx='{0}' cy='{1}' r='{2}' fill='{3}' opacity='.85'/>",
  "<circle cx='{0}' cy='{1}' r='{2}' fill='{3}' opacity='{4}'/>",
  "<line x1='{0}' y1='{1}' x2='{2}' y2='{3}' stroke='{4}' stroke-width='{5}' stroke-linecap='round' opacity='.7'/>",
- ".side img"
+ ".side img",
+ "bold 22px Georgia, serif"
 ]

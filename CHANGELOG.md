@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.56 (2026-12-17)
+- Événement critique (choix C de Thomas) : un losange rouge s'agite au-dessus de la citadelle sans arrêter le temps ; sa bordure rouge vif raccourcit (20 jours, chiffre d'exemple), sans chiffre. Le toucher ouvre l'événement ; à zéro, l'option gratuite est prise d'office. Concerne les événements datés, les suites et les événements d'influence ; les lunes de sang restent obligatoires.
+
 ## 0.0.55 (2026-12-17)
 - Fenêtre d'événement en parchemin v7 (fil événements) : ligne du dessus (date, palier de faction ou lune de sang), titre, récit, un billet par option avec coût, emblèmes des factions et crâne de la Peur, flèches doublées pour les effets forts, billet gratuit bordé de rouge ; usure 0 à 3 par fiche (bords déchirés, coin arraché, taches, brûlure, sang) ; choix en deux temps gardé ; la feuille rétrécit sur téléphone.
 - Gravures retirées (Thomas : « on dirait du paint ») : sans illustration, la feuille se resserre, sans colonne vide.

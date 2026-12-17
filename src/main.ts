@@ -26,6 +26,7 @@ import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu } from "./core/jeu";
 import { etoilesFin } from "./core/jeu";
 import { FenetreEvenement } from "./ui/evenement";
+import type { Evenement } from "./data/scenarios/s01";
 import { S01, type ElementCarte } from "./data/scenarios/s01";
 import { OBJECTIFS, type EtatObjectif } from "./data/objectifs";
 import { WidgetObjectif } from "./ui/objectif";
@@ -366,6 +367,11 @@ function choixPour(id: number): Choix[] {
  * territoire : de revendiquer ; case possédée : le menu circulaire. Les cases inconnues lointaines ne réagissent pas.
  */
 function jeuTap(mx: number, my: number): void {
+  // losange de l'événement critique au-dessus de la citadelle : le toucher ouvre l'événement
+  if (jeu.alerteEvt) {
+    const [ax, ay] = cam.toMap(...posAlerte());
+    if (Math.hypot(mx - ax, my - ay) < 30 / cam.k) return ouvrirAlerte();
+  }
   // petite croix sur la jauge : annule l'exploration ou la revendication (Thomas, 2026-12-16)
   for (const c of [...jeu.chantiers]) {
     if (c.type !== "decouverte" && c.type !== "prise") continue;
@@ -701,6 +707,7 @@ function draw(): void {
       if ((jeu.contestees ?? []).includes(id)) continue;
       dessinerJauge(ctx, { type: "ennemi" } as unknown as Chantier, "epees", sx, sy, v / 100, horloge.jour, t, horloge.enPause);
     }
+    dessinerAlerte(ctx, t);
   }
   requestAnimationFrame(draw);
 }
@@ -971,6 +978,14 @@ function lancerEvenement(id: string, sur: string): void {
   jeu.evenementsFaits.push(id);
   horloge.bloquer("evt:" + id, true);
   evenement.ouvrir(e, sur, (i) => {
+    appliquerOption(e, i);
+    horloge.bloquer("evt:" + id, false);
+  });
+}
+
+/** Coûts et effets de l'option prise. */
+function appliquerOption(e: Evenement, i: number): void {
+  {
     const [, cout, eff, suite] = e.o[i];
     const STOCK: Record<string, Stock> = { or: "or", nou: "nourriture", bois: "bois", pop: "population", pie: "pierre" };
     for (const [k, v] of Object.entries(cout)) {
@@ -985,8 +1000,108 @@ function lancerEvenement(id: string, sur: string): void {
     for (const [c, f] of F) if (eff[c]) jeu.influence[f] = Math.max(0, Math.min(100, jeu.influence[f] + eff[c]! * k));
     if (eff.p) jeu.effrayer(eff.p * k, "Événements");
     if (suite?.suite) jeu.suites.push({ id: suite.suite[0], jour: horloge.jour + suite.suite[1] * 30 });
-    horloge.bloquer("evt:" + id, false);
-  });
+  }
+}
+
+/** Durée du losange au-dessus de la citadelle avant que l'événement ne se règle seul (jours, chiffre d'exemple). */
+const ALERTE_DUREE = 20;
+
+/**
+ * Événement critique (choix C de Thomas, 2026-12-17, relayé par les assets) : un losange rouge s'agite au-dessus de la
+ * citadelle sans arrêter le temps ; sa bordure raccourcit. Le toucher ouvre l'événement ; à zéro, l'option gratuite
+ * est prise d'office.
+ */
+function alerterEvenement(id: string, sur: string): void {
+  if (jeu.evenementsFaits.includes(id) || jeu.alerteEvt) return;
+  jeu.alerteEvt = { id, sur, debut: horloge.jour, duree: ALERTE_DUREE };
+}
+function ficheDe(id: string): Evenement | undefined {
+  return S01.evenements.find((x) => x.id === id) ?? S01.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id);
+}
+function ouvrirAlerte(): void {
+  const a = jeu.alerteEvt;
+  if (!a) return;
+  jeu.alerteEvt = null;
+  lancerEvenement(a.id, a.sur);
+}
+function majAlerte(): void {
+  const a = jeu.alerteEvt;
+  if (!a || horloge.jour < a.debut + a.duree) return;
+  jeu.alerteEvt = null;
+  const e = ficheDe(a.id);
+  if (!e || jeu.evenementsFaits.includes(a.id)) return;
+  jeu.evenementsFaits.push(a.id);
+  const libre = e.o.findIndex((o) => Object.keys(o[1]).length === 0);
+  appliquerOption(e, libre >= 0 ? libre : e.o.length - 1);
+  toast(tr("Faute de décision, l'événement s'est réglé seul : « {t} ».").replace("{t}", tr(e.t)));
+}
+
+/** Position du losange à l'écran : au-dessus de la citadelle. */
+function posAlerte(): [number, number] {
+  const [x, y] = map.centreEcran(map.citadelle, cam);
+  return [x, y - 58 * Math.min(1.6, Math.max(0.8, cam.zoom))];
+}
+
+/** Le losange : fond sombre, losange rouge, « ! » crème, et le temps restant en trait rouge vif sur la bordure. */
+function dessinerAlerte(g: CanvasRenderingContext2D, t: number): void {
+  const a = jeu.alerteEvt;
+  if (!a) return;
+  const reste = Math.max(0, 1 - (horloge.jour - a.debut) / a.duree);
+  const dernier = (a.debut + a.duree - horloge.jour) <= 1;
+  const [x0, y0] = posAlerte();
+  const v = dernier ? 9 : 3.2;
+  const ang = (6 * Math.PI / 180) * Math.sin(t * v);
+  const y = y0 + 4 * Math.sin(t * v * 0.7);
+  const R = 26;
+  g.save();
+  g.translate(x0, y);
+  g.rotate(ang);
+  const losange = (r: number) => {
+    g.beginPath();
+    g.moveTo(0, -r);
+    g.lineTo(r, 0);
+    g.lineTo(0, r);
+    g.lineTo(-r, 0);
+    g.closePath();
+  };
+  g.shadowColor = "rgba(0,0,0,.55)";
+  g.shadowBlur = 8;
+  losange(R);
+  g.fillStyle = "#281418";
+  g.fill();
+  g.shadowBlur = 0;
+  g.lineWidth = 2;
+  g.strokeStyle = "#16141E";
+  g.stroke();
+  losange(R - 7);
+  g.fillStyle = "#C42E28";
+  g.fill();
+  g.lineWidth = 2;
+  g.strokeStyle = "#6E1416";
+  g.stroke();
+  // temps restant : depuis le haut, dans le sens des aiguilles, sur les 4 côtés
+  const rr = R - 3.2;
+  const pts: [number, number][] = [[0, -rr], [rr, 0], [0, rr], [-rr, 0], [0, -rr]];
+  let L = reste * 4;
+  g.beginPath();
+  g.moveTo(pts[0][0], pts[0][1]);
+  for (let k = 0; k < 4 && L > 0; k++) {
+    const f = Math.min(1, L);
+    const [ax, ay] = pts[k], [bx, by] = pts[k + 1];
+    g.lineTo(ax + (bx - ax) * f, ay + (by - ay) * f);
+    L -= f;
+  }
+  g.lineWidth = 4.5;
+  g.lineCap = "round";
+  g.lineJoin = "round";
+  g.strokeStyle = dernier ? `rgba(240,90,70,${0.6 + 0.4 * Math.abs(Math.sin(t * 9))})` : "#F05A46";
+  g.stroke();
+  g.fillStyle = "#F4ECD6";
+  g.font = "bold 22px Georgia, serif";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText("!", 0, 1);
+  g.restore();
 }
 
 /** Date lisible pour l'en-tête des événements. */
@@ -1004,6 +1119,7 @@ function scenario(): void {
   if (!map.ready || !centreAuDepart || finDePartie || evenement?.ouvert || menu?.ouvert) return;
   const jour = horloge.jour;
   const possede = (id: number) => map.statuts.get(id) === "possede";
+  majAlerte();
   // récit de la mission, une fois au début de la partie
   if (!briefingFait && !jeu.evenementsFaits.length && evenement) {
     briefingFait = true;
@@ -1014,23 +1130,23 @@ function scenario(): void {
   // événements clés : le mois N de la partie (le mois 1 commence à l'arrivée)
   for (const k of S01.evenements_cles) {
     if (jour >= jeu.debutPartie + (k.mois - 1) * 30 + 1 && !jeu.evenementsFaits.includes(k.id)) {
-      return lancerEvenement(k.id, `${tr("Événement")} · ${dateTexte(jour)}`);
+      return alerterEvenement(k.id, `${tr("Événement")} · ${dateTexte(jour)}`);
     }
   }
   for (const s of jeu.suites) {
-    if (jour >= s.jour && !jeu.evenementsFaits.includes(s.id)) return lancerEvenement(s.id, `${tr("Suite")} · ${dateTexte(jour)}`);
+    if (jour >= s.jour && !jeu.evenementsFaits.includes(s.id)) return alerterEvenement(s.id, `${tr("Suite")} · ${dateTexte(jour)}`);
   }
   // événements d'influence : une fois par mois, chaque faction critique peut en déclencher un (fil événements)
   const moisJ = Math.floor(jour / 30);
   if (moisInfluence < 0) moisInfluence = moisJ;
-  if (moisJ !== moisInfluence) {
+  if (moisJ !== moisInfluence && !jeu.alerteEvt) {
     moisInfluence = moisJ;
     const FAC: ["a" | "m" | "c", "aristocrates" | "miliciens" | "clerge"][] = [["a", "aristocrates"], ["m", "miliciens"], ["c", "clerge"]];
     for (const [c, f] of FAC) {
       const niv = niveauInfluence(jeu.influence[f]);
       if (niv === null || Math.random() >= CHANCE_NIVEAU[niv]) continue;
       const libres = EV_INFLUENCE.filter((e) => e.fac === c && e.niv === niv && !jeu.evenementsFaits.includes(e.id));
-      if (libres.length) return lancerEvenement(libres[Math.floor(Math.random() * libres.length)].id, `${tr("Événement")} · ${dateTexte(jour)}`);
+      if (libres.length) return alerterEvenement(libres[Math.floor(Math.random() * libres.length)].id, `${tr("Événement")} · ${dateTexte(jour)}`);
     }
   }
   // éléments de la carte : explorer la case, ou que la frontière la touche
