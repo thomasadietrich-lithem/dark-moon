@@ -917,6 +917,14 @@ export class AnimatedMap {
     }
     // brouillard (vivant sur les cases voisines, recul à la découverte), puis les frontières des voisines
     this.fx.draw(g, this.fog.layer, t, dt, fx, fy, this.options.brouillardVivant);
+    // mouvement très doux à l'intérieur du brouillard (Thomas, 2026-12-17) : deux copies qui dérivent lentement
+    if (this.options.brouillardVivant) {
+      g.globalAlpha = 0.2;
+      g.drawImage(this.fog.layer, fx + 6 * Math.sin(t * 0.11), fy + 4 * Math.cos(t * 0.083));
+      g.globalAlpha = 0.16;
+      g.drawImage(this.fog.layer, fx - 5 * Math.sin(t * 0.071 + 1.3), fy + 5 * Math.sin(t * 0.097 + 0.4));
+      g.globalAlpha = 1;
+    }
     g.drawImage(this.fx.lines, fx, fy);
     // au-delà de la carte : la texture des nuages en miroir, calée comme le brouillard, par-dessus tout ce qui dépasse
     // (plus de bord rectangulaire visible, même quand les calques glissent ou qu'on regarde hors du cadre)

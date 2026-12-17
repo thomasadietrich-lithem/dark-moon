@@ -41,7 +41,7 @@ export class WidgetObjectif {
       .objg .jg div{height:100%;background:linear-gradient(90deg,#c9983e,#ffe09a)}
       .objg .it.fait .jg div{background:#8fd06a}
       .objg p{margin:0;font-size:13px;opacity:.75;text-align:center}
-      .objan{position:fixed;z-index:18;left:0;top:0;box-sizing:border-box;width:300px;height:68px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:6px 12px;background:rgba(14,12,24,.9);border:1px solid rgba(255,214,120,.6);border-radius:8px;font-family:Georgia,serif;color:#f2ecdc;transform-origin:0 0;pointer-events:none;box-shadow:0 0 40px rgba(255,214,120,.25)}
+      .objan{position:fixed;z-index:40;left:0;top:0;box-sizing:border-box;width:300px;height:68px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:6px 12px;background:rgba(14,12,24,.9);border:1px solid rgba(255,214,120,.6);border-radius:8px;font-family:Georgia,serif;color:#f2ecdc;transform-origin:0 0;pointer-events:none;box-shadow:0 0 40px rgba(255,214,120,.25)}
       .objan small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#ffe09a}
       .objan b{font-weight:normal;font-size:15px;white-space:nowrap}`;
     document.head.appendChild(css);
@@ -127,6 +127,8 @@ export class WidgetObjectif {
    * Nouvel objectif (Thomas, 2026-12-16) : il apparaît en grand au centre de la carte, puis glisse vers sa place en
    * bas à gauche.
    */
+  /** Annonce en train de jouer : si un menu s'ouvre par-dessus, on l'arrête et on la rejoue après. */
+  private enCours: { el: HTMLElement; anim: Animation; titre: string; texte: string } | null = null;
   private annoncer(titre: string, texte: string): void {
     const a = document.createElement("div");
     a.className = "objan";
@@ -158,7 +160,9 @@ export class WidgetObjectif {
       { duration: 3200, fill: "forwards" },
     );
     this.root.style.visibility = "hidden";
+    this.enCours = { el: a, anim, titre, texte };
     anim.onfinish = () => {
+      this.enCours = null;
       a.remove();
       this.root.style.visibility = "";
       this.root.animate([{ boxShadow: "0 0 24px rgba(255,214,120,.8)" }, { boxShadow: "0 0 0 rgba(255,214,120,0)" }], { duration: 700 });
@@ -184,6 +188,15 @@ export class WidgetObjectif {
   private attente: { titre: string; texte: string; libre: number } | null = null;
 
   maj(e: EtatObjectif, index: number): void {
+    if (this.enCours && this.bloque()) {
+      const c = this.enCours;
+      this.enCours = null;
+      c.anim.onfinish = null;
+      c.anim.cancel();
+      c.el.remove();
+      this.root.style.visibility = "";
+      this.attente = { titre: c.titre, texte: c.texte, libre: performance.now() / 1000 + 0.7 };
+    }
     if (this.attente) {
       const t = performance.now() / 1000;
       if (this.bloque()) this.attente.libre = t + 0.7;

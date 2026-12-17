@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 0.0.34 — 2026-12-17
+
+- Fin de partie : 1 à 5 étoiles (argent sous 3, or à partir de 3), selon la Peur (−1 par palier 30/50/70) et le temps (−1 par demi-année après 18 mois).
+- Citadelle : murs 250 (+60 par niveau de citadelle, +25 par Maisons), coups des assiégeants ×0,3, flèches toutes les 0,5 jour depuis trois tours.
+- Toute case colonisée résiste à un siège : défense 30 + 40 par niveau de bâtiment, à abattre avant toute corruption ; jauge de murs sur la case ; elle se relève de 2 par jour.
+- Escouade au repos sur une case : ramasse 0,25 de sa ressource par jour (« +1 » qui monte).
+- Prospection environ trois fois moins chère (12 à 24 or).
+- Scénario 1 : seulement des squelettes (plus de loups, de brigands ni d'engeance).
+- Brouillard qui bouge très doucement ; bannière rougeoyante au-dessus des bandes cachées dans la brume.
+- Annonce d'objectif : attend que tous les menus soient fermés ; si un menu s'ouvre pendant l'annonce, elle s'arrête et rejoue ensuite.
+- Atelier : 18 nouveaux pictos Peur (araignée, crâne, Cri).
+
 ## 0.0.33 — 2026-12-17
 
 - Impôts à 3 crans dans le panneau d'influence : Léger / Normal / Lourd = 1, 2 ou 3 or par tranche de 5 habitants et par mois. Normal : Aristocrates +1 et Peur +1 par mois ; Lourd : +2,5 et +2,5 (chiffres d'exemple).

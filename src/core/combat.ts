@@ -117,6 +117,8 @@ export class Bataille {
   pasJours = 0;
   /** Niveau de corruption des cases (0 à 100) ; 100 = case corrompue. */
   corruption: Record<number, number> = {};
+  /** Défense restante des cases colonisées assiégées (absente = pleine). */
+  defenses: Record<number, number> = {};
   /** Cases qui viennent d'atteindre 100 (à retirer au joueur). */
   tombees: number[] = [];
 
@@ -170,7 +172,7 @@ export class Bataille {
     jour: number,
     allies: UniteAlliee[],
     rang: number,
-    carte: { voisins(id: number): number[]; possede(id: number): boolean; distance(a: number, b: number): number; citadelle: number; remparts?: number },
+    carte: { voisins(id: number): number[]; possede(id: number): boolean; distance(a: number, b: number): number; citadelle: number; remparts?: number; defenseMax?: (id: number) => number },
   ): number[] {
     const rng = this.rng();
     const morts: number[] = [];
@@ -247,10 +249,27 @@ export class Bataille {
       sous.add(b.tuile);
       const avant = this.corruption[b.tuile] ?? 0;
       if (avant >= 100) continue;
+      // case colonisée : la bande doit d'abord abattre sa défense avant de corrompre
+      if (carte.possede(b.tuile) && carte.defenseMax) {
+        const d = this.defenses[b.tuile] ?? carte.defenseMax(b.tuile);
+        if (d > 0) {
+          this.defenses[b.tuile] = Math.max(0, d - STATS_FAMILLE[b.famille].degats * MEMBRES_CRANES[b.cranes] * 0.3 * dj);
+          continue;
+        }
+      }
       const ralenti = carte.possede(b.tuile) ? (carte.remparts ?? 1) : 1;
       const apres = Math.min(100, avant + cor.parJour * dj * ralenti);
       this.corruption[b.tuile] = apres;
       if (apres >= 100) this.tombees.push(b.tuile);
+    }
+    // défenses des cases : se relèvent doucement quand aucune bande ne les assiège
+    for (const k of Object.keys(this.defenses)) {
+      const id = Number(k);
+      if (sous.has(id) || this.bandes.some((b) => b.tuile === id && b.vers === undefined)) continue;
+      const m = carte.defenseMax?.(id) ?? 0;
+      const n = this.defenses[id] + 2 * dj;
+      if (n >= m || !carte.possede(id)) delete this.defenses[id];
+      else this.defenses[id] = n;
     }
     for (const k of Object.keys(this.corruption)) {
       const id = Number(k);
@@ -384,7 +403,7 @@ export class Bataille {
   /**
    * Siège (Thomas, 2026-12-16 : « la citadelle doit pouvoir être assiégée ») : les bandes arrivées sur la case de la
    * citadelle sans escouade pour les combattre l'entourent ; la garnison tire des flèches (dé caché) sur l'une
-   * d'elles toutes les 0,8 jour. `degatsJour` grandit avec les Maisons. Rend les bandes tuées.
+   * d'elles toutes les 0,5 jour. `degatsJour` grandit avec les Maisons. Rend les bandes tuées.
    */
   private tirCitadelle = 0;
   siege(jour: number, citadelle: number, degatsJour: number): Bande[] {
@@ -394,11 +413,11 @@ export class Bataille {
       return [];
     }
     this.tirCitadelle += this.pasJours;
-    while (this.tirCitadelle >= 0.8) {
-      this.tirCitadelle -= 0.8;
+    while (this.tirCitadelle >= 0.5) {
+      this.tirCitadelle -= 0.5;
       const b = A[Math.floor(this.hasard() * A.length) % A.length];
       const de = 1 + Math.floor(this.hasard() * 6);
-      const d = Math.max(1, Math.round(degatsJour * 0.8 * (de / 3.5)));
+      const d = Math.max(1, Math.round(degatsJour * 0.5 * (de / 3.5)));
       b.pv -= d;
       this.coups.push({ tuile: citadelle, camp: "ennemi", degats: d, six: de === 6, jour, bande: b.id });
     }

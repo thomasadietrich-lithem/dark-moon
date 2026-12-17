@@ -4,6 +4,7 @@
  * publique, le ruban d'outils de l'atelier.
  * Format paysage, canevas plafonné à une densité de 2 (leçon de Cave Roller, socle §6).
  */
+import { picto } from "./render/pictos";
 import { rafraichirPrix } from "./ui/prixvivants";
 import type { Statut } from "./data/carte";
 import { CHANCE_NIVEAU, EV_INFLUENCE, niveauInfluence } from "./data/scenarios/influence";
@@ -21,6 +22,7 @@ import { MenuCirculaire, type Choix } from "./ui/radial";
 import { WidgetFactions } from "./ui/factions";
 import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu } from "./core/jeu";
+import { etoilesFin } from "./core/jeu";
 import { FenetreEvenement } from "./ui/evenement";
 import { S01, type ElementCarte } from "./data/scenarios/s01";
 import { OBJECTIFS, type EtatObjectif } from "./data/objectifs";
@@ -70,6 +72,11 @@ const ambiance = new Ambiance();
 
 /** Appui en mode jeu (et dans la version publique) : on explore une case voisine, on sélectionne une case visible. */
 /** Picto d'un chantier (sur sa jauge). */
+/** Escouade au repos : ressource ramassée par jour (chiffre d'exemple, environ 7 par mois). */
+const RECOLTE_JOUR = 0.25;
+/** « +1 » qui flottent au-dessus des escouades qui ramassent. */
+const recoltes: { tuile: number; id: number; stock: Stock; t: number }[] = [];
+
 function pictoChantier(id: number): string {
   const c = jeu.chantierSur(id);
   if (!c) return "boussole";
@@ -461,7 +468,7 @@ function draw(): void {
       if (jeu.objectif >= OBJECTIFS.length && !jeu.victoire && !finDePartie) {
         jeu.victoire = true;
         finDePartie = true;
-        menu?.ouvrirVictoire(horloge.jour);
+        menu?.ouvrirVictoire(horloge.jour, etoilesFin(horloge.jour - jeu.debutPartie, jeu.peur));
       }
       ressources.maj();
       // morts de faim : animation sur la population
@@ -525,6 +532,11 @@ function etatEco(): EtatEco {
 }
 
 /** La citadelle est posée dès le début de la partie (niveau 1, elle rapporte de l'or). */
+/** Défense d'une case colonisée selon le niveau de son bâtiment (chiffres d'exemple ; la citadelle a ses murs, bien plus forts). */
+function defenseCase(niveau: number): number {
+  return 30 + 40 * niveau;
+}
+
 // ---------------------------------------------------------------- combat (fil troupes, 2026-12-16)
 let dejaPleine = false;
 let moisApparition = -1;
@@ -540,6 +552,8 @@ const graphe = {
   get remparts() {
     return arbre?.acquis.has("remparts1") ? 0.5 : 1;
   },
+  // toute case colonisée résiste à un siège, d'autant plus que son bâtiment est haut (Thomas, 2026-12-17)
+  defenseMax: (id: number) => defenseCase(jeu.batiments.get(id)?.niveau ?? 0),
 };
 
 /** Une case d'où surgit une bande : à 2 ou 3 cases du territoire, de préférence dans la brume. */
@@ -572,17 +586,18 @@ function apparition(famille: Famille): void {
 function combats(): void {
   if (!map.ready || !centreAuDepart) return;
   const B = jeu.bataille;
+  // scénario 1 : seulement des squelettes, plus de loups ni de brigands pour l'instant (Thomas, 2026-12-17)
   // pleine lune : les morts se lèvent (l'engeance de la brume les nuits de lune de sang) ; chaque mois, brigands ou bêtes
   const pleine = map.nuit > 0.5;
   // la première année, on laisse le joueur en paix (Thomas, 2026-12-16) : rien n'apparaît avant l'an 2
   const paix = horloge.jour < 360;
   // corruption v3 : bandes de morts rares, vers les mois 1-2, 3-4 et 9 de chaque année ; l'engeance aux lunes de sang
   const moisAn = Math.floor((((horloge.jour - jeu.debutPartie) % 360) + 360) % 360 / 30);
-  if (pleine && !dejaPleine && !paix && (map.sang || [1, 3, 8].includes(moisAn))) apparition(map.sang ? "engeance" : "morts");
+  if (pleine && !dejaPleine && !paix && (map.sang || [1, 3, 8].includes(moisAn))) apparition("morts");
   dejaPleine = pleine;
   const mois = Math.floor(horloge.jour / 30);
   if (mois !== moisApparition) {
-    if (moisApparition >= 0 && !paix && B.hasard() < 0.45) apparition(B.hasard() < 0.5 ? "brigands" : "betes");
+    if (moisApparition >= 0 && !paix && B.hasard() < 0.3) apparition("morts");
     moisApparition = mois;
   }
   const morts = B.avance(horloge.jour, jeu.escouades, jeu.rangMilitaire, graphe);
@@ -619,11 +634,25 @@ function combats(): void {
   const ass = B.assiegeants(map.citadelle);
   const pvMax = jeu.citadellePvMax();
   if (ass.length) {
-    const coups = ass.reduce((s, b) => s + STATS_FAMILLE[b.famille].degats * MEMBRES_CRANES[b.cranes] * 0.5, 0);
+    const coups = ass.reduce((s, b) => s + STATS_FAMILLE[b.famille].degats * MEMBRES_CRANES[b.cranes] * 0.3, 0);
     jeu.citadellePv = Math.max(0, jeu.citadellePv - coups * dj);
-    B.siege(horloge.jour, map.citadelle, 4 + 2 * (jeu.base.maisons ?? 0) + 3 * ((jeu.base.citadelle ?? 1) - 1));
+    B.siege(horloge.jour, map.citadelle, 6 + 2 * (jeu.base.maisons ?? 0) + 3 * ((jeu.base.citadelle ?? 1) - 1));
   } else {
     jeu.citadellePv = Math.min(pvMax, jeu.citadellePv + 3 * dj);
+  }
+  // escouade au repos sur une case : elle y ramasse doucement la ressource (Thomas, 2026-12-17)
+  for (const e of jeu.escouades) {
+    if (e.vers !== undefined || e.tuile === map.citadelle || B.combats.some((c) => c.tuile === e.tuile)) continue;
+    const r = map.fiches[e.tuile]?.ressource;
+    const stock = r ? (Object.keys(CASES_DE) as Stock[]).find((k) => CASES_DE[k].cases.includes(r)) : undefined;
+    if (!stock || AGE_STOCK[stock] > jeu.age) continue;
+    e.recolte = (e.recolte ?? 0) + RECOLTE_JOUR * dj;
+    if (e.recolte >= 1) {
+      const n = Math.floor(e.recolte);
+      e.recolte -= n;
+      jeu.stocks[stock] = Math.min(jeu.capacite(stock), jeu.stocks[stock] + n);
+      recoltes.push({ tuile: e.tuile, id: e.id, stock, t: performance.now() / 1000 });
+    }
   }
   // défaites : citadelle tombée, Peur pleine, plus un habitant (Thomas, 2026-12-16)
   const faction = (["aristocrates", "miliciens", "clerge"] as const).find((f) => jeu.influence[f] >= 100);
@@ -852,10 +881,75 @@ function etatObjectifs(): EtatObjectif {
 let habitantsAlpha = 1;
 
 /** Bandes, mêlées, chiffres de dégâts et fins de combat (coordonnées de carte). */
+/** Bannière d'une bande cachée qui dépasse du brouillard, avec une lueur rouge qui pulse (Thomas, 2026-12-17). */
+function banniereEnnemie(g: CanvasRenderingContext2D, x: number, y: number, t: number, id: number, px: number): void {
+  const k = Math.max(1, px * 0.8);
+  const bx = x + 6 * k, top = y - 58 * k, bas = y - 6 * k;
+  const p = 0.5 + 0.5 * Math.sin(t * 2.1 + id);
+  g.save();
+  const r = (26 + 8 * p) * k;
+  const lu = g.createRadialGradient(bx + 8 * k, top + 10 * k, 0, bx + 8 * k, top + 10 * k, r);
+  lu.addColorStop(0, `rgba(255,70,40,${(0.45 + 0.25 * p).toFixed(3)})`);
+  lu.addColorStop(1, "rgba(255,40,20,0)");
+  g.fillStyle = lu;
+  g.fillRect(bx + 8 * k - r, top + 10 * k - r, 2 * r, 2 * r);
+  g.strokeStyle = "rgba(20,14,16,.95)";
+  g.lineWidth = 1.8 * k;
+  g.beginPath();
+  g.moveTo(bx, bas);
+  g.lineTo(bx, top);
+  g.stroke();
+  // étendard en lambeaux qui ondule
+  const o = Math.sin(t * 3 + id) * 2 * k;
+  g.beginPath();
+  g.moveTo(bx, top + 1 * k);
+  g.quadraticCurveTo(bx + 9 * k, top - 1 * k + o, bx + 18 * k, top + 2 * k + o);
+  g.lineTo(bx + 15 * k, top + 8 * k + o * 0.6);
+  g.lineTo(bx + 18 * k, top + 14 * k + o);
+  g.quadraticCurveTo(bx + 9 * k, top + 15 * k + o, bx, top + 18 * k);
+  g.closePath();
+  g.fillStyle = `rgb(${Math.round(120 + 40 * p)},18,22)`;
+  g.fill();
+  g.lineWidth = 1 * k;
+  g.strokeStyle = "rgba(255,120,90,.6)";
+  g.stroke();
+  // crâne pâle sur l'étendard
+  g.fillStyle = "rgba(236,220,200,.85)";
+  g.beginPath();
+  g.arc(bx + 8 * k, top + 8 * k + o * 0.5, 2.6 * k, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
+}
+
 function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, couche: "sol" | "brume"): void {
   const B = jeu.bataille;
   const jour = horloge.jour;
   const vu = (id: number) => !map.hidden.has(id);
+  // récolte des escouades au repos : un petit « +1 » et le picto de la ressource qui montent doucement
+  if (couche === "brume" && recoltes.length) {
+    const now = performance.now() / 1000;
+    for (let i = recoltes.length - 1; i >= 0; i--) if (now - recoltes[i].t > 2.2) recoltes.splice(i, 1);
+    const pos = positions();
+    for (const r of recoltes) {
+      const p = pos.get(r.id);
+      if (!p) continue;
+      const a = (now - r.t) / 2.2;
+      const y = p.y - 34 - 16 * a;
+      const al = a < 0.15 ? a / 0.15 : 1 - Math.max(0, (a - 0.6) / 0.4);
+      picto(g, PICTO_STOCK[r.stock], p.x - 7 * px, y, 9 * px, 0.9 * al);
+      g.save();
+      g.globalAlpha = al;
+      g.font = `${Math.round(11 * px)}px Georgia, serif`;
+      g.textAlign = "left";
+      g.textBaseline = "middle";
+      g.lineWidth = 3 * px;
+      g.strokeStyle = "rgba(10,8,16,.85)";
+      g.strokeText("+1", p.x + 3 * px, y);
+      g.fillStyle = "#cfe8a8";
+      g.fillText("+1", p.x + 3 * px, y);
+      g.restore();
+    }
+  }
   const centre = (id: number): [number, number] => map.terreProche(map.fiches[id].x, map.fiches[id].y + 6, id);
   // cases qui se battent : poussière et fumée (et le feu d'un siège sur la citadelle)
   const assieges = B.assiegeants(map.citadelle);
@@ -946,6 +1040,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       g.filter = "brightness(0.12) blur(0.6px)";
       dessinerBande(g, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined, d.dir);
       g.restore();
+      banniereEnnemie(g, d.x, d.y, t, d.b.id, px);
     }
     return;
   }
@@ -980,12 +1075,36 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     g.fill();
     g.restore();
   }
+  // défense des cases colonisées assiégées : petite jauge de murs
+  for (const [k, v] of Object.entries(B.defenses)) {
+    const id = Number(k);
+    if (!vu(id)) continue;
+    const m = defenseCase(jeu.batiments.get(id)?.niveau ?? 0);
+    const [x, y] = centre(id);
+    const w = 40 * px, h = 5 * px, x0 = x - w / 2, y0 = y - 40 - 10 * px;
+    g.save();
+    g.fillStyle = "rgba(16,12,22,.88)";
+    g.strokeStyle = "rgba(222,184,92,.9)";
+    g.lineWidth = 1 * px;
+    g.beginPath();
+    g.roundRect(x0 - 1.4 * px, y0 - 1.4 * px, w + 2.8 * px, h + 2.8 * px, h);
+    g.fill();
+    g.stroke();
+    const f = Math.max(0, Math.min(1, v / m));
+    g.fillStyle = f < 0.3 ? "#e84842" : f < 0.6 ? "#f0be46" : "#d8d2c4";
+    g.beginPath();
+    g.roundRect(x0, y0, Math.max(h, w * f), h, h / 2);
+    g.fill();
+    g.restore();
+  }
   for (const k of B.coups) {
     if (k.bande === undefined || jour < k.jour) continue;
     const age = (jour - k.jour) / 0.5;
     const cible = positionsBandes.get(k.bande);
     if (!cible) continue;
-    if (age < 1) fleche(g, cxC, cyC - 30, cible[0], cible[1] - 8, age);
+    // les flèches partent de trois tours, pas d'un seul point
+    const tour = Math.floor(k.jour * 7.3) % 3, ox = [-22, 0, 22][tour], oy = [-20, -34, -20][tour];
+    if (age < 1) fleche(g, cxC + ox, cyC + oy, cible[0], cible[1] - 8, age);
     else if (jour - k.jour < 1.6) chiffre(g, cible[0], cible[1] - 46, k.degats, k.six, (jour - k.jour - 0.5) / 1.1, px);
   }
   const rang = jeu.rangMilitaire;
@@ -1109,7 +1228,11 @@ function startMap(): void {
   factions.impots = { cran: () => jeu.impot, changer: (n) => { jeu.impot = n; }, or: (n) => Math.floor((jeu.stocks.population / 5) * IMPOTS[n].or) };
   ressources = new BarreRessources(horloge, etatEco);
   objectif = new WidgetObjectif();
-  objectif.bloque = () => !!evenement?.ouvert || !!menu?.ouvert;
+  // l'annonce attend que tous les panneaux soient fermés, pas seulement les événements (Thomas, 2026-12-17)
+  objectif.bloque = () =>
+    !!evenement?.ouvert || !!menu?.ouvert || !!radial?.ouvert ||
+    [".evt", ".mnu", ".prm", ".facg", ".arb", ".eco", ".grand", ".objg"].some((q) =>
+      Array.from(document.querySelectorAll<HTMLElement>(q)).some((el) => getComputedStyle(el).display !== "none"));
   map.dessinerTroupes = dessinerTroupes;
   alerte = new AlerteFamine();
   evenement = new FenetreEvenement(() => jeu.stocks);

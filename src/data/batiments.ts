@@ -102,14 +102,15 @@ export const RESSOURCES: Stock[] = ["nourriture", "bois", "argile", "pierre", "f
 
 /**
  * Prospection depuis la citadelle (Thomas, 2026-12-16, remplace la version qui montrait les cases) : on envoie des gens
- * chercher une ressource sans avoir de lieu de production. Ça dépanne, à prix élevé. Chiffres d'exemple.
+ * chercher une ressource sans avoir de lieu de production. Ça dépanne. Chiffres d'exemple.
  */
 export const EXPEDITION: Record<string, { or: number; gain: number; jours: number }> = {
-  nourriture: { or: 35, gain: 40, jours: 10 },
-  bois: { or: 35, gain: 40, jours: 10 },
-  argile: { or: 45, gain: 30, jours: 12 },
-  pierre: { or: 55, gain: 25, jours: 14 },
-  fer: { or: 70, gain: 20, jours: 16 },
+  // prix divisés par trois environ (Thomas, 2026-12-17 : « ne doit pas coûter aussi cher »)
+  nourriture: { or: 12, gain: 40, jours: 10 },
+  bois: { or: 12, gain: 40, jours: 10 },
+  argile: { or: 15, gain: 30, jours: 12 },
+  pierre: { or: 18, gain: 25, jours: 14 },
+  fer: { or: 24, gain: 20, jours: 16 },
 };
 /** Ce qu'on cherche : une ressource du bandeau, et les cases qui la donnent (Thomas : « on cherche de la nourriture ou du bois »). */
 export const CASES_DE: Record<string, { cases: string[]; age: number }> = {

@@ -16,8 +16,20 @@ export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
 
 export type TypeChantier = "decouverte" | "prise" | "construction" | "escouade";
 /** Une escouade sur la carte : sur sa case, ou en marche de « de » vers « vers » entre deux jours. */
-export interface Escouade { id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number; pv?: number; pvMax?: number; xp?: number }
+export interface Escouade { id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number; pv?: number; pvMax?: number; xp?: number; recolte?: number }
 export interface Chantier { tuile: number; type: TypeChantier; debut: number; duree: number; batiment?: string; niveau?: number }
+
+/**
+ * Étoiles de fin de partie (Thomas, 2026-12-17 : « entre 1 et 5 étoiles, argent à or, en fonction du temps et du niveau
+ * de peur »). Chiffres d'exemple : on part de 5, on perd une étoile par palier de Peur (30, 50, 70) et par demi-année
+ * passée au-delà de la première année et demie. Jamais moins d'une étoile pour une victoire.
+ */
+export function etoilesFin(joursJoues: number, peur: number): number {
+  let n = 5;
+  n -= [30, 50, 70].filter((s) => peur >= s).length;
+  n -= Math.max(0, Math.ceil((joursJoues - 540) / 180));
+  return Math.max(1, Math.min(5, n));
+}
 
 export class Jeu {
   /** Bandes ennemies et combats (fil troupes, 2026-12-16). */
@@ -32,9 +44,10 @@ export class Jeu {
   /** Peur (0 à 100) : elle dépend des événements (Thomas, 2026-12-16), pas du temps qui passe. */
   peur = 8;
   /** Murs de la citadelle : à 0, elle tombe et la partie est perdue (Thomas, 2026-12-16). */
-  citadellePv = 100;
+  // murs bien plus solides (Thomas, 2026-12-17) : tenir un siège le temps de former au moins une escouade
+  citadellePv = 250;
   citadellePvMax(): number {
-    return 100 + 50 * ((this.base.citadelle ?? 1) - 1) + 15 * (this.base.maisons ?? 0);
+    return 250 + 60 * ((this.base.citadelle ?? 1) - 1) + 25 * (this.base.maisons ?? 0);
   }
   chantiers: Chantier[] = [];
   /** Bâtiment et niveau de chaque case possédée qui en a un. */

@@ -41,6 +41,12 @@ const CSS = `
   .prm .def h2{font-size:34px;letter-spacing:.12em;color:#e2483a;text-align:center;margin-top:4px}
   .prm .def.vic h2{color:#ffd678}
   .prm .def .cause{font-size:16px;line-height:1.45;max-width:360px;text-align:center;color:#e8dcc4}
+  .prm .def .etoiles{display:flex;gap:10px;justify-content:center;font-size:44px;line-height:1}
+  .prm .def .etoiles span{color:rgba(242,236,220,.16)}
+  .prm .def .etoiles span.on{opacity:0;transform:scale(.3);animation:etoile .5s cubic-bezier(.2,1.6,.4,1) forwards}
+  .prm .def .etoiles.argent span.on{color:#dfe4ea;text-shadow:0 0 14px rgba(220,230,240,.6)}
+  .prm .def .etoiles.or span.on{color:#ffd678;text-shadow:0 0 16px rgba(255,200,90,.75)}
+  @keyframes etoile{to{opacity:1;transform:scale(1)}}
   .prm .def .tenu{font-size:13px;opacity:.7;text-align:center}
   .prm .camp{width:min(560px,calc(100vw - 40px))}
   .prm .camp .titre{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#ffd678;opacity:.85}
@@ -192,7 +198,7 @@ export class Menu {
    * Écran de défaite (Thomas, 2026-12-16 : « la destruction de la citadelle devient une condition de défaite ») :
    * la cause, la date tenue, puis Recommencer ou Menu principal. Le temps est arrêté.
    */
-  ouvrirDefaite(cause: "citadelle" | "peur" | "population" | "temps" | "faction", jour: number, victoire = false): void {
+  ouvrirDefaite(cause: "citadelle" | "peur" | "population" | "temps" | "faction", jour: number, victoire = false, etoiles = 0): void {
     this.horloge.enPause = true;
     const p = this.prm;
     p.innerHTML = "";
@@ -242,14 +248,30 @@ export class Menu {
         this.pauseAvant = false;
       }),
     );
-    box.append(h2, c, tenu, col);
+    box.append(h2);
+    if (victoire && etoiles > 0) {
+      // 1 à 5 étoiles, d'argent puis d'or ; elles s'allument l'une après l'autre
+      const st = document.createElement("div");
+      st.className = "etoiles " + (etoiles >= 3 ? "or" : "argent");
+      for (let i = 0; i < 5; i++) {
+        const e = document.createElement("span");
+        e.textContent = "★";
+        if (i < etoiles) {
+          e.className = "on";
+          e.style.animationDelay = `${0.35 + i * 0.28}s`;
+        }
+        st.appendChild(e);
+      }
+      box.append(st);
+    }
+    box.append(c, tenu, col);
     p.appendChild(box);
     p.classList.add("on");
   }
 
   /** Victoire de la mission : même écran que la défaite, en or. */
-  ouvrirVictoire(jour: number): void {
-    this.ouvrirDefaite("temps", jour, true);
+  ouvrirVictoire(jour: number, etoiles = 0): void {
+    this.ouvrirDefaite("temps", jour, true, etoiles);
   }
 
   /**

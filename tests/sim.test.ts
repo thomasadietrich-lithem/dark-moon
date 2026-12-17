@@ -153,3 +153,11 @@ test("corruption v3 : seule une bande qui corrompt fait monter la case, une case
   for (let j = 51; j <= 60; j++) B.avance(j, [], 1, carte);
   assert.ok((B.corruption[2] ?? 0) <= 11, "une case du joueur se nettoie de 1 par jour");
 });
+
+test("étoiles de fin : 5 pour une victoire rapide et calme, au moins 1", async () => {
+  const { etoilesFin } = await import("../src/core/jeu");
+  assert.equal(etoilesFin(400, 10), 5);
+  assert.equal(etoilesFin(400, 55), 3);
+  assert.equal(etoilesFin(1000, 90), 1);
+  assert.ok(etoilesFin(700, 35) < 5);
+});
