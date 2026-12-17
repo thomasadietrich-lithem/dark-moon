@@ -7,7 +7,7 @@
  * Affichage seulement : aucune règle de jeu ici. Le hasard passe par Rng (jamais Math.random).
  */
 import { dessinerEscouade } from "./escouades";
-import { dessinerColonne, typeAllie } from "./troupes";
+import { barque, dessinerColonne, typeAllie } from "./troupes";
 import { dessinerBatiments, dessinerChantiers, dessinerLumieres } from "./batiments";
 import { Rng } from "../core/rng";
 import { Fog } from "./brouillard";
@@ -318,13 +318,13 @@ export class AnimatedMap {
    * la brume), puis on le raccorde aux vrais points de départ et d'arrivée. Au plus une nouvelle recherche par image :
    * au-delà, ligne droite le temps d'une image (audit perf du 2026-12-17).
    */
-  chemin(x0: number, y0: number, x1: number, y1: number, a: number, b: number): { pts: [number, number][]; cum: number[] } {
-    const key = `${Math.round(x0)},${Math.round(y0)},${Math.round(x1)},${Math.round(y1)},${a},${b},${this.hidden.size}`;
+  chemin(x0: number, y0: number, x1: number, y1: number, a: number, b: number, bateau = false): { pts: [number, number][]; cum: number[] } {
+    const key = `${Math.round(x0)},${Math.round(y0)},${Math.round(x1)},${Math.round(y1)},${a},${b},${this.hidden.size}${bateau ? ",B" : ""}`;
     const deja = this.chemins.get(key);
     if (deja) return deja;
     // case d'eau (lac) au départ ou à l'arrivée : le chemin de fond part ou arrive au vrai point, sur la bonne rive
     const lacA = this.fiches[a].biome === "lac", lacB = this.fiches[b].biome === "lac";
-    const kc = `${a},${b},${this.hidden.size}${lacA ? `,${Math.round(x0 / 8)},${Math.round(y0 / 8)}` : ""}${lacB ? `,${Math.round(x1 / 8)},${Math.round(y1 / 8)}` : ""}`;
+    const kc = `${a},${b},${this.hidden.size}${bateau ? ",B" : ""}${lacA ? `,${Math.round(x0 / 8)},${Math.round(y0 / 8)}` : ""}${lacB ? `,${Math.round(x1 / 8)},${Math.round(y1 / 8)}` : ""}`;
     let fond = this.cheminsCases.get(kc);
     if (!fond) {
       if (this.budgetChemin <= 0) {
@@ -334,7 +334,7 @@ export class AnimatedMap {
       this.budgetChemin--;
       const fa = this.fiches[a], fb = this.fiches[b];
       const [ax, ay] = lacA ? [x0, y0] : this.terreProche(fa.x, fa.y + 6, a), [bx, by] = lacB ? [x1, y1] : this.terreProche(fb.x, fb.y + 6, b);
-      fond = this.cheminBrut(ax, ay, bx, by, a, b);
+      fond = this.cheminBrut(ax, ay, bx, by, a, b, false, bateau);
       this.cheminsCases.set(kc, fond);
     }
     // raccord : on remplace les bouts du chemin de fond par les vrais points (en sautant les points trop proches)
@@ -349,28 +349,35 @@ export class AnimatedMap {
       for (let i = 1; i < n; i++) if (this.surEau(p[0] + ((q[0] - p[0]) * i) / n, p[1] + ((q[1] - p[1]) * i) / n)) return true;
       return false;
     };
-    if (eauEntre(pts[0], pts[1]) || eauEntre(pts[pts.length - 2], pts[pts.length - 1])) {
+    if (!bateau && (eauEntre(pts[0], pts[1]) || eauEntre(pts[pts.length - 2], pts[pts.length - 1]))) {
       if (this.budgetChemin <= 0) return { pts: [[x0, y0], [x0, y0]], cum: [0, 0] };
       this.budgetChemin--;
       pts = this.cheminBrut(x0, y0, x1, y1, a, b).pts;
       if (pts.length < 2) pts = [[x0, y0], [x1, y1]];
     }
+    // en barque, l'eau compte 2,5 fois : la troupe y avance plus lentement (Thomas, 2026-12-17 20 h 23)
     const cum = [0];
-    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    for (let i = 1; i < pts.length; i++) {
+      const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      const eau = bateau && this.surEau((pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2);
+      cum.push(cum[i - 1] + l * (eau ? 2.5 : 1));
+    }
     const res = { pts, cum };
     if (this.chemins.size > 400) this.chemins.clear();
     this.chemins.set(key, res);
     return res;
   }
 
-  private cheminBrut(x0: number, y0: number, x1: number, y1: number, a: number, b: number, libre = false): { pts: [number, number][]; cum: number[] } {
+  private cheminBrut(x0: number, y0: number, x1: number, y1: number, a: number, b: number, libre = false, bateau = false): { pts: [number, number][]; cum: number[] } {
     const S = 4, GW = Math.ceil(MW / S), GH = Math.ceil(MH / S);
     const G = this.grilleBase();
     const ok = new Uint8Array(GW * GH);
     // jamais à travers une case non explorée (Thomas, 2026-12-17)
     for (let m = 0; m < ok.length; m++) {
       const r = G.rid[m];
-      ok[m] = r && !this.hidden.has(r - 1) && (libre || r === a + 1 || r === b + 1 || G.pont[m]) && G.sec[m] ? 1 : 0;
+      const lac = bateau && r > 0 && this.fiches[r - 1]?.biome === "lac";
+      // barques : nos escouades traversent les lacs explorés, plus lentement ; jamais les rivières
+      ok[m] = r && !this.hidden.has(r - 1) && (libre || r === a + 1 || r === b + 1 || G.pont[m] || lac) && (G.sec[m] || lac) ? (G.sec[m] ? 1 : 3) : 0;
     }
     const h = (gx: number, gy: number) => {
       const v = Math.sin(gx * 0.16 + a * 1.7) * Math.cos(gy * 0.19 + b * 2.3) + 0.6 * Math.sin((gx - gy) * 0.11 + a + b) + 0.4 * Math.cos(gx * 0.31 - gy * 0.07 + b);
@@ -424,7 +431,7 @@ export class AnimatedMap {
           if (mx < 0 || my < 0 || mx >= GW || my >= GH) continue;
           const m = my * GW + mx;
           if (!ok[m]) continue;
-          const d = dist[n] + (dx && dy ? 1.414 : 1) * h(mx, my);
+          const d = dist[n] + (dx && dy ? 1.414 : 1) * h(mx, my) * (ok[m] === 3 ? 2.5 : 1);
           if (d < dist[m]) {
             dist[m] = d;
             prev[m] = n;
@@ -583,8 +590,8 @@ export class AnimatedMap {
 
   /** La case touche-t-elle une case possédée ? */
   toucheTerritoire(id: number): boolean {
-    // un lac est un mur d'eau : on ne s'étend pas au-delà d'une case de lac (Thomas, 2026-12-17)
-    return [...(this.relies[id] ?? [])].some((j) => this.statuts.get(j) === "possede" && this.fiches[j].biome !== "lac");
+    // un lac possédé se traverse en barque : on s'étend sur l'autre rive (Thomas, 2026-12-17 20 h 23, remplace le mur d'eau)
+    return [...(this.relies[id] ?? [])].some((j) => this.statuts.get(j) === "possede");
   }
 
   /** Point d'écran du centre d'une case. */
@@ -711,9 +718,8 @@ export class AnimatedMap {
     if (!this.hidden.has(id)) return false;
     if (this.hidden.size === this.fiches.length) return true;
     // frontière terrestre commune (ou un pont) avec une case déjà explorée, possédée ou non (Thomas, 2026-12-17)
-    // un lac est un mur d'eau (Thomas, 2026-12-17 : « la 44 et la 9 forment un mur d'eau entre la 12 et la 37 ») :
-    // on peut explorer le lac lui-même, mais pas ce qui est de l'autre côté
-    return [...(this.relies[id] ?? [])].some((j) => !this.hidden.has(j) && this.fiches[j].biome !== "lac");
+    // un lac exploré se traverse en barque (Thomas, 2026-12-17 20 h 23) : on explore aussi l'autre rive
+    return [...(this.relies[id] ?? [])].some((j) => !this.hidden.has(j));
   }
 
   private refreshFog(): void {
@@ -1092,7 +1098,13 @@ export class AnimatedMap {
       }
       if (e.colonne) {
         const c = e.colonne;
-        dessinerColonne(g, typeAllie(e.rang), c.hommes, (r) => this.pointRecul(c.ch, c.L, r), t, Math.round(e.decalage * 10), (x, y) => !this.surEau(x, y));
+        // sur un lac : les hommes montent en barques (une pour trois), la file à pied reprend sur la rive
+        const nb = Math.ceil(c.hommes / 3);
+        for (let k = 0; k < nb; k++) {
+          const [bx, by, bdx, bdy] = this.pointRecul(c.ch, c.L, 10 + k * 26);
+          if (this.surEau(bx, by)) barque(g, bx, by, bdx, bdy, t, e.decalage * 10 + k);
+        }
+        dessinerColonne(g, typeAllie(e.rang), c.hommes, (r) => this.pointRecul(c.ch, c.L, r), t, Math.round(e.decalage * 10), (x, y) => !this.surEau(x, y), true, (x, y) => !this.surEau(x, y));
       } else dessinerEscouade(g, e.rang, e.x, e.y, t, e.decalage);
     }
     // brouillard (vivant sur les cases voisines, recul à la découverte), puis les frontières des voisines

@@ -4,7 +4,7 @@
  * Le temps est celui de l'horloge (jours de jeu) : un chantier se termine quand le jour atteint sa fin.
  */
 import { Bataille } from "./combat";
-import { IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
+import { IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
 
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
 export interface Mois { stock: number; prod: number; conso: number; manque: number }
@@ -168,7 +168,17 @@ export class Jeu {
     const c = Object.fromEntries(STOCKS.map((k) => [k, 0])) as Record<Stock, number>;
     c.nourriture = Math.ceil(this.stocks.population * MANGE_PAR_HABITANT);
     c.bois = BOIS_CITADELLE + BOIS_PAR_MAISON * this.base.maisons;
+    const ent = this.entretien();
+    c.or += ent.or ?? 0;
+    c.nourriture += ent.nourriture ?? 0;
     return c;
+  }
+
+  /** Entretien mensuel de toutes les escouades (solde et vivres), selon leur rang. */
+  entretien(): Prix {
+    const u = ENTRETIEN_ESCOUADE[Math.min(2, Math.max(0, this.rangMilitaire))];
+    const n = this.escouades.length;
+    return { or: (u.or ?? 0) * n, nourriture: (u.nourriture ?? 0) * n };
   }
 
   /** Famine : le mois prochain, la nourriture ne suffira pas (stock + production < consommation). */
@@ -189,7 +199,11 @@ export class Jeu {
       mois[k] = { stock: this.stocks[k], prod: prod[k], conso: conso[k], manque };
     }
     // consommation du mois, par poste
-    if (conso.nourriture) this.noter("Repas des habitants", { nourriture: conso.nourriture - mois.nourriture.manque });
+    const ent = this.entretien();
+    if (conso.nourriture) this.noter("Repas des habitants", { nourriture: Math.max(0, conso.nourriture - (ent.nourriture ?? 0) - mois.nourriture.manque) });
+    if (ent.or || ent.nourriture) this.noter("Entretien des escouades", { or: Math.max(0, (ent.or ?? 0) - mois.or.manque), nourriture: ent.nourriture ?? 0 });
+    // solde impayée : la milice gronde
+    if (mois.or.manque > 0 && ent.or) this.influence.miliciens = Math.min(100, this.influence.miliciens + 3);
     const chauffe = conso.bois - mois.bois.manque;
     if (chauffe > 0) {
       const cit = Math.min(chauffe, BOIS_CITADELLE);

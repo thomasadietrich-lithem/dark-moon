@@ -298,17 +298,7 @@ export class ArbreTechno {
     rm.textContent = ROMAIN[t.niveau];
     rd.appendChild(rm);
     b.append(rd, this.prixEl(t.prix, 14));
-    // sous un âge, en transparence : ce qu'il ouvre (cases et escouades)
-    if (t.ligne === "age" && DEBLOQUE_AGE[t.age]?.length) {
-      const d = document.createElement("div");
-      d.className = "deb";
-      for (const x of DEBLOQUE_AGE[t.age]) {
-        const c = icone(x.picto, 20, "couleur", 0.55);
-        c.title = tr(x.nom);
-        d.appendChild(c);
-      }
-      b.appendChild(d);
-    }
+    // ce qu'un âge ouvre n'est plus sous le bouton (frise trop chargée) mais dans la fiche à droite (Thomas, 2026-12-17 20 h 33)
     b.onclick = () => {
       this.choisi = this.choisi === t ? null : t;
       this.render();

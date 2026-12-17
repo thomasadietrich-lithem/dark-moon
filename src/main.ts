@@ -35,7 +35,7 @@ import { ecrire, lire } from "./core/sauvegarde";
 import { Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
 import { chiffre, cranesSous, dessinerBande, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
-import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS } from "./data/batiments";
+import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS, ENTRETIEN_ESCOUADE } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { peintureCase, peintureCitadelle } from "./render/batiments";
 import type { Chantier, Escouade } from "./core/jeu";
@@ -150,11 +150,23 @@ function choixEscouade(id: number): Choix | null {
   return {
     picto: "epees",
     nom: `${tr("Escouade")} ${n + 1} / ${max}`,
-    detail: tr(RANGS[Math.min(2, jeu.rangMilitaire)]),
+    detail: `${tr(RANGS[Math.min(2, jeu.rangMilitaire)])} · ${tr("Entretien : {o} or et {n} vivres par mois").replace("{o}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].or)).replace("{n}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].nourriture))}`,
     duree: DUREE_ESCOUADE,
     prix: PRIX_ESCOUADE,
     valider: () => jeu.lancer({ tuile: id, type: "escouade", debut: horloge.jour, duree: DUREE_ESCOUADE }, PRIX_ESCOUADE),
   };
+}
+
+/** Longueur de marche : la part sur un lac compte 2,5 fois, la barque est lente (Thomas, 2026-12-17 20 h 23). */
+function distanceMarche(x0: number, y0: number, x1: number, y1: number): number {
+  const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(L / 6));
+  let eau = 0;
+  for (let i = 0; i < n; i++) {
+    const x = x0 + ((x1 - x0) * (i + 0.5)) / n, y = y0 + ((y1 - y0) * (i + 0.5)) / n;
+    const r = map.regionAt(x, y);
+    if (r !== null && r !== undefined && map.fiches[r]?.biome === "lac" && map.surEau(x, y)) eau += L / n;
+  }
+  return L + 1.5 * eau;
 }
 
 /** Escouade choisie (on l'a touchée) : la prochaine case touchée devient sa destination. */
@@ -203,7 +215,7 @@ function positions(): Map<number, PosEscouade> {
     // part tout de suite, ralentit à l'arrivée
     const q = 1 - (1 - p) * (1 - p);
     // le long d'un vrai chemin : par les ponts, jamais à travers l'eau
-    const ch = map.chemin(x0, y0, x1, y1, e.tuile, e.vers);
+    const ch = map.chemin(x0, y0, x1, y1, e.tuile, e.vers, true);
     const [x, y] = map.pointSur(ch, q);
     const L = ch.cum[ch.cum.length - 1] * q;
     out.set(e.id, { x, y, vers: [x1, y1], trace: ch.pts.filter((_, i) => ch.cum[i] > L), ch, L });
@@ -434,13 +446,13 @@ function jeuTap(mx: number, my: number): void {
         } else {
           e.ox = p.x; e.oy = p.y;
           poserRive(e, id, p.x, p.y);
-          jeu.envoyer(e.id, id, horloge.jour, Math.hypot(b.x - p.x, b.y - p.y));
+          jeu.envoyer(e.id, id, horloge.jour, distanceMarche(p.x, p.y, b.x, b.y));
         }
       } else {
         const a = map.fiches[e.tuile];
         const q = positions().get(e.id);
         poserRive(e, id, q?.x ?? a.x, q?.y ?? a.y);
-        jeu.envoyer(e.id, id, horloge.jour, Math.hypot(b.x - a.x, b.y - a.y));
+        jeu.envoyer(e.id, id, horloge.jour, distanceMarche(a.x, a.y, b.x, b.y));
       }
     }
     return map.select(null);
@@ -804,7 +816,8 @@ let dejaPleine = false;
 let moisApparition = -1;
 const fantomes = new Map<string, number>();
 const graphe = {
-  voisins: (id: number) => map.voisins(id),
+  // les ennemis ne traversent pas les lacs (Thomas, 2026-12-17 20 h 23 : seuls nos soldats ont des barques)
+  voisins: (id: number) => map.voisins(id).filter((j) => map.fiches[j].biome !== "lac" && map.fiches[id].biome !== "lac"),
   possede: (id: number) => map.statuts.get(id) === "possede",
   distance: (a: number, b: number) => Math.hypot(map.fiches[a].x - map.fiches[b].x, map.fiches[a].y - map.fiches[b].y),
   get citadelle() {

@@ -118,6 +118,8 @@ export const DEPOTS: Record<string, Batiment> = {
 };
 /** Consommation par mois (exemple) : la population mange, les maisons et la citadelle se chauffent au bois. */
 export const MANGE_PAR_HABITANT = 0.25;
+/** Entretien d'une escouade par mois, selon le rang (I, II, III) de la recherche Militaire (Thomas, 2026-12-17 20 h 33). */
+export const ENTRETIEN_ESCOUADE: Prix[] = [{ or: 2, nourriture: 2 }, { or: 4, nourriture: 3 }, { or: 7, nourriture: 4 }];
 export const BOIS_PAR_MAISON = 2;
 export const BOIS_CITADELLE = 2;
 /** Ressources qui ont un stock (pas l'or ni la population). */

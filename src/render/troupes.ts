@@ -139,7 +139,7 @@ export function dessinerBande(g: Ctx, famille: string, cranes: number, x: number
     return { x: x + (px + dx) * U_CARTE, y: y + (py + dy) * U_CARTE, flip: famille === "betes" ? false : marche ? versGauche : hash(graine * 7 + i) < 0.5, rot, i };
   });
   porteur(g, famille, x, y, t + graine);
-  for (const m of items.sort((a, b) => a.y - b.y)) sprite(g, `${famille}_homme0`, m.x, m.y, m.flip, 1, m.rot);
+  for (const m of items.sort((a, b) => Math.round(a.y / 4) - Math.round(b.y / 4))) sprite(g, `${famille}_homme0`, m.x, m.y, m.flip, 1, m.rot);
 }
 
 /**
@@ -150,7 +150,7 @@ export function dessinerBande(g: Ctx, famille: string, cranes: number, x: number
  */
 export function dessinerColonne(
   g: Ctx, type: string, n: number, pos: (recul: number) => [number, number, number, number], t: number, graine: number,
-  terre: (x: number, y: number) => boolean, avecPorteur = true,
+  terre: (x: number, y: number) => boolean, avecPorteur = true, visible?: (x: number, y: number) => boolean,
 ): void {
   const items: { x: number; y: number; flip: boolean; rot: number; nom: string }[] = [];
   const pas = type === "betes" ? 5.5 : 4.6;
@@ -162,14 +162,17 @@ export function dessinerColonne(
     const cote = (hash(graine * 29 + i) - 0.5) * 14;
     let hx = x - (dy / l) * cote, hy = y + (dx / l) * cote * 0.6;
     if (!terre(hx, hy)) [hx, hy] = [x, y];
+    // en barque : l'homme est dans le bateau, pas debout sur l'eau
+    if (visible && !visible(hx, hy)) continue;
     const rot = type === "betes" ? Math.atan2(dy, dx) - ANGLE_LOUP : 0;
     items.push({ x: hx, y: hy + Math.abs(Math.sin(t * 9 + i)) * -0.6, flip: type === "betes" ? false : dx < 0, rot, nom: `${type}_homme0` });
   }
   if (avecPorteur) {
     const [x, y] = pos(0);
-    porteur(g, type, x, y, t + graine);
+    if (!visible || visible(x, y)) porteur(g, type, x, y, t + graine);
   }
-  for (const m of items.sort((a, b) => a.y - b.y)) sprite(g, m.nom, m.x, m.y, m.flip, 1, m.rot);
+  // ordre par paliers de 4 px (tri stable) : deux hommes proches ne se doublent plus en clignotant (Thomas, 2026-12-17 20 h 35)
+  for (const m of items.sort((a, b) => Math.round(a.y / 4) - Math.round(b.y / 4))) sprite(g, m.nom, m.x, m.y, m.flip, 1, m.rot);
 }
 
 /** Crânes de force sous la bande. */
@@ -336,7 +339,7 @@ export function dessinerMelee(g: Ctx, m: Melee, t: number, px: number, fantomes:
   const pE: [number, number] = m.origE && en < 1 ? [m.origE[0] + (bxE - m.origE[0]) * ue, m.origE[1] + (m.y - m.origE[1]) * ue] : [bxE, m.y];
   porteur(g, m.typeA, pA[0], pA[1], t);
   porteur(g, m.typeE, pE[0], pE[1], t + 1.3);
-  for (const it of items.sort((a, b) => a.y - b.y)) sprite(g, it.nom, it.x, it.y, it.flip, it.a, it.rot ?? 0);
+  for (const it of items.sort((a, b) => Math.round(a.y / 4) - Math.round(b.y / 4))) sprite(g, it.nom, it.x, it.y, it.flip, it.a, it.rot ?? 0);
   // jauges : la partie blanche (dégâts récents) rattrape doucement
   const top = (type: string) => (META.images[`${type}_porteur0`]?.ay ?? 60) * K + 6 * px;
   const fa = Math.max(m.pvA, (fantomes.get(`${m.tuile}a`) ?? m.pvA) - 0.012);
@@ -522,6 +525,47 @@ export function habitants(g: Ctx, x: number, y: number, t: number, n: number, al
       g.fillStyle = "#9a7a4a";
       g.fillRect(hx + 0.8, hy - 2.6, 1, 1.2);
     }
+  }
+  g.restore();
+}
+
+/** Barque d'escouade sur un lac (Thomas, 2026-12-17 20 h 23) : coque de bois, trois hommes assis, rames qui battent. */
+export function barque(g: Ctx, x: number, y: number, dx: number, dy: number, t: number, graine: number): void {
+  const a = Math.atan2(dy, dx);
+  g.save();
+  g.translate(x, y + Math.sin(t * 2.2 + graine) * 0.5);
+  g.rotate(a);
+  g.scale(1.4, 1.4);
+  // sillage
+  g.strokeStyle = "rgba(220,235,245,0.35)";
+  g.lineWidth = 0.8;
+  g.beginPath();
+  g.moveTo(-11, -3.5); g.quadraticCurveTo(-18, -5, -24, -7);
+  g.moveTo(-11, 3.5); g.quadraticCurveTo(-18, 5, -24, 7);
+  g.stroke();
+  // coque
+  g.fillStyle = "#5a3a22";
+  g.strokeStyle = "#2a1a10";
+  g.lineWidth = 0.9;
+  g.beginPath();
+  g.moveTo(-10, -3.2); g.lineTo(7, -3.2); g.quadraticCurveTo(12, 0, 7, 3.2); g.lineTo(-10, 3.2); g.closePath();
+  g.fill(); g.stroke();
+  g.fillStyle = "#7a5232";
+  g.fillRect(-9, -2, 15, 4);
+  // rames
+  const r = Math.sin(t * 3.4 + graine) * 0.5;
+  g.strokeStyle = "#3a2616";
+  g.lineWidth = 0.9;
+  g.beginPath();
+  g.moveTo(-1, -3); g.lineTo(-1 - 4 * Math.cos(r), -9);
+  g.moveTo(-1, 3); g.lineTo(-1 - 4 * Math.cos(r), 9);
+  g.stroke();
+  // hommes assis : têtes et épaules bleu nuit
+  for (const hx of [-6, -1, 4]) {
+    g.fillStyle = "#26304a";
+    g.beginPath(); g.ellipse(hx, 0, 1.9, 2.4, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#d9c2a0";
+    g.beginPath(); g.arc(hx + 0.4, 0, 1.1, 0, Math.PI * 2); g.fill();
   }
   g.restore();
 }

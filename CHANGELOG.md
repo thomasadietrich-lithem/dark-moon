@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.63 — 2026-12-17
+- Barques : nos escouades traversent les lacs explorés, 2,5 fois plus lentement ; les ennemis ne les traversent pas. On explore et on revendique aussi l'autre rive (remplace le « mur d'eau »).
+- Entretien des escouades chaque mois selon le rang : I = 2 or + 2 vivres, II = 4 + 3, III = 7 + 4 ; solde impayée = Miliciens +3.
+- Arbre, onglet Société : ce qu'un âge débloque est montré dans la fiche à droite, plus sous le bouton.
+- Soldats qui se croisent : ordre d'affichage stable, plus de clignotement.
+
 ## 0.0.62 — 2026-12-17
 - Illustrations à l'encre des 24 fiches du scénario 1 (validées par Thomas), rouges pour les lunes de sang.
 - Scénario 1 révision 11 et événements d'influence : coûts en briques, pierre et fer à l'échelle des nouvelles réserves.
