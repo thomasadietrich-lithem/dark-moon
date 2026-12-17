@@ -1,0 +1,17 @@
+{
+  "name": "Dark Moon",
+  "short_name": "Dark Moon",
+  "description": "Dark Moon — LTH Studio",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#030206",
+  "theme_color": "#07060b",
+  "icons": [
+    { "src": "icone_192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone_512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone_maskable_512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
