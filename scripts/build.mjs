@@ -49,6 +49,7 @@ if (process.argv.includes("--tests")) {
   });
   const js = result.outputFiles[0].text.replaceAll("</script", "<\\/script");
   // Version publique (--public) : appli installable (pwa/ : manifeste, icônes, copie hors ligne), publiée sur GitHub Pages.
+  const versionPublique = JSON.parse(readFileSync("package.json", "utf8")).version;
   const pwa = process.argv.includes("--public")
     ? `<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone_192.png">
@@ -56,10 +57,24 @@ if (process.argv.includes("--tests")) {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>`
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+// nouvelle version publiée : l'appli installée se recharge d'elle-même à l'ouverture ou au retour (Thomas, 2026-12-17 :
+// « mon app ne retrouve pas la dernière version ») ; une seule tentative par version et par session
+(function () {
+  const V = ${JSON.stringify(versionPublique)};
+  const voir = () => fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => {
+    if (!j || !j.version || j.version === V || sessionStorage.getItem("dm-maj") === j.version) return;
+    sessionStorage.setItem("dm-maj", j.version);
+    location.replace("./?v=" + encodeURIComponent(j.version));
+  }).catch(() => {});
+  addEventListener("load", voir);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") voir(); });
+})();</script>`
     : "";
   const html = readFileSync("scripts/template.html", "utf8").replace("<!--__PWA__-->", () => pwa).replace("/*__BUNDLE__*/", () => js);
   mkdirSync("demo", { recursive: true });
   writeFileSync("demo/index.html", html);
+  // version publiée, lue par l'appli installée pour savoir qu'elle doit se recharger
+  if (process.argv.includes("--public")) writeFileSync("demo/version.json", JSON.stringify({ version: versionPublique }) + "\n");
   console.log(`demo/index.html : ${(html.length / 1024).toFixed(1)} Ko`);
 }
