@@ -170,6 +170,7 @@ function choixEscouade(id: number): Choix | null {
 /** Longueur de marche : la part sur un lac compte 2,5 fois, la barque est lente (Thomas, 2026-12-17 20 h 23). */
 function distanceMarche(x0: number, y0: number, x1: number, y1: number): number {
   const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(L / 6));
+  if (map.gele) return L; // lac gelé : on marche dessus (Thomas, 2026-12-17 22 h 16)
   let eau = 0;
   for (let i = 0; i < n; i++) {
     const x = x0 + ((x1 - x0) * (i + 0.5)) / n, y = y0 + ((y1 - y0) * (i + 0.5)) / n;

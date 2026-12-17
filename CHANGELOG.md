@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.72 — 2026-12-17
+- Barque : une seule grande barque pour toute l'escouade (plus de doublon), l'étendard à la poupe (plus d'ombre d'étendard sur l'eau), sillage en vagues animées.
+- Hiver : les lacs gelés se traversent à pied, sans barque ni lenteur.
+
 ## 0.0.71 — 2026-12-17
 - Fenêtres d'événement : l'action à gauche, coût | factions | Peur à droite sur la même ligne (remplace « coûts dessous »).
 - Téléphone : la gravure reste visible, en colonne étroite (elle était masquée en paysage).
