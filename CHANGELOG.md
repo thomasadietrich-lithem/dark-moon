@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.30 — 2026-12-17
+
+- Boutons vivants : dans les bulles de la carte et l'arbre, prix et boutons se réactivent (ou se grisent) tout seuls quand les réserves changent.
+- Économie : tableau « Où elle part » dans le détail de chaque ressource (chaque mois et sur 12 mois) : repas des habitants, feux de la citadelle et des maisons, constructions, recherches, explorations, revendications, escouades, expéditions, événements, pillages.
+- Scierie nettement moins chère : 10, 25, 50 or (niveaux I à III).
+
 ## 0.0.29 — 2026-12-17
 
 - Fenêtres d'événement : plus de petit symbole devant les choix.

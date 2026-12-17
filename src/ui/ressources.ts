@@ -32,6 +32,10 @@ export interface EtatEco {
   batiments: Record<Stock, { nom: string; niveaux: number[] }[]>;
   /** Mois en cours (0 = janvier), pour nommer les mois du graphique. */
   moisActuel: number;
+  /** Ce qui consomme chaque mois, par poste. */
+  chaqueMois: Record<Stock, { poste: string; v: number }[]>;
+  /** Tout ce qui est sorti sur les 12 derniers mois, par poste. */
+  depenses: Record<Stock, { poste: string; v: number }[]>;
 }
 
 const AGES = ["", "I", "II", "III", "IV", "V"];
@@ -112,6 +116,7 @@ export class BarreRessources {
       .eco table{border-collapse:collapse;font-size:13px}
       .eco td,.eco th{padding:3px 10px;border-bottom:1px solid rgba(242,236,220,.08);text-align:center}
       .eco th{font-weight:normal;opacity:.65}
+      .eco table.dep td:not(:first-child){color:#e9a070}
       .eco td:first-child,.eco th:first-child{text-align:left}
       .eco .leg{display:flex;gap:14px;font-size:12px;opacity:.85;flex-wrap:wrap}
       .eco .tete{display:flex;gap:12px;align-items:center}
@@ -325,9 +330,20 @@ export class BarreRessources {
     const leg = document.createElement("div");
     leg.className = "leg";
     leg.innerHTML = `<span><i style="background:#8fd06a"></i>${tr("Gain du mois")}</span><span><i style="background:#e9a070"></i>${tr("Perte du mois")}</span><span><i style="background:#ff5a46"></i>${tr("Manque")}</span><span><i style="background:#f2d27a"></i>${tr("Stock")}</span>`;
+    // foyers de dépenses (Thomas, 2026-12-17 : « comprendre ce qui consomme »)
+    const postes = new Map<string, { mois: number; an: number }>();
+    for (const x of e.chaqueMois[s] ?? []) postes.set(x.poste, { mois: x.v, an: 0 });
+    for (const x of e.depenses[s] ?? []) postes.set(x.poste, { mois: postes.get(x.poste)?.mois ?? 0, an: x.v });
+    const dep = document.createElement("table");
+    dep.className = "dep";
+    const lignes = [...postes].sort((a, b) => b[1].an + 12 * b[1].mois - (a[1].an + 12 * a[1].mois));
+    dep.innerHTML = `<tr><th>${tr("Où elle part")}</th><th>${tr("Chaque mois")}</th><th>${tr("Sur 12 mois")}</th></tr>` +
+      (lignes.length
+        ? lignes.map(([p, v]) => `<tr><td>${tr(p)}</td><td>${v.mois ? `−${fmt(v.mois)}` : "—"}</td><td>${v.an ? `−${fmt(v.an)}` : "—"}</td></tr>`).join("")
+        : `<tr><td colspan="3">${tr("Rien pour l'instant")}</td></tr>`);
     const bas = document.createElement("div");
     bas.className = "bas";
-    bas.append(t, leg);
+    bas.append(t, dep, leg);
     // le graphique prend toute la place qui reste, mesurée une fois le panneau posé
     const gr = document.createElement("div");
     gr.className = "gr";

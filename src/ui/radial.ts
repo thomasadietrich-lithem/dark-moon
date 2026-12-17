@@ -3,6 +3,7 @@
  * (vers le centre de l'écran : au-dessus, en dessous, à droite ou à gauche de la case). Toucher un choix montre
  * la fiche : illustration du bâtiment, durée, prix (en gris si on n'a pas les moyens), puis Valider.
  */
+import { marquerBouton, marquerPrix } from "./prixvivants";
 import { tr } from "../i18n/i18n";
 import { picto, quandPicto } from "../render/pictos";
 import { NOM_STOCK, PICTO_STOCK, STOCKS, type Prix, type Stock } from "../data/batiments";
@@ -178,6 +179,7 @@ export class MenuCirculaire {
     const b = document.createElement("button");
     b.textContent = c.nom;
     b.disabled = !px.ok || !!c.bloque;
+    marquerBouton(b, c.prix, !!c.bloque);
     b.onclick = () => {
       c.valider();
       this.fermer();
@@ -238,6 +240,7 @@ export class MenuCirculaire {
       ok &&= assez;
       // prix en pictos colorés, sans nom (Thomas, 2026-12-16) ; gris quand la ressource manque, sans barre
       s.className = assez ? "pp" : "pp non";
+      marquerPrix(s, k, v);
       s.title = tr(NOM_STOCK[k]);
       const ic = document.createElement("canvas");
       const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -283,6 +286,7 @@ export class MenuCirculaire {
     const b = document.createElement("button");
     b.textContent = tr("Valider");
     b.disabled = !ok;
+    marquerBouton(b, c.prix, !!c.bloque);
     b.onclick = () => {
       c.valider();
       this.fermer();

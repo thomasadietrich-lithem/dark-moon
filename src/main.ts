@@ -4,6 +4,7 @@
  * publique, le ruban d'outils de l'atelier.
  * Format paysage, canevas plafonné à une densité de 2 (leçon de Cave Roller, socle §6).
  */
+import { rafraichirPrix } from "./ui/prixvivants";
 import type { Statut } from "./data/carte";
 import { CHANCE_NIVEAU, EV_INFLUENCE, niveauInfluence } from "./data/scenarios/influence";
 import { newGame, type Game } from "./core/game";
@@ -34,7 +35,7 @@ import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { peintureCase, peintureCitadelle } from "./render/batiments";
 import type { Escouade } from "./core/jeu";
 import { ACQUIS_DEPART, LIGNE_BATIMENT, niveauLigne } from "./data/technologies";
-import { BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
+import { BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr } from "./i18n/i18n";
 import { MW, MH } from "./ui/camera";
 
@@ -221,7 +222,7 @@ function choixPour(id: number): Choix[] {
         return {
           picto: k, nom: tr(NOM_STOCK[k as Stock]), detail: `${tr("Une expédition rapporte")} ${X.gain}`, duree: X.jours, prix: { or: X.or },
           valider: () => {
-            if (!jeu.payer({ or: X.or })) return;
+            if (!jeu.payer({ or: X.or }, "Expéditions")) return;
             jeu.expeditions.push({ stock: k as Stock, gain: X.gain, debut: horloge.jour, fin: horloge.jour + X.jours });
           },
         };
@@ -319,6 +320,7 @@ let lastT = performance.now() / 1000;
  * avec moins de pixels (jusqu'à 1 pixel par point), puis remonte quand tout redevient fluide.
  */
 let qualite = 0;
+let dernierPrix = 0;
 let moisInfluence = -1;
 let voileRoue = 0;
 let perfT = 0, perfN = 0, perfLent = 0;
@@ -353,6 +355,11 @@ function draw(): void {
   const dt = t - lastT;
   lastT = t;
   suivrePerf(dt);
+  // prix et boutons des menus ouverts : suivent les réserves (Thomas, 2026-12-17)
+  if (t - dernierPrix > 0.25) {
+    dernierPrix = t;
+    rafraichirPrix(jeu.infini ? (Object.fromEntries(STOCKS.map((k) => [k, Infinity])) as Record<Stock, number>) : jeu.stocks);
+  }
   if (phase === "studio") {
     ctx.imageSmoothingEnabled = false;
     const scale = Math.max(1, Math.floor(Math.min(w / 80, h / 64) * 0.6));
@@ -508,7 +515,13 @@ function etatEco(): EtatEco {
   }
   if (jeu.base.maisons) ajoute("population", tr(MAISONS.nom), jeu.base.maisons);
   const capacite = Object.fromEntries(STOCKS.map((k) => [k, jeu.capacite(k)])) as Record<Stock, number>;
-  return { stocks: jeu.stocks, capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: jeu.consommation(), batiments, moisActuel: moisDu(horloge.jour) };
+  // ce qui consomme chaque mois (prévu), puis tout ce qui est sorti sur 12 mois
+  const conso = jeu.consommation();
+  const chaqueMois = Object.fromEntries(STOCKS.map((k) => [k, [] as { poste: string; v: number }[]])) as EtatEco["chaqueMois"];
+  if (conso.nourriture) chaqueMois.nourriture.push({ poste: "Repas des habitants", v: conso.nourriture });
+  chaqueMois.bois.push({ poste: "Feux de la citadelle", v: BOIS_CITADELLE });
+  if (conso.bois > BOIS_CITADELLE) chaqueMois.bois.push({ poste: "Feux des maisons", v: conso.bois - BOIS_CITADELLE });
+  return { stocks: jeu.stocks, capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: conso, batiments, moisActuel: moisDu(horloge.jour), chaqueMois, depenses: jeu.depensesAn() };
 }
 
 /** La citadelle est posée dès le début de la partie (niveau 1, elle rapporte de l'or). */
@@ -597,7 +610,9 @@ function combats(): void {
   }
   const r = B.ravages(horloge.jour, graphe.possede, map.citadelle);
   const dj = B.pasJours;
-  jeu.stocks.nourriture = Math.max(0, jeu.stocks.nourriture - r.nourriture * dj);
+  const pille = Math.min(jeu.stocks.nourriture, r.nourriture * dj);
+  if (pille > 0) jeu.noter("Pillages", { nourriture: pille });
+  jeu.stocks.nourriture -= pille;
   jeu.stocks.population = Math.max(0, jeu.stocks.population - r.population * dj);
   jeu.peur = Math.min(100, jeu.peur + r.peur * dj);
   // siège : les assiégeants frappent les murs, la garnison tire des flèches ; hors siège, les murs se réparent
@@ -641,7 +656,9 @@ function lancerEvenement(id: string, sur: string): void {
     const STOCK: Record<string, Stock> = { or: "or", nou: "nourriture", bois: "bois", pop: "population", pie: "pierre" };
     for (const [k, v] of Object.entries(cout)) {
       const s = STOCK[k] ?? (k as Stock);
-      jeu.stocks[s] = Math.max(0, jeu.stocks[s] - v);
+      const pris = Math.min(jeu.stocks[s], v);
+      jeu.stocks[s] -= pris;
+      if (pris > 0) jeu.noter("Événements", { [s]: pris });
     }
     // une flèche = 3,5 points, × l'année (brief événements, proposé)
     const k = 3.5 * multAnnee(horloge.jour);
@@ -1068,7 +1085,7 @@ function startMap(): void {
   phase = "carte";
   arbre = new ArbreTechno(horloge, {
     stocks: () => (jeu.infini ? (Object.fromEntries(STOCKS.map((k) => [k, 9999])) as Record<Stock, number>) : jeu.stocks),
-    payer: (p) => jeu.payer(p),
+    payer: (p) => jeu.payer(p, "Recherches"),
   });
   // l'arbre règle le jeu : passages d'âge (nombre d'escouades, ressources), rang des escouades (Troupes I à III), moulin
   arbre.quandAcquis = (id) => {

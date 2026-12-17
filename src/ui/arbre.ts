@@ -5,6 +5,7 @@
  * Fenêtre au style des widgets, large (du bord gauche des widgets à la roue crantée), ressources visibles en haut,
  * défilement vertical. Le temps se met en pause pendant la lecture.
  */
+import { marquerBouton, marquerPrix } from "./prixvivants";
 import type { Horloge } from "../core/calendrier";
 import { tr } from "../i18n/i18n";
 import { picto, quandPicto } from "../render/pictos";
@@ -182,6 +183,7 @@ export class ArbreTechno {
       if (!v) continue;
       const s = document.createElement("span");
       if (st[k] < v) s.className = "non";
+      marquerPrix(s, k, v);
       s.title = tr(NOM_STOCK[k]);
       const b = document.createElement("b");
       b.textContent = String(v);
@@ -299,6 +301,7 @@ export class ArbreTechno {
       b.textContent = tr("Rechercher");
       b.disabled = !ok;
       if (!ok) b.style.opacity = "0.45";
+      marquerBouton(b, t.prix, false, true);
       b.onclick = () => {
         if (!this.lien.payer(t.prix)) return;
         this.acquis.add(t.id);

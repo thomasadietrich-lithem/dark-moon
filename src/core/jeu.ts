@@ -128,6 +128,17 @@ export class Jeu {
       this.stocks[k] = Math.min(this.capacite(k), dispo - conso[k] + manque);
       mois[k] = { stock: this.stocks[k], prod: prod[k], conso: conso[k], manque };
     }
+    // consommation du mois, par poste
+    if (conso.nourriture) this.noter("Repas des habitants", { nourriture: conso.nourriture - mois.nourriture.manque });
+    const chauffe = conso.bois - mois.bois.manque;
+    if (chauffe > 0) {
+      const cit = Math.min(chauffe, BOIS_CITADELLE);
+      this.noter("Feux de la citadelle", { bois: cit });
+      if (chauffe - cit > 0) this.noter("Feux des maisons", { bois: chauffe - cit });
+    }
+    this.depensesHist.push(this.depenses);
+    if (this.depensesHist.length > 12) this.depensesHist.shift();
+    this.depenses = {};
     // la faim : un habitant meurt pour 2 rations manquantes ; le froid et la faim font peur
     if (mois.nourriture.manque > 0) {
       bilan.morts = Math.min(this.stocks.population, Math.ceil(mois.nourriture.manque / 2));
@@ -153,11 +164,39 @@ export class Jeu {
     return STOCKS.every((k) => (p[k] ?? 0) <= this.stocks[k]);
   }
 
-  payer(p: Prix): boolean {
+  payer(p: Prix, poste = "Autres dépenses"): boolean {
     if (!this.peutPayer(p)) return false;
     if (this.infini) return true;
     for (const k of STOCKS) this.stocks[k] -= p[k] ?? 0;
+    this.noter(poste, p);
     return true;
+  }
+
+  /**
+   * Foyers de dépenses (Thomas, 2026-12-17 : « comprendre ce qui consomme ») : ce qui sort de chaque ressource, par
+   * poste, mois par mois (12 mois gardés).
+   */
+  depenses: Record<string, Prix> = {};
+  depensesHist: Record<string, Prix>[] = [];
+  noter(poste: string, p: Prix): void {
+    const d = (this.depenses[poste] ??= {});
+    for (const k of STOCKS) if (p[k]) d[k] = (d[k] ?? 0) + p[k]!;
+  }
+  /** Dépenses des 12 derniers mois (mois en cours compris), par ressource puis par poste, du plus gros au plus petit. */
+  depensesAn(): Record<Stock, { poste: string; v: number }[]> {
+    const out = Object.fromEntries(STOCKS.map((k) => [k, [] as { poste: string; v: number }[]])) as Record<Stock, { poste: string; v: number }[]>;
+    for (const m of [...this.depensesHist.slice(-11), this.depenses]) {
+      for (const [poste, p] of Object.entries(m)) {
+        for (const k of STOCKS) {
+          if (!p[k]) continue;
+          const e = out[k].find((x) => x.poste === poste);
+          if (e) e.v += p[k]!;
+          else out[k].push({ poste, v: p[k]! });
+        }
+      }
+    }
+    for (const k of STOCKS) out[k] = out[k].filter((x) => x.v > 0.5).sort((a, b) => b.v - a.v);
+    return out;
   }
 
   chantierSur(tuile: number): Chantier | undefined {
@@ -180,7 +219,8 @@ export class Jeu {
   }
 
   lancer(c: Chantier, prix: Prix): boolean {
-    if (this.chantierSur(c.tuile) || !this.payer(prix)) return false;
+    const POSTE: Record<string, string> = { decouverte: "Explorations", prise: "Revendications", construction: "Constructions", escouade: "Escouades" };
+    if (this.chantierSur(c.tuile) || !this.payer(prix, POSTE[c.type] ?? "Constructions")) return false;
     // file d'attente (Thomas, 2026-12-16) : une exploration achetée pendant une autre démarre quand la précédente finit
     // pareil pour les revendications (Thomas, 2026-12-16 soir) : une seule à la fois, les autres attendent
     if (c.type === "decouverte" || c.type === "prise") c.debut = this.finExplorations(c.debut, c.type);
@@ -197,6 +237,7 @@ export class Jeu {
     if (i < 0) return;
     this.chantiers.splice(i, 1);
     for (const k of STOCKS) if (prix[k]) this.stocks[k] += prix[k]!;
+    this.noter(c.type === "decouverte" ? "Explorations" : "Revendications", Object.fromEntries(STOCKS.filter((k) => prix[k]).map((k) => [k, -prix[k]!])));
     let fin = jour;
     for (const x of this.chantiers.filter((y) => y.type === c.type).sort((a, b) => a.debut - b.debut)) {
       if (x.debut <= jour) fin = Math.max(fin, x.debut + x.duree);

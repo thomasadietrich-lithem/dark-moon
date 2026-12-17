@@ -114,5 +114,6 @@
   "st w",
   "fi w",
   "{0}px {1}px",
-  "bold 9px Georgia, serif"
+  "bold 9px Georgia, serif",
+  "<tr><td colspan=\"3\">{0}</td></tr>"
 ]
