@@ -231,7 +231,7 @@ export class Bandeau {
   place(rx: number, ry: number, rw: number, fs: number, kt = 1): void {
     this.fs = fs;
     this.kt = kt;
-    this.temps.update(fs);
+    this.temps.update(fs, kt !== 1);
     const key = `${rx}|${ry}|${rw}|${fs}|${kt}`;
     if (key === this.last) return;
     this.last = key;

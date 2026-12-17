@@ -4,6 +4,7 @@
  * la fiche : illustration du bâtiment, durée, prix (en gris si on n'a pas les moyens), puis Valider.
  */
 import { marquerBouton, marquerPrix } from "./prixvivants";
+import { TELEPHONE } from "../data/interface";
 import { tr } from "../i18n/i18n";
 import { picto, quandPicto } from "../render/pictos";
 import { NOM_STOCK, PICTO_STOCK, STOCKS, type Prix, type Stock } from "../data/batiments";
@@ -139,7 +140,10 @@ export class MenuCirculaire {
       [Math.PI, sx - rx],
     ];
     const dir = place.reduce((a, b) => (b[1] > a[1] ? b : a))[0];
-    const R = 84;
+    // téléphone (Thomas, 2026-12-17 22 h 12 : « contre-intuitives sur mobile ») : la case vient d'abord au centre de
+    // l'écran, puis la roue s'ouvre un peu plus petite pour tenir en entier, chaque bouton à sa place préférée
+    const k = Math.min(window.innerWidth, window.innerHeight) < TELEPHONE.petitCote ? Math.max(0.75, Math.min(1, rh / 490)) : 1;
+    const R = Math.round(84 * k);
     const pas = 0.95;
     const items: HTMLButtonElement[] = [];
     // roue de sélection translucide qui s'ouvre sous les choix (Thomas, 2026-12-16)
@@ -152,7 +156,7 @@ export class MenuCirculaire {
       requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add("on")));
       return o;
     };
-    roue(R, 66);
+    roue(R, Math.round(66 * k));
     const angles = placerAngles(choix, sx, sy, R, rx, ry, rw, rh) ?? choix.map((_, i) => dir + (i - (choix.length - 1) / 2) * pas);
     choix.forEach((c, i) => {
       const a = angles[i];
@@ -163,7 +167,7 @@ export class MenuCirculaire {
       b.style.top = `${sy + Math.sin(a) * R}px`;
       const n = document.createElement("span");
       n.textContent = c.nom;
-      b.append(dessin(c.picto, 50), n);
+      b.append(dessin(c.picto, Math.round(50 * Math.max(0.88, k))), n);
       b.onclick = () => {
         // retoucher un choix déjà ouvert le referme (deuxième roue ou bulle ; Thomas, 2026-12-16)
         const ouvert = b.classList.contains("sel");
@@ -171,9 +175,9 @@ export class MenuCirculaire {
         items.forEach((x) => x.classList.toggle("sel", !ouvert && x === b));
         if (ouvert) return;
         if (c.sous) {
-          roue(R + 78, 58).classList.add("deux");
+          roue(R + Math.round(78 * k), Math.round(58 * k)).classList.add("deux");
           // deuxième cercle (Thomas, 2026-12-16 : « au clic, ça ouvre une deuxième rangée de bâtiments ») : les dépôts
-          const R2 = R + 78;
+          const R2 = R + Math.round(78 * k);
           const pas2 = Math.min(0.5, 2.4 / Math.max(1, c.sous.length));
           const sousItems: HTMLButtonElement[] = [];
           c.sous.forEach((s, k) => {
@@ -184,20 +188,20 @@ export class MenuCirculaire {
             b2.style.top = `${sy + Math.sin(a2) * R2}px`;
             const n2 = document.createElement("span");
             n2.textContent = s.nom;
-            b2.append(dessin(s.picto, 44), n2);
+            b2.append(dessin(s.picto, Math.round(44 * Math.max(0.88, k))), n2);
             b2.onclick = () => {
               const ouvert2 = b2.classList.contains("sel");
               this.root.querySelectorAll(".fi").forEach((x) => x.remove());
               sousItems.forEach((x) => x.classList.toggle("sel", !ouvert2 && x === b2));
               if (ouvert2) return;
-              this.fiche(s, sx + Math.cos(a2) * (R2 + 64), sy + Math.sin(a2) * (R2 + 64), a2, rx, ry, rw, rh);
+              this.fiche(s, sx + Math.cos(a2) * (R2 + 64 * k), sy + Math.sin(a2) * (R2 + 64 * k), a2, rx, ry, rw, rh);
             };
             sousItems.push(b2);
             this.root.appendChild(b2);
           });
           return;
         }
-        this.fiche(c, sx + Math.cos(a) * (R + 70), sy + Math.sin(a) * (R + 70), a, rx, ry, rw, rh);
+        this.fiche(c, sx + Math.cos(a) * (R + 70 * k), sy + Math.sin(a) * (R + 70 * k), a, rx, ry, rw, rh);
       };
       items.push(b);
       this.root.appendChild(b);
