@@ -650,8 +650,12 @@ function draw(): void {
     }
     // famine : un « ! » et une bulle au-dessus de la citadelle (Thomas, 2026-12-16)
     if (alerte && map.citadelle >= 0) {
+      // alerte secondaire en bleu ; à côté du losange rouge de l'événement critique quand les deux sont là (Thomas, 2026-12-17)
       const [ax, ay] = map.centreEcran(map.citadelle, cam);
-      alerte.maj(jeu.famine(), ax, ay - 34 * Math.min(2, cam.zoom), !menu?.ouvert);
+      if (jeu.alerteEvt) {
+        const [lx, ly] = posAlerte();
+        alerte.maj(jeu.famine(), lx - 52, ly + 14, !menu?.ouvert);
+      } else alerte.maj(jeu.famine(), ax, ay - 34 * Math.min(2, cam.zoom), !menu?.ouvert);
     }
     // annexion : retour à la mécanique précédente (Thomas, 2026-12-16) ; la frontière change d'un coup à la fin
     if (ressources) {
@@ -1039,7 +1043,8 @@ function majAlerte(): void {
 /** Position du losange à l'écran : au-dessus de la citadelle. */
 function posAlerte(): [number, number] {
   const [x, y] = map.centreEcran(map.citadelle, cam);
-  return [x, y - 58 * Math.min(1.6, Math.max(0.8, cam.zoom))];
+  // décalé à droite quand l'alerte de famine (bleue) est à côté
+  return [x + (jeu.famine() ? 22 : 0), y - 58 * Math.min(1.6, Math.max(0.8, cam.zoom))];
 }
 
 /** Le losange : fond sombre, losange rouge, « ! » crème, et le temps restant en trait rouge vif sur la bordure. */

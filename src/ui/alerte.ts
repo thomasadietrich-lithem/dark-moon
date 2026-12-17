@@ -15,10 +15,10 @@ export class AlerteFamine {
     css.textContent = `
       .afam{position:fixed;z-index:8;display:none;flex-direction:column-reverse;align-items:center;gap:6px;text-align:center;transform:translate(-50%,-100%);font-family:Georgia,serif;color:#f2ecdc;cursor:pointer;user-select:none}
       .afam.on{display:flex}
-      .afam i{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:bold;font-size:18px;background:#c0302a;border:2px solid #ffd2c0;box-shadow:0 0 14px rgba(255,80,60,.8);animation:afp 1.1s ease-in-out infinite}
-      @keyframes afp{50%{transform:scale(1.15);box-shadow:0 0 22px rgba(255,80,60,1)}}
-      .afam span{max-width:230px;font-size:13px;line-height:1.3;padding:7px 10px;background:rgba(14,12,24,.9);border:1px solid rgba(255,120,100,.6);border-radius:8px}
-      .afam span b{display:block;font-weight:normal;color:#ff9a86;letter-spacing:.06em;text-transform:uppercase;font-size:11px;margin-bottom:2px}
+      .afam i{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:bold;font-size:18px;background:#2f6fb0;border:2px solid #cfe3ff;box-shadow:0 0 14px rgba(80,150,255,.8);animation:afp 1.1s ease-in-out infinite}
+      @keyframes afp{50%{transform:scale(1.15);box-shadow:0 0 22px rgba(90,160,255,1)}}
+      .afam span{max-width:230px;font-size:13px;line-height:1.3;padding:7px 10px;background:rgba(14,12,24,.9);border:1px solid rgba(120,170,255,.6);border-radius:8px}
+      .afam span b{display:block;font-weight:normal;color:#9cc4ff;letter-spacing:.06em;text-transform:uppercase;font-size:11px;margin-bottom:2px}
       .afam.ferme span{display:none}`;
     document.head.appendChild(css);
     this.root.className = "afam";
