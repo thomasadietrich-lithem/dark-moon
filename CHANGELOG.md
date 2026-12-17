@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.52 — 2026-12-17
+
+- Annonce d'objectif nette au centre : apparition en fondu, pose fixe sans animation pendant la lecture, puis vol vers le widget.
+
 ## 0.0.51 — 2026-12-17
 
 - Annonce d'objectif : c'est le widget lui-même, à l'identique (titre, texte, jauge), agrandi au centre puis posé exactement à sa place en bas à gauche.

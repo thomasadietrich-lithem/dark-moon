@@ -175,25 +175,47 @@ export class WidgetObjectif {
     Object.assign(a.style, { width: `${L}px`, zoom: String(K), visibility: "visible" });
     document.body.appendChild(a);
     // sous zoom, les déplacements sont aussi multipliés par K : on les divise
-    const k0 = 1;
     const x0 = (window.innerWidth / 2 - (L / 2) * K) / K;
     const y0 = (window.innerHeight * 0.42 - 34 * K) / K;
     const k1 = (r.width / L || 1) / K;
     const xr = r.left / K, yr = r.top / K;
-    const centre = `translate(${x0}px,${y0}px) scale(${k0})`;
-    const anim = a.animate(
-      [
-        { transform: `translate(${x0}px,${y0}px) scale(${k0 * 0.6})`, opacity: 0, offset: 0 },
-        { transform: centre, opacity: 1, offset: 0.1 },
-        { transform: centre, opacity: 1, offset: 0.72, easing: "cubic-bezier(.5,0,.3,1)" },
-        { transform: `translate(${xr}px,${yr}px) scale(${k1})`, opacity: 1, offset: 0.98 },
-        { transform: `translate(${xr}px,${yr}px) scale(${k1})`, opacity: 0, offset: 1 },
-      ],
-      { duration: 3200, fill: "forwards" },
-    );
+    // net au centre (Thomas, 2026-12-17 : « elle doit être mieux résolue ») : une animation de transform en cours fait
+    // dessiner la copie en image étirée (floue). Donc : apparition en fondu seul, pose fixe sans aucune animation
+    // pendant la lecture, puis seulement le vol vers le bas à gauche.
+    const centre = `translate(${Math.round(x0 * K) / K}px,${Math.round(y0 * K) / K}px)`;
+    a.style.transform = centre;
+    a.style.opacity = "0";
+    const fin = `translate(${xr}px,${yr}px) scale(${k1})`;
+    const etapes: Array<() => Animation | null> = [
+      () => a.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: "forwards" }),
+      () => {
+        a.style.opacity = "1";
+        return null;
+      },
+      () =>
+        a.animate(
+          [
+            { transform: centre, opacity: 1, offset: 0, easing: "cubic-bezier(.5,0,.3,1)" },
+            { transform: fin, opacity: 1, offset: 0.93 },
+            { transform: fin, opacity: 0, offset: 1 },
+          ],
+          { duration: 900, fill: "forwards" },
+        ),
+    ];
+    const anim = etapes[0]()!;
     this.root.style.visibility = "hidden";
     this.enCours = { el: a, anim, titre, texte };
     anim.onfinish = () => {
+      etapes[1]();
+      // lecture : rien ne bouge, la copie reste nette
+      setTimeout(() => {
+        if (this.enCours?.el !== a) return;
+        const vol = etapes[2]()!;
+        vol.onfinish = arrivee;
+      }, 2000);
+    };
+    const arrivee = (): void => {
+      if (this.enCours?.el !== a) return;
       this.enCours = null;
       a.remove();
       this.root.style.visibility = "";
