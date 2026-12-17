@@ -83,6 +83,7 @@ let objectif: WidgetObjectif | null = null;
 let alerte: AlerteFamine | null = null;
 let dejaSang = false;
 let dejaSansFeu = false;
+let sangEnAttente: { id: string; a: number } | null = null;
 let dernierJour = horloge.jour;
 let centreAuDepart = false;
 const ambiance = new Ambiance();
@@ -489,7 +490,18 @@ function draw(): void {
     map.sang = estLuneDeSang(horloge.jour);
     // la nuit d'une lune de sang fait monter la peur, une fois
     const nuitSang = map.sang && map.nuit > 0.5;
-    if (nuitSang && !dejaSang) jeu.subir("luneDeSang");
+    if (nuitSang && !dejaSang) {
+      jeu.subir("luneDeSang");
+      // événement critique obligatoire (Thomas, 2026-12-17) : la nuit s'installe d'abord, puis il se déclenche ;
+      // chaque lune de sang prend le suivant de la liste, de pire en pire
+      const ev = S01.lunes_sang?.[Math.min(jeu.lunesSang, (S01.lunes_sang?.length ?? 1) - 1)];
+      jeu.lunesSang++;
+      if (ev) sangEnAttente = { id: ev.id, a: performance.now() / 1000 + 2 };
+    }
+    if (sangEnAttente && performance.now() / 1000 >= sangEnAttente.a && !evenement?.ouvert) {
+      lancerEvenement(sangEnAttente.id, tr("Lune de sang"));
+      sangEnAttente = null;
+    }
     dejaSang = nuitSang;
     // bâtiments peints : un groupe par case construite ; la citadelle suit ses deux niveaux (enceintes, maisons)
     const peintures: string[] = [];
@@ -880,7 +892,7 @@ function caseElement(el: ElementCarte): number | null {
 
 /** Lance un événement du scénario : pause, fenêtre, puis coûts, effets et suite de l'option choisie. */
 function lancerEvenement(id: string, sur: string): void {
-  const e = S01.evenements.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id);
+  const e = S01.evenements.find((x) => x.id === id) ?? S01.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id);
   if (!e || jeu.evenementsFaits.includes(id) || !evenement) return;
   jeu.evenementsFaits.push(id);
   const avant = horloge.enPause;

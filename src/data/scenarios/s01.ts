@@ -14,6 +14,8 @@ export interface Scenario {
   /** Widgets animés par objectif (Thomas, 2026-12-17) ; « _fin » = objectif final. */
   widgets?: Record<string, string[]>;
   evenements_cles: { id: string; mois: number }[]; evenements: Evenement[]; carte: ElementCarte[];
+  /** Événement obligatoire de chaque lune de sang, dans l'ordre des lunes, de pire en pire (Thomas, 2026-12-17). */
+  lunes_sang?: Evenement[];
   /** Lieu de l'objectif final, sans picto sur la carte (Thomas, 2026-12-17). */
   lieu_final?: { nom: string; x: number; y: number; note?: string };
   [cle: string]: unknown;
