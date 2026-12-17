@@ -44,12 +44,11 @@ const CSS = `
 .evt .sur{font-family:'IM Fell English SC',Georgia,serif;color:#7a5d3c;font-size:14px;letter-spacing:.06em}
 .evt h1{font-weight:normal;font-size:36px;margin:2px 0 6px;color:#2a1f16;font-style:italic;line-height:1.1}
 .evt p{font-size:19px;line-height:1.5;color:#33271c;margin:6px 0 0}
-.evt .grd{display:grid;grid-template-columns:92px 20px 50px 50px 50px 20px 50px minmax(0,1fr);align-items:center}
-.evt .grd>.nm{grid-column:1/-1;margin:0 0 5px;line-height:1.25}
-.evt .bil.grd>.sep{height:20px}
+.evt .grd{display:grid;grid-template-columns:minmax(0,1fr) 20px 92px 20px 50px 50px 50px 20px 50px;align-items:center}
+.evt .grd>.nm{line-height:1.25}
 .evt .leg{font-family:'IM Fell English SC',Georgia,serif;font-size:13px;color:#8a6c48;padding:0 16px;margin:14px 0 2px}
 .evt .leg .k,.evt .leg .f,.evt .leg .p{text-align:center;border-bottom:1px solid rgba(120,90,60,.45);line-height:1;padding-bottom:1px}
-.evt .leg .k{grid-column:1}.evt .leg .f{grid-column:3/6;margin:0 6px}.evt .leg .p{grid-column:7}
+.evt .leg .k{grid-column:3}.evt .leg .f{grid-column:5/8;margin:0 6px}.evt .leg .p{grid-column:9}
 .evt .bil{box-sizing:border-box;width:100%;padding:8px 16px;margin:0 0 8px;background:#f6eedb;box-shadow:0 2px 3px rgba(70,50,30,.35);border:0;border-left:4px solid #8a6c48;font:inherit;font-size:17.5px;color:#2a1f16;text-align:left;cursor:pointer;transition:background .15s,box-shadow .15s}
 .evt .bil:nth-child(odd){transform:rotate(-.35deg)}.evt .bil:nth-child(even){transform:rotate(.3deg)}
 .evt .bil.free{border-left-color:#9b2a1e;background:#efe2cc}
@@ -75,6 +74,9 @@ const CSS = `
 .evt .let>.x:hover{background:#2c2648}
 .evt .etroit{width:760px;grid-template-columns:1fr}
 .evt .etroit .side{display:none}
+.evt .compact{width:780px;grid-template-columns:150px 1fr;gap:14px;padding:22px 26px 20px 16px}
+.evt .compact .side img{width:170px;height:170px;margin:-8px}
+.evt .compact .side .lunegr{width:60px;height:60px}
 `;
 
 const STOCK_DE: Record<string, string> = { or: "or", nou: "nourriture", bois: "bois", pop: "population", argile: "argile", pierre: "pierre", pie: "pierre", fer: "fer", bri: "argile" };
@@ -170,7 +172,7 @@ export class FenetreEvenement {
       const b = document.createElement("button");
       const cles = Object.keys(cout);
       b.className = `bil grd${cles.length ? "" : " free"}`;
-      // l'action sur toute la largeur, coûts, factions et Peur en dessous (Thomas, 2026-12-17 20 h 53)
+      // l'action à gauche, coût | factions | Peur à droite sur la même ligne (Thomas, 2026-12-17 21 h 59, remplace « dessous »)
       const n = document.createElement("span");
       n.className = "nm";
       n.textContent = tr(nom);
@@ -187,7 +189,7 @@ export class FenetreEvenement {
         sp.append(icone(stock), `${cout[k]}`);
         c.appendChild(sp);
       }
-      b.append(n, c, sep());
+      b.append(n, sep(), c, sep());
       for (const k of ["a", "m", "c"] as const) b.insertAdjacentHTML("beforeend", fx(k, eff));
       b.appendChild(sep());
       b.insertAdjacentHTML("beforeend", fx("p", eff));
@@ -267,9 +269,10 @@ export class FenetreEvenement {
     r.style.paddingBottom = `${bas}px`;
     r.style.boxSizing = "border-box";
     const W = window.innerWidth - droite - 24, H = window.innerHeight - haut - bas;
-    // sans gravure quand la place manque (téléphone en paysage)
-    // sans gravure (Thomas a refusé les premières, 2026-12-17) : pas de colonne vide, la feuille se resserre
-    L.classList.toggle("etroit", W < 760 || H < 470 || !L.querySelector(".side img"));
+    // sans gravure : pas de colonne vide ; petit écran : la gravure reste, en colonne étroite (Thomas, 2026-12-17 21 h 59)
+    const img = !!L.querySelector(".side img");
+    L.classList.toggle("etroit", !img);
+    L.classList.toggle("compact", img && (W < 760 || H < 470));
     L.style.zoom = "1";
     const bw = L.offsetWidth, bh = L.offsetHeight;
     L.style.zoom = String(Math.max(0.4, Math.min(1, W / bw, H / bh)));

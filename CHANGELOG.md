@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.71 — 2026-12-17
+- Fenêtres d'événement : l'action à gauche, coût | factions | Peur à droite sur la même ligne (remplace « coûts dessous »).
+- Téléphone : la gravure reste visible, en colonne étroite (elle était masquée en paysage).
+
 ## 0.0.70 — 2026-12-17
 - Scénario 1 révision 15 : les trois premiers événements servent d'apprentissage (coûts de 2 à 5, un seul petit effet par option) (C92).
 
