@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.73 — 2026-12-17
+- Fusion des PR #3 et #4 (fil interface téléphone) : rechargement automatique de l'appli installée (version.json), temps en deux boutons sur téléphone, feuille d'événement recalculée après polices et image, astuces au bord gauche, roue de construction qui centre la case avant de s'ouvrir.
+
 ## 0.0.72 — 2026-12-17
 - Barque : une seule grande barque pour toute l'escouade (plus de doublon), l'étendard à la poupe (plus d'ombre d'étendard sur l'eau), sillage en vagues animées.
 - Hiver : les lacs gelés se traversent à pied, sans barque ni lenteur.
