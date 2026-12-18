@@ -7,14 +7,14 @@
 
 export type Effet =
   | "ui_clic" | "ui_ouvrir" | "ui_fermer" | "or_depense" | "chantier_lance" | "batiment_termine" | "recherche_acquise"
-  | "case_exploree" | "action_impossible" | "alerte" | "peur_monte" | "peur_descend" | "influence" | "victoire" | "evt_pleine_lune";
+  | "case_exploree" | "action_impossible" | "alerte" | "peur_monte" | "peur_descend" | "influence" | "victoire" | "evt_pleine_lune" | "evt_lune_de_sang";
 
 type Ciel = "jour" | "nuit" | "lune";
 
 const BOUCLES = ["amb_vent", "amb_grillons", "amb_lune", "peur_bourdon", "peur_coeur", "peur_foule", "boucle_combat", "boucle_marche"];
 const PONCTUELS = ["ev_oiseau1", "ev_oiseau2", "ev_oiseau_nuit"];
 const MUSIQUES = ["musique_1", "musique_2"];
-const EFFETS: Effet[] = ["ui_clic", "ui_ouvrir", "ui_fermer", "or_depense", "chantier_lance", "batiment_termine", "recherche_acquise", "case_exploree", "action_impossible", "alerte", "peur_monte", "peur_descend", "influence", "victoire", "evt_pleine_lune"];
+const EFFETS: Effet[] = ["ui_clic", "ui_ouvrir", "ui_fermer", "or_depense", "chantier_lance", "batiment_termine", "recherche_acquise", "case_exploree", "action_impossible", "alerte", "peur_monte", "peur_descend", "influence", "victoire", "evt_pleine_lune", "evt_lune_de_sang"];
 
 /** Hasard propre au son (affichage seulement, jamais la logique du jeu). */
 let graine = 0x2f6b1d;
@@ -47,6 +47,7 @@ export class Son {
   private tampons = new Map<string, AudioBuffer>();
   private boucles = new Map<string, Boucle>();
   private ciel: Ciel | null = null;
+  private sang = false;
   private prochainCri = 0;
   private combat = false;
   private marche = false;
@@ -191,10 +192,13 @@ export class Son {
     const t = ac.currentTime;
     const ciel: Ciel = o.pleineLune || o.sang ? "lune" : o.nuit > 0.5 ? "nuit" : "jour";
     const k = o.actif ? 1 : 0.35;
-    if (ciel !== this.ciel) {
+    // lune de sang : son propre (cœur et bourdon) à la place des corbeaux de la pleine lune (SONS, 2026-12-18)
+    const evtLune: Effet = o.sang ? "evt_lune_de_sang" : "evt_pleine_lune";
+    if (ciel !== this.ciel || o.sang !== this.sang) {
       this.ciel = ciel;
+      this.sang = o.sang;
       this.prochainCri = t + entre(4, 10);
-      if (ciel === "lune") this.jouer("evt_pleine_lune", 0.5);
+      if (ciel === "lune") this.jouer(evtLune, 0.5);
     }
     // ambiances (fondu 2 à 3 s)
     const vent = (ciel === "jour" ? 0.5 : ciel === "nuit" ? 0.5 : 0.6) * k;
@@ -211,7 +215,7 @@ export class Son {
         if (b) this.unCoup(b, this.amb, 0.35, entre(-0.6, 0.6));
         this.prochainCri = t + entre(10, 22);
       } else {
-        const b = this.tampons.get("evt_pleine_lune");
+        const b = this.tampons.get(evtLune);
         if (b) this.unCoup(b, this.amb, 0.5, entre(-0.6, 0.6));
         this.prochainCri = t + entre(14, 28);
       }

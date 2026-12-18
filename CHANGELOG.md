@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.87 (2026-12-18)
+- Nouvelles pastilles de la roue choisies par Thomas : Stockage = entrepôt en pierre et bois (s2), Maisons = hameau de 3 maisons (m1), en couleur.
+- Sons choisis par Thomas : influence (carillon plus doux), pleine lune (deux corbeaux au loin), nouveau son de lune de sang (cœur et bourdon) qui remplace les corbeaux pendant la lune de sang.
+
 ## 0.0.86 (2026-12-18)
 - C144 : roue à plus de six choix : les places se répartissent sur tout le cercle, qui s'élargit ; plus de pastilles ni de noms qui se chevauchent. Cadenas remonté sur la pastille.
 

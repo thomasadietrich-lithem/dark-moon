@@ -182,7 +182,8 @@ export class MenuCirculaire {
       b.style.top = `${sy + Math.sin(a) * R}px`;
       const n = document.createElement("span");
       n.textContent = c.nom;
-      b.append(dessin(c.picto, Math.round(50 * Math.max(0.88, k)), 1, c.style), n);
+      // Stockage et Maisons : pastilles peintes en couleur (Thomas, 2026-12-18 : s2 et m1)
+      b.append(dessin(c.picto, Math.round(50 * Math.max(0.88, k)), 1, c.style ?? (c.picto === "caisse" || c.picto === "maison" ? "couleur" : undefined)), n);
       if (c.age) {
         b.classList.add("verr");
         const g = document.createElement("em");
