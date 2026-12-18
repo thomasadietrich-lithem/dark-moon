@@ -42,7 +42,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 23,
+ "revision": 24,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -50,7 +50,7 @@ export const S01: Scenario = {
   "bois": 30
  },
  "titre": "Les premières terres",
- "recit": "Le duc Enguerrand vous a confié une citadelle, vingt bouches à nourrir et une lettre pour votre prédécesseur, messire Aymeric. Aymeric n'est plus là pour la lire.",
+ "recit": "Le duc Enguerrand vous a confié une citadelle, dix bouches à nourrir et une lettre pour votre prédécesseur, messire Aymeric. Messire Aymeric n'est plus là pour la lire. Il est introuvable.",
  "duree_visee_min": [
   8,
   10
@@ -73,7 +73,7 @@ export const S01: Scenario = {
   },
   {
    "id": "champs1",
-   "texte": "Revendiquer un pré et y bâtir des Champs",
+   "texte": "Revendiquer un pré et y cultiver des Champs",
    "categorie": "eco",
    "difficulte": 1
   },
@@ -91,7 +91,7 @@ export const S01: Scenario = {
   },
   {
    "id": "maisons2",
-   "texte": "Agrandir le camp : Maisons II",
+   "texte": "Construire de nouvelles habitations : Maisons II",
    "categorie": "eco",
    "difficulte": 1
   },
@@ -103,12 +103,12 @@ export const S01: Scenario = {
   },
   {
    "id": "reg6",
-   "texte": "Reprendre 6 régions",
+   "texte": "Revendiquer 6 régions",
    "categorie": "ter",
    "difficulte": 1
   }
  ],
- "objectif_final": "Découvrir la tour de Malbuisson et apprendre ce qu'est devenu Aymeric",
+ "objectif_final": "Découvrir la tour de Malbuisson et apprendre ce qu'est devenu messire Aymeric",
  "evenements_cles": [
   {
    "id": "arrivee",
@@ -138,10 +138,10 @@ export const S01: Scenario = {
     1,
     1
    ],
-   "tx": "La lettre du duc est adressée à messire Aymeric. Son assiette est encore sur la table, le pain n'est pas entamé.",
+   "tx": "La lettre du duc est adressée à messire Aymeric. Son assiette est encore sur la table, le pain n'est pas entamé. La chaise est renversée.",
    "o": [
     [
-     "Lire la lettre aux nobles, au banquet",
+     "Lire publiquement la lettre aux nobles, au banquet",
      {
       "nou": 2
      },
@@ -154,7 +154,7 @@ export const S01: Scenario = {
      }
     ],
     [
-     "La brûler sans l'ouvrir",
+     "La brûler sans l'ouvrir. C'est vous l'autorité dans la région désormais.",
      {},
      {}
     ]
@@ -171,7 +171,7 @@ export const S01: Scenario = {
     1,
     1
    ],
-   "tx": "Dans le coffre d'Aymeric, un carnet de sa main. Les dernières pages ne contiennent que des dates, et un nom : Malbuisson.",
+   "tx": "Dans le coffre de messire Aymeric, un carnet de sa main. Les dernières pages ne contiennent que des dates, et un nom : Malbuisson.",
    "o": [
     [
      "Fouiller la cave aux dates notées",
@@ -203,7 +203,7 @@ export const S01: Scenario = {
     1,
     1
    ],
-   "tx": "Le passeur Thibaut a mené Aymeric sur l'autre rive, de nuit, sans lanterne. Le cheval d'Aymeric attend toujours à l'écurie du gué.",
+   "tx": "Le passeur Thibaut a mené messire Aymeric sur l'autre rive, de nuit, sans lanterne. Son cheval attend toujours à l'écurie du gué.",
    "o": [
     [
      "Payer Thibaut pour vous montrer le gué",
@@ -257,7 +257,7 @@ export const S01: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : revendiquer",
-     "texte": "Une case explorée qui touche vos terres se prend contre de l'or. Vous y bâtissez ensuite le bâtiment de sa ressource."
+     "texte": "Une case explorée qui touche vos terres se revendique contre de l'or."
     }
    ]
   },
@@ -289,13 +289,7 @@ export const S01: Scenario = {
     "res_nou",
     "res_bois"
    ],
-   "astuces": [
-    {
-     "titre": "Nouveau : les réserves",
-     "texte": "À la fin du mois, la citadelle mange et brûle sa part : les pictos qui descendent au-dessus d'elle. Une réserve pleine ne garde rien de plus."
-    }
-   ],
-   "note": "Consommation du mois montrée au-dessus de la citadelle, picto par picto, en descendant (Thomas, 2026-12-18 17 h 07)."
+   "note": "Consommation du mois montrée au-dessus de la citadelle, picto par picto, en descendant (Thomas, 2026-12-18 17 h 07). Astuce retirée par Thomas (2026-12-18) : les pictos de consommation au-dessus de la citadelle suffisent."
   },
   {
    "el": "or_habitants",
@@ -345,7 +339,7 @@ export const S01: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : les affaires",
-     "texte": "Une affaire arrête le temps jusqu'à votre choix. Ce qui est gratuit n'est jamais le meilleur marché."
+     "texte": "Une affaire arrête le temps jusqu'à votre choix."
     }
    ]
   },
@@ -492,7 +486,7 @@ export const S01: Scenario = {
  },
  "standard_note": "Vouvoiement et règles d influence : STANDARD_ECRITURE.md",
  "couts_note": "Mission 1 = apprentissage : coûts de 2 à 4, un gain visible pour l'option payante, rien pour la gratuite. Ni influence ni Peur (Thomas, 2026-12-18).",
- "intrigue": "Fil de la mission 1 : la lettre pour Aymeric, qui n'est plus là (objectif 6) ; son carnet, qui donne le nom de Malbuisson (objectif 7) ; le passeur qui l'a mené vers le nord (début de l'objectif final) ; la tour de Malbuisson (fin).",
+ "intrigue": "Fil de la mission 1 : la lettre pour messire Aymeric, qui n'est plus là (objectif 6) ; son carnet, qui donne le nom de Malbuisson (objectif 7) ; le passeur qui l'a mené vers le nord (début de l'objectif final) ; la tour de Malbuisson (fin).",
  "illustrations_a_faire": [
   "passeur"
  ],

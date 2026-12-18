@@ -342,7 +342,7 @@ function toast(texte: string): void {
     document.body.appendChild(toastEl);
   }
   toastEl.textContent = texte;
-  journal.ajouter("info", texte);
+  // C167 : les simples messages ne vont plus dans les notifications (alertes, objectifs et astuces seulement)
   toastEl.style.opacity = "1";
   const fin = (toastFin = performance.now() + 2600);
   setTimeout(() => {
@@ -937,8 +937,6 @@ function draw(): void {
       if (oc && jeu.objDebut[oc.id] === undefined) {
         jeu.objDebut[oc.id] = horloge.jour;
         journal.ajouter("objectif", `${tr("Objectif")} ${jeu.objectif + 1} / ${OBJECTIFS.length}`, tr(oc.titre));
-        // C165 (Thomas, 2026-12-18) : quand il faut faire des réserves, dire qu'on peut accélérer le temps
-        if (oc.id === "stock30") astuces.ajouterNotions([{ titre: tr("Avance rapide"), texte: tr("Les réserves se remplissent avec le temps. Touchez le bouton de vitesse, sous la pause, pour passer à ×2 puis ×3."), cibles: ["temps"] }]);
       }
       objectif?.maj(eo, jeu.objectif);
       // un objectif à la fois : on voit d'abord sa jauge se remplir (Thomas, 2026-12-17)
@@ -951,7 +949,12 @@ function draw(): void {
       // dévoilement : une notion s'allume (début / fin d'objectif, affaire réglée, saison) ; elle gigote et s'annonce
       for (const r of dev.verifier({ objDebut: jeu.objDebut, objFin: jeu.objFin, evenementsFaits: jeu.evenementsFaits, saison: saisonDu(horloge.jour) })) {
         cibles.pousser(r.cibles ?? [], 10);
-        astuces.ajouterNotions((r.astuces ?? []).map((a) => ({ ...a, cibles: r.cibles ?? [] })));
+        // C165 puis C167 : l'avance rapide est dite dans l'astuce des réserves (une bulle de moins)
+        const vite = r.el === "reserves" && (r.astuces ?? []).length ? " " + tr("Pour aller plus vite, touchez le bouton de vitesse sous la pause : ×2 puis ×3.") : "";
+        const liste = r.el === "reserves" && !(r.astuces ?? []).length
+          ? [{ titre: tr("Avance rapide"), texte: tr("Les réserves se remplissent avec le temps. Touchez le bouton de vitesse, sous la pause, pour passer à ×2 puis ×3.") }]
+          : (r.astuces ?? []).map((a) => ({ ...a, texte: a.texte + vite }));
+        astuces.ajouterNotions(liste.map((a) => ({ ...a, cibles: [...(r.cibles ?? []), ...(r.el === "reserves" ? ["temps"] : [])] })));
         reglerLunes();
       }
       dev.appliquer(dt);

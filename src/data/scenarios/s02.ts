@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 2,
+ "revision": 3,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -181,7 +181,7 @@ export const S02: Scenario = {
     1,
     1
    ],
-   "tx": "Un briquetier de la vallée demande un four et une place au marché. Il dit qu'Aymeric lui avait promis les deux.",
+   "tx": "Un briquetier de la vallée demande un four et une place au marché. Il dit que messire Aymeric lui avait promis les deux.",
    "o": [
     [
      "Acheter un terrain à dame Ysolde",

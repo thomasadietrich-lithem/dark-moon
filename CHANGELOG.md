@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.106
+- Le jeu s'appelle Moon Crown (titre du menu, page, appli installée, crédits). Dépôt, adresse et sauvegardes inchangés.
+- Menu principal : plus de flou derrière les tuiles, il faisait clignoter (C166).
+- Mission 1 : moins de notifications ; les simples messages ne vont plus dans la cloche, l'avance rapide remplace l'astuce des réserves (C167).
+- Scénarios : mission 1 rév. 24, mission 2 rév. 3 (corrections de textes de Thomas, « messire Aymeric »).
+
 ## 0.0.105
 - Notifications : croix centrée dans le bandeau, barre de défilement fine et dorée, objectifs effaçables (C165).
 - Objectif « Remplir vos réserves » : astuce « Avance rapide » qui fait gigoter le bouton de vitesse.

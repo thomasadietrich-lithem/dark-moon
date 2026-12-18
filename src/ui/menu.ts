@@ -154,7 +154,7 @@ const CSS = `
 .m5 .deux{display:flex;gap:8px}.m5 .deux .mis{flex:1}
 .m5 .pied{display:flex;gap:8px;margin-top:2px}
 /* habillage C « encre et liseré or » du menu principal (Thomas, 2026-12-18 17 h 45) */
-.m5.principal .mis:not(.boutique){background:rgba(8,12,30,.55);border:1px solid rgba(255,214,120,.42);box-shadow:none;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.m5.principal .mis:not(.boutique){background:rgba(8,12,30,.55);border:1px solid rgba(255,214,120,.42);box-shadow:none} /* pas de backdrop-filter : il fait clignoter les menus sur tablette (C145, C166) */
 .m5.principal .mis:not(.boutique) .num{background:transparent;border-color:rgba(255,214,120,.55);color:#ffd678}
 .m5 .pied .mis{flex:1;padding:6px 8px;justify-content:center;gap:7px;font-size:13.5px;white-space:nowrap;height:42px}
 .m5 .pied .num{width:30px;height:30px}.m5 .pied .num svg{width:18px;height:18px}
@@ -439,7 +439,7 @@ export class Menu {
     if (e === "menu") {
       const r = this.actions.resume();
       const sous = `${t(r.mode === "libre" ? "Partie libre" : "Campagne")}${r.mode === "campagne" ? ` ${r.mission}` : ""} · ${esc(r.date)}`;
-      return `<div class="gauche"><img class="lunec" alt="" src="${__LUNE_COURONNE__}"><h1>DARK MOON</h1><div class="st">LTH Studio</div></div>
+      return `<div class="gauche"><img class="lunec" alt="" src="${__LUNE_COURONNE__}"><h1>MOON CROWN</h1><div class="st">LTH Studio</div></div>
 <div class="droite">
  ${mis(I.lune, "Continuer", sous, "continuer")}
  ${mis(I.tour, "Nouvelle partie", t("Campagne ou partie libre"), "jouer")}
@@ -493,11 +493,11 @@ ${mis(I.livre, "Crédits", t("équipe, polices, sons et musiques libres"), "cred
 ${mis(I.coeur, "Devenir mécène", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}
 ${mis(I.etoile, "Laisser un avis", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}
 ${mis(I.drapeau, "Partager le jeu", t("envoyer le lien à un ami"), "partager")}
-<div style="text-align:center;font-size:11px;opacity:.55;margin-top:2px">Dark Moon · LTH Studio · ${t("version")} ${esc(__VERSION__)}</div>${retourBas}</div>`;
+<div style="text-align:center;font-size:11px;opacity:.55;margin-top:2px">Moon Crown · LTH Studio · ${t("version")} ${esc(__VERSION__)}</div>${retourBas}</div>`;
     }
     if (e === "credits") {
       return `<div class="liste panel"><div class="kick" style="text-align:center">${t("Crédits")}</div><div class="credits">
-<b>Dark Moon</b> · LTH Studio<br>${t("Conception : Thomas. Code, cartes et textes : Thomas avec Claude.")}<br>
+<b>Moon Crown</b> · LTH Studio<br>${t("Conception : Thomas. Code, cartes et textes : Thomas avec Claude.")}<br>
 ${t("Polices : IM Fell English (Igino Marini) et Cormorant Garamond, licence SIL OFL.")}<br>
 ${t("Illustrations des événements : gravures produites pour le jeu.")}<br>
 ${t("Sons et musiques : bientôt.")}</div>${retourBas}</div>`;
@@ -602,7 +602,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
       partager: () => {
         const url = location.href.split("#")[0];
         const nav = navigator as Navigator & { share?: (d: { title: string; url: string }) => Promise<void> };
-        if (nav.share) nav.share({ title: "Dark Moon", url }).catch(() => undefined);
+        if (nav.share) nav.share({ title: "Moon Crown", url }).catch(() => undefined);
         else navigator.clipboard?.writeText(url).then(() => this.actions.toast(tr("Lien copié."))).catch(() => undefined);
       },
       reprendre: () => this.fermerParametres(),
