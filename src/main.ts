@@ -45,7 +45,7 @@ import { chiffre, cranesSous, dessinerBande, dessinerColonne, etendardHorsBrume,
 import { croixJauge, dessinerJauge } from "./render/jauges";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS, ENTRETIEN_ESCOUADE } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
-import { peintureCase, peintureCitadelle } from "./render/batiments";
+import { centrerGroupe, peintureCase, peintureCitadelle } from "./render/batiments";
 import type { Chantier, Escouade } from "./core/jeu";
 import { ACQUIS_DEPART, LIGNE_BATIMENT, TECHNOS, niveauLigne } from "./data/technologies";
 import { IMPOT_EXCEPTIONNEL, FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, gainExpedition, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
@@ -786,9 +786,11 @@ function draw(): void {
     // tour de Malbuisson peinte à sa place (piste C du fil bâtiments, Thomas, 2026-12-18 : « pousse-la dans la campagne »)
     if (SC.lieu_final) {
       const idT = map.regionAt(SC.lieu_final.x * 0.8, SC.lieu_final.y * 0.8);
+      centrerGroupe("lieu_malbuisson", SC.lieu_final.x * 0.8, SC.lieu_final.y * 0.8);
       if (idT !== null && !map.hidden.has(idT)) peintures.push("lieu_malbuisson");
     }
     map.peintures = peintures;
+    map.pistesDe = map.tuilesPeintes;
     // pleine lune sans bois : les feux de la citadelle s'éteignent, la peur monte, une fois par nuit (Thomas, 2026-12-17)
     const sansFeu = map.nuit > 0.5 && jeu.stocks.bois < 1;
     map.sansFeu = sansFeu && map.citadelle >= 0 ? peintureCitadelle(map.citadelle, jeu.base.citadelle ?? 1, jeu.base.maisons ?? 0) : null;
@@ -983,6 +985,8 @@ function draw(): void {
         const tour = SC.lieu_final ? caseElement({ el: "tour", x: SC.lieu_final.x, y: SC.lieu_final.y } as ElementCarte) : null;
         if (tour !== null && OBJECTIFS[OBJECTIFS.length - 1].id === "final" && !(SC.id in FINAL)) {
           const f = map.fiches[tour];
+          // C176 : la case de la tour se découvre si elle était encore sous la brume
+          if (map.hidden.has(tour)) map.setHidden(tour, false);
           cam.focus(f.x, f.y, 3);
         }
       }

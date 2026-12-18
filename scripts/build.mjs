@@ -31,6 +31,7 @@ if (process.argv.includes("--tests")) {
       __NUAGES_BRUIT__: JSON.stringify(uri("art/export/nuages_bruit.png", "image/png")),
       __FICHES__: readFileSync("art/export/regions.json", "utf8"),
       __PONTS__: readFileSync("art/export/ponts.json", "utf8"),
+      __ROUTES__: readFileSync("art/export/routes.json", "utf8"),
       // menus « Registre du greffier » (choix de Thomas, 2026-12-17) : polices embarquées (OFL, art/polices) et vignette sépia
       // carte des missions de la campagne (refonte des menus, maquettes v5 validées par Thomas le 2026-12-18) : une image
       // par avancement (k missions gagnées), art/menus/carte_camp.py

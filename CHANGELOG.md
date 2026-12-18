@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.116 — 2026-12-18
+- Chaque case bâtie (champs, scierie…) est reliée à la citadelle par une piste de terre, qui suit les routes peintes quand il y en a (C175).
+- La tour de Malbuisson se dessine là où le scénario la place, et sa case se découvre à la victoire si elle était encore sous la brume (C176).
+
 ## 0.0.115 — 2026-12-18
 - Scénario 1 rév. 32 (retouches de Thomas dans l'atelier : 3 options à l'arrivée, le passeur et le vieux pont, astuce des affaires retirée) et événements d'influence fa15 / fa50.
 

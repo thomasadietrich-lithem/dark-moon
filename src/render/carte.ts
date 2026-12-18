@@ -25,6 +25,8 @@ declare const __GLACE__: string;
 declare const __EAU__: string;
 /** Ponts des routes (art/export/ponts.json), en coordonnées 1280 × 720. */
 declare const __PONTS__: [number, number][];
+/** Routes peintes de la carte (art/batiments/routes_carte.json ÷ 2), en coordonnées 1280 × 720. */
+declare const __ROUTES__: [number, number][][];
 declare const __REGIONS__: string;
 declare const __NUAGES_TEX__: string;
 declare const __NUAGES_BRUIT__: string;
@@ -315,6 +317,96 @@ export class AnimatedMap {
   /** Recherches de chemin permises pour cette image (audit perf 2026-12-17 : pas de rafale au lancement d'une attaque). */
   budgetChemin = 1;
   private cheminsCases = new Map<string, { pts: [number, number][]; cum: number[] }>();
+  /** Cellules (grille de 4) que traverse une route peinte : les pistes les suivent (C175). */
+  private routesGrille: Uint8Array | null = null;
+  private grilleRoutes(): Uint8Array {
+    if (this.routesGrille) return this.routesGrille;
+    const S = 4, GW = Math.ceil(MW / S), GH = Math.ceil(MH / S);
+    const R = new Uint8Array(GW * GH);
+    for (const r of __ROUTES__) {
+      for (let i = 1; i < r.length; i++) {
+        const [ax, ay] = r[i - 1], [bx, by] = r[i];
+        const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 2));
+        for (let k = 0; k <= n; k++) {
+          const gx = Math.round((ax + ((bx - ax) * k) / n) / S), gy = Math.round((ay + ((by - ay) * k) / n) / S);
+          // marge de 2 cellules : le tracé json et la peinture ne tombent pas au pixel près
+          for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) {
+            const x = gx + ox, y = gy + oy;
+            if (x >= 0 && y >= 0 && x < GW && y < GH && ox * ox + oy * oy <= 5) R[y * GW + x] = 1;
+          }
+        }
+      }
+    }
+    this.routesGrille = R;
+    return R;
+  }
+  /**
+   * Pistes (C175, Thomas, 2026-12-18 22 h 28) : chaque case bâtie rejoint la citadelle. Le trajet suit les routes
+   * peintes quand il y en a ; seuls les bouts hors route sont dessinés, en terre battue, sous les bâtiments.
+   */
+  pistesDe = new Set<number>();
+  private pistes = new Map<string, [number, number][][]>();
+  private dessinerPistes(g: CanvasRenderingContext2D): void {
+    if (this.citadelle < 0) return;
+    const c = this.fiches[this.citadelle];
+    const S = 4, GW = Math.ceil(MW / S);
+    const traits: [number, number][][] = [];
+    for (const id of this.pistesDe) {
+      if (id === this.citadelle) continue;
+      const k = `${id}>${this.citadelle}`;
+      let p = this.pistes.get(k);
+      if (!p) {
+        if (this.budgetChemin <= 0) continue;
+        this.budgetChemin--;
+        const f = this.fiches[id];
+        const pts = this.cheminBrut(f.x, f.y, c.x, c.y, id, this.citadelle, true, false, true).pts;
+        const R = this.grilleRoutes();
+        p = [];
+        let cur: [number, number][] = [];
+        pts.forEach((q, i) => {
+          if (R[Math.round(q[1] / S) * GW + Math.round(q[0] / S)]) {
+            if (cur.length) { cur.push(q); p!.push(cur); cur = []; }
+          } else {
+            if (!cur.length && i > 0) cur.push(pts[i - 1]);
+            cur.push(q);
+          }
+        });
+        if (cur.length > 1) p.push(cur);
+        // pas de miettes ; tracé adouci (Chaikin) pour un chemin de terre, pas une ligne de grille
+        const lg = (t: [number, number][]) => t.reduce((a, q, i) => (i ? a + Math.hypot(q[0] - t[i - 1][0], q[1] - t[i - 1][1]) : 0), 0);
+        const doux = (t: [number, number][]) => {
+          for (let r = 0; r < 2; r++) {
+            const o: [number, number][] = [t[0]];
+            for (let i = 0; i < t.length - 1; i++) {
+              const [ax, ay] = t[i], [bx, by] = t[i + 1];
+              o.push([ax * 0.75 + bx * 0.25, ay * 0.75 + by * 0.25], [ax * 0.25 + bx * 0.75, ay * 0.25 + by * 0.75]);
+            }
+            o.push(t[t.length - 1]);
+            t = o;
+          }
+          return t;
+        };
+        p = p.filter((t) => t.length > 1 && lg(t) > 8).map(doux);
+        this.pistes.set(k, p);
+      }
+      traits.push(...p);
+    }
+    if (!traits.length) return;
+    g.save();
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    for (const [w, col] of [[2.2, "rgba(70,54,40,.3)"], [1.3, "rgba(150,118,84,.78)"]] as const) {
+      g.lineWidth = w;
+      g.strokeStyle = col;
+      g.beginPath();
+      for (const t of traits) {
+        g.moveTo(t[0][0], t[0][1]);
+        for (let i = 1; i < t.length; i++) g.lineTo(t[i][0], t[i][1]);
+      }
+      g.stroke();
+    }
+    g.restore();
+  }
   /** Grille de base, calculée une fois : case de chaque cellule, et cellule praticable (terre, ou eau près d'un pont). */
   private grille: { rid: Int32Array; sec: Uint8Array; pont: Uint8Array } | null = null;
   /**
@@ -414,9 +506,10 @@ export class AnimatedMap {
     return res;
   }
 
-  private cheminBrut(x0: number, y0: number, x1: number, y1: number, a: number, b: number, libre = false, bateau = false): { pts: [number, number][]; cum: number[] } {
+  private cheminBrut(x0: number, y0: number, x1: number, y1: number, a: number, b: number, libre = false, bateau = false, piste = false): { pts: [number, number][]; cum: number[] } {
     const S = 4, GW = Math.ceil(MW / S), GH = Math.ceil(MH / S);
     const G = this.grilleBase();
+    const R = piste ? this.grilleRoutes() : null;
     const ok = new Uint8Array(GW * GH);
     // jamais à travers une case non explorée (Thomas, 2026-12-17)
     for (let m = 0; m < ok.length; m++) {
@@ -478,7 +571,7 @@ export class AnimatedMap {
           const m = my * GW + mx;
           if (!ok[m]) continue;
           // sur une case de lac, la barque va droit (le temps compte l'eau ×2,5 ailleurs) : pas de détour par la rive
-          const d = dist[n] + (dx && dy ? 1.414 : 1) * (ok[m] === 3 ? 1 : h(mx, my));
+          const d = dist[n] + (dx && dy ? 1.414 : 1) * (ok[m] === 3 ? 1 : R && R[m] ? 0.3 : h(mx, my));
           if (d < dist[m]) {
             dist[m] = d;
             prev[m] = n;
@@ -1137,6 +1230,7 @@ export class AnimatedMap {
     g.save();
     g.translate(gx, gy);
     this.drawGround(g);
+    this.dessinerPistes(g);
     dessinerBatiments(g, this.peintures, this.jachere, this.poids.hiver);
     dessinerChantiers(g, this.chantiersPeints);
 
