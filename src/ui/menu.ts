@@ -72,6 +72,7 @@ const I: Record<string, string> = {
   coeur: sv('<path d="M12 20.5C5 15.5 3 12 3 8.8a4.3 4.3 0 0 1 9-2.2 4.3 4.3 0 0 1 9 2.2c0 3.2-2 6.7-9 11.7z" fill="currentColor" fill-opacity=".25"/>'),
   tour: sv('<path d="M6 21V9.5L5 6h3v2h2.2V6h3.6v2H16V6h3l-1 3.5V21z" fill="currentColor" fill-opacity=".15"/><path d="M10 21v-3.5a2 2 0 0 1 4 0V21M4 21h16"/>'),
   refaire: sv('<path d="M20 11a8 8 0 0 0-14.3-4.9M4 13a8 8 0 0 0 14.3 4.9"/><path d="M5.2 2.8v3.6h3.6M18.8 21.2v-3.6h-3.6"/>'),
+  diamant: sv('<path d="M7 4h10l4 5-9 11L3 9z" fill="currentColor" fill-opacity=".2"/><path d="M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5"/>'),
   bourse: sv('<path d="M9 4h6l-1.5 3h-3z" fill="currentColor" fill-opacity=".2"/><path d="M10.5 7C6 9 4 13 4 16a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4c0-3-2-7-6.5-9"/><path d="M12 11v6M10.3 12.4c0-.8.8-1.2 1.7-1.2s1.7.4 1.7 1.1c0 1.7-3.4.8-3.4 2.6 0 .7.8 1.1 1.7 1.1s1.7-.4 1.7-1.2"/>'),
   porte: sv('<path d="M13 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h7"/><path d="M10 12h10M16.5 8.5 20 12l-3.5 3.5"/>'),
   carte: sv('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'),
@@ -89,11 +90,11 @@ const CAD = '<path d="M-4.5 -0.5h9v7h-9z" fill="#a8a196"/><path d="M-2.8 -0.5v-2
 
 /** Missions du chapitre I (claude/PRISE_EN_MAIN.md) : nom, phrase, gravure ; position sur la carte des missions. */
 const MISSIONS: { nom: string; txt: string; grav: string; x: number; y: number; ny: number }[] = [
-  { nom: "Les premières terres", txt: "Un seigneur vous envoie gouverner une citadelle au bord du monde connu. Votre prédécesseur a disparu.", grav: "arrivee", x: 132, y: 267, ny: 301 },
-  { nom: "Le premier hiver", txt: "Une seconde vallée, plus au nord, et un hiver pour la tenir. Le grenier y est vide.", grav: "premierhiver", x: 228, y: 212, ny: 180 },
-  { nom: "Les os de la lande", txt: "Des squelettes sortent de la lande. Il vous faut des hommes en armes.", grav: "guetteur", x: 320, y: 164, ny: 134 },
-  { nom: "Les trois voix", txt: "Nobles, miliciens et clergé réclament chacun leur part.", grav: "fa50", x: 412, y: 210, ny: 244 },
-  { nom: "La Lune Noire", txt: "Tout ce qui rôde dans la brume marche sur la citadelle.", grav: "ecarlate", x: 482, y: 274, ny: 308 },
+  { nom: "Les premières terres", txt: "Un seigneur vous envoie gouverner une citadelle au bord du monde connu. Votre prédécesseur a disparu.", grav: "arrivee", x: 134, y: 290, ny: 324 },
+  { nom: "Le premier hiver", txt: "Une seconde vallée, plus au nord, et un hiver pour la tenir. Le grenier y est vide.", grav: "premierhiver", x: 264, y: 296, ny: 330 },
+  { nom: "Les os de la lande", txt: "Des squelettes sortent de la lande. Il vous faut des hommes en armes.", grav: "guetteur", x: 219, y: 186, ny: 157 },
+  { nom: "Les trois voix", txt: "Nobles, miliciens et clergé réclament chacun leur part.", grav: "fa50", x: 349, y: 160, ny: 132 },
+  { nom: "La Lune Noire", txt: "Tout ce qui rôde dans la brume marche sur la citadelle.", grav: "ecarlate", x: 434, y: 248, ny: 282 },
 ];
 /** Missions écrites et jouables (prise en main : 1 et 2 pour l'instant). */
 const ECRITES = 2;
@@ -217,6 +218,10 @@ const CSS = `
 .m5 .facs .leg{align-items:flex-start!important;font-size:10.5px;opacity:.7;line-height:1.35;margin-left:4px}
 .m5 .act{display:flex;gap:10px;justify-content:center;margin-top:3px}
 /* campagne */
+.m5 .titrecamp{position:absolute;left:16px;top:10px;display:flex;align-items:center;gap:12px;z-index:5}
+.m5 .titrecamp .dos{width:34px;height:34px;border-radius:50%;border:1px solid rgba(225,210,175,.45);background:linear-gradient(180deg,rgba(92,89,103,.95),rgba(74,71,85,.95));display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;padding:0 0 3px;box-sizing:border-box;color:#f2ecdc;cursor:pointer;font-family:Georgia,serif}
+.m5 .titrecamp .t1{font-family:Corm,"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:28px;letter-spacing:.08em;line-height:1;text-shadow:0 2px 4px rgba(0,0,0,.5)}
+.m5 .titrecamp .t2{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.75;margin-top:4px}
 .m5 .camp svg.carte{position:absolute;left:0;top:0}
 .m5 .noeud{cursor:pointer}
 .m5 .noeud circle{fill:#55525f;stroke:rgba(225,210,175,.7);stroke-width:1.5}
@@ -399,7 +404,7 @@ export class Menu {
 <div class="droite">
  ${mis(I.lune, "Continuer", sous, "continuer", "prim")}
  ${mis(I.tour, "Nouvelle partie", t("Campagne ou partie libre"), "jouer")}
- <button class="mis boutique" data-a="boutique"><div class="num">${I.bourse}</div><div class="txt"><b>${t("Boutique")}</b><span>${t("Nouveaux scénarios")}</span></div><div class="ruban">${t("Nouveau")}</div><div class="chev">›</div></button>
+ <button class="mis boutique" data-a="boutique"><div class="num">${I.diamant}</div><div class="txt"><b>${t("Boutique")}</b></div><div class="chev">›</div></button>
  <div class="deux">${mis(I.livre, "Encyclopédie", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}${mis(I.coupe, "Succès", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}</div>
  <div class="pied"><button class="mis" data-a="prm"><div class="num">${I.roue}</div>${t("Paramètres")}</button><button class="mis" data-a="savoir"><div class="num">${I.info}</div>${t("En savoir plus")}</button></div>
 </div><div class="ver">${t("version")} ${esc(__VERSION__)}</div>`;
@@ -423,7 +428,7 @@ export class Menu {
       if (this.missionVue < 0) this.missionVue = Math.min(cours, ECRITES - 1);
       const v = this.missionVue;
       const etoiles = PREFS.lire<Record<string, number>>("etoiles", {});
-      let svg = `<image href="${CAMPAGNE[Math.min(gagnees, 5)] ?? ""}" x="20" y="52" width="570" height="330"/>`;
+      let svg = `<image href="${CAMPAGNE[Math.min(gagnees, 5)] ?? ""}" x="14" y="58" width="560" height="322"/>`;
       for (let i = 1; i < MISSIONS.length; i++) {
         const a = MISSIONS[i - 1], b = MISSIONS[i];
         const mx = (a.x + b.x) / 2 + (b.y - a.y) * 0.25, my = (a.y + b.y) / 2 - (b.x - a.x) * 0.25;
@@ -439,7 +444,7 @@ export class Menu {
       const ouverte = v < ECRITES && v <= gagnees;
       const n = etoiles[`s0${v + 1}`] ?? 0;
       const res = n > 0 ? `<span class="et">${"★".repeat(n)}${"☆".repeat(5 - n)}</span>` : `<span class="pas">${t(ouverte ? "pas encore jouée" : "verrouillée")}</span>`;
-      return `${retour}<div class="kick" style="position:absolute;top:30px;left:20px;width:570px;text-align:center">${t("La Lune Noire")} · ${t("Chapitre")} I</div>
+      return `<div class="titrecamp"><button class="dos" data-a="retour">‹</button><div><div class="t1">${t("La Lune Noire")}</div><div class="t2">${t("Chapitre")} I · ${t("Les Marches de brume")}</div></div></div>
 <div class="camp"><svg class="carte" width="844" height="390" viewBox="0 0 844 390">${svg}</svg></div>
 <div class="fiche panel"><div class="illu"><img src="${gravure(m.grav)}" alt=""></div><div class="fc"><div class="kick">${t("Mission")} ${v + 1}</div><b>${t(m.nom)}</b><div class="desc">${t(m.txt)}</div><div class="mres">${t("Votre meilleur résultat :")} ${res}</div>${ouverte ? `<button class="btn" data-a="mission">${t("Jouer")}</button>` : `<button class="btn sec" disabled>🔒 ${t(v < ECRITES ? "Gagnez la mission précédente" : "Bientôt")}</button>`}</div></div>`;
     }
