@@ -280,5 +280,7 @@
  "<div class=\"etoiles{0}\">",
  "<button class=\"btn\" data-a=\"suivante\">{0}</button>",
  " class=\"on\" style=\"animation-delay:{0}s\"",
- "[data-a=\"recommencer\"] b"
+ "[data-a=\"recommencer\"] b",
+ ".num svg,.mgrand svg,.og svg",
+ "{0}<div class=\"haut kick\">{1}</div>\n<div class=\"choixjeu\">\n <div class=\"voie panel\"><div class=\"mgrand\">{2}</div><div class=\"kick\">{3}</div><h2>{4}</h2><div class=\"prog\">{5} / 5</div><div class=\"bas\"><button class=\"btn\" data-a=\"campagne\">{6}</button></div></div>\n <div class=\"voie panel\"><div class=\"mgrand\">{7}</div><div class=\"kick\">{8}</div><h2>{9}</h2><div class=\"prog\">{10}</div><div class=\"bas\"><button class=\"btn\" data-a=\"libre\">{11}</button></div></div>\n</div>"
 ]
