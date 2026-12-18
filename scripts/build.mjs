@@ -28,6 +28,9 @@ if (process.argv.includes("--tests")) {
       __FICHES__: readFileSync("art/export/regions.json", "utf8"),
       __PONTS__: readFileSync("art/export/ponts.json", "utf8"),
       // menus « Registre du greffier » (choix de Thomas, 2026-12-17) : polices embarquées (OFL, art/polices) et vignette sépia
+      // carte des missions de la campagne (refonte des menus, maquettes v5 validées par Thomas le 2026-12-18) : une image
+      // par avancement (k missions gagnées), art/menus/carte_camp.py
+      __CAMPAGNE__: JSON.stringify([0, 1, 2, 3, 4, 5].map((k) => uri(`art/menus/camp_${k}.webp`, "image/webp"))),
       __POLICES__: JSON.stringify(Object.fromEntries(["fell", "fell_it", "fell_sc", "cormorant_600"].map((k) => [k, uri(`art/polices/${k}.woff2`, "font/woff2")]))),
       // gravures à l'encre des parchemins d'événement (fil événements, révision 8 ; art/gravures/index.json : id → image)
       // illustrations des 24 fiches du scénario 1 validées par Thomas (2026-12-17 20 h 29), encre seule en multiply

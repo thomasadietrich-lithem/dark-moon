@@ -22,7 +22,7 @@ import { Horloge, poids, nuitDeLune, estLuneDeSang, moisDu, MOIS, REGLAGES, sais
 import { Ambiance } from "./render/nuit";
 import { Bandeau } from "./ui/bandeau";
 import { ArbreTechno } from "./ui/arbre";
-import { Menu } from "./ui/menu";
+import { Menu, PREFS } from "./ui/menu";
 import { MenuCirculaire, type Choix } from "./ui/radial";
 import { WidgetFactions } from "./ui/factions";
 import { BarreRessources, type EtatEco } from "./ui/ressources";
@@ -562,8 +562,11 @@ let dernierPrix = 0;
 let moisInfluence = -1;
 let voileRoue = 0;
 let perfT = 0, perfN = 0, perfLent = 0;
+// réglages des menus (Paramètres, refonte validée par Thomas le 2026-12-18)
+let econome = false, texteK = 1, derniereImage = 0, imageSousMenu = 0;
+let popMax = 0, peurMax = 0;
 function suivrePerf(dt: number): void {
-  if (phase !== "carte" || dt <= 0 || dt > 0.25) return;
+  if (econome || phase !== "carte" || dt <= 0 || dt > 0.25) return;
   perfT += dt; perfN++;
   if (dt > 1 / 40) perfLent++;
   if (perfT < 2) return;
@@ -584,6 +587,10 @@ function resize(): void {
 }
 
 function draw(): void {
+  // qualité Économe : 30 images par seconde au plus
+  const maintenant = performance.now() / 1000;
+  if (econome && maintenant - derniereImage < 1 / 31) { requestAnimationFrame(draw); return; }
+  derniereImage = maintenant;
   const r = canvas.getBoundingClientRect();
   const w = r.width;
   const h = r.height;
@@ -728,7 +735,10 @@ function draw(): void {
       });
     // menu principal opaque par-dessus : la carte n'est pas redessinée (audit de fluidité, validé par Thomas le
     // 2026-12-17 20 h 31) ; la dernière image reste dessous
-    if (menu?.ouvert) { requestAnimationFrame(draw); return; }
+    // la carte se cale sur la citadelle dès qu'elle est prête, même sous le menu (fond flouté des menus)
+    if (map.ready && !centreAuDepart) { centreAuDepart = true; poserCitadelle(); charger(); centrer(); }
+    // sous les menus, la carte n'est redessinée que 4 fois par seconde : elle reste visible, floutée, sans coûter
+    if (menu?.ouvert) { if (t - imageSousMenu < 0.25) { requestAnimationFrame(draw); return; } imageSousMenu = t; }
     map.draw(ctx, cam, t, dt);
     ambiance.draw(ctx, cam.rx, cam.ry, cam.rw, cam.rh, map.nuit, map.sang, t, Math.min(dt, 0.1), horloge.enPause);
     // cercle de sélection ouvert : la carte se voile pour ne pas surcharger (Thomas, 2026-12-16)
@@ -746,6 +756,7 @@ function draw(): void {
     const mt = TELEPHONE.marge;
     const hb = tel ? Math.round(Math.min(TELEPHONE.bande.max, Math.max(TELEPHONE.bande.min, window.innerHeight * TELEPHONE.bande.part))) : Math.round(62 * fs);
     if (tel) fs = hb / 62;
+    fs *= texteK;
     const gT = cam.rx + zs.l + mt, dT = cam.rx + cam.rw - zs.r - mt;
     const hautT = cam.ry + zs.t + mt + hb + TELEPHONE.ecart;
     const basT = cam.ry + cam.rh - zs.b - mt;
@@ -817,11 +828,17 @@ function draw(): void {
         finDePartie = true;
         const suivante = jeu.mode === "campagne" && jeu.mission < MISSIONS.length ? jeu.mission + 1 : 0;
         if (jeu.mode === "campagne") localStorage.setItem("dm_campagne", String(Math.max(Number(localStorage.getItem("dm_campagne") ?? 0), jeu.mission)));
-        menu?.ouvrirVictoire(horloge.jour, etoilesFin(horloge.jour - jeu.debutPartie, jeu.peur), {
+        const et = etoilesFin(horloge.jour - jeu.debutPartie, jeu.peur);
+        const meilleures = (PREFS.lire("etoiles", {}) as Record<string, number>);
+        meilleures[SC.id] = Math.max(meilleures[SC.id] ?? 0, et);
+        PREFS.ecrire("etoiles", meilleures);
+        menu?.ouvrirVictoire(horloge.jour, et, {
           texte: SC.id === "s02" ? "Le grenier est rebâti et la vallée a passé l'hiver. Le duc vous attend pour la suite." : undefined,
           suivante: suivante ? () => nouvellePartie("campagne", suivante) : undefined,
         });
       }
+      popMax = Math.max(popMax, jeu.stocks.population);
+      peurMax = Math.max(peurMax, jeu.peur);
       ressources.maj();
       // morts de faim : animation sur la population
       for (const b of jeu.bilans.splice(0)) ressources.morts(b.morts);
@@ -2038,7 +2055,26 @@ function startMap(): void {
     const moulin = { moulin1: 1, moulin2: 2 }[id];
     if (moulin) jeu.moulin = Math.max(jeu.moulin, moulin);
   };
-  menu = new Menu(horloge, map, { nouvellePartie });
+  menu = new Menu(horloge, map, {
+    nouvellePartie,
+    resume: () => ({ mode: jeu.mode, mission: jeu.mission, date: dateTexte(horloge.jour) }),
+    sauver,
+    stats: () => ({
+      mois: Math.max(1, Math.round((horloge.jour - jeu.debutPartie) / 30)),
+      population: jeu.stocks.population, populationMax: Math.max(popMax, jeu.stocks.population),
+      peur: jeu.peur, peurMax: Math.max(peurMax, jeu.peur),
+      factions: { a: jeu.influence.aristocrates, m: jeu.influence.miliciens, c: jeu.influence.clerge },
+    }),
+    qualite: (e) => {
+      econome = e;
+      Object.assign(map.options, { brouillardVivant: !e, voiles: !e, eclaircies: !e });
+      qualite = e ? 9 : 0; perfT = 0; perfN = 0; perfLent = 0;
+      resize();
+    },
+    texte: (k) => { texteK = k; },
+    astuces: (oui) => { astuces.actives = oui; },
+    toast,
+  });
   radial = new MenuCirculaire(() => (jeu.infini ? (Object.fromEntries(STOCKS.map((k) => [k, 9999])) as Record<Stock, number>) : jeu.stocks));
   radial.surFond = (x, y) => {
     if (phase !== "carte" || (atelier && atelier.mode !== "jeu")) return;

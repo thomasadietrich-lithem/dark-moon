@@ -1,435 +1,680 @@
 /**
- * Menu principal (v0.0.9, maquette) et panneau des paramètres.
- * Menu : titre, puis Reprendre, Recommencer (0.0.12), Partie libre / Campagne, Encyclopédie, Succès, Paramètres, En savoir plus.
- * La carte reste visible derrière, assombrie, et le temps est en pause tant que le menu est ouvert.
+ * Menus (refonte validée par Thomas le 2026-12-18, fil REFONTE DES MENUS, maquettes /mnt/project-files/menus/maquettes_v5) :
+ * charte des widgets (ardoise grise, liseré beige fin, sans halo), lignes façon mission de campagne, menu principal sur la
+ * carte floutée. Écrans : menu principal, nouvelle partie, boutique (sans achat réel), carte de la campagne, en savoir
+ * plus, pause, paramètres en trois onglets (Son, Affichage, Jeu), effacement en deux temps, fin de partie.
+ * Les écrans sont dessinés à la taille de la maquette (844 × 390) puis agrandis par « zoom » (net, pas étiré).
  */
 import { enregistrerPanneau, ouvrirSeul } from "./panneaux";
+import { poserRegistre } from "./registre";
 import type { Horloge } from "../core/calendrier";
 import { getLang, setLang, tr } from "../i18n/i18n";
 import type { AnimatedMap } from "../render/carte";
 
 declare const __VERSION__: string;
+declare const __CAMPAGNE__: string[];
+declare const __GRAVURES__: { ix: Record<string, string>; im: Record<string, string> };
+const CAMPAGNE = typeof __CAMPAGNE__ === "object" ? __CAMPAGNE__ : [];
+const GRAV = typeof __GRAVURES__ === "object" ? __GRAVURES__ : { ix: {}, im: {} };
+const gravure = (id: string): string => GRAV.im[GRAV.ix[id] ?? ""] ?? "";
+
+/** Données de la fin de partie (écran 11 de la maquette). */
+export interface StatsFin {
+  mois: number;
+  population: number;
+  populationMax: number;
+  peur: number;
+  peurMax: number;
+  factions: { a: number; m: number; c: number };
+}
+
+export interface ActionsMenu {
+  nouvellePartie(mode?: "campagne" | "libre", mission?: number): void;
+  /** Partie en cours, pour « Continuer » et la date de la Pause. */
+  resume(): { mode: "campagne" | "libre"; mission: number; date: string };
+  sauver(): void;
+  stats(): StatsFin;
+  /** Qualité visuelle Économe (densité 1, brouillard vivant, voiles et éclaircies coupés, 30 i/s) ou Maximale. */
+  qualite(econome: boolean): void;
+  /** Taille du texte : coefficient lu par les widgets (1 ou 1,15). */
+  texte(k: number): void;
+  /** Bulles d'astuces oui / non. */
+  astuces(oui: boolean): void;
+  toast(t: string): void;
+}
+
+/** Réglages gardés entre les parties. */
+export const PREFS = {
+  lire<T>(cle: string, def: T): T {
+    try {
+      const v = localStorage.getItem("dm_" + cle);
+      return v === null ? def : (JSON.parse(v) as T);
+    } catch {
+      return def;
+    }
+  },
+  ecrire(cle: string, v: unknown): void {
+    try {
+      localStorage.setItem("dm_" + cle, JSON.stringify(v));
+    } catch {
+      /* stockage plein ou interdit */
+    }
+  },
+};
+
+const sv = (p: string): string => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const I: Record<string, string> = {
+  lune: sv('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor" fill-opacity=".25"/>'),
+  livre: sv('<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>'),
+  coupe: sv('<path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 13v4M8 21h8M9 17h6"/>'),
+  roue: sv('<path d="M18.74,9.46 L21.41,10.09 L21.41,13.91 L18.74,14.54 L18.56,14.97 L20.00,17.30 L17.30,20.00 L14.97,18.56 L14.54,18.74 L13.91,21.41 L10.09,21.41 L9.46,18.74 L9.03,18.56 L6.70,20.00 L4.00,17.30 L5.44,14.97 L5.26,14.54 L2.59,13.91 L2.59,10.09 L5.26,9.46 L5.44,9.03 L4.00,6.70 L6.70,4.00 L9.03,5.44 L9.46,5.26 L10.09,2.59 L13.91,2.59 L14.54,5.26 L14.97,5.44 L17.30,4.00 L20.00,6.70 L18.56,9.03Z"/><circle cx="12" cy="12" r="3.2"/>'),
+  info: sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'),
+  coeur: sv('<path d="M12 20.5C5 15.5 3 12 3 8.8a4.3 4.3 0 0 1 9-2.2 4.3 4.3 0 0 1 9 2.2c0 3.2-2 6.7-9 11.7z" fill="currentColor" fill-opacity=".25"/>'),
+  tour: sv('<path d="M6 21V9.5L5 6h3v2h2.2V6h3.6v2H16V6h3l-1 3.5V21z" fill="currentColor" fill-opacity=".15"/><path d="M10 21v-3.5a2 2 0 0 1 4 0V21M4 21h16"/>'),
+  refaire: sv('<path d="M20 11a8 8 0 0 0-14.3-4.9M4 13a8 8 0 0 0 14.3 4.9"/><path d="M5.2 2.8v3.6h3.6M18.8 21.2v-3.6h-3.6"/>'),
+  bourse: sv('<path d="M9 4h6l-1.5 3h-3z" fill="currentColor" fill-opacity=".2"/><path d="M10.5 7C6 9 4 13 4 16a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4c0-3-2-7-6.5-9"/><path d="M12 11v6M10.3 12.4c0-.8.8-1.2 1.7-1.2s1.7.4 1.7 1.1c0 1.7-3.4.8-3.4 2.6 0 .7.8 1.1 1.7 1.1s1.7-.4 1.7-1.2"/>'),
+  porte: sv('<path d="M13 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h7"/><path d="M10 12h10M16.5 8.5 20 12l-3.5 3.5"/>'),
+  carte: sv('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'),
+  drapeau: sv('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
+  hp: sv('<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" fill-opacity=".25"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/>'),
+  note: sv('<path d="M9 17V5l11-2v12"/><circle cx="6.5" cy="17.5" r="2.5" fill="currentColor"/><circle cx="17.5" cy="15.5" r="2.5" fill="currentColor"/>'),
+  cloche: sv('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" fill="currentColor" fill-opacity=".2"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'),
+  oeil: sv('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  manette: sv('<path d="M7 7h10a5 5 0 0 1 4.8 6.4l-1 3.6a2.5 2.5 0 0 1-4.3.9L14.5 16h-5l-2 1.9a2.5 2.5 0 0 1-4.3-.9l-1-3.6A5 5 0 0 1 7 7z" fill="currentColor" fill-opacity=".15"/><path d="M8 10v4M6 12h4"/><circle cx="15.5" cy="11" r=".9" fill="currentColor"/><circle cx="17.5" cy="13" r=".9" fill="currentColor"/>'),
+  crane: sv('<path d="M12 3a7.5 7.5 0 0 0-7.5 7.5c0 2.5 1.2 4.2 3 5.3V19h9v-3.2c1.8-1.1 3-2.8 3-5.3A7.5 7.5 0 0 0 12 3z" fill="currentColor" fill-opacity=".35"/><circle cx="9" cy="11" r="1.8" fill="#0e0c18"/><circle cx="15" cy="11" r="1.8" fill="#0e0c18"/>'),
+  gens: sv('<circle cx="8" cy="7" r="3"/><circle cx="16.5" cy="8" r="2.5"/><path d="M2.5 20c0-4 2.5-6.5 5.5-6.5s5.5 2.5 5.5 6.5M14 14c3.5-.5 7 1.5 7 6"/>'),
+  etoile: sv('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="currentColor" fill-opacity=".2"/>'),
+};
+const CAD = '<path d="M-4.5 -0.5h9v7h-9z" fill="#a8a196"/><path d="M-2.8 -0.5v-2.5a2.8 2.8 0 0 1 5.6 0v2.5" fill="none" stroke="#a8a196" stroke-width="1.6"/>';
+
+/** Missions du chapitre I (claude/PRISE_EN_MAIN.md) : nom, phrase, gravure ; position sur la carte des missions. */
+const MISSIONS: { nom: string; txt: string; grav: string; x: number; y: number; ny: number }[] = [
+  { nom: "Les premières terres", txt: "Un seigneur vous envoie gouverner une citadelle au bord du monde connu. Votre prédécesseur a disparu.", grav: "arrivee", x: 132, y: 267, ny: 301 },
+  { nom: "Le premier hiver", txt: "Une seconde vallée, plus au nord, et un hiver pour la tenir. Le grenier y est vide.", grav: "premierhiver", x: 228, y: 212, ny: 180 },
+  { nom: "Les os de la lande", txt: "Des squelettes sortent de la lande. Il vous faut des hommes en armes.", grav: "guetteur", x: 320, y: 164, ny: 134 },
+  { nom: "Les trois voix", txt: "Nobles, miliciens et clergé réclament chacun leur part.", grav: "fa50", x: 412, y: 210, ny: 244 },
+  { nom: "La Lune Noire", txt: "Tout ce qui rôde dans la brume marche sur la citadelle.", grav: "ecarlate", x: 482, y: 274, ny: 308 },
+];
+/** Missions écrites et jouables (prise en main : 1 et 2 pour l'instant). */
+const ECRITES = 2;
 
 const CSS = `
-  .mnu,.prm{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;font-family:Georgia,serif;color:#f2ecdc}
-  .mnu.on,.prm.on{display:flex}
-  .mnu{background:radial-gradient(ellipse at 50% 30%,#1e1832,#06050c)}
-  .mnu .box{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:280px}
-  .mnu h1{font-weight:normal;font-size:46px;letter-spacing:.3em;margin:0 0 2px;text-shadow:0 0 18px rgba(255,214,120,.35)}
-  .mnu .lune{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fbf6e4,#d9cfae 60%,#a99f86);box-shadow:0 0 40px rgba(240,236,220,.45);margin-bottom:6px}
-  .mnu .sous{font-size:12px;letter-spacing:.2em;opacity:.6;margin-bottom:14px;text-transform:uppercase}
-  .mnu button,.prm button{font:inherit;font-size:17px;color:inherit;background:rgba(14,12,24,.74);border:1px solid rgba(255,214,120,.35);border-radius:8px;padding:10px 18px;cursor:pointer;min-width:260px}
-  .mnu button:hover,.prm button:hover{background:rgba(255,214,120,.16)}
-  .mnu button.prim{border-color:#ffd678;box-shadow:0 0 14px rgba(255,214,120,.25)}
-  .mnu .duo{display:flex;gap:10px}
-  .mnu .duo button{min-width:125px}
-  .mnu .bas{display:flex;gap:10px;margin-top:6px}
-  .mnu .bas button{min-width:125px;font-size:14px;padding:7px 12px}
-  .mnu .note{min-height:18px;font-size:13px;opacity:.75}
-  .prm{background:rgba(6,5,12,.6)}
-  .prm .box{background:rgba(14,12,24,.94);border:1px solid rgba(255,214,120,.4);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:300px}
-  .prm h2{margin:0 0 4px;font-weight:normal;font-size:20px}
-  .prm .row{display:flex;justify-content:space-between;align-items:center;gap:14px}
-  .prm .row button{min-width:110px;font-size:14px;padding:6px 10px}
-  .prm .row button.on{border-color:#ffd678;background:rgba(255,214,120,.22)}
-  .prm .act{display:flex;gap:8px;margin-top:6px}
-  .prm .act button{min-width:0;flex:1;font-size:14px}
-  .prm .col{display:flex;flex-direction:column;gap:8px;min-width:220px}
-  .prm .col button{font-size:16px;padding:9px 14px}
-  .mnu,.prm{overflow:auto;padding:12px 0;box-sizing:border-box}
-  .mnu .box,.prm .box{max-width:calc(100vw - 24px);margin:auto}
-  .mnu button,.prm button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .prm .def h2{font-size:34px;letter-spacing:.12em;color:#e2483a;text-align:center;margin-top:4px}
-  .prm .def.vic h2{color:#ffd678}
-  .prm .def .cause{font-size:16px;line-height:1.45;max-width:360px;text-align:center;color:#e8dcc4}
-  .prm .def .etoiles{display:flex;gap:10px;justify-content:center;font-size:44px;line-height:1}
-  .prm .def .etoiles span{color:rgba(242,236,220,.16)}
-  .prm .def .etoiles span.on{opacity:0;transform:scale(.3);animation:etoile .5s cubic-bezier(.2,1.6,.4,1) forwards}
-  .prm .def .etoiles.argent span.on{color:#dfe4ea;text-shadow:0 0 14px rgba(220,230,240,.6)}
-  .prm .def .etoiles.or span.on{color:#ffd678;text-shadow:0 0 16px rgba(255,200,90,.75)}
-  @keyframes etoile{to{opacity:1;transform:scale(1)}}
-  .prm .def .tenu{font-size:13px;opacity:.7;text-align:center}
-  .prm .camp{width:min(560px,calc(100vw - 40px))}
-  .prm .camp .titre{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#ffd678;opacity:.85}
-  .prm .camp h2{font-size:24px}
-  .prm .camp .chap{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(255,214,120,.25);padding:6px 0 4px;font-size:15px}
-  .prm .camp .chap.ferme{opacity:.45}
-  .prm .camp .chap small{font-size:12px;opacity:.75}
-  .prm .camp .mis{display:flex;gap:12px;align-items:center;padding:8px 10px;border:1px solid rgba(255,214,120,.18);border-radius:8px;background:rgba(255,255,255,.03)}
-  .prm .camp .mis.ferme{opacity:.42;filter:grayscale(.6)}
-  .prm .camp .mis .num{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,214,120,.55);display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
-  .prm .camp .mis .txt{flex:1;min-width:0}
-  .prm .camp .mis .txt b{display:block;font-weight:normal;font-size:16px}
-  .prm .camp .mis .txt span{display:block;font-size:12.5px;opacity:.75;white-space:normal;line-height:1.35}
-  .prm .camp .mis button{min-width:0;font-size:14px;padding:6px 14px;flex:none}
-  .prm .camp .mis .cad{font-size:16px;flex:none;opacity:.8}
-  @media (max-height:520px){
-    .mnu .box{gap:6px}
-    .mnu h1{font-size:30px}
-    .mnu .lune{width:40px;height:40px;margin-bottom:2px}
-    .mnu .sous{margin-bottom:4px}
-    .mnu button{font-size:15px;padding:6px 14px}
-    .mnu .bas button{padding:5px 10px}
-  }
-  @media (max-width:420px){.mnu button{min-width:200px}.mnu .duo button,.mnu .bas button{min-width:95px}.mnu h1{font-size:30px}}
-  /* refonte dans le style des widgets du jeu (Thomas, 2026-12-17 20 h 03) : fond sombre translucide, liseré doré fin,
-     coins de 8 px, titres en petites capitales dorées, boutons clairs qui s'allument en doré */
-  .prm .box{background:rgba(14,12,24,.86);border:1px solid rgba(255,214,120,.35);border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.6),0 12px 36px rgba(0,0,0,.55);padding:14px 16px 16px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-  .prm h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#ffd678;text-align:center;padding-bottom:8px;margin:0 0 2px;border-bottom:1px solid rgba(255,214,120,.22);text-shadow:0 1px 3px rgba(0,0,0,.9)}
-  .mnu button,.prm button{background:rgba(14,12,24,.55);border:1px solid rgba(255,214,120,.3);border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 0 6px rgba(0,0,0,.25);text-shadow:0 1px 3px rgba(0,0,0,.9);transition:border-color .15s,color .15s,background .15s}
-  .mnu button:hover,.prm button:hover{background:rgba(255,214,120,.1);border-color:rgba(255,214,120,.7);color:#ffe09a}
-  .mnu button.prim,.prm button.prim{border-color:#ffd678;background:rgba(255,214,120,.14);color:#ffe09a;box-shadow:0 1px 4px rgba(0,0,0,.45),0 0 12px rgba(255,214,120,.22)}
-  .prm .col{gap:7px}
-  .prm .col button{font-size:15px;padding:9px 14px}`;
+.m5{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;font-family:Georgia,serif;color:#f2ecdc;overflow:hidden}
+.m5.on{display:flex}
+.m5 .fond{position:absolute;inset:0;background:rgba(30,28,38,.35);-webkit-backdrop-filter:blur(6px) brightness(.55) saturate(.6);backdrop-filter:blur(6px) brightness(.55) saturate(.6)}
+.m5.jeu .fond{background:rgba(20,18,26,.2);-webkit-backdrop-filter:blur(1.5px) brightness(.62) saturate(.7);backdrop-filter:blur(1.5px) brightness(.62) saturate(.7)}
+.m5 .sc{position:relative;width:844px;height:390px;flex:none}
+.m5 *{box-sizing:border-box}
+.m5 svg{display:block}
+.m5 button{font:inherit;cursor:pointer}
+.m5 .panel{background:linear-gradient(180deg,rgba(84,81,94,.97),rgba(62,59,72,.97));border:1px solid rgba(225,210,175,.38);border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 4px 14px rgba(0,0,0,.45)}
+.m5 .kick{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#e8dcc4;opacity:.7}
+.m5 .titreor{font-weight:normal;letter-spacing:.14em;color:#f2ecdc;margin:0;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.m5 .mis{display:flex;gap:11px;align-items:center;padding:7px 12px;border-radius:8px;cursor:pointer;color:inherit;text-align:left;width:100%;
+  background:linear-gradient(180deg,rgba(92,89,103,.95),rgba(74,71,85,.95));border:1px solid rgba(225,210,175,.30);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 2px 5px rgba(0,0,0,.35)}
+.m5 .mis:hover{border-color:rgba(255,214,120,.6)}
+.m5 .mis.prim{border-color:rgba(255,214,120,.75);background:linear-gradient(180deg,rgba(104,98,100,.97),rgba(82,77,82,.97));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 5px rgba(0,0,0,.35)}
+.m5 .mis.ferme{opacity:.55;filter:grayscale(.6);cursor:default}
+.m5 .num{width:34px;height:34px;border-radius:50%;border:1px solid rgba(225,210,175,.45);background:rgba(40,38,48,.35);display:flex;align-items:center;justify-content:center;flex:none;color:#f2ecdc}
+.m5 .num svg{width:20px;height:20px}
+.m5 .mis.prim .num{color:#ffd678;border-color:rgba(255,214,120,.7)}
+.m5 .mis .txt{flex:1;min-width:0}
+.m5 .mis .txt b{display:block;font-weight:normal;font-size:16.5px}
+.m5 .mis .txt span{display:block;font-size:12px;opacity:.72;line-height:1.3}
+.m5 .chev{font-size:20px;opacity:.7;color:#e8dcc4}
+.m5 .soon{font-size:10.5px;font-style:italic;opacity:.7}
+.m5 .btn{color:#2a2620;background:linear-gradient(180deg,#efe3c4,#d8c79f);border:1px solid #8c7a55;border-radius:8px;padding:6px 16px;font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 4px rgba(0,0,0,.35)}
+.m5 .btn:hover{filter:brightness(1.06)}
+.m5 .btn.sec{color:#f2ecdc;background:linear-gradient(180deg,rgba(92,89,103,.95),rgba(74,71,85,.95));border-color:rgba(225,210,175,.35)}
+.m5 .btn.danger{color:#f3b2a8;background:rgba(120,40,34,.35);border-color:rgba(226,72,58,.6);box-shadow:none}
+.m5 .btn.dangerfort{color:#fff;background:linear-gradient(180deg,#b0392e,#8a2a22);border-color:#5e1a14}
+.m5 .retour{position:absolute;left:18px;top:30px;font-size:14px;color:#f2ecdc;opacity:.85;background:none;border:0;padding:4px 6px}
+.m5 .haut{position:absolute;top:30px;left:0;right:0;text-align:center;pointer-events:none}
+/* menu principal */
+.m5 .gauche{position:absolute;left:0;top:0;bottom:0;width:42%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.m5 .lune{width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fbf6e4,#d9cfae 60%,#a99f86);box-shadow:0 0 30px rgba(240,236,220,.3);margin-bottom:14px;position:relative;overflow:hidden}
+.m5 .lune:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 78% 40%,rgba(6,5,12,.92) 46%,transparent 47%)}
+.m5 h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:38px;letter-spacing:.28em;margin:0;text-shadow:0 2px 6px rgba(0,0,0,.6);white-space:nowrap}
+.m5 .st{font-family:'IM Fell English SC',Georgia,serif;font-size:13px;letter-spacing:.22em;opacity:.6;margin-top:6px}
+.m5 .droite{position:absolute;right:40px;top:0;bottom:0;width:400px;display:flex;flex-direction:column;justify-content:flex-start;padding-top:52px;gap:8px}
+.m5 .droite .mis{height:52px}
+.m5 .deux{display:flex;gap:8px}.m5 .deux .mis{flex:1}
+.m5 .pied{display:flex;gap:8px;margin-top:2px}
+.m5 .pied .mis{flex:1;padding:6px 8px;justify-content:center;gap:7px;font-size:13.5px;white-space:nowrap;height:42px}
+.m5 .pied .num{width:30px;height:30px}.m5 .pied .num svg{width:18px;height:18px}
+.m5 .mis.boutique{border-color:rgba(226,190,120,.8);background:linear-gradient(100deg,rgba(120,40,34,.85),rgba(84,70,78,.95) 55%);position:relative;overflow:hidden}
+.m5 .mis.boutique .num{color:#ffd678;border-color:rgba(255,214,120,.7);background:rgba(40,20,20,.4)}
+.m5 .mis.boutique:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,230,170,.18) 45%,transparent 60%);pointer-events:none}
+.m5 .ruban{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#2a2620;background:linear-gradient(180deg,#f3dc9a,#d9b45a);padding:3px 9px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.m5 .ver{position:absolute;right:12px;bottom:8px;font-size:10px;opacity:.4}
+/* nouvelle partie */
+.m5 .choixjeu{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);display:flex;gap:18px}
+.m5 .voie{width:300px;height:230px;padding:16px 18px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;border-radius:12px}
+.m5 .voie .mgrand{width:64px;height:64px;flex:none;border-radius:50%;border:1px solid rgba(225,210,175,.5);background:rgba(40,38,48,.35);display:flex;align-items:center;justify-content:center;color:#f2ecdc;margin-bottom:4px}
+.m5 .voie .mgrand svg{width:40px;height:40px}
+.m5 .voie h2{font-weight:normal;font-size:24px;letter-spacing:.12em;color:#f2ecdc;margin:0;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.m5 .voie .bas{margin-top:auto}
+.m5 .prog{font-size:12px;opacity:.7}
+/* listes (en savoir plus) */
+.m5 .liste{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:440px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+/* pause */
+.m5 .pz{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:340px;padding:14px 18px;display:flex;flex-direction:column;gap:7px}
+.m5 .pz h2{text-align:center;font-size:20px;letter-spacing:.22em}
+.m5 .date{text-align:center;font-size:12px;opacity:.6;border-bottom:1px solid rgba(225,210,175,.22);padding-bottom:7px;margin-bottom:2px}
+/* paramètres */
+.m5 .prm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:620px;height:340px;display:flex;overflow:hidden}
+.m5 .onglets{width:156px;border-right:1px solid rgba(225,210,175,.2);padding:14px 10px;display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.12)}
+.m5 .onglets .kick{margin:2px 4px 8px}
+.m5 .og{display:flex;align-items:center;gap:9px;padding:6px 8px;font-size:15px;border:1px solid transparent;border-radius:8px;background:none;color:inherit;text-align:left}
+.m5 .og .num{width:30px;height:30px}.m5 .og .num svg{width:18px;height:18px}
+.m5 .og.on{border-color:rgba(255,214,120,.65);background:rgba(255,255,255,.07);color:#f6e7c0}
+.m5 .contenu{flex:1;padding:16px 22px;display:flex;flex-direction:column;gap:14px;position:relative}
+.m5 .contenu h3{margin:0;font-weight:normal;font-size:20px;letter-spacing:.12em;color:#f2ecdc;border-bottom:1px solid rgba(225,210,175,.22);padding-bottom:8px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.m5 .ligne{display:flex;align-items:center;gap:12px;min-height:36px}
+.m5 .ligne .nom{width:120px;font-size:15.5px}
+.m5 .ligne .nom small{display:block;font-size:11px;opacity:.55}
+.m5 .ligne .nom.ic{display:flex;gap:8px;align-items:center}.m5 .ligne .nom.ic svg{width:18px;height:18px}
+.m5 .cur{flex:1;height:34px;position:relative;cursor:pointer;touch-action:none}
+.m5 .cran{position:absolute;top:50%;width:2px;height:12px;margin-top:-6px;background:rgba(232,220,196,.35);border-radius:1px}
+.m5 .cur .rail{position:absolute;left:0;right:0;top:50%;margin-top:-3px;height:6px;border-radius:3px;background:rgba(20,18,26,.45);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.m5 .cur .rempli{position:absolute;left:0;top:50%;margin-top:-3px;height:6px;border-radius:3px;background:linear-gradient(90deg,#b9a77d,#efe3c4)}
+.m5 .cur .bt{position:absolute;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;background:linear-gradient(180deg,#f6ecd2,#d8c79f);border:1px solid #8c7a55;box-shadow:0 1px 3px rgba(0,0,0,.5);transform:translateX(-50%)}
+.m5 .choix{display:flex;gap:6px;flex:1}
+.m5 .ch{flex:1;text-align:center;padding:6px 8px;font-size:14px;border:1px solid rgba(225,210,175,.3);border-radius:8px;color:#f2ecdc;background:linear-gradient(180deg,rgba(92,89,103,.95),rgba(74,71,85,.95))}
+.m5 .ch.on{background:linear-gradient(180deg,#efe3c4,#d8c79f);color:#2a2620;border-color:#8c7a55}
+.m5 .ch small{display:block;font-size:10px;opacity:.6}
+.m5 .fermer{position:absolute;right:12px;top:10px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(225,210,175,.4);display:flex;align-items:center;justify-content:center;font-size:16px;background:none;color:#f2ecdc}
+.m5 .voile{position:absolute;inset:0;background:rgba(0,0,0,.55);border-radius:8px}
+.m5 .conf{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:380px;padding:16px 18px;border-color:rgba(226,72,58,.6);display:flex;flex-direction:column;gap:10px;text-align:center}
+.m5 .conf h2{font-weight:normal;font-size:18px;color:#f0a59c;letter-spacing:.06em;margin:0}
+.m5 .conf p{margin:0;font-size:13px;opacity:.8;line-height:1.4}
+.m5 .etapes{display:flex;gap:8px;justify-content:center;font-size:11px;opacity:.75}
+.m5 .etapes span{padding:2px 8px;border-radius:10px;border:1px solid rgba(225,210,175,.3)}
+.m5 .etapes span.on{border-color:#e2483a;color:#f0a59c}
+.m5 .rang{display:flex;gap:10px;justify-content:center}
+/* fin de partie */
+.m5 .fin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:600px;padding:12px 22px 14px;display:flex;flex-direction:column;gap:7px;align-items:stretch}
+.m5 .fin h2{text-align:center;font-size:32px;letter-spacing:.16em;font-weight:normal;color:#f2ecdc;margin:0;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.m5 .fin.def h2{color:#e2483a}
+.m5 .etoiles{display:flex;gap:10px;justify-content:center;font-size:34px;line-height:1}
+.m5 .etoiles span{color:rgba(20,18,26,.45)}
+.m5 .etoiles span.on{color:#ffd678;text-shadow:0 1px 3px rgba(0,0,0,.6);opacity:0;transform:scale(.3);animation:m5etoile .5s cubic-bezier(.2,1.6,.4,1) forwards}
+.m5 .etoiles.arg span.on{color:#dfe4ea}
+@keyframes m5etoile{to{opacity:1;transform:scale(1)}}
+.m5 .cause{text-align:center;font-size:13.5px;opacity:.85}
+.m5 .kpis{display:grid;grid-template-columns:1fr 1fr 1fr 1.5fr;gap:8px;margin-top:2px}
+.m5 .kpi{border:1px solid rgba(225,210,175,.25);border-radius:8px;background:rgba(40,38,48,.35);padding:7px 8px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.m5 .kpi .lab{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.65}
+.m5 .kpi .v{font-size:21px;color:#f6e7c0;display:flex;gap:5px;align-items:center}
+.m5 .kpi .v svg{width:18px;height:18px}
+.m5 .kpi .s{font-size:10.5px;opacity:.6}
+.m5 .jauge{width:100%;height:7px;border-radius:4px;background:rgba(255,255,255,.1);position:relative;overflow:hidden}
+.m5 .jauge i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#6b3b56,#d0574a)}
+.m5 .facs{display:flex;gap:7px;align-items:flex-end;height:46px}
+.m5 .facs>div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px}
+.m5 .facs .b{width:14px;height:36px;border-radius:3px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
+.m5 .facs .b i{position:absolute;left:0;right:0;bottom:0}
+.m5 .facs .leg{align-items:flex-start!important;font-size:10.5px;opacity:.7;line-height:1.35;margin-left:4px}
+.m5 .act{display:flex;gap:10px;justify-content:center;margin-top:3px}
+/* campagne */
+.m5 .camp svg.carte{position:absolute;left:0;top:0}
+.m5 .noeud{cursor:pointer}
+.m5 .noeud circle{fill:#55525f;stroke:rgba(225,210,175,.7);stroke-width:1.5}
+.m5 .noeud.ok circle{fill:#d8c79f;stroke:#8c7a55}
+.m5 .noeud.ok text{fill:#2a2620}
+.m5 .noeud.cours circle{fill:#6a6674;stroke:#ffd678;stroke-width:2.6}
+.m5 .noeud.verr circle{fill:#3e3b48;stroke:rgba(225,210,175,.35)}
+.m5 .noeud.sel circle{stroke:#ffd678;stroke-width:3}
+.m5 .noeud text{fill:#f2ecdc;font:15px Georgia;text-anchor:middle;dominant-baseline:central}
+.m5 .chemin{stroke:#e8dcc4;stroke-width:2.4;stroke-dasharray:7 6;fill:none;stroke-linecap:round}
+.m5 .chemin.ferme{stroke:rgba(225,210,175,.38);stroke-dasharray:3 6}
+.m5 .nomz{fill:#f2ecdc;font:12.5px Georgia;text-anchor:middle;paint-order:stroke;stroke:rgba(30,28,36,.75);stroke-width:3.5}
+.m5 .nomz.sombre{opacity:.6}
+.m5 .fiche{position:absolute;right:14px;top:46px;width:236px;padding:0;overflow:hidden;display:flex;flex-direction:column}
+.m5 .fiche .illu{height:112px;background:#e8dcbe;display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(140,122,85,.6)}
+.m5 .fiche .illu img{height:104px}
+.m5 .fiche .fc{padding:10px 13px 13px;display:flex;flex-direction:column;gap:6px}
+.m5 .fiche b{font-weight:normal;font-size:18px}
+.m5 .fiche .desc{font-size:12.5px;opacity:.82;line-height:1.35}
+.m5 .fiche .mres{font-size:11.5px;opacity:.75}
+.m5 .fiche .mres .pas{font-style:italic;opacity:.8}
+.m5 .fiche .mres .et{color:#ffd678;letter-spacing:2px}
+.m5 .fiche .btn{margin-top:4px;width:100%;font-size:16px}
+/* boutique */
+.m5 .shop{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);display:flex;gap:14px}
+.m5 .offre{width:236px;height:296px;display:flex;flex-direction:column;overflow:hidden;position:relative;padding:0}
+.m5 .offre .img{height:124px;background:#e8dcbe;display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(140,122,85,.6)}
+.m5 .offre .img img{height:116px}
+.m5 .offre .corps{padding:10px 12px 12px;display:flex;flex-direction:column;gap:5px;flex:1}
+.m5 .offre .corps b{font-weight:normal;font-size:17.5px}
+.m5 .offre .corps span{font-size:12px;opacity:.75;line-height:1.35}
+.m5 .offre .corps .q{font-size:11px;opacity:.6}
+.m5 .offre .btn{margin-top:auto;width:100%;font-size:16px}
+.m5 .offre.vedette{border-color:#ffd678;box-shadow:0 0 0 1px rgba(255,214,120,.35),0 6px 18px rgba(0,0,0,.5)}
+.m5 .badge{position:absolute;z-index:3;top:8px;right:-30px;transform:rotate(35deg);background:#9e2f26;color:#fff;font-size:10.5px;letter-spacing:.1em;padding:3px 34px;text-transform:uppercase;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.m5 .restaurer{position:absolute;right:20px;top:34px;font-size:12px;opacity:.7;text-decoration:underline;background:none;border:0;color:inherit}
+.m5 .credits{font-size:12.5px;line-height:1.5;opacity:.85;max-height:250px;overflow:auto}
+`;
+
+type Ecran = "menu" | "jouer" | "boutique" | "campagne" | "savoir" | "credits" | "pause" | "prm" | "conf" | "fin";
 
 export class Menu {
   private root = document.createElement("div");
-  private prm = document.createElement("div");
-  private note = document.createElement("div");
+  private sc = document.createElement("div");
+  /** Menu principal (et ses sous-écrans) ouvert : la carte n'est plus redessinée dessous. */
   ouvert = false;
+  private ecran: Ecran = "menu";
+  /** Écran à rouvrir en fermant les paramètres. */
+  private retourPrm: Ecran = "menu";
+  private ongletPrm = 0;
+  private missionVue = -1;
+  private fin: { cause: string; jour: number; victoire: boolean; etoiles: number; texte?: string; suivante?: () => void } | null = null;
+  private victoireOpts: { texte?: string; suivante?: () => void } = {};
 
-  constructor(private horloge: Horloge, private map: AnimatedMap, private actions: { nouvellePartie(mode?: "campagne" | "libre", mission?: number): void }) {
+  constructor(private horloge: Horloge, private map: AnimatedMap, private actions: ActionsMenu) {
     enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
+    poserRegistre();
     const css = document.createElement("style");
     css.textContent = CSS;
     document.head.appendChild(css);
-    this.root.className = "mnu";
-    this.prm.className = "prm";
-    document.body.append(this.root, this.prm);
-    this.prm.addEventListener("click", (e) => {
-      if (e.target === this.prm) this.fermerParametres();
-    });
+    this.root.className = "m5";
+    const fond = document.createElement("div");
+    fond.className = "fond";
+    this.sc.className = "sc";
+    this.root.append(fond, this.sc);
+    document.body.append(this.root);
+    window.addEventListener("resize", () => this.echelle());
     window.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape") return;
-      if (this.prm.classList.contains("on")) this.fermerParametres();
+      if (e.key !== "Escape" || !this.root.classList.contains("on")) return;
+      this.retour();
     });
-    this.build();
+    // réglages gardés : qualité, texte, astuces
+    this.actions.qualite(PREFS.lire("econome", false));
+    this.actions.texte(PREFS.lire("texte", 1));
+    this.actions.astuces(PREFS.lire("astuces", true));
   }
 
-  private build(): void {
-    const r = this.root;
-    r.innerHTML = "";
-    const box = document.createElement("div");
-    box.className = "box";
-    const lune = document.createElement("div");
-    lune.className = "lune";
-    const h1 = document.createElement("h1");
-    h1.textContent = "DARK MOON";
-    const sous = document.createElement("div");
-    sous.className = "sous";
-    sous.textContent = "LTH Studio";
-    const b = (txt: string, f: () => void, cls = "") => {
-      const x = document.createElement("button");
-      x.textContent = tr(txt);
-      x.className = cls;
-      x.onclick = f;
-      return x;
-    };
-    const bientot = (nom: string) => () => {
-      this.note.textContent = `${tr(nom)} : ${tr("bientôt")}`;
-    };
-    const duo = document.createElement("div");
-    duo.className = "duo";
-    duo.append(
-      b("Partie libre", () => {
-        this.actions.nouvellePartie("libre");
-        this.fermer();
-      }),
-      b("Campagne", () => this.ouvrirCampagne()),
-    );
-    const bas = document.createElement("div");
-    bas.className = "bas";
-    bas.append(b("Paramètres", () => ((this.depuisPartie = false), this.ouvrirParametres())), b("En savoir plus", () => {
-      this.note.textContent = `Dark Moon · ${tr("prototype")} ${__VERSION__} · LTH Studio`;
-    }));
-    this.note.className = "note";
-    box.append(lune, h1, sous, b("Reprendre", () => this.fermer(), "prim"), b("Recommencer", () => (this.actions.nouvellePartie(), this.fermer())), duo, b("Encyclopédie", bientot("Encyclopédie")), b("Succès", bientot("Succès")), bas, this.note);
-    r.appendChild(box);
+  /** Échelle de la scène (maquette 844 × 390) : elle remplit l'écran sans déborder. */
+  private echelle(): void {
+    const k = Math.min(window.innerWidth / 844, window.innerHeight / 390);
+    this.sc.style.setProperty("zoom", String(Math.max(0.5, k)));
   }
+
+  /** Sous-écran précédent (Échap, « Retour »). */
+  private retour(): void {
+    const e = this.ecran;
+    if (e === "jouer" || e === "boutique" || e === "savoir") this.montrer("menu");
+    else if (e === "campagne") this.montrer("jouer");
+    else if (e === "credits") this.montrer("savoir");
+    else if (e === "prm") this.montrer(this.retourPrm);
+    else if (e === "conf") this.montrer("prm");
+    else if (e === "pause") this.fermerParametres();
+    else if (e === "menu") this.fermer();
+  }
+
+  // ----- ouverture -----
 
   ouvrir(): void {
-    if (this.ouvert) return;
     ouvrirSeul("menu");
     this.horloge.bloquer("menu", true);
     this.ouvert = true;
-    this.note.textContent = "";
-    this.root.classList.add("on");
+    this.montrer("menu");
   }
 
   fermer(): void {
     this.ouvert = false;
     this.root.classList.remove("on");
     this.horloge.bloquer("menu", false);
+    this.horloge.bloquer("pause", false);
   }
 
-  private depuisPartie = false;
-
-  /**
-   * Menu de la partie (roue crantée du bandeau, Thomas 2026-12-16) : Reprendre, Paramètres (langue, météo),
-   * Recommencer, Quitter la partie (retour au menu principal).
-   */
+  /** Pause (roue crantée du bandeau) : par-dessus la partie, le temps arrêté. */
   ouvrirMenuPartie(): void {
-    const p = this.prm;
-    p.innerHTML = "";
-    const box = document.createElement("div");
-    box.className = "box";
-    const h2 = document.createElement("h2");
-    // le menu s'appelle « Pause » (Thomas, 2026-12-17 20 h 03)
-    h2.textContent = tr("Pause");
-    const col = document.createElement("div");
-    col.className = "col";
-    const bt = (t: string, f: () => void, cls = ""): HTMLButtonElement => {
-      const x = document.createElement("button");
-      x.textContent = tr(t);
-      if (cls) x.className = cls;
-      x.onclick = f;
-      return x;
-    };
-    col.append(
-      bt("Reprendre", () => this.fermerParametres(), "prim"),
-      bt("Paramètres", () => {
-        this.depuisPartie = true;
-        this.ouvrirParametres();
-      }),
-      bt("Recommencer", () => {
-        this.actions.nouvellePartie();
-        this.fermerParametres();
-      }),
-      bt("Quitter la partie", () => {
-        this.fermerParametres();
-        this.ouvrir();
-      }),
-    );
-    box.append(h2, col);
-    p.appendChild(box);
-    p.classList.add("on");
+    ouvrirSeul("menu");
+    this.horloge.bloquer("pause", true);
+    this.montrer("pause");
   }
 
-  /**
-   * Écran de défaite (Thomas, 2026-12-16 : « la destruction de la citadelle devient une condition de défaite ») :
-   * la cause, la date tenue, puis Recommencer ou Menu principal. Le temps est arrêté.
-   */
+  ouvrirParametres(): void {
+    this.retourPrm = this.ecran === "pause" ? "pause" : "menu";
+    this.montrer("prm");
+  }
+
+  ouvrirCampagne(): void {
+    this.montrer("campagne");
+  }
+
+  fermerParametres(): void {
+    if (this.ouvert) return this.montrer("menu");
+    this.root.classList.remove("on");
+    this.horloge.bloquer("pause", false);
+  }
+
   ouvrirDefaite(cause: "citadelle" | "peur" | "population" | "temps" | "faction", jour: number, victoire = false, etoiles = 0): void {
     this.horloge.bloquer("defaite", true);
-    const p = this.prm;
-    p.innerHTML = "";
-    const box = document.createElement("div");
-    box.className = "box def";
-    const h2 = document.createElement("h2");
-    h2.textContent = tr("DÉFAITE");
-    const c = document.createElement("div");
-    c.className = "cause";
-    c.textContent = cause === "citadelle"
-      ? tr("La citadelle est tombée. Les ennemis ont abattu ses murs, et le royaume s'est éteint avec elle.")
-      : cause === "peur"
-        ? tr("La peur a submergé le royaume.")
-        : cause === "population"
-          ? tr("Le dernier habitant est mort. La citadelle n'est plus qu'une ruine vide.")
-          : cause === "faction"
-          ? tr("Une faction a pris tout le pouvoir. Elle vous a chassé de la citadelle.")
-          : tr("Trois années ont passé sans que vous atteigniez la tour de Malbuisson. Le duc vous a rappelé.");
-    if (victoire) {
-      box.classList.add("vic");
-      h2.textContent = tr("VICTOIRE");
-      c.textContent = tr(this.victoireOpts.texte ?? "Vous avez atteint la tour de Malbuisson. Ce qu'Aymeric y a laissé vous attend dans la mission suivante.");
-    }
-    const tenu = document.createElement("div");
-    tenu.className = "tenu";
-    const an = Math.floor(jour / 360) + 1;
-    tenu.textContent = `${tr("Tenu jusqu'à l'année")} ${an}, ${tr("jour")} ${Math.floor(jour % 360) + 1}`;
-    const col = document.createElement("div");
-    col.className = "col";
-    const bt = (t: string, f: () => void, cls = ""): HTMLButtonElement => {
-      const x = document.createElement("button");
-      x.textContent = tr(t);
-      if (cls) x.className = cls;
-      x.onclick = f;
-      return x;
-    };
-    const suite = victoire ? this.victoireOpts.suivante : undefined;
+    this.fin = { cause, jour, victoire, etoiles, ...(victoire ? this.victoireOpts : {}) };
     this.victoireOpts = {};
-    if (suite)
-      col.append(
-        bt("Mission suivante", () => {
-          suite();
-          this.fermerParametres();
-          this.horloge.bloquer("defaite", false);
-          this.horloge.enPause = false;
-        }, "prim"),
-      );
-    col.append(
-      bt("Recommencer", () => {
-        this.actions.nouvellePartie();
-        this.fermerParametres();
-        this.horloge.bloquer("defaite", false);
-        this.horloge.enPause = false;
-      }, suite ? "" : "prim"),
-      bt("Menu principal", () => {
-        this.actions.nouvellePartie();
-        this.fermerParametres();
-        this.horloge.bloquer("defaite", false);
-        this.horloge.enPause = false;
-        this.ouvrir();
-      }),
-    );
-    box.append(h2);
-    if (victoire && etoiles > 0) {
-      // 1 à 5 étoiles, d'argent puis d'or ; elles s'allument l'une après l'autre
-      const st = document.createElement("div");
-      st.className = "etoiles " + (etoiles >= 3 ? "or" : "argent");
-      for (let i = 0; i < 5; i++) {
-        const e = document.createElement("span");
-        e.textContent = "★";
-        if (i < etoiles) {
-          e.className = "on";
-          e.style.animationDelay = `${0.35 + i * 0.28}s`;
-        }
-        st.appendChild(e);
-      }
-      box.append(st);
-    }
-    box.append(c, tenu, col);
-    p.appendChild(box);
-    p.classList.add("on");
+    this.montrer("fin");
   }
 
-  /** Victoire de la mission : même écran que la défaite, en or. */
   /** Victoire : texte propre à la mission, et bouton « Mission suivante » quand la campagne continue. */
   ouvrirVictoire(jour: number, etoiles = 0, o: { texte?: string; suivante?: () => void } = {}): void {
     this.victoireOpts = o;
     this.ouvrirDefaite("temps", jour, true, etoiles);
   }
-  private victoireOpts: { texte?: string; suivante?: () => void } = {};
 
-  /**
-   * Menu de campagne (Thomas, 2026-12-16 : simple pour l'instant, les 5 premières missions d'un premier chapitre).
-   * Proposition : campagne « La Lune Noire », chapitre I « Les Marches de brume » ; seule la mission 1 est ouverte.
-   */
-  ouvrirCampagne(): void {
-    const p = this.prm;
-    p.innerHTML = "";
-    const box = document.createElement("div");
-    box.className = "box camp";
-    const t = document.createElement("div");
-    t.className = "titre";
-    t.textContent = tr("Campagne");
-    const h2 = document.createElement("h2");
-    h2.textContent = tr("La Lune Noire");
-    box.append(t, h2);
-    const chap = (n: string, nom: string, etat: string, ouvert: boolean) => {
-      const d = document.createElement("div");
-      d.className = "chap" + (ouvert ? "" : " ferme");
-      d.innerHTML = `<span>${n} · ${tr(nom)}</span><small>${tr(etat)}</small>`;
-      return d;
-    };
-    // missions gagnées (prise en main, 2026-12-18) : chacune ouvre la suivante, tant qu'elle est écrite
-    const gagnees = Number(localStorage.getItem("dm_campagne") ?? 0) || 0;
-    const ECRITES = 2;
-    box.append(chap(tr("Chapitre") + " I", "Les Marches de brume", `${Math.min(5, gagnees)} / 5`, true));
-    // noms alignés sur claude/PRISE_EN_MAIN.md (validée par Thomas le 2026-12-18)
-    const MISSIONS: [string, string][] = [
-      ["Les premières terres", "Un seigneur vous envoie gouverner une citadelle au bord du monde connu. Votre prédécesseur a disparu."],
-      ["Le premier hiver", "Une seconde vallée, plus au nord, et un hiver pour la tenir. Le grenier y est vide."],
-      ["Les os de la lande", "Des squelettes sortent de la lande. Il vous faut des hommes en armes."],
-      ["Les trois voix", "Nobles, miliciens et clergé réclament chacun leur part."],
-      ["La Lune Noire", "Tout ce qui rôde dans la brume marche sur la citadelle."],
-    ];
-    MISSIONS.forEach(([nom, txt], i) => {
-      const ouverte = i < ECRITES && i <= gagnees;
-      const m = document.createElement("div");
-      m.className = "mis" + (ouverte ? "" : " ferme");
-      const num = document.createElement("div");
-      num.className = "num";
-      num.textContent = String(i + 1);
-      const tx = document.createElement("div");
-      tx.className = "txt";
-      const b = document.createElement("b");
-      b.textContent = tr(nom);
-      const s = document.createElement("span");
-      s.textContent = tr(txt);
-      tx.append(b, s);
-      m.append(num, tx);
-      if (ouverte) {
-        const go = document.createElement("button");
-        go.className = "prim";
-        go.textContent = tr("Jouer");
-        go.onclick = () => {
-          this.actions.nouvellePartie("campagne", i + 1);
-          this.fermerParametres();
-          this.fermer();
-        };
-        m.append(go);
-      } else {
-        const c = document.createElement("div");
-        c.className = "cad";
-        c.textContent = "🔒";
-        m.append(c);
+  // ----- dessin des écrans -----
+
+  private montrer(e: Ecran): void {
+    this.ecran = e;
+    const jeu = e === "pause" || e === "fin" || ((e === "prm" || e === "conf") && this.retourPrm === "pause");
+    this.root.classList.toggle("jeu", jeu);
+    this.root.classList.add("on");
+    this.echelle();
+    this.sc.innerHTML = this.html(e);
+    this.brancher(e);
+    // pictos recentrés sur leur pastille (boîte réelle du dessin, comme la maquette)
+    this.sc.querySelectorAll<SVGSVGElement>(".num svg,.mgrand svg,.og svg").forEach((v) => {
+      try {
+        const b = v.getBBox();
+        if (!b.width) return;
+        const m = Math.max(b.width, b.height) * 1.08;
+        v.setAttribute("viewBox", `${b.x + b.width / 2 - m / 2} ${b.y + b.height / 2 - m / 2} ${m} ${m}`);
+      } catch {
+        /* svg pas encore dessiné */
       }
-      box.append(m);
     });
-    box.append(chap(tr("Chapitre") + " II", "Les Lacs gelés", "Verrouillé", false), chap(tr("Chapitre") + " III", "La Lune de sang", "Verrouillé", false));
-    const act = document.createElement("div");
-    act.className = "act";
-    const r = document.createElement("button");
-    r.textContent = tr("Retour");
-    r.onclick = () => this.fermerParametres();
-    act.append(r);
-    box.append(act);
-    p.appendChild(box);
-    p.classList.add("on");
   }
 
-  /** Panneau des paramètres : langue et météo (depuis le menu de la partie ou le menu principal). */
-  ouvrirParametres(): void {
-    const p = this.prm;
-    p.innerHTML = "";
-    const box = document.createElement("div");
-    box.className = "box";
-    const h2 = document.createElement("h2");
-    h2.textContent = tr("Paramètres");
-    box.appendChild(h2);
-    const ligne = (nom: string, choix: [string, boolean, () => void][]) => {
-      const row = document.createElement("div");
-      row.className = "row";
-      const l = document.createElement("span");
-      l.textContent = tr(nom);
-      const bs = document.createElement("div");
-      bs.style.display = "flex";
-      bs.style.gap = "6px";
-      for (const [t, on, f] of choix) {
-        const x = document.createElement("button");
-        x.textContent = tr(t);
-        x.classList.toggle("on", on);
-        x.onclick = () => {
-          f();
-          this.ouvrirParametres();
-        };
-        bs.appendChild(x);
+  private html(e: Ecran): string {
+    const t = (s: string) => esc(tr(s));
+    const retour = `<button class="retour" data-a="retour">‹ ${t("Retour")}</button>`;
+    const mis = (ic: string, titre: string, sous: string, act: string, cls = "", chev = true) =>
+      `<button class="mis ${cls}" data-a="${act}"><div class="num">${ic}</div><div class="txt"><b>${t(titre)}</b>${sous ? `<span>${sous}</span>` : ""}</div>${chev ? '<div class="chev">›</div>' : ""}</button>`;
+    const gagnees = PREFS.lire("campagne_gagnees", Number(localStorage.getItem("dm_campagne") ?? 0) || 0);
+    if (e === "menu") {
+      const r = this.actions.resume();
+      const sous = `${t(r.mode === "libre" ? "Partie libre" : "Campagne")}${r.mode === "campagne" ? ` ${r.mission}` : ""} · ${esc(r.date)}`;
+      return `<div class="gauche"><div class="lune"></div><h1>DARK MOON</h1><div class="st">LTH Studio</div></div>
+<div class="droite">
+ ${mis(I.lune, "Continuer", sous, "continuer", "prim")}
+ ${mis(I.tour, "Nouvelle partie", t("Campagne ou partie libre"), "jouer")}
+ <button class="mis boutique" data-a="boutique"><div class="num">${I.bourse}</div><div class="txt"><b>${t("Boutique")}</b><span>${t("Nouveaux scénarios")}</span></div><div class="ruban">${t("Nouveau")}</div><div class="chev">›</div></button>
+ <div class="deux">${mis(I.livre, "Encyclopédie", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}${mis(I.coupe, "Succès", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}</div>
+ <div class="pied"><button class="mis" data-a="prm"><div class="num">${I.roue}</div>${t("Paramètres")}</button><button class="mis" data-a="savoir"><div class="num">${I.info}</div>${t("En savoir plus")}</button></div>
+</div><div class="ver">${t("version")} ${esc(__VERSION__)}</div>`;
+    }
+    if (e === "jouer") {
+      const etl = PREFS.lire<Record<string, number>>("etoiles", {}).libre ?? 0;
+      return `${retour}<div class="haut kick">${t("Nouvelle partie")}</div>
+<div class="choixjeu">
+ <div class="voie panel"><div class="mgrand">${I.drapeau}</div><div class="kick">${t("Campagne")}</div><h2>${t("La Lune Noire")}</h2><div class="prog">${Math.min(5, gagnees)} / 5</div><div class="bas"><button class="btn" data-a="campagne">${t("Jouer")}</button></div></div>
+ <div class="voie panel"><div class="mgrand">${I.carte}</div><div class="kick">${t("Partie libre")}</div><h2>${t("Terres sauvages")}</h2><div class="prog">${etoilesTxt(etl)}</div><div class="bas"><button class="btn" data-a="libre">${t("Jouer")}</button></div></div>
+</div>`;
+    }
+    if (e === "boutique") {
+      const offre = (g: string, nom: string, txt: string, q: string, prix: string, vedette = false) =>
+        `<div class="offre panel${vedette ? " vedette" : ""}">${vedette ? `<div class="badge">${t("Nouveau")}</div>` : ""}<div class="img"><img src="${gravure(g)}" alt=""></div><div class="corps"><b>${t(nom)}</b><span>${t(txt)}</span><div class="q">${t(q)}</div><button class="btn" data-a="acheter">${prix}</button></div></div>`;
+      return `${retour}<div class="haut kick">${t("Boutique")}</div><button class="restaurer" data-a="restaurer">${t("Restaurer mes achats")}</button>
+<div class="shop">${offre("guetteur", "Les Marches du Nord", "La neige ne fond plus. Les morts marchent sur la glace.", "Chapitre II · 5 missions", "4,99 €", true)}${offre("ecarlate", "La Nuit écarlate", "Une lune de sang qui ne se couche jamais.", "Scénario · 1 longue partie", "2,99 €")}${offre("lac", "Le Lac aux brumes", "Gouverner deux rives qu'un lac sépare.", "Scénario · 1 longue partie", "2,99 €")}</div>`;
+    }
+    if (e === "campagne") {
+      const cours = Math.min(gagnees, MISSIONS.length - 1);
+      if (this.missionVue < 0) this.missionVue = Math.min(cours, ECRITES - 1);
+      const v = this.missionVue;
+      const etoiles = PREFS.lire<Record<string, number>>("etoiles", {});
+      let svg = `<image href="${CAMPAGNE[Math.min(gagnees, 5)] ?? ""}" x="20" y="52" width="570" height="330"/>`;
+      for (let i = 1; i < MISSIONS.length; i++) {
+        const a = MISSIONS[i - 1], b = MISSIONS[i];
+        const mx = (a.x + b.x) / 2 + (b.y - a.y) * 0.25, my = (a.y + b.y) / 2 - (b.x - a.x) * 0.25;
+        svg += `<path class="chemin${i > gagnees ? " ferme" : ""}" d="M${a.x} ${a.y} Q${mx} ${my} ${b.x} ${b.y}"/>`;
       }
-      row.append(l, bs);
-      box.appendChild(row);
+      MISSIONS.forEach((m, i) => {
+        const ouverte = i < ECRITES && i <= gagnees;
+        const cls = i < gagnees ? "ok" : ouverte ? "cours" : "verr";
+        const contenu = ouverte || i < gagnees ? `<text>${i + 1}</text>` : CAD;
+        svg += `<g class="noeud ${cls}${i === v ? " sel" : ""}" data-m="${i}" transform="translate(${m.x} ${m.y})"><circle r="${cls === "cours" ? 19 : cls === "ok" ? 17 : 15}"/>${contenu}</g><text class="nomz${ouverte || i < gagnees ? "" : " sombre"}" x="${m.x}" y="${m.ny}">${t(m.nom)}</text>`;
+      });
+      const m = MISSIONS[v];
+      const ouverte = v < ECRITES && v <= gagnees;
+      const n = etoiles[`s0${v + 1}`] ?? 0;
+      const res = n > 0 ? `<span class="et">${"★".repeat(n)}${"☆".repeat(5 - n)}</span>` : `<span class="pas">${t(ouverte ? "pas encore jouée" : "verrouillée")}</span>`;
+      return `${retour}<div class="kick" style="position:absolute;top:30px;left:20px;width:570px;text-align:center">${t("La Lune Noire")} · ${t("Chapitre")} I</div>
+<div class="camp"><svg class="carte" width="844" height="390" viewBox="0 0 844 390">${svg}</svg></div>
+<div class="fiche panel"><div class="illu"><img src="${gravure(m.grav)}" alt=""></div><div class="fc"><div class="kick">${t("Mission")} ${v + 1}</div><b>${t(m.nom)}</b><div class="desc">${t(m.txt)}</div><div class="mres">${t("Votre meilleur résultat :")} ${res}</div>${ouverte ? `<button class="btn" data-a="mission">${t("Jouer")}</button>` : `<button class="btn sec" disabled>🔒 ${t(v < ECRITES ? "Gagnez la mission précédente" : "Bientôt")}</button>`}</div></div>`;
+    }
+    if (e === "savoir") {
+      return `${retour}<div class="liste panel"><div class="kick" style="text-align:center">${t("En savoir plus")}</div>
+${mis(I.livre, "Crédits", t("équipe, polices, sons et musiques libres"), "credits")}
+${mis(I.coeur, "Devenir mécène", t("Patreon de LTH Studio"), "bientot")}
+${mis(I.etoile, "Laisser un avis", t("sur la boutique"), "bientot")}
+${mis(I.drapeau, "Partager le jeu", t("envoyer le lien à un ami"), "partager")}
+<div style="text-align:center;font-size:11px;opacity:.55;margin-top:2px">Dark Moon · LTH Studio · ${t("version")} ${esc(__VERSION__)}</div></div>`;
+    }
+    if (e === "credits") {
+      return `${retour}<div class="liste panel"><div class="kick" style="text-align:center">${t("Crédits")}</div><div class="credits">
+<b>Dark Moon</b> · LTH Studio<br>${t("Conception : Thomas. Code, cartes et textes : Thomas avec Claude.")}<br>
+${t("Polices : IM Fell English (Igino Marini) et Cormorant Garamond, licence SIL OFL.")}<br>
+${t("Illustrations des événements : gravures produites pour le jeu.")}<br>
+${t("Sons et musiques : bientôt.")}</div></div>`;
+    }
+    if (e === "pause") {
+      const r = this.actions.resume();
+      return `<div class="pz panel"><h2 class="titreor">${t("PAUSE")}</h2><div class="date">${esc(r.date)}</div>
+${mis(I.lune, "Reprendre", "", "reprendre", "prim", false)}
+${mis(I.roue, "Paramètres", "", "prm")}
+${mis(I.refaire, "Recommencer", "", "recommencer", "", false)}
+${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
+    }
+    if (e === "prm" || e === "conf") {
+      const og = (i: number, ic: string, nom: string) => `<button class="og${this.ongletPrm === i ? " on" : ""}" data-og="${i}"><div class="num">${ic}</div>${t(nom)}</button>`;
+      const choix = (cle: string, opts: [string, string, boolean, string?][]) =>
+        `<div class="choix">${opts.map(([v, lib, on, s]) => `<button class="ch${on ? " on" : ""}" data-ch="${cle}" data-v="${v}">${t(lib)}${s ? `<small>${t(s)}</small>` : ""}</button>`).join("")}</div>`;
+      const cur = (cle: string, nom: string, ic: string) => {
+        const pos = PREFS.lire<number>(cle, 8) * 10;
+        let c = "";
+        for (let i = 0; i <= 10; i++) c += `<div class="cran" style="left:calc(${i * 10}% - 1px)"></div>`;
+        return `<div class="ligne"><div class="nom ic">${ic}${t(nom)}</div><div class="cur" data-cur="${cle}"><div class="rail"></div><div class="rempli" style="width:${pos}%"></div>${c}<div class="bt" style="left:${pos}%"></div></div></div>`;
+      };
+      let c = "";
+      if (this.ongletPrm === 0)
+        c = `<h3>${t("Son")}</h3>${cur("son_general", "Général", I.hp)}${cur("son_musique", "Musique", I.note)}${cur("son_bruitages", "Bruitages", I.cloche)}
+<div style="font-size:11.5px;opacity:.55;margin-top:auto">${t("10 crans par curseur, tout à gauche = coupé. Les ambiances (vent, foule, combat) suivent les bruitages.")}</div>`;
+      else if (this.ongletPrm === 1) {
+        const eco = PREFS.lire("econome", false);
+        const grand = PREFS.lire("texte", 1) > 1;
+        c = `<h3>${t("Affichage")}</h3>
+<div class="ligne"><div class="nom">${t("Météo")}<small>${t("pluie, neige, brume")}</small></div>${choix("meteo", [["1", "Oui", this.map.options.meteo], ["0", "Non", !this.map.options.meteo]])}</div>
+<div class="ligne"><div class="nom">${t("Qualité visuelle")}</div>${choix("econome", [["0", "Maximale", !eco, "par défaut"], ["1", "Économe", eco, "téléphones faibles"]])}</div>
+<div class="ligne"><div class="nom">${t("Taille du texte")}</div>${choix("texte", [["1", "Normale", !grand], ["1.15", "Grande", grand]])}</div>`;
+      } else
+        c = `<h3>${t("Jeu")}</h3>
+<div class="ligne"><div class="nom">${t("Langue")}</div>${choix("langue", [["fr", "Français", getLang() === "fr"], ["en", "English", getLang() === "en"]])}</div>
+<div class="ligne"><div class="nom">${t("Astuces")}<small>${t("bulles d'aide")}</small></div>${choix("astuces", [["1", "Oui", PREFS.lire("astuces", true)], ["0", "Non", !PREFS.lire("astuces", true)]])}</div>
+<div class="ligne" style="margin-top:auto;border-top:1px solid rgba(225,210,175,.15);padding-top:12px"><div class="nom" style="flex:1;width:auto">${t("Effacer la progression")}<small>${t("campagne, étoiles et succès")}</small></div><button class="btn danger" data-a="effacer">${t("Effacer…")}</button></div>`;
+      const prm = `<div class="prm panel"><div class="onglets"><div class="kick">${t("Paramètres")}</div>${og(0, I.hp, "Son")}${og(1, I.oeil, "Affichage")}${og(2, I.manette, "Jeu")}</div><div class="contenu"><button class="fermer" data-a="retour">✕</button>${c}</div>${e === "conf" ? '<div class="voile"></div>' : ""}</div>`;
+      if (e === "prm") return prm;
+      return `${prm}<div class="conf panel"><div class="etapes"><span>1 · ${t("Effacer…")}</span><span class="on">2 · ${t("Confirmer")}</span></div><h2>${t("Effacer toute la progression ?")}</h2>
+<p>${t("Missions, étoiles et succès seront perdus. On ne pourra pas revenir en arrière.")}</p>
+<div class="rang"><button class="btn sec" data-a="retour">${t("Annuler")}</button><button class="btn dangerfort" data-a="effacerok">${t("Oui, tout effacer")}</button></div></div>`;
+    }
+    // fin de partie
+    const f = this.fin!;
+    const s = this.actions.stats();
+    const CAUSES: Record<string, string> = {
+      citadelle: "La citadelle est tombée. Les ennemis ont abattu ses murs, et le royaume s'est éteint avec elle.",
+      peur: "La peur a submergé le royaume.",
+      population: "Le dernier habitant est mort. La citadelle n'est plus qu'une ruine vide.",
+      faction: "Une faction a pris tout le pouvoir. Elle vous a chassé de la citadelle.",
+      temps: "Trois années ont passé sans que vous atteigniez la tour de Malbuisson. Le duc vous a rappelé.",
     };
-    const o = this.map.options;
-    ligne("Langue", [["Français", getLang() === "fr", () => this.langue("fr")], ["English", getLang() === "en", () => this.langue("en")]]);
-    ligne("Météo", [[o.meteo ? "Oui" : "Non", o.meteo, () => (o.meteo = !o.meteo)]]);
-    // v0.0.10 (Thomas) : liste vidée, on ne garde que la langue et la météo
-    const act = document.createElement("div");
-    act.className = "act";
-    const ok = document.createElement("button");
-    ok.textContent = tr(this.depuisPartie ? "Retour" : "Fermer");
-    ok.onclick = () => (this.depuisPartie ? this.ouvrirMenuPartie() : this.fermerParametres());
-    act.append(ok);
-    box.appendChild(act);
-    p.appendChild(box);
-    p.classList.add("on");
+    const cause = f.victoire ? f.texte ?? "Vous avez atteint la tour de Malbuisson. Ce qu'Aymeric y a laissé vous attend dans la mission suivante." : CAUSES[f.cause];
+    let et = "";
+    if (f.victoire && f.etoiles > 0) {
+      et = `<div class="etoiles${f.etoiles >= 3 ? "" : " arg"}">`;
+      for (let i = 0; i < 5; i++) et += `<span${i < f.etoiles ? ` class="on" style="animation-delay:${(0.35 + i * 0.28).toFixed(2)}s"` : ""}>★</span>`;
+      et += "</div>";
+    }
+    const fa = s.factions;
+    const barre = (v: number, c: string) => `<div><div class="b"><i style="height:${Math.round(Math.min(100, v))}%;background:${c}"></i></div></div>`;
+    return `<div class="fin panel${f.victoire ? "" : " def"}"><h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}<div class="cause">${t(cause)}</div>
+<div class="kpis">
+ <div class="kpi"><div class="lab">${t("Durée")}</div><div class="v">${s.mois} ${t("mois")}</div><div class="s">${t("sur 36")}</div></div>
+ <div class="kpi"><div class="lab">${t("Population")}</div><div class="v">${I.gens}${s.population}</div><div class="s">${t("au plus haut :")} ${s.populationMax}</div></div>
+ <div class="kpi"><div class="lab">${t("Peur")}</div><div class="v" style="color:#e8a09a">${I.crane}${Math.round(s.peur)} %</div><div class="jauge"><i style="width:${Math.round(Math.min(100, s.peur))}%"></i></div><div class="s">${t("au pire :")} ${Math.round(s.peurMax)} %</div></div>
+ <div class="kpi"><div class="lab">${t("Factions")}</div><div class="facs">${barre(fa.a, "#d9b45a")}${barre(fa.m, "#9fb4c8")}${barre(fa.c, "#c9a0d8")}<div class="leg">${t("Aristocrates")} ${Math.round(fa.a)} %<br>${t("Miliciens")} ${Math.round(fa.m)} %<br>${t("Clergé")} ${Math.round(fa.c)} %</div></div></div>
+</div>
+<div class="act">${f.suivante ? `<button class="btn" data-a="suivante">${t("Mission suivante")}</button>` : ""}<button class="btn${f.suivante ? " sec" : ""}" data-a="rejouer">${t("Rejouer")}</button><button class="btn sec" data-a="principal">${t("Menu principal")}</button></div></div>`;
   }
 
-  fermerParametres(): void {
-    this.prm.classList.remove("on");
+  /** Actions des boutons de l'écran affiché. */
+  private brancher(e: Ecran): void {
+    const sc = this.sc;
+    const finDePartie = () => {
+      this.horloge.bloquer("defaite", false);
+      this.horloge.enPause = false;
+    };
+    const A: Record<string, () => void> = {
+      retour: () => this.retour(),
+      continuer: () => this.fermer(),
+      jouer: () => this.montrer("jouer"),
+      boutique: () => this.montrer("boutique"),
+      savoir: () => this.montrer("savoir"),
+      credits: () => this.montrer("credits"),
+      prm: () => this.ouvrirParametres(),
+      campagne: () => ((this.missionVue = -1), this.montrer("campagne")),
+      libre: () => {
+        this.actions.nouvellePartie("libre");
+        this.fermer();
+      },
+      mission: () => {
+        this.actions.nouvellePartie("campagne", this.missionVue + 1);
+        this.fermer();
+      },
+      acheter: () => this.actions.toast(tr("La boutique ouvrira bientôt : aucun achat pour l'instant.")),
+      restaurer: () => this.actions.toast(tr("La boutique ouvrira bientôt : aucun achat pour l'instant.")),
+      bientot: () => this.actions.toast(tr("Bientôt")),
+      partager: () => {
+        const url = location.href.split("#")[0];
+        const nav = navigator as Navigator & { share?: (d: { title: string; url: string }) => Promise<void> };
+        if (nav.share) nav.share({ title: "Dark Moon", url }).catch(() => undefined);
+        else navigator.clipboard?.writeText(url).then(() => this.actions.toast(tr("Lien copié."))).catch(() => undefined);
+      },
+      reprendre: () => this.fermerParametres(),
+      recommencer: () => {
+        // avec confirmation (maquette 06)
+        if (!confirmerDeuxFois(sc.querySelector<HTMLElement>('[data-a="recommencer"] b'), tr("Toucher encore pour recommencer"))) return;
+        this.actions.nouvellePartie();
+        this.fermerParametres();
+      },
+      quitter: () => {
+        this.actions.sauver();
+        this.horloge.bloquer("pause", false);
+        this.ouvrir();
+      },
+      effacer: () => this.montrer("conf"),
+      effacerok: () => {
+        for (const k of ["dm_campagne", "dm_campagne_gagnees", "dm_etoiles"]) localStorage.removeItem(k);
+        this.actions.toast(tr("Progression effacée."));
+        this.montrer("prm");
+      },
+      suivante: () => {
+        const f = this.fin?.suivante;
+        this.fin = null;
+        finDePartie();
+        this.root.classList.remove("on");
+        f?.();
+      },
+      rejouer: () => {
+        this.fin = null;
+        finDePartie();
+        this.actions.nouvellePartie();
+        this.root.classList.remove("on");
+      },
+      principal: () => {
+        this.fin = null;
+        finDePartie();
+        this.actions.nouvellePartie();
+        this.ouvrir();
+      },
+    };
+    sc.querySelectorAll<HTMLElement>("[data-a]").forEach((b) => {
+      const f = A[b.dataset.a ?? ""];
+      if (f) b.onclick = f;
+    });
+    if (e === "campagne")
+      sc.querySelectorAll<SVGGElement>(".noeud").forEach((g) => {
+        g.addEventListener("click", () => {
+          this.missionVue = Number(g.dataset.m);
+          this.montrer("campagne");
+        });
+      });
+    if (e === "prm" || e === "conf") {
+      sc.querySelectorAll<HTMLElement>("[data-og]").forEach((b) => (b.onclick = () => ((this.ongletPrm = Number(b.dataset.og)), this.montrer("prm"))));
+      sc.querySelectorAll<HTMLElement>("[data-ch]").forEach((b) => {
+        b.onclick = () => {
+          const v = b.dataset.v!;
+          switch (b.dataset.ch) {
+            case "meteo":
+              this.map.options.meteo = v === "1";
+              break;
+            case "econome":
+              PREFS.ecrire("econome", v === "1");
+              this.actions.qualite(v === "1");
+              break;
+            case "texte":
+              PREFS.ecrire("texte", Number(v));
+              this.actions.texte(Number(v));
+              break;
+            case "langue":
+              setLang(v as "fr" | "en");
+              break;
+            case "astuces":
+              PREFS.ecrire("astuces", v === "1");
+              this.actions.astuces(v === "1");
+              break;
+          }
+          this.montrer("prm");
+        };
+      });
+      // curseurs de volume : 10 crans, sans chiffres (les sons arrivent avec le fil SONS & MUSIQUE)
+      sc.querySelectorAll<HTMLElement>("[data-cur]").forEach((c) => {
+        const poser = (ev: PointerEvent) => {
+          const r = c.getBoundingClientRect();
+          const n = Math.max(0, Math.min(10, Math.round(((ev.clientX - r.left) / r.width) * 10)));
+          PREFS.ecrire(c.dataset.cur!, n);
+          (c.querySelector(".rempli") as HTMLElement).style.width = `${n * 10}%`;
+          (c.querySelector(".bt") as HTMLElement).style.left = `${n * 10}%`;
+        };
+        c.onpointerdown = (ev) => {
+          c.setPointerCapture(ev.pointerId);
+          poser(ev);
+          c.onpointermove = poser;
+        };
+        c.onpointerup = () => (c.onpointermove = null);
+      });
+    }
   }
+}
 
-  private langue(l: "fr" | "en"): void {
-    setLang(l);
-    this.build();
-  }
+/** Premier toucher : le libellé demande confirmation ; second toucher dans les 3 s : on y va. */
+function confirmerDeuxFois(el: HTMLElement | null, msg: string): boolean {
+  if (!el) return true;
+  if (el.dataset.arme === "1") return true;
+  el.dataset.arme = "1";
+  const avant = el.textContent ?? "";
+  el.textContent = msg;
+  setTimeout(() => {
+    el.dataset.arme = "";
+    el.textContent = avant;
+  }, 3000);
+  return false;
+}
+
+function esc(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function etoilesTxt(n: number): string {
+  return "★".repeat(n) + "☆".repeat(Math.max(0, 5 - n));
 }

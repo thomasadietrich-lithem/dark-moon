@@ -17,6 +17,8 @@ export interface Astuce {
 const DUREE = 14;
 
 export class Astuces {
+  /** Bulles d'astuces ordinaires (réglage Jeu > Astuces) ; les « Nouveau » restent. */
+  actives = true;
   private root = document.createElement("div");
   private txt = document.createElement("p");
   private active: string | null = null;
@@ -106,7 +108,7 @@ export class Astuces {
       if (bloque || this.temps >= this.finAffichage) this.fermer(false);
       return;
     }
-    if (bloque || dt <= 0) return;
+    if (bloque || dt <= 0 || !this.actives) return;
     const a = this.liste.find((x) => this.temps >= (this.prochaine.get(x.id) ?? 0) && x.quand());
     if (!a) return;
     this.active = a.id;
