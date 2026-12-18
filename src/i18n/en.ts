@@ -849,4 +849,5 @@ export const EN: Record<string, string> = {
   "Recherches requises": "Research required",
   "{n} régions requises": "{n} regions required",
   "Recherche lancée : {n}.": "Research started: {n}.",
+  "Tournez votre appareil : le jeu se joue en paysage.": "Turn your device: the game is played in landscape.",
 };

@@ -293,5 +293,6 @@
  "<div class=\"vide\">{0}</div>",
  "<div class=\"verrou\"><svg width=\"18\" height=\"20\" viewBox=\"-6 -6 12 14\">{0}</svg><span>{1}</span></div>",
  "<div class=\"cran\" style=\"left:{0}%\"></div>",
- "conic-gradient(from {0}deg, #000 0deg {1}deg, transparent {2}deg)"
+ "conic-gradient(from {0}deg, #000 0deg {1}deg, transparent {2}deg)",
+ "<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"><rect x=\"14\" y=\"4\" width=\"20\" height=\"40\" rx=\"4\"/><line x1=\"21\" y1=\"38\" x2=\"27\" y2=\"38\"/></svg><p></p>"
 ]

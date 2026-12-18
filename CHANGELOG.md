@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.80 — 2026-12-18
+
+- Paysage obligatoire (C123) : en portrait sur un écran tactile, un voile demande de tourner l'appareil et le temps s'arrête ; verrouillage paysage tenté au premier toucher (appli installée).
+
 ## 0.0.79 — 2026-12-18
 
 - Notifications : cloche à gauche de l'objectif, fil mêlant alertes, objectifs et astuces (C104) ; bulles qui se replient en temps réel (C105).

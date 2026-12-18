@@ -23,6 +23,7 @@ import { Ambiance } from "./render/nuit";
 import { Bandeau } from "./ui/bandeau";
 import { ArbreTechno, dureeRecherche } from "./ui/arbre";
 import { Son } from "./audio/son";
+import { Paysage } from "./ui/paysage";
 import { Journal } from "./ui/journal";
 import { Menu, PREFS } from "./ui/menu";
 import { MenuCirculaire, type Choix } from "./ui/radial";
@@ -79,6 +80,7 @@ let jeu = new Jeu();
 const son = new Son();
 // fil d'actualité (Thomas, 2026-12-18) : alertes, objectifs, astuces et messages, à relire
 const journal = new Journal(() => dateTexte(horloge.jour));
+const paysage = new Paysage(); // C123 : paysage obligatoire
 {
   // or dépensé : toute dépense voulue (payer) fait sonner la bourse
   const payer = Jeu.prototype.payer;
@@ -646,7 +648,8 @@ function draw(): void {
   lastT = t;
   suivrePerf(dt);
   journal.visible(phase === "carte" && !menu?.affiche && !(atelier && atelier.mode !== "jeu"));
-  document.body.classList.toggle("menuon", !!menu?.affiche); // C114 : objectif caché sous les menus
+  document.body.classList.toggle("menuon", !!menu?.affiche);
+  horloge.bloquer("portrait", paysage.portrait); // C114 : objectif caché sous les menus
   son.maj({
     nuit: map.nuit > 0.5 ? 0 : map.nuit > 0.15 ? 1 : 0,
     pleineLune: map.nuit > 0.5, sang: map.sang && map.nuit > 0.5,
