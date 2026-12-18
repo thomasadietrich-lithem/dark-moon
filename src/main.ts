@@ -514,6 +514,16 @@ function finirChantiers(): void {
   // recherches : elles prennent du temps (Thomas, 2026-12-17)
   if (arbre?.avancer(horloge.jour)) toast(tr("Recherche achevée."));
   bandeau?.majRecherche(arbre?.progres(horloge.jour) ?? null);
+  // tribut des terres : la carte dit au jeu combien de cases sont à vous, et combien portent un bâtiment
+  let nPos = 0;
+  let nBat = 0;
+  for (const [id, st] of map.statuts) {
+    if (st !== "possede" || id === map.citadelle) continue;
+    nPos++;
+    if ((jeu.batiments.get(id)?.niveau ?? 0) > 0) nBat++;
+  }
+  jeu.casesPossedees = nPos;
+  jeu.casesBaties = nBat;
   for (const c of jeu.avance(horloge.jour)) {
     if (c.type === "decouverte") map.setHidden(c.tuile, false);
     else if (c.type === "prise") map.setStatut(c.tuile, "possede");
@@ -1916,9 +1926,14 @@ function poserCitadelle(): void {
   if (map.citadelle >= 0) jeu.batiments.set(map.citadelle, { id: CITADELLE.id, niveau: 1, produit: "or" });
 }
 
-/** Nouvelle partie : jour 165 de l'année 1, citadelle et deux cases découvertes, centrage sur la citadelle. */
-function nouvellePartie(): void {
+/**
+ * Nouvelle partie : jour 165 de l'année 1, citadelle et deux cases découvertes, centrage sur la citadelle. Sans mode
+ * donné (Recommencer), on garde celui de la partie en cours. Partie libre : or et bois de départ variables (graine).
+ */
+function nouvellePartie(mode?: "campagne" | "libre"): void {
+  const m = mode ?? jeu.mode ?? "campagne";
   jeu = new Jeu();
+  jeu.commencer(m, Date.now() >>> 0, S01.depart);
   finDePartie = false;
   oublierChaos();
   briefingFait = false;
@@ -1942,6 +1957,7 @@ function startMap(): void {
   arbre = new ArbreTechno(horloge, {
     stocks: () => (jeu.infini ? (Object.fromEntries(STOCKS.map((k) => [k, 9999])) as Record<Stock, number>) : jeu.stocks),
     payer: (p) => jeu.payer(p, "Recherches"),
+    cases: () => (jeu.infini ? 999 : jeu.casesPossedees),
   });
   // l'arbre règle le jeu : passages d'âge (nombre d'escouades, ressources), rang des escouades (Troupes I à III), moulin
   arbre.quandAcquis = (id) => {

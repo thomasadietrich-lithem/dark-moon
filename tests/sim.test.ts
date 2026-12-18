@@ -93,7 +93,7 @@ test("3 années durent environ 20 minutes à ×1", () => {
   assert.ok(t > 18 * 60 && t < 22 * 60, `${(t / 60).toFixed(1)} min`);
 });
 
-test("chantiers : découverte en 15 jours, revendiquer en 5 jours, construction niveau 2 en 2 mois, production mensuelle", async () => {
+test("chantiers : découverte en 15 jours, revendiquer en 5 jours, construction niveau 2 en 20 jours, production mensuelle", async () => {
   const { Jeu } = await import("../src/core/jeu");
   const { DUREE_DECOUVERTE, DUREE_PRISE, dureeNiveau, prixNiveau } = await import("../src/data/batiments");
   const j = new Jeu();
@@ -110,7 +110,8 @@ test("chantiers : découverte en 15 jours, revendiquer en 5 jours, construction 
   assert.equal(j.peur, p0, "la peur ne monte pas avec le temps seul");
   j.subir("luneDeSang");
   assert.ok(j.peur > p0, "la peur monte avec les événements");
-  assert.equal(dureeNiveau(2), 60);
+  // chantiers raccourcis (fiche rythme, 2026-12-18)
+  assert.deepEqual([1, 2, 3, 4, 5].map(dureeNiveau), [10, 20, 30, 45, 60]);
   const or0 = j.stocks.or;
   assert.ok(!j.peutPayer({ or: or0 + 1 }));
   j.prevoir(5, "bois");
@@ -194,4 +195,100 @@ test("une escouade présente purifie une case corrompue, et le bruit attire les 
   b2.repos = 9999;
   B.avance(412.5, A, 0, carte);
   assert.equal(b2.vers, 5);
+});
+
+test("rythme : départ fixe en campagne, variable en partie libre, à graine", async () => {
+  const { Jeu } = await import("../src/core/jeu");
+  const { DEPART_CAMPAGNE, DEPART_LIBRE } = await import("../src/data/batiments");
+  const c = new Jeu();
+  c.commencer("campagne", 123);
+  assert.equal(c.stocks.or, DEPART_CAMPAGNE.or);
+  assert.equal(c.stocks.bois, DEPART_CAMPAGNE.bois);
+  const vus = new Set<string>();
+  for (let g = 1; g <= 40; g++) {
+    const l = new Jeu();
+    l.commencer("libre", g);
+    assert.ok(l.stocks.or >= DEPART_LIBRE.or[0] && l.stocks.or <= DEPART_LIBRE.or[1]);
+    assert.ok(l.stocks.bois >= DEPART_LIBRE.bois[0] && l.stocks.bois <= DEPART_LIBRE.bois[1]);
+    assert.ok(l.stocks.bois <= l.capacite("bois"), "le bois de départ tient dans la réserve");
+    vus.add(`${l.stocks.or}/${l.stocks.bois}`);
+    const l2 = new Jeu();
+    l2.commencer("libre", g);
+    assert.equal(l2.stocks.or, l.stocks.or, "même graine, même départ");
+  }
+  assert.ok(vus.size > 10, "les départs varient d'une partie libre à l'autre");
+});
+
+test("rythme : tribut des terres et trouvailles d'exploration", async () => {
+  const { Jeu } = await import("../src/core/jeu");
+  const { TRIBUT_CASE, TRIBUT_BATIMENT, TROUVAILLE } = await import("../src/data/batiments");
+  const j = new Jeu();
+  const sans = j.production().or;
+  j.casesPossedees = 6;
+  j.casesBaties = 2;
+  assert.equal(j.production().or - sans, 6 * TRIBUT_CASE + 2 * TRIBUT_BATIMENT);
+  let or = 0;
+  let autres = 0;
+  for (let i = 0; i < 200; i++) {
+    const t = j.trouvaille();
+    if (t.stock === "or") {
+      assert.ok(t.gain >= TROUVAILLE.or[0] && t.gain <= TROUVAILLE.or[1]);
+      or++;
+    } else autres++;
+  }
+  assert.ok(or > 120 && autres > 20, `surtout de l'or, parfois autre chose (${or} / ${autres})`);
+  // une exploration finie rapporte sa trouvaille
+  const k = new Jeu();
+  const avant = k.stocks.or + k.stocks.bois + k.stocks.population;
+  k.lancer({ tuile: 3, type: "decouverte", debut: 0, duree: 15 }, {});
+  k.avance(15);
+  assert.ok(k.stocks.or + k.stocks.bois + k.stocks.population > avant);
+  assert.equal(k.retours.length, 1);
+});
+
+test("rythme : chaque passage d'âge est payable avec les réserves pleines, et demande des cases", async () => {
+  const { Jeu } = await import("../src/core/jeu");
+  const { TECHNOS, CASES_AGE } = await import("../src/data/technologies");
+  const { CAPACITE_BASE, CAPACITE_PAR_DEPOT, PRIX_ESCOUADE } = await import("../src/data/batiments");
+  const j = new Jeu();
+  for (const t of TECHNOS.filter((x) => x.ligne === "age" && x.niveau > 1)) {
+    for (const [k, v] of Object.entries(t.prix)) {
+      if (k === "or") continue;
+      const max = CAPACITE_BASE[k] + 3 * CAPACITE_PAR_DEPOT[k];
+      assert.ok((v ?? 0) <= max, `${t.id} : ${v} ${k} pour ${max} de place au plus`);
+    }
+    assert.ok(CASES_AGE[t.age] > 0);
+  }
+  assert.ok(j.capacite("bois") >= 0);
+  // recruter : des hommes et des vivres, pas d'or (Thomas, 2026-12-18)
+  assert.equal(PRIX_ESCOUADE.or ?? 0, 0);
+  assert.ok((PRIX_ESCOUADE.population ?? 0) > 0 && (PRIX_ESCOUADE.nourriture ?? 0) > 0);
+});
+
+test("rythme : départ de mission fixe, logement, chauffage, coûts en nature", async () => {
+  const { Jeu } = await import("../src/core/jeu");
+  const { S01 } = await import("../src/data/scenarios/s01");
+  const { PRIX_DECOUVERTE, prixBatiment, DEPOTS, LOGEMENT_BASE, LOGEMENT_PAR_MAISON } = await import("../src/data/batiments");
+  // campagne : la mission fixe son départ, toujours le même
+  for (const g of [1, 99, 12345]) {
+    const j = new Jeu();
+    j.commencer("campagne", g, S01.depart);
+    assert.equal(j.stocks.or, S01.depart!.or);
+    assert.equal(j.stocks.bois, S01.depart!.bois);
+  }
+  // logement : la population plafonne à 20 + 30 par niveau de Maisons
+  const j = new Jeu();
+  Object.assign(j.stocks, { nourriture: 30, bois: 30 });
+  j.base.maisons = 1;
+  assert.equal(j.logement(), LOGEMENT_BASE + LOGEMENT_PAR_MAISON);
+  j.stocks.population = 48;
+  assert.equal(j.production().population, 2);
+  j.stocks.population = 50;
+  assert.equal(j.production().population, 0);
+  // chauffage : 2 pour la citadelle + 1 par niveau de Maisons
+  assert.equal(j.consommation().bois, 3);
+  // explorer reste en or (remboursé par les trouvailles), réserves = bois
+  assert.ok((PRIX_DECOUVERTE.or ?? 0) > 0);
+  assert.equal(prixBatiment(DEPOTS.bois, 1).or ?? 0, 0);
+  assert.ok((prixBatiment(DEPOTS.bois, 1).bois ?? 0) > 0);
 });

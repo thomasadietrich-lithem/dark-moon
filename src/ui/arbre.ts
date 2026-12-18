@@ -11,7 +11,7 @@ import type { Horloge } from "../core/calendrier";
 import { tr } from "../i18n/i18n";
 import { picto, quandPicto } from "../render/pictos";
 import { NOM_STOCK, PICTO_STOCK, STOCKS, type Prix, type Stock } from "../data/batiments";
-import { ACQUIS_DEPART, AGE_NOM, DEBLOQUE_AGE, LIGNES, ONGLETS, ONGLET_NOM, TECHNOS, niveauLigne, type Ligne, type Onglet, type Techno } from "../data/technologies";
+import { ACQUIS_DEPART, AGE_NOM, CASES_AGE, DEBLOQUE_AGE, LIGNES, ONGLETS, ONGLET_NOM, TECHNOS, niveauLigne, type Ligne, type Onglet, type Techno } from "../data/technologies";
 
 const ROMAIN = ["", "I", "II", "III", "IV", "V"];
 const nomT = (t: Techno): string => (t.ligne === "age" ? tr(AGE_NOM[t.niveau]) : `${tr(LIGNES.find((l) => l.id === t.ligne)!.nom)} ${ROMAIN[t.niveau]}`);
@@ -35,6 +35,8 @@ function icone(p: string, d: number, style?: string, alpha = 1): HTMLCanvasEleme
 export interface LienArbre {
   stocks(): Record<Stock, number>;
   payer(p: Prix): boolean;
+  /** Cases possédées (hors citadelle) : un passage d'âge en demande un certain nombre (fiche rythme, 2026-12-18). */
+  cases?(): number;
 }
 
 /**
@@ -208,7 +210,12 @@ export class ArbreTechno {
   private etat(t: Techno): "acq" | "dis" | "ver" {
     if (this.acquis.has(t.id)) return "acq";
     const age = t.ligne === "age" ? t.age - 1 : t.age;
-    return t.requis.every((r) => this.acquis.has(r)) && age <= this.age ? "dis" : "ver";
+    return t.requis.every((r) => this.acquis.has(r)) && age <= this.age && this.assezDeCases(t) ? "dis" : "ver";
+  }
+
+  /** Passage d'âge : assez de cases possédées ? */
+  private assezDeCases(t: Techno): boolean {
+    return t.ligne !== "age" || (this.lien.cases?.() ?? 999) >= (CASES_AGE[t.age] ?? 0);
   }
 
   private prixEl(p: Prix, taille: number): HTMLDivElement {
@@ -330,6 +337,7 @@ export class ArbreTechno {
     if (e === "acq") st.textContent = tr("Acquise");
     else if (e === "dis") st.textContent = tr("Disponible");
     else if (!t.requis.every((r) => this.acquis.has(r))) st.textContent = `${tr("Demande")} : ${t.requis.map((r) => nomT(TECHNOS.find((x) => x.id === r)!)).join(", ")}`;
+    else if (!this.assezDeCases(t)) st.textContent = `${tr("Demande")} : ${tr("{n} cases à vous").replace("{n}", String(CASES_AGE[t.age]))} (${this.lien.cases?.() ?? 0} / ${CASES_AGE[t.age]})`;
     else st.textContent = `${tr("Demande")} : ${tr(AGE_NOM[t.ligne === "age" ? t.age - 1 : t.age])}`;
     f.append(icone(t.picto, 80, "couleur"), h, p);
     if (t.ligne === "age" && DEBLOQUE_AGE[t.age]?.length) {

@@ -74,8 +74,9 @@ function prixDe(l: Ligne, n: number, age: number): Prix {
   if (l.id === "age") {
     if (n === 1) return {};
     // passer à l'âge N : la ressource de l'âge N-1 et de l'or, en crescendo
-    // coûts divisés par deux (Thomas, 2026-12-17)
-    return { or: [0, 0, 30, 60, 100, 150][age], [RESSOURCE_AGE[age - 1]]: [0, 0, 30, 40, 50, 60][age] };
+    // coûts divisés par deux (Thomas, 2026-12-17), puis à la taille des réserves (fiche rythme, 2026-12-18 : avant,
+    // l'âge IV demandait 50 pierre pour 40 de place au plus, et l'âge V 60 fer pour 20)
+    return { or: [0, 0, 20, 50, 90, 140][age], [RESSOURCE_AGE[age - 1]]: [0, 0, 20, 30, 30, 15][age] };
   }
   const p: Prix = { or: 10 + 15 * (age - 1) };
   // matériaux rares : prix réduits à l'échelle des réserves (Thomas, 2026-12-17 20 h 24)
@@ -103,6 +104,9 @@ export const TECHNOS: Techno[] = LIGNES.flatMap((l) =>
     };
   }),
 );
+
+/** Passer à l'âge N demande de posséder ce nombre de cases (citadelle non comptée) : fiche rythme, Thomas 2026-12-18. */
+export const CASES_AGE: Record<number, number> = { 2: 3, 3: 8, 4: 15, 5: 22 };
 
 /** Ce qu'on possède dès le départ. */
 export const ACQUIS_DEPART = ["age1", "champs1", "bucheron1", "troupes1"];

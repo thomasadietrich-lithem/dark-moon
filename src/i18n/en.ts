@@ -104,6 +104,7 @@ export const EN: Record<string, string> = {
   "Fermer": "Close",
   "Touchez une pastille pour lire sa description.": "Tap a badge to read its description.",
   "Demande": "Requires",
+  "{n} cases à vous": "{n} tiles of your own",
   "Aucun prérequis": "No prerequisite",
   "Acquise": "Acquired",
   "Disponible": "Available",
