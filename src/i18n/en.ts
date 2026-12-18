@@ -915,4 +915,5 @@ export const EN: Record<string, string> = {
   "Vos gens en vivent : chaque foyer mange /f et brûle /w un peu chaque mois.": "Your people live on them: each household eats /f and burns /w a little every month.",
   "Ranger dans les notifications": "Put away in notifications",
   "Supprimer": "Delete",
+  "Vos gens vivent de /f et de /w : chaque foyer en consomme un peu chaque mois.": "Your people live on /f and /w: each household uses up a little every month.",
 };

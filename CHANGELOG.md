@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.113 — 2026-12-18
+- Scénario 1 rév. 30 : nouveau texte de l'astuce nourriture et bois.
+
 ## 0.0.112 — 2026-12-18
 - Chaque nouvel objectif remet le temps à vitesse normale (C173).
 

@@ -45,7 +45,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 29,
+ "revision": 30,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -276,7 +276,7 @@ export const S01: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : nourriture et bois",
-     "texte": "Vos gens en vivent : chaque foyer mange /f et brûle /w un peu chaque mois."
+     "texte": "Vos gens vivent de /f et de /w : chaque foyer en consomme un peu chaque mois."
     }
    ],
    "note": "Fusion des notifications « bois » et « réserves » (Thomas, 2026-12-18 21 h 59). Nourriture et bois sont visibles dès le départ et ne s'allument pas : seule l'astuce s'affiche, sans éclairage ni gigotement."
