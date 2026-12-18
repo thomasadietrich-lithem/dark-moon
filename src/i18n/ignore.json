@@ -363,5 +363,8 @@
  "Bois réduit de 30 à 10 (Thomas, 2026-12-18 23 h 26 : rappeler au joueur de construire sa production). Or et nourriture provisoires (fil d'équilibrage).",
  "Bois : 15 (Thomas, 2026-12-18 23 h 36 : « on commence avec 5 bois de plus », après 10 à 23 h 26). Or et nourriture provisoires (fil d'équilibrage).",
  "Bois : 15 (Thomas, 2026-12-18 23 h 36 : « on commence avec 5 bois de plus », après 10 à 23 h 26). Or et nourriture provisoires (fil d'équilibrage). Nourriture 25 au lieu de 20 (Thomas, 23 h 39 : « un peu plus de nourriture au début »).",
- "L'objectif échoue au premier jour de l'hiver s'il n'est pas atteint (Thomas, 2026-12-18 23 h 39). Par défaut, un objectif échoué fait perdre la partie."
+ "L'objectif échoue au premier jour de l'hiver s'il n'est pas atteint (Thomas, 2026-12-18 23 h 39). Par défaut, un objectif échoué fait perdre la partie.",
+ "Validée par Thomas le 2026-12-18 à 23 h 45. Elle remplace les 4 astuces de l'influence. Parchemin des événements, gravure en haut à gauche, titre et texte au centre ; à droite le mot « Influence » au-dessus des 3 fioles (couleurs du jeu, paliers 50/70/90 en pointillés, picto de la faction centré dans le liquide, nom dessous) ; un seul bouton. Jeu en pause.",
+ "<span class=\"pal\" style=\"bottom:{0}%\"></span>",
+ "<div class=\"schema\"><div class=\"tit\">{0}</div><div class=\"fios\">{1}</div></div>"
 ]

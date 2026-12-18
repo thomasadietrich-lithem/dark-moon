@@ -101,6 +101,22 @@ const CSS = `
 .evt .etroit{width:760px;grid-template-columns:1fr}
 .evt .etroit .main>.sur,.evt .etroit .main>h1,.evt .etroit .main>p{grid-column:1/-1}
 .evt .etroit .side{display:none}
+.evt .expl .rang{grid-column:1/-1;display:flex;gap:26px;align-items:center}
+.evt .expl .rang .side{flex:none;width:140px;height:140px}
+.evt .expl .rang .side img{width:160px;height:160px;margin:-10px}
+.evt .expl .txt{flex:1 1 0;min-width:240px}
+.evt .expl .lst{grid-column:1/-1;margin-top:16px}
+.evt .expl .lst .bil{text-align:center}
+.evt .expl .schema{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px}
+.evt .expl .schema .tit{font-family:'IM Fell English SC',Georgia,serif;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:#7a5d3c}
+.evt .expl .fios{display:flex;align-items:flex-end}
+.evt .expl .fio{width:86px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.evt .expl .tube{width:30px;height:120px;border:2px solid #2a1f16;border-radius:4px;position:relative;background:#efe3c8;overflow:hidden}
+.evt .expl .tube i{position:absolute;left:0;right:0;bottom:0}
+.evt .expl .tube .pal{position:absolute;left:0;right:0;border-top:1.5px dashed #2a1f16}
+.evt .expl .tube .emb{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;color:#2a1f16}
+.evt .expl .tube .emb svg{width:20px;height:20px}
+.evt .expl .nom{font-size:14px}
 .evt .compact{width:780px;grid-template-columns:120px 1fr;column-gap:14px;padding:22px 26px 20px 18px}
 .evt .compact .side img{width:136px;height:136px;margin:-8px}
 .evt .compact .side .lunegr{width:60px;height:60px}
@@ -374,6 +390,43 @@ export class FenetreEvenement {
       if (t) b.appendChild(t);
       b.classList.remove("grd", "free");
     });
+    this.ajuster();
+  }
+
+  /**
+   * Fenêtre d'« explication critique » (C191, Thomas, 2026-12-18 23 h 45), modèle réutilisable : parchemin, gravure en
+   * haut à gauche (absente tant qu'elle n'existe pas), « Nouveau », titre et une phrase au centre, un schéma à droite,
+   * un seul bouton. Le jeu reste en pause tant qu'elle est ouverte.
+   */
+  explication(f: { sur?: string; titre: string; texte: string; bouton?: string; illustration?: string }, schema: string, fin: () => void): void {
+    this.direct = true;
+    const ill = f.illustration ? `claude/maquettes_menus/parchemins_s01/${f.illustration}.png` : undefined;
+    this.ouvrir({ id: f.illustration ?? "explication", t: f.titre, th: "lune", ty: "B", an: [], tx: f.texte, o: [[f.bouton ?? tr("Compris"), {}, {}]], gravure: ill }, tr(f.sur ?? "Nouveau"), () => fin());
+    const L = this.let;
+    if (!L) return;
+    L.classList.add("bref", "expl");
+    L.querySelector(".leg")?.remove();
+    L.querySelector(".pied")?.remove();
+    L.querySelectorAll(".bil").forEach((b) => {
+      const t = b.firstElementChild;
+      b.innerHTML = "";
+      if (t) b.appendChild(t);
+      b.classList.remove("grd", "free");
+    });
+    // une rangée : gravure | texte | schéma ; le bouton dessous, sur toute la largeur
+    const rang = document.createElement("div");
+    rang.className = "rang";
+    const txt = document.createElement("div");
+    txt.className = "txt";
+    const side = L.querySelector(".side");
+    txt.append(...[".sur", "h1", "p"].map((q) => L.querySelector(q)).filter((x): x is Element => !!x));
+    if (side?.querySelector("img")) rang.appendChild(side);
+    else side?.remove();
+    rang.append(txt);
+    rang.insertAdjacentHTML("beforeend", schema);
+    const lst = L.querySelector(".lst");
+    L.querySelector(".main")?.prepend(rang);
+    if (lst) L.querySelector(".main")?.appendChild(lst);
     this.ajuster();
   }
 

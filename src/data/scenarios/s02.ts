@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 13,
+ "revision": 14,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -282,7 +282,7 @@ export const S02: Scenario = {
    "cibles": [
     "factions"
    ],
-   "astuces": [
+   "astuces_avant_fenetre": [
     {
      "titre": "Nouveau : l'influence",
      "texte": "Trois voix pèsent sur la citadelle : une jauge qui monte est une mauvaise nouvelle."
@@ -299,7 +299,19 @@ export const S02: Scenario = {
      "titre": "Le Clergé",
      "texte": "Le prêtre Odon tient le temple. Une offrande le calme ; une charge confiée le rend plus fort."
     }
-   ]
+   ],
+   "astuces": [],
+   "fenetre": {
+    "modele": "explication_critique",
+    "sur": "Nouveau",
+    "titre": "Les trois voix de la citadelle",
+    "texte": "Chaque faction a sa jauge d'influence. Si l'une atteint le maximum, elle prend le pouvoir et la partie est perdue.",
+    "schema": "jauges_influence",
+    "bouton": "Compris",
+    "illustration": "g_influence",
+    "maquette": "claude/maquettes_menus/influence_m2/inf_v5.png",
+    "note": "Validée par Thomas le 2026-12-18 à 23 h 45. Elle remplace les 4 astuces de l'influence. Parchemin des événements, gravure en haut à gauche, titre et texte au centre ; à droite le mot « Influence » au-dessus des 3 fioles (couleurs du jeu, paliers 50/70/90 en pointillés, picto de la faction centré dans le liquide, nom dessous) ; un seul bouton. Jeu en pause."
+   }
   },
   {
    "el": "saisons",

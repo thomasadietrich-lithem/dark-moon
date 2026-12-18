@@ -27,7 +27,7 @@ import { Paysage } from "./ui/paysage";
 import { Journal } from "./ui/journal";
 import { Menu, PREFS } from "./ui/menu";
 import { MenuCirculaire, type Choix } from "./ui/radial";
-import { WidgetFactions } from "./ui/factions";
+import { WidgetFactions, fiolesInfluence } from "./ui/factions";
 import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu } from "./core/jeu";
 import { etoilesFin } from "./core/jeu";
@@ -975,6 +975,13 @@ function draw(): void {
       for (const r of dev.verifier({ objDebut: jeu.objDebut, objFin: jeu.objFin, evenementsFaits: jeu.evenementsFaits, saison: saisonDu(horloge.jour) })) {
         if (!r.sans_allumage) cibles.pousser(r.cibles ?? [], 10);
         astuces.ajouterNotions((r.astuces ?? []).map((a) => ({ ...a, cibles: r.sans_allumage ? [] : r.cibles ?? [] })));
+        // C191 : fenêtre d'explication critique (influence en mission 2), jeu en pause jusqu'à « Compris »
+        if (r.fenetre && evenement) {
+          const fe = r.fenetre;
+          horloge.bloquer("explication", true);
+          const schema = fe.schema === "jauges_influence" ? fiolesInfluence(jeu.influence) : "";
+          evenement.explication({ sur: fe.sur, titre: tr(fe.titre), texte: tr(fe.texte), bouton: fe.bouton ? tr(fe.bouton) : undefined, illustration: fe.illustration }, schema, () => horloge.bloquer("explication", false));
+        }
         reglerLunes();
       }
       dev.appliquer(dt);

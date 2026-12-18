@@ -11,6 +11,9 @@ export interface ElementCarte { el: string; x: number; y: number; l?: string; d?
 export type EtatDevoilement = "cache" | "grise" | "allume";
 export interface RegleDevoilement {
   el: string; depart: EtatDevoilement;
+  /** Fenêtre d'explication critique à l'allumage (C191). */
+  fenetre?: { modele?: string; sur?: string; titre: string; texte: string; schema?: string; bouton?: string; illustration?: string; maquette?: string; note?: string };
+  astuces_avant_fenetre?: { titre: string; texte: string }[];
   allume?: { objectif?: string; evenement?: string; moment?: string; ou_saison?: string } | null;
   cibles?: string[]; astuces?: { titre: string; texte: string }[]; note?: string;
   /** Allumée sans rien éclairer ni faire gigoter : seule l'astuce s'affiche (s01 rév. 26). */ sans_allumage?: boolean;

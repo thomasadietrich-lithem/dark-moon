@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.129 (2026-12-18)
+- Mission 2 (s02 rév. 14) : quand l'influence s'allume, une fenêtre « Les trois voix de la citadelle » l'explique, avec les trois fioles des factions à leur niveau, les paliers en pointillés et un seul bouton « Compris » (C191). Le jeu reste en pause tant qu'elle est ouverte. Modèle réutilisable pour d'autres explications.
+
 ## 0.0.128 (2026-12-18)
 - Les pistes vers la citadelle passent sous les arbres (masque des houppiers tiré du sol peint), avec de loin en loin une trouée où elles réapparaissent (C188). Correction d'un calcul de chemin qui pouvait tourner sans fin.
 - Mission 2 (s02 rév. 13) : 15 bois et 25 de nourriture au départ (C189). Nouvel objectif en 2e place, « Rentrer 30 de nourriture avant l'hiver » : s'il n'est pas atteint au premier jour de l'hiver, la mission est perdue (C190).
