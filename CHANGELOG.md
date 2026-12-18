@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.112 — 2026-12-18
+- Chaque nouvel objectif remet le temps à vitesse normale (C173).
+
 ## 0.0.111 — 2026-12-18
 - Loupe en laiton (roue et expéditions, avec effet de zoom sous le verre) et longue-vue de l'éclaireur (cercle de vue qui fouille la brume).
 - Gravures du passeur, du solstice et du briquetier.

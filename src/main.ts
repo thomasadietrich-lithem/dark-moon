@@ -18,7 +18,7 @@ import { setLang } from "./i18n/i18n";
 import { AnimatedMap } from "./render/carte";
 import { Camera } from "./ui/camera";
 import { Atelier } from "./ui/atelier";
-import { Horloge, poids, nuitDeLune, estLuneDeSang, moisDu, MOIS, REGLAGES, saisonDu } from "./core/calendrier";
+import { Horloge, VITESSES, poids, nuitDeLune, estLuneDeSang, moisDu, MOIS, REGLAGES, saisonDu } from "./core/calendrier";
 import { Ambiance } from "./render/nuit";
 import { Bandeau } from "./ui/bandeau";
 import { ArbreTechno, dureeRecherche } from "./ui/arbre";
@@ -948,6 +948,8 @@ function draw(): void {
       const oc = OBJECTIFS[jeu.objectif];
       if (oc && jeu.objDebut[oc.id] === undefined) {
         jeu.objDebut[oc.id] = horloge.jour;
+        // C173 (Thomas, 2026-12-18 22 h 22) : un nouvel objectif remet le temps à vitesse normale
+        horloge.vitesse = VITESSES[0];
         journal.ajouter("objectif", `${tr("Objectif")} ${jeu.objectif + 1} / ${OBJECTIFS.length}`, tr(oc.titre));
         // C165 (Thomas, 2026-12-18) : quand il faut faire des réserves, dire qu'on peut accélérer le temps
         if (oc.id === "stock30") astuces.ajouterNotions([{ titre: tr("Avance rapide"), texte: tr("Les réserves se remplissent avec le temps. Touchez le bouton de vitesse, sous la pause, pour passer à ×2 puis ×3."), cibles: ["temps"] }]);
