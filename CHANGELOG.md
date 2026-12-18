@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.76 — 2026-12-18
+- Repère de confirmation : tuile encrée (choix de Thomas), par défaut.
+
 ## 0.0.75 — 2026-12-18
 - Confirmation B (toucher deux fois) gardée, le sceau de cire est retiré : trois repères proposés (1 onglet à l'encre, 2 signet, 3 tuile encrée), le 1 par défaut.
 
