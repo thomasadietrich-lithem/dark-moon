@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 1,
+ "revision": 2,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -36,6 +36,12 @@ export const S02: Scenario = {
    "id": "depot_vivres",
    "texte": "Bâtir une Réserve de vivres",
    "categorie": "eco",
+   "difficulte": 1
+  },
+  {
+   "id": "affaire_grain",
+   "texte": "Régler l'affaire du grain",
+   "categorie": "pol",
    "difficulte": 1
   },
   {
@@ -73,7 +79,7 @@ export const S02: Scenario = {
  "evenements_cles": [
   {
    "id": "premierhiver",
-   "objectif": "vivres40",
+   "objectif": "affaire_grain",
    "moment": "debut"
   },
   {
@@ -238,6 +244,9 @@ export const S02: Scenario = {
   ],
   "_fin": [
    "res_bri"
+  ],
+  "affaire_grain": [
+   "citadelle"
   ]
  },
  "devoilement": [
@@ -261,9 +270,33 @@ export const S02: Scenario = {
   },
   {
    "el": "influence",
-   "depart": "allume",
-   "allume": null,
-   "note": "jauges actives, sans paliers ni événements d'influence (mission 4)"
+   "depart": "grise",
+   "allume": {
+    "evenement": "premierhiver",
+    "moment": "regle"
+   },
+   "note": "Grisée et immobile jusqu'à la première affaire réglée ; ni paliers ni événements d'influence avant la mission 4.",
+   "cibles": [
+    "factions"
+   ],
+   "astuces": [
+    {
+     "titre": "Nouveau : l'influence",
+     "texte": "Trois voix pèsent sur la citadelle : une jauge qui monte est une mauvaise nouvelle."
+    },
+    {
+     "titre": "Les Aristocrates",
+     "texte": "Dame Ysolde tient le grain et les terres. Payez-les, ils se calment ; cédez-leur, ils réclament."
+    },
+    {
+     "titre": "Les Miliciens",
+     "texte": "Le capitaine Gautier tient les armes. Une solde les apaise, un ordre ignoré leur reste en travers."
+    },
+    {
+     "titre": "Le Clergé",
+     "texte": "Le prêtre Odon tient le temple. Une offrande le calme ; une charge confiée le rend plus fort."
+    }
+   ]
   },
   {
    "el": "saisons",

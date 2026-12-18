@@ -268,7 +268,7 @@ export class BarreRessources {
 
   maj(): void {
     const e = this.etat();
-    const k = JSON.stringify([STOCKS.map((s) => Math.round(e.stocks[s])), [...e.debloque], STOCKS.map((s) => e.capacite[s])]);
+    const k = JSON.stringify([STOCKS.map((s) => Math.round(e.stocks[s])), [...e.debloque], STOCKS.map((s) => e.capacite[s]), STOCKS.map((s) => Math.sign(Math.round(10 * (e.production[s] - e.consommation[s]))))]);
     if (k === this.last) return;
     this.last = k;
     for (const [s, c] of this.cases) {
@@ -282,6 +282,13 @@ export class BarreRessources {
       // ressource en danger (elle s'épuise en moins de deux mois) : la ligne s'allume en rouge (interface téléphone)
       const manque = e.consommation[s] - e.production[s];
       c.el.classList.toggle("bas", ok && !!c.fill && manque > 0 && e.stocks[s] < 2 * manque);
+      // C153 (Thomas, 2026-12-18) : la jauge prend la couleur du bilan du mois : vert si on produit plus qu'on ne consomme,
+      // orange si on consomme un peu plus, rouge si la réserve s'épuise en moins de deux mois
+      if (c.fill) {
+        const rouge = manque > 0 && e.stocks[s] < 2 * manque;
+        const coul = rouge ? ["#b3301f", "#ff6a4e"] : manque > 0.05 ? ["#b8741c", "#f3a84a"] : manque < -0.05 ? ["#3f8a32", "#8fdc6a"] : null;
+        c.fill.style.background = coul ? `linear-gradient(90deg,${coul[0]},${coul[1]})` : "";
+      }
       c.el.title = `${tr(NOM_STOCK[s])} : ${v}`;
       const a = this.avant.get(s);
       if (a !== undefined && v < a && s !== "population") {

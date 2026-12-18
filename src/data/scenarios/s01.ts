@@ -5,7 +5,7 @@
  * Coûts : or, nou (nourriture), bois. Carte en coordonnées 1600 × 900 (×0,8 pour la carte du jeu).
  */
 export type Effets = Partial<Record<"a" | "m" | "c" | "p", number>>;
-export type Option = [string, Record<string, number>, Effets, { suite?: [string, number] }?];
+export type Option = [string, Record<string, number>, Effets, { suite?: [string, number]; gain?: Record<string, number | string> }?];
 export interface Evenement { id: string; t: string; th: string; ty: string; an?: number[]; tx: string; o: Option[]; rang?: number; /** Gravure à l'encre (claude/maquettes_menus/parchemins_s01/g_<id>.png, fil événements, révision 9). */ gravure?: string; /** Usure du parchemin, 0 à 3 (taches, bords brûlés, sang). */ usure?: number }
 export interface ElementCarte { el: string; x: number; y: number; l?: string; d?: string }
 export type EtatDevoilement = "cache" | "grise" | "allume";
@@ -40,7 +40,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 20,
+ "revision": 21,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -78,6 +78,12 @@ export const S01: Scenario = {
   {
    "id": "scierie",
    "texte": "Bâtir une Scierie",
+   "categorie": "eco",
+   "difficulte": 1
+  },
+  {
+   "id": "stock30",
+   "texte": "Remplir vos réserves : 30 vivres et 30 bois",
    "categorie": "eco",
    "difficulte": 1
   },
@@ -133,29 +139,21 @@ export const S01: Scenario = {
    "tx": "La lettre du duc est adressée à messire Aymeric. Son assiette est encore sur la table, le pain n'est pas entamé.",
    "o": [
     [
-     "La lire aux nobles, au banquet",
+     "Lire la lettre aux nobles, au banquet",
      {
       "nou": 2
      },
+     {},
      {
-      "a": -1
-     }
-    ],
-    [
-     "Faire veiller Aymeric au temple",
-     {
-      "or": 2
-     },
-     {
-      "c": -1
+      "gain": {
+       "or": 6
+      }
      }
     ],
     [
      "La brûler sans l'ouvrir",
      {},
-     {
-      "a": 1
-     }
+     {}
     ]
    ],
    "usure": 0,
@@ -173,29 +171,21 @@ export const S01: Scenario = {
    "tx": "Dans le coffre d'Aymeric, un carnet de sa main. Les dernières pages ne contiennent que des dates, et un nom : Malbuisson.",
    "o": [
     [
-     "Le faire recopier pour le duc",
+     "Fouiller la cave aux dates notées",
      {
-      "or": 4
+      "bois": 3
      },
-     {
-      "a": -1
-     }
-    ],
-    [
-     "Payer une lampe au temple pour Aymeric",
-     {
-      "or": 3
-     },
-     {
-      "c": -1
-     }
-    ],
-    [
-     "Le brûler",
      {},
      {
-      "c": 1
+      "gain": {
+       "nou": 8
+      }
      }
+    ],
+    [
+     "Le ranger avec ses affaires",
+     {},
+     {}
     ]
    ],
    "usure": 0,
@@ -213,29 +203,21 @@ export const S01: Scenario = {
    "tx": "Le passeur Thibaut a mené Aymeric sur l'autre rive, de nuit, sans lanterne. Le cheval d'Aymeric attend toujours à l'écurie du gué.",
    "o": [
     [
-     "Faire escorter Thibaut par Gautier",
+     "Payer Thibaut pour vous montrer le gué",
      {
       "or": 4
      },
-     {
-      "m": -1
-     }
-    ],
-    [
-     "Payer une offrande avant le passage",
-     {
-      "or": 3
-     },
-     {
-      "c": -1
-     }
-    ],
-    [
-     "Faire enfermer Thibaut",
      {},
      {
-      "m": 1
+      "gain": {
+       "explore": "lieu_final"
+      }
      }
+    ],
+    [
+     "Chercher le gué seul",
+     {},
+     {}
     ]
    ],
    "usure": 0
@@ -277,22 +259,41 @@ export const S01: Scenario = {
    ]
   },
   {
-   "el": "reserves",
+   "el": "bois",
    "depart": "allume",
    "allume": {
     "objectif": "scierie",
     "moment": "debut"
    },
    "cibles": [
-    "res_nou",
     "res_bois"
    ],
    "astuces": [
     {
-     "titre": "Nouveau : réserves et consommation",
-     "texte": "Chaque mois, vos gens mangent et le bois brûle. Une réserve pleine ne garde rien de plus."
+     "titre": "Nouveau : le bois",
+     "texte": "Le bois chauffe et éclaire vos gens : chaque foyer en brûle un peu chaque mois."
     }
    ]
+  },
+  {
+   "el": "reserves",
+   "depart": "allume",
+   "allume": {
+    "objectif": "stock30",
+    "moment": "debut"
+   },
+   "cibles": [
+    "res_nou",
+    "res_bois",
+    "citadelle"
+   ],
+   "astuces": [
+    {
+     "titre": "Nouveau : les réserves",
+     "texte": "À la fin du mois, la citadelle mange et brûle sa part : les pictos qui descendent au-dessus d'elle. Une réserve pleine ne garde rien de plus."
+    }
+   ],
+   "note": "Consommation du mois montrée au-dessus de la citadelle, picto par picto, en descendant (Thomas, 2026-12-18 17 h 07)."
   },
   {
    "el": "or_habitants",
@@ -330,33 +331,27 @@ export const S01: Scenario = {
    ]
   },
   {
-   "el": "influence",
-   "depart": "grise",
+   "el": "affaires",
+   "depart": "allume",
    "allume": {
-    "evenement": "arrivee",
-    "moment": "regle"
+    "objectif": "premier_evenement",
+    "moment": "debut"
    },
    "cibles": [
-    "factions"
+    "citadelle"
    ],
    "astuces": [
     {
-     "titre": "Nouveau : l'influence",
-     "texte": "Trois voix pèsent sur la citadelle : une jauge qui monte est une mauvaise nouvelle."
-    },
-    {
-     "titre": "Les Aristocrates",
-     "texte": "Dame Ysolde tient le grain et les terres. Payez-les, ils se calment ; cédez-leur, ils réclament."
-    },
-    {
-     "titre": "Les Miliciens",
-     "texte": "Le capitaine Gautier tient les armes. Une solde les apaise, un ordre ignoré leur reste en travers."
-    },
-    {
-     "titre": "Le Clergé",
-     "texte": "Le prêtre Odon tient le temple. Une offrande le calme ; une charge confiée le rend plus fort."
+     "titre": "Nouveau : les affaires",
+     "texte": "Une affaire arrête le temps jusqu'à votre choix. Ce qui est gratuit n'est jamais le meilleur marché."
     }
    ]
+  },
+  {
+   "el": "influence",
+   "depart": "grise",
+   "allume": null,
+   "note": "Grisée et immobile toute la mission ; l'influence s'apprend en mission 2 (Thomas, 2026-12-18 17 h 06)."
   },
   {
    "el": "peur",
@@ -438,6 +433,11 @@ export const S01: Scenario = {
    "c_bat",
    "res_bois"
   ],
+  "stock30": [
+   "res_nou",
+   "res_bois",
+   "citadelle"
+  ],
   "maisons2": [
    "citadelle",
    "res_or"
@@ -490,9 +490,10 @@ export const S01: Scenario = {
   "note": "Lieu de l'objectif final, sans picto sur la carte pour l'instant"
  },
  "standard_note": "Vouvoiement et règles d influence : STANDARD_ECRITURE.md",
- "couts_note": "Mission 1 = apprentissage (Thomas, 2026-12-17 et 2026-12-18) : coûts de 2 à 4, un seul petit effet par option, aucune Peur (grisée). Option payante = la faction payée baisse ; option gratuite = une faction monte.",
- "intrigue": "Fil de la mission 1 (Thomas, 2026-12-18 : cohérence narrative) : la lettre pour Aymeric, qui n'est plus là (objectif 5) ; son carnet, qui donne le nom de Malbuisson (objectif 6) ; le passeur qui l'a mené vers le nord (début de l'objectif final) ; la tour de Malbuisson (fin).",
+ "couts_note": "Mission 1 = apprentissage : coûts de 2 à 4, un gain visible pour l'option payante, rien pour la gratuite. Ni influence ni Peur (Thomas, 2026-12-18).",
+ "intrigue": "Fil de la mission 1 : la lettre pour Aymeric, qui n'est plus là (objectif 6) ; son carnet, qui donne le nom de Malbuisson (objectif 7) ; le passeur qui l'a mené vers le nord (début de l'objectif final) ; la tour de Malbuisson (fin).",
  "illustrations_a_faire": [
   "passeur"
- ]
+ ],
+ "option_regle_m1": "Mission 1 : deux options par affaire. L'option payante coûte peu et rapporte (« gain » : ressources, ou explore = case explorée tout de suite). L'option gratuite ne coûte rien et ne rapporte rien. Aucun effet sur les factions ni la Peur (grisées)."
 };

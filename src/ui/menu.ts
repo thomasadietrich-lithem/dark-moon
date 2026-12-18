@@ -26,6 +26,9 @@ export interface StatsFin {
   peur: number;
   peurMax: number;
   factions: { a: number; m: number; c: number };
+  /** C154 : Peur et factions pas encore en jeu dans la mission (grisées à la fin) */
+  peurActive?: boolean;
+  influenceActive?: boolean;
 }
 
 export interface ActionsMenu {
@@ -220,6 +223,7 @@ const CSS = `
 @keyframes m5etoile{to{opacity:1;transform:scale(1)}}
 .m5 .cause{text-align:center;font-size:13.5px;opacity:.85}
 .m5 .kpis{display:grid;grid-template-columns:1fr 1fr 1fr 1.5fr;gap:8px;margin-top:2px}
+.m5 .kpi.gris{opacity:.35;filter:grayscale(1)}
 .m5 .kpi{border:1px solid rgba(225,210,175,.25);border-radius:8px;background:rgba(40,38,48,.35);padding:7px 8px;display:flex;flex-direction:column;align-items:center;gap:3px}
 .m5 .kpi .lab{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.65}
 .m5 .kpi .v{font-size:21px;color:#f6e7c0;display:flex;gap:5px;align-items:center}
@@ -551,8 +555,8 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
 <div class="kpis">
  <div class="kpi"><div class="lab">${t("Durée")}</div><div class="v">${s.mois} ${t("mois")}</div><div class="s">${t("sur 36")}</div></div>
  <div class="kpi"><div class="lab">${t("Population")}</div><div class="v">${I.gens}${s.population}</div><div class="s">${t("au plus haut :")} ${s.populationMax}</div></div>
- <div class="kpi"><div class="lab">${t("Peur")}</div><div class="v" style="color:#e8a09a">${I.crane}${Math.round(s.peur)} %</div><div class="jauge"><i style="width:${Math.round(Math.min(100, s.peur))}%"></i></div><div class="s">${t("au pire :")} ${Math.round(s.peurMax)} %</div></div>
- <div class="kpi"><div class="lab">${t("Factions")}</div><div class="facs">${barre(fa.a, "#d9b45a")}${barre(fa.m, "#9fb4c8")}${barre(fa.c, "#c9a0d8")}<div class="leg">${t("Aristocrates")} ${Math.round(fa.a)} %<br>${t("Miliciens")} ${Math.round(fa.m)} %<br>${t("Clergé")} ${Math.round(fa.c)} %</div></div></div>
+ ${s.peurActive === false ? `<div class="kpi gris"><div class="lab">${t("Peur")}</div><div class="v">${I.crane}—</div><div class="s">${t("pas encore en jeu")}</div></div>` : `<div class="kpi"><div class="lab">${t("Peur")}</div><div class="v" style="color:#e8a09a">${I.crane}${Math.round(s.peur)} %</div><div class="jauge"><i style="width:${Math.round(Math.min(100, s.peur))}%"></i></div><div class="s">${t("au pire :")} ${Math.round(s.peurMax)} %</div></div>`}
+ ${s.influenceActive === false ? `<div class="kpi gris"><div class="lab">${t("Factions")}</div><div class="v">—</div><div class="s">${t("pas encore en jeu")}</div></div>` : `<div class="kpi"><div class="lab">${t("Factions")}</div><div class="facs">${barre(fa.a, "#d9b45a")}${barre(fa.m, "#9fb4c8")}${barre(fa.c, "#c9a0d8")}<div class="leg">${t("Aristocrates")} ${Math.round(fa.a)} %<br>${t("Miliciens")} ${Math.round(fa.m)} %<br>${t("Clergé")} ${Math.round(fa.c)} %</div></div></div>`}
 </div>
 <div class="act">${f.suivante ? `<button class="btn" data-a="suivante">${t("Mission suivante")}</button>` : ""}<button class="btn${f.suivante ? " sec" : ""}" data-a="rejouer">${t("Rejouer")}</button><button class="btn sec" data-a="principal">${t("Menu principal")}</button></div></div>`;
   }

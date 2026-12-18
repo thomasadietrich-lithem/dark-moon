@@ -182,6 +182,8 @@ export class Jeu {
     return (this.contestees ?? []).includes(tuile) || !!this.feux?.[tuile];
   }
   recoltesCases: { tuile: number; batiment: string; stock: Stock; n: number }[] = [];
+  /** C151 : ce que la citadelle a consommé ce mois, pour l'afficher au-dessus d'elle */
+  consoCitadelle: { stock: Stock; n: number }[] = [];
   productionParCase(): { tuile: number; batiment: string; stock: Stock; n: number }[] {
     const hiver = [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
     const out: { tuile: number; batiment: string; stock: Stock; n: number }[] = [];
@@ -254,6 +256,10 @@ export class Jeu {
     }
     // C147 (Thomas, 2026-12-18) : ce qui est mangé, brûlé ou payé chaque mois est une dépense (animation douce), pas une perte
     Jeu.quandDepense?.(Object.fromEntries(STOCKS.filter((k) => k !== "population").map((k) => [k, Math.max(0, conso[k] - mois[k].manque)])) as Prix);
+    for (const k of STOCKS) {
+      const n = Math.round(Math.max(0, conso[k] - mois[k].manque));
+      if (k !== "population" && n > 0) this.consoCitadelle.push({ stock: k, n });
+    }
     // consommation du mois, par poste
     const ent = this.entretien();
     if (conso.nourriture) this.noter("Repas des habitants", { nourriture: Math.max(0, conso.nourriture - (ent.nourriture ?? 0) - mois.nourriture.manque) });

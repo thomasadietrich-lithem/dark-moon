@@ -145,7 +145,25 @@ const ambiance = new Ambiance();
 /** Escouade au repos : ressource ramassée par jour (chiffre d'exemple, environ 7 par mois). */
 const RECOLTE_JOUR = 0.25;
 /** « +1 » qui flottent au-dessus des escouades qui ramassent. */
-const recoltes: { tuile: number; id?: number; picto: string; n: number; t: number }[] = [];
+// C150 (Thomas, 2026-12-18) : tant que l'influence n'est pas en jeu (scénario 1), elle ne bouge pas et ses jauges restent grises
+let landesVues = false;
+let pvJeu: unknown = null;
+let pvMaxAvant = 0;
+let landesVuesJeu: unknown = null;
+let infFigee: Record<string, number> | null = null;
+let infJeu: unknown = null;
+function majFactions(): void {
+  if (!factions) return;
+  const gele = !dev.actif("influence");
+  if (infJeu !== jeu) { infJeu = jeu; infFigee = null; } // nouvelle partie : on repart des valeurs de départ
+  if (gele) {
+    if (!infFigee) infFigee = { ...jeu.influence };
+    else Object.assign(jeu.influence, infFigee);
+  } else infFigee = null;
+  factions.gele = gele;
+  factions.maj(jeu.influence);
+}
+const recoltes: { tuile: number; id?: number; picto: string; n: number; t: number; bas?: boolean }[] = [];
 
 function pictoChantier(id: number): string {
   const c = jeu.chantierSur(id);
@@ -857,13 +875,13 @@ function draw(): void {
       const d = bandeau ? bandeau.placeCoteTel(dT, hautT, hb + 2) : hb + 2;
       const top = hautT + d + 12;
       factions.placeTel(dT, top, d, Math.min(window.innerHeight * TELEPHONE.influence, basT - top));
-      factions.maj(jeu.influence);
+      majFactions();
     } else if (factions) {
       const haut = cam.ry + 10 + Math.round(62 * fs) + 14 + Math.round(22 * fs); // un peu plus bas (Thomas, 2026-12-16)
       const largeur = Math.round(100 * fs);
       const dh = bandeau ? bandeau.placeCote(cam.rx + cam.rw - 30 - largeur / 2, haut, fs) : 0;
       factions.place(cam.rx + cam.rw - 30, haut + dh + 6, fs);
-      factions.maj(jeu.influence);
+      majFactions();
     }
     // famine : un « ! » et une bulle au-dessus de la citadelle (Thomas, 2026-12-16)
     if (alerte && map.citadelle >= 0) {
@@ -920,6 +938,12 @@ function draw(): void {
         reglerLunes();
       }
       dev.appliquer(dt);
+      // C153 (Thomas, 2026-12-18) : la première case des landes maudites découverte s'explique
+      if (landesVuesJeu !== jeu) { landesVuesJeu = jeu; landesVues = map.fiches.some((f) => f.biome === "landes" && !map.hidden.has(f.id)); }
+      if (!landesVues && map.fiches.some((f) => f.biome === "landes" && !map.hidden.has(f.id))) {
+        landesVues = true;
+        astuces.ajouterNotions([{ titre: tr("Les landes maudites"), texte: tr("Rien n'y pousse et les morts y rôdent. Ne vous y aventurez pas sans raison."), cibles: [] }]);
+      }
       // victoire : la caméra montre d'abord ce qu'on a trouvé (la tour de Malbuisson), puis la fenêtre arrive
       // (Thomas, 2026-12-18 14 h 48 : « le pop-up de victoire arrive assez vite »)
       if (jeu.objectif >= OBJECTIFS.length && !jeu.victoire && !finDePartie && victoireA === 0) {
@@ -1248,6 +1272,10 @@ function combats(): void {
   // siège : les assiégeants frappent les murs, la garnison tire des flèches ; hors siège, les murs se réparent
   const ass = B.assiegeants(map.citadelle);
   const pvMax = jeu.citadellePvMax();
+  // C155 (Thomas, 2026-12-18) : murs neufs ou agrandis = murs pleins ; la jauge de vie n'apparaît qu'après des coups
+  if (pvJeu !== jeu) { pvJeu = jeu; pvMaxAvant = pvMax; if (jeu.citadellePv >= 250 - 0.5 && !ass.length) jeu.citadellePv = pvMax; }
+  if (pvMax > pvMaxAvant) jeu.citadellePv += pvMax - pvMaxAvant;
+  pvMaxAvant = pvMax;
   if (ass.length) {
     const coups = ass.reduce((s, b) => s + STATS_FAMILLE[b.famille].degats * MEMBRES_CRANES[b.cranes] * 0.3, 0);
     jeu.citadellePv = Math.max(0, jeu.citadellePv - coups * dj);
@@ -1262,6 +1290,12 @@ function combats(): void {
       const picto = Object.values(BATIMENT_RESSOURCE).find((x) => x.id === r.batiment)?.picto ?? PICTO_STOCK[r.stock];
       recoltes.push({ tuile: r.tuile, picto, n: r.n, t: t0 + i * 0.18 + Math.random() * 0.15 });
     });
+  }
+  // C151 (Thomas, 2026-12-18) : la consommation du mois descend au-dessus de la citadelle, un picto après l'autre
+  if (jeu.consoCitadelle.length) {
+    const t0 = performance.now() / 1000 + 0.9;
+    if (map.citadelle >= 0) jeu.consoCitadelle.forEach((c, i) => recoltes.push({ tuile: map.citadelle, picto: PICTO_STOCK[c.stock], n: c.n, t: t0 + i * 1.4, bas: true }));
+    jeu.consoCitadelle.length = 0;
   }
   // escouade au repos sur une case : elle y ramasse doucement la ressource (Thomas, 2026-12-17)
   for (const e of jeu.escouades) {
@@ -1383,6 +1417,23 @@ function appliquerOption(e: Evenement, i: number): void {
     for (const [c, f] of F) if (eff[c]) jeu.influence[f] = Math.max(0, Math.min(100, jeu.influence[f] + eff[c]! * k));
     if (eff.p) jeu.effrayer(eff.p * k, "Événements");
     if (suite?.suite) jeu.suites.push({ id: suite.suite[0], jour: horloge.jour + suite.suite[1] * 30 });
+    // mission 1 (fil événements, 2026-12-18) : l'option payante rapporte quelque chose
+    for (const [g, v] of Object.entries(suite?.gain ?? {})) {
+      if (g === "explore" && v === "lieu_final" && SC.lieu_final) {
+        const id = map.regionAt(SC.lieu_final.x * 0.8, SC.lieu_final.y * 0.8);
+        if (id !== null && id >= 0 && map.hidden.has(id)) {
+          map.setHidden(id, false);
+          jeu.explorations++;
+          son.jouer("case_exploree");
+          cam.focus(map.fiches[id].x, map.fiches[id].y, 2.5);
+        }
+      } else if (typeof v === "number") {
+        const st = STOCK[g] ?? (g as Stock);
+        const avant = jeu.stocks[st];
+        jeu.stocks[st] = Math.min(jeu.capacite(st), avant + v);
+        if (jeu.stocks[st] > avant) toast(`+${Math.round(jeu.stocks[st] - avant)} ${tr(NOM_STOCK[st])}`);
+      }
+    }
   }
 }
 
@@ -1712,6 +1763,8 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
     if (n === "defense" || n === "citadelle") ids.push(map.citadelle);
   }
   cartesDbg = { cle, bloque, carte, ids: [...new Set(ids)] };
+  // C152 : les cases à toucher ne s'allument qu'une fois l'objectif posé dans son encadré
+  if (!(objectif?.pose() ?? true)) ids.length = 0;
   g.save();
   for (const id of new Set(ids)) {
     const [sx, sy] = map.centreEcran(id, cam);
@@ -1733,7 +1786,7 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
   }
   // flèche au bord de l'écran vers le lieu final (la tour de Malbuisson), qui respire avec le halo
   const lf = SC.lieu_final;
-  if (carte.includes("direction") && lf) {
+  if (carte.includes("direction") && lf && (objectif?.pose() ?? true)) {
     // coordonnées du scénario (atelier) → carte : × 0,8 ; le repère se pose au centre de la case (Thomas, 2026-12-18)
     const ctf = map.regionAt(lf.x * 0.8, lf.y * 0.8);
     const [sx, sy] = ctf !== null ? map.centreEcran(ctf, cam) : [cam.rx + cam.rw / 2 + (lf.x * 0.8 - cam.cx) * cam.k, cam.ry + cam.rh / 2 + (lf.y * 0.8 - cam.cy) * cam.k];
@@ -1813,6 +1866,7 @@ function etatObjectifs(): EtatObjectif {
     affaires: jeu.evenementsFaits.length,
     depotVivres: jeu.base.depot_nourriture ?? 0,
     vivres: Math.floor(jeu.stocks.nourriture),
+    bois: Math.floor(jeu.stocks.bois),
     joursHiver: Math.min(90, Math.floor(jeu.joursHiver ?? 0)),
     recherches: (arbre ? [...arbre.acquis].filter((x) => !ACQUIS_DEPART.includes(x)).length : 0) + (arbre?.enCours ? 1 : 0),
     briqueteries: [...jeu.batiments.values()].filter((b) => b.id === "briqueterie").length,
@@ -1882,15 +1936,15 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       if (!p) continue;
       // plus visible (Thomas, 2026-12-17) : picto en couleur plus grand, halo clair derrière, chiffre en gras
       const a = (now - r.t) / 2.8;
-      const y = p.y - 38 * px - 22 * px * a;
+      const y = r.bas ? p.y - 140 * px + 30 * px * a : p.y - 38 * px - 22 * px * a;
       const al = a < 0.12 ? a / 0.12 : 1 - Math.max(0, (a - 0.65) / 0.35);
       if (al <= 0) continue;
       g.save();
       g.globalAlpha = al * 0.55;
       const hx = p.x - 4 * px;
       const hg = g.createRadialGradient(hx, y, 0, hx, y, 26 * px);
-      hg.addColorStop(0, "rgba(255,240,190,.9)");
-      hg.addColorStop(1, "rgba(255,240,190,0)");
+      hg.addColorStop(0, r.bas ? "rgba(255,200,180,.8)" : "rgba(255,240,190,.9)");
+      hg.addColorStop(1, r.bas ? "rgba(255,200,180,0)" : "rgba(255,240,190,0)");
       g.fillStyle = hg;
       g.fillRect(hx - 26 * px, y - 26 * px, 52 * px, 52 * px);
       g.restore();
@@ -1902,9 +1956,10 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       g.textBaseline = "middle";
       g.lineWidth = 4 * px;
       g.strokeStyle = "rgba(10,8,16,.9)";
-      g.strokeText(`+${r.n}`, p.x + 6 * px, y);
-      g.fillStyle = "#e4f7b8";
-      g.fillText(`+${r.n}`, p.x + 6 * px, y);
+      const txt = r.bas ? `−${r.n}` : `+${r.n}`;
+      g.strokeText(txt, p.x + 6 * px, y);
+      g.fillStyle = r.bas ? "#ffb4a0" : "#e4f7b8";
+      g.fillText(txt, p.x + 6 * px, y);
       g.restore();
     }
   }
@@ -2247,6 +2302,7 @@ function startMap(): void {
       population: jeu.stocks.population, populationMax: Math.max(popMax, jeu.stocks.population),
       peur: jeu.peur, peurMax: Math.max(peurMax, jeu.peur),
       factions: { a: jeu.influence.aristocrates, m: jeu.influence.miliciens, c: jeu.influence.clerge },
+      peurActive: dev.actif("peur"), influenceActive: dev.actif("influence"),
     }),
     qualite: (e) => {
       econome = e;

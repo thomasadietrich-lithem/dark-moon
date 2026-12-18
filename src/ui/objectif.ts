@@ -5,6 +5,27 @@
 import { tr } from "../i18n/i18n";
 import { OBJECTIFS, type EtatObjectif } from "../data/objectifs";
 import { poserRegistre } from "./registre";
+import { picto, quandPicto } from "../render/pictos";
+
+/** C152 (Thomas, 2026-12-18) : les pictos de ce qu'il faut faire, dans l'encadré de l'objectif */
+const PICTOS_OBJ: Record<string, string[]> = {
+explore2: ["boussole"], explore3: ["boussole"], reg6: ["drapeau"], reg8: ["drapeau"],
+    stock30: ["nourriture", "bois"], vivres40: ["nourriture"], depot_vivres: ["nourriture"],
+  champs1: ["nourriture"], scierie: ["bois"], maisons1: ["maison"], maisons2: ["maison"],
+};
+const FLECHE = `<svg viewBox="0 0 20 20"><path d="M3 4 L17 10 L3 16 L7 10 Z" fill="#14121e" stroke="#ffd678" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+function icone(p: string, d: number): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  c.width = c.height = Math.round(d * dpr);
+  c.style.width = c.style.height = `${d}px`;
+  const g = c.getContext("2d")!;
+  g.scale(dpr, dpr);
+  const trace = (): void => { g.clearRect(0, 0, d, d); picto(g, p, d / 2, d / 2, d * 0.4, 1, "couleur"); };
+  trace();
+  quandPicto(p, "couleur", trace);
+  return c;
+}
 
 export class WidgetObjectif {
   readonly root = document.createElement("div");
@@ -19,7 +40,9 @@ export class WidgetObjectif {
     const css = document.createElement("style");
     css.textContent = `
       .obj{position:fixed;z-index:9;box-sizing:border-box;height:68px;width:300px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:6px 12px;background:rgba(14,12,24,.74);border:1px solid rgba(255,214,120,.35);border-radius:8px;font-family:Georgia,serif;color:#f2ecdc;transform-origin:0 100%}
-      .obj small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+      .obj small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;display:flex;align-items:center;gap:6px}
+      .obj small .pi{display:inline-flex;gap:2px;opacity:1}
+      .obj small .pi svg,.obj small .pi canvas{width:17px!important;height:17px!important;display:block;margin:-4px 0}
       .obj b{font-weight:normal;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .obj b.defil{text-overflow:clip;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent);mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent)}
       .obj b.defil i{display:inline-block;font-style:normal;animation:objdefil var(--d) ease-in-out infinite alternate}
@@ -222,6 +245,9 @@ export class WidgetObjectif {
     void texte;
     const a = this.root.cloneNode(true) as HTMLElement;
     a.classList.add("objan");
+    // les pictos dessinés (canvas) ne se copient pas avec le clone : on les recopie
+    const src = this.root.querySelectorAll("canvas"), dst = a.querySelectorAll("canvas");
+    src.forEach((c, k) => dst[k]?.getContext("2d")?.drawImage(c, 0, 0));
     a.removeAttribute("style");
     const r = this.root.getBoundingClientRect();
     const L = this.largeur;
@@ -325,6 +351,10 @@ export class WidgetObjectif {
   private pleinDepuis: number | null = null;
 
   /** Annonce d'objectif à l'écran : la carte ne réagit pas aux touchers (Thomas, 2026-12-17). */
+  /** C152 : l'objectif est posé en bas à gauche (annonce terminée) ; la flèche sur la carte n'apparaît qu'après */
+  pose(): boolean {
+    return !this.attente && !this.enCours && this.root.style.visibility !== "hidden";
+  }
   annonce(): boolean {
     return !!this.enCours || (!!this.attente && !this.bloque());
   }
@@ -374,6 +404,13 @@ export class WidgetObjectif {
     }
     this.last = key;
     this.titre.textContent = i < 0 ? tr("Mission accomplie") : `${tr("Objectif")} ${i + 1} / ${OBJECTIFS.length}`;
+    if (i >= 0) {
+      const pi = document.createElement("span");
+      pi.className = "pi";
+      if (o.id === "final") pi.innerHTML = FLECHE;
+      else for (const k of PICTOS_OBJ[o.id] ?? []) pi.appendChild(icone(k, 18));
+      if (pi.childNodes.length) this.titre.appendChild(pi);
+    }
     this.texte.textContent = tr(o.titre);
     this.defiler();
     this.barre.style.width = `${(v / o.but) * 100}%`;

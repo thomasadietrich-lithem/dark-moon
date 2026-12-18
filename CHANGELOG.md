@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 0.0.92 (2026-12-18)
+- C150 : scénario 1 sans influence (jauges grises et immobiles, valeurs figées) ; scénario 1 rév. 21, scénario 2 rév. 2.
+- C151 : consommation du mois qui descend au-dessus de la citadelle, picto par picto ; objectif « 30 vivres et 30 bois ».
+- Options payantes de la mission 1 : gain de ressources ou case explorée (gué).
+- C152 : flèche et cases allumées seulement après l'annonce de l'objectif ; pictos dans l'encadré d'objectif.
+- C153 : jauges de stock vertes / orange / rouges selon le bilan ; astuce à la première lande maudite découverte.
+- C154 : écran de fin, Peur et factions grisées quand elles ne sont pas en jeu.
+- C155 : murs de la citadelle pleins au début de chaque partie (plus de jauge de vie fantôme).
+- Anglais des scénarios recopié depuis claude/scenarios/en.json à chaque régénération.
+
 ## 0.0.91 (2026-12-18)
 - Chevron d'objectif C3 : à l'écran, il flotte au-dessus de la case avec une ombre au sol et une ellipse or qui respire ; hors du cadre, la flèche au bord de l'écran reste.
 - C149 : En savoir plus : Mécène et Avis grisés « bientôt », Retour en bas à gauche du cadre (crédits aussi) ; logo recentré et un peu plus petit ; Continuer de la même couleur que les autres boutons, seule la Boutique se distingue.

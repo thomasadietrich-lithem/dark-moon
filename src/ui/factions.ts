@@ -50,6 +50,8 @@ export class WidgetFactions {
       .fac .col.p3 .bar{animation:fC 1s ease-in-out infinite}
       .fac .col.p3 .al svg{animation:fA .5s ease-in-out infinite alternate}
       .fac .col{transition:opacity .6s}
+      .fac .col.gele{filter:grayscale(1) brightness(.85)}
+      .fac .col.gele .bar,.fac .col.gele .bar div,.fac .col.gele .al svg{animation:none!important}
       .fac .col.monte{opacity:1!important}
       .fac .col.monte .bar{animation:fMonte .6s ease-in-out 4}
       .fac .col.monte .bar div{animation:fMonteL .6s ease-in-out 4}
@@ -220,9 +222,11 @@ export class WidgetFactions {
 
   private precedent: Partial<Record<Faction, number>> = {};
   private minuteurs: Partial<Record<Faction, number>> = {};
+  /** C150 (Thomas, 2026-12-18) : influence pas encore en jeu = jauges grises, immobiles, sans alerte */
+  gele = false;
   maj(inf: Record<Faction, number>): void {
     this.valeurs = { ...inf };
-    const k = JSON.stringify(inf);
+    const k = JSON.stringify(inf) + (this.gele ? "g" : "");
     if (k === this.last) return;
     this.last = k;
     for (const [f, b] of this.barres) {
@@ -236,8 +240,9 @@ export class WidgetFactions {
       b.col.style.opacity = `${v < 40 ? 0.3 : 0.3 + 0.7 * Math.min(1, (v - 40) / 20)}`;
       // l'influence qui monte est une mauvaise nouvelle : la jauge clignote en rouge un moment, comme la Peur
       // (Thomas, 2026-12-17 20 h 18)
+      b.col.classList.toggle("gele", this.gele);
       const avant = this.precedent[f];
-      if (avant !== undefined && inf[f] - avant >= 0.5) {
+      if (!this.gele && avant !== undefined && inf[f] - avant >= 0.5) {
         b.col.classList.remove("monte");
         void b.col.offsetWidth;
         b.col.classList.add("monte");
@@ -246,7 +251,7 @@ export class WidgetFactions {
       }
       this.precedent[f] = inf[f];
       // panneau « ! » : blanc à 50 %, orange à 70 %, rouge à 90 % (Thomas, 2026-12-16)
-      b.al.innerHTML = pa ? alerte(["#f6f0e2", "#f0a050", "#ff5a46"][pa - 1]) : "";
+      b.al.innerHTML = pa && !this.gele ? alerte(["#f6f0e2", "#f0a050", "#ff5a46"][pa - 1]) : "";
       for (let i = 1; i <= 3; i++) b.col.classList.toggle(`p${i}`, pa === i);
       b.col.title = pa ? `${tr(NOM[f])} · ${tr(PALIERS_INFLUENCE[pa - 1].nom)} : ${tr(PALIERS_INFLUENCE[pa - 1].texte)}` : tr(NOM[f]);
     }

@@ -20,3 +20,21 @@ open(os.path.join(dst, 'reserve.ts'), 'w').write(
   '/** Contenu mis de côté pour les missions 3 à 5 (escouade, bande du sud, guetteur, lunes de sang) ; la partie libre s\'en sert. Généré par scripts/scenarios.py depuis claude/scenarios/reserve_m3_m5.json. */\n'
   'import type { Evenement, Scenario } from "./s01";\n\nexport const RESERVE: { objectifs: Scenario["objectifs"]; attaques: NonNullable<Scenario["attaques"]>; evenements: Evenement[]; lunes_sang: Evenement[]; widgets: Record<string, string[]>; [cle: string]: unknown } = ' + corps(r) + ';\n')
 print('s01', d1.get('revision'), 's02', d2.get('revision'))
+# anglais des scénarios (fil ÉVÉNEMENTS, en.json « fr_en ») : il suit toujours le français (Thomas, 2026-12-18 17 h 14)
+pe = os.path.join(src, 'en.json')
+if os.path.exists(pe):
+    fr_en = json.load(open(pe))['fr_en']
+    p = os.path.join(os.path.dirname(__file__), '..', 'src', 'i18n', 'en.ts'); s = open(p).read()
+    lignes = s.split('\n'); index = {}
+    for i, l in enumerate(lignes):
+        if l.startswith('  "') and '": ' in l:
+            try: index[json.loads(l.strip().rstrip(',').split('": ', 1)[0] + '"')] = i
+            except Exception: pass
+    neuves = []
+    for k, v in fr_en.items():
+        ligne = f'  {json.dumps(k, ensure_ascii=False)}: {json.dumps(v, ensure_ascii=False)},'
+        if k in index: lignes[index[k]] = ligne
+        else: neuves.append(ligne)
+    s = '\n'.join(lignes); i = s.rindex('}'); s = s[:i] + ''.join(n + '\n' for n in neuves) + s[i:]
+    open(p, 'w').write(s)
+    print('en.json', len(fr_en), 'paires,', len(neuves), 'nouvelles')
