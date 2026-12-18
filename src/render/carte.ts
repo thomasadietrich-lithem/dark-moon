@@ -27,6 +27,8 @@ declare const __EAU__: string;
 declare const __PONTS__: [number, number][];
 /** Routes peintes de la carte (art/batiments/routes_carte.json ÷ 2), en coordonnées 1280 × 720. */
 declare const __ROUTES__: [number, number][][];
+/** Chemins que chaque groupe peint trace jusqu'au réseau (art/batiments/routes_groupes.py), par nom d'image. */
+declare const __ROUTES_GROUPES__: Record<string, [number, number][][]>;
 declare const __REGIONS__: string;
 declare const __NUAGES_TEX__: string;
 declare const __NUAGES_BRUIT__: string;
@@ -319,11 +321,17 @@ export class AnimatedMap {
   private cheminsCases = new Map<string, { pts: [number, number][]; cum: number[] }>();
   /** Cellules (grille de 4) que traverse une route peinte : les pistes les suivent (C175). */
   private routesGrille: Uint8Array | null = null;
+  private routesCle = "";
   private grilleRoutes(): Uint8Array {
-    if (this.routesGrille) return this.routesGrille;
+    // routes de la carte + chemins des groupes peints (C180 : la piste suit le chemin déjà peint par le bâtiment)
+    const groupes = this.peintures.filter((n) => __ROUTES_GROUPES__[n]?.length);
+    const cle = groupes.join(",");
+    if (this.routesGrille && cle === this.routesCle) return this.routesGrille;
+    this.routesCle = cle;
+    this.pistes.clear();
     const S = 4, GW = Math.ceil(MW / S), GH = Math.ceil(MH / S);
     const R = new Uint8Array(GW * GH);
-    for (const r of __ROUTES__) {
+    for (const r of [...__ROUTES__, ...groupes.flatMap((n) => __ROUTES_GROUPES__[n])]) {
       for (let i = 1; i < r.length; i++) {
         const [ax, ay] = r[i - 1], [bx, by] = r[i];
         const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 2));
@@ -348,6 +356,7 @@ export class AnimatedMap {
   private pistes = new Map<string, [number, number][][]>();
   private dessinerPistes(g: CanvasRenderingContext2D): void {
     if (this.citadelle < 0) return;
+    this.grilleRoutes();
     const c = this.fiches[this.citadelle];
     const S = 4, GW = Math.ceil(MW / S);
     const traits: [number, number][][] = [];

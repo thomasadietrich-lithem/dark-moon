@@ -165,6 +165,9 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .mis.boutique:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,230,170,.18) 45%,transparent 60%);pointer-events:none}
 .m5 .ruban{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#2a2620;background:linear-gradient(180deg,#f3dc9a,#d9b45a);padding:3px 9px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .m5 .ver{position:absolute;right:12px;bottom:8px;font-size:10px;opacity:.4}
+.m5 .bug{position:absolute;right:12px;bottom:24px;display:flex;align-items:center;gap:5px;font-size:11px;color:#e8dcc4;opacity:.55;text-decoration:none}
+.m5 .bug:hover{opacity:.9}
+.m5.jeu .bug{display:none}
 /* nouvelle partie */
 .m5 .choixjeu{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);display:flex;gap:18px}
 .m5 .voie{width:300px;height:230px;padding:16px 18px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;border-radius:12px}
@@ -447,7 +450,7 @@ export class Menu {
  <button class="mis boutique ferme" disabled><div class="num">${I.diamant}</div><div class="txt"><b>${t("Boutique")}</b></div><i class="soon">${t("à venir")}</i></button>
  <div class="deux">${mis(I.livre, "Encyclopédie", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}${mis(I.coupe, "Succès", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}</div>
  <div class="pied"><button class="mis" data-a="prm"><div class="num">${I.roue}</div>${t("Paramètres")}</button><button class="mis" data-a="savoir"><div class="num">${I.info}</div>${t("En savoir plus")}</button></div>
-</div><div class="ver">${t("version")} ${esc(__VERSION__)}</div>`;
+</div><a class="bug" target="_blank" rel="noopener" href="https://github.com/thomasadietrich-lithem/dark-moon/issues/new?title=${encodeURIComponent("Bug " + __VERSION__)}&body=${encodeURIComponent("Version " + __VERSION__ + "\n\nCe qui s'est passé :\n\nCe que j'attendais :\n")}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><ellipse cx="12" cy="14" rx="5" ry="6.5"/><circle cx="12" cy="6.2" r="2.6"/><path d="M12 8.6v11.8M7 11.5 3.5 9.5M17 11.5l3.5-2M7 15H3M17 15h4M7.6 18.4 4.5 21M16.4 18.4l3.1 2.6M10.6 4 9 1.8M13.4 4 15 1.8"/></svg>${t("Signaler un bug")}</a><div class="ver">${t("version")} ${esc(__VERSION__)}</div>`;
     }
     if (e === "jouer") {
       const etl = PREFS.lire<Record<string, number>>("etoiles", {}).libre ?? 0;

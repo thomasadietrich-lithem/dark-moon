@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.119 — 2026-12-18
+- Pistes : elles suivent aussi le chemin déjà peint par chaque bâtiment, plus de route en double (C180).
+- Loupe sans reflet qui fendait le verre, plus petite dans une pastille plus petite (C178, C179).
+- Lien « Signaler un bug » en bas du menu principal (C181).
+
 ## 0.0.118 — 2026-12-18
 - Scénario 1 rév. 33 : la tour de Malbuisson à la place posée par Thomas dans l'atelier (région 19, landes).
 

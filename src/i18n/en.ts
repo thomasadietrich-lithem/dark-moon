@@ -923,4 +923,5 @@ export const EN: Record<string, string> = {
   "Leur promettre une rente pour les faire revenir": "Promise them a pension to bring them back",
   "Les laisser partir, bon débarras": "Let them go, good riddance",
   "Lui céder une partie des réserves de bois": "Give her part of the wood stores",
+  "Signaler un bug": "Report a bug",
 };

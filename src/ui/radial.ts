@@ -62,7 +62,8 @@ function dessin(p: string, d: number, alpha = 1, style?: string): HTMLCanvasElem
   const trace = () => {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, d, d);
-    picto(g, p, d / 2, d / 2, d * 0.34, alpha, style);
+    // loupe un peu plus petite dans sa pastille (Thomas, 2026-12-18 22 h 46)
+    picto(g, p, d / 2, d / 2, d * (p === "loupe" ? 0.28 : 0.34), alpha, style);
   };
   trace();
   if (style) quandPicto(p, style, trace);
@@ -204,7 +205,7 @@ export class MenuCirculaire {
       const n = document.createElement("span");
       n.textContent = c.nom;
       // Stockage et Maisons : pastilles peintes en couleur (Thomas, 2026-12-18 : s2 et m1)
-      b.append(dessin(c.picto, Math.round(50 * Math.max(0.88, k)), 1, c.style ?? (["caisse", "maison", "loupe", "longuevue"].includes(c.picto) ? "couleur" : undefined)), n);
+      b.append(dessin(c.picto, Math.round((c.picto === "loupe" ? 44 : 50) * Math.max(0.88, k)), 1, c.style ?? (["caisse", "maison", "loupe", "longuevue"].includes(c.picto) ? "couleur" : undefined)), n);
       if (c.age || c.verrou) {
         b.classList.add("verr");
         const g = document.createElement("em");
