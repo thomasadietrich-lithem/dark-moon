@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.94 (2026-12-18)
+- C156 : gains de fin de mois espacés (0,55 s entre deux cases) ; consommation de la citadelle après les gains, 2,2 s entre deux pictos.
+
 ## 0.0.93 (2026-12-18)
 - Réactions (scénario 1 rév. 22) : après « Lire la lettre aux nobles », une courte fiche sans décision, un seul bouton ; ses effets ne touchent que ce qui est en jeu.
 

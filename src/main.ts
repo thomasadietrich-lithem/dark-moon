@@ -147,6 +147,7 @@ const RECOLTE_JOUR = 0.25;
 /** « +1 » qui flottent au-dessus des escouades qui ramassent. */
 // C150 (Thomas, 2026-12-18) : tant que l'influence n'est pas en jeu (scénario 1), elle ne bouge pas et ses jauges restent grises
 let landesVues = false;
+let finGains = 0;
 let pvJeu: unknown = null;
 let pvMaxAvant = 0;
 let landesVuesJeu: unknown = null;
@@ -1288,13 +1289,14 @@ function combats(): void {
     const t0 = performance.now() / 1000;
     jeu.recoltesCases.splice(0).forEach((r, i) => {
       const picto = Object.values(BATIMENT_RESSOURCE).find((x) => x.id === r.batiment)?.picto ?? PICTO_STOCK[r.stock];
-      recoltes.push({ tuile: r.tuile, picto, n: r.n, t: t0 + i * 0.18 + Math.random() * 0.15 });
+      recoltes.push({ tuile: r.tuile, picto, n: r.n, t: t0 + i * 0.55 }); // C156 : plus espacés (Thomas, 2026-12-18 17 h 29)
+      finGains = t0 + i * 0.55;
     });
   }
   // C151 (Thomas, 2026-12-18) : la consommation du mois descend au-dessus de la citadelle, un picto après l'autre
   if (jeu.consoCitadelle.length) {
-    const t0 = performance.now() / 1000 + 0.9;
-    if (map.citadelle >= 0) jeu.consoCitadelle.forEach((c, i) => recoltes.push({ tuile: map.citadelle, picto: PICTO_STOCK[c.stock], n: c.n, t: t0 + i * 1.4, bas: true }));
+    const t0 = Math.max(performance.now() / 1000 + 0.9, finGains + 1.2);
+    if (map.citadelle >= 0) jeu.consoCitadelle.forEach((c, i) => recoltes.push({ tuile: map.citadelle, picto: PICTO_STOCK[c.stock], n: c.n, t: t0 + i * 2.2, bas: true }));
     jeu.consoCitadelle.length = 0;
   }
   // escouade au repos sur une case : elle y ramasse doucement la ressource (Thomas, 2026-12-17)
