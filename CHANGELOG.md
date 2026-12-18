@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.114 — 2026-12-18
+- Le camp de départ compte comme Maisons 0 : la première construction s'appelle Maisons I (C174). Scénario 1 rév. 31.
+
 ## 0.0.113 — 2026-12-18
 - Scénario 1 rév. 30 : nouveau texte de l'astuce nourriture et bois.
 
