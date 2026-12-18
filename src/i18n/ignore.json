@@ -315,5 +315,6 @@
  "<div class=\"kpi\"><div class=\"lab\">{0}</div><div class=\"v\" style=\"color:#e8a09a\">{1}{2} %</div><div class=\"jauge\"><i style=\"width:{3}%\"></i></div><div class=\"s\">{4} {5} %</div></div>",
  "<div class=\"kpi gris\"><div class=\"lab\">{0}</div><div class=\"v\">—</div><div class=\"s\">{1}</div></div>",
  "<div class=\"kpi\"><div class=\"lab\">{0}</div><div class=\"facs\">{1}{2}{3}<div class=\"leg\">{4} {5} %<br>{6} {7} %<br>{8} {9} %</div></div></div>",
- "<svg viewBox=\"0 0 20 20\"><path d=\"M3 4 L17 10 L3 16 L7 10 Z\" fill=\"#14121e\" stroke=\"#ffd678\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg>"
+ "<svg viewBox=\"0 0 20 20\"><path d=\"M3 4 L17 10 L3 16 L7 10 Z\" fill=\"#14121e\" stroke=\"#ffd678\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg>",
+ "Nouveau chaînage « réaction » (Thomas, 2026-12-18) : une option peut porter {reaction: id}. Juste après le choix, une courte fiche s'ouvre, sans décision : un texte, un seul bouton, des effets appliqués à la fermeture. Pas de coût, pas d'option gratuite."
 ]

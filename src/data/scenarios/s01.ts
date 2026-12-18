@@ -5,7 +5,7 @@
  * Coûts : or, nou (nourriture), bois. Carte en coordonnées 1600 × 900 (×0,8 pour la carte du jeu).
  */
 export type Effets = Partial<Record<"a" | "m" | "c" | "p", number>>;
-export type Option = [string, Record<string, number>, Effets, { suite?: [string, number]; gain?: Record<string, number | string> }?];
+export type Option = [string, Record<string, number>, Effets, { suite?: [string, number]; gain?: Record<string, number | string>; reaction?: string }?];
 export interface Evenement { id: string; t: string; th: string; ty: string; an?: number[]; tx: string; o: Option[]; rang?: number; /** Gravure à l'encre (claude/maquettes_menus/parchemins_s01/g_<id>.png, fil événements, révision 9). */ gravure?: string; /** Usure du parchemin, 0 à 3 (taches, bords brûlés, sang). */ usure?: number }
 export interface ElementCarte { el: string; x: number; y: number; l?: string; d?: string }
 export type EtatDevoilement = "cache" | "grise" | "allume";
@@ -35,12 +35,14 @@ export interface Scenario {
   lieu_final?: { nom: string; x: number; y: number; note?: string };
   /** Attaques écrites dans l'atelier (révision 10) : une bande qui arrive à un moment donné du scénario. */
   attaques?: { id: string; quand: string; objectif?: string; delai_jours?: number; famille: string; cranes: number; tuile: number; but?: string; surprise?: boolean; note?: string }[];
+  /** Réactions (fil événements, 2026-12-18) : courte fiche sans décision, juste après une option ; effets à la fermeture. */
+  reactions?: { id: string; t: string; th: string; tx: string; effets?: Effets; bouton: string; usure?: number; gravure?: string }[];
   [cle: string]: unknown;
 }
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 21,
+ "revision": 22,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -147,7 +149,8 @@ export const S01: Scenario = {
      {
       "gain": {
        "or": 6
-      }
+      },
+      "reaction": "lettre_illisible"
      }
     ],
     [
@@ -495,5 +498,19 @@ export const S01: Scenario = {
  "illustrations_a_faire": [
   "passeur"
  ],
- "option_regle_m1": "Mission 1 : deux options par affaire. L'option payante coûte peu et rapporte (« gain » : ressources, ou explore = case explorée tout de suite). L'option gratuite ne coûte rien et ne rapporte rien. Aucun effet sur les factions ni la Peur (grisées)."
+ "option_regle_m1": "Mission 1 : deux options par affaire. L'option payante coûte peu et rapporte (« gain » : ressources, ou explore = case explorée tout de suite). L'option gratuite ne coûte rien et ne rapporte rien. Aucun effet sur les factions ni la Peur (grisées).",
+ "reactions": [
+  {
+   "id": "lettre_illisible",
+   "t": "Ce que disait la lettre",
+   "th": "lune",
+   "tx": "Dame Ysolde a lu la lettre à voix haute : l'encre avait coulé en barreaux serrés, illisibles. Elle s'est tue au milieu d'un mot, et le vin a tourné.",
+   "effets": {
+    "p": 1
+   },
+   "bouton": "Faire desservir la table",
+   "usure": 1
+  }
+ ],
+ "reactions_regle": "Nouveau chaînage « réaction » (Thomas, 2026-12-18) : une option peut porter {reaction: id}. Juste après le choix, une courte fiche s'ouvre, sans décision : un texte, un seul bouton, des effets appliqués à la fermeture. Pas de coût, pas d'option gratuite."
 };

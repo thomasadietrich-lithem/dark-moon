@@ -56,6 +56,7 @@ const CSS = `
 .evt .leg .k,.evt .leg .f,.evt .leg .p{text-align:center;border-bottom:1px solid rgba(120,90,60,.45);line-height:1;padding-bottom:1px}
 .evt .leg .k{grid-column:3}.evt .leg .f{grid-column:5/8;margin:0 6px}.evt .leg .p{grid-column:9}
 .evt .bil{box-sizing:border-box;width:100%;min-height:58px;padding:12px 20px;margin:0 0 10px;background:#f6eedb;box-shadow:0 2px 3px rgba(70,50,30,.35);border:0;border-left:4px solid #8a6c48;font:inherit;font-size:20px;color:#2a1f16;text-align:left;cursor:pointer;transition:background .15s,box-shadow .15s}
+.evt .bil.reac{display:block;text-align:center}
 .evt .bil:nth-child(odd){transform:rotate(-.35deg)}.evt .bil:nth-child(even){transform:rotate(.3deg)}
 .evt .bil.free{border-left-color:#9b2a1e;background:#efe2cc}
 .evt .bil:hover:not(:disabled){background:#fbf4e4;box-shadow:0 3px 6px rgba(70,50,30,.45)}
@@ -192,7 +193,9 @@ export class FenetreEvenement {
     leg.innerHTML = `<span class="k">${tr("Coût")}</span><span></span><span class="f">${tr("Factions")}</span><span></span><span class="p">${tr("Peur")}</span>`;
     const lst = document.createElement("div");
     lst.className = "lst";
-    main.append(s, h, p, leg, lst);
+    // réaction (ty « R ») : pas de décision, juste un bouton ; ni coût, ni factions, ni Peur, un seul toucher
+    const reac = e.ty === "R";
+    main.append(s, h, p, ...(reac ? [] : [leg]), lst);
     const st = this.stocks();
     // l'option gratuite en dernier
     const ordre = e.o.map((o, i) => ({ o, i })).sort((a, b) => Number(Object.keys(a.o[1]).length === 0) - Number(Object.keys(b.o[1]).length === 0));
@@ -221,14 +224,19 @@ export class FenetreEvenement {
         sp.append(icone(stock), `${cout[k]}`);
         c.appendChild(sp);
       }
-      b.append(n, sep(), c, sep());
-      for (const k of ["a", "m", "c"] as const) b.insertAdjacentHTML("beforeend", fx(k, eff));
-      b.appendChild(sep());
-      b.insertAdjacentHTML("beforeend", fx("p", eff));
+      if (reac) {
+        b.classList.add("reac");
+        b.append(n);
+      } else {
+        b.append(n, sep(), c, sep());
+        for (const k of ["a", "m", "c"] as const) b.insertAdjacentHTML("beforeend", fx(k, eff));
+        b.appendChild(sep());
+        b.insertAdjacentHTML("beforeend", fx("p", eff));
+      }
       b.disabled = !ok;
       // deux temps (Thomas, 2026-12-17) : un premier clic choisit l'option, un second (ou « Confirmer ») la valide
       b.onclick = () => {
-        if (this.direct || choisie === i) {
+        if (this.direct || reac || choisie === i) {
           this.fermer();
           choisir(i);
           return;

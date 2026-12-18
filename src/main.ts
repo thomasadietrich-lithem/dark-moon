@@ -1378,6 +1378,7 @@ function lancerEvenement(id: string, sur: string, alerte?: { debut: number; dure
     evenement.ouvrir(e, sur, (i) => {
       appliquerOption(e, i);
       horloge.bloquer("evt:" + id, false);
+      reagir(e, i, sur);
     });
     return;
   }
@@ -1392,12 +1393,38 @@ function lancerEvenement(id: string, sur: string, alerte?: { debut: number; dure
       jeu.evenementsFaits.push(id);
       appliquerOption(e, i);
       horloge.bloquer("evt:" + id, false);
+      reagir(e, i, sur);
     },
     () => {
       jeu.alerteEvt = { id, sur, debut: a.debut, duree: a.duree };
       horloge.bloquer("evt:" + id, false);
     },
   );
+}
+
+/**
+ * Réaction (fil événements, 2026-12-18) : juste après l'option, une courte fiche sans décision s'ouvre, un seul bouton ;
+ * ses effets s'appliquent à la fermeture, seulement sur ce qui est déjà en jeu (Peur, factions).
+ */
+function reagir(e: Evenement, i: number, sur: string): void {
+  const rid = e.o[i][3]?.reaction;
+  const r = rid ? SC.reactions?.find((x) => x.id === rid) : null;
+  if (!r || !evenement) return;
+  const cle = "reac:" + r.id;
+  horloge.bloquer(cle, true);
+  window.setTimeout(() => {
+    const ev: Evenement = { id: "r_" + r.id, t: r.t, th: r.th, ty: "R", tx: r.tx, o: [[r.bouton, {}, {}]], usure: r.usure, gravure: r.gravure };
+    evenement!.ouvrir(ev, sur, () => {
+      const eff = r.effets ?? {};
+      const k = 3.5 * multAnnee(horloge.jour);
+      if (dev.actif("influence")) {
+        const F: ["a" | "m" | "c", "aristocrates" | "miliciens" | "clerge"][] = [["a", "aristocrates"], ["m", "miliciens"], ["c", "clerge"]];
+        for (const [c, f] of F) if (eff[c]) jeu.influence[f] = Math.max(0, Math.min(100, jeu.influence[f] + eff[c]! * k));
+      }
+      if (eff.p && dev.actif("peur")) jeu.effrayer(eff.p * k, "Événements");
+      horloge.bloquer(cle, false);
+    });
+  }, 900);
 }
 
 /** Coûts et effets de l'option prise. */

@@ -882,4 +882,7 @@ export const EN: Record<string, string> = {
   "Nouveau : les affaires": "New: matters",
   "Une affaire arrête le temps jusqu'à votre choix. Ce qui est gratuit n'est jamais le meilleur marché.": "A matter stops time until you choose. What is free is never the cheapest.",
   "Régler l'affaire du grain": "Settle the grain matter",
+  "Ce que disait la lettre": "What the letter said",
+  "Dame Ysolde a lu la lettre à voix haute : l'encre avait coulé en barreaux serrés, illisibles. Elle s'est tue au milieu d'un mot, et le vin a tourné.": "Lady Ysolde read the letter aloud: the ink had run into tight bars, unreadable. She fell silent mid-word, and the wine turned.",
+  "Faire desservir la table": "Have the table cleared",
 };

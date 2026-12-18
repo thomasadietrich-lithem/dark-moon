@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.93 (2026-12-18)
+- Réactions (scénario 1 rév. 22) : après « Lire la lettre aux nobles », une courte fiche sans décision, un seul bouton ; ses effets ne touchent que ce qui est en jeu.
+
 ## 0.0.92 (2026-12-18)
 - C150 : scénario 1 sans influence (jauges grises et immobiles, valeurs figées) ; scénario 1 rév. 21, scénario 2 rév. 2.
 - C151 : consommation du mois qui descend au-dessus de la citadelle, picto par picto ; objectif « 30 vivres et 30 bois ».
