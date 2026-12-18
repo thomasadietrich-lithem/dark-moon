@@ -477,6 +477,14 @@ function choixPour(id: number): Choix[] {
         },
       });
     }
+    // C164 (Thomas, 2026-12-18) : missions 1 et 2, impôt visible mais grisé avec cadenas, débloqué à la mission 3
+    else if (dev.etat("impot_exceptionnel") === "grise") {
+      cherche.push({
+        picto: "or", nom: tr("Impôt exceptionnel"), detail: tr("Se débloque à la mission 3."),
+        duree: 0, sansDuree: true, prix: {}, verrou: tr("Mission 3"),
+        bloque: tr("Se débloque à la mission 3."), valider: () => {},
+      });
+    }
     // C116 : le passage à l'âge suivant se recherche aussi depuis la citadelle
     const as = dev.actif("arbre") ? arbre?.ageSuivant() : null;
     if (as) ch.push({

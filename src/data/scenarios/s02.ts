@@ -440,7 +440,7 @@ export const S02: Scenario = {
   },
   {
    "el": "impot_exceptionnel",
-   "depart": "cache",
+   "depart": "grise",
    "allume": null
   }
  ],

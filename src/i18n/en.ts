@@ -885,4 +885,6 @@ export const EN: Record<string, string> = {
   "Ce que disait la lettre": "What the letter said",
   "Dame Ysolde a lu la lettre à voix haute : l'encre avait coulé en barreaux serrés, illisibles. Elle s'est tue au milieu d'un mot, et le vin a tourné.": "Lady Ysolde read the letter aloud: the ink had run into tight bars, unreadable. She fell silent mid-word, and the wine turned.",
   "Faire desservir la table": "Have the table cleared",
+  "Mission 3": "Mission 3",
+  "Se débloque à la mission 3.": "Unlocks in mission 3.",
 };

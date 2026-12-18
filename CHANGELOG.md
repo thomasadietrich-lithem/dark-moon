@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.104
+- Missions 1 et 2 : l'impôt exceptionnel est visible dans Prospecter, grisé avec un cadenas « Mission 3 » (C164).
+
 ## 0.0.103
 - Icône d'appli E4 (lune couronnée avec filet d'or) ; même lune dans le menu principal, à 134 px (filet = liseré des tuiles).
 

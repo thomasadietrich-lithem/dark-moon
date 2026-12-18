@@ -51,7 +51,7 @@ function placerAngles(choix: Choix[], sx: number, sy: number, R: number, rx: num
   return out;
 }
 
-export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string }
+export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Cadenas avec ce texte (ex. « Mission 3 ») : règle grisée par la prise en main. */ verrou?: string; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string }
 
 function dessin(p: string, d: number, alpha = 1, style?: string): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -184,10 +184,10 @@ export class MenuCirculaire {
       n.textContent = c.nom;
       // Stockage et Maisons : pastilles peintes en couleur (Thomas, 2026-12-18 : s2 et m1)
       b.append(dessin(c.picto, Math.round(50 * Math.max(0.88, k)), 1, c.style ?? (c.picto === "caisse" || c.picto === "maison" ? "couleur" : undefined)), n);
-      if (c.age) {
+      if (c.age || c.verrou) {
         b.classList.add("verr");
         const g = document.createElement("em");
-        g.innerHTML = `${CADENAS}${tr("Âge")} ${["", "I", "II", "III", "IV", "V"][c.age]}`;
+        g.innerHTML = `${CADENAS}${c.verrou ?? `${tr("Âge")} ${["", "I", "II", "III", "IV", "V"][c.age ?? 0]}`}`;
         // posé sur le bas de la pastille, pas en dessous (Thomas, 2026-12-18, C141)
         g.style.top = `${Math.round(50 * Math.max(0.88, k)) - 16}px`;
         b.append(g);
@@ -221,10 +221,10 @@ export class MenuCirculaire {
             const n2 = document.createElement("span");
             n2.textContent = s.nom;
             b2.append(dessin(s.picto, Math.round(44 * Math.max(0.88, k))), n2);
-            if (s.age) {
+            if (s.age || s.verrou) {
               b2.classList.add("verr");
               const g = document.createElement("em");
-              g.innerHTML = `${CADENAS}${tr("Âge")} ${["", "I", "II", "III", "IV", "V"][s.age]}`;
+              g.innerHTML = `${CADENAS}${s.verrou ?? `${tr("Âge")} ${["", "I", "II", "III", "IV", "V"][s.age ?? 0]}`}`;
               g.style.top = `${Math.round(44 * Math.max(0.88, k)) - 16}px`;
               b2.append(g);
             }
