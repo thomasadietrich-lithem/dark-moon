@@ -88,7 +88,7 @@ export class Menu {
   private note = document.createElement("div");
   ouvert = false;
 
-  constructor(private horloge: Horloge, private map: AnimatedMap, private actions: { nouvellePartie(mode?: "campagne" | "libre"): void }) {
+  constructor(private horloge: Horloge, private map: AnimatedMap, private actions: { nouvellePartie(mode?: "campagne" | "libre", mission?: number): void }) {
     enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
     const css = document.createElement("style");
     css.textContent = CSS;
@@ -231,7 +231,7 @@ export class Menu {
     if (victoire) {
       box.classList.add("vic");
       h2.textContent = tr("VICTOIRE");
-      c.textContent = tr("Vous avez atteint la tour de Malbuisson. Ce qu'Aymeric y a laissé vous attend dans la mission suivante.");
+      c.textContent = tr(this.victoireOpts.texte ?? "Vous avez atteint la tour de Malbuisson. Ce qu'Aymeric y a laissé vous attend dans la mission suivante.");
     }
     const tenu = document.createElement("div");
     tenu.className = "tenu";
@@ -246,13 +246,24 @@ export class Menu {
       x.onclick = f;
       return x;
     };
+    const suite = victoire ? this.victoireOpts.suivante : undefined;
+    this.victoireOpts = {};
+    if (suite)
+      col.append(
+        bt("Mission suivante", () => {
+          suite();
+          this.fermerParametres();
+          this.horloge.bloquer("defaite", false);
+          this.horloge.enPause = false;
+        }, "prim"),
+      );
     col.append(
       bt("Recommencer", () => {
         this.actions.nouvellePartie();
         this.fermerParametres();
         this.horloge.bloquer("defaite", false);
         this.horloge.enPause = false;
-      }, "prim"),
+      }, suite ? "" : "prim"),
       bt("Menu principal", () => {
         this.actions.nouvellePartie();
         this.fermerParametres();
@@ -283,9 +294,12 @@ export class Menu {
   }
 
   /** Victoire de la mission : même écran que la défaite, en or. */
-  ouvrirVictoire(jour: number, etoiles = 0): void {
+  /** Victoire : texte propre à la mission, et bouton « Mission suivante » quand la campagne continue. */
+  ouvrirVictoire(jour: number, etoiles = 0, o: { texte?: string; suivante?: () => void } = {}): void {
+    this.victoireOpts = o;
     this.ouvrirDefaite("temps", jour, true, etoiles);
   }
+  private victoireOpts: { texte?: string; suivante?: () => void } = {};
 
   /**
    * Menu de campagne (Thomas, 2026-12-16 : simple pour l'instant, les 5 premières missions d'un premier chapitre).
@@ -308,17 +322,22 @@ export class Menu {
       d.innerHTML = `<span>${n} · ${tr(nom)}</span><small>${tr(etat)}</small>`;
       return d;
     };
-    box.append(chap(tr("Chapitre") + " I", "Les Marches de brume", "0 / 5", true));
+    // missions gagnées (prise en main, 2026-12-18) : chacune ouvre la suivante, tant qu'elle est écrite
+    const gagnees = Number(localStorage.getItem("dm_campagne") ?? 0) || 0;
+    const ECRITES = 2;
+    box.append(chap(tr("Chapitre") + " I", "Les Marches de brume", `${Math.min(5, gagnees)} / 5`, true));
+    // noms alignés sur claude/PRISE_EN_MAIN.md (validée par Thomas le 2026-12-18)
     const MISSIONS: [string, string][] = [
       ["Les premières terres", "Un seigneur vous envoie gouverner une citadelle au bord du monde connu. Votre prédécesseur a disparu."],
-      ["Le serment des barons", "Les aristocrates exigent un serment. Le refuser, c'est les avoir contre vous."],
-      ["L'éclipse", "La lune s'éteint en plein jour. Les morts n'attendent plus la nuit."],
-      ["La tour de Malbuisson", "Ce qu'Aymeric a trouvé là-haut vous attend encore."],
-      ["Le dernier rempart", "Tout ce qui rôde dans la brume marche sur la citadelle."],
+      ["Le premier hiver", "Une seconde vallée, plus au nord, et un hiver pour la tenir. Le grenier y est vide."],
+      ["Les os de la lande", "Des squelettes sortent de la lande. Il vous faut des hommes en armes."],
+      ["Les trois voix", "Nobles, miliciens et clergé réclament chacun leur part."],
+      ["La Lune Noire", "Tout ce qui rôde dans la brume marche sur la citadelle."],
     ];
     MISSIONS.forEach(([nom, txt], i) => {
+      const ouverte = i < ECRITES && i <= gagnees;
       const m = document.createElement("div");
-      m.className = "mis" + (i === 0 ? "" : " ferme");
+      m.className = "mis" + (ouverte ? "" : " ferme");
       const num = document.createElement("div");
       num.className = "num";
       num.textContent = String(i + 1);
@@ -330,12 +349,12 @@ export class Menu {
       s.textContent = tr(txt);
       tx.append(b, s);
       m.append(num, tx);
-      if (i === 0) {
+      if (ouverte) {
         const go = document.createElement("button");
         go.className = "prim";
         go.textContent = tr("Jouer");
         go.onclick = () => {
-          this.actions.nouvellePartie("campagne");
+          this.actions.nouvellePartie("campagne", i + 1);
           this.fermerParametres();
           this.fermer();
         };

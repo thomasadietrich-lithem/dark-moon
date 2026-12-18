@@ -64,8 +64,20 @@ export class Cibles {
   private ecoutes = new WeakSet<HTMLElement>();
   readonly calme = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  constructor(private widgets: Record<string, string[]>) {
+  /** Cibles poussées par une notion qui s'allume ou une astuce touchée : elles gigotent jusqu'à l'heure dite. */
+  private poussees = new Map<string, number>();
+
+  constructor(public widgets: Record<string, string[]>) {
     style();
+  }
+
+  /** Fait gigoter ces cibles pendant s secondes (dévoilement : la notion qui s'allume). */
+  pousser(noms: string[], s = 8): void {
+    const fin = performance.now() / 1000 + s;
+    for (const n of noms) {
+      this.poussees.set(n, fin);
+      this.touchees.delete(n);
+    }
   }
 
   /** Le joueur a touché une cible : elle se calme jusqu'à 30 s sans progrès. */
@@ -90,7 +102,8 @@ export class Cibles {
       this.dernierProgres = now;
     }
     if (this.touchees.size && now - this.dernierProgres > REPRISE) this.touchees.clear();
-    const noms = this.calme || bloque ? [] : (this.widgets[objectif] ?? []).filter((n) => !this.touchees.has(n));
+    for (const [n, fin] of this.poussees) if (fin < now) this.poussees.delete(n);
+    const noms = this.calme || bloque ? [] : [...new Set([...(this.widgets[objectif] ?? []), ...this.poussees.keys()])].filter((n) => !this.touchees.has(n));
     const voulues = new Set<HTMLElement>();
     for (const n of noms) {
       const q = SELECTEURS[n];

@@ -2,7 +2,7 @@
  * Frise du temps, en haut à droite : les douze mois, la saison de chacun (picto et couleur), les pleines lunes,
  * et un curseur sur le jour en cours. Dessinée en pixels d'écran, par-dessus la carte.
  */
-import { JOURS_AN, MOIS, anneeDu, lunesDeSang, norm, estLuneDeSang, joursAvantPleineLune, moisDu, phaseLune, pleinesLunes, saisonDu, type Saison } from "../core/calendrier";
+import { JOURS_AN, MOIS, anneeDu, lunesDeSang, norm, estLuneDeSang, joursAvantPleineLune, moisDu, phaseLune, pleinesLunes, saisonDu, REGLAGES, SAISON_NOM, type Saison } from "../core/calendrier";
 import { tr } from "../i18n/i18n";
 
 const COUL: Record<Saison, string> = { printemps: "rgba(120,190,110,0.5)", ete: "rgba(230,190,80,0.5)", automne: "rgba(214,110,50,0.55)", hiver: "rgba(150,180,230,0.5)" };
@@ -193,7 +193,8 @@ export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: 
   g.restore();
   const jl = joursAvantPleineLune(jour);
   const prochaineSang = estLuneDeSang(jour + jl);
-  const titre = nuit > 0.5 ? tr(sang ? "Lune de sang" : "Pleine lune") : tr(prochaineSang ? "Lune de sang" : "Pleine lune");
+  // prise en main : tant que la pleine lune n'est pas allumée, la saison à la place (mission 1 : été figé)
+  const titre = !REGLAGES.lunes ? tr(SAISON_NOM[saisonDu(jour)]) : nuit > 0.5 ? tr(sang ? "Lune de sang" : "Pleine lune") : tr(prochaineSang ? "Lune de sang" : "Pleine lune");
   const tx = cx + r + 12 * scale;
   g.textAlign = "left";
   g.textBaseline = "middle";

@@ -216,5 +216,15 @@
  "Coûts recalés le 2026-12-17 sur une partie simulée (démo 0.0.68) : an 1 environ 12 or-équivalent par option, lunes de sang 12 → 70 selon le rang, événements d'influence 15 / 20 / 35 / 55 selon le palier. Ni pierre ni fer dans le scénario 1 (on n'y atteint pas l'Âge III), briques seulement aux deux dernières lunes. Vivres et bois plafonnés à 5 (an 1), 8 puis 12.",
  "Coûts recalés le 2026-12-17 sur une partie simulée (démo 0.0.68) : an 1 environ 12 or-équivalent par option, lunes de sang 12 → 70 selon le rang, événements d'influence 15 / 20 / 35 / 55 selon le palier. Ni pierre ni fer dans le scénario 1 (on n'y atteint pas l'Âge III), briques seulement aux deux dernières lunes. Vivres et bois plafonnés à 5 (an 1), 8 puis 12. Les 3 premières fiches (sceau, bergers, premier hiver) servent d'apprentissage : coûts de 2 à 5 et un seul petit effet par option (Thomas, 2026-12-17).",
  "sceau v{0}",
- "marque{0}"
+ "marque{0}",
+ "Contenu retiré de la mission 1 par la prise en main (PRISE_EN_MAIN.md, validée par Thomas le 2026-12-18). À reprendre en mission 3 (escouade, bande du sud, guetteur, première lune de sang) et suivantes.",
+ "Pas d'hiver ni de pleine lune en mission 1 (prise en main).",
+ "été figé",
+ "Prise en main (claude/PRISE_EN_MAIN.md, validée par Thomas le 2026-12-18) : cache = absent ; grise = visible, éteint, cadenas, « Bientôt » au toucher ; allume = s'éclaire, gigote, astuces {titre « Nouveau : … », texte de deux phrases au plus} à fermer à la main, l'une après l'autre. allume null = jamais dans cette mission. moment : debut / fin d'objectif, regle = quand l'événement est réglé. Partie libre : tout allumé, sans astuce de notion.",
+ "Recentrée sur la carte et l'économie (prise en main validée par Thomas le 2026-12-18). Escouade, Âge II, bande du sud, guetteur et lunes de sang : claude/scenarios/reserve_m3_m5.json.",
+ "Chiffres provisoires : à régler par le fil d'équilibrage (PR #5).",
+ "Mois 1 = mi-septembre ; l'hiver tombe au mois 4 (mi-décembre).",
+ "appris en mission 1",
+ "jauges actives, sans paliers ni événements d'influence (mission 4)",
+ "wid frise"
 ]

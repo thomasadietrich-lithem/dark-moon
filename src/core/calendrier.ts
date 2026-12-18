@@ -22,11 +22,18 @@ export const SAISON_NOM: Record<Saison, string> = { printemps: "Printemps", ete:
 /** Premier jour de chaque saison : printemps en mars, été en juin, automne en septembre, hiver en décembre. */
 export const DEBUT_SAISON: Record<Saison, number> = { printemps: 60, ete: 150, automne: 240, hiver: 330 };
 
+/**
+ * Réglages de la mission (prise en main, claude/PRISE_EN_MAIN.md, validée par Thomas le 2026-12-18) : la mission 1
+ * fige l'été (ni hiver ni pleine lune) ; la pleine lune et les lunes de sang s'allument mission par mission.
+ */
+export const REGLAGES = { eteFige: false, lunes: true, sang: true };
+
 export function norm(j: number): number {
   return ((j % JOURS_AN) + JOURS_AN) % JOURS_AN;
 }
 
 export function saisonDu(j: number): Saison {
+  if (REGLAGES.eteFige) return "ete";
   const d = norm(j);
   if (d >= 330 || d < 60) return "hiver";
   if (d < 150) return "printemps";
@@ -39,6 +46,7 @@ export function saisonDu(j: number): Saison {
  * (0 à 0,5 de chaque côté du changement, pour une transition progressive et continue).
  */
 export function melange(j: number): { a: Saison; b: Saison; t: number } {
+  if (REGLAGES.eteFige) return { a: "ete", b: "ete", t: 0 };
   const d = norm(j);
   const a = saisonDu(d);
   const ia = SAISONS.indexOf(a);
@@ -67,6 +75,7 @@ export function anneeDu(j: number): number {
 
 /** Jours de pleine lune dans l'année a de la partie (entre 0 et 360, comptés depuis le début de cette année). */
 export function pleinesLunes(a = 0): number[] {
+  if (!REGLAGES.lunes) return [];
   const out: number[] = [];
   const k0 = Math.ceil((a * JOURS_AN - PREMIERE_LUNE) / CYCLE_LUNE);
   for (let k = Math.max(0, k0); PREMIERE_LUNE + k * CYCLE_LUNE < (a + 1) * JOURS_AN; k++) out.push(PREMIERE_LUNE + k * CYCLE_LUNE - a * JOURS_AN);
@@ -78,6 +87,7 @@ export function pleinesLunes(a = 0): number[] {
  * année 3, 3 ; année 4, 4. » Elles sont réparties dans l'année, la dernière étant toujours la dernière pleine lune.
  */
 export function lunesDeSang(a = 0): number[] {
+  if (!REGLAGES.sang || !REGLAGES.lunes) return [];
   const lunes = pleinesLunes(a);
   const n = Math.min(lunes.length, SANG_PAR_AN[a] ?? a + 1);
   const out: number[] = [];
@@ -87,6 +97,7 @@ export function lunesDeSang(a = 0): number[] {
 
 /** La pleine lune la plus proche du jour j (compté depuis le début de la partie) est-elle une lune de sang ? */
 export function estLuneDeSang(j: number): boolean {
+  if (!REGLAGES.sang || !REGLAGES.lunes) return false;
   const k = Math.round((j - PREMIERE_LUNE) / CYCLE_LUNE);
   const d = PREMIERE_LUNE + k * CYCLE_LUNE;
   const a = Math.floor(d / JOURS_AN);
@@ -114,6 +125,7 @@ export function ecartPleineLune(j: number): number {
 
 /** Nuit de pleine lune : 1 au cœur (moins d'un jour de la pleine lune), 0 au-delà de 2,2 jours, fondu entre les deux. */
 export function nuitDeLune(j: number): number {
+  if (!REGLAGES.lunes) return 0;
   const e = ecartPleineLune(j);
   const t = Math.min(1, Math.max(0, (2.2 - e) / 1.4));
   return t * t * (3 - 2 * t);

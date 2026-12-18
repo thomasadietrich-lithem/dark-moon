@@ -1,8 +1,8 @@
 /**
- * Objectifs de la mission (scénario 1, « Les premières terres », 2026-12-16) : successifs, un seul actif à la fois ;
- * le dernier (atteindre la tour du nord) fait gagner. Les textes viennent de src/data/scenarios/s01.ts.
+ * Objectifs de la mission : successifs, un seul actif à la fois ; le dernier fait gagner. Les textes viennent du
+ * scénario de la mission (src/data/scenarios/s0N.ts).
  */
-import { S01 } from "./scenarios/s01";
+import type { Scenario } from "./scenarios/s01";
 
 export interface EtatObjectif {
   /** Explorations terminées depuis le début de la partie. */
@@ -17,6 +17,19 @@ export interface EtatObjectif {
   /** 1 quand notre frontière touche la tour du nord. */
   tour: number;
   population: number;
+  /** Niveau des Maisons de la citadelle. */
+  maisons: number;
+  /** Affaires (événements) réglées. */
+  affaires: number;
+  /** Niveau de la Réserve de vivres. */
+  depotVivres: number;
+  vivres: number;
+  /** Jours d'hiver passés depuis le début de la mission (90 = un hiver). */
+  joursHiver: number;
+  /** Recherches lancées ou achevées depuis le début de la partie. */
+  recherches: number;
+  briqueteries: number;
+  briques: number;
 }
 
 export interface Objectif {
@@ -34,9 +47,26 @@ const MESURES: Record<string, { but: number; mesure: (e: EtatObjectif) => number
   age2: { but: 2, mesure: (e) => e.age },
   lune1: { but: 1, mesure: (e) => e.luneSang },
   reg8: { but: 8, mesure: (e) => e.possedees },
+  // missions 1 et 2 de la prise en main (fil événements, 2026-12-18)
+  maisons2: { but: 2, mesure: (e) => e.maisons },
+  premier_evenement: { but: 1, mesure: (e) => e.affaires },
+  reg6: { but: 6, mesure: (e) => e.possedees },
+  depot_vivres: { but: 1, mesure: (e) => e.depotVivres },
+  vivres40: { but: 40, mesure: (e) => e.vivres },
+  hiver_sans_famine: { but: 90, mesure: (e) => e.joursHiver },
+  recherche1: { but: 1, mesure: (e) => e.recherches },
+  briqueterie: { but: 1, mesure: (e) => e.briqueteries },
+};
+/** Objectif final par mission : la tour de Malbuisson (mission 1, partie libre), 10 briques (mission 2). */
+const FINAL: Record<string, { but: number; mesure: (e: EtatObjectif) => number }> = {
+  s02: { but: 10, mesure: (e) => e.briques },
 };
 
-export const OBJECTIFS: Objectif[] = [
-  ...S01.objectifs.map((o) => ({ id: o.id, titre: o.texte, ...MESURES[o.id] })),
-  { id: "final", titre: S01.objectif_final, but: 1, mesure: (e) => e.tour },
-];
+/** Objectifs de la mission en cours ; le tableau est rempli par chargerObjectifs (même objet, pour les écrans). */
+export const OBJECTIFS: Objectif[] = [];
+
+export function chargerObjectifs(sc: Scenario): void {
+  OBJECTIFS.length = 0;
+  for (const o of sc.objectifs) OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? { but: 1, mesure: () => 0 }) });
+  OBJECTIFS.push({ id: "final", titre: sc.objectif_final, ...(FINAL[sc.id] ?? { but: 1, mesure: (e: EtatObjectif) => e.tour }) });
+}

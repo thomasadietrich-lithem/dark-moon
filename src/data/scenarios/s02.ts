@@ -1,0 +1,431 @@
+/** Mission 2 « Le premier hiver » (fil événements, prise en main validée par Thomas le 2026-12-18). Généré par scripts/scenarios.py depuis claude/scenarios/s02.json ; ne pas modifier à la main. */
+import type { Scenario } from "./s01";
+
+export const S02: Scenario = {
+ "id": "s02",
+ "revision": 1,
+ "campagne": "La Lune Noire",
+ "mission": 2,
+ "depart": {
+  "or": 40,
+  "bois": 30,
+  "nourriture": 20,
+  "note": "Chiffres provisoires : à régler par le fil d'équilibrage (PR #5)."
+ },
+ "titre": "Le premier hiver",
+ "recit": "Le duc vous confie une seconde vallée, plus au nord, et un hiver pour la tenir. Le grenier y est vide depuis la fête des moissons. Gautier a déjà fait creuser trois tombes, par prudence.",
+ "duree_visee_min": [
+  12,
+  12
+ ],
+ "defaites": [
+  "famine_totale"
+ ],
+ "saisons": {
+  "mode": "normal",
+  "debut": "mi-septembre",
+  "debut_jour": 258,
+  "note": "Mois 1 = mi-septembre ; l'hiver tombe au mois 4 (mi-décembre)."
+ },
+ "themes": [
+  "clim",
+  "eco"
+ ],
+ "objectifs": [
+  {
+   "id": "depot_vivres",
+   "texte": "Bâtir une Réserve de vivres",
+   "categorie": "eco",
+   "difficulte": 1
+  },
+  {
+   "id": "vivres40",
+   "texte": "Rentrer 40 vivres avant l'hiver",
+   "categorie": "eco",
+   "difficulte": 1
+  },
+  {
+   "id": "hiver_sans_famine",
+   "texte": "Passer l'hiver sans famine",
+   "categorie": "eco",
+   "difficulte": 2
+  },
+  {
+   "id": "recherche1",
+   "texte": "Lancer une première recherche",
+   "categorie": "sav",
+   "difficulte": 1
+  },
+  {
+   "id": "age2",
+   "texte": "Atteindre l'Âge II",
+   "categorie": "sav",
+   "difficulte": 1
+  },
+  {
+   "id": "briqueterie",
+   "texte": "Bâtir une Briqueterie",
+   "categorie": "eco",
+   "difficulte": 1
+  }
+ ],
+ "objectif_final": "Réunir 10 briques pour rebâtir le grenier",
+ "evenements_cles": [
+  {
+   "id": "premierhiver",
+   "objectif": "vivres40",
+   "moment": "debut"
+  },
+  {
+   "id": "solstice",
+   "mois": 4
+  },
+  {
+   "id": "briquetier",
+   "objectif": "briqueterie",
+   "moment": "debut"
+  }
+ ],
+ "evenements": [
+  {
+   "id": "premierhiver",
+   "t": "Avant le premier hiver",
+   "th": "clim",
+   "ty": "K",
+   "an": [
+    1,
+    1
+   ],
+   "tx": "Gel blanc sur les prés dès la mi-octobre. Gautier a compté les sacs du grenier : de quoi tenir jusqu'au solstice d'hiver, pas au-delà.",
+   "o": [
+    [
+     "Payer le grain de dame Ysolde",
+     {
+      "or": 5
+     },
+     {
+      "a": -1
+     }
+    ],
+    [
+     "Donner la viande fumée à la garnison",
+     {
+      "bois": 3
+     },
+     {
+      "m": -1
+     }
+    ],
+    [
+     "Compter sur les dieux",
+     {},
+     {
+      "c": 1
+     }
+    ]
+   ],
+   "usure": 0,
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_premierhiver.png"
+  },
+  {
+   "id": "solstice",
+   "t": "La nuit la plus longue",
+   "th": "clim",
+   "ty": "K",
+   "an": [
+    1,
+    1
+   ],
+   "tx": "Au solstice, le bois de la cour a gelé en tas. Odon veut un grand feu au temple ; les nobles gardent leurs bûches.",
+   "o": [
+    [
+     "Payer le bois des nobles",
+     {
+      "or": 6
+     },
+     {
+      "a": -1
+     }
+    ],
+    [
+     "Porter vos bûches au temple",
+     {
+      "bois": 4
+     },
+     {
+      "c": -1
+     }
+    ],
+    [
+     "Laisser chacun se chauffer chez soi",
+     {},
+     {
+      "a": 1
+     }
+    ]
+   ],
+   "usure": 0
+  },
+  {
+   "id": "briquetier",
+   "t": "Le maître briquetier",
+   "th": "eco",
+   "ty": "K",
+   "an": [
+    1,
+    1
+   ],
+   "tx": "Un briquetier de la vallée demande un four et une place au marché. Il dit qu'Aymeric lui avait promis les deux.",
+   "o": [
+    [
+     "Acheter un terrain à dame Ysolde",
+     {
+      "or": 8
+     },
+     {
+      "a": -1
+     }
+    ],
+    [
+     "Le loger chez le prêtre Odon",
+     {
+      "nou": 4
+     },
+     {
+      "c": -1
+     }
+    ],
+    [
+     "Le laisser traiter avec les nobles",
+     {},
+     {
+      "a": 1
+     }
+    ]
+   ],
+   "usure": 0
+  }
+ ],
+ "carte": [
+  {
+   "el": "base",
+   "x": 451,
+   "y": 291
+  }
+ ],
+ "widgets": {
+  "depot_vivres": [
+   "citadelle",
+   "res_nou"
+  ],
+  "vivres40": [
+   "res_nou"
+  ],
+  "hiver_sans_famine": [
+   "res_nou",
+   "res_bois",
+   "lune"
+  ],
+  "recherche1": [
+   "arbre"
+  ],
+  "age2": [
+   "arbre"
+  ],
+  "briqueterie": [
+   "c_bat",
+   "res_bri"
+  ],
+  "_fin": [
+   "res_bri"
+  ]
+ },
+ "devoilement": [
+  {
+   "el": "carte",
+   "depart": "allume",
+   "allume": null,
+   "note": "appris en mission 1"
+  },
+  {
+   "el": "economie",
+   "depart": "allume",
+   "allume": null,
+   "note": "appris en mission 1"
+  },
+  {
+   "el": "calendrier",
+   "depart": "allume",
+   "allume": null,
+   "note": "appris en mission 1"
+  },
+  {
+   "el": "influence",
+   "depart": "allume",
+   "allume": null,
+   "note": "jauges actives, sans paliers ni événements d'influence (mission 4)"
+  },
+  {
+   "el": "saisons",
+   "depart": "grise",
+   "allume": {
+    "objectif": "depot_vivres",
+    "moment": "debut"
+   },
+   "cibles": [
+    "lune"
+   ],
+   "astuces": [
+    {
+     "titre": "Nouveau : les saisons",
+     "texte": "L'automne est court : en hiver, les champs ne donnent plus rien."
+    }
+   ]
+  },
+  {
+   "el": "hiver",
+   "depart": "grise",
+   "allume": {
+    "objectif": "vivres40",
+    "moment": "debut",
+    "ou_saison": "hiver"
+   },
+   "cibles": [
+    "res_nou",
+    "res_bois"
+   ],
+   "astuces": [
+    {
+     "titre": "Nouveau : l'hiver",
+     "texte": "Le froid brûle plus de bois et les champs dorment. Sans vivres, la famine vide la citadelle."
+    }
+   ]
+  },
+  {
+   "el": "pleine_lune",
+   "depart": "cache",
+   "allume": {
+    "objectif": "hiver_sans_famine",
+    "moment": "debut"
+   },
+   "cibles": [
+    "lune"
+   ],
+   "astuces": [
+    {
+     "titre": "Nouveau : la pleine lune",
+     "texte": "Elle revient une fois par mois au calendrier. Cet hiver, elle passe sans dommage ; notez la date."
+    }
+   ]
+  },
+  {
+   "el": "arbre",
+   "depart": "grise",
+   "allume": {
+    "objectif": "recherche1",
+    "moment": "debut"
+   },
+   "cibles": [
+    "arbre"
+   ],
+   "astuces": [
+    {
+     "titre": "Nouveau : l'arbre du savoir",
+     "texte": "Une recherche à la fois, payée en ressources et en temps."
+    }
+   ]
+  },
+  {
+   "el": "ages",
+   "depart": "grise",
+   "allume": {
+    "objectif": "age2",
+    "moment": "debut"
+   },
+   "cibles": [
+    "arbre"
+   ],
+   "astuces": [
+    {
+     "titre": "Nouveau : les âges",
+     "texte": "Passer à l'Âge II ouvre de nouveaux bâtiments et une nouvelle ressource."
+    }
+   ]
+  },
+  {
+   "el": "briques",
+   "depart": "cache",
+   "allume": {
+    "objectif": "briqueterie",
+    "moment": "debut"
+   },
+   "cibles": [
+    "res_bri",
+    "c_bat"
+   ],
+   "astuces": [
+    {
+     "titre": "Nouveau : les briques",
+     "texte": "Elles se font lentement, à la Briqueterie, sur une case d'argile."
+    }
+   ]
+  },
+  {
+   "el": "peur",
+   "depart": "grise",
+   "allume": null
+  },
+  {
+   "el": "lune_sang",
+   "depart": "cache",
+   "allume": null
+  },
+  {
+   "el": "escouade",
+   "depart": "cache",
+   "allume": null
+  },
+  {
+   "el": "attaques",
+   "depart": "cache",
+   "allume": null
+  },
+  {
+   "el": "pierre",
+   "depart": "cache",
+   "allume": null
+  },
+  {
+   "el": "fer",
+   "depart": "cache",
+   "allume": null
+  },
+  {
+   "el": "evenements_influence",
+   "depart": "cache",
+   "allume": null
+  },
+  {
+   "el": "impot_exceptionnel",
+   "depart": "cache",
+   "allume": null
+  }
+ ],
+ "devoilement_regle": "Prise en main (claude/PRISE_EN_MAIN.md, validée par Thomas le 2026-12-18) : cache = absent ; grise = visible, éteint, cadenas, « Bientôt » au toucher ; allume = s'éclaire, gigote, astuces {titre « Nouveau : … », texte de deux phrases au plus} à fermer à la main, l'une après l'autre. allume null = jamais dans cette mission. moment : debut / fin d'objectif, regle = quand l'événement est réglé. Partie libre : tout allumé, sans astuce de notion.",
+ "personnages": {
+  "duc": "le duc Enguerrand",
+  "ancien_gouverneur": "messire Aymeric",
+  "aristocrates": "dame Ysolde",
+  "miliciens": "le capitaine Gautier",
+  "clerge": "le prêtre Odon"
+ },
+ "lieux": {
+  "tour_du_nord": "la tour de Malbuisson"
+ },
+ "standard": "claude/STANDARD_ECRITURE.md",
+ "couts_note": "Mission 2 : coûts de 3 à 8, un seul effet par option, aucune Peur (grisée). Option payante = la faction payée baisse ; option gratuite = une faction monte. Ni pierre ni fer.",
+ "illustrations_a_faire": [
+  "solstice",
+  "briquetier"
+ ]
+};

@@ -41,6 +41,15 @@ export class Jeu {
   stocks: Record<Stock, number> = { or: DEPART_CAMPAGNE.or, population: 20, nourriture: 20, bois: DEPART_CAMPAGNE.bois, argile: 0, pierre: 0, fer: 0 };
   /** Mode de la partie : campagne (départ fixe) ou partie libre (départ variable). */
   mode: "campagne" | "libre" = "campagne";
+  /** Mission de la campagne (1, 2…) ; prise en main validée par Thomas le 2026-12-18. */
+  mission = 1;
+  /** Éléments de l'écran allumés pendant la mission (dévoilement) : leur astuce « Nouveau : … » est déjà passée. */
+  allumes: string[] = [];
+  /** Jour où chaque objectif a commencé et fini (« final » pour le dernier) : déclenche événements et dévoilement. */
+  objDebut: Record<string, number> = {};
+  objFin: Record<string, number> = {};
+  /** Jours d'hiver passés depuis le début de la partie (objectif « Passer l'hiver sans famine »). */
+  joursHiver = 0;
   /** Hasard propre à la partie (trouvailles d'exploration, départ variable) : état du générateur à graine, sauvegardé. */
   rngEtat = 20261218;
   /** Cases possédées hors citadelle, et celles qui portent un bâtiment : données par la carte avant chaque `avance`. */
@@ -48,11 +57,11 @@ export class Jeu {
   casesBaties = 0;
 
   /** Prépare une nouvelle partie : en partie libre, l'or et le bois de départ sont tirés à la graine. */
-  commencer(mode: "campagne" | "libre", graine: number, departMission?: Partial<Record<Stock, number>>): void {
+  commencer(mode: "campagne" | "libre", graine: number, departMission?: Record<string, number | string>): void {
     this.mode = mode;
     const rng = new Rng(graine);
     // campagne : chaque mission fixe ses ressources de départ dans son scénario (Thomas, 2026-12-18 12 h 56)
-    if (mode === "campagne" && departMission) for (const [k, v] of Object.entries(departMission)) this.stocks[k as Stock] = v ?? 0;
+    if (mode === "campagne" && departMission) for (const [k, v] of Object.entries(departMission)) if (typeof v === "number") this.stocks[k as Stock] = v;
     if (mode === "libre") {
       this.stocks.or = rng.int(DEPART_LIBRE.or[0], DEPART_LIBRE.or[1]);
       this.stocks.bois = rng.int(DEPART_LIBRE.bois[0], DEPART_LIBRE.bois[1]);
