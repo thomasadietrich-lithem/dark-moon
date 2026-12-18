@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.110
+- Mission 1 rév. 28 : au départ, seules la citadelle, un bois, un pré et une friche sont visibles (champ regions_visibles du scénario).
+
 ## 0.0.109
 - Mission 1 rév. 27 : une seule astuce « Nouveau : nourriture et bois » (sans rien faire gigoter) ; plus d'astuce pour l'or.
 - Pictos dans les textes : /f /w /g /s /b /i /p deviennent les pictos couleur (astuces, notifications, objectifs, fiches d'événement).

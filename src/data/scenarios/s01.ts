@@ -19,6 +19,8 @@ export interface Scenario {
   id: string; revision?: number; themes?: string[]; campagne: string; mission: number; titre: string; recit: string;
   /** Ressources de départ de la mission, fixes (Thomas, 2026-12-18 : en campagne, « un montant fixe », choisi mission par mission). */
   depart?: Record<string, number | string>;
+  /** Cases visibles au départ (ids de art/export/regions.json) ; absent = citadelle et voisines choisies (s01 rév. 28). */
+  regions_visibles?: number[];
   /** Défaites de la mission (prise en main) : [] = aucune ; « famine_totale »… La partie libre les garde toutes. */
   defaites?: string[];
   /** Saisons : « ete_fige » (mission 1 : ni hiver ni pleine lune) ou « normal » ; debut_jour = jour de départ. */
@@ -43,7 +45,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 27,
+ "revision": 28,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -494,5 +496,12 @@ export const S01: Scenario = {
    "/i": "fer",
    "/p": "population"
   }
- }
+ },
+ "regions_visibles": [
+  11,
+  18,
+  27,
+  28
+ ],
+ "regions_visibles_note": "Au départ, seules la case de la citadelle (18) et 3 cases voisines sont visibles ; les autres sont sous la brume (Thomas, 2026-12-18 22 h 01 : « les 2-3 cases autour de la case de départ »). Numéros = ids de art/export/regions.json."
 };

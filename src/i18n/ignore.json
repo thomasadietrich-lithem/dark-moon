@@ -340,5 +340,6 @@
  "Dans un texte de jeu, un code /lettre devient le picto couleur de la ressource (Thomas, 2026-12-18). Pictos : assets/pictos_couleur_v1.",
  ":scope > i.fil",
  "0 .08em",
- "{0}<span data-pt=\"{1}\"></span>"
+ "{0}<span data-pt=\"{1}\"></span>",
+ "Au départ, seules la case de la citadelle (18) et 3 cases voisines sont visibles ; les autres sont sous la brume (Thomas, 2026-12-18 22 h 01 : « les 2-3 cases autour de la case de départ »). Numéros = ids de art/export/regions.json."
 ]

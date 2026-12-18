@@ -583,8 +583,10 @@ export class AnimatedMap {
   }
 
   /** Nouvelle partie : seules la citadelle (possédée) et ses deux voisines sont découvertes. */
-  reinitialiser(): void {
-    this.hidden = new Set(this.fiches.map((f) => f.id).filter((id) => !this.depart.includes(id)));
+  reinitialiser(visibles?: number[]): void {
+    // mission de campagne : la liste du scénario (regions_visibles, s01 rév. 28) ; sinon citadelle + voisines choisies
+    const vus = visibles?.length ? visibles : this.depart;
+    this.hidden = new Set(this.fiches.map((f) => f.id).filter((id) => !vus.includes(id)));
     this.statuts.clear();
     this.batiments.clear();
     if (this.citadelle >= 0) {

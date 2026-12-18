@@ -2317,7 +2317,7 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
   horloge.jour = SC.saisons?.debut_jour ?? 165;
   jeu.debutPartie = horloge.jour;
   dernierJour = horloge.jour;
-  map.reinitialiser();
+  map.reinitialiser(jeu.mode === "campagne" ? SC.regions_visibles : undefined);
   poserCitadelle();
   radial?.fermer();
   objectif?.reinitialiser();
