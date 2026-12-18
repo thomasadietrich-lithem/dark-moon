@@ -45,7 +45,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 31,
+ "revision": 32,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -158,6 +158,11 @@ export const S01: Scenario = {
      }
     ],
     [
+     "Conserver la lettre et en prendre connaissance plus tard",
+     {},
+     {}
+    ],
+    [
      "La brûler sans l'ouvrir. C'est vous l'autorité dans la région désormais.",
      {},
      {}
@@ -207,7 +212,7 @@ export const S01: Scenario = {
     1,
     1
    ],
-   "tx": "Le passeur Thibaut a mené messire Aymeric sur l'autre rive, de nuit, sans lanterne. Son cheval attend toujours à l'écurie du gué.",
+   "tx": "Le passeur Thibaut aurait mené messire Aymeric sur l'autre rive, de nuit, sans lanterne. Son cheval attend toujours à l'écurie du gué.",
    "o": [
     [
      "Payer Thibaut pour vous montrer le gué",
@@ -222,8 +227,10 @@ export const S01: Scenario = {
      }
     ],
     [
-     "Chercher le gué seul",
-     {},
+     "Ordonner de reconstruire le vieux pont",
+     {
+      "bois": 8
+     },
      {}
     ]
    ],
@@ -317,12 +324,7 @@ export const S01: Scenario = {
    "cibles": [
     "citadelle"
    ],
-   "astuces": [
-    {
-     "titre": "Nouveau : les affaires",
-     "texte": "Une affaire arrête le temps jusqu'à votre choix."
-    }
-   ]
+   "note": "Astuce retirée par Thomas dans l'atelier (2026-12-18 22 h 25) : rien ne s'affiche, la fenêtre de l'affaire suffit."
   },
   {
    "el": "influence",

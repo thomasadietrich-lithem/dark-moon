@@ -344,5 +344,6 @@
  "Au départ, seules la case de la citadelle (18) et 3 cases voisines sont visibles ; les autres sont sous la brume (Thomas, 2026-12-18 22 h 01 : « les 2-3 cases autour de la case de départ »). Numéros = ids de art/export/regions.json.",
  "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 2.5v7M5 6.8 8 9.8l3-3\"/><path d=\"M2.5 10v3h11v-3\"/></svg>",
  "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"><path d=\"M3.5 3.5l9 9M12.5 3.5l-9 9\"/></svg>",
- "Niveaux de Maisons affichés à partir de 0 : la partie commence à Maisons 0, la première construction est Maisons I (Thomas, 2026-12-18 22 h 25). L'id interne maisons2 reste inchangé."
+ "Niveaux de Maisons affichés à partir de 0 : la partie commence à Maisons 0, la première construction est Maisons I (Thomas, 2026-12-18 22 h 25). L'id interne maisons2 reste inchangé.",
+ "Astuce retirée par Thomas dans l'atelier (2026-12-18 22 h 25) : rien ne s'affiche, la fenêtre de l'affaire suffit."
 ]

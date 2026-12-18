@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.115 — 2026-12-18
+- Scénario 1 rév. 32 (retouches de Thomas dans l'atelier : 3 options à l'arrivée, le passeur et le vieux pont, astuce des affaires retirée) et événements d'influence fa15 / fa50.
+
 ## 0.0.114 — 2026-12-18
 - Le camp de départ compte comme Maisons 0 : la première construction s'appelle Maisons I (C174). Scénario 1 rév. 31.
 

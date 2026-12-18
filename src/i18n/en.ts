@@ -917,4 +917,10 @@ export const EN: Record<string, string> = {
   "Supprimer": "Delete",
   "Vos gens vivent de /f et de /w : chaque foyer en consomme un peu chaque mois.": "Your people live on /f and /w: each household uses up a little every month.",
   "Construire de nouvelles habitations : Maisons I": "Build new dwellings: Houses I",
+  "Conserver la lettre et en prendre connaissance plus tard": "Keep the letter and read it later",
+  "Ordonner de reconstruire le vieux pont": "Order the old bridge rebuilt",
+  "Le passeur Thibaut aurait mené messire Aymeric sur l'autre rive, de nuit, sans lanterne. Son cheval attend toujours à l'écurie du gué.": "Thibaut the ferryman is said to have taken Sir Aymeric to the far bank, by night, without a lantern. His horse still waits in the ford's stable.",
+  "Leur promettre une rente pour les faire revenir": "Promise them a pension to bring them back",
+  "Les laisser partir, bon débarras": "Let them go, good riddance",
+  "Lui céder une partie des réserves de bois": "Give her part of the wood stores",
 };

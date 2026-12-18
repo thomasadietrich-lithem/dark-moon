@@ -44,7 +44,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     }
    ],
    [
-    "Lui céder le bois du Gué",
+    "Lui céder une partie des réserves de bois",
     {
      "bois": 8
     },
@@ -165,7 +165,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
   "tx": "Trois familles nobles ont quitté la citadelle à l'aube. Elles ont emporté les chevaux.",
   "o": [
    [
-    "Leur promettre une rente",
+    "Leur promettre une rente pour les faire revenir",
     {
      "or": 10
     },
@@ -185,7 +185,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     }
    ],
    [
-    "Les laisser partir",
+    "Les laisser partir, bon débarras",
     {},
     {
      "p": 2,
