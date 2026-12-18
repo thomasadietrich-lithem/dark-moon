@@ -208,7 +208,8 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
     bloque,
     age,
     picto: bat.picto,
-    nom: `${tr(bat.nom)} ${ROMAIN[n]}`,
+    // C174 (Thomas, 2026-12-18 22 h 25) : le camp de départ = Maisons 0, la première construction = Maisons I (affichage niveau − 1)
+    nom: `${tr(bat.nom)} ${ROMAIN[bat.id === "maisons" ? n - 1 : n]}`,
     detail: tr(bat.detail),
     duree: dureeNiveau(n),
     prix: prixBatiment(bat, n),

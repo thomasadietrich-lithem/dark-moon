@@ -916,4 +916,5 @@ export const EN: Record<string, string> = {
   "Ranger dans les notifications": "Put away in notifications",
   "Supprimer": "Delete",
   "Vos gens vivent de /f et de /w : chaque foyer en consomme un peu chaque mois.": "Your people live on /f and /w: each household uses up a little every month.",
+  "Construire de nouvelles habitations : Maisons I": "Build new dwellings: Houses I",
 };

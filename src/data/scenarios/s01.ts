@@ -45,7 +45,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 30,
+ "revision": 31,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -94,9 +94,10 @@ export const S01: Scenario = {
   },
   {
    "id": "maisons2",
-   "texte": "Construire de nouvelles habitations : Maisons II",
+   "texte": "Construire de nouvelles habitations : Maisons I",
    "categorie": "eco",
-   "difficulte": 1
+   "difficulte": 1,
+   "note_niveaux": "Niveaux de Maisons affichés à partir de 0 : la partie commence à Maisons 0, la première construction est Maisons I (Thomas, 2026-12-18 22 h 25). L'id interne maisons2 reste inchangé."
   },
   {
    "id": "premier_evenement",
