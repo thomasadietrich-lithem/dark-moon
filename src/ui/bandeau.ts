@@ -156,7 +156,7 @@ export class Bandeau {
     document.head.appendChild(css);
     this.root.className = "bdo";
     this.lune.className = "wid lune";
-    this.frise.className = "wid";
+    this.frise.className = "wid frise";
     this.temps = new CommandesTemps(horloge);
     const bouton = (svg: string, titre: string, f: () => void) => {
       const b = document.createElement("button");

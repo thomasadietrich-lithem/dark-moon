@@ -186,6 +186,14 @@ export class WidgetObjectif {
   reinitialiser(): void {
     this.indexAnnonce = -1;
     this.last = "";
+    // nouvelle partie ou mission suivante : l'annonce en cours de l'ancienne partie s'arrête
+    if (this.enCours) {
+      this.enCours.anim.cancel();
+      this.enCours.el.remove();
+      this.enCours = null;
+    }
+    this.attente = null;
+    this.root.style.visibility = "";
   }
 
   /** Partie rechargée : l'objectif en cours est déjà connu, on ne rejoue pas son annonce (Thomas, 2026-12-17). */

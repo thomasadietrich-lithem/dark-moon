@@ -8,14 +8,27 @@ export type Effets = Partial<Record<"a" | "m" | "c" | "p", number>>;
 export type Option = [string, Record<string, number>, Effets, { suite?: [string, number] }?];
 export interface Evenement { id: string; t: string; th: string; ty: string; an?: number[]; tx: string; o: Option[]; rang?: number; /** Gravure à l'encre (claude/maquettes_menus/parchemins_s01/g_<id>.png, fil événements, révision 9). */ gravure?: string; /** Usure du parchemin, 0 à 3 (taches, bords brûlés, sang). */ usure?: number }
 export interface ElementCarte { el: string; x: number; y: number; l?: string; d?: string }
+export type EtatDevoilement = "cache" | "grise" | "allume";
+export interface RegleDevoilement {
+  el: string; depart: EtatDevoilement;
+  allume?: { objectif?: string; evenement?: string; moment?: string; ou_saison?: string } | null;
+  cibles?: string[]; astuces?: { titre: string; texte: string }[]; note?: string;
+}
 export interface Scenario {
   id: string; revision?: number; themes?: string[]; campagne: string; mission: number; titre: string; recit: string;
   /** Ressources de départ de la mission, fixes (Thomas, 2026-12-18 : en campagne, « un montant fixe », choisi mission par mission). */
-  depart?: Record<string, number>;
+  depart?: Record<string, number | string>;
+  /** Défaites de la mission (prise en main) : [] = aucune ; « famine_totale »… La partie libre les garde toutes. */
+  defaites?: string[];
+  /** Saisons : « ete_fige » (mission 1 : ni hiver ni pleine lune) ou « normal » ; debut_jour = jour de départ. */
+  saisons?: { mode: string; debut_jour?: number; [k: string]: unknown };
+  /** Dévoilement (claude/PRISE_EN_MAIN.md) : état de départ de chaque élément et ce qui l'allume. */
+  devoilement?: RegleDevoilement[];
   objectifs: { id: string; texte: string; categorie?: string; difficulte?: number }[]; objectif_final: string;
   /** Widgets animés par objectif (Thomas, 2026-12-17) ; « _fin » = objectif final. */
   widgets?: Record<string, string[]>;
-  evenements_cles: { id: string; mois: number }[]; evenements: Evenement[]; carte: ElementCarte[];
+  /** Événements clés : au mois N, ou au début / à la fin d'un objectif (« _fin » = objectif final), avec un délai. */
+  evenements_cles: { id: string; mois?: number; objectif?: string; moment?: string; delai_jours?: number }[]; evenements: Evenement[]; carte: ElementCarte[];
   /** Événement obligatoire de chaque lune de sang, dans l'ordre des lunes, de pire en pire (Thomas, 2026-12-17). */
   lunes_sang?: Evenement[];
   /** Lieu de l'objectif final, sans picto sur la carte (Thomas, 2026-12-17). */
@@ -27,7 +40,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 15,
+ "revision": 16,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -36,9 +49,18 @@ export const S01: Scenario = {
  },
  "titre": "Les premières terres",
  "recit": "Le duc Enguerrand vous a confié une citadelle, vingt bouches à nourrir et une lettre pour votre prédécesseur, messire Aymeric. Aymeric n'est plus là pour la lire.",
+ "duree_visee_min": [
+  8,
+  10
+ ],
+ "defaites": [],
+ "saisons": {
+  "mode": "ete_fige",
+  "note": "Pas d'hiver ni de pleine lune en mission 1 (prise en main)."
+ },
  "themes": [
-  "morts",
-  "clim"
+  "nob",
+  "lune"
  ],
  "objectifs": [
   {
@@ -60,47 +82,41 @@ export const S01: Scenario = {
    "difficulte": 1
   },
   {
-   "id": "escouade",
-   "texte": "Former une escouade",
-   "categorie": "def",
+   "id": "maisons2",
+   "texte": "Monter les Maisons au niveau II",
+   "categorie": "eco",
    "difficulte": 1
   },
   {
-   "id": "age2",
-   "texte": "Atteindre l'Âge II",
-   "categorie": "sav",
+   "id": "premier_evenement",
+   "texte": "Régler votre première affaire à la citadelle",
+   "categorie": "pol",
    "difficulte": 1
   },
   {
-   "id": "reg8",
-   "texte": "Reprendre 8 régions",
+   "id": "reg6",
+   "texte": "Reprendre 6 régions",
    "categorie": "ter",
    "difficulte": 1
-  },
-  {
-   "id": "lune1",
-   "texte": "Passer la première lune de sang sans perdre de case",
-   "categorie": "def",
-   "difficulte": 2
   }
  ],
- "objectif_final": "Atteindre la tour de Malbuisson et apprendre ce qu'est devenu Aymeric",
+ "objectif_final": "Découvrir la tour de Malbuisson et apprendre ce qu'est devenu Aymeric",
  "evenements_cles": [
   {
    "id": "arrivee",
-   "mois": 1
+   "objectif": "premier_evenement",
+   "moment": "debut"
   },
   {
    "id": "disparus",
-   "mois": 4
-  },
-  {
-   "id": "premierhiver",
-   "mois": 5
+   "objectif": "reg6",
+   "moment": "debut",
+   "delai_jours": 20
   },
   {
    "id": "journal",
-   "mois": 8
+   "objectif": "_fin",
+   "moment": "debut"
   }
  ],
  "evenements": [
@@ -121,8 +137,7 @@ export const S01: Scenario = {
       "nou": 2
      },
      {
-      "a": 1,
-      "p": -1
+      "a": -1
      }
     ],
     [
@@ -131,20 +146,19 @@ export const S01: Scenario = {
       "or": 2
      },
      {
-      "c": 1,
-      "p": -1
+      "c": -1
      }
     ],
     [
      "La brûler sans l'ouvrir",
      {},
      {
-      "p": 1
+      "a": 1
      }
     ]
    ],
-   "gravure": "claude/maquettes_menus/parchemins_s01/g_arrivee.png",
-   "usure": 0
+   "usure": 0,
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_arrivee.png"
   },
   {
    "id": "disparus",
@@ -163,8 +177,7 @@ export const S01: Scenario = {
       "or": 3
      },
      {
-      "m": 1,
-      "p": -1
+      "m": -1
      }
     ],
     [
@@ -173,26 +186,19 @@ export const S01: Scenario = {
       "or": 2
      },
      {
-      "c": 1,
-      "p": -1
+      "c": -1
      }
     ],
     [
      "Défendre d'en parler",
      {},
      {
-      "p": 1
-     },
-     {
-      "suite": [
-       "guetteur",
-       5
-      ]
+      "m": 1
      }
     ]
    ],
-   "gravure": "claude/maquettes_menus/parchemins_s01/g_disparus.png",
-   "usure": 0
+   "usure": 0,
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_disparus.png"
   },
   {
    "id": "journal",
@@ -203,126 +209,249 @@ export const S01: Scenario = {
     1,
     1
    ],
-   "tx": "Dans la caverne, un carnet de la main d'Aymeric. Les dernières pages ne contiennent que des dates, et un nom : Malbuisson.",
+   "tx": "Dans le coffre d'Aymeric, un carnet de sa main. Les dernières pages ne contiennent que des dates, et un nom : Malbuisson.",
    "o": [
     [
      "Le faire recopier pour le duc",
      {
-      "or": 10
+      "or": 4
      },
      {
-      "a": 1,
-      "p": -1
+      "a": -1
      }
     ],
     [
-     "Le confier au prêtre Odon, avec une lampe pour Aymeric",
+     "Payer une lampe au temple pour Aymeric",
      {
-      "or": 5
+      "or": 3
      },
      {
-      "c": 1,
-      "p": -1
+      "c": -1
      }
     ],
     [
      "Le brûler",
      {},
      {
-      "p": 2,
       "c": 1
      }
     ]
    ],
-   "gravure": "claude/maquettes_menus/parchemins_s01/g_journal.png",
-   "usure": 0
-  },
-  {
-   "id": "premierhiver",
-   "t": "Avant le premier hiver",
-   "th": "clim",
-   "ty": "K",
-   "an": [
-    1,
-    1
-   ],
-   "tx": "Gel blanc sur les prés dès la mi-octobre. Gautier a compté les sacs du grenier : de quoi tenir jusqu'au solstice d'hiver, pas au-delà.",
-   "o": [
-    [
-     "Acheter du grain aux nobles",
-     {
-      "or": 5
-     },
-     {
-      "a": 1,
-      "p": -1
-     }
-    ],
-    [
-     "Fumer la viande du bétail",
-     {
-      "bois": 3
-     },
-     {
-      "p": -1
-     }
-    ],
-    [
-     "Compter sur les dieux",
-     {},
-     {
-      "p": 1,
-      "c": 1
-     }
-    ]
-   ],
-   "gravure": "claude/maquettes_menus/parchemins_s01/g_premierhiver.png",
-   "usure": 0
-  },
-  {
-   "id": "guetteur",
-   "t": "Le guetteur de la lisière",
-   "th": "morts",
-   "ty": "C",
-   "an": [
-    1,
-    3
-   ],
-   "tx": "Un squelette se tient debout à la lisière depuis trois soirs, la mâchoire tournée vers la citadelle. Les chiens ne quittent plus le chenil.",
-   "o": [
-    [
-     "Organiser une battue",
-     {
-      "or": 5,
-      "nou": 3
-     },
-     {
-      "m": 2,
-      "p": -2
-     }
-    ],
-    [
-     "Faire purifier la lisière",
-     {
-      "or": 5
-     },
-     {
-      "c": 2,
-      "p": -1
-     }
-    ],
-    [
-     "Rentrer avant la nuit tombée",
-     {},
-     {
-      "p": 2
-     }
-    ]
-   ],
-   "gravure": "claude/maquettes_menus/parchemins_s01/g_guetteur.png",
-   "usure": 1
+   "usure": 0,
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_journal.png"
   }
  ],
+ "devoilement": [
+  {
+   "el": "explorer",
+   "depart": "allume",
+   "allume": {
+    "objectif": "explore3",
+    "moment": "debut"
+   },
+   "cibles": [
+    "c_inc"
+   ],
+   "astuces": [
+    {
+     "titre": "Nouveau : explorer",
+     "texte": "Touchez une case voisine de la citadelle : vos éclaireurs y lèvent la brume en quelques jours."
+    }
+   ]
+  },
+  {
+   "el": "revendiquer",
+   "depart": "allume",
+   "allume": {
+    "objectif": "champs1",
+    "moment": "debut"
+   },
+   "cibles": [
+    "c_vois"
+   ],
+   "astuces": [
+    {
+     "titre": "Nouveau : revendiquer",
+     "texte": "Une case explorée qui touche vos terres se prend contre de l'or. Vous y bâtissez ensuite le bâtiment de sa ressource."
+    }
+   ]
+  },
+  {
+   "el": "reserves",
+   "depart": "allume",
+   "allume": {
+    "objectif": "scierie",
+    "moment": "debut"
+   },
+   "cibles": [
+    "res_nou",
+    "res_bois"
+   ],
+   "astuces": [
+    {
+     "titre": "Nouveau : réserves et consommation",
+     "texte": "Chaque mois, vos gens mangent et le bois brûle. Une réserve pleine ne garde rien de plus."
+    }
+   ]
+  },
+  {
+   "el": "or_habitants",
+   "depart": "allume",
+   "allume": {
+    "objectif": "maisons2",
+    "moment": "debut"
+   },
+   "cibles": [
+    "citadelle",
+    "res_or"
+   ],
+   "astuces": [
+    {
+     "titre": "Nouveau : l'or vient des habitants",
+     "texte": "Chaque niveau de Maisons loge plus de monde, et chaque foyer paie son impôt."
+    }
+   ]
+  },
+  {
+   "el": "calendrier",
+   "depart": "grise",
+   "allume": {
+    "objectif": "maisons2",
+    "moment": "fin"
+   },
+   "cibles": [
+    "lune"
+   ],
+   "astuces": [
+    {
+     "titre": "Nouveau : le calendrier",
+     "texte": "Les mois défilent en haut de l'écran. Certains jours, une affaire vous attend à la citadelle."
+    }
+   ]
+  },
+  {
+   "el": "influence",
+   "depart": "grise",
+   "allume": {
+    "evenement": "arrivee",
+    "moment": "regle"
+   },
+   "cibles": [
+    "factions"
+   ],
+   "astuces": [
+    {
+     "titre": "Nouveau : l'influence",
+     "texte": "Trois voix pèsent sur la citadelle : une jauge qui monte est une mauvaise nouvelle."
+    },
+    {
+     "titre": "Les Aristocrates",
+     "texte": "Dame Ysolde tient le grain et les terres. Payez-les, ils se calment ; cédez-leur, ils réclament."
+    },
+    {
+     "titre": "Les Miliciens",
+     "texte": "Le capitaine Gautier tient les armes. Une solde les apaise, un ordre ignoré leur reste en travers."
+    },
+    {
+     "titre": "Le Clergé",
+     "texte": "Le prêtre Odon tient le temple. Une offrande le calme ; une charge confiée le rend plus fort."
+    }
+   ]
+  },
+  {
+   "el": "peur",
+   "depart": "grise",
+   "allume": null
+  },
+  {
+   "el": "arbre",
+   "depart": "grise",
+   "allume": null
+  },
+  {
+   "el": "saisons",
+   "depart": "cache",
+   "allume": null,
+   "note": "été figé"
+  },
+  {
+   "el": "hiver",
+   "depart": "cache",
+   "allume": null
+  },
+  {
+   "el": "pleine_lune",
+   "depart": "cache",
+   "allume": null
+  },
+  {
+   "el": "lune_sang",
+   "depart": "cache",
+   "allume": null
+  },
+  {
+   "el": "escouade",
+   "depart": "cache",
+   "allume": null
+  },
+  {
+   "el": "attaques",
+   "depart": "cache",
+   "allume": null
+  },
+  {
+   "el": "briques",
+   "depart": "cache",
+   "allume": null
+  },
+  {
+   "el": "pierre",
+   "depart": "cache",
+   "allume": null
+  },
+  {
+   "el": "fer",
+   "depart": "cache",
+   "allume": null
+  },
+  {
+   "el": "evenements_influence",
+   "depart": "cache",
+   "allume": null
+  },
+  {
+   "el": "impot_exceptionnel",
+   "depart": "cache",
+   "allume": null
+  }
+ ],
+ "devoilement_regle": "Prise en main (claude/PRISE_EN_MAIN.md, validée par Thomas le 2026-12-18) : cache = absent ; grise = visible, éteint, cadenas, « Bientôt » au toucher ; allume = s'éclaire, gigote, astuces {titre « Nouveau : … », texte de deux phrases au plus} à fermer à la main, l'une après l'autre. allume null = jamais dans cette mission. moment : debut / fin d'objectif, regle = quand l'événement est réglé. Partie libre : tout allumé, sans astuce de notion.",
+ "widgets": {
+  "explore3": [
+   "c_inc"
+  ],
+  "champs1": [
+   "c_vois",
+   "res_nou"
+  ],
+  "scierie": [
+   "c_bat",
+   "res_bois"
+  ],
+  "maisons2": [
+   "citadelle",
+   "res_or"
+  ],
+  "premier_evenement": [
+   "citadelle"
+  ],
+  "reg6": [
+   "c_vois"
+  ],
+  "_fin": [
+   "direction"
+  ]
+ },
  "carte": [
   {
    "el": "base",
@@ -350,9 +479,9 @@ export const S01: Scenario = {
  },
  "standard": "claude/STANDARD_ECRITURE.md",
  "cimente": {
-  "version": 1,
-  "date": "2026-12-17",
-  "note": "Thomas : seulement la base sur la carte pour l'instant"
+  "version": 2,
+  "date": "2026-12-18",
+  "note": "Recentrée sur la carte et l'économie (prise en main validée par Thomas le 2026-12-18). Escouade, Âge II, bande du sud, guetteur et lunes de sang : claude/scenarios/reserve_m3_m5.json."
  },
  "lieu_final": {
   "nom": "tour de Malbuisson",
@@ -360,338 +489,6 @@ export const S01: Scenario = {
   "y": 120,
   "note": "Lieu de l'objectif final, sans picto sur la carte pour l'instant"
  },
- "widgets": {
-  "explore3": [
-   "c_inc"
-  ],
-  "champs1": [
-   "c_vois",
-   "res_nou"
-  ],
-  "scierie": [
-   "c_bat",
-   "res_bois"
-  ],
-  "escouade": [
-   "defense"
-  ],
-  "age2": [
-   "arbre"
-  ],
-  "reg8": [
-   "c_vois"
-  ],
-  "lune1": [
-   "lune",
-   "peur"
-  ],
-  "_fin": [
-   "direction"
-  ]
- },
  "standard_note": "Vouvoiement et règles d influence : STANDARD_ECRITURE.md",
- "couts_note": "Coûts recalés le 2026-12-17 sur une partie simulée (démo 0.0.68) : an 1 environ 12 or-équivalent par option, lunes de sang 12 → 70 selon le rang, événements d'influence 15 / 20 / 35 / 55 selon le palier. Ni pierre ni fer dans le scénario 1 (on n'y atteint pas l'Âge III), briques seulement aux deux dernières lunes. Vivres et bois plafonnés à 5 (an 1), 8 puis 12. Les 3 premières fiches (sceau, bergers, premier hiver) servent d'apprentissage : coûts de 2 à 5 et un seul petit effet par option (Thomas, 2026-12-17).",
- "lunes_sang": [
-  {
-   "rang": 1,
-   "id": "ecarlate",
-   "t": "La lune écarlate",
-   "th": "lune",
-   "ty": "L",
-   "tx": "La lune rougit les toits. Toute la nuit, on frappe trois coups à chaque porte, et personne n'est dehors.",
-   "o": [
-    [
-     "Veillée au temple",
-     {
-      "or": 5
-     },
-     {
-      "c": 1,
-      "p": -1
-     }
-    ],
-    [
-     "Couvre-feu armé",
-     {
-      "or": 5,
-      "nou": 3
-     },
-     {
-      "m": 1,
-      "p": -1
-     }
-    ],
-    [
-     "Attendre l'aube",
-     {},
-     {
-      "p": 2
-     }
-    ]
-   ],
-   "gravure": "claude/maquettes_menus/parchemins_s01/g_ecarlate.png",
-   "usure": 1
-  },
-  {
-   "rang": 2,
-   "id": "lac",
-   "t": "Des ombres sur l'étang",
-   "th": "morts",
-   "ty": "L",
-   "tx": "Des gens marchent sur l'étang, vers la rive. L'eau ne bouge pas sous eux.",
-   "o": [
-    [
-     "Allumer des feux sur la rive",
-     {
-      "bois": 8,
-      "or": 5
-     },
-     {
-      "p": -1
-     }
-    ],
-    [
-     "Envoyer la milice",
-     {
-      "or": 10
-     },
-     {
-      "m": 2,
-      "p": -1
-     }
-    ],
-    [
-     "Rester derrière les murs",
-     {},
-     {
-      "p": 2,
-      "a": 1
-     }
-    ]
-   ],
-   "gravure": "claude/maquettes_menus/parchemins_s01/g_lac.png",
-   "usure": 1
-  },
-  {
-   "rang": 3,
-   "id": "goule",
-   "t": "La goule du cimetière",
-   "th": "morts",
-   "ty": "L",
-   "tx": "Une tombe ouverte, la terre rejetée vers l'extérieur. Le fossoyeur veut être payé double, ou pas du tout.",
-   "o": [
-    [
-     "Brûler le cimetière",
-     {
-      "bois": 8
-     },
-     {
-      "c": 2,
-      "p": -1
-     }
-    ],
-    [
-     "Chasseurs de nuit",
-     {
-      "or": 15,
-      "nou": 6
-     },
-     {
-      "m": 2,
-      "p": -2
-     }
-    ],
-    [
-     "Murer le cimetière",
-     {},
-     {
-      "p": 3,
-      "c": 1
-     }
-    ]
-   ],
-   "gravure": "claude/maquettes_menus/parchemins_s01/g_goule.png",
-   "usure": 2
-  },
-  {
-   "rang": 4,
-   "id": "morts",
-   "t": "Les morts ne dorment plus",
-   "th": "morts",
-   "ty": "L",
-   "tx": "Les morts rentrent chez eux. Ils frappent avant d'entrer.",
-   "o": [
-    [
-     "Consacrer chaque tombe",
-     {
-      "or": 25
-     },
-     {
-      "c": 3,
-      "p": -2
-     }
-    ],
-    [
-     "Lever les chevaliers",
-     {
-      "or": 35
-     },
-     {
-      "m": 3,
-      "p": -2
-     }
-    ],
-    [
-     "Barricader les portes jusqu'à l'aube",
-     {},
-     {
-      "p": 3,
-      "a": 1
-     }
-    ]
-   ],
-   "gravure": "claude/maquettes_menus/parchemins_s01/g_morts.png",
-   "usure": 2
-  },
-  {
-   "rang": 5,
-   "id": "puits",
-   "t": "Le puits rouge",
-   "th": "morts",
-   "ty": "L",
-   "tx": "Au matin, l'eau du grand puits est rouge. Ceux qui en ont bu dorment encore, les yeux ouverts.",
-   "o": [
-    [
-     "Creuser un autre puits",
-     {
-      "bois": 12,
-      "or": 20
-     },
-     {
-      "m": 1,
-      "p": -2
-     }
-    ],
-    [
-     "Confier les dormeurs au temple",
-     {
-      "or": 15,
-      "nou": 7
-     },
-     {
-      "c": 2,
-      "p": -1
-     }
-    ],
-    [
-     "Continuer à boire",
-     {},
-     {
-      "p": 4,
-      "a": 1
-     }
-    ]
-   ],
-   "gravure": "claude/maquettes_menus/parchemins_s01/g_puits.png",
-   "usure": 3
-  },
-  {
-   "rang": 6,
-   "id": "horde",
-   "t": "La horde des cendres",
-   "th": "morts",
-   "ty": "L",
-   "tx": "Elle vient des landes, couverte de cendre. Derrière elle, l'herbe ne repousse pas.",
-   "o": [
-    [
-     "Brûler les ponts",
-     {
-      "bois": 12,
-      "or": 30
-     },
-     {
-      "m": 1,
-      "p": -1
-     }
-    ],
-    [
-     "Sortie des chevaliers",
-     {
-      "or": 45
-     },
-     {
-      "m": 3,
-      "p": -3
-     }
-    ],
-    [
-     "Prier toute la nuit",
-     {},
-     {
-      "c": 3,
-      "p": 4
-     }
-    ]
-   ],
-   "gravure": "claude/maquettes_menus/parchemins_s01/g_horde.png",
-   "usure": 3
-  },
-  {
-   "rang": 7,
-   "id": "nuit",
-   "t": "La nuit sans aube",
-   "th": "lune",
-   "ty": "L",
-   "tx": "Les cloches sonnent l'aube et il fait nuit. À midi, il fera encore nuit.",
-   "o": [
-    [
-     "Allumer tous les feux",
-     {
-      "bois": 12,
-      "nou": 10,
-      "or": 25
-     },
-     {
-      "p": -2
-     }
-    ],
-    [
-     "Tout donner au temple",
-     {
-      "or": 30
-     },
-     {
-      "c": 4,
-      "p": -2
-     }
-    ],
-    [
-     "Attendre",
-     {},
-     {
-      "p": 5,
-      "a": 2,
-      "m": 2
-     }
-    ]
-   ],
-   "gravure": "claude/maquettes_menus/parchemins_s01/g_nuit.png",
-   "usure": 3
-  }
- ],
- "lunes_sang_regle": "Événement OBLIGATOIRE à chaque lune de sang (Thomas, 2026-12-17) : la nuit tombe, puis l'événement suivant de la liste s'ouvre, jeu en pause. Chaque lune est pire que la précédente. Ordre = ordre des lunes de la partie (1 en an 1, 2 en an 2, 4 en an 3).",
- "attaques": [
-  {
-   "id": "sud_obj6",
-   "quand": "objectif",
-   "objectif": "reg8",
-   "delai_jours": 10,
-   "famille": "morts",
-   "cranes": 2,
-   "tuile": 1,
-   "but": "citadelle",
-   "surprise": true,
-   "note": "Une bande de squelettes sort de la forêt du sud (case 1) 10 jours après l'ouverture de l'objectif 6 « Reprendre 8 régions », et marche droit sur la citadelle (Thomas, 2026-12-17)."
-  }
- ]
+ "couts_note": "Mission 1 = apprentissage (Thomas, 2026-12-17 et 2026-12-18) : coûts de 2 à 4, un seul petit effet par option, aucune Peur (grisée). Option payante = la faction payée baisse ; option gratuite = une faction monte."
 };

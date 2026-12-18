@@ -18,7 +18,7 @@ import { setLang } from "./i18n/i18n";
 import { AnimatedMap } from "./render/carte";
 import { Camera } from "./ui/camera";
 import { Atelier } from "./ui/atelier";
-import { Horloge, poids, nuitDeLune, estLuneDeSang, moisDu, MOIS } from "./core/calendrier";
+import { Horloge, poids, nuitDeLune, estLuneDeSang, moisDu, MOIS, REGLAGES, saisonDu } from "./core/calendrier";
 import { Ambiance } from "./render/nuit";
 import { Bandeau } from "./ui/bandeau";
 import { ArbreTechno } from "./ui/arbre";
@@ -30,8 +30,10 @@ import { Jeu } from "./core/jeu";
 import { etoilesFin } from "./core/jeu";
 import { FenetreEvenement } from "./ui/evenement";
 import type { Evenement } from "./data/scenarios/s01";
-import { S01, type ElementCarte } from "./data/scenarios/s01";
-import { OBJECTIFS, type EtatObjectif } from "./data/objectifs";
+import { S01, type ElementCarte, type Scenario } from "./data/scenarios/s01";
+import { scenarioDe, MISSIONS } from "./data/missions";
+import { Devoilement } from "./ui/devoilement";
+import { OBJECTIFS, chargerObjectifs, type EtatObjectif } from "./data/objectifs";
 import { WidgetObjectif } from "./ui/objectif";
 import { AlerteFamine } from "./ui/alerte";
 import { ecrire, lire } from "./core/sauvegarde";
@@ -96,6 +98,11 @@ let dejaSang = false;
 let dejaSansFeu = false;
 let sangEnAttente: { id: string; a: number } | null = null;
 let dernierJour = horloge.jour;
+/** Scénario de la partie en cours : mission de la campagne ou partie libre (prise en main, 2026-12-18). */
+let SC: Scenario = S01;
+chargerObjectifs(SC);
+/** Éléments de l'écran cachés, grisés ou allumés selon la mission (claude/PRISE_EN_MAIN.md). */
+const dev = new Devoilement(() => toast(tr("Bientôt")));
 let centreAuDepart = false;
 const ambiance = new Ambiance();
 
@@ -153,6 +160,7 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
  * nombre maximum (1, 2 puis 3). Le rang vient de la recherche Militaire et vaut pour toutes.
  */
 function choixEscouade(id: number): Choix | null {
+  if (!dev.actif("escouade")) return null;
   const n = jeu.escouadesPrevues();
   const max = jeu.maxEscouades();
   if (n >= max) return null;
@@ -384,7 +392,7 @@ function choixPour(id: number): Choix[] {
         };
       });
     // impôt exceptionnel, d'un seul coup : de l'or tout de suite, l'Aristocratie et la Peur montent ; une fois par mois
-    {
+    if (dev.actif("impot_exceptionnel")) {
       const X = IMPOT_EXCEPTIONNEL;
       const gain = Math.max(1, Math.floor(jeu.stocks.population * X.orParHabitant * jeu.facteurImpot));
       const reste = Math.ceil(jeu.impotExceptionnel + X.attente - horloge.jour);
@@ -605,6 +613,8 @@ function draw(): void {
     horloge.avance(Math.min(dt, 0.1));
     // fin des 3 années : la démo repart sur une nouvelle partie
     if (horloge.jour < dernierJour - 1) nouvellePartie();
+    // jours d'hiver vécus (objectif « Passer l'hiver sans famine », mission 2)
+    if (horloge.jour > dernierJour && saisonDu(horloge.jour) === "hiver") jeu.joursHiver = (jeu.joursHiver ?? 0) + (horloge.jour - dernierJour);
     dernierJour = horloge.jour;
     finirChantiers();
     if (map.ready && !centreAuDepart) {
@@ -624,7 +634,7 @@ function draw(): void {
       jeu.subir("luneDeSang");
       // événement critique obligatoire (Thomas, 2026-12-17) : la nuit s'installe d'abord, puis il se déclenche ;
       // chaque lune de sang prend le suivant de la liste, de pire en pire
-      const ev = S01.lunes_sang?.[Math.min(jeu.lunesSang, (S01.lunes_sang?.length ?? 1) - 1)];
+      const ev = SC.lunes_sang?.[Math.min(jeu.lunesSang, (SC.lunes_sang?.length ?? 1) - 1)];
       jeu.lunesSang++;
       if (ev) sangEnAttente = { id: ev.id, a: performance.now() / 1000 + 2 };
     }
@@ -785,17 +795,32 @@ function draw(): void {
       astuces.maj(horloge.enPause ? 0 : Math.min(0.25, dt), !!objectif?.bloque() || !!radial?.ouvert);
       // objectifs successifs : on passe au suivant quand celui en cours est tenu ; le dernier fait gagner
       const eo = etatObjectifs();
+      const oc = OBJECTIFS[jeu.objectif];
+      if (oc && jeu.objDebut[oc.id] === undefined) jeu.objDebut[oc.id] = horloge.jour;
       objectif?.maj(eo, jeu.objectif);
       // un objectif à la fois : on voit d'abord sa jauge se remplir (Thomas, 2026-12-17)
       if (jeu.objectif < OBJECTIFS.length && OBJECTIFS[jeu.objectif].mesure(eo) >= OBJECTIFS[jeu.objectif].but && (!objectif || objectif.peutPasser())) {
+        jeu.objFin[OBJECTIFS[jeu.objectif].id] = horloge.jour;
         jeu.objectif++;
         objectif?.maj(eo, jeu.objectif);
       }
       dessinerCibles(eo, t);
+      // dévoilement : une notion s'allume (début / fin d'objectif, affaire réglée, saison) ; elle gigote et s'annonce
+      for (const r of dev.verifier({ objDebut: jeu.objDebut, objFin: jeu.objFin, evenementsFaits: jeu.evenementsFaits, saison: saisonDu(horloge.jour) })) {
+        cibles.pousser(r.cibles ?? [], 10);
+        astuces.ajouterNotions((r.astuces ?? []).map((a) => ({ ...a, cibles: r.cibles ?? [] })));
+        reglerLunes();
+      }
+      dev.appliquer(dt);
       if (jeu.objectif >= OBJECTIFS.length && !jeu.victoire && !finDePartie) {
         jeu.victoire = true;
         finDePartie = true;
-        menu?.ouvrirVictoire(horloge.jour, etoilesFin(horloge.jour - jeu.debutPartie, jeu.peur));
+        const suivante = jeu.mode === "campagne" && jeu.mission < MISSIONS.length ? jeu.mission + 1 : 0;
+        if (jeu.mode === "campagne") localStorage.setItem("dm_campagne", String(Math.max(Number(localStorage.getItem("dm_campagne") ?? 0), jeu.mission)));
+        menu?.ouvrirVictoire(horloge.jour, etoilesFin(horloge.jour - jeu.debutPartie, jeu.peur), {
+          texte: SC.id === "s02" ? "Le grenier est rebâti et la vallée a passé l'hiver. Le duc vous attend pour la suite." : undefined,
+          suivante: suivante ? () => nouvellePartie("campagne", suivante) : undefined,
+        });
       }
       ressources.maj();
       // morts de faim : animation sur la population
@@ -929,8 +954,9 @@ function caseApparition(): number | null {
  */
 const ATTAQUES_MAX_S01 = 2;
 function apparition(famille: Famille): void {
+  if (!dev.actif("attaques")) return;
   // les attaques écrites dans l'atelier gardent leur place dans le plafond de 2 (fil des événements, révision 10)
-  const reservees = (S01.attaques ?? []).filter((a) => (jeu.attaquesEcrites ??= {})[a.id] !== -1).length;
+  const reservees = (SC.attaques ?? []).filter((a) => (jeu.attaquesEcrites ??= {})[a.id] !== -1).length;
   if ((jeu.attaques ?? 0) + reservees >= ATTAQUES_MAX_S01) return;
   const tuile = caseApparition();
   if (tuile === null) return;
@@ -963,7 +989,7 @@ function combats(): void {
   // attaques écrites dans l'atelier (Thomas, 2026-12-17 : « fais venir un groupe d'ennemis par le sud autour de
   // l'objectif 6 ») : le compte à rebours part à l'ouverture de l'objectif, puis la bande sort de sa case de départ
   jeu.attaquesEcrites ??= {};
-  for (const a of S01.attaques ?? []) {
+  for (const a of SC.attaques ?? []) {
     const etat = jeu.attaquesEcrites[a.id];
     if (etat === -1) continue;
     if (etat === undefined) {
@@ -1095,7 +1121,10 @@ function combats(): void {
   }
   // défaites : citadelle tombée, Peur pleine, plus un habitant (Thomas, 2026-12-16)
   const faction = (["aristocrates", "miliciens", "clerge"] as const).find((f) => jeu.influence[f] >= 100);
-  const cause = jeu.citadellePv <= 0 ? "citadelle" : jeu.peur >= 100 ? "peur" : jeu.stocks.population < 1 ? "population" : faction ? "faction" : null;
+  const cause0 = jeu.citadellePv <= 0 ? "citadelle" : jeu.peur >= 100 ? "peur" : jeu.stocks.population < 1 ? "population" : faction ? "faction" : null;
+  // prise en main : seulement les défaites de la mission (mission 1 : aucune ; mission 2 : famine totale)
+  const DEF: Record<string, string> = { citadelle: "citadelle", peur: "peur", population: "famine_totale", faction: "faction" };
+  const cause = cause0 && (!SC.defaites || SC.defaites.includes(DEF[cause0])) ? cause0 : null;
   if (!finDePartie && cause) {
     finDePartie = true;
     if (cause === "peur") {
@@ -1129,7 +1158,7 @@ function caseElement(el: ElementCarte): number | null {
 
 /** Lance un événement du scénario : pause, fenêtre, puis coûts, effets et suite de l'option choisie. */
 function lancerEvenement(id: string, sur: string, alerte?: { debut: number; duree: number }, force = false): void {
-  const e = S01.evenements.find((x) => x.id === id) ?? S01.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id);
+  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id);
   if (!e || jeu.evenementsFaits.includes(id) || !evenement) return;
   // la fenêtre d'événement passe devant tout : on referme les panneaux ouverts (économie, arbre, cercle, influence)
   // pour qu'elle ne s'ouvre pas par-dessus (Thomas, 2026-12-17 20 h 11 : « ouverte par-dessus un menu économique »)
@@ -1304,14 +1333,20 @@ function scenario(): void {
   if (!briefingFait && !jeu.evenementsFaits.length && evenement) {
     briefingFait = true;
     horloge.bloquer("briefing", true);
-    evenement.briefing(`${tr(S01.campagne)} · ${tr("Mission")} ${S01.mission}`, tr(S01.titre), tr(S01.recit), () => horloge.bloquer("briefing", false));
+    evenement.briefing(`${tr(SC.campagne)} · ${tr("Mission")} ${SC.mission}`, tr(SC.titre), tr(SC.recit), () => horloge.bloquer("briefing", false));
     return;
   }
   // événements clés : le mois N de la partie (le mois 1 commence à l'arrivée)
-  for (const k of S01.evenements_cles) {
-    if (jour >= jeu.debutPartie + (k.mois - 1) * 30 + 1 && !jeu.evenementsFaits.includes(k.id)) {
-      return alerterEvenement(k.id, `${tr("Événement")} · ${dateTexte(jour)}`);
+  // ou au début / à la fin d'un objectif, avec un délai (prise en main, fil événements révision 16)
+  for (const k of SC.evenements_cles) {
+    if (jeu.evenementsFaits.includes(k.id)) continue;
+    let j: number | undefined;
+    if (k.mois !== undefined) j = jeu.debutPartie + (k.mois - 1) * 30 + 1;
+    else if (k.objectif) {
+      const t = (k.moment === "fin" ? jeu.objFin : jeu.objDebut)[k.objectif === "_fin" ? "final" : k.objectif];
+      if (t !== undefined) j = t + (k.delai_jours ?? 0);
     }
+    if (j !== undefined && jour >= j) return alerterEvenement(k.id, `${tr("Événement")} · ${dateTexte(jour)}`);
   }
   for (const s of jeu.suites) {
     if (jour >= s.jour && !jeu.evenementsFaits.includes(s.id)) return alerterEvenement(s.id, `${tr("Suite")} · ${dateTexte(jour)}`);
@@ -1319,7 +1354,7 @@ function scenario(): void {
   // événements d'influence : une fois par mois, chaque faction critique peut en déclencher un (fil événements)
   const moisJ = Math.floor(jour / 30);
   if (moisInfluence < 0) moisInfluence = moisJ;
-  if (moisJ !== moisInfluence && !jeu.alerteEvt) {
+  if (moisJ !== moisInfluence && !jeu.alerteEvt && dev.actif("evenements_influence")) {
     moisInfluence = moisJ;
     const FAC: ["a" | "m" | "c", "aristocrates" | "miliciens" | "clerge"][] = [["a", "aristocrates"], ["m", "miliciens"], ["c", "clerge"]];
     for (const [c, f] of FAC) {
@@ -1330,7 +1365,7 @@ function scenario(): void {
     }
   }
   // éléments de la carte : explorer la case, ou que la frontière la touche
-  for (const el of S01.carte) {
+  for (const el of SC.carte) {
     if (!el.l?.startsWith("e:")) continue;
     const id = el.l.slice(2);
     const c = caseElement(el);
@@ -1349,7 +1384,7 @@ function scenario(): void {
     if (nb >= possedeesAvantLune) jeu.luneSang = 1;
   }
   // fin du temps (proposé) : trois années sans atteindre la tour
-  if (jour >= jeu.debutPartie + 3 * 360 && !jeu.victoire) {
+  if (jeu.mode === "libre" && jour >= jeu.debutPartie + 3 * 360 && !jeu.victoire) {
     finDePartie = true;
     menu?.ouvrirDefaite("temps", jour);
   }
@@ -1360,7 +1395,7 @@ function scenario(): void {
  * (objectif), « ! » rouge qui palpite (événement daté), caverne, tour du nord (le but final, dorée quand il est actif).
  */
 function dessinerElementsScenario(g: CanvasRenderingContext2D, px: number, t: number): void {
-  for (const el of S01.carte) {
+  for (const el of SC.carte) {
     if (el.el === "base") continue;
     const x = el.x * 0.8, y = el.y * 0.8;
     const lien = el.l ?? "";
@@ -1448,7 +1483,27 @@ function pastille(g: CanvasRenderingContext2D, x: number, y: number, r: number, 
 
 /** État mesuré pour les objectifs. */
 /** Widgets animés par l'objectif en cours (Thomas, 2026-12-17) : interface qui gigote, halos sur les cases, flèche. */
-const cibles = new Cibles(S01.widgets ?? {});
+const cibles = new Cibles(SC.widgets ?? {});
+
+astuces.quandToucheNotion = (c) => cibles.pousser(c, 10);
+
+/** Règle le jeu sur le scénario de la partie (mission ou partie libre) : objectifs, widgets, dévoilement, calendrier. */
+function appliquerMission(): void {
+  SC = scenarioDe(jeu.mode ?? "campagne", jeu.mission ?? 1);
+  chargerObjectifs(SC);
+  cibles.widgets = SC.widgets ?? {};
+  jeu.allumes ??= [];
+  jeu.objDebut ??= {};
+  jeu.objFin ??= {};
+  dev.charger(SC.devoilement, jeu.mode === "libre", jeu.allumes);
+  REGLAGES.eteFige = SC.saisons?.mode === "ete_fige";
+  reglerLunes();
+}
+/** Pleine lune et lunes de sang : seulement quand la mission les a allumées (jamais en été figé). */
+function reglerLunes(): void {
+  REGLAGES.lunes = !REGLAGES.eteFige && dev.actif("pleine_lune");
+  REGLAGES.sang = REGLAGES.lunes && dev.actif("lune_sang");
+}
 let flecheDbg: [number, number] = [0, 0];
 let cartesDbg: unknown = null;
 function dessinerCibles(eo: EtatObjectif, t: number): void {
@@ -1467,7 +1522,7 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
   // ressource visée par l'objectif (res_nou → pré à blé, res_bois → forêt) : seules ces cases s'allument
   // (Thomas, 2026-12-17 20 h : « les forêts et la pêche clignotent aussi, c'est incohérent avec l'objectif »)
   const RES: Record<string, string> = { res_nou: "nourriture", res_bois: "bois" };
-  const res = ((S01.widgets ?? {})[cle] ?? []).map((n: string) => RES[n]).find(Boolean);
+  const res = ((SC.widgets ?? {})[cle] ?? []).map((n: string) => RES[n]).find(Boolean);
   const bonne = (r?: string | null): boolean => !!r && (!res || r === res);
   const aBatir = (f: { id: number; ressource?: string | null }): boolean =>
     map.statuts.get(f.id) === "possede" && f.id !== map.citadelle && bonne(f.ressource) && map.ressourceConnue(f.ressource!) && !jeu.batiments.has(f.id);
@@ -1503,7 +1558,7 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
     g.stroke();
   }
   // flèche au bord de l'écran vers le lieu final (la tour de Malbuisson), qui respire avec le halo
-  const lf = S01.lieu_final;
+  const lf = SC.lieu_final;
   if (carte.includes("direction") && lf) {
     // coordonnées du scénario (atelier) → carte : × 0,8, comme les autres éléments
     const sx = cam.rx + cam.rw / 2 + (lf.x * 0.8 - cam.cx) * cam.k;
@@ -1544,7 +1599,7 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
 
 function etatObjectifs(): EtatObjectif {
   // la tour de Malbuisson : un lieu final sans picto (scénario cimenté), sinon l'ancien élément « tour »
-  const tour = S01.lieu_final ? { el: "tour", x: S01.lieu_final.x, y: S01.lieu_final.y } : S01.carte.find((e) => e.el === "tour");
+  const tour = SC.lieu_final ? { el: "tour", x: SC.lieu_final.x, y: SC.lieu_final.y } : SC.carte.find((e) => e.el === "tour");
   const ct = tour ? caseElement(tour) : null;
   return {
     explorations: jeu.explorations,
@@ -1557,6 +1612,14 @@ function etatObjectifs(): EtatObjectif {
     // mission 1 : il suffit de découvrir la tour, sans y mettre de troupes (Thomas, 2026-12-17 20 h 49)
     tour: ct !== null && !map.hidden.has(ct) ? 1 : 0,
     population: Math.floor(jeu.stocks.population),
+    maisons: jeu.base.maisons ?? 0,
+    affaires: jeu.evenementsFaits.length,
+    depotVivres: jeu.base.depot_nourriture ?? 0,
+    vivres: Math.floor(jeu.stocks.nourriture),
+    joursHiver: Math.min(90, Math.floor(jeu.joursHiver ?? 0)),
+    recherches: (arbre ? [...arbre.acquis].filter((x) => !ACQUIS_DEPART.includes(x)).length : 0) + (arbre?.enCours ? 1 : 0),
+    briqueteries: [...jeu.batiments.values()].filter((b) => b.id === "briqueterie").length,
+    briques: Math.floor(jeu.stocks.argile),
   };
 }
 let habitantsAlpha = 1;
@@ -1899,6 +1962,7 @@ function charger(): void {
   try {
     jeu = Object.assign(new Jeu(), s.jeu);
     jeu.bataille = Object.assign(new Bataille(), s.jeu.bataille ?? {});
+    appliquerMission();
     finDePartie = false;
     oublierChaos();
     horloge.jour = s.jour;
@@ -1930,10 +1994,15 @@ function poserCitadelle(): void {
  * Nouvelle partie : jour 165 de l'année 1, citadelle et deux cases découvertes, centrage sur la citadelle. Sans mode
  * donné (Recommencer), on garde celui de la partie en cours. Partie libre : or et bois de départ variables (graine).
  */
-function nouvellePartie(mode?: "campagne" | "libre"): void {
+function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
   const m = mode ?? jeu.mode ?? "campagne";
+  const mis = mission ?? jeu.mission ?? 1;
   jeu = new Jeu();
-  jeu.commencer(m, Date.now() >>> 0, S01.depart);
+  jeu.mode = m;
+  jeu.mission = m === "campagne" ? mis : 1;
+  appliquerMission();
+  jeu.commencer(m, Date.now() >>> 0, SC.depart);
+  astuces.viderNotions();
   finDePartie = false;
   oublierChaos();
   briefingFait = false;
@@ -1942,7 +2011,8 @@ function nouvellePartie(mode?: "campagne" | "libre"): void {
   sangEnAttente = null;
   horloge.debloquerTout();
   if (arbre) arbre.acquis = new Set(ACQUIS_DEPART);
-  horloge.jour = 165;
+  horloge.jour = SC.saisons?.debut_jour ?? 165;
+  jeu.debutPartie = horloge.jour;
   dernierJour = horloge.jour;
   map.reinitialiser();
   poserCitadelle();
@@ -2058,10 +2128,14 @@ requestAnimationFrame(draw);
   escouadeChoisie: () => escouadeChoisie,
   /** Ouvre une fiche pour vérifier sa mise en page (tests). */
   fiche: (id: string) => {
-    const e = [...S01.evenements, ...(S01.lunes_sang ?? []), ...EV_INFLUENCE].find((x) => x.id === id);
+    const e = [...SC.evenements, ...(SC.lunes_sang ?? []), ...EV_INFLUENCE].find((x) => x.id === id);
     if (e) evenement?.ouvrir(e, e.ty === "L" ? `${tr("Lune de sang")}` : "", () => undefined);
   },
   astuces: () => astuces,
+  /** Prise en main (tests) : lancer une mission, lire l'état d'un élément. */
+  mission: (mode: "campagne" | "libre", n: number) => nouvellePartie(mode, n),
+  dev: (el: string) => dev.etat(el),
+  sc: () => SC.id,
 };
 
 

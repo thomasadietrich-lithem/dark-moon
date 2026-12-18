@@ -25,6 +25,14 @@ export class Astuces {
   private prochaine = new Map<string, number>();
   private fermetures = new Map<string, number>();
   private temps = 0;
+  private etiquette = document.createElement("small");
+  /**
+   * Astuces de notion de la prise en main (« Nouveau : … », Thomas, 2026-12-18) : passent avant les autres, ne
+   * s'effacent pas seules, se ferment à la main l'une après l'autre ; les toucher fait gigoter le widget concerné.
+   */
+  private notions: { titre: string; texte: string; cibles: string[] }[] = [];
+  private notion: { titre: string; texte: string; cibles: string[] } | null = null;
+  quandToucheNotion: ((cibles: string[]) => void) | null = null;
 
   constructor(private liste: Astuce[]) {
     const css = document.createElement("style");
@@ -42,9 +50,10 @@ export class Astuces {
     this.root.innerHTML =
       '<svg viewBox="0 0 24 24" fill="none" stroke="#ffd678" stroke-width="1.6" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>';
     const corps = document.createElement("div");
-    const s = document.createElement("small");
+    const s = this.etiquette;
     s.textContent = tr("Astuce");
     corps.append(s, this.txt);
+    corps.onclick = () => { if (this.notion) this.quandToucheNotion?.(this.notion.cibles); };
     const x = document.createElement("button");
     x.textContent = "×";
     x.title = tr("Fermer");
@@ -67,8 +76,32 @@ export class Astuces {
   }
 
   /** dt : secondes de jeu écoulées (0 en pause) ; bloque : une fenêtre est ouverte. */
+  ajouterNotions(liste: { titre: string; texte: string; cibles: string[] }[]): void {
+    this.notions.push(...liste);
+  }
+
+  /** Nouvelle partie : plus d'astuce de notion en attente. */
+  viderNotions(): void {
+    this.notions = [];
+    if (this.notion) {
+      this.notion = null;
+      this.root.classList.remove("on");
+    }
+  }
+
   maj(dt: number, bloque: boolean): void {
     this.temps += dt;
+    // astuce de notion : reste jusqu'à ce qu'on la ferme ; cachée le temps d'une fenêtre
+    if (!this.notion && this.notions.length && !bloque) {
+      if (this.active) this.fermer(false);
+      this.notion = this.notions.shift()!;
+      this.etiquette.textContent = tr(this.notion.titre);
+      this.txt.textContent = tr(this.notion.texte);
+    }
+    if (this.notion) {
+      this.root.classList.toggle("on", !bloque);
+      return;
+    }
     if (this.active) {
       if (bloque || this.temps >= this.finAffichage) this.fermer(false);
       return;
@@ -77,12 +110,18 @@ export class Astuces {
     const a = this.liste.find((x) => this.temps >= (this.prochaine.get(x.id) ?? 0) && x.quand());
     if (!a) return;
     this.active = a.id;
+    this.etiquette.textContent = tr("Astuce");
     this.txt.textContent = tr(a.texte);
     this.finAffichage = this.temps + DUREE;
     this.root.classList.add("on");
   }
 
   private fermer(parLeJoueur: boolean): void {
+    if (this.notion) {
+      this.notion = null;
+      this.root.classList.remove("on");
+      return;
+    }
     const id = this.active;
     this.root.classList.remove("on");
     this.active = null;
