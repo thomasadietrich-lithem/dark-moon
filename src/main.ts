@@ -1961,11 +1961,11 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     const pos = positions();
     for (const r of recoltes) {
       if (now < r.t || !vu(r.tuile)) continue;
-      const p = r.id !== undefined ? pos.get(r.id) : (() => { const f = map.fiches[r.tuile]; const c = map.terreProche(f.x, f.y + 6, r.tuile); return { x: c[0], y: c[1] + 10 }; })();
+      const p = r.id !== undefined ? pos.get(r.id) : r.tuile === map.citadelle ? { x: map.fiches[r.tuile].x, y: map.fiches[r.tuile].y } : (() => { const f = map.fiches[r.tuile]; const c = map.terreProche(f.x, f.y + 6, r.tuile); return { x: c[0], y: c[1] + 10 }; })(); // C157 : sur la citadelle même
       if (!p) continue;
       // plus visible (Thomas, 2026-12-17) : picto en couleur plus grand, halo clair derrière, chiffre en gras
       const a = (now - r.t) / 2.8;
-      const y = r.bas ? p.y - 140 * px + 30 * px * a : p.y - 38 * px - 22 * px * a;
+      const y = r.bas ? p.y - 60 * px + 30 * px * a : p.y - 38 * px - 22 * px * a;
       const al = a < 0.12 ? a / 0.12 : 1 - Math.max(0, (a - 0.65) / 0.35);
       if (al <= 0) continue;
       g.save();

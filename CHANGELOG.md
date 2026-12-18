@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.96 (2026-12-18)
+- C157 : gains et consommation de la citadelle affichés sur la citadelle même (plus de décalage).
+
 ## 0.0.95 (2026-12-18)
 - Scénario 1 rév. 23 : l'objectif 4 (réserves) ne montre plus la citadelle, seulement les réserves de nourriture et de bois.
 
