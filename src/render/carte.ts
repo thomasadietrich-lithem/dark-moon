@@ -66,6 +66,8 @@ export class AnimatedMap {
   private bounds: { x0: number; y0: number; x1: number; y1: number }[] = [];
   /** Case de la citadelle (départ) et cases découvertes au départ (v0.0.10 : 2 ou 3 seulement). */
   citadelle = -1;
+  /** Case la plus centrale de la zone de départ dessinée (point de repère pour placer la citadelle). */
+  private centreDepart = -1;
   depart: number[] = [];
   /** Picto et niveau du bâtiment de chaque case qui en a un (donnés par le jeu). */
   batiments = new Map<number, { picto: string; niveau: number }>();
@@ -207,6 +209,7 @@ export class AnimatedMap {
       const mx = vis.reduce((a, f) => a + f.x, 0) / vis.length;
       const my = vis.reduce((a, f) => a + f.y, 0) / vis.length;
       this.citadelle = vis.reduce((a, f) => (Math.hypot(f.x - mx, f.y - my) < Math.hypot(a.x - mx, a.y - my) ? f : a)).id;
+      this.centreDepart = this.citadelle;
     }
     // voisinage des régions (pour n'explorer que les cases qui touchent une case découverte)
     this.neighbors = this.fiches.map(() => new Set<number>());
@@ -279,22 +282,7 @@ export class AnimatedMap {
     // départ (Thomas, 2026-12-16 : « commencer la partie sur la cellule vierge au-dessus, afin d'avoir les briques,
     // la forêt et le champ à côté ») : la citadelle sur la friche proche du centre de départ qui touche une argilière,
     // un bois et un pré ; on voit la citadelle et ces trois voisines.
-    if (this.citadelle >= 0) {
-      const c0 = this.fiches[this.citadelle];
-      const veut = ["argile", "bois", "nourriture"];
-      const ok = (f: Fiche) => f.biome === "friche" && veut.every((r) => [...this.relies[f.id]].some((j) => this.fiches[j].ressource === r));
-      // la friche voisine au-dessus de la case centrale, sinon la plus proche qui convient
-      const dessus = [...this.neighbors[c0.id]].map((j) => this.fiches[j]).filter((f) => ok(f) && f.y < c0.y);
-      const cand = dessus.length ? dessus : this.fiches.filter(ok);
-      if (cand.length) this.citadelle = cand.reduce((a, f) => (Math.hypot(f.x - c0.x, f.y - c0.y) < Math.hypot(a.x - c0.x, a.y - c0.y) ? f : a)).id;
-      // base posée à la main dans le scénario (Thomas l'a déplacée dans l'atelier, 2026-12-17) : elle prime
-      const imposee = this.departImpose ? this.regionAt(this.departImpose[0], this.departImpose[1]) : null;
-      if (imposee !== null) this.citadelle = imposee;
-      const c = this.fiches[this.citadelle];
-      const pres = (j: number) => Math.hypot(this.fiches[j].x - c.x, this.fiches[j].y - c.y);
-      const nb = [...this.relies[this.citadelle]].sort((a, b) => pres(a) - pres(b));
-      this.depart = [this.citadelle, ...veut.map((r) => nb.find((j) => this.fiches[j].ressource === r)).filter((j): j is number => j !== undefined)];
-    }
+    this.placerCitadelle(this.departImpose);
     this.fog = new Fog(regions, bruit, tex);
     this.fx = new FogFx(this.fog.ids, this.fog.noise);
     this.reinitialiser();
@@ -792,10 +780,37 @@ export class AnimatedMap {
     return (this.lc = n ? tot / n : 120);
   }
 
+  /**
+   * Place la citadelle de la partie : la base du scénario en cours (mission 2 : région 27), sinon la friche de départ.
+   * Recalcule les cases de départ. Appelé au chargement de la carte, puis à chaque mission (nouvelle partie, reprise).
+   */
+  placerCitadelle(base: [number, number] | null): void {
+    this.departImpose = base;
+    if (!this.fiches?.length || !this.relies) return;
+    if (this.centreDepart >= 0) {
+      this.citadelle = this.centreDepart;
+      const c0 = this.fiches[this.centreDepart];
+      const veut = ["argile", "bois", "nourriture"];
+      const ok = (f: Fiche) => f.biome === "friche" && veut.every((r) => [...this.relies[f.id]].some((j) => this.fiches[j].ressource === r));
+      // la friche voisine au-dessus de la case centrale, sinon la plus proche qui convient
+      const dessus = [...this.neighbors[c0.id]].map((j) => this.fiches[j]).filter((f) => ok(f) && f.y < c0.y);
+      const cand = dessus.length ? dessus : this.fiches.filter(ok);
+      if (cand.length) this.citadelle = cand.reduce((a, f) => (Math.hypot(f.x - c0.x, f.y - c0.y) < Math.hypot(a.x - c0.x, a.y - c0.y) ? f : a)).id;
+      // base posée à la main dans le scénario (Thomas l'a déplacée dans l'atelier, 2026-12-17) : elle prime
+      const imposee = base ? this.regionAt(base[0], base[1]) : null;
+      if (imposee !== null) this.citadelle = imposee;
+      const c = this.fiches[this.citadelle];
+      const pres = (j: number) => Math.hypot(this.fiches[j].x - c.x, this.fiches[j].y - c.y);
+      const nb = [...this.relies[this.citadelle]].sort((a, b) => pres(a) - pres(b));
+      this.depart = [this.citadelle, ...veut.map((r) => nb.find((j) => this.fiches[j].ressource === r)).filter((j): j is number => j !== undefined)];
+    }
+  }
+
   /** Nouvelle partie : seules la citadelle (possédée) et ses deux voisines sont découvertes. */
   reinitialiser(visibles?: number[]): void {
     // mission de campagne : la liste du scénario (regions_visibles, s01 rév. 28) ; sinon citadelle + voisines choisies
-    const vus = visibles?.length ? visibles : this.depart;
+    // la case de la citadelle reste toujours visible, quelle que soit la liste (ÉVÉNEMENTS, 2026-12-18)
+    const vus = [...(visibles?.length ? visibles : this.depart), this.citadelle];
     this.hidden = new Set(this.fiches.map((f) => f.id).filter((id) => !vus.includes(id)));
     this.statuts.clear();
     this.batiments.clear();

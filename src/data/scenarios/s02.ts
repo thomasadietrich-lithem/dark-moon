@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 5,
+ "revision": 8,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -215,8 +215,9 @@ export const S02: Scenario = {
  "carte": [
   {
    "el": "base",
-   "x": 451,
-   "y": 291
+   "x": 489,
+   "y": 520,
+   "region": 27
   }
  ],
  "widgets": {
@@ -454,7 +455,7 @@ export const S02: Scenario = {
   39,
   46
  ],
- "regions_visibles_note": "Choisies par Thomas dans l'atelier (2026-12-18).",
+ "regions_visibles_note": "Thomas, 2026-12-18 23 h 17 : régions 27 (citadelle), 39 et 46.",
  "pictos_texte": {
   "regle": "Dans un texte de jeu, un code /lettre devient le picto couleur de la ressource (Thomas, 2026-12-18). Pictos : assets/pictos_couleur_v1.",
   "codes": {
@@ -466,5 +467,6 @@ export const S02: Scenario = {
    "/i": "fer",
    "/p": "population"
   }
- }
+ },
+ "carte_note": "Base posée par Thomas dans l'atelier (scénario m2 cimenté, 2026-12-18) : la citadelle de la mission 2 est sur la région 27, plus au sud que celle de la mission 1 (18). Coordonnées atelier 1600×900 (×0,8 pour la carte 1280)."
 };

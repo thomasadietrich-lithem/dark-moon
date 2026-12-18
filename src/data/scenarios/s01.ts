@@ -7,7 +7,7 @@
 export type Effets = Partial<Record<"a" | "m" | "c" | "p", number>>;
 export type Option = [string, Record<string, number>, Effets, { suite?: [string, number]; gain?: Record<string, number | string>; reaction?: string }?];
 export interface Evenement { id: string; t: string; th: string; ty: string; an?: number[]; tx: string; o: Option[]; rang?: number; /** Gravure à l'encre (claude/maquettes_menus/parchemins_s01/g_<id>.png, fil événements, révision 9). */ gravure?: string; /** Usure du parchemin, 0 à 3 (taches, bords brûlés, sang). */ usure?: number; /** Notes libres de l'atelier, ignorées par le jeu. */ [note: `note${string}`]: unknown }
-export interface ElementCarte { el: string; x: number; y: number; l?: string; d?: string }
+export interface ElementCarte { el: string; x: number; y: number; l?: string; d?: string; region?: number }
 export type EtatDevoilement = "cache" | "grise" | "allume";
 export interface RegleDevoilement {
   el: string; depart: EtatDevoilement;
@@ -47,7 +47,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 34,
+ "revision": 35,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -511,8 +511,7 @@ export const S01: Scenario = {
  "regions_visibles": [
   11,
   18,
-  27,
   28
  ],
- "regions_visibles_note": "Au départ, seules la case de la citadelle (18) et 3 cases voisines sont visibles ; les autres sont sous la brume (Thomas, 2026-12-18 22 h 01 : « les 2-3 cases autour de la case de départ »). Numéros = ids de art/export/regions.json."
+ "regions_visibles_note": "Thomas, 2026-12-18 23 h 17 : régions 11, 18 (citadelle) et 28."
 };

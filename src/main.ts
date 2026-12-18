@@ -1822,7 +1822,9 @@ function appliquerMission(): void {
   jeu.objFin ??= {};
   dev.charger(SC.devoilement, jeu.mode === "libre", jeu.allumes);
   REGLAGES.eteFige = SC.saisons?.mode === "ete_fige";
-  reglerLunes();
+  reglerLunes();  // la citadelle suit la base du scénario en cours (carte de l'atelier ×0,8), sinon celle de la mission 1
+  const b = (SC.carte ?? []).find((e) => e.el === "base") ?? S01.carte.find((e) => e.el === "base");
+  if (b && map.ready) map.placerCitadelle([b.x * 0.8, b.y * 0.8]);
 }
 /** Pleine lune et lunes de sang : seulement quand la mission les a allumées (jamais en été figé). */
 function reglerLunes(): void {

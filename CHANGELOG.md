@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.124 (2026-12-18)
+- Mission 2 : la citadelle part de la base du scénario en cours (région 27), avec sa propre peinture (cit27_*), et non plus de celle de la mission 1.
+- Scénarios s01 rév. 35 (régions visibles 11, 18, 28) et s02 rév. 8 (27, 39, 46). La case de la citadelle reste toujours visible, quelle que soit la liste.
+
 ## 0.0.123 — 2026-12-18
 - Scénario 1 rév. 34 (le passeur fait traverser le gué et éclaire une case, jamais la tour) et scénario 2 rév. 5 (retouches de Thomas dans l'atelier).
 
