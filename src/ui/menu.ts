@@ -112,7 +112,7 @@ const CSS = `
 /* menu principal : nuit bleue, halo derrière la lune, étoiles fines (icône D1, 2026-12-18) */
 .m5:not(.jeu) .fond{background:radial-gradient(circle at 24% 38%,rgba(120,150,215,.30),rgba(60,85,150,.10) 22%,transparent 40%),linear-gradient(170deg,#0c1430,#1e2a4a)}
 .m5:not(.jeu) .fond:before{content:"";position:absolute;inset:0;opacity:.7;background-image:radial-gradient(1px 1px at 8% 12%,#fff,transparent),radial-gradient(1px 1px at 33% 6%,#fff,transparent),radial-gradient(1px 1px at 4% 45%,#dfe6ff,transparent),radial-gradient(1px 1px at 40% 30%,#fff,transparent),radial-gradient(1px 1px at 90% 9%,#fff,transparent),radial-gradient(1px 1px at 12% 74%,#dfe6ff,transparent),radial-gradient(1px 1px at 47% 82%,#fff,transparent),radial-gradient(1px 1px at 72% 88%,#dfe6ff,transparent),radial-gradient(1px 1px at 60% 4%,#fff,transparent),radial-gradient(1px 1px at 97% 52%,#fff,transparent),radial-gradient(1px 1px at 26% 92%,#fff,transparent),radial-gradient(1px 1px at 82% 30%,#dfe6ff,transparent)}
-.m5 .lunec{width:116px;height:116px;margin-bottom:14px;filter:drop-shadow(0 0 22px rgba(170,195,255,.35))}
+.m5 .lunec{width:134px;height:134px;margin-bottom:14px;filter:drop-shadow(0 0 22px rgba(170,195,255,.35))}
 .m5.jeu .fond{background:rgba(12,11,18,.62)}
 .m5 .sc{position:relative;width:844px;height:390px;flex:none}
 .m5 *{box-sizing:border-box}

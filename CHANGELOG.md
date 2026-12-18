@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.103
+- Icône d'appli E4 (lune couronnée avec filet d'or) ; même lune dans le menu principal, à 134 px (filet = liseré des tuiles).
+
 ## 0.0.102
 - Menu principal : tuiles à l'encre avec liseré or (habillage C).
 - Campagne : poinçons bleu nuit pour les numéros de mission ; fiche de mission rapprochée de la carte (C163).

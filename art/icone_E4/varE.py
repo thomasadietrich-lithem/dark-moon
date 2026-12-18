@@ -43,23 +43,31 @@ def ic(ciel='pourpre',lune='lune',R=230,cy=256,cr='classique',crs=1.0,cry=None,e
     s+=f'<g filter="url(#grain)"'+(' clip-path="url(#dqc)"' if clip else '')+f'>{g}</g>'
     if cry is not None or collines: pass
     return page(EXTRA+EX2+s,512,512)
+
+def icf(cercle=0,cour=0,gap=0,double=False,**k):
+    h=ic(ciel='nuit',**k)
+    R=230; cy=256
+    add=''
+    if cour:
+        w=460; hh=w*124/200; y=cy+R-hh*0.93
+        add+=f'<clipPath id="dqx"><circle cx="256" cy="{cy}" r="{R}"/></clipPath><g clip-path="url(#dqx)"><use href="#couronne" x="{256-w/2}" y="{y}" width="{w}" height="{hh}" fill="url(#or)" stroke="url(#or)" stroke-width="{cour*2*200/460:.2f}"/><use href="#couronne" x="{256-w/2}" y="{y}" width="{w}" height="{hh}" fill="#0b0a12"/></g>'
+    if cercle:
+        add+=f'<circle cx="256" cy="{cy}" r="{R+gap+cercle/2}" fill="none" stroke="url(#or)" stroke-width="{cercle}"/>'
+        if double: add+=f'<circle cx="256" cy="{cy}" r="{R+gap+cercle/2+7}" fill="none" stroke="url(#or)" stroke-width="{cercle*0.6}"/>'
+    return h.replace('</svg></body>',add+'</svg></body>')
 V=[
- ('D1 C2 de départ',dict(ciel='nuit')),
- ('D2 indigo profond',dict(ciel='indigo')),
- ('D3 bleu canard',dict(ciel='canard')),
- ('D4 horizon qui s\'éclaire',dict(ciel='horizon')),
- ('D5 ciel en vignette',dict(ciel='vignette')),
- ('D6 bleu ardoise (charte des menus)',dict(ciel='ardoise')),
- ('D7 lune bleutée',dict(ciel='nuit',lune='lunebl')),
- ('D8 couronne bleu-noir',dict(ciel='nuit',cfill='#0a1022')),
- ('D9 liseré d\'argent',dict(ciel='nuit',stroke='url(#argent)',sw=3)),
- ('D10 liseré d\'or',dict(ciel='nuit',liseré=True)),
- ('D11 rubis',dict(ciel='nuit',rubis=True)),
- ('D12 3 pointes',dict(ciel='nuit',cr='trois')),
- ('D13 étoiles discrètes',dict(ciel='nuit',etoiles=True)),
- ('D14 lune un peu plus petite',dict(ciel='nuit',R=205,cy=262,etoiles=True)),
- ('D15 cratères marqués',dict(ciel='nuit',cratere=1.6)),
- ('D16 indigo + rubis + étoiles',dict(ciel='indigo',rubis=True,etoiles=True)),
+ ('E1 D1 de départ',dict()),
+ ('E2 cercle fin seul (3 px)',dict(cercle=3)),
+ ('E3 couronne fine seule (3 px)',dict(cour=3)),
+ ('E4 cercle + couronne, 3 px',dict(cercle=3,cour=3)),
+ ('E5 cercle + couronne, 2 px',dict(cercle=2,cour=2)),
+ ('E6 cercle + couronne, 4 px',dict(cercle=4,cour=4)),
+ ('E7 double filet + couronne 3 px',dict(cercle=3,cour=3,double=True)),
+ ('E8 cercle décollé + couronne 3 px',dict(cercle=3,cour=3,gap=8)),
 ]
-for i,(n,k) in enumerate(V): open(f'v{i+1}.html','w').write(ic(**k))
+import json
+for i,(n,kw) in enumerate(V):
+    k={kk:vv for kk,vv in kw.items() if kk in ('cercle','cour','gap','double')}
+    if 'gap' in k: pass
+    open(f'v{i+1}.html','w').write(icf(**k))
 json.dump([n for n,_ in V],open('v.json','w'))

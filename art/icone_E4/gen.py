@@ -34,7 +34,7 @@ DEFS="""
  <mask id="croisD"><rect x="-200" y="-200" width="400" height="400" fill="#fff"/><circle cx="34" cy="-8" r="80" fill="#000"/></mask>
  <!-- couronne : boite 0..200 x 0..120, base en bas -->
  <symbol id="couronne" viewBox="0 0 200 124" overflow="visible">
-  <path d="M16,94 L8,34 L50,62 L70,18 L100,52 L130,18 L150,62 L192,34 L184,94 Z"/>
+  <path d="M15,100 L8,34 L50,62 L70,18 L100,52 L130,18 L150,62 L192,34 L185,100 Z"/>
   <path d="M100,52 L88,30 L100,4 L112,30 Z"/>
   <rect x="10" y="94" width="180" height="26" rx="4"/>
   <circle cx="8" cy="29" r="8"/><circle cx="70" cy="13" r="8"/><circle cx="130" cy="13" r="8"/><circle cx="192" cy="29" r="8"/>
