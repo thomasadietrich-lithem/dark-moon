@@ -264,3 +264,31 @@ test("rythme : chaque passage d'âge est payable avec les réserves pleines, et 
   assert.equal(PRIX_ESCOUADE.or ?? 0, 0);
   assert.ok((PRIX_ESCOUADE.population ?? 0) > 0 && (PRIX_ESCOUADE.nourriture ?? 0) > 0);
 });
+
+test("rythme : départ de mission fixe, logement, chauffage, coûts en nature", async () => {
+  const { Jeu } = await import("../src/core/jeu");
+  const { S01 } = await import("../src/data/scenarios/s01");
+  const { PRIX_DECOUVERTE, prixBatiment, DEPOTS, LOGEMENT_BASE, LOGEMENT_PAR_MAISON } = await import("../src/data/batiments");
+  // campagne : la mission fixe son départ, toujours le même
+  for (const g of [1, 99, 12345]) {
+    const j = new Jeu();
+    j.commencer("campagne", g, S01.depart);
+    assert.equal(j.stocks.or, S01.depart!.or);
+    assert.equal(j.stocks.bois, S01.depart!.bois);
+  }
+  // logement : la population plafonne à 20 + 30 par niveau de Maisons
+  const j = new Jeu();
+  Object.assign(j.stocks, { nourriture: 30, bois: 30 });
+  j.base.maisons = 1;
+  assert.equal(j.logement(), LOGEMENT_BASE + LOGEMENT_PAR_MAISON);
+  j.stocks.population = 48;
+  assert.equal(j.production().population, 2);
+  j.stocks.population = 50;
+  assert.equal(j.production().population, 0);
+  // chauffage : 2 pour la citadelle + 1 par niveau de Maisons
+  assert.equal(j.consommation().bois, 3);
+  // explorer reste en or (remboursé par les trouvailles), réserves = bois
+  assert.ok((PRIX_DECOUVERTE.or ?? 0) > 0);
+  assert.equal(prixBatiment(DEPOTS.bois, 1).or ?? 0, 0);
+  assert.ok((prixBatiment(DEPOTS.bois, 1).bois ?? 0) > 0);
+});

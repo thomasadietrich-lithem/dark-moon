@@ -1933,7 +1933,7 @@ function poserCitadelle(): void {
 function nouvellePartie(mode?: "campagne" | "libre"): void {
   const m = mode ?? jeu.mode ?? "campagne";
   jeu = new Jeu();
-  jeu.commencer(m, Date.now() >>> 0);
+  jeu.commencer(m, Date.now() >>> 0, S01.depart);
   finDePartie = false;
   oublierChaos();
   briefingFait = false;

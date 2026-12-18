@@ -5,7 +5,7 @@
  */
 import { Bataille } from "./combat";
 import { Rng } from "./rng";
-import { DEPART_CAMPAGNE, DEPART_LIBRE, TRIBUT_BATIMENT, TRIBUT_CASE, TROUVAILLE, IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
+import { LOGEMENT_BASE, LOGEMENT_PAR_MAISON, DEPART_CAMPAGNE, DEPART_LIBRE, TRIBUT_BATIMENT, TRIBUT_CASE, TROUVAILLE, IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
 
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
 export interface Mois { stock: number; prod: number; conso: number; manque: number }
@@ -48,9 +48,11 @@ export class Jeu {
   casesBaties = 0;
 
   /** Prépare une nouvelle partie : en partie libre, l'or et le bois de départ sont tirés à la graine. */
-  commencer(mode: "campagne" | "libre", graine: number): void {
+  commencer(mode: "campagne" | "libre", graine: number, departMission?: Partial<Record<Stock, number>>): void {
     this.mode = mode;
     const rng = new Rng(graine);
+    // campagne : chaque mission fixe ses ressources de départ dans son scénario (Thomas, 2026-12-18 12 h 56)
+    if (mode === "campagne" && departMission) for (const [k, v] of Object.entries(departMission)) this.stocks[k as Stock] = v ?? 0;
     if (mode === "libre") {
       this.stocks.or = rng.int(DEPART_LIBRE.or[0], DEPART_LIBRE.or[1]);
       this.stocks.bois = rng.int(DEPART_LIBRE.bois[0], DEPART_LIBRE.bois[1]);
@@ -191,11 +193,17 @@ export class Jeu {
       p[b.produit] += Math.round(productionNiveau(b, b.niveau) * ((this.bataille.corruption[tuile] ?? 0) >= 50 ? 0.5 : 1));
       if (b.id === "champs") p.nourriture += this.moulin;
     }
-    p.population += 10 * this.base.maisons;
+    // logement (Thomas, 2026-12-18) : la population ne dépasse pas la place des Maisons ; au-delà, plus de nouveaux venus
+    p.population += Math.max(0, Math.min(10 * this.base.maisons, this.logement() - this.stocks.population));
     p.or += Math.floor((this.stocks.population / 5) * IMPOTS[this.impot].or) + OR_PAR_MAISON * this.base.maisons;
     // tribut des terres (fiche rythme, Thomas 2026-12-18)
     p.or += TRIBUT_CASE * (this.casesPossedees ?? 0) + TRIBUT_BATIMENT * (this.casesBaties ?? 0);
     return p;
+  }
+
+  /** Habitants que la citadelle peut loger : 20 au départ, plus 30 par niveau de Maisons. */
+  logement(): number {
+    return LOGEMENT_BASE + LOGEMENT_PAR_MAISON * (this.base.maisons ?? 0);
   }
 
   /** Consommation demandée par mois de chaque ressource. */

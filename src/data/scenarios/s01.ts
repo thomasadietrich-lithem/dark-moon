@@ -10,6 +10,8 @@ export interface Evenement { id: string; t: string; th: string; ty: string; an?:
 export interface ElementCarte { el: string; x: number; y: number; l?: string; d?: string }
 export interface Scenario {
   id: string; revision?: number; themes?: string[]; campagne: string; mission: number; titre: string; recit: string;
+  /** Ressources de départ de la mission, fixes (Thomas, 2026-12-18 : en campagne, « un montant fixe », choisi mission par mission). */
+  depart?: Record<string, number>;
   objectifs: { id: string; texte: string; categorie?: string; difficulte?: number }[]; objectif_final: string;
   /** Widgets animés par objectif (Thomas, 2026-12-17) ; « _fin » = objectif final. */
   widgets?: Record<string, string[]>;
@@ -28,6 +30,10 @@ export const S01: Scenario = {
  "revision": 15,
  "campagne": "La Lune Noire",
  "mission": 1,
+ "depart": {
+  "or": 40,
+  "bois": 30
+ },
  "titre": "Les premières terres",
  "recit": "Le duc Enguerrand vous a confié une citadelle, vingt bouches à nourrir et une lettre pour votre prédécesseur, messire Aymeric. Aymeric n'est plus là pour la lire.",
  "themes": [

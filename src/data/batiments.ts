@@ -21,6 +21,8 @@ export const DUREE_PRISE = 5;
 export const DUREES_NIVEAU = [10, 10, 20, 30, 45, 60];
 export const dureeNiveau = (n: number): number => DUREES_NIVEAU[Math.max(1, Math.min(5, n))];
 /** Explorer coûte de l'or ; une seule exploration à la fois (Thomas, 2026-12-16). */
+// essayé en nourriture (vivres des éclaireurs, 2026-12-18) : mesuré, ça affame le début de partie (âge II au mois 22 au
+// lieu de 9), on garde l'or, remboursé par les trouvailles
 export const PRIX_DECOUVERTE: Prix = { or: 5 };
 export const PRIX_PRISE: Prix = { or: 10 };
 
@@ -98,7 +100,8 @@ export function prixBatiment(b: Batiment, n: number): Prix {
   if (b.id === "champs" && n <= 1) return { or: 10, bois: 5 };
   if (b.produit === "nourriture") return { or: [0, 25, 55, 100, 150, 210][Math.min(5, n)] };
   // réserves bon marché pour obliger à en bâtir (Thomas, 2026-12-17 20 h 49 : niveau I = 5 or et 10 bois)
-  if (b.id.startsWith("depot_")) return [{ or: 5, bois: 10 }, { or: 5, bois: 10 }, { or: 15, bois: 20 }, { or: 30, bois: 30, argile: 10 }][Math.min(3, n)];
+  // puis en bois seulement, ce sont des charpentes (Thomas, 2026-12-18) ; le niveau III garde ses briques
+  if (b.id.startsWith("depot_")) return [{ bois: 12 }, { bois: 12 }, { bois: 25 }, { bois: 35, argile: 10 }][Math.min(3, n)];
   return prixNiveau(n);
 }
 export function prixNiveau(n: number): Prix {
@@ -143,7 +146,11 @@ export const DEPOTS: Record<string, Batiment> = {
 export const MANGE_PAR_HABITANT = 0.25;
 /** Entretien d'une escouade par mois, selon le rang (I, II, III) de la recherche Militaire (Thomas, 2026-12-17 20 h 33). */
 export const ENTRETIEN_ESCOUADE: Prix[] = [{ or: 2, nourriture: 2 }, { or: 4, nourriture: 3 }, { or: 7, nourriture: 4 }];
-export const BOIS_PAR_MAISON = 2;
+// chauffage divisé par deux (Thomas, 2026-12-18) : sinon la première scierie ne suffit qu'à chauffer
+export const BOIS_PAR_MAISON = 1;
+/** Logement (Thomas, 2026-12-18) : 20 habitants au départ, 30 de plus par niveau de Maisons. */
+export const LOGEMENT_BASE = 20;
+export const LOGEMENT_PAR_MAISON = 30;
 export const BOIS_CITADELLE = 2;
 /** Ressources qui ont un stock (pas l'or ni la population). */
 export const RESSOURCES: Stock[] = ["nourriture", "bois", "argile", "pierre", "fer"];
