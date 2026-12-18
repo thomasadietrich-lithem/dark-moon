@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.126 (2026-12-18)
+- Mode vertical interdit partout : si l'écran est plus haut que large (téléphone, tablette, mais aussi fenêtre ou panneau de PC), le jeu se met en pause et demande de tourner l'appareil ou d'élargir la fenêtre.
+
 ## 0.0.125 (2026-12-18)
 - Mission 1, s01 rév. 36 : le passeur du gué arrive quand vous explorez le fleuve (région 43) pendant l'objectif final, ou dès le début de l'objectif final si le fleuve est déjà exploré. Jamais si la rive nord (région 17) est déjà explorée.
 

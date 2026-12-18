@@ -929,4 +929,5 @@ export const EN: Record<string, string> = {
   "Le duc vous confie une seconde vallée, plus au sud, et un hiver pour la tenir. Le grenier y est vide depuis la fête des moissons. Gautier a déjà fait creuser trois tombes, par prudence.": "The duke entrusts you with a second valley, further south, and one winter to hold it. The granary has been empty since the harvest feast. Gautier has already had three graves dug, just in case.",
   "Passer à l'Âge II débloque de nouveaux bâtiments et une nouvelle ressource : les /b.": "Reaching Age II unlocks new buildings and a new resource: /b.",
   "Le froid brûle plus de bois et les champs dorment. Sans nourriture, la famine guette la citadelle.": "The cold burns more wood and the fields sleep. Without food, famine stalks the citadel.",
+  "Élargissez la fenêtre : le jeu se joue en paysage.": "Widen the window: the game is played in landscape.",
 };
