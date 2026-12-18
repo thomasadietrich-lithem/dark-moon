@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.91 (2026-12-18)
+- Chevron d'objectif C3 : à l'écran, il flotte au-dessus de la case avec une ombre au sol et une ellipse or qui respire ; hors du cadre, la flèche au bord de l'écran reste.
+- C149 : En savoir plus : Mécène et Avis grisés « bientôt », Retour en bas à gauche du cadre (crédits aussi) ; logo recentré et un peu plus petit ; Continuer de la même couleur que les autres boutons, seule la Boutique se distingue.
+
 ## 0.0.90 (2026-12-18)
 - Menu principal : fond bleu nuit avec halo et étoiles fines, et la lune couronnée de l'icône D1 à la place de la lune dessinée (fil REFONTE DES MENUS).
 

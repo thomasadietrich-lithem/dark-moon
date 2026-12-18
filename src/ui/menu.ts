@@ -107,9 +107,9 @@ const CSS = `
 /* C145 : plus de flou d'arrière-plan (backdrop-filter), il clignotait sur tablette ; un voile sombre fixe à la place */
 .m5 .fond{position:absolute;inset:0;background:rgba(12,11,18,.86)}
 /* menu principal : nuit bleue, halo derrière la lune, étoiles fines (icône D1, 2026-12-18) */
-.m5:not(.jeu) .fond{background:radial-gradient(circle at 21% 40%,rgba(120,150,215,.30),rgba(60,85,150,.10) 22%,transparent 40%),linear-gradient(170deg,#0c1430,#1e2a4a)}
+.m5:not(.jeu) .fond{background:radial-gradient(circle at 24% 38%,rgba(120,150,215,.30),rgba(60,85,150,.10) 22%,transparent 40%),linear-gradient(170deg,#0c1430,#1e2a4a)}
 .m5:not(.jeu) .fond:before{content:"";position:absolute;inset:0;opacity:.7;background-image:radial-gradient(1px 1px at 8% 12%,#fff,transparent),radial-gradient(1px 1px at 33% 6%,#fff,transparent),radial-gradient(1px 1px at 4% 45%,#dfe6ff,transparent),radial-gradient(1px 1px at 40% 30%,#fff,transparent),radial-gradient(1px 1px at 90% 9%,#fff,transparent),radial-gradient(1px 1px at 12% 74%,#dfe6ff,transparent),radial-gradient(1px 1px at 47% 82%,#fff,transparent),radial-gradient(1px 1px at 72% 88%,#dfe6ff,transparent),radial-gradient(1px 1px at 60% 4%,#fff,transparent),radial-gradient(1px 1px at 97% 52%,#fff,transparent),radial-gradient(1px 1px at 26% 92%,#fff,transparent),radial-gradient(1px 1px at 82% 30%,#dfe6ff,transparent)}
-.m5 .lunec{width:134px;height:134px;margin-bottom:14px;filter:drop-shadow(0 0 22px rgba(170,195,255,.35))}
+.m5 .lunec{width:116px;height:116px;margin-bottom:14px;filter:drop-shadow(0 0 22px rgba(170,195,255,.35))}
 .m5.jeu .fond{background:rgba(12,11,18,.62)}
 .m5 .sc{position:relative;width:844px;height:390px;flex:none}
 .m5 *{box-sizing:border-box}
@@ -137,12 +137,13 @@ const CSS = `
 .m5 .btn.danger{color:#f3b2a8;background:rgba(120,40,34,.35);border-color:rgba(226,72,58,.6);box-shadow:none}
 .m5 .btn.dangerfort{color:#fff;background:linear-gradient(180deg,#b0392e,#8a2a22);border-color:#5e1a14}
 .m5 .retour{position:absolute;left:18px;top:30px;font-size:14px;color:#f2ecdc;opacity:.85;background:none;border:0;padding:4px 6px}
+.m5 .retour.bas{position:static;align-self:flex-start;margin-top:2px;cursor:pointer}
 .m5 .haut{position:absolute;top:30px;left:0;right:0;text-align:center;pointer-events:none}
 /* menu principal */
-.m5 .gauche{position:absolute;left:0;top:0;bottom:0;width:42%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.m5 .gauche{position:absolute;left:24px;top:0;bottom:0;right:464px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .m5 .lune{width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fbf6e4,#d9cfae 60%,#a99f86);box-shadow:0 0 30px rgba(240,236,220,.3);margin-bottom:14px;position:relative;overflow:hidden}
 .m5 .lune:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 78% 40%,rgba(6,5,12,.92) 46%,transparent 47%)}
-.m5 h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:38px;letter-spacing:.28em;margin:0;text-shadow:0 2px 6px rgba(0,0,0,.6);white-space:nowrap}
+.m5 h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:33px;letter-spacing:.26em;padding-left:.26em;margin:0;text-shadow:0 2px 6px rgba(0,0,0,.6);white-space:nowrap}
 .m5 .st{font-family:'IM Fell English SC',Georgia,serif;font-size:13px;letter-spacing:.22em;opacity:.6;margin-top:6px}
 .m5 .droite{position:absolute;right:40px;top:0;bottom:0;width:400px;display:flex;flex-direction:column;justify-content:flex-start;padding-top:52px;gap:8px}
 .m5 .droite .mis{height:52px}
@@ -416,6 +417,8 @@ export class Menu {
   private html(e: Ecran): string {
     const t = (s: string) => esc(tr(s));
     const retour = `<button class="retour" data-a="retour">‹ ${t("Retour")}</button>`;
+    // C149 : dans les cadres (En savoir plus, crédits), le retour se pose en bas à gauche du cadre
+    const retourBas = `<button class="retour bas" data-a="retour">‹ ${t("Retour")}</button>`;
     const mis = (ic: string, titre: string, sous: string, act: string, cls = "", chev = true) =>
       `<button class="mis ${cls}" data-a="${act}"><div class="num">${ic}</div><div class="txt"><b>${t(titre)}</b>${sous ? `<span>${sous}</span>` : ""}</div>${chev ? '<div class="chev">›</div>' : ""}</button>`;
     const gagnees = PREFS.lire("campagne_gagnees", Number(localStorage.getItem("dm_campagne") ?? 0) || 0);
@@ -424,7 +427,7 @@ export class Menu {
       const sous = `${t(r.mode === "libre" ? "Partie libre" : "Campagne")}${r.mode === "campagne" ? ` ${r.mission}` : ""} · ${esc(r.date)}`;
       return `<div class="gauche"><img class="lunec" alt="" src="${__LUNE_COURONNE__}"><h1>DARK MOON</h1><div class="st">LTH Studio</div></div>
 <div class="droite">
- ${mis(I.lune, "Continuer", sous, "continuer", "prim")}
+ ${mis(I.lune, "Continuer", sous, "continuer")}
  ${mis(I.tour, "Nouvelle partie", t("Campagne ou partie libre"), "jouer")}
  <button class="mis boutique ferme" disabled><div class="num">${I.diamant}</div><div class="txt"><b>${t("Boutique")}</b></div><i class="soon">${t("à venir")}</i></button>
  <div class="deux">${mis(I.livre, "Encyclopédie", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}${mis(I.coupe, "Succès", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}</div>
@@ -471,19 +474,19 @@ export class Menu {
 <div class="fiche panel"><div class="illu"><img src="${gravure(m.grav)}" alt=""></div><div class="fc"><div class="kick">${t("Mission")} ${v + 1}</div><b>${t(m.nom)}</b><div class="desc">${t(m.txt)}</div><div class="mres">${t("Votre meilleur résultat :")} ${res}</div>${ouverte ? `<button class="btn" data-a="mission">${t("Jouer")}</button>` : `<div class="verrou"><svg width="18" height="20" viewBox="-6 -6 12 14">${CAD}</svg><span>${v < ECRITES ? t("Terminez d'abord la mission {n}").replace("{n}", String(v)) : t("Bientôt disponible")}</span></div>`}</div></div>`;
     }
     if (e === "savoir") {
-      return `${retour}<div class="liste panel"><div class="kick" style="text-align:center">${t("En savoir plus")}</div>
+      return `<div class="liste panel"><div class="kick" style="text-align:center">${t("En savoir plus")}</div>
 ${mis(I.livre, "Crédits", t("équipe, polices, sons et musiques libres"), "credits")}
-${mis(I.coeur, "Devenir mécène", t("Patreon de LTH Studio"), "bientot")}
-${mis(I.etoile, "Laisser un avis", t("sur la boutique"), "bientot")}
+${mis(I.coeur, "Devenir mécène", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}
+${mis(I.etoile, "Laisser un avis", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}
 ${mis(I.drapeau, "Partager le jeu", t("envoyer le lien à un ami"), "partager")}
-<div style="text-align:center;font-size:11px;opacity:.55;margin-top:2px">Dark Moon · LTH Studio · ${t("version")} ${esc(__VERSION__)}</div></div>`;
+<div style="text-align:center;font-size:11px;opacity:.55;margin-top:2px">Dark Moon · LTH Studio · ${t("version")} ${esc(__VERSION__)}</div>${retourBas}</div>`;
     }
     if (e === "credits") {
-      return `${retour}<div class="liste panel"><div class="kick" style="text-align:center">${t("Crédits")}</div><div class="credits">
+      return `<div class="liste panel"><div class="kick" style="text-align:center">${t("Crédits")}</div><div class="credits">
 <b>Dark Moon</b> · LTH Studio<br>${t("Conception : Thomas. Code, cartes et textes : Thomas avec Claude.")}<br>
 ${t("Polices : IM Fell English (Igino Marini) et Cormorant Garamond, licence SIL OFL.")}<br>
 ${t("Illustrations des événements : gravures produites pour le jeu.")}<br>
-${t("Sons et musiques : bientôt.")}</div></div>`;
+${t("Sons et musiques : bientôt.")}</div>${retourBas}</div>`;
     }
     if (e === "pause") {
       const r = this.actions.resume();

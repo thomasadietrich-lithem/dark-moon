@@ -1752,11 +1752,33 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
       px = cxE + Math.cos(ang) * d;
       py = cyE + Math.sin(ang) * d;
     }
+    // C3 (Thomas, 2026-12-18) : à l'écran, le chevron flotte au-dessus de la case avec son ombre au sol ; hors du cadre,
+    // la flèche au bord de l'écran, orientée vers l'objectif
+    let s = 1.5 * (1 + 0.15 * a);
+    if (dedans) {
+      const c = Math.sin(((t % 1.4) / 1.4) * Math.PI * 2); // −1 → 1, cycle de 1,4 s
+      const q = 0.5 + 0.5 * c;                            // 0 en bas, 1 en haut
+      // au sol : ombre ovale qui rétrécit quand le chevron monte, et fine ellipse or qui respire
+      g.save();
+      g.fillStyle = "rgba(10,10,20,.47)";
+      g.beginPath();
+      g.ellipse(sx, sy, 16 * (1 - 0.18 * q), 5 * (1 - 0.18 * q), 0, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = `rgba(255,214,120,${0.3 + 0.4 * q})`;
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.ellipse(sx, sy, 26, 9, 0, 0, Math.PI * 2);
+      g.stroke();
+      g.restore();
+      py = sy - 17 - 6 * c; // centre du chevron ≈ 38 px au-dessus de la case
+      s = 1.6;
+      g.shadowColor = "rgba(255,214,120,.55)";
+      g.shadowBlur = 10;
+    }
     g.translate(px, py);
     g.rotate(dedans ? Math.PI / 2 : ang);
-    const s = 1.5 * (1 + 0.15 * a);
     g.scale(s, s);
-    if (dedans) g.translate(-3, 0); // chevron centré sur la case, pas sa pointe
+    if (dedans) g.translate(-16, 0); // la pointe (vers le bas) touche le point de flottaison
     g.fillStyle = "rgba(14,12,24,.75)";
     g.strokeStyle = `rgba(255,214,120,${0.7 + 0.3 * a})`;
     g.lineWidth = 2;
@@ -2320,6 +2342,7 @@ requestAnimationFrame(draw);
   camera: () => cam,
   horloge: () => horloge,
   eclaireur: (k: string) => envoyerEclaireur(k),
+  cam: () => cam,
   menu: () => menu,
   arbre: () => arbre,
   fleche: () => [flecheDbg, cartesDbg],
