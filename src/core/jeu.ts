@@ -35,7 +35,7 @@ export class Jeu {
   /** Bandes ennemies et combats (fil troupes, 2026-12-16). */
   bataille = new Bataille();
   // réserves de départ beaucoup plus faibles (Thomas, 2026-12-16 soir)
-  stocks: Record<Stock, number> = { or: 30, population: 20, nourriture: 20, bois: 10, argile: 0, pierre: 0, fer: 0 };
+  stocks: Record<Stock, number> = { or: 30, population: 20, nourriture: 20, bois: 25, argile: 0, pierre: 0, fer: 0 }; // bois de départ 25 (Thomas, 2026-12-18 10 h 08 : « pas être emmerdé dès le début »)
   /** Comptes de chaque mois (graphiques du menu économique), 36 mois au plus. */
   historique: Record<Stock, Mois>[] = [];
   /** Bilans des mois écoulés depuis la dernière lecture (animations). */

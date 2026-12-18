@@ -30,7 +30,7 @@ const CSS = `
 .evt.sang .let::before{background:radial-gradient(ellipse at 40% 40%,#f0e2cc,#e4cdb0 60%,#8e3a2a)}
 @keyframes lsang{0%,100%{box-shadow:0 0 18px 6px rgba(200,20,30,.5),inset -6px -6px 12px rgba(0,0,0,.45)}50%{box-shadow:0 0 30px 12px rgba(230,30,40,.75),inset -6px -6px 12px rgba(0,0,0,.45)}}
 @keyframes evf{from{background:rgba(6,5,12,0)}}
-.evt .let{position:relative;box-sizing:border-box;flex:none;width:1060px;padding:28px 34px 24px 24px;display:grid;grid-template-columns:300px 1fr;gap:22px;font-family:'IM Fell English',Georgia,serif;color:#2a1f16;animation:evb .35s cubic-bezier(.2,.9,.3,1.1)}
+.evt .let{position:relative;box-sizing:border-box;flex:none;width:1000px;padding:28px 34px 24px 28px;display:grid;grid-template-columns:200px 1fr;grid-template-rows:auto auto 1fr;column-gap:24px;row-gap:0;align-items:start;font-family:'IM Fell English',Georgia,serif;color:#2a1f16;animation:evb .35s cubic-bezier(.2,.9,.3,1.1)}
 @keyframes evb{from{transform:translateY(14px) rotate(-.4deg);opacity:0}}
 .evt .let::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 40% 40%,#f0e5ca,#e6d6b2 60%,var(--bord));clip-path:var(--coin)}
 .evt .let{filter:drop-shadow(0 12px 24px rgba(0,0,0,.4))}
@@ -39,17 +39,23 @@ const CSS = `
 .evt .dgb,.evt .dgf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .evt .dgb{mix-blend-mode:multiply;z-index:0;clip-path:var(--coin)}.evt .dgf{z-index:3}
 .evt .main,.evt .side{z-index:1;min-width:0}
-.evt .side{display:flex;align-items:center;justify-content:center}
-.evt .side img{width:320px;height:320px;margin:-10px;mix-blend-mode:multiply;object-fit:contain}
+.evt .side{display:flex;align-items:center;justify-content:center;grid-column:1;grid-row:1/4;align-self:start}
+.evt .side img{width:220px;height:220px;margin:-10px;mix-blend-mode:multiply;object-fit:contain}
+/* gravure en haut à gauche face au titre et au texte, tuiles de décision sur toute la largeur (Thomas, 2026-12-18 10 h 06) */
+.evt .main{display:contents}
+.evt .main>*{position:relative;z-index:1}
+.evt .main>.sur,.evt .main>h1,.evt .main>p{grid-column:2}
+.evt .main>.leg,.evt .main>.lst,.evt .main>.pied{grid-column:1/-1}
+.evt .main>.leg{margin-top:18px}
 .evt .sur{font-family:'IM Fell English SC',Georgia,serif;color:#7a5d3c;font-size:14px;letter-spacing:.06em}
 .evt h1{font-weight:normal;font-size:36px;margin:2px 0 6px;color:#2a1f16;font-style:italic;line-height:1.1}
 .evt p{font-size:19px;line-height:1.5;color:#33271c;margin:6px 0 0}
-.evt .grd{display:grid;grid-template-columns:minmax(0,1fr) 20px 92px 20px 50px 50px 50px 20px 50px;align-items:center}
+.evt .grd{display:grid;grid-template-columns:minmax(0,1fr) 24px 112px 24px 58px 58px 58px 24px 62px;align-items:center}
 .evt .grd>.nm{line-height:1.25}
-.evt .leg{font-family:'IM Fell English SC',Georgia,serif;font-size:13px;color:#8a6c48;padding:0 16px;margin:14px 0 2px}
+.evt .leg{font-family:'IM Fell English SC',Georgia,serif;font-size:14px;color:#8a6c48;padding:0 20px 0 24px;margin:14px 0 2px}
 .evt .leg .k,.evt .leg .f,.evt .leg .p{text-align:center;border-bottom:1px solid rgba(120,90,60,.45);line-height:1;padding-bottom:1px}
 .evt .leg .k{grid-column:3}.evt .leg .f{grid-column:5/8;margin:0 6px}.evt .leg .p{grid-column:9}
-.evt .bil{box-sizing:border-box;width:100%;padding:8px 16px;margin:0 0 8px;background:#f6eedb;box-shadow:0 2px 3px rgba(70,50,30,.35);border:0;border-left:4px solid #8a6c48;font:inherit;font-size:17.5px;color:#2a1f16;text-align:left;cursor:pointer;transition:background .15s,box-shadow .15s}
+.evt .bil{box-sizing:border-box;width:100%;min-height:58px;padding:12px 20px;margin:0 0 10px;background:#f6eedb;box-shadow:0 2px 3px rgba(70,50,30,.35);border:0;border-left:4px solid #8a6c48;font:inherit;font-size:20px;color:#2a1f16;text-align:left;cursor:pointer;transition:background .15s,box-shadow .15s}
 .evt .bil:nth-child(odd){transform:rotate(-.35deg)}.evt .bil:nth-child(even){transform:rotate(.3deg)}
 .evt .bil.free{border-left-color:#9b2a1e;background:#efe2cc}
 .evt .bil:hover:not(:disabled){background:#fbf4e4;box-shadow:0 3px 6px rgba(70,50,30,.45)}
@@ -67,15 +73,25 @@ const CSS = `
 .evt .ok{color:#3f6b2a}.evt .ko{color:#9b2a1e}
 .evt .sep{justify-self:center;width:1px;height:26px;background:rgba(120,90,60,.5)}
 .evt .pied{margin-top:4px;font-size:14px;font-style:italic;color:#7a6146;min-height:22px;display:flex;justify-content:flex-end}
-.evt .pied .conf{font:inherit;font-style:normal;font-size:17px;color:#f4ead2;background:#7d1b14;border:0;border-radius:3px;padding:7px 14px;cursor:pointer;box-shadow:0 2px 0 #4a0f0a;animation:confv .9s ease-in-out infinite alternate}
+.evt .pied{height:44px;min-height:0;align-items:center}
+.evt .pied .conf{font:inherit;font-style:normal;font-size:18px;color:#2a1f16;background:none;border:0;border-bottom:2px solid #2a1f16;border-radius:0;padding:4px 2px;cursor:pointer;animation:none}
+.evt .pied .conf::before{content:'✒ ';color:#7d1b14}
+.evt .pied .conf:hover{color:#7d1b14;border-color:#7d1b14}
+.evt .bil{position:relative}
+.evt .bil .sceau{position:absolute;right:-12px;top:50%;transform:translateY(-50%) rotate(-8deg);width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10.5px;line-height:1.1;font-style:italic;color:#f4e0c8;background:radial-gradient(circle at 38% 35%,#a5281c,#6e140d 70%);box-shadow:0 2px 4px rgba(40,10,5,.5),inset 0 0 0 3px rgba(255,255,255,.08);padding:8px;box-sizing:border-box;animation:scv .35s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
+@keyframes scv{from{transform:translateY(-50%) rotate(-30deg) scale(1.8);opacity:0}}
+.evt .bil .confin{position:absolute;inset:0 0 0 auto;width:calc(112px + 24px + 58px * 3 + 24px + 62px + 20px);display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,rgba(255,247,227,0),#fff7e3 18%);animation:cfi .2s ease-out}
+.evt .bil .confin button{font:inherit;font-size:19px;color:#f4ead2;background:#2a1f16;border:0;border-radius:3px;padding:8px 22px;cursor:pointer}
+@keyframes cfi{from{opacity:0}}
 @keyframes confv{from{box-shadow:0 2px 0 #4a0f0a,0 0 0 rgba(160,40,30,0)}to{box-shadow:0 2px 0 #4a0f0a,0 0 12px rgba(160,40,30,.55)}}
 .evt .bref .bil{text-align:center;font-size:19px;padding:10px 16px;margin-top:16px;border-left-color:#9b2a1e}
 .evt .let>.x{position:absolute;z-index:4;top:-14px;right:-14px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,214,120,.6);background:#1c1830;color:#f2ecdc;font-size:20px;line-height:30px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.6)}
 .evt .let>.x:hover{background:#2c2648}
 .evt .etroit{width:760px;grid-template-columns:1fr}
+.evt .etroit .main>.sur,.evt .etroit .main>h1,.evt .etroit .main>p{grid-column:1/-1}
 .evt .etroit .side{display:none}
-.evt .compact{width:780px;grid-template-columns:150px 1fr;gap:14px;padding:22px 26px 20px 16px}
-.evt .compact .side img{width:170px;height:170px;margin:-8px}
+.evt .compact{width:780px;grid-template-columns:120px 1fr;column-gap:14px;padding:22px 26px 20px 18px}
+.evt .compact .side img{width:136px;height:136px;margin:-8px}
 .evt .compact .side .lunegr{width:60px;height:60px}
 `;
 
@@ -95,6 +111,12 @@ function embleme(k: "a" | "m" | "c" | "p"): string {
 }
 const NOM_FAC = { a: "Aristocrates", m: "Miliciens", c: "Clergé" } as const;
 const PALIER = ["abandon, sous 15 %", "au-dessus de 50 %", "au-dessus de 70 %", "Chaos, au-dessus de 90 %"];
+
+/** Style de confirmation des choix (proposition A, B ou C ; atelier, 2026-12-18). */
+export function styleConfirmation(): "A" | "B" | "C" {
+  const v = typeof localStorage !== "undefined" ? localStorage.getItem("dm_confirmation") : null;
+  return v === "A" || v === "C" ? v : "B";
+}
 
 export class FenetreEvenement {
   readonly root = document.createElement("div");
@@ -160,6 +182,7 @@ export class FenetreEvenement {
     leg.className = "leg grd";
     leg.innerHTML = `<span class="k">${tr("Coût")}</span><span></span><span class="f">${tr("Factions")}</span><span></span><span class="p">${tr("Peur")}</span>`;
     const lst = document.createElement("div");
+    lst.className = "lst";
     main.append(s, h, p, leg, lst);
     const st = this.stocks();
     // l'option gratuite en dernier
@@ -203,15 +226,36 @@ export class FenetreEvenement {
         }
         choisie = i;
         lst.querySelectorAll(".bil").forEach((x) => x.classList.toggle("choisie", x === b));
-        pied.innerHTML = "";
-        const conf = document.createElement("button");
-        conf.className = "conf";
-        conf.textContent = `${tr("Confirmer")} : ${tr(nom)}`;
-        conf.onclick = () => {
+        lst.querySelectorAll(".sceau,.confin").forEach((x) => x.remove());
+        const valider = (ev: Event): void => {
+          ev.stopPropagation();
           this.fermer();
           choisir(i);
         };
-        pied.appendChild(conf);
+        // confirmation sans rien déplacer (Thomas, 2026-12-18 10 h 06 : « pas fan du bouton rouge qui déplace tout ») ;
+        // trois propositions, réglables dans l'atelier : A pied réservé, B sceau sur la tuile, C bouton dans la tuile
+        const mode = styleConfirmation();
+        if (mode === "B") {
+          const sc = document.createElement("span");
+          sc.className = "sceau";
+          sc.textContent = tr("Touchez encore pour sceller");
+          b.appendChild(sc);
+        } else if (mode === "C") {
+          const ci = document.createElement("span");
+          ci.className = "confin";
+          const ok2 = document.createElement("button");
+          ok2.textContent = `✓ ${tr("Confirmer")}`;
+          ok2.onclick = valider;
+          ci.appendChild(ok2);
+          b.appendChild(ci);
+        } else {
+          pied.innerHTML = "";
+          const conf = document.createElement("button");
+          conf.className = "conf";
+          conf.textContent = `${tr("Confirmer")} : ${tr(nom)}`;
+          conf.onclick = valider;
+          pied.appendChild(conf);
+        }
       };
       lst.appendChild(b);
     }
