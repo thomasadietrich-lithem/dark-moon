@@ -19,12 +19,14 @@ export class Journal {
   private liste: Entree[] = [];
   private nonLues = 0;
   ouvert = false;
+  /** Le joueur a déjà ouvert le fil (l'astuce de la cloche ne revient plus). */
+  dejaOuvert = false;
 
   constructor(private date: () => string) {
     const st = document.createElement("style");
     st.textContent = `
-.jnb{position:fixed;z-index:12;left:10px;bottom:30px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(225,210,175,.45);background:linear-gradient(180deg,rgba(92,89,103,.95),rgba(62,59,72,.95));color:#f2ecdc;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.4)}
-.jnb svg{width:44%;height:44%}
+.jnb{position:fixed;z-index:12;left:10px;bottom:30px;width:56px;height:68px;border-radius:8px;border:1px solid rgba(255,214,120,.35);background:rgba(14,12,24,.74);color:#f2ecdc;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.jnb svg{width:26px;height:26px}
 .jnb b{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#b3372b;color:#fff;font:bold 11px/18px system-ui,sans-serif;text-align:center;padding:0 4px;box-sizing:border-box;display:none}
 .jnb.neuf b{display:block}
 .jnp{position:fixed;z-index:31;left:10px;bottom:82px;width:min(360px,calc(100vw - 20px));max-height:min(420px,calc(100vh - 140px));display:none;flex-direction:column;border-radius:12px;border:1px solid rgba(225,210,175,.35);background:linear-gradient(180deg,#54515e,#3e3b48);color:#f2ecdc;font-family:Georgia,serif;box-shadow:0 8px 24px rgba(0,0,0,.5)}
@@ -79,12 +81,13 @@ export class Journal {
 
   /** Visible seulement sur la carte (caché sous les menus et pendant le logo). */
   /** Place la cloche (et le panneau au-dessus) : à gauche de l'objectif, à sa hauteur (C104). */
-  place(gauche: number, bas: number, taille: number): void {
+  place(gauche: number, bas: number, largeur: number, hauteur = largeur): void {
+    // même cadre que l'objectif et les ressources (Thomas, 2026-12-18, C128)
     const s = this.bouton.style;
     s.left = `${Math.round(gauche)}px`; s.bottom = `${Math.round(bas)}px`;
-    s.width = s.height = `${Math.round(taille)}px`;
+    s.width = `${Math.round(largeur)}px`; s.height = `${Math.round(hauteur)}px`;
     const p = this.panneau.style;
-    p.left = `${Math.round(gauche)}px`; p.bottom = `${Math.round(bas + taille + 8)}px`;
+    p.left = `${Math.round(gauche)}px`; p.bottom = `${Math.round(bas + hauteur + 8)}px`;
   }
 
   visible(oui: boolean): void {
@@ -95,6 +98,7 @@ export class Journal {
   ouvrir(): void {
     ouvrirSeul("journal");
     this.ouvert = true;
+    this.dejaOuvert = true;
     this.nonLues = 0;
     this.majPastille();
     this.dessiner();

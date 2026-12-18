@@ -104,6 +104,13 @@ let ressources: BarreRessources | null = null;
 /** Bulles d'astuces (Thomas, 2026-12-17). Textes au vouvoiement, deux phrases au plus. */
 const astuces = new Astuces([
   {
+    // première astuce (Thomas, 2026-12-18 14 h 37, C129) : le fil des astuces et notifications
+    id: "journal",
+    texte: "Touchez la cloche en bas à gauche : vos astuces, objectifs et alertes y restent à relire.",
+    quand: () => phase === "carte" && !journal.dejaOuvert,
+    delai: 3,
+  },
+  {
     // Thomas, 2026-12-17 20 h 58
     id: "faim",
     texte: "Les vivres vont manquer : touchez la citadelle et prospectez avec la loupe pour trouver de la nourriture.",
@@ -861,13 +868,13 @@ function draw(): void {
       if (tel) {
         const bas = window.innerHeight - basT;
         objectif?.placeTel(cam.rx + cam.rw / 2, bas, Math.min(TELEPHONE.objectif, cam.rw * 0.5));
-        journal.place(cam.rx + cam.rw / 2 - Math.min(TELEPHONE.objectif, cam.rw * 0.5) / 2 - 44, bas, 36);
+        journal.place(cam.rx + cam.rw / 2 - Math.min(TELEPHONE.objectif, cam.rw * 0.5) / 2 - 46, bas, 40, 36);
         astuces.place(gT, bas + 36, 1);
         ressources.placeTel(gT, hautT, basT - 40, cam.rx, cam.ry, cam.rw, cam.rh, TELEPHONE.ligne.min, TELEPHONE.ligne.max);
       } else {
-        const basO = window.innerHeight - (cam.ry + cam.rh) + 10, cl = 66 * kb; // cloche des notifications à gauche de l'objectif (C104)
-        journal.place(cam.rx + 10, basO + 4 * kb, 60 * kb);
-        const ow = objectif ? objectif.place(cam.rx + cl, basO, kb, libre - 66) + 6 * kb + cl : 0;
+        const basO = window.innerHeight - (cam.ry + cam.rh) + 10, cl = 64 * kb; // cloche des notifications à gauche de l'objectif (C104)
+        journal.place(cam.rx + 10, basO, 58 * kb, 68 * kb);
+        const ow = objectif ? objectif.place(cam.rx + cl, basO, kb, libre - 64) + 6 * kb + cl : 0;
         astuces.place(cam.rx + 10, window.innerHeight - (cam.ry + cam.rh) + 10 + 80 * kb, kb);
         ressources.place(cam.rx, cam.ry, cam.rw, cam.rh, fs, ow);
       }

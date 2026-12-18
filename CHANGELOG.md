@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.82 — 2026-12-18
+
+- Qualité visuelle : Maximale ou Économique, sans sous-titre (C126). Boutique fermée, « à venir » (C127).
+- Cloche des notifications au même cadre que l'objectif (C128) ; première astuce : la cloche et son fil (C129).
+- « vos éclaireurs l'explorent en quelques jours » (C131). Paramètres : nouvelle manette (C132), boutons d'Affichage tous de la même taille (C133).
+
 ## 0.0.81 — 2026-12-18
 
 - Musique (C125) : le premier morceau démarre sur le menu principal, dès le premier toucher, et continue sans coupure quand la partie se lance ; sur le menu, la pleine lune ne la coupe pas.

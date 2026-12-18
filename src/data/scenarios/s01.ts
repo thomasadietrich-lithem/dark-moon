@@ -255,7 +255,7 @@ export const S01: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : explorer",
-     "texte": "Touchez une case voisine de la citadelle : vos éclaireurs y lèvent la brume en quelques jours."
+     "texte": "Touchez une case voisine de la citadelle : vos éclaireurs l'explorent en quelques jours."
     }
    ]
   },

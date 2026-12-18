@@ -713,7 +713,7 @@ export const EN: Record<string, string> = {
   "Dans le coffre d'Aymeric, un carnet de sa main. Les dernières pages ne contiennent que des dates, et un nom : Malbuisson.": "In Aymeric's chest, a notebook in his hand. The last pages hold only dates, and a name: Malbuisson.",
   "Payer une lampe au temple pour Aymeric": "Pay for a lamp at the temple for Aymeric",
   "Nouveau : explorer": "New: exploring",
-  "Touchez une case voisine de la citadelle : vos éclaireurs y lèvent la brume en quelques jours.": "Tap a tile next to the citadel: your scouts lift the mist there in a few days.",
+  "Touchez une case voisine de la citadelle : vos éclaireurs l'explorent en quelques jours.": "Tap a tile next to the citadel: your scouts explore it in a few days.",
   "Nouveau : revendiquer": "New: claiming",
   "Une case explorée qui touche vos terres se prend contre de l'or. Vous y bâtissez ensuite le bâtiment de sa ressource.": "An explored tile touching your lands is taken for gold. You then build its resource building there.",
   "Nouveau : réserves et consommation": "New: stores and upkeep",
@@ -850,4 +850,7 @@ export const EN: Record<string, string> = {
   "{n} régions requises": "{n} regions required",
   "Recherche lancée : {n}.": "Research started: {n}.",
   "Tournez votre appareil : le jeu se joue en paysage.": "Turn your device: the game is played in landscape.",
+  "Économique": "Economy",
+  "à venir": "coming soon",
+  "Touchez la cloche en bas à gauche : vos astuces, objectifs et alertes y restent à relire.": "Tap the bell at the bottom left: your tips, objectives and alerts stay there to reread.",
 };

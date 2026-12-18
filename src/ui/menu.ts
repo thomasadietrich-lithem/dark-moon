@@ -83,7 +83,7 @@ const I: Record<string, string> = {
   note: sv('<path d="M9 17V5l11-2v12"/><circle cx="6.5" cy="17.5" r="2.5" fill="currentColor"/><circle cx="17.5" cy="15.5" r="2.5" fill="currentColor"/>'),
   cloche: sv('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" fill="currentColor" fill-opacity=".2"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'),
   oeil: sv('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
-  manette: sv('<path d="M7 7h10a5 5 0 0 1 4.8 6.4l-1 3.6a2.5 2.5 0 0 1-4.3.9L14.5 16h-5l-2 1.9a2.5 2.5 0 0 1-4.3-.9l-1-3.6A5 5 0 0 1 7 7z" fill="currentColor" fill-opacity=".15"/><path d="M8 10v4M6 12h4"/><circle cx="15.5" cy="11" r=".9" fill="currentColor"/><circle cx="17.5" cy="13" r=".9" fill="currentColor"/>'),
+  manette: sv('<path d="M8.2 7.5h7.6c2.6 0 4.6 1.9 5 4.4l.8 4.6c.3 1.8-1 3.3-2.7 3.3-.9 0-1.7-.4-2.2-1.1L15.4 17H8.6l-1.3 1.7c-.5.7-1.3 1.1-2.2 1.1-1.7 0-3-1.5-2.7-3.3l.8-4.6c.4-2.5 2.4-4.4 5-4.4z" fill="currentColor" fill-opacity=".18"/><path d="M7.5 10.6v3.4M5.8 12.3h3.4" stroke-linecap="round"/><circle cx="15.6" cy="11.2" r="1" fill="currentColor" stroke="none"/><circle cx="17.6" cy="13.2" r="1" fill="currentColor" stroke="none"/><path d="M10.8 9.6h2.4" stroke-linecap="round" opacity=".6"/>'),
   crane: sv('<path d="M12 3a7.5 7.5 0 0 0-7.5 7.5c0 2.5 1.2 4.2 3 5.3V19h9v-3.2c1.8-1.1 3-2.8 3-5.3A7.5 7.5 0 0 0 12 3z" fill="currentColor" fill-opacity=".35"/><circle cx="9" cy="11" r="1.8" fill="#0e0c18"/><circle cx="15" cy="11" r="1.8" fill="#0e0c18"/>'),
   gens: sv('<circle cx="8" cy="7" r="3"/><circle cx="16.5" cy="8" r="2.5"/><path d="M2.5 20c0-4 2.5-6.5 5.5-6.5s5.5 2.5 5.5 6.5M14 14c3.5-.5 7 1.5 7 6"/>'),
   etoile: sv('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="currentColor" fill-opacity=".2"/>'),
@@ -147,6 +147,7 @@ const CSS = `
 .m5 .pied .num{width:30px;height:30px}.m5 .pied .num svg{width:18px;height:18px}
 .m5 .mis.boutique{border-color:rgba(226,190,120,.8);background:linear-gradient(100deg,rgba(120,40,34,.85),rgba(84,70,78,.95) 55%);position:relative;overflow:hidden}
 .m5 .mis.boutique .num{color:#ffd678;border-color:rgba(255,214,120,.7);background:rgba(40,20,20,.4)}
+.m5 .mis.boutique.ferme{opacity:.7;cursor:default;filter:saturate(.5)}
 .m5 .mis.boutique:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,230,170,.18) 45%,transparent 60%);pointer-events:none}
 .m5 .ruban{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#2a2620;background:linear-gradient(180deg,#f3dc9a,#d9b45a);padding:3px 9px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .m5 .ver{position:absolute;right:12px;bottom:8px;font-size:10px;opacity:.4}
@@ -188,7 +189,8 @@ const CSS = `
 .m5 .cur .rail{position:absolute;left:0;right:0;top:50%;margin-top:-5px;height:10px;border-radius:5px;background:rgba(14,12,20,.55);box-shadow:inset 0 1px 3px rgba(0,0,0,.6);border:1px solid rgba(232,220,196,.12)}
 .m5 .cur .rempli{position:absolute;left:0;top:50%;margin-top:-5px;height:10px;border-radius:5px;background:linear-gradient(180deg,#f1e2b6,#c9ad6e);box-shadow:0 0 6px rgba(240,215,150,.25)}
 .m5 .cur .bt{position:absolute;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff6de,#d8c79f 70%);border:1.5px solid #8c7a55;box-shadow:0 2px 4px rgba(0,0,0,.55);transform:translateX(-50%)}
-.m5 .choix{display:flex;gap:6px;flex:1}
+.m5 .choix{display:flex;gap:6px;flex:0 0 300px}
+.m5 .choix .ch{flex:1 1 0;min-width:0;height:38px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 .m5 .ch{flex:1;text-align:center;padding:6px 8px;font-size:14px;border:1px solid rgba(225,210,175,.3);border-radius:8px;color:#f2ecdc;background:linear-gradient(180deg,rgba(92,89,103,.95),rgba(74,71,85,.95))}
 .m5 .ch.on{background:linear-gradient(180deg,#efe3c4,#d8c79f);color:#2a2620;border-color:#8c7a55}
 .m5 .ch small{display:block;font-size:10px;opacity:.6}
@@ -417,7 +419,7 @@ export class Menu {
 <div class="droite">
  ${mis(I.lune, "Continuer", sous, "continuer", "prim")}
  ${mis(I.tour, "Nouvelle partie", t("Campagne ou partie libre"), "jouer")}
- <button class="mis boutique" data-a="boutique"><div class="num">${I.diamant}</div><div class="txt"><b>${t("Boutique")}</b></div><div class="chev">›</div></button>
+ <button class="mis boutique ferme" disabled><div class="num">${I.diamant}</div><div class="txt"><b>${t("Boutique")}</b></div><i class="soon">${t("à venir")}</i></button>
  <div class="deux">${mis(I.livre, "Encyclopédie", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}${mis(I.coupe, "Succès", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}</div>
  <div class="pied"><button class="mis" data-a="prm"><div class="num">${I.roue}</div>${t("Paramètres")}</button><button class="mis" data-a="savoir"><div class="num">${I.info}</div>${t("En savoir plus")}</button></div>
 </div><div class="ver">${t("version")} ${esc(__VERSION__)}</div>`;
@@ -503,7 +505,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
         const grand = PREFS.lire("texte", 1) > 1;
         c = `<h3>${t("Affichage")}</h3>
 <div class="ligne"><div class="nom">${t("Météo")}<small>${t("pluie, neige, brume")}</small></div>${choix("meteo", [["1", "Oui", this.map.options.meteo], ["0", "Non", !this.map.options.meteo]])}</div>
-<div class="ligne"><div class="nom">${t("Qualité visuelle")}</div>${choix("econome", [["0", "Maximale", !eco, "par défaut"], ["1", "Économe", eco, "téléphones faibles"]])}</div>
+<div class="ligne"><div class="nom">${t("Qualité visuelle")}</div>${choix("econome", [["0", "Maximale", !eco], ["1", "Économique", eco]])}</div>
 <div class="ligne"><div class="nom">${t("Taille du texte")}</div>${choix("texte", [["1", "Normale", !grand], ["1.15", "Grande", grand]])}</div>`;
       } else
         c = `<h3>${t("Jeu")}</h3>
