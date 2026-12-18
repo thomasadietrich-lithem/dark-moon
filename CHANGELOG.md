@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.89 (2026-12-18)
+- C147 : ce qui est mangé et brûlé chaque mois s'anime comme une dépense douce, plus comme une perte rouge.
+- C148 : atelier retiré de la démo (il revient avec npm run build:atelier).
+- Icône de l'appli installable : D1 (pleine lune et couronne noire), validée par Thomas.
+
 ## 0.0.88 (2026-12-18)
 - C145 : menus sans flou d'arrière-plan (voile sombre fixe), et la carte se fige sous tous les menus (pause et paramètres compris) : plus de clignotement.
 - C146 : une astuce n'apparaît jamais pendant l'annonce d'un objectif ; elle attend 1,5 s après qu'il s'est posé en bas à gauche.

@@ -252,6 +252,8 @@ export class Jeu {
       this.stocks[k] = Math.min(this.capacite(k), dispo - conso[k] + manque);
       mois[k] = { stock: this.stocks[k], prod: prod[k], conso: conso[k], manque };
     }
+    // C147 (Thomas, 2026-12-18) : ce qui est mangé, brûlé ou payé chaque mois est une dépense (animation douce), pas une perte
+    Jeu.quandDepense?.(Object.fromEntries(STOCKS.filter((k) => k !== "population").map((k) => [k, Math.max(0, conso[k] - mois[k].manque)])) as Prix);
     // consommation du mois, par poste
     const ent = this.entretien();
     if (conso.nourriture) this.noter("Repas des habitants", { nourriture: Math.max(0, conso.nourriture - (ent.nourriture ?? 0) - mois.nourriture.manque) });

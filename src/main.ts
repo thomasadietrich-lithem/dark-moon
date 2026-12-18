@@ -54,6 +54,7 @@ import { MW, MH } from "./ui/camera";
 
 declare const __STUDIO__: string;
 declare const __PUBLIC__: boolean;
+declare const __ATELIER__: boolean;
 
 const canvas = document.getElementById("screen") as HTMLCanvasElement;
 const ctx = canvas.getContext("2d")!;
@@ -2297,7 +2298,7 @@ function startMap(): void {
     if (sur) menaces.push(tr("Bandes ennemies sur vos terres : {n}.").replace("{n}", String(sur)));
     return { menaces, causes: jeu.causesPeur() };
   };
-  if (!__PUBLIC__) atelier = new Atelier(map, cam, horloge, () => jeu, (svg) => bandeau?.choisirPeur(svg));
+  if (__ATELIER__) atelier = new Atelier(map, cam, horloge, () => jeu, (svg) => bandeau?.choisirPeur(svg));
   menu.ouvrir();
 }
 

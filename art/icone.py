@@ -1,4 +1,5 @@
 """Icône provisoire de l'appli installable Dark Moon : une lune noire cernée d'un fin croissant pâle, sur la nuit.
+# REMPLACÉE (2026-12-18) : l'icône d'appli vient désormais de art/icone_D1/ (icône D1 validée par Thomas, fil IDENTITÉ DE MARQUE).
 Sortie : pwa/icone_192.png, pwa/icone_512.png (et icone_maskable_512.png, marge de sécurité Android).
 Lancer depuis la racine du dépôt : python3 art/icone.py"""
 from PIL import Image, ImageDraw, ImageFilter

@@ -17,6 +17,8 @@ if (process.argv.includes("--tests")) {
     define: {
       __STUDIO__: JSON.stringify(studio),
       __PUBLIC__: process.argv.includes("--public") ? "true" : "false",
+      // atelier retiré de la démo (Thomas, 2026-12-18, C148) : seulement avec --atelier
+      __ATELIER__: process.argv.includes("--atelier") && !process.argv.includes("--public") ? "true" : "false",
       __VERSION__: JSON.stringify(JSON.parse(readFileSync("package.json", "utf8")).version),
       // Calques de la carte (art/carte_v15.py) : un sol par saison, eau, glace, régions, nuages, fiches des régions.
       __SOLS__: JSON.stringify(Object.fromEntries(["printemps", "ete", "automne", "hiver"].map((k) => [k, uri(`art/export/carte_sol_${k}.webp`, "image/webp")]))),

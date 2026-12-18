@@ -1,10 +1,11 @@
 {
   "name": "dark-moon",
-  "version": "0.0.88",
+  "version": "0.0.89",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:atelier": "node scripts/build.mjs --atelier",
     "test": "tsc --noEmit && node scripts/i18n-check.cjs && node scripts/build.mjs --tests && node --test dist/tests.cjs"
   },
   "devDependencies": {
