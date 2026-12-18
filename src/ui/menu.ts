@@ -194,7 +194,9 @@ const CSS = `
 .m5 .vol .pm{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid rgba(232,220,196,.45);background:rgba(20,18,26,.3);color:#efe3c4;font:20px/26px Georgia,serif;text-align:center;cursor:pointer;padding:0}
 .m5 .vol .pm:active{background:rgba(232,220,196,.2)}
 .m5 .vol.off .cur,.m5 .vol.off .pm{opacity:.35;pointer-events:none}
-.m5 .cur{flex:1;height:34px;position:relative;cursor:pointer;touch-action:none}
+.m5 .cur{flex:1;height:34px;position:relative;cursor:pointer;touch-action:none;display:flex;align-items:center;gap:4px}
+.m5 .cur i{flex:1;height:12px;background:#cdbf9e;border-radius:3px;transition:background .15s}
+.m5 .cur i.o{background:#cdbf9e33}
 .m5 .cran{position:absolute;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;background:rgba(232,220,196,.45);border-radius:50%}
 .m5 .cur .rail{position:absolute;left:0;right:0;top:50%;margin-top:-5px;height:10px;border-radius:5px;background:rgba(14,12,20,.55);box-shadow:inset 0 1px 3px rgba(0,0,0,.6);border:1px solid rgba(232,220,196,.12)}
 .m5 .cur .rempli{position:absolute;left:0;top:50%;margin-top:-5px;height:10px;border-radius:5px;background:linear-gradient(180deg,#f1e2b6,#c9ad6e);box-shadow:0 0 6px rgba(240,215,150,.25)}
@@ -509,10 +511,11 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
         `<div class="choix">${opts.map(([v, lib, on, s]) => `<button class="ch${on ? " on" : ""}" data-ch="${cle}" data-v="${v}">${t(lib)}${s ? `<small>${t(s)}</small>` : ""}</button>`).join("")}</div>`;
       const cur = (cle: string, nom: string, ic: string) => {
         const pos = PREFS.lire<number>(cle, cle === "son_musique" ? 3 : 10) * 10;
+        // C162 (Thomas, 2026-12-18) : curseur à « petits picots », 10 crans pleins jusqu'au niveau
         let c = "";
-        for (let i = 1; i < 10; i++) c += `<div class="cran" style="left:${i * 10}%"></div>`;
+        for (let i = 1; i <= 10; i++) c += `<i${i * 10 > pos ? ' class="o"' : ""}></i>`;
         const on = PREFS.lire<boolean>(cle + "_on", true);
-        return `<div class="ligne"><div class="nom ic">${ic}${t(nom)}</div><div class="vol${on ? "" : " off"}" data-vol="${cle}"><button class="cb${on ? " on" : ""}" data-cb="${cle}" aria-label="${t("Activer")}">${on ? "✓" : ""}</button><button class="pm" data-pm="-1">−</button><div class="cur" data-cur="${cle}"><div class="rail"></div><div class="rempli" style="width:${pos}%"></div>${c}<div class="bt" style="left:${pos}%"></div></div><button class="pm" data-pm="1">+</button></div></div>`;
+        return `<div class="ligne"><div class="nom ic">${ic}${t(nom)}</div><div class="vol${on ? "" : " off"}" data-vol="${cle}"><button class="cb${on ? " on" : ""}" data-cb="${cle}" aria-label="${t("Activer")}">${on ? "✓" : ""}</button><button class="pm" data-pm="-1">−</button><div class="cur" data-cur="${cle}">${c}</div><button class="pm" data-pm="1">+</button></div></div>`;
       };
       let c = "";
       if (this.ongletPrm === 0)
@@ -680,12 +683,11 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
           n = Math.max(0, Math.min(10, n));
           PREFS.ecrire(c.dataset.cur!, n);
           this.actions.volumes?.();
-          (c.querySelector(".rempli") as HTMLElement).style.width = `${n * 10}%`;
-          (c.querySelector(".bt") as HTMLElement).style.left = `${n * 10}%`;
+          c.querySelectorAll("i").forEach((x, k) => x.classList.toggle("o", k + 1 > n));
         };
         const poser = (ev: PointerEvent) => {
           const r = c.getBoundingClientRect();
-          regler(Math.round(((ev.clientX - r.left) / r.width) * 10));
+          regler(Math.ceil(((ev.clientX - r.left) / r.width) * 10));
         };
         // C115 : − et + d'un cran, case pour couper ou rallumer
         const v = c.parentElement!;

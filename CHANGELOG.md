@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.101 (2026-12-18)
+- C162 : volumes en « petits picots » (10 crans), avec −, + et case marche/arrêt qui garde le niveau ; pictos haut-parleur, double croche, cloche.
+
 ## 0.0.100 (2026-12-18)
 - C159 : écran Nouvelle partie, la tuile Partie libre est grisée (« Bientôt »).
 - C161 : retour harmonisé : bouton rond en haut à gauche sur les écrans plein écran (Nouvelle partie, Boutique, Campagne), « ‹ Retour » en bas à gauche dans les cadres, croix dans les Paramètres.
