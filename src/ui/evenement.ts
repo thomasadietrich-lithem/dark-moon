@@ -247,7 +247,7 @@ export class FenetreEvenement {
         if (mode === "B") {
           // look du repère refait (Thomas, 2026-12-18 10 h 10 : « l'esthétique du sceau de cire n'est pas bonne ») :
           // trois propositions, réglage dm_sceau (1 onglet à l'encre, 2 signet, 3 tuile encrée)
-          const v = localStorage.getItem("dm_sceau") ?? "1";
+          const v = localStorage.getItem("dm_sceau") ?? "3"; // tuile encrée choisie par Thomas (2026-12-18 12 h 33)
           b.classList.add(`marque${v}`);
           const sc = document.createElement("span");
           sc.className = `sceau v${v}`;
