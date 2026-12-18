@@ -22,6 +22,7 @@ import { Horloge, poids, nuitDeLune, estLuneDeSang, moisDu, MOIS, REGLAGES, sais
 import { Ambiance } from "./render/nuit";
 import { Bandeau } from "./ui/bandeau";
 import { ArbreTechno } from "./ui/arbre";
+import { Son } from "./audio/son";
 import { Menu, PREFS } from "./ui/menu";
 import { MenuCirculaire, type Choix } from "./ui/radial";
 import { WidgetFactions } from "./ui/factions";
@@ -73,6 +74,25 @@ let bandeau: Bandeau | null = null;
 let arbre: ArbreTechno | null = null;
 let menu: Menu | null = null;
 let jeu = new Jeu();
+// sons (paquet SONS & MUSIQUE v1, Thomas 2026-12-18) : servis à côté de la page, chargés au premier toucher
+const son = new Son();
+{
+  // or dépensé : toute dépense voulue (payer) fait sonner la bourse
+  const payer = Jeu.prototype.payer;
+  Jeu.prototype.payer = function (this: Jeu, p, poste) {
+    const ok = payer.call(this, p, poste);
+    if (ok && (p.or ?? 0) > 0) son.jouer("or_depense", 0.8);
+    return ok;
+  };
+}
+// tout bouton : un clic ; une croix de fermeture : le son de fermeture
+window.addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement | null)?.closest?.("button");
+  if (!b) return;
+  const fermer = b.classList.contains("x") || b.classList.contains("dos") || b.dataset.a === "retour" || b.textContent?.trim() === "×";
+  son.jouer(fermer ? "ui_fermer" : "ui_clic", 0.7);
+}, true);
+let sonEtat = { chantiers: 0, famine: false, palier: 0, influence: "", alerte: "" };
 let radial: MenuCirculaire | null = null;
 let factions: WidgetFactions | null = null;
 let ressources: BarreRessources | null = null;
@@ -102,7 +122,7 @@ let dernierJour = horloge.jour;
 let SC: Scenario = S01;
 chargerObjectifs(SC);
 /** Éléments de l'écran cachés, grisés ou allumés selon la mission (claude/PRISE_EN_MAIN.md). */
-const dev = new Devoilement(() => toast(tr("Bientôt")));
+const dev = new Devoilement(() => { toast(tr("Bientôt")); son.jouer("action_impossible"); });
 let centreAuDepart = false;
 const ambiance = new Ambiance();
 
@@ -487,6 +507,7 @@ function jeuTap(mx: number, my: number): void {
   if (map.hidden.has(id) && !map.explorable(id) && map.hidden.size < map.fiches.length) {
     // on n'explore que depuis une case déjà explorée : le dire, sinon on croit que l'exploration est cassée (Thomas, 2026-12-17)
     toast(tr("Trop loin : explorez d'abord une case voisine."));
+    son.jouer("action_impossible");
     return map.select(null);
   }
   if ((map.hidden.has(id) && !map.explorable(id)) || map.selected === id) return map.select(null);
@@ -520,7 +541,7 @@ function jeuTap(mx: number, my: number): void {
 /** Fin des chantiers : découverte, prise d'une case, bâtiment construit. */
 function finirChantiers(): void {
   // recherches : elles prennent du temps (Thomas, 2026-12-17)
-  if (arbre?.avancer(horloge.jour)) toast(tr("Recherche achevée."));
+  if (arbre?.avancer(horloge.jour)) { toast(tr("Recherche achevée.")); son.jouer("recherche_acquise"); }
   bandeau?.majRecherche(arbre?.progres(horloge.jour) ?? null);
   // tribut des terres : la carte dit au jeu combien de cases sont à vous, et combien portent un bâtiment
   let nPos = 0;
@@ -533,7 +554,8 @@ function finirChantiers(): void {
   jeu.casesPossedees = nPos;
   jeu.casesBaties = nBat;
   for (const c of jeu.avance(horloge.jour)) {
-    if (c.type === "decouverte") map.setHidden(c.tuile, false);
+    if (c.type !== "decouverte" && c.type !== "prise") son.jouer("batiment_termine");
+    if (c.type === "decouverte") { map.setHidden(c.tuile, false); son.jouer("case_exploree"); }
     else if (c.type === "prise") map.setStatut(c.tuile, "possede");
     else if (c.type === "construction" && c.tuile !== map.citadelle) {
       map.batiments.set(c.tuile, { picto: map.fiches[c.tuile].ressource ?? "maison", niveau: c.niveau ?? 1 });
@@ -600,6 +622,14 @@ function draw(): void {
   const dt = t - lastT;
   lastT = t;
   suivrePerf(dt);
+  son.maj({
+    nuit: map.nuit > 0.5 ? 0 : map.nuit > 0.15 ? 1 : 0,
+    pleineLune: map.nuit > 0.5, sang: map.sang && map.nuit > 0.5,
+    peur: dev.actif("peur") ? jeu.peur : 0,
+    combat: phase === "carte" && (map.combatsVisibles?.length ?? 0) > 0,
+    marche: phase === "carte" && jeu.escouades.some((e) => e.vers !== undefined),
+    actif: phase === "carte" && !menu?.ouvert && !horloge.enPause,
+  });
   // prix et boutons des menus ouverts : suivent les réserves (Thomas, 2026-12-17)
   if (t - dernierPrix > 0.25) {
     dernierPrix = t;
@@ -621,7 +651,8 @@ function draw(): void {
     // fin des 3 années : la démo repart sur une nouvelle partie
     if (horloge.jour < dernierJour - 1) nouvellePartie();
     // jours d'hiver vécus (objectif « Passer l'hiver sans famine », mission 2)
-    if (horloge.jour > dernierJour && saisonDu(horloge.jour) === "hiver") jeu.joursHiver = (jeu.joursHiver ?? 0) + (horloge.jour - dernierJour);
+    // une famine en hiver remet le compte à zéro (Thomas, 2026-12-18 : l'objectif échoue dès la première famine)
+    if (horloge.jour > dernierJour && saisonDu(horloge.jour) === "hiver") jeu.joursHiver = jeu.famine() ? 0 : (jeu.joursHiver ?? 0) + (horloge.jour - dernierJour);
     dernierJour = horloge.jour;
     finirChantiers();
     if (map.ready && !centreAuDepart) {
@@ -828,6 +859,7 @@ function draw(): void {
         finDePartie = true;
         const suivante = jeu.mode === "campagne" && jeu.mission < MISSIONS.length ? jeu.mission + 1 : 0;
         if (jeu.mode === "campagne") localStorage.setItem("dm_campagne", String(Math.max(Number(localStorage.getItem("dm_campagne") ?? 0), jeu.mission)));
+        son.jouer("victoire");
         const et = etoilesFin(horloge.jour - jeu.debutPartie, jeu.peur);
         const meilleures = (PREFS.lire("etoiles", {}) as Record<string, number>);
         meilleures[SC.id] = Math.max(meilleures[SC.id] ?? 0, et);
@@ -839,6 +871,18 @@ function draw(): void {
       }
       popMax = Math.max(popMax, jeu.stocks.population);
       peurMax = Math.max(peurMax, jeu.peur);
+      // sons des changements d'état : chantier lancé, famine, paliers de Peur, influence
+      {
+        const n = jeu.chantiers.length;
+        if (n > sonEtat.chantiers) son.jouer("chantier_lance");
+        const fam = jeu.famine();
+        if (fam && !sonEtat.famine) son.jouer("alerte");
+        const palier = [50, 70, 90].filter((x) => jeu.peur >= x).length;
+        if (dev.actif("peur") && palier !== sonEtat.palier) son.jouer(palier > sonEtat.palier ? "peur_monte" : "peur_descend");
+        const inf = `${Math.round(jeu.influence.aristocrates)}/${Math.round(jeu.influence.miliciens)}/${Math.round(jeu.influence.clerge)}`;
+        if (sonEtat.influence && inf !== sonEtat.influence && dev.actif("influence")) son.jouer("influence", 0.7);
+        sonEtat = { ...sonEtat, chantiers: n, famine: fam, palier, influence: inf };
+      }
       ressources.maj();
       // morts de faim : animation sur la population
       for (const b of jeu.bilans.splice(0)) ressources.morts(b.morts);
@@ -1243,6 +1287,7 @@ const ALERTE_DUREE = 30;
  * est prise d'office.
  */
 function alerterEvenement(id: string, sur: string): void {
+  son.jouer("alerte");
   if (jeu.evenementsFaits.includes(id) || jeu.alerteEvt) return;
   jeu.alerteEvt = { id, sur, debut: horloge.jour, duree: ALERTE_DUREE };
 }
@@ -2074,6 +2119,7 @@ function startMap(): void {
     texte: (k) => { texteK = k; },
     astuces: (oui) => { astuces.actives = oui; },
     toast,
+    volumes: () => son.reglerVolumes(),
   });
   radial = new MenuCirculaire(() => (jeu.infini ? (Object.fromEntries(STOCKS.map((k) => [k, 9999])) as Record<Stock, number>) : jeu.stocks));
   radial.surFond = (x, y) => {
@@ -2149,6 +2195,7 @@ requestAnimationFrame(draw);
 
 /** Accès pour les navigateurs automatisés (socle §4). */
 (window as unknown as { darkmoon: object }).darkmoon = {
+  son: () => son,
   game: () => game,
   reset: (seed: number) => {
     game = newGame(seed);

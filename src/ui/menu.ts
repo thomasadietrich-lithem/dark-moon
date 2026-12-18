@@ -41,6 +41,8 @@ export interface ActionsMenu {
   /** Bulles d'astuces oui / non. */
   astuces(oui: boolean): void;
   toast(t: string): void;
+  /** Curseurs de Paramètres > Son déplacés : relire les volumes. */
+  volumes?(): void;
 }
 
 /** Réglages gardés entre les parties. */
@@ -476,7 +478,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
       const choix = (cle: string, opts: [string, string, boolean, string?][]) =>
         `<div class="choix">${opts.map(([v, lib, on, s]) => `<button class="ch${on ? " on" : ""}" data-ch="${cle}" data-v="${v}">${t(lib)}${s ? `<small>${t(s)}</small>` : ""}</button>`).join("")}</div>`;
       const cur = (cle: string, nom: string, ic: string) => {
-        const pos = PREFS.lire<number>(cle, 8) * 10;
+        const pos = PREFS.lire<number>(cle, cle === "son_musique" ? 3 : 10) * 10;
         let c = "";
         for (let i = 0; i <= 10; i++) c += `<div class="cran" style="left:calc(${i * 10}% - 1px)"></div>`;
         return `<div class="ligne"><div class="nom ic">${ic}${t(nom)}</div><div class="cur" data-cur="${cle}"><div class="rail"></div><div class="rempli" style="width:${pos}%"></div>${c}<div class="bt" style="left:${pos}%"></div></div></div>`;
@@ -648,6 +650,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
           const r = c.getBoundingClientRect();
           const n = Math.max(0, Math.min(10, Math.round(((ev.clientX - r.left) / r.width) * 10)));
           PREFS.ecrire(c.dataset.cur!, n);
+          this.actions.volumes?.();
           (c.querySelector(".rempli") as HTMLElement).style.width = `${n * 10}%`;
           (c.querySelector(".bt") as HTMLElement).style.left = `${n * 10}%`;
         };

@@ -1,6 +1,6 @@
 // Construit le jeu. Sans option : demo/index.html (un seul fichier). Avec --tests : dist/tests.cjs.
 import { build } from "esbuild";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 if (process.argv.includes("--tests")) {
   await build({ entryPoints: ["tests/sim.test.ts"], bundle: true, platform: "node", format: "cjs", outfile: "dist/tests.cjs", logLevel: "warning" });
@@ -77,6 +77,8 @@ if (process.argv.includes("--tests")) {
   const html = readFileSync("scripts/template.html", "utf8").replace("<!--__PWA__-->", () => pwa).replace("/*__BUNDLE__*/", () => js);
   mkdirSync("demo", { recursive: true });
   writeFileSync("demo/index.html", html);
+  // sons (paquet SONS & MUSIQUE) : servis à côté de la page, dans demo/sons/, chargés au premier toucher
+  if (existsSync("sons")) cpSync("sons", "demo/sons", { recursive: true });
   // version publiée, lue par l'appli installée pour savoir qu'elle doit se recharger
   if (process.argv.includes("--public")) writeFileSync("demo/version.json", JSON.stringify({ version: versionPublique }) + "\n");
   console.log(`demo/index.html : ${(html.length / 1024).toFixed(1)} Ko`);

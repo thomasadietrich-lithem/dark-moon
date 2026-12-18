@@ -29,6 +29,7 @@ jobs:
         run: |
           mkdir -p _site
           cp demo/index.html demo/version.json _site/
+          cp -r demo/sons _site/sons
           cp pwa/* _site/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5

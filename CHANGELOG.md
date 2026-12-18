@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.78 — 2026-12-18
+- Nouveaux menus (C102, maquettes v5 validées par Thomas) : menu principal, nouvelle partie, boutique, carte des missions en île, en savoir plus, pause, paramètres en 3 onglets (Son, Affichage, Jeu), effacement en deux temps, fin de partie avec étoiles et bilan.
+- Sons dans le jeu (C103, paquet SONS & MUSIQUE v1) : effets, ambiances jour / nuit / pleine lune, couche de Peur, boucles combat et marche, musique par moments. Volumes dans Paramètres > Son.
+- Objectif « Passer l'hiver sans famine » : une famine en hiver remet le compte à zéro.
+
 ## 0.0.77 — 2026-12-18
 - Rythme de partie (PR 5) : tribut des terres, trouvailles d'exploration, chantiers 10/20/30/45/60 jours, âges par nombre de cases, escouade payée en hommes et vivres, départ fixe par mission.
 - Prise en main (C101) : Chapitre I, mission 1 « carte et économie » (scénario 1 révision 16) et mission 2 « Le premier hiver ».

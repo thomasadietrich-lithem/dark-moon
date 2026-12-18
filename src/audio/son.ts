@@ -1,0 +1,281 @@
+/**
+ * Sons de Dark Moon (paquet SONS & MUSIQUE v1, recette /mnt/project-files/son/jeu_v1/RECETTE.md, 2026-12-18).
+ * Trois bus : ambiance, effets, musique, sous un compresseur léger. Les fichiers sont servis à côté de la page
+ * (sons/<nom>.mp3) et chargés après le premier toucher, pour ne pas alourdir la page.
+ * Réglages : son_general, son_musique, son_bruitages (0 à 10, Paramètres > Son) ; l'ambiance suit les bruitages.
+ */
+
+export type Effet =
+  | "ui_clic" | "ui_ouvrir" | "ui_fermer" | "or_depense" | "chantier_lance" | "batiment_termine" | "recherche_acquise"
+  | "case_exploree" | "action_impossible" | "alerte" | "peur_monte" | "peur_descend" | "influence" | "victoire" | "evt_pleine_lune";
+
+type Ciel = "jour" | "nuit" | "lune";
+
+const BOUCLES = ["amb_vent", "amb_grillons", "amb_lune", "peur_bourdon", "peur_coeur", "peur_foule", "boucle_combat", "boucle_marche"];
+const PONCTUELS = ["ev_oiseau1", "ev_oiseau2", "ev_oiseau_nuit"];
+const MUSIQUES = ["musique_1", "musique_2"];
+const EFFETS: Effet[] = ["ui_clic", "ui_ouvrir", "ui_fermer", "or_depense", "chantier_lance", "batiment_termine", "recherche_acquise", "case_exploree", "action_impossible", "alerte", "peur_monte", "peur_descend", "influence", "victoire", "evt_pleine_lune"];
+
+/** Hasard propre au son (affichage seulement, jamais la logique du jeu). */
+let graine = 0x2f6b1d;
+function alea(): number {
+  graine = (graine * 1664525 + 1013904223) >>> 0;
+  return graine / 4294967296;
+}
+const entre = (a: number, b: number) => a + alea() * (b - a);
+
+function lireReglage(cle: string, def: number): number {
+  try {
+    const v = localStorage.getItem("dm_" + cle);
+    return v === null ? def : Math.max(0, Math.min(10, Number(JSON.parse(v))));
+  } catch {
+    return def;
+  }
+}
+
+interface Boucle { src: AudioBufferSourceNode; g: GainNode }
+
+export class Son {
+  private ac: AudioContext | null = null;
+  private maitre!: GainNode;
+  private amb!: GainNode;
+  private sfx!: GainNode;
+  private mus!: GainNode;
+  private tampons = new Map<string, AudioBuffer>();
+  private boucles = new Map<string, Boucle>();
+  private ciel: Ciel | null = null;
+  private prochainCri = 0;
+  private combat = false;
+  private marche = false;
+  private tension = false;
+  // musique par moments : un morceau, un silence de 60 à 180 s, le suivant
+  private morceau: { nom: string; src: AudioBufferSourceNode; g: GainNode; debut: number; offset: number; fondu: number; tensionDepuis: number } | null = null;
+  private suspendu: { nom: string; pos: number } | null = null;
+  private prochainMorceau = 20;
+  private indexMorceau = 0;
+  private dernierEffet = new Map<string, number>();
+
+  constructor(private base = "sons/") {
+    const demarrer = () => {
+      this.demarrer();
+      window.removeEventListener("pointerdown", demarrer, true);
+      window.removeEventListener("keydown", demarrer, true);
+    };
+    window.addEventListener("pointerdown", demarrer, true);
+    window.addEventListener("keydown", demarrer, true);
+    document.addEventListener("visibilitychange", () => {
+      if (!this.ac) return;
+      if (document.hidden) void this.ac.suspend();
+      else void this.ac.resume();
+    });
+  }
+
+  private demarrer(): void {
+    if (this.ac) return;
+    const C = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!C) return;
+    const ac = new C();
+    this.ac = ac;
+    const comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -10;
+    comp.ratio.value = 3;
+    comp.connect(ac.destination);
+    this.maitre = ac.createGain();
+    this.maitre.connect(comp);
+    this.amb = ac.createGain();
+    this.sfx = ac.createGain();
+    this.mus = ac.createGain();
+    for (const b of [this.amb, this.sfx, this.mus]) b.connect(this.maitre);
+    this.reglerVolumes();
+    // effets d'abord (courts), puis ambiances, puis musique
+    void this.charger([...EFFETS, ...PONCTUELS]).then(() => this.charger(BOUCLES)).then(() => this.charger(MUSIQUES));
+  }
+
+  private async charger(noms: string[]): Promise<void> {
+    const ac = this.ac;
+    if (!ac) return;
+    await Promise.all(
+      noms.map(async (n) => {
+        if (this.tampons.has(n)) return;
+        try {
+          const r = await fetch(this.base + n + ".mp3");
+          if (!r.ok) return;
+          const buf = await ac.decodeAudioData(await r.arrayBuffer());
+          this.tampons.set(n, buf);
+        } catch {
+          /* son absent : le jeu continue en silence */
+        }
+      }),
+    );
+  }
+
+  /** Relit les curseurs de Paramètres > Son (0 à 10). Ambiance 70 %, effets 80 %, musique 30 % au cran 10 / 10 / 3. */
+  reglerVolumes(): void {
+    if (!this.ac) return;
+    const t = this.ac.currentTime;
+    const gen = lireReglage("son_general", 10) / 10;
+    const bru = lireReglage("son_bruitages", 10) / 10;
+    const mus = lireReglage("son_musique", 3) / 10;
+    this.maitre.gain.setTargetAtTime(gen, t, 0.1);
+    this.amb.gain.setTargetAtTime(0.7 * bru, t, 0.1);
+    this.sfx.gain.setTargetAtTime(0.8 * bru, t, 0.1);
+    this.mus.gain.setTargetAtTime(mus, t, 0.1);
+  }
+
+  /** Un effet d'un coup. Le même effet n'est pas rejoué plus de deux fois par seconde. */
+  jouer(n: Effet, gain = 1): void {
+    const ac = this.ac;
+    const b = this.tampons.get(n);
+    if (!ac || !b) return;
+    const t = ac.currentTime;
+    if (t - (this.dernierEffet.get(n) ?? -1) < 0.45) return;
+    this.dernierEffet.set(n, t);
+    this.unCoup(b, this.sfx, gain);
+  }
+
+  private unCoup(b: AudioBuffer, bus: GainNode, gain: number, pan = 0): void {
+    const ac = this.ac!;
+    const s = ac.createBufferSource();
+    s.buffer = b;
+    const g = ac.createGain();
+    g.gain.value = gain;
+    s.connect(g);
+    if (pan && ac.createStereoPanner) {
+      const p = ac.createStereoPanner();
+      p.pan.value = pan;
+      g.connect(p);
+      p.connect(bus);
+    } else g.connect(bus);
+    s.start();
+  }
+
+  /** Boucle de fond : se crée au premier besoin, puis on ne fait que régler son gain (fondu). */
+  private boucle(n: string, cible: number, tau: number, bus = this.amb): Boucle | null {
+    const ac = this.ac;
+    if (!ac) return null;
+    let l = this.boucles.get(n);
+    if (!l) {
+      if (cible <= 0.001) return null;
+      const b = this.tampons.get(n);
+      if (!b) return null;
+      const src = ac.createBufferSource();
+      src.buffer = b;
+      src.loop = true;
+      src.loopStart = 0.06;
+      src.loopEnd = b.duration - 0.06;
+      const g = ac.createGain();
+      g.gain.value = 0;
+      src.connect(g);
+      g.connect(bus);
+      src.start(0, alea() * Math.max(0, b.duration - 1));
+      l = { src, g };
+      this.boucles.set(n, l);
+    }
+    l.g.gain.setTargetAtTime(cible, ac.currentTime, tau);
+    return l;
+  }
+
+  /**
+   * À chaque image : ciel (jour, nuit, pleine lune ou lune de sang), Peur 0 à 100, combat à l'écran, escouade en marche.
+   * `calme` : faux quand le jeu est en pause ou qu'un menu couvre la carte (l'ambiance baisse, la musique continue).
+   */
+  maj(o: { nuit: number; pleineLune: boolean; sang: boolean; peur: number; combat: boolean; marche: boolean; actif: boolean }): void {
+    const ac = this.ac;
+    if (!ac) return;
+    const t = ac.currentTime;
+    const ciel: Ciel = o.pleineLune || o.sang ? "lune" : o.nuit > 0.5 ? "nuit" : "jour";
+    const k = o.actif ? 1 : 0.35;
+    if (ciel !== this.ciel) {
+      this.ciel = ciel;
+      this.prochainCri = t + entre(4, 10);
+      if (ciel === "lune") this.jouer("evt_pleine_lune", 0.5);
+    }
+    // ambiances (fondu 2 à 3 s)
+    const vent = (ciel === "jour" ? 0.5 : ciel === "nuit" ? 0.5 : 0.6) * k;
+    this.boucle("amb_vent", vent, 1);
+    this.boucle("amb_grillons", (ciel === "nuit" ? 1.8 : 0) * k, 1);
+    this.boucle("amb_lune", (ciel === "lune" ? 1 : 0) * k, 1);
+    if (o.actif && t >= this.prochainCri) {
+      if (ciel === "jour") {
+        const b = this.tampons.get(alea() < 0.5 ? "ev_oiseau1" : "ev_oiseau2");
+        if (b) this.unCoup(b, this.amb, 0.15, entre(-0.6, 0.6));
+        this.prochainCri = t + entre(25, 45);
+      } else if (ciel === "nuit") {
+        const b = this.tampons.get("ev_oiseau_nuit");
+        if (b) this.unCoup(b, this.amb, 0.35, entre(-0.6, 0.6));
+        this.prochainCri = t + entre(10, 22);
+      } else {
+        const b = this.tampons.get("evt_pleine_lune");
+        if (b) this.unCoup(b, this.amb, 0.5, entre(-0.6, 0.6));
+        this.prochainCri = t + entre(14, 28);
+      }
+    }
+    // couche de Peur
+    const v = Math.max(0, Math.min(100, o.peur));
+    this.boucle("peur_bourdon", Math.pow(Math.max(0, v - 15) / 85, 1.4) * 0.8 * k, 0.5);
+    const coeur = this.boucle("peur_coeur", (v < 30 ? 0 : 0.5 + ((v - 30) / 70) * 0.5) * k, 0.3);
+    if (coeur) coeur.src.playbackRate.setTargetAtTime(0.9 + (v / 100) * 0.75, t, 0.5);
+    this.boucle("peur_foule", (v < 70 ? 0 : ((v - 70) / 30) * 0.7) * k, 0.6);
+    // combat et marche (bus effets)
+    if (o.combat !== this.combat) this.combat = o.combat;
+    this.boucle("boucle_combat", o.combat && o.actif ? 0.9 : 0, o.combat ? 0.33 : 0.66, this.sfx);
+    if (o.marche !== this.marche) this.marche = o.marche;
+    this.boucle("boucle_marche", o.marche && o.actif ? 0.25 : 0, 0.5, this.sfx);
+    // musique par moments
+    this.tension = ciel === "lune" || v >= 70 || o.combat;
+    this.musique(t);
+  }
+
+  private musique(t: number): void {
+    const m = this.morceau;
+    if (m) {
+      if (this.tension) {
+        // tension : la musique se retire en fondu (4 s) et se met en pause
+        m.g.gain.setTargetAtTime(0, t, 1.3);
+        if (t - m.tensionDepuis > 4.5 || m.g.gain.value < 0.01) {
+          this.suspendu = { nom: m.nom, pos: m.offset + (t - m.debut) };
+          m.src.onended = null;
+          m.src.stop();
+          this.morceau = null;
+        }
+      } else {
+        m.tensionDepuis = t;
+        m.g.gain.setTargetAtTime(1, t, m.fondu);
+      }
+      return;
+    }
+    if (this.tension) return;
+    if (this.suspendu) {
+      const s = this.suspendu;
+      this.suspendu = null;
+      this.lancerMorceau(s.nom, s.pos, 1.6, t);
+      return;
+    }
+    if (t < this.prochainMorceau) return;
+    const nom = MUSIQUES[this.indexMorceau % MUSIQUES.length];
+    if (!this.tampons.has(nom)) return;
+    this.indexMorceau++;
+    this.lancerMorceau(nom, 0, 1, t);
+  }
+
+  private lancerMorceau(nom: string, offset: number, fondu: number, t: number): void {
+    const ac = this.ac!;
+    const b = this.tampons.get(nom);
+    if (!b) return;
+    const src = ac.createBufferSource();
+    src.buffer = b;
+    const g = ac.createGain();
+    g.gain.value = 0;
+    src.connect(g);
+    g.connect(this.mus);
+    src.start(0, Math.min(offset, b.duration - 0.1));
+    const m = { nom, src, g, debut: t, offset, fondu, tensionDepuis: t };
+    this.morceau = m;
+    src.onended = () => {
+      if (this.morceau === m) {
+        this.morceau = null;
+        this.prochainMorceau = (this.ac?.currentTime ?? 0) + entre(60, 180);
+      }
+    };
+  }
+}
