@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.95 (2026-12-18)
+- Scénario 1 rév. 23 : l'objectif 4 (réserves) ne montre plus la citadelle, seulement les réserves de nourriture et de bois.
+
 ## 0.0.94 (2026-12-18)
 - C156 : gains de fin de mois espacés (0,55 s entre deux cases) ; consommation de la citadelle après les gains, 2,2 s entre deux pictos.
 

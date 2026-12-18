@@ -42,7 +42,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 22,
+ "revision": 23,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -287,8 +287,7 @@ export const S01: Scenario = {
    },
    "cibles": [
     "res_nou",
-    "res_bois",
-    "citadelle"
+    "res_bois"
    ],
    "astuces": [
     {
@@ -438,8 +437,7 @@ export const S01: Scenario = {
   ],
   "stock30": [
    "res_nou",
-   "res_bois",
-   "citadelle"
+   "res_bois"
   ],
   "maisons2": [
    "citadelle",
