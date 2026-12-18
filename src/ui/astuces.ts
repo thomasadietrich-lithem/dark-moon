@@ -17,6 +17,8 @@ export interface Astuce {
 const DUREE = 14;
 
 export class Astuces {
+  /** Chaque astuce montrée part aussi dans le fil d'actualité. */
+  quandMontre: ((titre: string, texte: string) => void) | null = null;
   /** Bulles d'astuces ordinaires (réglage Jeu > Astuces) ; les « Nouveau » restent. */
   actives = true;
   private root = document.createElement("div");
@@ -91,7 +93,7 @@ export class Astuces {
     }
   }
 
-  maj(dt: number, bloque: boolean): void {
+  maj(dt: number, bloque: boolean, pause = false): void {
     this.temps += dt;
     // astuce de notion : reste jusqu'à ce qu'on la ferme ; cachée le temps d'une fenêtre
     if (!this.notion && this.notions.length && !bloque) {
@@ -99,6 +101,7 @@ export class Astuces {
       this.notion = this.notions.shift()!;
       this.etiquette.textContent = tr(this.notion.titre);
       this.txt.textContent = tr(this.notion.texte);
+      this.quandMontre?.(tr(this.notion.titre), tr(this.notion.texte));
     }
     if (this.notion) {
       this.root.classList.toggle("on", !bloque);
@@ -108,12 +111,13 @@ export class Astuces {
       if (bloque || this.temps >= this.finAffichage) this.fermer(false);
       return;
     }
-    if (bloque || dt <= 0 || !this.actives) return;
+    if (bloque || pause || dt <= 0 || !this.actives) return;
     const a = this.liste.find((x) => this.temps >= (this.prochaine.get(x.id) ?? 0) && x.quand());
     if (!a) return;
     this.active = a.id;
     this.etiquette.textContent = tr("Astuce");
     this.txt.textContent = tr(a.texte);
+    this.quandMontre?.(tr("Astuce"), tr(a.texte));
     this.finAffichage = this.temps + DUREE;
     this.root.classList.add("on");
   }

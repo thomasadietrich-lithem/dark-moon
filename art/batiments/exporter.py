@@ -72,7 +72,7 @@ if __name__ == "__main__":
             for N in (1, 2, 3):
                 taches.append((r["id"], TYPE[r["ressource"]], N, f"case{r['id']}_{N}"))
     for C in (1, 2, 3):
-        for M in (1, 2, 3, 4, 5):
+        for M in (0, 1, 2, 3, 4, 5):
             taches.append((cit, "citadelle", (C, M), f"citadelle_{C}_{M}"))
     if len(sys.argv) > 2:
         taches = [t for t in taches if t[3] in sys.argv[2:]]

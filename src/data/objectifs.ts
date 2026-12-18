@@ -48,6 +48,7 @@ const MESURES: Record<string, { but: number; mesure: (e: EtatObjectif) => number
   lune1: { but: 1, mesure: (e) => e.luneSang },
   reg8: { but: 8, mesure: (e) => e.possedees },
   // missions 1 et 2 de la prise en main (fil événements, 2026-12-18)
+  maisons1: { but: 1, mesure: (e) => e.maisons },
   maisons2: { but: 2, mesure: (e) => e.maisons },
   premier_evenement: { but: 1, mesure: (e) => e.affaires },
   reg6: { but: 6, mesure: (e) => e.possedees },

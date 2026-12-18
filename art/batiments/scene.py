@@ -218,10 +218,32 @@ def champs(case, N, g, elevage=False):
         a_ = rz.uniform(0, 6.28)
         rr_ = rz.uniform(20, 30) if k < 3 else rz.uniform(14, 27)
         centres_z.append((ax + d_ * math.cos(a_), ay + d_ * math.sin(a_), rr_, rz.random()))
+    # zones rectangulaires, alignées sur la ferme (légère rotation par zone), découpées en parcelles carrées ou en lanières
+    yy_, xx_ = np.mgrid[0:T, 0:T].astype(float)
+    lab_r = np.zeros((T, T), int)
+    rects = []
     for (zx, zy, zr, gr) in centres_z[:n_zones]:
         if math.hypot(zx - ax, zy - ay) > R:
             continue
-        zone |= tache(T, zx, zy, zr * 1.15, random.Random(int(gr * 1e6)), bosses=5, amp=0.45)
+        rr = random.Random(int(gr * 1e6))
+        an = ang + rr.choice([0, math.pi / 2]) + rr.uniform(-0.12, 0.12)
+        W_, H_ = zr * 2 * rr.uniform(0.95, 1.45), zr * 2 * rr.uniform(0.7, 1.05)
+        ca_, sa_ = math.cos(an), math.sin(an)
+        u = (xx_ - zx) * ca_ + (yy_ - zy) * sa_
+        v = -(xx_ - zx) * sa_ + (yy_ - zy) * ca_
+        dedans = (np.abs(u) < W_ / 2) & (np.abs(v) < H_ / 2) & (lab_r == 0)
+        # découpe : colonnes de 11 à 19 px, chacune coupée en 1 ou 2
+        x0 = -W_ / 2
+        while x0 < W_ / 2 - 4:
+            lw = rr.uniform(11, 19)
+            x1 = min(W_ / 2, x0 + lw)
+            cuts = [-H_ / 2, H_ / 2] if rr.random() < 0.5 else [-H_ / 2, rr.uniform(-H_ / 5, H_ / 5), H_ / 2]
+            for y0, y1 in zip(cuts, cuts[1:]):
+                m = dedans & (u >= x0) & (u < x1) & (v >= y0) & (v < y1)
+                if m.any():
+                    rects.append(m)
+            x0 = x1 + 1.2                      # haie / chemin de terre entre parcelles
+        zone |= dedans
     zone &= case.terre
     zone &= ndimage.binary_erosion(case.terre, iterations=4) & ~ndimage.binary_dilation(cour, iterations=3)
     zone &= case.deau > 4
@@ -248,18 +270,18 @@ def champs(case, N, g, elevage=False):
                 S.lumieres.append((hx + 3, hy + 4, 2, "feu"))
                 ilots.append((hx, hy))
                 break
-    nb = [7, 13, 22][N - 1] if not elevage else [2, 3, 5][N - 1]
-    graines = []
+    nb = len(rects)
     rng2 = random.Random(g * 7 + 1)
-    ys_, xs_ = np.nonzero(zone)
-    tir = [rng2.randrange(len(xs_)) for _ in range(600)] if len(xs_) else []
-    for i in tir:                            # graines espacées : parcelles de tailles variées
-        p = (float(xs_[i]), float(ys_[i]))
-        if all(math.hypot(p[0] - q[0], p[1] - q[1]) > rng2.uniform(9, 17) for q in graines):
-            graines.append(p)
-        if len(graines) >= nb:
-            break
-    lab = voronoi(T, graines, zone)
+    lab = np.zeros((T, T), int)
+    graines = []
+    for m in rects:
+        m = m & zone
+        if m.sum() < 40:
+            continue
+        lab[m] = len(graines) + 1
+        ys_, xs_ = np.nonzero(m)
+        graines.append((float(xs_.mean()), float(ys_.mean())))
+
     if elevage:
         S.sols.append(("paturage", lab, {"n": len(graines), "graines": graines, "zone": zone}))
         n_betes = [6, 14, 26][N - 1]
@@ -280,7 +302,7 @@ def champs(case, N, g, elevage=False):
                 if cultures[k] in ("ble", "foin") and rm.random() < 0.6:
                     for j in range(rm.randrange(2, 5)):
                         S.obj("meule_foin", gx + rm.uniform(-5, 5), gy + rm.uniform(-5, 5))
-        S.sols.append(("champ", lab, {"graines": graines, "zone": zone, "cultures": cultures, "angles": [ang + rng2.choice([0, 1.57]) + rng2.uniform(-.2, .2) for _ in graines]}))
+        S.sols.append(("champ", lab, {"rect": True, "graines": graines, "zone": zone, "cultures": cultures, "angles": [ang + rng2.choice([0, 1.57]) + rng2.uniform(-.2, .2) for _ in graines]}))
         if N >= 3:      # moulin à vent au bord des champs
             rng = S.r("moulin")
             for _ in range(60):

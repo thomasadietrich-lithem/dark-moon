@@ -26,6 +26,7 @@ const entre = (a: number, b: number) => a + alea() * (b - a);
 
 function lireReglage(cle: string, def: number): number {
   try {
+    if (localStorage.getItem("dm_" + cle + "_on") === "false") return 0; // case décochée (C115)
     const v = localStorage.getItem("dm_" + cle);
     return v === null ? def : Math.max(0, Math.min(10, Number(JSON.parse(v))));
   } catch {

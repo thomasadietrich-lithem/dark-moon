@@ -177,11 +177,17 @@ const CSS = `
 .m5 .ligne .nom{width:120px;font-size:15.5px}
 .m5 .ligne .nom small{display:block;font-size:11px;opacity:.55}
 .m5 .ligne .nom.ic{display:flex;gap:8px;align-items:center}.m5 .ligne .nom.ic svg{width:18px;height:18px}
+.m5 .vol{flex:1;display:flex;align-items:center;gap:8px}
+.m5 .vol .cb{flex:none;width:24px;height:24px;border-radius:6px;border:1.5px solid rgba(232,220,196,.6);background:rgba(20,18,26,.35);color:#2a2418;font:bold 15px/21px system-ui,sans-serif;text-align:center;cursor:pointer;padding:0}
+.m5 .vol .cb.on{background:linear-gradient(180deg,#f6ecd2,#d8c79f);border-color:#8c7a55}
+.m5 .vol .pm{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid rgba(232,220,196,.45);background:rgba(20,18,26,.3);color:#efe3c4;font:20px/26px Georgia,serif;text-align:center;cursor:pointer;padding:0}
+.m5 .vol .pm:active{background:rgba(232,220,196,.2)}
+.m5 .vol.off .cur,.m5 .vol.off .pm{opacity:.35;pointer-events:none}
 .m5 .cur{flex:1;height:34px;position:relative;cursor:pointer;touch-action:none}
-.m5 .cran{position:absolute;top:50%;width:2px;height:12px;margin-top:-6px;background:rgba(232,220,196,.35);border-radius:1px}
-.m5 .cur .rail{position:absolute;left:0;right:0;top:50%;margin-top:-3px;height:6px;border-radius:3px;background:rgba(20,18,26,.45);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
-.m5 .cur .rempli{position:absolute;left:0;top:50%;margin-top:-3px;height:6px;border-radius:3px;background:linear-gradient(90deg,#b9a77d,#efe3c4)}
-.m5 .cur .bt{position:absolute;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;background:linear-gradient(180deg,#f6ecd2,#d8c79f);border:1px solid #8c7a55;box-shadow:0 1px 3px rgba(0,0,0,.5);transform:translateX(-50%)}
+.m5 .cran{position:absolute;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;background:rgba(232,220,196,.45);border-radius:50%}
+.m5 .cur .rail{position:absolute;left:0;right:0;top:50%;margin-top:-5px;height:10px;border-radius:5px;background:rgba(14,12,20,.55);box-shadow:inset 0 1px 3px rgba(0,0,0,.6);border:1px solid rgba(232,220,196,.12)}
+.m5 .cur .rempli{position:absolute;left:0;top:50%;margin-top:-5px;height:10px;border-radius:5px;background:linear-gradient(180deg,#f1e2b6,#c9ad6e);box-shadow:0 0 6px rgba(240,215,150,.25)}
+.m5 .cur .bt{position:absolute;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff6de,#d8c79f 70%);border:1.5px solid #8c7a55;box-shadow:0 2px 4px rgba(0,0,0,.55);transform:translateX(-50%)}
 .m5 .choix{display:flex;gap:6px;flex:1}
 .m5 .ch{flex:1;text-align:center;padding:6px 8px;font-size:14px;border:1px solid rgba(225,210,175,.3);border-radius:8px;color:#f2ecdc;background:linear-gradient(180deg,rgba(92,89,103,.95),rgba(74,71,85,.95))}
 .m5 .ch.on{background:linear-gradient(180deg,#efe3c4,#d8c79f);color:#2a2620;border-color:#8c7a55}
@@ -247,6 +253,8 @@ const CSS = `
 .m5 .fiche .mres .pas{font-style:italic;opacity:.8}
 .m5 .fiche .mres .et{color:#ffd678;letter-spacing:2px}
 .m5 .fiche .btn{margin-top:4px;width:100%;font-size:16px}
+.m5 .fiche .verrou{margin-top:6px;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 10px;border-top:1px solid rgba(232,220,196,.25);color:#cfc6b4;font-size:14px;font-style:italic;letter-spacing:.02em}
+.m5 .fiche .verrou svg{flex:none;opacity:.85}
 /* boutique */
 .m5 .shop{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);display:flex;gap:14px}
 .m5 .offre{width:236px;height:296px;display:flex;flex-direction:column;overflow:hidden;position:relative;padding:0}
@@ -327,6 +335,9 @@ export class Menu {
     this.ouvert = true;
     this.montrer("menu");
   }
+
+  /** Un écran du menu est affiché (menu principal, pause ou paramètres). */
+  get affiche(): boolean { return this.root.classList.contains("on"); }
 
   fermer(): void {
     this.ouvert = false;
@@ -448,7 +459,7 @@ export class Menu {
       const res = n > 0 ? `<span class="et">${"★".repeat(n)}${"☆".repeat(5 - n)}</span>` : `<span class="pas">${t(ouverte ? "pas encore jouée" : "verrouillée")}</span>`;
       return `<div class="titrecamp"><button class="dos" data-a="retour">‹</button><div><div class="t1">${t("La Lune Noire")}</div><div class="t2">${t("Chapitre")} I · ${t("Les Marches de brume")}</div></div></div>
 <div class="camp"><svg class="carte" width="844" height="390" viewBox="0 0 844 390">${svg}</svg></div>
-<div class="fiche panel"><div class="illu"><img src="${gravure(m.grav)}" alt=""></div><div class="fc"><div class="kick">${t("Mission")} ${v + 1}</div><b>${t(m.nom)}</b><div class="desc">${t(m.txt)}</div><div class="mres">${t("Votre meilleur résultat :")} ${res}</div>${ouverte ? `<button class="btn" data-a="mission">${t("Jouer")}</button>` : `<button class="btn sec" disabled>🔒 ${t(v < ECRITES ? "Gagnez la mission précédente" : "Bientôt")}</button>`}</div></div>`;
+<div class="fiche panel"><div class="illu"><img src="${gravure(m.grav)}" alt=""></div><div class="fc"><div class="kick">${t("Mission")} ${v + 1}</div><b>${t(m.nom)}</b><div class="desc">${t(m.txt)}</div><div class="mres">${t("Votre meilleur résultat :")} ${res}</div>${ouverte ? `<button class="btn" data-a="mission">${t("Jouer")}</button>` : `<div class="verrou"><svg width="18" height="20" viewBox="-6 -6 12 14">${CAD}</svg><span>${v < ECRITES ? t("Terminez d'abord la mission {n}").replace("{n}", String(v)) : t("Bientôt disponible")}</span></div>`}</div></div>`;
     }
     if (e === "savoir") {
       return `${retour}<div class="liste panel"><div class="kick" style="text-align:center">${t("En savoir plus")}</div>
@@ -480,13 +491,13 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
       const cur = (cle: string, nom: string, ic: string) => {
         const pos = PREFS.lire<number>(cle, cle === "son_musique" ? 3 : 10) * 10;
         let c = "";
-        for (let i = 0; i <= 10; i++) c += `<div class="cran" style="left:calc(${i * 10}% - 1px)"></div>`;
-        return `<div class="ligne"><div class="nom ic">${ic}${t(nom)}</div><div class="cur" data-cur="${cle}"><div class="rail"></div><div class="rempli" style="width:${pos}%"></div>${c}<div class="bt" style="left:${pos}%"></div></div></div>`;
+        for (let i = 1; i < 10; i++) c += `<div class="cran" style="left:${i * 10}%"></div>`;
+        const on = PREFS.lire<boolean>(cle + "_on", true);
+        return `<div class="ligne"><div class="nom ic">${ic}${t(nom)}</div><div class="vol${on ? "" : " off"}" data-vol="${cle}"><button class="cb${on ? " on" : ""}" data-cb="${cle}" aria-label="${t("Activer")}">${on ? "✓" : ""}</button><button class="pm" data-pm="-1">−</button><div class="cur" data-cur="${cle}"><div class="rail"></div><div class="rempli" style="width:${pos}%"></div>${c}<div class="bt" style="left:${pos}%"></div></div><button class="pm" data-pm="1">+</button></div></div>`;
       };
       let c = "";
       if (this.ongletPrm === 0)
-        c = `<h3>${t("Son")}</h3>${cur("son_general", "Général", I.hp)}${cur("son_musique", "Musique", I.note)}${cur("son_bruitages", "Bruitages", I.cloche)}
-<div style="font-size:11.5px;opacity:.55;margin-top:auto">${t("10 crans par curseur, tout à gauche = coupé. Les ambiances (vent, foule, combat) suivent les bruitages.")}</div>`;
+        c = `<h3>${t("Son")}</h3>${cur("son_general", "Général", I.hp)}${cur("son_musique", "Musique", I.note)}${cur("son_bruitages", "Bruitages", I.cloche)}`;
       else if (this.ongletPrm === 1) {
         const eco = PREFS.lire("econome", false);
         const grand = PREFS.lire("texte", 1) > 1;
@@ -646,13 +657,27 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
       });
       // curseurs de volume : 10 crans, sans chiffres (les sons arrivent avec le fil SONS & MUSIQUE)
       sc.querySelectorAll<HTMLElement>("[data-cur]").forEach((c) => {
-        const poser = (ev: PointerEvent) => {
-          const r = c.getBoundingClientRect();
-          const n = Math.max(0, Math.min(10, Math.round(((ev.clientX - r.left) / r.width) * 10)));
+        const regler = (n: number) => {
+          n = Math.max(0, Math.min(10, n));
           PREFS.ecrire(c.dataset.cur!, n);
           this.actions.volumes?.();
           (c.querySelector(".rempli") as HTMLElement).style.width = `${n * 10}%`;
           (c.querySelector(".bt") as HTMLElement).style.left = `${n * 10}%`;
+        };
+        const poser = (ev: PointerEvent) => {
+          const r = c.getBoundingClientRect();
+          regler(Math.round(((ev.clientX - r.left) / r.width) * 10));
+        };
+        // C115 : − et + d'un cran, case pour couper ou rallumer
+        const v = c.parentElement!;
+        v.querySelectorAll<HTMLElement>("[data-pm]").forEach((b) => (b.onclick = () => regler(PREFS.lire<number>(c.dataset.cur!, c.dataset.cur === "son_musique" ? 3 : 10) + Number(b.dataset.pm))));
+        const cb = v.querySelector<HTMLElement>("[data-cb]")!;
+        cb.onclick = () => {
+          const on = !PREFS.lire<boolean>(c.dataset.cur + "_on", true);
+          PREFS.ecrire(c.dataset.cur + "_on", on);
+          cb.classList.toggle("on", on); cb.textContent = on ? "✓" : "";
+          v.classList.toggle("off", !on);
+          this.actions.volumes?.();
         };
         c.onpointerdown = (ev) => {
           c.setPointerCapture(ev.pointerId);

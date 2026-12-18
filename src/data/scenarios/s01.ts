@@ -40,7 +40,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 16,
+ "revision": 17,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -82,8 +82,8 @@ export const S01: Scenario = {
    "difficulte": 1
   },
   {
-   "id": "maisons2",
-   "texte": "Monter les Maisons au niveau II",
+   "id": "maisons1",
+   "texte": "Bâtir les Maisons dans la citadelle",
    "categorie": "eco",
    "difficulte": 1
   },
@@ -298,7 +298,7 @@ export const S01: Scenario = {
    "el": "or_habitants",
    "depart": "allume",
    "allume": {
-    "objectif": "maisons2",
+    "objectif": "maisons1",
     "moment": "debut"
    },
    "cibles": [
@@ -308,7 +308,7 @@ export const S01: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : l'or vient des habitants",
-     "texte": "Chaque niveau de Maisons loge plus de monde, et chaque foyer paie son impôt."
+     "texte": "Les Maisons logent vos gens, et chaque foyer paie son impôt. Plus tard, chaque niveau de Maisons en loge davantage."
     }
    ]
   },
@@ -316,7 +316,7 @@ export const S01: Scenario = {
    "el": "calendrier",
    "depart": "grise",
    "allume": {
-    "objectif": "maisons2",
+    "objectif": "maisons1",
     "moment": "fin"
    },
    "cibles": [
@@ -438,7 +438,7 @@ export const S01: Scenario = {
    "c_bat",
    "res_bois"
   ],
-  "maisons2": [
+  "maisons1": [
    "citadelle",
    "res_or"
   ],

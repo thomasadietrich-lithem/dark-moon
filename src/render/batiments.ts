@@ -32,10 +32,10 @@ export function peintureCase(tuile: number, niveau: number): string | null {
   return nom in META.images ? nom : null;
 }
 
-/** Nom de l'image de la citadelle (Citadelle 1 à 3, Maisons 0 à 5 ; sans maisons, on montre le premier rang). */
+/** Nom de l'image de la citadelle (Citadelle 1 à 3, Maisons 0 à 5 ; sans maisons, cour vide : chaque niveau de Maisons ajoute un anneau, C110). */
 export function peintureCitadelle(tuile: number, citadelle: number, maisons: number): string | null {
   if (tuile !== META.citadelle) return null;
-  return `citadelle_${Math.min(3, Math.max(1, citadelle))}_${Math.min(5, Math.max(1, maisons))}`;
+  return `citadelle_${Math.min(3, Math.max(1, citadelle))}_${Math.min(5, Math.max(0, maisons))}`;
 }
 
 /** Dessine les groupes construits, en coordonnées de carte (sous le brouillard et la nuit). */

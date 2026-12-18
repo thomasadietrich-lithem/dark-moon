@@ -8,6 +8,8 @@ import { tr } from "../i18n/i18n";
 export class AlerteFamine {
   private root = document.createElement("div");
   private ouverte = true;
+  /** La bulle se replie seule au bout de 8 s réelles ; le « ! » reste (Thomas, 2026-12-18). */
+  private ouverteDepuis = 0;
   private actif = false;
 
   constructor() {
@@ -25,6 +27,7 @@ export class AlerteFamine {
     this.root.onclick = (e) => {
       e.stopPropagation();
       this.ouverte = !this.ouverte;
+      this.ouverteDepuis = performance.now();
       this.root.classList.toggle("ferme", !this.ouverte);
     };
     this.root.addEventListener("pointerdown", (e) => e.stopPropagation());
@@ -32,17 +35,33 @@ export class AlerteFamine {
     this.texte();
   }
 
-  private texte(): void {
-    this.root.innerHTML = `<i>!</i><span><b>${tr("Famine")}</b>${tr("Les habitants meurent de faim, la peur augmente.")}</span>`;
+  private contenu = "";
+
+  /**
+   * Deux états (Thomas, 2026-12-18 : « meurent de faim alors qu'il reste 10 de nourriture ») :
+   * disette = les vivres ne suffiront pas le mois prochain ; famine = il n'y a plus rien, on meurt de faim.
+   */
+  private texte(stock = 0, besoin = 0): void {
+    const html = stock > 0
+      ? `<i>!</i><span><b>${tr("Disette")}</b>${tr("Plus que {s} vivres pour {c} mangés par mois : trouvez de la nourriture.").replace("{s}", String(Math.floor(stock))).replace("{c}", String(Math.ceil(besoin)))}</span>`
+      : `<i>!</i><span><b>${tr("Famine")}</b>${tr("Les habitants meurent de faim, la peur augmente.")}</span>`;
+    if (html === this.contenu) return;
+    this.contenu = html;
+    this.root.innerHTML = html;
   }
 
   /** Montre ou cache l'alerte, posée au-dessus de la citadelle (coordonnées d'écran). */
-  maj(famine: boolean, x: number, y: number, visible: boolean): void {
+  maj(famine: boolean, x: number, y: number, visible: boolean, stock = 0, besoin = 0): void {
     if (famine && !this.actif) {
       this.ouverte = true;
-      this.texte();
+      this.ouverteDepuis = performance.now();
       this.root.classList.remove("ferme");
     }
+    if (this.ouverte && famine && performance.now() - this.ouverteDepuis > 8000) {
+      this.ouverte = false;
+      this.root.classList.add("ferme");
+    }
+    if (famine) this.texte(stock, besoin);
     this.actif = famine;
     this.root.classList.toggle("on", famine && visible);
     if (famine && visible) {

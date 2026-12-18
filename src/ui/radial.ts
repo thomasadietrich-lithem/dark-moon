@@ -43,7 +43,7 @@ function placerAngles(choix: Choix[], sx: number, sy: number, R: number, rx: num
   return out;
 }
 
-export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string }
+export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string }
 
 function dessin(p: string, d: number, alpha = 1, style?: string): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -85,6 +85,8 @@ export class MenuCirculaire {
       .rad .roue.on{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}
       .rad .it{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;font-size:11px;text-shadow:0 1px 2px #000;opacity:0;transition:opacity .18s, transform .18s}
       .rad.on .it{opacity:1}
+      .rad .it.verr canvas{filter:grayscale(.8) brightness(.7);border-color:rgba(200,190,170,.35)}
+      .rad .it em{font-style:normal;font-size:10px;padding:1px 6px;border-radius:8px;background:rgba(60,40,30,.9);color:#ffd678;border:1px solid rgba(255,214,120,.4)}
       .rad .it canvas{border-radius:50%;background:rgba(14,12,24,.86);border:2px solid rgba(255,214,120,.55);box-shadow:0 2px 8px rgba(0,0,0,.5)}
       .rad .it.sel canvas{border-color:#ffd678;box-shadow:0 0 0 3px rgba(255,214,120,.45)}
       .rad .fi{position:absolute;width:210px;box-sizing:border-box;background:rgba(14,12,24,.94);border:1px solid rgba(255,214,120,.45);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;font-size:13px}
@@ -167,7 +169,13 @@ export class MenuCirculaire {
       b.style.top = `${sy + Math.sin(a) * R}px`;
       const n = document.createElement("span");
       n.textContent = c.nom;
-      b.append(dessin(c.picto, Math.round(50 * Math.max(0.88, k))), n);
+      b.append(dessin(c.picto, Math.round(50 * Math.max(0.88, k)), 1, c.style), n);
+      if (c.age) {
+        b.classList.add("verr");
+        const g = document.createElement("em");
+        g.textContent = `🔒 ${tr("Âge")} ${["", "I", "II", "III", "IV", "V"][c.age]}`;
+        b.append(g);
+      }
       b.onclick = () => {
         // retoucher un choix déjà ouvert le referme (deuxième roue ou bulle ; Thomas, 2026-12-16)
         const ouvert = b.classList.contains("sel");
@@ -175,13 +183,21 @@ export class MenuCirculaire {
         items.forEach((x) => x.classList.toggle("sel", !ouvert && x === b));
         if (ouvert) return;
         if (c.sous) {
-          roue(R + Math.round(78 * k), Math.round(58 * k)).classList.add("deux");
           // deuxième cercle (Thomas, 2026-12-16 : « au clic, ça ouvre une deuxième rangée de bâtiments ») : les dépôts
           const R2 = R + Math.round(78 * k);
           const pas2 = Math.min(0.5, 2.4 / Math.max(1, c.sous.length));
+          // C120 : un tronçon d'anneau sous les seuls choix, pas un cercle entier qui recouvre la carte
+          const o2 = roue(R2, Math.round(58 * k));
+          o2.classList.add("deux");
+          const demi = ((c.sous.length - 1) / 2) * pas2 + 0.42;
+          const deb = ((a - demi) * 180) / Math.PI + 90, ouv = (2 * demi * 180) / Math.PI;
+          const m = `conic-gradient(from ${deb.toFixed(1)}deg, #000 0deg ${ouv.toFixed(1)}deg, transparent ${(ouv + 0.5).toFixed(1)}deg)`;
+          o2.style.setProperty("-webkit-mask-image", m);
+          o2.style.setProperty("mask-image", m);
           const sousItems: HTMLButtonElement[] = [];
-          c.sous.forEach((s, k) => {
-            const a2 = a + (k - (c.sous!.length - 1) / 2) * pas2;
+          c.sous.forEach((s, j) => {
+            // j (et non k, l'échelle) : l'indice écrasait l'échelle et grossissait les pictos (C119)
+            const a2 = a + (j - (c.sous!.length - 1) / 2) * pas2;
             const b2 = document.createElement("button");
             b2.className = "it sous";
             b2.style.left = `${sx + Math.cos(a2) * R2}px`;
@@ -189,6 +205,12 @@ export class MenuCirculaire {
             const n2 = document.createElement("span");
             n2.textContent = s.nom;
             b2.append(dessin(s.picto, Math.round(44 * Math.max(0.88, k))), n2);
+            if (s.age) {
+              b2.classList.add("verr");
+              const g = document.createElement("em");
+              g.textContent = `🔒 ${tr("Âge")} ${["", "I", "II", "III", "IV", "V"][s.age]}`;
+              b2.append(g);
+            }
             b2.onclick = () => {
               const ouvert2 = b2.classList.contains("sel");
               this.root.querySelectorAll(".fi").forEach((x) => x.remove());
@@ -350,6 +372,10 @@ export class MenuCirculaire {
       this.fermer();
     };
     // bulle de validation : pictos en couleur plutôt que translucides (Thomas, 2026-12-17)
+    if (c.bloque) {
+      b.disabled = true;
+      b.textContent = c.bloque;
+    }
     f.append(dessin(c.picto, 84, 1, "couleur"), h, d, px, b);
     this.root.appendChild(f);
     const w = 210, hh = f.offsetHeight || 220;

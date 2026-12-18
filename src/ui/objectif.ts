@@ -70,7 +70,8 @@ export class WidgetObjectif {
         .objg .defile{max-height:calc(100vh - 150px)}
         .objg .bar{height:18px}.objg .bar::before,.objg .bar::after{width:24px;height:24px;top:-3px}
       }
-      .obj.objan{position:fixed;z-index:40;left:0;top:0;bottom:auto;margin:0;transform-origin:0 0;pointer-events:none}`;
+      .obj.objan{position:fixed;z-index:40;left:0;top:0;bottom:auto;margin:0;transform-origin:0 0;pointer-events:none}
+      body.menuon .obj,body.menuon .objg{visibility:hidden}`;
     document.head.appendChild(css);
     this.root.className = "obj";
     const lg = document.createElement("div");

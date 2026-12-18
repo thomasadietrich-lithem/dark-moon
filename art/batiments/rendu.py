@@ -125,7 +125,7 @@ class Rendu:
         yy, xx = np.mgrid[0:W, 0:W].astype(float) / K
         for sorte, m, opt in self.S.sols:
             if sorte in ("champ", "paturage"):
-                if "graines" in opt:          # parcelles recalculées finement (bords nets)
+                if "graines" in opt and not opt.get("rect"):          # parcelles recalculées finement (bords nets)
                     zf = ndimage.zoom(opt["zone"].astype(float), K, order=1) > 0.5
                     g2 = [(gx * K + K / 2, gy * K + K / 2) for gx, gy in opt["graines"]]
                     from geo import voronoi

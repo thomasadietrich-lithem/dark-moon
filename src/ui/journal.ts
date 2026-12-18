@@ -1,0 +1,126 @@
+/**
+ * Fil d'actualité (Thomas, 2026-12-18) : un bouton en bas à gauche ouvre la liste des notifications de la partie,
+ * pour en reprendre connaissance : alertes, nouveaux objectifs, astuces et messages. La plus récente en haut.
+ */
+import { tr } from "../i18n/i18n";
+import { enregistrerPanneau, ouvrirSeul } from "./panneaux";
+
+export type Genre = "alerte" | "objectif" | "astuce" | "info";
+
+interface Entree { genre: Genre; titre: string; texte: string; date: string }
+
+const MAX = 60;
+const PICTO: Record<Genre, string> = { alerte: "!", objectif: "⚑", astuce: "?", info: "•" };
+const COULEUR: Record<Genre, string> = { alerte: "#e07a6e", objectif: "#ffd678", astuce: "#9fc4e0", info: "#d8cfbd" };
+
+export class Journal {
+  private bouton = document.createElement("button");
+  private panneau = document.createElement("div");
+  private liste: Entree[] = [];
+  private nonLues = 0;
+  ouvert = false;
+
+  constructor(private date: () => string) {
+    const st = document.createElement("style");
+    st.textContent = `
+.jnb{position:fixed;z-index:12;left:10px;bottom:30px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(225,210,175,.45);background:linear-gradient(180deg,rgba(92,89,103,.95),rgba(62,59,72,.95));color:#f2ecdc;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.jnb svg{width:44%;height:44%}
+.jnb b{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#b3372b;color:#fff;font:bold 11px/18px system-ui,sans-serif;text-align:center;padding:0 4px;box-sizing:border-box;display:none}
+.jnb.neuf b{display:block}
+.jnp{position:fixed;z-index:31;left:10px;bottom:82px;width:min(360px,calc(100vw - 20px));max-height:min(420px,calc(100vh - 140px));display:none;flex-direction:column;border-radius:12px;border:1px solid rgba(225,210,175,.35);background:linear-gradient(180deg,#54515e,#3e3b48);color:#f2ecdc;font-family:Georgia,serif;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.jnp.on{display:flex}
+.jnp h3{margin:0;padding:12px 44px 10px 16px;font-weight:normal;font-size:12px;letter-spacing:.16em;text-transform:uppercase;opacity:.8;border-bottom:1px solid rgba(225,210,175,.18)}
+.jnp .x{position:absolute;top:6px;right:8px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(225,210,175,.4);background:transparent;color:#f2ecdc;font-size:18px;line-height:1;cursor:pointer}
+.jnp ul{list-style:none;margin:0;padding:6px 8px 10px;overflow-y:auto}
+.jnp li{display:flex;gap:10px;padding:8px;border-radius:8px}
+.jnp li+li{border-top:1px solid rgba(225,210,175,.08)}
+.jnp li i{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid currentColor;display:flex;align-items:center;justify-content:center;font:bold 13px Georgia,serif;font-style:normal}
+.jnp li div{flex:1;font-size:13px;line-height:1.35}
+.jnp li b{display:block;font-weight:normal;font-size:14px}
+.jnp li small{display:block;font-size:11px;opacity:.55;margin-top:2px}
+.jnp .vide{padding:18px;text-align:center;opacity:.6;font-size:13px}`;
+    document.head.appendChild(st);
+    this.bouton.className = "jnb";
+    this.bouton.setAttribute("aria-label", tr("Notifications"));
+    this.bouton.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" fill="currentColor" fill-opacity=".2"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><b></b>`;
+    this.bouton.onclick = (e) => {
+      e.stopPropagation();
+      if (this.ouvert) this.fermer();
+      else this.ouvrir();
+    };
+    this.panneau.className = "jnp";
+    for (const el of [this.bouton, this.panneau]) {
+      el.addEventListener("pointerdown", (e) => e.stopPropagation());
+      el.addEventListener("wheel", (e) => e.stopPropagation(), { passive: true });
+      document.body.appendChild(el);
+    }
+    enregistrerPanneau("journal", () => this.fermer());
+  }
+
+  /** Ajoute une notification. Deux fois la même à la suite : on ne la note qu'une fois. */
+  ajouter(genre: Genre, titre: string, texte = ""): void {
+    const d = this.liste[0];
+    if (d && d.titre === titre && d.texte === texte) return;
+    this.liste.unshift({ genre, titre, texte, date: this.date() });
+    if (this.liste.length > MAX) this.liste.length = MAX;
+    if (this.ouvert) this.dessiner();
+    else {
+      this.nonLues++;
+      this.majPastille();
+    }
+  }
+
+  vider(): void {
+    this.liste = [];
+    this.nonLues = 0;
+    this.majPastille();
+    if (this.ouvert) this.dessiner();
+  }
+
+  /** Visible seulement sur la carte (caché sous les menus et pendant le logo). */
+  /** Place la cloche (et le panneau au-dessus) : à gauche de l'objectif, à sa hauteur (C104). */
+  place(gauche: number, bas: number, taille: number): void {
+    const s = this.bouton.style;
+    s.left = `${Math.round(gauche)}px`; s.bottom = `${Math.round(bas)}px`;
+    s.width = s.height = `${Math.round(taille)}px`;
+    const p = this.panneau.style;
+    p.left = `${Math.round(gauche)}px`; p.bottom = `${Math.round(bas + taille + 8)}px`;
+  }
+
+  visible(oui: boolean): void {
+    this.bouton.style.display = oui ? "" : "none";
+    if (!oui && this.ouvert) this.fermer();
+  }
+
+  ouvrir(): void {
+    ouvrirSeul("journal");
+    this.ouvert = true;
+    this.nonLues = 0;
+    this.majPastille();
+    this.dessiner();
+    this.panneau.classList.add("on");
+  }
+
+  fermer(): void {
+    this.ouvert = false;
+    this.panneau.classList.remove("on");
+  }
+
+  private majPastille(): void {
+    const b = this.bouton.querySelector("b")!;
+    b.textContent = this.nonLues > 9 ? "9+" : String(this.nonLues);
+    this.bouton.classList.toggle("neuf", this.nonLues > 0);
+  }
+
+  private dessiner(): void {
+    const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const items = this.liste
+      .map((e) => `<li><i style="color:${COULEUR[e.genre]}">${PICTO[e.genre]}</i><div><b>${esc(e.titre)}</b>${e.texte ? esc(e.texte) : ""}<small>${esc(e.date)}</small></div></li>`)
+      .join("");
+    this.panneau.innerHTML = `<h3>${tr("Notifications")}</h3><button class="x" aria-label="${tr("Fermer")}">×</button>${items ? `<ul>${items}</ul>` : `<div class="vide">${tr("Rien pour l'instant.")}</div>`}`;
+    (this.panneau.querySelector(".x") as HTMLButtonElement).onclick = (e) => {
+      e.stopPropagation();
+      this.fermer();
+    };
+  }
+}

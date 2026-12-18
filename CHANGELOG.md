@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 0.0.79 — 2026-12-18
+
+- Notifications : cloche à gauche de l'objectif, fil mêlant alertes, objectifs et astuces (C104) ; bulles qui se replient en temps réel (C105).
+- Menus : la carte se fige sous un menu après 1 s (clignotement sur tablette, C106) ; objectif caché sous les menus (C114).
+- Faim : « Disette » tant qu'il reste des vivres, « Famine » à zéro (C107). Scénario 1 rév. 17 : Maisons I avant Maisons II (C108).
+- Roue : niveau bloqué par l'âge avec « 🔒 Âge II » (C109, C111) ; passage d'âge recherchable depuis la citadelle (C116) ; pictos de Prospecter à la bonne taille (C119) ; deuxième rangée en tronçon d'anneau (C120).
+- Citadelle : cour vide sans Maisons, chaque niveau ajoute un anneau de maisons (C110).
+- Campagne : mission verrouillée = « Terminez d'abord la mission N » sobre (C112).
+- Son : cris de pleine lune remplacés par un vent lointain (C113) ; Paramètres > Son : case marche/arrêt, boutons − et +, curseurs refaits (C115).
+- « Domaine » remplace « Royaume » (C117). Champs carrés autour des fermes (C118). Étendards sans ombre rectangulaire (C121). L'escouade part de la rive où elle se tient (C122).
+
 ## 0.0.78 — 2026-12-18
 - Nouveaux menus (C102, maquettes v5 validées par Thomas) : menu principal, nouvelle partie, boutique, carte des missions en île, en savoir plus, pause, paramètres en 3 onglets (Son, Affichage, Jeu), effacement en deux temps, fin de partie avec étoiles et bilan.
 - Sons dans le jeu (C103, paquet SONS & MUSIQUE v1) : effets, ambiances jour / nuit / pleine lune, couche de Peur, boucles combat et marche, musique par moments. Volumes dans Paramètres > Son.

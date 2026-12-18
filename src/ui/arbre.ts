@@ -207,6 +207,25 @@ export class ArbreTechno {
     return r ? Math.min(1, Math.max(0, (jour - r.debut) / (r.fin - r.debut))) : null;
   }
 
+  /** Prochain passage d'âge, proposé aussi dans la roue de la citadelle (Thomas, 2026-12-18, C116). */
+  ageSuivant(): { t: Techno; raison?: string } | null {
+    const t = TECHNOS.find((x) => x.ligne === "age" && !this.acquis.has(x.id) && x.age === this.age + 1);
+    if (!t) return null;
+    let raison: string | undefined;
+    if (this.enCours) raison = this.enCours.id === t.id ? tr("Recherche en cours") : tr("Une recherche à la fois");
+    else if (this.etat(t) !== "dis") raison = !this.assezDeCases(t) ? tr("{n} régions requises").replace("{n}", String(CASES_AGE[t.age] ?? 0)) : tr("Recherches requises");
+    return { t, raison };
+  }
+
+  /** Lance une recherche (paie le prix) ; faux si impossible. */
+  lancer(t: Techno): boolean {
+    if (this.enCours || this.etat(t) !== "dis" || !this.lien.payer(t.prix)) return false;
+    const j = this.horloge.jour;
+    this.enCours = { id: t.id, debut: j, fin: j + dureeRecherche(t) };
+    if (this.ouvert) this.render();
+    return true;
+  }
+
   private etat(t: Techno): "acq" | "dis" | "ver" {
     if (this.acquis.has(t.id)) return "acq";
     const age = t.ligne === "age" ? t.age - 1 : t.age;

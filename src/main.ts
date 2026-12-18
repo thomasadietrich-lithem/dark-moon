@@ -21,8 +21,9 @@ import { Atelier } from "./ui/atelier";
 import { Horloge, poids, nuitDeLune, estLuneDeSang, moisDu, MOIS, REGLAGES, saisonDu } from "./core/calendrier";
 import { Ambiance } from "./render/nuit";
 import { Bandeau } from "./ui/bandeau";
-import { ArbreTechno } from "./ui/arbre";
+import { ArbreTechno, dureeRecherche } from "./ui/arbre";
 import { Son } from "./audio/son";
+import { Journal } from "./ui/journal";
 import { Menu, PREFS } from "./ui/menu";
 import { MenuCirculaire, type Choix } from "./ui/radial";
 import { WidgetFactions } from "./ui/factions";
@@ -76,6 +77,8 @@ let menu: Menu | null = null;
 let jeu = new Jeu();
 // sons (paquet SONS & MUSIQUE v1, Thomas 2026-12-18) : servis à côté de la page, chargés au premier toucher
 const son = new Son();
+// fil d'actualité (Thomas, 2026-12-18) : alertes, objectifs, astuces et messages, à relire
+const journal = new Journal(() => dateTexte(horloge.jour));
 {
   // or dépensé : toute dépense voulue (payer) fait sonner la bourse
   const payer = Jeu.prototype.payer;
@@ -101,7 +104,7 @@ const astuces = new Astuces([
   {
     // Thomas, 2026-12-17 20 h 58
     id: "faim",
-    texte: "Vos habitants ont faim : touchez la citadelle et prospectez avec la loupe pour trouver des vivres.",
+    texte: "Les vivres vont manquer : touchez la citadelle et prospectez avec la loupe pour trouver de la nourriture.",
     quand: () => jeu.famine(),
     delai: 4,
   },
@@ -155,7 +158,16 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
   const ligne = LIGNE_BATIMENT[bat.id];
   // ressource pas encore exploitable : on dit à quel âge (Thomas, 2026-12-17 : « débloqué à l'âge II »)
   let bloque: string | undefined;
-  if (ligne && arbre && niveauLigne(arbre.acquis, ligne) < n) {
+  let age: number | undefined;
+  // un niveau N attend l'âge N, et une ressource pas encore découverte bloque aussi (Thomas, 2026-12-18 : « on doit
+  // comprendre que c'est une question d'âge » ; pas de briques avant l'âge II). Les réserves ne suivent que leur prix.
+  const px = prixBatiment(bat, n);
+  const ageRes = Math.max(1, ...(["argile", "pierre", "fer"] as const).filter((k) => (px[k] ?? 0) > 0).map((k) => CASES_DE[k].age));
+  const ageRequis = Math.min(5, Math.max(bat.id.startsWith("depot_") ? 1 : n, ageRes));
+  if (!jeu.infini && jeu.age < ageRequis) {
+    age = ageRequis;
+    bloque = tr("Âge {a} requis").replace("{a}", ROMAIN[ageRequis]);
+  } else if (ligne && arbre && niveauLigne(arbre.acquis, ligne) < n) {
     const tech = TECHNOS.find((x) => x.ligne === ligne && x.niveau === n);
     bloque = tech && tech.age > jeu.age
       ? tr("Débloqué à l'âge {a}").replace("{a}", ROMAIN[tech.age])
@@ -163,6 +175,7 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
   }
   return {
     bloque,
+    age,
     picto: bat.picto,
     nom: `${tr(bat.nom)} ${ROMAIN[n]}`,
     detail: tr(bat.detail),
@@ -298,6 +311,7 @@ function toast(texte: string): void {
     document.body.appendChild(toastEl);
   }
   toastEl.textContent = texte;
+  journal.ajouter("info", texte);
   toastEl.style.opacity = "1";
   const fin = (toastFin = performance.now() + 2600);
   setTimeout(() => {
@@ -432,6 +446,12 @@ function choixPour(id: number): Choix[] {
         },
       });
     }
+    // C116 : le passage à l'âge suivant se recherche aussi depuis la citadelle
+    const as = dev.actif("arbre") ? arbre?.ageSuivant() : null;
+    if (as) ch.push({
+      picto: as.t.picto, style: "couleur", nom: tr(as.t.nom), detail: tr(as.t.desc), duree: dureeRecherche(as.t), prix: as.t.prix, bloque: as.raison,
+      valider: () => { if (arbre?.lancer(as.t)) { toast(tr("Recherche lancée : {n}.").replace("{n}", tr(as.t.nom))); son.jouer("chantier_lance"); } },
+    });
     ch.push({ picto: "loupe", nom: tr("Prospecter"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: cherche });
     const e = choixEscouade(id);
     return e ? [...ch, e] : ch;
@@ -496,6 +516,8 @@ function jeuTap(mx: number, my: number): void {
       } else {
         const a = map.fiches[e.tuile];
         const q = positions().get(e.id);
+        // C122 : on part de l'endroit où l'escouade se tient (sa rive), pas de la place par défaut de la case
+        if (q) { e.ox = q.x; e.oy = q.y; }
         poserRive(e, id, q?.x ?? a.x, q?.y ?? a.y);
         jeu.envoyer(e.id, id, horloge.jour, distanceMarche(a.x, a.y, b.x, b.y));
       }
@@ -585,7 +607,7 @@ let moisInfluence = -1;
 let voileRoue = 0;
 let perfT = 0, perfN = 0, perfLent = 0;
 // réglages des menus (Paramètres, refonte validée par Thomas le 2026-12-18)
-let econome = false, texteK = 1, derniereImage = 0, imageSousMenu = 0;
+let econome = false, texteK = 1, derniereImage = 0, imageSousMenu = 0, menuDepuis = 0;
 let popMax = 0, peurMax = 0;
 function suivrePerf(dt: number): void {
   if (econome || phase !== "carte" || dt <= 0 || dt > 0.25) return;
@@ -601,6 +623,7 @@ function suivrePerf(dt: number): void {
 }
 
 function resize(): void {
+  menuDepuis = 0; // redessiner la carte figée sous le menu après un changement de taille
   const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2) * Math.pow(0.8, qualite));
   const r = canvas.getBoundingClientRect();
   canvas.width = Math.round(r.width * dpr);
@@ -622,6 +645,8 @@ function draw(): void {
   const dt = t - lastT;
   lastT = t;
   suivrePerf(dt);
+  journal.visible(phase === "carte" && !menu?.affiche && !(atelier && atelier.mode !== "jeu"));
+  document.body.classList.toggle("menuon", !!menu?.affiche); // C114 : objectif caché sous les menus
   son.maj({
     nuit: map.nuit > 0.5 ? 0 : map.nuit > 0.15 ? 1 : 0,
     pleineLune: map.nuit > 0.5, sang: map.sang && map.nuit > 0.5,
@@ -769,7 +794,12 @@ function draw(): void {
     // la carte se cale sur la citadelle dès qu'elle est prête, même sous le menu (fond flouté des menus)
     if (map.ready && !centreAuDepart) { centreAuDepart = true; poserCitadelle(); charger(); centrer(); }
     // sous les menus, la carte n'est redessinée que 4 fois par seconde : elle reste visible, floutée, sans coûter
-    if (menu?.ouvert) { if (t - imageSousMenu < 0.25) { requestAnimationFrame(draw); return; } imageSousMenu = t; }
+    // C106 : sous un menu, la carte se fige après 1 s (les redessins sous le flou faisaient clignoter les tablettes)
+    if (menu?.ouvert) {
+      if (!menuDepuis) menuDepuis = t;
+      if (t - menuDepuis > 1 || t - imageSousMenu < 0.25) { requestAnimationFrame(draw); return; }
+      imageSousMenu = t;
+    } else menuDepuis = 0;
     map.draw(ctx, cam, t, dt);
     ambiance.draw(ctx, cam.rx, cam.ry, cam.rw, cam.rh, map.nuit, map.sang, t, Math.min(dt, 0.1), horloge.enPause);
     // cercle de sélection ouvert : la carte se voile pour ne pas surcharger (Thomas, 2026-12-16)
@@ -816,8 +846,8 @@ function draw(): void {
       const [ax, ay] = map.centreEcran(map.citadelle, cam);
       if (jeu.alerteEvt) {
         const [lx, ly] = posAlerte();
-        alerte.maj(jeu.famine(), lx - 52, ly + 14, !menu?.ouvert);
-      } else alerte.maj(jeu.famine(), ax, ay - 34 * Math.min(2, cam.zoom), !menu?.ouvert);
+        alerte.maj(jeu.famine(), lx - 52, ly + 14, !menu?.ouvert, jeu.stocks.nourriture, jeu.consommation().nourriture);
+      } else alerte.maj(jeu.famine(), ax, ay - 34 * Math.min(2, cam.zoom), !menu?.ouvert, jeu.stocks.nourriture, jeu.consommation().nourriture);
     }
     // annexion : retour à la mécanique précédente (Thomas, 2026-12-16) ; la frontière change d'un coup à la fin
     if (ressources) {
@@ -827,18 +857,25 @@ function draw(): void {
       if (tel) {
         const bas = window.innerHeight - basT;
         objectif?.placeTel(cam.rx + cam.rw / 2, bas, Math.min(TELEPHONE.objectif, cam.rw * 0.5));
+        journal.place(cam.rx + cam.rw / 2 - Math.min(TELEPHONE.objectif, cam.rw * 0.5) / 2 - 44, bas, 36);
         astuces.place(gT, bas + 36, 1);
         ressources.placeTel(gT, hautT, basT - 40, cam.rx, cam.ry, cam.rw, cam.rh, TELEPHONE.ligne.min, TELEPHONE.ligne.max);
       } else {
-        const ow = objectif ? objectif.place(cam.rx, window.innerHeight - (cam.ry + cam.rh) + 10, kb, libre) + 6 * kb : 0;
+        const basO = window.innerHeight - (cam.ry + cam.rh) + 10, cl = 66 * kb; // cloche des notifications à gauche de l'objectif (C104)
+        journal.place(cam.rx + 10, basO + 4 * kb, 60 * kb);
+        const ow = objectif ? objectif.place(cam.rx + cl, basO, kb, libre - 66) + 6 * kb + cl : 0;
         astuces.place(cam.rx + 10, window.innerHeight - (cam.ry + cam.rh) + 10 + 80 * kb, kb);
         ressources.place(cam.rx, cam.ry, cam.rw, cam.rh, fs, ow);
       }
-      astuces.maj(horloge.enPause ? 0 : Math.min(0.25, dt), !!objectif?.bloque() || !!radial?.ouvert);
+      // délai réel, même en pause (Thomas, 2026-12-18) ; pas de nouvelle astuce pendant la pause
+      astuces.maj(Math.min(0.25, dt), !!objectif?.bloque() || !!radial?.ouvert, horloge.enPause);
       // objectifs successifs : on passe au suivant quand celui en cours est tenu ; le dernier fait gagner
       const eo = etatObjectifs();
       const oc = OBJECTIFS[jeu.objectif];
-      if (oc && jeu.objDebut[oc.id] === undefined) jeu.objDebut[oc.id] = horloge.jour;
+      if (oc && jeu.objDebut[oc.id] === undefined) {
+        jeu.objDebut[oc.id] = horloge.jour;
+        journal.ajouter("objectif", `${tr("Objectif")} ${jeu.objectif + 1} / ${OBJECTIFS.length}`, tr(oc.titre));
+      }
       objectif?.maj(eo, jeu.objectif);
       // un objectif à la fois : on voit d'abord sa jauge se remplir (Thomas, 2026-12-17)
       if (jeu.objectif < OBJECTIFS.length && OBJECTIFS[jeu.objectif].mesure(eo) >= OBJECTIFS[jeu.objectif].but && (!objectif || objectif.peutPasser())) {
@@ -876,7 +913,10 @@ function draw(): void {
         const n = jeu.chantiers.length;
         if (n > sonEtat.chantiers) son.jouer("chantier_lance");
         const fam = jeu.famine();
-        if (fam && !sonEtat.famine) son.jouer("alerte");
+        if (fam && !sonEtat.famine) {
+          son.jouer("alerte");
+          journal.ajouter("alerte", tr(jeu.stocks.nourriture > 0 ? "Disette" : "Famine"), tr(jeu.stocks.nourriture > 0 ? "Les vivres ne suffiront pas le mois prochain." : "Les habitants meurent de faim, la peur augmente."));
+        }
         const palier = [50, 70, 90].filter((x) => jeu.peur >= x).length;
         if (dev.actif("peur") && palier !== sonEtat.palier) son.jouer(palier > sonEtat.palier ? "peur_monte" : "peur_descend");
         const inf = `${Math.round(jeu.influence.aristocrates)}/${Math.round(jeu.influence.miliciens)}/${Math.round(jeu.influence.clerge)}`;
@@ -1287,9 +1327,11 @@ const ALERTE_DUREE = 30;
  * est prise d'office.
  */
 function alerterEvenement(id: string, sur: string): void {
-  son.jouer("alerte");
   if (jeu.evenementsFaits.includes(id) || jeu.alerteEvt) return;
   jeu.alerteEvt = { id, sur, debut: horloge.jour, duree: ALERTE_DUREE };
+  son.jouer("alerte");
+  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id);
+  journal.ajouter("alerte", e ? tr(e.t) : tr("Événement"), tr("Touchez le losange rouge au-dessus de la citadelle."));
 }
 function ouvrirAlerte(): void {
   const a = jeu.alerteEvt;
@@ -1548,6 +1590,7 @@ function pastille(g: CanvasRenderingContext2D, x: number, y: number, r: number, 
 const cibles = new Cibles(SC.widgets ?? {});
 
 astuces.quandToucheNotion = (c) => cibles.pousser(c, 10);
+astuces.quandMontre = (titre, texte) => journal.ajouter("astuce", titre, texte);
 
 /** Règle le jeu sur le scénario de la partie (mission ou partie libre) : objectifs, widgets, dévoilement, calendrier. */
 function appliquerMission(): void {
@@ -2060,6 +2103,7 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
   const m = mode ?? jeu.mode ?? "campagne";
   const mis = mission ?? jeu.mission ?? 1;
   jeu = new Jeu();
+  journal.vider();
   jeu.mode = m;
   jeu.mission = m === "campagne" ? mis : 1;
   appliquerMission();

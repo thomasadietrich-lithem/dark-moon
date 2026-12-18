@@ -304,7 +304,7 @@ class Escouade:
     def mat(self, x0, base_y, top_y, bois=(80, 58, 40), courbe=0.0):
         U, g = self.U, self.g
         pts = [(x0 + math.sin(v * 3) * courbe * U, base_y + (top_y - base_y) * v) for v in np.linspace(0, 1, 10)]
-        self.gs.line([(x0 + U * .4, base_y + U * .3), (x0 + U * 4.8, base_y + U * 3.0)], fill=120, width=int(U * .2))
+        pass  # ombre du mât retirée (Thomas, 2026-12-18, C121) : self.gs.line([(x0 + U * .4, base_y + U * .3), (x0 + U * 4.8, base_y + U * 3.0)], fill=120, width=int(U * .2))
         g.line(pts, fill=bois, width=int(U * .24), joint="curve")
         return pts[-1]
 
@@ -322,7 +322,7 @@ class Escouade:
                 dy = U * (.15 + .7 * rng.random())       # bord déchiré
             lb.append((tx0 + bw * t + wave(t, 1), ty + bh + dy))
         flag = [(tx0 + wave(0, 0), ty), (tx0 + bw + wave(1, 0), ty)] + droite[1:] + lb + gauche[::-1][:-1]
-        self.gs.polygon([(x + U * 2.4, y + U * 3.4) for x, y in flag], fill=85)
+        pass  # ombre rectangulaire du drapeau retirée (C121) : self.gs.polygon([(x + U * 2.4, y + U * 3.4) for x, y in flag], fill=85)
         g.polygon(flag, fill=coul)
         for k in range(6):
             t0, t1 = k / 6, (k + 1) / 6

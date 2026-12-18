@@ -416,7 +416,7 @@ def citadelle(case, N, g, caserne=1):
     et débordent hors du dernier mur quand les cours sont pleines. Citadelle haute + peu de maisons
     = cours vides."""
     C, M = N if isinstance(N, tuple) else (min(3, (N + 1) // 2), N)
-    S = Scene(case, M, g)
+    S = Scene(case, max(1, M), g)
     T = case.T
     rng = S.r("ancre")
     rm = case.masque_routes(9, avec_ajouts=False)
@@ -444,7 +444,8 @@ def citadelle(case, N, g, caserne=1):
     # rues : une rue en anneau au milieu de chaque cour, puis hors les murs
     anneaux = [R + PAS / 2 for R in murs] + [murs[-1] + 14 + 16 * j for j in range(3)]
     # combien d'anneaux faut-il pour loger les maisons de ce niveau ?
-    n_maisons = [12, 26, 40, 58, 80][M - 1]
+    # M = 0 : pas encore de Maisons, les cours sont vides (Thomas, 2026-12-18 : bâtir les Maisons doit se voir)
+    n_maisons = [0, 12, 26, 40, 58, 80][M]
     cap, n_ann = 0, 0
     for i, rr in enumerate(anneaux):
         cap += int(2 * 2 * math.pi * rr / 13 * 0.7)
@@ -521,7 +522,7 @@ def citadelle(case, N, g, caserne=1):
                         S.fumees.append((x, y, 6))
     S.obj("puits_eau", ax + murs[0] + 5, ay - 4)
     S.marcheurs(2 + M, S.r("marche"))
-    S.gens([4, 7, 11, 15, 20][M - 1], (ax, ay), rng, rayon=anneaux[-1])
+    S.gens([2, 4, 7, 11, 15, 20][M], (ax, ay), rng, rayon=anneaux[-1])
     for sg in rues:
         for p in sg[:: max(5, 16 - 2 * M)]:
             S.lumieres.append((p[0], p[1], 3, "torche"))

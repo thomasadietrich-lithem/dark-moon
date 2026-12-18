@@ -192,7 +192,7 @@ export class Bandeau {
     bq.classList.add("bq");
     // titre au-dessus, comme « Influence », et boutons plus grands (Thomas, 2026-12-16)
     const tc = document.createElement("h4");
-    tc.textContent = tr("Royaume");
+    tc.textContent = tr("Domaine");
     const rg = document.createElement("div");
     rg.className = "rg";
     // le bouton Défense est retiré (Thomas, 2026-12-16) : les troupes se construisent à la citadelle
