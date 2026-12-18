@@ -818,7 +818,8 @@ function draw(): void {
     if (map.ready && !centreAuDepart) { centreAuDepart = true; poserCitadelle(); charger(); centrer(); }
     // sous les menus, la carte n'est redessinée que 4 fois par seconde : elle reste visible, floutée, sans coûter
     // C106 : sous un menu, la carte se fige après 1 s (les redessins sous le flou faisaient clignoter les tablettes)
-    if (menu?.ouvert) {
+    // C145 : « affiche » couvre aussi la pause et les paramètres (ouvert ne couvrait que le menu principal)
+    if (menu?.affiche) {
       if (!menuDepuis) menuDepuis = t;
       if (t - menuDepuis > 1 || t - imageSousMenu < 0.25) { requestAnimationFrame(draw); return; }
       imageSousMenu = t;
@@ -891,7 +892,11 @@ function draw(): void {
         ressources.place(cam.rx, cam.ry, cam.rw, cam.rh, fs, ow);
       }
       // délai réel, même en pause (Thomas, 2026-12-18) ; pas de nouvelle astuce pendant la pause
-      astuces.maj(Math.min(0.25, dt), !!objectif?.bloque() || !!radial?.ouvert, horloge.enPause);
+      // C146 (Thomas, 2026-12-18) : jamais une astuce en même temps qu'une annonce d'objectif ; on accompagne le regard,
+      // d'abord l'objectif, puis l'astuce 1,5 s après que l'annonce s'est posée en bas à gauche
+      if (objectif?.annonce()) finAnnonce = performance.now();
+      const apresAnnonce = performance.now() - finAnnonce < 1500;
+      astuces.maj(Math.min(0.25, dt), !!objectif?.bloque() || !!radial?.ouvert || apresAnnonce, horloge.enPause);
       // objectifs successifs : on passe au suivant quand celui en cours est tenu ; le dernier fait gagner
       const eo = etatObjectifs();
       const oc = OBJECTIFS[jeu.objectif];
@@ -1299,6 +1304,8 @@ function combats(): void {
 let finDePartie = false;
 /** Heure réelle (ms) où la fenêtre de victoire s'ouvre, après que la caméra a montré la trouvaille ; 0 = rien en attente. */
 let victoireA = 0;
+/** Dernier instant (ms) où une annonce d'objectif était à l'écran (C146). */
+let finAnnonce = 0;
 /** Chaos de fin par la Peur : la citadelle brûle (secondes, horloge de l'écran). */
 let chaosDepuis: number | null = null;
 /** Change à chaque nouvelle partie ou reprise : un chaos de la partie d'avant ne déborde pas (Thomas, 2026-12-17 20 h 53). */

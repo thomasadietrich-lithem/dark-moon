@@ -104,8 +104,9 @@ const ECRITES = 2;
 const CSS = `
 .m5{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;font-family:Georgia,serif;color:#f2ecdc;overflow:hidden}
 .m5.on{display:flex}
-.m5 .fond{position:absolute;inset:0;background:rgba(30,28,38,.35);-webkit-backdrop-filter:blur(6px) brightness(.55) saturate(.6);backdrop-filter:blur(6px) brightness(.55) saturate(.6)}
-.m5.jeu .fond{background:rgba(20,18,26,.2);-webkit-backdrop-filter:blur(1.5px) brightness(.62) saturate(.7);backdrop-filter:blur(1.5px) brightness(.62) saturate(.7)}
+/* C145 : plus de flou d'arrière-plan (backdrop-filter), il clignotait sur tablette ; un voile sombre fixe à la place */
+.m5 .fond{position:absolute;inset:0;background:rgba(12,11,18,.86)}
+.m5.jeu .fond{background:rgba(12,11,18,.62)}
 .m5 .sc{position:relative;width:844px;height:390px;flex:none}
 .m5 *{box-sizing:border-box}
 .m5 svg{display:block}

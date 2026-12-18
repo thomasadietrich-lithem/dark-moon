@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.88 (2026-12-18)
+- C145 : menus sans flou d'arrière-plan (voile sombre fixe), et la carte se fige sous tous les menus (pause et paramètres compris) : plus de clignotement.
+- C146 : une astuce n'apparaît jamais pendant l'annonce d'un objectif ; elle attend 1,5 s après qu'il s'est posé en bas à gauche.
+
 ## 0.0.87 (2026-12-18)
 - Nouvelles pastilles de la roue choisies par Thomas : Stockage = entrepôt en pierre et bois (s2), Maisons = hameau de 3 maisons (m1), en couleur.
 - Sons choisis par Thomas : influence (carillon plus doux), pleine lune (deux corbeaux au loin), nouveau son de lune de sang (cœur et bourdon) qui remplace les corbeaux pendant la lune de sang.
