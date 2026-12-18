@@ -105,6 +105,7 @@ const MISSIONS: { nom: string; txt: string; grav: string; x: number; y: number; 
 const ECRITES = 2;
 
 const CSS = `
+body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn .afam,body.menuOn .rad,body.menuOn .jnp{visibility:hidden!important}
 .m5{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;font-family:Georgia,serif;color:#f2ecdc;overflow:hidden}
 .m5.on{display:flex}
 /* C145 : plus de flou d'arrière-plan (backdrop-filter), il clignotait sur tablette ; un voile sombre fixe à la place */
@@ -156,7 +157,7 @@ const CSS = `
 /* habillage C « encre et liseré or » du menu principal (Thomas, 2026-12-18 17 h 45) */
 .m5.principal .mis:not(.boutique){background:rgba(8,12,30,.55);border:1px solid rgba(255,214,120,.42);box-shadow:none} /* pas de backdrop-filter : il fait clignoter les menus sur tablette (C145, C166) */
 .m5.principal .mis:not(.boutique) .num{background:transparent;border-color:rgba(255,214,120,.55);color:#ffd678}
-.m5 .pied .mis{flex:1;padding:6px 8px;justify-content:center;gap:7px;font-size:13.5px;white-space:nowrap;height:42px}
+.m5 .pied .mis{flex:1;padding:6px 12px;justify-content:flex-start;gap:18px;font-size:13.5px;white-space:nowrap;height:42px}
 .m5 .pied .num{width:30px;height:30px}.m5 .pied .num svg{width:18px;height:18px}
 .m5 .mis.boutique{border-color:rgba(226,190,120,.8);background:linear-gradient(100deg,rgba(120,40,34,.85),rgba(84,70,78,.95) 55%);position:relative;overflow:hidden}
 .m5 .mis.boutique .num{color:#ffd678;border-color:rgba(255,214,120,.7);background:rgba(40,20,20,.4)}

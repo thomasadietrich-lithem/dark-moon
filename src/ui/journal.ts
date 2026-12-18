@@ -69,7 +69,10 @@ export class Journal {
   }
 
   /** Ajoute une notification. Deux fois la même à la suite : on ne la note qu'une fois. */
+  /** Appelé à chaque entrée ajoutée (son de notification, SONS 2026-12-18). */
+  quandAjoute: ((genre: Genre) => void) | null = null;
   ajouter(genre: Genre, titre: string, texte = ""): void {
+    this.quandAjoute?.(genre);
     const d = this.liste[0];
     if (d && d.titre === titre && d.texte === texte) return;
     this.liste.unshift({ genre, titre, texte, date: this.date() });

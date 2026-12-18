@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.117 — 2026-12-18
+- Sons : battement d'ailes de pigeon pour les notifications ordinaires, piquet planté quand une case devient à vous.
+- Menu ouvert : plus aucune fenêtre de la partie visible derrière ou à côté (C177).
+- Menu principal : Paramètres et En savoir plus alignés à gauche comme les boutons du haut.
+
 ## 0.0.116 — 2026-12-18
 - Chaque case bâtie (champs, scierie…) est reliée à la citadelle par une piste de terre, qui suit les routes peintes quand il y en a (C175).
 - La tour de Malbuisson se dessine là où le scénario la place, et sa case se découvre à la victoire si elle était encore sous la brume (C176).

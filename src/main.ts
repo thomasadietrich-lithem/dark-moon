@@ -639,7 +639,7 @@ function finirChantiers(): void {
   for (const c of jeu.avance(horloge.jour)) {
     if (c.type !== "decouverte" && c.type !== "prise") son.jouer("batiment_termine");
     if (c.type === "decouverte") { map.setHidden(c.tuile, false); son.jouer("case_exploree"); }
-    else if (c.type === "prise") map.setStatut(c.tuile, "possede");
+    else if (c.type === "prise") { map.setStatut(c.tuile, "possede"); son.jouer("revendication"); }
     else if (c.type === "construction" && c.tuile !== map.citadelle) {
       map.batiments.set(c.tuile, { picto: map.fiches[c.tuile].ressource ?? "maison", niveau: c.niveau ?? 1 });
     }
@@ -707,6 +707,8 @@ function draw(): void {
   lastT = t;
   suivrePerf(dt);
   journal.visible(phase === "carte" && !menu?.affiche && !(atelier && atelier.mode !== "jeu"));
+  // C177 (Thomas, 2026-12-18 22 h 33) : menu ouvert = aucune fenêtre de la partie par-dessus ou à côté
+  document.body.classList.toggle("menuOn", !!menu?.affiche);
   document.body.classList.toggle("menuon", !!menu?.affiche);
   horloge.bloquer("portrait", paysage.portrait); // C114 : objectif caché sous les menus
   horloge.bloquer("roue", !!radial?.ouvert); // C142 (Thomas, 2026-12-18) : roue de construction ouverte = temps arrêté
@@ -1780,6 +1782,13 @@ const cibles = new Cibles(SC.widgets ?? {});
 astuces.quandToucheNotion = (c) => cibles.pousser(c, 10);
 astuces.quandMontre = (titre, texte) => journal.ajouter("astuce", titre, texte);
 astuces.quandSupprime = (titre, texte) => journal.retirer(titre, texte);
+// pigeon voyageur pour les notifications ordinaires ; la clochette reste aux alertes (Thomas, 2026-12-18 22 h 33)
+let dernierPigeon = 0;
+journal.quandAjoute = (g) => {
+  if (g === "alerte" || performance.now() - dernierPigeon < 1500) return;
+  dernierPigeon = performance.now();
+  son.jouer("notification");
+};
 
 /** Règle le jeu sur le scénario de la partie (mission ou partie libre) : objectifs, widgets, dévoilement, calendrier. */
 function appliquerMission(): void {
