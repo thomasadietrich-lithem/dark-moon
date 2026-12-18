@@ -115,7 +115,7 @@ const astuces = new Astuces([
   {
     // Thomas, 2026-12-17 20 h 58
     id: "faim",
-    texte: "Les vivres vont manquer : touchez la citadelle et prospectez avec la loupe pour trouver de la nourriture.",
+    texte: "La nourriture va manquer : touchez la citadelle et prospectez avec la loupe pour trouver de la nourriture.",
     quand: () => jeu.famine(),
     delai: 4,
   },
@@ -232,7 +232,7 @@ function choixEscouade(id: number): Choix | null {
   return {
     picto: "epees",
     nom: `${tr("Escouade")} ${n + 1} / ${max}`,
-    detail: `${tr(RANGS[Math.min(2, jeu.rangMilitaire)])} · ${tr("Entretien : {o} or et {n} vivres par mois").replace("{o}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].or)).replace("{n}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].nourriture))}`,
+    detail: `${tr(RANGS[Math.min(2, jeu.rangMilitaire)])} · ${tr("Entretien : {o} or et {n} de nourriture par mois").replace("{o}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].or)).replace("{n}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].nourriture))}`,
     duree: DUREE_ESCOUADE,
     prix: PRIX_ESCOUADE,
     valider: () => jeu.lancer({ tuile: id, type: "escouade", debut: horloge.jour, duree: DUREE_ESCOUADE }, PRIX_ESCOUADE),
@@ -379,7 +379,19 @@ function escouadeA(mx: number, my: number): Escouade | null {
 function choixExplorer(id: number): Choix {
   // pendant une autre exploration, on peut déjà acheter la suivante : elle attend son tour
   const nom = tr("Explorer");
-  return { picto: "boussole", nom, detail: "", sansDuree: true, duree: DUREE_DECOUVERTE, prix: PRIX_DECOUVERTE, valider: () => jeu.lancer({ tuile: id, type: "decouverte", debut: horloge.jour, duree: DUREE_DECOUVERTE }, PRIX_DECOUVERTE) };
+  const prix = prixDecouverte(id);
+  return { picto: "boussole", nom, detail: "", sansDuree: true, duree: DUREE_DECOUVERTE, prix, valider: () => jeu.lancer({ tuile: id, type: "decouverte", debut: horloge.jour, duree: DUREE_DECOUVERTE }, prix) };
+}
+
+/**
+ * C169 (Thomas, 2026-12-18 22 h 18) : plus on s'éloigne de la citadelle, plus explorer et revendiquer coûtent cher,
+ * en restant doux au départ. Anneau 1 (voisines) et 2 : prix de base ; ensuite +40 % par anneau.
+ */
+function coefDistance(id: number): number {
+  return 1 + 0.4 * Math.max(0, map.anneau(id) - 2);
+}
+function prixDecouverte(id: number): typeof PRIX_DECOUVERTE {
+  return { ...PRIX_DECOUVERTE, or: Math.round((PRIX_DECOUVERTE.or ?? 0) * coefDistance(id)) };
 }
 
 /**
@@ -387,7 +399,7 @@ function choixExplorer(id: number): Choix {
  * 1 or de moins tous les 3 jours de présence, jamais moins de 3 or (chiffres d'exemple).
  */
 function prixPrise(id: number): typeof PRIX_PRISE {
-  const base = PRIX_PRISE.or ?? 0;
+  const base = Math.round((PRIX_PRISE.or ?? 0) * coefDistance(id));
   return { ...PRIX_PRISE, or: Math.max(Math.min(3, base), base - Math.floor((jeu.presence?.[id] ?? 0) / 3)) };
 }
 
@@ -525,7 +537,7 @@ function jeuTap(mx: number, my: number): void {
     const [sx, sy] = map.centreEcran(c.tuile, cam);
     const [cx, cy] = cam.toMap(...croixJauge(sx, sy));
     if (Math.hypot(mx - cx, my - cy) < 11 / cam.k) {
-      jeu.annuler(c, horloge.jour, c.type === "decouverte" ? PRIX_DECOUVERTE : prixPrise(c.tuile));
+      jeu.annuler(c, horloge.jour, c.type === "decouverte" ? prixDecouverte(c.tuile) : prixPrise(c.tuile));
       return map.select(null);
     }
   }
@@ -996,7 +1008,7 @@ function draw(): void {
         const fam = jeu.famine();
         if (fam && !sonEtat.famine) {
           son.jouer("alerte");
-          journal.ajouter("alerte", tr(jeu.stocks.nourriture > 0 ? "Disette" : "Famine"), tr(jeu.stocks.nourriture > 0 ? "Les vivres ne suffiront pas le mois prochain." : "Les habitants meurent de faim, la peur augmente."));
+          journal.ajouter("alerte", tr(jeu.stocks.nourriture > 0 ? "Disette" : "Famine"), tr(jeu.stocks.nourriture > 0 ? "La nourriture ne suffira pas le mois prochain." : "Les habitants meurent de faim, la peur augmente."));
         }
         const palier = [50, 70, 90].filter((x) => jeu.peur >= x).length;
         if (dev.actif("peur") && palier !== sonEtat.palier) son.jouer(palier > sonEtat.palier ? "peur_monte" : "peur_descend");
@@ -1066,6 +1078,7 @@ function envoyerEclaireur(k: string): void {
   }
   if (!jeu.lancer({ tuile: meilleure, type: "decouverte", debut: horloge.jour, duree: DUREE_ECLAIREUR }, PRIX_ECLAIREUR)) return;
   toast(tr("L'éclaireur part : il revient dans {n} jours.").replace("{n}", String(DUREE_ECLAIREUR)));
+  map.lancerLongueVue(meilleure);
   cam.focus(f.x, f.y, Math.max(cam.zoom, 2));
 }
 
@@ -1759,6 +1772,7 @@ const cibles = new Cibles(SC.widgets ?? {});
 
 astuces.quandToucheNotion = (c) => cibles.pousser(c, 10);
 astuces.quandMontre = (titre, texte) => journal.ajouter("astuce", titre, texte);
+astuces.quandSupprime = (titre, texte) => journal.retirer(titre, texte);
 
 /** Règle le jeu sur le scénario de la partie (mission ou partie libre) : objectifs, widgets, dévoilement, calendrier. */
 function appliquerMission(): void {

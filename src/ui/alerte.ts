@@ -43,7 +43,7 @@ export class AlerteFamine {
    */
   private texte(stock = 0, besoin = 0): void {
     const html = stock > 0
-      ? `<i>!</i><span><b>${tr("Disette")}</b>${tr("Plus que {s} vivres pour {c} mangés par mois : trouvez de la nourriture.").replace("{s}", String(Math.floor(stock))).replace("{c}", String(Math.ceil(besoin)))}</span>`
+      ? `<i>!</i><span><b>${tr("Disette")}</b>${tr("Plus que {s} de nourriture pour {c} mangés par mois : trouvez-en.").replace("{s}", String(Math.floor(stock))).replace("{c}", String(Math.ceil(besoin)))}</span>`
       : `<i>!</i><span><b>${tr("Famine")}</b>${tr("Les habitants meurent de faim, la peur augmente.")}</span>`;
     if (html === this.contenu) return;
     this.contenu = html;

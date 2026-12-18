@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.0.111 — 2026-12-18
+- Loupe en laiton (roue et expéditions, avec effet de zoom sous le verre) et longue-vue de l'éclaireur (cercle de vue qui fouille la brume).
+- Gravures du passeur, du solstice et du briquetier.
+- Astuces : deux boutons, ranger dans les notifications ou supprimer (C168).
+- Explorer et revendiquer coûtent plus cher loin de la citadelle : prix de base jusqu'au 2e anneau, puis +40 % par anneau (C169).
+- Objectif 4 du scénario 1 compté sur 60 (30 de nourriture + 30 de bois) (C170).
+- « Vivres » remplacé par « nourriture » dans tous les textes (C171).
+- Le widget visé par une astuce gigote dès qu'elle apparaît, dont l'avance rapide (C172).
+
 ## 0.0.110
 - Mission 1 rév. 28 : au départ, seules la citadelle, un bois, un pré et une friche sont visibles (champ regions_visibles du scénario).
 

@@ -101,6 +101,26 @@ export class AnimatedMap {
   /** Bandes ennemies et mêlées : dessinées par le jeu (coordonnées de carte), avant les escouades. */
   dessinerTroupes: ((g: CanvasRenderingContext2D, px: number, t: number, couche: "sol" | "brume") => void) | null = null;
   /** Cases reliées à une case (terre ou pont). */
+  private anneaux: number[] = [];
+  private anneauxDe = -1;
+  /** Nombre de cases à traverser depuis la citadelle (1 = voisine). */
+  anneau(id: number): number {
+    if (this.anneauxDe !== this.citadelle) {
+      this.anneauxDe = this.citadelle;
+      this.anneaux = this.fiches.map(() => Infinity);
+      if (this.citadelle >= 0) {
+        this.anneaux[this.citadelle] = 0;
+        const file = [this.citadelle];
+        while (file.length) {
+          const a = file.shift()!;
+          for (const b of this.voisins(a)) if (this.anneaux[b] === Infinity) { this.anneaux[b] = this.anneaux[a] + 1; file.push(b); }
+        }
+      }
+    }
+    const n = this.anneaux[id];
+    return Number.isFinite(n) ? n : 1;
+  }
+
   voisins(id: number): number[] {
     return [...(this.relies[id] ?? [])];
   }
@@ -580,6 +600,94 @@ export class AnimatedMap {
       this.fx.reveal(prev, ox, oy, 75 + Math.hypot(f.x - ox, f.y - oy));
       this.revealAt.set(id, this.now + 1.6);
     }
+  }
+
+  /** Longue-vue de l'éclaireur (Thomas, 2026-12-18 22 h 12-22 h 13) : un cercle de vue fouille la brume. */
+  private longuesVues: { arrets: number[]; t0: number }[] = [];
+  lancerLongueVue(cible: number): void {
+    const cit = this.fiches[this.citadelle];
+    const cachees = this.fiches.filter((f) => this.hidden.has(f.id) && f.id !== cible && f.biome !== "lac")
+      .sort((a, b) => Math.hypot(a.x - cit.x, a.y - cit.y) - Math.hypot(b.x - cit.x, b.y - cit.y)).slice(0, 10);
+    const leurres: number[] = [];
+    while (leurres.length < 3 && cachees.length) leurres.push(cachees.splice(Math.floor(Math.random() * cachees.length), 1)[0].id);
+    this.longuesVues.push({ arrets: [...leurres, cible], t0: this.now });
+  }
+  private dessinerLonguesVues(g: CanvasRenderingContext2D, t: number, px: number): void {
+    const TR = 0.5, ARRET = 1, FIN = 1.6, FONDU = 0.6;
+    const doux = (x: number) => x * x * (3 - 2 * x);
+    this.longuesVues = this.longuesVues.filter((L) => t - L.t0 < L.arrets.length * TR + (L.arrets.length - 1) * ARRET + FIN + FONDU);
+    const sol = this.sols.get("ete");
+    const cit = this.fiches[this.citadelle];
+    for (const L of this.longuesVues) {
+      let e = t - L.t0, x = cit.x, y = cit.y, net = 0, al = 1, tremble = 0;
+      let prev = { x: cit.x, y: cit.y };
+      for (let i = 0; i < L.arrets.length; i++) {
+        const f = this.fiches[L.arrets[i]];
+        const der = i === L.arrets.length - 1;
+        if (e < TR) { const k = doux(Math.max(0, e) / TR); x = prev.x + (f.x - prev.x) * k; y = prev.y + (f.y - prev.y) * k; net = 0; break; }
+        e -= TR;
+        x = f.x; y = f.y;
+        if (!der) {
+          if (e < ARRET) { net = 0.4; tremble = 1; break; }
+          e -= ARRET;
+          prev = { x: f.x, y: f.y };
+        } else {
+          net = 0.8;
+          al = e < FIN ? 1 : Math.max(0, 1 - (e - FIN) / FONDU);
+        }
+      }
+      if (tremble) { x += Math.sin(t * 23) * 1.2 * px; y += Math.cos(t * 19) * 1.2 * px; }
+      const r = this.largeurCase() * 0.2;
+      g.save();
+      g.globalAlpha = al;
+      // le terrain caché se devine (40 % et flou sur les fausses pistes, 80 % et net sur la bonne case)
+      if (sol && net) {
+        g.save();
+        g.beginPath();
+        g.arc(x, y, r, 0, Math.PI * 2);
+        g.clip();
+        g.globalAlpha = al * net;
+        if (net < 0.8) g.filter = "blur(1.5px)";
+        g.drawImage(sol, 0, 0, MW, MH);
+        g.filter = "none";
+        g.restore();
+      }
+      // vignette sombre au bord
+      const v = g.createRadialGradient(x, y, r * 0.6, x, y, r);
+      v.addColorStop(0, "rgba(10,8,16,0)");
+      v.addColorStop(1, "rgba(10,8,16,.5)");
+      g.fillStyle = v;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+      if (net >= 0.8) {
+        g.strokeStyle = "rgba(255,214,120,.35)";
+        g.lineWidth = 9 * px;
+        g.stroke();
+      }
+      g.strokeStyle = "rgba(16,12,24,.85)";
+      g.lineWidth = 4 * px;
+      g.stroke();
+      g.strokeStyle = "#ffd678";
+      g.lineWidth = 1.3 * px;
+      g.stroke();
+      // la petite longue-vue reste posée près de la citadelle
+      picto(g, "longuevue", cit.x + 26 * px, cit.y + 14 * px, 8 * px, 1, "couleur");
+      g.restore();
+    }
+  }
+
+  private lc = 0;
+  /** Largeur moyenne d'une case (distance moyenne au centre voisin le plus proche), en px de carte. */
+  largeurCase(): number {
+    if (this.lc) return this.lc;
+    let tot = 0, n = 0;
+    for (const f of this.fiches) {
+      let m = Infinity;
+      for (const o of this.fiches) if (o !== f) m = Math.min(m, Math.hypot(o.x - f.x, o.y - f.y));
+      if (m < Infinity) { tot += m; n++; }
+    }
+    return (this.lc = n ? tot / n : 120);
   }
 
   /** Nouvelle partie : seules la citadelle (possédée) et ses deux voisines sont découvertes. */
@@ -1355,21 +1463,32 @@ export class AnimatedMap {
       if (!f0 || this.hidden.has(f0.id)) continue;
       const e = u - k;
       const al = Math.min(1, e / 0.18, (1 - e) / 0.18);
+      // loupe O7 (Thomas, 2026-12-18 22 h 12) : environ 15 % de la largeur d'une case, la carte grossie ×1,7 sous le
+      // verre, la ressource au centre du verre. Verre : centre (0,367 ; 0,359) de l'image, rayon 0,246.
+      const D = this.largeurCase() * 0.15;
       const lx = f0.x + Math.sin(t * 1.3 + k) * 6 * px;
-      const ly = f0.y - 26 * px + Math.cos(t * 1.1 + k) * 4 * px;
+      const ly = f0.y - 10 * px + Math.cos(t * 1.1 + k) * 4 * px;
+      const vx = lx + (0.367 - 0.5) * D, vy = ly + (0.359 - 0.5) * D, vr = 0.246 * D;
       g.save();
-      g.globalAlpha = 0.35 * al;
-      const gr = g.createRadialGradient(lx - 4 * px, ly - 4 * px, 0, lx - 4 * px, ly - 4 * px, 26 * px);
-      gr.addColorStop(0, "rgba(255,236,170,.9)");
-      gr.addColorStop(1, "rgba(255,236,170,0)");
-      g.fillStyle = gr;
-      g.fillRect(lx - 40 * px, ly - 40 * px, 80 * px, 80 * px);
       g.globalAlpha = al;
-      picto(g, "loupe", lx, ly, 30 * px, 1);
-      // la ressource dans le verre (centre du cercle : −0,15 × taille)
-      picto(g, P.ressource, lx - 4.5 * px, ly - 4.5 * px, 7.5 * px, 1, "couleur");
+      const m = g.getTransform();
+      const c0 = m.transformPoint(new DOMPoint(vx, vy));
+      const rD = vr * m.a;
+      if (rD > 3) {
+        g.save();
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.beginPath();
+        g.arc(c0.x, c0.y, rD, 0, Math.PI * 2);
+        g.clip();
+        const z = rD / 1.7;
+        g.drawImage(g.canvas, c0.x - z, c0.y - z, 2 * z, 2 * z, c0.x - rD, c0.y - rD, 2 * rD, 2 * rD);
+        g.restore();
+      }
+      picto(g, "loupe", lx, ly, D / 2.7, 1, "couleur");
+      picto(g, P.ressource, vx, vy, vr * 0.55, 1, "couleur");
       g.restore();
     }
+    this.dessinerLonguesVues(g, t, px);
     // numéros des cases (atelier ; Thomas, 2026-12-17 : « intègre les numéros dans l'atelier ») : les mêmes que sur
     // captures/carte_numerotee.png, id + 1
     if (this.options.numeros) {

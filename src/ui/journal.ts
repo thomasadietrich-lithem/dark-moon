@@ -81,6 +81,16 @@ export class Journal {
     }
   }
 
+  /** Retire une entrée (bulle supprimée à l'écran, C168). */
+  retirer(titre: string, texte: string): void {
+    const i = this.liste.findIndex((e) => e.titre === titre && e.texte === texte);
+    if (i < 0) return;
+    this.liste.splice(i, 1);
+    if (this.nonLues > 0) this.nonLues--;
+    this.majPastille();
+    if (this.ouvert) this.dessiner();
+  }
+
   vider(): void {
     this.liste = [];
     this.nonLues = 0;

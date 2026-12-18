@@ -204,7 +204,7 @@ export class MenuCirculaire {
       const n = document.createElement("span");
       n.textContent = c.nom;
       // Stockage et Maisons : pastilles peintes en couleur (Thomas, 2026-12-18 : s2 et m1)
-      b.append(dessin(c.picto, Math.round(50 * Math.max(0.88, k)), 1, c.style ?? (c.picto === "caisse" || c.picto === "maison" ? "couleur" : undefined)), n);
+      b.append(dessin(c.picto, Math.round(50 * Math.max(0.88, k)), 1, c.style ?? (["caisse", "maison", "loupe", "longuevue"].includes(c.picto) ? "couleur" : undefined)), n);
       if (c.age || c.verrou) {
         b.classList.add("verr");
         const g = document.createElement("em");

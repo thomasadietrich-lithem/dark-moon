@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 3,
+ "revision": 4,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -34,7 +34,7 @@ export const S02: Scenario = {
  "objectifs": [
   {
    "id": "depot_vivres",
-   "texte": "Bâtir une Réserve de vivres",
+   "texte": "Bâtir une Réserve de nourriture",
    "categorie": "eco",
    "difficulte": 1
   },
@@ -46,7 +46,7 @@ export const S02: Scenario = {
   },
   {
    "id": "vivres40",
-   "texte": "Rentrer 40 vivres avant l'hiver",
+   "texte": "Rentrer 40 de nourriture avant l'hiver",
    "categorie": "eco",
    "difficulte": 1
   },
@@ -330,7 +330,7 @@ export const S02: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : l'hiver",
-     "texte": "Le froid brûle plus de bois et les champs dorment. Sans vivres, la famine vide la citadelle."
+     "texte": "Le froid brûle plus de bois et les champs dorment. Sans nourriture, la famine vide la citadelle."
     }
    ]
   },
@@ -457,8 +457,5 @@ export const S02: Scenario = {
  },
  "standard": "claude/STANDARD_ECRITURE.md",
  "couts_note": "Mission 2 : coûts de 3 à 8, un seul effet par option, aucune Peur (grisée). Option payante = la faction payée baisse ; option gratuite = une faction monte. Ni pierre ni fer.",
- "illustrations_a_faire": [
-  "solstice",
-  "briquetier"
- ]
+ "illustrations_a_faire": []
 };

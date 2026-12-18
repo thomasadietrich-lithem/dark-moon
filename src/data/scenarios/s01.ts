@@ -45,7 +45,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 28,
+ "revision": 29,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -88,7 +88,7 @@ export const S01: Scenario = {
   },
   {
    "id": "stock30",
-   "texte": "Remplir vos réserves : 30 vivres et 30 bois",
+   "texte": "Remplir vos réserves : 30 de nourriture et 30 de bois",
    "categorie": "eco",
    "difficulte": 1
   },
@@ -467,9 +467,7 @@ export const S01: Scenario = {
  "standard_note": "Vouvoiement et règles d influence : STANDARD_ECRITURE.md",
  "couts_note": "Mission 1 = apprentissage : coûts de 2 à 4, un gain visible pour l'option payante, rien pour la gratuite. Ni influence ni Peur (Thomas, 2026-12-18).",
  "intrigue": "Fil de la mission 1 : la lettre pour messire Aymeric, qui n'est plus là (objectif 6) ; son carnet, qui donne le nom de Malbuisson (objectif 7) ; le passeur qui l'a mené vers le nord (début de l'objectif final) ; la tour de Malbuisson (fin).",
- "illustrations_a_faire": [
-  "passeur"
- ],
+ "illustrations_a_faire": [],
  "option_regle_m1": "Mission 1 : deux options par affaire. L'option payante coûte peu et rapporte (« gain » : ressources, ou explore = case explorée tout de suite). L'option gratuite ne coûte rien et ne rapporte rien. Aucun effet sur les factions ni la Peur (grisées).",
  "reactions": [
   {
