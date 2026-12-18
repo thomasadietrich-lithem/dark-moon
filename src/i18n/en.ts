@@ -924,4 +924,5 @@ export const EN: Record<string, string> = {
   "Les laisser partir, bon débarras": "Let them go, good riddance",
   "Lui céder une partie des réserves de bois": "Give her part of the wood stores",
   "Signaler un bug": "Report a bug",
+  "Partie terminée": "Game over",
 };

@@ -23,7 +23,8 @@ export class Journal {
   private nonLues = 0;
   ouvert = false;
   /** Le joueur a déjà ouvert le fil (l'astuce de la cloche ne revient plus). */
-  dejaOuvert = false;
+  /** Déjà ouvert une fois, toutes parties confondues : l'astuce de la cloche ne revient pas (C186). */
+  dejaOuvert = (() => { try { return localStorage.getItem("dm_journal_vu") === "1"; } catch { return false; } })();
 
   constructor(private date: () => string) {
     const st = document.createElement("style");
@@ -121,6 +122,7 @@ export class Journal {
     ouvrirSeul("journal");
     this.ouvert = true;
     this.dejaOuvert = true;
+    try { localStorage.setItem("dm_journal_vu", "1"); } catch { /* rien */ }
     this.nonLues = 0;
     this.majPastille();
     this.dessiner();

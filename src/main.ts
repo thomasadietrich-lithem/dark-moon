@@ -39,7 +39,7 @@ import { Devoilement } from "./ui/devoilement";
 import { FINAL, OBJECTIFS, chargerObjectifs, type EtatObjectif } from "./data/objectifs";
 import { WidgetObjectif } from "./ui/objectif";
 import { AlerteFamine } from "./ui/alerte";
-import { ecrire, lire } from "./core/sauvegarde";
+import { ecrire, effacer, lire } from "./core/sauvegarde";
 import { Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
 import { chiffre, cranesSous, dessinerBande, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
@@ -2287,6 +2287,8 @@ interface Sauvegarde {
 /** Écrit la partie en cours (toutes les quelques secondes et quand la page se ferme). */
 function sauver(): void {
   if (phase !== "carte" || !map.ready || !centreAuDepart) return;
+  // C186 (Thomas, 2026-12-18 22 h 55) : partie finie = plus de sauvegarde à reprendre
+  if (finDePartie || jeu.victoire) { effacer(); return; }
   ecrire({ v: 1, jour: horloge.jour, jeu: { ...jeu }, cachees: map.hidden, statuts: map.statuts, batiments: map.batiments, acquis: arbre?.acquis ?? new Set(), recherche: arbre?.enCours ?? null } as Sauvegarde);
 }
 
@@ -2294,6 +2296,7 @@ function sauver(): void {
 function charger(): void {
   const s = lire<Sauvegarde>();
   if (!s || s.v !== 1) return;
+  if (s.jeu?.victoire) { effacer(); return; }
   try {
     jeu = Object.assign(new Jeu(), s.jeu);
     jeu.bataille = Object.assign(new Bataille(), s.jeu.bataille ?? {});
@@ -2378,7 +2381,8 @@ function startMap(): void {
   };
   menu = new Menu(horloge, map, {
     nouvellePartie,
-    resume: () => ({ mode: jeu.mode, mission: jeu.mission, date: dateTexte(horloge.jour) }),
+    // C186 : une partie gagnée ou perdue ne se continue pas
+    resume: () => ({ mode: jeu.mode, mission: jeu.mission, date: dateTexte(horloge.jour), finie: finDePartie || !!jeu.victoire }),
     sauver,
     stats: () => ({
       mois: Math.max(1, Math.round((horloge.jour - jeu.debutPartie) / 30)),

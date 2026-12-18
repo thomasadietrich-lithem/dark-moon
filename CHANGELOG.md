@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.122 — 2026-12-18
+- Une partie terminée ne se continue plus : la sauvegarde s'efface, « Continuer » est grisé avec « Partie terminée » (C186).
+- L'astuce de la cloche ne revient plus une fois la cloche ouverte (toutes parties confondues).
+
 ## 0.0.121 — 2026-12-18
 - Menu principal : « Signaler un bug » et la version centrés sous Paramètres et En savoir plus (C185).
 

@@ -34,7 +34,7 @@ export interface StatsFin {
 export interface ActionsMenu {
   nouvellePartie(mode?: "campagne" | "libre", mission?: number): void;
   /** Partie en cours, pour « Continuer » et la date de la Pause. */
-  resume(): { mode: "campagne" | "libre"; mission: number; date: string };
+  resume(): { mode: "campagne" | "libre"; mission: number; date: string; finie?: boolean };
   sauver(): void;
   stats(): StatsFin;
   /** Qualité visuelle Économe (densité 1, brouillard vivant, voiles et éclaircies coupés, 30 i/s) ou Maximale. */
@@ -447,7 +447,7 @@ export class Menu {
       const sous = `${t(r.mode === "libre" ? "Partie libre" : "Campagne")}${r.mode === "campagne" ? ` ${r.mission}` : ""} · ${esc(r.date)}`;
       return `<div class="gauche"><img class="lunec" alt="" src="${__LUNE_COURONNE__}"><h1>MOON CROWN</h1><div class="st">LTH Studio</div></div>
 <div class="droite">
- ${mis(I.lune, "Continuer", sous, "continuer")}
+ ${r.finie ? mis(I.lune, "Continuer", t("Partie terminée"), "", "ferme", false) : mis(I.lune, "Continuer", sous, "continuer")}
  ${mis(I.tour, "Nouvelle partie", t("Campagne ou partie libre"), "jouer")}
  <button class="mis boutique ferme" disabled><div class="num">${I.diamant}</div><div class="txt"><b>${t("Boutique")}</b></div><i class="soon">${t("à venir")}</i></button>
  <div class="deux">${mis(I.livre, "Encyclopédie", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}${mis(I.coupe, "Succès", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}</div>
