@@ -27,7 +27,7 @@ export interface Scenario {
   saisons?: { mode: string; debut_jour?: number; [k: string]: unknown };
   /** Dévoilement (claude/PRISE_EN_MAIN.md) : état de départ de chaque élément et ce qui l'allume. */
   devoilement?: RegleDevoilement[];
-  objectifs: { id: string; texte: string; categorie?: string; difficulte?: number }[]; objectif_final: string;
+  objectifs: { id: string; texte: string; categorie?: string; difficulte?: number; note_niveaux?: string }[]; objectif_final: string;
   /** Widgets animés par objectif (Thomas, 2026-12-17) ; « _fin » = objectif final. */
   widgets?: Record<string, string[]>;
   /** Événements clés : au mois N, ou au début / à la fin d'un objectif (« _fin » = objectif final), avec un délai. */
