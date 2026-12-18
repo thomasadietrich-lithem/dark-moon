@@ -51,7 +51,7 @@ function placerAngles(choix: Choix[], sx: number, sy: number, R: number, rx: num
   return out;
 }
 
-export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Cadenas avec ce texte (ex. « Mission 3 ») : règle grisée par la prise en main. */ verrou?: string; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string }
+export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Cadenas avec ce texte (ex. « Mission 3 ») : règle grisée par la prise en main. */ verrou?: string; /** Mot du bouton du ruban (« Construire » par défaut, « Lancer », « Envoyer »…). */ action?: string; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string }
 
 function dessin(p: string, d: number, alpha = 1, style?: string): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -127,6 +127,27 @@ export class MenuCirculaire {
       .rad .fi.court button:disabled{background:none;opacity:.45}
       .rad .fi.court .px{padding:0 12px 7px;font-size:12px;opacity:.75}
       .rad .fi.court.libre::after{display:none}
+      .rad .fi.rb{position:absolute;width:auto;padding:0;background:none;border:0;border-radius:0;box-shadow:none;display:block;z-index:1;animation:rbD .15s ease-out both}
+      .rad .fi.rb.g{animation-name:rbG}
+      @keyframes rbD{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+      @keyframes rbG{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+      .rad .rbc{height:100%;box-sizing:border-box;display:flex;align-items:center;gap:14px;white-space:nowrap;background:rgba(18,14,30,.62);border:1px solid rgba(255,214,120,.32);border-left:0;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 50%,100% 100%,0 100%)}
+      .rad .fi.rb.g .rbc{flex-direction:row-reverse;border-left:1px solid rgba(255,214,120,.32);border-right:0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,10px 50%)}
+      .rad .fi.rb.g .rbt{text-align:right;align-items:flex-end}
+      .rad .rbt{display:flex;flex-direction:column;gap:2px}
+      .rad .rbt .l1{display:flex;align-items:center;gap:10px}
+      .rad .fi.rb.g .rbt .l1{flex-direction:row-reverse}
+      .rad .rbt .l1 b{font-weight:normal;font-variant:small-caps;letter-spacing:.04em;font-size:15.5px;color:#ffd678}
+      .rad .rbt .l1 .px{display:flex!important;flex-direction:row!important;flex-wrap:nowrap;align-items:center;gap:8px;font-size:13px;margin:0;padding:0}
+      .rad .rbt .l1 .px .pp{display:inline-flex;align-items:center;gap:2px}
+      .rad .rbt .l1 .px canvas{width:15px!important;height:15px!important}
+      .rad .rbt .l2{font-size:12px;opacity:.85;display:flex;align-items:center;gap:8px}
+      .rad .rbt .l2 svg{width:10px;height:12px}
+      .rad .rbt .l2.non{color:#ff9a80;opacity:1;gap:4px}
+      .rad .rbt .l2 .du{opacity:.85}
+      .rad .fi.rb .pil{height:30px;border-radius:15px;padding:0 16px;font:15px Georgia,serif;background:rgba(255,214,120,.16);border:1px solid #ffd678;color:#ffe7ad;cursor:pointer}
+      .rad .fi.rb .pil:disabled{background:none;border-color:rgba(200,190,170,.3);color:rgba(242,236,220,.45);cursor:default;opacity:1}
+      .rad .it.sel{z-index:2}
       .rad .fi.court::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:rgba(255,214,120,.45)}`;
     document.head.appendChild(css);
     this.root.className = "rad";
@@ -233,14 +254,14 @@ export class MenuCirculaire {
               this.root.querySelectorAll(".fi").forEach((x) => x.remove());
               sousItems.forEach((x) => x.classList.toggle("sel", !ouvert2 && x === b2));
               if (ouvert2) return;
-              this.fiche(s, sx + Math.cos(a2) * (R2 + 64 * k), sy + Math.sin(a2) * (R2 + 64 * k), a2, rx, ry, rw, rh);
+              this.ruban(s, b2, sx, sy);
             };
             sousItems.push(b2);
             this.root.appendChild(b2);
           });
           return;
         }
-        this.fiche(c, sx + Math.cos(a) * (R + 70 * k), sy + Math.sin(a) * (R + 70 * k), a, rx, ry, rw, rh);
+        this.ruban(c, b, sx, sy);
       };
       items.push(b);
       this.root.appendChild(b);
@@ -357,51 +378,108 @@ export class MenuCirculaire {
     return { el: px, ok };
   }
 
-  private fiche(c: Choix, x: number, y: number, dir: number, rx: number, ry: number, rw: number, rh: number): void {
+  /**
+   * Ruban de la roue (Thomas, 2026-12-18 21 h 32, maquettes /mnt/project-files/roue/ruban_v5/) : bande de la hauteur
+   * de la pastille, qui part de son centre vers l'extérieur ; les pastilles traversées sont découpées (marge de 5 px) ;
+   * nom + prix sur la ligne 1, effet + durée (ou ce qui manque, en rouge) sur la ligne 2, bouton en pilule au bout.
+   */
+  private ruban(c: Choix, b: HTMLElement, sx: number, sy: number, force?: boolean): void {
     this.root.querySelector(".fi")?.remove();
+    const cv = b.querySelector("canvas") ?? b;
+    const q = cv.getBoundingClientRect();
+    const cx = q.left + q.width / 2, cy = q.top + q.height / 2, d = q.width;
+    const droite = force ?? (cx > sx + 4 || (cy < sy && Math.abs(cx - sx) <= d));
+    const sens = droite ? 1 : -1;
+    // pastilles que la bande traverse : découpe circulaire, et le texte commence après la dernière
+    let bord = d / 2 + 6;
+    const trous: { x: number; y: number; r: number }[] = [];
+    for (const o of Array.from(this.root.querySelectorAll<HTMLElement>(".it"))) {
+      if (o === b) continue;
+      const oc = (o.querySelector("canvas") ?? o).getBoundingClientRect();
+      const ox = oc.left + oc.width / 2, oy = oc.top + oc.height / 2, r = oc.width / 2 + 5;
+      if (Math.abs(oy - cy) >= d / 2 + r || (ox - cx) * sens <= 0) continue;
+      trous.push({ x: (ox - cx) * sens, y: oy - cy, r });
+      bord = Math.max(bord, (ox - cx) * sens + r + 6);
+    }
     const f = document.createElement("div");
-    f.className = "fi";
-    // une croix pour fermer chaque bulle (Thomas, 2026-12-16)
-    const croix = document.createElement("button");
-    croix.className = "x";
-    croix.textContent = "×";
-    croix.title = tr("Fermer");
-    croix.onclick = (ev) => {
-      ev.stopPropagation();
-      f.remove();
-      this.root.querySelectorAll(".it.sel").forEach((x) => x.classList.remove("sel"));
-    };
-    f.append(croix);
-    const h = document.createElement("h3");
-    h.textContent = c.nom;
-    const d = document.createElement("small");
-    if (c.detailHtml) {
-      d.className = "dh";
-      d.innerHTML = c.detailHtml;
-    } else d.textContent = c.sansDuree ? c.detail : `${c.detail} · ${duree(c.duree)}`;
+    f.className = "fi rb" + (droite ? "" : " g");
+    const corps = document.createElement("div");
+    corps.className = "rbc";
+    const txt = document.createElement("div");
+    txt.className = "rbt";
+    const l1 = document.createElement("div");
+    l1.className = "l1";
+    const nom = document.createElement("b");
+    nom.textContent = c.nom;
     const { el: px, ok } = this.prix(c);
-    const b = document.createElement("button");
-    b.textContent = tr("Valider");
-    b.disabled = !ok;
-    marquerBouton(b, c.prix, !!c.bloque);
-    b.onclick = () => {
+    l1.append(nom, px);
+    const l2 = document.createElement("div");
+    l2.className = "l2";
+    const st = this.stocks();
+    const manque = STOCKS.find((k) => (c.prix[k] ?? 0) > st[k]);
+    if (c.age) {
+      l2.className = "l2 non";
+      l2.innerHTML = `${CADENAS}${tr("Âge {n} requis").replace("{n}", ["", "I", "II", "III", "IV", "V"][c.age])}`;
+    } else if (c.bloque) {
+      l2.className = "l2 non";
+      l2.innerHTML = `${c.verrou ? CADENAS : ""}`;
+      l2.append(c.bloque);
+    } else if (manque) {
+      l2.className = "l2 non";
+      l2.textContent = tr("Manque {n} {r}").replace("{n}", String((c.prix[manque] ?? 0) - st[manque])).replace("{r}", tr(NOM_STOCK[manque]).toLowerCase());
+    } else {
+      let effet = c.detail;
+      if (!effet && c.detailHtml) {
+        const t = document.createElement("div");
+        t.innerHTML = c.detailHtml;
+        effet = (t.querySelector(".ie") ?? t).textContent ?? "";
+      }
+      l2.textContent = effet;
+      if (!c.sansDuree && c.duree > 0) {
+        const h = document.createElement("span");
+        h.className = "du";
+        h.textContent = `⌛ ${duree(c.duree)}`;
+        l2.append(h);
+      }
+    }
+    txt.append(l1, l2);
+    const bt = document.createElement("button");
+    bt.className = "pil";
+    bt.textContent = c.action ?? tr("Construire");
+    bt.disabled = !ok || !!c.bloque || !!c.age;
+    marquerBouton(bt, c.prix, !!c.bloque || !!c.age);
+    bt.onclick = (ev) => {
+      ev.stopPropagation();
       c.valider();
       this.fermer();
     };
-    // bulle de validation : pictos en couleur plutôt que translucides (Thomas, 2026-12-17)
-    if (c.bloque) {
-      b.disabled = true;
-      b.textContent = c.bloque;
-    }
-    f.append(dessin(c.picto, 84, 1, "couleur"), h, d, px, b);
+    corps.append(txt, bt);
+    f.append(corps);
     this.root.appendChild(f);
-    const w = 210, hh = f.offsetHeight || 220;
-    let left = x - w / 2 + Math.cos(dir) * (w / 2 - 20);
-    let top = y - hh / 2 + Math.sin(dir) * (hh / 2 - 20);
-    left = Math.min(rx + rw - w - 8, Math.max(rx + 8, left));
-    top = Math.min(ry + rh - hh - 8, Math.max(ry + 80, top));
-    f.style.left = `${left}px`;
-    f.style.top = `${top}px`;
+    // largeur : du centre de la pastille jusqu'au bouton, plus la queue d'aronde
+    corps.style.paddingLeft = droite ? `${bord}px` : "18px";
+    corps.style.paddingRight = droite ? "18px" : `${bord}px`;
+    const w = corps.offsetWidth;
+    f.style.top = `${cy - d / 2}px`;
+    f.style.height = `${d}px`;
+    f.style.width = `${w}px`;
+    // pas la place de ce côté (bord de l'écran) : on déroule de l'autre côté
+    if (force === undefined && (droite ? cx + w > window.innerWidth - 6 : cx - w < 6)) {
+      f.remove();
+      this.ruban(c, b, sx, sy, !droite);
+      return;
+    }
+    f.style.left = `${droite ? cx : cx - w}px`;
+    // découpes : coordonnées dans la bande (origine en haut à gauche)
+    if (trous.length) {
+      const m = trous.map((t) => `radial-gradient(circle at ${droite ? t.x : w - t.x}px ${d / 2 + t.y}px, transparent ${t.r}px, #000 ${t.r + 0.5}px)`).join(",");
+      corps.style.setProperty("-webkit-mask-image", m);
+      corps.style.setProperty("mask-image", m);
+      corps.style.setProperty("-webkit-mask-composite", "source-in");
+      corps.style.setProperty("mask-composite", "intersect");
+    }
+    // la pastille choisie reste par-dessus
+    b.classList.add("sel");
   }
 
   /** Appelé quand on touche hors des bulles (coordonnées écran), après la fermeture. */

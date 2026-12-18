@@ -449,7 +449,7 @@ function choixPour(id: number): Choix[] {
         const X = EXPEDITION[k];
         const gain = gainExpedition(k, jeu.age);
         return {
-          picto: k, nom: tr(NOM_STOCK[k as Stock]), detail: `${tr("Une expédition rapporte")} ${gain}`, duree: X.jours, prix: { or: X.or },
+          picto: k, nom: tr(NOM_STOCK[k as Stock]), detail: `${tr("Une expédition rapporte")} ${gain}`, duree: X.jours, prix: { or: X.or }, action: tr("Lancer"),
           valider: () => {
             if (!jeu.payer({ or: X.or }, "Expéditions")) return;
             jeu.expeditions.push({ stock: k as Stock, gain, debut: horloge.jour, fin: horloge.jour + X.jours });
@@ -462,7 +462,7 @@ function choixPour(id: number): Choix[] {
       const gain = Math.max(1, Math.floor(jeu.stocks.population * X.orParHabitant * jeu.facteurImpot));
       const reste = Math.ceil(jeu.impotExceptionnel + X.attente - horloge.jour);
       cherche.push({
-        picto: "or", nom: tr("Impôt exceptionnel"), detail: "",
+        picto: "or", nom: tr("Impôt exceptionnel"), detail: "", action: tr("Lever"),
         detailHtml: impotDetail(gain),
         duree: 0, sansDuree: true, prix: {},
         bloque: reste > 0 ? tr("De nouveau possible dans {n} j").replace("{n}", String(reste)) : undefined,
@@ -488,7 +488,7 @@ function choixPour(id: number): Choix[] {
     // C116 : le passage à l'âge suivant se recherche aussi depuis la citadelle
     const as = dev.actif("arbre") ? arbre?.ageSuivant() : null;
     if (as) ch.push({
-      picto: as.t.picto, style: "couleur", nom: tr(as.t.nom), detail: tr(as.t.desc), duree: dureeRecherche(as.t), prix: as.t.prix, bloque: as.raison,
+      picto: as.t.picto, style: "couleur", nom: tr(as.t.nom), detail: tr(as.t.desc), duree: dureeRecherche(as.t), prix: as.t.prix, bloque: as.raison, action: tr("Rechercher"),
       valider: () => { if (arbre?.lancer(as.t)) { toast(tr("Recherche lancée : {n}.").replace("{n}", tr(as.t.nom))); son.jouer("chantier_lance"); } },
     });
     ch.push({ picto: "loupe", nom: tr("Prospecter"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: cherche });
@@ -497,7 +497,7 @@ function choixPour(id: number): Choix[] {
     const reperer = Object.keys(CASES_DE)
       .filter((k) => CASES_DE[k].age <= jeu.age)
       .map((k): Choix => ({
-        picto: k, nom: tr(NOM_STOCK[k as Stock]), detail: tr("Montre la case la plus proche"), duree: DUREE_ECLAIREUR, prix: PRIX_ECLAIREUR,
+        picto: k, nom: tr(NOM_STOCK[k as Stock]), detail: tr("Montre la case la plus proche"), duree: DUREE_ECLAIREUR, prix: PRIX_ECLAIREUR, action: tr("Envoyer"),
         valider: () => envoyerEclaireur(k),
       }));
     ch.push({ picto: "longuevue", nom: tr("Éclaireur"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: reperer });

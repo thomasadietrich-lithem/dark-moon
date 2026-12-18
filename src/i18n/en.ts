@@ -905,4 +905,10 @@ export const EN: Record<string, string> = {
   "Un briquetier de la vallée demande un four et une place au marché. Il dit que messire Aymeric lui avait promis les deux.": "A brickmaker from the valley asks for a kiln and a stall at the market. He says Sir Aymeric promised him both.",
   "Moon Crown — démo": "Moon Crown — demo",
   "Moon Crown": "Moon Crown",
+  "Construire": "Build",
+  "Lancer": "Launch",
+  "Lever": "Levy",
+  "Envoyer": "Send",
+  "Âge {n} requis": "Age {n} required",
+  "Manque {n} {r}": "Missing {n} {r}",
 };
