@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.99 (2026-12-18)
+- Son d'alerte : le gong est remplacé par une clochette lointaine, plus douce (choix C de Thomas, fil SONS & MUSIQUE).
+
 ## 0.0.98 (2026-12-18)
 - Tour de Malbuisson (piste C du fil bâtiments) peinte sur la case de l'objectif final dès qu'elle est découverte (art/lieux/exporter_lieux.py).
 - C160 : au redémarrage d'une mission déjà présentée, le récit de mission ne revient pas.
