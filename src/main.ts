@@ -1969,6 +1969,7 @@ function etatObjectifs(): EtatObjectif {
     population: Math.floor(jeu.stocks.population),
     maisons: jeu.base.maisons ?? 0,
     affaires: jeu.evenementsFaits.length,
+    faits: jeu.evenementsFaits,
     depotVivres: jeu.base.depot_nourriture ?? 0,
     vivres: Math.floor(jeu.stocks.nourriture),
     bois: Math.floor(jeu.stocks.bois),

@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.127 (2026-12-18)
+- Mission 2, s02 rév. 9 : l'objectif « Régler l'affaire du grain » se valide quand l'affaire est réglée (il restait bloqué). La mission commence mi-juillet (jour 196), l'hiver tombe au mois 6, et le bois de départ passe de 30 à 10.
+
 ## 0.0.126 (2026-12-18)
 - Mode vertical interdit partout : si l'écran est plus haut que large (téléphone, tablette, mais aussi fenêtre ou panneau de PC), le jeu se met en pause et demande de tourner l'appareil ou d'élargir la fenêtre.
 

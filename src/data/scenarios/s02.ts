@@ -3,14 +3,14 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 8,
+ "revision": 9,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
   "or": 40,
-  "bois": 30,
+  "bois": 10,
   "nourriture": 20,
-  "note": "Chiffres provisoires : à régler par le fil d'équilibrage (PR #5)."
+  "note": "Bois réduit de 30 à 10 (Thomas, 2026-12-18 23 h 26 : rappeler au joueur de construire sa production). Or et nourriture provisoires (fil d'équilibrage)."
  },
  "titre": "Le premier hiver",
  "recit": "Le duc vous confie une seconde vallée, plus au sud, et un hiver pour la tenir. Le grenier y est vide depuis la fête des moissons. Gautier a déjà fait creuser trois tombes, par prudence.",
@@ -23,9 +23,9 @@ export const S02: Scenario = {
  ],
  "saisons": {
   "mode": "normal",
-  "debut": "mi-septembre",
-  "debut_jour": 258,
-  "note": "Mois 1 = mi-septembre ; l'hiver tombe au mois 4 (mi-décembre)."
+  "debut": "mi-juillet",
+  "debut_jour": 196,
+  "note": "Avancé de mi-septembre à mi-juillet (Thomas, 2026-12-18 23 h 26 : trop tard pour faire un stock de nourriture avant l'hiver). Mois 1 = mi-juillet ; l'hiver tombe au mois 6 (mi-décembre)."
  },
  "themes": [
   "clim",
@@ -84,7 +84,7 @@ export const S02: Scenario = {
   },
   {
    "id": "solstice",
-   "mois": 4
+   "mois": 6
   },
   {
    "id": "briquetier",
