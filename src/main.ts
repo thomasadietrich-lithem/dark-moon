@@ -657,6 +657,7 @@ function draw(): void {
     combat: phase === "carte" && (map.combatsVisibles?.length ?? 0) > 0,
     marche: phase === "carte" && jeu.escouades.some((e) => e.vers !== undefined),
     actif: phase === "carte" && !menu?.ouvert && !horloge.enPause,
+    menu: phase !== "carte" || !!menu?.ouvert,
   });
   // prix et boutons des menus ouverts : suivent les réserves (Thomas, 2026-12-17)
   if (t - dernierPrix > 0.25) {

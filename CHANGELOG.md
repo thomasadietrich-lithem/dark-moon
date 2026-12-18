@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.81 — 2026-12-18
+
+- Musique (C125) : le premier morceau démarre sur le menu principal, dès le premier toucher, et continue sans coupure quand la partie se lance ; sur le menu, la pleine lune ne la coupe pas.
+
 ## 0.0.80 — 2026-12-18
 
 - Paysage obligatoire (C123) : en portrait sur un écran tactile, un voile demande de tourner l'appareil et le temps s'arrête ; verrouillage paysage tenté au premier toucher (appli installée).

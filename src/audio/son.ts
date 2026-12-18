@@ -54,7 +54,8 @@ export class Son {
   // musique par moments : un morceau, un silence de 60 à 180 s, le suivant
   private morceau: { nom: string; src: AudioBufferSourceNode; g: GainNode; debut: number; offset: number; fondu: number; tensionDepuis: number } | null = null;
   private suspendu: { nom: string; pos: number } | null = null;
-  private prochainMorceau = 20;
+  // premier morceau dès que les sons sont chargés, sur le menu principal (Thomas, 2026-12-18 : sans à-coup au lancement)
+  private prochainMorceau = 0;
   private indexMorceau = 0;
   private dernierEffet = new Map<string, number>();
 
@@ -184,7 +185,7 @@ export class Son {
    * À chaque image : ciel (jour, nuit, pleine lune ou lune de sang), Peur 0 à 100, combat à l'écran, escouade en marche.
    * `calme` : faux quand le jeu est en pause ou qu'un menu couvre la carte (l'ambiance baisse, la musique continue).
    */
-  maj(o: { nuit: number; pleineLune: boolean; sang: boolean; peur: number; combat: boolean; marche: boolean; actif: boolean }): void {
+  maj(o: { nuit: number; pleineLune: boolean; sang: boolean; peur: number; combat: boolean; marche: boolean; actif: boolean; menu?: boolean }): void {
     const ac = this.ac;
     if (!ac) return;
     const t = ac.currentTime;
@@ -227,7 +228,8 @@ export class Son {
     if (o.marche !== this.marche) this.marche = o.marche;
     this.boucle("boucle_marche", o.marche && o.actif ? 0.25 : 0, 0.5, this.sfx);
     // musique par moments
-    this.tension = ciel === "lune" || v >= 70 || o.combat;
+    // sur le menu principal, rien ne coupe la musique ; elle continue telle quelle quand la partie démarre
+    this.tension = !o.menu && (ciel === "lune" || v >= 70 || o.combat);
     this.musique(t);
   }
 
