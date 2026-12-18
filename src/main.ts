@@ -700,9 +700,13 @@ function draw(): void {
   const r = canvas.getBoundingClientRect();
   const w = r.width;
   const h = r.height;
-  ctx.fillStyle = "#07060b";
-  ctx.fillRect(0, 0, w, h);
   const t = performance.now() / 1000;
+  // C182 (fil perf, 2026-12-18) : sous un menu, une image gelée ne doit pas être vidée en noir (clignotement)
+  const gelee = !!menu?.affiche && menuDepuis > 0 && (t - menuDepuis > 1 || t - imageSousMenu < 0.25);
+  if (!gelee) {
+    ctx.fillStyle = "#07060b";
+    ctx.fillRect(0, 0, w, h);
+  }
   const dt = t - lastT;
   lastT = t;
   suivrePerf(dt);
@@ -955,7 +959,7 @@ function draw(): void {
         jeu.objDebut[oc.id] = horloge.jour;
         // C173 (Thomas, 2026-12-18 22 h 22) : un nouvel objectif remet le temps à vitesse normale
         horloge.vitesse = VITESSES[0];
-        journal.ajouter("objectif", `${tr("Objectif")} ${jeu.objectif + 1} / ${OBJECTIFS.length}`, tr(oc.titre));
+        // C183 (Thomas, 2026-12-18 22 h 49) : plus d'objectif dans les notifications, la liste des objectifs suffit
         // C165 (Thomas, 2026-12-18) : quand il faut faire des réserves, dire qu'on peut accélérer le temps
         if (oc.id === "stock30") astuces.ajouterNotions([{ titre: tr("Avance rapide"), texte: tr("Les réserves se remplissent avec le temps. Touchez le bouton de vitesse, sous la pause, pour passer à ×2 puis ×3."), cibles: ["temps"] }]);
       }
@@ -1690,7 +1694,8 @@ function scenario(): void {
  */
 function dessinerElementsScenario(g: CanvasRenderingContext2D, px: number, t: number): void {
   for (const el of SC.carte) {
-    if (el.el === "base") continue;
+    // C184 (Thomas, 2026-12-18 22 h 49) : la tour reste un repère de l'atelier, jamais montrée sur la carte (pas de spoiler)
+    if (el.el === "base" || el.el === "tour") continue;
     const x = el.x * 0.8, y = el.y * 0.8;
     const lien = el.l ?? "";
     const fait = lien.startsWith("e:") && jeu.evenementsFaits.includes(lien.slice(2));

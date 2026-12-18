@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.120 — 2026-12-18
+- Plus de clignotement de la carte sous les menus Pause et Paramètres (C182, trouvé par le fil performance).
+- Les objectifs ne s'ajoutent plus aux notifications (C183).
+- La tour de Malbuisson n'a plus de picto sur la carte : elle reste un repère de l'atelier (C184).
+
 ## 0.0.119 — 2026-12-18
 - Pistes : elles suivent aussi le chemin déjà peint par chaque bâtiment, plus de route en double (C180).
 - Loupe sans reflet qui fendait le verre, plus petite dans une pastille plus petite (C178, C179).
