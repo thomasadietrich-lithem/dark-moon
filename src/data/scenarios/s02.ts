@@ -3,14 +3,14 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 9,
+ "revision": 13,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
   "or": 40,
-  "bois": 10,
-  "nourriture": 20,
-  "note": "Bois réduit de 30 à 10 (Thomas, 2026-12-18 23 h 26 : rappeler au joueur de construire sa production). Or et nourriture provisoires (fil d'équilibrage)."
+  "bois": 15,
+  "nourriture": 25,
+  "note": "Bois : 15 (Thomas, 2026-12-18 23 h 36 : « on commence avec 5 bois de plus », après 10 à 23 h 26). Or et nourriture provisoires (fil d'équilibrage). Nourriture 25 au lieu de 20 (Thomas, 23 h 39 : « un peu plus de nourriture au début »)."
  },
  "titre": "Le premier hiver",
  "recit": "Le duc vous confie une seconde vallée, plus au sud, et un hiver pour la tenir. Le grenier y est vide depuis la fête des moissons. Gautier a déjà fait creuser trois tombes, par prudence.",
@@ -39,15 +39,17 @@ export const S02: Scenario = {
    "difficulte": 1
   },
   {
+   "id": "nourriture30",
+   "texte": "Rentrer 30 de nourriture avant l'hiver",
+   "categorie": "eco",
+   "difficulte": 1,
+   "echec": "L'objectif échoue au premier jour de l'hiver s'il n'est pas atteint (Thomas, 2026-12-18 23 h 39). Par défaut, un objectif échoué fait perdre la partie.",
+   "echoue_si": "hiver"
+  },
+  {
    "id": "affaire_grain",
    "texte": "Régler l'affaire du grain",
    "categorie": "pol",
-   "difficulte": 1
-  },
-  {
-   "id": "vivres40",
-   "texte": "Rentrer 40 de nourriture avant l'hiver",
-   "categorie": "eco",
    "difficulte": 1
   },
   {
@@ -225,9 +227,6 @@ export const S02: Scenario = {
    "citadelle",
    "res_nou"
   ],
-  "vivres40": [
-   "res_nou"
-  ],
   "hiver_sans_famine": [
    "res_nou",
    "res_bois",
@@ -248,6 +247,9 @@ export const S02: Scenario = {
   ],
   "affaire_grain": [
    "citadelle"
+  ],
+  "nourriture30": [
+   "res_nou"
   ]
  },
  "devoilement": [
@@ -320,7 +322,7 @@ export const S02: Scenario = {
    "el": "hiver",
    "depart": "grise",
    "allume": {
-    "objectif": "vivres40",
+    "objectif": "nourriture30",
     "moment": "debut",
     "ou_saison": "hiver"
    },

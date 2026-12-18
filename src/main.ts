@@ -1368,7 +1368,10 @@ function combats(): void {
   const cause0 = jeu.citadellePv <= 0 ? "citadelle" : jeu.peur >= 100 ? "peur" : jeu.stocks.population < 1 ? "population" : faction ? "faction" : null;
   // prise en main : seulement les défaites de la mission (mission 1 : aucune ; mission 2 : famine totale)
   const DEF: Record<string, string> = { citadelle: "citadelle", peur: "peur", population: "famine_totale", faction: "faction" };
-  const cause = cause0 && (!SC.defaites || SC.defaites.includes(DEF[cause0])) ? cause0 : null;
+  // C190 (Thomas, 2026-12-18 23 h 39) : un objectif « echoue_si: hiver » encore en cours au premier jour de l'hiver = défaite
+  const oEnCours = SC.objectifs.find((o) => o.id === OBJECTIFS[jeu.objectif]?.id);
+  const rate = oEnCours?.echoue_si === "hiver" && dev.etat("hiver") !== "cache" && saisonDu(horloge.jour) === "hiver" ? "hiver" : null;
+  const cause = rate ?? (cause0 && (!SC.defaites || SC.defaites.includes(DEF[cause0])) ? cause0 : null);
   if (!finDePartie && cause) {
     finDePartie = true;
     if (cause === "peur") {

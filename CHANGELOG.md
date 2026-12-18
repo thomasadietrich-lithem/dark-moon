@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.128 (2026-12-18)
+- Les pistes vers la citadelle passent sous les arbres (masque des houppiers tiré du sol peint), avec de loin en loin une trouée où elles réapparaissent (C188). Correction d'un calcul de chemin qui pouvait tourner sans fin.
+- Mission 2 (s02 rév. 13) : 15 bois et 25 de nourriture au départ (C189). Nouvel objectif en 2e place, « Rentrer 30 de nourriture avant l'hiver » : s'il n'est pas atteint au premier jour de l'hiver, la mission est perdue (C190).
+
 ## 0.0.127 (2026-12-18)
 - Mission 2, s02 rév. 9 : l'objectif « Régler l'affaire du grain » se valide quand l'affaire est réglée (il restait bloqué). La mission commence mi-juillet (jour 196), l'hiver tombe au mois 6, et le bois de départ passe de 30 à 10.
 

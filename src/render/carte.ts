@@ -29,6 +29,8 @@ declare const __PONTS__: [number, number][];
 declare const __ROUTES__: [number, number][][];
 /** Chemins que chaque groupe peint trace jusqu'au réseau (art/batiments/routes_groupes.py), par nom d'image. */
 declare const __ROUTES_GROUPES__: Record<string, [number, number][][]>;
+/** Masque des houppiers (art/carte/canopee.py), opacité = arbre (C188). */
+declare const __CANOPEE__: string;
 declare const __REGIONS__: string;
 declare const __NUAGES_TEX__: string;
 declare const __NUAGES_BRUIT__: string;
@@ -357,6 +359,8 @@ export class AnimatedMap {
         this.budgetChemin--;
         const f = this.fiches[id];
         const pts = this.cheminBrut(f.x, f.y, c.x, c.y, id, this.citadelle, true, false, true).pts;
+        // pas de chemin à pied (case non reliée) : pas de piste, jamais une ligne droite à travers l'eau
+        if (pts.length <= 2) { this.pistes.set(k, []); continue; }
         const R = this.grilleRoutes();
         p = [];
         let cur: [number, number][] = [];
@@ -389,20 +393,71 @@ export class AnimatedMap {
       traits.push(...p);
     }
     if (!traits.length) return;
-    g.save();
-    g.lineCap = "round";
-    g.lineJoin = "round";
-    for (const [w, col] of [[2.2, "rgba(70,54,40,.3)"], [1.3, "rgba(150,118,84,.78)"]] as const) {
-      g.lineWidth = w;
-      g.strokeStyle = col;
-      g.beginPath();
-      for (const t of traits) {
-        g.moveTo(t[0][0], t[0][1]);
-        for (let i = 1; i < t.length; i++) g.lineTo(t[i][0], t[i][1]);
+    // C188 (Thomas, 2026-12-18 : « les routes passent au-dessus des arbres ») : les pistes sont peintes à part, puis
+    // effacées sous les houppiers (masque tiré du sol peint) ; de loin en loin, une trouée où la piste réapparaît.
+    const cle = (this.canopeeA ? "c" : "-") + traits.map((t) => `${t.length}:${t[0][0] | 0},${t[0][1] | 0}`).join("|");
+    if (cle !== this.pistesCle || !this.pistesCalque) {
+      this.pistesCle = cle;
+      const K = 2;
+      const cv = this.pistesCalque ?? document.createElement("canvas");
+      cv.width = MW * K;
+      cv.height = MH * K;
+      this.pistesCalque = cv;
+      const h = cv.getContext("2d")!;
+      h.setTransform(K, 0, 0, K, 0, 0);
+      h.lineCap = "round";
+      h.lineJoin = "round";
+      const trace = () => {
+        h.beginPath();
+        for (const t of traits) {
+          h.moveTo(t[0][0], t[0][1]);
+          for (let i = 1; i < t.length; i++) h.lineTo(t[i][0], t[i][1]);
+        }
+      };
+      // pistes, puis effacées sous les houppiers
+      for (const [w, col] of [[2.2, "rgba(70,54,40,.3)"], [1.3, "rgba(150,118,84,.78)"]] as const) {
+        h.lineWidth = w;
+        h.strokeStyle = col;
+        trace();
+        h.stroke();
       }
-      g.stroke();
+      h.globalCompositeOperation = "destination-out";
+      h.drawImage(this.canopee, 0, 0, MW, MH);
+      h.globalCompositeOperation = "source-over";
+      // quelques arbres abattus : tous les 30 unités environ sous les arbres, une courte trouée de terre où la piste réapparaît
+      const sous = (x: number, y: number) => this.canopeeA ? this.canopeeA[(Math.round(y) * MW + Math.round(x)) * 4 + 3] > 120 : false;
+      for (const t of traits) {
+        let acc = 0;
+        for (let i = 2; i < t.length - 2; i++) {
+          acc += Math.hypot(t[i][0] - t[i - 1][0], t[i][1] - t[i - 1][1]);
+          if (acc < 30 || !sous(t[i][0], t[i][1])) continue;
+          acc = 0;
+          for (const [w, col] of [[3.4, "rgba(48,40,30,.5)"], [1.3, "rgba(150,118,84,.7)"]] as const) {
+            h.lineWidth = w;
+            h.strokeStyle = col;
+            h.beginPath();
+            h.moveTo(t[i - 2][0], t[i - 2][1]);
+            for (let q = i - 1; q <= i + 2; q++) h.lineTo(t[q][0], t[q][1]);
+            h.stroke();
+          }
+        }
+      }
     }
-    g.restore();
+    g.drawImage(this.pistesCalque, 0, 0, MW, MH);
+  }
+  private pistesCle = "";
+  private pistesCalque: HTMLCanvasElement | null = null;
+  /** Masque des houppiers (C188), et ses pixels pour savoir si un point est sous un arbre. */
+  private canopee = (() => { const im = new Image(); im.src = __CANOPEE__; return im; })();
+  private canopeeLu: Uint8ClampedArray | null = null;
+  private get canopeeA(): Uint8ClampedArray | null {
+    if (this.canopeeLu || !this.canopee.complete || !this.canopee.naturalWidth) return this.canopeeLu;
+    const c = document.createElement("canvas");
+    c.width = MW;
+    c.height = MH;
+    const x = c.getContext("2d")!;
+    x.drawImage(this.canopee, 0, 0, MW, MH);
+    return (this.canopeeLu = x.getImageData(0, 0, MW, MH).data);
   }
   /** Grille de base, calculée une fois : case de chaque cellule, et cellule praticable (terre, ou eau près d'un pont). */
   private grille: { rid: Int32Array; sec: Uint8Array; pont: Uint8Array } | null = null;
@@ -556,9 +611,14 @@ export class AnimatedMap {
     const gx1 = goal % GW, gy1 = Math.floor(goal / GW);
     dist[start] = 0;
     push(start, 0);
+    // pistes : une route coûte 0,3 ; l'estimation doit rester en dessous, sinon le tas grossit sans fin (C188)
+    const hw = R ? 0.3 : 1;
+    const ferme = new Uint8Array(GW * GH);
     while (heap.length) {
       const n = pop();
       if (n === goal) break;
+      if (ferme[n]) continue;
+      ferme[n] = 1;
       const nx = n % GW, ny = Math.floor(n / GW);
       for (let dy = -1; dy <= 1; dy++) {
         for (let dx = -1; dx <= 1; dx++) {
@@ -572,7 +632,7 @@ export class AnimatedMap {
           if (d < dist[m]) {
             dist[m] = d;
             prev[m] = n;
-            push(m, d + Math.hypot(mx - gx1, my - gy1));
+            push(m, d + hw * Math.hypot(mx - gx1, my - gy1));
           }
         }
       }

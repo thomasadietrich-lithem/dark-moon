@@ -60,6 +60,8 @@ const MESURES: Record<string, { but: number; mesure: (e: EtatObjectif) => number
   reg6: { but: 6, mesure: (e) => e.possedees },
   depot_vivres: { but: 1, mesure: (e) => e.depotVivres },
   vivres40: { but: 40, mesure: (e) => e.vivres },
+  // mission 2, s02 rév. 13 (C190) : 30 de nourriture avant l'hiver
+  nourriture30: { but: 30, mesure: (e) => e.vivres },
   stock30: { but: 60, mesure: (e) => Math.min(30, e.vivres) + Math.min(30, e.bois) },
   hiver_sans_famine: { but: 90, mesure: (e) => e.joursHiver },
   recherche1: { but: 1, mesure: (e) => e.recherches },

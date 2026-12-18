@@ -930,4 +930,6 @@ export const EN: Record<string, string> = {
   "Passer à l'Âge II débloque de nouveaux bâtiments et une nouvelle ressource : les /b.": "Reaching Age II unlocks new buildings and a new resource: /b.",
   "Le froid brûle plus de bois et les champs dorment. Sans nourriture, la famine guette la citadelle.": "The cold burns more wood and the fields sleep. Without food, famine stalks the citadel.",
   "Élargissez la fenêtre : le jeu se joue en paysage.": "Widen the window: the game is played in landscape.",
+  "Rentrer 30 de nourriture avant l'hiver": "Gather 30 food before winter",
+  "L'hiver est arrivé sur des greniers vides. Vous n'aviez pas rentré assez de nourriture, et le duc vous a rappelé.": "Winter came to empty granaries. You had not brought in enough food, and the duke called you back.",
 };
