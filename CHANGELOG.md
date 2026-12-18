@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.108
+- Roue de construction : la fiche est remplacée par un ruban qui part de la pastille (nom, prix, effet et durée, ce qui manque en rouge, bouton en pilule). Il se déroule de l'autre côté s'il ne tient pas dans l'écran.
+
 ## 0.0.107
 - Mission 1 rév. 25 : plus de bulle « Nouveau : le calendrier » (il s'allume et gigote sans bulle) (C167).
 
