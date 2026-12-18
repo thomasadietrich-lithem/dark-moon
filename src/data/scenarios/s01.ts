@@ -42,7 +42,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 24,
+ "revision": 25,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -319,12 +319,7 @@ export const S01: Scenario = {
    "cibles": [
     "lune"
    ],
-   "astuces": [
-    {
-     "titre": "Nouveau : le calendrier",
-     "texte": "Les mois défilent en haut de l'écran. Certains jours, une affaire vous attend à la citadelle."
-    }
-   ]
+   "note": "Sans astuce (Thomas, 2026-12-18 : trop de notifications) : le calendrier s'allume et gigote, cela suffit."
   },
   {
    "el": "affaires",

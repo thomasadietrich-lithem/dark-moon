@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.107
+- Mission 1 rév. 25 : plus de bulle « Nouveau : le calendrier » (il s'allume et gigote sans bulle) (C167).
+
 ## 0.0.106
 - Le jeu s'appelle Moon Crown (titre du menu, page, appli installée, crédits). Dépôt, adresse et sauvegardes inchangés.
 - Menu principal : plus de flou derrière les tuiles, il faisait clignoter (C166).
