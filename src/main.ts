@@ -914,8 +914,10 @@ function draw(): void {
       const libre = (cam.rw - 20) / kb - ressources.largeurContenu() - 6;
       if (tel) {
         const bas = window.innerHeight - basT;
-        objectif?.placeTel(cam.rx + cam.rw / 2, bas, Math.min(TELEPHONE.objectif, cam.rw * 0.5));
-        journal.place(cam.rx + cam.rw / 2 - Math.min(TELEPHONE.objectif, cam.rw * 0.5) / 2 - 46, bas, 40, 36);
+        // cloche dans le coin bas gauche, objectif collé à sa droite et centré sur sa hauteur (version A, Thomas, 2026-12-18)
+        const cl = TELEPHONE.cloche, lo = Math.min(TELEPHONE.objectif, cam.rw * 0.5);
+        journal.place(gT, bas, cl.l, cl.h);
+        objectif?.placeTel(gT + cl.l + cl.ecart + lo / 2, bas + (cl.h - 26) / 2, lo);
         astuces.place(gT, bas + 36, 1);
         ressources.placeTel(gT, hautT, basT - 40, cam.rx, cam.ry, cam.rw, cam.rh, TELEPHONE.ligne.min, TELEPHONE.ligne.max);
       } else {
