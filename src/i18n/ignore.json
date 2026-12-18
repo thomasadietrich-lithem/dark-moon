@@ -334,5 +334,11 @@
  "Sans astuce (Thomas, 2026-12-18 : trop de notifications) : le calendrier s'allume et gigote, cela suffit.",
  "fi rb",
  "l2 non",
- "radial-gradient(circle at {0}px {1}px, transparent {2}px, #000 {3}px)"
+ "radial-gradient(circle at {0}px {1}px, transparent {2}px, #000 {3}px)",
+ "Fusion des notifications « bois » et « réserves » (Thomas, 2026-12-18 21 h 59). Nourriture et bois sont visibles dès le départ et ne s'allument pas : seule l'astuce s'affiche, sans éclairage ni gigotement.",
+ "Astuce retirée par Thomas (2026-12-18 22 h 00) : l'or et la citadelle s'allument et gigotent, sans message.",
+ "Dans un texte de jeu, un code /lettre devient le picto couleur de la ressource (Thomas, 2026-12-18). Pictos : assets/pictos_couleur_v1.",
+ ":scope > i.fil",
+ "0 .08em",
+ "{0}<span data-pt=\"{1}\"></span>"
 ]

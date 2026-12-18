@@ -13,6 +13,7 @@ export interface RegleDevoilement {
   el: string; depart: EtatDevoilement;
   allume?: { objectif?: string; evenement?: string; moment?: string; ou_saison?: string } | null;
   cibles?: string[]; astuces?: { titre: string; texte: string }[]; note?: string;
+  /** Allumée sans rien éclairer ni faire gigoter : seule l'astuce s'affiche (s01 rév. 26). */ sans_allumage?: boolean;
 }
 export interface Scenario {
   id: string; revision?: number; themes?: string[]; campagne: string; mission: number; titre: string; recit: string;
@@ -42,7 +43,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 25,
+ "revision": 27,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -262,34 +263,21 @@ export const S01: Scenario = {
    ]
   },
   {
-   "el": "bois",
+   "el": "nourriture_bois",
    "depart": "allume",
    "allume": {
     "objectif": "scierie",
     "moment": "debut"
    },
-   "cibles": [
-    "res_bois"
-   ],
+   "sans_allumage": true,
+   "cibles": [],
    "astuces": [
     {
-     "titre": "Nouveau : le bois",
-     "texte": "Le bois chauffe et éclaire vos gens : chaque foyer en brûle un peu chaque mois."
+     "titre": "Nouveau : nourriture et bois",
+     "texte": "Vos gens en vivent : chaque foyer mange /f et brûle /w un peu chaque mois."
     }
-   ]
-  },
-  {
-   "el": "reserves",
-   "depart": "allume",
-   "allume": {
-    "objectif": "stock30",
-    "moment": "debut"
-   },
-   "cibles": [
-    "res_nou",
-    "res_bois"
    ],
-   "note": "Consommation du mois montrée au-dessus de la citadelle, picto par picto, en descendant (Thomas, 2026-12-18 17 h 07). Astuce retirée par Thomas (2026-12-18) : les pictos de consommation au-dessus de la citadelle suffisent."
+   "note": "Fusion des notifications « bois » et « réserves » (Thomas, 2026-12-18 21 h 59). Nourriture et bois sont visibles dès le départ et ne s'allument pas : seule l'astuce s'affiche, sans éclairage ni gigotement."
   },
   {
    "el": "or_habitants",
@@ -302,12 +290,7 @@ export const S01: Scenario = {
     "citadelle",
     "res_or"
    ],
-   "astuces": [
-    {
-     "titre": "Nouveau : l'or vient des habitants",
-     "texte": "Chaque niveau de Maisons loge plus de monde, et chaque foyer paie son impôt."
-    }
-   ]
+   "note": "Astuce retirée par Thomas (2026-12-18 22 h 00) : l'or et la citadelle s'allument et gigotent, sans message."
   },
   {
    "el": "calendrier",
@@ -499,5 +482,17 @@ export const S01: Scenario = {
    "usure": 1
   }
  ],
- "reactions_regle": "Nouveau chaînage « réaction » (Thomas, 2026-12-18) : une option peut porter {reaction: id}. Juste après le choix, une courte fiche s'ouvre, sans décision : un texte, un seul bouton, des effets appliqués à la fermeture. Pas de coût, pas d'option gratuite."
+ "reactions_regle": "Nouveau chaînage « réaction » (Thomas, 2026-12-18) : une option peut porter {reaction: id}. Juste après le choix, une courte fiche s'ouvre, sans décision : un texte, un seul bouton, des effets appliqués à la fermeture. Pas de coût, pas d'option gratuite.",
+ "pictos_texte": {
+  "regle": "Dans un texte de jeu, un code /lettre devient le picto couleur de la ressource (Thomas, 2026-12-18). Pictos : assets/pictos_couleur_v1.",
+  "codes": {
+   "/f": "nourriture",
+   "/w": "bois",
+   "/g": "or",
+   "/s": "pierre",
+   "/b": "briques",
+   "/i": "fer",
+   "/p": "population"
+  }
+ }
 };

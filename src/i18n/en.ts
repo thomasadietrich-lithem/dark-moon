@@ -911,4 +911,6 @@ export const EN: Record<string, string> = {
   "Envoyer": "Send",
   "Âge {n} requis": "Age {n} required",
   "Manque {n} {r}": "Missing {n} {r}",
+  "Nouveau : nourriture et bois": "New: food and wood",
+  "Vos gens en vivent : chaque foyer mange /f et brûle /w un peu chaque mois.": "Your people live on them: each household eats /f and burns /w a little every month.",
 };

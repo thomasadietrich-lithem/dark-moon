@@ -3,6 +3,7 @@
  * ajouter l'objectif en cours en bas à gauche »). Même charte que les widgets : fond sombre, liseré doré.
  */
 import { tr } from "../i18n/i18n";
+import { poserTexte } from "./pictostexte";
 import { OBJECTIFS, type EtatObjectif } from "../data/objectifs";
 import { poserRegistre } from "./registre";
 import { picto, quandPicto } from "../render/pictos";
@@ -174,7 +175,7 @@ export class WidgetObjectif {
       // étapes numérotées, sans fleuron sur l'étape en cours (Thomas, 2026-12-17 20 h 44)
       m.textContent = String(i + 1);
       const t = document.createElement("span");
-      t.textContent = tr(o.titre);
+      poserTexte(t, tr(o.titre));
       const em = document.createElement("em");
       em.textContent = i === cours && !tenu ? `${v} / ${o.but}` : tenu ? "✓" : "";
       if (tenu) em.className = "ok";
@@ -189,14 +190,15 @@ export class WidgetObjectif {
   /** Objectif trop long pour sa cellule : il défile lentement, aller et retour (Thomas, 2026-12-17 20 h 44). */
   private defiler(): void {
     const b = this.texte;
-    if (b.classList.contains("defil")) b.textContent = b.textContent;
+    const fil = b.querySelector(":scope > i.fil");
+    if (b.classList.contains("defil") && fil) b.replaceChildren(...Array.from(fil.childNodes));
     b.classList.remove("defil");
     requestAnimationFrame(() => {
       const trop = b.scrollWidth - b.clientWidth;
       if (trop <= 2) return;
       const i = document.createElement("i");
-      i.textContent = b.textContent;
-      b.textContent = "";
+      i.className = "fil";
+      i.append(...Array.from(b.childNodes));
       b.appendChild(i);
       b.classList.add("defil");
       b.style.setProperty("--dx", `${-trop - 6}px`);
@@ -411,7 +413,7 @@ export class WidgetObjectif {
       else for (const k of PICTOS_OBJ[o.id] ?? []) pi.appendChild(icone(k, 18));
       if (pi.childNodes.length) this.titre.appendChild(pi);
     }
-    this.texte.textContent = tr(o.titre);
+    poserTexte(this.texte, tr(o.titre));
     this.defiler();
     this.barre.style.width = `${(v / o.but) * 100}%`;
     this.val.textContent = `${v} / ${o.but}`;

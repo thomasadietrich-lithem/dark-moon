@@ -4,6 +4,7 @@
  * quelques secondes. Chaque astuce revient de temps en temps, de plus en plus rarement si on la ferme.
  */
 import { tr } from "../i18n/i18n";
+import { poserTexte } from "./pictostexte";
 
 export interface Astuce {
   id: string;
@@ -102,7 +103,7 @@ export class Astuces {
       if (this.active) this.fermer(false);
       this.notion = this.notions.shift()!;
       this.etiquette.textContent = tr(this.notion.titre);
-      this.txt.textContent = tr(this.notion.texte);
+      poserTexte(this.txt, tr(this.notion.texte));
       this.quandMontre?.(tr(this.notion.titre), tr(this.notion.texte));
       this.finAffichage = this.temps + DUREE;
     }
@@ -122,7 +123,7 @@ export class Astuces {
     if (!a) return;
     this.active = a.id;
     this.etiquette.textContent = tr("Astuce");
-    this.txt.textContent = tr(a.texte);
+    poserTexte(this.txt, tr(a.texte));
     this.quandMontre?.(tr("Astuce"), tr(a.texte));
     this.finAffichage = this.temps + DUREE;
     this.root.classList.add("on");

@@ -3,6 +3,7 @@
  * pour en reprendre connaissance : alertes, nouveaux objectifs, astuces et messages. La plus récente en haut.
  */
 import { tr } from "../i18n/i18n";
+import { htmlPictos, hydrater } from "./pictostexte";
 import { enregistrerPanneau, ouvrirSeul } from "./panneaux";
 
 export type Genre = "alerte" | "objectif" | "astuce" | "info";
@@ -128,9 +129,10 @@ export class Journal {
     const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
     const items = this.liste
       // C140 puis C165 (Thomas, 2026-12-18) : chaque ligne s'efface, objectifs compris
-      .map((e, i) => `<li><i style="color:${COULEUR[e.genre]}">${PICTO[e.genre]}</i><div><b>${esc(e.titre)}</b>${e.texte ? esc(e.texte) : ""}<small>${esc(e.date)}</small></div><button class="ef" data-i="${i}" aria-label="${tr("Effacer")}">${CROIX}</button></li>`)
+      .map((e, i) => `<li><i style="color:${COULEUR[e.genre]}">${PICTO[e.genre]}</i><div><b>${esc(e.titre)}</b>${e.texte ? htmlPictos(esc(e.texte)) : ""}<small>${esc(e.date)}</small></div><button class="ef" data-i="${i}" aria-label="${tr("Effacer")}">${CROIX}</button></li>`)
       .join("");
     this.panneau.innerHTML = `<h3>${tr("Notifications")}</h3><button class="x" aria-label="${tr("Fermer")}">${CROIX}</button>${items ? `<ul>${items}</ul>` : `<div class="vide">${tr("Rien pour l'instant.")}</div>`}`;
+    hydrater(this.panneau);
     for (const b of Array.from(this.panneau.querySelectorAll<HTMLButtonElement>(".ef"))) {
       b.onclick = (e: MouseEvent) => {
         e.stopPropagation();

@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.109
+- Mission 1 rév. 27 : une seule astuce « Nouveau : nourriture et bois » (sans rien faire gigoter) ; plus d'astuce pour l'or.
+- Pictos dans les textes : /f /w /g /s /b /i /p deviennent les pictos couleur (astuces, notifications, objectifs, fiches d'événement).
+- L'astuce « Avance rapide » revient au début de l'objectif des réserves.
+
 ## 0.0.108
 - Roue de construction : la fiche est remplacée par un ruban qui part de la pastille (nom, prix, effet et durée, ce qui manque en rouge, bouton en pilule). Il se déroule de l'autre côté s'il ne tient pas dans l'écran.
 
