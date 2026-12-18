@@ -35,7 +35,7 @@ export interface Scenario {
   /** Événement obligatoire de chaque lune de sang, dans l'ordre des lunes, de pire en pire (Thomas, 2026-12-17). */
   lunes_sang?: Evenement[];
   /** Lieu de l'objectif final, sans picto sur la carte (Thomas, 2026-12-17). */
-  lieu_final?: { nom: string; x: number; y: number; note?: string };
+  lieu_final?: { nom: string; x: number; y: number; note?: string; region?: number };
   /** Attaques écrites dans l'atelier (révision 10) : une bande qui arrive à un moment donné du scénario. */
   attaques?: { id: string; quand: string; objectif?: string; delai_jours?: number; famille: string; cranes: number; tuile: number; but?: string; surprise?: boolean; note?: string }[];
   /** Réactions (fil événements, 2026-12-18) : courte fiche sans décision, juste après une option ; effets à la fermeture. */
@@ -45,7 +45,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 32,
+ "revision": 33,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -435,6 +435,12 @@ export const S01: Scenario = {
    "el": "base",
    "x": 451,
    "y": 291
+  },
+  {
+   "el": "tour",
+   "x": 939,
+   "y": 136,
+   "l": "o:_fin"
   }
  ],
  "declencheurs": {
@@ -463,9 +469,10 @@ export const S01: Scenario = {
  },
  "lieu_final": {
   "nom": "tour de Malbuisson",
-  "x": 1010,
-  "y": 120,
-  "note": "Lieu de l'objectif final, sans picto sur la carte pour l'instant"
+  "x": 939,
+  "y": 136,
+  "note": "Position = élément « tour » posé par Thomas dans l'atelier (db scenarios/m1, version 12, 2026-12-18 22 h 26), région 19 (landes). Coordonnées atelier 1600×900.",
+  "region": 19
  },
  "standard_note": "Vouvoiement et règles d influence : STANDARD_ECRITURE.md",
  "couts_note": "Mission 1 = apprentissage : coûts de 2 à 4, un gain visible pour l'option payante, rien pour la gratuite. Ni influence ni Peur (Thomas, 2026-12-18).",

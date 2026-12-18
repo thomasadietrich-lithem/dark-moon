@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.118 — 2026-12-18
+- Scénario 1 rév. 33 : la tour de Malbuisson à la place posée par Thomas dans l'atelier (région 19, landes).
+
 ## 0.0.117 — 2026-12-18
 - Sons : battement d'ailes de pigeon pour les notifications ordinaires, piquet planté quand une case devient à vous.
 - Menu ouvert : plus aucune fenêtre de la partie visible derrière ou à côté (C177).
