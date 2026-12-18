@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.90 (2026-12-18)
+- Menu principal : fond bleu nuit avec halo et étoiles fines, et la lune couronnée de l'icône D1 à la place de la lune dessinée (fil REFONTE DES MENUS).
+
 ## 0.0.89 (2026-12-18)
 - C147 : ce qui est mangé et brûlé chaque mois s'anime comme une dépense douce, plus comme une perte rouge.
 - C148 : atelier retiré de la démo (il revient avec npm run build:atelier).

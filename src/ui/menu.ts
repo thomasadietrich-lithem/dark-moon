@@ -106,6 +106,10 @@ const CSS = `
 .m5.on{display:flex}
 /* C145 : plus de flou d'arrière-plan (backdrop-filter), il clignotait sur tablette ; un voile sombre fixe à la place */
 .m5 .fond{position:absolute;inset:0;background:rgba(12,11,18,.86)}
+/* menu principal : nuit bleue, halo derrière la lune, étoiles fines (icône D1, 2026-12-18) */
+.m5:not(.jeu) .fond{background:radial-gradient(circle at 21% 40%,rgba(120,150,215,.30),rgba(60,85,150,.10) 22%,transparent 40%),linear-gradient(170deg,#0c1430,#1e2a4a)}
+.m5:not(.jeu) .fond:before{content:"";position:absolute;inset:0;opacity:.7;background-image:radial-gradient(1px 1px at 8% 12%,#fff,transparent),radial-gradient(1px 1px at 33% 6%,#fff,transparent),radial-gradient(1px 1px at 4% 45%,#dfe6ff,transparent),radial-gradient(1px 1px at 40% 30%,#fff,transparent),radial-gradient(1px 1px at 90% 9%,#fff,transparent),radial-gradient(1px 1px at 12% 74%,#dfe6ff,transparent),radial-gradient(1px 1px at 47% 82%,#fff,transparent),radial-gradient(1px 1px at 72% 88%,#dfe6ff,transparent),radial-gradient(1px 1px at 60% 4%,#fff,transparent),radial-gradient(1px 1px at 97% 52%,#fff,transparent),radial-gradient(1px 1px at 26% 92%,#fff,transparent),radial-gradient(1px 1px at 82% 30%,#dfe6ff,transparent)}
+.m5 .lunec{width:134px;height:134px;margin-bottom:14px;filter:drop-shadow(0 0 22px rgba(170,195,255,.35))}
 .m5.jeu .fond{background:rgba(12,11,18,.62)}
 .m5 .sc{position:relative;width:844px;height:390px;flex:none}
 .m5 *{box-sizing:border-box}
@@ -276,6 +280,8 @@ const CSS = `
 
 type Ecran = "menu" | "jouer" | "boutique" | "campagne" | "savoir" | "credits" | "pause" | "prm" | "conf" | "fin";
 
+declare const __LUNE_COURONNE__: string;
+
 export class Menu {
   private root = document.createElement("div");
   private sc = document.createElement("div");
@@ -416,7 +422,7 @@ export class Menu {
     if (e === "menu") {
       const r = this.actions.resume();
       const sous = `${t(r.mode === "libre" ? "Partie libre" : "Campagne")}${r.mode === "campagne" ? ` ${r.mission}` : ""} · ${esc(r.date)}`;
-      return `<div class="gauche"><div class="lune"></div><h1>DARK MOON</h1><div class="st">LTH Studio</div></div>
+      return `<div class="gauche"><img class="lunec" alt="" src="${__LUNE_COURONNE__}"><h1>DARK MOON</h1><div class="st">LTH Studio</div></div>
 <div class="droite">
  ${mis(I.lune, "Continuer", sous, "continuer", "prim")}
  ${mis(I.tour, "Nouvelle partie", t("Campagne ou partie libre"), "jouer")}
