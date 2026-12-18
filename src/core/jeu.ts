@@ -4,7 +4,8 @@
  * Le temps est celui de l'horloge (jours de jeu) : un chantier se termine quand le jour atteint sa fin.
  */
 import { Bataille } from "./combat";
-import { IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
+import { Rng } from "./rng";
+import { DEPART_CAMPAGNE, DEPART_LIBRE, TRIBUT_BATIMENT, TRIBUT_CASE, TROUVAILLE, IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
 
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
 export interface Mois { stock: number; prod: number; conso: number; manque: number }
@@ -35,7 +36,39 @@ export class Jeu {
   /** Bandes ennemies et combats (fil troupes, 2026-12-16). */
   bataille = new Bataille();
   // réserves de départ beaucoup plus faibles (Thomas, 2026-12-16 soir)
-  stocks: Record<Stock, number> = { or: 30, population: 20, nourriture: 20, bois: 25, argile: 0, pierre: 0, fer: 0 }; // bois de départ 25 (Thomas, 2026-12-18 10 h 08 : « pas être emmerdé dès le début »)
+  // bois de départ 25 (Thomas, 2026-12-18 10 h 08 : « pas être emmerdé dès le début »), puis 30 bois et 40 or en campagne
+  // (fiche rythme) ; en partie libre, tirés au hasard par `commencer` (Thomas, 2026-12-18)
+  stocks: Record<Stock, number> = { or: DEPART_CAMPAGNE.or, population: 20, nourriture: 20, bois: DEPART_CAMPAGNE.bois, argile: 0, pierre: 0, fer: 0 };
+  /** Mode de la partie : campagne (départ fixe) ou partie libre (départ variable). */
+  mode: "campagne" | "libre" = "campagne";
+  /** Hasard propre à la partie (trouvailles d'exploration, départ variable) : état du générateur à graine, sauvegardé. */
+  rngEtat = 20261218;
+  /** Cases possédées hors citadelle, et celles qui portent un bâtiment : données par la carte avant chaque `avance`. */
+  casesPossedees = 0;
+  casesBaties = 0;
+
+  /** Prépare une nouvelle partie : en partie libre, l'or et le bois de départ sont tirés à la graine. */
+  commencer(mode: "campagne" | "libre", graine: number): void {
+    this.mode = mode;
+    const rng = new Rng(graine);
+    if (mode === "libre") {
+      this.stocks.or = rng.int(DEPART_LIBRE.or[0], DEPART_LIBRE.or[1]);
+      this.stocks.bois = rng.int(DEPART_LIBRE.bois[0], DEPART_LIBRE.bois[1]);
+    }
+    this.rngEtat = rng.getState();
+  }
+
+  /** Trouvaille au retour d'une exploration (fiche rythme) : surtout de l'or, parfois du bois ou des habitants. */
+  trouvaille(): { stock: Stock; gain: number } {
+    const rng = Rng.fromState(this.rngEtat);
+    let t: { stock: Stock; gain: number };
+    if (rng.chance(TROUVAILLE.chanceAutre)) t = rng.chance(0.5) ? { stock: "bois", gain: TROUVAILLE.bois } : { stock: "population", gain: TROUVAILLE.population };
+    else t = { stock: "or", gain: rng.int(TROUVAILLE.or[0], TROUVAILLE.or[1]) };
+    this.rngEtat = rng.getState();
+    const avant = this.stocks[t.stock];
+    this.stocks[t.stock] = Math.min(this.capacite(t.stock), avant + t.gain);
+    return { stock: t.stock, gain: Math.round(this.stocks[t.stock] - avant) };
+  }
   /** Comptes de chaque mois (graphiques du menu économique), 36 mois au plus. */
   historique: Record<Stock, Mois>[] = [];
   /** Bilans des mois écoulés depuis la dernière lecture (animations). */
@@ -160,6 +193,8 @@ export class Jeu {
     }
     p.population += 10 * this.base.maisons;
     p.or += Math.floor((this.stocks.population / 5) * IMPOTS[this.impot].or) + OR_PAR_MAISON * this.base.maisons;
+    // tribut des terres (fiche rythme, Thomas 2026-12-18)
+    p.or += TRIBUT_CASE * (this.casesPossedees ?? 0) + TRIBUT_BATIMENT * (this.casesBaties ?? 0);
     return p;
   }
 
@@ -402,7 +437,11 @@ export class Jeu {
         this.escouades.push({ id: this.prochaineEscouade++, tuile: c.tuile });
         this.influence.miliciens = Math.min(100, this.influence.miliciens + 2);
       }
-      if (c.type === "decouverte") this.explorations++;
+      if (c.type === "decouverte") {
+        this.explorations++;
+        const t = this.trouvaille();
+        if (t.gain > 0) this.retours.push(t);
+      }
       if (c.type === "prise") this.influence.miliciens = Math.min(100, this.influence.miliciens + 3);
     }
     for (const e of this.escouades) {

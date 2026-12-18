@@ -17,7 +17,9 @@ export const AGE_STOCK: Record<Stock, number> = { or: 1, population: 1, nourritu
 export const DUREE_DECOUVERTE = 15;
 export const DUREE_PRISE = 5;
 // niveau I plus rapide (Thomas, 2026-12-17) : 10 jours ; ensuite N mois
-export const dureeNiveau = (n: number): number => (n <= 1 ? 10 : 30 * n);
+// chantiers raccourcis (fiche rythme, Thomas 2026-12-18 : « essaye d'implémenter ce que tu as proposé ») : 10, 20, 30, 45, 60 jours
+export const DUREES_NIVEAU = [10, 10, 20, 30, 45, 60];
+export const dureeNiveau = (n: number): number => DUREES_NIVEAU[Math.max(1, Math.min(5, n))];
 /** Explorer coûte de l'or ; une seule exploration à la fois (Thomas, 2026-12-16). */
 export const PRIX_DECOUVERTE: Prix = { or: 5 };
 export const PRIX_PRISE: Prix = { or: 10 };
@@ -40,6 +42,23 @@ export const MAISONS: Batiment = { id: "maisons", nom: "Maisons", picto: "maison
  * habitants qui paient l'impôt, plus un loyer fixe chaque mois ; ces habitants mangent. Chiffre d'exemple.
  */
 export const OR_PAR_MAISON = 4;
+/**
+ * Tribut des terres (fiche rythme, Thomas 2026-12-18) : chaque case possédée (hors citadelle) paie de l'or chaque mois,
+ * davantage si elle porte un bâtiment. Conquérir devient le moteur de l'or.
+ */
+export const TRIBUT_CASE = 1;
+export const TRIBUT_BATIMENT = 1;
+/**
+ * Trouvailles d'exploration (fiche rythme) : chaque exploration finie rapporte un petit butin au hasard (à graine) :
+ * de l'or le plus souvent, parfois du bois ou des habitants.
+ */
+export const TROUVAILLE = { or: [5, 12] as [number, number], chanceAutre: 0.25, bois: 10, population: 5 };
+/**
+ * Réserves de départ (Thomas, 2026-12-18) : fixes en campagne (« très simple » pour les premières missions), variables en
+ * partie libre (tirées à la graine de la partie, entre les deux bornes).
+ */
+export const DEPART_CAMPAGNE = { or: 40, bois: 30 };
+export const DEPART_LIBRE = { or: [30, 55] as [number, number], bois: [18, 30] as [number, number] };
 /** Citadelle I à III (enceintes), indépendante des Maisons I à V (Thomas, 2026-12-16, citadelle v5). */
 export const CITADELLE: Batiment = { id: "citadelle", nom: "Citadelle", picto: "citadelle", produit: "or", niveaux: 3, detail: "Enceintes" };
 /** Les bâtiments de base de la citadelle : la caserne est retirée (Thomas, 2026-12-16), il reste les Maisons. */
@@ -55,7 +74,9 @@ export const RANGS = ["Milice", "Soldats", "Chevaliers"];
  * citadelle. Elles coûtent la même chose pour l'instant. ») : même prix pour toutes (exemple), 15 jours.
  */
 // Thomas, 2026-12-16 : « 10 ou 15 pièces d'or », on doit pouvoir en construire très tôt
-export const PRIX_ESCOUADE: Prix = { or: 15 };
+// recruter, c'est des hommes et des vivres, pas de l'or (Thomas, 2026-12-18 : « dépenser plutôt de la nourriture […] pour
+// le recrutement de soldats », logique narrative) : 6 habitants (la milice de rang I) et 20 nourriture
+export const PRIX_ESCOUADE: Prix = { nourriture: 20, population: 6 };
 export const DUREE_ESCOUADE = 15;
 /** Marche : unités de carte par jour (une case voisine à 150 unités prend une dizaine de jours). */
 // troupes plus vives (Thomas, 2026-12-17 : « les personnages ne se sont pas engagés immédiatement ») : 15 → 50

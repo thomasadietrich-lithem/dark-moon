@@ -88,7 +88,7 @@ export class Menu {
   private note = document.createElement("div");
   ouvert = false;
 
-  constructor(private horloge: Horloge, private map: AnimatedMap, private actions: { nouvellePartie(): void }) {
+  constructor(private horloge: Horloge, private map: AnimatedMap, private actions: { nouvellePartie(mode?: "campagne" | "libre"): void }) {
     enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
     const css = document.createElement("style");
     css.textContent = CSS;
@@ -132,7 +132,7 @@ export class Menu {
     duo.className = "duo";
     duo.append(
       b("Partie libre", () => {
-        this.actions.nouvellePartie();
+        this.actions.nouvellePartie("libre");
         this.fermer();
       }),
       b("Campagne", () => this.ouvrirCampagne()),
@@ -335,7 +335,7 @@ export class Menu {
         go.className = "prim";
         go.textContent = tr("Jouer");
         go.onclick = () => {
-          this.actions.nouvellePartie();
+          this.actions.nouvellePartie("campagne");
           this.fermerParametres();
           this.fermer();
         };
