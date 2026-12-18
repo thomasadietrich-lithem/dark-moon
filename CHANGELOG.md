@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.84 — 2026-12-18
+
+- Scénario 1 rév. 18 (C135) : le journal d'Aymeric arrive avec l'objectif 6 ; nouvel événement « Le passeur du gué » au début de l'objectif final ; « Les bergers disparus » mis en réserve.
+
 ## 0.0.83 — 2026-12-18
 
 - Astuces (C134) : les « Nouveau : … » s'effacent seules après 14 s réelles (gardées dans la cloche) ; l'astuce de la cloche ne revient que toutes les 2 min.

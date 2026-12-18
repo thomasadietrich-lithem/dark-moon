@@ -40,7 +40,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 17,
+ "revision": 18,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -108,15 +108,16 @@ export const S01: Scenario = {
    "moment": "debut"
   },
   {
-   "id": "disparus",
+   "id": "journal",
    "objectif": "reg6",
    "moment": "debut",
-   "delai_jours": 20
+   "delai_jours": 15
   },
   {
-   "id": "journal",
+   "id": "passeur",
    "objectif": "_fin",
-   "moment": "debut"
+   "moment": "debut",
+   "delai_jours": 5
   }
  ],
  "evenements": [
@@ -161,46 +162,6 @@ export const S01: Scenario = {
    "gravure": "claude/maquettes_menus/parchemins_s01/g_arrivee.png"
   },
   {
-   "id": "disparus",
-   "t": "Les bergers disparus",
-   "th": "betes",
-   "ty": "K",
-   "an": [
-    1,
-    1
-   ],
-   "tx": "Trois bergers manquent depuis la nuit du solstice. Leurs bêtes sont rentrées seules, la laine sèche, alors qu'il a plu toute la nuit.",
-   "o": [
-    [
-     "Envoyer Gautier et ses hommes",
-     {
-      "or": 3
-     },
-     {
-      "m": -1
-     }
-    ],
-    [
-     "Sonner les cloches jusqu'à l'aube",
-     {
-      "or": 2
-     },
-     {
-      "c": -1
-     }
-    ],
-    [
-     "Défendre d'en parler",
-     {},
-     {
-      "m": 1
-     }
-    ]
-   ],
-   "usure": 0,
-   "gravure": "claude/maquettes_menus/parchemins_s01/g_disparus.png"
-  },
-  {
    "id": "journal",
    "t": "Le journal de l'ancien gouverneur",
    "th": "lune",
@@ -239,6 +200,45 @@ export const S01: Scenario = {
    ],
    "usure": 0,
    "gravure": "claude/maquettes_menus/parchemins_s01/g_journal.png"
+  },
+  {
+   "id": "passeur",
+   "t": "Le passeur du gué",
+   "th": "lune",
+   "ty": "K",
+   "an": [
+    1,
+    1
+   ],
+   "tx": "Le passeur Thibaut a mené Aymeric sur l'autre rive, de nuit, sans lanterne. Le cheval d'Aymeric attend toujours à l'écurie du gué.",
+   "o": [
+    [
+     "Faire escorter Thibaut par Gautier",
+     {
+      "or": 4
+     },
+     {
+      "m": -1
+     }
+    ],
+    [
+     "Payer une offrande avant le passage",
+     {
+      "or": 3
+     },
+     {
+      "c": -1
+     }
+    ],
+    [
+     "Faire enfermer Thibaut",
+     {},
+     {
+      "m": 1
+     }
+    ]
+   ],
+   "usure": 0
   }
  ],
  "devoilement": [
@@ -490,5 +490,9 @@ export const S01: Scenario = {
   "note": "Lieu de l'objectif final, sans picto sur la carte pour l'instant"
  },
  "standard_note": "Vouvoiement et règles d influence : STANDARD_ECRITURE.md",
- "couts_note": "Mission 1 = apprentissage (Thomas, 2026-12-17 et 2026-12-18) : coûts de 2 à 4, un seul petit effet par option, aucune Peur (grisée). Option payante = la faction payée baisse ; option gratuite = une faction monte."
+ "couts_note": "Mission 1 = apprentissage (Thomas, 2026-12-17 et 2026-12-18) : coûts de 2 à 4, un seul petit effet par option, aucune Peur (grisée). Option payante = la faction payée baisse ; option gratuite = une faction monte.",
+ "intrigue": "Fil de la mission 1 (Thomas, 2026-12-18 : cohérence narrative) : la lettre pour Aymeric, qui n'est plus là (objectif 5) ; son carnet, qui donne le nom de Malbuisson (objectif 6) ; le passeur qui l'a mené vers le nord (début de l'objectif final) ; la tour de Malbuisson (fin).",
+ "illustrations_a_faire": [
+  "passeur"
+ ]
 };

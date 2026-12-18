@@ -2,7 +2,7 @@
 import type { Evenement, Scenario } from "./s01";
 
 export const RESERVE: { objectifs: Scenario["objectifs"]; attaques: NonNullable<Scenario["attaques"]>; evenements: Evenement[]; lunes_sang: Evenement[]; widgets: Record<string, string[]>; [cle: string]: unknown } = {
- "note": "Contenu retiré de la mission 1 par la prise en main (PRISE_EN_MAIN.md, validée par Thomas le 2026-12-18). À reprendre en mission 3 (escouade, bande du sud, guetteur, première lune de sang) et suivantes.",
+ "note": "Contenu retiré de la mission 1 par la prise en main (PRISE_EN_MAIN.md, validée par Thomas le 2026-12-18). À reprendre en mission 3 (escouade, bande du sud, guetteur, première lune de sang) et suivantes. « Les bergers disparus » retiré de la mission 1 le 2026-12-18 (Thomas : appuyer l'intrigue).",
  "objectifs": [
   {
    "id": "escouade",
@@ -86,6 +86,46 @@ export const RESERVE: { objectifs: Scenario["objectifs"]; attaques: NonNullable<
    ],
    "gravure": "claude/maquettes_menus/parchemins_s01/g_guetteur.png",
    "usure": 1
+  },
+  {
+   "id": "disparus",
+   "t": "Les bergers disparus",
+   "th": "betes",
+   "ty": "K",
+   "an": [
+    1,
+    1
+   ],
+   "tx": "Trois bergers manquent depuis la nuit du solstice. Leurs bêtes sont rentrées seules, la laine sèche, alors qu'il a plu toute la nuit.",
+   "o": [
+    [
+     "Envoyer Gautier et ses hommes",
+     {
+      "or": 3
+     },
+     {
+      "m": -1
+     }
+    ],
+    [
+     "Sonner les cloches jusqu'à l'aube",
+     {
+      "or": 2
+     },
+     {
+      "c": -1
+     }
+    ],
+    [
+     "Défendre d'en parler",
+     {},
+     {
+      "m": 1
+     }
+    ]
+   ],
+   "usure": 0,
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_disparus.png"
   }
  ],
  "lunes_sang": [

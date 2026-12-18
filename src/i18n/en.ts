@@ -853,4 +853,9 @@ export const EN: Record<string, string> = {
   "Économique": "Economy",
   "à venir": "coming soon",
   "Touchez la cloche en bas à gauche : vos astuces, objectifs et alertes y restent à relire.": "Tap the bell at the bottom left: your tips, objectives and alerts stay there to reread.",
+  "Le passeur du gué": "The ferryman of the ford",
+  "Le passeur Thibaut a mené Aymeric sur l'autre rive, de nuit, sans lanterne. Le cheval d'Aymeric attend toujours à l'écurie du gué.": "Thibaut the ferryman took Aymeric to the far bank, at night, without a lantern. Aymeric's horse still waits in the stable by the ford.",
+  "Faire escorter Thibaut par Gautier": "Have Gautier escort Thibaut",
+  "Payer une offrande avant le passage": "Pay an offering before the crossing",
+  "Faire enfermer Thibaut": "Have Thibaut locked up",
 };
