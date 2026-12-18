@@ -126,6 +126,7 @@ const CSS = `
 .m5 .mis:hover{border-color:rgba(255,214,120,.6)}
 .m5 .mis.prim{border-color:rgba(255,214,120,.75);background:linear-gradient(180deg,rgba(104,98,100,.97),rgba(82,77,82,.97));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 5px rgba(0,0,0,.35)}
 .m5 .mis.ferme{opacity:.55;filter:grayscale(.6);cursor:default}
+.m5 .voie.ferme{opacity:.45;filter:grayscale(.8);pointer-events:none}
 .m5 .num{width:34px;height:34px;border-radius:50%;border:1px solid rgba(225,210,175,.45);background:rgba(40,38,48,.35);display:flex;align-items:center;justify-content:center;flex:none;color:#f2ecdc}
 .m5 .num svg{width:20px;height:20px}
 .m5 .mis.prim .num{color:#ffd678;border-color:rgba(255,214,120,.7)}
@@ -420,7 +421,9 @@ export class Menu {
 
   private html(e: Ecran): string {
     const t = (s: string) => esc(tr(s));
-    const retour = `<button class="retour" data-a="retour">‹ ${t("Retour")}</button>`;
+    // C161 (Thomas, 2026-12-18) : un seul retour pour les écrans plein écran, le bouton rond de la carte de campagne,
+    // en haut à gauche ; dans les cadres, « ‹ Retour » en bas à gauche ; les paramètres gardent leur croix
+    const retour = `<div class="titrecamp"><button class="dos" data-a="retour" aria-label="${t("Retour")}">‹</button></div>`;
     // C149 : dans les cadres (En savoir plus, crédits), le retour se pose en bas à gauche du cadre
     const retourBas = `<button class="retour bas" data-a="retour">‹ ${t("Retour")}</button>`;
     const mis = (ic: string, titre: string, sous: string, act: string, cls = "", chev = true) =>
@@ -443,7 +446,7 @@ export class Menu {
       return `${retour}<div class="haut kick">${t("Nouvelle partie")}</div>
 <div class="choixjeu">
  <div class="voie panel"><div class="mgrand">${I.drapeau}</div><div class="kick">${t("Campagne")}</div><h2>${t("La Lune Noire")}</h2><div class="prog">${Math.min(5, gagnees)} / 5</div><div class="bas"><button class="btn" data-a="campagne">${t("Jouer")}</button></div></div>
- <div class="voie panel"><div class="mgrand">${I.carte}</div><div class="kick">${t("Partie libre")}</div><h2>${t("Terres sauvages")}</h2><div class="prog">${etoilesTxt(etl)}</div><div class="bas"><button class="btn" data-a="libre">${t("Jouer")}</button></div></div>
+ <div class="voie panel ferme"><div class="mgrand">${I.carte}</div><div class="kick">${t("Partie libre")}</div><h2>${t("Terres sauvages")}</h2><div class="prog">${etoilesTxt(etl)}</div><div class="bas"><button class="btn" disabled>${t("Bientôt")}</button></div></div>
 </div>`;
     }
     if (e === "boutique") {

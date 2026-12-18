@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.100 (2026-12-18)
+- C159 : écran Nouvelle partie, la tuile Partie libre est grisée (« Bientôt »).
+- C161 : retour harmonisé : bouton rond en haut à gauche sur les écrans plein écran (Nouvelle partie, Boutique, Campagne), « ‹ Retour » en bas à gauche dans les cadres, croix dans les Paramètres.
+
 ## 0.0.99 (2026-12-18)
 - Son d'alerte : le gong est remplacé par une clochette lointaine, plus douce (choix C de Thomas, fil SONS & MUSIQUE).
 
