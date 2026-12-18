@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.77 — 2026-12-18
+- Rythme de partie (PR 5) : tribut des terres, trouvailles d'exploration, chantiers 10/20/30/45/60 jours, âges par nombre de cases, escouade payée en hommes et vivres, départ fixe par mission.
+- Prise en main (C101) : Chapitre I, mission 1 « carte et économie » (scénario 1 révision 16) et mission 2 « Le premier hiver ».
+- Dévoilement par mission : chaque élément d'écran est caché, grisé avec cadenas ou allumé, avec une astuce « Nouveau : … » à fermer à la main. La partie libre allume tout.
+
 ## 0.0.76 — 2026-12-18
 - Repère de confirmation : tuile encrée (choix de Thomas), par défaut.
 
