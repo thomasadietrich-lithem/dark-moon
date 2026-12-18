@@ -1996,7 +1996,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   // cases qui se battent : poussière et fumée (et le feu d'un siège sur la citadelle)
   const assieges = B.assiegeants(map.citadelle);
   // hiver : les champs dorment (Thomas, 2026-12-16 soir) : des « z » montent doucement au-dessus de chaque champ
-  if (couche === "brume" && [11, 0, 1].includes(((jeu.moisEnCours % 12) + 12) % 12)) {
+  if (couche === "brume" && !jeu.sansHiver && [11, 0, 1].includes(((jeu.moisEnCours % 12) + 12) % 12)) {
     for (const [tid, b] of jeu.batiments) {
       if (b.id !== "champs" || map.hidden.has(tid)) continue;
       const [cx, cy] = centre(tid);
