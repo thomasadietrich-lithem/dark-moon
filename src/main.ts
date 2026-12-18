@@ -6,6 +6,7 @@
  */
 import { TELEPHONE } from "./data/interface";
 import { modeTelephone, zonesSures } from "./ui/ecran";
+import { installerHabillage } from "./ui/habillage";
 import { dessinerFeu } from "./render/feu";
 import { Astuces } from "./ui/astuces";
 import { Cibles, PERIODE } from "./ui/cibles";
@@ -57,6 +58,8 @@ declare const __PUBLIC__: boolean;
 declare const __ATELIER__: boolean;
 
 const canvas = document.getElementById("screen") as HTMLCanvasElement;
+// habillage des widgets « veines de pierre sur verre » (C2, Thomas, 2026-12-18)
+installerHabillage();
 const ctx = canvas.getContext("2d")!;
 const studio = new Image();
 studio.src = __STUDIO__;
