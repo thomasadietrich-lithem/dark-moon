@@ -33,7 +33,7 @@ export interface Scenario {
   /** Widgets animés par objectif (Thomas, 2026-12-17) ; « _fin » = objectif final. */
   widgets?: Record<string, string[]>;
   /** Événements clés : au mois N, ou au début / à la fin d'un objectif (« _fin » = objectif final), avec un délai. */
-  evenements_cles: { id: string; mois?: number; objectif?: string; moment?: string; delai_jours?: number }[]; evenements: Evenement[]; carte: ElementCarte[];
+  evenements_cles: { id: string; mois?: number; objectif?: string; moment?: string; delai_jours?: number; si_explore?: number; sauf_si_explore?: number; note?: string }[]; evenements: Evenement[]; carte: ElementCarte[];
   /** Événement obligatoire de chaque lune de sang, dans l'ordre des lunes, de pire en pire (Thomas, 2026-12-17). */
   lunes_sang?: Evenement[];
   /** Lieu de l'objectif final, sans picto sur la carte (Thomas, 2026-12-17). */
@@ -47,7 +47,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 35,
+ "revision": 36,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -130,8 +130,10 @@ export const S01: Scenario = {
   {
    "id": "passeur",
    "objectif": "_fin",
-   "moment": "debut",
-   "delai_jours": 5
+   "moment": "pendant",
+   "si_explore": 43,
+   "sauf_si_explore": 17,
+   "note": "Thomas, 2026-12-18 23 h 21 : le passeur n'arrive que si l'objectif final est en cours ET que le joueur vient d'explorer la région 43 (le fleuve, voisine de la 17). Si la 43 est déjà explorée quand l'objectif final commence, il arrive à ce moment-là. Si la 17 est déjà explorée, il n'arrive jamais (incohérent)."
   }
  ],
  "evenements": [

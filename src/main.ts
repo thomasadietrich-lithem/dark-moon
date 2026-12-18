@@ -1655,6 +1655,9 @@ function scenario(): void {
   // ou au début / à la fin d'un objectif, avec un délai (prise en main, fil événements révision 16)
   for (const k of SC.evenements_cles) {
     if (jeu.evenementsFaits.includes(k.id)) continue;
+    // s01 rév. 36 (passeur) : jamais si la région sauf_si_explore est déjà explorée ; sinon dès que si_explore l'est
+    if (k.sauf_si_explore !== undefined && !map.hidden.has(k.sauf_si_explore)) continue;
+    if (k.si_explore !== undefined && map.hidden.has(k.si_explore)) continue;
     let j: number | undefined;
     if (k.mois !== undefined) j = jeu.debutPartie + (k.mois - 1) * 30 + 1;
     else if (k.objectif) {
@@ -2521,6 +2524,7 @@ requestAnimationFrame(draw);
   mission: (mode: "campagne" | "libre", n: number) => nouvellePartie(mode, n),
   dev: (el: string) => dev.etat(el),
   sc: () => SC.id,
+  evenement: () => evenement,
 };
 
 

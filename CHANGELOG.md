@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.125 (2026-12-18)
+- Mission 1, s01 rév. 36 : le passeur du gué arrive quand vous explorez le fleuve (région 43) pendant l'objectif final, ou dès le début de l'objectif final si le fleuve est déjà exploré. Jamais si la rive nord (région 17) est déjà explorée.
+
 ## 0.0.124 (2026-12-18)
 - Mission 2 : la citadelle part de la base du scénario en cours (région 27), avec sa propre peinture (cit27_*), et non plus de celle de la mission 1.
 - Scénarios s01 rév. 35 (régions visibles 11, 18, 28) et s02 rév. 8 (27, 39, 46). La case de la citadelle reste toujours visible, quelle que soit la liste.
