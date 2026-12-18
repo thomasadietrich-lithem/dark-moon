@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.123 — 2026-12-18
+- Scénario 1 rév. 34 (le passeur fait traverser le gué et éclaire une case, jamais la tour) et scénario 2 rév. 5 (retouches de Thomas dans l'atelier).
+
 ## 0.0.122 — 2026-12-18
 - Une partie terminée ne se continue plus : la sauvegarde s'efface, « Continuer » est grisé avec « Partie terminée » (C186).
 - L'astuce de la cloche ne revient plus une fois la cloche ouverte (toutes parties confondues).

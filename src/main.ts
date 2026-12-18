@@ -1490,6 +1490,23 @@ function appliquerOption(e: Evenement, i: number): void {
     if (suite?.suite) jeu.suites.push({ id: suite.suite[0], jour: horloge.jour + suite.suite[1] * 30 });
     // mission 1 (fil événements, 2026-12-18) : l'option payante rapporte quelque chose
     for (const [g, v] of Object.entries(suite?.gain ?? {})) {
+      // gain « explore » = numéro de région (s01 rév. 34, le gué) : on la découvre ; si elle l'est déjà, une voisine
+      // encore cachée, jamais la case de la tour (Thomas : le passeur ne doit pas montrer la tour)
+      if (g === "explore" && typeof v === "number") {
+        const tourId = SC.lieu_final ? map.regionAt(SC.lieu_final.x * 0.8, SC.lieu_final.y * 0.8) : null;
+        let id: number | null = v >= 0 && v < map.fiches.length && map.hidden.has(v) && v !== tourId ? v : null;
+        if (id === null) {
+          const base = tourId ?? v;
+          id = map.voisins(base).find((j) => map.hidden.has(j) && j !== tourId) ?? map.voisins(v).find((j) => map.hidden.has(j) && j !== tourId) ?? null;
+        }
+        if (id !== null) {
+          map.setHidden(id, false);
+          jeu.explorations++;
+          son.jouer("case_exploree");
+          cam.focus(map.fiches[id].x, map.fiches[id].y, 2.5);
+        }
+        continue;
+      }
       if (g === "explore" && v === "lieu_final" && SC.lieu_final) {
         const id = map.regionAt(SC.lieu_final.x * 0.8, SC.lieu_final.y * 0.8);
         if (id !== null && id >= 0 && map.hidden.has(id)) {

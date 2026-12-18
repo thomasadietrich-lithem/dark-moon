@@ -925,4 +925,8 @@ export const EN: Record<string, string> = {
   "Lui céder une partie des réserves de bois": "Give her part of the wood stores",
   "Signaler un bug": "Report a bug",
   "Partie terminée": "Game over",
+  "Payer Thibaut pour vous faire passer le gué": "Pay Thibaut to take you across the ford",
+  "Le duc vous confie une seconde vallée, plus au sud, et un hiver pour la tenir. Le grenier y est vide depuis la fête des moissons. Gautier a déjà fait creuser trois tombes, par prudence.": "The duke entrusts you with a second valley, further south, and one winter to hold it. The granary has been empty since the harvest feast. Gautier has already had three graves dug, just in case.",
+  "Passer à l'Âge II débloque de nouveaux bâtiments et une nouvelle ressource : les /b.": "Reaching Age II unlocks new buildings and a new resource: /b.",
+  "Le froid brûle plus de bois et les champs dorment. Sans nourriture, la famine guette la citadelle.": "The cold burns more wood and the fields sleep. Without food, famine stalks the citadel.",
 };

@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 4,
+ "revision": 5,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -13,7 +13,7 @@ export const S02: Scenario = {
   "note": "Chiffres provisoires : à régler par le fil d'équilibrage (PR #5)."
  },
  "titre": "Le premier hiver",
- "recit": "Le duc vous confie une seconde vallée, plus au nord, et un hiver pour la tenir. Le grenier y est vide depuis la fête des moissons. Gautier a déjà fait creuser trois tombes, par prudence.",
+ "recit": "Le duc vous confie une seconde vallée, plus au sud, et un hiver pour la tenir. Le grenier y est vide depuis la fête des moissons. Gautier a déjà fait creuser trois tombes, par prudence.",
  "duree_visee_min": [
   12,
   12
@@ -330,7 +330,7 @@ export const S02: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : l'hiver",
-     "texte": "Le froid brûle plus de bois et les champs dorment. Sans nourriture, la famine vide la citadelle."
+     "texte": "Le froid brûle plus de bois et les champs dorment. Sans nourriture, la famine guette la citadelle."
     }
    ]
   },
@@ -344,12 +344,9 @@ export const S02: Scenario = {
    "cibles": [
     "lune"
    ],
-   "astuces": [
-    {
-     "titre": "Nouveau : la pleine lune",
-     "texte": "Elle revient une fois par mois au calendrier. Cet hiver, elle passe sans dommage ; notez la date."
-    }
-   ]
+   "astuces": [],
+   "sans_notification": true,
+   "note_notification": "Notification supprimée par Thomas dans l'atelier (2026-12-18) : la notion s'allume sans message."
   },
   {
    "el": "arbre",
@@ -361,12 +358,9 @@ export const S02: Scenario = {
    "cibles": [
     "arbre"
    ],
-   "astuces": [
-    {
-     "titre": "Nouveau : l'arbre du savoir",
-     "texte": "Une recherche à la fois, payée en ressources et en temps."
-    }
-   ]
+   "astuces": [],
+   "sans_notification": true,
+   "note_notification": "Notification supprimée par Thomas dans l'atelier (2026-12-18) : la notion s'allume sans message."
   },
   {
    "el": "ages",
@@ -381,7 +375,7 @@ export const S02: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : les âges",
-     "texte": "Passer à l'Âge II ouvre de nouveaux bâtiments et une nouvelle ressource."
+     "texte": "Passer à l'Âge II débloque de nouveaux bâtiments et une nouvelle ressource : les /b."
     }
    ]
   },
@@ -396,12 +390,9 @@ export const S02: Scenario = {
     "res_bri",
     "c_bat"
    ],
-   "astuces": [
-    {
-     "titre": "Nouveau : les briques",
-     "texte": "Elles se font lentement, à la Briqueterie, sur une case d'argile."
-    }
-   ]
+   "astuces": [],
+   "sans_notification": true,
+   "note_notification": "Notification supprimée par Thomas dans l'atelier (2026-12-18) : la notion s'allume sans message."
   },
   {
    "el": "peur",
@@ -457,5 +448,23 @@ export const S02: Scenario = {
  },
  "standard": "claude/STANDARD_ECRITURE.md",
  "couts_note": "Mission 2 : coûts de 3 à 8, un seul effet par option, aucune Peur (grisée). Option payante = la faction payée baisse ; option gratuite = une faction monte. Ni pierre ni fer.",
- "illustrations_a_faire": []
+ "illustrations_a_faire": [],
+ "regions_visibles": [
+  27,
+  39,
+  46
+ ],
+ "regions_visibles_note": "Choisies par Thomas dans l'atelier (2026-12-18).",
+ "pictos_texte": {
+  "regle": "Dans un texte de jeu, un code /lettre devient le picto couleur de la ressource (Thomas, 2026-12-18). Pictos : assets/pictos_couleur_v1.",
+  "codes": {
+   "/f": "nourriture",
+   "/w": "bois",
+   "/g": "or",
+   "/s": "pierre",
+   "/b": "briques",
+   "/i": "fer",
+   "/p": "population"
+  }
+ }
 };

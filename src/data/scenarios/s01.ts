@@ -6,7 +6,7 @@
  */
 export type Effets = Partial<Record<"a" | "m" | "c" | "p", number>>;
 export type Option = [string, Record<string, number>, Effets, { suite?: [string, number]; gain?: Record<string, number | string>; reaction?: string }?];
-export interface Evenement { id: string; t: string; th: string; ty: string; an?: number[]; tx: string; o: Option[]; rang?: number; /** Gravure à l'encre (claude/maquettes_menus/parchemins_s01/g_<id>.png, fil événements, révision 9). */ gravure?: string; /** Usure du parchemin, 0 à 3 (taches, bords brûlés, sang). */ usure?: number }
+export interface Evenement { id: string; t: string; th: string; ty: string; an?: number[]; tx: string; o: Option[]; rang?: number; /** Gravure à l'encre (claude/maquettes_menus/parchemins_s01/g_<id>.png, fil événements, révision 9). */ gravure?: string; /** Usure du parchemin, 0 à 3 (taches, bords brûlés, sang). */ usure?: number; /** Notes libres de l'atelier, ignorées par le jeu. */ [note: `note${string}`]: unknown }
 export interface ElementCarte { el: string; x: number; y: number; l?: string; d?: string }
 export type EtatDevoilement = "cache" | "grise" | "allume";
 export interface RegleDevoilement {
@@ -14,6 +14,8 @@ export interface RegleDevoilement {
   allume?: { objectif?: string; evenement?: string; moment?: string; ou_saison?: string } | null;
   cibles?: string[]; astuces?: { titre: string; texte: string }[]; note?: string;
   /** Allumée sans rien éclairer ni faire gigoter : seule l'astuce s'affiche (s01 rév. 26). */ sans_allumage?: boolean;
+  /** La notion s'allume sans aucun message (s02 rév. 5). */ sans_notification?: boolean;
+  /** Notes libres de l'atelier (note, note_notification…), ignorées par le jeu. */ [note: `note${string}`]: unknown;
 }
 export interface Scenario {
   id: string; revision?: number; themes?: string[]; campagne: string; mission: number; titre: string; recit: string;
@@ -45,7 +47,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 33,
+ "revision": 34,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -215,14 +217,14 @@ export const S01: Scenario = {
    "tx": "Le passeur Thibaut aurait mené messire Aymeric sur l'autre rive, de nuit, sans lanterne. Son cheval attend toujours à l'écurie du gué.",
    "o": [
     [
-     "Payer Thibaut pour vous montrer le gué",
+     "Payer Thibaut pour vous faire passer le gué",
      {
       "or": 4
      },
      {},
      {
       "gain": {
-       "explore": "lieu_final"
+       "explore": 17
       }
      }
     ],
@@ -234,7 +236,8 @@ export const S01: Scenario = {
      {}
     ]
    ],
-   "usure": 0
+   "usure": 0,
+   "note_gue": "Thibaut vous fait traverser : la case 17, sur l'autre rive, s'éclaire, mais pas la tour (Thomas, 2026-12-18 22 h 54 : sinon la partie se termine). Si la case 17 est déjà explorée, éclairer la case voisine de la tour encore cachée, jamais la tour."
   }
  ],
  "devoilement": [
