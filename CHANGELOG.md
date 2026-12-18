@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.86 (2026-12-18)
+- C144 : roue à plus de six choix : les places se répartissent sur tout le cercle, qui s'élargit ; plus de pastilles ni de noms qui se chevauchent. Cadenas remonté sur la pastille.
+
 ## 0.0.85 (2026-12-18)
 - C136 : départ à 10 habitants, Maisons I déjà bâties (le camp : la tour et 5 maisons éparses), 10 habitants par niveau de Maisons, +5 arrivées par mois, Maisons II à l'âge I (25 or + 15 bois), camp non chauffé, escouade 4 habitants + 15 nourriture.
 - C137 : Éclaireur (longue-vue) dans la roue de la citadelle : il repère la case la plus proche d'une ressource, ou refuse si elle est déjà visible.

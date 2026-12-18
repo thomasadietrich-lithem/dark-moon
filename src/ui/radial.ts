@@ -15,25 +15,33 @@ import { NOM_STOCK, PICTO_STOCK, STOCKS, type Prix, type Stock } from "../data/b
  * haut et dans le sens des aiguilles d'une montre.
  */
 const PLACE_PREFEREE: Record<string, number> = { maison: 0, boussole: 0, drapeau: 0, epees: 5, caisse: 1, loupe: 2, citadelle: 4 };
-const SIX = [0, 1, 2, 3, 4, 5].map((k) => -Math.PI / 2 + (k * Math.PI) / 3);
+/** Places de la roue : six au moins, davantage s'il y a plus de choix (C144 : sept choix se chevauchaient). */
+function places(n: number): number[] {
+  const N = Math.max(6, n);
+  return Array.from({ length: N }, (_, k) => -Math.PI / 2 + (k * 2 * Math.PI) / N);
+}
 
 function placerAngles(choix: Choix[], sx: number, sy: number, R: number, rx: number, ry: number, rw: number, rh: number): number[] | null {
+  const SIX = places(choix.length);
+  const N = SIX.length;
   // une place est permise si le bouton reste dans l'écran utile (sous le bandeau, avant les jauges d'influence)
   const ok = SIX.map((a) => {
     const x = sx + Math.cos(a) * R, y = sy + Math.sin(a) * R;
     return x > rx + 40 && x < rx + rw - 120 && y > ry + 90 && y < ry + rh - 70;
   });
   if (ok.filter(Boolean).length < choix.length) return null;
-  const pris = new Array(6).fill(false);
+  const pris = new Array(N).fill(false);
   const out: number[] = new Array(choix.length);
   // d'abord ceux qui ont une place préférée, puis les autres (bâtiment de case : en haut par défaut)
   const ordre = choix.map((c, i) => i).sort((i, j) => (PLACE_PREFEREE[choix[i].picto] === undefined ? 1 : 0) - (PLACE_PREFEREE[choix[j].picto] === undefined ? 1 : 0));
   for (const i of ordre) {
-    const pref = PLACE_PREFEREE[choix[i].picto] ?? 0;
+    // place préférée (en sixièmes de tour) ramenée à la plus proche des N places
+    const pref = Math.round(((PLACE_PREFEREE[choix[i].picto] ?? 0) * N) / 6) % N;
     // la place libre et permise la plus proche de la préférée (à égalité, sens des aiguilles d'une montre)
     let best = -1;
-    for (const d of [0, 1, -1, 2, -2, 3]) {
-      const k = (pref + d + 6) % 6;
+    for (let e = 0; e < 2 * N; e++) {
+      const d = e % 2 ? -Math.ceil(e / 2) : e / 2;
+      const k = (((pref + d) % N) + N) % N;
       if (ok[k] && !pris[k]) { best = k; break; }
     }
     if (best < 0) return null;
@@ -149,8 +157,9 @@ export class MenuCirculaire {
     // téléphone (Thomas, 2026-12-17 22 h 12 : « contre-intuitives sur mobile ») : la case vient d'abord au centre de
     // l'écran, puis la roue s'ouvre un peu plus petite pour tenir en entier, chaque bouton à sa place préférée
     const k = Math.min(window.innerWidth, window.innerHeight) < TELEPHONE.petitCote ? Math.max(0.75, Math.min(1, rh / 490)) : 1;
-    const R = Math.round(84 * k);
-    const pas = 0.95;
+    // au-delà de six choix, le cercle s'élargit pour que pastilles et noms ne se touchent pas (C144)
+    const R = Math.round(Math.max(84, 86 / (2 * Math.sin(Math.PI / Math.max(6, choix.length)))) * k);
+    const pas = Math.min(0.95, (2 * Math.PI) / Math.max(6, choix.length));
     const items: HTMLButtonElement[] = [];
     // roue de sélection translucide qui s'ouvre sous les choix (Thomas, 2026-12-16)
     const roue = (rayon: number, epais: number) => {
@@ -179,7 +188,7 @@ export class MenuCirculaire {
         const g = document.createElement("em");
         g.innerHTML = `${CADENAS}${tr("Âge")} ${["", "I", "II", "III", "IV", "V"][c.age]}`;
         // posé sur le bas de la pastille, pas en dessous (Thomas, 2026-12-18, C141)
-        g.style.top = `${Math.round(50 * Math.max(0.88, k)) - 10}px`;
+        g.style.top = `${Math.round(50 * Math.max(0.88, k)) - 16}px`;
         b.append(g);
       }
       b.onclick = () => {
@@ -215,7 +224,7 @@ export class MenuCirculaire {
               b2.classList.add("verr");
               const g = document.createElement("em");
               g.innerHTML = `${CADENAS}${tr("Âge")} ${["", "I", "II", "III", "IV", "V"][s.age]}`;
-              g.style.top = `${Math.round(44 * Math.max(0.88, k)) - 10}px`;
+              g.style.top = `${Math.round(44 * Math.max(0.88, k)) - 16}px`;
               b2.append(g);
             }
             b2.onclick = () => {
