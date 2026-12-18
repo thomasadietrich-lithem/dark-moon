@@ -33,6 +33,8 @@ function lireReglage(cle: string, def: number): number {
   }
 }
 
+const SECOURS = "https://thomasadietrich-lithem.github.io/dark-moon/sons/";
+
 interface Boucle { src: AudioBufferSourceNode; g: GainNode }
 
 export class Son {
@@ -98,8 +100,10 @@ export class Son {
       noms.map(async (n) => {
         if (this.tampons.has(n)) return;
         try {
-          const r = await fetch(this.base + n + ".mp3");
-          if (!r.ok) return;
+          // à côté de la page (appli web), sinon depuis l'appli publiée (démo ouverte ailleurs)
+          let r = await fetch(this.base + n + ".mp3").catch(() => null);
+          if (!r?.ok) r = await fetch(SECOURS + n + ".mp3").catch(() => null);
+          if (!r?.ok) return;
           const buf = await ac.decodeAudioData(await r.arrayBuffer());
           this.tampons.set(n, buf);
         } catch {
