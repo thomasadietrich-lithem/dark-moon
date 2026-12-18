@@ -11,6 +11,8 @@ interface Entree { genre: Genre; titre: string; texte: string; date: string }
 
 const MAX = 60;
 const PICTO: Record<Genre, string> = { alerte: "!", objectif: "⚑", astuce: "?", info: "•" };
+/** Croix dessinée (centrée au pixel, contrairement au caractère ×). */
+const CROIX = `<svg viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg>`;
 const COULEUR: Record<Genre, string> = { alerte: "#e07a6e", objectif: "#ffd678", astuce: "#9fc4e0", info: "#d8cfbd" };
 
 export class Journal {
@@ -31,16 +33,20 @@ export class Journal {
 .jnb.neuf b{display:block}
 .jnp{position:fixed;z-index:31;left:10px;bottom:82px;width:min(360px,calc(100vw - 20px));max-height:min(420px,calc(100vh - 140px));display:none;flex-direction:column;border-radius:12px;border:1px solid rgba(225,210,175,.35);background:linear-gradient(180deg,#54515e,#3e3b48);color:#f2ecdc;font-family:Georgia,serif;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .jnp.on{display:flex}
-.jnp h3{margin:0;padding:12px 44px 10px 16px;font-weight:normal;font-size:12px;letter-spacing:.16em;text-transform:uppercase;opacity:.8;border-bottom:1px solid rgba(225,210,175,.18)}
-.jnp .x{position:absolute;top:6px;right:8px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(225,210,175,.4);background:transparent;color:#f2ecdc;font-size:18px;line-height:1;cursor:pointer}
-.jnp ul{list-style:none;margin:0;padding:6px 8px 10px;overflow-y:auto}
+.jnp h3{margin:0;padding:0 44px 0 16px;height:38px;line-height:38px;font-weight:normal;font-size:12px;letter-spacing:.16em;text-transform:uppercase;opacity:.8;border-bottom:1px solid rgba(225,210,175,.18)}
+.jnp .x{position:absolute;top:5px;right:8px;width:28px;height:28px;border-radius:50%;border:1px solid rgba(225,210,175,.4);background:transparent;color:#f2ecdc;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+.jnp .x svg,.jnp li .ef svg{width:12px;height:12px;display:block}
+.jnp ul{list-style:none;margin:0;padding:6px 8px 10px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,214,120,.45) transparent}
+.jnp ul::-webkit-scrollbar{width:6px}
+.jnp ul::-webkit-scrollbar-track{background:transparent;margin:6px 0}
+.jnp ul::-webkit-scrollbar-thumb{background:rgba(255,214,120,.4);border-radius:3px}
 .jnp li{display:flex;gap:10px;padding:8px;border-radius:8px}
 .jnp li+li{border-top:1px solid rgba(225,210,175,.08)}
 .jnp li i{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid currentColor;display:flex;align-items:center;justify-content:center;font:bold 13px Georgia,serif;font-style:normal}
 .jnp li div{flex:1;font-size:13px;line-height:1.35}
 .jnp li b{display:block;font-weight:normal;font-size:14px}
 .jnp li small{display:block;font-size:11px;opacity:.55;margin-top:2px}
-.jnp li .ef{flex:none;align-self:flex-start;width:24px;height:24px;border-radius:50%;border:1px solid rgba(225,210,175,.3);background:transparent;color:#f2ecdc;opacity:.6;font-size:15px;line-height:1;cursor:pointer;padding:0}
+.jnp li .ef{flex:none;align-self:flex-start;width:24px;height:24px;border-radius:50%;border:1px solid rgba(225,210,175,.3);background:transparent;color:#f2ecdc;opacity:.6;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
 .jnp li .ef:hover{opacity:1}
 .jnp .vide{padding:18px;text-align:center;opacity:.6;font-size:13px}`;
     document.head.appendChild(st);
@@ -121,10 +127,10 @@ export class Journal {
   private dessiner(): void {
     const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
     const items = this.liste
-      // C140 (Thomas, 2026-12-18) : on peut effacer une astuce ou une alerte lue ; les objectifs restent
-      .map((e, i) => `<li><i style="color:${COULEUR[e.genre]}">${PICTO[e.genre]}</i><div><b>${esc(e.titre)}</b>${e.texte ? esc(e.texte) : ""}<small>${esc(e.date)}</small></div>${e.genre === "objectif" ? "" : `<button class="ef" data-i="${i}" aria-label="${tr("Effacer")}">×</button>`}</li>`)
+      // C140 puis C165 (Thomas, 2026-12-18) : chaque ligne s'efface, objectifs compris
+      .map((e, i) => `<li><i style="color:${COULEUR[e.genre]}">${PICTO[e.genre]}</i><div><b>${esc(e.titre)}</b>${e.texte ? esc(e.texte) : ""}<small>${esc(e.date)}</small></div><button class="ef" data-i="${i}" aria-label="${tr("Effacer")}">${CROIX}</button></li>`)
       .join("");
-    this.panneau.innerHTML = `<h3>${tr("Notifications")}</h3><button class="x" aria-label="${tr("Fermer")}">×</button>${items ? `<ul>${items}</ul>` : `<div class="vide">${tr("Rien pour l'instant.")}</div>`}`;
+    this.panneau.innerHTML = `<h3>${tr("Notifications")}</h3><button class="x" aria-label="${tr("Fermer")}">${CROIX}</button>${items ? `<ul>${items}</ul>` : `<div class="vide">${tr("Rien pour l'instant.")}</div>`}`;
     for (const b of Array.from(this.panneau.querySelectorAll<HTMLButtonElement>(".ef"))) {
       b.onclick = (e: MouseEvent) => {
         e.stopPropagation();

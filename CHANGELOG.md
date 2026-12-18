@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.105
+- Notifications : croix centrée dans le bandeau, barre de défilement fine et dorée, objectifs effaçables (C165).
+- Objectif « Remplir vos réserves » : astuce « Avance rapide » qui fait gigoter le bouton de vitesse.
+
 ## 0.0.104
 - Missions 1 et 2 : l'impôt exceptionnel est visible dans Prospecter, grisé avec un cadenas « Mission 3 » (C164).
 

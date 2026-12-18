@@ -937,6 +937,8 @@ function draw(): void {
       if (oc && jeu.objDebut[oc.id] === undefined) {
         jeu.objDebut[oc.id] = horloge.jour;
         journal.ajouter("objectif", `${tr("Objectif")} ${jeu.objectif + 1} / ${OBJECTIFS.length}`, tr(oc.titre));
+        // C165 (Thomas, 2026-12-18) : quand il faut faire des réserves, dire qu'on peut accélérer le temps
+        if (oc.id === "stock30") astuces.ajouterNotions([{ titre: tr("Avance rapide"), texte: tr("Les réserves se remplissent avec le temps. Touchez le bouton de vitesse, sous la pause, pour passer à ×2 puis ×3."), cibles: ["temps"] }]);
       }
       objectif?.maj(eo, jeu.objectif);
       // un objectif à la fois : on voit d'abord sa jauge se remplir (Thomas, 2026-12-17)

@@ -887,4 +887,6 @@ export const EN: Record<string, string> = {
   "Faire desservir la table": "Have the table cleared",
   "Mission 3": "Mission 3",
   "Se débloque à la mission 3.": "Unlocks in mission 3.",
+  "Avance rapide": "Fast forward",
+  "Les réserves se remplissent avec le temps. Touchez le bouton de vitesse, sous la pause, pour passer à ×2 puis ×3.": "Your stores fill up over time. Tap the speed button, under pause, to go to ×2 then ×3.",
 };

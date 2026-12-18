@@ -11,6 +11,7 @@ const REPRISE = 30;
 /** Éléments de l'interface par nom de cible. */
 const SELECTEURS: Record<string, string> = {
   lune: ".wid.lune",
+  temps: ".tps.wid",
   arbre: "button.ar",
   peur: ".wid.peur",
   factions: ".fac",
