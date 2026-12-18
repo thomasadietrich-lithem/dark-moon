@@ -21,6 +21,8 @@ export interface EtatObjectif {
   maisons: number;
   /** Affaires (événements) réglées. */
   affaires: number;
+  /** Événements déjà réglés (ids). */
+  faits: string[];
   /** Niveau de la Réserve de vivres. */
   depotVivres: number;
   vivres: number;
@@ -53,10 +55,12 @@ const MESURES: Record<string, { but: number; mesure: (e: EtatObjectif) => number
   maisons1: { but: 1, mesure: (e) => e.maisons },
   maisons2: { but: 2, mesure: (e) => e.maisons },
   premier_evenement: { but: 1, mesure: (e) => e.affaires },
+  // mission 2 (s02 rév. 9) : validé quand l'événement « premierhiver » est réglé
+  affaire_grain: { but: 1, mesure: (e) => (e.faits.includes("premierhiver") ? 1 : 0) },
   reg6: { but: 6, mesure: (e) => e.possedees },
   depot_vivres: { but: 1, mesure: (e) => e.depotVivres },
   vivres40: { but: 40, mesure: (e) => e.vivres },
-  stock30: { but: 30, mesure: (e) => Math.min(e.vivres, e.bois) },
+  stock30: { but: 60, mesure: (e) => Math.min(30, e.vivres) + Math.min(30, e.bois) },
   hiver_sans_famine: { but: 90, mesure: (e) => e.joursHiver },
   recherche1: { but: 1, mesure: (e) => e.recherches },
   briqueterie: { but: 1, mesure: (e) => e.briqueteries },

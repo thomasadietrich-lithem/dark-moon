@@ -74,6 +74,11 @@ if __name__ == "__main__":
     for C in (1, 2, 3):
         for M in (0, 1, 2, 3, 4, 5):
             taches.append((cit, "citadelle", (C, M), f"citadelle_{C}_{M}"))
+    # citadelles d'autres missions (base posée ailleurs dans l'atelier) : CITADELLES_EN_PLUS=27,… → cit27_C_M
+    for autre in [int(x) for x in os.environ.get("CITADELLES_EN_PLUS", "").split(",") if x.strip()]:
+        for C in (1, 2, 3):
+            for M in (0, 1, 2, 3, 4, 5):
+                taches.append((autre, "citadelle", (C, M), f"cit{autre}_{C}_{M}"))
     if len(sys.argv) > 2:
         taches = [t for t in taches if t[3] in sys.argv[2:]]
     meta_path = OUT + "batiments.json"

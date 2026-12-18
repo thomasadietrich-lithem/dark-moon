@@ -7,6 +7,7 @@
  * bords plus déchirés, coins arrachés, taches, brûlure, sang.
  */
 import { tr } from "../i18n/i18n";
+import { poserTexte } from "./pictostexte";
 import { picto, quandPicto } from "../render/pictos";
 import type { Evenement, Effets } from "../data/scenarios/s01";
 import { dateRegistre, poserRegistre } from "./registre";
@@ -187,7 +188,7 @@ export class FenetreEvenement {
     const h = document.createElement("h1");
     h.textContent = tr(e.t);
     const p = document.createElement("p");
-    p.textContent = tr(e.tx);
+    poserTexte(p, tr(e.tx));
     const leg = document.createElement("div");
     leg.className = "leg grd";
     leg.innerHTML = `<span class="k">${tr("Coût")}</span><span></span><span class="f">${tr("Factions")}</span><span></span><span class="p">${tr("Peur")}</span>`;
@@ -210,7 +211,7 @@ export class FenetreEvenement {
       // l'action à gauche, coût | factions | Peur à droite sur la même ligne (Thomas, 2026-12-17 21 h 59, remplace « dessous »)
       const n = document.createElement("span");
       n.className = "nm";
-      n.textContent = tr(nom);
+      poserTexte(n, tr(nom));
       const c = document.createElement("span");
       c.className = "c";
       let ok = true;

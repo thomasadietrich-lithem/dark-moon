@@ -1,5 +1,6 @@
 {
 "arrivee": "arrivee",
+"briquetier": "briquetier",
 "disparus": "disparus",
 "ecarlate": "ecarlate",
 "fa15": "fa15",
@@ -19,9 +20,11 @@
 "horde": "horde",
 "journal": "journal",
 "lac": "lac",
+"lune": "lune",
 "morts": "morts",
 "nuit": "nuit",
+"passeur": "passeur",
 "premierhiver": "premierhiver",
 "puits": "puits",
-"lune": "lune"
+"solstice": "solstice"
 }

@@ -31,11 +31,16 @@ export class Paysage {
     this.maj();
   }
 
-  /** Portrait seulement sur un écran tactile (un PC avec une fenêtre étroite reste jouable). */
+  /**
+   * Portrait interdit partout (Thomas, 2026-12-18 23 h 27 : « le mode vertical, ça devrait être interdit ») :
+   * téléphone ou tablette tenus debout, mais aussi fenêtre de PC ou panneau plus haut que large.
+   */
   maj(): void {
     const tactile = matchMedia("(pointer: coarse)").matches;
-    this.portrait = tactile && window.innerHeight > window.innerWidth;
-    this.voile.querySelector("p")!.textContent = tr("Tournez votre appareil : le jeu se joue en paysage.");
+    this.portrait = window.innerHeight > window.innerWidth;
+    this.voile.querySelector("p")!.textContent = tactile
+      ? tr("Tournez votre appareil : le jeu se joue en paysage.")
+      : tr("Élargissez la fenêtre : le jeu se joue en paysage.");
     this.voile.classList.toggle("on", this.portrait);
   }
 }

@@ -1,5 +1,79 @@
 # Journal des versions
 
+## 0.0.127 (2026-12-18)
+- Mission 2, s02 rév. 9 : l'objectif « Régler l'affaire du grain » se valide quand l'affaire est réglée (il restait bloqué). La mission commence mi-juillet (jour 196), l'hiver tombe au mois 6, et le bois de départ passe de 30 à 10.
+
+## 0.0.126 (2026-12-18)
+- Mode vertical interdit partout : si l'écran est plus haut que large (téléphone, tablette, mais aussi fenêtre ou panneau de PC), le jeu se met en pause et demande de tourner l'appareil ou d'élargir la fenêtre.
+
+## 0.0.125 (2026-12-18)
+- Mission 1, s01 rév. 36 : le passeur du gué arrive quand vous explorez le fleuve (région 43) pendant l'objectif final, ou dès le début de l'objectif final si le fleuve est déjà exploré. Jamais si la rive nord (région 17) est déjà explorée.
+
+## 0.0.124 (2026-12-18)
+- Mission 2 : la citadelle part de la base du scénario en cours (région 27), avec sa propre peinture (cit27_*), et non plus de celle de la mission 1.
+- Scénarios s01 rév. 35 (régions visibles 11, 18, 28) et s02 rév. 8 (27, 39, 46). La case de la citadelle reste toujours visible, quelle que soit la liste.
+
+## 0.0.123 — 2026-12-18
+- Scénario 1 rév. 34 (le passeur fait traverser le gué et éclaire une case, jamais la tour) et scénario 2 rév. 5 (retouches de Thomas dans l'atelier).
+
+## 0.0.122 — 2026-12-18
+- Une partie terminée ne se continue plus : la sauvegarde s'efface, « Continuer » est grisé avec « Partie terminée » (C186).
+- L'astuce de la cloche ne revient plus une fois la cloche ouverte (toutes parties confondues).
+
+## 0.0.121 — 2026-12-18
+- Menu principal : « Signaler un bug » et la version centrés sous Paramètres et En savoir plus (C185).
+
+## 0.0.120 — 2026-12-18
+- Plus de clignotement de la carte sous les menus Pause et Paramètres (C182, trouvé par le fil performance).
+- Les objectifs ne s'ajoutent plus aux notifications (C183).
+- La tour de Malbuisson n'a plus de picto sur la carte : elle reste un repère de l'atelier (C184).
+
+## 0.0.119 — 2026-12-18
+- Pistes : elles suivent aussi le chemin déjà peint par chaque bâtiment, plus de route en double (C180).
+- Loupe sans reflet qui fendait le verre, plus petite dans une pastille plus petite (C178, C179).
+- Lien « Signaler un bug » en bas du menu principal (C181).
+
+## 0.0.118 — 2026-12-18
+- Scénario 1 rév. 33 : la tour de Malbuisson à la place posée par Thomas dans l'atelier (région 19, landes).
+
+## 0.0.117 — 2026-12-18
+- Sons : battement d'ailes de pigeon pour les notifications ordinaires, piquet planté quand une case devient à vous.
+- Menu ouvert : plus aucune fenêtre de la partie visible derrière ou à côté (C177).
+- Menu principal : Paramètres et En savoir plus alignés à gauche comme les boutons du haut.
+
+## 0.0.116 — 2026-12-18
+- Chaque case bâtie (champs, scierie…) est reliée à la citadelle par une piste de terre, qui suit les routes peintes quand il y en a (C175).
+- La tour de Malbuisson se dessine là où le scénario la place, et sa case se découvre à la victoire si elle était encore sous la brume (C176).
+
+## 0.0.115 — 2026-12-18
+- Scénario 1 rév. 32 (retouches de Thomas dans l'atelier : 3 options à l'arrivée, le passeur et le vieux pont, astuce des affaires retirée) et événements d'influence fa15 / fa50.
+
+## 0.0.114 — 2026-12-18
+- Le camp de départ compte comme Maisons 0 : la première construction s'appelle Maisons I (C174). Scénario 1 rév. 31.
+
+## 0.0.113 — 2026-12-18
+- Scénario 1 rév. 30 : nouveau texte de l'astuce nourriture et bois.
+
+## 0.0.112 — 2026-12-18
+- Chaque nouvel objectif remet le temps à vitesse normale (C173).
+
+## 0.0.111 — 2026-12-18
+- Loupe en laiton (roue et expéditions, avec effet de zoom sous le verre) et longue-vue de l'éclaireur (cercle de vue qui fouille la brume).
+- Gravures du passeur, du solstice et du briquetier.
+- Astuces : deux boutons, ranger dans les notifications ou supprimer (C168).
+- Explorer et revendiquer coûtent plus cher loin de la citadelle : prix de base jusqu'au 2e anneau, puis +40 % par anneau (C169).
+- Objectif 4 du scénario 1 compté sur 60 (30 de nourriture + 30 de bois) (C170).
+- « Vivres » remplacé par « nourriture » dans tous les textes (C171).
+- Le widget visé par une astuce gigote dès qu'elle apparaît, dont l'avance rapide (C172).
+
+## 0.0.110
+- Mission 1 rév. 28 : au départ, seules la citadelle, un bois, un pré et une friche sont visibles (champ regions_visibles du scénario).
+
+## 0.0.109
+- Mission 1 rév. 27 : une seule astuce « Nouveau : nourriture et bois » (sans rien faire gigoter) ; plus d'astuce pour l'or.
+- Pictos dans les textes : /f /w /g /s /b /i /p deviennent les pictos couleur (astuces, notifications, objectifs, fiches d'événement).
+- L'astuce « Avance rapide » revient au début de l'objectif des réserves.
+
 ## 0.0.108
 - Roue de construction : la fiche est remplacée par un ruban qui part de la pastille (nom, prix, effet et durée, ce qui manque en rouge, bouton en pilule). Il se déroule de l'autre côté s'il ne tient pas dans l'écran.
 

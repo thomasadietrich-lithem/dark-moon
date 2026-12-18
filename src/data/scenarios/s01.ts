@@ -6,33 +6,38 @@
  */
 export type Effets = Partial<Record<"a" | "m" | "c" | "p", number>>;
 export type Option = [string, Record<string, number>, Effets, { suite?: [string, number]; gain?: Record<string, number | string>; reaction?: string }?];
-export interface Evenement { id: string; t: string; th: string; ty: string; an?: number[]; tx: string; o: Option[]; rang?: number; /** Gravure à l'encre (claude/maquettes_menus/parchemins_s01/g_<id>.png, fil événements, révision 9). */ gravure?: string; /** Usure du parchemin, 0 à 3 (taches, bords brûlés, sang). */ usure?: number }
-export interface ElementCarte { el: string; x: number; y: number; l?: string; d?: string }
+export interface Evenement { id: string; t: string; th: string; ty: string; an?: number[]; tx: string; o: Option[]; rang?: number; /** Gravure à l'encre (claude/maquettes_menus/parchemins_s01/g_<id>.png, fil événements, révision 9). */ gravure?: string; /** Usure du parchemin, 0 à 3 (taches, bords brûlés, sang). */ usure?: number; /** Notes libres de l'atelier, ignorées par le jeu. */ [note: `note${string}`]: unknown }
+export interface ElementCarte { el: string; x: number; y: number; l?: string; d?: string; region?: number }
 export type EtatDevoilement = "cache" | "grise" | "allume";
 export interface RegleDevoilement {
   el: string; depart: EtatDevoilement;
   allume?: { objectif?: string; evenement?: string; moment?: string; ou_saison?: string } | null;
   cibles?: string[]; astuces?: { titre: string; texte: string }[]; note?: string;
+  /** Allumée sans rien éclairer ni faire gigoter : seule l'astuce s'affiche (s01 rév. 26). */ sans_allumage?: boolean;
+  /** La notion s'allume sans aucun message (s02 rév. 5). */ sans_notification?: boolean;
+  /** Notes libres de l'atelier (note, note_notification…), ignorées par le jeu. */ [note: `note${string}`]: unknown;
 }
 export interface Scenario {
   id: string; revision?: number; themes?: string[]; campagne: string; mission: number; titre: string; recit: string;
   /** Ressources de départ de la mission, fixes (Thomas, 2026-12-18 : en campagne, « un montant fixe », choisi mission par mission). */
   depart?: Record<string, number | string>;
+  /** Cases visibles au départ (ids de art/export/regions.json) ; absent = citadelle et voisines choisies (s01 rév. 28). */
+  regions_visibles?: number[];
   /** Défaites de la mission (prise en main) : [] = aucune ; « famine_totale »… La partie libre les garde toutes. */
   defaites?: string[];
   /** Saisons : « ete_fige » (mission 1 : ni hiver ni pleine lune) ou « normal » ; debut_jour = jour de départ. */
   saisons?: { mode: string; debut_jour?: number; [k: string]: unknown };
   /** Dévoilement (claude/PRISE_EN_MAIN.md) : état de départ de chaque élément et ce qui l'allume. */
   devoilement?: RegleDevoilement[];
-  objectifs: { id: string; texte: string; categorie?: string; difficulte?: number }[]; objectif_final: string;
+  objectifs: { id: string; texte: string; categorie?: string; difficulte?: number; note_niveaux?: string }[]; objectif_final: string;
   /** Widgets animés par objectif (Thomas, 2026-12-17) ; « _fin » = objectif final. */
   widgets?: Record<string, string[]>;
   /** Événements clés : au mois N, ou au début / à la fin d'un objectif (« _fin » = objectif final), avec un délai. */
-  evenements_cles: { id: string; mois?: number; objectif?: string; moment?: string; delai_jours?: number }[]; evenements: Evenement[]; carte: ElementCarte[];
+  evenements_cles: { id: string; mois?: number; objectif?: string; moment?: string; delai_jours?: number; si_explore?: number; sauf_si_explore?: number; note?: string }[]; evenements: Evenement[]; carte: ElementCarte[];
   /** Événement obligatoire de chaque lune de sang, dans l'ordre des lunes, de pire en pire (Thomas, 2026-12-17). */
   lunes_sang?: Evenement[];
   /** Lieu de l'objectif final, sans picto sur la carte (Thomas, 2026-12-17). */
-  lieu_final?: { nom: string; x: number; y: number; note?: string };
+  lieu_final?: { nom: string; x: number; y: number; note?: string; region?: number };
   /** Attaques écrites dans l'atelier (révision 10) : une bande qui arrive à un moment donné du scénario. */
   attaques?: { id: string; quand: string; objectif?: string; delai_jours?: number; famille: string; cranes: number; tuile: number; but?: string; surprise?: boolean; note?: string }[];
   /** Réactions (fil événements, 2026-12-18) : courte fiche sans décision, juste après une option ; effets à la fermeture. */
@@ -42,7 +47,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 25,
+ "revision": 36,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -85,15 +90,16 @@ export const S01: Scenario = {
   },
   {
    "id": "stock30",
-   "texte": "Remplir vos réserves : 30 vivres et 30 bois",
+   "texte": "Remplir vos réserves : 30 de nourriture et 30 de bois",
    "categorie": "eco",
    "difficulte": 1
   },
   {
    "id": "maisons2",
-   "texte": "Construire de nouvelles habitations : Maisons II",
+   "texte": "Construire de nouvelles habitations : Maisons I",
    "categorie": "eco",
-   "difficulte": 1
+   "difficulte": 1,
+   "note_niveaux": "Niveaux de Maisons affichés à partir de 0 : la partie commence à Maisons 0, la première construction est Maisons I (Thomas, 2026-12-18 22 h 25). L'id interne maisons2 reste inchangé."
   },
   {
    "id": "premier_evenement",
@@ -124,8 +130,10 @@ export const S01: Scenario = {
   {
    "id": "passeur",
    "objectif": "_fin",
-   "moment": "debut",
-   "delai_jours": 5
+   "moment": "pendant",
+   "si_explore": 43,
+   "sauf_si_explore": 17,
+   "note": "Thomas, 2026-12-18 23 h 21 : le passeur n'arrive que si l'objectif final est en cours ET que le joueur vient d'explorer la région 43 (le fleuve, voisine de la 17). Si la 43 est déjà explorée quand l'objectif final commence, il arrive à ce moment-là. Si la 17 est déjà explorée, il n'arrive jamais (incohérent)."
   }
  ],
  "evenements": [
@@ -152,6 +160,11 @@ export const S01: Scenario = {
       },
       "reaction": "lettre_illisible"
      }
+    ],
+    [
+     "Conserver la lettre et en prendre connaissance plus tard",
+     {},
+     {}
     ],
     [
      "La brûler sans l'ouvrir. C'est vous l'autorité dans la région désormais.",
@@ -203,27 +216,30 @@ export const S01: Scenario = {
     1,
     1
    ],
-   "tx": "Le passeur Thibaut a mené messire Aymeric sur l'autre rive, de nuit, sans lanterne. Son cheval attend toujours à l'écurie du gué.",
+   "tx": "Le passeur Thibaut aurait mené messire Aymeric sur l'autre rive, de nuit, sans lanterne. Son cheval attend toujours à l'écurie du gué.",
    "o": [
     [
-     "Payer Thibaut pour vous montrer le gué",
+     "Payer Thibaut pour vous faire passer le gué",
      {
       "or": 4
      },
      {},
      {
       "gain": {
-       "explore": "lieu_final"
+       "explore": 17
       }
      }
     ],
     [
-     "Chercher le gué seul",
-     {},
+     "Ordonner de reconstruire le vieux pont",
+     {
+      "bois": 8
+     },
      {}
     ]
    ],
-   "usure": 0
+   "usure": 0,
+   "note_gue": "Thibaut vous fait traverser : la case 17, sur l'autre rive, s'éclaire, mais pas la tour (Thomas, 2026-12-18 22 h 54 : sinon la partie se termine). Si la case 17 est déjà explorée, éclairer la case voisine de la tour encore cachée, jamais la tour."
   }
  ],
  "devoilement": [
@@ -262,34 +278,21 @@ export const S01: Scenario = {
    ]
   },
   {
-   "el": "bois",
+   "el": "nourriture_bois",
    "depart": "allume",
    "allume": {
     "objectif": "scierie",
     "moment": "debut"
    },
-   "cibles": [
-    "res_bois"
-   ],
+   "sans_allumage": true,
+   "cibles": [],
    "astuces": [
     {
-     "titre": "Nouveau : le bois",
-     "texte": "Le bois chauffe et éclaire vos gens : chaque foyer en brûle un peu chaque mois."
+     "titre": "Nouveau : nourriture et bois",
+     "texte": "Vos gens vivent de /f et de /w : chaque foyer en consomme un peu chaque mois."
     }
-   ]
-  },
-  {
-   "el": "reserves",
-   "depart": "allume",
-   "allume": {
-    "objectif": "stock30",
-    "moment": "debut"
-   },
-   "cibles": [
-    "res_nou",
-    "res_bois"
    ],
-   "note": "Consommation du mois montrée au-dessus de la citadelle, picto par picto, en descendant (Thomas, 2026-12-18 17 h 07). Astuce retirée par Thomas (2026-12-18) : les pictos de consommation au-dessus de la citadelle suffisent."
+   "note": "Fusion des notifications « bois » et « réserves » (Thomas, 2026-12-18 21 h 59). Nourriture et bois sont visibles dès le départ et ne s'allument pas : seule l'astuce s'affiche, sans éclairage ni gigotement."
   },
   {
    "el": "or_habitants",
@@ -302,12 +305,7 @@ export const S01: Scenario = {
     "citadelle",
     "res_or"
    ],
-   "astuces": [
-    {
-     "titre": "Nouveau : l'or vient des habitants",
-     "texte": "Chaque niveau de Maisons loge plus de monde, et chaque foyer paie son impôt."
-    }
-   ]
+   "note": "Astuce retirée par Thomas (2026-12-18 22 h 00) : l'or et la citadelle s'allument et gigotent, sans message."
   },
   {
    "el": "calendrier",
@@ -331,12 +329,7 @@ export const S01: Scenario = {
    "cibles": [
     "citadelle"
    ],
-   "astuces": [
-    {
-     "titre": "Nouveau : les affaires",
-     "texte": "Une affaire arrête le temps jusqu'à votre choix."
-    }
-   ]
+   "note": "Astuce retirée par Thomas dans l'atelier (2026-12-18 22 h 25) : rien ne s'affiche, la fenêtre de l'affaire suffit."
   },
   {
    "el": "influence",
@@ -447,6 +440,12 @@ export const S01: Scenario = {
    "el": "base",
    "x": 451,
    "y": 291
+  },
+  {
+   "el": "tour",
+   "x": 939,
+   "y": 136,
+   "l": "o:_fin"
   }
  ],
  "declencheurs": {
@@ -475,16 +474,15 @@ export const S01: Scenario = {
  },
  "lieu_final": {
   "nom": "tour de Malbuisson",
-  "x": 1010,
-  "y": 120,
-  "note": "Lieu de l'objectif final, sans picto sur la carte pour l'instant"
+  "x": 939,
+  "y": 136,
+  "note": "Position = élément « tour » posé par Thomas dans l'atelier (db scenarios/m1, version 12, 2026-12-18 22 h 26), région 19 (landes). Coordonnées atelier 1600×900.",
+  "region": 19
  },
  "standard_note": "Vouvoiement et règles d influence : STANDARD_ECRITURE.md",
  "couts_note": "Mission 1 = apprentissage : coûts de 2 à 4, un gain visible pour l'option payante, rien pour la gratuite. Ni influence ni Peur (Thomas, 2026-12-18).",
  "intrigue": "Fil de la mission 1 : la lettre pour messire Aymeric, qui n'est plus là (objectif 6) ; son carnet, qui donne le nom de Malbuisson (objectif 7) ; le passeur qui l'a mené vers le nord (début de l'objectif final) ; la tour de Malbuisson (fin).",
- "illustrations_a_faire": [
-  "passeur"
- ],
+ "illustrations_a_faire": [],
  "option_regle_m1": "Mission 1 : deux options par affaire. L'option payante coûte peu et rapporte (« gain » : ressources, ou explore = case explorée tout de suite). L'option gratuite ne coûte rien et ne rapporte rien. Aucun effet sur les factions ni la Peur (grisées).",
  "reactions": [
   {
@@ -499,5 +497,23 @@ export const S01: Scenario = {
    "usure": 1
   }
  ],
- "reactions_regle": "Nouveau chaînage « réaction » (Thomas, 2026-12-18) : une option peut porter {reaction: id}. Juste après le choix, une courte fiche s'ouvre, sans décision : un texte, un seul bouton, des effets appliqués à la fermeture. Pas de coût, pas d'option gratuite."
+ "reactions_regle": "Nouveau chaînage « réaction » (Thomas, 2026-12-18) : une option peut porter {reaction: id}. Juste après le choix, une courte fiche s'ouvre, sans décision : un texte, un seul bouton, des effets appliqués à la fermeture. Pas de coût, pas d'option gratuite.",
+ "pictos_texte": {
+  "regle": "Dans un texte de jeu, un code /lettre devient le picto couleur de la ressource (Thomas, 2026-12-18). Pictos : assets/pictos_couleur_v1.",
+  "codes": {
+   "/f": "nourriture",
+   "/w": "bois",
+   "/g": "or",
+   "/s": "pierre",
+   "/b": "briques",
+   "/i": "fer",
+   "/p": "population"
+  }
+ },
+ "regions_visibles": [
+  11,
+  18,
+  28
+ ],
+ "regions_visibles_note": "Thomas, 2026-12-18 23 h 17 : régions 11, 18 (citadelle) et 28."
 };

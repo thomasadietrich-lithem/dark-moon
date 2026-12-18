@@ -31,6 +31,8 @@ if (process.argv.includes("--tests")) {
       __NUAGES_BRUIT__: JSON.stringify(uri("art/export/nuages_bruit.png", "image/png")),
       __FICHES__: readFileSync("art/export/regions.json", "utf8"),
       __PONTS__: readFileSync("art/export/ponts.json", "utf8"),
+      __ROUTES__: readFileSync("art/export/routes.json", "utf8"),
+      __ROUTES_GROUPES__: readFileSync("art/export/routes_groupes.json", "utf8"),
       // menus « Registre du greffier » (choix de Thomas, 2026-12-17) : polices embarquées (OFL, art/polices) et vignette sépia
       // carte des missions de la campagne (refonte des menus, maquettes v5 validées par Thomas le 2026-12-18) : une image
       // par avancement (k missions gagnées), art/menus/carte_camp.py
@@ -46,13 +48,20 @@ if (process.argv.includes("--tests")) {
       __ESCOUADES__: JSON.stringify({ meta: JSON.parse(readFileSync("art/export/escouades/escouades.json", "utf8")), images: Object.fromEntries([1, 2, 3].map((r) => [r, [0, 1, 2, 3, 4, 5].map((k) => uri(`art/export/escouades/rang${r}_${k}.webp`, "image/webp"))])) }),
       // combat : un homme par type et les porteurs (fil troupes, art/troupes/exporter.py)
       __TROUPES__: (() => { const meta = JSON.parse(readFileSync("art/export/troupes/troupes.json", "utf8")); return JSON.stringify({ meta, images: Object.fromEntries(Object.keys(meta.images).map((n) => [n, uri(`art/export/troupes/${n}.webp`, "image/webp")])) }); })(),
-      __PICTOS_VERRE__: JSON.stringify(Object.fromEntries(["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer", "population", "or", "friche"].map((k) => [k, { 64: uri(`art/export/pictos_verre/${k}_64.webp`, "image/webp"), 128: uri(`art/export/pictos_verre/${k}_128.webp`, "image/webp") }]))),
+      __PICTOS_VERRE__: JSON.stringify({
+        ...Object.fromEntries(["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer", "population", "or", "friche"].map((k) => [k, { 64: uri(`art/export/pictos_verre/${k}_64.webp`, "image/webp"), 128: uri(`art/export/pictos_verre/${k}_128.webp`, "image/webp") }])),
+        loupe: { 64: uri("art/export/outils/loupe_64.webp", "image/webp"), 128: uri("art/export/outils/loupe_128.webp", "image/webp") },
+        longuevue: { 64: uri("art/export/outils/longuevue_verre_64.webp", "image/webp"), 128: uri("art/export/outils/longuevue_verre_128.webp", "image/webp") },
+      }),
       // pictos de l'onglet Militaire de l'arbre (fil assets, validés par Thomas le 2026-12-16)
       __PICTOS_TECHNOS__: JSON.stringify(Object.fromEntries(["milice", "soldats", "chevaliers", "armes1", "armes2", "armes3", "torches", "braseros", "palissade", "remparts", ...["age1", "age2", "age3", "age4", "age5", "moulin", "champs", "elevage", "peche", "bucheron", "argiliere", "taille", "mine"].map((k) => `t_${k}`)].map((k) => [k, { 64: uri(`art/export/technos/${k}_64.webp`, "image/webp"), 128: uri(`art/export/technos/${k}_128.webp`, "image/webp") }]))),
       __PICTOS_COULEUR__: JSON.stringify({
         ...Object.fromEntries(["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer", "population", "or", "friche"].map((k) => [k, { 64: uri(`art/export/pictos_couleur/${k}_64.webp`, "image/webp"), 128: uri(`art/export/pictos_couleur/${k}_128.webp`, "image/webp") }])),
         // pastilles de la roue choisies par Thomas le 2026-12-18 (Stockage s2, Maisons m1)
         ...Object.fromEntries(["caisse", "maison"].map((k) => [k, { 64: uri(`art/export/pastilles/${k}_64.webp`, "image/webp"), 128: uri(`art/export/pastilles/${k}_128.webp`, "image/webp") }])),
+        // loupe O7 et longue-vue LV1 validées par Thomas le 2026-12-18 à 22 h 12 (fil PICTOS)
+        loupe: { 64: uri("art/export/outils/loupe_64.webp", "image/webp"), 128: uri("art/export/outils/loupe_128.webp", "image/webp") },
+        longuevue: { 64: uri("art/export/outils/longuevue_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/longuevue_couleur_128.webp", "image/webp") },
       }),
       __PICTOS_CONTOUR__: JSON.stringify(Object.fromEntries(["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer"].map((k) => [k, { 64: uri(`art/export/pictos/${k}_64.webp`, "image/webp"), 128: uri(`art/export/pictos/${k}_128.webp`, "image/webp") }]))),
     },

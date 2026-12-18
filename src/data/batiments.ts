@@ -138,7 +138,7 @@ export const CAPACITE_PAR_NIVEAU = 0;
 // chaque niveau de réserve ajoute autant que la place de départ, sauf vivres et bois : +25
 export const CAPACITE_PAR_DEPOT: Record<string, number> = { nourriture: 25, bois: 25, argile: 20, pierre: 10, fer: 5 };
 export const DEPOTS: Record<string, Batiment> = {
-  nourriture: { id: "depot_nourriture", nom: "Réserve de vivres", picto: "nourriture", produit: null, niveaux: 3, detail: "Place pour la nourriture" },
+  nourriture: { id: "depot_nourriture", nom: "Réserve de nourriture", picto: "nourriture", produit: null, niveaux: 3, detail: "Place pour la nourriture" },
   bois: { id: "depot_bois", nom: "Réserve de bois", picto: "bois", produit: null, niveaux: 3, detail: "Place pour le bois" },
   argile: { id: "depot_argile", nom: "Réserve de briques", picto: "argile", produit: null, niveaux: 3, detail: "Place pour les briques" },
   pierre: { id: "depot_pierre", nom: "Réserve de pierre", picto: "pierre", produit: null, niveaux: 3, detail: "Place pour la pierre" },

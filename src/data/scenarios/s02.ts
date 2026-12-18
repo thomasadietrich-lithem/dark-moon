@@ -3,17 +3,17 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 3,
+ "revision": 9,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
   "or": 40,
-  "bois": 30,
+  "bois": 10,
   "nourriture": 20,
-  "note": "Chiffres provisoires : à régler par le fil d'équilibrage (PR #5)."
+  "note": "Bois réduit de 30 à 10 (Thomas, 2026-12-18 23 h 26 : rappeler au joueur de construire sa production). Or et nourriture provisoires (fil d'équilibrage)."
  },
  "titre": "Le premier hiver",
- "recit": "Le duc vous confie une seconde vallée, plus au nord, et un hiver pour la tenir. Le grenier y est vide depuis la fête des moissons. Gautier a déjà fait creuser trois tombes, par prudence.",
+ "recit": "Le duc vous confie une seconde vallée, plus au sud, et un hiver pour la tenir. Le grenier y est vide depuis la fête des moissons. Gautier a déjà fait creuser trois tombes, par prudence.",
  "duree_visee_min": [
   12,
   12
@@ -23,9 +23,9 @@ export const S02: Scenario = {
  ],
  "saisons": {
   "mode": "normal",
-  "debut": "mi-septembre",
-  "debut_jour": 258,
-  "note": "Mois 1 = mi-septembre ; l'hiver tombe au mois 4 (mi-décembre)."
+  "debut": "mi-juillet",
+  "debut_jour": 196,
+  "note": "Avancé de mi-septembre à mi-juillet (Thomas, 2026-12-18 23 h 26 : trop tard pour faire un stock de nourriture avant l'hiver). Mois 1 = mi-juillet ; l'hiver tombe au mois 6 (mi-décembre)."
  },
  "themes": [
   "clim",
@@ -34,7 +34,7 @@ export const S02: Scenario = {
  "objectifs": [
   {
    "id": "depot_vivres",
-   "texte": "Bâtir une Réserve de vivres",
+   "texte": "Bâtir une Réserve de nourriture",
    "categorie": "eco",
    "difficulte": 1
   },
@@ -46,7 +46,7 @@ export const S02: Scenario = {
   },
   {
    "id": "vivres40",
-   "texte": "Rentrer 40 vivres avant l'hiver",
+   "texte": "Rentrer 40 de nourriture avant l'hiver",
    "categorie": "eco",
    "difficulte": 1
   },
@@ -84,7 +84,7 @@ export const S02: Scenario = {
   },
   {
    "id": "solstice",
-   "mois": 4
+   "mois": 6
   },
   {
    "id": "briquetier",
@@ -215,8 +215,9 @@ export const S02: Scenario = {
  "carte": [
   {
    "el": "base",
-   "x": 451,
-   "y": 291
+   "x": 489,
+   "y": 520,
+   "region": 27
   }
  ],
  "widgets": {
@@ -330,7 +331,7 @@ export const S02: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : l'hiver",
-     "texte": "Le froid brûle plus de bois et les champs dorment. Sans vivres, la famine vide la citadelle."
+     "texte": "Le froid brûle plus de bois et les champs dorment. Sans nourriture, la famine guette la citadelle."
     }
    ]
   },
@@ -344,12 +345,9 @@ export const S02: Scenario = {
    "cibles": [
     "lune"
    ],
-   "astuces": [
-    {
-     "titre": "Nouveau : la pleine lune",
-     "texte": "Elle revient une fois par mois au calendrier. Cet hiver, elle passe sans dommage ; notez la date."
-    }
-   ]
+   "astuces": [],
+   "sans_notification": true,
+   "note_notification": "Notification supprimée par Thomas dans l'atelier (2026-12-18) : la notion s'allume sans message."
   },
   {
    "el": "arbre",
@@ -361,12 +359,9 @@ export const S02: Scenario = {
    "cibles": [
     "arbre"
    ],
-   "astuces": [
-    {
-     "titre": "Nouveau : l'arbre du savoir",
-     "texte": "Une recherche à la fois, payée en ressources et en temps."
-    }
-   ]
+   "astuces": [],
+   "sans_notification": true,
+   "note_notification": "Notification supprimée par Thomas dans l'atelier (2026-12-18) : la notion s'allume sans message."
   },
   {
    "el": "ages",
@@ -381,7 +376,7 @@ export const S02: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : les âges",
-     "texte": "Passer à l'Âge II ouvre de nouveaux bâtiments et une nouvelle ressource."
+     "texte": "Passer à l'Âge II débloque de nouveaux bâtiments et une nouvelle ressource : les /b."
     }
    ]
   },
@@ -396,12 +391,9 @@ export const S02: Scenario = {
     "res_bri",
     "c_bat"
    ],
-   "astuces": [
-    {
-     "titre": "Nouveau : les briques",
-     "texte": "Elles se font lentement, à la Briqueterie, sur une case d'argile."
-    }
-   ]
+   "astuces": [],
+   "sans_notification": true,
+   "note_notification": "Notification supprimée par Thomas dans l'atelier (2026-12-18) : la notion s'allume sans message."
   },
   {
    "el": "peur",
@@ -457,8 +449,24 @@ export const S02: Scenario = {
  },
  "standard": "claude/STANDARD_ECRITURE.md",
  "couts_note": "Mission 2 : coûts de 3 à 8, un seul effet par option, aucune Peur (grisée). Option payante = la faction payée baisse ; option gratuite = une faction monte. Ni pierre ni fer.",
- "illustrations_a_faire": [
-  "solstice",
-  "briquetier"
- ]
+ "illustrations_a_faire": [],
+ "regions_visibles": [
+  27,
+  39,
+  46
+ ],
+ "regions_visibles_note": "Thomas, 2026-12-18 23 h 17 : régions 27 (citadelle), 39 et 46.",
+ "pictos_texte": {
+  "regle": "Dans un texte de jeu, un code /lettre devient le picto couleur de la ressource (Thomas, 2026-12-18). Pictos : assets/pictos_couleur_v1.",
+  "codes": {
+   "/f": "nourriture",
+   "/w": "bois",
+   "/g": "or",
+   "/s": "pierre",
+   "/b": "briques",
+   "/i": "fer",
+   "/p": "population"
+  }
+ },
+ "carte_note": "Base posée par Thomas dans l'atelier (scénario m2 cimenté, 2026-12-18) : la citadelle de la mission 2 est sur la région 27, plus au sud que celle de la mission 1 (18). Coordonnées atelier 1600×900 (×0,8 pour la carte 1280)."
 };

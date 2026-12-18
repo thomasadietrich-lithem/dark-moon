@@ -34,8 +34,11 @@ export function peintureCase(tuile: number, niveau: number): string | null {
 
 /** Nom de l'image de la citadelle (Citadelle 1 à 3, Maisons 0 à 5 ; sans maisons, cour vide : chaque niveau de Maisons ajoute un anneau, C110). */
 export function peintureCitadelle(tuile: number, citadelle: number, maisons: number): string | null {
-  if (tuile !== META.citadelle) return null;
-  return `citadelle_${Math.min(3, Math.max(1, citadelle))}_${Math.min(5, Math.max(0, maisons))}`;
+  const c = Math.min(3, Math.max(1, citadelle)), m = Math.min(5, Math.max(0, maisons));
+  if (tuile === META.citadelle) return `citadelle_${c}_${m}`;
+  // citadelle d'une autre mission (mission 2 : région 27), peinte par exporter.py (CITADELLES_EN_PLUS)
+  const nom = `cit${tuile}_${c}_${m}`;
+  return nom in META.images ? nom : null;
 }
 
 /** Dessine les groupes construits, en coordonnées de carte (sous le brouillard et la nuit). */
@@ -134,3 +137,18 @@ export function dessinerLumieres(g: CanvasRenderingContext2D, noms: Iterable<str
   }
   g.restore();
 }
+
+/**
+ * Pose un groupe peint centré sur (cx, cy) en coordonnées de carte (C176, Thomas, 2026-12-18 22 h 32) : la tour de
+ * Malbuisson suit le lieu final du scénario, où qu'on l'ait déplacée dans l'atelier.
+ */
+export function centrerGroupe(nom: string, cx: number, cy: number): void {
+  const m = META.images[nom];
+  if (!m) return;
+  const dx = cx - (m.x + m.w / 2), dy = cy - (m.y + m.h / 2);
+  if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) return;
+  m.x += dx;
+  m.y += dy;
+  for (const l of (m as { lumieres?: [number, number, string][] }).lumieres ?? []) { l[0] += dx; l[1] += dy; }
+}
+

@@ -25,6 +25,10 @@ declare const __GLACE__: string;
 declare const __EAU__: string;
 /** Ponts des routes (art/export/ponts.json), en coordonnées 1280 × 720. */
 declare const __PONTS__: [number, number][];
+/** Routes peintes de la carte (art/batiments/routes_carte.json ÷ 2), en coordonnées 1280 × 720. */
+declare const __ROUTES__: [number, number][][];
+/** Chemins que chaque groupe peint trace jusqu'au réseau (art/batiments/routes_groupes.py), par nom d'image. */
+declare const __ROUTES_GROUPES__: Record<string, [number, number][][]>;
 declare const __REGIONS__: string;
 declare const __NUAGES_TEX__: string;
 declare const __NUAGES_BRUIT__: string;
@@ -62,6 +66,8 @@ export class AnimatedMap {
   private bounds: { x0: number; y0: number; x1: number; y1: number }[] = [];
   /** Case de la citadelle (départ) et cases découvertes au départ (v0.0.10 : 2 ou 3 seulement). */
   citadelle = -1;
+  /** Case la plus centrale de la zone de départ dessinée (point de repère pour placer la citadelle). */
+  private centreDepart = -1;
   depart: number[] = [];
   /** Picto et niveau du bâtiment de chaque case qui en a un (donnés par le jeu). */
   batiments = new Map<number, { picto: string; niveau: number }>();
@@ -101,6 +107,26 @@ export class AnimatedMap {
   /** Bandes ennemies et mêlées : dessinées par le jeu (coordonnées de carte), avant les escouades. */
   dessinerTroupes: ((g: CanvasRenderingContext2D, px: number, t: number, couche: "sol" | "brume") => void) | null = null;
   /** Cases reliées à une case (terre ou pont). */
+  private anneaux: number[] = [];
+  private anneauxDe = -1;
+  /** Nombre de cases à traverser depuis la citadelle (1 = voisine). */
+  anneau(id: number): number {
+    if (this.anneauxDe !== this.citadelle) {
+      this.anneauxDe = this.citadelle;
+      this.anneaux = this.fiches.map(() => Infinity);
+      if (this.citadelle >= 0) {
+        this.anneaux[this.citadelle] = 0;
+        const file = [this.citadelle];
+        while (file.length) {
+          const a = file.shift()!;
+          for (const b of this.voisins(a)) if (this.anneaux[b] === Infinity) { this.anneaux[b] = this.anneaux[a] + 1; file.push(b); }
+        }
+      }
+    }
+    const n = this.anneaux[id];
+    return Number.isFinite(n) ? n : 1;
+  }
+
   voisins(id: number): number[] {
     return [...(this.relies[id] ?? [])];
   }
@@ -183,6 +209,7 @@ export class AnimatedMap {
       const mx = vis.reduce((a, f) => a + f.x, 0) / vis.length;
       const my = vis.reduce((a, f) => a + f.y, 0) / vis.length;
       this.citadelle = vis.reduce((a, f) => (Math.hypot(f.x - mx, f.y - my) < Math.hypot(a.x - mx, a.y - my) ? f : a)).id;
+      this.centreDepart = this.citadelle;
     }
     // voisinage des régions (pour n'explorer que les cases qui touchent une case découverte)
     this.neighbors = this.fiches.map(() => new Set<number>());
@@ -255,22 +282,7 @@ export class AnimatedMap {
     // départ (Thomas, 2026-12-16 : « commencer la partie sur la cellule vierge au-dessus, afin d'avoir les briques,
     // la forêt et le champ à côté ») : la citadelle sur la friche proche du centre de départ qui touche une argilière,
     // un bois et un pré ; on voit la citadelle et ces trois voisines.
-    if (this.citadelle >= 0) {
-      const c0 = this.fiches[this.citadelle];
-      const veut = ["argile", "bois", "nourriture"];
-      const ok = (f: Fiche) => f.biome === "friche" && veut.every((r) => [...this.relies[f.id]].some((j) => this.fiches[j].ressource === r));
-      // la friche voisine au-dessus de la case centrale, sinon la plus proche qui convient
-      const dessus = [...this.neighbors[c0.id]].map((j) => this.fiches[j]).filter((f) => ok(f) && f.y < c0.y);
-      const cand = dessus.length ? dessus : this.fiches.filter(ok);
-      if (cand.length) this.citadelle = cand.reduce((a, f) => (Math.hypot(f.x - c0.x, f.y - c0.y) < Math.hypot(a.x - c0.x, a.y - c0.y) ? f : a)).id;
-      // base posée à la main dans le scénario (Thomas l'a déplacée dans l'atelier, 2026-12-17) : elle prime
-      const imposee = this.departImpose ? this.regionAt(this.departImpose[0], this.departImpose[1]) : null;
-      if (imposee !== null) this.citadelle = imposee;
-      const c = this.fiches[this.citadelle];
-      const pres = (j: number) => Math.hypot(this.fiches[j].x - c.x, this.fiches[j].y - c.y);
-      const nb = [...this.relies[this.citadelle]].sort((a, b) => pres(a) - pres(b));
-      this.depart = [this.citadelle, ...veut.map((r) => nb.find((j) => this.fiches[j].ressource === r)).filter((j): j is number => j !== undefined)];
-    }
+    this.placerCitadelle(this.departImpose);
     this.fog = new Fog(regions, bruit, tex);
     this.fx = new FogFx(this.fog.ids, this.fog.noise);
     this.reinitialiser();
@@ -295,6 +307,103 @@ export class AnimatedMap {
   /** Recherches de chemin permises pour cette image (audit perf 2026-12-17 : pas de rafale au lancement d'une attaque). */
   budgetChemin = 1;
   private cheminsCases = new Map<string, { pts: [number, number][]; cum: number[] }>();
+  /** Cellules (grille de 4) que traverse une route peinte : les pistes les suivent (C175). */
+  private routesGrille: Uint8Array | null = null;
+  private routesCle = "";
+  private grilleRoutes(): Uint8Array {
+    // routes de la carte + chemins des groupes peints (C180 : la piste suit le chemin déjà peint par le bâtiment)
+    const groupes = this.peintures.filter((n) => __ROUTES_GROUPES__[n]?.length);
+    const cle = groupes.join(",");
+    if (this.routesGrille && cle === this.routesCle) return this.routesGrille;
+    this.routesCle = cle;
+    this.pistes.clear();
+    const S = 4, GW = Math.ceil(MW / S), GH = Math.ceil(MH / S);
+    const R = new Uint8Array(GW * GH);
+    for (const r of [...__ROUTES__, ...groupes.flatMap((n) => __ROUTES_GROUPES__[n])]) {
+      for (let i = 1; i < r.length; i++) {
+        const [ax, ay] = r[i - 1], [bx, by] = r[i];
+        const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 2));
+        for (let k = 0; k <= n; k++) {
+          const gx = Math.round((ax + ((bx - ax) * k) / n) / S), gy = Math.round((ay + ((by - ay) * k) / n) / S);
+          // marge de 2 cellules : le tracé json et la peinture ne tombent pas au pixel près
+          for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) {
+            const x = gx + ox, y = gy + oy;
+            if (x >= 0 && y >= 0 && x < GW && y < GH && ox * ox + oy * oy <= 5) R[y * GW + x] = 1;
+          }
+        }
+      }
+    }
+    this.routesGrille = R;
+    return R;
+  }
+  /**
+   * Pistes (C175, Thomas, 2026-12-18 22 h 28) : chaque case bâtie rejoint la citadelle. Le trajet suit les routes
+   * peintes quand il y en a ; seuls les bouts hors route sont dessinés, en terre battue, sous les bâtiments.
+   */
+  pistesDe = new Set<number>();
+  private pistes = new Map<string, [number, number][][]>();
+  private dessinerPistes(g: CanvasRenderingContext2D): void {
+    if (this.citadelle < 0) return;
+    this.grilleRoutes();
+    const c = this.fiches[this.citadelle];
+    const S = 4, GW = Math.ceil(MW / S);
+    const traits: [number, number][][] = [];
+    for (const id of this.pistesDe) {
+      if (id === this.citadelle) continue;
+      const k = `${id}>${this.citadelle}`;
+      let p = this.pistes.get(k);
+      if (!p) {
+        if (this.budgetChemin <= 0) continue;
+        this.budgetChemin--;
+        const f = this.fiches[id];
+        const pts = this.cheminBrut(f.x, f.y, c.x, c.y, id, this.citadelle, true, false, true).pts;
+        const R = this.grilleRoutes();
+        p = [];
+        let cur: [number, number][] = [];
+        pts.forEach((q, i) => {
+          if (R[Math.round(q[1] / S) * GW + Math.round(q[0] / S)]) {
+            if (cur.length) { cur.push(q); p!.push(cur); cur = []; }
+          } else {
+            if (!cur.length && i > 0) cur.push(pts[i - 1]);
+            cur.push(q);
+          }
+        });
+        if (cur.length > 1) p.push(cur);
+        // pas de miettes ; tracé adouci (Chaikin) pour un chemin de terre, pas une ligne de grille
+        const lg = (t: [number, number][]) => t.reduce((a, q, i) => (i ? a + Math.hypot(q[0] - t[i - 1][0], q[1] - t[i - 1][1]) : 0), 0);
+        const doux = (t: [number, number][]) => {
+          for (let r = 0; r < 2; r++) {
+            const o: [number, number][] = [t[0]];
+            for (let i = 0; i < t.length - 1; i++) {
+              const [ax, ay] = t[i], [bx, by] = t[i + 1];
+              o.push([ax * 0.75 + bx * 0.25, ay * 0.75 + by * 0.25], [ax * 0.25 + bx * 0.75, ay * 0.25 + by * 0.75]);
+            }
+            o.push(t[t.length - 1]);
+            t = o;
+          }
+          return t;
+        };
+        p = p.filter((t) => t.length > 1 && lg(t) > 8).map(doux);
+        this.pistes.set(k, p);
+      }
+      traits.push(...p);
+    }
+    if (!traits.length) return;
+    g.save();
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    for (const [w, col] of [[2.2, "rgba(70,54,40,.3)"], [1.3, "rgba(150,118,84,.78)"]] as const) {
+      g.lineWidth = w;
+      g.strokeStyle = col;
+      g.beginPath();
+      for (const t of traits) {
+        g.moveTo(t[0][0], t[0][1]);
+        for (let i = 1; i < t.length; i++) g.lineTo(t[i][0], t[i][1]);
+      }
+      g.stroke();
+    }
+    g.restore();
+  }
   /** Grille de base, calculée une fois : case de chaque cellule, et cellule praticable (terre, ou eau près d'un pont). */
   private grille: { rid: Int32Array; sec: Uint8Array; pont: Uint8Array } | null = null;
   /**
@@ -394,9 +503,10 @@ export class AnimatedMap {
     return res;
   }
 
-  private cheminBrut(x0: number, y0: number, x1: number, y1: number, a: number, b: number, libre = false, bateau = false): { pts: [number, number][]; cum: number[] } {
+  private cheminBrut(x0: number, y0: number, x1: number, y1: number, a: number, b: number, libre = false, bateau = false, piste = false): { pts: [number, number][]; cum: number[] } {
     const S = 4, GW = Math.ceil(MW / S), GH = Math.ceil(MH / S);
     const G = this.grilleBase();
+    const R = piste ? this.grilleRoutes() : null;
     const ok = new Uint8Array(GW * GH);
     // jamais à travers une case non explorée (Thomas, 2026-12-17)
     for (let m = 0; m < ok.length; m++) {
@@ -458,7 +568,7 @@ export class AnimatedMap {
           const m = my * GW + mx;
           if (!ok[m]) continue;
           // sur une case de lac, la barque va droit (le temps compte l'eau ×2,5 ailleurs) : pas de détour par la rive
-          const d = dist[n] + (dx && dy ? 1.414 : 1) * (ok[m] === 3 ? 1 : h(mx, my));
+          const d = dist[n] + (dx && dy ? 1.414 : 1) * (ok[m] === 3 ? 1 : R && R[m] ? 0.3 : h(mx, my));
           if (d < dist[m]) {
             dist[m] = d;
             prev[m] = n;
@@ -582,9 +692,126 @@ export class AnimatedMap {
     }
   }
 
+  /** Longue-vue de l'éclaireur (Thomas, 2026-12-18 22 h 12-22 h 13) : un cercle de vue fouille la brume. */
+  private longuesVues: { arrets: number[]; t0: number }[] = [];
+  lancerLongueVue(cible: number): void {
+    const cit = this.fiches[this.citadelle];
+    const cachees = this.fiches.filter((f) => this.hidden.has(f.id) && f.id !== cible && f.biome !== "lac")
+      .sort((a, b) => Math.hypot(a.x - cit.x, a.y - cit.y) - Math.hypot(b.x - cit.x, b.y - cit.y)).slice(0, 10);
+    const leurres: number[] = [];
+    while (leurres.length < 3 && cachees.length) leurres.push(cachees.splice(Math.floor(Math.random() * cachees.length), 1)[0].id);
+    this.longuesVues.push({ arrets: [...leurres, cible], t0: this.now });
+  }
+  private dessinerLonguesVues(g: CanvasRenderingContext2D, t: number, px: number): void {
+    const TR = 0.5, ARRET = 1, FIN = 1.6, FONDU = 0.6;
+    const doux = (x: number) => x * x * (3 - 2 * x);
+    this.longuesVues = this.longuesVues.filter((L) => t - L.t0 < L.arrets.length * TR + (L.arrets.length - 1) * ARRET + FIN + FONDU);
+    const sol = this.sols.get("ete");
+    const cit = this.fiches[this.citadelle];
+    for (const L of this.longuesVues) {
+      let e = t - L.t0, x = cit.x, y = cit.y, net = 0, al = 1, tremble = 0;
+      let prev = { x: cit.x, y: cit.y };
+      for (let i = 0; i < L.arrets.length; i++) {
+        const f = this.fiches[L.arrets[i]];
+        const der = i === L.arrets.length - 1;
+        if (e < TR) { const k = doux(Math.max(0, e) / TR); x = prev.x + (f.x - prev.x) * k; y = prev.y + (f.y - prev.y) * k; net = 0; break; }
+        e -= TR;
+        x = f.x; y = f.y;
+        if (!der) {
+          if (e < ARRET) { net = 0.4; tremble = 1; break; }
+          e -= ARRET;
+          prev = { x: f.x, y: f.y };
+        } else {
+          net = 0.8;
+          al = e < FIN ? 1 : Math.max(0, 1 - (e - FIN) / FONDU);
+        }
+      }
+      if (tremble) { x += Math.sin(t * 23) * 1.2 * px; y += Math.cos(t * 19) * 1.2 * px; }
+      const r = this.largeurCase() * 0.2;
+      g.save();
+      g.globalAlpha = al;
+      // le terrain caché se devine (40 % et flou sur les fausses pistes, 80 % et net sur la bonne case)
+      if (sol && net) {
+        g.save();
+        g.beginPath();
+        g.arc(x, y, r, 0, Math.PI * 2);
+        g.clip();
+        g.globalAlpha = al * net;
+        if (net < 0.8) g.filter = "blur(1.5px)";
+        g.drawImage(sol, 0, 0, MW, MH);
+        g.filter = "none";
+        g.restore();
+      }
+      // vignette sombre au bord
+      const v = g.createRadialGradient(x, y, r * 0.6, x, y, r);
+      v.addColorStop(0, "rgba(10,8,16,0)");
+      v.addColorStop(1, "rgba(10,8,16,.5)");
+      g.fillStyle = v;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+      if (net >= 0.8) {
+        g.strokeStyle = "rgba(255,214,120,.35)";
+        g.lineWidth = 9 * px;
+        g.stroke();
+      }
+      g.strokeStyle = "rgba(16,12,24,.85)";
+      g.lineWidth = 4 * px;
+      g.stroke();
+      g.strokeStyle = "#ffd678";
+      g.lineWidth = 1.3 * px;
+      g.stroke();
+      // la petite longue-vue reste posée près de la citadelle
+      picto(g, "longuevue", cit.x + 26 * px, cit.y + 14 * px, 8 * px, 1, "couleur");
+      g.restore();
+    }
+  }
+
+  private lc = 0;
+  /** Largeur moyenne d'une case (distance moyenne au centre voisin le plus proche), en px de carte. */
+  largeurCase(): number {
+    if (this.lc) return this.lc;
+    let tot = 0, n = 0;
+    for (const f of this.fiches) {
+      let m = Infinity;
+      for (const o of this.fiches) if (o !== f) m = Math.min(m, Math.hypot(o.x - f.x, o.y - f.y));
+      if (m < Infinity) { tot += m; n++; }
+    }
+    return (this.lc = n ? tot / n : 120);
+  }
+
+  /**
+   * Place la citadelle de la partie : la base du scénario en cours (mission 2 : région 27), sinon la friche de départ.
+   * Recalcule les cases de départ. Appelé au chargement de la carte, puis à chaque mission (nouvelle partie, reprise).
+   */
+  placerCitadelle(base: [number, number] | null): void {
+    this.departImpose = base;
+    if (!this.fiches?.length || !this.relies) return;
+    if (this.centreDepart >= 0) {
+      this.citadelle = this.centreDepart;
+      const c0 = this.fiches[this.centreDepart];
+      const veut = ["argile", "bois", "nourriture"];
+      const ok = (f: Fiche) => f.biome === "friche" && veut.every((r) => [...this.relies[f.id]].some((j) => this.fiches[j].ressource === r));
+      // la friche voisine au-dessus de la case centrale, sinon la plus proche qui convient
+      const dessus = [...this.neighbors[c0.id]].map((j) => this.fiches[j]).filter((f) => ok(f) && f.y < c0.y);
+      const cand = dessus.length ? dessus : this.fiches.filter(ok);
+      if (cand.length) this.citadelle = cand.reduce((a, f) => (Math.hypot(f.x - c0.x, f.y - c0.y) < Math.hypot(a.x - c0.x, a.y - c0.y) ? f : a)).id;
+      // base posée à la main dans le scénario (Thomas l'a déplacée dans l'atelier, 2026-12-17) : elle prime
+      const imposee = base ? this.regionAt(base[0], base[1]) : null;
+      if (imposee !== null) this.citadelle = imposee;
+      const c = this.fiches[this.citadelle];
+      const pres = (j: number) => Math.hypot(this.fiches[j].x - c.x, this.fiches[j].y - c.y);
+      const nb = [...this.relies[this.citadelle]].sort((a, b) => pres(a) - pres(b));
+      this.depart = [this.citadelle, ...veut.map((r) => nb.find((j) => this.fiches[j].ressource === r)).filter((j): j is number => j !== undefined)];
+    }
+  }
+
   /** Nouvelle partie : seules la citadelle (possédée) et ses deux voisines sont découvertes. */
-  reinitialiser(): void {
-    this.hidden = new Set(this.fiches.map((f) => f.id).filter((id) => !this.depart.includes(id)));
+  reinitialiser(visibles?: number[]): void {
+    // mission de campagne : la liste du scénario (regions_visibles, s01 rév. 28) ; sinon citadelle + voisines choisies
+    // la case de la citadelle reste toujours visible, quelle que soit la liste (ÉVÉNEMENTS, 2026-12-18)
+    const vus = [...(visibles?.length ? visibles : this.depart), this.citadelle];
+    this.hidden = new Set(this.fiches.map((f) => f.id).filter((id) => !vus.includes(id)));
     this.statuts.clear();
     this.batiments.clear();
     if (this.citadelle >= 0) {
@@ -1027,6 +1254,7 @@ export class AnimatedMap {
     g.save();
     g.translate(gx, gy);
     this.drawGround(g);
+    this.dessinerPistes(g);
     dessinerBatiments(g, this.peintures, this.jachere, this.poids.hiver);
     dessinerChantiers(g, this.chantiersPeints);
 
@@ -1353,21 +1581,32 @@ export class AnimatedMap {
       if (!f0 || this.hidden.has(f0.id)) continue;
       const e = u - k;
       const al = Math.min(1, e / 0.18, (1 - e) / 0.18);
+      // loupe O7 (Thomas, 2026-12-18 22 h 12) : environ 15 % de la largeur d'une case, la carte grossie ×1,7 sous le
+      // verre, la ressource au centre du verre. Verre : centre (0,367 ; 0,359) de l'image, rayon 0,246.
+      const D = this.largeurCase() * 0.15;
       const lx = f0.x + Math.sin(t * 1.3 + k) * 6 * px;
-      const ly = f0.y - 26 * px + Math.cos(t * 1.1 + k) * 4 * px;
+      const ly = f0.y - 10 * px + Math.cos(t * 1.1 + k) * 4 * px;
+      const vx = lx + (0.367 - 0.5) * D, vy = ly + (0.359 - 0.5) * D, vr = 0.246 * D;
       g.save();
-      g.globalAlpha = 0.35 * al;
-      const gr = g.createRadialGradient(lx - 4 * px, ly - 4 * px, 0, lx - 4 * px, ly - 4 * px, 26 * px);
-      gr.addColorStop(0, "rgba(255,236,170,.9)");
-      gr.addColorStop(1, "rgba(255,236,170,0)");
-      g.fillStyle = gr;
-      g.fillRect(lx - 40 * px, ly - 40 * px, 80 * px, 80 * px);
       g.globalAlpha = al;
-      picto(g, "loupe", lx, ly, 30 * px, 1);
-      // la ressource dans le verre (centre du cercle : −0,15 × taille)
-      picto(g, P.ressource, lx - 4.5 * px, ly - 4.5 * px, 7.5 * px, 1, "couleur");
+      const m = g.getTransform();
+      const c0 = m.transformPoint(new DOMPoint(vx, vy));
+      const rD = vr * m.a;
+      if (rD > 3) {
+        g.save();
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.beginPath();
+        g.arc(c0.x, c0.y, rD, 0, Math.PI * 2);
+        g.clip();
+        const z = rD / 1.7;
+        g.drawImage(g.canvas, c0.x - z, c0.y - z, 2 * z, 2 * z, c0.x - rD, c0.y - rD, 2 * rD, 2 * rD);
+        g.restore();
+      }
+      picto(g, "loupe", lx, ly, D / 2.7, 1, "couleur");
+      picto(g, P.ressource, vx, vy, vr * 0.55, 1, "couleur");
       g.restore();
     }
+    this.dessinerLonguesVues(g, t, px);
     // numéros des cases (atelier ; Thomas, 2026-12-17 : « intègre les numéros dans l'atelier ») : les mêmes que sur
     // captures/carte_numerotee.png, id + 1
     if (this.options.numeros) {

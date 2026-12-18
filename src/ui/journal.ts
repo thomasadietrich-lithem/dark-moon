@@ -3,6 +3,7 @@
  * pour en reprendre connaissance : alertes, nouveaux objectifs, astuces et messages. La plus récente en haut.
  */
 import { tr } from "../i18n/i18n";
+import { htmlPictos, hydrater } from "./pictostexte";
 import { enregistrerPanneau, ouvrirSeul } from "./panneaux";
 
 export type Genre = "alerte" | "objectif" | "astuce" | "info";
@@ -22,7 +23,8 @@ export class Journal {
   private nonLues = 0;
   ouvert = false;
   /** Le joueur a déjà ouvert le fil (l'astuce de la cloche ne revient plus). */
-  dejaOuvert = false;
+  /** Déjà ouvert une fois, toutes parties confondues : l'astuce de la cloche ne revient pas (C186). */
+  dejaOuvert = (() => { try { return localStorage.getItem("dm_journal_vu") === "1"; } catch { return false; } })();
 
   constructor(private date: () => string) {
     const st = document.createElement("style");
@@ -68,7 +70,10 @@ export class Journal {
   }
 
   /** Ajoute une notification. Deux fois la même à la suite : on ne la note qu'une fois. */
+  /** Appelé à chaque entrée ajoutée (son de notification, SONS 2026-12-18). */
+  quandAjoute: ((genre: Genre) => void) | null = null;
   ajouter(genre: Genre, titre: string, texte = ""): void {
+    this.quandAjoute?.(genre);
     const d = this.liste[0];
     if (d && d.titre === titre && d.texte === texte) return;
     this.liste.unshift({ genre, titre, texte, date: this.date() });
@@ -78,6 +83,16 @@ export class Journal {
       this.nonLues++;
       this.majPastille();
     }
+  }
+
+  /** Retire une entrée (bulle supprimée à l'écran, C168). */
+  retirer(titre: string, texte: string): void {
+    const i = this.liste.findIndex((e) => e.titre === titre && e.texte === texte);
+    if (i < 0) return;
+    this.liste.splice(i, 1);
+    if (this.nonLues > 0) this.nonLues--;
+    this.majPastille();
+    if (this.ouvert) this.dessiner();
   }
 
   vider(): void {
@@ -107,6 +122,7 @@ export class Journal {
     ouvrirSeul("journal");
     this.ouvert = true;
     this.dejaOuvert = true;
+    try { localStorage.setItem("dm_journal_vu", "1"); } catch { /* rien */ }
     this.nonLues = 0;
     this.majPastille();
     this.dessiner();
@@ -128,9 +144,10 @@ export class Journal {
     const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
     const items = this.liste
       // C140 puis C165 (Thomas, 2026-12-18) : chaque ligne s'efface, objectifs compris
-      .map((e, i) => `<li><i style="color:${COULEUR[e.genre]}">${PICTO[e.genre]}</i><div><b>${esc(e.titre)}</b>${e.texte ? esc(e.texte) : ""}<small>${esc(e.date)}</small></div><button class="ef" data-i="${i}" aria-label="${tr("Effacer")}">${CROIX}</button></li>`)
+      .map((e, i) => `<li><i style="color:${COULEUR[e.genre]}">${PICTO[e.genre]}</i><div><b>${esc(e.titre)}</b>${e.texte ? htmlPictos(esc(e.texte)) : ""}<small>${esc(e.date)}</small></div><button class="ef" data-i="${i}" aria-label="${tr("Effacer")}">${CROIX}</button></li>`)
       .join("");
     this.panneau.innerHTML = `<h3>${tr("Notifications")}</h3><button class="x" aria-label="${tr("Fermer")}">${CROIX}</button>${items ? `<ul>${items}</ul>` : `<div class="vide">${tr("Rien pour l'instant.")}</div>`}`;
+    hydrater(this.panneau);
     for (const b of Array.from(this.panneau.querySelectorAll<HTMLButtonElement>(".ef"))) {
       b.onclick = (e: MouseEvent) => {
         e.stopPropagation();

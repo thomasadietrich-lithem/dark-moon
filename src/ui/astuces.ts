@@ -4,6 +4,7 @@
  * quelques secondes. Chaque astuce revient de temps en temps, de plus en plus rarement si on la ferme.
  */
 import { tr } from "../i18n/i18n";
+import { poserTexte } from "./pictostexte";
 
 export interface Astuce {
   id: string;
@@ -21,6 +22,9 @@ const DUREE = 14;
 export class Astuces {
   /** Chaque astuce montrée part aussi dans le fil d'actualité. */
   quandMontre: ((titre: string, texte: string) => void) | null = null;
+  /** La bulle est supprimée : elle part aussi de la cloche. */
+  quandSupprime: ((titre: string, texte: string) => void) | null = null;
+  private affiche: { titre: string; texte: string } | null = null;
   /** Bulles d'astuces ordinaires (réglage Jeu > Astuces) ; les « Nouveau » restent. */
   actives = true;
   private root = document.createElement("div");
@@ -48,7 +52,11 @@ export class Astuces {
       .ast svg{flex:none;width:22px;height:22px;margin-top:1px}
       .ast small{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#ffd678;opacity:.85;margin-bottom:2px}
       .ast p{margin:0;font-size:14px;line-height:1.35}
-      .ast button{position:absolute;top:4px;right:4px;width:26px;height:26px;border:0;background:none;color:#f2ecdc;opacity:.7;font:18px/1 Georgia,serif;cursor:pointer;border-radius:6px}
+      .ast{padding-right:62px!important}
+      .ast button{position:absolute;top:5px;width:26px;height:26px;border:1px solid rgba(255,214,120,.3);background:none;color:#f2ecdc;opacity:.75;cursor:pointer;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center}
+      .ast button svg{width:13px;height:13px;margin:0}
+      .ast button.rg{right:34px}
+      .ast button.su{right:5px}
       .ast button:hover{opacity:1;background:rgba(255,214,120,.14)}
     `;
     document.head.appendChild(css);
@@ -60,11 +68,24 @@ export class Astuces {
     s.textContent = tr("Astuce");
     corps.append(s, this.txt);
     corps.onclick = () => { if (this.notion) this.quandToucheNotion?.(this.notion.cibles); };
+    // C168 (Thomas, 2026-12-18 22 h 17) : deux boutons, ranger (reste dans la cloche) ou supprimer (part de la cloche)
     const x = document.createElement("button");
-    x.textContent = "×";
-    x.title = tr("Fermer");
+    x.className = "rg";
+    x.innerHTML = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7M5 6.8 8 9.8l3-3"/><path d="M2.5 10v3h11v-3"/></svg>`;
+    x.title = tr("Ranger dans les notifications");
+    x.setAttribute("aria-label", x.title);
     x.onclick = () => this.fermer(true);
-    this.root.append(corps, x);
+    const sup = document.createElement("button");
+    sup.className = "su";
+    sup.innerHTML = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>`;
+    sup.title = tr("Supprimer");
+    sup.setAttribute("aria-label", sup.title);
+    sup.onclick = () => {
+      const t = this.affiche;
+      this.fermer(true);
+      if (t) this.quandSupprime?.(t.titre, t.texte);
+    };
+    this.root.append(corps, x, sup);
     document.body.appendChild(this.root);
     for (const a of liste) this.prochaine.set(a.id, a.premier ?? a.delai);
   }
@@ -102,8 +123,11 @@ export class Astuces {
       if (this.active) this.fermer(false);
       this.notion = this.notions.shift()!;
       this.etiquette.textContent = tr(this.notion.titre);
-      this.txt.textContent = tr(this.notion.texte);
-      this.quandMontre?.(tr(this.notion.titre), tr(this.notion.texte));
+      poserTexte(this.txt, tr(this.notion.texte));
+      this.affiche = { titre: tr(this.notion.titre), texte: tr(this.notion.texte) };
+      this.quandMontre?.(this.affiche.titre, this.affiche.texte);
+      // C172 : le widget concerné gigote dès que l'astuce apparaît (ex. avance rapide)
+      if (this.notion.cibles.length) this.quandToucheNotion?.(this.notion.cibles);
       this.finAffichage = this.temps + DUREE;
     }
     if (this.notion) {
@@ -122,8 +146,9 @@ export class Astuces {
     if (!a) return;
     this.active = a.id;
     this.etiquette.textContent = tr("Astuce");
-    this.txt.textContent = tr(a.texte);
-    this.quandMontre?.(tr("Astuce"), tr(a.texte));
+    poserTexte(this.txt, tr(a.texte));
+    this.affiche = { titre: tr("Astuce"), texte: tr(a.texte) };
+    this.quandMontre?.(this.affiche.titre, this.affiche.texte);
     this.finAffichage = this.temps + DUREE;
     this.root.classList.add("on");
   }

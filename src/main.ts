@@ -18,7 +18,7 @@ import { setLang } from "./i18n/i18n";
 import { AnimatedMap } from "./render/carte";
 import { Camera } from "./ui/camera";
 import { Atelier } from "./ui/atelier";
-import { Horloge, poids, nuitDeLune, estLuneDeSang, moisDu, MOIS, REGLAGES, saisonDu } from "./core/calendrier";
+import { Horloge, VITESSES, poids, nuitDeLune, estLuneDeSang, moisDu, MOIS, REGLAGES, saisonDu } from "./core/calendrier";
 import { Ambiance } from "./render/nuit";
 import { Bandeau } from "./ui/bandeau";
 import { ArbreTechno, dureeRecherche } from "./ui/arbre";
@@ -39,13 +39,13 @@ import { Devoilement } from "./ui/devoilement";
 import { FINAL, OBJECTIFS, chargerObjectifs, type EtatObjectif } from "./data/objectifs";
 import { WidgetObjectif } from "./ui/objectif";
 import { AlerteFamine } from "./ui/alerte";
-import { ecrire, lire } from "./core/sauvegarde";
+import { ecrire, effacer, lire } from "./core/sauvegarde";
 import { Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
 import { chiffre, cranesSous, dessinerBande, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS, ENTRETIEN_ESCOUADE } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
-import { peintureCase, peintureCitadelle } from "./render/batiments";
+import { centrerGroupe, peintureCase, peintureCitadelle } from "./render/batiments";
 import type { Chantier, Escouade } from "./core/jeu";
 import { ACQUIS_DEPART, LIGNE_BATIMENT, TECHNOS, niveauLigne } from "./data/technologies";
 import { IMPOT_EXCEPTIONNEL, FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, gainExpedition, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
@@ -115,7 +115,7 @@ const astuces = new Astuces([
   {
     // Thomas, 2026-12-17 20 h 58
     id: "faim",
-    texte: "Les vivres vont manquer : touchez la citadelle et prospectez avec la loupe pour trouver de la nourriture.",
+    texte: "La nourriture va manquer : touchez la citadelle et prospectez avec la loupe pour trouver de la nourriture.",
     quand: () => jeu.famine(),
     delai: 4,
   },
@@ -208,7 +208,8 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
     bloque,
     age,
     picto: bat.picto,
-    nom: `${tr(bat.nom)} ${ROMAIN[n]}`,
+    // C174 (Thomas, 2026-12-18 22 h 25) : le camp de départ = Maisons 0, la première construction = Maisons I (affichage niveau − 1)
+    nom: `${tr(bat.nom)} ${ROMAIN[bat.id === "maisons" ? n - 1 : n]}`,
     detail: tr(bat.detail),
     duree: dureeNiveau(n),
     prix: prixBatiment(bat, n),
@@ -232,7 +233,7 @@ function choixEscouade(id: number): Choix | null {
   return {
     picto: "epees",
     nom: `${tr("Escouade")} ${n + 1} / ${max}`,
-    detail: `${tr(RANGS[Math.min(2, jeu.rangMilitaire)])} · ${tr("Entretien : {o} or et {n} vivres par mois").replace("{o}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].or)).replace("{n}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].nourriture))}`,
+    detail: `${tr(RANGS[Math.min(2, jeu.rangMilitaire)])} · ${tr("Entretien : {o} or et {n} de nourriture par mois").replace("{o}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].or)).replace("{n}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].nourriture))}`,
     duree: DUREE_ESCOUADE,
     prix: PRIX_ESCOUADE,
     valider: () => jeu.lancer({ tuile: id, type: "escouade", debut: horloge.jour, duree: DUREE_ESCOUADE }, PRIX_ESCOUADE),
@@ -379,7 +380,19 @@ function escouadeA(mx: number, my: number): Escouade | null {
 function choixExplorer(id: number): Choix {
   // pendant une autre exploration, on peut déjà acheter la suivante : elle attend son tour
   const nom = tr("Explorer");
-  return { picto: "boussole", nom, detail: "", sansDuree: true, duree: DUREE_DECOUVERTE, prix: PRIX_DECOUVERTE, valider: () => jeu.lancer({ tuile: id, type: "decouverte", debut: horloge.jour, duree: DUREE_DECOUVERTE }, PRIX_DECOUVERTE) };
+  const prix = prixDecouverte(id);
+  return { picto: "boussole", nom, detail: "", sansDuree: true, duree: DUREE_DECOUVERTE, prix, valider: () => jeu.lancer({ tuile: id, type: "decouverte", debut: horloge.jour, duree: DUREE_DECOUVERTE }, prix) };
+}
+
+/**
+ * C169 (Thomas, 2026-12-18 22 h 18) : plus on s'éloigne de la citadelle, plus explorer et revendiquer coûtent cher,
+ * en restant doux au départ. Anneau 1 (voisines) et 2 : prix de base ; ensuite +40 % par anneau.
+ */
+function coefDistance(id: number): number {
+  return 1 + 0.4 * Math.max(0, map.anneau(id) - 2);
+}
+function prixDecouverte(id: number): typeof PRIX_DECOUVERTE {
+  return { ...PRIX_DECOUVERTE, or: Math.round((PRIX_DECOUVERTE.or ?? 0) * coefDistance(id)) };
 }
 
 /**
@@ -387,7 +400,7 @@ function choixExplorer(id: number): Choix {
  * 1 or de moins tous les 3 jours de présence, jamais moins de 3 or (chiffres d'exemple).
  */
 function prixPrise(id: number): typeof PRIX_PRISE {
-  const base = PRIX_PRISE.or ?? 0;
+  const base = Math.round((PRIX_PRISE.or ?? 0) * coefDistance(id));
   return { ...PRIX_PRISE, or: Math.max(Math.min(3, base), base - Math.floor((jeu.presence?.[id] ?? 0) / 3)) };
 }
 
@@ -525,7 +538,7 @@ function jeuTap(mx: number, my: number): void {
     const [sx, sy] = map.centreEcran(c.tuile, cam);
     const [cx, cy] = cam.toMap(...croixJauge(sx, sy));
     if (Math.hypot(mx - cx, my - cy) < 11 / cam.k) {
-      jeu.annuler(c, horloge.jour, c.type === "decouverte" ? PRIX_DECOUVERTE : prixPrise(c.tuile));
+      jeu.annuler(c, horloge.jour, c.type === "decouverte" ? prixDecouverte(c.tuile) : prixPrise(c.tuile));
       return map.select(null);
     }
   }
@@ -626,7 +639,7 @@ function finirChantiers(): void {
   for (const c of jeu.avance(horloge.jour)) {
     if (c.type !== "decouverte" && c.type !== "prise") son.jouer("batiment_termine");
     if (c.type === "decouverte") { map.setHidden(c.tuile, false); son.jouer("case_exploree"); }
-    else if (c.type === "prise") map.setStatut(c.tuile, "possede");
+    else if (c.type === "prise") { map.setStatut(c.tuile, "possede"); son.jouer("revendication"); }
     else if (c.type === "construction" && c.tuile !== map.citadelle) {
       map.batiments.set(c.tuile, { picto: map.fiches[c.tuile].ressource ?? "maison", niveau: c.niveau ?? 1 });
     }
@@ -687,13 +700,19 @@ function draw(): void {
   const r = canvas.getBoundingClientRect();
   const w = r.width;
   const h = r.height;
-  ctx.fillStyle = "#07060b";
-  ctx.fillRect(0, 0, w, h);
   const t = performance.now() / 1000;
+  // C182 (fil perf, 2026-12-18) : sous un menu, une image gelée ne doit pas être vidée en noir (clignotement)
+  const gelee = !!menu?.affiche && menuDepuis > 0 && (t - menuDepuis > 1 || t - imageSousMenu < 0.25);
+  if (!gelee) {
+    ctx.fillStyle = "#07060b";
+    ctx.fillRect(0, 0, w, h);
+  }
   const dt = t - lastT;
   lastT = t;
   suivrePerf(dt);
   journal.visible(phase === "carte" && !menu?.affiche && !(atelier && atelier.mode !== "jeu"));
+  // C177 (Thomas, 2026-12-18 22 h 33) : menu ouvert = aucune fenêtre de la partie par-dessus ou à côté
+  document.body.classList.toggle("menuOn", !!menu?.affiche);
   document.body.classList.toggle("menuon", !!menu?.affiche);
   horloge.bloquer("portrait", paysage.portrait); // C114 : objectif caché sous les menus
   horloge.bloquer("roue", !!radial?.ouvert); // C142 (Thomas, 2026-12-18) : roue de construction ouverte = temps arrêté
@@ -773,9 +792,11 @@ function draw(): void {
     // tour de Malbuisson peinte à sa place (piste C du fil bâtiments, Thomas, 2026-12-18 : « pousse-la dans la campagne »)
     if (SC.lieu_final) {
       const idT = map.regionAt(SC.lieu_final.x * 0.8, SC.lieu_final.y * 0.8);
+      centrerGroupe("lieu_malbuisson", SC.lieu_final.x * 0.8, SC.lieu_final.y * 0.8);
       if (idT !== null && !map.hidden.has(idT)) peintures.push("lieu_malbuisson");
     }
     map.peintures = peintures;
+    map.pistesDe = map.tuilesPeintes;
     // pleine lune sans bois : les feux de la citadelle s'éteignent, la peur monte, une fois par nuit (Thomas, 2026-12-17)
     const sansFeu = map.nuit > 0.5 && jeu.stocks.bois < 1;
     map.sansFeu = sansFeu && map.citadelle >= 0 ? peintureCitadelle(map.citadelle, jeu.base.citadelle ?? 1, jeu.base.maisons ?? 0) : null;
@@ -938,7 +959,11 @@ function draw(): void {
       const oc = OBJECTIFS[jeu.objectif];
       if (oc && jeu.objDebut[oc.id] === undefined) {
         jeu.objDebut[oc.id] = horloge.jour;
-        journal.ajouter("objectif", `${tr("Objectif")} ${jeu.objectif + 1} / ${OBJECTIFS.length}`, tr(oc.titre));
+        // C173 (Thomas, 2026-12-18 22 h 22) : un nouvel objectif remet le temps à vitesse normale
+        horloge.vitesse = VITESSES[0];
+        // C183 (Thomas, 2026-12-18 22 h 49) : plus d'objectif dans les notifications, la liste des objectifs suffit
+        // C165 (Thomas, 2026-12-18) : quand il faut faire des réserves, dire qu'on peut accélérer le temps
+        if (oc.id === "stock30") astuces.ajouterNotions([{ titre: tr("Avance rapide"), texte: tr("Les réserves se remplissent avec le temps. Touchez le bouton de vitesse, sous la pause, pour passer à ×2 puis ×3."), cibles: ["temps"] }]);
       }
       objectif?.maj(eo, jeu.objectif);
       // un objectif à la fois : on voit d'abord sa jauge se remplir (Thomas, 2026-12-17)
@@ -950,13 +975,8 @@ function draw(): void {
       dessinerCibles(eo, t);
       // dévoilement : une notion s'allume (début / fin d'objectif, affaire réglée, saison) ; elle gigote et s'annonce
       for (const r of dev.verifier({ objDebut: jeu.objDebut, objFin: jeu.objFin, evenementsFaits: jeu.evenementsFaits, saison: saisonDu(horloge.jour) })) {
-        cibles.pousser(r.cibles ?? [], 10);
-        // C165 puis C167 : l'avance rapide est dite dans l'astuce des réserves (une bulle de moins)
-        const vite = r.el === "reserves" && (r.astuces ?? []).length ? " " + tr("Pour aller plus vite, touchez le bouton de vitesse sous la pause : ×2 puis ×3.") : "";
-        const liste = r.el === "reserves" && !(r.astuces ?? []).length
-          ? [{ titre: tr("Avance rapide"), texte: tr("Les réserves se remplissent avec le temps. Touchez le bouton de vitesse, sous la pause, pour passer à ×2 puis ×3.") }]
-          : (r.astuces ?? []).map((a) => ({ ...a, texte: a.texte + vite }));
-        astuces.ajouterNotions(liste.map((a) => ({ ...a, cibles: [...(r.cibles ?? []), ...(r.el === "reserves" ? ["temps"] : [])] })));
+        if (!r.sans_allumage) cibles.pousser(r.cibles ?? [], 10);
+        astuces.ajouterNotions((r.astuces ?? []).map((a) => ({ ...a, cibles: r.sans_allumage ? [] : r.cibles ?? [] })));
         reglerLunes();
       }
       dev.appliquer(dt);
@@ -973,6 +993,8 @@ function draw(): void {
         const tour = SC.lieu_final ? caseElement({ el: "tour", x: SC.lieu_final.x, y: SC.lieu_final.y } as ElementCarte) : null;
         if (tour !== null && OBJECTIFS[OBJECTIFS.length - 1].id === "final" && !(SC.id in FINAL)) {
           const f = map.fiches[tour];
+          // C176 : la case de la tour se découvre si elle était encore sous la brume
+          if (map.hidden.has(tour)) map.setHidden(tour, false);
           cam.focus(f.x, f.y, 3);
         }
       }
@@ -1001,7 +1023,7 @@ function draw(): void {
         const fam = jeu.famine();
         if (fam && !sonEtat.famine) {
           son.jouer("alerte");
-          journal.ajouter("alerte", tr(jeu.stocks.nourriture > 0 ? "Disette" : "Famine"), tr(jeu.stocks.nourriture > 0 ? "Les vivres ne suffiront pas le mois prochain." : "Les habitants meurent de faim, la peur augmente."));
+          journal.ajouter("alerte", tr(jeu.stocks.nourriture > 0 ? "Disette" : "Famine"), tr(jeu.stocks.nourriture > 0 ? "La nourriture ne suffira pas le mois prochain." : "Les habitants meurent de faim, la peur augmente."));
         }
         const palier = [50, 70, 90].filter((x) => jeu.peur >= x).length;
         if (dev.actif("peur") && palier !== sonEtat.palier) son.jouer(palier > sonEtat.palier ? "peur_monte" : "peur_descend");
@@ -1071,6 +1093,7 @@ function envoyerEclaireur(k: string): void {
   }
   if (!jeu.lancer({ tuile: meilleure, type: "decouverte", debut: horloge.jour, duree: DUREE_ECLAIREUR }, PRIX_ECLAIREUR)) return;
   toast(tr("L'éclaireur part : il revient dans {n} jours.").replace("{n}", String(DUREE_ECLAIREUR)));
+  map.lancerLongueVue(meilleure);
   cam.focus(f.x, f.y, Math.max(cam.zoom, 2));
 }
 
@@ -1469,6 +1492,23 @@ function appliquerOption(e: Evenement, i: number): void {
     if (suite?.suite) jeu.suites.push({ id: suite.suite[0], jour: horloge.jour + suite.suite[1] * 30 });
     // mission 1 (fil événements, 2026-12-18) : l'option payante rapporte quelque chose
     for (const [g, v] of Object.entries(suite?.gain ?? {})) {
+      // gain « explore » = numéro de région (s01 rév. 34, le gué) : on la découvre ; si elle l'est déjà, une voisine
+      // encore cachée, jamais la case de la tour (Thomas : le passeur ne doit pas montrer la tour)
+      if (g === "explore" && typeof v === "number") {
+        const tourId = SC.lieu_final ? map.regionAt(SC.lieu_final.x * 0.8, SC.lieu_final.y * 0.8) : null;
+        let id: number | null = v >= 0 && v < map.fiches.length && map.hidden.has(v) && v !== tourId ? v : null;
+        if (id === null) {
+          const base = tourId ?? v;
+          id = map.voisins(base).find((j) => map.hidden.has(j) && j !== tourId) ?? map.voisins(v).find((j) => map.hidden.has(j) && j !== tourId) ?? null;
+        }
+        if (id !== null) {
+          map.setHidden(id, false);
+          jeu.explorations++;
+          son.jouer("case_exploree");
+          cam.focus(map.fiches[id].x, map.fiches[id].y, 2.5);
+        }
+        continue;
+      }
       if (g === "explore" && v === "lieu_final" && SC.lieu_final) {
         const id = map.regionAt(SC.lieu_final.x * 0.8, SC.lieu_final.y * 0.8);
         if (id !== null && id >= 0 && map.hidden.has(id)) {
@@ -1617,6 +1657,9 @@ function scenario(): void {
   // ou au début / à la fin d'un objectif, avec un délai (prise en main, fil événements révision 16)
   for (const k of SC.evenements_cles) {
     if (jeu.evenementsFaits.includes(k.id)) continue;
+    // s01 rév. 36 (passeur) : jamais si la région sauf_si_explore est déjà explorée ; sinon dès que si_explore l'est
+    if (k.sauf_si_explore !== undefined && !map.hidden.has(k.sauf_si_explore)) continue;
+    if (k.si_explore !== undefined && map.hidden.has(k.si_explore)) continue;
     let j: number | undefined;
     if (k.mois !== undefined) j = jeu.debutPartie + (k.mois - 1) * 30 + 1;
     else if (k.objectif) {
@@ -1673,7 +1716,8 @@ function scenario(): void {
  */
 function dessinerElementsScenario(g: CanvasRenderingContext2D, px: number, t: number): void {
   for (const el of SC.carte) {
-    if (el.el === "base") continue;
+    // C184 (Thomas, 2026-12-18 22 h 49) : la tour reste un repère de l'atelier, jamais montrée sur la carte (pas de spoiler)
+    if (el.el === "base" || el.el === "tour") continue;
     const x = el.x * 0.8, y = el.y * 0.8;
     const lien = el.l ?? "";
     const fait = lien.startsWith("e:") && jeu.evenementsFaits.includes(lien.slice(2));
@@ -1764,6 +1808,14 @@ const cibles = new Cibles(SC.widgets ?? {});
 
 astuces.quandToucheNotion = (c) => cibles.pousser(c, 10);
 astuces.quandMontre = (titre, texte) => journal.ajouter("astuce", titre, texte);
+astuces.quandSupprime = (titre, texte) => journal.retirer(titre, texte);
+// pigeon voyageur pour les notifications ordinaires ; la clochette reste aux alertes (Thomas, 2026-12-18 22 h 33)
+let dernierPigeon = 0;
+journal.quandAjoute = (g) => {
+  if (g === "alerte" || performance.now() - dernierPigeon < 1500) return;
+  dernierPigeon = performance.now();
+  son.jouer("notification");
+};
 
 /** Règle le jeu sur le scénario de la partie (mission ou partie libre) : objectifs, widgets, dévoilement, calendrier. */
 function appliquerMission(): void {
@@ -1775,7 +1827,9 @@ function appliquerMission(): void {
   jeu.objFin ??= {};
   dev.charger(SC.devoilement, jeu.mode === "libre", jeu.allumes);
   REGLAGES.eteFige = SC.saisons?.mode === "ete_fige";
-  reglerLunes();
+  reglerLunes();  // la citadelle suit la base du scénario en cours (carte de l'atelier ×0,8), sinon celle de la mission 1
+  const b = (SC.carte ?? []).find((e) => e.el === "base") ?? S01.carte.find((e) => e.el === "base");
+  if (b && map.ready) map.placerCitadelle([b.x * 0.8, b.y * 0.8]);
 }
 /** Pleine lune et lunes de sang : seulement quand la mission les a allumées (jamais en été figé). */
 function reglerLunes(): void {
@@ -1917,6 +1971,7 @@ function etatObjectifs(): EtatObjectif {
     population: Math.floor(jeu.stocks.population),
     maisons: jeu.base.maisons ?? 0,
     affaires: jeu.evenementsFaits.length,
+    faits: jeu.evenementsFaits,
     depotVivres: jeu.base.depot_nourriture ?? 0,
     vivres: Math.floor(jeu.stocks.nourriture),
     bois: Math.floor(jeu.stocks.bois),
@@ -2257,6 +2312,8 @@ interface Sauvegarde {
 /** Écrit la partie en cours (toutes les quelques secondes et quand la page se ferme). */
 function sauver(): void {
   if (phase !== "carte" || !map.ready || !centreAuDepart) return;
+  // C186 (Thomas, 2026-12-18 22 h 55) : partie finie = plus de sauvegarde à reprendre
+  if (finDePartie || jeu.victoire) { effacer(); return; }
   ecrire({ v: 1, jour: horloge.jour, jeu: { ...jeu }, cachees: map.hidden, statuts: map.statuts, batiments: map.batiments, acquis: arbre?.acquis ?? new Set(), recherche: arbre?.enCours ?? null } as Sauvegarde);
 }
 
@@ -2264,6 +2321,7 @@ function sauver(): void {
 function charger(): void {
   const s = lire<Sauvegarde>();
   if (!s || s.v !== 1) return;
+  if (s.jeu?.victoire) { effacer(); return; }
   try {
     jeu = Object.assign(new Jeu(), s.jeu);
     jeu.bataille = Object.assign(new Bataille(), s.jeu.bataille ?? {});
@@ -2322,7 +2380,7 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
   horloge.jour = SC.saisons?.debut_jour ?? 165;
   jeu.debutPartie = horloge.jour;
   dernierJour = horloge.jour;
-  map.reinitialiser();
+  map.reinitialiser(jeu.mode === "campagne" ? SC.regions_visibles : undefined);
   poserCitadelle();
   radial?.fermer();
   objectif?.reinitialiser();
@@ -2348,7 +2406,8 @@ function startMap(): void {
   };
   menu = new Menu(horloge, map, {
     nouvellePartie,
-    resume: () => ({ mode: jeu.mode, mission: jeu.mission, date: dateTexte(horloge.jour) }),
+    // C186 : une partie gagnée ou perdue ne se continue pas
+    resume: () => ({ mode: jeu.mode, mission: jeu.mission, date: dateTexte(horloge.jour), finie: finDePartie || !!jeu.victoire }),
     sauver,
     stats: () => ({
       mois: Math.max(1, Math.round((horloge.jour - jeu.debutPartie) / 30)),
@@ -2468,6 +2527,7 @@ requestAnimationFrame(draw);
   mission: (mode: "campagne" | "libre", n: number) => nouvellePartie(mode, n),
   dev: (el: string) => dev.etat(el),
   sc: () => SC.id,
+  evenement: () => evenement,
 };
 
 
