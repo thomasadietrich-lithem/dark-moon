@@ -108,7 +108,8 @@ const astuces = new Astuces([
     id: "journal",
     texte: "Touchez la cloche en bas à gauche : vos astuces, objectifs et alertes y restent à relire.",
     quand: () => phase === "carte" && !journal.dejaOuvert,
-    delai: 3,
+    premier: 3,
+    delai: 120,
   },
   {
     // Thomas, 2026-12-17 20 h 58

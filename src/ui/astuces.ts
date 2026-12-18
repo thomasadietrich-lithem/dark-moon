@@ -12,6 +12,8 @@ export interface Astuce {
   quand: () => boolean;
   /** Secondes de jeu avant la première apparition, puis entre deux apparitions. */
   delai: number;
+  /** Secondes avant la toute première apparition (sinon `delai`). */
+  premier?: number;
 }
 
 const DUREE = 14;
@@ -64,7 +66,7 @@ export class Astuces {
     x.onclick = () => this.fermer(true);
     this.root.append(corps, x);
     document.body.appendChild(this.root);
-    for (const a of liste) this.prochaine.set(a.id, a.delai);
+    for (const a of liste) this.prochaine.set(a.id, a.premier ?? a.delai);
   }
 
   /** Place la bulle : coin bas gauche à (x, bas) en pixels d'écran. */
@@ -102,8 +104,12 @@ export class Astuces {
       this.etiquette.textContent = tr(this.notion.titre);
       this.txt.textContent = tr(this.notion.texte);
       this.quandMontre?.(tr(this.notion.titre), tr(this.notion.texte));
+      this.finAffichage = this.temps + DUREE;
     }
     if (this.notion) {
+      // C134 (Thomas, 2026-12-18 14 h 43) : elle s'efface aussi seule, en temps réel ; la cloche la garde à relire
+      if (bloque) this.finAffichage += dt;
+      else if (this.temps >= this.finAffichage) { this.fermer(false); return; }
       this.root.classList.toggle("on", !bloque);
       return;
     }

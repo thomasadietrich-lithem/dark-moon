@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.83 — 2026-12-18
+
+- Astuces (C134) : les « Nouveau : … » s'effacent seules après 14 s réelles (gardées dans la cloche) ; l'astuce de la cloche ne revient que toutes les 2 min.
+
 ## 0.0.82 — 2026-12-18
 
 - Qualité visuelle : Maximale ou Économique, sans sous-titre (C126). Boutique fermée, « à venir » (C127).
