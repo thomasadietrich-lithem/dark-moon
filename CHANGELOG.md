@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.98 (2026-12-18)
+- Tour de Malbuisson (piste C du fil bâtiments) peinte sur la case de l'objectif final dès qu'elle est découverte (art/lieux/exporter_lieux.py).
+- C160 : au redémarrage d'une mission déjà présentée, le récit de mission ne revient pas.
+
 ## 0.0.97 (2026-12-18)
 - C158 (C143 incomplet) : en mission sans hiver, plus de « z » de sommeil au-dessus des champs en décembre-février ; la production restait juste (vérifié : 6 nourriture en juillet comme en janvier en mission 1, 0 en janvier en mission 2).
 

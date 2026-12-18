@@ -147,6 +147,7 @@ const RECOLTE_JOUR = 0.25;
 /** « +1 » qui flottent au-dessus des escouades qui ramassent. */
 // C150 (Thomas, 2026-12-18) : tant que l'influence n'est pas en jeu (scénario 1), elle ne bouge pas et ses jauges restent grises
 let landesVues = false;
+const briefingsVus = new Set<string>();
 let finGains = 0;
 let pvJeu: unknown = null;
 let pvMaxAvant = 0;
@@ -760,6 +761,11 @@ function draw(): void {
         map.tuilesPeintes.add(id);
         if (b.id === "champs" && !jeu.sansHiver) map.jachere.add(nom);
       }
+    }
+    // tour de Malbuisson peinte à sa place (piste C du fil bâtiments, Thomas, 2026-12-18 : « pousse-la dans la campagne »)
+    if (SC.lieu_final) {
+      const idT = map.regionAt(SC.lieu_final.x * 0.8, SC.lieu_final.y * 0.8);
+      if (idT !== null && !map.hidden.has(idT)) peintures.push("lieu_malbuisson");
     }
     map.peintures = peintures;
     // pleine lune sans bois : les feux de la citadelle s'éteignent, la peur monte, une fois par nuit (Thomas, 2026-12-17)
@@ -1583,8 +1589,11 @@ function scenario(): void {
   const possede = (id: number) => map.statuts.get(id) === "possede";
   majAlerte();
   // récit de la mission, une fois au début de la partie
+  // C160 (Thomas, 2026-12-18) : au redémarrage d'une mission déjà présentée, le récit ne revient pas
+  if (!briefingFait && briefingsVus.has(SC.id)) briefingFait = true;
   if (!briefingFait && !jeu.evenementsFaits.length && evenement) {
     briefingFait = true;
+    briefingsVus.add(SC.id);
     horloge.bloquer("briefing", true);
     evenement.briefing(`${tr(SC.campagne)} · ${tr("Mission")} ${SC.mission}`, tr(SC.titre), tr(SC.recit), () => horloge.bloquer("briefing", false));
     return;
