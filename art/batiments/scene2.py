@@ -445,7 +445,8 @@ def citadelle(case, N, g, caserne=1):
     anneaux = [R + PAS / 2 for R in murs] + [murs[-1] + 14 + 16 * j for j in range(3)]
     # combien d'anneaux faut-il pour loger les maisons de ce niveau ?
     # M = 0 : pas encore de Maisons, les cours sont vides (Thomas, 2026-12-18 : bâtir les Maisons doit se voir)
-    n_maisons = [0, 12, 26, 40, 58, 80][M]
+    # M = 1 : le camp de départ, quelques maisons éparses (Thomas, 2026-12-18 13 h 46 : « on comprend que c'est le camp »)
+    n_maisons = [0, 5, 26, 40, 58, 80][M]
     cap, n_ann = 0, 0
     for i, rr in enumerate(anneaux):
         cap += int(2 * 2 * math.pi * rr / 13 * 0.7)
@@ -507,6 +508,8 @@ def citadelle(case, N, g, caserne=1):
             while parcours < 2 * math.pi and posees < n_maisons:
                 l = 7 + rh.uniform(0, 2.5)
                 pas = (l * ECH + 3.2 + (6 if rh.random() < 0.22 else 0)) / rr
+                if M == 1:
+                    pas *= 3.2  # camp : maisons espacées autour de la tour
                 a += pas
                 parcours += pas
                 if any(abs((a - p + math.pi) % (2 * math.pi) - math.pi) < 9 / rr for p in radiales):

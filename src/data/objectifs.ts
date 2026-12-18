@@ -41,6 +41,7 @@ export interface Objectif {
 
 const MESURES: Record<string, { but: number; mesure: (e: EtatObjectif) => number }> = {
   explore3: { but: 3, mesure: (e) => e.explorations },
+  explore2: { but: 2, mesure: (e) => e.explorations },
   champs1: { but: 1, mesure: (e) => e.champs },
   scierie: { but: 1, mesure: (e) => e.scieries },
   escouade: { but: 1, mesure: (e) => e.escouades },
@@ -59,7 +60,7 @@ const MESURES: Record<string, { but: number; mesure: (e: EtatObjectif) => number
   briqueterie: { but: 1, mesure: (e) => e.briqueteries },
 };
 /** Objectif final par mission : la tour de Malbuisson (mission 1, partie libre), 10 briques (mission 2). */
-const FINAL: Record<string, { but: number; mesure: (e: EtatObjectif) => number }> = {
+export const FINAL: Record<string, { but: number; mesure: (e: EtatObjectif) => number }> = {
   s02: { but: 10, mesure: (e) => e.briques },
 };
 

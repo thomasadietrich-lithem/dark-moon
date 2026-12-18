@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 0.0.85 (2026-12-18)
+- C136 : départ à 10 habitants, Maisons I déjà bâties (le camp : la tour et 5 maisons éparses), 10 habitants par niveau de Maisons, +5 arrivées par mois, Maisons II à l'âge I (25 or + 15 bois), camp non chauffé, escouade 4 habitants + 15 nourriture.
+- C137 : Éclaireur (longue-vue) dans la roue de la citadelle : il repère la case la plus proche d'une ressource, ou refuse si elle est déjà visible.
+- C138 : à la victoire, la caméra montre la tour de Malbuisson 4 s avant la fenêtre ; chevron centré sur la case.
+- C139 : scénario 1 rév. 20, objectif 1 = explorer 2 régions ; rév. 19 : Maisons II.
+- C140 : bouton × pour effacer une astuce ou une alerte dans les notifications.
+- C141 : cadenas de fer et âge posés sur la pastille de la roue.
+- C142 : roue de construction ouverte = temps arrêté.
+- C143 : mission sans hiver = les champs produisent toute l'année.
+
 ## 0.0.84 — 2026-12-18
 
 - Scénario 1 rév. 18 (C135) : le journal d'Aymeric arrive avec l'objectif 6 ; nouvel événement « Le passeur du gué » au début de l'objectif final ; « Les bergers disparus » mis en réserve.

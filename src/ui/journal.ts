@@ -40,6 +40,8 @@ export class Journal {
 .jnp li div{flex:1;font-size:13px;line-height:1.35}
 .jnp li b{display:block;font-weight:normal;font-size:14px}
 .jnp li small{display:block;font-size:11px;opacity:.55;margin-top:2px}
+.jnp li .ef{flex:none;align-self:flex-start;width:24px;height:24px;border-radius:50%;border:1px solid rgba(225,210,175,.3);background:transparent;color:#f2ecdc;opacity:.6;font-size:15px;line-height:1;cursor:pointer;padding:0}
+.jnp li .ef:hover{opacity:1}
 .jnp .vide{padding:18px;text-align:center;opacity:.6;font-size:13px}`;
     document.head.appendChild(st);
     this.bouton.className = "jnb";
@@ -119,9 +121,17 @@ export class Journal {
   private dessiner(): void {
     const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
     const items = this.liste
-      .map((e) => `<li><i style="color:${COULEUR[e.genre]}">${PICTO[e.genre]}</i><div><b>${esc(e.titre)}</b>${e.texte ? esc(e.texte) : ""}<small>${esc(e.date)}</small></div></li>`)
+      // C140 (Thomas, 2026-12-18) : on peut effacer une astuce ou une alerte lue ; les objectifs restent
+      .map((e, i) => `<li><i style="color:${COULEUR[e.genre]}">${PICTO[e.genre]}</i><div><b>${esc(e.titre)}</b>${e.texte ? esc(e.texte) : ""}<small>${esc(e.date)}</small></div>${e.genre === "objectif" ? "" : `<button class="ef" data-i="${i}" aria-label="${tr("Effacer")}">×</button>`}</li>`)
       .join("");
     this.panneau.innerHTML = `<h3>${tr("Notifications")}</h3><button class="x" aria-label="${tr("Fermer")}">×</button>${items ? `<ul>${items}</ul>` : `<div class="vide">${tr("Rien pour l'instant.")}</div>`}`;
+    for (const b of Array.from(this.panneau.querySelectorAll<HTMLButtonElement>(".ef"))) {
+      b.onclick = (e: MouseEvent) => {
+        e.stopPropagation();
+        this.liste.splice(Number(b.dataset.i), 1);
+        this.dessiner();
+      };
+    }
     (this.panneau.querySelector(".x") as HTMLButtonElement).onclick = (e) => {
       e.stopPropagation();
       this.fermer();

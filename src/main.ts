@@ -36,7 +36,7 @@ import type { Evenement } from "./data/scenarios/s01";
 import { S01, type ElementCarte, type Scenario } from "./data/scenarios/s01";
 import { scenarioDe, MISSIONS } from "./data/missions";
 import { Devoilement } from "./ui/devoilement";
-import { OBJECTIFS, chargerObjectifs, type EtatObjectif } from "./data/objectifs";
+import { FINAL, OBJECTIFS, chargerObjectifs, type EtatObjectif } from "./data/objectifs";
 import { WidgetObjectif } from "./ui/objectif";
 import { AlerteFamine } from "./ui/alerte";
 import { ecrire, lire } from "./core/sauvegarde";
@@ -173,7 +173,7 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
   // comprendre que c'est une question d'âge » ; pas de briques avant l'âge II). Les réserves ne suivent que leur prix.
   const px = prixBatiment(bat, n);
   const ageRes = Math.max(1, ...(["argile", "pierre", "fer"] as const).filter((k) => (px[k] ?? 0) > 0).map((k) => CASES_DE[k].age));
-  const ageRequis = Math.min(5, Math.max(bat.id.startsWith("depot_") ? 1 : n, ageRes));
+  const ageRequis = Math.min(5, Math.max(bat.id.startsWith("depot_") ? 1 : bat.id === "maisons" ? n - 1 : n, ageRes));
   if (!jeu.infini && jeu.age < ageRequis) {
     age = ageRequis;
     bloque = tr("Âge {a} requis").replace("{a}", ROMAIN[ageRequis]);
@@ -463,6 +463,15 @@ function choixPour(id: number): Choix[] {
       valider: () => { if (arbre?.lancer(as.t)) { toast(tr("Recherche lancée : {n}.").replace("{n}", tr(as.t.nom))); son.jouer("chantier_lance"); } },
     });
     ch.push({ picto: "loupe", nom: tr("Prospecter"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: cherche });
+    // C137 (Thomas, 2026-12-18 14 h 47) : l'éclaireur va repérer la case la plus proche qui porte une ressource, et la
+    // montre ; il refuse si la plus proche est déjà visible
+    const reperer = Object.keys(CASES_DE)
+      .filter((k) => CASES_DE[k].age <= jeu.age)
+      .map((k): Choix => ({
+        picto: k, nom: tr(NOM_STOCK[k as Stock]), detail: tr("Montre la case la plus proche"), duree: DUREE_ECLAIREUR, prix: PRIX_ECLAIREUR,
+        valider: () => envoyerEclaireur(k),
+      }));
+    ch.push({ picto: "longuevue", nom: tr("Éclaireur"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: reperer });
     const e = choixEscouade(id);
     return e ? [...ch, e] : ch;
   }
@@ -658,6 +667,8 @@ function draw(): void {
   journal.visible(phase === "carte" && !menu?.affiche && !(atelier && atelier.mode !== "jeu"));
   document.body.classList.toggle("menuon", !!menu?.affiche);
   horloge.bloquer("portrait", paysage.portrait); // C114 : objectif caché sous les menus
+  horloge.bloquer("roue", !!radial?.ouvert); // C142 (Thomas, 2026-12-18) : roue de construction ouverte = temps arrêté
+  jeu.sansHiver = dev.etat("hiver") === "cache"; // C143 : pas d'hiver dans la mission = pas de jachère
   son.maj({
     nuit: map.nuit > 0.5 ? 0 : map.nuit > 0.15 ? 1 : 0,
     pleineLune: map.nuit > 0.5, sang: map.sang && map.nuit > 0.5,
@@ -727,7 +738,7 @@ function draw(): void {
       if (nom) {
         peintures.push(nom);
         map.tuilesPeintes.add(id);
-        if (b.id === "champs") map.jachere.add(nom);
+        if (b.id === "champs" && !jeu.sansHiver) map.jachere.add(nom);
       }
     }
     map.peintures = peintures;
@@ -903,7 +914,18 @@ function draw(): void {
         reglerLunes();
       }
       dev.appliquer(dt);
-      if (jeu.objectif >= OBJECTIFS.length && !jeu.victoire && !finDePartie) {
+      // victoire : la caméra montre d'abord ce qu'on a trouvé (la tour de Malbuisson), puis la fenêtre arrive
+      // (Thomas, 2026-12-18 14 h 48 : « le pop-up de victoire arrive assez vite »)
+      if (jeu.objectif >= OBJECTIFS.length && !jeu.victoire && !finDePartie && victoireA === 0) {
+        victoireA = performance.now() + 4000;
+        const tour = SC.lieu_final ? caseElement({ el: "tour", x: SC.lieu_final.x, y: SC.lieu_final.y } as ElementCarte) : null;
+        if (tour !== null && OBJECTIFS[OBJECTIFS.length - 1].id === "final" && !(SC.id in FINAL)) {
+          const f = map.fiches[tour];
+          cam.focus(f.x, f.y, 3);
+        }
+      }
+      if (jeu.objectif >= OBJECTIFS.length && !jeu.victoire && !finDePartie && victoireA > 0 && performance.now() >= victoireA) {
+        victoireA = 0;
         jeu.victoire = true;
         finDePartie = true;
         const suivante = jeu.mode === "campagne" && jeu.mission < MISSIONS.length ? jeu.mission + 1 : 0;
@@ -975,6 +997,31 @@ function draw(): void {
  * Bouton de centrage : la vue glisse sur le territoire possédé (la citadelle au départ), au zoom qui le montre en
  * entier sans trop sortir du cadre (au départ, on voit par exemple le coin inférieur gauche en gros plan).
  */
+/** Éclaireur (C137) : la plus proche case de ce type ; déjà visible → refus et on la montre ; sinon il part la repérer. */
+const DUREE_ECLAIREUR = 6;
+const PRIX_ECLAIREUR = { or: 3 };
+function envoyerEclaireur(k: string): void {
+  const cit = map.fiches[map.citadelle];
+  const enRoute = new Set(jeu.chantiers.filter((c) => c.type === "decouverte").map((c) => c.tuile));
+  let meilleure: number | null = null, dMin = Infinity;
+  for (const f of map.fiches) {
+    if (!f.ressource || !CASES_DE[k].cases.includes(f.ressource) || jeu.batiments.has(f.id) || f.id === map.citadelle) continue;
+    const d = Math.hypot(f.x - cit.x, f.y - cit.y);
+    if (d < dMin) { dMin = d; meilleure = f.id; }
+  }
+  const nom = tr(NOM_STOCK[k as Stock]).toLowerCase();
+  if (meilleure === null) { toast(tr("L'éclaireur ne connaît aucune case de {r} dans la vallée.").replace("{r}", nom)); return; }
+  const f = map.fiches[meilleure];
+  if (!map.hidden.has(meilleure) || enRoute.has(meilleure)) {
+    toast(tr("L'éclaireur refuse : une case de {r} est déjà connue tout près.").replace("{r}", nom));
+    cam.focus(f.x, f.y, Math.max(cam.zoom, 2));
+    return;
+  }
+  if (!jeu.lancer({ tuile: meilleure, type: "decouverte", debut: horloge.jour, duree: DUREE_ECLAIREUR }, PRIX_ECLAIREUR)) return;
+  toast(tr("L'éclaireur part : il revient dans {n} jours.").replace("{n}", String(DUREE_ECLAIREUR)));
+  cam.focus(f.x, f.y, Math.max(cam.zoom, 2));
+}
+
 function centrer(): void {
   const z = map.zonePossedee() ?? map.zoneDecouverte();
   if (!z) return cam.reset();
@@ -1250,6 +1297,8 @@ function combats(): void {
   }
 }
 let finDePartie = false;
+/** Heure réelle (ms) où la fenêtre de victoire s'ouvre, après que la caméra a montré la trouvaille ; 0 = rien en attente. */
+let victoireA = 0;
 /** Chaos de fin par la Peur : la citadelle brûle (secondes, horloge de l'écran). */
 let chaosDepuis: number | null = null;
 /** Change à chaque nouvelle partie ou reprise : un chaos de la partie d'avant ne déborde pas (Thomas, 2026-12-17 20 h 53). */
@@ -1677,9 +1726,9 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
   // flèche au bord de l'écran vers le lieu final (la tour de Malbuisson), qui respire avec le halo
   const lf = SC.lieu_final;
   if (carte.includes("direction") && lf) {
-    // coordonnées du scénario (atelier) → carte : × 0,8, comme les autres éléments
-    const sx = cam.rx + cam.rw / 2 + (lf.x * 0.8 - cam.cx) * cam.k;
-    const sy = cam.ry + cam.rh / 2 + (lf.y * 0.8 - cam.cy) * cam.k;
+    // coordonnées du scénario (atelier) → carte : × 0,8 ; le repère se pose au centre de la case (Thomas, 2026-12-18)
+    const ctf = map.regionAt(lf.x * 0.8, lf.y * 0.8);
+    const [sx, sy] = ctf !== null ? map.centreEcran(ctf, cam) : [cam.rx + cam.rw / 2 + (lf.x * 0.8 - cam.cx) * cam.k, cam.ry + cam.rh / 2 + (lf.y * 0.8 - cam.cy) * cam.k];
     flecheDbg = [sx, sy];
     const m = 70;
     // à l'écart de la colonne Royaume / Influence à droite et des bandeaux du haut et du bas
@@ -1699,6 +1748,7 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
     g.rotate(dedans ? Math.PI / 2 : ang);
     const s = 1.5 * (1 + 0.15 * a);
     g.scale(s, s);
+    if (dedans) g.translate(-3, 0); // chevron centré sur la case, pas sa pointe
     g.fillStyle = "rgba(14,12,24,.75)";
     g.strokeStyle = `rgba(255,214,120,${0.7 + 0.3 * a})`;
     g.lineWidth = 2;
@@ -2081,6 +2131,7 @@ function charger(): void {
     jeu.bataille = Object.assign(new Bataille(), s.jeu.bataille ?? {});
     appliquerMission();
     finDePartie = false;
+    victoireA = 0;
     oublierChaos();
     horloge.jour = s.jour;
     // reprise pendant une nuit de lune de sang : son événement a déjà eu lieu, ne pas le relancer
@@ -2122,6 +2173,7 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
   jeu.commencer(m, Date.now() >>> 0, SC.depart);
   astuces.viderNotions();
   finDePartie = false;
+  victoireA = 0;
   oublierChaos();
   briefingFait = false;
   escouadeChoisie = null;
@@ -2259,6 +2311,7 @@ requestAnimationFrame(draw);
   map: () => map,
   camera: () => cam,
   horloge: () => horloge,
+  eclaireur: (k: string) => envoyerEclaireur(k),
   menu: () => menu,
   arbre: () => arbre,
   fleche: () => [flecheDbg, cartesDbg],

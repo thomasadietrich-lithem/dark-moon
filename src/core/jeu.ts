@@ -5,7 +5,7 @@
  */
 import { Bataille } from "./combat";
 import { Rng } from "./rng";
-import { LOGEMENT_BASE, LOGEMENT_PAR_MAISON, DEPART_CAMPAGNE, DEPART_LIBRE, TRIBUT_BATIMENT, TRIBUT_CASE, TROUVAILLE, IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
+import { ARRIVEES_PAR_MOIS, POPULATION_DEPART, LOGEMENT_BASE, LOGEMENT_PAR_MAISON, DEPART_CAMPAGNE, DEPART_LIBRE, TRIBUT_BATIMENT, TRIBUT_CASE, TROUVAILLE, IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
 
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
 export interface Mois { stock: number; prod: number; conso: number; manque: number }
@@ -38,7 +38,7 @@ export class Jeu {
   // réserves de départ beaucoup plus faibles (Thomas, 2026-12-16 soir)
   // bois de départ 25 (Thomas, 2026-12-18 10 h 08 : « pas être emmerdé dès le début »), puis 30 bois et 40 or en campagne
   // (fiche rythme) ; en partie libre, tirés au hasard par `commencer` (Thomas, 2026-12-18)
-  stocks: Record<Stock, number> = { or: DEPART_CAMPAGNE.or, population: 20, nourriture: 20, bois: DEPART_CAMPAGNE.bois, argile: 0, pierre: 0, fer: 0 };
+  stocks: Record<Stock, number> = { or: DEPART_CAMPAGNE.or, population: POPULATION_DEPART, nourriture: 20, bois: DEPART_CAMPAGNE.bois, argile: 0, pierre: 0, fer: 0 };
   /** Mode de la partie : campagne (départ fixe) ou partie libre (départ variable). */
   mode: "campagne" | "libre" = "campagne";
   /** Mission de la campagne (1, 2…) ; prise en main validée par Thomas le 2026-12-18. */
@@ -97,7 +97,9 @@ export class Jeu {
   /** Bâtiment et niveau de chaque case possédée qui en a un. */
   batiments = new Map<number, { id: string; niveau: number; produit: Stock | null }>();
   /** Niveaux des bâtiments de base de la citadelle (maisons 0 à 5 ; la caserne est retirée). */
-  base: Record<string, number> = { maisons: 0, citadelle: 1, depot_nourriture: 0, depot_bois: 0, depot_argile: 0, depot_pierre: 0, depot_fer: 0 };
+  base: Record<string, number> = { maisons: 1, citadelle: 1, depot_nourriture: 0, depot_bois: 0, depot_argile: 0, depot_pierre: 0, depot_fer: 0 };
+  /** Mission sans hiver (le dévoilement cache l'hiver, ex. scénario 1) : les champs produisent toute l'année (C143). */
+  sansHiver = false;
   /** Mois de jeu en cours de compte (0 = janvier de l'an 1) : les champs de blé ne produisent rien en hiver. */
   moisEnCours = 0;
   /** Âge atteint (I à V) ; fixe le nombre d'escouades. */
@@ -184,7 +186,7 @@ export class Jeu {
     const hiver = [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
     const out: { tuile: number; batiment: string; stock: Stock; n: number }[] = [];
     for (const [tuile, b] of this.batiments) {
-      if (!b.produit || b.niveau <= 0 || (hiver && b.id === "champs") || this.enPause(tuile)) continue;
+      if (!b.produit || b.niveau <= 0 || (hiver && !this.sansHiver && b.id === "champs") || this.enPause(tuile)) continue;
       let n = Math.round(productionNiveau(b, b.niveau) * ((this.bataille.corruption[tuile] ?? 0) >= 50 ? 0.5 : 1));
       if (b.id === "champs") n += this.moulin;
       if (n > 0) out.push({ tuile, batiment: b.id, stock: b.produit, n });
@@ -197,13 +199,13 @@ export class Jeu {
     // hiver (décembre à février) : les champs de blé ne produisent rien (Thomas, 2026-12-16) ; élevage et pêche continuent
     const hiver = [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
     for (const [tuile, b] of this.batiments) {
-      if (!b.produit || b.niveau <= 0 || (hiver && b.id === "champs") || this.enPause(tuile)) continue;
+      if (!b.produit || b.niveau <= 0 || (hiver && !this.sansHiver && b.id === "champs") || this.enPause(tuile)) continue;
       // case corrompue à 50 ou plus : production divisée par deux (note troupes §1)
       p[b.produit] += Math.round(productionNiveau(b, b.niveau) * ((this.bataille.corruption[tuile] ?? 0) >= 50 ? 0.5 : 1));
       if (b.id === "champs") p.nourriture += this.moulin;
     }
     // logement (Thomas, 2026-12-18) : la population ne dépasse pas la place des Maisons ; au-delà, plus de nouveaux venus
-    p.population += Math.max(0, Math.min(10 * this.base.maisons, this.logement() - this.stocks.population));
+    p.population += Math.max(0, Math.min(ARRIVEES_PAR_MOIS, this.logement() - this.stocks.population));
     p.or += Math.floor((this.stocks.population / 5) * IMPOTS[this.impot].or) + OR_PAR_MAISON * this.base.maisons;
     // tribut des terres (fiche rythme, Thomas 2026-12-18)
     p.or += TRIBUT_CASE * (this.casesPossedees ?? 0) + TRIBUT_BATIMENT * (this.casesBaties ?? 0);
@@ -219,7 +221,7 @@ export class Jeu {
   consommation(): Record<Stock, number> {
     const c = Object.fromEntries(STOCKS.map((k) => [k, 0])) as Record<Stock, number>;
     c.nourriture = Math.ceil(this.stocks.population * MANGE_PAR_HABITANT);
-    c.bois = BOIS_CITADELLE + BOIS_PAR_MAISON * this.base.maisons;
+    c.bois = BOIS_CITADELLE + BOIS_PAR_MAISON * Math.max(0, this.base.maisons - 1); // le camp (Maisons I) ne se chauffe pas à part
     const ent = this.entretien();
     c.or += ent.or ?? 0;
     c.nourriture += ent.nourriture ?? 0;

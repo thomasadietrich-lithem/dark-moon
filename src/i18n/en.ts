@@ -858,4 +858,12 @@ export const EN: Record<string, string> = {
   "Faire escorter Thibaut par Gautier": "Have Gautier escort Thibaut",
   "Payer une offrande avant le passage": "Pay an offering before the crossing",
   "Faire enfermer Thibaut": "Have Thibaut locked up",
+  "Éclaireur": "Scout",
+  "Montre la case la plus proche": "Shows the nearest tile",
+  "L'éclaireur ne connaît aucune case de {r} dans la vallée.": "The scout knows no {r} tile in the valley.",
+  "L'éclaireur refuse : une case de {r} est déjà connue tout près.": "The scout refuses: a {r} tile is already known close by.",
+  "L'éclaireur part : il revient dans {n} jours.": "The scout sets out: back in {n} days.",
+  "Agrandir le camp : Maisons II": "Enlarge the camp: Houses II",
+  "Explorer 2 régions autour de la citadelle": "Explore 2 regions around the citadel",
+  "Effacer": "Clear",
 };

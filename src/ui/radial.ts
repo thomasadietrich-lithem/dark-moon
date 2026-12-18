@@ -69,6 +69,9 @@ export function duree(j: number): string {
   return m ? `${m} ${tr("mois")}` : `${r} ${tr("j")}`;
 }
 
+/** Cadenas de fer forgé (C141) : anse et corps, à la place de l'emoji. */
+const CADENAS = `<svg viewBox="0 0 10 12"><path d="M2.6 5.2V3.6a2.4 2.4 0 0 1 4.8 0v1.6" fill="none" stroke="#c9b37a" stroke-width="1.4"/><rect x="1" y="5" width="8" height="6.4" rx="1.2" fill="#c9a24e" stroke="#5a4320" stroke-width=".8"/><circle cx="5" cy="7.6" r=".9" fill="#3a2a14"/><path d="M5 8.2v1.6" stroke="#3a2a14" stroke-width=".8"/></svg>`;
+
 export class MenuCirculaire {
   private root = document.createElement("div");
   ouvert = false;
@@ -86,7 +89,8 @@ export class MenuCirculaire {
       .rad .it{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;font-size:11px;text-shadow:0 1px 2px #000;opacity:0;transition:opacity .18s, transform .18s}
       .rad.on .it{opacity:1}
       .rad .it.verr canvas{filter:grayscale(.8) brightness(.7);border-color:rgba(200,190,170,.35)}
-      .rad .it em{font-style:normal;font-size:10px;padding:1px 6px;border-radius:8px;background:rgba(60,40,30,.9);color:#ffd678;border:1px solid rgba(255,214,120,.4)}
+      .rad .it em{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;white-space:nowrap;font-style:normal;font-size:10px;line-height:14px;padding:1px 6px 1px 4px;border-radius:8px;background:linear-gradient(#4a4540,#2c2824);color:#f2dca4;border:1px solid rgba(214,190,140,.55);box-shadow:0 1px 3px rgba(0,0,0,.6)}
+      .rad .it em svg{width:10px;height:12px;flex:none}
       .rad .it canvas{border-radius:50%;background:rgba(14,12,24,.86);border:2px solid rgba(255,214,120,.55);box-shadow:0 2px 8px rgba(0,0,0,.5)}
       .rad .it.sel canvas{border-color:#ffd678;box-shadow:0 0 0 3px rgba(255,214,120,.45)}
       .rad .fi{position:absolute;width:210px;box-sizing:border-box;background:rgba(14,12,24,.94);border:1px solid rgba(255,214,120,.45);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;font-size:13px}
@@ -173,7 +177,9 @@ export class MenuCirculaire {
       if (c.age) {
         b.classList.add("verr");
         const g = document.createElement("em");
-        g.textContent = `🔒 ${tr("Âge")} ${["", "I", "II", "III", "IV", "V"][c.age]}`;
+        g.innerHTML = `${CADENAS}${tr("Âge")} ${["", "I", "II", "III", "IV", "V"][c.age]}`;
+        // posé sur le bas de la pastille, pas en dessous (Thomas, 2026-12-18, C141)
+        g.style.top = `${Math.round(50 * Math.max(0.88, k)) - 10}px`;
         b.append(g);
       }
       b.onclick = () => {
@@ -208,7 +214,8 @@ export class MenuCirculaire {
             if (s.age) {
               b2.classList.add("verr");
               const g = document.createElement("em");
-              g.textContent = `🔒 ${tr("Âge")} ${["", "I", "II", "III", "IV", "V"][s.age]}`;
+              g.innerHTML = `${CADENAS}${tr("Âge")} ${["", "I", "II", "III", "IV", "V"][s.age]}`;
+              g.style.top = `${Math.round(44 * Math.max(0.88, k)) - 10}px`;
               b2.append(g);
             }
             b2.onclick = () => {

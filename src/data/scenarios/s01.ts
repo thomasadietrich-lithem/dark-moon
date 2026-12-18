@@ -40,7 +40,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 18,
+ "revision": 20,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -64,8 +64,8 @@ export const S01: Scenario = {
  ],
  "objectifs": [
   {
-   "id": "explore3",
-   "texte": "Explorer 3 régions autour de la citadelle",
+   "id": "explore2",
+   "texte": "Explorer 2 régions autour de la citadelle",
    "categorie": "ter",
    "difficulte": 1
   },
@@ -82,8 +82,8 @@ export const S01: Scenario = {
    "difficulte": 1
   },
   {
-   "id": "maisons1",
-   "texte": "Bâtir les Maisons dans la citadelle",
+   "id": "maisons2",
+   "texte": "Agrandir le camp : Maisons II",
    "categorie": "eco",
    "difficulte": 1
   },
@@ -246,7 +246,7 @@ export const S01: Scenario = {
    "el": "explorer",
    "depart": "allume",
    "allume": {
-    "objectif": "explore3",
+    "objectif": "explore2",
     "moment": "debut"
    },
    "cibles": [
@@ -298,7 +298,7 @@ export const S01: Scenario = {
    "el": "or_habitants",
    "depart": "allume",
    "allume": {
-    "objectif": "maisons1",
+    "objectif": "maisons2",
     "moment": "debut"
    },
    "cibles": [
@@ -308,7 +308,7 @@ export const S01: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : l'or vient des habitants",
-     "texte": "Les Maisons logent vos gens, et chaque foyer paie son impôt. Plus tard, chaque niveau de Maisons en loge davantage."
+     "texte": "Chaque niveau de Maisons loge plus de monde, et chaque foyer paie son impôt."
     }
    ]
   },
@@ -316,7 +316,7 @@ export const S01: Scenario = {
    "el": "calendrier",
    "depart": "grise",
    "allume": {
-    "objectif": "maisons1",
+    "objectif": "maisons2",
     "moment": "fin"
    },
    "cibles": [
@@ -427,7 +427,7 @@ export const S01: Scenario = {
  ],
  "devoilement_regle": "Prise en main (claude/PRISE_EN_MAIN.md, validée par Thomas le 2026-12-18) : cache = absent ; grise = visible, éteint, cadenas, « Bientôt » au toucher ; allume = s'éclaire, gigote, astuces {titre « Nouveau : … », texte de deux phrases au plus} à fermer à la main, l'une après l'autre. allume null = jamais dans cette mission. moment : debut / fin d'objectif, regle = quand l'événement est réglé. Partie libre : tout allumé, sans astuce de notion.",
  "widgets": {
-  "explore3": [
+  "explore2": [
    "c_inc"
   ],
   "champs1": [
@@ -438,7 +438,7 @@ export const S01: Scenario = {
    "c_bat",
    "res_bois"
   ],
-  "maisons1": [
+  "maisons2": [
    "citadelle",
    "res_or"
   ],

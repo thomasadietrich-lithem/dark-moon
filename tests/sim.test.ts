@@ -276,17 +276,22 @@ test("rythme : départ de mission fixe, logement, chauffage, coûts en nature", 
     assert.equal(j.stocks.or, S01.depart!.or);
     assert.equal(j.stocks.bois, S01.depart!.bois);
   }
-  // logement : la population plafonne à 20 + 30 par niveau de Maisons
+  // logement (équilibrage 2026-12-18) : 10 par niveau de Maisons, le camp de départ = Maisons I, +5 arrivées par mois
   const j = new Jeu();
   Object.assign(j.stocks, { nourriture: 30, bois: 30 });
-  j.base.maisons = 1;
+  assert.equal(j.base.maisons, 1);
+  assert.equal(j.stocks.population, 10);
   assert.equal(j.logement(), LOGEMENT_BASE + LOGEMENT_PAR_MAISON);
-  j.stocks.population = 48;
-  assert.equal(j.production().population, 2);
-  j.stocks.population = 50;
+  j.stocks.population = 10;
   assert.equal(j.production().population, 0);
-  // chauffage : 2 pour la citadelle + 1 par niveau de Maisons
+  j.base.maisons = 2;
+  assert.equal(j.production().population, 5);
+  j.stocks.population = 18;
+  assert.equal(j.production().population, 2);
+  // chauffage : 2 pour la citadelle + 1 par niveau de Maisons au-delà du camp
   assert.equal(j.consommation().bois, 3);
+  // Maisons II reste à l'âge I : or et bois seulement
+  assert.equal(prixBatiment({ id: "maisons" } as never, 2).argile ?? 0, 0);
   // explorer reste en or (remboursé par les trouvailles), réserves = bois
   assert.ok((PRIX_DECOUVERTE.or ?? 0) > 0);
   assert.equal(prixBatiment(DEPOTS.bois, 1).or ?? 0, 0);

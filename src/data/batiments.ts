@@ -78,7 +78,7 @@ export const RANGS = ["Milice", "Soldats", "Chevaliers"];
 // Thomas, 2026-12-16 : « 10 ou 15 pièces d'or », on doit pouvoir en construire très tôt
 // recruter, c'est des hommes et des vivres, pas de l'or (Thomas, 2026-12-18 : « dépenser plutôt de la nourriture […] pour
 // le recrutement de soldats », logique narrative) : 6 habitants (la milice de rang I) et 20 nourriture
-export const PRIX_ESCOUADE: Prix = { nourriture: 20, population: 6 };
+export const PRIX_ESCOUADE: Prix = { nourriture: 15, population: 4 };
 export const DUREE_ESCOUADE = 15;
 /** Marche : unités de carte par jour (une case voisine à 150 unités prend une dizaine de jours). */
 // troupes plus vives (Thomas, 2026-12-17 : « les personnages ne se sont pas engagés immédiatement ») : 15 → 50
@@ -101,6 +101,8 @@ export function prixBatiment(b: Batiment, n: number): Prix {
   if (b.produit === "nourriture") return { or: [0, 25, 55, 100, 150, 210][Math.min(5, n)] };
   // réserves bon marché pour obliger à en bâtir (Thomas, 2026-12-17 20 h 49 : niveau I = 5 or et 10 bois)
   // puis en bois seulement, ce sont des charpentes (Thomas, 2026-12-18) ; le niveau III garde ses briques
+  // Maisons (équilibrage 2026-12-18) : le niveau II reste à l'âge I, sinon on bloque à 10 habitants tout l'âge I
+  if (b.id === "maisons") return [{ or: 20, bois: 15 }, { or: 20, bois: 15 }, { or: 25, bois: 15 }, { or: 50, argile: 10 }, { or: 90, pierre: 10 }, { or: 140, fer: 5 }][Math.min(5, n)];
   if (b.id.startsWith("depot_")) return [{ bois: 12 }, { bois: 12 }, { bois: 25 }, { bois: 35, argile: 10 }][Math.min(3, n)];
   return prixNiveau(n);
 }
@@ -148,9 +150,13 @@ export const MANGE_PAR_HABITANT = 0.25;
 export const ENTRETIEN_ESCOUADE: Prix[] = [{ or: 2, nourriture: 2 }, { or: 4, nourriture: 3 }, { or: 7, nourriture: 4 }];
 // chauffage divisé par deux (Thomas, 2026-12-18) : sinon la première scierie ne suffit qu'à chauffer
 export const BOIS_PAR_MAISON = 1;
-/** Logement (Thomas, 2026-12-18) : 20 habitants au départ, 30 de plus par niveau de Maisons. */
-export const LOGEMENT_BASE = 20;
-export const LOGEMENT_PAR_MAISON = 30;
+/** Logement (Thomas, 2026-12-18 13 h 46) : 10 habitants par niveau de Maisons ; le camp de départ = Maisons I. */
+export const LOGEMENT_BASE = 0;
+export const LOGEMENT_PAR_MAISON = 10;
+/** Arrivées : +5 habitants par mois jusqu'à la place libre (une maison neuve se remplit en deux mois). */
+export const ARRIVEES_PAR_MOIS = 5;
+/** Population au départ : le camp (Maisons I) loge 10 habitants. */
+export const POPULATION_DEPART = 10;
 export const BOIS_CITADELLE = 2;
 /** Ressources qui ont un stock (pas l'or ni la population). */
 export const RESSOURCES: Stock[] = ["nourriture", "bois", "argile", "pierre", "fer"];

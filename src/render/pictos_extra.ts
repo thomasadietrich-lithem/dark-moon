@@ -119,6 +119,25 @@ const BATIMENTS: Record<string, Shape> = {
     }
   },
   // prospection (Thomas, 2026-12-16) : une loupe
+  // longue-vue de l'éclaireur (C137, 2026-12-18) : trois tubes qui s'emboîtent, en diagonale
+  longuevue: (g) => {
+    g.save();
+    g.rotate(-Math.PI / 4);
+    const tubes: [number, number, number][] = [[-0.85, -0.35, 0.16], [-0.38, 0.2, 0.22], [0.17, 0.85, 0.3]];
+    for (const [x0, x1, h] of tubes) {
+      g.beginPath();
+      g.rect(x0, -h, x1 - x0, 2 * h);
+      g.fillStyle = blanc(0.45);
+      g.fill();
+      g.strokeStyle = trait();
+      g.lineWidth = 0.26;
+      g.stroke();
+      g.strokeStyle = blanc(1);
+      g.lineWidth = 0.12;
+      g.stroke();
+    }
+    g.restore();
+  },
   loupe: (g) => {
     // manche puis verre cerclé, en blanc pour se lire sur fond sombre
     g.lineCap = "round";
