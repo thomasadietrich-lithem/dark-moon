@@ -165,7 +165,9 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .mis.boutique:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,230,170,.18) 45%,transparent 60%);pointer-events:none}
 .m5 .ruban{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#2a2620;background:linear-gradient(180deg,#f3dc9a,#d9b45a);padding:3px 9px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .m5 .ver{position:absolute;right:12px;bottom:8px;font-size:10px;opacity:.4}
-.m5 .bug{position:absolute;right:12px;bottom:24px;display:flex;align-items:center;gap:5px;font-size:11px;color:#e8dcc4;opacity:.55;text-decoration:none}
+/* C185 : version et « Signaler un bug » centrés sous Paramètres | En savoir plus (Thomas, 2026-12-18 22 h 50) */
+.m5.principal .ver{right:auto;left:604px;transform:translateX(-50%);bottom:9px;white-space:nowrap}
+.m5 .bug{position:absolute;left:604px;transform:translateX(-50%);white-space:nowrap;bottom:25px;display:flex;align-items:center;gap:5px;font-size:11px;color:#e8dcc4;opacity:.55;text-decoration:none}
 .m5 .bug:hover{opacity:.9}
 .m5.jeu .bug{display:none}
 /* nouvelle partie */

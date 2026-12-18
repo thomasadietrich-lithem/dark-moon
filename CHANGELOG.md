@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.121 — 2026-12-18
+- Menu principal : « Signaler un bug » et la version centrés sous Paramètres et En savoir plus (C185).
+
 ## 0.0.120 — 2026-12-18
 - Plus de clignotement de la carte sous les menus Pause et Paramètres (C182, trouvé par le fil performance).
 - Les objectifs ne s'ajoutent plus aux notifications (C183).
