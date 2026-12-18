@@ -153,6 +153,9 @@ const CSS = `
 .m5 .droite .mis{height:52px}
 .m5 .deux{display:flex;gap:8px}.m5 .deux .mis{flex:1}
 .m5 .pied{display:flex;gap:8px;margin-top:2px}
+/* habillage C « encre et liseré or » du menu principal (Thomas, 2026-12-18 17 h 45) */
+.m5.principal .mis:not(.boutique){background:rgba(8,12,30,.55);border:1px solid rgba(255,214,120,.42);box-shadow:none;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.m5.principal .mis:not(.boutique) .num{background:transparent;border-color:rgba(255,214,120,.55);color:#ffd678}
 .m5 .pied .mis{flex:1;padding:6px 8px;justify-content:center;gap:7px;font-size:13.5px;white-space:nowrap;height:42px}
 .m5 .pied .num{width:30px;height:30px}.m5 .pied .num svg{width:18px;height:18px}
 .m5 .mis.boutique{border-color:rgba(226,190,120,.8);background:linear-gradient(100deg,rgba(120,40,34,.85),rgba(84,70,78,.95) 55%);position:relative;overflow:hidden}
@@ -247,18 +250,19 @@ const CSS = `
 .m5 .titrecamp .t2{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.75;margin-top:4px}
 .m5 .camp svg.carte{position:absolute;left:0;top:0}
 .m5 .noeud{cursor:pointer}
-.m5 .noeud circle{fill:#55525f;stroke:rgba(225,210,175,.7);stroke-width:1.5}
-.m5 .noeud.ok circle{fill:#d8c79f;stroke:#8c7a55}
-.m5 .noeud.ok text{fill:#2a2620}
-.m5 .noeud.cours circle{fill:#6a6674;stroke:#ffd678;stroke-width:2.6}
-.m5 .noeud.verr circle{fill:#3e3b48;stroke:rgba(225,210,175,.35)}
+.m5 .noeud circle{fill:#1a2550;stroke:rgba(255,214,120,.6);stroke-width:1.5}
+/* C163 (Thomas, 2026-12-18) : poinçons bleu nuit pour les numéros de mission */
+.m5 .noeud.ok circle{fill:#1a2550;stroke:#c9a65a}
+.m5 .noeud.ok text{fill:#ffd678}
+.m5 .noeud.cours circle{fill:#22306a;stroke:#ffd678;stroke-width:2.6}
+.m5 .noeud.verr circle{fill:#101836;stroke:rgba(225,210,175,.35)}
 .m5 .noeud.sel circle{stroke:#ffd678;stroke-width:3}
 .m5 .noeud text{fill:#f2ecdc;font:15px Georgia;text-anchor:middle;dominant-baseline:central}
 .m5 .chemin{stroke:#e8dcc4;stroke-width:2.4;stroke-dasharray:7 6;fill:none;stroke-linecap:round}
 .m5 .chemin.ferme{stroke:rgba(225,210,175,.38);stroke-dasharray:3 6}
 .m5 .nomz{fill:#f2ecdc;font:12.5px Georgia;text-anchor:middle;paint-order:stroke;stroke:rgba(30,28,36,.75);stroke-width:3.5}
 .m5 .nomz.sombre{opacity:.6}
-.m5 .fiche{position:absolute;right:14px;top:46px;width:236px;padding:0;overflow:hidden;display:flex;flex-direction:column}
+.m5 .fiche{position:absolute;left:590px;top:46px;width:236px;padding:0;overflow:hidden;display:flex;flex-direction:column}
 .m5 .fiche .illu{height:112px;background:#e8dcbe;display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(140,122,85,.6)}
 .m5 .fiche .illu img{height:104px}
 .m5 .fiche .fc{padding:10px 13px 13px;display:flex;flex-direction:column;gap:6px}
@@ -404,6 +408,7 @@ export class Menu {
     this.ecran = e;
     const jeu = e === "pause" || e === "fin" || ((e === "prm" || e === "conf") && this.retourPrm === "pause");
     this.root.classList.toggle("jeu", jeu);
+    this.root.classList.toggle("principal", e === "menu");
     this.root.classList.add("on");
     this.echelle();
     this.sc.innerHTML = this.html(e);

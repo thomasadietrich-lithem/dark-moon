@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.102
+- Menu principal : tuiles à l'encre avec liseré or (habillage C).
+- Campagne : poinçons bleu nuit pour les numéros de mission ; fiche de mission rapprochée de la carte (C163).
+
 ## 0.0.101 (2026-12-18)
 - C162 : volumes en « petits picots » (10 crans), avec −, + et case marche/arrêt qui garde le niveau ; pictos haut-parleur, double croche, cloche.
 
