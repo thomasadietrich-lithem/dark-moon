@@ -78,8 +78,17 @@ const CSS = `
 .evt .pied .conf::before{content:'✒ ';color:#7d1b14}
 .evt .pied .conf:hover{color:#7d1b14;border-color:#7d1b14}
 .evt .bil{position:relative}
-.evt .bil .sceau{position:absolute;right:-12px;top:50%;transform:translateY(-50%) rotate(-8deg);width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10.5px;line-height:1.1;font-style:italic;color:#f4e0c8;background:radial-gradient(circle at 38% 35%,#a5281c,#6e140d 70%);box-shadow:0 2px 4px rgba(40,10,5,.5),inset 0 0 0 3px rgba(255,255,255,.08);padding:8px;box-sizing:border-box;animation:scv .35s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
-@keyframes scv{from{transform:translateY(-50%) rotate(-30deg) scale(1.8);opacity:0}}
+.evt .bil .sceau{position:absolute;pointer-events:none;font-style:italic;white-space:nowrap}
+.evt .bil .sceau.v1{right:18px;top:-11px;font-size:13px;color:#f4ead2;background:#2a1f16;padding:2px 10px 3px;border-radius:2px;animation:mq .25s ease-out}
+.evt .bil.marque1.choisie{box-shadow:0 0 0 2px #2a1f16,0 3px 8px rgba(70,50,30,.5);border-left-color:#2a1f16}
+.evt .bil .sceau.v2{right:-10px;top:-6px;bottom:-6px;width:30px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font-size:12px;color:#f4ead2;background:linear-gradient(90deg,#3a2a1c,#2a1f16);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 8px),0 100%);animation:mq .25s ease-out}
+.evt .bil.marque2.choisie{box-shadow:0 3px 8px rgba(70,50,30,.5)}
+.evt .bil.marque3.choisie{background:#2a1f16;color:#f4ead2;box-shadow:0 3px 8px rgba(40,25,15,.55);border-left-color:#c9a45a}
+.evt .bil.marque3.choisie .sep{background:rgba(244,234,210,.35)}
+.evt .bil.marque3.choisie .cc{color:#f4ead2}
+.evt .bil.marque3.choisie>span:not(.nm):not(.sceau){filter:brightness(1.9) saturate(.8)}
+.evt .bil .sceau.v3{right:18px;bottom:-9px;font-size:12.5px;color:#2a1f16;background:#e9d9b8;padding:1px 9px 2px;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.3);animation:mq .25s ease-out}
+@keyframes mq{from{opacity:0;transform:translateY(4px)}}
 .evt .bil .confin{position:absolute;inset:0 0 0 auto;width:calc(112px + 24px + 58px * 3 + 24px + 62px + 20px);display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,rgba(255,247,227,0),#fff7e3 18%);animation:cfi .2s ease-out}
 .evt .bil .confin button{font:inherit;font-size:19px;color:#f4ead2;background:#2a1f16;border:0;border-radius:3px;padding:8px 22px;cursor:pointer}
 @keyframes cfi{from{opacity:0}}
@@ -236,9 +245,13 @@ export class FenetreEvenement {
         // trois propositions, réglables dans l'atelier : A pied réservé, B sceau sur la tuile, C bouton dans la tuile
         const mode = styleConfirmation();
         if (mode === "B") {
+          // look du repère refait (Thomas, 2026-12-18 10 h 10 : « l'esthétique du sceau de cire n'est pas bonne ») :
+          // trois propositions, réglage dm_sceau (1 onglet à l'encre, 2 signet, 3 tuile encrée)
+          const v = localStorage.getItem("dm_sceau") ?? "1";
+          b.classList.add(`marque${v}`);
           const sc = document.createElement("span");
-          sc.className = "sceau";
-          sc.textContent = tr("Touchez encore pour sceller");
+          sc.className = `sceau v${v}`;
+          sc.textContent = v === "2" ? `${tr("Valider")} ✓` : tr("Touchez encore pour valider");
           b.appendChild(sc);
         } else if (mode === "C") {
           const ci = document.createElement("span");

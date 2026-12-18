@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.75 — 2026-12-18
+- Confirmation B (toucher deux fois) gardée, le sceau de cire est retiré : trois repères proposés (1 onglet à l'encre, 2 signet, 3 tuile encrée), le 1 par défaut.
+
 ## 0.0.74 — 2026-12-18
 - Fiche d'événement : gravure en haut à gauche face au titre et au texte, tuiles de décision plus grandes sur toute la largeur (C97).
 - Confirmation d'un choix sans rien déplacer : trois styles (A bouton à l'encre, B sceau sur la tuile par défaut, C bouton dans la tuile) (C98).
