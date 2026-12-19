@@ -2013,6 +2013,7 @@ function etatObjectifs(): EtatObjectif {
     affaires: jeu.evenementsFaits.length,
     faits: jeu.evenementsFaits,
     depotVivres: jeu.base.depot_nourriture ?? 0,
+    base: { ...jeu.base },
     vivres: Math.floor(jeu.stocks.nourriture),
     bois: Math.floor(jeu.stocks.bois),
     joursHiver: Math.min(90, Math.floor(jeu.joursHiver ?? 0)),

@@ -103,7 +103,18 @@ export function prixBatiment(b: Batiment, n: number): Prix {
   // puis en bois seulement, ce sont des charpentes (Thomas, 2026-12-18) ; le niveau III garde ses briques
   // Maisons (équilibrage 2026-12-18) : le niveau II reste à l'âge I, sinon on bloque à 10 habitants tout l'âge I
   if (b.id === "maisons") return [{ or: 20, bois: 15 }, { or: 20, bois: 15 }, { or: 25, bois: 15 }, { or: 50, argile: 10 }, { or: 90, pierre: 10 }, { or: 140, fer: 5 }][Math.min(5, n)];
-  if (b.id.startsWith("depot_")) return [{ bois: 12 }, { bois: 12 }, { bois: 25 }, { bois: 35, argile: 10 }][Math.min(3, n)];
+  // C203 (Thomas, 2026-12-19 10 h 34) : coûts décalés d'une ressource. Le niveau I reste en bois ; pour stocker davantage
+  // d'une ressource, il faut la suivante (nourriture et bois → briques, briques → pierre, pierre → fer).
+  if (b.id.startsWith("depot_")) {
+    const DEPOTS: Record<string, Prix[]> = {
+      depot_nourriture: [{ bois: 12 }, { bois: 12 }, { bois: 15, argile: 5 }, { bois: 25, pierre: 5 }],
+      depot_bois: [{ bois: 12 }, { bois: 12 }, { bois: 15, argile: 5 }, { bois: 25, pierre: 5 }],
+      depot_argile: [{ bois: 12 }, { bois: 12 }, { bois: 20, pierre: 5 }, { bois: 30, fer: 3 }],
+      depot_pierre: [{ bois: 12 }, { bois: 12 }, { bois: 20, fer: 3 }, { bois: 30, fer: 6 }],
+      depot_fer: [{ bois: 12 }, { bois: 12 }, { bois: 20, pierre: 10 }, { bois: 30, pierre: 15 }],
+    };
+    return (DEPOTS[b.id] ?? DEPOTS.depot_nourriture)[Math.min(3, n)];
+  }
   return prixNiveau(n);
 }
 export function prixNiveau(n: number): Prix {

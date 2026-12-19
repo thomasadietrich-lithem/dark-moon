@@ -380,6 +380,7 @@
  "Objectif « Lancer une première recherche » retiré (Thomas, 2026-12-19 10 h 26) : l'objectif 5 est « Atteindre l'Âge II ».",
  "Thomas, 2026-12-19 10 h 29 : « bloque les recherches militaires et l'Âge III dans le scénario 2 ». Onglet militaire = troupes, armes, lumiere, remparts. Les cases restent visibles mais fermées (cadenas), on ne peut pas les lancer.",
  "Thomas, 2026-12-19 10 h 29 : 5 briques au lieu de 10.",
+ "Thomas, 2026-12-19 10 h 34 : la mission se termine en construisant la Réserve de nourriture II, qui coûte 5 briques (coût réglé par le fil DÉMO). Remplace « Réunir 5 briques ».",
  ".bdc button",
  ".res button",
  ".rad .fi",
