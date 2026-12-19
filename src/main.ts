@@ -707,6 +707,12 @@ function jeuTap(mx: number, my: number): void {
     return map.select(null);
   }
   if (id === null) return map.select(null);
+  // s0x regions_fermees (Thomas, 2026-12-19 16 h) : une contrée fermée ne s'explore ni ne se revendique
+  if (map.fermees.has(id)) {
+    toast(tr("Cette contrée reste fermée pendant cette mission."));
+    son.jouer("action_impossible");
+    return map.select(null);
+  }
   // toucher à nouveau la case choisie, le vide ou une case lointaine : rien n'est sélectionné (Thomas, 2026-12-16)
   if (map.hidden.has(id) && !map.explorable(id) && map.hidden.size < map.fiches.length) {
     // on n'explore que depuis une case déjà explorée : le dire, sinon on croit que l'exploration est cassée (Thomas, 2026-12-17)
@@ -1309,7 +1315,7 @@ function envoyerEclaireur(k: string): void {
   const enRoute = new Set([...jeu.chantiers.filter((c) => c.type === "decouverte").map((c) => c.tuile), ...map.fouilles()]);
   let meilleure: number | null = null, dMin = Infinity;
   for (const f of map.fiches) {
-    if (!f.ressource || !CASES_DE[k].cases.includes(f.ressource) || jeu.batiments.has(f.id) || f.id === map.citadelle) continue;
+    if (!f.ressource || !CASES_DE[k].cases.includes(f.ressource) || jeu.batiments.has(f.id) || f.id === map.citadelle || map.fermees.has(f.id)) continue;
     const d = Math.hypot(f.x - cit.x, f.y - cit.y);
     if (d < dMin) { dMin = d; meilleure = f.id; }
   }
@@ -2830,6 +2836,7 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
   jeu.debutPartie = horloge.jour;
   dernierJour = horloge.jour;
   map.reinitialiser(jeu.mode === "campagne" ? SC.regions_visibles : undefined);
+  map.setFermees(jeu.mode === "campagne" ? (SC as { regions_fermees?: number[] }).regions_fermees : undefined);
   poserCitadelle();
   radial?.fermer();
   objectif?.reinitialiser();

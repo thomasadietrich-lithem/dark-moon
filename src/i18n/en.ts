@@ -1033,4 +1033,6 @@ export const EN: Record<string, string> = {
   "Remplir le grenier : 35 de nourriture": "Fill the granary: 35 food",
   "Remplir le grenier : 40 de nourriture": "Fill the granary: 40 food",
   "Préparer l'hiver : 40 de nourriture et 25 de bois": "Prepare for winter: 40 food and 25 wood",
+  "Une seconde vallée, plus au sud, et un hiver pour la tenir. Le grenier y sera bientôt vide.": "A second valley, further south, and one winter to hold it. The granary there will soon be empty.",
+  "Cette contrée reste fermée pendant cette mission.": "This land stays closed during this mission.",
 };

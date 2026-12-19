@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 42,
+ "revision": 44,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -659,10 +659,11 @@ export const S02: Scenario = {
  ],
  "regions_visibles": [
   27,
+  38,
   39,
   46
  ],
- "regions_visibles_note": "Thomas, 2026-12-18 23 h 17 : régions 27 (citadelle), 39 et 46.",
+ "regions_visibles_note": "Thomas, 2026-12-19 16 h 00 : la 38 (devenue pré) est visible au départ ; la 2 reste cachée. Argilière déplacée en 25 (la 7 devient friche) pour que l'éclaireur voyage.",
  "pictos_texte": {
   "regle": "Dans un texte de jeu, un code /lettre devient le picto couleur de la ressource (Thomas, 2026-12-18). Pictos : assets/pictos_couleur_v1.",
   "codes": {
@@ -704,5 +705,16 @@ export const S02: Scenario = {
  "note_fin": "VALIDÉ par Thomas le 2026-12-19 à 12 h 22 (règle « fin de mission en accroche », STANDARD_ECRITURE.md).",
  "fin_texte": "Sous le grenier rebâti, les maçons ont levé une dalle marquée du sceau d'Aymeric. Dessous, il y avait des os, et des traces de pas qui en sortent vers la lande.",
  "fin_gravure": "g_fin_m2",
- "fin_gravure_note": "Gravure affichée avec le texte de fin (la dalle au sceau d'Aymeric, les os). À faire. Thomas, 2026-12-19 14 h 54 : « M2 1 OK, 2 OK, 3 OK » (analyse, pour hisser la mission 2 vers 5)."
+ "fin_gravure_note": "Gravure affichée avec le texte de fin (la dalle au sceau d'Aymeric, les os). À faire. Thomas, 2026-12-19 14 h 54 : « M2 1 OK, 2 OK, 3 OK » (analyse, pour hisser la mission 2 vers 5).",
+ "regions_fermees": [
+  9,
+  16,
+  20,
+  28,
+  35,
+  36,
+  43
+ ],
+ "regions_fermees_note": "Zones fermées posées par Thomas dans l'atelier (inaccessibles dans la mission : ni exploration ni revendication, trop lointaines).",
+ "tuile": "Une seconde vallée, plus au sud, et un hiver pour la tenir. Le grenier y sera bientôt vide."
 };
