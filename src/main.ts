@@ -115,6 +115,19 @@ const astuces = new Astuces([
     quand: () => jeu.famine(),
     delai: 4,
   },
+  // alerte des gens dehors (fil événements, Thomas 2026-12-19 11 h 24) : sans Peur visible (mission 2), puis avec la Peur
+  {
+    id: "sans_logis",
+    texte: "Des habitants dorment dehors, sans abri contre le froid et la pluie. Sans toit, ils ne paient pas l'impôt : bâtissez des Maisons.",
+    quand: () => jeu.stocks.population > jeu.logement() && !dev.actif("peur"),
+    delai: 4,
+  },
+  {
+    id: "sans_logis_peur",
+    texte: "Des habitants dorment dehors, sans abri contre le froid et la pluie. Ils ne paient pas l'impôt, et leur misère fait monter la Peur.",
+    quand: () => jeu.stocks.population > jeu.logement() && dev.actif("peur"),
+    delai: 4,
+  },
   {
     id: "troupe",
     texte: "Postez une escouade sur une case de ressource : elle y récolte peu à peu, et la revendiquer vous coûtera moins d'or.",
@@ -528,7 +541,37 @@ function choixPour(id: number): Choix[] {
  * Appui en mode jeu (et dans la version publique). Case inconnue voisine : on propose d'explorer ; case voisine du
  * territoire : de revendiquer ; case possédée : le menu circulaire. Les cases inconnues lointaines ne réagissent pas.
  */
+/** C219 : une caisse revenue de prospection se pose sur une case connue près de la citadelle, jamais dans l'eau. */
+function poserCaisses(): void {
+  const cit = map.fiches[map.citadelle];
+  if (!cit) return;
+  for (const c of jeu.caisses) {
+    if (Number.isFinite(c.x)) continue;
+    const cases = map.fiches.filter((f) => !map.hidden.has(f.id) && f.biome !== "lac" && f.id !== map.citadelle)
+      .sort((a, b) => Math.hypot(a.x - cit.x, a.y - cit.y) - Math.hypot(b.x - cit.x, b.y - cit.y)).slice(0, 6);
+    for (let essai = 0; essai < 30 && !Number.isFinite(c.x); essai++) {
+      const f = cases.length ? cases[Math.floor(Math.random() * cases.length)] : cit;
+      const a = Math.random() * Math.PI * 2, r = map.largeurCase() * (0.1 + Math.random() * 0.25);
+      const x = f.x + Math.cos(a) * r, y = f.y + Math.sin(a) * r;
+      if (map.regionAt(x, y) === f.id) { c.x = x; c.y = y; }
+    }
+    if (!Number.isFinite(c.x)) { c.x = cit.x + map.largeurCase() * 0.3; c.y = cit.y; }
+  }
+}
+
 function jeuTap(mx: number, my: number): void {
+  // C219 : toucher une caisse de prospection la ramasse ; le gain monte au-dessus d'elle
+  for (let i = 0; i < jeu.caisses.length; i++) {
+    const c = jeu.caisses[i];
+    if (Number.isFinite(c.x) && Math.hypot(mx - c.x, my - c.y) < Math.max(16 / cam.k, map.largeurCase() * 0.12)) {
+      const r = jeu.ramasser(i);
+      if (r) {
+        map.gains.push({ picto: PICTO_STOCK[r.stock], quantite: r.gain, t0: performance.now() / 1000, x: c.x, y: c.y });
+        son.jouer("case_exploree");
+      }
+      return;
+    }
+  }
   // losange de l'événement critique au-dessus de la citadelle : le toucher ouvre l'événement
   if (jeu.alerteEvt) {
     const [ax, ay] = cam.toMap(...posAlerte());
@@ -855,6 +898,8 @@ function draw(): void {
       return { ressource: PICTO_STOCK[x.stock], t0: x.debut * 7, cibles };
     });
     for (const r of jeu.retours.splice(0)) map.gains.push({ picto: PICTO_STOCK[r.stock], quantite: r.gain, t0: t });
+    poserCaisses();
+    map.caisses = jeu.caisses;
     // dernière place de chaque escouade hors combat : la mêlée part de là (Thomas, 2026-12-17 : pas de saut au contact)
     for (const e of jeu.escouades) if (!(e.vers === undefined && jeu.bataille.combatSur(e.tuile)) && pos.get(e.id)) derniereA.set(e.id, [pos.get(e.id)!.x, pos.get(e.id)!.y]);
     map.troupes = jeu.escouades
@@ -1169,7 +1214,7 @@ function etatEco(): EtatEco {
   if (conso.nourriture) chaqueMois.nourriture.push({ poste: "Repas des habitants", v: conso.nourriture });
   chaqueMois.bois.push({ poste: "Feux de la citadelle", v: BOIS_CITADELLE });
   if (conso.bois > BOIS_CITADELLE) chaqueMois.bois.push({ poste: "Feux des maisons", v: conso.bois - BOIS_CITADELLE });
-  return { stocks: jeu.stocks, logement: jeu.logement(), capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: conso, batiments, moisActuel: moisDu(horloge.jour), chaqueMois, depenses: jeu.depensesAn() };
+  return { stocks: jeu.stocks, logement: jeu.logement(), sources: jeu.sources(), capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: conso, batiments, moisActuel: moisDu(horloge.jour), chaqueMois, depenses: jeu.depensesAn() };
 }
 
 /** La citadelle est posée dès le début de la partie (niveau 1, elle rapporte de l'or). */
@@ -1588,10 +1633,16 @@ function alerterEvenement(id: string, sur: string): void {
   const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id);
   journal.ajouter("alerte", e ? tr(e.t) : tr("Événement"), tr("Touchez le losange rouge au-dessus de la citadelle."));
 }
+/** C222 (Thomas, 2026-12-19 11 h 23) : l'événement est touché, la notification qui disait de le toucher s'en va. */
+function retirerNotifAlerte(id: string): void {
+  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id);
+  journal.retirer(e ? tr(e.t) : tr("Événement"), tr("Touchez le losange rouge au-dessus de la citadelle."));
+}
 function ouvrirAlerte(): void {
   const a = jeu.alerteEvt;
   if (!a) return;
   jeu.alerteEvt = null;
+  retirerNotifAlerte(a.id);
   lancerEvenement(a.id, a.sur, a);
 }
 function majAlerte(): void {

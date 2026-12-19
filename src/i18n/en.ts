@@ -952,4 +952,13 @@ export const EN: Record<string, string> = {
   "Sans-abri": "Homeless",
   "Or et population": "Gold and population",
   "auj.": "now",
+  "Impôt des habitants logés": "Tax from housed residents",
+  "Loyers des Maisons": "House rents",
+  "Tribut des terres": "Land tribute",
+  "Tribut des bâtiments": "Building tribute",
+  "Nouveaux venus (place libre dans les Maisons)": "Newcomers (free room in the Houses)",
+  "Sources de revenus": "Sources of income",
+  "Revenus de la citadelle": "Citadel income",
+  "Des habitants dorment dehors, sans abri contre le froid et la pluie. Sans toit, ils ne paient pas l'impôt : bâtissez des Maisons.": "Some people are sleeping outside, with no shelter from the cold and rain. Without a roof, they pay no taxes: build Houses.",
+  "Des habitants dorment dehors, sans abri contre le froid et la pluie. Ils ne paient pas l'impôt, et leur misère fait monter la Peur.": "Some people are sleeping outside, with no shelter from the cold and rain. They pay no taxes, and their misery makes Fear rise.",
 };

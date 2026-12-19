@@ -408,5 +408,9 @@
  "M{0} A{1} {2} 0 {3} 1 {4} L{5} A{6} {7} 0 {8} 0 {9} Z",
  "roue deux arc",
  "<svg width=\"{0}\" height=\"{1}\" viewBox=\"0 0 {2} {3}\"><path d=\"{4}\" fill=\"rgba(18,14,30,.42)\" stroke=\"rgba(255,214,120,.55)\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></svg>",
- "<b>{0}</b><span><i style=\"background:#f2c14e\"></i>{1}</span><span><i style=\"background:#8fc7e8\"></i>{2}</span>"
+ "<b>{0}</b><span><i style=\"background:#f2c14e\"></i>{1}</span><span><i style=\"background:#8fc7e8\"></i>{2}</span>",
+ "dep src",
+ "<tr><td><i style=\"background:{0}\"></i>{1}</td><td class=\"pl\">+{2} / {3}</td></tr>",
+ "<tr><td colspan=\"2\">{0}</td></tr>",
+ "Thomas, 2026-12-19 11 h 24 : texte de l'alerte bleue des gens dehors en mission 2 (pas de Peur visible)."
 ]

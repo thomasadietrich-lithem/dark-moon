@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 25,
+ "revision": 26,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -546,5 +546,12 @@ export const S02: Scenario = {
   "id": "depot_nourriture",
   "niveau": 2
  },
- "note_widgets": "Thomas, 2026-12-19 10 h 47 : à l'objectif 1, le Stockage doit clignoter. Cible « stockage » = la citadelle, puis le bouton Stockage (caisse) de la roue, puis la Réserve de nourriture dans le 2e cercle."
+ "note_widgets": "Thomas, 2026-12-19 10 h 47 : à l'objectif 1, le Stockage doit clignoter. Cible « stockage » = la citadelle, puis le bouton Stockage (caisse) de la roue, puis la Réserve de nourriture dans le 2e cercle.",
+ "alertes": {
+  "sans_logis": {
+   "titre": "Sans-abri",
+   "texte": "Des habitants dorment dehors, sans abri contre le froid et la pluie. Sans toit, ils ne paient pas l'impôt : bâtissez des Maisons.",
+   "note": "Thomas, 2026-12-19 11 h 24 : texte de l'alerte bleue des gens dehors en mission 2 (pas de Peur visible)."
+  }
+ }
 };

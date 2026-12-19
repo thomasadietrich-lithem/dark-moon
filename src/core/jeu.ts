@@ -5,7 +5,7 @@
  */
 import { Bataille } from "./combat";
 import { Rng } from "./rng";
-import { ARRIVEES_PAR_MOIS, POPULATION_DEPART, LOGEMENT_BASE, LOGEMENT_PAR_MAISON, DEPART_CAMPAGNE, DEPART_LIBRE, TRIBUT_BATIMENT, TRIBUT_CASE, TROUVAILLE, IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
+import { BATIMENT_RESSOURCE, ARRIVEES_PAR_MOIS, POPULATION_DEPART, LOGEMENT_BASE, LOGEMENT_PAR_MAISON, DEPART_CAMPAGNE, DEPART_LIBRE, TRIBUT_BATIMENT, TRIBUT_CASE, TROUVAILLE, IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
 
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
 export interface Mois { stock: number; prod: number; conso: number; manque: number }
@@ -215,6 +215,33 @@ export class Jeu {
     // tribut des terres (fiche rythme, Thomas 2026-12-18)
     p.or += TRIBUT_CASE * (this.casesPossedees ?? 0) + TRIBUT_BATIMENT * (this.casesBaties ?? 0);
     return p;
+  }
+
+  /** C218 (Thomas, 2026-12-19 11 h 20) : d'où viennent l'or et les habitants chaque mois, poste par poste. */
+  sources(): { or: { poste: string; v: number }[]; population: { poste: string; v: number }[] } {
+    const loges = Math.min(this.stocks.population, this.logement());
+    const or = [
+      { poste: "Impôt des habitants logés", v: Math.floor((loges / 5) * IMPOTS[this.impot].or) },
+      { poste: "Loyers des Maisons", v: OR_PAR_MAISON * this.base.maisons },
+      { poste: "Tribut des terres", v: TRIBUT_CASE * (this.casesPossedees ?? 0) },
+      { poste: "Tribut des bâtiments", v: TRIBUT_BATIMENT * (this.casesBaties ?? 0) },
+    ];
+    // bâtiments qui rapportent de l'or ou des habitants (même calcul que production())
+    const hiver = [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
+    const parBat = new Map<string, { k: "or" | "population"; v: number }>();
+    for (const [tuile, bt] of this.batiments) {
+      if ((bt.produit !== "or" && bt.produit !== "population") || bt.niveau <= 0 || (hiver && !this.sansHiver && bt.id === "champs") || this.enPause(tuile)) continue;
+      const v = Math.round(productionNiveau(bt, bt.niveau) * ((this.bataille.corruption[tuile] ?? 0) >= 50 ? 0.5 : 1));
+      const x = parBat.get(bt.id) ?? { k: bt.produit, v: 0 };
+      x.v += v;
+      parBat.set(bt.id, x);
+    }
+    const nomBat = (id: string) => id === "citadelle" ? "Revenus de la citadelle" : Object.values(BATIMENT_RESSOURCE).find((b) => b.id === id)?.nom ?? id;
+    for (const [id, x] of parBat) if (x.k === "or") or.push({ poste: nomBat(id), v: x.v });
+    const arrivees = Math.max(0, Math.min(ARRIVEES_PAR_MOIS, this.logement() - this.stocks.population));
+    const population = [{ poste: "Nouveaux venus (place libre dans les Maisons)", v: arrivees }];
+    for (const [id, x] of parBat) if (x.k === "population") population.push({ poste: nomBat(id), v: x.v });
+    return { or: or.filter((x) => x.v > 0), population: population.filter((x) => x.v > 0) };
   }
 
   /** Habitants que la citadelle peut loger : 20 au départ, plus 30 par niveau de Maisons. */
@@ -448,16 +475,25 @@ export class Jeu {
 
   /** Expéditions de prospection en cours : la ressource rapportée à leur retour. */
   expeditions: { stock: Stock; gain: number; debut: number; fin: number }[] = [];
+  /** C219 (Thomas, 2026-12-19 11 h 20) : caisses rapportées par la prospection, posées sur la carte, à ramasser. */
+  caisses: { stock: Stock; gain: number; x: number; y: number }[] = [];
   /** Retours d'expédition depuis la dernière lecture (pour l'affichage). */
   retours: { stock: Stock; gain: number }[] = [];
 
+  /** Ramasse une caisse : ce qu'elle contient entre au stock (dans la limite de la place). */
+  ramasser(i: number): { stock: Stock; gain: number } | null {
+    const c = this.caisses[i];
+    if (!c) return null;
+    this.caisses.splice(i, 1);
+    const avant = this.stocks[c.stock];
+    this.stocks[c.stock] = Math.min(this.capacite(c.stock), avant + c.gain);
+    return { stock: c.stock, gain: Math.round(this.stocks[c.stock] - avant) };
+  }
+
   /** Fait avancer la partie au jour donné ; rend les chantiers terminés. Chaque mois : production et impôt. */
   avance(jour: number): Chantier[] {
-    for (const x of this.expeditions.filter((x) => jour >= x.fin)) {
-      const avant = this.stocks[x.stock];
-      this.stocks[x.stock] = Math.min(this.capacite(x.stock), avant + x.gain);
-      this.retours.push({ stock: x.stock, gain: Math.round(this.stocks[x.stock] - avant) });
-    }
+    // la prospection ne remplit plus le stock d'elle-même : elle laisse une caisse sur la carte (C219)
+    for (const x of this.expeditions.filter((x) => jour >= x.fin)) this.caisses.push({ stock: x.stock, gain: x.gain, x: NaN, y: NaN });
     this.expeditions = this.expeditions.filter((x) => jour < x.fin);
     const finis = this.chantiers.filter((c) => jour >= c.debut + c.duree);
     this.chantiers = this.chantiers.filter((c) => jour < c.debut + c.duree);

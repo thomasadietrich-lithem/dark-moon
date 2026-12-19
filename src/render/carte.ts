@@ -105,7 +105,9 @@ export class AnimatedMap {
   private trous = new Map<number, { x: number; y: number; a: number }>();
   private calqueTrous: HTMLCanvasElement | null = null;
   private dernierTrou = 0;
-  gains: { picto: string; quantite: number; t0: number }[] = [];
+  gains: { picto: string; quantite: number; t0: number; x?: number; y?: number }[] = [];
+  /** Caisses de prospection à ramasser (C219), en coordonnées de carte. */
+  caisses: { stock: string; x: number; y: number }[] = [];
   /** Cases dont le bâtiment est peint sur la carte : leur picto n'est plus dessiné. */
   tuilesPeintes = new Set<number>();
   /** Bandes ennemies et mêlées : dessinées par le jeu (coordonnées de carte), avant les escouades. */
@@ -1701,9 +1703,30 @@ export class AnimatedMap {
       }
       g.restore();
     }
+    // C219 : caisses de prospection, qui se balancent et luisent jusqu'à ce qu'on les touche
+    for (const C of this.caisses) {
+      if (!Number.isFinite(C.x)) continue;
+      const T = Math.max(12 * px, this.largeurCase() * 0.075);
+      const b = Math.sin(t * 3 + C.x) * 2 * px;
+      g.save();
+      const lu = g.createRadialGradient(C.x, C.y + b, 0, C.x, C.y + b, T * 1.9);
+      lu.addColorStop(0, `rgba(255,214,120,${0.35 + 0.15 * Math.sin(t * 4)})`);
+      lu.addColorStop(1, "rgba(255,214,120,0)");
+      g.fillStyle = lu;
+      g.beginPath();
+      g.arc(C.x, C.y + b, T * 1.9, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "rgba(10,8,16,.35)";
+      g.beginPath();
+      g.ellipse(C.x, C.y + T * 0.9, T * 0.85, T * 0.3, 0, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+      picto(g, "caisse", C.x, C.y + b, T, 1, "couleur");
+      picto(g, C.stock, C.x + T * 0.75, C.y + b - T * 0.75, T * 0.5, 1, "couleur");
+    }
     this.gains = this.gains.filter((G) => t - G.t0 < 2.6);
     for (const G of this.gains) {
-      const f = this.fiches[this.citadelle];
+      const f = G.x !== undefined && G.y !== undefined ? { x: G.x, y: G.y + 28 * px } : this.fiches[this.citadelle];
       const age = t - G.t0;
       const a = Math.min(1, age * 4, (2.6 - age) * 2);
       const y = f.y - 40 * px - age * 22 * px;

@@ -1,6 +1,13 @@
 # Journal des versions
 
 ## 0.0.147 — 2026-12-19
+- C218 : Économie, vue d'ensemble : tableau « Sources de revenus » (impôt des logés, loyers des Maisons, revenus de la citadelle, tributs, nouveaux venus).
+- C219 : une prospection terminée laisse une caisse sur la carte, près de la citadelle ; on la touche pour ramasser, le « +X » monte au-dessus de la caisse.
+- C221 : « Touchez encore pour valider » plus long et en plus gros.
+- C222 : la notification « Touchez le losange rouge » disparaît quand on ouvre l'événement.
+- s02 rév. 26 : alerte « Sans-abri » quand des habitants dorment dehors (version avec la Peur dès qu'elle est visible).
+
+## 0.0.147 — 2026-12-19
 
 - Croissance de la population ralentie (Thomas, 10 h 21) : 2 arrivées par mois au lieu de 5, jusqu'à la place libre des Maisons ; une exploration chanceuse ramène 3 habitants au lieu de 5. Projection dans la fiche d'équilibrage.
 

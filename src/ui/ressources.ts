@@ -31,6 +31,8 @@ export interface EtatEco {
   consommation: Record<Stock, number>;
   /** Habitants que les Maisons logent (C214 : au-delà, la population passe en orange puis en rouge). */
   logement?: number;
+  /** C218 : sources d'or et d'habitants, chaque mois. */
+  sources?: { or: { poste: string; v: number }[]; population: { poste: string; v: number }[] };
   /** Bâtiments qui produisent chaque ressource : nom et nombre par niveau (index 1 à 5). */
   batiments: Record<Stock, { nom: string; niveaux: number[] }[]>;
   /** Mois en cours (0 = janvier), pour nommer les mois du graphique. */
@@ -144,6 +146,9 @@ export class BarreRessources {
       .eco .carte.alerte{border-color:rgba(255,90,70,.7);background:rgba(255,90,70,.12)}
       .eco .gr{flex:1;min-height:180px;position:relative;overflow:hidden}
       .eco .gr canvas{position:absolute;left:0;top:0;cursor:crosshair}
+      .eco table.src{width:100%;margin:0 0 10px}
+      .eco table.src td:not(:first-child){color:#8fd06a}
+      .eco table.src td i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
       .eco .duo{margin:0 0 10px;padding:8px 8px 4px;border:1px solid rgba(242,236,220,.14);border-radius:8px;background:rgba(0,0,0,.14)}
       .eco .duo .leg{display:flex;gap:16px;align-items:center;font-size:13px;margin-bottom:4px}
       .eco .duo .leg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
@@ -422,6 +427,16 @@ export class BarreRessources {
     lg.innerHTML = `<b>${tr("Or et population")}</b><span><i style="background:#f2c14e"></i>${tr("Or")}</span><span><i style="background:#8fc7e8"></i>${tr("Population")}</span>`;
     duo.appendChild(lg);
     this.corps.appendChild(duo);
+    if (e.sources) {
+      const src = document.createElement("table");
+      src.className = "dep src";
+      const ligne = (k: "or" | "population", x: { poste: string; v: number }) =>
+        `<tr><td><i style="background:${k === "or" ? "#f2c14e" : "#8fc7e8"}"></i>${tr(x.poste)}</td><td class="pl">+${fmt(x.v)} / ${tr("mois")}</td></tr>`;
+      const lignes = [...e.sources.or.map((x) => ligne("or", x)), ...e.sources.population.map((x) => ligne("population", x))];
+      src.innerHTML = `<tr><th>${tr("Sources de revenus")}</th><th>${tr("Chaque mois")}</th></tr>` +
+        (lignes.length ? lignes.join("") : `<tr><td colspan="2">${tr("Rien pour l'instant")}</td></tr>`);
+      this.corps.appendChild(src);
+    }
     requestAnimationFrame(() => {
       if (!duo.isConnected) return;
       const or = [...e.historique.map((h) => h.or.stock), e.stocks.or];

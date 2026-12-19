@@ -89,7 +89,7 @@ const CSS = `
 .evt .bil.marque3.choisie .sep{background:rgba(244,234,210,.35)}
 .evt .bil.marque3.choisie .cc{color:#f4ead2}
 .evt .bil.marque3.choisie>span:not(.nm):not(.sceau){filter:brightness(1.9) saturate(.8)}
-.evt .bil .sceau.v3{right:18px;bottom:-9px;font-size:12.5px;color:#2a1f16;background:#e9d9b8;padding:1px 9px 2px;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.3);animation:mq .25s ease-out}
+.evt .bil .sceau.v3{right:14px;bottom:-12px;font-size:15px;color:#2a1f16;background:#e9d9b8;padding:3px 26px 4px;min-width:42%;text-align:center;box-sizing:border-box;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.3);animation:mq .25s ease-out}
 @keyframes mq{from{opacity:0;transform:translateY(4px)}}
 .evt .bil .confin{position:absolute;inset:0 0 0 auto;width:calc(112px + 24px + 58px * 3 + 24px + 62px + 20px);display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,rgba(255,247,227,0),#fff7e3 18%);animation:cfi .2s ease-out}
 .evt .bil .confin button{font:inherit;font-size:19px;color:#f4ead2;background:#2a1f16;border:0;border-radius:3px;padding:8px 22px;cursor:pointer}
