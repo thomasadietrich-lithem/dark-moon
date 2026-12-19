@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.152 — 2026-12-19
+- Mission 2 (s02 rév. 27) : départ début juin (jour 150) au lieu d'avril ; solstice d'hiver au mois 7 (toujours en décembre). Vérifié : calendrier, hiver et échec de « Rentrer 30 de nourriture » se lisent sur la date du calendrier, pas en mois depuis le départ.
+
 ## 0.0.151 — 2026-12-19
 - C230 : le ruban de construction affiche d'un coup tout ce qui manque, en pictos sur une ligne (« Manque [bois] 9 [briques] 5 »). Vérifié : dans le Stockage, la Réserve de nourriture continue de gigoter quand le deuxième cercle et son ruban sont ouverts.
 

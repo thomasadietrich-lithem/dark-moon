@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 26,
+ "revision": 27,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -23,9 +23,10 @@ export const S02: Scenario = {
  ],
  "saisons": {
   "mode": "normal",
-  "debut": "début avril",
-  "debut_jour": 90,
-  "note": "Début avril (Thomas, 2026-12-19 9 h 54 : « dès le mois d'avril ou de mars »). Mois 1 = avril ; l'hiver tombe au mois 9 (décembre)."
+  "debut": "début juin",
+  "debut_jour": 150,
+  "note": "Début juin (Thomas, 2026-12-19 11 h 38 : « 2 mois plus tard », après un début en avril). Mois 1 = juin ; l'hiver tombe au mois 7 (décembre).",
+  "note_debut": "Thomas, 2026-12-19 11 h 38 : commencer 2 mois plus tard, début juin (jour 150). Le solstice d'hiver (décembre) passe au mois 7."
  },
  "themes": [
   "clim",
@@ -86,7 +87,7 @@ export const S02: Scenario = {
   },
   {
    "id": "solstice",
-   "mois": 9
+   "mois": 7
   },
   {
    "id": "briquetier",
