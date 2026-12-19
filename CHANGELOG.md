@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.220 — 19 décembre 2026
+- Plus de pictos de gain au-dessus des soldats au repos (C293).
+- Mission 4 rév. 10 : la tour de Malbuisson est dessinée sur la région 6 ; la fin « possede » (fondations, région 17) se valide enfin.
+- Mission 5 rév. 6 : il faut repousser la horde de la Lune Noire.
+- Garde-fou : un siège de la citadelle et une bande tuée par la garnison comptent comme combat ; un passage d'âge compte comme construction.
+
 ## 0.0.219 — 19 décembre 2026
 - Mission 3 rév. 21 : la mission se gagne en détruisant la horde de la lune de sang (nouvelle mesure attaque_detruite).
 - Garde-fou des essais (C302) : chaque objectif relève les combats, constructions, explorations, choix et marches entre son début et sa fin ; darkmoon.controleActions() liste ceux qui se valident sans l'action attendue.

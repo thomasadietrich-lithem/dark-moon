@@ -1168,4 +1168,5 @@ export const EN: Record<string, string> = {
   "Une lune de sang approche : elle est marquée en rouge sur le calendrier. Cette nuit-là, les morts attaquent la citadelle et la Peur monte. Préparez vos défenses avant.": "A blood moon is coming: it is marked in red on the calendar. That night, the dead attack the citadel and Fear rises. Prepare your defences before then.",
   "Si la Peur atteint 100, c'est le Chaos : la citadelle prend feu et la partie est perdue. Surveillez la jauge du crâne, en haut de l'écran. Avant la Lune Noire, nourrissez, logez et rassurez vos gens.": "If Fear reaches 100, it is Chaos: the citadel burns and the game is lost. Watch the skull gauge at the top of the screen. Before the Black Moon, feed, house and reassure your people.",
   "Repousser la horde de la lune de sang": "Drive back the blood moon horde",
+  "Repousser la horde de la Lune Noire": "Drive back the Black Moon horde",
 };

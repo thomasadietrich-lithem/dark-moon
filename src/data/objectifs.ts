@@ -156,6 +156,8 @@ export function chargerObjectifs(sc: Scenario): void {
     : fm?.type === "objectif" && fm.id && MESURES[fm.id] ? MESURES[fm.id]
     // s05 rév. 1 : { type: "lune", rang } = tenir jusqu'au matin de la lune de sang n° rang, citadelle debout
     // s03 rév. 21 (Thomas, 2026-12-19 18 h 21) : { type: "attaque_detruite", attaque } = la bande de cette attaque écrite est détruite
+    // s04 rév. 7 : { type: "possede", region } = la région est à vous
+    : fm?.type === "possede" && (fm as { region?: number }).region !== undefined ? { but: 1, mesure: (e: EtatObjectif) => (e.possede?.((fm as unknown as { region: number }).region) ? 1 : 0) }
     : fm?.type === "attaque_detruite" ? { but: 1, mesure: (e: EtatObjectif) => ((e.attaquesDetruites ?? []).includes((fm as { attaque?: string }).attaque ?? "") ? 1 : 0) }
     : fm?.type === "lune" ? { but: 1, mesure: (e: EtatObjectif) => ((e.lunesSangPassees ?? 0) >= ((fm as { rang?: number }).rang ?? 1) ? 1 : 0) }
     : undefined;

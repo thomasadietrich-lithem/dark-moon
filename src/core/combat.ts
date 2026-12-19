@@ -471,12 +471,16 @@ export class Bataille {
    * d'elles toutes les 0,5 jour. `degatsJour` grandit avec les Maisons. Rend les bandes tuées.
    */
   private tirCitadelle = 0;
+  private siegeEnCours = false;
   siege(jour: number, citadelle: number, degatsJour: number): Bande[] {
     const A = this.bandes.filter((b) => b.tuile === citadelle && b.vers === undefined);
     if (!A.length || this.combatSur(citadelle)) {
       this.tirCitadelle = 0;
+      this.siegeEnCours = false;
       return [];
     }
+    // C302 : un siège de la citadelle compte comme un combat pour le garde-fou des essais (fil ÉVÉNEMENTS, 18 h 32)
+    if (!this.siegeEnCours) { this.siegeEnCours = true; this.combatsOuverts++; }
     this.tirCitadelle += this.pasJours;
     while (this.tirCitadelle >= 0.5) {
       this.tirCitadelle -= 0.5;
@@ -487,6 +491,7 @@ export class Bataille {
       this.coups.push({ tuile: citadelle, camp: "ennemi", degats: d, six: de === 6, jour, bande: b.id });
     }
     const morts = this.bandes.filter((b) => b.pv <= 0);
+    this.combatsOuverts += morts.length; // C302 : une bande tuée par la garnison compte aussi
     { const n = this.bandes.length;
       this.bandes = this.bandes.filter((b) => b.pv > 0);
       this.bandesDetruites += n - this.bandes.length; }

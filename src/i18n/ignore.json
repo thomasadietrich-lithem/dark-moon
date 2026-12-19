@@ -617,5 +617,6 @@
  "La Lune Noire (objectif final) : deux mois pour se préparer après le dernier objectif.",
  "Thomas, 2026-12-19 18 h 21 : la fin ne se gagne qu'une fois la bande de la lune de sang détruite, quel que soit le temps. Remplace « Passer la première lune de sang sans perdre de case » (se validait sans combat).",
  "{0} : validé sans {1}",
- "final : validé sans {0}"
+ "final : validé sans {0}",
+ "Garde-fou C302 (0.0.219) : « Tenir jusqu'à l'aube » se validait sans combat. Même correctif que la mission 3 (choix de Thomas, 18 h 21)."
 ]

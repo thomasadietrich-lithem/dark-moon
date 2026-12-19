@@ -179,7 +179,8 @@ let actionsDebut: Record<string, Releve> = {};
 let actionsFin: Record<string, Releve> = {};
 function releveActions(): Releve {
   // une escouade formée compte comme une construction (chantier de la citadelle)
-  let construction = jeu.braseros.length + (jeu.prochaineEscouade ?? 0);
+  // le passage d'âge (recherche de la citadelle) compte aussi
+  let construction = jeu.braseros.length + (jeu.prochaineEscouade ?? 0) + jeu.age;
   for (const b of jeu.batiments.values()) construction += b.niveau ?? 1;
   return { combat: jeu.bataille.combatsOuverts, construction, exploration: jeu.explorations, choix: jeu.evenementsFaits.length, deplacement: jeu.marches ?? 0 };
 }
@@ -1101,9 +1102,12 @@ function draw(): void {
       }
     }
     // tour de Malbuisson peinte à sa place (piste C du fil bâtiments, Thomas, 2026-12-18 : « pousse-la dans la campagne »)
-    if (SC.lieu_final) {
-      const idT = map.regionAt(SC.lieu_final.x * 0.8, SC.lieu_final.y * 0.8);
-      centrerGroupe("lieu_malbuisson", SC.lieu_final.x * 0.8, SC.lieu_final.y * 0.8);
+    // M4 (Thomas, 2026-12-19 17 h 53 : « on sait pas où elle est ») : une mission qui demande la tour la montre aussi
+    const rTour = (SC.objectifs.find((o) => o.id === "tour")?.mesure as { region?: number } | undefined)?.region;
+    const lieuTour = SC.lieu_final ?? (rTour !== undefined && map.fiches[rTour] ? { x: map.fiches[rTour].x / 0.8, y: map.fiches[rTour].y / 0.8 } : undefined);
+    if (lieuTour) {
+      const idT = map.regionAt(lieuTour.x * 0.8, lieuTour.y * 0.8);
+      centrerGroupe("lieu_malbuisson", lieuTour.x * 0.8, lieuTour.y * 0.8);
       if (idT !== null && !map.hidden.has(idT)) peintures.push("lieu_malbuisson");
     }
     map.peintures = peintures;
@@ -1812,7 +1816,7 @@ function combats(): void {
       const n = Math.floor(e.recolte);
       e.recolte -= n;
       jeu.stocks[stock] = Math.min(jeu.capacite(stock), jeu.stocks[stock] + n);
-      recoltes.push({ tuile: e.tuile, id: e.id, picto: PICTO_STOCK[stock], n, t: performance.now() / 1000 });
+      // C293 (Thomas, 2026-12-19 17 h 59) : plus de pictos de gain au-dessus des soldats ; on doit sentir ce qu'ils coûtent
     }
   }
   // défaites : citadelle tombée, Peur pleine, plus un habitant (Thomas, 2026-12-16)

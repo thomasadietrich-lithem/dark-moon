@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 9,
+ "revision": 10,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -89,7 +89,8 @@ export const S04: Scenario = {
     "region": 6,
     "note": "NOUVELLE : la région 6 est à vous."
    },
-   "note": "Thomas, 2026-12-19 16 h 00 : mission 4 écrite avec toutes les règles (structure, récit, jeu), départ au nord-est. Thomas, 17 h 53 : « on sait pas où elle est » → flèche + chevron sur la région 6, région 6 visible dès le départ."
+   "note": "Thomas, 2026-12-19 16 h 00 : mission 4 écrite avec toutes les règles (structure, récit, jeu), départ au nord-est. Thomas, 17 h 53 : « on sait pas où elle est » → flèche + chevron sur la région 6, région 6 visible dès le départ.",
+   "action_attendue": "exploration"
   },
   {
    "id": "impot",
@@ -101,7 +102,8 @@ export const S04: Scenario = {
     "but": 1,
     "note": "NOUVELLE : nombre d'impôts exceptionnels levés dans la mission."
    },
-   "note": "Apprend l'impôt : de l'or tout de suite, mais les Aristocrates et la Peur montent."
+   "note": "Apprend l'impôt : de l'or tout de suite, mais les Aristocrates et la Peur montent.",
+   "action_attendue": "choix"
   },
   {
    "id": "age3",
@@ -113,7 +115,8 @@ export const S04: Scenario = {
     "but": 3,
     "note": "Comme age2, au niveau 3 : 50 or et 30 briques. Il faut une Briqueterie sur l'argilière 0 et une Réserve de briques."
    },
-   "note": "Débloque la pierre."
+   "note": "Débloque la pierre.",
+   "action_attendue": "construction"
   },
   {
    "id": "carriere",
@@ -125,7 +128,8 @@ export const S04: Scenario = {
     "id": "carriere",
     "but": 1,
     "note": "NOUVELLE : nombre de bâtiments de ce type sur la carte. La montagne 23 touche la citadelle."
-   }
+   },
+   "action_attendue": "construction"
   },
   {
    "id": "conseil",
@@ -137,7 +141,8 @@ export const S04: Scenario = {
     "seuil": 40,
     "note": "NOUVELLE : validé quand les trois influences sont sous 50 % en même temps."
    },
-   "note": "S'ouvre sur « Le conseil de la tour », où le joueur choisit quelle faction parle (et monte). Trois audiences payantes suivent pour la faire redescendre : le joueur n'attend jamais un tirage. Seuil 50 → 40 et influence de départ relevée. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %)."
+   "note": "S'ouvre sur « Le conseil de la tour », où le joueur choisit quelle faction parle (et monte). Trois audiences payantes suivent pour la faire redescendre : le joueur n'attend jamais un tirage. Seuil 50 → 40 et influence de départ relevée. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %).",
+   "action_attendue": "choix"
   }
  ],
  "objectif_final": "Fouiller les fondations de la vieille enceinte",
@@ -673,5 +678,6 @@ export const S04: Scenario = {
  "fin_gravure": "g_fin_m4",
  "etat": "Brouillon rév. 1, analysé (analyse_campagne.md), à faire tester par le jeu.",
  "defaites_note": "« faction_100 » n'était pas reconnu par le jeu (main.ts : DEF.faction = \"faction\") : la défaite par faction ne se déclenchait jamais (essai 0.0.200 : Clergé à 100 au j690 sans fin de partie).",
+ "objectif_final_action": "exploration",
  "carte_variation": "avalune_4"
 } as unknown as Scenario;

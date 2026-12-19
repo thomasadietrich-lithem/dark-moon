@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 5,
+ "revision": 6,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -116,7 +116,8 @@ export const S05: Scenario = {
     "seuil": 30,
     "note": "NOUVELLE : validé quand la Peur passe sous le seuil (comme factions_sous)."
    },
-   "note": "Notion : ce qui fait baisser la Peur (astuce). Les événements procession et guet arrivent pendant l'objectif. Thomas, 2026-12-19 17 h 33 : mission 5 écrite avec la charte (CHARTE_SCENARIOS.md)."
+   "note": "Notion : ce qui fait baisser la Peur (astuce). Les événements procession et guet arrivent pendant l'objectif. Thomas, 2026-12-19 17 h 33 : mission 5 écrite avec la charte (CHARTE_SCENARIOS.md).",
+   "action_attendue": "choix"
   },
   {
    "id": "pierre30",
@@ -130,7 +131,8 @@ export const S05: Scenario = {
     },
     "note": "Acquis une fois atteint. Il faut une Carrière (montagne 21) et une Réserve de pierre (plafond de base 10)."
    },
-   "note": "Aucune notion nouvelle : la pierre est connue depuis la mission 4."
+   "note": "Aucune notion nouvelle : la pierre est connue depuis la mission 4.",
+   "action_attendue": "construction"
   },
   {
    "id": "age4",
@@ -141,7 +143,8 @@ export const S05: Scenario = {
     "type": "age",
     "but": 4
    },
-   "note": "Notion : le fer (allumé à la fin de l'objectif)."
+   "note": "Notion : le fer (allumé à la fin de l'objectif).",
+   "action_attendue": "construction"
   },
   {
    "id": "mine_fer",
@@ -152,7 +155,8 @@ export const S05: Scenario = {
     "type": "explore_ressource",
     "ressource": "fer"
    },
-   "note": "Seulement par l'éclaireur (champ eclaireur_seul), guidage citadelle → éclaireur → fer → case, comme l'argile en mission 2."
+   "note": "Seulement par l'éclaireur (champ eclaireur_seul), guidage citadelle → éclaireur → fer → case, comme l'argile en mission 2.",
+   "action_attendue": "exploration"
   },
   {
    "id": "mine",
@@ -164,7 +168,8 @@ export const S05: Scenario = {
     "id": "mine",
     "but": 1
    },
-   "note": "Il faut d'abord la recherche Mine (Âge IV) : l'arbre gigote."
+   "note": "Il faut d'abord la recherche Mine (Âge IV) : l'arbre gigote.",
+   "action_attendue": "construction"
   },
   {
    "id": "reprendre",
@@ -175,14 +180,15 @@ export const S05: Scenario = {
     "type": "reprendre",
     "note": "NOUVELLE : validé quand une case perdue ou incendiée pendant l'objectif revient au joueur (main.ts l. 1569, « Incendie éteint : la case vous revient »)."
    },
-   "note": "Notion : case attaquée, incendie, reprise (jamais apprise avant). L'attaque feu_cote met le feu à une case au début de l'objectif."
+   "note": "Notion : case attaquée, incendie, reprise (jamais apprise avant). L'attaque feu_cote met le feu à une case au début de l'objectif.",
+   "action_attendue": "combat"
   }
  ],
- "objectif_final": "Tenir la citadelle jusqu'à l'aube de la Lune Noire",
+ "objectif_final": "Repousser la horde de la Lune Noire",
  "objectif_final_mesure": {
-  "type": "lune",
-  "rang": 2,
-  "note": "Validé au matin de la deuxième lune de sang de l'an 2, citadelle debout."
+  "type": "attaque_detruite",
+  "attaque": "lune_noire",
+  "note": "Garde-fou C302 (0.0.219) : « Tenir jusqu'à l'aube » se validait sans combat. Même correctif que la mission 3 (choix de Thomas, 18 h 21)."
  },
  "evenements_cles": [
   {
@@ -881,5 +887,6 @@ export const S05: Scenario = {
   }
  ],
  "lune_sang_date_note": "Comme en M3 : aucune lune de sang du calendrier dans cette mission ; seules ces deux dates comptent (1re pleine lune après l'objectif + délai). Raison : départ j528, la lune de sang 514 est passée et il n'en reste qu'une en an 2 (j691, 5,4 mois), trop tôt pour 6 objectifs (fil DÉMO, 0.0.213).",
+ "objectif_final_action": "combat",
  "carte_variation": "avalune_5"
 } as unknown as Scenario;
