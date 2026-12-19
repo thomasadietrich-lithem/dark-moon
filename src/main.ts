@@ -407,8 +407,11 @@ function choixExplorer(id: number): Choix {
  * C169 (Thomas, 2026-12-18 22 h 18) : plus on s'éloigne de la citadelle, plus explorer et revendiquer coûtent cher,
  * en restant doux au départ. Anneau 1 (voisines) et 2 : prix de base ; ensuite +40 % par anneau.
  */
+// C229 (Thomas, 2026-12-19 11 h 33) : « un tout petit peu plus vite » : anneau 2 +20 %, puis +55 % par anneau
+// (avant : 1 / 1 / 1,4 / 1,8 ; maintenant : 1 / 1,2 / 1,75 / 2,3)
 function coefDistance(id: number): number {
-  return 1 + 0.4 * Math.max(0, map.anneau(id) - 2);
+  const a = map.anneau(id);
+  return 1 + 0.2 * Math.max(0, a - 1) + 0.35 * Math.max(0, a - 2);
 }
 function prixDecouverte(id: number): typeof PRIX_DECOUVERTE {
   return { ...PRIX_DECOUVERTE, or: Math.round((PRIX_DECOUVERTE.or ?? 0) * coefDistance(id)) };

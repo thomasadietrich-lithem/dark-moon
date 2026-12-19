@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.150 — 2026-12-19
+- C229 : explorer et revendiquer loin de la citadelle coûte un peu plus vite plus cher (×1 / ×1,2 / ×1,75 / ×2,3 selon l'anneau, au lieu de ×1 / ×1 / ×1,4 / ×1,8).
+
 ## 0.0.149 — 2026-12-19
 - C223 : population en deux chiffres : les logés, et une pastille orange ou rouge « +N » pour ceux qui dorment dehors.
 - C225 : l'alerte « Sans-abri » revient de temps en temps (toutes les 90 s de jeu, de plus en plus espacée si on la ferme).
