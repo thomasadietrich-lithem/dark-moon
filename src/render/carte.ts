@@ -28,6 +28,7 @@ declare const __PONTS__: [number, number][];
 /** Routes peintes de la carte (art/batiments/routes_carte.json ÷ 2), en coordonnées 1280 × 720. */
 declare const __ROUTES__: [number, number][][];
 /** Chemins que chaque groupe peint trace jusqu'au réseau (art/batiments/routes_groupes.py), par nom d'image. */
+import { activerVariation, routesGroupeVariation, variationActive } from "./variation";
 declare const __ROUTES_GROUPES__: Record<string, [number, number][][]>;
 /** Masque des houppiers (art/carte/canopee.py), opacité = arbre (C188). */
 declare const __CANOPEE__: string;
@@ -62,6 +63,10 @@ export interface Options { numeros: boolean; pictos: boolean; oiseaux: boolean; 
 
 export class AnimatedMap {
   readonly fiches: Fiche[] = __FICHES__;
+  /** Biomes et ressources de la carte de base, pour revenir en arrière après une variation (fil CARTE). */
+  private fichesBase: Fiche[] = __FICHES__.map((f) => ({ ...f }));
+  private solsBase = new Map<Saison, HTMLImageElement>();
+  private variationVoulue = "";
   hidden = new Set<number>(this.fiches.filter((f) => f.cachee).map((f) => f.id));
   selected: number | null = null;
   /** Statut des cases découvertes (sans statut = explorée ; cachée = non explorée). */
@@ -191,7 +196,8 @@ export class AnimatedMap {
 
   private async init(): Promise<void> {
     const [eau, regions, tex, bruit, glace, ...sols] = await Promise.all([load(__EAU__), load(__REGIONS__), load(__NUAGES_TEX__), load(__NUAGES_BRUIT__), load(__GLACE__), ...SAISONS.map((k) => load(__SOLS__[k]))]);
-    SAISONS.forEach((k, i) => this.sols.set(k, sols[i]));
+    SAISONS.forEach((k, i) => (this.sols.set(k, sols[i]), this.solsBase.set(k, sols[i])));
+    if (this.variationVoulue) await this.chargerSols(this.variationVoulue);
     const c = canvas(MW, MH);
     const g = c.getContext("2d", { willReadFrequently: true })!;
     g.drawImage(regions, 0, 0);
@@ -318,14 +324,14 @@ export class AnimatedMap {
   private routesCle = "";
   private grilleRoutes(): Uint8Array {
     // routes de la carte + chemins des groupes peints (C180 : la piste suit le chemin déjà peint par le bâtiment)
-    const groupes = this.peintures.filter((n) => __ROUTES_GROUPES__[n]?.length);
-    const cle = groupes.join(",");
+    const groupes = this.peintures.filter((n) => routesGroupeVariation(n, __ROUTES_GROUPES__)?.length);
+    const cle = variationActive() + "|" + groupes.join(",");
     if (this.routesGrille && cle === this.routesCle) return this.routesGrille;
     this.routesCle = cle;
     this.pistes.clear();
     const S = 4, GW = Math.ceil(MW / S), GH = Math.ceil(MH / S);
     const R = new Uint8Array(GW * GH);
-    for (const r of [...__ROUTES__, ...groupes.flatMap((n) => __ROUTES_GROUPES__[n])]) {
+    for (const r of [...__ROUTES__, ...groupes.flatMap((n) => routesGroupeVariation(n, __ROUTES_GROUPES__) ?? [])]) {
       for (let i = 1; i < r.length; i++) {
         const [ax, ay] = r[i - 1], [bx, by] = r[i];
         const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 2));
@@ -457,6 +463,29 @@ export class AnimatedMap {
   private pistesCalque: HTMLCanvasElement | null = null;
   /** Masque des houppiers (C188), et ses pixels pour savoir si un point est sous un arbre. */
   private canopee = (() => { const im = new Image(); im.src = __CANOPEE__; return im; })();
+  /**
+   * Variation de la carte pour la mission (fil CARTE, Thomas 2026-12-19) : mêmes régions, routes, fleuves et lacs ;
+   * biomes, ressources, sol des saisons, houppiers et bâtiments des cases repeintes changent. Clé inconnue = carte de base.
+   */
+  choisirVariation(cle: string): void {
+    if (cle === this.variationVoulue && (cle === variationActive() || !cle)) return;
+    const v = activerVariation(cle);
+    this.variationVoulue = v ? cle : "";
+    (v?.fiches ?? this.fichesBase).forEach((f, i) => { this.fiches[i].biome = f.biome; this.fiches[i].ressource = f.ressource; });
+    const im = new Image();
+    im.src = v?.canopee ?? __CANOPEE__;
+    this.canopee = im;
+    this.canopeeLu = null;
+    this.routesGrille = null;
+    if (this.solsBase.size) void this.chargerSols(this.variationVoulue);
+  }
+  private async chargerSols(cle: string): Promise<void> {
+    const v = cle ? activerVariation(cle) : null;
+    if (!v) { for (const [k, im] of this.solsBase) this.sols.set(k, im); return; }
+    const ims = await Promise.all(SAISONS.map((k) => load(v.sols[k])));
+    if (this.variationVoulue !== cle) return;
+    SAISONS.forEach((k, i) => this.sols.set(k, ims[i]));
+  }
   private canopeeLu: Uint8ClampedArray | null = null;
   private get canopeeA(): Uint8ClampedArray | null {
     if (this.canopeeLu || !this.canopee.complete || !this.canopee.naturalWidth) return this.canopeeLu;

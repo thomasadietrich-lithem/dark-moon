@@ -7,6 +7,29 @@ if (process.argv.includes("--tests")) {
 } else {
   const uri = (f, mime) => `data:${mime};base64,${readFileSync(f).toString("base64")}`;
   const studio = uri("art/logo_studio.png", "image/png");
+  const variationsCarte = () => {
+    const cartes = JSON.parse(readFileSync("src/data/cartes.json", "utf8"));
+    const base = JSON.parse(readFileSync("art/export/regions.json", "utf8"));
+    const out = {};
+    for (const [carte, c] of Object.entries(cartes)) {
+      if (carte.startsWith("_")) continue;
+      for (const [num, v] of Object.entries(c.variations)) {
+        const d = `art/export/cartes/${carte}_${num}/`;
+        if (!v.missions.some((m) => existsSync(`src/data/scenarios/s${String(m).padStart(2, "0")}.ts`)) || !existsSync(d + "regions.json")) continue;
+        const fiches = JSON.parse(readFileSync(d + "regions.json", "utf8"));
+        const meta = existsSync(d + "batiments/batiments.json") ? JSON.parse(readFileSync(d + "batiments/batiments.json", "utf8")) : { images: {} };
+        out[`${carte}_${num}`] = {
+          fiches,
+          sols: Object.fromEntries(["printemps", "ete", "automne", "hiver"].map((k) => [k, uri(`${d}carte_sol_${k}.webp`, "image/webp")])),
+          canopee: uri(d + "canopee.png", "image/png"),
+          changees: fiches.filter((f, i) => f.ressource !== base[i].ressource).map((f) => f.id),
+          batiments: { meta: { images: meta.images }, images: Object.fromEntries(Object.keys(meta.images).map((k) => [k, uri(`${d}batiments/${k}.webp`, "image/webp")])) },
+          routesGroupes: existsSync(d + "routes_groupes.json") ? JSON.parse(readFileSync(d + "routes_groupes.json", "utf8")) : {},
+        };
+      }
+    }
+    return out;
+  };
   const result = await build({
     entryPoints: ["src/main.ts"],
     bundle: true,
@@ -35,6 +58,8 @@ if (process.argv.includes("--tests")) {
       __ROUTES__: readFileSync("art/export/routes.json", "utf8"),
       __ROUTES_GROUPES__: readFileSync("art/export/routes_groupes.json", "utf8"),
       __CANOPEE__: JSON.stringify(uri("art/export/canopee.png", "image/png")),
+      // variations de carte (fil CARTE) : seulement celles d'une mission qui existe dans le jeu (src/data/scenarios/s0N.ts)
+      __CARTES__: JSON.stringify(variationsCarte()),
       // menus « Registre du greffier » (choix de Thomas, 2026-12-17) : polices embarquées (OFL, art/polices) et vignette sépia
       // carte des missions de la campagne (refonte des menus, maquettes v5 validées par Thomas le 2026-12-18) : une image
       // par avancement (k missions gagnées), art/menus/carte_camp.py

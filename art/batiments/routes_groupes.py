@@ -17,6 +17,14 @@ if __name__ == "__main__":
     carte = Carte("ete")
     out = {}
     taches = [(r["id"], TYPE[r["ressource"]], N, f"case{r['id']}_{N}") for r in info if r["ressource"] in TYPE and r["id"] != cit for N in (1, 2, 3)]
+    sortie = os.path.join(ICI, "..", "export", "routes_groupes.json")
+    var = os.environ.get("CARTE_VAR", "")
+    if var:
+        # variation d'une carte (fil CARTE) : seulement les cases dont la ressource change
+        base = {r["id"]: r["ressource"] for r in info}
+        vinfo = {r["id"]: r["ressource"] for r in json.load(open(var + "regions.json"))}
+        taches = [(r, TYPE[vinfo[r]], N, f"case{r}_{N}") for r in sorted(vinfo) if vinfo[r] in TYPE and vinfo[r] != base[r] and r != cit for N in (1, 2, 3)]
+        sortie = var + "routes_groupes.json"
     for rid, typ, N, nom in taches:
         carte.ajouts = []
         case = carte.case(rid, 340)
@@ -27,4 +35,4 @@ if __name__ == "__main__":
             continue
         out[nom] = [[[round(x / 2, 1), round(y / 2, 1)] for x, y in r[::2] + [r[-1]]] for r in carte.ajouts]
         print(nom, len(out[nom]), flush=True)
-    json.dump(out, open(os.path.join(ICI, "..", "export", "routes_groupes.json"), "w"))
+    json.dump(out, open(sortie, "w"))

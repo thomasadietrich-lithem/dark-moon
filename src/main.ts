@@ -39,6 +39,7 @@ import { FenetreEvenement } from "./ui/evenement";
 import type { Evenement } from "./data/scenarios/s01";
 import { S01, type ElementCarte, type Scenario } from "./data/scenarios/s01";
 import { scenarioDe, MISSIONS } from "./data/missions";
+import { variationDe } from "./data/cartes";
 import { Devoilement } from "./ui/devoilement";
 import { FINAL, OBJECTIFS, chargerObjectifs, type EtatObjectif } from "./data/objectifs";
 import { WidgetObjectif } from "./ui/objectif";
@@ -1976,6 +1977,8 @@ function insererObjectif(it: { id: string; place: number; base: number }): void 
 /** Règle le jeu sur le scénario de la partie (mission ou partie libre) : objectifs, widgets, dévoilement, calendrier. */
 function appliquerMission(): void {
   SC = scenarioDe(jeu.mode ?? "campagne", jeu.mission ?? 1);
+  // variation de la carte pour cette mission (fil CARTE, Thomas 2026-12-19 : pas de pierre ni de fer en missions 1 et 2)
+  map.choisirVariation(variationDe(jeu.mode ?? "campagne", jeu.mission ?? 1).cle);
   chargerObjectifs(SC);
   for (const it of jeu.objAjoutes ?? []) insererObjectif(it);
   cibles.widgets = SC.widgets ?? {};

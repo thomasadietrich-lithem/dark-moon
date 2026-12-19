@@ -10,6 +10,9 @@ import { poserRegistre } from "./registre";
 import type { Horloge } from "../core/calendrier";
 import { getLang, setLang, tr } from "../i18n/i18n";
 import type { AnimatedMap } from "../render/carte";
+import { CARTES, PARTICULARITE, variationDe } from "../data/cartes";
+import { srcPicto } from "../render/pictos";
+import { vignetteVariation } from "../render/variation";
 
 declare const __VERSION__: string;
 declare const __CAMPAGNE__: string[];
@@ -94,6 +97,17 @@ const I: Record<string, string> = {
 const CAD = '<path d="M-4.5 -0.5h9v7h-9z" fill="#a8a196"/><path d="M-2.8 -0.5v-2.5a2.8 2.8 0 0 1 5.6 0v2.5" fill="none" stroke="#a8a196" stroke-width="1.6"/>';
 
 /** Missions du chapitre I (claude/PRISE_EN_MAIN.md) : nom, phrase, gravure ; position sur la carte des missions. */
+/**
+ * Carte de la mission dans sa fiche (fil CARTE, Thomas 2026-12-19) : vignette, « Carte · Avalune » et trois pictos de
+ * particularités, blancs comme sur la carte, sans couleur ni flèche. Le mot « variation » n'apparaît jamais.
+ */
+function ficheCarte(mission: number, t: (s: string) => string): string {
+  const v = variationDe("campagne", mission);
+  const pts = v.v.particularites.map((k) => PARTICULARITE[k]).filter(Boolean)
+    .map((p) => `<span><img src="${srcPicto(p.picto)}" alt="">${t(p.nom)}</span>`).join("");
+  return `<div class="mcarte"><img class="mm" src="${vignetteVariation(v.cle)}" alt=""><div class="nm"><small>${t("Carte")}</small>${t(CARTES[v.carte].nom)}</div></div><div class="mpts">${pts}</div>`;
+}
+
 const MISSIONS: { nom: string; txt: string; grav: string; x: number; y: number; ny: number }[] = [
   { nom: "Les premières terres", txt: "Un seigneur vous envoie gouverner une citadelle au bord du monde connu. Votre prédécesseur a disparu.", grav: "arrivee", x: 134, y: 290, ny: 324 },
   { nom: "Le premier hiver", txt: "Une seconde vallée, plus au sud, et un hiver pour la tenir. Le grenier y est vide.", grav: "premierhiver", x: 264, y: 296, ny: 330 },
@@ -276,6 +290,10 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .fiche .fc{padding:10px 13px 13px;display:flex;flex-direction:column;gap:6px}
 .m5 .fiche b{font-weight:normal;font-size:18px}
 .m5 .fiche .desc{font-size:12.5px;opacity:.82;line-height:1.35}
+.m5 .mcarte{display:flex;align-items:center;gap:8px;padding:4px 0 5px;border-top:1px solid rgba(225,210,175,.18);border-bottom:1px solid rgba(225,210,175,.18)}
+.m5 .mcarte .mm{width:46px;height:26px;border-radius:3px;border:1px solid rgba(225,210,175,.5);object-fit:cover}
+.m5 .mcarte .nm{font-size:13px;line-height:1.1}.m5 .mcarte .nm small{display:block;font-size:10px;opacity:.6;letter-spacing:.08em;text-transform:uppercase}
+.m5 .mpts{display:flex;gap:9px}.m5 .mpts span{display:flex;align-items:center;gap:3px;font-size:10.5px;opacity:.9}.m5 .mpts img{width:18px;height:18px}
 .m5 .fiche .mres{font-size:11.5px;opacity:.75}
 .m5 .fiche .mres .pas{font-style:italic;opacity:.8}
 .m5 .fiche .mres .et{color:#ffd678;letter-spacing:2px}
@@ -575,7 +593,7 @@ export class Menu {
       const res = n > 0 ? `<span class="et">${"★".repeat(n)}${"☆".repeat(5 - n)}</span>` : `<span class="pas">${t(ouverte ? "pas encore jouée" : "verrouillée")}</span>`;
       return `<div class="titrecamp"><button class="dos" data-a="retour">‹</button><div><div class="t1">${t("La Lune Noire")}</div><div class="t2">${t("Chapitre")} I · ${t("Les Marches de brume")}</div></div></div>
 <div class="camp"><svg class="carte" width="844" height="390" viewBox="0 0 844 390">${svg}</svg></div>
-<div class="fiche panel"><div class="illu"><img src="${gravure(m.grav)}" alt=""></div><div class="fc"><div class="kick">${t("Mission")} ${v + 1}</div><b>${t(m.nom)}</b><div class="desc">${t(m.txt)}</div><div class="mres">${t("Votre meilleur résultat :")} ${res}</div>${ouverte ? `<button class="btn" data-a="mission">${t("Jouer")}</button>` : `<div class="verrou"><svg width="18" height="20" viewBox="-6 -6 12 14">${CAD}</svg><span>${v < ECRITES ? t("Terminez d'abord la mission {n}").replace("{n}", String(v)) : t("Bientôt disponible")}</span></div>`}</div></div>`;
+<div class="fiche panel"><div class="illu"><img src="${gravure(m.grav)}" alt=""></div><div class="fc"><div class="kick">${t("Mission")} ${v + 1}</div><b>${t(m.nom)}</b><div class="desc">${t(m.txt)}</div>${ficheCarte(v + 1, t)}<div class="mres">${t("Votre meilleur résultat :")} ${res}</div>${ouverte ? `<button class="btn" data-a="mission">${t("Jouer")}</button>` : `<div class="verrou"><svg width="18" height="20" viewBox="-6 -6 12 14">${CAD}</svg><span>${v < ECRITES ? t("Terminez d'abord la mission {n}").replace("{n}", String(v)) : t("Bientôt disponible")}</span></div>`}</div></div>`;
     }
     if (e === "savoir") {
       return `<div class="liste panel"><div class="kick" style="text-align:center">${t("En savoir plus")}</div>

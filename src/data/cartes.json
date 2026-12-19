@@ -1,0 +1,32 @@
+{
+ "_note": "Cartes et variations (fil CARTE, Thomas 2026-12-19). Une carte = une île (côtes, fleuves, lacs, régions) ; une variation repeint certaines régions (biome, ressource) sans bouger les routes. Le mot « variation » ne s'affiche jamais dans le jeu. Ids de régions = art/export/regions.json. Variation 0 = la carte de base (art/export), avec pierre et fer.",
+ "avalune": {
+  "nom": "Avalune",
+  "variations": {
+   "1": {
+    "missions": [1],
+    "ressources": "Âge I : bois et nourriture",
+    "particularites": ["bois", "nourriture", "peche"],
+    "retouches": {"30": ["bois", "bois"], "21": ["bois", "bois"], "23": ["bois", "bois"], "32": ["friche", null], "9": ["bois", "bois"], "45": ["bois", "bois"], "15": ["pre", "nourriture"], "38": ["friche", null], "7": ["friche", null], "0": ["pre", "elevage"]}
+   },
+   "2": {
+    "missions": [2],
+    "ressources": "+ argile (briques, Âge II)",
+    "particularites": ["nourriture", "elevage", "argile"],
+    "retouches": {"30": ["pre", "nourriture"], "21": ["pre", "elevage"], "23": ["pre", "nourriture"], "32": ["pre", "nourriture"], "9": ["friche", null], "45": ["pre", "nourriture"]}
+   },
+   "3": {
+    "missions": [3],
+    "ressources": "comme la variation 2 ; départ calme (région 5 : élevage 40, champs 13 et 45)",
+    "particularites": ["friche", "nourriture", "bois"],
+    "retouches": {"30": ["bois", "bois"], "21": ["friche", null], "23": ["pre", "nourriture"], "32": ["friche", null], "9": ["friche", null], "45": ["pre", "nourriture"], "13": ["pre", "nourriture"]}
+   },
+   "0": {
+    "missions": [],
+    "ressources": "carte complète : pierre et fer (missions 4 et 5, partie libre)",
+    "particularites": ["bois", "pierre", "nourriture"],
+    "retouches": {}
+   }
+  }
+ }
+}

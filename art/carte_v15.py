@@ -223,6 +223,17 @@ for i in _pres[: max(2, round(len(_pres) * 0.4))]:
 RETOUCHES = {26: ("pre", "nourriture"),   # 2026-12-17 : « transforme la 27 en champ de blé »
              0: ("argile", "argile"),   # 2026-12-19 (atelier, région 0) : « Transforme la 0 en argilière. »
              7: ("argile", "argile")}   # 2026-12-19 : « et transforme la 7 en argilière aussi. »
+# variations d'une même île (fil CARTE, Thomas 2026-12-19) : VARIATION=avalune:1 repeint les régions listées dans
+# src/data/cartes.json, garde côtes, fleuves, lacs, régions ET routes (tracé figé de art/export/routes_peintes.json),
+# et écrit seulement le sol des saisons et regions.json dans art/export/cartes/avalune_1/.
+import os as _os, json as _json
+VARIATION = _os.environ.get("VARIATION", "")
+if VARIATION:
+    _carte, _num = VARIATION.split(":")
+    for _k, _v in _json.load(open("src/data/cartes.json"))[_carte]["variations"][_num]["retouches"].items():
+        RETOUCHES[int(_k)] = tuple(_v)
+    VAR_DIR = f"art/export/cartes/{_carte}_{_num}/"
+    _os.makedirs(VAR_DIR, exist_ok=True)
 for i, (b_, r_) in RETOUCHES.items():
     rb[i], res[i] = b_, r_
 empty_share = sum(1 for r in res if r is None) / NR
@@ -600,6 +611,14 @@ for i in targets:
     if costs[on_road[k, 0], on_road[k, 1]] > 400:
         continue
     add_path(m.traceback(tuple(on_road[k])))
+if VARIATION:
+    # même tracé que la carte de base : les pistes des bâtiments, les ponts et les routes du jeu restent valables
+    _rp = _json.load(open("art/export/routes_peintes.json"))
+    road_lines = [[tuple(p) for p in l] for l in _rp["routes"]]
+    exit_px = [tuple(p) for p in _rp["sorties"]]
+elif DECOUV == "brouillard" and SAISON == "ete":
+    _json.dump({"routes": [[[round(x, 2), round(y, 2)] for x, y in l] for l in road_lines], "sorties": [[float(x), float(y)] for x, y in exit_px]},
+               open("art/export/routes_peintes.json", "w"))
 rm_ = Image.new("L", (W, H), 0)
 rdw = ImageDraw.Draw(rm_)
 for pts in road_lines:
@@ -1143,6 +1162,15 @@ def finish(a):
 
 
 arr = finish(arr)
+if VARIATION:
+    vig2 = U(np.clip(1 - 0.25 * (nx ** 2 + ny ** 2) ** 1.5, 0.7, 1))
+    s2 = sol_2x * 0.86 + P["teinte"] * 0.14 if P["teinte"] is not None else sol_2x
+    Image.fromarray(np.clip(s2 * vig2[..., None], 0, 255).astype(np.uint8)).save(f"{VAR_DIR}carte_sol_{SAISON}.webp", quality=80, method=6)
+    if SAISON == "ete":
+        _base = {f["id"]: f for f in _json.load(open("art/export/regions.json"))}
+        _json.dump([{**_base[i], "biome": rb[i], "ressource": res[i]} for i in range(NR)], open(f"{VAR_DIR}regions.json", "w"), ensure_ascii=False, indent=0)
+    print("variation", VARIATION, SAISON, {k: rb.count(k) for k in BIOMES})
+    sys.exit(0)
 Image.fromarray(arr.astype(np.uint8)).save(f"art/carte_v15_{DECOUV}_{SAISON}.png")
 if DECOUV == "brouillard":
     import os

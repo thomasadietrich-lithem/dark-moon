@@ -20,16 +20,17 @@ class Carte:
 
     def __init__(self, saison="ete"):
         self.saison = saison
-        self.sol = Image.open(EXPORT + f"carte_sol_{saison}.webp").convert("RGB")
+        # variation d'une carte (fil CARTE) : CARTE_VAR=art/export/cartes/avalune_1/ → son sol et ses biomes
+        var = os.environ.get("CARTE_VAR", "")
+        self.sol = Image.open((var or EXPORT) + f"carte_sol_{saison}.webp").convert("RGB")
         reg = np.array(Image.open(EXPORT + "regions.png"))
         self.regions = np.kron(reg, np.ones((2, 2), dtype=reg.dtype))
         eau = np.array(Image.open(EXPORT + "carte_eau.png").convert("L"))
         self.eau = np.kron(eau > 100, np.ones((2, 2), dtype=bool))
         gl = np.array(Image.open(EXPORT + "carte_glace.png").convert("L"))
         self.glace = np.kron(gl > 100, np.ones((2, 2), dtype=bool))
-        self.info = {r["id"]: r for r in json.load(open(EXPORT + "regions.json"))}
+        self.info = {r["id"]: r for r in json.load(open((var or EXPORT) + "regions.json"))}
         # routes de la carte (tracé exact exporté par extraire_routes.py, en px sol 2560 × 1440)
-        import os
         rj = json.load(open(os.path.join(os.path.dirname(__file__), "routes_carte.json")))
         self.routes = [[tuple(p) for p in r] for r in rj["routes"]]
         self.ponts = [(x * 2, y * 2) for x, y in json.load(open(EXPORT + "ponts.json"))]

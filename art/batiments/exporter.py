@@ -16,7 +16,7 @@ from PIL import Image
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
-OUT = os.path.join(ICI, "..", "export", "batiments") + "/"
+OUT = (os.environ["CARTE_VAR"] + "batiments/") if os.environ.get("CARTE_VAR") else os.path.join(ICI, "..", "export", "batiments") + "/"
 TYPE = {"nourriture": "champs", "elevage": "elevage", "peche": "peche", "bois": "scierie", "argile": "briqueterie",
         "pierre": "carriere", "fer": "mine"}
 TAILLE = 340          # fenêtre carrée autour de la case, en px de sol (2560 × 1440)
@@ -81,6 +81,12 @@ if __name__ == "__main__":
                 taches.append((autre, "citadelle", (C, M), f"cit{autre}_{C}_{M}"))
     if len(sys.argv) > 2:
         taches = [t for t in taches if t[3] in sys.argv[2:]]
+    var = os.environ.get("CARTE_VAR", "")
+    if var:
+        # variation d'une carte (fil CARTE) : seulement les cases dont la ressource change, dans <variation>/batiments/
+        base = {r["id"]: r["ressource"] for r in json.load(open(os.path.join(ICI, "..", "export", "regions.json")))}
+        vinfo = {r["id"]: r["ressource"] for r in json.load(open(var + "regions.json"))}
+        taches = [(r, TYPE[vinfo[r]], N, f"case{r}_{N}") for r in sorted(vinfo) if vinfo[r] in TYPE and vinfo[r] != base[r] and r != cit for N in (1, 2, 3)]
     meta_path = OUT + "batiments.json"
     meta = json.load(open(meta_path)) if os.path.exists(meta_path) else {}
     meta["citadelle"] = cit

@@ -981,4 +981,8 @@ export const EN: Record<string, string> = {
   "Sous le grenier rebâti, les maçons ont levé une dalle marquée du sceau d'Aymeric. Dessous, il y avait des os, et des traces de pas qui en sortent vers la lande.": "Beneath the rebuilt granary, the masons lifted a slab bearing Aymeric's seal. Underneath lay bones, and footprints leading out towards the moor.",
   "Mission accomplie.": "Mission complete.",
   "pluie, neige, brouillard": "rain, snow, fog",
+  "Céréales": "Grain",
+  "Lacs": "Lakes",
+  "Friches": "Wasteland",
+  "Avalune": "Avalune",
 };
