@@ -104,14 +104,7 @@ let factions: WidgetFactions | null = null;
 let ressources: BarreRessources | null = null;
 /** Bulles d'astuces (Thomas, 2026-12-17). Textes au vouvoiement, deux phrases au plus. */
 const astuces = new Astuces([
-  {
-    // première astuce (Thomas, 2026-12-18 14 h 37, C129) : le fil des astuces et notifications
-    id: "journal",
-    texte: "Touchez la cloche en bas à gauche : vos astuces, objectifs et alertes y restent à relire.",
-    quand: () => phase === "carte" && !journal.dejaOuvert,
-    premier: 3,
-    delai: 120,
-  },
+  // astuce « journal » (C129) retirée à la demande de Thomas (2026-12-19 10 h 15)
   {
     // Thomas, 2026-12-17 20 h 58
     id: "faim",

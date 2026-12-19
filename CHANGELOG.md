@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.132 — 2026-12-19
+
+- Astuce « Touchez la cloche en bas à gauche… » retirée, avec son anglais (Thomas, 10 h 15).
+
 ## 0.0.131 — 2026-12-19
 
 - Événements : quand un gain « explore » éclaire une case en cours d'exploration (éclaireur ou chantier, même en file d'attente), l'exploration est annulée et son coût entier rendu (règle générale, Thomas 9 h 59).
