@@ -971,4 +971,9 @@ export const EN: Record<string, string> = {
   "Les prospecteurs ont trouvé : {r}. Touchez la caisse sur la carte pour la ramasser.": "The prospectors found: {r}. Touch the crate on the map to collect it.",
   "Voir sur la carte": "Show on the map",
   "Prospection": "Prospecting",
+  "Logement": "Housing",
+  "Places dans les Maisons": "Room in Houses",
+  "Habitants logés": "Housed villagers",
+  "Places libres": "Free room",
+  "Sans logis (ne paient pas l'impôt)": "Homeless (pay no tax)",
 };

@@ -104,6 +104,12 @@ export class BarreRessources {
       @keyframes plein{0%,100%{border-color:rgba(255,214,120,.35);box-shadow:none}50%{border-color:#ffd678;box-shadow:0 0 12px rgba(255,214,120,.65)}}
       .res .plein{animation:plein 1.1s ease-in-out infinite}
       .res button[data-k="population"]{position:relative}
+      .res .j3 div.tr{left:auto;border-radius:0 4px 4px 0;background:repeating-linear-gradient(135deg,#f3a84a 0 4px,#b8741c 4px 8px);width:0}
+      .res .logis2 .j3 div.tr{background:repeating-linear-gradient(135deg,#ff6a4e 0 4px,#b3301f 4px 8px)}
+      .res .j3 i{position:absolute;top:-1px;bottom:-1px;width:2px;background:#f2ecdc;box-shadow:0 0 2px #000;display:none}
+      .res .pop .nb b{font-weight:normal}
+      .res .logis1 .nb b{color:#f3a84a}
+      .res .logis2 .nb b{color:#ff6a4e}
       .res .nb .sl{position:absolute;top:4px;right:5px;padding:0 6px;border-radius:8px;font:600 13px Georgia,serif;line-height:17px;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.5)}
       .res .logis1 .nb .sl{background:#b8741c}
       .res .logis2 .nb .sl{background:#b3301f}
@@ -180,7 +186,19 @@ export class BarreRessources {
       const nb = document.createElement("span");
       nb.className = "nb";
       let fill: HTMLDivElement | null = null;
-      if (apart) {
+      if (k === "population") {
+        // C233 (Thomas, 2026-12-19 11 h 52) : la population a sa jauge comme les stockages, en 3 segments :
+        // logés, places libres dans les Maisons, sans-logis au-delà (trait à la limite des places)
+        b.className = "pop";
+        const jg = document.createElement("div");
+        jg.className = "jg j3";
+        fill = document.createElement("div");
+        const tr2 = document.createElement("div");
+        tr2.className = "tr";
+        const lim = document.createElement("i");
+        jg.append(fill, tr2, lim);
+        b.append(dessin(PICTO_STOCK[k], 30, 1), jg, nb);
+      } else if (apart) {
         b.className = "apart";
         b.append(dessin(PICTO_STOCK[k], 34, 1), nb);
       } else {
@@ -311,7 +329,20 @@ export class BarreRessources {
         c.el.classList.toggle("logis1", trop > 0 && trop <= Math.max(3, e.logement * 0.25));
         c.el.classList.toggle("logis2", trop > Math.max(3, e.logement * 0.25));
         // C223 (Thomas, 2026-12-19 11 h 27) : deux chiffres, les logés puis ceux qui dorment dehors
-        if (trop > 0) c.nb.innerHTML = `${e.logement}<span class="sl" title="${tr("{n} sans logis").replace("{n}", String(trop))}">+${trop}</span>`;
+        // C233 : jauge en 3 segments (logés | places libres | sans-logis) et « population/places »
+        if (c.fill) {
+          const tot = Math.max(v, e.logement, 1);
+          const loges = Math.min(v, e.logement);
+          c.fill.style.width = `${(100 * loges) / tot}%`;
+          c.fill.style.background = "";
+          const jg = c.fill.parentElement!;
+          const trD = jg.querySelector(".tr") as HTMLDivElement, lim = jg.querySelector("i") as HTMLElement;
+          trD.style.left = `${(100 * e.logement) / tot}%`;
+          trD.style.width = `${(100 * Math.max(0, trop)) / tot}%`;
+          lim.style.display = trop > 0 ? "block" : "none";
+          lim.style.left = `calc(${(100 * e.logement) / tot}% - 1px)`;
+          c.nb.innerHTML = this.tel ? `<b>${v}</b>` : `<b>${v}</b>/${e.logement}`;
+        }
         c.el.title = trop > 0 ? `${tr("Population")} : ${v} · ${tr("{n} sans logis").replace("{n}", String(trop))}` : `${tr("Population")} : ${v}`;
       }
       const a = this.avant.get(s);
@@ -440,6 +471,18 @@ export class BarreRessources {
       src.innerHTML = `<tr><th>${tr("Sources de revenus")}</th><th>${tr("Chaque mois")}</th></tr>` +
         (lignes.length ? lignes.join("") : `<tr><td colspan="2">${tr("Rien pour l'instant")}</td></tr>`);
       this.corps.appendChild(src);
+    }
+    // C233 : le détail du logement (places des Maisons, logés, sans-logis)
+    if (e.logement !== undefined) {
+      const pop = Math.floor(e.stocks.population), log = e.logement;
+      const t = document.createElement("table");
+      t.className = "dep src";
+      t.innerHTML = `<tr><th>${tr("Logement")}</th><th></th></tr>` +
+        `<tr><td>${tr("Places dans les Maisons")}</td><td class="pl">${log}</td></tr>` +
+        `<tr><td>${tr("Habitants logés")}</td><td class="pl">${Math.min(pop, log)}</td></tr>` +
+        (pop < log ? `<tr><td>${tr("Places libres")}</td><td class="pl">${log - pop}</td></tr>` : "") +
+        (pop > log ? `<tr><td style="color:#f3a84a">${tr("Sans logis (ne paient pas l'impôt)")}</td><td class="pl" style="color:#f3a84a">${pop - log}</td></tr>` : "");
+      this.corps.appendChild(t);
     }
     requestAnimationFrame(() => {
       if (!duo.isConnected) return;

@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.156 (2026-12-19)
+- C233 : la population a sa jauge en 3 segments (logés, places libres, sans-logis hachurés orange puis rouge) et « habitants/places » ; détail Logement dans l'Économie.
+
 ## 0.0.155 (2026-12-19)
 - C220 + C236 : fenêtre d'événement avec une colonne Gain à côté du Coût, colonnes plus étroites pour laisser de la place au texte.
 - C231 : quand l'influence gigote, plus de grand cadre qui tourne : les 3 fioles prennent un halo or et sautillent.
