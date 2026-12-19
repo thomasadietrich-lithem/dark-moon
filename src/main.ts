@@ -3124,6 +3124,7 @@ requestAnimationFrame(draw);
 
 /** Accès pour les navigateurs automatisés (socle §4). */
 (window as unknown as { darkmoon: object }).darkmoon = {
+  bandes: () => jeu.bataille,
   revelerParGain: (id: number) => revelerParGain(id),
   son: () => son,
   game: () => game,

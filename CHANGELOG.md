@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.216 — 19 décembre 2026
+- Une escouade et une bande qui se retrouvent sur la même case, ou se croisent en chemin, s'arrêtent et se battent tout de suite (C297).
+- Troupes : Soldats à l'Âge III, Chevaliers à l'Âge V (C298).
+- Plus de ralenti du temps à la pleine lune : explorations, revendications, recherches et marches gardent leur rythme (C299).
+- La jauge de Peur et la lune pulsent au lieu de se secouer quand un objectif les désigne (C300).
+- Mission 3 rév. 20 : nouveau texte de la fiche « Nouveau : la lune de sang ».
+
 ## 0.0.215 — 19 décembre 2026
 - Mission 5 rév. 4 : deux lunes de sang datées par la mission (la goule 1 mois après l'Âge IV, la Lune Noire 2 mois après « reprendre »).
 - Caméra : après le zoom sur une bande qui sort, la vue revient où elle était, et non au centre de la carte (C294).

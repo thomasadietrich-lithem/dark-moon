@@ -69,6 +69,13 @@ function style(): void {
     .fac.gigote .col:nth-child(3){animation-delay:.24s}
     .fac.gigote .col .bar{border-color:rgba(255,214,120,.95)!important;box-shadow:0 0 6px 1px rgba(255,214,120,.55),0 1px 4px rgba(0,0,0,.6)}
     @keyframes sautFiole{0%,72%,100%{translate:0 0}77%{translate:0 -5px}82%{translate:0 0}86%{translate:0 -2px}90%{translate:0 0}}
+    /* C300 (Thomas, 2026-12-19 18 h 16) : la Peur et la lune ne se secouent pas, elles pulsent */
+    .wid.peur.gigote,.wid.lune.gigote{animation:pulseWid ${PERIODE}s ease-in-out infinite}
+    @keyframes pulseWid{
+      0%,60%,100%{scale:1;box-shadow:none}
+      75%{scale:1.06;box-shadow:0 0 0 2px rgba(255,214,120,.9),0 0 16px rgba(255,214,120,.55)}
+      90%{scale:1;box-shadow:0 0 0 1px rgba(255,214,120,.4)}
+    }
     @media (prefers-reduced-motion: reduce){.gigote,.fac.gigote .col{animation:none}}`;
   document.head.appendChild(s);
 }

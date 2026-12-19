@@ -60,7 +60,7 @@ test("nuit de pleine lune : au cœur de la pleine lune, pas entre deux", () => {
   assert.ok(ecartPleineLune(h.jour) < 0.05);
 });
 
-test("lunes de sang : 1 la première année (la dernière pleine lune), puis 2, puis 4 ; le temps ralentit à la pleine lune", () => {
+test("lunes de sang : 1 la première année (la dernière pleine lune), puis 2, puis 4 ; le temps ne ralentit plus à la pleine lune (C299)", () => {
   for (let a = 0; a < 3; a++) {
     const n = [1, 2, 4][a];
     const ls = lunesDeSang(a);
@@ -77,10 +77,10 @@ test("lunes de sang : 1 la première année (la dernière pleine lune), puis 2, 
   h.jour = pleinesLunes()[3];
   const j0 = h.jour;
   h.avance(1);
-  assert.ok(h.jour - j0 < loin * 0.5);
+  assert.ok(Math.abs(h.jour - j0 - loin) < 1e-6);
 });
 
-test("3 années durent environ 20 minutes à ×1", () => {
+test("3 années durent environ 16 minutes à ×1 (sans ralenti de pleine lune, C299)", () => {
   const h = new Horloge();
   h.jour = 0;
   let t = 0;
@@ -90,7 +90,7 @@ test("3 années durent environ 20 minutes à ×1", () => {
     t += 0.1;
     if (h.jour < avant) break;
   }
-  assert.ok(t > 18 * 60 && t < 22 * 60, `${(t / 60).toFixed(1)} min`);
+  assert.ok(t > 15 * 60 && t < 18 * 60, `${(t / 60).toFixed(1)} min`);
 });
 
 test("chantiers : découverte en 15 jours, revendiquer en 5 jours, construction niveau 2 en 20 jours, production mensuelle", async () => {

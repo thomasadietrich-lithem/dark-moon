@@ -1165,4 +1165,5 @@ export const EN: Record<string, string> = {
   "le forgeron": "the blacksmith",
   "La tour de Malbuisson, à l'ouest, n'a plus de maître. Prenez-la, et tenez dame Ysolde, le capitaine Gautier et le prêtre Odon : si l'un devient trop puissant, il vous chasse.": "The tower of Malbuisson, to the west, has no master. Take it, and keep Lady Ysolde, Captain Gautier and Father Odon in check: if one grows too powerful, they will drive you out.",
   "Prenez la tour d'Aymeric, et qu'aucun des trois camps ne devienne trop puissant.": "Take Aymeric's tower, and let none of the three camps grow too powerful.",
+  "Une lune de sang approche : elle est marquée en rouge sur le calendrier. Cette nuit-là, les morts attaquent la citadelle et la Peur monte. Préparez vos défenses avant.": "A blood moon is coming: it is marked in red on the calendar. That night, the dead attack the citadel and Fear rises. Prepare your defences before then.",
 };

@@ -212,9 +212,9 @@ export class Horloge {
       }
       return;
     }
-    // le temps ralentit autour de la pleine lune (jusqu'à quatre fois plus lent au cœur de la nuit)
     // après 4 années, la démo recommence à la première (la fin de partie viendra plus tard)
-    if (!this.enPause) this.jour = (this.jour + this.vitesse * dt * (1 - 0.75 * nuitDeLune(this.jour))) % JOURS_PARTIE;
+    // C299 (Thomas, 2026-12-19 18 h 14) : plus de ralenti à la pleine lune, rien ne doit sembler freiné sans raison
+    if (!this.enPause) this.jour = (this.jour + this.vitesse * dt) % JOURS_PARTIE;
   }
 
   /** Aller (en avance rapide, donc avec les transitions) au milieu d'une saison. */

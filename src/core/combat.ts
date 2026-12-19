@@ -307,6 +307,21 @@ export class Bataille {
       if (n <= 0) delete this.corruption[id];
       else this.corruption[id] = n;
     }
+    // C297 (Thomas, 2026-12-19 18 h 12) : deux camps qui se retrouvent sur la même case, ou qui se croisent en chemin,
+    // s'arrêtent et se battent tout de suite, même si l'un était en route vers une autre case
+    for (const b of this.bandes) {
+      if (b.pv <= 0) continue;
+      for (const e of allies) {
+        if ((e.pv ?? 0) <= 0) continue;
+        const meme = e.tuile === b.tuile && (e.vers !== undefined || b.vers !== undefined);
+        const croise = e.vers !== undefined && b.vers !== undefined && e.vers === b.tuile && b.vers === e.tuile;
+        if (!meme && !croise) continue;
+        if (croise) e.tuile = b.tuile;
+        b.vers = b.depart = b.arrivee = undefined;
+        const m = e as { vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number };
+        m.vers = m.depart = m.arrivee = m.ox = m.oy = undefined;
+      }
+    }
     // ouverture des combats : une escouade (arrivée) et une bande (arrivée) sur la même case
     for (const b of this.bandes) {
       if (b.vers !== undefined) continue;

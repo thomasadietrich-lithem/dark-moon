@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 19,
+ "revision": 20,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -399,7 +399,7 @@ export const S03: Scenario = {
     "modele": "explication_critique",
     "sur": "Nouveau",
     "titre": "La lune de sang",
-    "texte": "Chaque mois a sa pleine lune. Parfois elle se lève rouge, et de plus en plus souvent au fil des ans : cette nuit-là, la Peur monte et un malheur frappe la citadelle.",
+    "texte": "Une lune de sang approche : elle est marquée en rouge sur le calendrier. Cette nuit-là, les morts attaquent la citadelle et la Peur monte. Préparez vos défenses avant.",
     "schema": "calendrier",
     "schema_note": "Le widget officiel du calendrier (canvas.frise), recopié tel quel et agrandi, avec ses pleines lunes et la lune de sang en rouge ; sous la lune rouge, en rouge italique : « lune de sang ↑ ».",
     "bouton": "Compris",
