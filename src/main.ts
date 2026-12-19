@@ -1454,7 +1454,14 @@ function draw(): void {
       const attend = suivant !== undefined && SC.evenements_cles.some((k) => k.obligatoire_avant !== undefined
         && (k.obligatoire_avant === "_fin" ? "final" : k.obligatoire_avant) === suivant && !jeu.evenementsFaits.includes(k.id))
         // s03 rév. 13 (Thomas, 2026-12-19 16 h 06) : attend_evenement = l'objectif ne s'ouvre qu'une fois cet événement réglé
-        || ((): boolean => { const ae = (SC.objectifs.find((o) => o.id === suivant) as { attend_evenement?: string } | undefined)?.attend_evenement; return !!ae && !jeu.evenementsFaits.includes(ae); })();
+        || ((): boolean => { const ae = (SC.objectifs.find((o) => o.id === suivant) as { attend_evenement?: string } | undefined)?.attend_evenement; return !!ae && !jeu.evenementsFaits.includes(ae); })()
+        // s05 rév. 9 : attend {attaque, moment: case_perdue} = l'objectif ne s'ouvre qu'une fois une case perdue après la sortie de l'attaque
+        || ((): boolean => {
+          const at = (SC.objectifs.find((o) => o.id === suivant) as { attend?: { attaque?: string; moment?: string } } | undefined)?.attend;
+          if (!at || at.moment !== "case_perdue" || !at.attaque) return false;
+          const g = jeu.garanties?.[at.attaque];
+          return !g || (jeu.perdues ?? []).length + (jeu.reprises ?? []).length <= g.perdues;
+        })();
       // C284 (mission 3, Thomas 2026-12-19 17 h 38) : un objectif tenu qui attend un événement note quand même sa fin,
       // sinon l'événement clé « à la fin » de cet objectif (le cairn) ne vient jamais et la partie reste bloquée
       if (attend && oc && jeu.objFin[oc.id] === undefined && oc.mesure(eo) >= oc.but) jeu.objFin[oc.id] = horloge.jour;
@@ -1751,7 +1758,9 @@ function caseRessourceProche(depart: number): number | null {
   const vu = new Set([depart]);
   let front = [depart];
   while (front.length) {
-    const ok = front.filter((i) => i !== map.citadelle && map.statuts.get(i) === "possede" && jeu.batiments.has(i));
+    // s05 rév. 9 : de préférence une case sans escouade (non défendue)
+    const ok0 = front.filter((i) => i !== map.citadelle && map.statuts.get(i) === "possede" && jeu.batiments.has(i));
+    const ok = ok0.filter((i) => !jeu.escouades.some((e) => e.tuile === i)).concat(ok0.filter((i) => jeu.escouades.some((e) => e.tuile === i)));
     if (ok.length) return ok[0];
     const suiv: number[] = [];
     for (const i of front) for (const j of map.voisins(i)) if (!vu.has(j)) { vu.add(j); suiv.push(j); }
@@ -1786,6 +1795,9 @@ function combats(): void {
     if (etat === -1) continue;
     if (etat === undefined) {
       if (a.quand === "objectif" && OBJECTIFS[jeu.objectif]?.id === a.objectif) jeu.attaquesEcrites[a.id] = horloge.jour;
+      // s05 rév. 9 : l'objectif visé attend la perte d'une case (champ attend) : l'attaque part dès que l'objectif d'avant est tenu
+      const oc0 = OBJECTIFS[jeu.objectif];
+      if (a.quand === "objectif" && OBJECTIFS[jeu.objectif + 1]?.id === a.objectif && oc0 && jeu.objFin[oc0.id] !== undefined) jeu.attaquesEcrites[a.id] = horloge.jour;
       // s03 rév. 9 : la bande sort dès que l'événement nommé est réglé (le cairn de la lande), quelle que soit l'option
       const ev = (a as { evenement?: string }).evenement;
       if (a.quand === "apres_evenement" && ev && jeu.evenementsFaits.includes(ev)) jeu.attaquesEcrites[a.id] = horloge.jour;
@@ -1818,6 +1830,22 @@ function combats(): void {
       cam.focus(fb.x, fb.y, 2.5);
       setTimeout(() => cam.focus(avant.x, avant.y, avant.z), 3500);
     }
+  }
+  // s05 rév. 9 (audit) : garantie « jusqu_a case_perdue » : tant qu'aucune case n'est perdue depuis la sortie de la bande,
+  // une nouvelle bande sort tous les 20 jours si la précédente n'est plus là
+  for (const a of SC.attaques ?? []) {
+    const ga = (a as { garantie?: { jusqu_a?: string } }).garantie;
+    if (!ga || ga.jusqu_a !== "case_perdue" || jeu.attaquesEcrites[a.id] !== -1) continue;
+    const g = ((jeu.garanties ??= {})[a.id] ??= { jour: horloge.jour, perdues: (jeu.perdues ?? []).length + (jeu.reprises ?? []).length });
+    if ((jeu.perdues ?? []).length + (jeu.reprises ?? []).length > g.perdues) continue;
+    if (horloge.jour < g.jour + 20 || B.bandes.some((b) => b.id === jeu.bandesEcrites?.[a.id])) continue;
+    g.jour = horloge.jour;
+    const b = B.ajouterBande(a.famille as Famille, a.cranes, a.tuile, horloge.jour);
+    (jeu.bandesEcrites ??= {})[a.id] = b.id;
+    b.butFixe = true;
+    b.corrompt = false;
+    const vise = caseRessourceProche(a.tuile);
+    if (vise !== null) { b.but = "cible"; b.cible = vise; } else b.but = "territoire";
   }
   // s03 rév. 17 (Thomas, 2026-12-19 17 h 48) : une bande se met en marche vers la citadelle → l'alerte saute toute seule, temps à ×1
   if (SC.alertes?.bande_en_marche) {

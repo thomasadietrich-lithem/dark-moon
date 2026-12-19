@@ -85,10 +85,10 @@ test("3 années durent environ 16 minutes à ×1 (sans ralenti de pleine lune, C
   h.jour = 0;
   let t = 0;
   while (t < 3600) {
-    const avant = h.jour;
     h.avance(0.1);
     t += 0.1;
-    if (h.jour < avant) break;
+    // C332 : l'horloge ne boucle plus ; on mesure le temps pour atteindre 3 ans
+    if (h.jour >= 3 * 360) break;
   }
   assert.ok(t > 15 * 60 && t < 18 * 60, `${(t / 60).toFixed(1)} min`);
 });

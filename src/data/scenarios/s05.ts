@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 8,
+ "revision": 9,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -181,7 +181,12 @@ export const S05: Scenario = {
     "note": "NOUVELLE : validé quand une case perdue ou incendiée pendant l'objectif revient au joueur (main.ts l. 1569, « Incendie éteint : la case vous revient »)."
    },
    "note": "Notion : case attaquée, incendie, reprise (jamais apprise avant). L'attaque feu_cote met le feu à une case au début de l'objectif.",
-   "action_attendue": "combat"
+   "action_attendue": "combat",
+   "attend": {
+    "attaque": "feu_cote",
+    "moment": "case_perdue",
+    "note": "L'objectif ne s'ouvre qu'une fois une case perdue ; avant, le jeu reste sur l'objectif précédent sans impatience."
+   }
   }
  ],
  "objectif_final": "Repousser la horde de la Lune Noire",
@@ -528,7 +533,11 @@ export const S05: Scenario = {
    "tuile": 2,
    "but": "case_ressource",
    "surprise": false,
-   "note": "NOUVEAU but : la case de ressource du joueur la plus proche de la source. La bande la prend et y met le feu ; le joueur la voit sortir de la friche 2."
+   "note": "NOUVEAU but : la case de ressource du joueur la plus proche de la source. La bande la prend et y met le feu ; le joueur la voit sortir de la friche 2.",
+   "garantie": {
+    "jusqu_a": "case_perdue",
+    "note": "Audit 21 h 54 : l'objectif reprendre bloquait si aucune case ne brûlait. La bande vise une case de ressource non défendue et revient (nouvelle bande tous les 20 jours) tant qu'aucune case n'est perdue."
+   }
   },
   {
    "id": "lune_sang_1",

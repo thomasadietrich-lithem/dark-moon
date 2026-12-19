@@ -4,7 +4,8 @@
  */
 export const JOURS_AN = 360;
 /** Une partie dure 3 années (Thomas, 2026-12-16, après 4). Le jour de l'horloge compte depuis le début de la partie. */
-export const ANNEES = 3;
+// C332 (audit, 2026-12-19) : la partie ne boucle plus après 3 ans (la mission recommençait seule) ; 10 ans de calendrier
+export const ANNEES = 10;
 /** Nombre de lunes de sang par année : 1, 2, puis 4 la troisième année (Thomas, 2026-12-16). */
 export const SANG_PAR_AN = [1, 2, 4];
 export const JOURS_PARTIE = JOURS_AN * ANNEES;
@@ -206,15 +207,11 @@ export class Horloge {
       const pas = Math.min(reste, Math.max(8, reste * 1.5) * dt);
       this.jour += pas;
       if (reste - pas < 0.01) this.cible = null;
-      if (this.jour >= JOURS_PARTIE) {
-        this.jour -= JOURS_PARTIE;
-        if (this.cible !== null) this.cible -= JOURS_PARTIE;
-      }
       return;
     }
     // après 4 années, la démo recommence à la première (la fin de partie viendra plus tard)
     // C299 (Thomas, 2026-12-19 18 h 14) : plus de ralenti à la pleine lune, rien ne doit sembler freiné sans raison
-    if (!this.enPause) this.jour = (this.jour + this.vitesse * dt) % JOURS_PARTIE;
+    if (!this.enPause) this.jour = this.jour + this.vitesse * dt;
   }
 
   /** Aller (en avance rapide, donc avec les transitions) au milieu d'une saison. */

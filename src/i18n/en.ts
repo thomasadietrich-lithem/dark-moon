@@ -1186,4 +1186,5 @@ export const EN: Record<string, string> = {
   "L'hiver est arrivé et le grenier n'était pas prêt.": "Winter has come and the granary was not ready.",
   "Des monstres entrent sur vos terres. Envoyez une escouade.": "Monsters are entering your lands. Send a squad.",
   "Alerte": "Alert",
+  "Fouiller la friche au-delà de la lande": "Search the wasteland beyond the moor",
 };

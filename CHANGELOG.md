@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.239 — 19 décembre 2026
+- La partie ne recommence plus seule à la fin de la 3e année : l'horloge ne boucle plus (calendrier sur 10 ans) (C332, audit).
+- Mission 3 rév. 23 : l'objectif « traces » devient « Fouiller la friche au-delà de la lande ».
+- Mission 5 rév. 9 : l'attaque feu_cote vise une case de ressource sans escouade et revient tous les 20 jours tant qu'aucune case n'est perdue ; l'objectif « reprendre » attend la perte d'une case (champ attend).
+
 ## 0.0.238 — 19 décembre 2026
 - Une bande qui arrive sur une case du joueur s'arrête et l'attaque aussitôt ; elle y reste jusqu'à la prendre (toutes les familles) (C329).
 - Territoire contesté : frontière en tirets rouge orangé qui défilent et reculent par moments, à la place du clignotement et de l'anneau (C330).
