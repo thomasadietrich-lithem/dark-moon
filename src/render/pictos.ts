@@ -481,7 +481,8 @@ export function picto(g: Ctx, kind: string, x: number, y: number, s: number, alp
     style = "couleur";
   }
   // un style sans ce picto retombe sur le style par défaut (C274 : roue en couleur)
-  const ct = IMAGES[style ?? stylePictos]?.[IMAGE_DE[kind] ?? kind] ?? IMAGES[stylePictos]?.[IMAGE_DE[kind] ?? kind];
+  // C310 : un picto qui n'existe qu'en couleur (technos : brasero…) se dessine en couleur plutôt que de laisser un rond vide
+  const ct = IMAGES[style ?? stylePictos]?.[IMAGE_DE[kind] ?? kind] ?? IMAGES[stylePictos]?.[IMAGE_DE[kind] ?? kind] ?? IMAGES.couleur[IMAGE_DE[kind] ?? kind];
   if (ct) {
     const d = s * 2.7;
     const im = d * (g.getTransform().a || 1) > 70 ? ct[128] : ct[64];

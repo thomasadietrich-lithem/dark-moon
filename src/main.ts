@@ -365,6 +365,9 @@ function distanceMarche(x0: number, y0: number, x1: number, y1: number): number 
   return L + 1.5 * eau;
 }
 
+/** Où la tour de Malbuisson est peinte (coordonnées de carte) et sa case (C309). */
+let tourPeinte: { x: number; y: number; region: number } | null = null;
+
 /** Dernière place où chaque bande se tenait arrêtée (départ de sa prochaine marche, C296). */
 const reposBandes = new Map<number, [number, number]>();
 
@@ -623,7 +626,7 @@ function choixPour(id: number): Choix[] {
       const gain = Math.max(1, Math.floor(jeu.stocks.population * X.orParHabitant * jeu.facteurImpot));
       const reste = Math.ceil(jeu.impotExceptionnel + X.attente - horloge.jour);
       cherche.push({
-        picto: "or", nom: tr("Impôt exceptionnel"), detail: "", action: tr("Lever"),
+        picto: "or", nom: tr("Taxe d'urgence"), detail: "", action: tr("Lever"),
         detailHtml: impotDetail(gain),
         duree: 0, sansDuree: true, prix: {},
         bloque: reste > 0 ? tr("De nouveau possible dans {n} j").replace("{n}", String(reste)) : undefined,
@@ -634,14 +637,14 @@ function choixPour(id: number): Choix[] {
           jeu.influence.aristocrates = Math.min(100, jeu.influence.aristocrates + X.aristocrates + X.aristocratesEnPlus * (jeu.impotsLeves ?? 0));
           jeu.impotsLeves = (jeu.impotsLeves ?? 0) + 1;
           jeu.effrayer(X.peur, "Impôts");
-          toast(tr("Impôt exceptionnel levé : +{n} or.").replace("{n}", String(gain)));
+          toast(tr("Taxe d'urgence levée : +{n} or.").replace("{n}", String(gain)));
         },
       });
     }
     // C164 (Thomas, 2026-12-18) : missions 1 et 2, impôt visible mais grisé avec cadenas, débloqué à la mission 3
     else if (dev.etat("impot_exceptionnel") === "grise") {
       cherche.push({
-        picto: "or", nom: tr("Impôt exceptionnel"), detail: tr("Se débloque à la mission 3."),
+        picto: "or", nom: tr("Taxe d'urgence"), detail: tr("Se débloque à la mission 3."),
         duree: 0, sansDuree: true, prix: {}, verrou: tr("Mission 3"),
         bloque: tr("Se débloque à la mission 3."), valider: () => {},
       });
@@ -1130,15 +1133,16 @@ function draw(): void {
     }
     // tour de Malbuisson peinte à sa place (piste C du fil bâtiments, Thomas, 2026-12-18 : « pousse-la dans la campagne »)
     // M4 (Thomas, 2026-12-19 17 h 53 : « on sait pas où elle est ») : une mission qui demande la tour la montre aussi
+    // C309 (Thomas, 2026-12-19 19 h 36) : la même tour dans les deux missions, posée à côté du picto de la case, jamais dessus
     const rTour = (SC.objectifs.find((o) => o.id === "tour")?.mesure as { region?: number } | undefined)?.region;
-    const lieuTour = SC.lieu_final ?? (rTour !== undefined && map.fiches[rTour] ? { x: map.fiches[rTour].x / 0.8, y: map.fiches[rTour].y / 0.8 } : undefined);
-    if (lieuTour) {
-      const idT = map.regionAt(lieuTour.x * 0.8, lieuTour.y * 0.8);
-      // M4 (ÉVÉNEMENTS, 2026-12-19) : la tour abandonnée, à peu près à la taille de la citadelle, pour qu'on la lise au zoom de départ
-      const nomTour = SC.lieu_final ? "lieu_malbuisson" : "lieu_malbuisson_vide";
-      // la tour abandonnée est posée un peu plus bas que le centre : le chevron pointe alors sur son toit sans la cacher
-      centrerGroupe(nomTour, lieuTour.x * 0.8, lieuTour.y * 0.8 + (SC.lieu_final ? 0 : 30));
-      if (idT !== null && !map.hidden.has(idT)) peintures.push(nomTour);
+    const idTour = SC.lieu_final ? map.regionAt(SC.lieu_final.x * 0.8, SC.lieu_final.y * 0.8) : rTour;
+    tourPeinte = null;
+    if (idTour !== null && idTour !== undefined && map.fiches[idTour]) {
+      const fT = map.fiches[idTour], W = map.largeurCase();
+      const [tx, ty] = map.terreProche(fT.x + W * 0.34, fT.y + W * 0.06, idTour);
+      centrerGroupe("lieu_malbuisson", tx, ty);
+      tourPeinte = { x: tx, y: ty, region: idTour };
+      if (!map.hidden.has(idTour)) peintures.push("lieu_malbuisson");
     }
     map.peintures = peintures;
     map.pistesDe = map.tuilesPeintes;
@@ -2588,6 +2592,9 @@ function cibleDirection(): { x: number; y: number } | undefined {
   const o = SC.objectifs[jeu.objectif];
   const m = o?.mesure;
   // M4 rév. 9 : toute mesure qui nomme une région (lieu, possede, explore…) donne la direction vers son centre
+  // C309 : la tour de Malbuisson est à côté du picto de sa case : le chevron pointe sur son toit
+  const surTour = (r: number | undefined) => tourPeinte && r === tourPeinte.region ? { x: tourPeinte.x / 0.8, y: (tourPeinte.y - 22) / 0.8 } : undefined;
+  if (m?.region !== undefined && surTour(m.region)) return surTour(m.region);
   if (m?.region !== undefined && map.fiches[m.region]) {
     const f = map.fiches[m.region];
     return { x: f.x / 0.8, y: f.y / 0.8, case: true } as { x: number; y: number };
@@ -2596,6 +2603,7 @@ function cibleDirection(): { x: number; y: number } | undefined {
   // fin : la région de la mesure finale (M4 : les fondations, région 17)
   const fr = jeu.objectif >= SC.objectifs.length ? (SC as { objectif_final_mesure?: { region?: number } }).objectif_final_mesure?.region : undefined;
   if (fr !== undefined && map.fiches[fr]) return { x: map.fiches[fr].x / 0.8, y: map.fiches[fr].y / 0.8, case: true } as { x: number; y: number };
+  if (SC.lieu_final && tourPeinte) return surTour(tourPeinte.region);
   return SC.lieu_final ?? undefined;
 }
 /**

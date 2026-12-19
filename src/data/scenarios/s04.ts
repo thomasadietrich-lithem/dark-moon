@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 10,
+ "revision": 13,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -94,7 +94,7 @@ export const S04: Scenario = {
   },
   {
    "id": "impot",
-   "texte": "Lever un impôt exceptionnel",
+   "texte": "Lever une taxe d'urgence",
    "categorie": "eco",
    "difficulte": 1,
    "mesure": {
@@ -103,7 +103,7 @@ export const S04: Scenario = {
     "note": "NOUVELLE : nombre d'impôts exceptionnels levés dans la mission."
    },
    "note": "Apprend l'impôt : de l'or tout de suite, mais les Aristocrates et la Peur montent.",
-   "action_attendue": "choix"
+   "action_attendue": "impot"
   },
   {
    "id": "age3",
@@ -478,6 +478,8 @@ export const S04: Scenario = {
   ],
   "impot": [
    "citadelle",
+   "roue_prospection",
+   "roue_impot",
    "res_or"
   ],
   "age3": [
@@ -605,8 +607,8 @@ export const S04: Scenario = {
    ],
    "astuces": [
     {
-     "titre": "Nouveau : l'impôt exceptionnel",
-     "texte": "Touchez la citadelle pour lever un impôt : de l'or tout de suite, une fois par mois. Les nobles et la Peur montent à chaque fois."
+     "titre": "Nouveau : la taxe d'urgence",
+     "texte": "Touchez la citadelle, puis la Prospection, pour lever une taxe d'urgence : de l'or tout de suite, une fois par mois au plus. Les nobles et la Peur montent à chaque fois."
     }
    ]
   },
@@ -679,5 +681,6 @@ export const S04: Scenario = {
  "etat": "Brouillon rév. 1, analysé (analyse_campagne.md), à faire tester par le jeu.",
  "defaites_note": "« faction_100 » n'était pas reconnu par le jeu (main.ts : DEF.faction = \"faction\") : la défaite par faction ne se déclenchait jamais (essai 0.0.200 : Clergé à 100 au j690 sans fin de partie).",
  "objectif_final_action": "exploration",
+ "widgets_note_impot": "Thomas, 2026-12-19 19 h 34 : la Prospection et « Lever l'impôt » doivent clignoter. Ordre : citadelle → loupe Prospection de la roue → bouton de l'impôt → réserve d'or.",
  "carte_variation": "avalune_4"
 } as unknown as Scenario;

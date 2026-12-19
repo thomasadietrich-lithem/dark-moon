@@ -22,7 +22,7 @@ OUT = os.path.join(ICI, "..", "export", "batiments") + "/"
 # lieu_final du scénario 1 = (1010, 120) en coordonnées d'atelier ; × 0,8 → (808, 96) sur la carte 1280, région 6, soit (1616, 192) en px sol
 # (nom, générateur, région, centre, D de rendu, réduction, agrandissement à l'affichage)
 # rayon : disque gardé autour du lieu (part de la demi-largeur du rendu)
-LIEUX = [("lieu_malbuisson", lieux.malbuisson, 6, (1616, 192), 2, 0.75, 1.0, 0.62),
+LIEUX = [("lieu_malbuisson", lieux.malbuisson, 6, (1616, 192), 6, 1.0, 3.4, 0.36),  # C309 : même taille que la tour abandonnée
          # mission 4 (ÉVÉNEMENTS, 2026-12-19) : la tour abandonnée, affichée à peu près à la taille de la citadelle
          ("lieu_malbuisson_vide", lieux.malbuisson_vide, 6, (1616, 192), 6, 1.0, 3.4, 0.36)]
 TAILLE = 140

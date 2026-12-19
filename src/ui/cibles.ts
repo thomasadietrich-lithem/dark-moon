@@ -37,6 +37,9 @@ const SOUS_CIBLES: Record<string, string[]> = {
   // s02 rév. 47 (Thomas, 2026-12-19 16 h 17) : trouver l'argile, la citadelle puis Éclaireur puis Argile
   eclaireur: ['.rad .it[data-picto="longuevue"]', '.rad .it[data-picto="argile"]'],
   // s03 rév. 19 (Thomas, 2026-12-19 17 h 50) : braseros, l'arbre puis l'onglet Militaire puis le nœud Défenses
+  // s04 rév. 12 (Thomas, 2026-12-19 19 h 34) : l'impôt, la citadelle puis la loupe Prospection puis la ligne de l'impôt
+  roue_prospection: ['.rad .it[data-picto="loupe"]'],
+  roue_impot: ['.rad .it.sous[data-picto="or"]'],
   arbre_militaire: ['.arb button[data-ong="militaire"]:not(.on)', '.arb button.nd[data-id="lumiere"]'],
 };
 /** Cibles dessinées sur la carte (cases, citadelle, flèche). */

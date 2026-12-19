@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.225 — 19 décembre 2026
+- La tour de Malbuisson est la même en missions 1 et 4, à la taille de la citadelle, posée à côté du picto de sa case ; le chevron pointe sur son toit (C309).
+- Chantier d'un brasero : le picto s'affiche au centre de la jauge ; nouveau picto du brasero (C310).
+- « Impôt exceptionnel » devient « Taxe d'urgence » (FR et EN) ; mission 4 rév. 13 : la loupe Prospection puis la taxe clignotent (C311).
+
 ## 0.0.224 — 19 décembre 2026
 - Orage : l'assombrissement des bords couvre aussi l'au-delà de la carte ; le bord rectangulaire de la carte ne se voit plus (C308).
 
