@@ -257,8 +257,8 @@
 },
 {
 "id": 32,
-"biome": "friche",
-"ressource": null,
+"biome": "argile",
+"ressource": "argile",
 "x": 1061,
 "y": 405,
 "cachee": true

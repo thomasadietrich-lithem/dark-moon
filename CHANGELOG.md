@@ -1,7 +1,7 @@
 # Journal des versions
 
 ## 0.0.215 (2026-12-19)
-- Carte de la mission 3 (Avalune III) : le lac 4 devient une friche traversée par le ruisseau, avec un pont (demande de Thomas). Les squelettes ont un chemin plus direct. Chaque variation peut désormais avoir son eau, sa glace et ses ponts (carte_v15.py, build, carte.ts).
+- Carte de la mission 3 (Avalune III) : le lac 4 devient une friche traversée par le ruisseau, avec un pont, et la 32 devient une argilière (demandes de Thomas). Les squelettes ont un chemin plus direct. Chaque variation peut désormais avoir son eau, sa glace et ses ponts (carte_v15.py, build, carte.ts).
 
 ## 0.0.214 (2026-12-19)
 - Carte de la mission 4 : Avalune IV (validée par Thomas). C'est la carte complète avec la pierre, mais sans fer : la 30 devient un bois. Départ en 37, pierre en 23, argile en 0. Pictos de la Campagne : Pierre, Argile, Friches.
