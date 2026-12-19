@@ -8,10 +8,6 @@ export const HABILLAGE = {
   texture: 290,
   /** Voile sous les veines des petits widgets (transparent, comme avant). */
   voile: "rgba(38,33,34,.62)",
-  /**
-   * Grands panneaux (économie, fiches) : voile posé sur les veines pour qu'elles restent discrètes derrière le texte.
-   */
-  voilePanneau: "rgba(12,10,22,.72)",
   /** Biseau des coins (pixels CSS). */
   biseau: 6,
   /** Flou de la carte derrière les widgets (pixels CSS). */
