@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 15,
+ "revision": 16,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -229,8 +229,7 @@ export const S02: Scenario = {
   ],
   "hiver_sans_famine": [
    "res_nou",
-   "res_bois",
-   "lune"
+   "res_bois"
   ],
   "recherche1": [
    "arbre"
@@ -356,12 +355,12 @@ export const S02: Scenario = {
     "objectif": "hiver_sans_famine",
     "moment": "debut"
    },
-   "cibles": [
-    "lune"
-   ],
+   "cibles": [],
    "astuces": [],
    "sans_notification": true,
-   "note_notification": "Notification supprimée par Thomas dans l'atelier (2026-12-18) : la notion s'allume sans message."
+   "note_notification": "Notification supprimée par Thomas dans l'atelier (2026-12-18) : la notion s'allume sans message.",
+   "sans_allumage": true,
+   "note_sans_allumage": "Thomas, 2026-12-19 10 h 23 : la pleine lune ne doit pas gigoter à l'objectif 4."
   },
   {
    "el": "arbre",

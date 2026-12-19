@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.134 — 2026-12-19
+
+- s02 rév. 16 : à l'objectif 4 (passer l'hiver sans famine), la pleine lune apparaît sans gigoter (Thomas, 10 h 23).
+
 ## 0.0.133 — 2026-12-19
 
 - C197 : roue de construction, flèche verte vers le haut pour ce qu'apporte le bâtiment, rouge vers le bas pour ce qu'il coûte chaque mois (Maisons : habitants et or ↗, nourriture et bois ↘).
