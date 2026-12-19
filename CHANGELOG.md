@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.133 — 2026-12-19
+
+- C197 : roue de construction, flèche verte vers le haut pour ce qu'apporte le bâtiment, rouge vers le bas pour ce qu'il coûte chaque mois (Maisons : habitants et or ↗, nourriture et bois ↘).
+- C198 : mission sans saisons = été figé (ni neige ni feuilles mortes) ; aigrettes d'été retirées (prises pour des flocons).
+- s01 rév. 38 : le journal du gouverneur s'ouvre au début de reg6 et doit être réglé avant l'objectif final (champ obligatoire_avant).
+- s01 rév. 39 : « Fouiller la cave » rapporte 8 or et 4 nourriture.
+
 ## 0.0.132 — 2026-12-19
 
 - Astuce « Touchez la cloche en bas à gauche… » retirée, avec son anglais (Thomas, 10 h 15).

@@ -370,5 +370,10 @@
   "Bois 20 (Thomas, 2026-12-19 9 h 54 : « un tout petit peu de bois en plus »). Nourriture 25, or 40.",
   "début avril",
   "Début avril (Thomas, 2026-12-19 9 h 54 : « dès le mois d'avril ou de mars »). Mois 1 = avril ; l'hiver tombe au mois 9 (décembre).",
-  "Si la case éclairée par le gain était en cours d'exploration, l'exploration est annulée et son coût remboursé (Thomas, 2026-12-19 9 h 59). Règle générale pour tout gain.explore."
+  "Si la case éclairée par le gain était en cours d'exploration, l'exploration est annulée et son coût remboursé (Thomas, 2026-12-19 9 h 59). Règle générale pour tout gain.explore.",
+  "fl up",
+  "fl down",
+  "<svg viewBox=\"0 0 10 12\"><path d=\"M5 1 L9.5 7 H6.6 V11 H3.4 V7 H0.5 Z\" fill=\"#7ed17a\"/></svg>",
+  "<svg viewBox=\"0 0 10 12\"><path d=\"M5 11 L9.5 5 H6.6 V1 H3.4 V5 H0.5 Z\" fill=\"#ff7a66\"/></svg>",
+  "Thomas, 2026-12-19 10 h 19 : fouiller la cave doit faire trouver des choses, de l'or par exemple."
 ]

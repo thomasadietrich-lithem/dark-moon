@@ -204,6 +204,11 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
     // C174 (Thomas, 2026-12-18 22 h 25) : le camp de départ = Maisons 0, la première construction = Maisons I (affichage niveau − 1)
     nom: `${tr(bat.nom)} ${ROMAIN[bat.id === "maisons" ? n - 1 : n]}`,
     detail: tr(bat.detail),
+    // C197 : flèche verte vers le haut pour ce que le bâtiment apporte, rouge vers le bas pour ce qu'il coûte chaque mois
+    fleches: bat.id === "maisons"
+      ? [{ picto: "population", haut: true }, { picto: "or", haut: true }, { picto: "nourriture", haut: false }, { picto: "bois", haut: false }]
+      : bat.produit ? [{ picto: PICTO_STOCK[bat.produit], haut: true }]
+      : bat.id.startsWith("depot_") ? [{ picto: PICTO_STOCK[bat.id.slice(6) as Stock], haut: true }] : undefined,
     duree: dureeNiveau(n),
     prix: prixBatiment(bat, n),
     valider: () => {
@@ -753,7 +758,8 @@ function draw(): void {
       charger();
       centrer();
     }
-    map.poids = poids(horloge.jour);
+    // C198 (Thomas, 2026-12-19 10 h 19) : mission sans saisons (dévoilement « saisons » caché) = été figé, ni neige ni feuilles mortes
+    map.poids = dev.etat("saisons") === "cache" ? { printemps: 0, ete: 1, automne: 0, hiver: 0 } : poids(horloge.jour);
     map.nuit = nuitDeLune(horloge.jour);
     map.pause = horloge.enPause;
     fixerAgeCitadelle(jeu.age);
@@ -961,7 +967,11 @@ function draw(): void {
       }
       objectif?.maj(eo, jeu.objectif);
       // un objectif à la fois : on voit d'abord sa jauge se remplir (Thomas, 2026-12-17)
-      if (jeu.objectif < OBJECTIFS.length && OBJECTIFS[jeu.objectif].mesure(eo) >= OBJECTIFS[jeu.objectif].but && (!objectif || objectif.peutPasser())) {
+      // s01 rév. 38 (Thomas, 2026-12-19 10 h 19) : un événement clé « obligatoire_avant » doit être réglé avant que cet objectif commence
+      const suivant = OBJECTIFS[jeu.objectif + 1]?.id;
+      const attend = suivant !== undefined && SC.evenements_cles.some((k) => k.obligatoire_avant !== undefined
+        && (k.obligatoire_avant === "_fin" ? "final" : k.obligatoire_avant) === suivant && !jeu.evenementsFaits.includes(k.id));
+      if (!attend && jeu.objectif < OBJECTIFS.length && OBJECTIFS[jeu.objectif].mesure(eo) >= OBJECTIFS[jeu.objectif].but && (!objectif || objectif.peutPasser())) {
         jeu.objFin[OBJECTIFS[jeu.objectif].id] = horloge.jour;
         jeu.objectif++;
         objectif?.maj(eo, jeu.objectif);
