@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.213 — 19 décembre 2026
+- Mission 5 rév. 3 : départ au jour 528, entre deux pleines lunes (plus de lune de sang au premier jour).
+
 ## 0.0.212 — 19 décembre 2026
 - Son : rallumer la musique ou les bruitages rallume aussi le son général, sans couper l'autre (C291).
 - Une revendication annulée rend la case revendicable à nouveau, y compris dans une partie sauvée (C292).
