@@ -2,6 +2,7 @@
 
 ## 0.0.140 — 2026-12-19
 
+- PR #6 (fil téléphone, validée par Thomas, déjà incluse depuis 23a2d56) : sur téléphone, cloche en bas à gauche et objectif collé à sa droite ; habillage C2 « veines de pierre sur verre » de tous les widgets (src/ui/habillage.ts, texture pierre_veines.webp, coins biseautés) ; jauges de ressources décalées de 4 px ; publication Pages une à la fois avec deux nouveaux essais.
 - C204 : un seul cri de corbeaux au début de chaque pleine lune (et un seul son au début d'une lune de sang), plus de répétition toutes les 14 à 28 s.
 
 ## 0.0.139 — 2026-12-19
