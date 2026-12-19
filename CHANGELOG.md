@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.181 — 2026-12-19
+- Gravures rats, four, briques d'Ysolde et fins des missions 2 et 3 sans leur cadre (versions retraitées).
+
 ## 0.0.180 — 2026-12-19
 - Mission 2 rév. 33 : objectif « trouver une argilière » (une case d'argile explorée), rats qui font perdre 8 de nourriture (perte en rouge dans la fenêtre), four et briques d'Ysolde selon le choix fait plus tôt, réserve de briques comptée sur l'argile.
 - Mission 3 rév. 11 et mission 2 : gravure de fin sur l'écran de victoire, à côté du texte de fin.
