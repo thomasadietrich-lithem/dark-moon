@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.151 — 2026-12-19
+- C230 : le ruban de construction affiche d'un coup tout ce qui manque, en pictos sur une ligne (« Manque [bois] 9 [briques] 5 »). Vérifié : dans le Stockage, la Réserve de nourriture continue de gigoter quand le deuxième cercle et son ruban sont ouverts.
+
 ## 0.0.150 — 2026-12-19
 - C229 : explorer et revendiquer loin de la citadelle coûte un peu plus vite plus cher (×1 / ×1,2 / ×1,75 / ×2,3 selon l'anneau, au lieu de ×1 / ×1 / ×1,4 / ×1,8).
 

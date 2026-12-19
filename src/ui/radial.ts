@@ -151,6 +151,7 @@ export class MenuCirculaire {
       .rad .rbt .l2 svg{width:10px;height:12px}
       .rad .rbt .l2.non{color:#ff9a80;opacity:1;gap:4px}
       .rad .rbt .l2 .du{opacity:.85}
+      .rad .rbt .l2 .mq{display:inline-flex;align-items:center;gap:1px;margin-left:4px;font-weight:600}
       .rad .rbt .l2 .fl{display:inline-flex;align-items:center;gap:0;margin:0 -2px 0 -4px}
       .rad .rbt .l2 .fl svg{width:10px;height:13px;margin-left:-5px}
       .rad .fi.rb .pil{height:30px;border-radius:15px;padding:0 16px;font:15px Georgia,serif;background:rgba(255,214,120,.16);border:1px solid #ffd678;color:#ffe7ad;cursor:pointer}
@@ -443,8 +444,16 @@ export class MenuCirculaire {
       l2.innerHTML = `${c.verrou ? CADENAS : ""}`;
       l2.append(c.bloque);
     } else if (manque) {
+      // C230 (Thomas, 2026-12-19 11 h 37) : tout ce qui manque d'un coup, en pictos, sur une ligne
       l2.className = "l2 non";
-      l2.textContent = tr("Manque {n} {r}").replace("{n}", String((c.prix[manque] ?? 0) - st[manque])).replace("{r}", tr(NOM_STOCK[manque]).toLowerCase());
+      l2.append(tr("Manque"));
+      for (const k of STOCKS.filter((x) => (c.prix[x] ?? 0) > st[x])) {
+        const m = document.createElement("span");
+        m.className = "mq";
+        m.title = tr(NOM_STOCK[k]);
+        m.append(dessin(PICTO_STOCK[k], 18, 1, "couleur"), String((c.prix[k] ?? 0) - st[k]));
+        l2.appendChild(m);
+      }
     } else {
       let effet = c.detail;
       if (!effet && c.detailHtml) {
