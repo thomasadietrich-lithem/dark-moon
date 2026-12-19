@@ -1732,6 +1732,8 @@ function reagir(e: Evenement, i: number, sur: string): void {
 
 /** Coûts et effets de l'option prise. */
 function appliquerOption(e: Evenement, i: number): void {
+  // C258 (Thomas, 2026-12-19 15 h 12) : ce qu'un choix rapporte (ou fait perdre) va aussi dans les notifications
+  const recus: string[] = [];
   {
     const [, cout, eff, suite] = e.o[i];
     const STOCK: Record<string, Stock> = { or: "or", nou: "nourriture", bois: "bois", pop: "population", pie: "pierre", bri: "argile" };
@@ -1786,9 +1788,9 @@ function appliquerOption(e: Evenement, i: number): void {
         const st = STOCK[g] ?? (g as Stock);
         const avant = jeu.stocks[st];
         jeu.stocks[st] = Math.max(0, Math.min(jeu.capacite(st), avant + v));
-        if (jeu.stocks[st] > avant) toast(`+${Math.round(jeu.stocks[st] - avant)} ${tr(NOM_STOCK[st])}`);
+        if (jeu.stocks[st] > avant) { toast(`+${Math.round(jeu.stocks[st] - avant)} ${tr(NOM_STOCK[st])}`); recus.push(`+${Math.round(jeu.stocks[st] - avant)} ${tr(NOM_STOCK[st])}`); }
         // s02 rév. 33 : un gain négatif est une perte (les rats du grenier)
-        else if (jeu.stocks[st] < avant) { toast(`−${Math.round(avant - jeu.stocks[st])} ${tr(NOM_STOCK[st])}`); jeu.noter("Événements", { [st]: avant - jeu.stocks[st] }); }
+        else if (jeu.stocks[st] < avant) { toast(`−${Math.round(avant - jeu.stocks[st])} ${tr(NOM_STOCK[st])}`); recus.push(`−${Math.round(avant - jeu.stocks[st])} ${tr(NOM_STOCK[st])}`); jeu.noter("Événements", { [st]: avant - jeu.stocks[st] }); }
       }
     }
     // s01 rév. 44 (Thomas, 2026-12-19 14 h 46) : gain de plus si une option précise a été prise plus tôt
@@ -1799,10 +1801,11 @@ function appliquerOption(e: Evenement, i: number): void {
         if (!(st in jeu.stocks)) continue;
         const avant = jeu.stocks[st];
         jeu.stocks[st] = Math.min(jeu.capacite(st), avant + v);
-        if (jeu.stocks[st] > avant) toast(`+${Math.round(jeu.stocks[st] - avant)} ${tr(NOM_STOCK[st])}`);
+        if (jeu.stocks[st] > avant) { toast(`+${Math.round(jeu.stocks[st] - avant)} ${tr(NOM_STOCK[st])}`); recus.push(`+${Math.round(jeu.stocks[st] - avant)} ${tr(NOM_STOCK[st])}`); }
       }
     }
     (jeu.optionsChoisies ??= {})[e.id] = i;
+    if (recus.length) journal.ajouter("info", tr(e.t), `${tr("Ce choix vous a rapporté :")} ${recus.join(", ")}`);
   }
 }
 
@@ -2272,7 +2275,11 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
   if (carte.includes("direction") && lf && (objectif?.pose() ?? true)) {
     // coordonnées du scénario (atelier) → carte : × 0,8 ; le repère se pose au centre de la case (Thomas, 2026-12-18)
     const ctf = map.regionAt(lf.x * 0.8, lf.y * 0.8);
-    const [sx, sy] = ctf !== null ? map.centreEcran(ctf, cam) : [cam.rx + cam.rw / 2 + (lf.x * 0.8 - cam.cx) * cam.k, cam.ry + cam.rh / 2 + (lf.y * 0.8 - cam.cy) * cam.k];
+    // C259 (Thomas, 2026-12-19 15 h 13) : un lieu précis (la tour de Malbuisson) = le chevron pile sur lui ;
+    // une case seule = son centre, et le chevron monte au-dessus de la jauge de chantier s'il y en a une
+    const surCase = (lf as { case?: boolean }).case === true && ctf !== null;
+    let [sx, sy] = surCase ? map.centreEcran(ctf!, cam) : [cam.rx + cam.rw / 2 + (lf.x * 0.8 - cam.cx) * cam.k, cam.ry + cam.rh / 2 + (lf.y * 0.8 - cam.cy) * cam.k];
+    if (ctf !== null && jeu.chantierSur(ctf)) sy -= 44;
     flecheDbg = [sx, sy];
     const m = 70;
     // à l'écart de la colonne Royaume / Influence à droite et des bandeaux du haut et du bas
@@ -2336,7 +2343,7 @@ function cibleDirection(): { x: number; y: number } | undefined {
   const m = o?.mesure;
   if (m?.type === "lieu" && m.region !== undefined && map.fiches[m.region]) {
     const f = map.fiches[m.region];
-    return { x: f.x / 0.8, y: f.y / 0.8 };
+    return { x: f.x / 0.8, y: f.y / 0.8, case: true } as { x: number; y: number };
   }
   if (m?.type === "lieu" && m.x !== undefined && m.y !== undefined) return { x: m.x, y: m.y };
   return SC.lieu_final;

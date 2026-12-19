@@ -558,6 +558,9 @@ export class Jeu {
       this.moisEnCours = mois;
       this.dernierMois = mois;
     } else if (mois < this.dernierMois) this.dernierMois = mois;
+    // C260 (Thomas, 2026-12-19 15 h 14) : le mois en cours suit toujours la date, même avant le premier changement de mois
+    // (sinon il restait à 0 = janvier, et les champs « dormaient » en été au début de la mission 2)
+    this.moisEnCours = mois;
     return finis;
   }
 

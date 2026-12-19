@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.182 — 2026-12-19
+- C257 : objectif « Poster l'escouade » avec le picto d'une case revendiquée ; « Palissade » avec son picto.
+- C258 : ce qu'un choix d'événement rapporte (ou fait perdre) s'inscrit aussi dans les notifications.
+- C259 : le chevron d'objectif se pose pile sur la tour de Malbuisson, et monte au-dessus de la jauge de chantier s'il y en a une sur sa case.
+- C260 : le mois en cours suit la date dès le début de la partie (les champs ne « dorment » plus en été au début de la mission 2).
+- C261 : une cible touchée se calme 10 s (au lieu de 30) puis regigote tant que l'objectif n'avance pas.
+
 ## 0.0.181 — 2026-12-19
 - Gravures rats, four, briques d'Ysolde et fins des missions 2 et 3 sans leur cadre (versions retraitées).
 

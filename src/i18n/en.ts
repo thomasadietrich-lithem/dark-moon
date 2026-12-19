@@ -1024,4 +1024,5 @@ export const EN: Record<string, string> = {
   "Acheter trois briques à dame Ysolde": "Buy three bricks from Lady Ysolde",
   "Attendre les briques de votre four": "Wait for bricks from your own kiln",
   "aucun pour l'instant": "none yet",
+  "Ce choix vous a rapporté :": "This choice brought you:",
 };
