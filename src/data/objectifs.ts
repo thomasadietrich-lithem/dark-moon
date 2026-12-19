@@ -103,11 +103,24 @@ export function chargerObjectifs(sc: Scenario): void {
     // s02 rév. 39 (Thomas, 2026-12-19 15 h 43) : un stock atteint une fois reste acquis, jamais revérifié
     let atteint = false;
     const butS = (m as { but?: number } | undefined)?.but ?? 1;
-    const stk = mo?.type === "stock" && (m as { ressource?: string }).ressource ? { but: butS, mesure: (e: EtatObjectif) => {
+    // s02 rév. 42 (Thomas, 2026-12-19 15 h 57) : { type: "stock", ressources: { nourriture: 40, bois: 25 } } ;
+    // chaque ressource est acquise une fois atteinte, l'objectif est validé quand toutes le sont
+    const rs = (m as { ressources?: Record<string, number> } | undefined)?.ressources;
+    const acquis: Record<string, boolean> = {};
+    const stkN = mo?.type === "stock" && rs ? { but: Object.values(rs).reduce((a, b) => a + b, 0), mesure: (e: EtatObjectif) => {
+      let tot = 0;
+      for (const [r, b] of Object.entries(rs)) {
+        const v = Math.floor(e.stock?.(r) ?? 0);
+        if (v >= b) acquis[r] = true;
+        tot += acquis[r] ? b : Math.min(b, v);
+      }
+      return tot;
+    } } : undefined;
+    const stk = stkN ?? (mo?.type === "stock" && (m as { ressource?: string }).ressource ? { but: butS, mesure: (e: EtatObjectif) => {
       const v = Math.floor(e.stock?.((m as { ressource?: string }).ressource!) ?? 0);
       if (v >= butS) atteint = true;
       return atteint ? butS : v;
-    } } : undefined;
+    } } : undefined);
     OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? { but: 1, mesure: () => 0 }) });
   }
   // s02 rév. 20 (Thomas, 2026-12-19 10 h 34) : { type: "batiment", id, niveau } = atteindre ce niveau (construction finie)

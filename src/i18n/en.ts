@@ -1032,4 +1032,5 @@ export const EN: Record<string, string> = {
   "Remplir le grenier : 50 de nourriture": "Fill the granary: 50 food",
   "Remplir le grenier : 35 de nourriture": "Fill the granary: 35 food",
   "Remplir le grenier : 40 de nourriture": "Fill the granary: 40 food",
+  "Préparer l'hiver : 40 de nourriture et 25 de bois": "Prepare for winter: 40 food and 25 wood",
 };

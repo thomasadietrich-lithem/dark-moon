@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 41,
+ "revision": 42,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -41,27 +41,18 @@ export const S02: Scenario = {
   },
   {
    "id": "grenier50",
-   "texte": "Remplir le grenier : 40 de nourriture",
+   "texte": "Préparer l'hiver : 40 de nourriture et 25 de bois",
    "categorie": "eco",
    "difficulte": 2,
    "mesure": {
     "type": "stock",
-    "ressource": "nourriture",
-    "but": 40
+    "ressources": {
+     "nourriture": 40,
+     "bois": 25
+    },
+    "note": "Chaque ressource est acquise dès qu'elle atteint son but, une fois ; l'objectif est validé quand les deux le sont."
    },
-   "note": "Validé dès que 50 de nourriture sont atteints, une fois ; jamais revérifié. Pas d'échéance, pas de défaite. Thomas, 2026-12-19 15 h 43 : « Rentrer de la nourriture, point, et Inch'Allah pour l'hiver » : plus de défaite liée à une date ou à un seuil de nourriture. Thomas, 15 h 55 : 50 trop excessif → 35 (l'id reste grenier50). Thomas, 15 h 56 : finalement 40 (« la quête permet quand même de ramasser 10 »)."
-  },
-  {
-   "id": "bois25",
-   "texte": "Rentrer 25 de bois pour chauffer l'hiver",
-   "categorie": "eco",
-   "difficulte": 1,
-   "mesure": {
-    "type": "stock",
-    "ressource": "bois",
-    "but": 25
-   },
-   "note": "Remplace « Régler l'affaire du grain ». Sépare les deux objectifs de nourriture et prépare le chauffage (astuce de l'hiver, objectif 2). Contrôle §10 : aucune notion nouvelle. Thomas, 2026-12-19 15 h 42 : un événement ne doit pas être un objectif (il est de toute façon obligatoire)."
+   "note": "Validé dès que 50 de nourriture sont atteints, une fois ; jamais revérifié. Pas d'échéance, pas de défaite. Thomas, 2026-12-19 15 h 43 : « Rentrer de la nourriture, point, et Inch'Allah pour l'hiver » : plus de défaite liée à une date ou à un seuil de nourriture. Thomas, 15 h 55 : 50 trop excessif → 35 (l'id reste grenier50). Thomas, 15 h 56 : finalement 40 (« la quête permet quand même de ramasser 10 »). Fusionné avec bois25. Thomas, 2026-12-19 15 h 57 : « Fusionne l'étape 2 et 3 en une seule étape »."
   },
   {
    "id": "age2",
@@ -439,9 +430,7 @@ export const S02: Scenario = {
    "res_bri"
   ],
   "grenier50": [
-   "res_nou"
-  ],
-  "bois25": [
+   "res_nou",
    "res_bois"
   ]
  },
@@ -546,8 +535,8 @@ export const S02: Scenario = {
    "el": "pleine_lune",
    "depart": "cache",
    "allume": {
-    "objectif": "bois25",
-    "moment": "debut"
+    "objectif": "grenier50",
+    "moment": "fin"
    },
    "cibles": [],
    "astuces": [],

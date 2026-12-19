@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.192
+- Mission 2 : les étapes 2 et 3 n'en font plus qu'une, « Préparer l'hiver : 40 de nourriture et 25 de bois » ; chaque ressource reste acquise une fois atteinte (s02 rév. 42).
+
 ## 0.0.191
 - Mission 2 : remplir le grenier demande 40 de nourriture au lieu de 50 (s02 rév. 41).
 
