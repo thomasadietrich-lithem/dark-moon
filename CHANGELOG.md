@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.167
+- Correctif : le bouton « Continuer » du menu principal restait invisible après le chargement d'une partie (0.0.166).
+- Pluie seulement sur les zones découvertes, traits plus fins, ronds au sol bien plus petits (C244).
+- Passage d'âge dans la roue : pastille grisée avec cadenas et cases revendiquées « 1/3 », et le ruban montre ce qui manque, cases comprises (C245).
+
 ## 0.0.166
 - Après une victoire en campagne, « Continuer » lance la mission suivante, même après avoir quitté le jeu (C242).
 - Chaque objectif des missions 1 et 2 a son picto : losange rouge pour une affaire, flocon pour l'hiver, Âge II, argile, nourriture pour la Réserve II (C243).

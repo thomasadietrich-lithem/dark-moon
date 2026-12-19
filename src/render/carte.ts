@@ -296,6 +296,12 @@ export class AnimatedMap {
     // un bois et un pré ; on voit la citadelle et ces trois voisines.
     this.placerCitadelle(this.departImpose);
     this.fog = new Fog(regions, bruit, tex);
+    // C244 : pluie et ronds au sol seulement sur les zones découvertes (la mer et les bords restent mouillés)
+    this.meteo.visible = (x, y) => {
+      if (x < 0 || y < 0 || x >= MW || y >= MH) return false;
+      const r = this.regionAt(x, y);
+      return r === null || !this.hidden.has(r);
+    };
     this.fx = new FogFx(this.fog.ids, this.fog.noise);
     this.reinitialiser();
     this.ready = true;

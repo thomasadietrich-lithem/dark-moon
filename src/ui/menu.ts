@@ -485,10 +485,13 @@ export class Menu {
     const d = document.createElement("div");
     d.innerHTML = this.continuerHtml();
     const nb = d.firstElementChild as HTMLButtonElement;
-    nb.style.cssText = b.style.cssText;
-    b.replaceWith(nb);
-    if (nb.dataset.a === "continuer") nb.onclick = () => this.fermer();
-    else if (nb.dataset.a === "suite") nb.onclick = () => {
+    // on garde le même bouton : l'animation d'ouverture du menu continue de l'afficher (sinon il restait invisible)
+    b.className = nb.className;
+    b.innerHTML = nb.innerHTML;
+    b.dataset.a = nb.dataset.a ?? "";
+    b.disabled = false;
+    if (b.dataset.a === "continuer") b.onclick = () => this.fermer();
+    else if (b.dataset.a === "suite") b.onclick = () => {
       const n = this.actions.resume().suivante;
       if (n) this.actions.nouvellePartie("campagne", n);
       this.fermer();

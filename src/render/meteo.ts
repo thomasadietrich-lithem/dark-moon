@@ -32,6 +32,8 @@ export class Meteo {
    * retomber, et jamais moins de 2 secondes réelles à l'écran.
    */
   cibles: CiblesMeteo = { pluie: 0, forte: 0, brume: 0 };
+  /** C244 (Thomas, 2026-12-19 13 h 46) : la pluie ne tombe que sur les zones découvertes, pas sur la brume. */
+  visible: (x: number, y: number) => boolean = () => true;
   /** Jours de jeu écoulés depuis l'image précédente (0 en pause). */
   djour = 0;
   private E: CiblesMeteo = { pluie: 0, forte: 0, brume: 0 };
@@ -97,7 +99,10 @@ export class Meteo {
         if (d.y > MH) { d.y -= MH + 40; d.x = this.rng.next() * (MW + 300) - 300; }
       }
       const nsp = 12 * pluie;
-      for (let i = 0; i < nsp; i++) if (this.rng.next() < 0.8) this.splash.push({ x: this.rng.next() * MW, y: this.rng.next() * MH, t: 0 });
+      for (let i = 0; i < nsp; i++) if (this.rng.next() < 0.8) {
+        const x = this.rng.next() * MW, y = this.rng.next() * MH;
+        if (this.visible(x, y)) this.splash.push({ x, y, t: 0 });
+      }
     }
     for (const e of this.splash) e.t += dt;
     this.splash = this.splash.filter((e) => e.t <= 0.35);
@@ -138,18 +143,19 @@ export class Meteo {
     const ang = 0.18 + 0.08 * fo, lg = 10 + 12 * fo;
     g.lineCap = "round";
     g.strokeStyle = "rgba(215,228,245,0.55)";
-    g.lineWidth = 1.05;
+    g.lineWidth = 0.7; // C244 : traits plus fins
     g.beginPath();
     for (const d of this.gouttes) {
       if (d.r >= pluie) continue;
       const l = lg * (0.7 + 0.6 * d.l);
+      if (!this.visible(d.x + l * ang, d.y + l) || !this.visible(d.x, d.y)) continue;
       g.moveTo(d.x, d.y);
       g.lineTo(d.x + l * ang, d.y + l);
     }
     g.stroke();
-    g.lineWidth = 0.8;
+    g.lineWidth = 0.5;
     for (const e of this.splash) {
-      const r = 1.5 + e.t * 16;
+      const r = 0.5 + e.t * 5; // C244 : ronds au sol bien plus petits
       g.strokeStyle = `rgba(225,235,250,${(0.5 * (1 - e.t / 0.35)).toFixed(3)})`;
       g.beginPath();
       g.ellipse(e.x, e.y, r * 1.6, r * 0.7, 0, 0, Math.PI * 2);

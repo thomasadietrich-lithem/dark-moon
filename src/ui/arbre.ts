@@ -211,14 +211,16 @@ export class ArbreTechno {
   }
 
   /** Prochain passage d'âge, proposé aussi dans la roue de la citadelle (Thomas, 2026-12-18, C116). */
-  ageSuivant(): { t: Techno; raison?: string } | null {
+  ageSuivant(): { t: Techno; raison?: string; cases?: { n: number; a: number } } | null {
     const t = TECHNOS.find((x) => x.ligne === "age" && !this.acquis.has(x.id) && x.age === this.age + 1);
     if (!t) return null;
     let raison: string | undefined;
     if (this.enCours) raison = this.enCours.id === t.id ? tr("Recherche en cours") : tr("Une recherche à la fois");
     else if (this.bloquee(t)) raison = tr("Pas dans cette mission.");
     else if (this.etat(t) !== "dis") raison = !this.assezDeCases(t) ? tr("{n} régions requises").replace("{n}", String(CASES_AGE[t.age] ?? 0)) : tr("Recherches requises");
-    return { t, raison };
+    // C245 (Thomas, 2026-12-19 13 h 48) : la condition de cases se voit (picto case revendiquée), comme les coûts
+    const n = CASES_AGE[t.age] ?? 0, a = this.lien.cases?.() ?? 0;
+    return { t, raison, cases: a < n ? { n, a } : undefined };
   }
 
   /** Lance une recherche (paie le prix) ; faux si impossible. */

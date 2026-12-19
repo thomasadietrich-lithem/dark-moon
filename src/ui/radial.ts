@@ -54,7 +54,7 @@ function placerAngles(choix: Choix[], sx: number, sy: number, R: number, rx: num
   return out;
 }
 
-export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Cadenas avec ce texte (ex. « Mission 3 ») : règle grisée par la prise en main. */ verrou?: string; /** Mot du bouton du ruban (« Construire » par défaut, « Lancer », « Envoyer »…). */ action?: string; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string; /** Ce qu'apporte (flèche verte ↗) ou coûte chaque mois (flèche rouge ↘) le bâtiment (Thomas, 2026-12-19 10 h 17). */ fleches?: { picto: string; haut: boolean }[] }
+export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Cadenas avec ce texte (ex. « Mission 3 ») : règle grisée par la prise en main. */ verrou?: string; /** Mot du bouton du ruban (« Construire » par défaut, « Lancer », « Envoyer »…). */ action?: string; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string; /** Ce qu'apporte (flèche verte ↗) ou coûte chaque mois (flèche rouge ↘) le bâtiment (Thomas, 2026-12-19 10 h 17). */ fleches?: { picto: string; haut: boolean }[]; /** Cases revendiquées demandées et possédées (passage d'âge, C245). */ cases?: { n: number; a: number } }
 
 function dessin(p: string, d: number, alpha = 1, style?: string): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -215,6 +215,15 @@ export class MenuCirculaire {
       n.textContent = c.nom;
       // Stockage et Maisons : pastilles peintes en couleur (Thomas, 2026-12-18 : s2 et m1)
       b.append(dessin(c.picto, Math.round((c.picto === "loupe" ? 44 : 50) * Math.max(0.88, k)), 1, c.style ?? (["caisse", "maison", "loupe", "longuevue"].includes(c.picto) ? "couleur" : undefined)), n);
+      if (c.cases && !c.age && !c.verrou) {
+        // C245 : pastille grisée, cadenas + case revendiquée + « 1/3 » posés dessus
+        b.classList.add("verr");
+        const g = document.createElement("em");
+        g.innerHTML = CADENAS;
+        g.append(dessin("revendiquee", 14, 1, "couleur"), `${c.cases.a}/${c.cases.n}`);
+        g.style.top = `${Math.round(50 * Math.max(0.88, k)) - 16}px`;
+        b.append(g);
+      }
       if (c.age || c.verrou) {
         b.classList.add("verr");
         const g = document.createElement("em");
@@ -439,6 +448,22 @@ export class MenuCirculaire {
     if (c.age) {
       l2.className = "l2 non";
       l2.innerHTML = `${CADENAS}${tr("Âge {n} requis").replace("{n}", ["", "I", "II", "III", "IV", "V"][c.age])}`;
+    } else if (c.cases) {
+      // C245 : ce qui manque, cases revendiquées comprises, en pictos sur une ligne
+      l2.className = "l2 non";
+      l2.append(tr("Manque"));
+      const m = document.createElement("span");
+      m.className = "mq";
+      m.title = tr("Cases revendiquées");
+      m.append(dessin("revendiquee", 18, 1, "couleur"), String(c.cases.n - c.cases.a));
+      l2.appendChild(m);
+      for (const k of STOCKS.filter((x) => (c.prix[x] ?? 0) > st[x])) {
+        const q = document.createElement("span");
+        q.className = "mq";
+        q.title = tr(NOM_STOCK[k]);
+        q.append(dessin(PICTO_STOCK[k], 18, 1, "couleur"), String((c.prix[k] ?? 0) - st[k]));
+        l2.appendChild(q);
+      }
     } else if (c.bloque) {
       l2.className = "l2 non";
       l2.innerHTML = `${c.verrou ? CADENAS : ""}`;
