@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.228 — 19 décembre 2026
+- Mission 1 rév. 47 et mission 4 rév. 14 : cases visibles et fermées réglées par Thomas dans l'atelier.
+
 ## 0.0.227 — 19 décembre 2026
 - Exploration : environ une fois sur trois, la trouvaille attend dans une caisse posée sur la case explorée, à ramasser ; une notification avec viseur l'annonce (C312, au hasard comme le veut Thomas).
 
