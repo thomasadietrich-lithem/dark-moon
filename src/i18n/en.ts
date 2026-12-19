@@ -999,4 +999,6 @@ export const EN: Record<string, string> = {
   "Nouveau : les bandes": "New: bands",
   "Une bande de morts marche sur la citadelle. Envoyez-lui votre escouade avant qu'elle n'atteigne les murs.": "A band of the dead is marching on the citadel. Send your squad before it reaches the walls.",
   "lune de sang": "blood moon",
+  "Suivre les traces de pas jusqu'à la lande": "Follow the footprints to the moor",
+  "le cairn de la lande": "the cairn on the moor",
 };

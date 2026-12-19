@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 5,
+ "revision": 6,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -44,6 +44,20 @@ export const S03: Scenario = {
    "difficulte": 1
   },
   {
+   "id": "traces",
+   "texte": "Suivre les traces de pas jusqu'à la lande",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "lieu",
+    "region": 42,
+    "x": 945,
+    "y": 366,
+    "note": "Validé quand la région 42 (landes) est explorée. Un repère de traces de pas est posé sur la carte à cet endroit, et la flèche « direction » le montre."
+   },
+   "note": "Thomas, 2026-12-19 14 h 05 : l'objectif 2 est de suivre les traces de pas jusqu'à une position indiquée (suite de la fin de la mission 2)."
+  },
+  {
    "id": "bande1",
    "texte": "Chasser la bande de squelettes de la lande",
    "categorie": "def",
@@ -65,9 +79,9 @@ export const S03: Scenario = {
  "evenements_cles": [
   {
    "id": "cairn",
-   "objectif": "escouade",
-   "moment": "debut",
-   "delai_jours": 15
+   "objectif": "traces",
+   "moment": "fin",
+   "note": "S'ouvre en arrivant au cairn."
   },
   {
    "id": "guetteur",
@@ -230,7 +244,7 @@ export const S03: Scenario = {
   40,
   45
  ],
- "regions_visibles_note": "Le camp et les 3 régions les plus proches. La lande (42) reste cachée : la bande en sort.",
+ "regions_visibles_note": "Le camp et les 3 régions les plus proches. La lande (42) reste cachée : les traces y mènent, puis la bande en sort.",
  "widgets": {
   "escouade": [
    "defense"
@@ -245,6 +259,10 @@ export const S03: Scenario = {
   "_fin": [
    "lune",
    "peur"
+  ],
+  "traces": [
+   "direction",
+   "c_inc"
   ]
  },
  "devoilement": [
@@ -396,5 +414,15 @@ export const S03: Scenario = {
   }
  ],
  "etat": "ÉCRIT et AUDITÉ le 2026-12-19 (demande de Thomas, 13 h 45 : « audit du scénario 3… fais-le tourner une fois et publie-le »). Rapport : claude/scenarios/audit_s03.md.",
+ "lieux": [
+  {
+   "id": "cairn",
+   "nom": "le cairn de la lande",
+   "region": 42,
+   "x": 945,
+   "y": 366,
+   "picto": "traces"
+  }
+ ],
  "carte_variation": "avalune_3"
 } as unknown as Scenario;

@@ -17,12 +17,15 @@ explore2: ["boussole"], explore3: ["boussole"], reg6: ["drapeau"], reg8: ["drape
   premier_evenement: ["#losange"], affaire_grain: ["#losange", "nourriture"], nourriture30: ["nourriture"],
   age2: ["t_age2"], hiver_sans_famine: ["#flocon", "nourriture"], briqueterie: ["argile"],
   depot_vivres2: ["nourriture"], reserve2: ["nourriture"],
+  // mission 3 (s03 rév. 6) : suivre les traces = la flèche ; escouade ; bande de squelettes
+  traces: ["#fleche"], escouade: ["milice"], bande1: ["#crane"],
 };
 /** Pictos dessinés en SVG pour les objectifs sans ressource : losange rouge d'événement (marqueur C), flocon d'hiver. */
 const SVG_OBJ: Record<string, string> = {
   "#losange": `<svg viewBox="0 0 20 20"><path d="M10 2 L17 10 L10 18 L3 10 Z" fill="#b3241c" stroke="#ffd678" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 6 V11.5 M10 14 V14.2" stroke="#fff3d6" stroke-width="1.8" stroke-linecap="round"/></svg>`,
   "#flocon": `<svg viewBox="0 0 20 20"><g stroke="#e8f2ff" stroke-width="1.6" stroke-linecap="round"><path d="M10 2 V18 M3.1 6 L16.9 14 M3.1 14 L16.9 6"/><path d="M8 3.6 L10 5.4 L12 3.6 M8 16.4 L10 14.6 L12 16.4" fill="none"/></g></svg>`,
 };
+SVG_OBJ["#crane"] = `<svg viewBox="0 0 20 20"><path d="M10 2.5 C5.6 2.5 3.4 5.6 3.4 9 C3.4 11.3 4.5 12.6 6 13.4 V16 H14 V13.4 C15.5 12.6 16.6 11.3 16.6 9 C16.6 5.6 14.4 2.5 10 2.5 Z" fill="#e8e2d0" stroke="#14121e" stroke-width="1"/><circle cx="7.3" cy="9.4" r="1.9" fill="#14121e"/><circle cx="12.7" cy="9.4" r="1.9" fill="#14121e"/><path d="M8.4 16 V14 M10 16 V14 M11.6 16 V14" stroke="#14121e" stroke-width=".8"/></svg>`;
 const FLECHE = `<svg viewBox="0 0 20 20"><path d="M3 4 L17 10 L3 16 L7 10 Z" fill="#14121e" stroke="#ffd678" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 function icone(p: string, d: number): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -429,7 +432,8 @@ export class WidgetObjectif {
       else if (o.id === "final") pi.innerHTML = FLECHE;
       else
         for (const k of PICTOS_OBJ[o.id] ?? []) {
-          if (SVG_OBJ[k]) pi.insertAdjacentHTML("beforeend", SVG_OBJ[k]);
+          if (k === "#fleche") pi.insertAdjacentHTML("beforeend", FLECHE);
+          else if (SVG_OBJ[k]) pi.insertAdjacentHTML("beforeend", SVG_OBJ[k]);
           else pi.appendChild(icone(k, 18));
         }
       if (pi.childNodes.length) this.titre.appendChild(pi);

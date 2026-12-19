@@ -32,7 +32,7 @@ export interface Scenario {
   saisons?: { mode: string; debut_jour?: number; [k: string]: unknown };
   /** Dévoilement (claude/PRISE_EN_MAIN.md) : état de départ de chaque élément et ce qui l'allume. */
   devoilement?: RegleDevoilement[];
-  objectifs: { id: string; texte: string; categorie?: string; difficulte?: number; note_niveaux?: string; echoue_si?: string; echec?: string; risque_defaite?: boolean; [note: `note${string}`]: unknown }[]; objectif_final: string;
+  objectifs: { id: string; texte: string; categorie?: string; difficulte?: number; note_niveaux?: string; echoue_si?: string; echec?: string; risque_defaite?: boolean; /** s03 rév. 6 : { type: "lieu", x, y } = atteindre ce lieu (sa case explorée). */ mesure?: { type: string; region?: number; x?: number; y?: number }; [note: `note${string}`]: unknown }[]; objectif_final: string;
   /** Widgets animés par objectif (Thomas, 2026-12-17) ; « _fin » = objectif final. */
   widgets?: Record<string, string[]>;
   /** Événements clés : au mois N, ou au début / à la fin d'un objectif (« _fin » = objectif final), avec un délai. */
@@ -41,6 +41,8 @@ export interface Scenario {
   lunes_sang?: Evenement[];
   /** Lieu de l'objectif final, sans picto sur la carte (Thomas, 2026-12-17). */
   lieu_final?: { nom: string; x: number; y: number; note?: string; region?: number };
+  /** Repères posés sur la carte (s03 rév. 6 : le cairn, picto « traces »). */
+  lieux?: { id: string; nom?: string; region?: number; x: number; y: number; picto?: string }[] | Record<string, unknown>;
   /** Phrase de l'écran de victoire, en accroche vers la mission suivante (fil événements, 2026-12-19). */
   fin_texte?: string;
   /** Alertes retenues jusqu'à un objectif (fil événements, s01 rév. 41) : sans ce champ, comportement habituel. */

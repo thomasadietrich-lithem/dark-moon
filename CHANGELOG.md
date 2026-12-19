@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.170 (2026-12-19)
+- Mission 3 rév. 6 : nouvel objectif 2 « Suivre les traces de pas jusqu'à la lande ». La flèche montre la lande, des traces de pas y mènent, et le cairn s'ouvre en y arrivant.
+- Pictos d'objectif de la mission 3 : flèche, milice, crâne.
+
 ## 0.0.169 (2026-12-19)
 - Mort d'un habitant : le pion vert de la population s'efface, son fantôme monte puis s'envole, et le pion revient ; le pion bleu ne bouge pas (C248).
 - Morts : un losange rouge avec une stèle apparaît sur la citadelle. Les morts sont groupés (×N), un toucher les règle toutes (C249). Le signe « † » de la population est retiré (pas de croix).

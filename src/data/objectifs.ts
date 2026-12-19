@@ -5,6 +5,8 @@
 import type { Scenario } from "./scenarios/s01";
 
 export interface EtatObjectif {
+  /** s03 rév. 6 : la case de ce point (coordonnées de l'atelier) est-elle explorée ? */
+  lieuVu?: (x: number, y: number, region?: number) => boolean;
   /** Niveaux des bâtiments de la citadelle et des réserves (jeu.base), une fois finis. */
   base?: Record<string, number>;
   /** Explorations terminées depuis le début de la partie. */
@@ -82,7 +84,11 @@ export const OBJECTIFS: Objectif[] = [];
 
 export function chargerObjectifs(sc: Scenario): void {
   OBJECTIFS.length = 0;
-  for (const o of sc.objectifs) OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? { but: 1, mesure: () => 0 }) });
+  for (const o of sc.objectifs) {
+    const m = o.mesure;
+    const lieu = m?.type === "lieu" && m.x !== undefined && m.y !== undefined ? { but: 1, mesure: (e: EtatObjectif) => (e.lieuVu?.(m.x!, m.y!, m.region) ? 1 : 0) } : undefined;
+    OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? { but: 1, mesure: () => 0 }) });
+  }
   // s02 rév. 20 (Thomas, 2026-12-19 10 h 34) : { type: "batiment", id, niveau } = atteindre ce niveau (construction finie)
   const fm = sc.objectif_final_mesure;
   // s03 rév. 4 : { type: "objectif", id } = la mesure d'un objectif connu (lune1 : première lune de sang sans perdre de case)

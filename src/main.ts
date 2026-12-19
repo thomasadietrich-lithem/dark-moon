@@ -1237,6 +1237,7 @@ function draw(): void {
       if ((jeu.contestees ?? []).includes(id)) continue;
       dessinerJauge(ctx, { type: "ennemi" } as unknown as Chantier, "epees", sx, sy, v / 100, horloge.jour, t, horloge.enPause);
     }
+    dessinerLieux(ctx);
     dessinerAlerte(ctx, t);
     dessinerDeuil(ctx, t);
   }
@@ -2201,7 +2202,7 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
     g.stroke();
   }
   // flèche au bord de l'écran vers le lieu final (la tour de Malbuisson), qui respire avec le halo
-  const lf = SC.lieu_final;
+  const lf = cibleDirection();
   if (carte.includes("direction") && lf && (objectif?.pose() ?? true)) {
     // coordonnées du scénario (atelier) → carte : × 0,8 ; le repère se pose au centre de la case (Thomas, 2026-12-18)
     const ctf = map.regionAt(lf.x * 0.8, lf.y * 0.8);
@@ -2263,6 +2264,42 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
   g.restore();
 }
 
+/** La flèche montre le lieu de l'objectif en cours s'il en a un (s03 rév. 6 : le cairn), sinon le lieu final. */
+function cibleDirection(): { x: number; y: number } | undefined {
+  const o = SC.objectifs[jeu.objectif];
+  const m = o?.mesure;
+  if (m?.type === "lieu" && m.region !== undefined && map.fiches[m.region]) {
+    const f = map.fiches[m.region];
+    return { x: f.x / 0.8, y: f.y / 0.8 };
+  }
+  if (m?.type === "lieu" && m.x !== undefined && m.y !== undefined) return { x: m.x, y: m.y };
+  return SC.lieu_final;
+}
+/** Traces de pas vers les repères de la mission (s03 rév. 6), tant que l'objectif qui les vise est en cours. */
+function dessinerLieux(g: CanvasRenderingContext2D): void {
+  const o = SC.objectifs[jeu.objectif];
+  const m = o?.mesure;
+  if (!Array.isArray(SC.lieux) || m?.type !== "lieu") return;
+  for (const l of SC.lieux) {
+    if (l.x !== m.x || l.y !== m.y) continue;
+    const id = l.region ?? m.region ?? map.regionAt(l.x * 0.8, l.y * 0.8);
+    const [sx, sy] = id !== null ? map.centreEcran(id, cam) : [0, 0];
+    const k = Math.min(1.4, Math.max(0.8, cam.zoom));
+    g.save();
+    g.fillStyle = "rgba(40,30,24,.75)";
+    // quatre paires de pas qui mènent au centre de la case
+    for (let i = 0; i < 4; i++) {
+      const bx = sx - (34 - i * 10) * k, by = sy + (18 - i * 5) * k;
+      for (const [dx, dy] of [[-3, 0], [3, -4]]) {
+        g.beginPath();
+        g.ellipse(bx + dx * k, by + dy * k, 2.2 * k, 3.6 * k, -1.1, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    g.restore();
+  }
+}
+
 /** C200 (Thomas, 2026-12-19 10 h 28) : un bâtiment ne compte pour un objectif qu'une fois fini (niveau 1 atteint, pas en chantier). */
 function bati(id: string): number {
   return [...jeu.batiments.entries()].filter(([t, b]) => b.id === id && b.niveau >= 1 && !(b.niveau === 1 && jeu.chantierSur(t))).length;
@@ -2274,6 +2311,8 @@ function etatObjectifs(): EtatObjectif {
   const ct = tour ? caseElement(tour) : null;
   return {
     explorations: jeu.explorations,
+    // la région du scénario fait foi (ses x, y d'atelier ne tombent pas toujours dans la même case sur la carte 1280)
+    lieuVu: (x, y, region) => { const id = region ?? map.regionAt(x * 0.8, y * 0.8); return id !== null && !map.hidden.has(id); },
     possedees: [...map.statuts.values()].filter((x) => x === "possede").length,
     champs: bati("champs"),
     scieries: bati("scierie"),
