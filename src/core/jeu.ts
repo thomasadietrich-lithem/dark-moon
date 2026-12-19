@@ -64,6 +64,8 @@ export class Jeu {
   mortsAlerte = 0;
   /** Morts des ravages, en fractions, jusqu'à faire un habitant entier. */
   mortsFrac = 0;
+  /** Option prise à chaque événement réglé (index), pour les gains conditionnels (s01 rév. 44). */
+  optionsChoisies: Record<string, number> = {};
   /** Hasard propre à la partie (trouvailles d'exploration, départ variable) : état du générateur à graine, sauvegardé. */
   rngEtat = 20261218;
   /** Cases possédées hors citadelle, et celles qui portent un bâtiment : données par la carte avant chaque `avance`. */

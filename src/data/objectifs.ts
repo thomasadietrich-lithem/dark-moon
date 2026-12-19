@@ -5,6 +5,10 @@
 import type { Scenario } from "./scenarios/s01";
 
 export interface EtatObjectif {
+  /** s03 rév. 10 : escouades à l'arrêt sur une case revendiquée qui a une ressource. */
+  escouadesPostees?: number;
+  /** Niveau atteint d'une ligne de recherche (remparts → 1 pour la Palissade). */
+  niveauRecherche?: (ligne: string) => number;
   /** s03 rév. 6 : la case de ce point (coordonnées de l'atelier) est-elle explorée ? */
   lieuVu?: (x: number, y: number, region?: number) => boolean;
   /** Niveaux des bâtiments de la citadelle et des réserves (jeu.base), une fois finis. */
@@ -70,7 +74,8 @@ const MESURES: Record<string, { but: number; mesure: (e: EtatObjectif) => number
   vivres40: { but: 40, mesure: (e) => e.vivres },
   // mission 2, s02 rév. 13 (C190) : 30 de nourriture avant l'hiver
   nourriture30: { but: 30, mesure: (e) => e.vivres },
-  stock30: { but: 60, mesure: (e) => Math.min(30, e.vivres) + Math.min(30, e.bois) },
+  // s01 rév. 44 (Thomas, 2026-12-19 14 h 46) : 25 nourriture et 25 bois
+  stock30: { but: 50, mesure: (e) => Math.min(25, e.vivres) + Math.min(25, e.bois) },
   hiver_sans_famine: { but: 90, mesure: (e) => e.joursHiver },
   recherche1: { but: 1, mesure: (e) => e.recherches },
   briqueterie: { but: 1, mesure: (e) => e.briqueteries },
@@ -87,7 +92,10 @@ export function chargerObjectifs(sc: Scenario): void {
   for (const o of sc.objectifs) {
     const m = o.mesure;
     const lieu = m?.type === "lieu" && (m.region !== undefined || (m.x !== undefined && m.y !== undefined)) ? { but: 1, mesure: (e: EtatObjectif) => (e.lieuVu?.(m.x ?? 0, m.y ?? 0, m.region) ? 1 : 0) } : undefined;
-    OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? { but: 1, mesure: () => 0 }) });
+    const mo = m as { type?: string; id?: string; niveau?: number } | undefined;
+    const poste = mo?.type === "escouade_postee" ? { but: 1, mesure: (e: EtatObjectif) => Math.min(1, e.escouadesPostees ?? 0) } : undefined;
+    const rech = mo?.type === "recherche" && mo.id ? { but: mo.niveau ?? 1, mesure: (e: EtatObjectif) => e.niveauRecherche?.(mo.id!) ?? 0 } : undefined;
+    OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? poste ?? rech ?? { but: 1, mesure: () => 0 }) });
   }
   // s02 rév. 20 (Thomas, 2026-12-19 10 h 34) : { type: "batiment", id, niveau } = atteindre ce niveau (construction finie)
   const fm = sc.objectif_final_mesure;

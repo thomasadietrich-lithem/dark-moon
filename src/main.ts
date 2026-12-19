@@ -152,6 +152,15 @@ const astuces = new Astuces([
     premier: 4,
     delai: 90,
   },
+  // s03 rév. 10 (Thomas, 2026-12-19 14 h 46) : plus aucune escouade pendant un objectif militaire, après en avoir formé une
+  {
+    id: "escouade_perdue",
+    texte: "Votre escouade est tombée. Formez-en une nouvelle à la citadelle.",
+    quand: () => !!SC.alertes?.escouade_perdue && jeu.objFin.escouade !== undefined && jeu.escouadesPrevues() === 0
+      && ["def", "mil"].includes(SC.objectifs[jeu.objectif]?.categorie ?? ""),
+    premier: 2,
+    delai: 60,
+  },
   {
     id: "troupe",
     texte: "Postez une escouade sur une case de ressource : elle y récolte peu à peu, et la revendiquer vous coûtera moins d'or.",
@@ -1453,6 +1462,9 @@ function combats(): void {
       // s03 rév. 9 : la bande sort dès que l'événement nommé est réglé (le cairn de la lande), quelle que soit l'option
       const ev = (a as { evenement?: string }).evenement;
       if (a.quand === "apres_evenement" && ev && jeu.evenementsFaits.includes(ev)) jeu.attaquesEcrites[a.id] = horloge.jour;
+      // s03 rév. 10 (Thomas, 2026-12-19 14 h 46) : la nuit de la lune de sang n° rang, même pendant la paix de l'an 1
+      const rang = (a as { rang?: number }).rang ?? 1;
+      if (a.quand === "lune_sang" && jeu.lunesSang >= rang && map.sang && map.nuit > 0.5) jeu.attaquesEcrites[a.id] = horloge.jour;
       continue;
     }
     if (horloge.jour < etat + (a.delai_jours ?? 0)) continue;
@@ -1775,6 +1787,18 @@ function appliquerOption(e: Evenement, i: number): void {
         if (jeu.stocks[st] > avant) toast(`+${Math.round(jeu.stocks[st] - avant)} ${tr(NOM_STOCK[st])}`);
       }
     }
+    // s01 rév. 44 (Thomas, 2026-12-19 14 h 46) : gain de plus si une option précise a été prise plus tôt
+    const bonus = suite?.bonus_si_choix;
+    if (bonus && (jeu.optionsChoisies ??= {})[bonus.evenement] === bonus.option) {
+      for (const [g, v] of Object.entries(bonus.gain)) {
+        const st = STOCK[g] ?? (g as Stock);
+        if (!(st in jeu.stocks)) continue;
+        const avant = jeu.stocks[st];
+        jeu.stocks[st] = Math.min(jeu.capacite(st), avant + v);
+        if (jeu.stocks[st] > avant) toast(`+${Math.round(jeu.stocks[st] - avant)} ${tr(NOM_STOCK[st])}`);
+      }
+    }
+    (jeu.optionsChoisies ??= {})[e.id] = i;
   }
 }
 
@@ -2353,6 +2377,8 @@ function etatObjectifs(): EtatObjectif {
     champs: bati("champs"),
     scieries: bati("scierie"),
     escouades: jeu.escouades.length,
+    escouadesPostees: jeu.escouades.filter((e) => e.vers === undefined && e.tuile !== map.citadelle && map.statuts.get(e.tuile) === "possede" && !!map.fiches[e.tuile]?.ressource && map.fiches[e.tuile].ressource !== "friche").length,
+    niveauRecherche: (ligne) => (arbre ? niveauLigne(arbre.acquis, ligne) : 0),
     age: jeu.age,
     luneSang: jeu.luneSang,
     bandesDetruites: jeu.bataille.bandesDetruites ?? 0,
