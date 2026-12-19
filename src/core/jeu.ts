@@ -26,8 +26,10 @@ export interface Chantier { tuile: number; type: TypeChantier; debut: number; du
  * de peur »). Chiffres d'exemple : on part de 5, on perd une étoile par palier de Peur (30, 50, 70) et par demi-année
  * passée au-delà de la première année et demie. Jamais moins d'une étoile pour une victoire.
  */
-export function etoilesFin(joursJoues: number, peur: number): number {
+export function etoilesFin(joursJoues: number, peur: number, morts = 0): number {
   let n = 5;
+  // C283 (Thomas, 2026-12-19 17 h 33) : au moins une étoile en moins si des villageois sont morts
+  if (morts > 0) n -= 1;
   n -= [30, 50, 70].filter((s) => peur >= s).length;
   n -= Math.max(0, Math.ceil((joursJoues - 540) / 180));
   return Math.max(1, Math.min(5, n));
@@ -62,6 +64,8 @@ export class Jeu {
   froidJusqua = -1;
   /** C249 : morts pas encore « vus » (losange à la stèle sur la citadelle, groupés, un toucher les règle toutes). */
   mortsAlerte = 0;
+  /** Villageois morts depuis le début de la mission (C283 : une étoile en moins). */
+  mortsMission = 0;
   /** Morts des ravages, en fractions, jusqu'à faire un habitant entier. */
   mortsFrac = 0;
   /** Option prise à chaque événement réglé (index), pour les gains conditionnels (s01 rév. 44). */

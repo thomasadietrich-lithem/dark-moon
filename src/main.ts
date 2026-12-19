@@ -1261,7 +1261,7 @@ function draw(): void {
         if (suivante) localStorage.setItem("dm_suite", String(suivante));
         if (jeu.mode === "campagne") localStorage.setItem("dm_campagne", String(Math.max(Number(localStorage.getItem("dm_campagne") ?? 0), jeu.mission)));
         son.jouer("victoire");
-        const et = etoilesFin(horloge.jour - jeu.debutPartie, jeu.peur);
+        const et = etoilesFin(horloge.jour - jeu.debutPartie, jeu.peur, jeu.mortsMission);
         const meilleures = (PREFS.lire("etoiles", {}) as Record<string, number>);
         meilleures[SC.id] = Math.max(meilleures[SC.id] ?? 0, et);
         PREFS.ecrire("etoiles", meilleures);
@@ -1271,6 +1271,7 @@ function draw(): void {
           // gravure de fin (s02 rév. 33, s03 rév. 11) ; sans fichier, rien
           gravure: SC.fin_gravure ? gravureUrl(SC.fin_gravure) || undefined : undefined,
           suivante: suivante ? () => nouvellePartie("campagne", suivante) : undefined,
+          morts: jeu.mortsMission,
         });
       }
       popMax = Math.max(popMax, jeu.stocks.population);
@@ -1294,7 +1295,7 @@ function draw(): void {
       // morts de faim : animation sur la population
       for (const b of jeu.bilans.splice(0)) {
         ressources.morts(b.morts);
-        if (b.morts > 0) { jeu.mortsAlerte += b.morts; son.jouer("mort_villageois"); }
+        if (b.morts > 0) { jeu.mortsAlerte += b.morts; jeu.mortsMission += b.morts; son.jouer("mort_villageois"); }
         if (b.froid) { jeu.froidMorts = b.froid; jeu.froidJusqua = horloge.jour + 30; }
         if (b.froid) journal.ajouter("alerte", tr("Morts de froid"), tr("{n} habitants qui dormaient dehors sont morts de froid. Bâtissez des Maisons.").replace("{n}", String(b.froid)));
       }
@@ -1618,6 +1619,7 @@ function combats(): void {
     const n = Math.floor(jeu.mortsFrac);
     jeu.mortsFrac -= n;
     jeu.mortsAlerte += n;
+    jeu.mortsMission += n;
     ressources?.morts(n);
     if (horloge.jour - sonMortRavage >= 5) { sonMortRavage = horloge.jour; son.jouer("mort_villageois"); }
   }

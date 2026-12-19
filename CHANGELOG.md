@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.208
+- Fin de mission : des villageois morts (faim, froid, attaque) coûtent une étoile, et l'écran de victoire le dit (C283).
+
 ## 0.0.207
 - Morts de villageois : seule la stèle s'affiche sur la citadelle, plus de rond bleu « morts de froid » (C281).
 - Mission 4 rév. 5 : la défaite par faction marche (« faction » au lieu de « faction_100 ») ; alertes sans-logis et escouade perdue. Le test échoue désormais si un scénario cite une défaite inconnue du jeu.

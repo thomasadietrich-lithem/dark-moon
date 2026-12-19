@@ -1098,4 +1098,5 @@ export const EN: Record<string, string> = {
   "Recherche achevée : {r}.": "Research complete: {r}.",
   "Une contrée découverte": "A region discovered",
   "Le duc vous envoie au dernier nom de la liste d'Aymeric, une vallée plus au sud, avec un hiver pour la tenir. Le grenier y sera bientôt vide, et Gautier a déjà fait creuser trois tombes.": "The duke sends you to the last name on Aymeric's list, a valley further south, with one winter to hold it. The granary there will soon be empty, and Gautier has already had three graves dug.",
+  "Une étoile en moins : {n} villageois morts pendant la mission.": "One star less: {n} villagers died during the mission.",
 };

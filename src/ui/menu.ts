@@ -247,6 +247,8 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .fin h2{text-align:center;font-size:32px;letter-spacing:.16em;font-weight:normal;color:#f2ecdc;margin:0;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .m5 .fin.def h2{color:#e2483a}
 .m5 .etoiles{display:flex;gap:10px;justify-content:center;font-size:34px;line-height:1}
+.m5 .perte-et{text-align:center;font-size:13px;color:#e8a09a;margin:4px 0 2px;opacity:0;animation:m5ap .4s ease 2.2s forwards}
+@keyframes m5ap{to{opacity:1}}
 .m5 .etoiles span{color:rgba(20,18,26,.45)}
 .m5 .etoiles span.on{color:#ffd678;text-shadow:0 1px 3px rgba(0,0,0,.6);opacity:0;transform:scale(.3);animation:m5etoile .5s cubic-bezier(.2,1.6,.4,1) forwards}
 .m5 .etoiles.arg span.on{color:#dfe4ea}
@@ -346,8 +348,8 @@ export class Menu {
   private retourPrm: Ecran = "menu";
   private ongletPrm = 0;
   private missionVue = -1;
-  private fin: { cause: string; jour: number; victoire: boolean; etoiles: number; texte?: string; gravure?: string; suivante?: () => void } | null = null;
-  private victoireOpts: { texte?: string; gravure?: string; suivante?: () => void } = {};
+  private fin: { cause: string; jour: number; victoire: boolean; etoiles: number; texte?: string; gravure?: string; suivante?: () => void; morts?: number } | null = null;
+  private victoireOpts: { texte?: string; gravure?: string; suivante?: () => void; morts?: number } = {};
 
   constructor(private horloge: Horloge, private map: AnimatedMap, private actions: ActionsMenu) {
     enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
@@ -553,7 +555,7 @@ export class Menu {
   }
 
   /** Victoire : texte propre à la mission, et bouton « Mission suivante » quand la campagne continue. */
-  ouvrirVictoire(jour: number, etoiles = 0, o: { texte?: string; gravure?: string; suivante?: () => void } = {}): void {
+  ouvrirVictoire(jour: number, etoiles = 0, o: { texte?: string; gravure?: string; suivante?: () => void; morts?: number } = {}): void {
     this.victoireOpts = o;
     this.ouvrirDefaite("temps", jour, true, etoiles);
   }
@@ -723,6 +725,8 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
         ? `<span class="on" style="animation-delay:${(0.35 + i * 0.28).toFixed(2)}s">★</span>`
         : `<span class="vide" style="animation-delay:${apres.toFixed(2)}s">★</span>`;
       et += "</div>";
+      // C283 (Thomas, 2026-12-19 17 h 33) : des villageois morts coûtent une étoile, et on le dit
+      if (f.morts) et += `<div class="perte-et">${t("Une étoile en moins : {n} villageois morts pendant la mission.").replace("{n}", String(f.morts))}</div>`;
     }
     const fa = s.factions;
     const barre = (v: number, c: string) => `<div><div class="b"><i style="height:${Math.round(Math.min(100, v))}%;background:${c}"></i></div></div>`;
