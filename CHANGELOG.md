@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.209
+- Mission 3 : la partie restait bloquée à l'objectif 2 (les traces). L'objectif suivant attend le cairn, et le cairn attendait la fin des traces. Un objectif tenu note maintenant sa fin même s'il attend un événement (C284).
+
 ## 0.0.208
 - Fin de mission : des villageois morts (faim, froid, attaque) coûtent une étoile, et l'écran de victoire le dit (C283).
 

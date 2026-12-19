@@ -1211,8 +1211,11 @@ function draw(): void {
         && (k.obligatoire_avant === "_fin" ? "final" : k.obligatoire_avant) === suivant && !jeu.evenementsFaits.includes(k.id))
         // s03 rév. 13 (Thomas, 2026-12-19 16 h 06) : attend_evenement = l'objectif ne s'ouvre qu'une fois cet événement réglé
         || ((): boolean => { const ae = (SC.objectifs.find((o) => o.id === suivant) as { attend_evenement?: string } | undefined)?.attend_evenement; return !!ae && !jeu.evenementsFaits.includes(ae); })();
+      // C284 (mission 3, Thomas 2026-12-19 17 h 38) : un objectif tenu qui attend un événement note quand même sa fin,
+      // sinon l'événement clé « à la fin » de cet objectif (le cairn) ne vient jamais et la partie reste bloquée
+      if (attend && oc && jeu.objFin[oc.id] === undefined && oc.mesure(eo) >= oc.but) jeu.objFin[oc.id] = horloge.jour;
       if (!attend && jeu.objectif < OBJECTIFS.length && OBJECTIFS[jeu.objectif].mesure(eo) >= OBJECTIFS[jeu.objectif].but && (!objectif || objectif.peutPasser())) {
-        jeu.objFin[OBJECTIFS[jeu.objectif].id] = horloge.jour;
+        jeu.objFin[OBJECTIFS[jeu.objectif].id] ??= horloge.jour;
         jeu.objectif++;
         objectif?.maj(eo, jeu.objectif);
       }
