@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.138 — 2026-12-19
+
+- Campagne : la tuile de la mission 2 dit « plus au sud », comme le récit (FR et EN) ; ancienne traduction « plus au nord » retirée.
+
 ## 0.0.137 — 2026-12-19
 
 - C201 : le ruban de la roue passe devant les pastilles qu'il traverse (elles s'effacent derrière), plus de découpe.
