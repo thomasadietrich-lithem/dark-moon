@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.198
+- Mission 4 « Les trois voix » jouable (s04 rév. 1) : départ en région 37 à l'Âge II, citadelle II et Maisons II (base_depart), influence de départ 25 % (influence_depart), nouvelles mesures possede, impots_leves, age, construit et factions_sous, fenêtre « Les paliers de l'influence » (fioles avec 50, 70 et 90 % écrits), 7 illustrations.
+- Correctif : une fenêtre d'explication qui s'allume au règlement d'un événement attend que ce choix soit fait (avant, elle remplaçait l'événement et le temps restait arrêté).
+- Mission 3 : plus aucune trace de pas (C272).
+- Mission 2 (s02 rév. 47) : à l'étape argile, seul l'Éclaireur trouve l'argilière ; la longue-vue puis l'argile clignotent dans la roue, et une case cachée de la zone refuse l'exploration directe.
+- Musique : banque calme + Harvest Season, King's Feast, The Old Tower Inn (RandomMind) ; banque angoissante + Dark Heart (CC0, OpenGameArt).
+
 ## 0.0.197
 - Fluidité (fil perf) : la goutte d'encre des illustrations se calcule en 210 px et à 20 images par seconde (environ 12 fois moins de calcul), une seule à la fois ; image fixe directe si elle a déjà été jouée ou en qualité Économique.
 

@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 46,
+ "revision": 47,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -432,6 +432,11 @@ export const S02: Scenario = {
   "grenier50": [
    "res_nou",
    "res_bois"
+  ],
+  "argiliere": [
+   "citadelle",
+   "eclaireur",
+   "c_argile"
   ]
  },
  "devoilement": [
@@ -716,5 +721,15 @@ export const S02: Scenario = {
   43
  ],
  "regions_fermees_note": "Zones fermées posées par Thomas dans l'atelier (inaccessibles dans la mission : ni exploration ni revendication, trop lointaines).",
- "tuile": "Une seconde vallée, plus au sud, et un hiver pour la tenir. Le grenier y sera bientôt vide."
+ "tuile": "Une seconde vallée, plus au sud, et un hiver pour la tenir. Le grenier y sera bientôt vide.",
+ "widgets_note_argiliere": "Guidage en trois temps, comme d'habitude : 1) la citadelle s'allume ; 2) dans sa roue, le bouton Éclaireur (picto longuevue), puis le choix Argile ; 3) une fois l'argilière montrée par l'éclaireur, sa case s'allume (chevron) jusqu'à la fin de l'objectif. Thomas, 2026-12-19 16 h 17.",
+ "eclaireur_seul": {
+  "ressource": "argile",
+  "regions": [
+   0,
+   25
+  ],
+  "refus": "Le terrain est trop vaste pour vos hommes : envoyez l'éclaireur depuis la citadelle.",
+  "note": "Les argilières ne se découvrent qu'avec l'éclaireur : explorer ces cases à la main est refusé avec ce message. L'éclaireur envoyé pour l'argile les révèle (la plus proche, 25). Thomas, 2026-12-19 16 h 17."
+ }
 };

@@ -33,5 +33,12 @@
  "lac": "mon_noye",
  "morts": "mon_crypte",
  "nuit": "mon_ombre",
- "puits": "lie_puits"
+ "puits": "lie_puits",
+ "chambre": "chambre",
+ "registre": "registre",
+ "conseil": "conseil",
+ "dot": "dot",
+ "soldes": "soldes",
+ "autel": "autel",
+ "fin_m4": "fin_m4"
 }

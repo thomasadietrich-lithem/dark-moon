@@ -28,6 +28,19 @@ if os.path.exists(os.path.join(src, 's03.json')):
       '/** Mission 3 « Les os de la lande » (fil événements, audit du 2026-12-19). Généré par scripts/scenarios.py depuis claude/scenarios/s03.json ; ne pas modifier à la main. */\n'
       'import type { Scenario } from "./s01";\n\nexport const S03: Scenario = ' + corps(d3) + ' as unknown as Scenario;\n')
     print('s03', d3.get('revision'))
+for n, nom in ((4, 'Les trois voix'),):
+    pj = os.path.join(src, f's0{n}.json')
+    if not os.path.exists(pj): continue
+    dn = lit(f's0{n}.json')
+    c = dn.get('carte')
+    if isinstance(c, dict):
+        b = c.get('base') or {}
+        dn['carte_variation'] = c.get('variation')
+        dn['carte'] = [{'el': 'base', 'x': round(b['x'] / 0.8), 'y': round(b['y'] / 0.8), 'region': b.get('region')}] if b else []
+    open(os.path.join(dst, f's0{n}.ts'), 'w').write(
+      f'/** Mission {n} « {nom} » (fil événements). Généré par scripts/scenarios.py depuis claude/scenarios/s0{n}.json ; ne pas modifier à la main. */\n'
+      f'import type {{ Scenario }} from "./s01";\n\nexport const S0{n}: Scenario = ' + corps(dn) + ' as unknown as Scenario;\n')
+    print(f's0{n}', dn.get('revision'))
 r = lit('reserve_m3_m5.json')
 open(os.path.join(dst, 'reserve.ts'), 'w').write(
   '/** Contenu mis de côté pour les missions 3 à 5 (escouade, bande du sud, guetteur, lunes de sang) ; la partie libre s\'en sert. Généré par scripts/scenarios.py depuis claude/scenarios/reserve_m3_m5.json. */\n'

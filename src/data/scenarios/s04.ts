@@ -1,0 +1,642 @@
+/** Mission 4 « Les trois voix » (fil événements). Généré par scripts/scenarios.py depuis claude/scenarios/s04.json ; ne pas modifier à la main. */
+import type { Scenario } from "./s01";
+
+export const S04: Scenario = {
+ "id": "s04",
+ "revision": 1,
+ "campagne": "La Lune Noire",
+ "mission": 4,
+ "titre": "Les trois voix",
+ "recit": "Chacun réclamait le mérite de la nuit, alors le duc vous envoie au nord, à la tour de Malbuisson, avec les trois sur les talons. Ysolde, Gautier et Odon y veulent chacun la place de messire Aymeric.",
+ "fin_texte": "L'enceinte de pierre tient, et les trois voix se taisent quand vous passez. Dans les fondations, les maçons ont trouvé la dernière page d'Aymeric : une date, et dessous, une lune noircie à l'encre.",
+ "tuile": "La tour de Malbuisson, et trois voix qui la veulent. Vous devez tenir les factions.",
+ "depart": {
+  "or": 60,
+  "bois": 30,
+  "nourriture": 30,
+  "argile": 20,
+  "note": "Âge II, citadelle II. 20 briques (plafond de départ) : il en manque 10 pour l'Âge III, soit une Briqueterie sur l'argilière 0 voisine pendant 3 mois, ou deux. Thomas, 2026-12-19 16 h 00 : mission 4, départ au nord-est."
+ },
+ "base_depart": {
+  "citadelle": 2,
+  "maisons": 2,
+  "note": "NOUVEAU champ : niveaux de départ des bâtiments de la citadelle (mission avancée)."
+ },
+ "influence_depart": {
+  "a": 25,
+  "m": 25,
+  "c": 25,
+  "note": "NOUVEAU champ (%). Bas, parce que l'influence monte d'elle-même : +2 % aux Aristocrates à chaque bâtiment fini, l'impôt, puis le conseil (+3 flèches). Sinon « sous 50 % » risque de bloquer."
+ },
+ "age_depart": 2,
+ "duree_visee_min": 16,
+ "defaites": [
+  "faction_100",
+  "citadelle",
+  "famine_totale"
+ ],
+ "saisons": {
+  "mode": "normal",
+  "debut": "début mars",
+  "debut_jour": 64,
+  "note": "Comme la mission 3 : début mars, sans pleine lune au départ. Lune de sang vers le jour 337 (décembre), puis l'an 2 n'est plus en paix."
+ },
+ "themes": [
+  "nob",
+  "pol"
+ ],
+ "carte": [
+  {
+   "el": "base",
+   "x": 1335,
+   "y": 201,
+   "region": 37
+  }
+ ],
+ "lieu_final": null,
+ "lieux": [
+  {
+   "id": "malbuisson",
+   "nom": "la tour de Malbuisson",
+   "region": 6,
+   "picto": "tour",
+   "note": "La tour existe déjà sur la carte (démo 0.0.98, région 6)."
+  }
+ ],
+ "regions_visibles": [
+  37,
+  41,
+  29,
+  3
+ ],
+ "regions_fermees": [],
+ "objectifs": [
+  {
+   "id": "tour",
+   "texte": "Revendiquer la tour de Malbuisson",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "possede",
+    "region": 6,
+    "note": "NOUVELLE : la région 6 est à vous."
+   },
+   "note": "Thomas, 2026-12-19 16 h 00 : mission 4 écrite avec toutes les règles (structure, récit, jeu), départ au nord-est."
+  },
+  {
+   "id": "impot",
+   "texte": "Lever un impôt exceptionnel",
+   "categorie": "eco",
+   "difficulte": 1,
+   "mesure": {
+    "type": "impots_leves",
+    "but": 1,
+    "note": "NOUVELLE : nombre d'impôts exceptionnels levés dans la mission."
+   },
+   "note": "Apprend l'impôt : de l'or tout de suite, mais les Aristocrates et la Peur montent."
+  },
+  {
+   "id": "age3",
+   "texte": "Atteindre l'Âge III",
+   "categorie": "eco",
+   "difficulte": 2,
+   "mesure": {
+    "type": "age",
+    "but": 3,
+    "note": "Comme age2, au niveau 3 : 50 or et 30 briques. Il faut une Briqueterie sur l'argilière 0 et une Réserve de briques."
+   },
+   "note": "Débloque la pierre."
+  },
+  {
+   "id": "carriere",
+   "texte": "Ouvrir une Carrière sur la montagne",
+   "categorie": "eco",
+   "difficulte": 1,
+   "mesure": {
+    "type": "construit",
+    "id": "carriere",
+    "but": 1,
+    "note": "NOUVELLE : nombre de bâtiments de ce type sur la carte. La montagne 23 touche la citadelle."
+   }
+  },
+  {
+   "id": "conseil",
+   "texte": "Ramener les trois factions sous 50 %",
+   "categorie": "pol",
+   "difficulte": 3,
+   "mesure": {
+    "type": "factions_sous",
+    "seuil": 50,
+    "note": "NOUVELLE : validé quand les trois influences sont sous 50 % en même temps."
+   },
+   "note": "S'ouvre sur « Le conseil de la tour », où le joueur choisit quelle faction parle (et monte). Trois audiences payantes suivent pour la faire redescendre : le joueur n'attend jamais un tirage."
+  }
+ ],
+ "objectif_final": "Élever l'enceinte de pierre : Citadelle III",
+ "objectif_final_mesure": {
+  "type": "batiment",
+  "id": "citadelle",
+  "niveau": 3,
+  "note": "90 or, 15 briques, 8 pierre (prixNiveau 3)."
+ },
+ "evenements_cles": [
+  {
+   "id": "chambre",
+   "objectif": "tour",
+   "moment": "fin",
+   "note": "En prenant la tour."
+  },
+  {
+   "id": "registre",
+   "objectif": "impot",
+   "moment": "debut",
+   "note": "Explique pourquoi lever l'impôt : les coffres d'Aymeric sont vides."
+  },
+  {
+   "id": "conseil",
+   "objectif": "conseil",
+   "moment": "debut"
+  },
+  {
+   "id": "dot",
+   "objectif": "conseil",
+   "moment": "debut",
+   "delai_jours": 15
+  },
+  {
+   "id": "soldes",
+   "objectif": "conseil",
+   "moment": "debut",
+   "delai_jours": 35
+  },
+  {
+   "id": "autel",
+   "objectif": "conseil",
+   "moment": "debut",
+   "delai_jours": 55
+  }
+ ],
+ "evenements": [
+  {
+   "id": "chambre",
+   "t": "La chambre d'Aymeric",
+   "th": "nob",
+   "ty": "K",
+   "an": [
+    4,
+    4
+   ],
+   "tx": "La chambre du haut est fermée à clé depuis l'été. Ysolde, Gautier et Odon en veulent chacun la clé.",
+   "o": [
+    [
+     "Vendre la clé à dame Ysolde",
+     {},
+     {
+      "a": 2
+     },
+     {
+      "gain": {
+       "or": 6
+      }
+     }
+    ],
+    [
+     "Confier la tour à la garde de Gautier",
+     {},
+     {
+      "m": 2,
+      "p": -1
+     }
+    ],
+    [
+     "Garder la clé pour vous",
+     {},
+     {
+      "a": 1,
+      "m": 1,
+      "c": 1
+     }
+    ]
+   ]
+  },
+  {
+   "id": "registre",
+   "t": "Le registre des tailles",
+   "th": "nob",
+   "ty": "K",
+   "an": [
+    4,
+    4
+   ],
+   "tx": "Dans le coffre de la tour, le registre d'Aymeric : pas un impôt levé depuis deux ans. Les coffres sont vides, et les nobles le savent.",
+   "o": [
+    [
+     "Faire crier l'impôt sur la place",
+     {},
+     {
+      "a": 1
+     }
+    ],
+    [
+     "Attendre la fin du mois",
+     {},
+     {}
+    ]
+   ],
+   "note": "Annonce l'objectif ; l'impôt lui-même se lève depuis la citadelle."
+  },
+  {
+   "id": "conseil",
+   "t": "Le conseil de la tour",
+   "th": "pol",
+   "ty": "K",
+   "an": [
+    4,
+    4
+   ],
+   "tx": "Les trois se présentent ensemble au conseil, et aucun ne veut parler le premier. Celui à qui vous donnez la parole ne la rendra pas.",
+   "o": [
+    [
+     "Donner la parole à dame Ysolde",
+     {},
+     {
+      "a": 3
+     }
+    ],
+    [
+     "Donner la parole au capitaine Gautier",
+     {},
+     {
+      "m": 3
+     }
+    ],
+    [
+     "Donner la parole au prêtre Odon",
+     {},
+     {
+      "c": 3
+     }
+    ]
+   ],
+   "note": "Toutes gratuites : le joueur choisit quelle faction il devra calmer."
+  },
+  {
+   "id": "dot",
+   "t": "La dot de dame Ysolde",
+   "th": "nob",
+   "ty": "K",
+   "an": [
+    4,
+    4
+   ],
+   "tx": "Dame Ysolde marie sa nièce et attend un présent de la tour. Les deux autres comptent ce que vous donnerez.",
+   "o": [
+    [
+     "Offrir dix pièces d'or",
+     {
+      "or": 10
+     },
+     {
+      "a": -2
+     }
+    ],
+    [
+     "Offrir cinq briques pour la maison",
+     {
+      "bri": 5
+     },
+     {
+      "a": -1
+     }
+    ],
+    [
+     "Ne rien offrir",
+     {},
+     {
+      "a": 1
+     }
+    ]
+   ]
+  },
+  {
+   "id": "soldes",
+   "t": "Les soldes de la garnison",
+   "th": "mil",
+   "ty": "K",
+   "an": [
+    4,
+    4
+   ],
+   "tx": "Gautier n'a pas payé ses hommes depuis la lune de sang. Ils jouent aux dés dans la cour au lieu de monter la garde.",
+   "o": [
+    [
+     "Payer les soldes",
+     {
+      "or": 8
+     },
+     {
+      "m": -2
+     }
+    ],
+    [
+     "Nourrir la garnison",
+     {
+      "nou": 8
+     },
+     {
+      "m": -1
+     }
+    ],
+    [
+     "Rappeler Gautier à l'ordre",
+     {},
+     {
+      "m": 1,
+      "p": 1
+     }
+    ]
+   ]
+  },
+  {
+   "id": "autel",
+   "t": "L'autel du temple",
+   "th": "cle",
+   "ty": "K",
+   "an": [
+    4,
+    4
+   ],
+   "tx": "Odon demande de la pierre pour refaire l'autel du temple. Il le demande devant tout le monde, à l'office.",
+   "o": [
+    [
+     "Donner quatre pierres",
+     {
+      "pie": 4
+     },
+     {
+      "c": -2
+     }
+    ],
+    [
+     "Donner du bois pour l'estrade",
+     {
+      "bois": 6
+     },
+     {
+      "c": -1
+     }
+    ],
+    [
+     "Refuser devant l'office",
+     {},
+     {
+      "c": 1
+     }
+    ]
+   ]
+  }
+ ],
+ "attaques": [
+  {
+   "id": "lune_sang_m4",
+   "quand": "lune_sang",
+   "rang": 1,
+   "famille": "morts",
+   "cranes": 3,
+   "tuile": 19,
+   "but": "citadelle",
+   "surprise": false,
+   "note": "Les landes 19, au sud-ouest de la tour. Même règle qu'en mission 3 : la nuit de la lune de sang, même pendant la paix de l'an 1."
+  }
+ ],
+ "lunes_sang": [
+  {
+   "rang": 1,
+   "id": "lac",
+   "t": "Des ombres sur l'étang",
+   "th": "morts",
+   "ty": "L",
+   "tx": "Des gens marchent sur l'étang, vers la rive. L'eau ne bouge pas sous eux.",
+   "o": [
+    [
+     "Allumer des feux sur la rive",
+     {
+      "bois": 8,
+      "or": 5
+     },
+     {
+      "p": -1
+     }
+    ],
+    [
+     "Envoyer la milice",
+     {
+      "or": 10
+     },
+     {
+      "m": 2,
+      "p": -1
+     }
+    ],
+    [
+     "Rester derrière les murs",
+     {},
+     {
+      "p": 2,
+      "a": 1
+     }
+    ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_lac.png",
+   "usure": 1
+  }
+ ],
+ "lunes_sang_note": "La deuxième lune de sang de la campagne : « Des ombres sur l'étang » (réserve, rang 2). L'étang 43 est à l'ouest de la tour.",
+ "widgets": {
+  "tour": [
+   "c_vois"
+  ],
+  "impot": [
+   "citadelle",
+   "res_or"
+  ],
+  "age3": [
+   "arbre"
+  ],
+  "carriere": [
+   "c_bat",
+   "res_pie"
+  ],
+  "conseil": [
+   "influence"
+  ],
+  "_fin": [
+   "citadelle",
+   "res_pie"
+  ]
+ },
+ "devoilement": [
+  {
+   "el": "carte",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "economie",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "calendrier",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "saisons",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "hiver",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "pleine_lune",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "arbre",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "briques",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "escouade",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "attaques",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "lune_sang",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "peur",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "influence",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "paliers_influence",
+   "depart": "cache",
+   "allume": {
+    "evenement": "chambre",
+    "moment": "regle"
+   },
+   "cibles": [
+    "influence"
+   ],
+   "astuces": [],
+   "fenetre": {
+    "modele": "explication_critique",
+    "sur": "Nouveau",
+    "titre": "Les paliers de l'influence",
+    "texte": "À 50 %, une faction réclame ; à 70 %, elle menace ; à 90 %, c'est le chaos et ses affaires tombent sur vous. Au-delà de 100 %, elle prend le pouvoir.",
+    "schema": "influence_paliers",
+    "schema_note": "Les 3 fioles de la fenêtre de la mission 2, avec trois traits gravés à 50, 70 et 90 % (le 90 en rouge, « Chaos »).",
+    "bouton": "Compris",
+    "illustration": "g_influence"
+   },
+   "note": "NOUVEAU élément de dévoilement. S'ouvre après le choix de la chambre, qui vient de faire monter une faction."
+  },
+  {
+   "el": "evenements_influence",
+   "depart": "cache",
+   "allume": {
+    "evenement": "chambre",
+    "moment": "regle"
+   },
+   "note": "Avec les paliers : les affaires d'influence tirées chaque mois (evenements_influence.json)."
+  },
+  {
+   "el": "impot_exceptionnel",
+   "depart": "grise",
+   "allume": {
+    "objectif": "impot",
+    "moment": "debut"
+   },
+   "cibles": [
+    "citadelle"
+   ],
+   "astuces": [
+    {
+     "titre": "Nouveau : l'impôt exceptionnel",
+     "texte": "Touchez la citadelle pour lever un impôt : de l'or tout de suite, une fois par mois. Les nobles et la Peur montent à chaque fois."
+    }
+   ]
+  },
+  {
+   "el": "pierre",
+   "depart": "cache",
+   "allume": {
+    "objectif": "carriere",
+    "moment": "debut"
+   },
+   "cibles": [
+    "res_pie"
+   ],
+   "astuces": [
+    {
+     "titre": "Nouveau : la pierre",
+     "texte": "Une Carrière sur la montagne donne de la /s, lentement. Il en faut pour l'Âge IV et les enceintes."
+    }
+   ]
+  },
+  {
+   "el": "fer",
+   "depart": "cache",
+   "allume": null
+  }
+ ],
+ "recherches_bloquees": {
+  "ids": [
+   "age4"
+  ],
+  "note": "Âge IV en mission 5."
+ },
+ "alertes": {},
+ "personnages": [
+  "Ysolde",
+  "Gautier",
+  "Odon",
+  "Aymeric"
+ ],
+ "standard": "STANDARD_ECRITURE.md (greffier, 2 phrases, vouvoiement, fil rouge Aymeric, fin en accroche vers « La Lune Noire »).",
+ "illustrations_a_faire": [
+  "chambre",
+  "registre",
+  "conseil",
+  "dot",
+  "soldes",
+  "autel",
+  "fin_m4"
+ ],
+ "fin_gravure": "g_fin_m4",
+ "etat": "Brouillon rév. 1, analysé (analyse_campagne.md), à faire tester par le jeu.",
+ "carte_variation": "avalune_4"
+} as unknown as Scenario;

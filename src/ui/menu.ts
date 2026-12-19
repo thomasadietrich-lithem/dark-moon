@@ -116,11 +116,11 @@ const MISSIONS: { nom: string; txt: string; grav: string; x: number; y: number; 
   { nom: "Les premières terres", txt: "Un seigneur vous envoie gouverner une citadelle au bord du monde connu. Votre prédécesseur a disparu.", grav: "arrivee", x: 134, y: 290, ny: 324 },
   { nom: "Le premier hiver", txt: "Une seconde vallée, plus au sud, et un hiver pour la tenir. Le grenier y sera bientôt vide.", grav: "premierhiver", x: 264, y: 296, ny: 330 },
   { nom: "Les os de la lande", txt: "Des squelettes sortent de la lande. Il vous faut des hommes en armes.", grav: "guetteur", x: 219, y: 186, ny: 157 },
-  { nom: "Les trois voix", txt: "Nobles, miliciens et clergé réclament chacun leur part.", grav: "fa50", x: 349, y: 160, ny: 132 },
+  { nom: "Les trois voix", txt: "La tour de Malbuisson, et trois voix qui la veulent. Vous devez tenir les factions.", grav: "chambre", x: 349, y: 160, ny: 132 },
   { nom: "La Lune Noire", txt: "Tout ce qui rôde dans la brume marche sur la citadelle.", grav: "ecarlate", x: 434, y: 248, ny: 282 },
 ];
 /** Missions écrites et jouables (prise en main : 1 et 2 pour l'instant). */
-const ECRITES = 3;
+const ECRITES = 4;
 
 const CSS = `
 body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn .afam,body.menuOn .rad,body.menuOn .jnp{visibility:hidden!important}
@@ -658,7 +658,8 @@ ${mis(I.drapeau, "Partager le jeu", t("envoyer le lien à un ami"), "partager")}
 <b>Moon Crown</b> · LTH Studio<br>${t("Conception : Thomas. Code, cartes et textes : Thomas avec Claude.")}<br>
 ${t("Polices : IM Fell English (Igino Marini) et Cormorant Garamond, licence SIL OFL.")}<br>
 ${t("Illustrations des événements : gravures produites pour le jeu.")}<br>
-${t("Sons et musiques : bientôt.")}</div>${retourBas}</div>`;
+${t("Musiques (CC0, OpenGameArt) : RandomMind (Medieval Exploration, Lament for a Warrior's Soul, Harvest Season, King's Feast, The Old Tower Inn) et cynicmusic (Dark Forest), Dark Heart.")}<br>
+${t("Sons : enregistrements libres CC0 (OpenGameArt, Kenney, BigSoundBank).")}</div>${retourBas}</div>`;
     }
     if (e === "pause") {
       const r = this.actions.resume();

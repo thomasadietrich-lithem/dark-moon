@@ -1088,4 +1088,8 @@ export const EN: Record<string, string> = {
   "Les squelettes corrompent les cases où ils s'arrêtent. Une escouade postée sur une case de ressource la garde : elle se bat dès qu'une bande y entre, et purifie la case si elle est déjà souillée.": "Skeletons corrupt the tiles where they stop. A squad posted on a resource tile guards it: it fights as soon as a band enters, and cleanses the tile if it is already tainted.",
   "La case se défend mieux.": "This land defends itself better.",
   "Préparer l'hiver : 40 de nourriture et 20 de bois": "Prepare for winter: 40 food and 20 wood",
+  "Le terrain est trop vaste pour vos hommes : envoyez l'éclaireur depuis la citadelle.": "The ground is too wide for your men: send the scout from the citadel.",
+  "Musiques (CC0, OpenGameArt) : RandomMind (Medieval Exploration, Lament for a Warrior's Soul, Harvest Season, King's Feast, The Old Tower Inn) et cynicmusic (Dark Forest), Dark Heart.": "Music (CC0, OpenGameArt): RandomMind (Medieval Exploration, Lament for a Warrior's Soul, Harvest Season, King's Feast, The Old Tower Inn) and cynicmusic (Dark Forest), Dark Heart.",
+  "Sons : enregistrements libres CC0 (OpenGameArt, Kenney, BigSoundBank).": "Sounds: free CC0 recordings (OpenGameArt, Kenney, BigSoundBank).",
+  "Envoyez l'éclaireur depuis la citadelle.": "Send the scout from the citadel.",
 };

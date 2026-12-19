@@ -728,6 +728,13 @@ function jeuTap(mx: number, my: number): void {
     return map.select(null);
   }
   if (id === null) return map.select(null);
+  // s02 rév. 47 (Thomas, 2026-12-19 16 h 17) : ces cases ne se découvrent qu'avec l'éclaireur
+  const es = (SC as { eclaireur_seul?: { regions?: number[]; refus?: string } }).eclaireur_seul;
+  if (jeu.mode === "campagne" && es?.regions?.includes(id) && map.hidden.has(id)) {
+    toast(tr(es.refus ?? "Envoyez l'éclaireur depuis la citadelle."));
+    son.jouer("action_impossible");
+    return map.select(null);
+  }
   // s0x regions_fermees (Thomas, 2026-12-19 16 h) : une contrée fermée ne s'explore ni ne se revendique
   if (map.fermees.has(id)) {
     toast(tr("Cette contrée reste fermée pendant cette mission."));
@@ -1199,7 +1206,7 @@ function draw(): void {
       dessinerCibles(eo, t);
       // dévoilement : une notion s'allume (début / fin d'objectif, affaire réglée, saison) ; elle gigote et s'annonce
       const pls = prochaineLuneDeSang(horloge.jour);
-      for (const r of dev.verifier({ objDebut: jeu.objDebut, objFin: jeu.objFin, evenementsFaits: jeu.evenementsFaits, saison: saisonDu(horloge.jour), joursAvantLuneSang: pls === null ? null : pls - horloge.jour })) {
+      for (const r of dev.verifier({ objDebut: jeu.objDebut, objFin: jeu.objFin, evenementsFaits: jeu.evenementsFaits.filter((x) => !evtOuverts.has(x)), saison: saisonDu(horloge.jour), joursAvantLuneSang: pls === null ? null : pls - horloge.jour })) {
         if (!r.sans_allumage) cibles.pousser(r.cibles ?? [], 10);
         astuces.ajouterNotions((r.astuces ?? []).map((a) => ({ ...a, cibles: r.sans_allumage ? [] : r.cibles ?? [] })));
         // C191 : fenêtre d'explication critique (influence en mission 2), jeu en pause jusqu'à « Compris »
@@ -1207,10 +1214,10 @@ function draw(): void {
         reglerLunes();
       }
       // une fenêtre d'explication attend que l'annonce de l'objectif soit posée (l'objectif d'abord, puis la fenêtre)
-      if (fenetresEnAttente.length && evenement && !objectif?.annonceEnCours) {
+      if (fenetresEnAttente.length && evenement && !evenement.ouvert && !objectif?.annonceEnCours) {
         const fe = fenetresEnAttente.shift()!;
         horloge.bloquer("explication", true);
-        const schema = fe.schema === "jauges_influence" ? fiolesInfluence(jeu.influence) : fe.schema === "calendrier" ? schemaCalendrier() : "";
+        const schema = fe.schema === "jauges_influence" ? fiolesInfluence(jeu.influence) : fe.schema === "influence_paliers" ? fiolesInfluence(jeu.influence, true) : fe.schema === "calendrier" ? schemaCalendrier() : "";
         evenement.explication({ sur: fe.sur, titre: tr(fe.titre), texte: tr(fe.texte), bouton: fe.bouton ? tr(fe.bouton) : undefined, illustration: fe.illustration }, schema, () => horloge.bloquer("explication", false));
       }
       dev.appliquer(dt);
@@ -1702,6 +1709,12 @@ function caseElement(el: ElementCarte): number | null {
   return map.regionAt(el.x * 0.8, el.y * 0.8);
 }
 
+/**
+ * Événements ouverts mais pas encore réglés (ils sont déjà dans evenementsFaits pour ne pas se relancer). Le dévoilement
+ * « moment: regle » les ignore : sinon la fenêtre d'explication remplaçait l'événement encore ouvert, dont le choix ne
+ * revenait jamais et le temps restait arrêté (essai de la mission 4, 2026-12-19).
+ */
+const evtOuverts = new Set<string>();
 /** Lance un événement du scénario : pause, fenêtre, puis coûts, effets et suite de l'option choisie. */
 function lancerEvenement(id: string, sur: string, alerte?: { debut: number; duree: number }, force = false): void {
   const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id);
@@ -1716,8 +1729,10 @@ function lancerEvenement(id: string, sur: string, alerte?: { debut: number; dure
   // et aussi un événement dont le losange est arrivé au bout : il force sa propre ouverture, jamais réglé seul (Thomas, 2026-12-17)
   if (e.ty === "L" || force || jeu.alerteEvt) {
     jeu.evenementsFaits.push(id);
+    evtOuverts.add(id);
     horloge.bloquer("evt:" + id, true);
     evenement.ouvrir(e, sur, (i) => {
+      evtOuverts.delete(id);
       appliquerOption(e, i);
       horloge.bloquer("evt:" + id, false);
       reagir(e, i, sur);
@@ -2285,7 +2300,9 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
       ids.push(...map.fiches.filter((f) => !map.hidden.has(f.id) && !map.statuts.get(f.id) && f.biome !== "landes" && map.toucheTerritoire(f.id) && (!res || f.ressource === res)).map((f) => f.id));
     }
     if (n === "c_bat") ids.push(...map.fiches.filter(aBatir).map((f) => f.id));
-    if (n === "defense" || n === "stockage" || n === "citadelle") ids.push(map.citadelle);
+    if (n === "defense" || n === "stockage" || n === "citadelle" || n === "eclaireur") ids.push(map.citadelle);
+    // s02 rév. 47 : l'argilière montrée par l'éclaireur s'allume jusqu'à la fin de l'objectif
+    if (n === "c_argile") ids.push(...map.fiches.filter((f) => f.ressource === "argile" && !map.hidden.has(f.id) && !map.fermees.has(f.id)).map((f) => f.id));
   }
   cartesDbg = { cle, bloque, carte, ids: [...new Set(ids)] };
   // C152 : les cases à toucher ne s'allument qu'une fois l'objectif posé dans son encadré
@@ -2387,30 +2404,11 @@ function cibleDirection(): { x: number; y: number } | undefined {
   if (m?.type === "lieu" && m.x !== undefined && m.y !== undefined) return { x: m.x, y: m.y };
   return SC.lieu_final;
 }
-/** Traces de pas vers les repères de la mission (s03 rév. 6), tant que l'objectif qui les vise est en cours. */
-function dessinerLieux(g: CanvasRenderingContext2D): void {
-  const o = SC.objectifs[jeu.objectif];
-  const m = o?.mesure;
-  if (!Array.isArray(SC.lieux) || m?.type !== "lieu") return;
-  for (const l of SC.lieux) {
-    if (m.region !== undefined ? l.region !== m.region : l.x !== m.x || l.y !== m.y) continue;
-    const id = l.region ?? m.region ?? map.regionAt((l.x ?? 0) * 0.8, (l.y ?? 0) * 0.8);
-    const [sx, sy] = id !== null ? map.centreEcran(id, cam) : [0, 0];
-    const k = Math.min(1.4, Math.max(0.8, cam.zoom));
-    g.save();
-    g.fillStyle = "rgba(40,30,24,.75)";
-    // quatre paires de pas qui mènent au centre de la case
-    for (let i = 0; i < 4; i++) {
-      const bx = sx - (34 - i * 10) * k, by = sy + (18 - i * 5) * k;
-      for (const [dx, dy] of [[-3, 0], [3, -4]]) {
-        g.beginPath();
-        g.ellipse(bx + dx * k, by + dy * k, 2.2 * k, 3.6 * k, -1.1, 0, Math.PI * 2);
-        g.fill();
-      }
-    }
-    g.restore();
-  }
-}
+/**
+ * Repères de la mission (s03 rév. 6). C272 (Thomas, 2026-12-19 16 h 20, rappel) : plus aucune trace de pas, seulement la
+ * flèche et le chevron de l'objectif ; le cairn sera dessiné comme un lieu de la carte.
+ */
+function dessinerLieux(_g: CanvasRenderingContext2D): void {}
 
 /** C200 (Thomas, 2026-12-19 10 h 28) : un bâtiment ne compte pour un objectif qu'une fois fini (niveau 1 atteint, pas en chantier). */
 function bati(id: string): number {
@@ -2423,6 +2421,9 @@ function etatObjectifs(): EtatObjectif {
   const ct = tour ? caseElement(tour) : null;
   return {
     explorations: jeu.explorations,
+    possede: (r: number) => map.statuts.get(r) === "possede",
+    impotsLeves: jeu.impotsLeves ?? 0,
+    influenceMax: Math.max(jeu.influence.aristocrates, jeu.influence.miliciens, jeu.influence.clerge),
     construit: (id: string) => id === "brasero" ? jeu.braseros.length : [...jeu.batiments.values()].filter((b) => b.id === id).length,
     stock: (r: string) => (jeu.stocks as Record<string, number>)[r === "vivres" ? "nourriture" : r] ?? 0,
     // la région du scénario fait foi (ses x, y d'atelier ne tombent pas toujours dans la même case sur la carte 1280)
@@ -2835,6 +2836,7 @@ function poserCitadelle(): void {
 function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
   localStorage.removeItem("dm_suite");
   fenetresEnAttente.length = 0;
+  evtOuverts.clear();
   const m = mode ?? jeu.mode ?? "campagne";
   const mis = mission ?? jeu.mission ?? 1;
   jeu = new Jeu();
@@ -2857,6 +2859,15 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
   const ageDep = (SC as { age_depart?: number }).age_depart ?? (jeu.mode === "campagne" && jeu.mission >= 3 ? 2 : 1);
   for (let a = 2; a <= ageDep; a++) arbre?.acquis.add(`age${a}`);
   jeu.age = Math.max(jeu.age, ageDep);
+  // s04 rév. 1 : mission avancée = niveaux de départ des bâtiments de la citadelle, et influence de départ (%)
+  const bd = (SC as { base_depart?: Record<string, number> }).base_depart;
+  if (jeu.mode === "campagne" && bd) for (const [k, v] of Object.entries(bd)) if (typeof v === "number" && k in jeu.base) jeu.base[k] = v;
+  const idp = (SC as { influence_depart?: { a?: number; m?: number; c?: number } }).influence_depart;
+  if (jeu.mode === "campagne" && idp) {
+    if (typeof idp.a === "number") jeu.influence.aristocrates = idp.a;
+    if (typeof idp.m === "number") jeu.influence.miliciens = idp.m;
+    if (typeof idp.c === "number") jeu.influence.clerge = idp.c;
+  }
   horloge.jour = SC.saisons?.debut_jour ?? 165;
   jeu.debutPartie = horloge.jour;
   dernierJour = horloge.jour;

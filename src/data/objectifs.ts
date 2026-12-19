@@ -9,6 +9,12 @@ export interface EtatObjectif {
   stock?: (r: string) => number;
   /** s03 rév. 14 / s04 : nombre de bâtiments de ce type sur la carte (« brasero » = braseros des cases). */
   construit?: (id: string) => number;
+  /** s04 : la région est-elle à vous ? */
+  possede?: (region: number) => boolean;
+  /** s04 : impôts exceptionnels levés dans la mission. */
+  impotsLeves?: number;
+  /** s04 : influence la plus haute des trois factions (%). */
+  influenceMax?: number;
   /** s02 rév. 33 : une case de cette ressource est-elle explorée ? */
   ressourceVue?: (r: string) => boolean;
   /** s03 rév. 10 : escouades à l'arrêt sur une case revendiquée qui a une ressource. */
@@ -123,8 +129,14 @@ export function chargerObjectifs(sc: Scenario): void {
       if (v >= butS) atteint = true;
       return atteint ? butS : v;
     } } : undefined);
+    const mx = m as { region?: number; seuil?: number } | undefined;
+    const pos = mo?.type === "possede" && mx?.region !== undefined ? { but: 1, mesure: (e: EtatObjectif) => (e.possede?.(mx.region!) ? 1 : 0) } : undefined;
+    const imp = mo?.type === "impots_leves" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.impotsLeves ?? 0) } : undefined;
+    const ag = mo?.type === "age" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.age) } : undefined;
+    // factions_sous : validé quand les trois sont sous le seuil en même temps ; la jauge montre l'écart de la plus haute
+    const fs = mo?.type === "factions_sous" ? { but: 1, mesure: (e: EtatObjectif) => ((e.influenceMax ?? 100) < (mx?.seuil ?? 50) ? 1 : 0) } : undefined;
     const cons = mo?.type === "construit" && mo.id ? { but: butS, mesure: (e: EtatObjectif) => e.construit?.(mo.id!) ?? 0 } : undefined;
-    OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? cons ?? { but: 1, mesure: () => 0 }) });
+    OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? cons ?? pos ?? imp ?? ag ?? fs ?? { but: 1, mesure: () => 0 }) });
   }
   // s02 rév. 20 (Thomas, 2026-12-19 10 h 34) : { type: "batiment", id, niveau } = atteindre ce niveau (construction finie)
   const fm = sc.objectif_final_mesure;

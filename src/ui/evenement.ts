@@ -117,6 +117,10 @@ const CSS = `
 .evt .expl .tube{width:30px;height:120px;border:2px solid #2a1f16;border-radius:4px;position:relative;background:#efe3c8;overflow:hidden}
 .evt .expl .tube i{position:absolute;left:0;right:0;bottom:0}
 .evt .expl .tube .pal{position:absolute;left:0;right:0;border-top:1.5px dashed #2a1f16}
+.evt .expl .tube .pal.chaos{border-top:2px solid #9b2a1e}
+.evt .expl .ech{position:relative;width:62px;height:124px;margin-bottom:27px;font-size:12.5px;color:#2a1f16}
+.evt .expl .ech span{position:absolute;right:4px;transform:translateY(50%);white-space:nowrap}
+.evt .expl .ech span.chaos{color:#9b2a1e;font-weight:bold}
 .evt .expl .tube .emb{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;color:#2a1f16}
 .evt .expl .tube .emb svg{width:20px;height:20px}
 .evt .expl .nom{font-size:14px}
