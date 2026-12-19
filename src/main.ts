@@ -36,6 +36,7 @@ import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu } from "./core/jeu";
 import { etoilesFin } from "./core/jeu";
 import { FenetreEvenement, gravureUrl } from "./ui/evenement";
+import { poserEcheanceFrise } from "./render/frise";
 import type { Evenement } from "./data/scenarios/s01";
 import { S01, type ElementCarte, type Scenario } from "./data/scenarios/s01";
 import { scenarioDe, MISSIONS } from "./data/missions";
@@ -1626,7 +1627,14 @@ function combats(): void {
   const DEF: Record<string, string> = { citadelle: "citadelle", peur: "peur", population: "famine_totale", faction: "faction" };
   // C190 (Thomas, 2026-12-18 23 h 39) : un objectif « echoue_si: hiver » encore en cours au premier jour de l'hiver = défaite
   const oEnCours = SC.objectifs.find((o) => o.id === OBJECTIFS[jeu.objectif]?.id);
-  const rate = oEnCours?.echoue_si === "hiver" && dev.etat("hiver") !== "cache" && saisonDu(horloge.jour) === "hiver" ? "hiver" : null;
+  let rate: "hiver" | "echeance" | null = oEnCours?.echoue_si === "hiver" && dev.etat("hiver") !== "cache" && saisonDu(horloge.jour) === "hiver" ? "hiver" : null;
+  // C263 (Thomas, 2026-12-19 15 h 23) : objectif à atteindre avant le 1er d'un mois ; marqué sur la frise, défaite s'il est encore en cours
+  const ech = oEnCours?.echeance ? (oEnCours.echeance.mois - 1) * 30 : oEnCours?.echoue_si === "hiver" && dev.etat("hiver") !== "cache" ? 330 : null;
+  poserEcheanceFrise(ech);
+  if (!rate && oEnCours?.echeance && ech !== null) {
+    const d = ((horloge.jour % 360) + 360) % 360;
+    if (d >= ech && d < ech + 30) rate = "echeance";
+  }
   const cause = rate ?? (cause0 && (!SC.defaites || SC.defaites.includes(DEF[cause0])) ? cause0 : null);
   if (!finDePartie && cause) {
     finDePartie = true;
@@ -1636,7 +1644,7 @@ function combats(): void {
       centrer();
       const jour = horloge.jour, partie = numeroPartie;
       setTimeout(() => { if (partie === numeroPartie) menu?.ouvrirDefaite(cause, jour); }, 4200);
-    } else menu?.ouvrirDefaite(cause, horloge.jour);
+    } else menu?.ouvrirDefaite(cause, horloge.jour, false, 0, cause === "echeance" && oEnCours?.echec ? tr(oEnCours.echec) : undefined);
   }
 }
 let finDePartie = false;
@@ -2384,6 +2392,7 @@ function etatObjectifs(): EtatObjectif {
   const ct = tour ? caseElement(tour) : null;
   return {
     explorations: jeu.explorations,
+    stock: (r: string) => (jeu.stocks as Record<string, number>)[r === "vivres" ? "nourriture" : r] ?? 0,
     // la région du scénario fait foi (ses x, y d'atelier ne tombent pas toujours dans la même case sur la carte 1280)
     ressourceVue: (r) => map.fiches.some((f) => f.ressource === r && !map.hidden.has(f.id)),
     lieuVu: (x, y, region) => { const id = region ?? map.regionAt(x * 0.8, y * 0.8); return id !== null && !map.hidden.has(id); },

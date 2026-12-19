@@ -32,7 +32,7 @@ export interface Scenario {
   saisons?: { mode: string; debut_jour?: number; [k: string]: unknown };
   /** Dévoilement (claude/PRISE_EN_MAIN.md) : état de départ de chaque élément et ce qui l'allume. */
   devoilement?: RegleDevoilement[];
-  objectifs: { id: string; texte: string; categorie?: string; difficulte?: number; note_niveaux?: string; echoue_si?: string; echec?: string; risque_defaite?: boolean; /** s03 rév. 6 : { type: "lieu", x, y } = atteindre ce lieu (sa case explorée). */ mesure?: { type: string; region?: number; x?: number; y?: number; id?: string; niveau?: number; ressource?: string; note?: string }; [note: `note${string}`]: unknown }[]; objectif_final: string;
+  objectifs: { id: string; texte: string; categorie?: string; difficulte?: number; note_niveaux?: string; echoue_si?: string; echec?: string; risque_defaite?: boolean; /** C263 : à atteindre avant le 1er de ce mois (1 à 12), sinon défaite avec le texte « echec ». */ echeance?: { mois: number; note?: string }; /** s03 rév. 6 : { type: "lieu", x, y } = atteindre ce lieu (sa case explorée). */ mesure?: { type: string; region?: number; x?: number; y?: number; id?: string; niveau?: number; ressource?: string; but?: number; note?: string }; [note: `note${string}`]: unknown }[]; objectif_final: string;
   /** Widgets animés par objectif (Thomas, 2026-12-17) ; « _fin » = objectif final. */
   widgets?: Record<string, string[]>;
   /** Événements clés : au mois N, ou au début / à la fin d'un objectif (« _fin » = objectif final), avec un délai. */

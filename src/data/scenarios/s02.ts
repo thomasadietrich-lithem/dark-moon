@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 33,
+ "revision": 37,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -54,16 +54,27 @@ export const S02: Scenario = {
    "difficulte": 1
   },
   {
+   "id": "grenier50",
+   "texte": "Remplir le grenier : 50 de nourriture avant novembre",
+   "categorie": "eco",
+   "difficulte": 2,
+   "mesure": {
+    "type": "stock",
+    "ressource": "nourriture",
+    "but": 50
+   },
+   "echeance": {
+    "mois": 11,
+    "note": "Mois du calendrier : avant le 1er novembre. La frise montre le picto de quête à cette date."
+   },
+   "echec": "Le grenier n'est pas plein à l'entrée de l'hiver.",
+   "note": "Remplace « Passer l'hiver sans famine ». Placé avant l'Âge II pour ne jamais s'ouvrir après la date. Place : 30 + 25 (Réserve) = 55. Thomas, 2026-12-19 15 h 23 : préparer l'hiver (stocker avant une date) plutôt que récompenser d'y avoir survécu ; picto de quête sur la frise."
+  },
+  {
    "id": "age2",
    "texte": "Atteindre l'Âge II",
    "categorie": "sav",
    "difficulte": 1
-  },
-  {
-   "id": "hiver_sans_famine",
-   "texte": "Passer l'hiver sans famine",
-   "categorie": "eco",
-   "difficulte": 2
   },
   {
    "id": "argiliere",
@@ -108,9 +119,10 @@ export const S02: Scenario = {
   },
   {
    "id": "rats",
-   "objectif": "hiver_sans_famine",
+   "objectif": "grenier50",
    "moment": "debut",
-   "delai_jours": 30
+   "delai_jours": 30,
+   "note": "Les rats menacent le stock avant l'hiver."
   },
   {
    "id": "four",
@@ -423,10 +435,6 @@ export const S02: Scenario = {
    "citadelle",
    "stockage"
   ],
-  "hiver_sans_famine": [
-   "res_nou",
-   "res_bois"
-  ],
   "age2": [
    "arbre"
   ],
@@ -441,6 +449,9 @@ export const S02: Scenario = {
    "citadelle"
   ],
   "nourriture30": [
+   "res_nou"
+  ],
+  "grenier50": [
    "res_nou"
   ]
  },
@@ -545,7 +556,7 @@ export const S02: Scenario = {
    "el": "pleine_lune",
    "depart": "cache",
    "allume": {
-    "objectif": "hiver_sans_famine",
+    "objectif": "grenier50",
     "moment": "debut"
    },
    "cibles": [],
@@ -710,7 +721,7 @@ export const S02: Scenario = {
    "note": "Thomas, 2026-12-19 11 h 24 : texte de l'alerte bleue des gens dehors en mission 2 (pas de Peur visible)."
   }
  },
- "note_ordre": "Thomas, 2026-12-19 11 h 40 : « pousser l'Âge II avant l'hiver » ; age2 passe avant hiver_sans_famine.",
+ "note_ordre": "Thomas, 15 h 23 : grenier50 (avant novembre) remplace hiver_sans_famine, placé avant age2.",
  "note_fin": "VALIDÉ par Thomas le 2026-12-19 à 12 h 22 (règle « fin de mission en accroche », STANDARD_ECRITURE.md).",
  "fin_texte": "Sous le grenier rebâti, les maçons ont levé une dalle marquée du sceau d'Aymeric. Dessous, il y avait des os, et des traces de pas qui en sortent vers la lande.",
  "fin_gravure": "g_fin_m2",

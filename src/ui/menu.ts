@@ -542,9 +542,9 @@ export class Menu {
     this.horloge.bloquer("pause", false);
   }
 
-  ouvrirDefaite(cause: "citadelle" | "peur" | "population" | "temps" | "faction" | "hiver", jour: number, victoire = false, etoiles = 0): void {
+  ouvrirDefaite(cause: "citadelle" | "peur" | "population" | "temps" | "faction" | "hiver" | "echeance", jour: number, victoire = false, etoiles = 0, texte?: string): void {
     this.horloge.bloquer("defaite", true);
-    this.fin = { cause, jour, victoire, etoiles, ...(victoire ? this.victoireOpts : {}) };
+    this.fin = { cause, jour, victoire, etoiles, ...(victoire ? this.victoireOpts : texte ? { texte } : {}) };
     this.victoireOpts = {};
     this.montrer("fin");
   }
@@ -707,7 +707,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
       temps: "Trois années ont passé sans que vous atteigniez la tour de Malbuisson. Le duc vous a rappelé.",
       hiver: "L'hiver est arrivé sur des greniers vides. Vous n'aviez pas rentré assez de nourriture, et le duc vous a rappelé.",
     };
-    const cause = f.victoire ? f.texte ?? "Mission accomplie." : CAUSES[f.cause];
+    const cause = f.victoire ? f.texte ?? "Mission accomplie." : f.texte ?? CAUSES[f.cause] ?? CAUSES.temps;
     let et = "";
     if (f.victoire && f.etoiles > 0) {
       et = `<div class="etoiles${f.etoiles >= 3 ? "" : " arg"}">`;

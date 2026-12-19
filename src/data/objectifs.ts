@@ -5,6 +5,8 @@
 import type { Scenario } from "./scenarios/s01";
 
 export interface EtatObjectif {
+  /** C263 : stock actuel d'une ressource (mesure { type: "stock", ressource, but }). */
+  stock?: (r: string) => number;
   /** s02 rév. 33 : une case de cette ressource est-elle explorée ? */
   ressourceVue?: (r: string) => boolean;
   /** s03 rév. 10 : escouades à l'arrêt sur une case revendiquée qui a une ressource. */
@@ -98,7 +100,8 @@ export function chargerObjectifs(sc: Scenario): void {
     const resV = mo?.type === "explore_ressource" ? { but: 1, mesure: (e: EtatObjectif) => (e.ressourceVue?.((m as { ressource?: string }).ressource ?? "") ? 1 : 0) } : undefined;
     const poste = mo?.type === "escouade_postee" ? { but: 1, mesure: (e: EtatObjectif) => Math.min(1, e.escouadesPostees ?? 0) } : undefined;
     const rech = mo?.type === "recherche" && mo.id ? { but: mo.niveau ?? 1, mesure: (e: EtatObjectif) => e.niveauRecherche?.(mo.id!) ?? 0 } : undefined;
-    OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? { but: 1, mesure: () => 0 }) });
+    const stk = mo?.type === "stock" && (m as { ressource?: string }).ressource ? { but: (m as { but?: number }).but ?? 1, mesure: (e: EtatObjectif) => Math.floor(e.stock?.((m as { ressource?: string }).ressource!) ?? 0) } : undefined;
+    OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? { but: 1, mesure: () => 0 }) });
   }
   // s02 rév. 20 (Thomas, 2026-12-19 10 h 34) : { type: "batiment", id, niveau } = atteindre ce niveau (construction finie)
   const fm = sc.objectif_final_mesure;

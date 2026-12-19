@@ -84,6 +84,12 @@ function lune(g: CanvasRenderingContext2D, x: number, y: number, r: number, phas
 
 /** right, top : coin haut droit de la frise, en pixels d'écran. */
 /** kt : agrandit les lettres des mois (interface téléphone). */
+/** C263 (Thomas, 2026-12-19 15 h 23) : échéance de l'objectif en cours (jour de l'année), marquée sur la frise. */
+let echeanceFrise: number | null = null;
+export function poserEcheanceFrise(j: number | null): void {
+  echeanceFrise = j;
+}
+
 export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: number, top: number, scale: number, kt = 1): void {
   const w = 300 * scale;
   const x0 = right - w;
@@ -143,6 +149,35 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
       g.fill();
     }
     lune(g, xd(d), ly, 4.6 * scale, 0.5, sang);
+  }
+  // C263 : échéance de l'objectif : fil or pointillé à travers les mois et petit chevron d'objectif sur la ligne des lunes
+  if (echeanceFrise !== null) {
+    const ex = xd(echeanceFrise);
+    g.save();
+    g.strokeStyle = "rgba(255,214,120,.85)";
+    g.lineWidth = 1.2 * scale;
+    g.setLineDash([2.5 * scale, 2 * scale]);
+    g.beginPath();
+    g.moveTo(ex, by);
+    g.lineTo(ex, ly - 6 * scale);
+    g.stroke();
+    g.setLineDash([]);
+    g.translate(ex, ly);
+    g.scale(scale * 0.62, scale * 0.62);
+    g.rotate(Math.PI / 2);
+    g.translate(-6, 0);
+    g.fillStyle = "rgba(14,12,24,.9)";
+    g.strokeStyle = "#ffd678";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(16, 0);
+    g.lineTo(-10, -12);
+    g.lineTo(-4, 0);
+    g.lineTo(-10, 12);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.restore();
   }
   // curseur du jour
   const cx = xd(jour);
