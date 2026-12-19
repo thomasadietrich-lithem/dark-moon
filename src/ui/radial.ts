@@ -4,7 +4,7 @@
  * la fiche : illustration du bâtiment, durée, prix (en gris si on n'a pas les moyens), puis Valider.
  */
 import { marquerBouton, marquerPrix } from "./prixvivants";
-import { TELEPHONE } from "../data/interface";
+import { modeTelephone } from "./ecran";
 import { tr } from "../i18n/i18n";
 import { picto, quandPicto } from "../render/pictos";
 import { NOM_STOCK, PICTO_STOCK, STOCKS, type Prix, type Stock } from "../data/batiments";
@@ -184,7 +184,7 @@ export class MenuCirculaire {
     const dir = place.reduce((a, b) => (b[1] > a[1] ? b : a))[0];
     // téléphone (Thomas, 2026-12-17 22 h 12 : « contre-intuitives sur mobile ») : la case vient d'abord au centre de
     // l'écran, puis la roue s'ouvre un peu plus petite pour tenir en entier, chaque bouton à sa place préférée
-    const k = Math.min(window.innerWidth, window.innerHeight) < TELEPHONE.petitCote ? Math.max(0.75, Math.min(1, rh / 490)) : 1;
+    const k = modeTelephone() ? Math.max(0.75, Math.min(1, rh / 490)) : 1;
     // au-delà de six choix, le cercle s'élargit pour que pastilles et noms ne se touchent pas (C144)
     const R = Math.round(Math.max(84, 86 / (2 * Math.sin(Math.PI / Math.max(6, choix.length)))) * k);
     const pas = Math.min(0.95, (2 * Math.PI) / Math.max(6, choix.length));

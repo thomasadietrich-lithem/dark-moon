@@ -1,6 +1,6 @@
 /**
  * Réglages de l'interface « téléphone » (proposition C, validée par Thomas le 2026-12-17 ; fil INTERFACE TÉLÉPHONE
- * ADAPTATIVE). Elle s'applique quand le petit côté de l'écran fait moins de `petitCote` pixels CSS ; tablette et PC
+ * ADAPTATIVE). Elle s'applique sur un écran tactile dont le petit côté (écran réel, pas la fenêtre) fait moins de `petitCote` pixels CSS ; tablette et PC
  * gardent l'interface habituelle.
  */
 export const TELEPHONE = {

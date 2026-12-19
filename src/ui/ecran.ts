@@ -27,7 +27,14 @@ export function zonesSures(): Zones {
   return cache;
 }
 
-/** Petit écran (téléphone) : interface compacte, ressources en colonne à gauche, influence fine à droite. */
+/**
+ * Petit écran (téléphone) : interface compacte, ressources en colonne à gauche, influence fine à droite.
+ *
+ * On juge l'appareil et non la fenêtre (Thomas, 2026-12-19 : zoomer sur PC faisait basculer en version téléphone) :
+ * il faut un écran tactile comme pointeur principal ET un écran physique dont le petit côté fait moins de
+ * `petitCote` pixels CSS. Le zoom du navigateur ou une fenêtre réduite sur PC ne changent donc plus d'interface.
+ */
 export function modeTelephone(): boolean {
-  return Math.min(window.innerWidth, window.innerHeight) < TELEPHONE.petitCote;
+  if (!window.matchMedia("(pointer: coarse)").matches) return false;
+  return Math.min(window.screen.width, window.screen.height) < TELEPHONE.petitCote;
 }
