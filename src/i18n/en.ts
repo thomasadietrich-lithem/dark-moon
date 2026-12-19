@@ -1179,4 +1179,5 @@ export const EN: Record<string, string> = {
   "Bientôt disponible.": "Coming soon.",
   "Les explorateurs ont trouvé : {r}. Touchez la caisse sur la carte pour la ramasser.": "The explorers found: {r}. Touch the crate on the map to collect it.",
   "Exploration": "Exploration",
+  "Le duc Enguerrand vous a confié une citadelle, dix bouches à nourrir et une lettre pour votre prédécesseur, messire Aymeric. Messire Aymeric est introuvable.": "Duke Enguerrand has given you a citadel, ten mouths to feed and a letter for your predecessor, Sir Aymeric. Sir Aymeric is nowhere to be found.",
 };

@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 14,
+ "revision": 15,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -271,7 +271,10 @@ export const S04: Scenario = {
     [
      "Attendre la fin du mois",
      {},
-     {}
+     {
+      "a": -1,
+      "p": 1
+     }
     ]
    ],
    "note": "Annonce l'objectif ; l'impôt lui-même se lève depuis la citadelle."

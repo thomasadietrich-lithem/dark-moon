@@ -36,7 +36,7 @@ export interface Scenario {
   saisons?: { mode: string; debut_jour?: number; [k: string]: unknown };
   /** Dévoilement (claude/PRISE_EN_MAIN.md) : état de départ de chaque élément et ce qui l'allume. */
   devoilement?: RegleDevoilement[];
-  objectifs: { id: string; texte: string; categorie?: string; difficulte?: number; note_niveaux?: string; echoue_si?: string; echec?: string; risque_defaite?: boolean; /** C263 : à atteindre avant le 1er de ce mois (1 à 12), sinon défaite avec le texte « echec ». */ echeance?: { mois: number; note?: string }; /** s03 rév. 6 : { type: "lieu", x, y } = atteindre ce lieu (sa case explorée). */ mesure?: { type: string; region?: number; x?: number; y?: number; id?: string; niveau?: number; ressource?: string; ressources?: Record<string, number>; but?: number; note?: string }; [note: `note${string}`]: unknown }[]; objectif_final: string;
+  objectifs: { id: string; texte: string; categorie?: string; difficulte?: number; note_niveaux?: string; echoue_si?: string; echec?: string; risque_defaite?: boolean; /** C302 : action que le joueur doit faire pendant l objectif (garde-fou). */ action_attendue?: string; /** C263 : à atteindre avant le 1er de ce mois (1 à 12), sinon défaite avec le texte « echec ». */ echeance?: { mois: number; note?: string }; /** s03 rév. 6 : { type: "lieu", x, y } = atteindre ce lieu (sa case explorée). */ mesure?: { type: string; region?: number; x?: number; y?: number; id?: string; niveau?: number; ressource?: string; ressources?: Record<string, number>; but?: number; note?: string }; [note: `note${string}`]: unknown }[]; objectif_final: string;
   /** Widgets animés par objectif (Thomas, 2026-12-17) ; « _fin » = objectif final. */
   widgets?: Record<string, string[]>;
   /** Événements clés : au mois N, ou au début / à la fin d'un objectif (« _fin » = objectif final), avec un délai. */
@@ -69,7 +69,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 47,
+ "revision": 48,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -77,7 +77,7 @@ export const S01: Scenario = {
   "bois": 30
  },
  "titre": "Les premières terres",
- "recit": "Le duc Enguerrand vous a confié une citadelle, dix bouches à nourrir et une lettre pour votre prédécesseur, messire Aymeric. Messire Aymeric n'est plus là pour la lire. Il est introuvable.",
+ "recit": "Le duc Enguerrand vous a confié une citadelle, dix bouches à nourrir et une lettre pour votre prédécesseur, messire Aymeric. Messire Aymeric est introuvable.",
  "duree_visee_min": [
   8,
   10
@@ -96,45 +96,52 @@ export const S01: Scenario = {
    "id": "explore2",
    "texte": "Explorer 2 régions autour de la citadelle",
    "categorie": "ter",
-   "difficulte": 1
+   "difficulte": 1,
+   "action_attendue": "exploration"
   },
   {
    "id": "champs1",
    "texte": "Revendiquer un pré et y cultiver des Champs",
    "categorie": "eco",
-   "difficulte": 1
+   "difficulte": 1,
+   "action_attendue": "construction"
   },
   {
    "id": "scierie",
    "texte": "Bâtir une Scierie",
    "categorie": "eco",
-   "difficulte": 1
+   "difficulte": 1,
+   "action_attendue": "construction"
   },
   {
    "id": "stock30",
    "texte": "Remplir vos réserves : 25 de nourriture et 25 de bois",
    "categorie": "eco",
    "difficulte": 1,
-   "note": "Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3). 25/25 au lieu de 30/30 (= plafond du stockage)."
+   "note": "Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3). 25/25 au lieu de 30/30 (= plafond du stockage).",
+   "action_attendue": "construction"
   },
   {
    "id": "maisons2",
    "texte": "Construire de nouvelles habitations : Maisons I",
    "categorie": "eco",
    "difficulte": 1,
-   "note_niveaux": "Niveaux de Maisons affichés à partir de 0 : la partie commence à Maisons 0, la première construction est Maisons I (Thomas, 2026-12-18 22 h 25). L'id interne maisons2 reste inchangé."
+   "note_niveaux": "Niveaux de Maisons affichés à partir de 0 : la partie commence à Maisons 0, la première construction est Maisons I (Thomas, 2026-12-18 22 h 25). L'id interne maisons2 reste inchangé.",
+   "action_attendue": "construction"
   },
   {
    "id": "premier_evenement",
    "texte": "Régler votre première affaire à la citadelle",
    "categorie": "pol",
-   "difficulte": 1
+   "difficulte": 1,
+   "action_attendue": "choix"
   },
   {
    "id": "reg6",
    "texte": "Revendiquer 6 régions",
    "categorie": "ter",
-   "difficulte": 1
+   "difficulte": 1,
+   "action_attendue": "exploration"
   }
  ],
  "objectif_final": "Découvrir la tour de Malbuisson et apprendre ce qu'est devenu messire Aymeric",
@@ -193,7 +200,9 @@ export const S01: Scenario = {
     [
      "La brûler sans l'ouvrir. C'est vous l'autorité dans la région désormais.",
      {},
-     {}
+     {
+      "a": 1
+     }
     ]
    ],
    "usure": 0,
@@ -573,5 +582,6 @@ export const S01: Scenario = {
   39,
   46
  ],
- "regions_fermees_note": "Verrouillage des tuiles revu par Thomas, atelier, Actualiser du 2026-12-19 16 h 28."
+ "regions_fermees_note": "Verrouillage des tuiles revu par Thomas, atelier, Actualiser du 2026-12-19 16 h 28.",
+ "objectif_final_action": "exploration"
 };

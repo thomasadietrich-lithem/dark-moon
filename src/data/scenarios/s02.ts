@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 50,
+ "revision": 51,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -37,7 +37,8 @@ export const S02: Scenario = {
    "id": "depot_vivres",
    "texte": "Bâtir une Réserve de nourriture",
    "categorie": "eco",
-   "difficulte": 1
+   "difficulte": 1,
+   "action_attendue": "construction"
   },
   {
    "id": "grenier50",
@@ -52,13 +53,15 @@ export const S02: Scenario = {
     },
     "note": "Chaque ressource est acquise dès qu'elle atteint son but, une fois ; l'objectif est validé quand les deux le sont."
    },
-   "note": "Validé dès que 50 de nourriture sont atteints, une fois ; jamais revérifié. Pas d'échéance, pas de défaite. Thomas, 2026-12-19 15 h 43 : « Rentrer de la nourriture, point, et Inch'Allah pour l'hiver » : plus de défaite liée à une date ou à un seuil de nourriture. Thomas, 15 h 55 : 50 trop excessif → 35 (l'id reste grenier50). Thomas, 15 h 56 : finalement 40 (« la quête permet quand même de ramasser 10 »). Fusionné avec bois25. Thomas, 2026-12-19 15 h 57 : « Fusionne l'étape 2 et 3 en une seule étape ». Bois 25 → 20 (Thomas, 2026-12-19 16 h 13 : « trop stretch sinon »). Bois 20 → 15 (Thomas, 2026-12-19 16 h 33 : « vraiment difficile »)."
+   "note": "Validé dès que 50 de nourriture sont atteints, une fois ; jamais revérifié. Pas d'échéance, pas de défaite. Thomas, 2026-12-19 15 h 43 : « Rentrer de la nourriture, point, et Inch'Allah pour l'hiver » : plus de défaite liée à une date ou à un seuil de nourriture. Thomas, 15 h 55 : 50 trop excessif → 35 (l'id reste grenier50). Thomas, 15 h 56 : finalement 40 (« la quête permet quand même de ramasser 10 »). Fusionné avec bois25. Thomas, 2026-12-19 15 h 57 : « Fusionne l'étape 2 et 3 en une seule étape ». Bois 25 → 20 (Thomas, 2026-12-19 16 h 13 : « trop stretch sinon »). Bois 20 → 15 (Thomas, 2026-12-19 16 h 33 : « vraiment difficile »).",
+   "action_attendue": "construction"
   },
   {
    "id": "age2",
    "texte": "Atteindre l'Âge II",
    "categorie": "sav",
-   "difficulte": 1
+   "difficulte": 1,
+   "action_attendue": "construction"
   },
   {
    "id": "argiliere",
@@ -70,13 +73,15 @@ export const S02: Scenario = {
     "ressource": "argile",
     "note": "NOUVELLE : au moins une case d'argile explorée (argilières 0 et 25 sur Avalune II après les retouches de Thomas du 2026-12-19 : 7 et 15 en friche, 38 en pré)."
    },
-   "note": "Thomas, 2026-12-19 14 h 54 : « M2 1 OK, 2 OK, 3 OK » (analyse, pour hisser la mission 2 vers 5)."
+   "note": "Thomas, 2026-12-19 14 h 54 : « M2 1 OK, 2 OK, 3 OK » (analyse, pour hisser la mission 2 vers 5).",
+   "action_attendue": "exploration"
   },
   {
    "id": "briqueterie",
    "texte": "Bâtir une Briqueterie",
    "categorie": "eco",
-   "difficulte": 1
+   "difficulte": 1,
+   "action_attendue": "construction"
   }
  ],
  "objectif_final": "Agrandir la Réserve de nourriture au niveau II",
@@ -736,5 +741,6 @@ export const S02: Scenario = {
   ],
   "refus": "Le terrain est trop vaste pour vos hommes : envoyez l'éclaireur depuis la citadelle.",
   "note": "Les argilières ne se découvrent qu'avec l'éclaireur : explorer ces cases à la main est refusé avec ce message. L'éclaireur envoyé pour l'argile les révèle (la plus proche, 25). Thomas, 2026-12-19 16 h 17."
- }
+ },
+ "objectif_final_action": "construction"
 };
