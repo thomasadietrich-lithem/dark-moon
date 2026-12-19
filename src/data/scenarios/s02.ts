@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 37,
+ "revision": 38,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -48,10 +48,16 @@ export const S02: Scenario = {
    "echoue_si": "hiver"
   },
   {
-   "id": "affaire_grain",
-   "texte": "Régler l'affaire du grain",
-   "categorie": "pol",
-   "difficulte": 1
+   "id": "bois25",
+   "texte": "Rentrer 25 de bois pour chauffer l'hiver",
+   "categorie": "eco",
+   "difficulte": 1,
+   "mesure": {
+    "type": "stock",
+    "ressource": "bois",
+    "but": 25
+   },
+   "note": "Remplace « Régler l'affaire du grain ». Sépare les deux objectifs de nourriture et prépare le chauffage (astuce de l'hiver, objectif 2). Contrôle §10 : aucune notion nouvelle. Thomas, 2026-12-19 15 h 42 : un événement ne doit pas être un objectif (il est de toute façon obligatoire)."
   },
   {
    "id": "grenier50",
@@ -105,8 +111,8 @@ export const S02: Scenario = {
   },
   {
    "id": "premierhiver",
-   "objectif": "affaire_grain",
-   "moment": "debut"
+   "mois": 5,
+   "note": "Événement daté : mois 5 de la mission = octobre (départ en juin), cohérent avec « Premier gel blanc ». Il n'est plus lié à un objectif. Thomas, 2026-12-19 15 h 42 : un événement ne doit pas être un objectif (il est de toute façon obligatoire)."
   },
   {
    "id": "solstice",
@@ -445,14 +451,14 @@ export const S02: Scenario = {
   "_fin": [
    "res_bri"
   ],
-  "affaire_grain": [
-   "citadelle"
-  ],
   "nourriture30": [
    "res_nou"
   ],
   "grenier50": [
    "res_nou"
+  ],
+  "bois25": [
+   "res_bois"
   ]
  },
  "devoilement": [

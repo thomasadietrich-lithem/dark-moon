@@ -1028,4 +1028,5 @@ export const EN: Record<string, string> = {
   "Passer l'hiver sans famine et explorer 3 nouvelles régions": "Get through the winter without famine and explore 3 new regions",
   "Remplir le grenier : 50 de nourriture avant novembre": "Fill the granary: 50 food before November",
   "Le grenier n'est pas plein à l'entrée de l'hiver.": "The granary is not full when winter comes.",
+  "Rentrer 25 de bois pour chauffer l'hiver": "Gather 25 wood to heat the winter",
 };

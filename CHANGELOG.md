@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.187 — 2026-12-19
+- Mission 2 rév. 38 : l'objectif « Régler l'affaire du grain » devient « Rentrer 25 de bois pour chauffer l'hiver » (picto bois) ; « Avant le premier hiver » arrive à date fixe, au mois 5 de la mission.
+
 ## 0.0.186 — 2026-12-19
 - Illustration des fiches d'événement en grand (250 px, maquette validée) dès que la fiche tient à l'écran ; colonne étroite seulement sur petit écran.
 - 8 illustrations sur mesure : arrivée, voyageurs, solstice, cairn, guetteur, tribunal du temple, remparts vides, disparus.

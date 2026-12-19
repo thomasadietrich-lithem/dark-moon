@@ -21,6 +21,8 @@ explore2: ["boussole"], explore3: ["boussole"], reg6: ["drapeau"], reg8: ["drape
   traces: ["#fleche"], escouade: ["milice"], bande1: ["#crane"],
   // C257 (Thomas, 2026-12-19 15 h 12) : poster l'escouade = le symbole d'une case, sans coordonnée ; Palissade
   poste: ["revendiquee"], palissade: ["palissade"],
+  // s02 rév. 37-38 : stocks avant l'hiver
+  grenier50: ["nourriture"], bois25: ["bois"],
 };
 /** Pictos dessinés en SVG pour les objectifs sans ressource : losange rouge d'événement (marqueur C), flocon d'hiver. */
 const SVG_OBJ: Record<string, string> = {
