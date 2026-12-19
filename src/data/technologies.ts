@@ -108,6 +108,12 @@ export const TECHNOS: Techno[] = LIGNES.flatMap((l) =>
 /** Passer à l'âge N demande de posséder ce nombre de cases (citadelle non comptée) : fiche rythme, Thomas 2026-12-18. */
 export const CASES_AGE: Record<number, number> = { 2: 3, 3: 8, 4: 15, 5: 22 };
 
+/**
+ * Recherches des premiers âges bien plus rapides (Thomas, 2026-12-19 : « les recherches de l'âge II doivent être beaucoup
+ * plus rapides ») : leur durée est divisée par ce nombre, passage à l'âge II compris.
+ */
+export const RECHERCHE_RAPIDE = { jusquAge: 2, diviseur: 3 };
+
 /** Ce qu'on possède dès le départ. */
 export const ACQUIS_DEPART = ["age1", "champs1", "bucheron1", "troupes1"];
 
