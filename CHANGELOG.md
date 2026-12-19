@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.227 — 19 décembre 2026
+- Exploration : environ une fois sur trois, la trouvaille attend dans une caisse posée sur la case explorée, à ramasser ; une notification avec viseur l'annonce (C312, au hasard comme le veut Thomas).
+
 ## 0.0.226 — 19 décembre 2026
 - Taxe d'urgence : des pièces volent de la citadelle au compteur d'or, qui tinte avec « +N » ; la fiole des nobles et la Peur pulsent (C313, choisi par Thomas).
 - Taxe encore grisée à partir de la mission 3 : « Bientôt disponible » au lieu de « Se débloque à la mission 3 ».

@@ -783,8 +783,9 @@ function poserCaisses(): void {
     const cases = map.fiches.filter((f) => !map.hidden.has(f.id) && f.biome !== "lac" && f.id !== map.citadelle && !occupees.has(f.id))
       .sort((a, b) => Math.hypot(a.x - cit.x, a.y - cit.y) - Math.hypot(b.x - cit.x, b.y - cit.y)).slice(0, 6);
     for (let essai = 0; essai < 30 && !Number.isFinite(c.x); essai++) {
-      const f = cases.length ? cases[Math.floor(Math.random() * cases.length)] : cit;
-      const a = Math.random() * Math.PI * 2, r = map.largeurCase() * (0.1 + Math.random() * 0.25);
+      // C312 : la caisse d'une exploration se pose sur la case explorée, à côté de son picto
+      const f = c.tuile !== undefined && map.fiches[c.tuile] ? map.fiches[c.tuile] : cases.length ? cases[Math.floor(Math.random() * cases.length)] : cit;
+      const a = Math.random() * Math.PI * 2, r = map.largeurCase() * (c.tuile !== undefined ? 0.18 + Math.random() * 0.15 : 0.1 + Math.random() * 0.25);
       const x = f.x + Math.cos(a) * r, y = f.y + Math.sin(a) * r;
       if (map.regionAt(x, y) === f.id) { c.x = x; c.y = y; }
     }
@@ -793,8 +794,8 @@ function poserCaisses(): void {
     // C235 (Thomas, 2026-12-19 10 h 55) : une notification annonce la trouvaille, avec un viseur qui y mène
     const cx = c.x, cy = c.y;
     astuces.ajouterNotions([{
-      titre: "Prospection",
-      texte: tr("Les prospecteurs ont trouvé : {r}. Touchez la caisse sur la carte pour la ramasser.").replace("{r}", tr(NOM_STOCK[c.stock as Stock]).toLowerCase()),
+      titre: c.explo ? "Exploration" : "Prospection",
+      texte: (c.explo ? tr("Les explorateurs ont trouvé : {r}. Touchez la caisse sur la carte pour la ramasser.") : tr("Les prospecteurs ont trouvé : {r}. Touchez la caisse sur la carte pour la ramasser.")).replace("{r}", tr(NOM_STOCK[c.stock as Stock]).toLowerCase()),
       cibles: [],
       viser: () => cam.focus(cx, cy, Math.max(cam.zoom, 2.2)),
     }]);
