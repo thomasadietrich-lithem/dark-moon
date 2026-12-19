@@ -210,8 +210,8 @@ function majFactions(): void {
 }
 const recoltes: { tuile: number; id?: number; picto: string; n: number; t: number; bas?: boolean }[] = [];
 
-function pictoChantier(id: number): string {
-  const c = jeu.chantierSur(id);
+function pictoChantier(id: number, ch?: Chantier): string {
+  const c = ch ?? jeu.chantierSur(id);
   if (!c) return "boussole";
   if (c.type === "decouverte") return "boussole";
   if (c.type === "prise") return "drapeau";
@@ -520,13 +520,16 @@ function impotDetail(gain: number): string {
 }
 
 function choixPour(id: number): Choix[] {
-  if (jeu.chantierSur(id) || map.statuts.get(id) !== "possede") return [];
+  if (jeu.placesLibres(id) <= 0 || map.statuts.get(id) !== "possede") return [];
   const f = map.fiches[id];
   if (id === map.citadelle) {
-    const ch = BATIMENTS_CITADELLE.map((b) => construire(id, b, jeu.base[b.id] ?? 0)).filter((c): c is Choix => !!c);
+    // deux chantiers à la citadelle (Deuxième artisan) : un bâtiment déjà en chantier n'est pas proposé une seconde fois
+    const enChantier = new Set(jeu.chantiers.filter((c) => c.tuile === id).map((c) => c.batiment));
+    const libre = (b: Batiment): boolean => !enChantier.has(b.id);
+    const ch = BATIMENTS_CITADELLE.filter(libre).map((b) => construire(id, b, jeu.base[b.id] ?? 0)).filter((c): c is Choix => !!c);
     // stockage : un bouton « caisse » qui ouvre un deuxième cercle, un dépôt par ressource débloquée
     const depots = Object.entries(DEPOTS)
-      .filter(([k]) => AGE_STOCK[k as Stock] <= jeu.age)
+      .filter(([k, b]) => AGE_STOCK[k as Stock] <= jeu.age && libre(b))
       .map(([, b]) => construire(id, b, jeu.base[b.id] ?? 0))
       .filter((c): c is Choix => !!c);
     if (depots.length) ch.push({ picto: "caisse", nom: tr("Stockage"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: depots });
@@ -679,7 +682,7 @@ function jeuTap(mx: number, my: number): void {
   // petite croix sur la jauge : annule l'exploration, la revendication (Thomas, 2026-12-16), et aussi une construction
   // ou une escouade en cours, à la citadelle comme sur les cases (Thomas, 2026-12-17 20 h 09)
   for (const c of [...jeu.chantiers]) {
-    const [sx, sy] = map.centreEcran(c.tuile, cam);
+    const [sx, sy] = posJauge(c);
     const [cx, cy] = cam.toMap(...croixJauge(sx, sy));
     if (Math.hypot(mx - cx, my - cy) < 11 / cam.k) {
       jeu.annuler(c, horloge.jour, c.type === "decouverte" ? prixDecouverte(c.tuile) : prixPrise(c.tuile));
@@ -753,7 +756,7 @@ function jeuTap(mx: number, my: number): void {
   }
   if ((map.hidden.has(id) && !map.explorable(id)) || map.selected === id) return map.select(null);
   map.select(id);
-  if (!radial || jeu.chantierSur(id)) return;
+  if (!radial || jeu.placesLibres(id) <= 0) return;
   const fin = (c: Choix): Choix => ({ ...c, valider: () => c.valider() });
   const [sx, sy] = map.centreEcran(id, cam);
   const f = map.fiches[id];
@@ -798,6 +801,9 @@ function finirChantiers(): void {
     nPos++;
     if ((jeu.batiments.get(id)?.niveau ?? 0) > 0) nBat++;
   }
+  // Deuxième artisan (âge III) : la citadelle mène deux chantiers en même temps
+  jeu.tuileCitadelle = map.citadelle;
+  jeu.artisans = 1 + (arbre ? niveauLigne(arbre.acquis, "artisans") : 0);
   jeu.casesPossedees = nPos;
   jeu.casesBaties = nBat;
   for (const c of jeu.avance(horloge.jour)) {
@@ -808,6 +814,18 @@ function finirChantiers(): void {
       map.batiments.set(c.tuile, { picto: map.fiches[c.tuile].ressource ?? "maison", niveau: c.niveau ?? 1 });
     }
   }
+}
+
+/**
+ * Centre écran de la jauge d'un chantier. La citadelle peut en mener deux (Deuxième artisan, âge III) : les jauges
+ * s'écartent alors de part et d'autre de son centre.
+ */
+function posJauge(c: Chantier): [number, number] {
+  const [sx, sy] = map.centreEcran(c.tuile, cam);
+  if (c.tuile !== map.citadelle) return [sx, sy];
+  const ici = jeu.chantiers.filter((x) => x.tuile === c.tuile);
+  if (ici.length < 2) return [sx, sy];
+  return [sx + (ici.indexOf(c) === 0 ? -26 : 26), sy];
 }
 
 let atelier: Atelier | null = null;
@@ -1302,8 +1320,8 @@ function draw(): void {
     }
     for (const c of jeu.chantiers) {
       if (c.type === "escouade") rangDuPicto(rangDe(jeu.rangMilitaire));
-      const [sx, sy] = map.centreEcran(c.tuile, cam);
-      dessinerJauge(ctx, c, pictoChantier(c.tuile), sx, sy, jeu.progres(c, horloge.jour), horloge.jour, t, horloge.enPause || jeu.enAttente(c, horloge.jour));
+      const [sx, sy] = posJauge(c);
+      dessinerJauge(ctx, c, pictoChantier(c.tuile, c), sx, sy, jeu.progres(c, horloge.jour), horloge.jour, t, horloge.enPause || jeu.enAttente(c, horloge.jour));
     }
     // cases attaquées : pause de production et compte à rebours avant la perte ; bâtiments en feu : jours avant destruction
     for (const id of jeu.contestees ?? []) {

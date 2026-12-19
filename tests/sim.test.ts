@@ -303,3 +303,31 @@ test("chaque défaite écrite dans un scénario existe dans le jeu (fil ÉVÉNEM
   const connues = new Set(Object.values(DEF));
   for (const m of MISSIONS) for (const d of m.defaites ?? []) assert.ok(connues.has(d), `${m.id} : défaite inconnue « ${d} »`);
 });
+
+import { Jeu } from "../src/core/jeu";
+
+test("deuxième artisan : deux chantiers à la citadelle, un seul ailleurs", () => {
+  const j = new Jeu();
+  j.stocks.or = 999; j.stocks.bois = 999;
+  j.tuileCitadelle = 5;
+  const c = (tuile: number, batiment: string) => ({ tuile, type: "construction" as const, debut: 0, duree: 10, batiment, niveau: 2 });
+  assert.equal(j.lancer(c(5, "maisons"), { or: 1 }), true);
+  assert.equal(j.lancer(c(5, "citadelle"), { or: 1 }), false, "un seul artisan au départ");
+  j.artisans = 2;
+  assert.equal(j.lancer(c(5, "citadelle"), { or: 1 }), true, "deux chantiers avec le deuxième artisan");
+  assert.equal(j.lancer(c(5, "depot_bois"), { or: 1 }), false, "pas de troisième");
+  assert.equal(j.lancer(c(7, "scierie"), { or: 1 }), true);
+  assert.equal(j.lancer(c(7, "scierie"), { or: 1 }), false, "une case ordinaire : un chantier");
+});
+
+test("enceintes : une rangée de murailles offerte avec l'âge", () => {
+  const j = new Jeu();
+  j.avance(1);
+  assert.equal(j.base.citadelle, 1);
+  j.age = 2; j.avance(2);
+  assert.equal(j.base.citadelle, 2);
+  j.age = 3; j.avance(3);
+  assert.equal(j.base.citadelle, 3);
+  j.age = 5; j.avance(4);
+  assert.equal(j.base.citadelle, 3);
+});

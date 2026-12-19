@@ -49,13 +49,10 @@ export interface Techno {
 export const LIGNES: Ligne[] = [
   // Société : les passages d'âge
   { id: "age", nom: "Âges de la colonie", picto: "t_age1", pictos: ["t_age1", "t_age2", "t_age3", "t_age4", "t_age5"], onglet: "societe", groupe: "Société", ages: [1, 2, 3, 4, 5], effets: ["La colonie est fondée autour de sa citadelle.", "La colonie devient un bourg.", "Le bourg devient une ville.", "La ville devient une cité.", "La cité devient la capitale."] },
-  // Société : bâtiments civils de la citadelle (Thomas, 2026-12-19 : « sur les bâtiments civils, rien n'a été implémenté
-  // dans l'arbre ») ; le niveau I de chacun est acquis au départ, rien ne change au début de partie
-  { id: "habitat", nom: "Habitat", picto: "maison", onglet: "societe", groupe: "Bâtiments civils", noms: ["Maisons I", "Maisons II", "Maisons III", "Maisons IV"], ages: [1, 2, 3, 4], effets: ["Maisons I : 10 habitants de plus.", "Maisons II.", "Maisons III.", "Maisons IV."] },
-  { id: "stockage", nom: "Stockage", picto: "caisse", onglet: "societe", groupe: "Bâtiments civils", noms: ["Réserves I", "Réserves II", "Réserves III"], ages: [1, 2, 3], effets: ["Réserves I : de la place pour chaque ressource.", "Réserves II.", "Réserves III."] },
-  { id: "enceintes", nom: "Enceintes", picto: "citadelle", onglet: "societe", groupe: "Bâtiments civils", noms: ["Citadelle I", "Citadelle II", "Citadelle III"], ages: [1, 2, 3], effets: ["La citadelle et sa première enceinte.", "Citadelle II : une enceinte de plus.", "Citadelle III : la grande enceinte."] },
-  // Thomas, 2026-12-19 16 h 35 : « à partir de l'âge 3, créer un artisan supplémentaire pour avoir 2 chantiers en même temps »
-  { id: "artisans", nom: "Artisans", picto: "population", onglet: "societe", groupe: "Bâtiments civils", parent: "habitat", noms: ["Deuxième artisan"], ages: [3], effets: ["Deux chantiers en même temps à la citadelle."] },
+  // Thomas, 2026-12-19 16 h 35 : « à partir de l'âge 3, créer un artisan supplémentaire pour avoir 2 chantiers en même
+  // temps ». Habitat, stockage et enceintes restent hors de l'arbre (16 h 42 : « ce sont les mêmes bâtiments, multipliés,
+  // il n'y a pas de logique technologique ») : ils attendent seulement leur âge.
+  { id: "artisans", nom: "Artisans", picto: "population", onglet: "societe", groupe: "Chantiers", noms: ["Deuxième artisan"], ages: [3], effets: ["Deux chantiers en même temps à la citadelle."] },
   // Économie : nourriture
   { id: "champs", nom: "Champs de blé", picto: "t_champs", onglet: "economie", groupe: "Nourriture", ages: [1, 3, 5], effets: ["Champs I sur les prés.", "Champs II.", "Champs III."] },
   { id: "moulin", nom: "Moulin", picto: "t_moulin", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 4], effets: ["+1 nourriture par mois et par champ.", "+2 nourriture par mois et par champ."] },
@@ -124,7 +121,7 @@ export const CASES_AGE: Record<number, number> = { 2: 3, 3: 8, 4: 15, 5: 22 };
 export const RECHERCHE_RAPIDE = { jusquAge: 2, diviseur: 3 };
 
 /** Ce qu'on possède dès le départ. */
-export const ACQUIS_DEPART = ["age1", "habitat1", "stockage1", "enceintes1", "champs1", "bucheron1", "troupes1"];
+export const ACQUIS_DEPART = ["age1", "champs1", "bucheron1", "troupes1"];
 
 /** Ligne de l'arbre qui débloque chaque bâtiment de case. */
 export const LIGNE_BATIMENT: Record<string, string> = { champs: "champs", elevage: "elevage", pecheurs: "peche", scierie: "bucheron", briqueterie: "argiliere", carriere: "taille", mine: "mine" };
