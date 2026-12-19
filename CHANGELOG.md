@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.197
+- Fluidité (fil perf) : la goutte d'encre des illustrations se calcule en 210 px et à 20 images par seconde (environ 12 fois moins de calcul), une seule à la fois ; image fixe directe si elle a déjà été jouée ou en qualité Économique.
+
 ## 0.0.196
 - Braseros (C271, s03 rév. 14-15) : un vrai bâtiment de défense, posé sur une case possédée à côté de son bâtiment (10 bois, 5 or, 6 jours), dessin Brasero I avec sa flamme et sa lueur. Débloqué par la recherche Brasero.
 - Arbre militaire : la ligne Défenses devient Brasero puis Tour de guet ; palissade et rempart retirés pour l'instant.
