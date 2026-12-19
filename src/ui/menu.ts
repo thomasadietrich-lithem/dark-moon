@@ -18,6 +18,9 @@ declare const __VERSION__: string;
 declare const __CAMPAGNE__: string[];
 declare const __GRAVURES__: { ix: Record<string, string>; im: Record<string, string> };
 const CAMPAGNE = typeof __CAMPAGNE__ === "object" ? __CAMPAGNE__ : [];
+declare const __CAMPAGNE_ZONES__: string[];
+/** Contour de la région de chaque mission sur la carte de la Campagne (repère 560 × 322 de l'image). */
+const ZONES = typeof __CAMPAGNE_ZONES__ === "object" ? __CAMPAGNE_ZONES__ : [];
 const GRAV = typeof __GRAVURES__ === "object" ? __GRAVURES__ : { ix: {}, im: {} };
 const gravure = (id: string): string => GRAV.im[GRAV.ix[id] ?? ""] ?? "";
 
@@ -286,6 +289,9 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .noeud.cours circle{fill:#22306a;stroke:#ffd678;stroke-width:2.6}
 .m5 .noeud.verr circle{fill:#101836;stroke:rgba(225,210,175,.35)}
 .m5 .noeud.sel circle{stroke:#ffd678;stroke-width:3}
+.m5 .zone{fill:transparent;stroke:none;cursor:pointer}
+.m5 .zone.zsel{fill:rgba(255,214,120,.06);stroke:#ffd678;stroke-width:2.6;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(255,214,120,.8));animation:m5zone 1.8s ease-in-out infinite}
+@keyframes m5zone{50%{stroke-opacity:.55;filter:drop-shadow(0 0 9px rgba(255,214,120,.95))}}
 .m5 .noeud text{fill:#f2ecdc;font:15px Georgia;text-anchor:middle;dominant-baseline:central}
 .m5 .chemin{stroke:#e8dcc4;stroke-width:2.4;stroke-dasharray:7 6;fill:none;stroke-linecap:round}
 .m5 .chemin.ferme{stroke:rgba(225,210,175,.38);stroke-dasharray:3 6}
@@ -613,6 +619,8 @@ export class Menu {
       const v = this.missionVue;
       const etoiles = PREFS.lire<Record<string, number>>("etoiles", {});
       let svg = `<image href="${CAMPAGNE[Math.min(gagnees, 5)] ?? ""}" x="14" y="58" width="560" height="322"/>`;
+      // la région de chaque mission se touche aussi ; celle de la mission choisie s'entoure d'un liseré doré qui brille
+      ZONES.forEach((d, i) => { if (i < MISSIONS.length) svg += `<path class="zone${i === v ? " zsel" : ""}" data-m="${i}" transform="translate(14 58)" d="${d}"/>`; });
       for (let i = 1; i < MISSIONS.length; i++) {
         const a = MISSIONS[i - 1], b = MISSIONS[i];
         const mx = (a.x + b.x) / 2 + (b.y - a.y) * 0.25, my = (a.y + b.y) / 2 - (b.x - a.x) * 0.25;
@@ -805,7 +813,7 @@ ${f.victoire ? `<div class="succes"><span class="lab">${t("Succès")}</span><spa
       if (f) b.onclick = f;
     });
     if (e === "campagne")
-      sc.querySelectorAll<SVGGElement>(".noeud").forEach((g) => {
+      sc.querySelectorAll<SVGElement>(".noeud, .zone").forEach((g) => {
         g.addEventListener("click", () => {
           this.missionVue = Number(g.dataset.m);
           this.montrer("campagne");

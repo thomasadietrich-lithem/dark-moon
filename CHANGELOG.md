@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.183 (2026-12-19)
+- Carte de la Campagne : le liseré doré qui brille suit la mission choisie (il restait peint sur la mission en cours) ; toucher une région choisit aussi sa mission. Contours exportés par art/menus/carte_camp2.py (camp_zones.json).
+
 ## 0.0.182 — 2026-12-19
 - C257 : objectif « Poster l'escouade » avec le picto d'une case revendiquée ; « Palissade » avec son picto.
 - C258 : ce qu'un choix d'événement rapporte (ou fait perdre) s'inscrit aussi dans les notifications.
