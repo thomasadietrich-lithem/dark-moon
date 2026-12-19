@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.206
+- Mission 2 (s02 rév. 50) : le récit d'ouverture dit « le grenier y sera bientôt vide ».
+
 ## 0.0.205
 - Gain « découvrir une contrée » (passeur Thibaut, mission 1) : picto de zone et « +1 » au lieu du numéro de région (C279).
 
