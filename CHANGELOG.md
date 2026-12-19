@@ -1,7 +1,13 @@
 # Journal des versions
 
-## 0.0.227 (2026-12-19)
+## 0.0.229 (2026-12-19)
 - Carte de la mission 4 (Avalune IV) : la 29 devient une forêt (demande de Thomas).
+
+## 0.0.228 — 19 décembre 2026
+- Mission 1 rév. 47 et mission 4 rév. 14 : cases visibles et fermées réglées par Thomas dans l'atelier.
+
+## 0.0.227 — 19 décembre 2026
+- Exploration : environ une fois sur trois, la trouvaille attend dans une caisse posée sur la case explorée, à ramasser ; une notification avec viseur l'annonce (C312, au hasard comme le veut Thomas).
 
 ## 0.0.226 — 19 décembre 2026
 - Taxe d'urgence : des pièces volent de la citadelle au compteur d'or, qui tinte avec « +N » ; la fiole des nobles et la Peur pulsent (C313, choisi par Thomas).

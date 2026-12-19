@@ -242,8 +242,12 @@ test("rythme : tribut des terres et trouvailles d'exploration", async () => {
   const avant = k.stocks.or + k.stocks.bois + k.stocks.population;
   k.lancer({ tuile: 3, type: "decouverte", debut: 0, duree: 15 }, {});
   k.avance(15);
-  assert.ok(k.stocks.or + k.stocks.bois + k.stocks.population > avant);
-  assert.equal(k.retours.length, 1);
+  // C312 : ou bien la trouvaille arrive tout de suite, ou bien elle attend dans une caisse posée sur la case explorée
+  if (k.caisses.length) assert.equal(k.caisses[0].tuile, 3);
+  else {
+    assert.ok(k.stocks.or + k.stocks.bois + k.stocks.population > avant);
+    assert.equal(k.retours.length, 1);
+  }
 });
 
 test("rythme : chaque passage d'âge est payable avec les réserves pleines, et demande des cases", async () => {

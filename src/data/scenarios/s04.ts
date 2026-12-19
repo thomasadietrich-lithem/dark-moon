@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 13,
+ "revision": 14,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -73,11 +73,26 @@ export const S04: Scenario = {
  "regions_visibles": [
   37,
   41,
-  29,
   3,
   6
  ],
- "regions_fermees": [],
+ "regions_fermees": [
+  5,
+  7,
+  8,
+  9,
+  11,
+  13,
+  16,
+  20,
+  25,
+  31,
+  32,
+  33,
+  34,
+  38,
+  43
+ ],
  "objectifs": [
   {
    "id": "tour",
@@ -682,5 +697,6 @@ export const S04: Scenario = {
  "defaites_note": "« faction_100 » n'était pas reconnu par le jeu (main.ts : DEF.faction = \"faction\") : la défaite par faction ne se déclenchait jamais (essai 0.0.200 : Clergé à 100 au j690 sans fin de partie).",
  "objectif_final_action": "exploration",
  "widgets_note_impot": "Thomas, 2026-12-19 19 h 34 : la Prospection et « Lever l'impôt » doivent clignoter. Ordre : citadelle → loupe Prospection de la roue → bouton de l'impôt → réserve d'or.",
+ "regions_note": "Visibles et fermées réglées par Thomas dans l'atelier (19 h 39-19 h 40). La 29 n'est plus visible au départ ; Thomas la veut en forêt (fil CARTE). Chemin vers la tour 6 et les fondations 17 (29, 19) ouvert ; pierre 23 et argile 0 ouvertes.",
  "carte_variation": "avalune_4"
 } as unknown as Scenario;

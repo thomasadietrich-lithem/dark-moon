@@ -69,7 +69,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 46,
+ "revision": 47,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -542,7 +542,8 @@ export const S01: Scenario = {
  "regions_visibles": [
   11,
   18,
-  28
+  28,
+  32
  ],
  "regions_visibles_note": "Thomas, 2026-12-18 23 h 17 : régions 11, 18 (citadelle) et 28.",
  "note_fin": "VALIDÉ par Thomas le 2026-12-19 à 12 h 22 (règle « fin de mission en accroche », STANDARD_ECRITURE.md).",

@@ -622,5 +622,6 @@
  "Thomas, 2026-12-19 19 h 34 : la Prospection et « Lever l'impôt » doivent clignoter. Ordre : citadelle → loupe Prospection de la roue → bouton de l'impôt → réserve d'or.",
  ".rad .it[data-picto=\"loupe\"]",
  ".rad .it.sous[data-picto=\"or\"]",
- ".fac .col:nth-child(1)"
+ ".fac .col:nth-child(1)",
+ "Visibles et fermées réglées par Thomas dans l'atelier (19 h 39-19 h 40). La 29 n'est plus visible au départ ; Thomas la veut en forêt (fil CARTE). Chemin vers la tour 6 et les fondations 17 (29, 19) ouvert ; pierre 23 et argile 0 ouvertes."
 ]

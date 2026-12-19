@@ -90,12 +90,19 @@ export class Jeu {
   }
 
   /** Trouvaille au retour d'une exploration (fiche rythme) : surtout de l'or, parfois du bois ou des habitants. */
-  trouvaille(): { stock: Stock; gain: number } {
+  trouvaille(tuile?: number): { stock: Stock; gain: number } {
     const rng = Rng.fromState(this.rngEtat);
     let t: { stock: Stock; gain: number };
     if (rng.chance(TROUVAILLE.chanceAutre)) t = rng.chance(0.5) ? { stock: "bois", gain: TROUVAILLE.bois } : { stock: "population", gain: TROUVAILLE.population };
     else t = { stock: "or", gain: rng.int(TROUVAILLE.or[0], TROUVAILLE.or[1]) };
+    // C312 (Thomas, 2026-12-19 19 h 42 : « aléatoire ») : environ une exploration sur trois laisse la trouvaille dans une
+    // caisse posée sur la case explorée, à ramasser ; les habitants arrivent toujours d'eux-mêmes
+    const caisse = tuile !== undefined && t.stock !== "population" && rng.chance(1 / 3);
     this.rngEtat = rng.getState();
+    if (caisse) {
+      this.caisses.push({ stock: t.stock, gain: t.gain, x: NaN, y: NaN, tuile, explo: true });
+      return { stock: t.stock, gain: 0 };
+    }
     const avant = this.stocks[t.stock];
     this.stocks[t.stock] = Math.min(this.capacite(t.stock), avant + t.gain);
     return { stock: t.stock, gain: Math.round(this.stocks[t.stock] - avant) };
@@ -526,7 +533,7 @@ export class Jeu {
   /** Expéditions de prospection en cours : la ressource rapportée à leur retour. */
   expeditions: { stock: Stock; gain: number; debut: number; fin: number }[] = [];
   /** C219 (Thomas, 2026-12-19 11 h 20) : caisses rapportées par la prospection, posées sur la carte, à ramasser. */
-  caisses: { stock: Stock; gain: number; x: number; y: number }[] = [];
+  caisses: { stock: Stock; gain: number; x: number; y: number; /** C312 : posée sur cette case (trouvaille d'exploration). */ tuile?: number; explo?: boolean }[] = [];
   /** Retours d'expédition depuis la dernière lecture (pour l'affichage). */
   retours: { stock: Stock; gain: number }[] = [];
 
@@ -568,7 +575,7 @@ export class Jeu {
       }
       if (c.type === "decouverte") {
         this.explorations++;
-        const t = this.trouvaille();
+        const t = this.trouvaille(c.tuile);
         if (t.gain > 0) this.retours.push(t);
       }
       if (c.type === "prise") this.influence.miliciens = Math.min(100, this.influence.miliciens + 3);
