@@ -1,6 +1,6 @@
 # Journal des versions
 
-## 0.0.175 (2026-12-19)
+## 0.0.176 (2026-12-19)
 - Mission 3 rév. 9 : la bande de squelettes sort de la lande juste après l'événement du cairn, quelle que soit l'option choisie.
 
 ## 0.0.175 — 2026-12-19
