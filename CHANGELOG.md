@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.202
+- Mission 4 rév. 4 : le conseil fait monter une faction de +2 flèches au lieu de +3.
+
 ## 0.0.201
 - Mission 4 rév. 3 : les bonnes options des audiences font davantage baisser l'influence.
 - Une recherche achevée s'annonce dans les notifications (cloche), avec son nom, au lieu d'un message pop-up (C277).

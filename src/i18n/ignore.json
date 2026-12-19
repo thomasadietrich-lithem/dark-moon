@@ -569,5 +569,6 @@
  "S'ouvre sur « Le conseil de la tour », où le joueur choisit quelle faction parle (et monte). Trois audiences payantes suivent pour la faire redescendre : le joueur n'attend jamais un tirage. Seuil 50 → 40 et influence de départ relevée. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %).",
  "Déplacé au début de age3 : la parole donnée fait monter une faction AVANT l'objectif conseil. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %).",
  "Délai retiré : le losange espace déjà les événements d'environ 30 jours, un par un. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %).",
- " Baisses renforcées (−4/−3 au lieu de −2/−1, ×3,5 ≈ −14/−10 %) : second essai 0.0.200, influence 49/44/39 au début du conseil, les anciennes baisses ne ramenaient pas les Aristocrates sous 40."
+ " Baisses renforcées (−4/−3 au lieu de −2/−1, ×3,5 ≈ −14/−10 %) : second essai 0.0.200, influence 49/44/39 au début du conseil, les anciennes baisses ne ramenaient pas les Aristocrates sous 40.",
+ "Toutes gratuites : le joueur choisit quelle faction il devra calmer. +3 → +2 : troisième essai 0.0.201, le Clergé repassait à 49 et l'option bois de l'autel le laissait à 41."
 ]

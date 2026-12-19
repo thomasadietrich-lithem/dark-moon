@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 3,
+ "revision": 4,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -264,25 +264,25 @@ export const S04: Scenario = {
      "Donner la parole à dame Ysolde",
      {},
      {
-      "a": 3
+      "a": 2
      }
     ],
     [
      "Donner la parole au capitaine Gautier",
      {},
      {
-      "m": 3
+      "m": 2
      }
     ],
     [
      "Donner la parole au prêtre Odon",
      {},
      {
-      "c": 3
+      "c": 2
      }
     ]
    ],
-   "note": "Toutes gratuites : le joueur choisit quelle faction il devra calmer."
+   "note": "Toutes gratuites : le joueur choisit quelle faction il devra calmer. +3 → +2 : troisième essai 0.0.201, le Clergé repassait à 49 et l'option bois de l'autel le laissait à 41."
   },
   {
    "id": "dot",
