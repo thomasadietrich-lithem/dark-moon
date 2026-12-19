@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 44,
+ "revision": 49,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -41,18 +41,18 @@ export const S02: Scenario = {
   },
   {
    "id": "grenier50",
-   "texte": "Préparer l'hiver : 40 de nourriture et 25 de bois",
+   "texte": "Préparer l'hiver : 40 de nourriture et 15 de bois",
    "categorie": "eco",
    "difficulte": 2,
    "mesure": {
     "type": "stock",
     "ressources": {
      "nourriture": 40,
-     "bois": 25
+     "bois": 15
     },
     "note": "Chaque ressource est acquise dès qu'elle atteint son but, une fois ; l'objectif est validé quand les deux le sont."
    },
-   "note": "Validé dès que 50 de nourriture sont atteints, une fois ; jamais revérifié. Pas d'échéance, pas de défaite. Thomas, 2026-12-19 15 h 43 : « Rentrer de la nourriture, point, et Inch'Allah pour l'hiver » : plus de défaite liée à une date ou à un seuil de nourriture. Thomas, 15 h 55 : 50 trop excessif → 35 (l'id reste grenier50). Thomas, 15 h 56 : finalement 40 (« la quête permet quand même de ramasser 10 »). Fusionné avec bois25. Thomas, 2026-12-19 15 h 57 : « Fusionne l'étape 2 et 3 en une seule étape »."
+   "note": "Validé dès que 50 de nourriture sont atteints, une fois ; jamais revérifié. Pas d'échéance, pas de défaite. Thomas, 2026-12-19 15 h 43 : « Rentrer de la nourriture, point, et Inch'Allah pour l'hiver » : plus de défaite liée à une date ou à un seuil de nourriture. Thomas, 15 h 55 : 50 trop excessif → 35 (l'id reste grenier50). Thomas, 15 h 56 : finalement 40 (« la quête permet quand même de ramasser 10 »). Fusionné avec bois25. Thomas, 2026-12-19 15 h 57 : « Fusionne l'étape 2 et 3 en une seule étape ». Bois 25 → 20 (Thomas, 2026-12-19 16 h 13 : « trop stretch sinon »). Bois 20 → 15 (Thomas, 2026-12-19 16 h 33 : « vraiment difficile »)."
   },
   {
    "id": "age2",
@@ -68,7 +68,7 @@ export const S02: Scenario = {
    "mesure": {
     "type": "explore_ressource",
     "ressource": "argile",
-    "note": "NOUVELLE : au moins une case d'argile explorée (argilières 0, 7, 15, 38 sur Avalune II)."
+    "note": "NOUVELLE : au moins une case d'argile explorée (argilières 0 et 25 sur Avalune II après les retouches de Thomas du 2026-12-19 : 7 et 15 en friche, 38 en pré)."
    },
    "note": "Thomas, 2026-12-19 14 h 54 : « M2 1 OK, 2 OK, 3 OK » (analyse, pour hisser la mission 2 vers 5)."
   },
@@ -432,6 +432,11 @@ export const S02: Scenario = {
   "grenier50": [
    "res_nou",
    "res_bois"
+  ],
+  "argiliere": [
+   "citadelle",
+   "eclaireur",
+   "c_argile"
   ]
  },
  "devoilement": [
@@ -707,14 +712,29 @@ export const S02: Scenario = {
  "fin_gravure": "g_fin_m2",
  "fin_gravure_note": "Gravure affichée avec le texte de fin (la dalle au sceau d'Aymeric, les os). À faire. Thomas, 2026-12-19 14 h 54 : « M2 1 OK, 2 OK, 3 OK » (analyse, pour hisser la mission 2 vers 5).",
  "regions_fermees": [
+  4,
   9,
+  10,
   16,
+  17,
   20,
   28,
+  31,
+  33,
   35,
   36,
   43
  ],
- "regions_fermees_note": "Zones fermées posées par Thomas dans l'atelier (inaccessibles dans la mission : ni exploration ni revendication, trop lointaines).",
- "tuile": "Une seconde vallée, plus au sud, et un hiver pour la tenir. Le grenier y sera bientôt vide."
+ "regions_fermees_note": "Verrouillage des tuiles revu par Thomas, atelier, Actualiser du 2026-12-19 16 h 28.",
+ "tuile": "Une seconde vallée, plus au sud, et un hiver pour la tenir. Le grenier y sera bientôt vide.",
+ "widgets_note_argiliere": "Guidage en trois temps, comme d'habitude : 1) la citadelle s'allume ; 2) dans sa roue, le bouton Éclaireur (picto longuevue), puis le choix Argile ; 3) une fois l'argilière montrée par l'éclaireur, sa case s'allume (chevron) jusqu'à la fin de l'objectif. Thomas, 2026-12-19 16 h 17.",
+ "eclaireur_seul": {
+  "ressource": "argile",
+  "regions": [
+   0,
+   25
+  ],
+  "refus": "Le terrain est trop vaste pour vos hommes : envoyez l'éclaireur depuis la citadelle.",
+  "note": "Les argilières ne se découvrent qu'avec l'éclaireur : explorer ces cases à la main est refusé avec ce message. L'éclaireur envoyé pour l'argile les révèle (la plus proche, 25). Thomas, 2026-12-19 16 h 17."
+ }
 };

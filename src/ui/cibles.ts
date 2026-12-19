@@ -34,9 +34,11 @@ const SOUS_CIBLES: Record<string, string[]> = {
   defense: ['.rad .it[data-picto="epees"]'],
   // s02 rév. 21 (Thomas, 2026-12-19 10 h 47) : bâtir une réserve, la citadelle puis Stockage puis la Réserve de nourriture
   stockage: ['.rad .it[data-picto="caisse"]', '.rad .it[data-picto="nourriture"]'],
+  // s02 rév. 47 (Thomas, 2026-12-19 16 h 17) : trouver l'argile, la citadelle puis Éclaireur puis Argile
+  eclaireur: ['.rad .it[data-picto="longuevue"]', '.rad .it[data-picto="argile"]'],
 };
 /** Cibles dessinées sur la carte (cases, citadelle, flèche). */
-export const CIBLES_CARTE = ["c_inc", "c_vois", "c_bat", "defense", "stockage", "citadelle", "direction"];
+export const CIBLES_CARTE = ["c_inc", "c_vois", "c_bat", "c_argile", "defense", "stockage", "citadelle", "eclaireur", "direction"];
 
 let css = false;
 function style(): void {

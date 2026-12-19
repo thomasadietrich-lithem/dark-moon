@@ -69,6 +69,7 @@ const CSS = `
 .evt .c{display:flex;gap:8px;align-items:center;justify-content:center;font-size:17px;flex-wrap:wrap}
 .evt .cc{display:inline-flex;align-items:center;gap:1px}.evt .cc.non{color:#9b2a1e;text-decoration:line-through}.evt .cc.gain{color:#3f7a2e;font-weight:bold}.evt .cc.perte{color:#9b2a1e;font-weight:bold}
 .evt .fr{font-style:italic;color:#2a1f16;font-size:15px}
+.evt .bil.marque3.choisie .fr{color:#f4ead2}
 .evt .fx{display:inline-flex;align-items:center;justify-content:center;gap:1px}
 .evt .fx svg{width:23px;height:23px}
 .evt .fx b{font-weight:normal;font-size:17px;letter-spacing:-3px}
@@ -116,6 +117,10 @@ const CSS = `
 .evt .expl .tube{width:30px;height:120px;border:2px solid #2a1f16;border-radius:4px;position:relative;background:#efe3c8;overflow:hidden}
 .evt .expl .tube i{position:absolute;left:0;right:0;bottom:0}
 .evt .expl .tube .pal{position:absolute;left:0;right:0;border-top:1.5px dashed #2a1f16}
+.evt .expl .tube .pal.chaos{border-top:2px solid #9b2a1e}
+.evt .expl .ech{position:relative;width:62px;height:124px;margin-bottom:27px;font-size:12.5px;color:#2a1f16}
+.evt .expl .ech span{position:absolute;right:4px;transform:translateY(50%);white-space:nowrap}
+.evt .expl .ech span.chaos{color:#9b2a1e;font-weight:bold}
 .evt .expl .tube .emb{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;color:#2a1f16}
 .evt .expl .tube .emb svg{width:20px;height:20px}
 .evt .expl .nom{font-size:14px}
@@ -493,15 +498,35 @@ export function gravureUrl(id: string): string {
  * Illustration en papier découpé (fondu « 8 ») qui apparaît en goutte d'encre (fil illustrations, Thomas, 2026-12-19 15 h 25) :
  * un canevas 420 × 420 posé en multiply à la place de l'image ; sans mouvement si l'appareil demande moins d'animations.
  */
+/**
+ * Fil perf (2026-12-19) : la goutte calcule chaque pixel en JS, ~100 ms par image en 420 px. Elle se calcule donc en
+ * 210 px (affichée à 250 px, 4 fois moins de pixels), à 20 images par seconde, une seule à la fois ; une illustration
+ * déjà jouée, la qualité Économique ou le mouvement réduit donnent l'image fixe tout de suite.
+ */
+const gouttesJouees = new Set<string>();
+let goutteEnCours = false;
 export function illustrationGoutte(src: string): HTMLCanvasElement {
   const cv = document.createElement("canvas");
-  cv.width = cv.height = 420;
+  cv.width = cv.height = 210;
   cv.className = "grav";
   const im = new Image();
   im.onload = () => {
     const calme = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (calme) cv.getContext("2d")!.drawImage(im, 0, 0, 420, 420);
-    else goutte(cv, im, { bord: 0.08, fondu: 18, liquide: 1 });
+    let econome = false;
+    try { econome = localStorage.getItem("dm_econome") === "true"; } catch { /* rien */ }
+    if (calme || econome || goutteEnCours || gouttesJouees.has(src)) { cv.getContext("2d")!.drawImage(im, 0, 0, 210, 210); return; }
+    gouttesJouees.add(src);
+    goutteEnCours = true;
+    const draw = goutte(cv, im, { bord: 0.08, fondu: 9, liquide: 1, auto: false }) as (t: number) => boolean;
+    const t0 = performance.now();
+    let der = -1e9;
+    const f = (n: number): void => {
+      if (n - der < 50) { requestAnimationFrame(f); return; }
+      der = n;
+      if (draw(n - t0) || !cv.isConnected && n - t0 > 500) { goutteEnCours = false; return; }
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
   };
   im.src = src;
   return cv;

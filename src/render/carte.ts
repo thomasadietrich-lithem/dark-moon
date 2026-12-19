@@ -6,6 +6,17 @@
  * Nuit de pleine lune : la carte s'assombrit, lumière d'argent, la lune paraît dans le ciel.
  * Affichage seulement : aucune règle de jeu ici. Le hasard passe par Rng (jamais Math.random).
  */
+import EMPLACEMENTS from "../../art/export/defense_emplacements.json";
+declare const __BRASERO__: { meta: { taille_px: [number, number]; px_par_px_sol_2560: number; ancrage_px: [number, number]; flamme: { duree_ms: number }; lumiere: { ancrage_px: [number, number]; rayon_px_sol: number } }; saisons: Record<string, string>; flamme: string[] };
+const BRASERO = __BRASERO__;
+const imgsBrasero = new Map<string, HTMLImageElement>();
+function chargeImg(cle: string, src: string): HTMLImageElement {
+  let im = imgsBrasero.get(cle);
+  if (!im) { im = new Image(); im.src = src; imgsBrasero.set(cle, im); }
+  return im;
+}
+const imgBrasero = (s: string): HTMLImageElement | undefined => BRASERO.saisons[s] ? chargeImg(s, BRASERO.saisons[s]) : undefined;
+const imgFlamme = (i: number): HTMLImageElement | undefined => { const n = BRASERO.flamme.length; return n ? chargeImg(`f${i % n}`, BRASERO.flamme[i % n]) : undefined; };
 import { dessinerEscouade } from "./escouades";
 import { barque, dessinerColonne, typeAllie } from "./troupes";
 import { dessinerBatiments, dessinerChantiers, dessinerLumieres } from "./batiments";
@@ -13,6 +24,7 @@ import { Rng } from "../core/rng";
 import { Fog } from "./brouillard";
 import { FogFx } from "./brouillard_fx";
 import { Camera, MW, MH } from "../ui/camera";
+import { FONDU_FERMEES } from "../data/cartes";
 import { BIOME_NOM, RESSOURCE_NOM, type Fiche, type Statut, STATUT_COULEUR } from "../data/carte";
 import { tr } from "../i18n/i18n";
 import { SAISONS, type Saison } from "../core/calendrier";
@@ -181,8 +193,11 @@ export class AnimatedMap {
   private selLayer = canvas(MW, MH);
   /** s0x regions_fermees (Thomas, 2026-12-19 16 h) : contrées hors de la mission, ni exploration ni revendication. */
   fermees = new Set<number>();
+  /** Cases qui portent un brasero (s03 rév. 14). */
+  braseros: number[] = [];
   private fermeesLayer = canvas(MW, MH);
   private fermeesVide = true;
+  private fermeesRayures: HTMLCanvasElement | null = null;
   /** Cases en cours d'annexion, dont les bords n'ont pas de pointillés du brouillard. */
   private fogConquete = new Set<number>();
   private snowMask = canvas(320, 180);
@@ -1089,6 +1104,11 @@ export class AnimatedMap {
     return [...(this.relies[id] ?? [])].some((j) => !this.hidden.has(j));
   }
 
+  /** Ouvre une contrée fermée que le scénario dévoile (la tour de la mission 1, un gain « explore »). */
+  ouvrirFermee(id: number): void {
+    if (this.fermees.delete(id)) this.setFermees([...this.fermees]);
+  }
+
   /** Pose les contrées fermées : voile sombre hachuré aux bords adoucis, dessiné par-dessus le brouillard. */
   setFermees(ids: number[] | undefined): void {
     this.fermees = new Set(ids ?? []);
@@ -1115,11 +1135,39 @@ export class AnimatedMap {
     hg.filter = "blur(5px)";
     hg.drawImage(m, 0, 0);
     hg.filter = "none";
-    aff.drawImage(h, 0, 0);
-    // un petit cadenas au centre de chaque contrée fermée
+    this.fermeesRayures = h;
+    this.dessinerFermees();
+  }
+
+  /** Rayures + cadenas des contrées fermées. Un cadenas ne paraît que sur une contrée fermée voisine d'une case découverte
+   *  ou explorable (Thomas, 2026-12-19 16 h 24 : pas de cadenas au deuxième rang, on ne devine pas la profondeur). */
+  private dessinerFermees(): void {
+    if (this.fermeesVide || !this.fermeesRayures) return;
+    const aff = this.fermeesLayer.getContext("2d")!;
+    aff.clearRect(0, 0, MW, MH);
+    // fondu (Thomas, 2026-12-19 17 h 16) : rayures denses du côté de nos terres découvertes, puis elles se fondent
+    // dans le brouillard en s'éloignant ; on ne devine ni la forme des contrées fermées ni la profondeur
+    // « connu » = nos cases découvertes et celles qu'on peut explorer tout de suite
+    const connu = (j: number) => !this.fermees.has(j) && (!this.hidden.has(j) || this.explorable(j));
+    const o = canvas(MW, MH);
+    const og = o.getContext("2d")!;
+    const oi = og.createImageData(MW, MH);
+    for (let i = 0; i < MW * MH; i++) { const v = this.ids[i]; if (v && connu(v - 1)) oi.data[i * 4 + 3] = 255; }
+    og.putImageData(oi, 0, 0);
+    const fd = canvas(MW, MH);
+    const fg = fd.getContext("2d")!;
+    fg.drawImage(this.fermeesRayures, 0, 0);
+    fg.globalCompositeOperation = "destination-in";
+    const pr = canvas(MW, MH);
+    const pg = pr.getContext("2d")!;
+    pg.filter = `blur(${FONDU_FERMEES}px)`;
+    for (let k = 0; k < 4; k++) pg.drawImage(o, 0, 0);
+    fg.drawImage(pr, 0, 0);
+    aff.drawImage(fd, 0, 0);
     for (const id of this.fermees) {
       const f = this.fiches[id];
       if (!f) continue;
+      if (![...(this.relies[id] ?? [])].some((j) => connu(j))) continue;
       aff.save();
       aff.translate(f.x, f.y);
       aff.fillStyle = "rgba(16,24,54,0.85)";
@@ -1141,6 +1189,7 @@ export class AnimatedMap {
     const front = this.hidden.size === this.fiches.length ? new Set<number>() : new Set(this.fiches.filter((f) => this.explorable(f.id)).map((f) => f.id + 1));
     const enCours = new Set([...this.statuts].filter(([, st]) => st === "conquete").map(([id]) => id + 1));
     this.fx.refresh(front, this.ids, enCours);
+    this.dessinerFermees();
   }
 
   /** Distance au bord, à l'intérieur de la case (en pixels, jusqu'à R), sur le rectangle qui l'entoure. */
@@ -1684,6 +1733,30 @@ export class AnimatedMap {
     // pictos plus petits en vue d'ensemble, à leur taille pleine une fois zoomé
     const tz = Math.min(1, Math.max(0, (cam.zoom - 1) / 1.2));
     const sp = 8 + 6 * tz;
+    // braseros des cases (s03 rév. 14) : dessin Brasero I du fil BÂTIMENTS, à son emplacement fixe (px sol 2560 → ×0,5),
+    // la saison la plus forte, la flamme en boucle (12 images, 90 ms) et une lueur qui vacille, plus forte la nuit
+    if (this.braseros.length) {
+      const sais = (Object.entries(this.poids) as [Saison, number][]).sort((a, b) => b[1] - a[1])[0][0];
+      const im = imgBrasero(sais), fl = imgFlamme(Math.floor(t * 1000 / BRASERO.meta.flamme.duree_ms));
+      const k = 0.5 / BRASERO.meta.px_par_px_sol_2560; // px d'image → unités de carte
+      const [ax, ay] = BRASERO.meta.ancrage_px, [lx, ly] = BRASERO.meta.lumiere.ancrage_px;
+      for (const id of this.braseros) {
+        if (this.hidden.has(id)) continue;
+        const e = (EMPLACEMENTS as unknown as Record<string, [number, number]>)[String(id)];
+        const x = e ? e[0] * 0.5 : this.fiches[id].x, y = e ? e[1] * 0.5 : this.fiches[id].y;
+        const vac = 0.75 + 0.25 * Math.sin(t * 9 + id) * Math.sin(t * 5.3 + id * 2);
+        const gx = x + (lx - ax) * k, gy = y + (ly - ay) * k, R = BRASERO.meta.lumiere.rayon_px_sol * 0.5 * (1 + this.nuit * 0.6);
+        const rg = g.createRadialGradient(gx, gy, 0, gx, gy, R);
+        rg.addColorStop(0, `rgba(255,190,90,${(0.18 + 0.4 * this.nuit) * vac})`);
+        rg.addColorStop(1, "rgba(255,150,60,0)");
+        g.fillStyle = rg;
+        g.beginPath(); g.arc(gx, gy, R, 0, Math.PI * 2); g.fill();
+        const w = BRASERO.meta.taille_px[0] * k, h = BRASERO.meta.taille_px[1] * k;
+        if (im?.complete) g.drawImage(im, x - ax * k, y - ay * k, w, h);
+        else picto(g, "braseros", x, y, sp * 0.8 * px, 1, "couleur");
+        if (fl?.complete) g.drawImage(fl, x - ax * k, y - ay * k, w, h);
+      }
+    }
     if (this.options.pictos) {
       for (const f of this.fiches) {
         if (f.id === this.selected) continue;

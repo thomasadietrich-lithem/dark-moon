@@ -1,7 +1,49 @@
 # Journal des versions
 
-## 0.0.195 (2026-12-19)
+## 0.0.204 (2026-12-19)
 - Carte de la mission 2 (Avalune II) : la région 15, à l'ouest, passe d'argilière à friche (Thomas). L'argile la plus proche de la citadelle est maintenant la 25.
+- Contrées fermées d'une mission (Thomas) : les rayures sombres sont denses du côté de nos terres découvertes ou explorables, puis se fondent dans le brouillard (FONDU_FERMEES, src/data/cartes.ts) ; un cadenas seulement sur le premier rang visible. On ne devine plus la forme ni la profondeur des contrées fermées.
+
+## 0.0.203
+- Brasero : n'apparaît plus dans la roue des missions 1 et 2 (arbre caché ou onglet militaire fermé). En mission 3, il y est, avec un cadenas jusqu'à la recherche (C278).
+
+## 0.0.202
+- Mission 4 rév. 4 : le conseil fait monter une faction de +2 flèches au lieu de +3.
+
+## 0.0.201
+- Mission 4 rév. 3 : les bonnes options des audiences font davantage baisser l'influence.
+- Une recherche achevée s'annonce dans les notifications (cloche), avec son nom, au lieu d'un message pop-up (C277).
+
+## 0.0.200
+- Crédits : Dark Heart est de cinameng (CC0).
+- Roue de construction : pictos en couleur partout (C274) ; un picto sans version couleur garde le verre.
+- Contrées fermées revues par Thomas (s01 rév. 46, s02 rév. 49, s03 rév. 16) ; une contrée fermée que le scénario dévoile s'ouvre (tour de la mission 1) (C275).
+- Mission 2 : « Préparer l'hiver » = 40 nourriture + 15 bois (C276).
+- Mission 4 rév. 2 : influence de départ 45/40/35, conseil sous 40 %, audiences pendant le conseil.
+
+## 0.0.199
+- Recherche Élevage I : 10 or au lieu de 25 (C273).
+
+## 0.0.198
+- Mission 4 « Les trois voix » jouable (s04 rév. 1) : départ en région 37 à l'Âge II, citadelle II et Maisons II (base_depart), influence de départ 25 % (influence_depart), nouvelles mesures possede, impots_leves, age, construit et factions_sous, fenêtre « Les paliers de l'influence » (fioles avec 50, 70 et 90 % écrits), 7 illustrations.
+- Correctif : une fenêtre d'explication qui s'allume au règlement d'un événement attend que ce choix soit fait (avant, elle remplaçait l'événement et le temps restait arrêté).
+- Mission 3 : plus aucune trace de pas (C272).
+- Mission 2 (s02 rév. 47) : à l'étape argile, seul l'Éclaireur trouve l'argilière ; la longue-vue puis l'argile clignotent dans la roue, et une case cachée de la zone refuse l'exploration directe.
+- Musique : banque calme + Harvest Season, King's Feast, The Old Tower Inn (RandomMind) ; banque angoissante + Dark Heart (CC0, OpenGameArt).
+
+## 0.0.197
+- Fluidité (fil perf) : la goutte d'encre des illustrations se calcule en 210 px et à 20 images par seconde (environ 12 fois moins de calcul), une seule à la fois ; image fixe directe si elle a déjà été jouée ou en qualité Économique.
+
+## 0.0.196
+- Braseros (C271, s03 rév. 14-15) : un vrai bâtiment de défense, posé sur une case possédée à côté de son bâtiment (10 bois, 5 or, 6 jours), dessin Brasero I avec sa flamme et sa lueur. Débloqué par la recherche Brasero.
+- Arbre militaire : la ligne Défenses devient Brasero puis Tour de guet ; palissade et rempart retirés pour l'instant.
+- Mission 3 : objectif « Allumer deux braseros » à la place de la palissade, astuce « Pourquoi poster l'escouade ? », texte de la lune de sang corrigé.
+- Mission 2 (s02 rév. 46) : préparer l'hiver = 40 de nourriture et 20 de bois.
+
+## 0.0.195
+- Fenêtre d'événement : sur la tuile choisie (encre sombre), « Gratuit » s'écrit en beige (C268).
+- Entretien de la Milice : 2 or et 4 nourriture par mois (C269).
+- Mission 3 (s03 rév. 13) : les squelettes sortent de la région 10, et l'objectif 3 attend que l'événement du cairn soit réglé (attend_evenement).
 
 ## 0.0.194 (2026-12-19)
 - Carte de la mission 2 (Avalune II), à la demande de Thomas : la région 38 passe d'argilière à pré (nourriture), la 7 d'argilière à friche, et la 25 de friche à argilière. L'éclaireur doit voyager pour trouver l'argile.

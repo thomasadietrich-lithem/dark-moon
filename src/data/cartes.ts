@@ -31,3 +31,6 @@ export const PARTICULARITE: Record<string, { picto: string; nom: string }> = {
   fer: { picto: "fer", nom: "Fer" },
   friche: { picto: "friche", nom: "Friches" },
 };
+
+/** Portée (px de carte) du fondu des rayures des contrées fermées vers l'extérieur (Thomas, 2026-12-19 16 h 24). */
+export const FONDU_FERMEES = 48;
