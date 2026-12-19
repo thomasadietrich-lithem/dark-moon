@@ -149,7 +149,7 @@ export class BarreRessources {
       .res.tel button,.res.tel .apart{flex-direction:row;justify-content:flex-start;align-items:center;gap:6px;height:var(--lh);width:auto;min-width:66px;padding:0 10px 0 13px;background:rgba(14,12,24,.42);border-color:rgba(255,214,120,.16)}
       .res.tel canvas{width:calc(var(--lh) - 6px)!important;height:calc(var(--lh) - 6px)!important;flex:none}
       .res.tel .nb,.res.tel .apart .nb{font:600 16px Georgia,serif;min-height:0}
-      .res.tel .jg{position:absolute;left:7px;bottom:5px;width:calc(var(--lh) - 10px);height:4px;border:0;transform-origin:0 100%;transform:rotate(-90deg)}
+      .res.tel .jg{position:absolute;left:11px;bottom:5px;width:calc(var(--lh) - 10px);height:4px;border:0;transform-origin:0 100%;transform:rotate(-90deg)}
       .res.tel .sep,.res.tel button.non{display:none}
       .res.tel button.bas{background:rgba(80,14,14,.78);border-color:rgba(255,106,80,.8);box-shadow:0 0 10px rgba(255,90,70,.45)}
       .res.tel button.bas .nb{color:#ff8a70}

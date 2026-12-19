@@ -18,6 +18,11 @@ export const TELEPHONE = {
   influence: 0.42,
   /** Colonne des ressources : hauteur d'une ligne, bornée. */
   ligne: { min: 26, max: 34 },
-  /** Objectif d'une ligne, centré en bas : largeur au plus. */
+  /** Objectif d'une ligne, en bas : largeur au plus. */
   objectif: 440,
+  /**
+   * Cloche des notifications dans le coin bas gauche, l'objectif collé à sa droite (version A, Thomas, 2026-12-18) :
+   * taille de la cloche et écart avec l'objectif.
+   */
+  cloche: { l: 40, h: 36, ecart: 8 },
 };

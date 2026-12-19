@@ -6,6 +6,7 @@
  */
 import { TELEPHONE } from "./data/interface";
 import { modeTelephone, zonesSures } from "./ui/ecran";
+import { installerHabillage } from "./ui/habillage";
 import { dessinerFeu } from "./render/feu";
 import { Astuces } from "./ui/astuces";
 import { Cibles, PERIODE } from "./ui/cibles";
@@ -57,6 +58,8 @@ declare const __PUBLIC__: boolean;
 declare const __ATELIER__: boolean;
 
 const canvas = document.getElementById("screen") as HTMLCanvasElement;
+// habillage des widgets « veines de pierre sur verre » (C2, Thomas, 2026-12-18)
+installerHabillage();
 const ctx = canvas.getContext("2d")!;
 const studio = new Image();
 studio.src = __STUDIO__;
@@ -937,8 +940,10 @@ function draw(): void {
       const libre = (cam.rw - 20) / kb - ressources.largeurContenu() - 6;
       if (tel) {
         const bas = window.innerHeight - basT;
-        objectif?.placeTel(cam.rx + cam.rw / 2, bas, Math.min(TELEPHONE.objectif, cam.rw * 0.5));
-        journal.place(cam.rx + cam.rw / 2 - Math.min(TELEPHONE.objectif, cam.rw * 0.5) / 2 - 46, bas, 40, 36);
+        // cloche dans le coin bas gauche, objectif collé à sa droite et centré sur sa hauteur (version A, Thomas, 2026-12-18)
+        const cl = TELEPHONE.cloche, lo = Math.min(TELEPHONE.objectif, cam.rw * 0.5);
+        journal.place(gT, bas, cl.l, cl.h);
+        objectif?.placeTel(gT + cl.l + cl.ecart + lo / 2, bas + (cl.h - 26) / 2, lo);
         astuces.place(gT, bas + 36, 1);
         ressources.placeTel(gT, hautT, basT - 40, cam.rx, cam.ry, cam.rw, cam.rh, TELEPHONE.ligne.min, TELEPHONE.ligne.max);
       } else {
