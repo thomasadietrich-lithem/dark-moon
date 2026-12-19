@@ -68,7 +68,11 @@ export const DEPART_LIBRE = { or: [30, 55] as [number, number], bois: [18, 30] a
 /** Citadelle I à III (enceintes), indépendante des Maisons I à V (Thomas, 2026-12-16, citadelle v5). */
 export const CITADELLE: Batiment = { id: "citadelle", nom: "Citadelle", picto: "citadelle", produit: "or", niveaux: 3, detail: "Enceintes" };
 /** Les bâtiments de base de la citadelle : la caserne est retirée (Thomas, 2026-12-16), il reste les Maisons. */
-export const BATIMENTS_CITADELLE: Batiment[] = [CITADELLE, MAISONS];
+// les enceintes ne se construisent plus (Thomas, 2026-12-19 16 h 43 : « on gagne par âge une rangée de murailles [...]
+// je ne pense pas qu'il faille payer pour ça ») : il reste les Maisons
+export const BATIMENTS_CITADELLE: Batiment[] = [MAISONS];
+/** Niveau d'enceinte que la citadelle reçoit d'elle-même à chaque âge (I à V) : une rangée de murailles par âge, sans payer. */
+export const CITADELLE_PAR_AGE = [1, 1, 2, 3, 3, 3];
 /**
  * Escouades (Thomas, 2026-12-16, modèle d'After Inc.) : 1 à l'âge I, 2 à l'âge II, 3 à l'âge III ; elles s'améliorent
  * avec la recherche Militaire. Rang lu dans l'arbre : Milice, Soldats, Chevaliers.

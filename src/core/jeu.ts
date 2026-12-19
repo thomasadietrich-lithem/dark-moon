@@ -6,7 +6,7 @@
 import { etatMeteoNeuf, type EtatMeteo } from "./meteo";
 import { Bataille } from "./combat";
 import { Rng } from "./rng";
-import { BATIMENT_RESSOURCE, ARRIVEES_PAR_MOIS, POPULATION_DEPART, LOGEMENT_BASE, LOGEMENT_PAR_MAISON, DEPART_CAMPAGNE, DEPART_LIBRE, TRIBUT_BATIMENT, TRIBUT_CASE, TROUVAILLE, IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
+import { CITADELLE_PAR_AGE, BATIMENT_RESSOURCE, ARRIVEES_PAR_MOIS, POPULATION_DEPART, LOGEMENT_BASE, LOGEMENT_PAR_MAISON, DEPART_CAMPAGNE, DEPART_LIBRE, TRIBUT_BATIMENT, TRIBUT_CASE, TROUVAILLE, IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
 
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
 export interface Mois { stock: number; prod: number; conso: number; manque: number }
@@ -444,6 +444,19 @@ export class Jeu {
     return this.chantiers.find((c) => c.tuile === tuile);
   }
 
+  /** Case de la citadelle et nombre d'artisans (Deuxième artisan à l'âge III) : donnés par la carte et l'arbre. */
+  tuileCitadelle = -1;
+  artisans = 1;
+
+  /**
+   * Chantiers qu'une case peut encore accueillir : un par case, sauf la citadelle qui en mène un par artisan
+   * (Thomas, 2026-12-19 16 h 35 : « un artisan supplémentaire pour avoir 2 chantiers en même temps »).
+   */
+  placesLibres(tuile: number): number {
+    const max = tuile === this.tuileCitadelle ? Math.max(1, this.artisans) : 1;
+    return max - this.chantiers.filter((c) => c.tuile === tuile).length;
+  }
+
   /** Une seule exploration à la fois (Thomas, 2026-12-16). */
   explorationEnCours(type: TypeChantier = "decouverte"): boolean {
     return this.chantiers.some((c) => c.type === type);
@@ -461,7 +474,7 @@ export class Jeu {
 
   lancer(c: Chantier, prix: Prix): boolean {
     const POSTE: Record<string, string> = { decouverte: "Explorations", prise: "Revendications", construction: "Constructions", escouade: "Escouades" };
-    if (this.chantierSur(c.tuile) || !this.payer(prix, POSTE[c.type] ?? "Constructions")) return false;
+    if (this.placesLibres(c.tuile) <= 0 || !this.payer(prix, POSTE[c.type] ?? "Constructions")) return false;
     // file d'attente (Thomas, 2026-12-16) : une exploration achetée pendant une autre démarre quand la précédente finit
     // pareil pour les revendications (Thomas, 2026-12-16 soir) : une seule à la fois, les autres attendent
     if (c.type === "decouverte" || c.type === "prise") c.debut = this.finExplorations(c.debut, c.type);
@@ -528,6 +541,8 @@ export class Jeu {
     // la prospection ne remplit plus le stock d'elle-même : elle laisse une caisse sur la carte (C219)
     for (const x of this.expeditions.filter((x) => jour >= x.fin)) this.caisses.push({ stock: x.stock, gain: x.gain, x: NaN, y: NaN });
     this.expeditions = this.expeditions.filter((x) => jour < x.fin);
+    // enceintes offertes avec l'âge (Thomas, 2026-12-19 16 h 43) ; jamais de recul (missions qui partent plus haut)
+    this.base.citadelle = Math.max(this.base.citadelle ?? 1, CITADELLE_PAR_AGE[Math.min(5, this.age)]);
     const finis = this.chantiers.filter((c) => jour >= c.debut + c.duree);
     this.chantiers = this.chantiers.filter((c) => jour < c.debut + c.duree);
     for (const c of finis) {

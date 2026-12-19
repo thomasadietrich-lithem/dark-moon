@@ -49,6 +49,10 @@ export interface Techno {
 export const LIGNES: Ligne[] = [
   // Société : les passages d'âge
   { id: "age", nom: "Âges de la colonie", picto: "t_age1", pictos: ["t_age1", "t_age2", "t_age3", "t_age4", "t_age5"], onglet: "societe", groupe: "Société", ages: [1, 2, 3, 4, 5], effets: ["La colonie est fondée autour de sa citadelle.", "La colonie devient un bourg.", "Le bourg devient une ville.", "La ville devient une cité.", "La cité devient la capitale."] },
+  // Thomas, 2026-12-19 16 h 35 : « à partir de l'âge 3, créer un artisan supplémentaire pour avoir 2 chantiers en même
+  // temps ». Habitat, stockage et enceintes restent hors de l'arbre (16 h 42 : « ce sont les mêmes bâtiments, multipliés,
+  // il n'y a pas de logique technologique ») : ils attendent seulement leur âge.
+  { id: "artisans", nom: "Artisans", picto: "population", onglet: "societe", groupe: "Chantiers", noms: ["Deuxième artisan"], ages: [3], effets: ["Deux chantiers en même temps à la citadelle."] },
   // Économie : nourriture
   { id: "champs", nom: "Champs de blé", picto: "t_champs", onglet: "economie", groupe: "Nourriture", ages: [1, 3, 5], effets: ["Champs I sur les prés.", "Champs II.", "Champs III."] },
   { id: "moulin", nom: "Moulin", picto: "t_moulin", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 4], effets: ["+1 nourriture par mois et par champ.", "+2 nourriture par mois et par champ."] },
