@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 15,
+ "revision": 19,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -59,12 +59,6 @@ export const S02: Scenario = {
    "difficulte": 2
   },
   {
-   "id": "recherche1",
-   "texte": "Lancer une première recherche",
-   "categorie": "sav",
-   "difficulte": 1
-  },
-  {
    "id": "age2",
    "texte": "Atteindre l'Âge II",
    "categorie": "sav",
@@ -77,7 +71,7 @@ export const S02: Scenario = {
    "difficulte": 1
   }
  ],
- "objectif_final": "Réunir 10 briques pour rebâtir le grenier",
+ "objectif_final": "Réunir 5 briques pour rebâtir le grenier",
  "evenements_cles": [
   {
    "id": "premierhiver",
@@ -229,11 +223,7 @@ export const S02: Scenario = {
   ],
   "hiver_sans_famine": [
    "res_nou",
-   "res_bois",
-   "lune"
-  ],
-  "recherche1": [
-   "arbre"
+   "res_bois"
   ],
   "age2": [
    "arbre"
@@ -356,18 +346,18 @@ export const S02: Scenario = {
     "objectif": "hiver_sans_famine",
     "moment": "debut"
    },
-   "cibles": [
-    "lune"
-   ],
+   "cibles": [],
    "astuces": [],
    "sans_notification": true,
-   "note_notification": "Notification supprimée par Thomas dans l'atelier (2026-12-18) : la notion s'allume sans message."
+   "note_notification": "Notification supprimée par Thomas dans l'atelier (2026-12-18) : la notion s'allume sans message.",
+   "sans_allumage": true,
+   "note_sans_allumage": "Thomas, 2026-12-19 10 h 23 : la pleine lune ne doit pas gigoter à l'objectif 4."
   },
   {
    "el": "arbre",
    "depart": "grise",
    "allume": {
-    "objectif": "recherche1",
+    "objectif": "age2",
     "moment": "debut"
    },
    "cibles": [
@@ -375,7 +365,8 @@ export const S02: Scenario = {
    ],
    "astuces": [],
    "sans_notification": true,
-   "note_notification": "Notification supprimée par Thomas dans l'atelier (2026-12-18) : la notion s'allume sans message."
+   "note_notification": "Notification supprimée par Thomas dans l'atelier (2026-12-18) : la notion s'allume sans message.",
+   "note_allume": "Thomas, 2026-12-19 10 h 26 : l'objectif 5 est de passer l'âge, pas de lancer une recherche ; l'arbre s'allume au début de age2."
   },
   {
    "el": "ages",
@@ -482,5 +473,16 @@ export const S02: Scenario = {
    "/p": "population"
   }
  },
- "carte_note": "Base posée par Thomas dans l'atelier (scénario m2 cimenté, 2026-12-18) : la citadelle de la mission 2 est sur la région 27, plus au sud que celle de la mission 1 (18). Coordonnées atelier 1600×900 (×0,8 pour la carte 1280)."
+ "carte_note": "Base posée par Thomas dans l'atelier (scénario m2 cimenté, 2026-12-18) : la citadelle de la mission 2 est sur la région 27, plus au sud que celle de la mission 1 (18). Coordonnées atelier 1600×900 (×0,8 pour la carte 1280).",
+ "note_objectifs": "Objectif « Lancer une première recherche » retiré (Thomas, 2026-12-19 10 h 26) : l'objectif 5 est « Atteindre l'Âge II ».",
+ "recherches_bloquees": {
+  "onglets": [
+   "militaire"
+  ],
+  "ids": [
+   "age3"
+  ],
+  "note": "Thomas, 2026-12-19 10 h 29 : « bloque les recherches militaires et l'Âge III dans le scénario 2 ». Onglet militaire = troupes, armes, lumiere, remparts. Les cases restent visibles mais fermées (cadenas), on ne peut pas les lancer."
+ },
+ "note_objectif_final": "Thomas, 2026-12-19 10 h 29 : 5 briques au lieu de 10."
 };

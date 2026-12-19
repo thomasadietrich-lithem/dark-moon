@@ -1,5 +1,31 @@
 # Journal des versions
 
+## 0.0.136 — 2026-12-19
+
+- C199 : l'objectif « Bâtir une Briqueterie » ne fait plus clignoter les champs vides, seulement les cases d'argile (idem pierre et fer).
+- C200 : un bâtiment ne compte pour un objectif qu'une fois sa construction finie.
+- s02 rév. 18 : recherches militaires et Âge III bloqués dans la mission 2 (cadenas, « Pas dans cette mission. », onglet Militaire grisé).
+- s02 rév. 19 : objectif final = réunir 5 briques.
+
+## 0.0.135 — 2026-12-19
+
+- s02 rév. 17 : objectif « Lancer une première recherche » retiré ; l'objectif 5 est de passer à l'âge II, l'arbre s'allume au début de cet objectif (Thomas, 10 h 26).
+
+## 0.0.134 — 2026-12-19
+
+- s02 rév. 16 : à l'objectif 4 (passer l'hiver sans famine), la pleine lune apparaît sans gigoter (Thomas, 10 h 23).
+
+## 0.0.133 — 2026-12-19
+
+- C197 : roue de construction, flèche verte vers le haut pour ce qu'apporte le bâtiment, rouge vers le bas pour ce qu'il coûte chaque mois (Maisons : habitants et or ↗, nourriture et bois ↘).
+- C198 : mission sans saisons = été figé (ni neige ni feuilles mortes) ; aigrettes d'été retirées (prises pour des flocons).
+- s01 rév. 38 : le journal du gouverneur s'ouvre au début de reg6 et doit être réglé avant l'objectif final (champ obligatoire_avant).
+- s01 rév. 39 : « Fouiller la cave » rapporte 8 or et 4 nourriture.
+
+## 0.0.132 — 2026-12-19
+
+- Astuce « Touchez la cloche en bas à gauche… » retirée, avec son anglais (Thomas, 10 h 15).
+
 ## 0.0.131 — 2026-12-19
 
 - Événements : quand un gain « explore » éclaire une case en cours d'exploration (éclaireur ou chantier, même en file d'attente), l'exploration est annulée et son coût entier rendu (règle générale, Thomas 9 h 59).

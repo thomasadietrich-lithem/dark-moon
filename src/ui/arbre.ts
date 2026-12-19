@@ -213,6 +213,7 @@ export class ArbreTechno {
     if (!t) return null;
     let raison: string | undefined;
     if (this.enCours) raison = this.enCours.id === t.id ? tr("Recherche en cours") : tr("Une recherche à la fois");
+    else if (this.bloquee(t)) raison = tr("Pas dans cette mission.");
     else if (this.etat(t) !== "dis") raison = !this.assezDeCases(t) ? tr("{n} régions requises").replace("{n}", String(CASES_AGE[t.age] ?? 0)) : tr("Recherches requises");
     return { t, raison };
   }
@@ -226,8 +227,15 @@ export class ArbreTechno {
     return true;
   }
 
+  /** Recherches impossibles dans la mission en cours (s02 rév. 18, Thomas 2026-12-19 10 h 29). */
+  bloquees: { onglets?: string[]; ids?: string[] } = {};
+  bloquee(t: Techno): boolean {
+    return !!this.bloquees.ids?.includes(t.id) || !!this.bloquees.onglets?.includes(t.onglet);
+  }
+
   private etat(t: Techno): "acq" | "dis" | "ver" {
     if (this.acquis.has(t.id)) return "acq";
+    if (this.bloquee(t)) return "ver";
     const age = t.ligne === "age" ? t.age - 1 : t.age;
     return t.requis.every((r) => this.acquis.has(r)) && age <= this.age && this.assezDeCases(t) ? "dis" : "ver";
   }
@@ -257,7 +265,11 @@ export class ArbreTechno {
   }
 
   private render(): void {
-    this.onglets.forEach((b, i) => b.classList.toggle("on", ONGLETS[i] === this.onglet));
+    this.onglets.forEach((b, i) => {
+      b.classList.toggle("on", ONGLETS[i] === this.onglet);
+      // onglet entièrement bloqué dans la mission : grisé (on peut encore le regarder)
+      b.style.opacity = this.bloquees.onglets?.includes(ONGLETS[i]) ? "0.45" : "";
+    });
     const scroll = this.stage.scrollTop;
     this.stage.innerHTML = "";
     const tab = document.createElement("table");
@@ -355,6 +367,7 @@ export class ArbreTechno {
     const st = document.createElement("small");
     if (e === "acq") st.textContent = tr("Acquise");
     else if (e === "dis") st.textContent = tr("Disponible");
+    else if (this.bloquee(t)) st.textContent = `🔒 ${tr("Pas dans cette mission.")}`;
     else if (!t.requis.every((r) => this.acquis.has(r))) st.textContent = `${tr("Demande")} : ${t.requis.map((r) => nomT(TECHNOS.find((x) => x.id === r)!)).join(", ")}`;
     else if (!this.assezDeCases(t)) st.textContent = `${tr("Demande")} : ${tr("{n} cases à vous").replace("{n}", String(CASES_AGE[t.age]))} (${this.lien.cases?.() ?? 0} / ${CASES_AGE[t.age]})`;
     else st.textContent = `${tr("Demande")} : ${tr(AGE_NOM[t.ligne === "age" ? t.age - 1 : t.age])}`;

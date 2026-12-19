@@ -23,13 +23,13 @@ export class Meteo {
   constructor(private rng: Rng) {}
 
   update(dt: number, p: Record<Saison, number>, vx: number, vy: number): void {
-    const rate = p.hiver * 90 + p.automne * 20 + p.printemps * 10 + p.ete * 14;      // particules par seconde
+    const rate = p.hiver * 90 + p.automne * 20 + p.printemps * 10 + p.ete * 6;      // particules par seconde
     this.acc += rate * dt;
     while (this.acc >= 1 && this.parts.length < 420) {
       this.acc -= 1;
       const r = this.rng.next() * rate;
       const a = p.hiver * 90, b = a + p.automne * 20, c = b + p.printemps * 10;
-      const kind = r < a ? "neige" : r < b ? "feuille" : r < c ? "petale" : this.rng.next() < 0.7 ? "aigrette" : "verte";
+      const kind = r < a ? "neige" : r < b ? "feuille" : r < c ? "petale" : "verte"; // aigrettes retirées (C198 : on les prenait pour des flocons)
       this.parts.push(this.spawn(kind));
     }
     if (this.acc > 1) this.acc = 0;

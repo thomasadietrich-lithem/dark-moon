@@ -51,7 +51,7 @@ function placerAngles(choix: Choix[], sx: number, sy: number, R: number, rx: num
   return out;
 }
 
-export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Cadenas avec ce texte (ex. « Mission 3 ») : règle grisée par la prise en main. */ verrou?: string; /** Mot du bouton du ruban (« Construire » par défaut, « Lancer », « Envoyer »…). */ action?: string; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string }
+export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Cadenas avec ce texte (ex. « Mission 3 ») : règle grisée par la prise en main. */ verrou?: string; /** Mot du bouton du ruban (« Construire » par défaut, « Lancer », « Envoyer »…). */ action?: string; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string; /** Ce qu'apporte (flèche verte ↗) ou coûte chaque mois (flèche rouge ↘) le bâtiment (Thomas, 2026-12-19 10 h 17). */ fleches?: { picto: string; haut: boolean }[] }
 
 function dessin(p: string, d: number, alpha = 1, style?: string): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -146,6 +146,8 @@ export class MenuCirculaire {
       .rad .rbt .l2 svg{width:10px;height:12px}
       .rad .rbt .l2.non{color:#ff9a80;opacity:1;gap:4px}
       .rad .rbt .l2 .du{opacity:.85}
+      .rad .rbt .l2 .fl{display:inline-flex;align-items:center;gap:0;margin:0 -2px 0 -4px}
+      .rad .rbt .l2 .fl svg{width:10px;height:13px;margin-left:-5px}
       .rad .fi.rb .pil{height:30px;border-radius:15px;padding:0 16px;font:15px Georgia,serif;background:rgba(255,214,120,.16);border:1px solid #ffd678;color:#ffe7ad;cursor:pointer}
       .rad .fi.rb .pil:disabled{background:none;border-color:rgba(200,190,170,.3);color:rgba(242,236,220,.45);cursor:default;opacity:1}
       .rad .it.sel{z-index:2}
@@ -435,7 +437,20 @@ export class MenuCirculaire {
         t.innerHTML = c.detailHtml;
         effet = (t.querySelector(".ie") ?? t).textContent ?? "";
       }
-      l2.textContent = effet;
+      for (const f of c.fleches ?? []) {
+        const s = document.createElement("span");
+        s.className = f.haut ? "fl up" : "fl down";
+        s.append(dessin(f.picto, 24, 1, "couleur"));
+        s.insertAdjacentHTML("beforeend", f.haut
+          ? '<svg viewBox="0 0 10 12"><path d="M5 1 L9.5 7 H6.6 V11 H3.4 V7 H0.5 Z" fill="#7ed17a"/></svg>'
+          : '<svg viewBox="0 0 10 12"><path d="M5 11 L9.5 5 H6.6 V1 H3.4 V5 H0.5 Z" fill="#ff7a66"/></svg>');
+        l2.append(s);
+      }
+      if (c.fleches?.length) {
+        const t = document.createElement("span");
+        t.textContent = effet;
+        l2.append(t);
+      } else l2.textContent = effet;
       if (!c.sansDuree && c.duree > 0) {
         const h = document.createElement("span");
         h.className = "du";

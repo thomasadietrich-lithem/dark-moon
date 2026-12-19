@@ -36,7 +36,7 @@ export interface Scenario {
   /** Widgets animés par objectif (Thomas, 2026-12-17) ; « _fin » = objectif final. */
   widgets?: Record<string, string[]>;
   /** Événements clés : au mois N, ou au début / à la fin d'un objectif (« _fin » = objectif final), avec un délai. */
-  evenements_cles: { id: string; mois?: number; objectif?: string; moment?: string; delai_jours?: number; si_explore?: number; sauf_si_explore?: number; note?: string }[]; evenements: Evenement[]; carte: ElementCarte[];
+  evenements_cles: { id: string; mois?: number; objectif?: string; moment?: string; delai_jours?: number; si_explore?: number; sauf_si_explore?: number; obligatoire_avant?: string; note?: string }[]; evenements: Evenement[]; carte: ElementCarte[];
   /** Événement obligatoire de chaque lune de sang, dans l'ordre des lunes, de pire en pire (Thomas, 2026-12-17). */
   lunes_sang?: Evenement[];
   /** Lieu de l'objectif final, sans picto sur la carte (Thomas, 2026-12-17). */
@@ -45,12 +45,14 @@ export interface Scenario {
   attaques?: { id: string; quand: string; objectif?: string; delai_jours?: number; famille: string; cranes: number; tuile: number; but?: string; surprise?: boolean; note?: string }[];
   /** Réactions (fil événements, 2026-12-18) : courte fiche sans décision, juste après une option ; effets à la fermeture. */
   reactions?: { id: string; t: string; th: string; tx: string; effets?: Effets; bouton: string; usure?: number; gravure?: string }[];
+  /** Recherches impossibles dans la mission (s02 rév. 18) : onglets entiers et recherches précises, gardées visibles sous cadenas. */
+  recherches_bloquees?: { onglets?: string[]; ids?: string[]; note?: string };
   [cle: string]: unknown;
 }
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 37,
+ "revision": 39,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -128,7 +130,8 @@ export const S01: Scenario = {
    "id": "journal",
    "objectif": "reg6",
    "moment": "debut",
-   "delai_jours": 15
+   "obligatoire_avant": "_fin",
+   "note": "Thomas, 2026-12-19 10 h 19 : le journal doit OBLIGATOIREMENT arriver avant l'objectif final (Malbuisson), sinon ce n'est pas logique. Il s'ouvre au début de reg6, sans délai ; et même si reg6 est rempli, l'objectif final ne commence qu'une fois le journal réglé."
   },
   {
    "id": "passeur",
@@ -197,7 +200,8 @@ export const S01: Scenario = {
      {},
      {
       "gain": {
-       "nou": 8
+       "or": 8,
+       "nou": 4
       }
      }
     ],
@@ -208,7 +212,8 @@ export const S01: Scenario = {
     ]
    ],
    "usure": 0,
-   "gravure": "claude/maquettes_menus/parchemins_s01/g_journal.png"
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_journal.png",
+   "note_cave": "Thomas, 2026-12-19 10 h 19 : fouiller la cave doit faire trouver des choses, de l'or par exemple."
   },
   {
    "id": "passeur",

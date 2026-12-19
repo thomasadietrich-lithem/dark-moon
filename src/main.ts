@@ -107,14 +107,7 @@ let factions: WidgetFactions | null = null;
 let ressources: BarreRessources | null = null;
 /** Bulles d'astuces (Thomas, 2026-12-17). Textes au vouvoiement, deux phrases au plus. */
 const astuces = new Astuces([
-  {
-    // première astuce (Thomas, 2026-12-18 14 h 37, C129) : le fil des astuces et notifications
-    id: "journal",
-    texte: "Touchez la cloche en bas à gauche : vos astuces, objectifs et alertes y restent à relire.",
-    quand: () => phase === "carte" && !journal.dejaOuvert,
-    premier: 3,
-    delai: 120,
-  },
+  // astuce « journal » (C129) retirée à la demande de Thomas (2026-12-19 10 h 15)
   {
     // Thomas, 2026-12-17 20 h 58
     id: "faim",
@@ -214,6 +207,11 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
     // C174 (Thomas, 2026-12-18 22 h 25) : le camp de départ = Maisons 0, la première construction = Maisons I (affichage niveau − 1)
     nom: `${tr(bat.nom)} ${ROMAIN[bat.id === "maisons" ? n - 1 : n]}`,
     detail: tr(bat.detail),
+    // C197 : flèche verte vers le haut pour ce que le bâtiment apporte, rouge vers le bas pour ce qu'il coûte chaque mois
+    fleches: bat.id === "maisons"
+      ? [{ picto: "population", haut: true }, { picto: "or", haut: true }, { picto: "nourriture", haut: false }, { picto: "bois", haut: false }]
+      : bat.produit ? [{ picto: PICTO_STOCK[bat.produit], haut: true }]
+      : bat.id.startsWith("depot_") ? [{ picto: PICTO_STOCK[bat.id.slice(6) as Stock], haut: true }] : undefined,
     duree: dureeNiveau(n),
     prix: prixBatiment(bat, n),
     valider: () => {
@@ -763,7 +761,8 @@ function draw(): void {
       charger();
       centrer();
     }
-    map.poids = poids(horloge.jour);
+    // C198 (Thomas, 2026-12-19 10 h 19) : mission sans saisons (dévoilement « saisons » caché) = été figé, ni neige ni feuilles mortes
+    map.poids = dev.etat("saisons") === "cache" ? { printemps: 0, ete: 1, automne: 0, hiver: 0 } : poids(horloge.jour);
     map.nuit = nuitDeLune(horloge.jour);
     map.pause = horloge.enPause;
     fixerAgeCitadelle(jeu.age);
@@ -973,7 +972,11 @@ function draw(): void {
       }
       objectif?.maj(eo, jeu.objectif);
       // un objectif à la fois : on voit d'abord sa jauge se remplir (Thomas, 2026-12-17)
-      if (jeu.objectif < OBJECTIFS.length && OBJECTIFS[jeu.objectif].mesure(eo) >= OBJECTIFS[jeu.objectif].but && (!objectif || objectif.peutPasser())) {
+      // s01 rév. 38 (Thomas, 2026-12-19 10 h 19) : un événement clé « obligatoire_avant » doit être réglé avant que cet objectif commence
+      const suivant = OBJECTIFS[jeu.objectif + 1]?.id;
+      const attend = suivant !== undefined && SC.evenements_cles.some((k) => k.obligatoire_avant !== undefined
+        && (k.obligatoire_avant === "_fin" ? "final" : k.obligatoire_avant) === suivant && !jeu.evenementsFaits.includes(k.id));
+      if (!attend && jeu.objectif < OBJECTIFS.length && OBJECTIFS[jeu.objectif].mesure(eo) >= OBJECTIFS[jeu.objectif].but && (!objectif || objectif.peutPasser())) {
         jeu.objFin[OBJECTIFS[jeu.objectif].id] = horloge.jour;
         jeu.objectif++;
         objectif?.maj(eo, jeu.objectif);
@@ -1857,6 +1860,7 @@ function appliquerMission(): void {
   jeu.objFin ??= {};
   dev.charger(SC.devoilement, jeu.mode === "libre", jeu.allumes);
   REGLAGES.eteFige = SC.saisons?.mode === "ete_fige";
+  if (arbre) arbre.bloquees = jeu.mode === "libre" ? {} : SC.recherches_bloquees ?? {};
   reglerLunes();  // la citadelle suit la base du scénario en cours (carte de l'atelier ×0,8), sinon celle de la mission 1
   const b = (SC.carte ?? []).find((e) => e.el === "base") ?? S01.carte.find((e) => e.el === "base");
   if (b && map.ready) map.placerCitadelle([b.x * 0.8, b.y * 0.8]);
@@ -1883,7 +1887,8 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
   const ids: number[] = [];
   // ressource visée par l'objectif (res_nou → pré à blé, res_bois → forêt) : seules ces cases s'allument
   // (Thomas, 2026-12-17 20 h : « les forêts et la pêche clignotent aussi, c'est incohérent avec l'objectif »)
-  const RES: Record<string, string> = { res_nou: "nourriture", res_bois: "bois" };
+  // C199 (Thomas, 2026-12-19 10 h 28) : briques, pierre et fer aussi, sinon la briqueterie fait clignoter les champs vides
+  const RES: Record<string, string> = { res_nou: "nourriture", res_bois: "bois", res_bri: "argile", res_pie: "pierre", res_fer: "fer" };
   const res = ((SC.widgets ?? {})[cle] ?? []).map((n: string) => RES[n]).find(Boolean);
   const bonne = (r?: string | null): boolean => !!r && (!res || r === res);
   const aBatir = (f: { id: number; ressource?: string | null }): boolean =>
@@ -1984,6 +1989,11 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
   g.restore();
 }
 
+/** C200 (Thomas, 2026-12-19 10 h 28) : un bâtiment ne compte pour un objectif qu'une fois fini (niveau 1 atteint, pas en chantier). */
+function bati(id: string): number {
+  return [...jeu.batiments.entries()].filter(([t, b]) => b.id === id && b.niveau >= 1 && !(b.niveau === 1 && jeu.chantierSur(t))).length;
+}
+
 function etatObjectifs(): EtatObjectif {
   // la tour de Malbuisson : un lieu final sans picto (scénario cimenté), sinon l'ancien élément « tour »
   const tour = SC.lieu_final ? { el: "tour", x: SC.lieu_final.x, y: SC.lieu_final.y } : SC.carte.find((e) => e.el === "tour");
@@ -1991,8 +2001,8 @@ function etatObjectifs(): EtatObjectif {
   return {
     explorations: jeu.explorations,
     possedees: [...map.statuts.values()].filter((x) => x === "possede").length,
-    champs: [...jeu.batiments.values()].filter((b) => b.id === "champs").length,
-    scieries: [...jeu.batiments.values()].filter((b) => b.id === "scierie").length,
+    champs: bati("champs"),
+    scieries: bati("scierie"),
     escouades: jeu.escouades.length,
     age: jeu.age,
     luneSang: jeu.luneSang,
@@ -2007,7 +2017,7 @@ function etatObjectifs(): EtatObjectif {
     bois: Math.floor(jeu.stocks.bois),
     joursHiver: Math.min(90, Math.floor(jeu.joursHiver ?? 0)),
     recherches: (arbre ? [...arbre.acquis].filter((x) => !ACQUIS_DEPART.includes(x)).length : 0) + (arbre?.enCours ? 1 : 0),
-    briqueteries: [...jeu.batiments.values()].filter((b) => b.id === "briqueterie").length,
+    briqueteries: bati("briqueterie"),
     briques: Math.floor(jeu.stocks.argile),
   };
 }
@@ -2425,6 +2435,7 @@ function startMap(): void {
     payer: (p) => jeu.payer(p, "Recherches"),
     cases: () => (jeu.infini ? 999 : jeu.casesPossedees),
   });
+  arbre.bloquees = jeu.mode === "libre" ? {} : SC.recherches_bloquees ?? {};
   // l'arbre règle le jeu : passages d'âge (nombre d'escouades, ressources), rang des escouades (Troupes I à III), moulin
   arbre.quandAcquis = (id) => {
     const age = { age2: 2, age3: 3, age4: 4, age5: 5 }[id];

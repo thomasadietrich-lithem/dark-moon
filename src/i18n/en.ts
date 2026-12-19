@@ -736,7 +736,6 @@ export const EN: Record<string, string> = {
   "Passer l'hiver sans famine": "Get through the winter without famine",
   "Lancer une première recherche": "Start a first research",
   "Bâtir une Briqueterie": "Build a Brickworks",
-  "Réunir 10 briques pour rebâtir le grenier": "Gather 10 bricks to rebuild the granary",
   "Payer le grain de dame Ysolde": "Pay for Lady Ysolde's grain",
   "Donner la viande fumée à la garnison": "Give the smoked meat to the garrison",
   "La nuit la plus longue": "The longest night",
@@ -852,7 +851,6 @@ export const EN: Record<string, string> = {
   "Tournez votre appareil : le jeu se joue en paysage.": "Turn your device: the game is played in landscape.",
   "Économique": "Economy",
   "à venir": "coming soon",
-  "Touchez la cloche en bas à gauche : vos astuces, objectifs et alertes y restent à relire.": "Tap the bell at the bottom left: your tips, objectives and alerts stay there to reread.",
   "Le passeur du gué": "The ferryman of the ford",
   "Le passeur Thibaut a mené Aymeric sur l'autre rive, de nuit, sans lanterne. Le cheval d'Aymeric attend toujours à l'écurie du gué.": "Thibaut the ferryman took Aymeric to the far bank, at night, without a lantern. Aymeric's horse still waits in the stable by the ford.",
   "Faire escorter Thibaut par Gautier": "Have Gautier escort Thibaut",
@@ -937,4 +935,6 @@ export const EN: Record<string, string> = {
   "Compris": "Understood",
   "Touchez l'écran pour jouer en paysage.": "Tap the screen to play in landscape.",
   "Exploration annulée : son coût vous est rendu.": "Exploration cancelled: its cost is refunded.",
+  "Pas dans cette mission.": "Not in this mission.",
+  "Réunir 5 briques pour rebâtir le grenier": "Gather 5 bricks to rebuild the granary",
 };
