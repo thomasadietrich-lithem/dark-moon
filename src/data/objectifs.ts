@@ -17,6 +17,8 @@ export interface EtatObjectif {
   reprisesObjectif?: number;
   /** s05 : lunes de sang terminées depuis le début de la mission. */
   lunesSangPassees?: number;
+  /** s03 rév. 21 : attaques écrites dont la bande est détruite. */
+  attaquesDetruites?: string[];
   /** s04 : impôts exceptionnels levés dans la mission. */
   impotsLeves?: number;
   /** s04 : influence la plus haute des trois factions (%). */
@@ -153,6 +155,8 @@ export function chargerObjectifs(sc: Scenario): void {
   const parScenario = fm?.type === "batiment" && fm.id ? { but: fm.niveau ?? 1, mesure: (e: EtatObjectif) => e.base?.[fm.id!] ?? 0 }
     : fm?.type === "objectif" && fm.id && MESURES[fm.id] ? MESURES[fm.id]
     // s05 rév. 1 : { type: "lune", rang } = tenir jusqu'au matin de la lune de sang n° rang, citadelle debout
+    // s03 rév. 21 (Thomas, 2026-12-19 18 h 21) : { type: "attaque_detruite", attaque } = la bande de cette attaque écrite est détruite
+    : fm?.type === "attaque_detruite" ? { but: 1, mesure: (e: EtatObjectif) => ((e.attaquesDetruites ?? []).includes((fm as { attaque?: string }).attaque ?? "") ? 1 : 0) }
     : fm?.type === "lune" ? { but: 1, mesure: (e: EtatObjectif) => ((e.lunesSangPassees ?? 0) >= ((fm as { rang?: number }).rang ?? 1) ? 1 : 0) }
     : undefined;
   OBJECTIFS.push({ id: "final", titre: sc.objectif_final, ...(parScenario ?? FINAL[sc.id] ?? { but: 1, mesure: (e: EtatObjectif) => e.tour }) });

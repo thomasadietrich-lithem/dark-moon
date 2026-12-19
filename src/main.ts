@@ -173,6 +173,38 @@ let objectif: WidgetObjectif | null = null;
 let alerte: AlerteFamine | null = null;
 let dejaSang = false;
 let dejaSansFeu = false;
+/** C302 : compteurs d'actions relevés au début et à la fin de chaque objectif. */
+type Releve = { combat: number; construction: number; exploration: number; choix: number; deplacement: number };
+let actionsDebut: Record<string, Releve> = {};
+let actionsFin: Record<string, Releve> = {};
+function releveActions(): Releve {
+  // une escouade formée compte comme une construction (chantier de la citadelle)
+  let construction = jeu.braseros.length + (jeu.prochaineEscouade ?? 0);
+  for (const b of jeu.batiments.values()) construction += b.niveau ?? 1;
+  return { combat: jeu.bataille.combatsOuverts, construction, exploration: jeu.explorations, choix: jeu.evenementsFaits.length, deplacement: jeu.marches ?? 0 };
+}
+/**
+ * C302 : objectifs validés sans l'action attendue entre leur début et leur fin (champ action_attendue du scénario ;
+ * par défaut, une fin « lune » attend un combat). Liste vide = tout va bien.
+ */
+function controleActions(): string[] {
+  const out: string[] = [];
+  for (const o of SC.objectifs as { id: string; action_attendue?: string | string[]; mesure?: { type?: string } }[]) {
+    const id = o.id;
+    const att = o.action_attendue ?? (o.mesure?.type === "lune" ? "combat" : undefined);
+    if (!att) continue;
+    const d = actionsDebut[id], f = actionsFin[id];
+    if (!d || !f) continue;
+    for (const a of Array.isArray(att) ? att : [att]) {
+      const k = a as keyof Releve;
+      if (k in d && f[k] <= d[k]) out.push(`${id} : validé sans ${a}`);
+    }
+  }
+  const sf = SC as { objectif_final_mesure?: { type?: string }; objectif_final_action?: string };
+  const attF = sf.objectif_final_action ?? (sf.objectif_final_mesure?.type === "lune" ? "combat" : undefined);
+  if (attF && actionsDebut.final && actionsFin.final && actionsFin.final[attF as keyof Releve] <= actionsDebut.final[attF as keyof Releve]) out.push(`final : validé sans ${attF}`);
+  return out;
+}
 const bandesAnnoncees = new Set<number>();
 let sangEnAttente: { id: string; a: number } | null = null;
 let dernierJour = horloge.jour;
@@ -736,6 +768,7 @@ function jeuTap(mx: number, my: number): void {
         e.sx = tx; e.sy = ty; e.st = id;
       }
       const [dx, dy] = e.sx !== undefined && e.sy !== undefined ? [e.sx, e.sy] : [b.x, b.y];
+      jeu.marches = (jeu.marches ?? 0) + 1;
       if (id === e.tuile) {
         // déplacement sur sa propre case : une petite marche jusqu'au point touché
         e.vers = id; e.depart = horloge.jour; e.arrivee = horloge.jour + Math.max(0.6, Math.hypot(dx - x0, dy - y0) / 40);
@@ -1273,6 +1306,9 @@ function draw(): void {
         jeu.objectif++;
         objectif?.maj(eo, jeu.objectif);
       }
+      // C302 (Thomas, 2026-12-19 18 h 20) : relevé des actions au début et à la fin de chaque objectif (garde-fou des essais)
+      for (const id of Object.keys(jeu.objDebut)) actionsDebut[id] ??= releveActions();
+      for (const id of Object.keys(jeu.objFin)) actionsFin[id] ??= releveActions();
       dessinerCibles(eo, t);
       // dévoilement : une notion s'allume (début / fin d'objectif, affaire réglée, saison) ; elle gigote et s'annonce
       const pls = prochaineLuneDeSang(horloge.jour);
@@ -1606,6 +1642,7 @@ function combats(): void {
     jeu.attaques = (jeu.attaques ?? 0) + 1;
     jeu.premiereAttaque = true;
     const b = B.ajouterBande(a.famille as Famille, a.cranes, a.tuile, horloge.jour);
+    (jeu.bandesEcrites ??= {})[a.id] = b.id;
     if (a.but) {
       b.butFixe = true;
       b.corrompt = false;
@@ -2516,12 +2553,16 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
 function cibleDirection(): { x: number; y: number } | undefined {
   const o = SC.objectifs[jeu.objectif];
   const m = o?.mesure;
-  if (m?.type === "lieu" && m.region !== undefined && map.fiches[m.region]) {
+  // M4 rév. 9 : toute mesure qui nomme une région (lieu, possede, explore…) donne la direction vers son centre
+  if (m?.region !== undefined && map.fiches[m.region]) {
     const f = map.fiches[m.region];
     return { x: f.x / 0.8, y: f.y / 0.8, case: true } as { x: number; y: number };
   }
   if (m?.type === "lieu" && m.x !== undefined && m.y !== undefined) return { x: m.x, y: m.y };
-  return SC.lieu_final;
+  // fin : la région de la mesure finale (M4 : les fondations, région 17)
+  const fr = jeu.objectif >= SC.objectifs.length ? (SC as { objectif_final_mesure?: { region?: number } }).objectif_final_mesure?.region : undefined;
+  if (fr !== undefined && map.fiches[fr]) return { x: map.fiches[fr].x / 0.8, y: map.fiches[fr].y / 0.8, case: true } as { x: number; y: number };
+  return SC.lieu_final ?? undefined;
 }
 /**
  * Repères de la mission (s03 rév. 6). C272 (Thomas, 2026-12-19 16 h 20, rappel) : plus aucune trace de pas, seulement la
@@ -2544,6 +2585,7 @@ function etatObjectifs(): EtatObjectif {
     explorations: jeu.explorations,
     peur: jeu.peur,
     reprisesObjectif: (jeu.reprises ?? []).filter((d) => d >= debutOc).length,
+    attaquesDetruites: Object.entries(jeu.bandesEcrites ?? {}).filter(([, bid]) => !jeu.bataille.bandes.some((b) => b.id === bid)).map(([k]) => k),
     lunesSangPassees: jeu.lunesSang - (map.sang ? 1 : 0),
     possede: (r: number) => map.statuts.get(r) === "possede",
     impotsLeves: jeu.impotsLeves ?? 0,
@@ -2964,6 +3006,7 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
   const m = mode ?? jeu.mode ?? "campagne";
   const mis = mission ?? jeu.mission ?? 1;
   jeu = new Jeu();
+  actionsDebut = {}; actionsFin = {};
   journal.vider();
   jeu.mode = m;
   jeu.mission = m === "campagne" ? mis : 1;
@@ -3127,6 +3170,8 @@ requestAnimationFrame(draw);
   son: () => son,
   tap: (x: number, y: number) => jeuTap(x, y),
   choisirEscouade: (id: number) => { escouadeChoisie = id; },
+  controleActions: () => controleActions(),
+  releves: () => ({ debut: actionsDebut, fin: actionsFin }),
   positionsEscouades: () => [...positions().entries()],
   game: () => game,
   reset: (seed: number) => {

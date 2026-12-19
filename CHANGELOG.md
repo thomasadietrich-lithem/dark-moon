@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.219 — 19 décembre 2026
+- Mission 3 rév. 21 : la mission se gagne en détruisant la horde de la lune de sang (nouvelle mesure attaque_detruite).
+- Garde-fou des essais (C302) : chaque objectif relève les combats, constructions, explorations, choix et marches entre son début et sa fin ; darkmoon.controleActions() liste ceux qui se valident sans l'action attendue.
+- Mission 4 : flèche et chevron vers la tour (toute mesure qui nomme une région, et la région de la fin).
+
 ## 0.0.218 (2026-12-19)
 - Carte de la mission 3 (Avalune III) : le lac 4 devient une friche traversée par le ruisseau, avec un pont, et la 32 devient une argilière (demandes de Thomas). Les squelettes ont un chemin plus direct. Chaque variation peut désormais avoir son eau, sa glace et ses ponts (carte_v15.py, build, carte.ts).
 

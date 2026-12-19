@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 20,
+ "revision": 21,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -41,7 +41,8 @@ export const S03: Scenario = {
    "id": "escouade",
    "texte": "Former une escouade",
    "categorie": "def",
-   "difficulte": 1
+   "difficulte": 1,
+   "action_attendue": "construction"
   },
   {
    "id": "traces",
@@ -53,7 +54,8 @@ export const S03: Scenario = {
     "region": 10,
     "note": "Validé quand la région 10 (friche, juste après la lande 42 en partant de la citadelle) est explorée. Repère = flèche d'objectif + chevron seulement, aucun marqueur de traces."
    },
-   "note": "Thomas, 2026-12-19 14 h 05 : l'objectif 2 est de suivre les traces de pas jusqu'à une position indiquée (suite de la fin de la mission 2). Thomas, 14 h 14 : on retire les traces de pas sur la carte, flèche et chevron d'objectif seuls, cible éloignée d'une case (42 → 10)."
+   "note": "Thomas, 2026-12-19 14 h 05 : l'objectif 2 est de suivre les traces de pas jusqu'à une position indiquée (suite de la fin de la mission 2). Thomas, 14 h 14 : on retire les traces de pas sur la carte, flèche et chevron d'objectif seuls, cible éloignée d'une case (42 → 10).",
+   "action_attendue": "exploration"
   },
   {
    "id": "bande1",
@@ -62,7 +64,8 @@ export const S03: Scenario = {
    "difficulte": 2,
    "mesure": "NOUVELLE : nombre de bandes détruites ≥ 1",
    "attend_evenement": "cairn",
-   "note": "NOUVEAU champ attend_evenement : l'objectif ne s'ouvre qu'une fois l'événement du cairn réglé. Thomas, 2026-12-19 16 h 06."
+   "note": "NOUVEAU champ attend_evenement : l'objectif ne s'ouvre qu'une fois l'événement du cairn réglé. Thomas, 2026-12-19 16 h 06.",
+   "action_attendue": "combat"
   },
   {
    "id": "poste",
@@ -73,7 +76,8 @@ export const S03: Scenario = {
     "type": "escouade_postee",
     "note": "NOUVELLE : une escouade à l'arrêt sur une case revendiquée qui a une ressource."
    },
-   "note": "Remplace « Revendiquer 6 régions » (répétait la mission 1). Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3)."
+   "note": "Remplace « Revendiquer 6 régions » (répétait la mission 1). Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3).",
+   "action_attendue": "deplacement"
   },
   {
    "id": "braseros",
@@ -86,13 +90,15 @@ export const S03: Scenario = {
     "but": 2,
     "note": "Braseros posés sur des cases possédées (défense des cases ; dessin Brasero I du fil BÂTIMENTS)."
    },
-   "note": "Thomas, 2026-12-19 16 h 10 : la palissade et le mur de pierre sont mis de côté ; on installe des braseros. Contrôle §10 : défense, même famille que la mission 3."
+   "note": "Thomas, 2026-12-19 16 h 10 : la palissade et le mur de pierre sont mis de côté ; on installe des braseros. Contrôle §10 : défense, même famille que la mission 3.",
+   "action_attendue": "construction"
   }
  ],
- "objectif_final": "Passer la première lune de sang sans perdre de case",
+ "objectif_final": "Repousser la horde de la lune de sang",
  "objectif_final_mesure": {
-  "type": "objectif",
-  "id": "lune1"
+  "type": "attaque_detruite",
+  "attaque": "lune_sang_1",
+  "note": "Thomas, 2026-12-19 18 h 21 : la fin ne se gagne qu'une fois la bande de la lune de sang détruite, quel que soit le temps. Remplace « Passer la première lune de sang sans perdre de case » (se validait sans combat)."
  },
  "evenements_cles": [
   {
@@ -519,5 +525,6 @@ export const S03: Scenario = {
   "note": "NOUVEAU : la première lune de sang de la mission tombe à la première pleine lune qui suit la fin de l'objectif poste + 3 mois, et non plus à la date du calendrier (vers le jour 335). Elle laisse le temps de construire les deux braseros. Thomas, 2026-12-19 17 h 49 : « il faut qu'elle apparaisse à la réalisation de l'objectif 4 plus 3 mois »."
  },
  "widgets_note_braseros": "Thomas, 2026-12-19 17 h 50 : faire gigoter l'arbre, puis l'onglet Militaire de l'arbre (SOUS_CIBLES de arbre : '.arb button[data-ong=\"militaire\"]:not(.on)', puis le nœud Brasero), puis les cases où poser un brasero.",
+ "objectif_final_action": "combat",
  "carte_variation": "avalune_3"
 } as unknown as Scenario;

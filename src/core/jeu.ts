@@ -138,7 +138,7 @@ export class Jeu {
   escouades: Escouade[] = [];
   /** s03 rév. 14 (Thomas, 2026-12-19 16 h 10) : cases qui portent un brasero (défense, posé à côté du bâtiment de la case). */
   braseros: number[] = [];
-  private prochaineEscouade = 1;
+  prochaineEscouade = 1;
   /** -1 : pas encore de mois compté (sinon une partie qui commence au jour 165 encaissait 5 mois d'un coup). */
   private dernierMois = -1;
 
@@ -189,6 +189,10 @@ export class Jeu {
   /** s05 : cases perdues (siège, corruption) et jours où une case perdue ou en feu est revenue au joueur. */
   perdues: number[] = [];
   reprises: number[] = [];
+  /** s03 rév. 21 : bande de chaque attaque écrite (id de l'attaque → id de la bande). */
+  bandesEcrites: Record<string, number> = {};
+  /** C302 : ordres de marche donnés aux escouades (garde-fou des essais). */
+  marches = 0;
 
   /** Production par mois de chaque ressource. */
   /** Récoltes du mois case par case, pour les montrer sur la carte (Thomas, 2026-12-17). Le jeu les vide. */

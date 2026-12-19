@@ -125,6 +125,8 @@ export class Bataille {
   bandes: Bande[] = [];
   coups: Coup[] = [];
   fins: FinCombat[] = [];
+  /** C302 : nombre de combats ouverts depuis le début de la partie (garde-fou des essais). */
+  combatsOuverts = 0;
   rngEtat = 20261216;
   private prochaineBande = 1;
   dernier = -1;
@@ -340,6 +342,7 @@ export class Bataille {
           this.surprises.push(c.tuile);
         }
         this.combats.push(c);
+        this.combatsOuverts++;
       }
     }
     // le bruit du combat attire les bandes des cases voisines (Thomas, 2026-12-17)
