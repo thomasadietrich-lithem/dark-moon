@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.164
+- Fenêtre d'événement : le ruban « Touchez encore pour valider » passe devant la tuile du dessous (C241).
+
 ## 0.0.163
 - Fluidité : au premier affichage de la carte, un court essai (30 ms) choisit la finesse de l'image selon l'appareil ; une fois baissée, elle ne remonte plus pendant la partie.
 - Mission 1 : l'alerte des sans-abri n'arrive qu'au début de l'objectif « Maisons I » (s01 rév. 41, champ alertes.des).

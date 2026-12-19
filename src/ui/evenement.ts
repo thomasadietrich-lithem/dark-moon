@@ -80,6 +80,7 @@ const CSS = `
 .evt .pied .conf::before{content:'✒ ';color:#7d1b14}
 .evt .pied .conf:hover{color:#7d1b14;border-color:#7d1b14}
 .evt .bil{position:relative}
+.evt .bil.choisie{z-index:2}
 .evt .bil .sceau{position:absolute;pointer-events:none;font-style:italic;white-space:nowrap}
 .evt .bil .sceau.v1{right:18px;top:-11px;font-size:13px;color:#f4ead2;background:#2a1f16;padding:2px 10px 3px;border-radius:2px;animation:mq .25s ease-out}
 .evt .bil.marque1.choisie{box-shadow:0 0 0 2px #2a1f16,0 3px 8px rgba(70,50,30,.5);border-left-color:#2a1f16}
