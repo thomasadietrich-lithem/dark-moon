@@ -10,7 +10,7 @@ import { BATIMENT_RESSOURCE, ARRIVEES_PAR_MOIS, POPULATION_DEPART, LOGEMENT_BASE
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
 export interface Mois { stock: number; prod: number; conso: number; manque: number }
 /** Ce qui s'est passé ce mois-ci (pour les animations) : morts de faim, peur gagnée. */
-export interface Bilan { morts: number; peur: number }
+export interface Bilan { morts: number; peur: number; /** Morts de froid parmi les sans-logis (C226). */ froid?: number }
 
 export type Faction = "aristocrates" | "miliciens" | "clerge";
 export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
@@ -323,6 +323,14 @@ export class Jeu {
       const v = Math.min(6, 1 + Math.floor(sansLogis / 5));
       bilan.peur += v;
       this.effrayer(v, "Sans-abri");
+    }
+    // C226 (Thomas, 2026-12-19 11 h 31) : en hiver, dormir dehors tue (un sur trois chaque mois, au moins un)
+    const hiverIci = !this.sansHiver && [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
+    if (sansLogis > 0 && hiverIci) {
+      const froid = Math.min(sansLogis, Math.max(1, Math.ceil(sansLogis / 3)));
+      this.stocks.population -= froid;
+      bilan.morts += froid;
+      bilan.froid = froid;
     }
     // impôts : l'Aristocratie et la Peur montent avec le cran
     const im = IMPOTS[this.impot];

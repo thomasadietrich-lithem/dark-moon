@@ -103,8 +103,10 @@ export class BarreRessources {
       .res .moins{position:absolute;left:50%;top:-4px;transform:translateX(-50%);font:bold 13px Georgia,serif;color:#ff6a5a;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap;animation:moins 1.4s ease-out forwards}
       @keyframes plein{0%,100%{border-color:rgba(255,214,120,.35);box-shadow:none}50%{border-color:#ffd678;box-shadow:0 0 12px rgba(255,214,120,.65)}}
       .res .plein{animation:plein 1.1s ease-in-out infinite}
-      .res .logis1 .nb, .res .logis1 b{color:#f3a84a}
-      .res .logis2 .nb, .res .logis2 b{color:#ff6a4e}
+      .res button[data-k="population"]{position:relative}
+      .res .nb .sl{position:absolute;top:4px;right:5px;padding:0 6px;border-radius:8px;font:600 13px Georgia,serif;line-height:17px;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+      .res .logis1 .nb .sl{background:#b8741c}
+      .res .logis2 .nb .sl{background:#b3301f}
       .res button.logis1{border-color:rgba(243,168,74,.75)}
       .res button.logis2{border-color:rgba(255,106,78,.85);box-shadow:0 0 10px rgba(255,90,70,.4)}
       .res .plein .nb{color:#ffd678}
@@ -308,6 +310,8 @@ export class BarreRessources {
         const trop = v - e.logement;
         c.el.classList.toggle("logis1", trop > 0 && trop <= Math.max(3, e.logement * 0.25));
         c.el.classList.toggle("logis2", trop > Math.max(3, e.logement * 0.25));
+        // C223 (Thomas, 2026-12-19 11 h 27) : deux chiffres, les logés puis ceux qui dorment dehors
+        if (trop > 0) c.nb.innerHTML = `${e.logement}<span class="sl" title="${tr("{n} sans logis").replace("{n}", String(trop))}">+${trop}</span>`;
         c.el.title = trop > 0 ? `${tr("Population")} : ${v} · ${tr("{n} sans logis").replace("{n}", String(trop))}` : `${tr("Population")} : ${v}`;
       }
       const a = this.avant.get(s);

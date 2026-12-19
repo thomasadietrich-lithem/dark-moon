@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.149 — 2026-12-19
+- C223 : population en deux chiffres : les logés, et une pastille orange ou rouge « +N » pour ceux qui dorment dehors.
+- C225 : l'alerte « Sans-abri » revient de temps en temps (toutes les 90 s de jeu, de plus en plus espacée si on la ferme).
+- C226 : en hiver (missions avec saisons), un tiers des sans-logis meurt de froid chaque mois (au moins un), avec une notification.
+
 ## 0.0.148 — 2026-12-19
 - C218 : Économie, vue d'ensemble : tableau « Sources de revenus » (impôt des logés, loyers des Maisons, revenus de la citadelle, tributs, nouveaux venus).
 - C219 : une prospection terminée laisse une caisse sur la carte, près de la citadelle ; on la touche pour ramasser, le « +X » monte au-dessus de la caisse.

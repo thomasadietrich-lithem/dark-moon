@@ -961,4 +961,7 @@ export const EN: Record<string, string> = {
   "Revenus de la citadelle": "Citadel income",
   "Des habitants dorment dehors, sans abri contre le froid et la pluie. Sans toit, ils ne paient pas l'impôt : bâtissez des Maisons.": "Some people are sleeping outside, with no shelter from the cold and rain. Without a roof, they pay no taxes: build Houses.",
   "Des habitants dorment dehors, sans abri contre le froid et la pluie. Ils ne paient pas l'impôt, et leur misère fait monter la Peur.": "Some people are sleeping outside, with no shelter from the cold and rain. They pay no taxes, and their misery makes Fear rise.",
+  "Gain": "Gain",
+  "Morts de froid": "Frozen to death",
+  "{n} habitants qui dormaient dehors sont morts de froid. Bâtissez des Maisons.": "{n} people sleeping outside froze to death. Build Houses.",
 };

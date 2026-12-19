@@ -412,5 +412,9 @@
  "dep src",
  "<tr><td><i style=\"background:{0}\"></i>{1}</td><td class=\"pl\">+{2} / {3}</td></tr>",
  "<tr><td colspan=\"2\">{0}</td></tr>",
- "Thomas, 2026-12-19 11 h 24 : texte de l'alerte bleue des gens dehors en mission 2 (pas de Peur visible)."
+ "Thomas, 2026-12-19 11 h 24 : texte de l'alerte bleue des gens dehors en mission 2 (pas de Peur visible).",
+ "<span class=\"k\">{0}</span><span></span><span class=\"k g\">{1}</span><span></span><span class=\"f\">{2}</span><span></span><span class=\"p\">{3}</span>",
+ "c gn",
+ "<span class=\"fr\">—</span>",
+ "{0}<span class=\"sl\" title=\"{1}\">+{2}</span>"
 ]

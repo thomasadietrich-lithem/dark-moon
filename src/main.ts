@@ -120,13 +120,17 @@ const astuces = new Astuces([
     id: "sans_logis",
     texte: "Des habitants dorment dehors, sans abri contre le froid et la pluie. Sans toit, ils ne paient pas l'impôt : bâtissez des Maisons.",
     quand: () => jeu.stocks.population > jeu.logement() && !dev.actif("peur"),
-    delai: 4,
+    // C225 (Thomas, 2026-12-19 11 h 31) : une alerte qui revient de temps en temps, pas sans cesse
+    premier: 4,
+    delai: 90,
   },
   {
     id: "sans_logis_peur",
     texte: "Des habitants dorment dehors, sans abri contre le froid et la pluie. Ils ne paient pas l'impôt, et leur misère fait monter la Peur.",
     quand: () => jeu.stocks.population > jeu.logement() && dev.actif("peur"),
-    delai: 4,
+    // C225 (Thomas, 2026-12-19 11 h 31) : une alerte qui revient de temps en temps, pas sans cesse
+    premier: 4,
+    delai: 90,
   },
   {
     id: "troupe",
@@ -1095,7 +1099,10 @@ function draw(): void {
       }
       ressources.maj();
       // morts de faim : animation sur la population
-      for (const b of jeu.bilans.splice(0)) ressources.morts(b.morts);
+      for (const b of jeu.bilans.splice(0)) {
+        ressources.morts(b.morts);
+        if (b.froid) journal.ajouter("alerte", tr("Morts de froid"), tr("{n} habitants qui dormaient dehors sont morts de froid. Bâtissez des Maisons.").replace("{n}", String(b.froid)));
+      }
     }
     for (const c of jeu.chantiers) {
       if (c.type === "escouade") rangDuPicto(rangDe(jeu.rangMilitaire));
