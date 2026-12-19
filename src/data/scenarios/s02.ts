@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 39,
+ "revision": 41,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -41,15 +41,15 @@ export const S02: Scenario = {
   },
   {
    "id": "grenier50",
-   "texte": "Remplir le grenier : 50 de nourriture",
+   "texte": "Remplir le grenier : 40 de nourriture",
    "categorie": "eco",
    "difficulte": 2,
    "mesure": {
     "type": "stock",
     "ressource": "nourriture",
-    "but": 50
+    "but": 40
    },
-   "note": "Validé dès que 50 de nourriture sont atteints, une fois ; jamais revérifié. Pas d'échéance, pas de défaite. Thomas, 2026-12-19 15 h 43 : « Rentrer de la nourriture, point, et Inch'Allah pour l'hiver » : plus de défaite liée à une date ou à un seuil de nourriture."
+   "note": "Validé dès que 50 de nourriture sont atteints, une fois ; jamais revérifié. Pas d'échéance, pas de défaite. Thomas, 2026-12-19 15 h 43 : « Rentrer de la nourriture, point, et Inch'Allah pour l'hiver » : plus de défaite liée à une date ou à un seuil de nourriture. Thomas, 15 h 55 : 50 trop excessif → 35 (l'id reste grenier50). Thomas, 15 h 56 : finalement 40 (« la quête permet quand même de ramasser 10 »)."
   },
   {
    "id": "bois25",

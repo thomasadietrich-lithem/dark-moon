@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.191
+- Mission 2 : remplir le grenier demande 40 de nourriture au lieu de 50 (s02 rév. 41).
+
 ## 0.0.190 (2026-12-19)
 - Carte de la mission 2 (Avalune II) : la région 2, au sud, passe de friche à champs (nourriture), à la demande de Thomas.
 ## 0.0.189 — 2026-12-19
