@@ -5,9 +5,9 @@
  */
 export const HABILLAGE = {
   /** Taille d'affichage de la texture des veines (pixels CSS ; l'image fait 512 px). */
-  texture: 200,
+  texture: 290,
   /** Voile sous les veines des petits widgets (transparent, comme avant). */
-  voile: "rgba(38,33,34,.5)",
+  voile: "rgba(38,33,34,.62)",
   /**
    * Grands panneaux (économie, fiches) : voile posé sur les veines pour qu'elles restent discrètes derrière le texte.
    */
@@ -20,5 +20,5 @@ export const HABILLAGE = {
    * Décalage des veines tiré pour chaque widget, pour que deux widgets n'aient pas les veines au même endroit
    * (Thomas, 2026-12-18). Plage en pixels CSS, sur la largeur de la texture affichée.
    */
-  decalage: 200,
+  decalage: 290,
 };
