@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 51,
+ "revision": 53,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -23,9 +23,9 @@ export const S02: Scenario = {
  ],
  "saisons": {
   "mode": "normal",
-  "debut": "début juin",
-  "debut_jour": 150,
-  "note": "Début juin (Thomas, 2026-12-19 11 h 38 : « 2 mois plus tard », après un début en avril). Mois 1 = juin ; l'hiver tombe au mois 7 (décembre).",
+  "debut": "début avril",
+  "debut_jour": 90,
+  "note": "Début avril (Thomas, 2026-12-19 21 h 18, carte : « Garder 40 et 15, départ en avril », pour avoir plus de récoltes avant l'hiver ; avant : juin). Mois 1 = avril ; octobre = mois 7, décembre = mois 9. Jour 90 : pas de pleine lune (phase 0,64).",
   "note_debut": "Thomas, 2026-12-19 11 h 38 : commencer 2 mois plus tard, début juin (jour 150). Le solstice d'hiver (décembre) passe au mois 7."
  },
  "themes": [
@@ -42,7 +42,7 @@ export const S02: Scenario = {
   },
   {
    "id": "grenier50",
-   "texte": "Préparer l'hiver : 40 de nourriture et 15 de bois",
+   "texte": "Préparer l'hiver avant décembre : 40 de nourriture et 15 de bois",
    "categorie": "eco",
    "difficulte": 2,
    "mesure": {
@@ -53,8 +53,10 @@ export const S02: Scenario = {
     },
     "note": "Chaque ressource est acquise dès qu'elle atteint son but, une fois ; l'objectif est validé quand les deux le sont."
    },
-   "note": "Validé dès que 50 de nourriture sont atteints, une fois ; jamais revérifié. Pas d'échéance, pas de défaite. Thomas, 2026-12-19 15 h 43 : « Rentrer de la nourriture, point, et Inch'Allah pour l'hiver » : plus de défaite liée à une date ou à un seuil de nourriture. Thomas, 15 h 55 : 50 trop excessif → 35 (l'id reste grenier50). Thomas, 15 h 56 : finalement 40 (« la quête permet quand même de ramasser 10 »). Fusionné avec bois25. Thomas, 2026-12-19 15 h 57 : « Fusionne l'étape 2 et 3 en une seule étape ». Bois 25 → 20 (Thomas, 2026-12-19 16 h 13 : « trop stretch sinon »). Bois 20 → 15 (Thomas, 2026-12-19 16 h 33 : « vraiment difficile »).",
-   "action_attendue": "construction"
+   "note": "Validé dès que 50 de nourriture sont atteints, une fois ; jamais revérifié. Pas d'échéance, pas de défaite. Thomas, 2026-12-19 15 h 43 : « Rentrer de la nourriture, point, et Inch'Allah pour l'hiver » : plus de défaite liée à une date ou à un seuil de nourriture. Thomas, 15 h 55 : 50 trop excessif → 35 (l'id reste grenier50). Thomas, 15 h 56 : finalement 40 (« la quête permet quand même de ramasser 10 »). Fusionné avec bois25. Thomas, 2026-12-19 15 h 57 : « Fusionne l'étape 2 et 3 en une seule étape ». Bois 25 → 20 (Thomas, 2026-12-19 16 h 13 : « trop stretch sinon »). Bois 20 → 15 (Thomas, 2026-12-19 16 h 33 : « vraiment difficile »). Thomas, 2026-12-19 21 h 18 : « on commence en avril et on fait échouer si la personne n'y arrive pas ». Échéance claire : décembre écrit dans le texte, jours restants sur la barre d'objectif.",
+   "action_attendue": "construction",
+   "echoue_si": "hiver",
+   "defaite_si_echec": true
   },
   {
    "id": "age2",
@@ -94,12 +96,12 @@ export const S02: Scenario = {
   },
   {
    "id": "premierhiver",
-   "mois": 5,
-   "note": "Événement daté : mois 5 de la mission = octobre (départ en juin), cohérent avec « Premier gel blanc ». Il n'est plus lié à un objectif. Thomas, 2026-12-19 15 h 42 : un événement ne doit pas être un objectif (il est de toute façon obligatoire)."
+   "mois": 7,
+   "note": "Mois 7 = octobre (départ en avril), « Premier gel blanc »."
   },
   {
    "id": "solstice",
-   "mois": 7
+   "mois": 9
   },
   {
    "id": "briquetier",

@@ -131,8 +131,8 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
   saisonPicto(g, "printemps", xd(105), py, pr);
   saisonPicto(g, "ete", xd(195), py, pr);
   saisonPicto(g, "automne", xd(285), py, pr);
-  saisonPicto(g, "hiver", xd(30), py, pr);
-  saisonPicto(g, "hiver", xd(345), py, pr * 0.8);
+  // C322 (Thomas, 2026-12-19 21 h 14) : un seul flocon, au milieu de l'hiver (décembre à février, la frise est glissante)
+  saisonPicto(g, "hiver", xd(15), py, pr);
   // pleines lunes
   const ly = y0 + 49 * scale;
   g.strokeStyle = "rgba(242,236,220,0.25)";

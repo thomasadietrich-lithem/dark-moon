@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.234 — 19 décembre 2026
+- Mission 2 rév. 53 : départ en avril, « Préparer l'hiver avant décembre » perdu si l'hiver arrive avant (écran « L'hiver est arrivé et le grenier n'était pas prêt. »).
+- Barre d'objectif : jours restants avant l'échéance, en orange sous 30 jours (C323).
+- Frise : un seul flocon pour l'hiver (C322).
+- Essais : les bâtiments de la citadelle et les revendications comptent dans le contrôle des actions (C319).
+
 ## 0.0.233 — 19 décembre 2026
 - Citadelle : le même dessin validé (planche v5) dans toutes les missions, posé sur la base de chaque mission. Plus d'anneau de sable en missions 4 et 5, et la mission 5 est plus compacte (C314, validé par Thomas).
 

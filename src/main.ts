@@ -174,7 +174,7 @@ let alerte: AlerteFamine | null = null;
 let dejaSang = false;
 let dejaSansFeu = false;
 /** C302 : compteurs d'actions relevés au début et à la fin de chaque objectif. */
-type Releve = { combat: number; construction: number; exploration: number; choix: number; deplacement: number; impot: number };
+type Releve = { combat: number; construction: number; exploration: number; choix: number; deplacement: number; impot: number; revendication: number };
 let actionsDebut: Record<string, Releve> = {};
 let actionsFin: Record<string, Releve> = {};
 function releveActions(): Releve {
@@ -182,7 +182,11 @@ function releveActions(): Releve {
   // le passage d'âge (recherche de la citadelle) compte aussi
   let construction = jeu.braseros.length + (jeu.prochaineEscouade ?? 0) + jeu.age;
   for (const b of jeu.batiments.values()) construction += b.niveau ?? 1;
-  return { combat: jeu.bataille.combatsOuverts, construction, exploration: jeu.explorations, choix: jeu.evenementsFaits.length, deplacement: jeu.marches ?? 0, impot: jeu.impotsLeves ?? 0 };
+  // C319 : les bâtiments de la citadelle (Maisons, réserves, enceintes) comptent aussi
+  for (const v of Object.values(jeu.base)) construction += typeof v === "number" ? v : 0;
+  let revendication = 0;
+  for (const st of map.statuts.values()) if (st === "possede") revendication++;
+  return { combat: jeu.bataille.combatsOuverts, construction, exploration: jeu.explorations, choix: jeu.evenementsFaits.length, deplacement: jeu.marches ?? 0, impot: jeu.impotsLeves ?? 0, revendication };
 }
 /**
  * C302 : objectifs validés sans l'action attendue entre leur début et leur fin (champ action_attendue du scénario ;
@@ -1935,6 +1939,11 @@ function combats(): void {
   // C263 (Thomas, 2026-12-19 15 h 23) : objectif à atteindre avant le 1er d'un mois ; marqué sur la frise, défaite s'il est encore en cours
   const ech = oEnCours?.echeance ? (oEnCours.echeance.mois - 1) * 30 : oEnCours?.echoue_si === "hiver" && dev.etat("hiver") !== "cache" ? 330 : null;
   poserEcheanceFrise(ech);
+  // C323 : jours restants sur la barre d'objectif
+  if (ech !== null && !finDePartie) {
+    const d = ((horloge.jour % 360) + 360) % 360;
+    objectif?.reste(d < ech ? ech - d : 360 - d + ech);
+  } else objectif?.reste(null);
   if (!rate && oEnCours?.echeance && ech !== null) {
     const d = ((horloge.jour % 360) + 360) % 360;
     if (d >= ech && d < ech + 30) rate = "echeance";
@@ -1948,7 +1957,7 @@ function combats(): void {
       centrer();
       const jour = horloge.jour, partie = numeroPartie;
       setTimeout(() => { if (partie === numeroPartie) menu?.ouvrirDefaite(cause, jour); }, 4200);
-    } else menu?.ouvrirDefaite(cause, horloge.jour, false, 0, cause === "echeance" && oEnCours?.echec ? tr(oEnCours.echec) : undefined);
+    } else menu?.ouvrirDefaite(cause, horloge.jour, false, 0, (cause === "echeance" || cause === "hiver") && oEnCours?.echec ? tr(oEnCours.echec) : cause === "hiver" && (oEnCours as { defaite_si_echec?: boolean } | undefined)?.defaite_si_echec ? tr("L'hiver est arrivé et le grenier n'était pas prêt.") : undefined);
   }
 }
 let finDePartie = false;

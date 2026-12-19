@@ -1182,4 +1182,6 @@ export const EN: Record<string, string> = {
   "Le duc Enguerrand vous a confié une citadelle, dix bouches à nourrir et une lettre pour votre prédécesseur, messire Aymeric. Messire Aymeric est introuvable.": "Duke Enguerrand has given you a citadel, ten mouths to feed and a letter for your predecessor, Sir Aymeric. Sir Aymeric is nowhere to be found.",
   "Nouveau : l'impatience": "New: impatience",
   "Quand un objectif traîne, vos gens s'impatientent : le sablier de la barre d'objectif se remplit. Une fois rouge, la Peur monte jusqu'à ce que l'objectif soit atteint. Visez d'abord l'objectif en cours.": "When an objective drags on, your people grow impatient: the hourglass on the objective bar fills up. Once it turns red, Fear rises until the objective is met. Aim for the current objective first.",
+  "Préparer l'hiver avant décembre : 40 de nourriture et 15 de bois": "Prepare for winter before December: 40 food and 15 wood",
+  "L'hiver est arrivé et le grenier n'était pas prêt.": "Winter has come and the granary was not ready.",
 };

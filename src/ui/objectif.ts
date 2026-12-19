@@ -69,6 +69,8 @@ export class WidgetObjectif {
       .obj .jg div{height:100%;background:linear-gradient(90deg,#c9983e,#ffe09a);transition:width .9s ease-out}
       .obj span{font-size:12px;opacity:.85;white-space:nowrap}
       .obj.fait{border-color:#8fd06a}
+      .obj span.rst{font-size:12px;color:#ffe09a;opacity:1;padding:0 6px;border-radius:8px;background:rgba(255,224,154,.12)}
+      .obj span.rst.orange{color:#1a1208;background:#ffa040}
       .obj.tel{height:auto;flex-direction:row;align-items:center;gap:8px;padding:4px 12px;border-radius:14px;background:rgba(14,12,24,.55);border-color:rgba(255,214,120,.22)}
       .obj.tel small{font-size:10.5px;flex:none}
       .obj.tel b{flex:1;min-width:0;font-size:14px}
@@ -392,6 +394,20 @@ export class WidgetObjectif {
     return this.pleinDepuis !== null && performance.now() / 1000 - this.pleinDepuis > 1.6;
   }
   private attente: { titre: string; texte: string; libre: number } | null = null;
+
+  /** C323 (Thomas, 2026-12-19 21 h 18) : jours restants avant l'échéance d'un objectif (orange sous 30 jours) ; null = rien. */
+  private rst: HTMLSpanElement | null = null;
+  reste(jours: number | null): void {
+    if (jours === null) { this.rst?.remove(); this.rst = null; return; }
+    if (!this.rst) {
+      this.rst = document.createElement("span");
+      this.rst.className = "rst";
+      this.val.after(this.rst);
+    }
+    const t = `${Math.max(0, Math.ceil(jours))} ${tr("j")}`;
+    if (this.rst.textContent !== t) this.rst.textContent = t;
+    this.rst.classList.toggle("orange", jours < 30);
+  }
 
   maj(e: EtatObjectif, index: number): void {
     if (this.enCours && this.bloque()) {
