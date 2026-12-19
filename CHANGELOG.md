@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.141 — 2026-12-19
+
+- C205 : animation d'ouverture « éclipse douce » au lancement (6,6 s ; un toucher passe à la fin).
+- C206 : dernières traces de « Dark Moon » retirées (anciennes traductions inutilisées, commentaire du service hors ligne).
+
 ## 0.0.140 — 2026-12-19
 
 - PR #6 (fil téléphone, validée par Thomas, déjà incluse depuis 23a2d56) : sur téléphone, cloche en bas à gauche et objectif collé à sa droite ; habillage C2 « veines de pierre sur verre » de tous les widgets (src/ui/habillage.ts, texture pierre_veines.webp, coins biseautés) ; jauges de ressources décalées de 4 px ; publication Pages une à la fois avec deux nouveaux essais.

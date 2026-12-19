@@ -2532,6 +2532,7 @@ function startMap(): void {
   };
   if (__ATELIER__) atelier = new Atelier(map, cam, horloge, () => jeu, (svg) => bandeau?.choisirPeur(svg));
   menu.ouvrir();
+  menu.introOuverture(); // C205 : animation d'ouverture, seulement au lancement
 }
 
 canvas.addEventListener("pointerdown", () => {

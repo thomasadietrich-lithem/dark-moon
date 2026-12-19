@@ -1,4 +1,4 @@
-// Appli installable Dark Moon : réseau d'abord (toujours la dernière version publiée), copie locale si hors ligne.
+// Appli installable Moon Crown : réseau d'abord (toujours la dernière version publiée), copie locale si hors ligne.
 const CACHE = "darkmoon";
 const FICHIERS = ["./", "./manifest.webmanifest", "./icone_192.png", "./icone_512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHIERS))); self.skipWaiting(); });

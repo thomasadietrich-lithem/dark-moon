@@ -363,6 +363,85 @@ export class Menu {
     this.montrer("menu");
   }
 
+  /**
+   * Animation d'ouverture « éclipse douce » (Thomas, 2026-12-19 10 h 45, fil IDENTITÉ, réf. animation_ouverture_v4/seq2.js) :
+   * logo centré ×1,12, une ombre bleu nuit glisse sur la lune (découpée au disque), MOON CROWN se révèle au même rythme,
+   * puis le logo glisse à sa place et les boutons arrivent un par un. 6,6 s, seulement au lancement ; un toucher passe à la fin.
+   */
+  introOuverture(): void {
+    const r = this.root;
+    const g = r.querySelector<HTMLElement>(".gauche"), d = r.querySelector<HTMLElement>(".droite"), fond = r.querySelector<HTMLElement>(".fond");
+    const img = g?.querySelector<HTMLElement>(".lunec"), h1 = g?.querySelector<HTMLElement>("h1"), st = g?.querySelector<HTMLElement>(".st");
+    if (!g || !d || !fond || !img || !h1 || !st || !img.offsetWidth) return;
+    const bas = Array.from(r.querySelectorAll<HTMLElement>(".ver, .bug"));
+    const cl = (x: number) => Math.max(0, Math.min(1, x)), seg = (t: number, a: number, b: number) => cl((t - a) / (b - a));
+    const eo = (x: number) => 1 - Math.pow(1 - x, 3), eio = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+    // coordonnées locales (l'écran du menu peut être mis à l'échelle)
+    const gr = g.getBoundingClientRect(), ech = gr.width / g.offsetWidth || 1;
+    const iw = img.offsetWidth, ih = img.offsetHeight;
+    const ix = img.offsetLeft, iy = img.offsetTop;
+    const ov = document.createElement("div");
+    Object.assign(ov.style, { position: "absolute", left: `${ix - 1}px`, top: `${iy - 1}px`, width: `${iw + 2}px`, height: `${ih + 2}px`, borderRadius: "50%", overflow: "hidden", pointerEvents: "none" });
+    const DD = iw * 1.22 * 1.3;
+    const sh = document.createElement("div");
+    Object.assign(sh.style, { position: "absolute", width: `${DD}px`, height: `${DD}px`, left: `${(iw + 2) / 2 - DD / 2}px`, top: `${(ih + 2) / 2 - DD / 2}px`, borderRadius: "50%", background: "linear-gradient(180deg,#111a38,#151f3e)" });
+    sh.style.setProperty("mask-image", "radial-gradient(circle,#000 0,#000 56%,transparent 71%)");
+    sh.style.setProperty("-webkit-mask-image", "radial-gradient(circle,#000 0,#000 56%,transparent 71%)");
+    ov.appendChild(sh);
+    g.appendChild(ov);
+    const btns = Array.from(d.children) as HTMLElement[];
+    const dx = (innerWidth / 2 - (gr.left + gr.width / 2)) / ech;
+    const reveal = (el: HTMLElement, p: number, soft = 28) => {
+      const a = p * (100 + soft) - soft;
+      const m = `linear-gradient(90deg,#000 ${a}%,transparent ${a + soft}%)`;
+      el.style.setProperty("mask-image", m);
+      el.style.setProperty("-webkit-mask-image", m);
+    };
+    const A = 0.4, B = 2.8, FIN = 6.6;
+    const dist = (DD + iw) / 2 + DD * 0.1;
+    const rendu = (t: number) => {
+      const e = eio(seg(t, A, B));
+      sh.style.transform = `translateX(${e * dist * 1.05}px)`;
+      reveal(h1, e);
+      reveal(st, eio(seg(t, A + 0.25, B + 0.25)));
+      const m = eio(seg(t, 4.3, 5.3));
+      const hx = 50 - 26 * m;
+      fond.style.background = `radial-gradient(circle at ${hx}% 38%,rgba(120,150,215,${0.3 * e}),rgba(60,85,150,${0.1 * e}) 22%,transparent 40%),linear-gradient(170deg,#0c1430,#1e2a4a)`;
+      g.style.transform = `translateX(${dx * (1 - m)}px) scale(${1.12 - 0.12 * m})`;
+      btns.forEach((b, i) => {
+        const q = eo(seg(t, 4.9 + i * 0.07, 5.5 + i * 0.07));
+        b.style.opacity = String(q);
+        b.style.transform = `translateX(${(1 - q) * 14}px)`;
+      });
+      for (const b of bas) b.style.opacity = String(seg(t, 5.5, 6.0));
+    };
+    const finir = () => {
+      fini = true;
+      ov.remove();
+      for (const el of [g, fond, h1, st, ...btns, ...bas]) {
+        el.style.removeProperty("transform");
+        el.style.removeProperty("opacity");
+        el.style.removeProperty("mask-image");
+        el.style.removeProperty("-webkit-mask-image");
+        el.style.removeProperty("background");
+      }
+      r.removeEventListener("pointerdown", toucher, true);
+    };
+    const toucher = (ev: Event) => { if (!fini) { ev.stopPropagation(); ev.preventDefault(); finir(); } };
+    let fini = false;
+    r.addEventListener("pointerdown", toucher, true);
+    const t0 = performance.now();
+    const pas = () => {
+      if (fini) return;
+      const t = (performance.now() - t0) / 1000;
+      if (t >= FIN || !this.affiche || this.ecran !== "menu") return finir();
+      rendu(t);
+      requestAnimationFrame(pas);
+    };
+    rendu(0);
+    requestAnimationFrame(pas);
+  }
+
   /** Un écran du menu est affiché (menu principal, pause ou paramètres). */
   get affiche(): boolean { return this.root.classList.contains("on"); }
 
