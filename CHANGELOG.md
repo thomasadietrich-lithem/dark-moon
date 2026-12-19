@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.226 — 19 décembre 2026
+- Taxe d'urgence : des pièces volent de la citadelle au compteur d'or, qui tinte avec « +N » ; la fiole des nobles et la Peur pulsent (C313, choisi par Thomas).
+- Taxe encore grisée à partir de la mission 3 : « Bientôt disponible » au lieu de « Se débloque à la mission 3 ».
+
 ## 0.0.225 — 19 décembre 2026
 - La tour de Malbuisson est la même en missions 1 et 4, à la taille de la citadelle, posée à côté du picto de sa case ; le chevron pointe sur son toit (C309).
 - Chantier d'un brasero : le picto s'affiche au centre de la jauge ; nouveau picto du brasero (C310).

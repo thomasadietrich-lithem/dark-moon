@@ -1176,4 +1176,5 @@ export const EN: Record<string, string> = {
   "Lever une taxe d'urgence": "Levy an emergency tax",
   "Nouveau : la taxe d'urgence": "New: the emergency tax",
   "Touchez la citadelle, puis la Prospection, pour lever une taxe d'urgence : de l'or tout de suite, une fois par mois au plus. Les nobles et la Peur montent à chaque fois.": "Tap the citadel, then Prospecting, to levy an emergency tax: gold at once, at most once a month. The nobles and Fear rise each time.",
+  "Bientôt disponible.": "Coming soon.",
 };

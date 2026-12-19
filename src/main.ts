@@ -576,6 +576,75 @@ function choixRevendiquer(id: number): Choix {
  * Les bâtiments possibles sur une case possédée : la citadelle accueille les Maisons (I à V), la caserne est retirée ;
  * une case de ressource n'accueille que le bâtiment de sa ressource (I à III) ; une friche, rien pour l'instant.
  */
+/**
+ * C313 (Thomas, 2026-12-19 19 h 35) : animation de la taxe d'urgence. Des pièces montent de la citadelle et volent
+ * jusqu'au compteur d'or, qui tinte avec un « +N » ; la fiole des Aristocrates et le crâne de la Peur pulsent une fois.
+ */
+function animerTaxe(gain: number): void {
+  if (!document.getElementById("css-taxe")) {
+    const st = document.createElement("style");
+    st.id = "css-taxe";
+    st.textContent = `
+      .piece-taxe{position:fixed;z-index:60;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;pointer-events:none;
+        background:radial-gradient(circle at 35% 30%,#fff3c0 0 18%,#f5c84a 40%,#b9831c 100%);box-shadow:0 0 0 1px #7a5410,0 0 8px rgba(255,210,110,.8)}
+      .tinte-taxe{animation:tinteTaxe .5s ease-out}
+      @keyframes tinteTaxe{0%{transform:scale(1)}35%{transform:scale(1.18);filter:brightness(1.5)}100%{transform:scale(1)}}
+      .plus-taxe{position:fixed;z-index:61;pointer-events:none;font:bold 17px Georgia,serif;color:#ffe08a;text-shadow:0 1px 3px #000;
+        animation:plusTaxe 1.2s ease-out forwards}
+      @keyframes plusTaxe{0%{opacity:0;transform:translate(-50%,0)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px)}}
+      .pulse-taxe{animation:pulseTaxe .7s ease-in-out}
+      @keyframes pulseTaxe{0%,100%{filter:none;transform:scale(1)}45%{filter:drop-shadow(0 0 8px rgba(255,120,90,.9)) brightness(1.3);transform:scale(1.08)}}`;
+    document.head.appendChild(st);
+  }
+  const cible = document.querySelector<HTMLElement>('.res button[data-k="or"]');
+  if (!cible) return;
+  const [sx, sy] = map.centreEcran(map.citadelle, cam);
+  const rc = cible.getBoundingClientRect();
+  const tx = rc.left + rc.width * 0.3, ty = rc.top + rc.height / 2;
+  const n = Math.max(5, Math.min(12, Math.round(gain / 2)));
+  const pulse = (el: Element | null) => {
+    if (!el) return;
+    el.classList.remove("pulse-taxe");
+    void (el as HTMLElement).offsetWidth;
+    el.classList.add("pulse-taxe");
+    setTimeout(() => el.classList.remove("pulse-taxe"), 800);
+  };
+  pulse(document.querySelector(".fac .col:nth-child(1)"));
+  pulse(document.querySelector(".wid.peur"));
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement("div");
+    p.className = "piece-taxe";
+    document.body.appendChild(p);
+    const x0 = sx + (Math.random() - 0.5) * 50, y0 = sy + (Math.random() - 0.5) * 24;
+    const mx = (x0 + tx) / 2 + (Math.random() - 0.5) * 60, my = Math.min(y0, ty) - 60 - Math.random() * 40;
+    const a = p.animate(
+      [
+        { left: `${x0}px`, top: `${y0}px`, opacity: 0, transform: "scale(.6)" },
+        { left: `${x0}px`, top: `${y0 - 26}px`, opacity: 1, transform: "scale(1)", offset: 0.22 },
+        { left: `${mx}px`, top: `${my}px`, opacity: 1, transform: "scale(1)", offset: 0.6 },
+        { left: `${tx}px`, top: `${ty}px`, opacity: 0.9, transform: "scale(.7)" },
+      ],
+      { duration: 1000, delay: i * 70, easing: "ease-in-out", fill: "both" },
+    );
+    a.onfinish = () => {
+      p.remove();
+      if (i === n - 1) {
+        cible.classList.remove("tinte-taxe");
+        void cible.offsetWidth;
+        cible.classList.add("tinte-taxe");
+        const plus = document.createElement("div");
+        plus.className = "plus-taxe";
+        plus.textContent = `+${gain}`;
+        plus.style.left = `${rc.left + rc.width / 2}px`;
+        plus.style.top = `${rc.top - 8}px`;
+        document.body.appendChild(plus);
+        setTimeout(() => plus.remove(), 1300);
+      }
+    };
+  }
+  son.jouer("or_depense");
+}
+
 /** Détail de l'impôt exceptionnel, ligne par ligne : le gain, la perte durable, les factions (Thomas, 2026-12-17). */
 function impotDetail(gain: number): string {
   const X = IMPOT_EXCEPTIONNEL;
@@ -638,15 +707,17 @@ function choixPour(id: number): Choix[] {
           jeu.impotsLeves = (jeu.impotsLeves ?? 0) + 1;
           jeu.effrayer(X.peur, "Impôts");
           toast(tr("Taxe d'urgence levée : +{n} or.").replace("{n}", String(gain)));
+          animerTaxe(gain);
         },
       });
     }
     // C164 (Thomas, 2026-12-18) : missions 1 et 2, impôt visible mais grisé avec cadenas, débloqué à la mission 3
     else if (dev.etat("impot_exceptionnel") === "grise") {
       cherche.push({
-        picto: "or", nom: tr("Taxe d'urgence"), detail: tr("Se débloque à la mission 3."),
-        duree: 0, sansDuree: true, prix: {}, verrou: tr("Mission 3"),
-        bloque: tr("Se débloque à la mission 3."), valider: () => {},
+        // à partir de la mission 3, la taxe s'ouvre avec un objectif de la mission : pas « mission 3 » sur le cadenas
+        picto: "or", nom: tr("Taxe d'urgence"), detail: jeu.mission >= 3 ? tr("Bientôt disponible.") : tr("Se débloque à la mission 3."),
+        duree: 0, sansDuree: true, prix: {}, verrou: jeu.mission >= 3 ? tr("Bientôt") : tr("Mission 3"),
+        bloque: jeu.mission >= 3 ? tr("Bientôt disponible.") : tr("Se débloque à la mission 3."), valider: () => {},
       });
     }
     // C116 : le passage à l'âge suivant se recherche aussi depuis la citadelle
