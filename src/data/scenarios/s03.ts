@@ -15,7 +15,7 @@ export const S03: Scenario = {
   "bois": 25,
   "nourriture": 30,
   "argile": 5,
-  "note": "Proposé (audit du 2026-12-19) : un peu plus que la mission 2, puisque le joueur connaît l'économie ; 5 briques en souvenir de la mission 2. Une escouade coûte 6 habitants et 20 nourriture."
+  "note": "Proposé (audit du 2026-12-19) : un peu plus que la mission 2, puisque le joueur connaît l'économie ; 5 briques en souvenir de la mission 2. Une escouade coûte 4 habitants et 15 nourriture."
  },
  "duree_visee_min": [
   12,

@@ -62,7 +62,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 42,
+ "revision": 43,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -70,7 +70,7 @@ export const S01: Scenario = {
   "bois": 30
  },
  "titre": "Les premières terres",
- "recit": "Le duc vous envoie au dernier nom de la liste d'Aymeric, une vallée plus au sud, avec un hiver pour la tenir. Le grenier y est vide depuis la fête des moissons, et Gautier a déjà fait creuser trois tombes.",
+ "recit": "Le duc Enguerrand vous a confié une citadelle, dix bouches à nourrir et une lettre pour votre prédécesseur, messire Aymeric. Messire Aymeric n'est plus là pour la lire. Il est introuvable.",
  "duree_visee_min": [
   8,
   10

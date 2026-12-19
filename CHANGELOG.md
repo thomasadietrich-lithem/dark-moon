@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.178 (2026-12-19)
+- Récits des missions 1 et 2 remis à leur place (s01 rév. 43, s02 rév. 31) : depuis la 0.0.157, la mission 1 affichait le récit de la mission 2.
+
 ## 0.0.177 (2026-12-19)
 - Son des combats : une boucle plus claire pour un combat (E) et une autre pour deux combats ou plus (F), en fondu croisé.
 
