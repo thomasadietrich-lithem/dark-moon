@@ -97,28 +97,33 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
   const pad = 10 * scale;
   const bx = x0 + pad;
   const bw = w - pad * 2;
-  const xd = (d: number) => bx + (norm(d) / JOURS_AN) * bw;
+  // C303 (Thomas, 2026-12-19 18 h 36) : frise glissante. Elle commence au mois en cours et montre les 12 mois suivants,
+  // pour voir venir une lune de sang de l'année d'après (en novembre, celles du début d'année).
+  const mCur = moisDu(jour);
+  const debut = mCur * 30;
+  const base = jour - norm(jour) + debut; // jour absolu du 1er du mois en cours
+  const xd = (d: number) => bx + ((((norm(d) - debut) % JOURS_AN) + JOURS_AN) % JOURS_AN / JOURS_AN) * bw;
+  const xa = (d: number) => bx + ((d - base) / JOURS_AN) * bw;
   const an = anneeDu(jour);
-  const sangs = lunesDeSang(an);
   g.save();
   // le fond et le bord viennent du cadre CSS du widget (styles de l'atelier, v0.0.14)
   // bandes de saison et mois
   const by = y0 + 22 * scale;
   const bh = 16 * scale;
-  const mCur = moisDu(jour);
-  for (let m = 0; m < 12; m++) {
+  for (let k = 0; k < 12; k++) {
+    const m = (mCur + k) % 12;
     const s = saisonDu(m * 30 + 15);
     g.fillStyle = COUL[s];
-    g.fillRect(xd(m * 30) + 0.5, by, bw / 12 - 1, bh);
+    g.fillRect(bx + (k * bw) / 12 + 0.5, by, bw / 12 - 1, bh);
     if (m === mCur) {
       g.strokeStyle = "rgba(255,214,120,0.9)";
-      g.strokeRect(xd(m * 30) + 0.5, by + 0.5, bw / 12 - 1, bh - 1);
+      g.strokeRect(bx + (k * bw) / 12 + 0.5, by + 0.5, bw / 12 - 1, bh - 1);
     }
     g.fillStyle = m === mCur ? "#fff6dc" : "rgba(242,236,220,0.8)";
     g.font = `${(m === mCur ? "bold " : "") + Math.round(10 * scale * kt)}px Georgia, serif`;
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.fillText(tr(MOIS[m]).charAt(0).toUpperCase(), xd(m * 30 + 15), by + bh / 2 + 0.5);
+    g.fillText(tr(MOIS[m]).charAt(0).toUpperCase(), bx + ((k + 0.5) * bw) / 12, by + bh / 2 + 0.5);
   }
   // pictos des saisons au-dessus de leurs mois
   const py = y0 + 11 * scale;
@@ -136,19 +141,26 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
   g.lineTo(bx + bw, ly);
   g.stroke();
   // pleines lunes seulement (lisibles) ; la lune de sang de chaque saison en rouge, avec un halo
-  for (const d of pleinesLunes(an)) {
-    const sang = sangs.some((x) => Math.abs(x - d) < 0.5);
+  // pleines lunes de cette année et de la suivante, en jours absolus, gardées si elles tombent dans la fenêtre
+  const lunesAbs: { d: number; sang: boolean }[] = [];
+  for (const a of [an, an + 1]) {
+    const sangsA = lunesDeSang(a);
+    for (const d0 of pleinesLunes(a)) lunesAbs.push({ d: a * JOURS_AN + d0, sang: sangsA.some((x) => Math.abs(x - d0) < 0.5) });
+  }
+  for (const { d: dAbs, sang } of lunesAbs) {
+    if (dAbs < base || dAbs >= base + JOURS_AN) continue;
+    const xl = xa(dAbs);
     {
       // halo : rouge pour la lune de sang, pâle pour les pleines lunes blanches
-      const hg = g.createRadialGradient(xd(d), ly, 0, xd(d), ly, 9 * scale);
+      const hg = g.createRadialGradient(xl, ly, 0, xl, ly, 9 * scale);
       hg.addColorStop(0, sang ? "rgba(230,60,40,0.55)" : "rgba(236,232,255,0.35)");
       hg.addColorStop(1, sang ? "rgba(230,60,40,0)" : "rgba(236,232,255,0)");
       g.fillStyle = hg;
       g.beginPath();
-      g.arc(xd(d), ly, 9 * scale, 0, Math.PI * 2);
+      g.arc(xl, ly, 9 * scale, 0, Math.PI * 2);
       g.fill();
     }
-    lune(g, xd(d), ly, 4.6 * scale, 0.5, sang);
+    lune(g, xl, ly, 4.6 * scale, 0.5, sang);
   }
   // C263 : échéance de l'objectif : fil or pointillé à travers les mois et petit chevron d'objectif sur la ligne des lunes
   if (echeanceFrise !== null) {
@@ -180,7 +192,7 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
     g.restore();
   }
   // curseur du jour
-  const cx = xd(jour);
+  const cx = xa(jour);
   g.strokeStyle = "rgba(255,214,120,1)";
   g.lineWidth = 2 * scale;
   g.beginPath();

@@ -108,6 +108,38 @@ def malbuisson(case, g):
     return S
 
 
+def malbuisson_vide(case, g, x=None, y=None):
+    """Tour de Malbuisson abandonnée (mission 4) : la même tour ronde crénelée, haute et étroite, mais vide.
+    Aucune lumière, plus d'étendard (la hampe nue), porte noire béante, palissade dont la moitié est tombée,
+    appentis effondré, herbe et ronces qui montent ; corbeaux sur le faîte."""
+    S, rng = Scene(case, 1, g), random.Random(g)
+    if x is None:
+        x, y = _ancre(case)
+    _socle(S, x, y, 24, "terre", rng, usure=False, force=0.7)
+    _socle(S, x, y, 9, "dalles", rng, amp=0.05, flou=0.8, force=0.8)
+    S.objets.append(dict(type="tour", x=x, y=y, h=34, w=11, toit="creneaux", mat="donjon"))
+    S.obj("fentes", x, y + 0.01, h=34, w=11, niveaux=(9, 18, 27), lueur=False)
+    S.obj("buche", x + 3, y - 3, ang=math.pi / 2, l=.1, z0=34, z1=42, r=.22, c=(70, 56, 46))      # hampe nue
+    for k in range(5):                                         # l'appentis effondré : un tas de planches et de poutres
+        S.obj("buche", x + 12 + rng.uniform(-2, 2), y + 1 + k * 1.3, ang=rng.uniform(-.5, .5) + (1.57 if k % 2 else 0),
+              l=rng.uniform(4, 7), z0=.3 + k * .15, z1=.3 + rng.uniform(0, .8), r=.35, c=(96, 76, 58))
+    n = 44
+    for i in range(n):
+        a = i / n * 2 * math.pi
+        if 1.25 < a < 1.75:
+            continue
+        if math.sin(a * 3 + 1) > .35:                          # pans de palissade tombés : pieux couchés
+            if i % 3 == 0:
+                S.obj("buche", x + 21 * math.cos(a), y + 19 * math.sin(a), ang=a + 1.4, l=3, z0=.2, z1=.2, r=.25, c=(92, 72, 54))
+            continue
+        S.obj("poteau", x + 21 * math.cos(a), y + 19 * math.sin(a), sorte="pieu")
+    S.chemins.append(([(x, y + 19), (x - 2, y + 30), (x + 3, y + 42), (x + 1, y + 56)], 1.2))
+    S.objets.append(dict(type="gibet2", x=x - 16, y=y + 12, h=0.01, l=0.01, pendus=0, corbeaux=5))
+    _ronces(S, x, y, 30, 30, rng, rmin=0.45)
+    _herbes(S, x, y, 26, 44, rng, cailloux=14)
+    return S
+
+
 # ======================= autres lieux =======================
 def tour_guet(case, g):
     """Tour de guet en bois sur pilotis : croisillons, échelle, plateforme, toit en pyramide, feu de veille ;
@@ -306,6 +338,144 @@ def moulin_ruine(case, g):
     return S
 
 
+def cairn(case, g, x=None, y=None):
+    """Cairn de la mission 3 : grand tertre de pierres sèches levé en cône, le manteau plié de messire Aymeric
+    posé au sommet ; à côté, la terre fraîchement fouillée et une fosse sombre d'où sortent les morts, ossements,
+    pioche et pelle ; deux petits cairns de bornage. La nuit, une lueur froide monte de la fosse."""
+    S, rng = Scene(case, 1, g), random.Random(g)
+    if x is None:
+        x, y = _ancre(case)
+    _socle(S, x, y + 3, 22, "herbe_rase", rng, amp=0.35, force=0.75)
+    fx, fy = x + 11, y + 9                                                    # la fouille, au sud-est
+    _socle(S, fx, fy, 9, "terre", rng, amp=0.4, force=0.95)
+    _socle(S, fx, fy, 4.5, "boue", rng, amp=0.3, force=1.0, melange=0.1, flou=1.2)
+    _socle(S, fx, fy - .3, 2.6, "cendre", rng, amp=0.25, force=1.0, melange=0.0, flou=0.8)
+    pierre = [(150, 144, 136), (138, 134, 130), (160, 152, 140), (126, 124, 124), (144, 140, 128)]
+    zc = 0
+    for k, (R, n) in enumerate(((9.5, 18), (8.0, 15), (6.5, 12), (5.0, 10), (3.6, 7), (2.2, 5))):
+        for i in range(n):
+            a = i / n * 2 * math.pi + rng.uniform(-.12, .12) + k * .4
+            S.obj("rocher", x + R * math.cos(a), y + R * 0.85 * math.sin(a), r=rng.uniform(1.8, 2.5) * (1 - k * .06),
+                  h=rng.uniform(1.8, 2.4), z0=zc, c=rng.choice(pierre))
+        zc += 1.9
+    for i in range(3):                                                        # cœur du tas (le haut se lit plein)
+        S.obj("rocher", x + rng.uniform(-1, 1), y + rng.uniform(-1, 1), r=2.0, h=1.9, z0=zc - 1.9, c=rng.choice(pierre))
+    S.obj("rocher", x, y, r=1.7, h=1.6, z0=zc, c=(168, 160, 150))            # pierre de faîte
+    S.obj("manteau", x, y + .2, z=zc + 1.4, ang=0.35, e=1.6)
+    for _ in range(10):                                                       # pierres arrachées autour de la fosse
+        a, d = rng.uniform(0, 6.28), rng.uniform(5, 9)
+        S.obj("rocher", fx + d * math.cos(a), fy + d * 0.8 * math.sin(a), r=rng.uniform(.8, 1.4), h=rng.uniform(.6, 1.1), c=rng.choice(pierre))
+    for _ in range(8):                                                        # ossements
+        S.obj("caillou", fx + rng.uniform(-6, 6), fy + rng.uniform(-3, 6), s=rng.uniform(.35, .55), c=(226, 218, 198))
+    S.obj("crane_pieu", fx + 6, fy - 4)
+    S.obj("poutre", fx - 6, fy + 5, ang=0.6, l=4.5, z0=0.3, z1=0.3)          # pelle et pioche abandonnées
+    S.obj("poutre", fx - 8, fy + 3, ang=2.2, l=3.8, z0=0.3, z1=0.3)
+    for (u, v) in ((-19, 8), (16, -12)):                                      # petits cairns de bornage
+        for k in range(3):
+            S.obj("rocher", x + u, y + v, r=1.6 - k * .4, h=1.2, z0=k * 1.2, c=rng.choice(pierre))
+    S.lumieres.append((fx, fy, 1, "sort"))
+    _herbes(S, x, y, 22, 28, rng, c=(104, 112, 80), cailloux=10, cc=(140, 134, 128))
+    return S
+
+def mine_ruine(case, g, x=None, y=None):
+    """La vieille mine de fer (mission 5) : un éperon rocheux, l'entrée d'une galerie étayée de rondins dont la
+    poutre maîtresse a cédé et dont la moitié est bouchée d'éboulis ; rails rouillés qui sortent, wagonnet renversé,
+    terril de déblais rouille, outils abandonnés, arbre mort. Pas de lumière : la mine est morte."""
+    S, rng = Scene(case, 1, g), random.Random(g)
+    if x is None:
+        x, y = _ancre(case)
+    _socle(S, x, y + 4, 20, "gravats", rng, amp=0.35, force=0.8)
+    _socle(S, x + 9, y + 11, 7, "terre", rng, amp=0.4, force=0.9)
+    _socle(S, x - 10, y + 10, 6, "boue", rng, amp=0.4, force=0.85, melange=0.3)
+    roc = [(96, 90, 98), (108, 100, 104), (88, 84, 94), (116, 106, 102)]
+    for k in range(18):                                       # l'éperon : rochers en colline derrière l'entrée
+        a = rng.uniform(math.pi * 0.92, math.pi * 2.08)
+        d = rng.uniform(4, 16)
+        S.obj("rocher", x + d * math.cos(a), y - 2 + d * math.sin(a) * 0.8, r=rng.uniform(3.5, 6.2), h=rng.uniform(5, 12) * (1.2 - d / 26), c=rng.choice(roc))
+    S.obj("rocher", x - 8.5, y + 3, r=4.6, h=8.5, c=roc[0])
+    S.obj("rocher", x + 8.5, y + 3, r=4.4, h=7.5, c=roc[2])
+    S.obj("gueule", x, y + 4.6, w=9.5, h=8, lueur=False)
+    # étais : deux montants, la poutre maîtresse cassée qui pend en biais
+    S.obj("buche", x - 4.3, y + 4.8, ang=math.pi / 2, l=.1, z0=0, z1=6.8, r=.5)
+    S.obj("buche", x + 4.3, y + 4.8, ang=math.pi / 2, l=.1, z0=0, z1=4.5, r=.5)
+    S.obj("buche", x - 1.2, y + 4.9, ang=0.15, l=6.6, z0=6.8, z1=3.2, r=.48)
+    S.obj("buche", x + 4.6, y + 6.3, ang=2.4, l=4.0, z0=.3, z1=.3, r=.45)
+    for _ in range(9):                                        # éboulis qui bouche la moitié droite
+        S.obj("rocher", x + rng.uniform(.5, 4), y + 5 + rng.uniform(-.3, 1.2), r=rng.uniform(.9, 1.6), h=rng.uniform(.8, 2.2), c=rng.choice(roc))
+    # rails rouillés qui sortent de la galerie, une traverse sur deux arrachée
+    for s_ in (-1, 1):
+        S.chemins.append(([(x - 1.5 + s_ * .9, y + 6), (x - 2 + s_ * .9, y + 12), (x - 4 + s_ * .9, y + 20)], .35))
+    for k in range(6):
+        if k % 2 == 0 or rng.random() < .4:
+            t = k / 5
+            S.obj("buche", x - 1.5 - t * 2.5, y + 6.5 + t * 13, ang=0.1, l=2.6, z0=.15, z1=.15, r=.25, c=(96, 74, 56))
+    S.obj("wagonnet", x - 7, y + 14, ang=0.5)
+    for _ in range(10):                                       # minerai répandu, rouge rouille
+        S.obj("caillou", x - 7 + rng.uniform(-3, 3), y + 16 + rng.uniform(-1, 3), s=rng.uniform(.4, .7), c=(128, 72, 52))
+    for _ in range(12):                                       # terril de déblais
+        a, d = rng.uniform(0, 6.28), rng.uniform(0, 4)
+        S.obj("rocher", x + 10 + d * math.cos(a), y + 12 + d * .8 * math.sin(a), r=rng.uniform(.8, 1.4), h=rng.uniform(.6, 1.4) * (1.3 - d / 5), c=(120, 84, 66))
+    S.obj("poutre", x + 6, y + 17, ang=0.9, l=4, z0=0.3, z1=0.3)              # pioche abandonnée
+    S.obj("arbre_mort", x - 15, y + 4, h=10)
+    _herbes(S, x, y + 6, 18, 14, rng, c=(104, 106, 90), cailloux=8, cc=(126, 118, 116))
+    return S
+
+def _assise(S, p0, p1, rng, pierre, h=.8):
+    """Assise de mur rasée : une file de pierres inégales qui affleurent, avec des manques."""
+    L = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+    k = max(2, int(L / 1.5))
+    for i in range(k + 1):
+        if rng.random() < .15:
+            continue
+        t = i / k
+        S.obj("rocher", p0[0] + (p1[0] - p0[0]) * t + rng.uniform(-.3, .3), p0[1] + (p1[1] - p0[1]) * t + rng.uniform(-.3, .3),
+              r=rng.uniform(.8, 1.15), h=h * rng.uniform(.6, 1.3), c=rng.choice(pierre))
+
+
+def fondations(case, g, x=None, y=None):
+    """Fondations de la vieille enceinte (mission 4) : le tracé d'une enceinte rasée au ras du sol, assises de
+    pierre qui affleurent dans l'herbe, bases de tours rondes, seuil de la porte ; un seul pan de mur encore
+    debout, cassé en escalier ; pierres tombées, ronces et herbes qui reprennent tout."""
+    S, rng = Scene(case, 1, g), random.Random(g)
+    if x is None:
+        x, y = _ancre(case)
+    _socle(S, x, y, 24, "herbe_rase", rng, amp=0.3, force=0.7)
+    pierre = [(150, 144, 134), (138, 132, 126), (160, 152, 140)]
+    n, R = 11, 18
+    pts = [(x + R * math.cos(i / n * 2 * math.pi + .2) * rng.uniform(.95, 1.05), y + R * .86 * math.sin(i / n * 2 * math.pi + .2) * rng.uniform(.95, 1.05)) for i in range(n)]
+    debout = min(range(n), key=lambda i: pts[i][1] + pts[(i + 1) % n][1])   # le pan resté debout : au nord, il se voit
+    for i in range(n):
+        p0, p1 = pts[i], pts[(i + 1) % n]
+        if i == 8:                                                # la porte : un seuil de dalles, pas de mur
+            S.obj("rocher", (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, r=1.6, h=.3, c=(166, 158, 146))
+            continue
+        if i == debout:
+            m = (p0[0] * .45 + p1[0] * .55, p0[1] * .45 + p1[1] * .55)
+            _mur(S, p0, m, 8.5, "vieille")                      # pleine hauteur
+            q = (p0[0] * .25 + p1[0] * .75, p0[1] * .25 + p1[1] * .75)
+            _mur(S, m, q, 5.0, "vieille")                       # cassé en escalier
+            _assise(S, q, p1, rng, pierre)
+            for _ in range(7):                                    # pierres tombées au pied
+                t = rng.uniform(.4, 1)
+                S.obj("rocher", p0[0] + (p1[0] - p0[0]) * t + rng.uniform(-1, 3), p0[1] + (p1[1] - p0[1]) * t + rng.uniform(1, 4),
+                      r=rng.uniform(.8, 1.4), h=rng.uniform(.6, 1.2), c=rng.choice(pierre))
+            continue
+        if rng.random() < .2:                                    # une assise disparue sous l'herbe
+            continue
+        _assise(S, p0, p1, rng, pierre)
+    for i in (0, 4, 7):                                           # bases de tours rondes, rasées
+        S.objets.append(dict(type="tour", x=pts[i][0], y=pts[i][1], h=rng.uniform(.8, 1.6), w=5, toit="ruine", mat="vieille"))
+    # fondation d'un bâtiment intérieur
+    bx, by = x - 3, y - 2
+    for (a, b) in (((-5, -3), (5, -3)), ((5, -3), (5, 4)), ((-5, 4), (1, 4)), ((-5, -3), (-5, 4))):
+        _assise(S, (bx + a[0], by + a[1]), (bx + b[0], by + b[1]), rng, pierre, h=.5)
+    for _ in range(14):
+        a, d = rng.uniform(0, 6.28), rng.uniform(4, 22)
+        S.obj("rocher", x + d * math.cos(a), y + d * .86 * math.sin(a), r=rng.uniform(.6, 1.1), h=rng.uniform(.4, .9), c=rng.choice(pierre))
+    _ronces(S, x, y, 22, 22, rng, rmin=0.5)
+    _herbes(S, x, y, 24, 50, rng, c=(98, 112, 74), cailloux=12, cc=(146, 140, 132))
+    return S
+
 LIEUX = [
     ("Tour de guet", "pilotis, échelle, feu de veille", tour_guet, 42),
     ("Hameau brûlé", "murs cassés, poutres calcinées", ruines_village, 41),
@@ -315,4 +485,7 @@ LIEUX = [
     ("Hutte de sorcière", "pilotis, mare, lueur verte", hutte_sorciere, 11),
     ("Caverne", "éperon rocheux, gueule étayée", caverne, 23),
     ("Moulin en ruine", "ailes en squelette, toit crevé", moulin_ruine, 34),
+    ("Vieille mine de fer", "galerie effondrée, wagonnet renversé", mine_ruine, 30),
+    ("Fondations de la vieille enceinte", "murs rasés, un pan debout", fondations, 17),
+    ("Cairn d'Aymeric", "manteau plié, fosse des morts", cairn, 10),
 ]

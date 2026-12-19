@@ -174,7 +174,7 @@ let alerte: AlerteFamine | null = null;
 let dejaSang = false;
 let dejaSansFeu = false;
 /** C302 : compteurs d'actions relevés au début et à la fin de chaque objectif. */
-type Releve = { combat: number; construction: number; exploration: number; choix: number; deplacement: number };
+type Releve = { combat: number; construction: number; exploration: number; choix: number; deplacement: number; impot: number };
 let actionsDebut: Record<string, Releve> = {};
 let actionsFin: Record<string, Releve> = {};
 function releveActions(): Releve {
@@ -182,7 +182,7 @@ function releveActions(): Releve {
   // le passage d'âge (recherche de la citadelle) compte aussi
   let construction = jeu.braseros.length + (jeu.prochaineEscouade ?? 0) + jeu.age;
   for (const b of jeu.batiments.values()) construction += b.niveau ?? 1;
-  return { combat: jeu.bataille.combatsOuverts, construction, exploration: jeu.explorations, choix: jeu.evenementsFaits.length, deplacement: jeu.marches ?? 0 };
+  return { combat: jeu.bataille.combatsOuverts, construction, exploration: jeu.explorations, choix: jeu.evenementsFaits.length, deplacement: jeu.marches ?? 0, impot: jeu.impotsLeves ?? 0 };
 }
 /**
  * C302 : objectifs validés sans l'action attendue entre leur début et leur fin (champ action_attendue du scénario ;
@@ -1107,8 +1107,11 @@ function draw(): void {
     const lieuTour = SC.lieu_final ?? (rTour !== undefined && map.fiches[rTour] ? { x: map.fiches[rTour].x / 0.8, y: map.fiches[rTour].y / 0.8 } : undefined);
     if (lieuTour) {
       const idT = map.regionAt(lieuTour.x * 0.8, lieuTour.y * 0.8);
-      centrerGroupe("lieu_malbuisson", lieuTour.x * 0.8, lieuTour.y * 0.8);
-      if (idT !== null && !map.hidden.has(idT)) peintures.push("lieu_malbuisson");
+      // M4 (ÉVÉNEMENTS, 2026-12-19) : la tour abandonnée, à peu près à la taille de la citadelle, pour qu'on la lise au zoom de départ
+      const nomTour = SC.lieu_final ? "lieu_malbuisson" : "lieu_malbuisson_vide";
+      // la tour abandonnée est posée un peu plus bas que le centre : le chevron pointe alors sur son toit sans la cacher
+      centrerGroupe(nomTour, lieuTour.x * 0.8, lieuTour.y * 0.8 + (SC.lieu_final ? 0 : 30));
+      if (idT !== null && !map.hidden.has(idT)) peintures.push(nomTour);
     }
     map.peintures = peintures;
     map.pistesDe = map.tuilesPeintes;

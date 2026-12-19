@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.221 — 19 décembre 2026
+- Frise glissante : elle part du mois en cours et montre les 12 mois suivants, lunes de sang de l'année d'après comprises (C303).
+- Mission 4 : la tour de Malbuisson abandonnée, à peu près à la taille de la citadelle, posée sous le chevron (C304).
+- Garde-fou des objectifs : l'impôt exceptionnel levé compte comme action attendue « impot » (C305).
+
 ## 0.0.220 — 19 décembre 2026
 - Plus de pictos de gain au-dessus des soldats au repos (C293).
 - Mission 4 rév. 10 : la tour de Malbuisson est dessinée sur la région 6 ; la fin « possede » (fondations, région 17) se valide enfin.

@@ -21,7 +21,7 @@ LUM = LUM / np.linalg.norm(LUM)
 MURS = {"maison": (196, 178, 150), "ferme": (200, 184, 152), "grange": (150, 112, 80), "cabane": (128, 100, 76),
         "fumoir": (110, 92, 80), "bucheron": (130, 98, 70), "scierie": (140, 104, 72), "hangar": (136, 100, 72),
         "four": (168, 92, 64), "pierre": (156, 152, 160), "forge": (110, 104, 112), "donjon": (166, 160, 168),
-        "caserne": (150, 144, 150), "moulin": (196, 184, 160), "brule": (92, 80, 72), "bois": (120, 92, 66),
+        "caserne": (150, 144, 150), "moulin": (196, 184, 160), "brule": (92, 80, 72), "vieille": (132, 124, 114), "bois": (120, 92, 66),
         "sombre": (70, 66, 74)}
 TOITS = {1: (178, 148, 96), 2: (146, 104, 74), 3: (156, 92, 72)}          # chaume, bardeaux, tuiles
 TOITS_FIXES = {"brule": (58, 48, 46), "bois": (96, 74, 56), "sombre": (52, 58, 50), "grange": None, "four": (150, 84, 60), "donjon": (74, 78, 100), "caserne": (88, 70, 66),
@@ -521,23 +521,7 @@ class Rendu:
             if o.get("porte") and (self.nuit or self.st["sombre"]) and self.rng.random() < 0.5:
                 self.S.lumieres.append((x + 0.8, y, 1.5, "lanterne"))
         elif t == "bete":
-            self.do.ellipse([(x) * K, (y + .3) * K, (x + 3) * K, (y + 1.6) * K], fill=110)
-            vache = o["sorte"] == "vache"
-            w, l = (2.0, 3.8) if vache else (1.8, 2.6)
-            c = (120, 90, 70) if vache else (226, 220, 206)
-            if self.st["ivoire"]:
-                c = (236, 230, 218)
-            if self.st["sombre"]:
-                c = mix(c, (40, 36, 52), 0.5)
-            X, Y = self.P(x, y, 0.9)
-            a = o["ang"]
-            pts = [(X + math.cos(a) * l * K * s1 - math.sin(a) * w * K * s2, Y + (math.sin(a) * l * K * s1 + math.cos(a) * w * K * s2) * .8)
-                   for s1, s2 in ((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5))]
-            d.polygon(pts, fill=c + (255,))
-            hx, hy = X + math.cos(a) * l * K * .65, Y + math.sin(a) * l * K * .65 * .8
-            d.ellipse([hx - .7 * K, hy - .7 * K, hx + .7 * K, hy + .7 * K], fill=(50, 44, 44, 255))
-            if self.st["trait"]:
-                d.polygon(pts, outline=self.st["trait"] + (255,))
+            self.bete(o, x, y)
         elif t == "poteau":
             X, Y0 = self.P(x, y, 0)
             _, Y1 = self.P(x, y, 3)
@@ -730,7 +714,7 @@ class Rendu:
                 for i in range(o["nx"] - z):
                     for j in range(o["ny"]):
                         u, v = (i - (o["nx"] - z - 1) / 2) * 2.3, (j - (o["ny"] - 1) / 2) * 2.3
-                        self.boite_z(x + u * ca - v * sa, y + u * sa + v * ca, 2.1, 2.1, a, z * 1.7, 1.7, (76, 70, 74) if o.get("teinte") == "minerai" else (182, 178, 186))
+                        self.boite_z(x + u * ca - v * sa, y + u * sa + v * ca, 2.1, 2.1, a, z * 1.7, 1.7, {"minerai": (76, 70, 74), "bois": (124, 92, 64)}.get(o.get("teinte"), (182, 178, 186)))
         elif t == "pilotis":
             a = o["ang"]
             for u in (-1, 1):
@@ -848,7 +832,152 @@ class Rendu:
         self.rond(dict(x=o["x"], y=o["y"], h=o["h"], w=o.get("w", 5), mat=o.get("mat", "donjon"), toit=o.get("toit", "cone"), niveau=3))
 
     # ---------- composition ----------
+    def bete(self, o, x, y):
+        """Bête vue de 3/4 : silhouette organique (épaules, hanches, ventre), pattes, tête, oreilles, queue ;
+        vache brune pie à taches irrégulières, mouton en toison bouclée. Pas de formes géométriques."""
+        d = self.d
+        vache = o["sorte"] == "vache"
+        a = o["ang"]
+        ca, sa = math.cos(a), math.sin(a)
+        rr = random.Random(int(x * 131 + y * 17))
+        e = 1.0 if vache else 0.78
+        def Q(u, v, z):
+            return self.P(x + (u * ca - v * sa) * e, y + (u * sa + v * ca) * e, z)
+        # ombre douce au sol
+        self.do.ellipse([(x - 1.6 * e + .5) * K, (y - .9 * e + .5) * K, (x + 1.8 * e + .5) * K, (y + 1.1 * e + .5) * K], fill=110)
+        if vache:
+            robe = rr.choice([(122, 88, 64), (138, 104, 76), (96, 70, 54)])
+            tache = (232, 224, 210)
+        else:
+            robe = (222, 214, 198)
+            tache = robe
+        if self.st["ivoire"]:
+            robe = tache = (236, 230, 218)
+        # pattes : 4 traits courts, un peu de biais (les pattes du fond d'abord)
+        for (u, v) in ((-1.3, -.55), (1.0, -.55), (-1.3, .55), (1.0, .55)):
+            pas = math.sin(self.temps * 2 + u * 3 + x) * .12
+            d.line([Q(u + pas, v, 1.05), Q(u - pas, v * 1.1, 0.0)], fill=self.couleur(robe, .55) + (255,), width=max(2, int(K * .32 * e)))
+        # corps : contour irrégulier, plus large aux hanches et aux épaules, creux à la taille
+        prof = []
+        for k in range(13):                    # ventre rond : sinus aplati, hanches et épaules un peu plus larges
+            t = k / 12
+            u = -2.0 + 3.9 * t
+            w = .9 * math.sin(math.pi * (0.04 + .92 * t)) ** .55 * (1 + .1 * math.cos(t * 4 * math.pi) - .06)
+            prof.append((u, w))
+        haut = [(u, -w * rr.uniform(.93, 1.05)) for u, w in prof]
+        bas = [(u, w * rr.uniform(.93, 1.05)) for u, w in prof]
+        corps = haut + bas[::-1]
+        d.polygon([Q(u, v, 1.0) for u, v in corps], fill=self.couleur(robe, .62) + (255,))         # flanc dans l'ombre
+        d.polygon([Q(u, v * .86, 1.35) for u, v in corps], fill=self.couleur(robe, 1.0) + (255,))   # dos
+        d.polygon([Q(u, v * .45 - .2, 1.45) for u, v in corps[1:-1]], fill=self.couleur(robe, 1.14) + (255,))  # échine éclairée
+        if vache:
+            for _ in range(rr.randint(2, 3)):                                   # taches de pie
+                cu, cv, rt = rr.uniform(-1.4, 1.1), rr.uniform(-.5, .5), rr.uniform(.3, .55)
+                pts = [Q(cu + math.cos(t) * rt * rr.uniform(.7, 1.2), cv + math.sin(t) * rt * .7 * rr.uniform(.7, 1.2), 1.4)
+                       for t in np.linspace(0, 6.28, 9)[:-1]]
+                d.polygon(pts, fill=self.couleur(tache, 1.0) + (255,))
+        else:
+            for _ in range(9):                                                   # boucles de laine
+                cu, cv = rr.uniform(-1.6, 1.3), rr.uniform(-.6, .6)
+                X, Y = Q(cu, cv, 1.45)
+                R = K * .32
+                d.ellipse([X - R, Y - R * .8, X + R, Y + R * .8], fill=self.couleur(robe, rr.uniform(.92, 1.12)) + (255,))
+        # queue
+        d.line([Q(-1.95, 0, 1.3), Q(-2.35, .25, .7)], fill=self.couleur(robe, .6) + (255,), width=max(1, int(K * .2)))
+        # tête : museau plus clair, oreilles, cornes en croissant pour la vache
+        bt = math.sin(self.temps * .7 + x) * .15
+        tete = [(1.7, -.35), (2.4, -.3 + bt), (2.75, -.15 + bt), (2.8, .15 + bt), (2.45, .32 + bt), (1.7, .35)]
+        tc = (60, 52, 50) if not vache else self.couleur(robe, .9)
+        d.polygon([Q(u, v, 1.3) for u, v in tete], fill=tuple(tc) + (255,))
+        X, Y = Q(2.7, bt, 1.28)
+        d.ellipse([X - K * .28 * e, Y - K * .22 * e, X + K * .28 * e, Y + K * .22 * e], fill=(196, 160, 150, 255) if vache else (80, 70, 68, 255))
+        for s in (-1, 1):
+            d.polygon([Q(1.85, s * .3, 1.4), Q(1.75, s * .75, 1.3), Q(2.05, s * .45, 1.35)], fill=tuple(tc) + (255,))
+            if vache:
+                d.line([Q(2.0, s * .25, 1.5), Q(2.05, s * .55, 1.75), Q(2.25, s * .6, 1.9)], fill=(226, 216, 190, 255), width=max(1, int(K * .16)))
+
+    def contourner(self):
+        """Les habitants qui marchent contournent bâtiments, tours, murs, piles et eau : chaque trajet est
+        recalculé une fois par scène (plus court chemin sur une grille où les obstacles coûtent très cher),
+        puis lissé. Deux marcheurs d'un même chemin sont décalés d'un pas sur le côté pour ne pas se superposer."""
+        S = self.S
+        if getattr(S, "_contourne", False):
+            return
+        S._contourne = True
+        marcheurs = [o for o in S.objets if o["type"] == "gens" and o.get("trajet")]
+        from skimage.graph import MCP_Geometric
+        T = S.case.T
+        im = Image.new("L", (T * 2, T * 2), 0)
+        dd = ImageDraw.Draw(im)
+        for o in S.objets:
+            t = o["type"]
+            if t in ("bat", "pilotis"):
+                a = o.get("ang", 0)
+                ca, sa = math.cos(a), math.sin(a)
+                l, w = o["l"] / 2 + 1.6, o["w"] / 2 + 1.6
+                f = [(o["x"] + u * ca - v * sa, o["y"] + u * sa + v * ca) for u, v in ((-l, -w), (l, -w), (l, w), (-l, w))]
+                dd.polygon([(px * 2, py * 2) for px, py in f], fill=255)
+            elif t in ("tour", "tour_bois", "tour_bois2", "puits_eau", "stock", "rocher"):
+                rr = o.get("w", o.get("r", 3) * 2) / 2 + 1.6
+                if t == "tour_bois2":
+                    rr = 5.5
+                dd.ellipse([(o["x"] - rr) * 2, (o["y"] - rr) * 2, (o["x"] + rr) * 2, (o["y"] + rr) * 2], fill=255)
+            elif t == "mur" and "p0" in o:
+                dd.line([(o["p0"][0] * 2, o["p0"][1] * 2), (o["p1"][0] * 2, o["p1"][1] * 2)], fill=255, width=6)
+        obst = np.asarray(im.resize((T, T), Image.NEAREST)) > 0
+        # torches et lanternes de chemin tombées sous un bâtiment : on les retire (elles brillaient sur les toits)
+        def dessous(x, y):
+            xi, yi = int(round(x)), int(round(y))
+            return 0 <= xi < T and 0 <= yi < T and obst[yi, xi]
+        S.objets = [o for o in S.objets if not (o["type"] == "poteau" and dessous(o["x"], o["y"]))]
+        S.lumieres = [l for l in S.lumieres if not (l[3] in ("torche", "lanterne") and l[2] <= 4 and dessous(l[0], l[1]))]
+        cout = np.ones((T, T))
+        cout[S.case.eau] = 60
+        cout[obst] = 400
+        def libre_pt(p):
+            x, y = int(np.clip(round(p[0]), 0, T - 1)), int(np.clip(round(p[1]), 0, T - 1))
+            if cout[y, x] < 50:
+                return (y, x)
+            ys, xs = np.nonzero(cout < 50)
+            if not len(xs):
+                return (y, x)
+            k = int(np.argmin((xs - x) ** 2 + (ys - y) ** 2))
+            return (int(ys[k]), int(xs[k]))
+        cache = {}
+        for n, o in enumerate(marcheurs):
+            pts = o["trajet"]
+            cle = (pts[0], pts[-1], len(pts))
+            if cle not in cache:
+                etapes = [pts[0]] + list(pts[len(pts) // 3: -1: max(1, len(pts) // 3)]) + [pts[-1]]
+                chemin = []
+                for a, b in zip(etapes[:-1], etapes[1:]):
+                    m = MCP_Geometric(cout)
+                    pa, pb = libre_pt(a), libre_pt(b)
+                    m.find_costs([pa], [pb])
+                    seg = m.traceback(pb)
+                    chemin += [(float(xx), float(yy)) for yy, xx in seg]
+                if len(chemin) > 6:      # lissage léger
+                    arr = np.array(chemin)
+                    from scipy.ndimage import uniform_filter1d
+                    arr = uniform_filter1d(arr, 5, axis=0, mode="nearest")
+                    chemin = [tuple(p) for p in arr[::2]]
+                cache[cle] = chemin or list(pts)
+            ch = cache[cle]
+            dec = ((n % 3) - 1) * 1.2           # décalage latéral entre marcheurs d'un même chemin
+            if dec and len(ch) > 2:
+                out = []
+                for i in range(len(ch)):
+                    a, b = ch[max(0, i - 1)], ch[min(len(ch) - 1, i + 1)]
+                    dx, dy = b[0] - a[0], b[1] - a[1]
+                    nn = math.hypot(dx, dy) or 1
+                    q = (ch[i][0] - dy / nn * dec, ch[i][1] + dx / nn * dec)
+                    yi, xi = int(np.clip(q[1], 0, T - 1)), int(np.clip(q[0], 0, T - 1))
+                    out.append(q if cout[yi, xi] < 50 else ch[i])
+                ch = out
+            o["trajet"] = ch
+
     def rendre(self):
+        self.contourner()
         self.sols()
         objs = []
         for o in self.S.objets:
@@ -890,6 +1019,7 @@ class Rendu:
             base = self.de_nuit(base)
         else:
             if self.st["sombre"]:
+                base = Image.alpha_composite(base, self.emissif.filter(ImageFilter.GaussianBlur(K * 4)))
                 base = Image.alpha_composite(base, self.emissif.filter(ImageFilter.GaussianBlur(K * 1.5)))
             base = Image.alpha_composite(base, self.emissif)
         return base.resize((self.T * D, self.T * D), Image.LANCZOS)
@@ -932,12 +1062,12 @@ class Rendu:
                 continue
             X, Y = self.P(x, y, z)
             r = R.get(s, 8) * K
-            x0, x1 = int(max(0, X - 2 * r)), int(min(self.W, X + 2 * r))
-            y0, y1 = int(max(0, Y - 2 * r)), int(min(self.W, Y + 2 * r))
+            x0, x1 = int(max(0, X - 3 * r)), int(min(self.W, X + 3 * r))
+            y0, y1 = int(max(0, Y - 3 * r)), int(min(self.W, Y + 3 * r))
             if x0 >= x1 or y0 >= y1:
                 continue
             d2 = ((xx[y0:y1, x0:x1] - X) ** 2 + (yy[y0:y1, x0:x1] - Y) ** 2) / (r * r)
-            gl = np.exp(-d2 * 2.2) * inten
+            gl = (np.exp(-d2 * 2.2) * 0.75 + np.exp(-d2 * 0.9) * 0.35) * inten
             glow[y0:y1, x0:x1] += gl
             c = {"lanterne": np.array((1.0, 0.78, 0.45)), "sort": np.array((0.45, 1.0, 0.5)),
                  "lune": np.array((0.7, 0.8, 1.0))}.get(s, np.array((1.0, 0.62, 0.3)))
@@ -955,6 +1085,8 @@ class Rendu:
             a[..., 3] = (a[..., 3] * min(1.0, max(0.0, (f - 0.3) / 0.5))).astype(np.uint8)
             em = Image.fromarray(a, "RGBA")
         halo = em.filter(ImageFilter.GaussianBlur(K * 1.2))
+        large = em.filter(ImageFilter.GaussianBlur(K * 4))
+        img = Image.alpha_composite(img, large)
         img = Image.alpha_composite(img, halo)
         return Image.alpha_composite(img, em)
 
