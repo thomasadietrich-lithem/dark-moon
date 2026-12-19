@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.204 (2026-12-19)
+- Carte de la mission 2 (Avalune II) : la région 15, à l'ouest, passe d'argilière à friche (Thomas). L'argile la plus proche de la citadelle est maintenant la 25.
+- Contrées fermées d'une mission (Thomas) : les rayures sombres sont denses du côté de nos terres découvertes ou explorables, puis se fondent dans le brouillard (FONDU_FERMEES, src/data/cartes.ts) ; un cadenas seulement sur le premier rang visible. On ne devine plus la forme ni la profondeur des contrées fermées.
+
 ## 0.0.203
 - Brasero : n'apparaît plus dans la roue des missions 1 et 2 (arbre caché ou onglet militaire fermé). En mission 3, il y est, avec un cadenas jusqu'à la recherche (C278).
 

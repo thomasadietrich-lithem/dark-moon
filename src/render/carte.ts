@@ -24,6 +24,7 @@ import { Rng } from "../core/rng";
 import { Fog } from "./brouillard";
 import { FogFx } from "./brouillard_fx";
 import { Camera, MW, MH } from "../ui/camera";
+import { FONDU_FERMEES } from "../data/cartes";
 import { BIOME_NOM, RESSOURCE_NOM, type Fiche, type Statut, STATUT_COULEUR } from "../data/carte";
 import { tr } from "../i18n/i18n";
 import { SAISONS, type Saison } from "../core/calendrier";
@@ -196,6 +197,7 @@ export class AnimatedMap {
   braseros: number[] = [];
   private fermeesLayer = canvas(MW, MH);
   private fermeesVide = true;
+  private fermeesRayures: HTMLCanvasElement | null = null;
   /** Cases en cours d'annexion, dont les bords n'ont pas de pointillés du brouillard. */
   private fogConquete = new Set<number>();
   private snowMask = canvas(320, 180);
@@ -1133,11 +1135,39 @@ export class AnimatedMap {
     hg.filter = "blur(5px)";
     hg.drawImage(m, 0, 0);
     hg.filter = "none";
-    aff.drawImage(h, 0, 0);
-    // un petit cadenas au centre de chaque contrée fermée
+    this.fermeesRayures = h;
+    this.dessinerFermees();
+  }
+
+  /** Rayures + cadenas des contrées fermées. Un cadenas ne paraît que sur une contrée fermée voisine d'une case découverte
+   *  ou explorable (Thomas, 2026-12-19 16 h 24 : pas de cadenas au deuxième rang, on ne devine pas la profondeur). */
+  private dessinerFermees(): void {
+    if (this.fermeesVide || !this.fermeesRayures) return;
+    const aff = this.fermeesLayer.getContext("2d")!;
+    aff.clearRect(0, 0, MW, MH);
+    // fondu (Thomas, 2026-12-19 17 h 16) : rayures denses du côté de nos terres découvertes, puis elles se fondent
+    // dans le brouillard en s'éloignant ; on ne devine ni la forme des contrées fermées ni la profondeur
+    // « connu » = nos cases découvertes et celles qu'on peut explorer tout de suite
+    const connu = (j: number) => !this.fermees.has(j) && (!this.hidden.has(j) || this.explorable(j));
+    const o = canvas(MW, MH);
+    const og = o.getContext("2d")!;
+    const oi = og.createImageData(MW, MH);
+    for (let i = 0; i < MW * MH; i++) { const v = this.ids[i]; if (v && connu(v - 1)) oi.data[i * 4 + 3] = 255; }
+    og.putImageData(oi, 0, 0);
+    const fd = canvas(MW, MH);
+    const fg = fd.getContext("2d")!;
+    fg.drawImage(this.fermeesRayures, 0, 0);
+    fg.globalCompositeOperation = "destination-in";
+    const pr = canvas(MW, MH);
+    const pg = pr.getContext("2d")!;
+    pg.filter = `blur(${FONDU_FERMEES}px)`;
+    for (let k = 0; k < 4; k++) pg.drawImage(o, 0, 0);
+    fg.drawImage(pr, 0, 0);
+    aff.drawImage(fd, 0, 0);
     for (const id of this.fermees) {
       const f = this.fiches[id];
       if (!f) continue;
+      if (![...(this.relies[id] ?? [])].some((j) => connu(j))) continue;
       aff.save();
       aff.translate(f.x, f.y);
       aff.fillStyle = "rgba(16,24,54,0.85)";
@@ -1159,6 +1189,7 @@ export class AnimatedMap {
     const front = this.hidden.size === this.fiches.length ? new Set<number>() : new Set(this.fiches.filter((f) => this.explorable(f.id)).map((f) => f.id + 1));
     const enCours = new Set([...this.statuts].filter(([, st]) => st === "conquete").map(([id]) => id + 1));
     this.fx.refresh(front, this.ids, enCours);
+    this.dessinerFermees();
   }
 
   /** Distance au bord, à l'intérieur de la case (en pixels, jusqu'à R), sur le rectangle qui l'entoure. */
