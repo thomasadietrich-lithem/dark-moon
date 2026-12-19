@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.175 — 2026-12-19
+
+- Premières maisons beaucoup moins chères (Thomas, 13 h 15) : Maisons II = 10 or + 5 bois au lieu de 25 or + 15 bois. Niveaux III à V inchangés.
+
 ## 0.0.174 (2026-12-19)
 - Mission 3 rév. 8 : plus de traces de pas sur la carte. La flèche et le chevron d'objectif visent la région 10, une case au-delà de la lande.
 

@@ -107,7 +107,8 @@ export function prixBatiment(b: Batiment, n: number): Prix {
   // réserves bon marché pour obliger à en bâtir (Thomas, 2026-12-17 20 h 49 : niveau I = 5 or et 10 bois)
   // puis en bois seulement, ce sont des charpentes (Thomas, 2026-12-18) ; le niveau III garde ses briques
   // Maisons (équilibrage 2026-12-18) : le niveau II reste à l'âge I, sinon on bloque à 10 habitants tout l'âge I
-  if (b.id === "maisons") return [{ or: 20, bois: 15 }, { or: 20, bois: 15 }, { or: 25, bois: 15 }, { or: 50, argile: 10 }, { or: 90, pierre: 10 }, { or: 140, fer: 5 }][Math.min(5, n)];
+  // premières maisons beaucoup moins chères (Thomas, 2026-12-19 13 h 15 : « 10 pièces d'or et 5 bois ») : Maisons II = 10 or + 5 bois
+  if (b.id === "maisons") return [{ or: 10, bois: 5 }, { or: 10, bois: 5 }, { or: 10, bois: 5 }, { or: 50, argile: 10 }, { or: 90, pierre: 10 }, { or: 140, fer: 5 }][Math.min(5, n)];
   // C203 (Thomas, 2026-12-19 10 h 34) : coûts décalés d'une ressource. Le niveau I reste en bois ; pour stocker davantage
   // d'une ressource, il faut la suivante (nourriture et bois → briques, briques → pierre, pierre → fer).
   if (b.id.startsWith("depot_")) {
