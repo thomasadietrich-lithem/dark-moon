@@ -102,7 +102,7 @@ export function chargerObjectifs(sc: Scenario): void {
     const rech = mo?.type === "recherche" && mo.id ? { but: mo.niveau ?? 1, mesure: (e: EtatObjectif) => e.niveauRecherche?.(mo.id!) ?? 0 } : undefined;
     // s02 rév. 39 (Thomas, 2026-12-19 15 h 43) : un stock atteint une fois reste acquis, jamais revérifié
     let atteint = false;
-    const butS = (m as { but?: number }).but ?? 1;
+    const butS = (m as { but?: number } | undefined)?.but ?? 1;
     const stk = mo?.type === "stock" && (m as { ressource?: string }).ressource ? { but: butS, mesure: (e: EtatObjectif) => {
       const v = Math.floor(e.stock?.((m as { ressource?: string }).ressource!) ?? 0);
       if (v >= butS) atteint = true;

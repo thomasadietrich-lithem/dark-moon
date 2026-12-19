@@ -1,7 +1,9 @@
 # Journal des versions
 
-## 0.0.189 (2026-12-19)
+## 0.0.190 (2026-12-19)
 - Carte de la mission 2 (Avalune II) : la région 2, au sud, passe de friche à champs (nourriture), à la demande de Thomas.
+## 0.0.189 — 2026-12-19
+- Correctif urgent : écran noir au lancement en 0.0.188 (un objectif sans mesure faisait planter le chargement des objectifs). Contrôle ajouté avant chaque mise à jour : chargement à froid et missions 1 à 3 sans erreur.
 
 ## 0.0.188 — 2026-12-19
 - C265 : pendant le chantier d'un stockage, la jauge montre la pastille du Stockage (l'entrepôt à poulie) et non plus la ressource.
