@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.159 (2026-12-19)
+- C239 : en hiver, la neige des arbres se pose en paquets arrondis sur le haut du houppier (plus de demi-cercles à plat) ; carte d'hiver repeinte.
+
 ## 0.0.158 (2026-12-19)
 - Météo dynamique (validée par Thomas) : épisodes de pluie légère, forte pluie et brouillard tirés jour par jour selon la saison et sauvegardés ; en hiver la pluie tombe en neige serrée ; transitions de 2 s mini ; rien en mission 1 ni pendant les nuits de pleine lune ; « brouillard » dans les Paramètres.
 - Sons : « ouvrir » à l'ouverture d'un grand panneau (menu, économie, influence, arbre, journal) au lieu du clic.

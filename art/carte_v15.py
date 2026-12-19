@@ -813,9 +813,14 @@ def tree(x, y, r, wild=1.0):
             d.ellipse([x - r + 2, y - r + 3, x + r + 2, y + r + 3], fill=(30, 34, 60, 90))
             d.ellipse([x - r, y - r, x + r, y + r], fill=a)
             d.ellipse([x - r * 0.8, y - r * 0.9, x + r * 0.6, y + r * 0.5], fill=b_)
-            cx_, cy_, rx_, ry_ = x - r * 0.075, y - r * 0.33, r * 0.875, r * 0.69
-            d.polygon([(cx_ + math.cos(math.pi + k_ * math.pi / 12) * rx_, cy_ + math.sin(math.pi + k_ * math.pi / 12) * ry_) for k_ in range(13)], fill=(222, 228, 242))
-            d.ellipse([x - r * 0.5, y - r * 0.85, x + r * 0.1, y - r * 0.45], fill=(244, 248, 255))
+            # C239 (Thomas, 2026-12-19 : les « demi-cercles à plat » ne sont pas élégants) : la neige se pose en
+            # paquets arrondis sur le haut du houppier, côté éclairé, sans bord droit
+            for _ in range(3 + rs.randint(0, 2)):
+                a_ = math.pi * rs.uniform(1.05, 1.75)
+                rr = r * rs.uniform(0.28, 0.42)
+                px_, py_ = x + math.cos(a_) * r * 0.5, y + math.sin(a_) * r * 0.5
+                d.ellipse([px_ - rr, py_ - rr * 0.8, px_ + rr, py_ + rr * 0.8], fill=(220, 226, 240))
+            d.ellipse([x - r * 0.48, y - r * 0.78, x - r * 0.02, y - r * 0.44], fill=(244, 248, 255))
             return
         if SAISON == "automne":
             base = AUTOMNE[rs.randrange(len(AUTOMNE))] if rs.random() < 0.8 else (96, 104, 60)
