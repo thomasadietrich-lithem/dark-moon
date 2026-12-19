@@ -86,7 +86,7 @@ export function chargerObjectifs(sc: Scenario): void {
   OBJECTIFS.length = 0;
   for (const o of sc.objectifs) {
     const m = o.mesure;
-    const lieu = m?.type === "lieu" && m.x !== undefined && m.y !== undefined ? { but: 1, mesure: (e: EtatObjectif) => (e.lieuVu?.(m.x!, m.y!, m.region) ? 1 : 0) } : undefined;
+    const lieu = m?.type === "lieu" && (m.region !== undefined || (m.x !== undefined && m.y !== undefined)) ? { but: 1, mesure: (e: EtatObjectif) => (e.lieuVu?.(m.x ?? 0, m.y ?? 0, m.region) ? 1 : 0) } : undefined;
     OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? { but: 1, mesure: () => 0 }) });
   }
   // s02 rév. 20 (Thomas, 2026-12-19 10 h 34) : { type: "batiment", id, niveau } = atteindre ce niveau (construction finie)

@@ -163,7 +163,8 @@ export const DEPOTS: Record<string, Batiment> = {
 /** Consommation par mois (exemple) : la population mange, les maisons et la citadelle se chauffent au bois. */
 export const MANGE_PAR_HABITANT = 0.25;
 /** Entretien d'une escouade par mois, selon le rang (I, II, III) de la recherche Militaire (Thomas, 2026-12-17 20 h 33). */
-export const ENTRETIEN_ESCOUADE: Prix[] = [{ or: 2, nourriture: 2 }, { or: 4, nourriture: 3 }, { or: 7, nourriture: 4 }];
+// C256 (Thomas, 2026-12-19 14 h 13) : 4 or et 4 nourriture par mois pour la Milice ; les rangs suivants gardent l'écart
+export const ENTRETIEN_ESCOUADE: Prix[] = [{ or: 4, nourriture: 4 }, { or: 6, nourriture: 5 }, { or: 9, nourriture: 6 }];
 // chauffage divisé par deux (Thomas, 2026-12-18) : sinon la première scierie ne suffit qu'à chauffer
 export const BOIS_PAR_MAISON = 1;
 /** Logement (Thomas, 2026-12-18 13 h 46) : 10 habitants par niveau de Maisons ; le camp de départ = Maisons I. */

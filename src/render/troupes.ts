@@ -532,64 +532,101 @@ export function habitants(g: Ctx, x: number, y: number, t: number, n: number, al
 /** Barque d'escouade sur un lac (Thomas, 2026-12-17 20 h 23) : coque de bois, trois hommes assis, rames qui battent. */
 export function barque(g: Ctx, x: number, y: number, dx: number, dy: number, t: number, graine: number, places = 4): void {
   const a = Math.atan2(dy, dx);
-  // coque plus large et plus longue selon le nombre de places (Thomas, 2026-12-17 22 h 16)
-  const Lh = 10 + Math.ceil(places / 2) * 9, lh = 5.4;
+  // modèle D « Barque à proue » (Thomas, 2026-12-19, fil BÂTIMENTS, bateaux.py D_proue) ; unités du modèle × K.
+  // La coque s'allonge avec le nombre d'hommes (Thomas, 2026-12-17 22 h 16) : 17 unités pour 6 hommes.
+  const K = 2.1, rangs = Math.max(1, Math.ceil(places / 2));
+  const L = 8 + 3 * rangs, l = 5.2;
+  const Lh = L * K;
+  const poupe = -Lh / 2;
   g.save();
   g.translate(x, y + Math.sin(t * 2.2 + graine) * 0.5);
   g.rotate(a);
-  g.scale(1.4, 1.4);
-  // sillage animé : des vagues en V qui partent de la poupe, s'écartent et s'effacent
-  const poupe = -Lh / 2;
+  g.scale(1.4 * K, 1.4 * K);
   g.lineCap = "round";
-  for (let k = 0; k < 4; k++) {
-    const u = ((t * 0.9 + k / 4) % 1 + 1) % 1;
-    const d = poupe - 2 - u * 22, ec = lh + u * 9;
-    g.strokeStyle = `rgba(225,238,248,${(0.5 * (1 - u)).toFixed(3)})`;
-    g.lineWidth = 1.1 - u * 0.5;
+  g.lineJoin = "round";
+  // contour en fuseau, proue plus pointue
+  const fuseau = (LL: number, ll: number, av = 1.4): void => {
     g.beginPath();
-    g.moveTo(d + 4, -lh * 0.8 - u * 2); g.quadraticCurveTo(d, -ec * 0.7, d - 3, -ec);
-    g.moveTo(d + 4, lh * 0.8 + u * 2); g.quadraticCurveTo(d, ec * 0.7, d - 3, ec);
+    const n = 28;
+    for (let k = 0; k <= 2 * n; k++) {
+      const haut = k <= n;
+      const tt = haut ? -1 + (2 * k) / n : 1 - (2 * (k - n)) / n;
+      const p = tt > 0 ? av : 1;
+      const w = (ll / 2) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(tt), 2.2 / Math.max(0.3, 1.4 - 0.6 * p))), 0.55);
+      const px = (tt * LL) / 2, py = haut ? -w : w;
+      if (k === 0) g.moveTo(px, py); else g.lineTo(px, py);
+    }
+    g.closePath();
+  };
+  // sillage doux en V, flou : arcs qui s'écartent de la poupe et s'effacent, remous à la proue
+  g.save();
+  g.filter = "blur(0.6px)";
+  for (let k = 0; k < 6; k++) {
+    const u = ((t * 0.7 + k / 6) % 1 + 1) % 1;
+    const d = -L / 2 - u * 10, ec = (l / 2) * 0.7 + u * 5;
+    g.strokeStyle = `rgba(232,240,246,${(0.6 * Math.pow(1 - u, 1.3)).toFixed(3)})`;
+    g.lineWidth = 0.35;
+    g.beginPath();
+    for (const sg of [-1, 1]) { g.moveTo(d + 2.5, (sg * l) / 2 * 0.55); g.quadraticCurveTo(d + 0.8, sg * ec * 0.85, d - 0.4, sg * ec); }
     g.stroke();
   }
-  // remous à la proue et le long des flancs
-  g.strokeStyle = `rgba(235,244,250,${(0.35 + 0.15 * Math.sin(t * 5 + graine)).toFixed(3)})`;
-  g.lineWidth = 0.8;
+  g.strokeStyle = "rgba(232,240,246,.45)";
+  g.lineWidth = 0.3;
   g.beginPath();
-  g.moveTo(Lh / 2 + 3, -1.5); g.quadraticCurveTo(Lh / 2 + 1, -lh - 1, Lh / 2 - 6, -lh - 1.4);
-  g.moveTo(Lh / 2 + 3, 1.5); g.quadraticCurveTo(Lh / 2 + 1, lh + 1, Lh / 2 - 6, lh + 1.4);
+  for (const sg of [-1, 1]) { g.moveTo(L / 2 + 0.3, 0); g.quadraticCurveTo(L / 2 - 1, sg * (l / 2 + 0.25), L / 2 - 3.5, sg * (l / 2 + 0.45)); g.lineTo(-L / 2 + 2, sg * (l / 2 + 0.3)); }
   g.stroke();
-  // coque
-  g.fillStyle = "#5a3a22";
-  g.strokeStyle = "#2a1a10";
-  g.lineWidth = 0.9;
-  g.beginPath();
-  g.moveTo(poupe, -lh); g.lineTo(Lh / 2 - 5, -lh); g.quadraticCurveTo(Lh / 2 + 4, 0, Lh / 2 - 5, lh); g.lineTo(poupe, lh); g.closePath();
-  g.fill(); g.stroke();
-  g.fillStyle = "#7a5232";
-  g.fillRect(poupe + 1, -lh + 1.3, Lh - 6, 2 * lh - 2.6);
-  // rames, une paire par rangée de deux, en cadence
-  const r = Math.sin(t * 3.4 + graine) * 0.55;
-  g.strokeStyle = "#3a2616";
-  g.lineWidth = 0.9;
-  g.beginPath();
-  for (let k = 0; k < Math.ceil(places / 2); k++) {
-    const ox = poupe + 6 + k * 9;
-    g.moveTo(ox, -lh); g.lineTo(ox - 4.5 * Math.cos(r), -lh - 6);
-    g.moveTo(ox, lh); g.lineTo(ox - 4.5 * Math.cos(r), lh + 6);
+  g.restore();
+  // rames qui battent en cadence ; la pale fait des ronds dans l'eau
+  const r = Math.sin(t * 3.4 + graine + 1);
+  for (let k = 0; k < rangs; k++) {
+    const ox = -L / 2 + (L * (k + 1)) / (rangs + 1), bx = ox - 1.3 * r, lg = 3.4;
+    for (const sg of [-1, 1]) {
+      g.strokeStyle = "#4a382a";
+      g.lineWidth = 0.22;
+      g.beginPath(); g.moveTo(ox, sg * (l / 2 - 0.3)); g.lineTo(bx, sg * (l / 2 + lg)); g.stroke();
+      g.fillStyle = "#604834";
+      g.fillRect(bx - 0.55, sg > 0 ? l / 2 + lg - 0.3 : -(l / 2 + lg + 0.9), 1.1, 1.2);
+      if (r < -0.3) {
+        const R = 0.8 + (-r - 0.3) * 1.5;
+        g.strokeStyle = "rgba(230,240,248,.47)";
+        g.lineWidth = 0.12;
+        g.beginPath(); g.ellipse(bx, sg * (l / 2 + lg + 0.3), R, R * 0.55, 0, 0, Math.PI * 2); g.stroke();
+      }
+    }
   }
-  g.stroke();
-  // hommes assis deux par deux : épaules bleu nuit, têtes
+  // coque à clin : ombre, flanc, dessus, fond intérieur, bordages, plat-bord clair
+  const bois = [98, 70, 50];
+  const sh = (f: number) => `rgb(${bois.map((v) => Math.min(255, Math.round(v * f))).join(",")})`;
+  g.save(); g.translate(0.5, 0.6); fuseau(L, l); g.fillStyle = "rgba(20,30,40,.35)"; g.fill(); g.restore();
+  fuseau(L, l); g.fillStyle = sh(0.82); g.fill();
+  fuseau(L - 1, l - 1); g.fillStyle = sh(0.62); g.fill();
+  g.strokeStyle = sh(0.5);
+  g.lineWidth = 0.08;
+  for (let k = 1; k < 4; k++) { fuseau(L - 1, (l - 1) * (k / 4)); g.stroke(); }
+  fuseau(L, l); g.strokeStyle = sh(1.25); g.lineWidth = 0.28; g.stroke();
+  // boucliers bleu nuit à ombilic d'or le long des flancs
+  for (const sg of [-1, 1]) for (let k = 0; k <= rangs; k++) {
+    const u = -L / 2 + 2.5 + ((L - 5) * k) / Math.max(1, rangs);
+    g.fillStyle = "#30406a"; g.beginPath(); g.arc(u, sg * (l / 2 - 0.1), 0.78, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#d6b054"; g.beginPath(); g.arc(u, sg * (l / 2 - 0.1), 0.28, 0, Math.PI * 2); g.fill();
+  }
+  // hommes deux par deux : tunique bleu nuit, casque
   for (let k = 0; k < places; k++) {
-    const hx = poupe + 6 + Math.floor(k / 2) * 9, hy = places > 3 ? (k % 2 ? 2 : -2) : 0;
-    g.fillStyle = "#26304a";
-    g.beginPath(); g.ellipse(hx, hy, 1.9, 2.2, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = "#d9c2a0";
-    g.beginPath(); g.arc(hx + 0.4, hy, 1.05, 0, Math.PI * 2); g.fill();
+    const u = -L / 2 + (L * (Math.floor(k / 2) + 1)) / (rangs + 1) - 0.4, v = places > 1 ? (k % 2 ? 0.9 : -0.9) : 0;
+    g.fillStyle = "rgba(30,26,30,.35)"; g.beginPath(); g.arc(u - 0.15, v + 0.3, 0.62, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#2c3860"; g.beginPath(); g.arc(u, v, 0.6, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#96989f"; g.beginPath(); g.arc(u + 0.05, v - 0.14, 0.42, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#d2d4dc"; g.beginPath(); g.arc(u + 0.14, v - 0.24, 0.16, 0, Math.PI * 2); g.fill();
   }
-  // l'étendard à la poupe : mât et gonfanon bleu nuit au croissant d'or qui flotte
-  g.strokeStyle = "#2a1a10";
-  g.lineWidth = 0.9;
-  g.beginPath(); g.moveTo(poupe + 2, 0); g.lineTo(poupe - 1, -1); g.stroke();
+  // lanterne à l'avant
+  g.fillStyle = "rgba(255,200,110,.35)"; g.beginPath(); g.arc(L / 2 - 1.6, 0.9, 1.2, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#ffc86e"; g.beginPath(); g.arc(L / 2 - 1.6, 0.9, 0.5, 0, Math.PI * 2); g.fill();
+  // proue en col de cygne qui se relève, croissant d'or au bout
+  g.strokeStyle = sh(1.1);
+  g.lineWidth = 0.5;
+  g.beginPath(); g.moveTo(L / 2 - 0.6, -0.5); g.quadraticCurveTo(L / 2 + 0.6, -1.4, L / 2 + 0.2, -2.3); g.stroke();
+  g.fillStyle = "#d6b054"; g.beginPath(); g.arc(L / 2 + 0.2, -2.6, 0.8, 0, Math.PI * 2); g.fill();
+  g.fillStyle = sh(1.1); g.beginPath(); g.arc(L / 2 + 0.6, -2.75, 0.62, 0, Math.PI * 2); g.fill();
   g.restore();
   // le gonfanon se dessine debout (pas tourné avec la barque)
   const c = Math.cos(a) * 1.4, sn = Math.sin(a) * 1.4;

@@ -42,7 +42,7 @@ export interface Scenario {
   /** Lieu de l'objectif final, sans picto sur la carte (Thomas, 2026-12-17). */
   lieu_final?: { nom: string; x: number; y: number; note?: string; region?: number };
   /** Repères posés sur la carte (s03 rév. 6 : le cairn, picto « traces »). */
-  lieux?: { id: string; nom?: string; region?: number; x: number; y: number; picto?: string }[] | Record<string, unknown>;
+  lieux?: { id: string; nom?: string; region?: number; x?: number; y?: number; picto?: string }[] | Record<string, unknown>;
   /** Phrase de l'écran de victoire, en accroche vers la mission suivante (fil événements, 2026-12-19). */
   fin_texte?: string;
   /** Alertes retenues jusqu'à un objectif (fil événements, s01 rév. 41) : sans ce champ, comportement habituel. */

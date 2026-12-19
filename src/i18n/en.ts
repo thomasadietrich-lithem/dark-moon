@@ -1001,4 +1001,5 @@ export const EN: Record<string, string> = {
   "lune de sang": "blood moon",
   "Suivre les traces de pas jusqu'à la lande": "Follow the footprints to the moor",
   "le cairn de la lande": "the cairn on the moor",
+  "{o} et {n} par mois": "{o} and {n} per month",
 };
