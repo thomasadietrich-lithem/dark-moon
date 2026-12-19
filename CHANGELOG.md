@@ -3,6 +3,7 @@
 ## 0.0.163
 - Fluidité : au premier affichage de la carte, un court essai (30 ms) choisit la finesse de l'image selon l'appareil ; une fois baissée, elle ne remonte plus pendant la partie.
 - Mission 1 : l'alerte des sans-abri n'arrive qu'au début de l'objectif « Maisons I » (s01 rév. 41, champ alertes.des).
+
 ## 0.0.162 (2026-12-19)
 - Carte « Avalune » et ses variations (fil CARTE) : même île, mêmes régions, fleuves, lacs et routes ; certaines régions sont repeintes selon la mission. Mission 1 : bois et nourriture seulement (plateaux en bois, argilières en prés ou friches). Mission 2 : argile en plus, plateaux en prés. Mission 3 (prête pour plus tard) : départ calme en région 5. Partie libre : carte complète avec pierre et fer.
 - Campagne : la fiche de mission montre « Carte · Avalune », une vignette et trois pictos de particularités (blancs, sans couleur ni flèche). Le mot « variation » n'apparaît jamais dans le jeu.
