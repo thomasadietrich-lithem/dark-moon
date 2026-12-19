@@ -1746,9 +1746,10 @@ export class AnimatedMap {
         const e = (EMPLACEMENTS as unknown as Record<string, [number, number]>)[String(id)];
         const x = e ? e[0] * 0.5 : this.fiches[id].x, y = e ? e[1] * 0.5 : this.fiches[id].y;
         const vac = 0.75 + 0.25 * Math.sin(t * 9 + id) * Math.sin(t * 5.3 + id * 2);
-        const gx = x + (lx - ax) * k, gy = y + (ly - ay) * k, R = BRASERO.meta.lumiere.rayon_px_sol * 0.5 * (1 + this.nuit * 0.6);
+        const gx = x + (lx - ax) * k, gy = y + (ly - ay) * k, R = BRASERO.meta.lumiere.rayon_px_sol * 0.5 * 2.2 * (1 + this.nuit * 0.6); // C301 (Thomas, 2026-12-19 18 h 17) : aura plus grande
         const rg = g.createRadialGradient(gx, gy, 0, gx, gy, R);
-        rg.addColorStop(0, `rgba(255,190,90,${(0.18 + 0.4 * this.nuit) * vac})`);
+        rg.addColorStop(0, `rgba(255,190,90,${(0.3 + 0.4 * this.nuit) * vac})`);
+        rg.addColorStop(0.45, `rgba(255,170,75,${(0.12 + 0.18 * this.nuit) * vac})`);
         rg.addColorStop(1, "rgba(255,150,60,0)");
         g.fillStyle = rg;
         g.beginPath(); g.arc(gx, gy, R, 0, Math.PI * 2); g.fill();

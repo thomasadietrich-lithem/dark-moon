@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.217 — 19 décembre 2026
+- Escouades : elles vont à l'endroit touché sur la case (aussi pour bouger sur leur propre case) et partent de là où elles sont, sans repasser par le centre (C296).
+- Au repos, les soldats restent autour de leur place et bougent à peine (C295).
+- Braseros : aura lumineuse plus grande (C301).
+- Mission 5 rév. 5 : texte de la fenêtre « La Peur et le Chaos ».
+
 ## 0.0.216 — 19 décembre 2026
 - Une escouade et une bande qui se retrouvent sur la même case, ou se croisent en chemin, s'arrêtent et se battent tout de suite (C297).
 - Troupes : Soldats à l'Âge III, Chevaliers à l'Âge V (C298).

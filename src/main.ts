@@ -396,7 +396,8 @@ function boucleRepos(id: number, tuile: number, x: number, y: number): { pts: [n
   for (let k = 0; k < 24; k++) {
     const a = (k / 24) * Math.PI * 2;
     const r = 1 + 0.25 * Math.sin(a * 3 + id);
-    un.push(map.terreProche(x + Math.cos(a) * 34 * r, y + 4 + Math.sin(a) * 18 * r, tuile));
+    // C295 (Thomas, 2026-12-19 18 h 07) : au repos, les hommes restent autour de leur place et bougent à peine
+    un.push(map.terreProche(x + Math.cos(a) * 12 * r, y + 2 + Math.sin(a) * 7 * r, tuile));
   }
   const pts = [...un, ...un, ...un, un[0]];
   const cum = [0];
@@ -723,25 +724,22 @@ function jeuTap(mx: number, my: number): void {
     if (e && id !== null && !map.hidden.has(id)) {
       const b = map.fiches[id];
       const p = e.vers !== undefined ? positions().get(e.id) : undefined;
-      if (p) {
-        // en marche : repart du point où elle se trouve, rattachée à la case sous ses pieds
-        const sous = map.regionAt(p.x, p.y);
-        e.tuile = sous ?? e.tuile;
-        if (id === e.tuile) {
-          e.vers = e.depart = e.arrivee = e.ox = e.oy = undefined;
-        } else {
-          e.ox = p.x; e.oy = p.y;
-          poserRive(e, id, p.x, p.y);
-          jeu.envoyer(e.id, id, horloge.jour, distanceMarche(p.x, p.y, b.x, b.y));
-        }
-      } else {
-        const a = map.fiches[e.tuile];
-        const q = positions().get(e.id);
-        // C122 : on part de l'endroit où l'escouade se tient (sa rive), pas de la place par défaut de la case
-        if (q) { e.ox = q.x; e.oy = q.y; }
-        poserRive(e, id, q?.x ?? a.x, q?.y ?? a.y);
-        jeu.envoyer(e.id, id, horloge.jour, distanceMarche(a.x, a.y, b.x, b.y));
+      // C296 (Thomas, 2026-12-19 18 h 07) : l'escouade va à l'endroit touché sur la case, pas au centre ; elle part
+      // de là où elle est, sans repasser par le centre de sa case
+      const q = p ?? positions().get(e.id);
+      const x0 = q?.x ?? map.fiches[e.tuile].x, y0 = q?.y ?? map.fiches[e.tuile].y;
+      if (p) e.tuile = map.regionAt(p.x, p.y) ?? e.tuile;
+      e.ox = x0; e.oy = y0;
+      poserRive(e, id, x0, y0);
+      if (e.sx === undefined && map.regionAt(mx, my) === id && !map.surEau(mx, my)) {
+        const [tx, ty] = horsBrume(...map.terreProche(mx, my, id), id);
+        e.sx = tx; e.sy = ty; e.st = id;
       }
+      const [dx, dy] = e.sx !== undefined && e.sy !== undefined ? [e.sx, e.sy] : [b.x, b.y];
+      if (id === e.tuile) {
+        // déplacement sur sa propre case : une petite marche jusqu'au point touché
+        e.vers = id; e.depart = horloge.jour; e.arrivee = horloge.jour + Math.max(0.6, Math.hypot(dx - x0, dy - y0) / 40);
+      } else jeu.envoyer(e.id, id, horloge.jour, distanceMarche(x0, y0, dx, dy));
     }
     return map.select(null);
   }
@@ -3127,6 +3125,9 @@ requestAnimationFrame(draw);
   bandes: () => jeu.bataille,
   revelerParGain: (id: number) => revelerParGain(id),
   son: () => son,
+  tap: (x: number, y: number) => jeuTap(x, y),
+  choisirEscouade: (id: number) => { escouadeChoisie = id; },
+  positionsEscouades: () => [...positions().entries()],
   game: () => game,
   reset: (seed: number) => {
     game = newGame(seed);
