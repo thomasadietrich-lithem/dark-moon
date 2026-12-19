@@ -27,6 +27,15 @@ export const DEBUT_SAISON: Record<Saison, number> = { printemps: 60, ete: 150, a
  * fige l'été (ni hiver ni pleine lune) ; la pleine lune et les lunes de sang s'allument mission par mission.
  */
 export const REGLAGES = { eteFige: false, lunes: true, sang: true };
+/**
+ * s03 rév. 18 (Thomas, 2026-12-19 17 h 49) : lunes de sang datées par la mission (jours absolus) au lieu du calendrier.
+ * null = calendrier ; [] = pas encore de date.
+ */
+export const SANG_DATE: { force: number[] | null } = { force: null };
+/** Première pleine lune à partir du jour j. */
+export function pleineLuneDes(j: number): number {
+  return PREMIERE_LUNE + Math.max(0, Math.ceil((j - PREMIERE_LUNE) / CYCLE_LUNE)) * CYCLE_LUNE;
+}
 
 export function norm(j: number): number {
   return ((j % JOURS_AN) + JOURS_AN) % JOURS_AN;
@@ -88,6 +97,7 @@ export function pleinesLunes(a = 0): number[] {
  */
 export function lunesDeSang(a = 0): number[] {
   if (!REGLAGES.sang || !REGLAGES.lunes) return [];
+  if (SANG_DATE.force) return SANG_DATE.force.filter((d) => d >= a * JOURS_AN && d < (a + 1) * JOURS_AN).map((d) => d - a * JOURS_AN);
   const lunes = pleinesLunes(a);
   const n = Math.min(lunes.length, SANG_PAR_AN[a] ?? a + 1);
   const out: number[] = [];
@@ -100,6 +110,7 @@ export function lunesDeSang(a = 0): number[] {
  * de sang) : sert à annoncer la lune de sang à temps (s03, ou_avant_lune_de_sang_jours). null s'il n'y en a plus.
  */
 export function prochaineLuneDeSang(j: number): number | null {
+  if (SANG_DATE.force) return SANG_DATE.force.find((d) => d > j) ?? null;
   for (let a = Math.max(0, Math.floor(j / JOURS_AN)); a < ANNEES; a++) {
     const lunes: number[] = [];
     const k0 = Math.ceil((a * JOURS_AN - PREMIERE_LUNE) / CYCLE_LUNE);

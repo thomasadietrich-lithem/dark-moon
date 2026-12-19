@@ -28,9 +28,10 @@ if os.path.exists(os.path.join(src, 's03.json')):
       '/** Mission 3 « Les os de la lande » (fil événements, audit du 2026-12-19). Généré par scripts/scenarios.py depuis claude/scenarios/s03.json ; ne pas modifier à la main. */\n'
       'import type { Scenario } from "./s01";\n\nexport const S03: Scenario = ' + corps(d3) + ' as unknown as Scenario;\n')
     print('s03', d3.get('revision'))
-for n, nom in ((4, 'Les trois voix'),):
+SANS = {int(x) for x in os.environ.get('SANS', '').split(',') if x}  # missions à ne pas régénérer (révision en attente)
+for n, nom in ((4, 'Les trois voix'), (5, 'La Lune Noire')):
     pj = os.path.join(src, f's0{n}.json')
-    if not os.path.exists(pj): continue
+    if not os.path.exists(pj) or n in SANS: continue
     dn = lit(f's0{n}.json')
     c = dn.get('carte')
     if isinstance(c, dict):

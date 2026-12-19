@@ -36,6 +36,8 @@ const SOUS_CIBLES: Record<string, string[]> = {
   stockage: ['.rad .it[data-picto="caisse"]', '.rad .it[data-picto="nourriture"]'],
   // s02 rév. 47 (Thomas, 2026-12-19 16 h 17) : trouver l'argile, la citadelle puis Éclaireur puis Argile
   eclaireur: ['.rad .it[data-picto="longuevue"]', '.rad .it[data-picto="argile"]'],
+  // s03 rév. 19 (Thomas, 2026-12-19 17 h 50) : braseros, l'arbre puis l'onglet Militaire puis le nœud Défenses
+  arbre_militaire: ['.arb button[data-ong="militaire"]:not(.on)', '.arb button.nd[data-id="lumiere"]'],
 };
 /** Cibles dessinées sur la carte (cases, citadelle, flèche). */
 export const CIBLES_CARTE = ["c_inc", "c_vois", "c_bat", "c_argile", "defense", "stockage", "citadelle", "eclaireur", "direction"];
@@ -133,7 +135,8 @@ export class Cibles {
     }
     if (!this.calme)
       for (const n of this.widgets[objectif] ?? [])
-        for (const q of SOUS_CIBLES[n] ?? []) {
+        // l'arbre militaire remplace le chemin par défaut de l'arbre (onglet Société, Âge II)
+        for (const q of n === "arbre" && (this.widgets[objectif] ?? []).includes("arbre_militaire") ? [] : SOUS_CIBLES[n] ?? []) {
           const el = document.querySelector<HTMLElement>(q);
           if (el) voulues.add(el);
         }

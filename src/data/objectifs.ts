@@ -11,6 +11,12 @@ export interface EtatObjectif {
   construit?: (id: string) => number;
   /** s04 : la région est-elle à vous ? */
   possede?: (region: number) => boolean;
+  /** s05 : Peur actuelle (0-100). */
+  peur?: number;
+  /** s05 : cases perdues ou en feu revenues au joueur depuis le début de l'objectif en cours. */
+  reprisesObjectif?: number;
+  /** s05 : lunes de sang terminées depuis le début de la mission. */
+  lunesSangPassees?: number;
   /** s04 : impôts exceptionnels levés dans la mission. */
   impotsLeves?: number;
   /** s04 : influence la plus haute des trois factions (%). */
@@ -135,13 +141,19 @@ export function chargerObjectifs(sc: Scenario): void {
     const ag = mo?.type === "age" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.age) } : undefined;
     // factions_sous : validé quand les trois sont sous le seuil en même temps ; la jauge montre l'écart de la plus haute
     const fs = mo?.type === "factions_sous" ? { but: 1, mesure: (e: EtatObjectif) => ((e.influenceMax ?? 100) < (mx?.seuil ?? 50) ? 1 : 0) } : undefined;
+    // s05 rév. 1 : Peur sous un seuil ; reprendre une case perdue ou incendiée pendant l'objectif
+    const ps = mo?.type === "peur_sous" ? { but: 1, mesure: (e: EtatObjectif) => ((e.peur ?? 100) < (mx?.seuil ?? 30) ? 1 : 0) } : undefined;
+    const rep = mo?.type === "reprendre" ? { but: 1, mesure: (e: EtatObjectif) => Math.min(1, e.reprisesObjectif ?? 0) } : undefined;
     const cons = mo?.type === "construit" && mo.id ? { but: butS, mesure: (e: EtatObjectif) => e.construit?.(mo.id!) ?? 0 } : undefined;
-    OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? cons ?? pos ?? imp ?? ag ?? fs ?? { but: 1, mesure: () => 0 }) });
+    OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? cons ?? pos ?? imp ?? ag ?? fs ?? ps ?? rep ?? { but: 1, mesure: () => 0 }) });
   }
   // s02 rév. 20 (Thomas, 2026-12-19 10 h 34) : { type: "batiment", id, niveau } = atteindre ce niveau (construction finie)
   const fm = sc.objectif_final_mesure;
   // s03 rév. 4 : { type: "objectif", id } = la mesure d'un objectif connu (lune1 : première lune de sang sans perdre de case)
   const parScenario = fm?.type === "batiment" && fm.id ? { but: fm.niveau ?? 1, mesure: (e: EtatObjectif) => e.base?.[fm.id!] ?? 0 }
-    : fm?.type === "objectif" && fm.id && MESURES[fm.id] ? MESURES[fm.id] : undefined;
+    : fm?.type === "objectif" && fm.id && MESURES[fm.id] ? MESURES[fm.id]
+    // s05 rév. 1 : { type: "lune", rang } = tenir jusqu'au matin de la lune de sang n° rang, citadelle debout
+    : fm?.type === "lune" ? { but: 1, mesure: (e: EtatObjectif) => ((e.lunesSangPassees ?? 0) >= ((fm as { rang?: number }).rang ?? 1) ? 1 : 0) }
+    : undefined;
   OBJECTIFS.push({ id: "final", titre: sc.objectif_final, ...(parScenario ?? FINAL[sc.id] ?? { but: 1, mesure: (e: EtatObjectif) => e.tour }) });
 }

@@ -24,6 +24,8 @@ export interface ContexteDevoilement {
   saison: string;
   /** Jours avant la prochaine lune de sang (null s'il n'y en a plus). */
   joursAvantLuneSang?: number | null;
+  /** Attaques écrites déjà sorties (s03 rév. 17 : allume.attaque). */
+  attaquesApparues?: string[];
 }
 
 let css = false;
@@ -89,7 +91,8 @@ export class Devoilement {
       const parSaison = a.ou_saison !== undefined && c.saison === a.ou_saison;
       // s03 rév. 4 : la fiche de la lune de sang arrive au plus tard N jours avant la première lune de sang
       const parLune = a.ou_avant_lune_de_sang_jours !== undefined && c.joursAvantLuneSang != null && c.joursAvantLuneSang <= a.ou_avant_lune_de_sang_jours;
-      if (!parObjectif && !parEvenement && !parSaison && !parLune) continue;
+      const parAttaque = a.attaque !== undefined && (c.attaquesApparues ?? []).includes(a.attaque);
+      if (!parObjectif && !parEvenement && !parSaison && !parLune && !parAttaque) continue;
       this.allumes.push(r.el);
       out.push(r);
     }

@@ -1,0 +1,868 @@
+/** Mission 5 « La Lune Noire » (fil événements). Généré par scripts/scenarios.py depuis claude/scenarios/s05.json ; ne pas modifier à la main. */
+import type { Scenario } from "./s01";
+
+export const S05: Scenario = {
+ "id": "s05",
+ "revision": 2,
+ "campagne": "La Lune Noire",
+ "mission": 5,
+ "titre": "La Lune Noire",
+ "recit": "La date de la page d'Aymeric tombe cette année : la nuit où la lune ne se lèvera pas. Le duc vous envoie sur la côte de l'ouest, près de la vieille mine de fer, la seule qui forge de quoi tenir cette nuit-là.",
+ "fin_texte": "L'aube se lève sur une citadelle debout, et la lune revient, pâle. Le lendemain, un cavalier vous porte une lettre du duc, scellée de la main de messire Aymeric.",
+ "tuile": "La date d'Aymeric approche : la nuit où la lune ne se lèvera pas. Il vous faudra du fer pour la tenir.",
+ "depart": {
+  "or": 80,
+  "bois": 40,
+  "nourriture": 40,
+  "argile": 30,
+  "pierre": 10,
+  "note": "Âge III, citadelle III (fin de la mission 4). 10 pierres : il en manque 20 pour l'Âge IV (90 or + 30 pierre), d'où l'objectif pierre30. Thomas, 2026-12-19 17 h 33 : mission 5 écrite avec la charte (CHARTE_SCENARIOS.md)."
+ },
+ "base_depart": {
+  "citadelle": 3,
+  "maisons": 2
+ },
+ "influence_depart": {
+  "a": 35,
+  "m": 35,
+  "c": 35,
+  "note": "Fin de la mission 4 : les trois voix ramenées autour de 35 %."
+ },
+ "peur_depart": 45,
+ "peur_depart_note": "NOUVEAU champ : la rumeur de la page fait peur à toute la côte. L'objectif 1 apprend à faire baisser la Peur.",
+ "age_depart": 3,
+ "duree_visee_min": 20,
+ "defaites": [
+  "peur",
+  "citadelle",
+  "faction",
+  "famine_totale"
+ ],
+ "defaites_note": "Partie complète (PRISE_EN_MAIN §4). Défaite nouvelle de la mission : la Peur à 100 (le Chaos), expliquée par la fenêtre « La Peur et le Chaos » au début de l'objectif final. Noms vérifiés dans main.ts (DEF).",
+ "saisons": {
+  "mode": "normal",
+  "debut": "début juin, an 2",
+  "debut_jour": 510,
+  "note": "An 2 : la paix de l'an 1 est finie (bandes aux pleines lunes, main.ts l. 1496), et l'an 2 a deux lunes de sang (SANG_PAR_AN). La seconde est la Lune Noire, objectif final. À vérifier par l'essai : le jour des deux lunes de sang, et qu'aucune pleine lune ne tombe au départ."
+ },
+ "themes": [
+  "lune",
+  "morts",
+  "mil"
+ ],
+ "carte": [
+  {
+   "el": "base",
+   "x": 305,
+   "y": 746,
+   "region": 12
+  }
+ ],
+ "lieu_final": null,
+ "lieux": [
+  {
+   "id": "mine",
+   "nom": "la vieille mine de fer",
+   "region": 30,
+   "picto": "mine_ruine",
+   "note": "À dessiner par le fil BÂTIMENTS : une entrée de galerie étayée, effondrée, sur la montagne 30. Visible dès qu'on la découvre."
+  }
+ ],
+ "regions_visibles": [
+  12,
+  14,
+  44,
+  46,
+  2
+ ],
+ "regions_fermees": [
+  0,
+  3,
+  4,
+  5,
+  6,
+  9,
+  10,
+  13,
+  17,
+  19,
+  20,
+  23,
+  24,
+  25,
+  29,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  40,
+  41,
+  42,
+  43,
+  45
+ ],
+ "regions_fermees_note": "Toute la moitié est fermée : la mission se joue sur la côte ouest. À vérifier par un parcours : 21, 22, 30 et la source de l'attaque (2) atteignables.",
+ "objectifs": [
+  {
+   "id": "peur30",
+   "texte": "Calmer la côte : ramener la Peur sous 30",
+   "categorie": "def",
+   "difficulte": 1,
+   "mesure": {
+    "type": "peur_sous",
+    "seuil": 30,
+    "note": "NOUVELLE : validé quand la Peur passe sous le seuil (comme factions_sous)."
+   },
+   "note": "Notion : ce qui fait baisser la Peur (astuce). Les événements procession et guet arrivent pendant l'objectif. Thomas, 2026-12-19 17 h 33 : mission 5 écrite avec la charte (CHARTE_SCENARIOS.md)."
+  },
+  {
+   "id": "pierre30",
+   "texte": "Réunir 30 pierres pour l'Âge IV",
+   "categorie": "eco",
+   "difficulte": 1,
+   "mesure": {
+    "type": "stock",
+    "ressources": {
+     "pierre": 30
+    },
+    "note": "Acquis une fois atteint. Il faut une Carrière (montagne 21) et une Réserve de pierre (plafond de base 10)."
+   },
+   "note": "Aucune notion nouvelle : la pierre est connue depuis la mission 4."
+  },
+  {
+   "id": "age4",
+   "texte": "Atteindre l'Âge IV",
+   "categorie": "sav",
+   "difficulte": 2,
+   "mesure": {
+    "type": "age",
+    "but": 4
+   },
+   "note": "Notion : le fer (allumé à la fin de l'objectif)."
+  },
+  {
+   "id": "mine_fer",
+   "texte": "Trouver la vieille mine de fer avec l'éclaireur",
+   "categorie": "ter",
+   "difficulte": 2,
+   "mesure": {
+    "type": "explore_ressource",
+    "ressource": "fer"
+   },
+   "note": "Seulement par l'éclaireur (champ eclaireur_seul), guidage citadelle → éclaireur → fer → case, comme l'argile en mission 2."
+  },
+  {
+   "id": "mine",
+   "texte": "Ouvrir une Mine sur le fer",
+   "categorie": "eco",
+   "difficulte": 2,
+   "mesure": {
+    "type": "construit",
+    "id": "mine",
+    "but": 1
+   },
+   "note": "Il faut d'abord la recherche Mine (Âge IV) : l'arbre gigote."
+  },
+  {
+   "id": "reprendre",
+   "texte": "Reprendre la case incendiée",
+   "categorie": "mil",
+   "difficulte": 3,
+   "mesure": {
+    "type": "reprendre",
+    "note": "NOUVELLE : validé quand une case perdue ou incendiée pendant l'objectif revient au joueur (main.ts l. 1569, « Incendie éteint : la case vous revient »)."
+   },
+   "note": "Notion : case attaquée, incendie, reprise (jamais apprise avant). L'attaque feu_cote met le feu à une case au début de l'objectif."
+  }
+ ],
+ "objectif_final": "Tenir la citadelle jusqu'à l'aube de la Lune Noire",
+ "objectif_final_mesure": {
+  "type": "lune",
+  "rang": 2,
+  "note": "Validé au matin de la deuxième lune de sang de l'an 2, citadelle debout."
+ },
+ "evenements_cles": [
+  {
+   "id": "page",
+   "objectif": "peur30",
+   "moment": "debut"
+  },
+  {
+   "id": "procession",
+   "objectif": "peur30",
+   "moment": "debut"
+  },
+  {
+   "id": "guet",
+   "objectif": "pierre30",
+   "moment": "debut"
+  },
+  {
+   "id": "greniers",
+   "objectif": "age4",
+   "moment": "debut"
+  },
+  {
+   "id": "forgeron",
+   "objectif": "mine",
+   "moment": "debut"
+  },
+  {
+   "id": "veilleurs",
+   "objectif": "_fin",
+   "moment": "debut",
+   "si_choix": {
+    "evenement": "page",
+    "options": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "exode",
+   "objectif": "reprendre",
+   "moment": "debut",
+   "si_choix": {
+    "evenement": "page",
+    "options": [
+     0
+    ]
+   }
+  }
+ ],
+ "evenements": [
+  {
+   "id": "page",
+   "t": "La page d'Aymeric",
+   "th": "nob",
+   "ty": "K",
+   "an": [
+    5,
+    5
+   ],
+   "tx": "Sur la page, une date, et sous la date une lune noircie à l'encre. Les pêcheurs l'ont vue passer de main en main ; depuis, plus personne ne sort à la nuit tombée.",
+   "o": [
+    [
+     "La lire sur la place",
+     {},
+     {
+      "m": 1,
+      "p": 1
+     }
+    ],
+    [
+     "La confier au prêtre Odon",
+     {
+      "or": 5
+     },
+     {
+      "c": 1,
+      "p": -1
+     }
+    ],
+    [
+     "La garder sous clé",
+     {},
+     {
+      "a": 1
+     }
+    ]
+   ],
+   "gravure": "obj_plume",
+   "note": "Le choix revient plus tard : 0 → exode (des familles partent), 1 → veilleurs (Odon veille la nuit noire)."
+  },
+  {
+   "id": "procession",
+   "t": "La procession des lanternes",
+   "th": "foi",
+   "ty": "K",
+   "an": [
+    5,
+    5
+   ],
+   "tx": "Odon veut promener des lanternes tout autour de la côte, une nuit entière, pour montrer que la citadelle veille.",
+   "o": [
+    [
+     "Payer les lanternes",
+     {
+      "or": 8
+     },
+     {
+      "c": 1,
+      "p": -2
+     }
+    ],
+    [
+     "Fournir le bois des torches",
+     {
+      "bois": 6
+     },
+     {
+      "p": -1
+     }
+    ],
+    [
+     "Interdire la procession",
+     {},
+     {
+      "c": -1,
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "cle_procession"
+  },
+  {
+   "id": "guet",
+   "t": "Le guet de Gautier",
+   "th": "mil",
+   "ty": "K",
+   "an": [
+    5,
+    5
+   ],
+   "tx": "Gautier veut doubler le guet sur la côte. Ses hommes demandent du pain en plus, et les pêcheurs ne veulent pas veiller avec eux.",
+   "o": [
+    [
+     "Doubler le guet",
+     {
+      "nou": 6
+     },
+     {
+      "m": 1,
+      "p": -1
+     }
+    ],
+    [
+     "Armer les pêcheurs",
+     {
+      "or": 6
+     },
+     {
+      "m": -1
+     }
+    ],
+    [
+     "Laisser dormir la garnison",
+     {},
+     {
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "mil_garde"
+  },
+  {
+   "id": "greniers",
+   "t": "Les greniers de dame Ysolde",
+   "th": "nob",
+   "ty": "K",
+   "an": [
+    5,
+    5
+   ],
+   "tx": "Dame Ysolde ferme ses greniers aux pêcheurs. Elle garde son grain pour la nuit noire, et le fait savoir.",
+   "o": [
+    [
+     "Lui acheter son grain",
+     {
+      "or": 10
+     },
+     {
+      "a": -1
+     },
+     {
+      "gain": {
+       "nou": 12
+      }
+     }
+    ],
+    [
+     "Faire ouvrir les greniers par la milice",
+     {},
+     {
+      "a": 2,
+      "m": 1
+     },
+     {
+      "gain": {
+       "nou": 12
+      }
+     }
+    ],
+    [
+     "La laisser faire",
+     {},
+     {
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "ari_tresor"
+  },
+  {
+   "id": "forgeron",
+   "t": "Le forgeron de la mine",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    5,
+    5
+   ],
+   "tx": "Un vieux forgeron vit encore près de la mine. Il connaît les galeries, mais il veut être payé en grain, pas en or.",
+   "o": [
+    [
+     "Le payer en nourriture",
+     {
+      "nou": 10
+     },
+     {},
+     {
+      "gain": {
+       "fer": 5
+      }
+     }
+    ],
+    [
+     "Le faire travailler pour la milice",
+     {},
+     {
+      "m": 1,
+      "a": -1
+     }
+    ],
+    [
+     "Le renvoyer",
+     {},
+     {}
+    ]
+   ],
+   "gravure": "peu_forgeron"
+  },
+  {
+   "id": "veilleurs",
+   "t": "Les veilleurs d'Odon",
+   "th": "foi",
+   "ty": "C",
+   "an": [
+    5,
+    5
+   ],
+   "tx": "Odon a lu la page à ses fidèles. Ils veilleront toute la nuit noire au temple, si vous leur donnez de quoi tenir.",
+   "o": [
+    [
+     "Nourrir les veilleurs",
+     {
+      "nou": 6
+     },
+     {
+      "c": 1,
+      "p": -2
+     }
+    ],
+    [
+     "Les renvoyer chez eux",
+     {},
+     {
+      "c": -1
+     }
+    ]
+   ],
+   "gravure": "cle_temple",
+   "note": "Suite inattendue du choix 1 de la page."
+  },
+  {
+   "id": "exode",
+   "t": "La côte se vide",
+   "th": "com",
+   "ty": "C",
+   "an": [
+    5,
+    5
+   ],
+   "tx": "Depuis qu'on a lu la page sur la place, des familles chargent leurs charrettes vers l'est. Elles disent qu'elles reviendront après la nuit noire.",
+   "o": [
+    [
+     "Leur promettre des murs",
+     {
+      "or": 8
+     },
+     {
+      "p": -1
+     }
+    ],
+    [
+     "Les laisser partir",
+     {},
+     {},
+     {
+      "gain": {
+       "population": -3
+      }
+     }
+    ]
+   ],
+   "gravure": "peu_sanslogis",
+   "note": "Suite inattendue du choix 0 de la page. Trois habitants perdus = une étoile en moins (règle des villageois morts) : à vérifier avec le fil DÉMO si un départ compte comme une mort."
+  }
+ ],
+ "attaques": [
+  {
+   "id": "feu_cote",
+   "quand": "objectif",
+   "objectif": "reprendre",
+   "delai_jours": 0,
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": 2,
+   "but": "case_ressource",
+   "surprise": false,
+   "note": "NOUVEAU but : la case de ressource du joueur la plus proche de la source. La bande la prend et y met le feu ; le joueur la voit sortir de la friche 2."
+  },
+  {
+   "id": "lune_sang_1",
+   "quand": "lune_sang",
+   "rang": 1,
+   "famille": "morts",
+   "cranes": 3,
+   "tuile": 44,
+   "but": "citadelle",
+   "surprise": false
+  },
+  {
+   "id": "lune_noire",
+   "quand": "lune_sang",
+   "rang": 2,
+   "famille": "morts",
+   "cranes": 5,
+   "tuile": 2,
+   "but": "citadelle",
+   "surprise": false,
+   "note": "La Lune Noire : la plus grosse bande du chapitre. À régler sur l'essai : dure, mais gagnable avec deux escouades et des braseros."
+  }
+ ],
+ "lunes_sang": [
+  {
+   "rang": 1,
+   "id": "goule",
+   "t": "La goule du cimetière",
+   "th": "morts",
+   "ty": "L",
+   "tx": "Une tombe ouverte, la terre rejetée vers l'extérieur. Le fossoyeur veut être payé double, ou pas du tout.",
+   "o": [
+    [
+     "Brûler le cimetière",
+     {
+      "bois": 8
+     },
+     {
+      "c": 2,
+      "p": -1
+     }
+    ],
+    [
+     "Chasseurs de nuit",
+     {
+      "or": 15,
+      "nou": 6
+     },
+     {
+      "m": 2,
+      "p": -2
+     }
+    ],
+    [
+     "Murer le cimetière",
+     {},
+     {
+      "p": 3,
+      "c": 1
+     }
+    ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_goule.png",
+   "usure": 2
+  },
+  {
+   "rang": 2,
+   "id": "nuit",
+   "t": "La Lune Noire",
+   "th": "lune",
+   "ty": "L",
+   "tx": "Les cloches sonnent minuit et la lune ne se lève pas. Sur la côte, on entend marcher dans le noir.",
+   "o": [
+    [
+     "Allumer tous les feux",
+     {
+      "bois": 12,
+      "nou": 10,
+      "or": 25
+     },
+     {
+      "p": -2
+     }
+    ],
+    [
+     "Tout donner au temple",
+     {
+      "or": 30
+     },
+     {
+      "c": 4,
+      "p": -2
+     }
+    ],
+    [
+     "Attendre",
+     {},
+     {
+      "p": 5,
+      "a": 2,
+      "m": 2
+     }
+    ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_nuit.png",
+   "usure": 3
+  }
+ ],
+ "lunes_sang_note": "Deux lunes de sang en an 2 : la goule du cimetière, puis la Lune Noire (événement « La nuit sans aube » renommé).",
+ "widgets": {
+  "peur30": [
+   "peur"
+  ],
+  "pierre30": [
+   "res_pie",
+   "stockage"
+  ],
+  "age4": [
+   "arbre"
+  ],
+  "mine_fer": [
+   "citadelle",
+   "eclaireur",
+   "c_fer"
+  ],
+  "mine": [
+   "arbre",
+   "c_bat",
+   "res_fer"
+  ],
+  "reprendre": [
+   "defense",
+   "direction"
+  ],
+  "_fin": [
+   "citadelle",
+   "lune"
+  ]
+ },
+ "eclaireur_seul": {
+  "ressource": "fer",
+  "regions": [
+   30
+  ],
+  "refus": "Les galeries sont effondrées et noyées dans la brume : envoyez l'éclaireur depuis la citadelle.",
+  "note": "Comme l'argile en mission 2."
+ },
+ "devoilement": [
+  {
+   "el": "carte",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "economie",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "calendrier",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "saisons",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "hiver",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "pleine_lune",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "arbre",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "briques",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "escouade",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "attaques",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "lune_sang",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "peur",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "influence",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "paliers_influence",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "evenements_influence",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "impot_exceptionnel",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "pierre",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "calmer_peur",
+   "depart": "cache",
+   "allume": {
+    "objectif": "peur30",
+    "moment": "debut"
+   },
+   "cibles": [
+    "peur"
+   ],
+   "astuces": [
+    {
+     "titre": "Ce qui calme la Peur",
+     "texte": "La Peur baisse quand vous rassurez vos gens, par vos choix dans les événements. La faim, le froid, les cases perdues et la nuit sans feu la font monter."
+    }
+   ]
+  },
+  {
+   "el": "fer",
+   "depart": "cache",
+   "allume": {
+    "objectif": "age4",
+    "moment": "fin"
+   },
+   "cibles": [
+    "res_fer"
+   ],
+   "astuces": [
+    {
+     "titre": "Nouveau : le fer",
+     "texte": "Une Mine sur un filon donne du /x, très lentement. C'est la dernière ressource, et la plus rare."
+    }
+   ]
+  },
+  {
+   "el": "incendie",
+   "depart": "cache",
+   "allume": {
+    "objectif": "reprendre",
+    "moment": "debut"
+   },
+   "cibles": [
+    "defense"
+   ],
+   "astuces": [
+    {
+     "titre": "Nouveau : les cases en feu",
+     "texte": "Une bande qui prend une case y met le feu, et la case ne produit plus. Envoyez une escouade la chasser : l'incendie s'éteint et la case vous revient."
+    }
+   ]
+  },
+  {
+   "el": "chaos",
+   "depart": "cache",
+   "allume": {
+    "objectif": "_fin",
+    "moment": "debut"
+   },
+   "cibles": [
+    "peur"
+   ],
+   "astuces": [],
+   "fenetre": {
+    "modele": "explication_critique",
+    "sur": "Nouveau",
+    "titre": "La Peur et le Chaos",
+    "texte": "Si la Peur atteint 100, c'est le Chaos : la citadelle prend feu et la partie est perdue. Pendant la nuit noire, chaque choix compte.",
+    "schema": "peur",
+    "schema_note": "Le widget officiel de la Peur, agrandi, la jauge pleine en rouge et la flamme du Chaos au bout.",
+    "bouton": "Compris",
+    "illustration": "amb_lunesang",
+    "note": "À valider sur image avant de la coder (même modèle que l'influence et la lune de sang)."
+   }
+  }
+ ],
+ "recherches_bloquees": [
+  "age5"
+ ],
+ "alertes": {
+  "sans_logis": {
+   "titre": "Sans-abri",
+   "texte": "Des habitants dorment dehors, sans abri contre le froid et la pluie. Ils ne paient pas l'impôt, et leur misère fait monter la Peur.",
+   "note": "Thomas, 2026-12-19 11 h 24 : dès que la Peur est visible (mission 3 et suivantes, partie libre), dire que les loger dehors fait monter la Peur."
+  },
+  "escouade_perdue": {
+   "titre": "Escouade tombée",
+   "texte": "Votre escouade est tombée. Formez-en une nouvelle à la citadelle.",
+   "quand": "plus_aucune_escouade_et_objectif_militaire",
+   "note": "Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3)."
+  },
+  "bande_en_marche": {
+   "titre": "Les morts marchent",
+   "texte": "Une bande de squelettes marche sur la citadelle. Envoyez votre escouade à sa rencontre avant qu'elle n'atteigne les murs.",
+   "quand": "bande_vers_citadelle",
+   "ouvrir": true,
+   "note": "NOUVELLE alerte : s'ouvre d'elle-même (sans attendre qu'on touche le ruban) chaque fois qu'une bande se met en marche vers la citadelle, et le temps passe en ×1. Thomas, 2026-12-19 17 h 48 : « au moment de l'objectif 4, j'aurais dû avoir une notification qui saute toute seule à propos des squelettes qui marchent vers la citadelle »."
+  }
+ },
+ "personnages": [
+  "Ysolde",
+  "Gautier",
+  "Odon",
+  "Aymeric",
+  "le forgeron"
+ ],
+ "standard": "STANDARD_ECRITURE.md (greffier, 2 phrases, vouvoiement, fil rouge Aymeric, fin en accroche vers le Chapitre II).",
+ "illustrations_a_faire": [],
+ "fin_gravure": "g_fin_m5",
+ "etat": "Brouillon rév. 1, écrit avec la charte (CHARTE_SCENARIOS.md), grille passée, à faire tester par le jeu.",
+ "illustrations_note": "fin_m5 livrée le 2026-12-19 (fil ILLUSTRATIONS).",
+ "carte_variation": "avalune_5"
+} as unknown as Scenario;

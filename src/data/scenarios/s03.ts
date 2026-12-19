@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 16,
+ "revision": 19,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -292,6 +292,11 @@ export const S03: Scenario = {
   "traces": [
    "direction",
    "c_inc"
+  ],
+  "braseros": [
+   "arbre",
+   "arbre_militaire",
+   "c_bat"
   ]
  },
  "devoilement": [
@@ -362,8 +367,8 @@ export const S03: Scenario = {
    "el": "attaques",
    "depart": "cache",
    "allume": {
-    "objectif": "bande1",
-    "moment": "debut"
+    "attaque": "lande_obj2",
+    "moment": "apparition"
    },
    "cibles": [
     "c_inc"
@@ -373,7 +378,9 @@ export const S03: Scenario = {
      "titre": "Nouveau : les bandes",
      "texte": "Une bande de morts marche sur la citadelle. Envoyez-lui votre escouade avant qu'elle n'atteigne les murs."
     }
-   ]
+   ],
+   "ouvrir": true,
+   "note": " L'astuce s'allume quand la bande sort de la région 10 (et non plus au début de bande1), et s'ouvre d'elle-même. Thomas, 2026-12-19 17 h 48 : « au moment de l'objectif 4, j'aurais dû avoir une notification qui saute toute seule à propos des squelettes qui marchent vers la citadelle »."
   },
   {
    "el": "lune_sang",
@@ -448,6 +455,13 @@ export const S03: Scenario = {
    "texte": "Votre escouade est tombée. Formez-en une nouvelle à la citadelle.",
    "quand": "plus_aucune_escouade_et_objectif_militaire",
    "note": "Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3)."
+  },
+  "bande_en_marche": {
+   "titre": "Les morts marchent",
+   "texte": "Une bande de squelettes marche sur la citadelle. Envoyez votre escouade à sa rencontre avant qu'elle n'atteigne les murs.",
+   "quand": "bande_vers_citadelle",
+   "ouvrir": true,
+   "note": "NOUVELLE alerte : s'ouvre d'elle-même (sans attendre qu'on touche le ruban) chaque fois qu'une bande se met en marche vers la citadelle, et le temps passe en ×1. Thomas, 2026-12-19 17 h 48 : « au moment de l'objectif 4, j'aurais dû avoir une notification qui saute toute seule à propos des squelettes qui marchent vers la citadelle »."
   }
  },
  "personnages": {
@@ -498,5 +512,12 @@ export const S03: Scenario = {
    "note": "Le cairn dessiné sur la carte (dessin demandé au fil BÂTIMENTS & HABITANTS SUR LA CARTE). Pas de traces de pas : flèche et chevron seulement pour l'objectif. Thomas, 2026-12-19 16 h 06."
   }
  ],
+ "lune_sang_date": {
+  "objectif": "poste",
+  "moment": "fin",
+  "delai_mois": 3,
+  "note": "NOUVEAU : la première lune de sang de la mission tombe à la première pleine lune qui suit la fin de l'objectif poste + 3 mois, et non plus à la date du calendrier (vers le jour 335). Elle laisse le temps de construire les deux braseros. Thomas, 2026-12-19 17 h 49 : « il faut qu'elle apparaisse à la réalisation de l'objectif 4 plus 3 mois »."
+ },
+ "widgets_note_braseros": "Thomas, 2026-12-19 17 h 50 : faire gigoter l'arbre, puis l'onglet Militaire de l'arbre (SOUS_CIBLES de arbre : '.arb button[data-ong=\"militaire\"]:not(.on)', puis le nœud Brasero), puis les cases où poser un brasero.",
  "carte_variation": "avalune_3"
 } as unknown as Scenario;

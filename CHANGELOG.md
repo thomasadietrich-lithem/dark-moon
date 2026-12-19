@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.210 — 19 décembre 2026
+- Barque plus petite ; sur un lac, l'escouade s'arrête vers le milieu de la case, à côté du poisson (C285).
+- Élevage au même prix que le Champ (C286).
+- Mission 3 (rév. 19) : la lune de sang tombe 3 mois après « poster l'escouade » (C287) ; pour les braseros, l'arbre, l'onglet Militaire puis Défenses gigotent (C288) ; alerte « Les morts marchent » qui s'ouvre seule, temps à ×1.
+- Musique inquiétante le mois qui précède une lune de sang et pendant celle-ci (C289).
+- Mission 4 rév. 7 (Fondations), base de la mission 5 (rév. 2).
+
 ## 0.0.209
 - Mission 3 : la partie restait bloquée à l'objectif 2 (les traces). L'objectif suivant attend le cairn, et le cairn attendait la fin des traces. Un objectif tenu note maintenant sa fin même s'il attend un événement (C284).
 

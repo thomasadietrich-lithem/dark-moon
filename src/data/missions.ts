@@ -6,9 +6,10 @@ import { S01, type Scenario } from "./scenarios/s01";
 import { S02 } from "./scenarios/s02";
 import { S03 } from "./scenarios/s03";
 import { S04 } from "./scenarios/s04";
+import { S05 } from "./scenarios/s05";
 import { RESERVE } from "./scenarios/reserve";
 
-export const MISSIONS: Scenario[] = [S01, S02, S03, S04];
+export const MISSIONS: Scenario[] = [S01, S02, S03, S04, S05];
 
 /** Cause de défaite du jeu → nom écrit dans le champ « defaites » des scénarios (le test vérifie chaque nom). */
 export const DEF: Record<string, string> = { citadelle: "citadelle", peur: "peur", population: "famine_totale", faction: "faction" };

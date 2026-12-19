@@ -54,7 +54,11 @@ export interface Bande {
    * But de la bande (Thomas, 2026-12-16 : « certains doivent aller directement à la citadelle, d'autres non ») :
    * citadelle = droit sur elle ; territoire = s'arrête à la première case possédée ; errance = rôde de case en case.
    */
-  but?: "citadelle" | "territoire" | "errance";
+  but?: "citadelle" | "territoire" | "errance" | "cible";
+  /** s05 (but « case_ressource ») : la case visée quand but = « cible ». */
+  cible?: number;
+  /** But écrit par le scénario : la bande le suit au lieu d'errer en corrompant (mission 5, 2026-12-19). */
+  butFixe?: boolean;
   /** Attaque surprise jusqu'à ce jour : la bande sort d'une case non explorée (Thomas, 2026-12-17). */
   surprise?: number;
   /** Jour jusqu'auquel une bande errante reste sur sa case. */
@@ -218,7 +222,7 @@ export class Bataille {
       }
       // corruption v3 : la bande reste tant que la case n'est pas prise, puis gagne une case voisine
       const cor = CORRUPTION[b.famille];
-      if (cor) {
+      if (cor && !b.butFixe) {
         if (b.corrompt && (this.corruption[b.tuile] ?? 0) < 100) continue;
         if (!b.corrompt && jour < (b.repos ?? 0)) continue;
         const v = carte.voisins(b.tuile).filter((x) => (this.corruption[x] ?? 0) < 100);
@@ -241,6 +245,9 @@ export class Bataille {
       if (b.but === "citadelle") {
         if (b.tuile === carte.citadelle) continue;
         pas = this.versCible(b.tuile, carte, (a) => a === carte.citadelle);
+      } else if (b.but === "cible" && b.cible !== undefined) {
+        if (b.tuile === b.cible) continue;
+        pas = this.versCible(b.tuile, carte, (a) => a === b.cible);
       } else if (b.but === "errance") {
         // rôde : se pose quelques jours, puis gagne une case voisine hors du territoire (rarement dedans)
         if (jour < (b.repos ?? 0)) continue;

@@ -534,7 +534,8 @@ export function barque(g: Ctx, x: number, y: number, dx: number, dy: number, t: 
   const a = Math.atan2(dy, dx);
   // modèle D « Barque à proue » (Thomas, 2026-12-19, fil BÂTIMENTS, bateaux.py D_proue) ; unités du modèle × K.
   // La coque s'allonge avec le nombre d'hommes (Thomas, 2026-12-17 22 h 16) : 17 unités pour 6 hommes.
-  const K = 2.1, rangs = Math.max(1, Math.ceil(places / 2));
+  // C285 (Thomas, 2026-12-19 17 h 46) : barque plus petite (2,1 → 1,5)
+  const K = 1.2, rangs = Math.max(1, Math.ceil(places / 2));
   const L = 8 + 3 * rangs, l = 5.2;
   const Lh = L * K;
   const poupe = -Lh / 2;

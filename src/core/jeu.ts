@@ -186,6 +186,9 @@ export class Jeu {
   }
   /** Lunes de sang déjà passées (pour choisir l'événement obligatoire suivant). */
   lunesSang = 0;
+  /** s05 : cases perdues (siège, corruption) et jours où une case perdue ou en feu est revenue au joueur. */
+  perdues: number[] = [];
+  reprises: number[] = [];
 
   /** Production par mois de chaque ressource. */
   /** Récoltes du mois case par case, pour les montrer sur la carte (Thomas, 2026-12-17). Le jeu les vide. */

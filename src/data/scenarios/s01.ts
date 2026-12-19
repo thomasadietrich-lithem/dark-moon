@@ -14,7 +14,7 @@ export interface RegleDevoilement {
   /** Fenêtre d'explication critique à l'allumage (C191). */
   fenetre?: { modele?: string; sur?: string; titre: string; texte: string; schema?: string; bouton?: string; illustration?: string; maquette?: string; note?: string };
   astuces_avant_fenetre?: { titre: string; texte: string }[];
-  allume?: { objectif?: string; evenement?: string; moment?: string; ou_saison?: string; ou_avant_lune_de_sang_jours?: number; avec?: string } | null;
+  allume?: { objectif?: string; evenement?: string; moment?: string; ou_saison?: string; ou_avant_lune_de_sang_jours?: number; avec?: string; attaque?: string } | null;
   cibles?: string[]; astuces?: { titre: string; texte: string }[]; note?: string;
   /** Allumée sans rien éclairer ni faire gigoter : seule l'astuce s'affiche (s01 rév. 26). */ sans_allumage?: boolean;
   /** La notion s'allume sans aucun message (s02 rév. 5). */ sans_notification?: boolean;
@@ -40,6 +40,8 @@ export interface Scenario {
   evenements_cles: { id: string; mois?: number; objectif?: string; moment?: string; delai_jours?: number; si_explore?: number; sauf_si_explore?: number; obligatoire_avant?: string; /** s02 rév. 33 : seulement si l'une de ces options a été prise à cet événement. */ si_choix?: { evenement: string; options: number[] }; note?: string }[]; evenements: Evenement[]; carte: ElementCarte[];
   /** Événement obligatoire de chaque lune de sang, dans l'ordre des lunes, de pire en pire (Thomas, 2026-12-17). */
   lunes_sang?: Evenement[];
+  /** s03 rév. 18 : première lune de sang = première pleine lune après la fin d'un objectif + N mois. */
+  lune_sang_date?: { objectif: string; moment?: string; delai_mois: number; note?: string };
   /** Lieu de l'objectif final, sans picto sur la carte (Thomas, 2026-12-17). */
   lieu_final?: { nom: string; x: number; y: number; note?: string; region?: number };
   /** Repères posés sur la carte (s03 rév. 6 : le cairn, picto « traces »). */

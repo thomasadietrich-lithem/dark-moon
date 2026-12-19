@@ -3,12 +3,12 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 5,
+ "revision": 7,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
  "recit": "Chacun réclamait le mérite de la nuit, alors le duc vous envoie au nord, à la tour de Malbuisson, avec les trois sur les talons. Ysolde, Gautier et Odon y veulent chacun la place de messire Aymeric.",
- "fin_texte": "L'enceinte de pierre tient, et les trois voix se taisent quand vous passez. Dans les fondations, les maçons ont trouvé la dernière page d'Aymeric : une date, et dessous, une lune noircie à l'encre.",
+ "fin_texte": "Les trois voix se taisent quand vous passez. Dans les fondations de la vieille enceinte, vos hommes ont trouvé la dernière page d'Aymeric : une date, et dessous, une lune noircie à l'encre.",
  "tuile": "La tour de Malbuisson, et trois voix qui la veulent. Vous devez tenir les factions.",
  "depart": {
   "or": 60,
@@ -61,6 +61,13 @@ export const S04: Scenario = {
    "region": 6,
    "picto": "tour",
    "note": "La tour existe déjà sur la carte (démo 0.0.98, région 6)."
+  },
+  {
+   "id": "fondations",
+   "nom": "les fondations de la vieille enceinte",
+   "region": 17,
+   "picto": "fondations",
+   "note": "À dessiner par le fil BÂTIMENTS : des fondations de murs en pierre, rasées au ras du sol, envahies d'herbe, un pan de mur debout. Flèche et chevron de l'objectif final dessus."
   }
  ],
  "regions_visibles": [
@@ -132,12 +139,11 @@ export const S04: Scenario = {
    "note": "S'ouvre sur « Le conseil de la tour », où le joueur choisit quelle faction parle (et monte). Trois audiences payantes suivent pour la faire redescendre : le joueur n'attend jamais un tirage. Seuil 50 → 40 et influence de départ relevée. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %)."
   }
  ],
- "objectif_final": "Élever l'enceinte de pierre : Citadelle III",
+ "objectif_final": "Fouiller les fondations de la vieille enceinte",
  "objectif_final_mesure": {
-  "type": "batiment",
-  "id": "citadelle",
-  "niveau": 3,
-  "note": "90 or, 15 briques, 8 pierre (prixNiveau 3)."
+  "type": "possede",
+  "region": 17,
+  "note": "Région 17 (friche), au-delà de la lande 19, à l'ouest de la tour. Thomas, 2026-12-19 17 h 46 (carte de décision) : fin narrative au lieu de « Citadelle III » (l'enceinte grandit seule) et de « 30 pierres » (refusé, 17 h 44)."
  },
  "evenements_cles": [
   {
@@ -478,8 +484,8 @@ export const S04: Scenario = {
    "influence"
   ],
   "_fin": [
-   "citadelle",
-   "res_pie"
+   "direction",
+   "c_vois"
   ]
  },
  "devoilement": [
@@ -637,6 +643,13 @@ export const S04: Scenario = {
    "texte": "Votre escouade est tombée. Formez-en une nouvelle à la citadelle.",
    "quand": "plus_aucune_escouade_et_objectif_militaire",
    "note": "Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3)."
+  },
+  "bande_en_marche": {
+   "titre": "Les morts marchent",
+   "texte": "Une bande de squelettes marche sur la citadelle. Envoyez votre escouade à sa rencontre avant qu'elle n'atteigne les murs.",
+   "quand": "bande_vers_citadelle",
+   "ouvrir": true,
+   "note": "NOUVELLE alerte : s'ouvre d'elle-même (sans attendre qu'on touche le ruban) chaque fois qu'une bande se met en marche vers la citadelle, et le temps passe en ×1. Thomas, 2026-12-19 17 h 48 : « au moment de l'objectif 4, j'aurais dû avoir une notification qui saute toute seule à propos des squelettes qui marchent vers la citadelle »."
   }
  },
  "personnages": [

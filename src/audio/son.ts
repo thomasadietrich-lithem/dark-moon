@@ -189,7 +189,7 @@ export class Son {
    * À chaque image : ciel (jour, nuit, pleine lune ou lune de sang), Peur 0 à 100, combat à l'écran, escouade en marche.
    * `calme` : faux quand le jeu est en pause ou qu'un menu couvre la carte (l'ambiance baisse, la musique continue).
    */
-  maj(o: { nuit: number; pleineLune: boolean; sang: boolean; peur: number; combat: boolean; /** Nombre de combats en cours (2 et plus : boucle_combat_2). */ combats?: number; marche: boolean; actif: boolean; menu?: boolean; influence?: number }): void {
+  maj(o: { nuit: number; pleineLune: boolean; sang: boolean; peur: number; combat: boolean; /** Nombre de combats en cours (2 et plus : boucle_combat_2). */ combats?: number; marche: boolean; actif: boolean; menu?: boolean; influence?: number; menaceSang?: boolean }): void {
     const ac = this.ac;
     if (!ac) return;
     const t = ac.currentTime;
@@ -239,7 +239,7 @@ export class Son {
     // musique par moments
     // sur le menu principal, rien ne coupe la musique ; elle continue telle quelle quand la partie démarre
     // banque angoissante : Peur ≥ 70 ou une faction à 70 % ou plus (la lune et les combats ne jouent plus)
-    this.tension = !o.menu && (v >= 70 || (o.influence ?? 0) >= 70);
+    this.tension = !o.menu && (v >= 70 || (o.influence ?? 0) >= 70 || !!o.menaceSang);
     this.musique(t);
   }
 

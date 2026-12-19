@@ -102,7 +102,8 @@ export function prixBatiment(b: Batiment, n: number): Prix {
   // scierie nettement moins chère (Thomas, 2026-12-17) : 10, 25, 50 or
   if (b.produit === "bois") return { or: [0, 10, 25, 50, 80, 120][Math.min(5, n)] };
   // champ de niveau I : 10 or et 5 bois (Thomas, 2026-12-17)
-  if (b.id === "champs" && n <= 1) return { or: 10, bois: 5 };
+  // C286 (Thomas, 2026-12-19 17 h 48) : l'élevage coûte autant que le champ, à chaque niveau
+  if ((b.id === "champs" || b.id === "elevage") && n <= 1) return { or: 10, bois: 5 };
   if (b.produit === "nourriture") return { or: [0, 25, 55, 100, 150, 210][Math.min(5, n)] };
   // réserves bon marché pour obliger à en bâtir (Thomas, 2026-12-17 20 h 49 : niveau I = 5 or et 10 bois)
   // puis en bois seulement, ce sont des charpentes (Thomas, 2026-12-18) ; le niveau III garde ses briques
