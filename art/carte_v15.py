@@ -227,6 +227,10 @@ RETOUCHES = {26: ("pre", "nourriture"),   # 2026-12-17 : « transforme la 27 en 
 # src/data/cartes.json, garde côtes, fleuves, lacs, régions ET routes (tracé figé de art/export/routes_peintes.json),
 # et écrit seulement le sol des saisons et regions.json dans art/export/cartes/avalune_1/.
 import os as _os, json as _json
+# lacs de la carte de base : les rivières suivent toujours leur tracé, même si une variation assèche un lac
+rb_base = list(rb)
+for i, (b_, r_) in RETOUCHES.items():
+    rb_base[i] = b_
 VARIATION = _os.environ.get("VARIATION", "")
 if VARIATION:
     _carte, _num = VARIATION.split(":")
@@ -430,28 +434,35 @@ if SAISON == "hiver":
     img = img * (1 - snow[..., None]) + sc * snow[..., None]
 
 # ---------------------------------------------------------------- lacs
-lake = np.zeros((H, W), bool)
-lake_region = np.zeros((H, W), bool)
-for i in range(NR):
-    if rb[i] != "lac":
-        continue
-    m = region == i
-    lake_region |= m
-    dm = ndimage.distance_transform_edt(m)
-    blob = dm / dm.max() + (fbm(3, 7, 0.55, 60 + i) - 0.5) * 1.3      # forme au hasard, basse fréquence
-    lk = (blob > 0.42) & (dm > 8)
-    lb, nb_ = ndimage.label(lk)
-    if nb_:
-        lk = lb == (1 + int(np.argmax(ndimage.sum(lk, lb, range(1, nb_ + 1)))))
-        lk = ndimage.gaussian_filter(lk.astype(float), 7) > 0.5          # rives arrondies
-        lake |= lk & (dm > 6)
+def lacs(rbx):
+    lake = np.zeros((H, W), bool)
+    lake_region = np.zeros((H, W), bool)
+    for i in range(NR):
+        if rbx[i] != "lac":
+            continue
+        m = region == i
+        lake_region |= m
+        dm = ndimage.distance_transform_edt(m)
+        blob = dm / dm.max() + (fbm(3, 7, 0.55, 60 + i) - 0.5) * 1.3      # forme au hasard, basse fréquence
+        lk = (blob > 0.42) & (dm > 8)
+        lb, nb_ = ndimage.label(lk)
+        if nb_:
+            lk = lb == (1 + int(np.argmax(ndimage.sum(lk, lb, range(1, nb_ + 1)))))
+            lk = ndimage.gaussian_filter(lk.astype(float), 7) > 0.5          # rives arrondies
+            lake |= lk & (dm > 6)
+    return lake, lake_region
+
+
+lake, lake_region = lacs(rb)
+# tracé des rivières : toujours d'après les lacs de base (une variation qui assèche un lac garde la rivière qui le traversait)
+lake_r, lake_region_r = lacs(rb_base) if rb_base != rb else (lake, lake_region)
 
 # ---------------------------------------------------------------- rivières sur les frontières (fleuve est → ouest, affluent nord → sud)
 S = 3
 bs = ndimage.binary_dilation(border, iterations=1)[::S, ::S]
 ls = land[::S, ::S]
-lks = lake[::S, ::S]
-lrs = lake_region[::S, ::S]
+lks = lake_r[::S, ::S]
+lrs = lake_region_r[::S, ::S]
 hh, ww = bs.shape
 cds = coast_d[::S, ::S]
 wig = np.random.default_rng(SEED).random((hh, ww))
@@ -616,6 +627,28 @@ if VARIATION:
     _rp = _json.load(open("art/export/routes_peintes.json"))
     road_lines = [[tuple(p) for p in l] for l in _rp["routes"]]
     exit_px = [tuple(p) for p in _rp["sorties"]]
+    # un lac asséché (Thomas, 2026-12-19 18 h 03 : « la tuile 4 en friche, avec juste le ruisseau qui passe avec un pont ») :
+    # un chemin court traverse la rivière au plus près du cœur de la case ; le pont se pose de lui-même plus bas
+    for i in range(NR):
+        if rb_base[i] != "lac" or rb[i] == "lac":
+            continue
+        m = region == i
+        dm = ndimage.distance_transform_edt(m)
+        cy0, cx0 = np.unravel_index(int(np.argmax(dm)), dm.shape)
+        best = None
+        for ln in lines:
+            for k in range(1, len(ln) - 1):
+                x, y = ln[k]
+                if not m[min(H - 1, int(y)), min(W - 1, int(x))]:
+                    continue
+                dd = math.hypot(x - cx0, y - cy0)
+                if best is None or dd < best[0]:
+                    best = (dd, x, y, ln[k + 1][0] - ln[k - 1][0], ln[k + 1][1] - ln[k - 1][1])
+        if best:
+            _, x, y, tx, ty = best
+            nn = math.hypot(tx, ty) or 1
+            ux, uy = -ty / nn, tx / nn
+            road_lines.append([(x + ux * t, y + uy * t) for t in range(-40, 41, 4)])
 elif DECOUV == "brouillard" and SAISON == "ete":
     _json.dump({"routes": [[[round(x, 2), round(y, 2)] for x, y in l] for l in road_lines], "sorties": [[float(x), float(y)] for x, y in exit_px]},
                open("art/export/routes_peintes.json", "w"))
@@ -1169,6 +1202,12 @@ if VARIATION:
     if SAISON == "ete":
         _base = {f["id"]: f for f in _json.load(open("art/export/regions.json"))}
         _json.dump([{**_base[i], "biome": rb[i], "ressource": res[i]} for i in range(NR)], open(f"{VAR_DIR}regions.json", "w"), ensure_ascii=False, indent=0)
+        if rb_base != rb and any(rb_base[i] == "lac" or rb[i] == "lac" for i in range(NR) if rb_base[i] != rb[i]):
+            # l'eau change (lac asséché ou creusé) : masque de l'eau et ponts propres à la variation
+            Image.fromarray((np.clip(water, 0, 1) * 255).astype(np.uint8), "L").save(f"{VAR_DIR}carte_eau.png", optimize=True)
+            _json.dump([[round(x, 1), round(y, 1)] for x, y, _, _ in road_bridges], open(f"{VAR_DIR}ponts.json", "w"))
+    if SAISON == "hiver" and rb_base != rb and any(rb_base[i] == "lac" or rb[i] == "lac" for i in range(NR) if rb_base[i] != rb[i]):
+        Image.fromarray((np.clip(ice, 0, 1) * 255).astype(np.uint8), "L").save(f"{VAR_DIR}carte_glace.png", optimize=True)
     print("variation", VARIATION, SAISON, {k: rb.count(k) for k in BIOMES})
     sys.exit(0)
 Image.fromarray(arr.astype(np.uint8)).save(f"art/carte_v15_{DECOUV}_{SAISON}.png")

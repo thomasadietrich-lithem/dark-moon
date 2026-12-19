@@ -19,7 +19,7 @@
     "missions": [3],
     "ressources": "comme la variation 2 ; départ calme (région 5 : élevage 40, champs 13 et 45)",
     "particularites": ["friche", "nourriture", "bois"],
-    "retouches": {"30": ["bois", "bois"], "21": ["friche", null], "23": ["pre", "nourriture"], "32": ["friche", null], "9": ["friche", null], "45": ["pre", "nourriture"], "13": ["pre", "nourriture"]}
+    "retouches": {"30": ["bois", "bois"], "21": ["friche", null], "23": ["pre", "nourriture"], "32": ["argile", "argile"], "9": ["friche", null], "45": ["pre", "nourriture"], "13": ["pre", "nourriture"], "4": ["friche", null]}
    },
    "4": {
     "missions": [4],

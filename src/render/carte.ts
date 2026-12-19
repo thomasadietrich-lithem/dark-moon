@@ -255,7 +255,45 @@ export class AnimatedMap {
         }
       }
     }
+    this.eauBase = eau;
+    this.glaceBase = glace;
+    this.appliquerEau(eau, glace, __PONTS__);
+    if (this.variationVoulue) await this.chargerEau(this.variationVoulue);
     g.clearRect(0, 0, MW, MH);
+    g.drawImage(bruit, 0, 0, 320, 180);
+    const nd = g.getImageData(0, 0, 320, 180).data;
+    for (let i = 0; i < 320 * 180; i++) this.snowNoise[i] = nd[i * 4] / 255;
+    g.drawImage(tex, 0, 0);
+    const sky = g.getImageData(4, 4, 1, 1).data;
+    this.ciel = `rgb(${sky[0]},${sky[1]},${sky[2]})`;
+    this.tex = tex;
+    // départ (Thomas, 2026-12-16 : « commencer la partie sur la cellule vierge au-dessus, afin d'avoir les briques,
+    // la forêt et le champ à côté ») : la citadelle sur la friche proche du centre de départ qui touche une argilière,
+    // un bois et un pré ; on voit la citadelle et ces trois voisines.
+    this.placerCitadelle(this.departImpose);
+    this.fog = new Fog(regions, bruit, tex);
+    // C244 : pluie et ronds au sol seulement sur les zones découvertes (la mer et les bords restent mouillés)
+    this.meteo.visible = (x, y) => {
+      if (x < 0 || y < 0 || x >= MW || y >= MH) return false;
+      const r = this.regionAt(x, y);
+      return r === null || !this.hidden.has(r);
+    };
+    this.fx = new FogFx(this.fog.ids, this.fog.noise);
+    this.reinitialiser();
+    this.ready = true;
+  }
+
+  /**
+   * Eau, glace et ponts (fil CARTE, Thomas 2026-12-19 : le lac 4 d'Avalune III devient une friche traversée par le
+   * ruisseau, avec un pont) : masque de l'eau, liaisons par la terre, reflets. Recalculés quand la variation change.
+   */
+  private eauBase?: HTMLImageElement;
+  private glaceBase?: HTMLImageElement;
+  private ponts: [number, number][] = __PONTS__;
+  private appliquerEau(eau: HTMLImageElement, glace: HTMLImageElement, ponts: [number, number][]): void {
+    this.ponts = ponts;
+    const c = canvas(MW, MH);
+    const g = c.getContext("2d", { willReadFrequently: true })!;
     g.drawImage(glace, 0, 0);
     const gd = g.getImageData(0, 0, MW, MH).data;
     g.clearRect(0, 0, MW, MH);
@@ -285,7 +323,7 @@ export class AnimatedMap {
     };
     // au moins une vraie frontière (plus qu'un coin) hors de l'eau
     for (const [k, n] of terre) if (n >= 14) relier(Math.floor(k / 256) - 1, (k % 256) - 1);
-    for (const [px, py] of __PONTS__) {
+    for (const [px, py] of ponts) {
       const ids = new Set<number>();
       for (let dy = -14; dy <= 14; dy++) {
         for (let dx = -14; dx <= 14; dx++) {
@@ -295,6 +333,7 @@ export class AnimatedMap {
       }
       for (const a of ids) for (const b of ids) if (a < b && this.neighbors[a].has(b)) relier(a, b);
     }
+    this.sparkles = [];
     for (let tries = 0; tries < 60000 && this.sparkles.length < 600; tries++) {
       const x = this.rng.int(0, MW - 1);
       const y = this.rng.int(0, MH - 1);
@@ -302,28 +341,17 @@ export class AnimatedMap {
         this.sparkles.push({ x, y, phase: this.rng.next() * 6.28, speed: 0.8 + this.rng.next() * 1.6, len: 2 + this.rng.int(0, 4), ice: gd[(y * MW + x) * 4] / 255 });
       }
     }
-    g.clearRect(0, 0, MW, MH);
-    g.drawImage(bruit, 0, 0, 320, 180);
-    const nd = g.getImageData(0, 0, 320, 180).data;
-    for (let i = 0; i < 320 * 180; i++) this.snowNoise[i] = nd[i * 4] / 255;
-    g.drawImage(tex, 0, 0);
-    const sky = g.getImageData(4, 4, 1, 1).data;
-    this.ciel = `rgb(${sky[0]},${sky[1]},${sky[2]})`;
-    this.tex = tex;
-    // départ (Thomas, 2026-12-16 : « commencer la partie sur la cellule vierge au-dessus, afin d'avoir les briques,
-    // la forêt et le champ à côté ») : la citadelle sur la friche proche du centre de départ qui touche une argilière,
-    // un bois et un pré ; on voit la citadelle et ces trois voisines.
-    this.placerCitadelle(this.departImpose);
-    this.fog = new Fog(regions, bruit, tex);
-    // C244 : pluie et ronds au sol seulement sur les zones découvertes (la mer et les bords restent mouillés)
-    this.meteo.visible = (x, y) => {
-      if (x < 0 || y < 0 || x >= MW || y >= MH) return false;
-      const r = this.regionAt(x, y);
-      return r === null || !this.hidden.has(r);
-    };
-    this.fx = new FogFx(this.fog.ids, this.fog.noise);
-    this.reinitialiser();
-    this.ready = true;
+    this.grille = null;
+    this.partEau = null;
+    this.routesGrille = null;
+  }
+  private async chargerEau(cle: string): Promise<void> {
+    if (!this.eauBase || !this.glaceBase) return;
+    const v = cle ? activerVariation(cle) : null;
+    if (!v?.eau) { if (this.ponts !== __PONTS__) this.appliquerEau(this.eauBase, this.glaceBase, __PONTS__); return; }
+    const [eau, glace] = await Promise.all([load(v.eau), load(v.glace ?? __GLACE__)]);
+    if (this.variationVoulue !== cle) return;
+    this.appliquerEau(eau, glace, v.ponts ?? __PONTS__);
   }
 
   /** Région sous un point de la carte (null hors de l'île). */
@@ -503,6 +531,7 @@ export class AnimatedMap {
     this.canopeeLu = null;
     this.routesGrille = null;
     if (this.solsBase.size) void this.chargerSols(this.variationVoulue);
+    void this.chargerEau(this.variationVoulue);
   }
   private async chargerSols(cle: string): Promise<void> {
     const v = cle ? activerVariation(cle) : null;
@@ -548,7 +577,7 @@ export class AnimatedMap {
     if (this.grille) return this.grille;
     const S = 4, GW = Math.ceil(MW / S), GH = Math.ceil(MH / S);
     const rid = new Int32Array(GW * GH), sec = new Uint8Array(GW * GH), pt = new Uint8Array(GW * GH);
-    const pont = (x: number, y: number) => __PONTS__.some(([px, py]) => (px - x) ** 2 + (py - y) ** 2 < 15 * 15);
+    const pont = (x: number, y: number) => this.ponts.some(([px, py]) => (px - x) ** 2 + (py - y) ** 2 < 15 * 15);
     for (let gy = 0; gy < GH; gy++) {
       for (let gx = 0; gx < GW; gx++) {
         const x = Math.min(MW - 1, gx * S + 2), y = Math.min(MH - 1, gy * S + 2);

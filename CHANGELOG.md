@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.218 (2026-12-19)
+- Carte de la mission 3 (Avalune III) : le lac 4 devient une friche traversée par le ruisseau, avec un pont, et la 32 devient une argilière (demandes de Thomas). Les squelettes ont un chemin plus direct. Chaque variation peut désormais avoir son eau, sa glace et ses ponts (carte_v15.py, build, carte.ts).
+
 ## 0.0.217 — 19 décembre 2026
 - Escouades : elles vont à l'endroit touché sur la case (aussi pour bouger sur leur propre case) et partent de là où elles sont, sans repasser par le centre (C296).
 - Au repos, les soldats restent autour de leur place et bougent à peine (C295).
