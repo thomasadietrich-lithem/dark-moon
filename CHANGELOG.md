@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.173 — 2026-12-19
+
+- Premières maisons beaucoup moins chères (Thomas, 13 h 15) : Maisons II = 10 or + 5 bois au lieu de 25 or + 15 bois. Niveaux III à V inchangés.
+
 ## 0.0.172 (2026-12-19)
 - Escouades : la première à l'âge II, la deuxième à l'âge IV, la troisième à l'âge V. À l'âge I, la pastille reste visible avec un cadenas « Âge II » (C253).
 - La mission 3 et les suivantes commencent à l'âge II.
