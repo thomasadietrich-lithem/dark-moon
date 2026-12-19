@@ -100,7 +100,14 @@ export function chargerObjectifs(sc: Scenario): void {
     const resV = mo?.type === "explore_ressource" ? { but: 1, mesure: (e: EtatObjectif) => (e.ressourceVue?.((m as { ressource?: string }).ressource ?? "") ? 1 : 0) } : undefined;
     const poste = mo?.type === "escouade_postee" ? { but: 1, mesure: (e: EtatObjectif) => Math.min(1, e.escouadesPostees ?? 0) } : undefined;
     const rech = mo?.type === "recherche" && mo.id ? { but: mo.niveau ?? 1, mesure: (e: EtatObjectif) => e.niveauRecherche?.(mo.id!) ?? 0 } : undefined;
-    const stk = mo?.type === "stock" && (m as { ressource?: string }).ressource ? { but: (m as { but?: number }).but ?? 1, mesure: (e: EtatObjectif) => Math.floor(e.stock?.((m as { ressource?: string }).ressource!) ?? 0) } : undefined;
+    // s02 rév. 39 (Thomas, 2026-12-19 15 h 43) : un stock atteint une fois reste acquis, jamais revérifié
+    let atteint = false;
+    const butS = (m as { but?: number }).but ?? 1;
+    const stk = mo?.type === "stock" && (m as { ressource?: string }).ressource ? { but: butS, mesure: (e: EtatObjectif) => {
+      const v = Math.floor(e.stock?.((m as { ressource?: string }).ressource!) ?? 0);
+      if (v >= butS) atteint = true;
+      return atteint ? butS : v;
+    } } : undefined;
     OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? { but: 1, mesure: () => 0 }) });
   }
   // s02 rév. 20 (Thomas, 2026-12-19 10 h 34) : { type: "batiment", id, niveau } = atteindre ce niveau (construction finie)

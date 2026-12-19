@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.188 — 2026-12-19
+- C265 : pendant le chantier d'un stockage, la jauge montre la pastille du Stockage (l'entrepôt à poulie) et non plus la ressource.
+- Mission 2 rév. 39 : « Remplir le grenier : 50 de nourriture » sans date ni défaite ; « Rentrer 30 de nourriture avant l'hiver » retiré. Un objectif de stock atteint une fois reste acquis.
+
 ## 0.0.187 — 2026-12-19
 - Mission 2 rév. 38 : l'objectif « Régler l'affaire du grain » devient « Rentrer 25 de bois pour chauffer l'hiver » (picto bois) ; « Avant le premier hiver » arrive à date fixe, au mois 5 de la mission.
 

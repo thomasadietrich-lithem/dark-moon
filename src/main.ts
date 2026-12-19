@@ -218,8 +218,9 @@ function pictoChantier(id: number): string {
   if (c.type === "escouade") return "epees";
   if (c.batiment === MAISONS.id) return MAISONS.picto;
   if (c.batiment === CITADELLE.id) return CITADELLE.picto;
-  // C207 (Thomas, 2026-12-19 10 h 47) : plus la caisse vide pendant le chantier d'une réserve, mais la ressource qu'elle abrite
-  if (c.batiment?.startsWith("depot_")) return PICTO_STOCK[c.batiment.slice(6) as Stock] ?? "nourriture";
+  // C265 (Thomas, 2026-12-19 15 h 43, rappel de C207) : chantier d'un stockage = le picto du Stockage (pastille de la roue),
+  // pas la ressource ; avant, « caisse » tombait sur la caisse vide dessinée, faute d'image en style verre
+  if (c.batiment?.startsWith("depot_")) return "caisse";
   return map.fiches[id].ressource ?? "maison";
 }
 

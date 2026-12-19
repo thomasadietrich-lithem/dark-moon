@@ -65,7 +65,8 @@ export function dessinerJauge(g: CanvasRenderingContext2D, c: Chantier, kind: st
   g.beginPath();
   g.arc(hx, hy, 7, 0, Math.PI * 2);
   g.fill();
-  picto(g, kind, x, y, 11, 1);
+  // C265 (Thomas, 2026-12-19 15 h 43) : chantier de stockage = la pastille du Stockage (entrepôt à poulie), en couleur
+  picto(g, kind, x, y, 11, 1, kind === "caisse" ? "couleur" : undefined);
   // jamais de durée sous la jauge (Thomas, 2026-12-16)
   g.restore();
   // petite croix d'annulation : exploration, revendication, et aussi construction et escouade (Thomas, 2026-12-17)

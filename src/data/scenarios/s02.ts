@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 38,
+ "revision": 39,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -40,12 +40,16 @@ export const S02: Scenario = {
    "difficulte": 1
   },
   {
-   "id": "nourriture30",
-   "texte": "Rentrer 30 de nourriture avant l'hiver",
+   "id": "grenier50",
+   "texte": "Remplir le grenier : 50 de nourriture",
    "categorie": "eco",
-   "difficulte": 1,
-   "echec": "L'objectif échoue au premier jour de l'hiver s'il n'est pas atteint (Thomas, 2026-12-18 23 h 39). Par défaut, un objectif échoué fait perdre la partie.",
-   "echoue_si": "hiver"
+   "difficulte": 2,
+   "mesure": {
+    "type": "stock",
+    "ressource": "nourriture",
+    "but": 50
+   },
+   "note": "Validé dès que 50 de nourriture sont atteints, une fois ; jamais revérifié. Pas d'échéance, pas de défaite. Thomas, 2026-12-19 15 h 43 : « Rentrer de la nourriture, point, et Inch'Allah pour l'hiver » : plus de défaite liée à une date ou à un seuil de nourriture."
   },
   {
    "id": "bois25",
@@ -58,23 +62,6 @@ export const S02: Scenario = {
     "but": 25
    },
    "note": "Remplace « Régler l'affaire du grain ». Sépare les deux objectifs de nourriture et prépare le chauffage (astuce de l'hiver, objectif 2). Contrôle §10 : aucune notion nouvelle. Thomas, 2026-12-19 15 h 42 : un événement ne doit pas être un objectif (il est de toute façon obligatoire)."
-  },
-  {
-   "id": "grenier50",
-   "texte": "Remplir le grenier : 50 de nourriture avant novembre",
-   "categorie": "eco",
-   "difficulte": 2,
-   "mesure": {
-    "type": "stock",
-    "ressource": "nourriture",
-    "but": 50
-   },
-   "echeance": {
-    "mois": 11,
-    "note": "Mois du calendrier : avant le 1er novembre. La frise montre le picto de quête à cette date."
-   },
-   "echec": "Le grenier n'est pas plein à l'entrée de l'hiver.",
-   "note": "Remplace « Passer l'hiver sans famine ». Placé avant l'Âge II pour ne jamais s'ouvrir après la date. Place : 30 + 25 (Réserve) = 55. Thomas, 2026-12-19 15 h 23 : préparer l'hiver (stocker avant une date) plutôt que récompenser d'y avoir survécu ; picto de quête sur la frise."
   },
   {
    "id": "age2",
@@ -105,9 +92,9 @@ export const S02: Scenario = {
  "evenements_cles": [
   {
    "id": "voyageurs",
-   "objectif": "nourriture30",
+   "objectif": "grenier50",
    "moment": "debut",
-   "delai_jours": 20
+   "delai_jours": 15
   },
   {
    "id": "premierhiver",
@@ -127,7 +114,7 @@ export const S02: Scenario = {
    "id": "rats",
    "objectif": "grenier50",
    "moment": "debut",
-   "delai_jours": 30,
+   "delai_jours": 45,
    "note": "Les rats menacent le stock avant l'hiver."
   },
   {
@@ -451,9 +438,6 @@ export const S02: Scenario = {
   "_fin": [
    "res_bri"
   ],
-  "nourriture30": [
-   "res_nou"
-  ],
   "grenier50": [
    "res_nou"
   ],
@@ -543,7 +527,7 @@ export const S02: Scenario = {
    "el": "hiver",
    "depart": "grise",
    "allume": {
-    "objectif": "nourriture30",
+    "objectif": "grenier50",
     "moment": "debut",
     "ou_saison": "hiver"
    },
@@ -562,7 +546,7 @@ export const S02: Scenario = {
    "el": "pleine_lune",
    "depart": "cache",
    "allume": {
-    "objectif": "grenier50",
+    "objectif": "bois25",
     "moment": "debut"
    },
    "cibles": [],
@@ -727,7 +711,7 @@ export const S02: Scenario = {
    "note": "Thomas, 2026-12-19 11 h 24 : texte de l'alerte bleue des gens dehors en mission 2 (pas de Peur visible)."
   }
  },
- "note_ordre": "Thomas, 15 h 23 : grenier50 (avant novembre) remplace hiver_sans_famine, placé avant age2.",
+ "note_ordre": "Thomas, 15 h 43 : nourriture30 retiré (doublon), grenier50 sans date ni défaite, puis bois25. Thomas, 2026-12-19 15 h 43 : « Rentrer de la nourriture, point, et Inch'Allah pour l'hiver » : plus de défaite liée à une date ou à un seuil de nourriture.",
  "note_fin": "VALIDÉ par Thomas le 2026-12-19 à 12 h 22 (règle « fin de mission en accroche », STANDARD_ECRITURE.md).",
  "fin_texte": "Sous le grenier rebâti, les maçons ont levé une dalle marquée du sceau d'Aymeric. Dessous, il y avait des os, et des traces de pas qui en sortent vers la lande.",
  "fin_gravure": "g_fin_m2",
