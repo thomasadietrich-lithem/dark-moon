@@ -1,0 +1,42 @@
+{
+ "ete": "brasero_ete.png",
+ "automne": "brasero_automne.png",
+ "hiver": "brasero_hiver.png",
+ "printemps": "brasero_printemps.png",
+ "taille_px": [
+  60,
+  60
+ ],
+ "px_par_px_sol_2560": 1.5,
+ "ancrage_px": [
+  30.0,
+  30.0
+ ],
+ "note": "Poser l'image pour que ancrage_px tombe sur l'emplacement (px sol 2560) de defense_emplacements.json.",
+ "flamme": {
+  "images": [
+   "flamme_00.png",
+   "flamme_01.png",
+   "flamme_02.png",
+   "flamme_03.png",
+   "flamme_04.png",
+   "flamme_05.png",
+   "flamme_06.png",
+   "flamme_07.png",
+   "flamme_08.png",
+   "flamme_09.png",
+   "flamme_10.png",
+   "flamme_11.png"
+  ],
+  "duree_ms": 90,
+  "note": "Même cadrage et même ancrage que brasero_*.png : se superpose tel quel."
+ },
+ "lumiere": {
+  "ancrage_px": [
+   30.0,
+   26.4
+  ],
+  "rayon_px_sol": 13.0,
+  "sorte": "brasero"
+ }
+}

@@ -1079,4 +1079,13 @@ export const EN: Record<string, string> = {
   "Touchez la citadelle pour lever un impôt : de l'or tout de suite, une fois par mois. Les nobles et la Peur montent à chaque fois.": "Tap the citadel to raise a tax: gold at once, once a month. The nobles and Fear rise each time.",
   "Nouveau : la pierre": "New: stone",
   "Une Carrière sur la montagne donne de la /s, lentement. Il en faut pour l'Âge IV et les enceintes.": "A Quarry on the mountain gives /s, slowly. You need it for Age IV and the walls.",
+  "Brasero": "Brazier",
+  "Brasero : les cases possédées se défendent mieux.": "Brazier: your lands defend themselves better.",
+  "Tour de guet : les cases se défendent mieux, et l'on voit venir l'ennemi à deux cases au lieu d'une.": "Watchtower: your lands defend themselves better, and you see the enemy coming two lands away instead of one.",
+  "Allumer deux braseros avant la lune de sang": "Light two braziers before the blood moon",
+  "Chaque mois a sa pleine lune. Parfois elle se lève rouge, et de plus en plus souvent au fil des ans : cette nuit-là, la Peur monte et un malheur frappe la citadelle.": "Every month has its full moon. Sometimes it rises red, and more often as the years go by: that night, Fear rises and misfortune strikes the citadel.",
+  "Pourquoi poster l'escouade ?": "Why post the squad?",
+  "Les squelettes corrompent les cases où ils s'arrêtent. Une escouade postée sur une case de ressource la garde : elle se bat dès qu'une bande y entre, et purifie la case si elle est déjà souillée.": "Skeletons corrupt the tiles where they stop. A squad posted on a resource tile guards it: it fights as soon as a band enters, and cleanses the tile if it is already tainted.",
+  "La case se défend mieux.": "This land defends itself better.",
+  "Préparer l'hiver : 40 de nourriture et 20 de bois": "Prepare for winter: 40 food and 20 wood",
 };

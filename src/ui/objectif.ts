@@ -20,7 +20,7 @@ explore2: ["boussole"], explore3: ["boussole"], reg6: ["drapeau"], reg8: ["drape
   // mission 3 (s03 rév. 6) : suivre les traces = la flèche ; escouade ; bande de squelettes
   traces: ["#fleche"], escouade: ["milice"], bande1: ["#crane"],
   // C257 (Thomas, 2026-12-19 15 h 12) : poster l'escouade = le symbole d'une case, sans coordonnée ; Palissade
-  poste: ["revendiquee"], palissade: ["palissade"],
+  poste: ["revendiquee"], palissade: ["palissade"], braseros: ["braseros"],
   // s02 rév. 37-38 : stocks avant l'hiver
   grenier50: ["nourriture", "bois"], bois25: ["bois"],
 };

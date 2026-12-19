@@ -62,9 +62,9 @@ export const LIGNES: Ligne[] = [
   // Militaire : troupes, armes, lumière, fortifications
   { id: "troupes", nom: "Troupes", picto: "epees", onglet: "militaire", groupe: "Escouades", pictos: ["milice", "soldats", "chevaliers"], noms: ["Milice", "Soldats", "Chevaliers"], ages: [1, 2, 3], effets: ["La Milice : escouades de 6 hommes à fourches.", "Les Soldats : 10 hommes, lances et boucliers.", "Les Chevaliers : 15 hommes, piques et écus."], matiere: "bois" },
   { id: "armes", nom: "Armes", picto: "fer", onglet: "militaire", groupe: "Escouades", parent: "troupes", pictos: ["armes1", "armes2", "armes3"], ages: [2, 3, 4], effets: ["Fers de lance : dégâts ×1,15.", "Épées : dégâts ×1,3.", "Acier trempé : dégâts ×1,5."], matiere: "fer" },
-  { id: "lumiere", nom: "Lumière", picto: "tour", onglet: "militaire", groupe: "Contre la nuit", pictos: ["torches", "braseros"], noms: ["Torches", "Braseros"], ages: [1, 3], effets: ["Torches : la corruption avance moins vite sur les cases possédées.", "Braseros : les pleines lunes font moins peur."], matiere: "bois" },
-  // palissade en bois puis rempart en pierre (Thomas, 2026-12-16)
-  { id: "remparts", nom: "Défenses", picto: "pierre", onglet: "militaire", groupe: "Contre la nuit", parent: "lumiere", pictos: ["palissade", "remparts"], noms: ["Palissade", "Rempart"], ages: [2, 4], effets: ["Palissade en bois : les cases possédées résistent mieux à la corruption.", "Rempart en pierre : la citadelle tient plus longtemps."], matiere: "pierre" },
+  // C271 (Thomas, 2026-12-19 16 h 10) : défenses = Brasero puis Tour de guet (plus de torches) ; palissade et rempart mis de côté
+  { id: "lumiere", nom: "Défenses", picto: "tour", onglet: "militaire", groupe: "Contre la nuit", pictos: ["braseros", "tour"], noms: ["Brasero", "Tour de guet"], ages: [1, 3], effets: ["Brasero : les cases possédées se défendent mieux.", "Tour de guet : les cases se défendent mieux, et l'on voit venir l'ennemi à deux cases au lieu d'une."], matiere: "bois" },
+  // palissade et rempart retirés (C271, Thomas 2026-12-19 16 h 10 : trop compliqués à montrer sur la carte pour l'instant)
 ];
 
 /** Ressource propre à chaque âge, payée pour passer à l'âge suivant (Thomas, 2026-12-16 soir). */

@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 13,
+ "revision": 15,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -76,17 +76,17 @@ export const S03: Scenario = {
    "note": "Remplace « Revendiquer 6 régions » (répétait la mission 1). Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3)."
   },
   {
-   "id": "palissade",
-   "texte": "Lever une Palissade avant la lune de sang",
+   "id": "braseros",
+   "texte": "Allumer deux braseros avant la lune de sang",
    "categorie": "mil",
    "difficulte": 2,
    "mesure": {
-    "type": "recherche",
-    "id": "remparts",
-    "niveau": 1,
-    "note": "Recherche Défenses, niveau Palissade (âge II) : les cases possédées résistent mieux."
+    "type": "construit",
+    "id": "brasero",
+    "but": 2,
+    "note": "Braseros posés sur des cases possédées (défense des cases ; dessin Brasero I du fil BÂTIMENTS)."
    },
-   "note": "Comble l'attente avant la lune de sang et prépare l'attaque de cette nuit-là. Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3)."
+   "note": "Thomas, 2026-12-19 16 h 10 : la palissade et le mur de pierre sont mis de côté ; on installe des braseros. Contrôle §10 : défense, même famille que la mission 3."
   }
  ],
  "objectif_final": "Passer la première lune de sang sans perdre de case",
@@ -392,13 +392,13 @@ export const S03: Scenario = {
     "modele": "explication_critique",
     "sur": "Nouveau",
     "titre": "La lune de sang",
-    "texte": "Chaque mois a sa pleine lune. Une fois l'an, elle se lève rouge : cette nuit-là, la Peur monte et un malheur frappe la citadelle.",
+    "texte": "Chaque mois a sa pleine lune. Parfois elle se lève rouge, et de plus en plus souvent au fil des ans : cette nuit-là, la Peur monte et un malheur frappe la citadelle.",
     "schema": "calendrier",
     "schema_note": "Le widget officiel du calendrier (canvas.frise), recopié tel quel et agrandi, avec ses pleines lunes et la lune de sang en rouge ; sous la lune rouge, en rouge italique : « lune de sang ↑ ».",
     "bouton": "Compris",
     "illustration": "g_lune",
     "maquette": "claude/maquettes_menus/lune_sang_m3/cal_v3.png",
-    "note": "Validée par Thomas le 2026-12-19 à 10 h 45 (variante C, puis « utilise plutôt le widget officiel de calendrier pour que le joueur soit pas dépaysé », gravure de la lune rouge). Même modèle que la fenêtre de l'influence (mission 2). Jeu en pause."
+    "note": "Validée par Thomas le 2026-12-19 à 10 h 45 (variante C, puis « utilise plutôt le widget officiel de calendrier pour que le joueur soit pas dépaysé », gravure de la lune rouge). Même modèle que la fenêtre de l'influence (mission 2). Jeu en pause. Texte corrigé : plusieurs lunes de sang par an (1, puis 2, puis 4 : SANG_PAR_AN). Thomas, 2026-12-19 16 h 11."
    }
   },
   {
@@ -412,6 +412,22 @@ export const S03: Scenario = {
    ],
    "astuces": [],
    "note": "La Peur s'allume avec la fiche « La lune de sang », qui l'explique (« cette nuit-là, la Peur monte ») : une seule fenêtre pour les deux notions liées, pas d'astuce de plus. Aucun effet de Peur avant ce moment (événements adaptés)."
+  },
+  {
+   "el": "garde_escouade",
+   "depart": "cache",
+   "allume": {
+    "objectif": "poste",
+    "moment": "debut"
+   },
+   "cibles": [],
+   "astuces": [
+    {
+     "titre": "Pourquoi poster l'escouade ?",
+     "texte": "Les squelettes corrompent les cases où ils s'arrêtent. Une escouade postée sur une case de ressource la garde : elle se bat dès qu'une bande y entre, et purifie la case si elle est déjà souillée."
+    }
+   ],
+   "note": "Thomas : « On ne comprend pas pourquoi il faut poster l'escouade sur une case de ressources, faut l'expliquer en notif. » Effets vérifiés dans src/core/combat.ts (combat à l'entrée d'une bande, purification par une escouade au repos). Thomas, 2026-12-19 16 h 11."
   }
  ],
  "recherches_bloquees": {

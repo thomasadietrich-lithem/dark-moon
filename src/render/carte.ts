@@ -6,6 +6,17 @@
  * Nuit de pleine lune : la carte s'assombrit, lumière d'argent, la lune paraît dans le ciel.
  * Affichage seulement : aucune règle de jeu ici. Le hasard passe par Rng (jamais Math.random).
  */
+import EMPLACEMENTS from "../../art/export/defense_emplacements.json";
+declare const __BRASERO__: { meta: { taille_px: [number, number]; px_par_px_sol_2560: number; ancrage_px: [number, number]; flamme: { duree_ms: number }; lumiere: { ancrage_px: [number, number]; rayon_px_sol: number } }; saisons: Record<string, string>; flamme: string[] };
+const BRASERO = __BRASERO__;
+const imgsBrasero = new Map<string, HTMLImageElement>();
+function chargeImg(cle: string, src: string): HTMLImageElement {
+  let im = imgsBrasero.get(cle);
+  if (!im) { im = new Image(); im.src = src; imgsBrasero.set(cle, im); }
+  return im;
+}
+const imgBrasero = (s: string): HTMLImageElement | undefined => BRASERO.saisons[s] ? chargeImg(s, BRASERO.saisons[s]) : undefined;
+const imgFlamme = (i: number): HTMLImageElement | undefined => { const n = BRASERO.flamme.length; return n ? chargeImg(`f${i % n}`, BRASERO.flamme[i % n]) : undefined; };
 import { dessinerEscouade } from "./escouades";
 import { barque, dessinerColonne, typeAllie } from "./troupes";
 import { dessinerBatiments, dessinerChantiers, dessinerLumieres } from "./batiments";
@@ -181,6 +192,8 @@ export class AnimatedMap {
   private selLayer = canvas(MW, MH);
   /** s0x regions_fermees (Thomas, 2026-12-19 16 h) : contrées hors de la mission, ni exploration ni revendication. */
   fermees = new Set<number>();
+  /** Cases qui portent un brasero (s03 rév. 14). */
+  braseros: number[] = [];
   private fermeesLayer = canvas(MW, MH);
   private fermeesVide = true;
   /** Cases en cours d'annexion, dont les bords n'ont pas de pointillés du brouillard. */
@@ -1684,6 +1697,30 @@ export class AnimatedMap {
     // pictos plus petits en vue d'ensemble, à leur taille pleine une fois zoomé
     const tz = Math.min(1, Math.max(0, (cam.zoom - 1) / 1.2));
     const sp = 8 + 6 * tz;
+    // braseros des cases (s03 rév. 14) : dessin Brasero I du fil BÂTIMENTS, à son emplacement fixe (px sol 2560 → ×0,5),
+    // la saison la plus forte, la flamme en boucle (12 images, 90 ms) et une lueur qui vacille, plus forte la nuit
+    if (this.braseros.length) {
+      const sais = (Object.entries(this.poids) as [Saison, number][]).sort((a, b) => b[1] - a[1])[0][0];
+      const im = imgBrasero(sais), fl = imgFlamme(Math.floor(t * 1000 / BRASERO.meta.flamme.duree_ms));
+      const k = 0.5 / BRASERO.meta.px_par_px_sol_2560; // px d'image → unités de carte
+      const [ax, ay] = BRASERO.meta.ancrage_px, [lx, ly] = BRASERO.meta.lumiere.ancrage_px;
+      for (const id of this.braseros) {
+        if (this.hidden.has(id)) continue;
+        const e = (EMPLACEMENTS as unknown as Record<string, [number, number]>)[String(id)];
+        const x = e ? e[0] * 0.5 : this.fiches[id].x, y = e ? e[1] * 0.5 : this.fiches[id].y;
+        const vac = 0.75 + 0.25 * Math.sin(t * 9 + id) * Math.sin(t * 5.3 + id * 2);
+        const gx = x + (lx - ax) * k, gy = y + (ly - ay) * k, R = BRASERO.meta.lumiere.rayon_px_sol * 0.5 * (1 + this.nuit * 0.6);
+        const rg = g.createRadialGradient(gx, gy, 0, gx, gy, R);
+        rg.addColorStop(0, `rgba(255,190,90,${(0.18 + 0.4 * this.nuit) * vac})`);
+        rg.addColorStop(1, "rgba(255,150,60,0)");
+        g.fillStyle = rg;
+        g.beginPath(); g.arc(gx, gy, R, 0, Math.PI * 2); g.fill();
+        const w = BRASERO.meta.taille_px[0] * k, h = BRASERO.meta.taille_px[1] * k;
+        if (im?.complete) g.drawImage(im, x - ax * k, y - ay * k, w, h);
+        else picto(g, "braseros", x, y, sp * 0.8 * px, 1, "couleur");
+        if (fl?.complete) g.drawImage(fl, x - ax * k, y - ay * k, w, h);
+      }
+    }
     if (this.options.pictos) {
       for (const f of this.fiches) {
         if (f.id === this.selected) continue;

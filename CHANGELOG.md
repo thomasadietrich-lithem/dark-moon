@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.196
+- Braseros (C271, s03 rév. 14-15) : un vrai bâtiment de défense, posé sur une case possédée à côté de son bâtiment (10 bois, 5 or, 6 jours), dessin Brasero I avec sa flamme et sa lueur. Débloqué par la recherche Brasero.
+- Arbre militaire : la ligne Défenses devient Brasero puis Tour de guet ; palissade et rempart retirés pour l'instant.
+- Mission 3 : objectif « Allumer deux braseros » à la place de la palissade, astuce « Pourquoi poster l'escouade ? », texte de la lune de sang corrigé.
+- Mission 2 (s02 rév. 46) : préparer l'hiver = 40 de nourriture et 20 de bois.
+
 ## 0.0.195
 - Fenêtre d'événement : sur la tuile choisie (encre sombre), « Gratuit » s'écrit en beige (C268).
 - Entretien de la Milice : 2 or et 4 nourriture par mois (C269).

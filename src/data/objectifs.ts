@@ -7,6 +7,8 @@ import type { Scenario } from "./scenarios/s01";
 export interface EtatObjectif {
   /** C263 : stock actuel d'une ressource (mesure { type: "stock", ressource, but }). */
   stock?: (r: string) => number;
+  /** s03 rév. 14 / s04 : nombre de bâtiments de ce type sur la carte (« brasero » = braseros des cases). */
+  construit?: (id: string) => number;
   /** s02 rév. 33 : une case de cette ressource est-elle explorée ? */
   ressourceVue?: (r: string) => boolean;
   /** s03 rév. 10 : escouades à l'arrêt sur une case revendiquée qui a une ressource. */
@@ -121,7 +123,8 @@ export function chargerObjectifs(sc: Scenario): void {
       if (v >= butS) atteint = true;
       return atteint ? butS : v;
     } } : undefined);
-    OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? { but: 1, mesure: () => 0 }) });
+    const cons = mo?.type === "construit" && mo.id ? { but: butS, mesure: (e: EtatObjectif) => e.construit?.(mo.id!) ?? 0 } : undefined;
+    OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? cons ?? { but: 1, mesure: () => 0 }) });
   }
   // s02 rév. 20 (Thomas, 2026-12-19 10 h 34) : { type: "batiment", id, niveau } = atteindre ce niveau (construction finie)
   const fm = sc.objectif_final_mesure;

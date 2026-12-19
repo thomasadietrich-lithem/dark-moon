@@ -216,6 +216,7 @@ function pictoChantier(id: number): string {
   if (c.type === "decouverte") return "boussole";
   if (c.type === "prise") return "drapeau";
   if (c.type === "escouade") return "epees";
+  if (c.type === "brasero") return "braseros";
   if (c.batiment === MAISONS.id) return MAISONS.picto;
   if (c.batiment === CITADELLE.id) return CITADELLE.picto;
   // C265 (Thomas, 2026-12-19 15 h 43, rappel de C207) : chantier d'un stockage = le picto du Stockage (pastille de la roue),
@@ -593,7 +594,27 @@ function choixPour(id: number): Choix[] {
   }
   const bat = f.ressource ? BATIMENT_RESSOURCE[f.ressource] : undefined;
   const c = bat ? construire(id, bat, jeu.batiments.get(id)?.niveau ?? 0) : null;
-  return c ? [c] : [];
+  const br = choixBrasero(id);
+  return [c, br].filter((x): x is Choix => !!x);
+}
+
+/** Prix et durée d'un brasero (proposés par le fil ÉVÉNEMENTS, s03 rév. 14 : 10 bois et 5 or). */
+const PRIX_BRASERO = { bois: 10, or: 5 };
+const DUREE_BRASERO = 6;
+
+/**
+ * C271 / s03 rév. 14 (Thomas, 2026-12-19 16 h 10) : la défense d'une case = un brasero, posé à côté de son bâtiment.
+ * Il se débloque avec la recherche Brasero (ligne Défenses de l'arbre militaire). Un seul par case.
+ */
+function choixBrasero(id: number): Choix | null {
+  if (jeu.braseros.includes(id) || id === map.citadelle) return null;
+  const acquis = jeu.infini || !arbre || niveauLigne(arbre.acquis, "lumiere") >= 1;
+  return {
+    picto: "braseros", style: "couleur", nom: tr("Brasero"), detail: tr("La case se défend mieux."),
+    duree: DUREE_BRASERO, prix: PRIX_BRASERO,
+    bloque: acquis ? undefined : tr("À débloquer dans l'arbre technologique"),
+    valider: () => jeu.lancer({ tuile: id, type: "brasero", debut: horloge.jour, duree: DUREE_BRASERO }, PRIX_BRASERO),
+  };
 }
 
 /**
@@ -1044,6 +1065,7 @@ function draw(): void {
     map.caisses = jeu.caisses;
     // dernière place de chaque escouade hors combat : la mêlée part de là (Thomas, 2026-12-17 : pas de saut au contact)
     for (const e of jeu.escouades) if (!(e.vers === undefined && jeu.bataille.combatSur(e.tuile)) && pos.get(e.id)) derniereA.set(e.id, [pos.get(e.id)!.x, pos.get(e.id)!.y]);
+    map.braseros = jeu.braseros;
     map.troupes = jeu.escouades
       .filter((e) => !(e.vers === undefined && jeu.bataille.combatSur(e.tuile)))
       .map((e) => {
@@ -2401,6 +2423,7 @@ function etatObjectifs(): EtatObjectif {
   const ct = tour ? caseElement(tour) : null;
   return {
     explorations: jeu.explorations,
+    construit: (id: string) => id === "brasero" ? jeu.braseros.length : [...jeu.batiments.values()].filter((b) => b.id === id).length,
     stock: (r: string) => (jeu.stocks as Record<string, number>)[r === "vivres" ? "nourriture" : r] ?? 0,
     // la région du scénario fait foi (ses x, y d'atelier ne tombent pas toujours dans la même case sur la carte 1280)
     ressourceVue: (r) => map.fiches.some((f) => f.ressource === r && !map.hidden.has(f.id)),

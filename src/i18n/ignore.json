@@ -518,5 +518,10 @@
  "NOUVELLE : au moins une case d'argile explorée (argilières 0, 15 et 25 sur Avalune II, carte repeinte le 2026-12-19 : 7 friche, 38 pré).",
  "NOUVEAU champ attend_evenement : l'objectif ne s'ouvre qu'une fois l'événement du cairn réglé. Thomas, 2026-12-19 16 h 06.",
  "La bande sort sur la région 10 que le joueur vient de fouiller (le cairn), donc sous ses yeux. Thomas, 2026-12-19 16 h 06.",
- "Le cairn dessiné sur la carte (dessin demandé au fil BÂTIMENTS & HABITANTS SUR LA CARTE). Pas de traces de pas : flèche et chevron seulement pour l'objectif. Thomas, 2026-12-19 16 h 06."
+ "Le cairn dessiné sur la carte (dessin demandé au fil BÂTIMENTS & HABITANTS SUR LA CARTE). Pas de traces de pas : flèche et chevron seulement pour l'objectif. Thomas, 2026-12-19 16 h 06.",
+ "NOUVELLE : au moins une case d'argile explorée (argilières 0 et 25 sur Avalune II après les retouches de Thomas du 2026-12-19 : 7 et 15 en friche, 38 en pré).",
+ "Braseros posés sur des cases possédées (défense des cases ; dessin Brasero I du fil BÂTIMENTS).",
+ "Validée par Thomas le 2026-12-19 à 10 h 45 (variante C, puis « utilise plutôt le widget officiel de calendrier pour que le joueur soit pas dépaysé », gravure de la lune rouge). Même modèle que la fenêtre de l'influence (mission 2). Jeu en pause. Texte corrigé : plusieurs lunes de sang par an (1, puis 2, puis 4 : SANG_PAR_AN). Thomas, 2026-12-19 16 h 11.",
+ "Thomas : « On ne comprend pas pourquoi il faut poster l'escouade sur une case de ressources, faut l'expliquer en notif. » Effets vérifiés dans src/core/combat.ts (combat à l'entrée d'une bande, purification par une escouade au repos). Thomas, 2026-12-19 16 h 11.",
+ "Validé dès que 50 de nourriture sont atteints, une fois ; jamais revérifié. Pas d'échéance, pas de défaite. Thomas, 2026-12-19 15 h 43 : « Rentrer de la nourriture, point, et Inch'Allah pour l'hiver » : plus de défaite liée à une date ou à un seuil de nourriture. Thomas, 15 h 55 : 50 trop excessif → 35 (l'id reste grenier50). Thomas, 15 h 56 : finalement 40 (« la quête permet quand même de ramasser 10 »). Fusionné avec bois25. Thomas, 2026-12-19 15 h 57 : « Fusionne l'étape 2 et 3 en une seule étape ». Bois 25 → 20 (Thomas, 2026-12-19 16 h 13 : « trop stretch sinon »)."
 ]
