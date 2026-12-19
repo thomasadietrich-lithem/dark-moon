@@ -111,7 +111,7 @@ test("chantiers : découverte en 15 jours, revendiquer en 5 jours, construction 
   j.subir("luneDeSang");
   assert.ok(j.peur > p0, "la peur monte avec les événements");
   // chantiers raccourcis (fiche rythme, 2026-12-18)
-  assert.deepEqual([1, 2, 3, 4, 5].map(dureeNiveau), [10, 20, 30, 45, 60]);
+  assert.deepEqual([1, 2, 3, 4, 5].map(dureeNiveau), [10, 12, 20, 30, 40]);
   const or0 = j.stocks.or;
   assert.ok(!j.peutPayer({ or: or0 + 1 }));
   j.prevoir(5, "bois");

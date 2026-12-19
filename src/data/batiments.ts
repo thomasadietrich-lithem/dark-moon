@@ -18,7 +18,9 @@ export const DUREE_DECOUVERTE = 15;
 export const DUREE_PRISE = 5;
 // niveau I plus rapide (Thomas, 2026-12-17) : 10 jours ; ensuite N mois
 // chantiers raccourcis (fiche rythme, Thomas 2026-12-18 : « essaye d'implémenter ce que tu as proposé ») : 10, 20, 30, 45, 60 jours
-export const DUREES_NIVEAU = [10, 10, 20, 30, 45, 60];
+// niveau II et suivants encore plus courts (Thomas, 2026-12-19 : « construction de bâtiments niveau 2 semble vraiment long ») :
+// 12, 20, 30, 40 jours au lieu de 20, 30, 45, 60
+export const DUREES_NIVEAU = [10, 10, 12, 20, 30, 40];
 export const dureeNiveau = (n: number): number => DUREES_NIVEAU[Math.max(1, Math.min(5, n))];
 /** Explorer coûte de l'or ; une seule exploration à la fois (Thomas, 2026-12-16). */
 // essayé en nourriture (vivres des éclaireurs, 2026-12-18) : mesuré, ça affame le début de partie (âge II au mois 22 au
