@@ -120,7 +120,7 @@ const CSS = `
 .evt .expl .tube .emb svg{width:20px;height:20px}
 .evt .expl .nom{font-size:14px}
 .evt .compact{width:780px;grid-template-columns:120px 1fr;column-gap:14px;padding:22px 26px 20px 18px}
-.evt .compact .side img,.evt .compact .side canvas.grav{width:150px;height:150px;margin:-14px}
+.evt .compact .side img,.evt .compact .side canvas.grav{width:170px;height:170px;margin:-16px}
 .evt .compact .side .lunegr{width:60px;height:60px}
 `;
 
@@ -383,9 +383,16 @@ export class FenetreEvenement {
     // sans gravure : pas de colonne vide ; petit écran : la gravure reste, en colonne étroite (Thomas, 2026-12-17 21 h 59)
     const img = !!L.querySelector(".side img, .side canvas.grav");
     L.classList.toggle("etroit", !img);
-    L.classList.toggle("compact", img && (W < 760 || H < 470));
+    // illustration en grand (250 px, maquette validée ; Thomas, 2026-12-19 15 h 37) tant que la fiche tient sans trop rapetisser ;
+    // sinon colonne étroite (téléphone)
     L.style.zoom = "1";
-    const bw = L.offsetWidth, bh = L.offsetHeight;
+    L.classList.remove("compact");
+    let bw = L.offsetWidth, bh = L.offsetHeight;
+    if (img && Math.min(1, W / bw, H / bh) < 0.72) {
+      L.classList.add("compact");
+      bw = L.offsetWidth;
+      bh = L.offsetHeight;
+    }
     L.style.zoom = String(Math.max(0.4, Math.min(1, W / bw, H / bh)));
   }
 

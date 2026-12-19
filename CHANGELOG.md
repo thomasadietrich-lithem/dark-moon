@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.186 — 2026-12-19
+- Illustration des fiches d'événement en grand (250 px, maquette validée) dès que la fiche tient à l'écran ; colonne étroite seulement sur petit écran.
+- 8 illustrations sur mesure : arrivée, voyageurs, solstice, cairn, guetteur, tribunal du temple, remparts vides, disparus.
+
 ## 0.0.185 — 2026-12-19
 - Nouvelles illustrations en papier découpé (fondu « 8 ») pour toutes les fiches d'événement, les lunes de sang, les événements d'influence et les missions de la carte de campagne. Les gravures sont remplacées par les images de la bibliothèque (correspondance : art/gravures/correspondance.json).
 - Apparition en goutte d'encre (goutte.js du fil illustrations) dans la fenêtre d'événement, la fiche de mission de la campagne et l'écran de victoire. Sans animation si l'appareil demande moins de mouvements.
