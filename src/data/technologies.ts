@@ -52,7 +52,7 @@ export const LIGNES: Ligne[] = [
   // Thomas, 2026-12-19 16 h 35 : « à partir de l'âge 3, créer un artisan supplémentaire pour avoir 2 chantiers en même
   // temps ». Habitat, stockage et enceintes restent hors de l'arbre (16 h 42 : « ce sont les mêmes bâtiments, multipliés,
   // il n'y a pas de logique technologique ») : ils attendent seulement leur âge.
-  { id: "artisans", nom: "Artisans", picto: "population", onglet: "societe", groupe: "Chantiers", noms: ["Deuxième artisan"], ages: [3], effets: ["Deux chantiers en même temps à la citadelle."] },
+  { id: "artisans", nom: "Artisans", picto: "artisan", onglet: "societe", groupe: "Chantiers", noms: ["Deuxième artisan"], ages: [3], effets: ["Deux chantiers en même temps à la citadelle."] },
   // Économie : nourriture
   { id: "champs", nom: "Champs de blé", picto: "t_champs", onglet: "economie", groupe: "Nourriture", ages: [1, 3, 5], effets: ["Champs I sur les prés.", "Champs II.", "Champs III."] },
   { id: "moulin", nom: "Moulin", picto: "t_moulin", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 4], effets: ["+1 nourriture par mois et par champ.", "+2 nourriture par mois et par champ."] },

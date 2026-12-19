@@ -14,7 +14,12 @@ import { NOM_STOCK, PICTO_STOCK, STOCKS, type Prix, type Stock } from "../data/b
 import { ACQUIS_DEPART, AGE_NOM, CASES_AGE, RECHERCHE_RAPIDE, DEBLOQUE_AGE, LIGNES, ONGLETS, ONGLET_NOM, TECHNOS, niveauLigne, type Ligne, type Onglet, type Techno } from "../data/technologies";
 
 const ROMAIN = ["", "I", "II", "III", "IV", "V"];
-const nomT = (t: Techno): string => (t.ligne === "age" ? tr(AGE_NOM[t.niveau]) : `${tr(LIGNES.find((l) => l.id === t.ligne)!.nom)} ${ROMAIN[t.niveau]}`);
+// une ligne d'un seul niveau qui porte son propre nom (Deuxième artisan) le garde, sans chiffre romain
+const nomT = (t: Techno): string => {
+  if (t.ligne === "age") return tr(AGE_NOM[t.niveau]);
+  const l = LIGNES.find((x) => x.id === t.ligne)!;
+  return l.ages.length === 1 && l.noms ? tr(l.noms[0]) : `${tr(l.nom)} ${ROMAIN[t.niveau]}`;
+};
 
 function icone(p: string, d: number, style?: string, alpha = 1): HTMLCanvasElement {
   const c = document.createElement("canvas");
