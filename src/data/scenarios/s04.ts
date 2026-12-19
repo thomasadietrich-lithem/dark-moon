@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 2,
+ "revision": 3,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -301,7 +301,7 @@ export const S04: Scenario = {
       "or": 10
      },
      {
-      "a": -2
+      "a": -4
      }
     ],
     [
@@ -310,7 +310,7 @@ export const S04: Scenario = {
       "bri": 5
      },
      {
-      "a": -1
+      "a": -3
      }
     ],
     [
@@ -320,7 +320,8 @@ export const S04: Scenario = {
       "a": 1
      }
     ]
-   ]
+   ],
+   "note": " Baisses renforcées (−4/−3 au lieu de −2/−1, ×3,5 ≈ −14/−10 %) : second essai 0.0.200, influence 49/44/39 au début du conseil, les anciennes baisses ne ramenaient pas les Aristocrates sous 40."
   },
   {
    "id": "soldes",
@@ -339,7 +340,7 @@ export const S04: Scenario = {
       "or": 8
      },
      {
-      "m": -2
+      "m": -3
      }
     ],
     [
@@ -348,7 +349,7 @@ export const S04: Scenario = {
       "nou": 8
      },
      {
-      "m": -1
+      "m": -2
      }
     ],
     [
@@ -359,7 +360,8 @@ export const S04: Scenario = {
       "p": 1
      }
     ]
-   ]
+   ],
+   "note": " Baisses renforcées (−4/−3 au lieu de −2/−1, ×3,5 ≈ −14/−10 %) : second essai 0.0.200, influence 49/44/39 au début du conseil, les anciennes baisses ne ramenaient pas les Aristocrates sous 40."
   },
   {
    "id": "autel",
@@ -378,7 +380,7 @@ export const S04: Scenario = {
       "pie": 4
      },
      {
-      "c": -2
+      "c": -3
      }
     ],
     [
@@ -387,7 +389,7 @@ export const S04: Scenario = {
       "bois": 6
      },
      {
-      "c": -1
+      "c": -2
      }
     ],
     [
@@ -397,7 +399,8 @@ export const S04: Scenario = {
       "c": 1
      }
     ]
-   ]
+   ],
+   "note": " Baisses renforcées (−4/−3 au lieu de −2/−1, ×3,5 ≈ −14/−10 %) : second essai 0.0.200, influence 49/44/39 au début du conseil, les anciennes baisses ne ramenaient pas les Aristocrates sous 40."
   }
  ],
  "attaques": [

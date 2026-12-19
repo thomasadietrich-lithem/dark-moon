@@ -779,7 +779,13 @@ function jeuTap(mx: number, my: number): void {
 /** Fin des chantiers : découverte, prise d'une case, bâtiment construit. */
 function finirChantiers(): void {
   // recherches : elles prennent du temps (Thomas, 2026-12-17)
-  if (arbre?.avancer(horloge.jour)) { toast(tr("Recherche achevée.")); son.jouer("recherche_acquise"); }
+  const rFinie = arbre?.avancer(horloge.jour);
+  if (rFinie) {
+    // C277 (Thomas, 2026-12-19 16 h 35) : une recherche achevée s'annonce dans les notifications, pas en pop-up
+    son.jouer("recherche_acquise");
+    const tf = TECHNOS.find((t) => t.id === rFinie);
+    astuces.ajouterNotions([{ titre: "Recherche achevée", texte: tr("Recherche achevée : {r}.").replace("{r}", tf ? tr(tf.nom) : rFinie), cibles: [] }]);
+  }
   bandeau?.majRecherche(arbre?.progres(horloge.jour) ?? null);
   // tribut des terres : la carte dit au jeu combien de cases sont à vous, et combien portent un bâtiment
   let nPos = 0;

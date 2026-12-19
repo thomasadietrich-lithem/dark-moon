@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.201
+- Mission 4 rév. 3 : les bonnes options des audiences font davantage baisser l'influence.
+- Une recherche achevée s'annonce dans les notifications (cloche), avec son nom, au lieu d'un message pop-up (C277).
+
 ## 0.0.200
 - Crédits : Dark Heart est de cinameng (CC0).
 - Roue de construction : pictos en couleur partout (C274) ; un picto sans version couleur garde le verre.

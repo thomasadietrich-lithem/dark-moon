@@ -1094,4 +1094,6 @@ export const EN: Record<string, string> = {
   "Envoyez l'éclaireur depuis la citadelle.": "Send the scout from the citadel.",
   "Ramener les trois factions sous 40 %": "Bring all three factions below 40%",
   "Préparer l'hiver : 40 de nourriture et 15 de bois": "Prepare for winter: 40 food and 15 wood",
+  "Recherche achevée": "Research complete",
+  "Recherche achevée : {r}.": "Research complete: {r}.",
 };
