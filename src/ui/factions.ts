@@ -257,3 +257,16 @@ export class WidgetFactions {
     }
   }
 }
+
+/**
+ * Schéma des fenêtres d'explication (C191, Thomas, 2026-12-18 23 h 45) : le mot « Influence » au-dessus de trois fioles,
+ * chacune à la couleur de sa faction et à son niveau actuel, paliers 50 / 70 / 90 en pointillés, emblème au fond du liquide.
+ */
+export function fiolesInfluence(niveaux: Record<Faction, number>): string {
+  const fiole = (f: Faction) => {
+    const h = Math.max(0, Math.min(100, niveaux[f] ?? 0));
+    const paliers = [50, 70, 90].map((v) => `<span class="pal" style="bottom:${v}%"></span>`).join("");
+    return `<div class="fio"><div class="tube"><i style="height:${h}%;background:${COUL[f]}"></i>${paliers}<span class="emb">${EMBLEME[f]}</span></div><span class="nom">${tr(NOM[f])}</span></div>`;
+  };
+  return `<div class="schema"><div class="tit">${tr("Influence")}</div><div class="fios">${(["aristocrates", "miliciens", "clerge"] as Faction[]).map(fiole).join("")}</div></div>`;
+}

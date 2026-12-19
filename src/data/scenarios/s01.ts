@@ -11,6 +11,9 @@ export interface ElementCarte { el: string; x: number; y: number; l?: string; d?
 export type EtatDevoilement = "cache" | "grise" | "allume";
 export interface RegleDevoilement {
   el: string; depart: EtatDevoilement;
+  /** Fenêtre d'explication critique à l'allumage (C191). */
+  fenetre?: { modele?: string; sur?: string; titre: string; texte: string; schema?: string; bouton?: string; illustration?: string; maquette?: string; note?: string };
+  astuces_avant_fenetre?: { titre: string; texte: string }[];
   allume?: { objectif?: string; evenement?: string; moment?: string; ou_saison?: string } | null;
   cibles?: string[]; astuces?: { titre: string; texte: string }[]; note?: string;
   /** Allumée sans rien éclairer ni faire gigoter : seule l'astuce s'affiche (s01 rév. 26). */ sans_allumage?: boolean;
@@ -29,7 +32,7 @@ export interface Scenario {
   saisons?: { mode: string; debut_jour?: number; [k: string]: unknown };
   /** Dévoilement (claude/PRISE_EN_MAIN.md) : état de départ de chaque élément et ce qui l'allume. */
   devoilement?: RegleDevoilement[];
-  objectifs: { id: string; texte: string; categorie?: string; difficulte?: number; note_niveaux?: string }[]; objectif_final: string;
+  objectifs: { id: string; texte: string; categorie?: string; difficulte?: number; note_niveaux?: string; echoue_si?: string; echec?: string; risque_defaite?: boolean; [note: `note${string}`]: unknown }[]; objectif_final: string;
   /** Widgets animés par objectif (Thomas, 2026-12-17) ; « _fin » = objectif final. */
   widgets?: Record<string, string[]>;
   /** Événements clés : au mois N, ou au début / à la fin d'un objectif (« _fin » = objectif final), avec un délai. */
@@ -47,7 +50,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 36,
+ "revision": 37,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -239,7 +242,8 @@ export const S01: Scenario = {
     ]
    ],
    "usure": 0,
-   "note_gue": "Thibaut vous fait traverser : la case 17, sur l'autre rive, s'éclaire, mais pas la tour (Thomas, 2026-12-18 22 h 54 : sinon la partie se termine). Si la case 17 est déjà explorée, éclairer la case voisine de la tour encore cachée, jamais la tour."
+   "note_gue": "Thibaut vous fait traverser : la case 17, sur l'autre rive, s'éclaire, mais pas la tour (Thomas, 2026-12-18 22 h 54 : sinon la partie se termine). Si la case 17 est déjà explorée, éclairer la case voisine de la tour encore cachée, jamais la tour.",
+   "note_exploration_en_cours": "Si la case éclairée par le gain était en cours d'exploration, l'exploration est annulée et son coût remboursé (Thomas, 2026-12-19 9 h 59). Règle générale pour tout gain.explore."
   }
  ],
  "devoilement": [

@@ -3,14 +3,14 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 9,
+ "revision": 15,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
   "or": 40,
-  "bois": 10,
-  "nourriture": 20,
-  "note": "Bois réduit de 30 à 10 (Thomas, 2026-12-18 23 h 26 : rappeler au joueur de construire sa production). Or et nourriture provisoires (fil d'équilibrage)."
+  "bois": 20,
+  "nourriture": 25,
+  "note": "Bois 20 (Thomas, 2026-12-19 9 h 54 : « un tout petit peu de bois en plus »). Nourriture 25, or 40."
  },
  "titre": "Le premier hiver",
  "recit": "Le duc vous confie une seconde vallée, plus au sud, et un hiver pour la tenir. Le grenier y est vide depuis la fête des moissons. Gautier a déjà fait creuser trois tombes, par prudence.",
@@ -23,9 +23,9 @@ export const S02: Scenario = {
  ],
  "saisons": {
   "mode": "normal",
-  "debut": "mi-juillet",
-  "debut_jour": 196,
-  "note": "Avancé de mi-septembre à mi-juillet (Thomas, 2026-12-18 23 h 26 : trop tard pour faire un stock de nourriture avant l'hiver). Mois 1 = mi-juillet ; l'hiver tombe au mois 6 (mi-décembre)."
+  "debut": "début avril",
+  "debut_jour": 90,
+  "note": "Début avril (Thomas, 2026-12-19 9 h 54 : « dès le mois d'avril ou de mars »). Mois 1 = avril ; l'hiver tombe au mois 9 (décembre)."
  },
  "themes": [
   "clim",
@@ -39,15 +39,17 @@ export const S02: Scenario = {
    "difficulte": 1
   },
   {
+   "id": "nourriture30",
+   "texte": "Rentrer 30 de nourriture avant l'hiver",
+   "categorie": "eco",
+   "difficulte": 1,
+   "echec": "L'objectif échoue au premier jour de l'hiver s'il n'est pas atteint (Thomas, 2026-12-18 23 h 39). Par défaut, un objectif échoué fait perdre la partie.",
+   "echoue_si": "hiver"
+  },
+  {
    "id": "affaire_grain",
    "texte": "Régler l'affaire du grain",
    "categorie": "pol",
-   "difficulte": 1
-  },
-  {
-   "id": "vivres40",
-   "texte": "Rentrer 40 de nourriture avant l'hiver",
-   "categorie": "eco",
    "difficulte": 1
   },
   {
@@ -84,7 +86,7 @@ export const S02: Scenario = {
   },
   {
    "id": "solstice",
-   "mois": 6
+   "mois": 9
   },
   {
    "id": "briquetier",
@@ -225,9 +227,6 @@ export const S02: Scenario = {
    "citadelle",
    "res_nou"
   ],
-  "vivres40": [
-   "res_nou"
-  ],
   "hiver_sans_famine": [
    "res_nou",
    "res_bois",
@@ -248,6 +247,9 @@ export const S02: Scenario = {
   ],
   "affaire_grain": [
    "citadelle"
+  ],
+  "nourriture30": [
+   "res_nou"
   ]
  },
  "devoilement": [
@@ -280,7 +282,7 @@ export const S02: Scenario = {
    "cibles": [
     "factions"
    ],
-   "astuces": [
+   "astuces_avant_fenetre": [
     {
      "titre": "Nouveau : l'influence",
      "texte": "Trois voix pèsent sur la citadelle : une jauge qui monte est une mauvaise nouvelle."
@@ -297,7 +299,19 @@ export const S02: Scenario = {
      "titre": "Le Clergé",
      "texte": "Le prêtre Odon tient le temple. Une offrande le calme ; une charge confiée le rend plus fort."
     }
-   ]
+   ],
+   "astuces": [],
+   "fenetre": {
+    "modele": "explication_critique",
+    "sur": "Nouveau",
+    "titre": "Les trois voix de la citadelle",
+    "texte": "Chaque faction a sa jauge d'influence. Si l'une atteint le maximum, elle prend le pouvoir et la partie est perdue.",
+    "schema": "jauges_influence",
+    "bouton": "Compris",
+    "illustration": "g_influence",
+    "maquette": "claude/maquettes_menus/influence_m2/inf_v5.png",
+    "note": "Validée par Thomas le 2026-12-18 à 23 h 45. Elle remplace les 4 astuces de l'influence. Parchemin des événements, gravure en haut à gauche, titre et texte au centre ; à droite le mot « Influence » au-dessus des 3 fioles (couleurs du jeu, paliers 50/70/90 en pointillés, picto de la faction centré dans le liquide, nom dessous) ; un seul bouton. Jeu en pause."
+   }
   },
   {
    "el": "saisons",
@@ -320,7 +334,7 @@ export const S02: Scenario = {
    "el": "hiver",
    "depart": "grise",
    "allume": {
-    "objectif": "vivres40",
+    "objectif": "nourriture30",
     "moment": "debut",
     "ou_saison": "hiver"
    },

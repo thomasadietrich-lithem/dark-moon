@@ -930,4 +930,11 @@ export const EN: Record<string, string> = {
   "Passer à l'Âge II débloque de nouveaux bâtiments et une nouvelle ressource : les /b.": "Reaching Age II unlocks new buildings and a new resource: /b.",
   "Le froid brûle plus de bois et les champs dorment. Sans nourriture, la famine guette la citadelle.": "The cold burns more wood and the fields sleep. Without food, famine stalks the citadel.",
   "Élargissez la fenêtre : le jeu se joue en paysage.": "Widen the window: the game is played in landscape.",
+  "Rentrer 30 de nourriture avant l'hiver": "Gather 30 food before winter",
+  "L'hiver est arrivé sur des greniers vides. Vous n'aviez pas rentré assez de nourriture, et le duc vous a rappelé.": "Winter came to empty granaries. You had not brought in enough food, and the duke called you back.",
+  "Les trois voix de la citadelle": "The three voices of the citadel",
+  "Chaque faction a sa jauge d'influence. Si l'une atteint le maximum, elle prend le pouvoir et la partie est perdue.": "Each faction has its own influence gauge. If one reaches the top, it seizes power and the game is lost.",
+  "Compris": "Understood",
+  "Touchez l'écran pour jouer en paysage.": "Tap the screen to play in landscape.",
+  "Exploration annulée : son coût vous est rendu.": "Exploration cancelled: its cost is refunded.",
 };

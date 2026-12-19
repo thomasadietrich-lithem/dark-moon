@@ -1,5 +1,24 @@
 # Journal des versions
 
+## 0.0.131 — 2026-12-19
+
+- Événements : quand un gain « explore » éclaire une case en cours d'exploration (éclaireur ou chantier, même en file d'attente), l'exploration est annulée et son coût entier rendu (règle générale, Thomas 9 h 59).
+- Scénario 1 rév. 37 (fil ÉVÉNEMENTS).
+
+## 0.0.130 (2026-12-19)
+- Menu pause : « Recommencer » avant « Paramètres » (C192).
+- Téléphone et tablette : au premier toucher, le jeu passe en plein écran et se verrouille en paysage (C193). Le message reste seulement là où le système refuse (iPhone dans Safari).
+- Les pistes ajoutées ont la même largeur et la même terre battue que les routes de la carte (C194).
+- Météo d'été : aigrettes de pissenlit et feuilles vertes au vent ; feuilles d'automne et pétales de printemps plus nombreux (C195).
+- Mission 2 (s02 rév. 15) : départ début avril avec 20 bois ; « Passer l'hiver sans famine » se valide au premier jour du printemps (C196).
+
+## 0.0.129 (2026-12-18)
+- Mission 2 (s02 rév. 14) : quand l'influence s'allume, une fenêtre « Les trois voix de la citadelle » l'explique, avec les trois fioles des factions à leur niveau, les paliers en pointillés et un seul bouton « Compris » (C191). Le jeu reste en pause tant qu'elle est ouverte. Modèle réutilisable pour d'autres explications.
+
+## 0.0.128 (2026-12-18)
+- Les pistes vers la citadelle passent sous les arbres (masque des houppiers tiré du sol peint), avec de loin en loin une trouée où elles réapparaissent (C188). Correction d'un calcul de chemin qui pouvait tourner sans fin.
+- Mission 2 (s02 rév. 13) : 15 bois et 25 de nourriture au départ (C189). Nouvel objectif en 2e place, « Rentrer 30 de nourriture avant l'hiver » : s'il n'est pas atteint au premier jour de l'hiver, la mission est perdue (C190).
+
 ## 0.0.127 (2026-12-18)
 - Mission 2, s02 rév. 9 : l'objectif « Régler l'affaire du grain » se valide quand l'affaire est réglée (il restait bloqué). La mission commence mi-juillet (jour 196), l'hiver tombe au mois 6, et le bois de départ passe de 30 à 10.
 

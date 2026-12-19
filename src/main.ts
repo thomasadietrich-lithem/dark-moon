@@ -28,7 +28,7 @@ import { Paysage } from "./ui/paysage";
 import { Journal } from "./ui/journal";
 import { Menu, PREFS } from "./ui/menu";
 import { MenuCirculaire, type Choix } from "./ui/radial";
-import { WidgetFactions } from "./ui/factions";
+import { WidgetFactions, fiolesInfluence } from "./ui/factions";
 import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu } from "./core/jeu";
 import { etoilesFin } from "./core/jeu";
@@ -752,6 +752,9 @@ function draw(): void {
     // jours d'hiver vécus (objectif « Passer l'hiver sans famine », mission 2)
     // une famine en hiver remet le compte à zéro (Thomas, 2026-12-18 : l'objectif échoue dès la première famine)
     if (horloge.jour > dernierJour && saisonDu(horloge.jour) === "hiver") jeu.joursHiver = jeu.famine() ? 0 : (jeu.joursHiver ?? 0) + (horloge.jour - dernierJour);
+    // C196 : l'hiver fait 90 jours tout juste, le compte finissait à 89,x ; au premier jour du printemps, un hiver passé
+    // sans famine compte entier
+    else if (horloge.jour > dernierJour && saisonDu(dernierJour) === "hiver" && (jeu.joursHiver ?? 0) > 0 && !jeu.famine()) jeu.joursHiver = 90;
     dernierJour = horloge.jour;
     finirChantiers();
     if (map.ready && !centreAuDepart) {
@@ -980,6 +983,13 @@ function draw(): void {
       for (const r of dev.verifier({ objDebut: jeu.objDebut, objFin: jeu.objFin, evenementsFaits: jeu.evenementsFaits, saison: saisonDu(horloge.jour) })) {
         if (!r.sans_allumage) cibles.pousser(r.cibles ?? [], 10);
         astuces.ajouterNotions((r.astuces ?? []).map((a) => ({ ...a, cibles: r.sans_allumage ? [] : r.cibles ?? [] })));
+        // C191 : fenêtre d'explication critique (influence en mission 2), jeu en pause jusqu'à « Compris »
+        if (r.fenetre && evenement) {
+          const fe = r.fenetre;
+          horloge.bloquer("explication", true);
+          const schema = fe.schema === "jauges_influence" ? fiolesInfluence(jeu.influence) : "";
+          evenement.explication({ sur: fe.sur, titre: tr(fe.titre), texte: tr(fe.texte), bouton: fe.bouton ? tr(fe.bouton) : undefined, illustration: fe.illustration }, schema, () => horloge.bloquer("explication", false));
+        }
         reglerLunes();
       }
       dev.appliquer(dt);
@@ -1077,6 +1087,20 @@ function draw(): void {
 /** Éclaireur (C137) : la plus proche case de ce type ; déjà visible → refus et on la montre ; sinon il part la repérer. */
 const DUREE_ECLAIREUR = 6;
 const PRIX_ECLAIREUR = { or: 3 };
+/**
+ * Un événement (gain « explore ») éclaire une case. Si une exploration y était lancée (éclaireur ou chantier
+ * d'exploration, même en file d'attente), on l'annule et on rend son coût entier (Thomas, 2026-12-19 9 h 59,
+ * règle générale pour tout gain « explore »).
+ */
+function revelerParGain(id: number): void {
+  const c = jeu.chantiers.find((x) => x.tuile === id && x.type === "decouverte");
+  if (c) {
+    jeu.annuler(c, horloge.jour);
+    toast(tr("Exploration annulée : son coût vous est rendu."));
+  }
+  map.setHidden(id, false);
+}
+
 function envoyerEclaireur(k: string): void {
   const cit = map.fiches[map.citadelle];
   const enRoute = new Set(jeu.chantiers.filter((c) => c.type === "decouverte").map((c) => c.tuile));
@@ -1373,7 +1397,10 @@ function combats(): void {
   const cause0 = jeu.citadellePv <= 0 ? "citadelle" : jeu.peur >= 100 ? "peur" : jeu.stocks.population < 1 ? "population" : faction ? "faction" : null;
   // prise en main : seulement les défaites de la mission (mission 1 : aucune ; mission 2 : famine totale)
   const DEF: Record<string, string> = { citadelle: "citadelle", peur: "peur", population: "famine_totale", faction: "faction" };
-  const cause = cause0 && (!SC.defaites || SC.defaites.includes(DEF[cause0])) ? cause0 : null;
+  // C190 (Thomas, 2026-12-18 23 h 39) : un objectif « echoue_si: hiver » encore en cours au premier jour de l'hiver = défaite
+  const oEnCours = SC.objectifs.find((o) => o.id === OBJECTIFS[jeu.objectif]?.id);
+  const rate = oEnCours?.echoue_si === "hiver" && dev.etat("hiver") !== "cache" && saisonDu(horloge.jour) === "hiver" ? "hiver" : null;
+  const cause = rate ?? (cause0 && (!SC.defaites || SC.defaites.includes(DEF[cause0])) ? cause0 : null);
   if (!finDePartie && cause) {
     finDePartie = true;
     if (cause === "peur") {
@@ -1505,7 +1532,7 @@ function appliquerOption(e: Evenement, i: number): void {
           id = map.voisins(base).find((j) => map.hidden.has(j) && j !== tourId) ?? map.voisins(v).find((j) => map.hidden.has(j) && j !== tourId) ?? null;
         }
         if (id !== null) {
-          map.setHidden(id, false);
+          revelerParGain(id);
           jeu.explorations++;
           son.jouer("case_exploree");
           cam.focus(map.fiches[id].x, map.fiches[id].y, 2.5);
@@ -1515,7 +1542,7 @@ function appliquerOption(e: Evenement, i: number): void {
       if (g === "explore" && v === "lieu_final" && SC.lieu_final) {
         const id = map.regionAt(SC.lieu_final.x * 0.8, SC.lieu_final.y * 0.8);
         if (id !== null && id >= 0 && map.hidden.has(id)) {
-          map.setHidden(id, false);
+          revelerParGain(id);
           jeu.explorations++;
           son.jouer("case_exploree");
           cam.focus(map.fiches[id].x, map.fiches[id].y, 2.5);
@@ -2504,6 +2531,7 @@ requestAnimationFrame(draw);
 
 /** Accès pour les navigateurs automatisés (socle §4). */
 (window as unknown as { darkmoon: object }).darkmoon = {
+  revelerParGain: (id: number) => revelerParGain(id),
   son: () => son,
   game: () => game,
   reset: (seed: number) => {

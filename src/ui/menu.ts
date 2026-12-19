@@ -395,7 +395,7 @@ export class Menu {
     this.horloge.bloquer("pause", false);
   }
 
-  ouvrirDefaite(cause: "citadelle" | "peur" | "population" | "temps" | "faction", jour: number, victoire = false, etoiles = 0): void {
+  ouvrirDefaite(cause: "citadelle" | "peur" | "population" | "temps" | "faction" | "hiver", jour: number, victoire = false, etoiles = 0): void {
     this.horloge.bloquer("defaite", true);
     this.fin = { cause, jour, victoire, etoiles, ...(victoire ? this.victoireOpts : {}) };
     this.victoireOpts = {};
@@ -512,8 +512,8 @@ ${t("Sons et musiques : bientôt.")}</div>${retourBas}</div>`;
       const r = this.actions.resume();
       return `<div class="pz panel"><h2 class="titreor">${t("PAUSE")}</h2><div class="date">${esc(r.date)}</div>
 ${mis(I.lune, "Reprendre", "", "reprendre", "prim", false)}
-${mis(I.roue, "Paramètres", "", "prm")}
 ${mis(I.refaire, "Recommencer", "", "recommencer", "", false)}
+${mis(I.roue, "Paramètres", "", "prm")}
 ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
     }
     if (e === "prm" || e === "conf") {
@@ -558,6 +558,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
       population: "Le dernier habitant est mort. La citadelle n'est plus qu'une ruine vide.",
       faction: "Une faction a pris tout le pouvoir. Elle vous a chassé de la citadelle.",
       temps: "Trois années ont passé sans que vous atteigniez la tour de Malbuisson. Le duc vous a rappelé.",
+      hiver: "L'hiver est arrivé sur des greniers vides. Vous n'aviez pas rentré assez de nourriture, et le duc vous a rappelé.",
     };
     const cause = f.victoire ? f.texte ?? "Vous avez atteint la tour de Malbuisson. Ce qu'Aymeric y a laissé vous attend dans la mission suivante." : CAUSES[f.cause];
     let et = "";
