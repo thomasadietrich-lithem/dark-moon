@@ -21,6 +21,12 @@
     "particularites": ["friche", "nourriture", "bois"],
     "retouches": {"30": ["bois", "bois"], "21": ["friche", null], "23": ["pre", "nourriture"], "32": ["friche", null], "9": ["friche", null], "45": ["pre", "nourriture"], "13": ["pre", "nourriture"]}
    },
+   "4": {
+    "missions": [4],
+    "ressources": "+ pierre (Âge III), sans fer : départ au nord-est (région 37, montagne 23, argilière 0, pré 41)",
+    "particularites": ["pierre", "argile", "friche"],
+    "retouches": {"30": ["bois", "bois"]}
+   },
    "0": {
     "missions": [],
     "ressources": "carte complète : pierre et fer (missions 4 et 5, partie libre)",

@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.214 (2026-12-19)
+- Carte de la mission 4 : Avalune IV (validée par Thomas). C'est la carte complète avec la pierre, mais sans fer : la 30 devient un bois. Départ en 37, pierre en 23, argile en 0. Pictos de la Campagne : Pierre, Argile, Friches.
+
 ## 0.0.213 — 19 décembre 2026
 - Mission 5 rév. 3 : départ au jour 528, entre deux pleines lunes (plus de lune de sang au premier jour).
 
