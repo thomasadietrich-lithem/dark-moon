@@ -159,7 +159,7 @@ export class AnimatedMap {
    * sans connexion physique (pas rivière / lac) ») : une frontière commune qui n'est pas toute en eau, ou un pont.
    */
   private relies: Set<number>[] = [];
-  private meteo = new Meteo(new Rng(7));
+  readonly meteo = new Meteo(new Rng(7));
   /** Jeu en pause : la météo se fige. */
   pause = false;
   /** Peinture de la citadelle dont les feux sont éteints (plus de bois une nuit de pleine lune). */

@@ -4,6 +4,9 @@
  * publique, le ruban d'outils de l'atelier.
  * Format paysage, canevas plafonné à une densité de 2 (leçon de Cave Roller, socle §6).
  */
+import { surOuverture } from "./ui/panneaux";
+import { jourMeteo, meteoDu } from "./core/meteo";
+import { ECART_LUNE } from "./data/meteo";
 import { TELEPHONE } from "./data/interface";
 import { modeTelephone, zonesSures } from "./ui/ecran";
 import { installerHabillage } from "./ui/habillage";
@@ -19,7 +22,7 @@ import { setLang } from "./i18n/i18n";
 import { AnimatedMap } from "./render/carte";
 import { Camera } from "./ui/camera";
 import { Atelier } from "./ui/atelier";
-import { Horloge, VITESSES, poids, nuitDeLune, estLuneDeSang, moisDu, MOIS, REGLAGES, saisonDu } from "./core/calendrier";
+import { Horloge, VITESSES, poids, nuitDeLune, ecartPleineLune, estLuneDeSang, moisDu, MOIS, REGLAGES, saisonDu } from "./core/calendrier";
 import { Ambiance } from "./render/nuit";
 import { Bandeau } from "./ui/bandeau";
 import { ArbreTechno, dureeRecherche } from "./ui/arbre";
@@ -99,8 +102,13 @@ window.addEventListener("click", (e) => {
   const b = (e.target as HTMLElement | null)?.closest?.("button");
   if (!b) return;
   const fermer = b.classList.contains("x") || b.classList.contains("dos") || b.dataset.a === "retour" || b.textContent?.trim() === "×";
-  son.jouer(fermer ? "ui_fermer" : "ui_clic", 0.7);
+  if (fermer) { son.jouer("ui_fermer", 0.7); return; }
+  // le clic attend la fin du toucher : si un grand panneau s'ouvre, c'est « ouvrir » qui sonne à sa place
+  panneauOuvert = false;
+  setTimeout(() => son.jouer(panneauOuvert ? "ui_ouvrir" : "ui_clic", 0.7), 0);
 }, true);
+let panneauOuvert = false;
+surOuverture(() => { panneauOuvert = true; });
 let sonEtat = { chantiers: 0, famine: false, palier: 0, influence: "", alerte: "" };
 let radial: MenuCirculaire | null = null;
 let factions: WidgetFactions | null = null;
@@ -818,6 +826,18 @@ function draw(): void {
     // C196 : l'hiver fait 90 jours tout juste, le compte finissait à 89,x ; au premier jour du printemps, un hiver passé
     // sans famine compte entier
     else if (horloge.jour > dernierJour && saisonDu(dernierJour) === "hiver" && (jeu.joursHiver ?? 0) > 0 && !jeu.hiverRate && !jeu.famine()) jeu.joursHiver = 90;
+    // météo dynamique (fil MÉTÉO, 2026-12-19) : un tirage par jour entier ; aucun épisode en mission 1 (été figé)
+    // ni à moins de 3 jours d'une pleine lune
+    for (let d = Math.floor(dernierJour) + 1; d <= Math.floor(horloge.jour) && d - dernierJour < 400; d++) {
+      jourMeteo(jeu.meteo, d, !REGLAGES.eteFige && ecartPleineLune(d) > ECART_LUNE);
+    }
+    {
+      const ty = REGLAGES.eteFige ? "clair" : meteoDu(jeu.meteo, horloge.jour);
+      // la nuit de pleine lune (et de lune de sang), la météo s'efface (validé par Thomas)
+      const k = 1 - nuitDeLune(horloge.jour);
+      map.meteo.cibles = { pluie: ty === "legere" || ty === "forte" ? k : 0, forte: ty === "forte" ? k : 0, brume: ty === "brume" ? k : 0 };
+      map.meteo.djour = Math.max(0, horloge.jour - dernierJour);
+    }
     dernierJour = horloge.jour;
     finirChantiers();
     if (map.ready && !centreAuDepart) {

@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.158 (2026-12-19)
+- Météo dynamique (validée par Thomas) : épisodes de pluie légère, forte pluie et brouillard tirés jour par jour selon la saison et sauvegardés ; en hiver la pluie tombe en neige serrée ; transitions de 2 s mini ; rien en mission 1 ni pendant les nuits de pleine lune ; « brouillard » dans les Paramètres.
+- Sons : « ouvrir » à l'ouverture d'un grand panneau (menu, économie, influence, arbre, journal) au lieu du clic.
+- Musique : plus de silence entre deux morceaux, enchaînement en fondu de 3 s.
+
 ## 0.0.157 (2026-12-19)
 - Fins de mission en accroche : champ fin_texte par scénario sur l'écran de victoire (s01 rév. 40, s02 rév. 29, nouveau récit de la mission 2).
 

@@ -619,7 +619,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
         const eco = PREFS.lire("econome", false);
         const grand = PREFS.lire("texte", 1) > 1;
         c = `<h3>${t("Affichage")}</h3>
-<div class="ligne"><div class="nom">${t("Météo")}<small>${t("pluie, neige, brume")}</small></div>${choix("meteo", [["1", "Oui", this.map.options.meteo], ["0", "Non", !this.map.options.meteo]])}</div>
+<div class="ligne"><div class="nom">${t("Météo")}<small>${t("pluie, neige, brouillard")}</small></div>${choix("meteo", [["1", "Oui", this.map.options.meteo], ["0", "Non", !this.map.options.meteo]])}</div>
 <div class="ligne"><div class="nom">${t("Qualité visuelle")}</div>${choix("econome", [["0", "Maximale", !eco], ["1", "Économique", eco]])}</div>
 <div class="ligne"><div class="nom">${t("Taille du texte")}</div>${choix("texte", [["1", "Normale", !grand], ["1.15", "Grande", grand]])}</div>`;
       } else

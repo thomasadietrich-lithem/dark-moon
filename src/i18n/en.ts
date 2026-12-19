@@ -980,4 +980,5 @@ export const EN: Record<string, string> = {
   "Le duc vous envoie au dernier nom de la liste d'Aymeric, une vallée plus au sud, avec un hiver pour la tenir. Le grenier y est vide depuis la fête des moissons, et Gautier a déjà fait creuser trois tombes.": "The duke sends you to the last name on Aymeric's list, a valley further south, with one winter to hold it. The granary has been empty since the harvest feast, and Gautier has already had three graves dug.",
   "Sous le grenier rebâti, les maçons ont levé une dalle marquée du sceau d'Aymeric. Dessous, il y avait des os, et des traces de pas qui en sortent vers la lande.": "Beneath the rebuilt granary, the masons lifted a slab bearing Aymeric's seal. Underneath lay bones, and footprints leading out towards the moor.",
   "Mission accomplie.": "Mission complete.",
+  "pluie, neige, brouillard": "rain, snow, fog",
 };

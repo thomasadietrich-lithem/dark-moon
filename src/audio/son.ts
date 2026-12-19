@@ -52,7 +52,7 @@ export class Son {
   private combat = false;
   private marche = false;
   private tension = false;
-  // musique par moments : un morceau, un silence de 60 à 180 s, le suivant
+  // musique : les morceaux s'enchaînent en fondu de 3 s (le silence de 60 à 180 s est en suspens, 2026-12-19)
   private morceau: { nom: string; src: AudioBufferSourceNode; g: GainNode; debut: number; offset: number; fondu: number; tensionDepuis: number } | null = null;
   private suspendu: { nom: string; pos: number } | null = null;
   // premier morceau dès que les sons sont chargés, sur le menu principal (Thomas, 2026-12-18 : sans à-coup au lancement)
@@ -250,6 +250,15 @@ export class Son {
         }
       } else {
         m.tensionDepuis = t;
+        // fil SONS (Thomas, 2026-12-19 13 h 08) : plus de silence entre deux morceaux ; à 3 s de la fin, le morceau
+        // s'efface et le suivant entre en fondu
+        const reste = (m.src.buffer?.duration ?? 0) - (m.offset + (t - m.debut));
+        if (reste < 3) {
+          m.g.gain.setTargetAtTime(0, t, 0.9);
+          this.morceau = null;
+          this.prochainMorceau = t;
+          return;
+        }
         m.g.gain.setTargetAtTime(1, t, m.fondu);
       }
       return;
@@ -265,7 +274,7 @@ export class Son {
     const nom = MUSIQUES[this.indexMorceau % MUSIQUES.length];
     if (!this.tampons.has(nom)) return;
     this.indexMorceau++;
-    this.lancerMorceau(nom, 0, 1, t);
+    this.lancerMorceau(nom, 0, 1, t);   // constante 1 s : entrée en fondu d'environ 3 s
   }
 
   private lancerMorceau(nom: string, offset: number, fondu: number, t: number): void {
@@ -284,7 +293,7 @@ export class Son {
     src.onended = () => {
       if (this.morceau === m) {
         this.morceau = null;
-        this.prochainMorceau = (this.ac?.currentTime ?? 0) + entre(60, 180);
+        this.prochainMorceau = this.ac?.currentTime ?? 0;
       }
     };
   }
