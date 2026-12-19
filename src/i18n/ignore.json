@@ -612,5 +612,7 @@
  ".arb button.nd[data-id=\"lumiere\"]",
  "début juin, an 2",
  "Thomas, 2026-12-19 16 h 00 : mission 4 écrite avec toutes les règles (structure, récit, jeu), départ au nord-est. Thomas, 17 h 53 : « on sait pas où elle est » → flèche + chevron sur la région 6, région 6 visible dès le départ.",
- "An 2 : la paix de l'an 1 est finie (bandes aux pleines lunes, main.ts l. 1496), et l'an 2 a deux lunes de sang (SANG_PAR_AN). La seconde est la Lune Noire, objectif final. À vérifier par l'essai : le jour des deux lunes de sang, et qu'aucune pleine lune ne tombe au départ. Essai 0.0.212 : au jour 510 la partie s'ouvrait pendant une lune de sang (pleine lune au jour 514). Jour 528 = mi-cycle, entre les pleines lunes 514 et 543,5, toujours en juin."
+ "An 2 : la paix de l'an 1 est finie (bandes aux pleines lunes, main.ts l. 1496), et l'an 2 a deux lunes de sang (SANG_PAR_AN). La seconde est la Lune Noire, objectif final. À vérifier par l'essai : le jour des deux lunes de sang, et qu'aucune pleine lune ne tombe au départ. Essai 0.0.212 : au jour 510 la partie s'ouvrait pendant une lune de sang (pleine lune au jour 514). Jour 528 = mi-cycle, entre les pleines lunes 514 et 543,5, toujours en juin.",
+ "La goule : épreuve du milieu, une fois l'Âge IV atteint.",
+ "La Lune Noire (objectif final) : deux mois pour se préparer après le dernier objectif."
 ]

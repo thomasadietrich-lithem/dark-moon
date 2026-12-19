@@ -1029,8 +1029,16 @@ function draw(): void {
       const ld = jeu.mode === "campagne" ? SC.lune_sang_date : undefined;
       if (!ld) SANG_DATE.force = null;
       else {
-        const f = (ld.moment === "debut" ? jeu.objDebut : jeu.objFin)[ld.objectif];
-        SANG_DATE.force = f === undefined ? [] : [pleineLuneDes(f + ld.delai_mois * 30)];
+        // s05 rév. 4 : une liste (une date par rang) ; s03 garde un objet seul
+        const liste = (Array.isArray(ld) ? ld : [ld]).slice().sort((a, b) => (a.rang ?? 1) - (b.rang ?? 1));
+        const jours: number[] = [];
+        for (const e of liste) {
+          const f = (e.moment === "debut" ? jeu.objDebut : jeu.objFin)[e.objectif];
+          if (f === undefined) break; // le rang suivant attend le précédent
+          const d = pleineLuneDes(f + e.delai_mois * 30), avant = jours[jours.length - 1];
+          jours.push(avant !== undefined && d <= avant ? pleineLuneDes(avant + 1) : d);
+        }
+        SANG_DATE.force = jours;
       }
     }
     map.sang = estLuneDeSang(horloge.jour);
@@ -1613,8 +1621,10 @@ function combats(): void {
     // C252 (Thomas, 2026-12-19 14 h 07) : comme pour les quêtes, la caméra zoome sur la bande qui sort, puis dézoome
     const fb = map.fiches[a.tuile];
     if (fb) {
+      // C294 (Thomas, 2026-12-19 17 h 59) : au dézoom, on revient où était la caméra, pas au centre de la carte
+      const avant = { x: cam.cx, y: cam.cy, z: cam.zoom };
       cam.focus(fb.x, fb.y, 2.5);
-      setTimeout(() => cam.reset(), 3500);
+      setTimeout(() => cam.focus(avant.x, avant.y, avant.z), 3500);
     }
   }
   // s03 rév. 17 (Thomas, 2026-12-19 17 h 48) : une bande se met en marche vers la citadelle → l'alerte saute toute seule, temps à ×1
@@ -3114,6 +3124,7 @@ requestAnimationFrame(draw);
 
 /** Accès pour les navigateurs automatisés (socle §4). */
 (window as unknown as { darkmoon: object }).darkmoon = {
+  bandes: () => jeu.bataille,
   revelerParGain: (id: number) => revelerParGain(id),
   son: () => son,
   game: () => game,
