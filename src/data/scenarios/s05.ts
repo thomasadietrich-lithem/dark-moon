@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 4,
+ "revision": 5,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -820,7 +820,7 @@ export const S05: Scenario = {
     "modele": "explication_critique",
     "sur": "Nouveau",
     "titre": "La Peur et le Chaos",
-    "texte": "Si la Peur atteint 100, c'est le Chaos : la citadelle prend feu et la partie est perdue. Pendant la nuit noire, chaque choix compte.",
+    "texte": "Si la Peur atteint 100, c'est le Chaos : la citadelle prend feu et la partie est perdue. Surveillez la jauge du crâne, en haut de l'écran. Avant la Lune Noire, nourrissez, logez et rassurez vos gens.",
     "schema": "peur",
     "schema_note": "Le widget officiel de la Peur, agrandi, la jauge pleine en rouge et la flamme du Chaos au bout.",
     "bouton": "Compris",
