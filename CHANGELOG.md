@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.211 (2026-12-19)
+- Carte de la mission 4 : Avalune IV (validée par Thomas). C'est la carte complète avec la pierre, mais sans fer : la 30 devient un bois. Départ en 37, pierre en 23, argile en 0. Pictos de la Campagne : Pierre, Argile, Friches.
+
 ## 0.0.210 — 19 décembre 2026
 - Barque plus petite ; sur un lac, l'escouade s'arrête vers le milieu de la case, à côté du poisson (C285).
 - Élevage au même prix que le Champ (C286).
