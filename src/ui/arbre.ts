@@ -11,7 +11,7 @@ import type { Horloge } from "../core/calendrier";
 import { tr } from "../i18n/i18n";
 import { picto, quandPicto } from "../render/pictos";
 import { NOM_STOCK, PICTO_STOCK, STOCKS, type Prix, type Stock } from "../data/batiments";
-import { ACQUIS_DEPART, AGE_NOM, CASES_AGE, DEBLOQUE_AGE, LIGNES, ONGLETS, ONGLET_NOM, TECHNOS, niveauLigne, type Ligne, type Onglet, type Techno } from "../data/technologies";
+import { ACQUIS_DEPART, AGE_NOM, CASES_AGE, RECHERCHE_RAPIDE, DEBLOQUE_AGE, LIGNES, ONGLETS, ONGLET_NOM, TECHNOS, niveauLigne, type Ligne, type Onglet, type Techno } from "../data/technologies";
 
 const ROMAIN = ["", "I", "II", "III", "IV", "V"];
 const nomT = (t: Techno): string => (t.ligne === "age" ? tr(AGE_NOM[t.niveau]) : `${tr(LIGNES.find((l) => l.id === t.ligne)!.nom)} ${ROMAIN[t.niveau]}`);
@@ -44,8 +44,8 @@ export interface LienArbre {
  * niveau I = 15 jours, II = 25, III = 40 ; passage d'âge = 30 jours × l'âge visé ÷ 2. Une seule recherche à la fois.
  */
 export function dureeRecherche(t: Techno): number {
-  if (t.ligne === "age") return 15 * t.niveau;
-  return [0, 15, 25, 40][Math.min(3, t.niveau)] ?? 40;
+  const d = t.ligne === "age" ? 15 * t.niveau : [0, 15, 25, 40][Math.min(3, t.niveau)] ?? 40;
+  return t.age <= RECHERCHE_RAPIDE.jusquAge ? Math.max(3, Math.round(d / RECHERCHE_RAPIDE.diviseur)) : d;
 }
 
 export class ArbreTechno {

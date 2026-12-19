@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.139 — 2026-12-19
+
+- Or légèrement réduit (Thomas, 9 h 23) : Maisons 3 or par niveau et par mois au lieu de 4 ; trouvailles d'exploration 4 à 10 or au lieu de 5 à 12. Impôt et tribut des terres inchangés.
+- Recherches de l'âge II (et passage à l'âge II) trois fois plus rapides (Thomas, 9 h 28) : passage à l'âge II 10 jours au lieu de 30, recherches de niveau I 5 jours au lieu de 15, de niveau II 8 jours au lieu de 25.
+
 ## 0.0.138 — 2026-12-19
 
 - Campagne : la tuile de la mission 2 dit « plus au sud », comme le récit (FR et EN) ; ancienne traduction « plus au nord » retirée.
