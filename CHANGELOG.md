@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.154 — 2026-12-19
+
+- Chantiers plus courts (Thomas, 10 h 59) : niveau II en 12 jours au lieu de 20, III en 20 au lieu de 30, IV en 30 au lieu de 45, V en 40 au lieu de 60. Le niveau I reste à 10 jours.
+
 ## 0.0.153 (2026-12-19)
 - Mission 2 (s02 rév. 28) : l'Âge II passe avant « Passer l'hiver sans famine ».
 - « Passer l'hiver sans famine » compte depuis le 1er jour de l'hiver, même si l'objectif n'est pas encore actif ; une famine le rate pour tout l'hiver.
