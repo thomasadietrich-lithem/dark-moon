@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.146 — 2026-12-19
+- C217 : menu Économie, vue d'ensemble : un graphe « Or et population » (deux courbes, chacune avec son échelle, pointillé = place des Maisons).
+
 ## 0.0.145 — 2026-12-19
 - C211 : régions 0 et 7 transformées en argilières (carte repeinte pour les 4 saisons, bâtiments de carrière refaits) ; la vallée compte 4 argilières (0, 7, 15, 38).
 - C212 : dans le Stockage, la Réserve de nourriture gigote bien à l'objectif 1 de la mission 2 (les pastilles du deuxième cercle n'avaient pas de nom de picto).

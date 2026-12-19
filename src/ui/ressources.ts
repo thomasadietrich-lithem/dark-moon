@@ -144,6 +144,9 @@ export class BarreRessources {
       .eco .carte.alerte{border-color:rgba(255,90,70,.7);background:rgba(255,90,70,.12)}
       .eco .gr{flex:1;min-height:180px;position:relative;overflow:hidden}
       .eco .gr canvas{position:absolute;left:0;top:0;cursor:crosshair}
+      .eco .duo{margin:0 0 10px;padding:8px 8px 4px;border:1px solid rgba(242,236,220,.14);border-radius:8px;background:rgba(0,0,0,.14)}
+      .eco .duo .leg{display:flex;gap:16px;align-items:center;font-size:13px;margin-bottom:4px}
+      .eco .duo .leg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
       .eco .gr .tip{position:absolute;display:none;width:156px;box-sizing:border-box;pointer-events:none;background:rgba(10,8,18,.95);border:1px solid rgba(255,214,120,.45);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 4px 12px rgba(0,0,0,.5)}
       .eco .gr .tip h5{margin:0 0 4px;font-weight:normal;font-size:13px;color:#ffd678;text-transform:capitalize}
       .eco .gr .tip div{display:flex;justify-content:space-between;gap:8px}
@@ -411,6 +414,20 @@ export class BarreRessources {
   }
 
   private ensemble(e: EtatEco): void {
+    // C217 (Thomas, 2026-12-19 11 h 17) : l'or et la population sur le même graphe, chacun avec son échelle
+    const duo = document.createElement("div");
+    duo.className = "duo";
+    const lg = document.createElement("div");
+    lg.className = "leg";
+    lg.innerHTML = `<b>${tr("Or et population")}</b><span><i style="background:#f2c14e"></i>${tr("Or")}</span><span><i style="background:#8fc7e8"></i>${tr("Population")}</span>`;
+    duo.appendChild(lg);
+    this.corps.appendChild(duo);
+    requestAnimationFrame(() => {
+      if (!duo.isConnected) return;
+      const or = [...e.historique.map((h) => h.or.stock), e.stocks.or];
+      const pop = [...e.historique.map((h) => h.population.stock), e.stocks.population];
+      duo.appendChild(this.grapheDuo(or, pop, Math.max(280, duo.clientWidth - 4), 130, e.moisActuel, e.logement));
+    });
     for (const s of STOCKS) {
       const ok = e.debloque.has(s);
       const rg = document.createElement("div");
@@ -482,6 +499,75 @@ export class BarreRessources {
       const ext: EnCours = { cap: e.capacite[s], prod: e.production[s], conso: e.consommation[s], stock: e.stocks[s] };
       gr.appendChild(this.graphe(e.historique.map((h) => h[s]), ok, Math.max(280, gr.clientWidth), Math.max(180, gr.clientHeight), true, e.moisActuel, ext));
     });
+  }
+
+  /** Deux courbes (or à gauche, population à droite), le dernier point = maintenant ; pointillé = place des Maisons. */
+  private grapheDuo(or: number[], pop: number[], W: number, H: number, moisActuel: number, logement?: number): HTMLCanvasElement {
+    const c = document.createElement("canvas");
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = W * dpr;
+    c.height = H * dpr;
+    c.style.width = `${W}px`;
+    c.style.height = `${H}px`;
+    const g = c.getContext("2d")!;
+    g.scale(dpr, dpr);
+    const ml = 34, mr = 34, mt = 10, mb = 20;
+    const n = Math.max(2, or.length);
+    const X = (i: number) => ml + ((W - ml - mr) * i) / (n - 1);
+    const echelle = (v: number[]) => {
+      const m = Math.max(10, ...v);
+      const pas = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find((p) => m / p <= 4) ?? 1000;
+      return Math.ceil(m / pas) * pas;
+    };
+    const mOr = echelle(or), mPop = echelle([...pop, logement ?? 0]);
+    const Y = (v: number, m: number) => mt + (H - mt - mb) * (1 - v / m);
+    g.font = "11px Georgia, serif";
+    g.textBaseline = "middle";
+    for (let k = 0; k <= 4; k++) {
+      const py = Math.round(mt + ((H - mt - mb) * k) / 4) + 0.5;
+      g.strokeStyle = k === 4 ? "rgba(242,236,220,.45)" : "rgba(242,236,220,.08)";
+      g.beginPath();
+      g.moveTo(ml, py);
+      g.lineTo(W - mr, py);
+      g.stroke();
+      g.fillStyle = "#f2c14e";
+      g.textAlign = "right";
+      g.fillText(String(Math.round((mOr * (4 - k)) / 4)), ml - 5, py);
+      g.fillStyle = "#8fc7e8";
+      g.textAlign = "left";
+      g.fillText(String(Math.round((mPop * (4 - k)) / 4)), W - mr + 5, py);
+    }
+    g.fillStyle = "rgba(242,236,220,.5)";
+    g.textAlign = "center";
+    g.textBaseline = "alphabetic";
+    for (let i = 0; i < or.length; i++) {
+      const mi = (((moisActuel - (or.length - 1 - i)) % 12) + 12) % 12;
+      if (or.length <= 8 || i % 2 === or.length % 2) g.fillText(i === or.length - 1 ? tr("auj.") : tr(MOIS_COURT[mi]), X(i), H - 5);
+    }
+    if (logement !== undefined) {
+      g.strokeStyle = "rgba(143,199,232,.45)";
+      g.setLineDash([4, 4]);
+      g.beginPath();
+      g.moveTo(ml, Y(logement, mPop));
+      g.lineTo(W - mr, Y(logement, mPop));
+      g.stroke();
+      g.setLineDash([]);
+    }
+    const courbe = (v: number[], m: number, coul: string) => {
+      g.strokeStyle = coul;
+      g.lineWidth = 2.2;
+      g.lineJoin = "round";
+      g.beginPath();
+      v.forEach((x, i) => (i ? g.lineTo(X(i), Y(x, m)) : g.moveTo(X(i), Y(x, m))));
+      g.stroke();
+      g.fillStyle = coul;
+      g.beginPath();
+      g.arc(X(v.length - 1), Y(v[v.length - 1], m), 3.5, 0, Math.PI * 2);
+      g.fill();
+    };
+    courbe(or, mOr, "#f2c14e");
+    courbe(pop, mPop, "#8fc7e8");
+    return c;
   }
 
   /**

@@ -950,4 +950,6 @@ export const EN: Record<string, string> = {
   "L'éclaireur fouille la brume à la longue-vue…": "The scout searches the mist with his spyglass…",
   "{n} sans logis": "{n} homeless",
   "Sans-abri": "Homeless",
+  "Or et population": "Gold and population",
+  "auj.": "now",
 };
