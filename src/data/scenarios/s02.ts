@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 27,
+ "revision": 28,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -54,16 +54,16 @@ export const S02: Scenario = {
    "difficulte": 1
   },
   {
-   "id": "hiver_sans_famine",
-   "texte": "Passer l'hiver sans famine",
-   "categorie": "eco",
-   "difficulte": 2
-  },
-  {
    "id": "age2",
    "texte": "Atteindre l'Âge II",
    "categorie": "sav",
    "difficulte": 1
+  },
+  {
+   "id": "hiver_sans_famine",
+   "texte": "Passer l'hiver sans famine",
+   "categorie": "eco",
+   "difficulte": 2
   },
   {
    "id": "briqueterie",
@@ -554,5 +554,6 @@ export const S02: Scenario = {
    "texte": "Des habitants dorment dehors, sans abri contre le froid et la pluie. Sans toit, ils ne paient pas l'impôt : bâtissez des Maisons.",
    "note": "Thomas, 2026-12-19 11 h 24 : texte de l'alerte bleue des gens dehors en mission 2 (pas de Peur visible)."
   }
- }
+ },
+ "note_ordre": "Thomas, 2026-12-19 11 h 40 : « pousser l'Âge II avant l'hiver » ; age2 passe avant hiver_sans_famine."
 };

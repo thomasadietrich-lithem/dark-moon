@@ -52,6 +52,8 @@ export class Jeu {
   objFin: Record<string, number> = {};
   /** Jours d'hiver passés depuis le début de la partie (objectif « Passer l'hiver sans famine »). */
   joursHiver = 0;
+  /** une famine a eu lieu cet hiver (objectif « Passer l'hiver sans famine » raté jusqu'à l'hiver suivant) */
+  hiverRate = false;
   /** Hasard propre à la partie (trouvailles d'exploration, départ variable) : état du générateur à graine, sauvegardé. */
   rngEtat = 20261218;
   /** Cases possédées hors citadelle, et celles qui portent un bâtiment : données par la carte avant chaque `avance`. */

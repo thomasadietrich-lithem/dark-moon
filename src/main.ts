@@ -800,10 +800,16 @@ function draw(): void {
     if (horloge.jour < dernierJour - 1) nouvellePartie();
     // jours d'hiver vécus (objectif « Passer l'hiver sans famine », mission 2)
     // une famine en hiver remet le compte à zéro (Thomas, 2026-12-18 : l'objectif échoue dès la première famine)
-    if (horloge.jour > dernierJour && saisonDu(horloge.jour) === "hiver") jeu.joursHiver = jeu.famine() ? 0 : (jeu.joursHiver ?? 0) + (horloge.jour - dernierJour);
+    // s02 rév. 28 : le compte tourne tout l'hiver, même si l'objectif n'est pas encore actif ; une famine le
+    // rate pour tout cet hiver (« aucune famine depuis le 1er jour de l'hiver »), on repart à zéro l'hiver suivant
+    if (horloge.jour > dernierJour && saisonDu(horloge.jour) === "hiver" && saisonDu(dernierJour) !== "hiver") { jeu.joursHiver = 0; jeu.hiverRate = false; }
+    if (horloge.jour > dernierJour && saisonDu(horloge.jour) === "hiver") {
+      if (jeu.famine()) jeu.hiverRate = true;
+      jeu.joursHiver = jeu.hiverRate ? 0 : (jeu.joursHiver ?? 0) + (horloge.jour - dernierJour);
+    }
     // C196 : l'hiver fait 90 jours tout juste, le compte finissait à 89,x ; au premier jour du printemps, un hiver passé
     // sans famine compte entier
-    else if (horloge.jour > dernierJour && saisonDu(dernierJour) === "hiver" && (jeu.joursHiver ?? 0) > 0 && !jeu.famine()) jeu.joursHiver = 90;
+    else if (horloge.jour > dernierJour && saisonDu(dernierJour) === "hiver" && (jeu.joursHiver ?? 0) > 0 && !jeu.hiverRate && !jeu.famine()) jeu.joursHiver = 90;
     dernierJour = horloge.jour;
     finirChantiers();
     if (map.ready && !centreAuDepart) {

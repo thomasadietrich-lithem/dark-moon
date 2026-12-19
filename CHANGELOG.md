@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.153 (2026-12-19)
+- Mission 2 (s02 rév. 28) : l'Âge II passe avant « Passer l'hiver sans famine ».
+- « Passer l'hiver sans famine » compte depuis le 1er jour de l'hiver, même si l'objectif n'est pas encore actif ; une famine le rate pour tout l'hiver.
+
 ## 0.0.152 — 2026-12-19
 - Mission 2 (s02 rév. 27) : départ début juin (jour 150) au lieu d'avril ; solstice d'hiver au mois 7 (toujours en décembre). Vérifié : calendrier, hiver et échec de « Rentrer 30 de nourriture » se lisent sur la date du calendrier, pas en mois depuis le départ.
 
