@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.230 (2026-12-19)
+- Carte de la mission 4 (Avalune IV) : la 29 devient une forêt (demande de Thomas).
+
 ## 0.0.229 — 19 décembre 2026
 - Revue des scénarios : mission 1 rév. 48 (synopsis en 2 phrases, actions attendues), mission 2 rév. 51, mission 4 rév. 15, mission 5 rév. 7 (effets d'options corrigés).
 
