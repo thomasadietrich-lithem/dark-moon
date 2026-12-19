@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.223 — 19 décembre 2026
+- Écran de fin : plus de phrase pour expliquer l'étoile perdue à cause des morts ; l'étoile en moins reste (C306).
+
 ## 0.0.222 — 19 décembre 2026
 - Dissoudre une escouade : ramenée sur la citadelle, la roue propose « Dissoudre » (+4 habitants, plus d'entretien) (C293).
 - Les bandes ennemies partent de l'endroit où elles se tenaient, comme les escouades (C296).

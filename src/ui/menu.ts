@@ -725,8 +725,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
         ? `<span class="on" style="animation-delay:${(0.35 + i * 0.28).toFixed(2)}s">★</span>`
         : `<span class="vide" style="animation-delay:${apres.toFixed(2)}s">★</span>`;
       et += "</div>";
-      // C283 (Thomas, 2026-12-19 17 h 33) : des villageois morts coûtent une étoile, et on le dit
-      if (f.morts) et += `<div class="perte-et">${t("Une étoile en moins : {n} villageois morts pendant la mission.").replace("{n}", String(f.morts))}</div>`;
+      // C283 : des villageois morts coûtent une étoile ; C306 (Thomas, 2026-12-19 19 h 24) : sans phrase d'explication
     }
     const fa = s.factions;
     const barre = (v: number, c: string) => `<div><div class="b"><i style="height:${Math.round(Math.min(100, v))}%;background:${c}"></i></div></div>`;
