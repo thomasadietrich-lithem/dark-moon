@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.199
+- Recherche Élevage I : 10 or au lieu de 25 (C273).
+
 ## 0.0.198
 - Mission 4 « Les trois voix » jouable (s04 rév. 1) : départ en région 37 à l'Âge II, citadelle II et Maisons II (base_depart), influence de départ 25 % (influence_depart), nouvelles mesures possede, impots_leves, age, construit et factions_sous, fenêtre « Les paliers de l'influence » (fioles avec 50, 70 et 90 % écrits), 7 illustrations.
 - Correctif : une fenêtre d'explication qui s'allume au règlement d'un événement attend que ce choix soit fait (avant, elle remplaçait l'événement et le temps restait arrêté).
