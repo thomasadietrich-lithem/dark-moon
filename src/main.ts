@@ -274,7 +274,9 @@ function choixEscouade(id: number): Choix | null {
   return {
     picto: "epees",
     nom: `${tr("Escouade")} ${n + 1} / ${max}`,
-    detail: `${tr(RANGS[Math.min(2, jeu.rangMilitaire)])} · ${tr("Entretien : {o} or et {n} de nourriture par mois").replace("{o}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].or)).replace("{n}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].nourriture))}`,
+    // C255 (Thomas, 2026-12-19 14 h 13) : l'entretien en pictos (or, nourriture, flèche rouge), le prix d'achat en pictos sur la 1re ligne
+    detail: `${tr(RANGS[Math.min(2, jeu.rangMilitaire)])} · ${tr("{o} et {n} par mois").replace("{o}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].or)).replace("{n}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].nourriture))}`,
+    fleches: [{ picto: "or", haut: false }, { picto: "nourriture", haut: false }],
     duree: DUREE_ESCOUADE,
     prix: PRIX_ESCOUADE,
     valider: () => jeu.lancer({ tuile: id, type: "escouade", debut: horloge.jour, duree: DUREE_ESCOUADE }, PRIX_ESCOUADE),
@@ -2311,8 +2313,8 @@ function dessinerLieux(g: CanvasRenderingContext2D): void {
   const m = o?.mesure;
   if (!Array.isArray(SC.lieux) || m?.type !== "lieu") return;
   for (const l of SC.lieux) {
-    if (l.x !== m.x || l.y !== m.y) continue;
-    const id = l.region ?? m.region ?? map.regionAt(l.x * 0.8, l.y * 0.8);
+    if (m.region !== undefined ? l.region !== m.region : l.x !== m.x || l.y !== m.y) continue;
+    const id = l.region ?? m.region ?? map.regionAt((l.x ?? 0) * 0.8, (l.y ?? 0) * 0.8);
     const [sx, sy] = id !== null ? map.centreEcran(id, cam) : [0, 0];
     const k = Math.min(1.4, Math.max(0.8, cam.zoom));
     g.save();

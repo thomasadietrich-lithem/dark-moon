@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 6,
+ "revision": 7,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -51,9 +51,7 @@ export const S03: Scenario = {
    "mesure": {
     "type": "lieu",
     "region": 42,
-    "x": 945,
-    "y": 366,
-    "note": "Validé quand la région 42 (landes) est explorée. Un repère de traces de pas est posé sur la carte à cet endroit, et la flèche « direction » le montre."
+    "note": "Validé quand la région 42 (landes) est explorée. La région fait foi : le repère et la flèche visent un point à l'intérieur de la 42 (le x,y d'étiquette de regions.json tombe dans la 10)."
    },
    "note": "Thomas, 2026-12-19 14 h 05 : l'objectif 2 est de suivre les traces de pas jusqu'à une position indiquée (suite de la fin de la mission 2)."
   },
@@ -419,10 +417,10 @@ export const S03: Scenario = {
    "id": "cairn",
    "nom": "le cairn de la lande",
    "region": 42,
-   "x": 945,
-   "y": 366,
    "picto": "traces"
   }
  ],
+ "age_depart": 2,
+ "note_age": "Les escouades arrivent à l'Âge II (règle de Thomas, 2026-12-19 14 h 11) : la mission 3 commence à l'Âge II.",
  "carte_variation": "avalune_3"
 } as unknown as Scenario;

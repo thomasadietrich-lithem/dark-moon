@@ -463,5 +463,7 @@
  "Thomas, 2026-12-19 14 h 05 : l'objectif 2 est de suivre les traces de pas jusqu'à une position indiquée (suite de la fin de la mission 2).",
  "S'ouvre en arrivant au cairn.",
  "Le camp et les 3 régions les plus proches. La lande (42) reste cachée : les traces y mènent, puis la bande en sort.",
- "<svg viewBox=\"0 0 20 20\"><path d=\"M10 2.5 C5.6 2.5 3.4 5.6 3.4 9 C3.4 11.3 4.5 12.6 6 13.4 V16 H14 V13.4 C15.5 12.6 16.6 11.3 16.6 9 C16.6 5.6 14.4 2.5 10 2.5 Z\" fill=\"#e8e2d0\" stroke=\"#14121e\" stroke-width=\"1\"/><circle cx=\"7.3\" cy=\"9.4\" r=\"1.9\" fill=\"#14121e\"/><circle cx=\"12.7\" cy=\"9.4\" r=\"1.9\" fill=\"#14121e\"/><path d=\"M8.4 16 V14 M10 16 V14 M11.6 16 V14\" stroke=\"#14121e\" stroke-width=\".8\"/></svg>"
+ "<svg viewBox=\"0 0 20 20\"><path d=\"M10 2.5 C5.6 2.5 3.4 5.6 3.4 9 C3.4 11.3 4.5 12.6 6 13.4 V16 H14 V13.4 C15.5 12.6 16.6 11.3 16.6 9 C16.6 5.6 14.4 2.5 10 2.5 Z\" fill=\"#e8e2d0\" stroke=\"#14121e\" stroke-width=\"1\"/><circle cx=\"7.3\" cy=\"9.4\" r=\"1.9\" fill=\"#14121e\"/><circle cx=\"12.7\" cy=\"9.4\" r=\"1.9\" fill=\"#14121e\"/><path d=\"M8.4 16 V14 M10 16 V14 M11.6 16 V14\" stroke=\"#14121e\" stroke-width=\".8\"/></svg>",
+ "Validé quand la région 42 (landes) est explorée. La région fait foi : le repère et la flèche visent un point à l'intérieur de la 42 (le x,y d'étiquette de regions.json tombe dans la 10).",
+ "Les escouades arrivent à l'Âge II (règle de Thomas, 2026-12-19 14 h 11) : la mission 3 commence à l'Âge II."
 ]
