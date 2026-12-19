@@ -116,7 +116,7 @@ const MISSIONS: { nom: string; txt: string; grav: string; x: number; y: number; 
   { nom: "La Lune Noire", txt: "Tout ce qui rôde dans la brume marche sur la citadelle.", grav: "ecarlate", x: 434, y: 248, ny: 282 },
 ];
 /** Missions écrites et jouables (prise en main : 1 et 2 pour l'instant). */
-const ECRITES = 2;
+const ECRITES = 3;
 
 const CSS = `
 body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn .afam,body.menuOn .rad,body.menuOn .jnp{visibility:hidden!important}

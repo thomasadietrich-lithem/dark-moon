@@ -22,7 +22,7 @@ import { setLang } from "./i18n/i18n";
 import { AnimatedMap } from "./render/carte";
 import { Camera } from "./ui/camera";
 import { Atelier } from "./ui/atelier";
-import { Horloge, VITESSES, poids, nuitDeLune, ecartPleineLune, estLuneDeSang, moisDu, MOIS, REGLAGES, saisonDu } from "./core/calendrier";
+import { Horloge, VITESSES, poids, nuitDeLune, ecartPleineLune, estLuneDeSang, moisDu, MOIS, REGLAGES, saisonDu, prochaineLuneDeSang } from "./core/calendrier";
 import { Ambiance } from "./render/nuit";
 import { Bandeau } from "./ui/bandeau";
 import { ArbreTechno, dureeRecherche } from "./ui/arbre";
@@ -571,7 +571,9 @@ function poserCaisses(): void {
   if (!cit) return;
   for (const c of jeu.caisses) {
     if (Number.isFinite(c.x)) continue;
-    const cases = map.fiches.filter((f) => !map.hidden.has(f.id) && f.biome !== "lac" && f.id !== map.citadelle)
+    // C246 : jamais sur une case en cours d'exploration ou de revendication
+    const occupees = new Set(jeu.chantiers.filter((x) => x.type === "decouverte" || x.type === "prise").map((x) => x.tuile));
+    const cases = map.fiches.filter((f) => !map.hidden.has(f.id) && f.biome !== "lac" && f.id !== map.citadelle && !occupees.has(f.id))
       .sort((a, b) => Math.hypot(a.x - cit.x, a.y - cit.y) - Math.hypot(b.x - cit.x, b.y - cit.y)).slice(0, 6);
     for (let essai = 0; essai < 30 && !Number.isFinite(c.x); essai++) {
       const f = cases.length ? cases[Math.floor(Math.random() * cases.length)] : cit;
@@ -976,7 +978,9 @@ function draw(): void {
       // jamais dans la brume (Thomas, 2026-12-17 20 h 59) : seulement les cases vues, les vôtres d'abord ;
       // sans case qui porte la ressource, la loupe reste sur vos terres
       const d = (f: { x: number; y: number }) => Math.hypot(f.x - c0.x, f.y - c0.y);
-      const vues = map.fiches.filter((f) => !map.hidden.has(f.id));
+      // C246 (Thomas, 2026-12-19 13 h 50) : pas sur une case qu'on explore ou qu'on revendique
+      const occupees = new Set(jeu.chantiers.filter((c) => c.type === "decouverte" || c.type === "prise").map((c) => c.tuile));
+      const vues = map.fiches.filter((f) => !map.hidden.has(f.id) && !occupees.has(f.id));
       const a = (f: { id: number }) => (map.statuts.get(f.id) === "possede" ? 0 : 1);
       let cibles = vues
         .filter((f) => f.ressource && types.includes(f.ressource))
@@ -1122,17 +1126,20 @@ function draw(): void {
       }
       dessinerCibles(eo, t);
       // dévoilement : une notion s'allume (début / fin d'objectif, affaire réglée, saison) ; elle gigote et s'annonce
-      for (const r of dev.verifier({ objDebut: jeu.objDebut, objFin: jeu.objFin, evenementsFaits: jeu.evenementsFaits, saison: saisonDu(horloge.jour) })) {
+      const pls = prochaineLuneDeSang(horloge.jour);
+      for (const r of dev.verifier({ objDebut: jeu.objDebut, objFin: jeu.objFin, evenementsFaits: jeu.evenementsFaits, saison: saisonDu(horloge.jour), joursAvantLuneSang: pls === null ? null : pls - horloge.jour })) {
         if (!r.sans_allumage) cibles.pousser(r.cibles ?? [], 10);
         astuces.ajouterNotions((r.astuces ?? []).map((a) => ({ ...a, cibles: r.sans_allumage ? [] : r.cibles ?? [] })));
         // C191 : fenêtre d'explication critique (influence en mission 2), jeu en pause jusqu'à « Compris »
-        if (r.fenetre && evenement) {
-          const fe = r.fenetre;
-          horloge.bloquer("explication", true);
-          const schema = fe.schema === "jauges_influence" ? fiolesInfluence(jeu.influence) : "";
-          evenement.explication({ sur: fe.sur, titre: tr(fe.titre), texte: tr(fe.texte), bouton: fe.bouton ? tr(fe.bouton) : undefined, illustration: fe.illustration }, schema, () => horloge.bloquer("explication", false));
-        }
+        if (r.fenetre) fenetresEnAttente.push(r.fenetre);
         reglerLunes();
+      }
+      // une fenêtre d'explication attend que l'annonce de l'objectif soit posée (l'objectif d'abord, puis la fenêtre)
+      if (fenetresEnAttente.length && evenement && !objectif?.annonceEnCours) {
+        const fe = fenetresEnAttente.shift()!;
+        horloge.bloquer("explication", true);
+        const schema = fe.schema === "jauges_influence" ? fiolesInfluence(jeu.influence) : fe.schema === "calendrier" ? schemaCalendrier() : "";
+        evenement.explication({ sur: fe.sur, titre: tr(fe.titre), texte: tr(fe.texte), bouton: fe.bouton ? tr(fe.bouton) : undefined, illustration: fe.illustration }, schema, () => horloge.bloquer("explication", false));
       }
       dev.appliquer(dt);
       // C153 (Thomas, 2026-12-18) : la première case des landes maudites découverte s'explique
@@ -2039,6 +2046,26 @@ function appliquerMission(): void {
   const b = (SC.carte ?? []).find((e) => e.el === "base") ?? S01.carte.find((e) => e.el === "base");
   if (b && map.ready) map.placerCitadelle([b.x * 0.8, b.y * 0.8]);
 }
+/**
+ * Schéma de la fiche « La lune de sang » (s03, validé par Thomas le 2026-12-19 10 h 45) : le widget officiel du
+ * calendrier recopié tel quel, pour que le joueur ne soit pas dépaysé, et « lune de sang ↑ » en rouge dessous.
+ */
+function schemaCalendrier(): string {
+  reglerLunes();
+  const id = `cal${Date.now()}`;
+  const copier = () => {
+    const c = document.querySelector<HTMLCanvasElement>("canvas.frise");
+    const im = document.getElementById(id) as HTMLImageElement | null;
+    if (c && im && c.width) im.src = c.toDataURL();
+  };
+  setTimeout(copier, 120);
+  setTimeout(copier, 600);
+  return `<div class="schema"><div class="tit">${tr("Calendrier")}</div><img id="${id}" alt="" style="width:300px;max-width:34vw;display:block;background:linear-gradient(#3a3844,#2a2833);border-radius:10px;padding:6px 8px;box-shadow:0 2px 6px rgba(40,25,15,.45)"><div style="align-self:flex-end;font-style:italic;color:#9b2a1e;font-size:16px">${tr("lune de sang")} ↑</div></div>`;
+}
+
+/** Fenêtres d'explication à ouvrir dès que l'annonce d'objectif est finie. */
+const fenetresEnAttente: NonNullable<Scenario["devoilement"]>[number]["fenetre"][] = [];
+
 /** Pleine lune et lunes de sang : seulement quand la mission les a allumées (jamais en été figé). */
 function reglerLunes(): void {
   REGLAGES.lunes = !REGLAGES.eteFige && dev.actif("pleine_lune");
@@ -2180,6 +2207,7 @@ function etatObjectifs(): EtatObjectif {
     escouades: jeu.escouades.length,
     age: jeu.age,
     luneSang: jeu.luneSang,
+    bandesDetruites: jeu.bataille.bandesDetruites ?? 0,
     // mission 1 : il suffit de découvrir la tour, sans y mettre de troupes (Thomas, 2026-12-17 20 h 49)
     tour: ct !== null && !map.hidden.has(ct) ? 1 : 0,
     population: Math.floor(jeu.stocks.population),
@@ -2577,6 +2605,7 @@ function poserCitadelle(): void {
  */
 function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
   localStorage.removeItem("dm_suite");
+  fenetresEnAttente.length = 0;
   const m = mode ?? jeu.mode ?? "campagne";
   const mis = mission ?? jeu.mission ?? 1;
   jeu = new Jeu();

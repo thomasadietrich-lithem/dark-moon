@@ -14,7 +14,7 @@ export interface RegleDevoilement {
   /** Fenêtre d'explication critique à l'allumage (C191). */
   fenetre?: { modele?: string; sur?: string; titre: string; texte: string; schema?: string; bouton?: string; illustration?: string; maquette?: string; note?: string };
   astuces_avant_fenetre?: { titre: string; texte: string }[];
-  allume?: { objectif?: string; evenement?: string; moment?: string; ou_saison?: string } | null;
+  allume?: { objectif?: string; evenement?: string; moment?: string; ou_saison?: string; ou_avant_lune_de_sang_jours?: number; avec?: string } | null;
   cibles?: string[]; astuces?: { titre: string; texte: string }[]; note?: string;
   /** Allumée sans rien éclairer ni faire gigoter : seule l'astuce s'affiche (s01 rév. 26). */ sans_allumage?: boolean;
   /** La notion s'allume sans aucun message (s02 rév. 5). */ sans_notification?: boolean;

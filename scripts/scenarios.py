@@ -15,6 +15,19 @@ d2 = lit('s02.json')
 open(os.path.join(dst, 's02.ts'), 'w').write(
   '/** Mission 2 « Le premier hiver » (fil événements, prise en main validée par Thomas le 2026-12-18). Généré par scripts/scenarios.py depuis claude/scenarios/s02.json ; ne pas modifier à la main. */\n'
   'import type { Scenario } from "./s01";\n\nexport const S02: Scenario = ' + corps(d2) + ';\n')
+if os.path.exists(os.path.join(src, 's03.json')):
+    d3 = lit('s03.json')
+    # s03 décrit la carte en objet {variation, base:{x,y,region}} (x,y en 1280×720) ; le jeu attend la liste d'éléments
+    # de l'atelier (x,y ×1,25 de la carte 1280), on la reconstruit sans toucher au JSON du fil ÉVÉNEMENTS
+    c = d3.get('carte')
+    if isinstance(c, dict):
+        b = c.get('base') or {}
+        d3['carte_variation'] = c.get('variation')
+        d3['carte'] = [{'el': 'base', 'x': round(b['x'] / 0.8), 'y': round(b['y'] / 0.8), 'region': b.get('region')}] if b else []
+    open(os.path.join(dst, 's03.ts'), 'w').write(
+      '/** Mission 3 « Les os de la lande » (fil événements, audit du 2026-12-19). Généré par scripts/scenarios.py depuis claude/scenarios/s03.json ; ne pas modifier à la main. */\n'
+      'import type { Scenario } from "./s01";\n\nexport const S03: Scenario = ' + corps(d3) + ' as unknown as Scenario;\n')
+    print('s03', d3.get('revision'))
 r = lit('reserve_m3_m5.json')
 open(os.path.join(dst, 'reserve.ts'), 'w').write(
   '/** Contenu mis de côté pour les missions 3 à 5 (escouade, bande du sud, guetteur, lunes de sang) ; la partie libre s\'en sert. Généré par scripts/scenarios.py depuis claude/scenarios/reserve_m3_m5.json. */\n'

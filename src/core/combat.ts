@@ -128,6 +128,8 @@ export class Bataille {
   pasJours = 0;
   /** Niveau de corruption des cases (0 à 100) ; 100 = case corrompue. */
   corruption: Record<number, number> = {};
+  /** Bandes détruites depuis le début de la partie (mission 3, objectif « bande1 »). */
+  bandesDetruites = 0;
   /** Défense restante des cases colonisées assiégées (absente = pleine). */
   defenses: Record<number, number> = {};
   /** Cases qui viennent d'atteindre 100 (à retirer au joueur). */
@@ -387,7 +389,9 @@ export class Bataille {
         this.fins.push({ tuile: c.tuile, vainqueur: "ennemi", jour, famille: fam, rang });
       }
       for (const e of A) if ((e.pv ?? 0) <= 0) morts.push(e.id);
-      this.bandes = this.bandes.filter((b) => !(b.tuile === c.tuile && b.pv <= 0));
+      { const n = this.bandes.length;
+        this.bandes = this.bandes.filter((b) => !(b.tuile === c.tuile && b.pv <= 0));
+        this.bandesDetruites += n - this.bandes.length; }
       this.combats.splice(this.combats.indexOf(c), 1);
     }
     // soins hors combat
@@ -458,7 +462,9 @@ export class Bataille {
       this.coups.push({ tuile: citadelle, camp: "ennemi", degats: d, six: de === 6, jour, bande: b.id });
     }
     const morts = this.bandes.filter((b) => b.pv <= 0);
-    this.bandes = this.bandes.filter((b) => b.pv > 0);
+    { const n = this.bandes.length;
+      this.bandes = this.bandes.filter((b) => b.pv > 0);
+      this.bandesDetruites += n - this.bandes.length; }
     return morts;
   }
 

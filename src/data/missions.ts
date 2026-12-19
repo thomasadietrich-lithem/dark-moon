@@ -4,9 +4,10 @@
  */
 import { S01, type Scenario } from "./scenarios/s01";
 import { S02 } from "./scenarios/s02";
+import { S03 } from "./scenarios/s03";
 import { RESERVE } from "./scenarios/reserve";
 
-export const MISSIONS: Scenario[] = [S01, S02];
+export const MISSIONS: Scenario[] = [S01, S02, S03];
 
 export const LIBRE: Scenario = {
   ...S01,

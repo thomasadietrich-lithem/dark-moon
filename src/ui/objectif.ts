@@ -130,6 +130,11 @@ export class WidgetObjectif {
   private grand = document.createElement("div");
   private etat: EtatObjectif | null = null;
 
+  /** Une annonce d'objectif est à l'écran (les fenêtres d'explication attendent qu'elle soit posée). */
+  get annonceEnCours(): boolean {
+    return !!this.enCours;
+  }
+
   get ouvert(): boolean {
     return this.grand.classList.contains("on");
   }
@@ -254,6 +259,8 @@ export class WidgetObjectif {
     // zoom (net au centre, pas un agrandissement flou), qui vient se poser exactement à sa place
     void titre;
     void texte;
+    // une annonce encore en vol est remplacée : on retire sa copie (sinon elle restait à l'écran)
+    if (this.enCours) this.enCours.el.remove();
     const a = this.root.cloneNode(true) as HTMLElement;
     a.classList.add("objan");
     // les pictos dessinés (canvas) ne se copient pas avec le clone : on les recopie

@@ -1,0 +1,399 @@
+/** Mission 3 « Les os de la lande » (fil événements, audit du 2026-12-19). Généré par scripts/scenarios.py depuis claude/scenarios/s03.json ; ne pas modifier à la main. */
+import type { Scenario } from "./s01";
+
+export const S03: Scenario = {
+ "id": "s03",
+ "revision": 4,
+ "campagne": "La Lune Noire",
+ "mission": 3,
+ "titre": "Les os de la lande",
+ "recit": "Les traces de pas menaient à la lande, où le duc vous envoie tenir une troisième vallée. Les bergers disent que les morts y marchent la nuit, et le capitaine Gautier réclame des hommes en armes.",
+ "fin_texte": "La lune de sang s'est couchée sans vous prendre une case. Au matin, dame Ysolde, Gautier et Odon attendent tous trois à votre porte, et chacun réclame le mérite de la nuit.",
+ "tuile": "Des squelettes sortent de la lande. Il vous faut des hommes en armes.",
+ "depart": {
+  "or": 45,
+  "bois": 25,
+  "nourriture": 30,
+  "argile": 5,
+  "note": "Proposé (audit du 2026-12-19) : un peu plus que la mission 2, puisque le joueur connaît l'économie ; 5 briques en souvenir de la mission 2. Une escouade coûte 6 habitants et 20 nourriture."
+ },
+ "duree_visee_min": [
+  12,
+  15
+ ],
+ "defaites": [
+  "citadelle",
+  "famine_totale"
+ ],
+ "saisons": {
+  "mode": "normal",
+  "debut": "début mars",
+  "debut_jour": 60,
+  "note": "La première lune de sang de l'année tombe début décembre (dernière pleine lune de l'an 1, jour ≈ 337) : environ 9 mois de jeu, 4 minutes à ×1."
+ },
+ "themes": [
+  "morts",
+  "lune"
+ ],
+ "objectifs": [
+  {
+   "id": "escouade",
+   "texte": "Former une escouade",
+   "categorie": "def",
+   "difficulte": 1
+  },
+  {
+   "id": "bande1",
+   "texte": "Chasser la bande de squelettes de la lande",
+   "categorie": "def",
+   "difficulte": 2,
+   "mesure": "NOUVELLE : nombre de bandes détruites ≥ 1"
+  },
+  {
+   "id": "reg6",
+   "texte": "Revendiquer 6 régions",
+   "categorie": "ter",
+   "difficulte": 2
+  }
+ ],
+ "objectif_final": "Passer la première lune de sang sans perdre de case",
+ "objectif_final_mesure": {
+  "type": "objectif",
+  "id": "lune1"
+ },
+ "evenements_cles": [
+  {
+   "id": "cairn",
+   "objectif": "escouade",
+   "moment": "debut",
+   "delai_jours": 15
+  },
+  {
+   "id": "guetteur",
+   "objectif": "bande1",
+   "moment": "debut"
+  }
+ ],
+ "evenements": [
+  {
+   "id": "cairn",
+   "t": "Le cairn de la lande",
+   "th": "morts",
+   "ty": "K",
+   "an": [
+    1,
+    1
+   ],
+   "tx": "Les traces s'arrêtent à un cairn, au milieu de la lande. Dessus, le manteau de messire Aymeric, plié, et sec malgré trois jours de pluie.",
+   "o": [
+    [
+     "Ouvrir le cairn",
+     {
+      "bois": 3
+     },
+     {
+      "c": 1
+     }
+    ],
+    [
+     "Rapporter le manteau au temple",
+     {
+      "or": 3
+     },
+     {
+      "c": 1
+     }
+    ],
+    [
+     "Laisser le cairn tel quel",
+     {},
+     {
+      "m": 1
+     }
+    ]
+   ],
+   "note": "Fil rouge (STANDARD_ECRITURE « fin en accroche ») : reprend la fin de la mission 2 (les traces vers la lande). Ouvrir le cairn = on brave l'interdit d'Odon ; le rapporter au temple = on lui confie ; ne rien faire = Gautier y voit de la faiblesse. Aucun effet de Peur (pas encore visible).",
+   "gravure": null
+  },
+  {
+   "id": "guetteur",
+   "t": "Le guetteur de la lisière",
+   "th": "morts",
+   "ty": "K",
+   "an": [
+    1,
+    1
+   ],
+   "tx": "Un squelette se tient debout à la lisière depuis trois soirs, la mâchoire tournée vers la citadelle. Les chiens ne quittent plus le chenil.",
+   "o": [
+    [
+     "Organiser une battue",
+     {
+      "or": 5,
+      "nou": 3
+     },
+     {
+      "m": 1
+     }
+    ],
+    [
+     "Faire purifier la lisière",
+     {
+      "or": 5
+     },
+     {
+      "c": 1
+     }
+    ],
+    [
+     "Rentrer avant la nuit tombée",
+     {},
+     {
+      "m": 1,
+      "c": 1
+     }
+    ]
+   ],
+   "note": "Repris de reserve_m3_m5.json, adapté : effets de Peur retirés (Peur pas encore visible), effets ramenés à 1 flèche. Il annonce la bande de l'objectif 2.",
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_guetteur.png"
+  }
+ ],
+ "attaques": [
+  {
+   "id": "lande_obj2",
+   "quand": "objectif",
+   "objectif": "bande1",
+   "delai_jours": 10,
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": 42,
+   "but": "citadelle",
+   "surprise": false,
+   "note": "La bande sort de la lande (région 42, la plus proche des landes) 10 jours après l'ouverture de l'objectif 2. Pas de surprise : le guetteur l'a annoncée."
+  }
+ ],
+ "lunes_sang": [
+  {
+   "rang": 1,
+   "id": "ecarlate",
+   "t": "La lune écarlate",
+   "th": "lune",
+   "ty": "L",
+   "tx": "La lune rougit les toits. Toute la nuit, on frappe trois coups à chaque porte, et personne n'est dehors.",
+   "o": [
+    [
+     "Veillée au temple",
+     {
+      "or": 5
+     },
+     {
+      "c": 1,
+      "p": -1
+     }
+    ],
+    [
+     "Couvre-feu armé",
+     {
+      "or": 5,
+      "nou": 3
+     },
+     {
+      "m": 1,
+      "p": -1
+     }
+    ],
+    [
+     "Attendre l'aube",
+     {},
+     {
+      "p": 2
+     }
+    ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_ecarlate.png",
+   "usure": 1
+  }
+ ],
+ "lunes_sang_note": "Une seule lune de sang dans la mission : « La lune écarlate » (obligatoire, la nuit venue). Effets de Peur gardés : la Peur est visible à ce moment-là.",
+ "carte": [
+  {
+   "el": "base",
+   "x": 1302,
+   "y": 671,
+   "region": 5
+  }
+ ],
+ "regions_visibles": [
+  5,
+  33,
+  40,
+  45
+ ],
+ "regions_visibles_note": "Le camp et les 3 régions les plus proches. La lande (42) reste cachée : la bande en sort.",
+ "widgets": {
+  "escouade": [
+   "defense"
+  ],
+  "bande1": [
+   "c_inc",
+   "defense"
+  ],
+  "reg6": [
+   "c_vois"
+  ],
+  "_fin": [
+   "lune",
+   "peur"
+  ]
+ },
+ "devoilement": [
+  {
+   "el": "carte",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "economie",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "calendrier",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "saisons",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "hiver",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "pleine_lune",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "arbre",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "briques",
+   "depart": "allume",
+   "allume": null
+  },
+  {
+   "el": "influence",
+   "depart": "allume",
+   "allume": null,
+   "note": "Allumée, mais toujours sans paliers ni événements d'influence (mission 4)."
+  },
+  {
+   "el": "escouade",
+   "depart": "cache",
+   "allume": {
+    "objectif": "escouade",
+    "moment": "debut"
+   },
+   "cibles": [
+    "defense"
+   ],
+   "astuces": [
+    {
+     "titre": "Nouveau : les escouades",
+     "texte": "Touchez la citadelle pour former une escouade : quatre habitants et 15 /f, puis un entretien chaque mois. Elle marche où vous la posez et se bat seule."
+    }
+   ]
+  },
+  {
+   "el": "attaques",
+   "depart": "cache",
+   "allume": {
+    "objectif": "bande1",
+    "moment": "debut"
+   },
+   "cibles": [
+    "c_inc"
+   ],
+   "astuces": [
+    {
+     "titre": "Nouveau : les bandes",
+     "texte": "Une bande de morts marche sur la citadelle. Envoyez-lui votre escouade avant qu'elle n'atteigne les murs."
+    }
+   ]
+  },
+  {
+   "el": "lune_sang",
+   "depart": "cache",
+   "allume": {
+    "objectif": "_fin",
+    "moment": "debut",
+    "ou_avant_lune_de_sang_jours": 20
+   },
+   "cibles": [
+    "frise"
+   ],
+   "astuces": [],
+   "note": "Pas de lune de sang avant la fin de la mission 3 (PRISE_EN_MAIN §10). La fiche s'ouvre au début de l'objectif final, ou 20 jours avant la première lune de sang si le joueur est en retard : il ne doit jamais la subir sans explication.",
+   "fenetre": {
+    "modele": "explication_critique",
+    "sur": "Nouveau",
+    "titre": "La lune de sang",
+    "texte": "Chaque mois a sa pleine lune. Une fois l'an, elle se lève rouge : cette nuit-là, la Peur monte et un malheur frappe la citadelle.",
+    "schema": "calendrier",
+    "schema_note": "Le widget officiel du calendrier (canvas.frise), recopié tel quel et agrandi, avec ses pleines lunes et la lune de sang en rouge ; sous la lune rouge, en rouge italique : « lune de sang ↑ ».",
+    "bouton": "Compris",
+    "illustration": "g_lune",
+    "maquette": "claude/maquettes_menus/lune_sang_m3/cal_v3.png",
+    "note": "Validée par Thomas le 2026-12-19 à 10 h 45 (variante C, puis « utilise plutôt le widget officiel de calendrier pour que le joueur soit pas dépaysé », gravure de la lune rouge). Même modèle que la fenêtre de l'influence (mission 2). Jeu en pause."
+   }
+  },
+  {
+   "el": "peur",
+   "depart": "grise",
+   "allume": {
+    "avec": "lune_sang"
+   },
+   "cibles": [
+    "peur"
+   ],
+   "astuces": [],
+   "note": "La Peur s'allume avec la fiche « La lune de sang », qui l'explique (« cette nuit-là, la Peur monte ») : une seule fenêtre pour les deux notions liées, pas d'astuce de plus. Aucun effet de Peur avant ce moment (événements adaptés)."
+  }
+ ],
+ "recherches_bloquees": {
+  "onglets": [],
+  "ids": [
+   "age3"
+  ],
+  "note": "Proposé : Âge III et pierre en mission 4 (PRISE_EN_MAIN). L'onglet militaire est ouvert : c'est la mission des armes."
+ },
+ "alertes": {
+  "sans_logis": {
+   "titre": "Sans-abri",
+   "texte": "Des habitants dorment dehors, sans abri contre le froid et la pluie. Ils ne paient pas l'impôt, et leur misère fait monter la Peur.",
+   "note": "Thomas, 2026-12-19 11 h 24 : dès que la Peur est visible (mission 3 et suivantes, partie libre), dire que les loger dehors fait monter la Peur."
+  }
+ },
+ "personnages": {
+  "duc": "le duc Enguerrand",
+  "ancien_gouverneur": "messire Aymeric",
+  "aristocrates": "dame Ysolde",
+  "miliciens": "le capitaine Gautier",
+  "clerge": "le prêtre Odon"
+ },
+ "standard": "claude/STANDARD_ECRITURE.md",
+ "illustrations_a_faire": [
+  {
+   "id": "cairn",
+   "sujet": "Un cairn de pierres sur une lande nue, un manteau plié posé dessus, ciel bas."
+  }
+ ],
+ "etat": "ÉCRIT et AUDITÉ le 2026-12-19 (demande de Thomas, 13 h 45 : « audit du scénario 3… fais-le tourner une fois et publie-le »). Rapport : claude/scenarios/audit_s03.md.",
+ "carte_variation": "avalune_3"
+} as unknown as Scenario;

@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.168
+- Mission 3 « Les os de la lande » jouable (s03 rév. 4) : citadelle en région 5 (carte Avalune III, citadelle peinte), objectifs escouade, bande de la lande, 6 régions, puis la première lune de sang. Nouvelle mesure « bandes détruites ». La fiche « La lune de sang » (schéma du calendrier) s'ouvre au début de l'objectif final ou 20 jours avant la lune de sang ; la Peur s'allume avec elle.
+- Une fenêtre d'explication attend que l'annonce de l'objectif soit posée ; une annonce remplacée ne reste plus à l'écran.
+- Mission 2 : départ à 25 bois (s02 rév. 30).
+- Prospecter ne vise plus une case en cours d'exploration ou de revendication (C246).
+
 ## 0.0.167
 - Correctif : le bouton « Continuer » du menu principal restait invisible après le chargement d'une partie (0.0.166).
 - Pluie seulement sur les zones découvertes, traits plus fins, ronds au sol bien plus petits (C244).

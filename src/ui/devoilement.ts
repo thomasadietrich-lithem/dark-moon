@@ -22,6 +22,8 @@ export interface ContexteDevoilement {
   objFin: Record<string, number>;
   evenementsFaits: string[];
   saison: string;
+  /** Jours avant la prochaine lune de sang (null s'il n'y en a plus). */
+  joursAvantLuneSang?: number | null;
 }
 
 let css = false;
@@ -85,7 +87,16 @@ export class Devoilement {
       const parObjectif = cle !== undefined && (a.moment === "fin" ? c.objFin : c.objDebut)[cle] !== undefined;
       const parEvenement = a.evenement !== undefined && c.evenementsFaits.includes(a.evenement);
       const parSaison = a.ou_saison !== undefined && c.saison === a.ou_saison;
-      if (!parObjectif && !parEvenement && !parSaison) continue;
+      // s03 rév. 4 : la fiche de la lune de sang arrive au plus tard N jours avant la première lune de sang
+      const parLune = a.ou_avant_lune_de_sang_jours !== undefined && c.joursAvantLuneSang != null && c.joursAvantLuneSang <= a.ou_avant_lune_de_sang_jours;
+      if (!parObjectif && !parEvenement && !parSaison && !parLune) continue;
+      this.allumes.push(r.el);
+      out.push(r);
+    }
+    // { avec: el } : s'allume en même temps qu'une autre notion (la Peur avec la lune de sang), sans astuce de plus
+    for (const r of this.regles) {
+      const a = r.allume;
+      if (!a?.avec || this.allumes.includes(r.el) || !this.allumes.includes(a.avec)) continue;
       this.allumes.push(r.el);
       out.push(r);
     }

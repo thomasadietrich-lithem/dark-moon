@@ -16,6 +16,8 @@ export interface EtatObjectif {
   age: number;
   /** 1 quand la première lune de sang est passée sans perdre de case. */
   luneSang: number;
+  /** Bandes de morts détruites (mission 3). */
+  bandesDetruites?: number;
   /** 1 quand notre frontière touche la tour du nord. */
   tour: number;
   population: number;
@@ -52,6 +54,8 @@ const MESURES: Record<string, { but: number; mesure: (e: EtatObjectif) => number
   escouade: { but: 1, mesure: (e) => e.escouades },
   age2: { but: 2, mesure: (e) => e.age },
   lune1: { but: 1, mesure: (e) => e.luneSang },
+  // mission 3 (s03 rév. 4) : chasser la bande de la lande
+  bande1: { but: 1, mesure: (e) => e.bandesDetruites ?? 0 },
   reg8: { but: 8, mesure: (e) => e.possedees },
   // missions 1 et 2 de la prise en main (fil événements, 2026-12-18)
   maisons1: { but: 1, mesure: (e) => e.maisons },
@@ -81,6 +85,8 @@ export function chargerObjectifs(sc: Scenario): void {
   for (const o of sc.objectifs) OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? { but: 1, mesure: () => 0 }) });
   // s02 rév. 20 (Thomas, 2026-12-19 10 h 34) : { type: "batiment", id, niveau } = atteindre ce niveau (construction finie)
   const fm = sc.objectif_final_mesure;
-  const parScenario = fm?.type === "batiment" && fm.id ? { but: fm.niveau ?? 1, mesure: (e: EtatObjectif) => e.base?.[fm.id!] ?? 0 } : undefined;
+  // s03 rév. 4 : { type: "objectif", id } = la mesure d'un objectif connu (lune1 : première lune de sang sans perdre de case)
+  const parScenario = fm?.type === "batiment" && fm.id ? { but: fm.niveau ?? 1, mesure: (e: EtatObjectif) => e.base?.[fm.id!] ?? 0 }
+    : fm?.type === "objectif" && fm.id && MESURES[fm.id] ? MESURES[fm.id] : undefined;
   OBJECTIFS.push({ id: "final", titre: sc.objectif_final, ...(parScenario ?? FINAL[sc.id] ?? { but: 1, mesure: (e: EtatObjectif) => e.tour }) });
 }

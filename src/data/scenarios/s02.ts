@@ -3,14 +3,14 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 29,
+ "revision": 30,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
   "or": 40,
-  "bois": 20,
+  "bois": 25,
   "nourriture": 25,
-  "note": "Bois 20 (Thomas, 2026-12-19 9 h 54 : « un tout petit peu de bois en plus »). Nourriture 25, or 40."
+  "note": "Bois 25 (Thomas, 2026-12-19 13 h 51 : « un peu plus de bois », après 20). Nourriture 25, or 40. Plafond de départ du bois : 30."
  },
  "titre": "Le premier hiver",
  "recit": "Le duc vous confie une seconde vallée, plus au sud, et un hiver pour la tenir. Le grenier y est vide depuis la fête des moissons. Gautier a déjà fait creuser trois tombes, par prudence.",

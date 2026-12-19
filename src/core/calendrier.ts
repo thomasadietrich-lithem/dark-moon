@@ -95,6 +95,24 @@ export function lunesDeSang(a = 0): number[] {
   return out;
 }
 
+/**
+ * Jour de la prochaine lune de sang après j, d'après le calendrier seul (même avant que la mission allume les lunes
+ * de sang) : sert à annoncer la lune de sang à temps (s03, ou_avant_lune_de_sang_jours). null s'il n'y en a plus.
+ */
+export function prochaineLuneDeSang(j: number): number | null {
+  for (let a = Math.max(0, Math.floor(j / JOURS_AN)); a < ANNEES; a++) {
+    const lunes: number[] = [];
+    const k0 = Math.ceil((a * JOURS_AN - PREMIERE_LUNE) / CYCLE_LUNE);
+    for (let k = Math.max(0, k0); PREMIERE_LUNE + k * CYCLE_LUNE < (a + 1) * JOURS_AN; k++) lunes.push(PREMIERE_LUNE + k * CYCLE_LUNE);
+    const n = Math.min(lunes.length, SANG_PAR_AN[a] ?? a + 1);
+    for (let k = 1; k <= n; k++) {
+      const d = lunes[Math.round((k * lunes.length) / n) - 1];
+      if (d > j) return d;
+    }
+  }
+  return null;
+}
+
 /** La pleine lune la plus proche du jour j (compté depuis le début de la partie) est-elle une lune de sang ? */
 export function estLuneDeSang(j: number): boolean {
   if (!REGLAGES.sang || !REGLAGES.lunes) return false;
