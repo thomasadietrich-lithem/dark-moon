@@ -90,6 +90,8 @@ export class Jeu {
   }
 
   /** Trouvaille au retour d'une exploration (fiche rythme) : surtout de l'or, parfois du bois ou des habitants. */
+  /** C324 : une caisse d'exploration a déjà été posée dans cette partie. */
+  caisseExploVue = false;
   trouvaille(tuile?: number): { stock: Stock; gain: number } {
     const rng = Rng.fromState(this.rngEtat);
     let t: { stock: Stock; gain: number };
@@ -97,7 +99,10 @@ export class Jeu {
     else t = { stock: "or", gain: rng.int(TROUVAILLE.or[0], TROUVAILLE.or[1]) };
     // C312 (Thomas, 2026-12-19 19 h 42 : « aléatoire ») : environ une exploration sur trois laisse la trouvaille dans une
     // caisse posée sur la case explorée, à ramasser ; les habitants arrivent toujours d'eux-mêmes
-    const caisse = tuile !== undefined && t.stock !== "population" && rng.chance(1 / 3);
+    // C324 (Thomas, 2026-12-19 21 h 22 : « dès le premier scénario ») : la première trouvaille d'exploration (hors habitants)
+    // est toujours une caisse, pour que le joueur la découvre tôt ; ensuite, une sur trois
+    const caisse = tuile !== undefined && t.stock !== "population" && (!this.caisseExploVue || rng.chance(1 / 3));
+    if (caisse) this.caisseExploVue = true;
     this.rngEtat = rng.getState();
     if (caisse) {
       this.caisses.push({ stock: t.stock, gain: t.gain, x: NaN, y: NaN, tuile, explo: true });
@@ -531,7 +536,7 @@ export class Jeu {
   victoire = false;
 
   /** Expéditions de prospection en cours : la ressource rapportée à leur retour. */
-  expeditions: { stock: Stock; gain: number; debut: number; fin: number }[] = [];
+  expeditions: { stock: Stock; gain: number; debut: number; fin: number; /** C326 : case où la caisse sera trouvée, choisie au départ. */ tuile?: number; leurres?: number[] }[] = [];
   /** C219 (Thomas, 2026-12-19 11 h 20) : caisses rapportées par la prospection, posées sur la carte, à ramasser. */
   caisses: { stock: Stock; gain: number; x: number; y: number; /** C312 : posée sur cette case (trouvaille d'exploration). */ tuile?: number; explo?: boolean }[] = [];
   /** Retours d'expédition depuis la dernière lecture (pour l'affichage). */
@@ -550,7 +555,7 @@ export class Jeu {
   /** Fait avancer la partie au jour donné ; rend les chantiers terminés. Chaque mois : production et impôt. */
   avance(jour: number): Chantier[] {
     // la prospection ne remplit plus le stock d'elle-même : elle laisse une caisse sur la carte (C219)
-    for (const x of this.expeditions.filter((x) => jour >= x.fin)) this.caisses.push({ stock: x.stock, gain: x.gain, x: NaN, y: NaN });
+    for (const x of this.expeditions.filter((x) => jour >= x.fin)) this.caisses.push({ stock: x.stock, gain: x.gain, x: NaN, y: NaN, tuile: x.tuile });
     this.expeditions = this.expeditions.filter((x) => jour < x.fin);
     // enceintes offertes avec l'âge (Thomas, 2026-12-19 16 h 43) ; jamais de recul (missions qui partent plus haut)
     this.base.citadelle = Math.max(this.base.citadelle ?? 1, CITADELLE_PAR_AGE[Math.min(5, this.age)]);

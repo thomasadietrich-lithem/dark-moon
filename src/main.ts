@@ -689,7 +689,15 @@ function choixPour(id: number): Choix[] {
           picto: k, nom: tr(NOM_STOCK[k as Stock]), detail: `${tr("Une expédition rapporte")} ${gain}`, duree: X.jours, prix: { or: X.or }, action: tr("Lancer"),
           valider: () => {
             if (!jeu.payer({ or: X.or }, "Expéditions")) return;
-            jeu.expeditions.push({ stock: k as Stock, gain, debut: horloge.jour, fin: horloge.jour + X.jours });
+            const { tuile, leurres } = choisirProspection(k as Stock);
+            jeu.expeditions.push({ stock: k as Stock, gain, debut: horloge.jour, fin: horloge.jour + X.jours, tuile, leurres });
+            // C326 (Thomas, 2026-12-19 21 h 21) : vitesse normale et vue large, pour voir la loupe chercher
+            horloge.vitesse = VITESSES[0];
+            const pts = [tuile, ...leurres].map((i) => map.fiches[i]).filter((f) => !!f);
+            if (pts.length) {
+              const mx = pts.reduce((s2, f) => s2 + f.x, 0) / pts.length, my = pts.reduce((s2, f) => s2 + f.y, 0) / pts.length;
+              cam.focus(mx, my, Math.min(cam.zoom, 1.3));
+            }
           },
         };
       });
@@ -777,6 +785,21 @@ function choixBrasero(id: number): Choix | null {
  * territoire : de revendiquer ; case possédée : le menu circulaire. Les cases inconnues lointaines ne réagissent pas.
  */
 /** C219 : une caisse revenue de prospection se pose sur une case connue près de la citadelle, jamais dans l'eau. */
+/** C326 : la case où la caisse sera trouvée (tirée au départ, sans la montrer) et les cases que la loupe visite avant. */
+function choisirProspection(stock: Stock): { tuile: number; leurres: number[] } {
+  const cit = map.fiches[map.citadelle];
+  const occupees = new Set(jeu.chantiers.filter((x) => x.type === "decouverte" || x.type === "prise").map((x) => x.tuile));
+  const d = (f: { x: number; y: number }) => Math.hypot(f.x - cit.x, f.y - cit.y);
+  const vues = map.fiches.filter((f) => !map.hidden.has(f.id) && f.biome !== "lac" && f.id !== map.citadelle && !occupees.has(f.id)).sort((a, b) => d(a) - d(b));
+  if (!vues.length) return { tuile: map.citadelle, leurres: [] };
+  const types = CASES_DE[stock]?.cases ?? [];
+  const bonnes = vues.filter((f) => f.ressource && types.includes(f.ressource)).slice(0, 6);
+  const pool = bonnes.length ? bonnes : vues.slice(0, 6);
+  const tuile = pool[Math.floor(Math.random() * pool.length)].id;
+  const leurres = vues.slice(0, 9).map((f) => f.id).filter((i) => i !== tuile).sort(() => Math.random() - 0.5).slice(0, 5);
+  return { tuile, leurres };
+}
+
 function poserCaisses(): void {
   const cit = map.fiches[map.citadelle];
   if (!cit) return;
@@ -1273,6 +1296,12 @@ function draw(): void {
         .map((f) => f.id);
       if (!cibles.length) cibles = vues.filter((f) => map.statuts.get(f.id) === "possede").sort((p, q) => d(p) - d(q)).slice(0, 4).map((f) => f.id);
       if (!cibles.length) cibles = [map.citadelle];
+      // C326 : la loupe fouille d'abord des cases au hasard, puis s'arrête sur celle de la trouvaille
+      const prog = x.fin > x.debut ? (horloge.jour - x.debut) / (x.fin - x.debut) : 1;
+      if (x.tuile !== undefined && map.fiches[x.tuile] && !map.hidden.has(x.tuile)) {
+        const leurres = (x.leurres ?? []).filter((i) => map.fiches[i] && !map.hidden.has(i));
+        return { ressource: PICTO_STOCK[x.stock], t0: x.debut * 7, cibles: [...leurres, x.tuile], fin: true, prog };
+      }
       return { ressource: PICTO_STOCK[x.stock], t0: x.debut * 7, cibles };
     });
     for (const r of jeu.retours.splice(0)) map.gains.push({ picto: PICTO_STOCK[r.stock], quantite: r.gain, t0: t });

@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.235 — 19 décembre 2026
+- Exploration : la première trouvaille d'une partie apporte toujours une caisse à ramasser, dès la mission 1 (C324).
+- Briqueterie I : 20 or + 10 bois (C325).
+- Prospection : au lancement, vitesse ×1 et vue élargie ; la loupe fouille plusieurs cases puis s'arrête sur celle de la trouvaille, où la caisse apparaît (C326).
+
 ## 0.0.234 — 19 décembre 2026
 - Mission 2 rév. 53 : départ en avril, « Préparer l'hiver avant décembre » perdu si l'hiver arrive avant (écran « L'hiver est arrivé et le grenier n'était pas prêt. »).
 - Barre d'objectif : jours restants avant l'échéance, en orange sous 30 jours (C323).

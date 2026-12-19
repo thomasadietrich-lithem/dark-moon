@@ -113,7 +113,7 @@ export class AnimatedMap {
   jachere = new Set<string>();
   /** Prospection en cours : bulles sur les cases qui portent cette ressource, jusqu'à `fin` (secondes). */
   /** Expéditions en cours (une loupe qui flâne) et gains qui montent de la citadelle à leur retour. */
-  expeditions: { ressource: string; t0: number; cibles: number[] }[] = [];
+  expeditions: { ressource: string; t0: number; cibles: number[]; /** C326 : la dernière cible est la bonne */ fin?: boolean; prog?: number }[] = [];
   /**
    * Combats en cours (Thomas, 2026-12-17 18 h 45 : sur la bordure, le brouillard proche se disperse le temps du
    * combat) : centres en coordonnées de carte. Les trous s'ouvrent et se referment en douceur.
@@ -1837,14 +1837,19 @@ export class AnimatedMap {
       // suivante (Thomas, 2026-12-17 18 h 43 : « fait apparaître et disparaître la loupe en privilégiant les régions
       // en lien avec la ressource », la ressource au centre du verre, pas au manche)
       const HOP = 2.4;
-      const L = P.cibles.length;
+      // C326 : avec une bonne case, la loupe visite les leurres (sauts plus rapides) jusqu'aux trois quarts du trajet,
+      // puis se pose sur la bonne case et y reste
+      const pose = !!P.fin && ((P.prog ?? 0) >= 0.75 || P.cibles.length === 1);
+      const tour = P.fin ? P.cibles.slice(0, -1) : P.cibles;
+      const L = Math.max(1, tour.length);
+      const H = P.fin ? 1.3 : HOP;
       // modulo toujours positif : t0 vient du jour de jeu, il peut dépasser l'horloge d'écran (plantage du 2026-12-17)
-      const u = ((((t - P.t0) / HOP) % L) + L) % L;
+      const u = pose ? 0 : ((((t - P.t0) / H) % L) + L) % L;
       const k = Math.floor(u);
-      const f0 = this.fiches[P.cibles[k]];
+      const f0 = this.fiches[pose ? P.cibles[P.cibles.length - 1] : tour[k]];
       if (!f0 || this.hidden.has(f0.id)) continue;
       const e = u - k;
-      const al = Math.min(1, e / 0.18, (1 - e) / 0.18);
+      const al = pose ? 1 : Math.min(1, e / 0.18, (1 - e) / 0.18);
       // loupe O7 (Thomas, 2026-12-18 22 h 12) : environ 15 % de la largeur d'une case, la carte grossie ×1,7 sous le
       // verre, la ressource au centre du verre. Verre : centre (0,367 ; 0,359) de l'image, rayon 0,246.
       const D = this.largeurCase() * 0.3; // C209 (Thomas, 2026-12-19 10 h 54) : taille doublée
