@@ -43,6 +43,8 @@ export interface Scenario {
   lieu_final?: { nom: string; x: number; y: number; note?: string; region?: number };
   /** Phrase de l'écran de victoire, en accroche vers la mission suivante (fil événements, 2026-12-19). */
   fin_texte?: string;
+  /** Alertes retenues jusqu'à un objectif (fil événements, s01 rév. 41) : sans ce champ, comportement habituel. */
+  alertes?: Record<string, { des?: { objectif: string; moment: "debut" | "fin" }; titre?: string; texte?: string; note?: string }>;
   /** Attaques écrites dans l'atelier (révision 10) : une bande qui arrive à un moment donné du scénario. */
   attaques?: { id: string; quand: string; objectif?: string; delai_jours?: number; famille: string; cranes: number; tuile: number; but?: string; surprise?: boolean; note?: string }[];
   /** Réactions (fil événements, 2026-12-18) : courte fiche sans décision, juste après une option ; effets à la fermeture. */
@@ -58,7 +60,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 40,
+ "revision": 41,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -532,5 +534,14 @@ export const S01: Scenario = {
  ],
  "regions_visibles_note": "Thomas, 2026-12-18 23 h 17 : régions 11, 18 (citadelle) et 28.",
  "note_fin": "VALIDÉ par Thomas le 2026-12-19 à 12 h 22 (règle « fin de mission en accroche », STANDARD_ECRITURE.md).",
- "fin_texte": "Dans la tour, le lit de messire Aymeric est fait et son manteau pend au clou. Sur la table, une liste de villages du sud, tous barrés sauf un."
+ "fin_texte": "Dans la tour, le lit de messire Aymeric est fait et son manteau pend au clou. Sur la table, une liste de villages du sud, tous barrés sauf un.",
+ "alertes": {
+  "sans_logis": {
+   "des": {
+    "objectif": "maisons2",
+    "moment": "debut"
+   },
+   "note": "Thomas, 2026-12-19 13 h 40 : en mission 1, l'alerte « Sans-abri » (bâtissez des Maisons) ne paraît qu'au début de l'objectif 5 « Construire de nouvelles habitations : Maisons I », jamais avant. Contrôle §10 : une seule notion à cet objectif (les maisons), cohérent."
+  }
+ }
 };

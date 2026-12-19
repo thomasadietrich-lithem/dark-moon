@@ -114,6 +114,14 @@ let sonEtat = { chantiers: 0, famine: false, palier: 0, influence: "", alerte: "
 let radial: MenuCirculaire | null = null;
 let factions: WidgetFactions | null = null;
 let ressources: BarreRessources | null = null;
+/** Une alerte retenue par la mission (champ alertes.<id>.des) ne paraît qu'à partir de l'objectif nommé (s01 rév. 41 : sans-abri au début de maisons2). */
+function alerteOuverte(id: string): boolean {
+  const des = SC.alertes?.[id]?.des;
+  if (!des) return true;
+  const i = OBJECTIFS.findIndex((o) => o.id === des.objectif);
+  if (i < 0) return true;
+  return des.moment === "fin" ? jeu.objectif > i : jeu.objectif >= i;
+}
 /** Bulles d'astuces (Thomas, 2026-12-17). Textes au vouvoiement, deux phrases au plus. */
 const astuces = new Astuces([
   // astuce « journal » (C129) retirée à la demande de Thomas (2026-12-19 10 h 15)
@@ -128,7 +136,7 @@ const astuces = new Astuces([
   {
     id: "sans_logis",
     texte: "Des habitants dorment dehors, sans abri contre le froid et la pluie. Sans toit, ils ne paient pas l'impôt : bâtissez des Maisons.",
-    quand: () => jeu.stocks.population > jeu.logement() && !dev.actif("peur"),
+    quand: () => jeu.stocks.population > jeu.logement() && !dev.actif("peur") && alerteOuverte("sans_logis"),
     // C225 (Thomas, 2026-12-19 11 h 31) : une alerte qui revient de temps en temps, pas sans cesse
     premier: 4,
     delai: 90,
@@ -136,7 +144,7 @@ const astuces = new Astuces([
   {
     id: "sans_logis_peur",
     texte: "Des habitants dorment dehors, sans abri contre le froid et la pluie. Ils ne paient pas l'impôt, et leur misère fait monter la Peur.",
-    quand: () => jeu.stocks.population > jeu.logement() && dev.actif("peur"),
+    quand: () => jeu.stocks.population > jeu.logement() && dev.actif("peur") && alerteOuverte("sans_logis"),
     // C225 (Thomas, 2026-12-19 11 h 31) : une alerte qui revient de temps en temps, pas sans cesse
     premier: 4,
     delai: 90,
@@ -740,15 +748,51 @@ let perfT = 0, perfN = 0, perfLent = 0;
 // réglages des menus (Paramètres, refonte validée par Thomas le 2026-12-18)
 let econome = false, texteK = 1, derniereImage = 0, imageSousMenu = 0, menuDepuis = 0;
 let popMax = 0, peurMax = 0;
+/**
+ * Fil perf (2026-12-19, PC de Thomas, GPU intégré) : un banc de 30 ms au premier passage sur la carte. Si une passe
+ * plein écran coûte plus de 1,2 ms, on démarre en densité 1 au lieu de 1,5 ou 2 (le jeu est limité par les pixels).
+ */
+let bancFait = false;
+function bancGpu(): void {
+  bancFait = true;
+  try {
+    const max = Math.min(window.devicePixelRatio || 1, 2);
+    if (max <= 1) return;
+    const c = document.createElement("canvas");
+    c.width = canvas.width; c.height = canvas.height;
+    const g = c.getContext("2d");
+    if (!g) return;
+    const src = document.createElement("canvas");
+    src.width = 256; src.height = 256;
+    const sg = src.getContext("2d")!;
+    sg.fillStyle = "#6a5a8a"; sg.fillRect(0, 0, 256, 256);
+    g.globalAlpha = 0.5;
+    g.drawImage(src, 0, 0, c.width, c.height);
+    g.getImageData(0, 0, 1, 1);
+    const t0 = performance.now();
+    for (let i = 0; i < 20; i++) g.drawImage(src, 0, 0, c.width, c.height);
+    g.getImageData(0, 0, 1, 1);
+    const passe = (performance.now() - t0) / 20;
+    if (passe > 1.2) {
+      qualite = Math.ceil(Math.log(1 / max) / Math.log(0.8));
+      perfBaisse = true;
+      resize();
+    }
+  } catch { /* pas de banc : on garde la densité de l'écran */ }
+}
+/** Une fois la densité baissée, elle ne remonte plus pendant la session (sinon un à-coup toutes les 8 à 10 s). */
+let perfBaisse = false;
+
 function suivrePerf(dt: number): void {
   if (econome || phase !== "carte" || dt <= 0 || dt > 0.25) return;
+  if (!bancFait && map.ready) bancGpu();
   perfT += dt; perfN++;
   if (dt > 1 / 40) perfLent++;
   if (perfT < 2) return;
   const lent = perfLent / perfN;
   const max = Math.min(window.devicePixelRatio || 1, 2);
-  if (lent > 0.3 && max * Math.pow(0.8, qualite) > 1) { qualite++; resize(); }
-  else if (lent < 0.03 && qualite > 0 && perfT > 6) { qualite--; resize(); }
+  if (lent > 0.3 && max * Math.pow(0.8, qualite) > 1) { qualite++; perfBaisse = true; resize(); }
+  else if (lent < 0.03 && qualite > 0 && perfT > 6 && !perfBaisse) { qualite--; resize(); }
   else if (lent >= 0.03 && perfT < 6) return;
   perfT = 0; perfN = 0; perfLent = 0;
 }
