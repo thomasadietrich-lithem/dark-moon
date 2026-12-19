@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.172 (2026-12-19)
+- Escouades : la première à l'âge II, la deuxième à l'âge IV, la troisième à l'âge V. À l'âge I, la pastille reste visible avec un cadenas « Âge II » (C253).
+- La mission 3 et les suivantes commencent à l'âge II.
+- La zone de toucher d'une escouade est centrée sur le porte-étendard (C254).
+
 ## 0.0.171 (2026-12-19)
 - Sur les cases du bord de la carte, les escouades et les bandes se placent vers l'intérieur, hors de la brume du bord (C251).
 - Quand une bande de squelettes prévue par la mission sort, la caméra zoome sur elle puis dézoome (C252).

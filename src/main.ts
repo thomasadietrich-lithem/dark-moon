@@ -261,12 +261,14 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
 
 /**
  * Construire une escouade depuis la citadelle (Thomas, 2026-12-16) : une par une, toutes au même prix ; l'âge fixe le
- * nombre maximum (1, 2 puis 3). Le rang vient de la recherche Militaire et vaut pour toutes.
+ * nombre maximum (aucune à l'âge I, 1 à l'âge II, 2 à l'âge IV, 3 à l'âge V : C253). Le rang vient de la recherche Militaire et vaut pour toutes.
  */
 function choixEscouade(id: number): Choix | null {
   if (!dev.actif("escouade")) return null;
   const n = jeu.escouadesPrevues();
   const max = jeu.maxEscouades();
+  // C253 : pas d'escouade avant l'âge II ; la pastille reste visible avec son cadenas
+  if (max === 0) return { picto: "epees", nom: tr("Escouade"), detail: "", duree: DUREE_ESCOUADE, prix: PRIX_ESCOUADE, age: 2, valider: () => undefined };
   if (n >= max) return null;
   rangDuPicto(rangDe(jeu.rangMilitaire));
   return {
@@ -421,7 +423,10 @@ function escouadeA(mx: number, my: number): Escouade | null {
       const f = map.fiches[e.tuile];
       if (f && Math.hypot(mx - f.x, my - f.y) < 22 / cam.k + 6) continue;
     }
-    if (mx >= b.x0 - pad && mx <= b.x1 + pad && my >= b.y0 - pad && my <= b.y1 + pad && p.y > by) {
+    // C254 (Thomas, 2026-12-19 14 h 12) : le porte-étendard est toujours au centre de la zone de toucher
+    const cx = p.x, cy = (b.y0 + p.y) / 2;
+    const hw = Math.max(cx - b.x0, b.x1 - cx), hh = Math.max(cy - b.y0, b.y1 - cy);
+    if (Math.abs(mx - cx) <= hw + pad && Math.abs(my - cy) <= hh + pad && p.y > by) {
       best = e;
       by = p.y;
     }
@@ -2761,6 +2766,10 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
   sangEnAttente = null;
   horloge.debloquerTout();
   if (arbre) arbre.acquis = new Set(ACQUIS_DEPART);
+  // C253 : la mission 3 et les suivantes reprennent à l'âge II (la mission 2 s'y termine), sauf si le scénario dit autre chose
+  const ageDep = (SC as { age_depart?: number }).age_depart ?? (jeu.mode === "campagne" && jeu.mission >= 3 ? 2 : 1);
+  for (let a = 2; a <= ageDep; a++) arbre?.acquis.add(`age${a}`);
+  jeu.age = Math.max(jeu.age, ageDep);
   horloge.jour = SC.saisons?.debut_jour ?? 165;
   jeu.debutPartie = horloge.jour;
   dernierJour = horloge.jour;
