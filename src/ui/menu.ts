@@ -37,7 +37,7 @@ export interface StatsFin {
 export interface ActionsMenu {
   nouvellePartie(mode?: "campagne" | "libre", mission?: number): void;
   /** Partie en cours, pour « Continuer » et la date de la Pause. */
-  resume(): { mode: "campagne" | "libre"; mission: number; date: string; finie?: boolean };
+  resume(): { mode: "campagne" | "libre"; mission: number; date: string; finie?: boolean; suivante?: number };
   sauver(): void;
   stats(): StatsFin;
   /** Qualité visuelle Économe (densité 1, brouillard vivant, voiles et éclaircies coupés, 30 i/s) ou Maximale. */
@@ -466,6 +466,35 @@ export class Menu {
   }
 
   /** Un écran du menu est affiché (menu principal, pause ou paramètres). */
+  /** Bouton « Continuer » du menu principal (C242 : après une victoire, il mène à la mission suivante). */
+  private continuerHtml(): string {
+    const t = tr;
+    const r = this.actions.resume();
+    const mis = (titre: string, sous: string, act: string, cls = "", chev = true) =>
+      `<button class="mis ${cls}" data-a="${act}"><div class="num">${I.lune}</div><div class="txt"><b>${t(titre)}</b>${sous ? `<span>${sous}</span>` : ""}</div>${chev ? '<div class="chev">›</div>' : ""}</button>`;
+    if (r.finie && r.suivante) return mis("Continuer", `${t("Campagne")} ${r.suivante}`, "suite");
+    if (r.finie) return mis("Continuer", t("Partie terminée"), "", "ferme", false);
+    return mis("Continuer", `${t(r.mode === "libre" ? "Partie libre" : "Campagne")}${r.mode === "campagne" ? ` ${r.mission}` : ""} · ${esc(r.date)}`, "continuer");
+  }
+
+  /** Remet à jour « Continuer » quand la partie change derrière le menu (sauvegarde chargée après coup). */
+  rafraichirContinuer(): void {
+    if (!this.affiche || this.ecran !== "menu") return;
+    const b = this.sc.querySelector<HTMLButtonElement>('.droite .mis[data-a="continuer"],.droite .mis[data-a="suite"],.droite .mis.ferme:first-child');
+    if (!b) return;
+    const d = document.createElement("div");
+    d.innerHTML = this.continuerHtml();
+    const nb = d.firstElementChild as HTMLButtonElement;
+    nb.style.cssText = b.style.cssText;
+    b.replaceWith(nb);
+    if (nb.dataset.a === "continuer") nb.onclick = () => this.fermer();
+    else if (nb.dataset.a === "suite") nb.onclick = () => {
+      const n = this.actions.resume().suivante;
+      if (n) this.actions.nouvellePartie("campagne", n);
+      this.fermer();
+    };
+  }
+
   get affiche(): boolean { return this.root.classList.contains("on"); }
 
   fermer(): void {
@@ -545,11 +574,9 @@ export class Menu {
       `<button class="mis ${cls}" data-a="${act}"><div class="num">${ic}</div><div class="txt"><b>${t(titre)}</b>${sous ? `<span>${sous}</span>` : ""}</div>${chev ? '<div class="chev">›</div>' : ""}</button>`;
     const gagnees = PREFS.lire("campagne_gagnees", Number(localStorage.getItem("dm_campagne") ?? 0) || 0);
     if (e === "menu") {
-      const r = this.actions.resume();
-      const sous = `${t(r.mode === "libre" ? "Partie libre" : "Campagne")}${r.mode === "campagne" ? ` ${r.mission}` : ""} · ${esc(r.date)}`;
       return `<div class="gauche"><img class="lunec" alt="" src="${__LUNE_COURONNE__}"><h1>MOON CROWN</h1><div class="st">LTH Studio</div></div>
 <div class="droite">
- ${r.finie ? mis(I.lune, "Continuer", t("Partie terminée"), "", "ferme", false) : mis(I.lune, "Continuer", sous, "continuer")}
+ ${this.continuerHtml()}
  ${mis(I.tour, "Nouvelle partie", t("Campagne ou partie libre"), "jouer")}
  <button class="mis boutique ferme" disabled><div class="num">${I.diamant}</div><div class="txt"><b>${t("Boutique")}</b></div><i class="soon">${t("à venir")}</i></button>
  <div class="deux">${mis(I.livre, "Encyclopédie", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}${mis(I.coupe, "Succès", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}</div>
@@ -695,6 +722,12 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
     const A: Record<string, () => void> = {
       retour: () => this.retour(),
       continuer: () => this.fermer(),
+      // C242 : mission gagnée, « Continuer » lance la suivante
+      suite: () => {
+        const n = this.actions.resume().suivante;
+        if (n) this.actions.nouvellePartie("campagne", n);
+        this.fermer();
+      },
       jouer: () => this.montrer("jouer"),
       boutique: () => this.montrer("boutique"),
       savoir: () => this.montrer("savoir"),

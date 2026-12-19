@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.166
+- Après une victoire en campagne, « Continuer » lance la mission suivante, même après avoir quitté le jeu (C242).
+- Chaque objectif des missions 1 et 2 a son picto : losange rouge pour une affaire, flocon pour l'hiver, Âge II, argile, nourriture pour la Réserve II (C243).
+
 ## 0.0.165
 - Mission 1 (s01 rév. 42) : dans l'événement du passeur, « Reconstruire le vieux pont » devient « Chercher un autre passage », gratuit et sans effet.
 

@@ -892,6 +892,7 @@ function draw(): void {
       centreAuDepart = true;
       poserCitadelle();
       charger();
+      menu?.rafraichirContinuer();
       centrer();
     }
     // C198 (Thomas, 2026-12-19 10 h 19) : mission sans saisons (dévoilement « saisons » caché) = été figé, ni neige ni feuilles mortes
@@ -1157,6 +1158,8 @@ function draw(): void {
         jeu.victoire = true;
         finDePartie = true;
         const suivante = jeu.mode === "campagne" && jeu.mission < MISSIONS.length ? jeu.mission + 1 : 0;
+        // C242 (Thomas, 2026-12-19 13 h 44) : après une victoire, « Continuer » mène à la mission suivante, même après avoir quitté
+        if (suivante) localStorage.setItem("dm_suite", String(suivante));
         if (jeu.mode === "campagne") localStorage.setItem("dm_campagne", String(Math.max(Number(localStorage.getItem("dm_campagne") ?? 0), jeu.mission)));
         son.jouer("victoire");
         const et = etoilesFin(horloge.jour - jeu.debutPartie, jeu.peur);
@@ -2532,6 +2535,8 @@ function sauver(): void {
 /** Reprend la partie sauvegardée, s'il y en a une (après une mise à jour de la démo, Thomas 2026-12-16). */
 function charger(): void {
   const s = lire<Sauvegarde>();
+  const suite = Number(localStorage.getItem("dm_suite") ?? 0) || 0;
+  if (suite && (!s || s.v !== 1 || s.jeu?.victoire)) { effacer(); nouvellePartie("campagne", suite); return; }
   if (!s || s.v !== 1) return;
   if (s.jeu?.victoire) { effacer(); return; }
   try {
@@ -2571,6 +2576,7 @@ function poserCitadelle(): void {
  * donné (Recommencer), on garde celui de la partie en cours. Partie libre : or et bois de départ variables (graine).
  */
 function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
+  localStorage.removeItem("dm_suite");
   const m = mode ?? jeu.mode ?? "campagne";
   const mis = mission ?? jeu.mission ?? 1;
   jeu = new Jeu();
@@ -2620,7 +2626,7 @@ function startMap(): void {
   menu = new Menu(horloge, map, {
     nouvellePartie,
     // C186 : une partie gagnée ou perdue ne se continue pas
-    resume: () => ({ mode: jeu.mode, mission: jeu.mission, date: dateTexte(horloge.jour), finie: finDePartie || !!jeu.victoire }),
+    resume: () => ({ mode: jeu.mode, mission: jeu.mission, date: dateTexte(horloge.jour), finie: finDePartie || !!jeu.victoire, suivante: jeu.victoire && jeu.mode === "campagne" && jeu.mission < MISSIONS.length ? jeu.mission + 1 : 0 }),
     sauver,
     stats: () => ({
       mois: Math.max(1, Math.round((horloge.jour - jeu.debutPartie) / 30)),

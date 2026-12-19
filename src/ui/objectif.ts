@@ -13,6 +13,15 @@ const PICTOS_OBJ: Record<string, string[]> = {
 explore2: ["boussole"], explore3: ["boussole"], reg6: ["drapeau"], reg8: ["drapeau"],
     stock30: ["nourriture", "bois"], vivres40: ["nourriture"], depot_vivres: ["nourriture"],
   champs1: ["nourriture"], scierie: ["bois"], maisons1: ["maison"], maisons2: ["maison"],
+  // C243 (Thomas, 2026-12-19 13 h 45) : un picto pour chaque objectif, missions 1 et 2
+  premier_evenement: ["#losange"], affaire_grain: ["#losange", "nourriture"], nourriture30: ["nourriture"],
+  age2: ["t_age2"], hiver_sans_famine: ["#flocon", "nourriture"], briqueterie: ["argile"],
+  depot_vivres2: ["nourriture"], reserve2: ["nourriture"],
+};
+/** Pictos dessinés en SVG pour les objectifs sans ressource : losange rouge d'événement (marqueur C), flocon d'hiver. */
+const SVG_OBJ: Record<string, string> = {
+  "#losange": `<svg viewBox="0 0 20 20"><path d="M10 2 L17 10 L10 18 L3 10 Z" fill="#b3241c" stroke="#ffd678" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 6 V11.5 M10 14 V14.2" stroke="#fff3d6" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  "#flocon": `<svg viewBox="0 0 20 20"><g stroke="#e8f2ff" stroke-width="1.6" stroke-linecap="round"><path d="M10 2 V18 M3.1 6 L16.9 14 M3.1 14 L16.9 6"/><path d="M8 3.6 L10 5.4 L12 3.6 M8 16.4 L10 14.6 L12 16.4" fill="none"/></g></svg>`,
 };
 const FLECHE = `<svg viewBox="0 0 20 20"><path d="M3 4 L17 10 L3 16 L7 10 Z" fill="#14121e" stroke="#ffd678" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 function icone(p: string, d: number): HTMLCanvasElement {
@@ -409,8 +418,13 @@ export class WidgetObjectif {
     if (i >= 0) {
       const pi = document.createElement("span");
       pi.className = "pi";
-      if (o.id === "final") pi.innerHTML = FLECHE;
-      else for (const k of PICTOS_OBJ[o.id] ?? []) pi.appendChild(icone(k, 18));
+      if (o.id === "final" && /r[ée]serve|reserve|granary|storehouse/i.test(o.titre)) pi.appendChild(icone("nourriture", 18));
+      else if (o.id === "final") pi.innerHTML = FLECHE;
+      else
+        for (const k of PICTOS_OBJ[o.id] ?? []) {
+          if (SVG_OBJ[k]) pi.insertAdjacentHTML("beforeend", SVG_OBJ[k]);
+          else pi.appendChild(icone(k, 18));
+        }
       if (pi.childNodes.length) this.titre.appendChild(pi);
     }
     poserTexte(this.texte, tr(o.titre));
