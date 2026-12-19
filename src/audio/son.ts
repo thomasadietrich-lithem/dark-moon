@@ -13,7 +13,12 @@ type Ciel = "jour" | "nuit" | "lune";
 
 const BOUCLES = ["amb_vent", "amb_grillons", "amb_lune", "peur_bourdon", "peur_coeur", "peur_foule", "boucle_combat", "boucle_marche"];
 const PONCTUELS = ["ev_oiseau1", "ev_oiseau2", "ev_oiseau_nuit"];
-const MUSIQUES = ["musique_1", "musique_2"];
+/**
+ * Musique en deux banques (Thomas, 2026-12-19 13 h 18) : calme par défaut, angoissante quand la Peur ou une faction
+ * atteint 70 ; jamais de silence ; ordre au hasard, pas deux fois le même de suite.
+ */
+const BANQUES: Record<"calme" | "tension", string[]> = { calme: ["calme_1", "calme_2"], tension: ["tension_1"] };
+const MUSIQUES = [...BANQUES.calme, ...BANQUES.tension];
 const EFFETS: Effet[] = ["ui_clic", "ui_ouvrir", "ui_fermer", "or_depense", "chantier_lance", "batiment_termine", "chantier_annule", "recherche_acquise", "case_exploree", "action_impossible", "alerte", "peur_monte", "peur_descend", "influence", "victoire", "evt_pleine_lune", "evt_lune_de_sang", "notification", "revendication"];
 
 /** Hasard propre au son (affichage seulement, jamais la logique du jeu). */
@@ -53,11 +58,9 @@ export class Son {
   private marche = false;
   private tension = false;
   // musique : les morceaux s'enchaînent en fondu de 3 s (le silence de 60 à 180 s est en suspens, 2026-12-19)
-  private morceau: { nom: string; src: AudioBufferSourceNode; g: GainNode; debut: number; offset: number; fondu: number; tensionDepuis: number } | null = null;
-  private suspendu: { nom: string; pos: number } | null = null;
+  private morceau: { nom: string; banque: "calme" | "tension"; src: AudioBufferSourceNode; g: GainNode; debut: number; offset: number; fondu: number } | null = null;
   // premier morceau dès que les sons sont chargés, sur le menu principal (Thomas, 2026-12-18 : sans à-coup au lancement)
   private prochainMorceau = 0;
-  private indexMorceau = 0;
   private dernierEffet = new Map<string, number>();
 
   constructor(private base = "sons/") {
@@ -186,7 +189,7 @@ export class Son {
    * À chaque image : ciel (jour, nuit, pleine lune ou lune de sang), Peur 0 à 100, combat à l'écran, escouade en marche.
    * `calme` : faux quand le jeu est en pause ou qu'un menu couvre la carte (l'ambiance baisse, la musique continue).
    */
-  maj(o: { nuit: number; pleineLune: boolean; sang: boolean; peur: number; combat: boolean; marche: boolean; actif: boolean; menu?: boolean }): void {
+  maj(o: { nuit: number; pleineLune: boolean; sang: boolean; peur: number; combat: boolean; marche: boolean; actif: boolean; menu?: boolean; influence?: number }): void {
     const ac = this.ac;
     if (!ac) return;
     const t = ac.currentTime;
@@ -232,52 +235,43 @@ export class Son {
     this.boucle("boucle_marche", o.marche && o.actif ? 0.25 : 0, 0.5, this.sfx);
     // musique par moments
     // sur le menu principal, rien ne coupe la musique ; elle continue telle quelle quand la partie démarre
-    this.tension = !o.menu && (ciel === "lune" || v >= 70 || o.combat);
+    // banque angoissante : Peur ≥ 70 ou une faction à 70 % ou plus (la lune et les combats ne jouent plus)
+    this.tension = !o.menu && (v >= 70 || (o.influence ?? 0) >= 70);
     this.musique(t);
   }
 
   private musique(t: number): void {
+    const voulu: "calme" | "tension" = this.tension ? "tension" : "calme";
     const m = this.morceau;
     if (m) {
-      if (this.tension) {
-        // tension : la musique se retire en fondu (4 s) et se met en pause
-        m.g.gain.setTargetAtTime(0, t, 1.3);
-        if (t - m.tensionDepuis > 4.5 || m.g.gain.value < 0.01) {
-          this.suspendu = { nom: m.nom, pos: m.offset + (t - m.debut) };
-          m.src.onended = null;
-          m.src.stop();
-          this.morceau = null;
-        }
-      } else {
-        m.tensionDepuis = t;
-        // fil SONS (Thomas, 2026-12-19 13 h 08) : plus de silence entre deux morceaux ; à 3 s de la fin, le morceau
-        // s'efface et le suivant entre en fondu
-        const reste = (m.src.buffer?.duration ?? 0) - (m.offset + (t - m.debut));
-        if (reste < 3) {
-          m.g.gain.setTargetAtTime(0, t, 0.9);
-          this.morceau = null;
-          this.prochainMorceau = t;
-          return;
-        }
-        m.g.gain.setTargetAtTime(1, t, m.fondu);
-      }
-      return;
-    }
-    if (this.tension) return;
-    if (this.suspendu) {
-      const s = this.suspendu;
-      this.suspendu = null;
-      this.lancerMorceau(s.nom, s.pos, 1.6, t);
+      const reste = (m.src.buffer?.duration ?? 0) - (m.offset + (t - m.debut));
+      if (m.banque !== voulu) this.enchainer(m, voulu, 1.6, t);          // bascule : fondu croisé d'environ 5 s
+      else if (reste < 3) this.enchainer(m, voulu, 0.9, t);              // morceau suivant : fondu d'environ 3 s
+      else m.g.gain.setTargetAtTime(1, t, m.fondu);
       return;
     }
     if (t < this.prochainMorceau) return;
-    const nom = MUSIQUES[this.indexMorceau % MUSIQUES.length];
-    if (!this.tampons.has(nom)) return;
-    this.indexMorceau++;
-    this.lancerMorceau(nom, 0, 1, t);   // constante 1 s : entrée en fondu d'environ 3 s
+    this.enchainer(null, voulu, 1, t);
   }
 
-  private lancerMorceau(nom: string, offset: number, fondu: number, t: number): void {
+  /** Efface le morceau en cours (s'il y en a un) et lance un morceau de la banque, tiré au hasard. */
+  private enchainer(m: Son["morceau"], banque: "calme" | "tension", fondu: number, t: number): void {
+    const dispo = BANQUES[banque].filter((n) => this.tampons.has(n));
+    if (!dispo.length) return;
+    const choix = dispo.length > 1 ? dispo.filter((n) => n !== m?.nom && n !== this.dernierMorceau) : dispo;
+    const nom = (choix.length ? choix : dispo)[Math.floor(Math.random() * (choix.length ? choix : dispo).length)];
+    if (m) {
+      m.src.onended = null;
+      m.g.gain.setTargetAtTime(0, t, fondu);
+      try { m.src.stop(t + fondu * 4); } catch { /* déjà arrêté */ }
+    }
+    this.dernierMorceau = nom;
+    this.lancerMorceau(nom, banque, 0, fondu, t);
+  }
+
+  private dernierMorceau = "";
+
+  private lancerMorceau(nom: string, banque: "calme" | "tension", offset: number, fondu: number, t: number): void {
     const ac = this.ac!;
     const b = this.tampons.get(nom);
     if (!b) return;
@@ -288,7 +282,7 @@ export class Son {
     src.connect(g);
     g.connect(this.mus);
     src.start(0, Math.min(offset, b.duration - 0.1));
-    const m = { nom, src, g, debut: t, offset, fondu, tensionDepuis: t };
+    const m = { nom, banque, src, g, debut: t, offset, fondu };
     this.morceau = m;
     src.onended = () => {
       if (this.morceau === m) {

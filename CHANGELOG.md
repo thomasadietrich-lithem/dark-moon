@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.161 (2026-12-19)
+- Musique en deux banques : calme (Medieval Exploration, Lament for a Warrior's Soul) et angoissante (Dark Forest) quand la Peur ou une faction atteint 70 ; fondu croisé de 5 s à la bascule, 3 s entre deux morceaux, jamais de silence. Le piano sort.
+
 ## 0.0.160 (2026-12-19)
 - Sons de fin de chantier : trois coups de maillet qui montent (réussi) et nouveau son qui descend quand un chantier est annulé.
 
