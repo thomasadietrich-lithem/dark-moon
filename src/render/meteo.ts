@@ -166,7 +166,8 @@ export class Meteo {
       v.addColorStop(0, "rgba(20,25,40,0)");
       v.addColorStop(1, `rgba(20,25,40,${(0.35 * fo * chaud).toFixed(3)})`);
       g.fillStyle = v;
-      g.fillRect(0, 0, MW, MH);
+      // C308 : au-delà de la carte aussi, sinon le bord de la carte se voit pendant l'orage (cadre rectangulaire)
+      g.fillRect(-MW, -MH, MW * 3, MH * 3);
     }
   }
 

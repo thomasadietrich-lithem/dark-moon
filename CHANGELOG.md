@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.224 — 19 décembre 2026
+- Orage : l'assombrissement des bords couvre aussi l'au-delà de la carte ; le bord rectangulaire de la carte ne se voit plus (C308).
+
 ## 0.0.223 — 19 décembre 2026
 - Écran de fin : plus de phrase pour expliquer l'étoile perdue à cause des morts ; l'étoile en moins reste (C306).
 
