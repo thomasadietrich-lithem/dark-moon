@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.195 (2026-12-19)
+- Carte de la mission 2 (Avalune II) : la région 15, à l'ouest, passe d'argilière à friche (Thomas). L'argile la plus proche de la citadelle est maintenant la 25.
+
 ## 0.0.194 (2026-12-19)
 - Carte de la mission 2 (Avalune II), à la demande de Thomas : la région 38 passe d'argilière à pré (nourriture), la 7 d'argilière à friche, et la 25 de friche à argilière. L'éclaireur doit voyager pour trouver l'argile.
 ## 0.0.193
