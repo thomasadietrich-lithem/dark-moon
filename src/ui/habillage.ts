@@ -12,8 +12,10 @@ declare const __PIERRE_VEINES__: string;
 
 /** Petits widgets du jeu : bandeau du haut, colonne de droite, ressources, objectif, cloche. */
 const WIDGETS = [".bdo .wid", ".bdc button", ".res button", ".obj", ".jnb"];
-/** Grands panneaux (économie, fiche de la roue, fenêtres du bandeau) : mêmes veines, fond opaque inchangé. */
-const PANNEAUX = [".eco", ".rad .fi", ".grand .box"];
+/*
+ * Les grands panneaux (économie, recherche, fenêtres du bandeau, fiche de la roue) gardent leur fond uni : les veines
+ * les alourdissaient (Thomas, 2026-12-19).
+ */
 
 const VEINES = `url(${__PIERRE_VEINES__}) var(--vx,0px) var(--vy,0px)/${H.texture}px`;
 const RELIEF = "inset 2px 2px 0 rgba(255,255,255,.16),inset -2px -2px 0 rgba(0,0,0,.38)";
@@ -26,12 +28,11 @@ const RELIEF = "inset 2px 2px 0 rgba(255,255,255,.16),inset -2px -2px 0 rgba(0,0
 const fort = (l: string[]) => l.map((x) => `${x}:not(#_)`).join(",");
 
 function css(): string {
-  const w = fort(WIDGETS), p = fort(PANNEAUX);
+  const w = fort(WIDGETS);
   return `
 ${w}{background:${VEINES},${H.voile};backdrop-filter:blur(${H.flou}px);-webkit-backdrop-filter:blur(${H.flou}px);border:0;box-shadow:${RELIEF};text-shadow:0 1px 0 rgba(0,0,0,.85)}
-${p}{background-image:linear-gradient(${H.voilePanneau},${H.voilePanneau}),url(${__PIERRE_VEINES__});background-position:0 0,var(--vx,0px) var(--vy,0px);background-size:auto,${H.texture}px;box-shadow:${RELIEF},0 4px 14px rgba(0,0,0,.5)}
-@supports (corner-shape:bevel){${w},${p}{border-radius:${H.biseau}px;corner-shape:bevel}}
-@supports not (corner-shape:bevel){${w},${p}{border-radius:3px}}`;
+@supports (corner-shape:bevel){${w}{border-radius:${H.biseau}px;corner-shape:bevel}}
+@supports not (corner-shape:bevel){${w}{border-radius:3px}}`;
 }
 
 /** Tirage fixe (suite de Weyl + mélange) : le n-ième widget a toujours le même décalage. */
@@ -45,7 +46,7 @@ function tirage(n: number): [number, number] {
 }
 
 let compte = 0;
-const SEL = [...WIDGETS, ...PANNEAUX].join(",");
+const SEL = WIDGETS.join(",");
 
 function varier(el: Element): void {
   if (!(el instanceof HTMLElement) || el.dataset.veines) return;
