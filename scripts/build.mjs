@@ -36,7 +36,7 @@ if (process.argv.includes("--tests")) {
     format: "iife",
     target: "es2020",
     write: false,
-    minify: true,
+    minify: process.env.NOMIN ? false : true,
     define: {
       __STUDIO__: JSON.stringify(studio),
       __PUBLIC__: process.argv.includes("--public") ? "true" : "false",

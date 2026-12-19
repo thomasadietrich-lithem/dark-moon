@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.189 — 2026-12-19
+- Correctif urgent : écran noir au lancement en 0.0.188 (un objectif sans mesure faisait planter le chargement des objectifs). Contrôle ajouté avant chaque mise à jour : chargement à froid et missions 1 à 3 sans erreur.
+
 ## 0.0.188 — 2026-12-19
 - C265 : pendant le chantier d'un stockage, la jauge montre la pastille du Stockage (l'entrepôt à poulie) et non plus la ressource.
 - Mission 2 rév. 39 : « Remplir le grenier : 50 de nourriture » sans date ni défaite ; « Rentrer 30 de nourriture avant l'hiver » retiré. Un objectif de stock atteint une fois reste acquis.
