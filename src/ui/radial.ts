@@ -14,7 +14,10 @@ import { NOM_STOCK, PICTO_STOCK, STOCKS, type Prix, type Stock } from "../data/b
  * chaque bouton revient à la même place (le stockage toujours au même endroit). Six places, de 60° en 60°, à partir du
  * haut et dans le sens des aiguilles d'une montre.
  */
-const PLACE_PREFEREE: Record<string, number> = { maison: 0, boussole: 0, drapeau: 0, epees: 5, caisse: 1, loupe: 2, citadelle: 4 };
+// C202 (Thomas, 2026-12-19 10 h 34) : Citadelle en haut, Maisons en haut à droite, Stockage en bas à droite,
+// Prospecter et Éclaireur à gauche ; l'âge et l'escouade en bas. Places en sixièmes de tour (décimales permises).
+const PLACE_PREFEREE: Record<string, number> = { citadelle: 0, boussole: 0, drapeau: 0, maison: 1, caisse: 2, epees: 3.6, loupe: 4.5, longuevue: 5.4 };
+const placePreferee = (p: string): number | undefined => (p.startsWith("t_age") ? 2.9 : PLACE_PREFEREE[p]);
 /** Places de la roue : six au moins, davantage s'il y a plus de choix (C144 : sept choix se chevauchaient). */
 function places(n: number): number[] {
   const N = Math.max(6, n);
@@ -33,10 +36,10 @@ function placerAngles(choix: Choix[], sx: number, sy: number, R: number, rx: num
   const pris = new Array(N).fill(false);
   const out: number[] = new Array(choix.length);
   // d'abord ceux qui ont une place préférée, puis les autres (bâtiment de case : en haut par défaut)
-  const ordre = choix.map((c, i) => i).sort((i, j) => (PLACE_PREFEREE[choix[i].picto] === undefined ? 1 : 0) - (PLACE_PREFEREE[choix[j].picto] === undefined ? 1 : 0));
+  const ordre = choix.map((c, i) => i).sort((i, j) => (placePreferee(choix[i].picto) === undefined ? 1 : 0) - (placePreferee(choix[j].picto) === undefined ? 1 : 0));
   for (const i of ordre) {
     // place préférée (en sixièmes de tour) ramenée à la plus proche des N places
-    const pref = Math.round(((PLACE_PREFEREE[choix[i].picto] ?? 0) * N) / 6) % N;
+    const pref = Math.round(((placePreferee(choix[i].picto) ?? 0) * N) / 6) % N;
     // la place libre et permise la plus proche de la préférée (à égalité, sens des aiguilles d'une montre)
     let best = -1;
     for (let e = 0; e < 2 * N; e++) {
@@ -151,6 +154,7 @@ export class MenuCirculaire {
       .rad .fi.rb .pil{height:30px;border-radius:15px;padding:0 16px;font:15px Georgia,serif;background:rgba(255,214,120,.16);border:1px solid #ffd678;color:#ffe7ad;cursor:pointer}
       .rad .fi.rb .pil:disabled{background:none;border-color:rgba(200,190,170,.3);color:rgba(242,236,220,.45);cursor:default;opacity:1}
       .rad .it.sel{z-index:2}
+      .rad .it.dessous{opacity:.22;transition:opacity .15s}
       .rad .fi.court::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:rgba(255,214,120,.45)}`;
     document.head.appendChild(css);
     this.root.className = "rad";
@@ -220,7 +224,7 @@ export class MenuCirculaire {
         // retoucher un choix déjà ouvert le referme (deuxième roue ou bulle ; Thomas, 2026-12-16)
         const ouvert = b.classList.contains("sel");
         this.root.querySelectorAll(".it.sous, .fi, .roue.deux").forEach((x) => x.remove());
-        items.forEach((x) => x.classList.toggle("sel", !ouvert && x === b));
+        items.forEach((x) => { x.classList.toggle("sel", !ouvert && x === b); x.classList.remove("dessous"); });
         if (ouvert) return;
         if (c.sous) {
           // deuxième cercle (Thomas, 2026-12-16 : « au clic, ça ouvre une deuxième rangée de bâtiments ») : les dépôts
@@ -255,7 +259,7 @@ export class MenuCirculaire {
             b2.onclick = () => {
               const ouvert2 = b2.classList.contains("sel");
               this.root.querySelectorAll(".fi").forEach((x) => x.remove());
-              sousItems.forEach((x) => x.classList.toggle("sel", !ouvert2 && x === b2));
+              sousItems.forEach((x) => { x.classList.toggle("sel", !ouvert2 && x === b2); x.classList.remove("dessous"); });
               if (ouvert2) return;
               this.ruban(s, b2, sx, sy);
             };
@@ -401,8 +405,10 @@ export class MenuCirculaire {
       const oc = (o.querySelector("canvas") ?? o).getBoundingClientRect();
       const ox = oc.left + oc.width / 2, oy = oc.top + oc.height / 2, r = oc.width / 2 + 5;
       if (Math.abs(oy - cy) >= d / 2 + r || (ox - cx) * sens <= 0) continue;
+      // C201 (Thomas, 2026-12-19 10 h 34) : la bande passe DEVANT les pastilles qu'elle traverse (plus de découpe),
+      // qui s'effacent derrière elle ; le texte commence juste après la pastille choisie
       trous.push({ x: (ox - cx) * sens, y: oy - cy, r });
-      bord = Math.max(bord, (ox - cx) * sens + r + 6);
+      o.classList.add("dessous");
     }
     const f = document.createElement("div");
     f.className = "fi rb" + (droite ? "" : " g");
@@ -487,7 +493,7 @@ export class MenuCirculaire {
     }
     f.style.left = `${droite ? cx : cx - w}px`;
     // découpes : coordonnées dans la bande (origine en haut à gauche)
-    if (trous.length) {
+    if (false && trous.length) {
       const m = trous.map((t) => `radial-gradient(circle at ${droite ? t.x : w - t.x}px ${d / 2 + t.y}px, transparent ${t.r}px, #000 ${t.r + 0.5}px)`).join(",");
       corps.style.setProperty("-webkit-mask-image", m);
       corps.style.setProperty("mask-image", m);
