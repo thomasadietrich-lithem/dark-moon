@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.233 — 19 décembre 2026
+- Citadelle : le même dessin validé (planche v5) dans toutes les missions, posé sur la base de chaque mission. Plus d'anneau de sable en missions 4 et 5, et la mission 5 est plus compacte (C314, validé par Thomas).
+
 ## 0.0.232 — 19 décembre 2026
 - Mission 4 rév. 17 : l'Âge III demande 4 cases dans cette mission (cases_age). Missions 3 rév. 22 et 5 rév. 8 (champ impatience, pas encore utilisé par le jeu).
 

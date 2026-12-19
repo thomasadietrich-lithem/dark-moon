@@ -14,17 +14,40 @@ declare const __BATIMENTS__: {
 
 const META_BASE = __BATIMENTS__.meta;
 /** Bâtiments de la variation de carte active d'abord (fil CARTE), sinon ceux de la carte de base. */
+/**
+ * C314 (Thomas, 2026-12-19 19 h 43 : « Reprends les layouts sur lesquels on s'est positionné ») : la citadelle d'une
+ * autre mission (cit<N>_C_M) reprend le dessin de référence (citadelle_C_M, planche v5) posé sur son propre centre,
+ * pour qu'un même niveau ait le même aspect et la même taille partout.
+ */
+const REF_CIT = /^cit(\d+)_(\d)_(\d)$/;
+const ALIAS = new Map<string, MetaImage>();
+type MetaImage = { x: number; y: number; w: number; h: number; lumieres: [number, number, string][] };
+function metaAlias(nom: string): MetaImage | undefined {
+  const a = ALIAS.get(nom);
+  if (a) return a;
+  const r = REF_CIT.exec(nom), propre = metaVariation(nom, META_BASE.images);
+  const ref = r && META_BASE.images[`citadelle_${r[2]}_${r[3]}`];
+  if (!r || !propre || !ref || !__BATIMENTS__.images[`citadelle_${r[2]}_${r[3]}`]) return propre;
+  // centre des exports : boîte de 170 calée sur le point de la citadelle, rognée en bas ou à droite au besoin
+  const cx = propre.x + 85, cy = propre.y + 85, rx = ref.x + ref.w / 2, ry = ref.y + ref.h / 2;
+  const dx = cx - rx, dy = cy - ry;
+  const m: MetaImage = { x: ref.x + dx, y: ref.y + dy, w: ref.w, h: ref.h, lumieres: ref.lumieres.map(([x, y, k]) => [x + dx, y + dy, k] as [number, number, string]) };
+  ALIAS.set(nom, m);
+  return m;
+}
 const META = {
   get citadelle() { return META_BASE.citadelle; },
   images: new Proxy({} as typeof META_BASE.images, {
-    get: (_, nom: string) => metaVariation(nom, META_BASE.images),
-    has: (_, nom: string) => !!metaVariation(nom, META_BASE.images),
+    get: (_, nom: string) => metaAlias(nom),
+    has: (_, nom: string) => !!metaAlias(nom),
   }),
 };
 /** Images décodées à la demande : on ne garde en mémoire que les groupes construits. */
 const CACHE = new Map<string, HTMLImageElement>();
 
 function image(nom: string): HTMLImageElement | null {
+  const r = REF_CIT.exec(nom);
+  if (r && ALIAS.has(nom)) nom = `citadelle_${r[2]}_${r[3]}`;
   const v = imageVariation(nom, __BATIMENTS__.images);
   if (!v) return null;
   let im = CACHE.get(v.cle);
