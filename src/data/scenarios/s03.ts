@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 11,
+ "revision": 12,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -269,10 +269,9 @@ export const S03: Scenario = {
  "regions_visibles": [
   5,
   33,
-  40,
-  45
+  40
  ],
- "regions_visibles_note": "Le camp et les 3 régions les plus proches. La lande (42) reste cachée : les traces y mènent, puis la bande en sort.",
+ "regions_visibles_note": "Thomas, atelier 2026-12-19 10 h 02.",
  "widgets": {
   "escouade": [
    "defense"
@@ -453,5 +452,7 @@ export const S03: Scenario = {
  "note_age": "Les escouades arrivent à l'Âge II (règle de Thomas, 2026-12-19 14 h 11) : la mission 3 commence à l'Âge II.",
  "fin_gravure": "g_fin_m3",
  "fin_gravure_note": "Gravure affichée avec le texte de fin (Ysolde, Gautier et Odon à la porte, au matin). À faire. Thomas, 2026-12-19 14 h 54 (« M3 OK »).",
+ "regions_fermees": [],
+ "regions_fermees_note": "Zones fermées posées par Thomas dans l'atelier (inaccessibles dans la mission : ni exploration ni revendication, trop lointaines).",
  "carte_variation": "avalune_3"
 } as unknown as Scenario;

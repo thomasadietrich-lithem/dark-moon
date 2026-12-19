@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.193
+- Contrées fermées (regions_fermees) : voile sombre hachuré avec un cadenas ; on ne peut ni les explorer, ni les revendiquer, et l'éclaireur les ignore. Mission 1 : 11 contrées, mission 2 : 7.
+- Mission 2 : la 38 visible au départ (s02 rév. 44) ; nouveau texte de la tuile de campagne. s01 rév. 45, s03 rév. 12.
+
 ## 0.0.192
 - Mission 2 : les étapes 2 et 3 n'en font plus qu'une, « Préparer l'hiver : 40 de nourriture et 25 de bois » ; chaque ressource reste acquise une fois atteinte (s02 rév. 42).
 

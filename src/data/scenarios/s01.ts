@@ -26,6 +26,7 @@ export interface Scenario {
   depart?: Record<string, number | string>;
   /** Cases visibles au départ (ids de art/export/regions.json) ; absent = citadelle et voisines choisies (s01 rév. 28). */
   regions_visibles?: number[];
+  regions_fermees?: number[];
   /** Défaites de la mission (prise en main) : [] = aucune ; « famine_totale »… La partie libre les garde toutes. */
   defaites?: string[];
   /** Saisons : « ete_fige » (mission 1 : ni hiver ni pleine lune) ou « normal » ; debut_jour = jour de départ. */
@@ -63,7 +64,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 44,
+ "revision": 45,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -549,5 +550,19 @@ export const S01: Scenario = {
    },
    "note": "Thomas, 2026-12-19 13 h 40 : en mission 1, l'alerte « Sans-abri » (bâtissez des Maisons) ne paraît qu'au début de l'objectif 5 « Construire de nouvelles habitations : Maisons I », jamais avant. Contrôle §10 : une seule notion à cet objectif (les maisons), cohérent."
   }
- }
+ },
+ "regions_fermees": [
+  6,
+  7,
+  10,
+  14,
+  20,
+  24,
+  30,
+  35,
+  38,
+  39,
+  46
+ ],
+ "regions_fermees_note": "Zones fermées posées par Thomas dans l'atelier (inaccessibles dans la mission : ni exploration ni revendication, trop lointaines)."
 };

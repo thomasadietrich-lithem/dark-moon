@@ -179,6 +179,10 @@ export class AnimatedMap {
   private lights: Light[] = [];
   private nextFlock = 2;
   private selLayer = canvas(MW, MH);
+  /** s0x regions_fermees (Thomas, 2026-12-19 16 h) : contrées hors de la mission, ni exploration ni revendication. */
+  fermees = new Set<number>();
+  private fermeesLayer = canvas(MW, MH);
+  private fermeesVide = true;
   /** Cases en cours d'annexion, dont les bords n'ont pas de pointillés du brouillard. */
   private fogConquete = new Set<number>();
   private snowMask = canvas(320, 180);
@@ -1078,11 +1082,57 @@ export class AnimatedMap {
    * peut être ouverte seule (Thomas, 2026-12-16).
    */
   explorable(id: number): boolean {
-    if (!this.hidden.has(id)) return false;
+    if (!this.hidden.has(id) || this.fermees.has(id)) return false;
     if (this.hidden.size === this.fiches.length) return true;
     // frontière terrestre commune (ou un pont) avec une case déjà explorée, possédée ou non (Thomas, 2026-12-17)
     // un lac exploré se traverse en barque (Thomas, 2026-12-17 20 h 23) : on explore aussi l'autre rive
     return [...(this.relies[id] ?? [])].some((j) => !this.hidden.has(j));
+  }
+
+  /** Pose les contrées fermées : voile sombre hachuré aux bords adoucis, dessiné par-dessus le brouillard. */
+  setFermees(ids: number[] | undefined): void {
+    this.fermees = new Set(ids ?? []);
+    const aff = this.fermeesLayer.getContext("2d")!;
+    aff.clearRect(0, 0, MW, MH);
+    this.fermeesVide = !this.fermees.size;
+    if (this.fermeesVide) return;
+    const m = canvas(MW, MH);
+    const mg = m.getContext("2d")!;
+    const img = mg.createImageData(MW, MH);
+    const set = new Set([...this.fermees].map((i) => i + 1));
+    for (let i = 0; i < MW * MH; i++) if (set.has(this.ids[i])) img.data[i * 4 + 3] = 255;
+    mg.putImageData(img, 0, 0);
+    const h = canvas(MW, MH);
+    const hg = h.getContext("2d")!;
+    hg.fillStyle = "rgba(8,10,24,0.5)";
+    hg.fillRect(0, 0, MW, MH);
+    hg.strokeStyle = "rgba(225,210,175,0.16)";
+    hg.lineWidth = 1.2;
+    hg.beginPath();
+    for (let k = -MH; k < MW; k += 9) { hg.moveTo(k, 0); hg.lineTo(k + MH, MH); }
+    hg.stroke();
+    hg.globalCompositeOperation = "destination-in";
+    hg.filter = "blur(5px)";
+    hg.drawImage(m, 0, 0);
+    hg.filter = "none";
+    aff.drawImage(h, 0, 0);
+    // un petit cadenas au centre de chaque contrée fermée
+    for (const id of this.fermees) {
+      const f = this.fiches[id];
+      if (!f) continue;
+      aff.save();
+      aff.translate(f.x, f.y);
+      aff.fillStyle = "rgba(16,24,54,0.85)";
+      aff.strokeStyle = "rgba(225,210,175,0.7)";
+      aff.lineWidth = 1;
+      aff.beginPath(); aff.arc(0, 0, 9, 0, Math.PI * 2); aff.fill(); aff.stroke();
+      aff.strokeStyle = "rgba(242,236,220,0.85)";
+      aff.lineWidth = 1.3;
+      aff.beginPath(); aff.arc(0, -1.5, 2.6, Math.PI, 0); aff.stroke();
+      aff.fillStyle = "rgba(242,236,220,0.85)";
+      aff.fillRect(-3.6, -1.2, 7.2, 5.4);
+      aff.restore();
+    }
   }
 
   private refreshFog(): void {
@@ -1629,6 +1679,7 @@ export class AnimatedMap {
       }
     }
     g.globalAlpha = 1;
+    if (!this.fermeesVide) g.drawImage(this.fermeesLayer, 0, 0);
     if (!this.selVide) g.drawImage(this.selLayer, 0, 0);
     // pictos plus petits en vue d'ensemble, à leur taille pleine une fois zoomé
     const tz = Math.min(1, Math.max(0, (cam.zoom - 1) / 1.2));

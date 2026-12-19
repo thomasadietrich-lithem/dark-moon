@@ -114,7 +114,7 @@ function ficheCarte(mission: number, t: (s: string) => string): string {
 
 const MISSIONS: { nom: string; txt: string; grav: string; x: number; y: number; ny: number }[] = [
   { nom: "Les premières terres", txt: "Un seigneur vous envoie gouverner une citadelle au bord du monde connu. Votre prédécesseur a disparu.", grav: "arrivee", x: 134, y: 290, ny: 324 },
-  { nom: "Le premier hiver", txt: "Une seconde vallée, plus au sud, et un hiver pour la tenir. Le grenier y est vide.", grav: "premierhiver", x: 264, y: 296, ny: 330 },
+  { nom: "Le premier hiver", txt: "Une seconde vallée, plus au sud, et un hiver pour la tenir. Le grenier y sera bientôt vide.", grav: "premierhiver", x: 264, y: 296, ny: 330 },
   { nom: "Les os de la lande", txt: "Des squelettes sortent de la lande. Il vous faut des hommes en armes.", grav: "guetteur", x: 219, y: 186, ny: 157 },
   { nom: "Les trois voix", txt: "Nobles, miliciens et clergé réclament chacun leur part.", grav: "fa50", x: 349, y: 160, ny: 132 },
   { nom: "La Lune Noire", txt: "Tout ce qui rôde dans la brume marche sur la citadelle.", grav: "ecarlate", x: 434, y: 248, ny: 282 },
