@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.193 (2026-12-19)
+- Carte de la mission 2 (Avalune II), à la demande de Thomas : la région 38 passe d'argilière à pré (nourriture), la 7 d'argilière à friche, et la 25 de friche à argilière. L'éclaireur doit voyager pour trouver l'argile.
+
 ## 0.0.192
 - Mission 2 : les étapes 2 et 3 n'en font plus qu'une, « Préparer l'hiver : 40 de nourriture et 25 de bois » ; chaque ressource reste acquise une fois atteinte (s02 rév. 42).
 
