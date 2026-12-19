@@ -694,6 +694,8 @@ function jeuTap(mx: number, my: number): void {
     if (Math.hypot(mx - cx, my - cy) < 11 / cam.k) {
       jeu.annuler(c, horloge.jour, c.type === "decouverte" ? prixDecouverte(c.tuile) : prixPrise(c.tuile));
       son.jouer("chantier_annule");   // trois coups qui descendent vers le grave (Thomas, 2026-12-19 13 h 15)
+      // C292 (Thomas, 2026-12-19 17 h 56) : une revendication annulée rend la case revendicable
+      if (c.type === "prise" && map.statuts.get(c.tuile) === "conquete") map.setStatut(c.tuile, null);
       return map.select(null);
     }
   }
@@ -1660,6 +1662,8 @@ function combats(): void {
   // cases tombées à 100 : perdues pour le joueur (bâtiment compris), corrompues sur la carte
   // purifiée sous 100 : la case n'est plus « corrompue » (elle reste à reprendre)
   for (const [id, st] of map.statuts) if (st === "corrompu" && (B.corruption[id] ?? 0) < 100) map.setStatut(id, null);
+  // C292 : une case « en conquête » sans revendication en cours (partie sauvée avant le correctif) redevient libre
+  for (const [id, st] of [...map.statuts]) if (st === "conquete" && !jeu.chantiers.some((c) => c.type === "prise" && c.tuile === id)) map.setStatut(id, null);
   if (B.surprises.splice(0).length) toast(tr("Attaque surprise ! L'ennemi sort de la brume et frappe le premier."));
   for (const id of B.tombees.splice(0)) {
     if (id === map.citadelle) continue;

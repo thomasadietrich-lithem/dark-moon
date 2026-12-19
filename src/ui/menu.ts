@@ -876,9 +876,15 @@ ${f.victoire ? `<div class="succes"><span class="lab">${t("Succès")}</span><spa
         cb.onclick = () => {
           const on = !PREFS.lire<boolean>(c.dataset.cur + "_on", true);
           PREFS.ecrire(c.dataset.cur + "_on", on);
-          cb.classList.toggle("on", on); cb.textContent = on ? "✓" : "";
-          v.classList.toggle("off", !on);
+          // C291 (Thomas, 2026-12-19 17 h 56) : rallumer la musique ou les bruitages rallume aussi le son général, sans
+          // toucher à l'autre canal ; rallumer le général quand tout est coupé rallume les deux
+          if (on && c.dataset.cur !== "son_general") PREFS.ecrire("son_general_on", true);
+          if (on && c.dataset.cur === "son_general" && !PREFS.lire<boolean>("son_musique_on", true) && !PREFS.lire<boolean>("son_bruitages_on", true)) {
+            PREFS.ecrire("son_musique_on", true);
+            PREFS.ecrire("son_bruitages_on", true);
+          }
           this.actions.volumes?.();
+          this.montrer("prm");
         };
         c.onpointerdown = (ev) => {
           c.setPointerCapture(ev.pointerId);
