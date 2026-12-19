@@ -56,7 +56,7 @@ export const TRIBUT_BATIMENT = 1;
  * de l'or le plus souvent, parfois du bois ou des habitants.
  */
 // trouvailles 5-12 → 4-10 or (Thomas, 2026-12-19, baisse légère)
-export const TROUVAILLE = { or: [4, 10] as [number, number], chanceAutre: 0.25, bois: 10, population: 5 };
+export const TROUVAILLE = { or: [4, 10] as [number, number], chanceAutre: 0.25, bois: 10, population: 3 }; // 3 habitants au lieu de 5 (2026-12-19)
 /**
  * Réserves de départ (Thomas, 2026-12-18) : fixes en campagne (« très simple » pour les premières missions), variables en
  * partie libre (tirées à la graine de la partie, entre les deux bornes).
@@ -166,8 +166,11 @@ export const BOIS_PAR_MAISON = 1;
 /** Logement (Thomas, 2026-12-18 13 h 46) : 10 habitants par niveau de Maisons ; le camp de départ = Maisons I. */
 export const LOGEMENT_BASE = 0;
 export const LOGEMENT_PAR_MAISON = 10;
-/** Arrivées : +5 habitants par mois jusqu'à la place libre (une maison neuve se remplit en deux mois). */
-export const ARRIVEES_PAR_MOIS = 5;
+/**
+ * Arrivées : +2 habitants par mois jusqu'à la place libre (Thomas, 2026-12-19 : « 3 à 5, c'est trop, peut-être 1 ou 2 ») :
+ * une maison neuve se remplit en cinq mois, et la population bute sur chaque âge (projection de la fiche d'équilibrage).
+ */
+export const ARRIVEES_PAR_MOIS = 2;
 /** Population au départ : le camp (Maisons I) loge 10 habitants. */
 export const POPULATION_DEPART = 10;
 export const BOIS_CITADELLE = 2;

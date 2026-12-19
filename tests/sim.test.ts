@@ -276,7 +276,7 @@ test("rythme : départ de mission fixe, logement, chauffage, coûts en nature", 
     assert.equal(j.stocks.or, S01.depart!.or);
     assert.equal(j.stocks.bois, S01.depart!.bois);
   }
-  // logement (équilibrage 2026-12-18) : 10 par niveau de Maisons, le camp de départ = Maisons I, +5 arrivées par mois
+  // logement (équilibrage 2026-12-18) : 10 par niveau de Maisons, le camp de départ = Maisons I, +2 arrivées par mois (2026-12-19)
   const j = new Jeu();
   Object.assign(j.stocks, { nourriture: 30, bois: 30 });
   assert.equal(j.base.maisons, 1);
@@ -285,9 +285,9 @@ test("rythme : départ de mission fixe, logement, chauffage, coûts en nature", 
   j.stocks.population = 10;
   assert.equal(j.production().population, 0);
   j.base.maisons = 2;
-  assert.equal(j.production().population, 5);
-  j.stocks.population = 18;
   assert.equal(j.production().population, 2);
+  j.stocks.population = 19;
+  assert.equal(j.production().population, 1);
   // chauffage : 2 pour la citadelle + 1 par niveau de Maisons au-delà du camp
   assert.equal(j.consommation().bois, 3);
   // Maisons II reste à l'âge I : or et bois seulement
