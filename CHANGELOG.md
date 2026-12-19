@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.147 — 2026-12-19
+
+- Croissance de la population ralentie (Thomas, 10 h 21) : 2 arrivées par mois au lieu de 5, jusqu'à la place libre des Maisons ; une exploration chanceuse ramène 3 habitants au lieu de 5. Projection dans la fiche d'équilibrage.
+
 ## 0.0.146 — 2026-12-19
 - C217 : menu Économie, vue d'ensemble : un graphe « Or et population » (deux courbes, chacune avec son échelle, pointillé = place des Maisons).
 
