@@ -43,7 +43,8 @@ export const MAISONS: Batiment = { id: "maisons", nom: "Maisons", picto: "maison
  * Les maisons sont le moteur de l'or (Thomas, 2026-12-17 20 h 09, piste 1 de la proposition) : chaque niveau loge des
  * habitants qui paient l'impôt, plus un loyer fixe chaque mois ; ces habitants mangent. Chiffre d'exemple.
  */
-export const OR_PAR_MAISON = 4;
+// or légèrement réduit (Thomas, 2026-12-19 : « réduis légèrement la production d'or ») : 4 → 3 par niveau de Maisons
+export const OR_PAR_MAISON = 3;
 /**
  * Tribut des terres (fiche rythme, Thomas 2026-12-18) : chaque case possédée (hors citadelle) paie de l'or chaque mois,
  * davantage si elle porte un bâtiment. Conquérir devient le moteur de l'or.
@@ -54,7 +55,8 @@ export const TRIBUT_BATIMENT = 1;
  * Trouvailles d'exploration (fiche rythme) : chaque exploration finie rapporte un petit butin au hasard (à graine) :
  * de l'or le plus souvent, parfois du bois ou des habitants.
  */
-export const TROUVAILLE = { or: [5, 12] as [number, number], chanceAutre: 0.25, bois: 10, population: 5 };
+// trouvailles 5-12 → 4-10 or (Thomas, 2026-12-19, baisse légère)
+export const TROUVAILLE = { or: [4, 10] as [number, number], chanceAutre: 0.25, bois: 10, population: 5 };
 /**
  * Réserves de départ (Thomas, 2026-12-18) : fixes en campagne (« très simple » pour les premières missions), variables en
  * partie libre (tirées à la graine de la partie, entre les deux bornes).

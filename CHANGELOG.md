@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.134 — 2026-12-19
+
+- Or légèrement réduit (Thomas, 9 h 23) : Maisons 3 or par niveau et par mois au lieu de 4 ; trouvailles d'exploration 4 à 10 or au lieu de 5 à 12. Impôt et tribut des terres inchangés.
+
 ## 0.0.133 — 2026-12-19
 
 - C197 : roue de construction, flèche verte vers le haut pour ce qu'apporte le bâtiment, rouge vers le bas pour ce qu'il coûte chaque mois (Maisons : habitants et or ↗, nourriture et bois ↘).
