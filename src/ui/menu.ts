@@ -250,6 +250,13 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .etoiles span.vide{opacity:0;animation:m5vide .6s ease-out forwards}
 @keyframes m5vide{to{opacity:1}}
 .m5 .cause{text-align:center;font-size:13.5px;opacity:.85}
+.m5 .recit{display:flex;gap:12px;align-items:center}
+.m5 .recit .cause{text-align:left;flex:1}
+.m5 .recit .grav{flex:0 0 118px;height:88px;border-radius:6px;background:#e8dcc1;box-shadow:inset 0 0 12px rgba(90,60,30,.35);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.m5 .recit .grav img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
+.m5 .succes{display:flex;gap:10px;align-items:center;justify-content:center;border:1px dashed rgba(225,210,175,.28);border-radius:8px;padding:5px 8px;font-size:11px}
+.m5 .succes .lab{letter-spacing:.12em;text-transform:uppercase;opacity:.65}
+.m5 .succes .vide{opacity:.45;font-style:italic}
 .m5 .kpis{display:grid;grid-template-columns:1fr 1fr 1fr 1.5fr;gap:8px;margin-top:2px}
 .m5 .kpi.gris{opacity:.35;filter:grayscale(1)}
 .m5 .kpi{border:1px solid rgba(225,210,175,.25);border-radius:8px;background:rgba(40,38,48,.35);padding:7px 8px;display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -330,8 +337,8 @@ export class Menu {
   private retourPrm: Ecran = "menu";
   private ongletPrm = 0;
   private missionVue = -1;
-  private fin: { cause: string; jour: number; victoire: boolean; etoiles: number; texte?: string; suivante?: () => void } | null = null;
-  private victoireOpts: { texte?: string; suivante?: () => void } = {};
+  private fin: { cause: string; jour: number; victoire: boolean; etoiles: number; texte?: string; gravure?: string; suivante?: () => void } | null = null;
+  private victoireOpts: { texte?: string; gravure?: string; suivante?: () => void } = {};
 
   constructor(private horloge: Horloge, private map: AnimatedMap, private actions: ActionsMenu) {
     enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
@@ -537,7 +544,7 @@ export class Menu {
   }
 
   /** Victoire : texte propre à la mission, et bouton « Mission suivante » quand la campagne continue. */
-  ouvrirVictoire(jour: number, etoiles = 0, o: { texte?: string; suivante?: () => void } = {}): void {
+  ouvrirVictoire(jour: number, etoiles = 0, o: { texte?: string; gravure?: string; suivante?: () => void } = {}): void {
     this.victoireOpts = o;
     this.ouvrirDefaite("temps", jour, true, etoiles);
   }
@@ -705,13 +712,14 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
     }
     const fa = s.factions;
     const barre = (v: number, c: string) => `<div><div class="b"><i style="height:${Math.round(Math.min(100, v))}%;background:${c}"></i></div></div>`;
-    return `<div class="fin panel${f.victoire ? "" : " def"}"><h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}<div class="cause">${t(cause)}</div>
+    return `<div class="fin panel${f.victoire ? "" : " def"}"><h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>`}
 <div class="kpis">
  <div class="kpi"><div class="lab">${t("Durée")}</div><div class="v">${s.mois} ${t("mois")}</div><div class="s">${t("sur 36")}</div></div>
  <div class="kpi"><div class="lab">${t("Population")}</div><div class="v">${I.gens}${s.population}</div><div class="s">${t("au plus haut :")} ${s.populationMax}</div></div>
  ${s.peurActive === false ? `<div class="kpi gris"><div class="lab">${t("Peur")}</div><div class="v">${I.crane}—</div><div class="s">${t("pas encore en jeu")}</div></div>` : `<div class="kpi"><div class="lab">${t("Peur")}</div><div class="v" style="color:#e8a09a">${I.crane}${Math.round(s.peur)} %</div><div class="jauge"><i style="width:${Math.round(Math.min(100, s.peur))}%"></i></div><div class="s">${t("au pire :")} ${Math.round(s.peurMax)} %</div></div>`}
  ${s.influenceActive === false ? `<div class="kpi gris"><div class="lab">${t("Factions")}</div><div class="v">—</div><div class="s">${t("pas encore en jeu")}</div></div>` : `<div class="kpi"><div class="lab">${t("Factions")}</div><div class="facs">${barre(fa.a, "#d9b45a")}${barre(fa.m, "#9fb4c8")}${barre(fa.c, "#c9a0d8")}<div class="leg">${t("Aristocrates")} ${Math.round(fa.a)} %<br>${t("Miliciens")} ${Math.round(fa.m)} %<br>${t("Clergé")} ${Math.round(fa.c)} %</div></div></div>`}
 </div>
+${f.victoire ? `<div class="succes"><span class="lab">${t("Succès")}</span><span class="vide">${t("aucun pour l'instant")}</span></div>` : ""}
 <div class="act">${f.suivante ? `<button class="btn" data-a="suivante">${t("Mission suivante")}</button>` : ""}<button class="btn${f.suivante ? " sec" : ""}" data-a="rejouer">${t("Rejouer")}</button><button class="btn sec" data-a="principal">${t("Menu principal")}</button></div></div>`;
   }
 

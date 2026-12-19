@@ -35,7 +35,7 @@ import { WidgetFactions, fiolesInfluence } from "./ui/factions";
 import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu } from "./core/jeu";
 import { etoilesFin } from "./core/jeu";
-import { FenetreEvenement } from "./ui/evenement";
+import { FenetreEvenement, gravureUrl } from "./ui/evenement";
 import type { Evenement } from "./data/scenarios/s01";
 import { S01, type ElementCarte, type Scenario } from "./data/scenarios/s01";
 import { scenarioDe, MISSIONS } from "./data/missions";
@@ -1216,6 +1216,8 @@ function draw(): void {
         menu?.ouvrirVictoire(horloge.jour, et, {
           // fin en accroche, écrite par mission (champ fin_texte, Thomas, 2026-12-19 12 h 22)
           texte: SC.fin_texte ? tr(SC.fin_texte) : undefined,
+          // gravure de fin (s02 rév. 33, s03 rév. 11) ; sans fichier, rien
+          gravure: SC.fin_gravure ? gravureUrl(SC.fin_gravure) || undefined : undefined,
           suivante: suivante ? () => nouvellePartie("campagne", suivante) : undefined,
         });
       }
@@ -1732,7 +1734,7 @@ function reagir(e: Evenement, i: number, sur: string): void {
 function appliquerOption(e: Evenement, i: number): void {
   {
     const [, cout, eff, suite] = e.o[i];
-    const STOCK: Record<string, Stock> = { or: "or", nou: "nourriture", bois: "bois", pop: "population", pie: "pierre" };
+    const STOCK: Record<string, Stock> = { or: "or", nou: "nourriture", bois: "bois", pop: "population", pie: "pierre", bri: "argile" };
     for (const [k, v] of Object.entries(cout)) {
       const s = STOCK[k] ?? (k as Stock);
       const pris = Math.min(jeu.stocks[s], v);
@@ -1783,8 +1785,10 @@ function appliquerOption(e: Evenement, i: number): void {
       } else if (typeof v === "number") {
         const st = STOCK[g] ?? (g as Stock);
         const avant = jeu.stocks[st];
-        jeu.stocks[st] = Math.min(jeu.capacite(st), avant + v);
+        jeu.stocks[st] = Math.max(0, Math.min(jeu.capacite(st), avant + v));
         if (jeu.stocks[st] > avant) toast(`+${Math.round(jeu.stocks[st] - avant)} ${tr(NOM_STOCK[st])}`);
+        // s02 rév. 33 : un gain négatif est une perte (les rats du grenier)
+        else if (jeu.stocks[st] < avant) { toast(`−${Math.round(avant - jeu.stocks[st])} ${tr(NOM_STOCK[st])}`); jeu.noter("Événements", { [st]: avant - jeu.stocks[st] }); }
       }
     }
     // s01 rév. 44 (Thomas, 2026-12-19 14 h 46) : gain de plus si une option précise a été prise plus tôt
@@ -1998,6 +2002,8 @@ function scenario(): void {
     // s01 rév. 36 (passeur) : jamais si la région sauf_si_explore est déjà explorée ; sinon dès que si_explore l'est
     if (k.sauf_si_explore !== undefined && !map.hidden.has(k.sauf_si_explore)) continue;
     if (k.si_explore !== undefined && map.hidden.has(k.si_explore)) continue;
+    // s02 rév. 33 : seulement si le joueur a pris l'une de ces options à un événement précédent
+    if (k.si_choix && !k.si_choix.options.includes((jeu.optionsChoisies ?? {})[k.si_choix.evenement] ?? -1)) continue;
     let j: number | undefined;
     if (k.mois !== undefined) j = jeu.debutPartie + (k.mois - 1) * 30 + 1;
     else if (k.objectif) {
@@ -2372,6 +2378,7 @@ function etatObjectifs(): EtatObjectif {
   return {
     explorations: jeu.explorations,
     // la région du scénario fait foi (ses x, y d'atelier ne tombent pas toujours dans la même case sur la carte 1280)
+    ressourceVue: (r) => map.fiches.some((f) => f.ressource === r && !map.hidden.has(f.id)),
     lieuVu: (x, y, region) => { const id = region ?? map.regionAt(x * 0.8, y * 0.8); return id !== null && !map.hidden.has(id); },
     possedees: [...map.statuts.values()].filter((x) => x === "possede").length,
     champs: bati("champs"),
