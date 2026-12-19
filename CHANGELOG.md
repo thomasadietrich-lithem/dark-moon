@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.169 (2026-12-19)
+- Mort d'un habitant : le pion vert de la population s'efface, son fantôme monte puis s'envole, et le pion revient ; le pion bleu ne bouge pas (C248).
+- Morts : un losange rouge avec une stèle apparaît sur la citadelle. Les morts sont groupés (×N), un toucher les règle toutes (C249). Le signe « † » de la population est retiré (pas de croix).
+- Mission 3 : départ au jour 64 (rév. 5).
+
 ## 0.0.168
 - Mission 3 « Les os de la lande » jouable (s03 rév. 4) : citadelle en région 5 (carte Avalune III, citadelle peinte), objectifs escouade, bande de la lande, 6 régions, puis la première lune de sang. Nouvelle mesure « bandes détruites ». La fiche « La lune de sang » (schéma du calendrier) s'ouvre au début de l'objectif final ou 20 jours avant la lune de sang ; la Peur s'allume avec elle.
 - Une fenêtre d'explication attend que l'annonce de l'objectif soit posée ; une annonce remplacée ne reste plus à l'écran.

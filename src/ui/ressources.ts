@@ -400,7 +400,63 @@ export class BarreRessources {
   /** Morts de faim (Thomas : « animations pour des morts sur le picto de population, rouge ») . */
   morts(n: number): void {
     const c = this.cases.get("population");
-    if (c && n > 0) this.signal(c.el, "morts", `† −${n}`, 1400);
+    if (c && n > 0) {
+      this.signal(c.el, "morts", `−${n}`, 1400);
+      this.fantome(c.el);
+    }
+  }
+
+  /**
+   * C248 (fil PICTOS, F3 validé par Thomas le 2026-12-19) : le pion vert, DERRIÈRE le pion bleu, s'efface et son
+   * fantôme monte, vacille puis s'envole ; le pion revient à 2,2-2,6 s. Les deux pions sont dessinés séparément
+   * (population_s + population_g) : seul le vert change d'opacité, le bleu n'est ni coupé ni recoloré.
+   */
+  private fantomeEnCours = false;
+  private fantome(el: HTMLElement): void {
+    const cv = el.querySelector("canvas");
+    if (!cv || this.fantomeEnCours) return; // plusieurs morts d'un coup : un seul fantôme
+    this.fantomeEnCours = true;
+    const d = parseFloat(cv.style.width) || cv.width;
+    const g = cv.getContext("2d")!;
+    const t0 = performance.now();
+    const pion = (t: number) => (t < 0.3 ? 1 - t / 0.3 : t < 2.2 ? 0 : Math.min(1, (t - 2.2) / 0.4));
+    const pas = (): void => {
+      const t = (performance.now() - t0) / 1000;
+      g.clearRect(0, 0, d, d);
+      if (t >= 2.6) {
+        picto(g, "population", d / 2, d / 2, d * 0.36, 1, "couleur");
+        this.fantomeEnCours = false;
+        return;
+      }
+      picto(g, "population_s", d / 2, d / 2, d * 0.36, 1, "couleur");
+      const a0 = g.globalAlpha;
+      g.globalAlpha = pion(t);
+      picto(g, "population_g", d / 2, d / 2, d * 0.36, 1, "couleur");
+      g.globalAlpha = a0;
+      requestAnimationFrame(pas);
+    };
+    requestAnimationFrame(pas);
+    // le fantôme : silhouette de pion pâle, lueur bleutée, bas effiloché en petites bulles
+    const rb = el.getBoundingClientRect(), rc = cv.getBoundingClientRect();
+    const w = d * 0.42, h = d * 0.76;
+    const f = document.createElement("div");
+    f.className = "fantome";
+    f.innerHTML = `<svg viewBox="0 0 20 34" width="${w}" height="${h}"><g fill="rgba(230,236,250,.8)"><circle cx="10" cy="6" r="4.6"/><path d="M10 10 C6 10 5.5 13 5 16 L2.6 28 Q4 30.5 5.5 28.6 Q7.5 31 9.2 28.8 Q10.8 31 12.6 28.8 Q14.6 31 16 28.6 Q17.6 30.4 17.4 28 L15 16 C14.5 13 14 10 10 10 Z"/><circle cx="6" cy="31.6" r="1.1"/><circle cx="10.6" cy="32.4" r=".9"/><circle cx="14.6" cy="31.4" r=".8"/></g></svg>`;
+    Object.assign(f.style, { position: "absolute", left: `${rc.left - rb.left + d * 0.72 - w / 2}px`, top: `${rc.top - rb.top + d * 0.5 - h / 2}px`, pointerEvents: "none", zIndex: "5", filter: "drop-shadow(0 0 5px rgba(160,190,255,.85))", opacity: "0" });
+    el.appendChild(f);
+    f.animate(
+      [
+        { transform: "translate(0,0)", opacity: 0, offset: 0 },
+        { transform: "translate(0,-14px)", opacity: 1, offset: 0.12 },
+        { transform: "translate(0,-40px)", opacity: 1, offset: 0.3, easing: "ease-in-out" },
+        { transform: "translate(-3px,-42px) rotate(-6deg)", opacity: 1, offset: 0.38 },
+        { transform: "translate(3px,-40px) rotate(6deg)", opacity: 1, offset: 0.46 },
+        { transform: "translate(0,-44px) rotate(0)", opacity: 1, offset: 0.52, easing: "cubic-bezier(.5,0,.9,.5)" },
+        { transform: "translate(8px,-120px) rotate(5deg)", opacity: 0.85, offset: 0.78 },
+        { transform: "translate(-6px,-234px) rotate(-4deg)", opacity: 0, offset: 1 },
+      ],
+      { duration: 1800, fill: "forwards" },
+    ).onfinish = () => f.remove();
   }
 
   private signal(el: HTMLElement, cls: string, texte: string, ms: number): void {

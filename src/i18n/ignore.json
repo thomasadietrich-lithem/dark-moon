@@ -455,5 +455,8 @@
  "Proposé : Âge III et pierre en mission 4 (PRISE_EN_MAIN). L'onglet militaire est ouvert : c'est la mission des armes.",
  "Thomas, 2026-12-19 11 h 24 : dès que la Peur est visible (mission 3 et suivantes, partie libre), dire que les loger dehors fait monter la Peur.",
  "Un cairn de pierres sur une lande nue, un manteau plié posé dessus, ciel bas.",
- "ÉCRIT et AUDITÉ le 2026-12-19 (demande de Thomas, 13 h 45 : « audit du scénario 3… fais-le tourner une fois et publie-le »). Rapport : claude/scenarios/audit_s03.md."
+ "ÉCRIT et AUDITÉ le 2026-12-19 (demande de Thomas, 13 h 45 : « audit du scénario 3… fais-le tourner une fois et publie-le »). Rapport : claude/scenarios/audit_s03.md.",
+ "Jour 64 (6 mars) plutôt que 60 : le 2 mars tombait une nuit de pleine lune (essai 0.0.168).",
+ "<svg viewBox=\"0 0 20 34\" width=\"{0}\" height=\"{1}\"><g fill=\"rgba(230,236,250,.8)\"><circle cx=\"10\" cy=\"6\" r=\"4.6\"/><path d=\"M10 10 C6 10 5.5 13 5 16 L2.6 28 Q4 30.5 5.5 28.6 Q7.5 31 9.2 28.8 Q10.8 31 12.6 28.8 Q14.6 31 16 28.6 Q17.6 30.4 17.4 28 L15 16 C14.5 13 14 10 10 10 Z\"/><circle cx=\"6\" cy=\"31.6\" r=\"1.1\"/><circle cx=\"10.6\" cy=\"32.4\" r=\".9\"/><circle cx=\"14.6\" cy=\"31.4\" r=\".8\"/></g></svg>",
+ "drop-shadow(0 0 5px rgba(160,190,255,.85))"
 ]

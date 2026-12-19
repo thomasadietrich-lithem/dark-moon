@@ -60,6 +60,10 @@ export class Jeu {
   /** C234 : derniers morts de froid et jusqu'à quel jour l'alerte bleue les montre sur la citadelle */
   froidMorts = 0;
   froidJusqua = -1;
+  /** C249 : morts pas encore « vus » (losange à la stèle sur la citadelle, groupés, un toucher les règle toutes). */
+  mortsAlerte = 0;
+  /** Morts des ravages, en fractions, jusqu'à faire un habitant entier. */
+  mortsFrac = 0;
   /** Hasard propre à la partie (trouvailles d'exploration, départ variable) : état du générateur à graine, sauvegardé. */
   rngEtat = 20261218;
   /** Cases possédées hors citadelle, et celles qui portent un bâtiment : données par la carte avant chaque `avance`. */

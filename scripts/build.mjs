@@ -86,7 +86,7 @@ if (process.argv.includes("--tests")) {
       // pictos de l'onglet Militaire de l'arbre (fil assets, validés par Thomas le 2026-12-16)
       __PICTOS_TECHNOS__: JSON.stringify(Object.fromEntries(["milice", "soldats", "chevaliers", "armes1", "armes2", "armes3", "torches", "braseros", "palissade", "remparts", ...["age1", "age2", "age3", "age4", "age5", "moulin", "champs", "elevage", "peche", "bucheron", "argiliere", "taille", "mine"].map((k) => `t_${k}`)].map((k) => [k, { 64: uri(`art/export/technos/${k}_64.webp`, "image/webp"), 128: uri(`art/export/technos/${k}_128.webp`, "image/webp") }]))),
       __PICTOS_COULEUR__: JSON.stringify({
-        ...Object.fromEntries(["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer", "population", "or", "friche"].map((k) => [k, { 64: uri(`art/export/pictos_couleur/${k}_64.webp`, "image/webp"), 128: uri(`art/export/pictos_couleur/${k}_128.webp`, "image/webp") }])),
+        ...Object.fromEntries(["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer", "population", "population_g", "population_s", "or", "friche"].map((k) => [k, { 64: uri(`art/export/pictos_couleur/${k}_64.webp`, "image/webp"), 128: uri(`art/export/pictos_couleur/${k}_128.webp`, "image/webp") }])),
         // pastilles de la roue choisies par Thomas le 2026-12-18 (Stockage s2, Maisons m1)
         ...Object.fromEntries(["caisse", "maison"].map((k) => [k, { 64: uri(`art/export/pastilles/${k}_64.webp`, "image/webp"), 128: uri(`art/export/pastilles/${k}_128.webp`, "image/webp") }])),
         // loupe O7 et longue-vue LV1 validées par Thomas le 2026-12-18 à 22 h 12 (fil PICTOS)
@@ -95,6 +95,8 @@ if (process.argv.includes("--tests")) {
         // case revendiquée R2 et pile de caisses K4 (Thomas, 2026-12-19 12 h 01, fil PICTOS)
         revendiquee: { 64: uri("art/export/outils/revendiquee_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/revendiquee_couleur_128.webp", "image/webp") },
         caisses3: { 64: uri("art/export/outils/caisses3_64.webp", "image/webp"), 128: uri("art/export/outils/caisses3_128.webp", "image/webp") },
+        // stèle ronde M3 dans le losange des morts (Thomas, 2026-12-19 14 h, fil PICTOS)
+        tombe: { 64: uri("art/export/outils/tombe_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/tombe_couleur_128.webp", "image/webp") },
       }),
       __PICTOS_CONTOUR__: JSON.stringify(Object.fromEntries(["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer"].map((k) => [k, { 64: uri(`art/export/pictos/${k}_64.webp`, "image/webp"), 128: uri(`art/export/pictos/${k}_128.webp`, "image/webp") }]))),
     },

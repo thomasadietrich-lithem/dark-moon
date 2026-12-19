@@ -606,6 +606,11 @@ function jeuTap(mx: number, my: number): void {
       return;
     }
   }
+  // C249 : losange des morts ; un toucher les règle toutes
+  if (jeu.mortsAlerte > 0) {
+    const [dx, dy] = cam.toMap(...posDeuil());
+    if (Math.hypot(mx - dx, my - dy) < 30 / cam.k) { jeu.mortsAlerte = 0; son.jouer("ui_clic"); return; }
+  }
   // losange de l'événement critique au-dessus de la citadelle : le toucher ouvre l'événement
   if (jeu.alerteEvt) {
     const [ax, ay] = cam.toMap(...posAlerte());
@@ -1071,7 +1076,7 @@ function draw(): void {
       // C234 : des morts de froid ce mois-ci = la même alerte bleue, tant qu'il reste des gens dehors (30 jours au plus)
       const froidAlerte = horloge.jour < jeu.froidJusqua && jeu.stocks.population > jeu.logement();
       const froidN = froidAlerte ? jeu.froidMorts : 0;
-      if (jeu.alerteEvt) {
+      if (jeu.alerteEvt || jeu.mortsAlerte > 0) {
         const [lx, ly] = posAlerte();
         alerte.maj(jeu.famine() || froidAlerte, lx - 52, ly + 14, !menu?.ouvert, jeu.stocks.nourriture, jeu.consommation().nourriture, jeu.famine() ? 0 : froidN);
       } else alerte.maj(jeu.famine() || froidAlerte, ax, ay - 34 * Math.min(2, cam.zoom), !menu?.ouvert, jeu.stocks.nourriture, jeu.consommation().nourriture, jeu.famine() ? 0 : froidN);
@@ -1200,6 +1205,7 @@ function draw(): void {
       // morts de faim : animation sur la population
       for (const b of jeu.bilans.splice(0)) {
         ressources.morts(b.morts);
+        if (b.morts > 0) jeu.mortsAlerte += b.morts;
         if (b.froid) { jeu.froidMorts = b.froid; jeu.froidJusqua = horloge.jour + 30; }
         if (b.froid) journal.ajouter("alerte", tr("Morts de froid"), tr("{n} habitants qui dormaient dehors sont morts de froid. Bâtissez des Maisons.").replace("{n}", String(b.froid)));
       }
@@ -1232,6 +1238,7 @@ function draw(): void {
       dessinerJauge(ctx, { type: "ennemi" } as unknown as Chantier, "epees", sx, sy, v / 100, horloge.jour, t, horloge.enPause);
     }
     dessinerAlerte(ctx, t);
+    dessinerDeuil(ctx, t);
   }
   requestAnimationFrame(draw);
 }
@@ -1499,7 +1506,16 @@ function combats(): void {
   const pille = Math.min(jeu.stocks.nourriture, r.nourriture * dj);
   if (pille > 0) jeu.noter("Pillages", { nourriture: pille });
   jeu.stocks.nourriture -= pille;
-  jeu.stocks.population = Math.max(0, jeu.stocks.population - r.population * dj);
+  const tues = Math.min(jeu.stocks.population, r.population * dj);
+  jeu.stocks.population = Math.max(0, jeu.stocks.population - tues);
+  // C249 : un habitant entier tué par les ravages = fantôme + stèle sur la citadelle (groupés)
+  jeu.mortsFrac += tues;
+  if (jeu.mortsFrac >= 1) {
+    const n = Math.floor(jeu.mortsFrac);
+    jeu.mortsFrac -= n;
+    jeu.mortsAlerte += n;
+    ressources?.morts(n);
+  }
   jeu.effrayer(r.peur * dj, "Morts-vivants sur vos terres");
   // siège : les assiégeants frappent les murs, la garnison tire des flèches ; hors siège, les murs se réparent
   const ass = B.assiegeants(map.citadelle);
@@ -1767,6 +1783,63 @@ function posAlerte(): [number, number] {
   const [x, y] = map.centreEcran(map.citadelle, cam);
   // décalé à droite quand l'alerte de famine (bleue) est à côté
   return [x + (jeu.famine() || (horloge.jour < jeu.froidJusqua && jeu.stocks.population > jeu.logement()) ? 22 : 0), y - 58 * Math.min(1.6, Math.max(0.8, cam.zoom))];
+}
+
+/** C249 : losange des morts, à droite du losange de l'événement quand les deux sont là. */
+function posDeuil(): [number, number] {
+  const [x, y] = posAlerte();
+  return [x + (jeu.alerteEvt ? 62 : 0), y];
+}
+/**
+ * C249 (M3 validé par Thomas, 2026-12-19, fil PICTOS) : même losange rouge que l'événement, la stèle ronde à la place
+ * du « ! », sans compte à rebours. Les morts sont groupés : une seule stèle, « ×N » s'il y en a plusieurs.
+ */
+function dessinerDeuil(g: CanvasRenderingContext2D, t: number): void {
+  const n = jeu.mortsAlerte;
+  if (!(n > 0) || map.citadelle < 0) return;
+  const [x0, y0] = posDeuil();
+  const ang = (5 * Math.PI / 180) * Math.sin(t * 2.4);
+  const y = y0 + 3 * Math.sin(t * 1.7);
+  const R = 26;
+  g.save();
+  g.translate(x0, y);
+  g.rotate(ang);
+  const losange = (r: number) => { g.beginPath(); g.moveTo(0, -r); g.lineTo(r, 0); g.lineTo(0, r); g.lineTo(-r, 0); g.closePath(); };
+  g.shadowColor = "rgba(0,0,0,.55)";
+  g.shadowBlur = 8;
+  losange(R);
+  g.fillStyle = "#281418";
+  g.fill();
+  g.shadowBlur = 0;
+  g.lineWidth = 2;
+  g.strokeStyle = "#16141E";
+  g.stroke();
+  losange(R - 4);
+  g.fillStyle = "#C42E28";
+  g.fill();
+  g.lineWidth = 2;
+  g.strokeStyle = "#6E1416";
+  g.stroke();
+  // stèle d'environ 30 px dans un losange de 26 px (44 px pour 38 px dans la maquette)
+  picto(g, "tombe", 0, 1, 30 / 2.7, 1, "couleur");
+  g.rotate(-ang);
+  if (n > 1) {
+    const s = `×${n}`;
+    g.font = "bold 12px Georgia, serif";
+    const w = g.measureText(s).width + 10;
+    g.fillStyle = "#16141E";
+    g.strokeStyle = "rgba(255,214,120,.6)";
+    g.lineWidth = 1;
+    g.beginPath();
+    g.roundRect(R - 12, R - 16, w, 17, 8);
+    g.fill();
+    g.stroke();
+    g.fillStyle = "#F4ECD6";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(s, R - 12 + w / 2, R - 7);
+  }
+  g.restore();
 }
 
 /** Le losange : fond sombre, losange rouge, « ! » crème, et le temps restant en trait rouge vif sur la bordure. */

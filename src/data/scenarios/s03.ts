@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 4,
+ "revision": 5,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -28,8 +28,9 @@ export const S03: Scenario = {
  "saisons": {
   "mode": "normal",
   "debut": "début mars",
-  "debut_jour": 60,
-  "note": "La première lune de sang de l'année tombe début décembre (dernière pleine lune de l'an 1, jour ≈ 337) : environ 9 mois de jeu, 4 minutes à ×1."
+  "debut_jour": 64,
+  "note": "La première lune de sang de l'année tombe début décembre (dernière pleine lune de l'an 1, jour ≈ 337) : environ 9 mois de jeu, 4 minutes à ×1.",
+  "note_debut": "Jour 64 (6 mars) plutôt que 60 : le 2 mars tombait une nuit de pleine lune (essai 0.0.168)."
  },
  "themes": [
   "morts",
