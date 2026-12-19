@@ -514,5 +514,9 @@
  "Chaque ressource est acquise dès qu'elle atteint son but, une fois ; l'objectif est validé quand les deux le sont.",
  "Validé dès que 50 de nourriture sont atteints, une fois ; jamais revérifié. Pas d'échéance, pas de défaite. Thomas, 2026-12-19 15 h 43 : « Rentrer de la nourriture, point, et Inch'Allah pour l'hiver » : plus de défaite liée à une date ou à un seuil de nourriture. Thomas, 15 h 55 : 50 trop excessif → 35 (l'id reste grenier50). Thomas, 15 h 56 : finalement 40 (« la quête permet quand même de ramasser 10 »). Fusionné avec bois25. Thomas, 2026-12-19 15 h 57 : « Fusionne l'étape 2 et 3 en une seule étape ».",
  "Zones fermées posées par Thomas dans l'atelier (inaccessibles dans la mission : ni exploration ni revendication, trop lointaines).",
- "Thomas, atelier 2026-12-19 10 h 02."
+ "Thomas, atelier 2026-12-19 10 h 02.",
+ "NOUVELLE : au moins une case d'argile explorée (argilières 0, 15 et 25 sur Avalune II, carte repeinte le 2026-12-19 : 7 friche, 38 pré).",
+ "NOUVEAU champ attend_evenement : l'objectif ne s'ouvre qu'une fois l'événement du cairn réglé. Thomas, 2026-12-19 16 h 06.",
+ "La bande sort sur la région 10 que le joueur vient de fouiller (le cairn), donc sous ses yeux. Thomas, 2026-12-19 16 h 06.",
+ "Le cairn dessiné sur la carte (dessin demandé au fil BÂTIMENTS & HABITANTS SUR LA CARTE). Pas de traces de pas : flèche et chevron seulement pour l'objectif. Thomas, 2026-12-19 16 h 06."
 ]

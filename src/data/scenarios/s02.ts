@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 44,
+ "revision": 45,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -68,7 +68,7 @@ export const S02: Scenario = {
    "mesure": {
     "type": "explore_ressource",
     "ressource": "argile",
-    "note": "NOUVELLE : au moins une case d'argile explorée (argilières 0, 7, 15, 38 sur Avalune II)."
+    "note": "NOUVELLE : au moins une case d'argile explorée (argilières 0, 15 et 25 sur Avalune II, carte repeinte le 2026-12-19 : 7 friche, 38 pré)."
    },
    "note": "Thomas, 2026-12-19 14 h 54 : « M2 1 OK, 2 OK, 3 OK » (analyse, pour hisser la mission 2 vers 5)."
   },

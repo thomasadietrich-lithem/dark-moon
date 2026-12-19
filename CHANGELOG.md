@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.195
+- Fenêtre d'événement : sur la tuile choisie (encre sombre), « Gratuit » s'écrit en beige (C268).
+- Entretien de la Milice : 2 or et 4 nourriture par mois (C269).
+- Mission 3 (s03 rév. 13) : les squelettes sortent de la région 10, et l'objectif 3 attend que l'événement du cairn soit réglé (attend_evenement).
+
 ## 0.0.194 (2026-12-19)
 - Carte de la mission 2 (Avalune II), à la demande de Thomas : la région 38 passe d'argilière à pré (nourriture), la 7 d'argilière à friche, et la 25 de friche à argilière. L'éclaireur doit voyager pour trouver l'argile.
 ## 0.0.193

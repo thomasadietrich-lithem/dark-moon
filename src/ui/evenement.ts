@@ -69,6 +69,7 @@ const CSS = `
 .evt .c{display:flex;gap:8px;align-items:center;justify-content:center;font-size:17px;flex-wrap:wrap}
 .evt .cc{display:inline-flex;align-items:center;gap:1px}.evt .cc.non{color:#9b2a1e;text-decoration:line-through}.evt .cc.gain{color:#3f7a2e;font-weight:bold}.evt .cc.perte{color:#9b2a1e;font-weight:bold}
 .evt .fr{font-style:italic;color:#2a1f16;font-size:15px}
+.evt .bil.marque3.choisie .fr{color:#f4ead2}
 .evt .fx{display:inline-flex;align-items:center;justify-content:center;gap:1px}
 .evt .fx svg{width:23px;height:23px}
 .evt .fx b{font-weight:normal;font-size:17px;letter-spacing:-3px}

@@ -1166,7 +1166,9 @@ function draw(): void {
       // s01 rév. 38 (Thomas, 2026-12-19 10 h 19) : un événement clé « obligatoire_avant » doit être réglé avant que cet objectif commence
       const suivant = OBJECTIFS[jeu.objectif + 1]?.id;
       const attend = suivant !== undefined && SC.evenements_cles.some((k) => k.obligatoire_avant !== undefined
-        && (k.obligatoire_avant === "_fin" ? "final" : k.obligatoire_avant) === suivant && !jeu.evenementsFaits.includes(k.id));
+        && (k.obligatoire_avant === "_fin" ? "final" : k.obligatoire_avant) === suivant && !jeu.evenementsFaits.includes(k.id))
+        // s03 rév. 13 (Thomas, 2026-12-19 16 h 06) : attend_evenement = l'objectif ne s'ouvre qu'une fois cet événement réglé
+        || ((): boolean => { const ae = (SC.objectifs.find((o) => o.id === suivant) as { attend_evenement?: string } | undefined)?.attend_evenement; return !!ae && !jeu.evenementsFaits.includes(ae); })();
       if (!attend && jeu.objectif < OBJECTIFS.length && OBJECTIFS[jeu.objectif].mesure(eo) >= OBJECTIFS[jeu.objectif].but && (!objectif || objectif.peutPasser())) {
         jeu.objFin[OBJECTIFS[jeu.objectif].id] = horloge.jour;
         jeu.objectif++;

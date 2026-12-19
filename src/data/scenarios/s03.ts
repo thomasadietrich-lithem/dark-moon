@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 12,
+ "revision": 13,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -60,7 +60,9 @@ export const S03: Scenario = {
    "texte": "Chasser la bande de squelettes de la lande",
    "categorie": "def",
    "difficulte": 2,
-   "mesure": "NOUVELLE : nombre de bandes détruites ≥ 1"
+   "mesure": "NOUVELLE : nombre de bandes détruites ≥ 1",
+   "attend_evenement": "cairn",
+   "note": "NOUVEAU champ attend_evenement : l'objectif ne s'ouvre qu'une fois l'événement du cairn réglé. Thomas, 2026-12-19 16 h 06."
   },
   {
    "id": "poste",
@@ -197,10 +199,10 @@ export const S03: Scenario = {
    "delai_jours": 0,
    "famille": "morts",
    "cranes": 2,
-   "tuile": 42,
+   "tuile": 10,
    "but": "citadelle",
    "surprise": false,
-   "note": "Thomas, 14 h 16 : la bande sort de la lande (région 42) juste après la résolution de l'événement cairn (manteau d'Aymeric), quel que soit le choix. Pas de surprise.",
+   "note": "La bande sort sur la région 10 que le joueur vient de fouiller (le cairn), donc sous ses yeux. Thomas, 2026-12-19 16 h 06.",
    "evenement": "cairn"
   },
   {
@@ -454,5 +456,14 @@ export const S03: Scenario = {
  "fin_gravure_note": "Gravure affichée avec le texte de fin (Ysolde, Gautier et Odon à la porte, au matin). À faire. Thomas, 2026-12-19 14 h 54 (« M3 OK »).",
  "regions_fermees": [],
  "regions_fermees_note": "Zones fermées posées par Thomas dans l'atelier (inaccessibles dans la mission : ni exploration ni revendication, trop lointaines).",
+ "lieux": [
+  {
+   "id": "cairn",
+   "nom": "le cairn de la lande",
+   "region": 10,
+   "picto": "cairn",
+   "note": "Le cairn dessiné sur la carte (dessin demandé au fil BÂTIMENTS & HABITANTS SUR LA CARTE). Pas de traces de pas : flèche et chevron seulement pour l'objectif. Thomas, 2026-12-19 16 h 06."
+  }
+ ],
  "carte_variation": "avalune_3"
 } as unknown as Scenario;
