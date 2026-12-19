@@ -3140,6 +3140,12 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
   sangEnAttente = null;
   horloge.debloquerTout();
   if (arbre) arbre.acquis = new Set(ACQUIS_DEPART);
+  // C315 : cases demandées par âge, réglables par mission (ex. { "3": 5 })
+  if (arbre) {
+    const ca = (SC as { cases_age?: Record<string, unknown> }).cases_age ?? {};
+    arbre.casesAge = Object.fromEntries(Object.entries(ca).filter(([k, v]) => /^\d$/.test(k) && typeof v === "number").map(([k, v]) => [Number(k), v as number]));
+    if (jeu.mode !== "campagne") arbre.casesAge = {};
+  }
   // C253 : la mission 3 et les suivantes reprennent à l'âge II (la mission 2 s'y termine), sauf si le scénario dit autre chose
   const ageDep = (SC as { age_depart?: number }).age_depart ?? (jeu.mode === "campagne" && jeu.mission >= 3 ? 2 : 1);
   for (let a = 2; a <= ageDep; a++) arbre?.acquis.add(`age${a}`);

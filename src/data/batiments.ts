@@ -78,7 +78,8 @@ export const CITADELLE_PAR_AGE = [1, 1, 2, 3, 3, 3];
  * avec la recherche Militaire. Rang lu dans l'arbre : Milice, Soldats, Chevaliers.
  */
 // C253 (Thomas, 2026-12-19 14 h 11) : la première escouade à l'âge II, la deuxième à l'âge IV, la troisième à l'âge V
-export const ESCOUADES_PAR_AGE = [0, 0, 1, 1, 2, 3];
+// C318 (Thomas, 2026-12-19 19 h 50) : 1re escouade à l'Âge II, 2e à l'Âge III, 3e à l'Âge V
+export const ESCOUADES_PAR_AGE = [0, 0, 1, 2, 2, 3];
 export const RANGS = ["Milice", "Soldats", "Chevaliers"];
 /**
  * Construire une escouade (Thomas, 2026-12-16 : « pas automatiquement construites, on doit les construire depuis la

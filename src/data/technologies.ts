@@ -80,10 +80,12 @@ function prixDe(l: Ligne, n: number, age: number): Prix {
     // passer à l'âge N : la ressource de l'âge N-1 et de l'or, en crescendo
     // coûts divisés par deux (Thomas, 2026-12-17), puis à la taille des réserves (fiche rythme, 2026-12-18 : avant,
     // l'âge IV demandait 50 pierre pour 40 de place au plus, et l'âge V 60 fer pour 20)
-    return { or: [0, 0, 20, 50, 90, 140][age], [RESSOURCE_AGE[age - 1]]: [0, 0, 20, 30, 30, 15][age] };
+    return { or: [0, 0, 20, 50, 90, 140][age], [RESSOURCE_AGE[age - 1]]: [0, 0, 20, 20, 30, 15][age] }; // C318 : Âge III = 50 or + 20 briques
   }
   // C273 (Thomas, 2026-12-19) : la recherche Élevage I coûte 10 or
   if (l.id === "elevage" && n === 1) return { or: 10 };
+  // C317 (Thomas, 2026-12-19 19 h 48) : Pêche I = 5 or
+  if (l.id === "peche" && n === 1) return { or: 5 };
   const p: Prix = { or: 10 + 15 * (age - 1) };
   // matériaux rares : prix réduits à l'échelle des réserves (Thomas, 2026-12-17 20 h 24)
   if (n > 1 && l.matiere) p[l.matiere] = Math.max(2, Math.round((15 * n + 5 * age) * ({ argile: 0.4, pierre: 0.3, fer: 0.15 }[l.matiere as string] ?? 1)));
@@ -138,9 +140,9 @@ export function niveauLigne(acquis: Set<string>, ligne: string): number {
  * transparence en dessous, les éléments débloqués avec leur représentation visuelle, les tuiles rendues accessibles »).
  */
 export const DEBLOQUE_AGE: Record<number, { picto: string; nom: string }[]> = {
-  1: [{ picto: "nourriture", nom: "Prés" }, { picto: "bois", nom: "Forêts" }, { picto: "epees", nom: "1re escouade" }],
-  2: [{ picto: "argile", nom: "Argile" }, { picto: "epees", nom: "2e escouade" }],
-  3: [{ picto: "pierre", nom: "Pierre" }, { picto: "epees", nom: "3e escouade" }],
+  1: [{ picto: "nourriture", nom: "Prés" }, { picto: "bois", nom: "Forêts" }],
+  2: [{ picto: "argile", nom: "Argile" }, { picto: "epees", nom: "1re escouade" }],
+  3: [{ picto: "pierre", nom: "Pierre" }, { picto: "epees", nom: "2e escouade" }],
   4: [{ picto: "fer", nom: "Fer" }],
-  5: [],
+  5: [{ picto: "epees", nom: "3e escouade" }],
 };

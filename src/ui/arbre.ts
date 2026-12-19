@@ -222,9 +222,9 @@ export class ArbreTechno {
     let raison: string | undefined;
     if (this.enCours) raison = this.enCours.id === t.id ? tr("Recherche en cours") : tr("Une recherche à la fois");
     else if (this.bloquee(t)) raison = tr("Pas dans cette mission.");
-    else if (this.etat(t) !== "dis") raison = !this.assezDeCases(t) ? tr("{n} régions requises").replace("{n}", String(CASES_AGE[t.age] ?? 0)) : tr("Recherches requises");
+    else if (this.etat(t) !== "dis") raison = !this.assezDeCases(t) ? tr("{n} régions requises").replace("{n}", String(this.casesPour(t.age))) : tr("Recherches requises");
     // C245 (Thomas, 2026-12-19 13 h 48) : la condition de cases se voit (picto case revendiquée), comme les coûts
-    const n = CASES_AGE[t.age] ?? 0, a = this.lien.cases?.() ?? 0;
+    const n = this.casesPour(t.age), a = this.lien.cases?.() ?? 0;
     return { t, raison, cases: a < n ? { n, a } : undefined };
   }
 
@@ -235,6 +235,12 @@ export class ArbreTechno {
     this.enCours = { id: t.id, debut: j, fin: j + dureeRecherche(t) };
     if (this.ouvert) this.render();
     return true;
+  }
+
+  /** C315 : cases demandées pour passer un âge, réglables par mission (champ cases_age du scénario). */
+  casesAge: Record<number, number> = {};
+  casesPour(age: number): number {
+    return this.casesAge[age] ?? CASES_AGE[age] ?? 0;
   }
 
   /** Recherches impossibles dans la mission en cours (s02 rév. 18, Thomas 2026-12-19 10 h 29). */
@@ -252,7 +258,7 @@ export class ArbreTechno {
 
   /** Passage d'âge : assez de cases possédées ? */
   private assezDeCases(t: Techno): boolean {
-    return t.ligne !== "age" || (this.lien.cases?.() ?? 999) >= (CASES_AGE[t.age] ?? 0);
+    return t.ligne !== "age" || (this.lien.cases?.() ?? 999) >= (this.casesPour(t.age));
   }
 
   /** C232 : picto « case revendiquée » R2 (parcelle bornée, fanion or ; fil PICTOS, 2026-12-19). */
@@ -363,7 +369,7 @@ export class ArbreTechno {
     rm.className = "rm";
     rm.textContent = ROMAIN[t.niveau];
     rd.appendChild(rm);
-    b.append(rd, this.prixEl(t.prix, 14, t.ligne === "age" ? CASES_AGE[t.age] ?? 0 : 0));
+    b.append(rd, this.prixEl(t.prix, 14, t.ligne === "age" ? this.casesPour(t.age) : 0));
     // ce qu'un âge ouvre n'est plus sous le bouton (frise trop chargée) mais dans la fiche à droite (Thomas, 2026-12-17 20 h 33)
     b.onclick = () => {
       this.choisi = this.choisi === t ? null : t;
@@ -394,12 +400,12 @@ export class ArbreTechno {
     else if (e === "dis") st.textContent = tr("Disponible");
     else if (this.bloquee(t)) st.textContent = `🔒 ${tr("Pas dans cette mission.")}`;
     else if (!t.requis.every((r) => this.acquis.has(r))) st.textContent = `${tr("Demande")} : ${t.requis.map((r) => nomT(TECHNOS.find((x) => x.id === r)!)).join(", ")}`;
-    else if (!this.assezDeCases(t)) st.textContent = `${tr("Demande")} : ${tr("{n} cases revendiquées").replace("{n}", String(CASES_AGE[t.age]))} (${this.lien.cases?.() ?? 0} / ${CASES_AGE[t.age]})`;
+    else if (!this.assezDeCases(t)) st.textContent = `${tr("Demande")} : ${tr("{n} cases revendiquées").replace("{n}", String(this.casesPour(t.age)))} (${this.lien.cases?.() ?? 0} / ${this.casesPour(t.age)})`;
     else st.textContent = `${tr("Demande")} : ${tr(AGE_NOM[t.ligne === "age" ? t.age - 1 : t.age])}`;
     f.append(icone(t.picto, 80, "couleur"), h);
     // C232 (Thomas, 2026-12-19) : la fiche rappelle le coût (ressources + cases revendiquées), puis un trait,
     // puis ce que la recherche apporte
-    const nCases = t.ligne === "age" ? CASES_AGE[t.age] ?? 0 : 0;
+    const nCases = t.ligne === "age" ? this.casesPour(t.age) : 0;
     if (e !== "acq") {
       const tc = document.createElement("div");
       tc.className = "tt";

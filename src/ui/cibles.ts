@@ -29,7 +29,7 @@ const SELECTEURS: Record<string, string> = {
  * le bouton Âge II). Animés même quand le panneau bloque les autres cibles ; l'onglet s'arrête une fois choisi.
  */
 const SOUS_CIBLES: Record<string, string[]> = {
-  arbre: ['.arb button[data-ong="societe"]:not(.on)', '.arb button.nd[data-id="age2"]'],
+  arbre: ['.arb button[data-ong="societe"]:not(.on)', '.arb button.nd[data-id^="age"]:not(.acq)'],
   // former une escouade : le bouton Escouade brille dans la roue de la citadelle (Thomas, 2026-12-17)
   defense: ['.rad .it[data-picto="epees"]'],
   // s02 rév. 21 (Thomas, 2026-12-19 10 h 47) : bâtir une réserve, la citadelle puis Stockage puis la Réserve de nourriture

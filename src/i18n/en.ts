@@ -494,7 +494,7 @@ export const EN: Record<string, string> = {
   "Le couvre-feu": "The Curfew",
   "Gautier a décrété le couvre-feu sans te consulter. Les patrouilles fouillent les maisons, la tienne comprise.": "Gautier has declared a curfew without asking you. Patrols search the houses, yours included.",
   "Nommer un second capitaine": "Appoint a second captain",
-  "Le lever en public": "Lift it in public",
+  "Annuler le couvre-feu devant tous": "Cancel the curfew before everyone",
   "Laisser faire": "Let it be",
   "Les clés de la ville": "The Keys of the Town",
   "Gautier se présente avec les clés de la ville. Il ne vient pas te les rendre.": "Gautier comes with the keys of the town. He is not here to hand them back.",

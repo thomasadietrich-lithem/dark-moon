@@ -263,7 +263,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     }
    ],
    [
-    "Le lever en public",
+    "Annuler le couvre-feu devant tous",
     {
      "or": 10
     },

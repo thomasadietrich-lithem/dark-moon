@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.231 — 19 décembre 2026
+- Mission 4 : l'objectif « Âge III » fait gigoter le bon âge (le prochain), plus l'Âge II déjà acquis (C315).
+- Les cases demandées pour passer un âge peuvent se régler par mission (champ cases_age du scénario) (C315).
+- Âge III : 50 or et 20 briques. Escouades : 1re à l'Âge II, 2e à l'Âge III, 3e à l'Âge V (C318).
+- Pêche I : 5 or. Les pêcheurs ne produisent rien en hiver (C317).
+- Couvre-feu : l'option « Le lever en public » devient « Annuler le couvre-feu devant tous ».
+
 ## 0.0.230 (2026-12-19)
 - Carte de la mission 4 (Avalune IV) : la 29 devient une forêt (demande de Thomas).
 
