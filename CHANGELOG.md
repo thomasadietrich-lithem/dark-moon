@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.227 (2026-12-19)
+- Carte de la mission 4 (Avalune IV) : la 29 devient une forêt (demande de Thomas).
+
 ## 0.0.226 — 19 décembre 2026
 - Taxe d'urgence : des pièces volent de la citadelle au compteur d'or, qui tinte avec « +N » ; la fiole des nobles et la Peur pulsent (C313, choisi par Thomas).
 - Taxe encore grisée à partir de la mission 3 : « Bientôt disponible » au lieu de « Se débloque à la mission 3 ».

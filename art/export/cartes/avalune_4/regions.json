@@ -233,8 +233,8 @@
 },
 {
 "id": 29,
-"biome": "friche",
-"ressource": null,
+"biome": "bois",
+"ressource": "bois",
 "x": 945,
 "y": 130,
 "cachee": true
