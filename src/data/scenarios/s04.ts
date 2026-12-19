@@ -87,9 +87,7 @@ export const S04: Scenario = {
   20,
   25,
   31,
-  32,
   33,
-  34,
   38,
   43
  ],
@@ -142,7 +140,7 @@ export const S04: Scenario = {
     "type": "construit",
     "id": "carriere",
     "but": 1,
-    "note": "NOUVELLE : nombre de bâtiments de ce type sur la carte. La montagne 23 touche la citadelle."
+    "note": "NOUVELLE : nombre de bâtiments de ce type sur la carte. La montagne 32, par le pré 34 et l'argilière 0 (la 23 est devenue une forêt, Thomas 2026-12-19)."
    },
    "action_attendue": "construction"
   },
@@ -700,7 +698,7 @@ export const S04: Scenario = {
  "defaites_note": "« faction_100 » n'était pas reconnu par le jeu (main.ts : DEF.faction = \"faction\") : la défaite par faction ne se déclenchait jamais (essai 0.0.200 : Clergé à 100 au j690 sans fin de partie).",
  "objectif_final_action": "revendication",
  "widgets_note_impot": "Thomas, 2026-12-19 19 h 34 : la Prospection et « Lever l'impôt » doivent clignoter. Ordre : citadelle → loupe Prospection de la roue → bouton de l'impôt → réserve d'or.",
- "regions_note": "Visibles et fermées réglées par Thomas dans l'atelier (19 h 39-19 h 40). La 29 n'est plus visible au départ ; Thomas la veut en forêt (fil CARTE). Chemin vers la tour 6 et les fondations 17 (29, 19) ouvert ; pierre 23 et argile 0 ouvertes.",
+ "regions_note": "Visibles et fermées réglées par Thomas dans l'atelier (19 h 39-19 h 40). La 29 n'est plus visible au départ ; Thomas la veut en forêt (fil CARTE). Chemin vers la tour 6 et les fondations 17 (29, 19) ouvert ; pierre 32, pré 34 et argile 0 ouverts ; la 23 est une forêt (Thomas, 20 h 39).",
  "impatience": {
   "actif": true,
   "delai_jours": {

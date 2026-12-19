@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.238 (2026-12-19)
+- Carte de la mission 4 (Avalune IV) : la 23 devient une forêt et la montagne 32 s'ouvre pour la carrière, avec le pré 34 pour y aller (choix de Thomas).
+
 ## 0.0.237 — 19 décembre 2026
 - Monstres sur nos terres : notification « Alerte » avec viseur, temps à ×1, et la case envahie pulse en rouge tant qu'ils y sont (C328).
 - Bruitages de combat : tout combat sur une case découverte s'entend (avant : seulement au bord de la brume).
