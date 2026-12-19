@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.236 — 19 décembre 2026
+- Cadenas des contrées fermées dessinés à chaque image : nets à tous les zooms, presque invisibles sous les widgets (influence, ressources, objectif) (C321).
+
 ## 0.0.235 — 19 décembre 2026
 - Exploration : la première trouvaille d'une partie apporte toujours une caisse à ramasser, dès la mission 1 (C324).
 - Briqueterie I : 20 or + 10 bois (C325).

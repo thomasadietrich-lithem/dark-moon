@@ -800,6 +800,7 @@ function choisirProspection(stock: Stock): { tuile: number; leurres: number[] } 
   return { tuile, leurres };
 }
 
+let zonesUIt = -1;
 function poserCaisses(): void {
   const cit = map.fiches[map.citadelle];
   if (!cit) return;
@@ -1279,6 +1280,16 @@ function draw(): void {
     const rg = rangDe(jeu.rangMilitaire);
     // une escouade en combat se dessine dans la mêlée
     // expéditions : la loupe flâne vers les cases où la ressource pourrait être ; à leur retour, le gain monte
+    // C321 : rectangles des widgets, pour effacer presque les cadenas qui passent dessous (deux fois par seconde)
+    if (t - zonesUIt > 0.5) {
+      zonesUIt = t;
+      const cr = canvas.getBoundingClientRect();
+      const kx = canvas.width / Math.max(1, cr.width), ky = canvas.height / Math.max(1, cr.height);
+      map.zonesUI = Array.from(document.querySelectorAll(".wid, .fac, .res, button.ar, .obj, .tps"))
+        .map((e) => e.getBoundingClientRect())
+        .filter((r) => r.width > 0 && r.height > 0)
+        .map((r) => ({ x0: (r.left - cr.left) * kx, y0: (r.top - cr.top) * ky, x1: (r.right - cr.left) * kx, y1: (r.bottom - cr.top) * ky }));
+    }
     map.expeditions = jeu.expeditions.map((x) => {
       const types = CASES_DE[x.stock]?.cases ?? [];
       const c0 = map.fiches[map.citadelle];

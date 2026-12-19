@@ -1193,22 +1193,40 @@ export class AnimatedMap {
     for (let k = 0; k < 4; k++) pg.drawImage(o, 0, 0);
     fg.drawImage(pr, 0, 0);
     aff.drawImage(fd, 0, 0);
-    for (const id of this.fermees) {
+    // C321 (Thomas, 2026-12-19 21 h 14) : les cadenas se dessinent à chaque image, nets à tous les zooms (dessinerCadenas)
+    this.cadenas = [...this.fermees].filter((id) => this.fiches[id] && [...(this.relies[id] ?? [])].some((j) => connu(j)));
+  }
+
+  /** Cases fermées qui portent un cadenas. */
+  cadenas: number[] = [];
+  /** Rectangles des widgets, en pixels du canevas : un cadenas dessous s'efface presque (C321). */
+  zonesUI: { x0: number; y0: number; x1: number; y1: number }[] = [];
+
+  private dessinerCadenas(g: CanvasRenderingContext2D): void {
+    if (!this.cadenas.length) return;
+    const m = g.getTransform();
+    for (const id of this.cadenas) {
       const f = this.fiches[id];
-      if (!f) continue;
-      if (![...(this.relies[id] ?? [])].some((j) => connu(j))) continue;
-      aff.save();
-      aff.translate(f.x, f.y);
-      aff.fillStyle = "rgba(16,24,54,0.85)";
-      aff.strokeStyle = "rgba(225,210,175,0.7)";
-      aff.lineWidth = 1;
-      aff.beginPath(); aff.arc(0, 0, 9, 0, Math.PI * 2); aff.fill(); aff.stroke();
-      aff.strokeStyle = "rgba(242,236,220,0.85)";
-      aff.lineWidth = 1.3;
-      aff.beginPath(); aff.arc(0, -1.5, 2.6, Math.PI, 0); aff.stroke();
-      aff.fillStyle = "rgba(242,236,220,0.85)";
-      aff.fillRect(-3.6, -1.2, 7.2, 5.4);
-      aff.restore();
+      const q = m.transformPoint(new DOMPoint(f.x, f.y));
+      const r = 9 * m.a;
+      const sous = this.zonesUI.some((z) => q.x + r > z.x0 && q.x - r < z.x1 && q.y + r > z.y0 && q.y - r < z.y1);
+      g.save();
+      g.globalAlpha = sous ? 0.12 : 1;
+      g.translate(f.x, f.y);
+      g.fillStyle = "rgba(16,24,54,0.85)";
+      g.strokeStyle = "rgba(225,210,175,0.7)";
+      g.lineWidth = 1;
+      g.beginPath(); g.arc(0, 0, 9, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.strokeStyle = "rgba(242,236,220,0.9)";
+      g.lineWidth = 1.3;
+      g.lineCap = "round";
+      g.beginPath(); g.moveTo(-2.6, -1.2); g.lineTo(-2.6, -2.2); g.arc(0, -2.2, 2.6, Math.PI, 0); g.lineTo(2.6, -1.2); g.stroke();
+      g.fillStyle = "rgba(242,236,220,0.9)";
+      g.beginPath(); g.roundRect(-3.8, -1.2, 7.6, 5.6, 1); g.fill();
+      g.fillStyle = "rgba(16,24,54,0.9)";
+      g.beginPath(); g.arc(0, 1.2, 0.85, 0, Math.PI * 2); g.fill();
+      g.fillRect(-0.35, 1.4, 0.7, 1.6);
+      g.restore();
     }
   }
 
@@ -1875,6 +1893,7 @@ export class AnimatedMap {
       picto(g, P.ressource, vx, vy, vr * 0.55, 1, "couleur");
       g.restore();
     }
+    this.dessinerCadenas(g);
     this.dessinerLonguesVues(g, t, px);
     // numéros des cases (atelier ; Thomas, 2026-12-17 : « intègre les numéros dans l'atelier ») : les mêmes que sur
     // captures/carte_numerotee.png, id + 1
