@@ -269,6 +269,8 @@ export class FenetreEvenement {
       // deux temps (Thomas, 2026-12-17) : un premier clic choisit l'option, un second (ou « Confirmer ») la valide
       b.onclick = () => {
         if (this.direct || reac || choisie === i) {
+          // signature douce à la validation d'une décision (fil SONS, choix J de Thomas, 2026-12-19)
+          window.dispatchEvent(new Event("dm-signature"));
           this.fermer();
           choisir(i);
           return;

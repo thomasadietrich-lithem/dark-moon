@@ -86,6 +86,9 @@ let menu: Menu | null = null;
 let jeu = new Jeu();
 // sons (paquet SONS & MUSIQUE v1, Thomas 2026-12-18) : servis à côté de la page, chargés au premier toucher
 const son = new Son();
+window.addEventListener("dm-signature", () => son.jouer("signature"));
+/** Dernier son de mort pendant une attaque (au plus un tous les 5 jours). */
+let sonMortRavage = -99;
 // fil d'actualité (Thomas, 2026-12-18) : alertes, objectifs, astuces et messages, à relire
 const journal = new Journal(() => dateTexte(horloge.jour));
 const paysage = new Paysage(); // C123 : paysage obligatoire
@@ -306,7 +309,21 @@ function placeSur(tuile: number, rangSurCase: number): [number, number] {
   const d = tuile === map.citadelle ? 30 : 22;
   const places: [number, number][] = [[d, 16], [-d - 40, 16], [-6, 52]];
   const [dx, dy] = places[rangSurCase % 3];
-  return map.terreProche(f.x + dx + Math.floor(rangSurCase / 3) * 20, f.y + dy, tuile);
+  return horsBrume(...map.terreProche(f.x + dx + Math.floor(rangSurCase / 3) * 20, f.y + dy, tuile), tuile);
+}
+/**
+ * C251 (Thomas, 2026-12-19 14 h 07) : sur une case du bord, une troupe ne se met pas dans la brume du bord de la carte ;
+ * on la ramène vers le centre de la carte, tant qu'elle reste sur sa case et sur la terre.
+ */
+function horsBrume(x: number, y: number, tuile: number): [number, number] {
+  const M = 80, W = MW, H = MH;
+  if (x > M && x < W - M && y > M && y < H - M) return [x, y];
+  const tx = Math.min(W - M, Math.max(M, x)), ty = Math.min(H - M, Math.max(M, y));
+  for (let k = 10; k >= 1; k--) {
+    const px = x + ((tx - x) * k) / 10, py = y + ((ty - y) * k) / 10;
+    if (map.regionAt(px, py) === tuile && !map.surEau(px, py)) return [px, py];
+  }
+  return [x, y];
 }
 
 /** Position de chaque escouade (pied du porte-étendard) : sur sa case, ou sur le chemin de sa marche. */
@@ -582,6 +599,7 @@ function poserCaisses(): void {
       if (map.regionAt(x, y) === f.id) { c.x = x; c.y = y; }
     }
     if (!Number.isFinite(c.x)) { c.x = cit.x + map.largeurCase() * 0.3; c.y = cit.y; }
+    son.jouer("ressource_trouvee"); // une caisse posée (fil SONS, choix B de Thomas, 2026-12-19)
     // C235 (Thomas, 2026-12-19 10 h 55) : une notification annonce la trouvaille, avec un viseur qui y mène
     const cx = c.x, cy = c.y;
     astuces.ajouterNotions([{
@@ -1205,7 +1223,7 @@ function draw(): void {
       // morts de faim : animation sur la population
       for (const b of jeu.bilans.splice(0)) {
         ressources.morts(b.morts);
-        if (b.morts > 0) jeu.mortsAlerte += b.morts;
+        if (b.morts > 0) { jeu.mortsAlerte += b.morts; son.jouer("mort_villageois"); }
         if (b.froid) { jeu.froidMorts = b.froid; jeu.froidJusqua = horloge.jour + 30; }
         if (b.froid) journal.ajouter("alerte", tr("Morts de froid"), tr("{n} habitants qui dormaient dehors sont morts de froid. Bâtissez des Maisons.").replace("{n}", String(b.froid)));
       }
@@ -1432,6 +1450,12 @@ function combats(): void {
     jeu.premiereAttaque = true;
     const b = B.ajouterBande(a.famille as Famille, a.cranes, a.tuile, horloge.jour);
     if (a.but) b.but = a.but as typeof b.but;
+    // C252 (Thomas, 2026-12-19 14 h 07) : comme pour les quêtes, la caméra zoome sur la bande qui sort, puis dézoome
+    const fb = map.fiches[a.tuile];
+    if (fb) {
+      cam.focus(fb.x, fb.y, 2.5);
+      setTimeout(() => cam.reset(), 3500);
+    }
   }
   const morts = B.avance(horloge.jour, jeu.escouades, jeu.rangMilitaire, graphe);
   if (morts.length) {
@@ -1516,6 +1540,7 @@ function combats(): void {
     jeu.mortsFrac -= n;
     jeu.mortsAlerte += n;
     ressources?.morts(n);
+    if (horloge.jour - sonMortRavage >= 5) { sonMortRavage = horloge.jour; son.jouer("mort_villageois"); }
   }
   jeu.effrayer(r.peur * dj, "Morts-vivants sur vos terres");
   // siège : les assiégeants frappent les murs, la garnison tire des flèches ; hors siège, les murs se réparent
@@ -2498,9 +2523,9 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       const [rx_, ry_] = map.terreProche(x + Math.cos(a) * 58, y + Math.sin(a) * 34, tuile);
       return [rx_, ry_ - 18];
     }
-    if (n === 1) return map.terreProche(x + 22, y, tuile);
+    if (n === 1) return horsBrume(...map.terreProche(x + 22, y, tuile), tuile);
     const a = (tuile % 7) * 0.9 + (i * Math.PI * 2) / n;
-    return map.terreProche(x + Math.cos(a) * 30, y + Math.sin(a) * 20, tuile);
+    return horsBrume(...map.terreProche(x + Math.cos(a) * 30, y + Math.sin(a) * 20, tuile), tuile);
   };
   const lisiere = (id: number) => map.voisins(id).some((v) => vu(v));
   const positionsBandes = new Map<number, [number, number]>();

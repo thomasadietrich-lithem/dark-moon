@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.171 (2026-12-19)
+- Sur les cases du bord de la carte, les escouades et les bandes se placent vers l'intérieur, hors de la brume du bord (C251).
+- Quand une bande de squelettes prévue par la mission sort, la caméra zoome sur elle puis dézoome (C252).
+- Nouveaux sons : caisses trouvées par la prospection, signature à la validation d'une décision, mort d'un habitant (une fois par bilan, au plus tous les 5 jours pendant une attaque).
+
 ## 0.0.170 (2026-12-19)
 - Mission 3 rév. 6 : nouvel objectif 2 « Suivre les traces de pas jusqu'à la lande ». La flèche montre la lande, des traces de pas y mènent, et le cairn s'ouvre en y arrivant.
 - Pictos d'objectif de la mission 3 : flèche, milice, crâne.
