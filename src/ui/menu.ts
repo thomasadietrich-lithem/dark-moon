@@ -658,7 +658,7 @@ ${mis(I.drapeau, "Partager le jeu", t("envoyer le lien à un ami"), "partager")}
 <b>Moon Crown</b> · LTH Studio<br>${t("Conception : Thomas. Code, cartes et textes : Thomas avec Claude.")}<br>
 ${t("Polices : IM Fell English (Igino Marini) et Cormorant Garamond, licence SIL OFL.")}<br>
 ${t("Illustrations des événements : gravures produites pour le jeu.")}<br>
-${t("Musiques (CC0, OpenGameArt) : RandomMind (Medieval Exploration, Lament for a Warrior's Soul, Harvest Season, King's Feast, The Old Tower Inn) et cynicmusic (Dark Forest), Dark Heart.")}<br>
+${t("Musiques (CC0, OpenGameArt) : RandomMind (Medieval Exploration, Lament for a Warrior's Soul, Harvest Season, King's Feast, The Old Tower Inn) , cynicmusic (Dark Forest) et cinameng (Dark Heart).")}<br>
 ${t("Sons : enregistrements libres CC0 (OpenGameArt, Kenney, BigSoundBank).")}</div>${retourBas}</div>`;
     }
     if (e === "pause") {

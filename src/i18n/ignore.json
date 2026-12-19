@@ -562,5 +562,11 @@
  "<div class=\"schema\"><div class=\"tit\">{0}</div><div class=\"fios\">{1}{2}</div></div>",
  ".rad .it[data-picto=\"longuevue\"]",
  ".rad .it[data-picto=\"argile\"]",
- "<div class=\"liste panel\"><div class=\"kick\" style=\"text-align:center\">{0}</div><div class=\"credits\">\n<b>Moon Crown</b> · LTH Studio<br>{1}<br>\n{2}<br>\n{3}<br>\n{4}<br>\n{5}</div>{6}</div>"
+ "<div class=\"liste panel\"><div class=\"kick\" style=\"text-align:center\">{0}</div><div class=\"credits\">\n<b>Moon Crown</b> · LTH Studio<br>{1}<br>\n{2}<br>\n{3}<br>\n{4}<br>\n{5}</div>{6}</div>",
+ "Verrouillage des tuiles revu par Thomas, atelier, Actualiser du 2026-12-19 16 h 28.",
+ "Validé dès que 50 de nourriture sont atteints, une fois ; jamais revérifié. Pas d'échéance, pas de défaite. Thomas, 2026-12-19 15 h 43 : « Rentrer de la nourriture, point, et Inch'Allah pour l'hiver » : plus de défaite liée à une date ou à un seuil de nourriture. Thomas, 15 h 55 : 50 trop excessif → 35 (l'id reste grenier50). Thomas, 15 h 56 : finalement 40 (« la quête permet quand même de ramasser 10 »). Fusionné avec bois25. Thomas, 2026-12-19 15 h 57 : « Fusionne l'étape 2 et 3 en une seule étape ». Bois 25 → 20 (Thomas, 2026-12-19 16 h 13 : « trop stretch sinon »). Bois 20 → 15 (Thomas, 2026-12-19 16 h 33 : « vraiment difficile »).",
+ "Relevé : les trois rivaux attendent à votre porte (fin de la mission 3). Avec +2 % aux Aristocrates par bâtiment, l'impôt et le conseil (+3 flèches ≈ +10 %), une faction au moins dépasse 40 % au début de l'objectif conseil. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %).",
+ "S'ouvre sur « Le conseil de la tour », où le joueur choisit quelle faction parle (et monte). Trois audiences payantes suivent pour la faire redescendre : le joueur n'attend jamais un tirage. Seuil 50 → 40 et influence de départ relevée. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %).",
+ "Déplacé au début de age3 : la parole donnée fait monter une faction AVANT l'objectif conseil. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %).",
+ "Délai retiré : le losange espace déjà les événements d'environ 30 jours, un par un. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %)."
 ]

@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.200
+- Crédits : Dark Heart est de cinameng (CC0).
+- Roue de construction : pictos en couleur partout (C274) ; un picto sans version couleur garde le verre.
+- Contrées fermées revues par Thomas (s01 rév. 46, s02 rév. 49, s03 rév. 16) ; une contrée fermée que le scénario dévoile s'ouvre (tour de la mission 1) (C275).
+- Mission 2 : « Préparer l'hiver » = 40 nourriture + 15 bois (C276).
+- Mission 4 rév. 2 : influence de départ 45/40/35, conseil sous 40 %, audiences pendant le conseil.
+
 ## 0.0.199
 - Recherche Élevage I : 10 or au lieu de 25 (C273).
 

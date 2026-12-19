@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 15,
+ "revision": 16,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -271,7 +271,7 @@ export const S03: Scenario = {
  "regions_visibles": [
   5,
   33,
-  40
+  45
  ],
  "regions_visibles_note": "Thomas, atelier 2026-12-19 10 h 02.",
  "widgets": {
@@ -470,8 +470,25 @@ export const S03: Scenario = {
  "note_age": "Les escouades arrivent à l'Âge II (règle de Thomas, 2026-12-19 14 h 11) : la mission 3 commence à l'Âge II.",
  "fin_gravure": "g_fin_m3",
  "fin_gravure_note": "Gravure affichée avec le texte de fin (Ysolde, Gautier et Odon à la porte, au matin). À faire. Thomas, 2026-12-19 14 h 54 (« M3 OK »).",
- "regions_fermees": [],
- "regions_fermees_note": "Zones fermées posées par Thomas dans l'atelier (inaccessibles dans la mission : ni exploration ni revendication, trop lointaines).",
+ "regions_fermees": [
+  1,
+  2,
+  3,
+  6,
+  11,
+  17,
+  19,
+  27,
+  29,
+  36,
+  37,
+  38,
+  39,
+  41,
+  43,
+  46
+ ],
+ "regions_fermees_note": "Verrouillage des tuiles revu par Thomas, atelier, Actualiser du 2026-12-19 16 h 28.",
  "lieux": [
   {
    "id": "cairn",

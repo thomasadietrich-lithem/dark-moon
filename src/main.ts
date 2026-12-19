@@ -1339,6 +1339,8 @@ function revelerParGain(id: number): void {
     toast(tr("Exploration annulée : son coût vous est rendu."));
   }
   map.setHidden(id, false);
+  // C275 : une contrée fermée que le scénario dévoile s'ouvre (tour de Malbuisson, région 6 fermée en mission 1)
+  map.ouvrirFermee(id);
 }
 
 function envoyerEclaireur(k: string): void {

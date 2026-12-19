@@ -1102,6 +1102,11 @@ export class AnimatedMap {
     return [...(this.relies[id] ?? [])].some((j) => !this.hidden.has(j));
   }
 
+  /** Ouvre une contrée fermée que le scénario dévoile (la tour de la mission 1, un gain « explore »). */
+  ouvrirFermee(id: number): void {
+    if (this.fermees.delete(id)) this.setFermees([...this.fermees]);
+  }
+
   /** Pose les contrées fermées : voile sombre hachuré aux bords adoucis, dessiné par-dessus le brouillard. */
   setFermees(ids: number[] | undefined): void {
     this.fermees = new Set(ids ?? []);

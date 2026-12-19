@@ -64,7 +64,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 45,
+ "revision": 46,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -552,17 +552,20 @@ export const S01: Scenario = {
   }
  },
  "regions_fermees": [
+  2,
   6,
   7,
   10,
   14,
   20,
+  21,
   24,
+  29,
   30,
   35,
   38,
   39,
   46
  ],
- "regions_fermees_note": "Zones fermées posées par Thomas dans l'atelier (inaccessibles dans la mission : ni exploration ni revendication, trop lointaines)."
+ "regions_fermees_note": "Verrouillage des tuiles revu par Thomas, atelier, Actualiser du 2026-12-19 16 h 28."
 };

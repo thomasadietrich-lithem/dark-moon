@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 1,
+ "revision": 2,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -23,10 +23,10 @@ export const S04: Scenario = {
   "note": "NOUVEAU champ : niveaux de départ des bâtiments de la citadelle (mission avancée)."
  },
  "influence_depart": {
-  "a": 25,
-  "m": 25,
-  "c": 25,
-  "note": "NOUVEAU champ (%). Bas, parce que l'influence monte d'elle-même : +2 % aux Aristocrates à chaque bâtiment fini, l'impôt, puis le conseil (+3 flèches). Sinon « sous 50 % » risque de bloquer."
+  "a": 45,
+  "m": 40,
+  "c": 35,
+  "note": "Relevé : les trois rivaux attendent à votre porte (fin de la mission 3). Avec +2 % aux Aristocrates par bâtiment, l'impôt et le conseil (+3 flèches ≈ +10 %), une faction au moins dépasse 40 % au début de l'objectif conseil. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %)."
  },
  "age_depart": 2,
  "duree_visee_min": 16,
@@ -121,15 +121,15 @@ export const S04: Scenario = {
   },
   {
    "id": "conseil",
-   "texte": "Ramener les trois factions sous 50 %",
+   "texte": "Ramener les trois factions sous 40 %",
    "categorie": "pol",
    "difficulte": 3,
    "mesure": {
     "type": "factions_sous",
-    "seuil": 50,
+    "seuil": 40,
     "note": "NOUVELLE : validé quand les trois influences sont sous 50 % en même temps."
    },
-   "note": "S'ouvre sur « Le conseil de la tour », où le joueur choisit quelle faction parle (et monte). Trois audiences payantes suivent pour la faire redescendre : le joueur n'attend jamais un tirage."
+   "note": "S'ouvre sur « Le conseil de la tour », où le joueur choisit quelle faction parle (et monte). Trois audiences payantes suivent pour la faire redescendre : le joueur n'attend jamais un tirage. Seuil 50 → 40 et influence de départ relevée. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %)."
   }
  ],
  "objectif_final": "Élever l'enceinte de pierre : Citadelle III",
@@ -154,26 +154,30 @@ export const S04: Scenario = {
   },
   {
    "id": "conseil",
-   "objectif": "conseil",
-   "moment": "debut"
+   "objectif": "age3",
+   "moment": "debut",
+   "note": "Déplacé au début de age3 : la parole donnée fait monter une faction AVANT l'objectif conseil. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %)."
   },
   {
    "id": "dot",
    "objectif": "conseil",
    "moment": "debut",
-   "delai_jours": 15
+   "delai_jours": 0,
+   "note": "Délai retiré : le losange espace déjà les événements d'environ 30 jours, un par un. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %)."
   },
   {
    "id": "soldes",
    "objectif": "conseil",
    "moment": "debut",
-   "delai_jours": 35
+   "delai_jours": 0,
+   "note": "Délai retiré : le losange espace déjà les événements d'environ 30 jours, un par un. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %)."
   },
   {
    "id": "autel",
    "objectif": "conseil",
    "moment": "debut",
-   "delai_jours": 55
+   "delai_jours": 0,
+   "note": "Délai retiré : le losange espace déjà les événements d'environ 30 jours, un par un. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %)."
   }
  ],
  "evenements": [
