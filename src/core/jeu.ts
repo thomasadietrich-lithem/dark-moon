@@ -536,6 +536,9 @@ export class Jeu {
   victoire = false;
 
   /** Expéditions de prospection en cours : la ressource rapportée à leur retour. */
+  /** s04 rév. 19 : audiences répétables (jour de la dernière, rang dans le tour de rôle). */
+  repetJour?: number;
+  repetIndex = 0;
   expeditions: { stock: Stock; gain: number; debut: number; fin: number; /** C326 : case où la caisse sera trouvée, choisie au départ. */ tuile?: number; leurres?: number[] }[] = [];
   /** C219 (Thomas, 2026-12-19 11 h 20) : caisses rapportées par la prospection, posées sur la carte, à ramasser. */
   caisses: { stock: Stock; gain: number; x: number; y: number; /** C312 : posée sur cette case (trouvaille d'exploration). */ tuile?: number; explo?: boolean }[] = [];

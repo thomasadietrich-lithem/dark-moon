@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.238 — 19 décembre 2026
+- Une bande qui arrive sur une case du joueur s'arrête et l'attaque aussitôt ; elle y reste jusqu'à la prendre (toutes les familles) (C329).
+- Territoire contesté : frontière en tirets rouge orangé qui défilent et reculent par moments, à la place du clignotement et de l'anneau (C330).
+- Mission 4 rév. 20 : conseil « sous 50 % », audiences plus fortes, qui reviennent tous les 20 jours à tour de rôle tant que l'objectif n'est pas atteint (champ repetable).
+
 ## 0.0.237 — 19 décembre 2026
 - Monstres sur nos terres : notification « Alerte » avec viseur, temps à ×1, et la case envahie pulse en rouge tant qu'ils y sont (C328).
 - Bruitages de combat : tout combat sur une case découverte s'entend (avant : seulement au bord de la brume).

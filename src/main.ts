@@ -2401,6 +2401,23 @@ function scenario(): void {
     }
     if (j !== undefined && jour >= j) return alerterEvenement(k.id, `${tr("Événement")} · ${dateTexte(jour)}`);
   }
+  // s04 rév. 19 (Thomas, 2026-12-19 21 h 45) : tant que l'objectif n'est pas atteint, une audience revient tous les N jours,
+  // à tour de rôle, après la première série (champ repetable des événements)
+  const rep = (SC.evenements as { id: string; repetable?: { tant_que_objectif: string; tous_les_jours: number; tour_de_role: string[] } }[]).find((e) => e.repetable)?.repetable;
+  if (rep && !jeu.alerteEvt && !evenement?.ouvert) {
+    const ob = rep.tant_que_objectif;
+    const actif = jeu.objDebut[ob] !== undefined && jeu.objFin[ob] === undefined;
+    if (actif && rep.tour_de_role.every((id) => jeu.evenementsFaits.includes(id))) {
+      if (jeu.repetJour === undefined) jeu.repetJour = jour;
+      else if (jour >= jeu.repetJour + rep.tous_les_jours) {
+        const id = rep.tour_de_role[jeu.repetIndex % rep.tour_de_role.length];
+        jeu.repetIndex++;
+        jeu.repetJour = jour;
+        jeu.evenementsFaits = jeu.evenementsFaits.filter((x) => x !== id);
+        return alerterEvenement(id, `${tr("Événement")} · ${dateTexte(jour)}`);
+      }
+    }
+  }
   for (const s of jeu.suites) {
     if (jour >= s.jour && !jeu.evenementsFaits.includes(s.id)) return alerterEvenement(s.id, `${tr("Suite")} · ${dateTexte(jour)}`);
   }

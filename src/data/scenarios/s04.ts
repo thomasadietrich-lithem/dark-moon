@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 18,
+ "revision": 20,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -87,9 +87,7 @@ export const S04: Scenario = {
   20,
   25,
   31,
-  32,
   33,
-  34,
   38,
   43
  ],
@@ -148,12 +146,12 @@ export const S04: Scenario = {
   },
   {
    "id": "conseil",
-   "texte": "Ramener les trois factions sous 40 %",
+   "texte": "Ramener les trois factions sous 50 %",
    "categorie": "pol",
    "difficulte": 3,
    "mesure": {
     "type": "factions_sous",
-    "seuil": 40,
+    "seuil": 50,
     "note": "NOUVELLE : validé quand les trois influences sont sous 50 % en même temps."
    },
    "note": "S'ouvre sur « Le conseil de la tour », où le joueur choisit quelle faction parle (et monte). Trois audiences payantes suivent pour la faire redescendre : le joueur n'attend jamais un tirage. Seuil 50 → 40 et influence de départ relevée. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %).",
@@ -331,7 +329,7 @@ export const S04: Scenario = {
       "or": 10
      },
      {
-      "a": -4
+      "a": -6
      }
     ],
     [
@@ -340,7 +338,7 @@ export const S04: Scenario = {
       "bri": 5
      },
      {
-      "a": -3
+      "a": -5
      }
     ],
     [
@@ -351,7 +349,17 @@ export const S04: Scenario = {
      }
     ]
    ],
-   "note": " Baisses renforcées (−4/−3 au lieu de −2/−1, ×3,5 ≈ −14/−10 %) : second essai 0.0.200, influence 49/44/39 au début du conseil, les anciennes baisses ne ramenaient pas les Aristocrates sous 40."
+   "note": " Baisses renforcées (−4/−3 au lieu de −2/−1, ×3,5 ≈ −14/−10 %) : second essai 0.0.200, influence 49/44/39 au début du conseil, les anciennes baisses ne ramenaient pas les Aristocrates sous 40.",
+   "repetable": {
+    "tant_que_objectif": "conseil",
+    "tous_les_jours": 20,
+    "tour_de_role": [
+     "dot",
+     "soldes",
+     "autel"
+    ],
+    "note": "Thomas, 2026-12-19 21 h 45 (carte) : les audiences reviennent tant que l'objectif conseil n'est pas atteint, une tous les 20 jours à tour de rôle, plus de blocage possible."
+   }
   },
   {
    "id": "soldes",
@@ -370,7 +378,7 @@ export const S04: Scenario = {
       "or": 8
      },
      {
-      "m": -3
+      "m": -6
      }
     ],
     [
@@ -379,7 +387,7 @@ export const S04: Scenario = {
       "nou": 8
      },
      {
-      "m": -2
+      "m": -5
      }
     ],
     [
@@ -391,7 +399,17 @@ export const S04: Scenario = {
      }
     ]
    ],
-   "note": " Baisses renforcées (−4/−3 au lieu de −2/−1, ×3,5 ≈ −14/−10 %) : second essai 0.0.200, influence 49/44/39 au début du conseil, les anciennes baisses ne ramenaient pas les Aristocrates sous 40."
+   "note": " Baisses renforcées (−4/−3 au lieu de −2/−1, ×3,5 ≈ −14/−10 %) : second essai 0.0.200, influence 49/44/39 au début du conseil, les anciennes baisses ne ramenaient pas les Aristocrates sous 40.",
+   "repetable": {
+    "tant_que_objectif": "conseil",
+    "tous_les_jours": 20,
+    "tour_de_role": [
+     "dot",
+     "soldes",
+     "autel"
+    ],
+    "note": "Thomas, 2026-12-19 21 h 45 (carte) : les audiences reviennent tant que l'objectif conseil n'est pas atteint, une tous les 20 jours à tour de rôle, plus de blocage possible."
+   }
   },
   {
    "id": "autel",
@@ -410,7 +428,7 @@ export const S04: Scenario = {
       "pie": 4
      },
      {
-      "c": -3
+      "c": -6
      }
     ],
     [
@@ -419,7 +437,7 @@ export const S04: Scenario = {
       "bois": 6
      },
      {
-      "c": -2
+      "c": -5
      }
     ],
     [
@@ -430,7 +448,17 @@ export const S04: Scenario = {
      }
     ]
    ],
-   "note": " Baisses renforcées (−4/−3 au lieu de −2/−1, ×3,5 ≈ −14/−10 %) : second essai 0.0.200, influence 49/44/39 au début du conseil, les anciennes baisses ne ramenaient pas les Aristocrates sous 40."
+   "note": " Baisses renforcées (−4/−3 au lieu de −2/−1, ×3,5 ≈ −14/−10 %) : second essai 0.0.200, influence 49/44/39 au début du conseil, les anciennes baisses ne ramenaient pas les Aristocrates sous 40.",
+   "repetable": {
+    "tant_que_objectif": "conseil",
+    "tous_les_jours": 20,
+    "tour_de_role": [
+     "dot",
+     "soldes",
+     "autel"
+    ],
+    "note": "Thomas, 2026-12-19 21 h 45 (carte) : les audiences reviennent tant que l'objectif conseil n'est pas atteint, une tous les 20 jours à tour de rôle, plus de blocage possible."
+   }
   }
  ],
  "attaques": [

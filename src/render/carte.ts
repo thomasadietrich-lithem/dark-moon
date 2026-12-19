@@ -1202,25 +1202,41 @@ export class AnimatedMap {
   /** Rectangles des widgets, en pixels du canevas : un cadenas dessous s'efface presque (C321). */
   zonesUI: { x0: number; y0: number; x1: number; y1: number }[] = [];
 
+  private contours = new Map<number, [number, number][]>();
+  /** C329 : contour d'une case (bord suivi pixel à pixel, adouci), en unités de carte, mis en cache. */
+  contourCase(id: number): [number, number][] {
+    const c = this.contours.get(id);
+    if (c) return c;
+    const v = id + 1, bb = this.bounds[id];
+    const dedans = (x: number, y: number) => x >= 0 && y >= 0 && x < MW && y < MH && this.ids[y * MW + x] === v;
+    let sx = -1, sy = -1;
+    for (let y = bb.y0; y <= bb.y1 && sx < 0; y++) for (let x = bb.x0; x <= bb.x1; x++) if (dedans(x, y)) { sx = x; sy = y; break; }
+    const pts: [number, number][] = [];
+    if (sx >= 0) {
+      // suivi du bord (voisinage de Moore)
+      const D = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+      let x = sx, y = sy, dir = 7, n = 0;
+      do {
+        pts.push([x + 0.5, y + 0.5]);
+        let k = 0;
+        for (; k < 8; k++) { const d = (dir + 6 + k) % 8; if (dedans(x + D[d][0], y + D[d][1])) { x += D[d][0]; y += D[d][1]; dir = d; break; } }
+        if (k === 8) break;
+      } while ((x !== sx || y !== sy) && ++n < 20000);
+    }
+    // un point sur trois, puis moyenne glissante
+    const r = pts.filter((_, i) => i % 3 === 0);
+    const L = r.length, out: [number, number][] = [];
+    for (let i = 0; i < L; i++) {
+      let ax = 0, ay = 0;
+      for (let k = -3; k <= 3; k++) { const q = r[(i + k + L) % L]; ax += q[0]; ay += q[1]; }
+      out.push([ax / 7, ay / 7]);
+    }
+    this.contours.set(id, out);
+    return out;
+  }
+
   /** C328 : cases à nous où se tiennent des monstres. */
   invasions: number[] = [];
-
-  private dessinerInvasions(g: CanvasRenderingContext2D, t: number): void {
-    for (const id of this.invasions) {
-      const f = this.fiches[id];
-      if (!f || this.hidden.has(id)) continue;
-      const R = this.largeurCase() * 0.42;
-      const u = (t % 1.4) / 1.4;
-      g.save();
-      g.strokeStyle = `rgba(220,40,30,${0.85 * (1 - u)})`;
-      g.lineWidth = 3;
-      g.beginPath(); g.arc(f.x, f.y, R * (0.55 + 0.45 * u), 0, Math.PI * 2); g.stroke();
-      g.strokeStyle = "rgba(220,40,30,0.55)";
-      g.lineWidth = 1.5;
-      g.beginPath(); g.arc(f.x, f.y, R * 0.55, 0, Math.PI * 2); g.stroke();
-      g.restore();
-    }
-  }
 
   private dessinerCadenas(g: CanvasRenderingContext2D): void {
     if (!this.cadenas.length) return;
@@ -1773,9 +1789,35 @@ export class AnimatedMap {
       this.attaqueCle = ca;
       this.calqueUni(att, [255, 60, 40], this.attaque);
     }
-    if (att.length) {
-      g.globalAlpha = Math.max(0, Math.sin(t * 5));
-      g.drawImage(this.attaque, 0, 0);
+    // C329 (Thomas, 2026-12-19 21 h 40) : territoire contesté = frontière en tirets rouge orangé qui défilent, et qui
+    // recule par moments vers l'intérieur de la case (plus de clignotement)
+    const contestes = new Set([...att, ...this.invasions]);
+    for (const id of contestes) {
+      if (this.hidden.has(id)) continue;
+      const pts = this.contourCase(id);
+      if (pts.length < 4) continue;
+      const f = this.fiches[id];
+      const cyc = (t % 4) / 4;
+      const recul = cyc > 0.7 ? Math.sin(((cyc - 0.7) / 0.3) * Math.PI) * 0.12 : 0;
+      g.save();
+      g.translate(f.x, f.y);
+      g.scale(1 - recul, 1 - recul);
+      g.translate(-f.x, -f.y);
+      g.beginPath();
+      g.moveTo(pts[0][0], pts[0][1]);
+      for (const [x, y] of pts) g.lineTo(x, y);
+      g.closePath();
+      g.lineJoin = "round";
+      g.strokeStyle = "rgba(20,10,10,0.55)";
+      g.lineWidth = 4.2 * px;
+      g.setLineDash([9 * px, 6 * px]);
+      g.lineDashOffset = -t * 14 * px;
+      g.stroke();
+      g.strokeStyle = "rgba(255,96,40,0.95)";
+      g.lineWidth = 2.4 * px;
+      g.stroke();
+      g.setLineDash([]);
+      g.restore();
     }
     g.globalAlpha = 1;
     for (const [id, st] of this.statuts) {
@@ -1914,7 +1956,6 @@ export class AnimatedMap {
       g.restore();
     }
     this.dessinerCadenas(g);
-    this.dessinerInvasions(g, t);
     this.dessinerLonguesVues(g, t, px);
     // numéros des cases (atelier ; Thomas, 2026-12-17 : « intègre les numéros dans l'atelier ») : les mêmes que sur
     // captures/carte_numerotee.png, id + 1
