@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.179 (2026-12-19)
+- Carte de la Campagne : le liseré doré qui brille suit la mission choisie (il restait peint sur la mission en cours) ; toucher une région choisit aussi sa mission. Contours exportés par art/menus/carte_camp2.py (camp_zones.json).
+
 ## 0.0.178 (2026-12-19)
 - Récits des missions 1 et 2 remis à leur place (s01 rév. 43, s02 rév. 31) : depuis la 0.0.157, la mission 1 affichait le récit de la mission 2.
 

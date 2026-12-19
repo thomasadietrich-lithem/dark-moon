@@ -67,6 +67,18 @@ for K in range(6):
     edge=np.asarray(Image.fromarray((cur*255).astype(np.uint8)).filter(ImageFilter.FIND_EDGES).filter(ImageFilter.MaxFilter(5)))>0
     gold=np.zeros((H,W,4),np.uint8); gold[edge]=(255,214,120,235)
     res=Image.alpha_composite(ombre,out)
-    if K<5: res=Image.alpha_composite(res,Image.fromarray(gold,'RGBA'))
+    # fil CARTE (2026-12-19) : le liseré doré n'est plus peint dans l'image ; le menu le dessine autour de la mission
+    # choisie (zones exportées dans camp_zones.json), pour qu'il suive la sélection.
     res.resize((W//S*2,H//S*2)).save(f'{DOSSIER}/camp_{K}.webp',quality=86)
     print("camp",K)
+
+# contours des cinq régions de mission, en coordonnées 560 × 322 (repère de l'image dans le menu)
+from skimage import measure
+import json
+zones=[]
+for i in range(5):
+    m=np.pad(((lab==i)&ile).astype(float),1)
+    c=max(measure.find_contours(m,.5),key=len)[::3]
+    zones.append('M'+' L'.join(f'{(x-1)/S:.1f} {(y-1)/S:.1f}' for y,x in c)+' Z')
+json.dump(zones,open(f'{DOSSIER}/camp_zones.json','w'))
+print("zones",[len(z) for z in zones])
