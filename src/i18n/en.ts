@@ -939,4 +939,9 @@ export const EN: Record<string, string> = {
   "La lune de sang": "The blood moon",
   "Chaque mois a sa pleine lune. Une fois l'an, elle se lève rouge : cette nuit-là, la Peur monte et un malheur frappe la citadelle.": "Every month has its full moon. Once a year it rises red: that night, Fear rises and misfortune strikes the citadel.",
   "lune de sang ↑": "blood moon ↑",
+  "Les voyageurs du gué": "The travellers at the ford",
+  "Six familles attendent au gué avec leurs charrettes et une vache maigre. Elles ont fui le nord et demandent un toit avant l'hiver.": "Six families wait at the ford with their carts and a thin cow. They fled the north and ask for a roof before winter.",
+  "Les accueillir dans la citadelle": "Take them into the citadel",
+  "Les renvoyer de l'autre côté du gué": "Send them back across the ford",
+  "Loger les voyageurs : agrandir les Maisons d'un niveau": "House the travellers: upgrade the Houses by one level",
 };

@@ -5,8 +5,8 @@
  * Coûts : or, nou (nourriture), bois. Carte en coordonnées 1600 × 900 (×0,8 pour la carte du jeu).
  */
 export type Effets = Partial<Record<"a" | "m" | "c" | "p", number>>;
-export type Option = [string, Record<string, number>, Effets, { suite?: [string, number]; gain?: Record<string, number | string>; reaction?: string }?];
-export interface Evenement { id: string; t: string; th: string; ty: string; an?: number[]; tx: string; o: Option[]; rang?: number; /** Gravure à l'encre (claude/maquettes_menus/parchemins_s01/g_<id>.png, fil événements, révision 9). */ gravure?: string; /** Usure du parchemin, 0 à 3 (taches, bords brûlés, sang). */ usure?: number; /** Notes libres de l'atelier, ignorées par le jeu. */ [note: `note${string}`]: unknown }
+export type Option = [string, Record<string, number>, Effets, { suite?: [string, number]; gain?: Record<string, number | string>; reaction?: string; objectif_ajoute?: string }?];
+export interface Evenement { id: string; t: string; th: string; ty: string; an?: number[]; tx: string; o: Option[]; rang?: number; /** Gravure à l'encre (claude/maquettes_menus/parchemins_s01/g_<id>.png, fil événements, révision 9) ; null = à faire. */ gravure?: string | null; /** Usure du parchemin, 0 à 3 (taches, bords brûlés, sang). */ usure?: number; /** Notes libres de l'atelier, ignorées par le jeu. */ [note: `note${string}`]: unknown }
 export interface ElementCarte { el: string; x: number; y: number; l?: string; d?: string; region?: number }
 export type EtatDevoilement = "cache" | "grise" | "allume";
 export interface RegleDevoilement {
@@ -48,6 +48,8 @@ export interface Scenario {
   /** Recherches impossibles dans la mission (s02 rév. 18) : onglets entiers et recherches précises, gardées visibles sous cadenas. */
   /** Mesure de l'objectif final (s02 rév. 20) : un bâtiment à amener à un niveau. */
   objectif_final_mesure?: { type: string; id?: string; niveau?: number };
+  /** Objectifs ajoutés par un choix d'événement (s02 rév. 24, les voyageurs du gué). */
+  objectifs_conditionnels?: { id: string; texte: string; categorie?: string; difficulte?: number; ajoute_par?: { evenement: string; option: number }; place?: string; mesure?: string; defaite?: boolean; note?: string }[];
   recherches_bloquees?: { onglets?: string[]; ids?: string[]; note?: string };
   [cle: string]: unknown;
 }

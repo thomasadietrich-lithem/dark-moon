@@ -1524,6 +1524,12 @@ function appliquerOption(e: Evenement, i: number): void {
     for (const [c, f] of F) if (eff[c]) jeu.influence[f] = Math.max(0, Math.min(100, jeu.influence[f] + eff[c]! * k));
     if (eff.p) jeu.effrayer(eff.p * k, "Événements");
     if (suite?.suite) jeu.suites.push({ id: suite.suite[0], jour: horloge.jour + suite.suite[1] * 30 });
+    // s02 rév. 24 : l'option ajoute un objectif juste après celui en cours (« Loger les voyageurs »)
+    if (suite?.objectif_ajoute && !(jeu.objAjoutes ??= []).some((x) => x.id === suite.objectif_ajoute)) {
+      const it = { id: suite.objectif_ajoute, place: Math.min(jeu.objectif + 1, OBJECTIFS.length - 1), base: jeu.base.maisons ?? 0 };
+      jeu.objAjoutes.push(it);
+      insererObjectif(it);
+    }
     // mission 1 (fil événements, 2026-12-18) : l'option payante rapporte quelque chose
     for (const [g, v] of Object.entries(suite?.gain ?? {})) {
       // gain « explore » = numéro de région (s01 rév. 34, le gué) : on la découvre ; si elle l'est déjà, une voisine
@@ -1851,10 +1857,18 @@ journal.quandAjoute = (g) => {
   son.jouer("notification");
 };
 
+/** Objectif conditionnel (s02 rév. 24) : inséré à sa place ; « maisons_… » = un niveau de Maisons de plus qu'au choix. */
+function insererObjectif(it: { id: string; place: number; base: number }): void {
+  const c = SC.objectifs_conditionnels?.find((x) => x.id === it.id);
+  if (!c || OBJECTIFS.some((o) => o.id === it.id)) return;
+  OBJECTIFS.splice(Math.min(it.place, OBJECTIFS.length - 1), 0, { id: c.id, titre: c.texte, but: 1, mesure: (e) => ((e.base?.maisons ?? 0) > it.base ? 1 : 0) });
+}
+
 /** Règle le jeu sur le scénario de la partie (mission ou partie libre) : objectifs, widgets, dévoilement, calendrier. */
 function appliquerMission(): void {
   SC = scenarioDe(jeu.mode ?? "campagne", jeu.mission ?? 1);
   chargerObjectifs(SC);
+  for (const it of jeu.objAjoutes ?? []) insererObjectif(it);
   cibles.widgets = SC.widgets ?? {};
   jeu.allumes ??= [];
   jeu.objDebut ??= {};
@@ -2568,6 +2582,12 @@ requestAnimationFrame(draw);
     if (e) evenement?.ouvrir(e, e.ty === "L" ? `${tr("Lune de sang")}` : "", () => undefined);
   },
   astuces: () => astuces,
+  /** Applique une option d'événement (tests). */
+  option: (id: string, i: number) => {
+    const e = SC.evenements.find((x) => x.id === id);
+    if (e) appliquerOption(e, i);
+  },
+  objectifs: () => OBJECTIFS.map((o) => o.titre),
   /** Prise en main (tests) : lancer une mission, lire l'état d'un élément. */
   mission: (mode: "campagne" | "libre", n: number) => nouvellePartie(mode, n),
   dev: (el: string) => dev.etat(el),

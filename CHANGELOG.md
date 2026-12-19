@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.144 — 2026-12-19
+- C210 : écran de victoire, les étoiles vides n'apparaissent qu'après les étoiles dorées (plus de spoil du résultat).
+- Mission 2 (s02 rév. 24) : événement « Les voyageurs du gué » (accueillir = +6 habitants et l'objectif « Loger les voyageurs », inséré juste après l'objectif en cours ; refuser = gratuit). Les objectifs ajoutés survivent à la sauvegarde.
+
 ## 0.0.143 — 2026-12-19
 
 - Fil téléphone (3432bd8) : zoom sur PC sans bascule téléphone ; veines plus fines, panneaux unis.

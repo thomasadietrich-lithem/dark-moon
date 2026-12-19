@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 22,
+ "revision": 24,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -74,6 +74,12 @@ export const S02: Scenario = {
  "objectif_final": "Agrandir la Réserve de nourriture au niveau II",
  "evenements_cles": [
   {
+   "id": "voyageurs",
+   "objectif": "depot_vivres",
+   "moment": "debut",
+   "delai_jours": 10
+  },
+  {
    "id": "premierhiver",
    "objectif": "affaire_grain",
    "moment": "debut"
@@ -89,6 +95,42 @@ export const S02: Scenario = {
   }
  ],
  "evenements": [
+  {
+   "id": "voyageurs",
+   "t": "Les voyageurs du gué",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    1
+   ],
+   "tx": "Six familles attendent au gué avec leurs charrettes et une vache maigre. Elles ont fui le nord et demandent un toit avant l'hiver.",
+   "o": [
+    [
+     "Les accueillir dans la citadelle",
+     {},
+     {
+      "c": -1
+     },
+     {
+      "gain": {
+       "pop": 6
+      },
+      "objectif_ajoute": "maisons_voyageurs"
+     }
+    ],
+    [
+     "Les renvoyer de l'autre côté du gué",
+     {},
+     {
+      "c": 1
+     }
+    ]
+   ],
+   "usure": 0,
+   "gravure": null,
+   "note": "Thomas, 2026-12-19 10 h 56 et 10 h 58 : un groupe de voyageurs veut rejoindre la citadelle, au début de la mission ; « juste 2 options, les accepter ou les refuser ». Accueillir = +6 habitants et un objectif de plus. Refuser = gratuit, le Clergé le reproche."
+  },
   {
    "id": "premierhiver",
    "t": "Avant le premier hiver",
@@ -246,6 +288,10 @@ export const S02: Scenario = {
   ],
   "nourriture30": [
    "res_nou"
+  ],
+  "maisons_voyageurs": [
+   "citadelle",
+   "res_pop"
   ]
  },
  "devoilement": [
@@ -460,7 +506,12 @@ export const S02: Scenario = {
  },
  "standard": "claude/STANDARD_ECRITURE.md",
  "couts_note": "Mission 2 : coûts de 3 à 8, un seul effet par option, aucune Peur (grisée). Option payante = la faction payée baisse ; option gratuite = une faction monte. Ni pierre ni fer.",
- "illustrations_a_faire": [],
+ "illustrations_a_faire": [
+  {
+   "id": "voyageurs",
+   "sujet": "Des familles avec charrettes et une vache maigre, arrêtées au bord d'un gué, la citadelle au loin."
+  }
+ ],
  "regions_visibles": [
   27,
   39,
@@ -496,5 +547,21 @@ export const S02: Scenario = {
   "id": "depot_nourriture",
   "niveau": 2
  },
- "note_widgets": "Thomas, 2026-12-19 10 h 47 : à l'objectif 1, le Stockage doit clignoter. Cible « stockage » = la citadelle, puis le bouton Stockage (caisse) de la roue, puis la Réserve de nourriture dans le 2e cercle."
+ "note_widgets": "Thomas, 2026-12-19 10 h 47 : à l'objectif 1, le Stockage doit clignoter. Cible « stockage » = la citadelle, puis le bouton Stockage (caisse) de la roue, puis la Réserve de nourriture dans le 2e cercle.",
+ "objectifs_conditionnels": [
+  {
+   "id": "maisons_voyageurs",
+   "texte": "Loger les voyageurs : agrandir les Maisons d'un niveau",
+   "categorie": "eco",
+   "difficulte": 1,
+   "ajoute_par": {
+    "evenement": "voyageurs",
+    "option": 0
+   },
+   "place": "juste après l'objectif en cours",
+   "mesure": "Maisons : un niveau de plus qu'au moment du choix",
+   "defaite": false,
+   "note": "N'existe que si le joueur accueille les voyageurs. Pas de défaite s'il traîne : la famine le punit déjà."
+  }
+ ]
 };

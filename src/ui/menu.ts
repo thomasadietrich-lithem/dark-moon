@@ -233,6 +233,8 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .etoiles span.on{color:#ffd678;text-shadow:0 1px 3px rgba(0,0,0,.6);opacity:0;transform:scale(.3);animation:m5etoile .5s cubic-bezier(.2,1.6,.4,1) forwards}
 .m5 .etoiles.arg span.on{color:#dfe4ea}
 @keyframes m5etoile{to{opacity:1;transform:scale(1)}}
+.m5 .etoiles span.vide{opacity:0;animation:m5vide .6s ease-out forwards}
+@keyframes m5vide{to{opacity:1}}
 .m5 .cause{text-align:center;font-size:13.5px;opacity:.85}
 .m5 .kpis{display:grid;grid-template-columns:1fr 1fr 1fr 1.5fr;gap:8px;margin-top:2px}
 .m5 .kpi.gris{opacity:.35;filter:grayscale(1)}
@@ -646,7 +648,11 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
     let et = "";
     if (f.victoire && f.etoiles > 0) {
       et = `<div class="etoiles${f.etoiles >= 3 ? "" : " arg"}">`;
-      for (let i = 0; i < 5; i++) et += `<span${i < f.etoiles ? ` class="on" style="animation-delay:${(0.35 + i * 0.28).toFixed(2)}s"` : ""}>★</span>`;
+      // C210 (Thomas, 2026-12-19 10 h 58) : les étoiles vides n'apparaissent qu'après la dernière étoile pleine (pas de spoil)
+      const apres = 0.35 + f.etoiles * 0.28 + 0.25;
+      for (let i = 0; i < 5; i++) et += i < f.etoiles
+        ? `<span class="on" style="animation-delay:${(0.35 + i * 0.28).toFixed(2)}s">★</span>`
+        : `<span class="vide" style="animation-delay:${apres.toFixed(2)}s">★</span>`;
       et += "</div>";
     }
     const fa = s.factions;
