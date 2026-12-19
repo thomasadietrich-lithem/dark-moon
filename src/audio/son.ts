@@ -215,9 +215,8 @@ export class Son {
         if (b) this.unCoup(b, this.amb, 0.35, entre(-0.6, 0.6));
         this.prochainCri = t + entre(10, 22);
       } else {
-        const b = this.tampons.get(evtLune);
-        if (b) this.unCoup(b, this.amb, 0.5, entre(-0.6, 0.6));
-        this.prochainCri = t + entre(14, 28);
+        // C204 (Thomas, 2026-12-19 10 h 39) : un seul cri de corbeaux par pleine lune (joué à son début), plus de répétition
+        this.prochainCri = Infinity;
       }
     }
     // couche de Peur

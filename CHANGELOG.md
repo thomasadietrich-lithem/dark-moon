@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.140 — 2026-12-19
+
+- C204 : un seul cri de corbeaux au début de chaque pleine lune (et un seul son au début d'une lune de sang), plus de répétition toutes les 14 à 28 s.
+
 ## 0.0.139 — 2026-12-19
 
 - Or légèrement réduit (Thomas, 9 h 23) : Maisons 3 or par niveau et par mois au lieu de 4 ; trouvailles d'exploration 4 à 10 or au lieu de 5 à 12. Impôt et tribut des terres inchangés.
