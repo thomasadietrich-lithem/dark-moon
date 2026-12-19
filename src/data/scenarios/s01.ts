@@ -50,7 +50,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 36,
+ "revision": 37,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -242,7 +242,8 @@ export const S01: Scenario = {
     ]
    ],
    "usure": 0,
-   "note_gue": "Thibaut vous fait traverser : la case 17, sur l'autre rive, s'éclaire, mais pas la tour (Thomas, 2026-12-18 22 h 54 : sinon la partie se termine). Si la case 17 est déjà explorée, éclairer la case voisine de la tour encore cachée, jamais la tour."
+   "note_gue": "Thibaut vous fait traverser : la case 17, sur l'autre rive, s'éclaire, mais pas la tour (Thomas, 2026-12-18 22 h 54 : sinon la partie se termine). Si la case 17 est déjà explorée, éclairer la case voisine de la tour encore cachée, jamais la tour.",
+   "note_exploration_en_cours": "Si la case éclairée par le gain était en cours d'exploration, l'exploration est annulée et son coût remboursé (Thomas, 2026-12-19 9 h 59). Règle générale pour tout gain.explore."
   }
  ],
  "devoilement": [

@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.131 — 2026-12-19
+
+- Événements : quand un gain « explore » éclaire une case en cours d'exploration (éclaireur ou chantier, même en file d'attente), l'exploration est annulée et son coût entier rendu (règle générale, Thomas 9 h 59).
+- Scénario 1 rév. 37 (fil ÉVÉNEMENTS).
+
 ## 0.0.130 (2026-12-19)
 - Menu pause : « Recommencer » avant « Paramètres » (C192).
 - Téléphone et tablette : au premier toucher, le jeu passe en plein écran et se verrouille en paysage (C193). Le message reste seulement là où le système refuse (iPhone dans Safari).

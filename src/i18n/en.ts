@@ -936,4 +936,5 @@ export const EN: Record<string, string> = {
   "Chaque faction a sa jauge d'influence. Si l'une atteint le maximum, elle prend le pouvoir et la partie est perdue.": "Each faction has its own influence gauge. If one reaches the top, it seizes power and the game is lost.",
   "Compris": "Understood",
   "Touchez l'écran pour jouer en paysage.": "Tap the screen to play in landscape.",
+  "Exploration annulée : son coût vous est rendu.": "Exploration cancelled: its cost is refunded.",
 };

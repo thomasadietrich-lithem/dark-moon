@@ -1082,6 +1082,20 @@ function draw(): void {
 /** Éclaireur (C137) : la plus proche case de ce type ; déjà visible → refus et on la montre ; sinon il part la repérer. */
 const DUREE_ECLAIREUR = 6;
 const PRIX_ECLAIREUR = { or: 3 };
+/**
+ * Un événement (gain « explore ») éclaire une case. Si une exploration y était lancée (éclaireur ou chantier
+ * d'exploration, même en file d'attente), on l'annule et on rend son coût entier (Thomas, 2026-12-19 9 h 59,
+ * règle générale pour tout gain « explore »).
+ */
+function revelerParGain(id: number): void {
+  const c = jeu.chantiers.find((x) => x.tuile === id && x.type === "decouverte");
+  if (c) {
+    jeu.annuler(c, horloge.jour);
+    toast(tr("Exploration annulée : son coût vous est rendu."));
+  }
+  map.setHidden(id, false);
+}
+
 function envoyerEclaireur(k: string): void {
   const cit = map.fiches[map.citadelle];
   const enRoute = new Set(jeu.chantiers.filter((c) => c.type === "decouverte").map((c) => c.tuile));
@@ -1513,7 +1527,7 @@ function appliquerOption(e: Evenement, i: number): void {
           id = map.voisins(base).find((j) => map.hidden.has(j) && j !== tourId) ?? map.voisins(v).find((j) => map.hidden.has(j) && j !== tourId) ?? null;
         }
         if (id !== null) {
-          map.setHidden(id, false);
+          revelerParGain(id);
           jeu.explorations++;
           son.jouer("case_exploree");
           cam.focus(map.fiches[id].x, map.fiches[id].y, 2.5);
@@ -1523,7 +1537,7 @@ function appliquerOption(e: Evenement, i: number): void {
       if (g === "explore" && v === "lieu_final" && SC.lieu_final) {
         const id = map.regionAt(SC.lieu_final.x * 0.8, SC.lieu_final.y * 0.8);
         if (id !== null && id >= 0 && map.hidden.has(id)) {
-          map.setHidden(id, false);
+          revelerParGain(id);
           jeu.explorations++;
           son.jouer("case_exploree");
           cam.focus(map.fiches[id].x, map.fiches[id].y, 2.5);
@@ -2512,6 +2526,7 @@ requestAnimationFrame(draw);
 
 /** Accès pour les navigateurs automatisés (socle §4). */
 (window as unknown as { darkmoon: object }).darkmoon = {
+  revelerParGain: (id: number) => revelerParGain(id),
   son: () => son,
   game: () => game,
   reset: (seed: number) => {
