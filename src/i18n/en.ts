@@ -1002,4 +1002,12 @@ export const EN: Record<string, string> = {
   "Suivre les traces de pas jusqu'à la lande": "Follow the footprints to the moor",
   "le cairn de la lande": "the cairn on the moor",
   "{o} et {n} par mois": "{o} and {n} per month",
+  "Remplir vos réserves : 25 de nourriture et 25 de bois": "Fill your stores: 25 food and 25 wood",
+  "Premier gel blanc sur les prés. Gautier a compté les sacs du grenier : de quoi tenir jusqu'au solstice d'hiver, pas au-delà.": "First white frost on the meadows. Gautier has counted the granary sacks: enough to last until the winter solstice, no further.",
+  "Suivre les traces de pas au-delà de la lande": "Follow the footprints beyond the moor",
+  "Poster l'escouade sur une case de ressource": "Station the squad on a resource tile",
+  "Lever une Palissade avant la lune de sang": "Raise a Palisade before the blood moon",
+  "Les traces s'arrêtent à un cairn, à la sortie de la lande. Dessus, le manteau de messire Aymeric, plié, et sec malgré trois jours de pluie.": "The footprints stop at a cairn at the edge of the moor. On top lies Lord Aymeric's cloak, folded, and dry despite three days of rain.",
+  "Escouade tombée": "Squad fallen",
+  "Votre escouade est tombée. Formez-en une nouvelle à la citadelle.": "Your squad has fallen. Raise a new one at the citadel.",
 };

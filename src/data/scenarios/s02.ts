@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 31,
+ "revision": 32,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -144,7 +144,7 @@ export const S02: Scenario = {
     1,
     1
    ],
-   "tx": "Gel blanc sur les prés dès la mi-octobre. Gautier a compté les sacs du grenier : de quoi tenir jusqu'au solstice d'hiver, pas au-delà.",
+   "tx": "Premier gel blanc sur les prés. Gautier a compté les sacs du grenier : de quoi tenir jusqu'au solstice d'hiver, pas au-delà.",
    "o": [
     [
      "Payer le grain de dame Ysolde",
@@ -317,10 +317,10 @@ export const S02: Scenario = {
    "el": "influence",
    "depart": "grise",
    "allume": {
-    "evenement": "premierhiver",
+    "evenement": "voyageurs",
     "moment": "regle"
    },
-   "note": "Grisée et immobile jusqu'à la première affaire réglée ; ni paliers ni événements d'influence avant la mission 4.",
+   "note": "Grisée et immobile jusqu'à la première affaire réglée ; ni paliers ni événements d'influence avant la mission 4. Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3). L'influence (et sa fenêtre) s'allume au choix des voyageurs, première affaire avec une faction.",
    "cibles": [
     "factions"
    ],

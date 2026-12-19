@@ -5,7 +5,7 @@
  * Coûts : or, nou (nourriture), bois. Carte en coordonnées 1600 × 900 (×0,8 pour la carte du jeu).
  */
 export type Effets = Partial<Record<"a" | "m" | "c" | "p", number>>;
-export type Option = [string, Record<string, number>, Effets, { suite?: [string, number]; gain?: Record<string, number | string>; reaction?: string; objectif_ajoute?: string; notification?: { titre: string; texte: string } }?];
+export type Option = [string, Record<string, number>, Effets, { suite?: [string, number]; gain?: Record<string, number | string>; reaction?: string; objectif_ajoute?: string; notification?: { titre: string; texte: string }; /** s01 rév. 44 : gain de plus si une option précise a été prise à un autre événement. */ bonus_si_choix?: { evenement: string; option: number; gain: Record<string, number>; note?: string } }?];
 export interface Evenement { id: string; t: string; th: string; ty: string; an?: number[]; tx: string; o: Option[]; rang?: number; /** Gravure à l'encre (claude/maquettes_menus/parchemins_s01/g_<id>.png, fil événements, révision 9) ; null = à faire. */ gravure?: string | null; /** Usure du parchemin, 0 à 3 (taches, bords brûlés, sang). */ usure?: number; /** Notes libres de l'atelier, ignorées par le jeu. */ [note: `note${string}`]: unknown }
 export interface ElementCarte { el: string; x: number; y: number; l?: string; d?: string; region?: number }
 export type EtatDevoilement = "cache" | "grise" | "allume";
@@ -32,7 +32,7 @@ export interface Scenario {
   saisons?: { mode: string; debut_jour?: number; [k: string]: unknown };
   /** Dévoilement (claude/PRISE_EN_MAIN.md) : état de départ de chaque élément et ce qui l'allume. */
   devoilement?: RegleDevoilement[];
-  objectifs: { id: string; texte: string; categorie?: string; difficulte?: number; note_niveaux?: string; echoue_si?: string; echec?: string; risque_defaite?: boolean; /** s03 rév. 6 : { type: "lieu", x, y } = atteindre ce lieu (sa case explorée). */ mesure?: { type: string; region?: number; x?: number; y?: number }; [note: `note${string}`]: unknown }[]; objectif_final: string;
+  objectifs: { id: string; texte: string; categorie?: string; difficulte?: number; note_niveaux?: string; echoue_si?: string; echec?: string; risque_defaite?: boolean; /** s03 rév. 6 : { type: "lieu", x, y } = atteindre ce lieu (sa case explorée). */ mesure?: { type: string; region?: number; x?: number; y?: number; id?: string; niveau?: number }; [note: `note${string}`]: unknown }[]; objectif_final: string;
   /** Widgets animés par objectif (Thomas, 2026-12-17) ; « _fin » = objectif final. */
   widgets?: Record<string, string[]>;
   /** Événements clés : au mois N, ou au début / à la fin d'un objectif (« _fin » = objectif final), avec un délai. */
@@ -62,7 +62,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 43,
+ "revision": 44,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -105,9 +105,10 @@ export const S01: Scenario = {
   },
   {
    "id": "stock30",
-   "texte": "Remplir vos réserves : 30 de nourriture et 30 de bois",
+   "texte": "Remplir vos réserves : 25 de nourriture et 25 de bois",
    "categorie": "eco",
-   "difficulte": 1
+   "difficulte": 1,
+   "note": "Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3). 25/25 au lieu de 30/30 (= plafond du stockage)."
   },
   {
    "id": "maisons2",
@@ -212,6 +213,14 @@ export const S01: Scenario = {
       "gain": {
        "or": 8,
        "nou": 4
+      },
+      "bonus_si_choix": {
+       "evenement": "arrivee",
+       "option": 1,
+       "gain": {
+        "or": 3
+       },
+       "note": "Si le joueur a conservé la lettre (option 2 de « Le sceau du seigneur »), la cave rapporte 3 or de plus. Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3)."
       }
      }
     ],
@@ -328,14 +337,9 @@ export const S01: Scenario = {
   {
    "el": "calendrier",
    "depart": "grise",
-   "allume": {
-    "objectif": "maisons2",
-    "moment": "fin"
-   },
-   "cibles": [
-    "lune"
-   ],
-   "note": "Sans astuce (Thomas, 2026-12-18 : trop de notifications) : le calendrier s'allume et gigote, cela suffit."
+   "allume": null,
+   "cibles": [],
+   "note": "Grisé toute la mission 1 (ni saisons ni lune) ; il s'allume en mission 2. Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3)."
   },
   {
    "el": "affaires",

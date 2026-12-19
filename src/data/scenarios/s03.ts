@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 9,
+ "revision": 10,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -27,9 +27,9 @@ export const S03: Scenario = {
  ],
  "saisons": {
   "mode": "normal",
-  "debut": "début mars",
-  "debut_jour": 64,
-  "note": "La première lune de sang de l'année tombe début décembre (dernière pleine lune de l'an 1, jour ≈ 337) : environ 9 mois de jeu, 4 minutes à ×1.",
+  "debut": "début juin",
+  "debut_jour": 150,
+  "note": "Début juin (jour 150), à 10 jours de la pleine lune : moins d'attente avant la lune de sang de début décembre. Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3).",
   "note_debut": "Jour 64 (6 mars) plutôt que 60 : le 2 mars tombait une nuit de pleine lune (essai 0.0.168)."
  },
  "themes": [
@@ -45,7 +45,7 @@ export const S03: Scenario = {
   },
   {
    "id": "traces",
-   "texte": "Suivre les traces de pas jusqu'à la lande",
+   "texte": "Suivre les traces de pas au-delà de la lande",
    "categorie": "ter",
    "difficulte": 1,
    "mesure": {
@@ -63,10 +63,28 @@ export const S03: Scenario = {
    "mesure": "NOUVELLE : nombre de bandes détruites ≥ 1"
   },
   {
-   "id": "reg6",
-   "texte": "Revendiquer 6 régions",
-   "categorie": "ter",
-   "difficulte": 2
+   "id": "poste",
+   "texte": "Poster l'escouade sur une case de ressource",
+   "categorie": "mil",
+   "difficulte": 2,
+   "mesure": {
+    "type": "escouade_postee",
+    "note": "NOUVELLE : une escouade à l'arrêt sur une case revendiquée qui a une ressource."
+   },
+   "note": "Remplace « Revendiquer 6 régions » (répétait la mission 1). Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3)."
+  },
+  {
+   "id": "palissade",
+   "texte": "Lever une Palissade avant la lune de sang",
+   "categorie": "mil",
+   "difficulte": 2,
+   "mesure": {
+    "type": "recherche",
+    "id": "remparts",
+    "niveau": 1,
+    "note": "Recherche Défenses, niveau Palissade (âge II) : les cases possédées résistent mieux."
+   },
+   "note": "Comble l'attente avant la lune de sang et prépare l'attaque de cette nuit-là. Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3)."
   }
  ],
  "objectif_final": "Passer la première lune de sang sans perdre de case",
@@ -83,8 +101,9 @@ export const S03: Scenario = {
   },
   {
    "id": "guetteur",
-   "objectif": "bande1",
-   "moment": "debut"
+   "objectif": "traces",
+   "moment": "debut",
+   "note": "Annonce le danger avant le départ (évite 4 interruptions d'affilée à la fin des traces). Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3)."
   }
  ],
  "evenements": [
@@ -97,7 +116,7 @@ export const S03: Scenario = {
     1,
     1
    ],
-   "tx": "Les traces s'arrêtent à un cairn, au milieu de la lande. Dessus, le manteau de messire Aymeric, plié, et sec malgré trois jours de pluie.",
+   "tx": "Les traces s'arrêtent à un cairn, à la sortie de la lande. Dessus, le manteau de messire Aymeric, plié, et sec malgré trois jours de pluie.",
    "o": [
     [
      "Ouvrir le cairn",
@@ -183,6 +202,17 @@ export const S03: Scenario = {
    "surprise": false,
    "note": "Thomas, 14 h 16 : la bande sort de la lande (région 42) juste après la résolution de l'événement cairn (manteau d'Aymeric), quel que soit le choix. Pas de surprise.",
    "evenement": "cairn"
+  },
+  {
+   "id": "lune_sang_1",
+   "quand": "lune_sang",
+   "rang": 1,
+   "famille": "morts",
+   "cranes": 3,
+   "tuile": 42,
+   "but": "citadelle",
+   "surprise": false,
+   "note": "NOUVEAU déclencheur : la nuit de la lune de sang n° 1, même pendant la paix de l'an 1. Rend l'objectif final réel. Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3)."
   }
  ],
  "lunes_sang": [
@@ -395,6 +425,12 @@ export const S03: Scenario = {
    "titre": "Sans-abri",
    "texte": "Des habitants dorment dehors, sans abri contre le froid et la pluie. Ils ne paient pas l'impôt, et leur misère fait monter la Peur.",
    "note": "Thomas, 2026-12-19 11 h 24 : dès que la Peur est visible (mission 3 et suivantes, partie libre), dire que les loger dehors fait monter la Peur."
+  },
+  "escouade_perdue": {
+   "titre": "Escouade tombée",
+   "texte": "Votre escouade est tombée. Formez-en une nouvelle à la citadelle.",
+   "quand": "plus_aucune_escouade_et_objectif_militaire",
+   "note": "Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3)."
   }
  },
  "personnages": {

@@ -1,7 +1,13 @@
 # Journal des versions
 
-## 0.0.179 (2026-12-19)
+## 0.0.180 (2026-12-19)
 - Carte de la Campagne : le liseré doré qui brille suit la mission choisie (il restait peint sur la mission en cours) ; toucher une région choisit aussi sa mission. Contours exportés par art/menus/carte_camp2.py (camp_zones.json).
+
+## 0.0.179 (2026-12-19)
+- Missions 1 à 3, analyse validée par Thomas (14 h 46).
+- Mission 1 (rév. 44) : +3 or au journal si la lettre a été gardée ; l'objectif de stockage passe à 25 nourriture et 25 bois ; le calendrier reste grisé.
+- Mission 2 (rév. 32) : l'influence s'allume au choix des voyageurs ; nouveau texte pour le premier gel.
+- Mission 3 (rév. 10) : départ début juin ; objectifs Escouade, Traces, Bande, Poster l'escouade sur une case de ressource, Palissade avant la lune de sang ; une bande attaque la nuit de la première lune de sang ; astuce « Escouade tombée ».
 
 ## 0.0.178 (2026-12-19)
 - Récits des missions 1 et 2 remis à leur place (s01 rév. 43, s02 rév. 31) : depuis la 0.0.157, la mission 1 affichait le récit de la mission 2.
