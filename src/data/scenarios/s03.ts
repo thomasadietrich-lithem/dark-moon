@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 7,
+ "revision": 8,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -50,10 +50,10 @@ export const S03: Scenario = {
    "difficulte": 1,
    "mesure": {
     "type": "lieu",
-    "region": 42,
-    "note": "Validé quand la région 42 (landes) est explorée. La région fait foi : le repère et la flèche visent un point à l'intérieur de la 42 (le x,y d'étiquette de regions.json tombe dans la 10)."
+    "region": 10,
+    "note": "Validé quand la région 10 (friche, juste après la lande 42 en partant de la citadelle) est explorée. Repère = flèche d'objectif + chevron seulement, aucun marqueur de traces."
    },
-   "note": "Thomas, 2026-12-19 14 h 05 : l'objectif 2 est de suivre les traces de pas jusqu'à une position indiquée (suite de la fin de la mission 2)."
+   "note": "Thomas, 2026-12-19 14 h 05 : l'objectif 2 est de suivre les traces de pas jusqu'à une position indiquée (suite de la fin de la mission 2). Thomas, 14 h 14 : on retire les traces de pas sur la carte, flèche et chevron d'objectif seuls, cible éloignée d'une case (42 → 10)."
   },
   {
    "id": "bande1",
@@ -412,14 +412,6 @@ export const S03: Scenario = {
   }
  ],
  "etat": "ÉCRIT et AUDITÉ le 2026-12-19 (demande de Thomas, 13 h 45 : « audit du scénario 3… fais-le tourner une fois et publie-le »). Rapport : claude/scenarios/audit_s03.md.",
- "lieux": [
-  {
-   "id": "cairn",
-   "nom": "le cairn de la lande",
-   "region": 42,
-   "picto": "traces"
-  }
- ],
  "age_depart": 2,
  "note_age": "Les escouades arrivent à l'Âge II (règle de Thomas, 2026-12-19 14 h 11) : la mission 3 commence à l'Âge II.",
  "carte_variation": "avalune_3"

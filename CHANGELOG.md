@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.174 (2026-12-19)
+- Mission 3 rév. 8 : plus de traces de pas sur la carte. La flèche et le chevron d'objectif visent la région 10, une case au-delà de la lande.
+
 ## 0.0.173 (2026-12-19)
 - Barque des escouades : nouveau modèle D « Barque à proue ». Il a une coque à clin, des boucliers bleu nuit, une proue en col de cygne au croissant d'or et une lanterne. Les rames font des ronds dans l'eau et le sillage est doux.
 - Escouade : l'entretien passe à 4 or et 4 nourriture par mois (Milice), affichés en pictos avec une flèche rouge (C255, C256).
