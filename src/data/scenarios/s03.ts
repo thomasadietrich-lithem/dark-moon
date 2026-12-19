@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 8,
+ "revision": 9,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -174,15 +174,15 @@ export const S03: Scenario = {
  "attaques": [
   {
    "id": "lande_obj2",
-   "quand": "objectif",
-   "objectif": "bande1",
-   "delai_jours": 10,
+   "quand": "apres_evenement",
+   "delai_jours": 0,
    "famille": "morts",
    "cranes": 2,
    "tuile": 42,
    "but": "citadelle",
    "surprise": false,
-   "note": "La bande sort de la lande (région 42, la plus proche des landes) 10 jours après l'ouverture de l'objectif 2. Pas de surprise : le guetteur l'a annoncée."
+   "note": "Thomas, 14 h 16 : la bande sort de la lande (région 42) juste après la résolution de l'événement cairn (manteau d'Aymeric), quel que soit le choix. Pas de surprise.",
+   "evenement": "cairn"
   }
  ],
  "lunes_sang": [

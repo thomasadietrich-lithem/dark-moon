@@ -1449,6 +1449,9 @@ function combats(): void {
     if (etat === -1) continue;
     if (etat === undefined) {
       if (a.quand === "objectif" && OBJECTIFS[jeu.objectif]?.id === a.objectif) jeu.attaquesEcrites[a.id] = horloge.jour;
+      // s03 rév. 9 : la bande sort dès que l'événement nommé est réglé (le cairn de la lande), quelle que soit l'option
+      const ev = (a as { evenement?: string }).evenement;
+      if (a.quand === "apres_evenement" && ev && jeu.evenementsFaits.includes(ev)) jeu.attaquesEcrites[a.id] = horloge.jour;
       continue;
     }
     if (horloge.jour < etat + (a.delai_jours ?? 0)) continue;
