@@ -3,13 +3,13 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 7,
+ "revision": 9,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
- "recit": "Chacun réclamait le mérite de la nuit, alors le duc vous envoie au nord, à la tour de Malbuisson, avec les trois sur les talons. Ysolde, Gautier et Odon y veulent chacun la place de messire Aymeric.",
+ "recit": "La tour de Malbuisson, à l'ouest, n'a plus de maître. Prenez-la, et tenez dame Ysolde, le capitaine Gautier et le prêtre Odon : si l'un devient trop puissant, il vous chasse.",
  "fin_texte": "Les trois voix se taisent quand vous passez. Dans les fondations de la vieille enceinte, vos hommes ont trouvé la dernière page d'Aymeric : une date, et dessous, une lune noircie à l'encre.",
- "tuile": "La tour de Malbuisson, et trois voix qui la veulent. Vous devez tenir les factions.",
+ "tuile": "Prenez la tour d'Aymeric, et qu'aucun des trois camps ne devienne trop puissant.",
  "depart": {
   "or": 60,
   "bois": 30,
@@ -74,7 +74,8 @@ export const S04: Scenario = {
   37,
   41,
   29,
-  3
+  3,
+  6
  ],
  "regions_fermees": [],
  "objectifs": [
@@ -88,7 +89,7 @@ export const S04: Scenario = {
     "region": 6,
     "note": "NOUVELLE : la région 6 est à vous."
    },
-   "note": "Thomas, 2026-12-19 16 h 00 : mission 4 écrite avec toutes les règles (structure, récit, jeu), départ au nord-est."
+   "note": "Thomas, 2026-12-19 16 h 00 : mission 4 écrite avec toutes les règles (structure, récit, jeu), départ au nord-est. Thomas, 17 h 53 : « on sait pas où elle est » → flèche + chevron sur la région 6, région 6 visible dès le départ."
   },
   {
    "id": "impot",
@@ -467,6 +468,7 @@ export const S04: Scenario = {
  "lunes_sang_note": "La deuxième lune de sang de la campagne : « Des ombres sur l'étang » (réserve, rang 2). L'étang 43 est à l'ouest de la tour.",
  "widgets": {
   "tour": [
+   "direction",
    "c_vois"
   ],
   "impot": [

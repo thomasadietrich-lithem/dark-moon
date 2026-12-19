@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.211 — 19 décembre 2026
+- La citadelle est dessinée aussi quand la mission commence ailleurs (mission 4, région 37 ; mission 5, région 12) : avant, il n'y avait qu'un tas de pierres.
+- Mission 4 rév. 9 : flèche et chevron vers la tour de Malbuisson, synopsis plus court.
+
 ## 0.0.210 — 19 décembre 2026
 - Barque plus petite ; sur un lac, l'escouade s'arrête vers le milieu de la case, à côté du poisson (C285).
 - Élevage au même prix que le Champ (C286).
