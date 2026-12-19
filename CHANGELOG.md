@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.162 (2026-12-19)
+- Carte « Avalune » et ses variations (fil CARTE) : même île, mêmes régions, fleuves, lacs et routes ; certaines régions sont repeintes selon la mission. Mission 1 : bois et nourriture seulement (plateaux en bois, argilières en prés ou friches). Mission 2 : argile en plus, plateaux en prés. Mission 3 (prête pour plus tard) : départ calme en région 5. Partie libre : carte complète avec pierre et fer.
+- Campagne : la fiche de mission montre « Carte · Avalune », une vignette et trois pictos de particularités (blancs, sans couleur ni flèche). Le mot « variation » n'apparaît jamais dans le jeu.
+- Outils : `VARIATION=avalune:1 python3 art/carte_v15.py brouillard plateaux 3 <saison>`, puis `canopee.py`, `exporter.py` et `routes_groupes.py` avec `CARTE_VAR=art/export/cartes/avalune_1/`. Données : src/data/cartes.json.
+
 ## 0.0.161 (2026-12-19)
 - Musique en deux banques : calme (Medieval Exploration, Lament for a Warrior's Soul) et angoissante (Dark Forest) quand la Peur ou une faction atteint 70 ; fondu croisé de 5 s à la bascule, 3 s entre deux morceaux, jamais de silence. Le piano sort.
 

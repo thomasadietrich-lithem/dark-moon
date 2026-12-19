@@ -526,3 +526,8 @@ export function pictoCercle(g: Ctx, kind: string | null, x: number, y: number, r
   g.stroke();
   if (kind) picto(g, kind, x, y, r * 0.6, ALPHA_CHOISI);
 }
+
+/** Adresse de l'image d'un picto de ressource (fiche de mission de la Campagne, fil CARTE). */
+export function srcPicto(nom: string, style = "verre", taille = "64"): string {
+  return IMAGES[style]?.[IMAGE_DE[nom] ?? nom]?.[taille]?.src ?? "";
+}

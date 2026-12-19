@@ -5,23 +5,33 @@
  * Citadelle I à III × Maisons I à V (les deux niveaux sont indépendants). Un niveau ajoute sans déplacer.
  * Les lumières s'allument une à une quand la nuit tombe (seuil propre à chaque lumière), avec un léger vacillement.
  */
+import { imageVariation, metaVariation, variationActive } from "./variation";
+
 declare const __BATIMENTS__: {
   meta: { citadelle: number; images: Record<string, { x: number; y: number; w: number; h: number; lumieres: [number, number, string][] }> };
   images: Record<string, string>;
 };
 
-const META = __BATIMENTS__.meta;
+const META_BASE = __BATIMENTS__.meta;
+/** Bâtiments de la variation de carte active d'abord (fil CARTE), sinon ceux de la carte de base. */
+const META = {
+  get citadelle() { return META_BASE.citadelle; },
+  images: new Proxy({} as typeof META_BASE.images, {
+    get: (_, nom: string) => metaVariation(nom, META_BASE.images),
+    has: (_, nom: string) => !!metaVariation(nom, META_BASE.images),
+  }),
+};
 /** Images décodées à la demande : on ne garde en mémoire que les groupes construits. */
 const CACHE = new Map<string, HTMLImageElement>();
 
 function image(nom: string): HTMLImageElement | null {
-  let im = CACHE.get(nom);
+  const v = imageVariation(nom, __BATIMENTS__.images);
+  if (!v) return null;
+  let im = CACHE.get(v.cle);
   if (!im) {
-    const src = __BATIMENTS__.images[nom];
-    if (!src) return null;
     im = new Image();
-    im.src = src;
-    CACHE.set(nom, im);
+    im.src = v.src;
+    CACHE.set(v.cle, im);
   }
   return im.complete && im.naturalWidth ? im : null;
 }
@@ -95,7 +105,8 @@ export function dessinerChantiers(g: CanvasRenderingContext2D, enCours: Map<stri
 
 const JACHERE = new Map<string, HTMLCanvasElement>();
 function versionJachere(nom: string, im: HTMLImageElement): HTMLCanvasElement {
-  let c = JACHERE.get(nom);
+  const cle = `${variationActive()}:${nom}`;
+  let c = JACHERE.get(cle);
   if (!c) {
     c = document.createElement("canvas");
     c.width = im.naturalWidth;
@@ -103,7 +114,7 @@ function versionJachere(nom: string, im: HTMLImageElement): HTMLCanvasElement {
     const x = c.getContext("2d")!;
     x.filter = "sepia(.6) saturate(.4) brightness(.78) contrast(.92)";
     x.drawImage(im, 0, 0);
-    JACHERE.set(nom, c);
+    JACHERE.set(cle, c);
   }
   return c;
 }
