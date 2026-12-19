@@ -1,7 +1,23 @@
 # Journal des versions
 
-## 0.0.180 (2026-12-19)
+## 0.0.183 (2026-12-19)
 - Carte de la Campagne : le liseré doré qui brille suit la mission choisie (il restait peint sur la mission en cours) ; toucher une région choisit aussi sa mission. Contours exportés par art/menus/carte_camp2.py (camp_zones.json).
+
+## 0.0.182 — 2026-12-19
+- C257 : objectif « Poster l'escouade » avec le picto d'une case revendiquée ; « Palissade » avec son picto.
+- C258 : ce qu'un choix d'événement rapporte (ou fait perdre) s'inscrit aussi dans les notifications.
+- C259 : le chevron d'objectif se pose pile sur la tour de Malbuisson, et monte au-dessus de la jauge de chantier s'il y en a une sur sa case.
+- C260 : le mois en cours suit la date dès le début de la partie (les champs ne « dorment » plus en été au début de la mission 2).
+- C261 : une cible touchée se calme 10 s (au lieu de 30) puis regigote tant que l'objectif n'avance pas.
+
+## 0.0.181 — 2026-12-19
+- Gravures rats, four, briques d'Ysolde et fins des missions 2 et 3 sans leur cadre (versions retraitées).
+
+## 0.0.180 — 2026-12-19
+- Mission 2 rév. 33 : objectif « trouver une argilière » (une case d'argile explorée), rats qui font perdre 8 de nourriture (perte en rouge dans la fenêtre), four et briques d'Ysolde selon le choix fait plus tôt, réserve de briques comptée sur l'argile.
+- Mission 3 rév. 11 et mission 2 : gravure de fin sur l'écran de victoire, à côté du texte de fin.
+- Écran de victoire : place « Succès » réservée (vide pour l'instant).
+- Nouvelles gravures : rats, four, briques d'Ysolde, fin des missions 2 et 3.
 
 ## 0.0.179 (2026-12-19)
 - Missions 1 à 3, analyse validée par Thomas (14 h 46).

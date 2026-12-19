@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 10,
+ "revision": 11,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -445,10 +445,13 @@ export const S03: Scenario = {
   {
    "id": "cairn",
    "sujet": "Un cairn de pierres sur une lande nue, un manteau plié posé dessus, ciel bas."
-  }
+  },
+  "fin_m3"
  ],
  "etat": "ÉCRIT et AUDITÉ le 2026-12-19 (demande de Thomas, 13 h 45 : « audit du scénario 3… fais-le tourner une fois et publie-le »). Rapport : claude/scenarios/audit_s03.md.",
  "age_depart": 2,
  "note_age": "Les escouades arrivent à l'Âge II (règle de Thomas, 2026-12-19 14 h 11) : la mission 3 commence à l'Âge II.",
+ "fin_gravure": "g_fin_m3",
+ "fin_gravure_note": "Gravure affichée avec le texte de fin (Ysolde, Gautier et Odon à la porte, au matin). À faire. Thomas, 2026-12-19 14 h 54 (« M3 OK »).",
  "carte_variation": "avalune_3"
 } as unknown as Scenario;

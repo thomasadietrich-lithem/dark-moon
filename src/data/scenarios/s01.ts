@@ -32,11 +32,11 @@ export interface Scenario {
   saisons?: { mode: string; debut_jour?: number; [k: string]: unknown };
   /** Dévoilement (claude/PRISE_EN_MAIN.md) : état de départ de chaque élément et ce qui l'allume. */
   devoilement?: RegleDevoilement[];
-  objectifs: { id: string; texte: string; categorie?: string; difficulte?: number; note_niveaux?: string; echoue_si?: string; echec?: string; risque_defaite?: boolean; /** s03 rév. 6 : { type: "lieu", x, y } = atteindre ce lieu (sa case explorée). */ mesure?: { type: string; region?: number; x?: number; y?: number; id?: string; niveau?: number }; [note: `note${string}`]: unknown }[]; objectif_final: string;
+  objectifs: { id: string; texte: string; categorie?: string; difficulte?: number; note_niveaux?: string; echoue_si?: string; echec?: string; risque_defaite?: boolean; /** s03 rév. 6 : { type: "lieu", x, y } = atteindre ce lieu (sa case explorée). */ mesure?: { type: string; region?: number; x?: number; y?: number; id?: string; niveau?: number; ressource?: string; note?: string }; [note: `note${string}`]: unknown }[]; objectif_final: string;
   /** Widgets animés par objectif (Thomas, 2026-12-17) ; « _fin » = objectif final. */
   widgets?: Record<string, string[]>;
   /** Événements clés : au mois N, ou au début / à la fin d'un objectif (« _fin » = objectif final), avec un délai. */
-  evenements_cles: { id: string; mois?: number; objectif?: string; moment?: string; delai_jours?: number; si_explore?: number; sauf_si_explore?: number; obligatoire_avant?: string; note?: string }[]; evenements: Evenement[]; carte: ElementCarte[];
+  evenements_cles: { id: string; mois?: number; objectif?: string; moment?: string; delai_jours?: number; si_explore?: number; sauf_si_explore?: number; obligatoire_avant?: string; /** s02 rév. 33 : seulement si l'une de ces options a été prise à cet événement. */ si_choix?: { evenement: string; options: number[] }; note?: string }[]; evenements: Evenement[]; carte: ElementCarte[];
   /** Événement obligatoire de chaque lune de sang, dans l'ordre des lunes, de pire en pire (Thomas, 2026-12-17). */
   lunes_sang?: Evenement[];
   /** Lieu de l'objectif final, sans picto sur la carte (Thomas, 2026-12-17). */
@@ -45,6 +45,7 @@ export interface Scenario {
   lieux?: { id: string; nom?: string; region?: number; x?: number; y?: number; picto?: string }[] | Record<string, unknown>;
   /** Phrase de l'écran de victoire, en accroche vers la mission suivante (fil événements, 2026-12-19). */
   fin_texte?: string;
+  fin_gravure?: string;
   /** Alertes retenues jusqu'à un objectif (fil événements, s01 rév. 41) : sans ce champ, comportement habituel. */
   alertes?: Record<string, { des?: { objectif: string; moment: "debut" | "fin" }; titre?: string; texte?: string; note?: string }>;
   /** Attaques écrites dans l'atelier (révision 10) : une bande qui arrive à un moment donné du scénario. */

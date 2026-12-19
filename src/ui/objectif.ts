@@ -16,9 +16,11 @@ explore2: ["boussole"], explore3: ["boussole"], reg6: ["drapeau"], reg8: ["drape
   // C243 (Thomas, 2026-12-19 13 h 45) : un picto pour chaque objectif, missions 1 et 2
   premier_evenement: ["#losange"], affaire_grain: ["#losange", "nourriture"], nourriture30: ["nourriture"],
   age2: ["t_age2"], hiver_sans_famine: ["#flocon", "nourriture"], briqueterie: ["argile"],
-  depot_vivres2: ["nourriture"], reserve2: ["nourriture"],
+  depot_vivres2: ["nourriture"], reserve2: ["nourriture"], argiliere: ["longuevue", "argile"],
   // mission 3 (s03 rév. 6) : suivre les traces = la flèche ; escouade ; bande de squelettes
   traces: ["#fleche"], escouade: ["milice"], bande1: ["#crane"],
+  // C257 (Thomas, 2026-12-19 15 h 12) : poster l'escouade = le symbole d'une case, sans coordonnée ; Palissade
+  poste: ["revendiquee"], palissade: ["palissade"],
 };
 /** Pictos dessinés en SVG pour les objectifs sans ressource : losange rouge d'événement (marqueur C), flocon d'hiver. */
 const SVG_OBJ: Record<string, string> = {

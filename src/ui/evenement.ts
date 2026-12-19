@@ -66,7 +66,7 @@ const CSS = `
 .evt .lv3 .bil{background:#efe3cc}
 .evt .lv0::before{filter:url(#dmEdge0)}.evt .lv1::before{filter:url(#dmEdge1)}.evt .lv2::before{filter:url(#dmEdge2)}.evt .lv3::before{filter:url(#dmEdge3)}
 .evt .c{display:flex;gap:8px;align-items:center;justify-content:center;font-size:17px;flex-wrap:wrap}
-.evt .cc{display:inline-flex;align-items:center;gap:1px}.evt .cc.non{color:#9b2a1e;text-decoration:line-through}.evt .cc.gain{color:#3f7a2e;font-weight:bold}
+.evt .cc{display:inline-flex;align-items:center;gap:1px}.evt .cc.non{color:#9b2a1e;text-decoration:line-through}.evt .cc.gain{color:#3f7a2e;font-weight:bold}.evt .cc.perte{color:#9b2a1e;font-weight:bold}
 .evt .fr{font-style:italic;color:#2a1f16;font-size:15px}
 .evt .fx{display:inline-flex;align-items:center;justify-content:center;gap:1px}
 .evt .fx svg{width:23px;height:23px}
@@ -248,11 +248,12 @@ export class FenetreEvenement {
       gn.className = "c gn";
       const gains = ((o as unknown[])[3] as { gain?: Record<string, unknown> } | undefined)?.gain ?? {};
       for (const [k, v] of Object.entries(gains)) {
-        if (typeof v !== "number" || v <= 0) continue;
+        if (typeof v !== "number" || v === 0) continue;
         const stock = STOCK_DE[k] ?? k;
         const sp = document.createElement("span");
-        sp.className = "cc gain";
-        sp.append(icone(stock), `+${v}`);
+        // s02 rév. 33 : un « gain » négatif est une perte, en rouge « −8 »
+        sp.className = v > 0 ? "cc gain" : "cc perte";
+        sp.append(icone(stock), v > 0 ? `+${v}` : `−${-v}`);
         gn.appendChild(sp);
       }
       if (!gn.childElementCount) gn.innerHTML = `<span class="fr">—</span>`;
@@ -476,6 +477,13 @@ function ligneDuDessus(e: Evenement, sur: string, jour: number): string {
   if (e.ty === "L" || e.ty === "B") return sur;
   const d = dateRegistre(jour);
   return `${tr("Événement")} · ${d.charAt(0).toLowerCase()}${d.slice(1)}`;
+}
+
+/** Gravure par son nom (« g_fin_m2 » ou « fin_m2 ») : sert à l'écran de fin de mission (s02 rév. 33). Sans fichier : "". */
+export function gravureUrl(id: string): string {
+  const nom = id.replace(/^g_/, "").replace(/\.png$/, "");
+  const cle = GRAVURES.ix[nom];
+  return (cle && GRAVURES.im[cle]) || "";
 }
 
 function gravure(e: Evenement): string {

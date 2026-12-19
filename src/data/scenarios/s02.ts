@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 32,
+ "revision": 33,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -66,6 +66,18 @@ export const S02: Scenario = {
    "difficulte": 2
   },
   {
+   "id": "argiliere",
+   "texte": "Trouver une argilière avec l'éclaireur",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "explore_ressource",
+    "ressource": "argile",
+    "note": "NOUVELLE : au moins une case d'argile explorée (argilières 0, 7, 15, 38 sur Avalune II)."
+   },
+   "note": "Thomas, 2026-12-19 14 h 54 : « M2 1 OK, 2 OK, 3 OK » (analyse, pour hisser la mission 2 vers 5)."
+  },
+  {
    "id": "briqueterie",
    "texte": "Bâtir une Briqueterie",
    "categorie": "eco",
@@ -93,6 +105,37 @@ export const S02: Scenario = {
    "id": "briquetier",
    "objectif": "briqueterie",
    "moment": "debut"
+  },
+  {
+   "id": "rats",
+   "objectif": "hiver_sans_famine",
+   "moment": "debut",
+   "delai_jours": 30
+  },
+  {
+   "id": "four",
+   "objectif": "_fin",
+   "moment": "debut",
+   "si_choix": {
+    "evenement": "briquetier",
+    "options": [
+     0,
+     1
+    ]
+   },
+   "note": "Seulement si le joueur a aidé le briquetier (terrain ou logement)."
+  },
+  {
+   "id": "briques_ysolde",
+   "objectif": "_fin",
+   "moment": "debut",
+   "si_choix": {
+    "evenement": "briquetier",
+    "options": [
+     2
+    ]
+   },
+   "note": "Seulement s'il l'a laissé traiter avec les nobles."
   }
  ],
  "evenements": [
@@ -258,6 +301,113 @@ export const S02: Scenario = {
     ]
    ],
    "usure": 0
+  },
+  {
+   "id": "rats",
+   "t": "Les rats du grenier",
+   "th": "eco",
+   "ty": "C",
+   "an": [
+    2,
+    2
+   ],
+   "tx": "Gautier a trouvé des crottes fraîches sur les sacs. Les rats ont déjà percé deux sacs de grain.",
+   "o": [
+    [
+     "Poser des pièges dans le grenier",
+     {
+      "bois": 4
+     },
+     {}
+    ],
+    [
+     "Demander les chats du prêtre Odon",
+     {},
+     {
+      "c": 1
+     }
+    ],
+    [
+     "Laisser faire",
+     {},
+     {},
+     {
+      "gain": {
+       "nou": -8
+      }
+     }
+    ]
+   ],
+   "note": "Casse l'attente de l'hiver. Laisser faire = perdre 8 de nourriture. Thomas, 2026-12-19 14 h 54 : « M2 1 OK, 2 OK, 3 OK » (analyse, pour hisser la mission 2 vers 5)."
+  },
+  {
+   "id": "four",
+   "t": "Le four du briquetier",
+   "th": "eco",
+   "ty": "K",
+   "an": [
+    2,
+    2
+   ],
+   "tx": "Le briquetier est revenu avec sa charrette pleine. Il dit que votre accueil valait bien la première fournée.",
+   "o": [
+    [
+     "Accepter les briques",
+     {},
+     {},
+     {
+      "gain": {
+       "bri": 3
+      }
+     }
+    ],
+    [
+     "Le laisser les vendre au marché",
+     {},
+     {},
+     {
+      "gain": {
+       "or": 4
+      }
+     }
+    ]
+   ],
+   "note": "Thomas, 2026-12-19 14 h 54 : « M2 1 OK, 2 OK, 3 OK » (analyse, pour hisser la mission 2 vers 5)."
+  },
+  {
+   "id": "briques_ysolde",
+   "t": "Les briques de dame Ysolde",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    2,
+    2
+   ],
+   "tx": "Dame Ysolde a pris le briquetier sous son toit. Ses briques sont à vendre, au prix qu'elle fixe.",
+   "o": [
+    [
+     "Acheter trois briques à dame Ysolde",
+     {
+      "or": 8
+     },
+     {
+      "a": -1
+     },
+     {
+      "gain": {
+       "bri": 3
+      }
+     }
+    ],
+    [
+     "Attendre les briques de votre four",
+     {},
+     {
+      "a": 1
+     }
+    ]
+   ],
+   "note": "Thomas, 2026-12-19 14 h 54 : « M2 1 OK, 2 OK, 3 OK » (analyse, pour hisser la mission 2 vers 5)."
   }
  ],
  "carte": [
@@ -441,7 +591,7 @@ export const S02: Scenario = {
    "el": "briques",
    "depart": "cache",
    "allume": {
-    "objectif": "briqueterie",
+    "objectif": "argiliere",
     "moment": "debut"
    },
    "cibles": [
@@ -450,7 +600,8 @@ export const S02: Scenario = {
    ],
    "astuces": [],
    "sans_notification": true,
-   "note_notification": "Notification supprimée par Thomas dans l'atelier (2026-12-18) : la notion s'allume sans message."
+   "note_notification": "Notification supprimée par Thomas dans l'atelier (2026-12-18) : la notion s'allume sans message.",
+   "note": "Allumé dès la recherche de l'argilière. Thomas, 2026-12-19 14 h 54 : « M2 1 OK, 2 OK, 3 OK » (analyse, pour hisser la mission 2 vers 5)."
   },
   {
    "el": "peur",
@@ -510,7 +661,11 @@ export const S02: Scenario = {
   {
    "id": "voyageurs",
    "sujet": "Des familles avec charrettes et une vache maigre, arrêtées au bord d'un gué, la citadelle au loin."
-  }
+  },
+  "rats",
+  "four",
+  "briques_ysolde",
+  "fin_m2"
  ],
  "regions_visibles": [
   27,
@@ -557,5 +712,7 @@ export const S02: Scenario = {
  },
  "note_ordre": "Thomas, 2026-12-19 11 h 40 : « pousser l'Âge II avant l'hiver » ; age2 passe avant hiver_sans_famine.",
  "note_fin": "VALIDÉ par Thomas le 2026-12-19 à 12 h 22 (règle « fin de mission en accroche », STANDARD_ECRITURE.md).",
- "fin_texte": "Sous le grenier rebâti, les maçons ont levé une dalle marquée du sceau d'Aymeric. Dessous, il y avait des os, et des traces de pas qui en sortent vers la lande."
+ "fin_texte": "Sous le grenier rebâti, les maçons ont levé une dalle marquée du sceau d'Aymeric. Dessous, il y avait des os, et des traces de pas qui en sortent vers la lande.",
+ "fin_gravure": "g_fin_m2",
+ "fin_gravure_note": "Gravure affichée avec le texte de fin (la dalle au sceau d'Aymeric, les os). À faire. Thomas, 2026-12-19 14 h 54 : « M2 1 OK, 2 OK, 3 OK » (analyse, pour hisser la mission 2 vers 5)."
 };

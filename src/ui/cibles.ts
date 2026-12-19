@@ -6,7 +6,8 @@
  * de mouvement. Les cases de la carte ont un halo pulsé ; « direction » est une flèche au bord de l'écran.
  */
 export const PERIODE = 2.4;
-const REPRISE = 30;
+// C261 (Thomas, 2026-12-19 15 h 15) : une cible touchée se calme 10 s seulement (30 s avant), puis regigote tant que l objectif n avance pas
+const REPRISE = 10;
 
 /** Éléments de l'interface par nom de cible. */
 const SELECTEURS: Record<string, string> = {
