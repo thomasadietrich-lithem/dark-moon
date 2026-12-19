@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.189 (2026-12-19)
+- Carte de la mission 2 (Avalune II) : la région 2, au sud, passe de friche à champs (nourriture), à la demande de Thomas.
+
 ## 0.0.188 — 2026-12-19
 - C265 : pendant le chantier d'un stockage, la jauge montre la pastille du Stockage (l'entrepôt à poulie) et non plus la ressource.
 - Mission 2 rév. 39 : « Remplir le grenier : 50 de nourriture » sans date ni défaite ; « Rentrer 30 de nourriture avant l'hiver » retiré. Un objectif de stock atteint une fois reste acquis.
