@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.160 (2026-12-19)
+- Sons de fin de chantier : trois coups de maillet qui montent (réussi) et nouveau son qui descend quand un chantier est annulé.
+
 ## 0.0.159 (2026-12-19)
 - C239 : en hiver, la neige des arbres se pose en paquets arrondis sur le haut du houppier (plus de demi-cercles à plat) ; carte d'hiver repeinte.
 

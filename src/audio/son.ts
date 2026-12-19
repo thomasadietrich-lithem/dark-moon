@@ -6,7 +6,7 @@
  */
 
 export type Effet =
-  | "ui_clic" | "ui_ouvrir" | "ui_fermer" | "or_depense" | "chantier_lance" | "batiment_termine" | "recherche_acquise"
+  | "ui_clic" | "ui_ouvrir" | "ui_fermer" | "or_depense" | "chantier_lance" | "batiment_termine" | "chantier_annule" | "recherche_acquise"
   | "case_exploree" | "action_impossible" | "alerte" | "peur_monte" | "peur_descend" | "influence" | "victoire" | "evt_pleine_lune" | "evt_lune_de_sang" | "notification" | "revendication";
 
 type Ciel = "jour" | "nuit" | "lune";
@@ -14,7 +14,7 @@ type Ciel = "jour" | "nuit" | "lune";
 const BOUCLES = ["amb_vent", "amb_grillons", "amb_lune", "peur_bourdon", "peur_coeur", "peur_foule", "boucle_combat", "boucle_marche"];
 const PONCTUELS = ["ev_oiseau1", "ev_oiseau2", "ev_oiseau_nuit"];
 const MUSIQUES = ["musique_1", "musique_2"];
-const EFFETS: Effet[] = ["ui_clic", "ui_ouvrir", "ui_fermer", "or_depense", "chantier_lance", "batiment_termine", "recherche_acquise", "case_exploree", "action_impossible", "alerte", "peur_monte", "peur_descend", "influence", "victoire", "evt_pleine_lune", "evt_lune_de_sang", "notification", "revendication"];
+const EFFETS: Effet[] = ["ui_clic", "ui_ouvrir", "ui_fermer", "or_depense", "chantier_lance", "batiment_termine", "chantier_annule", "recherche_acquise", "case_exploree", "action_impossible", "alerte", "peur_monte", "peur_descend", "influence", "victoire", "evt_pleine_lune", "evt_lune_de_sang", "notification", "revendication"];
 
 /** Hasard propre au son (affichage seulement, jamais la logique du jeu). */
 let graine = 0x2f6b1d;

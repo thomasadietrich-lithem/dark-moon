@@ -607,6 +607,7 @@ function jeuTap(mx: number, my: number): void {
     const [cx, cy] = cam.toMap(...croixJauge(sx, sy));
     if (Math.hypot(mx - cx, my - cy) < 11 / cam.k) {
       jeu.annuler(c, horloge.jour, c.type === "decouverte" ? prixDecouverte(c.tuile) : prixPrise(c.tuile));
+      son.jouer("chantier_annule");   // trois coups qui descendent vers le grave (Thomas, 2026-12-19 13 h 15)
       return map.select(null);
     }
   }
@@ -1193,6 +1194,7 @@ function revelerParGain(id: number): void {
   const c = jeu.chantiers.find((x) => x.tuile === id && x.type === "decouverte");
   if (c) {
     jeu.annuler(c, horloge.jour);
+    son.jouer("chantier_annule");
     toast(tr("Exploration annulée : son coût vous est rendu."));
   }
   map.setHidden(id, false);
