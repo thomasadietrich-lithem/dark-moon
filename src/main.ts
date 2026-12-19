@@ -171,7 +171,8 @@ function pictoChantier(id: number): string {
   if (c.type === "escouade") return "epees";
   if (c.batiment === MAISONS.id) return MAISONS.picto;
   if (c.batiment === CITADELLE.id) return CITADELLE.picto;
-  if (c.batiment?.startsWith("depot_")) return "caisse";
+  // C207 (Thomas, 2026-12-19 10 h 47) : plus la caisse vide pendant le chantier d'une réserve, mais la ressource qu'elle abrite
+  if (c.batiment?.startsWith("depot_")) return PICTO_STOCK[c.batiment.slice(6) as Stock] ?? "nourriture";
   return map.fiches[id].ressource ?? "maison";
 }
 
@@ -556,7 +557,7 @@ function jeuTap(mx: number, my: number): void {
     if (map.explorable(id)) cibles.touche("c_inc");
     if (!map.hidden.has(id) && !map.statuts.get(id) && map.toucheTerritoire(id)) cibles.touche("c_vois");
     if (map.statuts.get(id) === "possede" && !jeu.batiments.has(id)) cibles.touche("c_bat");
-    if (id === map.citadelle) { cibles.touche("defense"); cibles.touche("citadelle"); }
+    if (id === map.citadelle) { cibles.touche("defense"); cibles.touche("stockage"); cibles.touche("citadelle"); }
   }
   if (escouadeChoisie !== null) {
     const e = jeu.escouades.find((x) => x.id === escouadeChoisie);
@@ -1902,7 +1903,7 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
       ids.push(...map.fiches.filter((f) => !map.hidden.has(f.id) && !map.statuts.get(f.id) && f.biome !== "landes" && map.toucheTerritoire(f.id) && (!res || f.ressource === res)).map((f) => f.id));
     }
     if (n === "c_bat") ids.push(...map.fiches.filter(aBatir).map((f) => f.id));
-    if (n === "defense" || n === "citadelle") ids.push(map.citadelle);
+    if (n === "defense" || n === "stockage" || n === "citadelle") ids.push(map.citadelle);
   }
   cartesDbg = { cle, bloque, carte, ids: [...new Set(ids)] };
   // C152 : les cases à toucher ne s'allument qu'une fois l'objectif posé dans son encadré

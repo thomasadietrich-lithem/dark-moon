@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.142 — 2026-12-19
+
+- C205 (retouche) : à l'ouverture, la lune est totalement invisible (ombre plus grande, filet d'or couvert, halo qui part de zéro).
+- C207 : pendant le chantier d'une réserve, la jauge montre la ressource abritée et non plus la caisse vide.
+- s02 rév. 21 : nouvelle cible « stockage » : à l'objectif 1, la citadelle puis Stockage puis la Réserve de nourriture gigotent.
+
 ## 0.0.141 — 2026-12-19
 
 - C205 : animation d'ouverture « éclipse douce » au lancement (6,6 s ; un toucher passe à la fin).

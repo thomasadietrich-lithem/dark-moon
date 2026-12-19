@@ -390,5 +390,9 @@
   "radial-gradient(circle,#000 0,#000 56%,transparent 71%)",
   "linear-gradient(90deg,#000 {0}%,transparent {1}%)",
   "radial-gradient(circle at {0}% 38%,rgba(120,150,215,{1}),rgba(60,85,150,{2}) 22%,transparent 40%),linear-gradient(170deg,#0c1430,#1e2a4a)",
-  "translateX({0}px) scale({1})"
+  "translateX({0}px) scale({1})",
+  "drop-shadow(0 0 {0}px rgba(170,195,255,{1}))",
+  "Thomas, 2026-12-19 10 h 47 : à l'objectif 1, le Stockage doit clignoter. Cible « stockage » = la citadelle, puis le bouton Stockage (caisse) de la roue, puis la Réserve de nourriture dans le 2e cercle.",
+  ".rad .it[data-picto=\"caisse\"]",
+  ".rad .it[data-picto=\"nourriture\"]"
 ]

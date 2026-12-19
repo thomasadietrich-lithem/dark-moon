@@ -31,9 +31,11 @@ const SOUS_CIBLES: Record<string, string[]> = {
   arbre: ['.arb button[data-ong="societe"]:not(.on)', '.arb button.nd[data-id="age2"]'],
   // former une escouade : le bouton Escouade brille dans la roue de la citadelle (Thomas, 2026-12-17)
   defense: ['.rad .it[data-picto="epees"]'],
+  // s02 rév. 21 (Thomas, 2026-12-19 10 h 47) : bâtir une réserve, la citadelle puis Stockage puis la Réserve de nourriture
+  stockage: ['.rad .it[data-picto="caisse"]', '.rad .it[data-picto="nourriture"]'],
 };
 /** Cibles dessinées sur la carte (cases, citadelle, flèche). */
-export const CIBLES_CARTE = ["c_inc", "c_vois", "c_bat", "defense", "citadelle", "direction"];
+export const CIBLES_CARTE = ["c_inc", "c_vois", "c_bat", "defense", "stockage", "citadelle", "direction"];
 
 let css = false;
 function style(): void {

@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 20,
+ "revision": 21,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -219,7 +219,7 @@ export const S02: Scenario = {
  "widgets": {
   "depot_vivres": [
    "citadelle",
-   "res_nou"
+   "stockage"
   ],
   "hiver_sans_famine": [
    "res_nou",
@@ -489,5 +489,6 @@ export const S02: Scenario = {
   "type": "batiment",
   "id": "depot_nourriture",
   "niveau": 2
- }
+ },
+ "note_widgets": "Thomas, 2026-12-19 10 h 47 : à l'objectif 1, le Stockage doit clignoter. Cible « stockage » = la citadelle, puis le bouton Stockage (caisse) de la roue, puis la Réserve de nourriture dans le 2e cercle."
 };

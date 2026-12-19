@@ -935,4 +935,8 @@ export const EN: Record<string, string> = {
   "Pas dans cette mission.": "Not in this mission.",
   "Réunir 10 briques pour rebâtir le grenier": "Gather 10 bricks to rebuild the granary",
   "Agrandir la Réserve de nourriture au niveau II": "Upgrade the Food Store to level II",
+  "Le duc vous confie une seconde vallée, plus au nord, et un hiver pour la tenir. Le grenier y est vide depuis la fête des moissons. Gautier a déjà fait creuser trois tombes, par prudence.": "The duke entrusts you with a second valley, further north, and one winter to hold it. The granary has been empty since the harvest feast. Gautier has already had three graves dug, just in case.",
+  "La lune de sang": "The blood moon",
+  "Chaque mois a sa pleine lune. Une fois l'an, elle se lève rouge : cette nuit-là, la Peur monte et un malheur frappe la citadelle.": "Every month has its full moon. Once a year it rises red: that night, Fear rises and misfortune strikes the citadel.",
+  "lune de sang ↑": "blood moon ↑",
 };

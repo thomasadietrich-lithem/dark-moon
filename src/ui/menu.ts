@@ -381,10 +381,11 @@ export class Menu {
     const iw = img.offsetWidth, ih = img.offsetHeight;
     const ix = img.offsetLeft, iy = img.offsetTop;
     const ov = document.createElement("div");
-    Object.assign(ov.style, { position: "absolute", left: `${ix - 1}px`, top: `${iy - 1}px`, width: `${iw + 2}px`, height: `${ih + 2}px`, borderRadius: "50%", overflow: "hidden", pointerEvents: "none" });
-    const DD = iw * 1.22 * 1.3;
+    const M = 4; // marge : couvre aussi le filet d'or au bord de la lune
+    Object.assign(ov.style, { position: "absolute", left: `${ix - M}px`, top: `${iy - M}px`, width: `${iw + 2 * M}px`, height: `${ih + 2 * M}px`, borderRadius: "50%", overflow: "hidden", pointerEvents: "none" });
+    const DD = iw * 1.22 * 1.8; // cœur plein plus grand que la lune : rien ne se devine à t = 0 (fil IDENTITÉ)
     const sh = document.createElement("div");
-    Object.assign(sh.style, { position: "absolute", width: `${DD}px`, height: `${DD}px`, left: `${(iw + 2) / 2 - DD / 2}px`, top: `${(ih + 2) / 2 - DD / 2}px`, borderRadius: "50%", background: "linear-gradient(180deg,#111a38,#151f3e)" });
+    Object.assign(sh.style, { position: "absolute", width: `${DD}px`, height: `${DD}px`, left: `${(iw + 2 * M) / 2 - DD / 2}px`, top: `${(ih + 2 * M) / 2 - DD / 2}px`, borderRadius: "50%", background: "linear-gradient(180deg,#111a38,#151f3e)" });
     sh.style.setProperty("mask-image", "radial-gradient(circle,#000 0,#000 56%,transparent 71%)");
     sh.style.setProperty("-webkit-mask-image", "radial-gradient(circle,#000 0,#000 56%,transparent 71%)");
     ov.appendChild(sh);
@@ -402,6 +403,7 @@ export class Menu {
     const rendu = (t: number) => {
       const e = eio(seg(t, A, B));
       sh.style.transform = `translateX(${e * dist * 1.05}px)`;
+      img.style.filter = `drop-shadow(0 0 ${6 + 16 * e}px rgba(170,195,255,${0.35 * e}))`;
       reveal(h1, e);
       reveal(st, eio(seg(t, A + 0.25, B + 0.25)));
       const m = eio(seg(t, 4.3, 5.3));
@@ -418,6 +420,7 @@ export class Menu {
     const finir = () => {
       fini = true;
       ov.remove();
+      img.style.removeProperty("filter");
       for (const el of [g, fond, h1, st, ...btns, ...bas]) {
         el.style.removeProperty("transform");
         el.style.removeProperty("opacity");
