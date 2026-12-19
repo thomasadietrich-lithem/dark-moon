@@ -1,5 +1,7 @@
 # Journal des versions
 
+## 0.0.194 (2026-12-19)
+- Carte de la mission 2 (Avalune II), à la demande de Thomas : la région 38 passe d'argilière à pré (nourriture), la 7 d'argilière à friche, et la 25 de friche à argilière. L'éclaireur doit voyager pour trouver l'argile.
 ## 0.0.193
 - Contrées fermées (regions_fermees) : voile sombre hachuré avec un cadenas ; on ne peut ni les explorer, ni les revendiquer, et l'éclaireur les ignore. Mission 1 : 11 contrées, mission 2 : 7.
 - Mission 2 : la 38 visible au départ (s02 rév. 44) ; nouveau texte de la tuile de campagne. s01 rév. 45, s03 rév. 12.
