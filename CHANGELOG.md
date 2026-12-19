@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.229 — 19 décembre 2026
+- Revue des scénarios : mission 1 rév. 48 (synopsis en 2 phrases, actions attendues), mission 2 rév. 51, mission 4 rév. 15, mission 5 rév. 7 (effets d'options corrigés).
+
 ## 0.0.228 — 19 décembre 2026
 - Mission 1 rév. 47 et mission 4 rév. 14 : cases visibles et fermées réglées par Thomas dans l'atelier.
 
