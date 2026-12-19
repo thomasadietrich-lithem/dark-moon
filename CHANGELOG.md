@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.205
+- Gain « découvrir une contrée » (passeur Thibaut, mission 1) : picto de zone et « +1 » au lieu du numéro de région (C279).
+
 ## 0.0.204 (2026-12-19)
 - Carte de la mission 2 (Avalune II) : la région 15, à l'ouest, passe d'argilière à friche (Thomas). L'argile la plus proche de la citadelle est maintenant la 25.
 - Contrées fermées d'une mission (Thomas) : les rayures sombres sont denses du côté de nos terres découvertes ou explorables, puis se fondent dans le brouillard (FONDU_FERMEES, src/data/cartes.ts) ; un cadenas seulement sur le premier rang visible. On ne devine plus la forme ni la profondeur des contrées fermées.

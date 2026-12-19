@@ -1096,4 +1096,5 @@ export const EN: Record<string, string> = {
   "Préparer l'hiver : 40 de nourriture et 15 de bois": "Prepare for winter: 40 food and 15 wood",
   "Recherche achevée": "Research complete",
   "Recherche achevée : {r}.": "Research complete: {r}.",
+  "Une contrée découverte": "A region discovered",
 };

@@ -249,6 +249,16 @@ export class FenetreEvenement {
       gn.className = "c gn";
       const gains = ((o as unknown[])[3] as { gain?: Record<string, unknown> } | undefined)?.gain ?? {};
       for (const [k, v] of Object.entries(gains)) {
+        // C279 (Thomas, 2026-12-19 17 h 24) : un gain « explore » (numéro de région ou lieu_final) n'est pas un nombre
+        // pour le joueur : on montre le picto de zone (celui des cases du passage d'âge) et « +1 »
+        if (k === "explore") {
+          const sp = document.createElement("span");
+          sp.className = "cc gain";
+          sp.title = tr("Une contrée découverte");
+          sp.append(icone("revendiquee"), "+1");
+          gn.appendChild(sp);
+          continue;
+        }
         if (typeof v !== "number" || v === 0) continue;
         const stock = STOCK_DE[k] ?? k;
         const sp = document.createElement("span");
