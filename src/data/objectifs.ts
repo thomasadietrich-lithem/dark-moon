@@ -5,6 +5,8 @@
 import type { Scenario } from "./scenarios/s01";
 
 export interface EtatObjectif {
+  /** Niveaux des bâtiments de la citadelle et des réserves (jeu.base), une fois finis. */
+  base?: Record<string, number>;
   /** Explorations terminées depuis le début de la partie. */
   explorations: number;
   possedees: number;
@@ -67,9 +69,8 @@ const MESURES: Record<string, { but: number; mesure: (e: EtatObjectif) => number
   recherche1: { but: 1, mesure: (e) => e.recherches },
   briqueterie: { but: 1, mesure: (e) => e.briqueteries },
 };
-/** Objectif final par mission : la tour de Malbuisson (mission 1, partie libre), 5 briques (mission 2). */
+/** Objectif final par mission : la tour de Malbuisson par défaut ; sinon le champ objectif_final_mesure du scénario. */
 export const FINAL: Record<string, { but: number; mesure: (e: EtatObjectif) => number }> = {
-  s02: { but: 5, mesure: (e) => e.briques }, // s02 rév. 19 (Thomas, 2026-12-19 10 h 29) : 5 briques
 };
 
 /** Objectifs de la mission en cours ; le tableau est rempli par chargerObjectifs (même objet, pour les écrans). */
@@ -78,5 +79,8 @@ export const OBJECTIFS: Objectif[] = [];
 export function chargerObjectifs(sc: Scenario): void {
   OBJECTIFS.length = 0;
   for (const o of sc.objectifs) OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? { but: 1, mesure: () => 0 }) });
-  OBJECTIFS.push({ id: "final", titre: sc.objectif_final, ...(FINAL[sc.id] ?? { but: 1, mesure: (e: EtatObjectif) => e.tour }) });
+  // s02 rév. 20 (Thomas, 2026-12-19 10 h 34) : { type: "batiment", id, niveau } = atteindre ce niveau (construction finie)
+  const fm = sc.objectif_final_mesure;
+  const parScenario = fm?.type === "batiment" && fm.id ? { but: fm.niveau ?? 1, mesure: (e: EtatObjectif) => e.base?.[fm.id!] ?? 0 } : undefined;
+  OBJECTIFS.push({ id: "final", titre: sc.objectif_final, ...(parScenario ?? FINAL[sc.id] ?? { but: 1, mesure: (e: EtatObjectif) => e.tour }) });
 }

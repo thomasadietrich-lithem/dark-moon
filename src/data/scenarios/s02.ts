@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 19,
+ "revision": 20,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -71,7 +71,7 @@ export const S02: Scenario = {
    "difficulte": 1
   }
  ],
- "objectif_final": "Réunir 5 briques pour rebâtir le grenier",
+ "objectif_final": "Agrandir la Réserve de nourriture au niveau II",
  "evenements_cles": [
   {
    "id": "premierhiver",
@@ -484,5 +484,10 @@ export const S02: Scenario = {
   ],
   "note": "Thomas, 2026-12-19 10 h 29 : « bloque les recherches militaires et l'Âge III dans le scénario 2 ». Onglet militaire = troupes, armes, lumiere, remparts. Les cases restent visibles mais fermées (cadenas), on ne peut pas les lancer."
  },
- "note_objectif_final": "Thomas, 2026-12-19 10 h 29 : 5 briques au lieu de 10."
+ "note_objectif_final": "Thomas, 2026-12-19 10 h 34 : la mission se termine en construisant la Réserve de nourriture II, qui coûte 5 briques (coût réglé par le fil DÉMO). Remplace « Réunir 5 briques ».",
+ "objectif_final_mesure": {
+  "type": "batiment",
+  "id": "depot_nourriture",
+  "niveau": 2
+ }
 };

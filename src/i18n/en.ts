@@ -936,5 +936,6 @@ export const EN: Record<string, string> = {
   "Touchez l'écran pour jouer en paysage.": "Tap the screen to play in landscape.",
   "Exploration annulée : son coût vous est rendu.": "Exploration cancelled: its cost is refunded.",
   "Pas dans cette mission.": "Not in this mission.",
-  "Réunir 5 briques pour rebâtir le grenier": "Gather 5 bricks to rebuild the granary",
+  "Réunir 10 briques pour rebâtir le grenier": "Gather 10 bricks to rebuild the granary",
+  "Agrandir la Réserve de nourriture au niveau II": "Upgrade the Food Store to level II",
 };

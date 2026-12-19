@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.137 — 2026-12-19
+
+- C201 : le ruban de la roue passe devant les pastilles qu'il traverse (elles s'effacent derrière), plus de découpe.
+- C202 : ordre de la roue de la citadelle : Citadelle en haut, Maisons en haut à droite, Stockage en bas à droite, âge et escouade en bas, Prospecter et Éclaireur à gauche.
+- C203 : coûts des réserves décalés d'une ressource (niveau I en bois ; nourriture et bois II = 15 bois + 5 briques ; briques II = pierre ; pierre II = fer).
+- s02 rév. 20 : objectif final = agrandir la Réserve de nourriture au niveau II (champ objectif_final_mesure).
+
 ## 0.0.136 — 2026-12-19
 
 - C199 : l'objectif « Bâtir une Briqueterie » ne fait plus clignoter les champs vides, seulement les cases d'argile (idem pierre et fer).
