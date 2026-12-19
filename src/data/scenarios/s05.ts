@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 3,
+ "revision": 4,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -864,5 +864,22 @@ export const S05: Scenario = {
  "fin_gravure": "g_fin_m5",
  "etat": "Brouillon rév. 1, écrit avec la charte (CHARTE_SCENARIOS.md), grille passée, à faire tester par le jeu.",
  "illustrations_note": "fin_m5 livrée le 2026-12-19 (fil ILLUSTRATIONS).",
+ "lune_sang_date": [
+  {
+   "rang": 1,
+   "objectif": "age4",
+   "moment": "fin",
+   "delai_mois": 1,
+   "note": "La goule : épreuve du milieu, une fois l'Âge IV atteint."
+  },
+  {
+   "rang": 2,
+   "objectif": "reprendre",
+   "moment": "fin",
+   "delai_mois": 2,
+   "note": "La Lune Noire (objectif final) : deux mois pour se préparer après le dernier objectif."
+  }
+ ],
+ "lune_sang_date_note": "Comme en M3 : aucune lune de sang du calendrier dans cette mission ; seules ces deux dates comptent (1re pleine lune après l'objectif + délai). Raison : départ j528, la lune de sang 514 est passée et il n'en reste qu'une en an 2 (j691, 5,4 mois), trop tôt pour 6 objectifs (fil DÉMO, 0.0.213).",
  "carte_variation": "avalune_5"
 } as unknown as Scenario;

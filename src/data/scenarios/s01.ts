@@ -20,6 +20,9 @@ export interface RegleDevoilement {
   /** La notion s'allume sans aucun message (s02 rév. 5). */ sans_notification?: boolean;
   /** Notes libres de l'atelier (note, note_notification…), ignorées par le jeu. */ [note: `note${string}`]: unknown;
 }
+/** s03 rév. 18 / s05 rév. 4 : lune de sang datée par la mission. */
+export interface LuneSangDate { rang?: number; objectif: string; moment?: string; delai_mois: number; note?: string }
+
 export interface Scenario {
   id: string; revision?: number; themes?: string[]; campagne: string; mission: number; titre: string; recit: string;
   /** Ressources de départ de la mission, fixes (Thomas, 2026-12-18 : en campagne, « un montant fixe », choisi mission par mission). */
@@ -41,7 +44,7 @@ export interface Scenario {
   /** Événement obligatoire de chaque lune de sang, dans l'ordre des lunes, de pire en pire (Thomas, 2026-12-17). */
   lunes_sang?: Evenement[];
   /** s03 rév. 18 : première lune de sang = première pleine lune après la fin d'un objectif + N mois. */
-  lune_sang_date?: { objectif: string; moment?: string; delai_mois: number; note?: string };
+  lune_sang_date?: LuneSangDate | LuneSangDate[];
   /** Lieu de l'objectif final, sans picto sur la carte (Thomas, 2026-12-17). */
   lieu_final?: { nom: string; x: number; y: number; note?: string; region?: number };
   /** Repères posés sur la carte (s03 rév. 6 : le cairn, picto « traces »). */
