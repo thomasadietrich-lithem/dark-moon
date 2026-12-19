@@ -985,4 +985,5 @@ export const EN: Record<string, string> = {
   "Lacs": "Lakes",
   "Friches": "Wasteland",
   "Avalune": "Avalune",
+  "Chercher un autre passage": "Look for another crossing",
 };

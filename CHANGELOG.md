@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.165
+- Mission 1 (s01 rév. 42) : dans l'événement du passeur, « Reconstruire le vieux pont » devient « Chercher un autre passage », gratuit et sans effet.
+
 ## 0.0.164
 - Fenêtre d'événement : le ruban « Touchez encore pour valider » passe devant la tuile du dessous (C241).
 
