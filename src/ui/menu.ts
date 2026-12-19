@@ -13,6 +13,7 @@ import type { AnimatedMap } from "../render/carte";
 import { CARTES, PARTICULARITE, variationDe } from "../data/cartes";
 import { srcPicto } from "../render/pictos";
 import { vignetteVariation } from "../render/variation";
+import { illustrationGoutte } from "./evenement";
 
 declare const __VERSION__: string;
 declare const __CAMPAGNE__: string[];
@@ -300,6 +301,8 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .fiche{position:absolute;left:590px;top:46px;width:236px;padding:0;overflow:hidden;display:flex;flex-direction:column}
 .m5 .fiche .illu{height:112px;background:#e8dcbe;display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(140,122,85,.6)}
 .m5 .fiche .illu img{height:104px}
+.m5 .fiche .illu canvas.grav{width:132px;height:132px;margin:-10px 0;mix-blend-mode:multiply}
+.m5 .recit .grav canvas.grav{width:118px;height:118px;flex:none;mix-blend-mode:multiply}
 .m5 .fiche .fc{padding:10px 13px 13px;display:flex;flex-direction:column;gap:6px}
 .m5 .fiche b{font-weight:normal;font-size:18px}
 .m5 .fiche .desc{font-size:12.5px;opacity:.82;line-height:1.35}
@@ -566,6 +569,8 @@ export class Menu {
     this.echelle();
     this.sc.innerHTML = this.html(e);
     this.brancher(e);
+    // illustrations en papier découpé qui apparaissent en goutte d'encre (fiche de mission, écran de victoire ; Thomas, 2026-12-19 15 h 25)
+    this.sc.querySelectorAll<HTMLImageElement>(".fiche .illu img, .recit .grav img").forEach((im) => im.replaceWith(illustrationGoutte(im.src)));
     // pictos recentrés sur leur pastille (boîte réelle du dessin, comme la maquette)
     this.sc.querySelectorAll<SVGSVGElement>(".num svg,.mgrand svg,.og svg").forEach((v) => {
       try {

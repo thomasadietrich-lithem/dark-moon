@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.185 — 2026-12-19
+- Nouvelles illustrations en papier découpé (fondu « 8 ») pour toutes les fiches d'événement, les lunes de sang, les événements d'influence et les missions de la carte de campagne. Les gravures sont remplacées par les images de la bibliothèque (correspondance : art/gravures/correspondance.json).
+- Apparition en goutte d'encre (goutte.js du fil illustrations) dans la fenêtre d'événement, la fiche de mission de la campagne et l'écran de victoire. Sans animation si l'appareil demande moins de mouvements.
+
 ## 0.0.184 — 2026-12-19
 - C263 : mission 2 rév. 37 : « Passer l'hiver sans famine » est remplacé par « Remplir le grenier : 50 de nourriture avant novembre », placé avant l'Âge II.
 - Objectifs à échéance (champ echeance) : la date est marquée sur la frise du calendrier par un fil or pointillé et un chevron d'objectif. Si l'objectif est encore en cours à cette date, la partie est perdue, avec le texte d'échec de la mission.

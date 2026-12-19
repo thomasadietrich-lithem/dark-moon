@@ -13,6 +13,7 @@ import type { Evenement, Effets } from "../data/scenarios/s01";
 import { dateRegistre, poserRegistre } from "./registre";
 import { SVG } from "./bandeau";
 
+import { goutte } from "../render/goutte";
 declare const __GRAVURES__: { ix: Record<string, string>; im: Record<string, string> };
 const GRAVURES = typeof __GRAVURES__ === "object" ? __GRAVURES__ : { ix: {}, im: {} };
 
@@ -41,7 +42,7 @@ const CSS = `
 .evt .dgb{mix-blend-mode:multiply;z-index:0;clip-path:var(--coin)}.evt .dgf{z-index:3}
 .evt .main,.evt .side{z-index:1;min-width:0}
 .evt .side{display:flex;align-items:center;justify-content:center;grid-column:1;grid-row:1/4;align-self:start}
-.evt .side img{width:220px;height:220px;margin:-10px;mix-blend-mode:multiply;object-fit:contain}
+.evt .side img,.evt .side canvas.grav{width:250px;height:250px;margin:-24px;mix-blend-mode:multiply;object-fit:contain}
 /* gravure en haut à gauche face au titre et au texte, tuiles de décision sur toute la largeur (Thomas, 2026-12-18 10 h 06) */
 .evt .main{display:contents}
 .evt .main>*{position:relative;z-index:1}
@@ -104,7 +105,7 @@ const CSS = `
 .evt .etroit .side{display:none}
 .evt .expl .rang{grid-column:1/-1;display:flex;gap:26px;align-items:center}
 .evt .expl .rang .side{flex:none;width:140px;height:140px}
-.evt .expl .rang .side img{width:160px;height:160px;margin:-10px}
+.evt .expl .rang .side img,.evt .expl .rang .side canvas.grav{width:170px;height:170px;margin:-15px}
 .evt .expl .txt{flex:1 1 0;min-width:240px}
 .evt .expl .lst{grid-column:1/-1;margin-top:16px}
 .evt .expl .lst .bil{text-align:center}
@@ -119,7 +120,7 @@ const CSS = `
 .evt .expl .tube .emb svg{width:20px;height:20px}
 .evt .expl .nom{font-size:14px}
 .evt .compact{width:780px;grid-template-columns:120px 1fr;column-gap:14px;padding:22px 26px 20px 18px}
-.evt .compact .side img{width:136px;height:136px;margin:-8px}
+.evt .compact .side img,.evt .compact .side canvas.grav{width:150px;height:150px;margin:-14px}
 .evt .compact .side .lunegr{width:60px;height:60px}
 `;
 
@@ -191,12 +192,7 @@ export class FenetreEvenement {
     const side = document.createElement("div");
     side.className = "side";
     const g = gravure(e);
-    if (g) {
-      const im = document.createElement("img");
-      im.src = g;
-      im.alt = "";
-      side.appendChild(im);
-    }
+    if (g) side.appendChild(illustrationGoutte(g));
     const main = document.createElement("div");
     main.className = "main";
     const s = document.createElement("div");
@@ -385,7 +381,7 @@ export class FenetreEvenement {
     r.style.boxSizing = "border-box";
     const W = window.innerWidth - droite - gauche - (enColonne ? 4 : 12), H = window.innerHeight - haut - bas;
     // sans gravure : pas de colonne vide ; petit écran : la gravure reste, en colonne étroite (Thomas, 2026-12-17 21 h 59)
-    const img = !!L.querySelector(".side img");
+    const img = !!L.querySelector(".side img, .side canvas.grav");
     L.classList.toggle("etroit", !img);
     L.classList.toggle("compact", img && (W < 760 || H < 470));
     L.style.zoom = "1";
@@ -438,7 +434,7 @@ export class FenetreEvenement {
     txt.className = "txt";
     const side = L.querySelector(".side");
     txt.append(...[".sur", "h1", "p"].map((q) => L.querySelector(q)).filter((x): x is Element => !!x));
-    if (side?.querySelector("img")) rang.appendChild(side);
+    if (side?.querySelector("img, canvas.grav")) rang.appendChild(side);
     else side?.remove();
     rang.append(txt);
     rang.insertAdjacentHTML("beforeend", schema);
@@ -484,6 +480,24 @@ export function gravureUrl(id: string): string {
   const nom = id.replace(/^g_/, "").replace(/\.png$/, "");
   const cle = GRAVURES.ix[nom];
   return (cle && GRAVURES.im[cle]) || "";
+}
+
+/**
+ * Illustration en papier découpé (fondu « 8 ») qui apparaît en goutte d'encre (fil illustrations, Thomas, 2026-12-19 15 h 25) :
+ * un canevas 420 × 420 posé en multiply à la place de l'image ; sans mouvement si l'appareil demande moins d'animations.
+ */
+export function illustrationGoutte(src: string): HTMLCanvasElement {
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = 420;
+  cv.className = "grav";
+  const im = new Image();
+  im.onload = () => {
+    const calme = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (calme) cv.getContext("2d")!.drawImage(im, 0, 0, 420, 420);
+    else goutte(cv, im, { bord: 0.08, fondu: 18, liquide: 1 });
+  };
+  im.src = src;
+  return cv;
 }
 
 function gravure(e: Evenement): string {
