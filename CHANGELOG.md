@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.130 (2026-12-19)
+- Menu pause : « Recommencer » avant « Paramètres » (C192).
+- Téléphone et tablette : au premier toucher, le jeu passe en plein écran et se verrouille en paysage (C193). Le message reste seulement là où le système refuse (iPhone dans Safari).
+- Les pistes ajoutées ont la même largeur et la même terre battue que les routes de la carte (C194).
+- Météo d'été : aigrettes de pissenlit et feuilles vertes au vent ; feuilles d'automne et pétales de printemps plus nombreux (C195).
+- Mission 2 (s02 rév. 15) : départ début avril avec 20 bois ; « Passer l'hiver sans famine » se valide au premier jour du printemps (C196).
+
 ## 0.0.129 (2026-12-18)
 - Mission 2 (s02 rév. 14) : quand l'influence s'allume, une fenêtre « Les trois voix de la citadelle » l'explique, avec les trois fioles des factions à leur niveau, les paliers en pointillés et un seul bouton « Compris » (C191). Le jeu reste en pause tant qu'elle est ouverte. Modèle réutilisable pour d'autres explications.
 

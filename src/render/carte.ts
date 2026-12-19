@@ -31,6 +31,8 @@ declare const __ROUTES__: [number, number][][];
 declare const __ROUTES_GROUPES__: Record<string, [number, number][][]>;
 /** Masque des houppiers (art/carte/canopee.py), opacité = arbre (C188). */
 declare const __CANOPEE__: string;
+/** Trait des pistes, calé sur les routes peintes de la carte (C194). */
+const ROUTE_PEINTE = [[3.2, "rgba(44,30,24,.2)"], [2.2, "rgba(150,108,78,.6)"]] as const;
 declare const __REGIONS__: string;
 declare const __NUAGES_TEX__: string;
 declare const __NUAGES_BRUIT__: string;
@@ -415,12 +417,16 @@ export class AnimatedMap {
         }
       };
       // pistes, puis effacées sous les houppiers
-      for (const [w, col] of [[2.2, "rgba(70,54,40,.3)"], [1.3, "rgba(150,118,84,.78)"]] as const) {
+      // C194 (Thomas, 2026-12-19) : même largeur et même terre battue que les routes peintes (carte_v15.py : 3 unités,
+      // rgb(150,118,82) à 80 %, bord sombre)
+      h.filter = "blur(0.5px)"; // bord doux, comme la route peinte (flou gaussien du générateur)
+      for (const [w, col] of ROUTE_PEINTE) {
         h.lineWidth = w;
         h.strokeStyle = col;
         trace();
         h.stroke();
       }
+      h.filter = "none";
       h.globalCompositeOperation = "destination-out";
       h.drawImage(this.canopee, 0, 0, MW, MH);
       h.globalCompositeOperation = "source-over";
@@ -432,7 +438,7 @@ export class AnimatedMap {
           acc += Math.hypot(t[i][0] - t[i - 1][0], t[i][1] - t[i - 1][1]);
           if (acc < 30 || !sous(t[i][0], t[i][1])) continue;
           acc = 0;
-          for (const [w, col] of [[3.4, "rgba(48,40,30,.5)"], [1.3, "rgba(150,118,84,.7)"]] as const) {
+          for (const [w, col] of ROUTE_PEINTE) {
             h.lineWidth = w;
             h.strokeStyle = col;
             h.beginPath();

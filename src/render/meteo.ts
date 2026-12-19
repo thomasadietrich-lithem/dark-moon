@@ -9,10 +9,12 @@ import type { Saison } from "../core/calendrier";
 const MW = 1280;
 const MH = 720;
 
-interface Particle { kind: "feuille" | "neige" | "petale"; x: number; y: number; vx: number; vy: number; rot: number; spin: number; size: number; color: string; phase: number }
+interface Particle { kind: "feuille" | "neige" | "petale" | "aigrette" | "verte"; x: number; y: number; vx: number; vy: number; rot: number; spin: number; size: number; color: string; phase: number }
 
 const FEUILLES = ["#e0602a", "#f09a2a", "#c8302a", "#f2c040", "#b8461c", "#e8782a"];
 const PETALES = ["#f0d4e4", "#ffffff", "#f4e2a0", "#e8b8d0"];
+/** Été (C195, Thomas, 2026-12-19 : « on n'a pas du tout de météo ») : aigrettes de pissenlit et feuilles vertes au vent. */
+const VERTES = ["#7a9a48", "#94ae5a", "#5f8a3e", "#a8b864"];
 
 export class Meteo {
   private parts: Particle[] = [];
@@ -21,12 +23,13 @@ export class Meteo {
   constructor(private rng: Rng) {}
 
   update(dt: number, p: Record<Saison, number>, vx: number, vy: number): void {
-    const rate = p.hiver * 90 + p.automne * 9 + p.printemps * 6;      // particules par seconde
+    const rate = p.hiver * 90 + p.automne * 20 + p.printemps * 10 + p.ete * 14;      // particules par seconde
     this.acc += rate * dt;
     while (this.acc >= 1 && this.parts.length < 420) {
       this.acc -= 1;
-      const r = this.rng.next() * (p.hiver * 90 + p.automne * 9 + p.printemps * 6);
-      const kind = r < p.hiver * 90 ? "neige" : r < p.hiver * 90 + p.automne * 9 ? "feuille" : "petale";
+      const r = this.rng.next() * rate;
+      const a = p.hiver * 90, b = a + p.automne * 20, c = b + p.printemps * 10;
+      const kind = r < a ? "neige" : r < b ? "feuille" : r < c ? "petale" : this.rng.next() < 0.7 ? "aigrette" : "verte";
       this.parts.push(this.spawn(kind));
     }
     if (this.acc > 1) this.acc = 0;
@@ -39,7 +42,7 @@ export class Meteo {
       q.rot += q.spin * dt;
     }
     // une particule d'une saison finie s'efface peu à peu (pas de neige qui traîne en été)
-    const w = (q: Particle) => (q.kind === "neige" ? p.hiver : q.kind === "feuille" ? p.automne : p.printemps);
+    const w = (q: Particle) => (q.kind === "neige" ? p.hiver : q.kind === "feuille" ? p.automne : q.kind === "petale" ? p.printemps : p.ete);
     this.parts = this.parts.filter((q) => q.y < MH + 20 && q.x > -40 && q.x < MW + 40 && (w(q) > 0.02 || this.rng.next() > dt * 2.5));
   }
 
@@ -50,12 +53,12 @@ export class Meteo {
       kind,
       x: g.next() * (MW + 200) - 100,
       y: -10 - g.next() * 40,
-      vx: neige ? 6 + g.next() * 10 : 18 + g.next() * 22,
-      vy: neige ? 24 + g.next() * 26 : 26 + g.next() * 20,
+      vx: neige ? 6 + g.next() * 10 : kind === "aigrette" ? 14 + g.next() * 12 : 18 + g.next() * 22,
+      vy: neige ? 24 + g.next() * 26 : kind === "aigrette" ? 7 + g.next() * 8 : 26 + g.next() * 20,
       rot: g.next() * 6.28,
       spin: (g.next() - 0.5) * 5,
-      size: neige ? 0.8 + g.next() * 1.4 : 2 + g.next() * 1.6,
-      color: kind === "feuille" ? FEUILLES[g.int(0, FEUILLES.length - 1)] : kind === "petale" ? PETALES[g.int(0, PETALES.length - 1)] : "#ffffff",
+      size: neige ? 0.8 + g.next() * 1.4 : kind === "aigrette" ? 1.3 + g.next() * 0.9 : 2 + g.next() * 1.6,
+      color: kind === "feuille" ? FEUILLES[g.int(0, FEUILLES.length - 1)] : kind === "verte" ? VERTES[g.int(0, VERTES.length - 1)] : kind === "petale" ? PETALES[g.int(0, PETALES.length - 1)] : "#ffffff",
       phase: g.next() * 6,
     };
   }
@@ -97,6 +100,23 @@ export class Meteo {
 
   draw(g: CanvasRenderingContext2D): void {
     for (const q of this.parts) {
+      if (q.kind === "aigrette") {
+        // aigrette de pissenlit : un point clair et ses fines soies
+        g.strokeStyle = "rgba(255,252,236,0.55)";
+        g.lineWidth = 0.25;
+        g.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = q.rot + (k * Math.PI) / 3;
+          g.moveTo(q.x, q.y);
+          g.lineTo(q.x + Math.cos(a) * q.size * 2.2, q.y + Math.sin(a) * q.size * 2.2);
+        }
+        g.stroke();
+        g.fillStyle = "rgba(255,250,230,0.9)";
+        g.beginPath();
+        g.arc(q.x, q.y, q.size * 0.6, 0, Math.PI * 2);
+        g.fill();
+        continue;
+      }
       if (q.kind === "neige") {
         g.fillStyle = "rgba(255,255,255,0.85)";
         g.beginPath();
@@ -111,7 +131,7 @@ export class Meteo {
       g.fillStyle = q.color;
       g.beginPath();
       const s = q.size;
-      if (q.kind === "feuille") {
+      if (q.kind === "feuille" || q.kind === "verte") {
         // feuille pointue aux deux bouts, avec sa nervure et sa queue (pas une bille)
         g.moveTo(-s * 1.2, 0);
         g.quadraticCurveTo(0, -s * 0.9, s * 1.2, 0);

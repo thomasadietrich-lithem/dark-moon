@@ -512,8 +512,8 @@ ${t("Sons et musiques : bientôt.")}</div>${retourBas}</div>`;
       const r = this.actions.resume();
       return `<div class="pz panel"><h2 class="titreor">${t("PAUSE")}</h2><div class="date">${esc(r.date)}</div>
 ${mis(I.lune, "Reprendre", "", "reprendre", "prim", false)}
-${mis(I.roue, "Paramètres", "", "prm")}
 ${mis(I.refaire, "Recommencer", "", "recommencer", "", false)}
+${mis(I.roue, "Paramètres", "", "prm")}
 ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
     }
     if (e === "prm" || e === "conf") {

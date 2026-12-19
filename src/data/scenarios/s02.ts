@@ -3,14 +3,14 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 14,
+ "revision": 15,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
   "or": 40,
-  "bois": 15,
+  "bois": 20,
   "nourriture": 25,
-  "note": "Bois : 15 (Thomas, 2026-12-18 23 h 36 : « on commence avec 5 bois de plus », après 10 à 23 h 26). Or et nourriture provisoires (fil d'équilibrage). Nourriture 25 au lieu de 20 (Thomas, 23 h 39 : « un peu plus de nourriture au début »)."
+  "note": "Bois 20 (Thomas, 2026-12-19 9 h 54 : « un tout petit peu de bois en plus »). Nourriture 25, or 40."
  },
  "titre": "Le premier hiver",
  "recit": "Le duc vous confie une seconde vallée, plus au sud, et un hiver pour la tenir. Le grenier y est vide depuis la fête des moissons. Gautier a déjà fait creuser trois tombes, par prudence.",
@@ -23,9 +23,9 @@ export const S02: Scenario = {
  ],
  "saisons": {
   "mode": "normal",
-  "debut": "mi-juillet",
-  "debut_jour": 196,
-  "note": "Avancé de mi-septembre à mi-juillet (Thomas, 2026-12-18 23 h 26 : trop tard pour faire un stock de nourriture avant l'hiver). Mois 1 = mi-juillet ; l'hiver tombe au mois 6 (mi-décembre)."
+  "debut": "début avril",
+  "debut_jour": 90,
+  "note": "Début avril (Thomas, 2026-12-19 9 h 54 : « dès le mois d'avril ou de mars »). Mois 1 = avril ; l'hiver tombe au mois 9 (décembre)."
  },
  "themes": [
   "clim",
@@ -86,7 +86,7 @@ export const S02: Scenario = {
   },
   {
    "id": "solstice",
-   "mois": 6
+   "mois": 9
   },
   {
    "id": "briquetier",

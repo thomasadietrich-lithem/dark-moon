@@ -23,11 +23,19 @@ export class Paysage {
     const maj = () => this.maj();
     window.addEventListener("resize", maj);
     window.addEventListener("orientationchange", maj);
+    // C193 (Thomas, 2026-12-19 : « il devrait simplement s'afficher à l'horizontale, quelle que soit l'orientation ») :
+    // le verrouillage en paysage n'est permis qu'en plein écran ; au premier toucher sur téléphone ou tablette, on passe en
+    // plein écran puis on verrouille. Là où le système refuse (iPhone dans Safari), le voile reste le dernier recours.
     const verrou = () => {
+      if (!matchMedia("(pointer: coarse)").matches) return;
       const o = (screen as unknown as { orientation?: { lock?: (o: string) => Promise<void> } }).orientation;
-      o?.lock?.("landscape").catch(() => undefined);
+      const lock = () => o?.lock?.("landscape").then(() => this.maj()).catch(() => undefined);
+      const el = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
+      if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen({ navigationUI: "hide" }).then(lock, lock);
+      else lock();
     };
-    window.addEventListener("pointerdown", verrou, { once: true });
+    window.addEventListener("pointerdown", verrou);
+    this.voile.addEventListener("pointerdown", verrou);
     this.maj();
   }
 
@@ -39,7 +47,7 @@ export class Paysage {
     const tactile = matchMedia("(pointer: coarse)").matches;
     this.portrait = window.innerHeight > window.innerWidth;
     this.voile.querySelector("p")!.textContent = tactile
-      ? tr("Tournez votre appareil : le jeu se joue en paysage.")
+      ? tr("Touchez l'écran pour jouer en paysage.")
       : tr("Élargissez la fenêtre : le jeu se joue en paysage.");
     this.voile.classList.toggle("on", this.portrait);
   }
