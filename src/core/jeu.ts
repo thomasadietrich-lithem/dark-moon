@@ -54,6 +54,9 @@ export class Jeu {
   joursHiver = 0;
   /** une famine a eu lieu cet hiver (objectif « Passer l'hiver sans famine » raté jusqu'à l'hiver suivant) */
   hiverRate = false;
+  /** C234 : derniers morts de froid et jusqu'à quel jour l'alerte bleue les montre sur la citadelle */
+  froidMorts = 0;
+  froidJusqua = -1;
   /** Hasard propre à la partie (trouvailles d'exploration, départ variable) : état du générateur à graine, sauvegardé. */
   rngEtat = 20261218;
   /** Cases possédées hors citadelle, et celles qui portent un bâtiment : données par la carte avant chaque `avance`. */
@@ -334,6 +337,8 @@ export class Jeu {
       bilan.morts += froid;
       bilan.froid = froid;
     }
+    // C234 (Thomas, 2026-12-19 10 h 53) : la mort des villageois (faim ou froid) fait monter le Clergé, +1 par mort
+    if (bilan.morts > 0) this.influence.clerge = Math.min(100, this.influence.clerge + bilan.morts);
     // impôts : l'Aristocratie et la Peur montent avec le cran
     const im = IMPOTS[this.impot];
     this.influence.aristocrates = Math.min(100, this.influence.aristocrates + im.aristocrates);

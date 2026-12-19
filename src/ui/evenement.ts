@@ -51,11 +51,11 @@ const CSS = `
 .evt .sur{font-family:'IM Fell English SC',Georgia,serif;color:#7a5d3c;font-size:14px;letter-spacing:.06em}
 .evt h1{font-weight:normal;font-size:36px;margin:2px 0 6px;color:#2a1f16;font-style:italic;line-height:1.1}
 .evt p{font-size:19px;line-height:1.5;color:#33271c;margin:6px 0 0}
-.evt .grd{display:grid;grid-template-columns:minmax(0,1fr) 24px 112px 24px 58px 58px 58px 24px 62px;align-items:center}
+.evt .grd{display:grid;grid-template-columns:minmax(0,1fr) 12px 84px 12px 74px 12px 42px 42px 42px 12px 48px;align-items:center}
 .evt .grd>.nm{line-height:1.25}
 .evt .leg{font-family:'IM Fell English SC',Georgia,serif;font-size:14px;color:#8a6c48;padding:0 20px 0 24px;margin:14px 0 2px}
 .evt .leg .k,.evt .leg .f,.evt .leg .p{text-align:center;border-bottom:1px solid rgba(120,90,60,.45);line-height:1;padding-bottom:1px}
-.evt .leg .k{grid-column:3}.evt .leg .f{grid-column:5/8;margin:0 6px}.evt .leg .p{grid-column:9}
+.evt .leg .k{grid-column:3}.evt .leg .k.g{grid-column:5;color:#3f7a2e}.evt .leg .f{grid-column:7/10;margin:0 6px}.evt .leg .p{grid-column:11}
 .evt .bil{box-sizing:border-box;width:100%;min-height:58px;padding:12px 20px;margin:0 0 10px;background:#f6eedb;box-shadow:0 2px 3px rgba(70,50,30,.35);border:0;border-left:4px solid #8a6c48;font:inherit;font-size:20px;color:#2a1f16;text-align:left;cursor:pointer;transition:background .15s,box-shadow .15s}
 .evt .bil.reac{display:block;text-align:center}
 .evt .bil:nth-child(odd){transform:rotate(-.35deg)}.evt .bil:nth-child(even){transform:rotate(.3deg)}
@@ -207,7 +207,8 @@ export class FenetreEvenement {
     poserTexte(p, tr(e.tx));
     const leg = document.createElement("div");
     leg.className = "leg grd";
-    leg.innerHTML = `<span class="k">${tr("Coût")}</span><span></span><span class="f">${tr("Factions")}</span><span></span><span class="p">${tr("Peur")}</span>`;
+    // C220 (Thomas, 2026-12-19 11 h 22) : ce qu'on paie et ce qu'on reçoit dans deux colonnes séparées
+    leg.innerHTML = `<span class="k">${tr("Coût")}</span><span></span><span class="k g">${tr("Gain")}</span><span></span><span class="f">${tr("Factions")}</span><span></span><span class="p">${tr("Peur")}</span>`;
     const lst = document.createElement("div");
     lst.className = "lst";
     // réaction (ty « R ») : pas de décision, juste un bouton ; ni coût, ni factions, ni Peur, un seul toucher
@@ -241,22 +242,24 @@ export class FenetreEvenement {
         sp.append(icone(stock), `${cout[k]}`);
         c.appendChild(sp);
       }
-      // gains de l'option (s02 rév. 22, Thomas 2026-12-19 10 h 52) : « +10 » en vert avec le picto, après le coût
+      // gains de l'option (s02 rév. 22) : colonne à part (C220), « +10 » en vert avec le picto
+      const gn = document.createElement("span");
+      gn.className = "c gn";
       const gains = ((o as unknown[])[3] as { gain?: Record<string, unknown> } | undefined)?.gain ?? {};
       for (const [k, v] of Object.entries(gains)) {
         if (typeof v !== "number" || v <= 0) continue;
         const stock = STOCK_DE[k] ?? k;
-        if (!cles.length && !c.querySelector(".gain")) c.innerHTML = "";
         const sp = document.createElement("span");
         sp.className = "cc gain";
         sp.append(icone(stock), `+${v}`);
-        c.appendChild(sp);
+        gn.appendChild(sp);
       }
+      if (!gn.childElementCount) gn.innerHTML = `<span class="fr">—</span>`;
       if (reac) {
         b.classList.add("reac");
         b.append(n);
       } else {
-        b.append(n, sep(), c, sep());
+        b.append(n, sep(), c, sep(), gn, sep());
         for (const k of ["a", "m", "c"] as const) b.insertAdjacentHTML("beforeend", fx(k, eff));
         b.appendChild(sep());
         b.insertAdjacentHTML("beforeend", fx("p", eff));

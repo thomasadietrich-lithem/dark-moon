@@ -54,6 +54,9 @@ if (process.argv.includes("--tests")) {
         ...Object.fromEntries(["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer", "population", "or", "friche"].map((k) => [k, { 64: uri(`art/export/pictos_verre/${k}_64.webp`, "image/webp"), 128: uri(`art/export/pictos_verre/${k}_128.webp`, "image/webp") }])),
         loupe: { 64: uri("art/export/outils/loupe_64.webp", "image/webp"), 128: uri("art/export/outils/loupe_128.webp", "image/webp") },
         longuevue: { 64: uri("art/export/outils/longuevue_verre_64.webp", "image/webp"), 128: uri("art/export/outils/longuevue_verre_128.webp", "image/webp") },
+        // case revendiquée R2 et pile de caisses K4 (Thomas, 2026-12-19 12 h 01, fil PICTOS)
+        revendiquee: { 64: uri("art/export/outils/revendiquee_verre_64.webp", "image/webp"), 128: uri("art/export/outils/revendiquee_verre_128.webp", "image/webp") },
+        caisses3: { 64: uri("art/export/outils/caisses3_64.webp", "image/webp"), 128: uri("art/export/outils/caisses3_128.webp", "image/webp") },
       }),
       // pictos de l'onglet Militaire de l'arbre (fil assets, validés par Thomas le 2026-12-16)
       __PICTOS_TECHNOS__: JSON.stringify(Object.fromEntries(["milice", "soldats", "chevaliers", "armes1", "armes2", "armes3", "torches", "braseros", "palissade", "remparts", ...["age1", "age2", "age3", "age4", "age5", "moulin", "champs", "elevage", "peche", "bucheron", "argiliere", "taille", "mine"].map((k) => `t_${k}`)].map((k) => [k, { 64: uri(`art/export/technos/${k}_64.webp`, "image/webp"), 128: uri(`art/export/technos/${k}_128.webp`, "image/webp") }]))),
@@ -64,6 +67,9 @@ if (process.argv.includes("--tests")) {
         // loupe O7 et longue-vue LV1 validées par Thomas le 2026-12-18 à 22 h 12 (fil PICTOS)
         loupe: { 64: uri("art/export/outils/loupe_64.webp", "image/webp"), 128: uri("art/export/outils/loupe_128.webp", "image/webp") },
         longuevue: { 64: uri("art/export/outils/longuevue_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/longuevue_couleur_128.webp", "image/webp") },
+        // case revendiquée R2 et pile de caisses K4 (Thomas, 2026-12-19 12 h 01, fil PICTOS)
+        revendiquee: { 64: uri("art/export/outils/revendiquee_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/revendiquee_couleur_128.webp", "image/webp") },
+        caisses3: { 64: uri("art/export/outils/caisses3_64.webp", "image/webp"), 128: uri("art/export/outils/caisses3_128.webp", "image/webp") },
       }),
       __PICTOS_CONTOUR__: JSON.stringify(Object.fromEntries(["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer"].map((k) => [k, { 64: uri(`art/export/pictos/${k}_64.webp`, "image/webp"), 128: uri(`art/export/pictos/${k}_128.webp`, "image/webp") }]))),
     },

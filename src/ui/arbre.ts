@@ -115,7 +115,10 @@ export class ArbreTechno {
       .arb .fi h3{margin:0;font-weight:normal;font-size:16px}
       .arb .fi p{margin:0;opacity:.9}
       .arb .fi small{opacity:.65}
-      .arb .fi .pz{font-size:14px;gap:10px}`;
+      .arb .fi .pz{font-size:14px;gap:10px}
+      .arb .fi .tt{width:100%;margin:2px 0 -2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+      .arb .fi hr{width:80%;border:0;border-top:1px solid rgba(255,214,120,.35);margin:4px 0}
+      .arb .pz span.cr svg{display:block}`;
     document.head.appendChild(css);
     this.root.className = "arb";
     const hd = document.createElement("div");
@@ -245,7 +248,21 @@ export class ArbreTechno {
     return t.ligne !== "age" || (this.lien.cases?.() ?? 999) >= (CASES_AGE[t.age] ?? 0);
   }
 
-  private prixEl(p: Prix, taille: number): HTMLDivElement {
+  /** C232 : picto « case revendiquée » R2 (parcelle bornée, fanion or ; fil PICTOS, 2026-12-19). */
+  private caseEl(n: number, taille: number): HTMLSpanElement {
+    const s = document.createElement("span");
+    s.className = "cr";
+    const a = this.lien.cases?.() ?? 0;
+    if (a < n) s.classList.add("non");
+    s.title = tr("Cases revendiquées");
+    s.appendChild(icone("revendiquee", taille, "couleur"));
+    const b = document.createElement("b");
+    b.textContent = String(n);
+    s.appendChild(b);
+    return s;
+  }
+
+  private prixEl(p: Prix, taille: number, cases = 0): HTMLDivElement {
     const d = document.createElement("div");
     d.className = "pz";
     const st = this.lien.stocks();
@@ -261,6 +278,7 @@ export class ArbreTechno {
       s.append(icone(PICTO_STOCK[k], taille, "couleur"), b);
       d.appendChild(s);
     }
+    if (cases > 0) d.appendChild(this.caseEl(cases, taille + 2));
     return d;
   }
 
@@ -338,7 +356,7 @@ export class ArbreTechno {
     rm.className = "rm";
     rm.textContent = ROMAIN[t.niveau];
     rd.appendChild(rm);
-    b.append(rd, this.prixEl(t.prix, 14));
+    b.append(rd, this.prixEl(t.prix, 14, t.ligne === "age" ? CASES_AGE[t.age] ?? 0 : 0));
     // ce qu'un âge ouvre n'est plus sous le bouton (frise trop chargée) mais dans la fiche à droite (Thomas, 2026-12-17 20 h 33)
     b.onclick = () => {
       this.choisi = this.choisi === t ? null : t;
@@ -369,9 +387,28 @@ export class ArbreTechno {
     else if (e === "dis") st.textContent = tr("Disponible");
     else if (this.bloquee(t)) st.textContent = `🔒 ${tr("Pas dans cette mission.")}`;
     else if (!t.requis.every((r) => this.acquis.has(r))) st.textContent = `${tr("Demande")} : ${t.requis.map((r) => nomT(TECHNOS.find((x) => x.id === r)!)).join(", ")}`;
-    else if (!this.assezDeCases(t)) st.textContent = `${tr("Demande")} : ${tr("{n} cases à vous").replace("{n}", String(CASES_AGE[t.age]))} (${this.lien.cases?.() ?? 0} / ${CASES_AGE[t.age]})`;
+    else if (!this.assezDeCases(t)) st.textContent = `${tr("Demande")} : ${tr("{n} cases revendiquées").replace("{n}", String(CASES_AGE[t.age]))} (${this.lien.cases?.() ?? 0} / ${CASES_AGE[t.age]})`;
     else st.textContent = `${tr("Demande")} : ${tr(AGE_NOM[t.ligne === "age" ? t.age - 1 : t.age])}`;
-    f.append(icone(t.picto, 80, "couleur"), h, p);
+    f.append(icone(t.picto, 80, "couleur"), h);
+    // C232 (Thomas, 2026-12-19) : la fiche rappelle le coût (ressources + cases revendiquées), puis un trait,
+    // puis ce que la recherche apporte
+    const nCases = t.ligne === "age" ? CASES_AGE[t.age] ?? 0 : 0;
+    if (e !== "acq") {
+      const tc = document.createElement("div");
+      tc.className = "tt";
+      tc.textContent = tr("Coût");
+      f.append(tc, this.prixEl(t.prix, 22, nCases));
+      if (e !== "dis" || this.enCours?.id === t.id) {
+        const du = document.createElement("small");
+        du.textContent = tr("Durée : {n} jours").replace("{n}", String(dureeRecherche(t)));
+        if (this.enCours?.id !== t.id) f.appendChild(du);
+      }
+    }
+    if (e !== "acq") f.appendChild(document.createElement("hr"));
+    const ta = document.createElement("div");
+    ta.className = "tt";
+    ta.textContent = tr("Apporte");
+    f.append(ta, p);
     if (t.ligne === "age" && DEBLOQUE_AGE[t.age]?.length) {
       const d = document.createElement("div");
       d.className = "debf";
@@ -392,7 +429,6 @@ export class ArbreTechno {
       s.textContent = `${tr("Recherche en cours")} · ${Math.round(pr * 100)} % · ${tr("encore {n} jours").replace("{n}", String(Math.ceil(this.enCours.fin - this.horloge.jour)))}`;
       f.appendChild(s);
     } else if (e === "dis") {
-      f.appendChild(this.prixEl(t.prix, 22));
       const duree = document.createElement("small");
       duree.textContent = tr("Durée : {n} jours").replace("{n}", String(dureeRecherche(t)));
       f.appendChild(duree);

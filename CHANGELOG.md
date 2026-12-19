@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.155 (2026-12-19)
+- C220 + C236 : fenêtre d'événement avec une colonne Gain à côté du Coût, colonnes plus étroites pour laisser de la place au texte.
+- C231 : quand l'influence gigote, plus de grand cadre qui tourne : les 3 fioles prennent un halo or et sautillent.
+- C232 : arbre techno, la fiche rappelle le coût (avec les cases revendiquées et leur picto), un trait, puis « Apporte » ; le picto des cases revendiquées est aussi sur les pastilles.
+- C234 : morts de froid = alerte bleue sur la citadelle ; chaque mort (faim ou froid) fait monter le Clergé de 1.
+- C235 : caisses de prospection en pile de 3 avec une flaque dorée et un liseré clair ; notification avec un viseur qui centre la carte sur la caisse.
+
 ## 0.0.154 — 2026-12-19
 
 - Chantiers plus courts (Thomas, 10 h 59) : niveau II en 12 jours au lieu de 20, III en 20 au lieu de 30, IV en 30 au lieu de 45, V en 40 au lieu de 60. Le niveau I reste à 10 jours.

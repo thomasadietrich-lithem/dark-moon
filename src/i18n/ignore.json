@@ -420,5 +420,8 @@
   "début juin",
   "Début juin (Thomas, 2026-12-19 11 h 38 : « 2 mois plus tard », après un début en avril). Mois 1 = juin ; l'hiver tombe au mois 7 (décembre).",
   "Thomas, 2026-12-19 11 h 38 : commencer 2 mois plus tard, début juin (jour 150). Le solstice d'hiver (décembre) passe au mois 7.",
-  "Thomas, 2026-12-19 11 h 40 : « pousser l'Âge II avant l'hiver » ; age2 passe avant hiver_sans_famine."
+  "Thomas, 2026-12-19 11 h 40 : « pousser l'Âge II avant l'hiver » ; age2 passe avant hiver_sans_famine.",
+  "<svg width=\"{0}\" height=\"{1}\" viewBox=\"0 0 24 24\"><path d=\"M3 17l9-4.5 9 4.5-9 4.5z\" fill=\"#7a8f4a\" stroke=\"#e8dcb4\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M12 17V4\" stroke=\"#e8dcb4\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M12.6 4.4l7 2.4-7 2.6z\" fill=\"#ffd678\" stroke=\"#b8862e\" stroke-width=\".8\" stroke-linejoin=\"round\"/></svg>",
+  "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"><circle cx=\"8\" cy=\"8\" r=\"4.5\"/><circle cx=\"8\" cy=\"8\" r=\"1\" fill=\"currentColor\"/><path d=\"M8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15\"/></svg>",
+  "drop-shadow(0 0 {0}px rgba(255,236,190,.95)) drop-shadow(0 0 {1}px rgba(255,236,190,.9))"
 ]

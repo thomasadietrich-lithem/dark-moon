@@ -563,6 +563,14 @@ function poserCaisses(): void {
       if (map.regionAt(x, y) === f.id) { c.x = x; c.y = y; }
     }
     if (!Number.isFinite(c.x)) { c.x = cit.x + map.largeurCase() * 0.3; c.y = cit.y; }
+    // C235 (Thomas, 2026-12-19 10 h 55) : une notification annonce la trouvaille, avec un viseur qui y mène
+    const cx = c.x, cy = c.y;
+    astuces.ajouterNotions([{
+      titre: "Prospection",
+      texte: tr("Les prospecteurs ont trouvé : {r}. Touchez la caisse sur la carte pour la ramasser.").replace("{r}", tr(NOM_STOCK[c.stock as Stock]).toLowerCase()),
+      cibles: [],
+      viser: () => cam.focus(cx, cy, Math.max(cam.zoom, 2.2)),
+    }]);
   }
 }
 
@@ -570,7 +578,7 @@ function jeuTap(mx: number, my: number): void {
   // C219 : toucher une caisse de prospection la ramasse ; le gain monte au-dessus d'elle
   for (let i = 0; i < jeu.caisses.length; i++) {
     const c = jeu.caisses[i];
-    if (Number.isFinite(c.x) && Math.hypot(mx - c.x, my - c.y) < Math.max(16 / cam.k, map.largeurCase() * 0.12)) {
+    if (Number.isFinite(c.x) && Math.hypot(mx - c.x, my - c.y) < Math.max(18 / cam.k, map.largeurCase() * 0.18)) {
       const r = jeu.ramasser(i);
       if (r) {
         map.gains.push({ picto: PICTO_STOCK[r.stock], quantite: r.gain, t0: performance.now() / 1000, x: c.x, y: c.y });
@@ -987,10 +995,13 @@ function draw(): void {
     if (alerte && map.citadelle >= 0) {
       // alerte secondaire en bleu ; à côté du losange rouge de l'événement critique quand les deux sont là (Thomas, 2026-12-17)
       const [ax, ay] = map.centreEcran(map.citadelle, cam);
+      // C234 : des morts de froid ce mois-ci = la même alerte bleue, tant qu'il reste des gens dehors (30 jours au plus)
+      const froidAlerte = horloge.jour < jeu.froidJusqua && jeu.stocks.population > jeu.logement();
+      const froidN = froidAlerte ? jeu.froidMorts : 0;
       if (jeu.alerteEvt) {
         const [lx, ly] = posAlerte();
-        alerte.maj(jeu.famine(), lx - 52, ly + 14, !menu?.ouvert, jeu.stocks.nourriture, jeu.consommation().nourriture);
-      } else alerte.maj(jeu.famine(), ax, ay - 34 * Math.min(2, cam.zoom), !menu?.ouvert, jeu.stocks.nourriture, jeu.consommation().nourriture);
+        alerte.maj(jeu.famine() || froidAlerte, lx - 52, ly + 14, !menu?.ouvert, jeu.stocks.nourriture, jeu.consommation().nourriture, jeu.famine() ? 0 : froidN);
+      } else alerte.maj(jeu.famine() || froidAlerte, ax, ay - 34 * Math.min(2, cam.zoom), !menu?.ouvert, jeu.stocks.nourriture, jeu.consommation().nourriture, jeu.famine() ? 0 : froidN);
     }
     // annexion : retour à la mécanique précédente (Thomas, 2026-12-16) ; la frontière change d'un coup à la fin
     if (ressources) {
@@ -1110,6 +1121,7 @@ function draw(): void {
       // morts de faim : animation sur la population
       for (const b of jeu.bilans.splice(0)) {
         ressources.morts(b.morts);
+        if (b.froid) { jeu.froidMorts = b.froid; jeu.froidJusqua = horloge.jour + 30; }
         if (b.froid) journal.ajouter("alerte", tr("Morts de froid"), tr("{n} habitants qui dormaient dehors sont morts de froid. Bâtissez des Maisons.").replace("{n}", String(b.froid)));
       }
     }
@@ -1674,7 +1686,7 @@ function majAlerte(): void {
 function posAlerte(): [number, number] {
   const [x, y] = map.centreEcran(map.citadelle, cam);
   // décalé à droite quand l'alerte de famine (bleue) est à côté
-  return [x + (jeu.famine() ? 22 : 0), y - 58 * Math.min(1.6, Math.max(0.8, cam.zoom))];
+  return [x + (jeu.famine() || (horloge.jour < jeu.froidJusqua && jeu.stocks.population > jeu.logement()) ? 22 : 0), y - 58 * Math.min(1.6, Math.max(0.8, cam.zoom))];
 }
 
 /** Le losange : fond sombre, losange rouge, « ! » crème, et le temps restant en trait rouge vif sur la bordure. */

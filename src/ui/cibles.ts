@@ -54,7 +54,17 @@ function style(): void {
       88%{rotate:4deg;box-shadow:0 0 0 2px rgba(255,214,120,.7)}
       94%{rotate:-2deg;box-shadow:0 0 0 1px rgba(255,214,120,.4)}
     }
-    @media (prefers-reduced-motion: reduce){.gigote{animation:none}}`;
+    /* C231 (Thomas, 2026-12-19) : le bloc des factions ne tourne plus avec un grand cadre ; ses trois fioles
+       prennent un liseré or fin et sautillent l'une après l'autre */
+    .fac.gigote{animation:none;box-shadow:none}
+    /* bloc grisé (mission 2) : le gris reste, un halo or posé APRÈS le gris (drop-shadow) dessine les fioles */
+    .fac.dv-grise.gigote{filter:grayscale(1) brightness(.8) drop-shadow(0 0 2px rgba(255,214,120,.95)) drop-shadow(0 0 5px rgba(255,214,120,.5))!important;opacity:.95!important}
+    .fac.gigote .col,.fac.gigote .col.gele{animation:sautFiole ${PERIODE}s ease-in-out infinite!important;opacity:1!important;filter:none!important}
+    .fac.gigote .col:nth-child(2){animation-delay:.12s}
+    .fac.gigote .col:nth-child(3){animation-delay:.24s}
+    .fac.gigote .col .bar{border-color:rgba(255,214,120,.95)!important;box-shadow:0 0 6px 1px rgba(255,214,120,.55),0 1px 4px rgba(0,0,0,.6)}
+    @keyframes sautFiole{0%,72%,100%{translate:0 0}77%{translate:0 -5px}82%{translate:0 0}86%{translate:0 -2px}90%{translate:0 0}}
+    @media (prefers-reduced-motion: reduce){.gigote,.fac.gigote .col{animation:none}}`;
   document.head.appendChild(s);
 }
 

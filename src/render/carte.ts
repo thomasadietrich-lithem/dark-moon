@@ -1703,26 +1703,33 @@ export class AnimatedMap {
       }
       g.restore();
     }
-    // C219 : caisses de prospection, qui se balancent et luisent jusqu'à ce qu'on les touche
+    // C219 : caisses de prospection ; K4 (Thomas, 2026-12-19 12 h 01, fil PICTOS) : pile de 3 caisses, flaque de lumière
+    // dorée au sol et liseré clair autour de la silhouette, pour bien les voir sur la carte
     for (const C of this.caisses) {
       if (!Number.isFinite(C.x)) continue;
-      const T = Math.max(12 * px, this.largeurCase() * 0.075);
-      const b = Math.sin(t * 3 + C.x) * 2 * px;
+      const W = Math.max(30 * px, this.largeurCase() * 0.29);
+      const T = W / 2.7;
+      const b = Math.sin(t * 3 + C.x) * 1.5 * px;
+      const sol = C.y + W * 0.36;
       g.save();
-      const lu = g.createRadialGradient(C.x, C.y + b, 0, C.x, C.y + b, T * 1.9);
-      lu.addColorStop(0, `rgba(255,214,120,${0.35 + 0.15 * Math.sin(t * 4)})`);
-      lu.addColorStop(1, "rgba(255,214,120,0)");
-      g.fillStyle = lu;
+      g.translate(C.x, sol);
+      g.scale(1, 22 / 68);
+      const R = W * 0.77 + 7 * px;
+      const fl = g.createRadialGradient(0, 0, 0, 0, 0, R);
+      const a = 0.8 * (0.85 + 0.15 * Math.sin(t * 3.2));
+      fl.addColorStop(0, `rgba(255,214,120,${a})`);
+      fl.addColorStop(0.6, `rgba(255,214,120,${a * 0.55})`);
+      fl.addColorStop(1, "rgba(255,214,120,0)");
+      g.fillStyle = fl;
       g.beginPath();
-      g.arc(C.x, C.y + b, T * 1.9, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = "rgba(10,8,16,.35)";
-      g.beginPath();
-      g.ellipse(C.x, C.y + T * 0.9, T * 0.85, T * 0.3, 0, 0, Math.PI * 2);
+      g.arc(0, 0, R, 0, Math.PI * 2);
       g.fill();
       g.restore();
-      picto(g, "caisse", C.x, C.y + b, T, 1, "couleur");
-      picto(g, C.stock, C.x + T * 0.75, C.y + b - T * 0.75, T * 0.5, 1, "couleur");
+      g.save();
+      g.filter = `drop-shadow(0 0 ${1.2 * px}px rgba(255,236,190,.95)) drop-shadow(0 0 ${0.8 * px}px rgba(255,236,190,.9))`;
+      picto(g, "caisses3", C.x, C.y + b, T, 1, "couleur");
+      g.restore();
+      picto(g, C.stock, C.x + W * 0.42, C.y + b - W * 0.4, T * 0.42, 1, "couleur");
     }
     this.gains = this.gains.filter((G) => t - G.t0 < 2.6);
     for (const G of this.gains) {

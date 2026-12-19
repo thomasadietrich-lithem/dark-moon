@@ -41,8 +41,10 @@ export class AlerteFamine {
    * Deux états (Thomas, 2026-12-18 : « meurent de faim alors qu'il reste 10 de nourriture ») :
    * disette = les vivres ne suffiront pas le mois prochain ; famine = il n'y a plus rien, on meurt de faim.
    */
-  private texte(stock = 0, besoin = 0): void {
-    const html = stock > 0
+  private texte(stock = 0, besoin = 0, froid = 0): void {
+    const html = froid > 0
+      ? `<i>!</i><span><b>${tr("Morts de froid")}</b>${tr("{n} habitants sont morts dehors ce mois-ci : bâtissez des Maisons.").replace("{n}", String(froid))}</span>`
+      : stock > 0
       ? `<i>!</i><span><b>${tr("Disette")}</b>${tr("Plus que {s} de nourriture pour {c} mangés par mois : trouvez-en.").replace("{s}", String(Math.floor(stock))).replace("{c}", String(Math.ceil(besoin)))}</span>`
       : `<i>!</i><span><b>${tr("Famine")}</b>${tr("Les habitants meurent de faim, la peur augmente.")}</span>`;
     if (html === this.contenu) return;
@@ -51,7 +53,7 @@ export class AlerteFamine {
   }
 
   /** Montre ou cache l'alerte, posée au-dessus de la citadelle (coordonnées d'écran). */
-  maj(famine: boolean, x: number, y: number, visible: boolean, stock = 0, besoin = 0): void {
+  maj(famine: boolean, x: number, y: number, visible: boolean, stock = 0, besoin = 0, froid = 0): void {
     if (famine && !this.actif) {
       this.ouverte = true;
       this.ouverteDepuis = performance.now();
@@ -61,7 +63,7 @@ export class AlerteFamine {
       this.ouverte = false;
       this.root.classList.add("ferme");
     }
-    if (famine) this.texte(stock, besoin);
+    if (famine) this.texte(stock, besoin, froid);
     this.actif = famine;
     this.root.classList.toggle("on", famine && visible);
     if (famine && visible) {

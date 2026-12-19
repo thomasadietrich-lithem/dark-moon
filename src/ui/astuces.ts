@@ -19,6 +19,9 @@ export interface Astuce {
 
 const DUREE = 14;
 
+/** Astuce de notion ; viser (C235) : un bouton viseur qui centre la carte sur l'endroit concerné. */
+export interface Notion { titre: string; texte: string; cibles: string[]; viser?: () => void }
+
 export class Astuces {
   /** Chaque astuce montrée part aussi dans le fil d'actualité. */
   quandMontre: ((titre: string, texte: string) => void) | null = null;
@@ -40,8 +43,9 @@ export class Astuces {
    * Astuces de notion de la prise en main (« Nouveau : … », Thomas, 2026-12-18) : passent avant les autres, ne
    * s'effacent pas seules, se ferment à la main l'une après l'autre ; les toucher fait gigoter le widget concerné.
    */
-  private notions: { titre: string; texte: string; cibles: string[] }[] = [];
-  private notion: { titre: string; texte: string; cibles: string[] } | null = null;
+  private notions: Notion[] = [];
+  private notion: Notion | null = null;
+  private vise = document.createElement("button");
   quandToucheNotion: ((cibles: string[]) => void) | null = null;
 
   constructor(private liste: Astuce[]) {
@@ -57,6 +61,8 @@ export class Astuces {
       .ast button svg{width:13px;height:13px;margin:0}
       .ast button.rg{right:34px}
       .ast button.su{right:5px}
+      .ast button.vs{right:63px;color:#ffd678;opacity:.95;border-color:rgba(255,214,120,.7)}
+      .ast.avs{padding-right:92px!important}
       .ast button:hover{opacity:1;background:rgba(255,214,120,.14)}
     `;
     document.head.appendChild(css);
@@ -85,7 +91,15 @@ export class Astuces {
       this.fermer(true);
       if (t) this.quandSupprime?.(t.titre, t.texte);
     };
-    this.root.append(corps, x, sup);
+    // C235 (Thomas, 2026-12-19) : viseur, comme le bouton de recentrage, qui mène à l'endroit
+    const v = this.vise;
+    v.className = "vs";
+    v.innerHTML = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="4.5"/><circle cx="8" cy="8" r="1" fill="currentColor"/><path d="M8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15"/></svg>`;
+    v.title = tr("Voir sur la carte");
+    v.setAttribute("aria-label", v.title);
+    v.onclick = (e) => { e.stopPropagation(); this.notion?.viser?.(); };
+    v.style.display = "none";
+    this.root.append(corps, v, x, sup);
     document.body.appendChild(this.root);
     for (const a of liste) this.prochaine.set(a.id, a.premier ?? a.delai);
   }
@@ -103,7 +117,7 @@ export class Astuces {
   }
 
   /** dt : secondes de jeu écoulées (0 en pause) ; bloque : une fenêtre est ouverte. */
-  ajouterNotions(liste: { titre: string; texte: string; cibles: string[] }[]): void {
+  ajouterNotions(liste: Notion[]): void {
     this.notions.push(...liste);
   }
 
@@ -122,6 +136,8 @@ export class Astuces {
     if (!this.notion && this.notions.length && !bloque) {
       if (this.active) this.fermer(false);
       this.notion = this.notions.shift()!;
+      this.vise.style.display = this.notion.viser ? "" : "none";
+      this.root.classList.toggle("avs", !!this.notion.viser);
       this.etiquette.textContent = tr(this.notion.titre);
       poserTexte(this.txt, tr(this.notion.texte));
       this.affiche = { titre: tr(this.notion.titre), texte: tr(this.notion.texte) };
@@ -145,6 +161,8 @@ export class Astuces {
     const a = this.liste.find((x) => this.temps >= (this.prochaine.get(x.id) ?? 0) && x.quand());
     if (!a) return;
     this.active = a.id;
+    this.vise.style.display = "none";
+    this.root.classList.remove("avs");
     this.etiquette.textContent = tr("Astuce");
     poserTexte(this.txt, tr(a.texte));
     this.affiche = { titre: tr("Astuce"), texte: tr(a.texte) };

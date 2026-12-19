@@ -964,4 +964,11 @@ export const EN: Record<string, string> = {
   "Gain": "Gain",
   "Morts de froid": "Frozen to death",
   "{n} habitants qui dormaient dehors sont morts de froid. Bâtissez des Maisons.": "{n} people sleeping outside froze to death. Build Houses.",
+  "Apporte": "Brings",
+  "Cases revendiquées": "Claimed tiles",
+  "{n} cases revendiquées": "{n} claimed tiles",
+  "{n} habitants sont morts dehors ce mois-ci : bâtissez des Maisons.": "{n} villagers died outside this month: build Houses.",
+  "Les prospecteurs ont trouvé : {r}. Touchez la caisse sur la carte pour la ramasser.": "The prospectors found: {r}. Touch the crate on the map to collect it.",
+  "Voir sur la carte": "Show on the map",
+  "Prospection": "Prospecting",
 };
