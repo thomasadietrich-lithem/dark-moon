@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 2,
+ "revision": 3,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -42,8 +42,8 @@ export const S05: Scenario = {
  "saisons": {
   "mode": "normal",
   "debut": "début juin, an 2",
-  "debut_jour": 510,
-  "note": "An 2 : la paix de l'an 1 est finie (bandes aux pleines lunes, main.ts l. 1496), et l'an 2 a deux lunes de sang (SANG_PAR_AN). La seconde est la Lune Noire, objectif final. À vérifier par l'essai : le jour des deux lunes de sang, et qu'aucune pleine lune ne tombe au départ."
+  "debut_jour": 528,
+  "note": "An 2 : la paix de l'an 1 est finie (bandes aux pleines lunes, main.ts l. 1496), et l'an 2 a deux lunes de sang (SANG_PAR_AN). La seconde est la Lune Noire, objectif final. À vérifier par l'essai : le jour des deux lunes de sang, et qu'aucune pleine lune ne tombe au départ. Essai 0.0.212 : au jour 510 la partie s'ouvrait pendant une lune de sang (pleine lune au jour 514). Jour 528 = mi-cycle, entre les pleines lunes 514 et 543,5, toujours en juin."
  },
  "themes": [
   "lune",
