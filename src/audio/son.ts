@@ -11,7 +11,7 @@ export type Effet =
 
 type Ciel = "jour" | "nuit" | "lune";
 
-const BOUCLES = ["amb_vent", "amb_grillons", "amb_lune", "peur_bourdon", "peur_coeur", "peur_foule", "boucle_combat", "boucle_marche"];
+const BOUCLES = ["amb_vent", "amb_grillons", "amb_lune", "peur_bourdon", "peur_coeur", "peur_foule", "boucle_combat", "boucle_combat_2", "boucle_marche"];
 const PONCTUELS = ["ev_oiseau1", "ev_oiseau2", "ev_oiseau_nuit"];
 /**
  * Musique en deux banques (Thomas, 2026-12-19 13 h 18) : calme par défaut, angoissante quand la Peur ou une faction
@@ -189,7 +189,7 @@ export class Son {
    * À chaque image : ciel (jour, nuit, pleine lune ou lune de sang), Peur 0 à 100, combat à l'écran, escouade en marche.
    * `calme` : faux quand le jeu est en pause ou qu'un menu couvre la carte (l'ambiance baisse, la musique continue).
    */
-  maj(o: { nuit: number; pleineLune: boolean; sang: boolean; peur: number; combat: boolean; marche: boolean; actif: boolean; menu?: boolean; influence?: number }): void {
+  maj(o: { nuit: number; pleineLune: boolean; sang: boolean; peur: number; combat: boolean; /** Nombre de combats en cours (2 et plus : boucle_combat_2). */ combats?: number; marche: boolean; actif: boolean; menu?: boolean; influence?: number }): void {
     const ac = this.ac;
     if (!ac) return;
     const t = ac.currentTime;
@@ -230,7 +230,10 @@ export class Son {
     this.boucle("peur_foule", (v < 70 ? 0 : ((v - 70) / 30) * 0.7) * k, 0.6);
     // combat et marche (bus effets)
     if (o.combat !== this.combat) this.combat = o.combat;
-    this.boucle("boucle_combat", o.combat && o.actif ? 0.9 : 0, o.combat ? 0.33 : 0.66, this.sfx);
+    // fil SONS (Thomas, 2026-12-19 14 h 17) : E pour un combat, F pour deux ou plus, fondu croisé d'environ 1 s
+    const deux = (o.combats ?? (o.combat ? 1 : 0)) >= 2;
+    this.boucle("boucle_combat", o.combat && o.actif && !deux ? 0.9 : 0, o.combat ? 0.33 : 0.66, this.sfx);
+    this.boucle("boucle_combat_2", o.combat && o.actif && deux ? 0.9 : 0, o.combat ? 0.33 : 0.66, this.sfx);
     if (o.marche !== this.marche) this.marche = o.marche;
     this.boucle("boucle_marche", o.marche && o.actif ? 0.25 : 0, 0.5, this.sfx);
     // musique par moments

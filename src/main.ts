@@ -870,6 +870,7 @@ function draw(): void {
     // faction à 70 % ou plus : musique angoissante (pas quand l'influence n'est pas encore en jeu)
     influence: factions && !factions.gele ? Math.max(...Object.values(jeu.influence)) : 0,
     combat: phase === "carte" && (map.combatsVisibles?.length ?? 0) > 0,
+    combats: phase === "carte" ? map.combatsVisibles?.length ?? 0 : 0,
     marche: phase === "carte" && jeu.escouades.some((e) => e.vers !== undefined),
     actif: phase === "carte" && !menu?.ouvert && !horloge.enPause,
     menu: phase !== "carte" || !!menu?.ouvert,
