@@ -394,5 +394,6 @@
   "drop-shadow(0 0 {0}px rgba(170,195,255,{1}))",
   "Thomas, 2026-12-19 10 h 47 : à l'objectif 1, le Stockage doit clignoter. Cible « stockage » = la citadelle, puis le bouton Stockage (caisse) de la roue, puis la Réserve de nourriture dans le 2e cercle.",
   ".rad .it[data-picto=\"caisse\"]",
-  ".rad .it[data-picto=\"nourriture\"]"
+  ".rad .it[data-picto=\"nourriture\"]",
+  "cc gain"
 ]

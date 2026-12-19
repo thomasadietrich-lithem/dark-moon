@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.143 — 2026-12-19
+
+- Fil téléphone (3432bd8) : zoom sur PC sans bascule téléphone ; veines plus fines, panneaux unis.
+- s02 rév. 22 : « Payer le grain de dame Ysolde » rapporte 10 nourriture ; « Donner la viande fumée » coûte 5 nourriture.
+- C208 : les tuiles d'événement affichent les gains de l'option (« +10 » en vert avec le picto), après le coût.
+- C209 : la loupe des expéditions de prospection est deux fois plus grande sur la carte.
+
 ## 0.0.142 — 2026-12-19
 
 - C205 (retouche) : à l'ouverture, la lune est totalement invisible (ombre plus grande, filet d'or couvert, halo qui part de zéro).

@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 21,
+ "revision": 22,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -107,12 +107,17 @@ export const S02: Scenario = {
      },
      {
       "a": -1
+     },
+     {
+      "gain": {
+       "nou": 10
+      }
      }
     ],
     [
      "Donner la viande fumée à la garnison",
      {
-      "bois": 3
+      "nou": 5
      },
      {
       "m": -1
@@ -127,7 +132,8 @@ export const S02: Scenario = {
     ]
    ],
    "usure": 0,
-   "gravure": "claude/maquettes_menus/parchemins_s01/g_premierhiver.png"
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_premierhiver.png",
+   "note_options": "Thomas, 2026-12-19 10 h 52 : acheter le grain rapporte de la nourriture (+10) ; donner la viande coûte de la nourriture (5, au lieu de 3 bois)."
   },
   {
    "id": "solstice",

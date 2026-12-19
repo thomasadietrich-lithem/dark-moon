@@ -66,7 +66,7 @@ const CSS = `
 .evt .lv3 .bil{background:#efe3cc}
 .evt .lv0::before{filter:url(#dmEdge0)}.evt .lv1::before{filter:url(#dmEdge1)}.evt .lv2::before{filter:url(#dmEdge2)}.evt .lv3::before{filter:url(#dmEdge3)}
 .evt .c{display:flex;gap:8px;align-items:center;justify-content:center;font-size:17px;flex-wrap:wrap}
-.evt .cc{display:inline-flex;align-items:center;gap:1px}.evt .cc.non{color:#9b2a1e;text-decoration:line-through}
+.evt .cc{display:inline-flex;align-items:center;gap:1px}.evt .cc.non{color:#9b2a1e;text-decoration:line-through}.evt .cc.gain{color:#3f7a2e;font-weight:bold}
 .evt .fr{font-style:italic;color:#2a1f16;font-size:15px}
 .evt .fx{display:inline-flex;align-items:center;justify-content:center;gap:1px}
 .evt .fx svg{width:23px;height:23px}
@@ -239,6 +239,17 @@ export class FenetreEvenement {
         const sp = document.createElement("span");
         sp.className = assez ? "cc" : "cc non";
         sp.append(icone(stock), `${cout[k]}`);
+        c.appendChild(sp);
+      }
+      // gains de l'option (s02 rév. 22, Thomas 2026-12-19 10 h 52) : « +10 » en vert avec le picto, après le coût
+      const gains = ((o as unknown[])[3] as { gain?: Record<string, unknown> } | undefined)?.gain ?? {};
+      for (const [k, v] of Object.entries(gains)) {
+        if (typeof v !== "number" || v <= 0) continue;
+        const stock = STOCK_DE[k] ?? k;
+        if (!cles.length && !c.querySelector(".gain")) c.innerHTML = "";
+        const sp = document.createElement("span");
+        sp.className = "cc gain";
+        sp.append(icone(stock), `+${v}`);
         c.appendChild(sp);
       }
       if (reac) {

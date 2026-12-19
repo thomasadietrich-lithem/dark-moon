@@ -1649,7 +1649,7 @@ export class AnimatedMap {
       const al = Math.min(1, e / 0.18, (1 - e) / 0.18);
       // loupe O7 (Thomas, 2026-12-18 22 h 12) : environ 15 % de la largeur d'une case, la carte grossie ×1,7 sous le
       // verre, la ressource au centre du verre. Verre : centre (0,367 ; 0,359) de l'image, rayon 0,246.
-      const D = this.largeurCase() * 0.15;
+      const D = this.largeurCase() * 0.3; // C209 (Thomas, 2026-12-19 10 h 54) : taille doublée
       const lx = f0.x + Math.sin(t * 1.3 + k) * 6 * px;
       const ly = f0.y - 10 * px + Math.cos(t * 1.1 + k) * 4 * px;
       const vx = lx + (0.367 - 0.5) * D, vy = ly + (0.359 - 0.5) * D, vr = 0.246 * D;
