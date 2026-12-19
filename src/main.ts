@@ -609,6 +609,9 @@ const DUREE_BRASERO = 6;
 function choixBrasero(id: number): Choix | null {
   if (jeu.braseros.includes(id) || id === map.citadelle) return null;
   const acquis = jeu.infini || !arbre || niveauLigne(arbre.acquis, "lumiere") >= 1;
+  // C278 (Thomas, 2026-12-19 17 h 17) : pas de brasero tant qu'on ne peut pas le chercher (missions 1 et 2 :
+  // arbre caché ou onglet militaire fermé) ; il n'apparaît dans la roue qu'une fois cherchable ou acquis
+  if (!acquis && (!dev.actif("arbre") || (arbre?.bloquees?.onglets ?? []).includes("militaire"))) return null;
   return {
     picto: "braseros", style: "couleur", nom: tr("Brasero"), detail: tr("La case se défend mieux."),
     duree: DUREE_BRASERO, prix: PRIX_BRASERO,

@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.203
+- Brasero : n'apparaît plus dans la roue des missions 1 et 2 (arbre caché ou onglet militaire fermé). En mission 3, il y est, avec un cadenas jusqu'à la recherche (C278).
+
 ## 0.0.202
 - Mission 4 rév. 4 : le conseil fait monter une faction de +2 flèches au lieu de +3.
 
