@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 17,
+ "revision": 19,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -71,7 +71,7 @@ export const S02: Scenario = {
    "difficulte": 1
   }
  ],
- "objectif_final": "Réunir 10 briques pour rebâtir le grenier",
+ "objectif_final": "Réunir 5 briques pour rebâtir le grenier",
  "evenements_cles": [
   {
    "id": "premierhiver",
@@ -474,5 +474,15 @@ export const S02: Scenario = {
   }
  },
  "carte_note": "Base posée par Thomas dans l'atelier (scénario m2 cimenté, 2026-12-18) : la citadelle de la mission 2 est sur la région 27, plus au sud que celle de la mission 1 (18). Coordonnées atelier 1600×900 (×0,8 pour la carte 1280).",
- "note_objectifs": "Objectif « Lancer une première recherche » retiré (Thomas, 2026-12-19 10 h 26) : l'objectif 5 est « Atteindre l'Âge II »."
+ "note_objectifs": "Objectif « Lancer une première recherche » retiré (Thomas, 2026-12-19 10 h 26) : l'objectif 5 est « Atteindre l'Âge II ».",
+ "recherches_bloquees": {
+  "onglets": [
+   "militaire"
+  ],
+  "ids": [
+   "age3"
+  ],
+  "note": "Thomas, 2026-12-19 10 h 29 : « bloque les recherches militaires et l'Âge III dans le scénario 2 ». Onglet militaire = troupes, armes, lumiere, remparts. Les cases restent visibles mais fermées (cadenas), on ne peut pas les lancer."
+ },
+ "note_objectif_final": "Thomas, 2026-12-19 10 h 29 : 5 briques au lieu de 10."
 };

@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.136 — 2026-12-19
+
+- C199 : l'objectif « Bâtir une Briqueterie » ne fait plus clignoter les champs vides, seulement les cases d'argile (idem pierre et fer).
+- C200 : un bâtiment ne compte pour un objectif qu'une fois sa construction finie.
+- s02 rév. 18 : recherches militaires et Âge III bloqués dans la mission 2 (cadenas, « Pas dans cette mission. », onglet Militaire grisé).
+- s02 rév. 19 : objectif final = réunir 5 briques.
+
 ## 0.0.135 — 2026-12-19
 
 - s02 rév. 17 : objectif « Lancer une première recherche » retiré ; l'objectif 5 est de passer à l'âge II, l'arbre s'allume au début de cet objectif (Thomas, 10 h 26).

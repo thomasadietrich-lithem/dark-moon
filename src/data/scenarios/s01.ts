@@ -45,6 +45,8 @@ export interface Scenario {
   attaques?: { id: string; quand: string; objectif?: string; delai_jours?: number; famille: string; cranes: number; tuile: number; but?: string; surprise?: boolean; note?: string }[];
   /** Réactions (fil événements, 2026-12-18) : courte fiche sans décision, juste après une option ; effets à la fermeture. */
   reactions?: { id: string; t: string; th: string; tx: string; effets?: Effets; bouton: string; usure?: number; gravure?: string }[];
+  /** Recherches impossibles dans la mission (s02 rév. 18) : onglets entiers et recherches précises, gardées visibles sous cadenas. */
+  recherches_bloquees?: { onglets?: string[]; ids?: string[]; note?: string };
   [cle: string]: unknown;
 }
 

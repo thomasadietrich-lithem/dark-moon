@@ -736,7 +736,6 @@ export const EN: Record<string, string> = {
   "Passer l'hiver sans famine": "Get through the winter without famine",
   "Lancer une première recherche": "Start a first research",
   "Bâtir une Briqueterie": "Build a Brickworks",
-  "Réunir 10 briques pour rebâtir le grenier": "Gather 10 bricks to rebuild the granary",
   "Payer le grain de dame Ysolde": "Pay for Lady Ysolde's grain",
   "Donner la viande fumée à la garnison": "Give the smoked meat to the garrison",
   "La nuit la plus longue": "The longest night",
@@ -936,4 +935,6 @@ export const EN: Record<string, string> = {
   "Compris": "Understood",
   "Touchez l'écran pour jouer en paysage.": "Tap the screen to play in landscape.",
   "Exploration annulée : son coût vous est rendu.": "Exploration cancelled: its cost is refunded.",
+  "Pas dans cette mission.": "Not in this mission.",
+  "Réunir 5 briques pour rebâtir le grenier": "Gather 5 bricks to rebuild the granary",
 };
