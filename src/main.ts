@@ -329,6 +329,29 @@ function choixEscouade(id: number): Choix | null {
   };
 }
 
+/**
+ * C293 (Thomas, 2026-12-19 17 h 59) : dissoudre une escouade. On la ramène d'abord sur la citadelle ; la roue de la
+ * citadelle propose alors « Dissoudre » : les soldats redeviennent habitants et l'entretien s'arrête.
+ */
+function choixDissoudre(id: number): Choix | null {
+  if (!dev.actif("escouade") || jeu.escouades.length === 0) return null;
+  const ici = jeu.escouades.filter((x) => x.tuile === id && x.vers === undefined);
+  const n = PRIX_ESCOUADE.population ?? 0;
+  const base = { picto: "epees", nom: tr("Dissoudre l'escouade"), duree: 0, sansDuree: true, prix: {}, action: tr("Dissoudre"),
+    fleches: [{ picto: "population", haut: true }, { picto: "or", haut: true }, { picto: "nourriture", haut: true }] };
+  if (ici.length === 0) return { ...base, detail: tr("Ramenez d'abord une escouade sur la citadelle."), bloque: tr("Ramenez d'abord une escouade sur la citadelle."), valider: () => undefined };
+  return {
+    ...base,
+    detail: tr("Les soldats rentrent chez eux : +{n} habitants, plus d'entretien.").replace("{n}", String(n)),
+    valider: () => {
+      const e = ici[ici.length - 1];
+      jeu.escouades = jeu.escouades.filter((x) => x !== e);
+      jeu.stocks.population += n;
+      toast(tr("Escouade dissoute : +{n} habitants.").replace("{n}", String(n)));
+    },
+  };
+}
+
 /** Longueur de marche : la part sur un lac compte 2,5 fois, la barque est lente (Thomas, 2026-12-17 20 h 23). */
 function distanceMarche(x0: number, y0: number, x1: number, y1: number): number {
   const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(L / 6));
@@ -341,6 +364,9 @@ function distanceMarche(x0: number, y0: number, x1: number, y1: number): number 
   }
   return L + 1.5 * eau;
 }
+
+/** Dernière place où chaque bande se tenait arrêtée (départ de sa prochaine marche, C296). */
+const reposBandes = new Map<number, [number, number]>();
 
 /** Escouade choisie (on l'a touchée) : la prochaine case touchée devient sa destination. */
 let escouadeChoisie: number | null = null;
@@ -637,7 +663,8 @@ function choixPour(id: number): Choix[] {
       }));
     ch.push({ picto: "longuevue", nom: tr("Éclaireur"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: reperer });
     const e = choixEscouade(id);
-    return e ? [...ch, e] : ch;
+    const dis = choixDissoudre(id);
+    return [...ch, ...(e ? [e] : []), ...(dis ? [dis] : [])];
   }
   const bat = f.ressource ? BATIMENT_RESSOURCE[f.ressource] : undefined;
   const c = bat ? construire(id, bat, jeu.batiments.get(id)?.niveau ?? 0) : null;
@@ -2797,7 +2824,10 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   const positionsBandes = new Map<number, [number, number]>();
   const aDessiner: DispoBande[] = [];
   for (const b of libres) {
-    let [x, y] = place(b, b.tuile);
+    // C296 (Thomas, 2026-12-19 18 h 07 : « les ennemis, c'est pareil ») : une bande qui se met en marche part de
+    // l'endroit où elle se tenait, pas d'une autre place de sa case
+    let [x, y] = b.vers !== undefined ? reposBandes.get(b.id) ?? place(b, b.tuile) : place(b, b.tuile);
+    if (b.vers === undefined) reposBandes.set(b.id, [x, y]);
     let dir: [number, number] | undefined;
     let colonne: DispoBande["colonne"];
     let visible = vu(b.tuile), proche = lisiere(b.tuile);
@@ -3010,6 +3040,7 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
   localStorage.removeItem("dm_suite");
   fenetresEnAttente.length = 0;
   evtOuverts.clear();
+  reposBandes.clear();
   const m = mode ?? jeu.mode ?? "campagne";
   const mis = mission ?? jeu.mission ?? 1;
   jeu = new Jeu();

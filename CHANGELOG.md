@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.222 — 19 décembre 2026
+- Dissoudre une escouade : ramenée sur la citadelle, la roue propose « Dissoudre » (+4 habitants, plus d'entretien) (C293).
+- Les bandes ennemies partent de l'endroit où elles se tenaient, comme les escouades (C296).
+
 ## 0.0.221 — 19 décembre 2026
 - Frise glissante : elle part du mois en cours et montre les 12 mois suivants, lunes de sang de l'année d'après comprises (C303).
 - Mission 4 : la tour de Malbuisson abandonnée, à peu près à la taille de la citadelle, posée sous le chevron (C304).

@@ -1169,4 +1169,9 @@ export const EN: Record<string, string> = {
   "Si la Peur atteint 100, c'est le Chaos : la citadelle prend feu et la partie est perdue. Surveillez la jauge du crâne, en haut de l'écran. Avant la Lune Noire, nourrissez, logez et rassurez vos gens.": "If Fear reaches 100, it is Chaos: the citadel burns and the game is lost. Watch the skull gauge at the top of the screen. Before the Black Moon, feed, house and reassure your people.",
   "Repousser la horde de la lune de sang": "Drive back the blood moon horde",
   "Repousser la horde de la Lune Noire": "Drive back the Black Moon horde",
+  "Dissoudre l'escouade": "Disband squad",
+  "Dissoudre": "Disband",
+  "Ramenez d'abord une escouade sur la citadelle.": "First bring a squad back to the citadel.",
+  "Les soldats rentrent chez eux : +{n} habitants, plus d'entretien.": "The soldiers go home: +{n} inhabitants, no more upkeep.",
+  "Escouade dissoute : +{n} habitants.": "Squad disbanded: +{n} inhabitants.",
 };
