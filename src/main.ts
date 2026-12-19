@@ -211,6 +211,8 @@ function controleActions(): string[] {
   return out;
 }
 const bandesAnnoncees = new Set<number>();
+/** C328 : bandes déjà signalées sur nos terres (on les oublie quand elles en sortent). */
+const bandesSurTerres = new Set<number>();
 let sangEnAttente: { id: string; a: number } | null = null;
 let dernierJour = horloge.jour;
 /** Scénario de la partie en cours : mission de la campagne ou partie libre (prise en main, 2026-12-18). */
@@ -1122,8 +1124,9 @@ function draw(): void {
     influence: factions && !factions.gele ? Math.max(...Object.values(jeu.influence)) : 0,
     // fil SONS (Thomas, 2026-12-19 17 h 50) : banque angoissante le mois qui précède une lune de sang et pendant celle-ci
     menaceSang: phase === "carte" && (map.sang || ((p) => p !== null && estLuneDeSang(p) && p - horloge.jour >= 0 && p - horloge.jour <= 30)(prochaineLuneDeSang(horloge.jour))),
-    combat: phase === "carte" && (map.combatsVisibles?.length ?? 0) > 0,
-    combats: phase === "carte" ? map.combatsVisibles?.length ?? 0 : 0,
+    // fil SONS (2026-12-19 21 h 35) : tout combat sur une case découverte s'entend, pas seulement ceux au bord de la brume
+    combat: phase === "carte" && jeu.bataille.combats.some((c) => !map.hidden.has(c.tuile)),
+    combats: phase === "carte" ? jeu.bataille.combats.filter((c) => !map.hidden.has(c.tuile)).length : 0,
     marche: phase === "carte" && jeu.escouades.some((e) => e.vers !== undefined),
     actif: phase === "carte" && !menu?.ouvert && !horloge.enPause,
     menu: phase !== "carte" || !!menu?.ouvert,
@@ -1826,6 +1829,20 @@ function combats(): void {
       horloge.vitesse = VITESSES[0];
     }
   }
+  // C328 (Thomas, 2026-12-19 21 h 32) : des monstres entrent sur nos terres → alerte (notification avec viseur), temps à ×1,
+  // et la case envahie pulse en rouge tant qu'ils y sont
+  const envahies = new Set<number>();
+  for (const b of B.bandes) {
+    if (map.statuts.get(b.tuile) !== "possede" || b.tuile === undefined) { bandesSurTerres.delete(b.id); continue; }
+    envahies.add(b.tuile);
+    if (bandesSurTerres.has(b.id)) continue;
+    bandesSurTerres.add(b.id);
+    const f = map.fiches[b.tuile];
+    const [vx, vy] = f ? map.terreProche(f.x, f.y + 6, b.tuile) : [0, 0];
+    astuces.ajouterNotions([{ titre: tr("Alerte"), texte: tr("Des monstres entrent sur vos terres. Envoyez une escouade."), cibles: [], viser: () => cam.focus(vx, vy, Math.max(cam.zoom, 2)) }]);
+    horloge.vitesse = VITESSES[0];
+  }
+  map.invasions = [...envahies];
   const morts = B.avance(horloge.jour, jeu.escouades, jeu.rangMilitaire, graphe);
   if (morts.length) {
     jeu.escouades = jeu.escouades.filter((e) => !morts.includes(e.id));

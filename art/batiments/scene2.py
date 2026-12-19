@@ -415,7 +415,15 @@ def citadelle(case, N, g, caserne=1):
     M (1 à 5) = nombre de maisons ; elles remplissent les cours de l'intérieur vers l'extérieur,
     et débordent hors du dernier mur quand les cours sont pleines. Citadelle haute + peu de maisons
     = cours vides."""
-    C, M = N if isinstance(N, tuple) else (min(3, (N + 1) // 2), N)
+    C, M = N[:2] if isinstance(N, tuple) else (min(3, (N + 1) // 2), N)
+    # C320 (Thomas, 2026-12-19 21 h 14) : citadelle sur 5 niveaux, N = (L, M, 5). Les niveaux impairs ajoutent une
+    # enceinte (1, 3, 5 -> 1, 2, 3 murs, comme les anciens niveaux I a III) ; les niveaux pairs renforcent les murs
+    # existants (plus hauts, plus de tours, donjon plus grand) : la croissance est plus progressive.
+    renfort = 0
+    if isinstance(N, tuple) and len(N) == 3:
+        L = max(1, min(5, C))
+        C = (L + 1) // 2
+        renfort = 1 if L % 2 == 0 else 0
     S = Scene(case, max(1, M), g)
     T = case.T
     rng = S.r("ancre")
@@ -427,20 +435,20 @@ def citadelle(case, N, g, caserne=1):
     ax, ay = point_ancre(case, rng, masque=zone, prefer=(case.cx, case.cy), marge=2)
     PAS = 30                                   # largeur d'une couche (mur + cour de maisons)
     murs = [12 + PAS * k for k in range(C)]    # rayons des enceintes
-    h_mur = 4 + 1.4 * C
+    h_mur = 4 + 1.4 * C + 0.9 * renfort
     portes = [0.2 + math.pi * 0.5, 0.2 + math.pi * 1.25, 0.2 + math.pi * 1.85]
     S.sols.append(("cour", tache(T, ax, ay, murs[0] + 1, rng, amp=0.03) & case.terre, {"sorte": "pave"}))
     for k, R in enumerate(murs):
         ext = k == len(murs) - 1
-        S.obj("enceinte", ax, ay, r=R, ang=0.1 * k, h=h_mur + (C - 1 - k) * 1.2, n=7 + 3 * k + C,
-              h_tour=h_mur + 4 + C + (C - 1 - k), portes=portes if k else portes[:1])
+        S.obj("enceinte", ax, ay, r=R, ang=0.1 * k, h=h_mur + (C - 1 - k) * 1.2, n=7 + 3 * k + C + 2 * renfort,
+              h_tour=h_mur + 4 + C + (C - 1 - k) + 1.5 * renfort, portes=portes if k else portes[:1])
         for a in portes if k else portes[:1]:
             S.lumieres.append((ax + R * math.cos(a), ay + R * math.sin(a) + 1, 3, "torche"))
         if ext:
             S.lumieres += [(ax + R * math.cos(a), ay + R * math.sin(a), h_mur + 2, "brasero")
-                           for a in np.linspace(0.4, 6.68, 3 + C, endpoint=False)]
+                           for a in np.linspace(0.4, 6.68, 3 + C + renfort, endpoint=False)]
     case.prendre(ax, ay, murs[0] + 3)
-    S.bat(ax, ay - 1, 9 + 0.8 * C, 9 + 0.8 * C, 0, 20 + 4 * C, toit="cone", mat="donjon")
+    S.bat(ax, ay - 1, 9 + 0.8 * C + 0.4 * renfort, 9 + 0.8 * C + 0.4 * renfort, 0, 20 + 4 * C + 2 * renfort, toit="cone", mat="donjon")
     # rues : une rue en anneau au milieu de chaque cour, puis hors les murs
     anneaux = [R + PAS / 2 for R in murs] + [murs[-1] + 14 + 16 * j for j in range(3)]
     # combien d'anneaux faut-il pour loger les maisons de ce niveau ?

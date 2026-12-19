@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.237 — 19 décembre 2026
+- Monstres sur nos terres : notification « Alerte » avec viseur, temps à ×1, et la case envahie pulse en rouge tant qu'ils y sont (C328).
+- Bruitages de combat : tout combat sur une case découverte s'entend (avant : seulement au bord de la brume).
+- Scénarios : s01 rév. 49 (reg6 en revendication), s04 rév. 18 (tour et fin en revendication).
+- Générateur de la citadelle : option 5 niveaux (maquette C320, pas encore dans le jeu).
+
 ## 0.0.236 — 19 décembre 2026
 - Cadenas des contrées fermées dessinés à chaque image : nets à tous les zooms, presque invisibles sous les widgets (influence, ressources, objectif) (C321).
 

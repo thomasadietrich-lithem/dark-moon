@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 17,
+ "revision": 18,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -105,7 +105,7 @@ export const S04: Scenario = {
     "note": "NOUVELLE : la région 6 est à vous."
    },
    "note": "Thomas, 2026-12-19 16 h 00 : mission 4 écrite avec toutes les règles (structure, récit, jeu), départ au nord-est. Thomas, 17 h 53 : « on sait pas où elle est » → flèche + chevron sur la région 6, région 6 visible dès le départ.",
-   "action_attendue": "exploration"
+   "action_attendue": "revendication"
   },
   {
    "id": "impot",
@@ -698,7 +698,7 @@ export const S04: Scenario = {
  "fin_gravure": "g_fin_m4",
  "etat": "Brouillon rév. 1, analysé (analyse_campagne.md), à faire tester par le jeu.",
  "defaites_note": "« faction_100 » n'était pas reconnu par le jeu (main.ts : DEF.faction = \"faction\") : la défaite par faction ne se déclenchait jamais (essai 0.0.200 : Clergé à 100 au j690 sans fin de partie).",
- "objectif_final_action": "exploration",
+ "objectif_final_action": "revendication",
  "widgets_note_impot": "Thomas, 2026-12-19 19 h 34 : la Prospection et « Lever l'impôt » doivent clignoter. Ordre : citadelle → loupe Prospection de la roue → bouton de l'impôt → réserve d'or.",
  "regions_note": "Visibles et fermées réglées par Thomas dans l'atelier (19 h 39-19 h 40). La 29 n'est plus visible au départ ; Thomas la veut en forêt (fil CARTE). Chemin vers la tour 6 et les fondations 17 (29, 19) ouvert ; pierre 23 et argile 0 ouvertes.",
  "impatience": {

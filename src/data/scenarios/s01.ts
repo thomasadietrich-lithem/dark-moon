@@ -69,7 +69,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 48,
+ "revision": 49,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -141,7 +141,7 @@ export const S01: Scenario = {
    "texte": "Revendiquer 6 régions",
    "categorie": "ter",
    "difficulte": 1,
-   "action_attendue": "exploration"
+   "action_attendue": "revendication"
   }
  ],
  "objectif_final": "Découvrir la tour de Malbuisson et apprendre ce qu'est devenu messire Aymeric",

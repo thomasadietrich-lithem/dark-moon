@@ -1202,6 +1202,26 @@ export class AnimatedMap {
   /** Rectangles des widgets, en pixels du canevas : un cadenas dessous s'efface presque (C321). */
   zonesUI: { x0: number; y0: number; x1: number; y1: number }[] = [];
 
+  /** C328 : cases à nous où se tiennent des monstres. */
+  invasions: number[] = [];
+
+  private dessinerInvasions(g: CanvasRenderingContext2D, t: number): void {
+    for (const id of this.invasions) {
+      const f = this.fiches[id];
+      if (!f || this.hidden.has(id)) continue;
+      const R = this.largeurCase() * 0.42;
+      const u = (t % 1.4) / 1.4;
+      g.save();
+      g.strokeStyle = `rgba(220,40,30,${0.85 * (1 - u)})`;
+      g.lineWidth = 3;
+      g.beginPath(); g.arc(f.x, f.y, R * (0.55 + 0.45 * u), 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = "rgba(220,40,30,0.55)";
+      g.lineWidth = 1.5;
+      g.beginPath(); g.arc(f.x, f.y, R * 0.55, 0, Math.PI * 2); g.stroke();
+      g.restore();
+    }
+  }
+
   private dessinerCadenas(g: CanvasRenderingContext2D): void {
     if (!this.cadenas.length) return;
     const m = g.getTransform();
@@ -1894,6 +1914,7 @@ export class AnimatedMap {
       g.restore();
     }
     this.dessinerCadenas(g);
+    this.dessinerInvasions(g, t);
     this.dessinerLonguesVues(g, t, px);
     // numéros des cases (atelier ; Thomas, 2026-12-17 : « intègre les numéros dans l'atelier ») : les mêmes que sur
     // captures/carte_numerotee.png, id + 1
