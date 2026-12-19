@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 16,
+ "revision": 17,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -57,12 +57,6 @@ export const S02: Scenario = {
    "texte": "Passer l'hiver sans famine",
    "categorie": "eco",
    "difficulte": 2
-  },
-  {
-   "id": "recherche1",
-   "texte": "Lancer une première recherche",
-   "categorie": "sav",
-   "difficulte": 1
   },
   {
    "id": "age2",
@@ -231,9 +225,6 @@ export const S02: Scenario = {
    "res_nou",
    "res_bois"
   ],
-  "recherche1": [
-   "arbre"
-  ],
   "age2": [
    "arbre"
   ],
@@ -366,7 +357,7 @@ export const S02: Scenario = {
    "el": "arbre",
    "depart": "grise",
    "allume": {
-    "objectif": "recherche1",
+    "objectif": "age2",
     "moment": "debut"
    },
    "cibles": [
@@ -374,7 +365,8 @@ export const S02: Scenario = {
    ],
    "astuces": [],
    "sans_notification": true,
-   "note_notification": "Notification supprimée par Thomas dans l'atelier (2026-12-18) : la notion s'allume sans message."
+   "note_notification": "Notification supprimée par Thomas dans l'atelier (2026-12-18) : la notion s'allume sans message.",
+   "note_allume": "Thomas, 2026-12-19 10 h 26 : l'objectif 5 est de passer l'âge, pas de lancer une recherche ; l'arbre s'allume au début de age2."
   },
   {
    "el": "ages",
@@ -481,5 +473,6 @@ export const S02: Scenario = {
    "/p": "population"
   }
  },
- "carte_note": "Base posée par Thomas dans l'atelier (scénario m2 cimenté, 2026-12-18) : la citadelle de la mission 2 est sur la région 27, plus au sud que celle de la mission 1 (18). Coordonnées atelier 1600×900 (×0,8 pour la carte 1280)."
+ "carte_note": "Base posée par Thomas dans l'atelier (scénario m2 cimenté, 2026-12-18) : la citadelle de la mission 2 est sur la région 27, plus au sud que celle de la mission 1 (18). Coordonnées atelier 1600×900 (×0,8 pour la carte 1280).",
+ "note_objectifs": "Objectif « Lancer une première recherche » retiré (Thomas, 2026-12-19 10 h 26) : l'objectif 5 est « Atteindre l'Âge II »."
 };

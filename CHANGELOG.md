@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.135 — 2026-12-19
+
+- s02 rév. 17 : objectif « Lancer une première recherche » retiré ; l'objectif 5 est de passer à l'âge II, l'arbre s'allume au début de cet objectif (Thomas, 10 h 26).
+
 ## 0.0.134 — 2026-12-19
 
 - s02 rév. 16 : à l'objectif 4 (passer l'hiver sans famine), la pleine lune apparaît sans gigoter (Thomas, 10 h 23).
