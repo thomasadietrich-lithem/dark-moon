@@ -17,8 +17,8 @@
 },
 {
 "id": 2,
-"biome": "friche",
-"ressource": null,
+"biome": "pre",
+"ressource": "nourriture",
 "x": 400,
 "y": 601,
 "cachee": false

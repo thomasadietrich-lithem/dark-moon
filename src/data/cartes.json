@@ -13,7 +13,7 @@
     "missions": [2],
     "ressources": "+ argile (briques, Âge II)",
     "particularites": ["nourriture", "elevage", "argile"],
-    "retouches": {"30": ["pre", "nourriture"], "21": ["pre", "elevage"], "23": ["pre", "nourriture"], "32": ["pre", "nourriture"], "9": ["friche", null], "45": ["pre", "nourriture"]}
+    "retouches": {"30": ["pre", "nourriture"], "21": ["pre", "elevage"], "23": ["pre", "nourriture"], "32": ["pre", "nourriture"], "9": ["friche", null], "45": ["pre", "nourriture"], "2": ["pre", "nourriture"]}
    },
    "3": {
     "missions": [3],
