@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 0.0.145 — 2026-12-19
+- C211 : régions 0 et 7 transformées en argilières (carte repeinte pour les 4 saisons, bâtiments de carrière refaits) ; la vallée compte 4 argilières (0, 7, 15, 38).
+- C212 : dans le Stockage, la Réserve de nourriture gigote bien à l'objectif 1 de la mission 2 (les pastilles du deuxième cercle n'avaient pas de nom de picto).
+- C213 : les tronçons du deuxième cercle de la roue ont le même liseré doré que la roue, bords droits compris.
+- C214 : population en orange puis en rouge quand elle dépasse la place des Maisons ; les sans-logis font monter la Peur (visible à partir de la mission 3).
+- C215 : l'Éclaireur fouille d'abord la brume à la longue-vue (fausses pistes à 70 %), le temps revient à ×1, puis la case est découverte d'un coup, sans chantier ni jauge.
+- C216 : seuls les habitants logés paient l'impôt.
+- Mission 2 (s02 rév. 25) : les voyageurs arrivent pendant les stocks (20 jours après le début de « Rentrer 30 de nourriture »), 4 familles, plus d'objectif ajouté ; notification « Nouveau : les sans-abri ».
+- PR #9 (fil interface téléphone) : texture de veines d'origine remise sur les widgets.
+
 ## 0.0.144 — 2026-12-19
 - C210 : écran de victoire, les étoiles vides n'apparaissent qu'après les étoiles dorées (plus de spoil du résultat).
 - Mission 2 (s02 rév. 24) : événement « Les voyageurs du gué » (accueillir = +6 habitants et l'objectif « Loger les voyageurs », inséré juste après l'objectif en cours ; refuser = gratuit). Les objectifs ajoutés survivent à la sauvegarde.

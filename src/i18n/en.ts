@@ -944,4 +944,10 @@ export const EN: Record<string, string> = {
   "Les accueillir dans la citadelle": "Take them into the citadel",
   "Les renvoyer de l'autre côté du gué": "Send them back across the ford",
   "Loger les voyageurs : agrandir les Maisons d'un niveau": "House the travellers: upgrade the Houses by one level",
+  "Quatre familles attendent au gué avec leurs charrettes et une vache maigre. Elles ont fui le nord et demandent un toit avant l'hiver.": "Four families wait at the ford with their carts and a thin cow. They fled the north and ask for a roof before winter.",
+  "Nouveau : les sans-abri": "New: the homeless",
+  "Les voyageurs dorment sous les charrettes. Seuls les habitants logés paient l'impôt : bâtissez une Maison.": "The travellers sleep under their carts. Only housed people pay taxes: build a House.",
+  "L'éclaireur fouille la brume à la longue-vue…": "The scout searches the mist with his spyglass…",
+  "{n} sans logis": "{n} homeless",
+  "Sans-abri": "Homeless",
 };

@@ -512,7 +512,7 @@ function choixPour(id: number): Choix[] {
     const reperer = Object.keys(CASES_DE)
       .filter((k) => CASES_DE[k].age <= jeu.age)
       .map((k): Choix => ({
-        picto: k, nom: tr(NOM_STOCK[k as Stock]), detail: tr("Montre la case la plus proche"), duree: DUREE_ECLAIREUR, prix: PRIX_ECLAIREUR, action: tr("Envoyer"),
+        picto: k, nom: tr(NOM_STOCK[k as Stock]), detail: tr("Montre la case la plus proche"), duree: 0, sansDuree: true, prix: PRIX_ECLAIREUR, action: tr("Envoyer"),
         valider: () => envoyerEclaireur(k),
       }));
     ch.push({ picto: "longuevue", nom: tr("Éclaireur"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: reperer });
@@ -1089,7 +1089,6 @@ function draw(): void {
  * entier sans trop sortir du cadre (au départ, on voit par exemple le coin inférieur gauche en gros plan).
  */
 /** Éclaireur (C137) : la plus proche case de ce type ; déjà visible → refus et on la montre ; sinon il part la repérer. */
-const DUREE_ECLAIREUR = 6;
 const PRIX_ECLAIREUR = { or: 3 };
 /**
  * Un événement (gain « explore ») éclaire une case. Si une exploration y était lancée (éclaireur ou chantier
@@ -1107,7 +1106,7 @@ function revelerParGain(id: number): void {
 
 function envoyerEclaireur(k: string): void {
   const cit = map.fiches[map.citadelle];
-  const enRoute = new Set(jeu.chantiers.filter((c) => c.type === "decouverte").map((c) => c.tuile));
+  const enRoute = new Set([...jeu.chantiers.filter((c) => c.type === "decouverte").map((c) => c.tuile), ...map.fouilles()]);
   let meilleure: number | null = null, dMin = Infinity;
   for (const f of map.fiches) {
     if (!f.ressource || !CASES_DE[k].cases.includes(f.ressource) || jeu.batiments.has(f.id) || f.id === map.citadelle) continue;
@@ -1122,10 +1121,14 @@ function envoyerEclaireur(k: string): void {
     cam.focus(f.x, f.y, Math.max(cam.zoom, 2));
     return;
   }
-  if (!jeu.lancer({ tuile: meilleure, type: "decouverte", debut: horloge.jour, duree: DUREE_ECLAIREUR }, PRIX_ECLAIREUR)) return;
-  toast(tr("L'éclaireur part : il revient dans {n} jours.").replace("{n}", String(DUREE_ECLAIREUR)));
-  map.lancerLongueVue(meilleure);
-  cam.focus(f.x, f.y, Math.max(cam.zoom, 2));
+  // C215 (Thomas, 2026-12-19 11 h 07) : la longue-vue fouille d'abord la brume, le temps revient à ×1, puis la case
+  // est découverte d'un coup, sans chantier ni jauge
+  if (!jeu.payer(PRIX_ECLAIREUR, "Éclaireur")) return;
+  horloge.vitesse = VITESSES[0];
+  toast(tr("L'éclaireur fouille la brume à la longue-vue…"));
+  const cible = meilleure;
+  map.lancerLongueVue(cible, () => revelerParGain(cible));
+  cam.focus((cit.x + f.x) / 2, (cit.y + f.y) / 2, Math.max(1.2, Math.min(cam.zoom, 2)));
 }
 
 function centrer(): void {
@@ -1166,7 +1169,7 @@ function etatEco(): EtatEco {
   if (conso.nourriture) chaqueMois.nourriture.push({ poste: "Repas des habitants", v: conso.nourriture });
   chaqueMois.bois.push({ poste: "Feux de la citadelle", v: BOIS_CITADELLE });
   if (conso.bois > BOIS_CITADELLE) chaqueMois.bois.push({ poste: "Feux des maisons", v: conso.bois - BOIS_CITADELLE });
-  return { stocks: jeu.stocks, capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: conso, batiments, moisActuel: moisDu(horloge.jour), chaqueMois, depenses: jeu.depensesAn() };
+  return { stocks: jeu.stocks, logement: jeu.logement(), capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: conso, batiments, moisActuel: moisDu(horloge.jour), chaqueMois, depenses: jeu.depensesAn() };
 }
 
 /** La citadelle est posée dès le début de la partie (niveau 1, elle rapporte de l'or). */
@@ -1530,6 +1533,8 @@ function appliquerOption(e: Evenement, i: number): void {
       jeu.objAjoutes.push(it);
       insererObjectif(it);
     }
+    // s02 rév. 25 : l'option fait apparaître une notification (« Nouveau : les sans-abri »)
+    if (suite?.notification) astuces.ajouterNotions([{ titre: tr(suite.notification.titre), texte: tr(suite.notification.texte), cibles: ["res_pop"] }]);
     // mission 1 (fil événements, 2026-12-18) : l'option payante rapporte quelque chose
     for (const [g, v] of Object.entries(suite?.gain ?? {})) {
       // gain « explore » = numéro de région (s01 rév. 34, le gué) : on la découvre ; si elle l'est déjà, une voisine
@@ -2588,6 +2593,11 @@ requestAnimationFrame(draw);
     if (e) appliquerOption(e, i);
   },
   objectifs: () => OBJECTIFS.map((o) => o.titre),
+  /** Ouvre la roue d'une case au centre de l'écran (tests). */
+  roue: (id: number) => {
+    map.selected = id;
+    radial?.ouvrir(cam.rx + cam.rw / 2, cam.ry + cam.rh / 2, choixPour(id), cam.rx, cam.ry, cam.rw, cam.rh);
+  },
   /** Prise en main (tests) : lancer une mission, lire l'état d'un élément. */
   mission: (mode: "campagne" | "libre", n: number) => nouvellePartie(mode, n),
   dev: (el: string) => dev.etat(el),

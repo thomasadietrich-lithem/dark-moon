@@ -759,14 +759,18 @@ export class AnimatedMap {
   }
 
   /** Longue-vue de l'éclaireur (Thomas, 2026-12-18 22 h 12-22 h 13) : un cercle de vue fouille la brume. */
-  private longuesVues: { arrets: number[]; t0: number }[] = [];
-  lancerLongueVue(cible: number): void {
+  private longuesVues: { arrets: number[]; t0: number; fin?: () => void }[] = [];
+  /** Cases que la longue-vue est en train de chercher. */
+  fouilles(): number[] {
+    return this.longuesVues.filter((L) => L.fin).map((L) => L.arrets[L.arrets.length - 1]);
+  }
+  lancerLongueVue(cible: number, fin?: () => void): void {
     const cit = this.fiches[this.citadelle];
     const cachees = this.fiches.filter((f) => this.hidden.has(f.id) && f.id !== cible && f.biome !== "lac")
       .sort((a, b) => Math.hypot(a.x - cit.x, a.y - cit.y) - Math.hypot(b.x - cit.x, b.y - cit.y)).slice(0, 10);
     const leurres: number[] = [];
     while (leurres.length < 3 && cachees.length) leurres.push(cachees.splice(Math.floor(Math.random() * cachees.length), 1)[0].id);
-    this.longuesVues.push({ arrets: [...leurres, cible], t0: this.now });
+    this.longuesVues.push({ arrets: [...leurres, cible], t0: this.now, fin });
   }
   private dessinerLonguesVues(g: CanvasRenderingContext2D, t: number, px: number): void {
     const TR = 0.5, ARRET = 1, FIN = 1.6, FONDU = 0.6;
@@ -784,11 +788,13 @@ export class AnimatedMap {
         e -= TR;
         x = f.x; y = f.y;
         if (!der) {
-          if (e < ARRET) { net = 0.4; tremble = 1; break; }
+          if (e < ARRET) { net = 0.7; tremble = 1; break; }
           e -= ARRET;
           prev = { x: f.x, y: f.y };
         } else {
           net = 0.8;
+          // C215 : la case se découvre quand la longue-vue s'arrête dessus
+          if (L.fin) { const f2 = L.fin; L.fin = undefined; f2(); }
           al = e < FIN ? 1 : Math.max(0, 1 - (e - FIN) / FONDU);
         }
       }
@@ -796,14 +802,14 @@ export class AnimatedMap {
       const r = this.largeurCase() * 0.2;
       g.save();
       g.globalAlpha = al;
-      // le terrain caché se devine (40 % et flou sur les fausses pistes, 80 % et net sur la bonne case)
+      // le terrain caché se devine (70 % et un peu flou sur les fausses pistes (C215), 80 % et net sur la bonne case)
       if (sol && net) {
         g.save();
         g.beginPath();
         g.arc(x, y, r, 0, Math.PI * 2);
         g.clip();
         g.globalAlpha = al * net;
-        if (net < 0.8) g.filter = "blur(1.5px)";
+        if (net < 0.8) g.filter = "blur(0.8px)";
         g.drawImage(sol, 0, 0, MW, MH);
         g.filter = "none";
         g.restore();

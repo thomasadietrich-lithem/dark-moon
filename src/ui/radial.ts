@@ -97,6 +97,8 @@ export class MenuCirculaire {
       .rad{position:fixed;inset:0;z-index:15;display:none;font-family:Georgia,serif;color:#f2ecdc}
       .rad.on{display:block}
       .rad .roue{position:absolute;box-sizing:border-box;border-radius:50%;pointer-events:none;border-style:solid;border-color:rgba(18,14,30,.42);box-shadow:0 0 0 1px rgba(255,214,120,.28),inset 0 0 0 1px rgba(255,214,120,.28),0 4px 18px rgba(0,0,0,.35);transform:translate(-50%,-50%) scale(.55) rotate(-40deg);opacity:0;transition:transform .32s cubic-bezier(.2,1.3,.4,1),opacity .25s}
+      .rad .roue.arc{border:0;box-shadow:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+      .rad .roue.arc svg{display:block}
       .rad .roue.on{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}
       .rad .it{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;font-size:11px;text-shadow:0 1px 2px #000;opacity:0;transition:opacity .18s, transform .18s}
       .rad.on .it{opacity:1}
@@ -231,19 +233,26 @@ export class MenuCirculaire {
           const R2 = R + Math.round(78 * k);
           const pas2 = Math.min(0.5, 2.4 / Math.max(1, c.sous.length));
           // C120 : un tronçon d'anneau sous les seuls choix, pas un cercle entier qui recouvre la carte
-          const o2 = roue(R2, Math.round(58 * k));
-          o2.classList.add("deux");
+          // C213 (Thomas, 2026-12-19 11 h 03) : le tronçon a le même liseré doré que la roue, bords droits compris
+          const ep2 = Math.round(58 * k);
           const demi = ((c.sous.length - 1) / 2) * pas2 + 0.42;
-          const deb = ((a - demi) * 180) / Math.PI + 90, ouv = (2 * demi * 180) / Math.PI;
-          const m = `conic-gradient(from ${deb.toFixed(1)}deg, #000 0deg ${ouv.toFixed(1)}deg, transparent ${(ouv + 0.5).toFixed(1)}deg)`;
-          o2.style.setProperty("-webkit-mask-image", m);
-          o2.style.setProperty("mask-image", m);
+          const ri = R2 - ep2 / 2, re = R2 + ep2 / 2, a0 = a - demi, a1 = a + demi, gr = demi * 2 > Math.PI ? 1 : 0;
+          const P = (r: number, t: number) => `${(re + 2 + Math.cos(t) * r).toFixed(1)} ${(re + 2 + Math.sin(t) * r).toFixed(1)}`;
+          const dd = `M${P(re, a0)} A${re} ${re} 0 ${gr} 1 ${P(re, a1)} L${P(ri, a1)} A${ri} ${ri} 0 ${gr} 0 ${P(ri, a0)} Z`;
+          const o2 = document.createElement("div");
+          o2.className = "roue deux arc";
+          const tz = 2 * (re + 2);
+          o2.style.cssText = `left:${sx}px;top:${sy}px;width:${tz}px;height:${tz}px`;
+          o2.innerHTML = `<svg width="${tz}" height="${tz}" viewBox="0 0 ${tz} ${tz}"><path d="${dd}" fill="rgba(18,14,30,.42)" stroke="rgba(255,214,120,.55)" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+          this.root.prepend(o2);
+          requestAnimationFrame(() => requestAnimationFrame(() => o2.classList.add("on")));
           const sousItems: HTMLButtonElement[] = [];
           c.sous.forEach((s, j) => {
             // j (et non k, l'échelle) : l'indice écrasait l'échelle et grossissait les pictos (C119)
             const a2 = a + (j - (c.sous!.length - 1) / 2) * pas2;
             const b2 = document.createElement("button");
             b2.className = "it sous";
+            b2.dataset.picto = s.picto;   // C212 : la Réserve de nourriture peut gigoter
             b2.style.left = `${sx + Math.cos(a2) * R2}px`;
             b2.style.top = `${sy + Math.sin(a2) * R2}px`;
             const n2 = document.createElement("span");

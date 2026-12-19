@@ -210,7 +210,8 @@ export class Jeu {
     }
     // logement (Thomas, 2026-12-18) : la population ne dépasse pas la place des Maisons ; au-delà, plus de nouveaux venus
     p.population += Math.max(0, Math.min(ARRIVEES_PAR_MOIS, this.logement() - this.stocks.population));
-    p.or += Math.floor((this.stocks.population / 5) * IMPOTS[this.impot].or) + OR_PAR_MAISON * this.base.maisons;
+    // C216 (Thomas, 2026-12-19 11 h 07) : seuls les habitants logés paient l'impôt
+    p.or += Math.floor((Math.min(this.stocks.population, this.logement()) / 5) * IMPOTS[this.impot].or) + OR_PAR_MAISON * this.base.maisons;
     // tribut des terres (fiche rythme, Thomas 2026-12-18)
     p.or += TRIBUT_CASE * (this.casesPossedees ?? 0) + TRIBUT_BATIMENT * (this.casesBaties ?? 0);
     return p;
@@ -288,6 +289,13 @@ export class Jeu {
     if (mois.bois.manque > 0) {
       bilan.peur += 2;
       this.effrayer(2, "Manque de bois");
+    }
+    // C214 (Thomas, 2026-12-19 11 h 05) : des gens sans logis font peur (la Peur ne se voit qu'à partir de la mission 3)
+    const sansLogis = Math.max(0, this.stocks.population - this.logement());
+    if (sansLogis > 0) {
+      const v = Math.min(6, 1 + Math.floor(sansLogis / 5));
+      bilan.peur += v;
+      this.effrayer(v, "Sans-abri");
     }
     // impôts : l'Aristocratie et la Peur montent avec le cran
     const im = IMPOTS[this.impot];

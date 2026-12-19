@@ -29,6 +29,8 @@ export interface EtatEco {
   debloque: Set<Stock>;
   production: Record<Stock, number>;
   consommation: Record<Stock, number>;
+  /** Habitants que les Maisons logent (C214 : au-delà, la population passe en orange puis en rouge). */
+  logement?: number;
   /** Bâtiments qui produisent chaque ressource : nom et nombre par niveau (index 1 à 5). */
   batiments: Record<Stock, { nom: string; niveaux: number[] }[]>;
   /** Mois en cours (0 = janvier), pour nommer les mois du graphique. */
@@ -99,6 +101,10 @@ export class BarreRessources {
       .res .moins{position:absolute;left:50%;top:-4px;transform:translateX(-50%);font:bold 13px Georgia,serif;color:#ff6a5a;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap;animation:moins 1.4s ease-out forwards}
       @keyframes plein{0%,100%{border-color:rgba(255,214,120,.35);box-shadow:none}50%{border-color:#ffd678;box-shadow:0 0 12px rgba(255,214,120,.65)}}
       .res .plein{animation:plein 1.1s ease-in-out infinite}
+      .res .logis1 .nb, .res .logis1 b{color:#f3a84a}
+      .res .logis2 .nb, .res .logis2 b{color:#ff6a4e}
+      .res button.logis1{border-color:rgba(243,168,74,.75)}
+      .res button.logis2{border-color:rgba(255,106,78,.85);box-shadow:0 0 10px rgba(255,90,70,.4)}
       .res .plein .nb{color:#ffd678}
       @keyframes baisse{0%{transform:translateX(0)}15%{transform:translateX(-3px)}30%{transform:translateX(3px)}45%{transform:translateX(-2px)}60%{transform:translateX(2px)}100%{transform:translateX(0)}}
       @keyframes morts{0%,60%{background:rgba(170,30,30,.85);border-color:#ff5a46;box-shadow:0 0 16px rgba(255,60,40,.7)}100%{}}
@@ -268,7 +274,7 @@ export class BarreRessources {
 
   maj(): void {
     const e = this.etat();
-    const k = JSON.stringify([STOCKS.map((s) => Math.round(e.stocks[s])), [...e.debloque], STOCKS.map((s) => e.capacite[s]), STOCKS.map((s) => Math.sign(Math.round(10 * (e.production[s] - e.consommation[s]))))]);
+    const k = JSON.stringify([STOCKS.map((s) => Math.round(e.stocks[s])), [...e.debloque], STOCKS.map((s) => e.capacite[s]), STOCKS.map((s) => Math.sign(Math.round(10 * (e.production[s] - e.consommation[s])))), e.logement]);
     if (k === this.last) return;
     this.last = k;
     for (const [s, c] of this.cases) {
@@ -290,6 +296,12 @@ export class BarreRessources {
         c.fill.style.background = coul ? `linear-gradient(90deg,${coul[0]},${coul[1]})` : "";
       }
       c.el.title = `${tr(NOM_STOCK[s])} : ${v}`;
+      if (s === "population" && e.logement !== undefined) {
+        const trop = v - e.logement;
+        c.el.classList.toggle("logis1", trop > 0 && trop <= Math.max(3, e.logement * 0.25));
+        c.el.classList.toggle("logis2", trop > Math.max(3, e.logement * 0.25));
+        c.el.title = trop > 0 ? `${tr("Population")} : ${v} · ${tr("{n} sans logis").replace("{n}", String(trop))}` : `${tr("Population")} : ${v}`;
+      }
       const a = this.avant.get(s);
       if (a !== undefined && v < a && s !== "population") {
         // dépense voulue : les pièces quittent le stock en douceur ; perte (événement, vol, pourriture) : rouge, la

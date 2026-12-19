@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 24,
+ "revision": 25,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -75,9 +75,9 @@ export const S02: Scenario = {
  "evenements_cles": [
   {
    "id": "voyageurs",
-   "objectif": "depot_vivres",
+   "objectif": "nourriture30",
    "moment": "debut",
-   "delai_jours": 10
+   "delai_jours": 20
   },
   {
    "id": "premierhiver",
@@ -104,7 +104,7 @@ export const S02: Scenario = {
     1,
     1
    ],
-   "tx": "Six familles attendent au gué avec leurs charrettes et une vache maigre. Elles ont fui le nord et demandent un toit avant l'hiver.",
+   "tx": "Quatre familles attendent au gué avec leurs charrettes et une vache maigre. Elles ont fui le nord et demandent un toit avant l'hiver.",
    "o": [
     [
      "Les accueillir dans la citadelle",
@@ -114,9 +114,12 @@ export const S02: Scenario = {
      },
      {
       "gain": {
-       "pop": 6
+       "pop": 4
       },
-      "objectif_ajoute": "maisons_voyageurs"
+      "notification": {
+       "titre": "Nouveau : les sans-abri",
+       "texte": "Les voyageurs dorment sous les charrettes. Seuls les habitants logés paient l'impôt : bâtissez une Maison."
+      }
      }
     ],
     [
@@ -129,7 +132,7 @@ export const S02: Scenario = {
    ],
    "usure": 0,
    "gravure": null,
-   "note": "Thomas, 2026-12-19 10 h 56 et 10 h 58 : un groupe de voyageurs veut rejoindre la citadelle, au début de la mission ; « juste 2 options, les accepter ou les refuser ». Accueillir = +6 habitants et un objectif de plus. Refuser = gratuit, le Clergé le reproche."
+   "note": "Thomas, 2026-12-19 10 h 56, 10 h 58 et 11 h 07 : 2 options seulement ; pas d'objectif en plus, c'est une occasion d'apprendre les sans-abri ; l'événement arrive pendant qu'on fait des stocks ; seuls les habitants logés paient l'impôt (notification). 4 familles au lieu de 6 : « ça stretch un peu trop fort »."
   },
   {
    "id": "premierhiver",
@@ -288,10 +291,6 @@ export const S02: Scenario = {
   ],
   "nourriture30": [
    "res_nou"
-  ],
-  "maisons_voyageurs": [
-   "citadelle",
-   "res_pop"
   ]
  },
  "devoilement": [
@@ -547,21 +546,5 @@ export const S02: Scenario = {
   "id": "depot_nourriture",
   "niveau": 2
  },
- "note_widgets": "Thomas, 2026-12-19 10 h 47 : à l'objectif 1, le Stockage doit clignoter. Cible « stockage » = la citadelle, puis le bouton Stockage (caisse) de la roue, puis la Réserve de nourriture dans le 2e cercle.",
- "objectifs_conditionnels": [
-  {
-   "id": "maisons_voyageurs",
-   "texte": "Loger les voyageurs : agrandir les Maisons d'un niveau",
-   "categorie": "eco",
-   "difficulte": 1,
-   "ajoute_par": {
-    "evenement": "voyageurs",
-    "option": 0
-   },
-   "place": "juste après l'objectif en cours",
-   "mesure": "Maisons : un niveau de plus qu'au moment du choix",
-   "defaite": false,
-   "note": "N'existe que si le joueur accueille les voyageurs. Pas de défaite s'il traîne : la famine le punit déjà."
-  }
- ]
+ "note_widgets": "Thomas, 2026-12-19 10 h 47 : à l'objectif 1, le Stockage doit clignoter. Cible « stockage » = la citadelle, puis le bouton Stockage (caisse) de la roue, puis la Réserve de nourriture dans le 2e cercle."
 };
