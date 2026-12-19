@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 4,
+ "revision": 5,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -31,7 +31,7 @@ export const S04: Scenario = {
  "age_depart": 2,
  "duree_visee_min": 16,
  "defaites": [
-  "faction_100",
+  "faction",
   "citadelle",
   "famine_totale"
  ],
@@ -626,7 +626,19 @@ export const S04: Scenario = {
   ],
   "note": "Âge IV en mission 5."
  },
- "alertes": {},
+ "alertes": {
+  "sans_logis": {
+   "titre": "Sans-abri",
+   "texte": "Des habitants dorment dehors, sans abri contre le froid et la pluie. Ils ne paient pas l'impôt, et leur misère fait monter la Peur.",
+   "note": "Thomas, 2026-12-19 11 h 24 : dès que la Peur est visible (mission 3 et suivantes, partie libre), dire que les loger dehors fait monter la Peur."
+  },
+  "escouade_perdue": {
+   "titre": "Escouade tombée",
+   "texte": "Votre escouade est tombée. Formez-en une nouvelle à la citadelle.",
+   "quand": "plus_aucune_escouade_et_objectif_militaire",
+   "note": "Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3)."
+  }
+ },
  "personnages": [
   "Ysolde",
   "Gautier",
@@ -645,5 +657,6 @@ export const S04: Scenario = {
  ],
  "fin_gravure": "g_fin_m4",
  "etat": "Brouillon rév. 1, analysé (analyse_campagne.md), à faire tester par le jeu.",
+ "defaites_note": "« faction_100 » n'était pas reconnu par le jeu (main.ts : DEF.faction = \"faction\") : la défaite par faction ne se déclenchait jamais (essai 0.0.200 : Clergé à 100 au j690 sans fin de partie).",
  "carte_variation": "avalune_4"
 } as unknown as Scenario;

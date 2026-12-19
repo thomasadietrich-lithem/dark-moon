@@ -10,6 +10,9 @@ import { RESERVE } from "./scenarios/reserve";
 
 export const MISSIONS: Scenario[] = [S01, S02, S03, S04];
 
+/** Cause de défaite du jeu → nom écrit dans le champ « defaites » des scénarios (le test vérifie chaque nom). */
+export const DEF: Record<string, string> = { citadelle: "citadelle", peur: "peur", population: "famine_totale", faction: "faction" };
+
 export const LIBRE: Scenario = {
   ...S01,
   id: "libre",

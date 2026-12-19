@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.207
+- Morts de villageois : seule la stèle s'affiche sur la citadelle, plus de rond bleu « morts de froid » (C281).
+- Mission 4 rév. 5 : la défaite par faction marche (« faction » au lieu de « faction_100 ») ; alertes sans-logis et escouade perdue. Le test échoue désormais si un scénario cite une défaite inconnue du jeu.
+
 ## 0.0.206
 - Mission 2 (s02 rév. 50) : le récit d'ouverture dit « le grenier y sera bientôt vide ».
 

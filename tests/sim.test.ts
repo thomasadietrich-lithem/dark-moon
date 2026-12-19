@@ -297,3 +297,9 @@ test("rythme : départ de mission fixe, logement, chauffage, coûts en nature", 
   assert.equal(prixBatiment(DEPOTS.bois, 1).or ?? 0, 0);
   assert.ok((prixBatiment(DEPOTS.bois, 1).bois ?? 0) > 0);
 });
+
+test("chaque défaite écrite dans un scénario existe dans le jeu (fil ÉVÉNEMENTS, 2026-12-19)", async () => {
+  const { MISSIONS, DEF } = await import("../src/data/missions");
+  const connues = new Set(Object.values(DEF));
+  for (const m of MISSIONS) for (const d of m.defaites ?? []) assert.ok(connues.has(d), `${m.id} : défaite inconnue « ${d} »`);
+});

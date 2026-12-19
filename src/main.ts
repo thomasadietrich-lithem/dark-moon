@@ -39,7 +39,7 @@ import { FenetreEvenement, gravureUrl } from "./ui/evenement";
 import { poserEcheanceFrise } from "./render/frise";
 import type { Evenement } from "./data/scenarios/s01";
 import { S01, type ElementCarte, type Scenario } from "./data/scenarios/s01";
-import { scenarioDe, MISSIONS } from "./data/missions";
+import { scenarioDe, MISSIONS, DEF } from "./data/missions";
 import { variationDe } from "./data/cartes";
 import { Devoilement } from "./ui/devoilement";
 import { FINAL, OBJECTIFS, chargerObjectifs, type EtatObjectif } from "./data/objectifs";
@@ -1155,9 +1155,13 @@ function draw(): void {
       // alerte secondaire en bleu ; à côté du losange rouge de l'événement critique quand les deux sont là (Thomas, 2026-12-17)
       const [ax, ay] = map.centreEcran(map.citadelle, cam);
       // C234 : des morts de froid ce mois-ci = la même alerte bleue, tant qu'il reste des gens dehors (30 jours au plus)
-      const froidAlerte = horloge.jour < jeu.froidJusqua && jeu.stocks.population > jeu.logement();
+      // C281 : plus de rond bleu pour les morts de froid, la stèle des morts suffit (Thomas, 2026-12-19 17 h 28)
+      const froidAlerte = false && horloge.jour < jeu.froidJusqua && jeu.stocks.population > jeu.logement();
       const froidN = froidAlerte ? jeu.froidMorts : 0;
-      if (jeu.alerteEvt || jeu.mortsAlerte > 0) {
+      // C281 (Thomas, 2026-12-19 17 h 28) : quand la stèle des morts est là, pas de rond bleu en plus ;
+      // il revient (famine, froid) une fois la stèle touchée, s'il y a toujours lieu
+      if (jeu.mortsAlerte > 0) alerte.maj(false, ax, ay, false, 0, 0, 0);
+      else if (jeu.alerteEvt) {
         const [lx, ly] = posAlerte();
         alerte.maj(jeu.famine() || froidAlerte, lx - 52, ly + 14, !menu?.ouvert, jeu.stocks.nourriture, jeu.consommation().nourriture, jeu.famine() ? 0 : froidN);
       } else alerte.maj(jeu.famine() || froidAlerte, ax, ay - 34 * Math.min(2, cam.zoom), !menu?.ouvert, jeu.stocks.nourriture, jeu.consommation().nourriture, jeu.famine() ? 0 : froidN);
@@ -1673,7 +1677,6 @@ function combats(): void {
   const faction = (["aristocrates", "miliciens", "clerge"] as const).find((f) => jeu.influence[f] >= 100);
   const cause0 = jeu.citadellePv <= 0 ? "citadelle" : jeu.peur >= 100 ? "peur" : jeu.stocks.population < 1 ? "population" : faction ? "faction" : null;
   // prise en main : seulement les défaites de la mission (mission 1 : aucune ; mission 2 : famine totale)
-  const DEF: Record<string, string> = { citadelle: "citadelle", peur: "peur", population: "famine_totale", faction: "faction" };
   // C190 (Thomas, 2026-12-18 23 h 39) : un objectif « echoue_si: hiver » encore en cours au premier jour de l'hiver = défaite
   const oEnCours = SC.objectifs.find((o) => o.id === OBJECTIFS[jeu.objectif]?.id);
   let rate: "hiver" | "echeance" | null = oEnCours?.echoue_si === "hiver" && dev.etat("hiver") !== "cache" && saisonDu(horloge.jour) === "hiver" ? "hiver" : null;
