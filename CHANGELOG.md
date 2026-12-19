@@ -1,6 +1,6 @@
 # Journal des versions
 
-## 0.0.147 — 2026-12-19
+## 0.0.148 — 2026-12-19
 - C218 : Économie, vue d'ensemble : tableau « Sources de revenus » (impôt des logés, loyers des Maisons, revenus de la citadelle, tributs, nouveaux venus).
 - C219 : une prospection terminée laisse une caisse sur la carte, près de la citadelle ; on la touche pour ramasser, le « +X » monte au-dessus de la caisse.
 - C221 : « Touchez encore pour valider » plus long et en plus gros.
