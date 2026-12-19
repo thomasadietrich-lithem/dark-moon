@@ -644,7 +644,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
       temps: "Trois années ont passé sans que vous atteigniez la tour de Malbuisson. Le duc vous a rappelé.",
       hiver: "L'hiver est arrivé sur des greniers vides. Vous n'aviez pas rentré assez de nourriture, et le duc vous a rappelé.",
     };
-    const cause = f.victoire ? f.texte ?? "Vous avez atteint la tour de Malbuisson. Ce qu'Aymeric y a laissé vous attend dans la mission suivante." : CAUSES[f.cause];
+    const cause = f.victoire ? f.texte ?? "Mission accomplie." : CAUSES[f.cause];
     let et = "";
     if (f.victoire && f.etoiles > 0) {
       et = `<div class="etoiles${f.etoiles >= 3 ? "" : " arg"}">`;

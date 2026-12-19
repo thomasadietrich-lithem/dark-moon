@@ -41,6 +41,8 @@ export interface Scenario {
   lunes_sang?: Evenement[];
   /** Lieu de l'objectif final, sans picto sur la carte (Thomas, 2026-12-17). */
   lieu_final?: { nom: string; x: number; y: number; note?: string; region?: number };
+  /** Phrase de l'écran de victoire, en accroche vers la mission suivante (fil événements, 2026-12-19). */
+  fin_texte?: string;
   /** Attaques écrites dans l'atelier (révision 10) : une bande qui arrive à un moment donné du scénario. */
   attaques?: { id: string; quand: string; objectif?: string; delai_jours?: number; famille: string; cranes: number; tuile: number; but?: string; surprise?: boolean; note?: string }[];
   /** Réactions (fil événements, 2026-12-18) : courte fiche sans décision, juste après une option ; effets à la fermeture. */
@@ -56,7 +58,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 39,
+ "revision": 40,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -64,7 +66,7 @@ export const S01: Scenario = {
   "bois": 30
  },
  "titre": "Les premières terres",
- "recit": "Le duc Enguerrand vous a confié une citadelle, dix bouches à nourrir et une lettre pour votre prédécesseur, messire Aymeric. Messire Aymeric n'est plus là pour la lire. Il est introuvable.",
+ "recit": "Le duc vous envoie au dernier nom de la liste d'Aymeric, une vallée plus au sud, avec un hiver pour la tenir. Le grenier y est vide depuis la fête des moissons, et Gautier a déjà fait creuser trois tombes.",
  "duree_visee_min": [
   8,
   10
@@ -528,5 +530,7 @@ export const S01: Scenario = {
   18,
   28
  ],
- "regions_visibles_note": "Thomas, 2026-12-18 23 h 17 : régions 11, 18 (citadelle) et 28."
+ "regions_visibles_note": "Thomas, 2026-12-18 23 h 17 : régions 11, 18 (citadelle) et 28.",
+ "note_fin": "VALIDÉ par Thomas le 2026-12-19 à 12 h 22 (règle « fin de mission en accroche », STANDARD_ECRITURE.md).",
+ "fin_texte": "Dans la tour, le lit de messire Aymeric est fait et son manteau pend au clou. Sur la table, une liste de villages du sud, tous barrés sauf un."
 };

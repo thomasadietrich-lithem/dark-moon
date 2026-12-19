@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.157 (2026-12-19)
+- Fins de mission en accroche : champ fin_texte par scénario sur l'écran de victoire (s01 rév. 40, s02 rév. 29, nouveau récit de la mission 2).
+
 ## 0.0.156 (2026-12-19)
 - C233 : la population a sa jauge en 3 segments (logés, places libres, sans-logis hachurés orange puis rouge) et « habitants/places » ; détail Logement dans l'Économie.
 

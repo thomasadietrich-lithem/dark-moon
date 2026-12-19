@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 28,
+ "revision": 29,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -555,5 +555,7 @@ export const S02: Scenario = {
    "note": "Thomas, 2026-12-19 11 h 24 : texte de l'alerte bleue des gens dehors en mission 2 (pas de Peur visible)."
   }
  },
- "note_ordre": "Thomas, 2026-12-19 11 h 40 : « pousser l'Âge II avant l'hiver » ; age2 passe avant hiver_sans_famine."
+ "note_ordre": "Thomas, 2026-12-19 11 h 40 : « pousser l'Âge II avant l'hiver » ; age2 passe avant hiver_sans_famine.",
+ "note_fin": "VALIDÉ par Thomas le 2026-12-19 à 12 h 22 (règle « fin de mission en accroche », STANDARD_ECRITURE.md).",
+ "fin_texte": "Sous le grenier rebâti, les maçons ont levé une dalle marquée du sceau d'Aymeric. Dessous, il y avait des os, et des traces de pas qui en sortent vers la lande."
 };

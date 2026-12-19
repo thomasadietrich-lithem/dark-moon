@@ -427,5 +427,6 @@
   "jg j3",
   "calc({0}% - 1px)",
   "<tr><td>{0}</td><td class=\"pl\">{1}</td></tr>",
-  "<tr><td style=\"color:#f3a84a\">{0}</td><td class=\"pl\" style=\"color:#f3a84a\">{1}</td></tr>"
+  "<tr><td style=\"color:#f3a84a\">{0}</td><td class=\"pl\" style=\"color:#f3a84a\">{1}</td></tr>",
+  "VALIDÉ par Thomas le 2026-12-19 à 12 h 22 (règle « fin de mission en accroche », STANDARD_ECRITURE.md)."
 ]

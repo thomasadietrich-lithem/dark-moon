@@ -1096,7 +1096,8 @@ function draw(): void {
         meilleures[SC.id] = Math.max(meilleures[SC.id] ?? 0, et);
         PREFS.ecrire("etoiles", meilleures);
         menu?.ouvrirVictoire(horloge.jour, et, {
-          texte: SC.id === "s02" ? "Le grenier est rebâti et la vallée a passé l'hiver. Le duc vous attend pour la suite." : undefined,
+          // fin en accroche, écrite par mission (champ fin_texte, Thomas, 2026-12-19 12 h 22)
+          texte: SC.fin_texte ? tr(SC.fin_texte) : undefined,
           suivante: suivante ? () => nouvellePartie("campagne", suivante) : undefined,
         });
       }
