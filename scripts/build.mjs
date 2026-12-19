@@ -25,6 +25,9 @@ if (process.argv.includes("--tests")) {
           changees: fiches.filter((f, i) => f.ressource !== base[i].ressource).map((f) => f.id),
           batiments: { meta: { images: meta.images }, images: Object.fromEntries(Object.keys(meta.images).map((k) => [k, uri(`${d}batiments/${k}.webp`, "image/webp")])) },
           routesGroupes: existsSync(d + "routes_groupes.json") ? JSON.parse(readFileSync(d + "routes_groupes.json", "utf8")) : {},
+          ...(existsSync(d + "carte_eau.png") ? { eau: uri(d + "carte_eau.png", "image/png") } : {}),
+          ...(existsSync(d + "carte_glace.png") ? { glace: uri(d + "carte_glace.png", "image/png") } : {}),
+          ...(existsSync(d + "ponts.json") ? { ponts: JSON.parse(readFileSync(d + "ponts.json", "utf8")) } : {}),
         };
       }
     }

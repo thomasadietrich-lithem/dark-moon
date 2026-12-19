@@ -13,6 +13,10 @@ export interface DonneesVariation {
   changees: number[];
   batiments: { meta: { images: Record<string, MetaImage> }; images: Record<string, string> };
   routesGroupes: Record<string, [number, number][][]>;
+  /** Eau, glace et ponts propres à la variation (lac asséché…) ; absents = ceux de la carte de base. */
+  eau?: string;
+  glace?: string;
+  ponts?: [number, number][];
 }
 declare const __CARTES__: Record<string, DonneesVariation>;
 
