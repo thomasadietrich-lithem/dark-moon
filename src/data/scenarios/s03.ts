@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 21,
+ "revision": 22,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -441,6 +441,24 @@ export const S03: Scenario = {
     }
    ],
    "note": "Thomas : « On ne comprend pas pourquoi il faut poster l'escouade sur une case de ressources, faut l'expliquer en notif. » Effets vérifiés dans src/core/combat.ts (combat à l'entrée d'une bande, purification par une escouade au repos). Thomas, 2026-12-19 16 h 11."
+  },
+  {
+   "el": "impatience",
+   "depart": "cache",
+   "allume": {
+    "objectif": "traces",
+    "moment": "debut"
+   },
+   "cibles": [
+    "objectif"
+   ],
+   "astuces": [
+    {
+     "titre": "Nouveau : l'impatience",
+     "texte": "Quand un objectif traîne, vos gens s'impatientent : le sablier de la barre d'objectif se remplit. Une fois rouge, la Peur monte jusqu'à ce que l'objectif soit atteint. Visez d'abord l'objectif en cours."
+    }
+   ],
+   "note": "Après l'escouade, pour que le joueur la voie sur un objectif simple."
   }
  ],
  "recherches_bloquees": {
@@ -526,5 +544,18 @@ export const S03: Scenario = {
  },
  "widgets_note_braseros": "Thomas, 2026-12-19 17 h 50 : faire gigoter l'arbre, puis l'onglet Militaire de l'arbre (SOUS_CIBLES de arbre : '.arb button[data-ong=\"militaire\"]:not(.on)', puis le nœud Brasero), puis les cases où poser un brasero.",
  "objectif_final_action": "combat",
+ "impatience": {
+  "actif": true,
+  "delai_jours": {
+   "1": 30,
+   "2": 45,
+   "3": 60
+  },
+  "peur": 1,
+  "tous_les_jours": 10,
+  "apres_double_tous_les_jours": 5,
+  "pause_evenement": true,
+  "note": "Thomas, 2026-12-19 19 h 47 : « Douce, dès la mission 3 ». Délai selon la difficulté de l'objectif en cours ; ensuite +1 Peur tous les 10 jours, tous les 5 jours après le double du délai. Pas d'impatience sur l'objectif final."
+ },
  "carte_variation": "avalune_3"
 } as unknown as Scenario;

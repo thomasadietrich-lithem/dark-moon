@@ -1180,4 +1180,6 @@ export const EN: Record<string, string> = {
   "Les explorateurs ont trouvé : {r}. Touchez la caisse sur la carte pour la ramasser.": "The explorers found: {r}. Touch the crate on the map to collect it.",
   "Exploration": "Exploration",
   "Le duc Enguerrand vous a confié une citadelle, dix bouches à nourrir et une lettre pour votre prédécesseur, messire Aymeric. Messire Aymeric est introuvable.": "Duke Enguerrand has given you a citadel, ten mouths to feed and a letter for your predecessor, Sir Aymeric. Sir Aymeric is nowhere to be found.",
+  "Nouveau : l'impatience": "New: impatience",
+  "Quand un objectif traîne, vos gens s'impatientent : le sablier de la barre d'objectif se remplit. Une fois rouge, la Peur monte jusqu'à ce que l'objectif soit atteint. Visez d'abord l'objectif en cours.": "When an objective drags on, your people grow impatient: the hourglass on the objective bar fills up. Once it turns red, Fear rises until the objective is met. Aim for the current objective first.",
 };

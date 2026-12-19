@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.232 — 19 décembre 2026
+- Mission 4 rév. 17 : l'Âge III demande 4 cases dans cette mission (cases_age). Missions 3 rév. 22 et 5 rév. 8 (champ impatience, pas encore utilisé par le jeu).
+
 ## 0.0.231 — 19 décembre 2026
 - Mission 4 : l'objectif « Âge III » fait gigoter le bon âge (le prochain), plus l'Âge II déjà acquis (C315).
 - Les cases demandées pour passer un âge peuvent se régler par mission (champ cases_age du scénario) (C315).

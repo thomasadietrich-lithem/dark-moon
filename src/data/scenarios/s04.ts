@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 15,
+ "revision": 17,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -15,7 +15,7 @@ export const S04: Scenario = {
   "bois": 30,
   "nourriture": 30,
   "argile": 20,
-  "note": "Âge II, citadelle II. 20 briques (plafond de départ) : il en manque 10 pour l'Âge III, soit une Briqueterie sur l'argilière 0 voisine pendant 3 mois, ou deux. Thomas, 2026-12-19 16 h 00 : mission 4, départ au nord-est."
+  "note": "Âge II, citadelle II. Âge III = 50 or + 20 briques (0.0.231) : le départ (60 or, 20 briques) suffit presque, la taxe d'urgence apporte le reste. Thomas, 2026-12-19 16 h 00 : mission 4, départ au nord-est."
  },
  "base_depart": {
   "citadelle": 2,
@@ -701,5 +701,22 @@ export const S04: Scenario = {
  "objectif_final_action": "exploration",
  "widgets_note_impot": "Thomas, 2026-12-19 19 h 34 : la Prospection et « Lever l'impôt » doivent clignoter. Ordre : citadelle → loupe Prospection de la roue → bouton de l'impôt → réserve d'or.",
  "regions_note": "Visibles et fermées réglées par Thomas dans l'atelier (19 h 39-19 h 40). La 29 n'est plus visible au départ ; Thomas la veut en forêt (fil CARTE). Chemin vers la tour 6 et les fondations 17 (29, 19) ouvert ; pierre 23 et argile 0 ouvertes.",
+ "impatience": {
+  "actif": true,
+  "delai_jours": {
+   "1": 30,
+   "2": 45,
+   "3": 60
+  },
+  "peur": 1,
+  "tous_les_jours": 10,
+  "apres_double_tous_les_jours": 5,
+  "pause_evenement": true,
+  "note": "Thomas, 2026-12-19 19 h 47 : « Douce, dès la mission 3 ». Délai selon la difficulté de l'objectif en cours ; ensuite +1 Peur tous les 10 jours, tous les 5 jours après le double du délai. Pas d'impatience sur l'objectif final."
+ },
+ "cases_age": {
+  "3": 4,
+  "note": "0.0.231 : 8 cases exigées pour l'Âge III, impossible en M4 (départ avec la seule citadelle, 15 régions fermées). 4 = citadelle 37, la 29, la tour 6 et une case de plus. Chiffre bas exprès (premiers chiffres toujours trop hauts)."
+ },
  "carte_variation": "avalune_4"
 } as unknown as Scenario;

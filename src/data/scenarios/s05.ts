@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 7,
+ "revision": 8,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -890,5 +890,18 @@ export const S05: Scenario = {
  ],
  "lune_sang_date_note": "Comme en M3 : aucune lune de sang du calendrier dans cette mission ; seules ces deux dates comptent (1re pleine lune après l'objectif + délai). Raison : départ j528, la lune de sang 514 est passée et il n'en reste qu'une en an 2 (j691, 5,4 mois), trop tôt pour 6 objectifs (fil DÉMO, 0.0.213).",
  "objectif_final_action": "combat",
+ "impatience": {
+  "actif": true,
+  "delai_jours": {
+   "1": 30,
+   "2": 45,
+   "3": 60
+  },
+  "peur": 1,
+  "tous_les_jours": 10,
+  "apres_double_tous_les_jours": 5,
+  "pause_evenement": true,
+  "note": "Thomas, 2026-12-19 19 h 47 : « Douce, dès la mission 3 ». Délai selon la difficulté de l'objectif en cours ; ensuite +1 Peur tous les 10 jours, tous les 5 jours après le double du délai. Pas d'impatience sur l'objectif final."
+ },
  "carte_variation": "avalune_5"
 } as unknown as Scenario;
