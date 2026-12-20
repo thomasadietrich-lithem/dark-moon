@@ -1,0 +1,450 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  LTH Studio - socle de la plateforme de pilotage commune a Cave Roller et Moon Crown (Thomas, 2026-12-20). Installe
+  UNE seule fois depuis CloudShell (installer.sh). Contient : l'acces de GitHub au compte sans aucune cle (OIDC), un
+  role par jeu limite a ses propres ressources, un role pour le tableau de bord commun, le plafond de droits des
+  fonctions de Moon Crown, le budget du compte (avant credits) et la detection d'anomalies. Ensuite, chaque fusion
+  validee par Thomas sur la branche main d'un jeu met AWS a jour toute seule.
+
+Parameters:
+  CreerFournisseurGitHub:
+    Type: String
+    AllowedValues: ["oui", "non"]
+    Default: "oui"
+    Description: non si le compte connait deja token.actions.githubusercontent.com (installer.sh le regarde).
+  CreerMoniteurAnomalies:
+    Type: String
+    AllowedValues: ["oui", "non"]
+    Default: "oui"
+    Description: non si un moniteur d'anomalies par service existe deja (un seul permis par compte).
+  MoniteurAnomaliesExistant:
+    Type: String
+    Default: ""
+    Description: ARN du moniteur existant, si CreerMoniteurAnomalies = non (installer.sh le remplit).
+  CourrielAlertes:
+    Type: String
+    Default: ""
+    NoEcho: true
+    Description: Adresse des alertes (budget, anomalies). Vide = ni budget ni anomalies. Jamais ecrite dans un depot.
+  BudgetMensuelUsd:
+    Type: Number
+    Default: 10
+    MinValue: 1
+    Description: Budget mensuel de tout le compte LTH (dollars, avant credits).
+  DepotCaveRoller:
+    Type: String
+    Default: thomasadietrich-lithem/Leutenheim
+    Description: Depot GitHub de Cave Roller (proprietaire/nom, casse exacte).
+  DepotMoonCrown:
+    Type: String
+    Default: thomasadietrich-lithem/dark-moon
+    Description: Depot GitHub de Moon Crown, qui porte aussi le tableau de bord commun.
+
+Conditions:
+  CreerFournisseur: !Equals [!Ref CreerFournisseurGitHub, "oui"]
+  CreerMoniteur: !Equals [!Ref CreerMoniteurAnomalies, "oui"]
+  ACourriel: !Not [!Equals [!Ref CourrielAlertes, ""]]
+  AnomaliesParCourriel: !And
+    - !Condition ACourriel
+    - !Or [!Condition CreerMoniteur, !Not [!Equals [!Ref MoniteurAnomaliesExistant, ""]]]
+
+Resources:
+  # ---------- GitHub entre sans cle : il presente un jeton signe, valable quelques minutes, pour UNE branche ----------
+  FournisseurGitHub:
+    Type: AWS::IAM::OIDCProvider
+    Condition: CreerFournisseur
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+      Tags: [{ Key: projet, Value: lth }]
+
+  # Plafond de droits des fonctions de Moon Crown (celui de Cave Roller, "lth-limite-fonctions", existe deja : pile lth-acces).
+  LimiteMoonCrown:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: mooncrown-limite-fonctions
+      Description: Plafond de droits des fonctions de Moon Crown.
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents]
+            Resource: !Sub "arn:aws:logs:*:${AWS::AccountId}:log-group:/aws/lambda/mooncrown-*"
+          - Effect: Allow
+            Action: [s3:GetObject, s3:PutObject, s3:ListBucket]
+            Resource: ["arn:aws:s3:::mooncrown-*", "arn:aws:s3:::mooncrown-*/*"]
+          - Effect: Allow
+            Action: lambda:PutFunctionConcurrency
+            Resource: !Sub "arn:aws:lambda:*:${AWS::AccountId}:function:mooncrown-*"
+
+  # Droits communs aux deux jeux et au tableau de bord : lire l'etat du compte, sans rien changer.
+  LectureCommune:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: lth-github-lecture
+      Description: Lectures dont chaque mise en ligne a besoin (aucune ecriture).
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action:
+              - cloudformation:ValidateTemplate
+              - cloudformation:GetTemplateSummary
+              - cloudformation:DescribeStacks
+              - cloudformation:ListStacks
+              - lambda:GetAccountSettings
+              - lambda:ListFunctions
+              - s3:ListAllMyBuckets
+              - logs:DescribeLogGroups
+              - cloudwatch:DescribeAlarms
+              - sns:ListTopics
+              - iam:GetRole
+              - iam:GetRolePolicy
+              - iam:GetPolicy
+              - iam:ListRolePolicies
+              - iam:ListAttachedRolePolicies
+              - budgets:ViewBudget
+              - budgets:DescribeBudget*
+              - cloudfront:Get*
+              - cloudfront:List*
+              - cloudfront:DescribeFunction
+            Resource: "*"
+
+  # ---------- Cave Roller : memes droits que lth-deploiement-stats (pile lth-acces), pour la branche main seulement ----------
+  RoleCaveRoller:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: lth-github-caveroller
+      Description: GitHub (branche main de Cave Roller) met a jour la pile caveroller-stats et son tableau de bord.
+      MaxSessionDuration: 3600
+      Tags: [{ Key: projet, Value: caveroller }]
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: !Sub "arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com" }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                "token.actions.githubusercontent.com:aud": sts.amazonaws.com
+                "token.actions.githubusercontent.com:sub": !Sub "repo:${DepotCaveRoller}:ref:refs/heads/main"
+      ManagedPolicyArns: [!Ref LectureCommune]
+      Policies:
+        - PolicyName: statistiques-cave-roller
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Pile
+                Effect: Allow
+                Action: "cloudformation:*"
+                Resource:
+                  - !Sub "arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/caveroller-stats/*"
+                  - !Sub "arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:changeSet/*"
+              - Sid: Fonctions
+                Effect: Allow
+                Action: "lambda:*"
+                Resource: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:caveroller-*"
+              - Sid: Stockage
+                Effect: Allow
+                Action: "s3:*"
+                Resource: ["arn:aws:s3:::caveroller-*", "arn:aws:s3:::caveroller-*/*"]
+              - Sid: Journaux
+                Effect: Allow
+                Action: "logs:*"
+                Resource: !Sub "arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/caveroller-*"
+              - Sid: Alertes
+                Effect: Allow
+                Action: "sns:*"
+                Resource: !Sub "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:caveroller-*"
+              - Sid: Alarmes
+                Effect: Allow
+                Action: [cloudwatch:PutMetricAlarm, cloudwatch:DeleteAlarms, cloudwatch:TagResource, cloudwatch:UntagResource, cloudwatch:ListTagsForResource]
+                Resource: !Sub "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:caveroller-*"
+              - Sid: Horloge
+                Effect: Allow
+                Action: "events:*"
+                Resource: !Sub "arn:aws:events:${AWS::Region}:${AWS::AccountId}:rule/caveroller-*"
+              - Sid: Catalogue
+                Effect: Allow
+                Action: "glue:*"
+                Resource:
+                  - !Sub "arn:aws:glue:${AWS::Region}:${AWS::AccountId}:catalog"
+                  - !Sub "arn:aws:glue:${AWS::Region}:${AWS::AccountId}:database/caveroller*"
+                  - !Sub "arn:aws:glue:${AWS::Region}:${AWS::AccountId}:table/caveroller*/*"
+              - Sid: Requetes
+                Effect: Allow
+                Action: "athena:*"
+                Resource: !Sub "arn:aws:athena:${AWS::Region}:${AWS::AccountId}:workgroup/caveroller*"
+              - Sid: Budget
+                Effect: Allow
+                Action: "budgets:*"
+                Resource: !Sub "arn:aws:budgets::${AWS::AccountId}:budget/caveroller-*"
+              # La distribution de Cave Roller n'a pas d'etiquette : on autorise CloudFront, mais jamais les
+              # distributions ni les fonctions de Moon Crown ou du tableau de bord commun.
+              - Sid: PageEnLigne
+                Effect: Allow
+                Action: "cloudfront:*"
+                Resource: "*"
+              - Sid: JamaisLesDistributionsDesAutres
+                Effect: Deny
+                Action: [cloudfront:UpdateDistribution, cloudfront:DeleteDistribution, cloudfront:CreateInvalidation]
+                Resource: "*"
+                Condition:
+                  StringEquals:
+                    "aws:ResourceTag/projet": [mooncrown, lth]
+              - Sid: JamaisLesFonctionsCloudFrontDesAutres
+                Effect: Deny
+                Action: [cloudfront:UpdateFunction, cloudfront:DeleteFunction, cloudfront:PublishFunction]
+                Resource:
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:function/mooncrown-*"
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:function/lth-*"
+              - Sid: RolesAvecLimite
+                Effect: Allow
+                Action: [iam:CreateRole, iam:PutRolePolicy, iam:DeleteRolePolicy, iam:AttachRolePolicy, iam:DetachRolePolicy, iam:PutRolePermissionsBoundary]
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/caveroller-stats-*"
+                Condition:
+                  StringEquals:
+                    "iam:PermissionsBoundary": !Sub "arn:aws:iam::${AWS::AccountId}:policy/lth-limite-fonctions"
+              - Sid: RolesAutres
+                Effect: Allow
+                Action: [iam:DeleteRole, iam:TagRole, iam:UntagRole, iam:UpdateRoleDescription]
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/caveroller-stats-*"
+              - Sid: DonnerUnRoleAUneFonction
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/caveroller-stats-*"
+                Condition:
+                  StringEquals:
+                    "iam:PassedToService": lambda.amazonaws.com
+
+  # ---------- Moon Crown : memes droits que l'ancien lth-deploiement-mooncrown, pour la branche main seulement ----------
+  RoleMoonCrown:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: lth-github-mooncrown
+      Description: GitHub (branche main de Moon Crown) met a jour la pile mooncrown-stats et son tableau de bord.
+      MaxSessionDuration: 3600
+      Tags: [{ Key: projet, Value: mooncrown }]
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: !Sub "arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com" }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                "token.actions.githubusercontent.com:aud": sts.amazonaws.com
+                "token.actions.githubusercontent.com:sub": !Sub "repo:${DepotMoonCrown}:ref:refs/heads/main"
+      ManagedPolicyArns: [!Ref LectureCommune]
+      Policies:
+        - PolicyName: statistiques-moon-crown
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Pile
+                Effect: Allow
+                Action: "cloudformation:*"
+                Resource:
+                  - !Sub "arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/mooncrown-stats/*"
+                  - !Sub "arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:changeSet/*"
+              - Sid: Fonctions
+                Effect: Allow
+                Action: "lambda:*"
+                Resource: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:mooncrown-*"
+              - Sid: Stockage
+                Effect: Allow
+                Action: "s3:*"
+                Resource: ["arn:aws:s3:::mooncrown-*", "arn:aws:s3:::mooncrown-*/*"]
+              - Sid: Journaux
+                Effect: Allow
+                Action: "logs:*"
+                Resource: !Sub "arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/mooncrown-*"
+              - Sid: Alertes
+                Effect: Allow
+                Action: "sns:*"
+                Resource: !Sub "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:mooncrown-*"
+              - Sid: Alarmes
+                Effect: Allow
+                Action: [cloudwatch:PutMetricAlarm, cloudwatch:DeleteAlarms, cloudwatch:TagResource, cloudwatch:UntagResource, cloudwatch:ListTagsForResource]
+                Resource: !Sub "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:mooncrown-*"
+              - Sid: Horloge
+                Effect: Allow
+                Action: "events:*"
+                Resource: !Sub "arn:aws:events:${AWS::Region}:${AWS::AccountId}:rule/mooncrown-*"
+              - Sid: PageEnLigne
+                Effect: Allow
+                Action: "cloudfront:*"
+                Resource: "*"
+              - Sid: JamaisLesAutresDistributions
+                Effect: Deny
+                Action: [cloudfront:UpdateDistribution, cloudfront:DeleteDistribution, cloudfront:CreateInvalidation]
+                Resource: "*"
+                Condition:
+                  StringNotEquals:
+                    "aws:ResourceTag/projet": mooncrown
+              - Sid: DistributionToujoursEtiquetee
+                Effect: Deny
+                Action: cloudfront:CreateDistribution
+                Resource: "*"
+                Condition:
+                  StringNotEquals:
+                    "aws:RequestTag/projet": mooncrown
+              - Sid: JamaisLesAutresFonctionsCloudFront
+                Effect: Deny
+                Action: [cloudfront:UpdateFunction, cloudfront:DeleteFunction, cloudfront:PublishFunction]
+                NotResource: !Sub "arn:aws:cloudfront::${AWS::AccountId}:function/mooncrown-*"
+              - Sid: RolesAvecLimite
+                Effect: Allow
+                Action: [iam:CreateRole, iam:PutRolePolicy, iam:DeleteRolePolicy, iam:AttachRolePolicy, iam:DetachRolePolicy, iam:PutRolePermissionsBoundary]
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/mooncrown-stats-*"
+                Condition:
+                  StringEquals:
+                    "iam:PermissionsBoundary": !Ref LimiteMoonCrown
+              - Sid: RolesAutres
+                Effect: Allow
+                Action: [iam:DeleteRole, iam:TagRole, iam:UntagRole, iam:UpdateRoleDescription]
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/mooncrown-stats-*"
+              - Sid: DonnerUnRoleAUneFonction
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/mooncrown-stats-*"
+                Condition:
+                  StringEquals:
+                    "iam:PassedToService": lambda.amazonaws.com
+              - Sid: Reglages
+                Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/lth/*"
+              - Sid: ReglagesChiffres
+                Effect: Allow
+                Action: kms:Decrypt
+                Resource: "*"
+                Condition:
+                  StringEquals:
+                    "kms:ViaService": !Sub "ssm.${AWS::Region}.amazonaws.com"
+
+  # ---------- Tableau de bord commun (pile lth-pilotage), mis a jour depuis la branche main de Moon Crown ----------
+  RolePilotage:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: lth-github-pilotage
+      Description: GitHub (branche main de Moon Crown) met a jour le tableau de bord commun (pile lth-pilotage).
+      MaxSessionDuration: 3600
+      Tags: [{ Key: projet, Value: lth }]
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: !Sub "arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com" }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                "token.actions.githubusercontent.com:aud": sts.amazonaws.com
+                "token.actions.githubusercontent.com:sub": !Sub "repo:${DepotMoonCrown}:ref:refs/heads/main"
+      ManagedPolicyArns: [!Ref LectureCommune]
+      Policies:
+        - PolicyName: tableau-de-bord-commun
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Pile
+                Effect: Allow
+                Action: "cloudformation:*"
+                Resource:
+                  - !Sub "arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/lth-pilotage/*"
+                  - !Sub "arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:changeSet/*"
+              - Sid: Stockage
+                Effect: Allow
+                Action: "s3:*"
+                Resource: ["arn:aws:s3:::lth-pilotage-*", "arn:aws:s3:::lth-pilotage-*/*"]
+              - Sid: AdressesDesEtiquettes
+                Effect: Allow
+                Action: lambda:GetFunctionUrlConfig
+                Resource:
+                  - !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:caveroller-*"
+                  - !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:mooncrown-*"
+              - Sid: PageEnLigne
+                Effect: Allow
+                Action: "cloudfront:*"
+                Resource: "*"
+              - Sid: JamaisLesAutresDistributions
+                Effect: Deny
+                Action: [cloudfront:UpdateDistribution, cloudfront:DeleteDistribution, cloudfront:CreateInvalidation]
+                Resource: "*"
+                Condition:
+                  StringNotEquals:
+                    "aws:ResourceTag/projet": lth
+              - Sid: DistributionToujoursEtiquetee
+                Effect: Deny
+                Action: cloudfront:CreateDistribution
+                Resource: "*"
+                Condition:
+                  StringNotEquals:
+                    "aws:RequestTag/projet": lth
+              - Sid: JamaisLesAutresFonctionsCloudFront
+                Effect: Deny
+                Action: [cloudfront:UpdateFunction, cloudfront:DeleteFunction, cloudfront:PublishFunction]
+                NotResource: !Sub "arn:aws:cloudfront::${AWS::AccountId}:function/lth-*"
+              - Sid: Reglages
+                Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/lth/*"
+              - Sid: ReglagesChiffres
+                Effect: Allow
+                Action: kms:Decrypt
+                Resource: "*"
+                Condition:
+                  StringEquals:
+                    "kms:ViaService": !Sub "ssm.${AWS::Region}.amazonaws.com"
+
+  # ---------- Argent : un budget pour tout le compte, AVANT credits (lecons NeuroVision) ----------
+  BudgetCompte:
+    Type: AWS::Budgets::Budget
+    Condition: ACourriel
+    Properties:
+      Budget:
+        BudgetName: lth-compte-mensuel
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: { Amount: !Ref BudgetMensuelUsd, Unit: USD }
+        # Avant credits : sinon le budget ne bouge pas tant que les credits gratuits paient.
+        CostTypes: { IncludeCredit: false, IncludeRefund: false }
+      NotificationsWithSubscribers:
+        # 10 % : signal mensuel et test de bout en bout ; s'il n'arrive plus, la chaine est cassee.
+        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 10, ThresholdType: PERCENTAGE }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref CourrielAlertes }]
+        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 50, ThresholdType: PERCENTAGE }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref CourrielAlertes }]
+        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 100, ThresholdType: PERCENTAGE }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref CourrielAlertes }]
+        - Notification: { NotificationType: FORECASTED, ComparisonOperator: GREATER_THAN, Threshold: 100, ThresholdType: PERCENTAGE }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref CourrielAlertes }]
+
+  # Detection d'anomalies : ne remplace pas le budget (un cout constant depuis le premier jour n'est pas une anomalie).
+  MoniteurAnomalies:
+    Type: AWS::CE::AnomalyMonitor
+    Condition: CreerMoniteur
+    Properties:
+      MonitorName: lth-services
+      MonitorType: DIMENSIONAL
+      MonitorDimension: SERVICE
+
+  AbonnementAnomalies:
+    Type: AWS::CE::AnomalySubscription
+    Condition: AnomaliesParCourriel
+    Properties:
+      SubscriptionName: lth-anomalies
+      Frequency: DAILY
+      MonitorArnList: [!If [CreerMoniteur, !Ref MoniteurAnomalies, !Ref MoniteurAnomaliesExistant]]
+      Subscribers: [{ Type: EMAIL, Address: !Ref CourrielAlertes }]
+      ThresholdExpression: '{"Dimensions":{"Key":"ANOMALY_TOTAL_IMPACT_ABSOLUTE","MatchOptions":["GREATER_THAN_OR_EQUAL"],"Values":["1"]}}'
+
+Outputs:
+  RoleCaveRoller:
+    Value: !GetAtt RoleCaveRoller.Arn
+  RoleMoonCrown:
+    Value: !GetAtt RoleMoonCrown.Arn
+  RolePilotage:
+    Value: !GetAtt RolePilotage.Arn
+  Budget:
+    Value: !If [ACourriel, "lth-compte-mensuel (avant credits)", "aucun : pas de courriel donne"]

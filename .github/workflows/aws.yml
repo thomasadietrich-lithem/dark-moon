@@ -1,0 +1,37 @@
+# Moon Crown : apres chaque fusion sur main qui touche AWS, GitHub met a jour les statistiques du jeu, puis le tableau
+# de bord commun LTH (toujours apres le jeu, qui doit exister). Peut aussi se lancer a la main (onglet Actions).
+name: Mettre AWS a jour
+on:
+  push:
+    branches: [main]
+    paths:
+      - "aws/**"
+      - "src/data/missions.ts"
+      - ".github/workflows/aws*.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  jeu:
+    uses: ./.github/workflows/aws-jeu.yml
+    with:
+      jeu: mooncrown
+      compte: ${{ vars.AWS_COMPTE }}
+  pilotage:
+    needs: jeu
+    runs-on: ubuntu-latest
+    concurrency:
+      group: aws-pilotage
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Connexion a AWS (sans cle, role lth-github-pilotage)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ vars.AWS_COMPTE }}:role/lth-github-pilotage
+          role-session-name: github-pilotage-${{ github.run_id }}
+          aws-region: eu-west-3
+          mask-aws-account-id: true
+      - name: Tableau de bord commun
+        run: bash aws/plateforme/deployer-pilotage.sh

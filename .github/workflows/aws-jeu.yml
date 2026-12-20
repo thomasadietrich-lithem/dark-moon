@@ -1,0 +1,44 @@
+# Mise a jour AWS d'UN jeu LTH Studio, la meme pour tous les jeux (Thomas, 2026-12-20 : « meme process de
+# deploiement des mises a jour »). Appelee par .github/workflows/aws.yml de chaque depot de jeu, apres une fusion sur
+# main. GitHub entre dans AWS sans aucune cle (OIDC), avec le role du jeu cree par le socle (aws/plateforme/socle.yaml),
+# qui n'accepte que la branche main de ce depot. Le script est celui de dark-moon (main) : une seule version pour tous.
+name: AWS d'un jeu (commun LTH)
+on:
+  workflow_call:
+    inputs:
+      jeu:
+        description: caveroller ou mooncrown
+        type: string
+        required: true
+      compte:
+        description: Numero du compte AWS de LTH (variable AWS_COMPTE du depot)
+        type: string
+        required: true
+jobs:
+  aws:
+    name: AWS ${{ inputs.jeu }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: aws-${{ inputs.jeu }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils communs LTH (dark-moon, main)
+        uses: actions/checkout@v4
+        with:
+          repository: thomasadietrich-lithem/dark-moon
+          ref: main
+          path: .lth
+          sparse-checkout: aws/plateforme
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Connexion a AWS (sans cle, role lth-github-${{ inputs.jeu }})
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ inputs.compte }}:role/lth-github-${{ inputs.jeu }}
+          role-session-name: github-${{ inputs.jeu }}-${{ github.run_id }}
+          aws-region: eu-west-3
+          mask-aws-account-id: true
+      - name: Mise a jour et verification en ligne
+        run: bash .lth/aws/plateforme/deployer-jeu.sh aws/jeu.json

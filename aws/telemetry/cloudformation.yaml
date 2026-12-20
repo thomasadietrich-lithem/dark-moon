@@ -28,7 +28,7 @@ Parameters:
     Default: 0
     MinValue: 0
     MaxValue: 10
-    Description: Appels simultanes au plus de la fonction qui recoit les evenements. 0 = pas de reserve (compte limite a 10 appels simultanes au total) ; TOUT_DEPLOYER met 2 si le compte le permet.
+    Description: Appels simultanes au plus de la fonction qui recoit les evenements. 0 = pas de reserve (compte limite a 10 appels simultanes au total) ; la mise a jour GitHub met 2 si le compte le permet.
   MaxPer5Min:
     Type: Number
     Default: 300
@@ -37,19 +37,15 @@ Parameters:
     Type: Number
     Default: 20000
     Description: Coupe-circuit - appels acceptes au plus en un jour avant fermeture automatique.
-  MonthlyBudgetUsd:
-    Type: Number
-    Default: 5
-    Description: Budget mensuel du compte (dollars) ; un courriel part a 50 % et a 100 % (seulement si AlertEmail est donne).
   AlertEmail:
     Type: String
     Default: ""
     NoEcho: true
-    Description: Adresse qui recoit les alertes (coupe-circuit, budget). Vide = pas de courriel. Jamais ecrite dans le depot.
+    Description: Adresse qui recoit les alertes du coupe-circuit. Vide = pas de courriel. Jamais ecrite dans le depot.
   Empreinte:
     Type: String
     Default: ""
-    Description: Empreinte du modele en ligne (SHA-256 du fichier), posee par TOUT_DEPLOYER pour ne pas republier ce qui est deja en ligne.
+    Description: Empreinte du modele en ligne (SHA-256 du fichier), posee par la mise a jour GitHub pour ne pas republier ce qui est deja en ligne.
 
 Conditions:
   HasEmail: !Not [!Equals [!Ref AlertEmail, ""]]
@@ -260,7 +256,7 @@ Resources:
 
   # ---------- Coupe-circuit ----------
   # Trop d'appels (abus) : une alarme previent une petite fonction qui ferme la reception (zero appel autorise).
-  # Les joueurs gardent leurs evenements sur l'appareil. TOUT_DEPLOYER rouvre, apres avoir compris la cause.
+  # Les joueurs gardent leurs evenements sur l'appareil. la mise a jour GitHub rouvre, apres avoir compris la cause.
   BreakerTopic:
     Type: AWS::SNS::Topic
     Properties:
@@ -381,28 +377,7 @@ Resources:
       TreatMissingData: notBreaching
       AlarmActions: [!Ref BreakerTopic]
 
-  # Budget de tout le compte (les chiffres d'AWS ont plusieurs heures de retard : c'est une alerte, pas un coupe-circuit).
-  AccountBudget:
-    Type: AWS::Budgets::Budget
-    Condition: HasEmail
-    Properties:
-      Budget:
-        BudgetName: mooncrown-budget-mensuel
-        BudgetType: COST
-        TimeUnit: MONTHLY
-        BudgetLimit:
-          Amount: !Ref MonthlyBudgetUsd
-          Unit: USD
-        # Avant credits : sinon le budget ne bouge pas tant que les credits gratuits paient (lecon NeuroVision).
-        CostTypes: { IncludeCredit: false, IncludeRefund: false }
-      NotificationsWithSubscribers:
-        # Seuil bas (10 %) : sert de test de bout en bout et de signal mensuel ; s'il n'arrive plus, la chaine est cassee.
-        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 10, ThresholdType: PERCENTAGE }
-          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
-        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 50, ThresholdType: PERCENTAGE }
-          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
-        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 100, ThresholdType: PERCENTAGE }
-          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
+  # Budget du compte : dans le socle commun LTH (aws/plateforme/socle.yaml, budget lth-compte-mensuel, avant credits).
 
   # ---------- Tableau de bord ----------
   DashboardBucket:
@@ -453,6 +428,15 @@ Resources:
             Condition:
               StringEquals:
                 "AWS:SourceArn": !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
+          # Tableau de bord commun LTH (pile lth-pilotage) : toute distribution de CE compte, derriere son mot de passe.
+          - Sid: LectureParLeTableauCommun
+            Effect: Allow
+            Principal: { Service: cloudfront.amazonaws.com }
+            Action: s3:GetObject
+            Resource: !Sub "${DashboardBucket.Arn}/*"
+            Condition:
+              ArnLike:
+                "AWS:SourceArn": !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/*"
 
   # Toutes les 10 minutes, une fonction relit les evenements et ecrit data.json (une ligne par partie ; les numeros
   # d'appareil sont remplaces par le code joueur de cinq signes).
@@ -762,6 +746,25 @@ Resources:
       Principal: cloudfront.amazonaws.com
       InvokedViaFunctionUrl: true
       SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
+
+  # Etiquettes saisies depuis le tableau de bord commun LTH (pile lth-pilotage).
+  TagsUrlPermissionPortail:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref TagsFunction
+      Action: lambda:InvokeFunctionUrl
+      Principal: cloudfront.amazonaws.com
+      FunctionUrlAuthType: AWS_IAM
+      SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/*"
+
+  TagsInvokePermissionPortail:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref TagsFunction
+      Action: lambda:InvokeFunction
+      Principal: cloudfront.amazonaws.com
+      InvokedViaFunctionUrl: true
+      SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/*"
 
   # ---------- CloudFront : une seule adresse pour tout ----------
   #   /api/events  : envois du jeu (porte d'entree, sans mot de passe)

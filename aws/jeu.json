@@ -1,0 +1,15 @@
+{
+  "jeu": "mooncrown",
+  "nom": "Moon Crown",
+  "pile": "mooncrown-stats",
+  "modele": "aws/telemetry/cloudformation.yaml",
+  "page": "aws/telemetry/dashboard",
+  "fichiers": ["index.html", "noms.json", "logo_studio.png", "logo_jeu.png"],
+  "avant": "npm ci --silent && node aws/telemetry/dashboard/noms.mjs",
+  "reception": "mooncrown-stats",
+  "bilan": "mooncrown-stats-bilan",
+  "reserve": 2,
+  "reglages": { "DashboardPassword": "/lth/pilotage/mot-de-passe", "AlertEmail": "/lth/alertes/courriel" },
+  "sortieAdresse": "AdresseEvenements",
+  "verification": "cloudfront"
+}
