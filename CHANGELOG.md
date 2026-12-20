@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.269 — 20 décembre 2026
+- Missions 4 et 5 : la recherche Brasero est acquise dès le départ (la mission 3 l'a déjà fait chercher).
+
 ## 0.0.268 — 20 décembre 2026
 - Chaque brasero allumé fait baisser la Peur de 3, une seule fois par brasero (cause « Braseros », s05 rév. 14).
 - Quand la Peur recule (brasero, terres ouvertes), un crâne « −N » vert monte au-dessus de la case (C378).

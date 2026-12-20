@@ -3510,6 +3510,8 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
   // C253 : la mission 3 et les suivantes reprennent à l'âge II (la mission 2 s'y termine), sauf si le scénario dit autre chose
   const ageDep = (SC as { age_depart?: number }).age_depart ?? (jeu.mode === "campagne" && jeu.mission >= 3 ? 2 : 1);
   for (let a = 2; a <= ageDep; a++) arbre?.acquis.add(`age${a}`);
+  // ÉVÉNEMENTS (2026-12-20) : la mission 3 a fait chercher le Brasero ; les missions 4 et 5 le donnent d'emblée
+  if (jeu.mode === "campagne" && jeu.mission >= 4) arbre?.acquis.add("lumiere1");
   jeu.age = Math.max(jeu.age, ageDep);
   // s04 rév. 1 : mission avancée = niveaux de départ des bâtiments de la citadelle, et influence de départ (%)
   const bd = (SC as { base_depart?: Record<string, number> }).base_depart;
