@@ -74,6 +74,8 @@ export interface Bande {
  * d'engeance corrompent, une case à la fois. En entrant dans une case, elles tentent de la corrompre (chance) ou
  * rôdent 8 à 17 jours puis repartent. Vitesse par jour ; une case du joueur sans bande redescend de 1 par jour.
  */
+/** C329 : rythme d'attaque d'une case du joueur par une bande qui ne corrompt pas d'habitude (bêtes, brigands). */
+export const ATTAQUE_TERRES = { chance: 1, parJour: 0.6 };
 export const CORRUPTION: Partial<Record<Famille, { chance: number; parJour: number }>> = {
   morts: { chance: 0.4, parJour: 0.8 },
   engeance: { chance: 0.75, parJour: 1.5 },
@@ -222,6 +224,13 @@ export class Bataille {
         }
         continue;
       }
+      // C329 (Thomas, 2026-12-19 21 h 40) : une bande qui tombe sur une case du joueur s'arrête et l'attaque tout de suite ;
+      // elle y reste tant que la case n'est pas perdue (les bandes à but fixe du scénario suivent leur but)
+      // C340 (Thomas, 2026-12-20 9 h 48) : aucune bande ne repart avant d'avoir pris la case, même celles du scénario
+      if ((carte.possede(b.tuile) || (b.corrompt && !b.butFixe && CORRUPTION[b.famille])) && (this.corruption[b.tuile] ?? 0) < 100) {
+        b.corrompt = true;
+        continue;
+      }
       // corruption v3 : la bande reste tant que la case n'est pas prise, puis gagne une case voisine
       const cor = CORRUPTION[b.famille];
       if (cor && !b.butFixe) {
@@ -270,7 +279,8 @@ export class Bataille {
     const dj = this.pasJours;
     const sous = new Set<number>();
     for (const b of this.bandes) {
-      const cor = CORRUPTION[b.famille];
+      // C329 : toute bande attaque une case du joueur où elle se tient, même celles qui ne corrompent pas ailleurs
+      const cor = CORRUPTION[b.famille] ?? (carte.possede(b.tuile) ? ATTAQUE_TERRES : undefined);
       if (!cor || !b.corrompt || b.vers !== undefined || this.combatSur(b.tuile)) continue;
       sous.add(b.tuile);
       const avant = this.corruption[b.tuile] ?? 0;

@@ -124,7 +124,7 @@ export class AnimatedMap {
   private dernierTrou = 0;
   gains: { picto: string; quantite: number; t0: number; x?: number; y?: number }[] = [];
   /** Caisses de prospection à ramasser (C219), en coordonnées de carte. */
-  caisses: { stock: string; x: number; y: number }[] = [];
+  caisses: { stock: string; x: number; y: number; clignote?: boolean }[] = [];
   /** Cases dont le bâtiment est peint sur la carte : leur picto n'est plus dessiné. */
   tuilesPeintes = new Set<number>();
   /** Bandes ennemies et mêlées : dessinées par le jeu (coordonnées de carte), avant les escouades. */
@@ -1055,6 +1055,9 @@ export class AnimatedMap {
    * s'en rende compte ») : id → [instant, baisse en or]. Frontière dorée qui pulse trois fois et « −1 » qui monte.
    */
   baisses = new Map<number, [number, number]>();
+  /** C338 : escouades qui récoltent leur case (halo au sol et « + » colorés sur la case). */
+  boosts: { tuile: number; x: number; y: number; ressource: string }[] = [];
+  private pointsBoost = new Map<number, [number, number][]>();
   private baisse = canvas(MW, MH);
   private baisseCle = "";
   /** Cases à vous attaquées (une bande s'y tient) : leur frontière clignote en rouge. */
@@ -1202,25 +1205,96 @@ export class AnimatedMap {
   /** Rectangles des widgets, en pixels du canevas : un cadenas dessous s'efface presque (C321). */
   zonesUI: { x0: number; y0: number; x1: number; y1: number }[] = [];
 
-  /** C328 : cases à nous où se tiennent des monstres. */
-  invasions: number[] = [];
-
-  private dessinerInvasions(g: CanvasRenderingContext2D, t: number): void {
-    for (const id of this.invasions) {
-      const f = this.fiches[id];
-      if (!f || this.hidden.has(id)) continue;
-      const R = this.largeurCase() * 0.42;
-      const u = (t % 1.4) / 1.4;
+  private contours = new Map<number, [number, number][]>();
+  /** C329 : contour d'une case (bord suivi pixel à pixel, adouci), en unités de carte, mis en cache. */
+  /** C338 : couleur des « + » selon la production (Thomas : blé jaune, poisson bleu, bois marron, brique orange-rose, pierre grise, fer orange). */
+  private COULEUR_BOOST: Record<string, string> = {
+    nourriture: "255,214,90", elevage: "255,214,90", peche: "120,190,255", bois: "176,120,70",
+    argile: "240,140,120", pierre: "190,190,195", fer: "245,140,50",
+  };
+  private dessinerBoosts(g: CanvasRenderingContext2D, t: number, px: number): void {
+    for (const B of this.boosts) {
+      if (this.hidden.has(B.tuile)) continue;
+      const col = this.COULEUR_BOOST[B.ressource] ?? "255,214,120";
+      // halo brillant au sol sous les soldats
+      const R = this.largeurCase() * 0.2;
+      const a = 0.35 + 0.15 * Math.sin(t * 2.4);
       g.save();
-      g.strokeStyle = `rgba(220,40,30,${0.85 * (1 - u)})`;
-      g.lineWidth = 3;
-      g.beginPath(); g.arc(f.x, f.y, R * (0.55 + 0.45 * u), 0, Math.PI * 2); g.stroke();
-      g.strokeStyle = "rgba(220,40,30,0.55)";
-      g.lineWidth = 1.5;
-      g.beginPath(); g.arc(f.x, f.y, R * 0.55, 0, Math.PI * 2); g.stroke();
+      g.translate(B.x, B.y + R * 0.15);
+      g.scale(1, 0.38);
+      const gr = g.createRadialGradient(0, 0, 0, 0, 0, R);
+      gr.addColorStop(0, `rgba(255,230,160,${a})`);
+      gr.addColorStop(1, "rgba(255,230,160,0)");
+      g.fillStyle = gr;
+      g.beginPath();
+      g.arc(0, 0, R, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+      // « + » qui montent un peu partout sur la case
+      let pts = this.pointsBoost.get(B.tuile);
+      if (!pts) {
+        pts = [];
+        const c = this.contourCase(B.tuile);
+        if (c.length) {
+          const xs = c.map((p) => p[0]), ys = c.map((p) => p[1]);
+          const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+          for (let k = 0; k < 200 && pts.length < 9; k++) {
+            const x = x0 + Math.random() * (x1 - x0), y = y0 + Math.random() * (y1 - y0);
+            if (this.regionAt(x, y) === B.tuile && !this.surEau(x, y)) pts.push([x, y]);
+          }
+        }
+        this.pointsBoost.set(B.tuile, pts);
+      }
+      g.save();
+      g.lineCap = "round";
+      pts.forEach(([x, y], i) => {
+        const u = ((t / 2.6) + i / pts!.length) % 1;
+        const al = u < 0.2 ? u / 0.2 : 1 - (u - 0.2) / 0.8;
+        const yy = y - u * 26 * px, s = (5.5 + 2 * (1 - u)) * px;
+        g.strokeStyle = `rgba(20,14,10,${(0.45 * al).toFixed(3)})`;
+        g.lineWidth = 5 * px;
+        g.beginPath(); g.moveTo(x - s, yy); g.lineTo(x + s, yy); g.moveTo(x, yy - s); g.lineTo(x, yy + s); g.stroke();
+        g.strokeStyle = `rgba(${col},${(0.95 * al).toFixed(3)})`;
+        g.lineWidth = 2.8 * px;
+        g.stroke();
+      });
       g.restore();
     }
   }
+
+  contourCase(id: number): [number, number][] {
+    const c = this.contours.get(id);
+    if (c) return c;
+    const v = id + 1, bb = this.bounds[id];
+    const dedans = (x: number, y: number) => x >= 0 && y >= 0 && x < MW && y < MH && this.ids[y * MW + x] === v;
+    let sx = -1, sy = -1;
+    for (let y = bb.y0; y <= bb.y1 && sx < 0; y++) for (let x = bb.x0; x <= bb.x1; x++) if (dedans(x, y)) { sx = x; sy = y; break; }
+    const pts: [number, number][] = [];
+    if (sx >= 0) {
+      // suivi du bord (voisinage de Moore)
+      const D = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+      let x = sx, y = sy, dir = 7, n = 0;
+      do {
+        pts.push([x + 0.5, y + 0.5]);
+        let k = 0;
+        for (; k < 8; k++) { const d = (dir + 6 + k) % 8; if (dedans(x + D[d][0], y + D[d][1])) { x += D[d][0]; y += D[d][1]; dir = d; break; } }
+        if (k === 8) break;
+      } while ((x !== sx || y !== sy) && ++n < 20000);
+    }
+    // un point sur trois, puis moyenne glissante
+    const r = pts.filter((_, i) => i % 3 === 0);
+    const L = r.length, out: [number, number][] = [];
+    for (let i = 0; i < L; i++) {
+      let ax = 0, ay = 0;
+      for (let k = -3; k <= 3; k++) { const q = r[(i + k + L) % L]; ax += q[0]; ay += q[1]; }
+      out.push([ax / 7, ay / 7]);
+    }
+    this.contours.set(id, out);
+    return out;
+  }
+
+  /** C328 : cases à nous où se tiennent des monstres. */
+  invasions: number[] = [];
 
   private dessinerCadenas(g: CanvasRenderingContext2D): void {
     if (!this.cadenas.length) return;
@@ -1773,9 +1847,34 @@ export class AnimatedMap {
       this.attaqueCle = ca;
       this.calqueUni(att, [255, 60, 40], this.attaque);
     }
-    if (att.length) {
-      g.globalAlpha = Math.max(0, Math.sin(t * 5));
-      g.drawImage(this.attaque, 0, 0);
+    this.dessinerBoosts(g, t, px);
+    // C329 (Thomas, 2026-12-19 21 h 40) : territoire contesté = frontière en tirets rouge orangé qui défilent, et qui
+    // recule par moments vers l'intérieur de la case (plus de clignotement)
+    const contestes = new Set([...att, ...this.invasions]);
+    for (const id of contestes) {
+      if (this.hidden.has(id)) continue;
+      const pts = this.contourCase(id);
+      if (pts.length < 4) continue;
+      const f = this.fiches[id];
+      const cyc = (t % 4) / 4;
+      const recul = cyc > 0.7 ? Math.sin(((cyc - 0.7) / 0.3) * Math.PI) * 0.06 : 0;
+      g.save();
+      g.translate(f.x, f.y);
+      g.scale(1 - recul, 1 - recul);
+      g.translate(-f.x, -f.y);
+      g.beginPath();
+      g.moveTo(pts[0][0], pts[0][1]);
+      for (const [x, y] of pts) g.lineTo(x, y);
+      g.closePath();
+      g.lineJoin = "round";
+      // C341 (Thomas, 2026-12-20 9 h 50 : « le rouge surcharge l'écran ») : tirets plus fins et plus doux, sans sous-couche sombre
+      g.setLineDash([7 * px, 7 * px]);
+      g.lineDashOffset = -t * 10 * px;
+      g.strokeStyle = "rgba(240,110,60,0.6)";
+      g.lineWidth = 1.6 * px;
+      g.stroke();
+      g.setLineDash([]);
+      g.restore();
     }
     g.globalAlpha = 1;
     for (const [id, st] of this.statuts) {
@@ -1914,7 +2013,6 @@ export class AnimatedMap {
       g.restore();
     }
     this.dessinerCadenas(g);
-    this.dessinerInvasions(g, t);
     this.dessinerLonguesVues(g, t, px);
     // numéros des cases (atelier ; Thomas, 2026-12-17 : « intègre les numéros dans l'atelier ») : les mêmes que sur
     // captures/carte_numerotee.png, id + 1
@@ -1942,6 +2040,10 @@ export class AnimatedMap {
     // dorée au sol et liseré clair autour de la silhouette, pour bien les voir sur la carte
     for (const C of this.caisses) {
       if (!Number.isFinite(C.x)) continue;
+      // C335 : une caisse clignote pendant son dernier mois avant de disparaître
+      const cl = C.clignote ? 0.35 + 0.65 * Math.abs(Math.sin(t * 4)) : 1;
+      g.save();
+      g.globalAlpha *= cl;
       const W = Math.max(30 * px, this.largeurCase() * 0.29);
       const T = W / 2.7;
       const b = Math.sin(t * 3 + C.x) * 1.5 * px;
@@ -1965,6 +2067,7 @@ export class AnimatedMap {
       picto(g, "caisses3", C.x, C.y + b, T, 1, "couleur");
       g.restore();
       picto(g, C.stock, C.x + W * 0.42, C.y + b - W * 0.4, T * 0.42, 1, "couleur");
+      g.restore();
     }
     this.gains = this.gains.filter((G) => t - G.t0 < 2.6);
     for (const G of this.gains) {

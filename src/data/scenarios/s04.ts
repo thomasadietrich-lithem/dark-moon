@@ -3,19 +3,21 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 18,
+ "revision": 28,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
  "recit": "La tour de Malbuisson, à l'ouest, n'a plus de maître. Prenez-la, et tenez dame Ysolde, le capitaine Gautier et le prêtre Odon : si l'un devient trop puissant, il vous chasse.",
- "fin_texte": "Les trois voix se taisent quand vous passez. Dans les fondations de la vieille enceinte, vos hommes ont trouvé la dernière page d'Aymeric : une date, et dessous, une lune noircie à l'encre.",
+ "fin_texte": "Les trois voix se taisent quand vous passez. Sous le plancher de la tour, vos maçons ont trouvé la dernière page d'Aymeric : une date, et dessous, une lune noircie à l'encre.",
  "tuile": "Prenez la tour d'Aymeric, et qu'aucun des trois camps ne devienne trop puissant.",
  "depart": {
   "or": 60,
   "bois": 30,
-  "nourriture": 30,
-  "argile": 20,
-  "note": "Âge II, citadelle II. Âge III = 50 or + 20 briques (0.0.231) : le départ (60 or, 20 briques) suffit presque, la taxe d'urgence apporte le reste. Thomas, 2026-12-19 16 h 00 : mission 4, départ au nord-est."
+  "nourriture": 20,
+  "argile": 0,
+  "note": "Âge II, citadelle II. Prix des âges de Thomas (2026-12-20 10 h 32, démo 0.0.257) : II 15 or + 15 bois ; III 40 or + 10 briques ; IV 70 or + 10 pierre ; V 110 or + 5 fer. Cases par défaut 4/6/8/10. Les briques se produisent (Briqueterie sur l'argilière 0, voisine du départ), la taxe d'urgence apporte l'or.",
+  "note_nourriture": "Thomas, 2026-12-20 9 h 26 : « commencer le scénario 4 avec moins de nourriture » (30 → 20).",
+  "note_briques": "Thomas, 2026-12-20 9 h 28 : les briques partent de 0 et se produisent, dans tous les scénarios."
  },
  "base_depart": {
   "citadelle": 2,
@@ -61,13 +63,6 @@ export const S04: Scenario = {
    "region": 6,
    "picto": "tour",
    "note": "La tour existe déjà sur la carte (démo 0.0.98, région 6)."
-  },
-  {
-   "id": "fondations",
-   "nom": "les fondations de la vieille enceinte",
-   "region": 17,
-   "picto": "fondations",
-   "note": "À dessiner par le fil BÂTIMENTS : des fondations de murs en pierre, rasées au ras du sol, envahies d'herbe, un pan de mur debout. Flèche et chevron de l'objectif final dessus."
   }
  ],
  "regions_visibles": [
@@ -116,7 +111,8 @@ export const S04: Scenario = {
     "note": "NOUVELLE : nombre d'impôts exceptionnels levés dans la mission."
    },
    "note": "Apprend l'impôt : de l'or tout de suite, mais les Aristocrates et la Peur montent.",
-   "action_attendue": "impot"
+   "action_attendue": "impot",
+   "attend_evenement": "registre"
   },
   {
    "id": "age3",
@@ -126,7 +122,7 @@ export const S04: Scenario = {
    "mesure": {
     "type": "age",
     "but": 3,
-    "note": "Comme age2, au niveau 3 : 50 or et 30 briques. Il faut une Briqueterie sur l'argilière 0 et une Réserve de briques."
+    "note": "Âge III = 40 or + 10 briques. Il faut une Briqueterie sur l'argilière 0. cases_age garde 4 (au lieu de 6 par défaut) : chiffres bas exprès en M4."
    },
    "note": "Débloque la pierre.",
    "action_attendue": "construction"
@@ -140,42 +136,74 @@ export const S04: Scenario = {
     "type": "construit",
     "id": "carriere",
     "but": 1,
-    "note": "NOUVELLE : nombre de bâtiments de ce type sur la carte. La montagne 32, par le pré 34 et l'argilière 0 (la 23 est devenue une forêt, Thomas 2026-12-19)."
+    "note": "Nombre de Carrières sur la carte. Thomas, 2026-12-20 10 h 21 : flèche et chevron d'objectif sur la montagne 32 (pierre) pendant cet objectif. L'ancienne note (montagne 23) était fausse : la 23 est une forêt sur Avalune IV."
    },
-   "action_attendue": "construction"
+   "action_attendue": "construction",
+   "cible_region": 32
   },
   {
    "id": "conseil",
-   "texte": "Ramener les trois factions sous 40 %",
+   "texte": "Ramener les trois factions sous 50 %",
    "categorie": "pol",
    "difficulte": 3,
    "mesure": {
     "type": "factions_sous",
-    "seuil": 40,
-    "note": "NOUVELLE : validé quand les trois influences sont sous 50 % en même temps."
+    "seuil": 50,
+    "note": "NOUVELLE : validé quand les trois influences sont sous 50 % en même temps.",
+    "parties": [
+     {
+      "faction": "a",
+      "seuil": 50,
+      "audience": "dot",
+      "texte": "Calmer dame Ysolde : Aristocrates sous 50 %",
+      "coche_si": "choix d'une option de l'audience qui fait baisser la faction, et faction sous le seuil juste après"
+     },
+     {
+      "faction": "m",
+      "seuil": 50,
+      "audience": "soldes",
+      "texte": "Calmer le capitaine Gautier : Miliciens sous 50 %",
+      "coche_si": "choix d'une option de l'audience qui fait baisser la faction, et faction sous le seuil juste après"
+     },
+     {
+      "faction": "c",
+      "seuil": 50,
+      "audience": "autel",
+      "texte": "Calmer le prêtre Odon : Clergé sous 50 %",
+      "coche_si": "choix d'une option de l'audience qui fait baisser la faction, et faction sous le seuil juste après"
+     }
+    ],
+    "note_parties": "Thomas, 10 h 13 : « 3 parties, une pour chaque action ». Une ligne se coche quand le joueur règle l'audience de la faction (option qui la fait baisser) ET que la faction est alors sous 50 %. Sinon l'audience revient (repetable, 20 jours). Une audience réglée avant l'ouverture de l'objectif compte. Une ligne cochée le reste. Aucune ligne ne peut se cocher sans choix du joueur (garde-fou)."
    },
    "note": "S'ouvre sur « Le conseil de la tour », où le joueur choisit quelle faction parle (et monte). Trois audiences payantes suivent pour la faire redescendre : le joueur n'attend jamais un tirage. Seuil 50 → 40 et influence de départ relevée. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %).",
    "action_attendue": "choix"
   }
  ],
- "objectif_final": "Fouiller les fondations de la vieille enceinte",
+ "objectif_final": "Rénover la tour de messire Aymeric",
  "objectif_final_mesure": {
-  "type": "possede",
-  "region": 17,
-  "note": "Région 17 (friche), au-delà de la lande 19, à l'ouest de la tour. Thomas, 2026-12-19 17 h 46 (carte de décision) : fin narrative au lieu de « Citadelle III » (l'enceinte grandit seule) et de « 30 pierres » (refusé, 17 h 44)."
+  "type": "renover_lieu",
+  "lieu": "malbuisson",
+  "region": 6,
+  "prix": {
+   "bois": 20,
+   "pierre": 10
+  },
+  "note": "Thomas, 2026-12-20 10 h 16-10 h 17 : « fouiller les fondations » arrive comme un cheveu sur la soupe ; « peut-être rénover la tour avec de la pierre ou du bois ». Un bouton « Rénover » sur la tour (région 6, déjà possédée) : 20 bois + 10 pierre, payés d'un coup. La pierre vient de la Carrière (objectif carriere). Chiffres bas exprès."
  },
  "evenements_cles": [
+  {
+   "id": "registre",
+   "objectif": "tour",
+   "moment": "fin",
+   "note": "Thomas, 2026-12-20 9 h 25 : l'événement du registre doit arriver AVANT l'objectif de la taxe d'urgence. Il s'ouvre à la prise de la tour, avant la chambre ; l'objectif impot attend qu'il soit réglé.",
+   "priorite": 1
+  },
   {
    "id": "chambre",
    "objectif": "tour",
    "moment": "fin",
-   "note": "En prenant la tour."
-  },
-  {
-   "id": "registre",
-   "objectif": "impot",
-   "moment": "debut",
-   "note": "Explique pourquoi lever l'impôt : les coffres d'Aymeric sont vides."
+   "note": "En prenant la tour.",
+   "priorite": 2
   },
   {
    "id": "conseil",
@@ -185,10 +213,10 @@ export const S04: Scenario = {
   },
   {
    "id": "dot",
-   "objectif": "conseil",
-   "moment": "debut",
-   "delai_jours": 0,
-   "note": "Délai retiré : le losange espace déjà les événements d'environ 30 jours, un par un. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %)."
+   "moment": "apres_evenement",
+   "delai_jours": 10,
+   "note": "Thomas, 2026-12-20 10 h 16 : réduire l'attente entre le 3e événement (conseil) et le 4e (dot), sinon le joueur ne sait pas s'il doit attendre.",
+   "evenement": "conseil"
   },
   {
    "id": "soldes",
@@ -329,7 +357,7 @@ export const S04: Scenario = {
       "or": 10
      },
      {
-      "a": -4
+      "a": -6
      }
     ],
     [
@@ -338,7 +366,7 @@ export const S04: Scenario = {
       "bri": 5
      },
      {
-      "a": -3
+      "a": -5
      }
     ],
     [
@@ -349,7 +377,17 @@ export const S04: Scenario = {
      }
     ]
    ],
-   "note": " Baisses renforcées (−4/−3 au lieu de −2/−1, ×3,5 ≈ −14/−10 %) : second essai 0.0.200, influence 49/44/39 au début du conseil, les anciennes baisses ne ramenaient pas les Aristocrates sous 40."
+   "note": " Baisses renforcées (−4/−3 au lieu de −2/−1, ×3,5 ≈ −14/−10 %) : second essai 0.0.200, influence 49/44/39 au début du conseil, les anciennes baisses ne ramenaient pas les Aristocrates sous 40.",
+   "repetable": {
+    "tant_que_objectif": "conseil",
+    "tous_les_jours": 20,
+    "tour_de_role": [
+     "dot",
+     "soldes",
+     "autel"
+    ],
+    "note": "Thomas, 2026-12-19 21 h 45 (carte) : les audiences reviennent tant que l'objectif conseil n'est pas atteint, une tous les 20 jours à tour de rôle, plus de blocage possible."
+   }
   },
   {
    "id": "soldes",
@@ -368,7 +406,7 @@ export const S04: Scenario = {
       "or": 8
      },
      {
-      "m": -3
+      "m": -6
      }
     ],
     [
@@ -377,7 +415,7 @@ export const S04: Scenario = {
       "nou": 8
      },
      {
-      "m": -2
+      "m": -5
      }
     ],
     [
@@ -389,7 +427,17 @@ export const S04: Scenario = {
      }
     ]
    ],
-   "note": " Baisses renforcées (−4/−3 au lieu de −2/−1, ×3,5 ≈ −14/−10 %) : second essai 0.0.200, influence 49/44/39 au début du conseil, les anciennes baisses ne ramenaient pas les Aristocrates sous 40."
+   "note": " Baisses renforcées (−4/−3 au lieu de −2/−1, ×3,5 ≈ −14/−10 %) : second essai 0.0.200, influence 49/44/39 au début du conseil, les anciennes baisses ne ramenaient pas les Aristocrates sous 40.",
+   "repetable": {
+    "tant_que_objectif": "conseil",
+    "tous_les_jours": 20,
+    "tour_de_role": [
+     "dot",
+     "soldes",
+     "autel"
+    ],
+    "note": "Thomas, 2026-12-19 21 h 45 (carte) : les audiences reviennent tant que l'objectif conseil n'est pas atteint, une tous les 20 jours à tour de rôle, plus de blocage possible."
+   }
   },
   {
    "id": "autel",
@@ -408,7 +456,7 @@ export const S04: Scenario = {
       "pie": 4
      },
      {
-      "c": -3
+      "c": -6
      }
     ],
     [
@@ -417,7 +465,7 @@ export const S04: Scenario = {
       "bois": 6
      },
      {
-      "c": -2
+      "c": -5
      }
     ],
     [
@@ -428,7 +476,17 @@ export const S04: Scenario = {
      }
     ]
    ],
-   "note": " Baisses renforcées (−4/−3 au lieu de −2/−1, ×3,5 ≈ −14/−10 %) : second essai 0.0.200, influence 49/44/39 au début du conseil, les anciennes baisses ne ramenaient pas les Aristocrates sous 40."
+   "note": " Baisses renforcées (−4/−3 au lieu de −2/−1, ×3,5 ≈ −14/−10 %) : second essai 0.0.200, influence 49/44/39 au début du conseil, les anciennes baisses ne ramenaient pas les Aristocrates sous 40.",
+   "repetable": {
+    "tant_que_objectif": "conseil",
+    "tous_les_jours": 20,
+    "tour_de_role": [
+     "dot",
+     "soldes",
+     "autel"
+    ],
+    "note": "Thomas, 2026-12-19 21 h 45 (carte) : les audiences reviennent tant que l'objectif conseil n'est pas atteint, une tous les 20 jours à tour de rôle, plus de blocage possible."
+   }
   }
  ],
  "attaques": [
@@ -502,6 +560,7 @@ export const S04: Scenario = {
    "arbre"
   ],
   "carriere": [
+   "direction",
    "c_bat",
    "res_pie"
   ],
@@ -510,7 +569,9 @@ export const S04: Scenario = {
   ],
   "_fin": [
    "direction",
-   "c_vois"
+   "c_vois",
+   "res_bois",
+   "res_pie"
   ]
  },
  "devoilement": [
@@ -696,9 +757,9 @@ export const S04: Scenario = {
  "fin_gravure": "g_fin_m4",
  "etat": "Brouillon rév. 1, analysé (analyse_campagne.md), à faire tester par le jeu.",
  "defaites_note": "« faction_100 » n'était pas reconnu par le jeu (main.ts : DEF.faction = \"faction\") : la défaite par faction ne se déclenchait jamais (essai 0.0.200 : Clergé à 100 au j690 sans fin de partie).",
- "objectif_final_action": "revendication",
+ "objectif_final_action": "construction",
  "widgets_note_impot": "Thomas, 2026-12-19 19 h 34 : la Prospection et « Lever l'impôt » doivent clignoter. Ordre : citadelle → loupe Prospection de la roue → bouton de l'impôt → réserve d'or.",
- "regions_note": "Visibles et fermées réglées par Thomas dans l'atelier (19 h 39-19 h 40). La 29 n'est plus visible au départ ; Thomas la veut en forêt (fil CARTE). Chemin vers la tour 6 et les fondations 17 (29, 19) ouvert ; pierre 32, pré 34 et argile 0 ouverts ; la 23 est une forêt (Thomas, 20 h 39).",
+ "regions_note": "Visibles et fermées réglées par Thomas dans l'atelier (19 h 39-19 h 40). La 29 n'est plus visible au départ ; Thomas la veut en forêt (fil CARTE). Chemin vers la tour 6 et les fondations 17 (29, 19) ouvert ; pierre 23 et argile 0 ouvertes.",
  "impatience": {
   "actif": true,
   "delai_jours": {

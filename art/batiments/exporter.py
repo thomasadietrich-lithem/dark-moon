@@ -71,9 +71,10 @@ if __name__ == "__main__":
         if r["ressource"] in TYPE and r["id"] != cit:
             for N in (1, 2, 3):
                 taches.append((r["id"], TYPE[r["ressource"]], N, f"case{r['id']}_{N}"))
-    for C in (1, 2, 3):
+    # C320 (Thomas, 2026-12-20) : citadelle en 5 niveaux, un par âge (N = (L, M, 5))
+    for C in (1, 2, 3, 4, 5):
         for M in (0, 1, 2, 3, 4, 5):
-            taches.append((cit, "citadelle", (C, M), f"citadelle_{C}_{M}"))
+            taches.append((cit, "citadelle", (C, M, 5), f"citadelle_{C}_{M}"))
     # citadelles d'autres missions (base posée ailleurs dans l'atelier) : CITADELLES_EN_PLUS=27,… → cit27_C_M
     for autre in [int(x) for x in os.environ.get("CITADELLES_EN_PLUS", "").split(",") if x.strip()]:
         for C in (1, 2, 3):

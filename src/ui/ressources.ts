@@ -116,6 +116,7 @@ export class BarreRessources {
       .res button.logis1{border-color:rgba(243,168,74,.75)}
       .res button.logis2{border-color:rgba(255,106,78,.85);box-shadow:0 0 10px rgba(255,90,70,.4)}
       .res .plein .nb{color:#ffd678}
+      .res .zero .nb,.res .zero .nb b{color:#ff5a46!important}
       @keyframes baisse{0%{transform:translateX(0)}15%{transform:translateX(-3px)}30%{transform:translateX(3px)}45%{transform:translateX(-2px)}60%{transform:translateX(2px)}100%{transform:translateX(0)}}
       @keyframes morts{0%,60%{background:rgba(170,30,30,.85);border-color:#ff5a46;box-shadow:0 0 16px rgba(255,60,40,.7)}100%{}}
       @keyframes moins{0%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-24px}}
@@ -312,6 +313,8 @@ export class BarreRessources {
       // réserve pleine : la case clignote avec son stock (Thomas, 2026-12-17)
       c.el.classList.toggle("plein", ok && !!c.fill && Number.isFinite(e.capacite[s]) && e.stocks[s] >= e.capacite[s] - 0.5);
       if (c.fill) c.fill.style.width = ok ? `${Math.min(100, (100 * e.stocks[s]) / e.capacite[s])}%` : "0";
+      // C347 (Thomas, 2026-12-20 10 h 09) : nourriture ou bois à 0 : le chiffre passe en rouge
+      c.el.classList.toggle("zero", ok && (s === "nourriture" || s === "bois") && v <= 0);
       c.nb.textContent = ok ? (c.fill && !this.tel ? `${v}/${fmt(e.capacite[s])}` : String(v)) : "";
       // ressource en danger (elle s'épuise en moins de deux mois) : la ligne s'allume en rouge (interface téléphone)
       const manque = e.consommation[s] - e.production[s];

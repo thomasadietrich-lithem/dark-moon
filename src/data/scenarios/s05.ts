@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 8,
+ "revision": 12,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -14,9 +14,10 @@ export const S05: Scenario = {
   "or": 80,
   "bois": 40,
   "nourriture": 40,
-  "argile": 30,
-  "pierre": 10,
-  "note": "Âge III, citadelle III (fin de la mission 4). 10 pierres : il en manque 20 pour l'Âge IV (90 or + 30 pierre), d'où l'objectif pierre30. Thomas, 2026-12-19 17 h 33 : mission 5 écrite avec la charte (CHARTE_SCENARIOS.md)."
+  "argile": 0,
+  "pierre": 0,
+  "note": "Âge III, citadelle III (fin de la mission 4). Pierre 0 au départ (Thomas, 9 h 30). Prix des âges de Thomas (2026-12-20 10 h 32, démo 0.0.257) : II 15 or + 15 bois ; III 40 or + 10 briques ; IV 70 or + 10 pierre ; V 110 or + 5 fer. Cases par défaut 4/6/8/10.",
+  "note_briques": "Thomas, 2026-12-20 9 h 28 et 9 h 30 : briques, pierre et fer partent de 0 et se produisent ; les prix baissent un peu."
  },
  "base_depart": {
   "citadelle": 3,
@@ -121,15 +122,15 @@ export const S05: Scenario = {
   },
   {
    "id": "pierre30",
-   "texte": "Réunir 30 pierres pour l'Âge IV",
+   "texte": "Réunir 10 pierres pour l'Âge IV",
    "categorie": "eco",
    "difficulte": 1,
    "mesure": {
     "type": "stock",
     "ressources": {
-     "pierre": 30
+     "pierre": 10
     },
-    "note": "Acquis une fois atteint. Il faut une Carrière (montagne 21) et une Réserve de pierre (plafond de base 10)."
+    "note": "Acquis une fois atteint. Il faut une Carrière (montagne 21). 10 = prix de l'Âge IV (0.0.257), tient dans la réserve de base."
    },
    "note": "Aucune notion nouvelle : la pierre est connue depuis la mission 4.",
    "action_attendue": "construction"
@@ -181,7 +182,12 @@ export const S05: Scenario = {
     "note": "NOUVELLE : validé quand une case perdue ou incendiée pendant l'objectif revient au joueur (main.ts l. 1569, « Incendie éteint : la case vous revient »)."
    },
    "note": "Notion : case attaquée, incendie, reprise (jamais apprise avant). L'attaque feu_cote met le feu à une case au début de l'objectif.",
-   "action_attendue": "combat"
+   "action_attendue": "combat",
+   "attend": {
+    "attaque": "feu_cote",
+    "moment": "case_perdue",
+    "note": "L'objectif ne s'ouvre qu'une fois une case perdue ; avant, le jeu reste sur l'objectif précédent sans impatience."
+   }
   }
  ],
  "objectif_final": "Repousser la horde de la Lune Noire",
@@ -528,7 +534,11 @@ export const S05: Scenario = {
    "tuile": 2,
    "but": "case_ressource",
    "surprise": false,
-   "note": "NOUVEAU but : la case de ressource du joueur la plus proche de la source. La bande la prend et y met le feu ; le joueur la voit sortir de la friche 2."
+   "note": "NOUVEAU but : la case de ressource du joueur la plus proche de la source. La bande la prend et y met le feu ; le joueur la voit sortir de la friche 2.",
+   "garantie": {
+    "jusqu_a": "case_perdue",
+    "note": "Audit 21 h 54 : l'objectif reprendre bloquait si aucune case ne brûlait. La bande vise une case de ressource non défendue et revient (nouvelle bande tous les 20 jours) tant qu'aucune case n'est perdue."
+   }
   },
   {
    "id": "lune_sang_1",

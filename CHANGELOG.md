@@ -1,7 +1,85 @@
 # Journal des versions
 
-## 0.0.238 (2026-12-19)
-- Carte de la mission 4 (Avalune IV) : la 23 devient une forêt et la montagne 32 s'ouvre pour la carrière, avec le pré 34 pour y aller (choix de Thomas).
+## 0.0.259 (2026-12-20)
+- Carte de la mission 4 (Avalune IV) : la 23 devient une forêt (choix de Thomas) ; la pierre de la carrière est sur la montagne 32.
+
+## 0.0.258 — 20 décembre 2026
+- Mission 5 rév. 12 : « Réunir 10 pierres pour l'Âge IV ». Mission 4 rév. 28 (notes).
+
+## 0.0.257 — 20 décembre 2026
+- Mission 4, objectif 5 : une jauge en trois tiers (un par faction), sans lignes écrites (C354).
+- Prix des âges : II = 15 or + 15 bois, III = 40 or + 10 briques, IV = 70 or + 10 pierre, V = 110 or + 5 fer (C355).
+- Cases revendiquées pour passer l'âge : II = 4, III = 6, IV = 8, V = 10 (C356).
+
+## 0.0.256 — 20 décembre 2026
+- Flèche d'objectif sur la montagne 32 (mission 4, rév. 27) et sur l'argilière la plus proche (mission 2, rév. 55) (C351).
+- Éclaireur : vue large pendant la fouille, zoom sur la case trouvée, puis retour à la vue d'avant (C352).
+- La roue d'une case de ressource n'arrête plus le temps ; seule celle de la citadelle l'arrête (C353).
+
+## 0.0.255 — 20 décembre 2026
+- Mission 4 rév. 26 : trois lignes cochées une à une pour le conseil, la dot 10 jours après le conseil, fin « Rénover la tour de messire Aymeric » avec la tour rénovée (C350).
+- Missions 3 et plus : chaque lune de sang que le scénario ne peuple pas fait sortir une bande (C349).
+
+## 0.0.254 — 20 décembre 2026
+- Reprendre une case perdue coûte 50 % d'or en plus, prix affiché en orange (C346).
+- Nourriture ou bois à 0 : le chiffre passe en rouge (C347).
+- Carrière I = 20 or, 5 bois, 8 briques ; Mine I = 25 or, 5 bois, 6 pierre (C348).
+
+## 0.0.253 — 20 décembre 2026
+- Recherche Moulin I : 15 or (au lieu de 25) (C345).
+
+## 0.0.252 — 20 décembre 2026
+- Taxe d'urgence : le montant perçu s'inscrit dans les notifications au lieu d'un message sur la carte (C344).
+
+## 0.0.251 — 20 décembre 2026
+- Une escouade ne fait produire sa case (et n'en montre les « + ») que si un bâtiment de production y est construit (C343).
+
+## 0.0.250 — 20 décembre 2026
+- Une escouade qui récolte sa case le montre : halo doré au sol sous les soldats, et « + » de la couleur de la production qui montent un peu partout sur la case (jaune blé, bleu poisson, marron bois, orange-rose brique, gris pierre, orange fer) (C338, choix C de Thomas).
+- Corrigé : la recherche en cours et la file d'attente passaient d'une partie à l'autre ; elles sont remises à zéro à chaque nouvelle partie (C342).
+
+## 0.0.249 — 20 décembre 2026
+- Une bande qui attaque une case ne repart plus avant de l'avoir prise, y compris les bandes envoyées par le scénario (C340).
+- Combat : les deux troupes se placent en un tiers de jour au lieu d'un jour, le combat démarre presque aussitôt ; tirets du territoire contesté plus fins et plus doux (C341).
+
+## 0.0.248 — 20 décembre 2026
+- Arbre : quand une recherche est déjà en cours, la fiche le dit au-dessus du bouton de file d'attente (« Déjà en cours : Moulin I (40 %) ») (C339).
+
+## 0.0.247 — 20 décembre 2026
+- Régions des missions 1 à 3 reprises de l'atelier (bouton Actualiser de Thomas) : mission 1 rév. 50, mission 2 rév. 54, mission 3 rév. 25. En mission 1, 8 régions restent atteignables par la terre (6 à posséder).
+
+## 0.0.246 — 20 décembre 2026
+- Calendrier : le chevron qui marque l'échéance d'un objectif pointe maintenant vers le haut (C337).
+
+## 0.0.245 — 20 décembre 2026
+- Caisses de ressources à l'exploration (C335, fiche rythme validée par Thomas) : 35 % de chances à la fin d'une exploration, jamais sur un lac ni sur les landes. Elles contiennent la ressource de la case si l'âge l'a débloquée (nourriture ou bois 8-12, briques 5-8, pierre 3-5, fer 2-3, +25 % par âge passé), sinon ou une fois sur quatre une bourse de 5 à 10 or. 3 caisses au plus ; une caisse reste 3 mois et clignote le dernier. Elles remplacent les trouvailles instantanées. La première exploration pose toujours une caisse (C324). Champ de scénario « caisses » pour les couper ou limiter leurs ressources.
+
+## 0.0.244 — 20 décembre 2026
+- Matières chères moins chères, environ un quart de moins (C334) : Âge III = 50 or + 15 briques, Âge IV = 90 or + 15 pierre, Âge V = 140 or + 10 fer ; niveaux II à V des bâtiments (briques 8 / 10, pierre 5 / 10 / 15, fer 3 / 5) ; matière des recherches × 0,75.
+- Mission 5 rév. 11 : pierre à 0 au départ ; objectif « Réunir 15 pierres pour l'Âge IV ».
+
+## 0.0.243 — 20 décembre 2026
+- Les briques partent de 0 dans toutes les missions (C333) : missions 3 rév. 24, 4 rév. 23 et 5 rév. 10. Il faut une Briqueterie pour les produire.
+
+## 0.0.242 — 20 décembre 2026
+- Mission 4 rév. 22 : départ avec 20 nourriture au lieu de 30. Essai sans rien construire : pas de famine sur 140 jours (nourriture de 20 à 6).
+
+## 0.0.241 — 20 décembre 2026
+- Mission 4 rév. 21 : « Le registre des tailles » arrive à la fin de l'objectif de la tour, avant la chambre ; « Lever une taxe d'urgence » ne s'ouvre qu'une fois le registre réglé. Le champ priorite des événements clés est maintenant lu.
+
+## 0.0.240 — 20 décembre 2026
+- Citadelle en 5 niveaux, un par âge, qui grandit plus doucement : la citadelle de l'âge V ressemble à l'ancien niveau III (C320, validé par Thomas).
+- Arbre technologique : file d'attente de 3 recherches (celle en cours + 2). Chaque recherche se paie quand elle démarre ; une croix la retire de la file (C331, validé par Thomas).
+
+## 0.0.239 — 19 décembre 2026
+- La partie ne recommence plus seule à la fin de la 3e année : l'horloge ne boucle plus (calendrier sur 10 ans) (C332, audit).
+- Mission 3 rév. 23 : l'objectif « traces » devient « Fouiller la friche au-delà de la lande ».
+- Mission 5 rév. 9 : l'attaque feu_cote vise une case de ressource sans escouade et revient tous les 20 jours tant qu'aucune case n'est perdue ; l'objectif « reprendre » attend la perte d'une case (champ attend).
+
+## 0.0.238 — 19 décembre 2026
+- Une bande qui arrive sur une case du joueur s'arrête et l'attaque aussitôt ; elle y reste jusqu'à la prendre (toutes les familles) (C329).
+- Territoire contesté : frontière en tirets rouge orangé qui défilent et reculent par moments, à la place du clignotement et de l'anneau (C330).
+- Mission 4 rév. 20 : conseil « sous 50 % », audiences plus fortes, qui reviennent tous les 20 jours à tour de rôle tant que l'objectif n'est pas atteint (champ repetable).
 
 ## 0.0.237 — 19 décembre 2026
 - Monstres sur nos terres : notification « Alerte » avec viseur, temps à ×1, et la case envahie pulse en rouge tant qu'ils y sont (C328).

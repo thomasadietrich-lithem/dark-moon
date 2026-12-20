@@ -24,7 +24,9 @@ OUT = os.path.join(ICI, "..", "export", "batiments") + "/"
 # rayon : disque gardé autour du lieu (part de la demi-largeur du rendu)
 LIEUX = [("lieu_malbuisson", lieux.malbuisson, 6, (1616, 192), 6, 1.0, 3.4, 0.36),  # C309 : même taille que la tour abandonnée
          # mission 4 (ÉVÉNEMENTS, 2026-12-19) : la tour abandonnée, affichée à peu près à la taille de la citadelle
-         ("lieu_malbuisson_vide", lieux.malbuisson_vide, 6, (1616, 192), 6, 1.0, 3.4, 0.36)]
+         ("lieu_malbuisson_vide", lieux.malbuisson_vide, 6, (1616, 192), 6, 1.0, 3.4, 0.36),
+         # C350 (s04 rév. 26) : la tour rénovée, affichée après le bouton « Rénover »
+         ("lieu_malbuisson_renovee", lieux.malbuisson_renovee, 6, (1616, 192), 6, 1.0, 3.4, 0.36)]
 TAILLE = 140
 
 if __name__ == "__main__":

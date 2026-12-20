@@ -140,6 +140,41 @@ def malbuisson_vide(case, g, x=None, y=None):
     return S
 
 
+def malbuisson_renovee(case, g, x=None, y=None):
+    """Tour de Malbuisson rénovée (mission 4, après « Rénover ») : la même tour, pierres neuves et claires,
+    toit conique refait en ardoise bleu nuit, étendard neuf, palissade relevée avec sa porte, appentis neuf ;
+    les échafaudages sont retirés mais il reste un tas de pierres taillées, des madriers et un treuil.
+    Lumières : lanterne en haut, brasero à la porte."""
+    S, rng = Scene(case, 1, g), random.Random(g)
+    if x is None:
+        x, y = _ancre(case)
+    _socle(S, x, y, 24, "terre", rng, usure=True)
+    _socle(S, x, y, 10, "dalles", rng, amp=0.05, flou=0.8)
+    S.objets.append(dict(type="tour", x=x, y=y, h=34, w=11, toit="cone", mat="neuve"))
+    S.obj("fentes", x, y + 0.01, h=34, w=11, niveaux=(9, 18, 27), lueur=True)
+    S.obj("etendard", x + 3, y - 3, h=50, c=(46, 50, 84))
+    S.bat(x + 12, y + 3, 6, 11, math.pi / 2 + 0.1, 5, toit="appentis", mat="cabane")
+    n = 44
+    for i in range(n):
+        a = i / n * 2 * math.pi
+        if 1.25 < a < 1.75:
+            continue
+        S.obj("poteau", x + 21 * math.cos(a), y + 19 * math.sin(a), sorte="pieu")
+    S.obj("poteau", x - 1.5, y + 20, sorte="brasero")
+    S.obj("poteau", x + 3.5, y + 20, sorte="brasero")
+    # chantier fini : pierres taillées en pile, madriers, treuil
+    S.obj("stock", x - 12, y + 6, ang=.3, nx=3, ny=2, nz=2)
+    for k in range(3):
+        S.obj("buche", x - 12 + k * .2, y - 2 + k * 1.1, ang=.2, l=6, z0=.35 + k * .05, z1=.35, r=.35, c=(150, 116, 80))
+    S.chemins.append(([(x, y + 19), (x - 2, y + 30), (x + 3, y + 42), (x + 1, y + 56)], 1.8))
+    _herbes(S, x, y, 26, 18, rng, cailloux=6)
+    S.lumieres.append((x, y, 27, "lanterne"))
+    S.lumieres.append((x - 1.5, y + 20, 3, "brasero"))
+    S.lumieres.append((x + 3.5, y + 20, 3, "brasero"))
+    S.gens(2, (x, y + 22), rng, rayon=6)
+    return S
+
+
 # ======================= autres lieux =======================
 def tour_guet(case, g):
     """Tour de guet en bois sur pilotis : croisillons, échelle, plateforme, toit en pyramide, feu de veille ;

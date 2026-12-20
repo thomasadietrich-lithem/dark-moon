@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 22,
+ "revision": 25,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -14,8 +14,9 @@ export const S03: Scenario = {
   "or": 45,
   "bois": 25,
   "nourriture": 30,
-  "argile": 5,
-  "note": "Proposé (audit du 2026-12-19) : un peu plus que la mission 2, puisque le joueur connaît l'économie ; 5 briques en souvenir de la mission 2. Une escouade coûte 4 habitants et 15 nourriture."
+  "argile": 0,
+  "note": "Proposé (audit du 2026-12-19) : un peu plus que la mission 2, puisque le joueur connaît l'économie ; 5 briques en souvenir de la mission 2. Une escouade coûte 4 habitants et 15 nourriture.",
+  "note_briques": "Thomas, 2026-12-20 9 h 28 : les briques partent de 0 et se produisent, dans tous les scénarios."
  },
  "duree_visee_min": [
   12,
@@ -46,7 +47,7 @@ export const S03: Scenario = {
   },
   {
    "id": "traces",
-   "texte": "Suivre les traces de pas au-delà de la lande",
+   "texte": "Fouiller la friche au-delà de la lande",
    "categorie": "ter",
    "difficulte": 1,
    "mesure": {
@@ -54,7 +55,7 @@ export const S03: Scenario = {
     "region": 10,
     "note": "Validé quand la région 10 (friche, juste après la lande 42 en partant de la citadelle) est explorée. Repère = flèche d'objectif + chevron seulement, aucun marqueur de traces."
    },
-   "note": "Thomas, 2026-12-19 14 h 05 : l'objectif 2 est de suivre les traces de pas jusqu'à une position indiquée (suite de la fin de la mission 2). Thomas, 14 h 14 : on retire les traces de pas sur la carte, flèche et chevron d'objectif seuls, cible éloignée d'une case (42 → 10).",
+   "note": "Thomas, 2026-12-19 14 h 05 : l'objectif 2 est de suivre les traces de pas jusqu'à une position indiquée (suite de la fin de la mission 2). Thomas, 14 h 14 : on retire les traces de pas sur la carte, flèche et chevron d'objectif seuls, cible éloignée d'une case (42 → 10). Audit 2026-12-19 21 h 54 : les traces ne sont plus dessinées (Thomas, 14 h 14), donc le texte ne les cite plus.",
    "action_attendue": "exploration"
   },
   {
@@ -277,6 +278,7 @@ export const S03: Scenario = {
  "regions_visibles": [
   5,
   33,
+  40,
   45
  ],
  "regions_visibles_note": "Thomas, atelier 2026-12-19 10 h 02.",
@@ -557,5 +559,6 @@ export const S03: Scenario = {
   "pause_evenement": true,
   "note": "Thomas, 2026-12-19 19 h 47 : « Douce, dès la mission 3 ». Délai selon la difficulté de l'objectif en cours ; ensuite +1 Peur tous les 10 jours, tous les 5 jours après le double du délai. Pas d'impatience sur l'objectif final."
  },
+ "note_regions_atelier": "Atelier, bouton Actualiser de Thomas, 2026-12-20 9 h 43.",
  "carte_variation": "avalune_3"
 } as unknown as Scenario;

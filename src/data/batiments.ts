@@ -58,6 +58,20 @@ export const TRIBUT_BATIMENT = 1;
  * de l'or le plus souvent, parfois du bois ou des habitants.
  */
 // trouvailles 5-12 → 4-10 or (Thomas, 2026-12-19, baisse légère)
+/**
+ * C335 (fiche rythme, validée par Thomas le 2026-12-20 9 h 31) : caisses de ressources trouvées en explorant.
+ * Elles remplacent les trouvailles d'exploration instantanées. Chiffres de la fiche, à régler.
+ */
+export const CAISSES = {
+  chance: 0.35, // à la fin d'une exploration
+  max: 3, // caisses d'exploration sur la carte en même temps
+  dureeJours: 90, // une caisse reste 3 mois
+  clignoteJours: 30, // et clignote pendant son dernier mois
+  bourse: 0.25, // une fois sur quatre, une bourse d'or quoi qu'il arrive
+  or: [5, 10] as [number, number],
+  parRessource: { nourriture: [8, 12], bois: [8, 12], argile: [5, 8], pierre: [3, 5], fer: [2, 3] } as Record<string, [number, number]>,
+  bonusParAge: 0.25, // par âge passé depuis le déblocage de la ressource
+};
 export const TROUVAILLE = { or: [4, 10] as [number, number], chanceAutre: 0.25, bois: 10, population: 3 }; // 3 habitants au lieu de 5 (2026-12-19)
 /**
  * Réserves de départ (Thomas, 2026-12-18) : fixes en campagne (« très simple » pour les premières missions), variables en
@@ -72,7 +86,8 @@ export const CITADELLE: Batiment = { id: "citadelle", nom: "Citadelle", picto: "
 // je ne pense pas qu'il faille payer pour ça ») : il reste les Maisons
 export const BATIMENTS_CITADELLE: Batiment[] = [MAISONS];
 /** Niveau d'enceinte que la citadelle reçoit d'elle-même à chaque âge (I à V) : une rangée de murailles par âge, sans payer. */
-export const CITADELLE_PAR_AGE = [1, 1, 2, 3, 3, 3];
+// C320 (Thomas, 2026-12-20) : citadelle en 5 niveaux, un par âge
+export const CITADELLE_PAR_AGE = [1, 1, 2, 3, 4, 5];
 /**
  * Escouades (Thomas, 2026-12-16, modèle d'After Inc.) : 1 à l'âge I, 2 à l'âge II, 3 à l'âge III ; elles s'améliorent
  * avec la recherche Militaire. Rang lu dans l'arbre : Milice, Soldats, Chevaliers.
@@ -116,6 +131,9 @@ export function prixBatiment(b: Batiment, n: number): Prix {
   // premières maisons beaucoup moins chères (Thomas, 2026-12-19 13 h 15 : « 10 pièces d'or et 5 bois ») : Maisons II = 10 or + 5 bois
   // C325 (Thomas, 2026-12-19 21 h 22) : Briqueterie I = 20 or + 10 bois
   if (b.id === "briqueterie" && n <= 1) return { or: 20, bois: 10 };
+  // C348 (Thomas, 2026-12-20 10 h 11) : la Carrière se bâtit avec des briques, la Mine avec de la pierre, et un peu de bois
+  if (b.id === "carriere" && n <= 1) return { or: 20, bois: 5, argile: 8 };
+  if (b.id === "mine" && n <= 1) return { or: 25, bois: 5, pierre: 6 };
   if (b.id === "maisons") return [{ or: 10, bois: 5 }, { or: 10, bois: 5 }, { or: 10, bois: 5 }, { or: 50, argile: 10 }, { or: 90, pierre: 10 }, { or: 140, fer: 5 }][Math.min(5, n)];
   // C203 (Thomas, 2026-12-19 10 h 34) : coûts décalés d'une ressource. Le niveau I reste en bois ; pour stocker davantage
   // d'une ressource, il faut la suivante (nourriture et bois → briques, briques → pierre, pierre → fer).
@@ -134,10 +152,11 @@ export function prixBatiment(b: Batiment, n: number): Prix {
 export function prixNiveau(n: number): Prix {
   if (n <= 1) return { or: 20, bois: 15 };
   // briques, pierre et fer rares et lents (Thomas, 2026-12-17 20 h 24) : prix à l'échelle des réserves
-  if (n === 2) return { or: 45, bois: 25, argile: 10 };
-  if (n === 3) return { or: 90, argile: 15, pierre: 8 };
-  if (n === 4) return { or: 140, pierre: 15, fer: 4 };
-  return { or: 200, pierre: 20, fer: 8 };
+  // C334 (Thomas, 2026-12-20 9 h 30) : matières chères à produire, prix réduits d'environ un quart
+  if (n === 2) return { or: 45, bois: 25, argile: 8 };
+  if (n === 3) return { or: 90, argile: 10, pierre: 5 };
+  if (n === 4) return { or: 140, pierre: 10, fer: 3 };
+  return { or: 200, pierre: 15, fer: 5 };
 }
 /** Production par mois d'un bâtiment de niveau n. */
 // scierie : 4 de bois par niveau au lieu de 6 (Thomas, 2026-12-17 : « réduis la production de bois d'une scierie »)

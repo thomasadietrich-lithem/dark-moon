@@ -36,7 +36,7 @@ export interface Scenario {
   saisons?: { mode: string; debut_jour?: number; [k: string]: unknown };
   /** Dévoilement (claude/PRISE_EN_MAIN.md) : état de départ de chaque élément et ce qui l'allume. */
   devoilement?: RegleDevoilement[];
-  objectifs: { id: string; texte: string; categorie?: string; difficulte?: number; note_niveaux?: string; echoue_si?: string; echec?: string; risque_defaite?: boolean; defaite_si_echec?: boolean; /** C302 : action que le joueur doit faire pendant l objectif (garde-fou). */ action_attendue?: string; /** C263 : à atteindre avant le 1er de ce mois (1 à 12), sinon défaite avec le texte « echec ». */ echeance?: { mois: number; note?: string }; /** s03 rév. 6 : { type: "lieu", x, y } = atteindre ce lieu (sa case explorée). */ mesure?: { type: string; region?: number; x?: number; y?: number; id?: string; niveau?: number; ressource?: string; ressources?: Record<string, number>; but?: number; note?: string }; [note: `note${string}`]: unknown }[]; objectif_final: string;
+  objectifs: { id: string; texte: string; categorie?: string; difficulte?: number; note_niveaux?: string; echoue_si?: string; echec?: string; risque_defaite?: boolean; defaite_si_echec?: boolean; /** C302 : action que le joueur doit faire pendant l objectif (garde-fou). */ action_attendue?: string; /** C263 : à atteindre avant le 1er de ce mois (1 à 12), sinon défaite avec le texte « echec ». */ echeance?: { mois: number; note?: string }; /** C351 : la flèche vise cette région, ou la case de cette ressource. */ cible_region?: number; cible?: { type?: string; ressource?: string; defaut_region?: number; [k: string]: unknown }; /** s03 rév. 6 : { type: "lieu", x, y } = atteindre ce lieu (sa case explorée). */ mesure?: { type: string; region?: number; x?: number; y?: number; id?: string; niveau?: number; ressource?: string; ressources?: Record<string, number>; but?: number; note?: string }; [note: `note${string}`]: unknown }[]; objectif_final: string;
   /** Widgets animés par objectif (Thomas, 2026-12-17) ; « _fin » = objectif final. */
   widgets?: Record<string, string[]>;
   /** Événements clés : au mois N, ou au début / à la fin d'un objectif (« _fin » = objectif final), avec un délai. */
@@ -69,7 +69,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 49,
+ "revision": 50,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -567,21 +567,25 @@ export const S01: Scenario = {
   }
  },
  "regions_fermees": [
+  1,
   2,
   6,
   7,
   10,
+  12,
   14,
   20,
   21,
   24,
+  25,
   29,
   30,
   35,
-  38,
   39,
+  44,
   46
  ],
  "regions_fermees_note": "Verrouillage des tuiles revu par Thomas, atelier, Actualiser du 2026-12-19 16 h 28.",
- "objectif_final_action": "exploration"
+ "objectif_final_action": "exploration",
+ "note_regions_atelier": "Atelier, bouton Actualiser de Thomas, 2026-12-20 9 h 43."
 };
