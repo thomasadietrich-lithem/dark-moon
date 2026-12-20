@@ -145,8 +145,8 @@
 },
 {
 "id": 18,
-"biome": "friche",
-"ressource": null,
+"biome": "pre",
+"ressource": "nourriture",
 "x": 361,
 "y": 241,
 "cachee": false
@@ -305,8 +305,8 @@
 },
 {
 "id": 38,
-"biome": "argile",
-"ressource": "argile",
+"biome": "friche",
+"ressource": null,
 "x": 491,
 "y": 410,
 "cachee": false
@@ -369,8 +369,8 @@
 },
 {
 "id": 46,
-"biome": "bois",
-"ressource": "bois",
+"biome": "argile",
+"ressource": "argile",
 "x": 336,
 "y": 497,
 "cachee": false
