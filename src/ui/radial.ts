@@ -54,7 +54,7 @@ function placerAngles(choix: Choix[], sx: number, sy: number, R: number, rx: num
   return out;
 }
 
-export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Cadenas avec ce texte (ex. « Mission 3 ») : règle grisée par la prise en main. */ verrou?: string; /** Mot du bouton du ruban (« Construire » par défaut, « Lancer », « Envoyer »…). */ action?: string; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string; /** Ce qu'apporte (flèche verte ↗) ou coûte chaque mois (flèche rouge ↘) le bâtiment (Thomas, 2026-12-19 10 h 17). */ fleches?: { picto: string; haut: boolean }[]; /** Cases revendiquées demandées et possédées (passage d'âge, C245). */ cases?: { n: number; a: number }; /** Prix majoré (case perdue à reprendre, C346) : affiché en orange. */ prixOrange?: boolean }
+export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Cadenas avec ce texte (ex. « Mission 3 ») : règle grisée par la prise en main. */ verrou?: string; /** Mot du bouton du ruban (« Construire » par défaut, « Lancer », « Envoyer »…). */ action?: string; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string; /** Ce qu'apporte (flèche verte ↗) ou coûte chaque mois (flèche rouge ↘) le bâtiment (Thomas, 2026-12-19 10 h 17). */ fleches?: { picto: string; haut: boolean }[]; /** Cases revendiquées demandées et possédées (passage d'âge, C245). */ cases?: { n: number; a: number }; /** Prix majoré (case perdue à reprendre, C346) : affiché en orange. */ prixOrange?: boolean; /** C359 : pas encore débloqué par sa recherche : pastille en gris transparent. */ gris?: boolean }
 
 function dessin(p: string, d: number, alpha = 1, style?: string): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -102,6 +102,7 @@ export class MenuCirculaire {
       .rad .roue.on{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}
       .rad .it{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;font-size:11px;text-shadow:0 1px 2px #000;opacity:0;transition:opacity .18s, transform .18s}
       .rad.on .it{opacity:1}
+      .rad .it.gris canvas{filter:grayscale(1) brightness(.85);opacity:.45}
       .rad .it.verr canvas{filter:grayscale(.8) brightness(.7);border-color:rgba(200,190,170,.35)}
       .rad .it em{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;white-space:nowrap;font-style:normal;font-size:10px;line-height:14px;padding:1px 6px 1px 4px;border-radius:8px;background:linear-gradient(#4a4540,#2c2824);color:#f2dca4;border:1px solid rgba(214,190,140,.55);box-shadow:0 1px 3px rgba(0,0,0,.6)}
       .rad .it em svg{width:10px;height:12px;flex:none}
@@ -216,6 +217,8 @@ export class MenuCirculaire {
       n.textContent = c.nom;
       // Stockage et Maisons : pastilles peintes en couleur (Thomas, 2026-12-18 : s2 et m1)
       b.append(dessin(c.picto, Math.round((c.picto === "loupe" ? 44 : 50) * Math.max(0.88, k)), 1, c.style ?? "couleur" /* C274 (Thomas, 2026-12-19 16 h 32) : pictos en couleur dans la roue */), n);
+      // C359 (Thomas, 2026-12-20 10 h 38) : bâtiment pas encore débloqué par sa recherche : gris transparent
+      if (c.gris) b.classList.add("gris");
       if (c.cases && !c.age && !c.verrou) {
         // C245 : pastille grisée, cadenas + case revendiquée + « 1/3 » posés dessus
         b.classList.add("verr");

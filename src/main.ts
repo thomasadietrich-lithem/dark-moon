@@ -276,6 +276,7 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
   // ressource pas encore exploitable : on dit à quel âge (Thomas, 2026-12-17 : « débloqué à l'âge II »)
   let bloque: string | undefined;
   let age: number | undefined;
+  let gris = false;
   // un niveau N attend l'âge N, et une ressource pas encore découverte bloque aussi (Thomas, 2026-12-18 : « on doit
   // comprendre que c'est une question d'âge » ; pas de briques avant l'âge II). Les réserves ne suivent que leur prix.
   const px = prixBatiment(bat, n);
@@ -286,6 +287,7 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
     bloque = tr("Âge {a} requis").replace("{a}", ROMAIN[ageRequis]);
   } else if (ligne && arbre && niveauLigne(arbre.acquis, ligne) < n) {
     const tech = TECHNOS.find((x) => x.ligne === ligne && x.niveau === n);
+    gris = true;
     bloque = tech && tech.age > jeu.age
       ? tr("Débloqué à l'âge {a}").replace("{a}", ROMAIN[tech.age])
       : tr("À débloquer dans l'arbre technologique");
@@ -293,6 +295,7 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
   return {
     bloque,
     age,
+    gris,
     picto: bat.picto,
     // C174 (Thomas, 2026-12-18 22 h 25) : le camp de départ = Maisons 0, la première construction = Maisons I (affichage niveau − 1)
     nom: `${tr(bat.nom)} ${ROMAIN[bat.id === "maisons" ? n - 1 : n]}`,
@@ -801,6 +804,7 @@ function choixBrasero(id: number): Choix | null {
     picto: "braseros", style: "couleur", nom: tr("Brasero"), detail: tr("La case se défend mieux."),
     duree: DUREE_BRASERO, prix: PRIX_BRASERO,
     bloque: acquis ? undefined : tr("À débloquer dans l'arbre technologique"),
+    gris: !acquis,
     valider: () => jeu.lancer({ tuile: id, type: "brasero", debut: horloge.jour, duree: DUREE_BRASERO }, PRIX_BRASERO),
   };
 }
@@ -1775,6 +1779,13 @@ function caseApparition(): number | null {
   return liste[Math.floor(jeu.bataille.hasard() * liste.length)];
 }
 
+/** C362 : la lande maudite la plus proche de la citadelle (null s'il n'y en a pas). */
+function landeProche(): number | null {
+  const cit = map.fiches[map.citadelle];
+  const l = map.fiches.filter((f) => f.biome === "landes" && f.id !== map.citadelle).sort((p, q) => Math.hypot(p.x - cit.x, p.y - cit.y) - Math.hypot(q.x - cit.x, q.y - cit.y));
+  return l[0]?.id ?? null;
+}
+
 /**
  * C349 (Thomas, 2026-12-20 10 h 19 : des lunes de sang « avec aucun ennemi ») : à partir de la mission 3, chaque lune de
  * sang que le scénario ne peuple pas fait sortir une bande, à 2 ou 3 cases du territoire, qui marche sur la citadelle.
@@ -1783,7 +1794,8 @@ function banderLuneDeSang(): void {
   if (jeu.mode !== "campagne" || jeu.mission < 3 || !dev.actif("attaques")) return;
   const rang = jeu.lunesSang;
   if ((SC.attaques ?? []).some((a) => a.quand === "lune_sang" && ((a as { rang?: number }).rang ?? 1) === rang)) return;
-  const tuile = caseApparition();
+  // C362 : de préférence sur la lande maudite la plus proche de la citadelle
+  const tuile = landeProche() ?? caseApparition();
   if (tuile === null) return;
   const annee = Math.floor(horloge.jour / 360);
   const b = jeu.bataille.ajouterBande("morts", Math.min(4, 2 + annee), tuile, horloge.jour);
@@ -1877,7 +1889,10 @@ function combats(): void {
     jeu.attaquesEcrites[a.id] = -1;
     jeu.attaques = (jeu.attaques ?? 0) + 1;
     jeu.premiereAttaque = true;
-    const b = B.ajouterBande(a.famille as Famille, a.cranes, a.tuile, horloge.jour);
+    // s03 rév. 26 / s04 rév. 29 / s05 rév. 13 (C362, Thomas, 2026-12-20 10 h 41) : origine_biome « lande » = la lande
+    // maudite la plus proche de la citadelle ; sinon la case du scénario
+    const depart = (a as { origine_biome?: string }).origine_biome === "lande" ? landeProche() ?? a.tuile : a.tuile;
+    const b = B.ajouterBande(a.famille as Famille, a.cranes, depart, horloge.jour);
     (jeu.bandesEcrites ??= {})[a.id] = b.id;
     if (a.but) {
       b.butFixe = true;
@@ -2517,14 +2532,20 @@ function scenario(): void {
   }
   // s04 rév. 19 (Thomas, 2026-12-19 21 h 45) : tant que l'objectif n'est pas atteint, une audience revient tous les N jours,
   // à tour de rôle, après la première série (champ repetable des événements)
-  const rep = (SC.evenements as { id: string; repetable?: { tant_que_objectif: string; tous_les_jours: number; tour_de_role: string[] } }[]).find((e) => e.repetable)?.repetable;
+  const rep = (SC.evenements as { id: string; repetable?: { tant_que_objectif: string; tous_les_jours: number; tour_de_role: string[]; sauter_si_partie_cochee?: boolean } }[]).find((e) => e.repetable)?.repetable;
   if (rep && !jeu.alerteEvt && !evenement?.ouvert) {
     const ob = rep.tant_que_objectif;
     const actif = jeu.objDebut[ob] !== undefined && jeu.objFin[ob] === undefined;
     if (actif && rep.tour_de_role.every((id) => jeu.evenementsFaits.includes(id))) {
       if (jeu.repetJour === undefined) jeu.repetJour = jour;
       else if (jour >= jeu.repetJour + rep.tous_les_jours) {
-        const id = rep.tour_de_role[jeu.repetIndex % rep.tour_de_role.length];
+        // s04 rév. 29 (C361) : on ne repropose que les audiences dont la partie n'est pas encore cochée
+        const pa = (SC.objectifs.find((o) => o.id === ob)?.mesure as { parties?: { faction: string; audience: string }[] } | undefined)?.parties ?? [];
+        const restent = rep.sauter_si_partie_cochee
+          ? rep.tour_de_role.filter((x) => { const p = pa.find((y) => y.audience === x); return !p || !(jeu.partiesCochees ?? []).includes(`${ob}:${p.faction}`); })
+          : rep.tour_de_role;
+        const tour = restent.length ? restent : rep.tour_de_role;
+        const id = tour[jeu.repetIndex % tour.length];
         jeu.repetIndex++;
         jeu.repetJour = jour;
         jeu.evenementsFaits = jeu.evenementsFaits.filter((x) => x !== id);

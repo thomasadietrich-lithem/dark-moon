@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.259 — 20 décembre 2026
+- Jauge de l'objectif 5 de la mission 4 sans séparations (C358).
+- Roue : un bâtiment pas encore débloqué par sa recherche est en gris transparent (C359).
+- Mission 4 rév. 29 : les audiences qui reviennent sautent les factions déjà calmées (C361).
+- Lunes de sang : les bandes sortent de la lande maudite la plus proche de la citadelle (s03 rév. 26, s04 rév. 29, s05 rév. 13, et bandes par défaut) (C362).
+
 ## 0.0.258 — 20 décembre 2026
 - Mission 5 rév. 12 : « Réunir 10 pierres pour l'Âge IV ». Mission 4 rév. 28 (notes).
 

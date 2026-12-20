@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 25,
+ "revision": 26,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -221,7 +221,9 @@ export const S03: Scenario = {
    "tuile": 42,
    "but": "citadelle",
    "surprise": false,
-   "note": "NOUVEAU déclencheur : la nuit de la lune de sang n° 1, même pendant la paix de l'an 1. Rend l'objectif final réel. Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3)."
+   "note": "NOUVEAU déclencheur : la nuit de la lune de sang n° 1, même pendant la paix de l'an 1. Rend l'objectif final réel. Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3).",
+   "origine_biome": "lande",
+   "note_origine": "Thomas, 2026-12-20 10 h 41 : aux lunes de sang, les monstres apparaissent de préférence sur les landes maudites. La lande la plus proche de la citadelle ; s'il n'y en a pas, comportement actuel."
   }
  ],
  "lunes_sang": [

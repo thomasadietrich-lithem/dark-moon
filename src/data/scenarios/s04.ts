@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 28,
+ "revision": 29,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -386,7 +386,8 @@ export const S04: Scenario = {
      "soldes",
      "autel"
     ],
-    "note": "Thomas, 2026-12-19 21 h 45 (carte) : les audiences reviennent tant que l'objectif conseil n'est pas atteint, une tous les 20 jours à tour de rôle, plus de blocage possible."
+    "note": "Thomas, 2026-12-19 21 h 45 (carte) : les audiences reviennent tant que l'objectif conseil n'est pas atteint, une tous les 20 jours à tour de rôle, plus de blocage possible.",
+    "sauter_si_partie_cochee": true
    }
   },
   {
@@ -436,7 +437,8 @@ export const S04: Scenario = {
      "soldes",
      "autel"
     ],
-    "note": "Thomas, 2026-12-19 21 h 45 (carte) : les audiences reviennent tant que l'objectif conseil n'est pas atteint, une tous les 20 jours à tour de rôle, plus de blocage possible."
+    "note": "Thomas, 2026-12-19 21 h 45 (carte) : les audiences reviennent tant que l'objectif conseil n'est pas atteint, une tous les 20 jours à tour de rôle, plus de blocage possible.",
+    "sauter_si_partie_cochee": true
    }
   },
   {
@@ -485,7 +487,8 @@ export const S04: Scenario = {
      "soldes",
      "autel"
     ],
-    "note": "Thomas, 2026-12-19 21 h 45 (carte) : les audiences reviennent tant que l'objectif conseil n'est pas atteint, une tous les 20 jours à tour de rôle, plus de blocage possible."
+    "note": "Thomas, 2026-12-19 21 h 45 (carte) : les audiences reviennent tant que l'objectif conseil n'est pas atteint, une tous les 20 jours à tour de rôle, plus de blocage possible.",
+    "sauter_si_partie_cochee": true
    }
   }
  ],
@@ -499,7 +502,9 @@ export const S04: Scenario = {
    "tuile": 19,
    "but": "citadelle",
    "surprise": false,
-   "note": "Les landes 19, au sud-ouest de la tour. Même règle qu'en mission 3 : la nuit de la lune de sang, même pendant la paix de l'an 1."
+   "note": "Les landes 19, au sud-ouest de la tour. Même règle qu'en mission 3 : la nuit de la lune de sang, même pendant la paix de l'an 1.",
+   "origine_biome": "lande",
+   "note_origine": "Thomas, 2026-12-20 10 h 41 : aux lunes de sang, les monstres apparaissent de préférence sur les landes maudites. La lande la plus proche de la citadelle ; s'il n'y en a pas, comportement actuel."
   }
  ],
  "lunes_sang": [
