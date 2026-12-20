@@ -52,5 +52,5 @@ CloudShell ── installer.sh ──▶ pile lth-socle                     main
 
 ## État au 2026-12-20
 
-Rien n'est encore installé ni essayé en vrai. Vérifié ici : `cfn-lint` des trois modèles, syntaxe des scripts, essai
+Socle installé par Thomas le 2026-12-20 (première fois dans la région de CloudShell, gardé là : il ne contient que des choses globales). Jeton GitHub au format à numéros fixes (dépôts créés après juillet 2026) : les deux formats sont acceptés. Vérifié ici : `cfn-lint` des trois modèles, syntaxe des scripts, essai
 de `deployer-jeu.sh` avec un faux AWS, maquette du tableau commun (capture) avec les données d'exemple des deux jeux.

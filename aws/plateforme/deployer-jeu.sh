@@ -120,4 +120,5 @@ fi
   [ -n "$URL" ] && echo "- Adresse de reception des statistiques : $URL"
   [ "$ECHEC" = 0 ] && echo "- Toutes les verifications en ligne sont passees." || echo "- **Une verification a echoue** : voir le journal."
 } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+[ -n "$URL" ] && echo "ADRESSE DE RECEPTION (a mettre dans le jeu) : $URL"
 [ "$ECHEC" = 0 ] && echo "TOUT EST EN LIGNE ET VERIFIE." || { echo "EN LIGNE, MAIS UNE VERIFICATION A ECHOUE."; exit 1; }

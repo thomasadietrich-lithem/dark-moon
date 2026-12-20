@@ -8,7 +8,9 @@
 #  Il ne lit aucun contenu de compartiment, ne cree aucune cle, et peut etre relance sans risque (rien n'est efface).
 # =============================================================================
 set -euo pipefail
-export AWS_PAGER="" AWS_DEFAULT_REGION=eu-west-3
+# CloudShell impose sa propre region (AWS_REGION), qui passe avant AWS_DEFAULT_REGION : on la note, puis on force Paris.
+ORIG="${AWS_REGION:-${AWS_DEFAULT_REGION:-eu-west-3}}"
+export AWS_PAGER="" AWS_REGION=eu-west-3 AWS_DEFAULT_REGION=eu-west-3
 BRANCHE="${LTH_BRANCHE:-main}"
 SOURCE="https://raw.githubusercontent.com/thomasadietrich-lithem/dark-moon/$BRANCHE/aws/plateforme"
 PILE=lth-socle
@@ -26,6 +28,26 @@ COMPTE=$(aws sts get-caller-identity --query Account --output text)
 aws iam get-user --user-name lth-deployer >/dev/null 2>&1 || stop "Ce n'est pas le compte AWS de LTH Studio (pas d'utilisateur lth-deployer). Rien n'a ete fait."
 vert "[ok] Compte LTH Studio, region Paris"
 
+# Le socle n'a pas de region obligatoire (il ne contient que des choses globales) : une premiere version de ce
+# script l'a parfois installe dans la region de CloudShell. On le met a jour la ou il est, sans rien deplacer.
+RS=eu-west-3
+if ! aws cloudformation describe-stacks --stack-name "$PILE" --region eu-west-3 >/dev/null 2>&1 && [ "$ORIG" != eu-west-3 ] \
+   && aws cloudformation describe-stacks --stack-name "$PILE" --region "$ORIG" >/dev/null 2>&1; then
+  RS="$ORIG"; jaune "[info] Le socle est deja installe dans la region $ORIG : il y reste et y sera mis a jour."
+fi
+# Reglages chiffres poses par erreur dans la region de CloudShell : on les ramene a Paris, ou GitHub les lit.
+if [ "$ORIG" != eu-west-3 ]; then
+  for n in /lth/pilotage/mot-de-passe /lth/alertes/courriel; do
+    v=$(aws ssm get-parameter --region "$ORIG" --name "$n" --with-decryption --query Parameter.Value --output text 2>/dev/null || true)
+    if [ -n "$v" ]; then
+      aws ssm get-parameter --name "$n" >/dev/null 2>&1 || aws ssm put-parameter --name "$n" --type SecureString --value "$v" >/dev/null
+      aws ssm delete-parameter --region "$ORIG" --name "$n"
+      vert "[ok] Reglage $n ramene a Paris"
+    fi
+  done
+  v=""
+fi
+
 # --- 2. Ce qui existe deja ---------------------------------------------------------------------------
 aws iam get-policy --policy-arn "arn:aws:iam::$COMPTE:policy/lth-limite-fonctions" >/dev/null 2>&1 \
   || jaune "[attention] Le plafond lth-limite-fonctions (Cave Roller) est absent : la mise a jour de Cave Roller echouera."
@@ -33,16 +55,16 @@ aws iam get-policy --policy-arn "arn:aws:iam::$COMPTE:policy/lth-limite-fonction
 # tel quel et le socle s'en sert ; rien n'est supprime.
 CREER_LIMITE=oui
 if aws iam get-policy --policy-arn "arn:aws:iam::$COMPTE:policy/mooncrown-limite-fonctions" >/dev/null 2>&1; then
-  pile=$(aws cloudformation describe-stack-resources --stack-name "$PILE" --logical-resource-id LimiteMoonCrown --query 'StackResources[0].PhysicalResourceId' --output text 2>/dev/null || true)
+  pile=$(aws cloudformation describe-stack-resources --region "$RS" --stack-name "$PILE" --logical-resource-id LimiteMoonCrown --query 'StackResources[0].PhysicalResourceId' --output text 2>/dev/null || true)
   [ -n "$pile" ] || { CREER_LIMITE=non; vert "[ok] Plafond mooncrown-limite-fonctions deja present (ancien outil du PC) : garde tel quel"; }
 fi
 if aws iam list-open-id-connect-providers --query 'OpenIDConnectProviderList[].Arn' --output text | grep -q 'token.actions.githubusercontent.com'; then
   # Deja la ? S'il vient de ce socle, il faut le garder dans le socle.
-  dansSocle=$(aws cloudformation describe-stack-resources --stack-name "$PILE" --logical-resource-id FournisseurGitHub --query 'StackResources[0].PhysicalResourceId' --output text 2>/dev/null || true)
+  dansSocle=$(aws cloudformation describe-stack-resources --region "$RS" --stack-name "$PILE" --logical-resource-id FournisseurGitHub --query 'StackResources[0].PhysicalResourceId' --output text 2>/dev/null || true)
   [ -n "$dansSocle" ] && FOURNISSEUR=oui || FOURNISSEUR=non
 else FOURNISSEUR=oui; fi
 MONITEUR=$(aws ce get-anomaly-monitors --region us-east-1 --query "AnomalyMonitors[?MonitorType=='DIMENSIONAL'].MonitorArn | [0]" --output text 2>/dev/null | sed 's/^None$//')
-dansSocle=$(aws cloudformation describe-stack-resources --stack-name "$PILE" --logical-resource-id MoniteurAnomalies --query 'StackResources[0].PhysicalResourceId' --output text 2>/dev/null || true)
+dansSocle=$(aws cloudformation describe-stack-resources --region "$RS" --stack-name "$PILE" --logical-resource-id MoniteurAnomalies --query 'StackResources[0].PhysicalResourceId' --output text 2>/dev/null || true)
 if [ -n "$dansSocle" ] || [ -z "$MONITEUR" ]; then CREER_MONITEUR=oui; MONITEUR=""; else CREER_MONITEUR=non; fi
 vert "[ok] Etat du compte lu (acces GitHub : $([ "$FOURNISSEUR" = oui ] && echo 'a creer ou deja dans le socle' || echo 'deja present'))"
 
@@ -86,15 +108,21 @@ MDP=""
 TMP=$(mktemp -d)
 curl -fsSL "$SOURCE/socle.yaml" -o "$TMP/socle.yaml" || stop "Modele introuvable sur GitHub ($SOURCE). Rien n'a ete fait."
 echo "[..] Socle : envoi (1 a 3 minutes)..."
-if ! aws cloudformation deploy --template-file "$TMP/socle.yaml" --stack-name "$PILE" --capabilities CAPABILITY_NAMED_IAM \
-     --tags projet=lth --no-fail-on-empty-changeset --parameter-overrides \
-     "CreerFournisseurGitHub=$FOURNISSEUR" "CreerLimiteMoonCrown=$CREER_LIMITE" "CreerMoniteurAnomalies=$CREER_MONITEUR" "MoniteurAnomaliesExistant=$MONITEUR" \
-     "CourrielAlertes=$COURRIEL" >/dev/null; then
-  aws cloudformation describe-stack-events --stack-name "$PILE" --max-items 30 \
+# Socle deja installe : on ne repasse AUCUN reglage, AWS garde ceux en place. Les memes choix donnent les memes
+# elements : la mise a jour ne peut rien creer en double (lecon du 2026-12-20).
+if aws cloudformation describe-stacks --region "$RS" --stack-name "$PILE" >/dev/null 2>&1; then
+  REGLAGES=()
+else
+  REGLAGES=(--parameter-overrides "CreerFournisseurGitHub=$FOURNISSEUR" "CreerLimiteMoonCrown=$CREER_LIMITE" \
+    "CreerMoniteurAnomalies=$CREER_MONITEUR" "MoniteurAnomaliesExistant=$MONITEUR" "CourrielAlertes=$COURRIEL")
+fi
+if ! aws cloudformation deploy --region "$RS" --template-file "$TMP/socle.yaml" --stack-name "$PILE" --capabilities CAPABILITY_NAMED_IAM \
+     --tags projet=lth --no-fail-on-empty-changeset "${REGLAGES[@]}" >/dev/null; then
+  aws cloudformation describe-stack-events --region "$RS" --stack-name "$PILE" --max-items 30 \
     --query "StackEvents[?contains(ResourceStatus,'FAILED')].[LogicalResourceId,ResourceStatusReason]" --output text | sed "s/$COMPTE/<COMPTE>/g"
   stop "Le socle a ete refuse (voir ci-dessus). Copie tout ce qui est affiche pour Claude."
 fi
-COURRIEL=""
+COURRIEL=""; REGLAGES=()
 rm -rf "$TMP"
 
 # --- 5. Preuves : on relit ce qui vient d'etre cree -------------------------------------------------------
