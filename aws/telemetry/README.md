@@ -10,6 +10,8 @@ jeu ──(lots, en-tête x-amz-content-sha256)──▶ CloudFront /api/events 
 S3 ──(toutes les 10 min)──▶ Lambda « mooncrown-stats-bilan » ──▶ data.json ──▶ CloudFront / (mot de passe) ──▶ tableau de bord
 ```
 
+Le bilan est incrémental : chaque fichier d'événements n'est lu qu'une seule fois, puis gardé dans `cache/bilan.json` (seau privé des événements, jamais servi par CloudFront). Sans nouveau fichier, il ne refait rien, sauf une fois par heure. Coût : une lecture et une liste toutes les 10 minutes, au lieu de relire tous les fichiers à chaque passage (erreur de Cave Roller : environ 900 000 lectures par mois).
+
 ## Fichiers
 
 - `cloudformation.yaml` : toute la pile « mooncrown-stats » (vérifiée avec `cfn-lint`).

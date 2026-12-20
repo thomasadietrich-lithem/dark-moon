@@ -17,9 +17,10 @@ function bloc(ancre, marque) {
   for (const line of lines) { if (line.trim() && line.length - line.trimStart().length < indent) break; out.push(line.slice(indent)); }
   return out.join("\n");
 }
+const commande = (type) => class { constructor(i) { this.type = type; this.input = i; } };
 function charger(nom) {
   const mod = { exports: {} };
-  const faux = (m) => (m === "node:crypto" ? { randomUUID: () => "12345678-1234-4123-8123-123456789abc" } : { S3Client: class {}, PutObjectCommand: class { constructor(i) { this.input = i; } } });
+  const faux = (m) => (m === "node:crypto" ? { randomUUID: () => "12345678-1234-4123-8123-123456789abc" } : { S3Client: class {}, PutObjectCommand: commande("Put"), GetObjectCommand: commande("Get"), ListObjectsV2Command: commande("List") });
   new Function("require", "exports", "module", "process", "Buffer", bloc("FunctionName: " + nom + "\n", "ZipFile: |"))(faux, mod.exports, mod, { env: ENV }, Buffer);
   return mod.exports;
 }
@@ -102,6 +103,43 @@ const ENV = { BUCKET: "b", OUT: "o", ORIGINES: "https://thomasadietrich-lithem.g
   assert.equal(playerCode("appareil-a"), "KFJC7", "même calcul que playerCode dans le jeu");
   assert.equal(out.maj, "2026-12-20T12:00:00.000Z");
   console.log("Bilan : tous les essais passent (" + out.runs.length + " parties).");
+}
+
+// --- Bilan incrémental : chaque fichier n'est lu qu'une fois ---
+{
+  const { handler } = charger("mooncrown-stats-bilan");
+  const H = 3600000, t0 = Date.UTC(2026, 11, 20, 12);
+  const seau = new Map([
+    ["events/dt=2026-12-20/a.jsonl", JSON.stringify({ run: "r1", e: "partie_debut", t: t0 - H, device: "x", mode: "campagne", mission: 1 })],
+    ["events/dt=2026-12-20/b.jsonl", JSON.stringify({ run: "r1", e: "partie_fin", t: t0 - H / 2, device: "x", mode: "campagne", mission: 1, issue: "victoire" })],
+  ]);
+  const lectures = [];
+  const s3 = { send: async (c) => {
+    const { Key, Body, Prefix } = c.input;
+    if (c.type === "List") return { Contents: [...seau.keys()].filter((k) => k.startsWith(Prefix)).map((Key) => ({ Key })) };
+    if (c.type === "Get") { lectures.push(Key); if (!seau.has(Key)) throw new Error("NoSuchKey"); const v = seau.get(Key); return { Body: { transformToString: async () => v } }; }
+    if (c.type === "Put") { if (Key.startsWith("cache/")) seau.set(Key, Body); else seau.set("OUT/" + Key, Body); return {}; }
+  } };
+  let r = await handler({}, {}, s3, t0);
+  assert.deepEqual([r.lus, r.refait], [2, true], "premier passage : tout est lu");
+  assert.equal(JSON.parse(seau.get("OUT/data.json")).runs.length, 1);
+  lectures.length = 0;
+  r = await handler({}, {}, s3, t0 + 10 * 60000);
+  assert.deepEqual([r.lus, r.refait], [0, false], "rien de nouveau : aucun fichier relu, bilan gardé");
+  assert.deepEqual(lectures, ["cache/bilan.json"], "seule la mémoire du bilan est lue");
+  seau.set("events/dt=2026-12-20/c.jsonl", JSON.stringify({ run: "r2", e: "partie_debut", t: t0, device: "y", mode: "libre", mission: 1 }));
+  lectures.length = 0;
+  r = await handler({}, {}, s3, t0 + 20 * 60000);
+  assert.deepEqual([r.lus, r.refait], [1, true], "seul le nouveau fichier est lu");
+  assert.equal(lectures.filter((k) => k.startsWith("events/")).length, 1);
+  assert.equal(JSON.parse(seau.get("OUT/data.json")).runs.length, 2);
+  seau.delete("events/dt=2026-12-20/a.jsonl");
+  r = await handler({}, {}, s3, t0 + 30 * 60000);
+  assert.deepEqual([r.lus, r.refait], [0, true], "fichier expiré : retiré du bilan");
+  assert.equal(Object.keys(JSON.parse(seau.get("cache/bilan.json")).fichiers).length, 2);
+  r = await handler({}, {}, s3, t0 + 2 * H);
+  assert.equal(r.refait, true, "bilan refait au moins une fois par heure");
+  console.log("Bilan incrémental : tous les essais passent.");
 }
 
 // --- Étiquettes (« mooncrown-stats-etiquettes ») ---
