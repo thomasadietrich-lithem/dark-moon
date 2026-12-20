@@ -461,3 +461,12 @@ test("mode libre : 300 graines respectent la règle des anneaux", () => {
   assert.ok(terrains.size >= 3, `cartes tirées : ${[...terrains]}`);
   assert.ok(departs.size >= 15, `départs différents : ${departs.size}`);
 });
+
+test("mode libre : src/data/terrains.json suit les cartes peintes (sinon : python3 scripts/terrains.py)", async () => {
+  const fs = await import("node:fs");
+  for (const t of TERRAINS) {
+    const f = t.cle === "avalune_0" ? "art/export/regions.json" : `art/export/cartes/${t.cle}/regions.json`;
+    const r = JSON.parse(fs.readFileSync(f, "utf8")) as { biome: string; ressource: string | null }[];
+    assert.deepEqual(t.cases.map((c) => [c.b, c.r]), r.map((c) => [c.biome, c.ressource]), `${t.cle} : relancer scripts/terrains.py`);
+  }
+});
