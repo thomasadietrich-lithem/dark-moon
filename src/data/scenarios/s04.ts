@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 20,
+ "revision": 21,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -116,7 +116,8 @@ export const S04: Scenario = {
     "note": "NOUVELLE : nombre d'impôts exceptionnels levés dans la mission."
    },
    "note": "Apprend l'impôt : de l'or tout de suite, mais les Aristocrates et la Peur montent.",
-   "action_attendue": "impot"
+   "action_attendue": "impot",
+   "attend_evenement": "registre"
   },
   {
    "id": "age3",
@@ -166,16 +167,18 @@ export const S04: Scenario = {
  },
  "evenements_cles": [
   {
+   "id": "registre",
+   "objectif": "tour",
+   "moment": "fin",
+   "note": "Thomas, 2026-12-20 9 h 25 : l'événement du registre doit arriver AVANT l'objectif de la taxe d'urgence. Il s'ouvre à la prise de la tour, avant la chambre ; l'objectif impot attend qu'il soit réglé.",
+   "priorite": 1
+  },
+  {
    "id": "chambre",
    "objectif": "tour",
    "moment": "fin",
-   "note": "En prenant la tour."
-  },
-  {
-   "id": "registre",
-   "objectif": "impot",
-   "moment": "debut",
-   "note": "Explique pourquoi lever l'impôt : les coffres d'Aymeric sont vides."
+   "note": "En prenant la tour.",
+   "priorite": 2
   },
   {
    "id": "conseil",

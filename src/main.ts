@@ -2414,7 +2414,9 @@ function scenario(): void {
   }
   // événements clés : le mois N de la partie (le mois 1 commence à l'arrivée)
   // ou au début / à la fin d'un objectif, avec un délai (prise en main, fil événements révision 16)
-  for (const k of SC.evenements_cles) {
+  // s04 rév. 21 : priorite (1 avant 2) départage deux événements dus le même jour ; sans priorite, ordre du scénario
+  const cles = [...SC.evenements_cles].sort((x, y) => ((x as { priorite?: number }).priorite ?? 99) - ((y as { priorite?: number }).priorite ?? 99));
+  for (const k of cles) {
     if (jeu.evenementsFaits.includes(k.id)) continue;
     // s01 rév. 36 (passeur) : jamais si la région sauf_si_explore est déjà explorée ; sinon dès que si_explore l'est
     if (k.sauf_si_explore !== undefined && !map.hidden.has(k.sauf_si_explore)) continue;

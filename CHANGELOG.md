@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.241 — 20 décembre 2026
+- Mission 4 rév. 21 : « Le registre des tailles » arrive à la fin de l'objectif de la tour, avant la chambre ; « Lever une taxe d'urgence » ne s'ouvre qu'une fois le registre réglé. Le champ priorite des événements clés est maintenant lu.
+
 ## 0.0.240 — 20 décembre 2026
 - Citadelle en 5 niveaux, un par âge, qui grandit plus doucement : la citadelle de l'âge V ressemble à l'ancien niveau III (C320, validé par Thomas).
 - Arbre technologique : file d'attente de 3 recherches (celle en cours + 2). Chaque recherche se paie quand elle démarre ; une croix la retire de la file (C331, validé par Thomas).
