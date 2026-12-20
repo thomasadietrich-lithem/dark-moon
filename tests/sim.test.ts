@@ -429,6 +429,33 @@ test("statistiques : code joueur et nettoyage", () => {
   assert.deepEqual(clean({ a: 1.234, b: "x".repeat(100), c: () => 1, "d-e": 2, f: NaN, g: true }), { a: 1.23, b: "x".repeat(80), g: true });
 });
 
+test("statistiques : un bug ou un avis part même sans accord, et attend le réseau", async () => {
+  const envois: { events: { e: string; texte?: string; note?: number }[] }[] = [];
+  let enLigne = false;
+  const post = async (_url: string, b: string) => (enLigne ? (envois.push(JSON.parse(b)), true) : false);
+  const st = memoire();
+  const ctx = { version: "0.0.1", platform: "web", build: "public" as const, lang: "fr" };
+  const t = new Telemetry(ctx, st, post, () => "https://exemple.invalid/api/events");
+  t.setConsent("no");
+  t.track("partie_debut", { mission: 1 });
+  t.message("bug", { texte: "x".repeat(1500), mission: 2 });
+  await t.flush();
+  assert.equal(t.messagesEnAttente(), 1, "hors ligne : le message attend");
+  const t2 = new Telemetry(ctx, st, post, () => "https://exemple.invalid/api/events");
+  assert.equal(t2.messagesEnAttente(), 1, "gardé sur l'appareil");
+  enLigne = true;
+  t2.message("avis", { note: 4, texte: "Bien" });
+  await t2.flush();
+  await t2.flush();
+  assert.equal(t2.messagesEnAttente(), 0);
+  const evs = envois.flatMap((e) => e.events);
+  assert.deepEqual(evs.map((e) => e.e), ["bug", "avis"], "les statistiques refusées ne partent pas");
+  assert.equal(evs[0].texte?.length, 1000, "texte du joueur : 1000 signes au plus");
+  const sansAdresse = new Telemetry(ctx, memoire(), post, () => "");
+  sansAdresse.message("bug", { texte: "a" });
+  assert.equal(sansAdresse.messagesEnAttente(), 0, "sans adresse : rien n'est gardé");
+});
+
 import { genererPartie, controler, anneauxDepuis, normaliserGraine } from "../src/world/generation";
 import { TERRAINS, EXIGENCES } from "../src/data/generation";
 import { BATIMENT_RESSOURCE as BAT_GEN } from "../src/data/batiments";

@@ -3649,6 +3649,13 @@ function startMap(): void {
       },
       code: () => stats.code(),
     },
+    // Bug signalé et avis sur un scénario (Thomas, 2026-12-20 19 h 47) : partent même sans accord pour les statistiques,
+    // puisque le joueur les écrit et les envoie lui-même ; la partie (mission, graine, jour) est jointe pour Thomas.
+    signaler: {
+      possible: () => stats.configured(),
+      bug: (texte: string, ou: string) => stats.message("bug", { texte, ou, mode: jeu.mode, mission: jeu.mission, graine: jeu.graine, jour: Math.round(horloge.jour - jeu.debutPartie), age: jeu.age, ecran: Math.round(Math.max(innerWidth, innerHeight)), lang: getLang() }),
+      avis: (note: number, texte: string) => stats.message("avis", { note, texte, mode: jeu.mode, mission: jeu.mission, graine: jeu.graine, issue: jeu.victoire ? "victoire" : "defaite" }),
+    },
     stats: () => ({
       mois: Math.max(1, Math.round((horloge.jour - jeu.debutPartie) / 30)),
       population: jeu.stocks.population, populationMax: Math.max(popMax, jeu.stocks.population),

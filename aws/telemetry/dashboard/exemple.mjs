@@ -24,6 +24,8 @@ const cause = () => { let r = rnd() * 13; for (const [c, w] of CAUSES) { r -= w;
 const evts = (m) => Object.entries(noms.evenements).filter(([k]) => k.startsWith(m + ":")).map(([k, v]) => [k.split(":")[1], v.o.length]);
 const objs = (m) => Object.keys(noms.objectifs).filter((k) => k.startsWith(m + ":")).map((k) => k.split(":")[1]);
 
+const COMS = ["Très bonne mission, la lune de sang m'a surpris.", "Trop dur au début, je manquais de bois.", "J'ai pas compris comment traverser le fleuve.", "Les squelettes arrivent trop vite.", "Super ambiance, la musique est belle."];
+const BUGS = ["La barque est restée bloquée au milieu du lac.", "L'écran de fin s'est affiché deux fois.", "Le texte de l'événement dépasse de la fenêtre sur mon téléphone.", "La recherche s'est arrêtée toute seule."];
 const events = [], debut = Date.UTC(2026, 11, 1, 18), H = 3600000;
 const amis = 9;
 for (let a = 0; a < amis; a++) {
@@ -39,7 +41,8 @@ for (let a = 0; a < amis; a++) {
       const id = `r${a}-${run++}`, libre = missionCourante > 3 && rnd() < 0.25, mission = libre ? 1 : missionCourante, mode = libre ? "libre" : "campagne";
       const m = libre ? "libre" : String(mission);
       let t = t0 + p * 0.6 * H;
-      events.push({ ...base, e: "partie_debut", run: id, t, mode, mission });
+      const graine = libre ? pick([48213, 90577, 31002]) : 0;
+      events.push({ ...base, e: "partie_debut", run: id, t, mode, mission, graine });
       const os = objs(m), es = evts(m);
       const reussite = 0.75 - mission * 0.09 + assidu * 0.2;
       let rang = 0, jour = 0, minutes = 0, fini = false;
@@ -52,12 +55,15 @@ for (let a = 0; a < amis; a++) {
       }
       const etat = { mode, mission, jour: Math.round(jour), age: 1 + Math.min(3, Math.floor(rang / 3)), peur: Math.round(20 + rnd() * 50), pop: Math.round(10 + rnd() * 40), minutes: Math.round(minutes * 10) / 10 };
       if (rnd() < 0.1) { events.push({ ...base, e: "releve", run: id, t, ...etat }); continue; } // abandonnée
+      if (rnd() < 0.45) { const ok = !fini && rang === os.length; events.push({ ...base, e: "avis", run: id, t: t + 60000, mode, mission, graine, issue: ok ? "victoire" : "defaite", note: Math.max(1, Math.min(5, Math.round((ok ? 4 : 2.6) + (rnd() - 0.5) * 2.4))), texte: rnd() < 0.4 ? pick(COMS) : "" }); }
+      if (rnd() < 0.05) events.push({ ...base, e: "bug", run: id, t: t + 30000, mode, mission, graine, jour: etat.jour, ou: "partie", texte: pick(BUGS) });
       if (!fini && rang === os.length) { events.push({ ...base, e: "partie_fin", run: id, t, ...etat, issue: "victoire", etoiles: 2 + Math.floor(rnd() * 4) }); if (!libre) missionCourante = Math.min(5, missionCourante + 1); }
       else events.push({ ...base, e: "partie_fin", run: id, t, ...etat, peur: etat.peur + 30, issue: "defaite", cause: cause() });
     }
   }
 }
+events.push({ device: "ami-2", platform: "android", version: "0.0.271", e: "bug", run: "m1", t: Date.UTC(2026, 11, 19, 21), ou: "menu", texte: "Le bouton Continuer ne fait rien après une mise à jour." });
 const out = { exemple: true, ...mod.exports.build(events, Date.UTC(2026, 11, 20, 12)) };
 writeFileSync(join(ici, "data.json"), JSON.stringify(out));
 writeFileSync(join(ici, "tags.json"), JSON.stringify({ [mod.exports.code("ami-0")]: "Exemple 1", [mod.exports.code("ami-3")]: "Exemple 2" }));
-console.log(out.runs.length, "parties d'exemple,", out.choix.length, "choix,", out.sessions.length, "lancements");
+console.log(out.runs.length, "parties d'exemple,", out.choix.length, "choix,", out.sessions.length, "lancements,", out.avis.length, "avis,", out.bugs.length, "bugs");
