@@ -476,10 +476,14 @@ Resources:
                     "s3:prefix": "events/*"
               - Effect: Allow
                 Action: s3:GetObject
-                Resource: !Sub "${EventsBucket.Arn}/events/*"
+                Resource:
+                  - !Sub "${EventsBucket.Arn}/events/*"
+                  - !Sub "${EventsBucket.Arn}/cache/bilan.json"
               - Effect: Allow
                 Action: s3:PutObject
-                Resource: !Sub "${DashboardBucket.Arn}/data.json"
+                Resource:
+                  - !Sub "${DashboardBucket.Arn}/data.json"
+                  - !Sub "${EventsBucket.Arn}/cache/bilan.json"
       Tags: [{ Key: projet, Value: mooncrown }]
 
   AggregatorLogs:
@@ -556,8 +560,17 @@ Resources:
           }
           exports.build = build;
           exports.code = code;
-          exports.handler = async () => {
-            const s3 = new S3Client({}), now = Date.now(), from = day(now - Number(process.env.DAYS || 365) * 86400000);
+          // Lecture incrementale : un fichier d'evenements n'est lu qu'une fois, puis garde dans
+          // cache/bilan.json (seau prive des evenements, jamais expose). Sans nouveau fichier,
+          // le bilan n'est refait qu'une fois par heure (pour passer « en cours » a « abandon »).
+          const CACHE = "cache/bilan.json", REFAIRE = 3600000;
+          exports.handler = async (_event, _ctx, s3 = new S3Client({}), now = Date.now()) => {
+            const from = day(now - Number(process.env.DAYS || 365) * 86400000);
+            let cache = { fichiers: {}, fait: 0 };
+            try {
+              const c = JSON.parse(await (await s3.send(new GetObjectCommand({ Bucket: process.env.EVENTS, Key: CACHE }))).Body.transformToString());
+              if (c && typeof c.fichiers === "object" && c.fichiers) cache = c;
+            } catch {} // premier passage (ou cache illisible) : tout relire une fois
             const keys = [];
             let token;
             do {
@@ -565,15 +578,27 @@ Resources:
               for (const o of page.Contents || []) { const m = /dt=(\d{4}-\d{2}-\d{2})\//.exec(o.Key); if (m && m[1] >= from) keys.push(o.Key); }
               token = page.NextContinuationToken;
             } while (token);
-            const events = [];
-            for (let i = 0; i < keys.length; i += 16) {
-              const texts = await Promise.all(keys.slice(i, i + 16).map(async (Key) => (await s3.send(new GetObjectCommand({ Bucket: process.env.EVENTS, Key }))).Body.transformToString()));
-              for (const text of texts) for (const line of text.split("\n")) { if (!line) continue; try { events.push(JSON.parse(line)); } catch {} }
+            const garde = new Set(keys), nouveaux = keys.filter((k) => !cache.fichiers[k]);
+            const retires = Object.keys(cache.fichiers).filter((k) => !garde.has(k));
+            for (const k of retires) delete cache.fichiers[k];
+            if (!nouveaux.length && !retires.length && now - (cache.fait || 0) < REFAIRE) {
+              return { fichiers: keys.length, lus: 0, refait: false };
             }
+            for (let i = 0; i < nouveaux.length; i += 16) {
+              const lots = await Promise.all(nouveaux.slice(i, i + 16).map(async (Key) => [Key, await (await s3.send(new GetObjectCommand({ Bucket: process.env.EVENTS, Key }))).Body.transformToString()]));
+              for (const [Key, text] of lots) {
+                const lignes = [];
+                for (const line of text.split("\n")) { if (!line) continue; try { lignes.push(JSON.parse(line)); } catch {} }
+                cache.fichiers[Key] = lignes;
+              }
+            }
+            const events = Object.values(cache.fichiers).flat();
             const out = build(events, now);
             await s3.send(new PutObjectCommand({ Bucket: process.env.OUT, Key: "data.json", Body: JSON.stringify(out), ContentType: "application/json", CacheControl: "no-store" }));
-            console.log(keys.length, "fichiers,", events.length, "evenements,", out.runs.length, "parties");
-            return { fichiers: keys.length, evenements: events.length, parties: out.runs.length };
+            cache.fait = now;
+            await s3.send(new PutObjectCommand({ Bucket: process.env.EVENTS, Key: CACHE, Body: JSON.stringify(cache), ContentType: "application/json" }));
+            console.log(keys.length, "fichiers,", nouveaux.length, "lus,", events.length, "evenements,", out.runs.length, "parties");
+            return { fichiers: keys.length, lus: nouveaux.length, refait: true };
           };
 
   AggregatorSchedule:
