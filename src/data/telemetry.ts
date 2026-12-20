@@ -4,7 +4,7 @@
  * « mooncrown-stats ») ; vide, rien n'est jamais demandé ni envoyé.
  */
 export const TELEMETRY = {
-  url: "",
+  url: "https://d1069vnxz1ytdz.cloudfront.net/api/events",
   /** Envoi par lots de 25 événements au plus. */
   batchSize: 25,
   /** Sans réseau : 500 événements gardés au plus (les plus anciens partent). */
