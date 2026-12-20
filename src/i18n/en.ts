@@ -1318,4 +1318,5 @@ export const EN: Record<string, string> = {
   "Défendez la côte, puis reprenez la case incendiée": "Defend the coast, then retake the burned tile",
   "On voit venir l'ennemi à deux cases.": "You see the enemy coming two tiles away.",
   "La Peur baisse de 3 à chaque brasero allumé, et de 4 toutes les 5 cases explorées ou annexées. Certains choix d'événements la font aussi baisser. La faim, le froid, les cases perdues et la nuit sans feu la font monter.": "Fear drops by 3 for each brazier you light, and by 4 for every 5 tiles explored or claimed. Some event choices lower it too. Hunger, cold, lost tiles and nights without fire raise it.",
+  "L'ennemi est chassé : la case vous revient.": "The enemy is driven out: the tile is yours again.",
 };

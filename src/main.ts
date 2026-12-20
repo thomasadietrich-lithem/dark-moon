@@ -2240,6 +2240,7 @@ function combats(): void {
         // une escouade a chassé l'ennemi : l'incendie est éteint, la case vous revient
         delete jeu.feux[id];
         map.setStatut(id, "possede");
+        jeu.perdues = (jeu.perdues ?? []).filter((x) => x !== id);
         (jeu.reprises ??= []).push(horloge.jour);
         toast(tr("Incendie éteint : la case vous revient."));
       } else if (horloge.jour >= f.debut + f.duree) {
@@ -2248,6 +2249,16 @@ function combats(): void {
         map.batiments.delete(id);
         toast(tr("Un bâtiment a brûlé jusqu'aux fondations."));
       }
+    }
+    // C424 (Thomas, 2026-12-20 21 h 55 : « j'ai tué les soldats avant, l'incendie s'est terminé et j'ai pas réussi à
+    // boucler l'objectif ») : une case perdue où votre escouade se tient, sans ennemi, vous revient, feu éteint ou non
+    for (const id of [...(jeu.perdues ?? [])]) {
+      if (!gardees.has(id) || occupees.has(id) || jeu.feux[id]) continue;
+      jeu.perdues = (jeu.perdues ?? []).filter((x) => x !== id);
+      delete B.corruption[id];
+      map.setStatut(id, "possede");
+      (jeu.reprises ??= []).push(horloge.jour);
+      toast(tr("L'ennemi est chassé : la case vous revient."));
     }
     map.contestees = jeu.contestees;
     map.feux = new Map(Object.entries(jeu.feux).map(([k, f]) => [Number(k), Math.min(1, (horloge.jour - f.debut) / f.duree)]));

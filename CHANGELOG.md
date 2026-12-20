@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.293 (2026-12-20)
+- Une case perdue où votre escouade se tient, sans ennemi, vous revient, même si l'incendie est déjà fini : l'objectif « reprendre » du chapitre 5 se coche (C424).
+
 ## 0.0.292 (2026-12-20)
 - Influence de départ différente selon le chapitre : 2 = 30/15/25, 3 = 20/35/30, 5 = 25/30/45 (chapitre 4 inchangé).
 
