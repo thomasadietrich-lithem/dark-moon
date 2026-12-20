@@ -94,13 +94,15 @@ try {
     if ($premiere) {
         Ecrire '[+] PREMIERE MISE EN LIGNE : tout sera cree (10 a 15 minutes, CloudFront est long a la premiere fois).' 'Yellow'
         $aEnvoyer += 'modele'
-        $mdp = LireMotDePasse
-        $reglages += ('DashboardPassword=' + $mdp)
-        $mdp = $null
-        $courriel = ([string](Read-Host 'Courriel des alertes (coupe-circuit, budget) - Entree = aucun')).Trim()
-        if ($courriel) {
-            if ($courriel -notmatch '^[^@\s]+@[^@\s]+\.[^@\s]+$') { Arreter 'Cette adresse n''a pas la forme d''une adresse de courriel. Rien n''a ete envoye.' }
-            $reglages += ('AlertEmail=' + $courriel)
+        if ($env:LTH_MODE -ne 'apercu') {   # avec le lanceur LTH : demande seulement au moment de l'envoi
+            $mdp = LireMotDePasse
+            $reglages += ('DashboardPassword=' + $mdp)
+            $mdp = $null
+            $courriel = ([string](Read-Host 'Courriel des alertes (coupe-circuit, budget) - Entree = aucun')).Trim()
+            if ($courriel) {
+                if ($courriel -notmatch '^[^@\s]+@[^@\s]+\.[^@\s]+$') { Arreter 'Cette adresse n''a pas la forme d''une adresse de courriel. Rien n''a ete envoye.' }
+                $reglages += ('AlertEmail=' + $courriel)
+            }
         }
         $pageAEnvoyer = $Page
         $aEnvoyer += 'page'
@@ -132,8 +134,7 @@ try {
         Effacer
         exit 0
     }
-    $rep = Read-Host 'Tout mettre en ligne maintenant ? Tape O puis Entree (toute autre reponse annule)'
-    if ($rep.Trim().ToUpper() -ne 'O') {
+    if (-not (Confirmer)) {
         Ecrire 'Annule : rien n''a ete envoye.' 'Yellow'
         Noter 'annule apres l''apercu'
         Effacer
