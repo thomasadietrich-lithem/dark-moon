@@ -1596,6 +1596,10 @@ function draw(): void {
         ressources.morts(b.morts);
         if (b.morts > 0) { jeu.mortsAlerte += b.morts; jeu.mortsMission += b.morts; son.jouer("mort_villageois"); }
         if (b.froid) { jeu.froidMorts = b.froid; jeu.froidJusqua = horloge.jour + 30; }
+        // C363 (Thomas, 2026-12-20 10 h 45) : une notification à chaque arrivée d'habitants ; une seule quand les Maisons sont pleines
+        if (b.arrivees) journal.ajouter("info", tr("Nouveaux habitants"), (b.arrivees > 1 ? tr("{n} familles emménagent dans vos Maisons.") : tr("Une famille emménage dans vos Maisons.")).replace("{n}", String(b.arrivees)));
+        if (b.plein && !jeu.pleinSignale) { jeu.pleinSignale = true; journal.ajouter("info", tr("Maisons pleines"), tr("Plus de place pour de nouveaux venus : bâtissez des Maisons à la citadelle.")); }
+        if (!b.plein) jeu.pleinSignale = false;
         if (b.froid) journal.ajouter("alerte", tr("Morts de froid"), tr("{n} habitants qui dormaient dehors sont morts de froid. Bâtissez des Maisons.").replace("{n}", String(b.froid)));
       }
     }

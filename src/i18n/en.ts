@@ -1202,4 +1202,9 @@ export const EN: Record<string, string> = {
   "Rénover": "Restore",
   "Rénovation": "Renovation",
   "Réunir 10 pierres pour l'Âge IV": "Gather 10 stone for Age IV",
+  "Nouveaux habitants": "New inhabitants",
+  "{n} familles emménagent dans vos Maisons.": "{n} families move into your Houses.",
+  "Une famille emménage dans vos Maisons.": "A family moves into your Houses.",
+  "Maisons pleines": "Houses full",
+  "Plus de place pour de nouveaux venus : bâtissez des Maisons à la citadelle.": "No room for newcomers: build Houses at the citadel.",
 };

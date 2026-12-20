@@ -11,7 +11,7 @@ import { CITADELLE_PAR_AGE, BATIMENT_RESSOURCE, ARRIVEES_PAR_MOIS, POPULATION_DE
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
 export interface Mois { stock: number; prod: number; conso: number; manque: number }
 /** Ce qui s'est passé ce mois-ci (pour les animations) : morts de faim, peur gagnée. */
-export interface Bilan { morts: number; peur: number; /** Morts de froid parmi les sans-logis (C226). */ froid?: number }
+export interface Bilan { morts: number; peur: number; /** C363 : nouveaux venus du mois, et Maisons pleines. */ arrivees?: number; plein?: boolean; /** Morts de froid parmi les sans-logis (C226). */ froid?: number }
 
 export type Faction = "aristocrates" | "miliciens" | "clerge";
 export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
@@ -162,6 +162,8 @@ export class Jeu {
   jourFait: Record<string, number> = {};
   /** s04 rév. 26 : lieux rénovés (« malbuisson »). */
   renoves: string[] = [];
+  /** C363 : la notification « Maisons pleines » a déjà été donnée. */
+  pleinSignale = false;
   /** Bandes ennemies apparues depuis le début de la partie. */
   attaques = 0;
   /** Rang des escouades, donné par la recherche Militaire (0 = Milice). */
@@ -270,7 +272,7 @@ export class Jeu {
       if (b.id === "champs") p.nourriture += this.moulin;
     }
     // logement (Thomas, 2026-12-18) : la population ne dépasse pas la place des Maisons ; au-delà, plus de nouveaux venus
-    p.population += Math.max(0, Math.min(ARRIVEES_PAR_MOIS, this.logement() - this.stocks.population));
+    p.population += this.arrivees();
     // C216 (Thomas, 2026-12-19 11 h 07) : seuls les habitants logés paient l'impôt
     p.or += Math.floor((Math.min(this.stocks.population, this.logement()) / 5) * IMPOTS[this.impot].or) + OR_PAR_MAISON * this.base.maisons;
     // tribut des terres (fiche rythme, Thomas 2026-12-18)
@@ -299,10 +301,16 @@ export class Jeu {
     }
     const nomBat = (id: string) => id === "citadelle" ? "Revenus de la citadelle" : Object.values(BATIMENT_RESSOURCE).find((b) => b.id === id)?.nom ?? id;
     for (const [id, x] of parBat) if (x.k === "or") or.push({ poste: nomBat(id), v: x.v });
-    const arrivees = Math.max(0, Math.min(ARRIVEES_PAR_MOIS, this.logement() - this.stocks.population));
+    const arrivees = this.arrivees();
     const population = [{ poste: "Nouveaux venus (place libre dans les Maisons)", v: arrivees }];
     for (const [id, x] of parBat) if (x.k === "population") population.push({ poste: nomBat(id), v: x.v });
     return { or: or.filter((x) => x.v > 0), population: population.filter((x) => x.v > 0) };
+  }
+
+  /** C363 (Thomas, 2026-12-20 10 h 45) : nouveaux venus du mois ; en hiver, les gens emménagent mal (un seul par mois). */
+  arrivees(): number {
+    const hiver = !this.sansHiver && [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
+    return Math.max(0, Math.min(hiver ? 1 : ARRIVEES_PAR_MOIS, this.logement() - this.stocks.population));
   }
 
   /** Habitants que la citadelle peut loger : 20 au départ, plus 30 par niveau de Maisons. */
@@ -338,7 +346,7 @@ export class Jeu {
     const prod = this.production();
     const conso = this.consommation();
     const mois = {} as Record<Stock, Mois>;
-    const bilan: Bilan = { morts: 0, peur: 0 };
+    const bilan: Bilan = { morts: 0, peur: 0, arrivees: prod.population, plein: this.stocks.population >= this.logement() };
     for (const k of STOCKS) {
       const dispo = this.stocks[k] + prod[k];
       const manque = Math.max(0, conso[k] - dispo);

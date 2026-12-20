@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.260 — 20 décembre 2026
+- Population : une notification à chaque arrivée, une seule arrivée par mois en hiver, et une notification « Maisons pleines » quand il n'y a plus de place (C363).
+
 ## 0.0.259 — 20 décembre 2026
 - Jauge de l'objectif 5 de la mission 4 sans séparations (C358).
 - Roue : un bâtiment pas encore débloqué par sa recherche est en gris transparent (C359).
