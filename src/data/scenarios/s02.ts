@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 54,
+ "revision": 55,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -83,7 +83,14 @@ export const S02: Scenario = {
    "texte": "Bâtir une Briqueterie",
    "categorie": "eco",
    "difficulte": 1,
-   "action_attendue": "construction"
+   "action_attendue": "construction",
+   "cible": {
+    "type": "ressource",
+    "ressource": "argile",
+    "choix": "argilière explorée la plus proche de la citadelle",
+    "defaut_region": 25,
+    "note": "Thomas, 2026-12-20 10 h 25 : flèche d'objectif sur l'argile pendant la Briqueterie."
+   }
   }
  ],
  "objectif_final": "Agrandir la Réserve de nourriture au niveau II",
@@ -430,6 +437,7 @@ export const S02: Scenario = {
    "arbre"
   ],
   "briqueterie": [
+   "direction",
    "c_bat",
    "res_bri"
   ],

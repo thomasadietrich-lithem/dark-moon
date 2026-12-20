@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 26,
+ "revision": 27,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -136,9 +136,10 @@ export const S04: Scenario = {
     "type": "construit",
     "id": "carriere",
     "but": 1,
-    "note": "NOUVELLE : nombre de bâtiments de ce type sur la carte. La montagne 23 touche la citadelle."
+    "note": "Nombre de Carrières sur la carte. Thomas, 2026-12-20 10 h 21 : flèche et chevron d'objectif sur la montagne 32 (pierre) pendant cet objectif. L'ancienne note (montagne 23) était fausse : la 23 est une forêt sur Avalune IV."
    },
-   "action_attendue": "construction"
+   "action_attendue": "construction",
+   "cible_region": 32
   },
   {
    "id": "conseil",
@@ -559,6 +560,7 @@ export const S04: Scenario = {
    "arbre"
   ],
   "carriere": [
+   "direction",
    "c_bat",
    "res_pie"
   ],

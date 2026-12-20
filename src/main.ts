@@ -1137,7 +1137,9 @@ function draw(): void {
   document.body.classList.toggle("menuOn", !!menu?.affiche);
   document.body.classList.toggle("menuon", !!menu?.affiche);
   horloge.bloquer("portrait", paysage.portrait); // C114 : objectif caché sous les menus
-  horloge.bloquer("roue", !!radial?.ouvert); // C142 (Thomas, 2026-12-18) : roue de construction ouverte = temps arrêté
+  // C142 (Thomas, 2026-12-18) : roue de construction ouverte = temps arrêté ; C353 (Thomas, 2026-12-20 10 h 25) : sauf
+  // sur une case de ressource (le temps continue), seulement à la citadelle
+  horloge.bloquer("roue", !!radial?.ouvert && (map.selected === null || map.selected === map.citadelle));
   jeu.sansHiver = dev.etat("hiver") === "cache"; // C143 : pas d'hiver dans la mission = pas de jachère
   son.maj({
     nuit: map.nuit > 0.5 ? 0 : map.nuit > 0.15 ? 1 : 0,
@@ -1664,7 +1666,10 @@ function envoyerEclaireur(k: string): void {
   const f = map.fiches[meilleure];
   if (!map.hidden.has(meilleure) || enRoute.has(meilleure)) {
     toast(tr("L'éclaireur refuse : une case de {r} est déjà connue tout près.").replace("{r}", nom));
-    cam.focus(f.x, f.y, Math.max(cam.zoom, 2));
+    // C352 (Thomas, 2026-12-20 10 h 25) : zoom sur la case, puis retour à la vue d'avant
+    const avant = { x: cam.cx, y: cam.cy, z: cam.zoom };
+    cam.focus(f.x, f.y, Math.max(cam.zoom, 2.2));
+    setTimeout(() => cam.focus(avant.x, avant.y, avant.z), 2500);
     return;
   }
   // C215 (Thomas, 2026-12-19 11 h 07) : la longue-vue fouille d'abord la brume, le temps revient à ×1, puis la case
@@ -1673,8 +1678,15 @@ function envoyerEclaireur(k: string): void {
   horloge.vitesse = VITESSES[0];
   toast(tr("L'éclaireur fouille la brume à la longue-vue…"));
   const cible = meilleure;
-  map.lancerLongueVue(cible, () => revelerParGain(cible));
-  cam.focus((cit.x + f.x) / 2, (cit.y + f.y) / 2, Math.max(1.2, Math.min(cam.zoom, 2)));
+  // C352 (Thomas, 2026-12-20 10 h 25, rappel) : vue large pendant que la longue-vue fouille, zoom sur la case trouvée,
+  // puis retour à la vue d'avant
+  const avant = { x: cam.cx, y: cam.cy, z: cam.zoom };
+  map.lancerLongueVue(cible, () => {
+    revelerParGain(cible);
+    cam.focus(f.x, f.y, Math.max(avant.z, 2.2));
+    setTimeout(() => cam.focus(avant.x, avant.y, avant.z), 2800);
+  });
+  cam.focus((cit.x + f.x) / 2, (cit.y + f.y) / 2, Math.min(cam.zoom, 1.1));
 }
 
 function centrer(): void {
@@ -2851,6 +2863,17 @@ function cibleDirection(): { x: number; y: number } | undefined {
   // M4 rév. 9 : toute mesure qui nomme une région (lieu, possede, explore…) donne la direction vers son centre
   // C309 : la tour de Malbuisson est à côté du picto de sa case : le chevron pointe sur son toit
   const surTour = (r: number | undefined) => tourPeinte && r === tourPeinte.region ? { x: tourPeinte.x / 0.8, y: (tourPeinte.y - 22) / 0.8 } : undefined;
+  // C351 : s04 rév. 27 (cible_region : la montagne 32) et s02 rév. 55 (cible ressource : l'argilière explorée la plus
+  // proche de la citadelle, sinon la région par défaut)
+  const oc = o as { cible_region?: number; cible?: { type?: string; ressource?: string; defaut_region?: number } } | undefined;
+  let rc = oc?.cible_region;
+  if (rc === undefined && oc?.cible?.type === "ressource" && oc.cible.ressource) {
+    const cit = map.fiches[map.citadelle];
+    const vues = map.fiches.filter((f) => f.ressource === oc.cible!.ressource && !map.hidden.has(f.id));
+    vues.sort((p, q) => Math.hypot(p.x - cit.x, p.y - cit.y) - Math.hypot(q.x - cit.x, q.y - cit.y));
+    rc = vues[0]?.id ?? oc.cible.defaut_region;
+  }
+  if (rc !== undefined && map.fiches[rc]) return { x: map.fiches[rc].x / 0.8, y: map.fiches[rc].y / 0.8, case: true } as { x: number; y: number };
   if (m?.region !== undefined && surTour(m.region)) return surTour(m.region);
   if (m?.region !== undefined && map.fiches[m.region]) {
     const f = map.fiches[m.region];

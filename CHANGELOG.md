@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.256 — 20 décembre 2026
+- Flèche d'objectif sur la montagne 32 (mission 4, rév. 27) et sur l'argilière la plus proche (mission 2, rév. 55) (C351).
+- Éclaireur : vue large pendant la fouille, zoom sur la case trouvée, puis retour à la vue d'avant (C352).
+- La roue d'une case de ressource n'arrête plus le temps ; seule celle de la citadelle l'arrête (C353).
+
 ## 0.0.255 — 20 décembre 2026
 - Mission 4 rév. 26 : trois lignes cochées une à une pour le conseil, la dot 10 jours après le conseil, fin « Rénover la tour de messire Aymeric » avec la tour rénovée (C350).
 - Missions 3 et plus : chaque lune de sang que le scénario ne peuple pas fait sortir une bande (C349).
