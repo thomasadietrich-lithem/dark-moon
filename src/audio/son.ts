@@ -129,10 +129,17 @@ export class Son {
     this.maitre.gain.setTargetAtTime(gen, t, 0.1);
     this.amb.gain.setTargetAtTime(0.7 * bru, t, 0.1);
     this.sfx.gain.setTargetAtTime(0.8 * bru, t, 0.1);
-    this.mus.gain.setTargetAtTime(mus, t, 0.1);
+    // Thomas, 2026-12-20 18 h 18 : musique un peu plus basse en général (70 %, environ −3 dB), curseurs inchangés
+    this.mus.gain.setTargetAtTime(0.7 * mus, t, 0.1);
   }
 
   /** Un effet d'un coup. Le même effet n'est pas rejoué plus de deux fois par seconde. */
+  /** Heure du dernier effet qui n'est pas un son d'interface (le clic se tait s'il vient d'en sonner un). */
+  dernierAutre = -1;
+  /** Fil SONS (Thomas, 2026-12-20 18 h 19) : le clic n'écrase plus les autres sons. */
+  autreRecent(): boolean {
+    return !!this.ac && this.ac.currentTime - this.dernierAutre < 0.15;
+  }
   jouer(n: Effet, gain = 1): void {
     const ac = this.ac;
     const b = this.tampons.get(n);
@@ -140,6 +147,7 @@ export class Son {
     const t = ac.currentTime;
     if (t - (this.dernierEffet.get(n) ?? -1) < 0.45) return;
     this.dernierEffet.set(n, t);
+    if (!n.startsWith("ui_")) this.dernierAutre = t;
     this.unCoup(b, this.sfx, gain);
   }
 
@@ -243,7 +251,13 @@ export class Son {
     this.musique(t);
   }
 
+  /** C384 (Thomas, 2026-12-20 18 h 17) : fin de partie : la musique s'efface en douceur (~4 s) et reste coupée. */
+  muette = false;
   private musique(t: number): void {
+    if (this.muette) {
+      this.morceau?.g.gain.setTargetAtTime(0, t, 1.3);
+      return;
+    }
     const voulu: "calme" | "tension" = this.tension ? "tension" : "calme";
     const m = this.morceau;
     if (m) {

@@ -1237,4 +1237,6 @@ export const EN: Record<string, string> = {
   "Construction": "Building",
   "Déjà lancée.": "Already started.",
   "Passe en file d'attente.": "Joins the queue.",
+  "Se débloque à la mission 2.": "Unlocks in mission 2.",
+  "Mission 2": "Mission 2",
 };

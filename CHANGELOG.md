@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.0.272 — 20 décembre 2026
+- Mission 1 : Prospecter grisé avec un cadenas « Mission 2 » (l'Éclaireur reste disponible).
+- Tour de Malbuisson centrée dans sa case (elle sortait du cadre en mission 1) ; le curseur d'objectif la suit.
+- Fin de partie : la musique s'efface en douceur (~4 s) ; sons de victoire et de défaite à moitié ; musique à 70 % en général.
+- La notification d'une caisse trouvée s'efface seule une fois la caisse ramassée.
+- La brume météo passe sous le brouillard de guerre.
+- Sons : clic plus discret et muet si le bouton sonne déjà ; signature aussi au « Confirmer » des événements ; objectif atteint, escouade levée, combat gagné ou perdu ont leur son.
+- Arbre : ruban du haut, police et ruban des âges plus grands ; les recherches inaccessibles sont doucement hachurées, sans trait blanc.
+
 ## 0.0.271 — 20 décembre 2026
 - Musique calme : « Island of the Lost » (OB-LIX, Pixabay) rejoint Haunting Piano, en ordre aléatoire.
 

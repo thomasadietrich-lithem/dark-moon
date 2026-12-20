@@ -177,6 +177,7 @@ export class AnimatedMap {
    */
   private relies: Set<number>[] = [];
   readonly meteo = new Meteo(new Rng(7));
+  private calqueMeteo: HTMLCanvasElement | null = null;
   /** Jeu en pause : la météo se fige. */
   pause = false;
   /** Peinture de la citadelle dont les feux sont éteints (plus de bois une nuit de pleine lune). */
@@ -1803,7 +1804,26 @@ export class AnimatedMap {
       dessinerLumieres(g, this.sansFeu ? this.peintures.filter((p) => p !== this.sansFeu) : this.peintures, n, t);
       g.restore();
     }
-    if (this.options.meteo) this.meteo.draw(g);
+    if (this.options.meteo) {
+      // C387 (Thomas, 2026-12-20 18 h 19) : la brume météo reste SOUS le brouillard de guerre : on la peint à part,
+      // puis on en retire tout ce que couvre le brouillard (mêmes coordonnées que lui)
+      const I = this.meteo.intensites;
+      if (I.brume > 0.002 || I.pluie > 0.002 || I.forte > 0.002) {
+        if (!this.calqueMeteo) {
+          this.calqueMeteo = document.createElement("canvas");
+          this.calqueMeteo.width = MW;
+          this.calqueMeteo.height = MH;
+        }
+        const cm = this.calqueMeteo.getContext("2d")!;
+        cm.setTransform(1, 0, 0, 1, 0, 0);
+        cm.clearRect(0, 0, MW, MH);
+        this.meteo.draw(cm);
+        cm.globalCompositeOperation = "destination-out";
+        cm.drawImage(this.fog.layer, fx, fy);
+        cm.globalCompositeOperation = "source-over";
+        g.drawImage(this.calqueMeteo, 0, 0);
+      } else this.meteo.draw(g);
+    }
 
     // sélection et pictos (taille constante à l'écran), calés sur le sol
     g.translate(gx, gy);

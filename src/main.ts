@@ -133,9 +133,11 @@ window.addEventListener("click", (e) => {
   if (fermer) { son.jouer("ui_fermer", 0.7); return; }
   // le clic attend la fin du toucher : si un grand panneau s'ouvre, c'est « ouvrir » qui sonne à sa place
   panneauOuvert = false;
-  setTimeout(() => son.jouer(panneauOuvert ? "ui_ouvrir" : "ui_clic", 0.7), 0);
+  // fil SONS (Thomas, 2026-12-20 18 h 19) : clic plus discret, et muet si le bouton a déjà joué son propre son
+  setTimeout(() => { if (!son.autreRecent()) son.jouer(panneauOuvert ? "ui_ouvrir" : "ui_clic", panneauOuvert ? 0.7 : 0.3); }, 0);
 }, true);
 let panneauOuvert = false;
+const finsSonnees = new WeakSet<object>();
 surOuverture(() => { panneauOuvert = true; });
 let sonEtat = { chantiers: 0, famine: false, palier: 0, influence: "", alerte: "" };
 let radial: MenuCirculaire | null = null;
@@ -771,7 +773,11 @@ function choixPour(id: number): Choix[] {
       picto: as.t.picto, style: "couleur", nom: tr(as.t.nom), detail: tr(as.t.desc), duree: dureeRecherche(as.t), prix: as.t.prix, bloque: as.raison, cases: as.cases, action: tr("Rechercher"),
       valider: () => { if (arbre?.lancer(as.t)) { toast(tr("Recherche lancée : {n}.").replace("{n}", tr(as.t.nom))); son.jouer("chantier_lance"); } },
     });
-    ch.push({ picto: "loupe", nom: tr("Prospecter"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: cherche });
+    // C381 (Thomas, 2026-12-20 18 h 16 et 18 h 22) : mission 1, Prospecter visible mais grisé, avec un cadenas
+    const m1 = jeu.mode === "campagne" && jeu.mission === 1;
+    const verrouM1 = (picto: string, nom: string): Choix => ({ picto, nom: tr(nom), detail: tr("Se débloque à la mission 2."), duree: 0, sansDuree: true, prix: {}, verrou: tr("Mission 2"), bloque: tr("Se débloque à la mission 2."), valider: () => {} });
+    if (m1) ch.push(verrouM1("loupe", "Prospecter"));
+    else ch.push({ picto: "loupe", nom: tr("Prospecter"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: cherche });
     // C137 (Thomas, 2026-12-18 14 h 47) : l'éclaireur va repérer la case la plus proche qui porte une ressource, et la
     // montre ; il refuse si la plus proche est déjà visible
     const reperer = Object.keys(CASES_DE)
@@ -780,6 +786,7 @@ function choixPour(id: number): Choix[] {
         picto: k, nom: tr(NOM_STOCK[k as Stock]), detail: tr("Montre la case la plus proche"), duree: 0, sansDuree: true, prix: PRIX_ECLAIREUR, action: tr("Envoyer"),
         valider: () => envoyerEclaireur(k),
       }));
+    // Thomas (18 h 22) : l'Éclaireur reste disponible en mission 1, seul le Prospecteur est grisé
     ch.push({ picto: "longuevue", nom: tr("Éclaireur"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: reperer });
     const e = choixEscouade(id);
     const dis = choixDissoudre(id);
@@ -905,6 +912,7 @@ function poserCaisses(): void {
       texte: (c.explo ? tr("Les explorateurs ont trouvé : {r}. Touchez la caisse sur la carte pour la ramasser.") : tr("Les prospecteurs ont trouvé : {r}. Touchez la caisse sur la carte pour la ramasser.")).replace("{r}", tr(NOM_STOCK[c.stock as Stock]).toLowerCase()),
       cibles: [],
       viser: () => cam.focus(cx, cy, Math.max(cam.zoom, 2.2)),
+      encore: () => jeu.caisses.includes(c),
     }]);
   }
 }
@@ -1070,8 +1078,16 @@ function finirChantiers(): void {
   jeu.artisans = 1 + (arbre ? niveauLigne(arbre.acquis, "artisans") : 0);
   jeu.casesPossedees = nPos;
   jeu.casesBaties = nBat;
+  // fil SONS (Thomas, 2026-12-20 18 h 20) : fin de combat : trois coups qui montent (gagné) ou qui descendent (perdu)
+  for (const f of jeu.bataille.fins) {
+    if (finsSonnees.has(f)) continue;
+    finsSonnees.add(f);
+    if (horloge.jour - f.jour < 2) son.jouer(f.vainqueur === "allie" ? "batiment_termine" : "chantier_annule", 0.7);
+  }
   for (const c of jeu.avance(horloge.jour)) {
-    if (c.type !== "decouverte" && c.type !== "prise") son.jouer("batiment_termine");
+    // fil SONS (Thomas, 2026-12-20 18 h 20) : une escouade levée sonne comme une revendication
+    if (c.type === "escouade") son.jouer("revendication", 0.8);
+    else if (c.type !== "decouverte" && c.type !== "prise") son.jouer("batiment_termine");
     if (c.type === "decouverte") { map.setHidden(c.tuile, false); son.jouer("case_exploree"); }
     else if (c.type === "prise") {
       map.setStatut(c.tuile, "possede");
@@ -1345,7 +1361,8 @@ function draw(): void {
     tourPeinte = null;
     if (idTour !== null && idTour !== undefined && map.fiches[idTour]) {
       const fT = map.fiches[idTour], W = map.largeurCase();
-      const [tx, ty] = map.terreProche(fT.x + W * 0.34, fT.y + W * 0.06, idTour);
+      // C383 (Thomas, 2026-12-20 18 h 17) : centrée sur sa case (elle sortait du cadre en M1), sous le picto de la case
+      const [tx, ty] = map.terreProche(fT.x, fT.y + W * 0.45, idTour);
       // s04 rév. 26 (C350) : une fois rénovée, la tour neuve remplace l'ancienne
       const gT = (jeu.renoves ?? []).includes("malbuisson") ? "lieu_malbuisson_renovee" : "lieu_malbuisson";
       centrerGroupe(gT, tx, ty);
@@ -1562,6 +1579,8 @@ function draw(): void {
       const oc = OBJECTIFS[jeu.objectif];
       if (oc && jeu.objDebut[oc.id] === undefined) {
         jeu.objDebut[oc.id] = horloge.jour;
+        // fil SONS (Thomas, 2026-12-20 18 h 20) : objectif atteint, on passe au suivant
+        if (jeu.objectif > 0) son.jouer("recherche_acquise", 0.8);
         // C173 (Thomas, 2026-12-18 22 h 22) : un nouvel objectif remet le temps à vitesse normale
         horloge.vitesse = VITESSES[0];
         // C183 (Thomas, 2026-12-18 22 h 49) : plus d'objectif dans les notifications, la liste des objectifs suffit
@@ -1639,7 +1658,8 @@ function draw(): void {
         // C242 (Thomas, 2026-12-19 13 h 44) : après une victoire, « Continuer » mène à la mission suivante, même après avoir quitté
         if (suivante) localStorage.setItem("dm_suite", String(suivante));
         if (jeu.mode === "campagne") localStorage.setItem("dm_campagne", String(Math.max(Number(localStorage.getItem("dm_campagne") ?? 0), jeu.mission)));
-        son.jouer("victoire");
+        son.muette = true;
+        son.jouer("victoire", 0.5);
         const et = etoilesFin(horloge.jour - jeu.debutPartie, jeu.peur, jeu.mortsMission);
         stats.track("partie_fin", { ...etatStats(), issue: "victoire", etoiles: et });
         void stats.flush();
@@ -2228,7 +2248,8 @@ function combats(): void {
     finDePartie = true;
     stats.track("partie_fin", { ...etatStats(), issue: "defaite", cause });
     // C376 (Thomas, 2026-12-20 15 h 53) : un glas, une cloche de beffroi seule et lente, à la défaite
-    son.jouer("defaite");
+    son.muette = true;
+    son.jouer("defaite", 0.5);
     void stats.flush();
     if (cause === "peur") {
       // chaos : la jauge se remplit, la citadelle prend feu, puis la défaite (Thomas, 2026-12-17)
@@ -2705,7 +2726,8 @@ function scenario(): void {
   if (jeu.mode === "libre" && jour >= jeu.debutPartie + 3 * 360 && !jeu.victoire && !finDePartie) {
     finDePartie = true;
     stats.track("partie_fin", { ...etatStats(), issue: "defaite", cause: "temps" });
-    son.jouer("defaite");
+    son.muette = true;
+    son.jouer("defaite", 0.5);
     menu?.ouvrirDefaite("temps", jour);
   }
 }
@@ -3470,6 +3492,7 @@ function poserCitadelle(): void {
  * donné (Recommencer), on garde celui de la partie en cours. Partie libre : or et bois de départ variables (graine).
  */
 function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
+  son.muette = false;
   localStorage.removeItem("dm_suite");
   fenetresEnAttente.length = 0;
   evtOuverts.clear();

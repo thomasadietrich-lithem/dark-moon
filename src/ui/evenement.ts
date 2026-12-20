@@ -292,6 +292,8 @@ export class FenetreEvenement {
         lst.querySelectorAll(".sceau,.confin").forEach((x) => x.remove());
         const valider = (ev: Event): void => {
           ev.stopPropagation();
+          // fil SONS (Thomas, 2026-12-20 18 h 19) : la signature sonne aussi avec « Confirmer »
+          window.dispatchEvent(new Event("dm-signature"));
           this.fermer();
           choisir(i);
         };

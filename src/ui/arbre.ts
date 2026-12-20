@@ -83,11 +83,11 @@ export class ArbreTechno {
       .arb .fi .debf{display:flex;justify-content:center;gap:12px;margin:6px 0}
       .arb .fi .debf span{display:flex;flex-direction:column;align-items:center;gap:2px}
       .arb .fi .debf small{opacity:.75}
-      .arb{position:fixed;z-index:20;display:none;flex-direction:column;gap:8px;box-sizing:border-box;color:#f2ecdc;font:15px Georgia,serif}
+      .arb{position:fixed;z-index:20;display:none;flex-direction:column;gap:8px;box-sizing:border-box;color:#f2ecdc;font:16.5px Georgia,serif}
       .arb.on{display:flex}
       .arb .w{background:rgba(14,12,24,.86);border:1px solid rgba(255,214,120,.35);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.45);backdrop-filter:blur(3px)}
-      .arb .hd{display:flex;align-items:center;gap:8px;padding:8px 12px}
-      .arb .hd h2{font-size:19px;font-weight:normal;margin:0 auto 0 0;letter-spacing:.04em}
+      .arb .hd{display:flex;align-items:center;gap:10px;padding:12px 16px;min-height:52px;box-sizing:border-box}
+      .arb .hd h2{font-size:22px;font-weight:normal;margin:0 auto 0 0;letter-spacing:.04em}
       .arb .fq{display:flex;gap:6px;align-items:center;font-size:13px}
       .arb .fq:empty{display:none}
       .arb .fq .ch{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:14px;background:rgba(10,8,18,.55);border:1px solid rgba(255,214,120,.6)}
@@ -95,7 +95,7 @@ export class ArbreTechno {
       .arb .fq .ch .jg{display:inline-block;width:54px;height:6px;border-radius:3px;background:#333;overflow:hidden}
       .arb .fq .ch .jg i{display:block;height:6px;background:#ffd678}
       .arb .fq .ch button{padding:0 2px!important;border:0!important;background:none!important;font-size:13px;opacity:.8;min-width:0}
-      .arb button{font:inherit;color:inherit;background:rgba(255,214,120,.06);border:1px solid rgba(255,214,120,.35);border-radius:8px;padding:5px 12px;cursor:pointer}
+      .arb button{font:inherit;color:inherit;background:rgba(255,214,120,.06);border:1px solid rgba(255,214,120,.35);border-radius:8px;padding:8px 16px;cursor:pointer;font-size:16px}
       .arb button:hover:not(:disabled){background:rgba(255,214,120,.16)}
       .arb button.on{background:rgba(255,214,120,.28);border-color:#ffd678}
       .arb .bd{position:relative;flex:1;display:flex;gap:8px;min-height:0}
@@ -105,7 +105,7 @@ export class ArbreTechno {
       .arb .st::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(255,214,120,.65),rgba(200,160,80,.5));border-radius:5px;border:2px solid rgba(14,12,24,.86)}
       .arb .st::-webkit-scrollbar-thumb:hover{background:#ffd678}
       .arb table{border-collapse:collapse;width:100%;table-layout:fixed}
-      .arb th{position:sticky;top:0;z-index:2;background:rgba(20,17,32,.98);font-weight:normal;font-size:14px;letter-spacing:.08em;text-transform:uppercase;padding:8px 0;color:rgba(242,236,220,.7);border-bottom:1px solid rgba(255,214,120,.25)}
+      .arb th{position:sticky;top:0;z-index:2;background:rgba(20,17,32,.98);font-weight:normal;font-size:16px;letter-spacing:.08em;text-transform:uppercase;padding:12px 0;color:rgba(242,236,220,.7);border-bottom:1px solid rgba(255,214,120,.25)}
       .arb th:first-child{border-top-left-radius:8px}
       .arb th:last-child{border-top-right-radius:8px}
       .arb th.cour{color:#ffd678}
@@ -141,8 +141,7 @@ export class ArbreTechno {
       .arb .nd .pz{min-height:18px}
       .arb .nd .ord{position:absolute;left:-9px;top:-8px;min-width:23px;height:23px;border-radius:12px;background:#12324a;border:1px solid #8fd0ff;color:#cfeaff;font-size:13px;font-weight:bold;line-height:21px;text-align:center}
       .arb .nd.ver{opacity:.55}
-      .arb .nd.ver .rd{background:repeating-linear-gradient(135deg,rgba(14,12,24,.74) 0 7px,rgba(242,236,220,.07) 7px 9px);border-style:dashed;border-color:rgba(242,236,220,.3)}
-      .arb .nd.ver .rd::after{content:"";position:absolute;inset:6px;background:linear-gradient(to top right,transparent calc(50% - 1.5px),rgba(242,236,220,.55) calc(50% - 1.5px),rgba(242,236,220,.55) calc(50% + 1.5px),transparent calc(50% + 1.5px))}
+      .arb .nd.ver .rd{background:repeating-linear-gradient(135deg,rgba(14,12,24,.74) 0 6px,rgba(242,236,220,.045) 6px 8px);border-style:dashed;border-color:rgba(242,236,220,.3)}
       .arb .nd.cher .rd{border-color:rgba(255,154,60,.7)}
       .arb .fl{width:100%;display:flex;flex-direction:column;gap:10px;align-items:stretch}
       .arb .fl .tt{text-align:center}

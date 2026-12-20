@@ -20,7 +20,7 @@ export interface Astuce {
 const DUREE = 14;
 
 /** Astuce de notion ; viser (C235) : un bouton viseur qui centre la carte sur l'endroit concerné. */
-export interface Notion { titre: string; texte: string; cibles: string[]; viser?: () => void }
+export interface Notion { titre: string; texte: string; cibles: string[]; viser?: () => void; /** C386 : tant que vrai, la notion reste utile ; fausse (caisse ramassée), elle s'efface seule, cloche comprise. */ encore?: () => boolean }
 
 export class Astuces {
   /** Chaque astuce montrée part aussi dans le fil d'actualité. */
@@ -132,6 +132,13 @@ export class Astuces {
 
   maj(dt: number, bloque: boolean, pause = false): void {
     this.temps += dt;
+    // C386 (Thomas, 2026-12-20 18 h 19) : une trouvaille déjà ramassée ne s'annonce plus, et sa bulle s'efface seule
+    this.notions = this.notions.filter((n) => !n.encore || n.encore());
+    if (this.notion?.encore && !this.notion.encore()) {
+      this.quandSupprime?.(tr(this.notion.titre), tr(this.notion.texte));
+      this.notion = null;
+      this.root.classList.remove("on");
+    }
     // astuce de notion : reste jusqu'à ce qu'on la ferme ; cachée le temps d'une fenêtre
     if (!this.notion && this.notions.length && !bloque) {
       if (this.active) this.fermer(false);
