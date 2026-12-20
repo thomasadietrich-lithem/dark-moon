@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.274 — 20 décembre 2026
+- Musique calme : « Island of the Lost » (OB-LIX) seule, en boucle (fil sons).
+
 ## 0.0.273 — 20 décembre 2026
 - Roue coupée : les mots « Recherche » et « Construction » suivent le haut du cercle, chacun de sa couleur (C390).
 - Écran de fin sur le parchemin des événements, gravure fondue, avis du joueur en 5 étoiles et commentaire à la plume, trois places de succès en victoire comme en défaite (C391).
