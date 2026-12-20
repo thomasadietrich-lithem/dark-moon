@@ -73,6 +73,8 @@ export class WidgetObjectif {
       @keyframes objdefil{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(var(--dx))}}
       .obj .lg{display:flex;align-items:center;gap:8px}
       .obj .jg{flex:1;height:8px;border-radius:4px;background:rgba(242,236,220,.14);border:1px solid rgba(242,236,220,.28);overflow:hidden}
+      .obj .jg{position:relative}
+      .obj .jg.tiers::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(33.33% - 1px),rgba(14,12,24,.9) calc(33.33% - 1px),rgba(14,12,24,.9) calc(33.33% + 1px),transparent calc(33.33% + 1px),transparent calc(66.66% - 1px),rgba(14,12,24,.9) calc(66.66% - 1px),rgba(14,12,24,.9) calc(66.66% + 1px),transparent calc(66.66% + 1px))}
       .obj .jg div{height:100%;background:linear-gradient(90deg,#c9983e,#ffe09a);transition:width .9s ease-out}
       .obj span{font-size:12px;opacity:.85;white-space:nowrap}
       .obj.fait{border-color:#8fd06a}
@@ -470,7 +472,9 @@ export class WidgetObjectif {
     poserTexte(this.texte, tr(o.titre));
     this.defiler();
     this.prt.innerHTML = "";
-    this.prt.classList.toggle("on", i >= 0 && !!o.parties?.length);
+    // C354 (Thomas, 2026-12-20 10 h 32) : pas de lignes écrites, la jauge se coupe en autant de parts (une par faction)
+    this.prt.classList.remove("on");
+    this.barre.parentElement?.classList.toggle("tiers", i >= 0 && o.parties?.length === 3);
     if (i >= 0) for (const [k, t] of (o.parties ?? []).entries()) {
       const l = document.createElement("span");
       const c = document.createElement("i");

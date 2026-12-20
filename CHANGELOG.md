@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.257 — 20 décembre 2026
+- Mission 4, objectif 5 : une jauge en trois tiers (un par faction), sans lignes écrites (C354).
+- Prix des âges : II = 15 or + 15 bois, III = 40 or + 10 briques, IV = 70 or + 10 pierre, V = 110 or + 5 fer (C355).
+- Cases revendiquées pour passer l'âge : II = 4, III = 6, IV = 8, V = 10 (C356).
+
 ## 0.0.256 — 20 décembre 2026
 - Flèche d'objectif sur la montagne 32 (mission 4, rév. 27) et sur l'argilière la plus proche (mission 2, rév. 55) (C351).
 - Éclaireur : vue large pendant la fouille, zoom sur la case trouvée, puis retour à la vue d'avant (C352).

@@ -80,7 +80,7 @@ function prixDe(l: Ligne, n: number, age: number): Prix {
     // passer à l'âge N : la ressource de l'âge N-1 et de l'or, en crescendo
     // coûts divisés par deux (Thomas, 2026-12-17), puis à la taille des réserves (fiche rythme, 2026-12-18 : avant,
     // l'âge IV demandait 50 pierre pour 40 de place au plus, et l'âge V 60 fer pour 20)
-    return { or: [0, 0, 20, 50, 90, 140][age], [RESSOURCE_AGE[age - 1]]: [0, 0, 15, 15, 20, 10][age] }; // C334 : Âge III = 50 or + 15 briques, Âge IV = 90 or + 15 pierre
+    return { or: [0, 0, 15, 40, 70, 110][age], [RESSOURCE_AGE[age - 1]]: [0, 0, 15, 10, 10, 5][age] }; // C355 (Thomas, 2026-12-20 10 h 32) : Âge III = 10 briques, IV = 10 pierre, V = 5 fer, un peu moins d'or // C334 : Âge III = 50 or + 15 briques, Âge IV = 90 or + 15 pierre
   }
   // C273 (Thomas, 2026-12-19) : la recherche Élevage I coûte 10 or
   if (l.id === "elevage" && n === 1) return { or: 10 };
@@ -116,7 +116,8 @@ export const TECHNOS: Techno[] = LIGNES.flatMap((l) =>
 );
 
 /** Passer à l'âge N demande de posséder ce nombre de cases (citadelle non comptée) : fiche rythme, Thomas 2026-12-18. */
-export const CASES_AGE: Record<number, number> = { 2: 3, 3: 8, 4: 15, 5: 22 };
+// C356 (Thomas, 2026-12-20 10 h 33) : cases revendiquées pour passer l'âge : II = 4, III = 6, IV = 8, V = 10
+export const CASES_AGE: Record<number, number> = { 2: 4, 3: 6, 4: 8, 5: 10 };
 
 /**
  * Recherches des premiers âges bien plus rapides (Thomas, 2026-12-19 : « les recherches de l'âge II doivent être beaucoup
