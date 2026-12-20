@@ -3,6 +3,13 @@ const CACHE = "darkmoon";
 const FICHIERS = ["./", "./manifest.webmanifest", "./icone_192.png", "./icone_512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHIERS))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => { e.waitUntil(self.clients.claim()); });
+// C434 : la page envoie les images qu'elle a chargées avant que ce service worker la contrôle (première visite) ;
+// elles viennent du cache HTTP du navigateur, presque sans réseau.
+self.addEventListener("message", (e) => {
+  const urls = e.data && e.data.type === "dm-img" && Array.isArray(e.data.urls) ? e.data.urls : [];
+  if (!urls.length) return;
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(urls.map((u) => c.match(u).then((m) => m || fetch(u).then((r) => (r.ok ? c.put(u, r) : null)).catch(() => null))))));
+});
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
   // C426 : les images (img/, nom à empreinte, jamais modifiées) se servent d'abord depuis la copie locale

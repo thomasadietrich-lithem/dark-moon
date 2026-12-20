@@ -140,6 +140,13 @@ if (process.argv.includes("--tests")) {
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+// C434 (fil perf) : hors ligne dès la première visite. Les images img/ chargées avant que le service worker contrôle
+// la page lui sont envoyées pour qu'il les garde, puis chaque nouvelle image (carte d'une mission) au fil de l'eau.
+if ("serviceWorker" in navigator) navigator.serviceWorker.ready.then((reg) => {
+  const envoyer = (urls) => { urls = urls.filter((u) => u.includes("/img/")); if (urls.length && reg.active) reg.active.postMessage({ type: "dm-img", urls }); };
+  envoyer(performance.getEntriesByType("resource").map((r) => r.name));
+  try { new PerformanceObserver((l) => envoyer(l.getEntries().map((r) => r.name))).observe({ type: "resource", buffered: false }); } catch {}
+}).catch(() => {});
 // nouvelle version publiée : l'appli installée se recharge d'elle-même à l'ouverture ou au retour (Thomas, 2026-12-17 :
 // « mon app ne retrouve pas la dernière version ») ; une seule tentative par version et par session
 (function () {

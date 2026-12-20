@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.298
+- Hors ligne dès la première visite (C434, fil perf) : la page envoie au service worker les images img/ déjà chargées, puis chaque nouvelle image (carte d'une mission) ; il les garde. Essai : mission 5 lancée en ligne, puis hors ligne, 0 image en échec.
+
 ## 0.0.297
 - Démo Claude en quelques fichiers : images regroupées en 4 paquets d'environ 9 Mo (DM_PAQUETS=1, dossier demo-claude/), chargés avant le jeu (audit G1). La texture de pierre reste dans la page (utilisée en CSS).
 
