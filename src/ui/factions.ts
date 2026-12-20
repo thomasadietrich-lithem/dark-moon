@@ -211,13 +211,14 @@ export class WidgetFactions {
     s.height = `${Math.max(60, Math.round(hauteur))}px`;
   }
 
-  place(right: number, top: number, fs: number): void {
+  place(right: number, top: number, fs: number, bas = Infinity): void {
     this.root.classList.remove("tel");
     const s = this.root.style;
     s.left = `${right - Math.round(100 * fs)}px`;
     s.top = `${top}px`;
     s.width = `${Math.round(100 * fs)}px`;
-    s.height = `${Math.round(290 * fs)}px`;
+    // C369 (Thomas, 2026-12-20 15 h 34) : les jauges s'arrêtent au-dessus des ressources, sans les chevaucher
+    s.height = `${Math.max(80, Math.round(Math.min(290 * fs, bas - top)))}px`;
   }
 
   private precedent: Partial<Record<Faction, number>> = {};

@@ -54,7 +54,7 @@ import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { centrerGroupe, peintureCase, peintureCitadelle } from "./render/batiments";
 import type { Chantier, Escouade } from "./core/jeu";
 import { ACQUIS_DEPART, LIGNE_BATIMENT, TECHNOS, niveauLigne } from "./data/technologies";
-import { IMPOT_EXCEPTIONNEL, FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, gainExpedition, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
+import { IMPOT_EXCEPTIONNEL, FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, gainExpedition, gainExpeditionMin, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr, getLang } from "./i18n/i18n";
 import { TELEMETRY } from "./data/telemetry";
 import { detectPlatform, Telemetry } from "./telemetry/telemetry";
@@ -95,6 +95,15 @@ const map = new AnimatedMap();
   if (b) map.departImpose = [b.x * 0.8, b.y * 0.8];
 }
 const horloge = new Horloge();
+// C366 : voile rouge sur les bords de l'écran pendant la nuit de lune de sang (il bat doucement)
+const vignetteSang = document.createElement("div");
+{
+  const st = document.createElement("style");
+  st.textContent = `.vsang{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 52%,rgba(120,10,8,.55) 82%,rgba(70,0,0,.85) 100%);animation:vsang 2.4s ease-in-out infinite}@keyframes vsang{0%,100%{filter:brightness(.85)}50%{filter:brightness(1.25)}}`;
+  document.head.appendChild(st);
+  vignetteSang.className = "vsang";
+  document.body.appendChild(vignetteSang);
+}
 let bandeau: Bandeau | null = null;
 let arbre: ArbreTechno | null = null;
 let menu: Menu | null = null;
@@ -705,12 +714,14 @@ function choixPour(id: number): Choix[] {
       .filter((k) => CASES_DE[k].age <= jeu.age)
       .map((k): Choix => {
         const X = EXPEDITION[k];
-        const gain = gainExpedition(k, jeu.age);
+        const max = gainExpedition(k, jeu.age);
+        const min = gainExpeditionMin(max);
         return {
-          picto: k, nom: tr(NOM_STOCK[k as Stock]), detail: `${tr("Une expédition rapporte")} ${gain}`, duree: X.jours, prix: { or: X.or }, action: tr("Lancer"),
+          picto: k, nom: tr(NOM_STOCK[k as Stock]), detail: tr("Une expédition rapporte {a} à {b}").replace("{a}", String(min)).replace("{b}", String(max)), duree: X.jours, prix: { or: X.or }, action: tr("Lancer"),
           valider: () => {
             if (!jeu.payer({ or: X.or }, "Expéditions")) return;
             const { tuile, leurres } = choisirProspection(k as Stock);
+            const gain = jeu.tirage(min, max);
             jeu.expeditions.push({ stock: k as Stock, gain, debut: horloge.jour, fin: horloge.jour + X.jours, tuile, leurres });
             // C326 (Thomas, 2026-12-19 21 h 21) : vitesse normale et vue large, pour voir la loupe chercher
             horloge.vitesse = VITESSES[0];
@@ -1260,6 +1271,12 @@ function draw(): void {
     map.sang = estLuneDeSang(horloge.jour);
     // la nuit d'une lune de sang fait monter la peur, une fois
     const nuitSang = map.sang && map.nuit > 0.5;
+    // C366 (Thomas, 2026-12-20 15 h 28) : la nuit de lune de sang, le temps ralentit et l'écran rougit sur les bords
+    {
+      const f = map.sang ? map.nuit : 0;
+      horloge.ralenti = 1 - 0.6 * f;
+      vignetteSang.style.opacity = (0.5 * f).toFixed(3);
+    }
     if (nuitSang && !dejaSang) {
       jeu.subir("luneDeSang");
       // événement critique obligatoire (Thomas, 2026-12-17) : la nuit s'installe d'abord, puis il se déclenche ;
@@ -1455,7 +1472,13 @@ function draw(): void {
       const haut = cam.ry + 10 + Math.round(62 * fs) + 14 + Math.round(22 * fs); // un peu plus bas (Thomas, 2026-12-16)
       const largeur = Math.round(100 * fs);
       const dh = bandeau ? bandeau.placeCote(cam.rx + cam.rw - 30 - largeur / 2, haut, fs) : 0;
-      factions.place(cam.rx + cam.rw - 30, haut + dh + 6, fs);
+      // C369 : la barre de ressources (placée à l'image d'avant) fixe le bas des jauges
+      let rTop = 0;
+      for (const el of Array.from(document.querySelectorAll<HTMLElement>(".res button"))) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.right > cam.rx + cam.rw - 160 * fs && (rTop === 0 || r.top < rTop)) rTop = r.top;
+      }
+      factions.place(cam.rx + cam.rw - 30, haut + dh + 6, fs, rTop > 0 ? rTop - 12 : Infinity);
       majFactions();
     }
     // famine : un « ! » et une bulle au-dessus de la citadelle (Thomas, 2026-12-16)

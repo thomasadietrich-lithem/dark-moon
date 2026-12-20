@@ -1224,4 +1224,5 @@ export const EN: Record<string, string> = {
   "Vous pourrez changer d'avis à tout moment dans Paramètres > Jeu.": "You can change your mind at any time in Settings > Game.",
   "Non merci": "No thanks",
   "Oui, j'accepte": "Yes, I agree",
+  "Une expédition rapporte {a} à {b}": "An expedition brings back {a} to {b}",
 };

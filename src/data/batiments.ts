@@ -217,17 +217,22 @@ export const RESSOURCES: Stock[] = ["nourriture", "bois", "argile", "pierre", "f
 export const EXPEDITION: Record<string, { or: number; gain: number; jours: number }> = {
   // prix divisés par trois environ (Thomas, 2026-12-17 : « ne doit pas coûter aussi cher »)
   // gain de départ petit, 12 (Thomas, 2026-12-17 20 h 14 : « c'est excessif, on démarre à 10 ou 12 ») ; il grandit avec l'âge
-  nourriture: { or: 12, gain: 12, jours: 10 },
-  bois: { or: 12, gain: 12, jours: 10 },
-  argile: { or: 15, gain: 12, jours: 12 },
-  pierre: { or: 18, gain: 12, jours: 14 },
-  fer: { or: 24, gain: 12, jours: 16 },
+  // C368 (Thomas, 2026-12-20 15 h 32) : gains plus faibles et tirés au hasard entre la moitié et le maximum affiché
+  nourriture: { or: 12, gain: 8, jours: 10 },
+  bois: { or: 12, gain: 8, jours: 10 },
+  argile: { or: 15, gain: 6, jours: 12 },
+  pierre: { or: 18, gain: 5, jours: 14 },
+  fer: { or: 24, gain: 4, jours: 16 },
 };
-/** Ce que rapporte une expédition selon l'âge : +50 % par âge passé depuis que la ressource est ouverte (exemple). */
+/** Maximum d'une expédition selon l'âge : +25 % par âge passé depuis que la ressource est ouverte. */
 export function gainExpedition(k: string, age: number): number {
   const X = EXPEDITION[k];
   const depuis = Math.max(0, age - (CASES_DE[k]?.age ?? 1));
-  return Math.round(X.gain * (1 + 0.5 * depuis));
+  return Math.round(X.gain * (1 + 0.25 * depuis));
+}
+/** Plus petit gain d'une expédition : jamais sous la moitié du maximum (Thomas, C368). */
+export function gainExpeditionMin(max: number): number {
+  return Math.max(1, Math.ceil(max / 2));
 }
 /** Ce qu'on cherche : une ressource du bandeau, et les cases qui la donnent (Thomas : « on cherche de la nourriture ou du bois »). */
 export const CASES_DE: Record<string, { cases: string[]; age: number }> = {

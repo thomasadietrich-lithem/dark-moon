@@ -184,6 +184,8 @@ export class Horloge {
    * remettait « l'état d'avant », et deux fenêtres l'une sur l'autre relançaient le temps (Thomas, 2026-12-17).
    */
   pauseJoueur = false;
+  /** C366 : ralenti de la nuit de lune de sang (1 = normal). */
+  ralenti = 1;
   private bloqueurs = new Set<string>();
   get enPause(): boolean {
     return this.pauseJoueur || this.bloqueurs.size > 0;
@@ -211,7 +213,7 @@ export class Horloge {
     }
     // après 4 années, la démo recommence à la première (la fin de partie viendra plus tard)
     // C299 (Thomas, 2026-12-19 18 h 14) : plus de ralenti à la pleine lune, rien ne doit sembler freiné sans raison
-    if (!this.enPause) this.jour = this.jour + this.vitesse * dt;
+    if (!this.enPause) this.jour = this.jour + this.vitesse * this.ralenti * dt;
   }
 
   /** Aller (en avance rapide, donc avec les transitions) au milieu d'une saison. */

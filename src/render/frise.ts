@@ -162,34 +162,25 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
     }
     lune(g, xl, ly, 4.6 * scale, 0.5, sang);
   }
-  // C263 : échéance de l'objectif : fil or pointillé à travers les mois et petit chevron d'objectif sur la ligne des lunes
+  // C366 (Thomas, 2026-12-20 15 h 28) : l'échéance de l'objectif n'est plus un chevron qu'on prend pour le curseur du
+  // jour, mais un « ! » posé entre les lettres de deux mois (sur la limite de mois la plus proche), loin des lunes
   if (echeanceFrise !== null) {
-    const ex = xd(echeanceFrise);
+    const ex = xd(Math.round(echeanceFrise / 30) * 30);
+    const ey = by + bh / 2;
+    const r = 6.2 * scale;
     g.save();
-    g.strokeStyle = "rgba(255,214,120,.85)";
-    g.lineWidth = 1.2 * scale;
-    g.setLineDash([2.5 * scale, 2 * scale]);
-    g.beginPath();
-    g.moveTo(ex, by);
-    g.lineTo(ex, ly - 6 * scale);
-    g.stroke();
-    g.setLineDash([]);
-    g.translate(ex, ly);
-    g.scale(scale * 0.62, scale * 0.62);
-    // C337 (Thomas, 2026-12-20 9 h 37) : le chevron pointe vers le haut, vers le mois de l'échéance
-    g.rotate(-Math.PI / 2);
-    g.translate(-6, 0);
-    g.fillStyle = "rgba(14,12,24,.9)";
+    g.fillStyle = "rgba(14,12,24,.92)";
     g.strokeStyle = "#ffd678";
-    g.lineWidth = 2;
+    g.lineWidth = 1.3 * scale;
     g.beginPath();
-    g.moveTo(16, 0);
-    g.lineTo(-10, -12);
-    g.lineTo(-4, 0);
-    g.lineTo(-10, 12);
-    g.closePath();
+    g.arc(ex, ey, r, 0, Math.PI * 2);
     g.fill();
     g.stroke();
+    g.fillStyle = "#ffd678";
+    g.font = `bold ${Math.round(10 * scale)}px Georgia, serif`;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText("!", ex, ey + 0.5 * scale);
     g.restore();
   }
   // curseur du jour

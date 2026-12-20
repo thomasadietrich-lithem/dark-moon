@@ -76,6 +76,13 @@ export class Jeu {
   optionsChoisies: Record<string, number> = {};
   /** Hasard propre à la partie (trouvailles d'exploration, départ variable) : état du générateur à graine, sauvegardé. */
   rngEtat = 20261218;
+  /** Entier tiré au hasard entre a et b (compris), avec le Rng de la partie (C368). */
+  tirage(a: number, b: number): number {
+    const rng = Rng.fromState(this.rngEtat);
+    const v = rng.int(a, b);
+    this.rngEtat = rng.getState();
+    return v;
+  }
   /** Cases possédées hors citadelle, et celles qui portent un bâtiment : données par la carte avant chaque `avance`. */
   casesPossedees = 0;
   casesBaties = 0;

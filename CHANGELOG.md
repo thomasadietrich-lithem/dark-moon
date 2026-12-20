@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.265 — 20 décembre 2026
+- C366 : l'échéance d'un objectif est un « ! » entre deux mois sur le calendrier, à la place du chevron. La nuit de lune de sang ralentit le temps (40 %), avec un voile rouge léger qui bat sur les bords de l'écran.
+- C368 : les prospections rapportent moins, avec un gain tiré au hasard entre la moitié et le maximum affiché. Par exemple, nourriture et bois rapportent de 4 à 8 à l'âge I. La taxe d'urgence ne change pas.
+- C369 : les jauges d'influence s'arrêtent au-dessus des ressources et ne les chevauchent plus.
+
 ## 0.0.264 (2026-12-20)
 - Carte de la mission 4 (Avalune IV) : la 23 devient une forêt (choix de Thomas) ; la pierre de la carrière est sur la montagne 32.
 
