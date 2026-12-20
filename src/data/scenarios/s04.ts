@@ -717,6 +717,7 @@ export const S04: Scenario = {
    "allume": null
   }
  ],
+ "recherches_depart": ["lumiere1"],
  "recherches_bloquees": {
   "ids": [
    "age4"

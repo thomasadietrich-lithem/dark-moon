@@ -39,7 +39,7 @@ import { FenetreEvenement, gravureUrl } from "./ui/evenement";
 import { poserEcheanceFrise } from "./render/frise";
 import type { Evenement } from "./data/scenarios/s01";
 import { S01, type ElementCarte, type Scenario } from "./data/scenarios/s01";
-import { scenarioDe, MISSIONS, DEF } from "./data/missions";
+import { scenarioDe, MISSIONS, DEF, ageDepart, recherchesDepart } from "./data/missions";
 import { variationDe } from "./data/cartes";
 import { Devoilement } from "./ui/devoilement";
 import { FINAL, OBJECTIFS, chargerObjectifs, type EtatObjectif } from "./data/objectifs";
@@ -3522,16 +3522,24 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
-/** Départ déjà développé (fil MODE LIBRE) : cases à vous avec leur bâtiment de niveau I, et recherches déjà faites. */
+/**
+ * État de départ : cases déjà à vous, avec le bâtiment de leur ressource (atelier, bloc « État de départ », 2026-12-20 ;
+ * départ déjà développé du mode libre). Ressource et bâtiment : ceux donnés, sinon ceux de la case ; niveau I par défaut.
+ * Les recherches déjà faites passent par recherchesDepart (src/data/missions.ts).
+ */
 function poserCasesDepart(): void {
-  const cases = (SC as { cases_depart?: { region: number; ressource: string; batiment: string }[] }).cases_depart ?? [];
-  for (const c of cases) {
+  for (const c of SC.cases_depart ?? []) {
+    const f = map.fiches[c.region];
+    if (!f || c.region === map.citadelle) continue;
     map.setHidden(c.region, false);
     map.setStatut(c.region, "possede");
-    jeu.batiments.set(c.region, { id: c.batiment, niveau: 1, produit: (BATIMENT_RESSOURCE[c.ressource]?.produit ?? null) as Stock | null });
-    map.batiments.set(c.region, { picto: c.ressource, niveau: 1 });
+    const res = c.ressource ?? f.ressource ?? undefined;
+    const bat = res ? BATIMENT_RESSOURCE[res] : undefined;
+    const n = Math.min(bat?.niveaux ?? 0, Math.max(0, c.niveau ?? 1));
+    if (!bat || !res || n < 1) continue;
+    jeu.batiments.set(c.region, { id: c.batiment ?? bat.id, niveau: n, produit: bat.produit as Stock | null });
+    map.batiments.set(c.region, { picto: res, niveau: n });
   }
-  for (const r of (SC as { recherches_depart?: string[] }).recherches_depart ?? []) arbre?.acquis.add(r);
 }
 
 function poserCitadelle(): void {
@@ -3577,7 +3585,8 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   dejaSang = false;
   sangEnAttente = null;
   horloge.debloquerTout();
-  if (arbre) arbre.acquis = new Set(ACQUIS_DEPART);
+  // état de départ (atelier, 2026-12-20) : acquis de base, âges et recherches du scénario (src/data/missions.ts)
+  if (arbre) arbre.acquis = new Set(recherchesDepart(SC, jeu.mode, jeu.mission));
   // C342 (Thomas, 2026-12-20 9 h 56) : la recherche en cours et la file ne passent pas d'une partie à l'autre
   if (arbre) { arbre.enCours = null; arbre.file = []; }
   // C315 : cases demandées par âge, réglables par mission (ex. { "3": 5 })
@@ -3587,10 +3596,8 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
     if (jeu.mode !== "campagne") arbre.casesAge = {};
   }
   // C253 : la mission 3 et les suivantes reprennent à l'âge II (la mission 2 s'y termine), sauf si le scénario dit autre chose
-  const ageDep = (SC as { age_depart?: number }).age_depart ?? (jeu.mode === "campagne" && jeu.mission >= 3 ? 2 : 1);
-  for (let a = 2; a <= ageDep; a++) arbre?.acquis.add(`age${a}`);
-  // ÉVÉNEMENTS (2026-12-20) : la mission 3 a fait chercher le Brasero ; les missions 4 et 5 le donnent d'emblée
-  if (jeu.mode === "campagne" && jeu.mission >= 4) arbre?.acquis.add("lumiere1");
+  // ÉVÉNEMENTS (2026-12-20) : le Brasero des missions 4 et 5 est désormais dans leur champ recherches_depart
+  const ageDep = ageDepart(SC, jeu.mode, jeu.mission);
   jeu.age = Math.max(jeu.age, ageDep);
   // s04 rév. 1 : mission avancée = niveaux de départ des bâtiments de la citadelle, et influence de départ (%)
   const bd = (SC as { base_depart?: Record<string, number> }).base_depart;

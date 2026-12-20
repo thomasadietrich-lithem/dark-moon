@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.283 (2026-12-20)
+- État de départ des missions (demande de Thomas) : un scénario peut donner des cases déjà annexées avec leur bâtiment (champ cases_depart, niveau I par défaut) et des recherches déjà faites (champ recherches_depart). Le Brasero des missions 4 et 5 passe dans ce champ. Les deux se règlent dans le nouveau bloc « État de départ » de l'atelier.
+
 ## 0.0.281 (2026-12-20)
 - Carte de la mission 4 (Avalune IV) : la 46 devient une argilière, la 38 une friche et la 18 un champ de blé (demande de Thomas).
 

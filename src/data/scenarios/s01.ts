@@ -64,6 +64,10 @@ export interface Scenario {
   /** Objectifs ajoutés par un choix d'événement (s02 rév. 24, les voyageurs du gué). */
   objectifs_conditionnels?: { id: string; texte: string; categorie?: string; difficulte?: number; ajoute_par?: { evenement: string; option: number }; place?: string; mesure?: string; defaite?: boolean; note?: string }[];
   recherches_bloquees?: { onglets?: string[]; ids?: string[]; note?: string };
+  /** État de départ (atelier, 2026-12-20) : cases déjà annexées ; niveau = niveau du bâtiment de la ressource de la case (0 = sans bâtiment). */
+  cases_depart?: { region: number; niveau?: number; ressource?: string; batiment?: string; note?: string }[];
+  /** État de départ : recherches déjà faites, en plus des acquis de base et des âges (ids de TECHNOS). */
+  recherches_depart?: string[];
   [cle: string]: unknown;
 }
 

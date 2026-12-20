@@ -470,3 +470,21 @@ test("mode libre : src/data/terrains.json suit les cartes peintes (sinon : pytho
     assert.deepEqual(t.cases.map((c) => [c.b, c.r]), r.map((c) => [c.biome, c.ressource]), `${t.cle} : relancer scripts/terrains.py`);
   }
 });
+
+test("état de départ : recherches connues, cases annexées valides, Brasero dès la mission 4", async () => {
+  const { MISSIONS, recherchesDepart } = await import("../src/data/missions");
+  const { TECHNOS } = await import("../src/data/technologies");
+  const ids = new Set(TECHNOS.map((t) => t.id));
+  for (const m of MISSIONS) {
+    for (const r of recherchesDepart(m, "campagne", m.mission)) assert.ok(ids.has(r), `${m.id} : recherche inconnue « ${r} »`);
+    const fermees = new Set(m.regions_fermees ?? []);
+    for (const c of m.cases_depart ?? []) {
+      assert.ok(Number.isInteger(c.region) && c.region >= 0 && c.region < 47, `${m.id} : case ${c.region} hors carte`);
+      assert.ok(!fermees.has(c.region), `${m.id} : case ${c.region} annexée mais fermée`);
+      assert.ok((c.niveau ?? 1) >= 0 && (c.niveau ?? 1) <= 3, `${m.id} : niveau de la case ${c.region}`);
+    }
+  }
+  assert.ok(recherchesDepart(MISSIONS[3], "campagne", 4).includes("lumiere1"));
+  assert.ok(!recherchesDepart(MISSIONS[2], "campagne", 3).includes("lumiere1"));
+  assert.ok(recherchesDepart(MISSIONS[2], "campagne", 3).includes("age2"));
+});

@@ -857,6 +857,7 @@ export const S05: Scenario = {
    }
   }
  ],
+ "recherches_depart": ["lumiere1"],
  "recherches_bloquees": [
   "age5"
  ],
