@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.263 — 20 décembre 2026
+- Flocon clignotant sur la nourriture et le bois, de septembre à février, si le stock ne tiendra pas jusqu'à la fin de l'hiver (C357).
+
 ## 0.0.262 — 20 décembre 2026
 - Toutes les 5 cases explorées ou annexées, la Peur recule de 4, avec une notification « Terres ouvertes » (C360).
 

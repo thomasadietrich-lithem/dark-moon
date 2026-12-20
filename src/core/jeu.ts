@@ -269,10 +269,10 @@ export class Jeu {
     return out;
   }
 
-  production(): Record<Stock, number> {
+  production(hiverForce?: boolean): Record<Stock, number> {
     const p = Object.fromEntries(STOCKS.map((k) => [k, 0])) as Record<Stock, number>;
     // hiver (décembre à février) : les champs de blé ne produisent rien (Thomas, 2026-12-16) ; C317 : la pêche non plus (lacs gelés), l'élevage continue
-    const hiver = [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
+    const hiver = hiverForce ?? [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
     for (const [tuile, b] of this.batiments) {
       if (!b.produit || b.niveau <= 0 || (hiver && !this.sansHiver && (b.id === "champs" || b.id === "pecheurs")) || this.enPause(tuile)) continue;
       // case corrompue à 50 ou plus : production divisée par deux (note troupes §1)
@@ -313,6 +313,25 @@ export class Jeu {
     const population = [{ poste: "Nouveaux venus (place libre dans les Maisons)", v: arrivees }];
     for (const [id, x] of parBat) if (x.k === "population") population.push({ poste: nomBat(id), v: x.v });
     return { or: or.filter((x) => x.v > 0), population: population.filter((x) => x.v > 0) };
+  }
+
+  /**
+   * C357 (Thomas, 2026-12-20 10 h 37, carte 10 h 52) : de septembre à février, la nourriture ou le bois ne tiendra pas jusqu'à
+   * la fin de l'hiver au rythme actuel (production d'hiver sans champs ni pêche) : un flocon clignote sur la ressource.
+   */
+  manqueHiver(): Set<Stock> {
+    const r = new Set<Stock>();
+    if (this.sansHiver) return r;
+    const m = ((this.moisEnCours % 12) + 12) % 12;
+    const reste = [8, 9, 10, 11, 0, 1].indexOf(m);
+    if (reste < 0) return r;
+    const pE = this.production(false), pH = this.production(true), c = this.consommation();
+    for (const k of ["nourriture", "bois"] as Stock[]) {
+      let v = this.stocks[k];
+      for (const mm of [8, 9, 10, 11, 0, 1].slice(reste)) v += ([11, 0, 1].includes(mm) ? pH[k] : pE[k]) - c[k];
+      if (v < 0) r.add(k);
+    }
+    return r;
   }
 
   /** C363 (Thomas, 2026-12-20 10 h 45) : nouveaux venus du mois ; en hiver, les gens emménagent mal (un seul par mois). */

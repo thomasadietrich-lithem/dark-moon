@@ -1740,7 +1740,7 @@ function etatEco(): EtatEco {
   if (conso.nourriture) chaqueMois.nourriture.push({ poste: "Repas des habitants", v: conso.nourriture });
   chaqueMois.bois.push({ poste: "Feux de la citadelle", v: BOIS_CITADELLE });
   if (conso.bois > BOIS_CITADELLE) chaqueMois.bois.push({ poste: "Feux des maisons", v: conso.bois - BOIS_CITADELLE });
-  return { stocks: jeu.stocks, logement: jeu.logement(), sources: jeu.sources(), capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: conso, batiments, moisActuel: moisDu(horloge.jour), chaqueMois, depenses: jeu.depensesAn() };
+  return { stocks: jeu.stocks, hiver: dev.etat("hiver") === "cache" ? new Set() : jeu.manqueHiver(), logement: jeu.logement(), sources: jeu.sources(), capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: conso, batiments, moisActuel: moisDu(horloge.jour), chaqueMois, depenses: jeu.depensesAn() };
 }
 
 /** La citadelle est posée dès le début de la partie (niveau 1, elle rapporte de l'or). */

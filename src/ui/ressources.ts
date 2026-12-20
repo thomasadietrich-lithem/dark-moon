@@ -22,6 +22,9 @@ interface EnCours {
 }
 const MOIS_COURT = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 
+/** C357 : flocon de neige (six branches). */
+const FLOCON = `<svg viewBox="-12 -12 24 24" width="18" height="18"><g stroke="#bfe4ff" stroke-width="2.2" stroke-linecap="round" fill="none">${[0, 60, 120].map((a) => `<g transform="rotate(${a})"><line x1="0" y1="-10" x2="0" y2="10"/><polyline points="-3,-7 0,-4 3,-7"/><polyline points="-3,7 0,4 3,7"/></g>`).join("")}</g></svg>`;
+
 export interface EtatEco {
   stocks: Record<Stock, number>;
   capacite: Record<Stock, number>;
@@ -31,6 +34,8 @@ export interface EtatEco {
   consommation: Record<Stock, number>;
   /** Habitants que les Maisons logent (C214 : au-delà, la population passe en orange puis en rouge). */
   logement?: number;
+  /** C357 : ressources qui ne tiendront pas l'hiver (flocon clignotant). */
+  hiver?: Set<Stock>;
   /** C218 : sources d'or et d'habitants, chaque mois. */
   sources?: { or: { poste: string; v: number }[]; population: { poste: string; v: number }[] };
   /** Bâtiments qui produisent chaque ressource : nom et nombre par niveau (index 1 à 5). */
@@ -116,6 +121,8 @@ export class BarreRessources {
       .res button.logis1{border-color:rgba(243,168,74,.75)}
       .res button.logis2{border-color:rgba(255,106,78,.85);box-shadow:0 0 10px rgba(255,90,70,.4)}
       .res .plein .nb{color:#ffd678}
+      .res .flk{position:absolute;top:-9px;right:-9px;width:24px;height:24px;border-radius:50%;background:rgba(20,40,70,.92);border:1px solid #8fc8ff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(120,190,255,.8);animation:flk 1.4s ease-in-out infinite;pointer-events:none}
+      @keyframes flk{0%,100%{opacity:1}50%{opacity:.35}}
       .res .zero .nb,.res .zero .nb b{color:#ff5a46!important}
       @keyframes baisse{0%{transform:translateX(0)}15%{transform:translateX(-3px)}30%{transform:translateX(3px)}45%{transform:translateX(-2px)}60%{transform:translateX(2px)}100%{transform:translateX(0)}}
       @keyframes morts{0%,60%{background:rgba(170,30,30,.85);border-color:#ff5a46;box-shadow:0 0 16px rgba(255,60,40,.7)}100%{}}
@@ -303,7 +310,7 @@ export class BarreRessources {
 
   maj(): void {
     const e = this.etat();
-    const k = JSON.stringify([STOCKS.map((s) => Math.round(e.stocks[s])), [...e.debloque], STOCKS.map((s) => e.capacite[s]), STOCKS.map((s) => Math.sign(Math.round(10 * (e.production[s] - e.consommation[s])))), e.logement]);
+    const k = JSON.stringify([STOCKS.map((s) => Math.round(e.stocks[s])), [...e.debloque], STOCKS.map((s) => e.capacite[s]), STOCKS.map((s) => Math.sign(Math.round(10 * (e.production[s] - e.consommation[s])))), e.logement, [...(e.hiver ?? [])]]);
     if (k === this.last) return;
     this.last = k;
     for (const [s, c] of this.cases) {
@@ -315,6 +322,11 @@ export class BarreRessources {
       if (c.fill) c.fill.style.width = ok ? `${Math.min(100, (100 * e.stocks[s]) / e.capacite[s])}%` : "0";
       // C347 (Thomas, 2026-12-20 10 h 09) : nourriture ou bois à 0 : le chiffre passe en rouge
       c.el.classList.toggle("zero", ok && (s === "nourriture" || s === "bois") && v <= 0);
+      // C357 : flocon clignotant si le stock ne tiendra pas jusqu'à la fin de l'hiver
+      let fl = c.el.querySelector<HTMLElement>(".flk");
+      const froid = ok && !!e.hiver?.has(s);
+      if (froid && !fl) { fl = document.createElement("i"); fl.className = "flk"; fl.innerHTML = FLOCON; fl.title = tr("Pas assez pour l'hiver"); c.el.appendChild(fl); }
+      if (!froid && fl) fl.remove();
       c.nb.textContent = ok ? (c.fill && !this.tel ? `${v}/${fmt(e.capacite[s])}` : String(v)) : "";
       // ressource en danger (elle s'épuise en moins de deux mois) : la ligne s'allume en rouge (interface téléphone)
       const manque = e.consommation[s] - e.production[s];
