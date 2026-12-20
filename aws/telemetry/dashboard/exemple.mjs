@@ -1,0 +1,63 @@
+// Fabrique des DONNÉES D'EXEMPLE pour travailler la page du tableau de bord (aucun vrai joueur) : de faux événements
+// passent par le vrai calcul (fonction « mooncrown-stats-bilan », lue dans cloudformation.yaml), puis data.json est
+// écrit à côté, marqué « exemple ». Jamais envoyé sur AWS (TOUT_DEPLOYER n'envoie pas data.json).
+//   node aws/telemetry/dashboard/exemple.mjs
+import { readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ici = dirname(fileURLToPath(import.meta.url));
+const yaml = readFileSync(join(ici, "../cloudformation.yaml"), "utf8");
+const start = yaml.indexOf("ZipFile: |", yaml.indexOf("FunctionName: mooncrown-stats-bilan\n"));
+const lines = yaml.slice(start).split("\n").slice(1), code = [];
+for (const line of lines) { if (line.trim() && !line.startsWith("          ")) break; code.push(line.slice(10)); }
+const mod = { exports: {} };
+new Function("require", "exports", "module", "process", code.join("\n"))(() => ({}), mod.exports, mod, { env: {} });
+const noms = JSON.parse(readFileSync(join(ici, "noms.json"), "utf8"));
+
+// Hasard à graine fixe : la maquette ne change pas d'un passage à l'autre.
+let seed = 20261220;
+const rnd = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const pick = (list) => list[Math.floor(rnd() * list.length)];
+const CAUSES = [["peur", 5], ["citadelle", 3], ["faction", 2], ["population", 2], ["echeance", 1]];
+const cause = () => { let r = rnd() * 13; for (const [c, w] of CAUSES) { r -= w; if (r <= 0) return c; } return "peur"; };
+const evts = (m) => Object.entries(noms.evenements).filter(([k]) => k.startsWith(m + ":")).map(([k, v]) => [k.split(":")[1], v.o.length]);
+const objs = (m) => Object.keys(noms.objectifs).filter((k) => k.startsWith(m + ":")).map((k) => k.split(":")[1]);
+
+const events = [], debut = Date.UTC(2026, 11, 1, 18), H = 3600000;
+const amis = 9;
+for (let a = 0; a < amis; a++) {
+  const device = "ami-" + a, platform = a < 6 ? "web" : "android", assidu = 0.3 + rnd() * 0.7;
+  let missionCourante = 1, run = 0;
+  for (let d = Math.floor(rnd() * 5); d < 20; d++) {
+    if (rnd() > assidu) continue;
+    const t0 = debut + d * 24 * H + rnd() * 5 * H, version = d < 10 ? "0.0.260" : "0.0.271";
+    const base = { device, platform, version };
+    events.push({ ...base, e: "session", run: "s" + a + d, t: t0 });
+    const parties = 1 + Math.floor(rnd() * 2);
+    for (let p = 0; p < parties; p++) {
+      const id = `r${a}-${run++}`, libre = missionCourante > 3 && rnd() < 0.25, mission = libre ? 1 : missionCourante, mode = libre ? "libre" : "campagne";
+      const m = libre ? "libre" : String(mission);
+      let t = t0 + p * 0.6 * H;
+      events.push({ ...base, e: "partie_debut", run: id, t, mode, mission });
+      const os = objs(m), es = evts(m);
+      const reussite = 0.75 - mission * 0.09 + assidu * 0.2;
+      let rang = 0, jour = 0, minutes = 0, fini = false;
+      for (const o of os) {
+        jour += 20 + rnd() * 40; minutes += 1.5 + rnd() * 3; t += 3 * 60000;
+        if (es.length && rnd() < 0.7) { const [eid, no] = pick(es); events.push({ ...base, e: "evenement", run: id, t, mode, mission, id: eid, choix: Math.floor(Math.pow(rnd(), 1.6) * no), jour: Math.round(jour) }); }
+        if (rnd() > reussite + 0.18) { fini = true; break; }
+        rang++;
+        events.push({ ...base, e: "objectif", run: id, t, mode, mission, id: o, rang, jour: Math.round(jour) });
+      }
+      const etat = { mode, mission, jour: Math.round(jour), age: 1 + Math.min(3, Math.floor(rang / 3)), peur: Math.round(20 + rnd() * 50), pop: Math.round(10 + rnd() * 40), minutes: Math.round(minutes * 10) / 10 };
+      if (rnd() < 0.1) { events.push({ ...base, e: "releve", run: id, t, ...etat }); continue; } // abandonnée
+      if (!fini && rang === os.length) { events.push({ ...base, e: "partie_fin", run: id, t, ...etat, issue: "victoire", etoiles: 2 + Math.floor(rnd() * 4) }); if (!libre) missionCourante = Math.min(5, missionCourante + 1); }
+      else events.push({ ...base, e: "partie_fin", run: id, t, ...etat, peur: etat.peur + 30, issue: "defaite", cause: cause() });
+    }
+  }
+}
+const out = { exemple: true, ...mod.exports.build(events, Date.UTC(2026, 11, 20, 12)) };
+writeFileSync(join(ici, "data.json"), JSON.stringify(out));
+writeFileSync(join(ici, "tags.json"), JSON.stringify({ [mod.exports.code("ami-0")]: "Exemple 1", [mod.exports.code("ami-3")]: "Exemple 2" }));
+console.log(out.runs.length, "parties d'exemple,", out.choix.length, "choix,", out.sessions.length, "lancements");

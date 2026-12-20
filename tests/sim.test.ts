@@ -355,3 +355,76 @@ test("enceintes : une rangée de murailles offerte avec l'âge", () => {
   j.age = 5; j.avance(4);
   assert.equal(j.base.citadelle, 5); // C320 : un niveau par âge
 });
+
+import { Telemetry, playerCode, clean } from "../src/telemetry/telemetry";
+
+/** Petit stockage en mémoire, à la place de celui du navigateur. */
+function memoire(): { getItem(k: string): string | null; setItem(k: string, v: string): void; m: Map<string, string> } {
+  const m = new Map<string, string>();
+  return { m, getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v) };
+}
+
+test("statistiques : rien ne part sans adresse ni sans accord", async () => {
+  const envois: string[] = [];
+  const post = async (_u: string, b: string) => (envois.push(b), true);
+  const ctx = { version: "0.0.1", platform: "web", build: "public" as const, lang: "fr" };
+  const sansAdresse = new Telemetry(ctx, memoire(), post, () => "");
+  sansAdresse.setConsent("yes");
+  sansAdresse.track("partie_debut", { mission: 1 });
+  assert.equal(sansAdresse.pending(), 0, "adresse vide : rien n'est noté");
+  const sansAccord = new Telemetry(ctx, memoire(), post, () => "https://exemple.invalid/api/events");
+  assert.equal(sansAccord.consent(), "unset");
+  sansAccord.track("partie_debut", { mission: 1 });
+  assert.equal(sansAccord.pending(), 0, "pas encore d'accord : rien n'est noté");
+  await sansAccord.flush();
+  assert.equal(envois.length, 0);
+});
+
+test("statistiques : accord, envoi par lots, refus qui vide la file", async () => {
+  const envois: { url: string; corps: { device: string; events: { e: string; run: string; mission?: number; test?: boolean }[] } }[] = [];
+  let enLigne = false;
+  const post = async (url: string, b: string) => (enLigne ? (envois.push({ url, corps: JSON.parse(b) }), true) : false);
+  const st = memoire();
+  const ctx = { version: "0.0.1", platform: "web", build: "public" as const, lang: "fr" };
+  const t = new Telemetry(ctx, st, post, () => "https://exemple.invalid/api/events");
+  t.setConsent("yes");
+  t.newRun();
+  t.track("partie_debut", { mission: 2, objet: { gros: true } });
+  t.track("partie_fin", { issue: "defaite", cause: "peur" });
+  await t.flush();
+  assert.equal(t.pending(), 2, "sans réseau : les événements attendent");
+  enLigne = true;
+  await t.flush();
+  assert.equal(t.pending(), 0);
+  assert.equal(envois.length, 1);
+  const ev = envois[0].corps.events;
+  assert.deepEqual(ev.map((e) => e.e), ["partie_debut", "partie_fin"]);
+  assert.equal(ev[0].mission, 2);
+  assert.ok(!("objet" in ev[0]), "jamais d'objet entier du jeu");
+  assert.equal(ev[0].run, ev[1].run, "même partie");
+  assert.equal(envois[0].corps.device.length > 8, true);
+  // une partie reprise (page rechargée) garde son numéro
+  const t2 = new Telemetry(ctx, st, post, () => "https://exemple.invalid/api/events");
+  t2.track("releve", {});
+  await t2.flush();
+  assert.equal(envois[1].corps.events[0].run, ev[0].run, "partie reprise : même numéro");
+  assert.equal(t2.code(), t.code(), "même appareil : même code joueur");
+  // partie d'essai (atelier) : marquée
+  t2.newRun(true);
+  t2.track("partie_debut", {});
+  await t2.flush();
+  assert.equal(envois[2].corps.events[0].test, true);
+  // refus : on jette ce qui attendait
+  enLigne = false;
+  t2.track("releve", {});
+  t2.setConsent("no");
+  assert.equal(t2.pending(), 0);
+  t2.track("releve", {});
+  assert.equal(t2.pending(), 0);
+});
+
+test("statistiques : code joueur et nettoyage", () => {
+  assert.equal(playerCode("appareil-a"), "KFJC7", "même calcul que Cave Roller et que la fonction du tableau de bord");
+  assert.match(playerCode("x"), /^[A-HJ-NP-Z2-9]{5}$/);
+  assert.deepEqual(clean({ a: 1.234, b: "x".repeat(100), c: () => 1, "d-e": 2, f: NaN, g: true }), { a: 1.23, b: "x".repeat(80), g: true });
+});

@@ -1,0 +1,819 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Moon Crown - statistiques de jeu et tableau de bord (Thomas, 2026-12-20). Repris de Cave Roller, avec tout derriere
+  CloudFront : le jeu envoie ses evenements a https://<CloudFront>/api/events (fonction appelable seulement par
+  CloudFront), ils sont ranges dans S3 (prive, chiffre, efface apres 2 ans) ; toutes les 10 minutes une fonction
+  ecrit data.json ; la page du tableau de bord est servie par CloudFront avec un mot de passe. Coupe-circuit en cas
+  d'abus. Toutes les ressources commencent par "mooncrown-" et portent l'etiquette projet=mooncrown.
+
+Parameters:
+  DashboardPassword:
+    Type: String
+    NoEcho: true
+    AllowedPattern: "^[A-Za-z0-9]{12,64}$"
+    ConstraintDescription: 12 a 64 signes, lettres et chiffres seulement.
+    Description: Mot de passe du tableau de bord (utilisateur lth). Jamais ecrit dans le depot.
+  AllowedOrigins:
+    Type: String
+    Default: "https://thomasadietrich-lithem.github.io,https://localhost,capacitor://localhost"
+    AllowedPattern: "^[a-z]+://[A-Za-z0-9.:-]+(,[a-z]+://[A-Za-z0-9.:-]+)*$"
+    Description: Pages du jeu autorisees a envoyer des evenements (separees par des virgules). Appli Android = https://localhost, iPhone = capacitor://localhost.
+  RetentionDays:
+    Type: Number
+    Default: 730
+    MinValue: 30
+    Description: Duree de conservation des evenements (jours).
+  MaxConcurrency:
+    Type: Number
+    Default: 0
+    MinValue: 0
+    MaxValue: 10
+    Description: Appels simultanes au plus de la fonction qui recoit les evenements. 0 = pas de reserve (compte limite a 10 appels simultanes au total) ; TOUT_DEPLOYER met 2 si le compte le permet.
+  MaxPer5Min:
+    Type: Number
+    Default: 300
+    Description: Coupe-circuit - appels acceptes au plus en 5 minutes avant fermeture automatique.
+  MaxPerDay:
+    Type: Number
+    Default: 20000
+    Description: Coupe-circuit - appels acceptes au plus en un jour avant fermeture automatique.
+  MonthlyBudgetUsd:
+    Type: Number
+    Default: 5
+    Description: Budget mensuel du compte (dollars) ; un courriel part a 50 % et a 100 % (seulement si AlertEmail est donne).
+  AlertEmail:
+    Type: String
+    Default: ""
+    NoEcho: true
+    Description: Adresse qui recoit les alertes (coupe-circuit, budget). Vide = pas de courriel. Jamais ecrite dans le depot.
+  Empreinte:
+    Type: String
+    Default: ""
+    Description: Empreinte du modele en ligne (SHA-256 du fichier), posee par TOUT_DEPLOYER pour ne pas republier ce qui est deja en ligne.
+
+Conditions:
+  HasEmail: !Not [!Equals [!Ref AlertEmail, ""]]
+  Reserve: !Not [!Equals [!Ref MaxConcurrency, 0]]
+
+Resources:
+  # ---------- Reception des evenements ----------
+  EventsBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub "mooncrown-stats-${AWS::AccountId}-${AWS::Region}"
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-events
+            Status: Enabled
+            Prefix: events/
+            ExpirationInDays: !Ref RetentionDays
+      Tags: [{ Key: projet, Value: mooncrown }]
+
+  EventsBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref EventsBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: HttpsSeulement
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource: [!GetAtt EventsBucket.Arn, !Sub "${EventsBucket.Arn}/*"]
+            Condition:
+              Bool:
+                "aws:SecureTransport": "false"
+
+  IngestRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      PermissionsBoundary: !Sub "arn:aws:iam::${AWS::AccountId}:policy/mooncrown-limite-fonctions"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: write-events
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub "${EventsBucket.Arn}/events/*"
+      Tags: [{ Key: projet, Value: mooncrown }]
+
+  IngestLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/mooncrown-stats
+      RetentionInDays: 14
+
+  IngestFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: IngestLogs
+    Properties:
+      FunctionName: mooncrown-stats
+      Description: Moon Crown - recoit les evenements du jeu (par CloudFront seulement) et les range dans S3. N'utilise jamais l'adresse IP.
+      Runtime: nodejs24.x
+      Handler: index.handler
+      MemorySize: 128
+      Timeout: 5
+      ReservedConcurrentExecutions: !If [Reserve, !Ref MaxConcurrency, !Ref "AWS::NoValue"]
+      Role: !GetAtt IngestRole.Arn
+      Environment:
+        Variables:
+          BUCKET: !Ref EventsBucket
+          ORIGINES: !Ref AllowedOrigins
+      Tags: [{ Key: projet, Value: mooncrown }]
+      Code:
+        # Essai sans AWS : node aws/telemetry/test-bilan.mjs (lit ce code-ci dans le modele).
+        ZipFile: |
+          const { PutObjectCommand, S3Client } = require("@aws-sdk/client-s3");
+          const { randomUUID } = require("node:crypto");
+          const MAX_EVENTS = 50;
+          const MAX_BODY = 64 * 1024;
+          const NAME = /^[a-z_]{1,32}$/;
+          // Garde seulement des nombres, des oui/non et des textes courts, sous des noms simples.
+          function clean(obj) {
+            const out = {};
+            for (const [k, v] of Object.entries(obj && typeof obj === "object" ? obj : {})) {
+              if (!/^[A-Za-z_]{1,24}$/.test(k)) continue;
+              if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
+              else if (typeof v === "boolean") out[k] = v;
+              else if (typeof v === "string") out[k] = v.slice(0, 80);
+            }
+            return out;
+          }
+          // Une ligne par evenement ; null si le lot est refuse.
+          function lines(body, received) {
+            if (!body || typeof body !== "object") return null;
+            const ctx = clean({ device: body.device, version: body.version, platform: body.platform, build: body.build, lang: body.lang });
+            const events = Array.isArray(body.events) ? body.events.slice(0, MAX_EVENTS) : [];
+            return events.filter((e) => e && NAME.test(e.e) && typeof e.run === "string").map((e) => JSON.stringify({ ...clean(e), ...ctx, received }));
+          }
+          exports.clean = clean;
+          exports.lines = lines;
+          exports.handler = async (event, _ctx, s3 = new S3Client({})) => {
+            const origin = (event.headers && event.headers.origin) || "";
+            const allowed = String(process.env.ORIGINES || "").split(",").includes(origin);
+            const reply = (statusCode) => ({ statusCode, headers: allowed ? { "access-control-allow-origin": origin, vary: "Origin" } : {}, body: "" });
+            if (event.requestContext?.http?.method !== "POST") return reply(405);
+            if (!allowed) return reply(403);
+            let raw = event.body ?? "";
+            if (event.isBase64Encoded) raw = Buffer.from(raw, "base64").toString("utf8");
+            if (raw.length > MAX_BODY) return reply(413);
+            let body;
+            try { body = JSON.parse(raw); } catch { return reply(400); }
+            const received = Date.now();
+            const out = lines(body, received);
+            if (!out) return reply(400);
+            if (out.length === 0) return reply(204);
+            const now = new Date(received).toISOString();
+            const key = `events/dt=${now.slice(0, 10)}/${now.slice(11, 19).replaceAll(":", "-")}-${randomUUID()}.jsonl`;
+            await s3.send(new PutObjectCommand({ Bucket: process.env.BUCKET, Key: key, Body: out.join("\n") + "\n", ContentType: "application/x-ndjson" }));
+            return reply(204);
+          };
+
+  # Pas d'adresse publique : la fonction ne repond qu'aux appels signes par CloudFront (cette distribution-ci).
+  IngestUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt IngestFunction.Arn
+      AuthType: AWS_IAM
+
+  IngestOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: mooncrown-evenements
+        OriginAccessControlOriginType: lambda
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  IngestUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref IngestFunction
+      Action: lambda:InvokeFunctionUrl
+      Principal: cloudfront.amazonaws.com
+      FunctionUrlAuthType: AWS_IAM
+      SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
+
+  IngestInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref IngestFunction
+      Action: lambda:InvokeFunction
+      Principal: cloudfront.amazonaws.com
+      InvokedViaFunctionUrl: true
+      SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
+
+  # Porte d'entree des evenements, au bord de CloudFront (rien n'atteint la fonction sinon) : repond aux questions
+  # du navigateur (OPTIONS), refuse les pages qui ne sont pas le jeu et les envois sans empreinte.
+  IngestGate:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: mooncrown-stats-porte
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Moon Crown - porte d'entree des evenements du jeu.
+        Runtime: cloudfront-js-2.0
+      FunctionCode: !Sub |
+        var ORIGINES = "${AllowedOrigins}".split(",");
+        function handler(event) {
+          var req = event.request, h = req.headers;
+          var origin = h.origin ? h.origin.value : "";
+          var ok = ORIGINES.indexOf(origin) >= 0;
+          if (req.method === "OPTIONS") {
+            if (!ok) return { statusCode: 403, statusDescription: "Forbidden" };
+            return { statusCode: 204, statusDescription: "No Content", headers: {
+              "access-control-allow-origin": { value: origin },
+              "access-control-allow-methods": { value: "POST" },
+              "access-control-allow-headers": { value: "content-type,x-amz-content-sha256" },
+              "access-control-max-age": { value: "86400" },
+              "vary": { value: "Origin" } } };
+          }
+          if (req.method !== "POST") return { statusCode: 405, statusDescription: "Method Not Allowed" };
+          if (!ok) return { statusCode: 403, statusDescription: "Forbidden" };
+          if (!h["x-amz-content-sha256"] || !/^[0-9a-f]{64}$/.test(h["x-amz-content-sha256"].value)) return { statusCode: 400, statusDescription: "Bad Request" };
+          delete h.authorization;
+          return req;
+        }
+
+  # ---------- Coupe-circuit ----------
+  # Trop d'appels (abus) : une alarme previent une petite fonction qui ferme la reception (zero appel autorise).
+  # Les joueurs gardent leurs evenements sur l'appareil. TOUT_DEPLOYER rouvre, apres avoir compris la cause.
+  BreakerTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: mooncrown-stats-alertes
+      Tags: [{ Key: projet, Value: mooncrown }]
+
+  BreakerEmail:
+    Type: AWS::SNS::Subscription
+    Condition: HasEmail
+    Properties:
+      TopicArn: !Ref BreakerTopic
+      Protocol: email
+      Endpoint: !Ref AlertEmail
+
+  BreakerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      PermissionsBoundary: !Sub "arn:aws:iam::${AWS::AccountId}:policy/mooncrown-limite-fonctions"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: close-stats
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: lambda:PutFunctionConcurrency
+                Resource: !GetAtt IngestFunction.Arn
+      Tags: [{ Key: projet, Value: mooncrown }]
+
+  BreakerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/mooncrown-stats-coupe-circuit
+      RetentionInDays: 90
+
+  BreakerFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: BreakerLogs
+    Properties:
+      FunctionName: mooncrown-stats-coupe-circuit
+      Description: Moon Crown - ferme la reception des statistiques quand une alarme d'abus se declenche.
+      Runtime: nodejs24.x
+      Handler: index.handler
+      MemorySize: 128
+      Timeout: 10
+      Role: !GetAtt BreakerRole.Arn
+      Environment:
+        Variables:
+          TARGET: !Ref IngestFunction
+      Tags: [{ Key: projet, Value: mooncrown }]
+      Code:
+        ZipFile: |
+          const { LambdaClient, PutFunctionConcurrencyCommand } = require("@aws-sdk/client-lambda");
+          const lambda = new LambdaClient({});
+          exports.handler = async (event) => {
+            const alarms = (event.Records ?? []).map((r) => { try { return JSON.parse(r.Sns.Message); } catch { return {}; } });
+            if (!alarms.some((a) => a.NewStateValue === "ALARM")) return "rien a faire";
+            await lambda.send(new PutFunctionConcurrencyCommand({ FunctionName: process.env.TARGET, ReservedConcurrentExecutions: 0 }));
+            console.log("Reception fermee :", alarms.map((a) => a.AlarmName).join(", "));
+            return "ferme";
+          };
+
+  BreakerSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref BreakerTopic
+      Protocol: lambda
+      Endpoint: !GetAtt BreakerFunction.Arn
+
+  BreakerPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref BreakerFunction
+      Action: lambda:InvokeFunction
+      Principal: sns.amazonaws.com
+      SourceArn: !Ref BreakerTopic
+
+  TooManyCalls5Min:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: mooncrown-stats-trop-d-appels-5-min
+      AlarmDescription: Trop d'appels en 5 minutes sur la reception des statistiques - fermeture automatique.
+      Namespace: AWS/Lambda
+      MetricName: Invocations
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref IngestFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: !Ref MaxPer5Min
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref BreakerTopic]
+
+  TooManyCallsDay:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: mooncrown-stats-trop-d-appels-jour
+      AlarmDescription: Trop d'appels en un jour sur la reception des statistiques - fermeture automatique.
+      Namespace: AWS/Lambda
+      MetricName: Invocations
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref IngestFunction
+      Statistic: Sum
+      Period: 86400
+      EvaluationPeriods: 1
+      Threshold: !Ref MaxPerDay
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref BreakerTopic]
+
+  # Budget de tout le compte (les chiffres d'AWS ont plusieurs heures de retard : c'est une alerte, pas un coupe-circuit).
+  AccountBudget:
+    Type: AWS::Budgets::Budget
+    Condition: HasEmail
+    Properties:
+      Budget:
+        BudgetName: mooncrown-budget-mensuel
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: !Ref MonthlyBudgetUsd
+          Unit: USD
+      NotificationsWithSubscribers:
+        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 50, ThresholdType: PERCENTAGE }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
+        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 100, ThresholdType: PERCENTAGE }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
+
+  # ---------- Tableau de bord ----------
+  DashboardBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "mooncrown-tableau-${AWS::AccountId}-${AWS::Region}"
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-old-versions
+            Status: Enabled
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 90
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      Tags: [{ Key: projet, Value: mooncrown }]
+
+  DashboardBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref DashboardBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: HttpsSeulement
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource: [!GetAtt DashboardBucket.Arn, !Sub "${DashboardBucket.Arn}/*"]
+            Condition:
+              Bool:
+                "aws:SecureTransport": "false"
+          - Sid: LectureParCloudFrontSeulement
+            Effect: Allow
+            Principal: { Service: cloudfront.amazonaws.com }
+            Action: s3:GetObject
+            Resource: !Sub "${DashboardBucket.Arn}/*"
+            Condition:
+              StringEquals:
+                "AWS:SourceArn": !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
+
+  # Toutes les 10 minutes, une fonction relit les evenements et ecrit data.json (une ligne par partie ; les numeros
+  # d'appareil sont remplaces par le code joueur de cinq signes).
+  AggregatorRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      PermissionsBoundary: !Sub "arn:aws:iam::${AWS::AccountId}:policy/mooncrown-limite-fonctions"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: read-events-write-data
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt EventsBucket.Arn
+                Condition:
+                  StringLike:
+                    "s3:prefix": "events/*"
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub "${EventsBucket.Arn}/events/*"
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub "${DashboardBucket.Arn}/data.json"
+      Tags: [{ Key: projet, Value: mooncrown }]
+
+  AggregatorLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/mooncrown-stats-bilan
+      RetentionInDays: 14
+
+  AggregatorFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: AggregatorLogs
+    Properties:
+      FunctionName: mooncrown-stats-bilan
+      Description: Moon Crown - relit les evenements et ecrit le fichier du tableau de bord.
+      Runtime: nodejs24.x
+      Handler: index.handler
+      MemorySize: 512
+      Timeout: 300
+      Role: !GetAtt AggregatorRole.Arn
+      Environment:
+        Variables:
+          EVENTS: !Ref EventsBucket
+          OUT: !Ref DashboardBucket
+          DAYS: "365"
+      Tags: [{ Key: projet, Value: mooncrown }]
+      Code:
+        # Essai sans AWS : node aws/telemetry/test-bilan.mjs (lit ce code-ci dans le modele).
+        ZipFile: |
+          const { S3Client, ListObjectsV2Command, GetObjectCommand, PutObjectCommand } = require("@aws-sdk/client-s3");
+          const day = (ms) => new Date(ms).toISOString().slice(0, 10);
+          const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
+          // Code joueur : meme calcul que playerCode dans src/telemetry/telemetry.ts.
+          function code(device) {
+            const signs = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            let h = 0x811c9dc5, out = "";
+            for (let i = 0; i < device.length; i++) h = Math.imul(h ^ device.charCodeAt(i), 0x01000193) >>> 0;
+            for (let i = 0; i < 5; i++) { out += signs[h & 31]; h >>>= 5; }
+            return out;
+          }
+          function build(events, now) {
+            const runs = new Map(), choix = [], objectifs = [], sessions = [];
+            const dev = (e) => (e.device ? code(String(e.device)) : "");
+            for (const e of events) {
+              if (!e || typeof e.run !== "string" || e.test === true) continue;
+              const t = num(e.t) ?? num(e.received) ?? now;
+              if (e.e === "session") { sessions.push({ day: day(t), device: dev(e), version: String(e.version || ""), platform: String(e.platform || "") }); continue; }
+              if (e.e === "accord") continue;
+              let r = runs.get(e.run);
+              if (!r) runs.set(e.run, (r = { first: t, last: t, version: "", platform: "", device: "", mode: "", mission: 0, issue: "", cause: "", etoiles: 0, jour: 0, age: 1, peur: 0, peurMax: 0, pop: 0, minutes: 0, objectifs: 0, evenements: 0, fin: 0 }));
+              r.first = Math.min(r.first, t);
+              if (e.version) r.version = String(e.version);
+              if (e.platform) r.platform = String(e.platform);
+              if (e.device) r.device = dev(e);
+              if (e.mode) r.mode = String(e.mode);
+              if (num(e.mission)) r.mission = e.mission;
+              if (num(e.jour) !== undefined) r.jour = Math.max(r.jour, e.jour);
+              if (num(e.age)) r.age = Math.max(r.age, e.age);
+              if (num(e.minutes) !== undefined) r.minutes = Math.max(r.minutes, e.minutes);
+              if (num(e.peur) !== undefined) { r.peurMax = Math.max(r.peurMax, e.peur); if (t >= r.last) r.peur = e.peur; }
+              if (num(e.pop) !== undefined && t >= r.last) r.pop = e.pop;
+              r.last = Math.max(r.last, t);
+              if (e.e === "partie_fin" && t >= r.fin) { r.fin = t; r.issue = e.issue === "victoire" ? "victoire" : "défaite"; r.cause = r.issue === "défaite" ? String(e.cause || "") : ""; r.etoiles = num(e.etoiles) ?? 0; }
+              else if (e.e === "evenement") { r.evenements++; choix.push({ run: e.run, id: String(e.id || ""), choix: num(e.choix) ?? -1, mission: num(e.mission) ?? 0, mode: String(e.mode || "") }); }
+              else if (e.e === "objectif") { r.objectifs = Math.max(r.objectifs, num(e.rang) ?? 0); objectifs.push({ run: e.run, id: String(e.id || ""), rang: num(e.rang) ?? 0, jour: num(e.jour) ?? 0 }); }
+            }
+            const rows = new Map();
+            for (const [id, r] of runs) {
+              if (!r.mode && !r.fin) continue; // morceau de partie sans debut ni fin (essai, ancienne version)
+              const end = r.issue || (now - r.last > 86400000 ? "abandon" : "en cours");
+              rows.set(id, { day: day(r.first), last: day(r.last), version: r.version, platform: r.platform, device: r.device, mode: r.mode || "campagne", mission: r.mission, end, cause: r.cause, etoiles: r.etoiles, jour: r.jour, age: r.age, peur: r.peur, peurMax: r.peurMax, pop: r.pop, minutes: r.minutes, objectifs: r.objectifs, evenements: r.evenements });
+            }
+            const lie = (list) => list.filter((x) => rows.has(x.run)).map((x) => { const r = rows.get(x.run); const { run, ...rest } = x; return { day: r.day, version: r.version, platform: r.platform, device: r.device, mode: x.mode || r.mode, mission: x.mission || r.mission, ...rest }; });
+            return { genere: day(now), maj: new Date(now).toISOString(), runs: [...rows.values()], choix: lie(choix), objectifs: lie(objectifs), sessions };
+          }
+          exports.build = build;
+          exports.code = code;
+          exports.handler = async () => {
+            const s3 = new S3Client({}), now = Date.now(), from = day(now - Number(process.env.DAYS || 365) * 86400000);
+            const keys = [];
+            let token;
+            do {
+              const page = await s3.send(new ListObjectsV2Command({ Bucket: process.env.EVENTS, Prefix: "events/", ContinuationToken: token }));
+              for (const o of page.Contents || []) { const m = /dt=(\d{4}-\d{2}-\d{2})\//.exec(o.Key); if (m && m[1] >= from) keys.push(o.Key); }
+              token = page.NextContinuationToken;
+            } while (token);
+            const events = [];
+            for (let i = 0; i < keys.length; i += 16) {
+              const texts = await Promise.all(keys.slice(i, i + 16).map(async (Key) => (await s3.send(new GetObjectCommand({ Bucket: process.env.EVENTS, Key }))).Body.transformToString()));
+              for (const text of texts) for (const line of text.split("\n")) { if (!line) continue; try { events.push(JSON.parse(line)); } catch {} }
+            }
+            const out = build(events, now);
+            await s3.send(new PutObjectCommand({ Bucket: process.env.OUT, Key: "data.json", Body: JSON.stringify(out), ContentType: "application/json", CacheControl: "no-store" }));
+            console.log(keys.length, "fichiers,", events.length, "evenements,", out.runs.length, "parties");
+            return { fichiers: keys.length, evenements: events.length, parties: out.runs.length };
+          };
+
+  AggregatorSchedule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: mooncrown-stats-bilan-10-min
+      Description: Moon Crown - recalcule le tableau de bord toutes les 10 minutes.
+      ScheduleExpression: rate(10 minutes)
+      State: ENABLED
+      Targets:
+        - Arn: !GetAtt AggregatorFunction.Arn
+          Id: bilan
+
+  AggregatorSchedulePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref AggregatorFunction
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt AggregatorSchedule.Arn
+
+  DashboardOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: mooncrown-tableau
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  DashboardAuth:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: mooncrown-tableau-mot-de-passe
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Moon Crown - demande le mot de passe du tableau de bord.
+        Runtime: cloudfront-js-2.0
+      FunctionCode: !Sub
+        - |
+          function handler(event) {
+            var h = event.request.headers.authorization;
+            if (h && h.value === "Basic ${Token}") { delete event.request.headers.authorization; return event.request; }
+            return { statusCode: 401, statusDescription: "Unauthorized", headers: { "www-authenticate": { value: "Basic realm=\"Moon Crown\"" }, "cache-control": { value: "no-store" } } };
+          }
+        - Token: !Base64
+            Fn::Sub: "lth:${DashboardPassword}"
+
+  # Etiquettes des joueurs (code joueur -> prenom), pour rematcher a la main : la page enregistre tags.json par cette
+  # fonction. Joignable seulement par CloudFront (donc derriere le mot de passe) ; elle ne sait ecrire que ce fichier.
+  TagsRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      PermissionsBoundary: !Sub "arn:aws:iam::${AWS::AccountId}:policy/mooncrown-limite-fonctions"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: write-tags
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub "${DashboardBucket.Arn}/tags.json"
+      Tags: [{ Key: projet, Value: mooncrown }]
+
+  TagsLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/mooncrown-stats-etiquettes
+      RetentionInDays: 90
+
+  TagsFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: TagsLogs
+    Properties:
+      FunctionName: mooncrown-stats-etiquettes
+      Description: Moon Crown - enregistre les etiquettes des joueurs (tags.json) pour le tableau de bord.
+      Runtime: nodejs24.x
+      Handler: index.handler
+      MemorySize: 128
+      Timeout: 10
+      Role: !GetAtt TagsRole.Arn
+      Environment:
+        Variables:
+          OUT: !Ref DashboardBucket
+      Tags: [{ Key: projet, Value: mooncrown }]
+      Code:
+        # Essai sans AWS : node aws/telemetry/test-bilan.mjs (lit ce code-ci dans le modele).
+        ZipFile: |
+          const { S3Client, PutObjectCommand } = require("@aws-sdk/client-s3");
+          const reply = (statusCode, body) => ({ statusCode, headers: { "content-type": "application/json", "cache-control": "no-store" }, body: JSON.stringify(body) });
+          // Garde seulement des codes joueur valides et des prenoms courts, sans signes dangereux.
+          function clean(input) {
+            if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+            const out = {};
+            for (const [code, name] of Object.entries(input)) {
+              if (!/^[A-HJ-NP-Z2-9]{5}$/.test(code) || typeof name !== "string") return null;
+              const text = name.replace(/[\u0000-\u001f<>"'&`\\]/g, "").trim().slice(0, 30);
+              if (text) out[code] = text;
+            }
+            return Object.keys(out).length <= 300 ? out : null;
+          }
+          exports.clean = clean;
+          exports.handler = async (event, _ctx, s3 = new S3Client({})) => {
+            const h = event.headers || {};
+            if (event.requestContext?.http?.method !== "PUT") return reply(405, { erreur: "methode" });
+            if (!String(h["content-type"] || "").startsWith("application/json")) return reply(415, { erreur: "type" });
+            if (h["sec-fetch-site"] && h["sec-fetch-site"] !== "same-origin") return reply(403, { erreur: "origine" });
+            let raw = event.body || "";
+            if (event.isBase64Encoded) raw = Buffer.from(raw, "base64").toString("utf8");
+            if (raw.length > 20000) return reply(413, { erreur: "taille" });
+            let tags;
+            try { tags = clean(JSON.parse(raw)); } catch { tags = null; }
+            if (!tags) return reply(400, { erreur: "contenu" });
+            await s3.send(new PutObjectCommand({ Bucket: process.env.OUT, Key: "tags.json", Body: JSON.stringify(tags), ContentType: "application/json; charset=utf-8", CacheControl: "no-store" }));
+            console.log("Etiquettes enregistrees :", Object.keys(tags).length);
+            return reply(200, { ok: true, nombre: Object.keys(tags).length });
+          };
+
+  TagsUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt TagsFunction.Arn
+      AuthType: AWS_IAM
+
+  TagsOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: mooncrown-etiquettes
+        OriginAccessControlOriginType: lambda
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  TagsUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref TagsFunction
+      Action: lambda:InvokeFunctionUrl
+      Principal: cloudfront.amazonaws.com
+      FunctionUrlAuthType: AWS_IAM
+      SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
+
+  TagsInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref TagsFunction
+      Action: lambda:InvokeFunction
+      Principal: cloudfront.amazonaws.com
+      InvokedViaFunctionUrl: true
+      SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
+
+  # ---------- CloudFront : une seule adresse pour tout ----------
+  #   /api/events  : envois du jeu (porte d'entree, sans mot de passe)
+  #   /api/tags    : etiquettes des joueurs (mot de passe)
+  #   le reste     : la page du tableau de bord et data.json (mot de passe)
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      Tags: [{ Key: projet, Value: mooncrown }]
+      DistributionConfig:
+        Enabled: true
+        Comment: Moon Crown - statistiques de jeu et tableau de bord
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: tableau
+            DomainName: !GetAtt DashboardBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt DashboardOAC.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+          - Id: evenements
+            DomainName: !Select [2, !Split ["/", !GetAtt IngestUrl.FunctionUrl]]
+            OriginAccessControlId: !GetAtt IngestOAC.Id
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols: [TLSv1.2]
+          - Id: etiquettes
+            DomainName: !Select [2, !Split ["/", !GetAtt TagsUrl.FunctionUrl]]
+            OriginAccessControlId: !GetAtt TagsOAC.Id
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols: [TLSv1.2]
+        CacheBehaviors:
+          - PathPattern: api/events
+            TargetOriginId: evenements
+            ViewerProtocolPolicy: https-only
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+            Compress: false
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad # CachingDisabled
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac # AllViewerExceptHostHeader
+            FunctionAssociations:
+              - EventType: viewer-request
+                FunctionARN: !GetAtt IngestGate.FunctionMetadata.FunctionARN
+          - PathPattern: api/tags
+            TargetOriginId: etiquettes
+            ViewerProtocolPolicy: https-only
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+            Compress: false
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad # CachingDisabled
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac # AllViewerExceptHostHeader
+            FunctionAssociations:
+              - EventType: viewer-request
+                FunctionARN: !GetAtt DashboardAuth.FunctionMetadata.FunctionARN
+        DefaultCacheBehavior:
+          TargetOriginId: tableau
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          Compress: true
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad # CachingDisabled
+          ResponseHeadersPolicyId: 67f7725c-6f97-4210-82d7-5512b31e9d03 # SecurityHeadersPolicy (geree par AWS)
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt DashboardAuth.FunctionMetadata.FunctionARN
+
+Outputs:
+  AdresseEvenements:
+    Description: Adresse a coller dans src/data/telemetry.ts (champ url).
+    Value: !Sub "https://${Distribution.DomainName}/api/events"
+  DashboardUrl:
+    Description: Adresse du tableau de bord (utilisateur lth, mot de passe choisi au deploiement).
+    Value: !Sub "https://${Distribution.DomainName}/"
+  DistributionId:
+    Description: Distribution CloudFront.
+    Value: !Ref Distribution
+  BucketName:
+    Description: Bucket des evenements.
+    Value: !Ref EventsBucket
+  DashboardBucketName:
+    Description: Bucket prive du tableau de bord (page, data.json, tags.json).
+    Value: !Ref DashboardBucket
+  Empreinte:
+    Description: Empreinte du modele en ligne (comparee au fichier du PC avant toute publication).
+    Value: !Ref Empreinte

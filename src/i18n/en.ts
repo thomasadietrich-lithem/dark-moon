@@ -1213,4 +1213,15 @@ export const EN: Record<string, string> = {
   "Terres ouvertes": "Lands opened",
   "{n} cases explorées ou annexées : vos gens reprennent courage, la Peur recule.": "{n} tiles explored or annexed: your people take heart, Fear recedes.",
   "Pas assez pour l'hiver": "Not enough for winter",
+  // statistiques de jeu (2026-12-20)
+  "Statistiques de jeu": "Game statistics",
+  "aident à améliorer le jeu": "help improve the game",
+  "Votre code joueur": "Your player code",
+  "à donner à LTH Studio si on vous le demande": "give it to LTH Studio if asked",
+  "Aider à améliorer le jeu ?": "Help improve the game?",
+  "Moon Crown peut envoyer à LTH Studio quelques chiffres sur vos parties : missions jouées, victoires, défaites et choix des événements.": "Moon Crown can send LTH Studio a few numbers about your games: missions played, victories, defeats and event choices.",
+  "Un numéro tiré au hasard remplace votre nom. Aucune adresse, aucun contact, aucune publicité.": "A random number replaces your name. No address, no contact details, no advertising.",
+  "Vous pourrez changer d'avis à tout moment dans Paramètres > Jeu.": "You can change your mind at any time in Settings > Game.",
+  "Non merci": "No thanks",
+  "Oui, j'accepte": "Yes, I agree",
 };
