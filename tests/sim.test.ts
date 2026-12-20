@@ -110,6 +110,16 @@ test("chantiers : découverte en 15 jours, revendiquer en 5 jours, construction 
   assert.equal(j.peur, p0, "la peur ne monte pas avec le temps seul");
   j.subir("luneDeSang");
   assert.ok(j.peur > p0, "la peur monte avec les événements");
+  // Peur plus rapide (carte de Thomas, 2026-12-20 20 h 31) : lune de sang 8 / 10 / 11 selon l'année, pleine lune +1 dès l'année 2
+  {
+    const p1 = j.peur;
+    j.subir("pleineLune", 0);
+    assert.equal(j.peur, p1, "pas de Peur à la pleine lune la 1re année");
+    j.subir("pleineLune", 1);
+    assert.equal(j.peur, p1 + 1);
+    j.subir("luneDeSang", 2);
+    assert.equal(j.peur, p1 + 1 + 11);
+  }
   // chantiers raccourcis (fiche rythme, 2026-12-18)
   assert.deepEqual([1, 2, 3, 4, 5].map(dureeNiveau), [10, 12, 20, 30, 40]);
   const or0 = j.stocks.or;

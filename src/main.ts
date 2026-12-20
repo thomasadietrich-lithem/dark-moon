@@ -23,7 +23,7 @@ import { setLang } from "./i18n/i18n";
 import { AnimatedMap } from "./render/carte";
 import { Camera } from "./ui/camera";
 import { Atelier } from "./ui/atelier";
-import { Horloge, VITESSES, poids, nuitDeLune, ecartPleineLune, estLuneDeSang, moisDu, MOIS, REGLAGES, saisonDu, prochaineLuneDeSang, SANG_DATE, pleineLuneDes } from "./core/calendrier";
+import { Horloge, VITESSES, poids, nuitDeLune, ecartPleineLune, estLuneDeSang, moisDu, MOIS, REGLAGES, saisonDu, prochaineLuneDeSang, SANG_DATE, pleineLuneDes, anneeDu } from "./core/calendrier";
 import { Ambiance } from "./render/nuit";
 import { Bandeau } from "./ui/bandeau";
 import { ArbreTechno, dureeRecherche } from "./ui/arbre";
@@ -198,6 +198,7 @@ const astuces = new Astuces([
 let objectif: WidgetObjectif | null = null;
 let alerte: AlerteFamine | null = null;
 let dejaSang = false;
+let dejaPleinePeur = false;
 let dejaSansFeu = false;
 /** C302 : compteurs d'actions relevés au début et à la fin de chaque objectif. */
 type Releve = { combat: number; construction: number; exploration: number; choix: number; deplacement: number; impot: number; revendication: number };
@@ -1361,7 +1362,7 @@ function draw(): void {
       vignetteSang.style.opacity = (0.5 * f).toFixed(3);
     }
     if (nuitSang && !dejaSang) {
-      jeu.subir("luneDeSang");
+      jeu.subir("luneDeSang", anneeDu(horloge.jour));
       // événement critique obligatoire (Thomas, 2026-12-17) : la nuit s'installe d'abord, puis il se déclenche ;
       // chaque lune de sang prend le suivant de la liste, de pire en pire
       const ev = SC.lunes_sang?.[Math.min(jeu.lunesSang, (SC.lunes_sang?.length ?? 1) - 1)];
@@ -1374,6 +1375,10 @@ function draw(): void {
       sangEnAttente = null;
     }
     dejaSang = nuitSang;
+    // pleine lune ordinaire : un cran de Peur à partir de la 2e année (fiche d'équilibrage, 2026-12-20)
+    const nuitPleine = !map.sang && map.nuit > 0.5;
+    if (nuitPleine && !dejaPleinePeur) jeu.subir("pleineLune", anneeDu(horloge.jour));
+    dejaPleinePeur = nuitPleine;
     // bâtiments peints : un groupe par case construite ; la citadelle suit ses deux niveaux (enceintes, maisons)
     const peintures: string[] = [];
     map.tuilesPeintes.clear();
@@ -3636,6 +3641,7 @@ function charger(): void {
     // reprise pendant une nuit de lune de sang : son événement a déjà eu lieu, ne pas le relancer
     // (Thomas, 2026-12-17 : « la partie semble démarrer sur une lune rouge »)
     dejaSang = estLuneDeSang(s.jour) && nuitDeLune(s.jour) > 0.5;
+    dejaPleinePeur = !dejaSang && nuitDeLune(s.jour) > 0.5;
     sangEnAttente = null;
     dernierJour = s.jour;
     map.restaurer(s.cachees, s.statuts as never, s.batiments);
@@ -3713,6 +3719,7 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   briefingFait = false;
   escouadeChoisie = null;
   dejaSang = false;
+  dejaPleinePeur = false;
   sangEnAttente = null;
   horloge.debloquerTout();
   if (arbre) arbre.acquis = new Set(ACQUIS_DEPART);

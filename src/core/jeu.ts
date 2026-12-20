@@ -4,6 +4,7 @@
  * Le temps est celui de l'horloge (jours de jeu) : un chantier se termine quand le jour atteint sa fin.
  */
 import { etatMeteoNeuf, type EtatMeteo } from "./meteo";
+import { PALIER_TERRES, PEUR_PALIER_TERRES, PEUR_LUNE_SANG, MULT_LUNE_SANG, PEUR_PLEINE_LUNE, PLEINE_LUNE_DES } from "../data/seuils";
 import { GATEE_SEUIL, GATEE_PART, GATEE_PLUIE } from "../data/nourriture_gatee";
 import { Bataille } from "./combat";
 import { Rng } from "./rng";
@@ -12,9 +13,8 @@ import { CITADELLE_PAR_AGE, BATIMENT_RESSOURCE, ARRIVEES_PAR_MOIS, POPULATION_DE
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
 export interface Mois { stock: number; prod: number; conso: number; manque: number }
 /** Ce qui s'est passé ce mois-ci (pour les animations) : morts de faim, peur gagnée. */
-/** C360 : toutes les 5 cases explorées ou annexées, la Peur recule de 4. */
-export const PALIER_TERRES = 5;
-export const PEUR_PALIER_TERRES = 4;
+/** C360 : toutes les N cases explorées ou annexées, la Peur recule (réglages dans data/seuils). */
+export { PALIER_TERRES, PEUR_PALIER_TERRES };
 /** Thomas, 2026-12-20 16 h 07 : chaque brasero allumé fait reculer la Peur, une seule fois par brasero. */
 export const PEUR_BRASERO = 3;
 
@@ -488,9 +488,15 @@ export class Jeu {
     this.bilans.push(bilan);
   }
 
-  /** Un événement fait monter la peur (valeurs d'exemple) : pour l'instant, la nuit d'une lune de sang. */
-  subir(evt: "luneDeSang"): void {
-    this.effrayer({ luneDeSang: 8 }[evt], "Lunes de sang");
+  /**
+   * La nuit d'une lune (année 0 = 1re année) fait monter la peur : lune de sang de plus en plus forte avec les années,
+   * pleine lune ordinaire d'un cran à partir de la 2e année (réglages dans data/seuils).
+   */
+  subir(evt: "luneDeSang" | "pleineLune", annee = 0): void {
+    if (evt === "luneDeSang") {
+      const m = MULT_LUNE_SANG[Math.min(annee, MULT_LUNE_SANG.length - 1)];
+      this.effrayer(Math.round(PEUR_LUNE_SANG * m), "Lunes de sang");
+    } else if (annee >= PLEINE_LUNE_DES) this.effrayer(PEUR_PLEINE_LUNE, "Pleine lune");
   }
 
   /**
@@ -697,7 +703,7 @@ export class Jeu {
         if (t.gain > 0) this.retours.push(t);
       }
       if (c.type === "prise") { this.influence.miliciens = Math.min(100, this.influence.miliciens + 3); this.annexions++; }
-      // C360 (Thomas, 2026-12-20 10 h 40) : toutes les 5 cases explorées ou annexées, les terres s'ouvrent et la Peur recule
+      // C360 (Thomas, 2026-12-20 10 h 40) : toutes les N cases explorées ou annexées, les terres s'ouvrent et la Peur recule
       if (c.type === "decouverte" || c.type === "prise") {
         const palier = Math.floor((this.explorations + this.annexions) / PALIER_TERRES);
         if (palier > this.paliersTerres) {

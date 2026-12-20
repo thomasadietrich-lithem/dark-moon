@@ -9,6 +9,19 @@ export function palier(v: number): number {
   return SEUILS.filter((s) => v >= s).length;
 }
 
+/**
+ * Montée de la Peur (fiche d'équilibrage, carte de Thomas du 2026-12-20 20 h 31 : « la Peur doit monter plus vite »).
+ * - terres ouvertes : la Peur recule de PEUR_PALIER_TERRES toutes les PALIER_TERRES cases explorées ou annexées ;
+ * - lune de sang : PEUR_LUNE_SANG × le multiplicateur de l'année (1re année en tête, la dernière valeur vaut ensuite) ;
+ * - pleine lune ordinaire : PEUR_PLEINE_LUNE à partir de l'année PLEINE_LUNE_DES (0 = 1re année).
+ */
+export const PALIER_TERRES = 10;
+export const PEUR_PALIER_TERRES = 3;
+export const PEUR_LUNE_SANG = 8;
+export const MULT_LUNE_SANG = [1, 1.2, 1.4];
+export const PEUR_PLEINE_LUNE = 1;
+export const PLEINE_LUNE_DES = 1;
+
 export const PALIERS_PEUR = [
   { seuil: 50, nom: "Inquiétude", texte: "Les villageois murmurent, les rumeurs courent de case en case." },
   { seuil: 70, nom: "Terreur", texte: "On barricade les portes la nuit, des familles fuient la citadelle." },
