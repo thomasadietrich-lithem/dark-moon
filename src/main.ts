@@ -1023,6 +1023,15 @@ function finirChantiers(): void {
     astuces.ajouterNotions([{ titre: "Recherche achevée", texte: tr("Recherche achevée : {r}.").replace("{r}", tf ? tr(tf.nom) : rFinie), cibles: [] }]);
   }
   bandeau?.majRecherche(arbre?.progres(horloge.jour) ?? null);
+  // C373 : les recherches en cours et en file, en carrés empilés à gauche du bouton Domaine
+  {
+    const bA = document.querySelector<HTMLElement>(".bdc button");
+    const r = bA?.getBoundingClientRect();
+    if (arbre && r && r.width > 0) {
+      const c = Math.max(30, r.height * 0.72);
+      (arbre as unknown as { placerPile?: (d: number, h: number, t: number) => void }).placerPile?.(r.left - 12, r.top + (r.height - c) / 2, c);
+    }
+  }
   // tribut des terres : la carte dit au jeu combien de cases sont à vous, et combien portent un bâtiment
   let nPos = 0;
   let nBat = 0;
@@ -1415,13 +1424,13 @@ function draw(): void {
         // au repos : pas de rang serré figé, les hommes se promènent lentement sur la case (Thomas, 2026-12-17 20 h 21)
         let colonne = p.ch && p.L !== undefined ? { ch: p.ch, L: p.L, hommes: h } : undefined;
         // C285 : au repos sur un lac, pas de promenade : la barque reste posée (dessinée par la carte)
-        if (!colonne && !map.gele && map.surEau(p.x, p.y)) return { x: p.x, y: p.y, vers: p.vers, trace: p.trace, colonne: undefined, rang: rg, choisie: e.id === escouadeChoisie, decalage: e.id * 1.7, hommes: h };
+        if (!colonne && !map.gele && map.surEau(p.x, p.y)) return { x: p.x, y: p.y, vers: p.vers, trace: p.trace, colonne: undefined, rang: rg, choisie: e.id === escouadeChoisie, decalage: e.id * 1.7, hommes: h, pv: e.pvMax ? (e.pv ?? e.pvMax) / e.pvMax : undefined };
         if (!colonne) {
           const ch = boucleRepos(e.id, e.tuile, p.x, p.y);
           const tour = ch.cum[ch.cum.length - 1] / 3;
           colonne = { ch, L: tour + ((horloge.jour * 3 + e.id * 17) % tour), hommes: h };
         }
-        return { x: p.x, y: p.y, vers: p.vers, trace: p.trace, colonne, rang: rg, choisie: e.id === escouadeChoisie, decalage: e.id * 1.7 };
+        return { x: p.x, y: p.y, vers: p.vers, trace: p.trace, colonne, rang: rg, choisie: e.id === escouadeChoisie, decalage: e.id * 1.7, pv: e.pvMax ? (e.pv ?? e.pvMax) / e.pvMax : undefined };
       });
     // menu principal opaque par-dessus : la carte n'est pas redessinée (audit de fluidité, validé par Thomas le
     // 2026-12-17 20 h 31) ; la dernière image reste dessous
@@ -2014,6 +2023,8 @@ function combats(): void {
     const [vx, vy] = f ? map.terreProche(f.x, f.y + 6, b.tuile) : [0, 0];
     astuces.ajouterNotions([{ titre: tr("Alerte"), texte: tr("Des monstres entrent sur vos terres. Envoyez une escouade."), cibles: [], viser: () => cam.focus(vx, vy, Math.max(cam.zoom, 2)) }]);
     horloge.vitesse = VITESSES[0];
+    // C375 (Thomas, 2026-12-20 15 h 52) : une corne d'alarme au loin, une fois par bande qui entre sur nos terres
+    son.jouer("alarme");
   }
   map.invasions = [...envahies];
   const morts = B.avance(horloge.jour, jeu.escouades, jeu.rangMilitaire, graphe);
@@ -2186,6 +2197,8 @@ function combats(): void {
   if (!finDePartie && cause) {
     finDePartie = true;
     stats.track("partie_fin", { ...etatStats(), issue: "defaite", cause });
+    // C376 (Thomas, 2026-12-20 15 h 53) : un glas, une cloche de beffroi seule et lente, à la défaite
+    son.jouer("defaite");
     void stats.flush();
     if (cause === "peur") {
       // chaos : la jauge se remplit, la citadelle prend feu, puis la défaite (Thomas, 2026-12-17)
@@ -2662,6 +2675,7 @@ function scenario(): void {
   if (jeu.mode === "libre" && jour >= jeu.debutPartie + 3 * 360 && !jeu.victoire && !finDePartie) {
     finDePartie = true;
     stats.track("partie_fin", { ...etatStats(), issue: "defaite", cause: "temps" });
+    son.jouer("defaite");
     menu?.ouvrirDefaite("temps", jour);
   }
 }

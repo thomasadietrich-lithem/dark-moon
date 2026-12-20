@@ -154,7 +154,7 @@ export class AnimatedMap {
     return [...(this.relies[id] ?? [])];
   }
   /** Escouades à dessiner (posées par le jeu à chaque image) : pied du porte-étendard, rang, marche en cours. */
-  troupes: { x: number; y: number; rang: number; choisie: boolean; vers?: [number, number]; trace?: [number, number][]; decalage: number; hommes?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number; hommes: number } }[] = [];
+  troupes: { x: number; y: number; rang: number; choisie: boolean; pv?: number; vers?: [number, number]; trace?: [number, number][]; decalage: number; hommes?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number; hommes: number } }[] = [];
   private now = 0;
   options: Options = { numeros: false, pictos: true, oiseaux: true, voiles: true, eclaircies: true, meteo: true, profondeur: true, brouillardVivant: true };
   /** Poids des saisons et nuit de pleine lune (0 à 1), donnés à chaque image par le calendrier. */
@@ -1714,6 +1714,19 @@ export class AnimatedMap {
         dessinerColonne(g, typeAllie(e.rang), c.hommes, pos, t, Math.round(e.decalage * 10), aPied, porteurAPied, aPied);
       } else if (!this.gele && this.surEau(e.x, e.y)) barque(g, e.x, e.y, -1, 0.15, t, e.decalage * 10, Math.min(8, Math.max(4, e.hommes ?? 6)));
       else dessinerEscouade(g, e.rang, e.x, e.y, t, e.decalage);
+      // C374 (Thomas, 2026-12-20 15 h 50) : une escouade blessée garde sa barre de vie entre deux combats,
+      // jusqu'à ce qu'elle soit soignée
+      if (e.pv !== undefined && e.pv < 0.995) {
+        const w = 44 * px, h = 5 * px, x0 = e.x + 4 - w / 2, y0 = e.y - 62 * px;
+        g.fillStyle = "rgba(14,12,24,.8)";
+        g.beginPath();
+        g.roundRect(x0 - px, y0 - px, w + 2 * px, h + 2 * px, 3 * px);
+        g.fill();
+        g.fillStyle = e.pv > 0.5 ? "#8fd06a" : e.pv > 0.25 ? "#ffb347" : "#ff5a46";
+        g.beginPath();
+        g.roundRect(x0, y0, Math.max(1, w * e.pv), h, 2 * px);
+        g.fill();
+      }
     }
     // brouillard (vivant sur les cases voisines, recul à la découverte), puis les frontières des voisines
     for (const c of this.combatsVisibles) {

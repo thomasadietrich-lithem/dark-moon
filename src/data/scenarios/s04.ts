@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 29,
+ "revision": 30,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -185,10 +185,10 @@ export const S04: Scenario = {
   "lieu": "malbuisson",
   "region": 6,
   "prix": {
-   "bois": 20,
-   "pierre": 10
+   "bois": 10,
+   "pierre": 5
   },
-  "note": "Thomas, 2026-12-20 10 h 16-10 h 17 : « fouiller les fondations » arrive comme un cheveu sur la soupe ; « peut-être rénover la tour avec de la pierre ou du bois ». Un bouton « Rénover » sur la tour (région 6, déjà possédée) : 20 bois + 10 pierre, payés d'un coup. La pierre vient de la Carrière (objectif carriere). Chiffres bas exprès."
+  "note": "Thomas, 2026-12-20 10 h 16-10 h 17 : « fouiller les fondations » arrive comme un cheveu sur la soupe ; « peut-être rénover la tour avec de la pierre ou du bois ». Un bouton « Rénover » sur la tour (région 6, déjà possédée) : 10 bois + 5 pierre, payés d'un coup. La pierre vient de la Carrière (objectif carriere). Chiffres bas exprès. Thomas, 2026-12-20 15 h 51 : 10 bois et 5 pierre."
  },
  "evenements_cles": [
   {

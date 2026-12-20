@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.267 — 20 décembre 2026
+- C374 : une escouade blessée garde sa barre de vie, verte puis orange puis rouge, entre deux combats jusqu'à ce qu'elle soit soignée. À la fin d'un combat, le porte-étendard du vainqueur n'est plus dessiné une seconde fois.
+- C375 : une corne d'alarme au loin retentit quand une bande entre sur vos terres.
+- C376 : une cloche de beffroi sonne seule, comme un glas, à la défaite. Le son de victoire est remplacé par des cloches à toute volée.
+- Mission 4, rév. 30 : rénover la tour coûte 10 bois et 5 pierre.
+
 ## 0.0.266 — 20 décembre 2026
 - C371 : une bande qui marche vers une case du joueur y entre dès qu'elle passe la frontière. L'attaque de la case, et le combat contre une escouade présente, commencent aussitôt, au lieu d'attendre qu'elle atteigne le centre de la case.
 - C370 : quand des habitants emménagent, le pion de la population monte au-dessus de la citadelle avec le nombre d'arrivants.

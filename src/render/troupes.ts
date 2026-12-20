@@ -388,7 +388,8 @@ export function dessinerFin(g: Ctx, x: number, y: number, vainqueurAllie: boolea
       g.stroke();
     }
     g.restore();
-    if (vainqueurAllie || true) porteur(g, vainqueurAllie ? typeA : typeE, vx, y, t);
+    // C374 (Thomas, 2026-12-20 15 h 50) : plus de second porte-étendard du vainqueur ; la vraie troupe est déjà là
+    void typeA; void typeE;
   }
   // l'étendard du vaincu tombe dans la poussière (ou la fumée violette pour les ennemis)
   if (age < 3) {

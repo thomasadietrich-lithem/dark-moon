@@ -7,7 +7,7 @@
 
 export type Effet =
   | "ui_clic" | "ui_ouvrir" | "ui_fermer" | "or_depense" | "chantier_lance" | "batiment_termine" | "chantier_annule" | "recherche_acquise"
-  | "case_exploree" | "action_impossible" | "alerte" | "peur_monte" | "peur_descend" | "influence" | "victoire" | "evt_pleine_lune" | "evt_lune_de_sang" | "notification" | "revendication" | "ressource_trouvee" | "signature" | "mort_villageois";
+  | "case_exploree" | "action_impossible" | "alerte" | "peur_monte" | "peur_descend" | "influence" | "victoire" | "evt_pleine_lune" | "evt_lune_de_sang" | "notification" | "revendication" | "ressource_trouvee" | "signature" | "mort_villageois" | "alarme" | "defaite";
 
 type Ciel = "jour" | "nuit" | "lune";
 
@@ -19,7 +19,7 @@ const PONCTUELS = ["ev_oiseau1", "ev_oiseau2", "ev_oiseau_nuit"];
  */
 const BANQUES: Record<"calme" | "tension", string[]> = { calme: ["calme_1", "calme_2", "calme_3", "calme_4", "calme_5"], tension: ["tension_1", "tension_2"] };
 const MUSIQUES = [...BANQUES.calme, ...BANQUES.tension];
-const EFFETS: Effet[] = ["ui_clic", "ui_ouvrir", "ui_fermer", "or_depense", "chantier_lance", "batiment_termine", "chantier_annule", "recherche_acquise", "case_exploree", "action_impossible", "alerte", "peur_monte", "peur_descend", "influence", "victoire", "evt_pleine_lune", "evt_lune_de_sang", "notification", "revendication", "ressource_trouvee", "signature", "mort_villageois"];
+const EFFETS: Effet[] = ["ui_clic", "ui_ouvrir", "ui_fermer", "or_depense", "chantier_lance", "batiment_termine", "chantier_annule", "recherche_acquise", "case_exploree", "action_impossible", "alerte", "peur_monte", "peur_descend", "influence", "victoire", "evt_pleine_lune", "evt_lune_de_sang", "notification", "revendication", "ressource_trouvee", "signature", "mort_villageois", "alarme", "defaite"];
 
 /** Hasard propre au son (affichage seulement, jamais la logique du jeu). */
 let graine = 0x2f6b1d;
