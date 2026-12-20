@@ -23,7 +23,7 @@ export interface Bilan { morts: number; peur: number; /** C1 : nourriture gâté
 export type Faction = "aristocrates" | "miliciens" | "clerge";
 export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
 
-export type TypeChantier = "decouverte" | "prise" | "construction" | "escouade" | "brasero";
+export type TypeChantier = "decouverte" | "prise" | "construction" | "escouade" | "brasero" | "tour";
 /** Une escouade sur la carte : sur sa case, ou en marche de « de » vers « vers » entre deux jours. */
 export interface Escouade { id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number; /** Place choisie sur la case st (rive accessible d'une case d'eau). */ sx?: number; sy?: number; st?: number; pv?: number; pvMax?: number; xp?: number; recolte?: number }
 export interface Chantier { tuile: number; type: TypeChantier; debut: number; duree: number; batiment?: string; niveau?: number; /** ce qui a été payé, rendu si on annule */ prix?: Prix }
@@ -197,6 +197,8 @@ export class Jeu {
   escouades: Escouade[] = [];
   /** s03 rév. 14 (Thomas, 2026-12-19 16 h 10) : cases qui portent un brasero (défense, posé à côté du bâtiment de la case). */
   braseros: number[] = [];
+  /** C421 (Thomas, 2026-12-20 21 h 27) : tours de guet, construites sur une case qui a déjà son brasero. */
+  tours: number[] = [];
   prochaineEscouade = 1;
   /** -1 : pas encore de mois compté (sinon une partie qui commence au jour 165 encaissait 5 mois d'un coup). */
   private dernierMois = -1;
@@ -686,6 +688,10 @@ export class Jeu {
         const prod = this.batiments.get(c.tuile)?.produit ?? null;
         this.batiments.set(c.tuile, { id: c.batiment, niveau: c.niveau ?? 1, produit: prod });
         this.influence.aristocrates = Math.min(100, this.influence.aristocrates + 2);
+      }
+      if (c.type === "tour" && !(this.tours ??= []).includes(c.tuile)) {
+        this.tours.push(c.tuile);
+        this.influence.miliciens = Math.min(100, this.influence.miliciens + 1);
       }
       if (c.type === "brasero" && !this.braseros.includes(c.tuile)) {
         this.braseros.push(c.tuile);

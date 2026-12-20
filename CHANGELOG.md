@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.291 (2026-12-20)
+- Dès qu'une bande ennemie devient visible, la vitesse repasse à ×1 (C416).
+- Tour de guet : sur une case qui a son brasero, la roue propose de la rechercher puis de la construire ; elle montre les bandes jusqu'à deux cases autour (C421).
+- Chapitre 5 rév. 20 : « Défendez la côte, puis reprenez la case incendiée » ; la bande sort de la forêt 46, hors du camp.
+
 ## 0.0.290 (2026-12-20)
 - La Peur monte plus vite au fil des années : la lune de sang fait +8, puis +10 la 2e année et +11 ensuite ; chaque pleine lune ordinaire ajoute +1 à partir de la 2e année ; les terres ouvertes font reculer la Peur de 3 toutes les 10 cases (au lieu de 4 toutes les 5).
 

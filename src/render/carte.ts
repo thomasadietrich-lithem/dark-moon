@@ -202,6 +202,8 @@ export class AnimatedMap {
   fermees = new Set<number>();
   /** Cases qui portent un brasero (s03 rév. 14). */
   braseros: number[] = [];
+  /** C421 : cases avec une tour de guet (dessinée à côté du brasero). */
+  tours: number[] = [];
   private fermeesLayer = canvas(MW, MH);
   private fermeesVide = true;
   private fermeesRayures: HTMLCanvasElement | null = null;
@@ -2008,6 +2010,7 @@ export class AnimatedMap {
         if (im?.complete) g.drawImage(im, x - ax * k, y - ay * k, w, h);
         else picto(g, "braseros", x, y, sp * 0.8 * px, 1, "couleur");
         if (fl?.complete) g.drawImage(fl, x - ax * k, y - ay * k, w, h);
+        if (this.tours.includes(id)) picto(g, "tour", x + w * 0.9, y - h * 0.35, sp * 1.1 * px, 1, "couleur");
       }
     }
     if (this.options.pictos) {

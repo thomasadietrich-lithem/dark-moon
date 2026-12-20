@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 18,
+ "revision": 20,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -89,23 +89,18 @@ export const S05: Scenario = {
   10,
   13,
   17,
-  19,
-  20,
   23,
   24,
-  25,
   29,
   31,
   32,
   33,
   34,
-  35,
   36,
   37,
   40,
   41,
   42,
-  43,
   45
  ],
  "regions_fermees_note": "Toute la moitié est fermée : la mission se joue sur la côte ouest. À vérifier par un parcours : 21, 22, 30 et la source de l'attaque (2) atteignables.",
@@ -181,7 +176,7 @@ export const S05: Scenario = {
   },
   {
    "id": "reprendre",
-   "texte": "Reprendre la case incendiée",
+   "texte": "Défendez la côte, puis reprenez la case incendiée",
    "categorie": "mil",
    "difficulte": 3,
    "mesure": {
@@ -648,10 +643,10 @@ export const S05: Scenario = {
    "delai_jours": 0,
    "famille": "morts",
    "cranes": 2,
-   "tuile": 2,
+   "tuile": 46,
    "but": "case_ressource",
    "surprise": false,
-   "note": "NOUVEAU but : la case de ressource du joueur la plus proche de la source. La bande la prend et y met le feu ; le joueur la voit sortir de la friche 2.",
+   "note": "NOUVEAU but : la case de ressource du joueur la plus proche de la source. La bande la prend et y met le feu ; le joueur la voit sortir de la forêt 46, voisine du camp (la 2 est devenue la briqueterie de départ, 0.0.289).",
    "garantie": {
     "jusqu_a": "case_perdue",
     "note": "Audit 21 h 54 : l'objectif reprendre bloquait si aucune case ne brûlait. La bande vise une case de ressource non défendue et revient (nouvelle bande tous les 20 jours) tant qu'aucune case n'est perdue."
@@ -660,7 +655,7 @@ export const S05: Scenario = {
   {
    "id": "lune_sang_1",
    "quand": "lune_sang",
-   "rang": 1,
+   "rang": 2,
    "famille": "morts",
    "cranes": 3,
    "tuile": 44,
@@ -672,7 +667,7 @@ export const S05: Scenario = {
   {
    "id": "lune_noire",
    "quand": "lune_sang",
-   "rang": 2,
+   "rang": 3,
    "famille": "morts",
    "cranes": 5,
    "tuile": 2,
@@ -1007,17 +1002,24 @@ export const S05: Scenario = {
  "lune_sang_date": [
   {
    "rang": 1,
+   "objectif": "peur30",
+   "moment": "fin",
+   "delai_mois": 1,
+   "note": "Thomas, 2026-12-20 21 h 22 : « agrandir légèrement la carte », « il faut quand même qu'il y ait des lunes de sang… année 3, pas d'ennemis ». Première lune de sang tôt : bande par défaut, sortie d'une lande."
+  },
+  {
+   "rang": 2,
    "objectif": "age4",
    "moment": "fin",
    "delai_mois": 1,
    "note": "La goule : épreuve du milieu, une fois l'Âge IV atteint."
   },
   {
-   "rang": 2,
+   "rang": 3,
    "objectif": "reprendre",
    "moment": "fin",
    "delai_mois": 2,
-   "note": "La Lune Noire (objectif final) : deux mois pour se préparer après le dernier objectif."
+   "note": "La Lune Noire (objectif final)."
   }
  ],
  "lune_sang_date_note": "Comme en M3 : aucune lune de sang du calendrier dans cette mission ; seules ces deux dates comptent (1re pleine lune après l'objectif + délai). Raison : départ j528, la lune de sang 514 est passée et il n'en reste qu'une en an 2 (j691, 5,4 mois), trop tôt pour 6 objectifs (fil DÉMO, 0.0.213).",
@@ -1061,5 +1063,6 @@ export const S05: Scenario = {
   "elevage1"
  ],
  "recherches_depart_note": "Thomas, 2026-12-20 21 h 17 : la briqueterie de départ n'avait pas sa recherche. Toute case de départ a la recherche de sa ligne (scierie=bucheron1, élevage=elevage1, briqueterie=argiliere1).",
+ "regions_note_m5": "Thomas, 2026-12-20 21 h 22 : « agrandir légèrement la carte », « il faut quand même qu'il y ait des lunes de sang… année 3, pas d'ennemis ». Ouvertes : 25, 35 (bois), 20, 43 (lac), 19 (lande, d'où sortent les bandes).",
  "carte_variation": "avalune_5"
 } as unknown as Scenario;

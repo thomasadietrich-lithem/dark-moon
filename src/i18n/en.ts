@@ -1315,4 +1315,6 @@ export const EN: Record<string, string> = {
   "Leur donner un toit": "Give them a roof",
   "Les mettre au travail sans toit": "Put them to work without a roof",
   "Fermer les portes": "Close the gates",
+  "Défendez la côte, puis reprenez la case incendiée": "Defend the coast, then retake the burned tile",
+  "On voit venir l'ennemi à deux cases.": "You see the enemy coming two tiles away.",
 };

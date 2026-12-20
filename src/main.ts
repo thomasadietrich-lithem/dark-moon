@@ -284,6 +284,7 @@ function pictoChantier(id: number, ch?: Chantier): string {
   if (c.type === "prise") return "drapeau";
   if (c.type === "escouade") return "epees";
   if (c.type === "brasero") return "braseros";
+  if (c.type === "tour") return "tour";
   if (c.batiment === MAISONS.id) return MAISONS.picto;
   if (c.batiment === CITADELLE.id) return CITADELLE.picto;
   // C265 (Thomas, 2026-12-19 15 h 43, rappel de C207) : chantier d'un stockage = le picto du Stockage (pastille de la roue),
@@ -821,7 +822,9 @@ function choixPour(id: number): Choix[] {
   // C379 (Thomas, 2026-12-20 16 h 07) : la recherche qui manque se lance d'un clic, juste avant « Construire »
   const rc = bat && c?.gris ? choixRecherche(LIGNE_BATIMENT[bat.id], niv + 1, c.nom) : null;
   const rb = br?.gris ? choixRecherche("lumiere", 1, tr("Brasero")) : null;
-  return [rc, c, rb, br, choixRenover(id)].filter((x): x is Choix => !!x);
+  const tg = choixTour(id);
+  const rt = tg?.gris ? choixRecherche("lumiere", 2, tr("Tour de guet")) : null;
+  return [rc, c, rb, br, rt, tg, choixRenover(id)].filter((x): x is Choix => !!x);
 }
 
 /** C379 : segment « Rechercher » de la roue : lance la recherche, ou la met en file si une autre tourne. */
@@ -878,6 +881,28 @@ function choixRenover(id: number): Choix | null {
 /** Prix et durée d'un brasero (proposés par le fil ÉVÉNEMENTS, s03 rév. 14 : 10 bois et 5 or). */
 const PRIX_BRASERO = { bois: 10, or: 5 };
 const DUREE_BRASERO = 6;
+
+/** C421 : prix et durée d'une tour de guet (âge III, ligne Défenses niveau 2). */
+const PRIX_TOUR = { or: 12, bois: 12, argile: 6 };
+const DUREE_TOUR = 12;
+
+/**
+ * C421 (Thomas, 2026-12-20 21 h 27 : « je peux pas rechercher et construire la tour de guet… elle devrait être
+ * disponible sur les tuiles comme le brasero ») : sur une case qui a son brasero, la roue propose la Tour de guet.
+ * Elle montre les bandes jusqu'à deux cases de distance, même dans la brume.
+ */
+function choixTour(id: number): Choix | null {
+  if (!jeu.braseros.includes(id) || (jeu.tours ?? []).includes(id) || id === map.citadelle) return null;
+  const acquis = jeu.infini || !arbre || niveauLigne(arbre.acquis, "lumiere") >= 2;
+  if (!acquis && (!dev.actif("arbre") || (arbre?.bloquees?.onglets ?? []).includes("militaire"))) return null;
+  return {
+    picto: "tour", style: "couleur", nom: tr("Tour de guet"), detail: tr("On voit venir l'ennemi à deux cases."),
+    duree: DUREE_TOUR, prix: PRIX_TOUR,
+    bloque: acquis ? undefined : tr("À débloquer dans les recherches"),
+    gris: !acquis,
+    valider: () => jeu.lancer({ tuile: id, type: "tour", debut: horloge.jour, duree: DUREE_TOUR }, PRIX_TOUR),
+  };
+}
 
 /**
  * C271 / s03 rév. 14 (Thomas, 2026-12-19 16 h 10) : la défense d'une case = un brasero, posé à côté de son bâtiment.
@@ -1488,6 +1513,7 @@ function draw(): void {
     // dernière place de chaque escouade hors combat : la mêlée part de là (Thomas, 2026-12-17 : pas de saut au contact)
     for (const e of jeu.escouades) if (!(e.vers === undefined && jeu.bataille.combatSur(e.tuile)) && pos.get(e.id)) derniereA.set(e.id, [pos.get(e.id)!.x, pos.get(e.id)!.y]);
     map.braseros = jeu.braseros;
+    map.tours = jeu.tours ?? [];
     // C338 (Thomas, 2026-12-20 9 h 55) : une escouade au repos qui récolte sa case le montre : halo au sol sous les soldats
     // et « + » de la couleur de la production qui montent un peu partout sur la case
     map.boosts = jeu.escouades.flatMap((e) => {
@@ -1960,6 +1986,8 @@ function caseApparition(): number | null {
   return derniereApparition;
 }
 let derniereApparition: number | null = null;
+/** C416 : bandes déjà vues (la vitesse ne repasse à ×1 qu'à la première apparition de chacune). */
+const bandesVues = new Set<number>();
 
 /** C362 : la lande maudite la plus proche de la citadelle (null s'il n'y en a pas). */
 /**
@@ -2946,6 +2974,7 @@ function insererObjectif(it: { id: string; place: number; base: number }): void 
 
 /** Règle le jeu sur le scénario de la partie (mission ou partie libre) : objectifs, widgets, dévoilement, calendrier. */
 function appliquerMission(): void {
+  bandesVues.clear();
   SC = scenarioDe(jeu.mode ?? "campagne", jeu.mission ?? 1, jeu.graine);
   // variation de la carte pour cette mission (fil CARTE, Thomas 2026-12-19 : pas de pierre ni de fer en missions 1 et 2) ;
   // partie libre tirée par une graine : la carte peinte choisie par le moteur (fil MODE LIBRE)
@@ -3331,7 +3360,10 @@ const derniereE = new Map<number, [number, number]>();
 function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, couche: "sol" | "brume"): void {
   const B = jeu.bataille;
   const jour = horloge.jour;
-  const vu = (id: number) => !map.hidden.has(id);
+  // C421 : une tour de guet montre les bandes jusqu'à deux cases autour d'elle, même dans la brume
+  const guet = new Set<number>();
+  for (const tr0 of jeu.tours ?? []) for (const v of map.voisins(tr0)) { guet.add(v); for (const w of map.voisins(v)) guet.add(w); }
+  const vu = (id: number) => !map.hidden.has(id) || guet.has(id);
   // récolte des escouades au repos : un petit « +1 » et le picto de la ressource qui montent doucement
   if (couche === "brume" && recoltes.length) {
     const now = performance.now() / 1000;
@@ -3496,6 +3528,12 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     dessinerElementsScenario(g, px, t);
     ombresBandes(g, aDessiner, t);
     return;
+  }
+  // C416 (Thomas, 2026-12-20 21 h 25) : dès qu'une bande ennemie devient visible, le jeu repasse à ×1
+  for (const d of aDessiner) {
+    if (d.ombre || bandesVues.has(d.b.id)) continue;
+    bandesVues.add(d.b.id);
+    if (horloge.vitesse !== VITESSES[0]) horloge.vitesse = VITESSES[0];
   }
   for (const an of annonces) if (aDessiner.some((d) => d.b === an.b && !d.ombre)) dessinerAnnonce(g, an.b, an.ch, jour);
   for (const d of aDessiner) {
