@@ -69,7 +69,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 49,
+ "revision": 50,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -567,21 +567,25 @@ export const S01: Scenario = {
   }
  },
  "regions_fermees": [
+  1,
   2,
   6,
   7,
   10,
+  12,
   14,
   20,
   21,
   24,
+  25,
   29,
   30,
   35,
-  38,
   39,
+  44,
   46
  ],
  "regions_fermees_note": "Verrouillage des tuiles revu par Thomas, atelier, Actualiser du 2026-12-19 16 h 28.",
- "objectif_final_action": "exploration"
+ "objectif_final_action": "exploration",
+ "note_regions_atelier": "Atelier, bouton Actualiser de Thomas, 2026-12-20 9 h 43."
 };

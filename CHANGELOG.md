@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.247 — 20 décembre 2026
+- Régions des missions 1 à 3 reprises de l'atelier (bouton Actualiser de Thomas) : mission 1 rév. 50, mission 2 rév. 54, mission 3 rév. 25. En mission 1, 8 régions restent atteignables par la terre (6 à posséder).
+
 ## 0.0.246 — 20 décembre 2026
 - Calendrier : le chevron qui marque l'échéance d'un objectif pointe maintenant vers le haut (C337).
 

@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 53,
+ "revision": 54,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -670,6 +670,7 @@ export const S02: Scenario = {
   "fin_m2"
  ],
  "regions_visibles": [
+  14,
   27,
   38,
   39,
@@ -724,7 +725,6 @@ export const S02: Scenario = {
   10,
   16,
   17,
-  20,
   28,
   31,
   33,
@@ -744,5 +744,6 @@ export const S02: Scenario = {
   "refus": "Le terrain est trop vaste pour vos hommes : envoyez l'éclaireur depuis la citadelle.",
   "note": "Les argilières ne se découvrent qu'avec l'éclaireur : explorer ces cases à la main est refusé avec ce message. L'éclaireur envoyé pour l'argile les révèle (la plus proche, 25). Thomas, 2026-12-19 16 h 17."
  },
- "objectif_final_action": "construction"
+ "objectif_final_action": "construction",
+ "note_regions_atelier": "Atelier, bouton Actualiser de Thomas, 2026-12-20 9 h 43."
 };

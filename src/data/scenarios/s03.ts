@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 24,
+ "revision": 25,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -278,6 +278,7 @@ export const S03: Scenario = {
  "regions_visibles": [
   5,
   33,
+  40,
   45
  ],
  "regions_visibles_note": "Thomas, atelier 2026-12-19 10 h 02.",
@@ -558,5 +559,6 @@ export const S03: Scenario = {
   "pause_evenement": true,
   "note": "Thomas, 2026-12-19 19 h 47 : « Douce, dès la mission 3 ». Délai selon la difficulté de l'objectif en cours ; ensuite +1 Peur tous les 10 jours, tous les 5 jours après le double du délai. Pas d'impatience sur l'objectif final."
  },
+ "note_regions_atelier": "Atelier, bouton Actualiser de Thomas, 2026-12-20 9 h 43.",
  "carte_variation": "avalune_3"
 } as unknown as Scenario;
