@@ -648,5 +648,7 @@
  "Thomas, 2026-12-20 10 h 16 : réduire l'attente entre le 3e événement (conseil) et le 4e (dot), sinon le joueur ne sait pas s'il doit attendre.",
  "argilière explorée la plus proche de la citadelle",
  "Thomas, 2026-12-20 10 h 25 : flèche d'objectif sur l'argile pendant la Briqueterie.",
- "Nombre de Carrières sur la carte. Thomas, 2026-12-20 10 h 21 : flèche et chevron d'objectif sur la montagne 32 (pierre) pendant cet objectif. L'ancienne note (montagne 23) était fausse : la 23 est une forêt sur Avalune IV."
+ "Nombre de Carrières sur la carte. Thomas, 2026-12-20 10 h 21 : flèche et chevron d'objectif sur la montagne 32 (pierre) pendant cet objectif. L'ancienne note (montagne 23) était fausse : la 23 est une forêt sur Avalune IV.",
+ "Âge III = 40 or + 10 briques. Il faut une Briqueterie sur l'argilière 0. cases_age garde 4 (au lieu de 6 par défaut) : chiffres bas exprès en M4.",
+ "Acquis une fois atteint. Il faut une Carrière (montagne 21). 10 = prix de l'Âge IV (0.0.257), tient dans la réserve de base."
 ]

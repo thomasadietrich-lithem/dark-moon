@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.258 — 20 décembre 2026
+- Mission 5 rév. 12 : « Réunir 10 pierres pour l'Âge IV ». Mission 4 rév. 28 (notes).
+
 ## 0.0.257 — 20 décembre 2026
 - Mission 4, objectif 5 : une jauge en trois tiers (un par faction), sans lignes écrites (C354).
 - Prix des âges : II = 15 or + 15 bois, III = 40 or + 10 briques, IV = 70 or + 10 pierre, V = 110 or + 5 fer (C355).

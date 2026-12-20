@@ -1201,4 +1201,5 @@ export const EN: Record<string, string> = {
   "Les trois voix se taisent quand vous passez. Sous le plancher de la tour, vos maçons ont trouvé la dernière page d'Aymeric : une date, et dessous, une lune noircie à l'encre.": "The three voices fall silent as you pass. Beneath the tower's floor, your masons found Aymeric's last page: a date, and beneath it, a moon blackened with ink.",
   "Rénover": "Restore",
   "Rénovation": "Renovation",
+  "Réunir 10 pierres pour l'Âge IV": "Gather 10 stone for Age IV",
 };

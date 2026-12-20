@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 27,
+ "revision": 28,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -15,7 +15,7 @@ export const S04: Scenario = {
   "bois": 30,
   "nourriture": 20,
   "argile": 0,
-  "note": "Âge II, citadelle II. Âge III = 50 or + 20 briques (0.0.231) : les briques se produisent (Briqueterie sur l'argilière 0, voisine du départ), la taxe d'urgence apporte l'or. Thomas, 2026-12-19 16 h 00 : mission 4, départ au nord-est.",
+  "note": "Âge II, citadelle II. Prix des âges de Thomas (2026-12-20 10 h 32, démo 0.0.257) : II 15 or + 15 bois ; III 40 or + 10 briques ; IV 70 or + 10 pierre ; V 110 or + 5 fer. Cases par défaut 4/6/8/10. Les briques se produisent (Briqueterie sur l'argilière 0, voisine du départ), la taxe d'urgence apporte l'or.",
   "note_nourriture": "Thomas, 2026-12-20 9 h 26 : « commencer le scénario 4 avec moins de nourriture » (30 → 20).",
   "note_briques": "Thomas, 2026-12-20 9 h 28 : les briques partent de 0 et se produisent, dans tous les scénarios."
  },
@@ -122,7 +122,7 @@ export const S04: Scenario = {
    "mesure": {
     "type": "age",
     "but": 3,
-    "note": "Comme age2, au niveau 3 : 50 or et 30 briques. Il faut une Briqueterie sur l'argilière 0 et une Réserve de briques."
+    "note": "Âge III = 40 or + 10 briques. Il faut une Briqueterie sur l'argilière 0. cases_age garde 4 (au lieu de 6 par défaut) : chiffres bas exprès en M4."
    },
    "note": "Débloque la pierre.",
    "action_attendue": "construction"
