@@ -176,7 +176,8 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
     g.setLineDash([]);
     g.translate(ex, ly);
     g.scale(scale * 0.62, scale * 0.62);
-    g.rotate(Math.PI / 2);
+    // C337 (Thomas, 2026-12-20 9 h 37) : le chevron pointe vers le haut, vers le mois de l'échéance
+    g.rotate(-Math.PI / 2);
     g.translate(-6, 0);
     g.fillStyle = "rgba(14,12,24,.9)";
     g.strokeStyle = "#ffd678";

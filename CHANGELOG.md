@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.246 — 20 décembre 2026
+- Calendrier : le chevron qui marque l'échéance d'un objectif pointe maintenant vers le haut (C337).
+
 ## 0.0.245 — 20 décembre 2026
 - Caisses de ressources à l'exploration (C335, fiche rythme validée par Thomas) : 35 % de chances à la fin d'une exploration, jamais sur un lac ni sur les landes. Elles contiennent la ressource de la case si l'âge l'a débloquée (nourriture ou bois 8-12, briques 5-8, pierre 3-5, fer 2-3, +25 % par âge passé), sinon ou une fois sur quatre une bourse de 5 à 10 or. 3 caisses au plus ; une caisse reste 3 mois et clignote le dernier. Elles remplacent les trouvailles instantanées. La première exploration pose toujours une caisse (C324). Champ de scénario « caisses » pour les couper ou limiter leurs ressources.
 
