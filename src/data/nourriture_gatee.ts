@@ -1,0 +1,33 @@
+/**
+ * La nourriture qui se gâte (C1) et l'événement « Le grain des réserves » (C2) : fil « Concevoir la santé et les
+ * maladies », Thomas, 2026-12-20 : « Pour l'instant, on implémente C1 et C2. On mettra la santé dans la campagne 2. »
+ * Fiche : claude/sante/BRIEF_SANTE.md. La maladie (C3), les remèdes (C4) et l'Herboristerie (C5) viendront plus tard.
+ * Chiffres de départ, à régler.
+ */
+import type { Evenement } from "./scenarios/s01";
+
+/** La nourriture se gâte à partir de la mission 3 (mission 1 : été tout du long, apprentissage) ; partie libre : toujours. */
+export const GATEE_DES_MISSION = 3;
+/** Au-delà de cette part de la place de la réserve, la nourriture commence à se gâter. */
+export const GATEE_SEUIL = 0.8;
+/** Part de ce qui dépasse le seuil qui se gâte chaque mois (arrondi vers le haut). */
+export const GATEE_PART = 0.2;
+/** Un mois avec au moins un jour de forte pluie : cette part de toute la réserve se gâte en plus (arrondi vers le haut). */
+export const GATEE_PLUIE = 0.05;
+/** Nourriture gâtée depuis le début de la partie à partir de laquelle l'événement « Le grain des réserves » se lève (une fois par partie). */
+export const GATEE_EVENEMENT = 6;
+
+/** C2 : brûler (perte sûre), trier (or), ou faire manger quand même (gratuit, le plus pénalisant). */
+export const EV_GATEE: Evenement = {
+  id: "grain_gate",
+  t: "Le grain des réserves",
+  th: "eco",
+  ty: "F",
+  tx: "Le meunier ouvre un sac de la réserve : la farine est verte sur deux doigts. Huit autres sacs ont la même odeur.",
+  o: [
+    ["Brûler les huit sacs", { nou: 8 }, {}],
+    ["Trier sac par sac", { or: 4, nou: 3 }, {}],
+    ["Faire manger le grain quand même", {}, { p: 2, c: 1 }],
+  ],
+  usure: 1,
+};

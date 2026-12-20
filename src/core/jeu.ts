@@ -4,6 +4,7 @@
  * Le temps est celui de l'horloge (jours de jeu) : un chantier se termine quand le jour atteint sa fin.
  */
 import { etatMeteoNeuf, type EtatMeteo } from "./meteo";
+import { GATEE_SEUIL, GATEE_PART, GATEE_PLUIE } from "../data/nourriture_gatee";
 import { Bataille } from "./combat";
 import { Rng } from "./rng";
 import { CITADELLE_PAR_AGE, BATIMENT_RESSOURCE, ARRIVEES_PAR_MOIS, POPULATION_DEPART, LOGEMENT_BASE, LOGEMENT_PAR_MAISON, DEPART_CAMPAGNE, DEPART_LIBRE, TRIBUT_BATIMENT, TRIBUT_CASE, CAISSES, CASES_DE, IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
@@ -17,7 +18,7 @@ export const PEUR_PALIER_TERRES = 4;
 /** Thomas, 2026-12-20 16 h 07 : chaque brasero allumé fait reculer la Peur, une seule fois par brasero. */
 export const PEUR_BRASERO = 3;
 
-export interface Bilan { morts: number; peur: number; /** C363 : nouveaux venus du mois, et Maisons pleines. */ arrivees?: number; plein?: boolean; /** Morts de froid parmi les sans-logis (C226). */ froid?: number }
+export interface Bilan { morts: number; peur: number; /** C1 : nourriture gâtée dans le mois. */ gatee?: number; /** C363 : nouveaux venus du mois, et Maisons pleines. */ arrivees?: number; plein?: boolean; /** Morts de froid parmi les sans-logis (C226). */ froid?: number }
 
 export type Faction = "aristocrates" | "miliciens" | "clerge";
 export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
@@ -377,6 +378,25 @@ export class Jeu {
     return { or: (u.or ?? 0) * n, nourriture: (u.nourriture ?? 0) * n };
   }
 
+  /** C1 : la nourriture se gâte-t-elle dans cette partie (mission 3 et plus, partie libre) ? Réglé au chargement. */
+  gateeActive = false;
+  /** C1 : au moins un jour de forte pluie ce mois-ci (la météo le note jour par jour). */
+  pluieForteMois = false;
+  /** C1 : nourriture gâtée le mois dernier (l'événement « Le grain des réserves » le lit). */
+  gateeMois = 0;
+  /** C1 : nourriture gâtée depuis le début de la partie. */
+  gateeTotal = 0;
+
+  /** C1 : nourriture qui se gâte ce mois-ci, selon le remplissage de la réserve et la pluie. */
+  nourritureGatee(): number {
+    if (!this.gateeActive) return 0;
+    const n = this.stocks.nourriture;
+    const seuil = GATEE_SEUIL * this.capacite("nourriture");
+    let g = n > seuil ? Math.ceil(GATEE_PART * (n - seuil)) : 0;
+    if (this.pluieForteMois && n > 0) g += Math.ceil(GATEE_PLUIE * n);
+    return Math.min(n, g);
+  }
+
   /** Famine : le mois prochain, la nourriture ne suffira pas (stock + production < consommation). */
   famine(): boolean {
     return this.stocks.nourriture + this.production().nourriture < this.consommation().nourriture;
@@ -394,6 +414,17 @@ export class Jeu {
       this.stocks[k] = Math.min(this.capacite(k), dispo - conso[k] + manque);
       mois[k] = { stock: this.stocks[k], prod: prod[k], conso: conso[k], manque };
     }
+    // C1 (fil santé, Thomas 2026-12-20) : une réserve trop pleine, ou une forte pluie, gâte une part de la nourriture
+    const gatee = this.nourritureGatee();
+    if (gatee > 0) {
+      this.stocks.nourriture -= gatee;
+      mois.nourriture.stock = this.stocks.nourriture;
+      bilan.gatee = gatee;
+      this.noter("Nourriture gâtée", { nourriture: gatee });
+    }
+    this.gateeMois = gatee;
+    this.gateeTotal += gatee;
+    this.pluieForteMois = false;
     // C147 (Thomas, 2026-12-18) : ce qui est mangé, brûlé ou payé chaque mois est une dépense (animation douce), pas une perte
     Jeu.quandDepense?.(Object.fromEntries(STOCKS.filter((k) => k !== "population").map((k) => [k, Math.max(0, conso[k] - mois[k].manque)])) as Prix);
     for (const k of STOCKS) {

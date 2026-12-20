@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 15,
+ "revision": 16,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -11,17 +11,20 @@ export const S05: Scenario = {
  "fin_texte": "L'aube se lève sur une citadelle debout, et la lune revient, pâle. Le lendemain, un cavalier vous porte une lettre du duc, scellée de la main de messire Aymeric.",
  "tuile": "La date d'Aymeric approche : la nuit où la lune ne se lèvera pas. Il vous faudra du fer pour la tenir.",
  "depart": {
-  "or": 80,
-  "bois": 40,
-  "nourriture": 40,
+  "or": 60,
+  "bois": 25,
+  "nourriture": 30,
   "argile": 0,
   "pierre": 0,
   "note": "Âge III, citadelle III (fin de la mission 4). Pierre 0 au départ (Thomas, 9 h 30). Prix des âges de Thomas (2026-12-20 10 h 32, démo 0.0.257) : II 15 or + 15 bois ; III 40 or + 10 briques ; IV 70 or + 10 pierre ; V 110 or + 5 fer. Cases par défaut 4/6/8/10.",
-  "note_briques": "Thomas, 2026-12-20 9 h 28 et 9 h 30 : briques, pierre et fer partent de 0 et se produisent ; les prix baissent un peu."
+  "note_briques": "Thomas, 2026-12-20 9 h 28 et 9 h 30 : briques, pierre et fer partent de 0 et se produisent ; les prix baissent un peu.",
+  "note_depart": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger. Or 80→60, bois 40→25, nourriture 40→30."
  },
  "base_depart": {
   "citadelle": 3,
-  "maisons": 2
+  "maisons": 2,
+  "depot_nourriture": 2,
+  "note_stock": "Réserve de nourriture II dès le départ (Thomas, 2026-12-20 19 h 57 : base de niv…)."
  },
  "influence_depart": {
   "a": 35,
@@ -247,6 +250,20 @@ export const S05: Scenario = {
      0
     ]
    }
+  },
+  {
+   "id": "refugies_cote",
+   "objectif": "peur30",
+   "moment": "debut",
+   "delai_jours": 20,
+   "note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger."
+  },
+  {
+   "id": "refugies_lac",
+   "objectif": "age4",
+   "moment": "debut",
+   "delai_jours": 15,
+   "note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger."
   }
  ],
  "evenements": [
@@ -525,6 +542,102 @@ export const S05: Scenario = {
    ],
    "gravure": "peu_sanslogis",
    "note": "Suite inattendue du choix 0 de la page. Trois habitants perdus = une étoile en moins (règle des villageois morts) : à vérifier avec le fil DÉMO si un départ compte comme une mort."
+  },
+  {
+   "id": "refugies_cote",
+   "t": "Les gens de la côte",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    5,
+    5
+   ],
+   "tx": "Quatre familles de pêcheurs frappent à la porte. Elles ne dorment plus chez elles depuis qu'on a vu des lueurs sur la grève.",
+   "o": [
+    [
+     "Les accueillir dans la citadelle",
+     {},
+     {
+      "p": -1
+     },
+     {
+      "gain": {
+       "population": 4
+      }
+     }
+    ],
+    [
+     "Les loger chez dame Ysolde",
+     {
+      "or": 5
+     },
+     {
+      "a": 1
+     },
+     {
+      "gain": {
+       "population": 4
+      }
+     }
+    ],
+    [
+     "Les renvoyer chez elles",
+     {},
+     {
+      "p": 2
+     }
+    ]
+   ],
+   "gravure": "peu_sanslogis",
+   "note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger. Sans Maisons, les nouveaux venus sont sans-abri : cela pousse à loger."
+  },
+  {
+   "id": "refugies_lac",
+   "t": "Les pêcheurs du lac",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    5,
+    5
+   ],
+   "tx": "Les pêcheurs du lac ont abandonné leurs barques. Ils demandent un toit, et offrent leurs bras pour la carrière.",
+   "o": [
+    [
+     "Leur donner un toit",
+     {
+      "bois": 5
+     },
+     {
+      "p": -1
+     },
+     {
+      "gain": {
+       "population": 5
+      }
+     }
+    ],
+    [
+     "Les mettre au travail sans toit",
+     {},
+     {
+      "m": 1
+     },
+     {
+      "gain": {
+       "population": 5
+      }
+     }
+    ],
+    [
+     "Fermer les portes",
+     {},
+     {
+      "p": 3
+     }
+    ]
+   ],
+   "gravure": "peu_sanslogis",
+   "note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger."
   }
  ],
  "attaques": [
@@ -924,5 +1037,24 @@ export const S05: Scenario = {
   "note": "Thomas, 2026-12-19 19 h 47 : « Douce, dès la mission 3 ». Délai selon la difficulté de l'objectif en cours ; ensuite +1 Peur tous les 10 jours, tous les 5 jours après le double du délai. Pas d'impatience sur l'objectif final."
  },
  "technologies_acquises_note": "Brasero acquis dès le départ (déjà cherché en mission 3), demandé au fil DÉMO le 2026-12-20.",
+ "cases_depart": [
+  {
+   "region": 14,
+   "ressource": "bois",
+   "batiment": "scierie"
+  },
+  {
+   "region": 44,
+   "ressource": "elevage",
+   "batiment": "elevage"
+  },
+  {
+   "region": 2,
+   "ressource": "argile",
+   "batiment": "briqueterie",
+   "note": "Région 2 à repeindre en argilière dans Avalune V (demandé au fil CARTE)."
+  }
+ ],
+ "cases_depart_note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger.",
  "carte_variation": "avalune_5"
 } as unknown as Scenario;

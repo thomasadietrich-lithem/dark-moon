@@ -698,5 +698,10 @@
  "<div class=\"pz panel\"><h2 class=\"titreor\">{0}</h2><div class=\"date\">{1}</div>\n{2}\n{3}\n{4}\n{5}{6}</div>",
  "<button class=\"bugp\" data-a=\"bug\">{0}{1}</button>",
  ".rad .it[data-picto=\"{res}\"]",
+ "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger. Or 80→60, bois 40→25, nourriture 40→30.",
+ "Réserve de nourriture II dès le départ (Thomas, 2026-12-20 19 h 57 : base de niv…).",
+ "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger.",
+ "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger. Sans Maisons, les nouveaux venus sont sans-abri : cela pousse à loger.",
+ "Région 2 à repeindre en argilière dans Avalune V (demandé au fil CARTE).",
  "<text y=\"5.3\">{0}</text>"
 ]

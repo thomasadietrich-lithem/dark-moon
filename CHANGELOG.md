@@ -1,8 +1,15 @@
 # Journal des versions
 
-## 0.0.284 (2026-12-20)
+## 0.0.286 (2026-12-20)
 - Campagne : chiffres centrés dans leurs ronds (police embarquée à chiffres alignés). Pictos de chaque carte revus d'après les variations et les cases ouvertes près du départ : M1 Forêts, Céréales, Lacs ; M2 Argile, Céréales, Forêts ; M3 Céréales, Élevage, Argile ; M4 Pierre, Argile, Forêts ; M5 Fer, Forêts, Pierre (demande de Thomas).
 - Carte de la mission 5 : nouvelle variation Avalune V (carte complète) où la friche 2, voisine de la citadelle 12, devient une argilière (demande de Thomas).
+
+## 0.0.285 (2026-12-20)
+- La nourriture se gâte, à partir de la mission 3 et en partie libre : chaque mois, une part de ce qui dépasse 80 % de la réserve, plus une part de toute la réserve après une forte pluie. Visible dans les dépenses (« Nourriture gâtée ») (C1, fil santé).
+- Nouvel événement « Le grain des réserves », une fois par partie, quand 6 nourriture se sont gâtées : brûler les sacs, les trier, ou faire manger le grain quand même (gratuit, Peur et Clergé montent) (C2).
+
+## 0.0.284 — 20 décembre 2026
+- Mission 5 (rév. 16) : base plus large dès le départ (scierie, élevage, briqueterie), Réserve de nourriture II, départ réduit (60 or, 25 bois, 30 nourriture), et deux arrivées de réfugiés qui poussent à loger.
 
 ## 0.0.283 — 20 décembre 2026
 - Mission 5 : la Réserve de nourriture ne gigote plus à tort. Dans la roue, la réserve et la ressource de l'Éclaireur qui brillent suivent l'objectif (pierre pour « Réunir 10 pierres », fer pour la mine) (C407).
