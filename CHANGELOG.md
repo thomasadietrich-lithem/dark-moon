@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.251 — 20 décembre 2026
+- Une escouade ne fait produire sa case (et n'en montre les « + ») que si un bâtiment de production y est construit (C343).
+
 ## 0.0.250 — 20 décembre 2026
 - Une escouade qui récolte sa case le montre : halo doré au sol sous les soldats, et « + » de la couleur de la production qui montent un peu partout sur la case (jaune blé, bleu poisson, marron bois, orange-rose brique, gris pierre, orange fer) (C338, choix C de Thomas).
 - Corrigé : la recherche en cours et la file d'attente passaient d'une partie à l'autre ; elles sont remises à zéro à chaque nouvelle partie (C342).

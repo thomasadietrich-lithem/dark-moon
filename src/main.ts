@@ -1331,7 +1331,7 @@ function draw(): void {
       const r = map.fiches[e.tuile]?.ressource;
       const stock = r ? (Object.keys(CASES_DE) as Stock[]).find((k) => CASES_DE[k].cases.includes(r)) : undefined;
       const p = pos.get(e.id);
-      if (!r || !stock || AGE_STOCK[stock] > jeu.age || !p) return [];
+      if (!r || !stock || AGE_STOCK[stock] > jeu.age || !p || !((jeu.batiments.get(e.tuile)?.niveau ?? 0) > 0)) return [];
       return [{ tuile: e.tuile, x: p.x, y: p.y, ressource: r }];
     });
     map.troupes = jeu.escouades
@@ -2015,7 +2015,8 @@ function combats(): void {
     }
     const r = map.fiches[e.tuile]?.ressource;
     const stock = r ? (Object.keys(CASES_DE) as Stock[]).find((k) => CASES_DE[k].cases.includes(r)) : undefined;
-    if (!stock || AGE_STOCK[stock] > jeu.age) continue;
+    // C343 (Thomas, 2026-12-20 10 h 01) : l'escouade ne fait produire sa case que si un bâtiment de production y est construit
+    if (!stock || AGE_STOCK[stock] > jeu.age || !((jeu.batiments.get(e.tuile)?.niveau ?? 0) > 0)) continue;
     e.recolte = (e.recolte ?? 0) + RECOLTE_JOUR * dj;
     if (e.recolte >= 1) {
       const n = Math.floor(e.recolte);
