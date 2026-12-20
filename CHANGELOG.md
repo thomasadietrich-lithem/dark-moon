@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.285 (2026-12-20)
+- La nourriture se gâte, à partir de la mission 3 et en partie libre : chaque mois, une part de ce qui dépasse 80 % de la réserve, plus une part de toute la réserve après une forte pluie. Visible dans les dépenses (« Nourriture gâtée ») (C1, fil santé).
+- Nouvel événement « Le grain des réserves », une fois par partie, quand 6 nourriture se sont gâtées : brûler les sacs, les trier, ou faire manger le grain quand même (gratuit, Peur et Clergé montent) (C2).
+
 ## 0.0.284 — 20 décembre 2026
 - Mission 5 (rév. 16) : base plus large dès le départ (scierie, élevage, briqueterie), Réserve de nourriture II, départ réduit (60 or, 25 bois, 30 nourriture), et deux arrivées de réfugiés qui poussent à loger.
 

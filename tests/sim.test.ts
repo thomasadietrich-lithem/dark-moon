@@ -497,3 +497,26 @@ test("mode libre : src/data/terrains.json suit les cartes peintes (sinon : pytho
     assert.deepEqual(t.cases.map((c) => [c.b, c.r]), r.map((c) => [c.biome, c.ressource]), `${t.cle} : relancer scripts/terrains.py`);
   }
 });
+
+test("C1 : la nourriture se gâte quand la réserve est pleine, ou après une forte pluie, et seulement si c'est activé", async () => {
+  const { Jeu } = await import("../src/core/jeu");
+  const { GATEE_SEUIL } = await import("../src/data/nourriture_gatee");
+  const j = new Jeu();
+  const cap = j.capacite("nourriture");
+  j.stocks.nourriture = cap;
+  assert.equal(j.nourritureGatee(), 0, "missions 1 et 2 : rien ne se gâte");
+  j.gateeActive = true;
+  assert.ok(j.nourritureGatee() > 0, "réserve pleine : une part se gâte");
+  j.stocks.nourriture = Math.floor(GATEE_SEUIL * cap) - 1;
+  assert.equal(j.nourritureGatee(), 0, "sous le seuil, sans pluie : rien");
+  j.pluieForteMois = true;
+  assert.ok(j.nourritureGatee() > 0, "forte pluie : une part se gâte même sous le seuil");
+  // un mois entier : la part gâtée sort de la réserve, est notée, et la pluie du mois est oubliée
+  j.pluieForteMois = false;
+  j.stocks.nourriture = 9999;
+  j.avance(1);
+  j.avance(31);
+  assert.ok(j.gateeMois > 0 && j.gateeTotal === j.gateeMois);
+  assert.ok(j.stocks.nourriture <= cap);
+  assert.equal(j.bilans.at(-1)?.gatee, j.gateeMois);
+});

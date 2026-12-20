@@ -17,6 +17,7 @@ import { fixerAgeCitadelle, picto } from "./render/pictos";
 import { rafraichirPrix } from "./ui/prixvivants";
 import type { Statut } from "./data/carte";
 import { CHANCE_NIVEAU, EV_INFLUENCE, niveauInfluence } from "./data/scenarios/influence";
+import { EV_GATEE, GATEE_DES_MISSION, GATEE_EVENEMENT } from "./data/nourriture_gatee";
 import { newGame, type Game } from "./core/game";
 import { setLang } from "./i18n/i18n";
 import { AnimatedMap } from "./render/carte";
@@ -1293,6 +1294,8 @@ function draw(): void {
     // ni à moins de 3 jours d'une pleine lune
     for (let d = Math.floor(dernierJour) + 1; d <= Math.floor(horloge.jour) && d - dernierJour < 400; d++) {
       jourMeteo(jeu.meteo, d, !REGLAGES.eteFige && ecartPleineLune(d) > ECART_LUNE);
+      // C1 : un jour de forte pluie dans le mois gâte une part de la nourriture à la fin du mois
+      if (meteoDu(jeu.meteo, d) === "forte") jeu.pluieForteMois = true;
     }
     {
       const ty = REGLAGES.eteFige ? "clair" : meteoDu(jeu.meteo, horloge.jour);
@@ -2330,7 +2333,7 @@ function caseElement(el: ElementCarte): number | null {
 const evtOuverts = new Set<string>();
 /** Lance un événement du scénario : pause, fenêtre, puis coûts, effets et suite de l'option choisie. */
 function lancerEvenement(id: string, sur: string, alerte?: { debut: number; duree: number }, force = false): void {
-  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id);
+  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined);
   if (!e || jeu.evenementsFaits.includes(id) || !evenement) return;
   // la fenêtre d'événement passe devant tout : on referme les panneaux ouverts (économie, arbre, cercle, influence)
   // pour qu'elle ne s'ouvre pas par-dessus (Thomas, 2026-12-17 20 h 11 : « ouverte par-dessus un menu économique »)
@@ -2502,12 +2505,12 @@ function alerterEvenement(id: string, sur: string): void {
   if (jeu.evenementsFaits.includes(id) || jeu.alerteEvt) return;
   jeu.alerteEvt = { id, sur, debut: horloge.jour, duree: ALERTE_DUREE };
   son.jouer("alerte");
-  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id);
+  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined);
   journal.ajouter("alerte", e ? tr(e.t) : tr("Événement"), tr("Touchez le losange rouge au-dessus de la citadelle."));
 }
 /** C222 (Thomas, 2026-12-19 11 h 23) : l'événement est touché, la notification qui disait de le toucher s'en va. */
 function retirerNotifAlerte(id: string): void {
-  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id);
+  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined);
   journal.retirer(e ? tr(e.t) : tr("Événement"), tr("Touchez le losange rouge au-dessus de la citadelle."));
 }
 function ouvrirAlerte(): void {
@@ -2728,6 +2731,8 @@ function scenario(): void {
   for (const s of jeu.suites) {
     if (jour >= s.jour && !jeu.evenementsFaits.includes(s.id)) return alerterEvenement(s.id, `${tr("Suite")} · ${dateTexte(jour)}`);
   }
+  // C2 (fil santé) : assez de nourriture gâtée, « Le grain des réserves » se lève, une fois par partie
+  if (jeu.gateeActive && !jeu.alerteEvt && jeu.gateeTotal >= GATEE_EVENEMENT && !jeu.evenementsFaits.includes(EV_GATEE.id)) return alerterEvenement(EV_GATEE.id, `${tr("Événement")} · ${dateTexte(jour)}`);
   // événements d'influence : une fois par mois, chaque faction critique peut en déclencher un (fil événements)
   const moisJ = Math.floor(jour / 30);
   if (moisInfluence < 0) moisInfluence = moisJ;
@@ -2898,6 +2903,8 @@ function appliquerMission(): void {
   jeu.objFin ??= {};
   dev.charger(SC.devoilement, jeu.mode === "libre", jeu.allumes);
   REGLAGES.eteFige = SC.saisons?.mode === "ete_fige";
+  // C1 (fil santé, Thomas 2026-12-20) : la nourriture se gâte à partir de la mission 3, et toujours en partie libre
+  jeu.gateeActive = jeu.mode === "libre" || (jeu.mission ?? 1) >= GATEE_DES_MISSION;
   if (arbre) arbre.bloquees = jeu.mode === "libre" ? {} : blocagesScenario();
   reglerLunes();  // la citadelle suit la base du scénario en cours (carte de l'atelier ×0,8), sinon celle de la mission 1
   const b = (SC.carte ?? []).find((e) => e.el === "base") ?? S01.carte.find((e) => e.el === "base");
@@ -3774,7 +3781,7 @@ requestAnimationFrame(draw);
   escouadeChoisie: () => escouadeChoisie,
   /** Ouvre une fiche pour vérifier sa mise en page (tests). */
   fiche: (id: string) => {
-    const e = [...SC.evenements, ...(SC.lunes_sang ?? []), ...EV_INFLUENCE].find((x) => x.id === id);
+    const e = [...SC.evenements, ...(SC.lunes_sang ?? []), ...EV_INFLUENCE, EV_GATEE].find((x) => x.id === id);
     if (e) evenement?.ouvrir(e, e.ty === "L" ? `${tr("Lune de sang")}` : "", () => undefined);
   },
   astuces: () => astuces,
