@@ -828,8 +828,18 @@ function choixPour(id: number): Choix[] {
 const RECHERCHE_ROUE = true;
 function choixRecherche(ligne: string | undefined, n: number, quoi: string): Choix | null {
   if (!RECHERCHE_ROUE && !(window as unknown as { essaiRoue?: boolean }).essaiRoue) return null;
-  const t = ligne ? TECHNOS.find((x) => x.ligne === ligne && x.niveau === n) : undefined;
-  if (!t || !arbre || !dev.actif("arbre")) return null;
+  const t0 = ligne ? TECHNOS.find((x) => x.ligne === ligne && x.niveau === n) : undefined;
+  if (!t0 || !arbre || !dev.actif("arbre")) return null;
+  let t = t0;
+  // C411 (Thomas, 2026-12-20 21 h 14) : si la recherche attend une recherche d'avant (Carrière → Argilière I),
+  // la roue propose celle qui manque, pour que la pierre et le fer aient aussi leur côté Recherche
+  for (let k = 0; k < 6 && !arbre.prevue(t) && !arbre.disponible(t); k++) {
+    const manque: string | undefined = t.requis.find((r: string) => !arbre!.acquis.has(r));
+    const avant = manque ? TECHNOS.find((x) => x.id === manque) : undefined;
+    if (!avant || avant.id.startsWith("age")) break;
+    t = avant;
+    quoi = tr(t.nom);
+  }
   const prevue = arbre.prevue(t);
   if (!prevue && !arbre.disponible(t)) return null;
   const file = !!arbre.enCours;
@@ -2121,6 +2131,15 @@ function combats(): void {
     jeu.escouades = jeu.escouades.filter((e) => !morts.includes(e.id));
     // C364 (Thomas, 2026-12-20 10 h 48) : une escouade tombée fait monter la Peur, et une notification le dit
     jeu.effrayer(5 * morts.length, "Escouade perdue");
+    // C408 (Thomas, 2026-12-20 21 h 11) : les hommes d'une escouade tombée comptent parmi les villageois morts
+    // (fantôme et stèle sur la citadelle) ; la place se libère, on peut recruter de nouveau (compteur n/max)
+    const tombes = morts.length * (PRIX_ESCOUADE.population ?? 0);
+    if (tombes > 0) {
+      jeu.mortsAlerte += tombes;
+      jeu.mortsMission += tombes;
+      ressources?.morts(tombes);
+      son.jouer("mort_villageois");
+    }
     journal.ajouter("alerte", tr("Escouade perdue"), (morts.length > 1 ? tr("{n} escouades sont tombées. La Peur monte.") : tr("Une escouade est tombée. La Peur monte.")).replace("{n}", String(morts.length)));
     if (escouadeChoisie !== null && morts.includes(escouadeChoisie)) escouadeChoisie = null;
   }
@@ -3537,6 +3556,9 @@ function poserCasesDepart(): void {
     map.setStatut(c.region, "possede");
     jeu.batiments.set(c.region, { id: c.batiment, niveau: 1, produit: (BATIMENT_RESSOURCE[c.ressource]?.produit ?? null) as Stock | null });
     map.batiments.set(c.region, { picto: c.ressource, niveau: 1 });
+    // C411 : un bâtiment posé au départ vient avec sa recherche de niveau I (sinon la suite de la ligne reste fermée)
+    const ligne = LIGNE_BATIMENT[c.batiment];
+    if (ligne) arbre?.acquis.add(`${ligne}1`);
   }
   for (const r of (SC as { recherches_depart?: string[] }).recherches_depart ?? []) arbre?.acquis.add(r);
 }

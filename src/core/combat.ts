@@ -235,14 +235,8 @@ export class Bataille {
       // C394 (Thomas, 2026-12-20 18 h 34) : en arrivant sur une case du joueur, la bande décide une fois : l'annexer ou passer.
       // Une bande qui va ailleurs (citadelle, case visée) continue sa route ; une bande sans destination l'attaque ;
       // une bande qui rôde l'attaque 3 fois sur 5. Une fois l'annexion commencée, elle reste jusqu'à prendre la case (C340).
-      if (carte.possede(b.tuile) && !b.corrompt && b.passe !== b.tuile) {
-        const ailleurs = (b.but === "citadelle" && b.tuile !== carte.citadelle) || (b.but === "cible" && b.cible !== undefined && b.tuile !== b.cible);
-        const rode = b.but === "errance" || (!!CORRUPTION[b.famille] && !b.butFixe);
-        if (ailleurs || (rode && rng.next() >= 0.6)) {
-          b.passe = b.tuile;
-          b.repos = jour;
-        }
-      }
+      // C409 (Thomas, 2026-12-20 21 h 11, remplace C394) : une bande attaque la PREMIÈRE case du joueur qu'elle
+      // rencontre ; elle ne se promène jamais sur ses terres et ne passe plus son chemin.
       if (((carte.possede(b.tuile) && b.passe !== b.tuile) || (b.corrompt && !b.butFixe && CORRUPTION[b.famille])) && (this.corruption[b.tuile] ?? 0) < 100) {
         b.corrompt = true;
         continue;

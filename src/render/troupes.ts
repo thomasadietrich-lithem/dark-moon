@@ -369,8 +369,9 @@ export function chiffre(g: Ctx, x: number, y: number, n: number, six: boolean, a
 export function dessinerFin(g: Ctx, x: number, y: number, vainqueurAllie: boolean, typeA: string, typeE: string, age: number, grade: boolean, t: number, px: number): void {
   const bxA = x - 32, bxE = x + 32;
   const [vx, perdant, px0] = vainqueurAllie ? [bxA, typeE, bxE] : [bxE, typeA, bxA];
-  // rayons d'or
-  if (age < 2.5) {
+  // C410 (Thomas, 2026-12-20 21 h 11) : les rayons d'or tombaient à côté de la vraie troupe et ne se comprenaient
+  // pas : retirés. Il reste l'étendard du vaincu qui tombe (et le son de fin de combat).
+  if (false && age < 2.5) {
     const a = Math.min(1, age * 3) * Math.max(0, 1 - age / 2.5);
     g.save();
     g.globalCompositeOperation = "lighter";

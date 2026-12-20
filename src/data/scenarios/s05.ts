@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 16,
+ "revision": 18,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -776,8 +776,7 @@ export const S05: Scenario = {
    "c_bat"
   ],
   "pierre30": [
-   "res_pie",
-   "stockage"
+   "res_pie"
   ],
   "age4": [
    "arbre"
@@ -1056,5 +1055,11 @@ export const S05: Scenario = {
   }
  ],
  "cases_depart_note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger.",
+ "recherches_depart": [
+  "argiliere1",
+  "bucheron1",
+  "elevage1"
+ ],
+ "recherches_depart_note": "Thomas, 2026-12-20 21 h 17 : la briqueterie de départ n'avait pas sa recherche. Toute case de départ a la recherche de sa ligne (scierie=bucheron1, élevage=elevage1, briqueterie=argiliere1).",
  "carte_variation": "avalune_5"
 } as unknown as Scenario;

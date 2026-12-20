@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.0.288 (2026-12-20)
+- Une escouade détruite libère sa place (2/2 redevient 1/2) et ses hommes comptent parmi les villageois morts (C408).
+- Une bande ennemie attaque la première case du joueur qu'elle touche, sans se promener à l'intérieur (C409).
+- L'éclat doré décalé en fin de combat est retiré (C410).
+- Roues des cases de pierre et de fer : la partie Recherche propose la première recherche manquante (C411).
+- Chapitre 5, objectif 2 : seule la réserve de pierre est montrée (C412).
+- Nouveau test automatique : chaque bâtiment posé au départ d'une mission a sa recherche, et rien ne dépasse l'âge de départ (C413).
+
 ## 0.0.287 — 20 décembre 2026
 - Maisons III à V environ 40 % moins chères : III = 30 or + 6 briques, IV = 55 or + 6 pierre, V = 85 or + 3 fer (choix de Thomas).
 
