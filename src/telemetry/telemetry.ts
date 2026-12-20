@@ -7,7 +7,8 @@
  * l'appareil, puis les envoie par lots. Le même code sert au navigateur et à la future appli (Capacitor).
  *
  * Rien de personnel : un numéro tiré au hasard pour l'appareil, un autre pour la partie ; pas de nom, pas d'adresse.
- * Rien ne part sans l'accord du joueur (question au premier lancement, puis Paramètres > Jeu). Sans réseau, les
+ * Rien ne part sans l'accord du joueur (question au premier lancement, puis Paramètres > Jeu), sauf un bug ou un
+ * avis qu'il écrit et envoie lui-même. Sans réseau, les
  * événements attendent (500 au plus) ; un envoi raté ne gêne jamais la partie.
  *
  * Ce module n'est importé que par l'interface (`main.ts`, `ui/`) : la logique du jeu ne le connaît pas. Il ne lit
@@ -18,7 +19,7 @@ import { TELEMETRY } from "../data/telemetry";
 export type Consent = "yes" | "no" | "unset";
 
 export interface TelemetryEvent {
-  /** Nom de l'événement : session, partie_debut, partie_fin, releve, evenement, age, objectif. */
+  /** Nom de l'événement : session, partie_debut, partie_fin, releve, evenement, age, objectif, bug, avis. */
   e: string;
   /** Moment (millisecondes depuis 1970, heure de l'appareil). */
   t: number;
@@ -39,7 +40,10 @@ export interface TelemetryContext {
   lang: string;
 }
 
-const KEYS = { consent: "dm_stats", device: "dm_stats_appareil", queue: "dm_stats_file", run: "dm_stats_partie", temps: "dm_stats_temps" };
+const KEYS = { consent: "dm_stats", device: "dm_stats_appareil", queue: "dm_stats_file", run: "dm_stats_partie", temps: "dm_stats_temps", messages: "dm_stats_messages" };
+
+/** Messages écrits par le joueur (bug, avis) : un texte plus long est gardé sous ce nom seulement. */
+export const TEXTE_MAX = 1000;
 
 /** Un numéro au hasard tiré par le navigateur (hors partie : n'utilise pas le hasard à graine du jeu). */
 export function randomId(): string {
@@ -75,7 +79,7 @@ export function clean(fields: Record<string, unknown>): Record<string, string | 
     if (!/^[A-Za-z_]{1,24}$/.test(k)) continue;
     if (typeof v === "number" && Number.isFinite(v)) out[k] = Math.round(v * 100) / 100;
     else if (typeof v === "boolean") out[k] = v;
-    else if (typeof v === "string") out[k] = v.slice(0, 80);
+    else if (typeof v === "string") out[k] = v.slice(0, k === "texte" ? TEXTE_MAX : 80);
   }
   return out;
 }
@@ -90,6 +94,8 @@ export type Poster = (url: string, body: string) => Promise<boolean>;
 
 export class Telemetry {
   private queue: TelemetryEvent[] = [];
+  /** Bugs et avis : envoyés parce que le joueur a touché « Envoyer », même sans accord pour les statistiques. */
+  private messages: TelemetryEvent[] = [];
   private sending = false;
   /** Numéro de la partie en cours, gardé sur l'appareil : une partie reprise garde le même numéro. */
   private run = "";
@@ -111,6 +117,12 @@ export class Telemetry {
       if (!Array.isArray(this.queue)) this.queue = [];
     } catch {
       this.queue = [];
+    }
+    try {
+      this.messages = JSON.parse(this.store?.getItem(KEYS.messages) ?? "[]");
+      if (!Array.isArray(this.messages)) this.messages = [];
+    } catch {
+      this.messages = [];
     }
     const r = this.store?.getItem(KEYS.run) ?? "";
     this.run = r.startsWith("t:") ? r.slice(2) : r || randomId();
@@ -169,8 +181,36 @@ export class Telemetry {
     if (this.queue.length >= TELEMETRY.batchSize) void this.flush();
   }
 
+  /**
+   * Bug signalé ou avis sur un scénario : le joueur l'écrit et touche « Envoyer », c'est son accord pour CE message.
+   * Il part donc même si les statistiques sont refusées (avec le même numéro d'appareil, pour que Thomas puisse
+   * répondre « merci » à un ami). Sans réseau, il attend (20 au plus) et repart à l'essai suivant.
+   */
+  message(name: string, fields: Record<string, unknown>): void {
+    if (!this.configured()) return;
+    const ev: TelemetryEvent = { ...clean(fields), e: name, t: Date.now(), run: this.run };
+    if (this.essai) ev.test = true;
+    this.messages.push(ev);
+    if (this.messages.length > 20) this.messages.splice(0, this.messages.length - 20);
+    this.save();
+    void this.flush();
+  }
+
   /** Envoie la file par lots ; ce qui n'est pas parti reste pour la fois suivante. */
   async flush(): Promise<void> {
+    if (this.sending) return;
+    if (this.configured() && this.messages.length > 0) {
+      this.sending = true;
+      try {
+        const lot = this.messages.slice(0, 5);
+        if (await this.post(this.url(), JSON.stringify({ ...this.context(), events: lot }))) {
+          this.messages.splice(0, lot.length);
+          this.save();
+        }
+      } finally {
+        this.sending = false;
+      }
+    }
     if (!this.enabled() || this.sending || this.queue.length === 0) return;
     this.sending = true;
     try {
@@ -195,6 +235,11 @@ export class Telemetry {
     return this.queue.length;
   }
 
+  /** Bugs et avis pas encore partis. */
+  messagesEnAttente(): number {
+    return this.messages.length;
+  }
+
   private device(): string {
     let device = this.store?.getItem(KEYS.device) ?? "";
     if (!device) {
@@ -216,6 +261,7 @@ export class Telemetry {
     try {
       this.store?.setItem(KEYS.temps, String(this.minutes()));
       this.store?.setItem(KEYS.queue, JSON.stringify(this.queue));
+      this.store?.setItem(KEYS.messages, JSON.stringify(this.messages));
     } catch {
       /* stockage plein ou refusé : la file reste en mémoire */
     }

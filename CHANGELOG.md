@@ -1,7 +1,11 @@
 # Journal des versions
 
-## 0.0.283 (2026-12-20)
+## 0.0.284 (2026-12-20)
 - Campagne : chiffres centrés dans leurs ronds (police embarquée à chiffres alignés). Pictos de chaque carte revus d'après les variations et les cases ouvertes près du départ : M1 Forêts, Céréales, Lacs ; M2 Argile, Céréales, Forêts ; M3 Céréales, Élevage, Argile ; M4 Pierre, Argile, Forêts ; M5 Fer, Forêts, Pierre (demande de Thomas).
+- Carte de la mission 5 : nouvelle variation Avalune V (carte complète) où la friche 2, voisine de la citadelle 12, devient une argilière (demande de Thomas).
+
+## 0.0.283 — 20 décembre 2026
+- Mission 5 : la Réserve de nourriture ne gigote plus à tort. Dans la roue, la réserve et la ressource de l'Éclaireur qui brillent suivent l'objectif (pierre pour « Réunir 10 pierres », fer pour la mine) (C407).
 
 ## 0.0.281 (2026-12-20)
 - Carte de la mission 4 (Avalune IV) : la 46 devient une argilière, la 38 une friche et la 18 un champ de blé (demande de Thomas).

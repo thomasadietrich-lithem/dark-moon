@@ -60,6 +60,14 @@
   #etiq-etat { color: var(--text2); font-size: 13px; }
   .grise { --c: var(--muted); }
   footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
+  .msgs { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; max-height: 520px; overflow: auto; }
+  .msg { border-left: 3px solid var(--s1); padding: 6px 10px; background: rgba(255,255,255,.03); }
+  .msg.bug { border-left-color: var(--s2); }
+  .msg .meta { color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .msg .txt { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 3px; font-size: 14px; }
+  .msg .txt.vide { padding: 0; text-align: left; font-style: italic; }
+  .et { color: var(--gold); letter-spacing: 1px; }
+  .sous { font-size: 13px; color: var(--text2); margin: 14px 0 0; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -96,13 +104,17 @@ let NOMS = { missions: {}, evenements: {}, objectifs: {} };
 const mission = (r) => (r.mode === "libre" ? "Partie libre" : `Mission ${r.mission}${NOMS.missions[r.mission] ? " · " + NOMS.missions[r.mission] : ""}`);
 const evt = (c) => NOMS.evenements[(c.mode === "libre" ? "libre" : c.mission) + ":" + c.id] ?? NOMS.evenements[c.id];
 const mediane = (list) => { if (!list.length) return 0; const s = [...list].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const moyenne = (l) => (l.length ? (Math.round((10 * l.reduce((s, x) => s + x, 0)) / l.length) / 10).toLocaleString("fr-FR") : "-");
+const etoiles = (n) => "★".repeat(n) + "☆".repeat(Math.max(0, 5 - n));
+/** Scénario d'un avis ou d'un bug : mission de campagne, ou partie libre avec sa graine. */
+const scenario = (x) => (x.mode === "libre" ? `Partie libre · graine ${x.graine || "?"}` : mission(x));
 const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
 const compte = (list, key) => { const m = new Map(); for (const x of list) m.set(key(x), (m.get(key(x)) ?? 0) + 1); return m; };
 const duree = (min) => (min >= 90 ? (Math.round(min / 6) / 10).toLocaleString("fr-FR") + " h" : Math.round(min) + " min");
 const ISSUES = [["victoire", "var(--s3)", "Victoire"], ["défaite", "var(--s2)", "Défaite"], ["abandon", "var(--s1)", "Abandon"], ["en cours", "var(--muted)", "En cours"]];
 const CHOIX = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--gold)", "var(--muted)"];
 
-let DATA = { runs: [], choix: [], objectifs: [], sessions: [] };
+let DATA = { runs: [], choix: [], objectifs: [], sessions: [], bugs: [], avis: [] };
 /** Étiquettes posées par Thomas : code joueur → prénom (fichier tags.json, à côté de data.json). */
 let TAGS = {};
 let EXEMPLE = false;
@@ -177,6 +189,7 @@ function render() {
   const runs = DATA.runs.filter(keep), n = runs.length;
   const choix = DATA.choix.filter(keep), objectifs = DATA.objectifs.filter(keep);
   const sessions = DATA.sessions.filter((s) => keep({ ...s, mode: undefined }));
+  const avis = (DATA.avis ?? []).filter(keep), bugs = (DATA.bugs ?? []).filter((b) => keep({ ...b, mode: b.ou === "menu" ? undefined : b.mode }));
   const fins = runs.filter((r) => r.end === "victoire" || r.end === "défaite");
   const minutes = runs.reduce((s, r) => s + (r.minutes || 0), 0);
 
@@ -187,6 +200,8 @@ function render() {
     [duree(minutes), "temps de jeu en partie"],
     [pct(runs.filter((r) => r.end === "victoire").length, fins.length) + " %", "victoires (parties finies)"],
     [pct(runs.filter((r) => r.end === "abandon").length, n) + " %", "parties abandonnées"],
+    [avis.length ? moyenne(avis.map((a) => a.note)) + " / 5" : "-", `note des scénarios (${avis.length} avis)`],
+    [bugs.length, "bugs signalés"],
   ].map(([v, l]) => `<div class="tuile"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
 
   // Activité par jour : joueurs actifs (au moins un lancement ou une partie)
@@ -243,14 +258,31 @@ function render() {
   // Étiquettes : un champ par joueur ; « Enregistrer » envoie tout d'un coup (fichier tags.json sur AWS).
   const cPlayers = `<details class="etiq"${players.length <= 15 ? " open" : ""}><summary>Étiqueter les joueurs (rematcher un code avec un prénom)</summary><table><tr><th>Prénom</th><th>Code</th><th>Lancements</th><th>Parties</th><th>Victoires</th><th>Mission gagnée la plus loin</th><th>Temps de jeu</th><th>Dernière activité</th></tr>${players.map(([c, p]) => `<tr><td>${c ? `<input type="text" maxlength="30" data-code="${esc(c)}" value="${esc(TAGS[c] ?? "")}" placeholder="sans étiquette" aria-label="Prénom du joueur ${esc(c)}">` : ""}</td><td>${esc(c || "?")}</td><td>${p.lancements}</td><td>${p.n}</td><td>${p.v}</td><td>${p.best || "-"}</td><td>${esc(duree(p.min))}</td><td>${esc(p.last)}</td></tr>`).join("")}</table><div class="etiq-bar"><button class="action" id="etiq-save" type="button"${EXEMPLE ? " disabled" : ""}>Enregistrer les étiquettes</button><span id="etiq-etat">${EXEMPLE ? "Données d'exemple : rien n'est enregistré." : ""}</span></div></details>`;
 
+  // Avis des joueurs (note + commentaire en fin de scénario) : campagne par mission, partie libre par graine
+  const groupe = (list) => { const m = new Map(); for (const a of list) { const k = a.mode === "libre" ? "libre:" + (a.graine || 0) : "c:" + a.mission; const e = m.get(k) ?? { a, l: [] }; e.l.push(a); m.set(k, e); } return [...m.values()]; };
+  const ligneAvis = (g) => ({ label: scenario(g.a), value: (g.l.reduce((s, x) => s + x.note, 0) / g.l.length) || 0, text: `${moyenne(g.l.map((x) => x.note))} / 5  (${g.l.length} avis)`, color: "var(--gold)", tip: `${scenario(g.a)} : ${moyenne(g.l.map((x) => x.note))} / 5 sur ${g.l.length} avis, ${g.l.filter((x) => x.texte).length} commentaires` });
+  const gCamp = groupe(avis.filter((a) => a.mode !== "libre")).sort((a, b) => a.a.mission - b.a.mission);
+  const gLibre = groupe(avis.filter((a) => a.mode === "libre")).sort((a, b) => b.l.length - a.l.length);
+  const pAvis = barres([...gCamp, ...gLibre].map(ligneAvis), { max: 5 });
+  const tAvis = (titre, gs) => gs.length ? `<div class="sous">${esc(titre)}</div>` + tableau(["Scénario", "Avis", "Note moyenne", "★5", "★4", "★3", "★2", "★1", "Commentaires"], gs.map((g) => [scenario(g.a), g.l.length, moyenne(g.l.map((x) => x.note)), ...[5, 4, 3, 2, 1].map((k) => g.l.filter((x) => x.note === k).length), g.l.filter((x) => x.texte).length])).replace("<details>", "<details open>") : "";
+  const msgAvis = (a) => `<div class="msg"><div class="meta"><span class="et">${etoiles(a.note)}</span><span>${esc(scenario(a))}</span><span>${esc(a.issue)}</span><span>${esc(joueur(a.device))}</span><span>${esc(a.day)}</span><span>v${esc(a.version)}</span></div>${a.texte ? `<div class="txt">${esc(a.texte)}</div>` : ""}</div>`;
+  const avecCom = avis.filter((a) => a.texte);
+  const cAvis = tAvis("Campagne", gCamp) + tAvis("Partie libre (par graine)", gLibre) + `<div class="sous">Commentaires (${avecCom.length})</div><div class="msgs">${avecCom.map(msgAvis).join("") || '<div class="vide">Aucun commentaire sur cette sélection.</div>'}</div>`;
+
+  // Bugs signalés depuis le jeu
+  const OU = { menu: "depuis le menu", partie: "pendant une partie" };
+  const cBugs = `<div class="msgs">${bugs.map((b) => `<div class="msg bug"><div class="meta"><span>${esc(b.day)}</span><span>${esc(joueur(b.device))}</span><span>v${esc(b.version)} · ${esc(nom(b.platform))}</span><span>${esc(OU[b.ou] ?? b.ou)}</span>${b.ou !== "menu" ? `<span>${esc(scenario(b))}${b.jour ? ", jour " + b.jour : ""}</span>` : ""}${b.essai ? "<span>essai (atelier)</span>" : ""}</div><div class="txt">${esc(b.texte)}</div></div>`).join("") || '<div class="vide">Aucun bug signalé sur cette sélection.</div>'}</div>`;
+
   PLOTS = [];
-  $("grille").innerHTML = n === 0 && sessions.length === 0 ? `<div class="carte large vide">Aucune partie sur cette sélection.</div>` : [
+  $("grille").innerHTML = n === 0 && sessions.length === 0 && bugs.length === 0 ? `<div class="carte large vide">Aucune partie sur cette sélection.</div>` : [
     carte("Activité par jour", "Joueurs qui ont ouvert le jeu ou joué ce jour-là.", pDays, cDays, true),
     carte("Issue des parties", "Par mission : victoires, défaites, abandons (plus de nouvelles depuis un jour) et parties en cours.", pMissions, cMissions, true),
     carte("Causes de défaite", "Ce qui met fin aux parties perdues.", pCauses, cCauses),
     carte("Durée des parties", "Temps passé dans une partie finie (médiane), par mission.", pDuree, cDuree),
     carte("Où les joueurs bloquent", "Part des parties de chaque mission qui atteignent chaque objectif.", pObj, cObj, true),
     carte("Choix des événements", "Les 20 événements les plus vus, et la part de chaque choix (survoler une couleur pour lire le choix).", pChoix, cChoix, true),
+    carte("Avis des joueurs", "Note donnée en fin de scénario (1 à 5 étoiles) et commentaires. Campagne par mission ; partie libre par graine.", pAvis, cAvis, true),
+    carte("Bugs signalés", "Messages envoyés par « Signaler un bug », les plus récents d'abord. La partie en cours (scénario, graine, jour) est jointe.", () => "", cBugs, true),
     carte("Joueurs", "Temps de jeu par joueur. Les prénoms sont les étiquettes posées sur les codes joueur.", pPlayers, cPlayers, true),
   ].join("");
   for (const el of document.querySelectorAll(".plot")) el.innerHTML = PLOTS[+el.dataset.i](Math.max(240, el.clientWidth));
@@ -299,7 +331,7 @@ document.addEventListener("touchstart", showTip, { passive: true });
 /** La liste du filtre « Joueur » : les joueurs étiquetés d'abord. Garde le choix en cours. */
 function fillPlayers() {
   const current = $("f-player").value;
-  const codes = [...new Set([...DATA.runs, ...DATA.sessions].map((r) => r.device))].filter(Boolean).sort((a, b) => (TAGS[b] ? 1 : 0) - (TAGS[a] ? 1 : 0) || joueur(a).localeCompare(joueur(b)));
+  const codes = [...new Set([...DATA.runs, ...DATA.sessions, ...DATA.bugs, ...DATA.avis].map((r) => r.device))].filter(Boolean).sort((a, b) => (TAGS[b] ? 1 : 0) - (TAGS[a] ? 1 : 0) || joueur(a).localeCompare(joueur(b)));
   $("f-player").innerHTML = `<option value="">Tous</option>` + codes.map((c) => `<option value="${esc(c)}">${esc(joueur(c))}</option>`).join("");
   $("f-player").value = codes.includes(current) ? current : "";
 }
@@ -314,15 +346,15 @@ Promise.all([lire("data.json"), lire("tags.json"), lire("noms.json")]).then(([d,
   if (!d) throw new Error("pas de données");
   if (tags && typeof tags === "object") for (const [c, name] of Object.entries(tags)) if (typeof name === "string") TAGS[c] = name.slice(0, 30);
   if (noms && typeof noms === "object") NOMS = { missions: noms.missions ?? {}, evenements: noms.evenements ?? {}, objectifs: noms.objectifs ?? {} };
-  DATA = { runs: d.runs ?? [], choix: d.choix ?? [], objectifs: d.objectifs ?? [], sessions: d.sessions ?? [] };
+  DATA = { runs: d.runs ?? [], choix: d.choix ?? [], objectifs: d.objectifs ?? [], sessions: d.sessions ?? [], bugs: d.bugs ?? [], avis: d.avis ?? [] };
   EXEMPLE = !!d.exemple;
   if (EXEMPLE) $("exemple").style.display = "block";
   // Heure du dernier calcul, à l'heure de cet appareil (le calcul repasse toutes les 10 minutes).
   const quand = d.maj ? new Date(d.maj) : null;
   $("maj").textContent = quand && !isNaN(quand) ? "Chiffres de " + quand.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) + " à " + quand.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + " (recalcul toutes les 10 minutes)" : d.genere ? "Mis à jour le " + d.genere : "";
-  fill("f-version", [...new Set([...DATA.runs, ...DATA.sessions].map((r) => r.version))].filter(Boolean).sort(), "Toutes");
-  fill("f-mode", [...new Set(DATA.runs.map((r) => r.mode))].filter(Boolean).sort(), "Tous");
-  fill("f-platform", [...new Set([...DATA.runs, ...DATA.sessions].map((r) => r.platform))].filter(Boolean).sort(), "Toutes");
+  fill("f-version", [...new Set([...DATA.runs, ...DATA.sessions, ...DATA.bugs, ...DATA.avis].map((r) => r.version))].filter(Boolean).sort(), "Toutes");
+  fill("f-mode", [...new Set([...DATA.runs, ...DATA.avis].map((r) => r.mode))].filter(Boolean).sort(), "Tous");
+  fill("f-platform", [...new Set([...DATA.runs, ...DATA.sessions, ...DATA.bugs, ...DATA.avis].map((r) => r.platform))].filter(Boolean).sort(), "Toutes");
   fillPlayers();
   $("f-player").addEventListener("change", render);
   $("f-periode").addEventListener("change", render);

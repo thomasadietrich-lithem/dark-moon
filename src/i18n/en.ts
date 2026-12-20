@@ -1267,6 +1267,10 @@ export const EN: Record<string, string> = {
   "Écrire un commentaire": "Write a comment",
   "Merci ! Un commentaire ?": "Thank you! A comment?",
   "Merci, votre commentaire est envoyé. Le modifier": "Thank you, your comment is sent. Edit it",
+  "Merci ! Votre message est envoyé à LTH Studio.": "Thank you! Your message has been sent to LTH Studio.",
+  "Qu'est-ce qui s'est passé ? Ce que vous faisiez, ce que vous attendiez.": "What happened? What you were doing, what you expected.",
+  "Décrivez le problème…": "Describe the problem…",
+  "La version du jeu et la partie en cours (mission, jour) sont jointes. Rien d'autre.": "The game version and the current game (mission, day) are attached. Nothing else.",
   // fil MODE LIBRE (2026-12-20) : moteur de génération des parties libres
   "Découvrir une argilière": "Discover a clay pit",
   "Découvrir un plateau de pierre": "Discover a stone plateau",

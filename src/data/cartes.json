@@ -27,6 +27,12 @@
     "particularites": ["pierre", "argile", "bois"],
     "retouches": {"30": ["bois", "bois"], "29": ["bois", "bois"], "23": ["bois", "bois"], "42": ["friche", null], "46": ["argile", "argile"], "38": ["friche", null], "18": ["pre", "nourriture"]}
    },
+   "5": {
+    "missions": [5],
+    "ressources": "carte complète (pierre et fer) + argilière 2 à côté de la citadelle 12 (Thomas, 2026-12-20)",
+    "particularites": ["fer", "bois", "pierre"],
+    "retouches": {"2": ["argile", "argile"]}
+   },
    "0": {
     "missions": [],
     "ressources": "carte complète : pierre et fer (missions 4 et 5, partie libre)",
