@@ -1,8 +1,11 @@
 # Journal des versions
 
-## 0.0.283 (2026-12-20)
+## 0.0.284 (2026-12-20)
 - La nourriture se gâte, à partir de la mission 3 et en partie libre : chaque mois, une part de ce qui dépasse 80 % de la réserve, plus une part de toute la réserve après une forte pluie. Visible dans les dépenses (« Nourriture gâtée ») (C1, fil santé).
 - Nouvel événement « Le grain des réserves », une fois par partie, quand 6 nourriture se sont gâtées : brûler les sacs, les trier, ou faire manger le grain quand même (gratuit, Peur et Clergé montent) (C2).
+
+## 0.0.283 — 20 décembre 2026
+- Mission 5 : la Réserve de nourriture ne gigote plus à tort. Dans la roue, la réserve et la ressource de l'Éclaireur qui brillent suivent l'objectif (pierre pour « Réunir 10 pierres », fer pour la mine) (C407).
 
 ## 0.0.281 (2026-12-20)
 - Carte de la mission 4 (Avalune IV) : la 46 devient une argilière, la 38 une friche et la 18 un champ de blé (demande de Thomas).
