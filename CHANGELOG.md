@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.290 (2026-12-20)
+- La Peur monte plus vite au fil des années : la lune de sang fait +8, puis +10 la 2e année et +11 ensuite ; chaque pleine lune ordinaire ajoute +1 à partir de la 2e année ; les terres ouvertes font reculer la Peur de 3 toutes les 10 cases (au lieu de 4 toutes les 5).
+
 ## 0.0.289 (2026-12-20)
 - La partie libre s'ouvre sans avoir fini la campagne.
 - Chapitre 5 : après « Ouvrir une Mine sur le fer », on passe tout de suite à l'objectif suivant (C419).

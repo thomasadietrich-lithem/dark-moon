@@ -907,7 +907,7 @@ export const S05: Scenario = {
    "astuces": [
     {
      "titre": "Ce qui calme la Peur",
-     "texte": "La Peur baisse de 3 à chaque brasero allumé, et de 4 toutes les 5 cases explorées ou annexées. Certains choix d'événements la font aussi baisser. La faim, le froid, les cases perdues et la nuit sans feu la font monter."
+     "texte": "La Peur baisse de 3 à chaque brasero allumé, et de 3 toutes les 10 cases explorées ou annexées. Certains choix d'événements la font aussi baisser. La faim, le froid, les cases perdues et la nuit sans feu la font monter."
     }
    ]
   },
