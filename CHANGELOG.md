@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.292 (2026-12-20)
+- Influence de départ différente selon le chapitre : 2 = 30/15/25, 3 = 20/35/30, 5 = 25/30/45 (chapitre 4 inchangé).
+
 ## 0.0.291 (2026-12-20)
 - Dès qu'une bande ennemie devient visible, la vitesse repasse à ×1 (C416).
 - Tour de guet : sur une case qui a son brasero, la roue propose de la rechercher puis de la construire ; elle montre les bandes jusqu'à deux cases autour (C421).

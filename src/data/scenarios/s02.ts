@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 55,
+ "revision": 56,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -753,5 +753,11 @@ export const S02: Scenario = {
   "note": "Les argilières ne se découvrent qu'avec l'éclaireur : explorer ces cases à la main est refusé avec ce message. L'éclaireur envoyé pour l'argile les révèle (la plus proche, 25). Thomas, 2026-12-19 16 h 17."
  },
  "objectif_final_action": "construction",
- "note_regions_atelier": "Atelier, bouton Actualiser de Thomas, 2026-12-20 9 h 43."
+ "note_regions_atelier": "Atelier, bouton Actualiser de Thomas, 2026-12-20 9 h 43.",
+ "influence_depart": {
+  "a": 30,
+  "m": 15,
+  "c": 25,
+  "note": "Thomas, 2026-12-20 21 h 44 : « dès que l'influence a été débloquée, on peut mettre des niveaux un peu différents d'une campagne à l'autre pour diversifier ». Dame Ysolde tient le grain : les nobles mènent, la garnison compte peu."
+ }
 };

@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 20,
+ "revision": 21,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -27,10 +27,10 @@ export const S05: Scenario = {
   "note_stock": "Réserve de nourriture II dès le départ (Thomas, 2026-12-20 19 h 57 : base de niv…)."
  },
  "influence_depart": {
-  "a": 35,
-  "m": 35,
-  "c": 35,
-  "note": "Fin de la mission 4 : les trois voix ramenées autour de 35 %."
+  "a": 25,
+  "m": 30,
+  "c": 45,
+  "note": "Thomas, 2026-12-20 21 h 44 : « dès que l'influence a été débloquée, on peut mettre des niveaux un peu différents d'une campagne à l'autre pour diversifier ». La Lune Noire approche : le Clergé mène les processions et domine."
  },
  "peur_depart": 45,
  "peur_depart_note": "NOUVEAU champ : la rumeur de la page fait peur à toute la côte. L'objectif 1 apprend à faire baisser la Peur.",
@@ -902,7 +902,7 @@ export const S05: Scenario = {
    "astuces": [
     {
      "titre": "Ce qui calme la Peur",
-     "texte": "La Peur baisse de 3 à chaque brasero allumé, et de 3 toutes les 10 cases explorées ou annexées. Certains choix d'événements la font aussi baisser. La faim, le froid, les cases perdues et la nuit sans feu la font monter."
+     "texte": "La Peur baisse de 3 à chaque brasero allumé, et de 4 toutes les 5 cases explorées ou annexées. Certains choix d'événements la font aussi baisser. La faim, le froid, les cases perdues et la nuit sans feu la font monter."
     }
    ]
   },
