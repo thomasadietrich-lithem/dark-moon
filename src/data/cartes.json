@@ -12,25 +12,25 @@
    "2": {
     "missions": [2],
     "ressources": "+ argile (briques, Âge II)",
-    "particularites": ["nourriture", "elevage", "argile"],
+    "particularites": ["argile", "nourriture", "bois"],
     "retouches": {"30": ["pre", "nourriture"], "21": ["pre", "elevage"], "23": ["pre", "nourriture"], "32": ["pre", "nourriture"], "9": ["friche", null], "45": ["pre", "nourriture"], "2": ["pre", "nourriture"], "38": ["pre", "nourriture"], "7": ["friche", null], "25": ["argile", "argile"], "15": ["friche", null]}
    },
    "3": {
     "missions": [3],
     "ressources": "comme la variation 2 ; départ calme (région 5 : élevage 40, champs 13 et 45)",
-    "particularites": ["friche", "nourriture", "bois"],
+    "particularites": ["nourriture", "elevage", "argile"],
     "retouches": {"30": ["bois", "bois"], "21": ["friche", null], "23": ["pre", "nourriture"], "32": ["argile", "argile"], "9": ["friche", null], "45": ["pre", "nourriture"], "13": ["pre", "nourriture"], "4": ["friche", null]}
    },
    "4": {
     "missions": [4],
     "ressources": "+ pierre (Âge III), sans fer : départ au nord-est (région 37, montagne 23, argilière 0, pré 41)",
-    "particularites": ["pierre", "argile", "friche"],
+    "particularites": ["pierre", "argile", "bois"],
     "retouches": {"30": ["bois", "bois"], "29": ["bois", "bois"], "23": ["bois", "bois"], "42": ["friche", null], "46": ["argile", "argile"], "38": ["friche", null], "18": ["pre", "nourriture"]}
    },
    "0": {
     "missions": [],
     "ressources": "carte complète : pierre et fer (missions 4 et 5, partie libre)",
-    "particularites": ["bois", "pierre", "nourriture"],
+    "particularites": ["fer", "bois", "pierre"],
     "retouches": {}
    }
   }

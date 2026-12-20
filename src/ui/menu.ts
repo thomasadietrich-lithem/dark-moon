@@ -352,7 +352,7 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .zone{fill:transparent;stroke:none;cursor:pointer}
 .m5 .zone.zsel{fill:rgba(255,214,120,.06);stroke:#ffd678;stroke-width:2.6;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(255,214,120,.8));animation:m5zone 1.8s ease-in-out infinite}
 @keyframes m5zone{50%{stroke-opacity:.55;filter:drop-shadow(0 0 9px rgba(255,214,120,.95))}}
-.m5 .noeud text{fill:#f2ecdc;font:15px Georgia;text-anchor:middle;dominant-baseline:central}
+.m5 .noeud text{fill:#f2ecdc;font:600 17px 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;font-feature-settings:"lnum";text-anchor:middle}
 .m5 .chemin{stroke:#e8dcc4;stroke-width:2.4;stroke-dasharray:7 6;fill:none;stroke-linecap:round}
 .m5 .chemin.ferme{stroke:rgba(225,210,175,.38);stroke-dasharray:3 6}
 .m5 .nomz{fill:#f2ecdc;font:12.5px Georgia;text-anchor:middle;paint-order:stroke;stroke:rgba(30,28,36,.75);stroke-width:3.5}
@@ -719,7 +719,7 @@ export class Menu {
       MISSIONS.forEach((m, i) => {
         const ouverte = i < ECRITES && i <= gagnees;
         const cls = i < gagnees ? "ok" : ouverte ? "cours" : "verr";
-        const contenu = ouverte || i < gagnees ? `<text>${i + 1}</text>` : CAD;
+        const contenu = ouverte || i < gagnees ? `<text y="5.3">${i + 1}</text>` : CAD; // chiffres centrés dans leur rond (Thomas, 2026-12-20)
         svg += `<g class="noeud ${cls}${i === v ? " sel" : ""}" data-m="${i}" transform="translate(${m.x} ${m.y})"><circle r="${cls === "cours" ? 19 : cls === "ok" ? 17 : 15}"/>${contenu}</g><text class="nomz${ouverte || i < gagnees ? "" : " sombre"}" x="${m.x}" y="${m.ny}">${t(m.nom)}</text>`;
       });
       const m = MISSIONS[v];
