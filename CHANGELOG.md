@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.280 — 20 décembre 2026
+- Écran de fin : les étoiles d'avis sont sur l'écran lui-même, un toucher suffit ; la plume ouvre la page du commentaire, qui rappelle les étoiles données (C406).
+
 ## 0.0.279 — 20 décembre 2026
 - L'Éclaireur cherche un type de terrain : Terres fertiles, Forêt, Argilière, Montagne, Filon de fer (C405).
 

@@ -1263,4 +1263,8 @@ export const EN: Record<string, string> = {
   "Forêt": "Forest",
   "Montagne": "Mountain",
   "Filon de fer": "Iron vein",
+  "Votre avis": "Your rating",
+  "Écrire un commentaire": "Write a comment",
+  "Merci ! Un commentaire ?": "Thank you! A comment?",
+  "Merci, votre commentaire est envoyé. Le modifier": "Thank you, your comment is sent. Edit it",
 };

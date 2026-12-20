@@ -312,7 +312,7 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .avis .lab{font-family:'IM Fell English SC',Georgia,serif;letter-spacing:.05em;color:#5a4128;text-transform:none;opacity:1;font-size:13px}
 .m5 .avis .note{display:flex;gap:2px}
 .m5 .avis .note button{background:none;border:0;padding:0 2px;font-size:22px;line-height:1;color:rgba(90,60,30,.3);cursor:pointer}
-.m5 .avis .note button.on{color:#c8962c;text-shadow:0 1px 0 #6a4a18}
+.m5 .avis .note button.on{color:#3f6fb0;text-shadow:0 1px 0 #1f3a66}
 .m5 .avis .plume{display:flex;align-items:center;gap:5px;background:none;border:0;border-bottom:1px solid #5a4128;color:#3a2a1a;font:inherit;font-size:14px;padding:2px 1px;cursor:pointer}
 .m5 .avis .plume svg{width:18px;height:18px}
 .m5 .fin .fb{display:none;flex-direction:column;gap:6px;border:1px solid rgba(90,60,30,.35);background:rgba(255,248,230,.35);padding:8px 10px}
@@ -812,7 +812,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
  ${s.peurActive === false ? `<div class="kpi gris"><div class="lab">${t("Peur")}</div><div class="v">${I.crane}—</div><div class="s">${t("pas encore en jeu")}</div></div>` : `<div class="kpi"><div class="lab">${t("Peur")}</div><div class="v" style="color:#e8a09a">${I.crane}${Math.round(s.peur)} %</div><div class="jauge"><i style="width:${Math.round(Math.min(100, s.peur))}%"></i></div><div class="s">${t("au pire :")} ${Math.round(s.peurMax)} %</div></div>`}
  ${s.influenceActive === false ? `<div class="kpi gris"><div class="lab">${t("Factions")}</div><div class="v">—</div><div class="s">${t("pas encore en jeu")}</div></div>` : `<div class="kpi"><div class="lab">${t("Factions")}</div><div class="facs">${barre(fa.a, "#d9b45a")}${barre(fa.m, "#9fb4c8")}${barre(fa.c, "#c9a0d8")}<div class="leg">${t("Aristocrates")} ${Math.round(fa.a)} %<br>${t("Miliciens")} ${Math.round(fa.m)} %<br>${t("Clergé")} ${Math.round(fa.c)} %</div></div></div>`}
 </div>
-<div class="avis"><span class="succes"><span class="lab">${t("Succès")}</span><span class="pl"></span><span class="pl"></span><span class="pl"></span></span><span class="sepv"></span><button class="plume" data-plume>${PLUME}<span>${t("Donner votre avis sur ce scénario")}</span></button></div>
+<div class="avis"><span class="succes"><span class="lab">${t("Succès")}</span><span class="pl"></span><span class="pl"></span><span class="pl"></span></span><span class="sepv"></span><span class="lab">${t("Votre avis")}</span><span class="note n1">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span><span class="sepv"></span><button class="plume" data-plume>${PLUME}<span>${t("Écrire un commentaire")}</span></button></div>
 <div class="act">${f.suivante ? `<button class="btn" data-a="suivante">${t("Mission suivante")}</button>` : ""}<button class="btn${f.suivante ? " sec" : ""}" data-a="rejouer">${t("Rejouer")}</button><button class="btn sec" data-a="principal">${t("Menu principal")}</button></div></div>`;
   }
 
@@ -907,19 +907,23 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
       const lire = (): Record<string, { note?: number; com?: string; envoye?: boolean }> => { try { return JSON.parse(localStorage.getItem("dm_avis") ?? "{}"); } catch { return {}; } };
       const ecrire = (v: { note?: number; com?: string; envoye?: boolean }) => { const a = lire(); a[cle] = { ...a[cle], ...v }; try { localStorage.setItem("dm_avis", JSON.stringify(a)); } catch { /* stockage plein */ } };
       const fin = sc.querySelector<HTMLElement>(".fin");
+      // C406 (Thomas, 2026-12-20 19 h 32) : les étoiles d'avis dès l'écran de fin ; la plume ouvre le commentaire, étoiles rappelées
       const et = Array.from(sc.querySelectorAll<HTMLButtonElement>(".fb .note button"));
+      const et1 = Array.from(sc.querySelectorAll<HTMLButtonElement>(".avis .note button"));
       const envoi = sc.querySelector<HTMLButtonElement>("[data-fbenvoi]");
       const plume = sc.querySelector<HTMLElement>("[data-plume]");
       let note = lire()[cle]?.note ?? 0;
-      const peindre = () => { et.forEach((b, i) => b.classList.toggle("on", i < note)); if (envoi) envoi.disabled = note === 0; };
+      const peindre = () => { [et, et1].forEach((l) => l.forEach((b, i) => b.classList.toggle("on", i < note))); if (envoi) envoi.disabled = note === 0; };
       const etat = () => {
         const fait = !!lire()[cle]?.envoye;
         plume?.classList.toggle("fait", fait);
         const sp = plume?.querySelector("span");
-        if (sp) sp.textContent = fait ? tr("Merci, votre avis est envoyé. Le modifier") : tr("Donner votre avis sur ce scénario");
+        if (sp) sp.textContent = lire()[cle]?.com ? tr("Merci, votre commentaire est envoyé. Le modifier") : fait ? tr("Merci ! Un commentaire ?") : tr("Écrire un commentaire");
       };
       peindre(); etat();
       et.forEach((b) => (b.onclick = () => { note = Number(b.dataset.n); peindre(); }));
+      // un toucher sur une étoile de l'écran de fin suffit : l'avis est gardé tout de suite
+      et1.forEach((b) => (b.onclick = () => { note = Number(b.dataset.n); peindre(); ecrire({ note, envoye: true }); etat(); }));
       const com = sc.querySelector<HTMLTextAreaElement>(".fin .com");
       if (com) com.value = lire()[cle]?.com ?? "";
       if (plume) plume.onclick = () => fin?.classList.add("ecrit");
