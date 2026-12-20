@@ -3546,7 +3546,7 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
   jeu.commencer(m, Date.now() >>> 0, SC.depart);
   stats.newRun(__ATELIER__);
   statsReleve = -1;
-  stats.track("partie_debut", { mode: m, mission: jeu.mission });
+  stats.track("partie_debut", { mode: m, mission: jeu.mission, graine: jeu.graine });
   // C335 : la carte dit au jeu ce que contient une case ; le scénario peut couper ou limiter les caisses (champ caisses)
   jeu.infoCase = (t) => ({ ressource: map.fiches[t]?.ressource ?? undefined, biome: map.fiches[t]?.biome });
   jeu.reglageCaisses = m === "campagne" ? (SC as { caisses?: boolean | { ressources?: string[] } }).caisses : undefined;
@@ -3629,6 +3629,13 @@ function startMap(): void {
         if (v === "yes") stats.track("accord", {});
       },
       code: () => stats.code(),
+    },
+    // Bug signalé et avis sur un scénario (Thomas, 2026-12-20 19 h 47) : partent même sans accord pour les statistiques,
+    // puisque le joueur les écrit et les envoie lui-même ; la partie (mission, graine, jour) est jointe pour Thomas.
+    signaler: {
+      possible: () => stats.configured(),
+      bug: (texte: string, ou: string) => stats.message("bug", { texte, ou, mode: jeu.mode, mission: jeu.mission, graine: jeu.graine, jour: Math.round(horloge.jour - jeu.debutPartie), age: jeu.age, ecran: Math.round(Math.max(innerWidth, innerHeight)), lang: getLang() }),
+      avis: (note: number, texte: string) => stats.message("avis", { note, texte, mode: jeu.mode, mission: jeu.mission, graine: jeu.graine, issue: jeu.victoire ? "victoire" : "defaite" }),
     },
     stats: () => ({
       mois: Math.max(1, Math.round((horloge.jour - jeu.debutPartie) / 30)),

@@ -14,6 +14,7 @@ import { CARTES, PARTICULARITE, variationDe } from "../data/cartes";
 import { srcPicto } from "../render/pictos";
 import { vignetteVariation } from "../render/variation";
 import { illustrationGoutte } from "./evenement";
+import { CSS_BUG, ICONE_BUG, bugHtml, brancherBug } from "./bug";
 
 declare const __VERSION__: string;
 declare const __CAMPAGNE__: string[];
@@ -52,6 +53,8 @@ export interface ActionsMenu {
   astuces(oui: boolean): void;
   /** Statistiques de jeu (Thomas, 2026-12-20) : accord du joueur et code joueur. Absent ou sans adresse : rien n'est montré. */
   statistiques?: { configure(): boolean; accord(): "yes" | "no" | "unset"; choisir(v: "yes" | "no"): void; code(): string };
+  /** Bug signalé et avis sur un scénario : envoyés à LTH Studio quand le joueur touche « Envoyer ». */
+  signaler?: { possible(): boolean; bug(texte: string, ou: string): void; avis(note: number, texte: string): void };
   toast(t: string): void;
   /** Curseurs de Paramètres > Son déplacés : relire les volumes. */
   volumes?(): void;
@@ -386,7 +389,7 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .credits{font-size:12.5px;line-height:1.5;opacity:.85;max-height:250px;overflow:auto}
 `;
 
-type Ecran = "menu" | "jouer" | "boutique" | "campagne" | "savoir" | "credits" | "pause" | "prm" | "conf" | "fin" | "accord";
+type Ecran = "menu" | "jouer" | "boutique" | "campagne" | "savoir" | "credits" | "pause" | "prm" | "conf" | "fin" | "accord" | "bug";
 
 declare const __LUNE_COURONNE__: string;
 
@@ -398,6 +401,9 @@ export class Menu {
   private ecran: Ecran = "menu";
   /** Écran à rouvrir en fermant les paramètres. */
   private retourPrm: Ecran = "menu";
+  /** Écran à rouvrir en quittant « Signaler un bug » (menu principal ou Pause), et message déjà parti. */
+  private retourBug: Ecran = "menu";
+  private bugEnvoye = false;
   private ongletPrm = 0;
   private missionVue = -1;
   private fin: { cause: string; jour: number; victoire: boolean; etoiles: number; texte?: string; gravure?: string; suivante?: () => void; morts?: number } | null = null;
@@ -407,7 +413,7 @@ export class Menu {
     enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
     poserRegistre();
     const css = document.createElement("style");
-    css.textContent = CSS + CSS_STATS;
+    css.textContent = CSS + CSS_STATS + CSS_BUG;
     document.head.appendChild(css);
     this.root.className = "m5";
     const fond = document.createElement("div");
@@ -441,6 +447,7 @@ export class Menu {
     else if (e === "prm") this.montrer(this.retourPrm);
     else if (e === "conf") this.montrer("prm");
     else if (e === "accord") this.montrer("menu");
+    else if (e === "bug") this.montrer(this.retourBug);
     else if (e === "pause") this.fermerParametres();
     else if (e === "menu") this.fermer();
   }
@@ -632,7 +639,7 @@ export class Menu {
 
   private montrer(e: Ecran): void {
     this.ecran = e;
-    const jeu = e === "pause" || e === "fin" || ((e === "prm" || e === "conf") && this.retourPrm === "pause");
+    const jeu = e === "pause" || e === "fin" || ((e === "prm" || e === "conf") && this.retourPrm === "pause") || (e === "bug" && this.retourBug === "pause");
     this.root.classList.toggle("jeu", jeu);
     this.root.classList.toggle("principal", e === "menu");
     this.root.classList.add("on");
@@ -671,6 +678,7 @@ export class Menu {
 <p class="peu">${t("Vous pourrez changer d'avis à tout moment dans Paramètres > Jeu.")}</p>
 <div class="rang"><button class="btn sec" data-a="accordnon">${t("Non merci")}</button><button class="btn" data-a="accordoui">${t("Oui, j'accepte")}</button></div></div>`;
     }
+    if (e === "bug") return bugHtml(this.bugEnvoye);
     if (e === "menu") {
       return `<div class="gauche"><img class="lunec" alt="" src="${__LUNE_COURONNE__}"><h1>MOON CROWN</h1><div class="st">LTH Studio</div></div>
 <div class="droite">
@@ -679,7 +687,7 @@ export class Menu {
  <button class="mis boutique ferme" disabled><div class="num">${I.diamant}</div><div class="txt"><b>${t("Boutique")}</b></div><i class="soon">${t("à venir")}</i></button>
  <div class="deux">${mis(I.livre, "Encyclopédie", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}${mis(I.coupe, "Succès", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}</div>
  <div class="pied"><button class="mis" data-a="prm"><div class="num">${I.roue}</div>${t("Paramètres")}</button><button class="mis" data-a="savoir"><div class="num">${I.info}</div>${t("En savoir plus")}</button></div>
-</div><a class="bug" target="_blank" rel="noopener" href="https://github.com/thomasadietrich-lithem/dark-moon/issues/new?title=${encodeURIComponent("Bug " + __VERSION__)}&body=${encodeURIComponent("Version " + __VERSION__ + "\n\nCe qui s'est passé :\n\nCe que j'attendais :\n")}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><ellipse cx="12" cy="14" rx="5" ry="6.5"/><circle cx="12" cy="6.2" r="2.6"/><path d="M12 8.6v11.8M7 11.5 3.5 9.5M17 11.5l3.5-2M7 15H3M17 15h4M7.6 18.4 4.5 21M16.4 18.4l3.1 2.6M10.6 4 9 1.8M13.4 4 15 1.8"/></svg>${t("Signaler un bug")}</a><div class="ver">${t("version")} ${esc(__VERSION__)}</div>`;
+</div>${this.actions.signaler?.possible() ? `<button class="bug" data-a="bug">${ICONE_BUG}${t("Signaler un bug")}</button>` : `<a class="bug" target="_blank" rel="noopener" href="https://github.com/thomasadietrich-lithem/dark-moon/issues/new?title=${encodeURIComponent("Bug " + __VERSION__)}&body=${encodeURIComponent("Version " + __VERSION__ + "\n\nCe qui s'est passé :\n\nCe que j'attendais :\n")}">${ICONE_BUG}${t("Signaler un bug")}</a>`}<div class="ver">${t("version")} ${esc(__VERSION__)}</div>`;
     }
     if (e === "jouer") {
       const etl = PREFS.lire<Record<string, number>>("etoiles", {}).libre ?? 0;
@@ -744,7 +752,7 @@ ${t("Sons : enregistrements libres CC0 (OpenGameArt, Kenney, BigSoundBank).")}</
 ${mis(I.lune, "Reprendre", "", "reprendre", "prim", false)}
 ${mis(I.refaire, "Recommencer", "", "recommencer", "", false)}
 ${mis(I.roue, "Paramètres", "", "prm")}
-${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
+${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.actions.signaler?.possible() ? `<button class="bugp" data-a="bug">${ICONE_BUG}${t("Signaler un bug")}</button>` : ""}</div>`;
     }
     if (e === "prm" || e === "conf") {
       const og = (i: number, ic: string, nom: string) => `<button class="og${this.ongletPrm === i ? " on" : ""}" data-og="${i}"><div class="num">${ic}</div>${t(nom)}</button>`;
@@ -826,6 +834,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
     const A: Record<string, () => void> = {
       retour: () => this.retour(),
       continuer: () => this.fermer(),
+      bug: () => ((this.retourBug = this.ecran), (this.bugEnvoye = false), this.montrer("bug")),
       // C242 : mission gagnée, « Continuer » lance la suivante
       suite: () => {
         const n = this.actions.resume().suivante;
@@ -899,6 +908,12 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
       const f = A[b.dataset.a ?? ""];
       if (f) b.onclick = f;
     });
+    if (e === "bug")
+      brancherBug(sc, (texte) => {
+        this.actions.signaler?.bug(texte, this.retourBug === "pause" ? "partie" : "menu");
+        this.bugEnvoye = true;
+        this.montrer("bug");
+      });
     if (e === "fin") {
       // C391 / C399 (Thomas, 2026-12-20 18 h 55) : l'avis s'ouvre dans un encart à la place des chiffres, avec « Retour »
       // et « Envoyer mon avis » ; une fois envoyé, la ligne du bas le dit. Gardé sur l'appareil (clé dm_avis).
@@ -923,13 +938,14 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
       peindre(); etat();
       et.forEach((b) => (b.onclick = () => { note = Number(b.dataset.n); peindre(); }));
       // un toucher sur une étoile de l'écran de fin suffit : l'avis est gardé tout de suite
-      et1.forEach((b) => (b.onclick = () => { note = Number(b.dataset.n); peindre(); ecrire({ note, envoye: true }); etat(); }));
+      et1.forEach((b) => (b.onclick = () => { note = Number(b.dataset.n); peindre(); ecrire({ note, envoye: true }); etat(); this.actions.signaler?.avis(note, lire()[cle]?.com ?? ""); }));
       const com = sc.querySelector<HTMLTextAreaElement>(".fin .com");
       if (com) com.value = lire()[cle]?.com ?? "";
       if (plume) plume.onclick = () => fin?.classList.add("ecrit");
       sc.querySelector<HTMLElement>("[data-fbretour]")!.onclick = () => fin?.classList.remove("ecrit");
       if (envoi) envoi.onclick = () => {
         ecrire({ note, com: com?.value ?? "", envoye: true });
+        this.actions.signaler?.avis(note, com?.value ?? "");
         fin?.classList.remove("ecrit");
         etat();
       };
