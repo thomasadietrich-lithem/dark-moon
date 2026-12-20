@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.270 — 20 décembre 2026
+- Arbre technologique plus lisible : cases et textes plus grands, double-toucher pour lancer ou mettre en file (C367).
+- File d'attente visible : en carrés empilés à gauche du bouton Recherche, séparés au toucher avec une croix ; dans l'arbre, la fiche montre la file quand rien n'est choisi, et la nouvelle fiche a l'icône, le niveau, le prix et la durée sur une ligne (C373).
+- Arbre : numéro d'ordre sur les recherches en cours et en file ; « trop cher » cerclé d'orange, « inaccessible » raturé (C377).
+- Roue d'une case coupée en deux : à gauche en bleu les recherches qui manquent (badge de l'arbre), à droite en doré les constructions (marteaux croisés) ; bouton du ruban de la couleur de son côté (C379).
+- Le bouton « Domaine » s'appelle maintenant « Recherche ».
+
 ## 0.0.269 — 20 décembre 2026
 - Missions 4 et 5 : la recherche Brasero est acquise dès le départ (la mission 3 l'a déjà fait chercher).
 

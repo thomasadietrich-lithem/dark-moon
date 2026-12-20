@@ -660,5 +660,11 @@
  "Thomas, 2026-12-20 10 h 16-10 h 17 : « fouiller les fondations » arrive comme un cheveu sur la soupe ; « peut-être rénover la tour avec de la pierre ou du bois ». Un bouton « Rénover » sur la tour (région 6, déjà possédée) : 10 bois + 5 pierre, payés d'un coup. La pierre vient de la Carrière (objectif carriere). Chiffres bas exprès. Thomas, 2026-12-20 15 h 51 : 10 bois et 5 pierre.",
  "sq c",
  "it vide",
- "it c"
+ "it c",
+ "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g transform=\"rotate(-45 12 13)\"><rect x=\"8.6\" y=\"1.8\" width=\"6.8\" height=\"3.8\" rx=\".9\"/><path d=\"M12 5.6v15.4\"/></g><g transform=\"rotate(45 12 13)\"><rect x=\"8.6\" y=\"1.8\" width=\"6.8\" height=\"3.8\" rx=\".9\"/><path d=\"M12 5.6v15.4\"/></g></svg>",
+ "M{0} {1} A{2} {3} 0 0 {4} {5} {6} L{7} {8} A{9} {10} 0 0 {11} {12} {13} Z",
+ "roue arc",
+ "<svg width=\"{0}\" height=\"{1}\" viewBox=\"0 0 {2} {3}\"><path d=\"{4}\" fill=\"rgba(18,14,30,.42)\" stroke=\"rgba(255,214,120,.55)\" stroke-width=\"1.2\"/><path d=\"{5}\" fill=\"rgba(28,44,82,.6)\" stroke=\"rgba(127,180,255,.85)\" stroke-width=\"1.4\"/></svg>",
+ "gn r",
+ "gn c"
 ]

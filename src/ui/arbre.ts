@@ -60,6 +60,10 @@ export class ArbreTechno {
    *  en cours). Chacune se paie quand elle démarre ; s'il manque des ressources, la file attend. */
   file: string[] = [];
   private fileEl = document.createElement("div");
+  /** C373 : en jeu, la recherche en cours et la file, en carrés empilés à côté du bouton Domaine. */
+  private pile = document.createElement("div");
+  private pileOuverte = false;
+  private pileSig = "";
   private root = document.createElement("div");
   private stage = document.createElement("div");
   private fiche = document.createElement("div");
@@ -79,11 +83,11 @@ export class ArbreTechno {
       .arb .fi .debf{display:flex;justify-content:center;gap:12px;margin:6px 0}
       .arb .fi .debf span{display:flex;flex-direction:column;align-items:center;gap:2px}
       .arb .fi .debf small{opacity:.75}
-      .arb{position:fixed;z-index:20;display:none;flex-direction:column;gap:8px;box-sizing:border-box;color:#f2ecdc;font:13px Georgia,serif}
+      .arb{position:fixed;z-index:20;display:none;flex-direction:column;gap:8px;box-sizing:border-box;color:#f2ecdc;font:15px Georgia,serif}
       .arb.on{display:flex}
       .arb .w{background:rgba(14,12,24,.86);border:1px solid rgba(255,214,120,.35);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.45);backdrop-filter:blur(3px)}
       .arb .hd{display:flex;align-items:center;gap:8px;padding:8px 12px}
-      .arb .hd h2{font-size:17px;font-weight:normal;margin:0 auto 0 0;letter-spacing:.04em}
+      .arb .hd h2{font-size:19px;font-weight:normal;margin:0 auto 0 0;letter-spacing:.04em}
       .arb .fq{display:flex;gap:6px;align-items:center;font-size:13px}
       .arb .fq:empty{display:none}
       .arb .fq .ch{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:14px;background:rgba(10,8,18,.55);border:1px solid rgba(255,214,120,.6)}
@@ -101,40 +105,64 @@ export class ArbreTechno {
       .arb .st::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(255,214,120,.65),rgba(200,160,80,.5));border-radius:5px;border:2px solid rgba(14,12,24,.86)}
       .arb .st::-webkit-scrollbar-thumb:hover{background:#ffd678}
       .arb table{border-collapse:collapse;width:100%;table-layout:fixed}
-      .arb th{position:sticky;top:0;z-index:2;background:rgba(20,17,32,.98);font-weight:normal;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:8px 0;color:rgba(242,236,220,.7);border-bottom:1px solid rgba(255,214,120,.25)}
+      .arb th{position:sticky;top:0;z-index:2;background:rgba(20,17,32,.98);font-weight:normal;font-size:14px;letter-spacing:.08em;text-transform:uppercase;padding:8px 0;color:rgba(242,236,220,.7);border-bottom:1px solid rgba(255,214,120,.25)}
       .arb th:first-child{border-top-left-radius:8px}
       .arb th:last-child{border-top-right-radius:8px}
       .arb th.cour{color:#ffd678}
-      .arb td{padding:0;height:86px;text-align:center;vertical-align:middle;border-bottom:1px solid rgba(255,214,120,.08)}
+      .arb td{padding:0;height:104px;text-align:center;vertical-align:middle;border-bottom:1px solid rgba(255,214,120,.08)}
       .arb td.age{border-left:1px solid rgba(255,214,120,.08)}
-      .arb tr.grp td{height:26px;text-align:left;padding-left:12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#ffd678;background:rgba(255,214,120,.05)}
-      .arb td.nm{width:170px;text-align:left;position:relative;padding-left:14px}
-      .arb td.nm div{display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.15}
+      .arb tr.grp td{height:30px;text-align:left;padding-left:12px;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#ffd678;background:rgba(255,214,120,.05)}
+      .arb td.nm{width:190px;text-align:left;position:relative;padding-left:14px}
+      .arb td.nm div{display:flex;align-items:center;gap:6px;font-size:16px;line-height:1.15}
       .arb td.nm.fils{padding-left:40px}
       .arb td.nm.fils:before{content:"";position:absolute;left:22px;top:-1px;height:50%;width:12px;border-left:1px solid rgba(255,214,120,.45);border-bottom:1px solid rgba(255,214,120,.45);border-bottom-left-radius:6px}
       .arb .nd{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:3px;background:none!important;border:0!important;padding:2px;cursor:pointer}
-      .arb .nd .rd{position:relative;width:48px;height:48px;border-radius:8px;background:rgba(14,12,24,.74);border:1px solid rgba(255,214,120,.35);display:flex;align-items:center;justify-content:center}
-      .arb .nd .rm{position:absolute;right:-8px;top:-7px;min-width:20px;height:20px;border-radius:10px;background:#1c1830;border:1px solid rgba(255,214,120,.45);font-size:11px;font-weight:bold;line-height:18px;text-align:center;padding:0 2px;box-sizing:border-box}
+      .arb .nd .rd{position:relative;width:60px;height:60px;border-radius:8px;background:rgba(14,12,24,.74);border:1px solid rgba(255,214,120,.35);display:flex;align-items:center;justify-content:center}
+      .arb .nd .rm{position:absolute;right:-9px;top:-8px;min-width:23px;height:23px;border-radius:12px;background:#1c1830;border:1px solid rgba(255,214,120,.45);font-size:13px;font-weight:bold;line-height:21px;text-align:center;padding:0 2px;box-sizing:border-box}
       .arb .nd.acq .rd{border-color:#ffd678;background:rgba(255,214,120,.16);box-shadow:0 0 10px rgba(255,214,120,.35)}
       .arb .nd.acq .rm{border-color:#ffd678;color:#ffd678}
       .arb .nd.dis .rd{border-color:rgba(242,236,220,.9)}
-      .arb .nd.ver{opacity:.4}
       .arb .nd.enc .rd{border-color:#8fd0ff;box-shadow:0 0 12px rgba(143,208,255,.55);animation:rchp 1.6s ease-in-out infinite}
       @keyframes rchp{50%{box-shadow:0 0 4px rgba(143,208,255,.2)}}
       .arb small.enc{color:#8fd0ff}
       .arb .nd.sel .rd{box-shadow:0 0 0 2px #ffd678}
-      .arb .pz{display:flex;gap:6px;justify-content:center;font-size:11px;font-weight:bold}
+      .arb .pz{display:flex;gap:6px;justify-content:center;font-size:13px;font-weight:bold}
       .arb .pz span{display:inline-flex;align-items:center;gap:1px}
       .arb .pz span.non{filter:grayscale(1);opacity:.55}
       .arb .nd.acq .pz{visibility:hidden}
-      .arb .fi{width:220px;padding:14px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;overflow:auto}
-      .arb .fi h3{margin:0;font-weight:normal;font-size:16px}
+      .arb .fi{width:250px;padding:14px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;overflow:auto}
+      .arb .fi h3{margin:0;font-weight:normal;font-size:19px}
       .arb .fi p{margin:0;opacity:.9}
       .arb .fi small{opacity:.65}
-      .arb .fi .pz{font-size:14px;gap:10px}
-      .arb .fi .tt{width:100%;margin:2px 0 -2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+      .arb .fi .pz{font-size:16px;gap:10px}
+      .arb .fi .tt{width:100%;margin:2px 0 -2px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
       .arb .fi hr{width:80%;border:0;border-top:1px solid rgba(255,214,120,.35);margin:4px 0}
-      .arb .pz span.cr svg{display:block}`;
+      .arb .pz span.cr svg{display:block}
+      .arb .nd .pz{min-height:18px}
+      .arb .nd .ord{position:absolute;left:-9px;top:-8px;min-width:23px;height:23px;border-radius:12px;background:#12324a;border:1px solid #8fd0ff;color:#cfeaff;font-size:13px;font-weight:bold;line-height:21px;text-align:center}
+      .arb .nd.ver{opacity:.55}
+      .arb .nd.ver .rd{background:repeating-linear-gradient(135deg,rgba(14,12,24,.74) 0 7px,rgba(242,236,220,.07) 7px 9px);border-style:dashed;border-color:rgba(242,236,220,.3)}
+      .arb .nd.ver .rd::after{content:"";position:absolute;inset:6px;background:linear-gradient(to top right,transparent calc(50% - 1.5px),rgba(242,236,220,.55) calc(50% - 1.5px),rgba(242,236,220,.55) calc(50% + 1.5px),transparent calc(50% + 1.5px))}
+      .arb .nd.cher .rd{border-color:rgba(255,154,60,.7)}
+      .arb .fl{width:100%;display:flex;flex-direction:column;gap:10px;align-items:stretch}
+      .arb .fl .tt{text-align:center}
+      .arb .fl .it{position:relative;display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;background:rgba(10,8,18,.5);border:1px solid rgba(255,214,120,.45);text-align:left}
+      .arb .fl .it.vide{border-style:dashed;border-color:rgba(255,214,120,.22);min-height:56px;background:none}
+      .arb .fl .it.c{border-color:#8fd0ff;box-shadow:0 0 10px rgba(143,208,255,.35)}
+      .arb .fl .it b{position:absolute;left:-8px;top:-8px;width:20px;height:20px;border-radius:10px;background:#1c1830;border:1px solid rgba(255,214,120,.6);font-size:12px;line-height:18px;text-align:center;color:#ffd678}
+      .arb .fl .it .tx{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+      .arb .fl .it .tx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .arb .fl .it .jg{height:6px;border-radius:3px;background:rgba(242,236,220,.15);overflow:hidden}
+      .arb .fl .it .jg i{display:block;height:6px;background:#8fd0ff}
+      .arb .fl .it button.x{padding:2px 8px!important;font-size:14px}
+      .arb .fi .tete{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+      .arb .fi .tete .ic{position:relative;flex:none}
+      .arb .fi .tete .ic .rm{position:absolute;right:-6px;top:-6px;min-width:24px;height:24px;border-radius:12px;background:#1c1830;border:1px solid #ffd678;color:#ffd678;font-size:13px;font-weight:bold;line-height:22px;text-align:center}
+      .arb .fi .tete small{display:block;opacity:.7;font-size:13px;margin-top:2px}
+      .arb .fi .lc{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+      .arb .fi .lc .du{display:inline-flex;align-items:center;gap:4px;font-size:15px;opacity:.85}
+      .arb .fi > button{width:100%;padding:9px 12px;font-size:16px}
+      @media (max-height:520px){.arb td{height:90px}.arb td.nm{width:150px}.arb .fi{width:190px;padding:10px}.arb .nd .rd{width:56px;height:56px}}`;
     document.head.appendChild(css);
     this.root.className = "arb";
     const hd = document.createElement("div");
@@ -155,7 +183,7 @@ export class ArbreTechno {
       hd.appendChild(b);
     }
     this.fileEl.className = "fq";
-    hd.appendChild(this.fileEl);
+    // C373 : la file ne se lit plus en petit dans l'en-tête, mais en grand à droite (et en jeu sous Domaine)
     const close = document.createElement("button");
     close.textContent = "✕";
     close.title = tr("Fermer");
@@ -235,6 +263,8 @@ export class ArbreTechno {
     }
   }
 
+  private dernierToucher: { id: string; t: number } | null = null;
+
   /** C331 : mettre une recherche en file d'attente (3 en tout avec celle en cours). */
   mettreEnFile(t: Techno): boolean {
     if (!this.enCours || this.enCours.id === t.id || this.file.includes(t.id) || this.file.length >= 2 || this.etat(t) !== "dis") return false;
@@ -275,6 +305,76 @@ export class ArbreTechno {
         ch.appendChild(x);
       }
       this.fileEl.appendChild(ch);
+    });
+  }
+
+  /**
+   * C373 (Thomas, 2026-12-20 9 h 40 et 15 h 47) : en jeu, les recherches en cours et en file, en carrés empilés à
+   * gauche du bouton Domaine ; un toucher les sépare, chacune en file avec sa croix pour l'annuler.
+   */
+  placerPile(droite: number, haut: number, taille: number): void {
+    const p = this.pile;
+    if (!p.isConnected) {
+      p.className = "rpile";
+      const st = document.createElement("style");
+      st.textContent = `.rpile{position:fixed;z-index:9;display:flex;flex-direction:row-reverse;align-items:flex-start;cursor:pointer}
+.rpile .sq{position:relative;box-sizing:border-box;border-radius:8px;background:rgba(14,12,24,.86);border:1px solid rgba(255,214,120,.55);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.5);transition:margin .25s ease}
+.rpile .sq.c{border-color:#8fd0ff;box-shadow:0 0 10px rgba(143,208,255,.45)}
+.rpile .sq .jg{position:absolute;left:4px;right:4px;bottom:3px;height:4px;border-radius:2px;background:rgba(242,236,220,.15);overflow:hidden}
+.rpile .sq .jg i{display:block;height:4px;background:#8fd0ff}
+.rpile .sq .x{position:absolute;right:-7px;top:-7px;width:20px;height:20px;border-radius:10px;border:1px solid rgba(255,214,120,.6);background:#2a1a1a;color:#ffb0a0;font:12px Georgia,serif;line-height:18px;text-align:center;padding:0;cursor:pointer}
+.rpile .sq .n{position:absolute;left:-6px;top:-6px;width:16px;height:16px;border-radius:8px;background:#1c1830;border:1px solid rgba(255,214,120,.6);color:#ffd678;font:bold 10px Georgia,serif;line-height:14px;text-align:center}`;
+      document.head.appendChild(st);
+      document.body.appendChild(p);
+      p.onclick = () => { this.pileOuverte = !this.pileOuverte; this.pileSig = ""; };
+    }
+    const ids = [...(this.enCours ? [this.enCours.id] : []), ...this.file];
+    p.style.display = ids.length && !this.ouvert ? "flex" : "none";
+    if (!ids.length) { this.pileOuverte = false; return; }
+    const c = Math.round(taille);
+    p.style.left = `${Math.round(droite - (this.pileOuverte ? ids.length * (c + 10) : c + (ids.length - 1) * 6))}px`;
+    p.style.top = `${Math.round(haut)}px`;
+    const pr = Math.round((this.progres(this.horloge.jour) ?? 0) * 100);
+    const sig = `${ids.join(",")}|${this.pileOuverte}|${c}|${this.enCours ? pr : -1}`;
+    if (sig === this.pileSig) return;
+    this.pileSig = sig;
+    p.replaceChildren();
+    ids.forEach((id, i) => {
+      const t = TECHNOS.find((x) => x.id === id);
+      if (!t) return;
+      const q = document.createElement("div");
+      const enCours = i === 0 && !!this.enCours;
+      q.className = enCours ? "sq c" : "sq";
+      q.style.width = q.style.height = `${c}px`;
+      q.style.zIndex = String(10 - i);
+      // fermée : les carrés se recouvrent (décalés de 6 px) ; ouverte : côte à côte, avec un écart
+      q.style.marginRight = i === 0 ? "0" : this.pileOuverte ? "10px" : `${-c + 6}px`;
+      q.style.marginTop = this.pileOuverte || i === 0 ? "0" : `${i * 4}px`;
+      q.appendChild(icone(t.picto, Math.round(c * 0.7), "couleur"));
+      q.title = nomT(t);
+      if (enCours) {
+        const jg = document.createElement("span");
+        jg.className = "jg";
+        const fi = document.createElement("i");
+        fi.style.width = `${pr}%`;
+        jg.appendChild(fi);
+        q.appendChild(jg);
+      }
+      if (this.pileOuverte) {
+        const n = document.createElement("span");
+        n.className = "n";
+        n.textContent = String(i + 1);
+        q.appendChild(n);
+        if (!enCours) {
+          const x = document.createElement("button");
+          x.className = "x";
+          x.textContent = "✕";
+          x.title = tr("Retirer de la file");
+          x.onclick = (e) => { e.stopPropagation(); this.file = this.file.filter((k) => k !== id); this.pileSig = ""; };
+          q.appendChild(x);
+        }
+      }
+      p.appendChild(q);
     });
   }
 
@@ -443,30 +543,99 @@ export class ArbreTechno {
     b.dataset.id = t.id;
     const rd = document.createElement("div");
     rd.className = "rd";
-    rd.appendChild(icone(t.picto, 40, "couleur", e === "ver" ? 0.7 : 1));
+    rd.appendChild(icone(t.picto, 50, "couleur", e === "ver" ? 0.7 : 1));
     const rm = document.createElement("span");
     rm.className = "rm";
     rm.textContent = ROMAIN[t.niveau];
     rd.appendChild(rm);
-    b.append(rd, this.prixEl(t.prix, 14, t.ligne === "age" ? this.casesPour(t.age) : 0));
+    // C377 (Thomas, 2026-12-20 16 h 03) : l'ordre de la file se lit sur les pastilles (1 = en cours, 2, 3)
+    const rang = this.enCours?.id === t.id ? 0 : this.file.indexOf(t.id) + (this.enCours ? 1 : 0);
+    if (this.enCours?.id === t.id || this.file.includes(t.id)) {
+      const o = document.createElement("span");
+      o.className = "ord";
+      o.textContent = String(rang + 1);
+      rd.appendChild(o);
+    }
+    // C377 : « trop cher » (disponible mais pas les moyens) ne se confond plus avec « inaccessible » (raturé)
+    if (e === "dis" && this.enCours?.id !== t.id && !STOCKS.every((k) => (t.prix[k] ?? 0) <= this.lien.stocks()[k])) b.classList.add("cher");
+    b.append(rd, this.prixEl(t.prix, 16, t.ligne === "age" ? this.casesPour(t.age) : 0));
     // ce qu'un âge ouvre n'est plus sous le bouton (frise trop chargée) mais dans la fiche à droite (Thomas, 2026-12-17 20 h 33)
     b.onclick = () => {
+      // C367 (Thomas, 2026-12-20 15 h 31) : deux touchers rapides = lancer la recherche, ou la mettre en file d'attente
+      const maintenant = performance.now();
+      if (this.dernierToucher && this.dernierToucher.id === t.id && maintenant - this.dernierToucher.t < 450) {
+        this.dernierToucher = null;
+        this.choisi = t;
+        if (!this.enCours) this.lancer(t);
+        else this.mettreEnFile(t);
+        this.render();
+        return;
+      }
+      this.dernierToucher = { id: t.id, t: maintenant };
       this.choisi = this.choisi === t ? null : t;
       this.render();
     };
     return b;
   }
 
+  /** C373 : la file d'attente en grand dans la colonne de droite : en cours (jauge, jours), puis les suivantes (✕). */
+  private fileGrande(): HTMLElement {
+    const d = document.createElement("div");
+    d.className = "fl";
+    const tt = document.createElement("div");
+    tt.className = "tt";
+    tt.textContent = tr("File d'attente");
+    d.appendChild(tt);
+    const ids = [...(this.enCours ? [this.enCours.id] : []), ...this.file];
+    for (let i = 0; i < 3; i++) {
+      const it = document.createElement("div");
+      const t = TECHNOS.find((x) => x.id === ids[i]);
+      if (!t) {
+        it.className = "it vide";
+        d.appendChild(it);
+        continue;
+      }
+      const enCours = i === 0 && !!this.enCours;
+      it.className = enCours ? "it c" : "it";
+      const n = document.createElement("b");
+      n.textContent = String(i + 1);
+      const tx = document.createElement("div");
+      tx.className = "tx";
+      const nom = document.createElement("span");
+      nom.textContent = nomT(t);
+      tx.appendChild(nom);
+      it.append(n, icone(t.picto, 40, "couleur"), tx);
+      if (enCours && this.enCours) {
+        const jg = document.createElement("div");
+        jg.className = "jg";
+        const fi = document.createElement("i");
+        fi.style.width = `${Math.round((this.progres(this.horloge.jour) ?? 0) * 100)}%`;
+        jg.appendChild(fi);
+        const j = document.createElement("small");
+        j.textContent = tr("encore {n} jours").replace("{n}", String(Math.ceil(this.enCours.fin - this.horloge.jour)));
+        tx.append(jg, j);
+      } else {
+        const x = document.createElement("button");
+        x.className = "x";
+        x.textContent = "✕";
+        x.title = tr("Retirer de la file");
+        const id = t.id;
+        x.onclick = (e) => { e.stopPropagation(); this.file = this.file.filter((k) => k !== id); this.render(); };
+        it.appendChild(x);
+      }
+      it.onclick = () => { this.choisi = t; this.render(); };
+      d.appendChild(it);
+    }
+    return d;
+  }
+
   private renderFiche(): void {
     const f = this.fiche;
     f.innerHTML = "";
     const t = this.choisi;
+    // C373 (Thomas, 2026-12-20 15 h 47) : plus de texte d'aide ici ; sans pastille choisie, la file d'attente en grand
     if (!t) {
-      const p = document.createElement("p");
-      p.textContent = tr("Touchez une pastille pour lire sa description.");
-      const s = document.createElement("small");
-      s.textContent = tr("Un niveau débloqué ici se construit ensuite sur la carte.");
-      f.append(p, s);
+      f.appendChild(this.fileGrande());
       return;
     }
     const h = document.createElement("h3");
@@ -481,7 +650,24 @@ export class ArbreTechno {
     else if (!t.requis.every((r) => this.acquis.has(r))) st.textContent = `${tr("Demande")} : ${t.requis.map((r) => nomT(TECHNOS.find((x) => x.id === r)!)).join(", ")}`;
     else if (!this.assezDeCases(t)) st.textContent = `${tr("Demande")} : ${tr("{n} cases revendiquées").replace("{n}", String(this.casesPour(t.age)))} (${this.lien.cases?.() ?? 0} / ${this.casesPour(t.age)})`;
     else st.textContent = `${tr("Demande")} : ${tr(AGE_NOM[t.ligne === "age" ? t.age - 1 : t.age])}`;
-    f.append(icone(t.picto, 80, "couleur"), h);
+    // C373 : en-tête de fiche : la pastille avec son niveau, le nom, l'âge
+    const tete = document.createElement("div");
+    tete.className = "tete";
+    const ic = document.createElement("div");
+    ic.className = "ic";
+    ic.appendChild(icone(t.picto, 64, "couleur"));
+    if (t.ligne !== "age") {
+      const rm = document.createElement("span");
+      rm.className = "rm";
+      rm.textContent = ROMAIN[t.niveau];
+      ic.appendChild(rm);
+    }
+    const nm = document.createElement("div");
+    const ag = document.createElement("small");
+    ag.textContent = tr(AGE_NOM[t.age]);
+    nm.append(h, ag);
+    tete.append(ic, nm);
+    f.append(tete);
     // C232 (Thomas, 2026-12-19) : la fiche rappelle le coût (ressources + cases revendiquées), puis un trait,
     // puis ce que la recherche apporte
     const nCases = t.ligne === "age" ? this.casesPour(t.age) : 0;
@@ -489,12 +675,13 @@ export class ArbreTechno {
       const tc = document.createElement("div");
       tc.className = "tt";
       tc.textContent = tr("Coût");
-      f.append(tc, this.prixEl(t.prix, 22, nCases));
-      if (e !== "dis" || this.enCours?.id === t.id) {
-        const du = document.createElement("small");
-        du.textContent = tr("Durée : {n} jours").replace("{n}", String(dureeRecherche(t)));
-        if (this.enCours?.id !== t.id) f.appendChild(du);
-      }
+      const lc = document.createElement("div");
+      lc.className = "lc";
+      const du = document.createElement("span");
+      du.className = "du";
+      du.textContent = `⏳ ${tr("{n} jours").replace("{n}", String(dureeRecherche(t)))}`;
+      lc.append(this.prixEl(t.prix, 22, nCases), du);
+      f.append(tc, lc);
     }
     if (e !== "acq") f.appendChild(document.createElement("hr"));
     const ta = document.createElement("div");
@@ -521,9 +708,6 @@ export class ArbreTechno {
       s.textContent = `${tr("Recherche en cours")} · ${Math.round(pr * 100)} % · ${tr("encore {n} jours").replace("{n}", String(Math.ceil(this.enCours.fin - this.horloge.jour)))}`;
       f.appendChild(s);
     } else if (e === "dis") {
-      const duree = document.createElement("small");
-      duree.textContent = tr("Durée : {n} jours").replace("{n}", String(dureeRecherche(t)));
-      f.appendChild(duree);
       const st2 = this.lien.stocks();
       const ok = STOCKS.every((k) => (t.prix[k] ?? 0) <= st2[k]);
       const b = document.createElement("button");

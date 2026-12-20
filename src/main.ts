@@ -796,8 +796,8 @@ function choixPour(id: number): Choix[] {
 }
 
 /** C379 : segment « Rechercher » de la roue : lance la recherche, ou la met en file si une autre tourne. */
-/** C379 : en attente de l'accord de Thomas sur image. */
-const RECHERCHE_ROUE = false;
+/** C379 : validé par Thomas (2026-12-20 16 h 51). */
+const RECHERCHE_ROUE = true;
 function choixRecherche(ligne: string | undefined, n: number, quoi: string): Choix | null {
   if (!RECHERCHE_ROUE && !(window as unknown as { essaiRoue?: boolean }).essaiRoue) return null;
   const t = ligne ? TECHNOS.find((x) => x.ligne === ligne && x.niveau === n) : undefined;
@@ -807,10 +807,10 @@ function choixRecherche(ligne: string | undefined, n: number, quoi: string): Cho
   const file = !!arbre.enCours;
   return {
     picto: t.picto, style: "couleur", recherche: true,
-    nom: tr("Rechercher {n}").replace("{n}", quoi),
-    detail: prevue ? tr("Déjà dans le Domaine.") : file ? tr("Une recherche tourne déjà : celle-ci passe en file d'attente, payée à son départ.") : tr("Lance la recherche dans le Domaine."),
+    nom: quoi,
+    detail: prevue ? tr("Déjà lancée.") : file ? tr("Passe en file d'attente.") : "",
     duree: dureeRecherche(t), prix: file ? {} : t.prix,
-    bloque: prevue ? tr("Déjà dans le Domaine.") : undefined,
+    bloque: prevue ? tr("Déjà lancée.") : undefined,
     action: file ? tr("Mettre en file") : tr("Rechercher"),
     valider: () => { if (file) arbre!.mettreEnFile(t); else arbre!.lancer(t); },
   };

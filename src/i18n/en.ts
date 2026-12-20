@@ -1233,4 +1233,8 @@ export const EN: Record<string, string> = {
   "Mettre en file": "Queue",
   "File d'attente": "Queue",
   "{n} jours": "{n} days",
+  "Recherche": "Research",
+  "Construction": "Building",
+  "Déjà lancée.": "Already started.",
+  "Passe en file d'attente.": "Joins the queue.",
 };

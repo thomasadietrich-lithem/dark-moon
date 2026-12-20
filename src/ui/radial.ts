@@ -7,6 +7,7 @@ import { marquerBouton, marquerPrix } from "./prixvivants";
 import { modeTelephone } from "./ecran";
 import { tr } from "../i18n/i18n";
 import { SVG } from "./bandeau";
+const SVG_MARTEAU = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-45 12 13)"><rect x="8.6" y="1.8" width="6.8" height="3.8" rx=".9"/><path d="M12 5.6v15.4"/></g><g transform="rotate(45 12 13)"><rect x="8.6" y="1.8" width="6.8" height="3.8" rx=".9"/><path d="M12 5.6v15.4"/></g></svg>`;
 
 import { picto, quandPicto } from "../render/pictos";
 import { NOM_STOCK, PICTO_STOCK, STOCKS, type Prix, type Stock } from "../data/batiments";
@@ -104,9 +105,17 @@ export class MenuCirculaire {
       .rad .roue.on{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}
       .rad .it{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;font-size:11px;text-shadow:0 1px 2px #000;opacity:0;transition:opacity .18s, transform .18s}
       .rad.on .it{opacity:1}
-      .rad .it.rch canvas{border-color:#7fb4ff;box-shadow:0 0 0 3px rgba(127,180,255,.28),0 2px 8px rgba(0,0,0,.5)}
-      .rad .it.rch i.dm{position:absolute;top:-6px;right:-8px;width:22px;height:22px;border-radius:50%;background:#1d2a48;border:1px solid #7fb4ff;display:flex;align-items:center;justify-content:center}
-      .rad .it.rch i.dm svg{width:15px;height:15px}
+      .rad .it.rch canvas{background:radial-gradient(#26375e,#141c33);border-color:#7fb4ff;box-shadow:0 0 0 3px rgba(127,180,255,.22),0 2px 8px rgba(0,0,0,.5)}
+      .rad .it.rch.sel canvas{border-color:#bcd7ff;box-shadow:0 0 0 3px rgba(127,180,255,.5)}
+      .rad .it.rch i.dm{position:absolute;top:-4px;left:-6px;width:22px;height:22px;border-radius:50%;background:#1d2a48;border:1px solid #7fb4ff;display:flex;align-items:center;justify-content:center;color:#dce9ff}
+      .rad .it.rch i.dm svg{width:14px;height:14px}
+      .rad .it.cst i.mt{position:absolute;top:-4px;right:-6px;width:22px;height:22px;border-radius:50%;background:#3a2e18;border:1px solid #ffd678;display:flex;align-items:center;justify-content:center;color:#ffe7ad}
+      .rad .it.cst i.mt svg{width:14px;height:14px}
+      .rad .rbt .l1 i.gn{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px 2px 5px;border-radius:9px}
+      .rad .rbt .l1 i.gn svg{width:12px;height:12px}
+      .rad .rbt .l1 i.gn.r{color:#cfe0ff;background:rgba(40,62,110,.7);border:1px solid #7fb4ff}
+      .rad .rbt .l1 i.gn.c{color:#ffe7ad;background:rgba(70,54,24,.7);border:1px solid #ffd678}
+      .rad .it.rch span{color:#cfe0ff}
       .rad .it.gris canvas{filter:grayscale(1) brightness(.85);opacity:.45}
       .rad .it.verr canvas{filter:grayscale(.8) brightness(.7);border-color:rgba(200,190,170,.35)}
       .rad .it em{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;white-space:nowrap;font-style:normal;font-size:10px;line-height:14px;padding:1px 6px 1px 4px;border-radius:8px;background:linear-gradient(#4a4540,#2c2824);color:#f2dca4;border:1px solid rgba(214,190,140,.55);box-shadow:0 1px 3px rgba(0,0,0,.6)}
@@ -162,6 +171,8 @@ export class MenuCirculaire {
       .rad .rbt .l2 .fl{display:inline-flex;align-items:center;gap:0;margin:0 -2px 0 -4px}
       .rad .rbt .l2 .fl svg{width:10px;height:13px;margin-left:-5px}
       .rad .fi.rb .pil{height:30px;border-radius:15px;padding:0 16px;font:15px Georgia,serif;background:rgba(255,214,120,.16);border:1px solid #ffd678;color:#ffe7ad;cursor:pointer}
+      /* C379 : le bouton du ruban prend la couleur de son côté (bleu pour une recherche) */
+      .rad .fi.rb.rq .pil{background:rgba(127,180,255,.18);border-color:#7fb4ff;color:#dce9ff}
       .rad .fi.rb .pil:disabled{background:none;border-color:rgba(200,190,170,.3);color:rgba(242,236,220,.45);cursor:default;opacity:1}
       .rad .it.sel{z-index:2}
       .rad .it.dessous{opacity:.22;transition:opacity .15s}
@@ -196,7 +207,9 @@ export class MenuCirculaire {
     // l'écran, puis la roue s'ouvre un peu plus petite pour tenir en entier, chaque bouton à sa place préférée
     const k = modeTelephone() ? Math.max(0.75, Math.min(1, rh / 490)) : 1;
     // au-delà de six choix, le cercle s'élargit pour que pastilles et noms ne se touchent pas (C144)
-    const R = Math.round(Math.max(84, 86 / (2 * Math.sin(Math.PI / Math.max(6, choix.length)))) * k);
+    let R = Math.round(Math.max(84, 86 / (2 * Math.sin(Math.PI / Math.max(6, choix.length)))) * k);
+    // V2 de la roue partagée : chaque moitié garde la place de ses pastilles et de leurs noms
+    if (choix.some((c) => c.recherche)) R = Math.max(R, Math.round(112 * k));
     const pas = Math.min(0.95, (2 * Math.PI) / Math.max(6, choix.length));
     const items: HTMLButtonElement[] = [];
     // roue de sélection translucide qui s'ouvre sous les choix (Thomas, 2026-12-16)
@@ -209,8 +222,39 @@ export class MenuCirculaire {
       requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add("on")));
       return o;
     };
-    roue(R, Math.round(66 * k));
-    const angles = placerAngles(choix, sx, sy, R, rx, ry, rw, rh) ?? choix.map((_, i) => dir + (i - (choix.length - 1) / 2) * pas);
+    // C379 (Thomas, 2026-12-20 16 h 18) : un quart du premier cercle, en haut et coupé aux deux bouts, est réservé aux
+    // recherches ; les constructions occupent le reste du cercle
+    const nR = choix.filter((c) => c.recherche).length;
+    const fendue = nR > 0;
+    this.fendue = fendue;
+    let angles: number[];
+    if (nR) {
+      // V2 (Thomas, 2026-12-20 16 h 33) : le cercle coupé en deux à la verticale, bords de coupe parallèles ;
+      // à gauche en bleu les recherches, à droite en doré les constructions
+      const ep = Math.round(66 * k), ri = R - ep / 2, re = R + ep / 2, g = 8, c0 = re + 2;
+      const yo = Math.sqrt(re * re - (g / 2) ** 2), yi = Math.sqrt(ri * ri - (g / 2) ** 2);
+      const moitie = (sg: number) => {
+        const x = (c0 + sg * g / 2).toFixed(1);
+        // sg = 1 : droite (arc extérieur du haut vers le bas en passant par la droite) ; sg = -1 : gauche
+        const sw = sg > 0 ? 1 : 0;
+        return `M${x} ${(c0 - yo).toFixed(1)} A${re} ${re} 0 0 ${sw} ${x} ${(c0 + yo).toFixed(1)} L${x} ${(c0 + yi).toFixed(1)} A${ri} ${ri} 0 0 ${1 - sw} ${x} ${(c0 - yi).toFixed(1)} Z`;
+      };
+      const o = document.createElement("div");
+      o.className = "roue arc";
+      const tz = 2 * c0;
+      o.style.cssText = `left:${sx}px;top:${sy}px;width:${tz}px;height:${tz}px`;
+      o.innerHTML = `<svg width="${tz}" height="${tz}" viewBox="0 0 ${tz} ${tz}"><path d="${moitie(1)}" fill="rgba(18,14,30,.42)" stroke="rgba(255,214,120,.55)" stroke-width="1.2"/><path d="${moitie(-1)}" fill="rgba(28,44,82,.6)" stroke="rgba(127,180,255,.85)" stroke-width="1.4"/></svg>`;
+      this.root.prepend(o);
+      requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add("on")));
+      const nB = choix.length - nR;
+      const pasR = Math.min(0.8, (Math.PI - 0.7) / Math.max(1, nR - 1));
+      const pasB = Math.min(0.8, (Math.PI - 0.7) / Math.max(1, nB - 1));
+      let iR = 0, iB = 0;
+      angles = choix.map((c) => c.recherche ? Math.PI - (iR++ - (nR - 1) / 2) * pasR : (iB++ - (nB - 1) / 2) * pasB);
+    } else {
+      roue(R, Math.round(66 * k));
+      angles = placerAngles(choix, sx, sy, R, rx, ry, rw, rh) ?? choix.map((_, i) => dir + (i - (choix.length - 1) / 2) * pas);
+    }
     choix.forEach((c, i) => {
       const a = angles[i];
       const b = document.createElement("button");
@@ -224,7 +268,16 @@ export class MenuCirculaire {
       b.append(dessin(c.picto, Math.round((c.picto === "loupe" ? 44 : 50) * Math.max(0.88, k)), 1, c.style ?? "couleur" /* C274 (Thomas, 2026-12-19 16 h 32) : pictos en couleur dans la roue */), n);
       // C359 (Thomas, 2026-12-20 10 h 38) : bâtiment pas encore débloqué par sa recherche : gris transparent
       if (c.gris) b.classList.add("gris");
+      if (fendue && !c.recherche) {
+        // C379 V2 (Thomas, 2026-12-20 16 h 39) : côté construction, un petit marteau, pendant du Domaine côté recherche
+        b.classList.add("cst");
+        const m = document.createElement("i");
+        m.className = "mt";
+        m.innerHTML = SVG_MARTEAU;
+        b.append(m);
+      }
       if (c.recherche) {
+        // C379 : la pastille de recherche = l'arborescence du Domaine en grand ; le titre dit quoi (Scierie II, Brasero)
         b.classList.add("rch");
         const m = document.createElement("i");
         m.className = "dm";
@@ -425,6 +478,7 @@ export class MenuCirculaire {
    * de la pastille, qui part de son centre vers l'extérieur ; les pastilles traversées sont découpées (marge de 5 px) ;
    * nom + prix sur la ligne 1, effet + durée (ou ce qui manque, en rouge) sur la ligne 2, bouton en pilule au bout.
    */
+  private fendue = false;
   private ruban(c: Choix, b: HTMLElement, sx: number, sy: number, force?: boolean): void {
     this.root.querySelector(".fi")?.remove();
     const cv = b.querySelector("canvas") ?? b;
@@ -446,7 +500,7 @@ export class MenuCirculaire {
       o.classList.add("dessous");
     }
     const f = document.createElement("div");
-    f.className = "fi rb" + (droite ? "" : " g");
+    f.className = "fi rb" + (droite ? "" : " g") + (c.recherche ? " rq" : "");
     const corps = document.createElement("div");
     corps.className = "rbc";
     const txt = document.createElement("div");
@@ -456,6 +510,13 @@ export class MenuCirculaire {
     const nom = document.createElement("b");
     nom.textContent = c.nom;
     const { el: px, ok } = this.prix(c);
+    // C379 V2 : le ruban rappelle de quel côté on est (Recherche en bleu, Construction en doré)
+    if (this.fendue && false) {
+      const k = document.createElement("i");
+      k.className = c.recherche ? "gn r" : "gn c";
+      k.innerHTML = `${c.recherche ? SVG.arbre : SVG_MARTEAU}${c.recherche ? tr("Recherche") : tr("Construction")}`;
+      l1.append(k);
+    }
     l1.append(nom, px);
     const l2 = document.createElement("div");
     l2.className = "l2";
