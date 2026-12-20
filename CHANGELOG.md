@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.242 — 20 décembre 2026
+- Mission 4 rév. 22 : départ avec 20 nourriture au lieu de 30. Essai sans rien construire : pas de famine sur 140 jours (nourriture de 20 à 6).
+
 ## 0.0.241 — 20 décembre 2026
 - Mission 4 rév. 21 : « Le registre des tailles » arrive à la fin de l'objectif de la tour, avant la chambre ; « Lever une taxe d'urgence » ne s'ouvre qu'une fois le registre réglé. Le champ priorite des événements clés est maintenant lu.
 
