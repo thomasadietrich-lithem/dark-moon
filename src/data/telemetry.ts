@@ -1,6 +1,6 @@
 /**
  * Réglages des statistiques de jeu (`src/telemetry/telemetry.ts`, Thomas, 2026-12-20). `url` : l'adresse
- * `…/api/events` affichée par `aws/deploiement/TOUT_DEPLOYER.bat` (sortie « AdresseEvenements » de la pile
+ * `…/api/events` affichée par la mise à jour GitHub « Mettre AWS a jour » (sortie « AdresseEvenements » de la pile
  * « mooncrown-stats ») ; vide, rien n'est jamais demandé ni envoyé.
  */
 export const TELEMETRY = {

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LTH Studio - pilotage</title>
+<style>
+  /* Tableau de bord commun LTH Studio : un onglet par jeu. Chaque onglet montre la page du jeu (/caveroller/,
+     /mooncrown/), servie par la meme adresse et le meme mot de passe. Page seule, sans bibliotheque exterieure. */
+  :root {
+    color-scheme: dark;
+    --page: #111110; --surface: #1a1a19; --line: #33322f;
+    --text: #f0efec; --text2: #c3c2b7; --muted: #8f8e85; --accent: #c98500; --ok: #199e70;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header .studio { height: 40px; image-rendering: pixelated; display: block; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  header .sous { color: var(--muted); font-size: 13px; }
+  nav { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+  nav button { display: flex; align-items: center; gap: 10px; background: var(--surface); color: var(--text2); border: 1px solid var(--line);
+    padding: 6px 12px 6px 8px; font: inherit; cursor: pointer; text-align: left; min-height: 48px; }
+  nav button img { height: 32px; display: block; }
+  nav button b { display: block; font-weight: 600; color: var(--text); }
+  nav button small { display: block; font-size: 12px; color: var(--muted); }
+  nav button[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+  nav button[aria-selected="true"] small { color: var(--text2); }
+  .point { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); margin-right: 5px; vertical-align: 1px; }
+  .point.vivant { background: var(--ok); }
+  iframe { flex: 1; width: 100%; border: 0; background: var(--page); }
+</style>
+</head>
+<body>
+<header>
+  <img class="studio" src="logo_studio.png" alt="LTH Studio">
+  <div>
+    <h1>LTH Studio · pilotage</h1>
+    <div class="sous">Tous les jeux, une seule adresse. Chiffres recalculés toutes les 10 minutes.</div>
+  </div>
+  <nav role="tablist" id="onglets"></nav>
+</header>
+<iframe id="vue" title="Tableau de bord du jeu"></iframe>
+<script>
+"use strict";
+// Pour ajouter un jeu : une ligne ici, et une entrée dans aws/plateforme/pilotage.yaml.
+const JEUX = [
+  { id: "mooncrown", nom: "Moon Crown", logo: "logo_mooncrown.png" },
+  { id: "caveroller", nom: "Cave Roller", logo: "logo_caveroller.png" },
+];
+const nav = document.getElementById("onglets");
+const vue = document.getElementById("vue");
+const boutons = {};
+
+function depuis(iso) {
+  const t = Date.parse(iso);
+  if (isNaN(t)) return "";
+  const min = Math.round((Date.now() - t) / 60000);
+  if (min < 60) return "il y a " + Math.max(min, 0) + " min";
+  if (min < 48 * 60) return "il y a " + Math.round(min / 60) + " h";
+  return "il y a " + Math.round(min / 1440) + " j";
+}
+
+function ouvrir(id) {
+  for (const j of JEUX) boutons[j.id].setAttribute("aria-selected", String(j.id === id));
+  vue.src = id + "/";
+  history.replaceState(null, "", "#" + id);
+}
+
+for (const j of JEUX) {
+  const b = document.createElement("button");
+  b.setAttribute("role", "tab");
+  const img = document.createElement("img"); img.src = j.logo; img.alt = "";
+  const txt = document.createElement("span");
+  const nom = document.createElement("b"); nom.textContent = j.nom;
+  const etat = document.createElement("small"); etat.textContent = "…";
+  txt.append(nom, etat); b.append(img, txt);
+  b.addEventListener("click", () => ouvrir(j.id));
+  nav.append(b);
+  boutons[j.id] = b;
+  // Petit résumé sous le nom : nombre de parties et fraîcheur des chiffres.
+  fetch(j.id + "/data.json", { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((d) => {
+      const n = Array.isArray(d.runs) ? d.runs.length : 0;
+      const quand = d.maj ? depuis(d.maj) : d.genere || "";
+      const p = document.createElement("span"); p.className = "point" + (d.maj && Date.now() - Date.parse(d.maj) < 30 * 60000 ? " vivant" : "");
+      etat.textContent = "";
+      etat.append(p, document.createTextNode(n + " partie" + (n > 1 ? "s" : "") + (quand ? " · " + quand : "")));
+    })
+    .catch(() => { etat.textContent = "chiffres indisponibles"; });
+}
+const voulu = location.hash.slice(1);
+ouvrir(JEUX.some((j) => j.id === voulu) ? voulu : JEUX[0].id);
+</script>
+</body>
+</html>

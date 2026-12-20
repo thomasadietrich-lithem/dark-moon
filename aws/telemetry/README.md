@@ -18,8 +18,7 @@ Le bilan est incrémental : chaque fichier d'événements n'est lu qu'une seule 
 - `test-bilan.mjs` : essais sans AWS des quatre fonctions, lues dans le modèle (lancés par `npm test`).
 - `dashboard/` : la page (`index.html`), `noms.json` (titres des missions, événements et objectifs, refait par
   `noms.mjs` à partir du jeu), les deux logos, et `exemple.mjs` qui fabrique des données d'exemple pour travailler la page.
-- `../deploiement/` : les outils en double-clic de Thomas (même principe que Cave Roller) et `Outils/acces.yaml`
-  (rôle « lth-deploiement-mooncrown » et plafond de droits « mooncrown-limite-fonctions »).
+- `../jeu.json` : la description du jeu pour la mise à jour commune LTH (voir `../plateforme/LISEZ-MOI.md`).
 
 ## Sécurité
 
@@ -29,7 +28,7 @@ Le bilan est incrémental : chaque fichier d'événements n'est lu qu'une seule 
   `https://localhost`, iPhone `capacitor://localhost`) peuvent envoyer, en `POST`, avec l'empreinte du contenu.
 - La fonction ne lit jamais l'adresse IP, garde des nombres et des textes courts (50 événements, 64 Ko par lot).
 - Coupe-circuit : plus de 300 appels en 5 minutes ou 20 000 en un jour → la réception se ferme seule (les joueurs
-  gardent leurs événements). `TOUT_DEPLOYER` rouvre. Budget et alertes par courriel si une adresse est donnée.
+  gardent leurs événements). La mise à jour GitHub rouvre. Budget du compte : dans le socle commun (`lth-compte-mensuel`).
 - Tableau de bord : mot de passe (utilisateur `lth`) vérifié par CloudFront ; en-têtes de sécurité AWS.
 - Toutes les ressources commencent par `mooncrown-` et portent `projet=mooncrown`. Le rôle de mise en ligne ne peut
   toucher qu'à elles (refus explicite sur toute autre distribution CloudFront, donc jamais celle de Cave Roller), et
@@ -52,4 +51,6 @@ aucune question, aucun envoi. Une fois la pile en ligne, coller la sortie `Adres
 
 ## Mettre en ligne
 
-Voir `../deploiement/LISEZ-MOI.txt`. Pas encore déployé ni essayé en vrai au 2026-12-20.
+Automatique : après chaque fusion sur `main` qui touche `aws/`, GitHub lance « Mettre AWS a jour »
+(`.github/workflows/aws.yml`), qui met à jour cette pile puis le tableau de bord commun LTH. Il faut d'abord le socle
+(`../plateforme/installer.sh`, une fois, dans CloudShell). Pas encore déployé ni essayé en vrai au 2026-12-20.

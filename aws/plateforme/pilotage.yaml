@@ -1,0 +1,198 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  LTH Studio - tableau de bord commun (Thomas, 2026-12-20). UNE adresse et UN mot de passe pour suivre tous les jeux :
+  la page d'accueil (seau lth-pilotage), puis /caveroller/ et /mooncrown/ qui lisent les tableaux de bord de chaque jeu
+  (leurs seaux prives, leurs fonctions d'etiquettes) sans rien copier. Mis a jour par GitHub depuis la branche main de
+  Moon Crown (role lth-github-pilotage). Ne cree aucune fonction Lambda et ne touche a aucune pile de jeu.
+
+Parameters:
+  MotDePasse:
+    Type: String
+    NoEcho: true
+    AllowedPattern: "^[A-Za-z0-9]{12,64}$"
+    ConstraintDescription: 12 a 64 signes, lettres et chiffres seulement.
+    Description: Mot de passe du tableau de bord (utilisateur lth), lu dans Parameter Store (/lth/pilotage/mot-de-passe).
+  EtiquettesCaveRoller:
+    Type: String
+    AllowedPattern: "^[a-z0-9]+\\.lambda-url\\.[a-z0-9-]+\\.on\\.aws$"
+    Description: Domaine de la fonction caveroller-stats-etiquettes.
+  EtiquettesMoonCrown:
+    Type: String
+    AllowedPattern: "^[a-z0-9]+\\.lambda-url\\.[a-z0-9-]+\\.on\\.aws$"
+    Description: Domaine de la fonction mooncrown-stats-etiquettes.
+  Empreinte:
+    Type: String
+    Default: ""
+    Description: Empreinte du modele en ligne (SHA-256), posee par GitHub pour ne pas republier ce qui est deja en ligne.
+
+Resources:
+  SeauPortail:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "lth-pilotage-${AWS::AccountId}-${AWS::Region}"
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      Tags: [{ Key: projet, Value: lth }]
+
+  PolitiqueSeauPortail:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SeauPortail
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: HttpsSeulement
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource: [!GetAtt SeauPortail.Arn, !Sub "${SeauPortail.Arn}/*"]
+            Condition:
+              Bool:
+                "aws:SecureTransport": "false"
+          - Sid: LectureParCloudFrontSeulement
+            Effect: Allow
+            Principal: { Service: cloudfront.amazonaws.com }
+            Action: s3:GetObject
+            Resource: !Sub "${SeauPortail.Arn}/*"
+            Condition:
+              StringEquals:
+                "AWS:SourceArn": !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
+
+  AccesSeaux:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: lth-pilotage-seaux
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  AccesFonctions:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: lth-pilotage-fonctions
+        OriginAccessControlOriginType: lambda
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # Mot de passe, puis aiguillage : /caveroller/x et /mooncrown/x lisent x chez le jeu.
+  Acces:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: lth-pilotage-acces
+      AutoPublish: true
+      FunctionConfig:
+        Comment: LTH Studio - mot de passe du tableau de bord commun et aiguillage vers chaque jeu.
+        Runtime: cloudfront-js-2.0
+      FunctionCode: !Sub
+        - |
+          function handler(event) {
+            var r = event.request, h = r.headers.authorization;
+            if (!h || h.value !== "Basic ${Jeton}") {
+              return { statusCode: 401, statusDescription: "Unauthorized", headers: { "www-authenticate": { value: "Basic realm=\"LTH Studio\"" }, "cache-control": { value: "no-store" } } };
+            }
+            delete r.headers.authorization;
+            var m = r.uri.match(/^\/(caveroller|mooncrown)(\/.*)?$/);
+            if (m) {
+              if (!m[2]) return { statusCode: 301, statusDescription: "Moved", headers: { location: { value: "/" + m[1] + "/" } } };
+              r.uri = m[2];
+            }
+            if (r.uri.slice(-1) === "/") r.uri += "index.html";
+            return r;
+          }
+        - Jeton: !Base64
+            Fn::Sub: "lth:${MotDePasse}"
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      Tags: [{ Key: projet, Value: lth }]
+      DistributionConfig:
+        Enabled: true
+        Comment: LTH Studio - tableau de bord commun (mot de passe obligatoire)
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: portail
+            DomainName: !GetAtt SeauPortail.RegionalDomainName
+            OriginAccessControlId: !GetAtt AccesSeaux.Id
+            S3OriginConfig: { OriginAccessIdentity: "" }
+          - Id: caveroller-tableau
+            DomainName: !Sub "caveroller-tableau-${AWS::AccountId}-${AWS::Region}.s3.${AWS::Region}.amazonaws.com"
+            OriginAccessControlId: !GetAtt AccesSeaux.Id
+            S3OriginConfig: { OriginAccessIdentity: "" }
+          - Id: mooncrown-tableau
+            DomainName: !Sub "mooncrown-tableau-${AWS::AccountId}-${AWS::Region}.s3.${AWS::Region}.amazonaws.com"
+            OriginAccessControlId: !GetAtt AccesSeaux.Id
+            S3OriginConfig: { OriginAccessIdentity: "" }
+          - Id: caveroller-etiquettes
+            DomainName: !Ref EtiquettesCaveRoller
+            OriginAccessControlId: !GetAtt AccesFonctions.Id
+            CustomOriginConfig: { OriginProtocolPolicy: https-only, OriginSSLProtocols: [TLSv1.2] }
+          - Id: mooncrown-etiquettes
+            DomainName: !Ref EtiquettesMoonCrown
+            OriginAccessControlId: !GetAtt AccesFonctions.Id
+            CustomOriginConfig: { OriginProtocolPolicy: https-only, OriginSSLProtocols: [TLSv1.2] }
+        CacheBehaviors:
+          - PathPattern: caveroller/api/tags
+            TargetOriginId: caveroller-etiquettes
+            ViewerProtocolPolicy: https-only
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+            Compress: false
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad # CachingDisabled
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac # AllViewerExceptHostHeader
+            FunctionAssociations: [{ EventType: viewer-request, FunctionARN: !GetAtt Acces.FunctionMetadata.FunctionARN }]
+          - PathPattern: mooncrown/api/tags
+            TargetOriginId: mooncrown-etiquettes
+            ViewerProtocolPolicy: https-only
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+            Compress: false
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+            FunctionAssociations: [{ EventType: viewer-request, FunctionARN: !GetAtt Acces.FunctionMetadata.FunctionARN }]
+          - PathPattern: caveroller/*
+            TargetOriginId: caveroller-tableau
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            ResponseHeadersPolicyId: 67f7725c-6f97-4210-82d7-5512b31e9d03 # SecurityHeadersPolicy (geree par AWS)
+            FunctionAssociations: [{ EventType: viewer-request, FunctionARN: !GetAtt Acces.FunctionMetadata.FunctionARN }]
+          - PathPattern: mooncrown/*
+            TargetOriginId: mooncrown-tableau
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            ResponseHeadersPolicyId: 67f7725c-6f97-4210-82d7-5512b31e9d03
+            FunctionAssociations: [{ EventType: viewer-request, FunctionARN: !GetAtt Acces.FunctionMetadata.FunctionARN }]
+        DefaultCacheBehavior:
+          TargetOriginId: portail
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          Compress: true
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+          ResponseHeadersPolicyId: 67f7725c-6f97-4210-82d7-5512b31e9d03
+          FunctionAssociations: [{ EventType: viewer-request, FunctionARN: !GetAtt Acces.FunctionMetadata.FunctionARN }]
+
+Outputs:
+  AdresseTableau:
+    Description: Le tableau de bord commun (utilisateur lth).
+    Value: !Sub "https://${Distribution.DomainName}/"
+  DistributionId:
+    Value: !Ref Distribution
+  DashboardBucketName:
+    Value: !Ref SeauPortail
+  Empreinte:
+    Value: !Ref Empreinte
