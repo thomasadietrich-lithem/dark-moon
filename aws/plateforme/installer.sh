@@ -29,9 +29,12 @@ vert "[ok] Compte LTH Studio, region Paris"
 # --- 2. Ce qui existe deja ---------------------------------------------------------------------------
 aws iam get-policy --policy-arn "arn:aws:iam::$COMPTE:policy/lth-limite-fonctions" >/dev/null 2>&1 \
   || jaune "[attention] Le plafond lth-limite-fonctions (Cave Roller) est absent : la mise a jour de Cave Roller echouera."
+# Plafond des fonctions de Moon Crown : s'il existe deja (pile mooncrown-acces de l'ancien outil du PC), on le garde
+# tel quel et le socle s'en sert ; rien n'est supprime.
+CREER_LIMITE=oui
 if aws iam get-policy --policy-arn "arn:aws:iam::$COMPTE:policy/mooncrown-limite-fonctions" >/dev/null 2>&1; then
   pile=$(aws cloudformation describe-stack-resources --stack-name "$PILE" --logical-resource-id LimiteMoonCrown --query 'StackResources[0].PhysicalResourceId' --output text 2>/dev/null || true)
-  [ -n "$pile" ] || stop "mooncrown-limite-fonctions existe deja hors du socle (ancien INSTALLER_ACCES ?). Supprimer la pile mooncrown-acces dans CloudFormation, puis relancer."
+  [ -n "$pile" ] || { CREER_LIMITE=non; vert "[ok] Plafond mooncrown-limite-fonctions deja present (ancien outil du PC) : garde tel quel"; }
 fi
 if aws iam list-open-id-connect-providers --query 'OpenIDConnectProviderList[].Arn' --output text | grep -q 'token.actions.githubusercontent.com'; then
   # Deja la ? S'il vient de ce socle, il faut le garder dans le socle.
@@ -85,7 +88,7 @@ curl -fsSL "$SOURCE/socle.yaml" -o "$TMP/socle.yaml" || stop "Modele introuvable
 echo "[..] Socle : envoi (1 a 3 minutes)..."
 if ! aws cloudformation deploy --template-file "$TMP/socle.yaml" --stack-name "$PILE" --capabilities CAPABILITY_NAMED_IAM \
      --tags projet=lth --no-fail-on-empty-changeset --parameter-overrides \
-     "CreerFournisseurGitHub=$FOURNISSEUR" "CreerMoniteurAnomalies=$CREER_MONITEUR" "MoniteurAnomaliesExistant=$MONITEUR" \
+     "CreerFournisseurGitHub=$FOURNISSEUR" "CreerLimiteMoonCrown=$CREER_LIMITE" "CreerMoniteurAnomalies=$CREER_MONITEUR" "MoniteurAnomaliesExistant=$MONITEUR" \
      "CourrielAlertes=$COURRIEL" >/dev/null; then
   aws cloudformation describe-stack-events --stack-name "$PILE" --max-items 30 \
     --query "StackEvents[?contains(ResourceStatus,'FAILED')].[LogicalResourceId,ResourceStatusReason]" --output text | sed "s/$COMPTE/<COMPTE>/g"

@@ -17,6 +17,11 @@ Parameters:
     AllowedValues: ["oui", "non"]
     Default: "oui"
     Description: non si un moniteur d'anomalies par service existe deja (un seul permis par compte).
+  CreerLimiteMoonCrown:
+    Type: String
+    AllowedValues: ["oui", "non"]
+    Default: "oui"
+    Description: non si mooncrown-limite-fonctions existe deja (pile mooncrown-acces de l'ancien outil du PC, gardee telle quelle).
   MoniteurAnomaliesExistant:
     Type: String
     Default: ""
@@ -42,6 +47,7 @@ Parameters:
 
 Conditions:
   CreerFournisseur: !Equals [!Ref CreerFournisseurGitHub, "oui"]
+  CreerLimite: !Equals [!Ref CreerLimiteMoonCrown, "oui"]
   CreerMoniteur: !Equals [!Ref CreerMoniteurAnomalies, "oui"]
   ACourriel: !Not [!Equals [!Ref CourrielAlertes, ""]]
   AnomaliesParCourriel: !And
@@ -61,6 +67,7 @@ Resources:
   # Plafond de droits des fonctions de Moon Crown (celui de Cave Roller, "lth-limite-fonctions", existe deja : pile lth-acces).
   LimiteMoonCrown:
     Type: AWS::IAM::ManagedPolicy
+    Condition: CreerLimite
     Properties:
       ManagedPolicyName: mooncrown-limite-fonctions
       Description: Plafond de droits des fonctions de Moon Crown.
@@ -271,6 +278,11 @@ Resources:
                 Effect: Allow
                 Action: "events:*"
                 Resource: !Sub "arn:aws:events:${AWS::Region}:${AWS::AccountId}:rule/mooncrown-*"
+              # Pour retirer l'ancien budget mooncrown-budget-mensuel si une premiere pile l'avait cree.
+              - Sid: Budget
+                Effect: Allow
+                Action: "budgets:*"
+                Resource: !Sub "arn:aws:budgets::${AWS::AccountId}:budget/mooncrown-*"
               - Sid: PageEnLigne
                 Effect: Allow
                 Action: "cloudfront:*"
@@ -299,7 +311,7 @@ Resources:
                 Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/mooncrown-stats-*"
                 Condition:
                   StringEquals:
-                    "iam:PermissionsBoundary": !Ref LimiteMoonCrown
+                    "iam:PermissionsBoundary": !Sub "arn:aws:iam::${AWS::AccountId}:policy/mooncrown-limite-fonctions"
               - Sid: RolesAutres
                 Effect: Allow
                 Action: [iam:DeleteRole, iam:TagRole, iam:UntagRole, iam:UpdateRoleDescription]
