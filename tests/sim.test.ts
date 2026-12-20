@@ -428,3 +428,36 @@ test("statistiques : code joueur et nettoyage", () => {
   assert.match(playerCode("x"), /^[A-HJ-NP-Z2-9]{5}$/);
   assert.deepEqual(clean({ a: 1.234, b: "x".repeat(100), c: () => 1, "d-e": 2, f: NaN, g: true }), { a: 1.23, b: "x".repeat(80), g: true });
 });
+
+import { genererPartie, controler, anneauxDepuis, normaliserGraine } from "../src/world/generation";
+import { TERRAINS, EXIGENCES } from "../src/data/generation";
+import { BATIMENT_RESSOURCE as BAT_GEN } from "../src/data/batiments";
+
+test("mode libre : même graine, même partie", () => {
+  for (const g of [1, 42, 123456, 999999]) assert.deepEqual(genererPartie(g), genererPartie(g));
+  assert.notDeepEqual(genererPartie(5).scenario.objectifs.map((o) => o.id).join() + genererPartie(5).citadelle, "");
+  assert.equal(normaliserGraine(0), 1);
+  assert.equal(normaliserGraine(1000000), normaliserGraine(1000000));
+});
+
+test("mode libre : 300 graines respectent la règle des anneaux", () => {
+  const ages = new Set<number>(), terrains = new Set<string>(), departs = new Set<string>();
+  for (let g = 1; g <= 300; g++) {
+    const p = genererPartie(g * 7919);
+    const t = TERRAINS.find((x) => x.cle === p.terrain)!;
+    assert.ok(controler(t, p.citadelle, p.age).every((c) => c.ok), `graine ${p.graine} : règle non tenue`);
+    const an = anneauxDepuis(t, p.citadelle);
+    for (const c of p.cases) {
+      assert.ok(an[c.region] >= 1 && an[c.region] <= 2, `graine ${p.graine} : case de départ ${c.region} trop loin`);
+      assert.equal(t.cases[c.region].r, c.ressource);
+      assert.equal(BAT_GEN[c.ressource].id, c.batiment);
+    }
+    assert.ok(p.scenario.objectifs.length >= 2, `graine ${p.graine} : trop peu d'objectifs`);
+    assert.equal(new Set(p.scenario.objectifs.map((o) => o.id)).size, p.scenario.objectifs.length);
+    assert.ok(EXIGENCES[p.age]);
+    ages.add(p.age); terrains.add(p.terrain); departs.add(`${p.terrain}:${p.citadelle}`);
+  }
+  assert.ok(ages.size >= 3, `âges tirés : ${[...ages]}`);
+  assert.ok(terrains.size >= 3, `cartes tirées : ${[...terrains]}`);
+  assert.ok(departs.size >= 15, `départs différents : ${departs.size}`);
+});

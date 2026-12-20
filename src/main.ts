@@ -2886,9 +2886,10 @@ function insererObjectif(it: { id: string; place: number; base: number }): void 
 
 /** Règle le jeu sur le scénario de la partie (mission ou partie libre) : objectifs, widgets, dévoilement, calendrier. */
 function appliquerMission(): void {
-  SC = scenarioDe(jeu.mode ?? "campagne", jeu.mission ?? 1);
-  // variation de la carte pour cette mission (fil CARTE, Thomas 2026-12-19 : pas de pierre ni de fer en missions 1 et 2)
-  map.choisirVariation(variationDe(jeu.mode ?? "campagne", jeu.mission ?? 1).cle);
+  SC = scenarioDe(jeu.mode ?? "campagne", jeu.mission ?? 1, jeu.graine);
+  // variation de la carte pour cette mission (fil CARTE, Thomas 2026-12-19 : pas de pierre ni de fer en missions 1 et 2) ;
+  // partie libre tirée par une graine : la carte peinte choisie par le moteur (fil MODE LIBRE)
+  map.choisirVariation(variationDe(jeu.mode ?? "campagne", jeu.mission ?? 1, SC.terrain as string | undefined).cle);
   chargerObjectifs(SC);
   for (const it of jeu.objAjoutes ?? []) insererObjectif(it);
   cibles.widgets = SC.widgets ?? {};
@@ -3521,6 +3522,18 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
+/** Départ déjà développé (fil MODE LIBRE) : cases à vous avec leur bâtiment de niveau I, et recherches déjà faites. */
+function poserCasesDepart(): void {
+  const cases = (SC as { cases_depart?: { region: number; ressource: string; batiment: string }[] }).cases_depart ?? [];
+  for (const c of cases) {
+    map.setHidden(c.region, false);
+    map.setStatut(c.region, "possede");
+    jeu.batiments.set(c.region, { id: c.batiment, niveau: 1, produit: (BATIMENT_RESSOURCE[c.ressource]?.produit ?? null) as Stock | null });
+    map.batiments.set(c.region, { picto: c.ressource, niveau: 1 });
+  }
+  for (const r of (SC as { recherches_depart?: string[] }).recherches_depart ?? []) arbre?.acquis.add(r);
+}
+
 function poserCitadelle(): void {
   if (map.citadelle >= 0) jeu.batiments.set(map.citadelle, { id: CITADELLE.id, niveau: 1, produit: "or" });
 }
@@ -3529,7 +3542,7 @@ function poserCitadelle(): void {
  * Nouvelle partie : jour 165 de l'année 1, citadelle et deux cases découvertes, centrage sur la citadelle. Sans mode
  * donné (Recommencer), on garde celui de la partie en cours. Partie libre : or et bois de départ variables (graine).
  */
-function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
+function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: number): void {
   son.muette = false;
   localStorage.removeItem("dm_suite");
   fenetresEnAttente.length = 0;
@@ -3537,7 +3550,10 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
   reposBandes.clear();
   const m = mode ?? jeu.mode ?? "campagne";
   const mis = mission ?? jeu.mission ?? 1;
+  // fil MODE LIBRE (2026-12-20) : « Recommencer » rejoue la même graine
+  const gr = m === "libre" ? (graine ?? (mode ? undefined : jeu.graine)) : undefined;
   jeu = new Jeu();
+  jeu.graine = gr;
   actionsDebut = {}; actionsFin = {};
   journal.vider();
   jeu.mode = m;
@@ -3546,7 +3562,9 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
   jeu.commencer(m, Date.now() >>> 0, SC.depart);
   stats.newRun(__ATELIER__);
   statsReleve = -1;
-  stats.track("partie_debut", { mode: m, mission: jeu.mission });
+  stats.track("partie_debut", { mode: m, mission: jeu.mission, ...(gr ? { graine: gr } : {}) });
+  // une partie libre tirée par une graine suit son scénario comme une mission (départ, influence, cases visibles)
+  const ecrit = jeu.mode === "campagne" || !!jeu.graine;
   // C335 : la carte dit au jeu ce que contient une case ; le scénario peut couper ou limiter les caisses (champ caisses)
   jeu.infoCase = (t) => ({ ressource: map.fiches[t]?.ressource ?? undefined, biome: map.fiches[t]?.biome });
   jeu.reglageCaisses = m === "campagne" ? (SC as { caisses?: boolean | { ressources?: string[] } }).caisses : undefined;
@@ -3576,22 +3594,23 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
   jeu.age = Math.max(jeu.age, ageDep);
   // s04 rév. 1 : mission avancée = niveaux de départ des bâtiments de la citadelle, et influence de départ (%)
   const bd = (SC as { base_depart?: Record<string, number> }).base_depart;
-  if (jeu.mode === "campagne" && bd) for (const [k, v] of Object.entries(bd)) if (typeof v === "number" && k in jeu.base) jeu.base[k] = v;
+  if (ecrit && bd) for (const [k, v] of Object.entries(bd)) if (typeof v === "number" && k in jeu.base) jeu.base[k] = v;
   const idp = (SC as { influence_depart?: { a?: number; m?: number; c?: number } }).influence_depart;
-  if (jeu.mode === "campagne" && idp) {
+  if (ecrit && idp) {
     if (typeof idp.a === "number") jeu.influence.aristocrates = idp.a;
     if (typeof idp.m === "number") jeu.influence.miliciens = idp.m;
     if (typeof idp.c === "number") jeu.influence.clerge = idp.c;
   }
   // s05 rév. 1 : Peur de départ (la côte a peur)
   const pd = (SC as { peur_depart?: number }).peur_depart;
-  if (jeu.mode === "campagne" && typeof pd === "number") jeu.peur = pd;
+  if (ecrit && typeof pd === "number") jeu.peur = pd;
   horloge.jour = SC.saisons?.debut_jour ?? 165;
   jeu.debutPartie = horloge.jour;
   dernierJour = horloge.jour;
-  map.reinitialiser(jeu.mode === "campagne" ? SC.regions_visibles : undefined);
-  map.setFermees(jeu.mode === "campagne" ? (SC as { regions_fermees?: number[] }).regions_fermees : undefined);
+  map.reinitialiser(ecrit ? SC.regions_visibles : undefined);
+  map.setFermees(ecrit ? (SC as { regions_fermees?: number[] }).regions_fermees : undefined);
   poserCitadelle();
+  poserCasesDepart();
   radial?.fermer();
   objectif?.reinitialiser();
   centrer();
@@ -3764,7 +3783,7 @@ requestAnimationFrame(draw);
     radial?.ouvrir(cam.rx + cam.rw / 2, cam.ry + cam.rh / 2, choixPour(id), cam.rx, cam.ry, cam.rw, cam.rh);
   },
   /** Prise en main (tests) : lancer une mission, lire l'état d'un élément. */
-  mission: (mode: "campagne" | "libre", n: number) => nouvellePartie(mode, n),
+  mission: (mode: "campagne" | "libre", n: number, graine?: number) => nouvellePartie(mode, n, graine),
   dev: (el: string) => dev.etat(el),
   sc: () => SC.id,
   evenement: () => evenement,
