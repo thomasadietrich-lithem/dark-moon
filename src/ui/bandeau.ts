@@ -185,7 +185,7 @@ export class Bandeau {
     gauche.append(this.lune, bouton(SVG.centrer, "Centrer sur mes terres", actions.centrer));
     // Recherche et Défense : à droite, au-dessus de l'influence, sans cadre (Thomas, 2026-12-16)
     this.cote.className = "bdc";
-    const ar = bouton(SVG.arbre, "Arbre technologique", actions.arbre);
+    const ar = bouton(SVG.arbre, "Recherche", actions.arbre);
     ar.className = bq.className = "";
     ar.classList.add("ar");
     this.boutonArbre = ar;

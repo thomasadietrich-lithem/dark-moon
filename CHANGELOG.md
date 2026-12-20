@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.273 — 20 décembre 2026
+- Roue coupée : les mots « Recherche » et « Construction » suivent le haut du cercle, chacun de sa couleur (C390).
+- Écran de fin sur le parchemin des événements, gravure fondue, avis du joueur en 5 étoiles et commentaire à la plume, trois places de succès en victoire comme en défaite (C391).
+- « À débloquer dans les recherches » ; l'arbre et son bouton s'appellent « Recherche » (C392, C393).
+- Une bande qui arrive sur une case du joueur décide une fois : l'annexer ou passer. Celle qui va ailleurs continue sa route (C394).
+- Mission 3 rév. 27 : la bande du cairn annexe la lande au lieu de marcher sur la citadelle (C395). Mission 5 rév. 15 (fil événements).
+
 ## 0.0.272 — 20 décembre 2026
 - Mission 1 : Prospecter grisé avec un cadenas « Mission 2 » (l'Éclaireur reste disponible).
 - Tour de Malbuisson centrée dans sa case (elle sortait du cadre en mission 1) ; le curseur d'objectif la suit.

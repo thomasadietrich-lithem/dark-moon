@@ -54,7 +54,7 @@ export interface Bande {
    * But de la bande (Thomas, 2026-12-16 : « certains doivent aller directement à la citadelle, d'autres non ») :
    * citadelle = droit sur elle ; territoire = s'arrête à la première case possédée ; errance = rôde de case en case.
    */
-  but?: "citadelle" | "territoire" | "errance" | "cible";
+  but?: "citadelle" | "territoire" | "errance" | "cible" | "annexer";
   /** s05 (but « case_ressource ») : la case visée quand but = « cible ». */
   cible?: number;
   /** But écrit par le scénario : la bande le suit au lieu d'errer en corrompant (mission 5, 2026-12-19). */
@@ -67,6 +67,8 @@ export interface Bande {
   ne?: number;
   /** Corruption v3 : la bande corrompt la case où elle se tient (sinon elle rôde puis repart). */
   corrompt?: boolean;
+  /** C394 : case du joueur que la bande a choisi de traverser sans l'annexer. */
+  passe?: number;
 }
 
 /**
@@ -230,7 +232,18 @@ export class Bataille {
       // C329 (Thomas, 2026-12-19 21 h 40) : une bande qui tombe sur une case du joueur s'arrête et l'attaque tout de suite ;
       // elle y reste tant que la case n'est pas perdue (les bandes à but fixe du scénario suivent leur but)
       // C340 (Thomas, 2026-12-20 9 h 48) : aucune bande ne repart avant d'avoir pris la case, même celles du scénario
-      if ((carte.possede(b.tuile) || (b.corrompt && !b.butFixe && CORRUPTION[b.famille])) && (this.corruption[b.tuile] ?? 0) < 100) {
+      // C394 (Thomas, 2026-12-20 18 h 34) : en arrivant sur une case du joueur, la bande décide une fois : l'annexer ou passer.
+      // Une bande qui va ailleurs (citadelle, case visée) continue sa route ; une bande sans destination l'attaque ;
+      // une bande qui rôde l'attaque 3 fois sur 5. Une fois l'annexion commencée, elle reste jusqu'à prendre la case (C340).
+      if (carte.possede(b.tuile) && !b.corrompt && b.passe !== b.tuile) {
+        const ailleurs = (b.but === "citadelle" && b.tuile !== carte.citadelle) || (b.but === "cible" && b.cible !== undefined && b.tuile !== b.cible);
+        const rode = b.but === "errance" || (!!CORRUPTION[b.famille] && !b.butFixe);
+        if (ailleurs || (rode && rng.next() >= 0.6)) {
+          b.passe = b.tuile;
+          b.repos = jour;
+        }
+      }
+      if (((carte.possede(b.tuile) && b.passe !== b.tuile) || (b.corrompt && !b.butFixe && CORRUPTION[b.famille])) && (this.corruption[b.tuile] ?? 0) < 100) {
         b.corrompt = true;
         continue;
       }
@@ -259,6 +272,14 @@ export class Bataille {
       if (b.but === "citadelle") {
         if (b.tuile === carte.citadelle) continue;
         pas = this.versCible(b.tuile, carte, (a) => a === carte.citadelle);
+      } else if (b.but === "annexer") {
+        // C395 (s03 rév. 27) : la bande gagne sa case (cible, sinon celle où elle sort) et l'annexe, puis y reste
+        const c = b.cible ?? b.tuile;
+        if (b.tuile === c) {
+          if ((this.corruption[c] ?? 0) < 100) b.corrompt = true;
+          continue;
+        }
+        pas = this.versCible(b.tuile, carte, (x) => x === c);
       } else if (b.but === "cible" && b.cible !== undefined) {
         if (b.tuile === b.cible) continue;
         pas = this.versCible(b.tuile, carte, (a) => a === b.cible);

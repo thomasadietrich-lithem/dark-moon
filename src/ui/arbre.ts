@@ -167,7 +167,7 @@ export class ArbreTechno {
     const hd = document.createElement("div");
     hd.className = "hd w";
     const h2 = document.createElement("h2");
-    h2.textContent = tr("Arbre technologique");
+    h2.textContent = tr("Recherche");
     hd.append(h2);
     for (const k of ONGLETS) {
       const b = document.createElement("button");

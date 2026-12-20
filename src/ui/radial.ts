@@ -101,7 +101,7 @@ export class MenuCirculaire {
       .rad.on{display:block}
       .rad .roue{position:absolute;box-sizing:border-box;border-radius:50%;pointer-events:none;border-style:solid;border-color:rgba(18,14,30,.42);box-shadow:0 0 0 1px rgba(255,214,120,.28),inset 0 0 0 1px rgba(255,214,120,.28),0 4px 18px rgba(0,0,0,.35);transform:translate(-50%,-50%) scale(.55) rotate(-40deg);opacity:0;transition:transform .32s cubic-bezier(.2,1.3,.4,1),opacity .25s}
       .rad .roue.arc{border:0;box-shadow:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
-      .rad .roue.arc svg{display:block}
+      .rad .roue.arc svg{display:block;overflow:visible}
       .rad .roue.on{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}
       .rad .it{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;font-size:11px;text-shadow:0 1px 2px #000;opacity:0;transition:opacity .18s, transform .18s}
       .rad.on .it{opacity:1}
@@ -239,11 +239,19 @@ export class MenuCirculaire {
         const sw = sg > 0 ? 1 : 0;
         return `M${x} ${(c0 - yo).toFixed(1)} A${re} ${re} 0 0 ${sw} ${x} ${(c0 + yo).toFixed(1)} L${x} ${(c0 + yi).toFixed(1)} A${ri} ${ri} 0 0 ${1 - sw} ${x} ${(c0 - yi).toFixed(1)} Z`;
       };
+      // C390 (Thomas, 2026-12-20 18 h 24) : « Recherche » et « Construction » épousent le haut du cercle, de chaque côté
+      const etiquettes = () => {
+        const rt = re + 7, fs = Math.max(11, Math.round(12.5 * k));
+        const pt = (deg: number) => { const t = (deg * Math.PI) / 180; return `${(c0 + rt * Math.cos(t)).toFixed(1)} ${(c0 + rt * Math.sin(t)).toFixed(1)}`; };
+        const arc = (id: string, d0: number, d1: number) => `<path id="${id}" d="M${pt(d0)} A${rt} ${rt} 0 0 1 ${pt(d1)}" fill="none"/>`;
+        const txt = (id: string, mot: string, coul: string) => `<text font-size="${fs}" font-weight="700" letter-spacing="1" fill="${coul}" style="paint-order:stroke" stroke="rgba(10,8,20,.85)" stroke-width="3"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${mot.toUpperCase()}</textPath></text>`;
+        return `<defs>${arc("rdR", -150, -94)}${arc("rdC", -86, -30)}</defs>${txt("rdR", tr("Recherche"), "#9cc6ff")}${txt("rdC", tr("Construction"), "#f0cf7a")}`;
+      };
       const o = document.createElement("div");
       o.className = "roue arc";
       const tz = 2 * c0;
       o.style.cssText = `left:${sx}px;top:${sy}px;width:${tz}px;height:${tz}px`;
-      o.innerHTML = `<svg width="${tz}" height="${tz}" viewBox="0 0 ${tz} ${tz}"><path d="${moitie(1)}" fill="rgba(18,14,30,.42)" stroke="rgba(255,214,120,.55)" stroke-width="1.2"/><path d="${moitie(-1)}" fill="rgba(28,44,82,.6)" stroke="rgba(127,180,255,.85)" stroke-width="1.4"/></svg>`;
+      o.innerHTML = `<svg width="${tz}" height="${tz}" viewBox="0 0 ${tz} ${tz}"><path d="${moitie(1)}" fill="rgba(18,14,30,.42)" stroke="rgba(255,214,120,.55)" stroke-width="1.2"/><path d="${moitie(-1)}" fill="rgba(28,44,82,.6)" stroke="rgba(127,180,255,.85)" stroke-width="1.4"/>${etiquettes()}</svg>`;
       this.root.prepend(o);
       requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add("on")));
       const nB = choix.length - nR;

@@ -315,7 +315,7 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
     gris = true;
     bloque = tech && tech.age > jeu.age
       ? tr("Débloqué à l'âge {a}").replace("{a}", ROMAIN[tech.age])
-      : tr("À débloquer dans l'arbre technologique");
+      : tr("À débloquer dans les recherches");
   }
   return {
     bloque,
@@ -860,7 +860,7 @@ function choixBrasero(id: number): Choix | null {
   return {
     picto: "braseros", style: "couleur", nom: tr("Brasero"), detail: tr("La case se défend mieux."),
     duree: DUREE_BRASERO, prix: PRIX_BRASERO,
-    bloque: acquis ? undefined : tr("À débloquer dans l'arbre technologique"),
+    bloque: acquis ? undefined : tr("À débloquer dans les recherches"),
     gris: !acquis,
     valider: () => jeu.lancer({ tuile: id, type: "brasero", debut: horloge.jour, duree: DUREE_BRASERO }, PRIX_BRASERO),
   };
@@ -2020,6 +2020,7 @@ function combats(): void {
       b.butFixe = true;
       b.corrompt = false;
       b.but = a.but as typeof b.but;
+      if (a.but === "annexer") b.cible = depart;
       // s05 rév. 1 : « case_ressource » = la case à vous, avec un bâtiment, la plus proche de la sortie de la bande
       if (a.but === "case_ressource") {
         const vise = caseRessourceProche(a.tuile);

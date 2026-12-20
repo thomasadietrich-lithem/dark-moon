@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 26,
+ "revision": 27,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -207,10 +207,11 @@ export const S03: Scenario = {
    "famille": "morts",
    "cranes": 2,
    "tuile": 10,
-   "but": "citadelle",
+   "but": "annexer",
    "surprise": false,
    "note": "La bande sort sur la région 10 que le joueur vient de fouiller (le cairn), donc sous ses yeux. Thomas, 2026-12-19 16 h 06.",
-   "evenement": "cairn"
+   "evenement": "cairn",
+   "note_but": "Thomas, 2026-12-20 18 h 35 (C395) : la bande ne court plus vers la citadelle, elle annexe la lande du cairn (région 10) ; les soldats doivent aller la chercher là-bas."
   },
   {
    "id": "lune_sang_1",
@@ -386,7 +387,7 @@ export const S03: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : les bandes",
-     "texte": "Une bande de morts marche sur la citadelle. Envoyez-lui votre escouade avant qu'elle n'atteigne les murs."
+     "texte": "Une bande de morts s'empare de la lande du cairn. Envoyez votre escouade la chasser avant qu'elle ne la tienne."
     }
    ],
    "ouvrir": true,

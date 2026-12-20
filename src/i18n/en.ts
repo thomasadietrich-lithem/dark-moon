@@ -1239,4 +1239,11 @@ export const EN: Record<string, string> = {
   "Passe en file d'attente.": "Joins the queue.",
   "Se débloque à la mission 2.": "Unlocks in mission 2.",
   "Mission 2": "Mission 2",
+  "Votre avis sur ce scénario": "Your opinion of this scenario",
+  "Un commentaire ?": "A comment?",
+  "Ce qui vous a plu, ce qui vous a gêné…": "What you liked, what bothered you…",
+  "Calmer la côte : explorez ou allumez des braseros pour ramener la Peur sous 30": "Calm the coast: explore or light braziers to bring Fear below 30",
+  "La Peur baisse de 3 à chaque brasero allumé, et de 4 toutes les 5 cases explorées ou annexées. Certains choix d'événements la font aussi baisser. La faim, le froid, les cases perdues et la nuit sans feu la font monter.": "Fear drops by 3 for each brazier you light, and by 4 for every 5 tiles explored or claimed. Some event choices lower it too. Hunger, cold, lost tiles and nights without fire raise it.",
+  "À débloquer dans les recherches": "Unlock it in Research",
+  "Une bande de morts s'empare de la lande du cairn. Envoyez votre escouade la chasser avant qu'elle ne la tienne.": "A band of the dead is seizing the cairn moor. Send your squad to drive it out before it holds the land.",
 };

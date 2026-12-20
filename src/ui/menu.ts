@@ -125,6 +125,8 @@ const MISSIONS: { nom: string; txt: string; grav: string; x: number; y: number; 
 const ECRITES = 5;
 
 /** Question des statistiques et code joueur (Thomas, 2026-12-20). */
+/** C391 : plume d'écriture (avis du joueur en fin de mission) */
+const PLUME = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 3c-7 1-12 6-14 14l-2 4"/><path d="M20 3c0 7-5 12-13 13"/><path d="M9 14l5-5"/></svg>`;
 const CSS_STATS = `
 .m5 .conf.accord{border-color:rgba(225,210,175,.45);width:420px}
 .m5 .conf.accord h2{color:#efe3c4}
@@ -286,6 +288,36 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .facs .b i{position:absolute;left:0;right:0;bottom:0}
 .m5 .facs .leg{align-items:flex-start!important;font-size:10.5px;opacity:.7;line-height:1.35;margin-left:4px}
 .m5 .act{display:flex;gap:10px;justify-content:center;margin-top:3px}
+/* C391 (Thomas, 2026-12-20 18 h 28) : écran de fin sur parchemin, avis du joueur (étoiles + plume), places des succès */
+.m5 .fin.parch{width:720px;padding:12px 30px 12px;gap:6px;font-family:'IM Fell English',Georgia,serif;color:#2a1f16;border:0;border-radius:0;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .2  0 0 0 .175 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>"),radial-gradient(ellipse at 40% 40%,#f0e5ca,#e6d6b2 60%,#d3bb90);background-blend-mode:multiply;box-shadow:none;filter:drop-shadow(0 12px 24px rgba(0,0,0,.4))}
+.m5 .fin.parch h2{font-size:28px;line-height:1;color:#3a2a1a;text-shadow:none;font-family:'IM Fell English SC',Georgia,serif}
+.m5 .fin.parch.def h2{color:#8e2219}
+.m5 .fin.parch .etoiles{font-size:26px}
+.m5 .fin.parch .etoiles span{color:rgba(90,60,30,.25)}
+.m5 .fin.parch .etoiles span.on{color:#c8962c;text-shadow:0 1px 0 #6a4a18}
+.m5 .fin.parch .etoiles.arg span.on{color:#8f8a80;text-shadow:0 1px 0 #4a463e}
+.m5 .fin.parch .cause{opacity:1;font-size:15px;line-height:1.3}
+.m5 .fin.parch .recit .grav{flex:0 0 150px;height:96px;background:none;box-shadow:none;border-radius:0}
+.m5 .fin.parch .recit .grav img{-webkit-mask-image:radial-gradient(ellipse at center,#000 55%,transparent 78%);mask-image:radial-gradient(ellipse at center,#000 55%,transparent 78%)}
+.m5 .fin.parch .kpi{background:rgba(255,248,230,.35);border-color:rgba(90,60,30,.35)}
+.m5 .fin.parch .kpi .v{color:#3a2a1a}
+.m5 .fin.parch .kpi .lab,.m5 .fin.parch .kpi .s{opacity:.75}
+.m5 .fin.parch .jauge,.m5 .fin.parch .facs .b{background:rgba(90,60,30,.15)}
+.m5 .fin.parch .succes{border:0;padding:0;display:flex;gap:6px;align-items:center}
+.m5 .avis .sepv{width:1px;height:22px;background:rgba(90,60,30,.35)}
+.m5 .fin.ecrit .kpis{display:none}
+.m5 .succes .pl{width:20px;height:20px;border-radius:50%;border:1.5px dashed rgba(90,60,30,.45)}
+.m5 .avis{display:flex;align-items:center;justify-content:center;gap:10px;border-top:1px solid rgba(90,60,30,.3);padding-top:5px;font-size:13px}
+.m5 .avis .lab{font-family:'IM Fell English SC',Georgia,serif;letter-spacing:.05em;color:#5a4128;text-transform:none;opacity:1;font-size:13px}
+.m5 .avis .note{display:flex;gap:2px}
+.m5 .avis .note button{background:none;border:0;padding:0 2px;font-size:22px;line-height:1;color:rgba(90,60,30,.3);cursor:pointer}
+.m5 .avis .note button.on{color:#c8962c;text-shadow:0 1px 0 #6a4a18}
+.m5 .avis .plume{display:flex;align-items:center;gap:5px;background:none;border:0;border-bottom:1px solid #5a4128;color:#3a2a1a;font:inherit;font-size:14px;padding:2px 1px;cursor:pointer}
+.m5 .avis .plume svg{width:18px;height:18px}
+.m5 .fin .com{display:none;box-sizing:border-box;width:100%;height:66px;resize:none;background:rgba(255,250,236,.55);border:1px solid rgba(90,60,30,.35);font:inherit;font-size:14px;color:#2a1f16;padding:6px 8px}
+.m5 .fin .com.on{display:block}
+.m5 .fin .com:focus{outline:none;border-color:#8a6c48;box-shadow:0 0 0 1px #8a6c48}
+.m5 .fin.parch .btn.sec{color:#3a2a1a;border-color:rgba(90,60,30,.5);background:rgba(255,248,230,.35)}
 /* campagne */
 .m5 .titrecamp{position:absolute;left:16px;top:10px;display:flex;align-items:center;gap:12px;z-index:5}
 .m5 .titrecamp .dos{width:34px;height:34px;border-radius:50%;border:1px solid rgba(225,210,175,.45);background:linear-gradient(180deg,rgba(92,89,103,.95),rgba(74,71,85,.95));display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;padding:0 0 3px;box-sizing:border-box;color:#f2ecdc;cursor:pointer;font-family:Georgia,serif}
@@ -759,14 +791,15 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
     }
     const fa = s.factions;
     const barre = (v: number, c: string) => `<div><div class="b"><i style="height:${Math.round(Math.min(100, v))}%;background:${c}"></i></div></div>`;
-    return `<div class="fin panel${f.victoire ? "" : " def"}"><h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>`}
+    return `<div class="fin parch${f.victoire ? "" : " def"}"><h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>`}
+<textarea class="com" maxlength="500" placeholder="${t("Ce qui vous a plu, ce qui vous a gêné…")}"></textarea>
 <div class="kpis">
  <div class="kpi"><div class="lab">${t("Durée")}</div><div class="v">${s.mois} ${t("mois")}</div><div class="s">${t("sur 36")}</div></div>
  <div class="kpi"><div class="lab">${t("Population")}</div><div class="v">${I.gens}${s.population}</div><div class="s">${t("au plus haut :")} ${s.populationMax}</div></div>
  ${s.peurActive === false ? `<div class="kpi gris"><div class="lab">${t("Peur")}</div><div class="v">${I.crane}—</div><div class="s">${t("pas encore en jeu")}</div></div>` : `<div class="kpi"><div class="lab">${t("Peur")}</div><div class="v" style="color:#e8a09a">${I.crane}${Math.round(s.peur)} %</div><div class="jauge"><i style="width:${Math.round(Math.min(100, s.peur))}%"></i></div><div class="s">${t("au pire :")} ${Math.round(s.peurMax)} %</div></div>`}
  ${s.influenceActive === false ? `<div class="kpi gris"><div class="lab">${t("Factions")}</div><div class="v">—</div><div class="s">${t("pas encore en jeu")}</div></div>` : `<div class="kpi"><div class="lab">${t("Factions")}</div><div class="facs">${barre(fa.a, "#d9b45a")}${barre(fa.m, "#9fb4c8")}${barre(fa.c, "#c9a0d8")}<div class="leg">${t("Aristocrates")} ${Math.round(fa.a)} %<br>${t("Miliciens")} ${Math.round(fa.m)} %<br>${t("Clergé")} ${Math.round(fa.c)} %</div></div></div>`}
 </div>
-${f.victoire ? `<div class="succes"><span class="lab">${t("Succès")}</span><span class="vide">${t("aucun pour l'instant")}</span></div>` : ""}
+<div class="avis"><span class="succes"><span class="lab">${t("Succès")}</span><span class="pl"></span><span class="pl"></span><span class="pl"></span></span><span class="sepv"></span><span class="lab">${t("Votre avis sur ce scénario")}</span><span class="note">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span><button class="plume" data-plume>${PLUME}${t("Un commentaire ?")}</button></div>
 <div class="act">${f.suivante ? `<button class="btn" data-a="suivante">${t("Mission suivante")}</button>` : ""}<button class="btn${f.suivante ? " sec" : ""}" data-a="rejouer">${t("Rejouer")}</button><button class="btn sec" data-a="principal">${t("Menu principal")}</button></div></div>`;
   }
 
@@ -853,6 +886,23 @@ ${f.victoire ? `<div class="succes"><span class="lab">${t("Succès")}</span><spa
       const f = A[b.dataset.a ?? ""];
       if (f) b.onclick = f;
     });
+    if (e === "fin") {
+      // C391 : avis du joueur, gardé sur l'appareil (clé dm_avis), prêt pour les statistiques
+      const r = this.actions.resume();
+      const cle = `${r.mode}_${r.mission}`;
+      const lire = (): Record<string, { note?: number; com?: string }> => { try { return JSON.parse(localStorage.getItem("dm_avis") ?? "{}"); } catch { return {}; } };
+      const ecrire = (v: { note?: number; com?: string }) => { const a = lire(); a[cle] = { ...a[cle], ...v }; try { localStorage.setItem("dm_avis", JSON.stringify(a)); } catch { /* stockage plein */ } };
+      const et = Array.from(sc.querySelectorAll<HTMLButtonElement>(".avis .note button"));
+      const peindre = (n: number) => et.forEach((b, i) => b.classList.toggle("on", i < n));
+      peindre(lire()[cle]?.note ?? 0);
+      et.forEach((b) => (b.onclick = () => { const n = Number(b.dataset.n); peindre(n); ecrire({ note: n }); }));
+      const com = sc.querySelector<HTMLTextAreaElement>(".fin .com");
+      if (com) {
+        com.value = lire()[cle]?.com ?? "";
+        com.oninput = () => ecrire({ com: com.value });
+        sc.querySelector<HTMLElement>("[data-plume]")!.onclick = () => { const on = com.classList.toggle("on"); sc.querySelector(".fin")?.classList.toggle("ecrit", on); if (on) com.focus(); };
+      }
+    }
     if (e === "campagne")
       sc.querySelectorAll<SVGElement>(".noeud, .zone").forEach((g) => {
         g.addEventListener("click", () => {

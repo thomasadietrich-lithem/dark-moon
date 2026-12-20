@@ -15,6 +15,7 @@ const SELECTEURS: Record<string, string> = {
   temps: ".tps.wid",
   arbre: "button.ar",
   peur: ".wid.peur",
+  jauge_peur: ".wid.peur",
   factions: ".fac",
   res_or: '.res button[data-k="or"]',
   res_pop: '.res button[data-k="population"]',

@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 13,
+ "revision": 15,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -109,7 +109,7 @@ export const S05: Scenario = {
  "objectifs": [
   {
    "id": "peur30",
-   "texte": "Calmer la côte : ramener la Peur sous 30",
+   "texte": "Calmer la côte : explorez ou allumez des braseros pour ramener la Peur sous 30",
    "categorie": "def",
    "difficulte": 1,
    "mesure": {
@@ -117,8 +117,12 @@ export const S05: Scenario = {
     "seuil": 30,
     "note": "NOUVELLE : validé quand la Peur passe sous le seuil (comme factions_sous)."
    },
-   "note": "Notion : ce qui fait baisser la Peur (astuce). Les événements procession et guet arrivent pendant l'objectif. Thomas, 2026-12-19 17 h 33 : mission 5 écrite avec la charte (CHARTE_SCENARIOS.md).",
-   "action_attendue": "choix"
+   "note": "Thomas, 2026-12-20 16 h 07 : « faire A et B : explorer ou allumer des braseros pour réduire la peur, en plus des événements ». Leviers : 5 cases explorées ou annexées = Peur -4 (C360, déjà codé) ; chaque brasero allumé = Peur -3 (NOUVEAU) ; choix d'événements (procession, guet).",
+   "action_attendue": [
+    "exploration",
+    "construction",
+    "choix"
+   ]
   },
   {
    "id": "pierre30",
@@ -654,7 +658,9 @@ export const S05: Scenario = {
  "lunes_sang_note": "Deux lunes de sang en an 2 : la goule du cimetière, puis la Lune Noire (événement « La nuit sans aube » renommé).",
  "widgets": {
   "peur30": [
-   "peur"
+   "jauge_peur",
+   "eclaireur",
+   "c_bat"
   ],
   "pierre30": [
    "res_pie",
@@ -789,7 +795,7 @@ export const S05: Scenario = {
    "astuces": [
     {
      "titre": "Ce qui calme la Peur",
-     "texte": "La Peur baisse quand vous rassurez vos gens, par vos choix dans les événements. La faim, le froid, les cases perdues et la nuit sans feu la font monter."
+     "texte": "La Peur baisse de 3 à chaque brasero allumé, et de 4 toutes les 5 cases explorées ou annexées. Certains choix d'événements la font aussi baisser. La faim, le froid, les cases perdues et la nuit sans feu la font monter."
     }
    ]
   },
@@ -917,5 +923,6 @@ export const S05: Scenario = {
   "pause_evenement": true,
   "note": "Thomas, 2026-12-19 19 h 47 : « Douce, dès la mission 3 ». Délai selon la difficulté de l'objectif en cours ; ensuite +1 Peur tous les 10 jours, tous les 5 jours après le double du délai. Pas d'impatience sur l'objectif final."
  },
+ "technologies_acquises_note": "Brasero acquis dès le départ (déjà cherché en mission 3), demandé au fil DÉMO le 2026-12-20.",
  "carte_variation": "avalune_5"
 } as unknown as Scenario;
