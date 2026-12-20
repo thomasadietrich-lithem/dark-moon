@@ -650,5 +650,9 @@
  "Thomas, 2026-12-20 10 h 25 : flèche d'objectif sur l'argile pendant la Briqueterie.",
  "Nombre de Carrières sur la carte. Thomas, 2026-12-20 10 h 21 : flèche et chevron d'objectif sur la montagne 32 (pierre) pendant cet objectif. L'ancienne note (montagne 23) était fausse : la 23 est une forêt sur Avalune IV.",
  "Âge III = 40 or + 10 briques. Il faut une Briqueterie sur l'argilière 0. cases_age garde 4 (au lieu de 6 par défaut) : chiffres bas exprès en M4.",
- "Acquis une fois atteint. Il faut une Carrière (montagne 21). 10 = prix de l'Âge IV (0.0.257), tient dans la réserve de base."
+ "Acquis une fois atteint. Il faut une Carrière (montagne 21). 10 = prix de l'Âge IV (0.0.257), tient dans la réserve de base.",
+ "POST",
+ "<div class=\"ligne\"><div class=\"nom\">{0}<small>{1}</small></div>{2}</div>",
+ "<div class=\"ligne\"><div class=\"nom\">{0}<small>{1}</small></div><span class=\"code\">{2}</span></div>",
+ "<div class=\"conf panel accord\"><h2>{0}</h2>\n<p>{1}</p>\n<p>{2}</p>\n<p class=\"peu\">{3}</p>\n<div class=\"rang\"><button class=\"btn sec\" data-a=\"accordnon\">{4}</button><button class=\"btn\" data-a=\"accordoui\">{5}</button></div></div>"
 ]

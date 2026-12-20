@@ -1,3 +1,6 @@
 node_modules/
 dist/
 demo/
+aws/telemetry/dashboard/data.json
+aws/telemetry/dashboard/tags.json
+aws/telemetry/dashboard/noms.json
