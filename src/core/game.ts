@@ -3,7 +3,7 @@
  * Pour l'instant, une partie vide : seulement sa graine et son générateur de hasard.
  */
 import { Rng } from "./rng";
-import { SAVE_VERSION } from "../data/version";
+import { SAVE_VERSION, SAVE_VERSIONS_LUES } from "../data/version";
 
 export interface Game {
   seed: number;
@@ -25,6 +25,6 @@ export function save(g: Game): SaveData {
 }
 
 export function load(d: SaveData): Game | null {
-  if (d.version !== SAVE_VERSION) return null;
+  if (!SAVE_VERSIONS_LUES.includes(d.version)) return null;
   return { seed: d.seed, rng: Rng.fromState(d.rngState) };
 }

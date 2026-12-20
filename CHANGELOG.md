@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.295 (2026-12-20)
+- Audit : plus de nouvelle partie silencieuse quand le jour recule (G2) ; les fiches de lune de sang se prennent par leur rang (G3).
+- Sauvegardes en version 2 : une v1 est reprise, une version inconnue est effacée avec un message (M6).
+- Le hasard des règles (prospection, caisses, événements, météo) passe par le Rng de la partie (M7).
+
 ## 0.0.294 (2026-12-20)
 - Plusieurs escouades sur une même case se placent côte à côte, sans jamais se superposer ; on touche celle qu'on veut (C425, choix A du fil TROUPES).
 

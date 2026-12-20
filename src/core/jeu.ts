@@ -65,7 +65,7 @@ export class Jeu {
   /** une famine a eu lieu cet hiver (objectif « Passer l'hiver sans famine » raté jusqu'à l'hiver suivant) */
   hiverRate = false;
   /** Météo dynamique (fil MÉTÉO, 2026-12-19) : épisode en cours et tirage, sauvegardés avec la partie. */
-  meteo: EtatMeteo = etatMeteoNeuf(Math.floor(Math.random() * 2 ** 31));
+  meteo: EtatMeteo = etatMeteoNeuf(20261220);
   /** C234 : derniers morts de froid et jusqu'à quel jour l'alerte bleue les montre sur la citadelle */
   froidMorts = 0;
   froidJusqua = -1;
@@ -88,6 +88,13 @@ export class Jeu {
     this.rngEtat = rng.getState();
     return v;
   }
+  /** C432 (audit M7) : réel dans [0, 1[ tiré avec le Rng de la partie (jamais Math.random dans les règles). */
+  alea(): number {
+    const rng = Rng.fromState(this.rngEtat);
+    const v = rng.next();
+    this.rngEtat = rng.getState();
+    return v;
+  }
   /** Cases possédées hors citadelle, et celles qui portent un bâtiment : données par la carte avant chaque `avance`. */
   casesPossedees = 0;
   casesBaties = 0;
@@ -96,6 +103,9 @@ export class Jeu {
   commencer(mode: "campagne" | "libre", graine: number, departMission?: Record<string, number | string>): void {
     this.mode = mode;
     const rng = new Rng(graine);
+    // C432 : la météo et le hasard des règles suivent la graine de la partie
+    this.meteo = etatMeteoNeuf(rng.int(1, 2 ** 30));
+    this.rngEtat = rng.int(1, 2 ** 30);
     // campagne : chaque mission fixe ses ressources de départ dans son scénario (Thomas, 2026-12-18 12 h 56)
     // partie libre tirée par une graine : départ fixé par le moteur, comme une mission
     if ((mode === "campagne" || this.graine) && departMission) for (const [k, v] of Object.entries(departMission)) if (typeof v === "number") this.stocks[k as Stock] = v;

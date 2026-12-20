@@ -4,6 +4,7 @@
  * publique, le ruban d'outils de l'atelier.
  * Format paysage, canevas plafonné à une densité de 2 (leçon de Cave Roller, socle §6).
  */
+import { SAVE_VERSION, SAVE_VERSIONS_LUES } from "./data/version";
 import { surOuverture } from "./ui/panneaux";
 import { jourMeteo, meteoDu } from "./core/meteo";
 import { ECART_LUNE } from "./data/meteo";
@@ -947,8 +948,8 @@ function choisirProspection(stock: Stock): { tuile: number; leurres: number[] } 
   const types = CASES_DE[stock]?.cases ?? [];
   const bonnes = vues.filter((f) => f.ressource && types.includes(f.ressource)).slice(0, 6);
   const pool = bonnes.length ? bonnes : vues.slice(0, 6);
-  const tuile = pool[Math.floor(Math.random() * pool.length)].id;
-  const leurres = vues.slice(0, 9).map((f) => f.id).filter((i) => i !== tuile).sort(() => Math.random() - 0.5).slice(0, 5);
+  const tuile = pool[Math.floor(jeu.alea() * pool.length)].id;
+  const leurres = vues.slice(0, 9).map((f) => f.id).filter((i) => i !== tuile).sort(() => jeu.alea() - 0.5).slice(0, 5);
   return { tuile, leurres };
 }
 
@@ -964,8 +965,8 @@ function poserCaisses(): void {
       .sort((a, b) => Math.hypot(a.x - cit.x, a.y - cit.y) - Math.hypot(b.x - cit.x, b.y - cit.y)).slice(0, 6);
     for (let essai = 0; essai < 30 && !Number.isFinite(c.x); essai++) {
       // C312 : la caisse d'une exploration se pose sur la case explorée, à côté de son picto
-      const f = c.tuile !== undefined && map.fiches[c.tuile] ? map.fiches[c.tuile] : cases.length ? cases[Math.floor(Math.random() * cases.length)] : cit;
-      const a = Math.random() * Math.PI * 2, r = map.largeurCase() * (c.tuile !== undefined ? 0.18 + Math.random() * 0.15 : 0.1 + Math.random() * 0.25);
+      const f = c.tuile !== undefined && map.fiches[c.tuile] ? map.fiches[c.tuile] : cases.length ? cases[Math.floor(jeu.alea() * cases.length)] : cit;
+      const a = jeu.alea() * Math.PI * 2, r = map.largeurCase() * (c.tuile !== undefined ? 0.18 + jeu.alea() * 0.15 : 0.1 + jeu.alea() * 0.25);
       const x = f.x + Math.cos(a) * r, y = f.y + Math.sin(a) * r;
       if (map.regionAt(x, y) === f.id) { c.x = x; c.y = y; }
     }
@@ -1321,8 +1322,9 @@ function draw(): void {
     cam.rh = h;
     cam.update(Math.min(dt, 0.1));
     horloge.avance(Math.min(dt, 0.1));
-    // fin des 3 années : la démo repart sur une nouvelle partie
-    if (horloge.jour < dernierJour - 1) nouvellePartie();
+    // C427 (audit G2, 2026-12-20) : plus de nouvelle partie silencieuse quand le jour recule ; la campagne n'a pas de
+    // fin de temps, la partie libre a sa défaite « temps » (fin de la 3e année, plus bas)
+    if (horloge.jour < dernierJour - 1) dernierJour = horloge.jour;
     // jours d'hiver vécus (objectif « Passer l'hiver sans famine », mission 2)
     // une famine en hiver remet le compte à zéro (Thomas, 2026-12-18 : l'objectif échoue dès la première famine)
     // s02 rév. 28 : le compte tourne tout l'hiver, même si l'objectif n'est pas encore actif ; une famine le
@@ -1399,7 +1401,10 @@ function draw(): void {
       jeu.subir("luneDeSang", anneeDu(horloge.jour));
       // événement critique obligatoire (Thomas, 2026-12-17) : la nuit s'installe d'abord, puis il se déclenche ;
       // chaque lune de sang prend le suivant de la liste, de pire en pire
-      const ev = SC.lunes_sang?.[Math.min(jeu.lunesSang, (SC.lunes_sang?.length ?? 1) - 1)];
+      // C428 (audit G3) : la fiche se choisit par son rang (1 = première lune de sang) ; sans rang, par l'ordre
+      const ls = (SC.lunes_sang ?? []) as { id: string; rang?: number }[];
+      const ev = ls.find((x) => x.rang === jeu.lunesSang + 1)
+        ?? (ls.some((x) => x.rang !== undefined) ? [...ls].filter((x) => (x.rang ?? 0) <= jeu.lunesSang + 1).sort((a, b) => (b.rang ?? 0) - (a.rang ?? 0))[0] : ls[Math.min(jeu.lunesSang, ls.length - 1)]);
       jeu.lunesSang++;
       banderLuneDeSang();
       if (ev) sangEnAttente = { id: ev.id, a: performance.now() / 1000 + 2 };
@@ -2844,9 +2849,9 @@ function scenario(): void {
     const FAC: ["a" | "m" | "c", "aristocrates" | "miliciens" | "clerge"][] = [["a", "aristocrates"], ["m", "miliciens"], ["c", "clerge"]];
     for (const [c, f] of FAC) {
       const niv = niveauInfluence(jeu.influence[f]);
-      if (niv === null || Math.random() >= CHANCE_NIVEAU[niv]) continue;
+      if (niv === null || jeu.alea() >= CHANCE_NIVEAU[niv]) continue;
       const libres = EV_INFLUENCE.filter((e) => e.fac === c && e.niv === niv && !jeu.evenementsFaits.includes(e.id));
-      if (libres.length) return alerterEvenement(libres[Math.floor(Math.random() * libres.length)].id, `${tr("Événement")} · ${dateTexte(jour)}`);
+      if (libres.length) return alerterEvenement(libres[Math.floor(jeu.alea() * libres.length)].id, `${tr("Événement")} · ${dateTexte(jour)}`);
     }
   }
   // éléments de la carte : explorer la case, ou que la frontière la touche
@@ -3664,7 +3669,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
 }
 
 interface Sauvegarde {
-  v: 1;
+  v: number;
   jour: number;
   jeu: Record<string, unknown>;
   cachees: Set<number>;
@@ -3679,15 +3684,18 @@ function sauver(): void {
   if (phase !== "carte" || !map.ready || !centreAuDepart) return;
   // C186 (Thomas, 2026-12-18 22 h 55) : partie finie = plus de sauvegarde à reprendre
   if (finDePartie || jeu.victoire) { effacer(); return; }
-  ecrire({ v: 1, jour: horloge.jour, jeu: { ...jeu }, cachees: map.hidden, statuts: map.statuts, batiments: map.batiments, acquis: arbre?.acquis ?? new Set(), recherche: arbre?.enCours ?? null, file: arbre?.file ?? [] } as Sauvegarde);
+  ecrire({ v: SAVE_VERSION, jour: horloge.jour, jeu: { ...jeu }, cachees: map.hidden, statuts: map.statuts, batiments: map.batiments, acquis: arbre?.acquis ?? new Set(), recherche: arbre?.enCours ?? null, file: arbre?.file ?? [] } as Sauvegarde);
 }
 
 /** Reprend la partie sauvegardée, s'il y en a une (après une mise à jour de la démo, Thomas 2026-12-16). */
 function charger(): void {
   const s = lire<Sauvegarde>();
   const suite = Number(localStorage.getItem("dm_suite") ?? 0) || 0;
-  if (suite && (!s || s.v !== 1 || s.jeu?.victoire)) { effacer(); nouvellePartie("campagne", suite); return; }
-  if (!s || s.v !== 1) return;
+  const lisible = !!s && SAVE_VERSIONS_LUES.includes(s.v);
+  if (suite && (!lisible || s!.jeu?.victoire)) { effacer(); nouvellePartie("campagne", suite); return; }
+  if (!s) return;
+  // C431 (audit M6) : une sauvegarde d'une version inconnue est effacée avec un mot, jamais lue à moitié
+  if (!lisible) { effacer(); toast(tr("Votre partie vient d'une ancienne version du jeu : une nouvelle partie commence.")); return; }
   if (s.jeu?.victoire) { effacer(); return; }
   try {
     jeu = Object.assign(new Jeu(), s.jeu);
