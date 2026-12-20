@@ -150,7 +150,12 @@ export class AnimatedMap {
     return Number.isFinite(n) ? n : 1;
   }
 
+  /** Voisins pour le joueur : par la terre, un pont, ou en barque par-dessus un fleuve (C404). */
   voisins(id: number): number[] {
+    return [...new Set([...(this.relies[id] ?? []), ...(this.reliesEau[id] ?? [])])];
+  }
+  /** Voisins par la terre ou un pont seulement (les ennemis n'ont pas de barques). */
+  voisinsTerre(id: number): number[] {
     return [...(this.relies[id] ?? [])];
   }
   /** Escouades à dessiner (posées par le jeu à chaque image) : pied du porte-étendard, rang, marche en cours. */
@@ -176,6 +181,7 @@ export class AnimatedMap {
    * sans connexion physique (pas rivière / lac) ») : une frontière commune qui n'est pas toute en eau, ou un pont.
    */
   private relies: Set<number>[] = [];
+  private reliesEau: Set<number>[] = [];
   readonly meteo = new Meteo(new Rng(7));
   private calqueMeteo: HTMLCanvasElement | null = null;
   /** Jeu en pause : la météo se fige. */
@@ -303,16 +309,17 @@ export class AnimatedMap {
     this.eau = new Uint8Array(MW * MH);
     for (let i = 0; i < MW * MH; i++) this.eau[i] = wd[i * 4] >= 76 ? 1 : 0;
     // liaisons par la terre : on compte les points de frontière hors de l'eau, puis on ajoute les ponts
-    const terre = new Map<number, number>();
+    const terre = new Map<number, number>(), bord = new Map<number, number>();
     for (let y = 0; y < MH - 1; y++) {
       for (let x = 0; x < MW - 1; x++) {
         const i = y * MW + x;
         const a = this.ids[i];
         for (const j of [i + 1, i + MW]) {
           const b = this.ids[j];
-          if (a && b && a !== b && wd[i * 4] < 76 && wd[j * 4] < 76) {
+          if (a && b && a !== b) {
             const k = Math.min(a, b) * 256 + Math.max(a, b);
-            terre.set(k, (terre.get(k) ?? 0) + 1);
+            bord.set(k, (bord.get(k) ?? 0) + 1);
+            if (wd[i * 4] < 76 && wd[j * 4] < 76) terre.set(k, (terre.get(k) ?? 0) + 1);
           }
         }
       }
@@ -324,6 +331,13 @@ export class AnimatedMap {
     };
     // au moins une vraie frontière (plus qu'un coin) hors de l'eau
     for (const [k, n] of terre) if (n >= 14) relier(Math.floor(k / 256) - 1, (k % 256) - 1);
+    // C404 (Thomas, 2026-12-20 19 h 12) : un fleuve se traverse comme un lac (pas pour les ennemis)
+    this.reliesEau = this.fiches.map(() => new Set<number>());
+    for (const [k, n] of bord) if (n >= 14) {
+      const x = Math.floor(k / 256) - 1, y = (k % 256) - 1;
+      this.reliesEau[x].add(y);
+      this.reliesEau[y].add(x);
+    }
     for (const [px, py] of ponts) {
       const ids = new Set<number>();
       for (let dy = -14; dy <= 14; dy++) {
@@ -660,7 +674,8 @@ export class AnimatedMap {
       const r = G.rid[m];
       const lac = bateau && r > 0 && this.caseDEau(r - 1);
       // barques : nos escouades traversent les lacs explorés, plus lentement ; jamais les rivières
-      ok[m] = r && !this.hidden.has(r - 1) && (libre || r === a + 1 || r === b + 1 || G.pont[m] || lac) && (G.sec[m] || lac) ? (G.sec[m] ? 1 : 3) : 0;
+      // C404 : en barque, nos escouades passent aussi un fleuve (plus lentement), là où il n'y a pas de pont
+      ok[m] = r && !this.hidden.has(r - 1) && (libre || r === a + 1 || r === b + 1 || G.pont[m] || lac) && (G.sec[m] || lac || bateau) ? (G.sec[m] ? 1 : 3) : 0;
     }
     const h = (gx: number, gy: number) => {
       const v = Math.sin(gx * 0.16 + a * 1.7) * Math.cos(gy * 0.19 + b * 2.3) + 0.6 * Math.sin((gx - gy) * 0.11 + a + b) + 0.4 * Math.cos(gx * 0.31 - gy * 0.07 + b);
@@ -832,7 +847,7 @@ export class AnimatedMap {
     if (prev && this.fx) {
       // le brouillard recule depuis les terres découvertes vers l'inconnu (Thomas, 2026-12-16), pas depuis le centre
       const f = this.fiches[id];
-      const vus = [...this.relies[id]].filter((j) => !this.hidden.has(j)).map((j) => this.fiches[j]);
+      const vus = this.voisins(id).filter((j) => !this.hidden.has(j)).map((j) => this.fiches[j]);
       let ox = f.x, oy = f.y;
       if (vus.length) {
         const nx = vus.reduce((a, v) => a + v.x, 0) / vus.length, ny = vus.reduce((a, v) => a + v.y, 0) / vus.length;
@@ -1003,7 +1018,7 @@ export class AnimatedMap {
   /** La case touche-t-elle une case possédée ? */
   toucheTerritoire(id: number): boolean {
     // un lac possédé se traverse en barque : on s'étend sur l'autre rive (Thomas, 2026-12-17 20 h 23, remplace le mur d'eau)
-    return [...(this.relies[id] ?? [])].some((j) => this.statuts.get(j) === "possede");
+    return this.voisins(id).some((j) => this.statuts.get(j) === "possede");
   }
 
   /** Point d'écran du centre d'une case. */
@@ -1136,7 +1151,7 @@ export class AnimatedMap {
     if (this.hidden.size === this.fiches.length) return true;
     // frontière terrestre commune (ou un pont) avec une case déjà explorée, possédée ou non (Thomas, 2026-12-17)
     // un lac exploré se traverse en barque (Thomas, 2026-12-17 20 h 23) : on explore aussi l'autre rive
-    return [...(this.relies[id] ?? [])].some((j) => !this.hidden.has(j));
+    return this.voisins(id).some((j) => !this.hidden.has(j));
   }
 
   /** Ouvre une contrée fermée que le scénario dévoile (la tour de la mission 1, un gain « explore »). */
@@ -1200,7 +1215,7 @@ export class AnimatedMap {
     fg.drawImage(pr, 0, 0);
     aff.drawImage(fd, 0, 0);
     // C321 (Thomas, 2026-12-19 21 h 14) : les cadenas se dessinent à chaque image, nets à tous les zooms (dessinerCadenas)
-    this.cadenas = [...this.fermees].filter((id) => this.fiches[id] && [...(this.relies[id] ?? [])].some((j) => connu(j)));
+    this.cadenas = [...this.fermees].filter((id) => this.fiches[id] && this.voisins(id).some((j) => connu(j)));
   }
 
   /** Cases fermées qui portent un cadenas. */

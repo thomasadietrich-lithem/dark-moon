@@ -1,7 +1,10 @@
 # Journal des versions
 
-## 0.0.277 (2026-12-20)
+## 0.0.278 (2026-12-20)
 - Carte de la mission 4 (Avalune IV) : la lande maudite du sud (42) devient une friche ; il ne reste que la lande 19, à l'ouest de la tour, d'où sortent les squelettes (demande de Thomas).
+
+## 0.0.277 — 20 décembre 2026
+- Les fleuves se traversent comme les lacs : on explore et on revendique sur l'autre rive, et les escouades passent en barque, plus lentement. Les ennemis restent bloqués par l'eau (C404, mission 4 : la 32 depuis la 23 ou la 0).
 
 ## 0.0.276 — 20 décembre 2026
 - Roue de la citadelle : une seule pastille « Escouades » qui ouvre « Recruter k/n » et « Dissoudre » (C397).

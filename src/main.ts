@@ -1899,7 +1899,7 @@ const fantomes = new Map<string, number>();
 const graphe = {
   // les ennemis ne traversent pas les lacs (Thomas, 2026-12-17 20 h 23 : seuls nos soldats ont des barques)
   // C365 : ni sur les contrées fermées de la mission
-  voisins: (id: number) => map.voisins(id).filter((j) => !map.caseDEau(j) && !map.caseDEau(id) && !map.fermees.has(j)),
+  voisins: (id: number) => map.voisinsTerre(id).filter((j) => !map.caseDEau(j) && !map.caseDEau(id) && !map.fermees.has(j)),
   possede: (id: number) => map.statuts.get(id) === "possede",
   distance: (a: number, b: number) => Math.hypot(map.fiches[a].x - map.fiches[b].x, map.fiches[a].y - map.fiches[b].y),
   get citadelle() {
