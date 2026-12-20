@@ -23,7 +23,7 @@ interface EnCours {
 const MOIS_COURT = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 
 /** C357 : flocon de neige (six branches). */
-const FLOCON = `<svg viewBox="-12 -12 24 24" width="18" height="18"><g stroke="#bfe4ff" stroke-width="2.2" stroke-linecap="round" fill="none">${[0, 60, 120].map((a) => `<g transform="rotate(${a})"><line x1="0" y1="-10" x2="0" y2="10"/><polyline points="-3,-7 0,-4 3,-7"/><polyline points="-3,7 0,4 3,7"/></g>`).join("")}</g></svg>`;
+const FLOCON = `<svg viewBox="-12 -12 24 24" width="18" height="18" style="display:block"><g stroke="#bfe4ff" stroke-width="2.2" stroke-linecap="round" fill="none">${[0, 60, 120].map((a) => `<g transform="rotate(${a})"><line x1="0" y1="-10" x2="0" y2="10"/><polyline points="-3,-7 0,-4 3,-7"/><polyline points="-3,7 0,4 3,7"/></g>`).join("")}</g></svg>`;
 
 export interface EtatEco {
   stocks: Record<Stock, number>;
@@ -121,7 +121,8 @@ export class BarreRessources {
       .res button.logis1{border-color:rgba(243,168,74,.75)}
       .res button.logis2{border-color:rgba(255,106,78,.85);box-shadow:0 0 10px rgba(255,90,70,.4)}
       .res .plein .nb{color:#ffd678}
-      .res .flk{position:absolute;top:-9px;right:-9px;width:24px;height:24px;border-radius:50%;background:rgba(20,40,70,.92);border:1px solid #8fc8ff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(120,190,255,.8);animation:flk 1.4s ease-in-out infinite;pointer-events:none}
+      .res .flk{position:absolute;top:-9px;right:-9px;box-sizing:border-box;width:24px;height:24px;border-radius:50%;background:rgba(20,40,70,.92);border:1px solid #8fc8ff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(120,190,255,.8);animation:flk 1.4s ease-in-out infinite;pointer-events:none}
+      .res .flk svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
       @keyframes flk{0%,100%{opacity:1}50%{opacity:.35}}
       .res .zero .nb,.res .zero .nb b{color:#ff5a46!important}
       @keyframes baisse{0%{transform:translateX(0)}15%{transform:translateX(-3px)}30%{transform:translateX(3px)}45%{transform:translateX(-2px)}60%{transform:translateX(2px)}100%{transform:translateX(0)}}

@@ -49,7 +49,7 @@ import { ecrire, effacer, lire } from "./core/sauvegarde";
 import { Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
 import { chiffre, cranesSous, dessinerBande, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
-import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS, ENTRETIEN_ESCOUADE } from "./data/batiments";
+import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { centrerGroupe, peintureCase, peintureCitadelle } from "./render/batiments";
 import type { Chantier, Escouade } from "./core/jeu";
@@ -139,7 +139,7 @@ window.addEventListener("click", (e) => {
 let panneauOuvert = false;
 const finsSonnees = new WeakSet<object>();
 surOuverture(() => { panneauOuvert = true; });
-let sonEtat = { chantiers: 0, famine: false, palier: 0, influence: "", alerte: "" };
+let sonEtat = { chantiers: 0, famine: false, palier: 0, influence: "", alerte: "", hiver: new Set<string>() as Set<string> };
 let radial: MenuCirculaire | null = null;
 let factions: WidgetFactions | null = null;
 let ressources: BarreRessources | null = null;
@@ -361,6 +361,18 @@ function choixEscouade(id: number): Choix | null {
     prix: PRIX_ESCOUADE,
     valider: () => jeu.lancer({ tuile: id, type: "escouade", debut: horloge.jour, duree: DUREE_ESCOUADE }, PRIX_ESCOUADE),
   };
+}
+
+/** C397 : toutes les escouades permises sont levées : la levée reste visible, grisée, avec l'âge qui en ouvre une de plus. */
+function escouadesCompletes(): Choix | null {
+  if (!dev.actif("escouade")) return null;
+  const max = jeu.maxEscouades();
+  if (max === 0 || jeu.escouadesPrevues() < max) return null;
+  const ageSuiv = ESCOUADES_PAR_AGE.findIndex((v, a) => a > jeu.age && v > max);
+  const pourquoi = ageSuiv > 0
+    ? tr("Toutes vos escouades sont recrutées. L'âge {a} en permet une de plus.").replace("{a}", ["", "I", "II", "III", "IV", "V"][ageSuiv])
+    : tr("Toutes vos escouades sont recrutées.");
+  return { picto: "epees", nom: `${tr("Escouade")} ${max} / ${max}`, detail: pourquoi, duree: DUREE_ESCOUADE, prix: PRIX_ESCOUADE, bloque: pourquoi, valider: () => undefined };
 }
 
 /**
@@ -788,8 +800,14 @@ function choixPour(id: number): Choix[] {
       }));
     // Thomas (18 h 22) : l'Éclaireur reste disponible en mission 1, seul le Prospecteur est grisé
     ch.push({ picto: "longuevue", nom: tr("Éclaireur"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: reperer });
-    const e = choixEscouade(id);
+    // C397 (Thomas, 2026-12-20 18 h 52) : une seule pastille « Escouades » ; dedans, lever la suivante et dissoudre.
+    // Quand toutes sont levées, la pastille de levée reste visible, grisée, avec l'âge qui en ouvre une de plus.
+    const e = choixEscouade(id) ?? escouadesCompletes();
     const dis = choixDissoudre(id);
+    if (e && dis && jeu.maxEscouades() > 0) {
+      const grp: Choix = { picto: "epees", nom: tr("Escouades"), detail: `${jeu.escouades.length} / ${jeu.maxEscouades()}`, duree: 0, sansDuree: true, prix: {}, valider: () => undefined, sous: [{ ...e, nom: e.bloque ? `${tr("Complet")} ${jeu.maxEscouades()}/${jeu.maxEscouades()}` : `${tr("Recruter")} ${jeu.escouadesPrevues() + 1}/${jeu.maxEscouades()}` }, { ...dis, nom: tr("Dissoudre"), picto: "population" }] };
+      return [...ch, grp];
+    }
     return [...ch, ...(e ? [e] : []), ...(dis ? [dis] : [])];
   }
   const bat = f.ressource ? BATIMENT_RESSOURCE[f.ressource] : undefined;
@@ -1362,7 +1380,11 @@ function draw(): void {
     if (idTour !== null && idTour !== undefined && map.fiches[idTour]) {
       const fT = map.fiches[idTour], W = map.largeurCase();
       // C383 (Thomas, 2026-12-20 18 h 17) : centrée sur sa case (elle sortait du cadre en M1), sous le picto de la case
-      const [tx, ty] = map.terreProche(fT.x, fT.y + W * 0.45, idTour);
+      // C400 (Thomas, 2026-12-20 18 h 57) : le pied de la tour reste bien dans sa case, sinon le brouillard de la case
+      // d'en dessous en mange la moitié : on descend le pied tant qu'une marge sous lui est encore dans la case
+      let dy = 0.45;
+      while (dy > 0 && map.regionAt(fT.x, fT.y + W * (dy + 0.16)) !== idTour) dy -= 0.05;
+      const [tx, ty] = map.terreProche(fT.x, fT.y + W * Math.max(0, dy), idTour);
       // s04 rév. 26 (C350) : une fois rénovée, la tour neuve remplace l'ancienne
       const gT = (jeu.renoves ?? []).includes("malbuisson") ? "lieu_malbuisson_renovee" : "lieu_malbuisson";
       centrerGroupe(gT, tx, ty);
@@ -1454,7 +1476,14 @@ function draw(): void {
       const stock = r ? (Object.keys(CASES_DE) as Stock[]).find((k) => CASES_DE[k].cases.includes(r)) : undefined;
       const p = pos.get(e.id);
       if (!r || !stock || AGE_STOCK[stock] > jeu.age || !p || !((jeu.batiments.get(e.tuile)?.niveau ?? 0) > 0)) return [];
+      if (e.pv !== undefined && e.pvMax !== undefined && e.pv < e.pvMax) return [];
       return [{ tuile: e.tuile, x: p.x, y: p.y, ressource: r }];
+    });
+    // C398 : escouade blessée au repos : petits « + » verts qui montent autour des soldats tant qu'elle se soigne
+    map.soins = jeu.escouades.flatMap((e) => {
+      const p = pos.get(e.id);
+      if (!p || e.vers !== undefined || jeu.bataille.combatSur(e.tuile) || e.pv === undefined || e.pvMax === undefined || e.pv >= e.pvMax || e.pv <= 0) return [];
+      return [{ id: e.id, x: p.x, y: p.y }];
     });
     map.troupes = jeu.escouades
       .filter((e) => !(e.vers === undefined && jeu.bataille.combatSur(e.tuile)))
@@ -1681,6 +1710,10 @@ function draw(): void {
       {
         const n = jeu.chantiers.length;
         if (n > sonEtat.chantiers) son.jouer("chantier_lance");
+        // C402 (Thomas, 2026-12-20 19 h 05) : le flocon vient avec une notification qui l'explique
+        const froid = dev.etat("hiver") === "cache" ? new Set<string>() : jeu.manqueHiver();
+        for (const r of froid) if (!sonEtat.hiver.has(r)) journal.ajouter("hiver", tr("L'hiver approche"), tr(r === "bois" ? "Le bois ne tiendra pas jusqu'à la fin de février : coupez-en davantage." : "La nourriture ne tiendra pas jusqu'à la fin de février : produisez-en davantage."));
+        sonEtat.hiver = froid;
         const fam = jeu.famine();
         if (fam && !sonEtat.famine) {
           son.jouer("alerte");
@@ -2217,6 +2250,8 @@ function combats(): void {
     const stock = r ? (Object.keys(CASES_DE) as Stock[]).find((k) => CASES_DE[k].cases.includes(r)) : undefined;
     // C343 (Thomas, 2026-12-20 10 h 01) : l'escouade ne fait produire sa case que si un bâtiment de production y est construit
     if (!stock || AGE_STOCK[stock] > jeu.age || !((jeu.batiments.get(e.tuile)?.niveau ?? 0) > 0)) continue;
+    // C398 (Thomas, 2026-12-20 18 h 53) : une escouade blessée se soigne et ne fait pas produire sa case
+    if (e.pv !== undefined && e.pvMax !== undefined && e.pv < e.pvMax) continue;
     e.recolte = (e.recolte ?? 0) + RECOLTE_JOUR * dj;
     if (e.recolte >= 1) {
       const n = Math.floor(e.recolte);

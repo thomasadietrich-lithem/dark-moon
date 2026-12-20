@@ -1058,6 +1058,8 @@ export class AnimatedMap {
   baisses = new Map<number, [number, number]>();
   /** C338 : escouades qui récoltent leur case (halo au sol et « + » colorés sur la case). */
   boosts: { tuile: number; x: number; y: number; ressource: string }[] = [];
+  /** C398 : escouades blessées qui se soignent (petits « + » verts autour des soldats). */
+  soins: { id: number; x: number; y: number }[] = [];
   private pointsBoost = new Map<number, [number, number][]>();
   private baisse = canvas(MW, MH);
   private baisseCle = "";
@@ -1259,6 +1261,40 @@ export class AnimatedMap {
         g.lineWidth = 2.8 * px;
         g.stroke();
       });
+      g.restore();
+    }
+  }
+
+  /** C398 (Thomas, 2026-12-20 18 h 53) : soin d'une escouade blessée, ciblé sur les soldats : lueur verte et « + » verts. */
+  private dessinerSoins(g: CanvasRenderingContext2D, t: number, px: number): void {
+    const R = this.largeurCase() * 0.2;
+    for (const S of this.soins) {
+      const a = 0.4 + 0.15 * Math.sin(t * 2.2 + S.id);
+      g.save();
+      g.translate(S.x, S.y + R * 0.1);
+      g.scale(1, 0.4);
+      const gr = g.createRadialGradient(0, 0, 0, 0, 0, R);
+      gr.addColorStop(0, `rgba(120,230,140,${a.toFixed(3)})`);
+      gr.addColorStop(1, "rgba(120,230,140,0)");
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.fill();
+      g.restore();
+      g.save();
+      g.lineCap = "round";
+      const n = 7;
+      for (let i = 0; i < n; i++) {
+        const u = ((t / 1.9) + i / n + S.id * 0.13) % 1;
+        const al = u < 0.25 ? u / 0.25 : 1 - (u - 0.25) / 0.75;
+        const ang = (i / n) * Math.PI * 2 + S.id;
+        const x = S.x + Math.cos(ang) * R * 0.8, y = S.y - 10 * px + Math.sin(ang) * R * 0.35 - u * 30 * px;
+        const s = (6 + 2 * (1 - u)) * px;
+        g.strokeStyle = `rgba(10,30,14,${(0.45 * al).toFixed(3)})`;
+        g.lineWidth = 5.5 * px;
+        g.beginPath(); g.moveTo(x - s, y); g.lineTo(x + s, y); g.moveTo(x, y - s); g.lineTo(x, y + s); g.stroke();
+        g.strokeStyle = `rgba(120,235,130,${(0.95 * al).toFixed(3)})`;
+        g.lineWidth = 3 * px;
+        g.stroke();
+      }
       g.restore();
     }
   }
@@ -1881,6 +1917,7 @@ export class AnimatedMap {
       this.calqueUni(att, [255, 60, 40], this.attaque);
     }
     this.dessinerBoosts(g, t, px);
+    this.dessinerSoins(g, t, px);
     // C329 (Thomas, 2026-12-19 21 h 40) : territoire contesté = frontière en tirets rouge orangé qui défilent, et qui
     // recule par moments vers l'intérieur de la case (plus de clignotement)
     const contestes = new Set([...att, ...this.invasions]);

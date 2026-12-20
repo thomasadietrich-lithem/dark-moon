@@ -6,15 +6,15 @@ import { tr } from "../i18n/i18n";
 import { htmlPictos, hydrater } from "./pictostexte";
 import { enregistrerPanneau, ouvrirSeul } from "./panneaux";
 
-export type Genre = "alerte" | "objectif" | "astuce" | "info";
+export type Genre = "alerte" | "objectif" | "astuce" | "info" | "hiver";
 
 interface Entree { genre: Genre; titre: string; texte: string; date: string }
 
 const MAX = 60;
-const PICTO: Record<Genre, string> = { alerte: "!", objectif: "⚑", astuce: "?", info: "•" };
+const PICTO: Record<Genre, string> = { alerte: "!", objectif: "⚑", astuce: "?", info: "•", hiver: "❄" };
 /** Croix dessinée (centrée au pixel, contrairement au caractère ×). */
 const CROIX = `<svg viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg>`;
-const COULEUR: Record<Genre, string> = { alerte: "#e07a6e", objectif: "#ffd678", astuce: "#9fc4e0", info: "#d8cfbd" };
+const COULEUR: Record<Genre, string> = { alerte: "#e07a6e", objectif: "#ffd678", astuce: "#9fc4e0", info: "#d8cfbd", hiver: "#9fd4ff" };
 
 export class Journal {
   private bouton = document.createElement("button");

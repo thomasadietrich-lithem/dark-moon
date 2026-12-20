@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.0.276 — 20 décembre 2026
+- Roue de la citadelle : une seule pastille « Escouades » qui ouvre « Recruter k/n » et « Dissoudre » (C397).
+- Une escouade blessée ne fait plus produire sa case : un halo vert et des petites croix montrent qu'elle se soigne (C398).
+- Écran de fin : l'avis du joueur se donne en étoiles bleues, de la même forme que celles du score ; on peut revenir en arrière, et l'envoi est confirmé en vert (C399).
+- Mission 4 : la tour de Malbuisson est posée entièrement sur sa case (C400).
+- Menu : « Continuer · Campagne 1 · Chapitre 4 » (C401).
+- Flocon bien centré dans sa pastille, avec une notification « L'hiver approche » qui dit quelle ressource manque (C402).
+
 ## 0.0.275 — 20 décembre 2026
 - La lune du widget ne clignote plus : le mois d'une lune de sang, elle rougit peu à peu jusqu'à la nuit de sang, puis pâlit en 4 jours (C396).
 
