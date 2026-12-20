@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 23,
+ "revision": 24,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -14,8 +14,9 @@ export const S03: Scenario = {
   "or": 45,
   "bois": 25,
   "nourriture": 30,
-  "argile": 5,
-  "note": "Proposé (audit du 2026-12-19) : un peu plus que la mission 2, puisque le joueur connaît l'économie ; 5 briques en souvenir de la mission 2. Une escouade coûte 4 habitants et 15 nourriture."
+  "argile": 0,
+  "note": "Proposé (audit du 2026-12-19) : un peu plus que la mission 2, puisque le joueur connaît l'économie ; 5 briques en souvenir de la mission 2. Une escouade coûte 4 habitants et 15 nourriture.",
+  "note_briques": "Thomas, 2026-12-20 9 h 28 : les briques partent de 0 et se produisent, dans tous les scénarios."
  },
  "duree_visee_min": [
   12,

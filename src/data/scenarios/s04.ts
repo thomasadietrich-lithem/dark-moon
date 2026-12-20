@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 22,
+ "revision": 23,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -14,9 +14,10 @@ export const S04: Scenario = {
   "or": 60,
   "bois": 30,
   "nourriture": 20,
-  "argile": 20,
-  "note": "Âge II, citadelle II. Âge III = 50 or + 20 briques (0.0.231) : le départ (60 or, 20 briques) suffit presque, la taxe d'urgence apporte le reste. Thomas, 2026-12-19 16 h 00 : mission 4, départ au nord-est.",
-  "note_nourriture": "Thomas, 2026-12-20 9 h 26 : « commencer le scénario 4 avec moins de nourriture » (30 → 20)."
+  "argile": 0,
+  "note": "Âge II, citadelle II. Âge III = 50 or + 20 briques (0.0.231) : les briques se produisent (Briqueterie sur l'argilière 0, voisine du départ), la taxe d'urgence apporte l'or. Thomas, 2026-12-19 16 h 00 : mission 4, départ au nord-est.",
+  "note_nourriture": "Thomas, 2026-12-20 9 h 26 : « commencer le scénario 4 avec moins de nourriture » (30 → 20).",
+  "note_briques": "Thomas, 2026-12-20 9 h 28 : les briques partent de 0 et se produisent, dans tous les scénarios."
  },
  "base_depart": {
   "citadelle": 2,

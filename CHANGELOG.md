@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.243 — 20 décembre 2026
+- Les briques partent de 0 dans toutes les missions (C333) : missions 3 rév. 24, 4 rév. 23 et 5 rév. 10. Il faut une Briqueterie pour les produire.
+
 ## 0.0.242 — 20 décembre 2026
 - Mission 4 rév. 22 : départ avec 20 nourriture au lieu de 30. Essai sans rien construire : pas de famine sur 140 jours (nourriture de 20 à 6).
 

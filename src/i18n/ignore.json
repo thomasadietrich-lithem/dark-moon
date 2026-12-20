@@ -637,5 +637,7 @@
  "Thomas, 2026-12-19 14 h 05 : l'objectif 2 est de suivre les traces de pas jusqu'à une position indiquée (suite de la fin de la mission 2). Thomas, 14 h 14 : on retire les traces de pas sur la carte, flèche et chevron d'objectif seuls, cible éloignée d'une case (42 → 10). Audit 2026-12-19 21 h 54 : les traces ne sont plus dessinées (Thomas, 14 h 14), donc le texte ne les cite plus.",
  "L'objectif ne s'ouvre qu'une fois une case perdue ; avant, le jeu reste sur l'objectif précédent sans impatience.",
  "Audit 21 h 54 : l'objectif reprendre bloquait si aucune case ne brûlait. La bande vise une case de ressource non défendue et revient (nouvelle bande tous les 20 jours) tant qu'aucune case n'est perdue.",
- "Thomas, 2026-12-20 9 h 26 : « commencer le scénario 4 avec moins de nourriture » (30 → 20)."
+ "Thomas, 2026-12-20 9 h 26 : « commencer le scénario 4 avec moins de nourriture » (30 → 20).",
+ "Thomas, 2026-12-20 9 h 28 : les briques partent de 0 et se produisent, dans tous les scénarios.",
+ "Âge II, citadelle II. Âge III = 50 or + 20 briques (0.0.231) : les briques se produisent (Briqueterie sur l'argilière 0, voisine du départ), la taxe d'urgence apporte l'or. Thomas, 2026-12-19 16 h 00 : mission 4, départ au nord-est."
 ]
