@@ -474,7 +474,7 @@ export class WidgetObjectif {
     this.prt.innerHTML = "";
     // C354 (Thomas, 2026-12-20 10 h 32) : pas de lignes écrites, la jauge se coupe en autant de parts (une par faction)
     this.prt.classList.remove("on");
-    this.barre.parentElement?.classList.toggle("tiers", i >= 0 && o.parties?.length === 3);
+    // C358 (Thomas, 2026-12-20 10 h 38) : pas de tronçons, la jauge avance d'un tiers par faction
     if (i >= 0) for (const [k, t] of (o.parties ?? []).entries()) {
       const l = document.createElement("span");
       const c = document.createElement("i");

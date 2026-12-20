@@ -1,7 +1,26 @@
 # Journal des versions
 
-## 0.0.259 (2026-12-20)
+## 0.0.264 (2026-12-20)
 - Carte de la mission 4 (Avalune IV) : la 23 devient une forêt (choix de Thomas) ; la pierre de la carrière est sur la montagne 32.
+
+## 0.0.263 — 20 décembre 2026
+- Flocon clignotant sur la nourriture et le bois, de septembre à février, si le stock ne tiendra pas jusqu'à la fin de l'hiver (C357).
+
+## 0.0.262 — 20 décembre 2026
+- Toutes les 5 cases explorées ou annexées, la Peur recule de 4, avec une notification « Terres ouvertes » (C360).
+
+## 0.0.261 — 20 décembre 2026
+- Une escouade tombée fait monter la Peur, avec une notification (C364).
+- Contrées fermées : aucun ennemi n'y naît ni n'y marche, et les escouades n'y vont pas (C365).
+
+## 0.0.260 — 20 décembre 2026
+- Population : une notification à chaque arrivée, une seule arrivée par mois en hiver, et une notification « Maisons pleines » quand il n'y a plus de place (C363).
+
+## 0.0.259 — 20 décembre 2026
+- Jauge de l'objectif 5 de la mission 4 sans séparations (C358).
+- Roue : un bâtiment pas encore débloqué par sa recherche est en gris transparent (C359).
+- Mission 4 rév. 29 : les audiences qui reviennent sautent les factions déjà calmées (C361).
+- Lunes de sang : les bandes sortent de la lande maudite la plus proche de la citadelle (s03 rév. 26, s04 rév. 29, s05 rév. 13, et bandes par défaut) (C362).
 
 ## 0.0.258 — 20 décembre 2026
 - Mission 5 rév. 12 : « Réunir 10 pierres pour l'Âge IV ». Mission 4 rév. 28 (notes).

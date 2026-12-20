@@ -11,7 +11,11 @@ import { CITADELLE_PAR_AGE, BATIMENT_RESSOURCE, ARRIVEES_PAR_MOIS, POPULATION_DE
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
 export interface Mois { stock: number; prod: number; conso: number; manque: number }
 /** Ce qui s'est passé ce mois-ci (pour les animations) : morts de faim, peur gagnée. */
-export interface Bilan { morts: number; peur: number; /** Morts de froid parmi les sans-logis (C226). */ froid?: number }
+/** C360 : toutes les 5 cases explorées ou annexées, la Peur recule de 4. */
+export const PALIER_TERRES = 5;
+export const PEUR_PALIER_TERRES = 4;
+
+export interface Bilan { morts: number; peur: number; /** C363 : nouveaux venus du mois, et Maisons pleines. */ arrivees?: number; plein?: boolean; /** Morts de froid parmi les sans-logis (C226). */ froid?: number }
 
 export type Faction = "aristocrates" | "miliciens" | "clerge";
 export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
@@ -162,6 +166,12 @@ export class Jeu {
   jourFait: Record<string, number> = {};
   /** s04 rév. 26 : lieux rénovés (« malbuisson »). */
   renoves: string[] = [];
+  /** C360 : cases annexées, paliers de terres déjà comptés, et paliers à annoncer. */
+  annexions = 0;
+  paliersTerres = 0;
+  terresAnnonces: number[] = [];
+  /** C363 : la notification « Maisons pleines » a déjà été donnée. */
+  pleinSignale = false;
   /** Bandes ennemies apparues depuis le début de la partie. */
   attaques = 0;
   /** Rang des escouades, donné par la recherche Militaire (0 = Milice). */
@@ -259,10 +269,10 @@ export class Jeu {
     return out;
   }
 
-  production(): Record<Stock, number> {
+  production(hiverForce?: boolean): Record<Stock, number> {
     const p = Object.fromEntries(STOCKS.map((k) => [k, 0])) as Record<Stock, number>;
     // hiver (décembre à février) : les champs de blé ne produisent rien (Thomas, 2026-12-16) ; C317 : la pêche non plus (lacs gelés), l'élevage continue
-    const hiver = [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
+    const hiver = hiverForce ?? [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
     for (const [tuile, b] of this.batiments) {
       if (!b.produit || b.niveau <= 0 || (hiver && !this.sansHiver && (b.id === "champs" || b.id === "pecheurs")) || this.enPause(tuile)) continue;
       // case corrompue à 50 ou plus : production divisée par deux (note troupes §1)
@@ -270,7 +280,7 @@ export class Jeu {
       if (b.id === "champs") p.nourriture += this.moulin;
     }
     // logement (Thomas, 2026-12-18) : la population ne dépasse pas la place des Maisons ; au-delà, plus de nouveaux venus
-    p.population += Math.max(0, Math.min(ARRIVEES_PAR_MOIS, this.logement() - this.stocks.population));
+    p.population += this.arrivees();
     // C216 (Thomas, 2026-12-19 11 h 07) : seuls les habitants logés paient l'impôt
     p.or += Math.floor((Math.min(this.stocks.population, this.logement()) / 5) * IMPOTS[this.impot].or) + OR_PAR_MAISON * this.base.maisons;
     // tribut des terres (fiche rythme, Thomas 2026-12-18)
@@ -299,10 +309,35 @@ export class Jeu {
     }
     const nomBat = (id: string) => id === "citadelle" ? "Revenus de la citadelle" : Object.values(BATIMENT_RESSOURCE).find((b) => b.id === id)?.nom ?? id;
     for (const [id, x] of parBat) if (x.k === "or") or.push({ poste: nomBat(id), v: x.v });
-    const arrivees = Math.max(0, Math.min(ARRIVEES_PAR_MOIS, this.logement() - this.stocks.population));
+    const arrivees = this.arrivees();
     const population = [{ poste: "Nouveaux venus (place libre dans les Maisons)", v: arrivees }];
     for (const [id, x] of parBat) if (x.k === "population") population.push({ poste: nomBat(id), v: x.v });
     return { or: or.filter((x) => x.v > 0), population: population.filter((x) => x.v > 0) };
+  }
+
+  /**
+   * C357 (Thomas, 2026-12-20 10 h 37, carte 10 h 52) : de septembre à février, la nourriture ou le bois ne tiendra pas jusqu'à
+   * la fin de l'hiver au rythme actuel (production d'hiver sans champs ni pêche) : un flocon clignote sur la ressource.
+   */
+  manqueHiver(): Set<Stock> {
+    const r = new Set<Stock>();
+    if (this.sansHiver) return r;
+    const m = ((this.moisEnCours % 12) + 12) % 12;
+    const reste = [8, 9, 10, 11, 0, 1].indexOf(m);
+    if (reste < 0) return r;
+    const pE = this.production(false), pH = this.production(true), c = this.consommation();
+    for (const k of ["nourriture", "bois"] as Stock[]) {
+      let v = this.stocks[k];
+      for (const mm of [8, 9, 10, 11, 0, 1].slice(reste)) v += ([11, 0, 1].includes(mm) ? pH[k] : pE[k]) - c[k];
+      if (v < 0) r.add(k);
+    }
+    return r;
+  }
+
+  /** C363 (Thomas, 2026-12-20 10 h 45) : nouveaux venus du mois ; en hiver, les gens emménagent mal (un seul par mois). */
+  arrivees(): number {
+    const hiver = !this.sansHiver && [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
+    return Math.max(0, Math.min(hiver ? 1 : ARRIVEES_PAR_MOIS, this.logement() - this.stocks.population));
   }
 
   /** Habitants que la citadelle peut loger : 20 au départ, plus 30 par niveau de Maisons. */
@@ -338,7 +373,7 @@ export class Jeu {
     const prod = this.production();
     const conso = this.consommation();
     const mois = {} as Record<Stock, Mois>;
-    const bilan: Bilan = { morts: 0, peur: 0 };
+    const bilan: Bilan = { morts: 0, peur: 0, arrivees: prod.population, plein: this.stocks.population >= this.logement() };
     for (const k of STOCKS) {
       const dispo = this.stocks[k] + prod[k];
       const manque = Math.max(0, conso[k] - dispo);
@@ -614,7 +649,16 @@ export class Jeu {
         const t = this.trouvaille(c.tuile);
         if (t.gain > 0) this.retours.push(t);
       }
-      if (c.type === "prise") this.influence.miliciens = Math.min(100, this.influence.miliciens + 3);
+      if (c.type === "prise") { this.influence.miliciens = Math.min(100, this.influence.miliciens + 3); this.annexions++; }
+      // C360 (Thomas, 2026-12-20 10 h 40) : toutes les 5 cases explorées ou annexées, les terres s'ouvrent et la Peur recule
+      if (c.type === "decouverte" || c.type === "prise") {
+        const palier = Math.floor((this.explorations + this.annexions) / PALIER_TERRES);
+        if (palier > this.paliersTerres) {
+          this.paliersTerres = palier;
+          this.effrayer(-PEUR_PALIER_TERRES, "Terres ouvertes");
+          this.terresAnnonces.push(this.explorations + this.annexions);
+        }
+      }
     }
     for (const e of this.escouades) {
       if (e.vers !== undefined && e.arrivee !== undefined && jour >= e.arrivee) {

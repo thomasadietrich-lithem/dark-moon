@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Moon Crown - tableau de bord</title>
+<style>
+  /* Tableau de bord des statistiques de Moon Crown (LTH Studio), repris de Cave Roller. Page seule, sans bibliothèque
+     extérieure. Elle lit data.json, tags.json et noms.json (posés à côté) et ne contacte rien d'autre. */
+  :root {
+    color-scheme: dark;
+    --page: #111110; --surface: #1a1a19; --line: #33322f; --grid: #2a2927;
+    --text: #f0efec; --text2: #c3c2b7; --muted: #8f8e85;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --gold: #c98500;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header img { image-rendering: pixelated; display: block; }
+  header .studio { height: 48px; }
+  header .jeu { height: 48px; image-rendering: auto; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; flex: 1; min-width: 160px; }
+  header .maj { color: var(--muted); font-size: 13px; }
+  #exemple { display: none; background: var(--gold); color: #111; font-weight: 700; text-align: center; padding: 8px 12px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 14px 16px 40px; }
+  .filtres { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .filtres label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 3px; }
+  select { background: var(--surface); color: var(--text); border: 1px solid var(--line); padding: 7px 9px; font: inherit; min-width: 120px; }
+  .tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .tuile { background: var(--surface); border: 1px solid var(--line); padding: 12px 14px; }
+  .tuile b { display: block; font-size: 28px; font-weight: 650; line-height: 1.15; }
+  .tuile span { color: var(--text2); font-size: 13px; }
+  .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 12px; }
+  .carte { background: var(--surface); border: 1px solid var(--line); padding: 14px; min-width: 0; }
+  .carte.large { grid-column: 1 / -1; }
+  .carte h2 { font-size: 15px; margin: 0 0 2px; font-weight: 600; }
+  .carte p { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+  svg { display: block; overflow: visible; }
+  .plot { min-width: 0; overflow: hidden; }
+  svg text { fill: var(--text2); font-size: 12px; }
+  svg .val { fill: var(--text); }
+  svg .hit { fill: transparent; cursor: default; }
+  svg .hit:hover + .mark, svg .mark.on { filter: brightness(1.25); }
+  .legende { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--text2); margin-bottom: 8px; }
+  .legende i { display: inline-block; width: 11px; height: 11px; margin-right: 5px; vertical-align: -1px; }
+  details { margin-top: 10px; font-size: 13px; }
+  summary { color: var(--muted); cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; margin-top: 6px; }
+  th, td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 500; }
+  #bulle { position: fixed; pointer-events: none; background: #000; color: var(--text); border: 1px solid var(--line); padding: 6px 9px; font-size: 13px; display: none; z-index: 5; max-width: 240px; }
+  .vide { color: var(--muted); padding: 30px 0; text-align: center; }
+  .etiq input { background: var(--page); color: var(--text); border: 1px solid var(--line); padding: 5px 7px; font: inherit; width: 100%; max-width: 190px; }
+  .etiq td:first-child { width: 200px; }
+  .etiq-bar { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+  button.action { background: var(--s1); color: #fff; border: 0; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+  button.action:disabled { background: var(--line); color: var(--muted); cursor: default; }
+  #etiq-etat { color: var(--text2); font-size: 13px; }
+  .grise { --c: var(--muted); }
+  footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div id="exemple">DONNÉES D'EXEMPLE - aucun vrai joueur. Maquette à valider.</div>
+<header>
+  <img class="studio" src="logo_studio.png" alt="LTH Studio">
+  <img class="jeu" src="logo_jeu.png" alt="Moon Crown">
+  <h1>Moon Crown - tableau de bord des joueurs</h1>
+  <span class="maj" id="maj"></span>
+</header>
+<main>
+  <div class="filtres">
+    <label>Période<select id="f-periode"><option value="0">Tout</option><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option></select></label>
+    <label>Version<select id="f-version"></select></label>
+    <label>Mode<select id="f-mode"></select></label>
+    <label>Plateforme<select id="f-platform"></select></label>
+    <label>Joueur<select id="f-player"></select></label>
+  </div>
+  <div class="tuiles" id="tuiles"></div>
+  <div class="grille" id="grille"></div>
+  <footer>Statistiques envoyées seulement par les joueurs qui ont dit oui. Un code de cinq signes remplace chaque appareil ; les prénoms sont les étiquettes posées ici. Les parties d'essai (atelier) sont écartées.</footer>
+</main>
+<div id="bulle"></div>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const NOMS_FIXES = { web: "Navigateur", android: "Android", ios: "iPhone", campagne: "Campagne", libre: "Partie libre",
+  citadelle: "Citadelle tombée", peur: "La Peur", population: "Plus d'habitants", faction: "Une faction a pris le pouvoir",
+  temps: "Temps écoulé", hiver: "Hiver sans réserves", echeance: "Objectif pas atteint à temps" };
+const nom = (k) => NOMS_FIXES[k] ?? (k ? k.charAt(0).toUpperCase() + k.slice(1) : "Inconnu");
+/** Titres lus dans le jeu (noms.json, fabriqué par noms.mjs). */
+let NOMS = { missions: {}, evenements: {}, objectifs: {} };
+const mission = (r) => (r.mode === "libre" ? "Partie libre" : `Mission ${r.mission}${NOMS.missions[r.mission] ? " · " + NOMS.missions[r.mission] : ""}`);
+const evt = (c) => NOMS.evenements[(c.mode === "libre" ? "libre" : c.mission) + ":" + c.id] ?? NOMS.evenements[c.id];
+const mediane = (list) => { if (!list.length) return 0; const s = [...list].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
+const compte = (list, key) => { const m = new Map(); for (const x of list) m.set(key(x), (m.get(key(x)) ?? 0) + 1); return m; };
+const duree = (min) => (min >= 90 ? (Math.round(min / 6) / 10).toLocaleString("fr-FR") + " h" : Math.round(min) + " min");
+const ISSUES = [["victoire", "var(--s3)", "Victoire"], ["défaite", "var(--s2)", "Défaite"], ["abandon", "var(--s1)", "Abandon"], ["en cours", "var(--muted)", "En cours"]];
+const CHOIX = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--gold)", "var(--muted)"];
+
+let DATA = { runs: [], choix: [], objectifs: [], sessions: [] };
+/** Étiquettes posées par Thomas : code joueur → prénom (fichier tags.json, à côté de data.json). */
+let TAGS = {};
+let EXEMPLE = false;
+const joueur = (code) => (TAGS[code] ? `${TAGS[code]} (${code})` : code || "Inconnu");
+
+/** Un tableau lisible sous chaque graphique (la couleur ne porte jamais l'information seule). */
+function tableau(head, rows) {
+  return `<details><summary>Voir le tableau</summary><table><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></details>`;
+}
+const tip = (t) => `data-tip="${esc(t)}"`;
+
+/** Colonnes verticales : points = [{ label, value, tip, strong }]. */
+const colonnes = (points, { h = 200, every = 1 } = {}) => (W) => {
+  if (!points.length) return `<div class="vide">Pas de données sur cette sélection.</div>`;
+  every = Math.max(every, Math.ceil(points.length / (W / 46)));
+  const L = 34, B = 22, T = 14, max = Math.max(1, ...points.map((p) => p.value));
+  const step = (W - L) / points.length, bw = Math.max(2, Math.min(34, step - 2));
+  const y = (v) => T + (h - T - B) * (1 - v / max);
+  let out = `<svg width="${W}" height="${h}" role="img">`;
+  for (const g of [0, 0.5, 1]) out += `<line x1="${L}" x2="${W}" y1="${y(max * g)}" y2="${y(max * g)}" stroke="var(--grid)"/><text x="${L - 6}" y="${y(max * g) + 4}" text-anchor="end">${Math.round(max * g)}</text>`;
+  points.forEach((p, i) => {
+    const x = L + i * step + (step - bw) / 2;
+    out += `<rect class="hit" x="${L + i * step}" y="${T}" width="${step}" height="${h - T - B}" ${tip(p.tip)}/><rect class="mark" x="${x}" y="${y(p.value)}" width="${bw}" height="${Math.max(0, h - B - y(p.value))}" fill="${p.strong ? "var(--s2)" : "var(--s1)"}" pointer-events="none"/>`;
+    if (i % every === 0) out += `<text x="${x + bw / 2}" y="${h - 6}" text-anchor="middle">${esc(p.label)}</text>`;
+  });
+  return out + "</svg>";
+};
+
+/** Barres horizontales : rows = [{ label, value, text, tip, color, parts }]. parts = segments empilés. */
+const barres = (rows, { max } = {}) => (W) => {
+  if (!rows.length) return `<div class="vide">Pas de données sur cette sélection.</div>`;
+  const L = Math.min(330, Math.round(W * 0.42)), R = 150, rh = 28;
+  const top = max ?? Math.max(1, ...rows.map((r) => r.value));
+  let out = `<svg width="${W}" height="${rows.length * rh + 4}" role="img">`;
+  rows.forEach((r, i) => {
+    const y = i * rh + 4, full = W - L - R;
+    const lab = r.label.length > L / 6.6 ? r.label.slice(0, Math.floor(L / 6.6) - 1) + "…" : r.label;
+    out += `<text x="${L - 8}" y="${y + 14}" text-anchor="end"><title>${esc(r.label)}</title>${esc(lab)}</text>`;
+    let x = L;
+    for (const part of r.parts ?? [{ value: r.value, color: r.color ?? "var(--s1)", tip: r.tip }]) {
+      const w = (full * part.value) / top;
+      if (w > 0) out += `<rect class="mark" x="${x}" y="${y + 3}" width="${Math.max(1, w - 2)}" height="${rh - 9}" fill="${part.color}" ${tip(part.tip ?? r.tip)}/>`;
+      x += w;
+    }
+    out += `<text class="val" x="${x + 6}" y="${y + 14}">${esc(r.text ?? r.value)}</text>`;
+  });
+  return out + "</svg>";
+};
+
+/** Courbe : points = [{ label, value (0-100), tip }]. */
+const courbe = (points, { h = 200 } = {}) => (W) => {
+  if (!points.length) return `<div class="vide">Pas de données sur cette sélection.</div>`;
+  const L = 44, B = 22, T = 14, step = (W - L - 10) / Math.max(1, points.length - 1);
+  const y = (v) => T + (h - T - B) * (1 - v / 100), x = (i) => L + i * step;
+  let out = `<svg width="${W}" height="${h}" role="img">`;
+  for (const g of [0, 50, 100]) out += `<line x1="${L}" x2="${W}" y1="${y(g)}" y2="${y(g)}" stroke="var(--grid)"/><text x="${L - 6}" y="${y(g) + 4}" text-anchor="end">${g} %</text>`;
+  out += `<polyline fill="none" stroke="var(--s1)" stroke-width="2" points="${points.map((p, i) => `${x(i)},${y(p.value)}`).join(" ")}"/>`;
+  points.forEach((p, i) => {
+    out += `<rect class="hit" x="${x(i) - step / 2}" y="${T}" width="${step}" height="${h - T - B}" ${tip(p.tip)}/><rect class="mark" x="${x(i) - 4}" y="${y(p.value) - 4}" width="8" height="8" fill="${p.strong ? "var(--s2)" : "var(--s1)"}" stroke="var(--surface)" stroke-width="2" pointer-events="none"/><text x="${x(i)}" y="${h - 6}" text-anchor="middle">${esc(p.label)}</text>`;
+  });
+  return out + "</svg>";
+};
+
+let PLOTS = [];
+const carte = (title, sub, plot, extra, large) => `<section class="carte${large ? " large" : ""}"><h2>${esc(title)}</h2><p>${esc(sub)}</p><div class="plot" data-i="${PLOTS.push(plot) - 1}"></div>${extra}</section>`;
+
+function render() {
+  const f = { periode: +$("f-periode").value, version: $("f-version").value, mode: $("f-mode").value, platform: $("f-platform").value, player: $("f-player").value };
+  const lastDay = [...DATA.runs.map((r) => r.last || r.day), ...DATA.sessions.map((s) => s.day)].reduce((m, d) => (d > m ? d : m), "");
+  const from = f.periode && lastDay ? new Date(Date.parse(lastDay) - (f.periode - 1) * 86400000).toISOString().slice(0, 10) : "";
+  const keep = (r) => (!from || r.day >= from) && (!f.version || r.version === f.version) && (!f.mode || (r.mode ?? "campagne") === f.mode || r.mode === undefined) && (!f.platform || r.platform === f.platform) && (!f.player || r.device === f.player);
+  const runs = DATA.runs.filter(keep), n = runs.length;
+  const choix = DATA.choix.filter(keep), objectifs = DATA.objectifs.filter(keep);
+  const sessions = DATA.sessions.filter((s) => keep({ ...s, mode: undefined }));
+  const fins = runs.filter((r) => r.end === "victoire" || r.end === "défaite");
+  const minutes = runs.reduce((s, r) => s + (r.minutes || 0), 0);
+
+  $("tuiles").innerHTML = [
+    [new Set([...runs.map((r) => r.device), ...sessions.map((s) => s.device)]).size, "joueurs (appareils)"],
+    [sessions.length, "lancements du jeu"],
+    [n, "parties"],
+    [duree(minutes), "temps de jeu en partie"],
+    [pct(runs.filter((r) => r.end === "victoire").length, fins.length) + " %", "victoires (parties finies)"],
+    [pct(runs.filter((r) => r.end === "abandon").length, n) + " %", "parties abandonnées"],
+  ].map(([v, l]) => `<div class="tuile"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+
+  // Activité par jour : joueurs actifs (au moins un lancement ou une partie)
+  const actifs = new Map(), partiesJour = compte(runs, (r) => r.day), lancementsJour = compte(sessions, (s) => s.day);
+  for (const x of [...runs, ...sessions]) { if (!actifs.has(x.day)) actifs.set(x.day, new Set()); actifs.get(x.day).add(x.device); }
+  const days = [...actifs.keys()].sort();
+  const pDays = colonnes(days.map((d) => ({ label: d.slice(8) + "/" + d.slice(5, 7), value: actifs.get(d).size, tip: `${d} : ${actifs.get(d).size} joueurs, ${lancementsJour.get(d) ?? 0} lancements, ${partiesJour.get(d) ?? 0} parties` })));
+  const cDays = tableau(["Jour", "Joueurs", "Lancements", "Parties"], days.map((d) => [d, actifs.get(d).size, lancementsJour.get(d) ?? 0, partiesJour.get(d) ?? 0]));
+
+  // Issue des parties, par mission
+  const cles = [...new Set(runs.map((r) => (r.mode === "libre" ? "libre" : r.mission)))].sort((a, b) => (a === "libre") - (b === "libre") || a - b);
+  const parMission = cles.map((k) => { const rr = runs.filter((r) => (r.mode === "libre" ? "libre" : r.mission) === k); return { k, rr, label: mission(rr[0]), c: ISSUES.map(([w]) => rr.filter((r) => r.end === w).length) }; });
+  const lIssues = `<div class="legende">${ISSUES.map(([, c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join("")}</div>`;
+  const pMissions = barres(parMission.map((m) => ({ label: m.label, value: m.rr.length, text: `${m.rr.length}  (${pct(m.c[0], m.c[0] + m.c[1])} % gagnées)`, parts: ISSUES.map(([, c, l], i) => ({ value: m.c[i], color: c, tip: `${m.label} - ${l} : ${m.c[i]} sur ${m.rr.length}` })) })));
+  const cMissions = lIssues + tableau(["Mission", "Parties", "Victoires", "Défaites", "Abandons", "En cours", "Étoiles (médiane)"], parMission.map((m) => [m.label, m.rr.length, ...m.c, mediane(m.rr.filter((r) => r.end === "victoire").map((r) => r.etoiles))]));
+
+  // Causes de défaite
+  const defaites = runs.filter((r) => r.end === "défaite");
+  const causes = [...compte(defaites, (r) => r.cause || "inconnu")].sort((a, b) => b[1] - a[1]);
+  const pCauses = barres(causes.map(([c, v]) => ({ label: nom(c), value: v, color: "var(--s2)", text: `${v}  (${pct(v, defaites.length)} %)`, tip: `${nom(c)} : ${v} défaites` })));
+  const cCauses = tableau(["Cause", "Défaites", "Part"], causes.map(([c, v]) => [nom(c), v, pct(v, defaites.length) + " %"]));
+
+  // Durée des parties finies, par mission
+  const pDuree = barres(parMission.map((m) => { const ff = m.rr.filter((r) => r.end === "victoire" || r.end === "défaite"); const med = mediane(ff.map((r) => r.minutes)); return { label: m.label, value: med, text: ff.length ? duree(med) : "-", tip: `${m.label} : ${duree(med)} (médiane de ${ff.length} parties finies)` }; }));
+  const cDuree = tableau(["Mission", "Parties finies", "Minutes (médiane)", "Jours de jeu (médiane)", "Âge atteint (médiane)", "Peur max (médiane)"], parMission.map((m) => { const ff = m.rr.filter((r) => r.end === "victoire" || r.end === "défaite"); return [m.label, ff.length, Math.round(mediane(ff.map((r) => r.minutes))), Math.round(mediane(ff.map((r) => r.jour))), mediane(ff.map((r) => r.age)), Math.round(mediane(ff.map((r) => r.peurMax)))]; }));
+
+  // Où les joueurs bloquent : part des parties de chaque mission qui atteignent chaque objectif
+  const obj = [];
+  for (const m of parMission) {
+    if (m.k === "libre") continue;
+    const ids = new Map();
+    for (const o of objectifs.filter((o) => o.mission === m.k && o.mode !== "libre")) { const e = ids.get(o.rang) ?? { id: o.id, runs: new Set() }; e.runs.add(o.run ?? o.device + o.day); ids.set(o.rang, e); }
+    for (const [rang, e] of [...ids].sort((a, b) => a[0] - b[0])) { const atteint = m.rr.filter((r) => r.objectifs >= rang).length; obj.push({ m, rang, id: e.id, atteint }); }
+  }
+  const pObj = barres(obj.map((o) => ({ label: `M${o.m.k} · ${o.rang}. ${NOMS.objectifs[o.m.k + ":" + o.id] ?? NOMS.objectifs[o.id] ?? o.id}`.slice(0, 60), value: pct(o.atteint, o.m.rr.length), color: "var(--s3)", text: `${pct(o.atteint, o.m.rr.length)} %`, tip: `${o.m.label}, objectif ${o.rang} : ${o.atteint} parties sur ${o.m.rr.length}` })), { max: 100 });
+  const cObj = tableau(["Mission", "Objectif", "Parties qui l'atteignent", "Part"], obj.map((o) => [o.m.label, `${o.rang}. ${NOMS.objectifs[o.m.k + ":" + o.id] ?? NOMS.objectifs[o.id] ?? o.id}`, o.atteint, pct(o.atteint, o.m.rr.length) + " %"]));
+
+  // Choix des événements
+  const parEvt = new Map();
+  for (const c of choix) { const k = (c.mode === "libre" ? "libre" : c.mission) + ":" + c.id; const e = parEvt.get(k) ?? { c, n: 0, opts: [] }; e.n++; e.opts[c.choix] = (e.opts[c.choix] ?? 0) + 1; parEvt.set(k, e); }
+  const evts = [...parEvt.values()].sort((a, b) => b.n - a.n).slice(0, 20);
+  const titreEvt = (e) => `${e.c.mode === "libre" ? "Libre" : "M" + e.c.mission} · ${evt(e.c)?.t ?? e.c.id}`;
+  const optEvt = (e, i) => evt(e.c)?.o?.[i] ?? `choix ${i + 1}`;
+  const pChoix = barres(evts.map((e) => ({ label: titreEvt(e).slice(0, 46), value: e.n, text: String(e.n), parts: [...e.opts.keys()].map((i) => ({ value: e.opts[i] ?? 0, color: CHOIX[Math.min(i, 4)], tip: `${titreEvt(e)} - « ${optEvt(e, i)} » : ${e.opts[i] ?? 0} sur ${e.n}` })) })));
+  const cChoix = `<div class="legende">${CHOIX.slice(0, 4).map((c, i) => `<span><i style="background:${c}"></i>Choix ${i + 1}</span>`).join("")}</div>` + tableau(["Événement", "Fois", "Choix pris (dans l'ordre de la fiche)"], evts.map((e) => [titreEvt(e), e.n, [...e.opts.keys()].map((i) => `${i + 1}. ${optEvt(e, i).slice(0, 40)} : ${e.opts[i] ?? 0}`).join("  |  ")]));
+
+  // Joueurs : une ligne par code, les plus actifs d'abord.
+  const byPlayer = new Map();
+  const p0 = () => ({ n: 0, v: 0, best: 0, min: 0, last: "", lancements: 0 });
+  for (const r of runs) { const p = byPlayer.get(r.device) ?? p0(); p.n++; p.min += r.minutes || 0; if (r.end === "victoire") { p.v++; if (r.mode !== "libre") p.best = Math.max(p.best, r.mission); } if ((r.last || r.day) > p.last) p.last = r.last || r.day; byPlayer.set(r.device, p); }
+  for (const s of sessions) { const p = byPlayer.get(s.device) ?? p0(); p.lancements++; if (s.day > p.last) p.last = s.day; byPlayer.set(s.device, p); }
+  const players = [...byPlayer].sort((a, b) => b[1].min - a[1].min || b[1].n - a[1].n);
+  const pPlayers = barres(players.slice(0, 12).map(([c, p]) => ({ label: TAGS[c] ?? c ?? "Inconnu", value: p.min, text: `${duree(p.min)}  (${p.n} parties)`, tip: `${joueur(c)} : ${duree(p.min)} de jeu, ${p.n} parties, ${p.v} victoires, dernière activité le ${p.last}` })));
+  // Étiquettes : un champ par joueur ; « Enregistrer » envoie tout d'un coup (fichier tags.json sur AWS).
+  const cPlayers = `<details class="etiq"${players.length <= 15 ? " open" : ""}><summary>Étiqueter les joueurs (rematcher un code avec un prénom)</summary><table><tr><th>Prénom</th><th>Code</th><th>Lancements</th><th>Parties</th><th>Victoires</th><th>Mission gagnée la plus loin</th><th>Temps de jeu</th><th>Dernière activité</th></tr>${players.map(([c, p]) => `<tr><td>${c ? `<input type="text" maxlength="30" data-code="${esc(c)}" value="${esc(TAGS[c] ?? "")}" placeholder="sans étiquette" aria-label="Prénom du joueur ${esc(c)}">` : ""}</td><td>${esc(c || "?")}</td><td>${p.lancements}</td><td>${p.n}</td><td>${p.v}</td><td>${p.best || "-"}</td><td>${esc(duree(p.min))}</td><td>${esc(p.last)}</td></tr>`).join("")}</table><div class="etiq-bar"><button class="action" id="etiq-save" type="button"${EXEMPLE ? " disabled" : ""}>Enregistrer les étiquettes</button><span id="etiq-etat">${EXEMPLE ? "Données d'exemple : rien n'est enregistré." : ""}</span></div></details>`;
+
+  PLOTS = [];
+  $("grille").innerHTML = n === 0 && sessions.length === 0 ? `<div class="carte large vide">Aucune partie sur cette sélection.</div>` : [
+    carte("Activité par jour", "Joueurs qui ont ouvert le jeu ou joué ce jour-là.", pDays, cDays, true),
+    carte("Issue des parties", "Par mission : victoires, défaites, abandons (plus de nouvelles depuis un jour) et parties en cours.", pMissions, cMissions, true),
+    carte("Causes de défaite", "Ce qui met fin aux parties perdues.", pCauses, cCauses),
+    carte("Durée des parties", "Temps passé dans une partie finie (médiane), par mission.", pDuree, cDuree),
+    carte("Où les joueurs bloquent", "Part des parties de chaque mission qui atteignent chaque objectif.", pObj, cObj, true),
+    carte("Choix des événements", "Les 20 événements les plus vus, et la part de chaque choix (survoler une couleur pour lire le choix).", pChoix, cChoix, true),
+    carte("Joueurs", "Temps de jeu par joueur. Les prénoms sont les étiquettes posées sur les codes joueur.", pPlayers, cPlayers, true),
+  ].join("");
+  for (const el of document.querySelectorAll(".plot")) el.innerHTML = PLOTS[+el.dataset.i](Math.max(240, el.clientWidth));
+}
+let resizeTimer = 0;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 150); });
+
+/** Enregistre les étiquettes saisies. AWS exige l'empreinte du contenu dans l'en-tête x-amz-content-sha256. */
+async function saveTags() {
+  const etat = $("etiq-etat"), next = { ...TAGS };
+  for (const input of document.querySelectorAll(".etiq input[data-code]")) {
+    const name = input.value.replace(/[<>"'&`\\]/g, "").trim().slice(0, 30);
+    if (name) next[input.dataset.code] = name; else delete next[input.dataset.code];
+  }
+  const body = JSON.stringify(next);
+  etat.textContent = "Enregistrement...";
+  try {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body));
+    const hash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const r = await fetch("api/tags", { method: "PUT", headers: { "content-type": "application/json", "x-amz-content-sha256": hash }, body, cache: "no-store" });
+    if (!r.ok) throw new Error("réponse " + r.status);
+    TAGS = next;
+    fillPlayers();
+    render();
+    $("etiq-etat").textContent = "Enregistré.";
+  } catch (e) {
+    etat.textContent = "Échec de l'enregistrement (" + (e && e.message ? e.message : "erreur") + "). Rien n'a été changé.";
+  }
+}
+document.addEventListener("click", (e) => { if (e.target && e.target.id === "etiq-save") void saveTags(); });
+
+// Bulle d'information (souris et doigt).
+const bulle = $("bulle");
+function showTip(e) {
+  const t = e.target.closest?.("[data-tip]");
+  if (!t) { bulle.style.display = "none"; return; }
+  bulle.textContent = t.dataset.tip;
+  bulle.style.display = "block";
+  const p = e.touches?.[0] ?? e;
+  bulle.style.left = Math.min(window.innerWidth - bulle.offsetWidth - 8, p.clientX + 12) + "px";
+  bulle.style.top = Math.max(8, p.clientY - bulle.offsetHeight - 10) + "px";
+}
+document.addEventListener("mousemove", showTip);
+document.addEventListener("touchstart", showTip, { passive: true });
+
+/** La liste du filtre « Joueur » : les joueurs étiquetés d'abord. Garde le choix en cours. */
+function fillPlayers() {
+  const current = $("f-player").value;
+  const codes = [...new Set([...DATA.runs, ...DATA.sessions].map((r) => r.device))].filter(Boolean).sort((a, b) => (TAGS[b] ? 1 : 0) - (TAGS[a] ? 1 : 0) || joueur(a).localeCompare(joueur(b)));
+  $("f-player").innerHTML = `<option value="">Tous</option>` + codes.map((c) => `<option value="${esc(c)}">${esc(joueur(c))}</option>`).join("");
+  $("f-player").value = codes.includes(current) ? current : "";
+}
+
+function fill(id, values, all) {
+  $(id).innerHTML = `<option value="">${all}</option>` + values.map((v) => `<option value="${esc(v)}">${esc(nom(v))}</option>`).join("");
+  $(id).addEventListener("change", render);
+}
+
+const lire = (file) => fetch(file, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+Promise.all([lire("data.json"), lire("tags.json"), lire("noms.json")]).then(([d, tags, noms]) => {
+  if (!d) throw new Error("pas de données");
+  if (tags && typeof tags === "object") for (const [c, name] of Object.entries(tags)) if (typeof name === "string") TAGS[c] = name.slice(0, 30);
+  if (noms && typeof noms === "object") NOMS = { missions: noms.missions ?? {}, evenements: noms.evenements ?? {}, objectifs: noms.objectifs ?? {} };
+  DATA = { runs: d.runs ?? [], choix: d.choix ?? [], objectifs: d.objectifs ?? [], sessions: d.sessions ?? [] };
+  EXEMPLE = !!d.exemple;
+  if (EXEMPLE) $("exemple").style.display = "block";
+  // Heure du dernier calcul, à l'heure de cet appareil (le calcul repasse toutes les 10 minutes).
+  const quand = d.maj ? new Date(d.maj) : null;
+  $("maj").textContent = quand && !isNaN(quand) ? "Chiffres de " + quand.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) + " à " + quand.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + " (recalcul toutes les 10 minutes)" : d.genere ? "Mis à jour le " + d.genere : "";
+  fill("f-version", [...new Set([...DATA.runs, ...DATA.sessions].map((r) => r.version))].filter(Boolean).sort(), "Toutes");
+  fill("f-mode", [...new Set(DATA.runs.map((r) => r.mode))].filter(Boolean).sort(), "Tous");
+  fill("f-platform", [...new Set([...DATA.runs, ...DATA.sessions].map((r) => r.platform))].filter(Boolean).sort(), "Toutes");
+  fillPlayers();
+  $("f-player").addEventListener("change", render);
+  $("f-periode").addEventListener("change", render);
+  render();
+}).catch(() => { $("grille").innerHTML = `<div class="carte large vide">Les données ne sont pas encore disponibles (premier calcul dans les 10 minutes qui suivent la mise en ligne).</div>`; });
+</script>
+</body>
+</html>

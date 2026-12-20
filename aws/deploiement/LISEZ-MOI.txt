@@ -1,0 +1,28 @@
+MOON CROWN - STATISTIQUES DE JEU ET TABLEAU DE BORD (AWS)
+=========================================================
+
+Ce dossier met en ligne, sur le compte AWS de LTH, de quoi suivre l'usage du jeu :
+la reception des statistiques et le tableau de bord (protege par un mot de passe).
+Il ne touche a rien de Cave Roller.
+
+UNE SEULE FOIS
+1. Outils\INSTALLER_ACCES.bat
+   Le navigateur s'ouvre : connexion au compte AWS de LTH (root, avec son code).
+   Il cree l'acces de Moon Crown, puis deconnecte le root.
+   (Il faut que l'INSTALLER_COMPTE de Cave Roller ait deja ete lance : c'est fait.)
+
+A CHAQUE MISE EN LIGNE
+2. TOUT_DEPLOYER.bat
+   - tape le code a 6 chiffres de l'application du telephone (ligne lth-deployer) ;
+   - la premiere fois : choisis le mot de passe du tableau de bord (12 a 64 lettres et chiffres)
+     et, si tu veux, un courriel pour les alertes ;
+   - tape O pour confirmer.
+   A la fin, la fenetre affiche :
+   - l'adresse du tableau de bord (utilisateur : lth) ;
+   - "ADRESSE A DONNER A CLAUDE" : copie-la a Claude, il branchera le jeu dessus.
+
+SI BESOIN
+- Outils\CHANGER_REGLAGES.bat : changer le mot de passe ou le courriel des alertes.
+- Outils\journal_deploiements.log : ce qui a ete fait, sans aucun secret.
+
+Aucun mot de passe n'est ecrit dans ce dossier.

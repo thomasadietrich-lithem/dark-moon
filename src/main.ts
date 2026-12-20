@@ -55,12 +55,26 @@ import { centrerGroupe, peintureCase, peintureCitadelle } from "./render/batimen
 import type { Chantier, Escouade } from "./core/jeu";
 import { ACQUIS_DEPART, LIGNE_BATIMENT, TECHNOS, niveauLigne } from "./data/technologies";
 import { IMPOT_EXCEPTIONNEL, FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, gainExpedition, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
-import { tr } from "./i18n/i18n";
+import { tr, getLang } from "./i18n/i18n";
+import { TELEMETRY } from "./data/telemetry";
+import { detectPlatform, Telemetry } from "./telemetry/telemetry";
 import { MW, MH } from "./ui/camera";
 
 declare const __STUDIO__: string;
 declare const __PUBLIC__: boolean;
 declare const __ATELIER__: boolean;
+declare const __VERSION__: string;
+
+// statistiques de jeu (Thomas, 2026-12-20) : rien ne part sans l'accord du joueur ni sans adresse réglée
+const stats = new Telemetry({ version: __VERSION__, platform: detectPlatform(), build: __ATELIER__ ? "demo" : "public", lang: getLang() });
+stats.start();
+stats.track("session", { lang: getLang(), ecran: Math.round(Math.max(innerWidth, innerHeight)) });
+/** Partie en cours : numéro du dernier relevé de saison. */
+let statsReleve = -1;
+/** Résumé chiffré de la partie, joint aux événements de fin et aux relevés. */
+function etatStats(): Record<string, unknown> {
+  return { mode: jeu.mode, mission: jeu.mission, jour: Math.round(horloge.jour - jeu.debutPartie), age: jeu.age, peur: Math.round(jeu.peur), pop: Math.round(jeu.stocks.population), or: Math.round(jeu.stocks.or), cases: jeu.casesPossedees ?? 0, a: Math.round(jeu.influence.aristocrates), m: Math.round(jeu.influence.miliciens), c: Math.round(jeu.influence.clerge), morts: jeu.mortsMission ?? 0, minutes: stats.minutes() };
+}
 
 const canvas = document.getElementById("screen") as HTMLCanvasElement;
 // habillage des widgets « veines de pierre sur verre » (C2, Thomas, 2026-12-18)
@@ -276,6 +290,7 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
   // ressource pas encore exploitable : on dit à quel âge (Thomas, 2026-12-17 : « débloqué à l'âge II »)
   let bloque: string | undefined;
   let age: number | undefined;
+  let gris = false;
   // un niveau N attend l'âge N, et une ressource pas encore découverte bloque aussi (Thomas, 2026-12-18 : « on doit
   // comprendre que c'est une question d'âge » ; pas de briques avant l'âge II). Les réserves ne suivent que leur prix.
   const px = prixBatiment(bat, n);
@@ -286,6 +301,7 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
     bloque = tr("Âge {a} requis").replace("{a}", ROMAIN[ageRequis]);
   } else if (ligne && arbre && niveauLigne(arbre.acquis, ligne) < n) {
     const tech = TECHNOS.find((x) => x.ligne === ligne && x.niveau === n);
+    gris = true;
     bloque = tech && tech.age > jeu.age
       ? tr("Débloqué à l'âge {a}").replace("{a}", ROMAIN[tech.age])
       : tr("À débloquer dans l'arbre technologique");
@@ -293,6 +309,7 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
   return {
     bloque,
     age,
+    gris,
     picto: bat.picto,
     // C174 (Thomas, 2026-12-18 22 h 25) : le camp de départ = Maisons 0, la première construction = Maisons I (affichage niveau − 1)
     nom: `${tr(bat.nom)} ${ROMAIN[bat.id === "maisons" ? n - 1 : n]}`,
@@ -801,6 +818,7 @@ function choixBrasero(id: number): Choix | null {
     picto: "braseros", style: "couleur", nom: tr("Brasero"), detail: tr("La case se défend mieux."),
     duree: DUREE_BRASERO, prix: PRIX_BRASERO,
     bloque: acquis ? undefined : tr("À débloquer dans l'arbre technologique"),
+    gris: !acquis,
     valider: () => jeu.lancer({ tuile: id, type: "brasero", debut: horloge.jour, duree: DUREE_BRASERO }, PRIX_BRASERO),
   };
 }
@@ -909,6 +927,8 @@ function jeuTap(mx: number, my: number): void {
   if (escouadeChoisie !== null) {
     const e = jeu.escouades.find((x) => x.id === escouadeChoisie);
     escouadeChoisie = null;
+    // C365 : les escouades ne vont pas sur une contrée fermée
+    if (e && id !== null && map.fermees.has(id)) { toast(tr("Cette contrée reste fermée pendant cette mission.")); son.jouer("action_impossible"); return map.select(null); }
     if (e && id !== null && !map.hidden.has(id)) {
       const b = map.fiches[id];
       const p = e.vers !== undefined ? positions().get(e.id) : undefined;
@@ -1199,6 +1219,12 @@ function draw(): void {
       const k = 1 - nuitDeLune(horloge.jour);
       map.meteo.cibles = { pluie: ty === "legere" || ty === "forte" ? k : 0, forte: ty === "forte" ? k : 0, brume: ty === "brume" ? k : 0 };
       map.meteo.djour = Math.max(0, horloge.jour - dernierJour);
+    }
+    // relevé de la partie toutes les saisons de jeu (statistiques, Thomas 2026-12-20)
+    {
+      const n = Math.floor((horloge.jour - jeu.debutPartie) / TELEMETRY.releveJours);
+      if (statsReleve < 0) statsReleve = n;
+      else if (n > statsReleve && !finDePartie) { statsReleve = n; stats.track("releve", etatStats()); }
     }
     dernierJour = horloge.jour;
     finirChantiers();
@@ -1505,6 +1531,7 @@ function draw(): void {
       if (attend && oc && jeu.objFin[oc.id] === undefined && oc.mesure(eo) >= oc.but) jeu.objFin[oc.id] = horloge.jour;
       if (!attend && jeu.objectif < OBJECTIFS.length && OBJECTIFS[jeu.objectif].mesure(eo) >= OBJECTIFS[jeu.objectif].but && (!objectif || objectif.peutPasser())) {
         jeu.objFin[OBJECTIFS[jeu.objectif].id] ??= horloge.jour;
+        stats.track("objectif", { mode: jeu.mode, mission: jeu.mission, id: OBJECTIFS[jeu.objectif].id, rang: jeu.objectif + 1, jour: Math.round(horloge.jour - jeu.debutPartie) });
         jeu.objectif++;
         objectif?.maj(eo, jeu.objectif);
       }
@@ -1557,6 +1584,8 @@ function draw(): void {
         if (jeu.mode === "campagne") localStorage.setItem("dm_campagne", String(Math.max(Number(localStorage.getItem("dm_campagne") ?? 0), jeu.mission)));
         son.jouer("victoire");
         const et = etoilesFin(horloge.jour - jeu.debutPartie, jeu.peur, jeu.mortsMission);
+        stats.track("partie_fin", { ...etatStats(), issue: "victoire", etoiles: et });
+        void stats.flush();
         const meilleures = (PREFS.lire("etoiles", {}) as Record<string, number>);
         meilleures[SC.id] = Math.max(meilleures[SC.id] ?? 0, et);
         PREFS.ecrire("etoiles", meilleures);
@@ -1588,10 +1617,17 @@ function draw(): void {
       }
       ressources.maj();
       // morts de faim : animation sur la population
+      for (const n of (jeu.terresAnnonces ??= []).splice(0)) {
+        journal.ajouter("info", tr("Terres ouvertes"), tr("{n} cases explorées ou annexées : vos gens reprennent courage, la Peur recule.").replace("{n}", String(n)));
+      }
       for (const b of jeu.bilans.splice(0)) {
         ressources.morts(b.morts);
         if (b.morts > 0) { jeu.mortsAlerte += b.morts; jeu.mortsMission += b.morts; son.jouer("mort_villageois"); }
         if (b.froid) { jeu.froidMorts = b.froid; jeu.froidJusqua = horloge.jour + 30; }
+        // C363 (Thomas, 2026-12-20 10 h 45) : une notification à chaque arrivée d'habitants ; une seule quand les Maisons sont pleines
+        if (b.arrivees) journal.ajouter("info", tr("Nouveaux habitants"), (b.arrivees > 1 ? tr("{n} familles emménagent dans vos Maisons.") : tr("Une famille emménage dans vos Maisons.")).replace("{n}", String(b.arrivees)));
+        if (b.plein && !jeu.pleinSignale) { jeu.pleinSignale = true; journal.ajouter("info", tr("Maisons pleines"), tr("Plus de place pour de nouveaux venus : bâtissez des Maisons à la citadelle.")); }
+        if (!b.plein) jeu.pleinSignale = false;
         if (b.froid) journal.ajouter("alerte", tr("Morts de froid"), tr("{n} habitants qui dormaient dehors sont morts de froid. Bâtissez des Maisons.").replace("{n}", String(b.froid)));
       }
     }
@@ -1727,7 +1763,7 @@ function etatEco(): EtatEco {
   if (conso.nourriture) chaqueMois.nourriture.push({ poste: "Repas des habitants", v: conso.nourriture });
   chaqueMois.bois.push({ poste: "Feux de la citadelle", v: BOIS_CITADELLE });
   if (conso.bois > BOIS_CITADELLE) chaqueMois.bois.push({ poste: "Feux des maisons", v: conso.bois - BOIS_CITADELLE });
-  return { stocks: jeu.stocks, logement: jeu.logement(), sources: jeu.sources(), capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: conso, batiments, moisActuel: moisDu(horloge.jour), chaqueMois, depenses: jeu.depensesAn() };
+  return { stocks: jeu.stocks, hiver: dev.etat("hiver") === "cache" ? new Set() : jeu.manqueHiver(), logement: jeu.logement(), sources: jeu.sources(), capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: conso, batiments, moisActuel: moisDu(horloge.jour), chaqueMois, depenses: jeu.depensesAn() };
 }
 
 /** La citadelle est posée dès le début de la partie (niveau 1, elle rapporte de l'or). */
@@ -1742,7 +1778,8 @@ let moisApparition = -1;
 const fantomes = new Map<string, number>();
 const graphe = {
   // les ennemis ne traversent pas les lacs (Thomas, 2026-12-17 20 h 23 : seuls nos soldats ont des barques)
-  voisins: (id: number) => map.voisins(id).filter((j) => !map.caseDEau(j) && !map.caseDEau(id)),
+  // C365 : ni sur les contrées fermées de la mission
+  voisins: (id: number) => map.voisins(id).filter((j) => !map.caseDEau(j) && !map.caseDEau(id) && !map.fermees.has(j)),
   possede: (id: number) => map.statuts.get(id) === "possede",
   distance: (a: number, b: number) => Math.hypot(map.fiches[a].x - map.fiches[b].x, map.fiches[a].y - map.fiches[b].y),
   get citadelle() {
@@ -1767,12 +1804,20 @@ function caseApparition(): number | null {
     for (const v of map.voisins(a)) if (!dist.has(v)) { dist.set(v, dist.get(a)! + 1); file.push(v); }
   }
   const occupees = new Set(jeu.bataille.bandes.map((b) => b.tuile));
-  let choix = [...dist].filter(([id, d]) => d >= 2 && d <= 3 && !occupees.has(id)).map(([id]) => id);
-  if (!choix.length) choix = [...dist].filter(([id, d]) => d >= 1 && !occupees.has(id)).map(([id]) => id);
+  // C365 (Thomas, 2026-12-20 10 h 47) : un ennemi ne naît jamais sur une contrée fermée
+  let choix = [...dist].filter(([id, d]) => d >= 2 && d <= 3 && !occupees.has(id) && !map.fermees.has(id)).map(([id]) => id);
+  if (!choix.length) choix = [...dist].filter(([id, d]) => d >= 1 && !occupees.has(id) && !map.fermees.has(id)).map(([id]) => id);
   if (!choix.length) return null;
   const caches = choix.filter((id) => map.hidden.has(id));
   const liste = caches.length ? caches : choix;
   return liste[Math.floor(jeu.bataille.hasard() * liste.length)];
+}
+
+/** C362 : la lande maudite la plus proche de la citadelle (null s'il n'y en a pas). */
+function landeProche(): number | null {
+  const cit = map.fiches[map.citadelle];
+  const l = map.fiches.filter((f) => f.biome === "landes" && f.id !== map.citadelle && !map.fermees.has(f.id)).sort((p, q) => Math.hypot(p.x - cit.x, p.y - cit.y) - Math.hypot(q.x - cit.x, q.y - cit.y));
+  return l[0]?.id ?? null;
 }
 
 /**
@@ -1783,7 +1828,8 @@ function banderLuneDeSang(): void {
   if (jeu.mode !== "campagne" || jeu.mission < 3 || !dev.actif("attaques")) return;
   const rang = jeu.lunesSang;
   if ((SC.attaques ?? []).some((a) => a.quand === "lune_sang" && ((a as { rang?: number }).rang ?? 1) === rang)) return;
-  const tuile = caseApparition();
+  // C362 : de préférence sur la lande maudite la plus proche de la citadelle
+  const tuile = landeProche() ?? caseApparition();
   if (tuile === null) return;
   const annee = Math.floor(horloge.jour / 360);
   const b = jeu.bataille.ajouterBande("morts", Math.min(4, 2 + annee), tuile, horloge.jour);
@@ -1877,7 +1923,11 @@ function combats(): void {
     jeu.attaquesEcrites[a.id] = -1;
     jeu.attaques = (jeu.attaques ?? 0) + 1;
     jeu.premiereAttaque = true;
-    const b = B.ajouterBande(a.famille as Famille, a.cranes, a.tuile, horloge.jour);
+    // s03 rév. 26 / s04 rév. 29 / s05 rév. 13 (C362, Thomas, 2026-12-20 10 h 41) : origine_biome « lande » = la lande
+    // maudite la plus proche de la citadelle ; sinon la case du scénario
+    let depart = (a as { origine_biome?: string }).origine_biome === "lande" ? landeProche() ?? a.tuile : a.tuile;
+    if (map.fermees.has(depart)) depart = landeProche() ?? caseApparition() ?? depart;
+    const b = B.ajouterBande(a.famille as Famille, a.cranes, depart, horloge.jour);
     (jeu.bandesEcrites ??= {})[a.id] = b.id;
     if (a.but) {
       b.butFixe = true;
@@ -1907,7 +1957,7 @@ function combats(): void {
     if ((jeu.perdues ?? []).length + (jeu.reprises ?? []).length > g.perdues) continue;
     if (horloge.jour < g.jour + 20 || B.bandes.some((b) => b.id === jeu.bandesEcrites?.[a.id])) continue;
     g.jour = horloge.jour;
-    const b = B.ajouterBande(a.famille as Famille, a.cranes, a.tuile, horloge.jour);
+    const b = B.ajouterBande(a.famille as Famille, a.cranes, map.fermees.has(a.tuile) ? landeProche() ?? caseApparition() ?? a.tuile : a.tuile, horloge.jour);
     (jeu.bandesEcrites ??= {})[a.id] = b.id;
     b.butFixe = true;
     b.corrompt = false;
@@ -1941,6 +1991,9 @@ function combats(): void {
   const morts = B.avance(horloge.jour, jeu.escouades, jeu.rangMilitaire, graphe);
   if (morts.length) {
     jeu.escouades = jeu.escouades.filter((e) => !morts.includes(e.id));
+    // C364 (Thomas, 2026-12-20 10 h 48) : une escouade tombée fait monter la Peur, et une notification le dit
+    jeu.effrayer(5 * morts.length, "Escouade perdue");
+    journal.ajouter("alerte", tr("Escouade perdue"), (morts.length > 1 ? tr("{n} escouades sont tombées. La Peur monte.") : tr("Une escouade est tombée. La Peur monte.")).replace("{n}", String(morts.length)));
     if (escouadeChoisie !== null && morts.includes(escouadeChoisie)) escouadeChoisie = null;
   }
   // cases à vous attaquées (Thomas, 2026-12-17) : une bande s'y tient → production en pause, frontière qui clignote ;
@@ -2104,6 +2157,8 @@ function combats(): void {
   const cause = rate ?? (cause0 && (!SC.defaites || SC.defaites.includes(DEF[cause0])) ? cause0 : null);
   if (!finDePartie && cause) {
     finDePartie = true;
+    stats.track("partie_fin", { ...etatStats(), issue: "defaite", cause });
+    void stats.flush();
     if (cause === "peur") {
       // chaos : la jauge se remplit, la citadelle prend feu, puis la défaite (Thomas, 2026-12-17)
       chaosDepuis = performance.now() / 1000;
@@ -2161,6 +2216,7 @@ function lancerEvenement(id: string, sur: string, alerte?: { debut: number; dure
     horloge.bloquer("evt:" + id, true);
     evenement.ouvrir(e, sur, (i) => {
       evtOuverts.delete(id);
+      stats.track("evenement", { mode: jeu.mode, mission: jeu.mission, id, choix: i, jour: Math.round(horloge.jour - jeu.debutPartie) });
       appliquerOption(e, i);
       horloge.bloquer("evt:" + id, false);
       reagir(e, i, sur);
@@ -2176,6 +2232,7 @@ function lancerEvenement(id: string, sur: string, alerte?: { debut: number; dure
     sur,
     (i) => {
       jeu.evenementsFaits.push(id);
+      stats.track("evenement", { mode: jeu.mode, mission: jeu.mission, id, choix: i, jour: Math.round(horloge.jour - jeu.debutPartie) });
       appliquerOption(e, i);
       horloge.bloquer("evt:" + id, false);
       reagir(e, i, sur);
@@ -2517,14 +2574,20 @@ function scenario(): void {
   }
   // s04 rév. 19 (Thomas, 2026-12-19 21 h 45) : tant que l'objectif n'est pas atteint, une audience revient tous les N jours,
   // à tour de rôle, après la première série (champ repetable des événements)
-  const rep = (SC.evenements as { id: string; repetable?: { tant_que_objectif: string; tous_les_jours: number; tour_de_role: string[] } }[]).find((e) => e.repetable)?.repetable;
+  const rep = (SC.evenements as { id: string; repetable?: { tant_que_objectif: string; tous_les_jours: number; tour_de_role: string[]; sauter_si_partie_cochee?: boolean } }[]).find((e) => e.repetable)?.repetable;
   if (rep && !jeu.alerteEvt && !evenement?.ouvert) {
     const ob = rep.tant_que_objectif;
     const actif = jeu.objDebut[ob] !== undefined && jeu.objFin[ob] === undefined;
     if (actif && rep.tour_de_role.every((id) => jeu.evenementsFaits.includes(id))) {
       if (jeu.repetJour === undefined) jeu.repetJour = jour;
       else if (jour >= jeu.repetJour + rep.tous_les_jours) {
-        const id = rep.tour_de_role[jeu.repetIndex % rep.tour_de_role.length];
+        // s04 rév. 29 (C361) : on ne repropose que les audiences dont la partie n'est pas encore cochée
+        const pa = (SC.objectifs.find((o) => o.id === ob)?.mesure as { parties?: { faction: string; audience: string }[] } | undefined)?.parties ?? [];
+        const restent = rep.sauter_si_partie_cochee
+          ? rep.tour_de_role.filter((x) => { const p = pa.find((y) => y.audience === x); return !p || !(jeu.partiesCochees ?? []).includes(`${ob}:${p.faction}`); })
+          : rep.tour_de_role;
+        const tour = restent.length ? restent : rep.tour_de_role;
+        const id = tour[jeu.repetIndex % tour.length];
         jeu.repetIndex++;
         jeu.repetJour = jour;
         jeu.evenementsFaits = jeu.evenementsFaits.filter((x) => x !== id);
@@ -2568,8 +2631,9 @@ function scenario(): void {
     if (nb >= possedeesAvantLune) jeu.luneSang = 1;
   }
   // fin du temps (proposé) : trois années sans atteindre la tour
-  if (jeu.mode === "libre" && jour >= jeu.debutPartie + 3 * 360 && !jeu.victoire) {
+  if (jeu.mode === "libre" && jour >= jeu.debutPartie + 3 * 360 && !jeu.victoire && !finDePartie) {
     finDePartie = true;
+    stats.track("partie_fin", { ...etatStats(), issue: "defaite", cause: "temps" });
     menu?.ouvrirDefaite("temps", jour);
   }
 }
@@ -3319,7 +3383,10 @@ function charger(): void {
 setInterval(sauver, 4000);
 window.addEventListener("pagehide", sauver);
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) sauver();
+  if (document.hidden) {
+    sauver();
+    void stats.flush();
+  }
 });
 
 function poserCitadelle(): void {
@@ -3344,6 +3411,9 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
   jeu.mission = m === "campagne" ? mis : 1;
   appliquerMission();
   jeu.commencer(m, Date.now() >>> 0, SC.depart);
+  stats.newRun(__ATELIER__);
+  statsReleve = -1;
+  stats.track("partie_debut", { mode: m, mission: jeu.mission });
   // C335 : la carte dit au jeu ce que contient une case ; le scénario peut couper ou limiter les caisses (champ caisses)
   jeu.infoCase = (t) => ({ ressource: map.fiches[t]?.ressource ?? undefined, biome: map.fiches[t]?.biome });
   jeu.reglageCaisses = m === "campagne" ? (SC as { caisses?: boolean | { ressources?: string[] } }).caisses : undefined;
@@ -3404,6 +3474,7 @@ function startMap(): void {
   // l'arbre règle le jeu : passages d'âge (nombre d'escouades, ressources), rang des escouades (Troupes I à III), moulin
   arbre.quandAcquis = (id) => {
     const age = { age2: 2, age3: 3, age4: 4, age5: 5 }[id];
+    if (age && age > jeu.age) stats.track("age", { mode: jeu.mode, mission: jeu.mission, age, jour: Math.round(horloge.jour - jeu.debutPartie) });
     if (age) jeu.age = Math.max(jeu.age, age);
     const rang = { troupes2: 1, troupes3: 2 }[id];
     if (rang) jeu.rangMilitaire = Math.max(jeu.rangMilitaire, rang);
@@ -3415,6 +3486,15 @@ function startMap(): void {
     // C186 : une partie gagnée ou perdue ne se continue pas
     resume: () => ({ mode: jeu.mode, mission: jeu.mission, date: dateTexte(horloge.jour), finie: finDePartie || !!jeu.victoire, suivante: jeu.victoire && jeu.mode === "campagne" && jeu.mission < MISSIONS.length ? jeu.mission + 1 : 0 }),
     sauver,
+    statistiques: {
+      configure: () => stats.configured(),
+      accord: () => stats.consent(),
+      choisir: (v: "yes" | "no") => {
+        stats.setConsent(v);
+        if (v === "yes") stats.track("accord", {});
+      },
+      code: () => stats.code(),
+    },
     stats: () => ({
       mois: Math.max(1, Math.round((horloge.jour - jeu.debutPartie) / 30)),
       population: jeu.stocks.population, populationMax: Math.max(popMax, jeu.stocks.population),

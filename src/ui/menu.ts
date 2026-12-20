@@ -50,6 +50,8 @@ export interface ActionsMenu {
   texte(k: number): void;
   /** Bulles d'astuces oui / non. */
   astuces(oui: boolean): void;
+  /** Statistiques de jeu (Thomas, 2026-12-20) : accord du joueur et code joueur. Absent ou sans adresse : rien n'est montré. */
+  statistiques?: { configure(): boolean; accord(): "yes" | "no" | "unset"; choisir(v: "yes" | "no"): void; code(): string };
   toast(t: string): void;
   /** Curseurs de Paramètres > Son déplacés : relire les volumes. */
   volumes?(): void;
@@ -122,6 +124,12 @@ const MISSIONS: { nom: string; txt: string; grav: string; x: number; y: number; 
 /** Missions écrites et jouables (prise en main : 1 et 2 pour l'instant). */
 const ECRITES = 5;
 
+/** Question des statistiques et code joueur (Thomas, 2026-12-20). */
+const CSS_STATS = `
+.m5 .conf.accord{border-color:rgba(225,210,175,.45);width:420px}
+.m5 .conf.accord h2{color:#efe3c4}
+.m5 .conf.accord .peu{font-size:11px;opacity:.6}
+.m5 .code{font:600 17px/1 Georgia,serif;letter-spacing:.18em;color:#efe3c4}`;
 const CSS = `
 body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn .afam,body.menuOn .rad,body.menuOn .jnp{visibility:hidden!important}
 .m5{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;font-family:Georgia,serif;color:#f2ecdc;overflow:hidden}
@@ -334,7 +342,7 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .credits{font-size:12.5px;line-height:1.5;opacity:.85;max-height:250px;overflow:auto}
 `;
 
-type Ecran = "menu" | "jouer" | "boutique" | "campagne" | "savoir" | "credits" | "pause" | "prm" | "conf" | "fin";
+type Ecran = "menu" | "jouer" | "boutique" | "campagne" | "savoir" | "credits" | "pause" | "prm" | "conf" | "fin" | "accord";
 
 declare const __LUNE_COURONNE__: string;
 
@@ -355,7 +363,7 @@ export class Menu {
     enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
     poserRegistre();
     const css = document.createElement("style");
-    css.textContent = CSS;
+    css.textContent = CSS + CSS_STATS;
     document.head.appendChild(css);
     this.root.className = "m5";
     const fond = document.createElement("div");
@@ -388,6 +396,7 @@ export class Menu {
     else if (e === "credits") this.montrer("savoir");
     else if (e === "prm") this.montrer(this.retourPrm);
     else if (e === "conf") this.montrer("prm");
+    else if (e === "accord") this.montrer("menu");
     else if (e === "pause") this.fermerParametres();
     else if (e === "menu") this.fermer();
   }
@@ -399,6 +408,9 @@ export class Menu {
     this.horloge.bloquer("menu", true);
     this.ouvert = true;
     this.montrer("menu");
+    // statistiques : la question est posée une fois, au premier passage par le menu, dès qu'une adresse est réglée
+    const st = this.actions.statistiques;
+    if (st?.configure() && st.accord() === "unset") this.montrer("accord");
   }
 
   /**
@@ -562,6 +574,17 @@ export class Menu {
 
   // ----- dessin des écrans -----
 
+  /** Paramètres > Jeu : statistiques oui / non, et le code joueur à donner à LTH Studio. */
+  private statsHtml(choix: (cle: string, opts: [string, string, boolean, string?][]) => string): string {
+    const st = this.actions.statistiques;
+    if (!st?.configure()) return "";
+    const oui = st.accord() === "yes";
+    const t = (x: string) => esc(tr(x));
+    let h = `<div class="ligne"><div class="nom">${t("Statistiques de jeu")}<small>${t("aident à améliorer le jeu")}</small></div>${choix("stats", [["1", "Oui", oui], ["0", "Non", !oui]])}</div>`;
+    if (oui) h += `<div class="ligne"><div class="nom">${t("Votre code joueur")}<small>${t("à donner à LTH Studio si on vous le demande")}</small></div><span class="code">${esc(st.code())}</span></div>`;
+    return h;
+  }
+
   private montrer(e: Ecran): void {
     this.ecran = e;
     const jeu = e === "pause" || e === "fin" || ((e === "prm" || e === "conf") && this.retourPrm === "pause");
@@ -596,6 +619,13 @@ export class Menu {
     const mis = (ic: string, titre: string, sous: string, act: string, cls = "", chev = true) =>
       `<button class="mis ${cls}" data-a="${act}"><div class="num">${ic}</div><div class="txt"><b>${t(titre)}</b>${sous ? `<span>${sous}</span>` : ""}</div>${chev ? '<div class="chev">›</div>' : ""}</button>`;
     const gagnees = PREFS.lire("campagne_gagnees", Number(localStorage.getItem("dm_campagne") ?? 0) || 0);
+    if (e === "accord") {
+      return `<div class="conf panel accord"><h2>${t("Aider à améliorer le jeu ?")}</h2>
+<p>${t("Moon Crown peut envoyer à LTH Studio quelques chiffres sur vos parties : missions jouées, victoires, défaites et choix des événements.")}</p>
+<p>${t("Un numéro tiré au hasard remplace votre nom. Aucune adresse, aucun contact, aucune publicité.")}</p>
+<p class="peu">${t("Vous pourrez changer d'avis à tout moment dans Paramètres > Jeu.")}</p>
+<div class="rang"><button class="btn sec" data-a="accordnon">${t("Non merci")}</button><button class="btn" data-a="accordoui">${t("Oui, j'accepte")}</button></div></div>`;
+    }
     if (e === "menu") {
       return `<div class="gauche"><img class="lunec" alt="" src="${__LUNE_COURONNE__}"><h1>MOON CROWN</h1><div class="st">LTH Studio</div></div>
 <div class="droite">
@@ -696,7 +726,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
       } else
         c = `<h3>${t("Jeu")}</h3>
 <div class="ligne"><div class="nom">${t("Langue")}</div>${choix("langue", [["fr", "Français", getLang() === "fr"], ["en", "English", getLang() === "en"]])}</div>
-<div class="ligne"><div class="nom">${t("Astuces")}<small>${t("bulles d'aide")}</small></div>${choix("astuces", [["1", "Oui", PREFS.lire("astuces", true)], ["0", "Non", !PREFS.lire("astuces", true)]])}</div>
+<div class="ligne"><div class="nom">${t("Astuces")}<small>${t("bulles d'aide")}</small></div>${choix("astuces", [["1", "Oui", PREFS.lire("astuces", true)], ["0", "Non", !PREFS.lire("astuces", true)]])}</div>${this.statsHtml(choix)}
 <div class="ligne" style="margin-top:auto;border-top:1px solid rgba(225,210,175,.15);padding-top:12px"><div class="nom" style="flex:1;width:auto">${t("Effacer la progression")}<small>${t("campagne, étoiles et succès")}</small></div><button class="btn danger" data-a="effacer">${t("Effacer…")}</button></div>`;
       const prm = `<div class="prm panel"><div class="onglets"><div class="kick">${t("Paramètres")}</div>${og(0, I.hp, "Son")}${og(1, I.oeil, "Affichage")}${og(2, I.manette, "Jeu")}</div><div class="contenu"><button class="fermer" data-a="retour">✕</button>${c}</div>${e === "conf" ? '<div class="voile"></div>' : ""}</div>`;
       if (e === "prm") return prm;
@@ -792,6 +822,8 @@ ${f.victoire ? `<div class="succes"><span class="lab">${t("Succès")}</span><spa
         this.ouvrir();
       },
       effacer: () => this.montrer("conf"),
+      accordoui: () => (this.actions.statistiques?.choisir("yes"), this.montrer("menu")),
+      accordnon: () => (this.actions.statistiques?.choisir("no"), this.montrer("menu")),
       effacerok: () => {
         for (const k of ["dm_campagne", "dm_campagne_gagnees", "dm_etoiles"]) localStorage.removeItem(k);
         this.actions.toast(tr("Progression effacée."));
@@ -851,6 +883,9 @@ ${f.victoire ? `<div class="succes"><span class="lab">${t("Succès")}</span><spa
             case "astuces":
               PREFS.ecrire("astuces", v === "1");
               this.actions.astuces(v === "1");
+              break;
+            case "stats":
+              this.actions.statistiques?.choisir(v === "1" ? "yes" : "no");
               break;
           }
           this.montrer("prm");

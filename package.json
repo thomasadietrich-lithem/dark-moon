@@ -1,12 +1,13 @@
 {
   "name": "dark-moon",
-  "version": "0.0.259",
+  "version": "0.0.264",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:atelier": "node scripts/build.mjs --atelier",
-    "test": "tsc --noEmit && node scripts/i18n-check.cjs && node scripts/build.mjs --tests && node --test dist/tests.cjs"
+    "test": "tsc --noEmit && node scripts/i18n-check.cjs && node scripts/build.mjs --tests && node --test dist/tests.cjs && node aws/telemetry/test-bilan.mjs",
+    "aws:dossier": "node aws/deploiement/dossier.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

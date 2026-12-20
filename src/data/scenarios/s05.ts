@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 12,
+ "revision": 13,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -548,7 +548,9 @@ export const S05: Scenario = {
    "cranes": 3,
    "tuile": 44,
    "but": "citadelle",
-   "surprise": false
+   "surprise": false,
+   "origine_biome": "lande",
+   "note_origine": "Thomas, 2026-12-20 10 h 41 : aux lunes de sang, les monstres apparaissent de préférence sur les landes maudites. La lande la plus proche de la citadelle ; s'il n'y en a pas, comportement actuel."
   },
   {
    "id": "lune_noire",
@@ -559,7 +561,9 @@ export const S05: Scenario = {
    "tuile": 2,
    "but": "citadelle",
    "surprise": false,
-   "note": "La Lune Noire : la plus grosse bande du chapitre. À régler sur l'essai : dure, mais gagnable avec deux escouades et des braseros."
+   "note": "La Lune Noire : la plus grosse bande du chapitre. À régler sur l'essai : dure, mais gagnable avec deux escouades et des braseros.",
+   "origine_biome": "lande",
+   "note_origine": "Thomas, 2026-12-20 10 h 41 : aux lunes de sang, les monstres apparaissent de préférence sur les landes maudites. La lande la plus proche de la citadelle ; s'il n'y en a pas, comportement actuel."
   }
  ],
  "lunes_sang": [
