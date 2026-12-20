@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.264 (2026-12-20)
+- Carte de la mission 4 (Avalune IV) : la 23 devient une forêt (choix de Thomas) ; la pierre de la carrière est sur la montagne 32.
+
 ## 0.0.263 — 20 décembre 2026
 - Flocon clignotant sur la nourriture et le bois, de septembre à février, si le stock ne tiendra pas jusqu'à la fin de l'hiver (C357).
 

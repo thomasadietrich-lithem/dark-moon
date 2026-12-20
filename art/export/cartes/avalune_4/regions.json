@@ -185,8 +185,8 @@
 },
 {
 "id": 23,
-"biome": "montagne",
-"ressource": "pierre",
+"biome": "bois",
+"ressource": "bois",
 "x": 1014,
 "y": 267,
 "cachee": true
