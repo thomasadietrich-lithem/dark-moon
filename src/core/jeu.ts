@@ -157,6 +157,11 @@ export class Jeu {
   premiereAttaque = false;
   /** Attaques écrites du scénario (atelier) : id → jour où leur compte à rebours a commencé, −1 une fois lancées. */
   attaquesEcrites: Record<string, number> = {};
+  /** s04 rév. 25 (C350) : lignes d'objectif cochées (« conseil:a »…) et jour où chaque événement a été réglé. */
+  partiesCochees: string[] = [];
+  jourFait: Record<string, number> = {};
+  /** s04 rév. 26 : lieux rénovés (« malbuisson »). */
+  renoves: string[] = [];
   /** Bandes ennemies apparues depuis le début de la partie. */
   attaques = 0;
   /** Rang des escouades, donné par la recherche Militaire (0 = Milice). */

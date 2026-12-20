@@ -50,6 +50,8 @@ export class WidgetObjectif {
   private texte = document.createElement("b");
   private barre = document.createElement("div");
   private val = document.createElement("span");
+  /** s04 rév. 25 (C350) : les lignes cochées une à une, au-dessus du cadre. */
+  private prt = document.createElement("div");
   private last = "";
 
   constructor() {
@@ -57,6 +59,11 @@ export class WidgetObjectif {
     const css = document.createElement("style");
     css.textContent = `
       .obj{position:fixed;z-index:9;box-sizing:border-box;height:68px;width:300px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:6px 12px;background:rgba(14,12,24,.74);border:1px solid rgba(255,214,120,.35);border-radius:8px;font-family:Georgia,serif;color:#f2ecdc;transform-origin:0 100%}
+      .obj .prt{position:absolute;left:0;bottom:calc(100% + 4px);width:100%;box-sizing:border-box;display:none;flex-direction:column;gap:2px;padding:5px 10px;background:rgba(14,12,24,.74);border:1px solid rgba(255,214,120,.25);border-radius:8px;font:12px Georgia,serif;color:#d8cfb8}
+      .obj .prt.on{display:flex}
+      .obj .prt span{display:flex;align-items:center;gap:6px}
+      .obj .prt i{font-style:normal;display:inline-block;width:13px;height:13px;border:1px solid rgba(255,214,120,.6);border-radius:3px;text-align:center;line-height:12px;font-size:11px;color:#8fd06a}
+      .obj .prt .ok{color:#a8d88a}
       .obj small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;display:flex;align-items:center;gap:6px}
       .obj small .pi{display:inline-flex;gap:2px;opacity:1}
       .obj small .pi svg,.obj small .pi canvas{width:17px!important;height:17px!important;display:block;margin:-4px 0}
@@ -122,7 +129,8 @@ export class WidgetObjectif {
     jg.className = "jg";
     jg.appendChild(this.barre);
     lg.append(jg, this.val);
-    this.root.append(this.titre, this.texte, lg);
+    this.prt.className = "prt";
+    this.root.append(this.titre, this.texte, lg, this.prt);
     document.body.appendChild(this.root);
     // cliquable : la liste des trois objectifs en grand (Thomas, 2026-12-16)
     this.grand.className = "objg";
@@ -435,7 +443,8 @@ export class WidgetObjectif {
     const visible = !this.attente && !this.enCours && this.root.style.visibility !== "hidden";
     if (i >= 0 && v >= o.but && visible) this.pleinDepuis ??= performance.now() / 1000;
     else this.pleinDepuis = null;
-    const key = `${i}|${v}`;
+    const coches = o.parties ? e.partiesCochees?.(o.id) ?? [] : [];
+    const key = `${i}|${v}|${coches.join()}`;
     if (key === this.last) return;
     if (i >= 0 && i !== this.indexAnnonce) {
       this.indexAnnonce = i;
@@ -460,6 +469,16 @@ export class WidgetObjectif {
     }
     poserTexte(this.texte, tr(o.titre));
     this.defiler();
+    this.prt.innerHTML = "";
+    this.prt.classList.toggle("on", i >= 0 && !!o.parties?.length);
+    if (i >= 0) for (const [k, t] of (o.parties ?? []).entries()) {
+      const l = document.createElement("span");
+      const c = document.createElement("i");
+      c.textContent = coches[k] ? "✓" : "";
+      l.append(c, tr(t));
+      l.classList.toggle("ok", !!coches[k]);
+      this.prt.appendChild(l);
+    }
     this.barre.style.width = `${(v / o.but) * 100}%`;
     this.val.textContent = `${v} / ${o.but}`;
     this.root.classList.toggle("fait", i < 0);

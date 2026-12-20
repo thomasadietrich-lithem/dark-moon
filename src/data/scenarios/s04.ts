@@ -3,12 +3,12 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 23,
+ "revision": 26,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
  "recit": "La tour de Malbuisson, à l'ouest, n'a plus de maître. Prenez-la, et tenez dame Ysolde, le capitaine Gautier et le prêtre Odon : si l'un devient trop puissant, il vous chasse.",
- "fin_texte": "Les trois voix se taisent quand vous passez. Dans les fondations de la vieille enceinte, vos hommes ont trouvé la dernière page d'Aymeric : une date, et dessous, une lune noircie à l'encre.",
+ "fin_texte": "Les trois voix se taisent quand vous passez. Sous le plancher de la tour, vos maçons ont trouvé la dernière page d'Aymeric : une date, et dessous, une lune noircie à l'encre.",
  "tuile": "Prenez la tour d'Aymeric, et qu'aucun des trois camps ne devienne trop puissant.",
  "depart": {
   "or": 60,
@@ -63,13 +63,6 @@ export const S04: Scenario = {
    "region": 6,
    "picto": "tour",
    "note": "La tour existe déjà sur la carte (démo 0.0.98, région 6)."
-  },
-  {
-   "id": "fondations",
-   "nom": "les fondations de la vieille enceinte",
-   "region": 17,
-   "picto": "fondations",
-   "note": "À dessiner par le fil BÂTIMENTS : des fondations de murs en pierre, rasées au ras du sol, envahies d'herbe, un pan de mur debout. Flèche et chevron de l'objectif final dessus."
   }
  ],
  "regions_visibles": [
@@ -155,17 +148,46 @@ export const S04: Scenario = {
    "mesure": {
     "type": "factions_sous",
     "seuil": 50,
-    "note": "NOUVELLE : validé quand les trois influences sont sous 50 % en même temps."
+    "note": "NOUVELLE : validé quand les trois influences sont sous 50 % en même temps.",
+    "parties": [
+     {
+      "faction": "a",
+      "seuil": 50,
+      "audience": "dot",
+      "texte": "Calmer dame Ysolde : Aristocrates sous 50 %",
+      "coche_si": "choix d'une option de l'audience qui fait baisser la faction, et faction sous le seuil juste après"
+     },
+     {
+      "faction": "m",
+      "seuil": 50,
+      "audience": "soldes",
+      "texte": "Calmer le capitaine Gautier : Miliciens sous 50 %",
+      "coche_si": "choix d'une option de l'audience qui fait baisser la faction, et faction sous le seuil juste après"
+     },
+     {
+      "faction": "c",
+      "seuil": 50,
+      "audience": "autel",
+      "texte": "Calmer le prêtre Odon : Clergé sous 50 %",
+      "coche_si": "choix d'une option de l'audience qui fait baisser la faction, et faction sous le seuil juste après"
+     }
+    ],
+    "note_parties": "Thomas, 10 h 13 : « 3 parties, une pour chaque action ». Une ligne se coche quand le joueur règle l'audience de la faction (option qui la fait baisser) ET que la faction est alors sous 50 %. Sinon l'audience revient (repetable, 20 jours). Une audience réglée avant l'ouverture de l'objectif compte. Une ligne cochée le reste. Aucune ligne ne peut se cocher sans choix du joueur (garde-fou)."
    },
    "note": "S'ouvre sur « Le conseil de la tour », où le joueur choisit quelle faction parle (et monte). Trois audiences payantes suivent pour la faire redescendre : le joueur n'attend jamais un tirage. Seuil 50 → 40 et influence de départ relevée. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %).",
    "action_attendue": "choix"
   }
  ],
- "objectif_final": "Fouiller les fondations de la vieille enceinte",
+ "objectif_final": "Rénover la tour de messire Aymeric",
  "objectif_final_mesure": {
-  "type": "possede",
-  "region": 17,
-  "note": "Région 17 (friche), au-delà de la lande 19, à l'ouest de la tour. Thomas, 2026-12-19 17 h 46 (carte de décision) : fin narrative au lieu de « Citadelle III » (l'enceinte grandit seule) et de « 30 pierres » (refusé, 17 h 44)."
+  "type": "renover_lieu",
+  "lieu": "malbuisson",
+  "region": 6,
+  "prix": {
+   "bois": 20,
+   "pierre": 10
+  },
+  "note": "Thomas, 2026-12-20 10 h 16-10 h 17 : « fouiller les fondations » arrive comme un cheveu sur la soupe ; « peut-être rénover la tour avec de la pierre ou du bois ». Un bouton « Rénover » sur la tour (région 6, déjà possédée) : 20 bois + 10 pierre, payés d'un coup. La pierre vient de la Carrière (objectif carriere). Chiffres bas exprès."
  },
  "evenements_cles": [
   {
@@ -190,10 +212,10 @@ export const S04: Scenario = {
   },
   {
    "id": "dot",
-   "objectif": "conseil",
-   "moment": "debut",
-   "delai_jours": 0,
-   "note": "Délai retiré : le losange espace déjà les événements d'environ 30 jours, un par un. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %)."
+   "moment": "apres_evenement",
+   "delai_jours": 10,
+   "note": "Thomas, 2026-12-20 10 h 16 : réduire l'attente entre le 3e événement (conseil) et le 4e (dot), sinon le joueur ne sait pas s'il doit attendre.",
+   "evenement": "conseil"
   },
   {
    "id": "soldes",
@@ -545,7 +567,9 @@ export const S04: Scenario = {
   ],
   "_fin": [
    "direction",
-   "c_vois"
+   "c_vois",
+   "res_bois",
+   "res_pie"
   ]
  },
  "devoilement": [
@@ -731,7 +755,7 @@ export const S04: Scenario = {
  "fin_gravure": "g_fin_m4",
  "etat": "Brouillon rév. 1, analysé (analyse_campagne.md), à faire tester par le jeu.",
  "defaites_note": "« faction_100 » n'était pas reconnu par le jeu (main.ts : DEF.faction = \"faction\") : la défaite par faction ne se déclenchait jamais (essai 0.0.200 : Clergé à 100 au j690 sans fin de partie).",
- "objectif_final_action": "revendication",
+ "objectif_final_action": "construction",
  "widgets_note_impot": "Thomas, 2026-12-19 19 h 34 : la Prospection et « Lever l'impôt » doivent clignoter. Ordre : citadelle → loupe Prospection de la roue → bouton de l'impôt → réserve d'or.",
  "regions_note": "Visibles et fermées réglées par Thomas dans l'atelier (19 h 39-19 h 40). La 29 n'est plus visible au départ ; Thomas la veut en forêt (fil CARTE). Chemin vers la tour 6 et les fondations 17 (29, 19) ouvert ; pierre 23 et argile 0 ouvertes.",
  "impatience": {

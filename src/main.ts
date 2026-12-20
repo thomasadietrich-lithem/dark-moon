@@ -760,7 +760,27 @@ function choixPour(id: number): Choix[] {
   const bat = f.ressource ? BATIMENT_RESSOURCE[f.ressource] : undefined;
   const c = bat ? construire(id, bat, jeu.batiments.get(id)?.niveau ?? 0) : null;
   const br = choixBrasero(id);
-  return [c, br].filter((x): x is Choix => !!x);
+  return [c, br, choixRenover(id)].filter((x): x is Choix => !!x);
+}
+
+/**
+ * s04 rév. 26 (C350, Thomas, 2026-12-20 10 h 17) : objectif final « Rénover la tour » : un bouton sur la case du lieu,
+ * payé d'un coup ; la tour peinte passe à sa version rénovée.
+ */
+function choixRenover(id: number): Choix | null {
+  const fm = (SC as { objectif_final_mesure?: { type?: string; lieu?: string; region?: number; prix?: typeof PRIX_PRISE } }).objectif_final_mesure;
+  if (fm?.type !== "renover_lieu" || fm.region !== id || !fm.lieu || (jeu.renoves ?? []).includes(fm.lieu)) return null;
+  const ouvert = jeu.objectif >= SC.objectifs.length;
+  const prix = fm.prix ?? {};
+  return {
+    picto: "tour", nom: tr("Rénover"), detail: tr("Rénover la tour de messire Aymeric"), duree: 0, sansDuree: true, prix, action: tr("Rénover"),
+    bloque: ouvert ? undefined : tr("Bientôt disponible."),
+    valider: () => {
+      if (!ouvert || !jeu.payer(prix, "Rénovation")) return;
+      (jeu.renoves ??= []).push(fm.lieu!);
+      son.jouer("chantier_lance");
+    },
+  };
 }
 
 /** Prix et durée d'un brasero (proposés par le fil ÉVÉNEMENTS, s03 rév. 14 : 10 bois et 5 or). */
@@ -1218,6 +1238,7 @@ function draw(): void {
       // chaque lune de sang prend le suivant de la liste, de pire en pire
       const ev = SC.lunes_sang?.[Math.min(jeu.lunesSang, (SC.lunes_sang?.length ?? 1) - 1)];
       jeu.lunesSang++;
+      banderLuneDeSang();
       if (ev) sangEnAttente = { id: ev.id, a: performance.now() / 1000 + 2 };
     }
     if (sangEnAttente && performance.now() / 1000 >= sangEnAttente.a && !evenement?.ouvert) {
@@ -1246,9 +1267,11 @@ function draw(): void {
     if (idTour !== null && idTour !== undefined && map.fiches[idTour]) {
       const fT = map.fiches[idTour], W = map.largeurCase();
       const [tx, ty] = map.terreProche(fT.x + W * 0.34, fT.y + W * 0.06, idTour);
-      centrerGroupe("lieu_malbuisson", tx, ty);
+      // s04 rév. 26 (C350) : une fois rénovée, la tour neuve remplace l'ancienne
+      const gT = (jeu.renoves ?? []).includes("malbuisson") ? "lieu_malbuisson_renovee" : "lieu_malbuisson";
+      centrerGroupe(gT, tx, ty);
       tourPeinte = { x: tx, y: ty, region: idTour };
-      if (!map.hidden.has(idTour)) peintures.push("lieu_malbuisson");
+      if (!map.hidden.has(idTour)) peintures.push(gT);
     }
     map.peintures = peintures;
     map.pistesDe = map.tuilesPeintes;
@@ -1738,6 +1761,25 @@ function caseApparition(): number | null {
   const caches = choix.filter((id) => map.hidden.has(id));
   const liste = caches.length ? caches : choix;
   return liste[Math.floor(jeu.bataille.hasard() * liste.length)];
+}
+
+/**
+ * C349 (Thomas, 2026-12-20 10 h 19 : des lunes de sang « avec aucun ennemi ») : à partir de la mission 3, chaque lune de
+ * sang que le scénario ne peuple pas fait sortir une bande, à 2 ou 3 cases du territoire, qui marche sur la citadelle.
+ */
+function banderLuneDeSang(): void {
+  if (jeu.mode !== "campagne" || jeu.mission < 3 || !dev.actif("attaques")) return;
+  const rang = jeu.lunesSang;
+  if ((SC.attaques ?? []).some((a) => a.quand === "lune_sang" && ((a as { rang?: number }).rang ?? 1) === rang)) return;
+  const tuile = caseApparition();
+  if (tuile === null) return;
+  const annee = Math.floor(horloge.jour / 360);
+  const b = jeu.bataille.ajouterBande("morts", Math.min(4, 2 + annee), tuile, horloge.jour);
+  b.butFixe = true;
+  b.corrompt = false;
+  b.but = "citadelle";
+  jeu.attaques = (jeu.attaques ?? 0) + 1;
+  jeu.premiereAttaque = true;
 }
 
 /**
@@ -2233,6 +2275,17 @@ function appliquerOption(e: Evenement, i: number): void {
       }
     }
     (jeu.optionsChoisies ??= {})[e.id] = i;
+    (jeu.jourFait ??= {})[e.id] = horloge.jour;
+    // s04 rév. 25 (C350) : l'audience d'une faction coche sa ligne si l'option la fait baisser et qu'elle passe sous le seuil
+    const FAC: Record<string, "aristocrates" | "miliciens" | "clerge"> = { a: "aristocrates", m: "miliciens", c: "clerge" };
+    for (const ob of SC.objectifs) {
+      for (const pa of (ob.mesure as { parties?: { faction: string; seuil?: number; audience: string }[] } | undefined)?.parties ?? []) {
+        const cle = `${ob.id}:${pa.faction}`;
+        if (pa.audience !== e.id || (jeu.partiesCochees ??= []).includes(cle)) continue;
+        const baisse = ((e.o[i][2] as Record<string, number | undefined>)[pa.faction] ?? 0) < 0;
+        if (baisse && jeu.influence[FAC[pa.faction]] < (pa.seuil ?? 50)) jeu.partiesCochees.push(cle);
+      }
+    }
     if (recus.length) journal.ajouter("info", tr(e.t), `${tr("Ce choix vous a rapporté :")} ${recus.join(", ")}`);
   }
 }
@@ -2439,6 +2492,11 @@ function scenario(): void {
     if (k.si_choix && !k.si_choix.options.includes((jeu.optionsChoisies ?? {})[k.si_choix.evenement] ?? -1)) continue;
     let j: number | undefined;
     if (k.mois !== undefined) j = jeu.debutPartie + (k.mois - 1) * 30 + 1;
+    // s04 rév. 25 (C350) : moment « apres_evenement » = N jours après le règlement de l'événement nommé
+    else if (k.moment === "apres_evenement" && (k as { evenement?: string }).evenement) {
+      const t = (jeu.jourFait ?? {})[(k as { evenement?: string }).evenement!];
+      if (t !== undefined) j = t + (k.delai_jours ?? 0);
+    }
     else if (k.objectif) {
       const t = (k.moment === "fin" ? jeu.objFin : jeu.objDebut)[k.objectif === "_fin" ? "final" : k.objectif];
       if (t !== undefined) j = t + (k.delai_jours ?? 0);
@@ -2828,6 +2886,11 @@ function etatObjectifs(): EtatObjectif {
     reprisesObjectif: (jeu.reprises ?? []).filter((d) => d >= debutOc).length,
     attaquesDetruites: Object.entries(jeu.bandesEcrites ?? {}).filter(([, bid]) => !jeu.bataille.bandes.some((b) => b.id === bid)).map(([k]) => k),
     lunesSangPassees: jeu.lunesSang - (map.sang ? 1 : 0),
+    partiesCochees: (id: string) => {
+      const pa = (SC.objectifs.find((o) => o.id === id)?.mesure as { parties?: { faction: string }[] } | undefined)?.parties ?? [];
+      return pa.map((x) => (jeu.partiesCochees ?? []).includes(`${id}:${x.faction}`));
+    },
+    renove: (l: string) => (jeu.renoves ?? []).includes(l),
     possede: (r: number) => map.statuts.get(r) === "possede",
     impotsLeves: jeu.impotsLeves ?? 0,
     influenceMax: Math.max(jeu.influence.aristocrates, jeu.influence.miliciens, jeu.influence.clerge),

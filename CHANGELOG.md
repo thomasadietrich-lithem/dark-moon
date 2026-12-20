@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.255 — 20 décembre 2026
+- Mission 4 rév. 26 : trois lignes cochées une à une pour le conseil, la dot 10 jours après le conseil, fin « Rénover la tour de messire Aymeric » avec la tour rénovée (C350).
+- Missions 3 et plus : chaque lune de sang que le scénario ne peuple pas fait sortir une bande (C349).
+
 ## 0.0.254 — 20 décembre 2026
 - Reprendre une case perdue coûte 50 % d'or en plus, prix affiché en orange (C346).
 - Nourriture ou bois à 0 : le chiffre passe en rouge (C347).

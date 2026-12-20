@@ -1194,4 +1194,11 @@ export const EN: Record<string, string> = {
   "Mettre en file d'attente ({n}e)": "Add to queue ({n})",
   "Réunir 15 pierres pour l'Âge IV": "Gather 15 stone for Age IV",
   "Déjà en cours : {r} ({p} %)": "Already under way: {r} ({p}%)",
+  "Calmer dame Ysolde : Aristocrates sous 50 %": "Calm Lady Ysolde: Aristocrats below 50%",
+  "Calmer le capitaine Gautier : Miliciens sous 50 %": "Calm Captain Gautier: Militia below 50%",
+  "Calmer le prêtre Odon : Clergé sous 50 %": "Calm Priest Odon: Clergy below 50%",
+  "Rénover la tour de messire Aymeric": "Restore Sir Aymeric's tower",
+  "Les trois voix se taisent quand vous passez. Sous le plancher de la tour, vos maçons ont trouvé la dernière page d'Aymeric : une date, et dessous, une lune noircie à l'encre.": "The three voices fall silent as you pass. Beneath the tower's floor, your masons found Aymeric's last page: a date, and beneath it, a moon blackened with ink.",
+  "Rénover": "Restore",
+  "Rénovation": "Renovation",
 };

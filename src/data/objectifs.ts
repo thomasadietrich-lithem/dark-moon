@@ -5,6 +5,10 @@
 import type { Scenario } from "./scenarios/s01";
 
 export interface EtatObjectif {
+  /** s04 rév. 25 : lignes cochées de l'objectif (parties). */
+  partiesCochees?: (id: string) => boolean[];
+  /** s04 rév. 26 : lieu rénové (bouton « Rénover »). */
+  renove?: (lieu: string) => boolean;
   /** C263 : stock actuel d'une ressource (mesure { type: "stock", ressource, but }). */
   stock?: (r: string) => number;
   /** s03 rév. 14 / s04 : nombre de bâtiments de ce type sur la carte (« brasero » = braseros des cases). */
@@ -68,6 +72,8 @@ export interface EtatObjectif {
 export interface Objectif {
   id: string;
   titre: string;
+  /** s04 rév. 25 (C350) : lignes cochées une à une sous l'objectif (une par audience de faction). */
+  parties?: string[];
   but: number;
   mesure: (e: EtatObjectif) => number;
 }
@@ -142,12 +148,15 @@ export function chargerObjectifs(sc: Scenario): void {
     const imp = mo?.type === "impots_leves" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.impotsLeves ?? 0) } : undefined;
     const ag = mo?.type === "age" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.age) } : undefined;
     // factions_sous : validé quand les trois sont sous le seuil en même temps ; la jauge montre l'écart de la plus haute
+    // s04 rév. 25 (C350) : avec parties, chaque ligne se coche à l'audience de sa faction ; validé quand toutes le sont
+    const pts = (m as { parties?: { texte: string }[] } | undefined)?.parties;
+    const fsp = mo?.type === "factions_sous" && pts?.length ? { but: pts.length, parties: pts.map((x) => x.texte), mesure: (e: EtatObjectif) => (e.partiesCochees?.(o.id) ?? []).filter(Boolean).length } : undefined;
     const fs = mo?.type === "factions_sous" ? { but: 1, mesure: (e: EtatObjectif) => ((e.influenceMax ?? 100) < (mx?.seuil ?? 50) ? 1 : 0) } : undefined;
     // s05 rév. 1 : Peur sous un seuil ; reprendre une case perdue ou incendiée pendant l'objectif
     const ps = mo?.type === "peur_sous" ? { but: 1, mesure: (e: EtatObjectif) => ((e.peur ?? 100) < (mx?.seuil ?? 30) ? 1 : 0) } : undefined;
     const rep = mo?.type === "reprendre" ? { but: 1, mesure: (e: EtatObjectif) => Math.min(1, e.reprisesObjectif ?? 0) } : undefined;
     const cons = mo?.type === "construit" && mo.id ? { but: butS, mesure: (e: EtatObjectif) => e.construit?.(mo.id!) ?? 0 } : undefined;
-    OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? cons ?? pos ?? imp ?? ag ?? fs ?? ps ?? rep ?? { but: 1, mesure: () => 0 }) });
+    OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? cons ?? pos ?? imp ?? ag ?? fsp ?? fs ?? ps ?? rep ?? { but: 1, mesure: () => 0 }) });
   }
   // s02 rév. 20 (Thomas, 2026-12-19 10 h 34) : { type: "batiment", id, niveau } = atteindre ce niveau (construction finie)
   const fm = sc.objectif_final_mesure;
@@ -159,6 +168,8 @@ export function chargerObjectifs(sc: Scenario): void {
     // s04 rév. 7 : { type: "possede", region } = la région est à vous
     : fm?.type === "possede" && (fm as { region?: number }).region !== undefined ? { but: 1, mesure: (e: EtatObjectif) => (e.possede?.((fm as unknown as { region: number }).region) ? 1 : 0) }
     : fm?.type === "attaque_detruite" ? { but: 1, mesure: (e: EtatObjectif) => ((e.attaquesDetruites ?? []).includes((fm as { attaque?: string }).attaque ?? "") ? 1 : 0) }
+    // s04 rév. 26 (C350) : { type: "renover_lieu", lieu } = le bouton « Rénover » du lieu a été payé
+    : fm?.type === "renover_lieu" ? { but: 1, mesure: (e: EtatObjectif) => (e.renove?.((fm as { lieu?: string }).lieu ?? "") ? 1 : 0) }
     : fm?.type === "lune" ? { but: 1, mesure: (e: EtatObjectif) => ((e.lunesSangPassees ?? 0) >= ((fm as { rang?: number }).rang ?? 1) ? 1 : 0) }
     : undefined;
   OBJECTIFS.push({ id: "final", titre: sc.objectif_final, ...(parScenario ?? FINAL[sc.id] ?? { but: 1, mesure: (e: EtatObjectif) => e.tour }) });
