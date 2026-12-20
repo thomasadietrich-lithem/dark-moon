@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.250 — 20 décembre 2026
+- Une escouade qui récolte sa case le montre : halo doré au sol sous les soldats, et « + » de la couleur de la production qui montent un peu partout sur la case (jaune blé, bleu poisson, marron bois, orange-rose brique, gris pierre, orange fer) (C338, choix C de Thomas).
+- Corrigé : la recherche en cours et la file d'attente passaient d'une partie à l'autre ; elles sont remises à zéro à chaque nouvelle partie (C342).
+
 ## 0.0.249 — 20 décembre 2026
 - Une bande qui attaque une case ne repart plus avant de l'avoir prise, y compris les bandes envoyées par le scénario (C340).
 - Combat : les deux troupes se placent en un tiers de jour au lieu d'un jour, le combat démarre presque aussitôt ; tirets du territoire contesté plus fins et plus doux (C341).

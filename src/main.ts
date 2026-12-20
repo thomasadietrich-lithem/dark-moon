@@ -1324,6 +1324,16 @@ function draw(): void {
     // dernière place de chaque escouade hors combat : la mêlée part de là (Thomas, 2026-12-17 : pas de saut au contact)
     for (const e of jeu.escouades) if (!(e.vers === undefined && jeu.bataille.combatSur(e.tuile)) && pos.get(e.id)) derniereA.set(e.id, [pos.get(e.id)!.x, pos.get(e.id)!.y]);
     map.braseros = jeu.braseros;
+    // C338 (Thomas, 2026-12-20 9 h 55) : une escouade au repos qui récolte sa case le montre : halo au sol sous les soldats
+    // et « + » de la couleur de la production qui montent un peu partout sur la case
+    map.boosts = jeu.escouades.flatMap((e) => {
+      if (e.vers !== undefined || e.tuile === map.citadelle || jeu.bataille.combatSur(e.tuile)) return [];
+      const r = map.fiches[e.tuile]?.ressource;
+      const stock = r ? (Object.keys(CASES_DE) as Stock[]).find((k) => CASES_DE[k].cases.includes(r)) : undefined;
+      const p = pos.get(e.id);
+      if (!r || !stock || AGE_STOCK[stock] > jeu.age || !p) return [];
+      return [{ tuile: e.tuile, x: p.x, y: p.y, ressource: r }];
+    });
     map.troupes = jeu.escouades
       .filter((e) => !(e.vers === undefined && jeu.bataille.combatSur(e.tuile)))
       .map((e) => {
@@ -3257,6 +3267,8 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
   sangEnAttente = null;
   horloge.debloquerTout();
   if (arbre) arbre.acquis = new Set(ACQUIS_DEPART);
+  // C342 (Thomas, 2026-12-20 9 h 56) : la recherche en cours et la file ne passent pas d'une partie à l'autre
+  if (arbre) { arbre.enCours = null; arbre.file = []; }
   // C315 : cases demandées par âge, réglables par mission (ex. { "3": 5 })
   if (arbre) {
     const ca = (SC as { cases_age?: Record<string, unknown> }).cases_age ?? {};

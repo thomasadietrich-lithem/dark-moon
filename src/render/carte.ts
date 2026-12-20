@@ -1055,6 +1055,9 @@ export class AnimatedMap {
    * s'en rende compte ») : id → [instant, baisse en or]. Frontière dorée qui pulse trois fois et « −1 » qui monte.
    */
   baisses = new Map<number, [number, number]>();
+  /** C338 : escouades qui récoltent leur case (halo au sol et « + » colorés sur la case). */
+  boosts: { tuile: number; x: number; y: number; ressource: string }[] = [];
+  private pointsBoost = new Map<number, [number, number][]>();
   private baisse = canvas(MW, MH);
   private baisseCle = "";
   /** Cases à vous attaquées (une bande s'y tient) : leur frontière clignote en rouge. */
@@ -1204,6 +1207,61 @@ export class AnimatedMap {
 
   private contours = new Map<number, [number, number][]>();
   /** C329 : contour d'une case (bord suivi pixel à pixel, adouci), en unités de carte, mis en cache. */
+  /** C338 : couleur des « + » selon la production (Thomas : blé jaune, poisson bleu, bois marron, brique orange-rose, pierre grise, fer orange). */
+  private COULEUR_BOOST: Record<string, string> = {
+    nourriture: "255,214,90", elevage: "255,214,90", peche: "120,190,255", bois: "176,120,70",
+    argile: "240,140,120", pierre: "190,190,195", fer: "245,140,50",
+  };
+  private dessinerBoosts(g: CanvasRenderingContext2D, t: number, px: number): void {
+    for (const B of this.boosts) {
+      if (this.hidden.has(B.tuile)) continue;
+      const col = this.COULEUR_BOOST[B.ressource] ?? "255,214,120";
+      // halo brillant au sol sous les soldats
+      const R = this.largeurCase() * 0.2;
+      const a = 0.35 + 0.15 * Math.sin(t * 2.4);
+      g.save();
+      g.translate(B.x, B.y + R * 0.15);
+      g.scale(1, 0.38);
+      const gr = g.createRadialGradient(0, 0, 0, 0, 0, R);
+      gr.addColorStop(0, `rgba(255,230,160,${a})`);
+      gr.addColorStop(1, "rgba(255,230,160,0)");
+      g.fillStyle = gr;
+      g.beginPath();
+      g.arc(0, 0, R, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+      // « + » qui montent un peu partout sur la case
+      let pts = this.pointsBoost.get(B.tuile);
+      if (!pts) {
+        pts = [];
+        const c = this.contourCase(B.tuile);
+        if (c.length) {
+          const xs = c.map((p) => p[0]), ys = c.map((p) => p[1]);
+          const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+          for (let k = 0; k < 200 && pts.length < 9; k++) {
+            const x = x0 + Math.random() * (x1 - x0), y = y0 + Math.random() * (y1 - y0);
+            if (this.regionAt(x, y) === B.tuile && !this.surEau(x, y)) pts.push([x, y]);
+          }
+        }
+        this.pointsBoost.set(B.tuile, pts);
+      }
+      g.save();
+      g.lineCap = "round";
+      pts.forEach(([x, y], i) => {
+        const u = ((t / 2.6) + i / pts!.length) % 1;
+        const al = u < 0.2 ? u / 0.2 : 1 - (u - 0.2) / 0.8;
+        const yy = y - u * 26 * px, s = (5.5 + 2 * (1 - u)) * px;
+        g.strokeStyle = `rgba(20,14,10,${(0.45 * al).toFixed(3)})`;
+        g.lineWidth = 5 * px;
+        g.beginPath(); g.moveTo(x - s, yy); g.lineTo(x + s, yy); g.moveTo(x, yy - s); g.lineTo(x, yy + s); g.stroke();
+        g.strokeStyle = `rgba(${col},${(0.95 * al).toFixed(3)})`;
+        g.lineWidth = 2.8 * px;
+        g.stroke();
+      });
+      g.restore();
+    }
+  }
+
   contourCase(id: number): [number, number][] {
     const c = this.contours.get(id);
     if (c) return c;
@@ -1789,6 +1847,7 @@ export class AnimatedMap {
       this.attaqueCle = ca;
       this.calqueUni(att, [255, 60, 40], this.attaque);
     }
+    this.dessinerBoosts(g, t, px);
     // C329 (Thomas, 2026-12-19 21 h 40) : territoire contesté = frontière en tirets rouge orangé qui défilent, et qui
     // recule par moments vers l'intérieur de la case (plus de clignotement)
     const contestes = new Set([...att, ...this.invasions]);
