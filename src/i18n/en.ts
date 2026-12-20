@@ -1193,4 +1193,5 @@ export const EN: Record<string, string> = {
   "File d'attente pleine": "Queue full",
   "Mettre en file d'attente ({n}e)": "Add to queue ({n})",
   "Réunir 15 pierres pour l'Âge IV": "Gather 15 stone for Age IV",
+  "Déjà en cours : {r} ({p} %)": "Already under way: {r} ({p}%)",
 };

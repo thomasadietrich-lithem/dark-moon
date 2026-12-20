@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.248 — 20 décembre 2026
+- Arbre : quand une recherche est déjà en cours, la fiche le dit au-dessus du bouton de file d'attente (« Déjà en cours : Moulin I (40 %) ») (C339).
+
 ## 0.0.247 — 20 décembre 2026
 - Régions des missions 1 à 3 reprises de l'atelier (bouton Actualiser de Thomas) : mission 1 rév. 50, mission 2 rév. 54, mission 3 rév. 25. En mission 1, 8 régions restent atteignables par la terre (6 à posséder).
 

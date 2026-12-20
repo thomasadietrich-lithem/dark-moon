@@ -535,6 +535,14 @@ export class ArbreTechno {
           b.textContent = tr("Mettre en file d'attente ({n}e)").replace("{n}", String(this.file.length + 2));
           b.onclick = () => { this.mettreEnFile(t); };
         }
+        // C339 (Thomas, 2026-12-20 9 h 48) : dire quelle recherche occupe déjà les savants, et sur quel onglet elle se trouve
+        const ec = TECHNOS.find((x) => x.id === this.enCours?.id);
+        if (ec) {
+          const s = document.createElement("small");
+          s.className = "enc";
+          s.textContent = tr("Déjà en cours : {r} ({p} %)").replace("{r}", nomT(ec)).replace("{p}", String(Math.round((this.progres(this.horloge.jour) ?? 0) * 100)));
+          f.appendChild(s);
+        }
       } else {
         b.disabled = !ok;
         if (!ok) b.style.opacity = "0.45";
