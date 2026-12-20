@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.271 — 20 décembre 2026
+- Musique calme : « Island of the Lost » (OB-LIX, Pixabay) rejoint Haunting Piano, en ordre aléatoire.
+
 ## 0.0.270 — 20 décembre 2026
 - Arbre technologique plus lisible : cases et textes plus grands, double-toucher pour lancer ou mettre en file (C367).
 - File d'attente visible : en carrés empilés à gauche du bouton Recherche, séparés au toucher avec une croix ; dans l'arbre, la fiche montre la file quand rien n'est choisi, et la nouvelle fiche a l'icône, le niveau, le prix et la durée sur une ligne (C373).

@@ -690,7 +690,7 @@ ${mis(I.drapeau, "Partager le jeu", t("envoyer le lien à un ami"), "partager")}
 <b>Moon Crown</b> · LTH Studio<br>${t("Conception : Thomas. Code, cartes et textes : Thomas avec Claude.")}<br>
 ${t("Polices : IM Fell English (Igino Marini) et Cormorant Garamond, licence SIL OFL.")}<br>
 ${t("Illustrations des événements : gravures produites pour le jeu.")}<br>
-${t("Musiques (CC0, OpenGameArt) : emmama (Haunting Piano), cynicmusic (Dark Forest) et cinameng (Dark Heart).")}<br>
+${t("Musiques : emmama (Haunting Piano), cynicmusic (Dark Forest) et cinameng (Dark Heart), CC0, OpenGameArt ; OB-LIX (Island of the Lost), Pixabay.")}<br>
 ${t("Sons : enregistrements libres CC0 (OpenGameArt, Kenney, BigSoundBank).")}</div>${retourBas}</div>`;
     }
     if (e === "pause") {

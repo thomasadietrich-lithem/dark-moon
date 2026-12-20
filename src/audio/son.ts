@@ -17,7 +17,7 @@ const PONCTUELS = ["ev_oiseau1", "ev_oiseau2", "ev_oiseau_nuit"];
  * Musique en deux banques (Thomas, 2026-12-19 13 h 18) : calme par défaut, angoissante quand la Peur ou une faction
  * atteint 70 ; jamais de silence ; ordre au hasard, pas deux fois le même de suite.
  */
-const BANQUES: Record<"calme" | "tension", string[]> = { calme: ["calme_v2_1"] /* Thomas, 2026-12-20 16 h 13 : Haunting Piano seul (les anciens, trop joyeux, ne sont plus joués) */, tension: ["tension_1", "tension_2"] };
+const BANQUES: Record<"calme" | "tension", string[]> = { calme: ["calme_v2_1", "calme_v2_2"] /* Thomas, 2026-12-20 16 h 13 : Haunting Piano seul (les anciens, trop joyeux, ne sont plus joués) */, tension: ["tension_1", "tension_2"] };
 const MUSIQUES = [...BANQUES.calme, ...BANQUES.tension];
 const EFFETS: Effet[] = ["ui_clic", "ui_ouvrir", "ui_fermer", "or_depense", "chantier_lance", "batiment_termine", "chantier_annule", "recherche_acquise", "case_exploree", "action_impossible", "alerte", "peur_monte", "peur_descend", "influence", "victoire", "evt_pleine_lune", "evt_lune_de_sang", "notification", "revendication", "ressource_trouvee", "signature", "mort_villageois", "alarme", "defaite"];
 

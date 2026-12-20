@@ -1093,7 +1093,7 @@ export const EN: Record<string, string> = {
   "La case se défend mieux.": "This land defends itself better.",
   "Préparer l'hiver : 40 de nourriture et 20 de bois": "Prepare for winter: 40 food and 20 wood",
   "Le terrain est trop vaste pour vos hommes : envoyez l'éclaireur depuis la citadelle.": "The ground is too wide for your men: send the scout from the citadel.",
-  "Musiques (CC0, OpenGameArt) : emmama (Haunting Piano), cynicmusic (Dark Forest) et cinameng (Dark Heart).": "Music (CC0, OpenGameArt): emmama (Haunting Piano), cynicmusic (Dark Forest) and cinameng (Dark Heart).",
+  "Musiques : emmama (Haunting Piano), cynicmusic (Dark Forest) et cinameng (Dark Heart), CC0, OpenGameArt ; OB-LIX (Island of the Lost), Pixabay.": "Music: emmama (Haunting Piano), cynicmusic (Dark Forest) and cinameng (Dark Heart), CC0, OpenGameArt; OB-LIX (Island of the Lost), Pixabay.",
   "Sons : enregistrements libres CC0 (OpenGameArt, Kenney, BigSoundBank).": "Sounds: free CC0 recordings (OpenGameArt, Kenney, BigSoundBank).",
   "Envoyez l'éclaireur depuis la citadelle.": "Send the scout from the citadel.",
   "Ramener les trois factions sous 40 %": "Bring all three factions below 40%",
