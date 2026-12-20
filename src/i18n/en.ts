@@ -1187,4 +1187,9 @@ export const EN: Record<string, string> = {
   "Des monstres entrent sur vos terres. Envoyez une escouade.": "Monsters are entering your lands. Send a squad.",
   "Alerte": "Alert",
   "Fouiller la friche au-delà de la lande": "Search the wasteland beyond the moor",
+  "File :": "Queue:",
+  "Retirer de la file": "Remove from queue",
+  "En file d'attente ({n}e)": "Queued ({n})",
+  "File d'attente pleine": "Queue full",
+  "Mettre en file d'attente ({n}e)": "Add to queue ({n})",
 };

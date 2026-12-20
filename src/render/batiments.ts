@@ -25,7 +25,8 @@ type MetaImage = { x: number; y: number; w: number; h: number; lumieres: [number
 function metaAlias(nom: string): MetaImage | undefined {
   const a = ALIAS.get(nom);
   if (a) return a;
-  const r = REF_CIT.exec(nom), propre = metaVariation(nom, META_BASE.images);
+  // C320 : les niveaux 4 et 5 n'ont pas d'export propre aux autres missions ; on se cale sur le centre du niveau 1
+  const r = REF_CIT.exec(nom), propre = metaVariation(nom, META_BASE.images) ?? (r ? metaVariation(`cit${r[1]}_1_${r[3]}`, META_BASE.images) : undefined);
   const ref = r && META_BASE.images[`citadelle_${r[2]}_${r[3]}`];
   if (!r || !propre || !ref || !__BATIMENTS__.images[`citadelle_${r[2]}_${r[3]}`]) return propre;
   // centre des exports : boîte de 170 calée sur le point de la citadelle, rognée en bas ou à droite au besoin
@@ -67,7 +68,7 @@ export function peintureCase(tuile: number, niveau: number): string | null {
 
 /** Nom de l'image de la citadelle (Citadelle 1 à 3, Maisons 0 à 5 ; sans maisons, cour vide : chaque niveau de Maisons ajoute un anneau, C110). */
 export function peintureCitadelle(tuile: number, citadelle: number, maisons: number): string | null {
-  const c = Math.min(3, Math.max(1, citadelle)), m = Math.min(5, Math.max(0, maisons));
+  const c = Math.min(5, Math.max(1, citadelle)), m = Math.min(5, Math.max(0, maisons));
   if (tuile === META.citadelle) return `citadelle_${c}_${m}`;
   // citadelle d'une autre mission (mission 2 : région 27), peinte par exporter.py (CITADELLES_EN_PLUS)
   const nom = `cit${tuile}_${c}_${m}`;

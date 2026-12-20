@@ -1973,7 +1973,7 @@ function combats(): void {
   if (ass.length) {
     const coups = ass.reduce((s, b) => s + STATS_FAMILLE[b.famille].degats * MEMBRES_CRANES[b.cranes] * 0.3, 0);
     jeu.citadellePv = Math.max(0, jeu.citadellePv - coups * dj);
-    B.siege(horloge.jour, map.citadelle, 6 + 2 * (jeu.base.maisons ?? 0) + 3 * ((jeu.base.citadelle ?? 1) - 1));
+    B.siege(horloge.jour, map.citadelle, 6 + 2 * (jeu.base.maisons ?? 0) + 1.5 * ((jeu.base.citadelle ?? 1) - 1));
   } else {
     jeu.citadellePv = Math.min(pvMax, jeu.citadellePv + 3 * dj);
   }
@@ -3181,7 +3181,7 @@ function sauver(): void {
   if (phase !== "carte" || !map.ready || !centreAuDepart) return;
   // C186 (Thomas, 2026-12-18 22 h 55) : partie finie = plus de sauvegarde à reprendre
   if (finDePartie || jeu.victoire) { effacer(); return; }
-  ecrire({ v: 1, jour: horloge.jour, jeu: { ...jeu }, cachees: map.hidden, statuts: map.statuts, batiments: map.batiments, acquis: arbre?.acquis ?? new Set(), recherche: arbre?.enCours ?? null } as Sauvegarde);
+  ecrire({ v: 1, jour: horloge.jour, jeu: { ...jeu }, cachees: map.hidden, statuts: map.statuts, batiments: map.batiments, acquis: arbre?.acquis ?? new Set(), recherche: arbre?.enCours ?? null, file: arbre?.file ?? [] } as Sauvegarde);
 }
 
 /** Reprend la partie sauvegardée, s'il y en a une (après une mise à jour de la démo, Thomas 2026-12-16). */
@@ -3208,6 +3208,7 @@ function charger(): void {
     // anciennes sauvegardes (arbre d'avant 0.0.22) : on repart des acquis de départ
     if (arbre) arbre.acquis = new Set([...s.acquis].some((x) => x === "charte") ? ACQUIS_DEPART : s.acquis);
     if (arbre) arbre.enCours = s.recherche ?? null;
+    if (arbre) arbre.file = (s as { file?: string[] }).file ?? [];
     objectif?.dejaAnnonce(jeu.objectif);
   } catch {
     nouvellePartie();

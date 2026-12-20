@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.240 — 20 décembre 2026
+- Citadelle en 5 niveaux, un par âge, qui grandit plus doucement : la citadelle de l'âge V ressemble à l'ancien niveau III (C320, validé par Thomas).
+- Arbre technologique : file d'attente de 3 recherches (celle en cours + 2). Chaque recherche se paie quand elle démarre ; une croix la retire de la file (C331, validé par Thomas).
+
 ## 0.0.239 — 19 décembre 2026
 - La partie ne recommence plus seule à la fin de la 3e année : l'horloge ne boucle plus (calendrier sur 10 ans) (C332, audit).
 - Mission 3 rév. 23 : l'objectif « traces » devient « Fouiller la friche au-delà de la lande ».

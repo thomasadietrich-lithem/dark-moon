@@ -123,7 +123,7 @@ export class Jeu {
   // murs bien plus solides (Thomas, 2026-12-17) : tenir un siège le temps de former au moins une escouade
   citadellePv = 250;
   citadellePvMax(): number {
-    return 250 + 60 * ((this.base.citadelle ?? 1) - 1) + 25 * (this.base.maisons ?? 0);
+    return 250 + 30 * ((this.base.citadelle ?? 1) - 1) + 25 * (this.base.maisons ?? 0); // C320 : 5 niveaux, même total qu'avant au dernier
   }
   chantiers: Chantier[] = [];
   /** Bâtiment et niveau de chaque case possédée qui en a un. */

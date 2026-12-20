@@ -72,7 +72,8 @@ export const CITADELLE: Batiment = { id: "citadelle", nom: "Citadelle", picto: "
 // je ne pense pas qu'il faille payer pour ça ») : il reste les Maisons
 export const BATIMENTS_CITADELLE: Batiment[] = [MAISONS];
 /** Niveau d'enceinte que la citadelle reçoit d'elle-même à chaque âge (I à V) : une rangée de murailles par âge, sans payer. */
-export const CITADELLE_PAR_AGE = [1, 1, 2, 3, 3, 3];
+// C320 (Thomas, 2026-12-20) : citadelle en 5 niveaux, un par âge
+export const CITADELLE_PAR_AGE = [1, 1, 2, 3, 4, 5];
 /**
  * Escouades (Thomas, 2026-12-16, modèle d'After Inc.) : 1 à l'âge I, 2 à l'âge II, 3 à l'âge III ; elles s'améliorent
  * avec la recherche Militaire. Rang lu dans l'arbre : Milice, Soldats, Chevaliers.

@@ -56,6 +56,10 @@ export function dureeRecherche(t: Techno): number {
 export class ArbreTechno {
   /** Recherche en cours : une seule à la fois. */
   enCours: { id: string; debut: number; fin: number } | null = null;
+  /** C331 (Thomas, 2026-12-20, carte : « Oui, payer au démarrage ») : recherches en file d'attente (2 au plus derrière celle
+   *  en cours). Chacune se paie quand elle démarre ; s'il manque des ressources, la file attend. */
+  file: string[] = [];
+  private fileEl = document.createElement("div");
   private root = document.createElement("div");
   private stage = document.createElement("div");
   private fiche = document.createElement("div");
@@ -80,6 +84,13 @@ export class ArbreTechno {
       .arb .w{background:rgba(14,12,24,.86);border:1px solid rgba(255,214,120,.35);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.45);backdrop-filter:blur(3px)}
       .arb .hd{display:flex;align-items:center;gap:8px;padding:8px 12px}
       .arb .hd h2{font-size:17px;font-weight:normal;margin:0 auto 0 0;letter-spacing:.04em}
+      .arb .fq{display:flex;gap:6px;align-items:center;font-size:13px}
+      .arb .fq:empty{display:none}
+      .arb .fq .ch{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:14px;background:rgba(10,8,18,.55);border:1px solid rgba(255,214,120,.6)}
+      .arb .fq .ch b{color:#ffd678}
+      .arb .fq .ch .jg{display:inline-block;width:54px;height:6px;border-radius:3px;background:#333;overflow:hidden}
+      .arb .fq .ch .jg i{display:block;height:6px;background:#ffd678}
+      .arb .fq .ch button{padding:0 2px!important;border:0!important;background:none!important;font-size:13px;opacity:.8;min-width:0}
       .arb button{font:inherit;color:inherit;background:rgba(255,214,120,.06);border:1px solid rgba(255,214,120,.35);border-radius:8px;padding:5px 12px;cursor:pointer}
       .arb button:hover:not(:disabled){background:rgba(255,214,120,.16)}
       .arb button.on{background:rgba(255,214,120,.28);border-color:#ffd678}
@@ -143,6 +154,8 @@ export class ArbreTechno {
       this.onglets.push(b);
       hd.appendChild(b);
     }
+    this.fileEl.className = "fq";
+    hd.appendChild(this.fileEl);
     const close = document.createElement("button");
     close.textContent = "✕";
     close.title = tr("Fermer");
@@ -201,12 +214,68 @@ export class ArbreTechno {
   /** Avance la recherche en cours ; rend son id quand elle s'achève. */
   avancer(jour: number): string | null {
     const r = this.enCours;
-    if (!r || jour < r.fin) return null;
+    if (!r) { this.suivante(); return null; }
+    if (jour < r.fin) return null;
     this.enCours = null;
     this.acquis.add(r.id);
     this.quandAcquis?.(r.id);
+    this.suivante();
     if (this.ouvert) this.render();
     return r.id;
+  }
+
+  /** C331 : démarre la première recherche de la file si elle est payable ; une recherche devenue impossible en sort. */
+  private suivante(): void {
+    while (!this.enCours && this.file.length) {
+      const t = TECHNOS.find((x) => x.id === this.file[0]);
+      if (!t || this.acquis.has(t.id) || this.etat(t) !== "dis") { this.file.shift(); continue; }
+      if (!this.lancer(t)) return;
+      this.file.shift();
+      if (this.ouvert) this.render();
+    }
+  }
+
+  /** C331 : mettre une recherche en file d'attente (3 en tout avec celle en cours). */
+  mettreEnFile(t: Techno): boolean {
+    if (!this.enCours || this.enCours.id === t.id || this.file.includes(t.id) || this.file.length >= 2 || this.etat(t) !== "dis") return false;
+    this.file.push(t.id);
+    if (this.ouvert) this.render();
+    return true;
+  }
+
+  private renderFile(): void {
+    this.fileEl.replaceChildren();
+    if (!this.enCours && !this.file.length) return;
+    const lab = document.createElement("span");
+    lab.textContent = tr("File :");
+    lab.style.opacity = "0.8";
+    this.fileEl.appendChild(lab);
+    const ids = [...(this.enCours ? [this.enCours.id] : []), ...this.file];
+    ids.forEach((id, i) => {
+      const t = TECHNOS.find((x) => x.id === id);
+      if (!t) return;
+      const ch = document.createElement("span");
+      ch.className = "ch";
+      ch.title = nomT(t);
+      const n = document.createElement("b");
+      n.textContent = String(i + 1);
+      ch.append(n, icone(t.picto, 22, "couleur"));
+      if (i === 0 && this.enCours) {
+        const jg = document.createElement("span");
+        jg.className = "jg";
+        const f = document.createElement("i");
+        f.style.width = `${Math.round((this.progres(this.horloge.jour) ?? 0) * 100)}%`;
+        jg.appendChild(f);
+        ch.appendChild(jg);
+      } else {
+        const x = document.createElement("button");
+        x.textContent = "✕";
+        x.title = tr("Retirer de la file");
+        x.onclick = (e) => { e.stopPropagation(); this.file = this.file.filter((k) => k !== id); this.render(); };
+        ch.appendChild(x);
+      }
+      this.fileEl.appendChild(ch);
+    });
   }
 
   /** Avancement de la recherche en cours (0 à 1), ou null. */
@@ -296,6 +365,7 @@ export class ArbreTechno {
   }
 
   private render(): void {
+    this.renderFile();
     this.onglets.forEach((b, i) => {
       b.classList.toggle("on", ONGLETS[i] === this.onglet);
       // onglet entièrement bloqué dans la mission : grisé (on peut encore le regarder)
@@ -450,16 +520,32 @@ export class ArbreTechno {
       const b = document.createElement("button");
       b.textContent = tr("Rechercher");
       const occupe = !!this.enCours;
-      b.disabled = !ok || occupe;
-      if (!ok || occupe) b.style.opacity = "0.45";
-      if (occupe) b.textContent = tr("Une recherche à la fois");
-      else marquerBouton(b, t.prix, false, true);
-      b.onclick = () => {
-        if (this.enCours || !this.lien.payer(t.prix)) return;
-        const j = this.horloge.jour;
-        this.enCours = { id: t.id, debut: j, fin: j + dureeRecherche(t) };
-        this.render();
-      };
+      const rang = this.file.indexOf(t.id);
+      if (occupe) {
+        // C331 : file d'attente, payée au démarrage
+        if (rang >= 0) {
+          b.textContent = tr("En file d'attente ({n}e)").replace("{n}", String(rang + 2));
+          b.disabled = true;
+          b.style.opacity = "0.6";
+        } else if (this.file.length >= 2) {
+          b.textContent = tr("File d'attente pleine");
+          b.disabled = true;
+          b.style.opacity = "0.45";
+        } else {
+          b.textContent = tr("Mettre en file d'attente ({n}e)").replace("{n}", String(this.file.length + 2));
+          b.onclick = () => { this.mettreEnFile(t); };
+        }
+      } else {
+        b.disabled = !ok;
+        if (!ok) b.style.opacity = "0.45";
+        marquerBouton(b, t.prix, false, true);
+        b.onclick = () => {
+          if (this.enCours || !this.lien.payer(t.prix)) return;
+          const j = this.horloge.jour;
+          this.enCours = { id: t.id, debut: j, fin: j + dureeRecherche(t) };
+          this.render();
+        };
+      }
       f.appendChild(b);
     }
   }

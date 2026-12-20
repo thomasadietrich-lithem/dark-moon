@@ -333,5 +333,5 @@ test("enceintes : une rangée de murailles offerte avec l'âge", () => {
   j.age = 3; j.avance(3);
   assert.equal(j.base.citadelle, 3);
   j.age = 5; j.avance(4);
-  assert.equal(j.base.citadelle, 3);
+  assert.equal(j.base.citadelle, 5); // C320 : un niveau par âge
 });
