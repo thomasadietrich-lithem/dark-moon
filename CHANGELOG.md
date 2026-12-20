@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.253 — 20 décembre 2026
+- Recherche Moulin I : 15 or (au lieu de 25) (C345).
+
 ## 0.0.252 — 20 décembre 2026
 - Taxe d'urgence : le montant perçu s'inscrit dans les notifications au lieu d'un message sur la carte (C344).
 
