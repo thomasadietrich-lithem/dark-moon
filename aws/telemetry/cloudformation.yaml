@@ -393,7 +393,12 @@ Resources:
         BudgetLimit:
           Amount: !Ref MonthlyBudgetUsd
           Unit: USD
+        # Avant credits : sinon le budget ne bouge pas tant que les credits gratuits paient (lecon NeuroVision).
+        CostTypes: { IncludeCredit: false, IncludeRefund: false }
       NotificationsWithSubscribers:
+        # Seuil bas (10 %) : sert de test de bout en bout et de signal mensuel ; s'il n'arrive plus, la chaine est cassee.
+        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 10, ThresholdType: PERCENTAGE }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
         - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 50, ThresholdType: PERCENTAGE }
           Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
         - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 100, ThresholdType: PERCENTAGE }
