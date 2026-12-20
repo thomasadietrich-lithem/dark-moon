@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.283 — 20 décembre 2026
+- Mission 5 : la Réserve de nourriture ne gigote plus à tort. Dans la roue, la réserve et la ressource de l'Éclaireur qui brillent suivent l'objectif (pierre pour « Réunir 10 pierres », fer pour la mine) (C407).
+
 ## 0.0.281 (2026-12-20)
 - Carte de la mission 4 (Avalune IV) : la 46 devient une argilière, la 38 une friche et la 18 un champ de blé (demande de Thomas).
 

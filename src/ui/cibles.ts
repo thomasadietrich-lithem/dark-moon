@@ -34,9 +34,10 @@ const SOUS_CIBLES: Record<string, string[]> = {
   // former une escouade : le bouton Escouade brille dans la roue de la citadelle (Thomas, 2026-12-17)
   defense: ['.rad .it[data-picto="epees"]'],
   // s02 rév. 21 (Thomas, 2026-12-19 10 h 47) : bâtir une réserve, la citadelle puis Stockage puis la Réserve de nourriture
-  stockage: ['.rad .it[data-picto="caisse"]', '.rad .it[data-picto="nourriture"]'],
+  // C407 (Thomas, 2026-12-20 19 h 54) : la réserve et la ressource de l'éclaireur suivent l'objectif ({res})
+  stockage: ['.rad .it[data-picto="caisse"]', '.rad .it[data-picto="{res}"]'],
   // s02 rév. 47 (Thomas, 2026-12-19 16 h 17) : trouver l'argile, la citadelle puis Éclaireur puis Argile
-  eclaireur: ['.rad .it[data-picto="longuevue"]', '.rad .it[data-picto="argile"]'],
+  eclaireur: ['.rad .it[data-picto="longuevue"]', '.rad .it[data-picto="{res}"]'],
   // s03 rév. 19 (Thomas, 2026-12-19 17 h 50) : braseros, l'arbre puis l'onglet Militaire puis le nœud Défenses
   // s04 rév. 12 (Thomas, 2026-12-19 19 h 34) : l'impôt, la citadelle puis la loupe Prospection puis la ligne de l'impôt
   roue_prospection: ['.rad .it[data-picto="loupe"]'],
@@ -84,7 +85,17 @@ function style(): void {
   document.head.appendChild(s);
 }
 
+const RES_CIBLE: Record<string, string> = { res_nou: "nourriture", res_bois: "bois", res_bri: "argile", c_argile: "argile", res_pie: "pierre", c_pierre: "pierre", res_fer: "fer", c_fer: "fer" };
+
 export class Cibles {
+  private ressource(objectif: string): string | undefined {
+    return (this.widgets[objectif] ?? []).map((n) => RES_CIBLE[n]).find(Boolean);
+  }
+  /** Objectif où l'éclaireur sert à explorer en général (Peur), pas à trouver une ressource. */
+  private sansRessource(objectif: string): boolean {
+    return (this.widgets[objectif] ?? []).some((n) => n === "jauge_peur" || n === "peur");
+  }
+
   private objectif = "";
   private touchees = new Set<string>();
   private dernierProgres = 0;
@@ -147,7 +158,11 @@ export class Cibles {
     if (!this.calme)
       for (const n of this.widgets[objectif] ?? [])
         // l'arbre militaire remplace le chemin par défaut de l'arbre (onglet Société, Âge II)
-        for (const q of n === "arbre" && (this.widgets[objectif] ?? []).includes("arbre_militaire") ? [] : SOUS_CIBLES[n] ?? []) {
+        for (const q0 of n === "arbre" && (this.widgets[objectif] ?? []).includes("arbre_militaire") ? [] : SOUS_CIBLES[n] ?? []) {
+          // ressource de l'objectif (res_pie, c_fer…) ; sans elle, réserve de nourriture et argile (missions 2)
+          const res = this.ressource(objectif) ?? (n === "stockage" ? "nourriture" : n === "eclaireur" && !this.sansRessource(objectif) ? "argile" : "");
+          if (q0.includes("{res}") && !res) continue;
+          const q = q0.replace("{res}", res);
           const el = document.querySelector<HTMLElement>(q);
           if (el) voulues.add(el);
         }
