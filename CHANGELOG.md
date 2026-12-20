@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.284 — 20 décembre 2026
+- Mission 5 (rév. 16) : base plus large dès le départ (scierie, élevage, briqueterie), Réserve de nourriture II, départ réduit (60 or, 25 bois, 30 nourriture), et deux arrivées de réfugiés qui poussent à loger.
+
 ## 0.0.283 — 20 décembre 2026
 - Mission 5 : la Réserve de nourriture ne gigote plus à tort. Dans la roue, la réserve et la ressource de l'Éclaireur qui brillent suivent l'objectif (pierre pour « Réunir 10 pierres », fer pour la mine) (C407).
 
