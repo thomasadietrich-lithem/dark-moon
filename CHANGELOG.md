@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.252 — 20 décembre 2026
+- Taxe d'urgence : le montant perçu s'inscrit dans les notifications au lieu d'un message sur la carte (C344).
+
 ## 0.0.251 — 20 décembre 2026
 - Une escouade ne fait produire sa case (et n'en montre les « + ») que si un bâtiment de production y est construit (C343).
 

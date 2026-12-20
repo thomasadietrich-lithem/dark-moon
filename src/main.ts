@@ -720,7 +720,8 @@ function choixPour(id: number): Choix[] {
           jeu.influence.aristocrates = Math.min(100, jeu.influence.aristocrates + X.aristocrates + X.aristocratesEnPlus * (jeu.impotsLeves ?? 0));
           jeu.impotsLeves = (jeu.impotsLeves ?? 0) + 1;
           jeu.effrayer(X.peur, "Impôts");
-          toast(tr("Taxe d'urgence levée : +{n} or.").replace("{n}", String(gain)));
+          // C344 (Thomas, 2026-12-20 10 h 02) : le montant va dans les notifications, plus en pop-up sur la carte
+          astuces.ajouterNotions([{ titre: "Taxe d'urgence", texte: tr("Taxe d'urgence levée : +{n} or.").replace("{n}", String(gain)), cibles: [] }]);
           animerTaxe(gain);
         },
       });
