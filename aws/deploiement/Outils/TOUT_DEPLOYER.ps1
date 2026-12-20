@@ -75,7 +75,9 @@ try {
     $reglages = @()
     $premiere = $false
     $r = AppelAws @('cloudformation', 'describe-stacks', '--stack-name', $Pile, '--query', 'Stacks[0].StackStatus') 'stats' 'text'
-    if ($r.Code -ne 0 -and $r.Erreur -match 'does not exist') { $premiere = $true }
+    # Pile absente = ValidationError de DescribeStacks (PowerShell 5.1 coupe les longues lignes d'erreur : on ne
+    # cherche donc pas la phrase entiere "does not exist").
+    if ($r.Code -ne 0 -and $r.Erreur -match 'ValidationError') { $premiere = $true }
     elseif ($r.Code -ne 0) { Arreter ('La pile "' + $Pile + '" est illisible (' + (ErreurCourte $r.Erreur) + '). Rien n''a ete envoye.') }
     else {
         $etat = $r.Texte.Trim()
