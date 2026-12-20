@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.244 — 20 décembre 2026
+- Matières chères moins chères, environ un quart de moins (C334) : Âge III = 50 or + 15 briques, Âge IV = 90 or + 15 pierre, Âge V = 140 or + 10 fer ; niveaux II à V des bâtiments (briques 8 / 10, pierre 5 / 10 / 15, fer 3 / 5) ; matière des recherches × 0,75.
+- Mission 5 rév. 11 : pierre à 0 au départ ; objectif « Réunir 15 pierres pour l'Âge IV ».
+
 ## 0.0.243 — 20 décembre 2026
 - Les briques partent de 0 dans toutes les missions (C333) : missions 3 rév. 24, 4 rév. 23 et 5 rév. 10. Il faut une Briqueterie pour les produire.
 

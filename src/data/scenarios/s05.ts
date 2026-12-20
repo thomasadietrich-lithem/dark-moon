@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 10,
+ "revision": 11,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -15,9 +15,9 @@ export const S05: Scenario = {
   "bois": 40,
   "nourriture": 40,
   "argile": 0,
-  "pierre": 10,
+  "pierre": 0,
   "note": "Âge III, citadelle III (fin de la mission 4). 10 pierres : il en manque 20 pour l'Âge IV (90 or + 30 pierre), d'où l'objectif pierre30. Thomas, 2026-12-19 17 h 33 : mission 5 écrite avec la charte (CHARTE_SCENARIOS.md).",
-  "note_briques": "Thomas, 2026-12-20 9 h 28 : les briques partent de 0 et se produisent, dans tous les scénarios."
+  "note_briques": "Thomas, 2026-12-20 9 h 28 et 9 h 30 : briques, pierre et fer partent de 0 et se produisent ; les prix baissent un peu."
  },
  "base_depart": {
   "citadelle": 3,
@@ -122,15 +122,15 @@ export const S05: Scenario = {
   },
   {
    "id": "pierre30",
-   "texte": "Réunir 30 pierres pour l'Âge IV",
+   "texte": "Réunir 15 pierres pour l'Âge IV",
    "categorie": "eco",
    "difficulte": 1,
    "mesure": {
     "type": "stock",
     "ressources": {
-     "pierre": 30
+     "pierre": 15
     },
-    "note": "Acquis une fois atteint. Il faut une Carrière (montagne 21) et une Réserve de pierre (plafond de base 10)."
+    "note": "Acquis une fois atteint. Il faut une Carrière (montagne 21). 15 = prix de l'Âge IV après baisse (Thomas, 9 h 30). Tient dans la réserve de base (10) + une Réserve de pierre."
    },
    "note": "Aucune notion nouvelle : la pierre est connue depuis la mission 4.",
    "action_attendue": "construction"

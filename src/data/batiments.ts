@@ -135,10 +135,11 @@ export function prixBatiment(b: Batiment, n: number): Prix {
 export function prixNiveau(n: number): Prix {
   if (n <= 1) return { or: 20, bois: 15 };
   // briques, pierre et fer rares et lents (Thomas, 2026-12-17 20 h 24) : prix à l'échelle des réserves
-  if (n === 2) return { or: 45, bois: 25, argile: 10 };
-  if (n === 3) return { or: 90, argile: 15, pierre: 8 };
-  if (n === 4) return { or: 140, pierre: 15, fer: 4 };
-  return { or: 200, pierre: 20, fer: 8 };
+  // C334 (Thomas, 2026-12-20 9 h 30) : matières chères à produire, prix réduits d'environ un quart
+  if (n === 2) return { or: 45, bois: 25, argile: 8 };
+  if (n === 3) return { or: 90, argile: 10, pierre: 5 };
+  if (n === 4) return { or: 140, pierre: 10, fer: 3 };
+  return { or: 200, pierre: 15, fer: 5 };
 }
 /** Production par mois d'un bâtiment de niveau n. */
 // scierie : 4 de bois par niveau au lieu de 6 (Thomas, 2026-12-17 : « réduis la production de bois d'une scierie »)
