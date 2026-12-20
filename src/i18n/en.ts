@@ -518,6 +518,7 @@ export const EN: Record<string, string> = {
   "Se présenter au tribunal": "Stand before the court",
   "Repas des habitants": "Meals for the people",
   "Nourriture gâtée": "Spoiled food",
+  "Bois pourri": "Rotten wood",
   "Le grain des réserves": "The Grain in the Stores",
   "Le meunier ouvre un sac de la réserve : la farine est verte sur deux doigts. Huit autres sacs ont la même odeur.": "The miller opens a sack from the stores: the flour is green two fingers deep. Eight more sacks smell the same.",
   "Brûler les huit sacs": "Burn the eight sacks",

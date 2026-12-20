@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.288 (2026-12-20)
+- Le bois pourrit aussi, à partir de la mission 3 et en partie libre : chaque mois, 10 % de ce qui dépasse 80 % de la réserve, plus 5 % de toute la réserve après une forte pluie. Visible dans les dépenses (« Bois pourri »).
+
 ## 0.0.287 — 20 décembre 2026
 - Maisons III à V environ 40 % moins chères : III = 30 or + 6 briques, IV = 55 or + 6 pierre, V = 85 or + 3 fer (choix de Thomas).
 
