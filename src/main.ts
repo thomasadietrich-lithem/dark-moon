@@ -476,7 +476,16 @@ function positions(): Map<number, PosEscouade> {
       const k = rang(e.tuile);
       // C285 : à l'arrêt sur un lac, la barque reste sur l'eau
       if (e.st === e.tuile && e.sx !== undefined && e.sy !== undefined && !map.gele && map.surEau(e.sx, e.sy)) return [e.sx, e.sy];
-      if (e.st === e.tuile && e.sx !== undefined && e.sy !== undefined) return map.terreProche(e.sx + (k % 3) * 16 - (k ? 16 : 0), e.sy + Math.floor(k / 3) * 14, e.tuile);
+      // C425 (Thomas, 2026-12-20, choix A du fil TROUPES) : plusieurs escouades sur une case ne se superposent jamais ;
+      // côte à côte comme des pions, à environ une largeur d'escouade l'une de l'autre autour du point choisi
+      if (e.st === e.tuile && e.sx !== undefined && e.sy !== undefined) {
+        const n = jeu.escouades.filter((x) => x.tuile === e.tuile && x.vers === undefined).length;
+        const PL: [number, number][] = n <= 1 ? [[0, 0]] : n === 2 ? [[-30, 0], [30, 0]] : [[-34, -6], [34, -6], [0, 30], [-34, 54], [34, 54]];
+        const [dx, dy] = PL[k % PL.length];
+        // un seul centre pour toutes : la place choisie par la première escouade arrivée
+        const c0 = jeu.escouades.find((x) => x.tuile === e.tuile && x.vers === undefined && x.st === x.tuile && x.sx !== undefined) ?? e;
+        return map.terreProche((c0.sx ?? e.sx) + dx + Math.floor(k / PL.length) * 20, (c0.sy ?? e.sy) + dy, e.tuile);
+      }
       return placeSur(e.tuile, k);
     };
     const [x0, y0] = e.ox !== undefined && e.oy !== undefined && e.vers !== undefined ? [e.ox, e.oy] : ici();

@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.294 (2026-12-20)
+- Plusieurs escouades sur une même case se placent côte à côte, sans jamais se superposer ; on touche celle qu'on veut (C425, choix A du fil TROUPES).
+
 ## 0.0.293 (2026-12-20)
 - Une case perdue où votre escouade se tient, sans ennemi, vous revient, même si l'incendie est déjà fini : l'objectif « reprendre » du chapitre 5 se coche (C424).
 
