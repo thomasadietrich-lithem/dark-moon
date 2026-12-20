@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.249 — 20 décembre 2026
+- Une bande qui attaque une case ne repart plus avant de l'avoir prise, y compris les bandes envoyées par le scénario (C340).
+- Combat : les deux troupes se placent en un tiers de jour au lieu d'un jour, le combat démarre presque aussitôt ; tirets du territoire contesté plus fins et plus doux (C341).
+
 ## 0.0.248 — 20 décembre 2026
 - Arbre : quand une recherche est déjà en cours, la fiche le dit au-dessus du bouton de file d'attente (« Déjà en cours : Moulin I (40 %) ») (C339).
 

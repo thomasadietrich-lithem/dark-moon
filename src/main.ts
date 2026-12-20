@@ -3144,7 +3144,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     };
     dessinerMelee(g, {
       origA: moy(A.map((e) => derniereA.get(e.id))), origE: moy(E.map((b) => derniereE.get(b.id))),
-      entree: Math.min(1, Math.max(0, (jour - c.debut) / 0.9)),
+      entree: Math.min(1, Math.max(0, (jour - c.debut) / 0.3)), // C341 : placement rapide, le combat démarre presque aussitôt
       tuile: c.tuile, x, y, typeA: typeAllie(rang), typeE: E[0].famille,
       hommesA: A.reduce((s, e) => s + hommesDebout(e.pv ?? 0, sR.pvHomme), 0),
       hommesE: E.reduce((s, b) => s + hommesDebout(b.pv, STATS_FAMILLE[b.famille].pvMembre * mult), 0),

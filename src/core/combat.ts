@@ -226,7 +226,8 @@ export class Bataille {
       }
       // C329 (Thomas, 2026-12-19 21 h 40) : une bande qui tombe sur une case du joueur s'arrête et l'attaque tout de suite ;
       // elle y reste tant que la case n'est pas perdue (les bandes à but fixe du scénario suivent leur but)
-      if (!b.butFixe && carte.possede(b.tuile) && (this.corruption[b.tuile] ?? 0) < 100) {
+      // C340 (Thomas, 2026-12-20 9 h 48) : aucune bande ne repart avant d'avoir pris la case, même celles du scénario
+      if ((carte.possede(b.tuile) || (b.corrompt && !b.butFixe && CORRUPTION[b.famille])) && (this.corruption[b.tuile] ?? 0) < 100) {
         b.corrompt = true;
         continue;
       }

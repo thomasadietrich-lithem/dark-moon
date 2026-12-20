@@ -1798,7 +1798,7 @@ export class AnimatedMap {
       if (pts.length < 4) continue;
       const f = this.fiches[id];
       const cyc = (t % 4) / 4;
-      const recul = cyc > 0.7 ? Math.sin(((cyc - 0.7) / 0.3) * Math.PI) * 0.12 : 0;
+      const recul = cyc > 0.7 ? Math.sin(((cyc - 0.7) / 0.3) * Math.PI) * 0.06 : 0;
       g.save();
       g.translate(f.x, f.y);
       g.scale(1 - recul, 1 - recul);
@@ -1808,13 +1808,11 @@ export class AnimatedMap {
       for (const [x, y] of pts) g.lineTo(x, y);
       g.closePath();
       g.lineJoin = "round";
-      g.strokeStyle = "rgba(20,10,10,0.55)";
-      g.lineWidth = 4.2 * px;
-      g.setLineDash([9 * px, 6 * px]);
-      g.lineDashOffset = -t * 14 * px;
-      g.stroke();
-      g.strokeStyle = "rgba(255,96,40,0.95)";
-      g.lineWidth = 2.4 * px;
+      // C341 (Thomas, 2026-12-20 9 h 50 : « le rouge surcharge l'écran ») : tirets plus fins et plus doux, sans sous-couche sombre
+      g.setLineDash([7 * px, 7 * px]);
+      g.lineDashOffset = -t * 10 * px;
+      g.strokeStyle = "rgba(240,110,60,0.6)";
+      g.lineWidth = 1.6 * px;
       g.stroke();
       g.setLineDash([]);
       g.restore();
