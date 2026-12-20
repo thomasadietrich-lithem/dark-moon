@@ -148,6 +148,8 @@ export class WidgetObjectif {
 
   private grand = document.createElement("div");
   private etat: EtatObjectif | null = null;
+  /** Titre en tête des ordres : celui de la mission ou de la partie libre tirée (avant : « Les premières terres » partout). */
+  titreMission = "Les premières terres";
 
   /** Une annonce d'objectif est à l'écran (les fenêtres d'explication attendent qu'elle soit posée). */
   get annonceEnCours(): boolean {
@@ -173,7 +175,7 @@ export class WidgetObjectif {
     const pap = document.createElement("div");
     pap.className = "pap";
     const h = document.createElement("h1");
-    h.textContent = tr("Les premières terres");
+    h.textContent = tr(this.titreMission);
     const sur = document.createElement("div");
     sur.className = "sur";
     sur.textContent = tr("Ordres du duc · un à la fois");

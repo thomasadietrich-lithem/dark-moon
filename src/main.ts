@@ -1409,7 +1409,7 @@ function draw(): void {
     map.tuilesPeintes.clear();
     map.jachere.clear();
     for (const [id, b] of jeu.batiments) {
-      const nom = id === map.citadelle ? peintureCitadelle(id, jeu.base.citadelle ?? 1, jeu.base.maisons ?? 0) : b.niveau > 0 ? peintureCase(id, b.niveau) : null;
+      const nom = id === map.citadelle ? peintureCitadelle(id, jeu.base.citadelle ?? 1, jeu.base.maisons ?? 0, centreCase(id)) : b.niveau > 0 ? peintureCase(id, b.niveau) : null;
       if (nom) {
         peintures.push(nom);
         map.tuilesPeintes.add(id);
@@ -1440,7 +1440,7 @@ function draw(): void {
     map.pistesDe = map.tuilesPeintes;
     // pleine lune sans bois : les feux de la citadelle s'éteignent, la peur monte, une fois par nuit (Thomas, 2026-12-17)
     const sansFeu = map.nuit > 0.5 && jeu.stocks.bois < 1;
-    map.sansFeu = sansFeu && map.citadelle >= 0 ? peintureCitadelle(map.citadelle, jeu.base.citadelle ?? 1, jeu.base.maisons ?? 0) : null;
+    map.sansFeu = sansFeu && map.citadelle >= 0 ? peintureCitadelle(map.citadelle, jeu.base.citadelle ?? 1, jeu.base.maisons ?? 0, centreCase(map.citadelle)) : null;
     if (sansFeu && !dejaSansFeu) {
       jeu.effrayer(5, "Citadelle sans feu");
       toast(tr("Plus de bois : les feux de la citadelle s'éteignent sous la pleine lune. La peur monte."));
@@ -1453,7 +1453,7 @@ function draw(): void {
       const n = c.niveau ?? 1;
       const nom =
         c.tuile === map.citadelle
-          ? peintureCitadelle(c.tuile, c.batiment === "citadelle" ? n : jeu.base.citadelle ?? 1, c.batiment === "maisons" ? n : jeu.base.maisons ?? 0)
+          ? peintureCitadelle(c.tuile, c.batiment === "citadelle" ? n : jeu.base.citadelle ?? 1, c.batiment === "maisons" ? n : jeu.base.maisons ?? 0, centreCase(c.tuile))
           : peintureCase(c.tuile, n);
       if (nom && !peintures.includes(nom)) {
         map.chantiersPeints.set(nom, jeu.progres(c, horloge.jour));
@@ -2981,6 +2981,7 @@ function appliquerMission(): void {
   map.choisirVariation(variationDe(jeu.mode ?? "campagne", jeu.mission ?? 1, SC.terrain as string | undefined).cle);
   chargerObjectifs(SC);
   for (const it of jeu.objAjoutes ?? []) insererObjectif(it);
+  if (objectif) objectif.titreMission = SC.titre;
   cibles.widgets = SC.widgets ?? {};
   jeu.allumes ??= [];
   jeu.objDebut ??= {};
@@ -3716,6 +3717,12 @@ function poserCasesDepart(): void {
   for (const r of (SC as { recherches_depart?: string[] }).recherches_depart ?? []) arbre?.acquis.add(r);
 }
 
+/** Centre d'une case (carte 1280 × 720), pour peindre la citadelle d'une partie tirée par une graine. */
+function centreCase(id: number): [number, number] | undefined {
+  const f = map.fiches[id];
+  return f ? [f.x, f.y] : undefined;
+}
+
 function poserCitadelle(): void {
   if (map.citadelle >= 0) jeu.batiments.set(map.citadelle, { id: CITADELLE.id, niveau: 1, produit: "or" });
 }
@@ -3880,6 +3887,7 @@ function startMap(): void {
   ressources = new BarreRessources(horloge, etatEco);
   Jeu.quandDepense = (p) => ressources?.depense(p);
   objectif = new WidgetObjectif();
+  objectif.titreMission = SC.titre;
   // l'annonce attend que tous les panneaux soient fermés, pas seulement les événements (Thomas, 2026-12-17)
   objectif.bloque = () =>
     !!evenement?.ouvert || !!menu?.ouvert || !!radial?.ouvert ||

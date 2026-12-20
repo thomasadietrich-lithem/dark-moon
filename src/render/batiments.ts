@@ -19,7 +19,7 @@ const META_BASE = __BATIMENTS__.meta;
  * autre mission (cit<N>_C_M) reprend le dessin de référence (citadelle_C_M, planche v5) posé sur son propre centre,
  * pour qu'un même niveau ait le même aspect et la même taille partout.
  */
-const REF_CIT = /^cit(\d+)_(\d)_(\d)$/;
+const REF_CIT = /^citg?(\d+)_(\d)_(\d)$/;
 const ALIAS = new Map<string, MetaImage>();
 type MetaImage = { x: number; y: number; w: number; h: number; lumieres: [number, number, string][] };
 function metaAlias(nom: string): MetaImage | undefined {
@@ -67,12 +67,22 @@ export function peintureCase(tuile: number, niveau: number): string | null {
 }
 
 /** Nom de l'image de la citadelle (Citadelle 1 à 3, Maisons 0 à 5 ; sans maisons, cour vide : chaque niveau de Maisons ajoute un anneau, C110). */
-export function peintureCitadelle(tuile: number, citadelle: number, maisons: number): string | null {
+export function peintureCitadelle(tuile: number, citadelle: number, maisons: number, centre?: [number, number]): string | null {
   const c = Math.min(5, Math.max(1, citadelle)), m = Math.min(5, Math.max(0, maisons));
   if (tuile === META.citadelle) return `citadelle_${c}_${m}`;
   // citadelle d'une autre mission (mission 2 : région 27), peinte par exporter.py (CITADELLES_EN_PLUS)
   const nom = `cit${tuile}_${c}_${m}`;
-  return nom in META.images ? nom : null;
+  if (nom in META.images) return nom;
+  // fil MODE LIBRE (Thomas, 2026-12-20 : « j'ai le pictogramme, mais pas de citadelle ») : partie tirée par une graine,
+  // citadelle sur une case sans export propre : le dessin de référence posé sur le centre de la case
+  const ref = META_BASE.images[`citadelle_${c}_${m}`];
+  if (!centre || !ref) return null;
+  const gen = `citg${tuile}_${c}_${m}`;
+  if (!ALIAS.has(gen)) {
+    const dx = centre[0] - (ref.x + ref.w / 2), dy = centre[1] - (ref.y + ref.h / 2);
+    ALIAS.set(gen, { x: ref.x + dx, y: ref.y + dy, w: ref.w, h: ref.h, lumieres: ref.lumieres.map(([x, y, k]) => [x + dx, y + dy, k] as [number, number, string]) });
+  }
+  return gen;
 }
 
 /** Dessine les groupes construits, en coordonnées de carte (sous le brouillard et la nuit). */

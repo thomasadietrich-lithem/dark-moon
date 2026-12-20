@@ -494,7 +494,8 @@ test("mode libre : 300 graines respectent la règle des anneaux", () => {
     assert.ok(EXIGENCES[p.age]);
     ages.add(p.age); terrains.add(p.terrain); departs.add(`${p.terrain}:${p.citadelle}`);
   }
-  assert.ok(ages.size >= 3, `âges tirés : ${[...ages]}`);
+  // citadelle sur friche ou pré seulement (2026-12-20) : les cartes peintes ne permettent plus que les âges I et II
+  assert.ok(ages.size >= 2, `âges tirés : ${[...ages]}`);
   assert.ok(terrains.size >= 3, `cartes tirées : ${[...terrains]}`);
   assert.ok(departs.size >= 15, `départs différents : ${departs.size}`);
 });
