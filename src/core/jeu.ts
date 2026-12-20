@@ -6,7 +6,7 @@
 import { etatMeteoNeuf, type EtatMeteo } from "./meteo";
 import { Bataille } from "./combat";
 import { Rng } from "./rng";
-import { CITADELLE_PAR_AGE, BATIMENT_RESSOURCE, ARRIVEES_PAR_MOIS, POPULATION_DEPART, LOGEMENT_BASE, LOGEMENT_PAR_MAISON, DEPART_CAMPAGNE, DEPART_LIBRE, TRIBUT_BATIMENT, TRIBUT_CASE, TROUVAILLE, IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
+import { CITADELLE_PAR_AGE, BATIMENT_RESSOURCE, ARRIVEES_PAR_MOIS, POPULATION_DEPART, LOGEMENT_BASE, LOGEMENT_PAR_MAISON, DEPART_CAMPAGNE, DEPART_LIBRE, TRIBUT_BATIMENT, TRIBUT_CASE, CAISSES, CASES_DE, IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
 
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
 export interface Mois { stock: number; prod: number; conso: number; manque: number }
@@ -92,25 +92,42 @@ export class Jeu {
   /** Trouvaille au retour d'une exploration (fiche rythme) : surtout de l'or, parfois du bois ou des habitants. */
   /** C324 : une caisse d'exploration a déjà été posée dans cette partie. */
   caisseExploVue = false;
+  /** C335 : dernier jour vu par avance (pose des caisses). */
+  jourCourant = 0;
+  /** C335 : ce que la carte sait d'une case (ressource, biome), donné par main. */
+  infoCase?: (tuile: number) => { ressource?: string; biome?: string };
+  /** C335 : réglage du scénario. false = aucune caisse ; ressources = seules ces ressources (sinon une bourse d'or). */
+  reglageCaisses?: boolean | { ressources?: string[] };
+  /**
+   * C335 (fiche rythme, validée par Thomas le 2026-12-20) : à la fin d'une exploration, 35 % de chances qu'une caisse se pose
+   * sur la case découverte (jamais sur un lac ni sur les landes maudites). Elle contient la ressource de la case si l'âge
+   * l'a débloquée, sinon (ou une fois sur quatre) une bourse d'or. Remplace les trouvailles instantanées.
+   * C324 gardée : la toute première exploration qui le permet pose toujours une caisse (Thomas : « dès le premier scénario »).
+   */
   trouvaille(tuile?: number): { stock: Stock; gain: number } {
+    const rien = { stock: "or" as Stock, gain: 0 };
+    if (tuile === undefined || this.reglageCaisses === false) return rien;
+    const info = this.infoCase?.(tuile) ?? {};
+    if (info.biome === "lac" || info.biome === "landes") return rien;
+    if (this.caisses.filter((c) => c.explo).length >= CAISSES.max) return rien;
     const rng = Rng.fromState(this.rngEtat);
-    let t: { stock: Stock; gain: number };
-    if (rng.chance(TROUVAILLE.chanceAutre)) t = rng.chance(0.5) ? { stock: "bois", gain: TROUVAILLE.bois } : { stock: "population", gain: TROUVAILLE.population };
-    else t = { stock: "or", gain: rng.int(TROUVAILLE.or[0], TROUVAILLE.or[1]) };
-    // C312 (Thomas, 2026-12-19 19 h 42 : « aléatoire ») : environ une exploration sur trois laisse la trouvaille dans une
-    // caisse posée sur la case explorée, à ramasser ; les habitants arrivent toujours d'eux-mêmes
-    // C324 (Thomas, 2026-12-19 21 h 22 : « dès le premier scénario ») : la première trouvaille d'exploration (hors habitants)
-    // est toujours une caisse, pour que le joueur la découvre tôt ; ensuite, une sur trois
-    const caisse = tuile !== undefined && t.stock !== "population" && (!this.caisseExploVue || rng.chance(1 / 3));
-    if (caisse) this.caisseExploVue = true;
-    this.rngEtat = rng.getState();
-    if (caisse) {
-      this.caisses.push({ stock: t.stock, gain: t.gain, x: NaN, y: NaN, tuile, explo: true });
-      return { stock: t.stock, gain: 0 };
+    const pose = !this.caisseExploVue || rng.chance(CAISSES.chance);
+    let t: { stock: Stock; gain: number } | null = null;
+    if (pose) {
+      const autorisees = typeof this.reglageCaisses === "object" ? this.reglageCaisses.ressources : undefined;
+      const stock = Object.keys(CASES_DE).find((k) => CASES_DE[k].cases.includes(info.ressource ?? "")) as Stock | undefined;
+      const age0 = stock ? CASES_DE[stock].age : 99;
+      const bourse = rng.chance(CAISSES.bourse);
+      if (stock && !bourse && this.age >= age0 && (!autorisees || autorisees.includes(stock)) && CAISSES.parRessource[stock]) {
+        const [lo, hi] = CAISSES.parRessource[stock];
+        t = { stock, gain: Math.round(rng.int(lo, hi) * (1 + CAISSES.bonusParAge * (this.age - age0))) };
+      } else t = { stock: "or", gain: rng.int(CAISSES.or[0], CAISSES.or[1]) };
     }
-    const avant = this.stocks[t.stock];
-    this.stocks[t.stock] = Math.min(this.capacite(t.stock), avant + t.gain);
-    return { stock: t.stock, gain: Math.round(this.stocks[t.stock] - avant) };
+    this.rngEtat = rng.getState();
+    if (!t) return rien;
+    this.caisseExploVue = true;
+    this.caisses.push({ stock: t.stock, gain: t.gain, x: NaN, y: NaN, tuile, explo: true, pose: this.jourCourant, clignote: false });
+    return rien;
   }
   /** Comptes de chaque mois (graphiques du menu économique), 36 mois au plus. */
   historique: Record<Stock, Mois>[] = [];
@@ -543,7 +560,7 @@ export class Jeu {
   garanties?: Record<string, { jour: number; perdues: number }>;
   expeditions: { stock: Stock; gain: number; debut: number; fin: number; /** C326 : case où la caisse sera trouvée, choisie au départ. */ tuile?: number; leurres?: number[] }[] = [];
   /** C219 (Thomas, 2026-12-19 11 h 20) : caisses rapportées par la prospection, posées sur la carte, à ramasser. */
-  caisses: { stock: Stock; gain: number; x: number; y: number; /** C312 : posée sur cette case (trouvaille d'exploration). */ tuile?: number; explo?: boolean }[] = [];
+  caisses: { stock: Stock; gain: number; x: number; y: number; /** C312 : posée sur cette case (trouvaille d'exploration). */ tuile?: number; explo?: boolean; /** C335 : jour de pose */ pose?: number; clignote?: boolean }[] = [];
   /** Retours d'expédition depuis la dernière lecture (pour l'affichage). */
   retours: { stock: Stock; gain: number }[] = [];
 
@@ -559,6 +576,10 @@ export class Jeu {
 
   /** Fait avancer la partie au jour donné ; rend les chantiers terminés. Chaque mois : production et impôt. */
   avance(jour: number): Chantier[] {
+    this.jourCourant = jour;
+    // C335 : une caisse d'exploration reste 3 mois, clignote le dernier, puis disparaît
+    this.caisses = this.caisses.filter((c) => !c.explo || c.pose === undefined || jour < c.pose + CAISSES.dureeJours);
+    for (const c of this.caisses) if (c.explo && c.pose !== undefined) c.clignote = jour >= c.pose + CAISSES.dureeJours - CAISSES.clignoteJours;
     // la prospection ne remplit plus le stock d'elle-même : elle laisse une caisse sur la carte (C219)
     for (const x of this.expeditions.filter((x) => jour >= x.fin)) this.caisses.push({ stock: x.stock, gain: x.gain, x: NaN, y: NaN, tuile: x.tuile });
     this.expeditions = this.expeditions.filter((x) => jour < x.fin);

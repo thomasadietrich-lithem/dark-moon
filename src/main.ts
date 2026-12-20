@@ -3244,6 +3244,9 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number): void {
   jeu.mission = m === "campagne" ? mis : 1;
   appliquerMission();
   jeu.commencer(m, Date.now() >>> 0, SC.depart);
+  // C335 : la carte dit au jeu ce que contient une case ; le scénario peut couper ou limiter les caisses (champ caisses)
+  jeu.infoCase = (t) => ({ ressource: map.fiches[t]?.ressource ?? undefined, biome: map.fiches[t]?.biome });
+  jeu.reglageCaisses = m === "campagne" ? (SC as { caisses?: boolean | { ressources?: string[] } }).caisses : undefined;
   astuces.viderNotions();
   finDePartie = false;
   victoireA = 0;

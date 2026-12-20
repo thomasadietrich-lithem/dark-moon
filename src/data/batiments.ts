@@ -58,6 +58,20 @@ export const TRIBUT_BATIMENT = 1;
  * de l'or le plus souvent, parfois du bois ou des habitants.
  */
 // trouvailles 5-12 → 4-10 or (Thomas, 2026-12-19, baisse légère)
+/**
+ * C335 (fiche rythme, validée par Thomas le 2026-12-20 9 h 31) : caisses de ressources trouvées en explorant.
+ * Elles remplacent les trouvailles d'exploration instantanées. Chiffres de la fiche, à régler.
+ */
+export const CAISSES = {
+  chance: 0.35, // à la fin d'une exploration
+  max: 3, // caisses d'exploration sur la carte en même temps
+  dureeJours: 90, // une caisse reste 3 mois
+  clignoteJours: 30, // et clignote pendant son dernier mois
+  bourse: 0.25, // une fois sur quatre, une bourse d'or quoi qu'il arrive
+  or: [5, 10] as [number, number],
+  parRessource: { nourriture: [8, 12], bois: [8, 12], argile: [5, 8], pierre: [3, 5], fer: [2, 3] } as Record<string, [number, number]>,
+  bonusParAge: 0.25, // par âge passé depuis le déblocage de la ressource
+};
 export const TROUVAILLE = { or: [4, 10] as [number, number], chanceAutre: 0.25, bois: 10, population: 3 }; // 3 habitants au lieu de 5 (2026-12-19)
 /**
  * Réserves de départ (Thomas, 2026-12-18) : fixes en campagne (« très simple » pour les premières missions), variables en

@@ -124,7 +124,7 @@ export class AnimatedMap {
   private dernierTrou = 0;
   gains: { picto: string; quantite: number; t0: number; x?: number; y?: number }[] = [];
   /** Caisses de prospection à ramasser (C219), en coordonnées de carte. */
-  caisses: { stock: string; x: number; y: number }[] = [];
+  caisses: { stock: string; x: number; y: number; clignote?: boolean }[] = [];
   /** Cases dont le bâtiment est peint sur la carte : leur picto n'est plus dessiné. */
   tuilesPeintes = new Set<number>();
   /** Bandes ennemies et mêlées : dessinées par le jeu (coordonnées de carte), avant les escouades. */
@@ -1983,6 +1983,10 @@ export class AnimatedMap {
     // dorée au sol et liseré clair autour de la silhouette, pour bien les voir sur la carte
     for (const C of this.caisses) {
       if (!Number.isFinite(C.x)) continue;
+      // C335 : une caisse clignote pendant son dernier mois avant de disparaître
+      const cl = C.clignote ? 0.35 + 0.65 * Math.abs(Math.sin(t * 4)) : 1;
+      g.save();
+      g.globalAlpha *= cl;
       const W = Math.max(30 * px, this.largeurCase() * 0.29);
       const T = W / 2.7;
       const b = Math.sin(t * 3 + C.x) * 1.5 * px;
@@ -2006,6 +2010,7 @@ export class AnimatedMap {
       picto(g, "caisses3", C.x, C.y + b, T, 1, "couleur");
       g.restore();
       picto(g, C.stock, C.x + W * 0.42, C.y + b - W * 0.4, T * 0.42, 1, "couleur");
+      g.restore();
     }
     this.gains = this.gains.filter((G) => t - G.t0 < 2.6);
     for (const G of this.gains) {

@@ -219,35 +219,52 @@ test("rythme : départ fixe en campagne, variable en partie libre, à graine", a
   assert.ok(vus.size > 10, "les départs varient d'une partie libre à l'autre");
 });
 
-test("rythme : tribut des terres et trouvailles d'exploration", async () => {
+test("rythme : tribut des terres et caisses d'exploration (C335)", async () => {
   const { Jeu } = await import("../src/core/jeu");
-  const { TRIBUT_CASE, TRIBUT_BATIMENT, TROUVAILLE } = await import("../src/data/batiments");
+  const { TRIBUT_CASE, TRIBUT_BATIMENT, CAISSES } = await import("../src/data/batiments");
   const j = new Jeu();
   const sans = j.production().or;
   j.casesPossedees = 6;
   j.casesBaties = 2;
   assert.equal(j.production().or - sans, 6 * TRIBUT_CASE + 2 * TRIBUT_BATIMENT);
-  let or = 0;
-  let autres = 0;
-  for (let i = 0; i < 200; i++) {
-    const t = j.trouvaille();
-    if (t.stock === "or") {
-      assert.ok(t.gain >= TROUVAILLE.or[0] && t.gain <= TROUVAILLE.or[1]);
-      or++;
-    } else autres++;
-  }
-  assert.ok(or > 120 && autres > 20, `surtout de l'or, parfois autre chose (${or} / ${autres})`);
-  // une exploration finie rapporte sa trouvaille
+  // une case de bois à l'âge I : caisse de bois ou bourse d'or ; jamais plus de 3 sur la carte ; rien d'instantané
+  let poses = 0, bois = 0, or = 0;
   const k = new Jeu();
-  const avant = k.stocks.or + k.stocks.bois + k.stocks.population;
-  k.lancer({ tuile: 3, type: "decouverte", debut: 0, duree: 15 }, {});
-  k.avance(15);
-  // C312 : ou bien la trouvaille arrive tout de suite, ou bien elle attend dans une caisse posée sur la case explorée
-  if (k.caisses.length) assert.equal(k.caisses[0].tuile, 3);
-  else {
-    assert.ok(k.stocks.or + k.stocks.bois + k.stocks.population > avant);
-    assert.equal(k.retours.length, 1);
+  k.commencer("libre", 12345);
+  k.infoCase = () => ({ ressource: "bois", biome: "foret" });
+  k.caisseExploVue = true;
+  for (let i = 0; i < 400; i++) {
+    k.caisses = [];
+    const t = k.trouvaille(5);
+    assert.equal(t.gain, 0);
+    if (k.caisses.length) {
+      poses++;
+      const c = k.caisses[0];
+      if (c.stock === "bois") { bois++; assert.ok(c.gain >= 8 && c.gain <= 12); }
+      else { assert.equal(c.stock, "or"); or++; assert.ok(c.gain >= CAISSES.or[0] && c.gain <= CAISSES.or[1]); }
+    }
   }
+  assert.ok(poses > 100 && poses < 180, `environ 35 % (${poses} / 400)`);
+  assert.ok(bois > or, `surtout la ressource de la case (${bois} / ${or})`);
+  // pierre pas encore débloquée à l'âge I : bourse d'or ; lac : rien ; maximum 3
+  const p = new Jeu();
+  p.infoCase = (t) => ({ ressource: "pierre", biome: t === 9 ? "lac" : "montagne" });
+  p.trouvaille(9);
+  assert.equal(p.caisses.length, 0);
+  for (let i = 0; i < 60; i++) p.trouvaille(2);
+  assert.equal(p.caisses.length, 3);
+  assert.ok(p.caisses.every((c) => c.stock === "or"));
+  // une caisse disparaît après 3 mois et clignote le dernier
+  p.avance(p.caisses[0].pose! + 70);
+  assert.ok(p.caisses[0].clignote);
+  p.avance(200);
+  assert.equal(p.caisses.length, 0);
+  // réglage de mission : aucune caisse
+  const q = new Jeu();
+  q.reglageCaisses = false;
+  q.infoCase = () => ({ ressource: "bois" });
+  for (let i = 0; i < 20; i++) q.trouvaille(1);
+  assert.equal(q.caisses.length, 0);
 });
 
 test("rythme : chaque passage d'âge est payable avec les réserves pleines, et demande des cases", async () => {
