@@ -555,7 +555,9 @@ function prixDecouverte(id: number): typeof PRIX_DECOUVERTE {
  */
 function prixPrise(id: number): typeof PRIX_PRISE {
   const base = Math.round((PRIX_PRISE.or ?? 0) * coefDistance(id));
-  return { ...PRIX_PRISE, or: Math.max(Math.min(3, base), base - Math.floor((jeu.presence?.[id] ?? 0) / 3)) };
+  const or = Math.max(Math.min(3, base), base - Math.floor((jeu.presence?.[id] ?? 0) / 3));
+  // C346 (Thomas, 2026-12-20 10 h 09) : reprendre une case perdue coûte 50 % de plus
+  return { ...PRIX_PRISE, or: jeu.perdues?.includes(id) ? Math.round(or * 1.5) : or };
 }
 
 /** Revendiquer une case voisine du territoire. */
@@ -568,7 +570,7 @@ function ennemiSur(id: number): boolean {
 function choixRevendiquer(id: number): Choix {
   const prix = prixPrise(id);
   return {
-    picto: "drapeau", nom: tr("Revendiquer"), detail: "", sansDuree: true, duree: DUREE_PRISE, prix,
+    picto: "drapeau", nom: tr("Revendiquer"), detail: "", sansDuree: true, duree: DUREE_PRISE, prix, prixOrange: !!jeu.perdues?.includes(id),
     // jamais sur une case où l'ennemi est actif (Thomas, 2026-12-17 18 h 48)
     bloque: ennemiSur(id) ? tr("Ennemis sur la case") : undefined,
     valider: () => {

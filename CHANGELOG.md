@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.254 — 20 décembre 2026
+- Reprendre une case perdue coûte 50 % d'or en plus, prix affiché en orange (C346).
+- Nourriture ou bois à 0 : le chiffre passe en rouge (C347).
+- Carrière I = 20 or, 5 bois, 8 briques ; Mine I = 25 or, 5 bois, 6 pierre (C348).
+
 ## 0.0.253 — 20 décembre 2026
 - Recherche Moulin I : 15 or (au lieu de 25) (C345).
 
