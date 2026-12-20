@@ -36,6 +36,10 @@ Parameters:
     Default: 10
     MinValue: 1
     Description: Budget mensuel de tout le compte LTH (dollars, avant credits).
+  RegionJeux:
+    Type: String
+    Default: eu-west-3
+    Description: Region des piles des jeux (Paris), quelle que soit la region ou ce socle est installe.
   DepotCaveRoller:
     Type: String
     Default: thomasadietrich-lithem/Leutenheim
@@ -44,6 +48,16 @@ Parameters:
     Type: String
     Default: thomasadietrich-lithem/dark-moon
     Description: Depot GitHub de Moon Crown, qui porte aussi le tableau de bord commun.
+  # Depuis juillet 2026, GitHub nomme les depots recents par leurs numeros fixes dans le jeton
+  # (proprietaire@numero/depot@numero) : un depot renomme ou repris par quelqu'un d'autre ne passe plus.
+  DepotCaveRollerIds:
+    Type: String
+    Default: thomasadietrich-lithem@246043816/Leutenheim@1453006388
+    Description: Meme depot que DepotCaveRoller, au format a numeros fixes de GitHub.
+  DepotMoonCrownIds:
+    Type: String
+    Default: thomasadietrich-lithem@246043816/dark-moon@1498362249
+    Description: Meme depot que DepotMoonCrown, au format a numeros fixes de GitHub.
 
 Conditions:
   CreerFournisseur: !Equals [!Ref CreerFournisseurGitHub, "oui"]
@@ -134,7 +148,9 @@ Resources:
             Condition:
               StringEquals:
                 "token.actions.githubusercontent.com:aud": sts.amazonaws.com
-                "token.actions.githubusercontent.com:sub": !Sub "repo:${DepotCaveRoller}:ref:refs/heads/main"
+                "token.actions.githubusercontent.com:sub":
+                  - !Sub "repo:${DepotCaveRoller}:ref:refs/heads/main"
+                  - !Sub "repo:${DepotCaveRollerIds}:ref:refs/heads/main"
       ManagedPolicyArns: [!Ref LectureCommune]
       Policies:
         - PolicyName: statistiques-cave-roller
@@ -145,12 +161,12 @@ Resources:
                 Effect: Allow
                 Action: "cloudformation:*"
                 Resource:
-                  - !Sub "arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/caveroller-stats/*"
-                  - !Sub "arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:changeSet/*"
+                  - !Sub "arn:aws:cloudformation:${RegionJeux}:${AWS::AccountId}:stack/caveroller-stats/*"
+                  - !Sub "arn:aws:cloudformation:${RegionJeux}:${AWS::AccountId}:changeSet/*"
               - Sid: Fonctions
                 Effect: Allow
                 Action: "lambda:*"
-                Resource: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:caveroller-*"
+                Resource: !Sub "arn:aws:lambda:${RegionJeux}:${AWS::AccountId}:function:caveroller-*"
               - Sid: Stockage
                 Effect: Allow
                 Action: "s3:*"
@@ -158,30 +174,30 @@ Resources:
               - Sid: Journaux
                 Effect: Allow
                 Action: "logs:*"
-                Resource: !Sub "arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/caveroller-*"
+                Resource: !Sub "arn:aws:logs:${RegionJeux}:${AWS::AccountId}:log-group:/aws/lambda/caveroller-*"
               - Sid: Alertes
                 Effect: Allow
                 Action: "sns:*"
-                Resource: !Sub "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:caveroller-*"
+                Resource: !Sub "arn:aws:sns:${RegionJeux}:${AWS::AccountId}:caveroller-*"
               - Sid: Alarmes
                 Effect: Allow
                 Action: [cloudwatch:PutMetricAlarm, cloudwatch:DeleteAlarms, cloudwatch:TagResource, cloudwatch:UntagResource, cloudwatch:ListTagsForResource]
-                Resource: !Sub "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:caveroller-*"
+                Resource: !Sub "arn:aws:cloudwatch:${RegionJeux}:${AWS::AccountId}:alarm:caveroller-*"
               - Sid: Horloge
                 Effect: Allow
                 Action: "events:*"
-                Resource: !Sub "arn:aws:events:${AWS::Region}:${AWS::AccountId}:rule/caveroller-*"
+                Resource: !Sub "arn:aws:events:${RegionJeux}:${AWS::AccountId}:rule/caveroller-*"
               - Sid: Catalogue
                 Effect: Allow
                 Action: "glue:*"
                 Resource:
-                  - !Sub "arn:aws:glue:${AWS::Region}:${AWS::AccountId}:catalog"
-                  - !Sub "arn:aws:glue:${AWS::Region}:${AWS::AccountId}:database/caveroller*"
-                  - !Sub "arn:aws:glue:${AWS::Region}:${AWS::AccountId}:table/caveroller*/*"
+                  - !Sub "arn:aws:glue:${RegionJeux}:${AWS::AccountId}:catalog"
+                  - !Sub "arn:aws:glue:${RegionJeux}:${AWS::AccountId}:database/caveroller*"
+                  - !Sub "arn:aws:glue:${RegionJeux}:${AWS::AccountId}:table/caveroller*/*"
               - Sid: Requetes
                 Effect: Allow
                 Action: "athena:*"
-                Resource: !Sub "arn:aws:athena:${AWS::Region}:${AWS::AccountId}:workgroup/caveroller*"
+                Resource: !Sub "arn:aws:athena:${RegionJeux}:${AWS::AccountId}:workgroup/caveroller*"
               - Sid: Budget
                 Effect: Allow
                 Action: "budgets:*"
@@ -241,7 +257,9 @@ Resources:
             Condition:
               StringEquals:
                 "token.actions.githubusercontent.com:aud": sts.amazonaws.com
-                "token.actions.githubusercontent.com:sub": !Sub "repo:${DepotMoonCrown}:ref:refs/heads/main"
+                "token.actions.githubusercontent.com:sub":
+                  - !Sub "repo:${DepotMoonCrown}:ref:refs/heads/main"
+                  - !Sub "repo:${DepotMoonCrownIds}:ref:refs/heads/main"
       ManagedPolicyArns: [!Ref LectureCommune]
       Policies:
         - PolicyName: statistiques-moon-crown
@@ -252,12 +270,12 @@ Resources:
                 Effect: Allow
                 Action: "cloudformation:*"
                 Resource:
-                  - !Sub "arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/mooncrown-stats/*"
-                  - !Sub "arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:changeSet/*"
+                  - !Sub "arn:aws:cloudformation:${RegionJeux}:${AWS::AccountId}:stack/mooncrown-stats/*"
+                  - !Sub "arn:aws:cloudformation:${RegionJeux}:${AWS::AccountId}:changeSet/*"
               - Sid: Fonctions
                 Effect: Allow
                 Action: "lambda:*"
-                Resource: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:mooncrown-*"
+                Resource: !Sub "arn:aws:lambda:${RegionJeux}:${AWS::AccountId}:function:mooncrown-*"
               - Sid: Stockage
                 Effect: Allow
                 Action: "s3:*"
@@ -265,19 +283,19 @@ Resources:
               - Sid: Journaux
                 Effect: Allow
                 Action: "logs:*"
-                Resource: !Sub "arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/mooncrown-*"
+                Resource: !Sub "arn:aws:logs:${RegionJeux}:${AWS::AccountId}:log-group:/aws/lambda/mooncrown-*"
               - Sid: Alertes
                 Effect: Allow
                 Action: "sns:*"
-                Resource: !Sub "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:mooncrown-*"
+                Resource: !Sub "arn:aws:sns:${RegionJeux}:${AWS::AccountId}:mooncrown-*"
               - Sid: Alarmes
                 Effect: Allow
                 Action: [cloudwatch:PutMetricAlarm, cloudwatch:DeleteAlarms, cloudwatch:TagResource, cloudwatch:UntagResource, cloudwatch:ListTagsForResource]
-                Resource: !Sub "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:mooncrown-*"
+                Resource: !Sub "arn:aws:cloudwatch:${RegionJeux}:${AWS::AccountId}:alarm:mooncrown-*"
               - Sid: Horloge
                 Effect: Allow
                 Action: "events:*"
-                Resource: !Sub "arn:aws:events:${AWS::Region}:${AWS::AccountId}:rule/mooncrown-*"
+                Resource: !Sub "arn:aws:events:${RegionJeux}:${AWS::AccountId}:rule/mooncrown-*"
               # Pour retirer l'ancien budget mooncrown-budget-mensuel si une premiere pile l'avait cree.
               - Sid: Budget
                 Effect: Allow
@@ -326,14 +344,14 @@ Resources:
               - Sid: Reglages
                 Effect: Allow
                 Action: ssm:GetParameter
-                Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/lth/*"
+                Resource: !Sub "arn:aws:ssm:${RegionJeux}:${AWS::AccountId}:parameter/lth/*"
               - Sid: ReglagesChiffres
                 Effect: Allow
                 Action: kms:Decrypt
                 Resource: "*"
                 Condition:
                   StringEquals:
-                    "kms:ViaService": !Sub "ssm.${AWS::Region}.amazonaws.com"
+                    "kms:ViaService": !Sub "ssm.${RegionJeux}.amazonaws.com"
 
   # ---------- Tableau de bord commun (pile lth-pilotage), mis a jour depuis la branche main de Moon Crown ----------
   RolePilotage:
@@ -352,7 +370,9 @@ Resources:
             Condition:
               StringEquals:
                 "token.actions.githubusercontent.com:aud": sts.amazonaws.com
-                "token.actions.githubusercontent.com:sub": !Sub "repo:${DepotMoonCrown}:ref:refs/heads/main"
+                "token.actions.githubusercontent.com:sub":
+                  - !Sub "repo:${DepotMoonCrown}:ref:refs/heads/main"
+                  - !Sub "repo:${DepotMoonCrownIds}:ref:refs/heads/main"
       ManagedPolicyArns: [!Ref LectureCommune]
       Policies:
         - PolicyName: tableau-de-bord-commun
@@ -363,8 +383,8 @@ Resources:
                 Effect: Allow
                 Action: "cloudformation:*"
                 Resource:
-                  - !Sub "arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/lth-pilotage/*"
-                  - !Sub "arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:changeSet/*"
+                  - !Sub "arn:aws:cloudformation:${RegionJeux}:${AWS::AccountId}:stack/lth-pilotage/*"
+                  - !Sub "arn:aws:cloudformation:${RegionJeux}:${AWS::AccountId}:changeSet/*"
               - Sid: Stockage
                 Effect: Allow
                 Action: "s3:*"
@@ -373,8 +393,8 @@ Resources:
                 Effect: Allow
                 Action: lambda:GetFunctionUrlConfig
                 Resource:
-                  - !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:caveroller-*"
-                  - !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:mooncrown-*"
+                  - !Sub "arn:aws:lambda:${RegionJeux}:${AWS::AccountId}:function:caveroller-*"
+                  - !Sub "arn:aws:lambda:${RegionJeux}:${AWS::AccountId}:function:mooncrown-*"
               - Sid: PageEnLigne
                 Effect: Allow
                 Action: "cloudfront:*"
@@ -400,14 +420,14 @@ Resources:
               - Sid: Reglages
                 Effect: Allow
                 Action: ssm:GetParameter
-                Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/lth/*"
+                Resource: !Sub "arn:aws:ssm:${RegionJeux}:${AWS::AccountId}:parameter/lth/*"
               - Sid: ReglagesChiffres
                 Effect: Allow
                 Action: kms:Decrypt
                 Resource: "*"
                 Condition:
                   StringEquals:
-                    "kms:ViaService": !Sub "ssm.${AWS::Region}.amazonaws.com"
+                    "kms:ViaService": !Sub "ssm.${RegionJeux}.amazonaws.com"
 
   # ---------- Argent : un budget pour tout le compte, AVANT credits (lecons NeuroVision) ----------
   BudgetCompte:
