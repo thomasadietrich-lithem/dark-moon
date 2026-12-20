@@ -1259,4 +1259,8 @@ export const EN: Record<string, string> = {
   "L'hiver approche": "Winter is coming",
   "Le bois ne tiendra pas jusqu'à la fin de février : coupez-en davantage.": "Your wood will not last until the end of February: cut more.",
   "La nourriture ne tiendra pas jusqu'à la fin de février : produisez-en davantage.": "Your food will not last until the end of February: produce more.",
+  "Terres fertiles": "Fertile land",
+  "Forêt": "Forest",
+  "Montagne": "Mountain",
+  "Filon de fer": "Iron vein",
 };

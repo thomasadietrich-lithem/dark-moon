@@ -790,12 +790,14 @@ function choixPour(id: number): Choix[] {
     const verrouM1 = (picto: string, nom: string): Choix => ({ picto, nom: tr(nom), detail: tr("Se débloque à la mission 2."), duree: 0, sansDuree: true, prix: {}, verrou: tr("Mission 2"), bloque: tr("Se débloque à la mission 2."), valider: () => {} });
     if (m1) ch.push(verrouM1("loupe", "Prospecter"));
     else ch.push({ picto: "loupe", nom: tr("Prospecter"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: cherche });
+    // C405 (Thomas, 2026-12-20 19 h 19) : l'éclaireur cherche un type de terrain, pas une ressource
+    const NOM_ECLAIREUR: Record<string, string> = { nourriture: "Terres fertiles", bois: "Forêt", argile: "Argilière", pierre: "Montagne", fer: "Filon de fer" };
     // C137 (Thomas, 2026-12-18 14 h 47) : l'éclaireur va repérer la case la plus proche qui porte une ressource, et la
     // montre ; il refuse si la plus proche est déjà visible
     const reperer = Object.keys(CASES_DE)
       .filter((k) => CASES_DE[k].age <= jeu.age)
       .map((k): Choix => ({
-        picto: k, nom: tr(NOM_STOCK[k as Stock]), detail: tr("Montre la case la plus proche"), duree: 0, sansDuree: true, prix: PRIX_ECLAIREUR, action: tr("Envoyer"),
+        picto: k, nom: tr(NOM_ECLAIREUR[k] ?? NOM_STOCK[k as Stock]), detail: tr("Montre la case la plus proche"), duree: 0, sansDuree: true, prix: PRIX_ECLAIREUR, action: tr("Envoyer"),
         valider: () => envoyerEclaireur(k),
       }));
     // Thomas (18 h 22) : l'Éclaireur reste disponible en mission 1, seul le Prospecteur est grisé

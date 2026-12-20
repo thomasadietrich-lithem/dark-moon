@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.279 — 20 décembre 2026
+- L'Éclaireur cherche un type de terrain : Terres fertiles, Forêt, Argilière, Montagne, Filon de fer (C405).
+
 ## 0.0.278 (2026-12-20)
 - Carte de la mission 4 (Avalune IV) : la lande maudite du sud (42) devient une friche ; il ne reste que la lande 19, à l'ouest de la tour, d'où sortent les squelettes (demande de Thomas).
 
