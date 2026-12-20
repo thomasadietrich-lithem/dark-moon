@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.281 (2026-12-20)
+- Carte de la mission 4 (Avalune IV) : la 46 devient une argilière, la 38 une friche et la 18 un champ de blé (demande de Thomas).
+
 ## 0.0.280 — 20 décembre 2026
 - Écran de fin : les étoiles d'avis sont sur l'écran lui-même, un toucher suffit ; la plume ouvre la page du commentaire, qui rappelle les étoiles données (C406).
 
