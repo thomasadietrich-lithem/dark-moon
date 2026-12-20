@@ -63,7 +63,7 @@ if (process.argv.includes("--tests")) {
       // atelier retiré de la démo (Thomas, 2026-12-18, C148) : seulement avec --atelier
       __ATELIER__: process.argv.includes("--atelier") && !process.argv.includes("--public") ? "true" : "false",
       // lune couronnée du menu principal (icône D1, fil REFONTE DES MENUS, 2026-12-18)
-      __PIERRE_VEINES__: JSON.stringify(uri("art/export/habillage/pierre_veines.webp", "image/webp")),
+      __PIERRE_VEINES__: JSON.stringify(`data:image/webp;base64,${readFileSync("art/export/habillage/pierre_veines.webp").toString("base64")}`),
       __LUNE_COURONNE__: JSON.stringify(uri("art/export/menu/lune_couronne.webp", "image/webp")),
       __VERSION__: JSON.stringify(JSON.parse(readFileSync("package.json", "utf8")).version),
       // Calques de la carte (art/carte_v15.py) : un sol par saison, eau, glace, régions, nuages, fiches des régions.
@@ -161,4 +161,25 @@ if (process.argv.includes("--tests")) {
   // version publiée, lue par l'appli installée pour savoir qu'elle doit se recharger
   if (process.argv.includes("--public")) writeFileSync("demo/version.json", JSON.stringify({ version: versionPublique }) + "\n");
   console.log(`demo/index.html : ${(html.length / 1024).toFixed(1)} Ko, ${images.size} images dans demo/img/`);
+  // C426 bis (audit G1) : démo Claude en quelques fichiers. Les images sont regroupées en paquets d'environ 9 Mo
+  // (paquets/pN.js), chargés avant le jeu ; une image dont l'adresse commence par img/ est servie depuis le paquet.
+  if (process.env.DM_PAQUETS) {
+    rmSync("demo-claude", { recursive: true, force: true });
+    mkdirSync("demo-claude/paquets", { recursive: true });
+    const paquets = [];
+    let cur = {}, taille = 0;
+    for (const [f, nom] of images) {
+      const mime = f.endsWith(".png") ? "image/png" : f.endsWith(".jpg") ? "image/jpeg" : "image/webp";
+      const d = `data:${mime};base64,${readFileSync(f).toString("base64")}`;
+      if (taille + d.length > 9e6 && taille > 0) { paquets.push(cur); cur = {}; taille = 0; }
+      cur[nom] = d; taille += d.length;
+    }
+    if (taille) paquets.push(cur);
+    paquets.forEach((p, i) => writeFileSync(`demo-claude/paquets/p${i + 1}.js`, `Object.assign(window.__DMIMG,${JSON.stringify(p)});\n`));
+    const tete = `<script>window.__DMIMG={};(function(){const P=HTMLImageElement.prototype,d=Object.getOwnPropertyDescriptor(P,"src");Object.defineProperty(P,"src",{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,(typeof v==="string"&&window.__DMIMG[v])||v)}});})();</script>\n` +
+      paquets.map((_, i) => `<script src="paquets/p${i + 1}.js"></script>`).join("\n") + "\n";
+    const i0 = html.indexOf("<script");
+    writeFileSync("demo-claude/index.html", html.slice(0, i0) + tete + html.slice(i0));
+    console.log(`demo-claude/ : ${paquets.length} paquets d'images`);
+  }
 }

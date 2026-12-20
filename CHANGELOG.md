@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.297
+- Démo Claude en quelques fichiers : images regroupées en 4 paquets d'environ 9 Mo (DM_PAQUETS=1, dossier demo-claude/), chargés avant le jeu (audit G1). La texture de pierre reste dans la page (utilisée en CSS).
+
 ## 0.0.296 (2026-12-20)
 - Audit G1 : les images sortent de la page (demo/img/, noms à empreinte). La page passe de 31,6 Mo à 2 Mo ; l'appli garde les images en cache pour jouer hors ligne.
 - Scénarios : s01 rév. 53 (objectif « Fouiller le relais de chasse »), s02 rév. 59, s03 rév. 29 (bergers, fil d'Aymeric, astuce impatience retirée), s04 rév. 31, s05 rév. 22 (3 fiches de lune de sang par rang).
