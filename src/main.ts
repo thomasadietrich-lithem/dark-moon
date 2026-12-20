@@ -913,6 +913,8 @@ function jeuTap(mx: number, my: number): void {
   if (escouadeChoisie !== null) {
     const e = jeu.escouades.find((x) => x.id === escouadeChoisie);
     escouadeChoisie = null;
+    // C365 : les escouades ne vont pas sur une contrée fermée
+    if (e && id !== null && map.fermees.has(id)) { toast(tr("Cette contrée reste fermée pendant cette mission.")); son.jouer("action_impossible"); return map.select(null); }
     if (e && id !== null && !map.hidden.has(id)) {
       const b = map.fiches[id];
       const p = e.vers !== undefined ? positions().get(e.id) : undefined;
@@ -1750,7 +1752,8 @@ let moisApparition = -1;
 const fantomes = new Map<string, number>();
 const graphe = {
   // les ennemis ne traversent pas les lacs (Thomas, 2026-12-17 20 h 23 : seuls nos soldats ont des barques)
-  voisins: (id: number) => map.voisins(id).filter((j) => !map.caseDEau(j) && !map.caseDEau(id)),
+  // C365 : ni sur les contrées fermées de la mission
+  voisins: (id: number) => map.voisins(id).filter((j) => !map.caseDEau(j) && !map.caseDEau(id) && !map.fermees.has(j)),
   possede: (id: number) => map.statuts.get(id) === "possede",
   distance: (a: number, b: number) => Math.hypot(map.fiches[a].x - map.fiches[b].x, map.fiches[a].y - map.fiches[b].y),
   get citadelle() {
@@ -1775,8 +1778,9 @@ function caseApparition(): number | null {
     for (const v of map.voisins(a)) if (!dist.has(v)) { dist.set(v, dist.get(a)! + 1); file.push(v); }
   }
   const occupees = new Set(jeu.bataille.bandes.map((b) => b.tuile));
-  let choix = [...dist].filter(([id, d]) => d >= 2 && d <= 3 && !occupees.has(id)).map(([id]) => id);
-  if (!choix.length) choix = [...dist].filter(([id, d]) => d >= 1 && !occupees.has(id)).map(([id]) => id);
+  // C365 (Thomas, 2026-12-20 10 h 47) : un ennemi ne naît jamais sur une contrée fermée
+  let choix = [...dist].filter(([id, d]) => d >= 2 && d <= 3 && !occupees.has(id) && !map.fermees.has(id)).map(([id]) => id);
+  if (!choix.length) choix = [...dist].filter(([id, d]) => d >= 1 && !occupees.has(id) && !map.fermees.has(id)).map(([id]) => id);
   if (!choix.length) return null;
   const caches = choix.filter((id) => map.hidden.has(id));
   const liste = caches.length ? caches : choix;
@@ -1786,7 +1790,7 @@ function caseApparition(): number | null {
 /** C362 : la lande maudite la plus proche de la citadelle (null s'il n'y en a pas). */
 function landeProche(): number | null {
   const cit = map.fiches[map.citadelle];
-  const l = map.fiches.filter((f) => f.biome === "landes" && f.id !== map.citadelle).sort((p, q) => Math.hypot(p.x - cit.x, p.y - cit.y) - Math.hypot(q.x - cit.x, q.y - cit.y));
+  const l = map.fiches.filter((f) => f.biome === "landes" && f.id !== map.citadelle && !map.fermees.has(f.id)).sort((p, q) => Math.hypot(p.x - cit.x, p.y - cit.y) - Math.hypot(q.x - cit.x, q.y - cit.y));
   return l[0]?.id ?? null;
 }
 
@@ -1895,7 +1899,8 @@ function combats(): void {
     jeu.premiereAttaque = true;
     // s03 rév. 26 / s04 rév. 29 / s05 rév. 13 (C362, Thomas, 2026-12-20 10 h 41) : origine_biome « lande » = la lande
     // maudite la plus proche de la citadelle ; sinon la case du scénario
-    const depart = (a as { origine_biome?: string }).origine_biome === "lande" ? landeProche() ?? a.tuile : a.tuile;
+    let depart = (a as { origine_biome?: string }).origine_biome === "lande" ? landeProche() ?? a.tuile : a.tuile;
+    if (map.fermees.has(depart)) depart = landeProche() ?? caseApparition() ?? depart;
     const b = B.ajouterBande(a.famille as Famille, a.cranes, depart, horloge.jour);
     (jeu.bandesEcrites ??= {})[a.id] = b.id;
     if (a.but) {
@@ -1926,7 +1931,7 @@ function combats(): void {
     if ((jeu.perdues ?? []).length + (jeu.reprises ?? []).length > g.perdues) continue;
     if (horloge.jour < g.jour + 20 || B.bandes.some((b) => b.id === jeu.bandesEcrites?.[a.id])) continue;
     g.jour = horloge.jour;
-    const b = B.ajouterBande(a.famille as Famille, a.cranes, a.tuile, horloge.jour);
+    const b = B.ajouterBande(a.famille as Famille, a.cranes, map.fermees.has(a.tuile) ? landeProche() ?? caseApparition() ?? a.tuile : a.tuile, horloge.jour);
     (jeu.bandesEcrites ??= {})[a.id] = b.id;
     b.butFixe = true;
     b.corrompt = false;
@@ -1960,6 +1965,9 @@ function combats(): void {
   const morts = B.avance(horloge.jour, jeu.escouades, jeu.rangMilitaire, graphe);
   if (morts.length) {
     jeu.escouades = jeu.escouades.filter((e) => !morts.includes(e.id));
+    // C364 (Thomas, 2026-12-20 10 h 48) : une escouade tombée fait monter la Peur, et une notification le dit
+    jeu.effrayer(5 * morts.length, "Escouade perdue");
+    journal.ajouter("alerte", tr("Escouade perdue"), (morts.length > 1 ? tr("{n} escouades sont tombées. La Peur monte.") : tr("Une escouade est tombée. La Peur monte.")).replace("{n}", String(morts.length)));
     if (escouadeChoisie !== null && morts.includes(escouadeChoisie)) escouadeChoisie = null;
   }
   // cases à vous attaquées (Thomas, 2026-12-17) : une bande s'y tient → production en pause, frontière qui clignote ;

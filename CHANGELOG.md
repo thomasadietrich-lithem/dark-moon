@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.261 — 20 décembre 2026
+- Une escouade tombée fait monter la Peur, avec une notification (C364).
+- Contrées fermées : aucun ennemi n'y naît ni n'y marche, et les escouades n'y vont pas (C365).
+
 ## 0.0.260 — 20 décembre 2026
 - Population : une notification à chaque arrivée, une seule arrivée par mois en hiver, et une notification « Maisons pleines » quand il n'y a plus de place (C363).
 

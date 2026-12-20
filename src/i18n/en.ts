@@ -1207,4 +1207,7 @@ export const EN: Record<string, string> = {
   "Une famille emménage dans vos Maisons.": "A family moves into your Houses.",
   "Maisons pleines": "Houses full",
   "Plus de place pour de nouveaux venus : bâtissez des Maisons à la citadelle.": "No room for newcomers: build Houses at the citadel.",
+  "Escouade perdue": "Squad lost",
+  "{n} escouades sont tombées. La Peur monte.": "{n} squads have fallen. Fear rises.",
+  "Une escouade est tombée. La Peur monte.": "A squad has fallen. Fear rises.",
 };
