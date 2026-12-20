@@ -306,6 +306,9 @@ test("rythme : départ de mission fixe, logement, chauffage, coûts en nature", 
   j.stocks.population = 10;
   assert.equal(j.production().population, 0);
   j.base.maisons = 2;
+  // C363 : en hiver (janvier, mois 0), une seule arrivée ; au printemps, deux
+  assert.equal(j.production().population, 1);
+  j.moisEnCours = 5;
   assert.equal(j.production().population, 2);
   j.stocks.population = 19;
   assert.equal(j.production().population, 1);
