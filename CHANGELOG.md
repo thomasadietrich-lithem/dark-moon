@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.296 (2026-12-20)
+- Audit G1 : les images sortent de la page (demo/img/, noms à empreinte). La page passe de 31,6 Mo à 2 Mo ; l'appli garde les images en cache pour jouer hors ligne.
+- Scénarios : s01 rév. 53 (objectif « Fouiller le relais de chasse »), s02 rév. 59, s03 rév. 29 (bergers, fil d'Aymeric, astuce impatience retirée), s04 rév. 31, s05 rév. 22 (3 fiches de lune de sang par rang).
+
 ## 0.0.295 (2026-12-20)
 - Audit : plus de nouvelle partie silencieuse quand le jour recule (G2) ; les fiches de lune de sang se prennent par leur rang (G3).
 - Sauvegardes en version 2 : une v1 est reprise, une version inconnue est effacée avec un message (M6).

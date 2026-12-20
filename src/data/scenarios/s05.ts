@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 21,
+ "revision": 22,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -115,7 +115,7 @@ export const S05: Scenario = {
     "seuil": 30,
     "note": "NOUVELLE : validé quand la Peur passe sous le seuil (comme factions_sous)."
    },
-   "note": "Thomas, 2026-12-20 16 h 07 : « faire A et B : explorer ou allumer des braseros pour réduire la peur, en plus des événements ». Leviers : 5 cases explorées ou annexées = Peur -4 (C360, déjà codé) ; chaque brasero allumé = Peur -3 (NOUVEAU) ; choix d'événements (procession, guet).",
+   "note": "Thomas, 2026-12-20 16 h 07 : « faire A et B : explorer ou allumer des braseros pour réduire la peur, en plus des événements ». Leviers : 10 cases explorées ou annexées = Peur -3 (C360, déjà codé) ; chaque brasero allumé = Peur -3 (NOUVEAU) ; choix d'événements (procession, guet).",
    "action_attendue": [
     "exploration",
     "construction",
@@ -206,8 +206,9 @@ export const S05: Scenario = {
   },
   {
    "id": "procession",
-   "objectif": "peur30",
-   "moment": "debut"
+   "objectif": "pierre30",
+   "moment": "debut",
+   "note": "Audit 2026-12-20, feu vert de Thomas 22 h 40. Procession au début de « Réunir 10 pierres », pour espacer."
   },
   {
    "id": "guet",
@@ -681,6 +682,46 @@ export const S05: Scenario = {
  "lunes_sang": [
   {
    "rang": 1,
+   "id": "rouge_cote",
+   "t": "La lune rouge sur la côte",
+   "th": "morts",
+   "ty": "L",
+   "tx": "La lune se lève rouge sur la mer. Au matin, des pas nus remontent de la grève vers la lande, et les barques sont retournées.",
+   "o": [
+    [
+     "Garder les feux allumés toute la nuit",
+     {
+      "bois": 6
+     },
+     {
+      "p": -2
+     }
+    ],
+    [
+     "Envoyer la garnison sur la grève",
+     {
+      "or": 6
+     },
+     {
+      "m": 2,
+      "p": -1
+     }
+    ],
+    [
+     "Fermer les portes et prier",
+     {},
+     {
+      "c": 2,
+      "p": 2
+     }
+    ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_lune_420.png",
+   "usure": 1,
+   "note": "Audit 2026-12-20, feu vert de Thomas 22 h 40. Fiche de la 1re lune de sang (rang 1), ajoutée parce que la mission a maintenant 3 lunes."
+  },
+  {
+   "rang": 2,
    "id": "goule",
    "t": "La goule du cimetière",
    "th": "morts",
@@ -721,7 +762,7 @@ export const S05: Scenario = {
    "usure": 2
   },
   {
-   "rang": 2,
+   "rang": 3,
    "id": "nuit",
    "t": "La Lune Noire",
    "th": "lune",
@@ -902,7 +943,7 @@ export const S05: Scenario = {
    "astuces": [
     {
      "titre": "Ce qui calme la Peur",
-     "texte": "La Peur baisse de 3 à chaque brasero allumé, et de 4 toutes les 5 cases explorées ou annexées. Certains choix d'événements la font aussi baisser. La faim, le froid, les cases perdues et la nuit sans feu la font monter."
+     "texte": "La Peur baisse de 3 à chaque brasero allumé, et de 3 toutes les 10 cases explorées ou annexées. Certains choix d'événements la font aussi baisser. La faim, le froid, les cases perdues et la nuit sans feu la font monter."
     }
    ]
   },
@@ -962,6 +1003,24 @@ export const S05: Scenario = {
     "illustration": "amb_lunesang",
     "note": "À valider sur image avant de la coder (même modèle que l'influence et la lune de sang)."
    }
+  },
+  {
+   "el": "armes3",
+   "depart": "cache",
+   "allume": {
+    "objectif": "mine",
+    "moment": "fin"
+   },
+   "cibles": [
+    "arbre_militaire"
+   ],
+   "astuces": [
+    {
+     "titre": "Le fer arme vos escouades",
+     "texte": "Avec la Mine, le fer arrive. Lancez la recherche Armes III dans l'arbre militaire : vos escouades frapperont bien plus fort pour la Lune Noire."
+    }
+   ],
+   "note": "Audit 2026-12-20, feu vert de Thomas 22 h 40."
   }
  ],
  "recherches_bloquees": [

@@ -1,11 +1,28 @@
 // Construit le jeu. Sans option : demo/index.html (un seul fichier). Avec --tests : dist/tests.cjs.
 import { build } from "esbuild";
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 
 if (process.argv.includes("--tests")) {
   await build({ entryPoints: ["tests/sim.test.ts"], bundle: true, platform: "node", format: "cjs", outfile: "dist/tests.cjs", logLevel: "warning" });
 } else {
-  const uri = (f, mime) => `data:${mime};base64,${readFileSync(f).toString("base64")}`;
+  // C426 (audit G1, Thomas 2026-12-20 22 h 40 : « sortir les images de la page ») : chaque image est écrite dans
+  // demo/img/, sous un nom qui porte son empreinte (jamais deux versions sous le même nom : l'appli peut la garder en
+  // cache sans risque), et la page ne garde que son adresse. Les très petites images restent collées dans la page.
+  rmSync("demo/img", { recursive: true, force: true });
+  mkdirSync("demo/img", { recursive: true });
+  const images = new Map();
+  const uri = (f, mime) => {
+    const b = readFileSync(f);
+    if (b.length < 6000) return `data:${mime};base64,${b.toString("base64")}`;
+    const deja = images.get(f);
+    if (deja) return deja;
+    const ext = f.slice(f.lastIndexOf("."));
+    const nom = `${f.replace(/^art\//, "").replace(/\.[a-z0-9]+$/i, "").replace(/[^a-zA-Z0-9_-]+/g, "_")}.${createHash("sha1").update(b).digest("hex").slice(0, 8)}${ext}`;
+    writeFileSync(`demo/img/${nom}`, b);
+    images.set(f, `img/${nom}`);
+    return `img/${nom}`;
+  };
   const studio = uri("art/logo_studio.png", "image/png");
   const variationsCarte = () => {
     const cartes = JSON.parse(readFileSync("src/data/cartes.json", "utf8"));
@@ -143,5 +160,5 @@ if (process.argv.includes("--tests")) {
   if (existsSync("sons")) cpSync("sons", "demo/sons", { recursive: true });
   // version publiée, lue par l'appli installée pour savoir qu'elle doit se recharger
   if (process.argv.includes("--public")) writeFileSync("demo/version.json", JSON.stringify({ version: versionPublique }) + "\n");
-  console.log(`demo/index.html : ${(html.length / 1024).toFixed(1)} Ko`);
+  console.log(`demo/index.html : ${(html.length / 1024).toFixed(1)} Ko, ${images.size} images dans demo/img/`);
 }

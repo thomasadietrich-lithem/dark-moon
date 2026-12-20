@@ -710,5 +710,17 @@
  "Thomas, 2026-12-20 21 h 22 : « agrandir légèrement la carte », « il faut quand même qu'il y ait des lunes de sang… année 3, pas d'ennemis ». Ouvertes : 25, 35 (bois), 20, 43 (lac), 19 (lande, d'où sortent les bandes).",
  "Thomas, 2026-12-20 21 h 44 : « dès que l'influence a été débloquée, on peut mettre des niveaux un peu différents d'une campagne à l'autre pour diversifier ». Dame Ysolde tient le grain : les nobles mènent, la garnison compte peu.",
  "Thomas, 2026-12-20 21 h 44 : « dès que l'influence a été débloquée, on peut mettre des niveaux un peu différents d'une campagne à l'autre pour diversifier ». La lande fait peur : la garnison et le prêtre montent, les nobles se taisent.",
- "Thomas, 2026-12-20 21 h 44 : « dès que l'influence a été débloquée, on peut mettre des niveaux un peu différents d'une campagne à l'autre pour diversifier ». La Lune Noire approche : le Clergé mène les processions et domine."
+ "Thomas, 2026-12-20 21 h 44 : « dès que l'influence a été débloquée, on peut mettre des niveaux un peu différents d'une campagne à l'autre pour diversifier ». La Lune Noire approche : le Clergé mène les processions et domine.",
+ "Explorer la région 27 (friche à deux pas de la citadelle), où se trouve le relais d'Aymeric.",
+ "Audit du 2026-12-20, feu vert de Thomas (22 h 40) : pas d'événement comme objectif. Remplace « Régler votre première affaire à la citadelle ». L'événement arrivee s'ouvre toujours au début de cet objectif.",
+ "« La brûler » : +1 Aristocrates retiré, l'influence est figée en mission 1 (audit 2026-12-20).",
+ "Audit 2026-12-20, feu vert de Thomas 22 h 40.",
+ "Audit 2026-12-20, feu vert de Thomas 22 h 40. Le manteau est déjà au clou en mission 1 : la dague le remplace.",
+ "Audit 2026-12-20, feu vert de Thomas 22 h 40. Rappelle le fil d'Aymeric pendant l'attente, et que les braseros protègent.",
+ "NOUVEAU : la première lune de sang de la mission tombe à la première pleine lune qui suit la fin de l'objectif poste + 3 mois, et non plus à la date du calendrier (vers le jour 335). Elle laisse le temps de construire les deux braseros. Thomas, 2026-12-19 17 h 49 : « il faut qu'elle apparaisse à la réalisation de l'objectif 4 plus 3 mois ». Audit 2026-12-20 (feu vert de Thomas) : délai ramené à 2 mois.",
+ "Audit 2026-12-20, feu vert de Thomas 22 h 40. Désactivée et astuce retirée tant que le jeu ne l'a pas codée.",
+ "Audit 2026-12-20, feu vert de Thomas 22 h 40. Trop de fenêtres d'affilée à la prise de la tour : la chambre arrive 10 jours après le début de la taxe.",
+ "Thomas, 2026-12-20 16 h 07 : « faire A et B : explorer ou allumer des braseros pour réduire la peur, en plus des événements ». Leviers : 10 cases explorées ou annexées = Peur -3 (C360, déjà codé) ; chaque brasero allumé = Peur -3 (NOUVEAU) ; choix d'événements (procession, guet).",
+ "Audit 2026-12-20, feu vert de Thomas 22 h 40. Procession au début de « Réunir 10 pierres », pour espacer.",
+ "Audit 2026-12-20, feu vert de Thomas 22 h 40. Fiche de la 1re lune de sang (rang 1), ajoutée parce que la mission a maintenant 3 lunes."
 ]
