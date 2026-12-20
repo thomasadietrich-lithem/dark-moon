@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.276 (2026-12-20)
+- Carte de la mission 4 (Avalune IV) : la lande maudite du sud (42) devient une friche ; il ne reste que la lande 19, à l'ouest de la tour, d'où sortent les squelettes (demande de Thomas).
+
 ## 0.0.275 — 20 décembre 2026
 - La lune du widget ne clignote plus : le mois d'une lune de sang, elle rougit peu à peu jusqu'à la nuit de sang, puis pâlit en 4 jours (C396).
 
