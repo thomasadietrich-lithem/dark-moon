@@ -108,15 +108,21 @@ MDP=""
 TMP=$(mktemp -d)
 curl -fsSL "$SOURCE/socle.yaml" -o "$TMP/socle.yaml" || stop "Modele introuvable sur GitHub ($SOURCE). Rien n'a ete fait."
 echo "[..] Socle : envoi (1 a 3 minutes)..."
+# Socle deja installe : on ne repasse AUCUN reglage, AWS garde ceux en place. Les memes choix donnent les memes
+# elements : la mise a jour ne peut rien creer en double (lecon du 2026-12-20).
+if aws cloudformation describe-stacks --region "$RS" --stack-name "$PILE" >/dev/null 2>&1; then
+  REGLAGES=()
+else
+  REGLAGES=(--parameter-overrides "CreerFournisseurGitHub=$FOURNISSEUR" "CreerLimiteMoonCrown=$CREER_LIMITE" \
+    "CreerMoniteurAnomalies=$CREER_MONITEUR" "MoniteurAnomaliesExistant=$MONITEUR" "CourrielAlertes=$COURRIEL")
+fi
 if ! aws cloudformation deploy --region "$RS" --template-file "$TMP/socle.yaml" --stack-name "$PILE" --capabilities CAPABILITY_NAMED_IAM \
-     --tags projet=lth --no-fail-on-empty-changeset --parameter-overrides \
-     "CreerFournisseurGitHub=$FOURNISSEUR" "CreerLimiteMoonCrown=$CREER_LIMITE" "CreerMoniteurAnomalies=$CREER_MONITEUR" "MoniteurAnomaliesExistant=$MONITEUR" \
-     "CourrielAlertes=$COURRIEL" >/dev/null; then
+     --tags projet=lth --no-fail-on-empty-changeset "${REGLAGES[@]}" >/dev/null; then
   aws cloudformation describe-stack-events --region "$RS" --stack-name "$PILE" --max-items 30 \
     --query "StackEvents[?contains(ResourceStatus,'FAILED')].[LogicalResourceId,ResourceStatusReason]" --output text | sed "s/$COMPTE/<COMPTE>/g"
   stop "Le socle a ete refuse (voir ci-dessus). Copie tout ce qui est affiche pour Claude."
 fi
-COURRIEL=""
+COURRIEL=""; REGLAGES=()
 rm -rf "$TMP"
 
 # --- 5. Preuves : on relit ce qui vient d'etre cree -------------------------------------------------------
