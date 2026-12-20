@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.287 — 20 décembre 2026
+- Maisons III à V environ 40 % moins chères : III = 30 or + 6 briques, IV = 55 or + 6 pierre, V = 85 or + 3 fer (choix de Thomas).
+
 ## 0.0.286 (2026-12-20)
 - Campagne : chiffres centrés dans leurs ronds (police embarquée à chiffres alignés). Pictos de chaque carte revus d'après les variations et les cases ouvertes près du départ : M1 Forêts, Céréales, Lacs ; M2 Argile, Céréales, Forêts ; M3 Céréales, Élevage, Argile ; M4 Pierre, Argile, Forêts ; M5 Fer, Forêts, Pierre (demande de Thomas).
 - Carte de la mission 5 : nouvelle variation Avalune V (carte complète) où la friche 2, voisine de la citadelle 12, devient une argilière (demande de Thomas).
