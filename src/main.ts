@@ -1594,6 +1594,9 @@ function draw(): void {
       }
       ressources.maj();
       // morts de faim : animation sur la population
+      for (const n of (jeu.terresAnnonces ??= []).splice(0)) {
+        journal.ajouter("info", tr("Terres ouvertes"), tr("{n} cases explorées ou annexées : vos gens reprennent courage, la Peur recule.").replace("{n}", String(n)));
+      }
       for (const b of jeu.bilans.splice(0)) {
         ressources.morts(b.morts);
         if (b.morts > 0) { jeu.mortsAlerte += b.morts; jeu.mortsMission += b.morts; son.jouer("mort_villageois"); }

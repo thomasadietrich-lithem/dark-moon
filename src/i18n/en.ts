@@ -1210,4 +1210,6 @@ export const EN: Record<string, string> = {
   "Escouade perdue": "Squad lost",
   "{n} escouades sont tombées. La Peur monte.": "{n} squads have fallen. Fear rises.",
   "Une escouade est tombée. La Peur monte.": "A squad has fallen. Fear rises.",
+  "Terres ouvertes": "Lands opened",
+  "{n} cases explorées ou annexées : vos gens reprennent courage, la Peur recule.": "{n} tiles explored or annexed: your people take heart, Fear recedes.",
 };

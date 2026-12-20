@@ -11,6 +11,10 @@ import { CITADELLE_PAR_AGE, BATIMENT_RESSOURCE, ARRIVEES_PAR_MOIS, POPULATION_DE
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
 export interface Mois { stock: number; prod: number; conso: number; manque: number }
 /** Ce qui s'est passé ce mois-ci (pour les animations) : morts de faim, peur gagnée. */
+/** C360 : toutes les 5 cases explorées ou annexées, la Peur recule de 4. */
+export const PALIER_TERRES = 5;
+export const PEUR_PALIER_TERRES = 4;
+
 export interface Bilan { morts: number; peur: number; /** C363 : nouveaux venus du mois, et Maisons pleines. */ arrivees?: number; plein?: boolean; /** Morts de froid parmi les sans-logis (C226). */ froid?: number }
 
 export type Faction = "aristocrates" | "miliciens" | "clerge";
@@ -162,6 +166,10 @@ export class Jeu {
   jourFait: Record<string, number> = {};
   /** s04 rév. 26 : lieux rénovés (« malbuisson »). */
   renoves: string[] = [];
+  /** C360 : cases annexées, paliers de terres déjà comptés, et paliers à annoncer. */
+  annexions = 0;
+  paliersTerres = 0;
+  terresAnnonces: number[] = [];
   /** C363 : la notification « Maisons pleines » a déjà été donnée. */
   pleinSignale = false;
   /** Bandes ennemies apparues depuis le début de la partie. */
@@ -622,7 +630,16 @@ export class Jeu {
         const t = this.trouvaille(c.tuile);
         if (t.gain > 0) this.retours.push(t);
       }
-      if (c.type === "prise") this.influence.miliciens = Math.min(100, this.influence.miliciens + 3);
+      if (c.type === "prise") { this.influence.miliciens = Math.min(100, this.influence.miliciens + 3); this.annexions++; }
+      // C360 (Thomas, 2026-12-20 10 h 40) : toutes les 5 cases explorées ou annexées, les terres s'ouvrent et la Peur recule
+      if (c.type === "decouverte" || c.type === "prise") {
+        const palier = Math.floor((this.explorations + this.annexions) / PALIER_TERRES);
+        if (palier > this.paliersTerres) {
+          this.paliersTerres = palier;
+          this.effrayer(-PEUR_PALIER_TERRES, "Terres ouvertes");
+          this.terresAnnonces.push(this.explorations + this.annexions);
+        }
+      }
     }
     for (const e of this.escouades) {
       if (e.vers !== undefined && e.arrivee !== undefined && jour >= e.arrivee) {

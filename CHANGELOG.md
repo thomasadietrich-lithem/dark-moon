@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.262 — 20 décembre 2026
+- Toutes les 5 cases explorées ou annexées, la Peur recule de 4, avec une notification « Terres ouvertes » (C360).
+
 ## 0.0.261 — 20 décembre 2026
 - Une escouade tombée fait monter la Peur, avec une notification (C364).
 - Contrées fermées : aucun ennemi n'y naît ni n'y marche, et les escouades n'y vont pas (C365).
