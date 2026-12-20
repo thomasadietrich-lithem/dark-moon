@@ -786,9 +786,34 @@ function choixPour(id: number): Choix[] {
     return [...ch, ...(e ? [e] : []), ...(dis ? [dis] : [])];
   }
   const bat = f.ressource ? BATIMENT_RESSOURCE[f.ressource] : undefined;
-  const c = bat ? construire(id, bat, jeu.batiments.get(id)?.niveau ?? 0) : null;
+  const niv = bat ? jeu.batiments.get(id)?.niveau ?? 0 : 0;
+  const c = bat ? construire(id, bat, niv) : null;
   const br = choixBrasero(id);
-  return [c, br, choixRenover(id)].filter((x): x is Choix => !!x);
+  // C379 (Thomas, 2026-12-20 16 h 07) : la recherche qui manque se lance d'un clic, juste avant « Construire »
+  const rc = bat && c?.gris ? choixRecherche(LIGNE_BATIMENT[bat.id], niv + 1, c.nom) : null;
+  const rb = br?.gris ? choixRecherche("lumiere", 1, tr("Brasero")) : null;
+  return [rc, c, rb, br, choixRenover(id)].filter((x): x is Choix => !!x);
+}
+
+/** C379 : segment « Rechercher » de la roue : lance la recherche, ou la met en file si une autre tourne. */
+/** C379 : en attente de l'accord de Thomas sur image. */
+const RECHERCHE_ROUE = false;
+function choixRecherche(ligne: string | undefined, n: number, quoi: string): Choix | null {
+  if (!RECHERCHE_ROUE && !(window as unknown as { essaiRoue?: boolean }).essaiRoue) return null;
+  const t = ligne ? TECHNOS.find((x) => x.ligne === ligne && x.niveau === n) : undefined;
+  if (!t || !arbre || !dev.actif("arbre")) return null;
+  const prevue = arbre.prevue(t);
+  if (!prevue && !arbre.disponible(t)) return null;
+  const file = !!arbre.enCours;
+  return {
+    picto: t.picto, style: "couleur", recherche: true,
+    nom: tr("Rechercher {n}").replace("{n}", quoi),
+    detail: prevue ? tr("Déjà dans le Domaine.") : file ? tr("Une recherche tourne déjà : celle-ci passe en file d'attente, payée à son départ.") : tr("Lance la recherche dans le Domaine."),
+    duree: dureeRecherche(t), prix: file ? {} : t.prix,
+    bloque: prevue ? tr("Déjà dans le Domaine.") : undefined,
+    action: file ? tr("Mettre en file") : tr("Rechercher"),
+    valider: () => { if (file) arbre!.mettreEnFile(t); else arbre!.lancer(t); },
+  };
 }
 
 /**
@@ -1649,6 +1674,11 @@ function draw(): void {
       }
       ressources.maj();
       // morts de faim : animation sur la population
+      // C378 (Thomas, 2026-12-20 16 h 07) : voir la Peur baisser : un crâne « −N » vert monte au-dessus de la case
+      for (const r of (jeu.peurRecul ??= []).splice(0)) {
+        const f = map.fiches[r.tuile];
+        if (f && dev.actif("peur")) map.gains.push({ picto: "crane", quantite: -r.v, t0: performance.now() / 1000, x: f.x, y: f.y });
+      }
       for (const n of (jeu.terresAnnonces ??= []).splice(0)) {
         journal.ajouter("info", tr("Terres ouvertes"), tr("{n} cases explorées ou annexées : vos gens reprennent courage, la Peur recule.").replace("{n}", String(n)));
       }

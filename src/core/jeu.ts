@@ -14,6 +14,8 @@ export interface Mois { stock: number; prod: number; conso: number; manque: numb
 /** C360 : toutes les 5 cases explorées ou annexées, la Peur recule de 4. */
 export const PALIER_TERRES = 5;
 export const PEUR_PALIER_TERRES = 4;
+/** Thomas, 2026-12-20 16 h 07 : chaque brasero allumé fait reculer la Peur, une seule fois par brasero. */
+export const PEUR_BRASERO = 3;
 
 export interface Bilan { morts: number; peur: number; /** C363 : nouveaux venus du mois, et Maisons pleines. */ arrivees?: number; plein?: boolean; /** Morts de froid parmi les sans-logis (C226). */ froid?: number }
 
@@ -177,6 +179,8 @@ export class Jeu {
   annexions = 0;
   paliersTerres = 0;
   terresAnnonces: number[] = [];
+  /** C378 : la Peur a reculé à cause d'une case (brasero, terres ouvertes) : « crâne −N » qui monte au-dessus. */
+  peurRecul: { tuile: number; v: number }[] = [];
   /** C363 : la notification « Maisons pleines » a déjà été donnée. */
   pleinSignale = false;
   /** Bandes ennemies apparues depuis le début de la partie. */
@@ -646,6 +650,8 @@ export class Jeu {
       if (c.type === "brasero" && !this.braseros.includes(c.tuile)) {
         this.braseros.push(c.tuile);
         this.influence.miliciens = Math.min(100, this.influence.miliciens + 1);
+        this.effrayer(-PEUR_BRASERO, "Braseros");
+        (this.peurRecul ??= []).push({ tuile: c.tuile, v: PEUR_BRASERO });
       }
       if (c.type === "escouade") {
         this.escouades.push({ id: this.prochaineEscouade++, tuile: c.tuile });
@@ -664,6 +670,7 @@ export class Jeu {
           this.paliersTerres = palier;
           this.effrayer(-PEUR_PALIER_TERRES, "Terres ouvertes");
           this.terresAnnonces.push(this.explorations + this.annexions);
+          (this.peurRecul ??= []).push({ tuile: c.tuile, v: PEUR_PALIER_TERRES });
         }
       }
     }

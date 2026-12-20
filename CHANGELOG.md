@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.268 — 20 décembre 2026
+- Chaque brasero allumé fait baisser la Peur de 3, une seule fois par brasero (cause « Braseros », s05 rév. 14).
+- Quand la Peur recule (brasero, terres ouvertes), un crâne « −N » vert monte au-dessus de la case (C378).
+- Musique calme : « Haunting Piano » (emmama, CC0) remplace les cinq anciens morceaux, jugés trop joyeux.
+- Roue : segment « Rechercher » préparé, pas encore actif (C379, en attente de l'avis de Thomas).
+
 ## 0.0.267 — 20 décembre 2026
 - C374 : une escouade blessée garde sa barre de vie, verte puis orange puis rouge, entre deux combats jusqu'à ce qu'elle soit soignée. À la fin d'un combat, le porte-étendard du vainqueur n'est plus dessiné une seconde fois.
 - C375 : une corne d'alarme au loin retentit quand une bande entre sur vos terres.

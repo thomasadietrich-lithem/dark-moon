@@ -2088,17 +2088,20 @@ export class AnimatedMap {
       const age = t - G.t0;
       const a = Math.min(1, age * 4, (2.6 - age) * 2);
       const y = f.y - 40 * px - age * 22 * px;
-      picto(g, G.picto, f.x - 12 * px, y, 13 * px, a, "couleur");
+      const gros = G.quantite < 0 ? 1.35 : 1;
+      picto(g, G.picto, f.x - 12 * px * gros, y, 13 * px * gros, a, "couleur");
       g.save();
       g.globalAlpha = a;
-      g.font = `bold ${16 * px}px Georgia, serif`;
+      g.font = `bold ${16 * px * gros}px Georgia, serif`;
       g.textAlign = "left";
       g.textBaseline = "middle";
       g.lineWidth = 3 * px;
       g.strokeStyle = "rgba(16,10,20,.9)";
-      g.fillStyle = "#ffe6a0";
-      g.strokeText(`+${G.quantite}`, f.x + 4 * px, y);
-      g.fillText(`+${G.quantite}`, f.x + 4 * px, y);
+      // C378 : un recul (Peur qui baisse) s'écrit « −N » en vert
+      const txt = G.quantite < 0 ? `\u2212${-G.quantite}` : `+${G.quantite}`;
+      g.fillStyle = G.quantite < 0 ? "#9fe39a" : "#ffe6a0";
+      g.strokeText(txt, f.x + 4 * px * gros, y);
+      g.fillText(txt, f.x + 4 * px * gros, y);
       g.restore();
     }
     // dans la brume, seulement des ombres d'ennemis qui rôdent (dessinées par-dessus le brouillard)

@@ -657,5 +657,8 @@
  "<div class=\"ligne\"><div class=\"nom\">{0}<small>{1}</small></div>{2}</div>",
  "<div class=\"ligne\"><div class=\"nom\">{0}<small>{1}</small></div><span class=\"code\">{2}</span></div>",
  "<div class=\"conf panel accord\"><h2>{0}</h2>\n<p>{1}</p>\n<p>{2}</p>\n<p class=\"peu\">{3}</p>\n<div class=\"rang\"><button class=\"btn sec\" data-a=\"accordnon\">{4}</button><button class=\"btn\" data-a=\"accordoui\">{5}</button></div></div>",
- "Thomas, 2026-12-20 10 h 16-10 h 17 : « fouiller les fondations » arrive comme un cheveu sur la soupe ; « peut-être rénover la tour avec de la pierre ou du bois ». Un bouton « Rénover » sur la tour (région 6, déjà possédée) : 10 bois + 5 pierre, payés d'un coup. La pierre vient de la Carrière (objectif carriere). Chiffres bas exprès. Thomas, 2026-12-20 15 h 51 : 10 bois et 5 pierre."
+ "Thomas, 2026-12-20 10 h 16-10 h 17 : « fouiller les fondations » arrive comme un cheveu sur la soupe ; « peut-être rénover la tour avec de la pierre ou du bois ». Un bouton « Rénover » sur la tour (région 6, déjà possédée) : 10 bois + 5 pierre, payés d'un coup. La pierre vient de la Carrière (objectif carriere). Chiffres bas exprès. Thomas, 2026-12-20 15 h 51 : 10 bois et 5 pierre.",
+ "sq c",
+ "it vide",
+ "it c"
 ]

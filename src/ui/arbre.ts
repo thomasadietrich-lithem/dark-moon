@@ -15,7 +15,7 @@ import { ACQUIS_DEPART, AGE_NOM, CASES_AGE, RECHERCHE_RAPIDE, DEBLOQUE_AGE, LIGN
 
 const ROMAIN = ["", "I", "II", "III", "IV", "V"];
 // une ligne d'un seul niveau qui porte son propre nom (Deuxième artisan) le garde, sans chiffre romain
-const nomT = (t: Techno): string => {
+export const nomT = (t: Techno): string => {
   if (t.ligne === "age") return tr(AGE_NOM[t.niveau]);
   const l = LIGNES.find((x) => x.id === t.ligne)!;
   return l.ages.length === 1 && l.noms ? tr(l.noms[0]) : `${tr(l.nom)} ${ROMAIN[t.niveau]}`;
@@ -316,6 +316,15 @@ export class ArbreTechno {
   bloquees: { onglets?: string[]; ids?: string[] } = {};
   bloquee(t: Techno): boolean {
     return !!this.bloquees.ids?.includes(t.id) || !!this.bloquees.onglets?.includes(t.onglet);
+  }
+
+  /** C379 : la recherche peut-elle partir (ou entrer en file) maintenant ? */
+  disponible(t: Techno): boolean {
+    return this.etat(t) === "dis" && this.enCours?.id !== t.id && !this.file.includes(t.id) && (!this.enCours || this.file.length < 2);
+  }
+  /** C379 : déjà lancée ou en file. */
+  prevue(t: Techno): boolean {
+    return this.enCours?.id === t.id || this.file.includes(t.id);
   }
 
   private etat(t: Techno): "acq" | "dis" | "ver" {
