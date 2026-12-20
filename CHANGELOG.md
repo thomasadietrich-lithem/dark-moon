@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.275 — 20 décembre 2026
+- La lune du widget ne clignote plus : le mois d'une lune de sang, elle rougit peu à peu jusqu'à la nuit de sang, puis pâlit en 4 jours (C396).
+
 ## 0.0.274 — 20 décembre 2026
 - Musique calme : « Island of the Lost » (OB-LIX) seule, en boucle (fil sons).
 

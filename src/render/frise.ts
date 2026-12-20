@@ -59,14 +59,21 @@ function saisonPicto(g: CanvasRenderingContext2D, s: Saison, x: number, y: numbe
   }
 }
 
-function lune(g: CanvasRenderingContext2D, x: number, y: number, r: number, phase: number, sang = false): void {
+/** Mélange de deux couleurs rgba (C396 : la lune rougit peu à peu le mois d'une lune de sang). */
+function mel(a: [number, number, number, number], b: [number, number, number, number], t: number): string {
+  const c = a.map((v, i) => v + (b[i] - v) * t);
+  return `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${c[3].toFixed(3)})`;
+}
+
+function lune(g: CanvasRenderingContext2D, x: number, y: number, r: number, phase: number, sang: boolean | number = false): void {
+  const s = typeof sang === "number" ? Math.max(0, Math.min(1, sang)) : sang ? 1 : 0;
   // phase : 0 = nouvelle lune, 0,5 = pleine lune. Disque clair, mordu par un disque sombre décalé.
   const lum = 1 - Math.abs(phase - 0.5) * 2;
   g.save();
   g.beginPath();
   g.arc(x, y, r, 0, Math.PI * 2);
   g.clip();
-  g.fillStyle = sang ? "rgba(214,58,44,1)" : "rgba(246,240,214,0.95)";
+  g.fillStyle = mel([246, 240, 214, 0.95], [214, 58, 44, 1], s);
   g.fillRect(x - r, y - r, r * 2, r * 2);
   if (lum < 0.98) {
     g.fillStyle = "rgba(30,26,46,0.97)";
@@ -75,7 +82,7 @@ function lune(g: CanvasRenderingContext2D, x: number, y: number, r: number, phas
     g.fill();
   }
   g.restore();
-  g.strokeStyle = sang ? "rgba(255,120,100,0.8)" : "rgba(246,240,214,0.6)";
+  g.strokeStyle = mel([246, 240, 214, 0.6], [255, 120, 100, 0.8], s);
   g.lineWidth = 0.8;
   g.beginPath();
   g.arc(x, y, r, 0, Math.PI * 2);
@@ -206,18 +213,24 @@ export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: 
   const cx = left + 9 * scale + r;
   const cy = top + h / 2;
   const sang = estLuneDeSang(jour);
+  // C396 (Thomas, 2026-12-20 18 h 42) : plus de clignotement blanc/rouge ; le mois d'une lune de sang, la lune rougit
+  // peu à peu jusqu'à la nuit de sang, puis pâlit en quelques jours
+  const jAv = joursAvantPleineLune(jour);
+  const depuis = 29.53 - jAv;
+  let rouge = estLuneDeSang(jour + jAv) ? Math.max(0, 1 - jAv / 29.53) : 0;
+  if (depuis < 4 && estLuneDeSang(jour - depuis)) rouge = Math.max(rouge, 1 - depuis / 4);
   g.save();
   void w;
   if (nuit > 0.01) {
     const hg = g.createRadialGradient(cx, cy, r * 0.8, cx, cy, r * 2.4);
-    hg.addColorStop(0, sang ? `rgba(230,50,36,${(0.6 * nuit).toFixed(3)})` : `rgba(240,236,220,${(0.45 * nuit).toFixed(3)})`);
+    hg.addColorStop(0, mel([240, 236, 220, 0.45 * nuit], [230, 50, 36, 0.6 * nuit], rouge));
     hg.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = hg;
     g.beginPath();
     g.arc(cx, cy, r * 2.4, 0, Math.PI * 2);
     g.fill();
   }
-  lune(g, cx, cy, r, phaseLune(jour), sang && nuit > 0.05);
+  lune(g, cx, cy, r, phaseLune(jour), rouge);
   // quelques mers sur la face éclairée
   g.save();
   g.beginPath();
