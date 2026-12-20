@@ -102,6 +102,12 @@ export interface Combat {
 }
 
 /** Attaque surprise (Thomas, 2026-12-17 : « une attaque qui vient d'une tuile qu'on n'a pas explorée … dispose de l'avantage »). */
+/**
+ * C414 (Thomas, 2026-12-20 21 h 16, flèche v3 validée, +50 %) : une bande annonce son changement de case pendant
+ * quelques jours (flèche rouge à cheval sur la frontière qui se remplit, case visée teintée) avant de se mettre en marche.
+ */
+export const ANNONCE_DEPART = 4;
+
 export const SURPRISE = { jours: 3, ennemi: 1.5, allie: 0.7 };
 /** Points de corruption retirés par jour par une escouade présente (100 → 0 en 25 jours). */
 export const PURIFICATION_JOUR = 4;
@@ -257,8 +263,8 @@ export class Bataille {
         b.repos = jour + 8 + rng.next() * 9;
         if (pas !== null) {
           b.vers = pas;
-          b.depart = jour;
-          b.arrivee = jour + STATS_FAMILLE[b.famille].marche;
+          b.depart = jour + ANNONCE_DEPART;
+          b.arrivee = b.depart + STATS_FAMILLE[b.famille].marche;
         }
         continue;
       }
@@ -289,8 +295,8 @@ export class Bataille {
       }
       if (pas !== null) {
         b.vers = pas;
-        b.depart = jour;
-        b.arrivee = jour + STATS_FAMILLE[b.famille].marche;
+        b.depart = jour + ANNONCE_DEPART;
+        b.arrivee = b.depart + STATS_FAMILLE[b.famille].marche;
       }
     }
     // corruption : monte sous une bande qui corrompt (hors combat), redescend seule sur une case du joueur

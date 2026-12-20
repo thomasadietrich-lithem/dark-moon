@@ -698,7 +698,8 @@ export class Menu {
       const etl = PREFS.lire<Record<string, number>>("etoiles", {}).libre ?? 0;
       // Thomas (2026-12-20 18 h 51) : la partie libre s'ouvre une fois la campagne La Lune Noire finie (5 missions) ;
       // l'atelier la garde ouverte pour essayer les graines
-      const libreOuverte = gagnees >= 5 || __ATELIER__;
+      // Thomas, 2026-12-20 21 h 28 : partie libre ouverte sans avoir fini la campagne (verrou levé pour la démo)
+      const libreOuverte = true;
       return `${retour}<div class="haut kick">${t("Nouvelle partie")}</div>
 <div class="choixjeu">
  <div class="voie panel"><div class="mgrand">${I.drapeau}</div><div class="kick">${t("Campagne")}</div><h2>${t("La Lune Noire")}</h2><div class="prog">${Math.min(5, gagnees)} / 5</div><div class="bas"><button class="btn" data-a="campagne">${t("Jouer")}</button></div></div>

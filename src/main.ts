@@ -47,7 +47,7 @@ import { FINAL, OBJECTIFS, chargerObjectifs, type EtatObjectif } from "./data/ob
 import { WidgetObjectif } from "./ui/objectif";
 import { AlerteFamine } from "./ui/alerte";
 import { ecrire, effacer, lire } from "./core/sauvegarde";
-import { Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
+import { ANNONCE_DEPART, Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
 import { chiffre, cranesSous, dessinerBande, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE } from "./data/batiments";
@@ -1642,7 +1642,10 @@ function draw(): void {
         // s05 rév. 9 : attend {attaque, moment: case_perdue} = l'objectif ne s'ouvre qu'une fois une case perdue après la sortie de l'attaque
         || ((): boolean => {
           const at = (SC.objectifs.find((o) => o.id === suivant) as { attend?: { attaque?: string; moment?: string } } | undefined)?.attend;
-          if (!at || at.moment !== "case_perdue" || !at.attaque) return false;
+          // C419 (Thomas, 2026-12-20 21 h 25 : « Ouvrir une mine de fer, je l'ai ouvert et ça ne marche pas ») : l'objectif
+          // tenu restait affiché tant que la bande n'avait pas pris une case ; on passe tout de suite à l'objectif suivant
+          if (at?.moment === "case_perdue") return false;
+          if (!at || !at.attaque) return false;
           const g = jeu.garanties?.[at.attaque];
           return !g || (jeu.perdues ?? []).length + (jeu.reprises ?? []).length <= g.perdues;
         })();
@@ -1936,22 +1939,47 @@ function caseApparition(): number | null {
   for (const [id, s] of map.statuts) if (s === "possede") { dist.set(id, 0); file.push(id); }
   while (file.length) {
     const a = file.shift()!;
-    for (const v of map.voisins(a)) if (!dist.has(v)) { dist.set(v, dist.get(a)! + 1); file.push(v); }
+    // les ennemis ne traversent pas l'eau : on compte la distance par la terre et les ponts
+    for (const v of map.voisinsTerre(a)) if (!dist.has(v) && map.fiches[v]?.biome !== "lac") { dist.set(v, dist.get(a)! + 1); file.push(v); }
   }
   const occupees = new Set(jeu.bataille.bandes.map((b) => b.tuile));
+  // C415 (Thomas, 2026-12-20 21 h 28 : « les monstres pop systématiquement sur la même tuile ») : jamais deux fois de suite au même endroit
+  if (derniereApparition !== null) occupees.add(derniereApparition);
   // C365 (Thomas, 2026-12-20 10 h 47) : un ennemi ne naît jamais sur une contrée fermée
   let choix = [...dist].filter(([id, d]) => d >= 2 && d <= 3 && !occupees.has(id) && !map.fermees.has(id)).map(([id]) => id);
   if (!choix.length) choix = [...dist].filter(([id, d]) => d >= 1 && !occupees.has(id) && !map.fermees.has(id)).map(([id]) => id);
   if (!choix.length) return null;
   const caches = choix.filter((id) => map.hidden.has(id));
   const liste = caches.length ? caches : choix;
-  return liste[Math.floor(jeu.bataille.hasard() * liste.length)];
+  derniereApparition = liste[Math.floor(jeu.bataille.hasard() * liste.length)];
+  return derniereApparition;
 }
+let derniereApparition: number | null = null;
 
 /** C362 : la lande maudite la plus proche de la citadelle (null s'il n'y en a pas). */
+/**
+ * C415 (Thomas, 2026-12-20 21 h 25 : « sauf événement spécial, les monstres devraient venir de l'extérieur du camp ») :
+ * une bande écrite qui devrait sortir sur une case à vous sort sur la case libre la plus proche (sauf « interieur »).
+ */
+function horsTerritoire(t: number, interieur?: boolean): number {
+  if (interieur || map.statuts.get(t) !== "possede") return t;
+  const vus = new Set([t]);
+  const file = [t];
+  while (file.length) {
+    const a = file.shift()!;
+    for (const v of map.voisinsTerre(a)) {
+      if (vus.has(v)) continue;
+      vus.add(v);
+      if (map.statuts.get(v) !== "possede" && !map.fermees.has(v) && map.fiches[v]?.biome !== "lac") return v;
+      file.push(v);
+    }
+  }
+  return caseApparition() ?? t;
+}
+
 function landeProche(): number | null {
   const cit = map.fiches[map.citadelle];
-  const l = map.fiches.filter((f) => f.biome === "landes" && f.id !== map.citadelle && !map.fermees.has(f.id)).sort((p, q) => Math.hypot(p.x - cit.x, p.y - cit.y) - Math.hypot(q.x - cit.x, q.y - cit.y));
+  const l = map.fiches.filter((f) => f.biome === "landes" && f.id !== map.citadelle && !map.fermees.has(f.id) && map.statuts.get(f.id) !== "possede").sort((p, q) => Math.hypot(p.x - cit.x, p.y - cit.y) - Math.hypot(q.x - cit.x, q.y - cit.y));
   return l[0]?.id ?? null;
 }
 
@@ -2062,6 +2090,7 @@ function combats(): void {
     // maudite la plus proche de la citadelle ; sinon la case du scénario
     let depart = (a as { origine_biome?: string }).origine_biome === "lande" ? landeProche() ?? a.tuile : a.tuile;
     if (map.fermees.has(depart)) depart = landeProche() ?? caseApparition() ?? depart;
+    depart = horsTerritoire(depart, (a as { interieur?: boolean }).interieur);
     const b = B.ajouterBande(a.famille as Famille, a.cranes, depart, horloge.jour);
     (jeu.bandesEcrites ??= {})[a.id] = b.id;
     if (a.but) {
@@ -2093,11 +2122,13 @@ function combats(): void {
     if ((jeu.perdues ?? []).length + (jeu.reprises ?? []).length > g.perdues) continue;
     if (horloge.jour < g.jour + 20 || B.bandes.some((b) => b.id === jeu.bandesEcrites?.[a.id])) continue;
     g.jour = horloge.jour;
-    const b = B.ajouterBande(a.famille as Famille, a.cranes, map.fermees.has(a.tuile) ? landeProche() ?? caseApparition() ?? a.tuile : a.tuile, horloge.jour);
+    // C415 : la relance sort d'une case au hasard hors du territoire, jamais la même que la fois d'avant
+    const sortie = caseApparition() ?? horsTerritoire(a.tuile);
+    const b = B.ajouterBande(a.famille as Famille, a.cranes, sortie, horloge.jour);
     (jeu.bandesEcrites ??= {})[a.id] = b.id;
     b.butFixe = true;
     b.corrompt = false;
-    const vise = caseRessourceProche(a.tuile);
+    const vise = caseRessourceProche(sortie);
     if (vise !== null) { b.but = "cible"; b.cible = vise; } else b.but = "territoire";
   }
   // s03 rév. 17 (Thomas, 2026-12-19 17 h 48) : une bande se met en marche vers la citadelle → l'alerte saute toute seule, temps à ×1
@@ -3176,6 +3207,80 @@ let habitantsAlpha = 1;
 
 /** Jours de jeu pendant lesquels une nouvelle bande approche de loin. */
 const ARRIVEE_BANDE = 3;
+
+/**
+ * C414 (Thomas, 2026-12-20, flèche v3 validée « mais 50 % plus grande ») : une seule flèche rouge par bande ennemie,
+ * à cheval sur la frontière au point de passage, qui se remplit de la queue vers la pointe pendant l'annonce ;
+ * pleine = départ. La case visée est teintée de rouge. Jamais pour nos escouades.
+ */
+const annonceFront = new Map<string, [number, number, number, number]>();
+function dessinerAnnonce(g: CanvasRenderingContext2D, b: Bande, ch: { pts: [number, number][]; cum: number[] }, jour: number): void {
+  if (b.vers === undefined || b.depart === undefined) return;
+  const k = Math.min(1, Math.max(0, 1 - (b.depart - jour) / ANNONCE_DEPART));
+  const cle = `${b.id}:${b.tuile}:${b.vers}`;
+  let f = annonceFront.get(cle);
+  if (!f) {
+    // premier point du chemin hors de la case de départ : la frontière
+    let i = 1;
+    while (i < ch.pts.length - 1 && map.regionAt(ch.pts[i][0], ch.pts[i][1]) === b.tuile) i++;
+    const [fx, fy] = ch.pts[i], [ax, ay] = ch.pts[Math.max(0, i - 1)];
+    let dx = fx - ax, dy = fy - ay;
+    const n = Math.hypot(dx, dy) || 1;
+    dx /= n; dy /= n;
+    f = [fx, fy, dx, dy];
+    if (annonceFront.size > 200) annonceFront.clear();
+    annonceFront.set(cle, f);
+  }
+  const [fx, fy, dx, dy] = f, nx = -dy, ny = dx;
+  g.save();
+  // case visée teintée de rouge
+  const poly = map.contourCase(b.vers);
+  if (poly.length > 2) {
+    g.beginPath();
+    g.moveTo(poly[0][0], poly[0][1]);
+    for (const [x, y] of poly) g.lineTo(x, y);
+    g.closePath();
+    g.fillStyle = `rgba(214,52,44,${(0.55 * Math.min(1, k * 3)).toFixed(3)})`;
+    g.globalCompositeOperation = "multiply";
+    g.fill();
+    g.globalCompositeOperation = "source-over";
+  }
+  const L = 68, w = 7.2, tete = 2.4, hl = L * 0.42;
+  const ox = fx - dx * L * 0.45, oy = fy - dy * L * 0.45;
+  const P = (a: number, c: number): [number, number] => [ox + dx * a + nx * c, oy + dy * a + ny * c];
+  const pts = [P(0, w), P(L - hl, w), P(L - hl, w * tete), P(L, 0), P(L - hl, -w * tete), P(L - hl, -w), P(0, -w)];
+  const trace = () => {
+    g.beginPath();
+    g.moveTo(pts[0][0], pts[0][1]);
+    for (const [x, y] of pts) g.lineTo(x, y);
+    g.closePath();
+  };
+  g.shadowColor = "rgba(214,52,44,.8)";
+  g.shadowBlur = 10;
+  trace();
+  g.fillStyle = "rgba(60,10,10,.6)";
+  g.fill();
+  g.shadowBlur = 0;
+  // remplissage de la queue vers la pointe
+  g.save();
+  trace();
+  g.clip();
+  const [ex, ey] = P(L * k, 0);
+  g.beginPath();
+  g.moveTo(ox - dx * 3 + nx * 30, oy - dy * 3 + ny * 30);
+  g.lineTo(ex + nx * 30, ey + ny * 30);
+  g.lineTo(ex - nx * 30, ey - ny * 30);
+  g.lineTo(ox - dx * 3 - nx * 30, oy - dy * 3 - ny * 30);
+  g.closePath();
+  g.fillStyle = "rgba(214,52,44,.95)";
+  g.fill();
+  g.restore();
+  trace();
+  g.strokeStyle = "rgba(255,170,130,.9)";
+  g.lineWidth = 1.6;
+  g.stroke();
+  g.restore();
+}
 type DispoBande = { b: Bande; x: number; y: number; dir?: [number, number]; ombre: boolean; a?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number } };
 let dispoBandes: { t: number; liste: DispoBande[] } = { t: -1, liste: [] };
 const tampOmbre = document.createElement("canvas");
@@ -3339,6 +3444,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   const lisiere = (id: number) => map.voisins(id).some((v) => vu(v));
   const positionsBandes = new Map<number, [number, number]>();
   const aDessiner: DispoBande[] = [];
+  const annonces: { b: Bande; ch: { pts: [number, number][]; cum: number[] } }[] = [];
   for (const b of libres) {
     // C296 (Thomas, 2026-12-19 18 h 07 : « les ennemis, c'est pareil ») : une bande qui se met en marche part de
     // l'endroit où elle se tenait, pas d'une autre place de sa case
@@ -3354,7 +3460,9 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       const [nx, ny] = map.pointSur(ch, Math.min(1, p + 0.03));
       [x, y] = map.pointSur(ch, p);
       dir = [nx - x, ny - y];
-      colonne = { ch, L: ch.cum[ch.cum.length - 1] * p };
+      // C414 : pendant l'annonce, la bande reste groupée sur sa case, tournée vers sa destination
+      colonne = jour < b.depart ? undefined : { ch, L: ch.cum[ch.cum.length - 1] * p };
+      if (jour < b.depart) annonces.push({ b, ch });
       if (Math.hypot(dir[0], dir[1]) < 1e-3) dir = undefined;
       visible ||= vu(b.vers);
       proche ||= lisiere(b.vers);
@@ -3384,6 +3492,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     ombresBandes(g, aDessiner, t);
     return;
   }
+  for (const an of annonces) if (aDessiner.some((d) => d.b === an.b && !d.ombre)) dessinerAnnonce(g, an.b, an.ch, jour);
   for (const d of aDessiner) {
     // les ombres dans la brume ne se dessinent que dans la passe « brume » (au-dessus des nuages)
     if (d.ombre) continue;

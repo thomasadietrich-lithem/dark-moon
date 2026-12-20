@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.289 (2026-12-20)
+- La partie libre s'ouvre sans avoir fini la campagne.
+- Chapitre 5 : après « Ouvrir une Mine sur le fer », on passe tout de suite à l'objectif suivant (C419).
+- Une bande ennemie annonce son départ : une flèche rouge à cheval sur la frontière se remplit, et la case visée rougit (C414).
+- Les bandes écrites ne sortent plus dans votre territoire, et les apparitions changent de case à chaque fois (C415).
+
 ## 0.0.288 (2026-12-20)
 - Une escouade détruite libère sa place (2/2 redevient 1/2) et ses hommes comptent parmi les villageois morts (C408).
 - Une bande ennemie attaque la première case du joueur qu'elle touche, sans se promener à l'intérieur (C409).
