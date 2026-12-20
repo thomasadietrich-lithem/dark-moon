@@ -1,0 +1,100 @@
+/**
+ * Réglages du moteur de génération des parties libres (fil MODE LIBRE, Thomas 2026-12-20 : « placer les ressources
+ * dont on a besoin dans un certain rayon selon le niveau de développement ; démarrer avec des cases qui tournent,
+ * généralement au niveau 1 »). Le moteur est dans src/world/generation.ts ; la règle illustrée :
+ * https://claude.ai/artifact/G87czjc4G1Kn9YEwJamkyb. Les chiffres sont des exemples à régler par Thomas.
+ */
+import TERRAINS_JSON from "./terrains.json";
+
+/** Une case d'une carte peinte : biome, ressource, centre (carte 1280 × 720). */
+export interface CaseTerrain { b: string; r: string | null; x: number; y: number }
+/** Une carte peinte (carte de base ou variation) et les voisines de chaque case (terre, fleuve ou pont). */
+export interface Terrain { cle: string; cases: CaseTerrain[]; voisins: number[][] }
+
+/** Cartes peintes où l'on peut tirer une partie (scripts/terrains.py). */
+export const TERRAINS = (TERRAINS_JSON as unknown as { terrains: Terrain[] }).terrains;
+
+/** Une exigence de la règle : au moins une case de l'une de ces ressources à `anneau` cases de la citadelle, au plus. */
+export interface Exigence { ressources: string[]; anneau: number }
+
+/**
+ * Règle des anneaux (anneau 1 = voisine de la citadelle) : ce qu'il faut à portée selon l'âge de départ.
+ * Ressource de l'âge en cours tout près, celle de l'âge suivant un peu plus loin, la suivante encore plus loin.
+ * Version assouplie le 2026-12-20 : les cartes peintes n'ont qu'un filon de fer, la règle stricte ne laissait
+ * qu'un départ possible à l'âge II.
+ */
+export const EXIGENCES: Record<number, Exigence[]> = {
+  1: [{ ressources: ["bois"], anneau: 1 }, { ressources: ["nourriture", "elevage"], anneau: 1 }, { ressources: ["argile"], anneau: 2 }],
+  2: [{ ressources: ["bois"], anneau: 1 }, { ressources: ["nourriture", "elevage"], anneau: 1 }, { ressources: ["argile"], anneau: 2 }, { ressources: ["pierre"], anneau: 3 }],
+  3: [{ ressources: ["bois"], anneau: 1 }, { ressources: ["nourriture", "elevage"], anneau: 1 }, { ressources: ["argile"], anneau: 1 }, { ressources: ["pierre"], anneau: 2 }, { ressources: ["fer"], anneau: 4 }],
+  4: [{ ressources: ["bois"], anneau: 1 }, { ressources: ["nourriture", "elevage"], anneau: 1 }, { ressources: ["argile"], anneau: 1 }, { ressources: ["pierre"], anneau: 2 }, { ressources: ["fer"], anneau: 3 }],
+};
+
+/** Plafonds de l'anneau 1, pour que l'exploration garde son intérêt. */
+export const PLAFONDS = { memeRessource: 2, friches: 2, landesAvant: 3 };
+
+/** Biomes où la citadelle peut se poser (jamais sur l'eau, les landes ou la montagne). */
+export const BIOMES_CITADELLE = ["friche", "pre", "bois", "argile"];
+
+/** Chance de tirer chaque âge de départ (seuls les âges possibles sur une carte peinte restent dans le tirage). */
+export const POIDS_AGE: Record<number, number> = { 1: 50, 2: 35, 3: 10, 4: 5 };
+
+/** Bâtiment posé sur une case déjà à vous au départ : une ressource (ou l'une de plusieurs), niveau I. */
+export interface CaseDepart { ressources: string[] }
+
+/** Départ déjà développé selon l'âge (règle, section 3). */
+export interface DepartAge {
+  citadelle: number;
+  maisons: number;
+  cases: CaseDepart[];
+  /** Recherches déjà faites (ids de l'arbre, src/data/technologies.ts) ; le moteur ajoute celles des bâtiments posés. */
+  recherches: string[];
+  /** Stocks de départ, tirés entre deux bornes. */
+  stocks: Record<string, [number, number]>;
+  /** Influence de départ des trois factions (%), tirée entre deux bornes. */
+  influence: [number, number];
+}
+export const DEPART_AGE: Record<number, DepartAge> = {
+  1: { citadelle: 1, maisons: 1, cases: [], recherches: [], stocks: { or: [30, 55], bois: [18, 30], nourriture: [20, 30] }, influence: [10, 20] },
+  2: { citadelle: 2, maisons: 2, cases: [{ ressources: ["nourriture", "elevage"] }, { ressources: ["bois"] }], recherches: ["age2"],
+    stocks: { or: [40, 65], bois: [25, 35], nourriture: [20, 30] }, influence: [20, 35] },
+  3: { citadelle: 3, maisons: 3, cases: [{ ressources: ["nourriture"] }, { ressources: ["bois"] }, { ressources: ["argile"] }, { ressources: ["elevage", "nourriture"] }],
+    recherches: ["age2", "age3", "lumiere1"], stocks: { or: [60, 90], bois: [30, 45], nourriture: [25, 40], argile: [5, 15] }, influence: [25, 40] },
+  4: { citadelle: 4, maisons: 4, cases: [{ ressources: ["nourriture"] }, { ressources: ["bois"] }, { ressources: ["argile"] }, { ressources: ["elevage", "nourriture"] }, { ressources: ["pierre"] }],
+    recherches: ["age2", "age3", "age4", "lumiere1"], stocks: { or: [80, 120], bois: [35, 50], nourriture: [30, 45], argile: [10, 20], pierre: [5, 10] }, influence: [30, 45] },
+};
+
+/** Recherche qui permet de bâtir sur une ressource (niveau I). */
+export const RECHERCHE_RESSOURCE: Record<string, string> = {
+  nourriture: "champs1", elevage: "elevage1", peche: "peche1", bois: "bucheron1", argile: "argiliere1", pierre: "taille1", fer: "mine1",
+};
+
+/** Ressource qu'apporte chaque âge (l'âge I : bois et nourriture, déjà là). */
+export const RESSOURCE_AGE: Record<number, string> = { 2: "argile", 3: "pierre", 4: "fer" };
+
+/**
+ * Modèles d'objectifs (textes fixes, traduits dans src/i18n/en.ts). Le moteur en enchaîne quelques-uns selon l'âge
+ * de départ : découvrir la ressource de l'âge suivant, passer l'âge, bâtir dessus, s'étendre, faire des réserves.
+ */
+export const TEXTES_OBJECTIFS = {
+  decouvrir: { argile: "Découvrir une argilière", pierre: "Découvrir un plateau de pierre", fer: "Découvrir un filon de fer" } as Record<string, string>,
+  age: { 2: "Passer à l'âge II", 3: "Passer à l'âge III", 4: "Passer à l'âge IV", 5: "Passer à l'âge V" } as Record<number, string>,
+  batir: { briqueterie: "Construire une briqueterie", carriere: "Construire une carrière", mine: "Construire une mine" } as Record<string, string>,
+  etendre: { reg6: "Posséder 6 cases", reg8: "Posséder 8 cases" } as Record<string, string>,
+  reserves: "Réunir des réserves de nourriture et de bois",
+  maisons: "Agrandir les Maisons",
+};
+
+/** Objectifs finaux possibles : prendre une terre lointaine, ou tenir jusqu'au matin d'une lune de sang. */
+export const FINAUX = {
+  lointaine: { texte: "Revendiquer la terre lointaine", anneauMin: 4 },
+  lune: { texte: "Tenir jusqu'au matin de la première lune de sang" },
+};
+
+/** Titres de partie, tirés par la graine (textes fixes, traduits). */
+export const TITRES = ["Les terres sans maître", "Le domaine des brumes", "La marche du crépuscule", "Les confins d'Avalune", "Le val de la lune pâle", "La lisière oubliée", "Les champs du veilleur", "Le pays des feux éteints"];
+export const RECIT_LIBRE = "Une terre sauvage, tirée au sort. Bâtissez, explorez, et tenez bon face à la nuit.";
+export const CAMPAGNE_LIBRE = "Partie libre";
+
+/** Plus grande graine (on l'affiche en entier : six chiffres au plus). */
+export const GRAINE_MAX = 999999;

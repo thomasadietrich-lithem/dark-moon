@@ -76,10 +76,10 @@ export class Jeu {
   mortsFrac = 0;
   /** Option prise à chaque événement réglé (index), pour les gains conditionnels (s01 rév. 44). */
   optionsChoisies: Record<string, number> = {};
+  /** Graine de la partie libre tirée par le moteur de génération (src/world/generation.ts) ; absente sinon. */
+  graine?: number;
   /** Hasard propre à la partie (trouvailles d'exploration, départ variable) : état du générateur à graine, sauvegardé. */
   rngEtat = 20261218;
-  /** Graine de la partie (départ de la partie libre), envoyée avec les statistiques, les bugs et les avis. */
-  graine = 0;
   /** Entier tiré au hasard entre a et b (compris), avec le Rng de la partie (C368). */
   tirage(a: number, b: number): number {
     const rng = Rng.fromState(this.rngEtat);
@@ -94,11 +94,11 @@ export class Jeu {
   /** Prépare une nouvelle partie : en partie libre, l'or et le bois de départ sont tirés à la graine. */
   commencer(mode: "campagne" | "libre", graine: number, departMission?: Record<string, number | string>): void {
     this.mode = mode;
-    this.graine = graine >>> 0;
     const rng = new Rng(graine);
     // campagne : chaque mission fixe ses ressources de départ dans son scénario (Thomas, 2026-12-18 12 h 56)
-    if (mode === "campagne" && departMission) for (const [k, v] of Object.entries(departMission)) if (typeof v === "number") this.stocks[k as Stock] = v;
-    if (mode === "libre") {
+    // partie libre tirée par une graine : départ fixé par le moteur, comme une mission
+    if ((mode === "campagne" || this.graine) && departMission) for (const [k, v] of Object.entries(departMission)) if (typeof v === "number") this.stocks[k as Stock] = v;
+    if (mode === "libre" && !this.graine) {
       this.stocks.or = rng.int(DEPART_LIBRE.or[0], DEPART_LIBRE.or[1]);
       this.stocks.bois = rng.int(DEPART_LIBRE.bois[0], DEPART_LIBRE.bois[1]);
     }

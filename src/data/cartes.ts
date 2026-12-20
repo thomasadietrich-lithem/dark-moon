@@ -14,9 +14,11 @@ export const CARTES = Object.fromEntries(Object.entries(DONNEES).filter(([k]) =>
 export const CARTE_CAMPAGNE = "avalune";
 
 /** Variation jouée : celle qui liste la mission ; la partie libre et les missions sans variation prennent la carte complète (« 0 »). */
-export function variationDe(mode: "campagne" | "libre", mission: number): { carte: string; num: string; cle: string; v: Variation } {
+export function variationDe(mode: "campagne" | "libre", mission: number, terrain?: string): { carte: string; num: string; cle: string; v: Variation } {
   const c = CARTES[CARTE_CAMPAGNE];
-  const num = mode === "libre" ? "0" : Object.keys(c.variations).find((k) => c.variations[k].missions.includes(mission)) ?? "0";
+  // partie libre tirée par une graine : la carte peinte choisie par le moteur (« avalune_N »)
+  const tire = mode === "libre" && terrain?.startsWith(`${CARTE_CAMPAGNE}_`) ? terrain.slice(CARTE_CAMPAGNE.length + 1) : undefined;
+  const num = tire ?? (mode === "libre" ? "0" : Object.keys(c.variations).find((k) => c.variations[k].missions.includes(mission)) ?? "0");
   return { carte: CARTE_CAMPAGNE, num, cle: `${CARTE_CAMPAGNE}_${num}`, v: c.variations[num] };
 }
 
