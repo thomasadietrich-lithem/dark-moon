@@ -8,6 +8,7 @@ import { S03 } from "./scenarios/s03";
 import { S04 } from "./scenarios/s04";
 import { S05 } from "./scenarios/s05";
 import { RESERVE } from "./scenarios/reserve";
+import { genererPartie, type PartieGeneree } from "../world/generation";
 
 export const MISSIONS: Scenario[] = [S01, S02, S03, S04, S05];
 
@@ -24,8 +25,15 @@ export const LIBRE: Scenario = {
   saisons: { mode: "normal" },
 };
 
-/** Scénario d'une partie : la mission n de la campagne (1 à …), ou la partie libre. */
-export function scenarioDe(mode: "campagne" | "libre", mission: number): Scenario {
-  if (mode === "libre") return LIBRE;
+/** Scénario d'une partie : la mission n de la campagne (1 à …), ou la partie libre (tirée par sa graine, s'il y en a une). */
+export function scenarioDe(mode: "campagne" | "libre", mission: number, graine?: number): Scenario {
+  if (mode === "libre") return graine ? partieDe(graine).scenario : LIBRE;
   return MISSIONS[Math.min(MISSIONS.length, Math.max(1, mission)) - 1];
+}
+
+/** Partie libre tirée par sa graine (fil MODE LIBRE, 2026-12-20) ; gardée en mémoire, le tirage ne change jamais. */
+let derniere: PartieGeneree | null = null;
+export function partieDe(graine: number): PartieGeneree {
+  if (derniere?.graine !== graine) derniere = genererPartie(graine);
+  return derniere;
 }

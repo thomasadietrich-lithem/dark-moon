@@ -5,6 +5,7 @@
  * plus, pause, paramètres en trois onglets (Son, Affichage, Jeu), effacement en deux temps, fin de partie.
  * Les écrans sont dessinés à la taille de la maquette (844 × 390) puis agrandis par « zoom » (net, pas étiré).
  */
+declare const __ATELIER__: boolean;
 import { enregistrerPanneau, ouvrirSeul } from "./panneaux";
 import { poserRegistre } from "./registre";
 import type { Horloge } from "../core/calendrier";
@@ -14,6 +15,7 @@ import { CARTES, PARTICULARITE, variationDe } from "../data/cartes";
 import { srcPicto } from "../render/pictos";
 import { vignetteVariation } from "../render/variation";
 import { illustrationGoutte } from "./evenement";
+import { graineDe, normaliserGraine } from "../world/generation";
 
 declare const __VERSION__: string;
 declare const __CAMPAGNE__: string[];
@@ -39,7 +41,7 @@ export interface StatsFin {
 }
 
 export interface ActionsMenu {
-  nouvellePartie(mode?: "campagne" | "libre", mission?: number): void;
+  nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: number): void;
   /** Partie en cours, pour « Continuer » et la date de la Pause. */
   resume(): { mode: "campagne" | "libre"; mission: number; date: string; finie?: boolean; suivante?: number };
   sauver(): void;
@@ -201,7 +203,10 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5.jeu .bug{display:none}
 /* nouvelle partie */
 .m5 .choixjeu{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);display:flex;gap:18px}
-.m5 .voie{width:300px;height:230px;padding:16px 18px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;border-radius:12px}
+.m5 .voie .graine{display:flex;align-items:center;gap:6px;color:#e6dcc4;font-size:14px}
+.m5 .voie .graine input{width:92px;font:16px/1.2 inherit;text-align:center;letter-spacing:.08em;background:rgba(20,18,26,.55);color:#f2ecdc;border:1px solid rgba(225,210,175,.5);border-radius:6px;padding:4px 6px}
+.m5 .voie .graine .de{width:34px;height:34px;font-size:22px;line-height:1;background:rgba(40,38,48,.35);color:#f2ecdc;border:1px solid rgba(225,210,175,.5);border-radius:6px;cursor:pointer}
+.m5 .voie{width:300px;height:262px;padding:16px 18px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;border-radius:12px}
 .m5 .voie .mgrand{width:64px;height:64px;flex:none;border-radius:50%;border:1px solid rgba(225,210,175,.5);background:rgba(40,38,48,.35);display:flex;align-items:center;justify-content:center;color:#f2ecdc;margin-bottom:4px}
 .m5 .voie .mgrand svg{width:40px;height:40px}
 .m5 .voie h2{font-weight:normal;font-size:24px;letter-spacing:.12em;color:#f2ecdc;margin:0;text-shadow:0 1px 2px rgba(0,0,0,.5)}
@@ -683,10 +688,13 @@ export class Menu {
     }
     if (e === "jouer") {
       const etl = PREFS.lire<Record<string, number>>("etoiles", {}).libre ?? 0;
+      // Thomas (2026-12-20 18 h 51) : la partie libre s'ouvre une fois la campagne La Lune Noire finie (5 missions) ;
+      // l'atelier la garde ouverte pour essayer les graines
+      const libreOuverte = gagnees >= 5 || __ATELIER__;
       return `${retour}<div class="haut kick">${t("Nouvelle partie")}</div>
 <div class="choixjeu">
  <div class="voie panel"><div class="mgrand">${I.drapeau}</div><div class="kick">${t("Campagne")}</div><h2>${t("La Lune Noire")}</h2><div class="prog">${Math.min(5, gagnees)} / 5</div><div class="bas"><button class="btn" data-a="campagne">${t("Jouer")}</button></div></div>
- <div class="voie panel ferme"><div class="mgrand">${I.carte}</div><div class="kick">${t("Partie libre")}</div><h2>${t("Terres sauvages")}</h2><div class="prog">${etoilesTxt(etl)}</div><div class="bas"><button class="btn" disabled>${t("Bientôt")}</button></div></div>
+ <div class="voie panel${libreOuverte ? "" : " ferme"}"><div class="mgrand">${I.carte}</div><div class="kick">${t("Partie libre")}</div><h2>${t("Terres sauvages")}</h2><div class="prog">${libreOuverte ? etoilesTxt(etl) : t("Terminez d'abord La Lune Noire")}</div><div class="graine"><label for="m5graine">${t("Graine")}</label><input id="m5graine" inputmode="numeric" maxlength="6" value="${PREFS.lire("graine", graineDe(Date.now()))}"><button class="de" data-a="graine" aria-label="${t("Nouvelle graine")}">⚄</button></div><div class="bas"><button class="btn" data-a="libre">${t("Jouer")}</button></div></div>
 </div>`;
     }
     if (e === "boutique") {
@@ -838,9 +846,16 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
       credits: () => this.montrer("credits"),
       prm: () => this.ouvrirParametres(),
       campagne: () => ((this.missionVue = -1), this.montrer("campagne")),
+      // fil MODE LIBRE (Thomas, 2026-12-20) : la partie libre se lance par sa graine (même graine, même partie)
       libre: () => {
-        this.actions.nouvellePartie("libre");
+        const g = normaliserGraine(Number(this.sc.querySelector<HTMLInputElement>("#m5graine")?.value));
+        PREFS.ecrire("graine", g);
+        this.actions.nouvellePartie("libre", 1, g);
         this.fermer();
+      },
+      graine: () => {
+        const i = this.sc.querySelector<HTMLInputElement>("#m5graine");
+        if (i) i.value = String(graineDe(Date.now() ^ Number(i.value)));
       },
       mission: () => {
         this.actions.nouvellePartie("campagne", this.missionVue + 1);
