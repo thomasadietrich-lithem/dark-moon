@@ -17,7 +17,6 @@ jobs:
     uses: ./.github/workflows/aws-jeu.yml
     with:
       jeu: mooncrown
-      compte: ${{ vars.AWS_COMPTE }}
   pilotage:
     needs: jeu
     runs-on: ubuntu-latest
@@ -29,7 +28,7 @@ jobs:
       - name: Connexion a AWS (sans cle, role lth-github-pilotage)
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::${{ vars.AWS_COMPTE }}:role/lth-github-pilotage
+          role-to-assume: arn:aws:iam::906515679954:role/lth-github-pilotage
           role-session-name: github-pilotage-${{ github.run_id }}
           aws-region: eu-west-3
           mask-aws-account-id: true

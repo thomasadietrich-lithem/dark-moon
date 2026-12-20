@@ -11,9 +11,10 @@ on:
         type: string
         required: true
       compte:
-        description: Numero du compte AWS de LTH (variable AWS_COMPTE du depot)
+        # Le numero d'un compte AWS n'est pas un secret (AWS le dit) ; il reste masque dans les journaux.
+        description: Numero du compte AWS de LTH Studio
         type: string
-        required: true
+        default: "906515679954"
 jobs:
   aws:
     name: AWS ${{ inputs.jeu }}

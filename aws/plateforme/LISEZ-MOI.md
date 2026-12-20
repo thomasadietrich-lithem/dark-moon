@@ -33,7 +33,7 @@ CloudShell ── installer.sh ──▶ pile lth-socle                     main
 
 ## Ajouter un jeu
 
-1. Dans son dépôt : `aws/jeu.json` et `.github/workflows/aws.yml` (copier ceux de Leutenheim), variable `AWS_COMPTE`.
+1. Dans son dépôt : `aws/jeu.json` et `.github/workflows/aws.yml` (copier ceux de Leutenheim).
 2. Dans `socle.yaml` : un rôle `lth-github-<jeu>` ; relancer `installer.sh`.
 3. Dans `pilotage.yaml` et `portail/index.html` : un onglet de plus.
 
