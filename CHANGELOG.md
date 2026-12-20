@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.266 — 20 décembre 2026
+- C371 : une bande qui marche vers une case du joueur y entre dès qu'elle passe la frontière. L'attaque de la case, et le combat contre une escouade présente, commencent aussitôt, au lieu d'attendre qu'elle atteigne le centre de la case.
+- C370 : quand des habitants emménagent, le pion de la population monte au-dessus de la citadelle avec le nombre d'arrivants.
+
 ## 0.0.265 — 20 décembre 2026
 - C366 : l'échéance d'un objectif est un « ! » entre deux mois sur le calendrier, à la place du chevron. La nuit de lune de sang ralentit le temps (40 %), avec un voile rouge léger qui bat sur les bords de l'écran.
 - C368 : les prospections rapportent moins, avec un gain tiré au hasard entre la moitié et le maximum affiché. Par exemple, nourriture et bois rapportent de 4 à 8 à l'âge I. La taxe d'urgence ne change pas.

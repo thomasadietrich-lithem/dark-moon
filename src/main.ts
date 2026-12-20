@@ -1648,6 +1648,11 @@ function draw(): void {
         if (b.morts > 0) { jeu.mortsAlerte += b.morts; jeu.mortsMission += b.morts; son.jouer("mort_villageois"); }
         if (b.froid) { jeu.froidMorts = b.froid; jeu.froidJusqua = horloge.jour + 30; }
         // C363 (Thomas, 2026-12-20 10 h 45) : une notification à chaque arrivée d'habitants ; une seule quand les Maisons sont pleines
+        // C370 (Thomas, 2026-12-20 15 h 35) : un petit pion, comme celui du widget, monte au-dessus de la citadelle
+        if (b.arrivees && map.citadelle >= 0) {
+          const fc = map.fiches[map.citadelle];
+          if (fc) map.gains.push({ picto: PICTO_STOCK.population, quantite: b.arrivees, t0: performance.now() / 1000, x: fc.x, y: fc.y });
+        }
         if (b.arrivees) journal.ajouter("info", tr("Nouveaux habitants"), (b.arrivees > 1 ? tr("{n} familles emménagent dans vos Maisons.") : tr("Une famille emménage dans vos Maisons.")).replace("{n}", String(b.arrivees)));
         if (b.plein && !jeu.pleinSignale) { jeu.pleinSignale = true; journal.ajouter("info", tr("Maisons pleines"), tr("Plus de place pour de nouveaux venus : bâtissez des Maisons à la citadelle.")); }
         if (!b.plein) jeu.pleinSignale = false;

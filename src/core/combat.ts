@@ -215,7 +215,10 @@ export class Bataille {
     for (const b of this.bandes) {
       if (this.combatSur(b.tuile)) continue;
       if (b.vers !== undefined && b.arrivee !== undefined) {
-        if (jour >= b.arrivee) {
+        // C371 (Thomas, 2026-12-20 15 h 38) : une bande qui marche vers une case du joueur y entre dès qu'elle passe
+        // la frontière (mi-chemin) : l'attaque et le combat contre une escouade présente commencent aussitôt
+        const passe = b.depart !== undefined && carte.possede(b.vers) && (jour - b.depart) / Math.max(0.01, b.arrivee - b.depart) >= 0.5;
+        if (jour >= b.arrivee || passe) {
           // sortir de la brume (case non explorée) vers une case vue : attaque surprise
           b.surprise = carte.cachee?.(b.tuile) && !carte.cachee(b.vers) ? jour + SURPRISE.jours : undefined;
           b.tuile = b.vers;
