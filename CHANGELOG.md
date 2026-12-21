@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.342
+
+- C517 : écran de fin, boutons « Voir la carte » (le bilan se cache, le temps reste arrêté, « Revenir au bilan » le rouvre) et « Mode sans fin » avec un cadenas (à venir).
+- C529 : option « ? » : seul l'effet sur les factions et la Peur devient « ? » ; le coût et les pertes restent toujours affichés ; les gains ne se cachent qu'avec gain_mystere.
+
 ## 0.0.341
 
 - C527 : mission 5 rév. 50, réfugiés : plus d'« abri » ; les nouveaux venus attendent des Maisons.

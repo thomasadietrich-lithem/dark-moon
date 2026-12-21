@@ -249,7 +249,11 @@ export class FenetreEvenement {
       const gn = document.createElement("span");
       gn.className = "c gn";
       const gains = ((o as unknown[])[3] as { gain?: Record<string, unknown> } | undefined)?.gain ?? {};
-      for (const [k, v] of Object.entries(gains)) {
+      // C529 (Thomas, 2026-12-21 22 h 15 : « les coûts sont jamais inconnus ; les gains peuvent être inconnus ») :
+      // gain_mystere cache seulement les gains ; les pertes restent affichées
+      const gainMystere = !!((o as unknown[])[3] as { gain_mystere?: unknown } | undefined)?.gain_mystere;
+      if (gainMystere && Object.keys(gains).length) gn.insertAdjacentHTML("beforeend", `<span class="mys">?</span>`);
+      for (const [k, v] of gainMystere ? [] : Object.entries(gains)) {
         // C279 (Thomas, 2026-12-19 17 h 24) : un gain « explore » (numéro de région ou lieu_final) n'est pas un nombre
         // pour le joueur : on montre le picto de zone (celui des cases du passage d'âge) et « +1 »
         if (k === "explore") {
@@ -285,9 +289,9 @@ export class FenetreEvenement {
         gn.appendChild(sp);
       }
       if (!gn.childElementCount) gn.innerHTML = `<span class="fr">—</span>`;
-      // C493 : option « ? » : ni gains ni effets montrés, un « ? » à la place
+      // C493 / C529 : option « ? » : l'effet sur les factions et la Peur devient « ? » ; le coût, les gains et les
+      // pertes restent affichés (les gains ne se cachent qu'avec gain_mystere)
       const mystere = !!((o as unknown[])[3] as { mystere?: unknown } | undefined)?.mystere;
-      if (mystere) gn.innerHTML = `<span class="mys">?</span>`;
       if (reac) {
         b.classList.add("reac");
         b.append(n);

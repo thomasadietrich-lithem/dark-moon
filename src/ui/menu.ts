@@ -135,6 +135,8 @@ const ECRITES = 5;
 /** Question des statistiques et code joueur (Thomas, 2026-12-20). */
 /** C399 : petite lune pleine pour noter le scénario (distincte des étoiles du résultat) */
 /** C391 : plume d'écriture (avis du joueur en fin de mission) */
+/** C517 : petit cadenas du bouton « Mode sans fin » (à débloquer plus tard). */
+const CADENAS = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" stroke="none"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>`;
 const PLUME = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 3c-7 1-12 6-14 14l-2 4"/><path d="M20 3c0 7-5 12-13 13"/><path d="M9 14l5-5"/></svg>`;
 const CSS_STATS = `
 .m5 .conf.accord{border-color:rgba(225,210,175,.45);width:420px}
@@ -299,7 +301,10 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .facs .b{width:14px;height:36px;border-radius:3px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
 .m5 .facs .b i{position:absolute;left:0;right:0;bottom:0}
 .m5 .facs .leg{align-items:flex-start!important;font-size:10.5px;opacity:.7;line-height:1.35;margin-left:4px}
-.m5 .act{display:flex;gap:10px;justify-content:center;margin-top:3px}
+.m5 .act{display:flex;gap:10px;justify-content:center;margin-top:3px;flex-wrap:wrap}
+.m5 .act .verrou{opacity:.55;cursor:default;display:inline-flex;align-items:center;gap:6px}
+.m5 .act .verrou svg{width:13px;height:13px}
+.bilanfin{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:31;font:600 15px Georgia,serif;color:#f0e2be;background:rgba(20,24,48,.94);border:1.5px solid rgba(222,184,92,.95);border-radius:20px;padding:9px 20px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 /* C391 (Thomas, 2026-12-20 18 h 28) : écran de fin sur parchemin, avis du joueur (étoiles + plume), places des succès */
 .m5 .fin.parch{width:720px;padding:12px 30px 12px;gap:6px;font-family:'IM Fell English',Georgia,serif;color:#2a1f16;border:0;border-radius:0;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .2  0 0 0 .175 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>"),radial-gradient(ellipse at 40% 40%,#f0e5ca,#e6d6b2 60%,#d3bb90);background-blend-mode:multiply;box-shadow:none;filter:drop-shadow(0 12px 24px rgba(0,0,0,.4))}
 .m5 .fin.parch h2{font-size:28px;line-height:1;color:#3a2a1a;text-shadow:none;font-family:'IM Fell English SC',Georgia,serif}
@@ -842,7 +847,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
  ${s.influenceActive === false ? `<div class="kpi gris"><div class="lab">${t("Factions")}</div><div class="v">—</div><div class="s">${t("pas encore en jeu")}</div></div>` : `<div class="kpi"><div class="lab">${t("Factions")}</div><div class="facs">${barre(fa.a, "#d9b45a")}${barre(fa.m, "#9fb4c8")}${barre(fa.c, "#c9a0d8")}<div class="leg">${t("Aristocrates")} ${Math.round(fa.a)} %<br>${t("Miliciens")} ${Math.round(fa.m)} %<br>${t("Clergé")} ${Math.round(fa.c)} %</div></div></div>`}
 </div>
 <div class="avis"><span class="succes"><span class="lab">${t("Succès")}</span><span class="pl"></span><span class="pl"></span><span class="pl"></span></span><span class="sepv"></span><span class="lab">${t("Votre avis")}</span><span class="note n1">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span><span class="sepv"></span><button class="plume" data-plume>${PLUME}<span>${t("Écrire un commentaire")}</span></button></div>
-<div class="act">${f.suivante ? `<button class="btn" data-a="suivante">${t("Mission suivante")}</button>` : ""}<button class="btn${f.suivante ? " sec" : ""}" data-a="rejouer">${t("Rejouer")}</button><button class="btn sec" data-a="principal">${t("Menu principal")}</button></div></div>`;
+<div class="act">${f.suivante ? `<button class="btn" data-a="suivante">${t("Mission suivante")}</button>` : ""}<button class="btn${f.suivante ? " sec" : ""}" data-a="rejouer">${t("Rejouer")}</button><button class="btn sec" data-a="voircarte">${t("Voir la carte")}</button><button class="btn sec verrou" disabled title="${t("Bientôt")}">${CADENAS}${t("Mode sans fin")}</button><button class="btn sec" data-a="principal">${t("Menu principal")}</button></div></div>`;
   }
 
   /** Actions des boutons de l'écran affiché. */
@@ -932,6 +937,15 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
         finDePartie();
         this.actions.nouvellePartie();
         this.root.classList.remove("on");
+      },
+      // C517 (Thomas, 2026-12-21 21 h 56) : « Voir la carte » cache le bilan, le temps reste arrêté ; un bouton le rouvre
+      voircarte: () => {
+        this.root.classList.remove("on");
+        const b = document.createElement("button");
+        b.className = "bilanfin";
+        b.textContent = tr("Revenir au bilan");
+        b.onclick = () => { b.remove(); this.root.classList.add("on"); this.montrer("fin"); };
+        document.body.appendChild(b);
       },
       principal: () => {
         this.fin = null;

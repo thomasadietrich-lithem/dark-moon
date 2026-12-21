@@ -1500,4 +1500,7 @@ export const EN: Record<string, string> = {
   "Les pêcheurs du lac ont abandonné leurs barques. Ils offrent leurs bras pour la carrière. Il faudra leur bâtir des Maisons.": "The lake fishermen have abandoned their boats. They offer their arms for the quarry. You will have to build them Houses.",
   "Les prendre tous pour la carrière": "Take them all for the quarry",
   "N'en prendre que deux": "Take only two",
+  "Voir la carte": "See the map",
+  "Mode sans fin": "Endless mode",
+  "Revenir au bilan": "Back to the summary",
 };
