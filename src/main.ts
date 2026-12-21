@@ -1131,8 +1131,8 @@ function poserCaisses(): void {
     // C235 (Thomas, 2026-12-19 10 h 55) : une notification annonce la trouvaille, avec un viseur qui y mène
     const cx = c.x, cy = c.y;
     astuces.ajouterNotions([{
-      titre: c.explo ? "Exploration" : "Prospection",
-      texte: (c.explo ? tr("Les explorateurs ont trouvé : {r}. Touchez la caisse sur la carte pour la ramasser.") : tr("Les prospecteurs ont trouvé : {r}. Touchez la caisse sur la carte pour la ramasser.")).replace("{r}", tr(NOM_STOCK[c.stock as Stock]).toLowerCase()),
+      titre: c.butin ? "Butin" : c.explo ? "Exploration" : "Prospection",
+      texte: (c.butin ? tr("La bande vaincue a laissé : {r}. Touchez la caisse sur la carte pour la ramasser.") : c.explo ? tr("Les explorateurs ont trouvé : {r}. Touchez la caisse sur la carte pour la ramasser.") : tr("Les prospecteurs ont trouvé : {r}. Touchez la caisse sur la carte pour la ramasser.")).replace("{r}", tr(NOM_STOCK[c.stock as Stock]).toLowerCase()),
       cibles: [],
       viser: () => cam.focus(cx, cy, Math.max(cam.zoom, 2.2)),
       encore: () => jeu.caisses.includes(c),
@@ -1358,6 +1358,12 @@ function finirChantiers(): void {
     if (horloge.jour - f.jour < 2) son.jouer(f.vainqueur === "allie" ? "batiment_termine" : "chantier_annule", 0.7);
     // C476 : une victoire fait baisser la Peur (−1 par crâne de la bande vaincue)
     if (horloge.jour - f.jour < 2 && f.vainqueur === "allie" && f.cranes) jeu.effrayer(-PEUR_VICTOIRE_CRANE * f.cranes, "Victoires");
+    // C539 (Thomas, 2026-12-21 22 h 29-31 : « certaines troupes ennemies lâchent des ressources », « des caisses de drop
+    // normales ») : une bande vaincue laisse parfois une caisse sur sa case, plus souvent si elle était grosse
+    if (horloge.jour - f.jour < 2 && f.vainqueur === "allie" && jeu.alea() < Math.min(0.6, 0.25 + 0.1 * (f.cranes ?? 1))) {
+      const k = f.cranes ?? 1, or = jeu.alea() < 0.7;
+      jeu.caisses.push({ stock: or ? "or" : "nourriture", gain: or ? 3 + 2 * k : 5 + 3 * k, x: NaN, y: NaN, tuile: f.tuile, butin: true, pose: horloge.jour, clignote: false });
+    }
   }
   for (const c of jeu.avance(horloge.jour)) {
     // fil SONS (Thomas, 2026-12-20 18 h 20) : une escouade levée sonne comme une revendication

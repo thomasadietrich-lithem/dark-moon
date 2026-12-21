@@ -734,7 +734,7 @@ export class Jeu {
   lunesEcrites?: number;
   expeditions: { stock: Stock; gain: number; debut: number; fin: number; /** C326 : case où la caisse sera trouvée, choisie au départ. */ tuile?: number; leurres?: number[] }[] = [];
   /** C219 (Thomas, 2026-12-19 11 h 20) : caisses rapportées par la prospection, posées sur la carte, à ramasser. */
-  caisses: { stock: Stock; gain: number; x: number; y: number; /** C312 : posée sur cette case (trouvaille d'exploration). */ tuile?: number; explo?: boolean; /** C335 : jour de pose */ pose?: number; clignote?: boolean }[] = [];
+  caisses: { stock: Stock; gain: number; x: number; y: number; /** C312 : posée sur cette case (trouvaille d'exploration). */ tuile?: number; explo?: boolean; /** C539 : butin d'une bande vaincue */ butin?: boolean; /** C335 : jour de pose */ pose?: number; clignote?: boolean }[] = [];
   /** Retours d'expédition depuis la dernière lecture (pour l'affichage). */
   retours: { stock: Stock; gain: number }[] = [];
 

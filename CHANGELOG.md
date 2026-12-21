@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.344 — 2026-12-21
+
+- C539 : une bande vaincue laisse parfois une caisse normale sur sa case (25 % + 10 % par crâne, 60 % au plus) : or (3 + 2 par crâne) ou nourriture (5 + 3 par crâne) ; notification « Butin » dans la cloche.
+
 ## 0.0.343 — 2026-12-21
 
 - C531 : trajets des escouades : le tablier des ponts va de rive à rive dans la grille des chemins (les disques de 15 px ne touchaient pas toujours la terre, d'où des barques et des lignes droites) ; une cellule de marge le long des cases sous la brume ; le lissage est annulé s'il coupe par la brume ou l'eau ; caches de trajets vidés quand l'eau change. Essai sur toutes les paires de cases (M1, M3, M4, M5) : OK.

@@ -1503,4 +1503,6 @@ export const EN: Record<string, string> = {
   "Voir la carte": "See the map",
   "Mode sans fin": "Endless mode",
   "Revenir au bilan": "Back to the summary",
+  "Butin": "Loot",
+  "La bande vaincue a laissé : {r}. Touchez la caisse sur la carte pour la ramasser.": "The defeated band left: {r}. Tap the crate on the map to pick it up.",
 };
