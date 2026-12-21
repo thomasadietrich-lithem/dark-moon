@@ -622,6 +622,39 @@ for i in targets:
     if costs[on_road[k, 0], on_road[k, 1]] > 400:
         continue
     add_path(m.traceback(tuple(on_road[k])))
+# ponts ajoutés (Thomas, 2026-12-21 : plus de barques en 0.0.318 ; le fil TROUPES a choisi les deux passages qui
+# raccourcissent le plus les trajets) : une route franchit la rivière entre ces cases, au milieu de leur frontière,
+# jamais au coin de trois cases ni au débouché d'un lac, là où la brume d'une case voisine cacherait le pont
+PONTS_AJOUTES = [(10, 20), (1, 25)]
+_tri = np.zeros((H, W), bool)
+for dy_, dx_ in ((0, 2), (2, 0), (2, 2), (2, -2)):
+    a_ = region[2:-2, 2:-2]
+    b_ = np.roll(np.roll(region, -dy_, 0), -dx_, 1)[2:-2, 2:-2]
+    c_ = np.roll(np.roll(region, dy_, 0), dx_, 1)[2:-2, 2:-2]
+    _tri[2:-2, 2:-2] |= (a_ != b_) & (a_ != c_) & (b_ != c_)
+_loin = np.minimum(np.minimum(ndimage.distance_transform_edt(~_tri), ndimage.distance_transform_edt(~lake_r)), coast_d * 0.6)
+for pa, pb in PONTS_AJOUTES:
+    fr = ndimage.binary_dilation(region == pa, iterations=3) & ndimage.binary_dilation(region == pb, iterations=3) & (riv > 0.3)
+    if not fr.any():
+        continue
+    cand_ = np.argwhere(fr)
+    by, bx = cand_[int(np.argmax(_loin[fr]))]
+    cs2 = cs.copy()
+    riv_s = riv[::RS, ::RS] > 0.3
+    pres = np.hypot(np.arange(cs2.shape[0])[:, None] - by / RS, np.arange(cs2.shape[1])[None, :] - bx / RS) < 16 / RS
+    cs2[riv_s & ~pres] = 1e6
+    cs2[pres & riv_s] = 2
+    m = MCP_Geometric(cs2, fully_connected=True)
+    costs_, _ = m.find_costs([(int(by) // RS, int(bx) // RS)])
+    moities = []
+    for s_ in (pa, pb):   # de chaque rive, jusqu'à la route la plus proche dans la case (ou son cœur s'il n'y en a pas)
+        cibles = [(int(y) // RS, int(x) // RS) for ln in road_lines for x, y in ln[::2] if region[min(H - 1, int(y)), min(W - 1, int(x))] == s_]
+        if not cibles:
+            dmi = ndimage.distance_transform_edt(region == s_)
+            cy_, cx_ = np.unravel_index(int(np.argmax(dmi)), dmi.shape)
+            cibles = [(cy_ // RS, cx_ // RS)]
+        moities.append(m.traceback(min(cibles, key=lambda c: costs_[c])))
+    add_path(moities[0][::-1] + moities[1][1:])
 if VARIATION:
     # même tracé que la carte de base : les pistes des bâtiments, les ponts et les routes du jeu restent valables
     _rp = _json.load(open("art/export/routes_peintes.json"))
