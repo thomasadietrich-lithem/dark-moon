@@ -606,17 +606,18 @@ const ECU_R = 24;
  * l'écu qui flotte au-dessus de l'étendard ; s'il sortirait par le haut de l'écran, il passe sous l'escouade, et il est
  * toujours poussé dans le cadre (entièrement visible et touchable).
  */
-function ecuEcran(e: Escouade): [number, number] | null {
+function ecuEcran(e: Escouade): [number, number, boolean] | null {
   const p = positions().get(e.id);
   if (!p) return null;
   const b = boiteEscouade(rangDe(jeu.rangMilitaire), p.x, p.y);
   let [sx, sy] = versEcran(p.x, b.y0);
   sy -= ECU_R + 8;
   const haut = cam.ry + ECU_R + 70, bas = cam.ry + cam.rh - ECU_R - 70;
-  if (sy < haut) sy = versEcran(p.x, b.y1)[1] + ECU_R + 10;
+  const dessous = sy < haut;
+  if (dessous) sy = versEcran(p.x, b.y1)[1] + ECU_R + 10;
   sx = Math.min(cam.rx + cam.rw - ECU_R - 6, Math.max(cam.rx + ECU_R + 6, sx));
   sy = Math.min(bas, Math.max(haut, sy));
-  return [sx, sy];
+  return [sx, sy, dessous];
 }
 
 /** C502 : bouton « Reculer » sous l'écu de l'escouade prise (seulement si elle a une case d'avant). */
@@ -648,13 +649,15 @@ function dessinerEcus(g: CanvasRenderingContext2D): void {
     g.beginPath(); g.arc(x - 2, y, 9, 0, Math.PI * 2); g.fill();
     g.fillStyle = "rgba(20,24,48,1)";
     g.beginPath(); g.arc(x + 3, y - 2, 8, 0, Math.PI * 2); g.fill();
-    // rang : 1 à 3 chevrons sous le médaillon
+    // rang : 1 à 3 chevrons entre le médaillon et l'escouade, pointés vers elle
+    // C525 (Thomas, 2026-12-21 22 h 08) : quand l'écu passe sous l'escouade, les chevrons passent au-dessus et se retournent
     const n = Math.min(3, rangDe(jeu.rangMilitaire) + 1);
+    const s0 = c[2] ? -1 : 1;
     g.strokeStyle = "rgba(236,200,110,1)";
     g.lineWidth = 2;
     for (let i = 0; i < n; i++) {
-      const cy = y + ECU_R - 1 + i * 4;
-      g.beginPath(); g.moveTo(x - 6, cy); g.lineTo(x, cy + 3); g.lineTo(x + 6, cy); g.stroke();
+      const cy = y + s0 * (ECU_R - 1 + i * 4);
+      g.beginPath(); g.moveTo(x - 6, cy); g.lineTo(x, cy + s0 * 3); g.lineTo(x + 6, cy); g.stroke();
     }
     g.restore();
     const bt = choisie ? boutonReculer(e) : null;
@@ -964,9 +967,20 @@ function choixPour(id: number): Choix[] {
   // C379 (Thomas, 2026-12-20 16 h 07) : la recherche qui manque se lance d'un clic, juste avant « Construire »
   const rc = bat && c?.gris ? choixRecherche(LIGNE_BATIMENT[bat.id], niv + 1, c.nom) : null;
   const rb = br?.gris ? choixRecherche("lumiere", 1, tr("Brasero")) : null;
+  // C526 (Thomas, 2026-12-21 22 h 09 : « ça prête à confusion ») : sur la case de la tour de Malbuisson, ni recherche
+  // ni tour de guet dans la roue
+  if (caseTourMalbuisson(id)) return [c, br, choixRenover(id)].filter((x): x is Choix => !!x);
   const tg = choixTour(id);
   const rt = tg?.gris ? choixRecherche("lumiere", 2, tr("Tour de guet")) : null;
   return [rc, c, rb, br, rt, tg, choixRenover(id)].filter((x): x is Choix => !!x);
+}
+
+/** C526 : case qui porte la tour de Malbuisson (objectif « tour » ou lieu à rénover du scénario). */
+function caseTourMalbuisson(id: number): boolean {
+  if (jeu.mode !== "campagne") return false;
+  const rTour = (SC.objectifs.find((o) => o.id === "tour")?.mesure as { region?: number } | undefined)?.region;
+  const fm = (SC as { objectif_final_mesure?: { type?: string; region?: number } }).objectif_final_mesure;
+  return id === rTour || (fm?.type === "renover_lieu" && fm.region === id);
 }
 
 /** C379 : segment « Rechercher » de la roue : lance la recherche, ou la met en file si une autre tourne. */
@@ -3163,8 +3177,22 @@ const ESPACE_FENETRES = 15;
 function fenetreAttend(): boolean {
   return horloge.jour < (jeu.derniereFenetre ?? -1e9) + ESPACE_FENETRES;
 }
+/**
+ * C522 (Thomas, 2026-12-21 22 h 01 : « on nous demande immédiatement à qui on veut donner la clé, alors qu'il y a des
+ * soldats en plein milieu ») : tant qu'un combat a lieu sur vos terres ou à leur bord, ou qu'une bande occupe une de vos
+ * cases, les événements d'histoire attendent, et un losange déjà posé ne s'ouvre pas de lui-même. Au plus 20 jours.
+ */
+const CALME_ATTENTE_MAX = 20;
+let agiteDepuis: number | null = null;
+function agitation(): boolean {
+  const chezVous = (t: number) => map.statuts.get(t) === "possede" || map.voisins(t).some((v) => map.statuts.get(v) === "possede");
+  const agite = jeu.bataille.combats.some((c) => chezVous(c.tuile)) || (jeu.contestees ?? []).length > 0;
+  if (!agite) { agiteDepuis = null; return false; }
+  agiteDepuis ??= horloge.jour;
+  return horloge.jour < agiteDepuis + CALME_ATTENTE_MAX;
+}
 function alerterEvenement(id: string, sur: string): void {
-  if (jeu.evenementsFaits.includes(id) || jeu.alerteEvt || fenetreAttend()) return;
+  if (jeu.evenementsFaits.includes(id) || jeu.alerteEvt || fenetreAttend() || agitation()) return;
   jeu.alerteEvt = { id, sur, debut: horloge.jour, duree: ALERTE_DUREE };
   son.jouer("alerte");
   const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? EV_GENERIQUES.find((x) => x.id === id);
@@ -3186,6 +3214,7 @@ function majAlerte(): void {
   const a = jeu.alerteEvt;
   if (!a || horloge.jour < a.debut + a.duree) return;
   if (evenement?.ouvert) return;
+  if (agitation()) return; // C522 : le losange attend la fin du combat (20 jours au plus)
   // au bout du temps, l'événement ne se règle jamais seul : sa fenêtre s'ouvre, temps arrêté, et il faut choisir (Thomas, 2026-12-17)
   jeu.alerteEvt = null;
   lancerEvenement(a.id, a.sur, undefined, true);
@@ -4029,8 +4058,9 @@ function dessinerAnnonce(g: CanvasRenderingContext2D, b: Bande, ch: { pts: [numb
   g.stroke();
   g.restore();
 }
-type DispoBande = { b: Bande; x: number; y: number; dir?: [number, number]; ombre: boolean; a?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number } };
-let dispoBandes: { t: number; liste: DispoBande[] } = { t: -1, liste: [] };
+type DispoBande = { b: Bande; x: number; y: number; dir?: [number, number]; ombre: boolean; nuage?: boolean; a?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number } };
+type AnnonceBande = { b: Bande; ch: { pts: [number, number][]; cum: number[] } };
+let dispoBandes: { t: number; liste: DispoBande[]; annonces: AnnonceBande[] } = { t: -1, liste: [], annonces: [] };
 const tampOmbre = document.createElement("canvas");
 const gOmbre = tampOmbre.getContext("2d")!;
 /**
@@ -4072,6 +4102,34 @@ function ombresBandes(g: CanvasRenderingContext2D, liste: DispoBande[], t: numbe
 const derniereA = new Map<number, [number, number]>();
 const derniereE = new Map<number, [number, number]>();
 let tGlisse = 0;
+/** Passe « brume » des bandes : ombres qui rôdent, bandes visibles sous les nuages (C521) et leurs flèches, « z z z ». */
+function bandesSurBrume(g: CanvasRenderingContext2D, liste: DispoBande[], annonces: AnnonceBande[], t: number, px: number, jour: number): void {
+  dessinerElementsScenario(g, px, t);
+  ombresBandes(g, liste, t);
+  for (const an of annonces) if (liste.some((d) => d.b === an.b && !d.ombre && d.nuage)) dessinerAnnonce(g, an.b, an.ch, jour);
+  for (const d of liste) if (!d.ombre && d.nuage) dessinerUneBande(g, d, t, px, jour);
+  // C498 : les « z z z » des bandes endormies, au-dessus des nuages
+  for (const d of liste) if (d.b.dort && d.b.vers === undefined && !d.colonne && (d.a ?? 1) >= 1) dessinerZzz(g, d.x, d.y, t, px);
+}
+
+/** Une bande visible (au repos ou en colonne). */
+function dessinerUneBande(g: CanvasRenderingContext2D, d: DispoBande, t: number, px: number, jour: number): void {
+  if (d.colonne) {
+    // en marche : en colonne lâche sur son chemin, jamais sur l'eau (Thomas, 2026-12-17)
+    const c = d.colonne;
+    dessinerColonne(g, d.b.famille, MEMBRES_CRANES[Math.min(5, d.b.cranes)], (r) => map.pointRecul(c.ch, c.L, r), t, d.b.id, (x, y) => !map.surEau(x, y));
+    cranesSous(g, d.b.cranes, d.x, d.y + 14, px);
+    return;
+  }
+  g.globalAlpha = d.a ?? 1;
+  // C453 : endormie (bannière couchée, brume bleue, z z z), réveil (anneaux rouges et « ! »), active (œil rouge)
+  const depuisEveil = d.b.eveilA !== undefined ? jour - d.b.eveilA : 99;
+  dessinerBande(g, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined || (d.a ?? 1) < 1, d.dir,
+    { dort: !!d.b.dort, eveil: depuisEveil < 2.5 ? depuisEveil / 2.5 : undefined, actif: !d.b.dort && (d.b.eveilJusqu ?? -1) > jour, px });
+  cranesSous(g, d.b.cranes, d.x, d.y + 30, px);
+  g.globalAlpha = 1;
+}
+
 function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, couche: "sol" | "brume"): void {
   // C504 : pas de temps du glissement des bandes, compté une fois par image (passe « sol »)
   const dtGlisse = couche === "sol" ? Math.min(0.1, Math.max(0, t - tGlisse)) : 0;
@@ -4180,8 +4238,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   // bandes : réparties sur leur case (jamais toutes au même endroit) ; autour des murs pendant un siège
   // perf (audit 2026-12-17) : la disposition se calcule une fois par image, la passe « brume » la réutilise
   if (couche === "brume" && dispoBandes.t === t) {
-    dessinerElementsScenario(g, px, t);
-    ombresBandes(g, dispoBandes.liste, t);
+    bandesSurBrume(g, dispoBandes.liste, dispoBandes.annonces, t, px, jour);
     return;
   }
   const libres = B.bandes.filter((b) => !(B.combatSur(b.tuile) && b.vers === undefined));
@@ -4209,7 +4266,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   const contigu = (id: number) => map.statuts.get(id) === "possede" || map.voisins(id).some((v) => map.statuts.get(v) === "possede");
   const positionsBandes = new Map<number, [number, number]>();
   const aDessiner: DispoBande[] = [];
-  const annonces: { b: Bande; ch: { pts: [number, number][]; cum: number[] } }[] = [];
+  const annonces: AnnonceBande[] = [];
   for (const b of libres) {
     // C296 (Thomas, 2026-12-19 18 h 07 : « les ennemis, c'est pareil ») : une bande qui se met en marche part de
     // l'endroit où elle se tenait, pas d'une autre place de sa case
@@ -4259,16 +4316,15 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     positionsBandes.set(b.id, [x, y]);
     derniereE.set(b.id, [x, y]);
     // dans la brume : seulement des ombres qui rôdent, sur les cases au bord de ce qu'on voit (Thomas, 2026-12-16)
-    if (visible) aDessiner.push({ b, x, y, dir, ombre: false, colonne: a < 1 ? undefined : colonne, a });
+    // C521 (Thomas, 2026-12-21 22 h 01 : « on les voit pas apparaître dans la brume », signalé plusieurs fois) :
+    // une bande visible sur une case encore sous les nuages se dessine AU-DESSUS des nuages (passe « brume »)
+    if (visible) aDessiner.push({ b, x, y, dir, ombre: false, nuage: !vu(b.tuile), colonne: a < 1 ? undefined : colonne, a });
     else if (proche) aDessiner.push({ b, x, y, dir, ombre: true, a });
   }
   aDessiner.sort((u, v) => u.y - v.y);
-  dispoBandes = { t, liste: aDessiner };
+  dispoBandes = { t, liste: aDessiner, annonces };
   if (couche === "brume") {
-    dessinerElementsScenario(g, px, t);
-    ombresBandes(g, aDessiner, t);
-    // C498 : les « z z z » des bandes endormies, au-dessus des nuages
-    for (const d of aDessiner) if (d.b.dort && d.b.vers === undefined && !d.colonne && (d.a ?? 1) >= 1) dessinerZzz(g, d.x, d.y, t, px);
+    bandesSurBrume(g, aDessiner, annonces, t, px, jour);
     return;
   }
   // C416 (Thomas, 2026-12-20 21 h 25) : dès qu'une bande ennemie devient visible, le jeu repasse à ×1
@@ -4277,7 +4333,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     bandesVues.add(d.b.id);
     if (horloge.vitesse !== VITESSES[0]) horloge.vitesse = VITESSES[0];
   }
-  for (const an of annonces) if (aDessiner.some((d) => d.b === an.b && !d.ombre)) dessinerAnnonce(g, an.b, an.ch, jour);
+  for (const an of annonces) if (aDessiner.some((d) => d.b === an.b && !d.ombre && !d.nuage)) dessinerAnnonce(g, an.b, an.ch, jour);
   // C460 : liens de soutien, en pointillé courbe qui défile, doré pour vous (citadelle comprise), rouge pour l'ennemi
   for (const so of B.soutiens) {
     if (!vu(so.combat) || !vu(so.de)) continue;
@@ -4297,22 +4353,9 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     g.restore();
   }
   for (const d of aDessiner) {
-    // les ombres dans la brume ne se dessinent que dans la passe « brume » (au-dessus des nuages)
-    if (d.ombre) continue;
-    if (d.colonne) {
-      // en marche : en colonne lâche sur son chemin, jamais sur l'eau (Thomas, 2026-12-17)
-      const c = d.colonne;
-      dessinerColonne(g, d.b.famille, MEMBRES_CRANES[Math.min(5, d.b.cranes)], (r) => map.pointRecul(c.ch, c.L, r), t, d.b.id, (x, y) => !map.surEau(x, y));
-      cranesSous(g, d.b.cranes, d.x, d.y + 14, px);
-      continue;
-    }
-    g.globalAlpha = d.a ?? 1;
-    // C453 : endormie (bannière couchée, brume bleue, z z z), réveil (anneaux rouges et « ! »), active (œil rouge)
-    const depuisEveil = d.b.eveilA !== undefined ? jour - d.b.eveilA : 99;
-    dessinerBande(g, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined || (d.a ?? 1) < 1, d.dir,
-      { dort: !!d.b.dort, eveil: depuisEveil < 2.5 ? depuisEveil / 2.5 : undefined, actif: !d.b.dort && (d.b.eveilJusqu ?? -1) > jour, px });
-    cranesSous(g, d.b.cranes, d.x, d.y + 30, px);
-    g.globalAlpha = 1;
+    // les ombres dans la brume et les bandes sous les nuages ne se dessinent que dans la passe « brume »
+    if (d.ombre || d.nuage) continue;
+    dessinerUneBande(g, d, t, px, jour);
   }
   // siège : jauge des murs, flèches de la garnison, chiffres sur les assiégeants
   const pvMax = jeu.citadellePvMax();
@@ -4785,6 +4828,7 @@ requestAnimationFrame(draw);
   calendrier: () => jeu.calendrier,
   fenetres: () => fenetresOuvertes.slice(),
   /** C504 : état de chaque bande pour le débogage (atelier, essais) : repos, annonce, marche, combat, sommeil. */
+  dispoBandes: () => dispoBandes.liste.map((d) => ({ id: d.b.id, x: Math.round(d.x), y: Math.round(d.y), ombre: d.ombre, nuage: d.nuage })),
   etatBandes: () => jeu.bataille.bandes.map((b) => ({
     id: b.id, famille: b.famille, tuile: b.tuile, vers: b.vers, ordre: b.ordre, but: b.but,
     etat: jeu.bataille.combatSur(b.tuile) && b.vers === undefined ? "combat" : b.dort ? "sommeil" : b.vers === undefined ? (b.corrompt ? "annexion" : "repos") : horloge.jour < (b.depart ?? 0) ? "annonce" : "marche",

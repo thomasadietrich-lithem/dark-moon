@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.0.340
+
+- C521 : une bande visible sur une case encore sous les nuages se dessine au-dessus des nuages, avec sa flèche et ses « z z z » (la passe brume réutilisée ne les dessinait pas).
+- C522 : pendant un combat sur vos terres (ou une case occupée), les événements d'histoire attendent et le losange ne s'ouvre pas seul, 20 jours au plus.
+- C523 : case isolée = pointillés verts qui tournent et clignotent tout autour, sans le trait plein de vos terres.
+- C525 : quand l'écu passe sous l'escouade, ses chevrons passent au-dessus et pointent vers elle.
+- C526 : sur la case de la tour de Malbuisson, ni recherche ni tour de guet dans la roue.
+
 ## 0.0.339
 
 - C515 : seule « La Lune Noire » (ou une lune marquée noire) est noire ; plus de lune noire en mission 3.

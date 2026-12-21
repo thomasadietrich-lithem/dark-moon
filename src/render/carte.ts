@@ -1269,7 +1269,9 @@ export class AnimatedMap {
   }
 
   private refaireTerritoire(): void {
-    const ids = [...this.statuts].filter(([, s]) => s === "possede").map(([id]) => id).sort((a, b) => a - b);
+    // C523 : une case isolée sort du trait plein de vos terres ; elle n'a que ses pointillés verts tout autour
+    const iso = new Set(this.isolees);
+    const ids = [...this.statuts].filter(([id, s]) => s === "possede" && !iso.has(id)).map(([id]) => id).sort((a, b) => a - b);
     const ann = [...this.annexion].map(([id, p]) => [id, Math.round(p * 20) / 20] as const).filter(([, p]) => p > 0);
     const cle = ids.join(",") + "|" + ann.map(([id, p]) => `${id}:${p}`).join(",");
     if (cle === this.territoireCle) return;
@@ -1720,14 +1722,15 @@ export class AnimatedMap {
   }
 
   /** Calque d'un statut : bord coloré et lueur intérieure ; pour les statuts « en cours », 4 temps de pointillés qui tournent. */
-  private statutLayer(id: number, st: Statut): { c: HTMLCanvasElement[]; x0: number; y0: number } {
+  private statutLayer(id: number, st: Statut | "isolee"): { c: HTMLCanvasElement[]; x0: number; y0: number } {
     const key = `${id}|${st}`;
     const got = this.statutLayers.get(key);
     if (got) return got;
     const R = 12;
     const { x0, y0, w, h, dist } = this.edgeDist(id, R);
-    const [r, gg, b] = STATUT_COULEUR[st];
-    const enCours = st === "conquete" || st === "corruption";
+    // C523 : une case isolée a les pointillés qui tournent d'une revendication, mais dans le vert de vos terres
+    const [r, gg, b] = STATUT_COULEUR[st === "isolee" ? "possede" : st];
+    const enCours = st === "conquete" || st === "corruption" || st === "isolee";
     const f = this.fiches[id];
     const cs: HTMLCanvasElement[] = [];
     for (let ph = 0; ph < (enCours ? 4 : 1); ph++) {
@@ -2250,23 +2253,23 @@ export class AnimatedMap {
       g.setLineDash([]);
       g.restore();
     }
-    // C491 : case isolée = frontière gris-bleu qui clignote doucement, chaîne brisée et étiquette « Isolée »
+    // C491 / C523 : case isolée = pointillés verts qui tournent et clignotent, chaîne brisée et étiquette « Isolée »
     for (const id of this.isolees) {
       if (this.hidden.has(id)) continue;
       const pts = this.contourCase(id);
       if (pts.length < 4) continue;
       const f = this.fiches[id];
+      // C523 (Thomas, 2026-12-21 22 h 01) : même vert que vos terres, qui clignote comme une revendication, en
+      // pointillés verts tout autour de la case, y compris sur la frontière qui la sépare du reste de vos terres
+      const L = this.statutLayer(id, "isolee");
+      const ph = (t * 2.4) % 4, k = Math.floor(ph);
+      const cl = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(t * 3));
+      g.globalAlpha = cl * (1 - (ph - k));
+      g.drawImage(L.c[k], L.x0, L.y0);
+      g.globalAlpha = cl * (ph - k);
+      g.drawImage(L.c[(k + 1) % 4], L.x0, L.y0);
+      g.globalAlpha = 1;
       g.save();
-      g.beginPath();
-      g.moveTo(pts[0][0], pts[0][1]);
-      for (const [x, y] of pts) g.lineTo(x, y);
-      g.closePath();
-      g.lineJoin = "round";
-      g.setLineDash([6 * px, 6 * px]);
-      g.strokeStyle = `rgba(150,175,205,${0.35 + 0.35 * (0.5 + 0.5 * Math.sin(t * 3))})`;
-      g.lineWidth = 2 * px;
-      g.stroke();
-      g.setLineDash([]);
       this.etiquetteIsolee(g, f.x, f.y + 26 * px, px);
       g.restore();
     }
