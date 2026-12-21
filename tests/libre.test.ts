@@ -87,3 +87,12 @@ test("terrains : src/data/terrains.json a été refait après le dernier changem
     assert.equal(t.empreinte, h.digest("hex").slice(0, 16), `${t.cle} : relancer python3 scripts/terrains.py`);
   }
 });
+
+test("partie libre : aucune case fermée héritée de la mission 1 (audit du 21 décembre, case 27 du relais)", () => {
+  for (let g = 1; g <= 300; g += 7) {
+    const sc = genererPartie(g).scenario as { regions_fermees?: number[]; fermees_jusqu_a?: unknown; objectif_final_action?: string };
+    assert.deepEqual(sc.regions_fermees ?? [], [], `graine ${g}`);
+    assert.equal(sc.fermees_jusqu_a, undefined, `graine ${g}`);
+    assert.notEqual(sc.objectif_final_action, "exploration", `graine ${g}`);
+  }
+});

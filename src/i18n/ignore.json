@@ -804,5 +804,7 @@
  "case de départ {0} hors d'atteinte",
  "terre lointaine {0} hors d'atteinte",
  "aucune case de {0} à atteindre",
- "{0} : {1} cases à atteindre"
+ "{0} : {1} cases à atteindre",
+ "cases fermées : {0}",
+ "cases {0} fermées jusqu'à un objectif absent ({1})"
 ]
