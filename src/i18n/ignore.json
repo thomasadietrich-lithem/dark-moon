@@ -722,5 +722,7 @@
  "Audit 2026-12-20, feu vert de Thomas 22 h 40. Trop de fenêtres d'affilée à la prise de la tour : la chambre arrive 10 jours après le début de la taxe.",
  "Thomas, 2026-12-20 16 h 07 : « faire A et B : explorer ou allumer des braseros pour réduire la peur, en plus des événements ». Leviers : 10 cases explorées ou annexées = Peur -3 (C360, déjà codé) ; chaque brasero allumé = Peur -3 (NOUVEAU) ; choix d'événements (procession, guet).",
  "Audit 2026-12-20, feu vert de Thomas 22 h 40. Procession au début de « Réunir 10 pierres », pour espacer.",
- "Audit 2026-12-20, feu vert de Thomas 22 h 40. Fiche de la 1re lune de sang (rang 1), ajoutée parce que la mission a maintenant 3 lunes."
+ "Audit 2026-12-20, feu vert de Thomas 22 h 40. Fiche de la 1re lune de sang (rang 1), ajoutée parce que la mission a maintenant 3 lunes.",
+ "Thomas, 2026-12-21 9 h 05 : on ne loge pas des gens chez un PNJ, sinon on ne comprend pas pourquoi bâtir des Maisons.",
+ "<div class=\"conf panel bugf\"><h2>{0}</h2>\n<textarea maxlength=\"1000\" data-bugtexte placeholder=\"{1}\"></textarea>\n<div class=\"rang\"><button class=\"btn sec\" data-a=\"retour\">{2}</button><button class=\"btn\" data-bugenvoi disabled>{3}</button></div></div>"
 ]

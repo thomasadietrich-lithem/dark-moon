@@ -1697,7 +1697,21 @@ function draw(): void {
       // C284 (mission 3, Thomas 2026-12-19 17 h 38) : un objectif tenu qui attend un événement note quand même sa fin,
       // sinon l'événement clé « à la fin » de cet objectif (le cairn) ne vient jamais et la partie reste bloquée
       if (attend && oc && jeu.objFin[oc.id] === undefined && oc.mesure(eo) >= oc.but) jeu.objFin[oc.id] = horloge.jour;
-      if (!attend && jeu.objectif < OBJECTIFS.length && OBJECTIFS[jeu.objectif].mesure(eo) >= OBJECTIFS[jeu.objectif].but && (!objectif || objectif.peutPasser())) {
+      // C435 (Thomas, 2026-12-21 9 h 07) : un objectif à délai (« delai_jours » depuis son début) qui n'est pas atteint à temps
+      // est MANQUÉ, sans défaite : la Peur monte (« si_manque.peur »), une notification l'annonce, et l'objectif suivant commence
+      const oDelai = jeu.objectif < OBJECTIFS.length ? (SC.objectifs.find((o) => o.id === OBJECTIFS[jeu.objectif].id) as { delai_jours?: number; si_manque?: { peur?: number; titre?: string; texte?: string } } | undefined) : undefined;
+      const debutDelai = oDelai?.delai_jours ? jeu.objDebut[OBJECTIFS[jeu.objectif].id] : undefined;
+      if (!attend && oDelai?.delai_jours && debutDelai !== undefined && horloge.jour >= debutDelai + oDelai.delai_jours && OBJECTIFS[jeu.objectif].mesure(eo) < OBJECTIFS[jeu.objectif].but) {
+        const id = OBJECTIFS[jeu.objectif].id;
+        jeu.objFin[id] ??= horloge.jour;
+        (jeu.objManques ??= []).push(id);
+        const pe = oDelai.si_manque?.peur ?? 0;
+        if (pe) jeu.effrayer(pe, "Objectif manqué");
+        journal.ajouter("alerte", tr(oDelai.si_manque?.titre ?? "Objectif manqué"), tr(oDelai.si_manque?.texte ?? "Le temps est passé : l'objectif est manqué."));
+        stats.track("objectif", { mode: jeu.mode, mission: jeu.mission, id, rang: jeu.objectif + 1, jour: Math.round(horloge.jour - jeu.debutPartie), manque: true });
+        jeu.objectif++;
+        objectif?.maj(eo, jeu.objectif);
+      } else if (!attend && jeu.objectif < OBJECTIFS.length && OBJECTIFS[jeu.objectif].mesure(eo) >= OBJECTIFS[jeu.objectif].but && (!objectif || objectif.peutPasser())) {
         jeu.objFin[OBJECTIFS[jeu.objectif].id] ??= horloge.jour;
         stats.track("objectif", { mode: jeu.mode, mission: jeu.mission, id: OBJECTIFS[jeu.objectif].id, rang: jeu.objectif + 1, jour: Math.round(horloge.jour - jeu.debutPartie) });
         jeu.objectif++;
@@ -2382,9 +2396,15 @@ function combats(): void {
   let rate: "hiver" | "echeance" | null = oEnCours?.echoue_si === "hiver" && dev.etat("hiver") !== "cache" && saisonDu(horloge.jour) === "hiver" ? "hiver" : null;
   // C263 (Thomas, 2026-12-19 15 h 23) : objectif à atteindre avant le 1er d'un mois ; marqué sur la frise, défaite s'il est encore en cours
   const ech = oEnCours?.echeance ? (oEnCours.echeance.mois - 1) * 30 : oEnCours?.echoue_si === "hiver" && dev.etat("hiver") !== "cache" ? 330 : null;
-  poserEcheanceFrise(ech);
+  // C437 (Thomas, 2026-12-21 9 h 11) : un objectif à délai pose aussi son « ! » sur la frise, au jour où le délai tombe
+  const delaiF = (oEnCours as { delai_jours?: number } | undefined)?.delai_jours;
+  const debutF = delaiF && oEnCours ? jeu.objDebut[oEnCours.id] : undefined;
+  poserEcheanceFrise(delaiF && debutF !== undefined ? ((Math.floor(debutF + delaiF) % 360) + 360) % 360 : ech);
   // C323 : jours restants sur la barre d'objectif
-  if (ech !== null && !finDePartie) {
+  const delaiO = (oEnCours as { delai_jours?: number } | undefined)?.delai_jours;
+  const debutO = delaiO && oEnCours ? jeu.objDebut[oEnCours.id] : undefined;
+  if (delaiO && debutO !== undefined && !finDePartie) objectif?.reste(Math.max(0, Math.ceil(debutO + delaiO - horloge.jour)));
+  else if (ech !== null && !finDePartie) {
     const d = ((horloge.jour % 360) + 360) % 360;
     objectif?.reste(d < ech ? ech - d : 360 - d + ech);
   } else objectif?.reste(null);

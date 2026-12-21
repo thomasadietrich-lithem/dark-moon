@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 59,
+ "revision": 61,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -294,7 +294,7 @@ export const S02: Scenario = {
      }
     ],
     [
-     "Le loger chez le prêtre Odon",
+     "Lui céder le terrain derrière le temple",
      {
       "nou": 4
      },
@@ -310,7 +310,8 @@ export const S02: Scenario = {
      }
     ]
    ],
-   "usure": 0
+   "usure": 0,
+   "note_logement": "Thomas, 2026-12-21 9 h 05 : on ne loge pas des gens chez un PNJ, sinon on ne comprend pas pourquoi bâtir des Maisons."
   },
   {
    "id": "rats",
@@ -393,7 +394,7 @@ export const S02: Scenario = {
     2,
     2
    ],
-   "tx": "Dame Ysolde a pris le briquetier sous son toit. Ses briques sont à vendre, au prix qu'elle fixe.",
+   "tx": "Dame Ysolde a fait bâtir le four du briquetier sur ses terres. Ses briques sont à vendre, au prix qu'elle fixe.",
    "o": [
     [
      "Acheter trois briques à dame Ysolde",

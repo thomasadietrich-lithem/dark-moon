@@ -60,6 +60,8 @@ export class Jeu {
   /** Objectifs ajoutés par un choix (s02 rév. 24) : place dans la liste et niveau de Maisons au moment du choix. */
   objAjoutes: { id: string; place: number; base: number }[] = [];
   objFin: Record<string, number> = {};
+  /** C435 : objectifs manqués (délai dépassé), sans défaite. */
+  objManques?: string[];
   /** Jours d'hiver passés depuis le début de la partie (objectif « Passer l'hiver sans famine »). */
   joursHiver = 0;
   /** une famine a eu lieu cet hiver (objectif « Passer l'hiver sans famine » raté jusqu'à l'hiver suivant) */

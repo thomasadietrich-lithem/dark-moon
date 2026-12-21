@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 23,
+ "revision": 25,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -32,7 +32,7 @@ export const S05: Scenario = {
   "c": 45,
   "note": "Thomas, 2026-12-20 21 h 44 : « dès que l'influence a été débloquée, on peut mettre des niveaux un peu différents d'une campagne à l'autre pour diversifier ». La Lune Noire approche : le Clergé mène les processions et domine."
  },
- "peur_depart": 45,
+ "peur_depart": 35,
  "peur_depart_note": "NOUVEAU champ : la rumeur de la page fait peur à toute la côte. L'objectif 1 apprend à faire baisser la Peur.",
  "age_depart": 3,
  "duree_visee_min": 20,
@@ -107,7 +107,7 @@ export const S05: Scenario = {
  "objectifs": [
   {
    "id": "peur30",
-   "texte": "Calmer la côte : explorez ou allumez des braseros pour ramener la Peur sous 30",
+   "texte": "Calmer la côte en 6 mois : explorez ou allumez des braseros pour ramener la Peur sous 30",
    "categorie": "def",
    "difficulte": 1,
    "mesure": {
@@ -120,7 +120,13 @@ export const S05: Scenario = {
     "exploration",
     "construction",
     "choix"
-   ]
+   ],
+   "delai_jours": 180,
+   "si_manque": {
+    "peur": 5,
+    "titre": "La rumeur s'étend",
+    "texte": "Six mois ont passé et la côte tremble toujours : la Peur gagne du terrain."
+   }
   },
   {
    "id": "pierre30",
@@ -563,12 +569,12 @@ export const S05: Scenario = {
      }
     ],
     [
-     "Les loger chez dame Ysolde",
+     "Leur bâtir des abris près des Maisons",
      {
-      "or": 5
+      "bois": 6
      },
      {
-      "a": 1
+      "p": -1
      },
      {
       "gain": {
@@ -585,7 +591,8 @@ export const S05: Scenario = {
     ]
    ],
    "gravure": "peu_sanslogis",
-   "note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger. Sans Maisons, les nouveaux venus sont sans-abri : cela pousse à loger."
+   "note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger. Sans Maisons, les nouveaux venus sont sans-abri : cela pousse à loger.",
+   "note_logement": "Thomas, 2026-12-21 9 h 05 : on ne loge pas des gens chez un PNJ, sinon on ne comprend pas pourquoi bâtir des Maisons."
   },
   {
    "id": "refugies_lac",
