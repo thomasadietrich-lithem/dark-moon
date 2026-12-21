@@ -7,7 +7,7 @@
 import { Rng } from "../core/rng";
 import { BATIMENT_RESSOURCE } from "../data/batiments";
 import {
-  BIOMES_CITADELLE, CAMPAGNE_LIBRE, DEPART_AGE, EXIGENCES, FINAUX, GRAINE_MAX, PLAFONDS, POIDS_AGE, RECHERCHE_RESSOURCE, RECIT_LIBRE,
+  BIOMES_CITADELLE, CAMPAGNE_LIBRE, DEPART_AGE, EXIGENCES, FINAUX, GRAINE_MAX, NIVEAUX, PLAFONDS, POIDS_AGE, RECHERCHE_RESSOURCE, RECIT_LIBRE,
   RESSOURCE_AGE, TERRAINS, TEXTES_OBJECTIFS, TITRES, type Terrain,
 } from "../data/generation";
 import { RESERVE } from "../data/scenarios/reserve";
@@ -34,6 +34,8 @@ export interface PartieGeneree {
   terrain: string;
   citadelle: number;
   age: number;
+  /** Niveau 1 (douce), 2 (normale) ou 3 (rude), tiré de la graine (niveauDe). */
+  niveau: number;
   /** Distance de chaque case à la citadelle (0 = citadelle, -1 = injoignable). */
   anneaux: number[];
   cases: CaseDepartGeneree[];
@@ -123,8 +125,9 @@ export function genererPartie(graineBrute: number, terrains: Terrain[] = TERRAIN
   const recherches = [...new Set([...dep.recherches, ...cases.map((c) => RECHERCHE_RESSOURCE[c.ressource]).filter(Boolean)])];
   // 4. stocks et influence
   const stocks: Record<string, number> = {};
-  for (const [k, [a, b]] of Object.entries(dep.stocks)) stocks[k] = rng.int(a, b);
-  const infl = () => rng.int(dep.influence[0], dep.influence[1]);
+  const niv = NIVEAUX[niveauDe(graine)];
+  for (const [k, [a, b]] of Object.entries(dep.stocks)) stocks[k] = Math.round(rng.int(a, b) * niv.stocks);
+  const infl = () => Math.max(0, rng.int(dep.influence[0], dep.influence[1]) + niv.influence);
   const influence = { a: infl(), m: infl(), c: infl() };
   // 5. objectifs : la ressource de l'âge suivant, s'étendre, passer l'âge, bâtir dessus, des réserves
   const visibles = new Set<number>([citadelle, ...t.cases.map((_, i) => i).filter((i) => an[i] === 1), ...cases.map((c) => c.region)]);
@@ -184,7 +187,12 @@ export function genererPartie(graineBrute: number, terrains: Terrain[] = TERRAIN
     objectif_final: loin ? FINAUX.lointaine.texte : FINAUX.lune.texte,
     objectif_final_mesure: loin ? ({ type: "possede", region: loin.i } as Scenario["objectif_final_mesure"]) : ({ type: "lune", rang: 1 } as Scenario["objectif_final_mesure"]),
   };
-  return { graine, terrain: t.cle, citadelle, age, anneaux: an, cases, recherches, controle: controler(t, citadelle, age), scenario };
+  return { graine, terrain: t.cle, citadelle, age, niveau: niveauDe(graine), anneaux: an, cases, recherches, controle: controler(t, citadelle, age), scenario };
+}
+
+/** Niveau d'une graine : 1 douce, 2 normale, 3 rude (src/data/generation.ts, NIVEAUX). */
+export function niveauDe(graine: number): number {
+  return 1 + (normaliserGraine(graine) % 3);
 }
 
 /** Graine nouvelle à partir d'un nombre quelconque (l'heure, par exemple) : jamais 0. */

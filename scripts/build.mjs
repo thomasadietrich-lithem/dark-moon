@@ -86,6 +86,8 @@ if (process.argv.includes("--tests")) {
       __CAMPAGNE__: JSON.stringify([0, 1, 2, 3, 4, 5].map((k) => uri(`art/menus/camp_${k}.webp`, "image/webp"))),
       // contours des régions de mission (fil CARTE) : le liseré doré suit la mission choisie
       __CAMPAGNE_ZONES__: readFileSync("art/menus/camp_zones.json", "utf8"),
+      // carte de la région des parties du jour du mode libre (maquette v8, Thomas, 2026-12-21 ; art/menus/libre_region.py)
+      __LIBRE_REGION__: JSON.stringify(uri("art/menus/libre_region.webp", "image/webp")),
       __POLICES__: JSON.stringify(Object.fromEntries(["fell", "fell_it", "fell_sc", "cormorant_600"].map((k) => [k, uri(`art/polices/${k}.woff2`, "font/woff2")]))),
       // gravures à l'encre des parchemins d'événement (fil événements, révision 8 ; art/gravures/index.json : id → image)
       // illustrations des 24 fiches du scénario 1 validées par Thomas (2026-12-17 20 h 29), encre seule en multiply

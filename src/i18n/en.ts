@@ -1387,4 +1387,12 @@ export const EN: Record<string, string> = {
   "Pas de passage jusque-là : il faut un pont, ou attendre que le lac gèle.": "No way through: you need a bridge, or wait for the lake to freeze.",
   "Barques": "Boats",
   "Barques : vos escouades traversent les fleuves et les lacs, et l'on explore ou revendique de l'autre côté de l'eau.": "Boats: your squads cross rivers and lakes, and you can explore or claim land across the water.",
+  "Douce": "Gentle",
+  "Rude": "Harsh",
+  "Disparaît dans": "Disappears in",
+  "Objectif final :": "Final goal:",
+  "Les parties du jour": "Today's games",
+  "Partie du jour": "Game of the day",
+  "âge": "age",
+  "Difficulté :": "Difficulty:",
 };

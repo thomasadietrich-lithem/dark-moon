@@ -2992,7 +2992,7 @@ function scenario(): void {
     briefingFait = true;
     briefingsVus.add(SC.id);
     horloge.bloquer("briefing", true);
-    evenement.briefing(`${tr(SC.campagne)} · ${tr("Mission")} ${SC.mission}`, tr(SC.titre), tr(SC.recit), () => horloge.bloquer("briefing", false));
+    evenement.briefing(SC.mission ? `${tr(SC.campagne)} · ${tr("Mission")} ${SC.mission}` : tr(SC.campagne), tr(SC.titre), tr(SC.recit), () => horloge.bloquer("briefing", false));
     return;
   }
   // événements clés : le mois N de la partie (le mois 1 commence à l'arrivée)
