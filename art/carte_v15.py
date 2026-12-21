@@ -875,6 +875,27 @@ def bare(x, y, r, col):
     d.ellipse([x - 1, y - 1, x + 1, y + 1], fill=col)
 
 
+ZONE_SAPIN = fbm(3, 5, 0.5, 300)
+
+
+def sapin(x, y, r, f):
+    """Sapin vu de trois quarts : trois étages de triangles, côté gauche éclairé (lune au nord-ouest), ombre floue,
+    neige sur les étages en hiver."""
+    h, w = r * 2.9, r * 1.15
+    d.ellipse([x - w * 0.6 + 2, y - r * 0.3 + 1, x + w * 1.4 + 3, y + r * 0.6 + 2], fill=(8, 14, 20, 80))
+    clair = jit((ta[0] + 34, ta[1] + 58, ta[2] + 44), f)
+    sombre = jit((ta[0] - 4, ta[1] + 2, ta[2] + 6), f * 0.8)
+    d.line([(x, y + 1), (x, y - h * 0.15)], fill=(46, 34, 30), width=1)
+    for t in range(3):
+        yb = y - t * h * 0.26
+        top = yb - h * 0.46
+        hw = w * (1 - t * 0.24)
+        d.polygon([(x - hw, yb), (x, top), (x, yb)], fill=clair)
+        d.polygon([(x, top), (x + hw, yb), (x, yb)], fill=sombre)
+        if SAISON == "hiver":
+            d.polygon([(x - hw * 0.55, yb - h * 0.2), (x, top), (x - hw * 0.1, yb - h * 0.12)], fill=(226, 232, 246))
+
+
 def tree(x, y, r, wild=1.0):
     """Trois essences, chacune avec sa teinte un peu au hasard : feuillu, conifère, bouleau. Selon la saison :
     automne = feuillus roux, dorés ou rouges ; hiver = feuillus et bouleaux nus, conifères poudrés de neige ;
@@ -882,6 +903,14 @@ def tree(x, y, r, wild=1.0):
     k = rnd.random()
     f = rnd.uniform(0.86, 1.14)
     hue = rnd.uniform(-10, 10)
+    # sapins (Thomas, 2026-12-21 : ceux de la carte du jour, « partout ») : un bruit à grande échelle décide, par zone,
+    # si le bois est surtout en sapins, en feuillus ou mélangé
+    z = ZONE_SAPIN[min(H - 1, max(0, int(y))), min(W - 1, max(0, int(x)))]
+    pc = 0.85 if z > 0.56 else 0.08 if z < 0.44 else 0.4
+    if k < pc:
+        sapin(x, y, r, f)
+        return
+    k = 0.55 * (k - pc) / (1 - pc) if (k - pc) / (1 - pc) < 0.85 else 0.9
     if k < 0.55:                                     # feuillu : touffe ronde, parfois deux lobes
         lobe = rnd.random() < 0.4
         ox = rnd.choice((-1, 1)) * r * 0.6 if lobe else 0

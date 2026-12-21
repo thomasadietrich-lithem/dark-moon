@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.320 — 2026-12-21
+
+- Cartes : des sapins dans les forêts d'Avalune (base et 5 variations, 4 saisons), mêlés aux feuillus par zones ; neige sur les sapins en hiver (demande de Thomas, d'après la carte du jour).
+
 ## 0.0.319 — 2026-12-21
 
 - Avalune : deux ponts en plus, entre les régions 10 et 20 et entre 1 et 25 (fil CARTE, validé par Thomas à 16 h 35), peints aux 4 saisons sur la base et les 5 variations.
