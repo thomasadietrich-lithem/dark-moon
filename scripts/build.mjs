@@ -1,11 +1,28 @@
 // Construit le jeu. Sans option : demo/index.html (un seul fichier). Avec --tests : dist/tests.cjs.
 import { build } from "esbuild";
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 
 if (process.argv.includes("--tests")) {
   await build({ entryPoints: ["tests/sim.test.ts"], bundle: true, platform: "node", format: "cjs", outfile: "dist/tests.cjs", logLevel: "warning" });
 } else {
-  const uri = (f, mime) => `data:${mime};base64,${readFileSync(f).toString("base64")}`;
+  // C426 (audit G1, Thomas 2026-12-20 22 h 40 : « sortir les images de la page ») : chaque image est écrite dans
+  // demo/img/, sous un nom qui porte son empreinte (jamais deux versions sous le même nom : l'appli peut la garder en
+  // cache sans risque), et la page ne garde que son adresse. Les très petites images restent collées dans la page.
+  rmSync("demo/img", { recursive: true, force: true });
+  mkdirSync("demo/img", { recursive: true });
+  const images = new Map();
+  const uri = (f, mime) => {
+    const b = readFileSync(f);
+    if (b.length < 6000) return `data:${mime};base64,${b.toString("base64")}`;
+    const deja = images.get(f);
+    if (deja) return deja;
+    const ext = f.slice(f.lastIndexOf("."));
+    const nom = `${f.replace(/^art\//, "").replace(/\.[a-z0-9]+$/i, "").replace(/[^a-zA-Z0-9_-]+/g, "_")}.${createHash("sha1").update(b).digest("hex").slice(0, 8)}${ext}`;
+    writeFileSync(`demo/img/${nom}`, b);
+    images.set(f, `img/${nom}`);
+    return `img/${nom}`;
+  };
   const studio = uri("art/logo_studio.png", "image/png");
   const variationsCarte = () => {
     const cartes = JSON.parse(readFileSync("src/data/cartes.json", "utf8"));
@@ -46,7 +63,7 @@ if (process.argv.includes("--tests")) {
       // atelier retiré de la démo (Thomas, 2026-12-18, C148) : seulement avec --atelier
       __ATELIER__: process.argv.includes("--atelier") && !process.argv.includes("--public") ? "true" : "false",
       // lune couronnée du menu principal (icône D1, fil REFONTE DES MENUS, 2026-12-18)
-      __PIERRE_VEINES__: JSON.stringify(uri("art/export/habillage/pierre_veines.webp", "image/webp")),
+      __PIERRE_VEINES__: JSON.stringify(`data:image/webp;base64,${readFileSync("art/export/habillage/pierre_veines.webp").toString("base64")}`),
       __LUNE_COURONNE__: JSON.stringify(uri("art/export/menu/lune_couronne.webp", "image/webp")),
       __VERSION__: JSON.stringify(JSON.parse(readFileSync("package.json", "utf8")).version),
       // Calques de la carte (art/carte_v15.py) : un sol par saison, eau, glace, régions, nuages, fiches des régions.
@@ -123,6 +140,13 @@ if (process.argv.includes("--tests")) {
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+// C434 (fil perf) : hors ligne dès la première visite. Les images img/ chargées avant que le service worker contrôle
+// la page lui sont envoyées pour qu'il les garde, puis chaque nouvelle image (carte d'une mission) au fil de l'eau.
+if ("serviceWorker" in navigator) navigator.serviceWorker.ready.then((reg) => {
+  const envoyer = (urls) => { urls = urls.filter((u) => u.includes("/img/")); if (urls.length && reg.active) reg.active.postMessage({ type: "dm-img", urls }); };
+  envoyer(performance.getEntriesByType("resource").map((r) => r.name));
+  try { new PerformanceObserver((l) => envoyer(l.getEntries().map((r) => r.name))).observe({ type: "resource", buffered: false }); } catch {}
+}).catch(() => {});
 // nouvelle version publiée : l'appli installée se recharge d'elle-même à l'ouverture ou au retour (Thomas, 2026-12-17 :
 // « mon app ne retrouve pas la dernière version ») ; une seule tentative par version et par session
 (function () {
@@ -143,5 +167,26 @@ if (process.argv.includes("--tests")) {
   if (existsSync("sons")) cpSync("sons", "demo/sons", { recursive: true });
   // version publiée, lue par l'appli installée pour savoir qu'elle doit se recharger
   if (process.argv.includes("--public")) writeFileSync("demo/version.json", JSON.stringify({ version: versionPublique }) + "\n");
-  console.log(`demo/index.html : ${(html.length / 1024).toFixed(1)} Ko`);
+  console.log(`demo/index.html : ${(html.length / 1024).toFixed(1)} Ko, ${images.size} images dans demo/img/`);
+  // C426 bis (audit G1) : démo Claude en quelques fichiers. Les images sont regroupées en paquets d'environ 9 Mo
+  // (paquets/pN.js), chargés avant le jeu ; une image dont l'adresse commence par img/ est servie depuis le paquet.
+  if (process.env.DM_PAQUETS) {
+    rmSync("demo-claude", { recursive: true, force: true });
+    mkdirSync("demo-claude/paquets", { recursive: true });
+    const paquets = [];
+    let cur = {}, taille = 0;
+    for (const [f, nom] of images) {
+      const mime = f.endsWith(".png") ? "image/png" : f.endsWith(".jpg") ? "image/jpeg" : "image/webp";
+      const d = `data:${mime};base64,${readFileSync(f).toString("base64")}`;
+      if (taille + d.length > 9e6 && taille > 0) { paquets.push(cur); cur = {}; taille = 0; }
+      cur[nom] = d; taille += d.length;
+    }
+    if (taille) paquets.push(cur);
+    paquets.forEach((p, i) => writeFileSync(`demo-claude/paquets/p${i + 1}.js`, `Object.assign(window.__DMIMG,${JSON.stringify(p)});\n`));
+    const tete = `<script>window.__DMIMG={};(function(){const P=HTMLImageElement.prototype,d=Object.getOwnPropertyDescriptor(P,"src");Object.defineProperty(P,"src",{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,(typeof v==="string"&&window.__DMIMG[v])||v)}});})();</script>\n` +
+      paquets.map((_, i) => `<script src="paquets/p${i + 1}.js"></script>`).join("\n") + "\n";
+    const i0 = html.indexOf("<script");
+    writeFileSync("demo-claude/index.html", html.slice(0, i0) + tete + html.slice(i0));
+    console.log(`demo-claude/ : ${paquets.length} paquets d'images`);
+  }
 }

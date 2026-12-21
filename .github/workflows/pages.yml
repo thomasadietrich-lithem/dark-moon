@@ -33,6 +33,7 @@ jobs:
           mkdir -p _site
           cp demo/index.html demo/version.json _site/
           cp -r demo/sons _site/sons
+          cp -r demo/img _site/img
           cp pwa/* _site/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5

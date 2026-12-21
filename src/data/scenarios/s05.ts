@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 15,
+ "revision": 27,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -11,25 +11,28 @@ export const S05: Scenario = {
  "fin_texte": "L'aube se lève sur une citadelle debout, et la lune revient, pâle. Le lendemain, un cavalier vous porte une lettre du duc, scellée de la main de messire Aymeric.",
  "tuile": "La date d'Aymeric approche : la nuit où la lune ne se lèvera pas. Il vous faudra du fer pour la tenir.",
  "depart": {
-  "or": 80,
-  "bois": 40,
-  "nourriture": 40,
+  "or": 60,
+  "bois": 25,
+  "nourriture": 30,
   "argile": 0,
   "pierre": 0,
   "note": "Âge III, citadelle III (fin de la mission 4). Pierre 0 au départ (Thomas, 9 h 30). Prix des âges de Thomas (2026-12-20 10 h 32, démo 0.0.257) : II 15 or + 15 bois ; III 40 or + 10 briques ; IV 70 or + 10 pierre ; V 110 or + 5 fer. Cases par défaut 4/6/8/10.",
-  "note_briques": "Thomas, 2026-12-20 9 h 28 et 9 h 30 : briques, pierre et fer partent de 0 et se produisent ; les prix baissent un peu."
+  "note_briques": "Thomas, 2026-12-20 9 h 28 et 9 h 30 : briques, pierre et fer partent de 0 et se produisent ; les prix baissent un peu.",
+  "note_depart": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger. Or 80→60, bois 40→25, nourriture 40→30."
  },
  "base_depart": {
   "citadelle": 3,
-  "maisons": 2
+  "maisons": 2,
+  "depot_nourriture": 2,
+  "note_stock": "Réserve de nourriture II dès le départ (Thomas, 2026-12-20 19 h 57 : base de niv…)."
  },
  "influence_depart": {
-  "a": 35,
-  "m": 35,
-  "c": 35,
-  "note": "Fin de la mission 4 : les trois voix ramenées autour de 35 %."
+  "a": 25,
+  "m": 30,
+  "c": 45,
+  "note": "Thomas, 2026-12-20 21 h 44 : « dès que l'influence a été débloquée, on peut mettre des niveaux un peu différents d'une campagne à l'autre pour diversifier ». La Lune Noire approche : le Clergé mène les processions et domine."
  },
- "peur_depart": 45,
+ "peur_depart": 35,
  "peur_depart_note": "NOUVEAU champ : la rumeur de la page fait peur à toute la côte. L'objectif 1 apprend à faire baisser la Peur.",
  "age_depart": 3,
  "duree_visee_min": 20,
@@ -86,30 +89,25 @@ export const S05: Scenario = {
   10,
   13,
   17,
-  19,
-  20,
   23,
   24,
-  25,
   29,
   31,
   32,
   33,
   34,
-  35,
   36,
   37,
   40,
   41,
   42,
-  43,
   45
  ],
  "regions_fermees_note": "Toute la moitié est fermée : la mission se joue sur la côte ouest. À vérifier par un parcours : 21, 22, 30 et la source de l'attaque (2) atteignables.",
  "objectifs": [
   {
    "id": "peur30",
-   "texte": "Calmer la côte : explorez ou allumez des braseros pour ramener la Peur sous 30",
+   "texte": "Explorez et installez des braseros pour ramener la Peur à 30 ou moins avant la date limite",
    "categorie": "def",
    "difficulte": 1,
    "mesure": {
@@ -117,12 +115,18 @@ export const S05: Scenario = {
     "seuil": 30,
     "note": "NOUVELLE : validé quand la Peur passe sous le seuil (comme factions_sous)."
    },
-   "note": "Thomas, 2026-12-20 16 h 07 : « faire A et B : explorer ou allumer des braseros pour réduire la peur, en plus des événements ». Leviers : 5 cases explorées ou annexées = Peur -4 (C360, déjà codé) ; chaque brasero allumé = Peur -3 (NOUVEAU) ; choix d'événements (procession, guet).",
+   "note": "Thomas, 2026-12-20 16 h 07 : « faire A et B : explorer ou allumer des braseros pour réduire la peur, en plus des événements ». Leviers : 10 cases explorées ou annexées = Peur -3 (C360, déjà codé) ; chaque brasero allumé = Peur -3 (NOUVEAU) ; choix d'événements (procession, guet).",
    "action_attendue": [
     "exploration",
     "construction",
     "choix"
-   ]
+   ],
+   "delai_jours": 180,
+   "si_manque": {
+    "peur": 5,
+    "titre": "La rumeur s'étend",
+    "texte": "Six mois ont passé et la côte tremble toujours : la Peur gagne du terrain."
+   }
   },
   {
    "id": "pierre30",
@@ -178,7 +182,7 @@ export const S05: Scenario = {
   },
   {
    "id": "reprendre",
-   "texte": "Reprendre la case incendiée",
+   "texte": "Défendez la côte, puis reprenez la case incendiée",
    "categorie": "mil",
    "difficulte": 3,
    "mesure": {
@@ -208,8 +212,9 @@ export const S05: Scenario = {
   },
   {
    "id": "procession",
-   "objectif": "peur30",
-   "moment": "debut"
+   "objectif": "pierre30",
+   "moment": "debut",
+   "note": "Audit 2026-12-20, feu vert de Thomas 22 h 40. Procession au début de « Réunir 10 pierres », pour espacer."
   },
   {
    "id": "guet",
@@ -247,6 +252,20 @@ export const S05: Scenario = {
      0
     ]
    }
+  },
+  {
+   "id": "refugies_cote",
+   "objectif": "peur30",
+   "moment": "debut",
+   "delai_jours": 20,
+   "note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger."
+  },
+  {
+   "id": "refugies_lac",
+   "objectif": "age4",
+   "moment": "debut",
+   "delai_jours": 15,
+   "note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger."
   }
  ],
  "evenements": [
@@ -525,6 +544,103 @@ export const S05: Scenario = {
    ],
    "gravure": "peu_sanslogis",
    "note": "Suite inattendue du choix 0 de la page. Trois habitants perdus = une étoile en moins (règle des villageois morts) : à vérifier avec le fil DÉMO si un départ compte comme une mort."
+  },
+  {
+   "id": "refugies_cote",
+   "t": "Les gens de la côte",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    5,
+    5
+   ],
+   "tx": "Quatre familles de pêcheurs frappent à la porte. Elles ne dorment plus chez elles depuis qu'on a vu des lueurs sur la grève.",
+   "o": [
+    [
+     "Les accueillir dans la citadelle",
+     {},
+     {
+      "p": -1
+     },
+     {
+      "gain": {
+       "population": 4
+      }
+     }
+    ],
+    [
+     "Leur bâtir des abris près des Maisons",
+     {
+      "bois": 6
+     },
+     {
+      "p": -1
+     },
+     {
+      "gain": {
+       "population": 4
+      }
+     }
+    ],
+    [
+     "Les renvoyer chez elles",
+     {},
+     {
+      "p": 2
+     }
+    ]
+   ],
+   "gravure": "peu_sanslogis",
+   "note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger. Sans Maisons, les nouveaux venus sont sans-abri : cela pousse à loger.",
+   "note_logement": "Thomas, 2026-12-21 9 h 05 : on ne loge pas des gens chez un PNJ, sinon on ne comprend pas pourquoi bâtir des Maisons."
+  },
+  {
+   "id": "refugies_lac",
+   "t": "Les pêcheurs du lac",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    5,
+    5
+   ],
+   "tx": "Les pêcheurs du lac ont abandonné leurs barques. Ils demandent un toit, et offrent leurs bras pour la carrière.",
+   "o": [
+    [
+     "Leur donner un toit",
+     {
+      "bois": 5
+     },
+     {
+      "p": -1
+     },
+     {
+      "gain": {
+       "population": 5
+      }
+     }
+    ],
+    [
+     "Les mettre au travail sans toit",
+     {},
+     {
+      "m": 1
+     },
+     {
+      "gain": {
+       "population": 5
+      }
+     }
+    ],
+    [
+     "Fermer les portes",
+     {},
+     {
+      "p": 3
+     }
+    ]
+   ],
+   "gravure": "peu_sanslogis",
+   "note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger."
   }
  ],
  "attaques": [
@@ -535,10 +651,10 @@ export const S05: Scenario = {
    "delai_jours": 0,
    "famille": "morts",
    "cranes": 2,
-   "tuile": 2,
+   "tuile": 46,
    "but": "case_ressource",
    "surprise": false,
-   "note": "NOUVEAU but : la case de ressource du joueur la plus proche de la source. La bande la prend et y met le feu ; le joueur la voit sortir de la friche 2.",
+   "note": "NOUVEAU but : la case de ressource du joueur la plus proche de la source. La bande la prend et y met le feu ; le joueur la voit sortir de la forêt 46, voisine du camp (la 2 est devenue la briqueterie de départ, 0.0.289).",
    "garantie": {
     "jusqu_a": "case_perdue",
     "note": "Audit 21 h 54 : l'objectif reprendre bloquait si aucune case ne brûlait. La bande vise une case de ressource non défendue et revient (nouvelle bande tous les 20 jours) tant qu'aucune case n'est perdue."
@@ -547,7 +663,7 @@ export const S05: Scenario = {
   {
    "id": "lune_sang_1",
    "quand": "lune_sang",
-   "rang": 1,
+   "rang": 2,
    "famille": "morts",
    "cranes": 3,
    "tuile": 44,
@@ -559,7 +675,7 @@ export const S05: Scenario = {
   {
    "id": "lune_noire",
    "quand": "lune_sang",
-   "rang": 2,
+   "rang": 3,
    "famille": "morts",
    "cranes": 5,
    "tuile": 2,
@@ -573,6 +689,46 @@ export const S05: Scenario = {
  "lunes_sang": [
   {
    "rang": 1,
+   "id": "rouge_cote",
+   "t": "La lune rouge sur la côte",
+   "th": "morts",
+   "ty": "L",
+   "tx": "La lune se lève rouge sur la mer. Au matin, des pas nus remontent de la grève vers la lande, et les barques sont retournées.",
+   "o": [
+    [
+     "Garder les feux allumés toute la nuit",
+     {
+      "bois": 6
+     },
+     {
+      "p": -2
+     }
+    ],
+    [
+     "Envoyer la garnison sur la grève",
+     {
+      "or": 6
+     },
+     {
+      "m": 2,
+      "p": -1
+     }
+    ],
+    [
+     "Fermer les portes et prier",
+     {},
+     {
+      "c": 2,
+      "p": 2
+     }
+    ]
+   ],
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_lune_420.png",
+   "usure": 1,
+   "note": "Audit 2026-12-20, feu vert de Thomas 22 h 40. Fiche de la 1re lune de sang (rang 1), ajoutée parce que la mission a maintenant 3 lunes."
+  },
+  {
+   "rang": 2,
    "id": "goule",
    "t": "La goule du cimetière",
    "th": "morts",
@@ -613,7 +769,7 @@ export const S05: Scenario = {
    "usure": 2
   },
   {
-   "rang": 2,
+   "rang": 3,
    "id": "nuit",
    "t": "La Lune Noire",
    "th": "lune",
@@ -659,12 +815,10 @@ export const S05: Scenario = {
  "widgets": {
   "peur30": [
    "jauge_peur",
-   "eclaireur",
    "c_bat"
   ],
   "pierre30": [
-   "res_pie",
-   "stockage"
+   "res_pie"
   ],
   "age4": [
    "arbre"
@@ -795,7 +949,7 @@ export const S05: Scenario = {
    "astuces": [
     {
      "titre": "Ce qui calme la Peur",
-     "texte": "La Peur baisse de 3 à chaque brasero allumé, et de 4 toutes les 5 cases explorées ou annexées. Certains choix d'événements la font aussi baisser. La faim, le froid, les cases perdues et la nuit sans feu la font monter."
+     "texte": "La Peur baisse de 3 à chaque brasero allumé, et de 3 toutes les 10 cases explorées ou annexées. Certains choix d'événements la font aussi baisser. La faim, le froid, les cases perdues et la nuit sans feu la font monter."
     }
    ]
   },
@@ -855,9 +1009,26 @@ export const S05: Scenario = {
     "illustration": "amb_lunesang",
     "note": "À valider sur image avant de la coder (même modèle que l'influence et la lune de sang)."
    }
+  },
+  {
+   "el": "armes3",
+   "depart": "cache",
+   "allume": {
+    "objectif": "mine",
+    "moment": "fin"
+   },
+   "cibles": [
+    "arbre_militaire"
+   ],
+   "astuces": [
+    {
+     "titre": "Le fer arme vos escouades",
+     "texte": "Avec la Mine, le fer arrive. Lancez la recherche Armes III dans l'arbre militaire : vos escouades frapperont bien plus fort pour la Lune Noire."
+    }
+   ],
+   "note": "Audit 2026-12-20, feu vert de Thomas 22 h 40."
   }
  ],
- "recherches_depart": ["lumiere1"],
  "recherches_bloquees": [
   "age5"
  ],
@@ -896,17 +1067,24 @@ export const S05: Scenario = {
  "lune_sang_date": [
   {
    "rang": 1,
+   "objectif": "peur30",
+   "moment": "fin",
+   "delai_mois": 1,
+   "note": "Thomas, 2026-12-20 21 h 22 : « agrandir légèrement la carte », « il faut quand même qu'il y ait des lunes de sang… année 3, pas d'ennemis ». Première lune de sang tôt : bande par défaut, sortie d'une lande."
+  },
+  {
+   "rang": 2,
    "objectif": "age4",
    "moment": "fin",
    "delai_mois": 1,
    "note": "La goule : épreuve du milieu, une fois l'Âge IV atteint."
   },
   {
-   "rang": 2,
+   "rang": 3,
    "objectif": "reprendre",
    "moment": "fin",
    "delai_mois": 2,
-   "note": "La Lune Noire (objectif final) : deux mois pour se préparer après le dernier objectif."
+   "note": "La Lune Noire (objectif final)."
   }
  ],
  "lune_sang_date_note": "Comme en M3 : aucune lune de sang du calendrier dans cette mission ; seules ces deux dates comptent (1re pleine lune après l'objectif + délai). Raison : départ j528, la lune de sang 514 est passée et il n'en reste qu'une en an 2 (j691, 5,4 mois), trop tôt pour 6 objectifs (fil DÉMO, 0.0.213).",
@@ -925,5 +1103,32 @@ export const S05: Scenario = {
   "note": "Thomas, 2026-12-19 19 h 47 : « Douce, dès la mission 3 ». Délai selon la difficulté de l'objectif en cours ; ensuite +1 Peur tous les 10 jours, tous les 5 jours après le double du délai. Pas d'impatience sur l'objectif final."
  },
  "technologies_acquises_note": "Brasero acquis dès le départ (déjà cherché en mission 3), demandé au fil DÉMO le 2026-12-20.",
+ "cases_depart": [
+  {
+   "region": 14,
+   "ressource": "bois",
+   "batiment": "scierie"
+  },
+  {
+   "region": 44,
+   "ressource": "elevage",
+   "batiment": "elevage"
+  },
+  {
+   "region": 2,
+   "ressource": "argile",
+   "batiment": "briqueterie",
+   "note": "Région 2 à repeindre en argilière dans Avalune V (demandé au fil CARTE)."
+  }
+ ],
+ "cases_depart_note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger.",
+ "recherches_depart": [
+  "lumiere1",
+  "argiliere1",
+  "bucheron1",
+  "elevage1"
+ ],
+ "recherches_depart_note": "Thomas, 2026-12-20 21 h 17 : la briqueterie de départ n'avait pas sa recherche. Toute case de départ a la recherche de sa ligne (scierie=bucheron1, élevage=elevage1, briqueterie=argiliere1).",
+ "regions_note_m5": "Thomas, 2026-12-20 21 h 22 : « agrandir légèrement la carte », « il faut quand même qu'il y ait des lunes de sang… année 3, pas d'ennemis ». Ouvertes : 25, 35 (bois), 20, 43 (lac), 19 (lande, d'où sortent les bandes).",
  "carte_variation": "avalune_5"
 } as unknown as Scenario;

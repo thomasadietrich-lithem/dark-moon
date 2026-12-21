@@ -47,6 +47,8 @@ const ENV = { BUCKET: "b", OUT: "o", ORIGINES: "https://thomasadietrich-lithem.g
   assert.equal(l[0].mission, 2);
   assert.ok(!("objet" in l[0]) && !("ip" in l[0]), "ni objet, ni champ inconnu du lot");
   assert.equal(lines({ events: Array.from({ length: 80 }, () => ({ e: "releve", run: "x" })) }, 1).length, 50, "50 événements au plus par lot");
+  const long = JSON.parse(lines({ events: [{ e: "bug", run: "x", texte: "a".repeat(1500), ou: "b".repeat(100) }] }, 1)[0]);
+  assert.deepEqual([long.texte.length, long.ou.length], [1000, 80], "texte du joueur : 1000 signes ; autres textes : 80");
   console.log("Réception : tous les essais passent.");
 }
 
@@ -103,6 +105,31 @@ const ENV = { BUCKET: "b", OUT: "o", ORIGINES: "https://thomasadietrich-lithem.g
   assert.equal(playerCode("appareil-a"), "KFJC7", "même calcul que playerCode dans le jeu");
   assert.equal(out.maj, "2026-12-20T12:00:00.000Z");
   console.log("Bilan : tous les essais passent (" + out.runs.length + " parties).");
+}
+
+// --- Bugs et avis dans le bilan ---
+{
+  const { build } = charger("mooncrown-stats-bilan");
+  const now = Date.UTC(2026, 11, 20, 20), M = 60000;
+  const b = { device: "appareil-a", version: "0.0.282", platform: "web" };
+  const out = build([
+    { ...b, e: "partie_debut", run: "p1", t: now - 60 * M, mode: "campagne", mission: 2, graine: 1234 },
+    { ...b, e: "partie_fin", run: "p1", t: now - 30 * M, mode: "campagne", mission: 2, issue: "victoire", etoiles: 3 },
+    { ...b, e: "avis", run: "p1", t: now - 29 * M, mode: "campagne", mission: 2, graine: 1234, note: 4, texte: "", issue: "victoire" },
+    { ...b, e: "avis", run: "p1", t: now - 28 * M, mode: "campagne", mission: 2, graine: 1234, note: 5, texte: "Super mission", issue: "victoire" },
+    { ...b, e: "avis", run: "p2", t: now - 20 * M, mode: "libre", mission: 1, graine: 99, note: 9, texte: "<b>trop dur</b>", issue: "defaite" },
+    { ...b, e: "bug", run: "p1", t: now - 10 * M, mode: "campagne", mission: 2, graine: 1234, jour: 140, ou: "partie", texte: "La barque reste bloquée" },
+    { ...b, e: "bug", run: "t1", t: now - 5 * M, test: true, ou: "menu", texte: "essai atelier" },
+    { ...b, e: "avis", run: "t2", t: now - 5 * M, test: true, note: 1 },
+  ], now);
+  assert.equal(out.runs[0].graine, 1234, "la graine de la partie est gardée");
+  assert.equal(out.avis.length, 2, "un avis par partie (le dernier), essais écartés");
+  assert.deepEqual([out.avis[1].note, out.avis[1].texte, out.avis[1].mission], [5, "Super mission", 2]);
+  assert.deepEqual([out.avis[0].mode, out.avis[0].graine, out.avis[0].note, out.avis[0].issue], ["libre", 99, 5, "défaite"], "note bornée à 5");
+  assert.equal(out.bugs.length, 2, "les bugs d'essai restent (marqués)");
+  assert.deepEqual([out.bugs[0].essai, out.bugs[1].texte, out.bugs[1].jour, out.bugs[1].device], [true, "La barque reste bloquée", 140, "KFJC7"]);
+  assert.ok(!JSON.stringify(out).includes("appareil-") && !JSON.stringify(out).includes('"run"'), "ni numéro d'appareil ni numéro de partie dans data.json");
+  console.log("Bugs et avis : tous les essais passent.");
 }
 
 // --- Bilan incrémental : chaque fichier n'est lu qu'une fois ---

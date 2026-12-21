@@ -73,7 +73,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 50,
+ "revision": 53,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -134,11 +134,17 @@ export const S01: Scenario = {
    "action_attendue": "construction"
   },
   {
-   "id": "premier_evenement",
-   "texte": "Régler votre première affaire à la citadelle",
-   "categorie": "pol",
+   "id": "relais",
+   "texte": "Fouiller le relais de chasse de messire Aymeric",
+   "categorie": "ter",
    "difficulte": 1,
-   "action_attendue": "choix"
+   "mesure": {
+    "type": "lieu",
+    "region": 27,
+    "note": "Explorer la région 27 (friche à deux pas de la citadelle), où se trouve le relais d'Aymeric."
+   },
+   "action_attendue": "exploration",
+   "note": "Audit du 2026-12-20, feu vert de Thomas (22 h 40) : pas d'événement comme objectif. Remplace « Régler votre première affaire à la citadelle ». L'événement arrivee s'ouvre toujours au début de cet objectif."
   },
   {
    "id": "reg6",
@@ -152,7 +158,7 @@ export const S01: Scenario = {
  "evenements_cles": [
   {
    "id": "arrivee",
-   "objectif": "premier_evenement",
+   "objectif": "relais",
    "moment": "debut"
   },
   {
@@ -204,13 +210,12 @@ export const S01: Scenario = {
     [
      "La brûler sans l'ouvrir. C'est vous l'autorité dans la région désormais.",
      {},
-     {
-      "a": 1
-     }
+     {}
     ]
    ],
    "usure": 0,
-   "gravure": "claude/maquettes_menus/parchemins_s01/g_arrivee.png"
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_arrivee.png",
+   "note_audit": "« La brûler » : +1 Aristocrates retiré, l'influence est figée en mission 1 (audit 2026-12-20)."
   },
   {
    "id": "journal",
@@ -365,7 +370,7 @@ export const S01: Scenario = {
    "el": "affaires",
    "depart": "allume",
    "allume": {
-    "objectif": "premier_evenement",
+    "objectif": "relais",
     "moment": "debut"
    },
    "cibles": [
@@ -467,14 +472,15 @@ export const S01: Scenario = {
    "citadelle",
    "res_or"
   ],
-  "premier_evenement": [
-   "citadelle"
-  ],
   "reg6": [
    "c_vois"
   ],
   "_fin": [
    "direction"
+  ],
+  "relais": [
+   "direction",
+   "eclaireur"
   ]
  },
  "carte": [
@@ -591,5 +597,11 @@ export const S01: Scenario = {
  ],
  "regions_fermees_note": "Verrouillage des tuiles revu par Thomas, atelier, Actualiser du 2026-12-19 16 h 28.",
  "objectif_final_action": "exploration",
- "note_regions_atelier": "Atelier, bouton Actualiser de Thomas, 2026-12-20 9 h 43."
+ "note_regions_atelier": "Atelier, bouton Actualiser de Thomas, 2026-12-20 9 h 43.",
+ "lieux_m1_relais": {
+  "id": "relais",
+  "nom": "le relais de chasse d'Aymeric",
+  "region": 27,
+  "picto": "ruine"
+ }
 };

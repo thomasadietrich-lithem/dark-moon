@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 27,
+ "revision": 29,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -113,6 +113,20 @@ export const S03: Scenario = {
    "objectif": "traces",
    "moment": "debut",
    "note": "Annonce le danger avant le départ (évite 4 interruptions d'affilée à la fin des traces). Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3)."
+  },
+  {
+   "id": "bergers",
+   "objectif": "bande1",
+   "moment": "debut",
+   "delai_jours": 10,
+   "note": "Audit 2026-12-20, feu vert de Thomas 22 h 40."
+  },
+  {
+   "id": "fil_aymeric",
+   "objectif": "braseros",
+   "moment": "debut",
+   "delai_jours": 15,
+   "note": "Audit 2026-12-20, feu vert de Thomas 22 h 40."
   }
  ],
  "evenements": [
@@ -125,7 +139,7 @@ export const S03: Scenario = {
     1,
     1
    ],
-   "tx": "Les traces s'arrêtent à un cairn, à la sortie de la lande. Dessus, le manteau de messire Aymeric, plié, et sec malgré trois jours de pluie.",
+   "tx": "Les traces s'arrêtent à un cairn, à la sortie de la lande. Entre deux pierres, la dague de messire Aymeric, plantée jusqu'à la garde, et sans une tache de rouille.",
    "o": [
     [
      "Ouvrir le cairn",
@@ -137,7 +151,7 @@ export const S03: Scenario = {
      }
     ],
     [
-     "Rapporter le manteau au temple",
+     "Rapporter la dague au temple",
      {
       "or": 3
      },
@@ -154,7 +168,8 @@ export const S03: Scenario = {
     ]
    ],
    "note": "Fil rouge (STANDARD_ECRITURE « fin en accroche ») : reprend la fin de la mission 2 (les traces vers la lande). Ouvrir le cairn = on brave l'interdit d'Odon ; le rapporter au temple = on lui confie ; ne rien faire = Gautier y voit de la faiblesse. Aucun effet de Peur (pas encore visible).",
-   "gravure": null
+   "gravure": null,
+   "note_audit": "Audit 2026-12-20, feu vert de Thomas 22 h 40. Le manteau est déjà au clou en mission 1 : la dague le remplace."
   },
   {
    "id": "guetteur",
@@ -197,6 +212,99 @@ export const S03: Scenario = {
    ],
    "note": "Repris de reserve_m3_m5.json, adapté : effets de Peur retirés (Peur pas encore visible), effets ramenés à 1 flèche. Il annonce la bande de l'objectif 2.",
    "gravure": "claude/maquettes_menus/parchemins_s01/g_guetteur.png"
+  },
+  {
+   "id": "bergers",
+   "t": "Les bergers de la lande",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    3,
+    3
+   ],
+   "tx": "Trois bergers redescendent de la lande sans leurs bêtes. Ils disent que les morts marchent en rang, comme des soldats, et qu'ils vont vers vos murs.",
+   "o": [
+    [
+     "Les engager comme guides",
+     {
+      "or": 4
+     },
+     {
+      "m": 1
+     },
+     {
+      "gain": {
+       "population": 3
+      }
+     }
+    ],
+    [
+     "Leur racheter ce qui reste du troupeau",
+     {
+      "or": 6
+     },
+     {},
+     {
+      "gain": {
+       "nou": 10
+      }
+     }
+    ],
+    [
+     "Les faire taire, ils sèment la peur",
+     {},
+     {
+      "m": 1,
+      "p": 2
+     }
+    ]
+   ],
+   "gravure": "peu_berger",
+   "note": "Audit 2026-12-20, feu vert de Thomas 22 h 40."
+  },
+  {
+   "id": "fil_aymeric",
+   "t": "Ce que savait messire Aymeric",
+   "th": "foi",
+   "ty": "K",
+   "an": [
+    3,
+    3
+   ],
+   "tx": "Odon a trouvé dans le registre du temple une note de la main d'Aymeric : « Ils reviennent à chaque lune rouge. Le feu les retient, pas les murs. »",
+   "o": [
+    [
+     "Faire lire la note à la garnison",
+     {},
+     {
+      "m": 1,
+      "p": -2
+     }
+    ],
+    [
+     "La garder pour vous",
+     {},
+     {
+      "c": 1
+     }
+    ],
+    [
+     "Payer Odon pour fouiller tout le registre",
+     {
+      "or": 5
+     },
+     {
+      "c": -1
+     },
+     {
+      "gain": {
+       "bois": 5
+      }
+     }
+    ]
+   ],
+   "gravure": "registre",
+   "note": "Audit 2026-12-20, feu vert de Thomas 22 h 40. Rappelle le fil d'Aymeric pendant l'attente, et que les braseros protègent."
   }
  ],
  "attaques": [
@@ -446,24 +554,6 @@ export const S03: Scenario = {
     }
    ],
    "note": "Thomas : « On ne comprend pas pourquoi il faut poster l'escouade sur une case de ressources, faut l'expliquer en notif. » Effets vérifiés dans src/core/combat.ts (combat à l'entrée d'une bande, purification par une escouade au repos). Thomas, 2026-12-19 16 h 11."
-  },
-  {
-   "el": "impatience",
-   "depart": "cache",
-   "allume": {
-    "objectif": "traces",
-    "moment": "debut"
-   },
-   "cibles": [
-    "objectif"
-   ],
-   "astuces": [
-    {
-     "titre": "Nouveau : l'impatience",
-     "texte": "Quand un objectif traîne, vos gens s'impatientent : le sablier de la barre d'objectif se remplit. Une fois rouge, la Peur monte jusqu'à ce que l'objectif soit atteint. Visez d'abord l'objectif en cours."
-    }
-   ],
-   "note": "Après l'escouade, pour que le joueur la voie sur un objectif simple."
   }
  ],
  "recherches_bloquees": {
@@ -544,13 +634,13 @@ export const S03: Scenario = {
  "lune_sang_date": {
   "objectif": "poste",
   "moment": "fin",
-  "delai_mois": 3,
-  "note": "NOUVEAU : la première lune de sang de la mission tombe à la première pleine lune qui suit la fin de l'objectif poste + 3 mois, et non plus à la date du calendrier (vers le jour 335). Elle laisse le temps de construire les deux braseros. Thomas, 2026-12-19 17 h 49 : « il faut qu'elle apparaisse à la réalisation de l'objectif 4 plus 3 mois »."
+  "delai_mois": 2,
+  "note": "NOUVEAU : la première lune de sang de la mission tombe à la première pleine lune qui suit la fin de l'objectif poste + 3 mois, et non plus à la date du calendrier (vers le jour 335). Elle laisse le temps de construire les deux braseros. Thomas, 2026-12-19 17 h 49 : « il faut qu'elle apparaisse à la réalisation de l'objectif 4 plus 3 mois ». Audit 2026-12-20 (feu vert de Thomas) : délai ramené à 2 mois."
  },
  "widgets_note_braseros": "Thomas, 2026-12-19 17 h 50 : faire gigoter l'arbre, puis l'onglet Militaire de l'arbre (SOUS_CIBLES de arbre : '.arb button[data-ong=\"militaire\"]:not(.on)', puis le nœud Brasero), puis les cases où poser un brasero.",
  "objectif_final_action": "combat",
  "impatience": {
-  "actif": true,
+  "actif": false,
   "delai_jours": {
    "1": 30,
    "2": 45,
@@ -560,8 +650,15 @@ export const S03: Scenario = {
   "tous_les_jours": 10,
   "apres_double_tous_les_jours": 5,
   "pause_evenement": true,
-  "note": "Thomas, 2026-12-19 19 h 47 : « Douce, dès la mission 3 ». Délai selon la difficulté de l'objectif en cours ; ensuite +1 Peur tous les 10 jours, tous les 5 jours après le double du délai. Pas d'impatience sur l'objectif final."
+  "note": "Thomas, 2026-12-19 19 h 47 : « Douce, dès la mission 3 ». Délai selon la difficulté de l'objectif en cours ; ensuite +1 Peur tous les 10 jours, tous les 5 jours après le double du délai. Pas d'impatience sur l'objectif final.",
+  "note_audit": "Audit 2026-12-20, feu vert de Thomas 22 h 40. Désactivée et astuce retirée tant que le jeu ne l'a pas codée."
  },
  "note_regions_atelier": "Atelier, bouton Actualiser de Thomas, 2026-12-20 9 h 43.",
+ "influence_depart": {
+  "a": 20,
+  "m": 35,
+  "c": 30,
+  "note": "Thomas, 2026-12-20 21 h 44 : « dès que l'influence a été débloquée, on peut mettre des niveaux un peu différents d'une campagne à l'autre pour diversifier ». La lande fait peur : la garnison et le prêtre montent, les nobles se taisent."
+ },
  "carte_variation": "avalune_3"
 } as unknown as Scenario;

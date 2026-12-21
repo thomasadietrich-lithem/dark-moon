@@ -15,6 +15,7 @@ import { CARTES, PARTICULARITE, variationDe } from "../data/cartes";
 import { srcPicto } from "../render/pictos";
 import { vignetteVariation } from "../render/variation";
 import { illustrationGoutte } from "./evenement";
+import { CSS_BUG, ICONE_BUG, bugHtml, brancherBug } from "./bug";
 import { graineDe, normaliserGraine } from "../world/generation";
 
 declare const __VERSION__: string;
@@ -54,6 +55,8 @@ export interface ActionsMenu {
   astuces(oui: boolean): void;
   /** Statistiques de jeu (Thomas, 2026-12-20) : accord du joueur et code joueur. Absent ou sans adresse : rien n'est montré. */
   statistiques?: { configure(): boolean; accord(): "yes" | "no" | "unset"; choisir(v: "yes" | "no"): void; code(): string };
+  /** Bug signalé et avis sur un scénario : envoyés à LTH Studio quand le joueur touche « Envoyer ». */
+  signaler?: { possible(): boolean; bug(texte: string, ou: string): void; avis(note: number, texte: string): void };
   toast(t: string): void;
   /** Curseurs de Paramètres > Son déplacés : relire les volumes. */
   volumes?(): void;
@@ -96,6 +99,7 @@ const I: Record<string, string> = {
   hp: sv('<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" fill-opacity=".25"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/>'),
   note: sv('<path d="M9 17V5l11-2v12"/><circle cx="6.5" cy="17.5" r="2.5" fill="currentColor"/><circle cx="17.5" cy="15.5" r="2.5" fill="currentColor"/>'),
   cloche: sv('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" fill="currentColor" fill-opacity=".2"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'),
+  globe: sv('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3.6 3.2 14.4 0 18M12 3c-3.2 3.6-3.2 14.4 0 18"/>'),
   oeil: sv('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
   manette: sv('<path d="M8.2 7.5h7.6c2.6 0 4.6 1.9 5 4.4l.8 4.6c.3 1.8-1 3.3-2.7 3.3-.9 0-1.7-.4-2.2-1.1L15.4 17H8.6l-1.3 1.7c-.5.7-1.3 1.1-2.2 1.1-1.7 0-3-1.5-2.7-3.3l.8-4.6c.4-2.5 2.4-4.4 5-4.4z" fill="currentColor" fill-opacity=".18"/><path d="M7.5 10.6v3.4M5.8 12.3h3.4" stroke-linecap="round"/><circle cx="15.6" cy="11.2" r="1" fill="currentColor" stroke="none"/><circle cx="17.6" cy="13.2" r="1" fill="currentColor" stroke="none"/><path d="M10.8 9.6h2.4" stroke-linecap="round" opacity=".6"/>'),
   crane: sv('<path d="M12 3a7.5 7.5 0 0 0-7.5 7.5c0 2.5 1.2 4.2 3 5.3V19h9v-3.2c1.8-1.1 3-2.8 3-5.3A7.5 7.5 0 0 0 12 3z" fill="currentColor" fill-opacity=".35"/><circle cx="9" cy="11" r="1.8" fill="#0e0c18"/><circle cx="15" cy="11" r="1.8" fill="#0e0c18"/>'),
@@ -225,11 +229,11 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .og{display:flex;align-items:center;gap:9px;padding:6px 8px;font-size:15px;border:1px solid transparent;border-radius:8px;background:none;color:inherit;text-align:left}
 .m5 .og .num{width:30px;height:30px}.m5 .og .num svg{width:18px;height:18px}
 .m5 .og.on{border-color:rgba(255,214,120,.65);background:rgba(255,255,255,.07);color:#f6e7c0}
-.m5 .contenu{flex:1;padding:16px 22px;display:flex;flex-direction:column;gap:14px;position:relative}
+.m5 .contenu{flex:1;min-width:0;padding:16px 22px;display:flex;flex-direction:column;gap:14px;position:relative}
 .m5 .contenu h3{margin:0;font-weight:normal;font-size:20px;letter-spacing:.12em;color:#f2ecdc;border-bottom:1px solid rgba(225,210,175,.22);padding-bottom:8px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .m5 .ligne{display:flex;align-items:center;gap:12px;min-height:36px}
-.m5 .ligne .nom{width:120px;font-size:15.5px}
-.m5 .ligne .nom small{display:block;font-size:11px;opacity:.55}
+.m5 .ligne .nom{width:140px;font-size:16.5px}
+.m5 .ligne .nom small{display:block;font-size:13px;opacity:.6;line-height:1.25}
 .m5 .ligne .nom.ic{display:flex;gap:8px;align-items:center}.m5 .ligne .nom.ic svg{width:18px;height:18px}
 .m5 .vol{flex:1;display:flex;align-items:center;gap:8px}
 .m5 .vol .cb{flex:none;width:24px;height:24px;border-radius:6px;border:1.5px solid rgba(232,220,196,.6);background:rgba(20,18,26,.35);color:#2a2418;font:bold 15px/21px system-ui,sans-serif;text-align:center;cursor:pointer;padding:0}
@@ -244,11 +248,11 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .cur .rail{position:absolute;left:0;right:0;top:50%;margin-top:-5px;height:10px;border-radius:5px;background:rgba(14,12,20,.55);box-shadow:inset 0 1px 3px rgba(0,0,0,.6);border:1px solid rgba(232,220,196,.12)}
 .m5 .cur .rempli{position:absolute;left:0;top:50%;margin-top:-5px;height:10px;border-radius:5px;background:linear-gradient(180deg,#f1e2b6,#c9ad6e);box-shadow:0 0 6px rgba(240,215,150,.25)}
 .m5 .cur .bt{position:absolute;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff6de,#d8c79f 70%);border:1.5px solid #8c7a55;box-shadow:0 2px 4px rgba(0,0,0,.55);transform:translateX(-50%)}
-.m5 .choix{display:flex;gap:6px;flex:0 0 300px}
-.m5 .choix .ch{flex:1 1 0;min-width:0;height:38px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
-.m5 .ch{flex:1;text-align:center;padding:6px 8px;font-size:14px;border:1px solid rgba(225,210,175,.3);border-radius:8px;color:#f2ecdc;background:linear-gradient(180deg,rgba(92,89,103,.95),rgba(74,71,85,.95))}
+.m5 .choix{display:flex;gap:6px;flex:0 0 270px}
+.m5 .choix .ch{flex:1 1 0;min-width:0;height:44px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.m5 .ch{flex:1;text-align:center;padding:6px 8px;font-size:16px;border:1px solid rgba(225,210,175,.3);border-radius:8px;color:#f2ecdc;background:linear-gradient(180deg,rgba(92,89,103,.95),rgba(74,71,85,.95))}
 .m5 .ch.on{background:linear-gradient(180deg,#efe3c4,#d8c79f);color:#2a2620;border-color:#8c7a55}
-.m5 .ch small{display:block;font-size:10px;opacity:.6}
+.m5 .ch small{display:block;font-size:12px;opacity:.65}
 .m5 .fermer{position:absolute;right:12px;top:10px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(225,210,175,.4);display:flex;align-items:center;justify-content:center;font-size:16px;background:none;color:#f2ecdc}
 .m5 .voile{position:absolute;inset:0;background:rgba(0,0,0,.55);border-radius:8px}
 .m5 .conf{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:380px;padding:16px 18px;border-color:rgba(226,72,58,.6);display:flex;flex-direction:column;gap:10px;text-align:center}
@@ -352,7 +356,7 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .zone{fill:transparent;stroke:none;cursor:pointer}
 .m5 .zone.zsel{fill:rgba(255,214,120,.06);stroke:#ffd678;stroke-width:2.6;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(255,214,120,.8));animation:m5zone 1.8s ease-in-out infinite}
 @keyframes m5zone{50%{stroke-opacity:.55;filter:drop-shadow(0 0 9px rgba(255,214,120,.95))}}
-.m5 .noeud text{fill:#f2ecdc;font:15px Georgia;text-anchor:middle;dominant-baseline:central}
+.m5 .noeud text{fill:#f2ecdc;font:600 17px 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;font-feature-settings:"lnum";text-anchor:middle}
 .m5 .chemin{stroke:#e8dcc4;stroke-width:2.4;stroke-dasharray:7 6;fill:none;stroke-linecap:round}
 .m5 .chemin.ferme{stroke:rgba(225,210,175,.38);stroke-dasharray:3 6}
 .m5 .nomz{fill:#f2ecdc;font:12.5px Georgia;text-anchor:middle;paint-order:stroke;stroke:rgba(30,28,36,.75);stroke-width:3.5}
@@ -391,7 +395,7 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .credits{font-size:12.5px;line-height:1.5;opacity:.85;max-height:250px;overflow:auto}
 `;
 
-type Ecran = "menu" | "jouer" | "boutique" | "campagne" | "savoir" | "credits" | "pause" | "prm" | "conf" | "fin" | "accord";
+type Ecran = "menu" | "jouer" | "boutique" | "campagne" | "savoir" | "credits" | "pause" | "prm" | "conf" | "fin" | "accord" | "bug";
 
 declare const __LUNE_COURONNE__: string;
 
@@ -403,6 +407,9 @@ export class Menu {
   private ecran: Ecran = "menu";
   /** Écran à rouvrir en fermant les paramètres. */
   private retourPrm: Ecran = "menu";
+  /** Écran à rouvrir en quittant « Signaler un bug » (menu principal ou Pause), et message déjà parti. */
+  private retourBug: Ecran = "menu";
+  private bugEnvoye = false;
   private ongletPrm = 0;
   private missionVue = -1;
   private fin: { cause: string; jour: number; victoire: boolean; etoiles: number; texte?: string; gravure?: string; suivante?: () => void; morts?: number } | null = null;
@@ -412,7 +419,7 @@ export class Menu {
     enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
     poserRegistre();
     const css = document.createElement("style");
-    css.textContent = CSS + CSS_STATS;
+    css.textContent = CSS + CSS_STATS + CSS_BUG;
     document.head.appendChild(css);
     this.root.className = "m5";
     const fond = document.createElement("div");
@@ -446,6 +453,7 @@ export class Menu {
     else if (e === "prm") this.montrer(this.retourPrm);
     else if (e === "conf") this.montrer("prm");
     else if (e === "accord") this.montrer("menu");
+    else if (e === "bug") this.montrer(this.retourBug);
     else if (e === "pause") this.fermerParametres();
     else if (e === "menu") this.fermer();
   }
@@ -630,14 +638,14 @@ export class Menu {
     if (!st?.configure()) return "";
     const oui = st.accord() === "yes";
     const t = (x: string) => esc(tr(x));
-    let h = `<div class="ligne"><div class="nom">${t("Statistiques de jeu")}<small>${t("aident à améliorer le jeu")}</small></div>${choix("stats", [["1", "Oui", oui], ["0", "Non", !oui]])}</div>`;
-    if (oui) h += `<div class="ligne"><div class="nom">${t("Votre code joueur")}<small>${t("à donner à LTH Studio si on vous le demande")}</small></div><span class="code">${esc(st.code())}</span></div>`;
+    let h = `<div class="ligne"><div class="nom">${t("Partager mes parties")}<small>${t("des chiffres anonymes pour améliorer le jeu")}</small></div>${choix("stats", [["1", "Oui", oui], ["0", "Non", !oui]])}</div>`;
+    if (oui) h += `<div class="ligne"><div class="nom">${t("Votre code joueur")}</div><span class="code">${esc(st.code())}</span></div>`;
     return h;
   }
 
   private montrer(e: Ecran): void {
     this.ecran = e;
-    const jeu = e === "pause" || e === "fin" || ((e === "prm" || e === "conf") && this.retourPrm === "pause");
+    const jeu = e === "pause" || e === "fin" || ((e === "prm" || e === "conf") && this.retourPrm === "pause") || (e === "bug" && this.retourBug === "pause");
     this.root.classList.toggle("jeu", jeu);
     this.root.classList.toggle("principal", e === "menu");
     this.root.classList.add("on");
@@ -676,6 +684,7 @@ export class Menu {
 <p class="peu">${t("Vous pourrez changer d'avis à tout moment dans Paramètres > Jeu.")}</p>
 <div class="rang"><button class="btn sec" data-a="accordnon">${t("Non merci")}</button><button class="btn" data-a="accordoui">${t("Oui, j'accepte")}</button></div></div>`;
     }
+    if (e === "bug") return bugHtml(this.bugEnvoye);
     if (e === "menu") {
       return `<div class="gauche"><img class="lunec" alt="" src="${__LUNE_COURONNE__}"><h1>MOON CROWN</h1><div class="st">LTH Studio</div></div>
 <div class="droite">
@@ -684,13 +693,14 @@ export class Menu {
  <button class="mis boutique ferme" disabled><div class="num">${I.diamant}</div><div class="txt"><b>${t("Boutique")}</b></div><i class="soon">${t("à venir")}</i></button>
  <div class="deux">${mis(I.livre, "Encyclopédie", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}${mis(I.coupe, "Succès", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}</div>
  <div class="pied"><button class="mis" data-a="prm"><div class="num">${I.roue}</div>${t("Paramètres")}</button><button class="mis" data-a="savoir"><div class="num">${I.info}</div>${t("En savoir plus")}</button></div>
-</div><a class="bug" target="_blank" rel="noopener" href="https://github.com/thomasadietrich-lithem/dark-moon/issues/new?title=${encodeURIComponent("Bug " + __VERSION__)}&body=${encodeURIComponent("Version " + __VERSION__ + "\n\nCe qui s'est passé :\n\nCe que j'attendais :\n")}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><ellipse cx="12" cy="14" rx="5" ry="6.5"/><circle cx="12" cy="6.2" r="2.6"/><path d="M12 8.6v11.8M7 11.5 3.5 9.5M17 11.5l3.5-2M7 15H3M17 15h4M7.6 18.4 4.5 21M16.4 18.4l3.1 2.6M10.6 4 9 1.8M13.4 4 15 1.8"/></svg>${t("Signaler un bug")}</a><div class="ver">${t("version")} ${esc(__VERSION__)}</div>`;
+</div>${this.actions.signaler?.possible() ? `<button class="bug" data-a="bug">${ICONE_BUG}${t("Signaler un bug")}</button>` : `<a class="bug" target="_blank" rel="noopener" href="https://github.com/thomasadietrich-lithem/dark-moon/issues/new?title=${encodeURIComponent("Bug " + __VERSION__)}&body=${encodeURIComponent("Version " + __VERSION__ + "\n\nCe qui s'est passé :\n\nCe que j'attendais :\n")}">${ICONE_BUG}${t("Signaler un bug")}</a>`}<div class="ver">${t("version")} ${esc(__VERSION__)}</div>`;
     }
     if (e === "jouer") {
       const etl = PREFS.lire<Record<string, number>>("etoiles", {}).libre ?? 0;
       // Thomas (2026-12-20 18 h 51) : la partie libre s'ouvre une fois la campagne La Lune Noire finie (5 missions) ;
       // l'atelier la garde ouverte pour essayer les graines
-      const libreOuverte = gagnees >= 5 || __ATELIER__;
+      // Thomas, 2026-12-20 21 h 28 : partie libre ouverte sans avoir fini la campagne (verrou levé pour la démo)
+      const libreOuverte = true;
       return `${retour}<div class="haut kick">${t("Nouvelle partie")}</div>
 <div class="choixjeu">
  <div class="voie panel"><div class="mgrand">${I.drapeau}</div><div class="kick">${t("Campagne")}</div><h2>${t("La Lune Noire")}</h2><div class="prog">${Math.min(5, gagnees)} / 5</div><div class="bas"><button class="btn" data-a="campagne">${t("Jouer")}</button></div></div>
@@ -719,7 +729,7 @@ export class Menu {
       MISSIONS.forEach((m, i) => {
         const ouverte = i < ECRITES && i <= gagnees;
         const cls = i < gagnees ? "ok" : ouverte ? "cours" : "verr";
-        const contenu = ouverte || i < gagnees ? `<text>${i + 1}</text>` : CAD;
+        const contenu = ouverte || i < gagnees ? `<text y="5.3">${i + 1}</text>` : CAD; // chiffres centrés dans leur rond (Thomas, 2026-12-20)
         svg += `<g class="noeud ${cls}${i === v ? " sel" : ""}" data-m="${i}" transform="translate(${m.x} ${m.y})"><circle r="${cls === "cours" ? 19 : cls === "ok" ? 17 : 15}"/>${contenu}</g><text class="nomz${ouverte || i < gagnees ? "" : " sombre"}" x="${m.x}" y="${m.ny}">${t(m.nom)}</text>`;
       });
       const m = MISSIONS[v];
@@ -752,7 +762,7 @@ ${t("Sons : enregistrements libres CC0 (OpenGameArt, Kenney, BigSoundBank).")}</
 ${mis(I.lune, "Reprendre", "", "reprendre", "prim", false)}
 ${mis(I.refaire, "Recommencer", "", "recommencer", "", false)}
 ${mis(I.roue, "Paramètres", "", "prm")}
-${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
+${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.actions.signaler?.possible() ? `<button class="bugp" data-a="bug">${ICONE_BUG}${t("Signaler un bug")}</button>` : ""}</div>`;
     }
     if (e === "prm" || e === "conf") {
       const og = (i: number, ic: string, nom: string) => `<button class="og${this.ongletPrm === i ? " on" : ""}" data-og="${i}"><div class="num">${ic}</div>${t(nom)}</button>`;
@@ -776,12 +786,15 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
 <div class="ligne"><div class="nom">${t("Météo")}<small>${t("pluie, neige, brouillard")}</small></div>${choix("meteo", [["1", "Oui", this.map.options.meteo], ["0", "Non", !this.map.options.meteo]])}</div>
 <div class="ligne"><div class="nom">${t("Qualité visuelle")}</div>${choix("econome", [["0", "Maximale", !eco], ["1", "Économique", eco]])}</div>
 <div class="ligne"><div class="nom">${t("Taille du texte")}</div>${choix("texte", [["1", "Normale", !grand], ["1.15", "Grande", grand]])}</div>`;
-      } else
+      } else if (this.ongletPrm === 3)
+        // C438 (Thomas, 2026-12-21 9 h 12) : la langue a son propre onglet
+        c = `<h3>${t("Langue")}</h3>
+<div class="ligne"><div class="nom">${t("Langue du jeu")}</div>${choix("langue", [["fr", "Français", getLang() === "fr"], ["en", "English", getLang() === "en"]])}</div>`;
+      else
         c = `<h3>${t("Jeu")}</h3>
-<div class="ligne"><div class="nom">${t("Langue")}</div>${choix("langue", [["fr", "Français", getLang() === "fr"], ["en", "English", getLang() === "en"]])}</div>
 <div class="ligne"><div class="nom">${t("Astuces")}<small>${t("bulles d'aide")}</small></div>${choix("astuces", [["1", "Oui", PREFS.lire("astuces", true)], ["0", "Non", !PREFS.lire("astuces", true)]])}</div>${this.statsHtml(choix)}
 <div class="ligne" style="margin-top:auto;border-top:1px solid rgba(225,210,175,.15);padding-top:12px"><div class="nom" style="flex:1;width:auto">${t("Effacer la progression")}<small>${t("campagne, étoiles et succès")}</small></div><button class="btn danger" data-a="effacer">${t("Effacer…")}</button></div>`;
-      const prm = `<div class="prm panel"><div class="onglets"><div class="kick">${t("Paramètres")}</div>${og(0, I.hp, "Son")}${og(1, I.oeil, "Affichage")}${og(2, I.manette, "Jeu")}</div><div class="contenu"><button class="fermer" data-a="retour">✕</button>${c}</div>${e === "conf" ? '<div class="voile"></div>' : ""}</div>`;
+      const prm = `<div class="prm panel"><div class="onglets"><div class="kick">${t("Paramètres")}</div>${og(0, I.hp, "Son")}${og(1, I.oeil, "Affichage")}${og(3, I.globe, "Langue")}${og(2, I.manette, "Jeu")}</div><div class="contenu"><button class="fermer" data-a="retour">✕</button>${c}</div>${e === "conf" ? '<div class="voile"></div>' : ""}</div>`;
       if (e === "prm") return prm;
       return `${prm}<div class="conf panel"><div class="etapes"><span>1 · ${t("Effacer…")}</span><span class="on">2 · ${t("Confirmer")}</span></div><h2>${t("Effacer toute la progression ?")}</h2>
 <p>${t("Missions, étoiles et succès seront perdus. On ne pourra pas revenir en arrière.")}</p>
@@ -834,6 +847,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
     const A: Record<string, () => void> = {
       retour: () => this.retour(),
       continuer: () => this.fermer(),
+      bug: () => ((this.retourBug = this.ecran), (this.bugEnvoye = false), this.montrer("bug")),
       // C242 : mission gagnée, « Continuer » lance la suivante
       suite: () => {
         const n = this.actions.resume().suivante;
@@ -914,6 +928,12 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
       const f = A[b.dataset.a ?? ""];
       if (f) b.onclick = f;
     });
+    if (e === "bug")
+      brancherBug(sc, (texte) => {
+        this.actions.signaler?.bug(texte, this.retourBug === "pause" ? "partie" : "menu");
+        this.bugEnvoye = true;
+        this.montrer("bug");
+      });
     if (e === "fin") {
       // C391 / C399 (Thomas, 2026-12-20 18 h 55) : l'avis s'ouvre dans un encart à la place des chiffres, avec « Retour »
       // et « Envoyer mon avis » ; une fois envoyé, la ligne du bas le dit. Gardé sur l'appareil (clé dm_avis).
@@ -938,13 +958,14 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}</div>`;
       peindre(); etat();
       et.forEach((b) => (b.onclick = () => { note = Number(b.dataset.n); peindre(); }));
       // un toucher sur une étoile de l'écran de fin suffit : l'avis est gardé tout de suite
-      et1.forEach((b) => (b.onclick = () => { note = Number(b.dataset.n); peindre(); ecrire({ note, envoye: true }); etat(); }));
+      et1.forEach((b) => (b.onclick = () => { note = Number(b.dataset.n); peindre(); ecrire({ note, envoye: true }); etat(); this.actions.signaler?.avis(note, lire()[cle]?.com ?? ""); }));
       const com = sc.querySelector<HTMLTextAreaElement>(".fin .com");
       if (com) com.value = lire()[cle]?.com ?? "";
       if (plume) plume.onclick = () => fin?.classList.add("ecrit");
       sc.querySelector<HTMLElement>("[data-fbretour]")!.onclick = () => fin?.classList.remove("ecrit");
       if (envoi) envoi.onclick = () => {
         ecrire({ note, com: com?.value ?? "", envoye: true });
+        this.actions.signaler?.avis(note, com?.value ?? "");
         fin?.classList.remove("ecrit");
         etat();
       };

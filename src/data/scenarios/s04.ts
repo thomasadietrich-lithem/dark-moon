@@ -3,11 +3,11 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 30,
+ "revision": 31,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
- "recit": "La tour de Malbuisson, à l'ouest, n'a plus de maître. Prenez-la, et tenez dame Ysolde, le capitaine Gautier et le prêtre Odon : si l'un devient trop puissant, il vous chasse.",
+ "recit": "Le duc Enguerrand vous confie la tour de Malbuisson, sans maître depuis qu'Aymeric a disparu. Prenez-la, et tenez dame Ysolde, le capitaine Gautier et le prêtre Odon : si l'un devient trop puissant, il vous chasse.",
  "fin_texte": "Les trois voix se taisent quand vous passez. Sous le plancher de la tour, vos maçons ont trouvé la dernière page d'Aymeric : une date, et dessous, une lune noircie à l'encre.",
  "tuile": "Prenez la tour d'Aymeric, et qu'aucun des trois camps ne devienne trop puissant.",
  "depart": {
@@ -200,10 +200,10 @@ export const S04: Scenario = {
   },
   {
    "id": "chambre",
-   "objectif": "tour",
-   "moment": "fin",
-   "note": "En prenant la tour.",
-   "priorite": 2
+   "objectif": "impot",
+   "moment": "debut",
+   "note": "Audit 2026-12-20, feu vert de Thomas 22 h 40. Trop de fenêtres d'affilée à la prise de la tour : la chambre arrive 10 jours après le début de la taxe.",
+   "delai_jours": 10
   },
   {
    "id": "conseil",
