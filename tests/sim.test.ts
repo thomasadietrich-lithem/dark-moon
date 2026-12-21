@@ -881,3 +881,69 @@ test("C483 : un combat réveille les bandes endormies des cases voisines, attaqu
   assert.equal(d.dort, false);
   assert.ok(B.surprises.includes(15));
 });
+
+test("C507 : metteur en scène : calendrier fixé par la graine, écarts, priorités et aides", async () => {
+  const { batirCalendrier, prochaine } = await import("../src/sim/metteur");
+  const { METTEUR } = await import("../src/data/metteur");
+  const m = {
+    evenements: [
+      { id: "ouv_b", reserve: "ouverture" as const, objectif: "b" },
+      { id: "h1", reserve: "histoire" as const },
+      { id: "h2", reserve: "histoire" as const, objectif: "b" },
+      { id: "s1", reserve: "suite" as const, apres: "h1", options: [0] },
+      { id: "aide1", reserve: "aide" as const, seuil: { peur_au_dessus: 34, mois_min: 3 } },
+      { id: "aide2", reserve: "aide" as const, seuil: { peur_au_dessus: 34 } },
+      { id: "aide3", reserve: "aide" as const, seuil: { peur_au_dessus: 34 } },
+      { id: "f1", reserve: "fond" as const }, { id: "f2", reserve: "fond" as const }, { id: "f3", reserve: "fond" as const, saison: "hiver" as const },
+    ],
+    attaques: [{ id: "horde", entre_jours: [200, 260] as [number, number] }],
+    lunes: [{ entre_jours: [100, 140] as [number, number] }],
+  };
+  // même graine, même calendrier ; autre graine, autre calendrier
+  assert.deepEqual(batirCalendrier(42, m), batirCalendrier(42, m));
+  assert.notDeepEqual(batirCalendrier(42, m).creneaux, batirCalendrier(43, m).creneaux);
+  const cal = batirCalendrier(42, m);
+  for (let i = 1; i < cal.creneaux.length; i++) {
+    const d = cal.creneaux[i] - cal.creneaux[i - 1];
+    assert.ok(d >= METTEUR.ecart[0] && d <= METTEUR.ecart[1], `écart de créneaux ${d}`);
+  }
+  assert.ok(cal.attaques.horde >= 200 && cal.attaques.horde <= 260);
+  assert.ok(cal.delaisSuite.s1 >= 20 && cal.delaisSuite.s1 <= 40);
+  // partie simulée : la Peur reste haute, l'objectif b s'ouvre au jour 150, le joueur prend l'option 0 partout
+  for (const graine of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    const c = batirCalendrier(graine, m);
+    const e = { jour: 0, saison: "ete" as const, faits: new Set<string>(), jourFait: {} as Record<string, number>, options: {} as Record<string, number>, objectif: "a", objectifFinal: false, peur: 50, aides: [] as string[], classee: false, difficulte: "normale" as const, derniere: undefined as number | undefined, derniereReserve: undefined as string | undefined };
+    const ouverts: { jour: number; id: string; reserve: string }[] = [];
+    for (let j = 0; j <= 600; j++) {
+      e.jour = j;
+      if (j === 150) e.objectif = "b";
+      if (j === 500) e.objectifFinal = true;
+      const p = prochaine(c, m, e as never);
+      if (!p) continue;
+      ouverts.push({ jour: j, ...p });
+      e.faits.add(p.id); e.jourFait[p.id] = j; e.options[p.id] = 0; e.derniere = j; e.derniereReserve = p.reserve;
+      if (p.reserve === "aide") e.aides.push(p.id);
+    }
+    const ctx = `graine ${graine} : ${ouverts.map((o) => `${o.jour}:${o.id}`).join(" ")}`;
+    for (let i = 1; i < ouverts.length; i++) assert.ok(ouverts[i].jour - ouverts[i - 1].jour >= METTEUR.ecartMin, `écart < 15 (${ctx})`);
+    const ouv = ouverts.find((o) => o.id === "ouv_b")!;
+    assert.ok(ouv && ouv.jour >= 150 && ouv.jour <= 150 + METTEUR.ecartMin, `ouverture en retard (${ctx})`);
+    assert.ok(ouverts.findIndex((o) => o.id === "h1") < ouverts.findIndex((o) => o.id === "h2"), `histoire dans l'ordre (${ctx})`);
+    assert.ok(ouverts.find((o) => o.id === "h2")!.jour >= 150, `h2 attend son objectif (${ctx})`);
+    const s1 = ouverts.find((o) => o.id === "s1")!, h1 = ouverts.find((o) => o.id === "h1")!;
+    assert.ok(s1.jour - h1.jour >= c.delaisSuite.s1, `suite trop tôt (${ctx})`);
+    const aides = ouverts.filter((o) => o.reserve === "aide");
+    assert.ok(aides.length <= METTEUR.aidesMax, `trop d'aides (${ctx})`);
+    assert.ok(aides.every((a) => a.jour < 500), `aide pendant l'objectif final (${ctx})`);
+    assert.ok(aides.every((a) => a.id !== "aide1" || a.jour >= 60), `aide avant son mois (${ctx})`);
+    for (let i = 1; i < ouverts.length; i++) assert.ok(!(ouverts[i].reserve === "aide" && ouverts[i - 1].reserve === "aide"), `deux aides de suite (${ctx})`);
+    assert.ok(!ouverts.some((o) => o.id === "f3"), `fond d'hiver en été (${ctx})`);
+    for (const f of ouverts.filter((o) => o.reserve === "fond")) {
+      const i = ouverts.indexOf(f);
+      assert.ok(i === 0 || f.jour - ouverts[i - 1].jour >= METTEUR.fondApres, `fond trop tôt (${ctx})`);
+    }
+  }
+  // partie classée : aucune aide
+  const e2 = { jour: 0, saison: "ete" as const, faits: new Set<string>(), jourFait: {}, options: {}, objectif: "a", objectifFinal: false, peur: 90, aides: [], classee: true, difficulte: "normale" as const };
+  for (let j = 0; j <= 400; j++) { e2.jour = j; const p = prochaine(cal, m, e2 as never); if (p) { assert.notEqual(p.reserve, "aide"); e2.faits.add(p.id); (e2 as { derniere?: number }).derniere = j; } }
+});

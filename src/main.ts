@@ -64,6 +64,7 @@ import { TELEMETRY } from "./data/telemetry";
 import { detectPlatform, Telemetry } from "./telemetry/telemetry";
 import { MesurePerf, appareilPerf, batteriePerf } from "./telemetry/perf";
 import { MW, MH } from "./ui/camera";
+import { batirCalendrier, prochaine as prochaineMetteur, graineTexte, etiquette as etiquettePartie, type Saison as SaisonMetteur } from "./sim/metteur";
 
 declare const __STUDIO__: string;
 declare const __PUBLIC__: boolean;
@@ -85,8 +86,12 @@ let imageMesuree = false;
 /** Partie en cours : numéro du dernier relevé de saison. */
 let statsReleve = -1;
 /** Résumé chiffré de la partie, joint aux événements de fin et aux relevés. */
+/** C507 : étiquette de la partie (graine, version, révision du scénario, difficulté, aides reçues). */
+function etiquetteJeu(): Record<string, string | number> {
+  return etiquettePartie(jeu.graineMetteur ?? jeu.graine ?? 0, __VERSION__, (SC as { revision?: number }).revision, jeu.difficulte ?? "normale", jeu.aidesRecues ?? []);
+}
 function etatStats(): Record<string, unknown> {
-  return { mode: jeu.mode, mission: jeu.mission, jour: Math.round(horloge.jour - jeu.debutPartie), age: jeu.age, peur: Math.round(jeu.peur), pop: Math.round(jeu.stocks.population), or: Math.round(jeu.stocks.or), cases: jeu.casesPossedees ?? 0, a: Math.round(jeu.influence.aristocrates), m: Math.round(jeu.influence.miliciens), c: Math.round(jeu.influence.clerge), morts: jeu.mortsMission ?? 0, minutes: stats.minutes(), ...perfStats() };
+  return { ...etiquetteJeu(), mode: jeu.mode, mission: jeu.mission, jour: Math.round(horloge.jour - jeu.debutPartie), age: jeu.age, peur: Math.round(jeu.peur), pop: Math.round(jeu.stocks.population), or: Math.round(jeu.stocks.or), cases: jeu.casesPossedees ?? 0, a: Math.round(jeu.influence.aristocrates), m: Math.round(jeu.influence.miliciens), c: Math.round(jeu.influence.clerge), morts: jeu.mortsMission ?? 0, minutes: stats.minutes(), ...perfStats() };
 }
 /** Fluidité depuis le dernier relevé, avec le réglage de qualité en cours (rien si trop peu d'images). */
 function perfStats(): Record<string, unknown> {
@@ -1624,7 +1629,14 @@ function draw(): void {
     // s03 rév. 18 (Thomas, 2026-12-19 17 h 49) : la lune de sang tombe N mois après la fin d'un objectif, pas au calendrier
     {
       const ld = jeu.mode === "campagne" ? SC.lune_sang_date : undefined;
-      if (!ld) { SANG_DATE.force = null; poserLuneNoire(null); }
+      // C507 : lunes écrites du calendrier du metteur (jours tirés par la graine), à la pleine lune la plus proche
+      if (jeu.calendrier?.lunes.length) {
+        SANG_DATE.force = jeu.calendrier.lunes.map((d) => pleineLuneDes(jeu.debutPartie + d));
+        const lc = (SC as { lunes_calendrier?: { continuer?: boolean; ecart_min_mois?: number } }).lunes_calendrier;
+        SANG_DATE.ajout = !!lc?.continuer;
+        SANG_DATE.ecartMin = (lc?.ecart_min_mois ?? 2) * 30;
+      }
+      else if (!ld) { SANG_DATE.force = null; poserLuneNoire(null); }
       else {
         // s05 rév. 4 : une liste (une date par rang) ; s03 garde un objet seul
         const liste = (Array.isArray(ld) ? ld : [ld]).slice().sort((a, b) => (a.rang ?? 1) - (b.rang ?? 1));
@@ -2527,6 +2539,12 @@ function combats(): void {
     const etat = jeu.attaquesEcrites[a.id];
     if (etat === -1) continue;
     if (etat === undefined) {
+      // C507 : une attaque du calendrier du metteur sort au jour tiré par la graine, quel que soit le jeu du joueur
+      const jc = jeu.calendrier?.attaques[a.id];
+      if (jc !== undefined) {
+        if (horloge.jour >= jeu.debutPartie + jc) jeu.attaquesEcrites[a.id] = horloge.jour - (a.delai_jours ?? 0);
+        continue;
+      }
       if (a.quand === "objectif" && OBJECTIFS[jeu.objectif]?.id === a.objectif) jeu.attaquesEcrites[a.id] = horloge.jour;
       // s05 rév. 9 : l'objectif visé attend la perte d'une case (champ attend) : l'attaque part dès que l'objectif d'avant est tenu
       const oc0 = OBJECTIFS[jeu.objectif];
@@ -3284,6 +3302,26 @@ function scenario(): void {
   // événements clés : le mois N de la partie (le mois 1 commence à l'arrivée)
   // ou au début / à la fin d'un objectif, avec un délai (prise en main, fil événements révision 16)
   // s04 rév. 21 : priorite (1 avant 2) départage deux événements dus le même jour ; sans priorite, ordre du scénario
+  // C507 : le metteur en scène choisit la prochaine fenêtre (ouverture, suite, histoire, aide, fond) selon son calendrier
+  if (SC.metteur && jeu.calendrier && !jeu.alerteEvt) {
+    const d0 = jeu.debutPartie;
+    const obj = OBJECTIFS[jeu.objectif];
+    const p = prochaineMetteur(jeu.calendrier, SC.metteur, {
+      jour: jour - d0, saison: saisonDu(jour) as SaisonMetteur,
+      derniere: jeu.derniereFenetre !== undefined ? jeu.derniereFenetre - d0 : undefined,
+      derniereReserve: jeu.metteurReserve as never,
+      faits: new Set(jeu.evenementsFaits),
+      jourFait: Object.fromEntries(Object.entries(jeu.jourFait ?? {}).map(([k, v]) => [k, v - d0])),
+      options: jeu.optionsChoisies ?? {},
+      objectif: obj?.id, objectifFinal: jeu.objectif >= OBJECTIFS.length - 1,
+      peur: jeu.peur, aides: jeu.aidesRecues ?? [], classee: !!jeu.classee, difficulte: jeu.difficulte ?? "normale",
+    });
+    if (p) {
+      jeu.metteurReserve = p.reserve;
+      if (p.reserve === "aide") (jeu.aidesRecues ??= []).push(p.id);
+      return alerterEvenement(p.id, `${tr(p.reserve === "suite" ? "Suite" : "Événement")} · ${dateTexte(jour)}`);
+    }
+  }
   const cles = [...SC.evenements_cles].sort((x, y) => ((x as { priorite?: number }).priorite ?? 99) - ((y as { priorite?: number }).priorite ?? 99));
   for (const k of cles) {
     if (jeu.evenementsFaits.includes(k.id)) continue;
@@ -3308,7 +3346,7 @@ function scenario(): void {
   // s05 rév. 45 (Thomas, 2026-12-21 18 h 26 : « rajoute-en un ou 2 si on peine à atteindre les 30 de peur ») : pendant
   // l'objectif nommé, si la Peur reste au-dessus du seuil N jours après son début, une veillée, puis un conteur plus tard
   const aide = (SC as { evenements_aide_peur?: { ids: string[]; objectif: string; si_peur_au_dessus: number; apres_jours: number; ecart_jours: number } }).evenements_aide_peur;
-  if (aide && !jeu.alerteEvt && !evenement?.ouvert && OBJECTIFS[jeu.objectif]?.id === aide.objectif && jeu.peur > aide.si_peur_au_dessus) {
+  if (aide && !SC.metteur && !jeu.alerteEvt && !evenement?.ouvert && OBJECTIFS[jeu.objectif]?.id === aide.objectif && jeu.peur > aide.si_peur_au_dessus) {
     const d0 = jeu.objDebut[aide.objectif];
     if (d0 !== undefined) for (let i = 0; i < aide.ids.length; i++) {
       const id = aide.ids[i];
@@ -3322,7 +3360,7 @@ function scenario(): void {
   // s05 rév. 44 (Thomas, 2026-12-21 18 h 23 : « peu d'événements, vérifie les règles de fréquence ») : événements de fond,
   // tirés au hasard quand aucune fenêtre ne s'est ouverte depuis N jours, une fois chacun, jamais une nuit de lune de sang
   const fond = (SC as { evenements_fond?: { ids: string[]; si_aucune_fenetre_depuis_jours?: number; une_fois_chacun?: boolean; pas_pendant?: string[] } }).evenements_fond;
-  if (fond?.ids?.length && !jeu.alerteEvt && !evenement?.ouvert && !(fond.pas_pendant?.includes("lune_de_sang") && map.sang && map.nuit > 0.2)) {
+  if (fond?.ids?.length && !SC.metteur && !jeu.alerteEvt && !evenement?.ouvert && !(fond.pas_pendant?.includes("lune_de_sang") && map.sang && map.nuit > 0.2)) {
     const n = fond.si_aucune_fenetre_depuis_jours ?? 40;
     const depuis = jeu.derniereFenetre ?? jeu.debutPartie;
     if (jour >= depuis + n) {
@@ -4487,9 +4525,16 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   appliquerMission();
   jeu.commencer(m, Date.now() >>> 0, SC.depart);
   jeu.idsObjectifs = OBJECTIFS.map((o) => o.id).join(",");
+  // C507 : le metteur en scène bâtit son calendrier une fois, avec la graine de la partie libre, ou celle du scénario de
+  // campagne et de sa révision (une mission rejouée garde le même calendrier)
+  jeu.graineMetteur = jeu.graine ?? graineTexte(`${SC.id}:${(SC as { revision?: number }).revision ?? 0}`);
+  jeu.difficulte = "normale";
+  jeu.classee = false;
+  jeu.aidesRecues = [];
+  if (SC.metteur) jeu.calendrier = batirCalendrier(jeu.graineMetteur, SC.metteur);
   stats.newRun(__ATELIER__);
   statsReleve = -1;
-  stats.track("partie_debut", { mode: m, mission: jeu.mission, ...(gr ? { graine: gr } : {}) });
+  stats.track("partie_debut", { mode: m, mission: jeu.mission, ...(gr ? { graine: gr } : {}), ...etiquetteJeu() });
   // une partie libre tirée par une graine suit son scénario comme une mission (départ, influence, cases visibles)
   const ecrit = jeu.mode === "campagne" || !!jeu.graine;
   // C335 : la carte dit au jeu ce que contient une case ; le scénario peut couper ou limiter les caisses (champ caisses)
@@ -4580,8 +4625,8 @@ function startMap(): void {
     // puisque le joueur les écrit et les envoie lui-même ; la partie (mission, graine, jour) est jointe pour Thomas.
     signaler: {
       possible: () => stats.configured(),
-      bug: (texte: string, ou: string) => stats.message("bug", { texte, ou, mode: jeu.mode, mission: jeu.mission, graine: jeu.graine, jour: Math.round(horloge.jour - jeu.debutPartie), age: jeu.age, ecran: Math.round(Math.max(innerWidth, innerHeight)), lang: getLang() }),
-      avis: (note: number, texte: string) => stats.message("avis", { note, texte, mode: jeu.mode, mission: jeu.mission, graine: jeu.graine, issue: jeu.victoire ? "victoire" : "defaite" }),
+      bug: (texte: string, ou: string) => stats.message("bug", { ...etiquetteJeu(), texte, ou, mode: jeu.mode, mission: jeu.mission, graine: jeu.graine, jour: Math.round(horloge.jour - jeu.debutPartie), age: jeu.age, ecran: Math.round(Math.max(innerWidth, innerHeight)), lang: getLang() }),
+      avis: (note: number, texte: string) => stats.message("avis", { ...etiquetteJeu(), note, texte, mode: jeu.mode, mission: jeu.mission, graine: jeu.graine, issue: jeu.victoire ? "victoire" : "defaite" }),
     },
     stats: () => ({
       mois: Math.max(1, Math.round((horloge.jour - jeu.debutPartie) / 30)),

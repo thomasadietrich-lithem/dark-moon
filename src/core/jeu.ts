@@ -716,6 +716,16 @@ export class Jeu {
   cendres?: Record<number, number>;
   /** C452 : jour de la dernière fenêtre d'événement ouverte (hors lunes de sang). */
   derniereFenetre?: number;
+  /** C507 : graine du metteur en scène (graine de la partie libre, ou du scénario de campagne et de sa révision). */
+  graineMetteur?: number;
+  /** C507 : calendrier bâti au lancement par le metteur en scène (scénario avec champ « metteur »). */
+  calendrier?: import("../sim/metteur").Calendrier;
+  /** C507 : réserve de la dernière fenêtre ouverte par le metteur, et aides reçues dans la partie. */
+  metteurReserve?: string;
+  aidesRecues?: string[];
+  /** C507 : difficulté (déplace seulement les seuils d'aide) et partie classée (aide coupée). */
+  difficulte?: "douce" | "normale" | "rude";
+  classee?: boolean;
   /** C463 : crânes abattus au début de l'objectif en cours (mesure « ennemis_elimines »). */
   cranesAuDebut?: number;
   /** C467 : liste des objectifs de la mission au début de la partie ; si le scénario l'a changée, la sauvegarde repart de zéro. */

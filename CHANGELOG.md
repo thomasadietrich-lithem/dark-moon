@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.336
+
+- C507 (étape 1 du metteur en scène) : src/sim/metteur.ts et réglages src/data/metteur.ts. Calendrier bâti au lancement avec la graine (créneaux tous les 30 à 45 jours, jours des attaques et des lunes écrites, délai de chaque suite) ; priorités ouverture, suite, histoire, aide, fond ; écart minimal de 15 jours ; aides limitées à 2, jamais de suite, jamais pendant l'objectif final, coupées en partie classée. Actif seulement pour un scénario qui a le champ « metteur » ; les anciens champs restent lus. Étiquette de partie (graine, version, révision, difficulté, aides) envoyée avec les stats, l'avis et le bug.
+
 ## 0.0.335
 
 - C504 : refonte du déplacement des bandes ennemies. Toute marche passe par un seul point d'entrée : une case voisine, après une annonce (flèche) de 4 jours, même provoquée. La destination ne change jamais en route (un appel reçu en marche attend l'arrivée). Plus de saut au croisement d'une escouade. Une bande qui s'arrête glisse jusqu'à sa place. La flèche se voit dès que la bande ou sa destination touche vos terres. Crochet de débogage darkmoon.etatBandes(). Essai automatique sur 6 graines et 600 jours.

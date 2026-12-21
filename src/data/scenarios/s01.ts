@@ -24,6 +24,8 @@ export interface RegleDevoilement {
 export interface LuneSangDate { rang?: number; objectif: string; moment?: string; delai_mois: number; note?: string }
 
 export interface Scenario {
+  /** C507 : étiquettes du metteur en scène (réserves d'événements, attaques et lunes à jour tiré par la graine). */
+  metteur?: import("../../sim/metteur").MetteurScenario;
   id: string; revision?: number; themes?: string[]; campagne: string; mission: number; titre: string; recit: string;
   /** Ressources de départ de la mission, fixes (Thomas, 2026-12-18 : en campagne, « un montant fixe », choisi mission par mission). */
   depart?: Record<string, number | string>;
