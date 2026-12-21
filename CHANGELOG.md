@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.313
+- C452 : au moins 15 jours de jeu entre deux fenêtres d'événement, dans toutes les missions (file d'attente ; lunes de sang, fiches « Nouveau » et annonce d'objectif passent devant ; événements d'influence tirés seulement sans fenêtre depuis 15 jours). Robot M1 à M5 : plus petit écart 45 jours.
+- C446 : fiche « Nouveau : La Peur » : la jauge à gauche, sous le titre (maquette v4).
+
 ## 0.0.312
 - C443 : mission 3 et suivantes, le plafond des bandes au hasard ne compte plus les attaques écrites à venir (la mission 5 avait zéro attaque avant l'an 3).
 - C444 : tour de guet à 15 or + 1 pierre dans toutes les missions.

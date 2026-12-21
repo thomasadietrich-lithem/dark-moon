@@ -1741,6 +1741,17 @@ function draw(): void {
         horloge.bloquer("explication", true);
         const schema = fe.schema === "peur_explication" ? schemaPeur((fe as { schema_contenu?: SchemaPeur }).schema_contenu) : fe.schema === "jauges_influence" ? fiolesInfluence(jeu.influence) : fe.schema === "influence_paliers" ? fiolesInfluence(jeu.influence, true) : fe.schema === "calendrier" ? schemaCalendrier() : "";
         evenement.explication({ sur: fe.sur, titre: tr(fe.titre), texte: tr(fe.texte), bouton: fe.bouton ? tr(fe.bouton) : undefined, illustration: fe.illustration }, schema, () => horloge.bloquer("explication", false));
+        // C446 (maquette v4, Thomas 10 h 35 : « la partie droite est un peu chargée ») : la jauge passe à gauche, sous le
+        // titre et au-dessus du texte ; la colonne de droite ne garde que les deux listes
+        if (fe.schema === "peur_explication") {
+          const jg = document.querySelector(".evt .expl .schema .jgpeur"), txt = document.querySelector(".evt .expl .txt");
+          if (jg && txt) {
+            const h = txt.querySelector("h1");
+            if (h) h.after(jg);
+            else txt.prepend(jg);
+            (jg as HTMLElement).style.margin = "8px 0 10px";
+          }
+        }
       }
       dev.appliquer(dt);
       // C153 (Thomas, 2026-12-18) : la première case des landes maudites découverte s'explique
@@ -2560,6 +2571,7 @@ const evtOuverts = new Set<string>();
 function lancerEvenement(id: string, sur: string, alerte?: { debut: number; duree: number }, force = false): void {
   const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined);
   if (!e || jeu.evenementsFaits.includes(id) || !evenement) return;
+  if (e.ty !== "L") jeu.derniereFenetre = horloge.jour;
   // la fenêtre d'événement passe devant tout : on referme les panneaux ouverts (économie, arbre, cercle, influence)
   // pour qu'elle ne s'ouvre pas par-dessus (Thomas, 2026-12-17 20 h 11 : « ouverte par-dessus un menu économique »)
   radial?.fermer();
@@ -2726,8 +2738,17 @@ const ALERTE_DUREE = 30;
  * citadelle sans arrêter le temps ; sa bordure raccourcit. Le toucher ouvre l'événement ; à zéro, l'option gratuite
  * est prise d'office.
  */
+/**
+ * C452 (Thomas, 2026-12-21 10 h 46 : « des cascades d'événements, c'est assez insupportable ») : au moins 15 jours de jeu
+ * entre deux fenêtres d'événement, dans toutes les missions ; les suivants attendent leur tour. Seules les lunes de sang,
+ * les fiches « Nouveau » et l'annonce d'objectif passent devant.
+ */
+const ESPACE_FENETRES = 15;
+function fenetreAttend(): boolean {
+  return horloge.jour < (jeu.derniereFenetre ?? -1e9) + ESPACE_FENETRES;
+}
 function alerterEvenement(id: string, sur: string): void {
-  if (jeu.evenementsFaits.includes(id) || jeu.alerteEvt) return;
+  if (jeu.evenementsFaits.includes(id) || jeu.alerteEvt || fenetreAttend()) return;
   jeu.alerteEvt = { id, sur, debut: horloge.jour, duree: ALERTE_DUREE };
   son.jouer("alerte");
   const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined);
@@ -2938,7 +2959,7 @@ function scenario(): void {
     const actif = jeu.objDebut[ob] !== undefined && jeu.objFin[ob] === undefined;
     if (actif && rep.tour_de_role.every((id) => jeu.evenementsFaits.includes(id))) {
       if (jeu.repetJour === undefined) jeu.repetJour = jour;
-      else if (jour >= jeu.repetJour + rep.tous_les_jours) {
+      else if (jour >= jeu.repetJour + rep.tous_les_jours && !fenetreAttend() && !jeu.alerteEvt) {
         // s04 rév. 29 (C361) : on ne repropose que les audiences dont la partie n'est pas encore cochée
         const pa = (SC.objectifs.find((o) => o.id === ob)?.mesure as { parties?: { faction: string; audience: string }[] } | undefined)?.parties ?? [];
         const restent = rep.sauter_si_partie_cochee
@@ -2961,7 +2982,7 @@ function scenario(): void {
   // événements d'influence : une fois par mois, chaque faction critique peut en déclencher un (fil événements)
   const moisJ = Math.floor(jour / 30);
   if (moisInfluence < 0) moisInfluence = moisJ;
-  if (moisJ !== moisInfluence && !jeu.alerteEvt && dev.actif("evenements_influence")) {
+  if (moisJ !== moisInfluence && !jeu.alerteEvt && !fenetreAttend() && dev.actif("evenements_influence")) {
     moisInfluence = moisJ;
     const FAC: ["a" | "m" | "c", "aristocrates" | "miliciens" | "clerge"][] = [["a", "aristocrates"], ["m", "miliciens"], ["c", "clerge"]];
     for (const [c, f] of FAC) {
@@ -2981,7 +3002,7 @@ function scenario(): void {
     const c = caseElement(el);
     if (c === null || jeu.evenementsFaits.includes(id)) continue;
     const ok = el.d === "explo" ? !map.hidden.has(c) : el.d === "bord" ? possede(c) || map.voisins(c).some(possede) : false;
-    if (ok) return lancerEvenement(id, `${tr("Découverte")} · ${dateTexte(jour)}`);
+    if (ok && !fenetreAttend()) return lancerEvenement(id, `${tr("Découverte")} · ${dateTexte(jour)}`);
   }
   // première lune de sang : passée sans perdre de case
   const sang = map.sang && map.nuit > 0.5;
@@ -3177,7 +3198,7 @@ function schemaPeur(sc?: SchemaPeur): string {
       l.map(([k, t]) => `<div style="display:flex;align-items:center;gap:10px;margin:3px 0;font-size:17px;color:#2a1f16"><span style="display:flex;gap:2px;min-width:74px">${icone(k)}</span>${tr(t)}</div>`).join("") : "";
   // la jauge du bandeau, en petit : crâne et barre (même dégradé, paliers en pointillés), sans chiffre
   const traits = [50, 70, 90].map((v) => `<i style="position:absolute;top:0;bottom:0;left:${v}%;border-left:1px dashed ${v === 90 ? "rgba(255,90,70,.95)" : "rgba(255,255,255,.55)"}"></i>`).join("");
-  const jauge = `<div style="display:flex;align-items:center;gap:12px;width:280px;padding:9px 14px;margin-bottom:8px;border-radius:6px;background:linear-gradient(#3c3a44,#2b2a31);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 2px 6px rgba(40,25,15,.45)"><span style="width:30px;height:30px;color:#f07a5e;display:block">${SVG.cri}</span><div style="flex:1;height:12px;border-radius:6px;background:rgba(242,236,220,.12);border:1px solid rgba(242,236,220,.3);overflow:hidden;position:relative"><b style="position:absolute;left:0;top:0;bottom:0;width:32%;background:linear-gradient(90deg,#6b4fa0,#c0392b)"></b>${traits}</div></div>`;
+  const jauge = `<div class="jgpeur" style="display:flex;align-items:center;gap:12px;width:280px;padding:9px 14px;margin-bottom:8px;border-radius:6px;background:linear-gradient(#3c3a44,#2b2a31);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 2px 6px rgba(40,25,15,.45)"><span style="width:30px;height:30px;color:#f07a5e;display:block">${SVG.cri}</span><div style="flex:1;height:12px;border-radius:6px;background:rgba(242,236,220,.12);border:1px solid rgba(242,236,220,.3);overflow:hidden;position:relative"><b style="position:absolute;left:0;top:0;bottom:0;width:32%;background:linear-gradient(90deg,#6b4fa0,#c0392b)"></b>${traits}</div></div>`;
   return `<div class="schema" style="align-items:flex-start;gap:2px">${jauge}${liste(sc.baisser_titre, sc.baisser, "#2f5a2a")}${liste(sc.monter_titre, sc.monter, "#8a2418")}</div>`;
 }
 

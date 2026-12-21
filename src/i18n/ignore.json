@@ -739,5 +739,8 @@
  "à l'arrivée, la case prend feu tout de suite (animation de flammes et fumée sur la case, picto feu sur la barre d'objectif), même si une escouade la défend : le combat se joue dans le feu",
  "l'objectif « reprendre » montre la case en feu (flèche + chevron) ; il se valide quand le joueur chasse les bandes et que l'incendie est éteint",
  "Thomas, 2026-12-21 10 h 40 : « il faudrait la mettre en scène : choisir une case à la frontière, faire converger plusieurs ennemis dessus et lui foutre le feu… on ne sait pas quelle case c'est, je pense que l'objectif va bloquer. »",
- "Thomas, 2026-12-21 10 h 46 : « les événements qui permettent de drastiquement baisser l'influence des factions ne devraient arriver qu'à partir du moment où on a l'objectif » ; cascade d'événements en M4 : 15 jours au moins entre deux fenêtres."
+ "Thomas, 2026-12-21 10 h 46 : « les événements qui permettent de drastiquement baisser l'influence des factions ne devraient arriver qu'à partir du moment où on a l'objectif » ; cascade d'événements en M4 : 15 jours au moins entre deux fenêtres.",
+ ".evt .expl .schema .jgpeur",
+ ".evt .expl .txt",
+ "8px 0 10px"
 ]
