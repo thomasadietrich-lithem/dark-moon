@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.345 — 2026-12-21
+
+- C540 (brief troupes §14, validé par Thomas sans nom ni notification) : foyers d'ennemis (lieux du scénario, cases perdues, cases corrompues, 2 landes maudites les plus proches ; 4 au plus), force 1 à 3 (+1 tous les 120 jours si personne n'y touche) qui règle la taille et la fréquence des bandes ; une case de foyer reprise avec un brasero l'éteint pour de bon. Fronts qui tournent : chaque bande vise une de nos cases du bord, sans escouade et avec un bâtiment de préférence, jamais dans le secteur des deux attaques précédentes s'il en reste un autre. Lunes de sang (au hasard et écrites, hors objectif « attaque_detruite ») : 2 ou 3 foyers à la fois. Picto sur la carte : crâne et points de force, gris avec brasero une fois éteint. src/sim/foyers.ts, test unitaire, essai claude/outils/essai_foyers_c540.cjs.
+- C541 : notifications raccourcies (une ligne) ; plus de notification pour l'arrivée mensuelle d'habitants, la recherche lancée, l'escouade dissoute ou envoyée, l'éclaireur qui part, ni une par ressource après un événement (un seul récapitulatif).
+
 ## 0.0.344 — 2026-12-21
 
 - C539 : une bande vaincue laisse parfois une caisse normale sur sa case (25 % + 10 % par crâne, 60 % au plus) : or (3 + 2 par crâne) ou nourriture (5 + 3 par crâne) ; notification « Butin » dans la cloche.

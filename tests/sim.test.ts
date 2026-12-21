@@ -1000,3 +1000,33 @@ test("C532 : une escouade en combat qui reçoit un ordre de marche quitte le com
   }
   assert.equal(e.tuile, 7, "l'escouade a quitté le combat et atteint la case 7");
 });
+
+test("C540 : foyers qui montent, s'éteignent, et fronts qui tournent", async () => {
+  const { majFoyers, choisirFront, tirerFoyer, FOYER_MONTEE } = await import("../src/sim/foyers");
+  const nos = new Set<number>(), braseros = new Set<number>();
+  const ctx = { sources: [10, 11, 12], possede: (id: number) => nos.has(id), brasero: (id: number) => braseros.has(id), touche: () => false };
+  let f = majFoyers([], ctx, 0);
+  assert.deepEqual(f.map((x) => x.tuile), [10, 11, 12]);
+  f = majFoyers(f, ctx, FOYER_MONTEE * 2 + 1);
+  assert.equal(f[0].force, 3);
+  nos.add(10);
+  f = majFoyers(f, ctx, FOYER_MONTEE * 3);
+  assert.ok(!f[0].eteint, "reprise sans brasero : en sommeil, pas éteint");
+  braseros.add(10);
+  f = majFoyers(f, ctx, FOYER_MONTEE * 3);
+  assert.ok(f[0].eteint);
+  assert.equal(tirerFoyer(f.filter((x) => !x.eteint), 0.01)?.tuile, 11);
+  // fronts : 600 jours d'attaques, jamais deux fois de suite le même secteur, au moins 3 secteurs touchés
+  const cases = [0, 1, 2, 3].flatMap((s) => [{ id: s * 10, secteur: s, pas: s === 0 ? 1 : 3, sansEscouade: true, batiment: s === 0 }]);
+  let graine = 7;
+  const alea = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);
+  let avant: number | undefined;
+  const vus = new Set<number>();
+  for (let i = 0; i < 20; i++) {
+    const c = choisirFront(cases, avant !== undefined ? [avant] : [], alea)!;
+    assert.notEqual(c.secteur, avant);
+    avant = c.secteur;
+    vus.add(c.secteur);
+  }
+  assert.ok(vus.size >= 3, `secteurs touchés : ${[...vus]}`);
+});

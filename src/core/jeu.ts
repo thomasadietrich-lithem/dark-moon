@@ -268,6 +268,11 @@ export class Jeu {
   /** s05 : cases perdues (siège, corruption) et jours où une case perdue ou en feu est revenue au joueur. */
   perdues: number[] = [];
   reprises: number[] = [];
+  /** C540 : foyers d'ennemis (brief troupes §14) et secteur de la dernière attaque. */
+  foyers?: { tuile: number; force: number; depuis: number; eteint?: boolean }[];
+  dernierSecteur?: number;
+  /** C540 : secteurs des dernières attaques, le plus récent d'abord. */
+  secteursRecents?: number[];
   /** s03 rév. 21 : bande de chaque attaque écrite (id de l'attaque → id de la bande). */
   bandesEcrites: Record<string, number> = {};
   /** C302 : ordres de marche donnés aux escouades (garde-fou des essais). */
