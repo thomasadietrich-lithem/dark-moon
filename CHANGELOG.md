@@ -1,7 +1,11 @@
 # Journal des versions
 
-## 0.0.305 (2026-12-21)
+## 0.0.306 (2026-12-21)
 - État de départ des missions (demande de Thomas) : un scénario peut donner des cases déjà annexées avec leur bâtiment (champ cases_depart, niveau I par défaut) et des recherches déjà faites (champ recherches_depart). Le Brasero des missions 4 et 5 passe dans ce champ. Les deux se règlent dans le nouveau bloc « État de départ » de l'atelier.
+
+## 0.0.305
+- Le bois pourrit aussi, à partir de la mission 3 et en partie libre : chaque mois, 10 % de ce qui dépasse 80 % de la réserve, plus 5 % de toute la réserve après une forte pluie. Visible dans les dépenses (« Bois pourri »).
+
 ## 0.0.304
 - Mission 5 (s05 rév. 27) : objectif 1 plus directif, « Explorez et installez des braseros pour ramener la Peur à 30 ou moins avant la date limite ».
 

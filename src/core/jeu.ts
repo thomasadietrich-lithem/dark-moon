@@ -5,7 +5,7 @@
  */
 import { etatMeteoNeuf, type EtatMeteo } from "./meteo";
 import { PALIER_TERRES, PEUR_PALIER_TERRES, PEUR_LUNE_SANG, MULT_LUNE_SANG, PEUR_PLEINE_LUNE, PLEINE_LUNE_DES } from "../data/seuils";
-import { GATEE_SEUIL, GATEE_PART, GATEE_PLUIE } from "../data/nourriture_gatee";
+import { GATEE_SEUIL, GATEE_PART, GATEE_PLUIE, POURRI_BOIS_PART, POURRI_BOIS_PLUIE } from "../data/nourriture_gatee";
 import { Bataille } from "./combat";
 import { Rng } from "./rng";
 import { CITADELLE_PAR_AGE, BATIMENT_RESSOURCE, ARRIVEES_PAR_MOIS, POPULATION_DEPART, LOGEMENT_BASE, LOGEMENT_PAR_MAISON, DEPART_CAMPAGNE, DEPART_LIBRE, TRIBUT_BATIMENT, TRIBUT_CASE, CAISSES, CASES_DE, IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
@@ -18,7 +18,7 @@ export { PALIER_TERRES, PEUR_PALIER_TERRES };
 /** Thomas, 2026-12-20 16 h 07 : chaque brasero allumé fait reculer la Peur, une seule fois par brasero. */
 export const PEUR_BRASERO = 3;
 
-export interface Bilan { morts: number; peur: number; /** C1 : nourriture gâtée dans le mois. */ gatee?: number; /** C363 : nouveaux venus du mois, et Maisons pleines. */ arrivees?: number; plein?: boolean; /** Morts de froid parmi les sans-logis (C226). */ froid?: number }
+export interface Bilan { morts: number; peur: number; /** C1 : nourriture gâtée dans le mois. */ gatee?: number; /** Bois pourri dans le mois. */ pourri?: number; /** C363 : nouveaux venus du mois, et Maisons pleines. */ arrivees?: number; plein?: boolean; /** Morts de froid parmi les sans-logis (C226). */ froid?: number }
 
 export type Faction = "aristocrates" | "miliciens" | "clerge";
 export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
@@ -403,11 +403,21 @@ export class Jeu {
 
   /** C1 : nourriture qui se gâte ce mois-ci, selon le remplissage de la réserve et la pluie. */
   nourritureGatee(): number {
+    return this.perteReserve("nourriture", GATEE_PART, GATEE_PLUIE);
+  }
+
+  /** Bois qui pourrit ce mois-ci : même règle que la nourriture, plus lente (Thomas, 2026-12-20). */
+  boisPourri(): number {
+    return this.perteReserve("bois", POURRI_BOIS_PART, POURRI_BOIS_PLUIE);
+  }
+
+  /** Perte d'une réserve trop pleine (part de ce qui dépasse le seuil) ou mouillée par une forte pluie (part du tout). */
+  private perteReserve(k: Stock, part: number, pluie: number): number {
     if (!this.gateeActive) return 0;
-    const n = this.stocks.nourriture;
-    const seuil = GATEE_SEUIL * this.capacite("nourriture");
-    let g = n > seuil ? Math.ceil(GATEE_PART * (n - seuil)) : 0;
-    if (this.pluieForteMois && n > 0) g += Math.ceil(GATEE_PLUIE * n);
+    const n = this.stocks[k];
+    const seuil = GATEE_SEUIL * this.capacite(k);
+    let g = n > seuil ? Math.ceil(part * (n - seuil)) : 0;
+    if (this.pluieForteMois && n > 0) g += Math.ceil(pluie * n);
     return Math.min(n, g);
   }
 
@@ -435,6 +445,13 @@ export class Jeu {
       mois.nourriture.stock = this.stocks.nourriture;
       bilan.gatee = gatee;
       this.noter("Nourriture gâtée", { nourriture: gatee });
+    }
+    const pourri = this.boisPourri();
+    if (pourri > 0) {
+      this.stocks.bois -= pourri;
+      mois.bois.stock = this.stocks.bois;
+      bilan.pourri = pourri;
+      this.noter("Bois pourri", { bois: pourri });
     }
     this.gateeMois = gatee;
     this.gateeTotal += gatee;

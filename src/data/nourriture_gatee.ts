@@ -14,6 +14,12 @@ export const GATEE_SEUIL = 0.8;
 export const GATEE_PART = 0.2;
 /** Un mois avec au moins un jour de forte pluie : cette part de toute la réserve se gâte en plus (arrondi vers le haut). */
 export const GATEE_PLUIE = 0.05;
+/**
+ * Le bois pourrit aussi (Thomas, 2026-12-20 : « le stock de bois doit pouvoir se dégrader et pourrir ») : même règle,
+ * plus lente (le bois se garde mieux que le grain, et il chauffe la citadelle l'hiver).
+ */
+export const POURRI_BOIS_PART = 0.1;
+export const POURRI_BOIS_PLUIE = 0.05;
 /** Nourriture gâtée depuis le début de la partie à partir de laquelle l'événement « Le grain des réserves » se lève (une fois par partie). */
 export const GATEE_EVENEMENT = 6;
 

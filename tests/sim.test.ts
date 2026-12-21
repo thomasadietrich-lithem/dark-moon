@@ -550,6 +550,23 @@ test("C1 : la nourriture se gâte quand la réserve est pleine, ou après une fo
   assert.equal(j.bilans.at(-1)?.gatee, j.gateeMois);
 });
 
+test("le bois pourrit aussi, plus lentement que la nourriture", async () => {
+  const { Jeu } = await import("../src/core/jeu");
+  const j = new Jeu();
+  j.stocks.bois = j.capacite("bois");
+  assert.equal(j.boisPourri(), 0, "missions 1 et 2 : rien ne pourrit");
+  j.gateeActive = true;
+  const capB = j.capacite("bois"), capN = j.capacite("nourriture");
+  j.stocks.bois = capB; j.stocks.nourriture = capN;
+  assert.ok(j.boisPourri() > 0);
+  if (capB === capN) assert.ok(j.boisPourri() <= j.nourritureGatee());
+  j.avance(1);
+  j.stocks.bois = 9999;
+  j.avance(31);
+  assert.ok((j.bilans.at(-1)?.pourri ?? 0) > 0, "un mois avec la réserve pleine : du bois pourrit");
+  assert.ok(j.stocks.bois <= capB);
+});
+
 import { S01 } from "../src/data/scenarios/s01";
 import { S02 } from "../src/data/scenarios/s02";
 import { S03 } from "../src/data/scenarios/s03";
