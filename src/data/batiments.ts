@@ -204,6 +204,11 @@ export const LOGEMENT_PAR_MAISON = 10;
  * une maison neuve se remplit en cinq mois, et la population bute sur chaque âge (projection de la fiche d'équilibrage).
  */
 export const ARRIVEES_PAR_MOIS = 2;
+/**
+ * C459 (Thomas, 2026-12-21, carte de 15 h 02) : la croissance naturelle dépend de l'état du royaume. Aucune arrivée le mois
+ * qui suit une famine ni en Terreur ; en Terreur, des familles partent chaque mois ; greniers pleins = une arrivée de plus.
+ */
+export const CROISSANCE = { terreur: 70, departsTerreur: 1, greniersPleins: 0.9, arriveeGreniers: 1 };
 /** Population au départ : le camp (Maisons I) loge 10 habitants. */
 export const POPULATION_DEPART = 10;
 export const BOIS_CITADELLE = 2;

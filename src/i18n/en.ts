@@ -1371,4 +1371,9 @@ export const EN: Record<string, string> = {
   "Trois bandes de morts marchent ensemble sur la même case. Elles portent des torches.": "Three bands of the dead are marching together on the same land. They carry torches.",
   "Incendie": "Fire",
   "Les morts ont mis le feu à une de vos cases. Chassez-les pour éteindre l'incendie.": "The dead have set one of your tiles on fire. Drive them out to put out the fire.",
+  "Départs (Terreur)": "Departures (Terror)",
+  "Des familles fuient la citadelle": "Families flee the citadel",
+  "La Terreur pousse des habitants à partir. Faites baisser la Peur.": "Terror drives people away. Bring Fear down.",
+  "Former des Soldats : recherche Troupes II": "Train Soldiers: research Troops II",
+  "Abattre 5 morts pendant la Lune Noire": "Slay 5 of the dead during the Black Moon",
 };

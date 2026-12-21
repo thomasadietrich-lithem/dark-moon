@@ -146,6 +146,8 @@ export class Bataille {
   corruption: Record<number, number> = {};
   /** Bandes détruites depuis le début de la partie (mission 3, objectif « bande1 »). */
   bandesDetruites = 0;
+  /** C463 (s05 rév. 35) : crânes abattus depuis le début de la partie (« Abattre 5 morts »). */
+  cranesTues = 0;
   /** Défense restante des cases colonisées assiégées (absente = pleine). */
   defenses: Record<number, number> = {};
   /** Cases qui viennent d'atteindre 100 (à retirer au joueur). */
@@ -457,6 +459,7 @@ export class Bataille {
       }
       for (const e of A) if ((e.pv ?? 0) <= 0) morts.push(e.id);
       { const n = this.bandes.length;
+        for (const b of this.bandes) if (b.tuile === c.tuile && b.pv <= 0) this.cranesTues += b.cranes;
         this.bandes = this.bandes.filter((b) => !(b.tuile === c.tuile && b.pv <= 0));
         this.bandesDetruites += n - this.bandes.length; }
       this.combats.splice(this.combats.indexOf(c), 1);
@@ -535,6 +538,7 @@ export class Bataille {
     const morts = this.bandes.filter((b) => b.pv <= 0);
     this.combatsOuverts += morts.length; // C302 : une bande tuée par la garnison compte aussi
     { const n = this.bandes.length;
+      for (const b of this.bandes) if (b.pv <= 0) this.cranesTues += b.cranes;
       this.bandes = this.bandes.filter((b) => b.pv > 0);
       this.bandesDetruites += n - this.bandes.length; }
     return morts;

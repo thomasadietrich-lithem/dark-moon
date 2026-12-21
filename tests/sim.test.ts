@@ -314,6 +314,9 @@ test("rythme : départ de mission fixe, logement, chauffage, coûts en nature", 
   assert.equal(j.stocks.population, 10);
   assert.equal(j.logement(), LOGEMENT_BASE + LOGEMENT_PAR_MAISON);
   j.stocks.population = 10;
+  // C459 : greniers pleins = une arrivée de plus ; ici on mesure la base
+  const nourritureAvant = j.stocks.nourriture;
+  j.stocks.nourriture = 0;
   assert.equal(j.production().population, 0);
   j.base.maisons = 2;
   // C363 : en hiver (janvier, mois 0), une seule arrivée ; au printemps, deux
@@ -322,6 +325,7 @@ test("rythme : départ de mission fixe, logement, chauffage, coûts en nature", 
   assert.equal(j.production().population, 2);
   j.stocks.population = 19;
   assert.equal(j.production().population, 1);
+  j.stocks.nourriture = nourritureAvant;
   // chauffage : 2 pour la citadelle + 1 par niveau de Maisons au-delà du camp
   assert.equal(j.consommation().bois, 3);
   // Maisons II reste à l'âge I : or et bois seulement
@@ -680,4 +684,28 @@ test("fluidité : résumé des images de la carte, puis remise à zéro", () => 
   assert.equal(r.pire, 150);
   assert.ok(r.ms95 >= 45 && r.ms95 <= 46);
   assert.equal(m.resume(), null, "remis à zéro");
+});
+
+test("C459 : la croissance de la population suit l'état du royaume", async () => {
+  const { Jeu } = await import("../src/core/jeu");
+  const { CROISSANCE, ARRIVEES_PAR_MOIS } = await import("../src/data/batiments");
+  const j = new Jeu();
+  j.commencer("campagne", 7, { population: 10, nourriture: 20 } as never);
+  j.sansHiver = true;
+  j.base.maisons = 3;
+  const libre = j.logement() - j.stocks.population;
+  assert.ok(libre >= 3);
+  j.peur = 20;
+  j.stocks.nourriture = 0;
+  assert.equal(j.arrivees(), ARRIVEES_PAR_MOIS, "base : 2 arrivées");
+  j.stocks.nourriture = j.capacite("nourriture");
+  assert.equal(j.arrivees(), ARRIVEES_PAR_MOIS + CROISSANCE.arriveeGreniers, "greniers pleins : une de plus");
+  j.famineMoisPrec = true;
+  assert.equal(j.arrivees(), 0, "après une famine : personne");
+  j.famineMoisPrec = false;
+  j.peur = CROISSANCE.terreur;
+  assert.equal(j.arrivees(), 0, "en Terreur : personne");
+  assert.equal(j.departs(), CROISSANCE.departsTerreur, "en Terreur : des départs");
+  j.stocks.population = 1;
+  assert.equal(j.departs(), 0, "jamais sous 1 habitant");
 });

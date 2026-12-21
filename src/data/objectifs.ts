@@ -5,6 +5,8 @@
 import type { Scenario } from "./scenarios/s01";
 
 export interface EtatObjectif {
+  /** C463 : crânes abattus depuis le début de l'objectif en cours. */
+  cranesTuesObjectif?: number;
   /** s04 rév. 25 : lignes cochées de l'objectif (parties). */
   partiesCochees?: (id: string) => boolean[];
   /** s04 rév. 26 : lieu rénové (bouton « Rénover »). */
@@ -121,7 +123,9 @@ export function chargerObjectifs(sc: Scenario): void {
     const mo = m as { type?: string; id?: string; niveau?: number } | undefined;
     const resV = mo?.type === "explore_ressource" ? { but: 1, mesure: (e: EtatObjectif) => (e.ressourceVue?.((m as { ressource?: string }).ressource ?? "") ? 1 : 0) } : undefined;
     const poste = mo?.type === "escouade_postee" ? { but: 1, mesure: (e: EtatObjectif) => Math.min(1, e.escouadesPostees ?? 0) } : undefined;
-    const rech = mo?.type === "recherche" && mo.id ? { but: mo.niveau ?? 1, mesure: (e: EtatObjectif) => e.niveauRecherche?.(mo.id!) ?? 0 } : undefined;
+    // C463 (s05 rév. 35) : « troupes2 » = la ligne « troupes » au niveau 2 (sans champ niveau)
+    const rN = mo?.type === "recherche" && mo.id && mo.niveau === undefined ? /^([a-z_]+?)(\d+)$/.exec(mo.id) : null;
+    const rech = mo?.type === "recherche" && mo.id ? { but: mo.niveau ?? (rN ? Number(rN[2]) : 1), mesure: (e: EtatObjectif) => e.niveauRecherche?.(rN ? rN[1] : mo.id!) ?? 0 } : undefined;
     // s02 rév. 39 (Thomas, 2026-12-19 15 h 43) : un stock atteint une fois reste acquis, jamais revérifié
     let atteint = false;
     const butS = (m as { but?: number } | undefined)?.but ?? 1;
@@ -171,6 +175,8 @@ export function chargerObjectifs(sc: Scenario): void {
     : fm?.type === "attaque_detruite" ? { but: 1, mesure: (e: EtatObjectif) => ((e.attaquesDetruites ?? []).includes((fm as { attaque?: string }).attaque ?? "") ? 1 : 0) }
     // s04 rév. 26 (C350) : { type: "renover_lieu", lieu } = le bouton « Rénover » du lieu a été payé
     : fm?.type === "renover_lieu" ? { but: 1, mesure: (e: EtatObjectif) => (e.renove?.((fm as { lieu?: string }).lieu ?? "") ? 1 : 0) }
+    // C463 (s05 rév. 35) : { type: "ennemis_elimines", but, depuis: "debut_objectif" } = crânes abattus depuis l'ouverture de la fin
+    : fm?.type === "ennemis_elimines" ? { but: (fm as { but?: number }).but ?? 5, mesure: (e: EtatObjectif) => Math.min((fm as { but?: number }).but ?? 5, e.cranesTuesObjectif ?? 0) }
     : fm?.type === "lune" ? { but: 1, mesure: (e: EtatObjectif) => ((e.lunesSangPassees ?? 0) >= ((fm as { rang?: number }).rang ?? 1) ? 1 : 0) }
     : undefined;
   OBJECTIFS.push({ id: "final", titre: sc.objectif_final, ...(parScenario ?? FINAL[sc.id] ?? { but: 1, mesure: (e: EtatObjectif) => e.tour }) });

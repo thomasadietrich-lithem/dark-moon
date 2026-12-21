@@ -8,7 +8,7 @@ import { PALIER_TERRES, PEUR_PALIER_TERRES, PEUR_LUNE_SANG, MULT_LUNE_SANG, PEUR
 import { GATEE_SEUIL, GATEE_PART, GATEE_PLUIE, POURRI_BOIS_PART, POURRI_BOIS_PLUIE } from "../data/nourriture_gatee";
 import { Bataille } from "./combat";
 import { Rng } from "./rng";
-import { CITADELLE_PAR_AGE, BATIMENT_RESSOURCE, ARRIVEES_PAR_MOIS, POPULATION_DEPART, LOGEMENT_BASE, LOGEMENT_PAR_MAISON, DEPART_CAMPAGNE, DEPART_LIBRE, TRIBUT_BATIMENT, TRIBUT_CASE, CAISSES, CASES_DE, IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
+import { CROISSANCE, CITADELLE_PAR_AGE, BATIMENT_RESSOURCE, ARRIVEES_PAR_MOIS, POPULATION_DEPART, LOGEMENT_BASE, LOGEMENT_PAR_MAISON, DEPART_CAMPAGNE, DEPART_LIBRE, TRIBUT_BATIMENT, TRIBUT_CASE, CAISSES, CASES_DE, IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
 
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
 export interface Mois { stock: number; prod: number; conso: number; manque: number }
@@ -18,7 +18,7 @@ export { PALIER_TERRES, PEUR_PALIER_TERRES };
 /** Thomas, 2026-12-20 16 h 07 : chaque brasero allumé fait reculer la Peur, une seule fois par brasero. */
 export const PEUR_BRASERO = 3;
 
-export interface Bilan { morts: number; peur: number; /** C1 : nourriture gâtée dans le mois. */ gatee?: number; /** Bois pourri dans le mois. */ pourri?: number; /** C363 : nouveaux venus du mois, et Maisons pleines. */ arrivees?: number; plein?: boolean; /** Morts de froid parmi les sans-logis (C226). */ froid?: number }
+export interface Bilan { morts: number; peur: number; /** C1 : nourriture gâtée dans le mois. */ gatee?: number; /** Bois pourri dans le mois. */ pourri?: number; /** C363 : nouveaux venus du mois, et Maisons pleines. */ arrivees?: number; plein?: boolean; /** Morts de froid parmi les sans-logis (C226). */ froid?: number; /** C459 : départs (Terreur). */ departs?: number }
 
 export type Faction = "aristocrates" | "miliciens" | "clerge";
 export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
@@ -165,6 +165,8 @@ export class Jeu {
   influence: Record<Faction, number> = { aristocrates: 30, miliciens: 22, clerge: 38 };
   /** Peur (0 à 100) : elle dépend des événements (Thomas, 2026-12-16), pas du temps qui passe. */
   peur = 8;
+  /** C459 : il y a eu famine le mois dernier (pas d'arrivées ce mois-ci). */
+  famineMoisPrec = false;
   /** Murs de la citadelle : à 0, elle tombe et la partie est perdue (Thomas, 2026-12-16). */
   // murs bien plus solides (Thomas, 2026-12-17) : tenir un siège le temps de former au moins une escouade
   citadellePv = 250;
@@ -341,7 +343,8 @@ export class Jeu {
     const arrivees = this.arrivees();
     const population = [{ poste: "Nouveaux venus (place libre dans les Maisons)", v: arrivees }];
     for (const [id, x] of parBat) if (x.k === "population") population.push({ poste: nomBat(id), v: x.v });
-    return { or: or.filter((x) => x.v > 0), population: population.filter((x) => x.v > 0) };
+    const dep = this.departs();
+    return { or: or.filter((x) => x.v > 0), population: [...population.filter((x) => x.v > 0), ...(dep > 0 ? [{ poste: "Départs (Terreur)", v: -dep }] : [])] };
   }
 
   /**
@@ -365,8 +368,16 @@ export class Jeu {
 
   /** C363 (Thomas, 2026-12-20 10 h 45) : nouveaux venus du mois ; en hiver, les gens emménagent mal (un seul par mois). */
   arrivees(): number {
+    // C459 : personne ne vient le mois qui suit une famine, ni en Terreur
+    if (this.famineMoisPrec || this.peur >= CROISSANCE.terreur) return 0;
     const hiver = !this.sansHiver && [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
-    return Math.max(0, Math.min(hiver ? 1 : ARRIVEES_PAR_MOIS, this.logement() - this.stocks.population));
+    // greniers pleins : une famille de plus est attirée
+    const plein = this.stocks.nourriture >= CROISSANCE.greniersPleins * this.capacite("nourriture") ? CROISSANCE.arriveeGreniers : 0;
+    return Math.max(0, Math.min((hiver ? 1 : ARRIVEES_PAR_MOIS) + plein, this.logement() - this.stocks.population));
+  }
+  /** C459 : habitants qui partiront ce mois-ci (Terreur), jamais sous 1 habitant. */
+  departs(): number {
+    return this.peur >= CROISSANCE.terreur ? Math.max(0, Math.min(CROISSANCE.departsTerreur, Math.floor(this.stocks.population) - 1)) : 0;
   }
 
   /** Habitants que la citadelle peut loger : 20 au départ, plus 30 par niveau de Maisons. */
@@ -504,6 +515,14 @@ export class Jeu {
       bilan.morts += froid;
       bilan.froid = froid;
     }
+    // C459 : en Terreur, des familles fuient la citadelle (jamais sous 1 habitant) ; la famine coupe les arrivées du mois suivant
+    const dep = this.departs();
+    if (dep > 0) {
+      this.stocks.population -= dep;
+      mois.population.stock = this.stocks.population;
+      bilan.departs = dep;
+    }
+    this.famineMoisPrec = mois.nourriture.manque > 0;
     // C234 (Thomas, 2026-12-19 10 h 53) : la mort des villageois (faim ou froid) fait monter le Clergé, +1 par mort
     if (bilan.morts > 0) this.influence.clerge = Math.min(100, this.influence.clerge + bilan.morts);
     // impôts : l'Aristocratie et la Peur montent avec le cran
@@ -684,6 +703,10 @@ export class Jeu {
   incendieVise?: number;
   /** C452 : jour de la dernière fenêtre d'événement ouverte (hors lunes de sang). */
   derniereFenetre?: number;
+  /** C463 : crânes abattus au début de l'objectif en cours (mesure « ennemis_elimines »). */
+  cranesAuDebut?: number;
+  /** C462 : lunes de sang écrites par le scénario déjà passées (quand le calendrier continue à côté). */
+  lunesEcrites?: number;
   expeditions: { stock: Stock; gain: number; debut: number; fin: number; /** C326 : case où la caisse sera trouvée, choisie au départ. */ tuile?: number; leurres?: number[] }[] = [];
   /** C219 (Thomas, 2026-12-19 11 h 20) : caisses rapportées par la prospection, posées sur la carte, à ramasser. */
   caisses: { stock: Stock; gain: number; x: number; y: number; /** C312 : posée sur cette case (trouvaille d'exploration). */ tuile?: number; explo?: boolean; /** C335 : jour de pose */ pose?: number; clignote?: boolean }[] = [];

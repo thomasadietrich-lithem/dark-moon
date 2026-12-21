@@ -545,9 +545,13 @@ function boucleRepos(id: number, tuile: number, x: number, y: number): { pts: [n
 
 /** Escouade sous le doigt (coordonnées de carte), la plus au sud d'abord. */
 /** Petit message en bas de l'écran, qui s'efface seul. */
+const BULLES_TOAST = false;
 let toastEl: HTMLDivElement | null = null;
 let toastFin = 0;
 function toast(texte: string): void {
+  // C458 (Thomas, 2026-12-21 15 h 01) : plus de message qui surgit à l'écran ; il va dans la cloche
+  journal.ajouter("info", texte);
+  if (!BULLES_TOAST) return;
   if (!toastEl) {
     toastEl = document.createElement("div");
     Object.assign(toastEl.style, {
@@ -1409,6 +1413,10 @@ function draw(): void {
           jours.push(avant !== undefined && d <= avant ? pleineLuneDes(avant + 1) : d);
         }
         SANG_DATE.force = jours;
+        // C462 (s03 rév. 32, s05 rév. 34) : les lunes écrites s'ajoutent au calendrier, qui continue (écart minimal en mois)
+        const lc = (SC as { lunes_calendrier?: { continuer?: boolean; ecart_min_mois?: number } }).lunes_calendrier;
+        SANG_DATE.ajout = !!lc?.continuer;
+        SANG_DATE.ecartMin = (lc?.ecart_min_mois ?? 2) * 30;
       }
     }
     map.sang = estLuneDeSang(horloge.jour);
@@ -1426,10 +1434,15 @@ function draw(): void {
       // chaque lune de sang prend le suivant de la liste, de pire en pire
       // C428 (audit G3) : la fiche se choisit par son rang (1 = première lune de sang) ; sans rang, par l'ordre
       const ls = (SC.lunes_sang ?? []) as { id: string; rang?: number }[];
-      const ev = ls.find((x) => x.rang === jeu.lunesSang + 1)
-        ?? (ls.some((x) => x.rang !== undefined) ? [...ls].filter((x) => (x.rang ?? 0) <= jeu.lunesSang + 1).sort((a, b) => (b.rang ?? 0) - (a.rang ?? 0))[0] : ls[Math.min(jeu.lunesSang, ls.length - 1)]);
+      // C462 : avec les lunes du calendrier en plus, seules les lunes ÉCRITES comptent pour le rang des fiches et des attaques ;
+      // une lune du calendrier n'ouvre pas de fiche, elle fait sortir sa bande par défaut des landes
+      const ecrite = !SANG_DATE.ajout || (SANG_DATE.force ?? []).some((d) => Math.abs(d - horloge.jour) < 4);
+      if (SANG_DATE.ajout && ecrite) jeu.lunesEcrites = (jeu.lunesEcrites ?? 0) + 1;
+      const rangL = SANG_DATE.ajout ? (ecrite ? jeu.lunesEcrites ?? 1 : 0) : jeu.lunesSang + 1;
+      const ev = rangL === 0 ? undefined : ls.find((x) => x.rang === rangL)
+        ?? (rangL === 0 ? undefined : ls.some((x) => x.rang !== undefined) ? [...ls].filter((x) => (x.rang ?? 0) <= rangL).sort((a, b) => (b.rang ?? 0) - (a.rang ?? 0))[0] : ls[Math.min(rangL - 1, ls.length - 1)]);
       jeu.lunesSang++;
-      banderLuneDeSang();
+      banderLuneDeSang(SANG_DATE.ajout ? rangL : jeu.lunesSang);
       if (ev) sangEnAttente = { id: ev.id, a: performance.now() / 1000 + 2 };
     }
     if (sangEnAttente && performance.now() / 1000 >= sangEnAttente.a && !evenement?.ouvert) {
@@ -1691,6 +1704,7 @@ function draw(): void {
       const oc = OBJECTIFS[jeu.objectif];
       if (oc && jeu.objDebut[oc.id] === undefined) {
         jeu.objDebut[oc.id] = horloge.jour;
+        jeu.cranesAuDebut = jeu.bataille.cranesTues;
         // fil SONS (Thomas, 2026-12-20 18 h 20) : objectif atteint, on passe au suivant
         if (jeu.objectif > 0) son.jouer("recherche_acquise", 0.8);
         // C173 (Thomas, 2026-12-18 22 h 22) : un nouvel objectif remet le temps à vitesse normale
@@ -1859,6 +1873,7 @@ function draw(): void {
         if (b.arrivees) journal.ajouter("info", tr("Nouveaux habitants"), (b.arrivees > 1 ? tr("{n} familles emménagent dans vos Maisons.") : tr("Une famille emménage dans vos Maisons.")).replace("{n}", String(b.arrivees)));
         if (b.plein && !jeu.pleinSignale) { jeu.pleinSignale = true; journal.ajouter("info", tr("Maisons pleines"), tr("Plus de place pour de nouveaux venus : bâtissez des Maisons à la citadelle.")); }
         if (!b.plein) jeu.pleinSignale = false;
+        if (b.departs) journal.ajouter("alerte", tr("Des familles fuient la citadelle"), tr("La Terreur pousse des habitants à partir. Faites baisser la Peur."));
         if (b.froid) journal.ajouter("alerte", tr("Morts de froid"), tr("{n} habitants qui dormaient dehors sont morts de froid. Bâtissez des Maisons.").replace("{n}", String(b.froid)));
       }
     }
@@ -2083,9 +2098,8 @@ function landeProche(): number | null {
  * C349 (Thomas, 2026-12-20 10 h 19 : des lunes de sang « avec aucun ennemi ») : à partir de la mission 3, chaque lune de
  * sang que le scénario ne peuple pas fait sortir une bande, à 2 ou 3 cases du territoire, qui marche sur la citadelle.
  */
-function banderLuneDeSang(): void {
+function banderLuneDeSang(rang: number): void {
   if (jeu.mode !== "campagne" || jeu.mission < 3 || !dev.actif("attaques")) return;
-  const rang = jeu.lunesSang;
   if ((SC.attaques ?? []).some((a) => a.quand === "lune_sang" && ((a as { rang?: number }).rang ?? 1) === rang)) return;
   // C362 : de préférence sur la lande maudite la plus proche de la citadelle
   const tuile = landeProche() ?? caseApparition();
@@ -2253,7 +2267,7 @@ function combats(): void {
       if (a.quand === "apres_evenement" && ev && jeu.evenementsFaits.includes(ev)) jeu.attaquesEcrites[a.id] = horloge.jour;
       // s03 rév. 10 (Thomas, 2026-12-19 14 h 46) : la nuit de la lune de sang n° rang, même pendant la paix de l'an 1
       const rang = (a as { rang?: number }).rang ?? 1;
-      if (a.quand === "lune_sang" && jeu.lunesSang >= rang && map.sang && map.nuit > 0.5) jeu.attaquesEcrites[a.id] = horloge.jour;
+      if (a.quand === "lune_sang" && (SANG_DATE.ajout ? jeu.lunesEcrites ?? 0 : jeu.lunesSang) >= rang && map.sang && map.nuit > 0.5) jeu.attaquesEcrites[a.id] = horloge.jour;
       continue;
     }
     if (horloge.jour < etat + (a.delai_jours ?? 0)) continue;
@@ -3161,6 +3175,9 @@ function insererObjectif(it: { id: string; place: number; base: number }): void 
 function appliquerMission(): void {
   bandesVues.clear();
   SC = scenarioDe(jeu.mode ?? "campagne", jeu.mission ?? 1, jeu.graine);
+  // C457 (Thomas, 2026-12-21 15 h 01 : « on retire la boussole qui est dessus ») : les cases de l'éclaireur seul ne sont
+  // plus explorables à la main (aucune boussole, aucun bouton qui mène au refus)
+  map.introuvables = new Set(jeu.mode === "campagne" ? ((SC as { eclaireur_seul?: { regions?: number[] } }).eclaireur_seul?.regions ?? []) : []);
   // variation de la carte pour cette mission (fil CARTE, Thomas 2026-12-19 : pas de pierre ni de fer en missions 1 et 2) ;
   // partie libre tirée par une graine : la carte peinte choisie par le moteur (fil MODE LIBRE)
   map.choisirVariation(variationDe(jeu.mode ?? "campagne", jeu.mission ?? 1, SC.terrain as string | undefined).cle);
@@ -3407,6 +3424,7 @@ function etatObjectifs(): EtatObjectif {
     explorations: jeu.explorations,
     peur: jeu.peur,
     reprisesObjectif: (jeu.reprises ?? []).filter((d) => d >= debutOc).length,
+    cranesTuesObjectif: jeu.bataille.cranesTues - (jeu.cranesAuDebut ?? 0),
     attaquesDetruites: Object.entries(jeu.bandesEcrites ?? {}).filter(([, bid]) => !jeu.bataille.bandes.some((b) => b.id === bid)).map(([k]) => k),
     lunesSangPassees: jeu.lunesSang - (map.sang ? 1 : 0),
     partiesCochees: (id: string) => {

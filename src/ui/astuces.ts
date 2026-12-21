@@ -6,6 +6,9 @@
 import { tr } from "../i18n/i18n";
 import { poserTexte } from "./pictostexte";
 
+/** C458 : les bulles d'astuce et de notion ne s'affichent plus (tout passe par la cloche). */
+const BULLES = false;
+
 export interface Astuce {
   id: string;
   texte: string;
@@ -152,6 +155,9 @@ export class Astuces {
       // C172 : le widget concerné gigote dès que l'astuce apparaît (ex. avance rapide)
       if (this.notion.cibles.length) this.quandToucheNotion?.(this.notion.cibles);
       this.finAffichage = this.temps + DUREE;
+      // C458 (Thomas, 2026-12-21 15 h 01 : « un doublé entre les notifications par le canal normal et des pop-up… ça vient
+      // gêner ») : plus de bulle à l'écran ; la notification va seulement dans la cloche
+      if (!BULLES) { this.notion = null; return; }
     }
     if (this.notion) {
       // C134 (Thomas, 2026-12-18 14 h 43) : elle s'efface aussi seule, en temps réel ; la cloche la garde à relire
@@ -175,6 +181,7 @@ export class Astuces {
     this.affiche = { titre: tr("Astuce"), texte: tr(a.texte) };
     this.quandMontre?.(this.affiche.titre, this.affiche.texte);
     this.finAffichage = this.temps + DUREE;
+    if (!BULLES) { this.fermer(false); return; }
     this.root.classList.add("on");
   }
 

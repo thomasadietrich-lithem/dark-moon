@@ -538,7 +538,7 @@ export class BarreRessources {
       const src = document.createElement("table");
       src.className = "dep src";
       const ligne = (k: "or" | "population", x: { poste: string; v: number }) =>
-        `<tr><td><i style="background:${k === "or" ? "#f2c14e" : "#8fc7e8"}"></i>${tr(x.poste)}</td><td class="pl">+${fmt(x.v)} / ${tr("mois")}</td></tr>`;
+        `<tr><td><i style="background:${k === "or" ? "#f2c14e" : "#8fc7e8"}"></i>${tr(x.poste)}</td><td class="pl"${x.v < 0 ? ' style="color:#ff8a70"' : ""}>${x.v < 0 ? "−" : "+"}${fmt(Math.abs(x.v))} / ${tr("mois")}</td></tr>`;
       const lignes = [...e.sources.or.map((x) => ligne("or", x)), ...e.sources.population.map((x) => ligne("population", x))];
       src.innerHTML = `<tr><th>${tr("Sources de revenus")}</th><th>${tr("Chaque mois")}</th></tr>` +
         (lignes.length ? lignes.join("") : `<tr><td colspan="2">${tr("Rien pour l'instant")}</td></tr>`);

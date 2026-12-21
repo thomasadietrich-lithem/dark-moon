@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.0.314
+- C454 : les escouades passent par le pont plutôt qu'en barque (l'eau d'un fleuve coûte ×12 dans la recherche de chemin, un lac ×2,5).
+- C457 : plus de boussole de fouille sur les cases que seul l'éclaireur trouve (M2 argile 0 et 25, M5 fer 30).
+- C458 : plus de bulles ni de messages qui surgissent à l'écran : tout passe par la cloche.
+- C459 : croissance de la population selon l'état du royaume (pas d'arrivée après une famine ni en Terreur, 1 départ par mois en Terreur, +1 avec greniers pleins) ; ligne « Départs (Terreur) » ; essai.
+- C462 : les lunes de sang du calendrier continuent à côté des lunes écrites (lunes_calendrier) ; le rang des fiches et attaques ne compte que les lunes écrites.
+- C463 : mesures « recherche troupes2 » et « ennemis_elimines » (crânes abattus depuis le début de l'objectif).
+- Scénarios : s03 rév. 32, s05 rév. 35 (toute l'île ouverte).
+
 ## 0.0.313
 - C452 : au moins 15 jours de jeu entre deux fenêtres d'événement, dans toutes les missions (file d'attente ; lunes de sang, fiches « Nouveau » et annonce d'objectif passent devant ; événements d'influence tirés seulement sans fenêtre depuis 15 jours). Robot M1 à M5 : plus petit écart 45 jours.
 - C446 : fiche « Nouveau : La Peur » : la jauge à gauche, sous le titre (maquette v4).

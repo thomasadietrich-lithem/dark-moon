@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 32,
+ "revision": 35,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -79,30 +79,7 @@ export const S05: Scenario = {
   46,
   2
  ],
- "regions_fermees": [
-  0,
-  3,
-  4,
-  5,
-  6,
-  9,
-  10,
-  13,
-  17,
-  23,
-  24,
-  29,
-  31,
-  32,
-  33,
-  34,
-  36,
-  37,
-  40,
-  41,
-  42,
-  45
- ],
+ "regions_fermees": [],
  "regions_fermees_note": "Toute la moitié est fermée : la mission se joue sur la côte ouest. À vérifier par un parcours : 21, 22, 30 et la source de l'attaque (2) atteignables.",
  "objectifs": [
   {
@@ -196,13 +173,26 @@ export const S05: Scenario = {
     "moment": "case_perdue",
     "note": "L'objectif ne s'ouvre qu'une fois une case perdue ; avant, le jeu reste sur l'objectif précédent sans impatience."
    }
+  },
+  {
+   "id": "soldats2",
+   "texte": "Former des Soldats : recherche Troupes II",
+   "categorie": "mil",
+   "difficulte": 2,
+   "mesure": {
+    "type": "recherche",
+    "id": "troupes2"
+   },
+   "action_attendue": "recherche",
+   "note": "Thomas, 2026-12-21 15 h 10 : « rajoute un objectif avant la fin d'augmenter le niveau des soldats, au moins au niveau 2. Plutôt que de repousser la horde, on va favoriser les objectifs où on va éliminer X nombre d'ennemis. »"
   }
  ],
- "objectif_final": "Repousser la horde de la Lune Noire",
+ "objectif_final": "Abattre 5 morts pendant la Lune Noire",
  "objectif_final_mesure": {
-  "type": "attaque_detruite",
-  "attaque": "lune_noire",
-  "note": "Garde-fou C302 (0.0.219) : « Tenir jusqu'à l'aube » se validait sans combat. Même correctif que la mission 3 (choix de Thomas, 18 h 21)."
+  "type": "ennemis_elimines",
+  "but": 5,
+  "depuis": "debut_objectif",
+  "note": "NOUVELLE mesure : compte les ennemis (crânes) tués depuis le début de l'objectif, toutes bandes confondues. La Lune Noire en amène 5 : le chiffre est atteignable avec elle seule. À vérifier par l'essai. Thomas, 2026-12-21 15 h 10 : « rajoute un objectif avant la fin d'augmenter le niveau des soldats, au moins au niveau 2. Plutôt que de repousser la horde, on va favoriser les objectifs où on va éliminer X nombre d'ennemis. »"
  },
  "evenements_cles": [
   {
@@ -849,6 +839,10 @@ export const S05: Scenario = {
   "_fin": [
    "citadelle",
    "lune"
+  ],
+  "soldats2": [
+   "arbre",
+   "arbre_militaire"
   ]
  },
  "eclaireur_seul": {
@@ -1128,5 +1122,11 @@ export const S05: Scenario = {
  ],
  "recherches_depart_note": "Thomas, 2026-12-20 21 h 17 : la briqueterie de départ n'avait pas sa recherche. Toute case de départ a la recherche de sa ligne (scierie=bucheron1, élevage=elevage1, briqueterie=argiliere1).",
  "regions_note_m5": "Thomas, 2026-12-20 21 h 22 : « agrandir légèrement la carte », « il faut quand même qu'il y ait des lunes de sang… année 3, pas d'ennemis ». Ouvertes : 25, 35 (bois), 20, 43 (lac), 19 (lande, d'où sortent les bandes).",
+ "note_regions_fermees": "Thomas, 2026-12-21 15 h 01 : « étends d'au moins une bonne case sur toute la frontière, les cases de la partie 5, pour avoir un plus grand playground ». L'anneau voisin de la zone ouverte couvrait toutes les régions restantes : toute l'île est ouverte en M5.",
+ "lunes_calendrier": {
+  "continuer": true,
+  "ecart_min_mois": 2,
+  "note": "Thomas, 2026-12-21 15 h 05 : « Année 4, j'ai plus du tout de lune de sang. » Les lunes écrites ici s'AJOUTENT à celles du calendrier : elles ne les remplacent plus. Les lunes du calendrier continuent (SANG_PAR_AN), sauf à moins de 2 mois d'une lune écrite."
+ },
  "carte_variation": "avalune_5"
 } as unknown as Scenario;

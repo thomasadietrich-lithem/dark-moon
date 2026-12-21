@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 31,
+ "revision": 32,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -694,6 +694,11 @@ export const S03: Scenario = {
   "m": 35,
   "c": 30,
   "note": "Thomas, 2026-12-20 21 h 44 : « dès que l'influence a été débloquée, on peut mettre des niveaux un peu différents d'une campagne à l'autre pour diversifier ». La lande fait peur : la garnison et le prêtre montent, les nobles se taisent."
+ },
+ "lunes_calendrier": {
+  "continuer": true,
+  "ecart_min_mois": 2,
+  "note": "Thomas, 2026-12-21 15 h 05 : « Année 4, j'ai plus du tout de lune de sang. » Les lunes écrites ici s'AJOUTENT à celles du calendrier : elles ne les remplacent plus. Les lunes du calendrier continuent (SANG_PAR_AN), sauf à moins de 2 mois d'une lune écrite."
  },
  "carte_variation": "avalune_3"
 } as unknown as Scenario;

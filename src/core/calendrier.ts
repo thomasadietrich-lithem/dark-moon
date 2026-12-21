@@ -32,7 +32,28 @@ export const REGLAGES = { eteFige: false, lunes: true, sang: true };
  * s03 rév. 18 (Thomas, 2026-12-19 17 h 49) : lunes de sang datées par la mission (jours absolus) au lieu du calendrier.
  * null = calendrier ; [] = pas encore de date.
  */
-export const SANG_DATE: { force: number[] | null } = { force: null };
+/**
+ * Lunes de sang écrites par le scénario. C462 (Thomas, 2026-12-21 15 h 05 : « Année 4, j'ai plus du tout de lune de
+ * sang ») : avec `ajout`, elles s'AJOUTENT au calendrier, qui continue sauf à moins de `ecartMin` jours d'une lune écrite.
+ */
+export const SANG_DATE: { force: number[] | null; ajout?: boolean; ecartMin?: number } = { force: null };
+/** Lunes de sang du calendrier seul, en jours absolus, pour l'année a. */
+function sangCalendrier(a: number): number[] {
+  const lunes: number[] = [];
+  const k0 = Math.ceil((a * JOURS_AN - PREMIERE_LUNE) / CYCLE_LUNE);
+  for (let k = Math.max(0, k0); PREMIERE_LUNE + k * CYCLE_LUNE < (a + 1) * JOURS_AN; k++) lunes.push(PREMIERE_LUNE + k * CYCLE_LUNE);
+  const n = Math.min(lunes.length, SANG_PAR_AN[a] ?? a + 1);
+  const out: number[] = [];
+  for (let k = 1; k <= n; k++) out.push(lunes[Math.round((k * lunes.length) / n) - 1]);
+  return out;
+}
+/** Lunes de sang écrites + celles du calendrier qui ne tombent pas trop près d'elles (C462), jours absolus, année a. */
+function sangMelange(a: number): number[] {
+  const f = SANG_DATE.force ?? [];
+  const e = SANG_DATE.ecartMin ?? 60;
+  const cal = sangCalendrier(a).filter((d) => !f.some((x) => Math.abs(x - d) < e));
+  return [...f.filter((d) => d >= a * JOURS_AN && d < (a + 1) * JOURS_AN), ...cal].sort((x, y) => x - y);
+}
 /** Première pleine lune à partir du jour j. */
 export function pleineLuneDes(j: number): number {
   return PREMIERE_LUNE + Math.max(0, Math.ceil((j - PREMIERE_LUNE) / CYCLE_LUNE)) * CYCLE_LUNE;
@@ -98,6 +119,7 @@ export function pleinesLunes(a = 0): number[] {
  */
 export function lunesDeSang(a = 0): number[] {
   if (!REGLAGES.sang || !REGLAGES.lunes) return [];
+  if (SANG_DATE.force && SANG_DATE.ajout) return sangMelange(a).map((d) => d - a * JOURS_AN);
   if (SANG_DATE.force) return SANG_DATE.force.filter((d) => d >= a * JOURS_AN && d < (a + 1) * JOURS_AN).map((d) => d - a * JOURS_AN);
   const lunes = pleinesLunes(a);
   const n = Math.min(lunes.length, SANG_PAR_AN[a] ?? a + 1);
@@ -111,6 +133,13 @@ export function lunesDeSang(a = 0): number[] {
  * de sang) : sert à annoncer la lune de sang à temps (s03, ou_avant_lune_de_sang_jours). null s'il n'y en a plus.
  */
 export function prochaineLuneDeSang(j: number): number | null {
+  if (SANG_DATE.force && SANG_DATE.ajout) {
+    for (let a = Math.max(0, Math.floor(j / JOURS_AN)); a < ANNEES + 2; a++) {
+      const d = sangMelange(a).find((x) => x > j);
+      if (d !== undefined) return d;
+    }
+    return null;
+  }
   if (SANG_DATE.force) return SANG_DATE.force.find((d) => d > j) ?? null;
   for (let a = Math.max(0, Math.floor(j / JOURS_AN)); a < ANNEES; a++) {
     const lunes: number[] = [];

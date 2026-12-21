@@ -200,6 +200,8 @@ export class AnimatedMap {
   private selLayer = canvas(MW, MH);
   /** s0x regions_fermees (Thomas, 2026-12-19 16 h) : contrées hors de la mission, ni exploration ni revendication. */
   fermees = new Set<number>();
+  /** C457 : cases qu'on ne trouve qu'avec l'éclaireur (eclaireur_seul) : pas de boussole de fouille, pas d'exploration à la main. */
+  introuvables = new Set<number>();
   /** Cases qui portent un brasero (s03 rév. 14). */
   braseros: number[] = [];
   /** C421 : cases avec une tour de guet (dessinée à côté du brasero). */
@@ -677,7 +679,7 @@ export class AnimatedMap {
       const lac = bateau && r > 0 && this.caseDEau(r - 1);
       // barques : nos escouades traversent les lacs explorés, plus lentement ; jamais les rivières
       // C404 : en barque, nos escouades passent aussi un fleuve (plus lentement), là où il n'y a pas de pont
-      ok[m] = r && !this.hidden.has(r - 1) && (libre || r === a + 1 || r === b + 1 || G.pont[m] || lac) && (G.sec[m] || lac || bateau) ? (G.sec[m] ? 1 : 3) : 0;
+      ok[m] = r && !this.hidden.has(r - 1) && (libre || r === a + 1 || r === b + 1 || G.pont[m] || lac) && (G.sec[m] || lac || bateau) ? (G.sec[m] ? 1 : lac ? 3 : 4) : 0;
     }
     const h = (gx: number, gy: number) => {
       const v = Math.sin(gx * 0.16 + a * 1.7) * Math.cos(gy * 0.19 + b * 2.3) + 0.6 * Math.sin((gx - gy) * 0.11 + a + b) + 0.4 * Math.cos(gx * 0.31 - gy * 0.07 + b);
@@ -737,7 +739,10 @@ export class AnimatedMap {
           const m = my * GW + mx;
           if (!ok[m]) continue;
           // sur une case de lac, la barque va droit (le temps compte l'eau ×2,5 ailleurs) : pas de détour par la rive
-          const d = dist[n] + (dx && dy ? 1.414 : 1) * (ok[m] === 3 ? 1 : R && R[m] ? 0.3 : h(mx, my));
+          // C454 (Thomas, 2026-12-21 15 h 03 : « elles prennent le bateau plutôt que de passer sur le pont ») : l'eau d'un fleuve
+          // coûte cher (×12) : dès qu'un pont existe, le trajet passe par lui ; la barque ne sert que sans pont. Sur un lac, l'eau
+          // compte comme son temps de traversée (×2,5)
+          const d = dist[n] + (dx && dy ? 1.414 : 1) * (ok[m] === 4 ? 12 : ok[m] === 3 ? 2.5 : R && R[m] ? 0.3 : h(mx, my));
           if (d < dist[m]) {
             dist[m] = d;
             prev[m] = n;
@@ -1149,7 +1154,7 @@ export class AnimatedMap {
    * peut être ouverte seule (Thomas, 2026-12-16).
    */
   explorable(id: number): boolean {
-    if (!this.hidden.has(id) || this.fermees.has(id)) return false;
+    if (!this.hidden.has(id) || this.fermees.has(id) || this.introuvables.has(id)) return false;
     if (this.hidden.size === this.fiches.length) return true;
     // frontière terrestre commune (ou un pont) avec une case déjà explorée, possédée ou non (Thomas, 2026-12-17)
     // un lac exploré se traverse en barque (Thomas, 2026-12-17 20 h 23) : on explore aussi l'autre rive
