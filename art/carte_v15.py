@@ -572,14 +572,17 @@ PASSAGES = [(38, 7), (18, 27), (10, 20), (1, 25)]
 MILIEUX = {}
 _gue = np.zeros((H, W), bool)
 for pa, pb in PASSAGES:
-    fr = ndimage.binary_dilation(region == pa, iterations=3) & ndimage.binary_dilation(region == pb, iterations=3) & (riv > 0.3)
+    bord_ = ndimage.binary_dilation(region == pa, iterations=3) & ndimage.binary_dilation(region == pb, iterations=3) & land
+    fr = bord_ & (riv > 0.3)
     if not fr.any():
         continue
-    pts_ = np.argwhere(fr).astype(float)
+    pts_ = np.argwhere(bord_).astype(float)          # le milieu de toute la frontière, pas seulement de sa partie en eau
     c0 = pts_.mean(0)
     axe_ = np.linalg.svd(pts_ - c0, full_matrices=False)[2][0]
     proj = (pts_ - c0) @ axe_
-    milieu = pts_[int(np.argsort(proj)[len(proj) // 2])]
+    m0 = pts_[int(np.argsort(proj)[len(proj) // 2])]
+    pr_ = np.argwhere(fr).astype(float)
+    milieu = pr_[int(np.argmin(np.hypot(pr_[:, 0] - m0[0], pr_[:, 1] - m0[1])))]
     MILIEUX[(pa, pb)] = (int(milieu[0]), int(milieu[1]))
     _gue |= np.hypot(yy - milieu[0], xx - milieu[1]) < 10
 cost[(riv > 0.3) & ~_gue] = 1e6
