@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.320 — 2026-12-21
+
+- Revendiquer une friche coûte moitié prix (C472, Thomas 16 h 49) : 5 or au lieu de 10 pour une voisine, toujours selon la distance, 2 or au moins.
+
 ## 0.0.319 — 2026-12-21
 
 - Avalune : deux ponts en plus, entre les régions 10 et 20 et entre 1 et 25 (fil CARTE, validé par Thomas à 16 h 35), peints aux 4 saisons sur la base et les 5 variations.

@@ -26,6 +26,8 @@ export const dureeNiveau = (n: number): number => DUREES_NIVEAU[Math.max(1, Math
 // essayé en nourriture (vivres des éclaireurs, 2026-12-18) : mesuré, ça affame le début de partie (âge II au mois 22 au
 // lieu de 9), on garde l'or, remboursé par les trouvailles
 export const PRIX_DECOUVERTE: Prix = { or: 5 };
+/** C472 (Thomas, 2026-12-21 16 h 49 : « les friches devraient coûter moins cher ») : revendiquer une friche coûte moitié prix. */
+export const COEF_PRISE_FRICHE = 0.5;
 export const PRIX_PRISE: Prix = { or: 10 };
 
 export interface Batiment { id: string; nom: string; picto: string; produit: Stock | null; niveaux: number; detail: string }
