@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 64,
+ "revision": 65,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -172,7 +172,7 @@ export const S02: Scenario = {
       },
       "notification": {
        "titre": "Nouveau : les sans-abri",
-       "texte": "Les voyageurs dorment sous les charrettes. Seuls les habitants logés paient l'impôt : bâtissez une Maison."
+       "texte": "Les voyageurs dorment sous les charrettes : sans Maison, pas d'impôt."
       }
      }
     ],

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.346 — 2026-12-21
+
+- Scénarios s02 rév. 65, s04 rév. 38, s05 rév. 51 (fil ÉVÉNEMENTS) : notifications d'une ligne (C541) ; s05 déclare ses foyers [19, 42, 13] (C540).
+
 ## 0.0.345 — 2026-12-21
 
 - C540 (brief troupes §14, validé par Thomas sans nom ni notification) : foyers d'ennemis (lieux du scénario, cases perdues, cases corrompues, 2 landes maudites les plus proches ; 4 au plus), force 1 à 3 (+1 tous les 120 jours si personne n'y touche) qui règle la taille et la fréquence des bandes ; une case de foyer reprise avec un brasero l'éteint pour de bon. Fronts qui tournent : chaque bande vise une de nos cases du bord, sans escouade et avec un bâtiment de préférence, jamais dans le secteur des deux attaques précédentes s'il en reste un autre. Lunes de sang (au hasard et écrites, hors objectif « attaque_detruite ») : 2 ou 3 foyers à la fois. Picto sur la carte : crâne et points de force, gris avec brasero une fois éteint. src/sim/foyers.ts, test unitaire, essai claude/outils/essai_foyers_c540.cjs.

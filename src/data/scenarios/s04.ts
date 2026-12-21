@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 37,
+ "revision": 38,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -620,13 +620,13 @@ export const S04: Scenario = {
          "gain": {
           "pierre": 3
          },
-         "texte": "Le forgeron revient de la carrière avec de la bonne pierre."
+         "texte": "Le forgeron rapporte de la bonne pierre."
         },
         {
          "effets": {
           "m": 1
          },
-         "texte": "Le forgeron s'est blessé à la carrière. Gautier gronde."
+         "texte": "Le forgeron s'est blessé à la carrière."
         }
        ],
        "note": "Thomas, 2026-12-21 18 h 45 : « on avait prévu de mettre quelques ? en impact ». Option à effet caché : la fenêtre montre « ? » à la place des effets ; au choix, le jeu tire l'une des issues (chance égale), puis une notification dit ce qui s'est passé."
@@ -664,7 +664,7 @@ export const S04: Scenario = {
    "apparition": "hors_territoire_voisin",
    "annonce": {
     "titre": "La route est coupée",
-    "texte": "Une bande de morts s'est installée sur la route de la tour. Tant qu'elle y reste, la tour ne reçoit plus rien et ne produit plus."
+    "texte": "Une bande barre la route de la tour : la tour ne produit plus."
    },
    "garantie": {
     "jusqu_a": "case_isolee",

@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 50,
+ "revision": 51,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -102,7 +102,7 @@ export const S05: Scenario = {
    "si_manque": {
     "peur": 5,
     "titre": "La rumeur s'étend",
-    "texte": "Six mois ont passé et la côte tremble toujours : la Peur gagne du terrain."
+    "texte": "La côte tremble toujours : la Peur monte."
    },
    "date_limite": {
     "mois": 12,
@@ -711,14 +711,14 @@ export const S05: Scenario = {
          "effets": {
           "p": 1
          },
-         "texte": "Le lac a gardé le noyé. Les pêcheurs n'osent plus sortir la nuit."
+         "texte": "Le lac a gardé le noyé. Les pêcheurs ont peur."
         },
         {
          "effets": {},
          "gain": {
           "nourriture": 6
          },
-         "texte": "Le lendemain, les filets reviennent pleins. Les pêcheurs y voient un signe."
+         "texte": "Le lendemain, les filets reviennent pleins."
         }
        ],
        "note": "Thomas, 2026-12-21 18 h 45 : « on avait prévu de mettre quelques ? en impact ». Option à effet caché : la fenêtre montre « ? » à la place des effets ; au choix, le jeu tire l'une des issues (chance égale), puis une notification dit ce qui s'est passé."
@@ -821,7 +821,7 @@ export const S05: Scenario = {
     "cible": "une case du joueur à la frontière, avec un bâtiment, la plus proche de la brume ou d'une lande ; jamais la citadelle",
     "annonce": {
      "titre": "Des feux dans la brume",
-     "texte": "Trois bandes de morts marchent ensemble sur la même case. Elles portent des torches."
+     "texte": "Trois bandes à torches marchent sur la même case."
     },
     "camera": "centrer sur la case visée dès l'annonce ; case visée teintée de rouge et flèches rouges des trois bandes vers elle",
     "convergence": "EXCEPTION (Thomas, 2026-12-21 17 h 03) : les 3 bandes apparaissent directement sur la case visée, sans marcher. La case prend feu aussitôt.",
@@ -1376,5 +1376,11 @@ export const S05: Scenario = {
    }
   ]
  },
+ "foyers": [
+  19,
+  42,
+  13
+ ],
+ "foyers_note": "C540 (Thomas, 2026-12-21) : 3e foyer au sud-ouest (friche 13), à l'opposé des landes 19 et 42, pour varier les fronts. À vérifier par l'essai essai_foyers_c540 ; sinon 3 ou 26.",
  "carte_variation": "avalune_5"
 } as unknown as Scenario;

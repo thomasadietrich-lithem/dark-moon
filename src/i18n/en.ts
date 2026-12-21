@@ -1536,4 +1536,12 @@ export const EN: Record<string, string> = {
   "Aucune case de {r} connue.": "No {r} tile known.",
   "Une case de {r} est déjà connue tout près.": "A {r} tile is already known nearby.",
   "Attaque surprise !": "Surprise attack!",
+  "Les voyageurs dorment sous les charrettes : sans Maison, pas d'impôt.": "The travellers sleep under the carts: no House, no tax.",
+  "Une bande barre la route de la tour : la tour ne produit plus.": "A band blocks the road to the tower: the tower no longer produces.",
+  "Trois bandes à torches marchent sur la même case.": "Three torch-bearing bands march on the same tile.",
+  "La côte tremble toujours : la Peur monte.": "The coast still trembles: Fear rises.",
+  "Le lendemain, les filets reviennent pleins.": "The next day, the nets come back full.",
+  "Le lac a gardé le noyé. Les pêcheurs ont peur.": "The lake kept the drowned man. The fishermen are afraid.",
+  "Le forgeron rapporte de la bonne pierre.": "The smith brings back good stone.",
+  "Le forgeron s'est blessé à la carrière.": "The smith was hurt at the quarry.",
 };
