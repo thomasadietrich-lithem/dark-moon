@@ -38,7 +38,7 @@ import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu } from "./core/jeu";
 import { etoilesFin } from "./core/jeu";
 import { FenetreEvenement, gravureUrl } from "./ui/evenement";
-import { poserEcheanceFrise } from "./render/frise";
+import { poserEcheanceFrise, poserLuneNoire } from "./render/frise";
 import type { Evenement } from "./data/scenarios/s01";
 import { S01, type ElementCarte, type Scenario } from "./data/scenarios/s01";
 import { scenarioDe, MISSIONS, DEF, ageDepart, recherchesDepart } from "./data/missions";
@@ -1404,18 +1404,23 @@ function draw(): void {
     // s03 rév. 18 (Thomas, 2026-12-19 17 h 49) : la lune de sang tombe N mois après la fin d'un objectif, pas au calendrier
     {
       const ld = jeu.mode === "campagne" ? SC.lune_sang_date : undefined;
-      if (!ld) SANG_DATE.force = null;
+      if (!ld) { SANG_DATE.force = null; poserLuneNoire(null); }
       else {
         // s05 rév. 4 : une liste (une date par rang) ; s03 garde un objet seul
         const liste = (Array.isArray(ld) ? ld : [ld]).slice().sort((a, b) => (a.rang ?? 1) - (b.rang ?? 1));
         const jours: number[] = [];
+        // C465 : la Lune Noire = la lune écrite dont la fiche a le thème « lune » (s05 : « La Lune Noire »)
+        const rangNoire = ((SC as { lunes_sang?: { rang?: number; th?: string }[] }).lunes_sang ?? []).find((l) => l.th === "lune")?.rang;
+        let noire: { jour: number; annonce: number } | null = null;
         for (const e of liste) {
           const f = (e.moment === "debut" ? jeu.objDebut : jeu.objFin)[e.objectif];
           if (f === undefined) break; // le rang suivant attend le précédent
           const d = pleineLuneDes(f + e.delai_mois * 30), avant = jours[jours.length - 1];
           jours.push(avant !== undefined && d <= avant ? pleineLuneDes(avant + 1) : d);
+          if (rangNoire !== undefined && jours.length === rangNoire) noire = { jour: jours[jours.length - 1], annonce: f };
         }
         SANG_DATE.force = jours;
+        poserLuneNoire(noire);
         // C462 (s03 rév. 32, s05 rév. 34) : les lunes écrites s'ajoutent au calendrier, qui continue (écart minimal en mois)
         const lc = (SC as { lunes_calendrier?: { continuer?: boolean; ecart_min_mois?: number } }).lunes_calendrier;
         SANG_DATE.ajout = !!lc?.continuer;
@@ -3452,6 +3457,7 @@ function etatObjectifs(): EtatObjectif {
     age: jeu.age,
     luneSang: jeu.luneSang,
     bandesDetruites: jeu.bataille.bandesDetruites ?? 0,
+    detruitesFamille: jeu.bataille.detruitesFamille ?? {},
     // mission 1 : il suffit de découvrir la tour, sans y mettre de troupes (Thomas, 2026-12-17 20 h 49)
     tour: ct !== null && !map.hidden.has(ct) ? 1 : 0,
     population: Math.floor(jeu.stocks.population),
@@ -3919,6 +3925,13 @@ function charger(): void {
     jeu = Object.assign(new Jeu(), s.jeu);
     jeu.bataille = Object.assign(new Bataille(), s.jeu.bataille ?? {});
     appliquerMission();
+    // C467 (2026-12-21) : objectifs du scénario changés depuis le début de la partie (ex. M5 rév. 35-37) :
+    // la mission repart proprement au lieu de rester bloquée sur un objectif qui n'existe plus
+    if (jeu.mode === "campagne" && jeu.idsObjectifs !== OBJECTIFS.map((o) => o.id).join(",")) {
+      effacer(); nouvellePartie("campagne", jeu.mission);
+      toast(tr("Cette mission a changé depuis votre dernière partie : elle recommence au début."));
+      return;
+    }
     finDePartie = false;
     victoireA = 0;
     oublierChaos();
@@ -4039,6 +4052,7 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   jeu.mission = m === "campagne" ? mis : 1;
   appliquerMission();
   jeu.commencer(m, Date.now() >>> 0, SC.depart);
+  jeu.idsObjectifs = OBJECTIFS.map((o) => o.id).join(",");
   stats.newRun(__ATELIER__);
   statsReleve = -1;
   stats.track("partie_debut", { mode: m, mission: jeu.mission, ...(gr ? { graine: gr } : {}) });
@@ -4238,6 +4252,8 @@ requestAnimationFrame(draw);
   /** C464 : temps moyen d'un dessin complet de la carte, en ms, sans et avec WebGL (même image, carte graphique attendue). */
   mesureCarte: (n = 30) => mesureCarte(n),
   fenetre: (f: (typeof fenetresEnAttente)[number]) => { fenetresEnAttente.push(f); },
+  /** C467 : robot d'essai, lance (ou met en file) une recherche par son id (ex. « troupes2 »). */
+  rechercher: (id: string) => { const t = TECHNOS.find((x) => x.id === id); return !!t && !!arbre && (arbre.lancer(t) || arbre.mettreEnFile(t)); },
   controleActions: () => controleActions(),
   releves: () => ({ debut: actionsDebut, fin: actionsFin }),
   positionsEscouades: () => [...positions().entries()],

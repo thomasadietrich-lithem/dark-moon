@@ -65,15 +65,18 @@ function mel(a: [number, number, number, number], b: [number, number, number, nu
   return `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${c[3].toFixed(3)})`;
 }
 
-function lune(g: CanvasRenderingContext2D, x: number, y: number, r: number, phase: number, sang: boolean | number = false): void {
+function lune(g: CanvasRenderingContext2D, x: number, y: number, r: number, phase: number, sang: boolean | number = false, noir = 0): void {
   const s = typeof sang === "number" ? Math.max(0, Math.min(1, sang)) : sang ? 1 : 0;
+  const k = Math.max(0, Math.min(1, noir));
   // phase : 0 = nouvelle lune, 0,5 = pleine lune. Disque clair, mordu par un disque sombre décalé.
   const lum = 1 - Math.abs(phase - 0.5) * 2;
   g.save();
   g.beginPath();
   g.arc(x, y, r, 0, Math.PI * 2);
   g.clip();
-  g.fillStyle = mel([246, 240, 214, 0.95], [214, 58, 44, 1], s);
+  // C465 : la Lune Noire et les lunes qui la précèdent virent au noir
+  const fond = mel([246, 240, 214, 0.95], [214, 58, 44, 1], s).match(/[\d.]+/g)!.map(Number) as [number, number, number, number];
+  g.fillStyle = mel(fond, [10, 8, 18, 1], k);
   g.fillRect(x - r, y - r, r * 2, r * 2);
   if (lum < 0.98) {
     g.fillStyle = "rgba(30,26,46,0.97)";
@@ -82,7 +85,7 @@ function lune(g: CanvasRenderingContext2D, x: number, y: number, r: number, phas
     g.fill();
   }
   g.restore();
-  g.strokeStyle = mel([246, 240, 214, 0.6], [255, 120, 100, 0.8], s);
+  g.strokeStyle = k > 0.5 ? `rgba(200,196,226,${(0.5 + 0.4 * k).toFixed(2)})` : mel([246, 240, 214, 0.6], [255, 120, 100, 0.8], s);
   g.lineWidth = 0.8;
   g.beginPath();
   g.arc(x, y, r, 0, Math.PI * 2);
@@ -93,6 +96,21 @@ function lune(g: CanvasRenderingContext2D, x: number, y: number, r: number, phas
 /** kt : agrandit les lettres des mois (interface téléphone). */
 /** C263 (Thomas, 2026-12-19 15 h 23) : échéance de l'objectif en cours (jour de l'année), marquée sur la frise. */
 let echeanceFrise: number | null = null;
+/**
+ * C465 (Thomas, 2026-12-21 15 h 14, maquette lune_noire_frise_v1 validée) : la Lune Noire sur la frise.
+ * jour = sa pleine lune (jour absolu), annonce = le jour où sa date est connue. Dès l'annonce, sa pastille se cerne de
+ * noir ; les pleines lunes des 5 mois d'avant s'assombrissent dans l'ordre jusqu'à elle ; le mois venu, elle est noire
+ * et son auréole sombre pulse.
+ */
+let luneNoire: { jour: number; annonce: number } | null = null;
+const NOIRE_MOIS = 150;
+export function poserLuneNoire(v: { jour: number; annonce: number } | null): void {
+  luneNoire = v;
+}
+/** Vrai si la pleine lune de ce jour (absolu) est la Lune Noire. */
+export function estLuneNoire(j: number): boolean {
+  return !!luneNoire && Math.abs(j - luneNoire.jour) < 4;
+}
 export function poserEcheanceFrise(j: number | null): void {
   echeanceFrise = j;
 }
@@ -154,9 +172,44 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
     const sangsA = lunesDeSang(a);
     for (const d0 of pleinesLunes(a)) lunesAbs.push({ d: a * JOURS_AN + d0, sang: sangsA.some((x) => Math.abs(x - d0) < 0.5) });
   }
+  const tReel = performance.now() / 1000;
   for (const { d: dAbs, sang } of lunesAbs) {
     if (dAbs < base || dAbs >= base + JOURS_AN) continue;
     const xl = xa(dAbs);
+    // C465 : Lune Noire et chaîne qui s'assombrit avant elle
+    const ln = luneNoire && jour >= luneNoire.annonce ? luneNoire : null;
+    const noire = !!ln && Math.abs(dAbs - ln.jour) < 4;
+    const avantN = ln && !noire ? ln.jour - dAbs : -1;
+    const sombre = avantN > 0 && avantN <= NOIRE_MOIS ? 0.92 * (1 - avantN / NOIRE_MOIS) + 0.08 : 0;
+    if (noire) {
+      const venu = ln!.jour - jour <= 30;
+      if (venu) {
+        // auréole sombre qui pulse
+        const pu = 0.5 + 0.5 * Math.sin(tReel * 2.4);
+        const R = (10 + 3 * pu) * scale;
+        const hg = g.createRadialGradient(xl, ly, 0, xl, ly, R);
+        hg.addColorStop(0, `rgba(4,3,10,${(0.75 + 0.2 * pu).toFixed(2)})`);
+        hg.addColorStop(0.6, `rgba(30,22,60,${(0.35 + 0.2 * pu).toFixed(2)})`);
+        hg.addColorStop(1, "rgba(30,22,60,0)");
+        g.fillStyle = hg;
+        g.beginPath();
+        g.arc(xl, ly, R, 0, Math.PI * 2);
+        g.fill();
+      }
+      lune(g, xl, ly, 4.6 * scale, 0.5, false, venu ? 1 : 0);
+      if (!venu) {
+        g.strokeStyle = "rgba(8,6,14,0.95)";
+        g.lineWidth = 1.8 * scale;
+        g.beginPath();
+        g.arc(xl, ly, 5.6 * scale, 0, Math.PI * 2);
+        g.stroke();
+      }
+      continue;
+    }
+    if (sombre > 0) {
+      lune(g, xl, ly, 4.6 * scale, 0.5, false, sombre);
+      continue;
+    }
     {
       // halo : rouge pour la lune de sang, pâle pour les pleines lunes blanches
       const hg = g.createRadialGradient(xl, ly, 0, xl, ly, 9 * scale);
@@ -219,18 +272,22 @@ export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: 
   const depuis = 29.53 - jAv;
   let rouge = estLuneDeSang(jour + jAv) ? Math.max(0, 1 - jAv / 29.53) : 0;
   if (depuis < 4 && estLuneDeSang(jour - depuis)) rouge = Math.max(rouge, 1 - depuis / 4);
+  // C465 : le mois de la Lune Noire, la grande lune noircit au lieu de rougir
+  let noir = 0;
+  if (estLuneNoire(jour + jAv)) { noir = rouge; rouge = 0; }
+  else if (depuis < 4 && estLuneNoire(jour - depuis)) { noir = rouge; rouge = 0; }
   g.save();
   void w;
   if (nuit > 0.01) {
     const hg = g.createRadialGradient(cx, cy, r * 0.8, cx, cy, r * 2.4);
-    hg.addColorStop(0, mel([240, 236, 220, 0.45 * nuit], [230, 50, 36, 0.6 * nuit], rouge));
+    hg.addColorStop(0, noir > 0 ? mel([240, 236, 220, 0.45 * nuit], [20, 14, 40, 0.8 * nuit], noir) : mel([240, 236, 220, 0.45 * nuit], [230, 50, 36, 0.6 * nuit], rouge));
     hg.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = hg;
     g.beginPath();
     g.arc(cx, cy, r * 2.4, 0, Math.PI * 2);
     g.fill();
   }
-  lune(g, cx, cy, r, phaseLune(jour), rouge);
+  lune(g, cx, cy, r, phaseLune(jour), rouge, noir * 0.9);
   // quelques mers sur la face éclairée
   g.save();
   g.beginPath();
@@ -245,12 +302,13 @@ export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: 
   g.restore();
   const jl = joursAvantPleineLune(jour);
   const prochaineSang = estLuneDeSang(jour + jl);
+  const prochaineNoire = estLuneNoire(jour + jl) || (nuit > 0.5 && estLuneNoire(jour));
   // prise en main : tant que la pleine lune n'est pas allumée, la saison à la place (mission 1 : été figé)
-  const titre = !REGLAGES.lunes ? tr(SAISON_NOM[saisonDu(jour)]) : nuit > 0.5 ? tr(sang ? "Lune de sang" : "Pleine lune") : tr(prochaineSang ? "Lune de sang" : "Pleine lune");
+  const titre = !REGLAGES.lunes ? tr(SAISON_NOM[saisonDu(jour)]) : prochaineNoire ? tr("Lune Noire") : nuit > 0.5 ? tr(sang ? "Lune de sang" : "Pleine lune") : tr(prochaineSang ? "Lune de sang" : "Pleine lune");
   const tx = cx + r + 12 * scale;
   g.textAlign = "left";
   g.textBaseline = "middle";
-  g.fillStyle = prochaineSang || (sang && nuit > 0.5) ? "#ff9a86" : "#f6eedc";
+  g.fillStyle = prochaineNoire ? "#c9c2ea" : prochaineSang || (sang && nuit > 0.5) ? "#ff9a86" : "#f6eedc";
   g.font = `${Math.round(13 * scale * kt)}px Georgia, serif`;
   {
     const dispo = g.canvas.width / (g.getTransform().a || 1) - tx - 8 * scale;

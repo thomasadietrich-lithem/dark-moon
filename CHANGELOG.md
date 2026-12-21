@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.315
+- C464 (choix de Thomas, 2026-12-21 15 h 38) : la carte se dessine en WebGL (sol, éclaircies, ombre et brouillard vivant, pointillés des voisines, nuages du bord) ; même image ; retour seul à l'ancien dessin sans vraie carte graphique ; « ?gl=0 » force l'ancien dessin, « ?mesure=1 » affiche la mesure.
+- C465 : la Lune Noire sur la frise (pastille cernée de noir, lunes des 5 mois d'avant qui s'assombrissent, auréole qui pulse le mois venu) ; la grande lune noircit et s'appelle « Lune Noire ».
+- C466 (s05 rév. 37-38) : fin de la mission 5 « Abattre 5 bandes de squelettes » (bandes de morts détruites depuis le début de la mission) ; Lune Noire au début de Troupes II + 5 mois.
+- C467 : une partie dont les objectifs du scénario ont changé depuis son début recommence la mission (plus de partie bloquée).
+
 ## 0.0.314
 - C454 : les escouades passent par le pont plutôt qu'en barque (l'eau d'un fleuve coûte ×12 dans la recherche de chemin, un lac ×2,5).
 - C457 : plus de boussole de fouille sur les cases que seul l'éclaireur trouve (M2 argile 0 et 25, M5 fer 30).

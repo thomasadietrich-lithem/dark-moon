@@ -705,6 +705,8 @@ export class Jeu {
   derniereFenetre?: number;
   /** C463 : crânes abattus au début de l'objectif en cours (mesure « ennemis_elimines »). */
   cranesAuDebut?: number;
+  /** C467 : liste des objectifs de la mission au début de la partie ; si le scénario l'a changée, la sauvegarde repart de zéro. */
+  idsObjectifs?: string;
   /** C462 : lunes de sang écrites par le scénario déjà passées (quand le calendrier continue à côté). */
   lunesEcrites?: number;
   expeditions: { stock: Stock; gain: number; debut: number; fin: number; /** C326 : case où la caisse sera trouvée, choisie au départ. */ tuile?: number; leurres?: number[] }[] = [];

@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 35,
+ "revision": 38,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -187,12 +187,13 @@ export const S05: Scenario = {
    "note": "Thomas, 2026-12-21 15 h 10 : « rajoute un objectif avant la fin d'augmenter le niveau des soldats, au moins au niveau 2. Plutôt que de repousser la horde, on va favoriser les objectifs où on va éliminer X nombre d'ennemis. »"
   }
  ],
- "objectif_final": "Abattre 5 morts pendant la Lune Noire",
+ "objectif_final": "Abattre 5 bandes de squelettes",
  "objectif_final_mesure": {
-  "type": "ennemis_elimines",
+  "type": "bandes_detruites",
   "but": 5,
-  "depuis": "debut_objectif",
-  "note": "NOUVELLE mesure : compte les ennemis (crânes) tués depuis le début de l'objectif, toutes bandes confondues. La Lune Noire en amène 5 : le chiffre est atteignable avec elle seule. À vérifier par l'essai. Thomas, 2026-12-21 15 h 10 : « rajoute un objectif avant la fin d'augmenter le niveau des soldats, au moins au niveau 2. Plutôt que de repousser la horde, on va favoriser les objectifs où on va éliminer X nombre d'ennemis. »"
+  "depuis": "debut_mission",
+  "famille": "morts",
+  "note": "Thomas, 2026-12-21 15 h 20 : « Abattre 5 escouades de squelettes plutôt. » Compte les bandes de morts entièrement détruites depuis le début de la mission (les 3 bandes de l'incendie, les lunes de sang, la Lune Noire…), pour que la fin ne dépende pas d'une seule bande. Compteur « 2/5 » sur la barre."
  },
  "evenements_cles": [
   {
@@ -1073,10 +1074,10 @@ export const S05: Scenario = {
   },
   {
    "rang": 3,
-   "objectif": "reprendre",
-   "moment": "fin",
-   "delai_mois": 2,
-   "note": "La Lune Noire (objectif final)."
+   "objectif": "soldats2",
+   "moment": "debut",
+   "delai_mois": 5,
+   "note": "La Lune Noire. Date connue 5 mois avant pour la frise qui noircit (Thomas, 2026-12-21 15 h 14). La fin compte les bandes depuis le début de la mission : peu importe qu'elle tombe avant ou après la fin de soldats2."
   }
  ],
  "lune_sang_date_note": "Comme en M3 : aucune lune de sang du calendrier dans cette mission ; seules ces deux dates comptent (1re pleine lune après l'objectif + délai). Raison : départ j528, la lune de sang 514 est passée et il n'en reste qu'une en an 2 (j691, 5,4 mois), trop tôt pour 6 objectifs (fil DÉMO, 0.0.213).",

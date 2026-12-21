@@ -50,6 +50,8 @@ export interface EtatObjectif {
   luneSang: number;
   /** Bandes de morts détruites (mission 3). */
   bandesDetruites?: number;
+  /** C466 : bandes détruites par famille depuis le début de la mission. */
+  detruitesFamille?: Partial<Record<string, number>>;
   /** 1 quand notre frontière touche la tour du nord. */
   tour: number;
   population: number;
@@ -177,6 +179,9 @@ export function chargerObjectifs(sc: Scenario): void {
     : fm?.type === "renover_lieu" ? { but: 1, mesure: (e: EtatObjectif) => (e.renove?.((fm as { lieu?: string }).lieu ?? "") ? 1 : 0) }
     // C463 (s05 rév. 35) : { type: "ennemis_elimines", but, depuis: "debut_objectif" } = crânes abattus depuis l'ouverture de la fin
     : fm?.type === "ennemis_elimines" ? { but: (fm as { but?: number }).but ?? 5, mesure: (e: EtatObjectif) => Math.min((fm as { but?: number }).but ?? 5, e.cranesTuesObjectif ?? 0) }
+    // C466 (s05 rév. 37, Thomas 2026-12-21 15 h 20) : { type: "bandes_detruites", but, famille? } = bandes détruites depuis le début de la mission
+    : fm?.type === "bandes_detruites" ? (() => { const f = fm as { but?: number; famille?: string }; const but = f.but ?? 5;
+        return { but, mesure: (e: EtatObjectif) => Math.min(but, f.famille ? (e.detruitesFamille?.[f.famille] ?? 0) : (e.bandesDetruites ?? 0)) }; })()
     : fm?.type === "lune" ? { but: 1, mesure: (e: EtatObjectif) => ((e.lunesSangPassees ?? 0) >= ((fm as { rang?: number }).rang ?? 1) ? 1 : 0) }
     : undefined;
   OBJECTIFS.push({ id: "final", titre: sc.objectif_final, ...(parScenario ?? FINAL[sc.id] ?? { but: 1, mesure: (e: EtatObjectif) => e.tour }) });

@@ -1376,4 +1376,7 @@ export const EN: Record<string, string> = {
   "La Terreur pousse des habitants à partir. Faites baisser la Peur.": "Terror drives people away. Bring Fear down.",
   "Former des Soldats : recherche Troupes II": "Train Soldiers: research Troops II",
   "Abattre 5 morts pendant la Lune Noire": "Slay 5 of the dead during the Black Moon",
+  "Cette mission a changé depuis votre dernière partie : elle recommence au début.": "This mission has changed since your last game: it starts again from the beginning.",
+  "Abattre 5 bandes de squelettes": "Destroy 5 bands of skeletons",
+  "Lune Noire": "Black Moon",
 };

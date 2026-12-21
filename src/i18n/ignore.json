@@ -747,5 +747,13 @@
  "Thomas, 2026-12-21 15 h 01 : « étends d'au moins une bonne case sur toute la frontière, les cases de la partie 5, pour avoir un plus grand playground ». L'anneau voisin de la zone ouverte couvrait toutes les régions restantes : toute l'île est ouverte en M5.",
  "<tr><td><i style=\"background:{0}\"></i>{1}</td><td class=\"pl\"{2}>{3}{4} / {5}</td></tr>",
  "Thomas, 2026-12-21 15 h 10 : « rajoute un objectif avant la fin d'augmenter le niveau des soldats, au moins au niveau 2. Plutôt que de repousser la horde, on va favoriser les objectifs où on va éliminer X nombre d'ennemis. »",
- "NOUVELLE mesure : compte les ennemis (crânes) tués depuis le début de l'objectif, toutes bandes confondues. La Lune Noire en amène 5 : le chiffre est atteignable avec elle seule. À vérifier par l'essai. Thomas, 2026-12-21 15 h 10 : « rajoute un objectif avant la fin d'augmenter le niveau des soldats, au moins au niveau 2. Plutôt que de repousser la horde, on va favoriser les objectifs où on va éliminer X nombre d'ennemis. »"
+ "NOUVELLE mesure : compte les ennemis (crânes) tués depuis le début de l'objectif, toutes bandes confondues. La Lune Noire en amène 5 : le chiffre est atteignable avec elle seule. À vérifier par l'essai. Thomas, 2026-12-21 15 h 10 : « rajoute un objectif avant la fin d'augmenter le niveau des soldats, au moins au niveau 2. Plutôt que de repousser la horde, on va favoriser les objectifs où on va éliminer X nombre d'ennemis. »",
+ "Thomas, 2026-12-21 15 h 20 : « Abattre 5 escouades de squelettes plutôt. » Compte les bandes de morts entièrement détruites depuis le début de la mission (les 3 bandes de l'incendie, les lunes de sang, la Lune Noire…), pour que la fin ne dépende pas d'une seule bande. Compteur « 2/5 » sur la barre.",
+ "La Lune Noire. Date connue 5 mois avant pour la frise qui noircit (Thomas, 2026-12-21 15 h 14). La fin compte les bandes depuis le début de la mission : peu importe qu'elle tombe avant ou après la fin de soldats2.",
+ "pas de WebGL",
+ "Mesure de la carte dans 8 s…",
+ "<b>Carte, temps par image</b><br>Ancien dessin : {0} ms<br>WebGL : {1}{2}<br><small>{3} · {4}×{5}</small>",
+ " (×{0})",
+ "attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }",
+ "precision mediump float;\nuniform vec3 uM;      // pixel écran = uM.x * carte + uM.yz (transformation du canevas 2D après la caméra)\nuniform float uH;     // hauteur du canevas en pixels\nuniform float t;\nvec2 carte(){ vec2 d = vec2(gl_FragCoord.x, uH - gl_FragCoord.y); return (d - uM.yz) / uM.x; }\nvec4 over(vec4 d, vec4 s){ return s + d * (1. - s.a); }\nbool dedans(vec2 q){ return q.x >= 0. && q.y >= 0. && q.x <= {0}. && q.y <= {1}.; }\n"
 ]

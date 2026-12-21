@@ -146,6 +146,8 @@ export class Bataille {
   corruption: Record<number, number> = {};
   /** Bandes détruites depuis le début de la partie (mission 3, objectif « bande1 »). */
   bandesDetruites = 0;
+  /** C466 (s05 rév. 37) : bandes entièrement détruites, par famille. */
+  detruitesFamille: Partial<Record<Famille, number>> = {};
   /** C463 (s05 rév. 35) : crânes abattus depuis le début de la partie (« Abattre 5 morts »). */
   cranesTues = 0;
   /** Défense restante des cases colonisées assiégées (absente = pleine). */
@@ -160,6 +162,11 @@ export class Bataille {
   }
 
   /** Fait apparaître une bande sur une case. */
+  private compterDetruite(b: Bande): void {
+    this.detruitesFamille = this.detruitesFamille ?? {};
+    this.detruitesFamille[b.famille] = (this.detruitesFamille[b.famille] ?? 0) + 1;
+  }
+
   ajouterBande(famille: Famille, cranes: number, tuile: number, jour: number): Bande {
     const c = Math.min(5, Math.max(1, cranes));
     const pvMax = Math.round(MEMBRES_CRANES[c] * STATS_FAMILLE[famille].pvMembre * multAnnee(jour));
@@ -459,7 +466,7 @@ export class Bataille {
       }
       for (const e of A) if ((e.pv ?? 0) <= 0) morts.push(e.id);
       { const n = this.bandes.length;
-        for (const b of this.bandes) if (b.tuile === c.tuile && b.pv <= 0) this.cranesTues += b.cranes;
+        for (const b of this.bandes) if (b.tuile === c.tuile && b.pv <= 0) { this.cranesTues += b.cranes; this.compterDetruite(b); }
         this.bandes = this.bandes.filter((b) => !(b.tuile === c.tuile && b.pv <= 0));
         this.bandesDetruites += n - this.bandes.length; }
       this.combats.splice(this.combats.indexOf(c), 1);
@@ -538,7 +545,7 @@ export class Bataille {
     const morts = this.bandes.filter((b) => b.pv <= 0);
     this.combatsOuverts += morts.length; // C302 : une bande tuée par la garnison compte aussi
     { const n = this.bandes.length;
-      for (const b of this.bandes) if (b.pv <= 0) this.cranesTues += b.cranes;
+      for (const b of this.bandes) if (b.pv <= 0) { this.cranesTues += b.cranes; this.compterDetruite(b); }
       this.bandes = this.bandes.filter((b) => b.pv > 0);
       this.bandesDetruites += n - this.bandes.length; }
     return morts;
