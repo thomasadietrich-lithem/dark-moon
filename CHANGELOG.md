@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.319 — 2026-12-21
+
+- Avalune : deux ponts en plus, entre les régions 10 et 20 et entre 1 et 25 (fil CARTE, validé par Thomas à 16 h 35), peints aux 4 saisons sur la base et les 5 variations.
+
 ## 0.0.318 — 2026-12-21
 
 - Plus de barque, à l'essai (C471, Thomas 15 h 54) : les escouades, l'exploration et la revendication passent par la terre et les ponts. Un lac se revendique depuis sa rive pour la pêche, mais n'ouvre pas la rive d'en face. L'hiver, les lacs gelés se traversent à pied, pour nous comme pour les bandes (jamais les fleuves). Nouvelle recherche « Barques » à l'âge V (onglet Militaire) qui rend la barque. Aucune case des missions 1 à 5 ne devient inaccessible (essai essai_barques_c471.cjs).
