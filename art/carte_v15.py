@@ -566,9 +566,26 @@ cost += 1.2 * (wgt["montagne"] > 0.5)
 cost += 6.0 * (wgt["landes"] > 0.5)
 cost += 18.0 * (riv > 0.4)  # rivieres deux fois plus larges : meme cout de traversee
 cost[lake | ~land | barrier | ndimage.binary_dilation(pit_mask, iterations=3)] = 1e6
+# ponts au milieu des frontières (Thomas, 2026-12-21 : « récentre les ponts au milieu ») : chaque route ne franchit une
+# rivière qu'à l'un de ces passages, au point milieu de la frontière entre les deux cases
+PASSAGES = [(38, 7), (18, 27), (10, 20), (1, 25)]
+MILIEUX = {}
+_gue = np.zeros((H, W), bool)
+for pa, pb in PASSAGES:
+    fr = ndimage.binary_dilation(region == pa, iterations=3) & ndimage.binary_dilation(region == pb, iterations=3) & (riv > 0.3)
+    if not fr.any():
+        continue
+    pts_ = np.argwhere(fr).astype(float)
+    c0 = pts_.mean(0)
+    axe_ = np.linalg.svd(pts_ - c0, full_matrices=False)[2][0]
+    proj = (pts_ - c0) @ axe_
+    milieu = pts_[int(np.argsort(proj)[len(proj) // 2])]
+    MILIEUX[(pa, pb)] = (int(milieu[0]), int(milieu[1]))
+    _gue |= np.hypot(yy - milieu[0], xx - milieu[1]) < 10
+cost[(riv > 0.3) & ~_gue] = 1e6
 cs = cost[::RS, ::RS].copy()
 # les sorties de carte sont au bord de l'île : la côte elle-même doit rester franchissable
-cs[(coast_d[::RS, ::RS] > 0) & (coast_d[::RS, ::RS] < 6) & (cs >= 1e5) & ~lake[::RS, ::RS]] = 3
+cs[(coast_d[::RS, ::RS] > 0) & (coast_d[::RS, ::RS] < 6) & (cs >= 1e5) & ~lake[::RS, ::RS] & (riv[::RS, ::RS] < 0.3)] = 3
 # v13 (Thomas : « davantage de logique dans le tracé, voire en faire moins ; ils doivent quitter la carte à plusieurs
 # endroits ») : deux grands axes qui traversent l'île d'un bord à l'autre et s'en vont sous les nuages, puis quelques
 # embranchements courts vers les ressources (plateaux, argilières, prés), rattachés au point de route le plus proche.
@@ -625,20 +642,12 @@ for i in targets:
 # ponts ajoutés (Thomas, 2026-12-21 : plus de barques en 0.0.318 ; le fil TROUPES a choisi les deux passages qui
 # raccourcissent le plus les trajets) : une route franchit la rivière entre ces cases, au milieu de leur frontière,
 # jamais au coin de trois cases ni au débouché d'un lac, là où la brume d'une case voisine cacherait le pont
-PONTS_AJOUTES = [(10, 20), (1, 25)]
-_tri = np.zeros((H, W), bool)
-for dy_, dx_ in ((0, 2), (2, 0), (2, 2), (2, -2)):
-    a_ = region[2:-2, 2:-2]
-    b_ = np.roll(np.roll(region, -dy_, 0), -dx_, 1)[2:-2, 2:-2]
-    c_ = np.roll(np.roll(region, dy_, 0), dx_, 1)[2:-2, 2:-2]
-    _tri[2:-2, 2:-2] |= (a_ != b_) & (a_ != c_) & (b_ != c_)
-_loin = np.minimum(np.minimum(ndimage.distance_transform_edt(~_tri), ndimage.distance_transform_edt(~lake_r)), coast_d * 0.6)
+PONTS_AJOUTES = PASSAGES   # chaque passage relie les routes des deux rives
 for pa, pb in PONTS_AJOUTES:
     fr = ndimage.binary_dilation(region == pa, iterations=3) & ndimage.binary_dilation(region == pb, iterations=3) & (riv > 0.3)
     if not fr.any():
         continue
-    cand_ = np.argwhere(fr)
-    by, bx = cand_[int(np.argmax(_loin[fr]))]
+    by, bx = MILIEUX[(pa, pb)]
     cs2 = cs.copy()
     riv_s = riv[::RS, ::RS] > 0.3
     pres = np.hypot(np.arange(cs2.shape[0])[:, None] - by / RS, np.arange(cs2.shape[1])[None, :] - bx / RS) < 16 / RS
