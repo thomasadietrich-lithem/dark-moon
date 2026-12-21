@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.0.339
+
+- C515 : seule « La Lune Noire » (ou une lune marquée noire) est noire ; plus de lune noire en mission 3.
+- C511 : écran de victoire, l'illustration n'est plus écrasée (118 px carrés).
+- C518 : pendant l'objectif final « repousser la horde », aucune bande au hasard ; une seule bande à abattre.
+- C514 : cases fermées jusqu'à un objectif (fermees_jusqu_a), sans jamais couper un chemin nécessaire. M1 : relais (27) jusqu'à « relais » ; M3 : lande 42 et friche 10 jusqu'à « traces ».
+- C512 : en campagne, pas d'expédition ni de dépôt pour une ressource absente de la carte (plus de fer en mission 3).
+- Scénarios : s01 rév. 54, s02 rév. 64, s03 rév. 35, s05 rév. 49.
+
 ## 0.0.338
 
 - Mission 5 rév. 48 (fil ÉVÉNEMENTS) : première mission au metteur en scène (ouvertures, histoire, aides, fond).

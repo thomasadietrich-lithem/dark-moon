@@ -65,6 +65,7 @@ import { TELEMETRY } from "./data/telemetry";
 import { detectPlatform, Telemetry } from "./telemetry/telemetry";
 import { MesurePerf, appareilPerf, batteriePerf } from "./telemetry/perf";
 import { MW, MH } from "./ui/camera";
+import { fermeturesActives, type FermetureJusqua } from "./sim/fermetures";
 import { batirCalendrier, prochaine as prochaineMetteur, graineTexte, etiquette as etiquettePartie, type Saison as SaisonMetteur } from "./sim/metteur";
 
 declare const __STUDIO__: string;
@@ -863,13 +864,13 @@ function choixPour(id: number): Choix[] {
     const ch = BATIMENTS_CITADELLE.filter(libre).map((b) => construire(id, b, jeu.base[b.id] ?? 0)).filter((c): c is Choix => !!c);
     // stockage : un bouton « caisse » qui ouvre un deuxième cercle, un dépôt par ressource débloquée
     const depots = Object.entries(DEPOTS)
-      .filter(([k, b]) => AGE_STOCK[k as Stock] <= jeu.age && libre(b))
+      .filter(([k, b]) => AGE_STOCK[k as Stock] <= jeu.age && libre(b) && surLaCarte(k))
       .map(([, b]) => construire(id, b, jeu.base[b.id] ?? 0))
       .filter((c): c is Choix => !!c);
     if (depots.length) ch.push({ picto: "caisse", nom: tr("Stockage"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: depots });
     // prospection : une loupe qui ouvre un deuxième cercle, une ressource déjà accessible par bouton (Thomas, 2026-12-16)
     const cherche = Object.keys(CASES_DE)
-      .filter((k) => CASES_DE[k].age <= jeu.age)
+      .filter((k) => CASES_DE[k].age <= jeu.age && surLaCarte(k))
       .map((k): Choix => {
         const X = EXPEDITION[k];
         const max = gainExpedition(k, jeu.age);
@@ -1643,7 +1644,9 @@ function draw(): void {
         const liste = (Array.isArray(ld) ? ld : [ld]).slice().sort((a, b) => (a.rang ?? 1) - (b.rang ?? 1));
         const jours: number[] = [];
         // C465 : la Lune Noire = la lune écrite dont la fiche a le thème « lune » (s05 : « La Lune Noire »)
-        const rangNoire = ((SC as { lunes_sang?: { rang?: number; th?: string }[] }).lunes_sang ?? []).find((l) => l.th === "lune")?.rang;
+        // C515 (Thomas, 2026-12-21 21 h 53 : « j'ai des lunes noires dans le S3 ») : la lune écarlate de M3 a aussi le thème
+        // « lune » ; la Lune Noire est la lune écrite marquée « noire: true », ou à défaut celle titrée « La Lune Noire »
+        const rangNoire = ((SC as { lunes_sang?: { rang?: number; t?: string; noire?: boolean }[] }).lunes_sang ?? []).find((l) => l.noire ?? /lune noire/i.test(l.t ?? ""))?.rang;
         let noire: { jour: number; annonce: number } | null = null;
         for (const e of liste) {
           const f = (e.moment === "debut" ? jeu.objDebut : jeu.objFin)[e.objectif];
@@ -2366,8 +2369,45 @@ function banderLuneDeSang(rang: number): void {
 const ATTAQUES_MAX_S01 = 2;
 /** C443 : dès la mission 3 et en partie libre, au plus 2 bandes au hasard en même temps sur la carte. */
 const BANDES_HASARD_MAX = 2;
+/**
+ * C514 : cases fermées pendant la mission (regions_fermees) et cases fermées jusqu'au début d'un objectif
+ * (fermees_jusqu_a), sans jamais couper la route vers une case dont un objectif d'avant a besoin.
+ */
+let cleFermees = "";
+function majFermees(ecrit = jeu.mode === "campagne" || !!jeu.graine): void {
+  const base = ecrit ? (SC as { regions_fermees?: number[] }).regions_fermees ?? [] : [];
+  const jusqua = ecrit ? (SC as { fermees_jusqu_a?: FermetureJusqua[] }).fermees_jusqu_a ?? [] : [];
+  const ordre = SC.objectifs.map((o) => o.id);
+  const r = jusqua.length && map.citadelle >= 0 ? fermeturesActives(base, jusqua, ordre, (id) => jeu.objDebut[id] !== undefined,
+    (i) => {
+      const o = SC.objectifs[i] as { mesure?: unknown; cible_region?: number };
+      const m = (typeof o.mesure === "object" ? o.mesure : null) as { region?: number } | null;
+      return [m?.region, o.cible_region].filter((x): x is number => typeof x === "number");
+    },
+    (id) => map.statuts.get(id) === "possede", { voisins: (id) => map.voisinsAPied(id, false), citadelle: map.citadelle },
+  ) : { fermees: base, refusees: [] };
+  const cle = r.fermees.join(",") + (jusqua.length && map.citadelle < 0 ? "?" : "");
+  if (cle === cleFermees) return;
+  cleFermees = cle;
+  for (const f of r.refusees) console.warn(`C514 : fermeture refusée (elle couperait une route nécessaire) : ${f.regions.join(", ")} jusqu'à ${f.objectif}`);
+  map.setFermees(r.fermees.length ? r.fermees : undefined);
+}
+
+/** C512 (Thomas, 2026-12-21 : « S3 faudrait retirer fer ») : en campagne, une ressource absente de la carte
+ *  de la mission (aucune case qui la porte) n'a ni expédition ni dépôt. En partie libre, tout reste ouvert. */
+function surLaCarte(stock: string): boolean {
+  if (jeu.mode !== "campagne") return true;
+  const cases = CASES_DE[stock]?.cases;
+  if (!cases) return true;
+  return map.fiches.some((f) => !!f.ressource && cases.includes(f.ressource));
+}
+
 function apparition(famille: Famille): void {
   if (!dev.actif("attaques")) return;
+  // C518 (Thomas, 2026-12-21 21 h 56 : « je ne sais pas laquelle est celle à abattre, autant n'en mettre qu'une seule ») :
+  // pendant un objectif « détruire telle attaque », aucune bande au hasard ne sort : la seule bande nouvelle est la cible
+  const fmC = OBJECTIFS[jeu.objectif]?.id === "final" ? (SC.objectif_final_mesure as { type?: string } | undefined) : undefined;
+  if (fmC?.type === "attaque_detruite") return;
   if (jeu.mode === "campagne" && (jeu.mission ?? 1) <= 2) {
     // les attaques écrites dans l'atelier gardent leur place dans le plafond de 2 (fil des événements, révision 10)
     const reservees = (SC.attaques ?? []).filter((a) => (jeu.attaquesEcrites ??= {})[a.id] !== -1).length;
@@ -3290,6 +3330,7 @@ function dateTexte(j: number): string {
  */
 function scenario(): void {
   if (!map.ready || !centreAuDepart || finDePartie || evenement?.ouvert || menu?.ouvert) return;
+  majFermees();
   const jour = horloge.jour;
   const possede = (id: number) => map.statuts.get(id) === "possede";
   majAlerte();
@@ -4589,7 +4630,8 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   jeu.debutPartie = horloge.jour;
   dernierJour = horloge.jour;
   map.reinitialiser(ecrit ? SC.regions_visibles : undefined);
-  map.setFermees(ecrit ? (SC as { regions_fermees?: number[] }).regions_fermees : undefined);
+  cleFermees = "";
+  majFermees(ecrit);
   poserCitadelle();
   poserCasesDepart();
   radial?.fermer();

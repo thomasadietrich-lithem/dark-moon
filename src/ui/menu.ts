@@ -280,7 +280,7 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .cause{text-align:center;font-size:13.5px;opacity:.85}
 .m5 .recit{display:flex;gap:12px;align-items:center}
 .m5 .recit .cause{text-align:left;flex:1}
-.m5 .recit .grav{flex:0 0 118px;height:88px;border-radius:6px;background:#e8dcc1;box-shadow:inset 0 0 12px rgba(90,60,30,.35);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.m5 .recit div.grav{flex:0 0 118px;height:88px;border-radius:6px;background:#e8dcc1;box-shadow:inset 0 0 12px rgba(90,60,30,.35);overflow:hidden;display:flex;align-items:center;justify-content:center}
 .m5 .recit .grav img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
 .m5 .succes{display:flex;gap:10px;align-items:center;justify-content:center;border:1px dashed rgba(225,210,175,.28);border-radius:8px;padding:5px 8px;font-size:11px}
 .m5 .succes .lab{letter-spacing:.12em;text-transform:uppercase;opacity:.65}
@@ -309,7 +309,9 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .fin.parch .etoiles span.on{color:#c8962c;text-shadow:0 1px 0 #6a4a18}
 .m5 .fin.parch .etoiles.arg span.on{color:#8f8a80;text-shadow:0 1px 0 #4a463e}
 .m5 .fin.parch .cause{opacity:1;font-size:15px;line-height:1.3}
-.m5 .fin.parch .recit .grav{flex:0 0 150px;height:96px;background:none;box-shadow:none;border-radius:0}
+.m5 .fin.parch .recit div.grav{flex:0 0 150px;height:96px;background:none;box-shadow:none;border-radius:0}
+/* C511 (Thomas, 2026-12-21 21 h 53 : « illustration écrasée ») : la gravure garde sa forme carrée dans le cadre */
+.m5 .fin.parch .recit .grav canvas.grav{flex:none;width:118px;height:118px}
 .m5 .fin.parch .recit .grav img{-webkit-mask-image:radial-gradient(ellipse at center,#000 55%,transparent 78%);mask-image:radial-gradient(ellipse at center,#000 55%,transparent 78%)}
 .m5 .fin.parch .kpi{background:rgba(255,248,230,.35);border-color:rgba(90,60,30,.35)}
 .m5 .fin.parch .kpi .v{color:#3a2a1a}

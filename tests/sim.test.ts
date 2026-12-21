@@ -948,3 +948,27 @@ test("C507 : metteur en scène : calendrier fixé par la graine, écarts, priori
   const e2 = { jour: 0, saison: "ete" as const, faits: new Set<string>(), jourFait: {}, options: {}, objectif: "a", objectifFinal: false, peur: 90, aides: [], classee: true, difficulte: "normale" as const };
   for (let j = 0; j <= 400; j++) { e2.jour = j; const p = prochaine(cal, m, e2 as never); if (p) { assert.notEqual(p.reserve, "aide"); e2.faits.add(p.id); (e2 as { derniere?: number }).derniere = j; } }
 });
+
+test("C514 : cases fermées jusqu'à un objectif, jamais au prix d'une route nécessaire", async () => {
+  const { fermeturesActives } = await import("../src/sim/fermetures");
+  // ligne 0-1-2-3-4, citadelle 0 ; l'objectif « a » a besoin de la case 4
+  const voisins = (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x <= 4);
+  const carte = { voisins, citadelle: 0 };
+  const ordre = ["a", "b", "c"];
+  const req = (i: number) => (i === 0 ? [4] : []);
+  // fermer 2 jusqu'à « b » couperait la route vers 4 dont « a » a besoin : refusé
+  let r = fermeturesActives([], [{ regions: [2], objectif: "b" }], ordre, () => false, req, () => false, carte);
+  assert.deepEqual(r.fermees, []);
+  assert.equal(r.refusees.length, 1);
+  // fermer 4 jusqu'à « a » : la case 4 est la cible de « a » lui-même, pas d'un objectif d'avant : accepté
+  r = fermeturesActives([], [{ regions: [4], objectif: "a" }], ordre, () => false, req, () => false, carte);
+  assert.deepEqual(r.fermees, [4]);
+  // une fois l'objectif commencé, la case s'ouvre ; une case déjà au joueur n'est jamais refermée
+  r = fermeturesActives([], [{ regions: [4], objectif: "a" }], ordre, (id) => id === "a", req, () => false, carte);
+  assert.deepEqual(r.fermees, []);
+  r = fermeturesActives([], [{ regions: [3], objectif: "c" }], ordre, () => false, () => [], (id) => id === 3, carte);
+  assert.deepEqual(r.fermees, []);
+  // les fermetures de toute la mission (regions_fermees) restent
+  r = fermeturesActives([1], [], ordre, () => false, req, () => false, carte);
+  assert.deepEqual(r.fermees, [1]);
+});

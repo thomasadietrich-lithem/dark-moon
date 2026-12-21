@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 34,
+ "revision": 35,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -852,5 +852,15 @@ export const S03: Scenario = {
   ],
   "note": "Thomas, 2026-12-21 18 h 32 : « OUI » aux événements de fond en missions 3 et 4 (même règle qu'en M5 : 3 événements, tirés après 60 jours sans fenêtre)."
  },
+ "fermees_jusqu_a": [
+  {
+   "regions": [
+    42,
+    10
+   ],
+   "objectif": "traces",
+   "note": "Thomas, 2026-12-21 21 h 53 : « S3 lande inaccessible avant l'objectif ». La lande 42 et la friche 10 (cairn) s'ouvrent au début de « Fouiller la friche au-delà de la lande »."
+  }
+ ],
  "carte_variation": "avalune_3"
 } as unknown as Scenario;

@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 48,
+ "revision": 49,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -1253,7 +1253,8 @@ export const S05: Scenario = {
    "objectif": "reprendre",
    "moment": "debut",
    "delai_mois": 5,
-   "note": "La Lune Noire. Date connue 5 mois avant pour la frise qui noircit (Thomas, 2026-12-21 15 h 14). La fin compte les bandes depuis le début de la mission : peu importe qu'elle tombe avant ou après la fin de soldats2."
+   "note": "La Lune Noire. Date connue 5 mois avant pour la frise qui noircit (Thomas, 2026-12-21 15 h 14). La fin compte les bandes depuis le début de la mission : peu importe qu'elle tombe avant ou après la fin de soldats2.",
+   "noire": true
   }
  ],
  "lune_sang_date_note": "Comme en M3 : aucune lune de sang du calendrier dans cette mission ; seules ces deux dates comptent (1re pleine lune après l'objectif + délai). Raison : départ j528, la lune de sang 514 est passée et il n'en reste qu'une en an 2 (j691, 5,4 mois), trop tôt pour 6 objectifs (fil DÉMO, 0.0.213).",

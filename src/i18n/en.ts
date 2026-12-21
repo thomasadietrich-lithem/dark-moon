@@ -1493,4 +1493,5 @@ export const EN: Record<string, string> = {
   "Partie du jour": "Game of the day",
   "âge": "age",
   "Difficulté :": "Difficulty:",
+  "Le duc vous confie une vallée du sud, le seul lieu qu'Aymeric n'avait pas rayé de sa liste. L'hiver approche, le grenier est presque vide, et Gautier a déjà fait creuser trois tombes.": "The duke entrusts you with a southern valley, the only place Aymeric had not crossed off his list. Winter is coming, the granary is nearly empty, and Gautier has already had three graves dug.",
 };

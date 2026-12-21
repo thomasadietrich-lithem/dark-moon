@@ -543,13 +543,22 @@ export function illustrationGoutte(src: string): HTMLCanvasElement {
   cv.className = "grav";
   const im = new Image();
   im.onload = () => {
+    // C511 (Thomas, 2026-12-21 21 h 53 : « écran de victoire, j'ai une illustration écrasée ») : une gravure qui n'est pas
+    // carrée est recadrée au centre en carré, au lieu d'être aplatie dans le carré
+    let carre: CanvasImageSource = im;
+    if (im.naturalWidth && im.naturalHeight && im.naturalWidth !== im.naturalHeight) {
+      const c = Math.min(im.naturalWidth, im.naturalHeight), q = document.createElement("canvas");
+      q.width = q.height = c;
+      q.getContext("2d")!.drawImage(im, (im.naturalWidth - c) / 2, (im.naturalHeight - c) / 2, c, c, 0, 0, c, c);
+      carre = q;
+    }
     const calme = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     let econome = false;
     try { econome = localStorage.getItem("dm_econome") === "true"; } catch { /* rien */ }
-    if (calme || econome || goutteEnCours || gouttesJouees.has(src)) { cv.getContext("2d")!.drawImage(im, 0, 0, 210, 210); return; }
+    if (calme || econome || goutteEnCours || gouttesJouees.has(src)) { cv.getContext("2d")!.drawImage(carre, 0, 0, 210, 210); return; }
     gouttesJouees.add(src);
     goutteEnCours = true;
-    const draw = goutte(cv, im, { bord: 0.08, fondu: 9, liquide: 1, auto: false }) as (t: number) => boolean;
+    const draw = goutte(cv, carre, { bord: 0.08, fondu: 9, liquide: 1, auto: false }) as (t: number) => boolean;
     const t0 = performance.now();
     let der = -1e9;
     const f = (n: number): void => {

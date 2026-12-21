@@ -75,7 +75,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 53,
+ "revision": 54,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -481,8 +481,7 @@ export const S01: Scenario = {
    "direction"
   ],
   "relais": [
-   "direction",
-   "eclaireur"
+   "direction"
   ]
  },
  "carte": [
@@ -605,5 +604,14 @@ export const S01: Scenario = {
   "nom": "le relais de chasse d'Aymeric",
   "region": 27,
   "picto": "ruine"
- }
+ },
+ "fermees_jusqu_a": [
+  {
+   "regions": [
+    27
+   ],
+   "objectif": "relais",
+   "note": "Thomas, 2026-12-21 21 h 53 : « le relais devrait être inaccessible avant l'objectif 6 »."
+  }
+ ]
 };
