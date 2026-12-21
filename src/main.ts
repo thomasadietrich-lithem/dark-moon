@@ -60,6 +60,7 @@ import { IMPOT_EXCEPTIONNEL, FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITA
 import { tr, getLang } from "./i18n/i18n";
 import { TELEMETRY } from "./data/telemetry";
 import { detectPlatform, Telemetry } from "./telemetry/telemetry";
+import { MesurePerf, appareilPerf, batteriePerf } from "./telemetry/perf";
 import { MW, MH } from "./ui/camera";
 
 declare const __STUDIO__: string;
@@ -70,12 +71,26 @@ declare const __VERSION__: string;
 // statistiques de jeu (Thomas, 2026-12-20) : rien ne part sans l'accord du joueur ni sans adresse réglée
 const stats = new Telemetry({ version: __VERSION__, platform: detectPlatform(), build: __ATELIER__ ? "demo" : "public", lang: getLang() });
 stats.start();
-stats.track("session", { lang: getLang(), ecran: Math.round(Math.max(innerWidth, innerHeight)) });
+stats.track("session", { lang: getLang(), ecran: Math.round(Math.max(innerWidth, innerHeight)), ...appareilPerf() });
+/** Fluidité de la carte (Thomas, 2026-12-21) : résumée dans chaque relevé et en fin de partie. */
+const mesurePerf = new MesurePerf();
+/** Banc GPU du premier passage sur la carte (ms par passe plein écran), 0 tant qu'il n'a pas tourné. */
+let bancMs = 0;
+/** Dernier état de la batterie connu (relu à chaque relevé, pour le suivant). */
+let batterie: Record<string, number | boolean> = {};
+/** L'image en cours compte-t-elle pour la fluidité ? (carte visible, sans menu, jeu non en pause, onglet visible) */
+let imageMesuree = false;
 /** Partie en cours : numéro du dernier relevé de saison. */
 let statsReleve = -1;
 /** Résumé chiffré de la partie, joint aux événements de fin et aux relevés. */
 function etatStats(): Record<string, unknown> {
-  return { mode: jeu.mode, mission: jeu.mission, jour: Math.round(horloge.jour - jeu.debutPartie), age: jeu.age, peur: Math.round(jeu.peur), pop: Math.round(jeu.stocks.population), or: Math.round(jeu.stocks.or), cases: jeu.casesPossedees ?? 0, a: Math.round(jeu.influence.aristocrates), m: Math.round(jeu.influence.miliciens), c: Math.round(jeu.influence.clerge), morts: jeu.mortsMission ?? 0, minutes: stats.minutes() };
+  return { mode: jeu.mode, mission: jeu.mission, jour: Math.round(horloge.jour - jeu.debutPartie), age: jeu.age, peur: Math.round(jeu.peur), pop: Math.round(jeu.stocks.population), or: Math.round(jeu.stocks.or), cases: jeu.casesPossedees ?? 0, a: Math.round(jeu.influence.aristocrates), m: Math.round(jeu.influence.miliciens), c: Math.round(jeu.influence.clerge), morts: jeu.mortsMission ?? 0, minutes: stats.minutes(), ...perfStats() };
+}
+/** Fluidité depuis le dernier relevé, avec le réglage de qualité en cours (rien si trop peu d'images). */
+function perfStats(): Record<string, unknown> {
+  const r = mesurePerf.resume();
+  void batteriePerf().then((b) => (batterie = b));
+  return r ? { ...r, qual: qualite, eco: econome, banc: bancMs, px: canvas.width * canvas.height, ...batterie } : {};
 }
 
 const canvas = document.getElementById("screen") as HTMLCanvasElement;
@@ -1234,6 +1249,7 @@ function bancGpu(): void {
     for (let i = 0; i < 20; i++) g.drawImage(src, 0, 0, c.width, c.height);
     g.getImageData(0, 0, 1, 1);
     const passe = (performance.now() - t0) / 20;
+    bancMs = Math.round(passe * 100) / 100;
     if (passe > 1.2) {
       qualite = Math.ceil(Math.log(1 / max) / Math.log(0.8));
       perfBaisse = true;
@@ -1284,6 +1300,8 @@ function draw(): void {
   }
   const dt = t - lastT;
   lastT = t;
+  imageMesuree = phase === "carte" && !menu?.affiche && !horloge.enPause && document.visibilityState === "visible";
+  if (imageMesuree) mesurePerf.image(dt);
   suivrePerf(dt);
   journal.visible(phase === "carte" && !menu?.affiche && !(atelier && atelier.mode !== "jeu"));
   // C177 (Thomas, 2026-12-18 22 h 33) : menu ouvert = aucune fenêtre de la partie par-dessus ou à côté
@@ -1875,6 +1893,7 @@ function draw(): void {
     dessinerAlerte(ctx, t);
     dessinerDeuil(ctx, t);
   }
+  if (imageMesuree) mesurePerf.dessin(performance.now() - t * 1000);
   requestAnimationFrame(draw);
 }
 

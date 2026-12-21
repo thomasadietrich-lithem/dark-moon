@@ -273,6 +273,26 @@ function render() {
   const OU = { menu: "depuis le menu", partie: "pendant une partie" };
   const cBugs = `<div class="msgs">${bugs.map((b) => `<div class="msg bug"><div class="meta"><span>${esc(b.day)}</span><span>${esc(joueur(b.device))}</span><span>v${esc(b.version)} · ${esc(nom(b.platform))}</span><span>${esc(OU[b.ou] ?? b.ou)}</span>${b.ou !== "menu" ? `<span>${esc(scenario(b))}${b.jour ? ", jour " + b.jour : ""}</span>` : ""}${b.essai ? "<span>essai (atelier)</span>" : ""}</div><div class="txt">${esc(b.texte)}</div></div>`).join("") || '<div class="vide">Aucun bug signalé sur cette sélection.</div>'}</div>`;
 
+  // Fluidité : une ligne par joueur (appareil), moyennes pondérées par les images de ses parties
+  // qual = nombre de crans de résolution baissés par le jeu (chaque cran = 80 % de la précédente)
+  const qualTxt = (q) => (q ? `réduite à ${Math.round(100 * 0.8 ** q)} %` : "pleine");
+  const parApp = new Map();
+  for (const r of runs.filter((r) => r.perf && r.perf.images)) {
+    const p = r.perf, a = parApp.get(r.device) ?? { n: 0, images: 0, ips: 0, lent: 0, lent50: 0, dessin: 0, ms95: 0, dessin95: 0, sacc: 0, pire: 0, last: "", qual: 0, eco: false, px: 0, batt: undefined, secteur: undefined };
+    const tot = a.images + p.images, moy = (x, y) => (x * a.images + (y ?? 0) * p.images) / tot;
+    a.ips = moy(a.ips, p.ips); a.lent = moy(a.lent, p.lent); a.lent50 = moy(a.lent50, p.lent50); a.dessin = moy(a.dessin, p.dessin); a.images = tot; a.n++;
+    a.ms95 = Math.max(a.ms95, p.ms95 ?? 0); a.dessin95 = Math.max(a.dessin95, p.dessin95 ?? 0); a.pire = Math.max(a.pire, p.pire ?? 0); a.sacc += p.sacc ?? 0;
+    if ((r.last || r.day) >= a.last) { a.last = r.last || r.day; a.qual = p.qual ?? 0; a.eco = !!p.eco; if (p.px) a.px = p.px; if (p.batt !== undefined) { a.batt = p.batt; a.secteur = p.secteur; } }
+    parApp.set(r.device, a);
+  }
+  const machine = new Map();
+  for (const x of sessions) machine.set(x.device, x);
+  const apps = [...parApp].sort((a, b) => a[1].ips - b[1].ips);
+  const couleurIps = (v) => (v >= 50 ? "var(--s3)" : v >= 30 ? "var(--gold)" : "var(--s2)");
+  const pPerf = barres(apps.map(([c, a]) => ({ label: TAGS[c] ?? c ?? "Inconnu", value: Math.round(a.ips), color: couleurIps(a.ips), text: `${Math.round(a.ips)} i/s  (${Math.round(a.lent * 10) / 10} % lentes)`, tip: `${joueur(c)} : ${Math.round(a.ips)} images par seconde en médiane, ${Math.round(a.lent * 10) / 10} % d'images lentes, ${a.sacc} saccades sur ${a.n} parties` })), { max: 60 });
+  const appareil = (m) => m ? [m.coeurs ? m.coeurs + " cœurs" : "", m.memoire ? m.memoire + " Go" : "", m.dpr ? "×" + m.dpr : "", m.ecran ? m.ecran + " px" : ""].filter(Boolean).join(", ") : "";
+  const cPerf = `<div class="legende"><span><i style="background:var(--s3)"></i>50 i/s et plus</span><span><i style="background:var(--gold)"></i>30 à 49</span><span><i style="background:var(--s2)"></i>moins de 30</span></div>` + tableau(["Joueur", "Parties", "Images/s", "Images > 33 ms", "Images > 50 ms", "Saccades (> 100 ms)", "Pire image", "Dessin du jeu (médiane / pire 5 %)", "Résolution", "Appareil", "Écran (pixels dessinés)", "Batterie"], apps.map(([c, a]) => [joueur(c), a.n, Math.round(a.ips), Math.round(a.lent * 10) / 10 + " %", Math.round(a.lent50 * 10) / 10 + " %", a.sacc, a.pire + " ms", `${Math.round(a.dessin * 10) / 10} / ${a.dessin95} ms`, qualTxt(a.qual) + (a.eco ? ", économe" : ""), appareil(machine.get(c)), a.px ? (a.px / 1e6).toFixed(1) + " M" : "", a.batt === undefined ? "" : a.batt + " %" + (a.secteur ? " (branché)" : "")])).replace("<details>", "<details open>");
+
   PLOTS = [];
   $("grille").innerHTML = n === 0 && sessions.length === 0 && bugs.length === 0 ? `<div class="carte large vide">Aucune partie sur cette sélection.</div>` : [
     carte("Activité par jour", "Joueurs qui ont ouvert le jeu ou joué ce jour-là.", pDays, cDays, true),
@@ -283,6 +303,7 @@ function render() {
     carte("Choix des événements", "Les 20 événements les plus vus, et la part de chaque choix (survoler une couleur pour lire le choix).", pChoix, cChoix, true),
     carte("Avis des joueurs", "Note donnée en fin de scénario (1 à 5 étoiles) et commentaires. Campagne par mission ; partie libre par graine.", pAvis, cAvis, true),
     carte("Bugs signalés", "Messages envoyés par « Signaler un bug », les plus récents d'abord. La partie en cours (scénario, graine, jour) est jointe.", () => "", cBugs, true),
+    carte("Fluidité", "Images par seconde sur la carte (médiane), par joueur, les plus lents d'abord. « Dessin du jeu » = temps de calcul d'une image : s'il est bas alors que les images sont lentes, c'est l'appareil qui peine (écran, batterie).", pPerf, cPerf, true),
     carte("Joueurs", "Temps de jeu par joueur. Les prénoms sont les étiquettes posées sur les codes joueur.", pPlayers, cPlayers, true),
   ].join("");
   for (const el of document.querySelectorAll(".plot")) el.innerHTML = PLOTS[+el.dataset.i](Math.max(240, el.clientWidth));

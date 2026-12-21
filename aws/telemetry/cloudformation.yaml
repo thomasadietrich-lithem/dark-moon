@@ -151,7 +151,7 @@ Resources:
           function clean(obj) {
             const out = {};
             for (const [k, v] of Object.entries(obj && typeof obj === "object" ? obj : {})) {
-              if (!/^[A-Za-z_]{1,24}$/.test(k)) continue;
+              if (!/^[A-Za-z_][A-Za-z0-9_]{0,23}$/.test(k)) continue; // chiffres admis apres la 1re lettre (ms95, lent50)
               if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
               else if (typeof v === "boolean") out[k] = v;
               else if (typeof v === "string") out[k] = v.slice(0, k === "texte" ? 1000 : 80); // texte : bug ou avis ecrit par le joueur
@@ -523,7 +523,7 @@ Resources:
               if (e.e === "bug") { bugs.push({ day: day(t), t, ...partie(e), jour: num(e.jour) ?? 0, ou: String(e.ou || ""), essai: e.test === true, texte: String(e.texte || "").slice(0, 1000) }); continue; }
               if (e.test === true) continue;
               if (e.e === "avis") { const a = avis.get(e.run); if (!a || t >= a.t) avis.set(e.run, { day: day(t), t, run: e.run, ...partie(e), note: Math.max(0, Math.min(5, num(e.note) ?? 0)), issue: e.issue === "victoire" ? "victoire" : "défaite", texte: String(e.texte || "").slice(0, 1000) }); continue; }
-              if (e.e === "session") { sessions.push({ day: day(t), device: dev(e), version: String(e.version || ""), platform: String(e.platform || "") }); continue; }
+              if (e.e === "session") { const x = { day: day(t), device: dev(e), version: String(e.version || ""), platform: String(e.platform || "") }; for (const k of ["dpr", "coeurs", "memoire", "ecran"]) if (num(e[k])) x[k] = e[k]; sessions.push(x); continue; }
               if (e.e === "accord") continue;
               let r = runs.get(e.run);
               if (!r) runs.set(e.run, (r = { first: t, last: t, version: "", platform: "", device: "", mode: "", mission: 0, graine: 0, issue: "", cause: "", etoiles: 0, jour: 0, age: 1, peur: 0, peurMax: 0, pop: 0, minutes: 0, objectifs: 0, evenements: 0, fin: 0 }));
@@ -539,6 +539,15 @@ Resources:
               if (num(e.minutes) !== undefined) r.minutes = Math.max(r.minutes, e.minutes);
               if (num(e.peur) !== undefined) { r.peurMax = Math.max(r.peurMax, e.peur); if (t >= r.last) r.peur = e.peur; }
               if (num(e.pop) !== undefined && t >= r.last) r.pop = e.pop;
+              // fluidite (relevés et fin de partie) : moyennes pondérées par le nombre d'images
+              if (num(e.images) && num(e.ips)) {
+                const p = r.perf ?? (r.perf = { images: 0, ips: 0, lent: 0, lent50: 0, dessin: 0, ms95: 0, dessin95: 0, sacc: 0, pire: 0, qual: 0, eco: false, banc: 0 });
+                const n = e.images, tot = p.images + n, moy = (a, b) => (a * p.images + (num(b) ?? 0) * n) / tot;
+                p.ips = moy(p.ips, e.ips); p.lent = moy(p.lent, e.lent); p.lent50 = moy(p.lent50, e.lent50); p.dessin = moy(p.dessin, e.dessin); p.images = tot;
+                p.ms95 = Math.max(p.ms95, num(e.ms95) ?? 0); p.dessin95 = Math.max(p.dessin95, num(e.dessin95) ?? 0); p.pire = Math.max(p.pire, num(e.pire) ?? 0); p.sacc += num(e.sacc) ?? 0;
+                if (num(e.qual) !== undefined) p.qual = e.qual; if (typeof e.eco === "boolean") p.eco = e.eco; if (num(e.banc)) p.banc = e.banc;
+                if (num(e.px)) p.px = e.px; if (num(e.batt) !== undefined) p.batt = e.batt; if (typeof e.secteur === "boolean") p.secteur = e.secteur;
+              }
               r.last = Math.max(r.last, t);
               if (e.e === "partie_fin" && t >= r.fin) { r.fin = t; r.issue = e.issue === "victoire" ? "victoire" : "défaite"; r.cause = r.issue === "défaite" ? String(e.cause || "") : ""; r.etoiles = num(e.etoiles) ?? 0; }
               else if (e.e === "evenement") { r.evenements++; choix.push({ run: e.run, id: String(e.id || ""), choix: num(e.choix) ?? -1, mission: num(e.mission) ?? 0, mode: String(e.mode || "") }); }
@@ -548,7 +557,7 @@ Resources:
             for (const [id, r] of runs) {
               if (!r.mode && !r.fin) continue; // morceau de partie sans debut ni fin (essai, ancienne version)
               const end = r.issue || (now - r.last > 86400000 ? "abandon" : "en cours");
-              rows.set(id, { day: day(r.first), last: day(r.last), version: r.version, platform: r.platform, device: r.device, mode: r.mode || "campagne", mission: r.mission, graine: r.graine, end, cause: r.cause, etoiles: r.etoiles, jour: r.jour, age: r.age, peur: r.peur, peurMax: r.peurMax, pop: r.pop, minutes: r.minutes, objectifs: r.objectifs, evenements: r.evenements });
+              rows.set(id, { day: day(r.first), last: day(r.last), version: r.version, platform: r.platform, device: r.device, mode: r.mode || "campagne", mission: r.mission, graine: r.graine, end, cause: r.cause, etoiles: r.etoiles, jour: r.jour, age: r.age, peur: r.peur, peurMax: r.peurMax, pop: r.pop, minutes: r.minutes, objectifs: r.objectifs, evenements: r.evenements, ...(r.perf ? { perf: { ...r.perf, ips: Math.round(r.perf.ips), lent: Math.round(r.perf.lent * 10) / 10, lent50: Math.round(r.perf.lent50 * 10) / 10, dessin: Math.round(r.perf.dessin * 10) / 10 } } : {}) });
             }
             const lie = (list) => list.filter((x) => rows.has(x.run)).map((x) => { const r = rows.get(x.run); const { run, ...rest } = x; return { day: r.day, version: r.version, platform: r.platform, device: r.device, mode: x.mode || r.mode, mission: x.mission || r.mission, ...rest }; });
             const sansT = ({ t, run, ...x }) => x;

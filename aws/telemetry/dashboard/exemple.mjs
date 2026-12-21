@@ -30,12 +30,15 @@ const events = [], debut = Date.UTC(2026, 11, 1, 18), H = 3600000;
 const amis = 9;
 for (let a = 0; a < amis; a++) {
   const device = "ami-" + a, platform = a < 6 ? "web" : "android", assidu = 0.3 + rnd() * 0.7;
+  const vif = [1, 0.95, 0.5, 0.9, 0.8, 1, 0.35, 0.7, 0.6][a]; // fausse puissance de l'appareil
+  const machine = { dpr: platform === "web" ? 1 : 2.75, coeurs: vif > 0.8 ? 8 : 4, memoire: vif > 0.8 ? 8 : 4, ecran: platform === "web" ? 1920 : 2400 };
+  const perf = () => { const ips = Math.min(60, Math.round(60 * vif - rnd() * 6)), lent = Math.max(0, Math.round((1 - vif) * 40 + rnd() * 3) / 1), images = 4000 + Math.floor(rnd() * 8000); return { images, ips, lent, lent50: Math.round(lent * 0.35 * 10) / 10, dessin: Math.round((4 + (1 - vif) * 18) * 10) / 10, dessin95: Math.round(9 + (1 - vif) * 40), ms95: Math.round(1000 / ips * 1.6), sacc: Math.floor(rnd() * 6 * (1.2 - vif)), pire: Math.round(60 + rnd() * 300 * (1.2 - vif)), qual: vif < 0.5 ? 2 : vif < 0.75 ? 1 : 0, eco: vif < 0.4, px: platform === "web" ? 2073600 : 2400 * 1080, ...(platform === "android" ? { batt: Math.round(20 + rnd() * 75), secteur: rnd() < 0.3 } : {}) }; };
   let missionCourante = 1, run = 0;
   for (let d = Math.floor(rnd() * 5); d < 20; d++) {
     if (rnd() > assidu) continue;
     const t0 = debut + d * 24 * H + rnd() * 5 * H, version = d < 10 ? "0.0.260" : "0.0.271";
     const base = { device, platform, version };
-    events.push({ ...base, e: "session", run: "s" + a + d, t: t0 });
+    events.push({ ...base, e: "session", run: "s" + a + d, t: t0, ...machine });
     const parties = 1 + Math.floor(rnd() * 2);
     for (let p = 0; p < parties; p++) {
       const id = `r${a}-${run++}`, libre = missionCourante > 3 && rnd() < 0.25, mission = libre ? 1 : missionCourante, mode = libre ? "libre" : "campagne";
@@ -53,7 +56,7 @@ for (let a = 0; a < amis; a++) {
         rang++;
         events.push({ ...base, e: "objectif", run: id, t, mode, mission, id: o, rang, jour: Math.round(jour) });
       }
-      const etat = { mode, mission, jour: Math.round(jour), age: 1 + Math.min(3, Math.floor(rang / 3)), peur: Math.round(20 + rnd() * 50), pop: Math.round(10 + rnd() * 40), minutes: Math.round(minutes * 10) / 10 };
+      const etat = { mode, mission, jour: Math.round(jour), age: 1 + Math.min(3, Math.floor(rang / 3)), peur: Math.round(20 + rnd() * 50), pop: Math.round(10 + rnd() * 40), minutes: Math.round(minutes * 10) / 10, ...perf() };
       if (rnd() < 0.1) { events.push({ ...base, e: "releve", run: id, t, ...etat }); continue; } // abandonnée
       if (rnd() < 0.45) { const ok = !fini && rang === os.length; events.push({ ...base, e: "avis", run: id, t: t + 60000, mode, mission, graine, issue: ok ? "victoire" : "defaite", note: Math.max(1, Math.min(5, Math.round((ok ? 4 : 2.6) + (rnd() - 0.5) * 2.4))), texte: rnd() < 0.4 ? pick(COMS) : "" }); }
       if (rnd() < 0.05) events.push({ ...base, e: "bug", run: id, t: t + 30000, mode, mission, graine, jour: etat.jour, ou: "partie", texte: pick(BUGS) });
