@@ -110,7 +110,7 @@ const RANGEES: Record<number, number[]> = { 1: [2, 2], 2: [3, 3], 3: [3, 3, 3], 
 /** Direction de la tête du loup dans son image (vers le haut à droite). */
 const ANGLE_LOUP = Math.atan2(-1.2, 1);
 
-export function dessinerBande(g: Ctx, famille: string, cranes: number, x: number, y: number, t: number, graine: number, marche: boolean, dir?: [number, number], etat?: { dort?: boolean; eveil?: number; actif?: boolean }): void {
+export function dessinerBande(g: Ctx, famille: string, cranes: number, x: number, y: number, t: number, graine: number, marche: boolean, dir?: [number, number], etat?: { dort?: boolean; eveil?: number; actif?: boolean; px?: number }): void {
   const dort = !!etat?.dort && !marche;
   if (dort) {
     // brume bleue au sol
@@ -193,8 +193,10 @@ export function dessinerBande(g: Ctx, famille: string, cranes: number, x: number
     for (let i = 0; i < 3; i++) {
       const ph = (t * 0.35 + i / 3) % 1;
       g.globalAlpha = Math.sin(ph * Math.PI);
-      g.font = `bold ${Math.round(7 + i * 2 + ph * 3)}px Georgia, serif`;
-      g.fillText("z", x + 16 + ph * 14 + i * 3, y - 14 - ph * 26 - i * 4);
+      // C482 (Thomas, 2026-12-21 18 h 32 : « on devrait voir les ZZZ à distance ») : les « z » grossissent en dézoomant
+      const e = Math.max(1, (etat?.px ?? 1) * 1.6);
+      g.font = `bold ${Math.round((7 + i * 2 + ph * 3) * e)}px Georgia, serif`;
+      g.fillText("z", x + (16 + ph * 14 + i * 3) * e, y - (14 + ph * 26 + i * 4) * e);
     }
     g.restore();
   } else if (etat?.actif || etat?.eveil !== undefined) {

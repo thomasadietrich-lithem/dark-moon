@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.0.327 — 2026-12-21
+
+- Tour de guet : 15 or + 2 pierres (C481).
+- Les « z z z » d'une bande endormie grossissent quand on dézoome (C482).
+- Un combat réveille toujours les bandes des cases voisines, qui le soutiennent ; si l'une dormait dans la brume, message « Attaque surprise » (C483, essai dans sim.test.ts).
+- Pistes : celle d'une pêcherie part de la rive et ne passe jamais sur un lac gelé (C484).
+- Missions 3 (rév. 33) et 4 (rév. 35) : événements de fond, comme en mission 5.
+
 ## 0.0.326 — 2026-12-21
 
 - La Peur baisse quand on gagne un combat : −1 par crâne de la bande vaincue (C476, PEUR_VICTOIRE_CRANE dans seuils.ts).

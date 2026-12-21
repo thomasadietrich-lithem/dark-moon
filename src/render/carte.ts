@@ -482,8 +482,9 @@ export class AnimatedMap {
       if (!p) {
         if (this.budgetChemin <= 0) continue;
         this.budgetChemin--;
-        const f = this.fiches[id];
-        const pts = this.cheminBrut(f.x, f.y, c.x, c.y, id, this.citadelle, true, false, true).pts;
+        // C484 (Thomas, 2026-12-21 18 h 32 : route d'une pêcherie à travers l'eau) : la piste part de la rive
+        const [fx, fy] = this.terreProche(this.fiches[id].x, this.fiches[id].y, id);
+        const pts = this.cheminBrut(fx, fy, c.x, c.y, id, this.citadelle, true, false, true).pts;
         // pas de chemin à pied (case non reliée) : pas de piste, jamais une ligne droite à travers l'eau
         if (pts.length <= 2) { this.pistes.set(k, []); continue; }
         const R = this.grilleRoutes();
@@ -722,7 +723,8 @@ export class AnimatedMap {
     for (let m = 0; m < ok.length; m++) {
       const r = G.rid[m];
       // C471 : la barque n'existe qu'avec la recherche ; l'hiver, un lac gelé se traverse à pied (pas un fleuve)
-      const lac = (bateau || this.gele) && r > 0 && this.caseDEau(r - 1);
+      // C484 : jamais de piste peinte sur un lac gelé (elle resterait en été)
+      const lac = (bateau || (this.gele && !piste)) && r > 0 && this.caseDEau(r - 1);
       // barques : nos escouades traversent les lacs explorés, plus lentement ; jamais les rivières
       // C404 : en barque, nos escouades passent aussi un fleuve (plus lentement), là où il n'y a pas de pont
       ok[m] = r && !this.hidden.has(r - 1) && (libre || r === a + 1 || r === b + 1 || G.pont[m] || lac) && (G.sec[m] || lac || bateau) ? (G.sec[m] ? 1 : lac ? 3 : 4) : 0;

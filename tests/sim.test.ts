@@ -795,3 +795,27 @@ test("C460 : une escouade et la citadelle voisines soutiennent un combat (+25 % 
   assert.equal(s.length, SOUTIEN.max);
   assert.ok(s.some((x) => x.citadelle), "la citadelle soutient");
 });
+
+test("C483 : un combat réveille les bandes endormies des cases voisines, attaque surprise si elles sont dans la brume", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  const carte = { ...grille6(), cachee: (id: number) => id === 16 };
+  const B = new Bataille();
+  B.rngEtat = 11;
+  // combat en 15 : une bande éveillée face à une escouade ; une bande endormie dans la brume en 16
+  const a = B.ajouterBande("morts", 2, 15, 0);
+  a.butFixe = true;
+  a.but = "cible";
+  a.cible = 15;
+  const d = B.ajouterBande("morts", 2, 16, 0);
+  d.dort = true;
+  d.butFixe = true;
+  d.but = "cible";
+  d.cible = 16;
+  B.corruption[16] = 100;
+  const allies = [{ id: 1, tuile: 15 }];
+  for (let j = 1; j <= 3 && !B.combats.length; j++) B.avance(j, allies, 1, carte);
+  assert.ok(B.combats.length > 0);
+  B.avance(4, allies, 1, carte);
+  assert.equal(d.dort, false);
+  assert.ok(B.surprises.includes(15));
+});

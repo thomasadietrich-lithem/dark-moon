@@ -264,7 +264,12 @@ export class Bataille {
       const eveillees: Bande[] = [];
       for (const b of this.bandes) {
         if (!autour.has(b.tuile) || b.pv <= 0) continue;
-        if (b.dort) { b.dort = false; b.eveilA = jour; }
+        if (b.dort) {
+          b.dort = false;
+          b.eveilA = jour;
+          // C483 : réveillée dans la brume, à côté d'un combat : attaque surprise
+          if (b.tuile !== T && carte.cachee?.(b.tuile) && !this.surprises.includes(T)) this.surprises.push(T);
+        }
         b.eveilJusqu = jour + EVEIL_JOURS;
         // règle cimentée (C445) : une bande en train d'annexer ne lâche pas sa case
         // C474 (Thomas, 2026-12-21 17 h 03 : « le feu s'est étendu à la citadelle ?! ») : une bande à but écrit (torches,
@@ -277,6 +282,18 @@ export class Bataille {
         b.vers = T;
         b.depart = jour;
         b.arrivee = jour + STATS_FAMILLE[b.famille].marche * 0.5;
+      }
+    }
+    // C483 (Thomas, 2026-12-21 18 h 32 : « un combat devrait toujours réveiller les tuiles avoisinantes ») : les bandes des
+    // cases voisines d'un combat se réveillent et le soutiennent ; si l'une sort de la brume, c'est une attaque surprise
+    for (const c of this.combats) {
+      const autour = new Set(carte.voisins(c.tuile));
+      for (const b of this.bandes) {
+        if (!autour.has(b.tuile) || b.pv <= 0 || b.vers !== undefined) continue;
+        const dormait = !!b.dort;
+        if (dormait) { b.dort = false; b.eveilA = jour; }
+        b.eveilJusqu = Math.max(b.eveilJusqu ?? 0, jour + EVEIL_JOURS);
+        if (dormait && carte.cachee?.(b.tuile) && !this.surprises.includes(c.tuile)) this.surprises.push(c.tuile);
       }
     }
     for (const b of this.bandes) {

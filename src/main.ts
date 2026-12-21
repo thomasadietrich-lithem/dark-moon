@@ -935,7 +935,8 @@ const DUREE_BRASERO = 6;
 
 /** C421 : prix et durée d'une tour de guet (âge III, ligne Défenses niveau 2). */
 // C444 (Thomas, 2026-12-21 10 h 29) : la tour de guet coûte 1 pierre et de l'or, dans toutes les missions
-const PRIX_TOUR = { or: 15, pierre: 1 };
+// C481 (Thomas, 2026-12-21 18 h 32) : 2 pierres
+const PRIX_TOUR = { or: 15, pierre: 2 };
 const DUREE_TOUR = 12;
 
 /**
@@ -3942,7 +3943,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     // C453 : endormie (bannière couchée, brume bleue, z z z), réveil (anneaux rouges et « ! »), active (œil rouge)
     const depuisEveil = d.b.eveilA !== undefined ? jour - d.b.eveilA : 99;
     dessinerBande(g, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined || (d.a ?? 1) < 1, d.dir,
-      { dort: !!d.b.dort, eveil: depuisEveil < 2.5 ? depuisEveil / 2.5 : undefined, actif: !d.b.dort && (d.b.eveilJusqu ?? -1) > jour });
+      { dort: !!d.b.dort, eveil: depuisEveil < 2.5 ? depuisEveil / 2.5 : undefined, actif: !d.b.dort && (d.b.eveilJusqu ?? -1) > jour, px });
     cranesSous(g, d.b.cranes, d.x, d.y + 30, px);
     g.globalAlpha = 1;
   }
