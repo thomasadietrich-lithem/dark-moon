@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.309
+- Mission 5 : la recherche Brasero (lumiere1) est de nouveau connue au départ (retirée par erreur en 0.0.307).
+
 ## 0.0.308
 - Mission 4 : la recherche Brasero (lumiere1) est de nouveau connue au départ (retirée par erreur en 0.0.307).
 

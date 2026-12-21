@@ -1118,6 +1118,7 @@ export const S05: Scenario = {
  ],
  "cases_depart_note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger.",
  "recherches_depart": [
+  "lumiere1",
   "argiliere1",
   "bucheron1",
   "elevage1"
