@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.322 — 2026-12-21
+
+- Cartes : des sapins dans les forêts d'Avalune (base et 5 variations, 4 saisons), mêlés aux feuillus par zones ; neige sur les sapins en hiver (demande de Thomas, d'après la carte du jour). Les 4 ponts sont au milieu de la frontière entre leurs deux cases : les routes ne passent les rivières qu'à ces passages. Les 4 ponts sont au milieu de la frontière entre leurs deux cases : les routes ne passent les rivières qu'à ces passages.
+
 ## 0.0.321 — 2026-12-21
 
 - Zone de toucher des escouades resserrée sur l'étendard et les soldats (C473, Thomas 17 h 01) : le reste de la case se touche normalement.

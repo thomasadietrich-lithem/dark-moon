@@ -566,9 +566,29 @@ cost += 1.2 * (wgt["montagne"] > 0.5)
 cost += 6.0 * (wgt["landes"] > 0.5)
 cost += 18.0 * (riv > 0.4)  # rivieres deux fois plus larges : meme cout de traversee
 cost[lake | ~land | barrier | ndimage.binary_dilation(pit_mask, iterations=3)] = 1e6
+# ponts au milieu des frontières (Thomas, 2026-12-21 : « récentre les ponts au milieu ») : chaque route ne franchit une
+# rivière qu'à l'un de ces passages, au point milieu de la frontière entre les deux cases
+PASSAGES = [(38, 7), (18, 27), (10, 20), (1, 25)]
+MILIEUX = {}
+_gue = np.zeros((H, W), bool)
+for pa, pb in PASSAGES:
+    bord_ = ndimage.binary_dilation(region == pa, iterations=3) & ndimage.binary_dilation(region == pb, iterations=3) & land
+    fr = bord_ & (riv > 0.3)
+    if not fr.any():
+        continue
+    pts_ = np.argwhere(bord_).astype(float)          # le milieu de toute la frontière, pas seulement de sa partie en eau
+    c0 = pts_.mean(0)
+    axe_ = np.linalg.svd(pts_ - c0, full_matrices=False)[2][0]
+    proj = (pts_ - c0) @ axe_
+    m0 = pts_[int(np.argsort(proj)[len(proj) // 2])]
+    pr_ = np.argwhere(fr).astype(float)
+    milieu = pr_[int(np.argmin(np.hypot(pr_[:, 0] - m0[0], pr_[:, 1] - m0[1])))]
+    MILIEUX[(pa, pb)] = (int(milieu[0]), int(milieu[1]))
+    _gue |= np.hypot(yy - milieu[0], xx - milieu[1]) < 10
+cost[(riv > 0.3) & ~_gue] = 1e6
 cs = cost[::RS, ::RS].copy()
 # les sorties de carte sont au bord de l'île : la côte elle-même doit rester franchissable
-cs[(coast_d[::RS, ::RS] > 0) & (coast_d[::RS, ::RS] < 6) & (cs >= 1e5) & ~lake[::RS, ::RS]] = 3
+cs[(coast_d[::RS, ::RS] > 0) & (coast_d[::RS, ::RS] < 6) & (cs >= 1e5) & ~lake[::RS, ::RS] & (riv[::RS, ::RS] < 0.3)] = 3
 # v13 (Thomas : « davantage de logique dans le tracé, voire en faire moins ; ils doivent quitter la carte à plusieurs
 # endroits ») : deux grands axes qui traversent l'île d'un bord à l'autre et s'en vont sous les nuages, puis quelques
 # embranchements courts vers les ressources (plateaux, argilières, prés), rattachés au point de route le plus proche.
@@ -625,20 +645,12 @@ for i in targets:
 # ponts ajoutés (Thomas, 2026-12-21 : plus de barques en 0.0.318 ; le fil TROUPES a choisi les deux passages qui
 # raccourcissent le plus les trajets) : une route franchit la rivière entre ces cases, au milieu de leur frontière,
 # jamais au coin de trois cases ni au débouché d'un lac, là où la brume d'une case voisine cacherait le pont
-PONTS_AJOUTES = [(10, 20), (1, 25)]
-_tri = np.zeros((H, W), bool)
-for dy_, dx_ in ((0, 2), (2, 0), (2, 2), (2, -2)):
-    a_ = region[2:-2, 2:-2]
-    b_ = np.roll(np.roll(region, -dy_, 0), -dx_, 1)[2:-2, 2:-2]
-    c_ = np.roll(np.roll(region, dy_, 0), dx_, 1)[2:-2, 2:-2]
-    _tri[2:-2, 2:-2] |= (a_ != b_) & (a_ != c_) & (b_ != c_)
-_loin = np.minimum(np.minimum(ndimage.distance_transform_edt(~_tri), ndimage.distance_transform_edt(~lake_r)), coast_d * 0.6)
+PONTS_AJOUTES = PASSAGES   # chaque passage relie les routes des deux rives
 for pa, pb in PONTS_AJOUTES:
     fr = ndimage.binary_dilation(region == pa, iterations=3) & ndimage.binary_dilation(region == pb, iterations=3) & (riv > 0.3)
     if not fr.any():
         continue
-    cand_ = np.argwhere(fr)
-    by, bx = cand_[int(np.argmax(_loin[fr]))]
+    by, bx = MILIEUX[(pa, pb)]
     cs2 = cs.copy()
     riv_s = riv[::RS, ::RS] > 0.3
     pres = np.hypot(np.arange(cs2.shape[0])[:, None] - by / RS, np.arange(cs2.shape[1])[None, :] - bx / RS) < 16 / RS
@@ -875,6 +887,27 @@ def bare(x, y, r, col):
     d.ellipse([x - 1, y - 1, x + 1, y + 1], fill=col)
 
 
+ZONE_SAPIN = fbm(3, 5, 0.5, 300)
+
+
+def sapin(x, y, r, f):
+    """Sapin vu de trois quarts : trois étages de triangles, côté gauche éclairé (lune au nord-ouest), ombre floue,
+    neige sur les étages en hiver."""
+    h, w = r * 2.9, r * 1.15
+    d.ellipse([x - w * 0.6 + 2, y - r * 0.3 + 1, x + w * 1.4 + 3, y + r * 0.6 + 2], fill=(8, 14, 20, 80))
+    clair = jit((ta[0] + 34, ta[1] + 58, ta[2] + 44), f)
+    sombre = jit((ta[0] - 4, ta[1] + 2, ta[2] + 6), f * 0.8)
+    d.line([(x, y + 1), (x, y - h * 0.15)], fill=(46, 34, 30), width=1)
+    for t in range(3):
+        yb = y - t * h * 0.26
+        top = yb - h * 0.46
+        hw = w * (1 - t * 0.24)
+        d.polygon([(x - hw, yb), (x, top), (x, yb)], fill=clair)
+        d.polygon([(x, top), (x + hw, yb), (x, yb)], fill=sombre)
+        if SAISON == "hiver":
+            d.polygon([(x - hw * 0.55, yb - h * 0.2), (x, top), (x - hw * 0.1, yb - h * 0.12)], fill=(226, 232, 246))
+
+
 def tree(x, y, r, wild=1.0):
     """Trois essences, chacune avec sa teinte un peu au hasard : feuillu, conifère, bouleau. Selon la saison :
     automne = feuillus roux, dorés ou rouges ; hiver = feuillus et bouleaux nus, conifères poudrés de neige ;
@@ -882,6 +915,14 @@ def tree(x, y, r, wild=1.0):
     k = rnd.random()
     f = rnd.uniform(0.86, 1.14)
     hue = rnd.uniform(-10, 10)
+    # sapins (Thomas, 2026-12-21 : ceux de la carte du jour, « partout ») : un bruit à grande échelle décide, par zone,
+    # si le bois est surtout en sapins, en feuillus ou mélangé
+    z = ZONE_SAPIN[min(H - 1, max(0, int(y))), min(W - 1, max(0, int(x)))]
+    pc = 0.85 if z > 0.56 else 0.08 if z < 0.44 else 0.4
+    if k < pc:
+        sapin(x, y, r, f)
+        return
+    k = 0.55 * (k - pc) / (1 - pc) if (k - pc) / (1 - pc) < 0.85 else 0.9
     if k < 0.55:                                     # feuillu : touffe ronde, parfois deux lobes
         lobe = rnd.random() < 0.4
         ox = rnd.choice((-1, 1)) * r * 0.6 if lobe else 0
