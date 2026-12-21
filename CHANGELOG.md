@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.303
+- Paramètres (C438, validé par Thomas) : onglet Langue à part, textes et boutons plus grands, « Statistiques de jeu » devient « Partager mes parties », phrase sous le code joueur retirée.
+
 ## 0.0.302
 - Objectif « Peur sous N » : réussi dès que la jauge affiche N ou moins (mission 5, 30 ou moins).
 

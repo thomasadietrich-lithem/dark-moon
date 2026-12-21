@@ -99,6 +99,7 @@ const I: Record<string, string> = {
   hp: sv('<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" fill-opacity=".25"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/>'),
   note: sv('<path d="M9 17V5l11-2v12"/><circle cx="6.5" cy="17.5" r="2.5" fill="currentColor"/><circle cx="17.5" cy="15.5" r="2.5" fill="currentColor"/>'),
   cloche: sv('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" fill="currentColor" fill-opacity=".2"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'),
+  globe: sv('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3.6 3.2 14.4 0 18M12 3c-3.2 3.6-3.2 14.4 0 18"/>'),
   oeil: sv('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
   manette: sv('<path d="M8.2 7.5h7.6c2.6 0 4.6 1.9 5 4.4l.8 4.6c.3 1.8-1 3.3-2.7 3.3-.9 0-1.7-.4-2.2-1.1L15.4 17H8.6l-1.3 1.7c-.5.7-1.3 1.1-2.2 1.1-1.7 0-3-1.5-2.7-3.3l.8-4.6c.4-2.5 2.4-4.4 5-4.4z" fill="currentColor" fill-opacity=".18"/><path d="M7.5 10.6v3.4M5.8 12.3h3.4" stroke-linecap="round"/><circle cx="15.6" cy="11.2" r="1" fill="currentColor" stroke="none"/><circle cx="17.6" cy="13.2" r="1" fill="currentColor" stroke="none"/><path d="M10.8 9.6h2.4" stroke-linecap="round" opacity=".6"/>'),
   crane: sv('<path d="M12 3a7.5 7.5 0 0 0-7.5 7.5c0 2.5 1.2 4.2 3 5.3V19h9v-3.2c1.8-1.1 3-2.8 3-5.3A7.5 7.5 0 0 0 12 3z" fill="currentColor" fill-opacity=".35"/><circle cx="9" cy="11" r="1.8" fill="#0e0c18"/><circle cx="15" cy="11" r="1.8" fill="#0e0c18"/>'),
@@ -228,11 +229,11 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .og{display:flex;align-items:center;gap:9px;padding:6px 8px;font-size:15px;border:1px solid transparent;border-radius:8px;background:none;color:inherit;text-align:left}
 .m5 .og .num{width:30px;height:30px}.m5 .og .num svg{width:18px;height:18px}
 .m5 .og.on{border-color:rgba(255,214,120,.65);background:rgba(255,255,255,.07);color:#f6e7c0}
-.m5 .contenu{flex:1;padding:16px 22px;display:flex;flex-direction:column;gap:14px;position:relative}
+.m5 .contenu{flex:1;min-width:0;padding:16px 22px;display:flex;flex-direction:column;gap:14px;position:relative}
 .m5 .contenu h3{margin:0;font-weight:normal;font-size:20px;letter-spacing:.12em;color:#f2ecdc;border-bottom:1px solid rgba(225,210,175,.22);padding-bottom:8px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .m5 .ligne{display:flex;align-items:center;gap:12px;min-height:36px}
-.m5 .ligne .nom{width:120px;font-size:15.5px}
-.m5 .ligne .nom small{display:block;font-size:11px;opacity:.55}
+.m5 .ligne .nom{width:140px;font-size:16.5px}
+.m5 .ligne .nom small{display:block;font-size:13px;opacity:.6;line-height:1.25}
 .m5 .ligne .nom.ic{display:flex;gap:8px;align-items:center}.m5 .ligne .nom.ic svg{width:18px;height:18px}
 .m5 .vol{flex:1;display:flex;align-items:center;gap:8px}
 .m5 .vol .cb{flex:none;width:24px;height:24px;border-radius:6px;border:1.5px solid rgba(232,220,196,.6);background:rgba(20,18,26,.35);color:#2a2418;font:bold 15px/21px system-ui,sans-serif;text-align:center;cursor:pointer;padding:0}
@@ -247,11 +248,11 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .cur .rail{position:absolute;left:0;right:0;top:50%;margin-top:-5px;height:10px;border-radius:5px;background:rgba(14,12,20,.55);box-shadow:inset 0 1px 3px rgba(0,0,0,.6);border:1px solid rgba(232,220,196,.12)}
 .m5 .cur .rempli{position:absolute;left:0;top:50%;margin-top:-5px;height:10px;border-radius:5px;background:linear-gradient(180deg,#f1e2b6,#c9ad6e);box-shadow:0 0 6px rgba(240,215,150,.25)}
 .m5 .cur .bt{position:absolute;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff6de,#d8c79f 70%);border:1.5px solid #8c7a55;box-shadow:0 2px 4px rgba(0,0,0,.55);transform:translateX(-50%)}
-.m5 .choix{display:flex;gap:6px;flex:0 0 300px}
-.m5 .choix .ch{flex:1 1 0;min-width:0;height:38px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
-.m5 .ch{flex:1;text-align:center;padding:6px 8px;font-size:14px;border:1px solid rgba(225,210,175,.3);border-radius:8px;color:#f2ecdc;background:linear-gradient(180deg,rgba(92,89,103,.95),rgba(74,71,85,.95))}
+.m5 .choix{display:flex;gap:6px;flex:0 0 270px}
+.m5 .choix .ch{flex:1 1 0;min-width:0;height:44px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.m5 .ch{flex:1;text-align:center;padding:6px 8px;font-size:16px;border:1px solid rgba(225,210,175,.3);border-radius:8px;color:#f2ecdc;background:linear-gradient(180deg,rgba(92,89,103,.95),rgba(74,71,85,.95))}
 .m5 .ch.on{background:linear-gradient(180deg,#efe3c4,#d8c79f);color:#2a2620;border-color:#8c7a55}
-.m5 .ch small{display:block;font-size:10px;opacity:.6}
+.m5 .ch small{display:block;font-size:12px;opacity:.65}
 .m5 .fermer{position:absolute;right:12px;top:10px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(225,210,175,.4);display:flex;align-items:center;justify-content:center;font-size:16px;background:none;color:#f2ecdc}
 .m5 .voile{position:absolute;inset:0;background:rgba(0,0,0,.55);border-radius:8px}
 .m5 .conf{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:380px;padding:16px 18px;border-color:rgba(226,72,58,.6);display:flex;flex-direction:column;gap:10px;text-align:center}
@@ -637,8 +638,8 @@ export class Menu {
     if (!st?.configure()) return "";
     const oui = st.accord() === "yes";
     const t = (x: string) => esc(tr(x));
-    let h = `<div class="ligne"><div class="nom">${t("Statistiques de jeu")}<small>${t("aident à améliorer le jeu")}</small></div>${choix("stats", [["1", "Oui", oui], ["0", "Non", !oui]])}</div>`;
-    if (oui) h += `<div class="ligne"><div class="nom">${t("Votre code joueur")}<small>${t("à donner à LTH Studio si on vous le demande")}</small></div><span class="code">${esc(st.code())}</span></div>`;
+    let h = `<div class="ligne"><div class="nom">${t("Partager mes parties")}<small>${t("des chiffres anonymes pour améliorer le jeu")}</small></div>${choix("stats", [["1", "Oui", oui], ["0", "Non", !oui]])}</div>`;
+    if (oui) h += `<div class="ligne"><div class="nom">${t("Votre code joueur")}</div><span class="code">${esc(st.code())}</span></div>`;
     return h;
   }
 
@@ -785,12 +786,15 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
 <div class="ligne"><div class="nom">${t("Météo")}<small>${t("pluie, neige, brouillard")}</small></div>${choix("meteo", [["1", "Oui", this.map.options.meteo], ["0", "Non", !this.map.options.meteo]])}</div>
 <div class="ligne"><div class="nom">${t("Qualité visuelle")}</div>${choix("econome", [["0", "Maximale", !eco], ["1", "Économique", eco]])}</div>
 <div class="ligne"><div class="nom">${t("Taille du texte")}</div>${choix("texte", [["1", "Normale", !grand], ["1.15", "Grande", grand]])}</div>`;
-      } else
+      } else if (this.ongletPrm === 3)
+        // C438 (Thomas, 2026-12-21 9 h 12) : la langue a son propre onglet
+        c = `<h3>${t("Langue")}</h3>
+<div class="ligne"><div class="nom">${t("Langue du jeu")}</div>${choix("langue", [["fr", "Français", getLang() === "fr"], ["en", "English", getLang() === "en"]])}</div>`;
+      else
         c = `<h3>${t("Jeu")}</h3>
-<div class="ligne"><div class="nom">${t("Langue")}</div>${choix("langue", [["fr", "Français", getLang() === "fr"], ["en", "English", getLang() === "en"]])}</div>
 <div class="ligne"><div class="nom">${t("Astuces")}<small>${t("bulles d'aide")}</small></div>${choix("astuces", [["1", "Oui", PREFS.lire("astuces", true)], ["0", "Non", !PREFS.lire("astuces", true)]])}</div>${this.statsHtml(choix)}
 <div class="ligne" style="margin-top:auto;border-top:1px solid rgba(225,210,175,.15);padding-top:12px"><div class="nom" style="flex:1;width:auto">${t("Effacer la progression")}<small>${t("campagne, étoiles et succès")}</small></div><button class="btn danger" data-a="effacer">${t("Effacer…")}</button></div>`;
-      const prm = `<div class="prm panel"><div class="onglets"><div class="kick">${t("Paramètres")}</div>${og(0, I.hp, "Son")}${og(1, I.oeil, "Affichage")}${og(2, I.manette, "Jeu")}</div><div class="contenu"><button class="fermer" data-a="retour">✕</button>${c}</div>${e === "conf" ? '<div class="voile"></div>' : ""}</div>`;
+      const prm = `<div class="prm panel"><div class="onglets"><div class="kick">${t("Paramètres")}</div>${og(0, I.hp, "Son")}${og(1, I.oeil, "Affichage")}${og(3, I.globe, "Langue")}${og(2, I.manette, "Jeu")}</div><div class="contenu"><button class="fermer" data-a="retour">✕</button>${c}</div>${e === "conf" ? '<div class="voile"></div>' : ""}</div>`;
       if (e === "prm") return prm;
       return `${prm}<div class="conf panel"><div class="etapes"><span>1 · ${t("Effacer…")}</span><span class="on">2 · ${t("Confirmer")}</span></div><h2>${t("Effacer toute la progression ?")}</h2>
 <p>${t("Missions, étoiles et succès seront perdus. On ne pourra pas revenir en arrière.")}</p>
