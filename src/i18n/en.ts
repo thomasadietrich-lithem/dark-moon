@@ -1383,4 +1383,8 @@ export const EN: Record<string, string> = {
   "Case reprise · {nom} est à nous.": "Tile retaken · {nom} is ours.",
   "Incendie éteint.": "Fire put out.",
   "Case": "Tile",
+  "Sans barque, une escouade ne va sur un lac que l'hiver, quand il est gelé.": "Without boats, a squad can only go onto a lake in winter, when it is frozen.",
+  "Pas de passage jusque-là : il faut un pont, ou attendre que le lac gèle.": "No way through: you need a bridge, or wait for the lake to freeze.",
+  "Barques": "Boats",
+  "Barques : vos escouades traversent les fleuves et les lacs, et l'on explore ou revendique de l'autre côté de l'eau.": "Boats: your squads cross rivers and lakes, and you can explore or claim land across the water.",
 };

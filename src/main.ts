@@ -524,6 +524,17 @@ function positions(): Map<number, PosEscouade> {
   return out;
 }
 
+/** C471 : une escouade peut-elle marcher de « de » à « vers » (terre, ponts, lac gelé l'hiver, barque avec la recherche) ? */
+export function atteignable(de: number, vers: number): boolean {
+  const vu = new Set([de]), file = [de];
+  while (file.length) {
+    const a = file.shift()!;
+    if (a === vers) return true;
+    for (const v of map.voisinsAPied(a)) if (!vu.has(v) && !map.hidden.has(v) && !map.fermees.has(v)) { vu.add(v); file.push(v); }
+  }
+  return false;
+}
+
 /** Boucle de promenade d'une escouade au repos (trois tours enchaînés, pour que la file ne bute jamais sur un bout). */
 const boucles = new Map<string, { pts: [number, number][]; cum: number[] }>();
 function boucleRepos(id: number, tuile: number, x: number, y: number): { pts: [number, number][]; cum: number[] } {
@@ -1073,6 +1084,12 @@ function jeuTap(mx: number, my: number): void {
       son.jouer("action_impossible");
       return map.select(null);
     }
+    // C471 (Thomas, 2026-12-21 15 h 54, à l'essai) : sans barque, on marche par la terre et les ponts ; un lac gelé l'hiver
+    if (e && id !== null && !map.hidden.has(id) && id !== e.tuile && !atteignable(e.tuile, id)) {
+      toast(tr(map.caseDEau(id) ? "Sans barque, une escouade ne va sur un lac que l'hiver, quand il est gelé." : "Pas de passage jusque-là : il faut un pont, ou attendre que le lac gèle."));
+      son.jouer("action_impossible");
+      return map.select(null);
+    }
     if (e && id !== null && !map.hidden.has(id)) {
       const b = map.fiches[id];
       const p = e.vers !== undefined ? positions().get(e.id) : undefined;
@@ -1403,6 +1420,8 @@ function draw(): void {
       centrer();
     }
     // C198 (Thomas, 2026-12-19 10 h 19) : mission sans saisons (dévoilement « saisons » caché) = été figé, ni neige ni feuilles mortes
+    // C471 : la barque revient avec la recherche « Barques » (âge V)
+    map.barques = jeu.infini || (!!arbre && niveauLigne(arbre.acquis, "barques") >= 1);
     map.poids = dev.etat("saisons") === "cache" ? { printemps: 0, ete: 1, automne: 0, hiver: 0 } : poids(horloge.jour);
     map.nuit = nuitDeLune(horloge.jour);
     map.pause = horloge.enPause;
@@ -2040,7 +2059,8 @@ const fantomes = new Map<string, number>();
 const graphe = {
   // les ennemis ne traversent pas les lacs (Thomas, 2026-12-17 20 h 23 : seuls nos soldats ont des barques)
   // C365 : ni sur les contrées fermées de la mission
-  voisins: (id: number) => map.voisinsTerre(id).filter((j) => !map.caseDEau(j) && !map.caseDEau(id) && !map.fermees.has(j)),
+  // C471 : l'hiver, les lacs gelés se traversent à pied, pour eux comme pour nous (jamais les fleuves)
+  voisins: (id: number) => map.voisinsAPied(id, false).filter((j) => !map.fermees.has(j)),
   possede: (id: number) => map.statuts.get(id) === "possede",
   distance: (a: number, b: number) => Math.hypot(map.fiches[a].x - map.fiches[b].x, map.fiches[a].y - map.fiches[b].y),
   get citadelle() {
@@ -4324,6 +4344,17 @@ requestAnimationFrame(draw);
   // essais : ouvrir une fenêtre d'explication du scénario (C446)
   /** C464 : temps moyen d'un dessin complet de la carte, en ms, sans et avec WebGL (même image, carte graphique attendue). */
   mesureCarte: (n = 30) => mesureCarte(n),
+  /** C471 : cases qu'on ne peut plus atteindre (explorer ou revendiquer) depuis la citadelle, sans barque puis avec. */
+  coupees: () => {
+    const tour = (b: boolean) => {
+      const av = map.barques; map.barques = b;
+      const vu = new Set([map.citadelle]), file = [map.citadelle];
+      while (file.length) { const a = file.shift()!; for (const f of map.fiches) if (!vu.has(f.id) && !map.fermees.has(f.id) && map.accesVers(f.id).includes(a)) { vu.add(f.id); if (!map.caseDEau(f.id)) file.push(f.id); } }
+      map.barques = av;
+      return map.fiches.filter((f) => !vu.has(f.id) && !map.fermees.has(f.id)).map((f) => f.id);
+    };
+    return { sans: tour(false), avec: tour(true) };
+  },
   /** C470 : point de la flèche d'une bande entre deux cases (essai). */
   frontiere: (a: number, b: number) => {
     const [x0, y0] = map.terreProche(map.fiches[a].x + 22, map.fiches[a].y, a), [x1, y1] = map.terreProche(map.fiches[b].x + 22, map.fiches[b].y, b);

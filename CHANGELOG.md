@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.318 — 2026-12-21
+
+- Plus de barque, à l'essai (C471, Thomas 15 h 54) : les escouades, l'exploration et la revendication passent par la terre et les ponts. Un lac se revendique depuis sa rive pour la pêche, mais n'ouvre pas la rive d'en face. L'hiver, les lacs gelés se traversent à pied, pour nous comme pour les bandes (jamais les fleuves). Nouvelle recherche « Barques » à l'âge V (onglet Militaire) qui rend la barque. Aucune case des missions 1 à 5 ne devient inaccessible (essai essai_barques_c471.cjs).
+
 ## 0.0.317 — 2026-12-21
 
 - Combat (C460) : une seule escouade par camp et par case (citadelle exceptée). Les escouades et bandes des cases voisines soutiennent le combat (+25 % de dégâts, 2 au plus par camp), la citadelle aussi ; liens en pointillés dorés (nous) ou rouges (ennemis).

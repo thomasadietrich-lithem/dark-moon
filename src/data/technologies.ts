@@ -66,6 +66,8 @@ export const LIGNES: Ligne[] = [
   // Militaire : troupes, armes, lumière, fortifications
   { id: "troupes", nom: "Troupes", picto: "epees", onglet: "militaire", groupe: "Escouades", pictos: ["milice", "soldats", "chevaliers"], noms: ["Milice", "Soldats", "Chevaliers"], ages: [1, 3, 5], effets: ["La Milice : escouades de 6 hommes à fourches.", "Les Soldats : 10 hommes, lances et boucliers.", "Les Chevaliers : 15 hommes, piques et écus."], matiere: "bois" },
   { id: "armes", nom: "Armes", picto: "fer", onglet: "militaire", groupe: "Escouades", parent: "troupes", pictos: ["armes1", "armes2", "armes3"], ages: [2, 3, 4], effets: ["Fers de lance : dégâts ×1,15.", "Épées : dégâts ×1,3.", "Acier trempé : dégâts ×1,5."], matiere: "fer" },
+  // C471 (Thomas, 2026-12-21 15 h 54, à l'essai) : plus de barque au départ ; elle revient à l'âge V
+  { id: "barques", nom: "Barques", picto: "peche", onglet: "militaire", groupe: "Escouades", parent: "troupes", ages: [5], effets: ["Barques : vos escouades traversent les fleuves et les lacs, et l'on explore ou revendique de l'autre côté de l'eau."], matiere: "bois" },
   // C271 (Thomas, 2026-12-19 16 h 10) : défenses = Brasero puis Tour de guet (plus de torches) ; palissade et rempart mis de côté
   { id: "lumiere", nom: "Défenses", picto: "tour", onglet: "militaire", groupe: "Contre la nuit", pictos: ["braseros", "tour"], noms: ["Brasero", "Tour de guet"], ages: [1, 3], effets: ["Brasero : les cases possédées se défendent mieux.", "Tour de guet : les cases se défendent mieux, et l'on voit venir l'ennemi à deux cases au lieu d'une."], matiere: "bois" },
   // palissade et rempart retirés (C271, Thomas 2026-12-19 16 h 10 : trop compliqués à montrer sur la carte pour l'instant)

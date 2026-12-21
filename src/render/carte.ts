@@ -151,9 +151,39 @@ export class AnimatedMap {
     return Number.isFinite(n) ? n : 1;
   }
 
-  /** Voisins pour le joueur : par la terre, un pont, ou en barque par-dessus un fleuve (C404). */
+  /**
+   * C471 (Thomas, 2026-12-21 15 h 54, à l'essai, brief troupes §10) : plus de barque. Les cases se touchent par la terre
+   * ou un pont ; un lac touche les cases de sa rive (pour la pêche), sans relier les rives entre elles. La recherche
+   * « Barques » (âge V) rend l'ancienne règle : fleuves et lacs se traversent en barque (C404).
+   */
+  barques = false;
+  /** Voisins pour le joueur : par la terre, un pont, la rive d'un lac, ou en barque une fois la recherche faite. */
   voisins(id: number): number[] {
-    return [...new Set([...(this.relies[id] ?? []), ...(this.reliesEau[id] ?? [])])];
+    if (this.barques) return [...new Set([...(this.relies[id] ?? []), ...(this.reliesEau[id] ?? [])])];
+    const out = new Set(this.relies[id] ?? []);
+    const lac = this.caseDEau(id);
+    for (const j of this.reliesEau[id] ?? []) if (lac !== this.caseDEau(j)) out.add(j);
+    return [...out];
+  }
+  /**
+   * C471 : cases d'où l'on peut atteindre « id » pour l'explorer ou la revendiquer. Sans barque, un lac n'ouvre jamais
+   * la rive d'en face : seules les cases de terre comptent (Thomas : « un lac annexé ne sert pas de passage »).
+   */
+  accesVers(id: number): number[] {
+    return this.barques ? this.voisins(id) : this.voisins(id).filter((j) => !this.caseDEau(j));
+  }
+  /**
+   * C471 : voisins à pied pour les escouades et les bandes. L'hiver, un lac gelé se traverse (pas les fleuves) ; sinon la
+   * terre et les ponts seulement (plus les barques une fois la recherche faite, pour nous).
+   */
+  voisinsAPied(id: number, nous = true): number[] {
+    if (nous && this.barques) return this.voisins(id);
+    // une troupe restée sur un lac au dégel regagne sa rive
+    if (!this.gele) return this.caseDEau(id) ? [...(this.reliesEau[id] ?? [])].filter((j) => !this.caseDEau(j)) : this.voisinsTerre(id).filter((j) => !this.caseDEau(j));
+    const out = new Set(this.voisinsTerre(id));
+    const lac = this.caseDEau(id);
+    for (const j of this.reliesEau[id] ?? []) if (lac !== this.caseDEau(j) || lac) out.add(j);
+    return [...out];
   }
   /** Voisins par la terre ou un pont seulement (les ennemis n'ont pas de barques). */
   voisinsTerre(id: number): number[] {
@@ -631,12 +661,14 @@ export class AnimatedMap {
    * au-delà, ligne droite le temps d'une image (audit perf du 2026-12-17).
    */
   chemin(x0: number, y0: number, x1: number, y1: number, a: number, b: number, bateau = false): { pts: [number, number][]; cum: number[] } {
-    const key = `${Math.round(x0)},${Math.round(y0)},${Math.round(x1)},${Math.round(y1)},${a},${b},${this.hidden.size}${bateau ? ",B" : ""}${this.gele ? ",G" : ""}`;
+    const key = `${Math.round(x0)},${Math.round(y0)},${Math.round(x1)},${Math.round(y1)},${a},${b},${this.hidden.size}${bateau ? ",B" : ""}${this.barques ? "+" : ""}${this.gele ? ",G" : ""}`;
+    // C471 : « bateau » = trajet d'une de nos escouades (à travers plusieurs cases) ; la barque elle-même attend la recherche
+    const barque = bateau && this.barques;
     const deja = this.chemins.get(key);
     if (deja) return deja;
     // case d'eau (lac) au départ ou à l'arrivée : le chemin de fond part ou arrive au vrai point, sur la bonne rive
     const lacA = this.fiches[a].biome === "lac", lacB = this.fiches[b].biome === "lac";
-    const kc = `${a},${b},${this.hidden.size}${bateau ? ",B" : ""}${lacA ? `,${Math.round(x0 / 8)},${Math.round(y0 / 8)}` : ""}${lacB ? `,${Math.round(x1 / 8)},${Math.round(y1 / 8)}` : ""}`;
+    const kc = `${a},${b},${this.hidden.size}${bateau ? ",B" : ""}${barque ? "+" : ""}${this.gele ? ",G" : ""}${lacA ? `,${Math.round(x0 / 8)},${Math.round(y0 / 8)}` : ""}${lacB ? `,${Math.round(x1 / 8)},${Math.round(y1 / 8)}` : ""}`;
     let fond = this.cheminsCases.get(kc);
     if (!fond) {
       if (this.budgetChemin <= 0) {
@@ -647,7 +679,7 @@ export class AnimatedMap {
       const fa = this.fiches[a], fb = this.fiches[b];
       const [ax, ay] = lacA ? [x0, y0] : this.terreProche(fa.x, fa.y + 6, a), [bx, by] = lacB ? [x1, y1] : this.terreProche(fb.x, fb.y + 6, b);
       // escouades : toutes les cases déjà découvertes, jamais à travers les nuages (Thomas, 2026-12-17 20 h 49)
-      fond = this.cheminBrut(ax, ay, bx, by, a, b, bateau, bateau);
+      fond = this.cheminBrut(ax, ay, bx, by, a, b, bateau, barque);
       this.cheminsCases.set(kc, fond);
     }
     // raccord : on remplace les bouts du chemin de fond par les vrais points (en sautant les points trop proches)
@@ -662,17 +694,17 @@ export class AnimatedMap {
       for (let i = 1; i < n; i++) if (this.surEau(p[0] + ((q[0] - p[0]) * i) / n, p[1] + ((q[1] - p[1]) * i) / n)) return true;
       return false;
     };
-    if (!bateau && (eauEntre(pts[0], pts[1]) || eauEntre(pts[pts.length - 2], pts[pts.length - 1]))) {
+    if (!barque && (eauEntre(pts[0], pts[1]) || eauEntre(pts[pts.length - 2], pts[pts.length - 1]))) {
       if (this.budgetChemin <= 0) return { pts: [[x0, y0], [x0, y0]], cum: [0, 0] };
       this.budgetChemin--;
-      pts = this.cheminBrut(x0, y0, x1, y1, a, b, bateau, bateau).pts;
+      pts = this.cheminBrut(x0, y0, x1, y1, a, b, bateau, barque).pts;
       if (pts.length < 2) pts = [[x0, y0], [x1, y1]];
     }
     // en barque, l'eau compte 2,5 fois : la troupe y avance plus lentement (Thomas, 2026-12-17 20 h 23)
     const cum = [0];
     for (let i = 1; i < pts.length; i++) {
       const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-      const eau = bateau && this.surEau((pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2);
+      const eau = barque && this.surEau((pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2);
       cum.push(cum[i - 1] + l * (eau && !this.gele ? 2.5 : 1));
     }
     const res = { pts, cum };
@@ -689,7 +721,8 @@ export class AnimatedMap {
     // jamais à travers une case non explorée (Thomas, 2026-12-17)
     for (let m = 0; m < ok.length; m++) {
       const r = G.rid[m];
-      const lac = bateau && r > 0 && this.caseDEau(r - 1);
+      // C471 : la barque n'existe qu'avec la recherche ; l'hiver, un lac gelé se traverse à pied (pas un fleuve)
+      const lac = (bateau || this.gele) && r > 0 && this.caseDEau(r - 1);
       // barques : nos escouades traversent les lacs explorés, plus lentement ; jamais les rivières
       // C404 : en barque, nos escouades passent aussi un fleuve (plus lentement), là où il n'y a pas de pont
       ok[m] = r && !this.hidden.has(r - 1) && (libre || r === a + 1 || r === b + 1 || G.pont[m] || lac) && (G.sec[m] || lac || bateau) ? (G.sec[m] ? 1 : lac ? 3 : 4) : 0;
@@ -1038,7 +1071,7 @@ export class AnimatedMap {
   /** La case touche-t-elle une case possédée ? */
   toucheTerritoire(id: number): boolean {
     // un lac possédé se traverse en barque : on s'étend sur l'autre rive (Thomas, 2026-12-17 20 h 23, remplace le mur d'eau)
-    return this.voisins(id).some((j) => this.statuts.get(j) === "possede");
+    return this.accesVers(id).some((j) => this.statuts.get(j) === "possede");
   }
 
   /** Point d'écran du centre d'une case. */
@@ -1171,7 +1204,7 @@ export class AnimatedMap {
     if (this.hidden.size === this.fiches.length) return true;
     // frontière terrestre commune (ou un pont) avec une case déjà explorée, possédée ou non (Thomas, 2026-12-17)
     // un lac exploré se traverse en barque (Thomas, 2026-12-17 20 h 23) : on explore aussi l'autre rive
-    return this.voisins(id).some((j) => !this.hidden.has(j));
+    return this.accesVers(id).some((j) => !this.hidden.has(j));
   }
 
   /** Ouvre une contrée fermée que le scénario dévoile (la tour de la mission 1, un gain « explore »). */
