@@ -25,7 +25,7 @@
     "missions": [4],
     "ressources": "+ pierre (Âge III), sans fer : départ au nord-est (région 37, montagne 23, argilière 0, pré 41)",
     "particularites": ["pierre", "argile", "bois"],
-    "retouches": {"30": ["bois", "bois"], "29": ["bois", "bois"], "23": ["bois", "bois"], "42": ["friche", null], "46": ["argile", "argile"], "38": ["friche", null], "18": ["pre", "nourriture"]}
+    "retouches": {"30": ["bois", "bois"], "29": ["bois", "bois"], "23": ["bois", "bois"], "42": ["friche", null], "46": ["argile", "argile"], "38": ["friche", null], "18": ["pre", "nourriture"]}, "sans_amont": ["est"]
    },
    "5": {
     "missions": [5],

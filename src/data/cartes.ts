@@ -5,7 +5,7 @@
  */
 import DONNEES from "./cartes.json";
 
-export interface Variation { missions: number[]; ressources: string; particularites: string[]; retouches: Record<string, [string, string | null]> }
+export interface Variation { missions: number[]; ressources: string; particularites: string[]; retouches: Record<string, [string, string | null]>; sans_amont?: string[] }
 export interface Carte { nom: string; variations: Record<string, Variation> }
 
 export const CARTES = Object.fromEntries(Object.entries(DONNEES).filter(([k]) => !k.startsWith("_"))) as unknown as Record<string, Carte>;

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.340 — 2026-12-21
+
+- Mission 4 (Avalune IV) : la rivière qui faisait douve autour de la montagne de la carrière (32) est retirée, de sa source au lac ; la montagne s'atteint à pied plus tôt (demande de Thomas, C524). Nouvelle clé `sans_amont` dans src/data/cartes.json ; eau, glace et ponts propres à cette variation.
+
 ## 0.0.339
 
 - C515 : seule « La Lune Noire » (ou une lune marquée noire) est noire ; plus de lune noire en mission 3.
