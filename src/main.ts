@@ -3985,7 +3985,11 @@ function ombresBandes(g: CanvasRenderingContext2D, liste: DispoBande[], t: numbe
 /** Dernières places hors mêlée (escouades, bandes), en coordonnées de carte. */
 const derniereA = new Map<number, [number, number]>();
 const derniereE = new Map<number, [number, number]>();
+let tGlisse = 0;
 function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, couche: "sol" | "brume"): void {
+  // C504 : pas de temps du glissement des bandes, compté une fois par image (passe « sol »)
+  const dtGlisse = couche === "sol" ? Math.min(0.1, Math.max(0, t - tGlisse)) : 0;
+  if (couche === "sol") tGlisse = t;
   const B = jeu.bataille;
   const jour = horloge.jour;
   // C421 : une tour de guet montre les bandes jusqu'à deux cases autour d'elle, même dans la brume
@@ -4124,7 +4128,17 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     // C296 (Thomas, 2026-12-19 18 h 07 : « les ennemis, c'est pareil ») : une bande qui se met en marche part de
     // l'endroit où elle se tenait, pas d'une autre place de sa case
     let [x, y] = b.vers !== undefined ? reposBandes.get(b.id) ?? place(b, b.tuile) : place(b, b.tuile);
-    if (b.vers === undefined) reposBandes.set(b.id, [x, y]);
+    // C504 (Thomas : « ils pop ailleurs ») : une bande qui s'arrête (arrivée, marche interrompue, place changée sur
+    // sa case) glisse jusqu'à sa place au lieu d'y sauter
+    if (b.vers === undefined) {
+      const avant = derniereE.get(b.id);
+      if (avant && Math.hypot(avant[0] - x, avant[1] - y) > 0.5) {
+        const k = Math.min(1, dtGlisse * 5);
+        x = avant[0] + (x - avant[0]) * k;
+        y = avant[1] + (y - avant[1]) * k;
+      }
+      reposBandes.set(b.id, [x, y]);
+    }
     let dir: [number, number] | undefined;
     let colonne: DispoBande["colonne"];
     // C440 (Thomas, 2026-12-21 10 h 14) : une bande sur une case voisine d'une case à vous se voit, même dans la brume
@@ -4140,7 +4154,8 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       colonne = jour < b.depart ? undefined : { ch, L: ch.cum[ch.cum.length - 1] * p };
       if (jour < b.depart) annonces.push({ b, ch });
       if (Math.hypot(dir[0], dir[1]) < 1e-3) dir = undefined;
-      visible ||= vu(b.vers);
+      // C504 : la flèche d'annonce se voit dès que la bande ou sa destination touche vos terres
+      visible ||= vu(b.vers) || contigu(b.vers);
       proche ||= lisiere(b.vers);
     }
     // arrivée : la bande vient de loin, à l'opposé de la citadelle, et sort peu à peu de la brume (3 jours de jeu)
@@ -4670,6 +4685,12 @@ requestAnimationFrame(draw);
   // essais : ouvrir une fenêtre d'explication du scénario (C446)
   /** C464 : temps moyen d'un dessin complet de la carte, en ms, sans et avec WebGL (même image, carte graphique attendue). */
   mesureCarte: (n = 30) => mesureCarte(n),
+  /** C504 : état de chaque bande pour le débogage (atelier, essais) : repos, annonce, marche, combat, sommeil. */
+  etatBandes: () => jeu.bataille.bandes.map((b) => ({
+    id: b.id, famille: b.famille, tuile: b.tuile, vers: b.vers, ordre: b.ordre, but: b.but,
+    etat: jeu.bataille.combatSur(b.tuile) && b.vers === undefined ? "combat" : b.dort ? "sommeil" : b.vers === undefined ? (b.corrompt ? "annexion" : "repos") : horloge.jour < (b.depart ?? 0) ? "annonce" : "marche",
+    joursRestants: b.vers === undefined ? 0 : Math.max(0, Math.round(((b.arrivee ?? horloge.jour) - horloge.jour) * 10) / 10),
+  })),
   /** C474 : lance tout de suite une attaque à torches écrite du scénario (essai de la mission 5). */
   lancerIncendie: (id: string) => {
     const a = (SC.attaques ?? []).find((x) => x.id === id);

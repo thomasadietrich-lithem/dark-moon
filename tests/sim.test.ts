@@ -662,6 +662,68 @@ test("C445 : une bande qui commence une annexion la finit, une annexion interrom
   assert.equal(B.corruption[30] ?? 0, 0);
 });
 
+test("C504 : les bandes ne bougent qu'après annonce, une case voisine à la fois, sans changer de cap en route", async () => {
+  const { Bataille, ANNONCE_DEPART } = await import("../src/core/combat");
+  const N = 6;
+  const voisins = (id: number): number[] => {
+    const x = id % N, y = Math.floor(id / N), v: number[] = [];
+    if (x > 0) v.push(id - 1);
+    if (x < N - 1) v.push(id + 1);
+    if (y > 0) v.push(id - N);
+    if (y < N - 1) v.push(id + N);
+    return v;
+  };
+  const miens = new Set([0, 1, 2, 6, 7, 8, 12, 13]);
+  const carte = {
+    voisins,
+    possede: (id: number) => miens.has(id),
+    distance: (a: number, b: number) => Math.abs((a % N) - (b % N)) + Math.abs(Math.floor(a / N) - Math.floor(b / N)),
+    citadelle: 0,
+  };
+  for (const graine of [11, 12, 13, 14, 15, 16]) {
+    const B = new Bataille();
+    B.rngEtat = 5000 + graine;
+    let r = graine * 7919;
+    const hasard = () => ((r = (r * 1103515245 + 12345) % 2147483648) / 2147483648);
+    const buts = ["citadelle", undefined, "errance", undefined, "cible", undefined, "annexer", undefined] as const;
+    for (let i = 0; i < 12; i++) {
+      const b = B.ajouterBande(i % 3 === 0 ? "engeance" : "morts", 1 + (i % 2), 18 + (i % 18), 0);
+      const but = buts[i % buts.length];
+      if (but) { b.butFixe = true; b.corrompt = false; b.but = but; if (but === "cible" || but === "annexer") b.cible = 13; }
+    }
+    // des escouades qui se promènent et vont provoquer les bandes
+    const esc: { id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; pv?: number; pvMax?: number }[] =
+      [7, 13, 21, 28].map((tuile, i) => ({ id: i + 1, tuile, pv: 40, pvMax: 40 }));
+    const prec = new Map<number, { tuile: number; vers?: number }>();
+    for (let k = 1; k <= 1200; k++) {
+      const jour = k / 2;
+      for (const e of esc) {
+        if (e.vers !== undefined && jour >= (e.arrivee ?? 0)) { e.tuile = e.vers; e.vers = e.depart = e.arrivee = undefined; }
+        else if (e.vers === undefined && hasard() < 0.08) { const v = voisins(e.tuile); e.vers = v[Math.floor(hasard() * v.length)]; e.depart = jour; e.arrivee = jour + 2; }
+      }
+      // une nouvelle bande libre tous les 10 jours, pour que les escouades en croisent toujours
+      if (k % 20 === 0 && B.bandes.length < 14) B.ajouterBande("morts", 2, 18 + Math.floor(hasard() * 18), jour);
+      B.avance(jour, esc as never, 1, carte);
+      for (const b of B.bandes) {
+        const p = prec.get(b.id);
+        const ctx = `graine ${graine}, jour ${jour}, bande ${b.id}`;
+        if (p) {
+          if (b.tuile !== p.tuile) {
+            assert.ok(voisins(p.tuile).includes(b.tuile), `${ctx} : saut de ${p.tuile} à ${b.tuile}`);
+            assert.equal(p.vers, b.tuile, `${ctx} : arrive sur ${b.tuile} sans y marcher`);
+          }
+          if (p.vers === undefined && b.vers !== undefined) {
+            assert.ok(voisins(b.tuile).includes(b.vers), `${ctx} : destination ${b.vers} non voisine de ${b.tuile}`);
+            assert.ok((b.depart ?? 0) >= jour + ANNONCE_DEPART - 1e-9, `${ctx} : départ sans annonce complète`);
+          }
+          if (p.vers !== undefined && b.vers !== undefined && b.tuile === p.tuile) assert.equal(b.vers, p.vers, `${ctx} : change de cap en route`);
+        } else if (b.vers !== undefined) assert.ok(voisins(b.tuile).includes(b.vers), `${ctx} : destination non voisine dès l'apparition`);
+        prec.set(b.id, { tuile: b.tuile, vers: b.vers });
+      }
+    }
+  }
+});
+
 import { MesurePerf } from "../src/telemetry/perf";
 
 test("fluidité : résumé des images de la carte, puis remise à zéro", () => {

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.335
+
+- C504 : refonte du déplacement des bandes ennemies. Toute marche passe par un seul point d'entrée : une case voisine, après une annonce (flèche) de 4 jours, même provoquée. La destination ne change jamais en route (un appel reçu en marche attend l'arrivée). Plus de saut au croisement d'une escouade. Une bande qui s'arrête glisse jusqu'à sa place. La flèche se voit dès que la bande ou sa destination touche vos terres. Crochet de débogage darkmoon.etatBandes(). Essai automatique sur 6 graines et 600 jours.
+
 ## 0.0.334
 
 - C505 : une case qui tombe tue un habitant (villageois mort, fantôme et stèle), avec une alerte « Case tombée » dans la cloche.
