@@ -9,6 +9,7 @@ import { S04 } from "./scenarios/s04";
 import { S05 } from "./scenarios/s05";
 import { RESERVE } from "./scenarios/reserve";
 import { genererPartie, type PartieGeneree } from "../world/generation";
+import { ACQUIS_DEPART } from "./technologies";
 
 export const MISSIONS: Scenario[] = [S01, S02, S03, S04, S05];
 
@@ -36,4 +37,17 @@ let derniere: PartieGeneree | null = null;
 export function partieDe(graine: number): PartieGeneree {
   if (derniere?.graine !== graine) derniere = genererPartie(graine);
   return derniere;
+}
+
+/** Âge de départ : celui du scénario, sinon II dès la mission 3 (la mission 2 s'y termine, C253), sinon I. */
+export function ageDepart(sc: Scenario, mode: "campagne" | "libre", mission: number): number {
+  return (sc as { age_depart?: number }).age_depart ?? (mode === "campagne" && mission >= 3 ? 2 : 1);
+}
+
+/** Recherches acquises au départ (bloc « État de départ » de l'atelier) : acquis de base, âges, puis celles du scénario. */
+export function recherchesDepart(sc: Scenario, mode: "campagne" | "libre", mission: number): string[] {
+  const r = new Set(ACQUIS_DEPART);
+  for (let a = 2; a <= ageDepart(sc, mode, mission); a++) r.add(`age${a}`);
+  for (const id of sc.recherches_depart ?? []) r.add(id);
+  return [...r];
 }
