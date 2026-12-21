@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 41,
+ "revision": 42,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -146,7 +146,7 @@ export const S05: Scenario = {
   },
   {
    "id": "mine",
-   "texte": "Ouvrir une Mine sur le fer",
+   "texte": "Ouvrir une Mine sur le gisement de fer",
    "categorie": "eco",
    "difficulte": 2,
    "mesure": {

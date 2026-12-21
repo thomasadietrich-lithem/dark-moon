@@ -1387,4 +1387,5 @@ export const EN: Record<string, string> = {
   "Pas de passage jusque-là : il faut un pont, ou attendre que le lac gèle.": "No way through: you need a bridge, or wait for the lake to freeze.",
   "Barques": "Boats",
   "Barques : vos escouades traversent les fleuves et les lacs, et l'on explore ou revendique de l'autre côté de l'eau.": "Boats: your squads cross rivers and lakes, and you can explore or claim land across the water.",
+  "Ouvrir une Mine sur le gisement de fer": "Open a Mine on the iron deposit",
 };

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.324 — 2026-12-21
+
+- Mission 5, rév. 42 (Thomas 17 h 17) : « Ouvrir une Mine sur le gisement de fer ».
+
 ## 0.0.323 — 2026-12-21
 
 - Mission 5, rév. 41 (Thomas 17 h 09) : Troupes II passe avant l'incendie. Ordre : Peur, pierre, Âge IV, mine de fer, Mine, Soldats, reprendre, horde. La Lune Noire tombe 5 mois après le début de « reprendre ».
