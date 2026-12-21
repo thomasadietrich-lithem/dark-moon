@@ -656,3 +656,28 @@ test("C445 : une bande qui commence une annexion la finit, une annexion interrom
   for (let jour = 1; jour <= 60; jour++) B.avance(jour, [], 1, carte);
   assert.equal(B.corruption[30] ?? 0, 0);
 });
+
+import { MesurePerf } from "../src/telemetry/perf";
+
+test("fluidité : résumé des images de la carte, puis remise à zéro", () => {
+  const m = new MesurePerf();
+  for (let i = 0; i < 30; i++) m.image(1 / 60);
+  assert.equal(m.resume(), null, "trop peu d'images : rien");
+  for (let i = 0; i < 60; i++) m.image(1 / 60); // 16,7 ms (avec les 30 premières : 90)
+  for (let i = 0; i < 8; i++) m.image(0.045); // 45 ms
+  m.image(0.15); // saccade
+  m.image(1 / 30); // mode Économique : pas « lent »
+  m.image(5); // onglet caché : ignoré
+  for (let i = 0; i < 100; i++) m.dessin(i < 90 ? 4 : 20);
+  const r = m.resume()!;
+  assert.equal(r.images, 100);
+  assert.equal(r.ips, 61);
+  assert.equal(r.lent, 9, "8 images à 45 ms + 1 saccade sur 100");
+  assert.equal(r.lent50, 1, "seule la saccade dépasse 50 ms");
+  assert.equal(r.dessin, 4.3);
+  assert.equal(r.dessin95, 20.3);
+  assert.equal(r.sacc, 1);
+  assert.equal(r.pire, 150);
+  assert.ok(r.ms95 >= 45 && r.ms95 <= 46);
+  assert.equal(m.resume(), null, "remis à zéro");
+});

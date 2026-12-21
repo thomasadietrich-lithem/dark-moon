@@ -47,6 +47,8 @@ const ENV = { BUCKET: "b", OUT: "o", ORIGINES: "https://thomasadietrich-lithem.g
   assert.equal(l[0].mission, 2);
   assert.ok(!("objet" in l[0]) && !("ip" in l[0]), "ni objet, ni champ inconnu du lot");
   assert.equal(lines({ events: Array.from({ length: 80 }, () => ({ e: "releve", run: "x" })) }, 1).length, 50, "50 événements au plus par lot");
+  const perf = JSON.parse(lines({ events: [{ e: "releve", run: "x", ms95: 40, lent50: 2, dessin95: 9, "9x": 1 }] }, 1)[0]);
+  assert.deepEqual([perf.ms95, perf.lent50, perf.dessin95, perf["9x"]], [40, 2, 9, undefined], "clés à chiffres gardées (pas en tête)");
   const long = JSON.parse(lines({ events: [{ e: "bug", run: "x", texte: "a".repeat(1500), ou: "b".repeat(100) }] }, 1)[0]);
   assert.deepEqual([long.texte.length, long.ou.length], [1000, 80], "texte du joueur : 1000 signes ; autres textes : 80");
   console.log("Réception : tous les essais passent.");
@@ -130,6 +132,22 @@ const ENV = { BUCKET: "b", OUT: "o", ORIGINES: "https://thomasadietrich-lithem.g
   assert.deepEqual([out.bugs[0].essai, out.bugs[1].texte, out.bugs[1].jour, out.bugs[1].device], [true, "La barque reste bloquée", 140, "KFJC7"]);
   assert.ok(!JSON.stringify(out).includes("appareil-") && !JSON.stringify(out).includes('"run"'), "ni numéro d'appareil ni numéro de partie dans data.json");
   console.log("Bugs et avis : tous les essais passent.");
+}
+
+// --- Fluidité dans le bilan ---
+{
+  const { build } = charger("mooncrown-stats-bilan");
+  const now = Date.UTC(2026, 11, 21, 12), M = 60000;
+  const b = { device: "appareil-a", version: "0.0.314", platform: "android" };
+  const out = build([
+    { ...b, e: "session", run: "s1", t: now - 90 * M, dpr: 2.75, coeurs: 8, memoire: 4 },
+    { ...b, e: "partie_debut", run: "p1", t: now - 60 * M, mode: "campagne", mission: 1 },
+    { ...b, e: "releve", run: "p1", t: now - 50 * M, images: 3000, ips: 60, lent: 1, lent50: 0, dessin: 4, dessin95: 9, ms95: 20, sacc: 0, pire: 60, qual: 0, eco: false, banc: 0.8, px: 2000000, batt: 80, secteur: false },
+    { ...b, e: "partie_fin", run: "p1", t: now - 40 * M, issue: "victoire", etoiles: 3, images: 1000, ips: 40, lent: 9, lent50: 2, dessin: 12, dessin95: 30, ms95: 45, sacc: 3, pire: 180, qual: 1, eco: false, px: 1000000, batt: 74, secteur: false },
+  ], now);
+  assert.deepEqual(out.runs[0].perf, { images: 4000, ips: 55, lent: 3, lent50: 0.5, dessin: 6, ms95: 45, dessin95: 30, sacc: 3, pire: 180, qual: 1, eco: false, banc: 0.8, px: 1000000, batt: 74, secteur: false }, "moyennes pondérées par les images, pires valeurs gardées");
+  assert.deepEqual([out.sessions[0].dpr, out.sessions[0].coeurs, out.sessions[0].memoire], [2.75, 8, 4]);
+  console.log("Fluidité : tous les essais passent.");
 }
 
 // --- Bilan incrémental : chaque fichier n'est lu qu'une fois ---
