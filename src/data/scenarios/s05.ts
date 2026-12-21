@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 22,
+ "revision": 23,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -808,7 +808,6 @@ export const S05: Scenario = {
  "widgets": {
   "peur30": [
    "jauge_peur",
-   "eclaireur",
    "c_bat"
   ],
   "pierre30": [

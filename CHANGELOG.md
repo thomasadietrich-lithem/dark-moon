@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.299
+- Mission 5 (s05 rév. 23) : l'objectif 1 ne fait plus gigoter l'Éclaireur (seulement la jauge de Peur et les cases à brasero).
+
 ## 0.0.298
 - Hors ligne dès la première visite (C434, fil perf) : la page envoie au service worker les images img/ déjà chargées, puis chaque nouvelle image (carte d'une mission) ; il les garde. Essai : mission 5 lancée en ligne, puis hors ligne, 0 image en échec.
 
