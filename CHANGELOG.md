@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.337
+
+- Mode libre : écran « Terres sauvages » avec les trois parties du jour (une douce, une normale, une rude) sur une carte de région. Chaque partie a une pastille gravée, « Disparaît dans … » et des lunes de difficulté, avec une fiche à droite. Chaque place se renouvelle une fois par jour à une heure tirée dans 6-10 h, 13-17 h ou 19-23 h (heure de Paris), la même pour tous ; chaque partie vit 24 h. Le niveau vient de la graine (1 + graine % 3) : il change les stocks de départ, l'influence et la difficulté du metteur en scène. La graine n'est plus visible que dans l'atelier.
+
 ## 0.0.336
 
 - C507 (étape 1 du metteur en scène) : src/sim/metteur.ts et réglages src/data/metteur.ts. Calendrier bâti au lancement avec la graine (créneaux tous les 30 à 45 jours, jours des attaques et des lunes écrites, délai de chaque suite) ; priorités ouverture, suite, histoire, aide, fond ; écart minimal de 15 jours ; aides limitées à 2, jamais de suite, jamais pendant l'objectif final, coupées en partie classée. Actif seulement pour un scénario qui a le champ « metteur » ; les anciens champs restent lus. Étiquette de partie (graine, version, révision, difficulté, aides) envoyée avec les stats, l'avis et le bug.

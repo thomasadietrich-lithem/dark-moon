@@ -17,6 +17,8 @@ import { vignetteVariation } from "../render/variation";
 import { illustrationGoutte } from "./evenement";
 import { CSS_BUG, ICONE_BUG, bugHtml, brancherBug } from "./bug";
 import { graineDe, normaliserGraine } from "../world/generation";
+import { partiesDuJour } from "../world/jour";
+import { CSS_LIBRE, libreHtml, rafraichirRestes } from "./libre";
 
 declare const __VERSION__: string;
 declare const __CAMPAGNE__: string[];
@@ -395,7 +397,7 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .credits{font-size:12.5px;line-height:1.5;opacity:.85;max-height:250px;overflow:auto}
 `;
 
-type Ecran = "menu" | "jouer" | "boutique" | "campagne" | "savoir" | "credits" | "pause" | "prm" | "conf" | "fin" | "accord" | "bug";
+type Ecran = "menu" | "jouer" | "boutique" | "campagne" | "savoir" | "credits" | "pause" | "prm" | "conf" | "fin" | "accord" | "bug" | "libre";
 
 declare const __LUNE_COURONNE__: string;
 
@@ -412,6 +414,9 @@ export class Menu {
   private bugEnvoye = false;
   private ongletPrm = 0;
   private missionVue = -1;
+  /** Partie du jour choisie sur l'écran « Terres sauvages » (0 à 2). */
+  private jourVue = 1;
+  private minuteurJour = 0;
   private fin: { cause: string; jour: number; victoire: boolean; etoiles: number; texte?: string; gravure?: string; suivante?: () => void; morts?: number } | null = null;
   private victoireOpts: { texte?: string; gravure?: string; suivante?: () => void; morts?: number } = {};
 
@@ -419,7 +424,7 @@ export class Menu {
     enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
     poserRegistre();
     const css = document.createElement("style");
-    css.textContent = CSS + CSS_STATS + CSS_BUG;
+    css.textContent = CSS + CSS_STATS + CSS_BUG + CSS_LIBRE;
     document.head.appendChild(css);
     this.root.className = "m5";
     const fond = document.createElement("div");
@@ -448,7 +453,7 @@ export class Menu {
   private retour(): void {
     const e = this.ecran;
     if (e === "jouer" || e === "boutique" || e === "savoir") this.montrer("menu");
-    else if (e === "campagne") this.montrer("jouer");
+    else if (e === "campagne" || e === "libre") this.montrer("jouer");
     else if (e === "credits") this.montrer("savoir");
     else if (e === "prm") this.montrer(this.retourPrm);
     else if (e === "conf") this.montrer("prm");
@@ -704,7 +709,7 @@ export class Menu {
       return `${retour}<div class="haut kick">${t("Nouvelle partie")}</div>
 <div class="choixjeu">
  <div class="voie panel"><div class="mgrand">${I.drapeau}</div><div class="kick">${t("Campagne")}</div><h2>${t("La Lune Noire")}</h2><div class="prog">${Math.min(5, gagnees)} / 5</div><div class="bas"><button class="btn" data-a="campagne">${t("Jouer")}</button></div></div>
- <div class="voie panel${libreOuverte ? "" : " ferme"}"><div class="mgrand">${I.carte}</div><div class="kick">${t("Partie libre")}</div><h2>${t("Terres sauvages")}</h2><div class="prog">${libreOuverte ? etoilesTxt(etl) : t("Terminez d'abord La Lune Noire")}</div><div class="graine"><label for="m5graine">${t("Graine")}</label><input id="m5graine" inputmode="numeric" maxlength="6" value="${PREFS.lire("graine", graineDe(Date.now()))}"><button class="de" data-a="graine" aria-label="${t("Nouvelle graine")}">⚄</button></div><div class="bas"><button class="btn" data-a="libre">${t("Jouer")}</button></div></div>
+ <div class="voie panel${libreOuverte ? "" : " ferme"}"><div class="mgrand">${I.carte}</div><div class="kick">${t("Partie libre")}</div><h2>${t("Terres sauvages")}</h2><div class="prog">${libreOuverte ? etoilesTxt(etl) : t("Terminez d'abord La Lune Noire")}</div><div class="bas"><button class="btn" data-a="jour">${t("Jouer")}</button></div></div>
 </div>`;
     }
     if (e === "boutique") {
@@ -713,6 +718,7 @@ export class Menu {
       return `${retour}<div class="haut kick">${t("Boutique")}</div><button class="restaurer" data-a="restaurer">${t("Restaurer mes achats")}</button>
 <div class="shop">${offre("guetteur", "Les Marches du Nord", "La neige ne fond plus. Les morts marchent sur la glace.", "Chapitre II · 5 missions", "4,99 €", true)}${offre("ecarlate", "La Nuit écarlate", "Une lune de sang qui ne se couche jamais.", "Scénario · 1 longue partie", "2,99 €")}${offre("lac", "Le Lac aux brumes", "Gouverner deux rives qu'un lac sépare.", "Scénario · 1 longue partie", "2,99 €")}</div>`;
     }
+    if (e === "libre") return libreHtml(partiesDuJour(Date.now()), this.jourVue, Date.now(), t, gravure, PREFS.lire<Record<string, number>>("etoiles", {}), __ATELIER__);
     if (e === "campagne") {
       const cours = Math.min(gagnees, MISSIONS.length - 1);
       if (this.missionVue < 0) this.missionVue = Math.min(cours, ECRITES - 1);
@@ -867,6 +873,14 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
         this.actions.nouvellePartie("libre", 1, g);
         this.fermer();
       },
+      // parties du jour (Thomas, 2026-12-21) : l'écran « Terres sauvages », puis la partie choisie
+      jour: () => this.montrer("libre"),
+      jourjouer: () => {
+        const p = partiesDuJour(Date.now())[this.jourVue];
+        if (!p) return;
+        this.actions.nouvellePartie("libre", 1, p.graine);
+        this.fermer();
+      },
       graine: () => {
         const i = this.sc.querySelector<HTMLInputElement>("#m5graine");
         if (i) i.value = String(graineDe(Date.now() ^ Number(i.value)));
@@ -969,6 +983,17 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
         fin?.classList.remove("ecrit");
         etat();
       };
+    }
+    window.clearInterval(this.minuteurJour);
+    if (e === "libre") {
+      sc.querySelectorAll<HTMLElement>(".pj").forEach((b) => (b.onclick = () => ((this.jourVue = Number(b.dataset.p)), this.montrer("libre"))));
+      const debut = partiesDuJour(Date.now()).map((p) => p.graine).join();
+      this.minuteurJour = window.setInterval(() => {
+        if (this.ecran !== "libre" || !this.affiche) return window.clearInterval(this.minuteurJour);
+        // une place vient de se renouveler : l'écran se redessine avec la nouvelle partie
+        if (partiesDuJour(Date.now()).map((p) => p.graine).join() !== debut) return this.montrer("libre");
+        rafraichirRestes(sc, Date.now(), (x) => tr(x));
+      }, 20_000);
     }
     if (e === "campagne")
       sc.querySelectorAll<SVGElement>(".noeud, .zone").forEach((g) => {

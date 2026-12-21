@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import "./libre.test";
 import assert from "node:assert/strict";
 import { Rng } from "../src/core/rng";
 import { newGame, save, load } from "../src/core/game";

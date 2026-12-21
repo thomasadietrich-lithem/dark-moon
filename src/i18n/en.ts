@@ -1485,4 +1485,12 @@ export const EN: Record<string, string> = {
   "Une case est tombée : un habitant est mort et ses bâtiments brûlent. Envoyez une escouade pour les sauver.": "A tile has fallen: a villager died and its buildings are burning. Send a squad to save them.",
   "Une case est tombée aux mains de l'ennemi : un habitant est mort.": "A tile has fallen to the enemy: a villager died.",
   "Les morts ont mis le feu à une de vos cases et tué un habitant. Chassez-les pour éteindre l'incendie.": "The dead set fire to one of your tiles and killed a villager. Drive them out to put the fire out.",
+  "Douce": "Gentle",
+  "Rude": "Harsh",
+  "Disparaît dans": "Disappears in",
+  "Objectif final :": "Final goal:",
+  "Les parties du jour": "Today's games",
+  "Partie du jour": "Game of the day",
+  "âge": "age",
+  "Difficulté :": "Difficulty:",
 };

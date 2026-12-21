@@ -44,6 +44,7 @@ import { poserEcheanceFrise, poserLuneNoire } from "./render/frise";
 import type { Evenement } from "./data/scenarios/s01";
 import { S01, type ElementCarte, type Scenario } from "./data/scenarios/s01";
 import { scenarioDe, MISSIONS, DEF, ageDepart, recherchesDepart } from "./data/missions";
+import { niveauDe } from "./world/generation";
 import { variationDe } from "./data/cartes";
 import { Devoilement } from "./ui/devoilement";
 import { FINAL, OBJECTIFS, chargerObjectifs, type EtatObjectif } from "./data/objectifs";
@@ -3296,7 +3297,7 @@ function scenario(): void {
     briefingFait = true;
     briefingsVus.add(SC.id);
     horloge.bloquer("briefing", true);
-    evenement.briefing(`${tr(SC.campagne)} · ${tr("Mission")} ${SC.mission}`, tr(SC.titre), tr(SC.recit), () => horloge.bloquer("briefing", false));
+    evenement.briefing(SC.mission ? `${tr(SC.campagne)} · ${tr("Mission")} ${SC.mission}` : tr(SC.campagne), tr(SC.titre), tr(SC.recit), () => horloge.bloquer("briefing", false));
     return;
   }
   // événements clés : le mois N de la partie (le mois 1 commence à l'arrivée)
@@ -4528,7 +4529,8 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   // C507 : le metteur en scène bâtit son calendrier une fois, avec la graine de la partie libre, ou celle du scénario de
   // campagne et de sa révision (une mission rejouée garde le même calendrier)
   jeu.graineMetteur = jeu.graine ?? graineTexte(`${SC.id}:${(SC as { revision?: number }).revision ?? 0}`);
-  jeu.difficulte = "normale";
+  // partie libre : la difficulté vient de la graine (1 + graine % 3 : douce, normale, rude ; fil MODE LIBRE, 2026-12-21)
+  jeu.difficulte = m === "libre" && jeu.graine ? ((["douce", "normale", "rude"] as const)[niveauDe(jeu.graine) - 1] ?? "normale") : "normale";
   jeu.classee = false;
   jeu.aidesRecues = [];
   if (SC.metteur) jeu.calendrier = batirCalendrier(jeu.graineMetteur, SC.metteur);

@@ -96,5 +96,16 @@ export const TITRES = ["Les terres sans maître", "Le domaine des brumes", "La m
 export const RECIT_LIBRE = "Une terre sauvage, tirée au sort. Bâtissez, explorez, et tenez bon face à la nuit.";
 export const CAMPAGNE_LIBRE = "Partie libre";
 
+/**
+ * Niveau d'une partie libre (Thomas, 2026-12-21 : douce, normale, rude ; une lune pleine par niveau). Il vient de la
+ * graine elle-même (1 + graine % 3), pour qu'une graine rejouée ou tapée dans l'atelier garde son niveau. En attendant
+ * la bibliothèque d'intrigues, il joue sur les stocks de départ et sur l'influence des factions.
+ */
+export const NIVEAUX = {
+  1: { nom: "Douce", stocks: 1.3, influence: -5 },
+  2: { nom: "Normale", stocks: 1, influence: 0 },
+  3: { nom: "Rude", stocks: 0.75, influence: 8 },
+} as Record<number, { nom: string; stocks: number; influence: number }>;
+
 /** Plus grande graine (on l'affiche en entier : six chiffres au plus). */
 export const GRAINE_MAX = 999999;
