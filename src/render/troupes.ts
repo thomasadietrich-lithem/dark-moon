@@ -110,7 +110,50 @@ const RANGEES: Record<number, number[]> = { 1: [2, 2], 2: [3, 3], 3: [3, 3, 3], 
 /** Direction de la tête du loup dans son image (vers le haut à droite). */
 const ANGLE_LOUP = Math.atan2(-1.2, 1);
 
-export function dessinerBande(g: Ctx, famille: string, cranes: number, x: number, y: number, t: number, graine: number, marche: boolean, dir?: [number, number]): void {
+export function dessinerBande(g: Ctx, famille: string, cranes: number, x: number, y: number, t: number, graine: number, marche: boolean, dir?: [number, number], etat?: { dort?: boolean; eveil?: number; actif?: boolean }): void {
+  const dort = !!etat?.dort && !marche;
+  if (dort) {
+    // brume bleue au sol
+    const r = 34;
+    const gr = g.createRadialGradient(x + 4, y + 10, 0, x + 4, y + 10, r);
+    gr.addColorStop(0, "rgba(120,150,230,0.42)");
+    gr.addColorStop(1, "rgba(120,150,230,0)");
+    g.save();
+    g.translate(x + 4, y + 10);
+    g.scale(1, 0.55);
+    g.translate(-(x + 4), -(y + 10));
+    g.fillStyle = gr;
+    g.fillRect(x + 4 - r, y + 10 - r, 2 * r, 2 * r);
+    g.restore();
+  } else if (etat?.actif && !marche) {
+    // halo rouge au sol
+    const r = 30;
+    const gr = g.createRadialGradient(x + 4, y + 10, 0, x + 4, y + 10, r);
+    gr.addColorStop(0, "rgba(220,50,36,0.35)");
+    gr.addColorStop(1, "rgba(220,50,36,0)");
+    g.save();
+    g.translate(x + 4, y + 10);
+    g.scale(1, 0.55);
+    g.translate(-(x + 4), -(y + 10));
+    g.fillStyle = gr;
+    g.fillRect(x + 4 - r, y + 10 - r, 2 * r, 2 * r);
+    g.restore();
+  }
+  if (etat?.eveil !== undefined) {
+    // réveil : trois anneaux rouges qui s'élargissent, une seule fois
+    const k = etat.eveil;
+    g.save();
+    g.lineWidth = 1.6;
+    for (let i = 0; i < 3; i++) {
+      const q = Math.min(1, Math.max(0, k * 1.4 - i * 0.18));
+      if (q <= 0) continue;
+      g.strokeStyle = `rgba(236,60,44,${(0.9 * (1 - q)).toFixed(3)})`;
+      g.beginPath();
+      g.ellipse(x + 4, y + 12, 10 + 34 * q, (10 + 34 * q) * 0.42, 0, 0, Math.PI * 2);
+      g.stroke();
+    }
+    g.restore();
+  }
   const rangees = RANGEES[Math.min(5, Math.max(1, cranes))];
   const pos: [number, number, number][] = [];
   const ec = famille === "betes" ? 1.9 : 1.6;
@@ -138,8 +181,52 @@ export function dessinerBande(g: Ctx, famille: string, cranes: number, x: number
     }
     return { x: x + (px + dx) * U_CARTE, y: y + (py + dy) * U_CARTE, flip: famille === "betes" ? false : marche ? versGauche : hash(graine * 7 + i) < 0.5, rot, i };
   });
-  porteur(g, famille, x, y, t + graine);
-  for (const m of items.sort((a, b) => Math.round(a.y / 4) - Math.round(b.y / 4))) sprite(g, `${famille}_homme0`, m.x, m.y, m.flip, 1, m.rot);
+  // endormie : la bannière est couchée à terre, les hommes ne bougent presque plus
+  if (dort) porteur(g, famille, x - 18, y + 6, 0, 0.9, -1.35);
+  else porteur(g, famille, x, y, t + graine);
+  for (const m of items.sort((a, b) => Math.round(a.y / 4) - Math.round(b.y / 4))) sprite(g, `${famille}_homme0`, m.x, m.y, m.flip, dort ? 0.85 : 1, m.rot);
+  if (dort) {
+    // « z z z » qui montent doucement
+    g.save();
+    g.fillStyle = "rgba(200,214,255,0.9)";
+    g.textAlign = "center";
+    for (let i = 0; i < 3; i++) {
+      const ph = (t * 0.35 + i / 3) % 1;
+      g.globalAlpha = Math.sin(ph * Math.PI);
+      g.font = `bold ${Math.round(7 + i * 2 + ph * 3)}px Georgia, serif`;
+      g.fillText("z", x + 16 + ph * 14 + i * 3, y - 14 - ph * 26 - i * 4);
+    }
+    g.restore();
+  } else if (etat?.actif || etat?.eveil !== undefined) {
+    // œil rouge ouvert au-dessus de la bannière ; « ! » au réveil
+    const ey = y - 66, ex = x + 4;
+    g.save();
+    g.fillStyle = "rgba(14,10,18,0.85)";
+    g.beginPath();
+    g.ellipse(ex, ey, 9, 5.5, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#e8402e";
+    g.beginPath();
+    g.moveTo(ex - 8, ey);
+    g.quadraticCurveTo(ex, ey - 6, ex + 8, ey);
+    g.quadraticCurveTo(ex, ey + 6, ex - 8, ey);
+    g.fill();
+    g.fillStyle = "#14080a";
+    g.beginPath();
+    g.arc(ex, ey, 2.4, 0, Math.PI * 2);
+    g.fill();
+    if (etat?.eveil !== undefined) {
+      g.globalAlpha = Math.min(1, (1 - etat.eveil) * 3);
+      g.fillStyle = "#ff7a4a";
+      g.strokeStyle = "rgba(14,10,18,0.9)";
+      g.lineWidth = 2.5;
+      g.font = "bold 16px Georgia, serif";
+      g.textAlign = "center";
+      g.strokeText("!", ex, ey - 12);
+      g.fillText("!", ex, ey - 12);
+    }
+    g.restore();
+  }
 }
 
 /**

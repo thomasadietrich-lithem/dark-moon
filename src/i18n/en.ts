@@ -1379,4 +1379,8 @@ export const EN: Record<string, string> = {
   "Cette mission a changé depuis votre dernière partie : elle recommence au début.": "This mission has changed since your last game: it starts again from the beginning.",
   "Abattre 5 bandes de squelettes": "Destroy 5 bands of skeletons",
   "Lune Noire": "Black Moon",
+  "Une de vos escouades tient déjà cette case. Placez celle-ci sur une case voisine : elle la soutiendra.": "One of your squads already holds this tile. Place this one on a neighbouring tile: it will support it.",
+  "Case reprise · {nom} est à nous.": "Tile retaken · {nom} is ours.",
+  "Incendie éteint.": "Fire put out.",
+  "Case": "Tile",
 };

@@ -16,7 +16,7 @@ import { Astuces } from "./ui/astuces";
 import { Cibles, PERIODE } from "./ui/cibles";
 import { fixerAgeCitadelle, picto, pictoSrc } from "./render/pictos";
 import { rafraichirPrix } from "./ui/prixvivants";
-import type { Statut } from "./data/carte";
+import { BIOME_NOM, type Statut } from "./data/carte";
 import { CHANCE_NIVEAU, EV_INFLUENCE, niveauInfluence } from "./data/scenarios/influence";
 import { EV_GATEE, GATEE_DES_MISSION, GATEE_EVENEMENT } from "./data/nourriture_gatee";
 import { newGame, type Game } from "./core/game";
@@ -1067,6 +1067,12 @@ function jeuTap(mx: number, my: number): void {
     escouadeChoisie = null;
     // C365 : les escouades ne vont pas sur une contrée fermée
     if (e && id !== null && map.fermees.has(id)) { toast(tr("Cette contrée reste fermée pendant cette mission.")); son.jouer("action_impossible"); return map.select(null); }
+    // C460 (Thomas, 2026-12-21, option 1 validée) : une seule de vos escouades par case ; les autres soutiennent d'à côté
+    if (e && id !== null && id !== e.tuile && id !== map.citadelle && jeu.escouades.some((x) => x.id !== e.id && (x.vers ?? x.tuile) === id)) {
+      toast(tr("Une de vos escouades tient déjà cette case. Placez celle-ci sur une case voisine : elle la soutiendra."));
+      son.jouer("action_impossible");
+      return map.select(null);
+    }
     if (e && id !== null && !map.hidden.has(id)) {
       const b = map.fiches[id];
       const p = e.vers !== undefined ? positions().get(e.id) : undefined;
@@ -1187,7 +1193,7 @@ function finirChantiers(): void {
       map.setStatut(c.tuile, "possede");
       son.jouer("revendication");
       // s05 : une case perdue revendiquée à nouveau compte comme reprise
-      if (jeu.perdues?.includes(c.tuile)) { jeu.perdues = jeu.perdues.filter((x) => x !== c.tuile); (jeu.reprises ??= []).push(horloge.jour); }
+      if (jeu.perdues?.includes(c.tuile)) { jeu.perdues = jeu.perdues.filter((x) => x !== c.tuile); (jeu.reprises ??= []).push(horloge.jour); caseReprise(c.tuile); }
     }
     else if (c.type === "construction" && c.tuile !== map.citadelle) {
       map.batiments.set(c.tuile, { picto: map.fiches[c.tuile].ressource ?? "maison", niveau: c.niveau ?? 1 });
@@ -2115,6 +2121,7 @@ function banderLuneDeSang(rang: number): void {
   const annee = Math.floor(horloge.jour / 360);
   const b = jeu.bataille.ajouterBande("morts", Math.min(4, 2 + annee), tuile, horloge.jour);
   b.butFixe = true;
+  b.lune = true;
   b.corrompt = false;
   b.but = "citadelle";
   jeu.attaques = (jeu.attaques ?? 0) + 1;
@@ -2419,7 +2426,7 @@ function combats(): void {
         map.setStatut(id, "possede");
         jeu.perdues = (jeu.perdues ?? []).filter((x) => x !== id);
         (jeu.reprises ??= []).push(horloge.jour);
-        toast(tr("Incendie éteint : la case vous revient."));
+        caseReprise(id, tr("Incendie éteint."));
       } else if (horloge.jour >= f.debut + f.duree) {
         delete jeu.feux[id];
         jeu.batiments.delete(id);
@@ -2435,7 +2442,7 @@ function combats(): void {
       delete B.corruption[id];
       map.setStatut(id, "possede");
       (jeu.reprises ??= []).push(horloge.jour);
-      toast(tr("L'ennemi est chassé : la case vous revient."));
+      caseReprise(id);
     }
     map.contestees = jeu.contestees;
     map.feux = new Map(Object.entries(jeu.feux).map(([k, f]) => [Number(k), Math.min(1, (horloge.jour - f.debut) / f.duree)]));
@@ -3487,20 +3494,58 @@ const ARRIVEE_BANDE = 3;
  * pleine = départ. La case visée est teintée de rouge. Jamais pour nos escouades.
  */
 const annonceFront = new Map<string, [number, number, number, number]>();
+/**
+ * C470 (Thomas, 2026-12-21 15 h 50 : « une flèche qui a atterri au milieu d'une tuile ») : point de la flèche d'une bande,
+ * à cheval sur la frontière entre sa case et la case visée. On parcourt le chemin par pas de 2 px ; si le premier point
+ * hors de la case de départ n'est pas dans la case visée, on prend le point de leur frontière commune le plus proche.
+ */
+function frontiereAnnonce(de: number, vers: number, ch: { pts: [number, number][]; cum: number[] }): [number, number, number, number] {
+  const L = ch.cum[ch.cum.length - 1] || 1;
+  const pas = Math.min(0.5, 2 / L);
+  let prev = map.pointSur(ch, 0);
+  for (let u = pas; u <= 1 + 1e-9; u += pas) {
+    const q = map.pointSur(ch, Math.min(1, u));
+    const r = map.regionAt(q[0], q[1]);
+    if (r !== de && r !== null) {
+      if (r === vers) {
+        const dx = q[0] - prev[0], dy = q[1] - prev[1], n = Math.hypot(dx, dy) || 1;
+        return [(q[0] + prev[0]) / 2, (q[1] + prev[1]) / 2, dx / n, dy / n];
+      }
+      break;
+    }
+    prev = q;
+  }
+  // frontière commune : un point du contour de la case visée qui touche la case de départ, le plus près du départ
+  const cx = map.fiches[de].x, cy = map.fiches[de].y, vx = map.fiches[vers].x, vy = map.fiches[vers].y;
+  let best: [number, number] | null = null, bd = Infinity;
+  for (const [x, y] of map.contourCase(vers)) {
+    let touche = false;
+    for (let a = 0; a < 8 && !touche; a++) touche = map.regionAt(x + 4 * Math.cos(a * Math.PI / 4), y + 4 * Math.sin(a * Math.PI / 4)) === de;
+    if (!touche) continue;
+    const d = Math.hypot(x - cx, y - cy);
+    if (d < bd) { bd = d; best = [x, y]; }
+  }
+  const dx = vx - cx, dy = vy - cy, n = Math.hypot(dx, dy) || 1;
+  if (best) return [best[0], best[1], dx / n, dy / n];
+  return [(cx + vx) / 2, (cy + vy) / 2, dx / n, dy / n];
+}
+
+/** C469 (Thomas, 2026-12-21, §9) : case reprise à l'ennemi : animation sur la carte et mot dans la cloche, sans fenêtre. */
+function caseReprise(id: number, avant = ""): void {
+  map.animerReprise(id);
+  const f = map.fiches[id];
+  const nom = f ? tr(BIOME_NOM[f.biome] ?? "Case") : tr("Case");
+  toast(`${avant ? avant + " " : ""}${tr("Case reprise · {nom} est à nous.").replace("{nom}", nom)}`);
+  son.jouer("revendication");
+}
+
 function dessinerAnnonce(g: CanvasRenderingContext2D, b: Bande, ch: { pts: [number, number][]; cum: number[] }, jour: number): void {
   if (b.vers === undefined || b.depart === undefined) return;
   const k = Math.min(1, Math.max(0, 1 - (b.depart - jour) / ANNONCE_DEPART));
   const cle = `${b.id}:${b.tuile}:${b.vers}`;
   let f = annonceFront.get(cle);
   if (!f) {
-    // premier point du chemin hors de la case de départ : la frontière
-    let i = 1;
-    while (i < ch.pts.length - 1 && map.regionAt(ch.pts[i][0], ch.pts[i][1]) === b.tuile) i++;
-    const [fx, fy] = ch.pts[i], [ax, ay] = ch.pts[Math.max(0, i - 1)];
-    let dx = fx - ax, dy = fy - ay;
-    const n = Math.hypot(dx, dy) || 1;
-    dx /= n; dy /= n;
-    f = [fx, fy, dx, dy];
+    f = frontiereAnnonce(b.tuile, b.vers, ch);
     if (annonceFront.size > 200) annonceFront.clear();
     annonceFront.set(cle, f);
   }
@@ -3786,6 +3831,24 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     if (horloge.vitesse !== VITESSES[0]) horloge.vitesse = VITESSES[0];
   }
   for (const an of annonces) if (aDessiner.some((d) => d.b === an.b && !d.ombre)) dessinerAnnonce(g, an.b, an.ch, jour);
+  // C460 : liens de soutien, en pointillé courbe qui défile, doré pour vous (citadelle comprise), rouge pour l'ennemi
+  for (const so of B.soutiens) {
+    if (!vu(so.combat) || !vu(so.de)) continue;
+    const [x0, y0] = so.citadelle ? [cxC, cyC - 30] : centre(so.de);
+    const [x1, y1] = centre(so.combat);
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 - Math.hypot(x1 - x0, y1 - y0) * 0.22;
+    g.save();
+    g.setLineDash([5 * px, 6 * px]);
+    g.lineDashOffset = -t * 22 * px;
+    g.lineCap = "round";
+    g.lineWidth = 4.5 * px;
+    g.strokeStyle = "rgba(14,10,18,0.55)";
+    g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); g.stroke();
+    g.lineWidth = 2.4 * px;
+    g.strokeStyle = so.camp === "allie" ? "rgba(255,214,120,0.95)" : "rgba(236,64,48,0.95)";
+    g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); g.stroke();
+    g.restore();
+  }
   for (const d of aDessiner) {
     // les ombres dans la brume ne se dessinent que dans la passe « brume » (au-dessus des nuages)
     if (d.ombre) continue;
@@ -3797,7 +3860,10 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       continue;
     }
     g.globalAlpha = d.a ?? 1;
-    dessinerBande(g, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined || (d.a ?? 1) < 1, d.dir);
+    // C453 : endormie (bannière couchée, brume bleue, z z z), réveil (anneaux rouges et « ! »), active (œil rouge)
+    const depuisEveil = d.b.eveilA !== undefined ? jour - d.b.eveilA : 99;
+    dessinerBande(g, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined || (d.a ?? 1) < 1, d.dir,
+      { dort: !!d.b.dort, eveil: depuisEveil < 2.5 ? depuisEveil / 2.5 : undefined, actif: !d.b.dort && (d.b.eveilJusqu ?? -1) > jour });
     cranesSous(g, d.b.cranes, d.x, d.y + 30, px);
     g.globalAlpha = 1;
   }
@@ -4258,6 +4324,11 @@ requestAnimationFrame(draw);
   // essais : ouvrir une fenêtre d'explication du scénario (C446)
   /** C464 : temps moyen d'un dessin complet de la carte, en ms, sans et avec WebGL (même image, carte graphique attendue). */
   mesureCarte: (n = 30) => mesureCarte(n),
+  /** C470 : point de la flèche d'une bande entre deux cases (essai). */
+  frontiere: (a: number, b: number) => {
+    const [x0, y0] = map.terreProche(map.fiches[a].x + 22, map.fiches[a].y, a), [x1, y1] = map.terreProche(map.fiches[b].x + 22, map.fiches[b].y, b);
+    return frontiereAnnonce(a, b, map.chemin(x0, y0, x1, y1, a, b));
+  },
   fenetre: (f: (typeof fenetresEnAttente)[number]) => { fenetresEnAttente.push(f); },
   /** C467 : robot d'essai, lance (ou met en file) une recherche par son id (ex. « troupes2 »). */
   rechercher: (id: string) => { const t = TECHNOS.find((x) => x.id === id); return !!t && !!arbre && (arbre.lancer(t) || arbre.mettreEnFile(t)); },

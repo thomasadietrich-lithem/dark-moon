@@ -167,6 +167,10 @@ export class AnimatedMap {
   private gl: CarteGL | null | undefined;
   /** C464 : change à chaque nouveau brouillard, pour renvoyer ses calques à la carte graphique. */
   private versionBrume = 0;
+  /** C469 : cases reprises à l'ennemi, avec l'instant (secondes réelles) du début de l'animation. */
+  private reprisesAnim = new Map<number, number>();
+  /** C469 (Thomas, 2026-12-21, §9 du brief troupes) : la case reprise s'anime (cendre qui s'efface, liseré doré). */
+  animerReprise(id: number): void { this.reprisesAnim.set(id, performance.now() / 1000); }
   /** C464 : WebGL même sans vraie carte graphique (essais, « ?gl=1 »). */
   forcerWebGL = false;
   /** C464 : la carte est-elle dessinée en WebGL à cette image ? (essais, mesure) */
@@ -1392,6 +1396,54 @@ export class AnimatedMap {
     }
   }
 
+  /** C469 : 2,6 s : la teinte de cendre s'efface, des cendres s'envolent, un liseré doré fait le tour (0,5 s) puis se calme. */
+  private dessinerReprises(g: CanvasRenderingContext2D, px: number): void {
+    const now = performance.now() / 1000;
+    for (const [id, t0] of this.reprisesAnim) {
+      const s = now - t0;
+      if (s > 2.6 || s < 0) { this.reprisesAnim.delete(id); continue; }
+      const pts = this.contourCase(id);
+      if (pts.length < 4) continue;
+      const f = this.fiches[id];
+      g.save();
+      const trace = () => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const [x, y] of pts) g.lineTo(x, y); g.closePath(); };
+      // cendre rouge qui s'efface
+      trace();
+      g.fillStyle = `rgba(150,40,32,${(0.45 * Math.max(0, 1 - s / 1.4)).toFixed(3)})`;
+      g.fill();
+      // cendres qui s'envolent
+      g.fillStyle = "rgba(255,150,70,0.9)";
+      for (let i = 0; i < 18; i++) {
+        const h = Math.sin(id * 97 + i * 13.1) * 0.5 + 0.5, h2 = Math.sin(id * 31 + i * 7.7) * 0.5 + 0.5;
+        const q = (s * 0.7 + h) % 1;
+        g.globalAlpha = Math.max(0, 1 - s / 2.2) * Math.sin(q * Math.PI);
+        g.fillRect(f.x - 50 + h2 * 100 + Math.sin(q * 6 + i) * 6, f.y + 20 - q * 70 - h * 20, 2.2 * px, 2.2 * px);
+      }
+      g.globalAlpha = 1;
+      // liseré doré qui fait le tour en 0,5 s, puis se calme
+      let L = 0;
+      for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      const k = Math.min(1, s / 0.5);
+      g.setLineDash([L * k, L]);
+      g.lineWidth = (3.2 - 1.4 * Math.min(1, Math.max(0, s - 0.5) / 1.2)) * px;
+      g.strokeStyle = `rgba(255,214,120,${(0.95 * (s < 1.6 ? 1 : Math.max(0, 1 - (s - 1.6)))).toFixed(3)})`;
+      trace();
+      g.stroke();
+      g.setLineDash([]);
+      // deux cercles dorés au sol, au pied de l'escouade
+      for (let i = 0; i < 2; i++) {
+        const q = Math.min(1, Math.max(0, (s - 0.3 - i * 0.25) / 1.3));
+        if (q <= 0 || q >= 1) continue;
+        g.strokeStyle = `rgba(255,214,120,${(0.9 * (1 - q)).toFixed(3)})`;
+        g.lineWidth = 2 * px;
+        g.beginPath();
+        g.ellipse(f.x, f.y + 12, 16 + 30 * q, (16 + 30 * q) * 0.42, 0, 0, Math.PI * 2);
+        g.stroke();
+      }
+      g.restore();
+    }
+  }
+
   private refreshFog(): void {
     if (!this.fog || !this.fx) return;
     this.fog.rebuild(this.hidden);
@@ -1972,6 +2024,7 @@ export class AnimatedMap {
       this.attaqueCle = ca;
       this.calqueUni(att, [255, 60, 40], this.attaque);
     }
+    this.dessinerReprises(g, px);
     this.dessinerBoosts(g, t, px);
     this.dessinerSoins(g, t, px);
     // C329 (Thomas, 2026-12-19 21 h 40) : territoire contesté = frontière en tirets rouge orangé qui défilent, et qui

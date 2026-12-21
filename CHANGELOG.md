@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.317 — 2026-12-21
+
+- Combat (C460) : une seule escouade par camp et par case (citadelle exceptée). Les escouades et bandes des cases voisines soutiennent le combat (+25 % de dégâts, 2 au plus par camp), la citadelle aussi ; liens en pointillés dorés (nous) ou rouges (ennemis).
+- Bandes endormies ou actives (C453) : une bande endormie ne bouge pas et n'est pas attirée par une escouade qui passe à côté. Entrer sur une case ennemie la réveille avec ses voisines, qui marchent sur l'escouade. Une bande s'endort sur la case qu'elle a annexée, et se rendort 10 jours après la dernière provocation. Bannière couchée, brume bleue et « z » ; réveil en anneaux rouges ; œil rouge quand elle est active.
+- Case reprise (C469) : la cendre s'efface, un liseré doré fait le tour de la case, avec une notification dans la cloche.
+- Flèche de départ des bandes (C470) : toujours à cheval sur la frontière entre les deux cases (vérifié sur les 190 paires de la mission 5).
+
 ## 0.0.316
 - C468 : carte WebGL en précision haute (téléphones), rien au-delà des nuages du bord (comme l'ancien dessin) ; la mesure « ?mesure=1 » ne lit plus le canevas du jeu (elle le passait en rendu logiciel).
 

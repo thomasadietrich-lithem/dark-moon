@@ -189,7 +189,7 @@ test("l'escouade de niveau I bat aisément une bande de squelettes (2 crânes, m
   }
 });
 
-test("une escouade présente purifie une case corrompue, et le bruit attire les bandes voisines", async () => {
+test("une escouade présente purifie une case corrompue, et les bandes voisines soutiennent (C460)", async () => {
   const { Bataille, pvMaxEscouade } = await import("../src/core/combat");
   const B = new Bataille();
   const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 10), possede: () => false, distance: () => 1, citadelle: 0 };
@@ -198,13 +198,14 @@ test("une escouade présente purifie une case corrompue, et le bruit attire les 
   const A = [{ id: 1, tuile: 5, pv, pvMax: pv, xp: 0 }];
   for (let j = 401; j <= 411; j++) B.avance(j, A, 0, carte);
   assert.ok((B.corruption[5] ?? 0) < 100 - 30, `corruption ${B.corruption[5]}`);
-  // combat sur la case 5 : une bande au repos en 6 accourt
+  // combat sur la case 5 : la bande au repos en 6 ne vient plus (une bande par case, C460) : elle soutient d'à côté
   const b1 = B.ajouterBande("morts", 1, 5, 412);
   b1.repos = 9999;
   const b2 = B.ajouterBande("morts", 1, 6, 412);
   b2.repos = 9999;
   B.avance(412.5, A, 0, carte);
-  assert.equal(b2.vers, 5);
+  assert.notEqual(b2.vers, 5);
+  assert.ok(B.soutiens.some((x) => x.combat === 5 && x.de === 6 && x.camp === "ennemi"));
 });
 
 test("rythme : départ fixe en campagne, variable en partie libre, à graine", async () => {
@@ -708,4 +709,89 @@ test("C459 : la croissance de la population suit l'état du royaume", async () =
   assert.equal(j.departs(), CROISSANCE.departsTerreur, "en Terreur : des départs");
   j.stocks.population = 1;
   assert.equal(j.departs(), 0, "jamais sous 1 habitant");
+});
+
+// C453 / C460 (Thomas, 2026-12-21) : bandes endormies, provocation, soutien des cases voisines
+function grille6() {
+  const N = 6;
+  const voisins = (id: number): number[] => {
+    const x = id % N, y = Math.floor(id / N), v: number[] = [];
+    if (x > 0) v.push(id - 1);
+    if (x < N - 1) v.push(id + 1);
+    if (y > 0) v.push(id - N);
+    if (y < N - 1) v.push(id + N);
+    return v;
+  };
+  const miens = new Set([0, 1, 6, 7]);
+  return { voisins, possede: (id: number) => miens.has(id), distance: (a: number, b: number) => Math.abs((a % N) - (b % N)) + Math.abs(Math.floor(a / N) - Math.floor(b / N)), citadelle: 0 };
+}
+
+test("C453 : une escouade qui passe à côté d'une bande endormie ne la réveille pas", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  const carte = grille6();
+  const B = new Bataille();
+  B.rngEtat = 7;
+  const b = B.ajouterBande("morts", 2, 15, 0);
+  B.corruption[15] = 100;
+  b.dort = true;
+  b.ne = -10;
+  // escouade sur la case 14, voisine, neutre
+  const allies = [{ id: 1, tuile: 14 }];
+  for (let j = 1; j <= 60; j++) B.avance(j, allies, 1, carte);
+  assert.equal(b.dort, true);
+  assert.equal(b.tuile, 15);
+  assert.equal(b.vers, undefined);
+});
+
+test("C453 : une escouade qui entre sur une case ennemie réveille les bandes voisines, qui viennent à elle", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  const carte = grille6();
+  const B = new Bataille();
+  B.rngEtat = 9;
+  const b = B.ajouterBande("morts", 2, 15, 0);
+  B.corruption[15] = 100;
+  B.corruption[14] = 100; // case ennemie sans bande
+  b.dort = true;
+  const allies = [{ id: 1, tuile: 14 }];
+  B.avance(1, allies, 1, carte);
+  assert.equal(b.dort, false);
+  assert.equal(b.vers, 14);
+  for (let j = 2; j <= 40; j++) B.avance(j, allies, 1, carte);
+  // elle est arrivée et le combat a eu lieu (ou a lieu)
+  assert.ok(B.bandes.indexOf(b) < 0 || b.tuile === 14);
+});
+
+test("C453 : une bande qui a fini d'annexer s'endort, et se rendort 10 jours après la provocation", async () => {
+  const { Bataille, EVEIL_JOURS } = await import("../src/core/combat");
+  const carte = grille6();
+  const B = new Bataille();
+  B.rngEtat = 11;
+  const b = B.ajouterBande("morts", 1, 28, 0);
+  b.corrompt = true;
+  b.repos = 0;
+  let j = 1;
+  for (; j < 400 && !b.dort; j++) B.avance(j, [], 1, carte);
+  assert.equal(b.dort, true, "endormie après l'annexion");
+  assert.equal(B.corruption[b.tuile], 100);
+  b.dort = false; b.eveilJusqu = j + EVEIL_JOURS;
+  B.avance(j + 1, [], 1, carte);
+  assert.equal(b.dort, false, "encore éveillée pendant 10 jours");
+  for (let k = j + 2; k <= j + EVEIL_JOURS + 3; k++) B.avance(k, [], 1, carte);
+  assert.equal(b.dort, true, "rendormie");
+});
+
+test("C460 : une escouade et la citadelle voisines soutiennent un combat (+25 % chacune, 2 au plus)", async () => {
+  const { Bataille, SOUTIEN } = await import("../src/core/combat");
+  const carte = grille6();
+  const B = new Bataille();
+  B.rngEtat = 5;
+  const b = B.ajouterBande("morts", 3, 1, 0);
+  b.ne = -10;
+  // combat en 1 (voisine de la citadelle 0) ; escouades au repos en 7 et 2, voisines
+  const allies = [{ id: 1, tuile: 1 }, { id: 2, tuile: 7 }, { id: 3, tuile: 2 }];
+  B.avance(1, allies, 1, carte);
+  B.avance(1.5, allies, 1, carte);
+  const s = B.soutiens.filter((x) => x.combat === 1 && x.camp === "allie");
+  assert.equal(s.length, SOUTIEN.max);
+  assert.ok(s.some((x) => x.citadelle), "la citadelle soutient");
 });

@@ -69,6 +69,16 @@ export interface Bande {
   corrompt?: boolean;
   /** C449 (s05 rév. 32) : la bande porte des torches : la case visée prend feu dès son arrivée. */
   incendie?: boolean;
+  /** C453 (Thomas, 2026-12-21) : endormie = ne bouge pas, n'annexe pas, ne soutient pas, ignore nos escouades voisines. */
+  dort?: boolean;
+  /** C453 : jour du dernier réveil (anneaux rouges et « ! » une fois). */
+  eveilA?: number;
+  /** C453 : se rendort sur sa case annexée après ce jour s'il n'y a plus de provocation. */
+  eveilJusqu?: number;
+  /** C453 : bande d'une lune de sang, toujours active. */
+  lune?: boolean;
+  /** C453 : case annexée par cette bande, où elle dort. */
+  dortSur?: number;
 }
 
 /**
@@ -87,6 +97,13 @@ export const CORRUPTION: Partial<Record<Famille, { chance: number; parJour: numb
 export interface Coup { tuile: number; camp: "allie" | "ennemi"; degats: number; six: boolean; jour: number; /** tir de la citadelle sur cette bande (siège) */ bande?: number }
 /** Fin d'un combat (pour l'affichage : rayons d'or, étendard du vaincu, cercles dorés de grade). */
 export interface FinCombat { tuile: number; vainqueur: "allie" | "ennemi"; jour: number; grade?: number; famille: Famille; rang: number }
+
+/** C460 : soutien d'un combat depuis une case voisine (escouade, bande ou citadelle), pour les liens dessinés. */
+export interface Soutien { combat: number; de: number; camp: "allie" | "ennemi"; citadelle?: boolean }
+/** C460 (Thomas, 2026-12-21, option 1) : +25 % de dégâts par soutien, 2 au plus par camp. */
+export const SOUTIEN = { bonus: 0.25, max: 2 };
+/** C453 : une bande réveillée se rendort après 10 jours sans provocation. */
+export const EVEIL_JOURS = 10;
 
 export interface Combat {
   tuile: number;
@@ -156,6 +173,8 @@ export class Bataille {
   tombees: number[] = [];
   /** Cases où une attaque surprise vient d'éclater (pour le message à l'écran). */
   surprises: number[] = [];
+  /** C460 : soutiens de l'image en cours. */
+  soutiens: Soutien[] = [];
 
   private rng(): Rng {
     return Rng.fromState(this.rngEtat);
@@ -232,8 +251,34 @@ export class Bataille {
       }
     }
     // bandes : avancent d'une case voisine vers la case possédée la plus proche, et s'arrêtent sur le territoire
+    // C453 : provocation. Une escouade arrivée sur une case ennemie (annexée, tenue par une bande, ou qu'elle reprend)
+    // réveille les bandes de cette case et des cases voisines ; si la case n'a pas de bande, la plus proche vient
+    const occupee = (x: number, sauf: Bande) => x !== carte.citadelle && this.bandes.some((o) => o !== sauf && o.pv > 0 && (o.vers ?? o.tuile) === x);
+    for (const e of allies) {
+      if (e.vers !== undefined || (e.pv ?? 0) <= 0) continue;
+      const T = e.tuile;
+      const ennemie = (this.corruption[T] ?? 0) > 0 || this.bandes.some((b) => b.tuile === T && b.vers === undefined);
+      if (!ennemie) continue;
+      const autour = new Set([T, ...carte.voisins(T)]);
+      const eveillees: Bande[] = [];
+      for (const b of this.bandes) {
+        if (!autour.has(b.tuile) || b.pv <= 0) continue;
+        if (b.dort) { b.dort = false; b.eveilA = jour; }
+        b.eveilJusqu = jour + EVEIL_JOURS;
+        // règle cimentée (C445) : une bande en train d'annexer ne lâche pas sa case
+        if (b.vers === undefined && b.tuile !== T && !this.combatSur(b.tuile) && !(b.corrompt && (this.corruption[b.tuile] ?? 0) < 100)) eveillees.push(b);
+      }
+      if (!this.bandes.some((b) => b.pv > 0 && (b.vers ?? b.tuile) === T) && eveillees.length) {
+        const b = eveillees.sort((u, v) => carte.distance(u.tuile, T) - carte.distance(v.tuile, T))[0];
+        b.corrompt = false;
+        b.vers = T;
+        b.depart = jour;
+        b.arrivee = jour + STATS_FAMILLE[b.famille].marche * 0.5;
+      }
+    }
     for (const b of this.bandes) {
       if (this.combatSur(b.tuile)) continue;
+      if (b.dort) continue;
       if (b.vers !== undefined && b.arrivee !== undefined) {
         // C371 (Thomas, 2026-12-20 15 h 38) : une bande qui marche vers une case du joueur y entre dès qu'elle passe
         // la frontière (mi-chemin) : l'attaque et le combat contre une escouade présente commencent aussitôt
@@ -263,13 +308,23 @@ export class Bataille {
       const cor = CORRUPTION[b.famille];
       if (cor && !b.butFixe) {
         if (b.corrompt && (this.corruption[b.tuile] ?? 0) < 100) continue;
+        // C453 : une bande qui a fini d'annexer sa case s'y endort (sauf lune de sang), ou s'y rendort 10 jours après
+        // la dernière provocation
+        // (seulement la case qu'elle a annexée elle-même, pas une case déjà prise où elle passe)
+        if (!b.lune && (this.corruption[b.tuile] ?? 0) >= 100 && (b.corrompt || b.dortSur === b.tuile)) {
+          b.corrompt = false;
+          b.dortSur = b.tuile;
+          // réveillée : elle reste sur sa case, à l'affût, jusqu'à se rendormir
+          if (jour >= (b.eveilJusqu ?? 0)) b.dort = true;
+          continue;
+        }
         if (!b.corrompt && jour < (b.repos ?? 0)) continue;
-        const v = carte.voisins(b.tuile).filter((x) => (this.corruption[x] ?? 0) < 100);
+        const v = carte.voisins(b.tuile).filter((x) => (this.corruption[x] ?? 0) < 100 && !occupee(x, b));
         // une fois sur deux vers les terres du joueur, sinon au hasard
         let pas: number | null = null;
         if (v.length) {
           if (rng.next() < 0.5) pas = this.versCible(b.tuile, carte, (a) => carte.possede(a));
-          if (pas === null || !v.includes(pas)) pas = v[Math.floor(rng.next() * v.length) % v.length];
+          if (pas === null || !v.includes(pas)) pas = v.length ? v[Math.floor(rng.next() * v.length) % v.length] : null;
         }
         b.corrompt = false;
         b.repos = jour + 8 + rng.next() * 9;
@@ -300,13 +355,15 @@ export class Bataille {
       } else if (b.but === "errance") {
         // rôde : se pose quelques jours, puis gagne une case voisine hors du territoire (rarement dedans)
         if (jour < (b.repos ?? 0)) continue;
-        const v = carte.voisins(b.tuile).filter((x) => !carte.possede(x) || rng.next() < 0.15);
+        const v = carte.voisins(b.tuile).filter((x) => (!carte.possede(x) || rng.next() < 0.15) && !occupee(x, b));
         if (v.length) pas = v[Math.floor(rng.next() * v.length) % v.length];
         b.repos = jour + STATS_FAMILLE[b.famille].marche + 3 + rng.next() * 6;
       } else {
         if (carte.possede(b.tuile)) continue;
         pas = this.versCible(b.tuile, carte, (a) => carte.possede(a));
       }
+      // C460 : une seule bande par case (sauf autour de la citadelle) ; elle attend que la case se libère
+      if (pas !== null && occupee(pas, b)) pas = null;
       if (pas !== null) {
         // C445 : une bande qui repart n'annexe plus rien
         b.corrompt = false;
@@ -396,17 +453,28 @@ export class Bataille {
         this.combatsOuverts++;
       }
     }
-    // le bruit du combat attire les bandes des cases voisines (Thomas, 2026-12-17)
+    // C460 (Thomas, 2026-12-21, option 1, remplace « le bruit du combat attire les bandes voisines ») : une escouade ou
+    // une bande au repos sur une case voisine, hors combat, soutient le combat de son camp (+25 %, 2 au plus par camp) ;
+    // la citadelle soutient les combats des cases voisines comme une escouade
+    this.soutiens = [];
     for (const c of this.combats) {
-      const autour = new Set(carte.voisins(c.tuile));
+      const autour = carte.voisins(c.tuile);
+      let nA = 0, nE = 0;
+      if (autour.includes(carte.citadelle) && c.tuile !== carte.citadelle) { this.soutiens.push({ combat: c.tuile, de: carte.citadelle, camp: "allie", citadelle: true }); nA++; }
+      for (const e of allies) {
+        if (nA >= SOUTIEN.max) break;
+        if (e.vers !== undefined || (e.pv ?? 0) <= 0 || !autour.includes(e.tuile) || this.combatSur(e.tuile)) continue;
+        if (this.soutiens.some((x) => x.camp === "allie" && x.de === e.tuile && x.combat === c.tuile)) continue;
+        this.soutiens.push({ combat: c.tuile, de: e.tuile, camp: "allie" }); nA++;
+      }
       for (const b of this.bandes) {
-        if (b.vers !== undefined || b.tuile === c.tuile || !autour.has(b.tuile) || this.combatSur(b.tuile)) continue;
-        b.vers = c.tuile;
-        b.depart = jour;
-        b.arrivee = jour + STATS_FAMILLE[b.famille].marche * 0.5;
-        b.but = "territoire";
+        if (nE >= SOUTIEN.max) break;
+        if (b.vers !== undefined || b.dort || b.pv <= 0 || !autour.includes(b.tuile) || this.combatSur(b.tuile)) continue;
+        if (this.soutiens.some((x) => x.camp === "ennemi" && x.de === b.tuile && x.combat === c.tuile)) continue;
+        this.soutiens.push({ combat: c.tuile, de: b.tuile, camp: "ennemi" }); nE++;
       }
     }
+    const bonus = (t: number, camp: "allie" | "ennemi") => 1 + SOUTIEN.bonus * this.soutiens.filter((x) => x.combat === t && x.camp === camp).length;
     for (const c of this.combats) {
       const A = allies.filter((e) => e.tuile === c.tuile && e.vers === undefined && (e.pv ?? 0) > 0);
       const E = this.bandes.filter((b) => b.tuile === c.tuile && b.vers === undefined && b.pv > 0);
@@ -420,7 +488,7 @@ export class Bataille {
         const de = rng.int(1, 6);
         const dpj = A.reduce((s, e) => s + hommesDebout(e.pv!, sR.pvHomme) * sR.degats * GRADES[gradeDe(e.xp ?? 0)].degats, 0);
         const pas = 0.6 + rng.next() * 0.4;
-        const deg = dpj * pas * (de / 3.5) * c.sortA * ((c.surprise ?? -1) > jour ? SURPRISE.allie : 1);
+        const deg = dpj * pas * (de / 3.5) * c.sortA * ((c.surprise ?? -1) > jour ? SURPRISE.allie : 1) * bonus(c.tuile, "allie");
         this.repartir(E, deg);
         this.coups.push({ tuile: c.tuile, camp: "ennemi", degats: Math.round(deg), six: de === 6, jour: c.prochainA });
         c.prochainA += pas;
@@ -431,7 +499,7 @@ export class Bataille {
         const mult = multAnnee(jour);
         const dpj = E.reduce((s, b) => s + hommesDebout(b.pv, STATS_FAMILLE[b.famille].pvMembre * mult) * STATS_FAMILLE[b.famille].degats * mult, 0);
         const pas = 0.6 + rng.next() * 0.4;
-        const deg = dpj * pas * (de / 3.5) * c.sortE * defense * ((c.surprise ?? -1) > jour ? SURPRISE.ennemi : 1);
+        const deg = dpj * pas * (de / 3.5) * c.sortE * defense * ((c.surprise ?? -1) > jour ? SURPRISE.ennemi : 1) * bonus(c.tuile, "ennemi");
         this.repartirA(A, deg);
         this.coups.push({ tuile: c.tuile, camp: "allie", degats: Math.round(deg), six: de === 6, jour: c.prochainE });
         c.prochainE += pas;
