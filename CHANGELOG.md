@@ -1,8 +1,12 @@
 # Journal des versions
 
+## 0.0.321 — 2026-12-21
+
+- Cartes : des sapins dans les forêts d'Avalune (base et 5 variations, 4 saisons), mêlés aux feuillus par zones ; neige sur les sapins en hiver (demande de Thomas, d'après la carte du jour). Les 4 ponts sont au milieu de la frontière entre leurs deux cases : les routes ne passent les rivières qu'à ces passages. Les 4 ponts sont au milieu de la frontière entre leurs deux cases : les routes ne passent les rivières qu'à ces passages.
+
 ## 0.0.320 — 2026-12-21
 
-- Cartes : des sapins dans les forêts d'Avalune (base et 5 variations, 4 saisons), mêlés aux feuillus par zones ; neige sur les sapins en hiver (demande de Thomas, d'après la carte du jour).
+- Revendiquer une friche coûte moitié prix (C472, Thomas 16 h 49) : 5 or au lieu de 10 pour une voisine, toujours selon la distance, 2 or au moins.
 
 ## 0.0.319 — 2026-12-21
 
