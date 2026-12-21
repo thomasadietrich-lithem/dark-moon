@@ -1480,4 +1480,5 @@ export const EN: Record<string, string> = {
   "Rouvrir la route de la tour": "Reopen the road to the tower",
   "La route est coupée": "The road is cut",
   "Une bande de morts s'est installée sur la route de la tour. Tant qu'elle y reste, la tour ne reçoit plus rien et ne produit plus.": "A band of the dead has settled on the road to the tower. As long as it stays, the tower gets nothing and produces nothing.",
+  "Reculer": "Fall back",
 };

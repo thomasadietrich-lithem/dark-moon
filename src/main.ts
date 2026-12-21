@@ -586,7 +586,95 @@ function toast(texte: string): void {
   }, 2600);
 }
 
+/** C502 : coordonnées de carte → écran. */
+function versEcran(mx: number, my: number): [number, number] {
+  return [cam.rx + cam.rw / 2 + (mx - cam.cx) * cam.k, cam.ry + cam.rh / 2 + (my - cam.cy) * cam.k];
+}
+
+/** Rayon de l'écu, en pixels d'écran (≈ 48 px de diamètre, quel que soit le zoom). */
+const ECU_R = 24;
+
+/**
+ * C502 (Thomas, 2026-12-21 19 h 20 : « essayons l'écu, mais attention aux bordures de carte ») : centre à l'écran de
+ * l'écu qui flotte au-dessus de l'étendard ; s'il sortirait par le haut de l'écran, il passe sous l'escouade, et il est
+ * toujours poussé dans le cadre (entièrement visible et touchable).
+ */
+function ecuEcran(e: Escouade): [number, number] | null {
+  const p = positions().get(e.id);
+  if (!p) return null;
+  const b = boiteEscouade(rangDe(jeu.rangMilitaire), p.x, p.y);
+  let [sx, sy] = versEcran(p.x, b.y0);
+  sy -= ECU_R + 8;
+  const haut = cam.ry + ECU_R + 70, bas = cam.ry + cam.rh - ECU_R - 70;
+  if (sy < haut) sy = versEcran(p.x, b.y1)[1] + ECU_R + 10;
+  sx = Math.min(cam.rx + cam.rw - ECU_R - 6, Math.max(cam.rx + ECU_R + 6, sx));
+  sy = Math.min(bas, Math.max(haut, sy));
+  return [sx, sy];
+}
+
+/** C502 : bouton « Reculer » sous l'écu de l'escouade prise (seulement si elle a une case d'avant). */
+function boutonReculer(e: Escouade): { x: number; y: number; w: number; h: number } | null {
+  if (e.precedente === undefined || (e.precedente === e.tuile && e.vers === undefined) || map.hidden.has(e.precedente)) return null;
+  const c = ecuEcran(e);
+  if (!c) return null;
+  const w = 84, droite = c[0] + ECU_R + 8 + w <= cam.rx + cam.rw - 6;
+  return { x: droite ? c[0] + ECU_R + 6 + w / 2 : c[0] - ECU_R - 6 - w / 2, y: c[1], w, h: 26 };
+}
+
+function dessinerEcus(g: CanvasRenderingContext2D): void {
+  for (const e of jeu.escouades) {
+    const c = ecuEcran(e);
+    if (!c) continue;
+    const [x, y] = c;
+    const choisie = e.id === escouadeChoisie;
+    g.save();
+    // médaillon bleu nuit au liseré d'or, croissant d'or ; le rang en dessous
+    g.shadowColor = "rgba(0,0,0,0.55)";
+    g.shadowBlur = 6;
+    g.fillStyle = "rgba(20,24,48,0.92)";
+    g.beginPath(); g.arc(x, y, ECU_R - 4, 0, Math.PI * 2); g.fill();
+    g.shadowBlur = 0;
+    g.lineWidth = choisie ? 4 : 2.5;
+    g.strokeStyle = choisie ? "rgba(255,226,140,1)" : "rgba(222,184,92,0.95)";
+    g.stroke();
+    g.fillStyle = "rgba(236,200,110,1)";
+    g.beginPath(); g.arc(x - 2, y, 9, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "rgba(20,24,48,1)";
+    g.beginPath(); g.arc(x + 3, y - 2, 8, 0, Math.PI * 2); g.fill();
+    // rang : 1 à 3 chevrons sous le médaillon
+    const n = Math.min(3, rangDe(jeu.rangMilitaire) + 1);
+    g.strokeStyle = "rgba(236,200,110,1)";
+    g.lineWidth = 2;
+    for (let i = 0; i < n; i++) {
+      const cy = y + ECU_R - 1 + i * 4;
+      g.beginPath(); g.moveTo(x - 6, cy); g.lineTo(x, cy + 3); g.lineTo(x + 6, cy); g.stroke();
+    }
+    g.restore();
+    const bt = choisie ? boutonReculer(e) : null;
+    if (bt) {
+      g.save();
+      g.fillStyle = "rgba(20,24,48,0.92)";
+      g.strokeStyle = "rgba(222,184,92,0.95)";
+      g.lineWidth = 1.5;
+      g.beginPath(); g.roundRect(bt.x - bt.w / 2, bt.y - bt.h / 2, bt.w, bt.h, bt.h / 2); g.fill(); g.stroke();
+      g.fillStyle = "rgba(240,226,190,1)";
+      g.font = "600 12px Georgia, serif";
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(`↶ ${tr("Reculer")}`, bt.x, bt.y + 0.5);
+      g.restore();
+    }
+  }
+}
+
 function escouadeA(mx: number, my: number): Escouade | null {
+  // C502 : l'écu prend l'escouade en premier (≈ 48 px au doigt)
+  {
+    const [sx, sy] = versEcran(mx, my);
+    for (const e of jeu.escouades) {
+      const c = ecuEcran(e);
+      if (c && Math.hypot(sx - c[0], sy - c[1]) <= ECU_R + 4) return e;
+    }
+  }
   const pos = positions();
   const r = rangDe(jeu.rangMilitaire);
   let best: Escouade | null = null;
@@ -1065,6 +1153,27 @@ function jeuTap(mx: number, my: number): void {
       return map.select(null);
     }
   }
+  // C502 : bouton « Reculer » sous l'écu de l'escouade prise : elle retourne sur la case d'où elle vient
+  if (escouadeChoisie !== null) {
+    const e = jeu.escouades.find((x) => x.id === escouadeChoisie);
+    const bt = e ? boutonReculer(e) : null;
+    if (e && bt) {
+      const [sx, sy] = versEcran(mx, my);
+      if (Math.abs(sx - bt.x) <= bt.w / 2 + 4 && Math.abs(sy - bt.y) <= bt.h / 2 + 4) {
+        const dest = e.precedente!;
+        const f = map.fiches[dest];
+        const q = positions().get(e.id);
+        const x0 = q?.x ?? map.fiches[e.tuile].x, y0 = q?.y ?? map.fiches[e.tuile].y;
+        if (q && e.vers !== undefined) e.tuile = map.regionAt(q.x, q.y) ?? e.tuile;
+        e.ox = x0; e.oy = y0; e.sx = undefined; e.sy = undefined; e.st = undefined;
+        e.precedente = e.tuile;
+        if (dest === e.tuile) { e.vers = dest; e.depart = horloge.jour; e.arrivee = horloge.jour + Math.max(0.6, Math.hypot(f.x - x0, f.y - y0) / 40); }
+        else jeu.envoyer(e.id, dest, horloge.jour, distanceMarche(x0, y0, f.x, f.y));
+        escouadeChoisie = null;
+        return map.select(null);
+      }
+    }
+  }
   // escouades (Thomas, 2026-12-16) : on touche l'escouade, puis une case découverte ; elle y marche
   const esc = escouadeA(mx, my);
   if (esc) {
@@ -1116,7 +1225,11 @@ function jeuTap(mx: number, my: number): void {
       if (id === e.tuile) {
         // déplacement sur sa propre case : une petite marche jusqu'au point touché
         e.vers = id; e.depart = horloge.jour; e.arrivee = horloge.jour + Math.max(0.6, Math.hypot(dx - x0, dy - y0) / 40);
-      } else jeu.envoyer(e.id, id, horloge.jour, distanceMarche(x0, y0, dx, dy));
+      } else {
+        // C502 : on retient la case quittée, pour le bouton « Reculer »
+        if (id !== e.tuile) e.precedente = e.tuile;
+        jeu.envoyer(e.id, id, horloge.jour, distanceMarche(x0, y0, dx, dy));
+      }
     }
     return map.select(null);
   }
@@ -2005,6 +2118,7 @@ function draw(): void {
       const tot = SIEGE_PERTE + SIEGE_PAR_NIVEAU * niv, fait = jeu.siege?.[id] ?? 0;
       dessinerJauge(ctx, { type: "ennemi" } as unknown as Chantier, "epees", sx, sy, Math.min(1, fait / tot), horloge.jour, t, horloge.enPause || jeu.escouades.some((e) => e.tuile === id && e.vers === undefined));
     }
+    dessinerEcus(ctx);
     for (const [k, f] of Object.entries(jeu.feux ?? {})) {
       const id = Number(k);
       if (map.hidden.has(id)) continue;

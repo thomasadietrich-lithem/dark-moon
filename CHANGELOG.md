@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.333
+
+- C502 : écu au-dessus de chaque escouade (≈ 48 px, toujours dans l'écran, passe sous l'escouade près du haut) pour la prendre ; bouton « Reculer » à côté de l'écu de l'escouade prise.
+
 ## 0.0.332
 
 - C501 : squelettes moins forts (dégâts −20 %, PV −15 %) ; soutien des bandes ennemies +15 %, une seule voisine (le nôtre reste +25 % ×2).
