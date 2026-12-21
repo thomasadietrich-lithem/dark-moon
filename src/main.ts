@@ -106,6 +106,9 @@ const startedAt = performance.now();
 if (navigator.language && !navigator.language.startsWith("fr")) setLang("en");
 
 const map = new AnimatedMap();
+// C464 : « ?gl=0 » dans l'adresse = ancien dessin de la carte (comparaison, appareil récalcitrant)
+if (typeof location !== "undefined" && /[?&]gl=0\b/.test(location.search)) map.options.webgl = false;
+if (typeof location !== "undefined" && /[?&](gl=1|mesure=1)\b/.test(location.search)) map.forcerWebGL = true;
 {
   // base du scénario 1 (carte de l'atelier en 1600 × 900, ×0,8 pour la carte du jeu)
   const b = S01.carte.find((e) => e.el === "base");
@@ -3982,6 +3985,41 @@ function poserCitadelle(): void {
  * Nouvelle partie : jour 165 de l'année 1, citadelle et deux cases découvertes, centrage sur la citadelle. Sans mode
  * donné (Recommencer), on garde celui de la partie en cours. Partie libre : or et bois de départ variables (graine).
  */
+// C464 (2026-12-21) : mesure de la carte, sans et avec WebGL, sur l'appareil lui-même (« ?mesure=1 » l'affiche)
+function mesureCarte(n: number): { d2: number; gl: number | null; gpu: string } {
+  const avant = map.options.webgl;
+  const t0 = performance.now() / 1000;
+  const un = (webgl: boolean): number => {
+    map.options.webgl = webgl;
+    for (let i = 0; i < 3; i++) { map.draw(ctx, cam, t0 + i / 60, 1 / 60); ctx.getImageData(0, 0, 1, 1); }
+    const d = performance.now();
+    for (let i = 0; i < n; i++) { map.draw(ctx, cam, t0 + i / 60, 1 / 60); ctx.getImageData(0, 0, 1, 1); }
+    return (performance.now() - d) / n;
+  };
+  const d2 = un(false);
+  const gl = un(true);
+  map.options.webgl = avant;
+  let gpu = "?";
+  try {
+    const c = document.createElement("canvas").getContext("webgl");
+    const e = c?.getExtension("WEBGL_debug_renderer_info");
+    gpu = c ? String(e ? c.getParameter(e.UNMASKED_RENDERER_WEBGL) : c.getParameter(c.RENDERER)) : "pas de WebGL";
+  } catch { /* rien */ }
+  return { d2: Math.round(d2 * 10) / 10, gl: map.enWebGL || gl ? Math.round(gl * 10) / 10 : null, gpu };
+}
+if (typeof location !== "undefined" && /[?&]mesure=1\b/.test(location.search)) {
+  const boite = document.createElement("div");
+  boite.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99999;background:rgba(14,12,24,.92);color:#f3ead6;font:14px/1.4 Georgia,serif;padding:10px 14px;border-radius:8px;max-width:360px;pointer-events:none";
+  boite.textContent = "Mesure de la carte dans 8 s…";
+  document.body.appendChild(boite);
+  setTimeout(() => {
+    const r = [1, 2, 3].map(() => mesureCarte(30));
+    const med = (k: "d2" | "gl") => { const v = r.map((x) => x[k] ?? 0).sort((a, b) => a - b); return v[1]; };
+    const d2 = med("d2"), gl = med("gl");
+    boite.innerHTML = `<b>Carte, temps par image</b><br>Ancien dessin : ${d2} ms<br>WebGL : ${r[0].gl === null ? "indisponible" : gl + " ms"}${r[0].gl === null || !gl ? "" : ` (×${(d2 / gl).toFixed(1)})`}<br><small>${r[0].gpu} · ${ctx.canvas.width}×${ctx.canvas.height}</small>`;
+  }, 8000);
+}
+
 function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: number): void {
   son.muette = false;
   localStorage.removeItem("dm_suite");
@@ -4196,6 +4234,8 @@ requestAnimationFrame(draw);
   tap: (x: number, y: number) => jeuTap(x, y),
   choisirEscouade: (id: number) => { escouadeChoisie = id; },
   // essais : ouvrir une fenêtre d'explication du scénario (C446)
+  /** C464 : temps moyen d'un dessin complet de la carte, en ms, sans et avec WebGL (même image, carte graphique attendue). */
+  mesureCarte: (n = 30) => mesureCarte(n),
   fenetre: (f: (typeof fenetresEnAttente)[number]) => { fenetresEnAttente.push(f); },
   controleActions: () => controleActions(),
   releves: () => ({ debut: actionsDebut, fin: actionsFin }),

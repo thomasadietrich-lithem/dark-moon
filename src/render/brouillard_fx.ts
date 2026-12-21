@@ -19,8 +19,8 @@ export class FogFx {
   /** Brouillard de l'image en cours (copie du calque, éclairci sur les voisines). */
   private frame = document.createElement("canvas");
   private tmp = document.createElement("canvas");
-  private noise = document.createElement("canvas");
-  private front = document.createElement("canvas");
+  readonly noise = document.createElement("canvas");
+  readonly front = document.createElement("canvas");
   readonly lines = document.createElement("canvas");
   private reveals: Reveal[] = [];
   private hasFront = false;
@@ -132,7 +132,11 @@ export class FogFx {
     } else {
       g.drawImage(layer, ox, oy);
     }
-    // recul du brouillard : l'ancien calque, troué d'un cercle doux qui grandit
+    this.dessinerReculs(g, dt, ox, oy);
+  }
+
+  /** Recul du brouillard : l'ancien calque, troué d'un cercle doux qui grandit (C464 : appelé seul en WebGL). */
+  dessinerReculs(g: CanvasRenderingContext2D, dt: number, ox: number, oy: number): void {
     for (const rv of this.reveals) {
       rv.t += dt;
       const k = Math.min(1, rv.t / 1.6);

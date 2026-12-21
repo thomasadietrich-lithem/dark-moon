@@ -6,6 +6,7 @@
  * Nuit de pleine lune : la carte s'assombrit, lumière d'argent, la lune paraît dans le ciel.
  * Affichage seulement : aucune règle de jeu ici. Le hasard passe par Rng (jamais Math.random).
  */
+import { CarteGL } from "./carte_gl";
 import EMPLACEMENTS from "../../art/export/defense_emplacements.json";
 declare const __BRASERO__: { meta: { taille_px: [number, number]; px_par_px_sol_2560: number; ancrage_px: [number, number]; flamme: { duree_ms: number }; lumiere: { ancrage_px: [number, number]; rayon_px_sol: number } }; saisons: Record<string, string>; flamme: string[] };
 const BRASERO = __BRASERO__;
@@ -71,7 +72,7 @@ interface Veil { x: number; y: number; vx: number; sprite: HTMLCanvasElement; sh
 interface Bird { x: number; y: number; vx: number; vy: number; flap: number; size: number }
 interface Light { x: number; y: number; vx: number; vy: number; r: number }
 
-export interface Options { numeros: boolean; pictos: boolean; oiseaux: boolean; voiles: boolean; eclaircies: boolean; meteo: boolean; profondeur: boolean; brouillardVivant: boolean }
+export interface Options { numeros: boolean; pictos: boolean; oiseaux: boolean; voiles: boolean; eclaircies: boolean; meteo: boolean; profondeur: boolean; brouillardVivant: boolean; webgl: boolean }
 
 export class AnimatedMap {
   readonly fiches: Fiche[] = __FICHES__;
@@ -161,7 +162,15 @@ export class AnimatedMap {
   /** Escouades à dessiner (posées par le jeu à chaque image) : pied du porte-étendard, rang, marche en cours. */
   troupes: { x: number; y: number; rang: number; choisie: boolean; pv?: number; vers?: [number, number]; trace?: [number, number][]; decalage: number; hommes?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number; hommes: number } }[] = [];
   private now = 0;
-  options: Options = { numeros: false, pictos: true, oiseaux: true, voiles: true, eclaircies: true, meteo: true, profondeur: true, brouillardVivant: true };
+  options: Options = { numeros: false, pictos: true, oiseaux: true, voiles: true, eclaircies: true, meteo: true, profondeur: true, brouillardVivant: true, webgl: true };
+  /** C464 : calques pleine carte en WebGL (null : pas de WebGL sur cet appareil, dessin 2D). */
+  private gl: CarteGL | null | undefined;
+  /** C464 : change à chaque nouveau brouillard, pour renvoyer ses calques à la carte graphique. */
+  private versionBrume = 0;
+  /** C464 : WebGL même sans vraie carte graphique (essais, « ?gl=1 »). */
+  forcerWebGL = false;
+  /** C464 : la carte est-elle dessinée en WebGL à cette image ? (essais, mesure) */
+  get enWebGL(): boolean { return !!this.options.webgl && !!this.gl?.actif; }
   /** Poids des saisons et nuit de pleine lune (0 à 1), donnés à chaque image par le calendrier. */
   poids: Record<Saison, number> = { printemps: 0, ete: 1, automne: 0, hiver: 0 };
   /** Lacs gelés en hiver : on les traverse à pied, sans barque ni lenteur (Thomas, 2026-12-17 22 h 16). */
@@ -1386,6 +1395,7 @@ export class AnimatedMap {
   private refreshFog(): void {
     if (!this.fog || !this.fx) return;
     this.fog.rebuild(this.hidden);
+    this.versionBrume++;
     const front = this.hidden.size === this.fiches.length ? new Set<number>() : new Set(this.fiches.filter((f) => this.explorable(f.id)).map((f) => f.id + 1));
     const enCours = new Set([...this.statuts].filter(([, st]) => st === "conquete").map(([id]) => id + 1));
     this.fx.refresh(front, this.ids, enCours);
@@ -1658,10 +1668,23 @@ export class AnimatedMap {
     const [fx, fy] = lag(0.03, 14);
     const [vx2, vy2] = lag(0.05, 22);
     const [bx2, by2] = lag(0.07, 28);
+    const veilBoost = 1 + 0.9 * p.hiver + 0.3 * p.automne; // plus de nuages en hiver
+
+    // C464 : sol, éclaircies et ombre du brouillard en une passe WebGL, s'il est là
+    if (this.options.webgl && this.gl === undefined) this.gl = CarteGL.creer(this.forcerWebGL);
+    const gl = this.options.webgl && this.gl?.actif ? this.gl : null;
+    if (gl) {
+      gl.dessinerFond(g, t, {
+        sols: { printemps: this.sols.get("printemps")!, ete: this.sols.get("ete")!, automne: this.sols.get("automne")!, hiver: this.sols.get("hiver")! },
+        poids: p, neige: this.snowNoise, ombre: this.fog.shadow, versionBrume: this.versionBrume,
+        dSol: [gx, gy], dOmbre: [12 + fx, 14 + fy], aOmbre: 0.3 * (1 - 0.6 * n),
+        lumieres: this.lights, li: this.options.eclaircies && n < 0.95 ? 0.55 * (1 - 0.7 * p.hiver) * (1 - n) : 0,
+      });
+    }
 
     g.save();
     g.translate(gx, gy);
-    this.drawGround(g);
+    if (!gl) this.drawGround(g);
     this.dessinerPistes(g);
     dessinerBatiments(g, this.peintures, this.jachere, this.poids.hiver);
     dessinerChantiers(g, this.chantiersPeints);
@@ -1678,7 +1701,7 @@ export class AnimatedMap {
     g.globalAlpha = 1;
 
     // éclaircies : des taches de lumière qui glissent lentement (moins en hiver, pas la nuit)
-    if (this.options.eclaircies && n < 0.95) {
+    if (!gl && this.options.eclaircies && n < 0.95) {
       g.globalCompositeOperation = "soft-light";
       const li = 0.55 * (1 - 0.7 * p.hiver) * (1 - n);
       for (const l of this.lights) {
@@ -1693,14 +1716,15 @@ export class AnimatedMap {
     g.restore();
 
     // ombres (précalculées) : brouillard, voiles, oiseaux
-    const veilBoost = 1 + 0.9 * p.hiver + 0.3 * p.automne; // plus de nuages en hiver
     g.globalAlpha = 0.3 * (1 - 0.6 * n);
-    g.save();
-    g.beginPath();
-    g.rect(0, 0, MW, MH);
-    g.clip();
-    g.drawImage(this.fog.shadow, 12 + fx, 14 + fy);
-    g.restore();
+    if (!gl) {
+      g.save();
+      g.beginPath();
+      g.rect(0, 0, MW, MH);
+      g.clip();
+      g.drawImage(this.fog.shadow, 12 + fx, 14 + fy);
+      g.restore();
+    }
     if (this.options.voiles) for (const v of this.veils) g.drawImage(v.shadow, v.x + 40 + vx2, v.y + 50 + vy2);
     g.globalAlpha = 1;
     const birds = this.options.oiseaux && p.hiver < 0.7 && n < 0.5;
@@ -1801,55 +1825,65 @@ export class AnimatedMap {
       h.a = Math.max(0, Math.min(1, h.a + (vif ? dtt / 1.2 : -dtt / 2)));
       if (!vif && h.a <= 0) this.trous.delete(k);
     }
-    const troue = this.trous.size > 0;
-    let gb: CanvasRenderingContext2D = g, bx = fx, by = fy;
-    if (troue) {
-      if (!this.calqueTrous) {
-        this.calqueTrous = document.createElement("canvas");
-        this.calqueTrous.width = MW;
-        this.calqueTrous.height = MH;
+    if (gl) {
+      // C464 : brouillard vivant, copies, trous des combats, pointillés et nuages du bord en une passe WebGL
+      const trous = [...this.trous.values()].slice(0, 4).map((h) => ({ x: h.x, y: h.y, r: 110 + 8 * Math.sin(t * 0.9 + h.x), a: h.a * h.a * (3 - 2 * h.a) }));
+      gl.dessinerBrume(g, t, {
+        brume: this.fog.layer, bruit: this.fx.noise, front: this.fx.front, lignes: this.fx.lines, nuages: this.tex, version: this.versionBrume,
+        dBrume: [fx, fy], vivant: this.options.brouillardVivant, trous,
+      });
+      this.fx.dessinerReculs(g, dt, fx, fy);
+    } else {
+      const troue = this.trous.size > 0;
+      let gb: CanvasRenderingContext2D = g, bx = fx, by = fy;
+      if (troue) {
+        if (!this.calqueTrous) {
+          this.calqueTrous = document.createElement("canvas");
+          this.calqueTrous.width = MW;
+          this.calqueTrous.height = MH;
+        }
+        gb = this.calqueTrous.getContext("2d")!;
+        gb.clearRect(0, 0, MW, MH);
+        bx = by = 0;
       }
-      gb = this.calqueTrous.getContext("2d")!;
-      gb.clearRect(0, 0, MW, MH);
-      bx = by = 0;
-    }
-    this.fx.draw(gb, this.fog.layer, t, dt, bx, by, this.options.brouillardVivant);
-    // mouvement très doux à l'intérieur du brouillard (Thomas, 2026-12-17) : deux copies qui dérivent lentement
-    if (this.options.brouillardVivant) {
-      gb.globalAlpha = 0.2;
-      gb.drawImage(this.fog.layer, bx + 6 * Math.sin(t * 0.11), by + 4 * Math.cos(t * 0.083));
-      gb.globalAlpha = 0.16;
-      gb.drawImage(this.fog.layer, bx - 5 * Math.sin(t * 0.071 + 1.3), by + 5 * Math.sin(t * 0.097 + 0.4));
-      gb.globalAlpha = 1;
-    }
-    if (troue && this.calqueTrous) {
-      gb.globalCompositeOperation = "destination-out";
-      for (const h of this.trous.values()) {
-        const e = h.a * h.a * (3 - 2 * h.a);
-        const R = 110 + 8 * Math.sin(t * 0.9 + h.x);
-        const gr = gb.createRadialGradient(h.x, h.y, R * 0.25, h.x, h.y, R);
-        gr.addColorStop(0, `rgba(0,0,0,${0.85 * e})`);
-        gr.addColorStop(1, "rgba(0,0,0,0)");
-        gb.fillStyle = gr;
-        gb.fillRect(h.x - R, h.y - R, 2 * R, 2 * R);
+      this.fx.draw(gb, this.fog.layer, t, dt, bx, by, this.options.brouillardVivant);
+      // mouvement très doux à l'intérieur du brouillard (Thomas, 2026-12-17) : deux copies qui dérivent lentement
+      if (this.options.brouillardVivant) {
+        gb.globalAlpha = 0.2;
+        gb.drawImage(this.fog.layer, bx + 6 * Math.sin(t * 0.11), by + 4 * Math.cos(t * 0.083));
+        gb.globalAlpha = 0.16;
+        gb.drawImage(this.fog.layer, bx - 5 * Math.sin(t * 0.071 + 1.3), by + 5 * Math.sin(t * 0.097 + 0.4));
+        gb.globalAlpha = 1;
       }
-      gb.globalCompositeOperation = "source-over";
-      g.drawImage(this.calqueTrous, fx, fy);
-    }
-    g.drawImage(this.fx.lines, fx, fy);
-    // au-delà de la carte : la texture des nuages en miroir, calée comme le brouillard, par-dessus tout ce qui dépasse
-    // (plus de bord rectangulaire visible, même quand les calques glissent ou qu'on regarde hors du cadre)
-    for (const i of [-1, 0, 1]) {
-      for (const j of [-1, 0, 1]) {
-        if (i === 0 && j === 0) continue;
-        const tx0 = i * MW + fx;
-        const ty0 = j * MH + fy;
-        if (tx0 + MW <= vx0 || tx0 >= vx1 || ty0 + MH <= vy0 || ty0 >= vy1) continue;
-        g.save();
-        g.translate(fx + (i > 0 ? 2 * MW : 0), fy + (j > 0 ? 2 * MH : 0));
-        g.scale(i === 0 ? 1 : -1, j === 0 ? 1 : -1);
-        g.drawImage(this.tex, 0, 0, MW, MH);
-        g.restore();
+      if (troue && this.calqueTrous) {
+        gb.globalCompositeOperation = "destination-out";
+        for (const h of this.trous.values()) {
+          const e = h.a * h.a * (3 - 2 * h.a);
+          const R = 110 + 8 * Math.sin(t * 0.9 + h.x);
+          const gr = gb.createRadialGradient(h.x, h.y, R * 0.25, h.x, h.y, R);
+          gr.addColorStop(0, `rgba(0,0,0,${0.85 * e})`);
+          gr.addColorStop(1, "rgba(0,0,0,0)");
+          gb.fillStyle = gr;
+          gb.fillRect(h.x - R, h.y - R, 2 * R, 2 * R);
+        }
+        gb.globalCompositeOperation = "source-over";
+        g.drawImage(this.calqueTrous, fx, fy);
+      }
+      g.drawImage(this.fx.lines, fx, fy);
+      // au-delà de la carte : la texture des nuages en miroir, calée comme le brouillard, par-dessus tout ce qui dépasse
+      // (plus de bord rectangulaire visible, même quand les calques glissent ou qu'on regarde hors du cadre)
+      for (const i of [-1, 0, 1]) {
+        for (const j of [-1, 0, 1]) {
+          if (i === 0 && j === 0) continue;
+          const tx0 = i * MW + fx;
+          const ty0 = j * MH + fy;
+          if (tx0 + MW <= vx0 || tx0 >= vx1 || ty0 + MH <= vy0 || ty0 >= vy1) continue;
+          g.save();
+          g.translate(fx + (i > 0 ? 2 * MW : 0), fy + (j > 0 ? 2 * MH : 0));
+          g.scale(i === 0 ? 1 : -1, j === 0 ? 1 : -1);
+          g.drawImage(this.tex, 0, 0, MW, MH);
+          g.restore();
+        }
       }
     }
 
