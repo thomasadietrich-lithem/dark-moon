@@ -238,7 +238,6 @@ function controleActions(): string[] {
   if (attF && actionsDebut.final && actionsFin.final && actionsFin.final[attF as keyof Releve] <= actionsDebut.final[attF as keyof Releve]) out.push(`final : validé sans ${attF}`);
   return out;
 }
-const bandesAnnoncees = new Set<number>();
 /** C328 : bandes déjà signalées sur nos terres (on les oublie quand elles en sortent). */
 const bandesSurTerres = new Set<number>();
 let sangEnAttente: { id: string; a: number } | null = null;
@@ -2192,16 +2191,8 @@ function combats(): void {
     const vise = caseRessourceProche(sortie);
     if (vise !== null) { b.but = "cible"; b.cible = vise; } else b.but = "territoire";
   }
-  // s03 rév. 17 (Thomas, 2026-12-19 17 h 48) : une bande se met en marche vers la citadelle → l'alerte saute toute seule, temps à ×1
-  if (SC.alertes?.bande_en_marche) {
-    for (const b of B.bandes) {
-      if (b.but !== "citadelle" || bandesAnnoncees.has(b.id)) continue;
-      bandesAnnoncees.add(b.id);
-      const al = SC.alertes.bande_en_marche;
-      astuces.ajouterNotions([{ titre: tr(al.titre ?? "Les morts marchent"), texte: tr(al.texte ?? ""), cibles: [] }]);
-      horloge.vitesse = VITESSES[0];
-    }
-  }
+  // C439 (Thomas, 2026-12-21 10 h 14 : « ça spoil ») : plus d'alerte quand une bande se met en marche ; c'est la carte
+  // qui montre le danger (flèche rouge à la frontière, C414). L'alerte d'invasion ci-dessous reste.
   // C328 (Thomas, 2026-12-19 21 h 32) : des monstres entrent sur nos terres → alerte (notification avec viseur), temps à ×1,
   // et la case envahie pulse en rouge tant qu'ils y sont
   const envahies = new Set<number>();
@@ -3525,6 +3516,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     return horsBrume(...map.terreProche(x + Math.cos(a) * 30, y + Math.sin(a) * 20, tuile), tuile);
   };
   const lisiere = (id: number) => map.voisins(id).some((v) => vu(v));
+  const contigu = (id: number) => map.statuts.get(id) === "possede" || map.voisins(id).some((v) => map.statuts.get(v) === "possede");
   const positionsBandes = new Map<number, [number, number]>();
   const aDessiner: DispoBande[] = [];
   const annonces: { b: Bande; ch: { pts: [number, number][]; cum: number[] } }[] = [];
@@ -3535,7 +3527,8 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     if (b.vers === undefined) reposBandes.set(b.id, [x, y]);
     let dir: [number, number] | undefined;
     let colonne: DispoBande["colonne"];
-    let visible = vu(b.tuile), proche = lisiere(b.tuile);
+    // C440 (Thomas, 2026-12-21 10 h 14) : une bande sur une case voisine d'une case à vous se voit, même dans la brume
+    let visible = vu(b.tuile) || contigu(b.tuile), proche = lisiere(b.tuile);
     if (b.vers !== undefined && b.depart !== undefined && b.arrivee !== undefined) {
       const [x1, y1] = place(b, b.vers);
       const p = Math.min(1, Math.max(0, (jour - b.depart) / (b.arrivee - b.depart)));

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.310
+- C439 : plus de notification quand une bande se met en marche (« … marche sur la citadelle ») ; la flèche rouge suffit. L'alerte quand des monstres entrent sur vos terres reste.
+- C440 : une bande sur une case voisine de vos cases se voit en entier, même dans la brume.
+
 ## 0.0.309
 - Mission 5 : la recherche Brasero (lumiere1) est de nouveau connue au départ (retirée par erreur en 0.0.307).
 
