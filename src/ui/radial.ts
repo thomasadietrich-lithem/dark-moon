@@ -57,7 +57,7 @@ function placerAngles(choix: Choix[], sx: number, sy: number, R: number, rx: num
   return out;
 }
 
-export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Cadenas avec ce texte (ex. « Mission 3 ») : règle grisée par la prise en main. */ verrou?: string; /** Mot du bouton du ruban (« Construire » par défaut, « Lancer », « Envoyer »…). */ action?: string; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string; /** Ce qu'apporte (flèche verte ↗) ou coûte chaque mois (flèche rouge ↘) le bâtiment (Thomas, 2026-12-19 10 h 17). */ fleches?: { picto: string; haut: boolean }[]; /** Cases revendiquées demandées et possédées (passage d'âge, C245). */ cases?: { n: number; a: number }; /** Prix majoré (case perdue à reprendre, C346) : affiché en orange. */ prixOrange?: boolean; /** C359 : pas encore débloqué par sa recherche : pastille en gris transparent. */ gris?: boolean; /** C379 : segment « Rechercher » (bordure bleue et marque du Domaine), placé avant « Construire ». */ recherche?: boolean }
+export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Cadenas avec ce texte (ex. « Mission 3 ») : règle grisée par la prise en main. */ verrou?: string; /** Mot du bouton du ruban (« Construire » par défaut, « Lancer », « Envoyer »…). */ action?: string; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string; /** Ce qu'apporte (flèche verte ↗) ou coûte chaque mois (flèche rouge ↘) le bâtiment (Thomas, 2026-12-19 10 h 17). */ fleches?: { picto: string; haut: boolean }[]; /** Cases revendiquées demandées et possédées (passage d'âge, C245). */ cases?: { n: number; a: number }; /** Prix majoré (case perdue à reprendre, C346) : affiché en orange. */ prixOrange?: boolean; /** C359 : pas encore débloqué par sa recherche : pastille en gris transparent. */ gris?: boolean; /** C379 : segment « Rechercher » (bordure bleue et marque du Domaine), placé avant « Construire ». */ recherche?: boolean; /** C441 : avancement (0 à 1) d'une recherche lancée, en anneau autour de la pastille ; null = pas lancée. */ progres?: () => number | null }
 
 function dessin(p: string, d: number, alpha = 1, style?: string): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -116,6 +116,7 @@ export class MenuCirculaire {
       .rad .rbt .l1 i.gn.r{color:#cfe0ff;background:rgba(40,62,110,.7);border:1px solid #7fb4ff}
       .rad .rbt .l1 i.gn.c{color:#ffe7ad;background:rgba(70,54,24,.7);border:1px solid #ffd678}
       .rad .it.rch span{color:#cfe0ff}
+      .rad .it .an{position:absolute;left:50%;border-radius:50%;pointer-events:none;transform:translateX(-50%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));filter:drop-shadow(0 0 3px rgba(127,180,255,.8))}
       .rad .it.gris canvas{filter:grayscale(1) brightness(.85);opacity:.45}
       .rad .it.verr canvas{filter:grayscale(.8) brightness(.7);border-color:rgba(200,190,170,.35)}
       .rad .it em{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;white-space:nowrap;font-style:normal;font-size:10px;line-height:14px;padding:1px 6px 1px 4px;border-radius:8px;background:linear-gradient(#4a4540,#2c2824);color:#f2dca4;border:1px solid rgba(214,190,140,.55);box-shadow:0 1px 3px rgba(0,0,0,.6)}
@@ -291,6 +292,23 @@ export class MenuCirculaire {
         m.className = "dm";
         m.innerHTML = SVG.arbre;
         b.append(m);
+        // C441 (Thomas, 2026-12-21 10 h 14) : recherche lancée : un anneau bleu se remplit autour de la pastille
+        if (c.progres) {
+          const d = Math.round((c.picto === "loupe" ? 44 : 50) * Math.max(0.88, k)) + 4 + 10;
+          const an = document.createElement("b");
+          an.className = "an";
+          Object.assign(an.style, { width: `${d}px`, height: `${d}px`, top: "-5px" });
+          b.append(an);
+          const maj = () => {
+            if (!an.isConnected) return;
+            const p = c.progres!();
+            an.style.display = p === null ? "none" : "";
+            const deg = Math.max(0, Math.min(1, p ?? 0)) * 360;
+            an.style.background = `conic-gradient(#9cc6ff ${deg}deg, rgba(127,180,255,.18) ${deg}deg)`;
+            requestAnimationFrame(maj);
+          };
+          requestAnimationFrame(maj);
+        }
       }
       if (c.cases && !c.age && !c.verrou) {
         // C245 : pastille grisée, cadenas + case revendiquée + « 1/3 » posés dessus

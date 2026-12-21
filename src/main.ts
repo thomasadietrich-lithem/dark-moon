@@ -864,6 +864,11 @@ function choixRecherche(ligne: string | undefined, n: number, quoi: string): Cho
     bloque: prevue ? tr("Déjà lancée.") : undefined,
     action: file ? tr("Mettre en file") : tr("Rechercher"),
     valider: () => { if (file) arbre!.mettreEnFile(t); else arbre!.lancer(t); },
+    progres: () => {
+      const e = arbre?.enCours;
+      if (e?.id === t.id) return (horloge.jour - e.debut) / Math.max(1e-6, e.fin - e.debut);
+      return arbre?.file.includes(t.id) ? 0 : null;
+    },
   };
 }
 

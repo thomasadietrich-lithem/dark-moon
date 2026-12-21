@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.311
+- C441 (validé par Thomas) : dans la roue, un anneau bleu se remplit autour de la pastille d'une recherche lancée (vide en file d'attente).
+
 ## 0.0.310
 - C439 : plus de notification quand une bande se met en marche (« … marche sur la citadelle ») ; la flèche rouge suffit. L'alerte quand des monstres entrent sur vos terres reste.
 - C440 : une bande sur une case voisine de vos cases se voit en entier, même dans la brume.
