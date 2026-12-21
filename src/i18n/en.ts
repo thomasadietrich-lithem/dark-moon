@@ -1356,4 +1356,5 @@ export const EN: Record<string, string> = {
   "Partager mes parties": "Share my games",
   "des chiffres anonymes pour améliorer le jeu": "anonymous numbers to improve the game",
   "Effacer…": "Erase…",
+  "Explorez et installez des braseros pour ramener la Peur à 30 ou moins avant la date limite": "Explore and set up braziers to bring Fear to 30 or less before the deadline",
 };

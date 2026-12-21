@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 25,
+ "revision": 27,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -107,7 +107,7 @@ export const S05: Scenario = {
  "objectifs": [
   {
    "id": "peur30",
-   "texte": "Calmer la côte en 6 mois : explorez ou allumez des braseros pour ramener la Peur sous 30",
+   "texte": "Explorez et installez des braseros pour ramener la Peur à 30 ou moins avant la date limite",
    "categorie": "def",
    "difficulte": 1,
    "mesure": {
