@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.0.348 — 2026-12-21
+
+- Audit 0.0.345 (régressions des foyers, C540) :
+  - plafond des bandes au hasard : les sorties ordinaires des foyers comptent de nouveau (au plus 2 sur la carte) ;
+  - une seule vague par lune de sang dès la mission 3 (plus de bande en double) ; ses 2 ou 3 groupes se partagent la force d'une lune d'avant ;
+  - repli (C532) : une escouade qui reçoit un ordre de marche quitte aussi le combat d'une bande qui repart ailleurs (vers une cible, la citadelle).
+- Essais : test « repli face à une bande en marche » (échouait sur 0.0.347) ; claude/outils/essai_bandes_passif.cjs (mission 5, joueur passif : 8 bandes au plus, dont 2 au hasard ; 28 en 0.0.345).
+- Les bandes ennemies passent les ponts dans toutes les missions (déjà le cas, vérifié sur les 4 ponts).
+
 ## 0.0.347 — 2026-12-21
 
 - Foyers écrits (fil ÉVÉNEMENTS) : s03 rév. 36 [7, 24], s04 rév. 39 [19, 35], s05 rév. 52 [19, 42, 16].

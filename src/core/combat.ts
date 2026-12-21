@@ -61,6 +61,8 @@ export interface Bande {
   cible?: number;
   /** But écrit par le scénario : la bande le suit au lieu d'errer en corrompant (mission 5, 2026-12-19). */
   butFixe?: boolean;
+  /** C540 (audit 0.0.345) : bande d'une sortie ordinaire des foyers, comptée dans le plafond des bandes au hasard. */
+  hasard?: boolean;
   /** Attaque surprise jusqu'à ce jour : la bande sort d'une case non explorée (Thomas, 2026-12-17). */
   surprise?: number;
   /** Jour jusqu'auquel une bande errante reste sur sa case. */
@@ -466,7 +468,9 @@ export class Bataille {
         if ((e.pv ?? 0) <= 0) continue;
         // C532 (Thomas, 2026-12-21 22 h 21, redemandé : « si je déplace des troupes, elles reculent ») : une escouade
         // qui reçoit un ordre de marche quitte le combat de sa case ; elle n'est plus arrêtée par la bande qu'elle fuit
-        const desengage = e.vers !== undefined && e.vers !== e.tuile && e.tuile === b.tuile && b.vers === undefined;
+        // audit 0.0.345 : vaut aussi quand la bande repart ailleurs (vers une cible, la citadelle) ; seule une bande qui
+        // suit l'escouade vers la même case la rattrape
+        const desengage = e.vers !== undefined && e.vers !== e.tuile && e.tuile === b.tuile && b.vers !== e.vers;
         if (desengage) continue;
         const meme = e.tuile === b.tuile && (e.vers !== undefined || b.vers !== undefined);
         const croise = e.vers !== undefined && b.vers !== undefined && e.vers === b.tuile && b.vers === e.tuile;

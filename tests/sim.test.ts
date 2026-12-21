@@ -1001,6 +1001,37 @@ test("C532 : une escouade en combat qui reçoit un ordre de marche quitte le com
   assert.equal(e.tuile, 7, "l'escouade a quitté le combat et atteint la case 7");
 });
 
+test("audit 0.0.345 : le repli tient aussi face à une bande qui marche vers la citadelle sur une case neutre", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  const N = 6;
+  const voisins = (id: number): number[] => {
+    const x = id % N, y = Math.floor(id / N), v: number[] = [];
+    if (x > 0) v.push(id - 1);
+    if (x < N - 1) v.push(id + 1);
+    if (y > 0) v.push(id - N);
+    if (y < N - 1) v.push(id + N);
+    return v;
+  };
+  const carte = { voisins, possede: (id: number) => id < 12, distance: (a: number, b: number) => Math.abs((a % N) - (b % N)) + Math.abs(Math.floor(a / N) - Math.floor(b / N)), citadelle: 0 };
+  let replisAnnules = 0;
+  for (const graine of [11, 4242, 777, 90210, 31337]) {
+    const B = new Bataille();
+    B.rngEtat = graine;
+    const b = B.ajouterBande("morts", 3, 20, 0);
+    b.butFixe = true; b.corrompt = false; b.but = "citadelle"; b.dort = false;
+    const e: { id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; pv?: number; pvMax?: number } = { id: 1, tuile: 20, pv: 400, pvMax: 400 };
+    let jour = 0;
+    for (; jour < 1; jour += 0.25) B.avance(jour, [e] as never, 1, carte);
+    e.vers = 21; e.depart = jour; e.arrivee = jour + 2;
+    for (; jour < 4; jour += 0.25) {
+      B.avance(jour, [e] as never, 1, carte);
+      if (e.vers !== undefined && jour >= (e.arrivee ?? 0)) { e.tuile = e.vers; e.vers = e.depart = e.arrivee = undefined; }
+    }
+    if (e.tuile !== 21) replisAnnules++;
+  }
+  assert.equal(replisAnnules, 0, "aucun repli annulé");
+});
+
 test("C540 : foyers qui montent, s'éteignent, et fronts qui tournent", async () => {
   const { majFoyers, choisirFront, tirerFoyer, FOYER_MONTEE } = await import("../src/sim/foyers");
   const nos = new Set<number>(), braseros = new Set<number>();

@@ -2391,7 +2391,11 @@ function banderLuneDeSang(rang: number): void {
   if ((SC.attaques ?? []).some((a) => a.quand === "lune_sang" && ((a as { rang?: number }).rang ?? 1) === rang)) return;
   const annee = Math.floor(horloge.jour / 360);
   // C540 : la lune de sang sort de 2 ou 3 foyers à la fois, sur des fronts différents
-  if (vagueFoyers("morts", (force) => Math.min(4, 1 + annee + force - 1), 3, true).length) {
+  // audit 0.0.345 : les 2 ou 3 groupes se partagent la force d'une lune d'avant (une bande de 2 à 4 crânes), au lieu
+  // d'en valoir chacun une entière
+  const k = Math.min(3, foyersActifs((jeu.foyers ?? []) as Foyer[], (id) => map.statuts.get(id) === "possede").length) || 1;
+  const total = Math.min(4, 2 + annee);
+  if (vagueFoyers("morts", () => Math.max(1, Math.ceil(total / k)), 3, true).length) {
     jeu.attaques = (jeu.attaques ?? 0) + 1;
     jeu.premiereAttaque = true;
     return;
@@ -2521,6 +2525,7 @@ function vagueFoyers(famille: Famille, cranes: (force: number) => number, n: num
     b.butFixe = true;
     b.corrompt = false;
     if (lune) b.lune = true;
+    else b.hasard = true;
     if (front) {
       b.but = "cible";
       b.cible = front.id;
@@ -2543,7 +2548,7 @@ function apparition(famille: Famille): void {
     // les attaques écrites dans l'atelier gardent leur place dans le plafond de 2 (fil des événements, révision 10)
     const reservees = (SC.attaques ?? []).filter((a) => (jeu.attaquesEcrites ??= {})[a.id] !== -1).length;
     if ((jeu.attaques ?? 0) + reservees >= ATTAQUES_MAX_S01) return;
-  } else if (jeu.bataille.bandes.filter((b) => !b.butFixe).length >= BANDES_HASARD_MAX) return;
+  } else if (jeu.bataille.bandes.filter((b) => b.pv > 0 && (!b.butFixe || b.hasard)).length >= BANDES_HASARD_MAX) return;
   // C443 (Thomas, 2026-12-21 10 h 29 : « j'arrive à l'année 3, j'ai toujours pas d'attaque » en mission 5) : dès la
   // mission 3 et en partie libre, le plafond ne compte que les bandes au hasard présentes sur la carte, pas les attaques
   // écrites à venir (s05 en a 3, ce qui bloquait toute bande au hasard pendant la mission)
@@ -2704,7 +2709,10 @@ function combats(): void {
   const paix = horloge.jour < 360;
   // corruption v3 : bandes de morts rares, vers les mois 1-2, 3-4 et 9 de chaque année ; l'engeance aux lunes de sang
   const moisAn = Math.floor((((horloge.jour - jeu.debutPartie) % 360) + 360) % 360 / 30);
-  if (pleine && !dejaPleine && !paix && (map.sang || [1, 3, 8].includes(moisAn))) apparition("morts");
+  // audit 0.0.345 : dès la mission 3 de campagne, la lune de sang a sa propre vague (banderLuneDeSang ou l'attaque
+  // écrite) ; elle n'en lance pas une seconde ici
+  const sangACoté = map.sang && jeu.mode === "campagne" && (jeu.mission ?? 1) >= 3;
+  if (pleine && !dejaPleine && !paix && !sangACoté && (map.sang || [1, 3, 8].includes(moisAn))) apparition("morts");
   dejaPleine = pleine;
   const mois = Math.floor(horloge.jour / 30);
   if (mois !== moisApparition) {
