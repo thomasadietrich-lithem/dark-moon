@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 27,
+ "revision": 28,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -294,8 +294,7 @@ export const S05: Scenario = {
       "or": 5
      },
      {
-      "c": 1,
-      "p": -1
+      "c": 1
      }
     ],
     [
@@ -559,9 +558,7 @@ export const S05: Scenario = {
     [
      "Les accueillir dans la citadelle",
      {},
-     {
-      "p": -1
-     },
+     {},
      {
       "gain": {
        "population": 4
@@ -573,9 +570,7 @@ export const S05: Scenario = {
      {
       "bois": 6
      },
-     {
-      "p": -1
-     },
+     {},
      {
       "gain": {
        "population": 4
@@ -1123,7 +1118,6 @@ export const S05: Scenario = {
  ],
  "cases_depart_note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger.",
  "recherches_depart": [
-  "lumiere1",
   "argiliere1",
   "bucheron1",
   "elevage1"

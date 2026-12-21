@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.307
+- Mission 5 (s05 rév. 28) : les premiers événements (page, réfugiés de la côte) ne font plus baisser la Peur ; pendant l'objectif 1, seuls les braseros et l'exploration la font baisser.
+
 ## 0.0.306 (2026-12-21)
 - État de départ des missions (demande de Thomas) : un scénario peut donner des cases déjà annexées avec leur bâtiment (champ cases_depart, niveau I par défaut) et des recherches déjà faites (champ recherches_depart). Le Brasero des missions 4 et 5 passe dans ce champ. Les deux se règlent dans le nouveau bloc « État de départ » de l'atelier.
 
