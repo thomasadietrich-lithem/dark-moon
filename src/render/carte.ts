@@ -1135,6 +1135,8 @@ export class AnimatedMap {
   private baisseCle = "";
   /** Cases à vous attaquées (une bande s'y tient) : leur frontière clignote en rouge. */
   contestees: number[] = [];
+  /** C491 : cases isolées de la citadelle (frontière gris-bleu qui clignote, chaîne brisée, « Isolée »). */
+  isolees: number[] = [];
   /** Bâtiments en feu : case → avancement de la destruction (0 à 1). */
   feux = new Map<number, number>();
   /** C475 : cases en cendres : repousse (0 à 1) et jours restants, posées par le jeu à chaque image. */
@@ -1481,6 +1483,33 @@ export class AnimatedMap {
       }
       g.restore();
     }
+  }
+
+  /** C491 : pastille gris-bleu avec une chaîne brisée et le mot « Isolée ». */
+  private etiquetteIsolee(g: CanvasRenderingContext2D, x: number, y: number, px: number): void {
+    const txt = tr("Isolée");
+    g.font = `600 ${11 * px}px Georgia, serif`;
+    const w = g.measureText(txt).width + 30 * px, h = 18 * px;
+    g.fillStyle = "rgba(28,36,50,0.82)";
+    g.strokeStyle = "rgba(150,175,205,0.9)";
+    g.lineWidth = 1 * px;
+    g.beginPath();
+    g.roundRect(x - w / 2, y - h / 2, w, h, h / 2);
+    g.fill();
+    g.stroke();
+    // chaîne brisée : deux maillons écartés
+    const cx = x - w / 2 + 11 * px;
+    g.strokeStyle = "rgba(190,210,230,0.95)";
+    g.lineWidth = 1.6 * px;
+    for (const [dx, a] of [[-3, -0.5], [3, -0.5]] as [number, number][]) {
+      g.beginPath();
+      g.ellipse(cx + dx * px, y + (dx < 0 ? 1.5 : -1.5) * px, 3.2 * px, 2 * px, a, 0, Math.PI * 2);
+      g.stroke();
+    }
+    g.fillStyle = "rgba(220,230,242,0.95)";
+    g.textAlign = "left";
+    g.textBaseline = "middle";
+    g.fillText(txt, cx + 8 * px, y + 0.5 * px);
   }
 
   contourCase(id: number): [number, number][] {
@@ -2205,6 +2234,26 @@ export class AnimatedMap {
       g.lineWidth = 1.6 * px;
       g.stroke();
       g.setLineDash([]);
+      g.restore();
+    }
+    // C491 : case isolée = frontière gris-bleu qui clignote doucement, chaîne brisée et étiquette « Isolée »
+    for (const id of this.isolees) {
+      if (this.hidden.has(id)) continue;
+      const pts = this.contourCase(id);
+      if (pts.length < 4) continue;
+      const f = this.fiches[id];
+      g.save();
+      g.beginPath();
+      g.moveTo(pts[0][0], pts[0][1]);
+      for (const [x, y] of pts) g.lineTo(x, y);
+      g.closePath();
+      g.lineJoin = "round";
+      g.setLineDash([6 * px, 6 * px]);
+      g.strokeStyle = `rgba(150,175,205,${0.35 + 0.35 * (0.5 + 0.5 * Math.sin(t * 3))})`;
+      g.lineWidth = 2 * px;
+      g.stroke();
+      g.setLineDash([]);
+      this.etiquetteIsolee(g, f.x, f.y + 26 * px, px);
       g.restore();
     }
     g.globalAlpha = 1;

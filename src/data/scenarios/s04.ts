@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 35,
+ "revision": 37,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -113,6 +113,18 @@ export const S04: Scenario = {
    "note": "Apprend l'impôt : de l'or tout de suite, mais les Aristocrates et la Peur montent.",
    "action_attendue": "impot",
    "attend_evenement": "registre"
+  },
+  {
+   "id": "route",
+   "texte": "Rouvrir la route de la tour",
+   "categorie": "mil",
+   "difficulte": 2,
+   "mesure": {
+    "type": "aucune_case_isolee",
+    "note": "NOUVELLE : validée quand plus aucune case du joueur n'est Isolée ET que la bande coupe_route est détruite."
+   },
+   "action_attendue": "combat",
+   "note": "Thomas, 2026-12-21 18 h 45 : « Prévoit un scénario où le lien avec la citadelle est rompu. La tuile devient Isolée, production s'arrête, frontière clignote, elle est en stase. » Placé en M4 : la tour de Malbuisson (6) n'est reliée à la citadelle (37) que par la 29."
   },
   {
    "id": "age3",
@@ -601,8 +613,23 @@ export const S04: Scenario = {
      {},
      {},
      {
-      "gain": {
-       "pierre": 2
+      "mystere": {
+       "issues": [
+        {
+         "effets": {},
+         "gain": {
+          "pierre": 3
+         },
+         "texte": "Le forgeron revient de la carrière avec de la bonne pierre."
+        },
+        {
+         "effets": {
+          "m": 1
+         },
+         "texte": "Le forgeron s'est blessé à la carrière. Gautier gronde."
+        }
+       ],
+       "note": "Thomas, 2026-12-21 18 h 45 : « on avait prévu de mettre quelques ? en impact ». Option à effet caché : la fenêtre montre « ? » à la place des effets ; au choix, le jeu tire l'une des issues (chance égale), puis une notification dit ce qui s'est passé."
       }
      }
     ]
@@ -623,6 +650,27 @@ export const S04: Scenario = {
    "note": "Les landes 19, au sud-ouest de la tour. Même règle qu'en mission 3 : la nuit de la lune de sang, même pendant la paix de l'an 1.",
    "origine_biome": "lande",
    "note_origine": "Thomas, 2026-12-20 10 h 41 : aux lunes de sang, les monstres apparaissent de préférence sur les landes maudites. La lande la plus proche de la citadelle ; s'il n'y en a pas, comportement actuel."
+  },
+  {
+   "id": "coupe_route",
+   "quand": "objectif",
+   "objectif": "route",
+   "delai_jours": 3,
+   "famille": "morts",
+   "cranes": 2,
+   "but": "annexer",
+   "cible": "passage",
+   "cible_note": "Une case du joueur dont la perte isole au moins une autre case (point de passage) ; de préférence la 29, entre la citadelle 37 et la tour 6. Jamais la citadelle.",
+   "apparition": "hors_territoire_voisin",
+   "annonce": {
+    "titre": "La route est coupée",
+    "texte": "Une bande de morts s'est installée sur la route de la tour. Tant qu'elle y reste, la tour ne reçoit plus rien et ne produit plus."
+   },
+   "garantie": {
+    "jusqu_a": "case_isolee",
+    "note": "Si aucune case n'est isolée (joueur déjà trop étendu), la bande vise la case de passage suivante ; sans point de passage, l'objectif se valide dès que la bande est détruite."
+   },
+   "note": "Thomas, 2026-12-21 18 h 45 : « Prévoit un scénario où le lien avec la citadelle est rompu. La tuile devient Isolée, production s'arrête, frontière clignote, elle est en stase. » Placé en M4 : la tour de Malbuisson (6) n'est reliée à la citadelle (37) que par la 29."
   }
  ],
  "lunes_sang": [
@@ -695,6 +743,10 @@ export const S04: Scenario = {
    "c_vois",
    "res_bois",
    "res_pie"
+  ],
+  "route": [
+   "direction",
+   "defense"
   ]
  },
  "devoilement": [

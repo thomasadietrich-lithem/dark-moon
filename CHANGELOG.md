@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.0.330
+
+- C489 : une case en feu montre une torche, plus le picto maison.
+- C490 : une escouade tout juste recrutée part d'elle-même vers un combat sur sa case ou une case voisine.
+- C491 : case « Isolée » : une case coupée de la citadelle (terre et ponts) ne produit plus, ses chantiers s'arrêtent, rien ne s'y lance, l'escouade ne s'y soigne pas ; frontière gris-bleu, chaîne brisée, notification. Tout reprend au retour du lien.
+- C492 : picto de la recherche « Barques ».
+- C493 : événement commun « Les morts de la citadelle » (15 jours après des morts, une fois par vague, missions 2 et plus) ; options « ? » au résultat tiré au hasard (missions 2 à 5).
+- C494 : mission 4 rév. 37, objectif « Rouvrir la route de la tour » : une bande coupe la case de passage.
+
 ## 0.0.329
 
 - C487 : « Le grain des réserves » perd aussi en pourcentage (brûler : −30 % de nourriture ; trier : 4 or et −10 %).

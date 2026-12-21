@@ -234,7 +234,7 @@ export class Bataille {
     jour: number,
     allies: UniteAlliee[],
     rang: number,
-    carte: { voisins(id: number): number[]; possede(id: number): boolean; distance(a: number, b: number): number; citadelle: number; remparts?: number; defenseMax?: (id: number) => number; cachee?: (id: number) => boolean },
+    carte: { voisins(id: number): number[]; possede(id: number): boolean; distance(a: number, b: number): number; citadelle: number; remparts?: number; defenseMax?: (id: number) => number; cachee?: (id: number) => boolean; isolee?: (id: number) => boolean },
   ): number[] {
     const rng = this.rng();
     const morts: number[] = [];
@@ -564,6 +564,8 @@ export class Bataille {
       if (this.combatSur(e.tuile) || e.pv === undefined || e.pvMax === undefined || e.pv <= 0) continue;
       // C477 (Thomas, 2026-12-21 18 h 22) : une escouade ne se soigne que dans nos frontières
       if (!carte.possede(e.tuile)) continue;
+      // C491 : ni sur une case isolée de la citadelle
+      if (carte.isolee?.(e.tuile)) continue;
       e.pv = Math.min(e.pvMax, e.pv + e.pvMax * 0.1 * this.pasJours);
     }
     if (this.coups.length > 200) this.coups.splice(0, this.coups.length - 200);

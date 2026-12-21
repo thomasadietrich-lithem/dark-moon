@@ -76,6 +76,9 @@ export class Jeu {
   mortsAlerte = 0;
   /** Villageois morts depuis le début de la mission (C283 : une étoile en moins). */
   mortsMission = 0;
+  /** C493 : morts déjà « réglés » par l'événement des corps, et jour du premier mort de la vague en cours. */
+  corpsBase?: number;
+  corpsDepuis?: number;
   /** Morts des ravages, en fractions, jusqu'à faire un habitant entier. */
   mortsFrac = 0;
   /** Option prise à chaque événement réglé (index), pour les gains conditionnels (s01 rév. 44). */
@@ -279,12 +282,17 @@ export class Jeu {
    * siege[case] = jours passés sans défense ; à SIEGE_PERTE (+ 10 par niveau de bâtiment), la case est perdue.
    */
   contestees: number[] = [];
+  /**
+   * C491 (Thomas, 2026-12-21 18 h 45) : cases à vous qui ne sont plus reliées à la citadelle par une chaîne de cases à
+   * vous (terre ou pont). Production arrêtée, chantiers en pause ; jamais perdues pour ça. Mises à jour par la boucle.
+   */
+  isolees: number[] = [];
   siege: Record<number, number> = {};
   /** Bâtiments en feu après la perte d'une case : détruits à la fin, sauvés si une escouade chasse l'ennemi avant. */
   feux: Record<number, { debut: number; duree: number }> = {};
   /** Production arrêtée sur cette case (combat, siège, bâtiment en feu ou case perdue). */
   enPause(tuile: number): boolean {
-    return (this.contestees ?? []).includes(tuile) || !!this.feux?.[tuile];
+    return (this.contestees ?? []).includes(tuile) || !!this.feux?.[tuile] || (this.isolees ?? []).includes(tuile);
   }
   recoltesCases: { tuile: number; batiment: string; stock: Stock; n: number }[] = [];
   /** C151 : ce que la citadelle a consommé ce mois, pour l'afficher au-dessus d'elle */
