@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.0.349 — 2026-12-21
+
+- Audit 0.0.347 (bandes des foyers, C540) :
+  - au plus 8 bandes vivantes sur la carte ; au-delà, une sortie des foyers renforce la bande la plus faible (5 crânes au plus) ;
+  - une lune de sang écrite se partage exactement ses crânes entre ses groupes (M4 : 3 crânes = 2 + 1), sans bonus de force du foyer ; idem pour la lune par défaut ;
+  - une sortie du mois qui tombe une nuit de lune de sang reste une sortie ordinaire dès la mission 3 (cause des deux bandes de 4-5 crânes en M4).
+- Essai claude/outils/essai_bandes_passif.cjs sur 480 jours, joueur passif, Peur tenue à 40 : M5 8 bandes au plus (41 en 0.0.347), M4 4 au plus.
+
 ## 0.0.348 — 2026-12-21
 
 - Audit 0.0.345 (régressions des foyers, C540) :

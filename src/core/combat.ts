@@ -208,6 +208,16 @@ export class Bataille {
     return b;
   }
 
+  /** Audit 0.0.347 : ajoute `cranes` crânes à une bande existante (5 au plus), avec ses points de vie. */
+  renforcer(b: Bande, cranes: number, jour: number): void {
+    const c = Math.min(5, b.cranes + Math.max(0, cranes));
+    if (c === b.cranes) return;
+    const pvMax = Math.round(MEMBRES_CRANES[c] * STATS_FAMILLE[b.famille].pvMembre * multAnnee(jour));
+    b.pv += pvMax - b.pvMax;
+    b.pvMax = pvMax;
+    b.cranes = c;
+  }
+
   /** En entrant dans une case : tenter de la corrompre, ou rôder quelques jours. */
   private choisir(b: Bande, jour: number, rng: Rng): void {
     const cor = CORRUPTION[b.famille];
