@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.304
+- Mission 5 (s05 rév. 27) : objectif 1 plus directif, « Explorez et installez des braseros pour ramener la Peur à 30 ou moins avant la date limite ».
+
 ## 0.0.303
 - Paramètres (C438, validé par Thomas) : onglet Langue à part, textes et boutons plus grands, « Statistiques de jeu » devient « Partager mes parties », phrase sous le code joueur retirée.
 
