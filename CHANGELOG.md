@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.316
+- C468 : carte WebGL en précision haute (téléphones), rien au-delà des nuages du bord (comme l'ancien dessin) ; la mesure « ?mesure=1 » ne lit plus le canevas du jeu (elle le passait en rendu logiciel).
+
 ## 0.0.315
 - C464 (choix de Thomas, 2026-12-21 15 h 38) : la carte se dessine en WebGL (sol, éclaircies, ombre et brouillard vivant, pointillés des voisines, nuages du bord) ; même image ; retour seul à l'ancien dessin sans vraie carte graphique ; « ?gl=0 » force l'ancien dessin, « ?mesure=1 » affiche la mesure.
 - C465 : la Lune Noire sur la frise (pastille cernée de noir, lunes des 5 mois d'avant qui s'assombrissent, auréole qui pulse le mois venu) ; la grande lune noircit et s'appelle « Lune Noire ».

@@ -3999,14 +3999,21 @@ function poserCitadelle(): void {
  * donné (Recommencer), on garde celui de la partie en cours. Partie libre : or et bois de départ variables (graine).
  */
 // C464 (2026-12-21) : mesure de la carte, sans et avec WebGL, sur l'appareil lui-même (« ?mesure=1 » l'affiche)
+// C468 (fil perf) : jamais de getImageData sur le canevas du jeu (Chrome le passerait en rendu logiciel pour la
+// session) ; on attend la fin du dessin en recopiant le canevas dans un petit canevas à part
+const synchroMesure = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+function attendreDessin(): void {
+  synchroMesure.drawImage(ctx.canvas, 0, 0, 1, 1);
+  synchroMesure.getImageData(0, 0, 1, 1);
+}
 function mesureCarte(n: number): { d2: number; gl: number | null; gpu: string } {
   const avant = map.options.webgl;
   const t0 = performance.now() / 1000;
   const un = (webgl: boolean): number => {
     map.options.webgl = webgl;
-    for (let i = 0; i < 3; i++) { map.draw(ctx, cam, t0 + i / 60, 1 / 60); ctx.getImageData(0, 0, 1, 1); }
+    for (let i = 0; i < 3; i++) { map.draw(ctx, cam, t0 + i / 60, 1 / 60); attendreDessin(); }
     const d = performance.now();
-    for (let i = 0; i < n; i++) { map.draw(ctx, cam, t0 + i / 60, 1 / 60); ctx.getImageData(0, 0, 1, 1); }
+    for (let i = 0; i < n; i++) { map.draw(ctx, cam, t0 + i / 60, 1 / 60); attendreDessin(); }
     return (performance.now() - d) / n;
   };
   const d2 = un(false);

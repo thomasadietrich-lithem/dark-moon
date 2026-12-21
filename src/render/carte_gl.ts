@@ -17,7 +17,12 @@ type Source = HTMLCanvasElement | HTMLImageElement;
 const VS = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 
 // commun aux deux passes : coordonnée carte du pixel, mélange « par-dessus » en alpha prémultiplié
-const COMMUN = `precision mediump float;
+// C468 : précision haute (les coordonnées vont jusqu'à ~3000 pixels ; en « mediump » 16 bits, un téléphone décale tout)
+const COMMUN = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
 uniform vec3 uM;      // pixel écran = uM.x * carte + uM.yz (transformation du canevas 2D après la caméra)
 uniform float uH;     // hauteur du canevas en pixels
 uniform float t;
@@ -79,6 +84,7 @@ void main(){
   if (!dedans(q)) {
     // au-delà du bord : la texture des nuages en miroir
     vec2 r = q;
+    if (q.x < -S.x || q.y < -S.y || q.x > 2. * S.x || q.y > 2. * S.y) { gl_FragColor = vec4(0.); return; }
     if (r.x < 0.) r.x = -r.x; else if (r.x > S.x) r.x = 2. * S.x - r.x;
     if (r.y < 0.) r.y = -r.y; else if (r.y > S.y) r.y = 2. * S.y - r.y;
     gl_FragColor = texture2D(nuages, clamp(r / S, 0., 1.));
