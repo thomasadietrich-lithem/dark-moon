@@ -52,7 +52,7 @@ import { WidgetObjectif } from "./ui/objectif";
 import { AlerteFamine } from "./ui/alerte";
 import { ecrire, effacer, lire } from "./core/sauvegarde";
 import { ANNONCE_DEPART, Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
-import { chiffre, cranesSous, dessinerBande, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
+import { chiffre, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
@@ -328,6 +328,8 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
   const n = niv + 1;
   // un niveau se construit seulement une fois débloqué dans l'arbre technologique (Thomas, 2026-12-16 soir) : grisé avant
   const ligne = LIGNE_BATIMENT[bat.id];
+  // C538 : un niveau qui n'a pas de recherche dans l'arbre (Carrière III, Mine II et III retirées) ne se propose plus
+  if (ligne && n > 1 && TECHNOS.some((x) => x.ligne === ligne) && !TECHNOS.some((x) => x.ligne === ligne && x.niveau === n)) return null;
   // ressource pas encore exploitable : on dit à quel âge (Thomas, 2026-12-17 : « débloqué à l'âge II »)
   let bloque: string | undefined;
   let age: number | undefined;
@@ -2283,6 +2285,24 @@ function defenseCase(niveau: number): number {
 let dejaPleine = false;
 let moisApparition = -1;
 const fantomes = new Map<string, number>();
+/** C535 : part du chemin d'une marche (centre à centre) où il passe sur la case d'arrivée. */
+const entreesCache = new Map<string, number>();
+function fractionEntree(de: number, vers: number): number {
+  const k = de + "-" + vers + (map.gele ? "g" : "");
+  const c = entreesCache.get(k);
+  if (c !== undefined) return c;
+  const [x0, y0] = map.terreProche(map.fiches[de].x, map.fiches[de].y + 6, de);
+  const [x1, y1] = map.terreProche(map.fiches[vers].x, map.fiches[vers].y + 6, vers);
+  const ch = map.chemin(x0, y0, x1, y1, de, vers);
+  let u = 0.5;
+  for (let t = 0; t <= 1; t += 0.02) {
+    const [x, y] = map.pointSur(ch, t);
+    if (map.regionAt(x, y) === vers) { u = t; break; }
+  }
+  u = Math.min(0.9, Math.max(0.1, u));
+  if (ch.pts.length > 2) entreesCache.set(k, u); // un chemin pas encore calculé (budget) se redemande plus tard
+  return u;
+}
 const graphe = {
   // les ennemis ne traversent pas les lacs (Thomas, 2026-12-17 20 h 23 : seuls nos soldats ont des barques)
   // C365 : ni sur les contrées fermées de la mission
@@ -2291,6 +2311,7 @@ const graphe = {
   possede: (id: number) => map.statuts.get(id) === "possede",
   isolee: (id: number) => (jeu.isolees ?? []).includes(id),
   distance: (a: number, b: number) => Math.hypot(map.fiches[a].x - map.fiches[b].x, map.fiches[a].y - map.fiches[b].y),
+  entree: (de: number, vers: number) => fractionEntree(de, vers),
   get citadelle() {
     return map.citadelle;
   },
@@ -4103,15 +4124,20 @@ function ombresBandes(g: CanvasRenderingContext2D, liste: DispoBande[], t: numbe
 /** Dernières places hors mêlée (escouades, bandes), en coordonnées de carte. */
 const derniereA = new Map<number, [number, number]>();
 const derniereE = new Map<number, [number, number]>();
-let tGlisse = 0;
+let tGlisse = 0, jGlisse = 0;
 /** Passe « brume » des bandes : ombres qui rôdent, bandes visibles sous les nuages (C521) et leurs flèches, « z z z ». */
 function bandesSurBrume(g: CanvasRenderingContext2D, liste: DispoBande[], annonces: AnnonceBande[], t: number, px: number, jour: number): void {
   dessinerElementsScenario(g, px, t);
   ombresBandes(g, liste, t);
   for (const an of annonces) if (liste.some((d) => d.b === an.b && !d.ombre && d.nuage)) dessinerAnnonce(g, an.b, an.ch, jour);
-  for (const d of liste) if (!d.ombre && d.nuage) dessinerUneBande(g, d, t, px, jour);
-  // C498 : les « z z z » des bandes endormies, au-dessus des nuages
-  for (const d of liste) if (d.b.dort && d.b.vers === undefined && !d.colonne && (d.a ?? 1) >= 1) dessinerZzz(g, d.x, d.y, t, px);
+  // C534 : l'œil d'agression (et le « ! » du réveil) des bandes visibles, au-dessus de la brume
+  for (const d of liste) {
+    if (d.ombre || d.nuage || d.colonne || d.b.dort || (d.a ?? 1) < 1) continue;
+    const ev = d.b.eveilA !== undefined ? jour - d.b.eveilA : 99;
+    if ((d.b.eveilJusqu ?? -1) > jour || ev < 2.5) dessinerOeil(g, d.x, d.y, ev < 2.5 ? ev / 2.5 : undefined);
+  }
+  // C498 : les « z z z » des bandes endormies visibles, au-dessus des nuages
+  for (const d of liste) if (!d.ombre && !d.nuage && d.b.dort && d.b.vers === undefined && !d.colonne && (d.a ?? 1) >= 1) dessinerZzz(g, d.x, d.y, t, px);
 }
 
 /** Une bande visible (au repos ou en colonne). */
@@ -4127,7 +4153,7 @@ function dessinerUneBande(g: CanvasRenderingContext2D, d: DispoBande, t: number,
   // C453 : endormie (bannière couchée, brume bleue, z z z), réveil (anneaux rouges et « ! »), active (œil rouge)
   const depuisEveil = d.b.eveilA !== undefined ? jour - d.b.eveilA : 99;
   dessinerBande(g, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined || (d.a ?? 1) < 1, d.dir,
-    { dort: !!d.b.dort, eveil: depuisEveil < 2.5 ? depuisEveil / 2.5 : undefined, actif: !d.b.dort && (d.b.eveilJusqu ?? -1) > jour, px });
+    { dort: !!d.b.dort, eveil: depuisEveil < 2.5 ? depuisEveil / 2.5 : undefined, actif: !d.b.dort && (d.b.eveilJusqu ?? -1) > jour, px, sansOeil: true });
   cranesSous(g, d.b.cranes, d.x, d.y + 30, px);
   g.globalAlpha = 1;
 }
@@ -4135,7 +4161,8 @@ function dessinerUneBande(g: CanvasRenderingContext2D, d: DispoBande, t: number,
 function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, couche: "sol" | "brume"): void {
   // C504 : pas de temps du glissement des bandes, compté une fois par image (passe « sol »)
   const dtGlisse = couche === "sol" ? Math.min(0.1, Math.max(0, t - tGlisse)) : 0;
-  if (couche === "sol") tGlisse = t;
+  const djGlisse = couche === "sol" ? Math.min(1, Math.max(0, horloge.jour - jGlisse)) : 0;
+  if (couche === "sol") { tGlisse = t; jGlisse = horloge.jour; }
   const B = jeu.bataille;
   const jour = horloge.jour;
   // C421 : une tour de guet montre les bandes jusqu'à deux cases autour d'elle, même dans la brume
@@ -4264,7 +4291,6 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     const a = (tuile % 7) * 0.9 + (i * Math.PI * 2) / n;
     return horsBrume(...map.terreProche(x + Math.cos(a) * 30, y + Math.sin(a) * 20, tuile), tuile);
   };
-  const lisiere = (id: number) => map.voisins(id).some((v) => vu(v));
   const contigu = (id: number) => map.statuts.get(id) === "possede" || map.voisins(id).some((v) => map.statuts.get(v) === "possede");
   const positionsBandes = new Map<number, [number, number]>();
   const aDessiner: DispoBande[] = [];
@@ -4278,7 +4304,9 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     if (b.vers === undefined) {
       const avant = derniereE.get(b.id);
       if (avant && Math.hypot(avant[0] - x, avant[1] - y) > 0.5) {
-        const k = Math.min(1, dtGlisse * 5);
+        // C535 : à allure de marche (25 px par jour de jeu), plus jamais un saut en 0,2 s
+        const dist = Math.hypot(x - avant[0], y - avant[1]);
+        const k = Math.min(1, (djGlisse * 25 + dtGlisse * 6) / dist);
         x = avant[0] + (x - avant[0]) * k;
         y = avant[1] + (y - avant[1]) * k;
       }
@@ -4286,8 +4314,10 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     }
     let dir: [number, number] | undefined;
     let colonne: DispoBande["colonne"];
-    // C440 (Thomas, 2026-12-21 10 h 14) : une bande sur une case voisine d'une case à vous se voit, même dans la brume
-    let visible = vu(b.tuile) || contigu(b.tuile), proche = lisiere(b.tuile);
+    // C533 (Thomas, 2026-12-21 22 h 22, carte « Cachée jusqu'au combat », remplace C440 et C521) : rien sous la brume ;
+    // seule la flèche d'annonce se voit quand la bande part vers une de vos cases ou leur bord ; elle sort de la brume
+    // en marchant vers une case découverte
+    let visible = vu(b.tuile), flecheSeule = false;
     if (b.vers !== undefined && b.depart !== undefined && b.arrivee !== undefined) {
       const [x1, y1] = place(b, b.vers);
       const p = Math.min(1, Math.max(0, (jour - b.depart) / (b.arrivee - b.depart)));
@@ -4299,9 +4329,8 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       colonne = jour < b.depart ? undefined : { ch, L: ch.cum[ch.cum.length - 1] * p };
       if (jour < b.depart) annonces.push({ b, ch });
       if (Math.hypot(dir[0], dir[1]) < 1e-3) dir = undefined;
-      // C504 : la flèche d'annonce se voit dès que la bande ou sa destination touche vos terres
-      visible ||= vu(b.vers) || contigu(b.vers);
-      proche ||= lisiere(b.vers);
+      if (jour < b.depart) flecheSeule = !visible && (vu(b.vers) || contigu(b.vers));
+      else visible ||= vu(b.vers);
     }
     // arrivée : la bande vient de loin, à l'opposé de la citadelle, et sort peu à peu de la brume (3 jours de jeu)
     let a = 1;
@@ -4320,8 +4349,8 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     // dans la brume : seulement des ombres qui rôdent, sur les cases au bord de ce qu'on voit (Thomas, 2026-12-16)
     // C521 (Thomas, 2026-12-21 22 h 01 : « on les voit pas apparaître dans la brume », signalé plusieurs fois) :
     // une bande visible sur une case encore sous les nuages se dessine AU-DESSUS des nuages (passe « brume »)
-    if (visible) aDessiner.push({ b, x, y, dir, ombre: false, nuage: !vu(b.tuile), colonne: a < 1 ? undefined : colonne, a });
-    else if (proche) aDessiner.push({ b, x, y, dir, ombre: true, a });
+    if (visible) aDessiner.push({ b, x, y, dir, ombre: false, colonne: a < 1 ? undefined : colonne, a });
+    else if (flecheSeule) aDessiner.push({ b, x, y, dir, ombre: false, nuage: true, a });
   }
   aDessiner.sort((u, v) => u.y - v.y);
   dispoBandes = { t, liste: aDessiner, annonces };
@@ -4425,9 +4454,14 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       const v = l.filter((p): p is [number, number] => !!p);
       return v.length ? [v.reduce((s, p) => s + p[0], 0) / v.length, v.reduce((s, p) => s + p[1], 0) / v.length] : undefined;
     };
+    const origA = moy(A.map((e) => derniereA.get(e.id))), origE = moy(E.map((b) => derniereE.get(b.id)));
+    // C535 (Thomas : « se téléportent immédiatement ») : les deux camps marchent jusqu'à la mêlée au lieu d'y sauter ;
+    // 0,3 jour (C341) seulement s'ils sont déjà tout près
+    const loin = Math.max(origA ? Math.hypot(origA[0] - x, origA[1] - y) : 0, origE ? Math.hypot(origE[0] - x, origE[1] - y) : 0);
+    const dureeEntree = Math.min(3, Math.max(0.3, loin / 30));
     dessinerMelee(g, {
-      origA: moy(A.map((e) => derniereA.get(e.id))), origE: moy(E.map((b) => derniereE.get(b.id))),
-      entree: Math.min(1, Math.max(0, (jour - c.debut) / 0.3)), // C341 : placement rapide, le combat démarre presque aussitôt
+      origA, origE,
+      entree: Math.min(1, Math.max(0, (jour - c.debut) / dureeEntree)),
       tuile: c.tuile, x, y, typeA: typeAllie(rang), typeE: E[0].famille,
       hommesA: A.reduce((s, e) => s + hommesDebout(e.pv ?? 0, sR.pvHomme), 0),
       hommesE: E.reduce((s, b) => s + hommesDebout(b.pv, STATS_FAMILLE[b.famille].pvMembre * mult), 0),
@@ -4676,6 +4710,7 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   dernierJour = horloge.jour;
   map.reinitialiser(ecrit ? SC.regions_visibles : undefined);
   cleFermees = "\u0000"; // C528 : forcer le premier setFermees, même vide (sinon les verrous de la mission d'avant restent)
+  entreesCache.clear();
   majFermees(ecrit);
   poserCitadelle();
   poserCasesDepart();

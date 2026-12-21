@@ -399,13 +399,17 @@ export class AnimatedMap {
     for (let tries = 0; tries < 60000 && this.sparkles.length < 600; tries++) {
       const x = this.rng.int(0, MW - 1);
       const y = this.rng.int(0, MH - 1);
-      if (wd[(y * MW + x) * 4] > 200) {
+      // C536 (Thomas, 2026-12-21 22 h 24 : « des vagues sur les ponts ») : pas de reflet sur le tablier d'un pont
+      if (wd[(y * MW + x) * 4] > 200 && !ponts.some(([px, py]) => (px - x) ** 2 + (py - y) ** 2 < 26 * 26)) {
         this.sparkles.push({ x, y, phase: this.rng.next() * 6.28, speed: 0.8 + this.rng.next() * 1.6, len: 2 + this.rng.int(0, 4), ice: gd[(y * MW + x) * 4] / 255 });
       }
     }
     this.grille = null;
     this.partEau = null;
     this.routesGrille = null;
+    // C531 : les trajets gardés en mémoire suivaient l'ancienne eau (ponts, lac drainé) : on les oublie
+    this.chemins.clear();
+    this.cheminsCases.clear();
   }
   private async chargerEau(cle: string): Promise<void> {
     if (!this.eauBase || !this.glaceBase) return;
@@ -663,6 +667,44 @@ export class AnimatedMap {
         sec[m] = !mouille || pt[m] ? 1 : 0;
       }
     }
+    // C531 (Thomas, 2026-12-21 22 h 19 : « ne se déplacent même pas sur les ponts ») : le disque de 15 px autour d'un
+    // pont ne touchait pas toujours les deux rives (marge d'eau) ; on trace le tablier de rive à rive, de la terre
+    // sèche la plus proche d'un côté à celle de l'autre côté, en passant par le pont
+    for (const [px, py] of this.ponts) {
+      const cx = px / S, cy = py / S, R = 14;
+      let A: [number, number, number] | null = null;
+      const seches: [number, number, number, number][] = [];
+      for (let gy = Math.floor(cy - R); gy <= Math.ceil(cy + R); gy++) {
+        for (let gx = Math.floor(cx - R); gx <= Math.ceil(cx + R); gx++) {
+          if (gx < 0 || gy < 0 || gx >= GW || gy >= GH) continue;
+          const m = gy * GW + gx;
+          if (!sec[m] || pt[m] || !rid[m]) continue;
+          const d = Math.hypot(gx - cx, gy - cy);
+          if (d <= R) seches.push([gx, gy, rid[m], d]);
+        }
+      }
+      seches.sort((u, v) => u[3] - v[3]);
+      if (seches.length) A = [seches[0][0], seches[0][1], seches[0][2]];
+      if (!A) continue;
+      const B = seches.find(([gx, gy, r]) => r !== A![2] && (gx - cx) * (A![0] - cx) + (gy - cy) * (A![1] - cy) < 0);
+      if (!B) continue;
+      const tracer = (x0: number, y0: number, x1: number, y1: number) => {
+        const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2) + 1;
+        for (let i = 0; i <= n; i++) {
+          const x = x0 + ((x1 - x0) * i) / n, y = y0 + ((y1 - y0) * i) / n;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const gx = Math.round(x) + dx, gy = Math.round(y) + dy;
+            if (gx < 0 || gy < 0 || gx >= GW || gy >= GH) continue;
+            const m = gy * GW + gx;
+            if (!rid[m]) continue;
+            pt[m] = 1;
+            sec[m] = 1;
+          }
+        }
+      };
+      tracer(A[0], A[1], cx, cy);
+      tracer(cx, cy, B[0], B[1]);
+    }
     this.grille = { rid, sec, pont: pt };
     return this.grille;
   }
@@ -706,7 +748,13 @@ export class AnimatedMap {
     // promènent dans l'eau ») : une rivière peut couper une case ; sinon on refait tout le trajet depuis les vrais points
     const eauEntre = (p: [number, number], q: [number, number]): boolean => {
       const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3);
-      for (let i = 1; i < n; i++) if (this.surEau(p[0] + ((q[0] - p[0]) * i) / n, p[1] + ((q[1] - p[1]) * i) / n)) return true;
+      for (let i = 1; i < n; i++) {
+        const x = p[0] + ((q[0] - p[0]) * i) / n, y = p[1] + ((q[1] - p[1]) * i) / n;
+        if (this.surEau(x, y)) return true;
+        // C531 : ni à travers une case encore sous la brume
+        const r = this.regionAt(x, y);
+        if (r !== null && r !== a && r !== b && this.hidden.has(r)) return true;
+      }
       return false;
     };
     if (!barque && (eauEntre(pts[0], pts[1]) || eauEntre(pts[pts.length - 2], pts[pts.length - 1]))) {
@@ -747,6 +795,21 @@ export class AnimatedMap {
       const v = Math.sin(gx * 0.16 + a * 1.7) * Math.cos(gy * 0.19 + b * 2.3) + 0.6 * Math.sin((gx - gy) * 0.11 + a + b) + 0.4 * Math.cos(gx * 0.31 - gy * 0.07 + b);
       return 1 + 2.6 * Math.max(0, (v + 2) / 4);
     };
+    // C531 : une cellule de marge le long des cases sous la brume (un trajet en diagonale y mordait)
+    if (this.hidden.size) {
+      const bord: number[] = [];
+      for (let m = 0; m < ok.length; m++) {
+        const r = G.rid[m];
+        if (!r || !this.hidden.has(r - 1) || r === a + 1 || r === b + 1) continue;
+        const mx = m % GW;
+        for (const d of [-1, 1, -GW, GW, -GW - 1, -GW + 1, GW - 1, GW + 1]) {
+          const k = m + d;
+          if (k < 0 || k >= ok.length || Math.abs((k % GW) - mx) > 1) continue;
+          if (ok[k]) bord.push(k);
+        }
+      }
+      for (const k of bord) ok[k] = 0;
+    }
     const start = Math.round(y0 / S) * GW + Math.round(x0 / S), goal = Math.round(y1 / S) * GW + Math.round(x1 / S);
     ok[start] = 1;
     ok[goal] = 1;
@@ -818,6 +881,7 @@ export class AnimatedMap {
       for (let n = goal; n >= 0; n = prev[n]) pts.push([(n % GW) * S + 2, Math.floor(n / GW) * S + 2]);
       pts.reverse();
       // un point sur trois, puis lissage (Chaikin, trois passes) : plus de lignes droites en escalier
+      const brut = pts.slice();
       pts = pts.filter((_, i) => i % 3 === 0 || i === pts.length - 1);
       pts[0] = [x0, y0];
       pts[pts.length - 1] = [x1, y1];
@@ -829,6 +893,25 @@ export class AnimatedMap {
         }
         q.push(pts[pts.length - 1]);
         pts = q;
+      }
+      // C531 (Thomas : « des soldats qui passent sur des tuiles en brume ») : le lissage coupe les virages ; s'il fait
+      // passer le trajet sur une case sous la brume ou sur l'eau hors d'un pont, on garde le trajet case par case
+      const S2 = 4, interdit = (x: number, y: number): boolean => {
+        const m = Math.round(y / S2 - 0.5) * GW + Math.round(x / S2 - 0.5);
+        const r = this.regionAt(x, y);
+        if (r !== null && r !== a && r !== b && this.hidden.has(r)) return true;
+        return !bateau && !this.gele && this.surEau(x, y) && !G.pont[m] && !G.pont[m + 1] && !G.pont[m + GW];
+      };
+      let mauvais = false;
+      for (let i = 1; i < pts.length && !mauvais; i++) {
+        const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
+        const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 3));
+        for (let j = 1; j <= n && !mauvais; j++) mauvais = interdit(ax + ((bx - ax) * j) / n, ay + ((by - ay) * j) / n);
+      }
+      if (mauvais) {
+        pts = brut;
+        pts[0] = [x0, y0];
+        pts[pts.length - 1] = [x1, y1];
       }
     } else if (!libre) {
       // pas de passage entre les deux cases seules : on autorise la terre des cases autour

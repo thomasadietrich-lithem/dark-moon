@@ -135,7 +135,7 @@ export function dessinerZzz(g: Ctx, x: number, y: number, t: number, px = 1): vo
   g.restore();
 }
 
-export function dessinerBande(g: Ctx, famille: string, cranes: number, x: number, y: number, t: number, graine: number, marche: boolean, dir?: [number, number], etat?: { dort?: boolean; eveil?: number; actif?: boolean; px?: number }): void {
+export function dessinerBande(g: Ctx, famille: string, cranes: number, x: number, y: number, t: number, graine: number, marche: boolean, dir?: [number, number], etat?: { dort?: boolean; eveil?: number; actif?: boolean; px?: number; sansOeil?: boolean }): void {
   const dort = !!etat?.dort && !marche;
   if (dort) {
     // brume bleue au sol
@@ -213,36 +213,43 @@ export function dessinerBande(g: Ctx, famille: string, cranes: number, x: number
   // C498 : les « z z z » se dessinent à part, au-dessus des nuages (dessinerZzz)
   if (dort) {
     // rien ici
-  } else if (etat?.actif || etat?.eveil !== undefined) {
-    // œil rouge ouvert au-dessus de la bannière ; « ! » au réveil
-    const ey = y - 66, ex = x + 4;
-    g.save();
-    g.fillStyle = "rgba(14,10,18,0.85)";
-    g.beginPath();
-    g.ellipse(ex, ey, 9, 5.5, 0, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = "#e8402e";
-    g.beginPath();
-    g.moveTo(ex - 8, ey);
-    g.quadraticCurveTo(ex, ey - 6, ex + 8, ey);
-    g.quadraticCurveTo(ex, ey + 6, ex - 8, ey);
-    g.fill();
-    g.fillStyle = "#14080a";
-    g.beginPath();
-    g.arc(ex, ey, 2.4, 0, Math.PI * 2);
-    g.fill();
-    if (etat?.eveil !== undefined) {
-      g.globalAlpha = Math.min(1, (1 - etat.eveil) * 3);
-      g.fillStyle = "#ff7a4a";
-      g.strokeStyle = "rgba(14,10,18,0.9)";
-      g.lineWidth = 2.5;
-      g.font = "bold 16px Georgia, serif";
-      g.textAlign = "center";
-      g.strokeText("!", ex, ey - 12);
-      g.fillText("!", ex, ey - 12);
-    }
-    g.restore();
+  } else if ((etat?.actif || etat?.eveil !== undefined) && !etat?.sansOeil) {
+    dessinerOeil(g, x, y, etat?.eveil);
   }
+}
+
+/**
+ * Œil rouge d'agression au-dessus de la bannière, « ! » au réveil. C534 (Thomas, 2026-12-21 22 h 21 : « l'œil
+ * d'agression est invisible dans la brume ») : la carte le dessine aussi à part, au-dessus de la brume.
+ */
+export function dessinerOeil(g: Ctx, x: number, y: number, eveil?: number): void {
+  const ey = y - 66, ex = x + 4;
+  g.save();
+  g.fillStyle = "rgba(14,10,18,0.85)";
+  g.beginPath();
+  g.ellipse(ex, ey, 9, 5.5, 0, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = "#e8402e";
+  g.beginPath();
+  g.moveTo(ex - 8, ey);
+  g.quadraticCurveTo(ex, ey - 6, ex + 8, ey);
+  g.quadraticCurveTo(ex, ey + 6, ex - 8, ey);
+  g.fill();
+  g.fillStyle = "#14080a";
+  g.beginPath();
+  g.arc(ex, ey, 2.4, 0, Math.PI * 2);
+  g.fill();
+  if (eveil !== undefined) {
+    g.globalAlpha = Math.min(1, (1 - eveil) * 3);
+    g.fillStyle = "#ff7a4a";
+    g.strokeStyle = "rgba(14,10,18,0.9)";
+    g.lineWidth = 2.5;
+    g.font = "bold 16px Georgia, serif";
+    g.textAlign = "center";
+    g.strokeText("!", ex, ey - 12);
+    g.fillText("!", ex, ey - 12);
+  }
+  g.restore();
 }
 
 /**

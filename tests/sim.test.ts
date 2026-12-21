@@ -972,3 +972,31 @@ test("C514 : cases fermées jusqu'à un objectif, jamais au prix d'une route né
   r = fermeturesActives([1], [], ordre, () => false, req, () => false, carte);
   assert.deepEqual(r.fermees, [1]);
 });
+
+test("C532 : une escouade en combat qui reçoit un ordre de marche quitte le combat et arrive", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  const N = 6;
+  const voisins = (id: number): number[] => {
+    const x = id % N, y = Math.floor(id / N), v: number[] = [];
+    if (x > 0) v.push(id - 1);
+    if (x < N - 1) v.push(id + 1);
+    if (y > 0) v.push(id - N);
+    if (y < N - 1) v.push(id + N);
+    return v;
+  };
+  const carte = { voisins, possede: (id: number) => id < 12, distance: (a: number, b: number) => Math.abs((a % N) - (b % N)) + Math.abs(Math.floor(a / N) - Math.floor(b / N)), citadelle: 0 };
+  const B = new Bataille();
+  B.rngEtat = 4242;
+  const b = B.ajouterBande("morts", 3, 8, 0);
+  b.butFixe = true; b.corrompt = false; b.but = "annexer"; b.cible = 8; b.dort = false;
+  const e: { id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; pv?: number; pvMax?: number } = { id: 1, tuile: 8, pv: 400, pvMax: 400 };
+  let jour = 0;
+  for (; jour < 3; jour += 0.25) B.avance(jour, [e] as never, 1, carte);
+  assert.ok(B.combatSur(8), "le combat s'est ouvert sur la case 8");
+  e.vers = 7; e.depart = jour; e.arrivee = jour + 2;
+  for (; jour < 6; jour += 0.25) {
+    B.avance(jour, [e] as never, 1, carte);
+    if (e.vers !== undefined && jour >= (e.arrivee ?? 0)) { e.tuile = e.vers; e.vers = e.depart = e.arrivee = undefined; }
+  }
+  assert.equal(e.tuile, 7, "l'escouade a quitté le combat et atteint la case 7");
+});

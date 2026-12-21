@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 0.0.343 — 2026-12-21
+
+- C531 : trajets des escouades : le tablier des ponts va de rive à rive dans la grille des chemins (les disques de 15 px ne touchaient pas toujours la terre, d'où des barques et des lignes droites) ; une cellule de marge le long des cases sous la brume ; le lissage est annulé s'il coupe par la brume ou l'eau ; caches de trajets vidés quand l'eau change. Essai sur toutes les paires de cases (M1, M3, M4, M5) : OK.
+- C532 : une escouade en combat qui reçoit un ordre de marche quitte le combat (désengagement).
+- C533 : une bande sous la brume ne se dessine plus ; seule sa flèche d'annonce se voit quand elle part vers vos cases (remplace C440 et C521).
+- C534 : l'œil d'agression est dessiné au-dessus de la brume.
+- C535 : une bande entre sur une case à vous quand son chemin passe vraiment la frontière (plus à mi-temps) ; elle marche jusqu'à la mêlée et glisse à allure de marche au lieu de sauter.
+- C536 : plus de reflets d'eau sur les ponts.
+- C537 : Armes II (Épées) à l'âge IV, Armes III à l'âge V.
+- C538 : Taille de pierre à un seul niveau ; Mine I à l'âge IV, II à l'âge V, plus de III ; un niveau de bâtiment sans recherche ne se propose plus.
+
 ## 0.0.342
 
 - C517 : écran de fin, boutons « Voir la carte » (le bilan se cache, le temps reste arrêté, « Revenir au bilan » le rouvre) et « Mode sans fin » avec un cadenas (à venir).

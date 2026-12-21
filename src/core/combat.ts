@@ -243,7 +243,7 @@ export class Bataille {
     jour: number,
     allies: UniteAlliee[],
     rang: number,
-    carte: { voisins(id: number): number[]; possede(id: number): boolean; distance(a: number, b: number): number; citadelle: number; remparts?: number; defenseMax?: (id: number) => number; cachee?: (id: number) => boolean; isolee?: (id: number) => boolean },
+    carte: { voisins(id: number): number[]; possede(id: number): boolean; distance(a: number, b: number): number; citadelle: number; remparts?: number; defenseMax?: (id: number) => number; cachee?: (id: number) => boolean; isolee?: (id: number) => boolean; entree?: (de: number, vers: number) => number },
   ): number[] {
     const rng = this.rng();
     const morts: number[] = [];
@@ -312,7 +312,9 @@ export class Bataille {
       if (b.vers !== undefined && b.arrivee !== undefined) {
         // C371 (Thomas, 2026-12-20 15 h 38) : une bande qui marche vers une case du joueur y entre dès qu'elle passe
         // la frontière (mi-chemin) : l'attaque et le combat contre une escouade présente commencent aussitôt
-        const passe = b.depart !== undefined && carte.possede(b.vers) && (jour - b.depart) / Math.max(0.01, b.arrivee - b.depart) >= 0.5;
+        // C535 (Thomas, 2026-12-21 22 h 24 : « se téléportent immédiatement sur la 1 ») : elle y entre quand son chemin dessiné
+        // passe vraiment la frontière, pas à mi-temps (la moitié du temps pouvait la laisser loin du bord)
+        const passe = b.depart !== undefined && carte.possede(b.vers) && (jour - b.depart) / Math.max(0.01, b.arrivee - b.depart) >= (carte.entree?.(b.tuile, b.vers) ?? 0.5);
         if (jour >= b.arrivee || passe) {
           // sortir de la brume (case non explorée) vers une case vue : attaque surprise
           b.surprise = carte.cachee?.(b.tuile) && !carte.cachee(b.vers) ? jour + SURPRISE.jours : undefined;
@@ -462,6 +464,10 @@ export class Bataille {
       if (b.pv <= 0) continue;
       for (const e of allies) {
         if ((e.pv ?? 0) <= 0) continue;
+        // C532 (Thomas, 2026-12-21 22 h 21, redemandé : « si je déplace des troupes, elles reculent ») : une escouade
+        // qui reçoit un ordre de marche quitte le combat de sa case ; elle n'est plus arrêtée par la bande qu'elle fuit
+        const desengage = e.vers !== undefined && e.vers !== e.tuile && e.tuile === b.tuile && b.vers === undefined;
+        if (desengage) continue;
         const meme = e.tuile === b.tuile && (e.vers !== undefined || b.vers !== undefined);
         const croise = e.vers !== undefined && b.vers !== undefined && e.vers === b.tuile && b.vers === e.tuile;
         if (!meme && !croise) continue;
