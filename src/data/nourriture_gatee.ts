@@ -29,10 +29,11 @@ export const EV_GATEE: Evenement = {
   t: "Le grain des réserves",
   th: "eco",
   ty: "F",
-  tx: "Le meunier ouvre un sac de la réserve : la farine est verte sur deux doigts. Huit autres sacs ont la même odeur.",
+  tx: "Le meunier ouvre un sac de la réserve : la farine est verte sur deux doigts. Le tiers des sacs a la même odeur.",
+  // C487 (Thomas, 2026-12-21 18 h 37 : « raisonner en % de dégât ») : pertes en pourcentage du stock
   o: [
-    ["Brûler les huit sacs", { nou: 8 }, {}],
-    ["Trier sac par sac", { or: 4, nou: 3 }, {}],
+    ["Brûler les sacs gâtés", {}, {}, { perte_pct: { nourriture: 30 } }],
+    ["Trier sac par sac", { or: 4 }, {}, { perte_pct: { nourriture: 10 } }],
     ["Faire manger le grain quand même", {}, { p: 2, c: 1 }],
   ],
   usure: 1,

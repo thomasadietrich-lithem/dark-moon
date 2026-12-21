@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.329
+
+- C487 : « Le grain des réserves » perd aussi en pourcentage (brûler : −30 % de nourriture ; trier : 4 or et −10 %).
+
 ## 0.0.328
 
 - C485 : les événements qui abîment les réserves retirent un pourcentage du stock (« −50 % » en rouge) ; mission 2 rév. 62, mission 5 rév. 46.
