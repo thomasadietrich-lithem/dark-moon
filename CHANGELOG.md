@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.338
+
+- Mission 5 rév. 48 (fil ÉVÉNEMENTS) : première mission au metteur en scène (ouvertures, histoire, aides, fond).
+- C507 : une aide n'est comptée que si sa fenêtre s'annonce vraiment ; journal des fenêtres ouvertes et calendrier lisibles par les essais (darkmoon.fenetres(), darkmoon.calendrier()).
+
 ## 0.0.337
 
 - Mode libre : écran « Terres sauvages » avec les trois parties du jour (une douce, une normale, une rude) sur une carte de région. Chaque partie a une pastille gravée, « Disparaît dans … » et des lunes de difficulté, avec une fiche à droite. Chaque place se renouvelle une fois par jour à une heure tirée dans 6-10 h, 13-17 h ou 19-23 h (heure de Paris), la même pour tous ; chaque partie vit 24 h. Le niveau vient de la graine (1 + graine % 3) : il change les stocks de départ, l'influence et la difficulté du metteur en scène. La graine n'est plus visible que dans l'atelier.

@@ -2914,11 +2914,14 @@ function caseElement(el: ElementCarte): number | null {
  * revenait jamais et le temps restait arrêté (essai de la mission 4, 2026-12-19).
  */
 const evtOuverts = new Set<string>();
+const fenetresOuvertes: { jour: number; id: string; lune: boolean }[] = [];
 /** Lance un événement du scénario : pause, fenêtre, puis coûts, effets et suite de l'option choisie. */
 function lancerEvenement(id: string, sur: string, alerte?: { debut: number; duree: number }, force = false): void {
   const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? EV_GENERIQUES.find((x) => x.id === id);
   if (!e || jeu.evenementsFaits.includes(id) || !evenement) return;
   if (e.ty !== "L") jeu.derniereFenetre = horloge.jour;
+  // C507 : journal des fenêtres ouvertes (essais du robot : jour depuis le début de la partie, id)
+  if (!evtOuverts.has(id)) fenetresOuvertes.push({ jour: Math.round(horloge.jour - jeu.debutPartie), id, lune: e.ty === "L" });
   // la fenêtre d'événement passe devant tout : on referme les panneaux ouverts (économie, arbre, cercle, influence)
   // pour qu'elle ne s'ouvre pas par-dessus (Thomas, 2026-12-17 20 h 11 : « ouverte par-dessus un menu économique »)
   radial?.fermer();
@@ -3318,9 +3321,12 @@ function scenario(): void {
       peur: jeu.peur, aides: jeu.aidesRecues ?? [], classee: !!jeu.classee, difficulte: jeu.difficulte ?? "normale",
     });
     if (p) {
-      jeu.metteurReserve = p.reserve;
-      if (p.reserve === "aide") (jeu.aidesRecues ??= []).push(p.id);
-      return alerterEvenement(p.id, `${tr(p.reserve === "suite" ? "Suite" : "Événement")} · ${dateTexte(jour)}`);
+      alerterEvenement(p.id, `${tr(p.reserve === "suite" ? "Suite" : "Événement")} · ${dateTexte(jour)}`);
+      if ((jeu.alerteEvt as unknown as { id: string } | null)?.id === p.id) {
+        jeu.metteurReserve = p.reserve;
+        if (p.reserve === "aide") (jeu.aidesRecues ??= []).push(p.id);
+      }
+      return;
     }
   }
   const cles = [...SC.evenements_cles].sort((x, y) => ((x as { priorite?: number }).priorite ?? 99) - ((y as { priorite?: number }).priorite ?? 99));
@@ -4512,6 +4518,7 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   localStorage.removeItem("dm_suite");
   fenetresEnAttente.length = 0;
   evtOuverts.clear();
+  fenetresOuvertes.length = 0;
   reposBandes.clear();
   const m = mode ?? jeu.mode ?? "campagne";
   const mis = mission ?? jeu.mission ?? 1;
@@ -4732,6 +4739,9 @@ requestAnimationFrame(draw);
   // essais : ouvrir une fenêtre d'explication du scénario (C446)
   /** C464 : temps moyen d'un dessin complet de la carte, en ms, sans et avec WebGL (même image, carte graphique attendue). */
   mesureCarte: (n = 30) => mesureCarte(n),
+  /** C507 : calendrier du metteur et fenêtres ouvertes depuis le chargement de la page. */
+  calendrier: () => jeu.calendrier,
+  fenetres: () => fenetresOuvertes.slice(),
   /** C504 : état de chaque bande pour le débogage (atelier, essais) : repos, annonce, marche, combat, sommeil. */
   etatBandes: () => jeu.bataille.bandes.map((b) => ({
     id: b.id, famille: b.famille, tuile: b.tuile, vers: b.vers, ordre: b.ordre, but: b.but,

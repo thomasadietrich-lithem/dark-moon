@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 47,
+ "revision": 48,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -199,32 +199,6 @@ export const S05: Scenario = {
  },
  "evenements_cles": [
   {
-   "id": "page",
-   "objectif": "peur30",
-   "moment": "debut"
-  },
-  {
-   "id": "procession",
-   "objectif": "pierre30",
-   "moment": "debut",
-   "note": "Audit 2026-12-20, feu vert de Thomas 22 h 40. Procession au début de « Réunir 10 pierres », pour espacer."
-  },
-  {
-   "id": "guet",
-   "objectif": "pierre30",
-   "moment": "debut"
-  },
-  {
-   "id": "greniers",
-   "objectif": "age4",
-   "moment": "debut"
-  },
-  {
-   "id": "forgeron",
-   "objectif": "mine",
-   "moment": "debut"
-  },
-  {
    "id": "veilleurs",
    "objectif": "_fin",
    "moment": "debut",
@@ -245,20 +219,6 @@ export const S05: Scenario = {
      0
     ]
    }
-  },
-  {
-   "id": "refugies_cote",
-   "objectif": "peur30",
-   "moment": "debut",
-   "delai_jours": 20,
-   "note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger."
-  },
-  {
-   "id": "refugies_lac",
-   "objectif": "age4",
-   "moment": "debut",
-   "delai_jours": 15,
-   "note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger."
   }
  ],
  "evenements": [
@@ -1345,29 +1305,75 @@ export const S05: Scenario = {
   "ecart_min_mois": 2,
   "note": "Thomas, 2026-12-21 15 h 05 : « Année 4, j'ai plus du tout de lune de sang. » Les lunes écrites ici s'AJOUTENT à celles du calendrier : elles ne les remplacent plus. Les lunes du calendrier continuent (SANG_PAR_AN), sauf à moins de 2 mois d'une lune écrite."
  },
- "evenements_fond": {
-  "ids": [
-   "sel",
-   "chiens",
-   "noye"
-  ],
-  "si_aucune_fenetre_depuis_jours": 60,
-  "une_fois_chacun": true,
-  "pas_pendant": [
-   "lune_de_sang"
-  ],
-  "note": "Thomas, 2026-12-21 18 h 26 : « Ça me semble bcp. Rajoute-en un ou 2 si on peine à atteindre les 30 de peur. » Réduit à 3 événements, tirés seulement après 60 jours sans fenêtre."
- },
- "evenements_aide_peur": {
-  "ids": [
-   "veillee",
-   "conteur"
-  ],
-  "objectif": "peur30",
-  "si_peur_au_dessus": 34,
-  "apres_jours": 75,
-  "ecart_jours": 30,
-  "note": "Thomas, 2026-12-21 18 h 26 : « Ça me semble bcp. Rajoute-en un ou 2 si on peine à atteindre les 30 de peur. » Seulement si, 75 jours après le début de peur30, la Peur est encore au-dessus de 34. Un seul à la fois, 30 jours d'écart. Chacun fait baisser la Peur d'un cran (p −1), contre du bois ou de l'or."
+ "metteur": {
+  "note": "Thomas, 2026-12-21 21 h 25 (carte : « Lancer le moteur, avec un premier essai sur la mission 5 ? » → « Oui, avec les réglages proposés »). Plus de dates ni de délais : le metteur en scène (src/sim/metteur.ts) bâtit le calendrier avec la graine.",
+  "evenements": [
+   {
+    "id": "page",
+    "reserve": "ouverture",
+    "objectif": "peur30"
+   },
+   {
+    "id": "refugies_cote",
+    "reserve": "histoire",
+    "objectif": "peur30"
+   },
+   {
+    "id": "procession",
+    "reserve": "ouverture",
+    "objectif": "pierre30"
+   },
+   {
+    "id": "guet",
+    "reserve": "histoire",
+    "objectif": "pierre30"
+   },
+   {
+    "id": "greniers",
+    "reserve": "ouverture",
+    "objectif": "age4"
+   },
+   {
+    "id": "refugies_lac",
+    "reserve": "histoire",
+    "objectif": "age4"
+   },
+   {
+    "id": "forgeron",
+    "reserve": "ouverture",
+    "objectif": "mine"
+   },
+   {
+    "id": "veillee",
+    "reserve": "aide",
+    "objectif": "peur30",
+    "seuil": {
+     "peur_au_dessus": 34,
+     "mois_min": 3
+    }
+   },
+   {
+    "id": "conteur",
+    "reserve": "aide",
+    "objectif": "peur30",
+    "seuil": {
+     "peur_au_dessus": 34,
+     "mois_min": 3
+    }
+   },
+   {
+    "id": "sel",
+    "reserve": "fond"
+   },
+   {
+    "id": "chiens",
+    "reserve": "fond"
+   },
+   {
+    "id": "noye",
+    "reserve": "fond"
+   }
+  ]
  },
  "carte_variation": "avalune_5"
 } as unknown as Scenario;

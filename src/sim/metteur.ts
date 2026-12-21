@@ -27,6 +27,7 @@ export interface PieceMetteur {
 
 /** Champ `metteur` d'un scénario. */
 export interface MetteurScenario {
+  note?: string;
   evenements: PieceMetteur[];
   /** Attaques et lunes de sang écrites : jour tiré dans [a, b] (jours depuis le début de la partie). */
   attaques?: { id: string; entre_jours: [number, number] }[];
