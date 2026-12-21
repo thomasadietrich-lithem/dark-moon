@@ -16,7 +16,8 @@ export interface Mois { stock: number; prod: number; conso: number; manque: numb
 /** C360 : toutes les N cases explorées ou annexées, la Peur recule (réglages dans data/seuils). */
 export { PALIER_TERRES, PEUR_PALIER_TERRES };
 /** Thomas, 2026-12-20 16 h 07 : chaque brasero allumé fait reculer la Peur, une seule fois par brasero. */
-export const PEUR_BRASERO = 3;
+// C478 (Thomas, 2026-12-21 18 h 22 : « passe les braseros en −4 »)
+export const PEUR_BRASERO = 4;
 
 export interface Bilan { morts: number; peur: number; /** C1 : nourriture gâtée dans le mois. */ gatee?: number; /** Bois pourri dans le mois. */ pourri?: number; /** C363 : nouveaux venus du mois, et Maisons pleines. */ arrivees?: number; plein?: boolean; /** Morts de froid parmi les sans-logis (C226). */ froid?: number; /** C459 : départs (Terreur). */ departs?: number }
 

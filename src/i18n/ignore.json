@@ -761,5 +761,9 @@
  "Thomas, 2026-12-21 17 h 01 : « La case incendiée apparaît avant l'objectif. » L'objectif s'ouvre D'ABORD, puis l'attaque feu_cote démarre (annonce, convergence, feu). Plus de champ attend.",
  "EXCEPTION (Thomas, 2026-12-21 17 h 03) : les 3 bandes apparaissent directement sur la case visée, sans marcher. La case prend feu aussitôt.",
  "Thomas, 17 h 03 : « Le feu s'est étendu à la citadelle ?! » Le feu de cette attaque ne touche QUE la case visée : il ne se propage jamais, et la citadelle ne brûle jamais par cette attaque.",
- "Thomas, 2026-12-21 17 h 09 : « le mettre carrément avant qu'il y ait tout qui brûle ». Troupes II avant l'incendie."
+ "Thomas, 2026-12-21 17 h 09 : « le mettre carrément avant qu'il y ait tout qui brûle ». Troupes II avant l'incendie.",
+ "Thomas, 2026-12-21 18 h 22 : « avant décembre plutôt que date limite ». Départ le 19 juin : 165 jours jusqu'au 1er décembre. La barre affiche les jours restants.",
+ "Thomas, 2026-12-21 18 h 22-23 : « peu d'événements sur M5, vérifie les règles de fréquence ». Événements de fond : tirés au hasard quand aucune fenêtre ne s'est ouverte depuis 40 jours. Aucun ne fait baisser la Peur (objectif peur30).",
+ "Thomas, 2026-12-21 18 h 26 : « Ça me semble bcp. Rajoute-en un ou 2 si on peine à atteindre les 30 de peur. » Réduit à 3 événements, tirés seulement après 60 jours sans fenêtre.",
+ "Thomas, 2026-12-21 18 h 26 : « Ça me semble bcp. Rajoute-en un ou 2 si on peine à atteindre les 30 de peur. » Seulement si, 75 jours après le début de peur30, la Peur est encore au-dessus de 34. Un seul à la fois, 30 jours d'écart. Chacun fait baisser la Peur d'un cran (p −1), contre du bois ou de l'or."
 ]

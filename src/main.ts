@@ -1,3 +1,4 @@
+import { PEUR_VICTOIRE_CRANE } from "./data/seuils";
 /**
  * Point d'entrée de la démo : logo du studio au démarrage, puis la carte animée (prototype visuel) avec le zoom,
  * la sélection d'une zone, le temps qui passe (saisons, frise des mois et des pleines lunes) et, hors version
@@ -1210,6 +1211,8 @@ function finirChantiers(): void {
     if (finsSonnees.has(f)) continue;
     finsSonnees.add(f);
     if (horloge.jour - f.jour < 2) son.jouer(f.vainqueur === "allie" ? "batiment_termine" : "chantier_annule", 0.7);
+    // C476 : une victoire fait baisser la Peur (−1 par crâne de la bande vaincue)
+    if (horloge.jour - f.jour < 2 && f.vainqueur === "allie" && f.cranes) jeu.effrayer(-PEUR_VICTOIRE_CRANE * f.cranes, "Victoires");
   }
   for (const c of jeu.avance(horloge.jour)) {
     // fil SONS (Thomas, 2026-12-20 18 h 20) : une escouade levée sonne comme une revendication
@@ -2764,7 +2767,9 @@ function appliquerOption(e: Evenement, i: number): void {
     // s02 rév. 25 : l'option fait apparaître une notification (« Nouveau : les sans-abri »)
     if (suite?.notification) astuces.ajouterNotions([{ titre: tr(suite.notification.titre), texte: tr(suite.notification.texte), cibles: ["res_pop"] }]);
     // mission 1 (fil événements, 2026-12-18) : l'option payante rapporte quelque chose
-    for (const [g, v] of Object.entries(suite?.gain ?? {})) {
+    // s05 rév. 44 : « perte » = un gain négatif (le poisson perdu faute de sel)
+    const pertes = Object.fromEntries(Object.entries((suite as { perte?: Record<string, number> } | undefined)?.perte ?? {}).map(([k, v]) => [k, -Math.abs(v)]));
+    for (const [g, v] of Object.entries({ ...(suite?.gain ?? {}), ...pertes })) {
       // gain « explore » = numéro de région (s01 rév. 34, le gué) : on la découvre ; si elle l'est déjà, une voisine
       // encore cachée, jamais la case de la tour (Thomas : le passeur ne doit pas montrer la tour)
       if (g === "explore" && typeof v === "number") {
@@ -3047,6 +3052,31 @@ function scenario(): void {
       if (t !== undefined) j = t + (k.delai_jours ?? 0);
     }
     if (j !== undefined && jour >= j) return alerterEvenement(k.id, `${tr("Événement")} · ${dateTexte(jour)}`);
+  }
+  // s05 rév. 45 (Thomas, 2026-12-21 18 h 26 : « rajoute-en un ou 2 si on peine à atteindre les 30 de peur ») : pendant
+  // l'objectif nommé, si la Peur reste au-dessus du seuil N jours après son début, une veillée, puis un conteur plus tard
+  const aide = (SC as { evenements_aide_peur?: { ids: string[]; objectif: string; si_peur_au_dessus: number; apres_jours: number; ecart_jours: number } }).evenements_aide_peur;
+  if (aide && !jeu.alerteEvt && !evenement?.ouvert && OBJECTIFS[jeu.objectif]?.id === aide.objectif && jeu.peur > aide.si_peur_au_dessus) {
+    const d0 = jeu.objDebut[aide.objectif];
+    if (d0 !== undefined) for (let i = 0; i < aide.ids.length; i++) {
+      const id = aide.ids[i];
+      if (jeu.evenementsFaits.includes(id)) continue;
+      const quand = i === 0 ? d0 + aide.apres_jours : ((jeu.jourFait ?? {})[aide.ids[i - 1]] ?? d0 + aide.apres_jours) + aide.ecart_jours;
+      if (jour >= quand)
+        return alerterEvenement(id, `${tr("Événement")} · ${dateTexte(jour)}`);
+      break;
+    }
+  }
+  // s05 rév. 44 (Thomas, 2026-12-21 18 h 23 : « peu d'événements, vérifie les règles de fréquence ») : événements de fond,
+  // tirés au hasard quand aucune fenêtre ne s'est ouverte depuis N jours, une fois chacun, jamais une nuit de lune de sang
+  const fond = (SC as { evenements_fond?: { ids: string[]; si_aucune_fenetre_depuis_jours?: number; une_fois_chacun?: boolean; pas_pendant?: string[] } }).evenements_fond;
+  if (fond?.ids?.length && !jeu.alerteEvt && !evenement?.ouvert && !(fond.pas_pendant?.includes("lune_de_sang") && map.sang && map.nuit > 0.2)) {
+    const n = fond.si_aucune_fenetre_depuis_jours ?? 40;
+    const depuis = jeu.derniereFenetre ?? jeu.debutPartie;
+    if (jour >= depuis + n) {
+      const restent = fond.ids.filter((id) => !jeu.evenementsFaits.includes(id) && SC.evenements.some((e) => e.id === id));
+      if (restent.length) return alerterEvenement(restent[Math.floor(Math.random() * restent.length)], `${tr("Événement")} · ${dateTexte(jour)}`);
+    }
   }
   // s04 rév. 19 (Thomas, 2026-12-19 21 h 45) : tant que l'objectif n'est pas atteint, une audience revient tous les N jours,
   // à tour de rôle, après la première série (champ repetable des événements)

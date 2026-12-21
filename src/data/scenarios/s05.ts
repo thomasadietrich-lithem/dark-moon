@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 42,
+ "revision": 45,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -84,7 +84,7 @@ export const S05: Scenario = {
  "objectifs": [
   {
    "id": "peur30",
-   "texte": "Explorez et installez des braseros pour ramener la Peur à 30 ou moins avant la date limite",
+   "texte": "Explorez et installez des braseros pour ramener la Peur à 30 avant décembre",
    "categorie": "def",
    "difficulte": 1,
    "mesure": {
@@ -98,11 +98,16 @@ export const S05: Scenario = {
     "construction",
     "choix"
    ],
-   "delai_jours": 180,
+   "delai_jours": 165,
    "si_manque": {
     "peur": 5,
     "titre": "La rumeur s'étend",
     "texte": "Six mois ont passé et la côte tremble toujours : la Peur gagne du terrain."
+   },
+   "date_limite": {
+    "mois": 12,
+    "jour": 1,
+    "note": "Thomas, 2026-12-21 18 h 22 : « avant décembre plutôt que date limite ». Départ le 19 juin : 165 jours jusqu'au 1er décembre. La barre affiche les jours restants."
    }
   },
   {
@@ -624,6 +629,195 @@ export const S05: Scenario = {
    ],
    "gravure": "peu_sanslogis",
    "note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger."
+  },
+  {
+   "id": "sel",
+   "t": "Le sel manque",
+   "th": "eco",
+   "ty": "F",
+   "an": [
+    5,
+    5
+   ],
+   "tx": "Les pêcheurs rentrent les filets pleins, mais il n'y a plus de sel pour garder le poisson.",
+   "o": [
+    [
+     "Acheter du sel au colporteur",
+     {
+      "or": 8
+     },
+     {},
+     {
+      "gain": {
+       "nourriture": 6
+      }
+     }
+    ],
+    [
+     "Saler à la cendre, comme les anciens",
+     {},
+     {
+      "c": 1
+     }
+    ],
+    [
+     "Laisser le poisson se perdre",
+     {},
+     {
+      "p": 1
+     },
+     {
+      "perte": {
+       "nourriture": 5
+      }
+     }
+    ]
+   ],
+   "gravure": "eco_grain"
+  },
+  {
+   "id": "chiens",
+   "t": "Les chiens hurlent",
+   "th": "mil",
+   "ty": "F",
+   "an": [
+    5,
+    5
+   ],
+   "tx": "Depuis trois nuits, tous les chiens de la côte hurlent vers la mer. Personne ne dort plus.",
+   "o": [
+    [
+     "Doubler les rondes",
+     {
+      "nou": 5
+     },
+     {
+      "m": 1
+     }
+    ],
+    [
+     "Faire bénir les chenils",
+     {
+      "or": 4
+     },
+     {
+      "c": 1
+     }
+    ],
+    [
+     "Faire taire les chiens",
+     {},
+     {
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "mil_garde"
+  },
+  {
+   "id": "noye",
+   "t": "Le noyé du lac",
+   "th": "rel",
+   "ty": "F",
+   "an": [
+    5,
+    5
+   ],
+   "tx": "Les pêcheurs ont remonté un noyé que personne ne connaît. Il porte une lune noire cousue sur la manche.",
+   "o": [
+    [
+     "Le brûler selon le rite",
+     {
+      "bois": 4
+     },
+     {
+      "c": 1
+     }
+    ],
+    [
+     "L'enterrer sans bruit",
+     {},
+     {}
+    ],
+    [
+     "Le rendre au lac",
+     {},
+     {
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "rel_moine"
+  },
+  {
+   "id": "veillee",
+   "t": "La veillée des pêcheurs",
+   "th": "peu",
+   "ty": "F",
+   "an": [
+    5,
+    5
+   ],
+   "tx": "Les pêcheurs veulent allumer un grand feu sur la grève et chanter jusqu'à l'aube, pour montrer à la nuit qu'ils ne la craignent pas.",
+   "o": [
+    [
+     "Fournir le bois du feu",
+     {
+      "bois": 6
+     },
+     {
+      "p": -1
+     }
+    ],
+    [
+     "Leur laisser la soirée, sans bois",
+     {},
+     {}
+    ],
+    [
+     "Interdire le feu sur la grève",
+     {},
+     {
+      "m": 1
+     }
+    ]
+   ],
+   "gravure": "peu_sanslogis"
+  },
+  {
+   "id": "conteur",
+   "t": "Le conteur de la côte",
+   "th": "peu",
+   "ty": "F",
+   "an": [
+    5,
+    5
+   ],
+   "tx": "Un vieux conteur passe de feu en feu. Il raconte comment les anciens ont tenu une nuit sans lune, et les gens l'écoutent.",
+   "o": [
+    [
+     "Le payer pour rester l'hiver",
+     {
+      "or": 6
+     },
+     {
+      "p": -1
+     }
+    ],
+    [
+     "L'inviter à la table du conseil",
+     {},
+     {
+      "a": 1
+     }
+    ],
+    [
+     "Le laisser repartir",
+     {},
+     {}
+    ]
+   ],
+   "gravure": "obj_plume"
   }
  ],
  "attaques": [
@@ -1131,6 +1325,30 @@ export const S05: Scenario = {
   "continuer": true,
   "ecart_min_mois": 2,
   "note": "Thomas, 2026-12-21 15 h 05 : « Année 4, j'ai plus du tout de lune de sang. » Les lunes écrites ici s'AJOUTENT à celles du calendrier : elles ne les remplacent plus. Les lunes du calendrier continuent (SANG_PAR_AN), sauf à moins de 2 mois d'une lune écrite."
+ },
+ "evenements_fond": {
+  "ids": [
+   "sel",
+   "chiens",
+   "noye"
+  ],
+  "si_aucune_fenetre_depuis_jours": 60,
+  "une_fois_chacun": true,
+  "pas_pendant": [
+   "lune_de_sang"
+  ],
+  "note": "Thomas, 2026-12-21 18 h 26 : « Ça me semble bcp. Rajoute-en un ou 2 si on peine à atteindre les 30 de peur. » Réduit à 3 événements, tirés seulement après 60 jours sans fenêtre."
+ },
+ "evenements_aide_peur": {
+  "ids": [
+   "veillee",
+   "conteur"
+  ],
+  "objectif": "peur30",
+  "si_peur_au_dessus": 34,
+  "apres_jours": 75,
+  "ecart_jours": 30,
+  "note": "Thomas, 2026-12-21 18 h 26 : « Ça me semble bcp. Rajoute-en un ou 2 si on peine à atteindre les 30 de peur. » Seulement si, 75 jours après le début de peur30, la Peur est encore au-dessus de 34. Un seul à la fois, 30 jours d'écart. Chacun fait baisser la Peur d'un cran (p −1), contre du bois ou de l'or."
  },
  "carte_variation": "avalune_5"
 } as unknown as Scenario;

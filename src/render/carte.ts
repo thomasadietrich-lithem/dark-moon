@@ -1244,16 +1244,8 @@ export class AnimatedMap {
       g.beginPath(); g.ellipse(x + 5 * u, y - 12.5 * u, 3 * u, 2.5 * u, 0, 0, Math.PI * 2); g.fill();
       g.fillStyle = "rgb(110,180,80)";
       g.beginPath(); g.ellipse(x - 2 * u, y - 11 * u, 3 * u, 2 * u, 0, 0, Math.PI * 2); g.fill();
-      // pastille des jours restants
-      const txt = `${jours} j`;
-      g.font = `bold ${(12 * px).toFixed(2)}px Georgia, serif`;
-      // à droite du médaillon : le dessous est pris par le picto de la case
-      const tw = g.measureText(txt).width + 10 * px, tx = x + R + 4 * px + tw / 2;
-      g.fillStyle = "rgba(28,24,30,0.92)";
-      g.beginPath(); g.roundRect(tx - tw / 2, y - 8 * px, tw, 16 * px, 7 * px); g.fill();
-      g.fillStyle = "rgb(236,226,206)";
-      g.textAlign = "center"; g.textBaseline = "middle";
-      g.fillText(txt, tx, y);
+      // C477 (Thomas, 18 h 22) : plus de jours affichés, l'anneau vert suffit
+      void jours;
       g.restore();
     }
   }

@@ -96,7 +96,7 @@ export const CORRUPTION: Partial<Record<Famille, { chance: number; parJour: numb
 /** Un coup porté (pour l'affichage : la jauge descend, un chiffre s'envole). */
 export interface Coup { tuile: number; camp: "allie" | "ennemi"; degats: number; six: boolean; jour: number; /** tir de la citadelle sur cette bande (siège) */ bande?: number }
 /** Fin d'un combat (pour l'affichage : rayons d'or, étendard du vaincu, cercles dorés de grade). */
-export interface FinCombat { tuile: number; vainqueur: "allie" | "ennemi"; jour: number; grade?: number; famille: Famille; rang: number }
+export interface FinCombat { tuile: number; vainqueur: "allie" | "ennemi"; jour: number; grade?: number; famille: Famille; rang: number; cranes?: number }
 
 /** C460 : soutien d'un combat depuis une case voisine (escouade, bande ou citadelle), pour les liens dessinés. */
 export interface Soutien { combat: number; de: number; camp: "allie" | "ennemi"; citadelle?: boolean }
@@ -531,7 +531,7 @@ export class Bataille {
           e.xp = (e.xp ?? 0) + xp;
           if (gradeDe(e.xp) > g0) monte = gradeDe(e.xp);
         }
-        this.fins.push({ tuile: c.tuile, vainqueur: "allie", jour, grade: monte, famille: fam, rang });
+        this.fins.push({ tuile: c.tuile, vainqueur: "allie", jour, grade: monte, famille: fam, rang, cranes });
       } else {
         this.fins.push({ tuile: c.tuile, vainqueur: "ennemi", jour, famille: fam, rang });
       }
@@ -545,8 +545,9 @@ export class Bataille {
     // soins hors combat
     for (const e of allies) {
       if (this.combatSur(e.tuile) || e.pv === undefined || e.pvMax === undefined || e.pv <= 0) continue;
-      const k = carte.possede(e.tuile) ? 0.1 : 0.05;
-      e.pv = Math.min(e.pvMax, e.pv + e.pvMax * k * this.pasJours);
+      // C477 (Thomas, 2026-12-21 18 h 22) : une escouade ne se soigne que dans nos frontières
+      if (!carte.possede(e.tuile)) continue;
+      e.pv = Math.min(e.pvMax, e.pv + e.pvMax * 0.1 * this.pasJours);
     }
     if (this.coups.length > 200) this.coups.splice(0, this.coups.length - 200);
     if (this.fins.length > 20) this.fins.splice(0, this.fins.length - 20);

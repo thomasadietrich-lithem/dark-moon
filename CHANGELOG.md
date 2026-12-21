@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.326 — 2026-12-21
+
+- La Peur baisse quand on gagne un combat : −1 par crâne de la bande vaincue (C476, PEUR_VICTOIRE_CRANE dans seuils.ts).
+- Cases en cendres : plus de jours affichés, l'anneau vert suffit. Les escouades blessées ne se soignent que dans nos frontières (C477).
+- Braseros : −4 de Peur au lieu de −3 (C478).
+- Mission 5, rév. 45 : objectif « … à 30 avant décembre ». Événements de fond (sel, chiens, noyé) quand aucune fenêtre ne s'est ouverte depuis 60 jours. Veillée puis conteur si la Peur reste au-dessus de 34 pendant le premier objectif. Nouvel effet « perte » (C479, C480).
+
 ## 0.0.325 — 2026-12-21
 
 - Case en cendres (C475, Thomas 18 h 10, brief troupes §11) : quand le feu a tout brûlé, le bâtiment est détruit et la case reste 90 jours sans production ni construction. Un filtre gris de cendre, élargi aux arbres et bâtiments de la frontière, s'efface peu à peu : les souches noires disparaissent, des pousses vertes apparaissent. Picto « en cendres » avec un anneau vert et les jours restants. Notification dans la cloche.
