@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.308
+- Mission 4 : la recherche Brasero (lumiere1) est de nouveau connue au départ (retirée par erreur en 0.0.307).
+
 ## 0.0.307
 - Mission 5 (s05 rév. 28) : les premiers événements (page, réfugiés de la côte) ne font plus baisser la Peur ; pendant l'objectif 1, seuls les braseros et l'exploration la font baisser.
 
