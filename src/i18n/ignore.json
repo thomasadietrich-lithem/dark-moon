@@ -777,5 +777,6 @@
  "Si aucune case n'est isolée (joueur déjà trop étendu), la bande vise la case de passage suivante ; sans point de passage, l'objectif se valide dès que la bande est détruite.",
  "600 {0}px Georgia, serif",
  "<span class=\"mys\">?</span>",
- "<span class=\"fx mys\">?</span>"
+ "<span class=\"fx mys\">?</span>",
+ "600 12px Georgia, serif"
 ]
