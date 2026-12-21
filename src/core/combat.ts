@@ -67,8 +67,8 @@ export interface Bande {
   ne?: number;
   /** Corruption v3 : la bande corrompt la case où elle se tient (sinon elle rôde puis repart). */
   corrompt?: boolean;
-  /** C394 : case du joueur que la bande a choisi de traverser sans l'annexer. */
-  passe?: number;
+  /** C449 (s05 rév. 32) : la bande porte des torches : la case visée prend feu dès son arrivée. */
+  incendie?: boolean;
 }
 
 /**
@@ -178,7 +178,10 @@ export class Bataille {
       b.repos = jour + 2;
       return;
     }
-    b.corrompt = rng.next() < cor.chance;
+    // C445 (Thomas, 2026-12-21 10 h 37 : « soit ils restent sur place et ils annexent, soit ils se promènent sans annexer,
+    // soit ils repartent directement ») : une bande à but fixe ne commence jamais d'annexion en chemin (sur une case du
+    // joueur, C409 la fait rester jusqu'au bout ; « annexer » se décide dans sa branche)
+    b.corrompt = !b.butFixe && rng.next() < cor.chance;
     b.repos = jour + 8 + rng.next() * 9;
     this.rngEtat = rng.getState();
   }
@@ -243,7 +246,7 @@ export class Bataille {
       // une bande qui rôde l'attaque 3 fois sur 5. Une fois l'annexion commencée, elle reste jusqu'à prendre la case (C340).
       // C409 (Thomas, 2026-12-20 21 h 11, remplace C394) : une bande attaque la PREMIÈRE case du joueur qu'elle
       // rencontre ; elle ne se promène jamais sur ses terres et ne passe plus son chemin.
-      if (((carte.possede(b.tuile) && b.passe !== b.tuile) || (b.corrompt && !b.butFixe && CORRUPTION[b.famille])) && (this.corruption[b.tuile] ?? 0) < 100) {
+      if ((carte.possede(b.tuile) || (b.corrompt && !b.butFixe && CORRUPTION[b.famille])) && (this.corruption[b.tuile] ?? 0) < 100) {
         b.corrompt = true;
         continue;
       }
@@ -282,6 +285,8 @@ export class Bataille {
         pas = this.versCible(b.tuile, carte, (x) => x === c);
       } else if (b.but === "cible" && b.cible !== undefined) {
         if (b.tuile === b.cible) continue;
+        // C449 : les bandes à torches partent à quelques jours d'écart
+        if (b.incendie && jour < (b.repos ?? 0)) continue;
         pas = this.versCible(b.tuile, carte, (a) => a === b.cible);
       } else if (b.but === "errance") {
         // rôde : se pose quelques jours, puis gagne une case voisine hors du territoire (rarement dedans)
@@ -294,6 +299,8 @@ export class Bataille {
         pas = this.versCible(b.tuile, carte, (a) => carte.possede(a));
       }
       if (pas !== null) {
+        // C445 : une bande qui repart n'annexe plus rien
+        b.corrompt = false;
         b.vers = pas;
         b.depart = jour + ANNONCE_DEPART;
         b.arrivee = b.depart + STATS_FAMILLE[b.famille].marche;
@@ -338,7 +345,8 @@ export class Bataille {
       const v = this.corruption[id];
       if (sous.has(id)) continue;
       const garde = gardees.has(id);
-      if (!garde && (v >= 100 || !carte.possede(id))) continue;
+      // C445 : une annexion interrompue redescend seule sur TOUTES les cases, pas seulement celles du joueur
+      if (!garde && v >= 100) continue;
       const n = v - (garde ? PURIFICATION_JOUR : 1) * dj;
       if (n <= 0) delete this.corruption[id];
       else this.corruption[id] = n;

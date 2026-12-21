@@ -69,7 +69,7 @@ export const CAISSES = {
   clignoteJours: 30, // et clignote pendant son dernier mois
   bourse: 0.25, // une fois sur quatre, une bourse d'or quoi qu'il arrive
   or: [5, 10] as [number, number],
-  parRessource: { nourriture: [8, 12], bois: [8, 12], argile: [5, 8], pierre: [3, 5], fer: [2, 3] } as Record<string, [number, number]>,
+  parRessource: { nourriture: [8, 12], bois: [8, 12], argile: [5, 8], pierre: [3, 5], fer: [1, 1] } as Record<string, [number, number]>,
   bonusParAge: 0.25, // par âge passé depuis le déblocage de la ressource
 };
 export const TROUVAILLE = { or: [4, 10] as [number, number], chanceAutre: 0.25, bois: 10, population: 3 }; // 3 habitants au lieu de 5 (2026-12-19)
@@ -222,7 +222,8 @@ export const EXPEDITION: Record<string, { or: number; gain: number; jours: numbe
   bois: { or: 12, gain: 8, jours: 10 },
   argile: { or: 15, gain: 6, jours: 12 },
   pierre: { or: 18, gain: 5, jours: 14 },
-  fer: { or: 24, gain: 4, jours: 16 },
+  // C447 (Thomas, 2026-12-21 10 h 40) : le fer est rare hors de la Mine, 1 à 2 fer pour 30 or
+  fer: { or: 30, gain: 2, jours: 16 },
 };
 /** Maximum d'une expédition selon l'âge : +25 % par âge passé depuis que la ressource est ouverte. */
 export function gainExpedition(k: string, age: number): number {

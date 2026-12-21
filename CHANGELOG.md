@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 0.0.312
+- C443 : mission 3 et suivantes, le plafond des bandes au hasard ne compte plus les attaques écrites à venir (la mission 5 avait zéro attaque avant l'an 3).
+- C444 : tour de guet à 15 or + 1 pierre dans toutes les missions.
+- C445 : une bande qui commence à annexer une case y reste jusqu'au bout ; une bande à but fixe n'annexe jamais en chemin ; une annexion interrompue redescend seule sur toutes les cases (essai automatique).
+- C446 : fiche « Nouveau : La Peur » (mission 3), jauge du crâne et pictos, sans chiffre.
+- C447 : fer plus rare : expédition 30 or pour 1 à 2 fer, caisses de 1 fer, forgeron 2 fer.
+- C448 : une fiche d'influence à saisons n'est tirée que pendant ces saisons (« La question de Gautier » en hiver).
+- C449 : mission 5, incendie mis en scène : fenêtre, caméra sur la case visée, 3 bandes à torches, la case prend feu à leur arrivée ; l'objectif « reprendre » la montre.
+- C450 : image de fin de la mission 5.
+- C451 : Briqueterie I à 20 or.
+- Scénarios : s03 rév. 31, s04 rév. 34, s05 rév. 32.
+
 ## 0.0.311
 - C441 (validé par Thomas) : dans la roue, un anneau bleu se remplit autour de la pastille d'une recherche lancée (vide en file d'attente).
 

@@ -730,5 +730,14 @@
  "<div class=\"ligne\"><div class=\"nom\">{0}</div><span class=\"code\">{1}</span></div>",
  "<h3>{0}</h3>\n<div class=\"ligne\"><div class=\"nom\">{1}</div>{2}</div>",
  "<div class=\"prm panel\"><div class=\"onglets\"><div class=\"kick\">{0}</div>{1}{2}{3}{4}</div><div class=\"contenu\"><button class=\"fermer\" data-a=\"retour\">✕</button>{5}</div>{6}</div>",
- "conic-gradient(#9cc6ff {0}deg, rgba(127,180,255,.18) {1}deg)"
+ "conic-gradient(#9cc6ff {0}deg, rgba(127,180,255,.18) {1}deg)",
+ "Thomas, 2026-12-21 10 h 22 : « On retire la notification Ce qui calme la peur », remplacée par un encadré sur le parchemin d'ouverture (maquette peur_inventaire, en attente).",
+ "Validée par Thomas le 2026-12-21 à 10 h 35 (« Ok, c'est bon »). Fiche d'explication générique, comme celle des factions : à gauche titre, jauge officielle du crâne (widget réel, en petit), texte ; à droite deux listes avec pictos du jeu (technos/braseros, outils/loupe + outils/revendiquee_couleur, pictos/nourriture, outils/tombe_couleur, croissant), SANS aucun chiffre ni nombre de cases (Thomas : « ne communique pas sur les chiffres »). Une seule fois dans la campagne, quand la Peur s'allume (mission 3, après la fiche lune de sang).",
+ "une case du joueur à la frontière, avec un bâtiment, la plus proche de la brume ou d'une lande ; jamais la citadelle",
+ "centrer sur la case visée dès l'annonce ; case visée teintée de rouge et flèches rouges des trois bandes vers elle",
+ "les trois bandes sortent de trois cases différentes hors du territoire et arrivent à quelques jours d'écart",
+ "à l'arrivée, la case prend feu tout de suite (animation de flammes et fumée sur la case, picto feu sur la barre d'objectif), même si une escouade la défend : le combat se joue dans le feu",
+ "l'objectif « reprendre » montre la case en feu (flèche + chevron) ; il se valide quand le joueur chasse les bandes et que l'incendie est éteint",
+ "Thomas, 2026-12-21 10 h 40 : « il faudrait la mettre en scène : choisir une case à la frontière, faire converger plusieurs ennemis dessus et lui foutre le feu… on ne sait pas quelle case c'est, je pense que l'objectif va bloquer. »",
+ "Thomas, 2026-12-21 10 h 46 : « les événements qui permettent de drastiquement baisser l'influence des factions ne devraient arriver qu'à partir du moment où on a l'objectif » ; cascade d'événements en M4 : 15 jours au moins entre deux fenêtres."
 ]

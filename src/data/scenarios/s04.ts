@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 31,
+ "revision": 34,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -207,30 +207,30 @@ export const S04: Scenario = {
   },
   {
    "id": "conseil",
-   "objectif": "age3",
+   "objectif": "conseil",
    "moment": "debut",
-   "note": "Déplacé au début de age3 : la parole donnée fait monter une faction AVANT l'objectif conseil. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %)."
+   "note": "Thomas, 2026-12-21 10 h 46 : « les événements qui permettent de drastiquement baisser l'influence des factions ne devraient arriver qu'à partir du moment où on a l'objectif » ; cascade d'événements en M4 : 15 jours au moins entre deux fenêtres."
   },
   {
    "id": "dot",
-   "moment": "apres_evenement",
-   "delai_jours": 10,
-   "note": "Thomas, 2026-12-20 10 h 16 : réduire l'attente entre le 3e événement (conseil) et le 4e (dot), sinon le joueur ne sait pas s'il doit attendre.",
-   "evenement": "conseil"
+   "objectif": "conseil",
+   "moment": "debut",
+   "delai_jours": 15,
+   "note": "Thomas, 2026-12-21 10 h 46 : « les événements qui permettent de drastiquement baisser l'influence des factions ne devraient arriver qu'à partir du moment où on a l'objectif » ; cascade d'événements en M4 : 15 jours au moins entre deux fenêtres."
   },
   {
    "id": "soldes",
    "objectif": "conseil",
    "moment": "debut",
-   "delai_jours": 0,
-   "note": "Délai retiré : le losange espace déjà les événements d'environ 30 jours, un par un. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %)."
+   "delai_jours": 30,
+   "note": "Thomas, 2026-12-21 10 h 46 : « les événements qui permettent de drastiquement baisser l'influence des factions ne devraient arriver qu'à partir du moment où on a l'objectif » ; cascade d'événements en M4 : 15 jours au moins entre deux fenêtres."
   },
   {
    "id": "autel",
    "objectif": "conseil",
    "moment": "debut",
-   "delai_jours": 0,
-   "note": "Délai retiré : le losange espace déjà les événements d'environ 30 jours, un par un. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %)."
+   "delai_jours": 45,
+   "note": "Thomas, 2026-12-21 10 h 46 : « les événements qui permettent de drastiquement baisser l'influence des factions ne devraient arriver qu'à partir du moment où on a l'objectif » ; cascade d'événements en M4 : 15 jours au moins entre deux fenêtres."
   }
  ],
  "evenements": [
@@ -717,7 +717,6 @@ export const S04: Scenario = {
    "allume": null
   }
  ],
- "recherches_depart": ["lumiere1"],
  "recherches_bloquees": {
   "ids": [
    "age4"
@@ -735,13 +734,6 @@ export const S04: Scenario = {
    "texte": "Votre escouade est tombée. Formez-en une nouvelle à la citadelle.",
    "quand": "plus_aucune_escouade_et_objectif_militaire",
    "note": "Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3)."
-  },
-  "bande_en_marche": {
-   "titre": "Les morts marchent",
-   "texte": "Une bande de squelettes marche sur la citadelle. Envoyez votre escouade à sa rencontre avant qu'elle n'atteigne les murs.",
-   "quand": "bande_vers_citadelle",
-   "ouvrir": true,
-   "note": "NOUVELLE alerte : s'ouvre d'elle-même (sans attendre qu'on touche le ruban) chaque fois qu'une bande se met en marche vers la citadelle, et le temps passe en ×1. Thomas, 2026-12-19 17 h 48 : « au moment de l'objectif 4, j'aurais dû avoir une notification qui saute toute seule à propos des squelettes qui marchent vers la citadelle »."
   }
  },
  "personnages": [
@@ -783,5 +775,8 @@ export const S04: Scenario = {
   "3": 4,
   "note": "0.0.231 : 8 cases exigées pour l'Âge III, impossible en M4 (départ avec la seule citadelle, 15 régions fermées). 4 = citadelle 37, la 29, la tour 6 et une case de plus. Chiffre bas exprès (premiers chiffres toujours trop hauts)."
  },
+ "recherches_depart": [
+  "lumiere1"
+ ],
  "carte_variation": "avalune_4"
 } as unknown as Scenario;

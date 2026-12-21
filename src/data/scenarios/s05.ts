@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 28,
+ "revision": 32,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -456,7 +456,7 @@ export const S05: Scenario = {
      {},
      {
       "gain": {
-       "fer": 5
+       "fer": 2
       }
      }
     ],
@@ -647,13 +647,27 @@ export const S05: Scenario = {
    "famille": "morts",
    "cranes": 2,
    "tuile": 46,
-   "but": "case_ressource",
+   "but": "incendier",
    "surprise": false,
    "note": "NOUVEAU but : la case de ressource du joueur la plus proche de la source. La bande la prend et y met le feu ; le joueur la voit sortir de la forêt 46, voisine du camp (la 2 est devenue la briqueterie de départ, 0.0.289).",
    "garantie": {
     "jusqu_a": "case_perdue",
     "note": "Audit 21 h 54 : l'objectif reprendre bloquait si aucune case ne brûlait. La bande vise une case de ressource non défendue et revient (nouvelle bande tous les 20 jours) tant qu'aucune case n'est perdue."
-   }
+   },
+   "bandes": 3,
+   "cible": "frontiere",
+   "mise_en_scene": {
+    "cible": "une case du joueur à la frontière, avec un bâtiment, la plus proche de la brume ou d'une lande ; jamais la citadelle",
+    "annonce": {
+     "titre": "Des feux dans la brume",
+     "texte": "Trois bandes de morts marchent ensemble sur la même case. Elles portent des torches."
+    },
+    "camera": "centrer sur la case visée dès l'annonce ; case visée teintée de rouge et flèches rouges des trois bandes vers elle",
+    "convergence": "les trois bandes sortent de trois cases différentes hors du territoire et arrivent à quelques jours d'écart",
+    "feu": "à l'arrivée, la case prend feu tout de suite (animation de flammes et fumée sur la case, picto feu sur la barre d'objectif), même si une escouade la défend : le combat se joue dans le feu",
+    "objectif": "l'objectif « reprendre » montre la case en feu (flèche + chevron) ; il se valide quand le joueur chasse les bandes et que l'incendie est éteint"
+   },
+   "note_mise_en_scene": "Thomas, 2026-12-21 10 h 40 : « il faudrait la mettre en scène : choisir une case à la frontière, faire converger plusieurs ennemis dessus et lui foutre le feu… on ne sait pas quelle case c'est, je pense que l'objectif va bloquer. »"
   },
   {
    "id": "lune_sang_1",
@@ -941,12 +955,8 @@ export const S05: Scenario = {
    "cibles": [
     "peur"
    ],
-   "astuces": [
-    {
-     "titre": "Ce qui calme la Peur",
-     "texte": "La Peur baisse de 3 à chaque brasero allumé, et de 3 toutes les 10 cases explorées ou annexées. Certains choix d'événements la font aussi baisser. La faim, le froid, les cases perdues et la nuit sans feu la font monter."
-    }
-   ]
+   "sans_notification": true,
+   "note": "Thomas, 2026-12-21 10 h 22 : « On retire la notification Ce qui calme la peur », remplacée par un encadré sur le parchemin d'ouverture (maquette peur_inventaire, en attente)."
   },
   {
    "el": "fer",
@@ -1038,13 +1048,6 @@ export const S05: Scenario = {
    "texte": "Votre escouade est tombée. Formez-en une nouvelle à la citadelle.",
    "quand": "plus_aucune_escouade_et_objectif_militaire",
    "note": "Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3)."
-  },
-  "bande_en_marche": {
-   "titre": "Les morts marchent",
-   "texte": "Une bande de squelettes marche sur la citadelle. Envoyez votre escouade à sa rencontre avant qu'elle n'atteigne les murs.",
-   "quand": "bande_vers_citadelle",
-   "ouvrir": true,
-   "note": "NOUVELLE alerte : s'ouvre d'elle-même (sans attendre qu'on touche le ruban) chaque fois qu'une bande se met en marche vers la citadelle, et le temps passe en ×1. Thomas, 2026-12-19 17 h 48 : « au moment de l'objectif 4, j'aurais dû avoir une notification qui saute toute seule à propos des squelettes qui marchent vers la citadelle »."
   }
  },
  "personnages": [

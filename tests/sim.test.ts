@@ -603,3 +603,56 @@ test("scénarios : bâtiments, recherches et âge de départ cohérents", () => 
     }
   });
 });
+
+test("C445 : une bande qui commence une annexion la finit, une annexion interrompue redescend", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  // grille 6×6, le joueur tient le coin (0, 1, 6, 7), citadelle en 0
+  const N = 6;
+  const voisins = (id: number): number[] => {
+    const x = id % N, y = Math.floor(id / N), v: number[] = [];
+    if (x > 0) v.push(id - 1);
+    if (x < N - 1) v.push(id + 1);
+    if (y > 0) v.push(id - N);
+    if (y < N - 1) v.push(id + N);
+    return v;
+  };
+  const miens = new Set([0, 1, 6, 7]);
+  const carte = {
+    voisins,
+    possede: (id: number) => miens.has(id),
+    distance: (a: number, b: number) => Math.abs((a % N) - (b % N)) + Math.abs(Math.floor(a / N) - Math.floor(b / N)),
+    citadelle: 0,
+  };
+  for (const graine of [1, 2, 3, 4, 5]) {
+    const B = new Bataille();
+    B.rngEtat = 1000 + graine;
+    const buts = ["citadelle", "territoire", "errance", "cible", undefined] as const;
+    for (let i = 0; i < 8; i++) {
+      const b = B.ajouterBande(i % 3 === 0 ? "engeance" : "morts", 1 + (i % 3), 20 + (i % 16), 0);
+      const but = buts[i % buts.length];
+      if (but) { b.butFixe = true; b.corrompt = false; b.but = but; if (but === "cible") b.cible = 7; }
+    }
+    for (let jour = 1; jour <= 600; jour++) {
+      const avant = { ...B.corruption };
+      const occupe = B.bandes.filter((b) => b.vers === undefined && b.corrompt).map((b) => ({ id: b.id, tuile: b.tuile }));
+      B.avance(jour, [], 1, carte);
+      // aucune bande qui annexait une case (entre 0 et 100) ne la quitte avant d'avoir fini
+      for (const o of occupe) {
+        const b = B.bandes.find((x) => x.id === o.id);
+        const v = B.corruption[o.tuile] ?? 0;
+        if (b && b.vers !== undefined && v > 0 && v < 100) assert.fail(`graine ${graine}, jour ${jour} : la bande ${b.id} quitte la case ${o.tuile} annexée à ${Math.round(v)}`);
+      }
+      // une case à moitié annexée, sans bande qui l'annexe, ne monte jamais
+      const sous = new Set(B.bandes.filter((b) => b.vers === undefined && b.corrompt).map((b) => b.tuile));
+      for (const [k, v] of Object.entries(B.corruption)) {
+        const id = Number(k);
+        if (!sous.has(id) && v < 100 && v > (avant[id] ?? 0) + 1e-9) assert.fail(`graine ${graine}, jour ${jour} : la case ${id} monte sans bande`);
+      }
+    }
+  }
+  // une annexion abandonnée (la bande disparaît) redescend jusqu'à 0, même hors des terres du joueur
+  const B = new Bataille();
+  B.corruption[30] = 40;
+  for (let jour = 1; jour <= 60; jour++) B.avance(jour, [], 1, carte);
+  assert.equal(B.corruption[30] ?? 0, 0);
+});

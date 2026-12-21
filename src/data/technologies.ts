@@ -88,6 +88,8 @@ function prixDe(l: Ligne, n: number, age: number): Prix {
   if (l.id === "peche" && n === 1) return { or: 5 };
   // C345 (Thomas, 2026-12-20 10 h 06) : Moulin I = 15 or
   if (l.id === "moulin" && n === 1) return { or: 15 };
+  // C451 (Thomas, 2026-12-21 10 h 47) : Briqueterie I = 20 or
+  if (l.id === "argiliere" && n === 1) return { or: 20 };
   const p: Prix = { or: 10 + 15 * (age - 1) };
   // matériaux rares : prix réduits à l'échelle des réserves (Thomas, 2026-12-17 20 h 24)
   if (n > 1 && l.matiere) p[l.matiere] = Math.max(2, Math.round((15 * n + 5 * age) * ({ argile: 0.4, pierre: 0.3, fer: 0.15 }[l.matiere as string] ?? 1) * 0.75)); // C334 : × 0,75

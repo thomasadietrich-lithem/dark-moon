@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 29,
+ "revision": 31,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -537,7 +537,49 @@ export const S03: Scenario = {
     "peur"
    ],
    "astuces": [],
-   "note": "La Peur s'allume avec la fiche « La lune de sang », qui l'explique (« cette nuit-là, la Peur monte ») : une seule fenêtre pour les deux notions liées, pas d'astuce de plus. Aucun effet de Peur avant ce moment (événements adaptés)."
+   "note": "La Peur s'allume avec la fiche « La lune de sang », qui l'explique (« cette nuit-là, la Peur monte ») : une seule fenêtre pour les deux notions liées, pas d'astuce de plus. Aucun effet de Peur avant ce moment (événements adaptés).",
+   "fenetre": {
+    "modele": "explication_critique",
+    "sur": "Nouveau",
+    "titre": "La Peur",
+    "texte": "La jauge du crâne, en haut de l'écran, mesure la Peur de vos gens. À 100, c'est le Chaos et la partie est perdue.",
+    "schema": "peur_explication",
+    "bouton": "Compris",
+    "schema_contenu": {
+     "baisser_titre": "La font baisser",
+     "baisser": [
+      [
+       "brasero",
+       "Allumer des braseros"
+      ],
+      [
+       "loupe+revendiquee",
+       "Explorer et annexer"
+      ],
+      [
+       "coche",
+       "Certains choix d'événements"
+      ]
+     ],
+     "monter_titre": "La font monter",
+     "monter": [
+      [
+       "nourriture",
+       "La faim et le froid"
+      ],
+      [
+       "tombe",
+       "Les morts et les cases perdues"
+      ],
+      [
+       "lune",
+       "Une nuit de lune de sang"
+      ]
+     ]
+    },
+    "maquette": "claude/maquettes_menus/peur_inventaire/explication_peur_v4.png",
+    "note": "Validée par Thomas le 2026-12-21 à 10 h 35 (« Ok, c'est bon »). Fiche d'explication générique, comme celle des factions : à gauche titre, jauge officielle du crâne (widget réel, en petit), texte ; à droite deux listes avec pictos du jeu (technos/braseros, outils/loupe + outils/revendiquee_couleur, pictos/nourriture, outils/tombe_couleur, croissant), SANS aucun chiffre ni nombre de cases (Thomas : « ne communique pas sur les chiffres »). Une seule fois dans la campagne, quand la Peur s'allume (mission 3, après la fiche lune de sang)."
+   }
   },
   {
    "el": "garde_escouade",
@@ -574,13 +616,6 @@ export const S03: Scenario = {
    "texte": "Votre escouade est tombée. Formez-en une nouvelle à la citadelle.",
    "quand": "plus_aucune_escouade_et_objectif_militaire",
    "note": "Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3)."
-  },
-  "bande_en_marche": {
-   "titre": "Les morts marchent",
-   "texte": "Une bande de squelettes marche sur la citadelle. Envoyez votre escouade à sa rencontre avant qu'elle n'atteigne les murs.",
-   "quand": "bande_vers_citadelle",
-   "ouvrir": true,
-   "note": "NOUVELLE alerte : s'ouvre d'elle-même (sans attendre qu'on touche le ruban) chaque fois qu'une bande se met en marche vers la citadelle, et le temps passe en ×1. Thomas, 2026-12-19 17 h 48 : « au moment de l'objectif 4, j'aurais dû avoir une notification qui saute toute seule à propos des squelettes qui marchent vers la citadelle »."
   }
  },
  "personnages": {

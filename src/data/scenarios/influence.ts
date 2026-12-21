@@ -8,7 +8,7 @@
  */
 import type { Evenement } from "./s01";
 
-export interface EvenementInfluence extends Evenement { fac: "a" | "m" | "c"; niv: number }
+export interface EvenementInfluence extends Evenement { fac: "a" | "m" | "c"; niv: number; /** C448 : tirée seulement pendant ces saisons (sinon gardée pour plus tard). */ saisons?: string[] }
 
 export const CHANCE_NIVEAU = [0.25, 0.15, 0.3, 0.6];
 
@@ -237,7 +237,8 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
    ]
   ],
   "gravure": "claude/maquettes_menus/parchemins_s01/g_fm50.png",
-  "usure": 1
+  "usure": 1,
+  "saisons": ["hiver"]
  },
  {
   "id": "fm70",

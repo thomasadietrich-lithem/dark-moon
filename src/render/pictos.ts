@@ -458,6 +458,11 @@ const IMAGES: Record<string, Record<string, Record<string, HTMLImageElement>>> =
   couleur: { ...charger(typeof __PICTOS_COULEUR__ !== "undefined" ? __PICTOS_COULEUR__ : undefined), ...charger(typeof __PICTOS_TECHNOS__ !== "undefined" ? __PICTOS_TECHNOS__ : undefined) },
 };
 
+/** C446 : adresse de l'image couleur d'un picto (fenêtres d'explication en HTML) ; "" si absente. */
+export function pictoSrc(kind: string): string {
+  return IMAGES.couleur[kind]?.["128"]?.src ?? IMAGES.couleur[kind]?.["64"]?.src ?? "";
+}
+
 /** Image d'un picto pas encore chargée : rappelle `fait` quand elle l'est (pour redessiner un bouton). */
 export function quandPicto(kind: string, style: string, fait: () => void): void {
   const ct = IMAGES[style]?.[IMAGE_DE[kind] ?? kind];

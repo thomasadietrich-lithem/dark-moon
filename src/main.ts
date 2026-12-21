@@ -14,7 +14,7 @@ import { installerHabillage } from "./ui/habillage";
 import { dessinerFeu } from "./render/feu";
 import { Astuces } from "./ui/astuces";
 import { Cibles, PERIODE } from "./ui/cibles";
-import { fixerAgeCitadelle, picto } from "./render/pictos";
+import { fixerAgeCitadelle, picto, pictoSrc } from "./render/pictos";
 import { rafraichirPrix } from "./ui/prixvivants";
 import type { Statut } from "./data/carte";
 import { CHANCE_NIVEAU, EV_INFLUENCE, niveauInfluence } from "./data/scenarios/influence";
@@ -26,7 +26,7 @@ import { Camera } from "./ui/camera";
 import { Atelier } from "./ui/atelier";
 import { Horloge, VITESSES, poids, nuitDeLune, ecartPleineLune, estLuneDeSang, moisDu, MOIS, REGLAGES, saisonDu, prochaineLuneDeSang, SANG_DATE, pleineLuneDes, anneeDu } from "./core/calendrier";
 import { Ambiance } from "./render/nuit";
-import { Bandeau } from "./ui/bandeau";
+import { Bandeau, SVG } from "./ui/bandeau";
 import { ArbreTechno, dureeRecherche } from "./ui/arbre";
 import { Son } from "./audio/son";
 import { Paysage } from "./ui/paysage";
@@ -897,7 +897,8 @@ const PRIX_BRASERO = { bois: 10, or: 5 };
 const DUREE_BRASERO = 6;
 
 /** C421 : prix et durée d'une tour de guet (âge III, ligne Défenses niveau 2). */
-const PRIX_TOUR = { or: 12, bois: 12, argile: 6 };
+// C444 (Thomas, 2026-12-21 10 h 29) : la tour de guet coûte 1 pierre et de l'or, dans toutes les missions
+const PRIX_TOUR = { or: 15, pierre: 1 };
 const DUREE_TOUR = 12;
 
 /**
@@ -1738,7 +1739,7 @@ function draw(): void {
       if (fenetresEnAttente.length && evenement && !evenement.ouvert && !objectif?.annonceEnCours) {
         const fe = fenetresEnAttente.shift()!;
         horloge.bloquer("explication", true);
-        const schema = fe.schema === "jauges_influence" ? fiolesInfluence(jeu.influence) : fe.schema === "influence_paliers" ? fiolesInfluence(jeu.influence, true) : fe.schema === "calendrier" ? schemaCalendrier() : "";
+        const schema = fe.schema === "peur_explication" ? schemaPeur((fe as { schema_contenu?: SchemaPeur }).schema_contenu) : fe.schema === "jauges_influence" ? fiolesInfluence(jeu.influence) : fe.schema === "influence_paliers" ? fiolesInfluence(jeu.influence, true) : fe.schema === "calendrier" ? schemaCalendrier() : "";
         evenement.explication({ sur: fe.sur, titre: tr(fe.titre), texte: tr(fe.texte), bouton: fe.bouton ? tr(fe.bouton) : undefined, illustration: fe.illustration }, schema, () => horloge.bloquer("explication", false));
       }
       dev.appliquer(dt);
@@ -2073,11 +2074,18 @@ function banderLuneDeSang(): void {
  * réduire significativement la difficulté pour un premier scénario, une attaque ou 2 attaques maximum »).
  */
 const ATTAQUES_MAX_S01 = 2;
+/** C443 : dès la mission 3 et en partie libre, au plus 2 bandes au hasard en même temps sur la carte. */
+const BANDES_HASARD_MAX = 2;
 function apparition(famille: Famille): void {
   if (!dev.actif("attaques")) return;
-  // les attaques écrites dans l'atelier gardent leur place dans le plafond de 2 (fil des événements, révision 10)
-  const reservees = (SC.attaques ?? []).filter((a) => (jeu.attaquesEcrites ??= {})[a.id] !== -1).length;
-  if ((jeu.attaques ?? 0) + reservees >= ATTAQUES_MAX_S01) return;
+  if (jeu.mode === "campagne" && (jeu.mission ?? 1) <= 2) {
+    // les attaques écrites dans l'atelier gardent leur place dans le plafond de 2 (fil des événements, révision 10)
+    const reservees = (SC.attaques ?? []).filter((a) => (jeu.attaquesEcrites ??= {})[a.id] !== -1).length;
+    if ((jeu.attaques ?? 0) + reservees >= ATTAQUES_MAX_S01) return;
+  } else if (jeu.bataille.bandes.filter((b) => !b.butFixe).length >= BANDES_HASARD_MAX) return;
+  // C443 (Thomas, 2026-12-21 10 h 29 : « j'arrive à l'année 3, j'ai toujours pas d'attaque » en mission 5) : dès la
+  // mission 3 et en partie libre, le plafond ne compte que les bandes au hasard présentes sur la carte, pas les attaques
+  // écrites à venir (s05 en a 3, ce qui bloquait toute bande au hasard pendant la mission)
   const tuile = caseApparition();
   if (tuile === null) return;
   const annee = Math.floor(horloge.jour / 360);
@@ -2092,6 +2100,77 @@ function apparition(famille: Famille): void {
 function blocagesScenario(): { onglets?: string[]; ids?: string[] } {
   const rb = SC.recherches_bloquees as unknown;
   return Array.isArray(rb) ? { ids: rb as string[] } : ((rb as { onglets?: string[]; ids?: string[] }) ?? {});
+}
+
+type AttaqueIncendie = NonNullable<typeof SC.attaques>[number] & { bandes?: number; mise_en_scene?: { annonce?: { titre?: string; texte?: string } } };
+
+/**
+ * C449 (s05 rév. 32) : la case à incendier : une case à vous, avec un bâtiment, à la frontière (une voisine n'est pas à
+ * vous), jamais la citadelle ; de préférence au contact de la brume ou d'une lande, puis la plus proche de `pres`.
+ */
+function cibleIncendie(pres: number): number | null {
+  const fp = map.fiches[pres];
+  const cand = map.fiches.filter((f) => f.id !== map.citadelle && map.statuts.get(f.id) === "possede" && jeu.batiments.has(f.id) && map.voisinsTerre(f.id).some((v) => map.statuts.get(v) !== "possede"));
+  if (!cand.length) return caseRessourceProche(pres);
+  const note = (id: number): number => (map.voisinsTerre(id).some((v) => map.hidden.has(v) || map.fiches[v]?.biome === "landes") ? 0 : 1);
+  const d = (f: { x: number; y: number }): number => (fp ? Math.hypot(f.x - fp.x, f.y - fp.y) : 0);
+  cand.sort((p, q) => note(p.id) - note(q.id) || d(p) - d(q));
+  return cand[0].id;
+}
+
+/** C449 : n cases de sortie différentes hors du territoire, les plus proches de la case visée (par la terre). */
+function sortiesAutour(cible: number, n: number): number[] {
+  const vus = new Set([cible]);
+  const file = [cible];
+  const res: number[] = [];
+  while (file.length && res.length < n) {
+    const a = file.shift()!;
+    for (const v of map.voisinsTerre(a)) {
+      if (vus.has(v)) continue;
+      vus.add(v);
+      file.push(v);
+      if (map.statuts.get(v) !== "possede" && !map.fermees.has(v) && map.fiches[v]?.biome !== "lac" && !jeu.bataille.bandes.some((b) => b.tuile === v) && res.length < n) res.push(v);
+    }
+  }
+  return res;
+}
+
+/**
+ * C449 (Thomas, 2026-12-21 10 h 40 : « choisir une case à la frontière, faire converger plusieurs ennemis dessus et lui
+ * foutre le feu ; sinon on ne comprend pas ») : annonce, caméra sur la case visée, trois bandes à torches qui sortent de
+ * trois cases différentes et arrivent à quelques jours d'écart.
+ */
+function lancerIncendie(a: AttaqueIncendie): void {
+  const B = jeu.bataille;
+  const vise = cibleIncendie(a.tuile);
+  const n = Math.max(1, a.bandes ?? 1);
+  if (vise === null) {
+    const b = B.ajouterBande(a.famille as Famille, a.cranes, horsTerritoire(a.tuile), horloge.jour);
+    (jeu.bandesEcrites ??= {})[a.id] = b.id;
+    b.butFixe = true;
+    b.corrompt = false;
+    b.incendie = true;
+    b.but = "territoire";
+    return;
+  }
+  jeu.incendieVise = vise;
+  const sorties = sortiesAutour(vise, n);
+  while (sorties.length < n) sorties.push(sorties[sorties.length - 1] ?? horsTerritoire(a.tuile));
+  sorties.forEach((t, i) => {
+    const b = B.ajouterBande(a.famille as Famille, a.cranes, t, horloge.jour);
+    if (i === 0) (jeu.bandesEcrites ??= {})[a.id] = b.id;
+    b.butFixe = true;
+    b.corrompt = false;
+    b.incendie = true;
+    b.but = "cible";
+    b.cible = vise;
+    // quelques jours d'écart entre les bandes (la bande attend avant de partir)
+    b.repos = horloge.jour + 3 * i;
+  });
+  const an = a.mise_en_scene?.annonce;
+  if (an?.titre) fenetresEnAttente.push({ titre: an.titre, texte: an.texte ?? "" } as NonNullable<(typeof fenetresEnAttente)[number]>);
+  const f = map.fiches[vise];
+  if (f) cam.focus(f.x, f.y, 2.2);
 }
 
 /** s05 : la case possédée avec un bâtiment (hors citadelle) la plus proche d'une case, en nombre de pas. */
@@ -2151,6 +2230,10 @@ function combats(): void {
     jeu.attaquesEcrites[a.id] = -1;
     jeu.attaques = (jeu.attaques ?? 0) + 1;
     jeu.premiereAttaque = true;
+    if (a.but === "incendier") {
+      lancerIncendie(a as AttaqueIncendie);
+      continue;
+    }
     // s03 rév. 26 / s04 rév. 29 / s05 rév. 13 (C362, Thomas, 2026-12-20 10 h 41) : origine_biome « lande » = la lande
     // maudite la plus proche de la citadelle ; sinon la case du scénario
     let depart = (a as { origine_biome?: string }).origine_biome === "lande" ? landeProche() ?? a.tuile : a.tuile;
@@ -2193,7 +2276,9 @@ function combats(): void {
     (jeu.bandesEcrites ??= {})[a.id] = b.id;
     b.butFixe = true;
     b.corrompt = false;
-    const vise = caseRessourceProche(sortie);
+    // C449 : la relance d'un incendie vise la même case (ou une autre case de frontière), torches comprises
+    const vise = a.but === "incendier" ? (jeu.incendieVise !== undefined && map.statuts.get(jeu.incendieVise) === "possede" && jeu.batiments.has(jeu.incendieVise) ? jeu.incendieVise : cibleIncendie(sortie)) : caseRessourceProche(sortie);
+    if (a.but === "incendier") { b.incendie = true; if (vise !== null) jeu.incendieVise = vise; }
     if (vise !== null) { b.but = "cible"; b.cible = vise; } else b.but = "territoire";
   }
   // C439 (Thomas, 2026-12-21 10 h 14 : « ça spoil ») : plus d'alerte quand une bande se met en marche ; c'est la carte
@@ -2241,6 +2326,22 @@ function combats(): void {
     jeu.siege ??= {};
     jeu.feux ??= {};
     jeu.contestees = [...map.statuts].filter(([id, s]) => s === "possede" && id !== map.citadelle && occupees.has(id)).map(([id]) => id);
+    // C449 (Thomas, 2026-12-21 10 h 40 : « faire converger plusieurs ennemis dessus et lui foutre le feu ») : une bande
+    // à torches qui arrive sur une case à vous avec un bâtiment y met le feu tout de suite, même si une escouade la garde ;
+    // la case est perdue et brûle ; chasser les bandes l'éteint et la rend (objectif « reprendre »)
+    for (const id of [...jeu.contestees]) {
+      if (!jeu.batiments.has(id) || jeu.feux[id] || !B.bandes.some((b) => b.incendie && b.tuile === id && b.vers === undefined)) continue;
+      const niv = jeu.batiments.get(id)?.niveau ?? 0;
+      delete jeu.siege[id];
+      map.setStatut(id, null);
+      if (!(jeu.perdues ??= []).includes(id)) jeu.perdues.push(id);
+      jeu.chantiers = jeu.chantiers.filter((c) => c.tuile !== id);
+      jeu.feux[id] = { debut: horloge.jour, duree: FEU_DUREE + 5 * niv };
+      jeu.effrayer(4, "Cases perdues");
+      jeu.contestees = jeu.contestees.filter((x) => x !== id);
+      journal.ajouter("alerte", tr("Incendie"), tr("Les morts ont mis le feu à une de vos cases. Chassez-les pour éteindre l'incendie."));
+      son.jouer("alarme");
+    }
     for (const id of jeu.contestees) {
       if (gardees.has(id)) continue;
       jeu.siege[id] = (jeu.siege[id] ?? 0) + pasJ;
@@ -2866,7 +2967,10 @@ function scenario(): void {
     for (const [c, f] of FAC) {
       const niv = niveauInfluence(jeu.influence[f]);
       if (niv === null || jeu.alea() >= CHANCE_NIVEAU[niv]) continue;
-      const libres = EV_INFLUENCE.filter((e) => e.fac === c && e.niv === niv && !jeu.evenementsFaits.includes(e.id));
+      // C448 (Thomas, 2026-12-21 10 h 39 : « La question de Gautier ne doit arriver qu'en hiver ») : une fiche à saisons n'est
+      // tirée que pendant ses saisons ; hors saison elle reste pour plus tard (en été figé, mission 1, jamais)
+      const saison = saisonDu(jour);
+      const libres = EV_INFLUENCE.filter((e) => e.fac === c && e.niv === niv && !jeu.evenementsFaits.includes(e.id) && (!e.saisons || e.saisons.includes(saison)));
       if (libres.length) return alerterEvenement(libres[Math.floor(jeu.alea() * libres.length)].id, `${tr("Événement")} · ${dateTexte(jour)}`);
     }
   }
@@ -3053,6 +3157,30 @@ function schemaCalendrier(): string {
   return `<div class="schema"><div class="tit">${tr("Calendrier")}</div><img id="${id}" alt="" style="width:300px;max-width:34vw;display:block;background:linear-gradient(#3a3844,#2a2833);border-radius:10px;padding:6px 8px;box-shadow:0 2px 6px rgba(40,25,15,.45)"><div style="align-self:flex-end;font-style:italic;color:#9b2a1e;font-size:16px">${tr("lune de sang")} ↑</div></div>`;
 }
 
+type SchemaPeur = { baisser_titre?: string; baisser?: [string, string][]; monter_titre?: string; monter?: [string, string][] };
+/**
+ * C446 (Thomas, 2026-12-21 10 h 35, maquette explication_peur_v4) : fiche « Nouveau : La Peur » : la vraie jauge du crâne
+ * en petit, puis ce qui la fait baisser et monter, avec les pictos du jeu et sans aucun chiffre.
+ */
+function schemaPeur(sc?: SchemaPeur): string {
+  if (!sc) return "";
+  const PIC: Record<string, string> = { brasero: "braseros", loupe: "loupe", revendiquee: "revendiquee", nourriture: "nourriture", tombe: "tombe" };
+  const icone = (k: string): string =>
+    k.split("+").map((x) => {
+      if (x === "coche") return `<span style="display:inline-block;width:34px;text-align:center;font-size:24px;color:#2a1f16">✓</span>`;
+      if (x === "lune") return `<span style="display:inline-block;width:34px;text-align:center;font-size:26px;color:#2a1f16">☾</span>`;
+      const src = pictoSrc(PIC[x] ?? x);
+      return src ? `<img src="${src}" alt="" style="width:36px;height:36px;object-fit:contain">` : "";
+    }).join("");
+  const liste = (titre: string | undefined, l: [string, string][] | undefined, coul: string): string =>
+    l?.length ? `<div style="font-family:'IM Fell English SC',Georgia,serif;font-size:17px;letter-spacing:.06em;color:${coul};margin:6px 0 4px">${tr(titre ?? "")}</div>` +
+      l.map(([k, t]) => `<div style="display:flex;align-items:center;gap:10px;margin:3px 0;font-size:17px;color:#2a1f16"><span style="display:flex;gap:2px;min-width:74px">${icone(k)}</span>${tr(t)}</div>`).join("") : "";
+  // la jauge du bandeau, en petit : crâne et barre (même dégradé, paliers en pointillés), sans chiffre
+  const traits = [50, 70, 90].map((v) => `<i style="position:absolute;top:0;bottom:0;left:${v}%;border-left:1px dashed ${v === 90 ? "rgba(255,90,70,.95)" : "rgba(255,255,255,.55)"}"></i>`).join("");
+  const jauge = `<div style="display:flex;align-items:center;gap:12px;width:280px;padding:9px 14px;margin-bottom:8px;border-radius:6px;background:linear-gradient(#3c3a44,#2b2a31);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 2px 6px rgba(40,25,15,.45)"><span style="width:30px;height:30px;color:#f07a5e;display:block">${SVG.cri}</span><div style="flex:1;height:12px;border-radius:6px;background:rgba(242,236,220,.12);border:1px solid rgba(242,236,220,.3);overflow:hidden;position:relative"><b style="position:absolute;left:0;top:0;bottom:0;width:32%;background:linear-gradient(90deg,#6b4fa0,#c0392b)"></b>${traits}</div></div>`;
+  return `<div class="schema" style="align-items:flex-start;gap:2px">${jauge}${liste(sc.baisser_titre, sc.baisser, "#2f5a2a")}${liste(sc.monter_titre, sc.monter, "#8a2418")}</div>`;
+}
+
 /** Fenêtres d'explication à ouvrir dès que l'annonce d'objectif est finie. */
 const fenetresEnAttente: NonNullable<Scenario["devoilement"]>[number]["fenetre"][] = [];
 
@@ -3203,6 +3331,8 @@ function cibleDirection(): { x: number; y: number } | undefined {
     vues.sort((p, q) => Math.hypot(p.x - cit.x, p.y - cit.y) - Math.hypot(q.x - cit.x, q.y - cit.y));
     rc = vues[0]?.id ?? oc.cible.defaut_region;
   }
+  // C449 : l'objectif « reprendre » montre la case qui brûle (flèche et chevron)
+  if (rc === undefined && m?.type === "reprendre" && jeu.incendieVise !== undefined && (jeu.feux?.[jeu.incendieVise] || (jeu.perdues ?? []).includes(jeu.incendieVise))) rc = jeu.incendieVise;
   if (rc !== undefined && map.fiches[rc]) return { x: map.fiches[rc].x / 0.8, y: map.fiches[rc].y / 0.8, case: true } as { x: number; y: number };
   if (m?.region !== undefined && surTour(m.region)) return surTour(m.region);
   if (m?.region !== undefined && map.fiches[m.region]) {
@@ -3485,6 +3615,15 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       // la citadelle dans le chaos brûle plus fort, et de plus en plus
       const z = chaosDepuis !== null && id === map.citadelle ? 1.6 + Math.min(1.2, performance.now() / 1000 - chaosDepuis) * 0.6 : 1;
       dessinerFeu(g, fx, fy, z, t, id, 1 - p * 0.6);
+      // C449 (Thomas, 2026-12-21 10 h 40 : « il n'y a même pas l'animation, on ne sait pas quelle case c'est ») : la case
+      // incendiée par les bandes à torches brûle en grand : trois foyers et une colonne de fumée
+      if (id === jeu.incendieVise) {
+        for (const [dx, dy] of [[-30, 10], [28, 6], [2, -18]] as const) {
+          const [ex, ey] = map.terreProche(fx + dx, fy + dy, id);
+          dessinerFeu(g, ex, ey, 1.35, t, id * 7 + dx, 1 - p * 0.5);
+        }
+        fumeeCombat(g, fx, fy - 20, 46, t, true, id);
+      }
     }
   }
   const [cxC, cyC] = centre(map.citadelle);
@@ -3998,6 +4137,8 @@ requestAnimationFrame(draw);
   son: () => son,
   tap: (x: number, y: number) => jeuTap(x, y),
   choisirEscouade: (id: number) => { escouadeChoisie = id; },
+  // essais : ouvrir une fenêtre d'explication du scénario (C446)
+  fenetre: (f: (typeof fenetresEnAttente)[number]) => { fenetresEnAttente.push(f); },
   controleActions: () => controleActions(),
   releves: () => ({ debut: actionsDebut, fin: actionsFin }),
   positionsEscouades: () => [...positions().entries()],
