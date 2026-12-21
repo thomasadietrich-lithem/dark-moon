@@ -3998,6 +3998,7 @@ function mesureCarte(n: number): { d2: number; gl: number | null; gpu: string } 
   };
   const d2 = un(false);
   const gl = un(true);
+  const dispo = map.enWebGL;
   map.options.webgl = avant;
   let gpu = "?";
   try {
@@ -4005,7 +4006,7 @@ function mesureCarte(n: number): { d2: number; gl: number | null; gpu: string } 
     const e = c?.getExtension("WEBGL_debug_renderer_info");
     gpu = c ? String(e ? c.getParameter(e.UNMASKED_RENDERER_WEBGL) : c.getParameter(c.RENDERER)) : "pas de WebGL";
   } catch { /* rien */ }
-  return { d2: Math.round(d2 * 10) / 10, gl: map.enWebGL || gl ? Math.round(gl * 10) / 10 : null, gpu };
+  return { d2: Math.round(d2 * 10) / 10, gl: dispo ? Math.round(gl * 10) / 10 : null, gpu };
 }
 if (typeof location !== "undefined" && /[?&]mesure=1\b/.test(location.search)) {
   const boite = document.createElement("div");
