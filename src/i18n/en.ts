@@ -1481,4 +1481,8 @@ export const EN: Record<string, string> = {
   "La route est coupée": "The road is cut",
   "Une bande de morts s'est installée sur la route de la tour. Tant qu'elle y reste, la tour ne reçoit plus rien et ne produit plus.": "A band of the dead has settled on the road to the tower. As long as it stays, the tower gets nothing and produces nothing.",
   "Reculer": "Fall back",
+  "Case tombée": "Tile fallen",
+  "Une case est tombée : un habitant est mort et ses bâtiments brûlent. Envoyez une escouade pour les sauver.": "A tile has fallen: a villager died and its buildings are burning. Send a squad to save them.",
+  "Une case est tombée aux mains de l'ennemi : un habitant est mort.": "A tile has fallen to the enemy: a villager died.",
+  "Les morts ont mis le feu à une de vos cases et tué un habitant. Chassez-les pour éteindre l'incendie.": "The dead set fire to one of your tiles and killed a villager. Drive them out to put the fire out.",
 };

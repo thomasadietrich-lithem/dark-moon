@@ -2636,6 +2636,15 @@ function combats(): void {
     if (escouadeChoisie !== null && morts.includes(escouadeChoisie)) escouadeChoisie = null;
   }
   // cases à vous attaquées (Thomas, 2026-12-17) : une bande s'y tient → production en pause, frontière qui clignote ;
+  // C505 (Thomas, 2026-12-21 19 h 25 : « si une case tombe on a un mort ») : chaque case qui tombe tue un habitant
+  // (compté parmi les villageois morts : fantôme, stèle, étoiles de fin), avec une ligne dans la cloche
+  const caseTombee = (): void => {
+    if (jeu.stocks.population > 0) jeu.stocks.population -= 1;
+    jeu.mortsAlerte += 1;
+    jeu.mortsMission += 1;
+    ressources?.morts(1);
+    son.jouer("mort_villageois");
+  };
   // sans défense, la case est perdue au bout d'un temps (plus long si le bâtiment est d'un haut niveau), puis ses
   // bâtiments brûlent et finissent détruits, sauf si une escouade chasse l'ennemi avant
   {
@@ -2659,8 +2668,9 @@ function combats(): void {
       jeu.chantiers = jeu.chantiers.filter((c) => c.tuile !== id);
       jeu.feux[id] = { debut: horloge.jour, duree: FEU_DUREE + 5 * niv };
       jeu.effrayer(4, "Cases perdues");
+      caseTombee();
       jeu.contestees = jeu.contestees.filter((x) => x !== id);
-      journal.ajouter("alerte", tr("Incendie"), tr("Les morts ont mis le feu à une de vos cases. Chassez-les pour éteindre l'incendie."));
+      journal.ajouter("alerte", tr("Incendie"), tr("Les morts ont mis le feu à une de vos cases et tué un habitant. Chassez-les pour éteindre l'incendie."));
       son.jouer("alarme");
     }
     for (const id of jeu.contestees) {
@@ -2673,10 +2683,11 @@ function combats(): void {
         if (!(jeu.perdues ??= []).includes(id)) jeu.perdues.push(id);
         jeu.chantiers = jeu.chantiers.filter((c) => c.tuile !== id);
         jeu.effrayer(4, "Cases perdues");
+        caseTombee();
         if (jeu.batiments.has(id)) {
           jeu.feux[id] = { debut: horloge.jour, duree: FEU_DUREE + 5 * niv };
-          toast(tr("Une case est tombée : ses bâtiments brûlent. Envoyez une escouade pour les sauver."));
-        } else toast(tr("Une case est tombée aux mains de l'ennemi."));
+          journal.ajouter("alerte", tr("Case tombée"), tr("Une case est tombée : un habitant est mort et ses bâtiments brûlent. Envoyez une escouade pour les sauver."));
+        } else journal.ajouter("alerte", tr("Case tombée"), tr("Une case est tombée aux mains de l'ennemi : un habitant est mort."));
       }
     }
     for (const k of Object.keys(jeu.siege)) if (!jeu.contestees.includes(Number(k))) delete jeu.siege[Number(k)];

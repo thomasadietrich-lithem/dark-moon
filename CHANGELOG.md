@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.334
+
+- C505 : une case qui tombe tue un habitant (villageois mort, fantôme et stèle), avec une alerte « Case tombée » dans la cloche.
+
 ## 0.0.333
 
 - C502 : écu au-dessus de chaque escouade (≈ 48 px, toujours dans l'écran, passe sous l'escouade près du haut) pour la prendre ; bouton « Reculer » à côté de l'écu de l'escouade prise.
