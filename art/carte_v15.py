@@ -496,6 +496,13 @@ cand = [(y, x) for y in range(2, hh - 2) for x in range(2, ww - 2) if bs[y, x] a
 east = max(cand, key=lambda p: p[1] - abs(p[0] - hh / 2) * 0.8)
 north = min((c for c in cand if abs(c[1] * S - W * 0.45) < 200), key=lambda p: p[0])
 paths = [river(east, lambda y, x: x < W * 0.12), river(north, lambda y, x: y > H * 0.85)]
+# une variation peut assécher l'amont d'une rivière, de sa source au premier lac (Thomas, 2026-12-21 22 h 07 :
+# « retire la douve autour de la montagne » de la carrière, mission 4) : "sans_amont": ["est"] dans src/data/cartes.json
+SANS_AMONT = _json.load(open("src/data/cartes.json"))[_carte]["variations"][_num].get("sans_amont", []) if VARIATION else []
+for _k, _nom in enumerate(("est", "nord")):
+    if _nom in SANS_AMONT and paths[_k]:
+        _i0 = next((i for i, (y, x) in enumerate(paths[_k]) if lks[y, x]), 0)
+        paths[_k] = paths[_k][_i0:]
 
 
 def smooth(pp, it=3):
@@ -1276,11 +1283,11 @@ if VARIATION:
     if SAISON == "ete":
         _base = {f["id"]: f for f in _json.load(open("art/export/regions.json"))}
         _json.dump([{**_base[i], "biome": rb[i], "ressource": res[i]} for i in range(NR)], open(f"{VAR_DIR}regions.json", "w"), ensure_ascii=False, indent=0)
-        if rb_base != rb and any(rb_base[i] == "lac" or rb[i] == "lac" for i in range(NR) if rb_base[i] != rb[i]):
+        if SANS_AMONT or (rb_base != rb and any(rb_base[i] == "lac" or rb[i] == "lac" for i in range(NR) if rb_base[i] != rb[i])):
             # l'eau change (lac asséché ou creusé) : masque de l'eau et ponts propres à la variation
             Image.fromarray((np.clip(water, 0, 1) * 255).astype(np.uint8), "L").save(f"{VAR_DIR}carte_eau.png", optimize=True)
             _json.dump([[round(x, 1), round(y, 1)] for x, y, _, _ in road_bridges], open(f"{VAR_DIR}ponts.json", "w"))
-    if SAISON == "hiver" and rb_base != rb and any(rb_base[i] == "lac" or rb[i] == "lac" for i in range(NR) if rb_base[i] != rb[i]):
+    if SAISON == "hiver" and (SANS_AMONT or rb_base != rb) and (SANS_AMONT or any(rb_base[i] == "lac" or rb[i] == "lac" for i in range(NR) if rb_base[i] != rb[i])):
         Image.fromarray((np.clip(ice, 0, 1) * 255).astype(np.uint8), "L").save(f"{VAR_DIR}carte_glace.png", optimize=True)
     print("variation", VARIATION, SAISON, {k: rb.count(k) for k in BIOMES})
     sys.exit(0)
