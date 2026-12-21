@@ -110,6 +110,16 @@ test("chantiers : découverte en 15 jours, revendiquer en 5 jours, construction 
   assert.equal(j.peur, p0, "la peur ne monte pas avec le temps seul");
   j.subir("luneDeSang");
   assert.ok(j.peur > p0, "la peur monte avec les événements");
+  // Peur plus rapide (carte de Thomas, 2026-12-20 20 h 31) : lune de sang 8 / 10 / 11 selon l'année, pleine lune +1 dès l'année 2
+  {
+    const p1 = j.peur;
+    j.subir("pleineLune", 0);
+    assert.equal(j.peur, p1, "pas de Peur à la pleine lune la 1re année");
+    j.subir("pleineLune", 1);
+    assert.equal(j.peur, p1 + 1);
+    j.subir("luneDeSang", 2);
+    assert.equal(j.peur, p1 + 1 + 11);
+  }
   // chantiers raccourcis (fiche rythme, 2026-12-18)
   assert.deepEqual([1, 2, 3, 4, 5].map(dureeNiveau), [10, 12, 20, 30, 40]);
   const or0 = j.stocks.or;
@@ -484,7 +494,8 @@ test("mode libre : 300 graines respectent la règle des anneaux", () => {
     assert.ok(EXIGENCES[p.age]);
     ages.add(p.age); terrains.add(p.terrain); departs.add(`${p.terrain}:${p.citadelle}`);
   }
-  assert.ok(ages.size >= 3, `âges tirés : ${[...ages]}`);
+  // citadelle sur friche ou pré seulement (2026-12-20) : les cartes peintes ne permettent plus que les âges I et II
+  assert.ok(ages.size >= 2, `âges tirés : ${[...ages]}`);
   assert.ok(terrains.size >= 3, `cartes tirées : ${[...terrains]}`);
   assert.ok(departs.size >= 15, `départs différents : ${departs.size}`);
 });
@@ -536,4 +547,41 @@ test("le bois pourrit aussi, plus lentement que la nourriture", async () => {
   j.avance(31);
   assert.ok((j.bilans.at(-1)?.pourri ?? 0) > 0, "un mois avec la réserve pleine : du bois pourrit");
   assert.ok(j.stocks.bois <= capB);
+});
+
+import { S01 } from "../src/data/scenarios/s01";
+import { S02 } from "../src/data/scenarios/s02";
+import { S03 } from "../src/data/scenarios/s03";
+import { S04 } from "../src/data/scenarios/s04";
+import { S05 } from "../src/data/scenarios/s05";
+import { ACQUIS_DEPART, LIGNE_BATIMENT, TECHNOS } from "../src/data/technologies";
+
+// Ce qu'on possède au départ d'une mission doit être cohérent (CHARTE_SCENARIOS.md, dernière section ; Thomas,
+// 2026-12-20 21 h 17) : chaque bâtiment posé au départ a sa recherche, et rien ne dépasse l'âge de départ.
+test("scénarios : bâtiments, recherches et âge de départ cohérents", () => {
+  const scenarios = [S01, S02, S03, S04, S05];
+  scenarios.forEach((sc, i) => {
+    const s = sc as unknown as { id: string; cases_depart?: { batiment?: string }[]; recherches_depart?: string[]; age_depart?: number; base_depart?: Record<string, unknown> };
+    const mission = i + 1;
+    const age = s.age_depart ?? (mission >= 3 ? 2 : 1);
+    const acquis = new Set([...ACQUIS_DEPART, ...(s.recherches_depart ?? [])]);
+    for (const r of s.recherches_depart ?? []) {
+      const t = TECHNOS.find((x) => x.id === r);
+      assert.ok(t, `${s.id} : recherche de départ inconnue « ${r} »`);
+      const ageR = t!.age;
+      assert.ok(ageR <= age, `${s.id} : « ${r} » demande l'âge ${ageR}, départ à l'âge ${age}`);
+    }
+    for (const c of s.cases_depart ?? []) {
+      if (!c.batiment) continue;
+      const ligne = LIGNE_BATIMENT[c.batiment];
+      assert.ok(ligne, `${s.id} : bâtiment de départ inconnu « ${c.batiment} »`);
+      assert.ok(acquis.has(`${ligne}1`), `${s.id} : ${c.batiment} posé au départ sans la recherche ${ligne}1`);
+      const t = TECHNOS.find((x) => x.id === `${ligne}1`);
+      assert.ok(t && t.age <= age, `${s.id} : ${c.batiment} demande l'âge ${t?.age}, départ à l'âge ${age}`);
+    }
+    for (const [k, v] of Object.entries(s.base_depart ?? {})) {
+      if (typeof v !== "number") continue;
+      assert.ok(v <= age, `${s.id} : ${k} niveau ${v} au départ, au-delà de l'âge ${age}`);
+    }
+  });
 });

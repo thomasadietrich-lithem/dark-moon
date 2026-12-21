@@ -27,9 +27,7 @@ export function bugHtml(envoye: boolean): string {
     return `<div class="conf panel bugf"><h2>${t("Signaler un bug")}</h2><div class="merci">✓ ${t("Merci ! Votre message est envoyé à LTH Studio.")}</div>
 <div class="rang"><button class="btn" data-a="retour">${t("Retour")}</button></div></div>`;
   return `<div class="conf panel bugf"><h2>${t("Signaler un bug")}</h2>
-<p>${t("Qu'est-ce qui s'est passé ? Ce que vous faisiez, ce que vous attendiez.")}</p>
 <textarea maxlength="1000" data-bugtexte placeholder="${t("Décrivez le problème…")}"></textarea>
-<p class="peu">${t("La version du jeu et la partie en cours (mission, jour) sont jointes. Rien d'autre.")}</p>
 <div class="rang"><button class="btn sec" data-a="retour">${t("Retour")}</button><button class="btn" data-bugenvoi disabled>${t("Envoyer")}</button></div></div>`;
 }
 
@@ -43,5 +41,12 @@ export function brancherBug(sc: HTMLElement, envoyer: (texte: string) => void): 
     const texte = zone.value.trim();
     if (texte) envoyer(texte);
   };
-  setTimeout(() => zone.focus(), 50);
+  // C436 (Thomas, 2026-12-21 9 h 09) : le clavier s'ouvre dès qu'on touche la zone. Sur téléphone, le clavier ne s'ouvre
+  // que pour un focus donné pendant le toucher : focus tout de suite (toucher « Signaler un bug »), et au toucher de la zone
+  // sans laisser les gestes du jeu ou du menu l'avaler.
+  const ouvrir = (e: Event) => { e.stopPropagation(); if (document.activeElement !== zone) zone.focus(); };
+  zone.addEventListener("pointerdown", ouvrir);
+  zone.addEventListener("touchstart", ouvrir, { passive: true });
+  zone.addEventListener("click", ouvrir);
+  zone.focus();
 }

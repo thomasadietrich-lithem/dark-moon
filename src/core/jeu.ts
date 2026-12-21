@@ -4,6 +4,7 @@
  * Le temps est celui de l'horloge (jours de jeu) : un chantier se termine quand le jour atteint sa fin.
  */
 import { etatMeteoNeuf, type EtatMeteo } from "./meteo";
+import { PALIER_TERRES, PEUR_PALIER_TERRES, PEUR_LUNE_SANG, MULT_LUNE_SANG, PEUR_PLEINE_LUNE, PLEINE_LUNE_DES } from "../data/seuils";
 import { GATEE_SEUIL, GATEE_PART, GATEE_PLUIE, POURRI_BOIS_PART, POURRI_BOIS_PLUIE } from "../data/nourriture_gatee";
 import { Bataille } from "./combat";
 import { Rng } from "./rng";
@@ -12,9 +13,8 @@ import { CITADELLE_PAR_AGE, BATIMENT_RESSOURCE, ARRIVEES_PAR_MOIS, POPULATION_DE
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
 export interface Mois { stock: number; prod: number; conso: number; manque: number }
 /** Ce qui s'est passé ce mois-ci (pour les animations) : morts de faim, peur gagnée. */
-/** C360 : toutes les 5 cases explorées ou annexées, la Peur recule de 4. */
-export const PALIER_TERRES = 5;
-export const PEUR_PALIER_TERRES = 4;
+/** C360 : toutes les N cases explorées ou annexées, la Peur recule (réglages dans data/seuils). */
+export { PALIER_TERRES, PEUR_PALIER_TERRES };
 /** Thomas, 2026-12-20 16 h 07 : chaque brasero allumé fait reculer la Peur, une seule fois par brasero. */
 export const PEUR_BRASERO = 3;
 
@@ -23,7 +23,7 @@ export interface Bilan { morts: number; peur: number; /** C1 : nourriture gâté
 export type Faction = "aristocrates" | "miliciens" | "clerge";
 export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
 
-export type TypeChantier = "decouverte" | "prise" | "construction" | "escouade" | "brasero";
+export type TypeChantier = "decouverte" | "prise" | "construction" | "escouade" | "brasero" | "tour";
 /** Une escouade sur la carte : sur sa case, ou en marche de « de » vers « vers » entre deux jours. */
 export interface Escouade { id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number; /** Place choisie sur la case st (rive accessible d'une case d'eau). */ sx?: number; sy?: number; st?: number; pv?: number; pvMax?: number; xp?: number; recolte?: number }
 export interface Chantier { tuile: number; type: TypeChantier; debut: number; duree: number; batiment?: string; niveau?: number; /** ce qui a été payé, rendu si on annule */ prix?: Prix }
@@ -60,12 +60,14 @@ export class Jeu {
   /** Objectifs ajoutés par un choix (s02 rév. 24) : place dans la liste et niveau de Maisons au moment du choix. */
   objAjoutes: { id: string; place: number; base: number }[] = [];
   objFin: Record<string, number> = {};
+  /** C435 : objectifs manqués (délai dépassé), sans défaite. */
+  objManques?: string[];
   /** Jours d'hiver passés depuis le début de la partie (objectif « Passer l'hiver sans famine »). */
   joursHiver = 0;
   /** une famine a eu lieu cet hiver (objectif « Passer l'hiver sans famine » raté jusqu'à l'hiver suivant) */
   hiverRate = false;
   /** Météo dynamique (fil MÉTÉO, 2026-12-19) : épisode en cours et tirage, sauvegardés avec la partie. */
-  meteo: EtatMeteo = etatMeteoNeuf(Math.floor(Math.random() * 2 ** 31));
+  meteo: EtatMeteo = etatMeteoNeuf(20261220);
   /** C234 : derniers morts de froid et jusqu'à quel jour l'alerte bleue les montre sur la citadelle */
   froidMorts = 0;
   froidJusqua = -1;
@@ -88,6 +90,13 @@ export class Jeu {
     this.rngEtat = rng.getState();
     return v;
   }
+  /** C432 (audit M7) : réel dans [0, 1[ tiré avec le Rng de la partie (jamais Math.random dans les règles). */
+  alea(): number {
+    const rng = Rng.fromState(this.rngEtat);
+    const v = rng.next();
+    this.rngEtat = rng.getState();
+    return v;
+  }
   /** Cases possédées hors citadelle, et celles qui portent un bâtiment : données par la carte avant chaque `avance`. */
   casesPossedees = 0;
   casesBaties = 0;
@@ -96,6 +105,9 @@ export class Jeu {
   commencer(mode: "campagne" | "libre", graine: number, departMission?: Record<string, number | string>): void {
     this.mode = mode;
     const rng = new Rng(graine);
+    // C432 : la météo et le hasard des règles suivent la graine de la partie
+    this.meteo = etatMeteoNeuf(rng.int(1, 2 ** 30));
+    this.rngEtat = rng.int(1, 2 ** 30);
     // campagne : chaque mission fixe ses ressources de départ dans son scénario (Thomas, 2026-12-18 12 h 56)
     // partie libre tirée par une graine : départ fixé par le moteur, comme une mission
     if ((mode === "campagne" || this.graine) && departMission) for (const [k, v] of Object.entries(departMission)) if (typeof v === "number") this.stocks[k as Stock] = v;
@@ -197,6 +209,8 @@ export class Jeu {
   escouades: Escouade[] = [];
   /** s03 rév. 14 (Thomas, 2026-12-19 16 h 10) : cases qui portent un brasero (défense, posé à côté du bâtiment de la case). */
   braseros: number[] = [];
+  /** C421 (Thomas, 2026-12-20 21 h 27) : tours de guet, construites sur une case qui a déjà son brasero. */
+  tours: number[] = [];
   prochaineEscouade = 1;
   /** -1 : pas encore de mois compté (sinon une partie qui commence au jour 165 encaissait 5 mois d'un coup). */
   private dernierMois = -1;
@@ -505,9 +519,15 @@ export class Jeu {
     this.bilans.push(bilan);
   }
 
-  /** Un événement fait monter la peur (valeurs d'exemple) : pour l'instant, la nuit d'une lune de sang. */
-  subir(evt: "luneDeSang"): void {
-    this.effrayer({ luneDeSang: 8 }[evt], "Lunes de sang");
+  /**
+   * La nuit d'une lune (année 0 = 1re année) fait monter la peur : lune de sang de plus en plus forte avec les années,
+   * pleine lune ordinaire d'un cran à partir de la 2e année (réglages dans data/seuils).
+   */
+  subir(evt: "luneDeSang" | "pleineLune", annee = 0): void {
+    if (evt === "luneDeSang") {
+      const m = MULT_LUNE_SANG[Math.min(annee, MULT_LUNE_SANG.length - 1)];
+      this.effrayer(Math.round(PEUR_LUNE_SANG * m), "Lunes de sang");
+    } else if (annee >= PLEINE_LUNE_DES) this.effrayer(PEUR_PLEINE_LUNE, "Pleine lune");
   }
 
   /**
@@ -698,6 +718,10 @@ export class Jeu {
         this.batiments.set(c.tuile, { id: c.batiment, niveau: c.niveau ?? 1, produit: prod });
         this.influence.aristocrates = Math.min(100, this.influence.aristocrates + 2);
       }
+      if (c.type === "tour" && !(this.tours ??= []).includes(c.tuile)) {
+        this.tours.push(c.tuile);
+        this.influence.miliciens = Math.min(100, this.influence.miliciens + 1);
+      }
       if (c.type === "brasero" && !this.braseros.includes(c.tuile)) {
         this.braseros.push(c.tuile);
         this.influence.miliciens = Math.min(100, this.influence.miliciens + 1);
@@ -714,7 +738,7 @@ export class Jeu {
         if (t.gain > 0) this.retours.push(t);
       }
       if (c.type === "prise") { this.influence.miliciens = Math.min(100, this.influence.miliciens + 3); this.annexions++; }
-      // C360 (Thomas, 2026-12-20 10 h 40) : toutes les 5 cases explorées ou annexées, les terres s'ouvrent et la Peur recule
+      // C360 (Thomas, 2026-12-20 10 h 40) : toutes les N cases explorées ou annexées, les terres s'ouvrent et la Peur recule
       if (c.type === "decouverte" || c.type === "prise") {
         const palier = Math.floor((this.explorations + this.annexions) / PALIER_TERRES);
         if (palier > this.paliersTerres) {

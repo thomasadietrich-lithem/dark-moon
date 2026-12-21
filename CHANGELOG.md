@@ -1,7 +1,70 @@
 # Journal des versions
 
-## 0.0.288 (2026-12-20)
+## 0.0.304 (2026-12-21)
 - Le bois pourrit aussi, à partir de la mission 3 et en partie libre : chaque mois, 10 % de ce qui dépasse 80 % de la réserve, plus 5 % de toute la réserve après une forte pluie. Visible dans les dépenses (« Bois pourri »).
+
+## 0.0.303
+- Paramètres (C438, validé par Thomas) : onglet Langue à part, textes et boutons plus grands, « Statistiques de jeu » devient « Partager mes parties », phrase sous le code joueur retirée.
+
+## 0.0.302
+- Objectif « Peur sous N » : réussi dès que la jauge affiche N ou moins (mission 5, 30 ou moins).
+
+## 0.0.301
+- Objectif à délai (C435) : champ « delai_jours » depuis le début de l'objectif ; la barre montre les jours restants et la frise son « ! » (C437). Délai passé : objectif manqué sans défaite, Peur + « si_manque.peur », notification, objectif suivant. Mission 5 : s05 rév. 25 (Peur de départ 35, 6 mois pour passer sous 30, sinon +5 « La rumeur s'étend »).
+- Plus de logement chez un PNJ : s02 rév. 61, s05 rév. 24.
+- Signaler un bug (C436) : les deux phrases d'explication sont retirées ; le clavier s'ouvre dès qu'on touche la zone de texte.
+
+## 0.0.300
+- Braseros recentrés vers l'intérieur des cases, à au moins 22 px du bord, pour ne plus finir sous la brume (defense_emplacements.json du fil BÂTIMENTS).
+
+## 0.0.299
+- Mission 5 (s05 rév. 23) : l'objectif 1 ne fait plus gigoter l'Éclaireur (seulement la jauge de Peur et les cases à brasero).
+
+## 0.0.298
+- Hors ligne dès la première visite (C434, fil perf) : la page envoie au service worker les images img/ déjà chargées, puis chaque nouvelle image (carte d'une mission) ; il les garde. Essai : mission 5 lancée en ligne, puis hors ligne, 0 image en échec.
+
+## 0.0.297
+- Démo Claude en quelques fichiers : images regroupées en 4 paquets d'environ 9 Mo (DM_PAQUETS=1, dossier demo-claude/), chargés avant le jeu (audit G1). La texture de pierre reste dans la page (utilisée en CSS).
+
+## 0.0.296 (2026-12-20)
+- Audit G1 : les images sortent de la page (demo/img/, noms à empreinte). La page passe de 31,6 Mo à 2 Mo ; l'appli garde les images en cache pour jouer hors ligne.
+- Scénarios : s01 rév. 53 (objectif « Fouiller le relais de chasse »), s02 rév. 59, s03 rév. 29 (bergers, fil d'Aymeric, astuce impatience retirée), s04 rév. 31, s05 rév. 22 (3 fiches de lune de sang par rang).
+
+## 0.0.295 (2026-12-20)
+- Audit : plus de nouvelle partie silencieuse quand le jour recule (G2) ; les fiches de lune de sang se prennent par leur rang (G3).
+- Sauvegardes en version 2 : une v1 est reprise, une version inconnue est effacée avec un message (M6).
+- Le hasard des règles (prospection, caisses, événements, météo) passe par le Rng de la partie (M7).
+
+## 0.0.294 (2026-12-20)
+- Plusieurs escouades sur une même case se placent côte à côte, sans jamais se superposer ; on touche celle qu'on veut (C425, choix A du fil TROUPES).
+
+## 0.0.293 (2026-12-20)
+- Une case perdue où votre escouade se tient, sans ennemi, vous revient, même si l'incendie est déjà fini : l'objectif « reprendre » du chapitre 5 se coche (C424).
+
+## 0.0.292 (2026-12-20)
+- Influence de départ différente selon le chapitre : 2 = 30/15/25, 3 = 20/35/30, 5 = 25/30/45 (chapitre 4 inchangé).
+
+## 0.0.291 (2026-12-20)
+- Dès qu'une bande ennemie devient visible, la vitesse repasse à ×1 (C416).
+- Tour de guet : sur une case qui a son brasero, la roue propose de la rechercher puis de la construire ; elle montre les bandes jusqu'à deux cases autour (C421).
+- Chapitre 5 rév. 20 : « Défendez la côte, puis reprenez la case incendiée » ; la bande sort de la forêt 46, hors du camp.
+
+## 0.0.290 (2026-12-20)
+- La Peur monte plus vite au fil des années : la lune de sang fait +8, puis +10 la 2e année et +11 ensuite ; chaque pleine lune ordinaire ajoute +1 à partir de la 2e année ; les terres ouvertes font reculer la Peur de 3 toutes les 10 cases (au lieu de 4 toutes les 5).
+
+## 0.0.289 (2026-12-20)
+- La partie libre s'ouvre sans avoir fini la campagne.
+- Chapitre 5 : après « Ouvrir une Mine sur le fer », on passe tout de suite à l'objectif suivant (C419).
+- Une bande ennemie annonce son départ : une flèche rouge à cheval sur la frontière se remplit, et la case visée rougit (C414).
+- Les bandes écrites ne sortent plus dans votre territoire, et les apparitions changent de case à chaque fois (C415).
+
+## 0.0.288 (2026-12-20)
+- Une escouade détruite libère sa place (2/2 redevient 1/2) et ses hommes comptent parmi les villageois morts (C408).
+- Une bande ennemie attaque la première case du joueur qu'elle touche, sans se promener à l'intérieur (C409).
+- L'éclat doré décalé en fin de combat est retiré (C410).
+- Roues des cases de pierre et de fer : la partie Recherche propose la première recherche manquante (C411).
+- Chapitre 5, objectif 2 : seule la réserve de pierre est montrée (C412).
+- Nouveau test automatique : chaque bâtiment posé au départ d'une mission a sa recherche, et rien ne dépasse l'âge de départ (C413).
 
 ## 0.0.287 — 20 décembre 2026
 - Maisons III à V environ 40 % moins chères : III = 30 or + 6 briques, IV = 55 or + 6 pierre, V = 85 or + 3 fer (choix de Thomas).

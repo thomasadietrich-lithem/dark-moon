@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 55,
+ "revision": 61,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -13,7 +13,7 @@ export const S02: Scenario = {
   "note": "Bois 25 (Thomas, 2026-12-19 13 h 51 : « un peu plus de bois », après 20). Nourriture 25, or 40. Plafond de départ du bois : 30."
  },
  "titre": "Le premier hiver",
- "recit": "Le duc vous envoie au dernier nom de la liste d'Aymeric, une vallée plus au sud, avec un hiver pour la tenir. Le grenier y sera bientôt vide, et Gautier a déjà fait creuser trois tombes.",
+ "recit": "Le duc vous envoie au seul nom qu'Aymeric n'avait pas barré, une vallée plus au sud, avec un hiver pour la tenir. Le grenier y sera bientôt vide, et Gautier a déjà fait creuser trois tombes.",
  "duree_visee_min": [
   12,
   12
@@ -294,7 +294,7 @@ export const S02: Scenario = {
      }
     ],
     [
-     "Le loger chez le prêtre Odon",
+     "Lui céder le terrain derrière le temple",
      {
       "nou": 4
      },
@@ -310,7 +310,8 @@ export const S02: Scenario = {
      }
     ]
    ],
-   "usure": 0
+   "usure": 0,
+   "note_logement": "Thomas, 2026-12-21 9 h 05 : on ne loge pas des gens chez un PNJ, sinon on ne comprend pas pourquoi bâtir des Maisons."
   },
   {
    "id": "rats",
@@ -393,7 +394,7 @@ export const S02: Scenario = {
     2,
     2
    ],
-   "tx": "Dame Ysolde a pris le briquetier sous son toit. Ses briques sont à vendre, au prix qu'elle fixe.",
+   "tx": "Dame Ysolde a fait bâtir le four du briquetier sur ses terres. Ses briques sont à vendre, au prix qu'elle fixe.",
    "o": [
     [
      "Acheter trois briques à dame Ysolde",
@@ -753,5 +754,11 @@ export const S02: Scenario = {
   "note": "Les argilières ne se découvrent qu'avec l'éclaireur : explorer ces cases à la main est refusé avec ce message. L'éclaireur envoyé pour l'argile les révèle (la plus proche, 25). Thomas, 2026-12-19 16 h 17."
  },
  "objectif_final_action": "construction",
- "note_regions_atelier": "Atelier, bouton Actualiser de Thomas, 2026-12-20 9 h 43."
+ "note_regions_atelier": "Atelier, bouton Actualiser de Thomas, 2026-12-20 9 h 43.",
+ "influence_depart": {
+  "a": 30,
+  "m": 15,
+  "c": 25,
+  "note": "Thomas, 2026-12-20 21 h 44 : « dès que l'influence a été débloquée, on peut mettre des niveaux un peu différents d'une campagne à l'autre pour diversifier ». Dame Ysolde tient le grain : les nobles mènent, la garnison compte peu."
+ }
 };

@@ -33,8 +33,8 @@ export const EXIGENCES: Record<number, Exigence[]> = {
 /** Plafonds de l'anneau 1, pour que l'exploration garde son intérêt. */
 export const PLAFONDS = { memeRessource: 2, friches: 2, landesAvant: 3 };
 
-/** Biomes où la citadelle peut se poser (jamais sur l'eau, les landes ou la montagne). */
-export const BIOMES_CITADELLE = ["friche", "pre", "bois", "argile"];
+/** Biomes où la citadelle peut se poser : friche ou pré, pour ne pas recouvrir une forêt ou une argilière (2026-12-20). */
+export const BIOMES_CITADELLE = ["friche", "pre"];
 
 /** Chance de tirer chaque âge de départ (seuls les âges possibles sur une carte peinte restent dans le tirage). */
 export const POIDS_AGE: Record<number, number> = { 1: 50, 2: 35, 3: 10, 4: 5 };

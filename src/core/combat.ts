@@ -102,6 +102,12 @@ export interface Combat {
 }
 
 /** Attaque surprise (Thomas, 2026-12-17 : « une attaque qui vient d'une tuile qu'on n'a pas explorée … dispose de l'avantage »). */
+/**
+ * C414 (Thomas, 2026-12-20 21 h 16, flèche v3 validée, +50 %) : une bande annonce son changement de case pendant
+ * quelques jours (flèche rouge à cheval sur la frontière qui se remplit, case visée teintée) avant de se mettre en marche.
+ */
+export const ANNONCE_DEPART = 4;
+
 export const SURPRISE = { jours: 3, ennemi: 1.5, allie: 0.7 };
 /** Points de corruption retirés par jour par une escouade présente (100 → 0 en 25 jours). */
 export const PURIFICATION_JOUR = 4;
@@ -235,14 +241,8 @@ export class Bataille {
       // C394 (Thomas, 2026-12-20 18 h 34) : en arrivant sur une case du joueur, la bande décide une fois : l'annexer ou passer.
       // Une bande qui va ailleurs (citadelle, case visée) continue sa route ; une bande sans destination l'attaque ;
       // une bande qui rôde l'attaque 3 fois sur 5. Une fois l'annexion commencée, elle reste jusqu'à prendre la case (C340).
-      if (carte.possede(b.tuile) && !b.corrompt && b.passe !== b.tuile) {
-        const ailleurs = (b.but === "citadelle" && b.tuile !== carte.citadelle) || (b.but === "cible" && b.cible !== undefined && b.tuile !== b.cible);
-        const rode = b.but === "errance" || (!!CORRUPTION[b.famille] && !b.butFixe);
-        if (ailleurs || (rode && rng.next() >= 0.6)) {
-          b.passe = b.tuile;
-          b.repos = jour;
-        }
-      }
+      // C409 (Thomas, 2026-12-20 21 h 11, remplace C394) : une bande attaque la PREMIÈRE case du joueur qu'elle
+      // rencontre ; elle ne se promène jamais sur ses terres et ne passe plus son chemin.
       if (((carte.possede(b.tuile) && b.passe !== b.tuile) || (b.corrompt && !b.butFixe && CORRUPTION[b.famille])) && (this.corruption[b.tuile] ?? 0) < 100) {
         b.corrompt = true;
         continue;
@@ -263,8 +263,8 @@ export class Bataille {
         b.repos = jour + 8 + rng.next() * 9;
         if (pas !== null) {
           b.vers = pas;
-          b.depart = jour;
-          b.arrivee = jour + STATS_FAMILLE[b.famille].marche;
+          b.depart = jour + ANNONCE_DEPART;
+          b.arrivee = b.depart + STATS_FAMILLE[b.famille].marche;
         }
         continue;
       }
@@ -295,8 +295,8 @@ export class Bataille {
       }
       if (pas !== null) {
         b.vers = pas;
-        b.depart = jour;
-        b.arrivee = jour + STATS_FAMILLE[b.famille].marche;
+        b.depart = jour + ANNONCE_DEPART;
+        b.arrivee = b.depart + STATS_FAMILLE[b.famille].marche;
       }
     }
     // corruption : monte sous une bande qui corrompt (hors combat), redescend seule sur une case du joueur
