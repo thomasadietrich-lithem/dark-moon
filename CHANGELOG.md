@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.347 — 2026-12-21
+
+- Foyers écrits (fil ÉVÉNEMENTS) : s03 rév. 36 [7, 24], s04 rév. 39 [19, 35], s05 rév. 52 [19, 42, 16].
+- C540 : une vague tire d'abord un foyer qui ouvre un autre secteur que les dernières attaques (un foyer qui ne mène qu'au même front ne refait plus la même attaque). Essai foyers M3/M4/M5 : 3, 2 et 2 secteurs, aucune répétition.
+- Atelier : darkmoon.frontsDepuis(case) (cases du bord joignables depuis un foyer candidat).
+
 ## 0.0.346 — 2026-12-21
 
 - Scénarios s02 rév. 65, s04 rév. 38, s05 rév. 51 (fil ÉVÉNEMENTS) : notifications d'une ligne (C541) ; s05 déclare ses foyers [19, 42, 13] (C540).

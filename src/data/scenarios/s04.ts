@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 38,
+ "revision": 39,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -961,5 +961,10 @@ export const S04: Scenario = {
   ],
   "note": "Thomas, 2026-12-21 18 h 32 : « OUI » aux événements de fond en missions 3 et 4 (même règle qu'en M5 : 3 événements, tirés après 60 jours sans fenêtre)."
  },
+ "foyers": [
+  19,
+  35
+ ],
+ "foyers_note": "C540 (Thomas, 2026-12-21) : plusieurs points à défendre. Choix d'après l'essai foyers_candidats_0_0_346.txt (fil DÉMO). 19 → 6, 10, 24, 36 ; 35 → 10 et 36. Pas de 3e secteur possible.",
  "carte_variation": "avalune_4"
 } as unknown as Scenario;

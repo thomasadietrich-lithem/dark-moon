@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 51,
+ "revision": 52,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -1379,8 +1379,8 @@ export const S05: Scenario = {
  "foyers": [
   19,
   42,
-  13
+  16
  ],
- "foyers_note": "C540 (Thomas, 2026-12-21) : 3e foyer au sud-ouest (friche 13), à l'opposé des landes 19 et 42, pour varier les fronts. À vérifier par l'essai essai_foyers_c540 ; sinon 3 ou 26.",
+ "foyers_note": "C540 (Thomas, 2026-12-21) : plusieurs points à défendre. Choix d'après l'essai foyers_candidats_0_0_346.txt (fil DÉMO). 16 ouvre une 3e porte (18) à l'ouest, en plus de 25 et 38.",
  "carte_variation": "avalune_5"
 } as unknown as Scenario;

@@ -2505,7 +2505,12 @@ function vagueFoyers(famille: Famille, cranes: (force: number) => number, n: num
   // le front tourne : ni le secteur de la dernière attaque, ni (si possible) celui d'avant
   const interdits = [...(jeu.secteursRecents ?? (jeu.dernierSecteur !== undefined ? [jeu.dernierSecteur] : []))];
   for (let k = 0; k < Math.min(n, actifs.length); k++) {
-    const f = tirerFoyer(actifs, B.hasard(), exclus);
+    // un foyer qui ne mène qu'au front d'hier referait la même attaque : on tire d'abord parmi ceux qui ouvrent un
+    // autre secteur (aucun des deux derniers, sinon pas le dernier), et seulement à défaut parmi tous
+    const ouvre = (interdit: number[]) => actifs.filter((x) => !exclus.includes(x.tuile)
+      && casesFront(x.tuile).some((c) => Number.isFinite(c.pas) && !interdit.includes(c.secteur)));
+    const pool = [interdits, interdits.slice(0, 1)].map(ouvre).find((l) => l.length) ?? actifs;
+    const f = tirerFoyer(pool, B.hasard(), exclus);
     if (!f) break;
     exclus.push(f.tuile);
     const occupe = B.bandes.some((b) => b.tuile === f.tuile);
@@ -5001,6 +5006,8 @@ requestAnimationFrame(draw);
    * C540 : essai des fronts sans faire tourner le temps : `n` attaques espacées de `pas` jours (foyers mis à jour à
    * chaque fois) ; rend, pour chacune, les foyers de sortie et les secteurs visés. Les bandes créées sont retirées.
    */
+  /** C540 : cases du bord qu'une bande née sur `depart` peut atteindre à pied (essai des foyers candidats). */
+  frontsDepuis: (depart: number) => casesFront(depart).filter((c) => Number.isFinite(c.pas)).map((c) => [c.id, c.secteur, c.pas]),
   essaiFoyers: (n = 15, pas = 40) => {
     const B = jeu.bataille, j0 = horloge.jour, res: { jour: number; sorties: number[]; cibles: number[]; secteurs: number[] }[] = [];
     for (let i = 0; i < n; i++) {

@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 35,
+ "revision": 36,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -862,5 +862,10 @@ export const S03: Scenario = {
    "note": "Thomas, 2026-12-21 21 h 53 : « S3 lande inaccessible avant l'objectif ». La lande 42 et la friche 10 (cairn) s'ouvrent au début de « Fouiller la friche au-delà de la lande »."
   }
  ],
+ "foyers": [
+  7,
+  24
+ ],
+ "foyers_note": "C540 (Thomas, 2026-12-21) : plusieurs points à défendre. Choix d'après l'essai foyers_candidats_0_0_346.txt (fil DÉMO). 7 → bords 20 et 25, 24 → bord 0 : 3 secteurs.",
  "carte_variation": "avalune_3"
 } as unknown as Scenario;
