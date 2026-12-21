@@ -27,6 +27,8 @@ export interface EtatObjectif {
   attaquesDetruites?: string[];
   /** s04 : impôts exceptionnels levés dans la mission. */
   impotsLeves?: number;
+  /** C494 : la route est rouverte (plus aucune case isolée et la bande qui la coupait est détruite). */
+  routeRouverte?: boolean;
   /** s04 : influence la plus haute des trois factions (%). */
   influenceMax?: number;
   /** s02 rév. 33 : une case de cette ressource est-elle explorée ? */
@@ -152,6 +154,8 @@ export function chargerObjectifs(sc: Scenario): void {
     const mx = m as { region?: number; seuil?: number } | undefined;
     const pos = mo?.type === "possede" && mx?.region !== undefined ? { but: 1, mesure: (e: EtatObjectif) => (e.possede?.(mx.region!) ? 1 : 0) } : undefined;
     const imp = mo?.type === "impots_leves" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.impotsLeves ?? 0) } : undefined;
+    // C494 (s04 rév. 37) : aucune_case_isolee = plus aucune case isolée et la bande coupe_route détruite
+    const iso = mo?.type === "aucune_case_isolee" ? { but: 1, mesure: (e: EtatObjectif) => (e.routeRouverte ? 1 : 0) } : undefined;
     const ag = mo?.type === "age" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.age) } : undefined;
     // factions_sous : validé quand les trois sont sous le seuil en même temps ; la jauge montre l'écart de la plus haute
     // s04 rév. 25 (C350) : avec parties, chaque ligne se coche à l'audience de sa faction ; validé quand toutes le sont
@@ -163,7 +167,7 @@ export function chargerObjectifs(sc: Scenario): void {
     const ps = mo?.type === "peur_sous" ? { but: 1, mesure: (e: EtatObjectif) => (Math.round(e.peur ?? 100) <= (mx?.seuil ?? 30) ? 1 : 0) } : undefined;
     const rep = mo?.type === "reprendre" ? { but: 1, mesure: (e: EtatObjectif) => Math.min(1, e.reprisesObjectif ?? 0) } : undefined;
     const cons = mo?.type === "construit" && mo.id ? { but: butS, mesure: (e: EtatObjectif) => e.construit?.(mo.id!) ?? 0 } : undefined;
-    OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? cons ?? pos ?? imp ?? ag ?? fsp ?? fs ?? ps ?? rep ?? { but: 1, mesure: () => 0 }) });
+    OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? cons ?? pos ?? imp ?? iso ?? ag ?? fsp ?? fs ?? ps ?? rep ?? { but: 1, mesure: () => 0 }) });
   }
   // s02 rév. 20 (Thomas, 2026-12-19 10 h 34) : { type: "batiment", id, niveau } = atteindre ce niveau (construction finie)
   const fm = sc.objectif_final_mesure;

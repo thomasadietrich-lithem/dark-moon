@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 34,
+ "revision": 37,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -113,6 +113,18 @@ export const S04: Scenario = {
    "note": "Apprend l'impôt : de l'or tout de suite, mais les Aristocrates et la Peur montent.",
    "action_attendue": "impot",
    "attend_evenement": "registre"
+  },
+  {
+   "id": "route",
+   "texte": "Rouvrir la route de la tour",
+   "categorie": "mil",
+   "difficulte": 2,
+   "mesure": {
+    "type": "aucune_case_isolee",
+    "note": "NOUVELLE : validée quand plus aucune case du joueur n'est Isolée ET que la bande coupe_route est détruite."
+   },
+   "action_attendue": "combat",
+   "note": "Thomas, 2026-12-21 18 h 45 : « Prévoit un scénario où le lien avec la citadelle est rompu. La tuile devient Isolée, production s'arrête, frontière clignote, elle est en stase. » Placé en M4 : la tour de Malbuisson (6) n'est reliée à la citadelle (37) que par la 29."
   },
   {
    "id": "age3",
@@ -490,6 +502,139 @@ export const S04: Scenario = {
     "note": "Thomas, 2026-12-19 21 h 45 (carte) : les audiences reviennent tant que l'objectif conseil n'est pas atteint, une tous les 20 jours à tour de rôle, plus de blocage possible.",
     "sauter_si_partie_cochee": true
    }
+  },
+  {
+   "id": "corbeaux",
+   "t": "Les corbeaux de la tour",
+   "th": "peu",
+   "ty": "F",
+   "an": [
+    4,
+    4
+   ],
+   "tx": "Des corbeaux nichent dans la tour de Malbuisson depuis le départ d'Aymeric. Les gens y voient un mauvais présage.",
+   "o": [
+    [
+     "Faire déloger les nids",
+     {
+      "or": 3
+     },
+     {}
+    ],
+    [
+     "Laisser les corbeaux à la tour",
+     {},
+     {
+      "p": 1
+     }
+    ],
+    [
+     "Demander au prêtre Odon de les chasser",
+     {},
+     {
+      "c": 1
+     }
+    ]
+   ],
+   "gravure": "obj_plume"
+  },
+  {
+   "id": "foire",
+   "t": "Le jour de foire",
+   "th": "eco",
+   "ty": "F",
+   "an": [
+    4,
+    4
+   ],
+   "tx": "Des marchands de la vallée demandent à tenir une foire au pied de la tour. Dame Ysolde veut prélever sa part.",
+   "o": [
+    [
+     "Ouvrir la foire, sans taxe",
+     {},
+     {
+      "a": 1
+     },
+     {
+      "gain": {
+       "or": 6
+      }
+     }
+    ],
+    [
+     "Ouvrir la foire, avec la part de dame Ysolde",
+     {},
+     {
+      "a": 2
+     },
+     {
+      "gain": {
+       "or": 10
+      }
+     }
+    ],
+    [
+     "Refuser la foire",
+     {},
+     {}
+    ]
+   ],
+   "gravure": "ari_tresor"
+  },
+  {
+   "id": "forge_froide",
+   "t": "La forge froide",
+   "th": "peu",
+   "ty": "F",
+   "an": [
+    4,
+    4
+   ],
+   "tx": "Le forgeron de la tour manque de charbon. Le capitaine Gautier veut ses lames avant l'hiver.",
+   "o": [
+    [
+     "Lui donner du bois",
+     {
+      "bois": 5
+     },
+     {
+      "m": 1
+     }
+    ],
+    [
+     "Lui faire attendre l'hiver",
+     {},
+     {
+      "m": 1
+     }
+    ],
+    [
+     "L'envoyer à la carrière",
+     {},
+     {},
+     {
+      "mystere": {
+       "issues": [
+        {
+         "effets": {},
+         "gain": {
+          "pierre": 3
+         },
+         "texte": "Le forgeron revient de la carrière avec de la bonne pierre."
+        },
+        {
+         "effets": {
+          "m": 1
+         },
+         "texte": "Le forgeron s'est blessé à la carrière. Gautier gronde."
+        }
+       ],
+       "note": "Thomas, 2026-12-21 18 h 45 : « on avait prévu de mettre quelques ? en impact ». Option à effet caché : la fenêtre montre « ? » à la place des effets ; au choix, le jeu tire l'une des issues (chance égale), puis une notification dit ce qui s'est passé."
+      }
+     }
+    ]
+   ],
+   "gravure": "peu_forgeron"
   }
  ],
  "attaques": [
@@ -505,6 +650,27 @@ export const S04: Scenario = {
    "note": "Les landes 19, au sud-ouest de la tour. Même règle qu'en mission 3 : la nuit de la lune de sang, même pendant la paix de l'an 1.",
    "origine_biome": "lande",
    "note_origine": "Thomas, 2026-12-20 10 h 41 : aux lunes de sang, les monstres apparaissent de préférence sur les landes maudites. La lande la plus proche de la citadelle ; s'il n'y en a pas, comportement actuel."
+  },
+  {
+   "id": "coupe_route",
+   "quand": "objectif",
+   "objectif": "route",
+   "delai_jours": 3,
+   "famille": "morts",
+   "cranes": 2,
+   "but": "annexer",
+   "cible": "passage",
+   "cible_note": "Une case du joueur dont la perte isole au moins une autre case (point de passage) ; de préférence la 29, entre la citadelle 37 et la tour 6. Jamais la citadelle.",
+   "apparition": "hors_territoire_voisin",
+   "annonce": {
+    "titre": "La route est coupée",
+    "texte": "Une bande de morts s'est installée sur la route de la tour. Tant qu'elle y reste, la tour ne reçoit plus rien et ne produit plus."
+   },
+   "garantie": {
+    "jusqu_a": "case_isolee",
+    "note": "Si aucune case n'est isolée (joueur déjà trop étendu), la bande vise la case de passage suivante ; sans point de passage, l'objectif se valide dès que la bande est détruite."
+   },
+   "note": "Thomas, 2026-12-21 18 h 45 : « Prévoit un scénario où le lien avec la citadelle est rompu. La tuile devient Isolée, production s'arrête, frontière clignote, elle est en stase. » Placé en M4 : la tour de Malbuisson (6) n'est reliée à la citadelle (37) que par la 29."
   }
  ],
  "lunes_sang": [
@@ -577,6 +743,10 @@ export const S04: Scenario = {
    "c_vois",
    "res_bois",
    "res_pie"
+  ],
+  "route": [
+   "direction",
+   "defense"
   ]
  },
  "devoilement": [
@@ -778,5 +948,18 @@ export const S04: Scenario = {
  "recherches_depart": [
   "lumiere1"
  ],
+ "evenements_fond": {
+  "ids": [
+   "corbeaux",
+   "foire",
+   "forge_froide"
+  ],
+  "si_aucune_fenetre_depuis_jours": 60,
+  "une_fois_chacun": true,
+  "pas_pendant": [
+   "lune_de_sang"
+  ],
+  "note": "Thomas, 2026-12-21 18 h 32 : « OUI » aux événements de fond en missions 3 et 4 (même règle qu'en M5 : 3 événements, tirés après 60 jours sans fenêtre)."
+ },
  "carte_variation": "avalune_4"
 } as unknown as Scenario;

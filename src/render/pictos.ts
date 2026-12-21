@@ -437,7 +437,7 @@ declare const __PICTOS_TECHNOS__: Record<string, Record<string, string>>;
  * Pictos de ressources en images (fil assets). Style « Verre » validé par Thomas le 2026-12-16 (« on implémente en
  * jeu les variations 1 de tout »), y compris or et population ; Contour et 3D restent à essayer dans l'atelier.
  */
-const IMAGE_DE: Record<string, string> = { milice: "milice", soldats: "soldats", chevaliers: "chevaliers", armes1: "armes1", armes2: "armes2", armes3: "armes3", torches: "torches", braseros: "braseros", palissade: "palissade", remparts: "remparts", nourriture: "nourriture", elevage: "elevage", peche: "peche", bois: "bois", argile: "briques", pierre: "pierre", fer: "fer", or: "or", population: "population" };
+const IMAGE_DE: Record<string, string> = { milice: "milice", soldats: "soldats", chevaliers: "chevaliers", armes1: "armes1", armes2: "armes2", armes3: "armes3", torches: "torches", braseros: "braseros", barques: "barques", palissade: "palissade", remparts: "remparts", nourriture: "nourriture", elevage: "elevage", peche: "peche", bois: "bois", argile: "briques", pierre: "pierre", fer: "fer", or: "or", population: "population" };
 function charger(src: Record<string, Record<string, string>> | undefined): Record<string, Record<string, HTMLImageElement>> {
   const r: Record<string, Record<string, HTMLImageElement>> = {};
   if (!src || typeof Image === "undefined") return r;

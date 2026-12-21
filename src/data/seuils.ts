@@ -17,6 +17,8 @@ export function palier(v: number): number {
  */
 export const PALIER_TERRES = 10;
 export const PEUR_PALIER_TERRES = 3;
+/** C476 (Thomas, 2026-12-21 18 h 22 : « la Peur doit baisser en cas de victoire aussi ») : −1 de Peur par crâne vaincu. */
+export const PEUR_VICTOIRE_CRANE = 1;
 export const PEUR_LUNE_SANG = 8;
 export const MULT_LUNE_SANG = [1, 1.2, 1.4];
 export const PEUR_PLEINE_LUNE = 1;

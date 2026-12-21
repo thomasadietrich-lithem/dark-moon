@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 61,
+ "revision": 63,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -225,8 +225,28 @@ export const S02: Scenario = {
     [
      "Compter sur les dieux",
      {},
+     {},
      {
-      "c": 1
+      "mystere": {
+       "issues": [
+        {
+         "effets": {
+          "c": 1
+         },
+         "gain": {
+          "nou": 8
+         },
+         "texte": "Un sac de grain oublié a été retrouvé derrière l'autel."
+        },
+        {
+         "effets": {
+          "c": 1
+         },
+         "texte": "Les dieux sont restés silencieux."
+        }
+       ],
+       "note": "Thomas, 2026-12-21 18 h 45 : « on avait prévu de mettre quelques ? en impact ». Option à effet caché : la fenêtre montre « ? » à la place des effets ; au choix, le jeu tire l'une des issues (chance égale), puis une notification dit ce qui s'est passé."
+      }
      }
     ]
    ],
@@ -343,13 +363,14 @@ export const S02: Scenario = {
      {},
      {},
      {
-      "gain": {
-       "nou": -8
+      "perte_pct": {
+       "nourriture": 50
       }
      }
     ]
    ],
-   "note": "Casse l'attente de l'hiver. Laisser faire = perdre 8 de nourriture. Thomas, 2026-12-19 14 h 54 : « M2 1 OK, 2 OK, 3 OK » (analyse, pour hisser la mission 2 vers 5)."
+   "note": "Casse l'attente de l'hiver. Laisser faire = perdre 8 de nourriture. Thomas, 2026-12-19 14 h 54 : « M2 1 OK, 2 OK, 3 OK » (analyse, pour hisser la mission 2 vers 5).",
+   "note_perte": "Thomas, 2026-12-21 18 h 37 : « Pour les événements de dégradation de ressources, vaudrait mieux raisonner en % de dégât (50 % du stock). »"
   },
   {
    "id": "four",

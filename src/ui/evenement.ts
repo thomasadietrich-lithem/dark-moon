@@ -68,6 +68,7 @@ const CSS = `
 .evt .lv0::before{filter:url(#dmEdge0)}.evt .lv1::before{filter:url(#dmEdge1)}.evt .lv2::before{filter:url(#dmEdge2)}.evt .lv3::before{filter:url(#dmEdge3)}
 .evt .c{display:flex;gap:8px;align-items:center;justify-content:center;font-size:17px;flex-wrap:wrap}
 .evt .cc{display:inline-flex;align-items:center;gap:1px}.evt .cc.non{color:#9b2a1e;text-decoration:line-through}.evt .cc.gain{color:#3f7a2e;font-weight:bold}.evt .cc.perte{color:#9b2a1e;font-weight:bold}
+.evt .mys{font-weight:bold;font-size:1.15em;color:#5a3d7a;text-align:center}
 .evt .fr{font-style:italic;color:#2a1f16;font-size:15px}
 .evt .bil.marque3.choisie .fr{color:#f4ead2}
 .evt .fx{display:inline-flex;align-items:center;justify-content:center;gap:1px}
@@ -267,15 +268,34 @@ export class FenetreEvenement {
         sp.append(icone(stock), v > 0 ? `+${v}` : `−${-v}`);
         gn.appendChild(sp);
       }
+      // C485 (Thomas, 2026-12-21 18 h 37 : « raisonner en % de dégât ») : perte_pct, en rouge « −50 % »
+      const ppct = ((o as unknown[])[3] as { perte_pct?: Record<string, number>; perte?: Record<string, number> } | undefined);
+      for (const [k, v] of Object.entries(ppct?.perte_pct ?? {})) {
+        if (!v) continue;
+        const sp = document.createElement("span");
+        sp.className = "cc perte";
+        sp.append(icone(STOCK_DE[k] ?? k), `−${Math.abs(v)} %`);
+        gn.appendChild(sp);
+      }
+      for (const [k, v] of Object.entries(ppct?.perte ?? {})) {
+        if (!v) continue;
+        const sp = document.createElement("span");
+        sp.className = "cc perte";
+        sp.append(icone(STOCK_DE[k] ?? k), `−${Math.abs(v)}`);
+        gn.appendChild(sp);
+      }
       if (!gn.childElementCount) gn.innerHTML = `<span class="fr">—</span>`;
+      // C493 : option « ? » : ni gains ni effets montrés, un « ? » à la place
+      const mystere = !!((o as unknown[])[3] as { mystere?: unknown } | undefined)?.mystere;
+      if (mystere) gn.innerHTML = `<span class="mys">?</span>`;
       if (reac) {
         b.classList.add("reac");
         b.append(n);
       } else {
         b.append(n, sep(), c, sep(), gn, sep());
-        for (const k of ["a", "m", "c"] as const) b.insertAdjacentHTML("beforeend", fx(k, eff));
+        for (const k of ["a", "m", "c"] as const) b.insertAdjacentHTML("beforeend", mystere ? `<span class="fx mys">?</span>` : fx(k, eff));
         b.appendChild(sep());
-        b.insertAdjacentHTML("beforeend", fx("p", eff));
+        b.insertAdjacentHTML("beforeend", mystere ? `<span class="fx mys">?</span>` : fx("p", eff));
       }
       b.disabled = !ok;
       // deux temps (Thomas, 2026-12-17) : un premier clic choisit l'option, un second (ou « Confirmer ») la valide

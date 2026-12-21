@@ -443,6 +443,10 @@ export class AnimatedMap {
     const cle = variationActive() + "|" + groupes.join(",");
     if (this.routesGrille && cle === this.routesCle) return this.routesGrille;
     this.routesCle = cle;
+    // C496 (Thomas, 2026-12-21 19 h 13 : « les routes se doublent parfois, puis apparaissent et disparaissent ») : les
+    // anciennes pistes restent affichées jusqu'à ce que la nouvelle soit calculée (une par image), au lieu de toutes
+    // disparaître d'un coup
+    for (const [k, v] of this.pistes) this.pistesAnciennes.set(k, v);
     this.pistes.clear();
     const S = 4, GW = Math.ceil(MW / S), GH = Math.ceil(MH / S);
     const R = new Uint8Array(GW * GH);
@@ -453,9 +457,10 @@ export class AnimatedMap {
         for (let k = 0; k <= n; k++) {
           const gx = Math.round((ax + ((bx - ax) * k) / n) / S), gy = Math.round((ay + ((by - ay) * k) / n) / S);
           // marge de 2 cellules : le tracé json et la peinture ne tombent pas au pixel près
-          for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) {
+          for (let oy = -3; oy <= 3; oy++) for (let ox = -3; ox <= 3; ox++) {
             const x = gx + ox, y = gy + oy;
-            if (x >= 0 && y >= 0 && x < GW && y < GH && ox * ox + oy * oy <= 5) R[y * GW + x] = 1;
+            // C496 : marge un peu plus large, pour que la piste se colle à la route peinte au lieu de la longer à côté
+            if (x >= 0 && y >= 0 && x < GW && y < GH && ox * ox + oy * oy <= 8) R[y * GW + x] = 1;
           }
         }
       }
@@ -469,6 +474,7 @@ export class AnimatedMap {
    */
   pistesDe = new Set<number>();
   private pistes = new Map<string, [number, number][][]>();
+  private pistesAnciennes = new Map<string, [number, number][][]>();
   private dessinerPistes(g: CanvasRenderingContext2D): void {
     if (this.citadelle < 0) return;
     this.grilleRoutes();
@@ -480,10 +486,15 @@ export class AnimatedMap {
       const k = `${id}>${this.citadelle}`;
       let p = this.pistes.get(k);
       if (!p) {
-        if (this.budgetChemin <= 0) continue;
+        if (this.budgetChemin <= 0) {
+          const vieille = this.pistesAnciennes.get(k);
+          if (vieille) traits.push(...vieille);
+          continue;
+        }
         this.budgetChemin--;
-        const f = this.fiches[id];
-        const pts = this.cheminBrut(f.x, f.y, c.x, c.y, id, this.citadelle, true, false, true).pts;
+        // C484 (Thomas, 2026-12-21 18 h 32 : route d'une pêcherie à travers l'eau) : la piste part de la rive
+        const [fx, fy] = this.terreProche(this.fiches[id].x, this.fiches[id].y, id);
+        const pts = this.cheminBrut(fx, fy, c.x, c.y, id, this.citadelle, true, false, true).pts;
         // pas de chemin à pied (case non reliée) : pas de piste, jamais une ligne droite à travers l'eau
         if (pts.length <= 2) { this.pistes.set(k, []); continue; }
         const R = this.grilleRoutes();
@@ -514,6 +525,7 @@ export class AnimatedMap {
         };
         p = p.filter((t) => t.length > 1 && lg(t) > 8).map(doux);
         this.pistes.set(k, p);
+        this.pistesAnciennes.delete(k);
       }
       traits.push(...p);
     }
@@ -668,7 +680,7 @@ export class AnimatedMap {
     if (deja) return deja;
     // case d'eau (lac) au départ ou à l'arrivée : le chemin de fond part ou arrive au vrai point, sur la bonne rive
     const lacA = this.fiches[a].biome === "lac", lacB = this.fiches[b].biome === "lac";
-    const kc = `${a},${b},${this.hidden.size}${bateau ? ",B" : ""}${barque ? "+" : ""}${this.gele ? ",G" : ""}${lacA ? `,${Math.round(x0 / 8)},${Math.round(y0 / 8)}` : ""}${lacB ? `,${Math.round(x1 / 8)},${Math.round(y1 / 8)}` : ""}`;
+    const kc = `${a},${b},${this.hidden.size}${bateau ? `,B${Math.round(x0 / 6)},${Math.round(y0 / 6)},${Math.round(x1 / 6)},${Math.round(y1 / 6)}` : ""}${barque ? "+" : ""}${this.gele ? ",G" : ""}${lacA ? `,${Math.round(x0 / 8)},${Math.round(y0 / 8)}` : ""}${lacB ? `,${Math.round(x1 / 8)},${Math.round(y1 / 8)}` : ""}`;
     let fond = this.cheminsCases.get(kc);
     if (!fond) {
       if (this.budgetChemin <= 0) {
@@ -677,7 +689,10 @@ export class AnimatedMap {
       }
       this.budgetChemin--;
       const fa = this.fiches[a], fb = this.fiches[b];
-      const [ax, ay] = lacA ? [x0, y0] : this.terreProche(fa.x, fa.y + 6, a), [bx, by] = lacB ? [x1, y1] : this.terreProche(fb.x, fb.y + 6, b);
+      // C497 (Thomas, 2026-12-21 19 h 13 : « ils rebondissent encore par le centre de la case », « ont fait le tour sans
+      // raison ») : nos escouades cherchent leur trajet depuis l'endroit où elles sont jusqu'au point touché, sans passer
+      // par le centre des cases ; les bandes gardent le trajet de case à case (mis en cache, moins coûteux)
+      const [ax, ay] = bateau || lacA ? [x0, y0] : this.terreProche(fa.x, fa.y + 6, a), [bx, by] = bateau || lacB ? [x1, y1] : this.terreProche(fb.x, fb.y + 6, b);
       // escouades : toutes les cases déjà découvertes, jamais à travers les nuages (Thomas, 2026-12-17 20 h 49)
       fond = this.cheminBrut(ax, ay, bx, by, a, b, bateau, barque);
       this.cheminsCases.set(kc, fond);
@@ -722,7 +737,8 @@ export class AnimatedMap {
     for (let m = 0; m < ok.length; m++) {
       const r = G.rid[m];
       // C471 : la barque n'existe qu'avec la recherche ; l'hiver, un lac gelé se traverse à pied (pas un fleuve)
-      const lac = (bateau || this.gele) && r > 0 && this.caseDEau(r - 1);
+      // C484 : jamais de piste peinte sur un lac gelé (elle resterait en été)
+      const lac = (bateau || (this.gele && !piste)) && r > 0 && this.caseDEau(r - 1);
       // barques : nos escouades traversent les lacs explorés, plus lentement ; jamais les rivières
       // C404 : en barque, nos escouades passent aussi un fleuve (plus lentement), là où il n'y a pas de pont
       ok[m] = r && !this.hidden.has(r - 1) && (libre || r === a + 1 || r === b + 1 || G.pont[m] || lac) && (G.sec[m] || lac || bateau) ? (G.sec[m] ? 1 : lac ? 3 : 4) : 0;
@@ -1133,8 +1149,124 @@ export class AnimatedMap {
   private baisseCle = "";
   /** Cases à vous attaquées (une bande s'y tient) : leur frontière clignote en rouge. */
   contestees: number[] = [];
+  /** C491 : cases isolées de la citadelle (frontière gris-bleu qui clignote, chaîne brisée, « Isolée »). */
+  isolees: number[] = [];
   /** Bâtiments en feu : case → avancement de la destruction (0 à 1). */
   feux = new Map<number, number>();
+  /** C475 : cases en cendres : repousse (0 à 1) et jours restants, posées par le jeu à chaque image. */
+  cendres = new Map<number, { k: number; jours: number }>();
+  private masquesCendre = new Map<number, { x: number; y: number; gris: HTMLCanvasElement; fonce: HTMLCanvasElement; clair: HTMLCanvasElement; souches: [number, number][]; pousses: [number, number][] }>();
+
+  /**
+   * C475 : masque d'une case en cendres, élargi d'environ 12 px et adouci, pour couvrir aussi les arbres et les
+   * bâtiments qui débordent de la frontière ; trois calques pour le filtre (désaturer, assombrir, éclaircir un peu).
+   */
+  private masqueCendre(id: number) {
+    const deja = this.masquesCendre.get(id);
+    if (deja) return deja;
+    const b = this.bounds[id];
+    if (!b) return null;
+    const M = 18, x0 = Math.max(0, Math.floor(b.x0) - M), y0 = Math.max(0, Math.floor(b.y0) - M);
+    const x1 = Math.min(MW, Math.ceil(b.x1) + M), y1 = Math.min(MH, Math.ceil(b.y1) + M), w = x1 - x0, h = y1 - y0;
+    if (w <= 0 || h <= 0) return null;
+    const brut = canvas(w, h), bg = brut.getContext("2d")!, im = bg.createImageData(w, h);
+    const souches: [number, number][] = [], pousses: [number, number][] = [];
+    let n = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (this.ids[(y + y0) * MW + x + x0] !== id + 1) continue;
+      const o = (y * w + x) * 4;
+      im.data[o] = im.data[o + 1] = im.data[o + 2] = 255; im.data[o + 3] = 255;
+      n++;
+      if (!this.surEau(x + x0, y + y0)) {
+        const hsh = Math.sin((x + x0) * 12.9898 + (y + y0) * 78.233) * 43758.5453 % 1;
+        if (Math.abs(hsh) < 0.0016) souches.push([x + x0, y + y0]);
+        else if (Math.abs(hsh) > 0.9972) pousses.push([x + x0, y + y0]);
+      }
+    }
+    if (!n) return null;
+    bg.putImageData(im, 0, 0);
+    // élargi d'environ 12 px (copies décalées en cercle), puis adouci
+    const large = canvas(w, h), lg = large.getContext("2d")!;
+    for (let r = 4; r <= 12; r += 4) for (let a = 0; a < 16; a++) lg.drawImage(brut, Math.cos((a / 16) * Math.PI * 2) * r, Math.sin((a / 16) * Math.PI * 2) * r);
+    lg.drawImage(brut, 0, 0);
+    const mou = canvas(w, h), mg = mou.getContext("2d")!;
+    mg.filter = "blur(3px)";
+    mg.drawImage(large, 0, 0);
+    mg.filter = "none";
+    const teinte = (c: string) => { const t = canvas(w, h), tg = t.getContext("2d")!; tg.drawImage(mou, 0, 0); tg.globalCompositeOperation = "source-in"; tg.fillStyle = c; tg.fillRect(0, 0, w, h); return t; };
+    // gris froid assombri (maquette : gris × 0,42 + 30)
+    const m = { x: x0, y: y0, gris: teinte("rgb(128,128,128)"), fonce: teinte("rgb(107,105,112)"), clair: teinte("rgb(30,28,34)"), souches: souches.slice(0, 70), pousses: pousses.slice(0, 120) };
+    this.masquesCendre.set(id, m);
+    return m;
+  }
+
+  /** C475 : filtre de cendre (désaturé, sombre, froid) qui s'efface, souches noires, pousses vertes, picto « en cendres ». */
+  private dessinerCendres(g: CanvasRenderingContext2D, px: number, picto = false): void {
+    for (const [id, { k, jours }] of this.cendres) {
+      const m = this.masqueCendre(id);
+      if (!m) continue;
+      const w = Math.pow(1 - k, 1.2);
+      if (picto) { this.pictoCendres(g, px, id, k, jours); continue; }
+      g.save();
+      g.globalAlpha = w;
+      g.globalCompositeOperation = "saturation";
+      g.drawImage(m.gris, m.x, m.y);
+      g.globalCompositeOperation = "multiply";
+      g.drawImage(m.fonce, m.x, m.y);
+      g.globalCompositeOperation = "screen";
+      g.drawImage(m.clair, m.x, m.y);
+      g.restore();
+      g.save();
+      // souches noires qui disparaissent peu à peu
+      g.strokeStyle = "rgba(16,12,12,0.95)";
+      g.lineWidth = 1.6;
+      g.lineCap = "round";
+      const ns = Math.round(m.souches.length * w);
+      g.beginPath();
+      for (let i = 0; i < ns; i++) { const [x, y] = m.souches[i]; g.moveTo(x, y); g.lineTo(x + 0.5, y - 4); }
+      g.stroke();
+      // pousses vertes qui apparaissent
+      if (k > 0) {
+        g.fillStyle = `rgba(120,190,80,${(0.8 * Math.min(1, k * 2)).toFixed(3)})`;
+        const np = Math.round(m.pousses.length * Math.min(1, k * 1.2));
+        for (let i = 0; i < np; i++) { const [x, y] = m.pousses[i]; g.beginPath(); g.arc(x, y, 1.2, 0, Math.PI * 2); g.fill(); }
+      }
+      g.restore();
+    }
+  }
+
+  /** C475 : picto « en cendres » (souche calcinée, braise, pousse) avec l'anneau vert de repousse et les jours restants. */
+  private pictoCendres(g: CanvasRenderingContext2D, px: number, id: number, k: number, jours: number): void {
+    {
+      g.save();
+      const f = this.fiches[id];
+      const x = f.x, y = f.y - 52 * px, R = 24 * px, u = R / 24;
+      g.fillStyle = "rgba(28,24,30,0.92)";
+      g.strokeStyle = "rgb(90,86,84)";
+      g.lineWidth = 2 * u;
+      g.beginPath(); g.arc(x, y, R, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.strokeStyle = "rgb(120,190,90)";
+      g.lineWidth = 3 * u;
+      g.beginPath(); g.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); g.stroke();
+      g.fillStyle = "rgb(58,48,44)";
+      g.beginPath();
+      g.moveTo(x - 8 * u, y + 9 * u); g.lineTo(x - 6 * u, y - 2 * u); g.lineTo(x - 3 * u, y - 5 * u); g.lineTo(x + 2 * u, y - 3 * u); g.lineTo(x + 6 * u, y - 6 * u); g.lineTo(x + 8 * u, y + 9 * u);
+      g.closePath(); g.fill();
+      g.strokeStyle = "rgb(24,20,20)"; g.lineWidth = 2 * u;
+      g.beginPath(); g.moveTo(x - 6 * u, y - 2 * u); g.lineTo(x + 6 * u, y - 6 * u); g.stroke();
+      g.fillStyle = "rgba(230,110,50,0.9)";
+      g.beginPath(); g.arc(x - 2 * u, y + 2 * u, 1.3 * u, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "rgb(130,200,90)"; g.lineWidth = 2 * u;
+      g.beginPath(); g.moveTo(x + 1 * u, y - 4 * u); g.lineTo(x + 2 * u, y - 12 * u); g.stroke();
+      g.fillStyle = "rgb(130,200,90)";
+      g.beginPath(); g.ellipse(x + 5 * u, y - 12.5 * u, 3 * u, 2.5 * u, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "rgb(110,180,80)";
+      g.beginPath(); g.ellipse(x - 2 * u, y - 11 * u, 3 * u, 2 * u, 0, 0, Math.PI * 2); g.fill();
+      // C477 (Thomas, 18 h 22) : plus de jours affichés, l'anneau vert suffit
+      void jours;
+      g.restore();
+    }
+  }
 
   private refaireTerritoire(): void {
     const ids = [...this.statuts].filter(([, s]) => s === "possede").map(([id]) => id).sort((a, b) => a - b);
@@ -1365,6 +1497,33 @@ export class AnimatedMap {
       }
       g.restore();
     }
+  }
+
+  /** C491 : pastille gris-bleu avec une chaîne brisée et le mot « Isolée ». */
+  private etiquetteIsolee(g: CanvasRenderingContext2D, x: number, y: number, px: number): void {
+    const txt = tr("Isolée");
+    g.font = `600 ${11 * px}px Georgia, serif`;
+    const w = g.measureText(txt).width + 30 * px, h = 18 * px;
+    g.fillStyle = "rgba(28,36,50,0.82)";
+    g.strokeStyle = "rgba(150,175,205,0.9)";
+    g.lineWidth = 1 * px;
+    g.beginPath();
+    g.roundRect(x - w / 2, y - h / 2, w, h, h / 2);
+    g.fill();
+    g.stroke();
+    // chaîne brisée : deux maillons écartés
+    const cx = x - w / 2 + 11 * px;
+    g.strokeStyle = "rgba(190,210,230,0.95)";
+    g.lineWidth = 1.6 * px;
+    for (const [dx, a] of [[-3, -0.5], [3, -0.5]] as [number, number][]) {
+      g.beginPath();
+      g.ellipse(cx + dx * px, y + (dx < 0 ? 1.5 : -1.5) * px, 3.2 * px, 2 * px, a, 0, Math.PI * 2);
+      g.stroke();
+    }
+    g.fillStyle = "rgba(220,230,242,0.95)";
+    g.textAlign = "left";
+    g.textBaseline = "middle";
+    g.fillText(txt, cx + 8 * px, y + 0.5 * px);
   }
 
   contourCase(id: number): [number, number][] {
@@ -1773,6 +1932,8 @@ export class AnimatedMap {
     this.dessinerPistes(g);
     dessinerBatiments(g, this.peintures, this.jachere, this.poids.hiver);
     dessinerChantiers(g, this.chantiersPeints);
+    // C475 : cendres sous la brume (le filtre ne déborde pas sur les cases cachées)
+    this.dessinerCendres(g, px);
 
     // eau : reflets qui scintillent (presque pas sur la glace) ; argentés la nuit de pleine lune
     g.fillStyle = n > 0.3 ? "rgb(226,232,255)" : "rgb(200,220,255)";
@@ -2057,6 +2218,7 @@ export class AnimatedMap {
       this.attaqueCle = ca;
       this.calqueUni(att, [255, 60, 40], this.attaque);
     }
+    this.dessinerCendres(g, px, true);
     this.dessinerReprises(g, px);
     this.dessinerBoosts(g, t, px);
     this.dessinerSoins(g, t, px);
@@ -2086,6 +2248,26 @@ export class AnimatedMap {
       g.lineWidth = 1.6 * px;
       g.stroke();
       g.setLineDash([]);
+      g.restore();
+    }
+    // C491 : case isolée = frontière gris-bleu qui clignote doucement, chaîne brisée et étiquette « Isolée »
+    for (const id of this.isolees) {
+      if (this.hidden.has(id)) continue;
+      const pts = this.contourCase(id);
+      if (pts.length < 4) continue;
+      const f = this.fiches[id];
+      g.save();
+      g.beginPath();
+      g.moveTo(pts[0][0], pts[0][1]);
+      for (const [x, y] of pts) g.lineTo(x, y);
+      g.closePath();
+      g.lineJoin = "round";
+      g.setLineDash([6 * px, 6 * px]);
+      g.strokeStyle = `rgba(150,175,205,${0.35 + 0.35 * (0.5 + 0.5 * Math.sin(t * 3))})`;
+      g.lineWidth = 2 * px;
+      g.stroke();
+      g.setLineDash([]);
+      this.etiquetteIsolee(g, f.x, f.y + 26 * px, px);
       g.restore();
     }
     g.globalAlpha = 1;

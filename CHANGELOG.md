@@ -1,5 +1,92 @@
 # Journal des versions
 
+## 0.0.336
+
+- C507 (étape 1 du metteur en scène) : src/sim/metteur.ts et réglages src/data/metteur.ts. Calendrier bâti au lancement avec la graine (créneaux tous les 30 à 45 jours, jours des attaques et des lunes écrites, délai de chaque suite) ; priorités ouverture, suite, histoire, aide, fond ; écart minimal de 15 jours ; aides limitées à 2, jamais de suite, jamais pendant l'objectif final, coupées en partie classée. Actif seulement pour un scénario qui a le champ « metteur » ; les anciens champs restent lus. Étiquette de partie (graine, version, révision, difficulté, aides) envoyée avec les stats, l'avis et le bug.
+
+## 0.0.335
+
+- C504 : refonte du déplacement des bandes ennemies. Toute marche passe par un seul point d'entrée : une case voisine, après une annonce (flèche) de 4 jours, même provoquée. La destination ne change jamais en route (un appel reçu en marche attend l'arrivée). Plus de saut au croisement d'une escouade. Une bande qui s'arrête glisse jusqu'à sa place. La flèche se voit dès que la bande ou sa destination touche vos terres. Crochet de débogage darkmoon.etatBandes(). Essai automatique sur 6 graines et 600 jours.
+
+## 0.0.334
+
+- C505 : une case qui tombe tue un habitant (villageois mort, fantôme et stèle), avec une alerte « Case tombée » dans la cloche.
+
+## 0.0.333
+
+- C502 : écu au-dessus de chaque escouade (≈ 48 px, toujours dans l'écran, passe sous l'escouade près du haut) pour la prendre ; bouton « Reculer » à côté de l'écu de l'escouade prise.
+
+## 0.0.332
+
+- C501 : squelettes moins forts (dégâts −20 %, PV −15 %) ; soutien des bandes ennemies +15 %, une seule voisine (le nôtre reste +25 % ×2).
+
+## 0.0.331
+
+- C495 : la jauge de Peur ne se secoue plus quand la Peur glisse peu à peu ; seulement aux vrais sauts.
+- C496 : les pistes restent affichées pendant leur recalcul et collent mieux aux routes peintes (plus de doublons ni de clignotement).
+- C497 : nos escouades cherchent leur trajet depuis leur vraie place jusqu'au point touché, sans repasser par le centre des cases.
+- C498 : « z z z » blanc-bleu avec contour, au-dessus des nuages.
+- C499 : l'étendard d'une bande endormie reste debout.
+
+## 0.0.330
+
+- C489 : une case en feu montre une torche, plus le picto maison.
+- C490 : une escouade tout juste recrutée part d'elle-même vers un combat sur sa case ou une case voisine.
+- C491 : case « Isolée » : une case coupée de la citadelle (terre et ponts) ne produit plus, ses chantiers s'arrêtent, rien ne s'y lance, l'escouade ne s'y soigne pas ; frontière gris-bleu, chaîne brisée, notification. Tout reprend au retour du lien.
+- C492 : picto de la recherche « Barques ».
+- C493 : événement commun « Les morts de la citadelle » (15 jours après des morts, une fois par vague, missions 2 et plus) ; options « ? » au résultat tiré au hasard (missions 2 à 5).
+- C494 : mission 4 rév. 37, objectif « Rouvrir la route de la tour » : une bande coupe la case de passage.
+
+## 0.0.329
+
+- C487 : « Le grain des réserves » perd aussi en pourcentage (brûler : −30 % de nourriture ; trier : 4 or et −10 %).
+
+## 0.0.328
+
+- C485 : les événements qui abîment les réserves retirent un pourcentage du stock (« −50 % » en rouge) ; mission 2 rév. 62, mission 5 rév. 46.
+- C486 : une recherche mise en file d'attente affiche son vrai prix (payée à son démarrage) au lieu de « Gratuit ».
+
+## 0.0.327 — 2026-12-21
+
+- Tour de guet : 15 or + 2 pierres (C481).
+- Les « z z z » d'une bande endormie grossissent quand on dézoome (C482).
+- Un combat réveille toujours les bandes des cases voisines, qui le soutiennent ; si l'une dormait dans la brume, message « Attaque surprise » (C483, essai dans sim.test.ts).
+- Pistes : celle d'une pêcherie part de la rive et ne passe jamais sur un lac gelé (C484).
+- Missions 3 (rév. 33) et 4 (rév. 35) : événements de fond, comme en mission 5.
+
+## 0.0.326 — 2026-12-21
+
+- La Peur baisse quand on gagne un combat : −1 par crâne de la bande vaincue (C476, PEUR_VICTOIRE_CRANE dans seuils.ts).
+- Cases en cendres : plus de jours affichés, l'anneau vert suffit. Les escouades blessées ne se soignent que dans nos frontières (C477).
+- Braseros : −4 de Peur au lieu de −3 (C478).
+- Mission 5, rév. 45 : objectif « … à 30 avant décembre ». Événements de fond (sel, chiens, noyé) quand aucune fenêtre ne s'est ouverte depuis 60 jours. Veillée puis conteur si la Peur reste au-dessus de 34 pendant le premier objectif. Nouvel effet « perte » (C479, C480).
+
+## 0.0.325 — 2026-12-21
+
+- Case en cendres (C475, Thomas 18 h 10, brief troupes §11) : quand le feu a tout brûlé, le bâtiment est détruit et la case reste 90 jours sans production ni construction. Un filtre gris de cendre, élargi aux arbres et bâtiments de la frontière, s'efface peu à peu : les souches noires disparaissent, des pousses vertes apparaissent. Picto « en cendres » avec un anneau vert et les jours restants. Notification dans la cloche.
+
+## 0.0.324 — 2026-12-21
+
+- Mission 5, rév. 42 (Thomas 17 h 17) : « Ouvrir une Mine sur le gisement de fer ».
+
+## 0.0.323 — 2026-12-21
+
+- Mission 5, rév. 41 (Thomas 17 h 09) : Troupes II passe avant l'incendie. Ordre : Peur, pierre, Âge IV, mine de fer, Mine, Soldats, reprendre, horde. La Lune Noire tombe 5 mois après le début de « reprendre ».
+
+## 0.0.322 — 2026-12-21
+
+- Cartes : des sapins dans les forêts d'Avalune (base et 5 variations, 4 saisons), mêlés aux feuillus par zones ; neige sur les sapins en hiver (demande de Thomas, d'après la carte du jour). Les 4 ponts sont au milieu de la frontière entre leurs deux cases : les routes ne passent les rivières qu'à ces passages. Les 4 ponts sont au milieu de la frontière entre leurs deux cases : les routes ne passent les rivières qu'à ces passages.
+
+## 0.0.321 — 2026-12-21
+
+- Zone de toucher des escouades resserrée sur l'étendard et les soldats (C473, Thomas 17 h 01) : le reste de la case se touche normalement.
+- Mission 5, rév. 40 (C474, Thomas 17 h 03) : l'objectif « reprendre » s'ouvre avant le feu ; les 3 bandes à torches surgissent sur la case visée et le feu prend aussitôt (apparition « sur_cible ») ; le feu reste sur cette case (feu_limite).
+- Correction générale (C474) : la provocation n'attire plus les bandes qui ont un but écrit (torches, marche, cible) ; c'est ce qui amenait les bandes à torches vers la citadelle.
+
+## 0.0.320 — 2026-12-21
+
+- Revendiquer une friche coûte moitié prix (C472, Thomas 16 h 49) : 5 or au lieu de 10 pour une voisine, toujours selon la distance, 2 or au moins.
+
 ## 0.0.319 — 2026-12-21
 
 - Avalune : deux ponts en plus, entre les régions 10 et 20 et entre 1 et 25 (fil CARTE, validé par Thomas à 16 h 35), peints aux 4 saisons sur la base et les 5 variations.

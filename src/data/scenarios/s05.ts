@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 38,
+ "revision": 47,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -84,7 +84,7 @@ export const S05: Scenario = {
  "objectifs": [
   {
    "id": "peur30",
-   "texte": "Explorez et installez des braseros pour ramener la Peur à 30 ou moins avant la date limite",
+   "texte": "Explorez et installez des braseros pour ramener la Peur à 30 avant décembre",
    "categorie": "def",
    "difficulte": 1,
    "mesure": {
@@ -98,11 +98,16 @@ export const S05: Scenario = {
     "construction",
     "choix"
    ],
-   "delai_jours": 180,
+   "delai_jours": 165,
    "si_manque": {
     "peur": 5,
     "titre": "La rumeur s'étend",
     "texte": "Six mois ont passé et la côte tremble toujours : la Peur gagne du terrain."
+   },
+   "date_limite": {
+    "mois": 12,
+    "jour": 1,
+    "note": "Thomas, 2026-12-21 18 h 22 : « avant décembre plutôt que date limite ». Départ le 19 juin : 165 jours jusqu'au 1er décembre. La barre affiche les jours restants."
    }
   },
   {
@@ -146,7 +151,7 @@ export const S05: Scenario = {
   },
   {
    "id": "mine",
-   "texte": "Ouvrir une Mine sur le fer",
+   "texte": "Ouvrir une Mine sur le gisement de fer",
    "categorie": "eco",
    "difficulte": 2,
    "mesure": {
@@ -156,6 +161,19 @@ export const S05: Scenario = {
    },
    "note": "Il faut d'abord la recherche Mine (Âge IV) : l'arbre gigote.",
    "action_attendue": "construction"
+  },
+  {
+   "id": "soldats2",
+   "texte": "Former des Soldats : recherche Troupes II",
+   "categorie": "mil",
+   "difficulte": 2,
+   "mesure": {
+    "type": "recherche",
+    "id": "troupes2"
+   },
+   "action_attendue": "recherche",
+   "note": "Thomas, 2026-12-21 15 h 10 : « rajoute un objectif avant la fin d'augmenter le niveau des soldats, au moins au niveau 2. Plutôt que de repousser la horde, on va favoriser les objectifs où on va éliminer X nombre d'ennemis. »",
+   "note_ordre": "Thomas, 2026-12-21 17 h 09 : « le mettre carrément avant qu'il y ait tout qui brûle ». Troupes II avant l'incendie."
   },
   {
    "id": "reprendre",
@@ -168,23 +186,7 @@ export const S05: Scenario = {
    },
    "note": "Notion : case attaquée, incendie, reprise (jamais apprise avant). L'attaque feu_cote met le feu à une case au début de l'objectif.",
    "action_attendue": "combat",
-   "attend": {
-    "attaque": "feu_cote",
-    "moment": "case_perdue",
-    "note": "L'objectif ne s'ouvre qu'une fois une case perdue ; avant, le jeu reste sur l'objectif précédent sans impatience."
-   }
-  },
-  {
-   "id": "soldats2",
-   "texte": "Former des Soldats : recherche Troupes II",
-   "categorie": "mil",
-   "difficulte": 2,
-   "mesure": {
-    "type": "recherche",
-    "id": "troupes2"
-   },
-   "action_attendue": "recherche",
-   "note": "Thomas, 2026-12-21 15 h 10 : « rajoute un objectif avant la fin d'augmenter le niveau des soldats, au moins au niveau 2. Plutôt que de repousser la horde, on va favoriser les objectifs où on va éliminer X nombre d'ennemis. »"
+   "note_ordre": "Thomas, 2026-12-21 17 h 01 : « La case incendiée apparaît avant l'objectif. » L'objectif s'ouvre D'ABORD, puis l'attaque feu_cote démarre (annonce, convergence, feu). Plus de champ attend."
   }
  ],
  "objectif_final": "Abattre 5 bandes de squelettes",
@@ -627,6 +629,214 @@ export const S05: Scenario = {
    ],
    "gravure": "peu_sanslogis",
    "note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger."
+  },
+  {
+   "id": "sel",
+   "t": "Le sel manque",
+   "th": "eco",
+   "ty": "F",
+   "an": [
+    5,
+    5
+   ],
+   "tx": "Les pêcheurs rentrent les filets pleins, mais il n'y a plus de sel pour garder le poisson.",
+   "o": [
+    [
+     "Acheter du sel au colporteur",
+     {
+      "or": 8
+     },
+     {},
+     {
+      "gain": {
+       "nourriture": 6
+      }
+     }
+    ],
+    [
+     "Saler à la cendre, comme les anciens",
+     {},
+     {
+      "c": 1
+     }
+    ],
+    [
+     "Laisser le poisson se perdre",
+     {},
+     {
+      "p": 1
+     },
+     {
+      "perte_pct": {
+       "nourriture": 25
+      }
+     }
+    ]
+   ],
+   "gravure": "eco_grain",
+   "note_perte": "Thomas, 2026-12-21 18 h 37 : « Pour les événements de dégradation de ressources, vaudrait mieux raisonner en % de dégât (50 % du stock). » Ici 25 % : seul le poisson se perd."
+  },
+  {
+   "id": "chiens",
+   "t": "Les chiens hurlent",
+   "th": "mil",
+   "ty": "F",
+   "an": [
+    5,
+    5
+   ],
+   "tx": "Depuis trois nuits, tous les chiens de la côte hurlent vers la mer. Personne ne dort plus.",
+   "o": [
+    [
+     "Doubler les rondes",
+     {
+      "nou": 5
+     },
+     {
+      "m": 1
+     }
+    ],
+    [
+     "Faire bénir les chenils",
+     {
+      "or": 4
+     },
+     {
+      "c": 1
+     }
+    ],
+    [
+     "Faire taire les chiens",
+     {},
+     {
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "mil_garde"
+  },
+  {
+   "id": "noye",
+   "t": "Le noyé du lac",
+   "th": "rel",
+   "ty": "F",
+   "an": [
+    5,
+    5
+   ],
+   "tx": "Les pêcheurs ont remonté un noyé que personne ne connaît. Il porte une lune noire cousue sur la manche.",
+   "o": [
+    [
+     "Le brûler selon le rite",
+     {
+      "bois": 4
+     },
+     {
+      "c": 1
+     }
+    ],
+    [
+     "L'enterrer sans bruit",
+     {},
+     {}
+    ],
+    [
+     "Le rendre au lac",
+     {},
+     {},
+     {
+      "mystere": {
+       "issues": [
+        {
+         "effets": {
+          "p": 1
+         },
+         "texte": "Le lac a gardé le noyé. Les pêcheurs n'osent plus sortir la nuit."
+        },
+        {
+         "effets": {},
+         "gain": {
+          "nourriture": 6
+         },
+         "texte": "Le lendemain, les filets reviennent pleins. Les pêcheurs y voient un signe."
+        }
+       ],
+       "note": "Thomas, 2026-12-21 18 h 45 : « on avait prévu de mettre quelques ? en impact ». Option à effet caché : la fenêtre montre « ? » à la place des effets ; au choix, le jeu tire l'une des issues (chance égale), puis une notification dit ce qui s'est passé."
+      }
+     }
+    ]
+   ],
+   "gravure": "rel_moine"
+  },
+  {
+   "id": "veillee",
+   "t": "La veillée des pêcheurs",
+   "th": "peu",
+   "ty": "F",
+   "an": [
+    5,
+    5
+   ],
+   "tx": "Les pêcheurs veulent allumer un grand feu sur la grève et chanter jusqu'à l'aube, pour montrer à la nuit qu'ils ne la craignent pas.",
+   "o": [
+    [
+     "Fournir le bois du feu",
+     {
+      "bois": 6
+     },
+     {
+      "p": -1
+     }
+    ],
+    [
+     "Leur laisser la soirée, sans bois",
+     {},
+     {}
+    ],
+    [
+     "Interdire le feu sur la grève",
+     {},
+     {
+      "m": 1
+     }
+    ]
+   ],
+   "gravure": "peu_sanslogis"
+  },
+  {
+   "id": "conteur",
+   "t": "Le conteur de la côte",
+   "th": "peu",
+   "ty": "F",
+   "an": [
+    5,
+    5
+   ],
+   "tx": "Un vieux conteur passe de feu en feu. Il raconte comment les anciens ont tenu une nuit sans lune, et les gens l'écoutent.",
+   "o": [
+    [
+     "Le payer pour rester l'hiver",
+     {
+      "or": 6
+     },
+     {
+      "p": -1
+     }
+    ],
+    [
+     "L'inviter à la table du conseil",
+     {},
+     {
+      "a": 1
+     }
+    ],
+    [
+     "Le laisser repartir",
+     {},
+     {}
+    ]
+   ],
+   "gravure": "obj_plume"
   }
  ],
  "attaques": [
@@ -634,7 +844,7 @@ export const S05: Scenario = {
    "id": "feu_cote",
    "quand": "objectif",
    "objectif": "reprendre",
-   "delai_jours": 0,
+   "delai_jours": 3,
    "famille": "morts",
    "cranes": 2,
    "tuile": 46,
@@ -654,11 +864,17 @@ export const S05: Scenario = {
      "texte": "Trois bandes de morts marchent ensemble sur la même case. Elles portent des torches."
     },
     "camera": "centrer sur la case visée dès l'annonce ; case visée teintée de rouge et flèches rouges des trois bandes vers elle",
-    "convergence": "les trois bandes sortent de trois cases différentes hors du territoire et arrivent à quelques jours d'écart",
+    "convergence": "EXCEPTION (Thomas, 2026-12-21 17 h 03) : les 3 bandes apparaissent directement sur la case visée, sans marcher. La case prend feu aussitôt.",
     "feu": "à l'arrivée, la case prend feu tout de suite (animation de flammes et fumée sur la case, picto feu sur la barre d'objectif), même si une escouade la défend : le combat se joue dans le feu",
     "objectif": "l'objectif « reprendre » montre la case en feu (flèche + chevron) ; il se valide quand le joueur chasse les bandes et que l'incendie est éteint"
    },
-   "note_mise_en_scene": "Thomas, 2026-12-21 10 h 40 : « il faudrait la mettre en scène : choisir une case à la frontière, faire converger plusieurs ennemis dessus et lui foutre le feu… on ne sait pas quelle case c'est, je pense que l'objectif va bloquer. »"
+   "note_mise_en_scene": "Thomas, 2026-12-21 10 h 40 : « il faudrait la mettre en scène : choisir une case à la frontière, faire converger plusieurs ennemis dessus et lui foutre le feu… on ne sait pas quelle case c'est, je pense que l'objectif va bloquer. »",
+   "apparition": "sur_cible",
+   "feu_limite": {
+    "cases": 1,
+    "jamais_citadelle": true,
+    "note": "Thomas, 17 h 03 : « Le feu s'est étendu à la citadelle ?! » Le feu de cette attaque ne touche QUE la case visée : il ne se propage jamais, et la citadelle ne brûle jamais par cette attaque."
+   }
   },
   {
    "id": "lune_sang_1",
@@ -1074,7 +1290,7 @@ export const S05: Scenario = {
   },
   {
    "rang": 3,
-   "objectif": "soldats2",
+   "objectif": "reprendre",
    "moment": "debut",
    "delai_mois": 5,
    "note": "La Lune Noire. Date connue 5 mois avant pour la frise qui noircit (Thomas, 2026-12-21 15 h 14). La fin compte les bandes depuis le début de la mission : peu importe qu'elle tombe avant ou après la fin de soldats2."
@@ -1128,6 +1344,30 @@ export const S05: Scenario = {
   "continuer": true,
   "ecart_min_mois": 2,
   "note": "Thomas, 2026-12-21 15 h 05 : « Année 4, j'ai plus du tout de lune de sang. » Les lunes écrites ici s'AJOUTENT à celles du calendrier : elles ne les remplacent plus. Les lunes du calendrier continuent (SANG_PAR_AN), sauf à moins de 2 mois d'une lune écrite."
+ },
+ "evenements_fond": {
+  "ids": [
+   "sel",
+   "chiens",
+   "noye"
+  ],
+  "si_aucune_fenetre_depuis_jours": 60,
+  "une_fois_chacun": true,
+  "pas_pendant": [
+   "lune_de_sang"
+  ],
+  "note": "Thomas, 2026-12-21 18 h 26 : « Ça me semble bcp. Rajoute-en un ou 2 si on peine à atteindre les 30 de peur. » Réduit à 3 événements, tirés seulement après 60 jours sans fenêtre."
+ },
+ "evenements_aide_peur": {
+  "ids": [
+   "veillee",
+   "conteur"
+  ],
+  "objectif": "peur30",
+  "si_peur_au_dessus": 34,
+  "apres_jours": 75,
+  "ecart_jours": 30,
+  "note": "Thomas, 2026-12-21 18 h 26 : « Ça me semble bcp. Rajoute-en un ou 2 si on peine à atteindre les 30 de peur. » Seulement si, 75 jours après le début de peur30, la Peur est encore au-dessus de 34. Un seul à la fois, 30 jours d'écart. Chacun fait baisser la Peur d'un cran (p −1), contre du bois ou de l'or."
  },
  "carte_variation": "avalune_5"
 } as unknown as Scenario;

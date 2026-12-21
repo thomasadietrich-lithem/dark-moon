@@ -46,7 +46,13 @@ r = lit('reserve_m3_m5.json')
 open(os.path.join(dst, 'reserve.ts'), 'w').write(
   '/** Contenu mis de côté pour les missions 3 à 5 (escouade, bande du sud, guetteur, lunes de sang) ; la partie libre s\'en sert. Généré par scripts/scenarios.py depuis claude/scenarios/reserve_m3_m5.json. */\n'
   'import type { Evenement, Scenario } from "./s01";\n\nexport const RESERVE: { objectifs: Scenario["objectifs"]; attaques: NonNullable<Scenario["attaques"]>; evenements: Evenement[]; lunes_sang: Evenement[]; widgets: Record<string, string[]>; [cle: string]: unknown } = ' + corps(r) + ';\n')
-print('s01', d1.get('revision'), 's02', d2.get('revision'))
+# C493 : événements communs à toutes les missions (fil ÉVÉNEMENTS, evenements_generiques.json)
+g = lit('evenements_generiques.json')
+open(os.path.join(dst, 'generiques.ts'), 'w').write(
+  '/** Événements communs à toutes les missions (C493). Généré par scripts/scenarios.py depuis claude/scenarios/evenements_generiques.json. */\n'
+  'import type { Evenement } from "./s01";\n\nexport const EV_GENERIQUES: (Evenement & { declencheur?: { morts_min?: number; apres_jours?: number; une_fois_par_vague?: boolean } })[] = ' + corps(g['evenements']) + ';\n'
+  'export const REVISION_GENERIQUES = ' + str(g.get('revision', 0)) + ';\n')
+print('s01', d1.get('revision'), 's02', d2.get('revision'), 'generiques', g.get('revision'))
 # anglais des scénarios (fil ÉVÉNEMENTS, en.json « fr_en ») : il suit toujours le français (Thomas, 2026-12-18 17 h 14)
 pe = os.path.join(src, 'en.json')
 if os.path.exists(pe):

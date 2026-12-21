@@ -16,7 +16,8 @@ export interface Mois { stock: number; prod: number; conso: number; manque: numb
 /** C360 : toutes les N cases explorées ou annexées, la Peur recule (réglages dans data/seuils). */
 export { PALIER_TERRES, PEUR_PALIER_TERRES };
 /** Thomas, 2026-12-20 16 h 07 : chaque brasero allumé fait reculer la Peur, une seule fois par brasero. */
-export const PEUR_BRASERO = 3;
+// C478 (Thomas, 2026-12-21 18 h 22 : « passe les braseros en −4 »)
+export const PEUR_BRASERO = 4;
 
 export interface Bilan { morts: number; peur: number; /** C1 : nourriture gâtée dans le mois. */ gatee?: number; /** Bois pourri dans le mois. */ pourri?: number; /** C363 : nouveaux venus du mois, et Maisons pleines. */ arrivees?: number; plein?: boolean; /** Morts de froid parmi les sans-logis (C226). */ froid?: number; /** C459 : départs (Terreur). */ departs?: number }
 
@@ -25,7 +26,7 @@ export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
 
 export type TypeChantier = "decouverte" | "prise" | "construction" | "escouade" | "brasero" | "tour";
 /** Une escouade sur la carte : sur sa case, ou en marche de « de » vers « vers » entre deux jours. */
-export interface Escouade { id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number; /** Place choisie sur la case st (rive accessible d'une case d'eau). */ sx?: number; sy?: number; st?: number; pv?: number; pvMax?: number; xp?: number; recolte?: number }
+export interface Escouade { id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number; /** Place choisie sur la case st (rive accessible d'une case d'eau). */ sx?: number; sy?: number; st?: number; pv?: number; pvMax?: number; xp?: number; recolte?: number; /** C502 : case d'où vient l'escouade (bouton « Reculer »). */ precedente?: number }
 export interface Chantier { tuile: number; type: TypeChantier; debut: number; duree: number; batiment?: string; niveau?: number; /** ce qui a été payé, rendu si on annule */ prix?: Prix }
 
 /**
@@ -75,6 +76,9 @@ export class Jeu {
   mortsAlerte = 0;
   /** Villageois morts depuis le début de la mission (C283 : une étoile en moins). */
   mortsMission = 0;
+  /** C493 : morts déjà « réglés » par l'événement des corps, et jour du premier mort de la vague en cours. */
+  corpsBase?: number;
+  corpsDepuis?: number;
   /** Morts des ravages, en fractions, jusqu'à faire un habitant entier. */
   mortsFrac = 0;
   /** Option prise à chaque événement réglé (index), pour les gains conditionnels (s01 rév. 44). */
@@ -278,12 +282,17 @@ export class Jeu {
    * siege[case] = jours passés sans défense ; à SIEGE_PERTE (+ 10 par niveau de bâtiment), la case est perdue.
    */
   contestees: number[] = [];
+  /**
+   * C491 (Thomas, 2026-12-21 18 h 45) : cases à vous qui ne sont plus reliées à la citadelle par une chaîne de cases à
+   * vous (terre ou pont). Production arrêtée, chantiers en pause ; jamais perdues pour ça. Mises à jour par la boucle.
+   */
+  isolees: number[] = [];
   siege: Record<number, number> = {};
   /** Bâtiments en feu après la perte d'une case : détruits à la fin, sauvés si une escouade chasse l'ennemi avant. */
   feux: Record<number, { debut: number; duree: number }> = {};
   /** Production arrêtée sur cette case (combat, siège, bâtiment en feu ou case perdue). */
   enPause(tuile: number): boolean {
-    return (this.contestees ?? []).includes(tuile) || !!this.feux?.[tuile];
+    return (this.contestees ?? []).includes(tuile) || !!this.feux?.[tuile] || (this.isolees ?? []).includes(tuile);
   }
   recoltesCases: { tuile: number; batiment: string; stock: Stock; n: number }[] = [];
   /** C151 : ce que la citadelle a consommé ce mois, pour l'afficher au-dessus d'elle */
@@ -701,8 +710,22 @@ export class Jeu {
   garanties?: Record<string, { jour: number; perdues: number }>;
   /** C449 : la case visée par l'incendie mis en scène (mission 5), que l'objectif « reprendre » montre. */
   incendieVise?: number;
+  /** s05 rév. 40 feu_limite : seule cette case peut prendre feu pendant l'attaque à torches. */
+  feuLimite?: number;
+  /** C475 : cases en cendres, avec le jour où le feu a tout détruit. */
+  cendres?: Record<number, number>;
   /** C452 : jour de la dernière fenêtre d'événement ouverte (hors lunes de sang). */
   derniereFenetre?: number;
+  /** C507 : graine du metteur en scène (graine de la partie libre, ou du scénario de campagne et de sa révision). */
+  graineMetteur?: number;
+  /** C507 : calendrier bâti au lancement par le metteur en scène (scénario avec champ « metteur »). */
+  calendrier?: import("../sim/metteur").Calendrier;
+  /** C507 : réserve de la dernière fenêtre ouverte par le metteur, et aides reçues dans la partie. */
+  metteurReserve?: string;
+  aidesRecues?: string[];
+  /** C507 : difficulté (déplace seulement les seuils d'aide) et partie classée (aide coupée). */
+  difficulte?: "douce" | "normale" | "rude";
+  classee?: boolean;
   /** C463 : crânes abattus au début de l'objectif en cours (mesure « ennemis_elimines »). */
   cranesAuDebut?: number;
   /** C467 : liste des objectifs de la mission au début de la partie ; si le scénario l'a changée, la sauvegarde repart de zéro. */

@@ -23,7 +23,9 @@ export const STATS_RANG = [
 export const MEMBRES_CRANES = [0, 4, 6, 9, 12, 18];
 export const STATS_FAMILLE: Record<Famille, { pvMembre: number; degats: number; marche: number; nom: string }> = {
   // marche = jours pour passer d'une case à l'autre (Thomas, 2026-12-16 : certaines allaient « ridiculement » vite)
-  morts: { pvMembre: 10, degats: 0.8, marche: 22, nom: "Morts-vivants" },
+  // C501 (Thomas, 2026-12-21 19 h 16 : « baisse la puissance des squelettes, ils deviennent impossibles à tuer une fois
+  // en grappe ») : dégâts −20 %, PV −15 %
+  morts: { pvMembre: 8.5, degats: 0.64, marche: 22, nom: "Morts-vivants" },
   betes: { pvMembre: 9, degats: 1.6, marche: 13, nom: "Bêtes" },
   brigands: { pvMembre: 11, degats: 1.1, marche: 15, nom: "Brigands" },
   engeance: { pvMembre: 20, degats: 2.2, marche: 18, nom: "Engeance de la brume" },
@@ -69,6 +71,11 @@ export interface Bande {
   corrompt?: boolean;
   /** C449 (s05 rév. 32) : la bande porte des torches : la case visée prend feu dès son arrivée. */
   incendie?: boolean;
+  /**
+   * C504 (Thomas, 2026-12-21 19 h 22 : refonte du déplacement) : ordre reçu pendant une marche (provocation),
+   * appliqué à l'arrivée ; la destination d'une marche ne change jamais en route.
+   */
+  ordre?: number;
   /** C453 (Thomas, 2026-12-21) : endormie = ne bouge pas, n'annexe pas, ne soutient pas, ignore nos escouades voisines. */
   dort?: boolean;
   /** C453 : jour du dernier réveil (anneaux rouges et « ! » une fois). */
@@ -96,12 +103,14 @@ export const CORRUPTION: Partial<Record<Famille, { chance: number; parJour: numb
 /** Un coup porté (pour l'affichage : la jauge descend, un chiffre s'envole). */
 export interface Coup { tuile: number; camp: "allie" | "ennemi"; degats: number; six: boolean; jour: number; /** tir de la citadelle sur cette bande (siège) */ bande?: number }
 /** Fin d'un combat (pour l'affichage : rayons d'or, étendard du vaincu, cercles dorés de grade). */
-export interface FinCombat { tuile: number; vainqueur: "allie" | "ennemi"; jour: number; grade?: number; famille: Famille; rang: number }
+export interface FinCombat { tuile: number; vainqueur: "allie" | "ennemi"; jour: number; grade?: number; famille: Famille; rang: number; cranes?: number }
 
 /** C460 : soutien d'un combat depuis une case voisine (escouade, bande ou citadelle), pour les liens dessinés. */
 export interface Soutien { combat: number; de: number; camp: "allie" | "ennemi"; citadelle?: boolean }
 /** C460 (Thomas, 2026-12-21, option 1) : +25 % de dégâts par soutien, 2 au plus par camp. */
 export const SOUTIEN = { bonus: 0.25, max: 2 };
+/** C501 : le soutien des bandes ennemies est plus faible : +15 %, une seule bande voisine. */
+export const SOUTIEN_ENNEMI = { bonus: 0.15, max: 1 };
 /** C453 : une bande réveillée se rendort après 10 jours sans provocation. */
 export const EVEIL_JOURS = 10;
 
@@ -234,7 +243,7 @@ export class Bataille {
     jour: number,
     allies: UniteAlliee[],
     rang: number,
-    carte: { voisins(id: number): number[]; possede(id: number): boolean; distance(a: number, b: number): number; citadelle: number; remparts?: number; defenseMax?: (id: number) => number; cachee?: (id: number) => boolean },
+    carte: { voisins(id: number): number[]; possede(id: number): boolean; distance(a: number, b: number): number; citadelle: number; remparts?: number; defenseMax?: (id: number) => number; cachee?: (id: number) => boolean; isolee?: (id: number) => boolean },
   ): number[] {
     const rng = this.rng();
     const morts: number[] = [];
@@ -253,7 +262,8 @@ export class Bataille {
     // bandes : avancent d'une case voisine vers la case possédée la plus proche, et s'arrêtent sur le territoire
     // C453 : provocation. Une escouade arrivée sur une case ennemie (annexée, tenue par une bande, ou qu'elle reprend)
     // réveille les bandes de cette case et des cases voisines ; si la case n'a pas de bande, la plus proche vient
-    const occupee = (x: number, sauf: Bande) => x !== carte.citadelle && this.bandes.some((o) => o !== sauf && o.pv > 0 && (o.vers ?? o.tuile) === x);
+    // C474 : les bandes à torches d'une même attaque convergent sur leur case visée (exception à la règle d'une par case)
+    const occupee = (x: number, sauf: Bande) => x !== carte.citadelle && !(sauf.incendie && sauf.cible === x) && this.bandes.some((o) => o !== sauf && o.pv > 0 && (o.vers ?? o.tuile) === x);
     for (const e of allies) {
       if (e.vers !== undefined || (e.pv ?? 0) <= 0) continue;
       const T = e.tuile;
@@ -263,17 +273,37 @@ export class Bataille {
       const eveillees: Bande[] = [];
       for (const b of this.bandes) {
         if (!autour.has(b.tuile) || b.pv <= 0) continue;
-        if (b.dort) { b.dort = false; b.eveilA = jour; }
+        // C504 : une bande libre déjà en marche garde sa destination ; l'appel est mis en file pour son arrivée
+        if (b.vers !== undefined && b.tuile !== T && !b.butFixe && !b.incendie && b.vers !== T) b.ordre = T;
+        if (b.dort) {
+          b.dort = false;
+          b.eveilA = jour;
+          // C483 : réveillée dans la brume, à côté d'un combat : attaque surprise
+          if (b.tuile !== T && carte.cachee?.(b.tuile) && !this.surprises.includes(T)) this.surprises.push(T);
+        }
         b.eveilJusqu = jour + EVEIL_JOURS;
         // règle cimentée (C445) : une bande en train d'annexer ne lâche pas sa case
-        if (b.vers === undefined && b.tuile !== T && !this.combatSur(b.tuile) && !(b.corrompt && (this.corruption[b.tuile] ?? 0) < 100)) eveillees.push(b);
+        // C474 (Thomas, 2026-12-21 17 h 03 : « le feu s'est étendu à la citadelle ?! ») : une bande à but écrit (torches,
+        // marche, cible du scénario) garde son but ; la provocation n'attire que les bandes libres
+        if (b.vers === undefined && b.tuile !== T && !b.butFixe && !b.incendie && !this.combatSur(b.tuile) && !(b.corrompt && (this.corruption[b.tuile] ?? 0) < 100)) eveillees.push(b);
       }
       if (!this.bandes.some((b) => b.pv > 0 && (b.vers ?? b.tuile) === T) && eveillees.length) {
         const b = eveillees.sort((u, v) => carte.distance(u.tuile, T) - carte.distance(v.tuile, T))[0];
+        // C504 : même provoquée, la bande annonce son départ (flèche) et ne fait qu'un pas vers une case voisine
         b.corrompt = false;
-        b.vers = T;
-        b.depart = jour;
-        b.arrivee = jour + STATS_FAMILLE[b.famille].marche * 0.5;
+        if (!this.lancerPas(b, T, jour, carte)) b.ordre = T;
+      }
+    }
+    // C483 (Thomas, 2026-12-21 18 h 32 : « un combat devrait toujours réveiller les tuiles avoisinantes ») : les bandes des
+    // cases voisines d'un combat se réveillent et le soutiennent ; si l'une sort de la brume, c'est une attaque surprise
+    for (const c of this.combats) {
+      const autour = new Set(carte.voisins(c.tuile));
+      for (const b of this.bandes) {
+        if (!autour.has(b.tuile) || b.pv <= 0 || b.vers !== undefined) continue;
+        const dormait = !!b.dort;
+        if (dormait) { b.dort = false; b.eveilA = jour; }
+        b.eveilJusqu = Math.max(b.eveilJusqu ?? 0, jour + EVEIL_JOURS);
+        if (dormait && carte.cachee?.(b.tuile) && !this.surprises.includes(c.tuile)) this.surprises.push(c.tuile);
       }
     }
     for (const b of this.bandes) {
@@ -291,6 +321,21 @@ export class Bataille {
           this.choisir(b, jour, rng);
         }
         continue;
+      }
+      // C504 : un ordre reçu en marche (provocation) s'applique à l'arrivée, un pas à la fois, avec son annonce
+      if (b.ordre !== undefined) {
+        const o = b.ordre;
+        if (b.tuile === o || (b.corrompt && (this.corruption[b.tuile] ?? 0) < 100)) b.ordre = undefined;
+        else {
+          const pas = this.versCible(b.tuile, carte, (x) => x === o);
+          if (pas === null || carte.distance(b.tuile, o) > 2) b.ordre = undefined;
+          else if (!occupee(pas, b)) {
+            b.corrompt = false;
+            this.lancerPas(b, pas, jour, carte);
+            if (pas === o) b.ordre = undefined;
+            continue;
+          }
+        }
       }
       // C329 (Thomas, 2026-12-19 21 h 40) : une bande qui tombe sur une case du joueur s'arrête et l'attaque tout de suite ;
       // elle y reste tant que la case n'est pas perdue (les bandes à but fixe du scénario suivent leur but)
@@ -328,11 +373,7 @@ export class Bataille {
         }
         b.corrompt = false;
         b.repos = jour + 8 + rng.next() * 9;
-        if (pas !== null) {
-          b.vers = pas;
-          b.depart = jour + ANNONCE_DEPART;
-          b.arrivee = b.depart + STATS_FAMILLE[b.famille].marche;
-        }
+        if (pas !== null) this.lancerPas(b, pas, jour, carte);
         continue;
       }
       let pas: number | null = null;
@@ -367,9 +408,7 @@ export class Bataille {
       if (pas !== null) {
         // C445 : une bande qui repart n'annexe plus rien
         b.corrompt = false;
-        b.vers = pas;
-        b.depart = jour + ANNONCE_DEPART;
-        b.arrivee = b.depart + STATS_FAMILLE[b.famille].marche;
+        this.lancerPas(b, pas, jour, carte);
       }
     }
     // corruption : monte sous une bande qui corrompt (hors combat), redescend seule sur une case du joueur
@@ -426,8 +465,10 @@ export class Bataille {
         const meme = e.tuile === b.tuile && (e.vers !== undefined || b.vers !== undefined);
         const croise = e.vers !== undefined && b.vers !== undefined && e.vers === b.tuile && b.vers === e.tuile;
         if (!meme && !croise) continue;
-        if (croise) e.tuile = b.tuile;
-        b.vers = b.depart = b.arrivee = undefined;
+        // C504 (Thomas : « ils pop ailleurs ») : plus aucun saut. Croisement : la bande s'arrête sur sa case et
+        // l'escouade finit sa marche jusqu'à elle ; le combat s'ouvre là où se tient la bande
+        b.vers = b.depart = b.arrivee = b.ordre = undefined;
+        if (croise) continue;
         const m = e as { vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number };
         m.vers = m.depart = m.arrivee = m.ox = m.oy = undefined;
       }
@@ -468,13 +509,13 @@ export class Bataille {
         this.soutiens.push({ combat: c.tuile, de: e.tuile, camp: "allie" }); nA++;
       }
       for (const b of this.bandes) {
-        if (nE >= SOUTIEN.max) break;
+        if (nE >= SOUTIEN_ENNEMI.max) break;
         if (b.vers !== undefined || b.dort || b.pv <= 0 || !autour.includes(b.tuile) || this.combatSur(b.tuile)) continue;
         if (this.soutiens.some((x) => x.camp === "ennemi" && x.de === b.tuile && x.combat === c.tuile)) continue;
         this.soutiens.push({ combat: c.tuile, de: b.tuile, camp: "ennemi" }); nE++;
       }
     }
-    const bonus = (t: number, camp: "allie" | "ennemi") => 1 + SOUTIEN.bonus * this.soutiens.filter((x) => x.combat === t && x.camp === camp).length;
+    const bonus = (t: number, camp: "allie" | "ennemi") => 1 + (camp === "allie" ? SOUTIEN.bonus : SOUTIEN_ENNEMI.bonus) * this.soutiens.filter((x) => x.combat === t && x.camp === camp).length;
     for (const c of this.combats) {
       const A = allies.filter((e) => e.tuile === c.tuile && e.vers === undefined && (e.pv ?? 0) > 0);
       const E = this.bandes.filter((b) => b.tuile === c.tuile && b.vers === undefined && b.pv > 0);
@@ -528,7 +569,7 @@ export class Bataille {
           e.xp = (e.xp ?? 0) + xp;
           if (gradeDe(e.xp) > g0) monte = gradeDe(e.xp);
         }
-        this.fins.push({ tuile: c.tuile, vainqueur: "allie", jour, grade: monte, famille: fam, rang });
+        this.fins.push({ tuile: c.tuile, vainqueur: "allie", jour, grade: monte, famille: fam, rang, cranes });
       } else {
         this.fins.push({ tuile: c.tuile, vainqueur: "ennemi", jour, famille: fam, rang });
       }
@@ -542,8 +583,11 @@ export class Bataille {
     // soins hors combat
     for (const e of allies) {
       if (this.combatSur(e.tuile) || e.pv === undefined || e.pvMax === undefined || e.pv <= 0) continue;
-      const k = carte.possede(e.tuile) ? 0.1 : 0.05;
-      e.pv = Math.min(e.pvMax, e.pv + e.pvMax * k * this.pasJours);
+      // C477 (Thomas, 2026-12-21 18 h 22) : une escouade ne se soigne que dans nos frontières
+      if (!carte.possede(e.tuile)) continue;
+      // C491 : ni sur une case isolée de la citadelle
+      if (carte.isolee?.(e.tuile)) continue;
+      e.pv = Math.min(e.pvMax, e.pv + e.pvMax * 0.1 * this.pasJours);
     }
     if (this.coups.length > 200) this.coups.splice(0, this.coups.length - 200);
     if (this.fins.length > 20) this.fins.splice(0, this.fins.length - 20);
@@ -565,6 +609,17 @@ export class Bataille {
   }
 
   /** Prochaine case vers le territoire (parcours en largeur sur les cases reliées). */
+  /**
+   * C504 : seul point d'entrée d'une marche de bande : une case VOISINE, après une annonce (flèche) de ANNONCE_DEPART
+   * jours. Refuse (false) toute destination non voisine : jamais de saut.
+   */
+  private lancerPas(b: Bande, pas: number, jour: number, carte: { voisins(id: number): number[] }): boolean {
+    if (b.vers !== undefined || pas === b.tuile || !carte.voisins(b.tuile).includes(pas)) return false;
+    b.vers = pas;
+    b.depart = jour + ANNONCE_DEPART;
+    b.arrivee = b.depart + STATS_FAMILLE[b.famille].marche;
+    return true;
+  }
   private versCible(depart: number, carte: { voisins(id: number): number[] }, cible: (id: number) => boolean): number | null {
     const prec = new Map<number, number>([[depart, -1]]);
     const file = [depart];

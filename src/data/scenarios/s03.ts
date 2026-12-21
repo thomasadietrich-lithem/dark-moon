@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 32,
+ "revision": 34,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -305,6 +305,145 @@ export const S03: Scenario = {
    ],
    "gravure": "registre",
    "note": "Audit 2026-12-20, feu vert de Thomas 22 h 40. Rappelle le fil d'Aymeric pendant l'attente, et que les braseros protègent."
+  },
+  {
+   "id": "brebis",
+   "t": "Les brebis égarées",
+   "th": "peu",
+   "ty": "F",
+   "an": [
+    3,
+    3
+   ],
+   "tx": "Un troupeau s'est égaré au bord de la lande. Les bergers n'osent pas aller le chercher seuls.",
+   "o": [
+    [
+     "Envoyer deux soldats avec eux",
+     {
+      "nou": 4
+     },
+     {
+      "m": 1
+     },
+     {
+      "gain": {
+       "nourriture": 6
+      }
+     }
+    ],
+    [
+     "Payer un berger plus hardi",
+     {
+      "or": 5
+     },
+     {},
+     {
+      "gain": {
+       "nourriture": 4
+      }
+     }
+    ],
+    [
+     "Laisser les brebis à la lande",
+     {},
+     {
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "peu_berger"
+  },
+  {
+   "id": "pierre_levee",
+   "t": "La pierre levée",
+   "th": "rel",
+   "ty": "F",
+   "an": [
+    3,
+    3
+   ],
+   "tx": "Des enfants ont gravé leurs noms sur une pierre levée au bord de la lande. Le prêtre Odon veut la faire nettoyer avant la nuit.",
+   "o": [
+    [
+     "Faire nettoyer la pierre",
+     {
+      "or": 3
+     },
+     {
+      "c": 1
+     }
+    ],
+    [
+     "Laisser les noms, c'est un jeu d'enfants",
+     {},
+     {}
+    ],
+    [
+     "Faire abattre la pierre",
+     {
+      "bois": 3
+     },
+     {
+      "c": -1,
+      "m": 1
+     }
+    ]
+   ],
+   "gravure": "rel_moine"
+  },
+  {
+   "id": "puits",
+   "t": "Le puits trouble",
+   "th": "eco",
+   "ty": "F",
+   "an": [
+    3,
+    3
+   ],
+   "tx": "L'eau du puits est trouble depuis deux jours. Les femmes vont puiser au ruisseau, plus près de la lande.",
+   "o": [
+    [
+     "Faire curer le puits",
+     {
+      "bois": 4,
+      "or": 3
+     },
+     {}
+    ],
+    [
+     "Faire bouillir l'eau",
+     {
+      "bois": 2
+     },
+     {}
+    ],
+    [
+     "Laisser faire",
+     {},
+     {},
+     {
+      "mystere": {
+       "issues": [
+        {
+         "effets": {},
+         "texte": "L'eau du puits s'est éclaircie d'elle-même."
+        },
+        {
+         "effets": {
+          "p": 1
+         },
+         "perte_pct": {
+          "nourriture": 10
+         },
+         "texte": "L'eau trouble a rendu des familles malades."
+        }
+       ],
+       "note": "Thomas, 2026-12-21 18 h 45 : « on avait prévu de mettre quelques ? en impact ». Option à effet caché : la fenêtre montre « ? » à la place des effets ; au choix, le jeu tire l'une des issues (chance égale), puis une notification dit ce qui s'est passé."
+      }
+     }
+    ]
+   ],
+   "gravure": "eco_grain"
   }
  ],
  "attaques": [
@@ -699,6 +838,19 @@ export const S03: Scenario = {
   "continuer": true,
   "ecart_min_mois": 2,
   "note": "Thomas, 2026-12-21 15 h 05 : « Année 4, j'ai plus du tout de lune de sang. » Les lunes écrites ici s'AJOUTENT à celles du calendrier : elles ne les remplacent plus. Les lunes du calendrier continuent (SANG_PAR_AN), sauf à moins de 2 mois d'une lune écrite."
+ },
+ "evenements_fond": {
+  "ids": [
+   "brebis",
+   "pierre_levee",
+   "puits"
+  ],
+  "si_aucune_fenetre_depuis_jours": 60,
+  "une_fois_chacun": true,
+  "pas_pendant": [
+   "lune_de_sang"
+  ],
+  "note": "Thomas, 2026-12-21 18 h 32 : « OUI » aux événements de fond en missions 3 et 4 (même règle qu'en M5 : 3 événements, tirés après 60 jours sans fenêtre)."
  },
  "carte_variation": "avalune_3"
 } as unknown as Scenario;
