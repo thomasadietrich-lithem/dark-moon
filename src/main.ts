@@ -896,8 +896,9 @@ function choixRecherche(ligne: string | undefined, n: number, quoi: string): Cho
   return {
     picto: t.picto, style: "couleur", recherche: true,
     nom: quoi,
-    detail: prevue ? tr("Déjà lancée.") : file ? tr("Passe en file d'attente.") : "",
-    duree: dureeRecherche(t), prix: file ? {} : t.prix,
+    detail: prevue ? tr("Déjà lancée.") : file ? tr("Passe en file d'attente, payée à son démarrage.") : "",
+    // C486 : en file, on montre quand même son prix (payé au démarrage), jamais « Gratuit »
+    duree: dureeRecherche(t), prix: t.prix, prixPlusTard: file,
     bloque: prevue ? tr("Déjà lancée.") : undefined,
     action: file ? tr("Mettre en file") : tr("Rechercher"),
     valider: () => { if (file) arbre!.mettreEnFile(t); else arbre!.lancer(t); },
@@ -2770,6 +2771,12 @@ function appliquerOption(e: Evenement, i: number): void {
     // mission 1 (fil événements, 2026-12-18) : l'option payante rapporte quelque chose
     // s05 rév. 44 : « perte » = un gain négatif (le poisson perdu faute de sel)
     const pertes = Object.fromEntries(Object.entries((suite as { perte?: Record<string, number> } | undefined)?.perte ?? {}).map(([k, v]) => [k, -Math.abs(v)]));
+    // C485 : perte_pct = un pourcentage du stock au moment du choix, arrondi au supérieur
+    for (const [k, v] of Object.entries((suite as { perte_pct?: Record<string, number> } | undefined)?.perte_pct ?? {})) {
+      const st = STOCK[k] ?? (k as Stock);
+      const n = Math.ceil(((jeu.stocks[st] ?? 0) * Math.abs(v)) / 100);
+      if (n > 0) pertes[k] = (pertes[k] ?? 0) - n;
+    }
     for (const [g, v] of Object.entries({ ...(suite?.gain ?? {}), ...pertes })) {
       // gain « explore » = numéro de région (s01 rév. 34, le gué) : on la découvre ; si elle l'est déjà, une voisine
       // encore cachée, jamais la case de la tour (Thomas : le passeur ne doit pas montrer la tour)

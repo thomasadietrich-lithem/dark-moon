@@ -57,7 +57,7 @@ function placerAngles(choix: Choix[], sx: number, sy: number, R: number, rx: num
   return out;
 }
 
-export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Cadenas avec ce texte (ex. « Mission 3 ») : règle grisée par la prise en main. */ verrou?: string; /** Mot du bouton du ruban (« Construire » par défaut, « Lancer », « Envoyer »…). */ action?: string; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string; /** Ce qu'apporte (flèche verte ↗) ou coûte chaque mois (flèche rouge ↘) le bâtiment (Thomas, 2026-12-19 10 h 17). */ fleches?: { picto: string; haut: boolean }[]; /** Cases revendiquées demandées et possédées (passage d'âge, C245). */ cases?: { n: number; a: number }; /** Prix majoré (case perdue à reprendre, C346) : affiché en orange. */ prixOrange?: boolean; /** C359 : pas encore débloqué par sa recherche : pastille en gris transparent. */ gris?: boolean; /** C379 : segment « Rechercher » (bordure bleue et marque du Domaine), placé avant « Construire ». */ recherche?: boolean; /** C441 : avancement (0 à 1) d'une recherche lancée, en anneau autour de la pastille ; null = pas lancée. */ progres?: () => number | null }
+export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Cadenas avec ce texte (ex. « Mission 3 ») : règle grisée par la prise en main. */ verrou?: string; /** Mot du bouton du ruban (« Construire » par défaut, « Lancer », « Envoyer »…). */ action?: string; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string; /** Ce qu'apporte (flèche verte ↗) ou coûte chaque mois (flèche rouge ↘) le bâtiment (Thomas, 2026-12-19 10 h 17). */ fleches?: { picto: string; haut: boolean }[]; /** Cases revendiquées demandées et possédées (passage d'âge, C245). */ cases?: { n: number; a: number }; /** Prix majoré (case perdue à reprendre, C346) : affiché en orange. */ prixOrange?: boolean; /** C359 : pas encore débloqué par sa recherche : pastille en gris transparent. */ gris?: boolean; /** C379 : segment « Rechercher » (bordure bleue et marque du Domaine), placé avant « Construire ». */ recherche?: boolean; /** C441 : avancement (0 à 1) d'une recherche lancée, en anneau autour de la pastille ; null = pas lancée. */ progres?: () => number | null; /** C486 (Thomas, 2026-12-21 18 h 37 : « il me dit Gratuit ») : recherche mise en file, payée à son démarrage. */ prixPlusTard?: boolean }
 
 function dessin(p: string, d: number, alpha = 1, style?: string): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -473,7 +473,8 @@ export class MenuCirculaire {
       if (!v) continue;
       const s = document.createElement("span");
       const assez = st[k] >= v;
-      ok &&= assez;
+      // C486 : prix payé plus tard (recherche en file) : affiché, sans bloquer
+      if (!c.prixPlusTard) ok &&= assez;
       // prix en pictos colorés, sans nom (Thomas, 2026-12-16) ; gris quand la ressource manque, sans barre
       s.className = (assez ? "pp" : "pp non") + (c.prixOrange ? " cher" : "");
       marquerPrix(s, k, v);

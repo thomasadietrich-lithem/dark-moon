@@ -267,6 +267,22 @@ export class FenetreEvenement {
         sp.append(icone(stock), v > 0 ? `+${v}` : `−${-v}`);
         gn.appendChild(sp);
       }
+      // C485 (Thomas, 2026-12-21 18 h 37 : « raisonner en % de dégât ») : perte_pct, en rouge « −50 % »
+      const ppct = ((o as unknown[])[3] as { perte_pct?: Record<string, number>; perte?: Record<string, number> } | undefined);
+      for (const [k, v] of Object.entries(ppct?.perte_pct ?? {})) {
+        if (!v) continue;
+        const sp = document.createElement("span");
+        sp.className = "cc perte";
+        sp.append(icone(STOCK_DE[k] ?? k), `−${Math.abs(v)} %`);
+        gn.appendChild(sp);
+      }
+      for (const [k, v] of Object.entries(ppct?.perte ?? {})) {
+        if (!v) continue;
+        const sp = document.createElement("span");
+        sp.className = "cc perte";
+        sp.append(icone(STOCK_DE[k] ?? k), `−${Math.abs(v)}`);
+        gn.appendChild(sp);
+      }
       if (!gn.childElementCount) gn.innerHTML = `<span class="fr">—</span>`;
       if (reac) {
         b.classList.add("reac");

@@ -1458,4 +1458,5 @@ export const EN: Record<string, string> = {
   "Lui donner du bois": "Give him wood",
   "Lui faire attendre l'hiver": "Make him wait for winter",
   "L'envoyer à la carrière": "Send him to the quarry",
+  "Passe en file d'attente, payée à son démarrage.": "Queued, paid when it starts.",
 };

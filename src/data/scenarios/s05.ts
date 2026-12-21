@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 45,
+ "revision": 46,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -667,13 +667,14 @@ export const S05: Scenario = {
       "p": 1
      },
      {
-      "perte": {
-       "nourriture": 5
+      "perte_pct": {
+       "nourriture": 25
       }
      }
     ]
    ],
-   "gravure": "eco_grain"
+   "gravure": "eco_grain",
+   "note_perte": "Thomas, 2026-12-21 18 h 37 : « Pour les événements de dégradation de ressources, vaudrait mieux raisonner en % de dégât (50 % du stock). » Ici 25 % : seul le poisson se perd."
   },
   {
    "id": "chiens",

@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.328
+
+- C485 : les événements qui abîment les réserves retirent un pourcentage du stock (« −50 % » en rouge) ; mission 2 rév. 62, mission 5 rév. 46.
+- C486 : une recherche mise en file d'attente affiche son vrai prix (payée à son démarrage) au lieu de « Gratuit ».
+
 ## 0.0.327 — 2026-12-21
 
 - Tour de guet : 15 or + 2 pierres (C481).
