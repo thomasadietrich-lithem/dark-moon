@@ -50,13 +50,15 @@ export function normaliserGraine(g: number): number {
   return n || 1;
 }
 
-/** Nombre de cases à traverser depuis la citadelle, comme le jeu (map.anneau) ; -1 si on ne peut pas y aller. */
+/** Nombre de cases à traverser à pied depuis la citadelle, comme le jeu (map.anneau) ; -1 si on ne peut pas y aller. */
 export function anneauxDepuis(t: Terrain, depart: number): number[] {
   const d = t.cases.map(() => -1);
   d[depart] = 0;
   const file = [depart];
   while (file.length) {
     const a = file.shift()!;
+    // C471 : plus de barques ; un lac se pêche depuis sa rive mais ne relie jamais les rives (on ne repart pas d'un lac)
+    if (a !== depart && t.cases[a].b === "lac") continue;
     for (const b of t.voisins[a] ?? []) if (d[b] < 0) { d[b] = d[a] + 1; file.push(b); }
   }
   return d;
@@ -188,6 +190,28 @@ export function genererPartie(graineBrute: number, terrains: Terrain[] = TERRAIN
     objectif_final_mesure: loin ? ({ type: "possede", region: loin.i } as Scenario["objectif_final_mesure"]) : ({ type: "lune", rang: 1 } as Scenario["objectif_final_mesure"]),
   };
   return { graine, terrain: t.cle, citadelle, age, niveau: niveauDe(graine), anneaux: an, cases, recherches, controle: controler(t, citadelle, age), scenario };
+}
+
+/**
+ * Une partie tirée est-elle faisable à pied (C471 : terre et ponts, plus de barques) ? Rend la liste des problèmes
+ * (vide = faisable) : terre lointaine, cases de départ, ressources des objectifs et nombre de cases à atteindre.
+ */
+export function problemes(p: PartieGeneree, terrains: Terrain[] = TERRAINS): string[] {
+  const t = terrains.find((x) => x.cle === p.terrain);
+  if (!t) return [`carte ${p.terrain} absente`];
+  const an = anneauxDepuis(t, p.citadelle);
+  const ok = (i: number) => an[i] >= 0;
+  const out: string[] = controler(t, p.citadelle, p.age).filter((c) => !c.ok).map((c) => `règle ${c.regle} ${c.ressources.join("/")}`);
+  for (const c of p.cases) if (!ok(c.region)) out.push(`case de départ ${c.region} hors d'atteinte`);
+  const m = p.scenario.objectif_final_mesure as { type?: string; region?: number } | undefined;
+  if (m?.type === "possede" && m.region !== undefined && !ok(m.region)) out.push(`terre lointaine ${m.region} hors d'atteinte`);
+  const terres = t.cases.filter((c, i) => ok(i) && c.b !== "lac").length;
+  for (const o of p.scenario.objectifs) {
+    const mes = o.mesure as { type?: string; ressource?: string } | undefined;
+    if (mes?.type === "explore_ressource" && !t.cases.some((c, i) => ok(i) && c.r === mes.ressource)) out.push(`aucune case de ${mes.ressource} à atteindre`);
+    if ((o.id === "reg8" && terres < 8) || (o.id === "reg6" && terres < 6)) out.push(`${o.id} : ${terres} cases à atteindre`);
+  }
+  return out;
 }
 
 /** Niveau d'une graine : 1 douce, 2 normale, 3 rude (src/data/generation.ts, NIVEAUX). */

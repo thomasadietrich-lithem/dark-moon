@@ -8,7 +8,7 @@ import TERRAINS_JSON from "./terrains.json";
 
 /** Une case d'une carte peinte : biome, ressource, centre (carte 1280 × 720). */
 export interface CaseTerrain { b: string; r: string | null; x: number; y: number }
-/** Une carte peinte (carte de base ou variation) et les voisines de chaque case (terre, fleuve ou pont). */
+/** Une carte peinte (carte de base ou variation) et les voisines de chaque case : par la terre ou un pont, et la rive d'un lac (C471, plus de barques). */
 export interface Terrain { cle: string; cases: CaseTerrain[]; voisins: number[][] }
 
 /** Cartes peintes où l'on peut tirer une partie (scripts/terrains.py). */

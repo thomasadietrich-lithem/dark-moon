@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.349
+
+- Mode libre, génération à pied (audit du 21 décembre) : src/data/terrains.json comptait encore les frontières à travers un fleuve ou entre deux lacs, et il lui manquait Avalune V. scripts/terrains.py calcule maintenant les voisines comme le jeu depuis C471 : frontière hors de l'eau ou pont, plus la rive d'un lac, sans relier deux rives. Vérifié identique au jeu (darkmoon.voisinsJoueur()) sur 4 cartes. Le moteur ne traverse plus un lac. 17 des 122 parties du jour des 40 prochains jours promettaient une ressource plus près qu'elle ne l'était à pied ; aucune n'était hors d'atteinte. Nouveaux tests : parties faisables à pied et règle des anneaux respectée, terrains refaits après tout changement de carte, d'eau ou de pont (empreinte).
+
 ## 0.0.348 — 2026-12-21
 
 - Audit 0.0.345 (régressions des foyers, C540) :

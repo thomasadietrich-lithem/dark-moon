@@ -45,3 +45,45 @@ test("niveau d'une partie : venu de la graine, il change les stocks de départ",
   assert.equal(resteTexte(7 * H + 40 * 60_000, 0), "7 h 40");
   assert.equal(resteTexte(5 * 60_000, 0), "5 min");
 });
+
+test("terrains : chaque carte peinte a son terrain, et les voisines ne traversent ni fleuve ni lac (C471, plus de barques)", async () => {
+  const fs = await import("node:fs");
+  const { TERRAINS } = await import("../src/data/generation");
+  const cartes = ["avalune_0", ...fs.readdirSync("art/export/cartes").filter((d) => fs.existsSync(`art/export/cartes/${d}/regions.json`))];
+  assert.deepEqual(TERRAINS.map((t) => t.cle).sort(), cartes.sort(), "relancer python3 scripts/terrains.py");
+  for (const t of TERRAINS) {
+    t.voisins.forEach((l, i) => l.forEach((j) => {
+      assert.ok(t.voisins[j].includes(i), `${t.cle} : ${i}-${j} à sens unique`);
+      assert.ok(!(t.cases[i].b === "lac" && t.cases[j].b === "lac"), `${t.cle} : deux lacs reliés ${i}-${j}`);
+    }));
+  }
+});
+
+test("parties du jour : chaque partie des 40 prochains jours est faisable à pied et respecte la règle des anneaux", async () => {
+  const { problemes } = await import("../src/world/generation");
+  const t0 = Date.UTC(2026, 11, 21, 22, 0);
+  const vues = new Set<number>(), mauvaises: string[] = [];
+  for (let h = 0; h < 40 * 24; h += 2) {
+    for (const p of partiesDuJour(t0 + h * H)) {
+      if (vues.has(p.graine)) continue;
+      vues.add(p.graine);
+      const pb = problemes(genererPartie(p.graine));
+      if (pb.length) mauvaises.push(`${p.graine} : ${pb.join(", ")}`);
+    }
+  }
+  assert.ok(vues.size >= 110, `${vues.size} parties vues`);
+  assert.deepEqual(mauvaises, []);
+});
+
+test("terrains : src/data/terrains.json a été refait après le dernier changement de carte, d'eau ou de pont", async () => {
+  const fs = await import("node:fs");
+  const { createHash } = await import("node:crypto");
+  const { TERRAINS } = await import("../src/data/generation");
+  for (const t of TERRAINS as (typeof TERRAINS[number] & { empreinte?: string })[]) {
+    const d = t.cle === "avalune_0" ? "art/export" : `art/export/cartes/${t.cle}`;
+    const ou = (f: string) => (fs.existsSync(`${d}/${f}`) ? `${d}/${f}` : `art/export/${f}`);
+    const h = createHash("sha1");
+    for (const f of ["art/export/regions.png", `${d}/regions.json`, ou("ponts.json"), ou("carte_eau.png")]) h.update(fs.readFileSync(f));
+    assert.equal(t.empreinte, h.digest("hex").slice(0, 16), `${t.cle} : relancer python3 scripts/terrains.py`);
+  }
+});

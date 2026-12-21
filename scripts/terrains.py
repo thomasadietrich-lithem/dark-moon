@@ -1,10 +1,12 @@
 """
 Terrains de la génération des parties libres (fil MODE LIBRE, Thomas 2026-12-20) : pour chaque carte peinte
 (carte de base « avalune_0 » et variations art/export/cartes/avalune_N), les cases (biome, ressource, centre) et
-leurs voisines, calculées comme dans le jeu (src/render/carte.ts : frontière d'au moins 14 points, ou pont).
+leurs voisines, calculées comme dans le jeu (src/render/carte.ts) : depuis C471 (plus de barques, Thomas 2026-12-21),
+on passe d'une case de terre à l'autre par une frontière d'au moins 14 points HORS DE L'EAU, ou par un pont ; un lac
+touche les cases de sa rive (pêche), sans relier les rives entre elles (le moteur ne traverse jamais un lac).
 Écrit src/data/terrains.json. À relancer quand une carte ou une variation change :  python3 scripts/terrains.py
 """
-import json, os
+import hashlib, json, os
 from collections import Counter
 import numpy as np
 from PIL import Image
@@ -14,17 +16,31 @@ EXPORT = os.path.join(RACINE, "art", "export")
 ids = np.array(Image.open(os.path.join(EXPORT, "regions.png"))).astype(int)
 H, W = ids.shape
 
-bord = Counter()
+# frontières entre cases : toutes (voisinage, rive d'un lac) et par paires de points
+paires = []
 for a, c in [(ids[:, :-1], ids[:, 1:]), (ids[:-1, :], ids[1:, :])]:
-    m = (a > 0) & (c > 0) & (a != c)
-    for x, y in zip(a[m], c[m]):
-        bord[(int(min(x, y)) - 1, int(max(x, y)) - 1)] += 1
+    paires.append((a, c))
 
 
-def voisines(n, ponts):
+def voisines(n, ponts, eau, lacs):
+    bord, terre = Counter(), Counter()
+    for k, (a, c) in enumerate(paires):
+        m = (a > 0) & (c > 0) & (a != c)
+        sec = (eau[:, :-1] < 76) & (eau[:, 1:] < 76) if k == 0 else (eau[:-1, :] < 76) & (eau[1:, :] < 76)
+        for x, y, s in zip(a[m], c[m], sec[m]):
+            cle = (int(min(x, y)) - 1, int(max(x, y)) - 1)
+            bord[cle] += 1
+            if s:
+                terre[cle] += 1
     v = [set() for _ in range(n)]
+    voisin = [set() for _ in range(n)]
     for (x, y), k in bord.items():
-        if k >= 14:
+        voisin[x].add(y); voisin[y].add(x)
+        # rive d'un lac : la case de terre touche le lac (jamais lac contre lac)
+        if k >= 14 and (x in lacs) != (y in lacs):
+            v[x].add(y); v[y].add(x)
+    for (x, y), k in terre.items():
+        if k >= 14 and x not in lacs and y not in lacs:
             v[x].add(y); v[y].add(x)
     for px, py in ponts:
         s = set()
@@ -33,8 +49,10 @@ def voisines(n, ponts):
                 X, Y = round(px + dx), round(py + dy)
                 if 0 <= X < W and 0 <= Y < H and ids[Y, X] > 0:
                     s.add(int(ids[Y, X]) - 1)
-        for i in s:
-            v[i] |= s - {i}
+        for a in s:
+            for b in s:
+                if a < b and b in voisin[a] and a not in lacs and b not in lacs:
+                    v[a].add(b); v[b].add(a)
     return [sorted(x) for x in v]
 
 
@@ -42,10 +60,18 @@ def terrain(dossier, cle):
     fiches = json.load(open(os.path.join(dossier, "regions.json")))
     p = os.path.join(dossier, "ponts.json")
     ponts = json.load(open(p if os.path.exists(p) else os.path.join(EXPORT, "ponts.json")))
+    e = os.path.join(dossier, "carte_eau.png")
+    eau = np.array(Image.open(e if os.path.exists(e) else os.path.join(EXPORT, "carte_eau.png")).convert("L")).astype(int)
+    lacs = {i for i, f in enumerate(fiches) if f["biome"] == "lac"}
+    # empreinte des fichiers lus : le test « terrains » vérifie qu'on a relancé ce script après un changement de carte
+    h = hashlib.sha1()
+    for f in (os.path.join(EXPORT, "regions.png"), os.path.join(dossier, "regions.json"), p if os.path.exists(p) else os.path.join(EXPORT, "ponts.json"), e if os.path.exists(e) else os.path.join(EXPORT, "carte_eau.png")):
+        h.update(open(f, "rb").read())
     return {
         "cle": cle,
+        "empreinte": h.hexdigest()[:16],
         "cases": [{"b": f["biome"], "r": f["ressource"], "x": round(f["x"]), "y": round(f["y"])} for f in fiches],
-        "voisins": voisines(len(fiches), ponts),
+        "voisins": voisines(len(fiches), ponts, eau, lacs),
     }
 
 
