@@ -1,9 +1,17 @@
 # Journal des versions
 
-## 0.0.349
+## 0.0.350
 
 - Mode libre, génération à pied (audit du 21 décembre) : src/data/terrains.json comptait encore les frontières à travers un fleuve ou entre deux lacs, et il lui manquait Avalune V. scripts/terrains.py calcule maintenant les voisines comme le jeu depuis C471 : frontière hors de l'eau ou pont, plus la rive d'un lac, sans relier deux rives. Vérifié identique au jeu (darkmoon.voisinsJoueur()) sur 4 cartes. Le moteur ne traverse plus un lac. 17 des 122 parties du jour des 40 prochains jours promettaient une ressource plus près qu'elle ne l'était à pied ; aucune n'était hors d'atteinte. Nouveaux tests : parties faisables à pied et règle des anneaux respectée, terrains refaits après tout changement de carte, d'eau ou de pont (empreinte).
 - Mode libre, case 27 fermée (audit du 21 décembre, vérifié en jeu sur 0.0.348) : la partie générée copiait « fermees_jusqu_a » de la mission 1 (case 27 fermée jusqu'à l'objectif « relais », absent en partie libre), si bien que la case restait fermée toute la partie. Le champ n'est plus copié. L'action attendue de l'objectif final suit la fin tirée (revendication ou combat, plus « exploration ») ; la révision de la mission 1 n'est plus copiée. Test : aucune case fermée en partie libre.
+
+## 0.0.349 — 2026-12-21
+
+- Audit 0.0.347 (bandes des foyers, C540) :
+  - au plus 8 bandes vivantes sur la carte ; au-delà, une sortie des foyers renforce la bande la plus faible (5 crânes au plus) ;
+  - une lune de sang écrite se partage exactement ses crânes entre ses groupes (M4 : 3 crânes = 2 + 1), sans bonus de force du foyer ; idem pour la lune par défaut ;
+  - une sortie du mois qui tombe une nuit de lune de sang reste une sortie ordinaire dès la mission 3 (cause des deux bandes de 4-5 crânes en M4).
+- Essai claude/outils/essai_bandes_passif.cjs sur 480 jours, joueur passif, Peur tenue à 40 : M5 8 bandes au plus (41 en 0.0.347), M4 4 au plus.
 
 ## 0.0.348 — 2026-12-21
 

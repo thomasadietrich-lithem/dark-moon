@@ -2386,6 +2386,17 @@ function landeProche(): number | null {
  * C349 (Thomas, 2026-12-20 10 h 19 : des lunes de sang « avec aucun ennemi ») : à partir de la mission 3, chaque lune de
  * sang que le scénario ne peuple pas fait sortir une bande, à 2 ou 3 cases du territoire, qui marche sur la citadelle.
  */
+/** Nombre de foyers actifs (hors cases reprises). */
+function nbFoyersActifs(): number {
+  majFoyersJeu();
+  return foyersActifs((jeu.foyers ?? []) as Foyer[], (id) => map.statuts.get(id) === "possede").length;
+}
+/** Partage `total` crânes en `k` groupes d'au moins 1 (3 en 2 = [2, 1]). */
+function partager(total: number, k: number): number[] {
+  const n = Math.max(1, Math.min(k, total));
+  return Array.from({ length: n }, (_, j) => Math.floor(total / n) + (j < total % n ? 1 : 0));
+}
+
 function banderLuneDeSang(rang: number): void {
   if (jeu.mode !== "campagne" || jeu.mission < 3 || !dev.actif("attaques")) return;
   if ((SC.attaques ?? []).some((a) => a.quand === "lune_sang" && ((a as { rang?: number }).rang ?? 1) === rang)) return;
@@ -2393,9 +2404,11 @@ function banderLuneDeSang(rang: number): void {
   // C540 : la lune de sang sort de 2 ou 3 foyers à la fois, sur des fronts différents
   // audit 0.0.345 : les 2 ou 3 groupes se partagent la force d'une lune d'avant (une bande de 2 à 4 crânes), au lieu
   // d'en valoir chacun une entière
-  const k = Math.min(3, foyersActifs((jeu.foyers ?? []) as Foyer[], (id) => map.statuts.get(id) === "possede").length) || 1;
   const total = Math.min(4, 2 + annee);
-  if (vagueFoyers("morts", () => Math.max(1, Math.ceil(total / k)), 3, true).length) {
+  const k = Math.min(3, total, nbFoyersActifs()) || 1;
+  const parts = partager(total, k);
+  let i = 0;
+  if (vagueFoyers("morts", () => parts[i++] ?? 1, parts.length, true).length) {
     jeu.attaques = (jeu.attaques ?? 0) + 1;
     jeu.premiereAttaque = true;
     return;
@@ -2419,6 +2432,8 @@ function banderLuneDeSang(rang: number): void {
 const ATTAQUES_MAX_S01 = 2;
 /** C443 : dès la mission 3 et en partie libre, au plus 2 bandes au hasard en même temps sur la carte. */
 const BANDES_HASARD_MAX = 2;
+/** Audit 0.0.347 : au plus 8 bandes vivantes sur la carte ; au-delà, les sorties des foyers renforcent les bandes là. */
+const BANDES_MAX = 8;
 /**
  * C514 : cases fermées pendant la mission (regions_fermees) et cases fermées jusqu'au début d'un objectif
  * (fermees_jusqu_a), sans jamais couper la route vers une case dont un objectif d'avant a besoin.
@@ -2517,6 +2532,17 @@ function vagueFoyers(famille: Famille, cranes: (force: number) => number, n: num
     const f = tirerFoyer(pool, B.hasard(), exclus);
     if (!f) break;
     exclus.push(f.tuile);
+    // audit 0.0.347 (41 bandes en M5 après 480 jours, joueur passif) : au-delà de BANDES_MAX bandes sur la carte, la
+    // sortie renforce la bande la plus faible au lieu d'en ajouter une
+    const vivantes = B.bandes.filter((x) => x.pv > 0);
+    if (vivantes.length >= BANDES_MAX) {
+      const faible = vivantes.filter((x) => x.cranes < 5 && !res.includes(x)).sort((x, y) => x.cranes - y.cranes)[0];
+      if (faible) {
+        B.renforcer(faible, cranes(f.force), horloge.jour);
+        res.push(faible);
+      }
+      continue;
+    }
     const occupe = B.bandes.some((b) => b.tuile === f.tuile);
     const depart = occupe ? sortiesAutour(f.tuile, 1)[0] : f.tuile;
     if (depart === undefined) continue;
@@ -2556,7 +2582,10 @@ function apparition(famille: Famille): void {
   // la première attaque de la partie est une petite bande : l'escouade de base doit la gagner (Thomas, 2026-12-17)
   const cranes = jeu.premiereAttaque ? 1 + annee + (jeu.bataille.hasard() < 0.35 ? 1 : 0) : 1;
   // C540 : depuis les foyers (2 ou 3 à la fois sous la lune de sang), chacun sur son front ; sinon comme avant
-  const vague = vagueFoyers(famille, (force) => Math.min(5, cranes + force - 1), map.sang ? 3 : 1, map.sang);
+  // audit 0.0.347 : dès la mission 3 de campagne, la lune de sang a sa propre vague ; une sortie du mois qui tombe
+  // cette nuit-là reste une sortie ordinaire (une bande, comptée dans le plafond)
+  const sangIci = map.sang && !(jeu.mode === "campagne" && (jeu.mission ?? 1) >= 3);
+  const vague = vagueFoyers(famille, (force) => Math.min(5, cranes + force - 1), sangIci ? 3 : 1, sangIci);
   if (vague.length) {
     jeu.premiereAttaque = true;
     jeu.attaques = (jeu.attaques ?? 0) + 1;
@@ -2767,9 +2796,11 @@ function combats(): void {
     // groupes sur des fronts différents (sauf si l'objectif final suit cette bande-là)
     const fmA = SC.objectif_final_mesure as { type?: string } | undefined;
     if (a.quand === "lune_sang" && a.but === "citadelle" && fmA?.type !== "attaque_detruite") {
-      const k = a.cranes >= 4 ? 3 : 2;
-      const parGroupe = Math.ceil((a.cranes + k) / k);
-      const vague = vagueFoyers(a.famille as Famille, (force) => Math.min(5, parGroupe + force - 1), k, true);
+      // audit 0.0.347 : les groupes se partagent les crânes écrits (3 crânes = 2 + 1), sans bonus de force du foyer
+      const k = Math.min(a.cranes >= 4 ? 3 : 2, nbFoyersActifs()) || 1;
+      const parts = partager(a.cranes, k);
+      let i = 0;
+      const vague = vagueFoyers(a.famille as Famille, () => parts[i++] ?? 1, parts.length, true);
       if (vague.length) {
         (jeu.bandesEcrites ??= {})[a.id] = vague[0].id;
         continue;
