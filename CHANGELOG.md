@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.323 — 2026-12-21
+
+- Mission 5, rév. 41 (Thomas 17 h 09) : Troupes II passe avant l'incendie. Ordre : Peur, pierre, Âge IV, mine de fer, Mine, Soldats, reprendre, horde. La Lune Noire tombe 5 mois après le début de « reprendre ».
+
 ## 0.0.322 — 2026-12-21
 
 - Cartes : des sapins dans les forêts d'Avalune (base et 5 variations, 4 saisons), mêlés aux feuillus par zones ; neige sur les sapins en hiver (demande de Thomas, d'après la carte du jour). Les 4 ponts sont au milieu de la frontière entre leurs deux cases : les routes ne passent les rivières qu'à ces passages. Les 4 ponts sont au milieu de la frontière entre leurs deux cases : les routes ne passent les rivières qu'à ces passages.

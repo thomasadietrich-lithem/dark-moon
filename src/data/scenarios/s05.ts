@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 40,
+ "revision": 41,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -158,6 +158,19 @@ export const S05: Scenario = {
    "action_attendue": "construction"
   },
   {
+   "id": "soldats2",
+   "texte": "Former des Soldats : recherche Troupes II",
+   "categorie": "mil",
+   "difficulte": 2,
+   "mesure": {
+    "type": "recherche",
+    "id": "troupes2"
+   },
+   "action_attendue": "recherche",
+   "note": "Thomas, 2026-12-21 15 h 10 : « rajoute un objectif avant la fin d'augmenter le niveau des soldats, au moins au niveau 2. Plutôt que de repousser la horde, on va favoriser les objectifs où on va éliminer X nombre d'ennemis. »",
+   "note_ordre": "Thomas, 2026-12-21 17 h 09 : « le mettre carrément avant qu'il y ait tout qui brûle ». Troupes II avant l'incendie."
+  },
+  {
    "id": "reprendre",
    "texte": "Défendez la côte, puis reprenez la case incendiée",
    "categorie": "mil",
@@ -169,18 +182,6 @@ export const S05: Scenario = {
    "note": "Notion : case attaquée, incendie, reprise (jamais apprise avant). L'attaque feu_cote met le feu à une case au début de l'objectif.",
    "action_attendue": "combat",
    "note_ordre": "Thomas, 2026-12-21 17 h 01 : « La case incendiée apparaît avant l'objectif. » L'objectif s'ouvre D'ABORD, puis l'attaque feu_cote démarre (annonce, convergence, feu). Plus de champ attend."
-  },
-  {
-   "id": "soldats2",
-   "texte": "Former des Soldats : recherche Troupes II",
-   "categorie": "mil",
-   "difficulte": 2,
-   "mesure": {
-    "type": "recherche",
-    "id": "troupes2"
-   },
-   "action_attendue": "recherche",
-   "note": "Thomas, 2026-12-21 15 h 10 : « rajoute un objectif avant la fin d'augmenter le niveau des soldats, au moins au niveau 2. Plutôt que de repousser la horde, on va favoriser les objectifs où on va éliminer X nombre d'ennemis. »"
   }
  ],
  "objectif_final": "Abattre 5 bandes de squelettes",
@@ -1076,7 +1077,7 @@ export const S05: Scenario = {
   },
   {
    "rang": 3,
-   "objectif": "soldats2",
+   "objectif": "reprendre",
    "moment": "debut",
    "delai_mois": 5,
    "note": "La Lune Noire. Date connue 5 mois avant pour la frise qui noircit (Thomas, 2026-12-21 15 h 14). La fin compte les bandes depuis le début de la mission : peu importe qu'elle tombe avant ou après la fin de soldats2."
