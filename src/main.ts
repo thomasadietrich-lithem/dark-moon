@@ -56,7 +56,7 @@ import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { centrerGroupe, peintureCase, peintureCitadelle } from "./render/batiments";
 import type { Chantier, Escouade } from "./core/jeu";
 import { ACQUIS_DEPART, LIGNE_BATIMENT, TECHNOS, niveauLigne } from "./data/technologies";
-import { IMPOT_EXCEPTIONNEL, FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, COEF_PRISE_FRICHE, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, gainExpedition, gainExpeditionMin, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
+import { IMPOT_EXCEPTIONNEL, FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, COEF_PRISE_FRICHE, CENDRES_JOURS, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, gainExpedition, gainExpeditionMin, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr, getLang } from "./i18n/i18n";
 import { TELEMETRY } from "./data/telemetry";
 import { detectPlatform, Telemetry } from "./telemetry/telemetry";
@@ -1145,6 +1145,13 @@ function jeuTap(mx: number, my: number): void {
   const f = map.fiches[id];
   if (map.hidden.has(id)) return radial.proposer(sx, sy, fin(choixExplorer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
   if (!map.statuts.get(id) && f.biome !== "landes" && map.toucheTerritoire(id)) return radial.proposer(sx, sy, fin(choixRevendiquer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
+  // C475 : une case en cendres ne se construit pas tant qu'elle n'a pas repoussé
+  const cd = jeu.cendres?.[id];
+  if (cd !== undefined && horloge.jour < cd + CENDRES_JOURS && map.statuts.get(id) === "possede") {
+    toast(tr("Cette case est en cendres : on pourra y reconstruire dans {n} jours.").replace("{n}", String(Math.ceil(cd + CENDRES_JOURS - horloge.jour))));
+    son.jouer("action_impossible");
+    return map.select(null);
+  }
   const ch = choixPour(id).map(fin);
   if (!ch.length) return;
   // téléphone (Thomas, 2026-12-17 22 h 12 : la même intelligence que sur tablette) : la case glisse vers le centre de
@@ -1423,6 +1430,13 @@ function draw(): void {
       centrer();
     }
     // C198 (Thomas, 2026-12-19 10 h 19) : mission sans saisons (dévoilement « saisons » caché) = été figé, ni neige ni feuilles mortes
+    // C475 : cases en cendres, avec leur repousse (0 à 1) et les jours restants
+    map.cendres.clear();
+    for (const [k, d0] of Object.entries(jeu.cendres ?? {})) {
+      const r = (horloge.jour - d0) / CENDRES_JOURS;
+      if (r >= 1) { delete jeu.cendres![Number(k)]; continue; }
+      map.cendres.set(Number(k), { k: Math.max(0, r), jours: Math.ceil(CENDRES_JOURS - (horloge.jour - d0)) });
+    }
     // C471 : la barque revient avec la recherche « Barques » (âge V)
     map.barques = jeu.infini || (!!arbre && niveauLigne(arbre.acquis, "barques") >= 1);
     map.poids = dev.etat("saisons") === "cache" ? { printemps: 0, ete: 1, automne: 0, hiver: 0 } : poids(horloge.jour);
@@ -2458,9 +2472,15 @@ function combats(): void {
         caseReprise(id, tr("Incendie éteint."));
       } else if (horloge.jour >= f.debut + f.duree) {
         delete jeu.feux[id];
+        const bt = jeu.batiments.get(id);
+        const nomBt = bt ? Object.values(BATIMENT_RESSOURCE).find((x) => x.id === bt.id)?.nom ?? BATIMENTS_CITADELLE.find((x) => x.id === bt.id)?.nom : undefined;
         jeu.batiments.delete(id);
         map.batiments.delete(id);
-        toast(tr("Un bâtiment a brûlé jusqu'aux fondations."));
+        // C475 (Thomas, 2026-12-21 18 h 10) : la case reste en cendres 90 jours, puis repousse ; notification dans la cloche
+        (jeu.cendres ??= {})[id] = horloge.jour;
+        const nomCase = tr(BIOME_NOM[map.fiches[id]?.biome] ?? "Case");
+        journal.ajouter("alerte", tr("{case} en cendres").replace("{case}", nomCase),
+          (nomBt ? tr("Le feu a détruit : {bat}.").replace("{bat}", tr(nomBt)) + " " : "") + tr("La case ne produit plus rien. Elle repousse en 3 mois, puis on pourra reconstruire."));
       }
     }
     // C424 (Thomas, 2026-12-20 21 h 55 : « j'ai tué les soldats avant, l'incendie s'est terminé et j'ai pas réussi à

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.325 — 2026-12-21
+
+- Case en cendres (C475, Thomas 18 h 10, brief troupes §11) : quand le feu a tout brûlé, le bâtiment est détruit et la case reste 90 jours sans production ni construction. Un filtre gris de cendre, élargi aux arbres et bâtiments de la frontière, s'efface peu à peu : les souches noires disparaissent, des pousses vertes apparaissent. Picto « en cendres » avec un anneau vert et les jours restants. Notification dans la cloche.
+
 ## 0.0.324 — 2026-12-21
 
 - Mission 5, rév. 42 (Thomas 17 h 17) : « Ouvrir une Mine sur le gisement de fer ».

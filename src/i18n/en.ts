@@ -1388,4 +1388,8 @@ export const EN: Record<string, string> = {
   "Barques": "Boats",
   "Barques : vos escouades traversent les fleuves et les lacs, et l'on explore ou revendique de l'autre côté de l'eau.": "Boats: your squads cross rivers and lakes, and you can explore or claim land across the water.",
   "Ouvrir une Mine sur le gisement de fer": "Open a Mine on the iron deposit",
+  "{case} en cendres": "{case} in ashes",
+  "Le feu a détruit : {bat}.": "The fire destroyed: {bat}.",
+  "La case ne produit plus rien. Elle repousse en 3 mois, puis on pourra reconstruire.": "The tile produces nothing. It grows back in 3 months, then you can rebuild.",
+  "Cette case est en cendres : on pourra y reconstruire dans {n} jours.": "This tile is in ashes: you can rebuild in {n} days.",
 };

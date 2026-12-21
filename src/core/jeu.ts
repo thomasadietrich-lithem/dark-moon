@@ -703,6 +703,8 @@ export class Jeu {
   incendieVise?: number;
   /** s05 rév. 40 feu_limite : seule cette case peut prendre feu pendant l'attaque à torches. */
   feuLimite?: number;
+  /** C475 : cases en cendres, avec le jour où le feu a tout détruit. */
+  cendres?: Record<number, number>;
   /** C452 : jour de la dernière fenêtre d'événement ouverte (hors lunes de sang). */
   derniereFenetre?: number;
   /** C463 : crânes abattus au début de l'objectif en cours (mesure « ennemis_elimines »). */

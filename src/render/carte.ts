@@ -1135,6 +1135,128 @@ export class AnimatedMap {
   contestees: number[] = [];
   /** Bâtiments en feu : case → avancement de la destruction (0 à 1). */
   feux = new Map<number, number>();
+  /** C475 : cases en cendres : repousse (0 à 1) et jours restants, posées par le jeu à chaque image. */
+  cendres = new Map<number, { k: number; jours: number }>();
+  private masquesCendre = new Map<number, { x: number; y: number; gris: HTMLCanvasElement; fonce: HTMLCanvasElement; clair: HTMLCanvasElement; souches: [number, number][]; pousses: [number, number][] }>();
+
+  /**
+   * C475 : masque d'une case en cendres, élargi d'environ 12 px et adouci, pour couvrir aussi les arbres et les
+   * bâtiments qui débordent de la frontière ; trois calques pour le filtre (désaturer, assombrir, éclaircir un peu).
+   */
+  private masqueCendre(id: number) {
+    const deja = this.masquesCendre.get(id);
+    if (deja) return deja;
+    const b = this.bounds[id];
+    if (!b) return null;
+    const M = 18, x0 = Math.max(0, Math.floor(b.x0) - M), y0 = Math.max(0, Math.floor(b.y0) - M);
+    const x1 = Math.min(MW, Math.ceil(b.x1) + M), y1 = Math.min(MH, Math.ceil(b.y1) + M), w = x1 - x0, h = y1 - y0;
+    if (w <= 0 || h <= 0) return null;
+    const brut = canvas(w, h), bg = brut.getContext("2d")!, im = bg.createImageData(w, h);
+    const souches: [number, number][] = [], pousses: [number, number][] = [];
+    let n = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (this.ids[(y + y0) * MW + x + x0] !== id + 1) continue;
+      const o = (y * w + x) * 4;
+      im.data[o] = im.data[o + 1] = im.data[o + 2] = 255; im.data[o + 3] = 255;
+      n++;
+      if (!this.surEau(x + x0, y + y0)) {
+        const hsh = Math.sin((x + x0) * 12.9898 + (y + y0) * 78.233) * 43758.5453 % 1;
+        if (Math.abs(hsh) < 0.0016) souches.push([x + x0, y + y0]);
+        else if (Math.abs(hsh) > 0.9972) pousses.push([x + x0, y + y0]);
+      }
+    }
+    if (!n) return null;
+    bg.putImageData(im, 0, 0);
+    // élargi d'environ 12 px (copies décalées en cercle), puis adouci
+    const large = canvas(w, h), lg = large.getContext("2d")!;
+    for (let r = 4; r <= 12; r += 4) for (let a = 0; a < 16; a++) lg.drawImage(brut, Math.cos((a / 16) * Math.PI * 2) * r, Math.sin((a / 16) * Math.PI * 2) * r);
+    lg.drawImage(brut, 0, 0);
+    const mou = canvas(w, h), mg = mou.getContext("2d")!;
+    mg.filter = "blur(3px)";
+    mg.drawImage(large, 0, 0);
+    mg.filter = "none";
+    const teinte = (c: string) => { const t = canvas(w, h), tg = t.getContext("2d")!; tg.drawImage(mou, 0, 0); tg.globalCompositeOperation = "source-in"; tg.fillStyle = c; tg.fillRect(0, 0, w, h); return t; };
+    // gris froid assombri (maquette : gris × 0,42 + 30)
+    const m = { x: x0, y: y0, gris: teinte("rgb(128,128,128)"), fonce: teinte("rgb(107,105,112)"), clair: teinte("rgb(30,28,34)"), souches: souches.slice(0, 70), pousses: pousses.slice(0, 120) };
+    this.masquesCendre.set(id, m);
+    return m;
+  }
+
+  /** C475 : filtre de cendre (désaturé, sombre, froid) qui s'efface, souches noires, pousses vertes, picto « en cendres ». */
+  private dessinerCendres(g: CanvasRenderingContext2D, px: number, picto = false): void {
+    for (const [id, { k, jours }] of this.cendres) {
+      const m = this.masqueCendre(id);
+      if (!m) continue;
+      const w = Math.pow(1 - k, 1.2);
+      if (picto) { this.pictoCendres(g, px, id, k, jours); continue; }
+      g.save();
+      g.globalAlpha = w;
+      g.globalCompositeOperation = "saturation";
+      g.drawImage(m.gris, m.x, m.y);
+      g.globalCompositeOperation = "multiply";
+      g.drawImage(m.fonce, m.x, m.y);
+      g.globalCompositeOperation = "screen";
+      g.drawImage(m.clair, m.x, m.y);
+      g.restore();
+      g.save();
+      // souches noires qui disparaissent peu à peu
+      g.strokeStyle = "rgba(16,12,12,0.95)";
+      g.lineWidth = 1.6;
+      g.lineCap = "round";
+      const ns = Math.round(m.souches.length * w);
+      g.beginPath();
+      for (let i = 0; i < ns; i++) { const [x, y] = m.souches[i]; g.moveTo(x, y); g.lineTo(x + 0.5, y - 4); }
+      g.stroke();
+      // pousses vertes qui apparaissent
+      if (k > 0) {
+        g.fillStyle = `rgba(120,190,80,${(0.8 * Math.min(1, k * 2)).toFixed(3)})`;
+        const np = Math.round(m.pousses.length * Math.min(1, k * 1.2));
+        for (let i = 0; i < np; i++) { const [x, y] = m.pousses[i]; g.beginPath(); g.arc(x, y, 1.2, 0, Math.PI * 2); g.fill(); }
+      }
+      g.restore();
+    }
+  }
+
+  /** C475 : picto « en cendres » (souche calcinée, braise, pousse) avec l'anneau vert de repousse et les jours restants. */
+  private pictoCendres(g: CanvasRenderingContext2D, px: number, id: number, k: number, jours: number): void {
+    {
+      g.save();
+      const f = this.fiches[id];
+      const x = f.x, y = f.y - 52 * px, R = 24 * px, u = R / 24;
+      g.fillStyle = "rgba(28,24,30,0.92)";
+      g.strokeStyle = "rgb(90,86,84)";
+      g.lineWidth = 2 * u;
+      g.beginPath(); g.arc(x, y, R, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.strokeStyle = "rgb(120,190,90)";
+      g.lineWidth = 3 * u;
+      g.beginPath(); g.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); g.stroke();
+      g.fillStyle = "rgb(58,48,44)";
+      g.beginPath();
+      g.moveTo(x - 8 * u, y + 9 * u); g.lineTo(x - 6 * u, y - 2 * u); g.lineTo(x - 3 * u, y - 5 * u); g.lineTo(x + 2 * u, y - 3 * u); g.lineTo(x + 6 * u, y - 6 * u); g.lineTo(x + 8 * u, y + 9 * u);
+      g.closePath(); g.fill();
+      g.strokeStyle = "rgb(24,20,20)"; g.lineWidth = 2 * u;
+      g.beginPath(); g.moveTo(x - 6 * u, y - 2 * u); g.lineTo(x + 6 * u, y - 6 * u); g.stroke();
+      g.fillStyle = "rgba(230,110,50,0.9)";
+      g.beginPath(); g.arc(x - 2 * u, y + 2 * u, 1.3 * u, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "rgb(130,200,90)"; g.lineWidth = 2 * u;
+      g.beginPath(); g.moveTo(x + 1 * u, y - 4 * u); g.lineTo(x + 2 * u, y - 12 * u); g.stroke();
+      g.fillStyle = "rgb(130,200,90)";
+      g.beginPath(); g.ellipse(x + 5 * u, y - 12.5 * u, 3 * u, 2.5 * u, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "rgb(110,180,80)";
+      g.beginPath(); g.ellipse(x - 2 * u, y - 11 * u, 3 * u, 2 * u, 0, 0, Math.PI * 2); g.fill();
+      // pastille des jours restants
+      const txt = `${jours} j`;
+      g.font = `bold ${(12 * px).toFixed(2)}px Georgia, serif`;
+      // à droite du médaillon : le dessous est pris par le picto de la case
+      const tw = g.measureText(txt).width + 10 * px, tx = x + R + 4 * px + tw / 2;
+      g.fillStyle = "rgba(28,24,30,0.92)";
+      g.beginPath(); g.roundRect(tx - tw / 2, y - 8 * px, tw, 16 * px, 7 * px); g.fill();
+      g.fillStyle = "rgb(236,226,206)";
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(txt, tx, y);
+      g.restore();
+    }
+  }
 
   private refaireTerritoire(): void {
     const ids = [...this.statuts].filter(([, s]) => s === "possede").map(([id]) => id).sort((a, b) => a - b);
@@ -1773,6 +1895,8 @@ export class AnimatedMap {
     this.dessinerPistes(g);
     dessinerBatiments(g, this.peintures, this.jachere, this.poids.hiver);
     dessinerChantiers(g, this.chantiersPeints);
+    // C475 : cendres sous la brume (le filtre ne déborde pas sur les cases cachées)
+    this.dessinerCendres(g, px);
 
     // eau : reflets qui scintillent (presque pas sur la glace) ; argentés la nuit de pleine lune
     g.fillStyle = n > 0.3 ? "rgb(226,232,255)" : "rgb(200,220,255)";
@@ -2057,6 +2181,7 @@ export class AnimatedMap {
       this.attaqueCle = ca;
       this.calqueUni(att, [255, 60, 40], this.attaque);
     }
+    this.dessinerCendres(g, px, true);
     this.dessinerReprises(g, px);
     this.dessinerBoosts(g, t, px);
     this.dessinerSoins(g, t, px);
