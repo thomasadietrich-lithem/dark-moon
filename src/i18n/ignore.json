@@ -757,5 +757,8 @@
  "attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }",
  "precision mediump float;\nuniform vec3 uM;      // pixel écran = uM.x * carte + uM.yz (transformation du canevas 2D après la caméra)\nuniform float uH;     // hauteur du canevas en pixels\nuniform float t;\nvec2 carte(){ vec2 d = vec2(gl_FragCoord.x, uH - gl_FragCoord.y); return (d - uM.yz) / uM.x; }\nvec4 over(vec4 d, vec4 s){ return s + d * (1. - s.a); }\nbool dedans(vec2 q){ return q.x >= 0. && q.y >= 0. && q.x <= {0}. && q.y <= {1}.; }\n",
  "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform vec3 uM;      // pixel écran = uM.x * carte + uM.yz (transformation du canevas 2D après la caméra)\nuniform float uH;     // hauteur du canevas en pixels\nuniform float t;\nvec2 carte(){ vec2 d = vec2(gl_FragCoord.x, uH - gl_FragCoord.y); return (d - uM.yz) / uM.x; }\nvec4 over(vec4 d, vec4 s){ return s + d * (1. - s.a); }\nbool dedans(vec2 q){ return q.x >= 0. && q.y >= 0. && q.x <= {0}. && q.y <= {1}.; }\n",
- "bold 16px Georgia, serif"
+ "bold 16px Georgia, serif",
+ "Thomas, 2026-12-21 17 h 01 : « La case incendiée apparaît avant l'objectif. » L'objectif s'ouvre D'ABORD, puis l'attaque feu_cote démarre (annonce, convergence, feu). Plus de champ attend.",
+ "EXCEPTION (Thomas, 2026-12-21 17 h 03) : les 3 bandes apparaissent directement sur la case visée, sans marcher. La case prend feu aussitôt.",
+ "Thomas, 17 h 03 : « Le feu s'est étendu à la citadelle ?! » Le feu de cette attaque ne touche QUE la case visée : il ne se propage jamais, et la citadelle ne brûle jamais par cette attaque."
 ]
