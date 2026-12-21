@@ -23,7 +23,9 @@ export const STATS_RANG = [
 export const MEMBRES_CRANES = [0, 4, 6, 9, 12, 18];
 export const STATS_FAMILLE: Record<Famille, { pvMembre: number; degats: number; marche: number; nom: string }> = {
   // marche = jours pour passer d'une case à l'autre (Thomas, 2026-12-16 : certaines allaient « ridiculement » vite)
-  morts: { pvMembre: 10, degats: 0.8, marche: 22, nom: "Morts-vivants" },
+  // C501 (Thomas, 2026-12-21 19 h 16 : « baisse la puissance des squelettes, ils deviennent impossibles à tuer une fois
+  // en grappe ») : dégâts −20 %, PV −15 %
+  morts: { pvMembre: 8.5, degats: 0.64, marche: 22, nom: "Morts-vivants" },
   betes: { pvMembre: 9, degats: 1.6, marche: 13, nom: "Bêtes" },
   brigands: { pvMembre: 11, degats: 1.1, marche: 15, nom: "Brigands" },
   engeance: { pvMembre: 20, degats: 2.2, marche: 18, nom: "Engeance de la brume" },
@@ -102,6 +104,8 @@ export interface FinCombat { tuile: number; vainqueur: "allie" | "ennemi"; jour:
 export interface Soutien { combat: number; de: number; camp: "allie" | "ennemi"; citadelle?: boolean }
 /** C460 (Thomas, 2026-12-21, option 1) : +25 % de dégâts par soutien, 2 au plus par camp. */
 export const SOUTIEN = { bonus: 0.25, max: 2 };
+/** C501 : le soutien des bandes ennemies est plus faible : +15 %, une seule bande voisine. */
+export const SOUTIEN_ENNEMI = { bonus: 0.15, max: 1 };
 /** C453 : une bande réveillée se rendort après 10 jours sans provocation. */
 export const EVEIL_JOURS = 10;
 
@@ -488,13 +492,13 @@ export class Bataille {
         this.soutiens.push({ combat: c.tuile, de: e.tuile, camp: "allie" }); nA++;
       }
       for (const b of this.bandes) {
-        if (nE >= SOUTIEN.max) break;
+        if (nE >= SOUTIEN_ENNEMI.max) break;
         if (b.vers !== undefined || b.dort || b.pv <= 0 || !autour.includes(b.tuile) || this.combatSur(b.tuile)) continue;
         if (this.soutiens.some((x) => x.camp === "ennemi" && x.de === b.tuile && x.combat === c.tuile)) continue;
         this.soutiens.push({ combat: c.tuile, de: b.tuile, camp: "ennemi" }); nE++;
       }
     }
-    const bonus = (t: number, camp: "allie" | "ennemi") => 1 + SOUTIEN.bonus * this.soutiens.filter((x) => x.combat === t && x.camp === camp).length;
+    const bonus = (t: number, camp: "allie" | "ennemi") => 1 + (camp === "allie" ? SOUTIEN.bonus : SOUTIEN_ENNEMI.bonus) * this.soutiens.filter((x) => x.combat === t && x.camp === camp).length;
     for (const c of this.combats) {
       const A = allies.filter((e) => e.tuile === c.tuile && e.vers === undefined && (e.pv ?? 0) > 0);
       const E = this.bandes.filter((b) => b.tuile === c.tuile && b.vers === undefined && b.pv > 0);

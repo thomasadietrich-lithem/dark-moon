@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.332
+
+- C501 : squelettes moins forts (dégâts −20 %, PV −15 %) ; soutien des bandes ennemies +15 %, une seule voisine (le nôtre reste +25 % ×2).
+
 ## 0.0.331
 
 - C495 : la jauge de Peur ne se secoue plus quand la Peur glisse peu à peu ; seulement aux vrais sauts.
