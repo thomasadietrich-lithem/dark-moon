@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.302
+- Objectif « Peur sous N » : réussi dès que la jauge affiche N ou moins (mission 5, 30 ou moins).
+
 ## 0.0.301
 - Objectif à délai (C435) : champ « delai_jours » depuis le début de l'objectif ; la barre montre les jours restants et la frise son « ! » (C437). Délai passé : objectif manqué sans défaite, Peur + « si_manque.peur », notification, objectif suivant. Mission 5 : s05 rév. 25 (Peur de départ 35, 6 mois pour passer sous 30, sinon +5 « La rumeur s'étend »).
 - Plus de logement chez un PNJ : s02 rév. 61, s05 rév. 24.

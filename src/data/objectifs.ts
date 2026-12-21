@@ -153,7 +153,8 @@ export function chargerObjectifs(sc: Scenario): void {
     const fsp = mo?.type === "factions_sous" && pts?.length ? { but: pts.length, parties: pts.map((x) => x.texte), mesure: (e: EtatObjectif) => (e.partiesCochees?.(o.id) ?? []).filter(Boolean).length } : undefined;
     const fs = mo?.type === "factions_sous" ? { but: 1, mesure: (e: EtatObjectif) => ((e.influenceMax ?? 100) < (mx?.seuil ?? 50) ? 1 : 0) } : undefined;
     // s05 rév. 1 : Peur sous un seuil ; reprendre une case perdue ou incendiée pendant l'objectif
-    const ps = mo?.type === "peur_sous" ? { but: 1, mesure: (e: EtatObjectif) => ((e.peur ?? 100) < (mx?.seuil ?? 30) ? 1 : 0) } : undefined;
+    // « 30 ou moins » (fil ÉVÉNEMENTS, 2026-12-21) : la jauge qui affiche le seuil compte comme réussie
+    const ps = mo?.type === "peur_sous" ? { but: 1, mesure: (e: EtatObjectif) => (Math.round(e.peur ?? 100) <= (mx?.seuil ?? 30) ? 1 : 0) } : undefined;
     const rep = mo?.type === "reprendre" ? { but: 1, mesure: (e: EtatObjectif) => Math.min(1, e.reprisesObjectif ?? 0) } : undefined;
     const cons = mo?.type === "construit" && mo.id ? { but: butS, mesure: (e: EtatObjectif) => e.construit?.(mo.id!) ?? 0 } : undefined;
     OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? cons ?? pos ?? imp ?? ag ?? fsp ?? fs ?? ps ?? rep ?? { but: 1, mesure: () => 0 }) });
