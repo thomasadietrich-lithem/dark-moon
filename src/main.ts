@@ -596,14 +596,16 @@ function escouadeA(mx: number, my: number): Escouade | null {
     // zone de toucher carrée autour de l'escouade, comme la sélection (Thomas, 2026-12-17 : « un carré, pas un rond ») ;
     // au repos, les hommes se promènent : la zone couvre toute leur boucle (Thomas, 2026-12-17 20 h 49)
     // (Thomas, 21 h 01 : la case doit rester touchable partout : zone resserrée, et le picto de la case passe avant)
-    const pad = (e.vers === undefined ? 12 : 8) / cam.k + (e.vers === undefined ? 6 : 0);
+    // C473 (Thomas, 2026-12-21 17 h 01, Android : « j'arrive pas à sélectionner la case en dessous ») : zone ramenée à
+    // l'étendard et aux soldats, sans marge autour ; le reste de la case se touche normalement
+    const pad = 3 / cam.k;
     if (e.vers === undefined) {
       const f = map.fiches[e.tuile];
       if (f && Math.hypot(mx - f.x, my - f.y) < 22 / cam.k + 6) continue;
     }
     // C254 (Thomas, 2026-12-19 14 h 12) : le porte-étendard est toujours au centre de la zone de toucher
     const cx = p.x, cy = (b.y0 + p.y) / 2;
-    const hw = Math.max(cx - b.x0, b.x1 - cx), hh = Math.max(cy - b.y0, b.y1 - cy);
+    const hw = 0.6 * Math.max(cx - b.x0, b.x1 - cx), hh = 0.8 * Math.max(cy - b.y0, b.y1 - cy);
     if (Math.abs(mx - cx) <= hw + pad && Math.abs(my - cy) <= hh + pad && p.y > by) {
       best = e;
       by = p.y;
@@ -2234,7 +2236,11 @@ function lancerIncendie(a: AttaqueIncendie): void {
     return;
   }
   jeu.incendieVise = vise;
-  const sorties = sortiesAutour(vise, n);
+  jeu.feuLimite = (a as { feu_limite?: { cases?: number } }).feu_limite ? vise : undefined;
+  // s05 rév. 40 (Thomas, 2026-12-21 17 h 03) : apparition « sur_cible » : par exception, les bandes surgissent sur la
+  // case visée, sans marcher, et le feu prend aussitôt
+  const surCible = (a as { apparition?: string }).apparition === "sur_cible";
+  const sorties = surCible ? Array.from({ length: n }, () => vise) : sortiesAutour(vise, n);
   while (sorties.length < n) sorties.push(sorties[sorties.length - 1] ?? horsTerritoire(a.tuile));
   sorties.forEach((t, i) => {
     const b = B.ajouterBande(a.famille as Famille, a.cranes, t, horloge.jour);
@@ -2245,7 +2251,7 @@ function lancerIncendie(a: AttaqueIncendie): void {
     b.but = "cible";
     b.cible = vise;
     // quelques jours d'écart entre les bandes (la bande attend avant de partir)
-    b.repos = horloge.jour + 3 * i;
+    b.repos = surCible ? horloge.jour : horloge.jour + 3 * i;
   });
   const an = a.mise_en_scene?.annonce;
   if (an?.titre) fenetresEnAttente.push({ titre: an.titre, texte: an.texte ?? "" } as NonNullable<(typeof fenetresEnAttente)[number]>);
@@ -2411,6 +2417,8 @@ function combats(): void {
     // la case est perdue et brûle ; chasser les bandes l'éteint et la rend (objectif « reprendre »)
     for (const id of [...jeu.contestees]) {
       if (!jeu.batiments.has(id) || jeu.feux[id] || !B.bandes.some((b) => b.incendie && b.tuile === id && b.vers === undefined)) continue;
+      // s05 rév. 40 feu_limite : le feu de cette attaque ne prend que sur sa case visée, jamais ailleurs
+      if (jeu.feuLimite !== undefined && id !== jeu.feuLimite) continue;
       const niv = jeu.batiments.get(id)?.niveau ?? 0;
       delete jeu.siege[id];
       map.setStatut(id, null);
@@ -4345,6 +4353,14 @@ requestAnimationFrame(draw);
   // essais : ouvrir une fenêtre d'explication du scénario (C446)
   /** C464 : temps moyen d'un dessin complet de la carte, en ms, sans et avec WebGL (même image, carte graphique attendue). */
   mesureCarte: (n = 30) => mesureCarte(n),
+  /** C474 : lance tout de suite une attaque à torches écrite du scénario (essai de la mission 5). */
+  lancerIncendie: (id: string) => {
+    const a = (SC.attaques ?? []).find((x) => x.id === id);
+    if (a) { jeu.attaquesEcrites[a.id] = -1; lancerIncendie(a as unknown as AttaqueIncendie); }
+    return jeu.incendieVise ?? null;
+  },
+  /** C473 : escouade sous un point de la carte (essais de la zone de toucher). */
+  escouadeA: (x: number, y: number) => escouadeA(x, y)?.id ?? null,
   /** C471 : cases qu'on ne peut plus atteindre (explorer ou revendiquer) depuis la citadelle, sans barque puis avec. */
   coupees: () => {
     const tour = (b: boolean) => {

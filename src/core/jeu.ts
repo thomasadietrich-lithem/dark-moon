@@ -701,6 +701,8 @@ export class Jeu {
   garanties?: Record<string, { jour: number; perdues: number }>;
   /** C449 : la case visée par l'incendie mis en scène (mission 5), que l'objectif « reprendre » montre. */
   incendieVise?: number;
+  /** s05 rév. 40 feu_limite : seule cette case peut prendre feu pendant l'attaque à torches. */
+  feuLimite?: number;
   /** C452 : jour de la dernière fenêtre d'événement ouverte (hors lunes de sang). */
   derniereFenetre?: number;
   /** C463 : crânes abattus au début de l'objectif en cours (mesure « ennemis_elimines »). */

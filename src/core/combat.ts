@@ -253,7 +253,8 @@ export class Bataille {
     // bandes : avancent d'une case voisine vers la case possédée la plus proche, et s'arrêtent sur le territoire
     // C453 : provocation. Une escouade arrivée sur une case ennemie (annexée, tenue par une bande, ou qu'elle reprend)
     // réveille les bandes de cette case et des cases voisines ; si la case n'a pas de bande, la plus proche vient
-    const occupee = (x: number, sauf: Bande) => x !== carte.citadelle && this.bandes.some((o) => o !== sauf && o.pv > 0 && (o.vers ?? o.tuile) === x);
+    // C474 : les bandes à torches d'une même attaque convergent sur leur case visée (exception à la règle d'une par case)
+    const occupee = (x: number, sauf: Bande) => x !== carte.citadelle && !(sauf.incendie && sauf.cible === x) && this.bandes.some((o) => o !== sauf && o.pv > 0 && (o.vers ?? o.tuile) === x);
     for (const e of allies) {
       if (e.vers !== undefined || (e.pv ?? 0) <= 0) continue;
       const T = e.tuile;
@@ -266,7 +267,9 @@ export class Bataille {
         if (b.dort) { b.dort = false; b.eveilA = jour; }
         b.eveilJusqu = jour + EVEIL_JOURS;
         // règle cimentée (C445) : une bande en train d'annexer ne lâche pas sa case
-        if (b.vers === undefined && b.tuile !== T && !this.combatSur(b.tuile) && !(b.corrompt && (this.corruption[b.tuile] ?? 0) < 100)) eveillees.push(b);
+        // C474 (Thomas, 2026-12-21 17 h 03 : « le feu s'est étendu à la citadelle ?! ») : une bande à but écrit (torches,
+        // marche, cible du scénario) garde son but ; la provocation n'attire que les bandes libres
+        if (b.vers === undefined && b.tuile !== T && !b.butFixe && !b.incendie && !this.combatSur(b.tuile) && !(b.corrompt && (this.corruption[b.tuile] ?? 0) < 100)) eveillees.push(b);
       }
       if (!this.bandes.some((b) => b.pv > 0 && (b.vers ?? b.tuile) === T) && eveillees.length) {
         const b = eveillees.sort((u, v) => carte.distance(u.tuile, T) - carte.distance(v.tuile, T))[0];

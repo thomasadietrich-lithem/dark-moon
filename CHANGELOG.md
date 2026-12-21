@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.321 — 2026-12-21
+
+- Zone de toucher des escouades resserrée sur l'étendard et les soldats (C473, Thomas 17 h 01) : le reste de la case se touche normalement.
+- Mission 5, rév. 40 (C474, Thomas 17 h 03) : l'objectif « reprendre » s'ouvre avant le feu ; les 3 bandes à torches surgissent sur la case visée et le feu prend aussitôt (apparition « sur_cible ») ; le feu reste sur cette case (feu_limite).
+- Correction générale (C474) : la provocation n'attire plus les bandes qui ont un but écrit (torches, marche, cible) ; c'est ce qui amenait les bandes à torches vers la citadelle.
+
 ## 0.0.320 — 2026-12-21
 
 - Revendiquer une friche coûte moitié prix (C472, Thomas 16 h 49) : 5 or au lieu de 10 pour une voisine, toujours selon la distance, 2 or au moins.

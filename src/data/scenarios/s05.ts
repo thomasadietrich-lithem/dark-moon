@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 38,
+ "revision": 40,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -168,11 +168,7 @@ export const S05: Scenario = {
    },
    "note": "Notion : case attaquée, incendie, reprise (jamais apprise avant). L'attaque feu_cote met le feu à une case au début de l'objectif.",
    "action_attendue": "combat",
-   "attend": {
-    "attaque": "feu_cote",
-    "moment": "case_perdue",
-    "note": "L'objectif ne s'ouvre qu'une fois une case perdue ; avant, le jeu reste sur l'objectif précédent sans impatience."
-   }
+   "note_ordre": "Thomas, 2026-12-21 17 h 01 : « La case incendiée apparaît avant l'objectif. » L'objectif s'ouvre D'ABORD, puis l'attaque feu_cote démarre (annonce, convergence, feu). Plus de champ attend."
   },
   {
    "id": "soldats2",
@@ -634,7 +630,7 @@ export const S05: Scenario = {
    "id": "feu_cote",
    "quand": "objectif",
    "objectif": "reprendre",
-   "delai_jours": 0,
+   "delai_jours": 3,
    "famille": "morts",
    "cranes": 2,
    "tuile": 46,
@@ -654,11 +650,17 @@ export const S05: Scenario = {
      "texte": "Trois bandes de morts marchent ensemble sur la même case. Elles portent des torches."
     },
     "camera": "centrer sur la case visée dès l'annonce ; case visée teintée de rouge et flèches rouges des trois bandes vers elle",
-    "convergence": "les trois bandes sortent de trois cases différentes hors du territoire et arrivent à quelques jours d'écart",
+    "convergence": "EXCEPTION (Thomas, 2026-12-21 17 h 03) : les 3 bandes apparaissent directement sur la case visée, sans marcher. La case prend feu aussitôt.",
     "feu": "à l'arrivée, la case prend feu tout de suite (animation de flammes et fumée sur la case, picto feu sur la barre d'objectif), même si une escouade la défend : le combat se joue dans le feu",
     "objectif": "l'objectif « reprendre » montre la case en feu (flèche + chevron) ; il se valide quand le joueur chasse les bandes et que l'incendie est éteint"
    },
-   "note_mise_en_scene": "Thomas, 2026-12-21 10 h 40 : « il faudrait la mettre en scène : choisir une case à la frontière, faire converger plusieurs ennemis dessus et lui foutre le feu… on ne sait pas quelle case c'est, je pense que l'objectif va bloquer. »"
+   "note_mise_en_scene": "Thomas, 2026-12-21 10 h 40 : « il faudrait la mettre en scène : choisir une case à la frontière, faire converger plusieurs ennemis dessus et lui foutre le feu… on ne sait pas quelle case c'est, je pense que l'objectif va bloquer. »",
+   "apparition": "sur_cible",
+   "feu_limite": {
+    "cases": 1,
+    "jamais_citadelle": true,
+    "note": "Thomas, 17 h 03 : « Le feu s'est étendu à la citadelle ?! » Le feu de cette attaque ne touche QUE la case visée : il ne se propage jamais, et la citadelle ne brûle jamais par cette attaque."
+   }
   },
   {
    "id": "lune_sang_1",
