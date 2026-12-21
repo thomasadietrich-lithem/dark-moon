@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 49,
+ "revision": 50,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -506,10 +506,10 @@ export const S05: Scenario = {
     5,
     5
    ],
-   "tx": "Quatre familles de pêcheurs frappent à la porte. Elles ne dorment plus chez elles depuis qu'on a vu des lueurs sur la grève.",
+   "tx": "Quatre familles de pêcheurs frappent à la porte. Elles ne dorment plus chez elles depuis qu'on a vu des lueurs sur la grève. Sans Maisons pour elles, elles dormiront dehors.",
    "o": [
     [
-     "Les accueillir dans la citadelle",
+     "Accueillir les quatre familles",
      {},
      {},
      {
@@ -519,14 +519,14 @@ export const S05: Scenario = {
      }
     ],
     [
-     "Leur bâtir des abris près des Maisons",
-     {
-      "bois": 6
-     },
+     "N'en accueillir que deux",
      {},
      {
+      "p": 1
+     },
+     {
       "gain": {
-       "population": 4
+       "population": 2
       }
      }
     ],
@@ -540,7 +540,8 @@ export const S05: Scenario = {
    ],
    "gravure": "peu_sanslogis",
    "note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger. Sans Maisons, les nouveaux venus sont sans-abri : cela pousse à loger.",
-   "note_logement": "Thomas, 2026-12-21 9 h 05 : on ne loge pas des gens chez un PNJ, sinon on ne comprend pas pourquoi bâtir des Maisons."
+   "note_logement": "Thomas, 2026-12-21 9 h 05 : on ne loge pas des gens chez un PNJ, sinon on ne comprend pas pourquoi bâtir des Maisons.",
+   "note_c527": "Thomas, 2026-12-21 22 h 11 : « on est supposé construire des maisons pour les nouveaux voyageurs. Donc le fait de leur bricoler un abri, c'est pas terrible. » Les nouveaux venus sont sans-logis tant qu'il n'y a pas de Maisons : les options ne parlent plus d'abri ni de toit."
   },
   {
    "id": "refugies_lac",
@@ -551,15 +552,13 @@ export const S05: Scenario = {
     5,
     5
    ],
-   "tx": "Les pêcheurs du lac ont abandonné leurs barques. Ils demandent un toit, et offrent leurs bras pour la carrière.",
+   "tx": "Les pêcheurs du lac ont abandonné leurs barques. Ils offrent leurs bras pour la carrière. Il faudra leur bâtir des Maisons.",
    "o": [
     [
-     "Leur donner un toit",
+     "Les prendre tous pour la carrière",
+     {},
      {
-      "bois": 5
-     },
-     {
-      "p": -1
+      "m": 1
      },
      {
       "gain": {
@@ -568,14 +567,14 @@ export const S05: Scenario = {
      }
     ],
     [
-     "Les mettre au travail sans toit",
+     "N'en prendre que deux",
      {},
      {
-      "m": 1
+      "p": 1
      },
      {
       "gain": {
-       "population": 5
+       "population": 2
       }
      }
     ],
@@ -588,7 +587,8 @@ export const S05: Scenario = {
     ]
    ],
    "gravure": "peu_sanslogis",
-   "note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger."
+   "note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger.",
+   "note_c527": "Thomas, 2026-12-21 22 h 11 : « on est supposé construire des maisons pour les nouveaux voyageurs. Donc le fait de leur bricoler un abri, c'est pas terrible. » Les nouveaux venus sont sans-logis tant qu'il n'y a pas de Maisons : les options ne parlent plus d'abri ni de toit."
   },
   {
    "id": "sel",

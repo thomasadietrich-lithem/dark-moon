@@ -2387,7 +2387,7 @@ const BANDES_HASARD_MAX = 2;
  * C514 : cases fermées pendant la mission (regions_fermees) et cases fermées jusqu'au début d'un objectif
  * (fermees_jusqu_a), sans jamais couper la route vers une case dont un objectif d'avant a besoin.
  */
-let cleFermees = "";
+let cleFermees = "\u0000";
 function majFermees(ecrit = jeu.mode === "campagne" || !!jeu.graine): void {
   const base = ecrit ? (SC as { regions_fermees?: number[] }).regions_fermees ?? [] : [];
   const jusqua = ecrit ? (SC as { fermees_jusqu_a?: FermetureJusqua[] }).fermees_jusqu_a ?? [] : [];
@@ -2404,7 +2404,9 @@ function majFermees(ecrit = jeu.mode === "campagne" || !!jeu.graine): void {
   if (cle === cleFermees) return;
   cleFermees = cle;
   for (const f of r.refusees) console.warn(`C514 : fermeture refusée (elle couperait une route nécessaire) : ${f.regions.join(", ")} jusqu'à ${f.objectif}`);
-  map.setFermees(r.fermees.length ? r.fermees : undefined);
+  // C528 (Thomas, 2026-12-21 22 h 12 : verrous apparus en mission 5) : une liste vide écrite = aucune case fermée ;
+  // « undefined » remet les fermetures par défaut de la carte
+  map.setFermees(ecrit ? r.fermees : undefined);
 }
 
 /** C512 (Thomas, 2026-12-21 : « S3 faudrait retirer fer ») : en campagne, une ressource absente de la carte
@@ -4673,7 +4675,7 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   jeu.debutPartie = horloge.jour;
   dernierJour = horloge.jour;
   map.reinitialiser(ecrit ? SC.regions_visibles : undefined);
-  cleFermees = "";
+  cleFermees = "\u0000"; // C528 : forcer le premier setFermees, même vide (sinon les verrous de la mission d'avant restent)
   majFermees(ecrit);
   poserCitadelle();
   poserCasesDepart();

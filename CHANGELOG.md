@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.341
+
+- C527 : mission 5 rév. 50, réfugiés : plus d'« abri » ; les nouveaux venus attendent des Maisons.
+- C528 : plus de verrous hérités d'une mission précédente (mission 5 : aucune case fermée).
+- C524 : mission 4 (Avalune IV), la rivière qui faisait douve autour de la montagne de la carrière (32) est retirée ; la montagne s'atteint à pied à 2 cases du départ (PR 44, fil CARTE, carte de Thomas 22 h 12).
+
 ## 0.0.340
 
 - C521 : une bande visible sur une case encore sous les nuages se dessine au-dessus des nuages, avec sa flèche et ses « z z z » (la passe brume réutilisée ne les dessinait pas).
