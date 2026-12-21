@@ -51,7 +51,7 @@ import { WidgetObjectif } from "./ui/objectif";
 import { AlerteFamine } from "./ui/alerte";
 import { ecrire, effacer, lire } from "./core/sauvegarde";
 import { ANNONCE_DEPART, Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
-import { chiffre, cranesSous, dessinerBande, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
+import { chiffre, cranesSous, dessinerBande, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
@@ -4041,6 +4041,8 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   if (couche === "brume") {
     dessinerElementsScenario(g, px, t);
     ombresBandes(g, aDessiner, t);
+    // C498 : les « z z z » des bandes endormies, au-dessus des nuages
+    for (const d of aDessiner) if (d.b.dort && d.b.vers === undefined && !d.colonne && (d.a ?? 1) >= 1) dessinerZzz(g, d.x, d.y, t, px);
     return;
   }
   // C416 (Thomas, 2026-12-20 21 h 25) : dès qu'une bande ennemie devient visible, le jeu repasse à ×1

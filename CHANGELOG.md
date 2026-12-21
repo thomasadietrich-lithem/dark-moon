@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.0.331
+
+- C495 : la jauge de Peur ne se secoue plus quand la Peur glisse peu à peu ; seulement aux vrais sauts.
+- C496 : les pistes restent affichées pendant leur recalcul et collent mieux aux routes peintes (plus de doublons ni de clignotement).
+- C497 : nos escouades cherchent leur trajet depuis leur vraie place jusqu'au point touché, sans repasser par le centre des cases.
+- C498 : « z z z » blanc-bleu avec contour, au-dessus des nuages.
+- C499 : l'étendard d'une bande endormie reste debout.
+
 ## 0.0.330
 
 - C489 : une case en feu montre une torche, plus le picto maison.

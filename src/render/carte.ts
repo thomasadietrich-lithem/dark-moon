@@ -443,6 +443,10 @@ export class AnimatedMap {
     const cle = variationActive() + "|" + groupes.join(",");
     if (this.routesGrille && cle === this.routesCle) return this.routesGrille;
     this.routesCle = cle;
+    // C496 (Thomas, 2026-12-21 19 h 13 : « les routes se doublent parfois, puis apparaissent et disparaissent ») : les
+    // anciennes pistes restent affichées jusqu'à ce que la nouvelle soit calculée (une par image), au lieu de toutes
+    // disparaître d'un coup
+    for (const [k, v] of this.pistes) this.pistesAnciennes.set(k, v);
     this.pistes.clear();
     const S = 4, GW = Math.ceil(MW / S), GH = Math.ceil(MH / S);
     const R = new Uint8Array(GW * GH);
@@ -453,9 +457,10 @@ export class AnimatedMap {
         for (let k = 0; k <= n; k++) {
           const gx = Math.round((ax + ((bx - ax) * k) / n) / S), gy = Math.round((ay + ((by - ay) * k) / n) / S);
           // marge de 2 cellules : le tracé json et la peinture ne tombent pas au pixel près
-          for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) {
+          for (let oy = -3; oy <= 3; oy++) for (let ox = -3; ox <= 3; ox++) {
             const x = gx + ox, y = gy + oy;
-            if (x >= 0 && y >= 0 && x < GW && y < GH && ox * ox + oy * oy <= 5) R[y * GW + x] = 1;
+            // C496 : marge un peu plus large, pour que la piste se colle à la route peinte au lieu de la longer à côté
+            if (x >= 0 && y >= 0 && x < GW && y < GH && ox * ox + oy * oy <= 8) R[y * GW + x] = 1;
           }
         }
       }
@@ -469,6 +474,7 @@ export class AnimatedMap {
    */
   pistesDe = new Set<number>();
   private pistes = new Map<string, [number, number][][]>();
+  private pistesAnciennes = new Map<string, [number, number][][]>();
   private dessinerPistes(g: CanvasRenderingContext2D): void {
     if (this.citadelle < 0) return;
     this.grilleRoutes();
@@ -480,7 +486,11 @@ export class AnimatedMap {
       const k = `${id}>${this.citadelle}`;
       let p = this.pistes.get(k);
       if (!p) {
-        if (this.budgetChemin <= 0) continue;
+        if (this.budgetChemin <= 0) {
+          const vieille = this.pistesAnciennes.get(k);
+          if (vieille) traits.push(...vieille);
+          continue;
+        }
         this.budgetChemin--;
         // C484 (Thomas, 2026-12-21 18 h 32 : route d'une pêcherie à travers l'eau) : la piste part de la rive
         const [fx, fy] = this.terreProche(this.fiches[id].x, this.fiches[id].y, id);
@@ -515,6 +525,7 @@ export class AnimatedMap {
         };
         p = p.filter((t) => t.length > 1 && lg(t) > 8).map(doux);
         this.pistes.set(k, p);
+        this.pistesAnciennes.delete(k);
       }
       traits.push(...p);
     }
@@ -669,7 +680,7 @@ export class AnimatedMap {
     if (deja) return deja;
     // case d'eau (lac) au départ ou à l'arrivée : le chemin de fond part ou arrive au vrai point, sur la bonne rive
     const lacA = this.fiches[a].biome === "lac", lacB = this.fiches[b].biome === "lac";
-    const kc = `${a},${b},${this.hidden.size}${bateau ? ",B" : ""}${barque ? "+" : ""}${this.gele ? ",G" : ""}${lacA ? `,${Math.round(x0 / 8)},${Math.round(y0 / 8)}` : ""}${lacB ? `,${Math.round(x1 / 8)},${Math.round(y1 / 8)}` : ""}`;
+    const kc = `${a},${b},${this.hidden.size}${bateau ? `,B${Math.round(x0 / 6)},${Math.round(y0 / 6)},${Math.round(x1 / 6)},${Math.round(y1 / 6)}` : ""}${barque ? "+" : ""}${this.gele ? ",G" : ""}${lacA ? `,${Math.round(x0 / 8)},${Math.round(y0 / 8)}` : ""}${lacB ? `,${Math.round(x1 / 8)},${Math.round(y1 / 8)}` : ""}`;
     let fond = this.cheminsCases.get(kc);
     if (!fond) {
       if (this.budgetChemin <= 0) {
@@ -678,7 +689,10 @@ export class AnimatedMap {
       }
       this.budgetChemin--;
       const fa = this.fiches[a], fb = this.fiches[b];
-      const [ax, ay] = lacA ? [x0, y0] : this.terreProche(fa.x, fa.y + 6, a), [bx, by] = lacB ? [x1, y1] : this.terreProche(fb.x, fb.y + 6, b);
+      // C497 (Thomas, 2026-12-21 19 h 13 : « ils rebondissent encore par le centre de la case », « ont fait le tour sans
+      // raison ») : nos escouades cherchent leur trajet depuis l'endroit où elles sont jusqu'au point touché, sans passer
+      // par le centre des cases ; les bandes gardent le trajet de case à case (mis en cache, moins coûteux)
+      const [ax, ay] = bateau || lacA ? [x0, y0] : this.terreProche(fa.x, fa.y + 6, a), [bx, by] = bateau || lacB ? [x1, y1] : this.terreProche(fb.x, fb.y + 6, b);
       // escouades : toutes les cases déjà découvertes, jamais à travers les nuages (Thomas, 2026-12-17 20 h 49)
       fond = this.cheminBrut(ax, ay, bx, by, a, b, bateau, barque);
       this.cheminsCases.set(kc, fond);

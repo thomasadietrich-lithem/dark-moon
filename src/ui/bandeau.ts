@@ -437,11 +437,17 @@ export class Bandeau {
   }
 
   /** Jauge de Peur (0 à 100). */
+  private peurBrut = -1;
   majPeur(v: number): void {
     const r = Math.round(v);
+    // C495 (Thomas, 2026-12-21 19 h 13 : « la peur vibre non stop ») : une Peur qui glisse peu à peu (bandes sur vos
+    // terres) franchissait sans cesse un entier et relançait la secousse ; seul un saut d'un coup (décision, perte,
+    // victoire) l'anime désormais
+    const saut = this.peurBrut >= 0 && Math.abs(v - this.peurBrut) >= 0.9;
+    this.peurBrut = v;
     if (r === this.peurVal) return;
     // décision qui change la Peur (Thomas, 2026-12-16 soir) : la jauge s'anime quelques secondes, rouge si elle monte
-    if (this.peurVal >= 0 && Math.abs(r - this.peurVal) >= 1) {
+    if (this.peurVal >= 0 && saut) {
       const monte = r > this.peurVal;
       this.peur.classList.remove("monte", "baisse");
       void this.peur.offsetWidth;
