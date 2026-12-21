@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.300
+- Braseros recentrés vers l'intérieur des cases, à au moins 22 px du bord, pour ne plus finir sous la brume (defense_emplacements.json du fil BÂTIMENTS).
+
 ## 0.0.299
 - Mission 5 (s05 rév. 23) : l'objectif 1 ne fait plus gigoter l'Éclaireur (seulement la jauge de Peur et les cases à brasero).
 
