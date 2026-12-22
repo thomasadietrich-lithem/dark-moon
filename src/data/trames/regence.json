@@ -1,6 +1,6 @@
 {
  "id": "regence",
- "revision": 3,
+ "revision": 4,
  "famille": "gouverner",
  "titre": "La régence",
  "synopsis": "Le vieux seigneur est mort sans héritier, et trois camps se partagent déjà ses meubles. Vous tenez les clés, pour l'instant.",
@@ -158,30 +158,30 @@
     1,
     5
    ],
-   "tx": "Le vieux seigneur est enterré avec son sceau. Trois personnes vous ont déjà proposé d'aller le chercher.",
+   "tx": "Le vieux seigneur est enterré, le sceau au doigt. Le fossoyeur dit que le doigt ne pliera plus, et attend vos ordres.",
    "o": [
     [
-     "En faire graver un nouveau",
+     "Prendre le sceau, et le doigt",
+     {},
      {
-      "or": 10
+      "c": 2,
+      "a": -3
+     }
+    ],
+    [
+     "En faire graver un autre",
+     {
+      "or": 8
      },
      {
       "a": -1
      }
     ],
     [
-     "Confier la pelle aux Miliciens",
-     {},
-     {
-      "m": 2,
-      "c": 1
-     }
-    ],
-    [
      "Gouverner sans sceau",
      {},
      {
-      "a": 2,
+      "a": 3,
       "p": 1
      }
     ]
@@ -197,24 +197,22 @@
     1,
     5
    ],
-   "tx": "Les nobles ont trouvé un héritier : neuf ans, et déjà quatre tuteurs. L'enfant demande surtout s'il peut garder son chien.",
+   "tx": "Les nobles ont trouvé un héritier de neuf ans, avec quatre tuteurs. L'enfant a déjà appris à goûter après le chien.",
    "o": [
     [
-     "Le prendre sous votre toit",
+     "Le garder en otage",
+     {},
      {
-      "nou": 10
-     },
-     {
-      "a": -2
+      "a": -3,
+      "p": 2
      }
     ],
     [
-     "Le confier au temple",
+     "Lui donner une chambre gardée",
      {
-      "or": 5
+      "nou": 7
      },
      {
-      "c": 2,
       "a": -1
      }
     ],
@@ -222,7 +220,8 @@
      "Le laisser à ses tuteurs",
      {},
      {
-      "a": 3
+      "a": 3,
+      "p": 1
      }
     ]
    ],
@@ -237,31 +236,32 @@
     1,
     5
    ],
-   "tx": "Le chien de l'héritier n'a pas survécu au dîner. Il avait goûté l'assiette de l'enfant.",
+   "tx": "Le chien est mort sous la table, et l'enfant a posé sa cuillère. La fille de cuisine, quatorze ans, est la seule à avoir pleuré.",
    "o": [
     [
-     "Changer toute la cuisine",
+     "Accuser la fille de cuisine",
+     {},
      {
-      "or": 8
+      "a": -3,
+      "p": 2
+     }
+    ],
+    [
+     "Changer les cuisines et les plats",
+     {
+      "or": 7
      },
      {
+      "a": -1,
       "p": -1
      }
     ],
     [
-     "Accuser un tuteur devant tous",
-     {},
-     {
-      "a": -2,
-      "p": 1
-     }
-    ],
-    [
-     "Offrir un autre chien",
+     "Faire débarrasser la table",
      {},
      {
       "a": 2,
-      "p": 1
+      "p": 2
      }
     ]
    ],
@@ -276,31 +276,31 @@
     1,
     5
    ],
-   "tx": "Les miliciens n'ont pas touché leur solde depuis l'enterrement. Ils saluent encore, mais de la main gauche.",
+   "tx": "Les miliciens n'ont rien touché depuis l'enterrement. L'un d'eux a vendu sa hallebarde, un autre a vendu son lit, avec sa mère dedans.",
    "o": [
     [
-     "Payer tout l'arriéré",
+     "Leur laisser piller les faubourgs",
+     {},
      {
-      "or": 14
-     },
-     {
-      "m": -3
+      "m": -3,
+      "p": 3
      }
     ],
     [
-     "Payer en grain",
+     "Payer la moitié de l'arriéré",
      {
-      "nou": 12
+      "or": 9
      },
      {
       "m": -2
      }
     ],
     [
-     "Leur rendre leur salut",
+     "Promettre pour la lune prochaine",
      {},
      {
-      "m": 3
+      "m": 3,
+      "p": 1
      }
     ]
    ],
@@ -308,41 +308,48 @@
   },
   {
    "id": "rg_office",
-   "t": "L'office interminable",
+   "t": "L'office des quarante jours",
    "th": "foi",
    "ty": "K",
    "an": [
     1,
     5
    ],
-   "tx": "Le temple prie pour le vieux seigneur depuis quarante jours. Tant que l'office dure, il faut des cierges, et on ne moissonne pas.",
+   "tx": "Le temple veille le mort depuis quarante jours. Les veilleurs n'ont pas le droit de manger, et le plus jeune a douze ans.",
    "o": [
+    [
+     "Prolonger, et saisir leurs repas",
+     {},
+     {
+      "c": -2,
+      "p": 2
+     },
+     {
+      "gain": {
+       "nou": 10
+      }
+     }
+    ],
     [
      "Payer le dernier cierge",
      {
-      "or": 10
+      "or": 8
      },
      {
-      "c": -3
+      "c": -2,
+      "p": -1
      }
     ],
     [
-     "Faire sonner la fin de l'office",
+     "Laisser veiller",
      {},
      {
-      "c": -1,
-      "m": 2
-     }
-    ],
-    [
-     "Laisser prier",
-     {},
-     {
-      "c": 2
+      "c": 2,
+      "p": 1
      },
      {
       "perte_pct": {
-       "nourriture": 25
+       "nourriture": 15
       }
      }
     ]
@@ -358,32 +365,37 @@
     1,
     5
    ],
-   "tx": "On a trouvé un second testament sous le lit du mort. Il lègue tout au premier qui paiera ses dettes de jeu.",
+   "tx": "Le mort a misé aux dés la ferme de sa nourrice, et il a perdu. Elle a quatre-vingts ans, et le gagnant attend dans la cour.",
    "o": [
     [
-     "Payer les dettes",
+     "Vendre la ferme vous-même",
+     {},
      {
-      "or": 18
+      "a": -2,
+      "p": 3
      },
      {
-      "a": -3,
+      "gain": {
+       "or": 14
+      }
+     }
+    ],
+    [
+     "Racheter la dette au gagnant",
+     {
+      "or": 11
+     },
+     {
+      "a": -1,
       "p": -1
      }
     ],
     [
-     "Le lire sur la place",
-     {},
-     {
-      "a": -2,
-      "m": 2
-     }
-    ],
-    [
-     "Le remettre sous le lit",
+     "Laisser entrer le gagnant",
      {},
      {
       "a": 2,
-      "c": 1
+      "p": 2
      }
     ]
    ],
@@ -398,32 +410,32 @@
     1,
     5
    ],
-   "tx": "Les nobles viennent réclamer les meubles du vieux seigneur. Ils ont apporté leurs propres charrettes.",
+   "tx": "Les nobles réclament les meubles du vieux seigneur. Ils ont apporté leurs charrettes, et le berceau de ses enfants morts est déjà dessus.",
    "o": [
+    [
+     "Garder leurs fils au donjon",
+     {},
+     {
+      "a": -4,
+      "m": 1,
+      "p": 2
+     }
+    ],
     [
      "Racheter les meubles",
      {
-      "or": 10
+      "or": 9
      },
      {
       "a": -3
      }
     ],
     [
-     "Les faire raccompagner par la milice",
-     {
-      "nou": 6
-     },
-     {
-      "a": -3,
-      "m": 1
-     }
-    ],
-    [
-     "Leur laisser l'armoire",
+     "Leur laisser le berceau",
      {},
      {
-      "a": 1
+      "a": 1,
+      "p": 1
      }
     ]
    ],
@@ -448,32 +460,31 @@
     1,
     5
    ],
-   "tx": "Les sergents veulent savoir à qui ils obéissent. Ils ont laissé leurs armes à la porte, sauf les grandes.",
+   "tx": "Les sergents veulent savoir à qui ils obéissent. En attendant, ils ont enfermé leur capitaine au puits, avec une couverture.",
    "o": [
+    [
+     "Remonter le capitaine, descendre un sergent",
+     {},
+     {
+      "m": -4,
+      "p": 2
+     }
+    ],
     [
      "Payer une prime à chacun",
      {
-      "or": 10
+      "or": 9
      },
      {
       "m": -3
      }
     ],
     [
-     "Les loger dans l'aile des nobles",
-     {
-      "bois": 8
-     },
-     {
-      "m": -3,
-      "a": 1
-     }
-    ],
-    [
-     "Répondre que vous réfléchissez",
+     "Remettre la couverture",
      {},
      {
-      "m": 1
+      "m": 1,
+      "p": 1
      }
     ]
    ],
@@ -498,32 +509,31 @@
     1,
     5
    ],
-   "tx": "Le temple demande la chambre du vieux seigneur pour y prier. Elle a la meilleure cheminée du pays.",
+   "tx": "Le temple veut la chambre du mort, et les trois servantes qui l'ont lavé. Elles ont touché ce qui appartient à la lune.",
    "o": [
     [
-     "Offrir plutôt un toit neuf",
+     "Livrer les trois servantes",
+     {},
      {
-      "or": 10
+      "c": -4,
+      "p": 2
+     }
+    ],
+    [
+     "Offrir un toit neuf au temple",
+     {
+      "bois": 8
      },
      {
       "c": -3
      }
     ],
     [
-     "Céder la chambre et le bois",
-     {
-      "bois": 8
-     },
-     {
-      "c": -3,
-      "m": 1
-     }
-    ],
-    [
-     "Garder la chambre fermée",
+     "Fermer la chambre à clé",
      {},
      {
-      "c": 1
+      "c": 1,
+      "p": 1
      }
     ]
    ],
@@ -548,31 +558,32 @@
     1,
     5
    ],
-   "tx": "Mahaut prête de l'or aux régents, jamais aux rois. Les rois, dit-elle, n'ont pas peur d'elle.",
+   "tx": "Mahaut prête aux régents contre des noms, pas contre des terres. Les gens de sa liste travaillent chez elle, jusqu'au dernier sou.",
    "o": [
+    [
+     "Lui donner six noms",
+     {},
+     {
+      "p": 2,
+      "a": -1
+     },
+     {
+      "gain": {
+       "or": 14
+      }
+     }
+    ],
     [
      "Emprunter contre du bois",
      {
-      "bois": 12
+      "bois": 8
      },
      {
       "p": -3
      },
      {
       "gain": {
-       "or": 10
-      }
-     }
-    ],
-    [
-     "Emprunter contre votre parole",
-     {},
-     {
-      "a": 2
-     },
-     {
-      "gain": {
-       "or": 10
+       "or": 7
       }
      }
     ],
@@ -580,7 +591,7 @@
      "La raccompagner à la porte",
      {},
      {
-      "p": 1
+      "p": 2
      }
     ]
    ],
@@ -595,34 +606,30 @@
     1,
     5
    ],
-   "tx": "Le portrait du vieux seigneur pend toujours dans la grande salle. Les gens s'inclinent devant lui avant de vous parler.",
+   "tx": "Les gens s'inclinent encore devant le portrait. Le valet qui l'époussetait a oublié de le faire, et ses mains sont bandées.",
    "o": [
     [
-     "Le vendre au plus offrant",
+     "Rendre le salut obligatoire",
      {},
      {
-      "a": 2
-     },
-     {
-      "gain": {
-       "or": 8
-      }
+      "a": -2,
+      "p": 2
      }
     ],
     [
-     "L'offrir au temple",
+     "Le descendre à la cave",
      {
-      "bois": 3
+      "or": 4
      },
      {
-      "c": 1,
-      "a": -1
+      "p": -1
      }
     ],
     [
-     "Le laisser au mur",
+     "Regarder ailleurs",
      {},
      {
+      "a": 2,
       "p": 1
      }
     ]
@@ -703,61 +710,6 @@
  },
  "fin_texte": "Le pays vous a rendu les clés, cette fois en public. Le portrait du vieux seigneur penche un peu, et tout le monde fait semblant de ne pas le voir.",
  "en": {
-  "En faire graver un nouveau": "Have a new one cut",
-  "Confier la pelle aux Miliciens": "Hand the Militia the shovel",
-  "Gouverner sans sceau": "Rule without a seal",
-  "Le sceau du mort": "The Dead Man's Seal",
-  "Le vieux seigneur est enterré avec son sceau. Trois personnes vous ont déjà proposé d'aller le chercher.": "The old lord was buried with his seal. Three people have already offered to go and fetch it.",
-  "Le prendre sous votre toit": "Take him under your roof",
-  "Le confier au temple": "Entrust him to the temple",
-  "Le laisser à ses tuteurs": "Leave him to his guardians",
-  "L'héritier de neuf ans": "The Nine-Year-Old Heir",
-  "Les nobles ont trouvé un héritier : neuf ans, et déjà quatre tuteurs. L'enfant demande surtout s'il peut garder son chien.": "The nobles have found an heir: nine years old, with four guardians already. Mostly, the child asks if he can keep his dog.",
-  "Changer toute la cuisine": "Replace the whole kitchen",
-  "Accuser un tuteur devant tous": "Accuse a guardian before all",
-  "Offrir un autre chien": "Give him another dog",
-  "Le chien de l'héritier": "The Heir's Dog",
-  "Le chien de l'héritier n'a pas survécu au dîner. Il avait goûté l'assiette de l'enfant.": "The heir's dog did not survive dinner. He had tasted the child's plate.",
-  "Payer tout l'arriéré": "Pay the full arrears",
-  "Payer en grain": "Pay in grain",
-  "Leur rendre leur salut": "Return their salute",
-  "La solde en retard": "The Late Pay",
-  "Les miliciens n'ont pas touché leur solde depuis l'enterrement. Ils saluent encore, mais de la main gauche.": "The militia have not been paid since the funeral. They still salute, but with the left hand.",
-  "Payer le dernier cierge": "Pay for the last candle",
-  "Faire sonner la fin de l'office": "Ring the end of the service",
-  "Laisser prier": "Let them pray",
-  "L'office interminable": "The Endless Service",
-  "Le temple prie pour le vieux seigneur depuis quarante jours. Tant que l'office dure, il faut des cierges, et on ne moissonne pas.": "The temple has prayed for the old lord for forty days. While the service lasts, it needs candles, and nobody harvests.",
-  "Payer les dettes": "Pay the debts",
-  "Le lire sur la place": "Read it in the square",
-  "Le remettre sous le lit": "Put it back under the bed",
-  "Le second testament": "The Second Will",
-  "On a trouvé un second testament sous le lit du mort. Il lègue tout au premier qui paiera ses dettes de jeu.": "A second will has turned up under the dead man's bed. It leaves everything to whoever pays his gambling debts.",
-  "Racheter les meubles": "Buy the furniture back",
-  "Les faire raccompagner par la milice": "Have the militia see them out",
-  "Leur laisser l'armoire": "Let them have the wardrobe",
-  "Audience : les nobles": "Audience: The Nobles",
-  "Les nobles viennent réclamer les meubles du vieux seigneur. Ils ont apporté leurs propres charrettes.": "The nobles have come to claim the old lord's furniture. They brought their own carts.",
-  "Payer une prime à chacun": "Pay each of them a bonus",
-  "Les loger dans l'aile des nobles": "Lodge them in the nobles' wing",
-  "Répondre que vous réfléchissez": "Say you are thinking about it",
-  "Audience : la garnison": "Audience: The Garrison",
-  "Les sergents veulent savoir à qui ils obéissent. Ils ont laissé leurs armes à la porte, sauf les grandes.": "The sergeants want to know whom they obey. They left their weapons at the door, except the big ones.",
-  "Offrir plutôt un toit neuf": "Offer a new roof instead",
-  "Céder la chambre et le bois": "Give up the chamber and the firewood",
-  "Garder la chambre fermée": "Keep the chamber locked",
-  "Audience : le temple": "Audience: The Temple",
-  "Le temple demande la chambre du vieux seigneur pour y prier. Elle a la meilleure cheminée du pays.": "The temple asks for the old lord's bedchamber to pray in. It has the best fireplace in the land.",
-  "Emprunter contre du bois": "Borrow against timber",
-  "Emprunter contre votre parole": "Borrow against your word",
-  "La raccompagner à la porte": "Show her the door",
-  "La prêteuse": "The Moneylender",
-  "Mahaut prête de l'or aux régents, jamais aux rois. Les rois, dit-elle, n'ont pas peur d'elle.": "Mahaut lends gold to regents, never to kings. Kings, she says, are not afraid of her.",
-  "Le vendre au plus offrant": "Sell it to the highest bidder",
-  "L'offrir au temple": "Give it to the temple",
-  "Le laisser au mur": "Leave it on the wall",
-  "Le portrait du vieux": "The Old Man's Portrait",
-  "Le portrait du vieux seigneur pend toujours dans la grande salle. Les gens s'inclinent devant lui avant de vous parler.": "The old lord's portrait still hangs in the great hall. People bow to it before they speak to you.",
   "La régence": "The Regency",
   "Le vieux seigneur est mort sans héritier, et trois camps se partagent déjà ses meubles. Vous tenez les clés, pour l'instant.": "The old lord died without an heir, and three camps are already dividing his furniture. You hold the keys, for now.",
   "Ramener les trois camps sous 55 %": "Bring all three camps below 55%",
@@ -767,6 +719,61 @@
   "Lever un impôt exceptionnel pour les dettes du mort": "Levy a special tax for the dead man's debts",
   "Planter votre propre sceau sur une terre nouvelle": "Set your own seal on a new land",
   "Chasser les pillards venus pour l'héritage": "Drive off the looters come for the inheritance",
-  "Le pays vous a rendu les clés, cette fois en public. Le portrait du vieux seigneur penche un peu, et tout le monde fait semblant de ne pas le voir.": "The land has handed you the keys, in public this time. The old lord's portrait hangs a little crooked, and everyone pretends not to notice."
+  "Le pays vous a rendu les clés, cette fois en public. Le portrait du vieux seigneur penche un peu, et tout le monde fait semblant de ne pas le voir.": "The land has handed you the keys, in public this time. The old lord's portrait hangs a little crooked, and everyone pretends not to notice.",
+  "Le sceau du mort": "The Dead Man's Seal",
+  "Le vieux seigneur est enterré, le sceau au doigt. Le fossoyeur dit que le doigt ne pliera plus, et attend vos ordres.": "The old lord is buried with the seal on his finger. The gravedigger says the finger will not bend now, and awaits your orders.",
+  "Prendre le sceau, et le doigt": "Take the seal, and the finger",
+  "En faire graver un autre": "Have another one cut",
+  "Gouverner sans sceau": "Rule without a seal",
+  "L'héritier de neuf ans": "The Nine-Year-Old Heir",
+  "Les nobles ont trouvé un héritier de neuf ans, avec quatre tuteurs. L'enfant a déjà appris à goûter après le chien.": "The nobles have found an heir, nine years old, with four guardians. The child has already learned to eat after the dog.",
+  "Le garder en otage": "Keep him as a hostage",
+  "Lui donner une chambre gardée": "Give him a guarded room",
+  "Le laisser à ses tuteurs": "Leave him to his guardians",
+  "Le chien de l'héritier": "The Heir's Dog",
+  "Le chien est mort sous la table, et l'enfant a posé sa cuillère. La fille de cuisine, quatorze ans, est la seule à avoir pleuré.": "The dog died under the table, and the child put down his spoon. The kitchen girl, fourteen, was the only one who wept.",
+  "Accuser la fille de cuisine": "Blame the kitchen girl",
+  "Changer les cuisines et les plats": "Replace kitchens and dishes",
+  "Faire débarrasser la table": "Have the table cleared",
+  "La solde en retard": "The Late Pay",
+  "Les miliciens n'ont rien touché depuis l'enterrement. L'un d'eux a vendu sa hallebarde, un autre a vendu son lit, avec sa mère dedans.": "The militia have had nothing since the funeral. One sold his halberd, another sold his bed, with his mother still in it.",
+  "Leur laisser piller les faubourgs": "Let them loot the outskirts",
+  "Payer la moitié de l'arriéré": "Pay half the arrears",
+  "Promettre pour la lune prochaine": "Promise it for next moon",
+  "L'office des quarante jours": "The Forty-Day Service",
+  "Le temple veille le mort depuis quarante jours. Les veilleurs n'ont pas le droit de manger, et le plus jeune a douze ans.": "The temple has watched the dead man for forty days. The watchers may not eat, and the youngest is twelve.",
+  "Prolonger, et saisir leurs repas": "Extend it, seize their meals",
+  "Payer le dernier cierge": "Pay for the last candle",
+  "Laisser veiller": "Let them keep watch",
+  "Le second testament": "The Second Will",
+  "Le mort a misé aux dés la ferme de sa nourrice, et il a perdu. Elle a quatre-vingts ans, et le gagnant attend dans la cour.": "The dead man gambled away his old nurse's farm. She is eighty, and the winner is waiting in the courtyard.",
+  "Vendre la ferme vous-même": "Sell the farm yourself",
+  "Racheter la dette au gagnant": "Buy the debt from the winner",
+  "Laisser entrer le gagnant": "Let the winner in",
+  "Audience : les nobles": "Audience: The Nobles",
+  "Les nobles réclament les meubles du vieux seigneur. Ils ont apporté leurs charrettes, et le berceau de ses enfants morts est déjà dessus.": "The nobles claim the old lord's furniture. They brought their own carts, and his dead children's cradle is already loaded.",
+  "Garder leurs fils au donjon": "Hold their sons in the keep",
+  "Racheter les meubles": "Buy the furniture back",
+  "Leur laisser le berceau": "Let them have the cradle",
+  "Audience : la garnison": "Audience: The Garrison",
+  "Les sergents veulent savoir à qui ils obéissent. En attendant, ils ont enfermé leur capitaine au puits, avec une couverture.": "The sergeants want to know whom they obey. Meanwhile they have locked their captain in the well, with a blanket.",
+  "Remonter le capitaine, descendre un sergent": "Swap captain for a sergeant",
+  "Payer une prime à chacun": "Pay each man a bonus",
+  "Remettre la couverture": "Send down another blanket",
+  "Audience : le temple": "Audience: The Temple",
+  "Le temple veut la chambre du mort, et les trois servantes qui l'ont lavé. Elles ont touché ce qui appartient à la lune.": "The temple wants the dead man's chamber, and the three maids who washed him. They touched what belongs to the moon.",
+  "Livrer les trois servantes": "Hand over the three maids",
+  "Offrir un toit neuf au temple": "Give the temple a new roof",
+  "Fermer la chambre à clé": "Lock the chamber",
+  "La prêteuse": "The Moneylender",
+  "Mahaut prête aux régents contre des noms, pas contre des terres. Les gens de sa liste travaillent chez elle, jusqu'au dernier sou.": "Mahaut lends to regents against names, not land. The people on her list work in her house until the last coin.",
+  "Lui donner six noms": "Give her six names",
+  "Emprunter contre du bois": "Borrow against timber",
+  "La raccompagner à la porte": "Show her the door",
+  "Le portrait du vieux": "The Old Man's Portrait",
+  "Les gens s'inclinent encore devant le portrait. Le valet qui l'époussetait a oublié de le faire, et ses mains sont bandées.": "People still bow to the portrait. The valet who dusted it forgot to, and his hands are bandaged.",
+  "Rendre le salut obligatoire": "Make the bow compulsory",
+  "Le descendre à la cave": "Move it to the cellar",
+  "Regarder ailleurs": "Look the other way"
  }
 }

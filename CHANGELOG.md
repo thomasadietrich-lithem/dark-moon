@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.361 — 2026-12-22
+
+- Parties libres : les 66 événements sont réécrits en version noire (règle « Dilemmes durs » du standard d'écriture). Chaque fiche propose une option cruelle, une sortie neutre à coût modéré, puis laisser faire. Français et anglais ; ids, images, objectifs et attaques inchangés.
+- Robot : profil « neutre », qui prend toujours la sortie neutre d'un événement de partie libre quand il peut la payer.
+
 ## 0.0.360 (2026-12-22)
 
 - C549 : une bande bloquée 3 jours par une autre cherche un détour, sinon les deux bandes sœurs fusionnent.

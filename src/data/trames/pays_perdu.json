@@ -3,7 +3,7 @@
  "lunes_calendrier": {
   "continuer": true
  },
- "revision": 3,
+ "revision": 4,
  "famille": "reprendre",
  "titre": "Le pays perdu",
  "synopsis": "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. On ne bâtira rien avant d'avoir repris.",
@@ -168,32 +168,30 @@
     1,
     5
    ],
-   "tx": "Mahaut porte à la ceinture les clés de onze maisons perdues. Elle les compte chaque soir, à voix haute, sur la place.",
+   "tx": "Mahaut porte les clés de onze maisons perdues. Chaque soir, elle appelle les familles par leur nom, et sept ne répondent plus.",
    "o": [
     [
-     "Lui promettre la première maison",
+     "Donner les sept maisons aux soldats",
+     {},
      {
-      "bois": 6
-     },
-     {
-      "p": -2
+      "m": -2,
+      "p": 2
      }
     ],
     [
-     "L'emmener pour guide",
+     "Lui promettre la première maison",
      {
-      "nou": 5
+      "bois": 5
      },
      {
-      "m": 1,
       "p": -1
      }
     ],
     [
-     "Lui demander de compter chez elle",
+     "Lui prendre le trousseau",
      {},
      {
-      "p": 2
+      "p": 3
      }
     ]
    ],
@@ -208,35 +206,35 @@
     1,
     5
    ],
-   "tx": "Dans la première ferme reprise, la table est mise pour six. La soupe est froide depuis deux ans, et quelqu'un a fait la vaisselle.",
+   "tx": "Dans la ferme reprise, six assiettes sont mises. Sous le plancher, une fille de dix ans attend depuis deux ans qu'on l'appelle à table.",
    "o": [
     [
-     "Rendre la ferme à ses gens",
+     "L'interroger sur l'ennemi",
+     {},
      {
-      "bois": 5
+      "m": -2,
+      "p": 2
+     }
+    ],
+    [
+     "La confier à une famille",
+     {
+      "nou": 5
      },
      {
       "p": -2
      },
      {
       "gain": {
-       "population": 3
+       "population": 1
       }
      }
     ],
     [
-     "La donner aux soldats",
+     "Refermer le plancher",
      {},
      {
-      "m": 2
-     }
-    ],
-    [
-     "Brûler la table et les chaises",
-     {},
-     {
-      "p": 1,
-      "c": 1
+      "p": 4
      }
     ]
    ],
@@ -244,47 +242,46 @@
   },
   {
    "id": "pp_part",
-   "t": "La part du voisin",
+   "t": "La part du frère",
    "th": "eco",
    "ty": "K",
    "an": [
     1,
     5
    ],
-   "tx": "Garin a labouré le champ de son frère, mort là-bas. Le frère vient de rentrer, vivant, et de fort mauvaise humeur.",
+   "tx": "Garin a épousé la femme de son frère, mort là-bas. Le frère vient de rentrer, avec un bras, et il s'est assis à sa place.",
    "o": [
     [
-     "Leur payer un second attelage",
+     "Chasser celui qui laboure mal",
+     {},
      {
-      "or": 10
+      "p": 2
+     },
+     {
+      "gain": {
+       "nou": 10
+      }
+     }
+    ],
+    [
+     "Leur payer une seconde ferme",
+     {
+      "or": 8
      },
      {
       "p": -1
      },
      {
       "gain": {
-       "nou": 6
+       "nou": 3
       }
      }
     ],
     [
-     "Rendre le champ au frère",
+     "Les laisser à la même table",
      {},
      {
-      "a": 1
-     },
-     {
-      "gain": {
-       "nou": 4
-      }
-     }
-    ],
-    [
-     "Couper le champ en deux",
-     {},
-     {
-      "a": 1,
-      "p": 1
+      "p": 3
      }
     ]
    ],
@@ -299,32 +296,36 @@
     1,
     5
    ],
-   "tx": "Les anciens occupants ont laissé leurs os dans le puits du village. Le prêtre veut les bénir, le meunier veut boire.",
+   "tx": "Le puits du village est plein d'os, et certains ont encore leurs alliances. Les veuves sont venues avec des seaux.",
    "o": [
     [
-     "Payer l'office et le curage",
+     "Garder l'or, combler le puits",
+     {},
      {
-      "or": 9
+      "p": 2,
+      "c": 2
      },
      {
-      "c": 1,
-      "p": -2
+      "gain": {
+       "or": 12
+      }
      }
     ],
     [
-     "Creuser un autre puits",
+     "Payer le curage et l'office",
      {
-      "bois": 8
+      "or": 7
      },
      {
+      "p": -1,
       "c": -1
      }
     ],
     [
-     "Boire quand même",
+     "Tirer l'eau quand même",
      {},
      {
-      "p": 2,
+      "p": 3,
       "c": 1
      }
     ]
@@ -340,31 +341,32 @@
     1,
     5
    ],
-   "tx": "Mahaut a rendu quatre clés cette semaine. Les familles suivent avec les lits sur le dos, et il manque des toits.",
+   "tx": "Quatre familles rentrent avec leurs lits sur le dos. Un lit est vide, et la mère refuse qu'on y couche un autre enfant.",
    "o": [
     [
-     "Accueillir les quatre familles",
+     "Ne garder que les bras valides",
+     {},
      {
-      "nou": 8
+      "p": 3,
+      "m": -1
+     },
+     {
+      "gain": {
+       "population": 3
+      }
+     }
+    ],
+    [
+     "Loger les familles sous des bâches",
+     {
+      "bois": 6
      },
      {
       "p": -1
      },
      {
       "gain": {
-       "population": 5
-      }
-     }
-    ],
-    [
-     "N'en prendre que deux",
-     {},
-     {
-      "a": 1
-     },
-     {
-      "gain": {
-       "population": 2
+       "population": 3
       }
      }
     ],
@@ -372,7 +374,7 @@
      "Les faire attendre dehors",
      {},
      {
-      "p": 2
+      "p": 3
      }
     ]
    ],
@@ -387,31 +389,31 @@
     1,
     5
    ],
-   "tx": "Raoul a fui le jour où le pays est tombé. Il sait par où les morts sont entrés, et il le dit sans lever les yeux.",
+   "tx": "Raoul a ouvert la porte et couru, le jour où le pays est tombé. Il revient dire par où ils sont entrés, et demande des nouvelles de sa sœur.",
    "o": [
     [
-     "L'armer et le mettre devant",
+     "L'envoyer en tête, sans arme",
+     {},
      {
-      "or": 8
+      "m": -2,
+      "p": -1
+     }
+    ],
+    [
+     "Payer ce qu'il sait",
+     {
+      "or": 7
      },
      {
       "p": -3
      }
     ],
     [
-     "Le livrer aux Miliciens",
-     {},
-     {
-      "m": -1,
-      "p": 1
-     }
-    ],
-    [
-     "Le renvoyer sans un mot",
+     "Le rendre à la foule",
      {},
      {
       "m": 1,
-      "p": 1
+      "p": 2
      }
     ]
    ],
@@ -426,36 +428,34 @@
     1,
     5
    ],
-   "tx": "On a repêché l'enseigne de l'auberge dans la rivière. L'aubergiste veut la raccrocher tout de suite, avant même de rebâtir l'auberge.",
+   "tx": "On a repêché l'enseigne de l'auberge. L'aubergiste s'y était attaché avec ses deux filles, et lui seul a flotté.",
    "o": [
     [
-     "Lui bâtir au moins un mur",
+     "Le remettre au travail demain",
+     {},
      {
-      "bois": 6
+      "p": 2
+     },
+     {
+      "gain": {
+       "or": 7
+      }
+     }
+    ],
+    [
+     "Lui rebâtir un toit",
+     {
+      "bois": 5
      },
      {
       "p": -1
      }
     ],
     [
-     "Lui prêter un tonneau",
-     {
-      "nou": 4
-     },
-     {
-      "m": 1
-     }
-    ],
-    [
-     "La garder pour le feu",
+     "Rejeter l'enseigne à l'eau",
      {},
      {
-      "p": 1
-     },
-     {
-      "gain": {
-       "bois": 3
-      }
+      "p": 3
      }
     ]
    ],
@@ -539,41 +539,6 @@
  },
  "fin_texte": "Mahaut a ouvert la onzième porte et posé le trousseau sur la table. Elle dit que la soupe est à refaire.",
  "en": {
-  "Lui promettre la première maison": "Promise her the first house",
-  "L'emmener pour guide": "Take her as a guide",
-  "Lui demander de compter chez elle": "Ask her to count at home",
-  "Le trousseau de Mahaut": "Mahaut's Keys",
-  "Mahaut porte à la ceinture les clés de onze maisons perdues. Elle les compte chaque soir, à voix haute, sur la place.": "At her belt Mahaut carries the keys to eleven lost houses. She counts them every evening, out loud, in the square.",
-  "Rendre la ferme à ses gens": "Return the farm to its people",
-  "La donner aux soldats": "Give it to the soldiers",
-  "Brûler la table et les chaises": "Burn the table and chairs",
-  "La table mise": "The Laid Table",
-  "Dans la première ferme reprise, la table est mise pour six. La soupe est froide depuis deux ans, et quelqu'un a fait la vaisselle.": "In the first farm retaken, the table is laid for six. The soup has been cold for two years, and someone has done the dishes.",
-  "Leur payer un second attelage": "Buy them a second plough team",
-  "Rendre le champ au frère": "Give the field to the brother",
-  "Couper le champ en deux": "Split the field in two",
-  "La part du voisin": "The Neighbour's Share",
-  "Garin a labouré le champ de son frère, mort là-bas. Le frère vient de rentrer, vivant, et de fort mauvaise humeur.": "Garin has ploughed the field of his brother, dead out there. The brother has just come home, alive and in a foul mood.",
-  "Payer l'office et le curage": "Pay for the rite and the dredging",
-  "Creuser un autre puits": "Dig another well",
-  "Boire quand même": "Drink anyway",
-  "Les os dans le puits": "Bones in the Well",
-  "Les anciens occupants ont laissé leurs os dans le puits du village. Le prêtre veut les bénir, le meunier veut boire.": "The former occupants left their bones in the village well. The priest wants to bless them, the miller wants to drink.",
-  "Accueillir les quatre familles": "Take in the four families",
-  "N'en prendre que deux": "Take only two",
-  "Les faire attendre dehors": "Make them wait outside",
-  "Ceux qui rentrent": "Those Coming Home",
-  "Mahaut a rendu quatre clés cette semaine. Les familles suivent avec les lits sur le dos, et il manque des toits.": "Mahaut has handed back four keys this week. The families follow with beds on their backs, and there are not enough roofs.",
-  "L'armer et le mettre devant": "Arm him and put him in front",
-  "Le livrer aux Miliciens": "Hand him to the Militia",
-  "Le renvoyer sans un mot": "Dismiss him without a word",
-  "Le déserteur de l'an passé": "Last Year's Deserter",
-  "Raoul a fui le jour où le pays est tombé. Il sait par où les morts sont entrés, et il le dit sans lever les yeux.": "Raoul ran the day the land fell. He knows where the dead came in, and says so without looking up.",
-  "Lui bâtir au moins un mur": "Build him at least one wall",
-  "Lui prêter un tonneau": "Lend him a barrel",
-  "La garder pour le feu": "Keep it for firewood",
-  "L'enseigne de l'auberge": "The Inn Sign",
-  "On a repêché l'enseigne de l'auberge dans la rivière. L'aubergiste veut la raccrocher tout de suite, avant même de rebâtir l'auberge.": "The inn sign has been fished out of the river. The innkeeper wants it hung at once, before the inn is even rebuilt.",
   "Le pays perdu": "The Lost Land",
   "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. On ne bâtira rien avant d'avoir repris.": "You have a citadel left, and the keys to houses others have moved into. Nothing gets built until it is won back.",
   "Reprendre la ferme aux six couverts": "Retake the farm with six places laid",
@@ -581,6 +546,41 @@
   "Reprendre le village du puits": "Retake the village with the well",
   "Rendre courage au pays : la Peur à 35 ou moins": "Give the land heart: Fear at 35 or less",
   "Reprendre le bourg, la dernière clé du trousseau": "Retake the town, the last key on the ring",
-  "Mahaut a ouvert la onzième porte et posé le trousseau sur la table. Elle dit que la soupe est à refaire.": "Mahaut has opened the eleventh door and laid the ring of keys on the table. She says the soup needs making again."
+  "Mahaut a ouvert la onzième porte et posé le trousseau sur la table. Elle dit que la soupe est à refaire.": "Mahaut has opened the eleventh door and laid the ring of keys on the table. She says the soup needs making again.",
+  "Le trousseau de Mahaut": "Mahaut's Keys",
+  "Mahaut porte les clés de onze maisons perdues. Chaque soir, elle appelle les familles par leur nom, et sept ne répondent plus.": "Mahaut carries the keys to eleven lost houses. Each evening she calls the families by name, and seven no longer answer.",
+  "Donner les sept maisons aux soldats": "Give soldiers the seven houses",
+  "Lui promettre la première maison": "Promise her the first house",
+  "Lui prendre le trousseau": "Take the keys from her",
+  "La table mise": "The Laid Table",
+  "Dans la ferme reprise, six assiettes sont mises. Sous le plancher, une fille de dix ans attend depuis deux ans qu'on l'appelle à table.": "In the farm retaken, six plates are laid. Under the floor, a ten-year-old girl has waited two years to be called to dinner.",
+  "L'interroger sur l'ennemi": "Question her about the enemy",
+  "La confier à une famille": "Place her with a family",
+  "Refermer le plancher": "Close the floor again",
+  "La part du frère": "The Brother's Share",
+  "Garin a épousé la femme de son frère, mort là-bas. Le frère vient de rentrer, avec un bras, et il s'est assis à sa place.": "Garin married his brother's wife after the brother died out there. The brother is home, one arm short, sitting in his old chair.",
+  "Chasser celui qui laboure mal": "Banish the one who ploughs badly",
+  "Leur payer une seconde ferme": "Pay for a second farm",
+  "Les laisser à la même table": "Leave them at one table",
+  "Les os dans le puits": "Bones in the Well",
+  "Le puits du village est plein d'os, et certains ont encore leurs alliances. Les veuves sont venues avec des seaux.": "The village well is full of bones, and some still wear their wedding rings. The widows have come with buckets.",
+  "Garder l'or, combler le puits": "Keep the gold, fill the well",
+  "Payer le curage et l'office": "Pay for dredging and rites",
+  "Tirer l'eau quand même": "Draw the water anyway",
+  "Ceux qui rentrent": "Those Coming Home",
+  "Quatre familles rentrent avec leurs lits sur le dos. Un lit est vide, et la mère refuse qu'on y couche un autre enfant.": "Four families are coming home with beds on their backs. One bed is empty, and the mother will not let another child sleep in it.",
+  "Ne garder que les bras valides": "Keep only the able-bodied",
+  "Loger les familles sous des bâches": "House them under canvas",
+  "Les faire attendre dehors": "Make them wait outside",
+  "Le déserteur de l'an passé": "Last Year's Deserter",
+  "Raoul a ouvert la porte et couru, le jour où le pays est tombé. Il revient dire par où ils sont entrés, et demande des nouvelles de sa sœur.": "Raoul opened the gate and ran the day the land fell. He has come to say how they got in, and asks after his sister.",
+  "L'envoyer en tête, sans arme": "Send him in front, unarmed",
+  "Payer ce qu'il sait": "Pay for what he knows",
+  "Le rendre à la foule": "Give him to the crowd",
+  "L'enseigne de l'auberge": "The Inn Sign",
+  "On a repêché l'enseigne de l'auberge. L'aubergiste s'y était attaché avec ses deux filles, et lui seul a flotté.": "The inn sign has been fished from the river. The innkeeper had tied himself to it with his two daughters, and only he floated.",
+  "Le remettre au travail demain": "Put him to work tomorrow",
+  "Lui rebâtir un toit": "Rebuild a roof for him",
+  "Rejeter l'enseigne à l'eau": "Throw the sign back"
  }
 }

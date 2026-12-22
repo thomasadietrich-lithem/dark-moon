@@ -1,6 +1,6 @@
 {
  "id": "bouches",
- "revision": 3,
+ "revision": 4,
  "famille": "survivre",
  "titre": "Trop de bouches",
  "synopsis": "Le pays voisin a brûlé, et tout le monde est venu dîner chez vous. La marmite est petite, et ce qui les suivait arrive aussi.",
@@ -220,34 +220,31 @@
     1,
     5
    ],
-   "tx": "Le pays voisin a brûlé, et ses gens sont devant la porte, le bol à la main. Ils ont fait la queue par ordre d'âge.",
+   "tx": "Le pays voisin a brûlé, et ses gens attendent à la porte, un bol à la main. Les mères ont mis les plus maigres devant.",
    "o": [
     [
-     "Ouvrir à tous",
+     "Prendre les bras, laisser les enfants",
+     {},
      {
-      "nou": 6
-     },
-     {
-      "p": -2,
-      "a": 1
+      "p": 3
      },
      {
       "gain": {
-       "population": 6
+       "population": 5
       }
      }
     ],
     [
-     "Ouvrir aux plus jeunes",
+     "Ouvrir à tous, ration d'un bol",
      {
-      "nou": 3
+      "nou": 6
      },
      {
-      "p": 1
+      "p": -1
      },
      {
       "gain": {
-       "population": 3
+       "population": 4
       }
      }
     ],
@@ -255,7 +252,7 @@
      "Garder la porte fermée",
      {},
      {
-      "p": 3,
+      "p": 4,
       "c": 1
      }
     ]
@@ -271,59 +268,24 @@
     1,
     5
    ],
-   "tx": "Perrine, à la marmite, ajoute de l'eau depuis neuf jours. Elle prévient : demain, ce sera de l'eau, avec un peu de soupe.",
+   "tx": "Perrine, à la marmite, a trois louches : une pour ceux d'ici, une pour les réfugiés, une trouée. Elle demande qui aura la troisième.",
    "o": [
     [
-     "Acheter des fèves",
-     {
-      "or": 9
-     },
-     {
-      "p": -1
-     },
-     {
-      "gain": {
-       "nou": 12
-      }
-     }
-    ],
-    [
-     "Saisir les caves des nobles",
-     {},
-     {
-      "a": 3
-     },
-     {
-      "gain": {
-       "nou": 12
-      }
-     }
-    ],
-    [
-     "Servir l'eau avec le sourire",
+     "La donner aux malades",
      {},
      {
       "p": 2
-     }
-    ]
-   ],
-   "gravure": "g_bat_briqueterie.png"
-  },
-  {
-   "id": "tb_cuisine",
-   "t": "La recette de là-bas",
-   "th": "com",
-   "ty": "K",
-   "an": [
-    1,
-    5
-   ],
-   "tx": "Les réfugiées font du pain avec des glands, et il est meilleur que le nôtre. Le boulanger demande leur expulsion.",
-   "o": [
-    [
-     "Leur construire un four",
+     },
      {
-      "bois": 8
+      "gain": {
+       "nou": 14
+      }
+     }
+    ],
+    [
+     "Acheter des fèves",
+     {
+      "or": 7
      },
      {
       "p": -1
@@ -335,20 +297,54 @@
      }
     ],
     [
-     "Les associer au boulanger",
+     "La laisser choisir",
+     {},
      {
-      "or": 5
+      "p": 3
+     }
+    ]
+   ],
+   "gravure": "g_bat_briqueterie.png"
+  },
+  {
+   "id": "tb_cuisine",
+   "t": "La viande des réfugiés",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les réfugiés ont de la viande séchée, et ils refusent de dire d'où elle vient. Ils n'en donnent jamais aux enfants.",
+   "o": [
+    [
+     "La saisir et la servir",
+     {},
+     {
+      "p": 2,
+      "c": 2
      },
      {
-      "p": -2
+      "gain": {
+       "nou": 14
+      }
      }
     ],
     [
-     "Protéger le boulanger",
+     "L'enterrer et donner du pain",
+     {
+      "nou": 6
+     },
+     {
+      "p": -1,
+      "c": -1
+     }
+    ],
+    [
+     "Ne pas poser la question",
      {},
      {
-      "a": 1,
-      "p": 1
+      "p": 3
      }
     ]
    ],
@@ -363,32 +359,34 @@
     1,
     5
    ],
-   "tx": "Il y a un lit pour trois : on dort par tiers, au sifflet. Le siffleur, lui, n'a pas dormi depuis lundi.",
+   "tx": "On dort par tiers, au sifflet. Un vieux couvreur ne s'est pas levé au sien, et trois personnes attendent que le lit refroidisse.",
    "o": [
     [
-     "Clouer des lits superposés",
+     "Mettre les vieux dehors la nuit",
+     {},
      {
-      "bois": 10
+      "p": 3
      },
      {
-      "p": -3
+      "gain": {
+       "nou": 6
+      }
      }
     ],
     [
-     "Ouvrir le temple la nuit",
+     "Clouer des lits superposés",
      {
-      "or": 4
+      "bois": 8
      },
      {
-      "c": 1,
       "p": -2
      }
     ],
     [
-     "Changer de siffleur",
+     "Siffler plus fort",
      {},
      {
-      "p": 1
+      "p": 2
      }
     ]
    ],
@@ -403,38 +401,32 @@
     1,
     5
    ],
-   "tx": "On a pris un voleur : un pain sous la chemise, et cinq enfants derrière lui. Les miliciens attendent un exemple.",
+   "tx": "Le voleur a un pain sous la chemise et cinq enfants derrière lui. L'aîné, onze ans, dit que c'était lui.",
    "o": [
     [
-     "Payer le pain vous-même",
+     "Punir l'aîné devant la file",
+     {},
      {
-      "or": 5
-     },
-     {
-      "p": -2,
-      "m": 1
+      "p": -1,
+      "m": -2,
+      "c": 2
      }
     ],
     [
-     "Le mettre au fournil",
+     "Mettre le père au fournil",
      {
-      "nou": 4
+      "nou": 5
      },
      {
       "p": -1
-     },
-     {
-      "gain": {
-       "population": 1
-      }
      }
     ],
     [
-     "Faire l'exemple",
+     "Laisser la file juger",
      {},
      {
-      "m": -2,
-      "p": 2
+      "p": 3,
+      "m": 1
      }
     ]
    ],
@@ -449,15 +441,14 @@
     1,
     5
    ],
-   "tx": "Le clergé brûle chaque soir la première part du repas, pour la lune. La lune n'a jamais fini son assiette.",
+   "tx": "Le clergé brûle la première part de chaque repas, pour la lune. Un garçon s'est brûlé les mains en la reprenant.",
    "o": [
     [
-     "Offrir de l'encens à la place",
+     "Donner le garçon au temple",
+     {},
      {
-      "or": 8
-     },
-     {
-      "c": -2
+      "c": -3,
+      "p": 2
      },
      {
       "gain": {
@@ -466,23 +457,21 @@
      }
     ],
     [
-     "Donner la part aux malades",
-     {},
+     "Offrir de l'encens à la place",
      {
-      "c": 2,
-      "p": -1
+      "or": 6
      },
      {
-      "gain": {
-       "nou": 5
-      }
+      "c": -1,
+      "p": -1
      }
     ],
     [
      "Laisser brûler",
      {},
      {
-      "c": -1
+      "c": 1,
+      "p": 1
      },
      {
       "perte_pct": {
@@ -502,41 +491,34 @@
     1,
     5
    ],
-   "tx": "Un cavalier vient chercher les siens : le pays voisin ne brûle plus. La moitié fait ses paquets, l'autre fait semblant de dormir.",
+   "tx": "Un cavalier vient chercher les siens : là-bas, il faut des bras pour enterrer. Il a une liste, et des enfants sont dessus.",
    "o": [
     [
-     "Leur donner du grain pour la route",
+     "Lui vendre toute la liste",
+     {},
      {
-      "nou": 10
-     },
-     {
-      "p": -3
-     }
-    ],
-    [
-     "Convaincre les bras forts de rester",
-     {
-      "or": 8
-     },
-     {
-      "m": -1
+      "p": 3
      },
      {
       "gain": {
-       "population": 3
+       "or": 14
       }
      }
     ],
     [
-     "Laisser chacun décider",
-     {},
+     "Laisser partir les volontaires, nourris",
      {
-      "p": -1
+      "nou": 7
      },
      {
-      "perte_pct": {
-       "population": 10
-      }
+      "p": -2
+     }
+    ],
+    [
+     "Le laisser faire l'appel",
+     {},
+     {
+      "p": 3
      }
     ]
    ],
@@ -551,28 +533,14 @@
     1,
     5
    ],
-   "tx": "Un vieil homme fait bouillir un caillou devant la foule et réclame juste une carotte. Il en a déjà reçu quarante.",
+   "tx": "Un vieil homme fait bouillir un caillou devant la foule. C'est la troisième nuit, et les enfants disent que la soupe est bonne.",
    "o": [
     [
-     "Fournir le sel",
-     {
-      "or": 4
-     },
-     {
-      "p": -2
-     },
-     {
-      "gain": {
-       "nou": 8
-      }
-     }
-    ],
-    [
-     "L'engager en cuisine",
-     {
-      "or": 7
-     },
+     "Servir la même à tous",
      {},
+     {
+      "p": 2
+     },
      {
       "gain": {
        "nou": 12
@@ -580,10 +548,19 @@
      }
     ],
     [
-     "Goûter le caillou",
+     "Y jeter des carottes, la nuit",
+     {
+      "nou": 5
+     },
+     {
+      "p": -2
+     }
+    ],
+    [
+     "Lui laisser la foule",
      {},
      {
-      "p": -1
+      "p": 2
      }
     ]
    ],
@@ -598,29 +575,27 @@
     1,
     5
    ],
-   "tx": "La file d'attente a sa chanson, avec quarante couplets. Le trente-huitième parle de vous, et il rime très bien.",
+   "tx": "La file a une chanson, un couplet par personne qui n'a pas tenu jusqu'à la marmite. Elle en est au trente-huitième.",
    "o": [
     [
-     "Offrir une tournée au poète",
+     "Interdire la chanson sous peine d'exil",
+     {},
      {
-      "or": 5
+      "p": -1,
+      "m": 2
+     }
+    ],
+    [
+     "Ouvrir une seconde marmite",
+     {
+      "nou": 6
      },
      {
       "p": -3
      }
     ],
     [
-     "Commander un quarante et unième couplet",
-     {
-      "nou": 4
-     },
-     {
-      "p": -1,
-      "a": -1
-     }
-    ],
-    [
-     "Interdire le trente-huitième",
+     "Écouter jusqu'au bout",
      {},
      {
       "p": 2
@@ -687,51 +662,6 @@
  },
  "fin_texte": "La file a disparu un matin, sans bruit. Sur la marmite, quelqu'un a gravé le trente-huitième couplet.",
  "en": {
-  "Ouvrir à tous": "Open to everyone",
-  "Ouvrir aux plus jeunes": "Open to the youngest",
-  "Garder la porte fermée": "Keep the gate shut",
-  "Ils ont apporté leurs bols": "They Brought Their Bowls",
-  "Le pays voisin a brûlé, et ses gens sont devant la porte, le bol à la main. Ils ont fait la queue par ordre d'âge.": "The next land over has burned, and its people stand at the gate, bowl in hand. They have queued in order of age.",
-  "Acheter des fèves": "Buy beans",
-  "Saisir les caves des nobles": "Seize the nobles' cellars",
-  "Servir l'eau avec le sourire": "Serve the water with a smile",
-  "La soupe allongée": "The Watered Soup",
-  "Perrine, à la marmite, ajoute de l'eau depuis neuf jours. Elle prévient : demain, ce sera de l'eau, avec un peu de soupe.": "Perrine, at the cauldron, has been adding water for nine days. She warns you: tomorrow it will be water, with a little soup.",
-  "Leur construire un four": "Build them an oven",
-  "Les associer au boulanger": "Partner them with the baker",
-  "Protéger le boulanger": "Protect the baker",
-  "La recette de là-bas": "The Recipe from Over There",
-  "Les réfugiées font du pain avec des glands, et il est meilleur que le nôtre. Le boulanger demande leur expulsion.": "The refugee women make bread from acorns, and it is better than ours. The baker demands their expulsion.",
-  "Clouer des lits superposés": "Nail together bunk beds",
-  "Ouvrir le temple la nuit": "Open the temple at night",
-  "Changer de siffleur": "Change the whistler",
-  "Les lits à tour de rôle": "Beds by Turns",
-  "Il y a un lit pour trois : on dort par tiers, au sifflet. Le siffleur, lui, n'a pas dormi depuis lundi.": "There is one bed for every three: people sleep in shifts, by whistle. The whistler himself has not slept since Monday.",
-  "Payer le pain vous-même": "Pay for the loaf yourself",
-  "Le mettre au fournil": "Put him to work at the ovens",
-  "Faire l'exemple": "Make the example",
-  "Le voleur de pain": "The Bread Thief",
-  "On a pris un voleur : un pain sous la chemise, et cinq enfants derrière lui. Les miliciens attendent un exemple.": "A thief has been caught: one loaf under the shirt, five children behind him. The militia are waiting for an example.",
-  "Offrir de l'encens à la place": "Offer incense instead",
-  "Donner la part aux malades": "Give the share to the sick",
-  "Laisser brûler": "Let it burn",
-  "La part de la lune": "The Moon's Share",
-  "Le clergé brûle chaque soir la première part du repas, pour la lune. La lune n'a jamais fini son assiette.": "Each evening the clergy burn the first share of the meal for the moon. The moon has never once cleared its plate.",
-  "Leur donner du grain pour la route": "Give them grain for the road",
-  "Convaincre les bras forts de rester": "Persuade the strong ones to stay",
-  "Laisser chacun décider": "Let everyone decide",
-  "Le cavalier du pays brûlé": "The Rider from the Burned Land",
-  "Un cavalier vient chercher les siens : le pays voisin ne brûle plus. La moitié fait ses paquets, l'autre fait semblant de dormir.": "A rider has come for his people: the neighbouring land no longer burns. Half are packing, the other half pretend to be asleep.",
-  "Fournir le sel": "Supply the salt",
-  "L'engager en cuisine": "Hire him for the kitchen",
-  "Goûter le caillou": "Taste the stone",
-  "La soupe au caillou": "Stone Soup",
-  "Un vieil homme fait bouillir un caillou devant la foule et réclame juste une carotte. Il en a déjà reçu quarante.": "An old man is boiling a stone before the crowd and asks only for a carrot. He has been given forty so far.",
-  "Offrir une tournée au poète": "Buy the poet a round",
-  "Commander un quarante et unième couplet": "Commission a forty-first verse",
-  "Interdire le trente-huitième": "Ban the thirty-eighth",
-  "La chanson de la file": "The Queue Song",
-  "La file d'attente a sa chanson, avec quarante couplets. Le trente-huitième parle de vous, et il rime très bien.": "The queue has its own song, forty verses long. The thirty-eighth is about you, and it rhymes very well.",
   "Trop de bouches": "Too Many Mouths",
   "Le pays voisin a brûlé, et tout le monde est venu dîner chez vous. La marmite est petite, et ce qui les suivait arrive aussi.": "The next land over has burned, and everyone has come to dine with you. The pot is small, and what was following them is coming too.",
   "Prendre une terre qui nourrit": "Take a land that feeds people",
@@ -742,6 +672,51 @@
   "Faire garder par une escouade une terre qui produit": "Have a squad guard a producing land",
   "Défendre la citadelle et sa marmite": "Defend the citadel and its cauldron",
   "Arrêter ce qui a brûlé le pays voisin": "Stop what burned the land next door",
-  "La file a disparu un matin, sans bruit. Sur la marmite, quelqu'un a gravé le trente-huitième couplet.": "One morning the queue was gone, without a sound. On the cauldron, someone had engraved the thirty-eighth verse."
+  "La file a disparu un matin, sans bruit. Sur la marmite, quelqu'un a gravé le trente-huitième couplet.": "One morning the queue was gone, without a sound. On the cauldron, someone had engraved the thirty-eighth verse.",
+  "Ils ont apporté leurs bols": "They Brought Their Bowls",
+  "Le pays voisin a brûlé, et ses gens attendent à la porte, un bol à la main. Les mères ont mis les plus maigres devant.": "The next land over has burned, and its people wait at the gate, bowl in hand. The mothers put the thinnest ones in front.",
+  "Prendre les bras, laisser les enfants": "Take workers, leave the children",
+  "Ouvrir à tous, ration d'un bol": "Admit all, one bowl each",
+  "Garder la porte fermée": "Keep the gate shut",
+  "La soupe allongée": "The Watered Soup",
+  "Perrine, à la marmite, a trois louches : une pour ceux d'ici, une pour les réfugiés, une trouée. Elle demande qui aura la troisième.": "Perrine, at the cauldron, has three ladles: one for locals, one for refugees, one with holes. She asks who gets the third.",
+  "La donner aux malades": "Use it for the sick",
+  "Acheter des fèves": "Buy beans",
+  "La laisser choisir": "Let her decide",
+  "La viande des réfugiés": "The Refugees' Meat",
+  "Les réfugiés ont de la viande séchée, et ils refusent de dire d'où elle vient. Ils n'en donnent jamais aux enfants.": "The refugees have dried meat and will not say where it came from. They never give any to the children.",
+  "La saisir et la servir": "Seize it and serve it",
+  "L'enterrer et donner du pain": "Bury it and give bread",
+  "Ne pas poser la question": "Leave the question unasked",
+  "Les lits à tour de rôle": "Beds by Turns",
+  "On dort par tiers, au sifflet. Un vieux couvreur ne s'est pas levé au sien, et trois personnes attendent que le lit refroidisse.": "People sleep in shifts, by whistle. An old roofer did not get up at his, and three people are waiting for the bed to cool.",
+  "Mettre les vieux dehors la nuit": "Put the old outside at night",
+  "Clouer des lits superposés": "Nail together bunk beds",
+  "Siffler plus fort": "Blow the whistle louder",
+  "Le voleur de pain": "The Bread Thief",
+  "Le voleur a un pain sous la chemise et cinq enfants derrière lui. L'aîné, onze ans, dit que c'était lui.": "The thief has a loaf under his shirt and five children behind him. The eldest, eleven, says that he did it.",
+  "Punir l'aîné devant la file": "Punish the boy before all",
+  "Mettre le père au fournil": "Put the father at the ovens",
+  "Laisser la file juger": "Let the queue judge",
+  "La part de la lune": "The Moon's Share",
+  "Le clergé brûle la première part de chaque repas, pour la lune. Un garçon s'est brûlé les mains en la reprenant.": "The clergy burn the first share of every meal for the moon. A boy burned his hands taking it back.",
+  "Donner le garçon au temple": "Give the boy to the temple",
+  "Offrir de l'encens à la place": "Offer incense instead",
+  "Laisser brûler": "Let it burn",
+  "Le cavalier du pays brûlé": "The Rider from the Burned Land",
+  "Un cavalier vient chercher les siens : là-bas, il faut des bras pour enterrer. Il a une liste, et des enfants sont dessus.": "A rider has come for his people: back there, hands are needed for the burying. He has a list, and children are on it.",
+  "Lui vendre toute la liste": "Sell him the whole list",
+  "Laisser partir les volontaires, nourris": "Let volunteers go, well fed",
+  "Le laisser faire l'appel": "Let him call the roll",
+  "La soupe au caillou": "Stone Soup",
+  "Un vieil homme fait bouillir un caillou devant la foule. C'est la troisième nuit, et les enfants disent que la soupe est bonne.": "An old man is boiling a stone before the crowd. It is the third night, and the children say the soup is good.",
+  "Servir la même à tous": "Serve the same to everyone",
+  "Y jeter des carottes, la nuit": "Slip carrots in at night",
+  "Lui laisser la foule": "Leave the crowd to him",
+  "La chanson de la file": "The Queue Song",
+  "La file a une chanson, un couplet par personne qui n'a pas tenu jusqu'à la marmite. Elle en est au trente-huitième.": "The queue has a song, one verse for each person who never reached the cauldron. It is on the thirty-eighth.",
+  "Interdire la chanson sous peine d'exil": "Ban the song, on pain of exile",
+  "Ouvrir une seconde marmite": "Open a second cauldron",
+  "Écouter jusqu'au bout": "Listen to the end"
  }
 }

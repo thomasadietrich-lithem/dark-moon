@@ -16,7 +16,7 @@ export const coutDe = (o: Option): Record<string, number> =>
   Object.fromEntries(Object.entries(o[1] as Record<string, number>).map(([k, v]) => [STOCK_DE[k] ?? k, v]));
 
 export class Fenetres {
-  constructor(private p: Prises, private noter: (s: string) => void) {}
+  constructor(private p: Prises, private noter: (s: string) => void, private neutre = false) {}
 
   /** Note d'une option : ce qu'elle rapporte moins ce qu'elle coûte, Peur et factions comprises. */
   note(e: Evenement, i: number): number {
@@ -76,6 +76,16 @@ export class Fenetres {
     return best;
   }
 
+  /** Profil « neutre » : la 2e des trois options d'un événement de la partie libre (cruelle, sortie neutre, laisser faire). */
+  private sortieNeutre(e: Evenement): number | undefined {
+    if (!this.neutre || this.p.jeu().mode !== "libre" || e.o.length !== 3) return undefined;
+    const sc = this.p.sc();
+    if (![...sc.evenements, ...(sc.lunes_sang ?? [])].some((x) => x.id === e.id)) return undefined;
+    if (this.payable(e.o[1])) return 1;
+    this.noter(`sortie neutre trop chère : ${e.t}`);
+    return undefined;
+  }
+
   /** L'affaire qui attend sur le losange, s'il y en a une. */
   enAttente(): Evenement | undefined {
     const a = this.p.jeu().alerteEvt;
@@ -95,7 +105,7 @@ export class Fenetres {
     // la fiche montre les options payantes d'abord, les gratuites ensuite
     const gratuite = (i: number) => Number(Object.keys(courant.o[i][1]).length === 0);
     const ordre = courant.o.map((_, i) => i).sort((a, b) => gratuite(a) - gratuite(b));
-    const i = this.meilleure(courant, true);
+    const i = this.sortieNeutre(courant) ?? this.meilleure(courant, true);
     const b = bs[ordre.indexOf(i)];
     if (!b || b.disabled) {
       bs.find((x) => !x.disabled)?.click();

@@ -1,6 +1,6 @@
 {
  "id": "cordeau",
- "revision": 4,
+ "revision": 5,
  "famille": "tenir",
  "titre": "Pas une terre de plus",
  "synopsis": "Au-delà du cordeau, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.",
@@ -205,30 +205,41 @@
     1,
     5
    ],
-   "tx": "La capitaine Aldith a tendu un cordeau autour de vos terres. Ce qui est dedans se garde, ce qui est dehors se regrette.",
+   "tx": "La capitaine Aldith a tendu un cordeau autour de vos terres. Il reste neuf personnes de l'autre côté, et elles ont apporté une échelle.",
    "o": [
     [
-     "Doubler le cordeau de pieux",
+     "Leur prendre l'échelle",
+     {},
      {
-      "bois": 10
+      "p": 2,
+      "m": -2
      },
      {
-      "p": -2
+      "gain": {
+       "bois": 6
+      }
      }
     ],
     [
-     "Laisser Aldith choisir les postes",
-     {},
+     "Les faire entrer un par un",
      {
-      "m": 2,
+      "nou": 7
+     },
+     {
       "p": -1
+     },
+     {
+      "gain": {
+       "population": 2
+      }
      }
     ],
     [
-     "Faire retirer le cordeau",
+     "Tendre la corde plus haut",
      {},
      {
-      "p": 2
+      "p": 3,
+      "m": 1
      }
     ]
    ],
@@ -243,37 +254,35 @@
     1,
     5
    ],
-   "tx": "Le cordeau passe au milieu de la cuisine du vieux Josse. Il dort dedans et mange dehors, pour faire plaisir à tout le monde.",
+   "tx": "Le cordeau coupe la maison du vieux Josse en deux. Le lit de sa femme malade est du mauvais côté.",
    "o": [
     [
-     "Déplacer sa maison, planche par planche",
+     "Murer la maison au cordeau",
+     {},
      {
-      "bois": 8
+      "p": 3,
+      "m": -1
+     },
+     {
+      "gain": {
+       "bois": 8
+      }
+     }
+    ],
+    [
+     "Déplacer le lit et la cloison",
+     {
+      "bois": 6
      },
      {
       "p": -1
      }
     ],
     [
-     "Déplacer le cordeau",
-     {
-      "or": 6
-     },
-     {
-      "m": -1
-     }
-    ],
-    [
-     "Lui prendre la cuisine",
+     "Laisser Josse choisir son côté",
      {},
      {
-      "a": 1,
-      "p": 1
-     },
-     {
-      "gain": {
-       "bois": 4
-      }
+      "p": 3
      }
     ]
    ],
@@ -288,15 +297,14 @@
     1,
     5
    ],
-   "tx": "Les nobles avouent avoir enterré leur argenterie de l'autre côté du cordeau. Ils demandent dix hommes et beaucoup de discrétion.",
+   "tx": "Les nobles ont enterré leur argenterie dehors, avec le domestique qui savait où. Ils demandent dix hommes, et qu'on ne lui parle pas s'il répond.",
    "o": [
     [
-     "Prêter les hommes, contre la moitié",
+     "Garder l'argent, taire le domestique",
+     {},
      {
-      "nou": 10
-     },
-     {
-      "a": 1
+      "a": 1,
+      "p": 2
      },
      {
       "gain": {
@@ -305,18 +313,21 @@
      }
     ],
     [
-     "Le faire crier aux carrefours",
-     {},
+     "Déterrer d'abord le domestique",
      {
-      "a": -2,
-      "p": 1
+      "nou": 6
+     },
+     {
+      "a": -1,
+      "p": -1
      }
     ],
     [
      "Leur prêter une pelle",
      {},
      {
-      "a": 2
+      "a": 2,
+      "p": 2
      }
     ]
    ],
@@ -331,33 +342,35 @@
     1,
     5
    ],
-   "tx": "On a retrouvé la pelle plantée devant la porte, bien droite. L'argenterie est au bout, nouée dans une chemise.",
+   "tx": "La pelle est plantée devant la porte. L'argenterie y pend, nouée dans la chemise du domestique, et la chemise a été lavée.",
    "o": [
     [
-     "Fondre l'argenterie",
+     "Fondre l'argenterie, brûler la chemise",
      {},
      {
-      "a": 2
+      "p": 3
      },
      {
       "gain": {
-       "or": 12
+       "or": 14
       }
      }
     ],
     [
-     "La rendre aux familles",
-     {},
+     "Rendre la chemise à sa mère",
      {
-      "a": -2
+      "or": 4
+     },
+     {
+      "p": -1,
+      "a": -1
      }
     ],
     [
-     "Tout enterrer là où c'est",
+     "Laisser la pelle où elle est",
      {},
      {
-      "c": 1,
-      "p": 1
+      "p": 3
      }
     ]
    ],
@@ -372,34 +385,33 @@
     1,
     5
    ],
-   "tx": "Les guetteurs ne descendent plus de leur poste : ils disent que la relève marche drôlement. Aldith veut un mot de passe et du vin chaud.",
+   "tx": "Deux guetteurs ont dormi debout, attachés au parapet pour ne pas tomber. L'un a seize ans, et la relève a oublié de le détacher.",
    "o": [
     [
-     "Payer le vin chaud",
+     "Attacher aussi les suivants",
+     {},
+     {
+      "m": -1,
+      "p": -1,
+      "c": 2
+     }
+    ],
+    [
+     "Payer une seconde relève",
      {
       "or": 8
      },
      {
       "m": -1,
-      "p": -2
-     }
-    ],
-    [
-     "Changer le mot de passe chaque soir",
-     {
-      "nou": 5
-     },
-     {
-      "m": 1,
       "p": -1
      }
     ],
     [
-     "Les faire descendre de force",
+     "Laisser le parapet vide",
      {},
      {
       "m": 2,
-      "p": 1
+      "p": 2
      }
     ]
    ],
@@ -414,34 +426,35 @@
     1,
     5
    ],
-   "tx": "Les enfants ont tracé leur propre cordeau autour du puits. Personne n'entre sans donner une pomme, et ils ont déjà une réserve.",
+   "tx": "Les enfants ont leur propre cordeau, autour du puits. Une fille de six ans est restée dehors toute la nuit : elle n'avait pas de pomme.",
    "o": [
     [
-     "Payer la pomme en public",
+     "Leur confier le vrai rationnement",
+     {},
      {
-      "nou": 4
+      "p": -1,
+      "c": 2
+     },
+     {
+      "gain": {
+       "nou": 8
+      }
+     }
+    ],
+    [
+     "Donner une pomme à chacun",
+     {
+      "nou": 5
      },
      {
       "p": -3
      }
     ],
     [
-     "Les nommer guetteurs",
-     {},
-     {
-      "m": -1
-     }
-    ],
-    [
-     "Saisir les pommes",
+     "Les laisser jouer",
      {},
      {
       "p": 2
-     },
-     {
-      "gain": {
-       "nou": 6
-      }
      }
     ]
    ],
@@ -456,34 +469,40 @@
     1,
     5
    ],
-   "tx": "Un colporteur arrive avec un an de retard et des nouvelles périmées. Il vend des almanachs de l'an dernier, à moitié prix.",
+   "tx": "Un colporteur supplie qu'on le laisse entrer. Dans son sac, il y a des clous, des almanachs, et onze paires de lunettes déjà portées.",
    "o": [
     [
-     "Lui acheter ses clous",
-     {
-      "or": 6
-     },
+     "Prendre le sac, fermer la porte",
      {},
      {
+      "p": 2
+     },
+     {
       "gain": {
-       "bois": 9
+       "bois": 8,
+       "or": 5
       }
      }
     ],
     [
-     "Le loger contre des histoires",
+     "Le loger une nuit",
      {
       "nou": 4
      },
      {
       "p": -1
+     },
+     {
+      "gain": {
+       "bois": 3
+      }
      }
     ],
     [
-     "Le laisser de l'autre côté",
+     "Lui parler à travers la porte",
      {},
      {
-      "p": 1
+      "p": 2
      }
     ]
    ],
@@ -550,47 +569,47 @@
  },
  "fin_texte": "Le cordeau est usé jusqu'à la fibre, mais il n'a pas bougé d'un pas. Josse demande s'il peut récupérer sa cuisine.",
  "en": {
-  "Doubler le cordeau de pieux": "Back the line with stakes",
-  "Laisser Aldith choisir les postes": "Let Aldith choose the posts",
-  "Faire retirer le cordeau": "Have the line taken down",
-  "Le cordeau": "The Chalk Line",
-  "La capitaine Aldith a tendu un cordeau autour de vos terres. Ce qui est dedans se garde, ce qui est dehors se regrette.": "Captain Aldith has run a chalk line around your lands. What lies inside is guarded, what lies outside is mourned.",
-  "Déplacer sa maison, planche par planche": "Move his house, plank by plank",
-  "Déplacer le cordeau": "Move the line",
-  "Lui prendre la cuisine": "Take the kitchen",
-  "La maison de trop": "One House Too Many",
-  "Le cordeau passe au milieu de la cuisine du vieux Josse. Il dort dedans et mange dehors, pour faire plaisir à tout le monde.": "The line runs through the middle of old Josse's kitchen. He sleeps inside and eats outside, to please everyone.",
-  "Prêter les hommes, contre la moitié": "Lend the men, for half",
-  "Le faire crier aux carrefours": "Have it cried at the crossroads",
-  "Leur prêter une pelle": "Lend them a shovel",
-  "L'or enterré dehors": "Gold Buried Outside",
-  "Les nobles avouent avoir enterré leur argenterie de l'autre côté du cordeau. Ils demandent dix hommes et beaucoup de discrétion.": "The nobles admit they buried their silver on the far side of the line. They ask for ten men and a great deal of discretion.",
-  "Fondre l'argenterie": "Melt the silver",
-  "La rendre aux familles": "Return it to the families",
-  "Tout enterrer là où c'est": "Bury it all where it stands",
-  "La pelle est revenue": "The Shovel Came Back",
-  "On a retrouvé la pelle plantée devant la porte, bien droite. L'argenterie est au bout, nouée dans une chemise.": "The shovel was found planted at the gate, perfectly upright. The silver hangs from it, knotted in a shirt.",
-  "Payer le vin chaud": "Pay for the mulled wine",
-  "Changer le mot de passe chaque soir": "Change the password nightly",
-  "Les faire descendre de force": "Drag them down",
-  "La relève": "The Changing of the Guard",
-  "Les guetteurs ne descendent plus de leur poste : ils disent que la relève marche drôlement. Aldith veut un mot de passe et du vin chaud.": "The lookouts will not leave their posts: they say the relief walks oddly. Aldith wants a password and mulled wine.",
-  "Payer la pomme en public": "Pay the apple in public",
-  "Les nommer guetteurs": "Name them lookouts",
-  "Saisir les pommes": "Seize the apples",
-  "Le conseil des enfants": "The Children's Council",
-  "Les enfants ont tracé leur propre cordeau autour du puits. Personne n'entre sans donner une pomme, et ils ont déjà une réserve.": "The children have drawn their own line around the well. No one gets in without giving an apple, and they already have a stockpile.",
-  "Lui acheter ses clous": "Buy his nails",
-  "Le loger contre des histoires": "Lodge him for his stories",
-  "Le laisser de l'autre côté": "Leave him on the far side",
-  "Le colporteur en retard": "The Late Pedlar",
-  "Un colporteur arrive avec un an de retard et des nouvelles périmées. Il vend des almanachs de l'an dernier, à moitié prix.": "A pedlar arrives a year late with stale news. He sells last year's almanacs at half price.",
   "Pas une terre de plus": "Not One Land More",
   "Au-delà du cordeau, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.": "Beyond the chalk line all is lost, and no one will go looking for it. What lies inside remains, and they are coming from three sides.",
   "Allumer trois braseros sur vos terres": "Light three braziers on your lands",
   "Poster une escouade sur une terre qui produit": "Post a squad on a producing land",
   "Chasser les incendiaires et reprendre la terre en feu": "Drive off the fire-raisers and retake the burning land",
   "Briser la dernière vague devant la citadelle": "Break the last wave at the citadel",
-  "Le cordeau est usé jusqu'à la fibre, mais il n'a pas bougé d'un pas. Josse demande s'il peut récupérer sa cuisine.": "The chalk line is worn to the thread, but it has not moved a step. Josse asks if he can have his kitchen back."
+  "Le cordeau est usé jusqu'à la fibre, mais il n'a pas bougé d'un pas. Josse demande s'il peut récupérer sa cuisine.": "The chalk line is worn to the thread, but it has not moved a step. Josse asks if he can have his kitchen back.",
+  "Le cordeau": "The Chalk Line",
+  "La capitaine Aldith a tendu un cordeau autour de vos terres. Il reste neuf personnes de l'autre côté, et elles ont apporté une échelle.": "Captain Aldith has run a chalk line around your lands. Nine people are still on the far side, and they have brought a ladder.",
+  "Leur prendre l'échelle": "Take their ladder",
+  "Les faire entrer un par un": "Bring them in one by one",
+  "Tendre la corde plus haut": "Raise the line higher",
+  "La maison de trop": "One House Too Many",
+  "Le cordeau coupe la maison du vieux Josse en deux. Le lit de sa femme malade est du mauvais côté.": "The line cuts old Josse's house in two. His sick wife's bed is on the wrong side.",
+  "Murer la maison au cordeau": "Wall the house at the line",
+  "Déplacer le lit et la cloison": "Move the bed and partition",
+  "Laisser Josse choisir son côté": "Let Josse choose his side",
+  "L'or enterré dehors": "Gold Buried Outside",
+  "Les nobles ont enterré leur argenterie dehors, avec le domestique qui savait où. Ils demandent dix hommes, et qu'on ne lui parle pas s'il répond.": "The nobles buried their silver outside, with the servant who knew where. They want ten men, and no talking to him if he answers.",
+  "Garder l'argent, taire le domestique": "Keep silver, hush up the servant",
+  "Déterrer d'abord le domestique": "Dig up the servant first",
+  "Leur prêter une pelle": "Lend them a shovel",
+  "La pelle est revenue": "The Shovel Came Back",
+  "La pelle est plantée devant la porte. L'argenterie y pend, nouée dans la chemise du domestique, et la chemise a été lavée.": "The shovel stands planted at the gate. The silver hangs from it, knotted in the servant's shirt, and the shirt has been washed.",
+  "Fondre l'argenterie, brûler la chemise": "Melt the silver, burn the shirt",
+  "Rendre la chemise à sa mère": "Return the shirt to his mother",
+  "Laisser la pelle où elle est": "Leave the shovel standing",
+  "La relève": "The Changing of the Guard",
+  "Deux guetteurs ont dormi debout, attachés au parapet pour ne pas tomber. L'un a seize ans, et la relève a oublié de le détacher.": "Two lookouts slept standing, tied to the parapet so as not to fall. One is sixteen, and the relief forgot to untie him.",
+  "Attacher aussi les suivants": "Tie up the next ones too",
+  "Payer une seconde relève": "Pay for a second watch",
+  "Laisser le parapet vide": "Leave the parapet empty",
+  "Le conseil des enfants": "The Children's Council",
+  "Les enfants ont leur propre cordeau, autour du puits. Une fille de six ans est restée dehors toute la nuit : elle n'avait pas de pomme.": "The children have their own line, around the well. A six-year-old girl stayed outside it all night: she had no apple.",
+  "Leur confier le vrai rationnement": "Put them in charge of rationing",
+  "Donner une pomme à chacun": "Give every child an apple",
+  "Les laisser jouer": "Let them play",
+  "Le colporteur en retard": "The Late Pedlar",
+  "Un colporteur supplie qu'on le laisse entrer. Dans son sac, il y a des clous, des almanachs, et onze paires de lunettes déjà portées.": "A pedlar begs to be let in. His sack holds nails, almanacs, and eleven pairs of spectacles that have been worn.",
+  "Prendre le sac, fermer la porte": "Take the sack, shut the gate",
+  "Le loger une nuit": "Lodge him for one night",
+  "Lui parler à travers la porte": "Talk to him through the gate"
  }
 }

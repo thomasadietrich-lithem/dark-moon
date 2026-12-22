@@ -36,7 +36,7 @@ class Cerveau {
 
   constructor(private p: Prises, private profil: Profil, private graine: number) {
     const noter = (s: string): void => this.noter(s);
-    this.fen = new Fenetres(p, noter);
+    this.fen = new Fenetres(p, noter, profil.neutre);
     this.dom = new Domaine(p, profil);
     this.armee = new Armee(p, profil, noter);
     // le robot lit la fiche au moment où elle s'ouvre
