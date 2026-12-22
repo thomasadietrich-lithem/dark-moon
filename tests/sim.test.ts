@@ -1119,3 +1119,106 @@ test("C544 : crânes des bandes selon l'année, le foyer et la lune", async () =
   assert.deepEqual(plage(1, 1, true), [2, 2]);
   assert.deepEqual(plage(4, 3, true), [5, 5]);
 });
+
+test("C549 : une bande bloquée par une autre fait un détour, sinon la rejoint", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  // en file : 0 (citadelle) - 1 - 2 - 3 - 4, la 2 tenue par une bande posée sur sa cible
+  const ligne = (id: number): number[] => [id - 1, id + 1].filter((x) => x >= 0 && x <= 4);
+  const carteL = { voisins: ligne, possede: (id: number) => id === 0, distance: (a: number, b: number) => Math.abs(a - b), citadelle: 0 };
+  const B = new Bataille();
+  B.rngEtat = 7;
+  const tient = B.ajouterBande("morts", 2, 2, 0);
+  tient.butFixe = true; tient.but = "cible"; tient.cible = 2; tient.dort = false;
+  const vient = B.ajouterBande("morts", 2, 4, 0);
+  vient.butFixe = true; vient.but = "citadelle"; vient.dort = false;
+  const ecrites: Record<string, number> = { finale: vient.id, autre: tient.id };
+  let jourFusion = -1, bloquee = -1;
+  for (let jour = 0; jour < 120 && jourFusion < 0; jour += 0.25) {
+    B.avance(jour, [], 1, carteL);
+    if (bloquee < 0 && vient.bloqueDepuis !== undefined) bloquee = jour;
+    for (const [de, vers] of B.fusions.splice(0)) {
+      for (const k of Object.keys(ecrites)) if (ecrites[k] === de) ecrites[k] = vers;
+      jourFusion = jour;
+    }
+  }
+  assert.ok(jourFusion >= 0, "jamais rejointe");
+  assert.ok(bloquee >= 0 && jourFusion - bloquee < 10, `bloquée au jour ${bloquee}, rejointe au jour ${jourFusion}`);
+  assert.equal(B.bandes.length, 1);
+  assert.equal(B.bandes[0].id, tient.id);
+  assert.equal(B.bandes[0].cranes, 4);
+  assert.equal(B.bandes[0].but, "citadelle", "le but le plus important reste");
+  assert.equal(ecrites.finale, tient.id, "l'attaque écrite suit la bande qui reste");
+  // l'attaque n'est pas « détruite » tant que la bande réunie vit
+  assert.ok(B.bandes.some((b) => b.id === ecrites.finale));
+  const detruite = () => !B.bandes.some((b) => b.id === ecrites.finale);
+  assert.equal(detruite(), false, "objectif à 0 après la fusion");
+  B.bandes = B.bandes.filter((b) => b.id !== tient.id); // la bande réunie tombe
+  assert.equal(detruite(), true, "objectif à 1 quand la bande réunie tombe");
+  // gardiens et dormeuses ne se font pas rejoindre
+  const G = new Bataille();
+  const g = G.ajouterBande("morts", 2, 2, 0); g.butFixe = true; g.but = "cible"; g.cible = 2; g.gardien = true; g.dort = false;
+  const w = G.ajouterBande("morts", 2, 4, 0); w.butFixe = true; w.but = "citadelle"; w.dort = false;
+  for (let jour = 0; jour < 80; jour += 0.25) G.avance(jour, [], 1, carteL);
+  assert.equal(G.bandes.length, 2, "un gardien ne fusionne pas");
+  // détour : grille 3 × 3, citadelle 0, la 1 tenue ; la bande partie de la 2 passe par 5, 4, 3
+  const N = 3;
+  const grille = (id: number): number[] => {
+    const x = id % N, y = Math.floor(id / N), v: number[] = [];
+    if (x > 0) v.push(id - 1);
+    if (x < N - 1) v.push(id + 1);
+    if (y > 0) v.push(id - N);
+    if (y < N - 1) v.push(id + N);
+    return v;
+  };
+  const carteG = { voisins: grille, possede: (id: number) => id === 0, distance: () => 1, citadelle: 0 };
+  const D = new Bataille();
+  const t2 = D.ajouterBande("morts", 2, 1, 0); t2.butFixe = true; t2.but = "cible"; t2.cible = 1; t2.dort = false;
+  const v2 = D.ajouterBande("morts", 2, 2, 0); v2.butFixe = true; v2.but = "citadelle"; v2.dort = false;
+  let arrive = -1;
+  for (let jour = 0; jour < 200 && arrive < 0; jour += 0.25) {
+    D.avance(jour, [], 1, carteG);
+    if (v2.tuile === 0) arrive = jour;
+  }
+  assert.ok(arrive >= 0, `pas arrivée par le détour (case ${v2.tuile})`);
+  assert.equal(D.bandes.length, 2, "détour, pas de fusion");
+});
+
+test("C551 : attaque surprise après une longue marche, avec ou sans escouade", async () => {
+  const { Bataille, SURPRISE } = await import("../src/core/combat");
+  const ligne = (id: number): number[] => [id - 1, id + 1].filter((x) => x >= 0 && x <= 3);
+  for (const avecEscouade of [true, false]) {
+    const carte = { voisins: ligne, possede: (id: number) => id <= 1, distance: (a: number, b: number) => Math.abs(a - b), citadelle: 0, cachee: (id: number) => id >= 2 };
+    const B = new Bataille();
+    B.rngEtat = 3;
+    const b = B.ajouterBande("morts", 2, 2, 0);
+    b.butFixe = true; b.but = "cible"; b.cible = 1; b.dort = false;
+    const esc = avecEscouade ? [{ id: 1, tuile: 1, pv: 400, pvMax: 400 }] : [];
+    let vue = -1, combat: { debut: number; surprise?: number } | undefined;
+    for (let jour = 0; jour < 80 && !combat; jour += 0.25) {
+      B.avance(jour, esc as never, 1, carte);
+      if (vue < 0 && B.surprises.includes(1)) vue = jour;
+      B.surprises.splice(0);
+      combat = B.combatSur(1) as never;
+      if (!avecEscouade && vue >= 0) break;
+    }
+    assert.ok(vue >= 0, `surprise jamais signalée (escouade : ${avecEscouade})`);
+    if (avecEscouade) {
+      assert.ok(combat, "pas de combat");
+      assert.ok((combat!.surprise ?? -1) >= combat!.debut + SURPRISE.jours - 0.01, "l'avantage compte depuis le premier coup");
+    }
+  }
+});
+
+test("C553 : une escouade recrutée à la citadelle soutient aussitôt le combat voisin", async () => {
+  const { Bataille, pvMaxEscouade } = await import("../src/core/combat");
+  const B = new Bataille();
+  const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 10), possede: (id: number) => id <= 1, distance: () => 1, citadelle: 0 };
+  const b = B.ajouterBande("morts", 1, 1, 400);
+  b.repos = 9999;
+  const pv = pvMaxEscouade(0, 0);
+  const A = [{ id: 1, tuile: 1, pv, pvMax: pv, xp: 0 }, { id: 2, tuile: 0, pv, pvMax: pv, xp: 0 }];
+  B.avance(400.5, A, 0, carte);
+  assert.ok(B.combatSur(1), "combat sur la case 1");
+  assert.ok(B.soutiens.some((x) => x.combat === 1 && x.de === 0 && x.camp === "allie" && x.citadelle), "la citadelle soutient");
+  assert.ok(B.soutiens.some((x) => x.combat === 1 && x.de === 0 && x.camp === "allie" && !x.citadelle), "l'escouade de la citadelle soutient aussi");
+});

@@ -65,6 +65,8 @@ export interface Bande {
   hasard?: boolean;
   /** C547 : gardien d'un foyer qu'on purifie (reste sur sa case). */
   gardien?: boolean;
+  /** C549 : jour où la bande a trouvé sa prochaine case occupée par une autre bande. */
+  bloqueDepuis?: number;
   /** Attaque surprise jusqu'à ce jour : la bande sort d'une case non explorée (Thomas, 2026-12-17). */
   surprise?: number;
   /** Jour jusqu'auquel une bande errante reste sur sa case. */
@@ -238,6 +240,9 @@ export class Bataille {
   }
 
   /** Un tirage (0 à 1) sur la graine de la partie. */
+  /** C549 : fusions de bandes bloquées [bande disparue, bande qui reste], à lire puis vider par le jeu. */
+  fusions: [number, number][] = [];
+
   hasard(): number {
     const r = this.rng();
     const v = r.next();
@@ -337,6 +342,8 @@ export class Bataille {
         if (jour >= b.arrivee || passe) {
           // sortir de la brume (case non explorée) vers une case vue : attaque surprise
           b.surprise = carte.cachee?.(b.tuile) && !carte.cachee(b.vers) ? jour + SURPRISE.jours : undefined;
+          // C551 (Thomas, 2026-12-22 10 h 08) : sortie de la brume sur une de vos cases, même sans escouade : on le voit
+          if (b.surprise !== undefined && carte.possede(b.vers) && !this.surprises.includes(b.vers)) this.surprises.push(b.vers);
           b.tuile = b.vers;
           b.vers = b.depart = b.arrivee = undefined;
           this.choisir(b, jour, rng);
@@ -434,8 +441,27 @@ export class Bataille {
         pas = this.versCible(b.tuile, carte, (a) => carte.possede(a));
       }
       // C460 : une seule bande par case (sauf autour de la citadelle) ; elle attend que la case se libère
-      if (pas !== null && occupee(pas, b)) pas = null;
+      // C549 (fil MODE LIBRE, 2026-12-22) : bloquée 3 jours, elle cherche un détour qui évite les cases tenues ; sans
+      // détour, elle rejoint la bande qui bloque (crânes additionnés, 5 au plus ; le but le plus important reste)
+      if (pas !== null && occupee(pas, b)) {
+        const bloqueur = this.bandes.find((o) => o !== b && o.pv > 0 && (o.vers ?? o.tuile) === pas);
+        pas = null;
+        b.bloqueDepuis ??= jour;
+        if (jour - b.bloqueDepuis >= 3 && !b.gardien && !b.dort) {
+          const but = b.but === "citadelle" ? (a: number) => a === carte.citadelle
+            : b.but === "annexer" ? (a: number) => a === (b.cible ?? b.tuile)
+            : b.but === "cible" && b.cible !== undefined ? (a: number) => a === b.cible
+            : (a: number) => carte.possede(a);
+          const detour = this.versCible(b.tuile, carte, but, (x) => occupee(x, b));
+          if (detour !== null && !occupee(detour, b)) pas = detour;
+          else if (bloqueur && !bloqueur.gardien && !bloqueur.dort && bloqueur.famille === b.famille) {
+            this.fusionner(b, bloqueur, jour);
+            continue;
+          }
+        }
+      }
       if (pas !== null) {
+        b.bloqueDepuis = undefined;
         // C445 : une bande qui repart n'annexe plus rien
         b.corrompt = false;
         this.lancerPas(b, pas, jour, carte);
@@ -522,7 +548,9 @@ export class Bataille {
         };
         // surprise : la bande frappe la première
         if ((b.surprise ?? -1) > jour) {
-          c.surprise = b.surprise;
+          // C551 : les 3 jours d'avantage comptent depuis le premier coup, pas depuis l'arrivée
+          c.surprise = jour + SURPRISE.jours;
+          b.surprise = undefined;
           c.prochainE = jour + 0.05;
           this.surprises.push(c.tuile);
         }
@@ -541,7 +569,8 @@ export class Bataille {
       for (const e of allies) {
         if (nA >= SOUTIEN.max) break;
         if (e.vers !== undefined || (e.pv ?? 0) <= 0 || !autour.includes(e.tuile) || this.combatSur(e.tuile)) continue;
-        if (this.soutiens.some((x) => x.camp === "allie" && x.de === e.tuile && x.combat === c.tuile)) continue;
+        // C553 (Thomas, 2026-12-22 10 h 10) : une escouade à la citadelle soutient en plus de la citadelle elle-même
+        if (this.soutiens.some((x) => x.camp === "allie" && x.de === e.tuile && x.combat === c.tuile && !x.citadelle)) continue;
         this.soutiens.push({ combat: c.tuile, de: e.tuile, camp: "allie" }); nA++;
       }
       for (const b of this.bandes) {
@@ -658,7 +687,24 @@ export class Bataille {
   }
   /** C543 : cases d'eau (lacs), posées à chaque avance ; jamais un but de marche. */
   private eau: (id: number) => boolean = () => false;
-  private versCible(depart: number, carte: { voisins(id: number): number[] }, cibleBrute: (id: number) => boolean): number | null {
+  /** C549 : la bande bloquée `b` rejoint `o` ; `o` garde le but le plus important (citadelle, puis but écrit). */
+  private fusionner(b: Bande, o: Bande, jour: number): void {
+    const pv = o.pv + Math.max(0, b.pv);
+    this.renforcer(o, b.cranes, jour);
+    o.pv = Math.min(o.pvMax, pv);
+    const rang = (x: Bande) => (x.but === "citadelle" ? 3 : x.butFixe ? 2 : 1);
+    if (rang(b) > rang(o)) {
+      o.but = b.but;
+      o.cible = b.cible;
+      o.butFixe = b.butFixe;
+      o.corrompt = false;
+    }
+    o.lune ||= b.lune;
+    o.bloqueDepuis = undefined;
+    this.bandes = this.bandes.filter((x) => x !== b);
+    this.fusions.push([b.id, o.id]);
+  }
+  private versCible(depart: number, carte: { voisins(id: number): number[] }, cibleBrute: (id: number) => boolean, evite?: (id: number) => boolean): number | null {
     const cible = (id: number) => cibleBrute(id) && !this.eau(id);
     const prec = new Map<number, number>([[depart, -1]]);
     const file = [depart];
@@ -670,7 +716,7 @@ export class Bataille {
         return x;
       }
       for (const v of carte.voisins(a)) {
-        if (prec.has(v)) continue;
+        if (prec.has(v) || (evite && evite(v) && !cible(v))) continue;
         prec.set(v, a);
         file.push(v);
       }

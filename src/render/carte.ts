@@ -728,10 +728,9 @@ export class AnimatedMap {
     const kc = `${a},${b},${this.hidden.size}${bateau ? `,B${Math.round(x0 / 6)},${Math.round(y0 / 6)},${Math.round(x1 / 6)},${Math.round(y1 / 6)}` : ""}${barque ? "+" : ""}${this.gele ? ",G" : ""}${lacA ? `,${Math.round(x0 / 8)},${Math.round(y0 / 8)}` : ""}${lacB ? `,${Math.round(x1 / 8)},${Math.round(y1 / 8)}` : ""}`;
     let fond = this.cheminsCases.get(kc);
     if (!fond) {
-      if (this.budgetChemin <= 0) {
-        const pts: [number, number][] = [[x0, y0], [x1, y1]];
-        return { pts, cum: [0, Math.hypot(x1 - x0, y1 - y0)] };
-      }
+      // C557 (Thomas, 2026-12-22 10 h 18 : « des troupes ennemies qui traversent l'océan ») : jamais de ligne droite de
+      // secours (elle passait sur l'eau) : la troupe attend l'image suivante sur place
+      if (this.budgetChemin <= 0) return { pts: [[x0, y0], [x0, y0]], cum: [0, 0] };
       this.budgetChemin--;
       const fa = this.fiches[a], fb = this.fiches[b];
       // C497 (Thomas, 2026-12-21 19 h 13 : « ils rebondissent encore par le centre de la case », « ont fait le tour sans
@@ -739,7 +738,8 @@ export class AnimatedMap {
       // par le centre des cases ; les bandes gardent le trajet de case à case (mis en cache, moins coûteux)
       const [ax, ay] = bateau || lacA ? [x0, y0] : this.terreProche(fa.x, fa.y + 6, a), [bx, by] = bateau || lacB ? [x1, y1] : this.terreProche(fb.x, fb.y + 6, b);
       // escouades : toutes les cases déjà découvertes, jamais à travers les nuages (Thomas, 2026-12-17 20 h 49)
-      fond = this.cheminBrut(ax, ay, bx, by, a, b, bateau, barque);
+      // C557 : la brume n'arrête que nos escouades ; les bandes la traversent (jamais l'eau hors pont)
+      fond = this.cheminBrut(ax, ay, bx, by, a, b, bateau, barque, false, bateau);
       this.cheminsCases.set(kc, fond);
     }
     // raccord : on remplace les bouts du chemin de fond par les vrais points (en sautant les points trop proches)
@@ -754,8 +754,8 @@ export class AnimatedMap {
       for (let i = 1; i < n; i++) {
         const x = p[0] + ((q[0] - p[0]) * i) / n, y = p[1] + ((q[1] - p[1]) * i) / n;
         if (this.surEau(x, y)) return true;
-        // C531 : ni à travers une case encore sous la brume
-        const r = this.regionAt(x, y);
+        // C531 : ni à travers une case encore sous la brume (nos escouades seulement, C557)
+        const r = bateau ? this.regionAt(x, y) : null;
         if (r !== null && r !== a && r !== b && this.hidden.has(r)) return true;
       }
       return false;
@@ -763,7 +763,7 @@ export class AnimatedMap {
     if (!barque && (eauEntre(pts[0], pts[1]) || eauEntre(pts[pts.length - 2], pts[pts.length - 1]))) {
       if (this.budgetChemin <= 0) return { pts: [[x0, y0], [x0, y0]], cum: [0, 0] };
       this.budgetChemin--;
-      pts = this.cheminBrut(x0, y0, x1, y1, a, b, bateau, barque).pts;
+      pts = this.cheminBrut(x0, y0, x1, y1, a, b, bateau, barque, false, bateau).pts;
       if (pts.length < 2) pts = [[x0, y0], [x1, y1]];
     }
     // en barque, l'eau compte 2,5 fois : la troupe y avance plus lentement (Thomas, 2026-12-17 20 h 23)
@@ -779,7 +779,8 @@ export class AnimatedMap {
     return res;
   }
 
-  private cheminBrut(x0: number, y0: number, x1: number, y1: number, a: number, b: number, libre = false, bateau = false, piste = false): { pts: [number, number][]; cum: number[] } {
+  private cheminBrut(x0: number, y0: number, x1: number, y1: number, a: number, b: number, libre = false, bateau = false, piste = false, brume = true): { pts: [number, number][]; cum: number[] } {
+    const cache = (r: number) => brume && this.hidden.has(r);
     const S = 4, GW = Math.ceil(MW / S), GH = Math.ceil(MH / S);
     const G = this.grilleBase();
     const R = piste ? this.grilleRoutes() : null;
@@ -792,14 +793,14 @@ export class AnimatedMap {
       const lac = (bateau || (this.gele && !piste)) && r > 0 && this.caseDEau(r - 1);
       // barques : nos escouades traversent les lacs explorés, plus lentement ; jamais les rivières
       // C404 : en barque, nos escouades passent aussi un fleuve (plus lentement), là où il n'y a pas de pont
-      ok[m] = r && !this.hidden.has(r - 1) && (libre || r === a + 1 || r === b + 1 || G.pont[m] || lac) && (G.sec[m] || lac || bateau) ? (G.sec[m] ? 1 : lac ? 3 : 4) : 0;
+      ok[m] = r && !cache(r - 1) && (libre || r === a + 1 || r === b + 1 || G.pont[m] || lac) && (G.sec[m] || lac || bateau) ? (G.sec[m] ? 1 : lac ? 3 : 4) : 0;
     }
     const h = (gx: number, gy: number) => {
       const v = Math.sin(gx * 0.16 + a * 1.7) * Math.cos(gy * 0.19 + b * 2.3) + 0.6 * Math.sin((gx - gy) * 0.11 + a + b) + 0.4 * Math.cos(gx * 0.31 - gy * 0.07 + b);
       return 1 + 2.6 * Math.max(0, (v + 2) / 4);
     };
     // C531 : une cellule de marge le long des cases sous la brume (un trajet en diagonale y mordait)
-    if (this.hidden.size) {
+    if (this.hidden.size && brume) {
       const bord: number[] = [];
       for (let m = 0; m < ok.length; m++) {
         const r = G.rid[m];
@@ -902,7 +903,7 @@ export class AnimatedMap {
       const S2 = 4, interdit = (x: number, y: number): boolean => {
         const m = Math.round(y / S2 - 0.5) * GW + Math.round(x / S2 - 0.5);
         const r = this.regionAt(x, y);
-        if (r !== null && r !== a && r !== b && this.hidden.has(r)) return true;
+        if (r !== null && r !== a && r !== b && cache(r)) return true;
         return !bateau && !this.gele && this.surEau(x, y) && !G.pont[m] && !G.pont[m + 1] && !G.pont[m + GW];
       };
       let mauvais = false;
@@ -918,9 +919,10 @@ export class AnimatedMap {
       }
     } else if (!libre) {
       // pas de passage entre les deux cases seules : on autorise la terre des cases autour
-      return this.cheminBrut(x0, y0, x1, y1, a, b, true);
+      return this.cheminBrut(x0, y0, x1, y1, a, b, true, bateau, piste, brume);
     } else {
-      pts = [[x0, y0], [x1, y1]];
+      // C557 : aucun passage du tout : on reste sur place, jamais de ligne droite sur l'eau
+      pts = [[x0, y0], [x0, y0]];
     }
     const cum = [0];
     for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
@@ -1438,7 +1440,8 @@ export class AnimatedMap {
     const aff = this.fermeesLayer.getContext("2d")!;
     aff.clearRect(0, 0, MW, MH);
     this.fermeesVide = !this.fermees.size;
-    if (this.fermeesVide) return;
+    // C528 bis (Thomas, 2026-12-22 10 h 14) : sans case fermée, plus aucun cadenas (ceux de la mission d'avant restaient)
+    if (this.fermeesVide) { this.cadenas = []; return; }
     const m = canvas(MW, MH);
     const mg = m.getContext("2d")!;
     const img = mg.createImageData(MW, MH);
@@ -2473,7 +2476,8 @@ export class AnimatedMap {
       const al = pose ? 1 : Math.min(1, e / 0.18, (1 - e) / 0.18);
       // loupe O7 (Thomas, 2026-12-18 22 h 12) : environ 15 % de la largeur d'une case, la carte grossie ×1,7 sous le
       // verre, la ressource au centre du verre. Verre : centre (0,367 ; 0,359) de l'image, rayon 0,246.
-      const D = this.largeurCase() * 0.3; // C209 (Thomas, 2026-12-19 10 h 54) : taille doublée
+      // C209 (Thomas, 2026-12-19 10 h 54) : taille doublée ; C545 (fil MENUS, 2026-12-22) : ×1,5 sur téléphone
+      const D = this.largeurCase() * 0.3;
       const lx = f0.x + Math.sin(t * 1.3 + k) * 6 * px;
       const ly = f0.y - 10 * px + Math.cos(t * 1.1 + k) * 4 * px;
       const vx = lx + (0.367 - 0.5) * D, vy = ly + (0.359 - 0.5) * D, vr = 0.246 * D;

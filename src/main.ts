@@ -795,7 +795,7 @@ function purifier(id: number): boolean {
   const an = Math.floor(horloge.jour / 360) + 1;
   f.gardiens = [];
   for (let k = 0; k < Math.max(1, f.force); k++) {
-    const b = B.ajouterBande("morts", cranesBande(an, f.force, false, B.hasard()), id, horloge.jour);
+    const b = B.ajouterBande("morts", plafonner(cranesBande(an, f.force, false, B.hasard())), id, horloge.jour);
     b.butFixe = true;
     b.corrompt = false;
     b.but = "cible";
@@ -813,9 +813,10 @@ function choixRevendiquer(id: number): Choix {
   return {
     picto: "drapeau", nom: tr("Revendiquer"), detail: "", sansDuree: true, duree: DUREE_PRISE, prix, prixOrange: !!jeu.perdues?.includes(id),
     // jamais sur une case où l'ennemi est actif (Thomas, 2026-12-17 18 h 48)
-    bloque: ennemiSur(id) ? tr("Ennemis sur la case") : undefined,
+    // C554 (Thomas, 2026-12-22 10 h 11) : une case qui porte un foyer actif ne se revendique pas avant d'être purifiée
+    bloque: ennemiSur(id) ? tr("Ennemis sur la case") : foyerSur(id) ? tr("Purifiez d'abord") : undefined,
     valider: () => {
-      if (ennemiSur(id)) return;
+      if (ennemiSur(id) || foyerSur(id)) return;
       if (jeu.lancer({ tuile: id, type: "prise", debut: horloge.jour, duree: DUREE_PRISE }, prix)) map.setStatut(id, "conquete");
     },
   };
@@ -1446,12 +1447,13 @@ function finirChantiers(): void {
 /**
  * C491 (Thomas, 2026-12-21 18 h 45 : « prévois un scénario où le lien avec la citadelle est rompu. La tuile devient
  * Isolée, production s'arrête, frontière clignote, elle est en stase ») : depuis la citadelle, on suit les cases à vous
- * par la terre et les ponts ; une case perdue, occupée par une bande ou en cendres coupe la chaîne ; un lac annexé ne
+ * par la terre et les ponts ; une case perdue ou occupée par une bande coupe la chaîne (pas les cendres, C556) ; un lac annexé ne
  * sert pas de passage. Les cases à vous qu'on n'atteint pas sont isolées : rien n'y avance, tout reprend au retour.
  */
 function casesIsolees(): number[] {
-  const relais = (id: number): boolean => map.statuts.get(id) === "possede" && !(jeu.contestees ?? []).includes(id) && !map.caseDEau(id)
-    && !(jeu.cendres?.[id] !== undefined && horloge.jour < jeu.cendres[id] + CENDRES_JOURS);
+  // C556 (Thomas, 2026-12-22 10 h 14 : « une case qui a cramé devrait pas être isolée… elle est isolée si elle est
+  // isolée ») : une case en cendres encore à vous relie ses voisines comme une autre
+  const relais = (id: number): boolean => map.statuts.get(id) === "possede" && !(jeu.contestees ?? []).includes(id) && !map.caseDEau(id);
   const vu = new Set<number>([map.citadelle]);
   const file = [map.citadelle];
   while (file.length) {
@@ -1894,7 +1896,7 @@ function draw(): void {
     // C338 (Thomas, 2026-12-20 9 h 55) : une escouade au repos qui récolte sa case le montre : halo au sol sous les soldats
     // et « + » de la couleur de la production qui montent un peu partout sur la case
     map.boosts = jeu.escouades.flatMap((e) => {
-      if (e.vers !== undefined || e.tuile === map.citadelle || jeu.bataille.combatSur(e.tuile)) return [];
+      if (e.vers !== undefined || e.tuile === map.citadelle || escouadeEngagee(e)) return [];
       const r = map.fiches[e.tuile]?.ressource;
       const stock = r ? (Object.keys(CASES_DE) as Stock[]).find((k) => CASES_DE[k].cases.includes(r)) : undefined;
       const p = pos.get(e.id);
@@ -1967,6 +1969,7 @@ function draw(): void {
       bandeau.majDefense(jeu.escouades.length);
     }
     if (factions && tel) {
+      // C545 : bouton de l'arbre d'environ 52 px sur téléphone
       const d = bandeau ? bandeau.placeCoteTel(dT, hautT, hb + 2) : hb + 2;
       const top = hautT + d + 12;
       factions.placeTel(dT, top, d, Math.min(window.innerHeight * TELEPHONE.influence, basT - top));
@@ -2008,6 +2011,7 @@ function draw(): void {
       if (tel) {
         const bas = window.innerHeight - basT;
         // cloche dans le coin bas gauche, objectif collé à sa droite et centré sur sa hauteur (version A, Thomas, 2026-12-18)
+        // C545 (fil MENUS, Thomas 2026-12-22 : « difficile à lire ») : le ruban s'étire jusqu'aux jauges d'influence
         const cl = TELEPHONE.cloche, lo = Math.min(TELEPHONE.objectif, cam.rw * 0.5);
         journal.place(gT, bas, cl.l, cl.h);
         objectif?.placeTel(gT + cl.l + cl.ecart + lo / 2, bas + (cl.h - 26) / 2, lo);
@@ -2468,7 +2472,7 @@ function banderLuneDeSang(rang: number): void {
   // d'en valoir chacun une entière
   // C544 : chaque groupe suit le crescendo de l'année, +1 en lune de sang (+1 si son foyer a la force 3)
   const k = Math.min(3, nbFoyersActifs()) || 1;
-  if (vagueFoyers("morts", (force) => cranesBande(annee + 1, force, true, jeu.bataille.hasard()), k, true).length) {
+  if (vagueFoyers("morts", (force) => plafonner(cranesBande(annee + 1, force, true, jeu.bataille.hasard())), k, true).length) {
     jeu.attaques = (jeu.attaques ?? 0) + 1;
     jeu.premiereAttaque = true;
     return;
@@ -2476,7 +2480,7 @@ function banderLuneDeSang(rang: number): void {
   // C362 : de préférence sur la lande maudite la plus proche de la citadelle
   const tuile = landeProche() ?? caseApparition();
   if (tuile === null) return;
-  const b = jeu.bataille.ajouterBande("morts", cranesBande(annee + 1, 1, true, jeu.bataille.hasard()), tuile, horloge.jour);
+  const b = jeu.bataille.ajouterBande("morts", plafonner(cranesBande(annee + 1, 1, true, jeu.bataille.hasard())), tuile, horloge.jour);
   b.butFixe = true;
   b.lune = true;
   b.corrompt = false;
@@ -2536,7 +2540,8 @@ function foyersEnJeu(): boolean {
 }
 /** Cases-foyers possibles, par priorité : scénario, cases perdues, cases corrompues, puis les 2 landes les plus proches. */
 function sourcesFoyers(): number[] {
-  const libre = (id: number) => map.fiches[id] && !map.fermees.has(id) && map.fiches[id].biome !== "lac" && map.statuts.get(id) !== "possede";
+  // C554 : jamais de foyer sur une case du joueur, même en cours de revendication
+  const libre = (id: number) => map.fiches[id] && !map.fermees.has(id) && map.fiches[id].biome !== "lac" && !map.statuts.get(id);
   const ecrits = ((SC as { foyers?: number[] }).foyers ?? []).filter(libre);
   const perdues = (jeu.perdues ?? []).filter(libre);
   const B = jeu.bataille;
@@ -2596,9 +2601,9 @@ function vagueFoyers(famille: Famille, cranes: (force: number) => number, n: num
     // sortie renforce la bande la plus faible au lieu d'en ajouter une
     const vivantes = B.bandes.filter((x) => x.pv > 0);
     if (vivantes.length >= BANDES_MAX) {
-      const faible = vivantes.filter((x) => x.cranes < 5 && !res.includes(x)).sort((x, y) => x.cranes - y.cranes)[0];
+      const faible = vivantes.filter((x) => x.cranes < plafondCranes() && !res.includes(x)).sort((x, y) => x.cranes - y.cranes)[0];
       if (faible) {
-        B.renforcer(faible, cranes(f.force), horloge.jour);
+        B.renforcer(faible, Math.min(cranes(f.force), plafondCranes() - faible.cranes), horloge.jour);
         res.push(faible);
       }
       continue;
@@ -2624,8 +2629,37 @@ function vagueFoyers(famille: Famille, cranes: (force: number) => number, n: num
   return res;
 }
 
+/**
+ * C555 (Thomas, 2026-12-22 10 h 12 : mission 5 trop dure) : champ de scénario "plafond_cranes": [[objectif, max], …] ;
+ * à partir de l'objectif N (compté depuis 0 = nombre d'objectifs remplis), une bande au hasard ou de foyer a au plus
+ * `max` crânes. Sans le champ : 5, rien ne change.
+ */
+function paliersCranes(): [number, number][] {
+  const p = (SC as { plafond_cranes?: [number, number][] }).plafond_cranes;
+  return jeu.mode === "campagne" && Array.isArray(p) ? [...p].sort((a, b) => a[0] - b[0]) : [];
+}
+function plafondCranes(): number {
+  let m = 5;
+  for (const [o, max] of paliersCranes()) if (jeu.objectif >= o) m = max;
+  return m;
+}
+function plafonner(n: number): number { return Math.max(1, Math.min(n, plafondCranes())); }
+/** C555 : tant que le premier palier tient, la pression est réduite (attaques écrites plafonnées, sorties espacées). */
+function palierCalme(): boolean {
+  const p = paliersCranes();
+  return p.length > 1 && jeu.objectif >= p[0][0] && jeu.objectif < p[1][0];
+}
+function cranesEcrits(n: number): number { return palierCalme() ? plafonner(n) : n; }
+/** C555 : bandes éveillées en marche vers nous pendant le palier calme (2 au plus). */
+const MARCHEURS_CALMES = 2;
+
 function apparition(famille: Famille): void {
   if (!dev.actif("attaques")) return;
+  // C555 : palier calme : une sortie au hasard sur trois saute (intervalle ×1,5), et pas plus de 2 bandes en marche
+  if (palierCalme()) {
+    if (jeu.bataille.hasard() < 1 / 3) return;
+    if (jeu.bataille.bandes.filter((b) => b.pv > 0 && !b.dort && b.vers !== undefined).length >= MARCHEURS_CALMES) return;
+  }
   // C518 (Thomas, 2026-12-21 21 h 56 : « je ne sais pas laquelle est celle à abattre, autant n'en mettre qu'une seule ») :
   // pendant un objectif « détruire telle attaque », aucune bande au hasard ne sort : la seule bande nouvelle est la cible
   const fmC = OBJECTIFS[jeu.objectif]?.id === "final" ? (SC.objectif_final_mesure as { type?: string } | undefined) : undefined;
@@ -2642,7 +2676,7 @@ function apparition(famille: Famille): void {
   // la première attaque de la partie est une petite bande : l'escouade de base doit la gagner (Thomas, 2026-12-17)
   // C544 : crescendo par année (réglages CRESCENDO, src/data/seuils.ts)
   const an = annee + 1;
-  const cranesDe = (force: number, lune: boolean) => cranesBande(an, force, lune, jeu.bataille.hasard());
+  const cranesDe = (force: number, lune: boolean) => plafonner(cranesBande(an, force, lune, jeu.bataille.hasard()));
   // C540 : depuis les foyers (2 ou 3 à la fois sous la lune de sang), chacun sur son front ; sinon comme avant
   // audit 0.0.347 : dès la mission 3 de campagne, la lune de sang a sa propre vague ; une sortie du mois qui tombe
   // cette nuit-là reste une sortie ordinaire (une bande, comptée dans le plafond)
@@ -2709,7 +2743,7 @@ function lancerIncendie(a: AttaqueIncendie): void {
   const vise = cibleIncendie(a.tuile);
   const n = Math.max(1, a.bandes ?? 1);
   if (vise === null) {
-    const b = B.ajouterBande(a.famille as Famille, a.cranes, horsTerritoire(a.tuile), horloge.jour);
+    const b = B.ajouterBande(a.famille as Famille, cranesEcrits(a.cranes), horsTerritoire(a.tuile), horloge.jour);
     (jeu.bandesEcrites ??= {})[a.id] = b.id;
     b.butFixe = true;
     b.corrompt = false;
@@ -2725,7 +2759,7 @@ function lancerIncendie(a: AttaqueIncendie): void {
   const sorties = surCible ? Array.from({ length: n }, () => vise) : sortiesAutour(vise, n);
   while (sorties.length < n) sorties.push(sorties[sorties.length - 1] ?? horsTerritoire(a.tuile));
   sorties.forEach((t, i) => {
-    const b = B.ajouterBande(a.famille as Famille, a.cranes, t, horloge.jour);
+    const b = B.ajouterBande(a.famille as Famille, cranesEcrits(a.cranes), t, horloge.jour);
     if (i === 0) (jeu.bandesEcrites ??= {})[a.id] = b.id;
     b.butFixe = true;
     b.corrompt = false;
@@ -2780,7 +2814,7 @@ function lancerCoupeRoute(a: NonNullable<typeof SC.attaques>[number]): void {
   const vise = pass ?? caseRessourceProche(a.tuile ?? map.citadelle);
   const dehors = vise !== null && vise !== undefined ? map.voisinsAPied(vise, false).filter((v) => map.statuts.get(v) !== "possede" && !map.fermees.has(v) && !map.caseDEau(v)) : [];
   const sortie = dehors[0] ?? caseApparition() ?? horsTerritoire(a.tuile ?? map.citadelle);
-  const b = B.ajouterBande(a.famille as Famille, a.cranes, sortie, horloge.jour);
+  const b = B.ajouterBande(a.famille as Famille, cranesEcrits(a.cranes), sortie, horloge.jour);
   (jeu.bandesEcrites ??= {})[a.id] = b.id;
   b.butFixe = true;
   b.corrompt = false;
@@ -2859,8 +2893,8 @@ function combats(): void {
     const fmA = SC.objectif_final_mesure as { type?: string } | undefined;
     if (a.quand === "lune_sang" && a.but === "citadelle" && fmA?.type !== "attaque_detruite") {
       // audit 0.0.347 : les groupes se partagent les crânes écrits (3 crânes = 2 + 1), sans bonus de force du foyer
-      const k = Math.min(a.cranes >= 4 ? 3 : 2, nbFoyersActifs()) || 1;
-      const parts = partager(a.cranes, k);
+      const k = Math.min(cranesEcrits(a.cranes) >= 4 ? 3 : 2, nbFoyersActifs()) || 1;
+      const parts = partager(cranesEcrits(a.cranes), k);
       let i = 0;
       const vague = vagueFoyers(a.famille as Famille, () => parts[i++] ?? 1, parts.length, true);
       if (vague.length) {
@@ -2871,7 +2905,7 @@ function combats(): void {
     let depart = (a as { origine_biome?: string }).origine_biome === "lande" ? landeProche() ?? a.tuile : a.tuile;
     if (map.fermees.has(depart)) depart = landeProche() ?? caseApparition() ?? depart;
     depart = horsTerritoire(depart, (a as { interieur?: boolean }).interieur);
-    const b = B.ajouterBande(a.famille as Famille, a.cranes, depart, horloge.jour);
+    const b = B.ajouterBande(a.famille as Famille, cranesEcrits(a.cranes), depart, horloge.jour);
     (jeu.bandesEcrites ??= {})[a.id] = b.id;
     if (a.but) {
       b.butFixe = true;
@@ -2904,7 +2938,7 @@ function combats(): void {
     g.jour = horloge.jour;
     // C415 : la relance sort d'une case au hasard hors du territoire, jamais la même que la fois d'avant
     const sortie = caseApparition() ?? horsTerritoire(a.tuile);
-    const b = B.ajouterBande(a.famille as Famille, a.cranes, sortie, horloge.jour);
+    const b = B.ajouterBande(a.famille as Famille, cranesEcrits(a.cranes), sortie, horloge.jour);
     (jeu.bandesEcrites ??= {})[a.id] = b.id;
     b.butFixe = true;
     b.corrompt = false;
@@ -2932,6 +2966,10 @@ function combats(): void {
   }
   map.invasions = [...envahies];
   const morts = B.avance(horloge.jour, jeu.escouades, jeu.rangMilitaire, graphe);
+  // C549 : une bande écrite qui en rejoint une autre lui passe son attaque (sinon l'attaque compterait comme détruite)
+  for (const [de, vers] of B.fusions.splice(0)) {
+    for (const k of Object.keys(jeu.bandesEcrites ?? {})) if (jeu.bandesEcrites[k] === de) jeu.bandesEcrites[k] = vers;
+  }
   if (morts.length) {
     jeu.escouades = jeu.escouades.filter((e) => !morts.includes(e.id));
     // C364 (Thomas, 2026-12-20 10 h 48) : une escouade tombée fait monter la Peur, et une notification le dit
@@ -3006,7 +3044,7 @@ function combats(): void {
     for (const k of Object.keys(jeu.siege)) if (!jeu.contestees.includes(Number(k))) delete jeu.siege[Number(k)];
     for (const k of Object.keys(jeu.feux)) {
       const id = Number(k), f = jeu.feux[id];
-      if (gardees.has(id) && !occupees.has(id)) {
+      if (gardees.has(id) && !occupees.has(id) && !foyerSur(id)) {
         // une escouade a chassé l'ennemi : l'incendie est éteint, la case vous revient
         delete jeu.feux[id];
         map.setStatut(id, "possede");
@@ -3030,7 +3068,8 @@ function combats(): void {
     // C424 (Thomas, 2026-12-20 21 h 55 : « j'ai tué les soldats avant, l'incendie s'est terminé et j'ai pas réussi à
     // boucler l'objectif ») : une case perdue où votre escouade se tient, sans ennemi, vous revient, feu éteint ou non
     for (const id of [...(jeu.perdues ?? [])]) {
-      if (!gardees.has(id) || occupees.has(id) || jeu.feux[id]) continue;
+      // C554 : un foyer actif sur la case perdue : il faut le purifier avant qu'elle revienne
+      if (!gardees.has(id) || occupees.has(id) || jeu.feux[id] || foyerSur(id)) continue;
       jeu.perdues = (jeu.perdues ?? []).filter((x) => x !== id);
       delete B.corruption[id];
       map.setStatut(id, "possede");
@@ -3046,7 +3085,14 @@ function combats(): void {
   for (const [id, st] of map.statuts) if (st === "corrompu" && (B.corruption[id] ?? 0) < 100) map.setStatut(id, null);
   // C292 : une case « en conquête » sans revendication en cours (partie sauvée avant le correctif) redevient libre
   for (const [id, st] of [...map.statuts]) if (st === "conquete" && !jeu.chantiers.some((c) => c.type === "prise" && c.tuile === id)) map.setStatut(id, null);
-  if (B.surprises.splice(0).length) toast(tr("Attaque surprise !"));
+  // C551 (Thomas, 2026-12-22 10 h 08 : « je devrais avoir une attaque surprise qui apparaît ») : bannière sur la carte
+  // à l'endroit de l'attaque, avec le bonus ennemi, et une ligne dans la cloche ; plus de bulle (les bulles sont coupées)
+  for (const id of B.surprises.splice(0)) {
+    if (surprisesVues.some((s) => s.tuile === id && performance.now() - s.t0 < 4000)) continue;
+    surprisesVues.push({ tuile: id, t0: performance.now() });
+    journal.ajouter("alerte", tr("Attaque surprise !"), tr("Sortis de la brume : ×1,5 à leurs coups pendant 3 jours."));
+    son.jouer("alarme");
+  }
   for (const id of B.tombees.splice(0)) {
     if (id === map.citadelle) continue;
     if (map.statuts.get(id) === "possede") {
@@ -3114,7 +3160,8 @@ function combats(): void {
   }
   // escouade au repos sur une case : elle y ramasse doucement la ressource (Thomas, 2026-12-17)
   for (const e of jeu.escouades) {
-    if (e.vers !== undefined || e.tuile === map.citadelle || B.combats.some((c) => c.tuile === e.tuile)) continue;
+    // C552 (Thomas, 2026-12-22 10 h 10) : une escouade qui combat ou soutient un combat voisin ne fait rien produire
+    if (e.vers !== undefined || e.tuile === map.citadelle || escouadeEngagee(e)) continue;
     if (!map.statuts.get(e.tuile)) {
       jeu.presence ??= {};
       const avant = prixPrise(e.tuile).or ?? 0;
@@ -3777,6 +3824,50 @@ function scenario(): void {
  * Éléments du scénario sur la carte, visibles à travers la brume (atelier des événements) : « ? » vert qui gigote
  * (objectif), « ! » rouge qui palpite (événement daté), caverne, tour du nord (le but final, dorée quand il est actif).
  */
+/** C552 : escouade au combat, ou qui soutient un combat voisin (C460). */
+function escouadeEngagee(e: { tuile: number; vers?: number }): boolean {
+  const B = jeu.bataille;
+  return !!B.combatSur(e.tuile) || B.soutiens.some((s) => s.camp === "allie" && !s.citadelle && s.de === e.tuile);
+}
+
+/** C551 : bannières « Attaque surprise » posées sur la carte (4 s). */
+const surprisesVues: { tuile: number; t0: number }[] = [];
+function dessinerSurprises(g: CanvasRenderingContext2D, px: number): void {
+  const now = performance.now();
+  for (let i = surprisesVues.length - 1; i >= 0; i--) if (now - surprisesVues[i].t0 > 4500) surprisesVues.splice(i, 1);
+  for (const s of surprisesVues) {
+    const f = map.fiches[s.tuile];
+    if (!f) continue;
+    const k = (now - s.t0) / 4500;
+    const a = k < 0.08 ? k / 0.08 : k > 0.8 ? (1 - k) / 0.2 : 1;
+    const x = f.x, y = f.y - 70 * px - (k < 0.08 ? (1 - k / 0.08) * 12 * px : 0);
+    g.save();
+    g.globalAlpha = a;
+    g.font = `bold ${Math.round(17 * px)}px Georgia, serif`;
+    const t1 = tr("Attaque surprise !"), t2 = "×1,5";
+    const w1 = g.measureText(t1).width;
+    g.font = `bold ${Math.round(15 * px)}px Georgia, serif`;
+    const w2 = g.measureText(t2).width;
+    const W = w1 + w2 + 30 * px, H = 30 * px;
+    g.fillStyle = "rgba(110,16,14,0.92)";
+    g.strokeStyle = "rgba(255,190,150,0.9)";
+    g.lineWidth = 1.5 * px;
+    g.beginPath();
+    g.roundRect(x - W / 2, y - H / 2, W, H, 6 * px);
+    g.fill();
+    g.stroke();
+    g.textBaseline = "middle";
+    g.textAlign = "left";
+    g.fillStyle = "#fff2e6";
+    g.font = `bold ${Math.round(17 * px)}px Georgia, serif`;
+    g.fillText(t1, x - W / 2 + 10 * px, y + 1 * px);
+    g.fillStyle = "#ffb070";
+    g.font = `bold ${Math.round(15 * px)}px Georgia, serif`;
+    g.fillText(t2, x + W / 2 - 10 * px - w2, y + 1 * px);
+    g.restore();
+  }
+}
+
 function dessinerElementsScenario(g: CanvasRenderingContext2D, px: number, t: number): void {
   for (const el of SC.carte) {
     // C184 (Thomas, 2026-12-18 22 h 49) : la tour reste un repère de l'atelier, jamais montrée sur la carte (pas de spoiler)
@@ -4349,16 +4440,19 @@ let tGlisse = 0, jGlisse = 0;
 /** Passe « brume » des bandes : ombres qui rôdent, bandes visibles sous les nuages (C521) et leurs flèches, « z z z ». */
 function bandesSurBrume(g: CanvasRenderingContext2D, liste: DispoBande[], annonces: AnnonceBande[], t: number, px: number, jour: number): void {
   dessinerElementsScenario(g, px, t);
+  dessinerSurprises(g, px);
   ombresBandes(g, liste, t);
   for (const an of annonces) if (liste.some((d) => d.b === an.b && !d.ombre && d.nuage)) dessinerAnnonce(g, an.b, an.ch, jour);
+  // C550 : les bandes visibles sur une case encore cachée, au-dessus des nuages
+  for (const d of liste) if (!d.ombre && d.nuage) dessinerUneBande(g, d, t, px, jour);
   // C534 : l'œil d'agression (et le « ! » du réveil) des bandes visibles, au-dessus de la brume
   for (const d of liste) {
-    if (d.ombre || d.nuage || d.colonne || d.b.dort || (d.a ?? 1) < 1) continue;
+    if (d.ombre || d.colonne || d.b.dort || (d.a ?? 1) < 1) continue;
     const ev = d.b.eveilA !== undefined ? jour - d.b.eveilA : 99;
     if ((d.b.eveilJusqu ?? -1) > jour || ev < 2.5) dessinerOeil(g, d.x, d.y, ev < 2.5 ? ev / 2.5 : undefined);
   }
   // C498 : les « z z z » des bandes endormies visibles, au-dessus des nuages
-  for (const d of liste) if (!d.ombre && !d.nuage && d.b.dort && d.b.vers === undefined && !d.colonne && (d.a ?? 1) >= 1) dessinerZzz(g, d.x, d.y, t, px);
+  for (const d of liste) if (!d.ombre && d.b.dort && d.b.vers === undefined && !d.colonne && (d.a ?? 1) >= 1) dessinerZzz(g, d.x, d.y, t, px);
 }
 
 /** Une bande visible (au repos ou en colonne). */
@@ -4538,7 +4632,12 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     // C533 (Thomas, 2026-12-21 22 h 22, carte « Cachée jusqu'au combat », remplace C440 et C521) : rien sous la brume ;
     // seule la flèche d'annonce se voit quand la bande part vers une de vos cases ou leur bord ; elle sort de la brume
     // en marchant vers une case découverte
-    let visible = vu(b.tuile), flecheSeule = false;
+    // C550 (Thomas, 2026-12-22 10 h 06 et 10 h 07, « 10 fois que je te demande », remplace C533) : une bande se voit
+    // sur une case découverte OU sur une case cachée qui touche votre territoire, à l'arrêt comme en marche, au-dessus
+    // de la brume, sans découvrir le terrain. Plus loin, rien. Une flèche ne se montre qu'avec sa bande : jamais entre
+    // deux cases cachées loin de chez vous, jamais sans troupe au bout.
+    const montre = (id: number) => vu(id) || contigu(id);
+    let visible = montre(b.tuile);
     if (b.vers !== undefined && b.depart !== undefined && b.arrivee !== undefined) {
       const [x1, y1] = place(b, b.vers);
       const p = Math.min(1, Math.max(0, (jour - b.depart) / (b.arrivee - b.depart)));
@@ -4548,10 +4647,9 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       dir = [nx - x, ny - y];
       // C414 : pendant l'annonce, la bande reste groupée sur sa case, tournée vers sa destination
       colonne = jour < b.depart ? undefined : { ch, L: ch.cum[ch.cum.length - 1] * p };
-      if (jour < b.depart) annonces.push({ b, ch });
+      if (jour < b.depart && visible) annonces.push({ b, ch });
       if (Math.hypot(dir[0], dir[1]) < 1e-3) dir = undefined;
-      if (jour < b.depart) flecheSeule = !visible && (vu(b.vers) || contigu(b.vers));
-      else visible ||= vu(b.vers);
+      if (jour >= b.depart) visible ||= montre(b.vers);
     }
     // arrivée : la bande vient de loin, à l'opposé de la citadelle, et sort peu à peu de la brume (3 jours de jeu)
     let a = 1;
@@ -4570,8 +4668,9 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     // dans la brume : seulement des ombres qui rôdent, sur les cases au bord de ce qu'on voit (Thomas, 2026-12-16)
     // C521 (Thomas, 2026-12-21 22 h 01 : « on les voit pas apparaître dans la brume », signalé plusieurs fois) :
     // une bande visible sur une case encore sous les nuages se dessine AU-DESSUS des nuages (passe « brume »)
-    if (visible) aDessiner.push({ b, x, y, dir, ombre: false, colonne: a < 1 ? undefined : colonne, a });
-    else if (flecheSeule) aDessiner.push({ b, x, y, dir, ombre: false, nuage: true, a });
+    // sur une case cachée (ou en route vers elle) : dessinée dans la passe « brume », au-dessus des nuages
+    const sousNuages = !vu(b.tuile) || (b.vers !== undefined && jour >= (b.depart ?? 0) && !vu(b.vers));
+    if (visible) aDessiner.push({ b, x, y, dir, ombre: false, nuage: sousNuages, colonne: a < 1 ? undefined : colonne, a });
   }
   aDessiner.sort((u, v) => u.y - v.y);
   dispoBandes = { t, liste: aDessiner, annonces };
@@ -5123,6 +5222,14 @@ requestAnimationFrame(draw);
    * chaque fois) ; rend, pour chacune, les foyers de sortie et les secteurs visés. Les bandes créées sont retirées.
    */
   /** C547 : la roue de la case propose-t-elle « Purifier » ? Et purifier (essai). */
+  /** C552-C556 : contrôles du lot du 22 décembre. */
+  lot552: () => ({
+    isolees: casesIsolees(), plafond: plafondCranes(), calme: palierCalme(),
+    boosts: map.boosts.map((b) => b.tuile), engagees: jeu.escouades.filter((e) => escouadeEngagee(e)).map((e) => e.id),
+    soutiens: jeu.bataille.soutiens.map((x) => ({ ...x })),
+    revendiquer: (id: number) => choixRevendiquer(id).bloque ?? null,
+    sources: sourcesFoyers(),
+  }),
   peutPurifier: (id: number) => !!choixPurifier(id),
   purifier: (id: number) => purifier(id),
   foyers: () => jeu.foyers,
@@ -5154,6 +5261,8 @@ requestAnimationFrame(draw);
   fenetres: () => fenetresOuvertes.slice(),
   /** C504 : état de chaque bande pour le débogage (atelier, essais) : repos, annonce, marche, combat, sommeil. */
   dispoBandes: () => dispoBandes.liste.map((d) => ({ id: d.b.id, x: Math.round(d.x), y: Math.round(d.y), ombre: d.ombre, nuage: d.nuage })),
+  /** C550 : bandes dont la flèche d'annonce est dessinée. */
+  annoncesBandes: () => dispoBandes.annonces.map((a) => ({ id: a.b.id, de: a.b.tuile, vers: a.b.vers })),
   etatBandes: () => jeu.bataille.bandes.map((b) => ({
     id: b.id, famille: b.famille, tuile: b.tuile, vers: b.vers, ordre: b.ordre, but: b.but,
     etat: jeu.bataille.combatSur(b.tuile) && b.vers === undefined ? "combat" : b.dort ? "sommeil" : b.vers === undefined ? (b.corrompt ? "annexion" : "repos") : horloge.jour < (b.depart ?? 0) ? "annonce" : "marche",

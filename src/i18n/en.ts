@@ -1589,4 +1589,8 @@ export const EN: Record<string, string> = {
   "Envoyer le capitaine et ses hommes": "Send the captain and his men",
   "Purifier": "Purify",
   "Gardiens à vaincre": "Guardians to defeat",
+  "Purifiez d'abord": "Purify it first",
+  "Sortis de la brume : ×1,5 à leurs coups pendant 3 jours.": "Out of the fog: ×1.5 to their blows for 3 days.",
+  "Tenir jusqu'à la Lune Noire": "Hold until the Black Moon",
+  "Deux bandes à torches marchent sur la même case.": "Two torch-bearing bands march on the same tile.",
 };

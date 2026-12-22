@@ -1,5 +1,18 @@
 # Journal des versions
 
+## 0.0.360 (2026-12-22)
+
+- C549 : une bande bloquée 3 jours par une autre cherche un détour, sinon les deux bandes sœurs fusionnent.
+- C550 : une bande se voit seulement sur une case découverte ou sur une case cachée qui touche votre territoire (au-dessus de la brume) ; une flèche ne se montre qu'avec sa bande.
+- C551 : « Attaque surprise ! » posée sur la carte et dans la cloche ; les 3 jours d'avantage comptent depuis le premier coup.
+- C552 : une escouade au combat ou qui soutient un combat voisin ne fait plus produire sa case (ni halo ni « + »).
+- C553 : une escouade à la citadelle soutient tout de suite un combat voisin, en plus de la citadelle.
+- C554 : une case avec un foyer actif ne se revendique ni ne se reprend avant d'être purifiée (« Purifiez d'abord ») ; jamais de foyer sur une case du joueur.
+- C555 : champ de scénario plafond_cranes (lu dès que s05 le porte) ; palier calme : sorties espacées, 2 bandes en marche au plus.
+- C556 : une case en cendres encore à vous n'est plus isolée d'office et relie ses voisines.
+- C557 : les bandes ignorent la brume dans leur trajet, jamais l'eau hors pont ; plus de ligne droite de secours.
+- C528 bis : plus de cadenas d'une mission précédente.
+
 ## 0.0.359 — 2026-12-22
 
 - Parties libres : deux intrigues de plus, « Trop de bouches » (douce) et « Qui a ouvert la porte ? » (rude), avec 19 gravures ; la bibliothèque en compte 6.
