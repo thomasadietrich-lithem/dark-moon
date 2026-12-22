@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.364 (2026-12-22)
+
+- C563 (Thomas, 10 h 54, demandé 3 fois) : la liste des ordres ne montre plus les objectifs à venir ni le dernier ; seulement ceux faits et celui en cours. Essai : claude/outils/essai_objectifs_c563.cjs (missions 1 à 5, 6 trames).
+- C565 (Thomas, 11 h 13) : « Rechercher » du passage d'âge, dans la roue de la citadelle, en bleu comme les autres recherches (gris tant qu'impossible).
+
 ## 0.0.363 (2026-12-22)
 
 - C562 (Thomas, 10 h 50 et 10 h 58) : entre deux cases cachées, plus rien (soldats, colonne, flèche, teinte). Au bord du territoire sous la brume : ombres grises sous le brouillard et vrai étendard visible à travers, en fondu. Essai image par image : claude/outils/essai_brume_c562.cjs.

@@ -194,6 +194,8 @@ export class WidgetObjectif {
       const tenu = i < cours || cours < 0;
       const v = tenu ? o.but : i === cours ? Math.min(o.but, o.mesure(e)) : 0;
       const etat = tenu ? "fait" : i === cours ? "cours" : "futur";
+      // C563 (Thomas, 2026-12-22 10 h 54, demandé 3 fois : « ça spoile ») : rien sur les ordres à venir ni sur le dernier
+      if (etat === "futur") return;
       if (i === OBJECTIFS.length - 1) {
         const fin = document.createElement("div");
         fin.className = `fin ${etat}`;

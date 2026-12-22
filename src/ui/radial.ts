@@ -527,7 +527,8 @@ export class MenuCirculaire {
       o.classList.add("dessous");
     }
     const f = document.createElement("div");
-    f.className = "fi rb" + (droite ? "" : " g") + (c.recherche ? " rq" : "");
+    // C565 (Thomas, 2026-12-22 11 h 13) : le passage d'âge de la citadelle (« Rechercher ») a aussi le bouton bleu
+    f.className = "fi rb" + (droite ? "" : " g") + (c.recherche || c.action === tr("Rechercher") ? " rq" : "");
     const corps = document.createElement("div");
     corps.className = "rbc";
     const txt = document.createElement("div");
