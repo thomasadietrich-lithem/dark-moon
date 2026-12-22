@@ -50,9 +50,12 @@ export interface Profil {
   avance: number;
   /** Part de vie qu'une escouade doit garder, selon ses calculs, pour qu'il engage un combat. */
   prudence: number;
+  /** Dans une partie libre, prend toujours la sortie neutre (2e option) d'un événement quand il peut la payer. */
+  neutre?: boolean;
 }
 
 export const PROFILS: Record<string, Profil> = {
   habile: { nom: "habile", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 2, prudence: 0.25 },
+  neutre: { nom: "neutre", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 2, prudence: 0.25, neutre: true },
   moyen: { nom: "moyen", attention: 4, gestes: 1, prevoyance: 3, urgence: 1, avance: 0, prudence: 0.1 },
 };

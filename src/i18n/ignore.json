@@ -841,5 +841,8 @@
   "<span style=\"filter:brightness(.45)\">{0}</span><span class=\"cr\">{1}</span>",
   ".fi, .roue.deux",
   "<svg viewBox=\"0 0 24 12\" width=\"24\" height=\"12\"><path d=\"M8.6 3.6 A4.2 2.7 -28 1 0 9 8.2\" fill=\"none\" stroke=\"#bed2e6\" stroke-width=\"1.7\" stroke-linecap=\"round\"/><path d=\"M15.4 8.4 A4.2 2.7 -28 1 0 15 3.8\" fill=\"none\" stroke=\"#bed2e6\" stroke-width=\"1.7\" stroke-linecap=\"round\"/><path d=\"M11.2 2.2 L12.6 4.2 M12.8 9.8 L11.4 7.8\" stroke=\"#ff9a7a\" stroke-width=\"1.2\" stroke-linecap=\"round\"/></svg>",
-  "<svg viewBox=\"-12 -12 24 24\" width=\"16\" height=\"16\" style=\"display:block\"><g stroke=\"{0}\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\" fill=\"none\"><rect x=\"-8.5\" y=\"-8.5\" width=\"17\" height=\"17\" rx=\"1.5\"/><line x1=\"-8.5\" y1=\"-2.8\" x2=\"8.5\" y2=\"-2.8\"/><line x1=\"-8.5\" y1=\"2.8\" x2=\"8.5\" y2=\"2.8\"/><line x1=\"-8\" y1=\"8\" x2=\"8\" y2=\"-8\"/></g></svg>"
+  "<svg viewBox=\"-12 -12 24 24\" width=\"16\" height=\"16\" style=\"display:block\"><g stroke=\"{0}\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\" fill=\"none\"><rect x=\"-8.5\" y=\"-8.5\" width=\"17\" height=\"17\" rx=\"1.5\"/><line x1=\"-8.5\" y1=\"-2.8\" x2=\"8.5\" y2=\"-2.8\"/><line x1=\"-8.5\" y1=\"2.8\" x2=\"8.5\" y2=\"2.8\"/><line x1=\"-8\" y1=\"8\" x2=\"8\" y2=\"-8\"/></g></svg>",
+  "bold 15px Georgia, serif",
+  "objectif {0} : la case {1} ne peut pas être revendiquée",
+  "objectif {0} : la case {1} ne peut pas être reliée"
 ]
