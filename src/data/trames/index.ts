@@ -24,6 +24,8 @@ export interface RoleTrame {
   entre?: [string, string];
   /** Voisine de cette case (« citadelle » ou « @role »). */
   voisine_de?: string;
+  /** Nom du lieu, écrit sous le chevron de l'objectif. */
+  nom?: string;
   /** Visible dès le départ (oui par défaut) ; non pour un lieu à chercher. */
   visible?: boolean;
 }
@@ -99,6 +101,7 @@ export function textesTrame(t: Trame): string[] {
   const out = [t.titre, t.synopsis, t.objectif_final, ...t.objectifs.map((o) => o.texte)];
   for (const o of t.objectifs) for (const pa of (o.mesure as { parties?: { texte?: string }[] } | undefined)?.parties ?? []) if (pa.texte) out.push(pa.texte);
   if (t.fin_texte) out.push(t.fin_texte);
+  for (const r of t.roles ?? []) if (r.nom) out.push(r.nom);
   for (const e of [...t.evenements, ...(t.lunes_sang ?? [])]) {
     out.push(e.t, e.tx);
     for (const o of e.o ?? []) if (typeof o[0] === "string") out.push(o[0]);

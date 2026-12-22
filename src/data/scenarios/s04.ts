@@ -1044,5 +1044,25 @@ export const S04: Scenario = {
   35
  ],
  "foyers_note": "C540 (Thomas, 2026-12-21) : plusieurs points à défendre. Choix d'après l'essai foyers_candidats_0_0_346.txt (fil DÉMO). 19 → 6, 10, 24, 36 ; 35 → 10 et 36. Pas de 3e secteur possible.",
+ "plafond_cranes": [
+  [
+   0,
+   2
+  ],
+  [
+   3,
+   3
+  ]
+ ],
+ "bandes_max": [
+  [
+   0,
+   2
+  ],
+  [
+   3,
+   3
+  ]
+ ],
  "carte_variation": "avalune_4"
 } as unknown as Scenario;

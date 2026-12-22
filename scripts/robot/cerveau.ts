@@ -27,6 +27,9 @@ export interface Bilan {
   /** Campagne, dès la mission 3 : jours entre la fin de la paix et le premier contact, et plus longue période sans contact. */
   premierContact: number | null;
   calmeMax: number;
+  /** C564 : jours (depuis le début de la partie) du premier contact, plus long calme hors « tenir »/final, et bandes au
+   * plus en marche vers nous en même temps avant l'objectif 3. Contact = bande vivante sur une de nos cases ou voisine. */
+  contact: { premier: number | null; calmeMax: number; marcheMaxAvant3: number };
 }
 
 class Cerveau {
@@ -48,6 +51,10 @@ class Cerveau {
   private stats = [{ bandesMax: 0, cranes: new Map<number, number>() }, { bandesMax: 0, cranes: new Map<number, number>() }];
   private escVues = 0;
   private escPerdues = 0;
+  private premierContact: number | null = null;
+  private dernierContact = 0;
+  private calmeMax = 0;
+  private marcheMax = 0;
 
   constructor(private p: Prises, private profil: Profil, private graine: number) {
     const noter = (s: string): void => this.noter(s);
@@ -85,6 +92,20 @@ class Cerveau {
       const st = this.stats[jeu.objectif < 3 ? 0 : 1], vivantes = jeu.bataille.bandes.filter((b: { pv: number }) => b.pv > 0);
       st.bandesMax = Math.max(st.bandesMax, vivantes.length);
       for (const b of vivantes as { id: number; cranes: number }[]) st.cranes.set(b.id, Math.max(st.cranes.get(b.id) ?? 0, b.cranes));
+    }
+    {
+      const map = this.p.map(), j0 = h.jour - jeu.debutPartie;
+      const nous = (id: number) => map.statuts.get(id) === "possede";
+      const pres = (id: number) => nous(id) || map.voisinsTerre(id).some(nous);
+      const vivantes = (jeu.bataille.bandes as { pv: number; tuile: number; vers?: number; gardien?: boolean }[]).filter((b) => b.pv > 0 && !b.gardien);
+      const oid = this.p.objectifs()[jeu.objectif]?.id;
+      const attente = oid === "tenir" || oid === "final";
+      if (vivantes.some((b) => pres(b.tuile))) {
+        this.premierContact ??= Math.round(j0);
+        this.dernierContact = j0;
+      } else if (!attente && h.jour >= 360) this.calmeMax = Math.max(this.calmeMax, Math.round(j0 - Math.max(this.dernierContact, 360 - jeu.debutPartie)));
+      else this.dernierContact = j0;
+      if (jeu.objectif < 3) this.marcheMax = Math.max(this.marcheMax, vivantes.filter((b) => b.vers !== undefined && pres(b.vers)).length);
     }
     if (jeu.escouades.length < this.escVues) this.escPerdues += this.escVues - jeu.escouades.length;
     this.escVues = jeu.escouades.length;
@@ -321,7 +342,7 @@ class Cerveau {
       peur: Math.round(jeu.peur), peurMax: Math.round(this.peurMax), population: Math.floor(jeu.stocks.population), morts: jeu.mortsMission,
       escouadesPerdues: this.escPerdues, gestes: this.gestes, etapes,
       causesPeur: Object.fromEntries(jeu.causesPeur().map((x) => [x.cause, Math.round(x.v)])),
-      avantObj3: this.resume(0), apresObj3: this.resume(1), clergeMax: Math.round(this.clergeMax),
+      avantObj3: this.resume(0), apresObj3: this.resume(1), clergeMax: Math.round(this.clergeMax), contact: { premier: this.premierContact, calmeMax: this.calmeMax, marcheMaxAvant3: this.marcheMax },
       premierContact: this.controle.rythme.premier, calmeMax: this.controle.rythme.calmeMax,
     };
   }

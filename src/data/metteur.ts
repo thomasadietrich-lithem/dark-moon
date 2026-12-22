@@ -1,6 +1,6 @@
 /**
  * C507 : réglages du metteur en scène (cadence des fenêtres d'événement). Validés par Thomas le 2026-12-21 21 h 25
- * (« Oui, avec les réglages proposés »). Un variateur de partie libre peut les changer, jamais un scénario.
+ * (« Oui, avec les réglages proposés »). Un variateur de partie libre peut les changer ; un scénario aussi, par son champ metteur.reglages (s05, 2026-12-22).
  */
 export const METTEUR = {
   /** Jamais deux fenêtres à moins de N jours (lunes, fiches « Nouveau » et annonces d'objectif hors écart). */

@@ -34,8 +34,10 @@ export interface Chantier { tuile: number; type: TypeChantier; debut: number; du
  * de peur »). Chiffres d'exemple : on part de 5, on perd une étoile par palier de Peur (30, 50, 70) et par demi-année
  * passée au-delà de la première année et demie. Jamais moins d'une étoile pour une victoire.
  */
-export function etoilesFin(joursJoues: number, peur: number, morts = 0): number {
+export function etoilesFin(joursJoues: number, peur: number, morts = 0, impatiences = 0): number {
   let n = 5;
+  // sablier d'objectif (Thomas, 2026-12-22) : −1 étoile par objectif dont le sable s'est écoulé
+  n -= impatiences;
   // C283 (Thomas, 2026-12-19 17 h 33) : au moins une étoile en moins si des villageois sont morts
   if (morts > 0) n -= 1;
   n -= [30, 50, 70].filter((s) => peur >= s).length;
@@ -63,6 +65,8 @@ export class Jeu {
   objFin: Record<string, number> = {};
   /** C435 : objectifs manqués (délai dépassé), sans défaite. */
   objManques?: string[];
+  /** Sablier d'objectif : points de Peur d'impatience déjà comptés, par objectif dont le sable s'est écoulé. */
+  impatience?: Record<string, number>;
   /** Jours d'hiver passés depuis le début de la partie (objectif « Passer l'hiver sans famine »). */
   joursHiver = 0;
   /** une famine a eu lieu cet hiver (objectif « Passer l'hiver sans famine » raté jusqu'à l'hiver suivant) */
@@ -192,6 +196,8 @@ export class Jeu {
   age = 1;
   /** La première bande ennemie est déjà venue. */
   premiereAttaque = false;
+  /** C564 : dernier jour où une bande touchait nos terres ou leur bord. */
+  dernierContact?: number;
   /** Attaques écrites du scénario (atelier) : id → jour où leur compte à rebours a commencé, −1 une fois lancées. */
   attaquesEcrites: Record<string, number> = {};
   /** s04 rév. 25 (C350) : lignes d'objectif cochées (« conseil:a »…) et jour où chaque événement a été réglé. */
@@ -637,6 +643,8 @@ export class Jeu {
   /** Case de la citadelle et nombre d'artisans (Deuxième artisan à l'âge III) : donnés par la carte et l'arbre. */
   tuileCitadelle = -1;
   artisans = 1;
+  /** Pisteurs (âge III) : explorations menées en même temps. Recalculé depuis l'arbre, donc absent des sauvegardes = 1. */
+  pisteurs = 1;
 
   /**
    * Chantiers qu'une case peut encore accueillir : un par case, sauf la citadelle qui en mène un par artisan
@@ -657,6 +665,12 @@ export class Jeu {
     return this.chantiers.filter((c) => c.type === type).reduce((m, c) => Math.max(m, c.debut + c.duree), jour);
   }
 
+  /** Pisteurs : avec n explorations en parallèle, la suivante part quand une des n places se libère (file dans l'ordre). */
+  debutParallele(jour: number, type: TypeChantier, n: number): number {
+    const fins = this.chantiers.filter((c) => c.type === type).map((c) => c.debut + c.duree).sort((a, b) => b - a);
+    return fins.length >= n ? Math.max(jour, fins[n - 1]) : jour;
+  }
+
   /** Une exploration achetée qui attend son tour. */
   enAttente(c: Chantier, jour: number): boolean {
     return (c.type === "decouverte" || c.type === "prise") && c.debut > jour;
@@ -667,7 +681,8 @@ export class Jeu {
     if (this.placesLibres(c.tuile) <= 0 || !this.payer(prix, POSTE[c.type] ?? "Constructions")) return false;
     // file d'attente (Thomas, 2026-12-16) : une exploration achetée pendant une autre démarre quand la précédente finit
     // pareil pour les revendications (Thomas, 2026-12-16 soir) : une seule à la fois, les autres attendent
-    if (c.type === "decouverte" || c.type === "prise") c.debut = this.finExplorations(c.debut, c.type);
+    if (c.type === "decouverte" && this.pisteurs > 1) c.debut = this.debutParallele(c.debut, c.type, this.pisteurs);
+    else if (c.type === "decouverte" || c.type === "prise") c.debut = this.finExplorations(c.debut, c.type);
     c.prix = { ...prix };
     this.chantiers.push(c);
     return true;
@@ -686,10 +701,14 @@ export class Jeu {
     const POSTE: Record<string, string> = { decouverte: "Explorations", prise: "Revendications", construction: "Constructions", escouade: "Escouades" };
     for (const k of STOCKS) if (prix[k]) this.stocks[k] += prix[k]!;
     this.noter(POSTE[c.type] ?? "Constructions", Object.fromEntries(STOCKS.filter((k) => prix[k]).map((k) => [k, -prix[k]!])));
-    let fin = jour;
+    const places = c.type === "decouverte" ? Math.max(1, this.pisteurs) : 1;
+    const fins: number[] = [];
     for (const x of this.chantiers.filter((y) => y.type === c.type).sort((a, b) => a.debut - b.debut)) {
-      if (x.debut <= jour) fin = Math.max(fin, x.debut + x.duree);
-      else { x.debut = fin; fin = x.debut + x.duree; }
+      if (x.debut > jour) {
+        fins.sort((a, b) => b - a);
+        x.debut = fins.length >= places ? Math.max(jour, fins[places - 1]) : jour;
+      }
+      fins.push(x.debut + x.duree);
     }
   }
 

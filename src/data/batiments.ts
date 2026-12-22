@@ -136,8 +136,9 @@ export function prixBatiment(b: Batiment, n: number): Prix {
   // C325 (Thomas, 2026-12-19 21 h 22) : Briqueterie I = 20 or + 10 bois
   if (b.id === "briqueterie" && n <= 1) return { or: 20, bois: 10 };
   // C348 (Thomas, 2026-12-20 10 h 11) : la Carrière se bâtit avec des briques, la Mine avec de la pierre, et un peu de bois
-  if (b.id === "carriere" && n <= 1) return { or: 20, bois: 5, argile: 8 };
-  if (b.id === "mine" && n <= 1) return { or: 25, bois: 5, pierre: 6 };
+  // durées visées 6/9/12/15/18 min (Thomas, carte du 2026-12-22 12 h 36, fil EQUILIBRAGE) : Carrière I 4 briques, Mine I 3 pierre
+  if (b.id === "carriere" && n <= 1) return { or: 20, bois: 5, argile: 4 };
+  if (b.id === "mine" && n <= 1) return { or: 25, bois: 5, pierre: 3 };
   if (b.id === "maisons") return [{ or: 10, bois: 5 }, { or: 10, bois: 5 }, { or: 10, bois: 5 }, { or: 30, argile: 6 }, { or: 55, pierre: 6 }, { or: 85, fer: 3 }][Math.min(5, n)];
   // C203 (Thomas, 2026-12-19 10 h 34) : coûts décalés d'une ressource. Le niveau I reste en bois ; pour stocker davantage
   // d'une ressource, il faut la suivante (nourriture et bois → briques, briques → pierre, pierre → fer).

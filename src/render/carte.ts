@@ -1,3 +1,4 @@
+import { modeTelephone } from "../ui/ecran";
 /**
  * Carte animée (prototype visuel). Calques venant de art/carte_v15.py : sol 2560 × 1440 (un par saison), eau, glace,
  * régions, texture et bruit des nuages. Coordonnées de carte : 1280 × 720.
@@ -8,7 +9,14 @@
  */
 import { CarteGL } from "./carte_gl";
 import EMPLACEMENTS from "../../art/export/defense_emplacements.json";
-declare const __BRASERO__: { meta: { taille_px: [number, number]; px_par_px_sol_2560: number; ancrage_px: [number, number]; flamme: { duree_ms: number }; lumiere: { ancrage_px: [number, number]; rayon_px_sol: number } }; saisons: Record<string, string>; flamme: string[] };
+declare const __BRASERO__: {
+  meta: {
+    taille_px: [number, number]; px_par_px_sol_2560: number; ancrage_px: [number, number]; flamme: { duree_ms: number };
+    lumiere: { ancrage_px: [number, number]; rayon_px_sol: number; aplatissement?: number; rayon_jour_x?: number; rayon_nuit_x?: number };
+    poste_ancrage_px?: [number, number]; lanterne_poste?: { ancrage_px: [number, number]; rayon_px_sol: number };
+  };
+  saisons: Record<string, string>; poste?: Record<string, string>; flamme: string[];
+};
 const BRASERO = __BRASERO__;
 const imgsBrasero = new Map<string, HTMLImageElement>();
 function chargeImg(cle: string, src: string): HTMLImageElement {
@@ -17,6 +25,7 @@ function chargeImg(cle: string, src: string): HTMLImageElement {
   return im;
 }
 const imgBrasero = (s: string): HTMLImageElement | undefined => BRASERO.saisons[s] ? chargeImg(s, BRASERO.saisons[s]) : undefined;
+const imgPoste = (s: string): HTMLImageElement | undefined => BRASERO.poste?.[s] ? chargeImg(`p_${s}`, BRASERO.poste[s]) : undefined;
 const imgFlamme = (i: number): HTMLImageElement | undefined => { const n = BRASERO.flamme.length; return n ? chargeImg(`f${i % n}`, BRASERO.flamme[i % n]) : undefined; };
 import { dessinerEscouade } from "./escouades";
 import { barque, dessinerColonne, typeAllie } from "./troupes";
@@ -1173,6 +1182,10 @@ export class AnimatedMap {
   }
 
   /** La case touche-t-elle une case possédée ? */
+  /** Case qui touche notre territoire seulement de l'autre côté de l'eau (fleuve, chenal) : annexion refusée. */
+  toucheParEau(id: number): boolean {
+    return [...(this.reliesEau[id] ?? [])].some((j) => this.statuts.get(j) === "possede" && !this.caseDEau(j));
+  }
   toucheTerritoire(id: number): boolean {
     // un lac possédé se traverse en barque : on s'étend sur l'autre rive (Thomas, 2026-12-17 20 h 23, remplace le mur d'eau)
     return this.accesVers(id).some((j) => this.statuts.get(j) === "possede");
@@ -2390,7 +2403,7 @@ export class AnimatedMap {
     // la saison la plus forte, la flamme en boucle (12 images, 90 ms) et une lueur qui vacille, plus forte la nuit
     if (this.braseros.length) {
       const sais = (Object.entries(this.poids) as [Saison, number][]).sort((a, b) => b[1] - a[1])[0][0];
-      const im = imgBrasero(sais), fl = imgFlamme(Math.floor(t * 1000 / BRASERO.meta.flamme.duree_ms));
+      const im = imgBrasero(sais), ip = imgPoste(sais), fl = imgFlamme(Math.floor(t * 1000 / BRASERO.meta.flamme.duree_ms));
       const k = 0.5 / BRASERO.meta.px_par_px_sol_2560; // px d'image → unités de carte
       const [ax, ay] = BRASERO.meta.ancrage_px, [lx, ly] = BRASERO.meta.lumiere.ancrage_px;
       for (const id of this.braseros) {
@@ -2398,18 +2411,58 @@ export class AnimatedMap {
         const e = (EMPLACEMENTS as unknown as Record<string, [number, number]>)[String(id)];
         const x = e ? e[0] * 0.5 : this.fiches[id].x, y = e ? e[1] * 0.5 : this.fiches[id].y;
         const vac = 0.75 + 0.25 * Math.sin(t * 9 + id) * Math.sin(t * 5.3 + id * 2);
-        const gx = x + (lx - ax) * k, gy = y + (ly - ay) * k, R = BRASERO.meta.lumiere.rayon_px_sol * 0.5 * 2.2 * (1 + this.nuit * 0.6); // C301 (Thomas, 2026-12-19 18 h 17) : aura plus grande
-        const rg = g.createRadialGradient(gx, gy, 0, gx, gy, R);
+        const Lm = BRASERO.meta.lumiere;
+        // brasero v2 (fil BÂTIMENTS, 2026-12-22) : lueur aplatie au sol, plus large la nuit (C301 : aura généreuse)
+        const gx = x + (lx - ax) * k, gy = y + (ly - ay) * k;
+        const R = Lm.rayon_px_sol * 0.5 * ((Lm.rayon_jour_x ?? 2.2) + ((Lm.rayon_nuit_x ?? 2.2) - (Lm.rayon_jour_x ?? 2.2)) * this.nuit) * 1.4;
+        g.save();
+        g.translate(gx, gy);
+        g.scale(1, Lm.aplatissement ?? 1);
+        const rg = g.createRadialGradient(0, 0, 0, 0, 0, R);
         rg.addColorStop(0, `rgba(255,190,90,${(0.3 + 0.4 * this.nuit) * vac})`);
         rg.addColorStop(0.45, `rgba(255,170,75,${(0.12 + 0.18 * this.nuit) * vac})`);
         rg.addColorStop(1, "rgba(255,150,60,0)");
         g.fillStyle = rg;
-        g.beginPath(); g.arc(gx, gy, R, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.fill();
+        g.restore();
         const w = BRASERO.meta.taille_px[0] * k, h = BRASERO.meta.taille_px[1] * k;
-        if (im?.complete) g.drawImage(im, x - ax * k, y - ay * k, w, h);
+        // Tour de guet (lumiere2) : le poste remplace le brasero, son foyer posé au même endroit
+        const tour = this.tours.includes(id) && !!ip?.complete && !!BRASERO.meta.poste_ancrage_px;
+        if (tour) {
+          const [px0, py0] = BRASERO.meta.poste_ancrage_px!;
+          g.drawImage(ip!, x - px0 * k, y - py0 * k, ip!.naturalWidth * k, ip!.naturalHeight * k);
+        } else if (im?.complete) g.drawImage(im, x - ax * k, y - ay * k, w, h);
         else picto(g, "braseros", x, y, sp * 0.8 * px, 1, "couleur");
         if (fl?.complete) g.drawImage(fl, x - ax * k, y - ay * k, w, h);
-        if (this.tours.includes(id)) picto(g, "tour", x + w * 0.9, y - h * 0.35, sp * 1.1 * px, 1, "couleur");
+        if (tour && BRASERO.meta.lanterne_poste) {
+          // lanterne du poste, et la nuit un faisceau pâle qui tourne lentement (un tour en 20 s)
+          const [px0, py0] = BRASERO.meta.poste_ancrage_px!, la = BRASERO.meta.lanterne_poste;
+          const lxp = x + (la.ancrage_px[0] - px0) * k, lyp = y + (la.ancrage_px[1] - py0) * k;
+          const rl = la.rayon_px_sol * 0.5 * (1.4 + this.nuit);
+          const lg = g.createRadialGradient(lxp, lyp, 0, lxp, lyp, rl);
+          lg.addColorStop(0, `rgba(255,220,150,${0.55 + 0.35 * this.nuit})`);
+          lg.addColorStop(1, "rgba(255,220,150,0)");
+          g.fillStyle = lg;
+          g.beginPath(); g.arc(lxp, lyp, rl, 0, Math.PI * 2); g.fill();
+          if (this.nuit > 0.05) {
+            const ang = (t / 20) * Math.PI * 2 + id, L = 70 * 0.5, da = (9 * Math.PI) / 180;
+            const fg = g.createRadialGradient(lxp, lyp, 0, lxp, lyp, L);
+            fg.addColorStop(0, `rgba(255,235,190,${0.35 * this.nuit})`);
+            fg.addColorStop(1, "rgba(255,235,190,0)");
+            g.fillStyle = fg;
+            g.beginPath(); g.moveTo(lxp, lyp); g.arc(lxp, lyp, L, ang - da, ang + da); g.closePath(); g.fill();
+          }
+        }
+        // fumée : une colonne de bouffées qui montent et grossissent (claire le jour, grise la nuit)
+        {
+          const c0 = [236 + (120 - 236) * this.nuit, 232 + (118 - 232) * this.nuit, 224 + (130 - 224) * this.nuit].map(Math.round).join(",");
+          for (let i = 0; i < 16; i++) {
+            const f = ((t * 0.25 + i / 16 + id * 0.137) % 1 + 1) % 1;
+            const sx = gx + Math.sin(f * 5 + i + id) * 2 * f, sy = gy - 4 - f * 34;
+            g.fillStyle = `rgba(${c0},${(0.6 * (1 - f) * 0.35).toFixed(3)})`;
+            g.beginPath(); g.arc(sx, sy, 1.2 + f * 4.5, 0, Math.PI * 2); g.fill();
+          }
+        }
       }
     }
     if (this.options.pictos) {
@@ -2477,7 +2530,7 @@ export class AnimatedMap {
       // loupe O7 (Thomas, 2026-12-18 22 h 12) : environ 15 % de la largeur d'une case, la carte grossie ×1,7 sous le
       // verre, la ressource au centre du verre. Verre : centre (0,367 ; 0,359) de l'image, rayon 0,246.
       // C209 (Thomas, 2026-12-19 10 h 54) : taille doublée ; C545 (fil MENUS, 2026-12-22) : ×1,5 sur téléphone
-      const D = this.largeurCase() * 0.3;
+      const D = this.largeurCase() * 0.3 * (modeTelephone() ? 1.5 : 1);
       const lx = f0.x + Math.sin(t * 1.3 + k) * 6 * px;
       const ly = f0.y - 10 * px + Math.cos(t * 1.1 + k) * 4 * px;
       const vx = lx + (0.367 - 0.5) * D, vy = ly + (0.359 - 0.5) * D, vr = 0.246 * D;

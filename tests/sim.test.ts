@@ -1,6 +1,11 @@
 import { test } from "node:test";
 import "./libre.test";
 import assert from "node:assert/strict";
+import { S01 as S01s } from "../src/data/scenarios/s01";
+import { S02 as S02s } from "../src/data/scenarios/s02";
+import { S03 as S03s } from "../src/data/scenarios/s03";
+import { S04 as S04s } from "../src/data/scenarios/s04";
+import { S05 as S05s } from "../src/data/scenarios/s05";
 import { Rng } from "../src/core/rng";
 import { newGame, save, load } from "../src/core/game";
 
@@ -1236,4 +1241,51 @@ test("s05 rév. 54 : la fin compte les bandes depuis son ouverture, « tenir » 
   assert.ok(tenir.mesure({ ...base, detruitesObjectif: 0, luneEcriteLevee: () => true } as never) < tenir.but);
   assert.ok(tenir.mesure({ ...base, detruitesObjectif: 1, luneEcriteLevee: () => false } as never) < tenir.but);
   assert.equal(tenir.mesure({ ...base, detruitesObjectif: 1, luneEcriteLevee: () => true } as never), tenir.but);
+});
+
+test("sablier : chaque objectif de campagne et de trame a ses temps (sauf attente, délai et objectifs à raccourcir)", async () => {
+  const { tempsObjectif, etatSable } = await import("../src/core/sablier");
+  const { SANS_SABLIER, TRAMES_A_MESURER } = await import("../src/data/temps");
+  const manquants: string[] = [];
+  for (let m = 1; m <= 5; m++) {
+    const sc = [S01s, S02s, S03s, S04s, S05s][m - 1] as unknown as { objectifs: { id: string; delai_jours?: number }[] };
+    const ids = sc.objectifs.map((o) => o.id);
+    for (const o of sc.objectifs) {
+      if (SANS_SABLIER.has(`m${m}:${o.id}`) || o.delai_jours) continue;
+      const t = tempsObjectif("campagne", m, o.id, ids);
+      if (!t) manquants.push(`m${m}:${o.id}`);
+      else assert.ok(t[0] < t[1] && t[1] < t[2], `m${m}:${o.id} temps croissants`);
+    }
+  }
+  const fs = await import("node:fs");
+  for (const f of fs.readdirSync("src/data/trames").filter((x: string) => x.endsWith(".json") && x !== "communs.json")) {
+    const tr = JSON.parse(fs.readFileSync(`src/data/trames/${f}`, "utf8")) as { id: string; objectifs: { id: string }[] };
+    if (TRAMES_A_MESURER.has(tr.id)) continue;
+    const ids = [...tr.objectifs.map((o) => o.id), "final"];
+    for (const id of ids) if (!tempsObjectif("libre", 0, id, ids)) manquants.push(`${tr.id}:${id}`);
+  }
+  assert.deepEqual(manquants, [], "objectifs sans temps");
+  assert.deepEqual(etatSable([25, 45, 75], 10).etat, 1);
+  assert.deepEqual(etatSable([25, 45, 75], 30).etat, 2);
+  assert.deepEqual(etatSable([25, 45, 75], 50).etat, 3);
+  assert.deepEqual(etatSable([25, 45, 75], 80), { etat: 4, r: 0 });
+});
+
+test("Pisteurs : deux explorations en même temps, la troisième attend", () => {
+  const j = new Jeu();
+  j.stocks.or = 999;
+  j.pisteurs = 2;
+  const ch = (t: number) => ({ type: "decouverte" as const, tuile: t, debut: 100, duree: 10 });
+  const a = ch(1), b = ch(2), c = ch(3);
+  assert.ok(j.lancer(a as never, { or: 1 }) && j.lancer(b as never, { or: 1 }) && j.lancer(c as never, { or: 1 }));
+  assert.equal(a.debut, 100);
+  assert.equal(b.debut, 100, "la deuxième part tout de suite");
+  assert.equal(c.debut, 110, "la troisième attend une place");
+  j.annuler(a as never, 101);
+  assert.equal(c.debut, 101, "après annulation, la troisième prend la place libérée");
+  const k = new Jeu();
+  k.stocks.or = 999;
+  const d = ch(4), e = ch(5);
+  k.lancer(d as never, { or: 1 }); k.lancer(e as never, { or: 1 });
+  assert.equal(e.debut, 110, "sans la recherche, une seule à la fois");
 });

@@ -1,5 +1,4 @@
 [
-  { "regle": "ennemis_invisibles", "ou": "*", "raison": "Case corrompue, sans troupe : le bouton dit « Ennemis sur la case ». La PR 51 y met la vraie raison ; retirer cette ligne ensuite." },
   { "regle": "mot_du_jeu", "ou": "1", "raison": "« Fouiller le relais » : texte de campagne validé par Thomas avant la règle du 22/12." },
   { "regle": "mot_du_jeu", "ou": "3", "raison": "« Fouiller la friche » : texte de campagne validé par Thomas avant la règle du 22/12." }
 ]

@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 38,
+ "revision": 39,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -557,26 +557,28 @@ export const S03: Scenario = {
    "quand": "apres_evenement",
    "delai_jours": 0,
    "famille": "morts",
-   "cranes": 2,
+   "cranes": 1,
    "tuile": 10,
    "but": "annexer",
    "surprise": false,
    "note": "La bande sort sur la région 10 que le joueur vient de fouiller (le cairn), donc sous ses yeux. Thomas, 2026-12-19 16 h 06.",
    "evenement": "cairn",
-   "note_but": "Thomas, 2026-12-20 18 h 35 (C395) : la bande ne court plus vers la citadelle, elle annexe la lande du cairn (région 10) ; les soldats doivent aller la chercher là-bas."
+   "note_but": "Thomas, 2026-12-20 18 h 35 (C395) : la bande ne court plus vers la citadelle, elle annexe la lande du cairn (région 10) ; les soldats doivent aller la chercher là-bas.",
+   "note_cranes": "2 → 1 le 2026-12-22 (fil TROUPES : campagne tutoriel, ennemis moins forts ; suit plafond_cranes)."
   },
   {
    "id": "lune_sang_1",
    "quand": "lune_sang",
    "rang": 1,
    "famille": "morts",
-   "cranes": 3,
+   "cranes": 2,
    "tuile": 42,
    "but": "citadelle",
    "surprise": false,
    "note": "NOUVEAU déclencheur : la nuit de la lune de sang n° 1, même pendant la paix de l'an 1. Rend l'objectif final réel. Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3).",
    "origine_biome": "lande",
-   "note_origine": "Thomas, 2026-12-20 10 h 41 : aux lunes de sang, les monstres apparaissent de préférence sur les landes maudites. La lande la plus proche de la citadelle ; s'il n'y en a pas, comportement actuel."
+   "note_origine": "Thomas, 2026-12-20 10 h 41 : aux lunes de sang, les monstres apparaissent de préférence sur les landes maudites. La lande la plus proche de la citadelle ; s'il n'y en a pas, comportement actuel.",
+   "note_cranes": "3 → 2 le 2026-12-22 (fil TROUPES : campagne tutoriel, ennemis moins forts ; suit plafond_cranes)."
   }
  ],
  "lunes_sang": [
@@ -972,5 +974,21 @@ export const S03: Scenario = {
   24
  ],
  "foyers_note": "C540 (Thomas, 2026-12-21) : plusieurs points à défendre. Choix d'après l'essai foyers_candidats_0_0_346.txt (fil DÉMO). 7 → bords 20 et 25, 24 → bord 0 : 3 secteurs.",
+ "plafond_cranes": [
+  [
+   0,
+   1
+  ],
+  [
+   3,
+   2
+  ]
+ ],
+ "bandes_max": [
+  [
+   0,
+   2
+  ]
+ ],
  "carte_variation": "avalune_3"
 } as unknown as Scenario;

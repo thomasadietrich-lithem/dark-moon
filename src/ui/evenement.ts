@@ -12,6 +12,7 @@ import { picto, quandPicto } from "../render/pictos";
 import type { Evenement, Effets } from "../data/scenarios/s01";
 import { dateRegistre, poserRegistre } from "./registre";
 import { SVG } from "./bandeau";
+import { modeTelephone } from "./ecran";
 
 import { goutte } from "../render/goutte";
 declare const __GRAVURES__: { ix: Record<string, string>; im: Record<string, string> };
@@ -73,6 +74,9 @@ const CSS = `
 .evt .bil.marque3.choisie .fr{color:#f4ead2}
 .evt .fx{display:inline-flex;align-items:center;justify-content:center;gap:1px}
 .evt .fx svg{width:23px;height:23px}
+.evt .tel .fx svg{width:29px;height:29px}
+.evt .tel .leg{font-size:16px}
+.evt .tel .bil{font-size:21px}
 .evt .fx b{font-weight:normal;font-size:17px;letter-spacing:-3px}
 .evt .fx.vide{color:#c2ab86;font-size:22px}
 .evt .ok{color:#3f6b2a}.evt .ko{color:#9b2a1e}
@@ -102,6 +106,12 @@ const CSS = `
 .evt .bref .bil{text-align:center;font-size:19px;padding:10px 16px;margin-top:16px;border-left-color:#9b2a1e}
 .evt .let>.x{position:absolute;z-index:4;top:-14px;right:-14px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,214,120,.6);background:#1c1830;color:#f2ecdc;font-size:20px;line-height:30px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.6)}
 .evt .let>.x:hover{background:#2c2648}
+.evt .csq{width:720px;grid-template-columns:150px 1fr}
+.evt .csq .side img,.evt .csq .side canvas.grav{width:190px;height:190px;margin:-18px}
+.evt .csq h1{font-size:30px}
+.evt .main>.eff{grid-column:2;display:flex;gap:26px;align-items:center;margin-top:14px;font-size:22px}
+.evt .eff .cc{font-size:22px;gap:4px}
+.evt .csq.etroit .main>.eff{grid-column:1/-1}
 .evt .etroit{width:760px;grid-template-columns:1fr}
 .evt .etroit .main>.sur,.evt .etroit .main>h1,.evt .etroit .main>p{grid-column:1/-1}
 .evt .etroit .side{display:none}
@@ -434,6 +444,7 @@ export class FenetreEvenement {
     L.classList.toggle("etroit", !img);
     // illustration en grand (250 px, maquette validée ; Thomas, 2026-12-19 15 h 37) tant que la fiche tient sans trop rapetisser ;
     // sinon colonne étroite (téléphone)
+    L.classList.toggle("tel", modeTelephone());
     L.style.zoom = "1";
     L.classList.remove("compact");
     let bw = L.offsetWidth, bh = L.offsetHeight;
@@ -497,6 +508,41 @@ export class FenetreEvenement {
     const lst = L.querySelector(".lst");
     L.querySelector(".main")?.prepend(rang);
     if (lst) L.querySelector(".main")?.appendChild(lst);
+    this.ajuster();
+  }
+
+  /**
+   * Suite d'un choix « ? » (Thomas, 2026-12-22 10 h 52) : une petite fenêtre dit ce qui est arrivé, puis les effets réels.
+   * Un seul bouton ; le temps reste arrêté.
+   */
+  consequence(e: Evenement, i: number, texte: string, r: { effets: Effets; stocks: Record<string, number> }, fin: () => void): void {
+    this.direct = true;
+    this.ouvrir({ ...e, ty: "B", tx: texte, o: [[tr("Continuer"), {}, {}]] }, "", () => fin());
+    const L = this.let;
+    if (!L) return;
+    L.classList.add("bref", "csq");
+    L.querySelector(".leg")?.remove();
+    L.querySelector(".pied")?.remove();
+    L.querySelectorAll(".bil").forEach((b) => {
+      const t = b.firstElementChild;
+      b.innerHTML = "";
+      if (t) b.appendChild(t);
+      b.classList.remove("grd", "free");
+    });
+    const s = L.querySelector(".sur");
+    if (s) s.textContent = tr("Vous avez choisi : {o}").replace("{o}", tr(e.o[i][0]));
+    const rg = document.createElement("div");
+    rg.className = "eff";
+    for (const [k, v] of Object.entries(r.stocks)) {
+      if (!v) continue;
+      const sp = document.createElement("span");
+      sp.className = v > 0 ? "cc gain" : "cc perte";
+      sp.append(icone(STOCK_DE[k] ?? k), v > 0 ? `+${v}` : `−${-v}`);
+      rg.appendChild(sp);
+    }
+    for (const k of ["a", "m", "c", "p"] as const) if (r.effets[k]) rg.insertAdjacentHTML("beforeend", fx(k, r.effets));
+    if (!rg.childElementCount) rg.innerHTML = `<span class="fr">${tr("Rien ne change.")}</span>`;
+    L.querySelector("p")?.after(rg);
     this.ajuster();
   }
 
@@ -610,13 +656,15 @@ function fx(k: "a" | "m" | "c" | "p", e: Effets): string {
 function icone(stock: string): HTMLCanvasElement {
   const c = document.createElement("canvas");
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  c.width = c.height = Math.round(21 * dpr);
-  c.style.width = c.style.height = "21px";
+  // C545 (fil MENUS, 2026-12-22) : pictos des colonnes plus grands sur téléphone (environ 20 px à l'écran)
+  const S = modeTelephone() ? 27 : 21;
+  c.width = c.height = Math.round(S * dpr);
+  c.style.width = c.style.height = `${S}px`;
   const g = c.getContext("2d")!;
   const trace = () => {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, 21, 21);
-    picto(g, stock, 10.5, 10.5, 21 * 0.4, 1, "couleur");
+    g.clearRect(0, 0, S, S);
+    picto(g, stock, S / 2, S / 2, S * (modeTelephone() ? 0.46 : 0.4), 1, "couleur");
   };
   trace();
   quandPicto(stock, "couleur", trace);

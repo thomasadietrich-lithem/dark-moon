@@ -80,13 +80,19 @@ export class WidgetObjectif {
       .obj.fait{border-color:#8fd06a}
       .obj span.rst{font-size:12px;color:#ffe09a;opacity:1;padding:0 6px;border-radius:8px;background:rgba(255,224,154,.12)}
       .obj span.rst.orange{color:#1a1208;background:#ffa040}
+      .obj span.sab{display:inline-flex;align-items:center;position:relative;opacity:1;padding:2px 4px;margin:-6px 0;cursor:pointer;filter:drop-shadow(0 1px 1px #000)}
+      .obj span.sab .cr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 0 1.5px #000) drop-shadow(0 0 1px #000)}
+      .obj.impat{box-shadow:0 0 12px rgba(200,40,30,.6)}
+      .sabb{position:fixed;z-index:31;max-width:240px;padding:7px 10px;font:13px Georgia,serif;color:#f2ecdc;background:rgba(18,14,30,.92);border:1px solid rgba(255,214,120,.42);border-radius:6px;pointer-events:none}
+      .sabb b{color:#ff8a6e;font-weight:bold}
       .obj.tel{height:auto;flex-direction:row;align-items:center;gap:8px;padding:4px 12px;border-radius:14px;background:rgba(14,12,24,.55);border-color:rgba(255,214,120,.22)}
-      .obj.tel small{font-size:10.5px;flex:none}
-      .obj.tel b{flex:1;min-width:0;font-size:14px}
+      .obj.tel small{font-size:11px;flex:none}
+      .obj.tel b{flex:1;min-width:0;font-size:15px}
       .obj.tel .lg{flex:none}
       .obj.tel .jg{display:none}
       .obj.tel .lg span{font-size:13px;color:#ffd678;opacity:1}
       .obj:hover{background:rgba(40,32,56,.85)}
+      body:has(.arb.on) .obj,body:has(.objg.on) .obj,body:has(.evt.on) .obj{visibility:hidden!important}
       .objg{position:fixed;inset:0;z-index:17;display:none;align-items:center;justify-content:center;background:rgba(6,5,12,.55)}
       .objg.on{display:flex;animation:objf .25s ease-out}
       @keyframes objf{from{background:rgba(6,5,12,0)}}
@@ -115,6 +121,7 @@ export class WidgetObjectif {
         .objg .sur{font-size:12px;margin-bottom:4px}
         .objg .pap{padding:12px 20px 10px}
         .objg .it{font-size:15px;padding:4px 8px}
+        .objg .it.futur,.objg .fin:not(.fait){display:none}
         .objg .it.cours{font-size:16px}
         .objg .it.cours em{font-size:15px}
         .objg .fin{font-size:15px;margin-top:6px}
@@ -194,6 +201,8 @@ export class WidgetObjectif {
       const tenu = i < cours || cours < 0;
       const v = tenu ? o.but : i === cours ? Math.min(o.but, o.mesure(e)) : 0;
       const etat = tenu ? "fait" : i === cours ? "cours" : "futur";
+      // C563 (Thomas, 2026-12-22 10 h 54, demandé 3 fois : « ça spoile ») : rien sur les ordres à venir ni sur le dernier
+      if (etat === "futur") return;
       if (i === OBJECTIFS.length - 1) {
         const fin = document.createElement("div");
         fin.className = `fin ${etat}`;
@@ -419,6 +428,58 @@ export class WidgetObjectif {
     const t = `${Math.max(0, Math.ceil(jours))} ${tr("j")}`;
     if (this.rst.textContent !== t) this.rst.textContent = t;
     this.rst.classList.toggle("orange", jours < 30);
+  }
+
+  /**
+   * Sablier d'objectif (Thomas, 2026-12-22, planche sablier v2) : à la place des jours restants. état 1 clair, 2 ambre,
+   * 3 rouge, 4 écoulé avec le crâne ; delai = jours restants d'un objectif à délai (bulle « N jours »).
+   */
+  private sab: HTMLSpanElement | null = null;
+  private sabCle = "";
+  private sabInfo: { etat: number; delai: number | null } = { etat: 1, delai: null };
+  sablier(s: { etat: 1 | 2 | 3 | 4; r: number; delai: number | null } | null): void {
+    this.root.classList.toggle("impat", !!s && s.etat === 4 && s.delai === null);
+    if (!s) { this.sab?.remove(); this.sab = null; this.sabCle = ""; return; }
+    this.sabInfo = { etat: s.etat, delai: s.delai };
+    if (!this.sab) {
+      this.sab = document.createElement("span");
+      this.sab.className = "sab";
+      this.sab.addEventListener("pointerdown", (ev) => { ev.stopPropagation(); this.bulleSablier(); });
+      this.sab.addEventListener("click", (ev) => ev.stopPropagation());
+      this.val.after(this.sab);
+    }
+    const r = Math.round(s.r * 20) / 20;
+    const cle = `${s.etat}:${r}`;
+    if (cle === this.sabCle) return;
+    this.sabCle = cle;
+    const c = s.etat === 1 ? "#ffd678" : s.etat === 2 ? "#f3a84a" : "#ff6a4e";
+    const svg = (rr: number, sz: number) => {
+      const corps = "M4 2.5 H14 C14 6 11 8.2 9.6 10 C11 11.8 14 14 14 17.5 H4 C4 14 7 11.8 8.4 10 C7 8.2 4 6 4 2.5Z";
+      const filet = rr > 0.02 && rr < 0.98 ? `<rect x="8.6" y="9.5" width=".8" height="${17.5 - (1 - rr) * 6 - 9.5}" fill="${c}"/>` : "";
+      return `<svg viewBox="0 0 18 20" width="${sz}" height="${(sz * 20) / 18}"><defs><clipPath id="sabc"><path d="${corps}"/></clipPath></defs>` +
+        `<g clip-path="url(#sabc)"><rect x="3" y="${2.5 + (1 - rr) * 6.5}" width="12" height="${rr * 6.5 + 0.5}" fill="${c}"/><rect x="3" y="${17.5 - (1 - rr) * 6}" width="12" height="${(1 - rr) * 6 + 0.5}" fill="${c}"/>${filet}</g>` +
+        `<path d="${corps}" fill="none" stroke="#e8dcc0" stroke-width="1.1"/><path d="M2.5 1.5 H15.5 M2.5 18.5 H15.5" stroke="#c9a85c" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+    };
+    const crane = `<svg viewBox="0 0 20 20" width="15" height="15"><path d="M10 2.5 C5.6 2.5 3.4 5.6 3.4 9 C3.4 11.3 4.5 12.6 6 13.4 V16 H14 V13.4 C15.5 12.6 16.6 11.3 16.6 9 C16.6 5.6 14.4 2.5 10 2.5 Z" fill="#e8e2d0" stroke="#14121e" stroke-width="1"/><circle cx="7.3" cy="9.4" r="1.9" fill="#c0281c"/><circle cx="12.7" cy="9.4" r="1.9" fill="#c0281c"/><path d="M8.4 16 V14 M10 16 V14 M11.6 16 V14" stroke="#14121e" stroke-width=".8"/></svg>`;
+    this.sab.innerHTML = s.etat === 4 && s.delai === null
+      ? `<span style="filter:brightness(.45)">${svg(0, 18)}</span><span class="cr">${crane}</span>`
+      : svg(r, 16);
+  }
+  private bulleSablier(): void {
+    if (!this.sab) return;
+    document.querySelectorAll(".sabb").forEach((e) => e.remove());
+    const { etat, delai } = this.sabInfo;
+    const d = document.createElement("div");
+    d.className = "sabb";
+    if (delai !== null) d.textContent = tr("{n} jours").replace("{n}", String(Math.max(0, Math.ceil(delai))));
+    else if (etat === 4) d.innerHTML = `<b>${tr("Le peuple s'impatiente")}</b><br>${tr("Objectif en retard : la Peur monte.")}`;
+    else d.textContent = tr(etat === 1 ? "Dans les temps" : etat === 2 ? "Ça traîne" : "Le temps presse");
+    document.body.append(d);
+    const r = this.sab.getBoundingClientRect();
+    const w = d.getBoundingClientRect().width;
+    d.style.left = `${Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2))}px`;
+    d.style.top = `${Math.max(6, r.top - d.getBoundingClientRect().height - 8)}px`;
+    setTimeout(() => d.remove(), 2600);
   }
 
   maj(e: EtatObjectif, index: number): void {

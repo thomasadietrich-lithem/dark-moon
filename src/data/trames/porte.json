@@ -1,6 +1,6 @@
 {
  "id": "porte",
- "revision": 1,
+ "revision": 4,
  "famille": "enqueter",
  "titre": "Qui a ouvert la porte ?",
  "synopsis": "Cette nuit, quelqu'un a ouvert la porte de l'intérieur, et rien n'a été volé. Trois personnes avaient la clé, dont une qui est morte.",
@@ -46,7 +46,8 @@
    ],
    "pas_lac": true,
    "possede": false,
-   "visible": false
+   "visible": false,
+   "nom": "La loge d'Anselme"
   },
   {
    "id": "tombe",
@@ -57,7 +58,8 @@
    "pas_lac": true,
    "possede": false,
    "visible": false,
-   "loin_de": "@loge"
+   "loin_de": "@loge",
+   "nom": "La tombe d'Anselme"
   },
   {
    "id": "eau",
@@ -66,7 +68,8 @@
     3
    ],
    "pas_lac": true,
-   "possede": false
+   "possede": false,
+   "nom": "La Mare-Gelée"
   },
   {
    "id": "brume",
@@ -82,7 +85,7 @@
  "objectifs": [
   {
    "id": "qp_loge",
-   "texte": "Suivre les traces de boue dans la brume",
+   "texte": "Explorer la loge d'Anselme, au bout des traces de boue",
    "categorie": "exp",
    "difficulte": 1,
    "mesure": {
@@ -93,7 +96,7 @@
   },
   {
    "id": "qp_feux",
-   "texte": "Éclairer la porte : deux braseros",
+   "texte": "Construire deux braseros sur vos terres",
    "categorie": "def",
    "difficulte": 1,
    "mesure": {
@@ -105,7 +108,7 @@
   },
   {
    "id": "qp_n1",
-   "texte": "Chasser ce qui est entré cette nuit",
+   "texte": "Détruire la bande entrée par la porte",
    "categorie": "mil",
    "difficulte": 2,
    "mesure": {
@@ -116,7 +119,7 @@
   },
   {
    "id": "qp_tombe",
-   "texte": "Trouver la tombe du troisième porteur de clé",
+   "texte": "Explorer la tombe d'Anselme, le portier mort au printemps",
    "categorie": "exp",
    "difficulte": 2,
    "mesure": {
@@ -127,7 +130,7 @@
   },
   {
    "id": "qp_cle",
-   "texte": "Prendre la terre où brille la clé",
+   "texte": "Revendiquer la Mare-Gelée, où brille la clé",
    "categorie": "ter",
    "difficulte": 1,
    "mesure": {
@@ -138,7 +141,7 @@
   },
   {
    "id": "qp_n2",
-   "texte": "Repousser la deuxième nuit",
+   "texte": "Détruire la bande de la deuxième nuit",
    "categorie": "mil",
    "difficulte": 2,
    "mesure": {
@@ -149,7 +152,7 @@
   },
   {
    "id": "qp_poste",
-   "texte": "Poster une escouade en garde pour la nuit",
+   "texte": "Poster une escouade sur une de vos cases à ressource",
    "categorie": "def",
    "difficulte": 1,
    "mesure": {
@@ -158,7 +161,7 @@
    "action_attendue": "deplacement"
   }
  ],
- "objectif_final": "Tenir la porte jusqu'au bout de la dernière nuit",
+ "objectif_final": "Détruire la dernière bande qui marche sur la porte",
  "objectif_final_mesure": {
   "type": "attaque_detruite",
   "attaque": "qp_n3"
@@ -216,31 +219,30 @@
     1,
     5
    ],
-   "tx": "La porte a été ouverte cette nuit, de l'intérieur, puis poliment refermée. Des traces de boue vont du verrou jusqu'à la brume.",
+   "tx": "La porte a été ouverte de l'intérieur, puis refermée. Le veilleur, dix-sept ans, est assis dans la boue et ne sait plus son nom.",
    "o": [
+    [
+     "Le questionner jusqu'au soir",
+     {},
+     {
+      "p": -1,
+      "m": 2
+     }
+    ],
     [
      "Mouler les traces dans la cire",
      {
-      "or": 6
+      "or": 5
      },
      {
-      "p": -2
+      "p": -1
      }
     ],
     [
-     "Enfermer les trois porteurs de clé",
+     "Faire balayer autour de lui",
      {},
      {
-      "m": -1,
-      "a": 1,
-      "p": 1
-     }
-    ],
-    [
-     "Faire balayer",
-     {},
-     {
-      "p": 2
+      "p": 3
      }
     ]
    ],
@@ -255,30 +257,35 @@
     1,
     5
    ],
-   "tx": "La cabane est l'ancienne loge du portier Anselme, mort au printemps. Le lit est froid, mais la bouillotte est tiède.",
+   "tx": "La loge était celle d'Anselme, le portier mort au printemps. Sa veuve y met encore deux assiettes, et la seconde est vide chaque matin.",
    "o": [
     [
-     "Faire surveiller la loge",
+     "Brûler la loge de la veuve",
+     {},
+     {
+      "p": -1,
+      "c": 2
+     },
+     {
+      "gain": {
+       "bois": 6
+      }
+     }
+    ],
+    [
+     "Faire garder la loge",
      {
       "nou": 5
      },
      {
-      "m": -1,
       "p": -1
      }
     ],
     [
-     "Interroger Perrette, la cuisinière",
+     "La laisser mettre la table",
      {},
      {
-      "a": 1
-     }
-    ],
-    [
-     "Emporter la bouillotte",
-     {},
-     {
-      "p": 1
+      "p": 3
      }
     ]
    ],
@@ -293,33 +300,31 @@
     1,
     5
    ],
-   "tx": "Le sergent Bastien avait la deuxième clé. Il jure avoir dormi, et toute la chambrée jure qu'il a surtout ronflé.",
+   "tx": "Le sergent Bastien avait la deuxième clé. Il a cousu la poche qui la contient, à même la peau.",
    "o": [
     [
-     "Changer le verrou, et la clé",
+     "Reprendre la clé de force",
+     {},
      {
-      "or": 9
-     },
-     {
+      "m": 3,
       "p": -2
      }
     ],
     [
-     "Payer la chambrée pour parler",
+     "Changer le verrou",
      {
-      "or": 5
+      "or": 7
      },
      {
-      "m": 1,
       "p": -1
      }
     ],
     [
-     "Croire le ronflement",
+     "Lui laisser la poche",
      {},
      {
-      "m": -1,
-      "p": 1
+      "p": 2,
+      "m": 1
      }
     ]
    ],
@@ -334,33 +339,31 @@
     1,
     5
    ],
-   "tx": "La tombe d'Anselme est ouverte, et elle l'a été par-dessous. Ses outils sont rangés à côté, du plus petit au plus grand.",
+   "tx": "La tombe d'Anselme a été ouverte par-dessous. À côté, il y en a une plus petite, creusée d'avance.",
    "o": [
     [
-     "Remplir la tombe de pierres",
+     "Y enfermer le fossoyeur une nuit",
+     {},
+     {
+      "p": -1,
+      "c": 2,
+      "m": 1
+     }
+    ],
+    [
+     "Remplir les deux tombes de pierres",
      {
       "or": 6
      },
      {
-      "c": 1,
       "p": -1
      }
     ],
     [
-     "Laisser un repas sur la tombe",
-     {
-      "nou": 6
-     },
-     {
-      "c": -1,
-      "p": -1
-     }
-    ],
-    [
-     "Ne rien dire en ville",
+     "Laisser la petite ouverte",
      {},
      {
-      "p": 1,
+      "p": 3,
       "c": 1
      }
     ]
@@ -376,31 +379,31 @@
     1,
     5
    ],
-   "tx": "Sous la glace, une clé brille : celle qu'on avait enterrée avec Anselme. Elle est graissée de ce matin.",
+   "tx": "La clé d'Anselme brille sous la glace, dans une main. La main est trop petite pour être la sienne.",
    "o": [
     [
-     "La repêcher",
+     "Briser la glace, garder la clé",
+     {},
+     {
+      "p": 2,
+      "m": -2
+     }
+    ],
+    [
+     "Remonter l'enfant et l'enterrer",
      {
       "bois": 5
      },
      {
-      "p": -2
+      "p": -1,
+      "c": -1
      }
     ],
     [
-     "Faire garder l'eau",
-     {
-      "nou": 6
-     },
-     {
-      "m": -1
-     }
-    ],
-    [
-     "La laisser où elle est",
+     "Attendre le dégel",
      {},
      {
-      "p": 1
+      "p": 3
      }
     ]
    ],
@@ -415,32 +418,31 @@
     1,
     5
    ],
-   "tx": "La foule veut un coupable avant ce soir. Perrette a apporté son tablier, Bastien son ronflement, et le banc est déjà installé.",
+   "tx": "La foule veut un nom avant ce soir. Perrette, la cuisinière, est venue avec ses deux filles, pour qu'on les voie bien.",
    "o": [
+    [
+     "Nommer Perrette",
+     {},
+     {
+      "p": -2,
+      "c": 2
+     }
+    ],
     [
      "Veiller vous-même à la porte",
      {
-      "nou": 8
+      "nou": 7
      },
      {
       "p": -1
      }
     ],
     [
-     "Nommer Bastien",
+     "Laisser la foule choisir",
      {},
      {
-      "m": 3,
-      "p": -2
-     }
-    ],
-    [
-     "Nommer Perrette",
-     {},
-     {
-      "a": 1,
-      "c": 1,
-      "p": -1
+      "p": 2,
+      "m": 2
      }
     ]
    ],
@@ -455,32 +457,31 @@
     1,
     5
    ],
-   "tx": "À minuit, Anselme arrive, essuie ses pieds et tire le verrou. Quarante ans qu'il ouvre à cette heure-là, il ne voit pas pourquoi il arrêterait.",
+   "tx": "À minuit, Anselme essuie ses pieds et tire le verrou. Derrière lui attendent ceux qu'il a toujours fait entrer, et il vous salue par votre nom.",
    "o": [
     [
-     "Le relever de son service, devant témoins",
+     "Lui donner sa veuve pour l'arrêter",
+     {},
      {
-      "or": 8
+      "p": -3,
+      "c": 3
+     }
+    ],
+    [
+     "Le relever de son service",
+     {
+      "or": 7
      },
      {
-      "c": -2,
-      "m": -2,
-      "p": -3
-     }
-    ],
-    [
-     "Lui demander de garder la porte fermée",
-     {},
-     {
       "p": -2,
-      "c": 2
+      "c": -1
      }
     ],
     [
-     "Dire bonsoir",
+     "Lui rendre son salut",
      {},
      {
-      "p": 1
+      "p": 3
      }
     ]
    ],
@@ -495,31 +496,31 @@
     1,
     5
    ],
-   "tx": "Le coupable est aux fers depuis dix jours, et la porte s'est encore ouverte cette nuit. La foule regarde le banc, puis vous.",
+   "tx": "Une innocente est aux fers depuis dix jours, et la porte s'est encore ouverte. Ses filles ont gardé sa place sur le banc.",
    "o": [
     [
-     "Présenter vos excuses, avec une bourse",
+     "Enfermer aussi les filles",
+     {},
      {
-      "or": 12
+      "p": -1,
+      "c": 2,
+      "a": 1
+     }
+    ],
+    [
+     "La libérer, avec une bourse",
+     {
+      "or": 9
      },
      {
-      "m": -2,
-      "p": -2
+      "p": -1
      }
     ],
     [
-     "Libérer sans un mot",
+     "La laisser où elle est",
      {},
      {
-      "m": 1,
-      "p": 1
-     }
-    ],
-    [
-     "Chercher un complice",
-     {},
-     {
-      "p": 3
+      "p": 4
      }
     ]
    ],
@@ -534,34 +535,34 @@
     1,
     5
    ],
-   "tx": "Tous les gonds du pays sont graissés, même ceux du poulailler. Les gens dorment mieux, et ils ont honte de l'avouer.",
+   "tx": "Tous les gonds du pays ont été graissés dans la nuit, jusqu'aux berceaux. Le boucher dit qu'il ne lui manque aucune bête.",
    "o": [
-    [
-     "Laisser un pot de graisse dehors",
-     {
-      "or": 4
-     },
-     {
-      "p": -2
-     }
-    ],
     [
      "Vendre la graisse retrouvée",
      {},
      {
-      "c": 1
+      "p": 2
      },
      {
       "gain": {
-       "or": 6
+       "or": 9
       }
      }
     ],
     [
-     "Dégraisser le poulailler",
+     "Faire laver tous les gonds",
+     {
+      "or": 4
+     },
+     {
+      "p": -1
+     }
+    ],
+    [
+     "Dormir la porte ouverte",
      {},
      {
-      "p": 1
+      "p": 2
      }
     ]
    ],
@@ -576,31 +577,31 @@
     1,
     5
    ],
-   "tx": "Les nobles ont fait poser onze verrous à leur porte. Ce matin, ils étaient en retard au conseil d'une heure et quart.",
+   "tx": "Les nobles ont posé onze verrous, et laissé leur nourrice dehors. Elle berce un paquet de linge devant leur porte.",
    "o": [
     [
-     "Leur prêter un serrurier",
+     "Saisir les verrous pour la porte",
+     {},
      {
-      "or": 6
-     },
-     {
-      "a": -2
+      "a": 3,
+      "p": -3
      }
     ],
     [
-     "Racheter dix verrous pour la porte",
+     "Loger la nourrice au chaud",
      {
-      "bois": 6
+      "nou": 5
      },
      {
       "p": -2
      }
     ],
     [
-     "Commencer le conseil sans eux",
+     "Frapper, puis s'en aller",
      {},
      {
-      "a": 2
+      "a": 1,
+      "p": 2
      }
     ]
    ],
@@ -643,7 +644,7 @@
     "reserve": "suite",
     "apres": "qp_accuse",
     "options": [
-     0
+     1
     ]
    },
    {
@@ -651,8 +652,7 @@
     "reserve": "suite",
     "apres": "qp_accuse",
     "options": [
-     1,
-     2
+     0
     ]
    },
    {
@@ -672,66 +672,69 @@
  },
  "fin_texte": "La porte est restée fermée toute la nuit. Au matin, le verrou était graissé, et la bouillotte avait disparu.",
  "en": {
-  "Mouler les traces dans la cire": "Cast the tracks in wax",
-  "Enfermer les trois porteurs de clé": "Lock up the three key-holders",
-  "Faire balayer": "Have it swept",
-  "La boue du matin": "The Morning Mud",
-  "La porte a été ouverte cette nuit, de l'intérieur, puis poliment refermée. Des traces de boue vont du verrou jusqu'à la brume.": "The gate was opened last night, from the inside, then politely closed. Muddy tracks lead from the bolt out into the fog.",
-  "Faire surveiller la loge": "Have the lodge watched",
-  "Interroger Perrette, la cuisinière": "Question Perrette, the cook",
-  "Emporter la bouillotte": "Take the hot-water bottle",
-  "La loge vide": "The Empty Lodge",
-  "La cabane est l'ancienne loge du portier Anselme, mort au printemps. Le lit est froid, mais la bouillotte est tiède.": "The hut is the old lodge of Anselme the gatekeeper, who died in spring. The bed is cold, but the hot-water bottle is warm.",
-  "Changer le verrou, et la clé": "Change the bolt, and the key",
-  "Payer la chambrée pour parler": "Pay the barracks to talk",
-  "Croire le ronflement": "Believe the snoring",
-  "Le sergent dort mal": "The Sergeant Sleeps Badly",
-  "Le sergent Bastien avait la deuxième clé. Il jure avoir dormi, et toute la chambrée jure qu'il a surtout ronflé.": "Sergeant Bastien held the second key. He swears he was asleep, and the whole barracks swears he was mostly snoring.",
-  "Remplir la tombe de pierres": "Fill the grave with stones",
-  "Laisser un repas sur la tombe": "Leave a meal on the grave",
-  "Ne rien dire en ville": "Say nothing in town",
-  "La terre fraîche": "Fresh Earth",
-  "La tombe d'Anselme est ouverte, et elle l'a été par-dessous. Ses outils sont rangés à côté, du plus petit au plus grand.": "Anselme's grave is open, and it was opened from below. His tools lie beside it, sorted from smallest to largest.",
-  "La repêcher": "Fish it out",
-  "Faire garder l'eau": "Have the water guarded",
-  "La laisser où elle est": "Leave it where it lies",
-  "La troisième clé": "The Third Key",
-  "Sous la glace, une clé brille : celle qu'on avait enterrée avec Anselme. Elle est graissée de ce matin.": "Beneath the ice a key gleams: the one buried with Anselme. It was greased this very morning.",
-  "Veiller vous-même à la porte": "Keep watch at the gate yourself",
-  "Nommer Bastien": "Name Bastien",
-  "Nommer Perrette": "Name Perrette",
-  "Il faut un nom": "They Want a Name",
-  "La foule veut un coupable avant ce soir. Perrette a apporté son tablier, Bastien son ronflement, et le banc est déjà installé.": "The crowd wants a culprit before tonight. Perrette has brought her apron, Bastien his snoring, and the bench is already set out.",
-  "Le relever de son service, devant témoins": "Relieve him of duty, before witnesses",
-  "Lui demander de garder la porte fermée": "Ask him to keep it shut",
-  "Dire bonsoir": "Say good evening",
-  "Minuit à la porte": "Midnight at the Gate",
-  "À minuit, Anselme arrive, essuie ses pieds et tire le verrou. Quarante ans qu'il ouvre à cette heure-là, il ne voit pas pourquoi il arrêterait.": "At midnight Anselme arrives, wipes his feet and draws the bolt. He has opened at this hour for forty years, and sees no reason to stop.",
-  "Présenter vos excuses, avec une bourse": "Apologise, with a purse",
-  "Libérer sans un mot": "Release without a word",
-  "Chercher un complice": "Look for an accomplice",
-  "La porte s'est rouverte": "The Gate Opened Again",
-  "Le coupable est aux fers depuis dix jours, et la porte s'est encore ouverte cette nuit. La foule regarde le banc, puis vous.": "The culprit has been in irons for ten days, and the gate opened again last night. The crowd looks at the bench, then at you.",
-  "Laisser un pot de graisse dehors": "Leave a pot of grease outside",
-  "Vendre la graisse retrouvée": "Sell the leftover grease",
-  "Dégraisser le poulailler": "Degrease the henhouse",
-  "Les gonds bien graissés": "Well-Oiled Hinges",
-  "Tous les gonds du pays sont graissés, même ceux du poulailler. Les gens dorment mieux, et ils ont honte de l'avouer.": "Every hinge in the land has been oiled, even on the henhouse. People sleep better, and are ashamed to admit it.",
-  "Leur prêter un serrurier": "Lend them a locksmith",
-  "Racheter dix verrous pour la porte": "Buy ten of the bolts for the gate",
-  "Commencer le conseil sans eux": "Start the council without them",
-  "Un verrou de plus": "One More Bolt",
-  "Les nobles ont fait poser onze verrous à leur porte. Ce matin, ils étaient en retard au conseil d'une heure et quart.": "The nobles have had eleven bolts fitted to their door. This morning they were an hour and a quarter late to council.",
   "Qui a ouvert la porte ?": "Who Opened the Gate?",
   "Cette nuit, quelqu'un a ouvert la porte de l'intérieur, et rien n'a été volé. Trois personnes avaient la clé, dont une qui est morte.": "Last night someone opened the gate from the inside, and nothing was stolen. Three people had the key, and one of them is dead.",
-  "Suivre les traces de boue dans la brume": "Follow the muddy tracks into the fog",
-  "Éclairer la porte : deux braseros": "Light the gate: two braziers",
-  "Chasser ce qui est entré cette nuit": "Drive out what came in last night",
-  "Trouver la tombe du troisième porteur de clé": "Find the grave of the third key-holder",
-  "Prendre la terre où brille la clé": "Take the land where the key gleams",
-  "Repousser la deuxième nuit": "Drive back the second night",
-  "Poster une escouade en garde pour la nuit": "Post a squad on guard for the night",
-  "Tenir la porte jusqu'au bout de la dernière nuit": "Hold the gate through the last night",
-  "La porte est restée fermée toute la nuit. Au matin, le verrou était graissé, et la bouillotte avait disparu.": "The gate stayed shut all night. By morning the bolt had been oiled, and the hot-water bottle was gone."
+  "La porte est restée fermée toute la nuit. Au matin, le verrou était graissé, et la bouillotte avait disparu.": "The gate stayed shut all night. By morning the bolt had been oiled, and the hot-water bottle was gone.",
+  "La boue du matin": "The Morning Mud",
+  "La porte a été ouverte de l'intérieur, puis refermée. Le veilleur, dix-sept ans, est assis dans la boue et ne sait plus son nom.": "The gate was opened from the inside, then closed again. The watchman, seventeen, sits in the mud and no longer knows his name.",
+  "Le questionner jusqu'au soir": "Question him until evening",
+  "Mouler les traces dans la cire": "Cast the tracks in wax",
+  "Faire balayer autour de lui": "Have them sweep around him",
+  "La loge vide": "The Empty Lodge",
+  "La loge était celle d'Anselme, le portier mort au printemps. Sa veuve y met encore deux assiettes, et la seconde est vide chaque matin.": "The lodge was Anselme's, the gatekeeper who died in spring. His widow still sets two plates, and each morning the second is empty.",
+  "Brûler la loge de la veuve": "Burn the widow's lodge",
+  "Faire garder la loge": "Have the lodge guarded",
+  "La laisser mettre la table": "Let her set the table",
+  "Le sergent dort mal": "The Sergeant Sleeps Badly",
+  "Le sergent Bastien avait la deuxième clé. Il a cousu la poche qui la contient, à même la peau.": "Sergeant Bastien held the second key. He has sewn shut the pocket that holds it, straight through to the skin.",
+  "Reprendre la clé de force": "Take the key by force",
+  "Changer le verrou": "Change the bolt",
+  "Lui laisser la poche": "Leave him his pocket",
+  "La terre fraîche": "Fresh Earth",
+  "La tombe d'Anselme a été ouverte par-dessous. À côté, il y en a une plus petite, creusée d'avance.": "Anselme's grave was opened from below. Beside it is a smaller one, dug in advance.",
+  "Y enfermer le fossoyeur une nuit": "Shut the gravedigger in overnight",
+  "Remplir les deux tombes de pierres": "Fill both graves with stones",
+  "Laisser la petite ouverte": "Leave the small one open",
+  "La troisième clé": "The Third Key",
+  "La clé d'Anselme brille sous la glace, dans une main. La main est trop petite pour être la sienne.": "Anselme's key gleams beneath the ice, in a hand. The hand is too small to be his.",
+  "Briser la glace, garder la clé": "Break the ice, keep the key",
+  "Remonter l'enfant et l'enterrer": "Bring up the child for burial",
+  "Attendre le dégel": "Wait for the thaw",
+  "Il faut un nom": "They Want a Name",
+  "La foule veut un nom avant ce soir. Perrette, la cuisinière, est venue avec ses deux filles, pour qu'on les voie bien.": "The crowd wants a name before tonight. Perrette, the cook, has come with her two daughters, so that everyone can see them.",
+  "Nommer Perrette": "Name Perrette",
+  "Veiller vous-même à la porte": "Keep watch at the gate yourself",
+  "Laisser la foule choisir": "Let the crowd choose",
+  "Minuit à la porte": "Midnight at the Gate",
+  "À minuit, Anselme essuie ses pieds et tire le verrou. Derrière lui attendent ceux qu'il a toujours fait entrer, et il vous salue par votre nom.": "At midnight Anselme wipes his feet and draws the bolt. Behind him wait those he always let in, and he greets you by name.",
+  "Lui donner sa veuve pour l'arrêter": "Give him his widow, to stop",
+  "Le relever de son service": "Relieve him of his duty",
+  "Lui rendre son salut": "Return his greeting",
+  "La porte s'est rouverte": "The Gate Opened Again",
+  "Une innocente est aux fers depuis dix jours, et la porte s'est encore ouverte. Ses filles ont gardé sa place sur le banc.": "An innocent woman has been in irons for ten days, and the gate has opened again. Her daughters have kept her seat on the bench.",
+  "Enfermer aussi les filles": "Lock up the daughters too",
+  "La libérer, avec une bourse": "Free her, with a purse",
+  "La laisser où elle est": "Leave her where she is",
+  "Les gonds bien graissés": "Well-Oiled Hinges",
+  "Tous les gonds du pays ont été graissés dans la nuit, jusqu'aux berceaux. Le boucher dit qu'il ne lui manque aucune bête.": "Every hinge in the land was greased overnight, even on the cradles. The butcher says that none of his animals are missing.",
+  "Vendre la graisse retrouvée": "Sell the leftover grease",
+  "Faire laver tous les gonds": "Have every hinge washed",
+  "Dormir la porte ouverte": "Sleep with the door open",
+  "Un verrou de plus": "One More Bolt",
+  "Les nobles ont posé onze verrous, et laissé leur nourrice dehors. Elle berce un paquet de linge devant leur porte.": "The nobles have fitted eleven bolts, and left their nurse outside. She is rocking a bundle of linen at their door.",
+  "Saisir les verrous pour la porte": "Seize the bolts for the gate",
+  "Loger la nourrice au chaud": "Give the nurse a warm bed",
+  "Frapper, puis s'en aller": "Knock, then leave",
+  "Détruire la dernière bande qui marche sur la porte": "Destroy the last band marching on the gate",
+  "Explorer la loge d'Anselme, au bout des traces de boue": "Explore Anselme's Lodge, where the muddy tracks end",
+  "Construire deux braseros sur vos terres": "Build two braziers on your lands",
+  "Détruire la bande entrée par la porte": "Destroy the band that came through the gate",
+  "Explorer la tombe d'Anselme, le portier mort au printemps": "Explore the grave of Anselme, the gatekeeper who died in spring",
+  "Revendiquer la Mare-Gelée, où brille la clé": "Claim Frozen Pool, where the key gleams",
+  "Détruire la bande de la deuxième nuit": "Destroy the band of the second night",
+  "Poster une escouade sur une de vos cases à ressource": "Post a squad on one of your resource tiles",
+  "La loge d'Anselme": "Anselme's Lodge",
+  "La tombe d'Anselme": "Anselme's Grave",
+  "La Mare-Gelée": "Frozen Pool"
  }
 }

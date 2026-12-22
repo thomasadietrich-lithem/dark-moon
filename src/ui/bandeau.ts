@@ -252,7 +252,7 @@ export class Bandeau {
       b.style.width = `${h}px`;
     });
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    for (const [c, w] of [[this.lune, 140 * kt], [this.frise, 300]] as const) {
+    for (const [c, w] of [[this.lune, 140 * kt * (kt !== 1 ? 1.12 : 1)], [this.frise, 300]] as const) {
       c.style.width = `${Math.round(w * fs)}px`;
       c.style.height = `${h}px`;
       c.width = Math.round(w * fs * dpr);
@@ -479,10 +479,10 @@ export class Bandeau {
   }
 
   /** Redessine la lune et la frise (à chaque image). */
-  draw(jour: number, nuit: number): void {
+  draw(jour: number, nuit: number, age = 0): void {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     for (const [c, f] of [
-      [this.lune, (g: CanvasRenderingContext2D) => drawGrandeLune(g, jour, nuit, 0, 0, this.fs, this.kt)],
+      [this.lune, (g: CanvasRenderingContext2D) => drawGrandeLune(g, jour, nuit, 0, 0, this.fs, this.kt, age)],
       [this.frise, (g: CanvasRenderingContext2D) => drawFrise(g, jour, 300 * this.fs, 0, this.fs, this.kt)],
     ] as const) {
       const g = c.getContext("2d")!;
