@@ -1,6 +1,6 @@
 {
  "id": "porte",
- "revision": 2,
+ "revision": 4,
  "famille": "enqueter",
  "titre": "Qui a ouvert la porte ?",
  "synopsis": "Cette nuit, quelqu'un a ouvert la porte de l'intérieur, et rien n'a été volé. Trois personnes avaient la clé, dont une qui est morte.",
@@ -46,7 +46,8 @@
    ],
    "pas_lac": true,
    "possede": false,
-   "visible": false
+   "visible": false,
+   "nom": "La loge d'Anselme"
   },
   {
    "id": "tombe",
@@ -57,7 +58,8 @@
    "pas_lac": true,
    "possede": false,
    "visible": false,
-   "loin_de": "@loge"
+   "loin_de": "@loge",
+   "nom": "La tombe d'Anselme"
   },
   {
    "id": "eau",
@@ -66,7 +68,8 @@
     3
    ],
    "pas_lac": true,
-   "possede": false
+   "possede": false,
+   "nom": "La Mare-Gelée"
   },
   {
    "id": "brume",
@@ -82,7 +85,7 @@
  "objectifs": [
   {
    "id": "qp_loge",
-   "texte": "Suivre les traces de boue dans la brume",
+   "texte": "Explorer la loge d'Anselme, au bout des traces de boue",
    "categorie": "exp",
    "difficulte": 1,
    "mesure": {
@@ -93,7 +96,7 @@
   },
   {
    "id": "qp_feux",
-   "texte": "Éclairer la porte : deux braseros",
+   "texte": "Construire deux braseros sur vos terres",
    "categorie": "def",
    "difficulte": 1,
    "mesure": {
@@ -105,7 +108,7 @@
   },
   {
    "id": "qp_n1",
-   "texte": "Chasser ce qui est entré cette nuit",
+   "texte": "Détruire la bande entrée par la porte",
    "categorie": "mil",
    "difficulte": 2,
    "mesure": {
@@ -116,7 +119,7 @@
   },
   {
    "id": "qp_tombe",
-   "texte": "Trouver la tombe du troisième porteur de clé",
+   "texte": "Explorer la tombe d'Anselme, le portier mort au printemps",
    "categorie": "exp",
    "difficulte": 2,
    "mesure": {
@@ -127,7 +130,7 @@
   },
   {
    "id": "qp_cle",
-   "texte": "Prendre la terre où brille la clé",
+   "texte": "Revendiquer la Mare-Gelée, où brille la clé",
    "categorie": "ter",
    "difficulte": 1,
    "mesure": {
@@ -138,7 +141,7 @@
   },
   {
    "id": "qp_n2",
-   "texte": "Repousser la deuxième nuit",
+   "texte": "Détruire la bande de la deuxième nuit",
    "categorie": "mil",
    "difficulte": 2,
    "mesure": {
@@ -149,7 +152,7 @@
   },
   {
    "id": "qp_poste",
-   "texte": "Poster une escouade en garde pour la nuit",
+   "texte": "Poster une escouade sur une de vos cases à ressource",
    "categorie": "def",
    "difficulte": 1,
    "mesure": {
@@ -158,7 +161,7 @@
    "action_attendue": "deplacement"
   }
  ],
- "objectif_final": "Tenir la porte jusqu'au bout de la dernière nuit",
+ "objectif_final": "Détruire la dernière bande qui marche sur la porte",
  "objectif_final_mesure": {
   "type": "attaque_detruite",
   "attaque": "qp_n3"
@@ -671,14 +674,6 @@
  "en": {
   "Qui a ouvert la porte ?": "Who Opened the Gate?",
   "Cette nuit, quelqu'un a ouvert la porte de l'intérieur, et rien n'a été volé. Trois personnes avaient la clé, dont une qui est morte.": "Last night someone opened the gate from the inside, and nothing was stolen. Three people had the key, and one of them is dead.",
-  "Suivre les traces de boue dans la brume": "Follow the muddy tracks into the fog",
-  "Éclairer la porte : deux braseros": "Light the gate: two braziers",
-  "Chasser ce qui est entré cette nuit": "Drive out what came in last night",
-  "Trouver la tombe du troisième porteur de clé": "Find the grave of the third key-holder",
-  "Prendre la terre où brille la clé": "Take the land where the key gleams",
-  "Repousser la deuxième nuit": "Drive back the second night",
-  "Poster une escouade en garde pour la nuit": "Post a squad on guard for the night",
-  "Tenir la porte jusqu'au bout de la dernière nuit": "Hold the gate through the last night",
   "La porte est restée fermée toute la nuit. Au matin, le verrou était graissé, et la bouillotte avait disparu.": "The gate stayed shut all night. By morning the bolt had been oiled, and the hot-water bottle was gone.",
   "La boue du matin": "The Morning Mud",
   "La porte a été ouverte de l'intérieur, puis refermée. Le veilleur, dix-sept ans, est assis dans la boue et ne sait plus son nom.": "The gate was opened from the inside, then closed again. The watchman, seventeen, sits in the mud and no longer knows his name.",
@@ -729,6 +724,17 @@
   "Les nobles ont posé onze verrous, et laissé leur nourrice dehors. Elle berce un paquet de linge devant leur porte.": "The nobles have fitted eleven bolts, and left their nurse outside. She is rocking a bundle of linen at their door.",
   "Saisir les verrous pour la porte": "Seize the bolts for the gate",
   "Loger la nourrice au chaud": "Give the nurse a warm bed",
-  "Frapper, puis s'en aller": "Knock, then leave"
+  "Frapper, puis s'en aller": "Knock, then leave",
+  "Détruire la dernière bande qui marche sur la porte": "Destroy the last band marching on the gate",
+  "Explorer la loge d'Anselme, au bout des traces de boue": "Explore Anselme's Lodge, where the muddy tracks end",
+  "Construire deux braseros sur vos terres": "Build two braziers on your lands",
+  "Détruire la bande entrée par la porte": "Destroy the band that came through the gate",
+  "Explorer la tombe d'Anselme, le portier mort au printemps": "Explore the grave of Anselme, the gatekeeper who died in spring",
+  "Revendiquer la Mare-Gelée, où brille la clé": "Claim Frozen Pool, where the key gleams",
+  "Détruire la bande de la deuxième nuit": "Destroy the band of the second night",
+  "Poster une escouade sur une de vos cases à ressource": "Post a squad on one of your resource tiles",
+  "La loge d'Anselme": "Anselme's Lodge",
+  "La tombe d'Anselme": "Anselme's Grave",
+  "La Mare-Gelée": "Frozen Pool"
  }
 }

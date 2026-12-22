@@ -1,6 +1,6 @@
 {
  "id": "regence",
- "revision": 4,
+ "revision": 5,
  "famille": "gouverner",
  "titre": "La régence",
  "synopsis": "Le vieux seigneur est mort sans héritier, et trois camps se partagent déjà ses meubles. Vous tenez les clés, pour l'instant.",
@@ -46,7 +46,8 @@
     4
    ],
    "pas_lac": true,
-   "possede": false
+   "possede": false,
+   "nom": "La Garenne"
   },
   {
    "id": "lisiere",
@@ -61,7 +62,7 @@
  "objectifs": [
   {
    "id": "rg_audiences",
-   "texte": "Ramener les trois camps sous 55 %",
+   "texte": "Ramener les trois factions sous 55 % en réglant leurs audiences",
    "categorie": "soc",
    "difficulte": 2,
    "mesure": {
@@ -92,7 +93,7 @@
   },
   {
    "id": "rg_impot",
-   "texte": "Lever un impôt exceptionnel pour les dettes du mort",
+   "texte": "Lever une taxe d'urgence pour payer les dettes du mort",
    "categorie": "soc",
    "difficulte": 2,
    "mesure": {
@@ -103,7 +104,7 @@
   },
   {
    "id": "rg_borne",
-   "texte": "Planter votre propre sceau sur une terre nouvelle",
+   "texte": "Revendiquer la Garenne, en votre nom",
    "categorie": "ter",
    "difficulte": 2,
    "mesure": {
@@ -113,7 +114,7 @@
    "action_attendue": "revendication"
   }
  ],
- "objectif_final": "Chasser les pillards venus pour l'héritage",
+ "objectif_final": "Détruire la bande de pillards qui marche sur la citadelle",
  "objectif_final_mesure": {
   "type": "attaque_detruite",
   "attaque": "rg_pillards2"
@@ -712,13 +713,9 @@
  "en": {
   "La régence": "The Regency",
   "Le vieux seigneur est mort sans héritier, et trois camps se partagent déjà ses meubles. Vous tenez les clés, pour l'instant.": "The old lord died without an heir, and three camps are already dividing his furniture. You hold the keys, for now.",
-  "Ramener les trois camps sous 55 %": "Bring all three camps below 55%",
   "Calmer les nobles : Aristocrates sous 55 %": "Calm the nobles: Aristocrats below 55%",
   "Calmer la garnison : Miliciens sous 55 %": "Calm the garrison: Militia below 55%",
   "Calmer le temple : Clergé sous 55 %": "Calm the temple: Clergy below 55%",
-  "Lever un impôt exceptionnel pour les dettes du mort": "Levy a special tax for the dead man's debts",
-  "Planter votre propre sceau sur une terre nouvelle": "Set your own seal on a new land",
-  "Chasser les pillards venus pour l'héritage": "Drive off the looters come for the inheritance",
   "Le pays vous a rendu les clés, cette fois en public. Le portrait du vieux seigneur penche un peu, et tout le monde fait semblant de ne pas le voir.": "The land has handed you the keys, in public this time. The old lord's portrait hangs a little crooked, and everyone pretends not to notice.",
   "Le sceau du mort": "The Dead Man's Seal",
   "Le vieux seigneur est enterré, le sceau au doigt. Le fossoyeur dit que le doigt ne pliera plus, et attend vos ordres.": "The old lord is buried with the seal on his finger. The gravedigger says the finger will not bend now, and awaits your orders.",
@@ -774,6 +771,11 @@
   "Les gens s'inclinent encore devant le portrait. Le valet qui l'époussetait a oublié de le faire, et ses mains sont bandées.": "People still bow to the portrait. The valet who dusted it forgot to, and his hands are bandaged.",
   "Rendre le salut obligatoire": "Make the bow compulsory",
   "Le descendre à la cave": "Move it to the cellar",
-  "Regarder ailleurs": "Look the other way"
+  "Regarder ailleurs": "Look the other way",
+  "Détruire la bande de pillards qui marche sur la citadelle": "Destroy the looters marching on the citadel",
+  "Ramener les trois factions sous 55 % en réglant leurs audiences": "Bring all three factions below 55% by settling their audiences",
+  "Lever une taxe d'urgence pour payer les dettes du mort": "Raise an emergency tax to pay the dead man's debts",
+  "Revendiquer la Garenne, en votre nom": "Claim the Warren, in your own name",
+  "La Garenne": "The Warren"
  }
 }

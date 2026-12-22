@@ -8,7 +8,8 @@ import { TEXTES_OBJECTIFS, type Terrain } from "../data/generation";
 import type { RoleTrame, Trame } from "../data/trames";
 
 /** Cases choisies pour chaque rôle, ou null si la carte tirée n'en a pas qui conviennent. */
-export function placerRoles(rng: Rng, t: Terrain, an: number[], citadelle: number, possedees: Set<number>, roles: RoleTrame[] = []): Record<string, number> | null {
+export function placerRoles(rng: Rng, t: Terrain, an: number[], citadelle: number, possedees: Set<number>, roles: RoleTrame[] = [], vises: Set<string> = new Set()): Record<string, number> | null {
+  const prenables = vises.size ? casesPrenables(t, [citadelle, ...possedees]) : null;
   const pris = new Set<number>([citadelle]);
   const out: Record<string, number> = {};
   const cache = new Map<number, number[]>();
@@ -26,6 +27,7 @@ export function placerRoles(rng: Rng, t: Terrain, an: number[], citadelle: numbe
       if (r.ressources && !(c.r && r.ressources.includes(c.r))) return false;
       if ((r.pas_lac ?? true) && c.b === "lac") return false;
       if (r.possede === false && possedees.has(i)) return false;
+      if (prenables && vises.has(r.id) && !prenables.has(i)) return false;
       if (loins.some((d) => d[i] >= 0 && d[i] < 2)) return false;
       if (dEnt && dEnt[0][i] + dEnt[1][i] !== dEnt[0][ent![1]]) return false;
       if (vois !== undefined && !(t.voisins[vois] ?? []).includes(i)) return false;
@@ -38,6 +40,35 @@ export function placerRoles(rng: Rng, t: Terrain, an: number[], citadelle: numbe
     const { i } = l[rng.int(0, l.length - 1)];
     pris.add(i);
     out[r.id] = i;
+  }
+  return out;
+}
+
+/**
+ * Cases que le joueur peut revendiquer de proche en proche depuis les siennes : jamais une lande (le jeu ne la propose
+ * pas), et un lac se prend mais ne relie rien. `sansLac` : seulement ce qui relie vraiment (une route).
+ */
+export function casesPrenables(t: Terrain, depuis: number[], fermees: Set<number> = new Set(), sansLac = false): Set<number> {
+  const vu = new Set(depuis);
+  const file = [...depuis];
+  while (file.length) {
+    const a = file.shift()!;
+    if (t.cases[a].b === "lac") continue;
+    for (const b of t.voisins[a] ?? []) {
+      if (vu.has(b) || fermees.has(b) || t.cases[b].b === "landes" || (sansLac && t.cases[b].b === "lac")) continue;
+      vu.add(b);
+      file.push(b);
+    }
+  }
+  return vu;
+}
+
+/** Rôles que le joueur doit revendiquer ou relier (objectifs et fin) : leur case doit pouvoir être prise. */
+export function rolesVises(tr: Trame): Set<string> {
+  const out = new Set<string>();
+  for (const m of [...tr.objectifs.map((o) => o.mesure), tr.objectif_final_mesure] as ({ type?: string; region?: unknown } | undefined)[]) {
+    if (m?.type === "possede" && typeof m.region === "string") out.add(m.region.replace(/^@/, ""));
+    if (m?.type === "aucune_case_isolee") for (const r of tr.roles ?? []) if (r.possede) out.add(r.id);
   }
   return out;
 }
@@ -87,6 +118,33 @@ export function objectifsTrame(tr: Trame, age: number, roles: Record<string, num
     out.push(o);
   }
   return out;
+}
+
+/**
+ * Partie libre déjà commencée : reprend les textes et les mesures corrigés de sa trame, sans changer ses cases (les
+ * rôles tirés restent ceux de la sauvegarde). Rend vrai si la partie a encore les mêmes objectifs, dans le même ordre.
+ */
+export function rafraichirTrame(sc: { trame?: string; titre?: string; objectifs: Trame["objectifs"]; objectif_final: string; objectif_final_mesure?: unknown; noms_lieux?: Record<number, string> }, trames: Trame[]): boolean {
+  const tr = trames.find((x) => x.id === sc.trame);
+  if (!tr || tr.objectifs.map((o) => o.id).join() !== sc.objectifs.map((o) => o.id).join()) return false;
+  const role = (m: unknown): string | undefined => { const r = (m as { region?: unknown } | undefined)?.region; return typeof r === "string" ? r.slice(1) : undefined; };
+  const noms: Record<number, string> = { ...(sc.noms_lieux ?? {}) };
+  const nommer = (neuve: unknown, ancienne: unknown): void => {
+    const nom = tr.roles?.find((r) => r.id === role(neuve))?.nom;
+    const reg = (ancienne as { region?: unknown } | undefined)?.region;
+    if (nom && typeof reg === "number") noms[reg] = nom;
+  };
+  sc.titre = tr.titre;
+  sc.objectifs = sc.objectifs.map((o, i) => {
+    const n = tr.objectifs[i];
+    nommer(n.mesure, o.mesure);
+    // une mesure qui cite un rôle garde la case déjà tirée ; les autres prennent la version corrigée
+    return { ...o, texte: n.texte || o.texte, mesure: JSON.stringify(n.mesure ?? null).includes('"@') || (n.mesure as { type?: string } | undefined)?.type === "age" ? o.mesure : n.mesure };
+  });
+  sc.objectif_final = tr.objectif_final;
+  nommer(tr.objectif_final_mesure, sc.objectif_final_mesure);
+  sc.noms_lieux = noms;
+  return true;
 }
 
 /** Ages de départ que la trame accepte. */

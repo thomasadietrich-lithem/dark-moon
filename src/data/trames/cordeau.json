@@ -1,6 +1,6 @@
 {
  "id": "cordeau",
- "revision": 5,
+ "revision": 6,
  "famille": "tenir",
  "titre": "Pas une terre de plus",
  "synopsis": "Au-delà du cordeau, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.",
@@ -82,7 +82,7 @@
  "objectifs": [
   {
    "id": "ct_feux",
-   "texte": "Allumer trois braseros sur vos terres",
+   "texte": "Construire trois braseros sur vos terres",
    "categorie": "def",
    "difficulte": 1,
    "mesure": {
@@ -94,7 +94,7 @@
   },
   {
    "id": "ct_poste",
-   "texte": "Poster une escouade sur une terre qui produit",
+   "texte": "Poster une escouade sur une de vos cases à ressource",
    "categorie": "def",
    "difficulte": 1,
    "mesure": {
@@ -104,7 +104,7 @@
   },
   {
    "id": "ct_reprendre",
-   "texte": "Chasser les incendiaires et reprendre la terre en feu",
+   "texte": "Chasser les incendiaires et éteindre la case en feu",
    "categorie": "mil",
    "difficulte": 3,
    "mesure": {
@@ -113,7 +113,7 @@
    "action_attendue": "combat"
   }
  ],
- "objectif_final": "Briser la dernière vague devant la citadelle",
+ "objectif_final": "Détruire la dernière bande qui marche sur la citadelle",
  "objectif_final_mesure": {
   "type": "attaque_detruite",
   "attaque": "ct_f4"
@@ -571,10 +571,6 @@
  "en": {
   "Pas une terre de plus": "Not One Land More",
   "Au-delà du cordeau, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.": "Beyond the chalk line all is lost, and no one will go looking for it. What lies inside remains, and they are coming from three sides.",
-  "Allumer trois braseros sur vos terres": "Light three braziers on your lands",
-  "Poster une escouade sur une terre qui produit": "Post a squad on a producing land",
-  "Chasser les incendiaires et reprendre la terre en feu": "Drive off the fire-raisers and retake the burning land",
-  "Briser la dernière vague devant la citadelle": "Break the last wave at the citadel",
   "Le cordeau est usé jusqu'à la fibre, mais il n'a pas bougé d'un pas. Josse demande s'il peut récupérer sa cuisine.": "The chalk line is worn to the thread, but it has not moved a step. Josse asks if he can have his kitchen back.",
   "Le cordeau": "The Chalk Line",
   "La capitaine Aldith a tendu un cordeau autour de vos terres. Il reste neuf personnes de l'autre côté, et elles ont apporté une échelle.": "Captain Aldith has run a chalk line around your lands. Nine people are still on the far side, and they have brought a ladder.",
@@ -610,6 +606,10 @@
   "Un colporteur supplie qu'on le laisse entrer. Dans son sac, il y a des clous, des almanachs, et onze paires de lunettes déjà portées.": "A pedlar begs to be let in. His sack holds nails, almanacs, and eleven pairs of spectacles that have been worn.",
   "Prendre le sac, fermer la porte": "Take the sack, shut the gate",
   "Le loger une nuit": "Lodge him for one night",
-  "Lui parler à travers la porte": "Talk to him through the gate"
+  "Lui parler à travers la porte": "Talk to him through the gate",
+  "Détruire la dernière bande qui marche sur la citadelle": "Destroy the last band marching on the citadel",
+  "Construire trois braseros sur vos terres": "Build three braziers on your lands",
+  "Poster une escouade sur une de vos cases à ressource": "Post a squad on one of your resource tiles",
+  "Chasser les incendiaires et éteindre la case en feu": "Drive off the fire-raisers and put out the burning tile"
  }
 }

@@ -1,8 +1,8 @@
 {
  "id": "deux_moities",
- "revision": 4,
+ "revision": 5,
  "famille": "etendre",
- "titre": "Les deux moitiés",
+ "titre": "La route d'Hautecombe",
  "synopsis": "Vos terres sont coupées en deux, et la route qui les reliait n'est plus à vous. Hautecombe tient encore, de l'autre côté.",
  "regle": "On commence avec un avant-poste isolé, dont la production est arrêtée. On ne s'étend pas en rond : on choisit un tracé, puis on garde un couloir mince. Chaque terre du chemin compte plus que toutes les autres.",
  "depart": {
@@ -50,7 +50,8 @@
     "bois"
    ],
    "possede": true,
-   "note": "avant-poste au joueur, coupé de la citadelle : il doit être « Isolée » dès le départ"
+   "note": "avant-poste au joueur, coupé de la citadelle : il doit être « Isolée » dès le départ",
+   "nom": "Hautecombe"
   },
   {
    "id": "relais",
@@ -64,7 +65,8 @@
     "@hautecombe"
    ],
    "possede": false,
-   "note": "une case du plus court chemin à pied entre la citadelle et Hautecombe"
+   "note": "une case du plus court chemin à pied entre la citadelle et Hautecombe",
+   "nom": "La Croisée"
   },
   {
    "id": "bout",
@@ -75,7 +77,8 @@
    "pas_lac": true,
    "possede": false,
    "voisine_de": "@hautecombe",
-   "note": "la terre au-delà d'Hautecombe"
+   "note": "la terre au-delà d'Hautecombe",
+   "nom": "La Dernière-Borne"
   },
   {
    "id": "champ",
@@ -92,7 +95,8 @@
    "pas_lac": true,
    "possede": false,
    "voisine_de": "@hautecombe",
-   "note": "à défaut de voisine libre, prendre @bout plus loin"
+   "note": "à défaut de voisine libre, prendre @bout plus loin",
+   "nom": "Le Clos-Neuf"
   },
   {
    "id": "embuscade",
@@ -108,7 +112,7 @@
  "objectifs": [
   {
    "id": "dm_relais",
-   "texte": "Prendre la terre de mi-chemin",
+   "texte": "Revendiquer la Croisée, à mi-chemin d'Hautecombe",
    "categorie": "ter",
    "difficulte": 1,
    "mesure": {
@@ -119,7 +123,7 @@
   },
   {
    "id": "dm_route",
-   "texte": "Chasser l'ennemi de la route et relier Hautecombe",
+   "texte": "Chasser les morts, puis revendiquer toutes les cases jusqu'à Hautecombe",
    "categorie": "mil",
    "difficulte": 3,
    "mesure": {
@@ -129,7 +133,7 @@
   },
   {
    "id": "dm_feux",
-   "texte": "Allumer deux braseros le long de la route",
+   "texte": "Construire deux braseros sur vos terres",
    "categorie": "def",
    "difficulte": 1,
    "mesure": {
@@ -141,7 +145,7 @@
   },
   {
    "id": "dm_champ",
-   "texte": "Donner à Hautecombe sa propre terre à cultiver",
+   "texte": "Revendiquer le Clos-Neuf, à côté d'Hautecombe",
    "categorie": "ter",
    "difficulte": 2,
    "mesure": {
@@ -151,7 +155,7 @@
    "action_attendue": "revendication"
   }
  ],
- "objectif_final": "Planter votre bannière au-delà d'Hautecombe",
+ "objectif_final": "Revendiquer la Dernière-Borne, au-delà d'Hautecombe",
  "objectif_final_mesure": {
   "type": "possede",
   "region": "@bout"
@@ -554,13 +558,7 @@
  },
  "fin_texte": "Hautecombe a renvoyé un pigeon tout neuf. Le billet dit : « Treize bouches, quarante pains. Restez dîner. »",
  "en": {
-  "Les deux moitiés": "The Two Halves",
   "Vos terres sont coupées en deux, et la route qui les reliait n'est plus à vous. Hautecombe tient encore, de l'autre côté.": "Your lands are cut in two, and the road that joined them is no longer yours. Hautecombe still holds, on the far side.",
-  "Prendre la terre de mi-chemin": "Take the halfway land",
-  "Chasser l'ennemi de la route et relier Hautecombe": "Drive the enemy off the road and relink Hautecombe",
-  "Allumer deux braseros le long de la route": "Light two braziers along the road",
-  "Donner à Hautecombe sa propre terre à cultiver": "Give Hautecombe a land of its own to farm",
-  "Planter votre bannière au-delà d'Hautecombe": "Plant your banner beyond Hautecombe",
   "Hautecombe a renvoyé un pigeon tout neuf. Le billet dit : « Treize bouches, quarante pains. Restez dîner. »": "Hautecombe has sent a brand-new pigeon. The note reads: \"Thirteen mouths, forty loaves. Stay for dinner.\"",
   "Le dernier pigeon": "The Last Pigeon",
   "Hautecombe a renvoyé son dernier pigeon, plumé. Le billet dit : « Treize bouches, onze pains. Dites-nous lesquels. »": "Hautecombe has sent back its last pigeon, plucked. The note reads: \"Thirteen mouths, eleven loaves. Tell us which.\"",
@@ -596,6 +594,16 @@
   "Une charrette de sel a versé dans l'ornière, avec le charretier dessous. Il parle encore, surtout du sel.": "A salt cart has tipped into a rut, with the carter beneath it. He is still talking, mostly about the salt.",
   "Sauver le sel d'abord": "Save the salt first",
   "Sacrifier des planches pour le sortir": "Use planks to free him",
-  "Attendre le dégel de l'ornière": "Wait for the rut to dry"
+  "Attendre le dégel de l'ornière": "Wait for the rut to dry",
+  "La route d'Hautecombe": "The Road to Hautecombe",
+  "Revendiquer la Dernière-Borne, au-delà d'Hautecombe": "Claim Last Milestone, beyond Hautecombe",
+  "Revendiquer la Croisée, à mi-chemin d'Hautecombe": "Claim the Crossways, halfway to Hautecombe",
+  "Chasser les morts, puis revendiquer toutes les cases jusqu'à Hautecombe": "Drive off the dead, then claim every tile to Hautecombe",
+  "Construire deux braseros sur vos terres": "Build two braziers on your lands",
+  "Revendiquer le Clos-Neuf, à côté d'Hautecombe": "Claim New Close, next to Hautecombe",
+  "Hautecombe": "Hautecombe",
+  "La Croisée": "The Crossways",
+  "La Dernière-Borne": "Last Milestone",
+  "Le Clos-Neuf": "New Close"
  }
 }

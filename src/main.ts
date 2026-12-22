@@ -50,13 +50,16 @@ import type { Evenement } from "./data/scenarios/s01";
 import { S01, type ElementCarte, type Scenario } from "./data/scenarios/s01";
 import { scenarioDe, MISSIONS, DEF, ageDepart, recherchesDepart } from "./data/missions";
 import { niveauDe } from "./world/generation";
+import { rafraichirTrame } from "./world/trames";
+import { TRAMES } from "./data/trames";
+import { caseCible, type CarteCible, type MesureCible } from "./core/cible";
 import { variationDe } from "./data/cartes";
 import { Devoilement } from "./ui/devoilement";
 import { FINAL, OBJECTIFS, chargerObjectifs, type EtatObjectif } from "./data/objectifs";
 import { WidgetObjectif } from "./ui/objectif";
 import { AlerteFamine } from "./ui/alerte";
 import { ecrire, effacer, lire } from "./core/sauvegarde";
-import { ANNONCE_DEPART, Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
+import { ANNONCE_DEPART, PURIFICATION_JOUR, Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
 import { chiffre, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE } from "./data/batiments";
@@ -810,10 +813,21 @@ function purifier(id: number): boolean {
   return true;
 }
 
+/** Ce qu'il faut faire avant de revendiquer cette case : chasser une bande, éteindre un foyer, purifier le sol. */
+function empechement(id: number): string | undefined {
+  const B = jeu.bataille;
+  if (B.bandes.some((b) => b.tuile === id || b.vers === id) || B.combats.some((c) => c.tuile === id)) return tr("Chassez l'ennemi d'abord");
+  if (foyerSur(id)) return tr("Purifiez d'abord");
+  const c = B.corruption[id] ?? 0;
+  if (c <= 0) return undefined;
+  if (jeu.escouades.some((e) => e.tuile === id && e.vers === undefined)) return tr("Purification : {n} j").replace("{n}", String(Math.max(1, Math.ceil(c / PURIFICATION_JOUR))));
+  return tr("Postez une escouade pour purifier");
+}
 function choixRevendiquer(id: number): Choix {
   const prix = prixPrise(id);
   return {
-    picto: "drapeau", nom: tr("Revendiquer"), detail: "", sansDuree: true, duree: DUREE_PRISE, prix, prixOrange: !!jeu.perdues?.includes(id),
+    // ce qui empêche de revendiquer se lit sur le bouton gris (Thomas, 2026-12-22 10 h 39 : « reprendre la ferme ne marche pas »)
+    picto: "drapeau", nom: empechement(id) ?? tr("Revendiquer"), detail: "", sansDuree: true, duree: DUREE_PRISE, prix, prixOrange: !!jeu.perdues?.includes(id),
     // jamais sur une case où l'ennemi est actif (Thomas, 2026-12-17 18 h 48)
     // C554 (Thomas, 2026-12-22 10 h 11) : une case qui porte un foyer actif ne se revendique pas avant d'être purifiée
     bloque: ennemiSur(id) ? tr("Ennemis sur la case") : foyerSur(id) ? tr("Purifiez d'abord") : undefined,
@@ -1343,7 +1357,8 @@ function jeuTap(mx: number, my: number): void {
   if (jeu.placesLibres(id) <= 0) return;
   const f = map.fiches[id];
   if (map.hidden.has(id)) return radial.proposer(sx, sy, fin(choixExplorer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
-  if (!map.statuts.get(id) && f.biome !== "landes" && map.toucheTerritoire(id)) return radial.proposer(sx, sy, fin(choixRevendiquer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
+  // une case souillée se touche aussi : son bouton gris dit comment la purifier
+  if ([undefined, "corruption", "corrompu"].includes(map.statuts.get(id) as string | undefined) && f.biome !== "landes" && map.toucheTerritoire(id)) return radial.proposer(sx, sy, fin(choixRevendiquer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
   // C475 : une case en cendres ne se construit pas tant qu'elle n'a pas repoussé
   const cd = jeu.cendres?.[id];
   if (cd !== undefined && horloge.jour < cd + CENDRES_JOURS && map.statuts.get(id) === "possede") {
@@ -4070,10 +4085,14 @@ function appliquerMission(): void {
   // variation de la carte pour cette mission (fil CARTE, Thomas 2026-12-19 : pas de pierre ni de fer en missions 1 et 2) ;
   // partie libre tirée par une graine : la carte peinte choisie par le moteur (fil MODE LIBRE)
   map.choisirVariation(variationDe(jeu.mode ?? "campagne", jeu.mission ?? 1, SC.terrain as string | undefined).cle);
+  // une partie libre déjà commencée reprend les objectifs corrigés de son intrigue, sur ses propres cases
+  if (jeu.mode === "libre") rafraichirTrame(SC as unknown as Parameters<typeof rafraichirTrame>[0], TRAMES);
   chargerObjectifs(SC);
   for (const it of jeu.objAjoutes ?? []) insererObjectif(it);
   if (objectif) objectif.titreMission = SC.titre;
   cibles.widgets = SC.widgets ?? {};
+  // parties libres : chaque objectif allume le chevron (Thomas, 2026-12-22 10 h 39) ; sans case à montrer, rien ne s'affiche
+  if (jeu.mode === "libre") cibles.widgets = Object.fromEntries([...SC.objectifs.map((o) => o.id), "_fin"].map((k) => [k, [...new Set([...((SC.widgets ?? {})[k] ?? []), "direction"])]]));
   jeu.allumes ??= [];
   jeu.objDebut ??= {};
   jeu.objFin ??= {};
@@ -4195,9 +4214,10 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
   }
   // flèche au bord de l'écran vers le lieu final (la tour de Malbuisson), qui respire avec le halo
   const lf = cibleDirection();
+  let etiquette: [number, number, number] | null = null;
   if (carte.includes("direction") && lf && (objectif?.pose() ?? true)) {
     // coordonnées du scénario (atelier) → carte : × 0,8 ; le repère se pose au centre de la case (Thomas, 2026-12-18)
-    const ctf = map.regionAt(lf.x * 0.8, lf.y * 0.8);
+    const ctf = (lf as { region?: number }).region ?? map.regionAt(lf.x * 0.8, lf.y * 0.8);
     // C259 (Thomas, 2026-12-19 15 h 13) : un lieu précis (la tour de Malbuisson) = le chevron pile sur lui ;
     // une case seule = son centre, et le chevron monte au-dessus de la jauge de chantier s'il y en a une
     const surCase = (lf as { case?: boolean }).case === true && ctf !== null;
@@ -4256,14 +4276,71 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
     g.closePath();
     g.fill();
     g.stroke();
+    etiquette = dedans && jeu.mode === "libre" && ctf !== null && map.selected !== ctf ? [ctf, sx, sy] : null;
   }
   g.restore();
+  if (etiquette) etiquetteCible(g, ...etiquette);
+}
+
+/** Parties libres : ce qu'il reste à faire tout de suite sur la case de l'objectif, écrit sous le chevron avec son nom. */
+function etapeCible(id: number): string {
+  const o = SC.objectifs[jeu.objectif];
+  const type = ((o ? o.mesure : SC.objectif_final_mesure) as MesureCible | undefined)?.type;
+  if (type === "attaque_detruite") return tr("Chassez l'ennemi");
+  if (map.hidden.has(id)) return map.explorable(id) ? tr("Explorez cette case") : tr("Explorez jusqu'ici");
+  if (map.statuts.get(id) === "possede") return (jeu.contestees ?? []).includes(id) ? tr("Chassez l'ennemi") : "";
+  if (type === "lieu") return "";
+  if (map.statuts.get(id) === "conquete") return tr("Revendication en cours");
+  return empechement(id) ?? (map.toucheTerritoire(id) ? tr("Revendiquez cette case") : tr("Revendiquez d'abord une case voisine"));
+}
+function etiquetteCible(g: CanvasRenderingContext2D, id: number, sx: number, sy: number): void {
+  const nom = (SC as { noms_lieux?: Record<number, string> }).noms_lieux?.[id];
+  const lignes = [nom ? tr(nom) : "", etapeCible(id)].filter(Boolean);
+  if (!lignes.length) return;
+  g.save();
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  const polices = lignes.map((_, i) => (nom && i === 0 ? "bold 15px Georgia, serif" : "14px Georgia, serif"));
+  const l = Math.max(...lignes.map((t, i) => { g.font = polices[i]; return g.measureText(t).width; })) + 20;
+  const h = 19 * lignes.length + 8, y0 = sy + 14;
+  sx = Math.max(cam.rx + l / 2 + 8, Math.min(cam.rx + cam.rw - l / 2 - 8, sx)); // jamais coupée par le bord
+  g.fillStyle = "rgba(14,12,24,.82)";
+  g.beginPath();
+  g.roundRect(sx - l / 2, y0, l, h, 7);
+  g.fill();
+  lignes.forEach((t, i) => {
+    g.font = polices[i];
+    g.fillStyle = nom && i === 0 ? "#ffd678" : "#f2ecdc";
+    g.fillText(t, sx, y0 + 4 + 19 * (i + 0.5));
+  });
+  g.restore();
+}
+
+/** Ce que le chevron a besoin de savoir de la carte (parties libres). */
+function carteCible(): CarteCible {
+  return {
+    citadelle: map.citadelle, isolees: jeu.isolees ?? [],
+    possede: (id) => map.statuts.get(id) === "possede" && !(jeu.contestees ?? []).includes(id),
+    fermee: (id) => map.fermees.has(id), biome: (id) => map.fiches[id]?.biome ?? "", voisins: (id) => map.voisinsTerre(id),
+    // C550 : une bande ne se montre que sur une case découverte ou qui touche le territoire
+    bande: (a) => {
+      const b = jeu.bataille.bandes.find((x) => x.pv > 0 && x.id === jeu.bandesEcrites?.[a]);
+      return b && (!map.hidden.has(b.tuile) || map.voisins(b.tuile).some((v) => map.statuts.get(v) === "possede")) ? b.tuile : undefined;
+    },
+  };
 }
 
 /** La flèche montre le lieu de l'objectif en cours s'il en a un (s03 rév. 6 : le cairn), sinon le lieu final. */
 function cibleDirection(): { x: number; y: number } | undefined {
   const o = SC.objectifs[jeu.objectif];
   const m = o?.mesure;
+  // parties libres : la case de l'objectif, même sous la brume (src/core/cible.ts)
+  if (jeu.mode === "libre") {
+    const r = caseCible(o ? m : jeu.objectif === SC.objectifs.length ? SC.objectif_final_mesure as MesureCible : undefined, carteCible());
+    const inc = m?.type === "reprendre" && jeu.incendieVise !== undefined && (jeu.feux?.[jeu.incendieVise] || (jeu.perdues ?? []).includes(jeu.incendieVise)) ? jeu.incendieVise : undefined;
+    const f = map.fiches[r ?? inc ?? -1];
+    return f ? { x: f.x / 0.8, y: f.y / 0.8, case: true, region: f.id } as { x: number; y: number } : undefined;
+  }
   // M4 rév. 9 : toute mesure qui nomme une région (lieu, possede, explore…) donne la direction vers son centre
   // C309 : la tour de Malbuisson est à côté du picto de sa case : le chevron pointe sur son toit
   const surTour = (r: number | undefined) => tourPeinte && r === tourPeinte.region ? { x: tourPeinte.x / 0.8, y: (tourPeinte.y - 22) / 0.8 } : undefined;

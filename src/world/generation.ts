@@ -13,7 +13,7 @@ import {
 import { RESERVE } from "../data/scenarios/reserve";
 import { S01, type Scenario } from "../data/scenarios/s01";
 import { COMMUNS, FAMILLES, TRAMES, type Trame } from "../data/trames";
-import { agesTrame, objectifsTrame, placerRoles, remplacer } from "./trames";
+import { agesTrame, casesPrenables, objectifsTrame, placerRoles, remplacer, rolesVises } from "./trames";
 
 /** Résultat d'un point de la règle, pour l'atelier et les tests. */
 export interface Controle {
@@ -163,7 +163,7 @@ function genererBase(graine: number, terrains: Terrain[], trame?: Trame): Partie
     an = anneauxDepuis(t, citadelle);
     ({ cases, prises } = casesDepart(rng, t, an, citadelle, trame?.depart?.cases ? trame.depart.cases.flatMap((c) => Array.from({ length: c.min ?? 1 }, () => ({ ressources: c.ressources ?? [] }))) : dep.cases));
     if (!trame) break;
-    const r = placerRoles(rng, t, an, citadelle, prises, trame.roles);
+    const r = placerRoles(rng, t, an, citadelle, prises, trame.roles, rolesVises(trame));
     if (r) { roles = r; trouve = true; break; }
   }
   if (!trouve) return null;
@@ -310,6 +310,8 @@ function poserTrame(sc: Scenario, tr: Trame, rng: Rng, roles: Record<string, num
     }
     x.regions_fermees = an.map((v, i) => ({ v, i })).filter(({ v, i }) => v > fermer && !garde.has(i)).map(({ i }) => i);
   }
+  // nom des lieux visés, écrit sous le chevron
+  x.noms_lieux = Object.fromEntries((tr.roles ?? []).filter((r) => r.nom).map((r) => [roles[r.id], r.nom!]));
   // les cases des rôles se voient dès le départ (le joueur sait où aller)
   for (const r of tr.roles ?? []) if (r.visible !== false) visibles.add(roles[r.id]);
   x.regions_visibles = [...visibles].sort((a, b) => a - b);
@@ -353,6 +355,17 @@ export function problemes(p: PartieGeneree, terrains: Terrain[] = TERRAINS): str
   }
   const m = p.scenario.objectif_final_mesure as { type?: string; region?: number } | undefined;
   if (m?.type === "possede" && m.region !== undefined && !ok(m.region)) out.push(`terre lointaine ${m.region} hors d'atteinte`);
+  // Thomas, 2026-12-22 (« des objectifs irréalisables ») : une case à revendiquer n'est jamais une lande et s'atteint de
+  // proche en proche ; une case à explorer s'atteint ;
+  // une case coupée se relie
+  const depart = p.cases.map((c) => c.region);
+  const prenables = casesPrenables(t, [p.citadelle, ...depart], fermees);
+  const reliables = casesPrenables(t, [p.citadelle], fermees, true);
+  const mesures = [...p.scenario.objectifs.map((o) => ({ id: o.id, m: o.mesure })), { id: "final", m: p.scenario.objectif_final_mesure }] as { id: string; m?: { type?: string; region?: number } }[];
+  for (const { id, m: me } of mesures) {
+    if (me?.type === "possede" && !prenables.has(me.region!)) out.push(`objectif ${id} : la case ${me.region} ne peut pas être revendiquée`);
+    if (me?.type === "aucune_case_isolee") for (const i of depart) if (t.cases[i].b !== "lac" && !reliables.has(i)) out.push(`objectif ${id} : la case ${i} ne peut pas être reliée`);
+  }
   const terres = t.cases.filter((c, i) => ok(i) && c.b !== "lac").length;
   for (const o of p.scenario.objectifs) {
     const mes = o.mesure as { type?: string; ressource?: string } | undefined;

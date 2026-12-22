@@ -1,8 +1,8 @@
 {
  "id": "bouches",
- "revision": 4,
+ "revision": 6,
  "famille": "survivre",
- "titre": "Trop de bouches",
+ "titre": "Le pain des autres",
  "synopsis": "Le pays voisin a brûlé, et tout le monde est venu dîner chez vous. La marmite est petite, et ce qui les suivait arrive aussi.",
  "regle": "La nourriture commande tout. Chaque accueil donne des bras et une bouche de plus ; chaque refus nourrit la Peur. On choisit ses terres pour manger et se chauffer, pas pour grandir, pendant que des vagues suivent la piste des réfugiés.",
  "depart": {
@@ -49,7 +49,8 @@
     "elevage"
    ],
    "pas_lac": true,
-   "possede": false
+   "possede": false,
+   "nom": "Les Terres-Grasses"
   },
   {
    "id": "camp",
@@ -58,7 +59,8 @@
     3
    ],
    "pas_lac": true,
-   "possede": false
+   "possede": false,
+   "nom": "Le Pré-aux-Bols"
   },
   {
    "id": "foret",
@@ -70,7 +72,8 @@
     "bois"
    ],
    "pas_lac": true,
-   "possede": false
+   "possede": false,
+   "nom": "Le Bois-aux-Fagots"
   },
   {
    "id": "piste",
@@ -86,7 +89,7 @@
  "objectifs": [
   {
    "id": "tb_ble",
-   "texte": "Prendre une terre qui nourrit",
+   "texte": "Revendiquer les Terres-Grasses, pour nourrir tout le monde",
    "categorie": "ter",
    "difficulte": 1,
    "mesure": {
@@ -97,7 +100,7 @@
   },
   {
    "id": "tb_camp",
-   "texte": "Donner aux réfugiés une terre où camper",
+   "texte": "Revendiquer le Pré-aux-Bols, pour loger les réfugiés",
    "categorie": "ter",
    "difficulte": 1,
    "mesure": {
@@ -108,7 +111,7 @@
   },
   {
    "id": "tb_v1",
-   "texte": "Chasser ceux qui ont suivi les réfugiés",
+   "texte": "Détruire la bande qui a suivi les réfugiés",
    "categorie": "mil",
    "difficulte": 2,
    "mesure": {
@@ -119,7 +122,7 @@
   },
   {
    "id": "tb_foret",
-   "texte": "Prendre un bois pour chauffer tout ce monde",
+   "texte": "Revendiquer le Bois-aux-Fagots, pour se chauffer",
    "categorie": "ter",
    "difficulte": 1,
    "mesure": {
@@ -130,7 +133,7 @@
   },
   {
    "id": "tb_feux",
-   "texte": "Allumer deux braseros autour du camp",
+   "texte": "Construire deux braseros sur vos terres",
    "categorie": "def",
    "difficulte": 1,
    "mesure": {
@@ -142,7 +145,7 @@
   },
   {
    "id": "tb_garde",
-   "texte": "Faire garder par une escouade une terre qui produit",
+   "texte": "Recruter une escouade et la poster sur une case à ressource",
    "categorie": "def",
    "difficulte": 1,
    "mesure": {
@@ -152,7 +155,7 @@
   },
   {
    "id": "tb_v2",
-   "texte": "Défendre la citadelle et sa marmite",
+   "texte": "Détruire la bande qui marche sur la citadelle",
    "categorie": "mil",
    "difficulte": 2,
    "mesure": {
@@ -162,7 +165,7 @@
    "action_attendue": "combat"
   }
  ],
- "objectif_final": "Arrêter ce qui a brûlé le pays voisin",
+ "objectif_final": "Détruire la bande qui a brûlé le pays voisin",
  "objectif_final_mesure": {
   "type": "attaque_detruite",
   "attaque": "tb_v3"
@@ -662,16 +665,7 @@
  },
  "fin_texte": "La file a disparu un matin, sans bruit. Sur la marmite, quelqu'un a gravé le trente-huitième couplet.",
  "en": {
-  "Trop de bouches": "Too Many Mouths",
   "Le pays voisin a brûlé, et tout le monde est venu dîner chez vous. La marmite est petite, et ce qui les suivait arrive aussi.": "The next land over has burned, and everyone has come to dine with you. The pot is small, and what was following them is coming too.",
-  "Prendre une terre qui nourrit": "Take a land that feeds people",
-  "Donner aux réfugiés une terre où camper": "Give the refugees a land to camp on",
-  "Chasser ceux qui ont suivi les réfugiés": "Drive off those who followed the refugees",
-  "Prendre un bois pour chauffer tout ce monde": "Take a wood to keep everyone warm",
-  "Allumer deux braseros autour du camp": "Light two braziers around the camp",
-  "Faire garder par une escouade une terre qui produit": "Have a squad guard a producing land",
-  "Défendre la citadelle et sa marmite": "Defend the citadel and its cauldron",
-  "Arrêter ce qui a brûlé le pays voisin": "Stop what burned the land next door",
   "La file a disparu un matin, sans bruit. Sur la marmite, quelqu'un a gravé le trente-huitième couplet.": "One morning the queue was gone, without a sound. On the cauldron, someone had engraved the thirty-eighth verse.",
   "Ils ont apporté leurs bols": "They Brought Their Bowls",
   "Le pays voisin a brûlé, et ses gens attendent à la porte, un bol à la main. Les mères ont mis les plus maigres devant.": "The next land over has burned, and its people wait at the gate, bowl in hand. The mothers put the thinnest ones in front.",
@@ -717,6 +711,18 @@
   "La file a une chanson, un couplet par personne qui n'a pas tenu jusqu'à la marmite. Elle en est au trente-huitième.": "The queue has a song, one verse for each person who never reached the cauldron. It is on the thirty-eighth.",
   "Interdire la chanson sous peine d'exil": "Ban the song, on pain of exile",
   "Ouvrir une seconde marmite": "Open a second cauldron",
-  "Écouter jusqu'au bout": "Listen to the end"
+  "Écouter jusqu'au bout": "Listen to the end",
+  "Le pain des autres": "Other People's Bread",
+  "Détruire la bande qui a brûlé le pays voisin": "Destroy the band that burned the land next door",
+  "Revendiquer les Terres-Grasses, pour nourrir tout le monde": "Claim Rich Acres, to feed everyone",
+  "Revendiquer le Pré-aux-Bols, pour loger les réfugiés": "Claim Bowl Meadow, to house the refugees",
+  "Détruire la bande qui a suivi les réfugiés": "Destroy the band that followed the refugees",
+  "Revendiquer le Bois-aux-Fagots, pour se chauffer": "Claim Kindling Wood, for warmth",
+  "Construire deux braseros sur vos terres": "Build two braziers on your lands",
+  "Recruter une escouade et la poster sur une case à ressource": "Recruit a squad and post it on a resource tile",
+  "Détruire la bande qui marche sur la citadelle": "Destroy the band marching on the citadel",
+  "Les Terres-Grasses": "Rich Acres",
+  "Le Pré-aux-Bols": "Bowl Meadow",
+  "Le Bois-aux-Fagots": "Kindling Wood"
  }
 }
