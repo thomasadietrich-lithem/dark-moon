@@ -161,7 +161,9 @@ export class ArbreTechno {
       .arb .fi .lc{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
       .arb .fi .lc .du{display:inline-flex;align-items:center;gap:4px;font-size:15px;opacity:.85}
       .arb .fi > button{width:100%;padding:9px 12px;font-size:16px}
-      @media (max-height:520px){.arb td{height:90px}.arb td.nm{width:150px}.arb .fi{width:190px;padding:10px}.arb .nd .rd{width:56px;height:56px}}`;
+      .arb th:first-child{width:190px}
+      @media (max-height:520px){.arb td{height:90px}.arb th:first-child{width:118px}.arb td.nm{width:118px;box-sizing:border-box;padding:0 8px 0 8px;overflow:hidden}.arb td.nm.fils{padding-left:22px}.arb td.nm.fils:before{left:9px;width:8px}.arb td.nm div{gap:5px;font-size:15px}.arb td.nm div > :first-child{width:16px!important;height:16px!important;flex:none}.arb td.nm span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0;overflow-wrap:anywhere;hyphens:auto}.arb td.age .nd{margin:0 6px}.arb .nd .pz{font-size:14px;font-weight:bold}.arb .nd .pz b{color:#ffd678}.arb .nd .pz span.non{filter:none;opacity:1}.arb .nd .pz span.non b{color:#ff8a70}.arb .nd.ver .pz b{color:#9a95a8}.arb .nd.ver .pz span{filter:grayscale(1);opacity:.7}.arb .fl .it .tx span{font-size:15px}.arb .fl .it .jg,.arb .fl .it .jg i{height:8px;border-radius:4px}.arb th{font-size:13px;letter-spacing:.04em;padding:9px 0}.arb td.age .nd{max-width:calc(100% - 12px)}.arb .nd .pz{flex-wrap:wrap;gap:0 6px;line-height:1.15}.arb .fi{width:190px;padding:10px}.arb .nd .rd{width:56px;height:56px}}
+      @media (max-height:520px) and (max-width:760px){.arb .fi{width:158px}.arb th{font-size:12px;letter-spacing:.02em}}`;
     document.head.appendChild(css);
     this.root.className = "arb";
     const hd = document.createElement("div");
@@ -319,10 +321,10 @@ export class ArbreTechno {
       st.textContent = `.rpile{position:fixed;z-index:9;display:flex;flex-direction:row-reverse;align-items:flex-start;cursor:pointer}
 .rpile .sq{position:relative;box-sizing:border-box;border-radius:8px;background:rgba(14,12,24,.86);border:1px solid rgba(255,214,120,.55);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.5);transition:margin .25s ease}
 .rpile .sq.c{border-color:#8fd0ff;box-shadow:0 0 10px rgba(143,208,255,.45)}
-.rpile .sq .jg{position:absolute;left:4px;right:4px;bottom:3px;height:4px;border-radius:2px;background:rgba(242,236,220,.15);overflow:hidden}
-.rpile .sq .jg i{display:block;height:4px;background:#8fd0ff}
+.rpile .sq .jg{position:absolute;left:4px;right:4px;bottom:3px;height:6px;border-radius:2px;background:rgba(242,236,220,.15);overflow:hidden}
+.rpile .sq .jg i{display:block;height:6px;background:#8fd0ff}
 .rpile .sq .x{position:absolute;right:-7px;top:-7px;width:20px;height:20px;border-radius:10px;border:1px solid rgba(255,214,120,.6);background:#2a1a1a;color:#ffb0a0;font:12px Georgia,serif;line-height:18px;text-align:center;padding:0;cursor:pointer}
-.rpile .sq .n{position:absolute;left:-6px;top:-6px;width:16px;height:16px;border-radius:8px;background:#1c1830;border:1px solid rgba(255,214,120,.6);color:#ffd678;font:bold 10px Georgia,serif;line-height:14px;text-align:center}`;
+.rpile .sq .n{position:absolute;left:-7px;top:-7px;width:19px;height:19px;border-radius:10px;background:#1c1830;border:1px solid rgba(255,214,120,.6);color:#ffd678;font:bold 13px Georgia,serif;line-height:17px;text-align:center}`;
       document.head.appendChild(st);
       document.body.appendChild(p);
       p.onclick = () => { this.pileOuverte = !this.pileOuverte; this.pileSig = ""; };

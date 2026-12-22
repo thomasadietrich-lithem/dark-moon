@@ -12,6 +12,7 @@ import { picto, quandPicto } from "../render/pictos";
 import type { Evenement, Effets } from "../data/scenarios/s01";
 import { dateRegistre, poserRegistre } from "./registre";
 import { SVG } from "./bandeau";
+import { modeTelephone } from "./ecran";
 
 import { goutte } from "../render/goutte";
 declare const __GRAVURES__: { ix: Record<string, string>; im: Record<string, string> };
@@ -73,6 +74,9 @@ const CSS = `
 .evt .bil.marque3.choisie .fr{color:#f4ead2}
 .evt .fx{display:inline-flex;align-items:center;justify-content:center;gap:1px}
 .evt .fx svg{width:23px;height:23px}
+.evt .tel .fx svg{width:29px;height:29px}
+.evt .tel .leg{font-size:16px}
+.evt .tel .bil{font-size:21px}
 .evt .fx b{font-weight:normal;font-size:17px;letter-spacing:-3px}
 .evt .fx.vide{color:#c2ab86;font-size:22px}
 .evt .ok{color:#3f6b2a}.evt .ko{color:#9b2a1e}
@@ -440,6 +444,7 @@ export class FenetreEvenement {
     L.classList.toggle("etroit", !img);
     // illustration en grand (250 px, maquette validée ; Thomas, 2026-12-19 15 h 37) tant que la fiche tient sans trop rapetisser ;
     // sinon colonne étroite (téléphone)
+    L.classList.toggle("tel", modeTelephone());
     L.style.zoom = "1";
     L.classList.remove("compact");
     let bw = L.offsetWidth, bh = L.offsetHeight;
@@ -651,13 +656,15 @@ function fx(k: "a" | "m" | "c" | "p", e: Effets): string {
 function icone(stock: string): HTMLCanvasElement {
   const c = document.createElement("canvas");
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  c.width = c.height = Math.round(21 * dpr);
-  c.style.width = c.style.height = "21px";
+  // C545 (fil MENUS, 2026-12-22) : pictos des colonnes plus grands sur téléphone (environ 20 px à l'écran)
+  const S = modeTelephone() ? 27 : 21;
+  c.width = c.height = Math.round(S * dpr);
+  c.style.width = c.style.height = `${S}px`;
   const g = c.getContext("2d")!;
   const trace = () => {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, 21, 21);
-    picto(g, stock, 10.5, 10.5, 21 * 0.4, 1, "couleur");
+    g.clearRect(0, 0, S, S);
+    picto(g, stock, S / 2, S / 2, S * (modeTelephone() ? 0.46 : 0.4), 1, "couleur");
   };
   trace();
   quandPicto(stock, "couleur", trace);

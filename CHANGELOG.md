@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.375
+
+- C545 menus sur téléphone (validé par Thomas sur la planche) : noms de l'arbre de recherche dans leur colonne (deux lignes au plus), prix plus gros et colorés (doré, rouge, gris), ruban d'objectif jusqu'aux jauges, date, lune, bouton de l'arbre, pictos des événements et loupe plus grands.
+
 ## 0.0.374
 
 - Recherche « Pisteurs » (âge III, 40 or, picto lanterne) : deux explorations à la fois, la troisième attend ; les revendications et l'Éclaireur ne changent pas.
