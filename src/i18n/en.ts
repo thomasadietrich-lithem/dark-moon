@@ -1249,7 +1249,6 @@ export const EN: Record<string, string> = {
   "Mission 2": "Mission 2",
   "Votre avis sur ce scénario": "Your opinion of this scenario",
   "Un commentaire ?": "A comment?",
-  "Ce qui vous a plu, ce qui vous a gêné…": "What you liked, what bothered you…",
   "Calmer la côte : explorez ou allumez des braseros pour ramener la Peur sous 30": "Calm the coast: explore or light braziers to bring Fear below 30",
   "La Peur baisse de 3 à chaque brasero allumé, et de 3 toutes les 10 cases explorées ou annexées. Certains choix d'événements la font aussi baisser. La faim, le froid, les cases perdues et la nuit sans feu la font monter.": "Fear drops by 3 for each brazier you light, and by 3 for every 10 tiles explored or claimed. Some event choices lower it too. Hunger, cold, lost tiles and nights without fire raise it.",
   "À débloquer dans les recherches": "Unlock it in Research",
@@ -1260,7 +1259,6 @@ export const EN: Record<string, string> = {
   "Recruter": "Recruit",
   "Toutes vos escouades sont recrutées. L'âge {a} en permet une de plus.": "All your squads are recruited. Age {a} allows one more.",
   "Toutes vos escouades sont recrutées.": "All your squads are recruited.",
-  "Ce qui vous a plu, ce qui vous a gêné… (facultatif)": "What you liked, what bothered you… (optional)",
   "Envoyer mon avis": "Send my feedback",
   "Donner votre avis sur ce scénario": "Rate this scenario",
   "Merci, votre avis est envoyé. Le modifier": "Thanks, your feedback is sent. Edit it",
@@ -1744,4 +1742,6 @@ export const EN: Record<string, string> = {
   "Chasser la bande qui revient de la lande": "Drive off the band returning from the moor",
   "Chasser la bande qui menace la Carrière": "Drive off the band threatening the Quarry",
   "Le duc Enguerrand vous a confié une citadelle, dix familles à nourrir et une lettre pour votre prédécesseur, messire Aymeric. Messire Aymeric est introuvable.": "Duke Enguerrand has given you a citadel, ten families to feed and a letter for your predecessor, Sir Aymeric. Sir Aymeric is nowhere to be found.",
+  "Écrire ici": "Write here",
+  "Agrandir les habitations : Maisons II": "Expand the dwellings: Houses II",
 };

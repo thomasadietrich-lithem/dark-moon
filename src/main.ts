@@ -4386,6 +4386,9 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
       ids.push(...map.fiches.filter((f) => !map.hidden.has(f.id) && !map.statuts.get(f.id) && f.biome !== "landes" && map.toucheTerritoire(f.id) && (!res || f.ressource === res)).map((f) => f.id));
     }
     if (n === "c_bat") ids.push(...map.fiches.filter(aBatir).map((f) => f.id));
+    // C572 (Thomas, 2026-12-22 19 h 07, M2 objectif 5 : « la longue-vue a glitché sur la citadelle ») : pendant que
+    // la longue-vue fouille, le halo doré de la citadelle se tait (on le prenait pour une longue-vue restée collée)
+    if ((n === "eclaireur" || n === "citadelle") && carte.includes("eclaireur") && map.longueVueActive()) continue;
     if (n === "defense" || n === "stockage" || n === "citadelle" || n === "eclaireur") ids.push(map.citadelle);
     // s02 rév. 47 : l'argilière montrée par l'éclaireur s'allume jusqu'à la fin de l'objectif
     if (n === "c_argile") ids.push(...map.fiches.filter((f) => f.ressource === "argile" && !map.hidden.has(f.id) && !map.fermees.has(f.id)).map((f) => f.id));

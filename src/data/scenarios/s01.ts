@@ -75,7 +75,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 57,
+ "revision": 58,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -634,7 +634,12 @@ export const S01: Scenario = {
   "id": "relais",
   "nom": "le relais de chasse d'Aymeric",
   "region": 27,
-  "picto": "ruine"
+  "picto": "ruine",
+  "dessin": "loge",
+  "etats": {
+   "explore": "trouve",
+   "possede": "repris"
+  }
  },
  "fermees_jusqu_a": [
   {

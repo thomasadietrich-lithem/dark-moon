@@ -1032,6 +1032,10 @@ export class AnimatedMap {
   fouilles(): number[] {
     return this.longuesVues.filter((L) => L.fin).map((L) => L.arrets[L.arrets.length - 1]);
   }
+  /** C572 : une longue-vue est en train de fouiller (ou de s'effacer). */
+  longueVueActive(): boolean {
+    return this.longuesVues.length > 0;
+  }
   lancerLongueVue(cible: number, fin?: () => void): void {
     const cit = this.fiches[this.citadelle];
     const cachees = this.fiches.filter((f) => this.hidden.has(f.id) && f.id !== cible && f.biome !== "lac")
@@ -1052,7 +1056,8 @@ export class AnimatedMap {
       for (let i = 0; i < L.arrets.length; i++) {
         const f = this.fiches[L.arrets[i]];
         const der = i === L.arrets.length - 1;
-        if (e < TR) { const k = doux(Math.max(0, e) / TR); x = prev.x + (f.x - prev.x) * k; y = prev.y + (f.y - prev.y) * k; net = 0; break; }
+        // C572 : au départ, la lentille sort de la citadelle en fondu (elle ne s'y affiche plus d'un coup)
+        if (e < TR) { const k = doux(Math.max(0, e) / TR); x = prev.x + (f.x - prev.x) * k; y = prev.y + (f.y - prev.y) * k; net = 0; if (i === 0) al = k; break; }
         e -= TR;
         x = f.x; y = f.y;
         if (!der) {

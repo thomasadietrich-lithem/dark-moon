@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.384
+
+- C572 (Thomas, M2 objectif 5 : « la longue-vue a glitché sur la citadelle ») : pendant que la longue-vue de l'Éclaireur fouille, le halo doré de la citadelle (aide de l'objectif) se tait, et la lentille sort de la citadelle en fondu.
+- C573 (Thomas) : avis de fin de scénario, le champ de commentaire dit seulement « Écrire ici » (anglais « Write here »).
+- s01 rév. 58 (relais de chasse, données seulement ; son dessin arrive avec la PR 53) et s02 rév. 69 (pêcheurs en fin de mission, « Agrandir les habitations : Maisons II »).
+
 ## 0.0.383
 
 - s01 rév. 57 (relecture de Thomas, onglet Textes) : « dix familles à nourrir » au lieu de « dix bouches à nourrir » (anglais « ten families to feed »).
