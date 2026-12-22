@@ -228,6 +228,8 @@ class Cerveau {
     if (/^age\d/.test(id) || t === "age") return [d.recherche(`age${jeu.age + 1}`, true)];
     if (t === "recherche" && m.id) return [d.recherche(m.id, true)];
     if (t === "explore_ressource" && m.ressource) return [d.reperer(m.ressource as Stock, true)];
+    if (t === "construit" && (m.id === "pecheurs" || m.id === "elevage")) return [d.produire("nourriture", true, [m.id === "pecheurs" ? "peche" : "elevage"])];
+    if (t === "batiment" && m.id === "maisons") return [d.maisons(true)];
     if (id === "escouade") return [d.escouade(true)];
     if (t === "impots_leves") return [d.taxe()];
     if (t === "renover_lieu" && m.region !== undefined) {

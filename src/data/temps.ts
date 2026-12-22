@@ -11,12 +11,16 @@ export type Temps = [bon: number, moyen: number, mauvais: number];
 export const TEMPS_CAMPAGNE: Record<string, Temps> = {
   "m1:explore2": [45, 65, 95], "m1:champs1": [25, 45, 75], "m1:scierie": [25, 45, 75], "m1:stock30": [135, 190, 280],
   "m1:maisons2": [25, 45, 75], "m1:relais": [35, 50, 75], "m1:reg6": [25, 45, 75], "m1:final": [45, 65, 95],
+  "m1:champs2": [25, 45, 75], "m1:rive": [25, 45, 75],
   "m2:depot_vivres": [30, 45, 75], "m2:age2": [25, 45, 75], "m2:argiliere": [25, 45, 75], "m2:briqueterie": [145, 205, 300],
   "m2:final": [105, 150, 220],
+  "m2:pecheurs": [60, 85, 130], "m2:maisons3": [85, 120, 175],
   "m3:escouade": [45, 60, 90], "m3:traces": [120, 175, 255], "m3:bande1": [35, 55, 80], "m3:poste": [35, 45, 75],
   "m3:braseros": [35, 50, 75], "m3:final": [105, 150, 220],
+  "m3:cairn_pris": [60, 90, 130], "m3:elevage": [25, 45, 75], "m3:bois_noir": [50, 70, 100], "m3:retour": [50, 70, 105],
   "m4:tour": [40, 55, 85], "m4:impot": [35, 50, 75], "m4:route": [60, 85, 125], "m4:age3": [140, 200, 290],
   "m4:conseil": [115, 160, 235], "m4:final": [60, 85, 120],
+  "m4:garde_carriere": [40, 60, 85],
   "m5:pierre30": [200, 280, 415], "m5:mine_fer": [40, 55, 80], "m5:soldats2": [25, 45, 75], "m5:reprendre": [45, 65, 90],
 };
 

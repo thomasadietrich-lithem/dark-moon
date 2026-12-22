@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 57,
+ "revision": 58,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -35,7 +35,9 @@ export const S05: Scenario = {
  "peur_depart": 35,
  "peur_depart_note": "NOUVEAU champ : la rumeur de la page fait peur à toute la côte. L'objectif 1 apprend à faire baisser la Peur.",
  "age_depart": 3,
- "duree_visee_min": 20,
+ "duree_visee_min": [
+  18
+ ],
  "defaites": [
   "peur",
   "citadelle",
