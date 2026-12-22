@@ -174,7 +174,7 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .mis .txt b{display:block;font-weight:normal;font-size:16.5px}
 .m5 .mis .txt span{display:block;font-size:12px;opacity:.72;line-height:1.3}
 .m5 .chev{font-size:20px;opacity:.7;color:#e8dcc4}
-.m5 .soon{font-size:10.5px;font-style:italic;opacity:.7}
+.m5 .soon{font-size:11px;font-style:italic;opacity:.7}
 .m5 .btn{color:#2a2620;background:linear-gradient(180deg,#efe3c4,#d8c79f);border:1px solid #8c7a55;border-radius:8px;padding:6px 16px;font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 4px rgba(0,0,0,.35)}
 .m5 .btn:hover{filter:brightness(1.06)}
 .m5 .btn.sec{color:#f2ecdc;background:linear-gradient(180deg,rgba(92,89,103,.95),rgba(74,71,85,.95));border-color:rgba(225,210,175,.35)}
@@ -202,8 +202,8 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .mis.boutique .num{color:#ffd678;border-color:rgba(255,214,120,.7);background:rgba(40,20,20,.4)}
 .m5 .mis.boutique.ferme{opacity:.7;cursor:default;filter:saturate(.5)}
 .m5 .mis.boutique:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,230,170,.18) 45%,transparent 60%);pointer-events:none}
-.m5 .ruban{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#2a2620;background:linear-gradient(180deg,#f3dc9a,#d9b45a);padding:3px 9px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
-.m5 .ver{position:absolute;right:12px;bottom:8px;font-size:10px;opacity:.4}
+.m5 .ruban{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#2a2620;background:linear-gradient(180deg,#f3dc9a,#d9b45a);padding:3px 9px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.m5 .ver{position:absolute;right:12px;bottom:8px;font-size:11px;opacity:.4}
 /* C185 : version et « Signaler un bug » centrés sous Paramètres | En savoir plus (Thomas, 2026-12-18 22 h 50) */
 .m5.principal .ver{right:auto;left:604px;transform:translateX(-50%);bottom:9px;white-space:nowrap}
 .m5 .bug{position:absolute;left:604px;transform:translateX(-50%);white-space:nowrap;bottom:25px;display:flex;align-items:center;gap:5px;font-size:11px;color:#e8dcc4;opacity:.55;text-decoration:none}
@@ -290,17 +290,17 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .kpis{display:grid;grid-template-columns:1fr 1fr 1fr 1.5fr;gap:8px;margin-top:2px}
 .m5 .kpi.gris{opacity:.35;filter:grayscale(1)}
 .m5 .kpi{border:1px solid rgba(225,210,175,.25);border-radius:8px;background:rgba(40,38,48,.35);padding:7px 8px;display:flex;flex-direction:column;align-items:center;gap:3px}
-.m5 .kpi .lab{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.65}
+.m5 .kpi .lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.65}
 .m5 .kpi .v{font-size:21px;color:#f6e7c0;display:flex;gap:5px;align-items:center}
 .m5 .kpi .v svg{width:18px;height:18px}
-.m5 .kpi .s{font-size:10.5px;opacity:.6}
+.m5 .kpi .s{font-size:11px;opacity:.6}
 .m5 .jauge{width:100%;height:7px;border-radius:4px;background:rgba(255,255,255,.1);position:relative;overflow:hidden}
 .m5 .jauge i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#6b3b56,#d0574a)}
 .m5 .facs{display:flex;gap:7px;align-items:flex-end;height:46px}
-.m5 .facs>div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px}
+.m5 .facs>div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px}
 .m5 .facs .b{width:14px;height:36px;border-radius:3px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
 .m5 .facs .b i{position:absolute;left:0;right:0;bottom:0}
-.m5 .facs .leg{align-items:flex-start!important;font-size:10.5px;opacity:.7;line-height:1.35;margin-left:4px}
+.m5 .facs .leg{align-items:flex-start!important;font-size:11px;opacity:.7;line-height:1.35;margin-left:4px}
 .m5 .act{display:flex;gap:10px;justify-content:center;margin-top:3px;flex-wrap:wrap}
 .m5 .act .verrou{opacity:.55;cursor:default;display:inline-flex;align-items:center;gap:6px}
 .m5 .act .verrou svg{width:13px;height:13px}
@@ -380,8 +380,8 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .fiche .desc{font-size:12.5px;opacity:.82;line-height:1.35}
 .m5 .mcarte{display:flex;align-items:center;gap:8px;padding:4px 0 5px;border-top:1px solid rgba(225,210,175,.18);border-bottom:1px solid rgba(225,210,175,.18)}
 .m5 .mcarte .mm{width:46px;height:26px;border-radius:3px;border:1px solid rgba(225,210,175,.5);object-fit:cover}
-.m5 .mcarte .nm{font-size:13px;line-height:1.1}.m5 .mcarte .nm small{display:block;font-size:10px;opacity:.6;letter-spacing:.08em;text-transform:uppercase}
-.m5 .mpts{display:flex;gap:9px}.m5 .mpts span{display:flex;align-items:center;gap:3px;font-size:10.5px;opacity:.9}.m5 .mpts img{width:18px;height:18px}
+.m5 .mcarte .nm{font-size:13px;line-height:1.1}.m5 .mcarte .nm small{display:block;font-size:11px;opacity:.6;letter-spacing:.08em;text-transform:uppercase}
+.m5 .mpts{display:flex;gap:9px}.m5 .mpts span{display:flex;align-items:center;gap:3px;font-size:11px;opacity:.9}.m5 .mpts img{width:18px;height:18px}
 .m5 .fiche .mres{font-size:11.5px;opacity:.75}
 .m5 .fiche .mres .pas{font-style:italic;opacity:.8}
 .m5 .fiche .mres .et{color:#ffd678;letter-spacing:2px}
@@ -399,7 +399,7 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .offre .corps .q{font-size:11px;opacity:.6}
 .m5 .offre .btn{margin-top:auto;width:100%;font-size:16px}
 .m5 .offre.vedette{border-color:#ffd678;box-shadow:0 0 0 1px rgba(255,214,120,.35),0 6px 18px rgba(0,0,0,.5)}
-.m5 .badge{position:absolute;z-index:3;top:8px;right:-30px;transform:rotate(35deg);background:#9e2f26;color:#fff;font-size:10.5px;letter-spacing:.1em;padding:3px 34px;text-transform:uppercase;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.m5 .badge{position:absolute;z-index:3;top:8px;right:-30px;transform:rotate(35deg);background:#9e2f26;color:#fff;font-size:11px;letter-spacing:.1em;padding:3px 34px;text-transform:uppercase;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .m5 .restaurer{position:absolute;right:20px;top:34px;font-size:12px;opacity:.7;text-decoration:underline;background:none;border:0;color:inherit}
 .m5 .credits{font-size:12.5px;line-height:1.5;opacity:.85;max-height:250px;overflow:auto}
 `;

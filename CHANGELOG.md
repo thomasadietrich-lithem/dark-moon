@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.378
+
+- C545 bis : petits textes des menus (menu principal, fiche de mission, écran de fin, partie libre) à 11 px au moins.
+
 ## 0.0.377
 
 - Parties libres, objectifs (Thomas, 2026-12-22 10 h 37 à 10 h 41) : le chevron montre la case de chaque objectif de lieu, même sous la brume, avec le nom du lieu et l'étape à faire (explorer, chasser l'ennemi, purifier, revendiquer). Il ne s'affichait dans aucune partie libre.
