@@ -1,9 +1,19 @@
 # Journal des versions
 
-## 0.0.362 (2026-12-22)
+## 0.0.363 (2026-12-22)
 
+- Parties libres, objectifs (Thomas, 2026-12-22 10 h 37 à 10 h 41) : le chevron montre la case de chaque objectif de lieu, même sous la brume, avec le nom du lieu et l'étape à faire (explorer, chasser l'ennemi, purifier, revendiquer). Il ne s'affichait dans aucune partie libre.
+- Une case souillée touchée dit pourquoi elle ne peut pas être revendiquée.
+- Plus aucun objectif sur une lande (impossible à revendiquer) : 21 graines sur 1 200 étaient touchées. Contrôle au tirage et test sur 600 graines.
+- Textes des objectifs réécrits avec les mots du jeu ; « Trop de bouches » devient « Le pain des autres », « Les deux moitiés » devient « La route d'Hautecombe ». Une partie commencée reprend les nouveaux textes sans changer de cases.
 - Parties libres : les 66 événements sont réécrits en version noire (règle « Dilemmes durs » du standard d'écriture). Chaque fiche propose une option cruelle, une sortie neutre à coût modéré, puis laisser faire. Français et anglais ; ids, images, objectifs et attaques inchangés.
 - Robot : profil « neutre », qui prend toujours la sortie neutre d'un événement de partie libre quand il peut la payer.
+
+## 0.0.362 (2026-12-22)
+
+- C559 (mission 5) : pendant « Tenir » et la fin, plus de lune du calendrier ni de pleine lune ordinaire (la Lune Noire seule) ; vagues finales à 1 case du territoire, côté le moins défendu ; −4 de Peur de plus par bande finale abattue.
+- Pictos : feu de broussailles (incendie) et mains jointes (Purifier).
+- s01 rév. 55 : regions_visibles [11, 18, 28].
 
 ## 0.0.361 (2026-12-22)
 
