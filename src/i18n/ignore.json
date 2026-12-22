@@ -806,5 +806,6 @@
  "aucune case de {0} à atteindre",
  "{0} : {1} cases à atteindre",
  "cases fermées : {0}",
- "cases {0} fermées jusqu'à un objectif absent ({1})"
+ "cases {0} fermées jusqu'à un objectif absent ({1})",
+ "input, textarea, [contenteditable], .code"
 ]

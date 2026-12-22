@@ -9,6 +9,10 @@
 <!--__PWA__-->
 <style>
   html, body { margin: 0; height: 100%; background: #030206; }
+  /* C542 (Thomas, 2026-12-22 : sur Android, un appui un peu long sélectionne le texte) : pas de sélection ni de menu
+     d'appui long dans le jeu, sauf dans les champs de saisie et le code joueur (à copier) */
+  * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  input, textarea, [contenteditable], [contenteditable] *, .code { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
   body { display: flex; align-items: center; justify-content: center; }
   /* Format PAYSAGE, plein écran quel que soit le format (Thomas, 2026-12-16 : pas de bandes noires). */
   #screen { width: 100vw; height: 100dvh; display: block; touch-action: none; }

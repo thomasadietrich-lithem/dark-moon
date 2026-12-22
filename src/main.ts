@@ -141,6 +141,12 @@ let jeu = new Jeu();
 // sons (paquet SONS & MUSIQUE v1, Thomas 2026-12-18) : servis à côté de la page, chargés au premier toucher
 const son = new Son();
 window.addEventListener("dm-signature", () => son.jouer("signature"));
+// C542 (Thomas, 2026-12-22) : pas de menu d'appui long (copier, enregistrer l'image) hors des champs de saisie et du code joueur
+window.addEventListener("contextmenu", (e) => {
+  const el = e.target as HTMLElement | null;
+  if (el?.closest?.("input, textarea, [contenteditable], .code")) return;
+  e.preventDefault();
+});
 /** Dernier son de mort pendant une attaque (au plus un tous les 5 jours). */
 let sonMortRavage = -99;
 // fil d'actualité (Thomas, 2026-12-18) : alertes, objectifs, astuces et messages, à relire
