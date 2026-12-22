@@ -1,9 +1,13 @@
 # Journal des versions
 
-## 0.0.379
+## 0.0.381
 
 - Écran de fin : onglet « Statistiques » à côté du « Récit » (Thomas, 2026-12-22) : courbe de la Peur, des habitants, de l'or ou des factions, durée réelle, combats, morts, production totale, et « Mieux que / Derrière le robot habile » avec trois réglettes. Relevés gardés dans la sauvegarde (src/core/releves.ts), repères du robot dans src/data/reperes.ts.
 - « Au plus haut » et « au pire » repartent de zéro à chaque partie (ils gardaient les valeurs de la précédente).
+
+## 0.0.379
+
+- 9 objectifs ajoutés aux missions 1 à 4 (Thomas, 2026-12-22 12 h 54 : « Oui, tous »), pour viser 6 / 9 / 12 / 15 / 18 min : s01 rév. 56, s02 rév. 68, s03 rév. 40, s04 rév. 41, s05 rév. 58. Mesure « batiment » valable pour un objectif ordinaire ; le robot sait bâtir Pêcheurs, Élevage et Maisons ; temps du sablier provisoires (cairn_pris 60/90/130).
 
 ## 0.0.378
 
