@@ -167,7 +167,9 @@ export function chargerObjectifs(sc: Scenario): void {
     const ps = mo?.type === "peur_sous" ? { but: 1, mesure: (e: EtatObjectif) => (Math.round(e.peur ?? 100) <= (mx?.seuil ?? 30) ? 1 : 0) } : undefined;
     const rep = mo?.type === "reprendre" ? { but: 1, mesure: (e: EtatObjectif) => Math.min(1, e.reprisesObjectif ?? 0) } : undefined;
     const cons = mo?.type === "construit" && mo.id ? { but: butS, mesure: (e: EtatObjectif) => e.construit?.(mo.id!) ?? 0 } : undefined;
-    OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? cons ?? pos ?? imp ?? iso ?? ag ?? fsp ?? fs ?? ps ?? rep ?? { but: 1, mesure: () => 0 }) });
+    // parties libres (2026-12-22) : la bande d'une attaque écrite est détruite, comme pour la fin
+    const att = mo?.type === "attaque_detruite" ? { but: 1, mesure: (e: EtatObjectif) => ((e.attaquesDetruites ?? []).includes((m as { attaque?: string }).attaque ?? "") ? 1 : 0) } : undefined;
+    OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? cons ?? pos ?? imp ?? iso ?? ag ?? fsp ?? fs ?? ps ?? rep ?? att ?? { but: 1, mesure: () => 0 }) });
   }
   // s02 rév. 20 (Thomas, 2026-12-19 10 h 34) : { type: "batiment", id, niveau } = atteindre ce niveau (construction finie)
   const fm = sc.objectif_final_mesure;

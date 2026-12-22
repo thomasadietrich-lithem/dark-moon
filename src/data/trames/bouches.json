@@ -1,0 +1,747 @@
+{
+ "id": "bouches",
+ "revision": 3,
+ "famille": "survivre",
+ "titre": "Trop de bouches",
+ "synopsis": "Le pays voisin a brûlé, et tout le monde est venu dîner chez vous. La marmite est petite, et ce qui les suivait arrive aussi.",
+ "regle": "La nourriture commande tout. Chaque accueil donne des bras et une bouche de plus ; chaque refus nourrit la Peur. On choisit ses terres pour manger et se chauffer, pas pour grandir, pendant que des vagues suivent la piste des réfugiés.",
+ "depart": {
+  "age": [
+   2,
+   3
+  ],
+  "stocks": {
+   "or": 50,
+   "bois": 25,
+   "nourriture": 20
+  },
+  "influence": {
+   "a": 25,
+   "m": 25,
+   "c": 25
+  },
+  "peur": 25,
+  "cases": [
+   {
+    "min": 1,
+    "ressources": [
+     "bois"
+    ]
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "nourriture",
+     "elevage"
+    ]
+   }
+  ]
+ },
+ "roles": [
+  {
+   "id": "ble",
+   "anneau": [
+    1,
+    3
+   ],
+   "ressources": [
+    "nourriture",
+    "elevage"
+   ],
+   "pas_lac": true,
+   "possede": false
+  },
+  {
+   "id": "camp",
+   "anneau": [
+    1,
+    3
+   ],
+   "pas_lac": true,
+   "possede": false
+  },
+  {
+   "id": "foret",
+   "anneau": [
+    1,
+    4
+   ],
+   "biomes": [
+    "bois"
+   ],
+   "pas_lac": true,
+   "possede": false
+  },
+  {
+   "id": "piste",
+   "anneau": [
+    3,
+    6
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "loin_de": "@camp"
+  }
+ ],
+ "objectifs": [
+  {
+   "id": "tb_ble",
+   "texte": "Prendre une terre qui nourrit",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "possede",
+    "region": "@ble"
+   },
+   "action_attendue": "revendication"
+  },
+  {
+   "id": "tb_camp",
+   "texte": "Donner aux réfugiés une terre où camper",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "possede",
+    "region": "@camp"
+   },
+   "action_attendue": "revendication"
+  },
+  {
+   "id": "tb_v1",
+   "texte": "Chasser ceux qui ont suivi les réfugiés",
+   "categorie": "mil",
+   "difficulte": 2,
+   "mesure": {
+    "type": "attaque_detruite",
+    "attaque": "tb_v1"
+   },
+   "action_attendue": "combat"
+  },
+  {
+   "id": "tb_foret",
+   "texte": "Prendre un bois pour chauffer tout ce monde",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "possede",
+    "region": "@foret"
+   },
+   "action_attendue": "revendication"
+  },
+  {
+   "id": "tb_feux",
+   "texte": "Allumer deux braseros autour du camp",
+   "categorie": "def",
+   "difficulte": 1,
+   "mesure": {
+    "type": "construit",
+    "id": "brasero",
+    "but": 2
+   },
+   "action_attendue": "construction"
+  },
+  {
+   "id": "tb_garde",
+   "texte": "Faire garder par une escouade une terre qui produit",
+   "categorie": "def",
+   "difficulte": 1,
+   "mesure": {
+    "type": "escouade_postee"
+   },
+   "action_attendue": "deplacement"
+  },
+  {
+   "id": "tb_v2",
+   "texte": "Défendre la citadelle et sa marmite",
+   "categorie": "mil",
+   "difficulte": 2,
+   "mesure": {
+    "type": "attaque_detruite",
+    "attaque": "tb_v2"
+   },
+   "action_attendue": "combat"
+  }
+ ],
+ "objectif_final": "Arrêter ce qui a brûlé le pays voisin",
+ "objectif_final_mesure": {
+  "type": "attaque_detruite",
+  "attaque": "tb_v3"
+ },
+ "objectif_final_action": "combat",
+ "attaques": [
+  {
+   "id": "tb_v1",
+   "quand": "objectif",
+   "objectif": "tb_v1",
+   "delai_jours": 4,
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@piste",
+   "but": "citadelle"
+  },
+  {
+   "id": "tb_v2",
+   "quand": "objectif",
+   "objectif": "tb_v2",
+   "delai_jours": 4,
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@piste",
+   "but": "citadelle"
+  },
+  {
+   "id": "tb_v3a",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 5,
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@piste",
+   "but": "citadelle"
+  },
+  {
+   "id": "tb_v3",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 25,
+   "famille": "morts",
+   "cranes": 3,
+   "tuile": "@piste",
+   "but": "citadelle"
+  }
+ ],
+ "evenements": [
+  {
+   "id": "tb_bols",
+   "t": "Ils ont apporté leurs bols",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Le pays voisin a brûlé, et ses gens sont devant la porte, le bol à la main. Ils ont fait la queue par ordre d'âge.",
+   "o": [
+    [
+     "Ouvrir à tous",
+     {
+      "nou": 6
+     },
+     {
+      "p": -2,
+      "a": 1
+     },
+     {
+      "gain": {
+       "population": 6
+      }
+     }
+    ],
+    [
+     "Ouvrir aux plus jeunes",
+     {
+      "nou": 3
+     },
+     {
+      "p": 1
+     },
+     {
+      "gain": {
+       "population": 3
+      }
+     }
+    ],
+    [
+     "Garder la porte fermée",
+     {},
+     {
+      "p": 3,
+      "c": 1
+     }
+    ]
+   ],
+   "gravure": "g_evt_voyageurs.png"
+  },
+  {
+   "id": "tb_soupe",
+   "t": "La soupe allongée",
+   "th": "eco",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Perrine, à la marmite, ajoute de l'eau depuis neuf jours. Elle prévient : demain, ce sera de l'eau, avec un peu de soupe.",
+   "o": [
+    [
+     "Acheter des fèves",
+     {
+      "or": 9
+     },
+     {
+      "p": -1
+     },
+     {
+      "gain": {
+       "nou": 12
+      }
+     }
+    ],
+    [
+     "Saisir les caves des nobles",
+     {},
+     {
+      "a": 3
+     },
+     {
+      "gain": {
+       "nou": 12
+      }
+     }
+    ],
+    [
+     "Servir l'eau avec le sourire",
+     {},
+     {
+      "p": 2
+     }
+    ]
+   ],
+   "gravure": "g_bat_briqueterie.png"
+  },
+  {
+   "id": "tb_cuisine",
+   "t": "La recette de là-bas",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les réfugiées font du pain avec des glands, et il est meilleur que le nôtre. Le boulanger demande leur expulsion.",
+   "o": [
+    [
+     "Leur construire un four",
+     {
+      "bois": 8
+     },
+     {
+      "p": -1
+     },
+     {
+      "gain": {
+       "nou": 8
+      }
+     }
+    ],
+    [
+     "Les associer au boulanger",
+     {
+      "or": 5
+     },
+     {
+      "p": -2
+     }
+    ],
+    [
+     "Protéger le boulanger",
+     {},
+     {
+      "a": 1,
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "g_peu_paysanne.png"
+  },
+  {
+   "id": "tb_enfant",
+   "t": "Les lits à tour de rôle",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Il y a un lit pour trois : on dort par tiers, au sifflet. Le siffleur, lui, n'a pas dormi depuis lundi.",
+   "o": [
+    [
+     "Clouer des lits superposés",
+     {
+      "bois": 10
+     },
+     {
+      "p": -3
+     }
+    ],
+    [
+     "Ouvrir le temple la nuit",
+     {
+      "or": 4
+     },
+     {
+      "c": 1,
+      "p": -2
+     }
+    ],
+    [
+     "Changer de siffleur",
+     {},
+     {
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "g_lie_villageneige.png"
+  },
+  {
+   "id": "tb_voleur",
+   "t": "Le voleur de pain",
+   "th": "mil",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "On a pris un voleur : un pain sous la chemise, et cinq enfants derrière lui. Les miliciens attendent un exemple.",
+   "o": [
+    [
+     "Payer le pain vous-même",
+     {
+      "or": 5
+     },
+     {
+      "p": -2,
+      "m": 1
+     }
+    ],
+    [
+     "Le mettre au fournil",
+     {
+      "nou": 4
+     },
+     {
+      "p": -1
+     },
+     {
+      "gain": {
+       "population": 1
+      }
+     }
+    ],
+    [
+     "Faire l'exemple",
+     {},
+     {
+      "m": -2,
+      "p": 2
+     }
+    ]
+   ],
+   "gravure": "g_mil_pendu.png"
+  },
+  {
+   "id": "tb_part",
+   "t": "La part de la lune",
+   "th": "foi",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Le clergé brûle chaque soir la première part du repas, pour la lune. La lune n'a jamais fini son assiette.",
+   "o": [
+    [
+     "Offrir de l'encens à la place",
+     {
+      "or": 8
+     },
+     {
+      "c": -2
+     },
+     {
+      "gain": {
+       "nou": 6
+      }
+     }
+    ],
+    [
+     "Donner la part aux malades",
+     {},
+     {
+      "c": 2,
+      "p": -1
+     },
+     {
+      "gain": {
+       "nou": 5
+      }
+     }
+    ],
+    [
+     "Laisser brûler",
+     {},
+     {
+      "c": -1
+     },
+     {
+      "perte_pct": {
+       "nourriture": 20
+      }
+     }
+    ]
+   ],
+   "gravure": "g_cle_preche.png"
+  },
+  {
+   "id": "tb_retour",
+   "t": "Le cavalier du pays brûlé",
+   "th": "com",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Un cavalier vient chercher les siens : le pays voisin ne brûle plus. La moitié fait ses paquets, l'autre fait semblant de dormir.",
+   "o": [
+    [
+     "Leur donner du grain pour la route",
+     {
+      "nou": 10
+     },
+     {
+      "p": -3
+     }
+    ],
+    [
+     "Convaincre les bras forts de rester",
+     {
+      "or": 8
+     },
+     {
+      "m": -1
+     },
+     {
+      "gain": {
+       "population": 3
+      }
+     }
+    ],
+    [
+     "Laisser chacun décider",
+     {},
+     {
+      "p": -1
+     },
+     {
+      "perte_pct": {
+       "population": 10
+      }
+     }
+    ]
+   ],
+   "gravure": "g_perso_heraut.png"
+  },
+  {
+   "id": "tb_pierre",
+   "t": "La soupe au caillou",
+   "th": "com",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Un vieil homme fait bouillir un caillou devant la foule et réclame juste une carotte. Il en a déjà reçu quarante.",
+   "o": [
+    [
+     "Fournir le sel",
+     {
+      "or": 4
+     },
+     {
+      "p": -2
+     },
+     {
+      "gain": {
+       "nou": 8
+      }
+     }
+    ],
+    [
+     "L'engager en cuisine",
+     {
+      "or": 7
+     },
+     {},
+     {
+      "gain": {
+       "nou": 12
+      }
+     }
+    ],
+    [
+     "Goûter le caillou",
+     {},
+     {
+      "p": -1
+     }
+    ]
+   ],
+   "gravure": "g_bat_carriere.png"
+  },
+  {
+   "id": "tb_chant",
+   "t": "La chanson de la file",
+   "th": "com",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "La file d'attente a sa chanson, avec quarante couplets. Le trente-huitième parle de vous, et il rime très bien.",
+   "o": [
+    [
+     "Offrir une tournée au poète",
+     {
+      "or": 5
+     },
+     {
+      "p": -3
+     }
+    ],
+    [
+     "Commander un quarante et unième couplet",
+     {
+      "nou": 4
+     },
+     {
+      "p": -1,
+      "a": -1
+     }
+    ],
+    [
+     "Interdire le trente-huitième",
+     {},
+     {
+      "p": 2
+     }
+    ]
+   ],
+   "gravure": "g_amb_pleinelune.png"
+  }
+ ],
+ "metteur": {
+  "evenements": [
+   {
+    "id": "tb_bols",
+    "reserve": "ouverture",
+    "objectif": "tb_ble"
+   },
+   {
+    "id": "tb_enfant",
+    "reserve": "ouverture",
+    "objectif": "tb_camp"
+   },
+   {
+    "id": "tb_part",
+    "reserve": "ouverture",
+    "objectif": "tb_foret"
+   },
+   {
+    "id": "tb_voleur",
+    "reserve": "ouverture",
+    "objectif": "tb_feux"
+   },
+   {
+    "id": "tb_soupe",
+    "reserve": "histoire"
+   },
+   {
+    "id": "tb_cuisine",
+    "reserve": "histoire"
+   },
+   {
+    "id": "tb_retour",
+    "reserve": "suite",
+    "apres": "tb_cuisine",
+    "options": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "id": "tb_chant",
+    "reserve": "aide",
+    "seuil": {
+     "peur_au_dessus": 40,
+     "mois_min": 3
+    }
+   },
+   {
+    "id": "tb_pierre",
+    "reserve": "fond"
+   }
+  ],
+  "attaques": []
+ },
+ "fin_texte": "La file a disparu un matin, sans bruit. Sur la marmite, quelqu'un a gravé le trente-huitième couplet.",
+ "en": {
+  "Ouvrir à tous": "Open to everyone",
+  "Ouvrir aux plus jeunes": "Open to the youngest",
+  "Garder la porte fermée": "Keep the gate shut",
+  "Ils ont apporté leurs bols": "They Brought Their Bowls",
+  "Le pays voisin a brûlé, et ses gens sont devant la porte, le bol à la main. Ils ont fait la queue par ordre d'âge.": "The next land over has burned, and its people stand at the gate, bowl in hand. They have queued in order of age.",
+  "Acheter des fèves": "Buy beans",
+  "Saisir les caves des nobles": "Seize the nobles' cellars",
+  "Servir l'eau avec le sourire": "Serve the water with a smile",
+  "La soupe allongée": "The Watered Soup",
+  "Perrine, à la marmite, ajoute de l'eau depuis neuf jours. Elle prévient : demain, ce sera de l'eau, avec un peu de soupe.": "Perrine, at the cauldron, has been adding water for nine days. She warns you: tomorrow it will be water, with a little soup.",
+  "Leur construire un four": "Build them an oven",
+  "Les associer au boulanger": "Partner them with the baker",
+  "Protéger le boulanger": "Protect the baker",
+  "La recette de là-bas": "The Recipe from Over There",
+  "Les réfugiées font du pain avec des glands, et il est meilleur que le nôtre. Le boulanger demande leur expulsion.": "The refugee women make bread from acorns, and it is better than ours. The baker demands their expulsion.",
+  "Clouer des lits superposés": "Nail together bunk beds",
+  "Ouvrir le temple la nuit": "Open the temple at night",
+  "Changer de siffleur": "Change the whistler",
+  "Les lits à tour de rôle": "Beds by Turns",
+  "Il y a un lit pour trois : on dort par tiers, au sifflet. Le siffleur, lui, n'a pas dormi depuis lundi.": "There is one bed for every three: people sleep in shifts, by whistle. The whistler himself has not slept since Monday.",
+  "Payer le pain vous-même": "Pay for the loaf yourself",
+  "Le mettre au fournil": "Put him to work at the ovens",
+  "Faire l'exemple": "Make the example",
+  "Le voleur de pain": "The Bread Thief",
+  "On a pris un voleur : un pain sous la chemise, et cinq enfants derrière lui. Les miliciens attendent un exemple.": "A thief has been caught: one loaf under the shirt, five children behind him. The militia are waiting for an example.",
+  "Offrir de l'encens à la place": "Offer incense instead",
+  "Donner la part aux malades": "Give the share to the sick",
+  "Laisser brûler": "Let it burn",
+  "La part de la lune": "The Moon's Share",
+  "Le clergé brûle chaque soir la première part du repas, pour la lune. La lune n'a jamais fini son assiette.": "Each evening the clergy burn the first share of the meal for the moon. The moon has never once cleared its plate.",
+  "Leur donner du grain pour la route": "Give them grain for the road",
+  "Convaincre les bras forts de rester": "Persuade the strong ones to stay",
+  "Laisser chacun décider": "Let everyone decide",
+  "Le cavalier du pays brûlé": "The Rider from the Burned Land",
+  "Un cavalier vient chercher les siens : le pays voisin ne brûle plus. La moitié fait ses paquets, l'autre fait semblant de dormir.": "A rider has come for his people: the neighbouring land no longer burns. Half are packing, the other half pretend to be asleep.",
+  "Fournir le sel": "Supply the salt",
+  "L'engager en cuisine": "Hire him for the kitchen",
+  "Goûter le caillou": "Taste the stone",
+  "La soupe au caillou": "Stone Soup",
+  "Un vieil homme fait bouillir un caillou devant la foule et réclame juste une carotte. Il en a déjà reçu quarante.": "An old man is boiling a stone before the crowd and asks only for a carrot. He has been given forty so far.",
+  "Offrir une tournée au poète": "Buy the poet a round",
+  "Commander un quarante et unième couplet": "Commission a forty-first verse",
+  "Interdire le trente-huitième": "Ban the thirty-eighth",
+  "La chanson de la file": "The Queue Song",
+  "La file d'attente a sa chanson, avec quarante couplets. Le trente-huitième parle de vous, et il rime très bien.": "The queue has its own song, forty verses long. The thirty-eighth is about you, and it rhymes very well.",
+  "Trop de bouches": "Too Many Mouths",
+  "Le pays voisin a brûlé, et tout le monde est venu dîner chez vous. La marmite est petite, et ce qui les suivait arrive aussi.": "The next land over has burned, and everyone has come to dine with you. The pot is small, and what was following them is coming too.",
+  "Prendre une terre qui nourrit": "Take a land that feeds people",
+  "Donner aux réfugiés une terre où camper": "Give the refugees a land to camp on",
+  "Chasser ceux qui ont suivi les réfugiés": "Drive off those who followed the refugees",
+  "Prendre un bois pour chauffer tout ce monde": "Take a wood to keep everyone warm",
+  "Allumer deux braseros autour du camp": "Light two braziers around the camp",
+  "Faire garder par une escouade une terre qui produit": "Have a squad guard a producing land",
+  "Défendre la citadelle et sa marmite": "Defend the citadel and its cauldron",
+  "Arrêter ce qui a brûlé le pays voisin": "Stop what burned the land next door",
+  "La file a disparu un matin, sans bruit. Sur la marmite, quelqu'un a gravé le trente-huitième couplet.": "One morning the queue was gone, without a sound. On the cauldron, someone had engraved the thirty-eighth verse."
+ }
+}
