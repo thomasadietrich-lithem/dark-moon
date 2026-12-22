@@ -4544,6 +4544,19 @@ function cibleDirection(): { x: number; y: number } | undefined {
     vues.sort((p, q) => Math.hypot(p.x - cit.x, p.y - cit.y) - Math.hypot(q.x - cit.x, q.y - cit.y));
     rc = vues[0]?.id ?? oc.cible.defaut_region;
   }
+  // objectifs « chasser la bande » (s03 retour, s04 garde_carriere, 2026-12-22) : le chevron suit la bande dès qu'on a le
+  // droit de la voir (règle de la brume) ; avant, il montre un lieu fixe qui ne dévoile rien : cible_region si le scénario
+  // en donne une, sinon notre bâtiment à garder (« garde_<bâtiment> »), sinon la case d'où la bande sort
+  const att = (m as { attaque?: string } | undefined)?.attaque;
+  if (m?.type === "attaque_detruite" && att) {
+    const vue = carteCible().bande(att);
+    if (vue !== undefined) rc = vue;
+    else if (rc === undefined) {
+      const bat = o?.id?.startsWith("garde_") ? o.id.slice(6) : undefined;
+      const garde = bat ? [...jeu.batiments.entries()].find(([t, b]) => b.id === bat && map.statuts.get(t) === "possede")?.[0] : undefined;
+      rc = garde ?? (SC.attaques ?? []).find((x: { id: string; tuile?: number }) => x.id === att)?.tuile;
+    }
+  }
   // C449 : l'objectif « reprendre » montre la case qui brûle (flèche et chevron)
   if (rc === undefined && m?.type === "reprendre" && jeu.incendieVise !== undefined && (jeu.feux?.[jeu.incendieVise] || (jeu.perdues ?? []).includes(jeu.incendieVise))) rc = jeu.incendieVise;
   if (rc !== undefined && map.fiches[rc]) return { x: map.fiches[rc].x / 0.8, y: map.fiches[rc].y / 0.8, case: true } as { x: number; y: number };
