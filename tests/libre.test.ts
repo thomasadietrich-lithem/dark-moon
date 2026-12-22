@@ -8,6 +8,7 @@ import ESSAI from "./trames/essai.json";
 import { genererAvecTrame, problemes } from "../src/world/generation";
 import { TRAMES, textesTrame, type Trame } from "../src/data/trames";
 import { EN } from "../src/i18n/en";
+import { ESCOUADES_PAR_AGE } from "../src/data/batiments";
 import { OBJECTIFS, chargerObjectifs, type EtatObjectif } from "../src/data/objectifs";
 import { prochaine, batirCalendrier } from "../src/sim/metteur";
 import { EV_INFLUENCE, versionLibre } from "../src/data/scenarios/influence";
@@ -211,5 +212,15 @@ test("trames : un objectif « attaque détruite » en milieu de partie se rempli
       assert.equal(x.mesure({ attaquesDetruites: [] } as unknown as EtatObjectif), 0);
       assert.equal(x.mesure({ attaquesDetruites: [m.attaque!] } as unknown as EtatObjectif), 1);
     }
+  }
+});
+
+test("trames : aucun objectif de garde si l'âge de départ ne permet pas d'escouade", () => {
+  for (const tr of TRAMES) {
+    const i = tr.objectifs.findIndex((o) => o.mesure?.type === "escouade_postee");
+    if (i < 0) continue;
+    const gagnes = tr.objectifs.slice(0, i).filter((o) => o.mesure?.type === "age").length;
+    const age = (tr.depart?.age ?? [1, 5])[0] + gagnes;
+    assert.ok(ESCOUADES_PAR_AGE[Math.min(5, age)] > 0, `${tr.id} : garde demandée à l'âge ${age}, sans escouade possible`);
   }
 });

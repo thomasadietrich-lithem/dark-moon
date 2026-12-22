@@ -1,19 +1,19 @@
 {
  "id": "bouches",
- "revision": 1,
+ "revision": 2,
  "famille": "survivre",
  "titre": "Trop de bouches",
  "synopsis": "Le pays voisin a brûlé, et tout le monde est venu dîner chez vous. La marmite est petite, et ce qui les suivait arrive aussi.",
  "regle": "La nourriture commande tout. Chaque accueil donne des bras et une bouche de plus ; chaque refus nourrit la Peur. On choisit ses terres pour manger et se chauffer, pas pour grandir, pendant que des vagues suivent la piste des réfugiés.",
  "depart": {
   "age": [
-   1,
+   2,
    3
   ],
   "stocks": {
    "or": 50,
    "bois": 25,
-   "nourriture": 14
+   "nourriture": 20
   },
   "influence": {
    "a": 25,
@@ -141,6 +141,16 @@
    "action_attendue": "construction"
   },
   {
+   "id": "tb_garde",
+   "texte": "Faire garder par une escouade une terre qui produit",
+   "categorie": "def",
+   "difficulte": 1,
+   "mesure": {
+    "type": "escouade_postee"
+   },
+   "action_attendue": "deplacement"
+  },
+  {
    "id": "tb_v2",
    "texte": "Défendre la citadelle et sa marmite",
    "categorie": "mil",
@@ -150,21 +160,6 @@
     "attaque": "tb_v2"
    },
    "action_attendue": "combat"
-  },
-  {
-   "id": "tb_peur",
-   "texte": "Rassurer la file : la Peur à 20 ou moins",
-   "categorie": "soc",
-   "difficulte": 2,
-   "mesure": {
-    "type": "peur_sous",
-    "seuil": 20
-   },
-   "action_attendue": [
-    "exploration",
-    "construction",
-    "combat"
-   ]
   }
  ],
  "objectif_final": "Arrêter ce qui a brûlé le pays voisin",
@@ -195,24 +190,14 @@
    "but": "citadelle"
   },
   {
-   "id": "tb_v2b",
-   "quand": "objectif",
-   "objectif": "tb_v2",
-   "delai_jours": 12,
-   "famille": "morts",
-   "cranes": 1,
-   "tuile": "@piste",
-   "but": "case_ressource"
-  },
-  {
    "id": "tb_v3a",
    "quand": "objectif",
    "objectif": "final",
    "delai_jours": 5,
    "famille": "morts",
-   "cranes": 2,
+   "cranes": 1,
    "tuile": "@piste",
-   "but": "case_ressource"
+   "but": "citadelle"
   },
   {
    "id": "tb_v3",
@@ -754,8 +739,8 @@
   "Chasser ceux qui ont suivi les réfugiés": "Drive off those who followed the refugees",
   "Prendre un bois pour chauffer tout ce monde": "Take a wood to keep everyone warm",
   "Allumer deux braseros autour du camp": "Light two braziers around the camp",
+  "Faire garder par une escouade une terre qui produit": "Have a squad guard a producing land",
   "Défendre la citadelle et sa marmite": "Defend the citadel and its cauldron",
-  "Rassurer la file : la Peur à 20 ou moins": "Calm the queue: Fear at 20 or less",
   "Arrêter ce qui a brûlé le pays voisin": "Stop what burned the land next door",
   "La file a disparu un matin, sans bruit. Sur la marmite, quelqu'un a gravé le trente-huitième couplet.": "One morning the queue was gone, without a sound. On the cauldron, someone had engraved the thirty-eighth verse."
  }
