@@ -1,7 +1,7 @@
 // Construit le jeu. Sans option : demo/index.html (un seul fichier). Avec --tests : dist/tests.cjs.
 // Avec --robot : dist/robot/, le même jeu avec le robot d'essai branché dedans (scripts/robot/, jamais publié).
 import { build } from "esbuild";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { brancherRobot } from "./robot/brancher.mjs";
 
@@ -107,6 +107,8 @@ if (process.argv.includes("--tests")) {
       __TROUPES__: (() => { const meta = JSON.parse(readFileSync("art/export/troupes/troupes.json", "utf8")); return JSON.stringify({ meta, images: Object.fromEntries(Object.keys(meta.images).map((n) => [n, uri(`art/export/troupes/${n}.webp`, "image/webp")])) }); })(),
       // brasero des cases (fil BÂTIMENTS, s03 rév. 14) : 4 saisons + flamme en 12 images
       __BRASERO__: JSON.stringify({ meta: JSON.parse(readFileSync("art/export/brasero/brasero.json", "utf8")), saisons: Object.fromEntries(["ete", "automne", "hiver", "printemps"].map((k) => [k, uri(`art/export/brasero/brasero_${k}.webp`, "image/webp")])), poste: Object.fromEntries(["ete", "automne", "hiver", "printemps"].map((k) => [k, uri(`art/export/brasero/poste_${k}.webp`, "image/webp")])), flamme: Array.from({ length: 12 }, (_, i) => uri(`art/export/brasero/flamme_${String(i).padStart(2, "0")}.webp`, "image/webp")) }),
+      // lieux des parties libres (fil BÂTIMENTS, 2026-12-22) : un dessin par lieu et par état, lumières de nuit à part
+      __LIEUX_LIBRES__: JSON.stringify(Object.fromEntries(readdirSync("art/export/lieux_libres").filter((f) => f.endsWith(".webp")).map((f) => [f.slice(0, -5), uri(`art/export/lieux_libres/${f}`, "image/webp")]))),
       __PICTOS_VERRE__: JSON.stringify({
         ...Object.fromEntries(["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer", "population", "or", "friche"].map((k) => [k, { 64: uri(`art/export/pictos_verre/${k}_64.webp`, "image/webp"), 128: uri(`art/export/pictos_verre/${k}_128.webp`, "image/webp") }])),
         loupe: { 64: uri("art/export/outils/loupe_64.webp", "image/webp"), 128: uri("art/export/outils/loupe_128.webp", "image/webp") },

@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.379
+
+- Parties libres : les 14 lieux nommés sont dessinés sur leur case (fil BÂTIMENTS, « Ok, implémente »), avec leur état (tenu par les morts, souillé, à revendiquer, trouvé, coupé, repris), leur version d'hiver et leurs lumières la nuit. La place du dessin évite les bords de la case, son bâtiment et son brasero.
+- Un objectif déjà rempli quand vient son tour est compté comme fait sans être annoncé.
+- À l'âge I, une case occupée ou souillée dit « Passez à l'âge II pour lever une escouade » (graine 64).
+
 ## 0.0.378
 
 - C545 bis : petits textes des menus (menu principal, fiche de mission, écran de fin, partie libre) à 11 px au moins.

@@ -66,6 +66,12 @@ export function peintureCase(tuile: number, niveau: number): string | null {
   return nom in META.images ? nom : null;
 }
 
+/** Place que prend le bâtiment peint d'une case (niveau 1), en unités de carte. */
+export function boiteCase(tuile: number): { x: number; y: number; w: number; h: number } | null {
+  const nom = peintureCase(tuile, 1);
+  return nom ? META.images[nom] : null;
+}
+
 /** Nom de l'image de la citadelle (Citadelle 1 à 3, Maisons 0 à 5 ; sans maisons, cour vide : chaque niveau de Maisons ajoute un anneau, C110). */
 export function peintureCitadelle(tuile: number, citadelle: number, maisons: number, centre?: [number, number]): string | null {
   const c = Math.min(5, Math.max(1, citadelle)), m = Math.min(5, Math.max(0, maisons));

@@ -1,0 +1,110 @@
+{
+ "px_par_px_sol_2560": 1.667,
+ "decalage": [
+  -28,
+  20
+ ],
+ "lieux": {
+  "ferme": {
+   "role": "pays_perdu.ferme",
+   "etats": {
+    "occupe": false,
+    "souille": false,
+    "repris": true
+   }
+  },
+  "village_puits": {
+   "role": "pays_perdu.village",
+   "etats": {
+    "occupe": false,
+    "souille": false,
+    "repris": true
+   }
+  },
+  "bourg": {
+   "role": "pays_perdu.bourg",
+   "etats": {
+    "occupe": false,
+    "souille": false,
+    "repris": true
+   }
+  },
+  "loge": {
+   "role": "porte.loge",
+   "etats": {
+    "trouve": false,
+    "repris": true
+   }
+  },
+  "tombe": {
+   "role": "porte.tombe",
+   "etats": {
+    "trouve": false,
+    "repris": true
+   }
+  },
+  "mare_gelee": {
+   "role": "porte.eau",
+   "etats": {
+    "abandon": false,
+    "repris": true
+   }
+  },
+  "terres_grasses": {
+   "role": "bouches.ble",
+   "etats": {
+    "abandon": false,
+    "repris": true
+   }
+  },
+  "camp": {
+   "role": "bouches.camp",
+   "etats": {
+    "abandon": false,
+    "repris": true
+   }
+  },
+  "bois_fagots": {
+   "role": "bouches.foret",
+   "etats": {
+    "abandon": false,
+    "repris": true
+   }
+  },
+  "hautecombe": {
+   "role": "deux_moities.hautecombe",
+   "etats": {
+    "coupe": false,
+    "repris": true
+   }
+  },
+  "croisee": {
+   "role": "deux_moities.relais",
+   "etats": {
+    "abandon": false,
+    "repris": true
+   }
+  },
+  "clos_neuf": {
+   "role": "deux_moities.champ",
+   "etats": {
+    "abandon": false,
+    "repris": true
+   }
+  },
+  "derniere_borne": {
+   "role": "deux_moities.bout",
+   "etats": {
+    "abandon": false,
+    "repris": true
+   }
+  },
+  "garenne": {
+   "role": "regence.borne",
+   "etats": {
+    "abandon": false,
+    "repris": true
+   }
+  }
+ }
+}
