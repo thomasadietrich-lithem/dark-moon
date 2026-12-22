@@ -94,6 +94,10 @@ export class MenuCirculaire {
   quandFerme: () => void = () => {};
 
   constructor(private stocks: () => Record<Stock, number>) {
+    // un doigt posé sur la roue : elle ne se refait pas sous lui (il validerait autre chose)
+    addEventListener("pointerdown", (e) => { if (this.root?.contains(e.target as Node)) this.doigt = true; }, true);
+    addEventListener("pointerup", () => { this.doigt = false; }, true);
+    addEventListener("pointercancel", () => { this.doigt = false; }, true);
     const css = document.createElement("style");
     css.textContent = `
       .rad .fi.gris button,.rad .fi.gris .px{opacity:.4!important;filter:grayscale(1)}
@@ -118,6 +122,8 @@ export class MenuCirculaire {
       .rad .it.rch span{color:#cfe0ff}
       .rad .it .an{position:absolute;left:50%;border-radius:50%;pointer-events:none;transform:translateX(-50%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));filter:drop-shadow(0 0 3px rgba(127,180,255,.8))}
       .rad .it.gris canvas{filter:grayscale(1) brightness(.85);opacity:.45}
+      .rad .it.neuf canvas{animation:radneuf 1.4s ease-out 2}
+      @keyframes radneuf{0%{box-shadow:0 0 0 0 rgba(255,214,120,.95)}70%{box-shadow:0 0 0 14px rgba(255,214,120,0)}100%{box-shadow:0 0 0 0 rgba(255,214,120,0)}}
       .rad .it.verr canvas{filter:grayscale(.8) brightness(.7);border-color:rgba(200,190,170,.35)}
       .rad .it em{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;white-space:nowrap;font-style:normal;font-size:10px;line-height:14px;padding:1px 6px 1px 4px;border-radius:8px;background:linear-gradient(#4a4540,#2c2824);color:#f2dca4;border:1px solid rgba(214,190,140,.55);box-shadow:0 1px 3px rgba(0,0,0,.6)}
       .rad .it em svg{width:10px;height:12px;flex:none}
@@ -193,8 +199,40 @@ export class MenuCirculaire {
   }
 
   /** Ouvre le menu autour du point (sx, sy) ; le cadre (rx, ry, rw, rh) sert à choisir le côté. */
-  ouvrir(sx: number, sy: number, choix: Choix[], rx: number, ry: number, rw: number, rh: number): void {
+  /** Roue en direct : de quoi refaire les choix de la case ouverte (posé par le jeu), et leur dernière empreinte. */
+  source: (() => Choix[]) | null = null;
+  private signature = "";
+  private derniere: { sx: number; sy: number; rx: number; ry: number; rw: number; rh: number } | null = null;
+  private doigt = false;
+  private static empreinte(ch: Choix[]): string {
+    return ch.map((c) => [c.picto, c.nom, c.gris ? 1 : 0, c.verrou ?? "", c.age ?? 0, c.bloque ?? "", c.recherche ? 1 : 0, c.cases ? `${c.cases.a}/${c.cases.n}` : "", c.action ?? "", c.progres ? (c.progres() === null ? 0 : 1) : ""].join("~")).join("|");
+  }
+  /**
+   * Refait la roue sur place si ses choix ont changé (recherche finie, âge atteint, ressources, cases) ; jamais pendant
+   * qu'un doigt est posé ou qu'un sous-menu ou un ruban est ouvert. Les pastilles qui viennent de s'ouvrir brillent.
+   */
+  maj(): void {
+    if (!this.ouvert || !this.source || !this.derniere || this.doigt) return;
+    if (this.root.querySelector(".fi, .roue.deux")) return;
+    const ch = this.source();
+    const sig = MenuCirculaire.empreinte(ch);
+    if (sig === this.signature) return;
+    if (!ch.length) return this.fermer();
+    const avant = new Map<string, boolean>();
+    this.root.querySelectorAll<HTMLButtonElement>(".it:not(.sous)").forEach((b) => avant.set(`${b.dataset.picto}|${b.querySelector("span")?.textContent}`, b.classList.contains("gris") || b.classList.contains("verr")));
+    const d = this.derniere;
+    this.ouvrir(d.sx, d.sy, ch, d.rx, d.ry, d.rw, d.rh, true);
+    this.root.querySelectorAll<HTMLButtonElement>(".it:not(.sous)").forEach((b) => {
+      const k = `${b.dataset.picto}|${b.querySelector("span")?.textContent}`;
+      const ferme = b.classList.contains("gris") || b.classList.contains("verr");
+      if (avant.size && !ferme && avant.get(k) !== false) b.classList.add("neuf");
+    });
+  }
+
+  ouvrir(sx: number, sy: number, choix: Choix[], rx: number, ry: number, rw: number, rh: number, surPlace = false): void {
     this.root.innerHTML = "";
+    this.derniere = { sx, sy, rx, ry, rw, rh };
+    if (this.source) this.signature = MenuCirculaire.empreinte(choix);
     if (!choix.length) return this.fermer();
     // côté franc où il y a le plus de place : au-dessus (sous le bandeau), en dessous, à droite (avant les factions) ou à gauche
     const place: [number, number][] = [
@@ -388,6 +426,10 @@ export class MenuCirculaire {
       this.root.appendChild(b);
     });
     this.ouvert = true;
+    if (surPlace) {
+      this.root.querySelectorAll(".roue").forEach((x) => x.classList.add("on"));
+      return;
+    }
     this.root.classList.remove("on");
     void this.root.offsetWidth;
     this.root.classList.add("on");
@@ -621,6 +663,15 @@ export class MenuCirculaire {
     bt.onclick = (ev) => {
       ev.stopPropagation();
       c.valider();
+      // roue en direct (Thomas, 2026-12-22 10 h 27 : « ça m'oblige à sortir de la roue et à re-rentrer ») : une recherche
+      // lancée depuis la roue la laisse ouverte ; l'anneau bleu avance, puis la pastille du bâtiment s'ouvre sur place
+      if (c.recherche && this.source) {
+        this.root.querySelectorAll(".fi").forEach((x) => x.remove());
+        this.root.querySelectorAll(".it.sel").forEach((x) => x.classList.remove("sel"));
+        this.signature = "";
+        this.maj();
+        return;
+      }
       this.fermer();
     };
     corps.append(txt, bt);
@@ -656,6 +707,8 @@ export class MenuCirculaire {
   surFond?: (x: number, y: number) => void;
 
   fermer(): void {
+    this.source = null;
+    this.derniere = null;
     if (this.ouvert) this.quandFerme();
     this.ouvert = false;
     this.root.classList.remove("on");

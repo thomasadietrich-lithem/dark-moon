@@ -1345,7 +1345,7 @@ function jeuTap(mx: number, my: number): void {
   // C547 : une escouade sur un foyer : la roue propose seulement « Purifier »
   const pur = choixPurifier(id);
   // C547 (Thomas, 2026-12-22 9 h 05 : « comme s'il y avait une roue de construction ») : vraie roue, un seul secteur
-  if (pur) return ouvrirRoue(id, sx, sy, [fin(pur)]);
+  if (pur) { radial.source = null; return ouvrirRoue(id, sx, sy, [fin(pur)]); }
   if (jeu.placesLibres(id) <= 0) return;
   const f = map.fiches[id];
   if (map.hidden.has(id)) return radial.proposer(sx, sy, fin(choixExplorer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
@@ -1365,9 +1365,12 @@ function jeuTap(mx: number, my: number): void {
   }
   const ch = choixPour(id).map(fin);
   if (!ch.length) return;
+  // roue en direct (Thomas, 2026-12-22 10 h 27) : elle se refait sur place quand ses choix changent
+  radial.source = () => (map.selected === id ? choixPour(id).map(fin) : []);
   ouvrirRoue(id, sx, sy, ch);
 }
 
+let rafraichirRoue = 0;
 function ouvrirRoue(id: number, sx: number, sy: number, ch: Choix[]): void {
   if (!radial) return;
   // téléphone (Thomas, 2026-12-17 22 h 12 : la même intelligence que sur tablette) : la case glisse vers le centre de
@@ -1628,7 +1631,10 @@ function draw(): void {
   horloge.bloquer("portrait", paysage.portrait); // C114 : objectif caché sous les menus
   // C142 (Thomas, 2026-12-18) : roue de construction ouverte = temps arrêté ; C353 (Thomas, 2026-12-20 10 h 25) : sauf
   // sur une case de ressource (le temps continue), seulement à la citadelle
-  horloge.bloquer("roue", !!radial?.ouvert && (map.selected === null || map.selected === map.citadelle));
+  // roue en direct : une recherche en cours fait avancer le temps même sous la roue de la citadelle, sinon elle ne finirait
+  // jamais roue ouverte (Thomas, 2026-12-22 10 h 27)
+  horloge.bloquer("roue", !!radial?.ouvert && (map.selected === null || map.selected === map.citadelle) && !arbre?.enCours);
+  if (radial?.ouvert && (rafraichirRoue += dt) > 0.3) { rafraichirRoue = 0; radial.maj(); }
   jeu.sansHiver = dev.etat("hiver") === "cache"; // C143 : pas d'hiver dans la mission = pas de jachère
   son.maj({
     nuit: map.nuit > 0.5 ? 0 : map.nuit > 0.15 ? 1 : 0,
@@ -5588,6 +5594,7 @@ requestAnimationFrame(draw);
   /** Ouvre la roue d'une case au centre de l'écran (tests). */
   roue: (id: number) => {
     map.selected = id;
+    if (radial) radial.source = () => (map.selected === id ? choixPour(id) : []);
     radial?.ouvrir(cam.rx + cam.rw / 2, cam.ry + cam.rh / 2, choixPour(id), cam.rx, cam.ry, cam.rw, cam.rh);
   },
   /** Prise en main (tests) : lancer une mission, lire l'état d'un élément. */

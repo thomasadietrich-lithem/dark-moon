@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.369
+
+- Roue en direct (Thomas, 2026-12-22 10 h 27 : « ça m'oblige à sortir de la roue et à re-rentrer ») : une recherche lancée depuis la roue la laisse ouverte, l'anneau bleu avance, puis la roue se refait sur place quand ses choix changent (recherche finie, âge, ressources) ; la pastille qui vient de s'ouvrir brille. Jamais sous un doigt posé ni avec un ruban ou un sous-menu ouvert. Une recherche en cours fait avancer le temps sous la roue de la citadelle.
+- Sablier : temps de la trame « porte » (fil EQUILIBRAGE).
+
 ## 0.0.368
 
 - Sablier d'objectif (Thomas, 2026-12-22 ; temps du fil EQUILIBRAGE) : à la place des jours restants, un sablier dont le sable est clair jusqu'au temps bon, ambre jusqu'au moyen, rouge jusqu'au mauvais. Sable écoulé : crâne, « Le peuple s'impatiente » dans la cloche, +1 Peur tous les 15 jours (cause « Impatience ») et −1 étoile de fin. Objectif à délai : le sable compte le délai (jours restants dans la bulle). Pas de sablier sur les objectifs d'attente ni sur M2 grenier50, M4 carrière, M5 âge IV et mine, ni sur la trame « porte » (pas encore mesurée). src/data/temps.ts, src/core/sablier.ts, test de complétude.

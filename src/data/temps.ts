@@ -33,10 +33,12 @@ export const TEMPS_LIBRE: Record<string, Temps> = {
   tb_ble: [25, 45, 75], tb_camp: [130, 185, 275], tb_v1: [135, 190, 280], tb_foret: [25, 45, 75], tb_feux: [25, 45, 75],
   tb_garde: [25, 45, 75], tb_v2: [130, 185, 270], "bouches:final": [125, 180, 265],
   pp_ferme: [85, 120, 180], pp_garde: [25, 45, 75], pp_village: [25, 45, 75], pp_peur: [30, 45, 75], "pays_perdu:final": [35, 50, 75],
+  qp_loge: [25, 45, 75], qp_feux: [25, 45, 75], qp_n1: [135, 195, 285], qp_tombe: [25, 45, 75], qp_cle: [40, 55, 85],
+  qp_n2: [95, 135, 195], qp_poste: [30, 45, 75], "porte:final": [145, 205, 300],
   ct_feux: [25, 45, 75], ct_poste: [30, 45, 75], ct_reprendre: [40, 55, 80], "cordeau:final": [200, 285, 420],
 };
 /** Trames pas encore mesurées par le robot : pas de sablier tant qu'EQUILIBRAGE n'a pas donné leurs temps. */
-export const TRAMES_A_MESURER = new Set(["porte"]);
+export const TRAMES_A_MESURER = new Set<string>([]);
 
 /** Tous les 15 jours après le temps mauvais : +1 de Peur (cause « Impatience »). */
 export const IMPATIENCE_JOURS = 15;
