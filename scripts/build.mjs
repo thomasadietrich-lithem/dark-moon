@@ -5,6 +5,17 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { createHash } from "node:crypto";
 import { brancherRobot } from "./robot/brancher.mjs";
 
+/** C571 : métadonnées des bâtiments peints, avec les ruines (ruines.json → « <image>_ruine », sans lumières, avec fumées). */
+function metaBatiments(dossier) {
+  const meta = JSON.parse(readFileSync(dossier + "batiments.json", "utf8"));
+  if (existsSync(dossier + "ruines.json")) {
+    for (const [k, r] of Object.entries(JSON.parse(readFileSync(dossier + "ruines.json", "utf8")))) {
+      if (existsSync(`${dossier}${k}_ruine.webp`)) meta.images[`${k}_ruine`] = { x: r.x, y: r.y, w: r.w, h: r.h, lumieres: [], fumees: r.fumees ?? [] };
+    }
+  }
+  return meta;
+}
+
 const ROBOT = process.argv.includes("--robot");
 const SORTIE = ROBOT ? "dist/robot" : "demo";
 
@@ -39,7 +50,7 @@ if (process.argv.includes("--tests")) {
         const d = `art/export/cartes/${carte}_${num}/`;
         if (!v.missions.some((m) => existsSync(`src/data/scenarios/s${String(m).padStart(2, "0")}.ts`)) || !existsSync(d + "regions.json")) continue;
         const fiches = JSON.parse(readFileSync(d + "regions.json", "utf8"));
-        const meta = existsSync(d + "batiments/batiments.json") ? JSON.parse(readFileSync(d + "batiments/batiments.json", "utf8")) : { images: {} };
+        const meta = existsSync(d + "batiments/batiments.json") ? metaBatiments(d + "batiments/") : { images: {} };
         out[`${carte}_${num}`] = {
           fiches,
           sols: Object.fromEntries(["printemps", "ete", "automne", "hiver"].map((k) => [k, uri(`${d}carte_sol_${k}.webp`, "image/webp")])),
@@ -100,7 +111,8 @@ if (process.argv.includes("--tests")) {
       __GRAVURES__: JSON.stringify({ ix: JSON.parse(readFileSync("art/gravures/index.json", "utf8")), im: Object.fromEntries(Object.keys(JSON.parse(readFileSync("art/gravures/index.json", "utf8"))).map((k) => [k, uri(`art/gravures/${k}.webp`, "image/webp")])) }),
       // pictos « Contour » des ressources (fil assets, choisis par Thomas le 2026-12-16), 64 et 128 px
       // bâtiments peints (art/batiments/exporter.py, orientation A validée par Thomas le 2026-12-16)
-      __BATIMENTS__: JSON.stringify({ meta: JSON.parse(readFileSync("art/export/batiments/batiments.json", "utf8")), images: Object.fromEntries(Object.keys(JSON.parse(readFileSync("art/export/batiments/batiments.json", "utf8")).images).map((k) => [k, uri(`art/export/batiments/${k}.webp`, "image/webp")])) }),
+      // C571 : ruines des bâtiments détruits (fil BÂTIMENTS, validées par Thomas le 2026-12-22 11 h 53) : caseR_N_ruine
+      __BATIMENTS__: JSON.stringify((() => { const meta = metaBatiments("art/export/batiments/"); return { meta, images: Object.fromEntries(Object.keys(meta.images).map((k) => [k, uri(`art/export/batiments/${k}.webp`, "image/webp")])) }; })()),
       // escouades sur la carte (art/escouades/escouades.py, dessin validé par Thomas le 2026-12-16) : 3 rangs × 6 images
       __ESCOUADES__: JSON.stringify({ meta: JSON.parse(readFileSync("art/export/escouades/escouades.json", "utf8")), images: Object.fromEntries([1, 2, 3].map((r) => [r, [0, 1, 2, 3, 4, 5].map((k) => uri(`art/export/escouades/rang${r}_${k}.webp`, "image/webp"))])) }),
       // combat : un homme par type et les porteurs (fil troupes, art/troupes/exporter.py)

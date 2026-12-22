@@ -71,6 +71,37 @@ export function boiteCase(tuile: number): { x: number; y: number; w: number; h: 
   const nom = peintureCase(tuile, 1);
   return nom ? META.images[nom] : null;
 }
+/** C571 : ruine d'une case détruite par le feu (même cadrage que le bâtiment intact), ou null si elle n'existe pas. */
+export function peintureRuine(tuile: number, niveau: number): string | null {
+  const nom = `case${tuile}_${Math.min(3, Math.max(1, niveau))}_ruine`;
+  return nom in META.images ? nom : null;
+}
+/**
+ * C571 (fil BÂTIMENTS) : rectangle des pixels de la ruine à plus de 50 % d'opacité, en coordonnées de carte, calculé une
+ * fois l'image chargée puis gardé ; sert à poser la petite clairière de cendre pâle sous les murs.
+ */
+const BOITES = new Map<string, { x: number; y: number; w: number; h: number } | null>();
+export function cadreRuine(nom: string): { x: number; y: number; w: number; h: number } | undefined {
+  if (BOITES.has(nom)) return BOITES.get(nom) ?? undefined;
+  const m = META.images[nom], im = m && image(nom);
+  if (!m || !im) return undefined;
+  const c = document.createElement("canvas");
+  c.width = im.naturalWidth; c.height = im.naturalHeight;
+  const cx = c.getContext("2d", { willReadFrequently: true });
+  if (!cx) return undefined;
+  cx.drawImage(im, 0, 0);
+  const d = cx.getImageData(0, 0, c.width, c.height).data;
+  let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 127) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const kx = m.w / c.width, ky = m.h / c.height;
+  const b = x1 < 0 ? null : { x: m.x + x0 * kx, y: m.y + y0 * ky, w: (x1 - x0 + 1) * kx, h: (y1 - y0 + 1) * ky };
+  BOITES.set(nom, b);
+  return b ?? undefined;
+}
+/** C571 : foyers de fumée d'une ruine (3 au plus), en coordonnées de carte. */
+export function fumeesRuine(nom: string): [number, number][] {
+  return ((META.images[nom] as { fumees?: [number, number][] } | undefined)?.fumees) ?? [];
+}
 
 /** Nom de l'image de la citadelle (Citadelle 1 à 3, Maisons 0 à 5 ; sans maisons, cour vide : chaque niveau de Maisons ajoute un anneau, C110). */
 export function peintureCitadelle(tuile: number, citadelle: number, maisons: number, centre?: [number, number]): string | null {

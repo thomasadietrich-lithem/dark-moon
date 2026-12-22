@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 40,
+ "revision": 41,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -31,7 +31,9 @@ export const S04: Scenario = {
   "note": "Relevé : les trois rivaux attendent à votre porte (fin de la mission 3). Avec +2 % aux Aristocrates par bâtiment, l'impôt et le conseil (+3 flèches ≈ +10 %), une faction au moins dépasse 40 % au début de l'objectif conseil. Essai forcé 0.0.198 (fil DÉMO) : « sous 50 % » se validait d'emblée (influence ~29 %)."
  },
  "age_depart": 2,
- "duree_visee_min": 16,
+ "duree_visee_min": [
+  15
+ ],
  "defaites": [
   "faction",
   "citadelle",
@@ -152,6 +154,18 @@ export const S04: Scenario = {
    },
    "action_attendue": "construction",
    "cible_region": 32
+  },
+  {
+   "id": "garde_carriere",
+   "texte": "Chasser la bande qui menace la Carrière",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "attaque_detruite",
+    "attaque": "bande_carriere"
+   },
+   "action_attendue": "combat",
+   "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen)."
   },
   {
    "id": "conseil",
@@ -749,6 +763,21 @@ export const S04: Scenario = {
     "note": "Si aucune case n'est isolée (joueur déjà trop étendu), la bande vise la case de passage suivante ; sans point de passage, l'objectif se valide dès que la bande est détruite."
    },
    "note": "Thomas, 2026-12-21 18 h 45 : « Prévoit un scénario où le lien avec la citadelle est rompu. La tuile devient Isolée, production s'arrête, frontière clignote, elle est en stase. » Placé en M4 : la tour de Malbuisson (6) n'est reliée à la citadelle (37) que par la 29."
+  },
+  {
+   "id": "bande_carriere",
+   "quand": "objectif",
+   "objectif": "garde_carriere",
+   "delai_jours": 5,
+   "famille": "morts",
+   "cranes": 3,
+   "tuile": 42,
+   "but": "case_ressource",
+   "surprise": false,
+   "garantie": {
+    "jusqu_a": "bande_detruite"
+   },
+   "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen)."
   }
  ],
  "lunes_sang": [
@@ -823,6 +852,10 @@ export const S04: Scenario = {
    "res_pie"
   ],
   "route": [
+   "direction",
+   "defense"
+  ],
+  "garde_carriere": [
    "direction",
    "defense"
   ]

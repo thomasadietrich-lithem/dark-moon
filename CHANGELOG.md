@@ -1,10 +1,31 @@
 # Journal des versions
 
-## 0.0.379
+## 0.0.384
 
 - Parties libres : les 14 lieux nommés sont dessinés sur leur case (fil BÂTIMENTS, « Ok, implémente »), avec leur état (tenu par les morts, souillé, à revendiquer, trouvé, coupé, repris), leur version d'hiver et leurs lumières la nuit. La place du dessin évite les bords de la case, son bâtiment et son brasero.
 - Un objectif déjà rempli quand vient son tour est compté comme fait sans être annoncé.
 - À l'âge I, une case occupée ou souillée dit « Passez à l'âge II pour lever une escouade » (graine 64).
+- Campagne : un scénario peut dessiner un lieu sur sa case (« dessin » et « etats », FORMAT_SCENARIO.md). Mission 1 (s01 rév. 58) : le relais de chasse, case 27, avec les images de la loge (fil ÉVÉNEMENTS).
+
+## 0.0.383
+
+- s01 rév. 57 (relecture de Thomas, onglet Textes) : « dix familles à nourrir » au lieu de « dix bouches à nourrir » (anglais « ten families to feed »).
+
+## 0.0.382
+
+- C571 : ruines des bâtiments détruits (fil BÂTIMENTS, validées par Thomas le 22/12 à 11 h 53). Une case brûlée montre la ruine de son bâtiment (caseR_N_ruine, même cadrage, sans lumières) sous le filtre de cendre et le picto « en cendres », avec une fumée légère les 10 premiers jours ; la ruine reste jusqu'au premier chantier. Images intactes refaites sur la carte actuelle (même graine que les ruines).
+
+## 0.0.381
+
+- Sablier : temps de M4 et M5 remesurés sur la 0.0.379 (fil EQUILIBRAGE) ; sablier activé pour M4 Carrière, M5 âge IV et M5 Mine.
+
+## 0.0.380
+
+- Campagne, objectifs « chasser la bande » (attaque_detruite) : le chevron suit la bande dès qu'on a le droit de la voir (règle de la brume) ; avant, il montre un lieu fixe qui ne la dévoile pas (cible_region, sinon le bâtiment à garder « garde_<bâtiment> », sinon la case d'où elle sort).
+
+## 0.0.379
+
+- 9 objectifs ajoutés aux missions 1 à 4 (Thomas, 2026-12-22 12 h 54 : « Oui, tous »), pour viser 6 / 9 / 12 / 15 / 18 min : s01 rév. 56, s02 rév. 68, s03 rév. 40, s04 rév. 41, s05 rév. 58. Mesure « batiment » valable pour un objectif ordinaire ; le robot sait bâtir Pêcheurs, Élevage et Maisons ; temps du sablier provisoires (cairn_pris 60/90/130).
 
 ## 0.0.378
 

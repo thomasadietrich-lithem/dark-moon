@@ -29,7 +29,7 @@ const imgPoste = (s: string): HTMLImageElement | undefined => BRASERO.poste?.[s]
 const imgFlamme = (i: number): HTMLImageElement | undefined => { const n = BRASERO.flamme.length; return n ? chargeImg(`f${i % n}`, BRASERO.flamme[i % n]) : undefined; };
 import { dessinerEscouade } from "./escouades";
 import { barque, dessinerColonne, typeAllie } from "./troupes";
-import { dessinerBatiments, dessinerChantiers, dessinerLumieres } from "./batiments";
+import { cadreRuine, dessinerBatiments, dessinerChantiers, dessinerLumieres } from "./batiments";
 import { dessinerLieux, dessinerLumieresLieux } from "./lieux";
 import type { LieuPose } from "../core/lieux";
 import { Rng } from "../core/rng";
@@ -43,6 +43,7 @@ import { SAISONS, type Saison } from "../core/calendrier";
 import { picto, ALPHA_CHOISI } from "./pictos";
 import "./pictos_extra";
 import { Meteo } from "./meteo";
+import { CENDRES_JOURS as CENDRES_JOURS_RUINE } from "../data/batiments";
 
 declare const __SOLS__: Record<Saison, string>;
 declare const __GLACE__: string;
@@ -1258,6 +1259,8 @@ export class AnimatedMap {
   isolees: number[] = [];
   /** Bâtiments en feu : case → avancement de la destruction (0 à 1). */
   feux = new Map<number, number>();
+  /** C571 : cases dont la ruine est dessinée, avec ses foyers de fumée. */
+  ruines = new Map<number, [number, number][]>();
   /** C475 : cases en cendres : repousse (0 à 1) et jours restants, posées par le jeu à chaque image. */
   cendres = new Map<number, { k: number; jours: number }>();
   private masquesCendre = new Map<number, { x: number; y: number; gris: HTMLCanvasElement; fonce: HTMLCanvasElement; clair: HTMLCanvasElement; souches: [number, number][]; pousses: [number, number][] }>();
@@ -1321,6 +1324,19 @@ export class AnimatedMap {
       g.globalCompositeOperation = "screen";
       g.drawImage(m.clair, m.x, m.y);
       g.restore();
+      // C571 : fumée légère sur les foyers de la ruine les premiers jours (10 jours, qui s'éteint peu à peu)
+      const fum = this.ruines.get(id), age = CENDRES_JOURS_RUINE - jours;
+      if (fum?.length && age < 10) {
+        const t = performance.now() / 1000, a0 = 0.32 * (1 - age / 10);
+        const c0 = [200 + (110 - 200) * this.nuit, 196 + (108 - 196) * this.nuit, 190 + (120 - 190) * this.nuit].map(Math.round).join(",");
+        fum.forEach(([fx, fy], j) => {
+          for (let i = 0; i < 8; i++) {
+            const f = ((t * 0.18 + i / 8 + j * 0.31 + id * 0.137) % 1 + 1) % 1;
+            g.fillStyle = `rgba(${c0},${(a0 * (1 - f)).toFixed(3)})`;
+            g.beginPath(); g.arc(fx + Math.sin(f * 4 + i + j) * 2.5 * f, fy - 2 - f * 26, 1.5 + f * 5, 0, Math.PI * 2); g.fill();
+          }
+        });
+      }
       g.save();
       // souches noires qui disparaissent peu à peu
       g.strokeStyle = "rgba(16,12,12,0.95)";
@@ -1345,7 +1361,8 @@ export class AnimatedMap {
     {
       g.save();
       const f = this.fiches[id];
-      const x = f.x, y = f.y - 52 * px, R = 24 * px, u = R / 24;
+      // C571 : remonté de 5 unités au-dessus d'une ruine, pour ne pas mordre son haut (fil BÂTIMENTS)
+      const x = f.x, y = f.y - 52 * px - (this.ruines.has(id) ? 5 : 0), R = 24 * px, u = R / 24;
       g.fillStyle = "rgba(28,24,30,0.92)";
       g.strokeStyle = "rgb(90,86,84)";
       g.lineWidth = 2 * u;
@@ -2040,10 +2057,36 @@ export class AnimatedMap {
     if (!gl) this.drawGround(g);
     this.dessinerPistes(g);
     dessinerLieux(g, this.lieux, this, this.poids.hiver);
-    dessinerBatiments(g, this.peintures, this.jachere, this.poids.hiver);
+    dessinerBatiments(g, this.peintures.filter((n) => !n.endsWith("_ruine")), this.jachere, this.poids.hiver);
     dessinerChantiers(g, this.chantiersPeints);
     // C475 : cendres sous la brume (le filtre ne déborde pas sur les cases cachées)
     this.dessinerCendres(g, px);
+    // C571 : la ruine par-dessus le filtre de cendre, pour rester lisible (le picto et les jours restent au-dessus) :
+    // une tache de cendre claire et floue dessous (gris pâle, sans rectangle), murs un peu plus lumineux (fil BÂTIMENTS)
+    {
+      const ruines = this.peintures.filter((n) => n.endsWith("_ruine"));
+      for (const nom of ruines) {
+        const c = cadreRuine(nom);
+        if (!c) continue;
+        const rx = Math.max(18, c.w * 1.3) / 2, ry = Math.max(18, c.h * 1.3) / 2, bord = Math.min(0.95, 6 / Math.max(1, Math.min(rx, ry)));
+        g.save();
+        g.translate(c.x + c.w / 2, c.y + c.h / 2);
+        g.scale(1, ry / rx);
+        const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+        gr.addColorStop(0, "rgba(150,142,132,0.45)");
+        gr.addColorStop(1 - bord, "rgba(150,142,132,0.45)");
+        gr.addColorStop(1, "rgba(150,142,132,0)");
+        g.fillStyle = gr;
+        g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill();
+        g.restore();
+      }
+      if (ruines.length) {
+        g.save();
+        g.filter = "brightness(1.15)";
+        dessinerBatiments(g, ruines);
+        g.restore();
+      }
+    }
 
     // eau : reflets qui scintillent (presque pas sur la glace) ; argentés la nuit de pleine lune
     g.fillStyle = n > 0.3 ? "rgb(226,232,255)" : "rgb(200,220,255)";

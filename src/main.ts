@@ -54,7 +54,7 @@ import { scenarioDe, MISSIONS, DEF, ageDepart, recherchesDepart } from "./data/m
 import { niveauDe } from "./world/generation";
 import { rafraichirTrame } from "./world/trames";
 import { TRAMES } from "./data/trames";
-import { lieuxPoses } from "./core/lieux";
+import { lieuxMission, lieuxPoses, type CarteLieux } from "./core/lieux";
 import { caseCible, type CarteCible, type MesureCible } from "./core/cible";
 import { variationDe } from "./data/cartes";
 import { Devoilement } from "./ui/devoilement";
@@ -67,7 +67,7 @@ import { chiffre, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessiner
 import { croixJauge, dessinerJauge } from "./render/jauges";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
-import { centrerGroupe, peintureCase, peintureCitadelle } from "./render/batiments";
+import { centrerGroupe, fumeesRuine, peintureCase, peintureCitadelle, peintureRuine } from "./render/batiments";
 import type { Chantier, Escouade } from "./core/jeu";
 import { ACQUIS_DEPART, LIGNE_BATIMENT, TECHNOS, niveauLigne } from "./data/technologies";
 import { IMPOT_EXCEPTIONNEL, FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, COEF_PRISE_FRICHE, CENDRES_JOURS, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, gainExpedition, gainExpeditionMin, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
@@ -1861,6 +1861,17 @@ function draw(): void {
         if (b.id === "champs" && !jeu.sansHiver) map.jachere.add(nom);
       }
     }
+    // C571 : ruines des bâtiments détruits, jusqu'au premier chantier ou bâtiment sur la case
+    map.ruines.clear();
+    for (const [k, niv] of Object.entries(jeu.ruines ?? {})) {
+      const id = Number(k);
+      if (jeu.batiments.has(id) || jeu.chantiers.some((c) => c.tuile === id && c.type === "construction")) { delete jeu.ruines![id]; continue; }
+      const nom = peintureRuine(id, niv);
+      if (!nom) continue;
+      peintures.push(nom);
+      map.tuilesPeintes.add(id);
+      map.ruines.set(id, fumeesRuine(nom));
+    }
     // tour de Malbuisson peinte à sa place (piste C du fil bâtiments, Thomas, 2026-12-18 : « pousse-la dans la campagne »)
     // M4 (Thomas, 2026-12-19 17 h 53 : « on sait pas où elle est ») : une mission qui demande la tour la montre aussi
     // C309 (Thomas, 2026-12-19 19 h 36) : la même tour dans les deux missions, posée à côté du picto de la case, jamais dessus
@@ -1958,11 +1969,12 @@ function draw(): void {
     // dernière place de chaque escouade hors combat : la mêlée part de là (Thomas, 2026-12-17 : pas de saut au contact)
     for (const e of jeu.escouades) if (!(e.vers === undefined && jeu.bataille.combatSur(e.tuile)) && pos.get(e.id)) derniereA.set(e.id, [pos.get(e.id)!.x, pos.get(e.id)!.y]);
     map.braseros = jeu.braseros;
-    map.lieux = jeu.mode !== "libre" ? [] : lieuxPoses(SC as Parameters<typeof lieuxPoses>[0], TRAMES, {
+    const carteLieux: CarteLieux = {
       cachee: (id) => map.hidden.has(id), isolee: (id) => (jeu.isolees ?? []).includes(id),
       possede: (id) => map.statuts.get(id) === "possede" && !(jeu.contestees ?? []).includes(id),
       tenue: (id) => jeu.bataille.bandes.some((b) => b.pv > 0 && b.tuile === id) || jeu.bataille.combats.some((c) => c.tuile === id),
-    });
+    };
+    map.lieux = jeu.mode === "libre" ? lieuxPoses(SC as Parameters<typeof lieuxPoses>[0], TRAMES, carteLieux) : lieuxMission(SC as Parameters<typeof lieuxMission>[0], carteLieux);
     map.tours = jeu.tours ?? [];
     // C338 (Thomas, 2026-12-20 9 h 55) : une escouade au repos qui récolte sa case le montre : halo au sol sous les soldats
     // et « + » de la couleur de la production qui montent un peu partout sur la case
@@ -3290,6 +3302,8 @@ function combats(): void {
         // C475 (Thomas, 2026-12-21 18 h 10) : la case reste en cendres 90 jours, puis repousse ; notification dans la cloche
         // C543 : un lac ne brûle pas ; une pêcherie incendiée est seulement détruite, sans cendres ni repousse
         if (!map.caseDEau(id)) (jeu.cendres ??= {})[id] = horloge.jour;
+        // C571 : la ruine du bâtiment reste dessinée jusqu'au début de la reconstruction
+        if (!map.caseDEau(id) && bt && bt.niveau > 0 && id !== map.citadelle) (jeu.ruines ??= {})[id] = bt.niveau;
         const nomCase = tr(BIOME_NOM[map.fiches[id]?.biome] ?? "Case");
         journal.ajouter("alerte", tr("{case} en cendres").replace("{case}", nomCase),
           (nomBt ? tr("Le feu a détruit : {bat}.").replace("{bat}", tr(nomBt)) + " " : "") + (map.caseDEau(id) ? "" : tr("Elle repousse en 3 mois.")));
@@ -4555,6 +4569,19 @@ function cibleDirection(): { x: number; y: number } | undefined {
     const vues = map.fiches.filter((f) => f.ressource === oc.cible!.ressource && !map.hidden.has(f.id));
     vues.sort((p, q) => Math.hypot(p.x - cit.x, p.y - cit.y) - Math.hypot(q.x - cit.x, q.y - cit.y));
     rc = vues[0]?.id ?? oc.cible.defaut_region;
+  }
+  // objectifs « chasser la bande » (s03 retour, s04 garde_carriere, 2026-12-22) : le chevron suit la bande dès qu'on a le
+  // droit de la voir (règle de la brume) ; avant, il montre un lieu fixe qui ne dévoile rien : cible_region si le scénario
+  // en donne une, sinon notre bâtiment à garder (« garde_<bâtiment> »), sinon la case d'où la bande sort
+  const att = (m as { attaque?: string } | undefined)?.attaque;
+  if (m?.type === "attaque_detruite" && att) {
+    const vue = carteCible().bande(att);
+    if (vue !== undefined) rc = vue;
+    else if (rc === undefined) {
+      const bat = o?.id?.startsWith("garde_") ? o.id.slice(6) : undefined;
+      const garde = bat ? [...jeu.batiments.entries()].find(([t, b]) => b.id === bat && map.statuts.get(t) === "possede")?.[0] : undefined;
+      rc = garde ?? (SC.attaques ?? []).find((x: { id: string; tuile?: number }) => x.id === att)?.tuile;
+    }
   }
   // C449 : l'objectif « reprendre » montre la case qui brûle (flèche et chevron)
   if (rc === undefined && m?.type === "reprendre" && jeu.incendieVise !== undefined && (jeu.feux?.[jeu.incendieVise] || (jeu.perdues ?? []).includes(jeu.incendieVise))) rc = jeu.incendieVise;

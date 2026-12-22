@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 39,
+ "revision": 40,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -19,8 +19,7 @@ export const S03: Scenario = {
   "note_briques": "Thomas, 2026-12-20 9 h 28 : les briques partent de 0 et se produisent, dans tous les scénarios."
  },
  "duree_visee_min": [
-  12,
-  15
+  12
  ],
  "defaites": [
   "citadelle",
@@ -79,6 +78,57 @@ export const S03: Scenario = {
    },
    "note": "Remplace « Revendiquer 6 régions » (répétait la mission 1). Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3).",
    "action_attendue": "deplacement"
+  },
+  {
+   "id": "cairn_pris",
+   "texte": "Revendiquer la friche du cairn",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "possede",
+    "region": 10
+   },
+   "action_attendue": "revendication",
+   "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen).",
+   "cible_region": 10
+  },
+  {
+   "id": "elevage",
+   "texte": "Bâtir un Élevage pour les bergers de la lande",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "construit",
+    "id": "elevage",
+    "but": 1
+   },
+   "action_attendue": "construction",
+   "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen)."
+  },
+  {
+   "id": "bois_noir",
+   "texte": "Suivre les traces des morts dans le bois",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "lieu",
+    "region": 35
+   },
+   "action_attendue": "exploration",
+   "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen).",
+   "cible_region": 35
+  },
+  {
+   "id": "retour",
+   "texte": "Chasser la bande qui revient de la lande",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "attaque_detruite",
+    "attaque": "retour_lande"
+   },
+   "action_attendue": "combat",
+   "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen)."
   },
   {
    "id": "braseros",
@@ -579,6 +629,21 @@ export const S03: Scenario = {
    "origine_biome": "lande",
    "note_origine": "Thomas, 2026-12-20 10 h 41 : aux lunes de sang, les monstres apparaissent de préférence sur les landes maudites. La lande la plus proche de la citadelle ; s'il n'y en a pas, comportement actuel.",
    "note_cranes": "3 → 2 le 2026-12-22 (fil TROUPES : campagne tutoriel, ennemis moins forts ; suit plafond_cranes)."
+  },
+  {
+   "id": "retour_lande",
+   "quand": "objectif",
+   "objectif": "retour",
+   "delai_jours": 5,
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": 35,
+   "but": "case_ressource",
+   "surprise": false,
+   "garantie": {
+    "jusqu_a": "bande_detruite"
+   },
+   "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen)."
   }
  ],
  "lunes_sang": [
@@ -662,6 +727,22 @@ export const S03: Scenario = {
    "arbre",
    "arbre_militaire",
    "c_bat"
+  ],
+  "cairn_pris": [
+   "direction",
+   "c_vois"
+  ],
+  "elevage": [
+   "c_bat",
+   "res_nou"
+  ],
+  "retour": [
+   "direction",
+   "defense"
+  ],
+  "bois_noir": [
+   "direction",
+   "c_inc"
   ]
  },
  "devoilement": [

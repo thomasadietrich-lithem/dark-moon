@@ -7,6 +7,8 @@ import { PROFILS, type Prises, type Profil } from "./prises";
 import { Armee } from "./armee";
 import { BATIMENT_DE, Domaine, type Envie } from "./domaine";
 import { Fenetres, coutDe } from "./fenetres";
+import { lire } from "./lecture";
+import { Controle } from "./regles";
 import type { Evenement } from "../../src/data/scenarios/s01";
 import { prochaineLuneDeSang } from "../../src/core/calendrier";
 import { STOCKS, type Prix, type Stock } from "../../src/data/batiments";
@@ -22,6 +24,9 @@ export interface Bilan {
   /** Après : mêmes mesures, et Clergé maximal sur la partie. */
   apresObj3: { bandesMax: number; cranesMax: number; cranesMoy: number };
   clergeMax: number;
+  /** Campagne, dès la mission 3 : jours entre la fin de la paix et le premier contact, et plus longue période sans contact. */
+  premierContact: number | null;
+  calmeMax: number;
   /** C564 : jours (depuis le début de la partie) du premier contact, plus long calme hors « tenir »/final, et bandes au
    * plus en marche vers nous en même temps avant l'objectif 3. Contact = bande vivante sur une de nos cases ou voisine. */
   contact: { premier: number | null; calmeMax: number; marcheMaxAvant3: number };
@@ -32,6 +37,9 @@ class Cerveau {
   private fen: Fenetres;
   private dom: Domaine;
   private armee: Armee;
+  readonly controle: Controle;
+  /** Joueur honnête : la case qu'il essaie d'après le seul texte de l'objectif, et ce qu'il en a appris. */
+  private essai: { objectif: number; debut: number; case: number | null; prise: number | null; fini: boolean } | null = null;
   private courant: Evenement | null = null;
   private dernier = -99;
   private acquis = new Set<string>();
@@ -53,6 +61,7 @@ class Cerveau {
     this.fen = new Fenetres(p, noter, profil.neutre);
     this.dom = new Domaine(p, profil);
     this.armee = new Armee(p, profil, noter);
+    this.controle = new Controle(p);
     // le robot lit la fiche au moment où elle s'ouvre
     const f = p.evenement();
     if (f) {
@@ -76,6 +85,7 @@ class Cerveau {
   /** Appelé après chaque image du jeu. */
   image(): void {
     const jeu = this.p.jeu(), h = this.p.horloge();
+    if (!this.fini) this.controle.image();
     this.peurMax = Math.max(this.peurMax, jeu.peur);
     this.clergeMax = Math.max(this.clergeMax, jeu.influence.clerge);
     {
@@ -154,6 +164,10 @@ class Cerveau {
     const jeu = this.p.jeu(), sc = this.p.sc(), d = this.dom;
     const { id, m } = this.mesure(i);
     const t = m.type;
+    if (this.profil.honnete && (t === "possede" || t === "lieu") && m.region !== undefined) {
+      const e = this.essayerLeTexte(i, m.region, t === "possede");
+      if (e) return e;
+    }
     if (/^explore\d/.test(id)) return [d.explorerUne(true)];
     if (id === "champs1") return [d.produire("nourriture", true, ["nourriture"])];
     if (id === "scierie" || id === "briqueterie" || (t === "construit" && m.id && m.id in BATIMENT_DE)) {
@@ -195,6 +209,8 @@ class Cerveau {
     if (/^age\d/.test(id) || t === "age") return [d.recherche(`age${jeu.age + 1}`, true)];
     if (t === "recherche" && m.id) return [d.recherche(m.id, true)];
     if (t === "explore_ressource" && m.ressource) return [d.reperer(m.ressource as Stock, true)];
+    if (t === "construit" && (m.id === "pecheurs" || m.id === "elevage")) return [d.produire("nourriture", true, [m.id === "pecheurs" ? "peche" : "elevage"])];
+    if (t === "batiment" && m.id === "maisons") return [d.maisons(true)];
     if (id === "escouade") return [d.escouade(true)];
     if (t === "impots_leves") return [d.taxe()];
     if (t === "renover_lieu" && m.region !== undefined) {
@@ -206,6 +222,32 @@ class Cerveau {
     if (t === "peur_sous") return [d.brasero(true), d.explorerUne(true), d.annexerUne(true)];
     if (this.armee.chasser || this.armee.poster) return [jeu.escouades.length ? null : d.escouade(true)];
     return [];
+  }
+
+  /**
+   * Joueur honnête : « un champ » veut dire n'importe quel champ. Il prend le plus proche, comme un joueur, et signale
+   * le défaut si l'objectif ne se valide pas. Rend null quand il n'a rien (ou plus rien) à essayer : il suit alors la
+   * case de l'objectif ; si l'écran ne la montrait pas, le contrôle l'a déjà signalé.
+   */
+  private essayerLeTexte(i: number, but: number, prendre: boolean): (Envie | null)[] | null {
+    const map = this.p.map(), d = this.dom, jour = this.p.horloge().jour, o = this.p.objectifs()[i];
+    if (this.essai?.objectif !== i) this.essai = { objectif: i, debut: jour, case: null, prise: null, fini: false };
+    const x = this.essai, l = lire(o.titre, prendre ? "possede" : "lieu");
+    if (x.fini || !l.general || i !== this.p.jeu().objectif) return null;
+    const faite = (id: number) => (prendre ? d.possede(id) : !map.hidden.has(id));
+    if (x.case === null || (x.prise === null && !d.versCase(x.case, prendre, true) && !faite(x.case) && !d.occupee(x.case))) {
+      const c = map.fiches.filter((f) => f.id !== but && !faite(f.id) && f.biome !== "lac" && f.biome !== "landes" && !map.hidden.has(f.id)
+        && (!l.ressources.length || l.ressources.includes(f.ressource ?? "")) && d.versCase(f.id, prendre)).sort((a, b) => map.anneau(a.id) - map.anneau(b.id) || a.id - b.id);
+      x.case = c[0]?.id ?? null;
+    }
+    // aucune autre case de ce genre en vue, ou trop long à prendre : le texte ne peut pas être mis à l'épreuve ici
+    if (x.case === null || (x.prise === null && jour - x.debut > 150)) { x.fini = true; return null; }
+    if (!faite(x.case)) return [d.versCase(x.case, prendre, true)];
+    x.prise ??= jour;
+    if (jour - x.prise < 2) return [];
+    x.fini = true;
+    this.controle.signaler("lecture_refusee", o.id, `« ${o.titre} » : le robot a ${prendre ? "revendiqué" : "exploré"} la case ${x.case} (${map.fiches[x.case].ressource ?? map.fiches[x.case].biome}), qui correspond au texte. L'objectif attend la case ${but}.`, x.case);
+    return null;
   }
 
   /** Les envies du jour, de la plus pressée à la moins pressée. */
@@ -277,6 +319,8 @@ class Cerveau {
         const payable = STOCKS.every((k) => (e.prix[k] ?? 0) <= 0 || (e.prix[k] ?? 0) <= dispo[k]);
         if (payable && e.nom !== "épargne" && e.faire()) {
           this.noter(e.nom);
+          const vise = /^(?:explorer|revendiquer) (\d+)$/.exec(e.nom);
+          if (vise && !this.dom.occupee(Number(vise[1]))) this.controle.signaler("geste_sans_effet", e.nom, `Le bouton « ${e.nom.split(" ")[0]} » de la case ${vise[1]} est actif, mais rien ne commence.`, Number(vise[1]));
           fait = true;
           break;
         }
@@ -301,6 +345,7 @@ class Cerveau {
       escouadesPerdues: this.escPerdues, gestes: this.gestes, etapes,
       causesPeur: Object.fromEntries(jeu.causesPeur().map((x) => [x.cause, Math.round(x.v)])),
       avantObj3: this.resume(0), apresObj3: this.resume(1), clergeMax: Math.round(this.clergeMax), contact: { premier: this.premierContact, calmeMax: this.calmeMax, marcheMaxAvant3: this.marcheMax },
+      premierContact: this.controle.rythme.premier, calmeMax: this.controle.rythme.calmeMax,
     };
   }
 
@@ -325,6 +370,25 @@ export function installerRobot(p: Prises): void {
     bilan: () => c?.bilan(),
     etat: () => c?.etat(),
     journal: () => c?.journal ?? [],
+    defauts: () => [...(c?.controle.defauts.values() ?? [])],
+    trameDe: (g: number) => p.trameDe(g),
+    /** `n` graines de chaque intrigue libre, à partir de `debut` : une intrigue ajoutée au jeu est contrôlée d'office. */
+    intrigues: (debut: number, n: number) => {
+      const par = new Map<string, number[]>();
+      for (let g = debut; g < debut + 400; g++) {
+        const t = p.trameDe(g), l = par.get(t) ?? [];
+        if (l.length < n) par.set(t, [...l, g]);
+      }
+      return [...par.values()].flat();
+    },
+    /** Peint l'écran, la case en cause au milieu. */
+    montrer: (id: number | null) => {
+      const h = (window as unknown as { horlogeRobot: { peindre(o: boolean): void; avancer(ms: number): void } }).horlogeRobot;
+      const f = id === null ? undefined : p.map().fiches[id];
+      h.peindre(true);
+      if (f) p.cadrer(f.x, f.y);
+      h.avancer(1);
+    },
     prises: p,
   };
 }

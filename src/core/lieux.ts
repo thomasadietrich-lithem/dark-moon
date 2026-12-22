@@ -1,5 +1,5 @@
 /**
- * Lieux des parties libres dessinés sur la carte (dessins du fil BÂTIMENTS, 2026-12-22) : quel dessin sur quelle case,
+ * Lieux des parties libres et de la campagne dessinés sur la carte (dessins du fil BÂTIMENTS, 2026-12-22) : quel dessin sur quelle case,
  * et dans quel état. Les cases viennent de scenario.noms_lieux ({ case : nom }), tirées par la graine. Code pur.
  */
 import DONNEES from "../data/lieux_libres.json";
@@ -36,6 +36,21 @@ export function lieuxPoses(sc: { trame?: string; noms_lieux?: Record<number, str
     if (!l || c.cachee(region)) continue;
     const etat = etatLieu(l[1].etats, region, c);
     out.push({ region, lieu: l[0], etat, lumieres: !!l[1].etats[etat] });
+  }
+  return out;
+}
+
+/** Lieu dessiné d'une mission de campagne (FORMAT_SCENARIO.md, « Lieu dessiné sur sa case ») : l'état une fois la case explorée, puis à nous. */
+export interface LieuMission { region: number; dessin?: string; etats?: { explore: string; possede: string } }
+
+/** Lieux dessinés d'une mission : le relais de chasse de la mission 1, et toute entrée de « lieux » qui porte un dessin. */
+export function lieuxMission(sc: { lieux_m1_relais?: LieuMission; lieux?: unknown }, c: Pick<CarteLieux, "cachee" | "possede">): LieuPose[] {
+  const tous = [sc.lieux_m1_relais, ...(Array.isArray(sc.lieux) ? (sc.lieux as LieuMission[]) : [])];
+  const out: LieuPose[] = [];
+  for (const l of tous) {
+    if (!l?.dessin || !l.etats || !(l.dessin in LIEUX) || c.cachee(l.region)) continue;
+    const etat = (c.possede(l.region) ? l.etats.possede : l.etats.explore) as EtatLieu;
+    if (etat in LIEUX[l.dessin].etats) out.push({ region: l.region, lieu: l.dessin, etat, lumieres: !!LIEUX[l.dessin].etats[etat] });
   }
   return out;
 }

@@ -5,6 +5,9 @@ import { GRADES, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, multAnnee, ty
 
 interface Cible { tuile: number; bandes: Bande[]; poids: number; quoi: string }
 
+/** Part de vie qu'il faut à l'escouade pour réveiller les gardiens d'un foyer. */
+const VIE_PURIFIER = 0.8;
+
 export class Armee {
   /** Les objectifs du moment qui demandent d'aller au combat, ou de poster une escouade. */
   chasser = false;
@@ -16,6 +19,11 @@ export class Armee {
 
   private possede(id: number): boolean {
     return this.p.map().statuts.get(id) === "possede";
+  }
+
+  /** Cases qui portent un foyer allumé. */
+  private foyers(): number[] {
+    return ((this.p.jeu().foyers ?? []) as { tuile: number; eteint?: boolean }[]).filter((f) => !f.eteint).map((f) => f.tuile);
   }
 
   /** Bandes que le joueur voit : sur une case découverte, ou en route vers une case découverte. */
@@ -80,22 +88,12 @@ export class Armee {
       if (map.hidden.has(id) || map.fermees.has(id) || out.some((c) => c.tuile === id)) continue;
       if (this.possede(id) || id === this.passage || map.voisinsTerre(id).some((v) => this.possede(v))) out.push({ tuile: id, bandes: [], poids: id === this.passage ? 7 : 2, quoi: "purifier" });
     }
-    // C560 : comme un joueur, il va purifier un foyer actif qui touche nos terres (les gardiens se battent ensuite)
-    for (const f of (jeu.foyers ?? []) as { tuile: number; eteint?: boolean; force: number }[]) {
-      if (f.eteint || map.hidden.has(f.tuile) || map.fermees.has(f.tuile) || out.some((c) => c.tuile === f.tuile)) continue;
-      if (this.possede(f.tuile) || map.voisinsTerre(f.tuile).some((v) => this.possede(v))) out.push({ tuile: f.tuile, bandes: [], poids: 4, quoi: "purifier le foyer" });
+    // un foyer s'éteint avec une escouade dessus : la roue propose alors « Purifier », et ses gardiens sortent
+    for (const id of this.foyers()) {
+      if (map.hidden.has(id) || map.fermees.has(id) || out.some((c) => c.tuile === id)) continue;
+      if (this.possede(id) || map.voisinsTerre(id).some((v) => this.possede(v))) out.push({ tuile: id, bandes: [], poids: id === this.passage ? 7 : 4, quoi: "éteindre le foyer" });
     }
     return out.sort((a, b) => b.poids - a.poids);
-  }
-
-  /** C560 : une escouade en pleine forme, posée sur un foyer actif, le purifie par la roue de la case. */
-  private purifier(e: Escouade): boolean {
-    if (e.vers !== undefined || (e.pv ?? 1) < (e.pvMax ?? 1) * 0.9 || this.p.jeu().bataille.combatSur(e.tuile)) return false;
-    const c = this.p.choixPour(e.tuile).find((x) => x.picto === "purifier" && !x.bloque);
-    if (!c?.valider) return false;
-    c.valider();
-    this.noter(`escouade ${e.id} purifie le foyer ${e.tuile}`);
-    return true;
   }
 
   /** Fait marcher une escouade, en touchant l'escouade puis la case, comme le joueur. */
@@ -150,7 +148,6 @@ export class Armee {
         } else prises.add(e.tuile);
         continue;
       }
-      if (this.purifier(e)) { prises.add(e.tuile); continue; }
       if (e.vers !== undefined) {
         const c = cibles.find((x) => x.tuile === e.vers);
         // en route : on ne change d'avis que si le combat est devenu perdu
@@ -159,8 +156,17 @@ export class Armee {
           continue;
         }
       }
+      const foyer = e.vers === undefined && !ici.length ? this.p.purifier(e.tuile) : null;
+      if (foyer && !foyer.bloque && vie >= VIE_PURIFIER) {
+        this.noter(`purifier le foyer de ${e.tuile}`);
+        foyer.valider();
+        prises.add(e.tuile);
+        continue;
+      }
       let ordre: Cible | undefined;
       for (const c of cibles) {
+        // les gardiens d'un foyer se réveillent avec une escouade en forme, sinon elle va d'abord se soigner
+        if (vie < VIE_PURIFIER && !c.bandes.length && this.foyers().includes(c.tuile)) continue;
         if (prises.has(c.tuile) || (c.tuile !== e.tuile && !this.p.atteignable(e.tuile, c.tuile))) continue;
         const reste = c.bandes.length ? this.pronostic(e, c.bandes, c.tuile, this.soutiens(c.tuile, e)) : vie;
         if (reste >= this.profil.prudence * (c.poids >= 9 ? 0.5 : c.poids <= 3 ? 1.6 : 1)) { ordre = c; break; }

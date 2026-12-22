@@ -15,7 +15,11 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
+  # le robot joue chaque mission et chaque intrigue ; un défaut nouveau bloque la publication
+  robot:
+    uses: ./.github/workflows/robot.yml
   publier:
+    needs: robot
     runs-on: ubuntu-latest
     environment:
       name: github-pages

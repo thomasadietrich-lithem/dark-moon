@@ -1,10 +1,13 @@
 // Fait jouer le robot : npm run robot -- 1,2,3,4,5 --graines 3 --profil habile --journal
 // Une mission de campagne par son numéro, une partie libre par « libre:<graine> ». Sort une ligne « TABLEAU {…} » par
-// partie. Il faut Playwright (et son Chromium) sur la machine ; il n'est pas dans package.json, le jeu n'en a pas besoin.
+// partie. Avec --controle : une ligne « DÉFAUT {…} » par défaut trouvé (regles.ts), une capture chacun dans dist/controle/,
+// rapport.md, et un code de sortie 1 s'il y a un défaut nouveau (absent de connus.json). « intrigues » = une partie (ou
+// --graines N) de chaque intrigue libre. Il faut Playwright (et son Chromium) sur la machine ; il n'est pas dans
+// package.json, le jeu n'en a pas besoin.
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { readFile } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 
 const arg = (nom, defaut) => {
@@ -15,6 +18,9 @@ const missions = (process.argv[2]?.startsWith("--") ? undefined : process.argv[2
 const graine0 = Number(arg("premiere", 1)), graines = Number(arg("graines", 1)), profil = arg("profil", "habile");
 const JOURS = Number(arg("jours", 1500)), EN_MEME_TEMPS = Number(arg("paralleles", 3));
 const journal = process.argv.includes("--journal");
+const controle = process.argv.includes("--controle");
+const CAPTURES = "dist/controle";
+if (controle) mkdirSync(CAPTURES, { recursive: true });
 const RACINE = "dist/robot";
 if (!existsSync(`${RACINE}/index.html`)) throw new Error("Construire d'abord : node scripts/build.mjs --robot");
 
@@ -45,37 +51,52 @@ async function jouer(quoi, graine) {
   try {
     await page.goto(adresse);
     await page.waitForFunction(() => window.darkmoon?.map()?.ready && window.darkmoon.menu(), null, { polling: 200, timeout: 60000 });
+    if (quoi === "intrigues") return await page.evaluate(([d, n]) => window.robot.intrigues(d, n), [graine0, graines]);
     const libre = quoi.startsWith("libre:") ? Number(quoi.slice(6)) : null;
     await page.evaluate(([l, m, g]) => {
       window.horlogeRobot.semer(g);
-      window.darkmoon.mission(l === null ? "campagne" : "libre", l === null ? m : 1, l ?? undefined);
+      // une autre mission d'abord, comme un joueur qui sort de la campagne : rien d'elle ne doit rester (cadenas fantôme)
+      window.darkmoon.mission("campagne", l === null && m === 1 ? 2 : 1);
     }, [libre, Number(quoi), graine]);
     await page.waitForTimeout(1500);
     await page.waitForFunction(() => window.darkmoon.map().ready, null, { polling: 200, timeout: 60000 });
-    await page.evaluate(([l, m, g, pr]) => {
+    await page.evaluate(([l, m, g, pr, ct]) => {
       window.horlogeRobot.prendreLaMain();
       window.horlogeRobot.mettreALHeure();
       window.horlogeRobot.semer(g);
       window.darkmoon.mission(l === null ? "campagne" : "libre", l === null ? m : 1, l ?? undefined);
       window.darkmoon.menu().fermer();
-      window.horlogeRobot.sansDessin();
+      window.horlogeRobot.sansDessin(ct);
       window.robot.preparer(pr, g);
-    }, [libre, Number(quoi), graine, profil]);
+    }, [libre, Number(quoi), graine, profil, controle]);
+    const defauts = [];
     const lignes = [];
     for (;;) {
-      const r = await page.evaluate((max) => {
+      const r = await page.evaluate(([max, connus]) => {
         const fin = window.robot.jour() + 30;
-        for (let i = 0; i < 1500 && !window.robot.fini() && window.robot.jour() < Math.min(fin, max); i++) {
+        for (let i = 0; i < 1500 && !window.robot.fini() && window.robot.jour() < Math.min(fin, max) && window.robot.defauts().length <= connus; i++) {
           window.horlogeRobot.avancer(100);
           window.robot.image();
         }
-        return { fini: window.robot.fini() || window.robot.jour() >= max, jour: Math.round(window.robot.jour()), etat: window.robot.etat() };
-      }, JOURS);
+        return { defauts: window.robot.defauts(), fini: window.robot.fini() || window.robot.jour() >= max, jour: Math.round(window.robot.jour()), etat: window.robot.etat() };
+      }, [JOURS, controle ? defauts.length : Infinity]);
+      if (controle && r.defauts.length > defauts.length) {
+        for (const d of r.defauts.slice(defauts.length)) defauts.push({ ...d, capture: await capturer(page, quoi, graine, d) });
+        if (!r.fini) continue;
+      }
       lignes.push(`   — j${r.jour} ${r.etat}`);
       if (r.fini || (lignes.length > 8 && lignes.slice(-8).every((x) => x.startsWith(`   — j${r.jour} `)))) break;
     }
     const b = await page.evaluate(() => ({ bilan: window.robot.bilan(), journal: window.robot.journal() }));
     b.bilan.mission = quoi;
+    b.bilan.intrigue = await page.evaluate((l) => (l === null ? null : window.robot.trameDe(l)), libre);
+    if (controle) {
+      // le nombre de fois n'est connu qu'à la fin de la partie
+      const fin = await page.evaluate(() => window.robot.defauts());
+      b.bilan.defauts = defauts.map((d, i) => ({ ...d, fois: fin[i].fois }));
+      for (const e of new Set(erreurs)) b.bilan.defauts.push({ regle: "erreur", titre: "Le jeu a planté", bloque: true, detail: e, jour: null, objectif: "", case: null, fois: 1, capture: null });
+      for (const d of b.bilan.defauts) console.log(`DÉFAUT ${JSON.stringify({ partie: quoi, intrigue: b.bilan.intrigue, graine, ...d })}`);
+    }
     if (erreurs.length) b.bilan.erreurs = [...new Set(erreurs)].slice(0, 3);
     if (journal) {
       const j = (l) => Number(/j(\d+)/.exec(l)?.[1] ?? 0);
@@ -88,8 +109,20 @@ async function jouer(quoi, graine) {
   }
 }
 
-const file = missions.flatMap((m) => Array.from({ length: graines }, (_, i) => [m, graine0 + i]));
+/** Photo de l'écran au moment du défaut, centrée sur la case en cause. */
+async function capturer(page, quoi, graine, d) {
+  const nom = `${CAPTURES}/${quoi.replace(":", "_")}_g${graine}_j${d.jour}_${d.regle}.png`;
+  if (existsSync(nom)) return nom;
+  await page.evaluate((c) => window.robot.montrer(c), d.case);
+  await page.screenshot({ path: nom });
+  await page.evaluate(() => window.horlogeRobot.peindre(false));
+  return nom;
+}
+
+if (missions.includes("intrigues")) missions.splice(missions.indexOf("intrigues"), 1, ...(await jouer("intrigues", 1)).map((g) => `libre:${g}`));
+const file = missions.flatMap((m) => (m.startsWith("libre:") ? [[m, 1]] : null) ?? Array.from({ length: graines }, (_, i) => [m, graine0 + i]));
 const bilans = [];
+const attendues = file.length;
 await Promise.all(Array.from({ length: Math.min(EN_MEME_TEMPS, file.length) }, async () => {
   while (file.length) {
     const [m, g] = file.shift();
@@ -104,4 +137,30 @@ for (const m of missions) {
   const v = b.filter((x) => x.issue === "victoire");
   const causes = b.filter((x) => x.issue !== "victoire").map((x) => `${x.cause ?? "bloqué"} à « ${x.bloque} » (${x.objectif}/${x.objectifs}, j${x.jours})`);
   console.log(`Mission ${m} : ${v.length} victoires sur ${b.length}${v.length ? `, en ${Math.min(...v.map((x) => x.jours))} à ${Math.max(...v.map((x) => x.jours))} jours` : ""}${causes.length ? ` ; ${causes.join(" ; ")}` : ""}`);
+}
+
+if (controle) {
+  const connus = JSON.parse(await readFile("scripts/robot/connus.json", "utf8"));
+  const connu = (d) => connus.find((c) => c.regle === d.regle && (c.ou === "*" || c.ou === d.partie || c.ou === d.intrigue));
+  const tous = bilans.flatMap((b) => b.defauts.map((d) => ({ partie: b.mission, intrigue: b.intrigue, graine: b.graine, ...d })))
+    .map((d) => ({ ...d, etat: !d.bloque ? "à voir" : connu(d) ? "connu" : "nouveau", rejouer: `npm run robot -- ${d.partie} --premiere ${d.graine} --profil ${profil} --controle` }));
+  writeFileSync(`${CAPTURES}/defauts.json`, JSON.stringify(tous, null, 1));
+  writeFileSync(`${CAPTURES}/rapport.md`, rapport(tous, bilans.length));
+  console.log(`\n${rapport(tous, bilans.length)}`);
+  if (tous.some((d) => d.etat === "nouveau") || bilans.length < attendues) process.exitCode = 1;
+}
+
+/** Le rapport court : par sorte de défaut, où, quand, et comment le revoir. */
+function rapport(tous, parties) {
+  const lignes = [`# Contrôle du robot : ${parties} parties sur ${attendues}, ${tous.length} défauts`];
+  for (const [etat, titre] of [["nouveau", "Nouveaux défauts, ils bloquent la mise en ligne"], ["connu", "Défauts déjà connus"], ["à voir", "À relire, sans bloquer"]]) {
+    const l = tous.filter((d) => d.etat === etat);
+    if (!l.length) continue;
+    lignes.push("", `## ${titre} (${l.length})`);
+    for (const t of new Set(l.map((d) => d.titre))) {
+      lignes.push("", `**${t}**`);
+      for (const d of l.filter((x) => x.titre === t)) lignes.push(`- ${d.intrigue ? `${d.intrigue}, ${d.partie}` : `Mission ${d.partie}, graine ${d.graine}`}, jour ${d.jour ?? "?"} : ${d.detail} Capture : ${d.capture ?? "aucune"}. Revoir : \`${d.rejouer}\``);
+    }
+  }
+  return lignes.join("\n");
 }

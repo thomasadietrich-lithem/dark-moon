@@ -1,3 +1,4 @@
+import { S01 } from "../src/data/scenarios/s01";
 // Parties du jour du mode libre (fil MODE LIBRE, Thomas, 2026-12-21) : src/world/jour.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -10,7 +11,7 @@ import { TRAMES, textesTrame, type Trame } from "../src/data/trames";
 import { EN } from "../src/i18n/en";
 import { TERRAINS } from "../src/data/generation";
 import DESSINS from "../src/data/lieux_libres.json";
-import { lieuxPoses, type CarteLieux } from "../src/core/lieux";
+import { lieuxMission, lieuxPoses, type CarteLieux } from "../src/core/lieux";
 import { existsSync } from "node:fs";
 import { caseCible, type CarteCible, type MesureCible } from "../src/core/cible";
 import { casesPrenables, rafraichirTrame } from "../src/world/trames";
@@ -281,4 +282,11 @@ test("lieux dessinés : chaque lieu nommé des trames a son dessin, dans le bon 
   assert.ok(etats("deux_moities", { possede: () => true, isolee: () => true }).includes("coupe"));
   assert.ok(etats("porte", {}).includes("trouve"));
   assert.deepEqual(etats("porte", { cachee: () => true }), []);
+});
+
+test("lieux dessinés : le relais de chasse de la mission 1, caché sous la brume, trouvé puis repris", () => {
+  const vu = (cachee: boolean, possede: boolean) => lieuxMission(S01 as Parameters<typeof lieuxMission>[0], { cachee: () => cachee, possede: () => possede });
+  assert.deepEqual(vu(true, false), []);
+  assert.deepEqual(vu(false, false), [{ region: 27, lieu: "loge", etat: "trouve", lumieres: false }]);
+  assert.deepEqual(vu(false, true), [{ region: 27, lieu: "loge", etat: "repris", lumieres: true }]);
 });
