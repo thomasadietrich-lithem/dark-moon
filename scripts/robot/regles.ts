@@ -188,9 +188,18 @@ export class Controle {
       enPrise.add(f.id);
       const la = B.bandes.some((b) => b.pv > 0 && b.tuile === f.id && ecran.bandes.has(b.id)) || enCombat(f.id);
       const x = this.prises.get(f.id);
-      // la jauge peut redescendre seule une fois la troupe battue : c'est voulu
-      if (la || !x || j.p < x.p) this.prises.set(f.id, { jour, p: j.p });
+      // C580 : une annexion interrompue redescend sans jauge ; toute jauge sans sa troupe est un défaut
+      if (la || !x) this.prises.set(f.id, { jour, p: j.p });
       else if (jour - x.jour > DELAI_PRISE) this.signaler("prise_sans_troupe", f.id, `Case ${f.id} prise à ${Math.round(j.p * 100)} %, aucune troupe dessinée dessus depuis ${DELAI_PRISE} jours.`, f.id);
+    }
+    // C580 : le liseré violet « en train d'être prise » sur une case découverte, toujours avec la troupe qui annexe
+    for (const [id, st] of map.statuts) {
+      if (st !== "corruption" || map.hidden.has(id)) continue;
+      enPrise.add(id);
+      const la = B.bandes.some((b) => b.pv > 0 && b.tuile === id && ecran.bandes.has(b.id)) || enCombat(id);
+      const x = this.prises.get(id);
+      if (la || !x) this.prises.set(id, { jour, p: 0 });
+      else if (jour - x.jour > DELAI_PRISE) this.signaler("prise_sans_troupe", id, `Case ${id} montrée en train d'être prise (liseré violet), aucune troupe dessinée dessus depuis ${DELAI_PRISE} jours.`, id);
     }
     for (const id of [...this.prises.keys()]) if (!enPrise.has(id)) this.prises.delete(id);
     // règle de la brume (C562, Thomas, 2026-12-22 10 h 50) : une troupe se voit quand elle le doit, et seulement là

@@ -66,7 +66,7 @@ import { chiffre, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessiner
 import { croixJauge, dessinerJauge } from "./render/jauges";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
-import { centrerGroupe, peintureCase, peintureCitadelle } from "./render/batiments";
+import { centrerGroupe, fumeesRuine, peintureCase, peintureCitadelle, peintureRuine } from "./render/batiments";
 import type { Chantier, Escouade } from "./core/jeu";
 import { ACQUIS_DEPART, LIGNE_BATIMENT, TECHNOS, niveauLigne } from "./data/technologies";
 import { IMPOT_EXCEPTIONNEL, FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, COEF_PRISE_FRICHE, CENDRES_JOURS, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, gainExpedition, gainExpeditionMin, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
@@ -1856,6 +1856,17 @@ function draw(): void {
         if (b.id === "champs" && !jeu.sansHiver) map.jachere.add(nom);
       }
     }
+    // C571 : ruines des bâtiments détruits, jusqu'au premier chantier ou bâtiment sur la case
+    map.ruines.clear();
+    for (const [k, niv] of Object.entries(jeu.ruines ?? {})) {
+      const id = Number(k);
+      if (jeu.batiments.has(id) || jeu.chantiers.some((c) => c.tuile === id && c.type === "construction")) { delete jeu.ruines![id]; continue; }
+      const nom = peintureRuine(id, niv);
+      if (!nom) continue;
+      peintures.push(nom);
+      map.tuilesPeintes.add(id);
+      map.ruines.set(id, fumeesRuine(nom));
+    }
     // tour de Malbuisson peinte à sa place (piste C du fil bâtiments, Thomas, 2026-12-18 : « pousse-la dans la campagne »)
     // M4 (Thomas, 2026-12-19 17 h 53 : « on sait pas où elle est ») : une mission qui demande la tour la montre aussi
     // C309 (Thomas, 2026-12-19 19 h 36) : la même tour dans les deux missions, posée à côté du picto de la case, jamais dessus
@@ -2294,7 +2305,8 @@ function draw(): void {
     // corruption en cours : petit cadran violet de 0 à 100 sous la case (jamais sous les nuages)
     for (const [k, v] of Object.entries(jeu.bataille.corruption)) {
       const id = Number(k);
-      if (v <= 0 || v >= 100 || map.hidden.has(id)) continue;
+      // C580 : jamais sans la bande qui annexe
+      if (v <= 0 || v >= 100 || map.hidden.has(id) || !jeu.bataille.enAnnexion(id)) continue;
       const [sx, sy] = map.centreEcran(id, cam);
       if ((jeu.contestees ?? []).includes(id)) continue;
       dessinerJauge(ctx, { type: "ennemi" } as unknown as Chantier, "epees", sx, sy, v / 100, horloge.jour, t, horloge.enPause);
@@ -3279,6 +3291,8 @@ function combats(): void {
         // C475 (Thomas, 2026-12-21 18 h 10) : la case reste en cendres 90 jours, puis repousse ; notification dans la cloche
         // C543 : un lac ne brûle pas ; une pêcherie incendiée est seulement détruite, sans cendres ni repousse
         if (!map.caseDEau(id)) (jeu.cendres ??= {})[id] = horloge.jour;
+        // C571 : la ruine du bâtiment reste dessinée jusqu'au début de la reconstruction
+        if (!map.caseDEau(id) && bt && bt.niveau > 0 && id !== map.citadelle) (jeu.ruines ??= {})[id] = bt.niveau;
         const nomCase = tr(BIOME_NOM[map.fiches[id]?.biome] ?? "Case");
         journal.ajouter("alerte", tr("{case} en cendres").replace("{case}", nomCase),
           (nomBt ? tr("Le feu a détruit : {bat}.").replace("{bat}", tr(nomBt)) + " " : "") + (map.caseDEau(id) ? "" : tr("Elle repousse en 3 mois.")));
@@ -3324,11 +3338,12 @@ function combats(): void {
     map.setStatut(id, "corrompu");
   }
   // case qui se corrompt (pas encore à toi) : liseré violet ; nettoyée : le statut s'efface
-  for (const [id, st] of [...map.statuts]) if (st === "corruption" && !(B.corruption[id] > 0)) map.setStatut(id, null);
+  // C580 : seulement pendant qu'une bande vivante l'annexe ; une annexion interrompue redescend sans liseré
+  for (const [id, st] of [...map.statuts]) if (st === "corruption" && !(B.corruption[id] > 0 && B.enAnnexion(id))) map.setStatut(id, null);
   for (const k of Object.keys(B.corruption)) {
     const id = Number(k);
     const st = map.statuts.get(id);
-    if (B.corruption[id] < 100 && !st) map.setStatut(id, "corruption");
+    if (B.corruption[id] < 100 && !st && B.enAnnexion(id)) map.setStatut(id, "corruption");
   }
   const r = B.ravages(horloge.jour, graphe.possede, map.citadelle);
   const dj = B.pasJours;
@@ -4373,6 +4388,9 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
       ids.push(...map.fiches.filter((f) => !map.hidden.has(f.id) && !map.statuts.get(f.id) && f.biome !== "landes" && map.toucheTerritoire(f.id) && (!res || f.ressource === res)).map((f) => f.id));
     }
     if (n === "c_bat") ids.push(...map.fiches.filter(aBatir).map((f) => f.id));
+    // C572 (Thomas, 2026-12-22 19 h 07, M2 objectif 5 : « la longue-vue a glitché sur la citadelle ») : pendant que
+    // la longue-vue fouille, le halo doré de la citadelle se tait (on le prenait pour une longue-vue restée collée)
+    if ((n === "eclaireur" || n === "citadelle") && carte.includes("eclaireur") && map.longueVueActive()) continue;
     if (n === "defense" || n === "stockage" || n === "citadelle" || n === "eclaireur") ids.push(map.citadelle);
     // s02 rév. 47 : l'argilière montrée par l'éclaireur s'allume jusqu'à la fin de l'objectif
     if (n === "c_argile") ids.push(...map.fiches.filter((f) => f.ressource === "argile" && !map.hidden.has(f.id) && !map.fermees.has(f.id)).map((f) => f.id));

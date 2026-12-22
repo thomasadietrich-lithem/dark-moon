@@ -38,3 +38,4 @@ façon de jouer du robot : objectif rempli d'avance, objectif sans progrès, enn
 durée médiane hors de la cible de `cibles.json` (le passage rapide s'arrête à 450 jours : missions 4 et 5 jugées la nuit).
 
 Une défaite ne prouve pas qu'une mission est impossible. Une victoire prouve qu'elle est gagnable.
+- **Trajets (C576)** : `npm run controle` vérifie aussi, sur les missions 1 à 5 et 6 parties libres, que les trajets d'escouade ne passent ni sur l'eau hors d'un pont, ni en barque sans la recherche, ni sous la brume, et suivent l'axe des ponts (4 px au plus). Un défaut bloque la mise en ligne. Code : scripts/robot/trajets.mjs.
