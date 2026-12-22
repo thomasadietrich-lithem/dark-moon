@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.354 — 2026-12-22
+
+- C546 (planche troupes/lisibilite_purifier_v1, validée par Thomas) : crânes des bandes dans un écusson bordeaux à bord clair, crâne blanc et chiffre (~22 px d'écran à tout zoom) ; contour sombre autour des soldats et étendards (silhouette seulement) ; ombre douce et halo au sol, doré sous nos escouades, rouge sous les bandes. Capture : captures/v0_0_92/c546_lisibilite.png.
+- C548 (robot, M5 graine 15) : une fois tous les objectifs remplis, plus aucune défaite pendant l'attente de la fenêtre de victoire. Vérifié : npm run robot -- 5 --premiere 15 = victoire.
+
 ## 0.0.353 — 2026-12-22
 
 - C543 (Thomas, téléphone, par le fil TROUPES : « des soldats ennemis sont en train de conquérir un lac », « un lac qui se régénère ») : une bande ne corrompt, n'attaque, n'annexe ni n'incendie jamais un lac ; elle ne fait que le traverser (gelé) et ne le prend jamais pour but. La corruption des lacs est remise à 0, et pas de cendres sur un lac (une pêcherie brûlée est seulement détruite). Test unitaire ; essai claude/outils/essai_bandes_passif.cjs sur 600 jours en M5 : corruption des lacs toujours à 0.

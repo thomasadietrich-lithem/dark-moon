@@ -3108,7 +3108,10 @@ function combats(): void {
     if (d >= ech && d < ech + 30) rate = "echeance";
   }
   const cause = rate ?? (cause0 && (!SC.defaites || SC.defaites.includes(DEF[cause0])) ? cause0 : null);
-  if (!finDePartie && cause) {
+  // C548 (robot, M5 graine 15 : 8 objectifs sur 8 puis défaite par la Peur) : tous les objectifs remplis, plus de
+  // défaite pendant l'attente de la fenêtre de victoire
+  const toutRempli = OBJECTIFS.length > 0 && jeu.objectif >= OBJECTIFS.length;
+  if (!finDePartie && cause && !toutRempli) {
     finDePartie = true;
     stats.track("partie_fin", { ...etatStats(), issue: "defaite", cause });
     // C376 (Thomas, 2026-12-20 15 h 53) : un glas, une cloche de beffroi seule et lente, à la défaite
@@ -3706,7 +3709,7 @@ function scenario(): void {
     if (nb >= possedeesAvantLune) jeu.luneSang = 1;
   }
   // fin du temps (proposé) : trois années sans atteindre la tour
-  if (jeu.mode === "libre" && jour >= jeu.debutPartie + 3 * 360 && !jeu.victoire && !finDePartie) {
+  if (jeu.mode === "libre" && jour >= jeu.debutPartie + 3 * 360 && !jeu.victoire && !finDePartie && !(jeu.objectif >= OBJECTIFS.length)) {
     finDePartie = true;
     stats.track("partie_fin", { ...etatStats(), issue: "defaite", cause: "temps" });
     son.muette = true;

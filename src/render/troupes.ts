@@ -47,9 +47,11 @@ export function avecHalo(im: HTMLImageElement): HTMLCanvasElement | HTMLImageEle
   c.width = im.naturalWidth + 2 * HALO_PAD;
   c.height = im.naturalHeight + 2 * HALO_PAD;
   const x = c.getContext("2d")!;
-  x.shadowColor = "rgba(255,246,222,.95)";
-  x.shadowBlur = 4;
-  for (let k = 0; k < 3; k++) x.drawImage(im, HALO_PAD, HALO_PAD);
+  // C546 (Thomas, 2026-12-22, planche lisibilite_purifier_v1 : « les troupes se perdent dans la neige ») : contour
+  // SOMBRE de 1,5 à 2 px qui suit la silhouette (jamais de rectangle), au lieu du liseré clair
+  x.shadowColor = "rgba(14,9,16,.95)";
+  x.shadowBlur = 2.5;
+  for (let k = 0; k < 4; k++) x.drawImage(im, HALO_PAD, HALO_PAD);
   x.shadowColor = "transparent";
   x.globalCompositeOperation = "source-over";
   x.drawImage(im, HALO_PAD, HALO_PAD);
@@ -135,8 +137,32 @@ export function dessinerZzz(g: Ctx, x: number, y: number, t: number, px = 1): vo
   g.restore();
 }
 
+/**
+ * C546 : ombre douce au sol et halo de camp sous une troupe (doré pour nous, rouge pour l'ennemi), en ellipse aplatie,
+ * pour la détacher de la neige et des forêts.
+ */
+export function socleTroupe(g: Ctx, cx: number, cy: number, r: number, allie: boolean, force = 1): void {
+  g.save();
+  g.translate(cx, cy);
+  g.scale(1, 0.42);
+  const o = g.createRadialGradient(0, 0, 0, 0, 0, r * 0.8);
+  o.addColorStop(0, "rgba(10,6,12,0.42)");
+  o.addColorStop(1, "rgba(10,6,12,0)");
+  g.fillStyle = o;
+  g.fillRect(-r, -r, 2 * r, 2 * r);
+  const h = g.createRadialGradient(0, 0, r * 0.25, 0, 0, r);
+  const c = allie ? "242,196,80" : "222,46,34";
+  h.addColorStop(0, `rgba(${c},${(0.38 * force).toFixed(3)})`);
+  h.addColorStop(1, `rgba(${c},0)`);
+  g.fillStyle = h;
+  g.fillRect(-r, -r, 2 * r, 2 * r);
+  g.restore();
+}
+
 export function dessinerBande(g: Ctx, famille: string, cranes: number, x: number, y: number, t: number, graine: number, marche: boolean, dir?: [number, number], etat?: { dort?: boolean; eveil?: number; actif?: boolean; px?: number; sansOeil?: boolean }): void {
   const dort = !!etat?.dort && !marche;
+  // C546 : ombre et halo rouge sous toute bande éveillée (l'endormie garde sa brume bleue)
+  if (!dort) socleTroupe(g, x + 4, y + 11, 34, false, etat?.actif ? 1.15 : 0.8);
   if (dort) {
     // brume bleue au sol
     const r = 34;
@@ -150,8 +176,8 @@ export function dessinerBande(g: Ctx, famille: string, cranes: number, x: number
     g.fillStyle = gr;
     g.fillRect(x + 4 - r, y + 10 - r, 2 * r, 2 * r);
     g.restore();
-  } else if (etat?.actif && !marche) {
-    // halo rouge au sol
+  } else if (false) {
+    // C546 : remplacé par socleTroupe
     const r = 30;
     const gr = g.createRadialGradient(x + 4, y + 10, 0, x + 4, y + 10, r);
     gr.addColorStop(0, "rgba(220,50,36,0.35)");
@@ -287,16 +313,43 @@ export function dessinerColonne(
 
 /** Crânes de force sous la bande. */
 export function cranesSous(g: Ctx, n: number, x: number, y: number, px: number): void {
-  for (let k = 0; k < n; k++) {
-    const cx = x + (k - (n - 1) / 2) * 7 * px;
-    g.beginPath();
-    g.arc(cx, y, 2.8 * px, 0, Math.PI * 2);
-    g.fillStyle = "#e9dcc0";
-    g.fill();
-    g.fillStyle = "#2a1a22";
-    g.fillRect(cx - 1.4 * px, y - 0.6 * px, 1 * px, 1 * px);
-    g.fillRect(cx + 0.4 * px, y - 0.6 * px, 1 * px, 1 * px);
-  }
+  // C546 (Thomas, 2026-12-22 : « 3 petits points, illisibles ») : écusson bordeaux à bord clair, crâne blanc et chiffre,
+  // ~22 px d'écran quel que soit le zoom
+  const h = 22 * px, w = 40 * px, r = h / 2;
+  g.save();
+  g.shadowColor = "rgba(0,0,0,.55)";
+  g.shadowBlur = 4 * px;
+  g.shadowOffsetY = 1.5 * px;
+  g.beginPath();
+  g.roundRect(x - w / 2, y - h / 2, w, h, r);
+  g.fillStyle = "#5c1420";
+  g.fill();
+  g.shadowColor = "transparent";
+  g.lineWidth = 1.8 * px;
+  g.strokeStyle = "#f1dcc4";
+  g.stroke();
+  // crâne
+  const sx = x - w / 2 + 12 * px, sy = y - 0.5 * px;
+  g.fillStyle = "#f6efe4";
+  g.beginPath();
+  g.arc(sx, sy - 1.2 * px, 5.6 * px, Math.PI * 0.85, Math.PI * 2.15);
+  g.lineTo(sx + 3.6 * px, sy + 4.6 * px);
+  g.lineTo(sx - 3.6 * px, sy + 4.6 * px);
+  g.closePath();
+  g.fill();
+  g.fillStyle = "#5c1420";
+  g.beginPath();
+  g.arc(sx - 2.2 * px, sy - 0.6 * px, 1.6 * px, 0, Math.PI * 2);
+  g.arc(sx + 2.2 * px, sy - 0.6 * px, 1.6 * px, 0, Math.PI * 2);
+  g.fill();
+  g.fillRect(sx - 0.5 * px, sy + 1.6 * px, 1 * px, 1.6 * px);
+  // chiffre
+  g.fillStyle = "#fff6ea";
+  g.font = `700 ${(15 * px).toFixed(2)}px Georgia, serif`;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText(String(n), x + 7 * px, y + 1 * px);
+  g.restore();
 }
 
 const COULEUR_GRADE = ["", "#c98a4a", "#d8dde6", "#f2c94c"];

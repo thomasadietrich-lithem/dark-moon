@@ -810,5 +810,6 @@
  "input, textarea, [contenteditable], .code",
  "<div class=\"titrecamp\"><button class=\"dos\" data-a=\"retour\">‹</button><div><div class=\"t1\">{0}</div><div class=\"t2\">{1} · {2}</div></div></div>\n<div class=\"jour\"><img class=\"reg\" src=\"{3}\" alt=\"\">{4}{5}</div>",
  "{0}<div class=\"fiche lj vierge panel\"><div class=\"fc\"><div class=\"desc\">{1}</div></div></div>",
- "{0}\n<div class=\"fiche lj panel\"><div class=\"illu\"><img src=\"{1}\" alt=\"\"></div><div class=\"fc\"><div class=\"kick\">{2} · {3} {4}</div><b>{5}</b>"
+ "{0}\n<div class=\"fiche lj panel\"><div class=\"illu\"><img src=\"{1}\" alt=\"\"></div><div class=\"fc\"><div class=\"kick\">{2} · {3} {4}</div><b>{5}</b>",
+ "700 {0}px Georgia, serif"
 ]
