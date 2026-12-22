@@ -4,7 +4,7 @@
  * fondu). Images : art/escouades/escouades.py (dessin du fil troupes, style « Maquette peinte »).
  */
 import { ajouterPictos, type Ctx } from "./pictos";
-import { avecHalo } from "./troupes";
+import { avecHalo, socleTroupe } from "./troupes";
 
 declare const __ESCOUADES__: { meta: { u: number; phases: number; rangs: Record<string, { w: number; h: number; ax: number; ay: number; hommes: number }> }; images: Record<string, string[]> };
 
@@ -46,6 +46,8 @@ export function dessinerEscouade(g: Ctx, rang: number, x: number, y: number, t: 
   const y0 = y - m.ay * K;
   const w = m.w * K;
   const h = m.h * K;
+  // C546 : ombre douce et halo doré sous nos escouades
+  socleTroupe(g, x0 + w * 0.5, y0 + h * 0.9, Math.max(30, w * 0.62), true, 1.3);
   // les soldats sont identiques d'une image à l'autre : seul le gonfanon change, le fondu ne laisse pas de double
   // liseré clair (contraste sous la météo) : copies avec halo, faites une fois
   const ha = avecHalo(a), hb = avecHalo(b);

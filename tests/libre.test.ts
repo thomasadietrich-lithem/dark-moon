@@ -4,6 +4,13 @@ import assert from "node:assert/strict";
 import { partiesDuJour, resteTexte } from "../src/world/jour";
 import { genererPartie, niveauDe } from "../src/world/generation";
 import { CRENEAUX, DECALAGE_H } from "../src/data/libre";
+import ESSAI from "./trames/essai.json";
+import { genererAvecTrame, problemes } from "../src/world/generation";
+import { TRAMES, textesTrame, type Trame } from "../src/data/trames";
+import { EN } from "../src/i18n/en";
+import { prochaine, batirCalendrier } from "../src/sim/metteur";
+import { EV_INFLUENCE, versionLibre } from "../src/data/scenarios/influence";
+
 
 const H = 3600_000;
 
@@ -90,8 +97,11 @@ test("terrains : src/data/terrains.json a été refait après le dernier changem
 
 test("partie libre : aucune case fermée héritée de la mission 1 (audit du 21 décembre, case 27 du relais)", () => {
   for (let g = 1; g <= 300; g += 7) {
-    const sc = genererPartie(g).scenario as { regions_fermees?: number[]; fermees_jusqu_a?: unknown; objectif_final_action?: string };
-    assert.deepEqual(sc.regions_fermees ?? [], [], `graine ${g}`);
+    const p = genererPartie(g);
+    const sc = p.scenario as { regions_fermees?: number[]; fermees_jusqu_a?: unknown; objectif_final_action?: string };
+    // seule une trame qui le demande (cordeau : « fermer_au_dela ») ferme des cases
+    const tr = TRAMES.find((x) => x.id === p.trame);
+    if (tr?.depart?.fermer_au_dela === undefined) assert.deepEqual(sc.regions_fermees ?? [], [], `graine ${g}`);
     assert.equal(sc.fermees_jusqu_a, undefined, `graine ${g}`);
     assert.notEqual(sc.objectif_final_action, "exploration", `graine ${g}`);
   }
@@ -103,7 +113,8 @@ test("partie libre : chaque objectif tiré demande une action et n'est jamais re
     assert.ok(p.scenario.recit && p.scenario.recit.length > 20, `graine ${g} : micro-synopsis`);
     for (const o of p.scenario.objectifs) {
       const m = o.mesure as { type?: string; but?: number; id?: string } | undefined;
-      assert.ok(["age", "batir", "reg6", "reg8"].includes(o.id), `graine ${g} : objectif ${o.id} (pas de réserves à attendre ni de découverte)`);
+      if (!p.trame) assert.ok(["age", "batir", "reg6", "reg8"].includes(o.id), `graine ${g} : objectif ${o.id} (pas de réserves à attendre ni de découverte)`);
+      assert.ok(!["stock", "decouverte", "explore_ressource"].includes(m?.type ?? ""), `graine ${g} : objectif ${o.id} (pas de réserves à attendre ni de découverte)`);
       if (m?.type === "age") assert.ok((m.but ?? 0) > p.age, `graine ${g} : âge ${m.but} déjà atteint`);
       if (m?.type === "construit") assert.ok(!p.cases.some((c) => c.batiment === m.id), `graine ${g} : ${m.id} déjà bâti`);
       if (o.id === "reg6" || o.id === "reg8") assert.ok(p.cases.length + 1 < Number(o.id.slice(3)), `graine ${g} : ${o.id} déjà rempli`);
@@ -112,11 +123,6 @@ test("partie libre : chaque objectif tiré demande une action et n'est jamais re
 });
 
 // Bibliothèque des trames (fil MODE LIBRE, 2026-12-22) : une trame se pose sur n'importe quelle carte tirée
-import ESSAI from "./trames/essai.json";
-import { genererAvecTrame, problemes } from "../src/world/generation";
-import { TRAMES, textesTrame, type Trame } from "../src/data/trames";
-import { EN } from "../src/i18n/en";
-import { prochaine, batirCalendrier } from "../src/sim/metteur";
 
 test("trames : rôles placés, « @ » remplacés, âge relatif, crânes selon le niveau, rien de la campagne", () => {
   const tr = ESSAI as unknown as Trame;
@@ -131,8 +137,9 @@ test("trames : rôles placés, « @ » remplacés, âge relatif, crânes selon l
     assert.ok(p.age >= 1 && p.age <= 3, "âge de la trame");
     const age = sc.objectifs.find((o) => o.id === "essai_age")!;
     assert.equal(age.mesure!.but, p.age + 1);
-    assert.equal(age.texte, `Passer à l'âge ${["", "I", "II", "III", "IV", "V"][p.age + 1]}`);
-    assert.deepEqual(sc.evenements.map((e) => e.id), ["essai_ouv", "essai_fond"]);
+    assert.equal(age.texte, "Passer à l'âge suivant");
+    assert.deepEqual(sc.evenements.map((e) => e.id).slice(0, 2), ["essai_ouv", "essai_fond"]);
+    assert.ok(sc.evenements.slice(2).every((e) => e.id.startsWith("fd_")), "seulement des événements de fond communs en plus");
     assert.equal(sc.attaques![0].famille, "squelettes");
     assert.equal(sc.attaques![0].cranes, Math.max(1, 2 + p.niveau - 2));
     assert.equal(sc.attaques![0].tuile, p.roles!.repaire);
@@ -162,7 +169,8 @@ test("trames : chaque trame de la bibliothèque se pose, sans « @ » restant ni
     assert.ok(n >= 20, `${tr.id} se pose sur ${n}/40 graines seulement`);
     const manquants = textesTrame(tr).filter((x) => !(tr.en ?? {})[x] && !EN[x]);
     assert.deepEqual(manquants, [], `${tr.id} : textes sans anglais`);
-    for (const e of tr.evenements) assert.ok(e.id.startsWith(`${tr.id}_`), `${tr.id} : l'événement ${e.id} doit commencer par l'id de la trame`);
+    const ids = new Set(tr.evenements.map((e) => e.id));
+    for (const p of tr.metteur.evenements) assert.ok(ids.has(p.id), `${tr.id} : le metteur cite ${p.id}, absent de la trame`);
   }
 });
 
@@ -174,5 +182,17 @@ test("trames : les trois niveaux puisent dans trois groupes de familles différe
     const f = fam.find((t) => t.id === p.trame)!.famille;
     const groupe = ["tenir", "reprendre", "etendre", "survivre", "gouverner", "enqueter", "batir", "courir"].indexOf(f) % 3;
     if (p.trame) assert.equal(groupe, niveauDe(g) - 1, `graine ${g} : ${f}`);
+  }
+});
+
+test("partie libre : aucun personnage de la campagne dans ce que le joueur peut lire (Thomas, fil ÉVÉNEMENTS 2026-12-22)", () => {
+  const noms = /Ysolde|Gautier|Odon|Enguerrand|Aymeric/;
+  const texte = (e: { t: string; tx: string; o?: unknown[] }) => [e.t, e.tx, ...(e.o ?? []).map((o) => (Array.isArray(o) ? o[0] : ""))].join(" | ");
+  for (const e of EV_INFLUENCE) assert.ok(!noms.test(texte(versionLibre(e))), `influence ${e.id} : ${texte(versionLibre(e))}`);
+  for (let g = 1; g <= 120; g++) {
+    const sc = genererPartie(g).scenario;
+    for (const e of [...sc.evenements, ...(sc.lunes_sang ?? [])]) assert.ok(!noms.test(texte(e)), `graine ${g}, ${e.id}`);
+    for (const o of sc.objectifs) assert.ok(!noms.test(o.texte), `graine ${g}, objectif ${o.id}`);
+    assert.ok(!noms.test(`${sc.titre} ${sc.recit} ${sc.objectif_final} ${sc.fin_texte ?? ""}`), `graine ${g}`);
   }
 });

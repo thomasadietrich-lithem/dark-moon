@@ -811,5 +811,8 @@
  "<div class=\"titrecamp\"><button class=\"dos\" data-a=\"retour\">‹</button><div><div class=\"t1\">{0}</div><div class=\"t2\">{1} · {2}</div></div></div>\n<div class=\"jour\"><img class=\"reg\" src=\"{3}\" alt=\"\">{4}{5}</div>",
  "{0}<div class=\"fiche lj vierge panel\"><div class=\"fc\"><div class=\"desc\">{1}</div></div></div>",
  "{0}\n<div class=\"fiche lj panel\"><div class=\"illu\"><img src=\"{1}\" alt=\"\"></div><div class=\"fc\"><div class=\"kick\">{2} · {3} {4}</div><b>{5}</b>",
- "trame : rôle inconnu {0}"
+ "trame : rôle inconnu {0}",
+ "700 {0}px Georgia, serif",
+ "objectif {0} : case {1} hors d'atteinte",
+ "Thomas, 2026-12-21 10 h 39 : « L'événement La question de Gautier ne doit arriver qu'en hiver. » Hors de l'hiver, la fiche n'est pas tirée (elle reste disponible pour l'hiver suivant)."
 ]

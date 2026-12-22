@@ -1,0 +1,785 @@
+{
+ "id": "regence",
+ "revision": 2,
+ "famille": "gouverner",
+ "titre": "La régence",
+ "synopsis": "Le vieux seigneur est mort sans héritier, et trois camps se partagent déjà ses meubles. Vous tenez les clés, pour l'instant.",
+ "regle": "Le danger est dans les murs. Deux factions partent près de la rupture. Des audiences reviennent tous les 20 jours ; presque chaque choix calme un camp et en fâche un autre, et l'or sert à acheter la paix au lieu de bâtir. Peu de combats.",
+ "depart": {
+  "age": [
+   1,
+   3
+  ],
+  "stocks": {
+   "or": 60,
+   "bois": 30,
+   "nourriture": 30
+  },
+  "influence": {
+   "a": 68,
+   "m": 64,
+   "c": 52
+  },
+  "peur": 25,
+  "cases": [
+   {
+    "min": 1,
+    "ressources": [
+     "bois"
+    ]
+   },
+   {
+    "min": 2,
+    "ressources": [
+     "nourriture",
+     "elevage",
+     "peche"
+    ]
+   }
+  ]
+ },
+ "roles": [
+  {
+   "id": "borne",
+   "anneau": [
+    2,
+    4
+   ],
+   "pas_lac": true,
+   "possede": false
+  },
+  {
+   "id": "lisiere",
+   "anneau": [
+    3,
+    6
+   ],
+   "pas_lac": true,
+   "possede": false
+  }
+ ],
+ "objectifs": [
+  {
+   "id": "rg_audiences",
+   "texte": "Ramener les trois camps sous 55 %",
+   "categorie": "soc",
+   "difficulte": 2,
+   "mesure": {
+    "type": "factions_sous",
+    "seuil": 55,
+    "parties": [
+     {
+      "faction": "a",
+      "seuil": 55,
+      "audience": "rg_aud_a",
+      "texte": "Calmer les nobles : Aristocrates sous 55 %"
+     },
+     {
+      "faction": "m",
+      "seuil": 55,
+      "audience": "rg_aud_m",
+      "texte": "Calmer la garnison : Miliciens sous 55 %"
+     },
+     {
+      "faction": "c",
+      "seuil": 55,
+      "audience": "rg_aud_c",
+      "texte": "Calmer le temple : Clergé sous 55 %"
+     }
+    ]
+   },
+   "action_attendue": "choix"
+  },
+  {
+   "id": "rg_impot",
+   "texte": "Lever un impôt exceptionnel pour les dettes du mort",
+   "categorie": "soc",
+   "difficulte": 2,
+   "mesure": {
+    "type": "impots_leves",
+    "but": 1
+   },
+   "action_attendue": "impot"
+  },
+  {
+   "id": "rg_age",
+   "texte": "Faire entrer le pays dans l'âge suivant",
+   "categorie": "sav",
+   "difficulte": 2,
+   "mesure": {
+    "type": "age",
+    "but": "+1"
+   },
+   "action_attendue": "construction"
+  },
+  {
+   "id": "rg_borne",
+   "texte": "Planter votre propre sceau sur une terre nouvelle",
+   "categorie": "ter",
+   "difficulte": 2,
+   "mesure": {
+    "type": "possede",
+    "region": "@borne"
+   },
+   "action_attendue": "revendication"
+  }
+ ],
+ "objectif_final": "Chasser les pillards venus pour l'héritage",
+ "objectif_final_mesure": {
+  "type": "ennemis_elimines",
+  "but": 3,
+  "depuis": "debut_objectif"
+ },
+ "objectif_final_action": "combat",
+ "attaques": [
+  {
+   "id": "rg_pillards1",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 5,
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@lisiere",
+   "but": "citadelle"
+  },
+  {
+   "id": "rg_pillards2",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 30,
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@lisiere",
+   "but": "case_ressource"
+  },
+  {
+   "id": "rg_alerte",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@lisiere",
+   "but": "case_ressource"
+  }
+ ],
+ "evenements": [
+  {
+   "id": "rg_sceau",
+   "t": "Le sceau du mort",
+   "th": "nob",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Le vieux seigneur est enterré avec son sceau. Trois personnes vous ont déjà proposé d'aller le chercher.",
+   "o": [
+    [
+     "En faire graver un nouveau",
+     {
+      "or": 10
+     },
+     {
+      "a": -1
+     }
+    ],
+    [
+     "Confier la pelle aux Miliciens",
+     {},
+     {
+      "m": 2,
+      "c": 1
+     }
+    ],
+    [
+     "Gouverner sans sceau",
+     {},
+     {
+      "a": 2,
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "g_obj_sceau.png"
+  },
+  {
+   "id": "rg_heritier",
+   "t": "L'héritier de neuf ans",
+   "th": "nob",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les nobles ont trouvé un héritier : neuf ans, et déjà quatre tuteurs. L'enfant demande surtout s'il peut garder son chien.",
+   "o": [
+    [
+     "Le prendre sous votre toit",
+     {
+      "nou": 10
+     },
+     {
+      "a": -2
+     }
+    ],
+    [
+     "Le confier au temple",
+     {
+      "or": 5
+     },
+     {
+      "c": 2,
+      "a": -1
+     }
+    ],
+    [
+     "Le laisser à ses tuteurs",
+     {},
+     {
+      "a": 3
+     }
+    ]
+   ],
+   "gravure": "g_ari_carrosse.png"
+  },
+  {
+   "id": "rg_chien",
+   "t": "Le chien de l'héritier",
+   "th": "nob",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Le chien de l'héritier n'a pas survécu au dîner. Il avait goûté l'assiette de l'enfant.",
+   "o": [
+    [
+     "Changer toute la cuisine",
+     {
+      "or": 8
+     },
+     {
+      "p": -1
+     }
+    ],
+    [
+     "Accuser un tuteur devant tous",
+     {},
+     {
+      "a": -2,
+      "p": 1
+     }
+    ],
+    [
+     "Offrir un autre chien",
+     {},
+     {
+      "a": 2,
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "g_ari_banquet.png"
+  },
+  {
+   "id": "rg_solde",
+   "t": "La solde en retard",
+   "th": "mil",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les miliciens n'ont pas touché leur solde depuis l'enterrement. Ils saluent encore, mais de la main gauche.",
+   "o": [
+    [
+     "Payer tout l'arriéré",
+     {
+      "or": 14
+     },
+     {
+      "m": -3
+     }
+    ],
+    [
+     "Payer en grain",
+     {
+      "nou": 12
+     },
+     {
+      "m": -2
+     }
+    ],
+    [
+     "Leur rendre leur salut",
+     {},
+     {
+      "m": 3
+     }
+    ]
+   ],
+   "gravure": "g_mil_greve.png"
+  },
+  {
+   "id": "rg_office",
+   "t": "L'office interminable",
+   "th": "foi",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Le temple prie pour le vieux seigneur depuis quarante jours. Tant que l'office dure, il faut des cierges, et on ne moissonne pas.",
+   "o": [
+    [
+     "Payer le dernier cierge",
+     {
+      "or": 10
+     },
+     {
+      "c": -3
+     }
+    ],
+    [
+     "Faire sonner la fin de l'office",
+     {},
+     {
+      "c": -1,
+      "m": 2
+     }
+    ],
+    [
+     "Laisser prier",
+     {},
+     {
+      "c": 2
+     },
+     {
+      "perte_pct": {
+       "nourriture": 25
+      }
+     }
+    ]
+   ],
+   "gravure": "g_cle_offrande.png"
+  },
+  {
+   "id": "rg_testament",
+   "t": "Le second testament",
+   "th": "nob",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "On a trouvé un second testament sous le lit du mort. Il lègue tout au premier qui paiera ses dettes de jeu.",
+   "o": [
+    [
+     "Payer les dettes",
+     {
+      "or": 18
+     },
+     {
+      "a": -3,
+      "p": -1
+     }
+    ],
+    [
+     "Le lire sur la place",
+     {},
+     {
+      "a": -2,
+      "m": 2
+     }
+    ],
+    [
+     "Le remettre sous le lit",
+     {},
+     {
+      "a": 2,
+      "c": 1
+     }
+    ]
+   ],
+   "gravure": "g_obj_coffre.png"
+  },
+  {
+   "id": "rg_aud_a",
+   "t": "Audience : les nobles",
+   "th": "nob",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les nobles viennent réclamer les meubles du vieux seigneur. Ils ont apporté leurs propres charrettes.",
+   "o": [
+    [
+     "Racheter les meubles",
+     {
+      "or": 10
+     },
+     {
+      "a": -3
+     }
+    ],
+    [
+     "Les faire raccompagner par la milice",
+     {
+      "nou": 6
+     },
+     {
+      "a": -3,
+      "m": 1
+     }
+    ],
+    [
+     "Leur laisser l'armoire",
+     {},
+     {
+      "a": 1
+     }
+    ]
+   ],
+   "gravure": "g_ari_conseil.png",
+   "repetable": {
+    "tant_que_objectif": "rg_audiences",
+    "tous_les_jours": 20,
+    "tour_de_role": [
+     "rg_aud_a",
+     "rg_aud_m",
+     "rg_aud_c"
+    ],
+    "sauter_si_partie_cochee": true
+   }
+  },
+  {
+   "id": "rg_aud_m",
+   "t": "Audience : la garnison",
+   "th": "mil",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les sergents veulent savoir à qui ils obéissent. Ils ont laissé leurs armes à la porte, sauf les grandes.",
+   "o": [
+    [
+     "Payer une prime à chacun",
+     {
+      "or": 10
+     },
+     {
+      "m": -3
+     }
+    ],
+    [
+     "Les loger dans l'aile des nobles",
+     {
+      "bois": 8
+     },
+     {
+      "m": -3,
+      "a": 1
+     }
+    ],
+    [
+     "Répondre que vous réfléchissez",
+     {},
+     {
+      "m": 1
+     }
+    ]
+   ],
+   "gravure": "g_mil_caserne.png",
+   "repetable": {
+    "tant_que_objectif": "rg_audiences",
+    "tous_les_jours": 20,
+    "tour_de_role": [
+     "rg_aud_a",
+     "rg_aud_m",
+     "rg_aud_c"
+    ],
+    "sauter_si_partie_cochee": true
+   }
+  },
+  {
+   "id": "rg_aud_c",
+   "t": "Audience : le temple",
+   "th": "foi",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Le temple demande la chambre du vieux seigneur pour y prier. Elle a la meilleure cheminée du pays.",
+   "o": [
+    [
+     "Offrir plutôt un toit neuf",
+     {
+      "or": 10
+     },
+     {
+      "c": -3
+     }
+    ],
+    [
+     "Céder la chambre et le bois",
+     {
+      "bois": 8
+     },
+     {
+      "c": -3,
+      "m": 1
+     }
+    ],
+    [
+     "Garder la chambre fermée",
+     {},
+     {
+      "c": 1
+     }
+    ]
+   ],
+   "gravure": "g_cle_temple.png",
+   "repetable": {
+    "tant_que_objectif": "rg_audiences",
+    "tous_les_jours": 20,
+    "tour_de_role": [
+     "rg_aud_a",
+     "rg_aud_m",
+     "rg_aud_c"
+    ],
+    "sauter_si_partie_cochee": true
+   }
+  },
+  {
+   "id": "rg_preteuse",
+   "t": "La prêteuse",
+   "th": "eco",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Mahaut prête de l'or aux régents, jamais aux rois. Les rois, dit-elle, n'ont pas peur d'elle.",
+   "o": [
+    [
+     "Emprunter contre du bois",
+     {
+      "bois": 12
+     },
+     {
+      "p": -3
+     },
+     {
+      "gain": {
+       "or": 10
+      }
+     }
+    ],
+    [
+     "Emprunter contre votre parole",
+     {},
+     {
+      "a": 2
+     },
+     {
+      "gain": {
+       "or": 10
+      }
+     }
+    ],
+    [
+     "La raccompagner à la porte",
+     {},
+     {
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "g_obj_bourse.png"
+  },
+  {
+   "id": "rg_portrait",
+   "t": "Le portrait du vieux",
+   "th": "com",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Le portrait du vieux seigneur pend toujours dans la grande salle. Les gens s'inclinent devant lui avant de vous parler.",
+   "o": [
+    [
+     "Le vendre au plus offrant",
+     {},
+     {
+      "a": 2
+     },
+     {
+      "gain": {
+       "or": 8
+      }
+     }
+    ],
+    [
+     "L'offrir au temple",
+     {
+      "bois": 3
+     },
+     {
+      "c": 1,
+      "a": -1
+     }
+    ],
+    [
+     "Le laisser au mur",
+     {},
+     {
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "g_ari_blason.png"
+  }
+ ],
+ "metteur": {
+  "evenements": [
+   {
+    "id": "rg_aud_a",
+    "reserve": "ouverture",
+    "objectif": "rg_audiences"
+   },
+   {
+    "id": "rg_aud_m",
+    "reserve": "ouverture",
+    "objectif": "rg_audiences"
+   },
+   {
+    "id": "rg_aud_c",
+    "reserve": "ouverture",
+    "objectif": "rg_audiences"
+   },
+   {
+    "id": "rg_sceau",
+    "reserve": "histoire"
+   },
+   {
+    "id": "rg_solde",
+    "reserve": "ouverture",
+    "objectif": "rg_impot"
+   },
+   {
+    "id": "rg_testament",
+    "reserve": "ouverture",
+    "objectif": "rg_borne"
+   },
+   {
+    "id": "rg_heritier",
+    "reserve": "histoire"
+   },
+   {
+    "id": "rg_office",
+    "reserve": "histoire"
+   },
+   {
+    "id": "rg_chien",
+    "reserve": "suite",
+    "apres": "rg_heritier",
+    "options": [
+     0,
+     1
+    ]
+   },
+   {
+    "id": "rg_preteuse",
+    "reserve": "aide",
+    "seuil": {
+     "peur_au_dessus": 45,
+     "mois_min": 3
+    }
+   },
+   {
+    "id": "rg_portrait",
+    "reserve": "fond"
+   }
+  ],
+  "attaques": [
+   {
+    "id": "rg_alerte",
+    "entre_jours": [
+     160,
+     210
+    ]
+   }
+  ]
+ },
+ "fin_texte": "Le pays vous a rendu les clés, cette fois en public. Le portrait du vieux seigneur penche un peu, et tout le monde fait semblant de ne pas le voir.",
+ "en": {
+  "En faire graver un nouveau": "Have a new one cut",
+  "Confier la pelle aux Miliciens": "Hand the Militia the shovel",
+  "Gouverner sans sceau": "Rule without a seal",
+  "Le sceau du mort": "The Dead Man's Seal",
+  "Le vieux seigneur est enterré avec son sceau. Trois personnes vous ont déjà proposé d'aller le chercher.": "The old lord was buried with his seal. Three people have already offered to go and fetch it.",
+  "Le prendre sous votre toit": "Take him under your roof",
+  "Le confier au temple": "Entrust him to the temple",
+  "Le laisser à ses tuteurs": "Leave him to his guardians",
+  "L'héritier de neuf ans": "The Nine-Year-Old Heir",
+  "Les nobles ont trouvé un héritier : neuf ans, et déjà quatre tuteurs. L'enfant demande surtout s'il peut garder son chien.": "The nobles have found an heir: nine years old, with four guardians already. Mostly, the child asks if he can keep his dog.",
+  "Changer toute la cuisine": "Replace the whole kitchen",
+  "Accuser un tuteur devant tous": "Accuse a guardian before all",
+  "Offrir un autre chien": "Give him another dog",
+  "Le chien de l'héritier": "The Heir's Dog",
+  "Le chien de l'héritier n'a pas survécu au dîner. Il avait goûté l'assiette de l'enfant.": "The heir's dog did not survive dinner. He had tasted the child's plate.",
+  "Payer tout l'arriéré": "Pay the full arrears",
+  "Payer en grain": "Pay in grain",
+  "Leur rendre leur salut": "Return their salute",
+  "La solde en retard": "The Late Pay",
+  "Les miliciens n'ont pas touché leur solde depuis l'enterrement. Ils saluent encore, mais de la main gauche.": "The militia have not been paid since the funeral. They still salute, but with the left hand.",
+  "Payer le dernier cierge": "Pay for the last candle",
+  "Faire sonner la fin de l'office": "Ring the end of the service",
+  "Laisser prier": "Let them pray",
+  "L'office interminable": "The Endless Service",
+  "Le temple prie pour le vieux seigneur depuis quarante jours. Tant que l'office dure, il faut des cierges, et on ne moissonne pas.": "The temple has prayed for the old lord for forty days. While the service lasts, it needs candles, and nobody harvests.",
+  "Payer les dettes": "Pay the debts",
+  "Le lire sur la place": "Read it in the square",
+  "Le remettre sous le lit": "Put it back under the bed",
+  "Le second testament": "The Second Will",
+  "On a trouvé un second testament sous le lit du mort. Il lègue tout au premier qui paiera ses dettes de jeu.": "A second will has turned up under the dead man's bed. It leaves everything to whoever pays his gambling debts.",
+  "Racheter les meubles": "Buy the furniture back",
+  "Les faire raccompagner par la milice": "Have the militia see them out",
+  "Leur laisser l'armoire": "Let them have the wardrobe",
+  "Audience : les nobles": "Audience: The Nobles",
+  "Les nobles viennent réclamer les meubles du vieux seigneur. Ils ont apporté leurs propres charrettes.": "The nobles have come to claim the old lord's furniture. They brought their own carts.",
+  "Payer une prime à chacun": "Pay each of them a bonus",
+  "Les loger dans l'aile des nobles": "Lodge them in the nobles' wing",
+  "Répondre que vous réfléchissez": "Say you are thinking about it",
+  "Audience : la garnison": "Audience: The Garrison",
+  "Les sergents veulent savoir à qui ils obéissent. Ils ont laissé leurs armes à la porte, sauf les grandes.": "The sergeants want to know whom they obey. They left their weapons at the door, except the big ones.",
+  "Offrir plutôt un toit neuf": "Offer a new roof instead",
+  "Céder la chambre et le bois": "Give up the chamber and the firewood",
+  "Garder la chambre fermée": "Keep the chamber locked",
+  "Audience : le temple": "Audience: The Temple",
+  "Le temple demande la chambre du vieux seigneur pour y prier. Elle a la meilleure cheminée du pays.": "The temple asks for the old lord's bedchamber to pray in. It has the best fireplace in the land.",
+  "Emprunter contre du bois": "Borrow against timber",
+  "Emprunter contre votre parole": "Borrow against your word",
+  "La raccompagner à la porte": "Show her the door",
+  "La prêteuse": "The Moneylender",
+  "Mahaut prête de l'or aux régents, jamais aux rois. Les rois, dit-elle, n'ont pas peur d'elle.": "Mahaut lends gold to regents, never to kings. Kings, she says, are not afraid of her.",
+  "Le vendre au plus offrant": "Sell it to the highest bidder",
+  "L'offrir au temple": "Give it to the temple",
+  "Le laisser au mur": "Leave it on the wall",
+  "Le portrait du vieux": "The Old Man's Portrait",
+  "Le portrait du vieux seigneur pend toujours dans la grande salle. Les gens s'inclinent devant lui avant de vous parler.": "The old lord's portrait still hangs in the great hall. People bow to it before they speak to you.",
+  "La régence": "The Regency",
+  "Le vieux seigneur est mort sans héritier, et trois camps se partagent déjà ses meubles. Vous tenez les clés, pour l'instant.": "The old lord died without an heir, and three camps are already dividing his furniture. You hold the keys, for now.",
+  "Ramener les trois camps sous 55 %": "Bring all three camps below 55%",
+  "Calmer les nobles : Aristocrates sous 55 %": "Calm the nobles: Aristocrats below 55%",
+  "Calmer la garnison : Miliciens sous 55 %": "Calm the garrison: Militia below 55%",
+  "Calmer le temple : Clergé sous 55 %": "Calm the temple: Clergy below 55%",
+  "Lever un impôt exceptionnel pour les dettes du mort": "Levy a special tax for the dead man's debts",
+  "Faire entrer le pays dans l'âge suivant": "Lead the land into the next age",
+  "Planter votre propre sceau sur une terre nouvelle": "Set your own seal on a new land",
+  "Chasser les pillards venus pour l'héritage": "Drive off the looters come for the inheritance",
+  "Le pays vous a rendu les clés, cette fois en public. Le portrait du vieux seigneur penche un peu, et tout le monde fait semblant de ne pas le voir.": "The land has handed you the keys, in public this time. The old lord's portrait hangs a little crooked, and everyone pretends not to notice."
+ }
+}

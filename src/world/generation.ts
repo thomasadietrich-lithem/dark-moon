@@ -12,7 +12,7 @@ import {
 } from "../data/generation";
 import { RESERVE } from "../data/scenarios/reserve";
 import { S01, type Scenario } from "../data/scenarios/s01";
-import { FAMILLES, TRAMES, type Trame } from "../data/trames";
+import { COMMUNS, FAMILLES, TRAMES, type Trame } from "../data/trames";
 import { agesTrame, objectifsTrame, placerRoles, remplacer } from "./trames";
 
 /** Résultat d'un point de la règle, pour l'atelier et les tests. */
@@ -161,7 +161,7 @@ function genererBase(graine: number, terrains: Terrain[], trame?: Trame): Partie
   for (const idx of trame ? ordre.slice(0, 40) : [ordre[0]]) {
     ({ t, d: citadelle } = lieux[idx]);
     an = anneauxDepuis(t, citadelle);
-    ({ cases, prises } = casesDepart(rng, t, an, citadelle, dep.cases));
+    ({ cases, prises } = casesDepart(rng, t, an, citadelle, trame?.depart?.cases ? trame.depart.cases.flatMap((c) => Array.from({ length: c.min ?? 1 }, () => ({ ressources: c.ressources ?? [] }))) : dep.cases));
     if (!trame) break;
     const r = placerRoles(rng, t, an, citadelle, prises, trame.roles);
     if (r) { roles = r; trouve = true; break; }
@@ -243,7 +243,7 @@ function genererBase(graine: number, terrains: Terrain[], trame?: Trame): Partie
     revision: undefined,
     objectif_final_mesure: loin ? ({ type: "possede", region: loin.i } as Scenario["objectif_final_mesure"]) : ({ type: "lune", rang: 1 } as Scenario["objectif_final_mesure"]),
   };
-  if (trame) poserTrame(scenario, trame, rng, roles, age, niveauDe(graine), visibles);
+  if (trame) poserTrame(scenario, trame, rng, roles, age, niveauDe(graine), visibles, an);
   return { graine, terrain: t.cle, citadelle, age, niveau: niveauDe(graine), anneaux: an, cases, recherches, controle: controler(t, citadelle, age), scenario, trame: trame?.id, roles };
 }
 
@@ -252,7 +252,7 @@ function genererBase(graine: number, terrains: Terrain[], trame?: Trame): Partie
  * campagne), metteur en scène et attaques. Les crânes suivent le niveau (douce −1, rude +1, au moins 1). Les stocks,
  * l'influence et la Peur de la trame sont ceux du niveau normal ; le niveau les règle comme le départ tiré.
  */
-function poserTrame(sc: Scenario, tr: Trame, rng: Rng, roles: Record<string, number>, age: number, niveau: number, visibles: Set<number>): void {
+function poserTrame(sc: Scenario, tr: Trame, rng: Rng, roles: Record<string, number>, age: number, niveau: number, visibles: Set<number>, an: number[]): void {
   const menace = tr.menaces?.length ? choisir(rng, tr.menaces) : undefined;
   const niv = NIVEAUX[niveau];
   const x = sc as Scenario & Record<string, unknown>;
@@ -263,11 +263,18 @@ function poserTrame(sc: Scenario, tr: Trame, rng: Rng, roles: Record<string, num
   x.objectif_final = tr.objectif_final;
   if (tr.objectif_final_action) x.objectif_final_action = tr.objectif_final_action;
   if (tr.objectif_final_mesure) x.objectif_final_mesure = remplacer(tr.objectif_final_mesure, roles, menace);
-  x.evenements = remplacer(tr.evenements, roles, menace);
-  if (tr.lunes_sang) x.lunes_sang = remplacer(tr.lunes_sang, roles, menace);
-  x.metteur = remplacer(tr.metteur, roles, menace);
+  // événements communs à toutes les parties libres : leurs lunes de sang, et N événements de fond tirés par la graine
+  const fond = [...COMMUNS.fond];
+  for (let i = fond.length - 1; i > 0; i--) { const k = rng.int(0, i); [fond[i], fond[k]] = [fond[k], fond[i]]; }
+  const tires = new Set(fond.slice(0, COMMUNS.fond_par_partie));
+  const parId = new Map(COMMUNS.evenements.map((e) => [e.id, e]));
+  x.evenements = [...remplacer(tr.evenements, roles, menace), ...COMMUNS.evenements.filter((e) => tires.has(e.id))];
+  x.lunes_sang = tr.lunes_sang ? remplacer(tr.lunes_sang, roles, menace) : COMMUNS.lunes_sang.map((id) => parId.get(id)!).filter(Boolean);
+  const met = remplacer(tr.metteur, roles, menace);
+  x.metteur = { ...met, evenements: [...met.evenements, ...[...tires].map((id) => ({ id, reserve: "fond" as const }))] };
   x.attaques = remplacer(tr.attaques ?? [], roles, menace).map((a) => ({ ...a, cranes: Math.max(1, a.cranes + niveau - 2) }));
   x.fin_texte = tr.fin_texte;
+  if (tr.lunes_calendrier) x.lunes_calendrier = tr.lunes_calendrier;
   x.fin_gravure = tr.fin_gravure;
   const d = tr.depart;
   if (d?.stocks) x.depart = Object.fromEntries(Object.entries(d.stocks).map(([k, v]) => [k, Math.round(v * niv.stocks)]));
@@ -276,6 +283,12 @@ function poserTrame(sc: Scenario, tr: Trame, rng: Rng, roles: Record<string, num
     for (const k of ["a", "m", "c"] as const) if (d.influence[k] !== undefined) inf[k] = Math.max(0, d.influence[k]! + niv.influence);
   }
   if (d?.peur !== undefined) x.peur_depart = d.peur;
+  // cordeau : tout ce qui est à plus de N pas de la citadelle reste fermé (sauf les cases des rôles)
+  const fermer = d?.fermer_au_dela;
+  if (fermer !== undefined) {
+    const garde = new Set(Object.values(roles));
+    x.regions_fermees = an.map((v, i) => ({ v, i })).filter(({ v, i }) => v > fermer && !garde.has(i)).map(({ i }) => i);
+  }
   // les cases des rôles se voient dès le départ (le joueur sait où aller)
   for (const r of tr.roles ?? []) if (r.visible !== false) visibles.add(roles[r.id]);
   x.regions_visibles = [...visibles].sort((a, b) => a - b);
@@ -303,13 +316,20 @@ function casesDepart(rng: Rng, t: Terrain, an: number[], citadelle: number, dema
 export function problemes(p: PartieGeneree, terrains: Terrain[] = TERRAINS): string[] {
   const t = terrains.find((x) => x.cle === p.terrain);
   if (!t) return [`carte ${p.terrain} absente`];
-  const an = anneauxDepuis(t, p.citadelle);
+  const sc = p.scenario as { regions_fermees?: number[]; fermees_jusqu_a?: { regions: number[]; objectif: string }[] };
+  // une trame peut fermer des cases (cordeau) : on ne compte alors que ce qui s'atteint par les cases ouvertes
+  const fermees = new Set(sc.regions_fermees ?? []);
+  const an = fermees.size ? anneauxDepuis({ ...t, voisins: t.voisins.map((v, i) => (fermees.has(i) ? [] : v.filter((j) => !fermees.has(j)))) }, p.citadelle) : anneauxDepuis(t, p.citadelle);
   const ok = (i: number) => an[i] >= 0;
   const out: string[] = controler(t, p.citadelle, p.age).filter((c) => !c.ok).map((c) => `règle ${c.regle} ${c.ressources.join("/")}`);
-  const sc = p.scenario as { regions_fermees?: number[]; fermees_jusqu_a?: { regions: number[]; objectif: string }[] };
-  if (sc.regions_fermees?.length) out.push(`cases fermées : ${sc.regions_fermees.join(", ")}`);
+  if (fermees.size && !p.trame) out.push(`cases fermées : ${[...fermees].join(", ")}`);
   for (const f of sc.fermees_jusqu_a ?? []) if (!p.scenario.objectifs.some((o) => o.id === f.objectif)) out.push(`cases ${f.regions.join(", ")} fermées jusqu'à un objectif absent (${f.objectif})`);
-  for (const c of p.cases) if (!ok(c.region)) out.push(`case de départ ${c.region} hors d'atteinte`);
+  // une case de départ peut être isolée exprès (deux_moities : Hautecombe coupée de la citadelle) : seulement sans trame
+  if (!p.trame) for (const c of p.cases) if (!ok(c.region)) out.push(`case de départ ${c.region} hors d'atteinte`);
+  for (const o of p.scenario.objectifs) {
+    const r = (o.mesure as { region?: number } | undefined)?.region;
+    if (typeof r === "number" && !ok(r)) out.push(`objectif ${o.id} : case ${r} hors d'atteinte`);
+  }
   const m = p.scenario.objectif_final_mesure as { type?: string; region?: number } | undefined;
   if (m?.type === "possede" && m.region !== undefined && !ok(m.region)) out.push(`terre lointaine ${m.region} hors d'atteinte`);
   const terres = t.cases.filter((c, i) => ok(i) && c.b !== "lac").length;

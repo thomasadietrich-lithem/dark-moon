@@ -8,7 +8,7 @@
  */
 import type { Evenement } from "./s01";
 
-export interface EvenementInfluence extends Evenement { fac: "a" | "m" | "c"; niv: number; /** C448 : tirée seulement pendant ces saisons (sinon gardée pour plus tard). */ saisons?: string[] }
+export interface EvenementInfluence extends Evenement { fac: "a" | "m" | "c"; niv: number; /** C448 : tirée seulement pendant ces saisons (sinon gardée pour plus tard). */ saisons?: string[]; /** Partie libre (fil ÉVÉNEMENTS, rév. 1) : titre, texte ou libellés sans personnage de la campagne. */ libre?: { t?: string; tx?: string; o?: string[] } }
 
 export const CHANCE_NIVEAU = [0.25, 0.15, 0.3, 0.6];
 
@@ -18,6 +18,16 @@ export function niveauInfluence(v: number): number | null {
   if (v >= 50) return 1;
   if (v <= 15) return 0;
   return null;
+}
+
+/**
+ * La fiche telle qu'elle s'affiche : en partie libre, le champ « libre » remplace le titre, le texte et les libellés
+ * d'options qui nomment un personnage de la campagne (Thomas : personnages génériques en partie libre). Effets inchangés.
+ */
+export function versionLibre<T extends EvenementInfluence>(e: T): T {
+  const l = e.libre;
+  if (!l) return e;
+  return { ...e, t: l.t ?? e.t, tx: l.tx ?? e.tx, o: l.o ? e.o.map((o, i) => [l.o![i] ?? o[0], ...o.slice(1)] as typeof o) : e.o };
 }
 
 export const EV_INFLUENCE: EvenementInfluence[] = [
@@ -61,7 +71,11 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
    ]
   ],
   "gravure": "claude/maquettes_menus/parchemins_s01/g_fa50.png",
-  "usure": 1
+  "usure": 1,
+  "libre": {
+   "t": "Les doléances de la dame du manoir",
+   "tx": "La dame du manoir dépose ses doléances. Elle a pris soin de les faire recopier en trois exemplaires."
+  }
  },
  {
   "id": "fa70",
@@ -149,7 +163,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
    ]
   ],
   "gravure": "claude/maquettes_menus/parchemins_s01/g_fa90.png",
-  "usure": 3
+  "usure": 3,
+  "libre": {
+   "tx": "Dans la cour, on a couronné un épouvantail à votre effigie. La dame du manoir a applaudi la première.",
+   "o": [
+    "Faire arrêter la dame du manoir",
+    "Céder la moitié du trésor",
+    "Rire avec eux"
+   ]
+  }
  },
  {
   "id": "fa15",
@@ -194,7 +216,14 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
    ]
   ],
   "gravure": "claude/maquettes_menus/parchemins_s01/g_fa15.png",
-  "usure": 0
+  "usure": 0,
+  "libre": {
+   "o": [
+    "Leur promettre une rente pour les faire revenir",
+    "Envoyer le capitaine les ramener",
+    "Les laisser partir, bon débarras"
+   ]
+  }
  },
  {
   "id": "fm50",
@@ -238,7 +267,14 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
   ],
   "gravure": "claude/maquettes_menus/parchemins_s01/g_fm50.png",
   "usure": 1,
-  "saisons": ["hiver"]
+  "saisons": [
+   "hiver"
+  ],
+  "note_saison": "Thomas, 2026-12-21 10 h 39 : « L'événement La question de Gautier ne doit arriver qu'en hiver. » Hors de l'hiver, la fiche n'est pas tirée (elle reste disponible pour l'hiver suivant).",
+  "libre": {
+   "t": "La question du capitaine",
+   "tx": "Le capitaine de la garde pose une question simple : qui paie la garde quand il neige ? Il attend la réponse avant la relève."
+  }
  },
  {
   "id": "fm70",
@@ -283,7 +319,10 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
    ]
   ],
   "gravure": "claude/maquettes_menus/parchemins_s01/g_fm70.png",
-  "usure": 2
+  "usure": 2,
+  "libre": {
+   "tx": "Le capitaine a décrété le couvre-feu sans vous consulter. Les patrouilles fouillent les maisons, la vôtre comprise."
+  }
  },
  {
   "id": "fm90",
@@ -328,7 +367,10 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
    ]
   ],
   "gravure": "claude/maquettes_menus/parchemins_s01/g_fm90.png",
-  "usure": 3
+  "usure": 3,
+  "libre": {
+   "tx": "Le capitaine se présente avec les clés de la ville. Il ne vient pas vous les rendre."
+  }
  },
  {
   "id": "fm15",
@@ -415,7 +457,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
    ]
   ],
   "gravure": "claude/maquettes_menus/parchemins_s01/g_fc50.png",
-  "usure": 1
+  "usure": 1,
+  "libre": {
+   "tx": "Le prêtre prêche contre l'impôt. Il cite votre nom deux fois, celui du duc une seule.",
+   "o": [
+    "Payer la nouvelle cloche",
+    "Inviter le prêtre à votre table",
+    "Le laisser prêcher"
+   ]
+  }
  },
  {
   "id": "fc70",
@@ -459,7 +509,10 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
    ]
   ],
   "gravure": "claude/maquettes_menus/parchemins_s01/g_fc70.png",
-  "usure": 2
+  "usure": 2,
+  "libre": {
+   "tx": "Le prêtre promène les ossements sacrés autour des remparts, de nuit, sans votre accord. La foule le suit jusqu'à votre porte."
+  }
  },
  {
   "id": "fc90",
@@ -504,7 +557,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
    ]
   ],
   "gravure": "claude/maquettes_menus/parchemins_s01/g_fc90.png",
-  "usure": 3
+  "usure": 3,
+  "libre": {
+   "tx": "Le prêtre a convoqué un tribunal du temple. La plaque du banc des accusés est déjà gravée à votre nom.",
+   "o": [
+    "Payer le grand prêtre pour le rappeler",
+    "Faire enfermer le prêtre",
+    "Se présenter au tribunal"
+   ]
+  }
  },
  {
   "id": "fc15",
@@ -548,6 +609,9 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
    ]
   ],
   "gravure": "claude/maquettes_menus/parchemins_s01/g_fc15.png",
-  "usure": 0
+  "usure": 0,
+  "libre": {
+   "tx": "Plus personne au temple depuis la fête des moissons. Le prêtre prêche pour les bancs ; il trouve qu'ils écoutent mieux."
+  }
  }
 ];

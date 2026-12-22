@@ -18,7 +18,12 @@ import { Cibles, PERIODE } from "./ui/cibles";
 import { fixerAgeCitadelle, picto, pictoSrc } from "./render/pictos";
 import { rafraichirPrix } from "./ui/prixvivants";
 import { BIOME_NOM, type Statut } from "./data/carte";
-import { CHANCE_NIVEAU, EV_INFLUENCE, niveauInfluence } from "./data/scenarios/influence";
+import { CHANCE_NIVEAU, EV_INFLUENCE, niveauInfluence, versionLibre } from "./data/scenarios/influence";
+/** Fiche d'influence à afficher : sans personnage de la campagne en partie libre (fil ÉVÉNEMENTS, 2026-12-22). */
+function evInfluence(id: string) {
+  const e = EV_INFLUENCE.find((x) => x.id === id);
+  return e && jeu?.mode === "libre" ? versionLibre(e) : e;
+}
 import { EV_GATEE, GATEE_DES_MISSION, GATEE_EVENEMENT } from "./data/nourriture_gatee";
 import { EV_GENERIQUES } from "./data/scenarios/generiques";
 import { newGame, type Game } from "./core/game";
@@ -3108,7 +3113,10 @@ function combats(): void {
     if (d >= ech && d < ech + 30) rate = "echeance";
   }
   const cause = rate ?? (cause0 && (!SC.defaites || SC.defaites.includes(DEF[cause0])) ? cause0 : null);
-  if (!finDePartie && cause) {
+  // C548 (robot, M5 graine 15 : 8 objectifs sur 8 puis défaite par la Peur) : tous les objectifs remplis, plus de
+  // défaite pendant l'attente de la fenêtre de victoire
+  const toutRempli = OBJECTIFS.length > 0 && jeu.objectif >= OBJECTIFS.length;
+  if (!finDePartie && cause && !toutRempli) {
     finDePartie = true;
     stats.track("partie_fin", { ...etatStats(), issue: "defaite", cause });
     // C376 (Thomas, 2026-12-20 15 h 53) : un glas, une cloche de beffroi seule et lente, à la défaite
@@ -3157,7 +3165,7 @@ const evtOuverts = new Set<string>();
 const fenetresOuvertes: { jour: number; id: string; lune: boolean }[] = [];
 /** Lance un événement du scénario : pause, fenêtre, puis coûts, effets et suite de l'option choisie. */
 function lancerEvenement(id: string, sur: string, alerte?: { debut: number; duree: number }, force = false): void {
-  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? EV_GENERIQUES.find((x) => x.id === id);
+  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? EV_GENERIQUES.find((x) => x.id === id);
   if (!e || jeu.evenementsFaits.includes(id) || !evenement) return;
   if (e.ty !== "L") jeu.derniereFenetre = horloge.jour;
   // C507 : journal des fenêtres ouvertes (essais du robot : jour depuis le début de la partie, id)
@@ -3381,12 +3389,12 @@ function alerterEvenement(id: string, sur: string): void {
   if (jeu.evenementsFaits.includes(id) || jeu.alerteEvt || fenetreAttend() || agitation()) return;
   jeu.alerteEvt = { id, sur, debut: horloge.jour, duree: ALERTE_DUREE };
   son.jouer("alerte");
-  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? EV_GENERIQUES.find((x) => x.id === id);
+  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? EV_GENERIQUES.find((x) => x.id === id);
   journal.ajouter("alerte", e ? tr(e.t) : tr("Événement"), tr("Touchez le losange rouge."));
 }
 /** C222 (Thomas, 2026-12-19 11 h 23) : l'événement est touché, la notification qui disait de le toucher s'en va. */
 function retirerNotifAlerte(id: string): void {
-  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? EV_INFLUENCE.find((x) => x.id === id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? EV_GENERIQUES.find((x) => x.id === id);
+  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? EV_GENERIQUES.find((x) => x.id === id);
   journal.retirer(e ? tr(e.t) : tr("Événement"), tr("Touchez le losange rouge."));
 }
 function ouvrirAlerte(): void {
@@ -3706,7 +3714,7 @@ function scenario(): void {
     if (nb >= possedeesAvantLune) jeu.luneSang = 1;
   }
   // fin du temps (proposé) : trois années sans atteindre la tour
-  if (jeu.mode === "libre" && jour >= jeu.debutPartie + 3 * 360 && !jeu.victoire && !finDePartie) {
+  if (jeu.mode === "libre" && jour >= jeu.debutPartie + 3 * 360 && !jeu.victoire && !finDePartie && !(jeu.objectif >= OBJECTIFS.length)) {
     finDePartie = true;
     stats.track("partie_fin", { ...etatStats(), issue: "defaite", cause: "temps" });
     son.muette = true;
@@ -5135,7 +5143,7 @@ requestAnimationFrame(draw);
   escouadeChoisie: () => escouadeChoisie,
   /** Ouvre une fiche pour vérifier sa mise en page (tests). */
   fiche: (id: string) => {
-    const e = [...SC.evenements, ...(SC.lunes_sang ?? []), ...EV_INFLUENCE, EV_GATEE].find((x) => x.id === id);
+    const e = [...SC.evenements, ...(SC.lunes_sang ?? []), ...EV_INFLUENCE.map((x) => evInfluence(x.id)!), EV_GATEE].find((x) => x.id === id);
     if (e) evenement?.ouvrir(e, e.ty === "L" ? `${tr("Lune de sang")}` : "", () => undefined);
   },
   astuces: () => astuces,

@@ -3,10 +3,10 @@
  * `tr()` donne leur version anglaise depuis `en.ts`. Le test « i18n » échoue si un texte n'a pas son anglais.
  */
 import { EN } from "./en";
-import { TRAMES } from "../data/trames";
+import { COMMUNS, TRAMES } from "../data/trames";
 
 /** Anglais des trames des parties libres : chaque fichier de trame porte le sien (champ « en »). */
-const EN_TRAMES: Record<string, string> = Object.assign({}, ...TRAMES.map((t) => t.en ?? {}));
+const EN_TRAMES: Record<string, string> = Object.assign({}, ...TRAMES.map((t) => t.en ?? {}), COMMUNS.en ?? {});
 
 export type Lang = "fr" | "en";
 let lang: Lang = "fr";

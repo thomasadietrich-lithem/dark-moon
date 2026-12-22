@@ -18,8 +18,12 @@ export interface RoleTrame {
   /** Case déjà à vous au départ. */
   possede?: boolean;
   pas_lac?: boolean;
-  /** Au moins 2 pas de ce rôle. */
-  loin_de?: string;
+  /** Au moins 2 pas de ce ou ces rôles. */
+  loin_de?: string | string[];
+  /** Sur un plus court chemin à pied entre deux cases (« citadelle » ou « @role »). */
+  entre?: [string, string];
+  /** Voisine de cette case (« citadelle » ou « @role »). */
+  voisine_de?: string;
   /** Visible dès le départ (oui par défaut) ; non pour un lieu à chercher. */
   visible?: boolean;
 }
@@ -35,7 +39,9 @@ export interface Trame {
     stocks?: Record<string, number>;
     influence?: { a?: number; m?: number; c?: number };
     peur?: number;
-    cases?: { min?: number; ressources?: string[] };
+    cases?: { min?: number; ressources?: string[] }[];
+    /** Cases fermées au-delà de N pas de la citadelle (sauf celles des rôles). */
+    fermer_au_dela?: number;
     escouades?: number;
   };
   roles?: RoleTrame[];
@@ -53,7 +59,20 @@ export interface Trame {
   fin_gravure?: string;
   /** Traduction anglaise de chaque texte (français → anglais), reprise dans src/i18n/en.ts. */
   en?: Record<string, string>;
+  revision?: number;
+  /** Lunes de sang du calendrier (comme dans les scénarios). */
+  lunes_calendrier?: Record<string, unknown>;
   [note: `note${string}`]: unknown;
+}
+
+/** Événements partagés par toutes les trames : lunes de sang des parties libres et réserve de fond (communs.json). */
+export interface Communs {
+  lunes_sang: string[];
+  evenements: Evenement[];
+  fond: string[];
+  /** Nombre d'événements de fond tirés par partie. */
+  fond_par_partie: number;
+  en?: Record<string, string>;
 }
 
 /**
@@ -62,12 +81,21 @@ export interface Trame {
  */
 export const FAMILLES = ["tenir", "reprendre", "etendre", "survivre", "gouverner", "enqueter", "batir", "courir"];
 
+import DEUX_MOITIES from "./deux_moities.json";
+import REGENCE from "./regence.json";
+import PAYS_PERDU from "./pays_perdu.json";
+import CORDEAU from "./cordeau.json";
+import COMMUNS_JSON from "./communs.json";
+
 /** Trames jouables, dans l'ordre d'ajout. */
-export const TRAMES: Trame[] = [];
+export const TRAMES: Trame[] = [DEUX_MOITIES, REGENCE, PAYS_PERDU, CORDEAU] as unknown as Trame[];
+
+export const COMMUNS = COMMUNS_JSON as unknown as Communs;
 
 /** Tous les textes visibles d'une trame (titre, récit, objectifs, fin, événements et leurs options) : le test i18n les veut en anglais. */
 export function textesTrame(t: Trame): string[] {
   const out = [t.titre, t.synopsis, t.objectif_final, ...t.objectifs.map((o) => o.texte)];
+  for (const o of t.objectifs) for (const pa of (o.mesure as { parties?: { texte?: string }[] } | undefined)?.parties ?? []) if (pa.texte) out.push(pa.texte);
   if (t.fin_texte) out.push(t.fin_texte);
   for (const e of [...t.evenements, ...(t.lunes_sang ?? [])]) {
     out.push(e.t, e.tx);

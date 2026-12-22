@@ -490,7 +490,10 @@ test("mode libre : 300 graines respectent la règle des anneaux", () => {
     const t = TERRAINS.find((x) => x.cle === p.terrain)!;
     assert.ok(controler(t, p.citadelle, p.age).every((c) => c.ok), `graine ${p.graine} : règle non tenue`);
     const an = anneauxDepuis(t, p.citadelle);
+    // une case de rôle d'une trame peut être plus loin (deux_moities : Hautecombe à 3 ou 4 pas)
+    const roles = new Set(Object.values(p.roles ?? {}));
     for (const c of p.cases) {
+      if (roles.has(c.region)) continue;
       assert.ok(an[c.region] >= 1 && an[c.region] <= 2, `graine ${p.graine} : case de départ ${c.region} trop loin`);
       assert.equal(t.cases[c.region].r, c.ressource);
       assert.equal(BAT_GEN[c.ressource].id, c.batiment);

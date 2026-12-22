@@ -1,0 +1,592 @@
+{
+ "id": "cordeau",
+ "revision": 2,
+ "famille": "tenir",
+ "titre": "Pas une terre de plus",
+ "synopsis": "Au-delà du cordeau, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.",
+ "regle": "On ne peut pas s'étendre au-delà de deux pas de la citadelle. Tout se joue sur la place des escouades, l'emplacement des braseros et les feux à éteindre. Les attaques viennent de trois côtés, de plus en plus fortes.",
+ "depart": {
+  "age": [
+   2,
+   3
+  ],
+  "stocks": {
+   "or": 70,
+   "bois": 35,
+   "nourriture": 35,
+   "argile": 6
+  },
+  "influence": {
+   "a": 30,
+   "m": 25,
+   "c": 25
+  },
+  "peur": 30,
+  "cases": [
+   {
+    "min": 1,
+    "ressources": [
+     "bois"
+    ]
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "nourriture",
+     "elevage"
+    ]
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "argile"
+    ]
+   }
+  ],
+  "fermer_au_dela": 2
+ },
+ "roles": [
+  {
+   "id": "cote1",
+   "anneau": [
+    3,
+    4
+   ],
+   "pas_lac": true,
+   "possede": false
+  },
+  {
+   "id": "cote2",
+   "anneau": [
+    3,
+    4
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "loin_de": "@cote1"
+  },
+  {
+   "id": "cote3",
+   "anneau": [
+    3,
+    5
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "loin_de": [
+    "@cote1",
+    "@cote2"
+   ]
+  }
+ ],
+ "objectifs": [
+  {
+   "id": "ct_feux",
+   "texte": "Allumer trois braseros sur vos terres",
+   "categorie": "def",
+   "difficulte": 1,
+   "mesure": {
+    "type": "construit",
+    "id": "brasero",
+    "but": 3
+   },
+   "action_attendue": "construction"
+  },
+  {
+   "id": "ct_poste",
+   "texte": "Poster une escouade sur une terre qui produit",
+   "categorie": "def",
+   "difficulte": 1,
+   "mesure": {
+    "type": "escouade_postee"
+   },
+   "action_attendue": "deplacement"
+  },
+  {
+   "id": "ct_reprendre",
+   "texte": "Reprendre la terre que l'ennemi vous prendra",
+   "categorie": "mil",
+   "difficulte": 3,
+   "mesure": {
+    "type": "reprendre"
+   },
+   "action_attendue": "combat"
+  }
+ ],
+ "objectif_final": "Abattre 8 crânes devant le cordeau",
+ "objectif_final_mesure": {
+  "type": "ennemis_elimines",
+  "but": 8,
+  "depuis": "debut_objectif"
+ },
+ "objectif_final_action": "combat",
+ "attaques": [
+  {
+   "id": "ct_a1",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@cote1",
+   "but": "case_ressource"
+  },
+  {
+   "id": "ct_a2",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@cote2",
+   "but": "case_ressource"
+  },
+  {
+   "id": "ct_feu",
+   "quand": "objectif",
+   "objectif": "ct_reprendre",
+   "delai_jours": 3,
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@cote3",
+   "but": "incendier",
+   "bandes": 3,
+   "cible": "frontiere",
+   "garantie": {
+    "jusqu_a": "case_perdue"
+   }
+  },
+  {
+   "id": "ct_f1",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 5,
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@cote1",
+   "but": "case_ressource"
+  },
+  {
+   "id": "ct_f2",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 25,
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@cote2",
+   "but": "case_ressource"
+  },
+  {
+   "id": "ct_f3",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 45,
+   "famille": "morts",
+   "cranes": 3,
+   "tuile": "@cote3",
+   "but": "citadelle"
+  },
+  {
+   "id": "ct_f4",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 70,
+   "famille": "morts",
+   "cranes": 3,
+   "tuile": "@cote1",
+   "but": "citadelle"
+  }
+ ],
+ "evenements": [
+  {
+   "id": "ct_cordeau",
+   "t": "Le cordeau",
+   "th": "mil",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "La capitaine Aldith a tendu un cordeau autour de vos terres. Ce qui est dedans se garde, ce qui est dehors se regrette.",
+   "o": [
+    [
+     "Doubler le cordeau de pieux",
+     {
+      "bois": 10
+     },
+     {
+      "p": -2
+     }
+    ],
+    [
+     "Laisser Aldith choisir les postes",
+     {},
+     {
+      "m": 2,
+      "p": -1
+     }
+    ],
+    [
+     "Faire retirer le cordeau",
+     {},
+     {
+      "p": 2
+     }
+    ]
+   ],
+   "gravure": "g_bat_donjon.png"
+  },
+  {
+   "id": "ct_moulin",
+   "t": "La maison de trop",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Le cordeau passe au milieu de la cuisine du vieux Josse. Il dort dedans et mange dehors, pour faire plaisir à tout le monde.",
+   "o": [
+    [
+     "Déplacer sa maison, planche par planche",
+     {
+      "bois": 8
+     },
+     {
+      "p": -1
+     }
+    ],
+    [
+     "Déplacer le cordeau",
+     {
+      "or": 6
+     },
+     {
+      "m": -1
+     }
+    ],
+    [
+     "Lui prendre la cuisine",
+     {},
+     {
+      "a": 1,
+      "p": 1
+     },
+     {
+      "gain": {
+       "bois": 4
+      }
+     }
+    ]
+   ],
+   "gravure": "g_bat_maisons.png"
+  },
+  {
+   "id": "ct_or",
+   "t": "L'or enterré dehors",
+   "th": "nob",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les nobles avouent avoir enterré leur argenterie de l'autre côté du cordeau. Ils demandent dix hommes et beaucoup de discrétion.",
+   "o": [
+    [
+     "Prêter les hommes, contre la moitié",
+     {
+      "nou": 10
+     },
+     {
+      "a": 1
+     },
+     {
+      "gain": {
+       "or": 14
+      }
+     }
+    ],
+    [
+     "Le faire crier aux carrefours",
+     {},
+     {
+      "a": -2,
+      "p": 1
+     }
+    ],
+    [
+     "Leur prêter une pelle",
+     {},
+     {
+      "a": 2
+     }
+    ]
+   ],
+   "gravure": "g_ari_tresor.png"
+  },
+  {
+   "id": "ct_pelle",
+   "t": "La pelle est revenue",
+   "th": "nob",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "On a retrouvé la pelle plantée devant la porte, bien droite. L'argenterie est au bout, nouée dans une chemise.",
+   "o": [
+    [
+     "Fondre l'argenterie",
+     {},
+     {
+      "a": 2
+     },
+     {
+      "gain": {
+       "or": 12
+      }
+     }
+    ],
+    [
+     "La rendre aux familles",
+     {},
+     {
+      "a": -2
+     }
+    ],
+    [
+     "Tout enterrer là où c'est",
+     {},
+     {
+      "c": 1,
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "g_lie_cimetiere.png"
+  },
+  {
+   "id": "ct_releve",
+   "t": "La relève",
+   "th": "mil",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les guetteurs ne descendent plus de leur poste : ils disent que la relève marche drôlement. Aldith veut un mot de passe et du vin chaud.",
+   "o": [
+    [
+     "Payer le vin chaud",
+     {
+      "or": 8
+     },
+     {
+      "m": -1,
+      "p": -2
+     }
+    ],
+    [
+     "Changer le mot de passe chaque soir",
+     {
+      "nou": 5
+     },
+     {
+      "m": 1,
+      "p": -1
+     }
+    ],
+    [
+     "Les faire descendre de force",
+     {},
+     {
+      "m": 2,
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "g_mil_garde.png"
+  },
+  {
+   "id": "ct_rang",
+   "t": "Le conseil des enfants",
+   "th": "com",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les enfants ont tracé leur propre cordeau autour du puits. Personne n'entre sans donner une pomme, et ils ont déjà une réserve.",
+   "o": [
+    [
+     "Payer la pomme en public",
+     {
+      "nou": 4
+     },
+     {
+      "p": -3
+     }
+    ],
+    [
+     "Les nommer guetteurs",
+     {},
+     {
+      "m": -1
+     }
+    ],
+    [
+     "Saisir les pommes",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "gain": {
+       "nou": 6
+      }
+     }
+    ]
+   ],
+   "gravure": "g_lie_pre.png"
+  },
+  {
+   "id": "ct_colporteur",
+   "t": "Le colporteur en retard",
+   "th": "eco",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Un colporteur arrive avec un an de retard et des nouvelles périmées. Il vend des almanachs de l'an dernier, à moitié prix.",
+   "o": [
+    [
+     "Lui acheter ses clous",
+     {
+      "or": 6
+     },
+     {},
+     {
+      "gain": {
+       "bois": 9
+      }
+     }
+    ],
+    [
+     "Le loger contre des histoires",
+     {
+      "nou": 4
+     },
+     {
+      "p": -1
+     }
+    ],
+    [
+     "Le laisser de l'autre côté",
+     {},
+     {
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "g_peu_marche.png"
+  }
+ ],
+ "metteur": {
+  "evenements": [
+   {
+    "id": "ct_cordeau",
+    "reserve": "ouverture",
+    "objectif": "ct_feux"
+   },
+   {
+    "id": "ct_releve",
+    "reserve": "ouverture",
+    "objectif": "ct_poste"
+   },
+   {
+    "id": "ct_moulin",
+    "reserve": "histoire"
+   },
+   {
+    "id": "ct_or",
+    "reserve": "histoire"
+   },
+   {
+    "id": "ct_pelle",
+    "reserve": "suite",
+    "apres": "ct_or",
+    "options": [
+     2
+    ]
+   },
+   {
+    "id": "ct_rang",
+    "reserve": "aide",
+    "seuil": {
+     "peur_au_dessus": 45,
+     "mois_min": 3
+    }
+   },
+   {
+    "id": "ct_colporteur",
+    "reserve": "fond"
+   }
+  ],
+  "attaques": [
+   {
+    "id": "ct_a1",
+    "entre_jours": [
+     60,
+     85
+    ]
+   },
+   {
+    "id": "ct_a2",
+    "entre_jours": [
+     120,
+     150
+    ]
+   }
+  ]
+ },
+ "fin_texte": "Le cordeau est usé jusqu'à la fibre, mais il n'a pas bougé d'un pas. Josse demande s'il peut récupérer sa cuisine.",
+ "en": {
+  "Doubler le cordeau de pieux": "Back the line with stakes",
+  "Laisser Aldith choisir les postes": "Let Aldith choose the posts",
+  "Faire retirer le cordeau": "Have the line taken down",
+  "Le cordeau": "The Chalk Line",
+  "La capitaine Aldith a tendu un cordeau autour de vos terres. Ce qui est dedans se garde, ce qui est dehors se regrette.": "Captain Aldith has run a chalk line around your lands. What lies inside is guarded, what lies outside is mourned.",
+  "Déplacer sa maison, planche par planche": "Move his house, plank by plank",
+  "Déplacer le cordeau": "Move the line",
+  "Lui prendre la cuisine": "Take the kitchen",
+  "La maison de trop": "One House Too Many",
+  "Le cordeau passe au milieu de la cuisine du vieux Josse. Il dort dedans et mange dehors, pour faire plaisir à tout le monde.": "The line runs through the middle of old Josse's kitchen. He sleeps inside and eats outside, to please everyone.",
+  "Prêter les hommes, contre la moitié": "Lend the men, for half",
+  "Le faire crier aux carrefours": "Have it cried at the crossroads",
+  "Leur prêter une pelle": "Lend them a shovel",
+  "L'or enterré dehors": "Gold Buried Outside",
+  "Les nobles avouent avoir enterré leur argenterie de l'autre côté du cordeau. Ils demandent dix hommes et beaucoup de discrétion.": "The nobles admit they buried their silver on the far side of the line. They ask for ten men and a great deal of discretion.",
+  "Fondre l'argenterie": "Melt the silver",
+  "La rendre aux familles": "Return it to the families",
+  "Tout enterrer là où c'est": "Bury it all where it stands",
+  "La pelle est revenue": "The Shovel Came Back",
+  "On a retrouvé la pelle plantée devant la porte, bien droite. L'argenterie est au bout, nouée dans une chemise.": "The shovel was found planted at the gate, perfectly upright. The silver hangs from it, knotted in a shirt.",
+  "Payer le vin chaud": "Pay for the mulled wine",
+  "Changer le mot de passe chaque soir": "Change the password nightly",
+  "Les faire descendre de force": "Drag them down",
+  "La relève": "The Changing of the Guard",
+  "Les guetteurs ne descendent plus de leur poste : ils disent que la relève marche drôlement. Aldith veut un mot de passe et du vin chaud.": "The lookouts will not leave their posts: they say the relief walks oddly. Aldith wants a password and mulled wine.",
+  "Payer la pomme en public": "Pay the apple in public",
+  "Les nommer guetteurs": "Name them lookouts",
+  "Saisir les pommes": "Seize the apples",
+  "Le conseil des enfants": "The Children's Council",
+  "Les enfants ont tracé leur propre cordeau autour du puits. Personne n'entre sans donner une pomme, et ils ont déjà une réserve.": "The children have drawn their own line around the well. No one gets in without giving an apple, and they already have a stockpile.",
+  "Lui acheter ses clous": "Buy his nails",
+  "Le loger contre des histoires": "Lodge him for his stories",
+  "Le laisser de l'autre côté": "Leave him on the far side",
+  "Le colporteur en retard": "The Late Pedlar",
+  "Un colporteur arrive avec un an de retard et des nouvelles périmées. Il vend des almanachs de l'an dernier, à moitié prix.": "A pedlar arrives a year late with stale news. He sells last year's almanacs at half price.",
+  "Pas une terre de plus": "Not One Land More",
+  "Au-delà du cordeau, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.": "Beyond the chalk line all is lost, and no one will go looking for it. What lies inside remains, and they are coming from three sides.",
+  "Allumer trois braseros sur vos terres": "Light three braziers on your lands",
+  "Poster une escouade sur une terre qui produit": "Post a squad on a producing land",
+  "Reprendre la terre que l'ennemi vous prendra": "Win back the land the enemy takes",
+  "Abattre 8 crânes devant le cordeau": "Fell 8 skulls at the chalk line",
+  "Le cordeau est usé jusqu'à la fibre, mais il n'a pas bougé d'un pas. Josse demande s'il peut récupérer sa cuisine.": "The chalk line is worn to the thread, but it has not moved a step. Josse asks if he can have his kitchen back."
+ }
+}
