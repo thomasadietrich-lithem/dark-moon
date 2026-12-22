@@ -393,7 +393,10 @@ export class AnimatedMap {
           if (x >= 0 && y >= 0 && x < MW && y < MH && this.ids[y * MW + x]) ids.add(this.ids[y * MW + x] - 1);
         }
       }
-      for (const a of ids) for (const b of ids) if (a < b && this.neighbors[a].has(b)) relier(a, b);
+      // un pont sur un chenal (Thomas, 2026-12-22 : « un mur d'eau sur la partie supérieure ») relie aussi deux cases de
+      // terre qui ne se touchent pas, chacune sur sa rive
+      const terres = [...ids].filter((a) => this.fiches[a]?.biome !== "lac");
+      for (const a of ids) for (const b of ids) if (a < b && (this.neighbors[a].has(b) || (terres.length === 2 && terres.includes(a) && terres.includes(b)))) relier(a, b);
     }
     this.sparkles = [];
     for (let tries = 0; tries < 60000 && this.sparkles.length < 600; tries++) {
