@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.366 (2026-12-22)
+
+- C569 (Thomas, 11 h 13, « Oui, les deux ») : après un choix « ? », une petite fenêtre dit ce qui est arrivé et les effets réels (stocks vraiment changés, factions, Peur), bouton « Continuer », temps arrêté ; issue tirée par l'aléa de la partie (même graine, même issue). Cadence propre au scénario (metteur.reglages, s05 rév. 57) : les lunes comptent dans l'écart, l'événement des corps respecte l'écart. s02 rév. 67, s03 rév. 38. Essai : claude/outils/essai_suite_choix_c569.cjs. Robot M5, 12 graines : 10 victoires.
+
 ## 0.0.365 (2026-12-22)
 
 - C564 (Thomas, 10 h 55 : « année 3 février, pas vu un ennemi ») : une bande endormie, coincée ou à plus de 4 cases de nos terres ne bloque plus la place des sorties au hasard ; sorties ×1,5 plus espacées (au lieu de ×2) ; 45 jours sans contact (hors paix de l'an 1 et « tenir ») = une petite bande (1-2 crânes) sort au bord de nos terres, dès la mission 3. Robot M5 : 6/6, premier contact j45, plus long calme 45 à 62 j. Mesures « contact » ajoutées à la ligne TABLEAU du robot.

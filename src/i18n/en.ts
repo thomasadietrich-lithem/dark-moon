@@ -1712,4 +1712,5 @@ export const EN: Record<string, string> = {
   "La purification a échoué": "Purification failed",
   "L'escouade a été vaincue.": "The squad was defeated.",
   "L'escouade a quitté la case.": "The squad left the tile.",
+  "Vous avez choisi : {o}": "You chose: {o}",
 };

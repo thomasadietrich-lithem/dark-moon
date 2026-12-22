@@ -46,7 +46,7 @@ import { Jeu } from "./core/jeu";
 import { etoilesFin } from "./core/jeu";
 import { FenetreEvenement, gravureUrl } from "./ui/evenement";
 import { poserEcheanceFrise, poserLuneNoire } from "./render/frise";
-import type { Evenement } from "./data/scenarios/s01";
+import type { Effets, Evenement } from "./data/scenarios/s01";
 import { S01, type ElementCarte, type Scenario } from "./data/scenarios/s01";
 import { scenarioDe, MISSIONS, DEF, ageDepart, recherchesDepart } from "./data/missions";
 import { niveauDe } from "./world/generation";
@@ -72,7 +72,7 @@ import { MesurePerf, appareilPerf, batteriePerf } from "./telemetry/perf";
 import { MW, MH } from "./ui/camera";
 import { fermeturesActives, type FermetureJusqua } from "./sim/fermetures";
 import { choisirFront, foyersActifs, majFoyers, secteur, tirerFoyer, type CaseFront, type Foyer } from "./sim/foyers";
-import { batirCalendrier, prochaine as prochaineMetteur, graineTexte, etiquette as etiquettePartie, type Saison as SaisonMetteur } from "./sim/metteur";
+import { batirCalendrier, prochaine as prochaineMetteur, graineTexte, etiquette as etiquettePartie, reglagesDe, type Saison as SaisonMetteur } from "./sim/metteur";
 
 declare const __STUDIO__: string;
 declare const __PUBLIC__: boolean;
@@ -3411,7 +3411,7 @@ const fenetresOuvertes: { jour: number; id: string; lune: boolean }[] = [];
 function lancerEvenement(id: string, sur: string, alerte?: { debut: number; duree: number }, force = false): void {
   const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? EV_GENERIQUES.find((x) => x.id === id);
   if (!e || jeu.evenementsFaits.includes(id) || !evenement) return;
-  if (e.ty !== "L") jeu.derniereFenetre = horloge.jour;
+  if (e.ty !== "L" || SC.metteur?.reglages) jeu.derniereFenetre = horloge.jour;
   // C507 : journal des fenêtres ouvertes (essais du robot : jour depuis le début de la partie, id)
   if (!evtOuverts.has(id)) fenetresOuvertes.push({ jour: Math.round(horloge.jour - jeu.debutPartie), id, lune: e.ty === "L" });
   // la fenêtre d'événement passe devant tout : on referme les panneaux ouverts (économie, arbre, cercle, influence)
@@ -3492,6 +3492,10 @@ function appliquerOption(e: Evenement, i: number): void {
   }
   // C258 (Thomas, 2026-12-19 15 h 12) : ce qu'un choix rapporte (ou fait perdre) va aussi dans les notifications
   const recus: string[] = [];
+  // C569 (Thomas, 2026-12-22 11 h 13, « Oui, les deux ») : choix « ? » = une petite fenêtre dit ce qui est arrivé, avec
+  // les effets réels (stocks vraiment gagnés ou perdus, factions, Peur) ; temps arrêté jusqu'à « Continuer »
+  const stocksAvant = { ...jeu.stocks };
+  let issueTiree: { texte: string; effets: Effets } | null = null;
   {
     const [, cout, eff0, suite0] = e.o[i];
     let eff = eff0, suite = suite0;
@@ -3500,10 +3504,11 @@ function appliquerOption(e: Evenement, i: number): void {
     type Issue = { effets?: typeof eff0; gain?: Record<string, number>; perte_pct?: Record<string, number>; texte?: string };
     const mys = (suite0 as { mystere?: { issues?: Issue[] } } | undefined)?.mystere;
     if (mys?.issues?.length) {
-      const iss = mys.issues[Math.floor(Math.random() * mys.issues.length)];
+      // tirée par l'aléa de la partie : une même graine redonne la même issue
+      const iss = mys.issues[Math.floor(jeu.alea() * mys.issues.length)];
       eff = { ...eff0, ...(iss.effets ?? {}) };
       suite = { ...(suite0 ?? {}), gain: iss.gain, perte_pct: iss.perte_pct } as typeof suite0;
-      if (iss.texte) journal.ajouter("info", tr(e.t), tr(iss.texte));
+      issueTiree = { texte: iss.texte ? tr(iss.texte) : "", effets: eff };
     }
     const STOCK: Record<string, Stock> = { or: "or", nou: "nourriture", bois: "bois", pop: "population", pie: "pierre", bri: "argile" };
     for (const [k, v] of Object.entries(cout)) {
@@ -3610,6 +3615,18 @@ function appliquerOption(e: Evenement, i: number): void {
         if (baisse && jeu.influence[FAC[pa.faction]] < (pa.seuil ?? 50)) jeu.partiesCochees.push(cle);
       }
     }
+    if (issueTiree) {
+      // C569 : fenêtre de suite à la place de la notification ; les stocks montrés sont ceux réellement changés
+      const it = issueTiree as { texte: string; effets: Effets };
+      const delta: Record<string, number> = {};
+      for (const k of Object.keys(jeu.stocks) as Stock[]) {
+        const d = Math.round(jeu.stocks[k] - stocksAvant[k]);
+        if (d) delta[k] = d;
+      }
+      horloge.bloquer("suite_choix", true);
+      setTimeout(() => evenement?.consequence(e, i, it.texte, { effets: it.effets, stocks: delta }, () => horloge.bloquer("suite_choix", false)), 450);
+      return;
+    }
     if (recus.length) journal.ajouter("info", tr(e.t), `${tr("Ce choix vous a rapporté :")} ${recus.join(", ")}`);
   }
 }
@@ -3630,7 +3647,7 @@ const ALERTE_DUREE = 30;
  */
 const ESPACE_FENETRES = 15;
 function fenetreAttend(): boolean {
-  return horloge.jour < (jeu.derniereFenetre ?? -1e9) + ESPACE_FENETRES;
+  return horloge.jour < (jeu.derniereFenetre ?? -1e9) + (SC.metteur?.reglages?.ecartMin ?? ESPACE_FENETRES);
 }
 /**
  * C522 (Thomas, 2026-12-21 22 h 01 : « on nous demande immédiatement à qui on veut donner la clé, alors qu'il y a des
@@ -3844,7 +3861,7 @@ function scenario(): void {
       options: jeu.optionsChoisies ?? {},
       objectif: obj?.id, objectifFinal: jeu.objectif >= OBJECTIFS.length - 1,
       peur: jeu.peur, aides: jeu.aidesRecues ?? [], classee: !!jeu.classee, difficulte: jeu.difficulte ?? "normale",
-    });
+    }, reglagesDe(SC.metteur));
     if (p) {
       alerterEvenement(p.id, `${tr(p.reserve === "suite" ? "Suite" : "Événement")} · ${dateTexte(jour)}`);
       if ((jeu.alerteEvt as unknown as { id: string } | null)?.id === p.id) {
@@ -3933,7 +3950,7 @@ function scenario(): void {
     if (!dc || jeu.mission === 1) continue;
     const base = (jeu.corpsBase ??= 0);
     if (jeu.mortsMission - base >= (dc.morts_min ?? 1) && jeu.corpsDepuis === undefined) jeu.corpsDepuis = jour;
-    if (jeu.corpsDepuis !== undefined && jour >= jeu.corpsDepuis + (dc.apres_jours ?? 15) && !jeu.alerteEvt && !jeu.evenementsFaits.includes(g.id)) {
+    if (jeu.corpsDepuis !== undefined && jour >= jeu.corpsDepuis + (dc.apres_jours ?? 15) && !fenetreAttend() && jour >= ((jeu.jourFait ?? {})[g.id] ?? -1e9) + (SC.metteur?.reglages?.corpsRepos ?? 0) && !jeu.alerteEvt && !jeu.evenementsFaits.includes(g.id)) {
       return alerterEvenement(g.id, `${tr("Événement")} · ${dateTexte(jour)}`);
     }
   }
@@ -5211,7 +5228,7 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   jeu.difficulte = m === "libre" && jeu.graine ? ((["douce", "normale", "rude"] as const)[niveauDe(jeu.graine) - 1] ?? "normale") : "normale";
   jeu.classee = false;
   jeu.aidesRecues = [];
-  if (SC.metteur) jeu.calendrier = batirCalendrier(jeu.graineMetteur, SC.metteur);
+  if (SC.metteur) jeu.calendrier = batirCalendrier(jeu.graineMetteur, SC.metteur, reglagesDe(SC.metteur));
   stats.newRun(__ATELIER__);
   statsReleve = -1;
   stats.track("partie_debut", { mode: m, mission: jeu.mission, ...(gr ? { graine: gr } : {}), ...etiquetteJeu() });
