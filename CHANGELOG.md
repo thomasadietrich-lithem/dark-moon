@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.373
+
+- Braseros v2 du fil BÂTIMENTS (plus grands, lueur aplatie, fumée qui monte) et Tour de guet dessinée (poste en bois qui remplace le brasero, lanterne, faisceau la nuit) à la place du picto.
+
 ## 0.0.372
 
 - Caisse « réserve presque pleine » sur les ressources : orange dès 80 %, rouge clignotante dès 95 % (ni or ni habitants), à gauche du flocon ; l'ancien clignotement doré de la case pleine disparaît (Thomas, 2026-12-22).
