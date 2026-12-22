@@ -1,0 +1,109 @@
+/** Fenêtres : le robot lit les options d'un événement, les note, et touche les boutons comme un joueur. */
+import type { Prises } from "./prises";
+import type { Evenement, Option } from "../../src/data/scenarios/s01";
+import { multAnnee } from "../../src/core/combat";
+
+/** Raccourcis des coûts d'événement vers les réserves du jeu. */
+const STOCK_DE: Record<string, string> = { or: "or", nou: "nourriture", bois: "bois", pop: "population", pie: "pierre", bri: "argile" };
+/** Valeur d'une unité de chaque ressource, en or. */
+const VALEUR: Record<string, number> = { or: 1, nourriture: 0.8, bois: 0.9, argile: 2, pierre: 3, fer: 5, population: 2.5, explore: 5 };
+
+type Effets = { a?: number; m?: number; c?: number; p?: number };
+interface Issue { effets?: Effets; gain?: Record<string, number>; perte_pct?: Record<string, number> }
+interface Suite extends Issue { mystere?: { issues?: Issue[] }; perte?: Record<string, number> }
+
+export const coutDe = (o: Option): Record<string, number> =>
+  Object.fromEntries(Object.entries(o[1] as Record<string, number>).map(([k, v]) => [STOCK_DE[k] ?? k, v]));
+
+export class Fenetres {
+  constructor(private p: Prises, private noter: (s: string) => void) {}
+
+  /** Note d'une option : ce qu'elle rapporte moins ce qu'elle coûte, Peur et factions comprises. */
+  note(e: Evenement, i: number): number {
+    const jeu = this.p.jeu(), dev = this.p.dev();
+    const o = e.o[i];
+    const k = 3.5 * multAnnee(this.p.horloge().jour);
+    let n = 0;
+    for (const [r, v] of Object.entries(coutDe(o))) {
+      const reste = ((jeu.stocks as Record<string, number>)[r] ?? 0) - v;
+      n -= v * (VALEUR[r] ?? 1) * (r === "nourriture" && reste < 8 ? 2 : 1);
+    }
+    const FAC = { a: "aristocrates", m: "miliciens", c: "clerge" } as const;
+    const issue = (x: Issue): number => {
+      let s = 0;
+      for (const [g, v] of Object.entries(x.gain ?? {})) if (typeof v === "number") s += (g === "explore" ? 1 : v) * (VALEUR[STOCK_DE[g] ?? g] ?? 1);
+      for (const [g, v] of Object.entries(x.perte_pct ?? {})) s -= ((((jeu.stocks as Record<string, number>)[STOCK_DE[g] ?? g] ?? 0) * Math.abs(v)) / 100) * (VALEUR[STOCK_DE[g] ?? g] ?? 1);
+      const eff = x.effets ?? {};
+      if (eff.p && dev.actif("peur")) s -= eff.p * k * (1 + jeu.peur / 25);
+      if (dev.actif("influence")) for (const f of ["a", "m", "c"] as const) {
+        const v = eff[f];
+        if (!v) continue;
+        const inf = jeu.influence[FAC[f]];
+        // trop haute, une faction finit par prendre le pouvoir ; trop basse, elle s'en va
+        s -= v * k * (inf > 80 ? 4 : inf > 60 ? 1.5 : inf > 40 ? 0.7 : inf < 20 ? -0.8 : 0.1);
+      }
+      return s;
+    };
+    const suite = (o[3] ?? {}) as Suite;
+    n += issue({ effets: o[2] as Effets, gain: suite.gain, perte_pct: suite.perte_pct });
+    const iss = suite.mystere?.issues ?? [];
+    if (iss.length) n += iss.reduce((s, x) => s + issue(x), 0) / iss.length;
+    return n + this.audience(e, i);
+  }
+
+  /** Une audience d'objectif se coche seulement avec une option qui calme la faction et la ramène sous le seuil. */
+  private audience(e: Evenement, i: number): number {
+    const jeu = this.p.jeu();
+    const ob = this.p.sc().objectifs.find((x) => (x.mesure as { type?: string } | undefined)?.type === "factions_sous");
+    const pa = (ob?.mesure as { parties?: { faction: "a" | "m" | "c"; audience: string; seuil: number }[] } | undefined)?.parties?.find((x) => x.audience === e.id);
+    if (!pa || !ob || jeu.partiesCochees.includes(`${ob.id}:${pa.faction}`)) return 0;
+    const v = (e.o[i][2] as Effets)[pa.faction] ?? 0;
+    return v < 0 ? 60 : 0;
+  }
+
+  payable(o: Option): boolean {
+    return Object.entries(coutDe(o)).every(([k, v]) => ((this.p.jeu().stocks as Record<string, number>)[k] ?? 0) >= v);
+  }
+
+  /** Meilleure option ; `payables` : seulement parmi celles qu'on peut payer tout de suite. */
+  meilleure(e: Evenement, payables: boolean): number {
+    let best = -1, n = -Infinity;
+    e.o.forEach((o, i) => {
+      if (payables && !this.payable(o)) return;
+      const v = this.note(e, i);
+      if (v > n) [best, n] = [i, v];
+    });
+    return best;
+  }
+
+  /** L'affaire qui attend sur le losange, s'il y en a une. */
+  enAttente(): Evenement | undefined {
+    const a = this.p.jeu().alerteEvt;
+    return a ? this.p.evenements().find((x) => x.id === a.id) : undefined;
+  }
+
+  /** Règle la fenêtre ouverte. Rend vrai tant qu'il y en a une. */
+  regler(courant: Evenement | null): boolean {
+    const f = this.p.evenement();
+    if (!f?.ouvert) return false;
+    const bs = Array.from(document.querySelectorAll<HTMLButtonElement>(".evt .bil"));
+    if (!bs.length) return true;
+    if (!courant || courant.o.length === 1 || bs.length === 1) {
+      bs[0].click();
+      return true;
+    }
+    // la fiche montre les options payantes d'abord, les gratuites ensuite
+    const gratuite = (i: number) => Number(Object.keys(courant.o[i][1]).length === 0);
+    const ordre = courant.o.map((_, i) => i).sort((a, b) => gratuite(a) - gratuite(b));
+    const i = this.meilleure(courant, true);
+    const b = bs[ordre.indexOf(i)];
+    if (!b || b.disabled) {
+      bs.find((x) => !x.disabled)?.click();
+      return true;
+    }
+    this.noter(`événement « ${courant.t} » : ${courant.o[i][0]}`);
+    b.click();
+    if (f.ouvert && b.isConnected) b.click();
+    return true;
+  }
+}

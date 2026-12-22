@@ -1,7 +1,12 @@
 // Construit le jeu. Sans option : demo/index.html (un seul fichier). Avec --tests : dist/tests.cjs.
+// Avec --robot : dist/robot/, le même jeu avec le robot d'essai branché dedans (scripts/robot/, jamais publié).
 import { build } from "esbuild";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { brancherRobot } from "./robot/brancher.mjs";
+
+const ROBOT = process.argv.includes("--robot");
+const SORTIE = ROBOT ? "dist/robot" : "demo";
 
 if (process.argv.includes("--tests")) {
   await build({ entryPoints: ["tests/sim.test.ts"], bundle: true, platform: "node", format: "cjs", outfile: "dist/tests.cjs", logLevel: "warning" });
@@ -9,8 +14,8 @@ if (process.argv.includes("--tests")) {
   // C426 (audit G1, Thomas 2026-12-20 22 h 40 : « sortir les images de la page ») : chaque image est écrite dans
   // demo/img/, sous un nom qui porte son empreinte (jamais deux versions sous le même nom : l'appli peut la garder en
   // cache sans risque), et la page ne garde que son adresse. Les très petites images restent collées dans la page.
-  rmSync("demo/img", { recursive: true, force: true });
-  mkdirSync("demo/img", { recursive: true });
+  rmSync(`${SORTIE}/img`, { recursive: true, force: true });
+  mkdirSync(`${SORTIE}/img`, { recursive: true });
   const images = new Map();
   const uri = (f, mime) => {
     const b = readFileSync(f);
@@ -19,7 +24,7 @@ if (process.argv.includes("--tests")) {
     if (deja) return deja;
     const ext = f.slice(f.lastIndexOf("."));
     const nom = `${f.replace(/^art\//, "").replace(/\.[a-z0-9]+$/i, "").replace(/[^a-zA-Z0-9_-]+/g, "_")}.${createHash("sha1").update(b).digest("hex").slice(0, 8)}${ext}`;
-    writeFileSync(`demo/img/${nom}`, b);
+    writeFileSync(`${SORTIE}/img/${nom}`, b);
     images.set(f, `img/${nom}`);
     return `img/${nom}`;
   };
@@ -52,6 +57,7 @@ if (process.argv.includes("--tests")) {
   };
   const result = await build({
     entryPoints: ["src/main.ts"],
+    plugins: ROBOT ? [brancherRobot] : [],
     bundle: true,
     format: "iife",
     target: "es2020",
@@ -163,8 +169,12 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.ready.then((reg) => {
 })();</script>`
     : "";
   const html = readFileSync("scripts/template.html", "utf8").replace("<!--__PWA__-->", () => pwa).replace("/*__BUNDLE__*/", () => js);
-  mkdirSync("demo", { recursive: true });
-  writeFileSync("demo/index.html", html);
+  mkdirSync(SORTIE, { recursive: true });
+  writeFileSync(`${SORTIE}/index.html`, html);
+  if (ROBOT) {
+    console.log(`${SORTIE}/index.html : jeu avec le robot d'essai`);
+    process.exit(0);
+  }
   // sons (paquet SONS & MUSIQUE) : servis à côté de la page, dans demo/sons/, chargés au premier toucher
   if (existsSync("sons")) cpSync("sons", "demo/sons", { recursive: true });
   // version publiée, lue par l'appli installée pour savoir qu'elle doit se recharger
