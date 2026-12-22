@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.376
+
+- Durées visées 6/9/12/15/18 min (Thomas, 2026-12-22) : Mine I = 25 or + 5 bois + 3 pierre (au lieu de 6), Carrière I = 20 or + 5 bois + 4 briques (au lieu de 8), recherche Mine I (âge IV) deux fois plus courte. Toutes missions et parties libres.
+
 ## 0.0.375
 
 - C545 menus sur téléphone (validé par Thomas sur la planche) : noms de l'arbre de recherche dans leur colonne (deux lignes au plus), prix plus gros et colorés (doré, rouge, gris), ruban d'objectif jusqu'aux jauges, date, lune, bouton de l'arbre, pictos des événements et loupe plus grands.
