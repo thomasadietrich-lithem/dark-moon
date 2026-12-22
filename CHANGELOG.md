@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.383
+
+- s01 rév. 57 (relecture de Thomas, onglet Textes) : « dix familles à nourrir » au lieu de « dix bouches à nourrir » (anglais « ten families to feed »).
+
 ## 0.0.382
 
 - C571 : ruines des bâtiments détruits (fil BÂTIMENTS, validées par Thomas le 22/12 à 11 h 53). Une case brûlée montre la ruine de son bâtiment (caseR_N_ruine, même cadrage, sans lumières) sous le filtre de cendre et le picto « en cendres », avec une fumée légère les 10 premiers jours ; la ruine reste jusqu'au premier chantier. Images intactes refaites sur la carte actuelle (même graine que les ruines).

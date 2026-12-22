@@ -1743,4 +1743,5 @@ export const EN: Record<string, string> = {
   "Suivre les traces des morts dans le bois": "Follow the tracks of the dead into the woods",
   "Chasser la bande qui revient de la lande": "Drive off the band returning from the moor",
   "Chasser la bande qui menace la Carrière": "Drive off the band threatening the Quarry",
+  "Le duc Enguerrand vous a confié une citadelle, dix familles à nourrir et une lettre pour votre prédécesseur, messire Aymeric. Messire Aymeric est introuvable.": "Duke Enguerrand has given you a citadel, ten families to feed and a letter for your predecessor, Sir Aymeric. Sir Aymeric is nowhere to be found.",
 };
