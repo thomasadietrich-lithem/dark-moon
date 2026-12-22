@@ -50,13 +50,15 @@ export function normaliserGraine(g: number): number {
   return n || 1;
 }
 
-/** Nombre de cases à traverser depuis la citadelle, comme le jeu (map.anneau) ; -1 si on ne peut pas y aller. */
+/** Nombre de cases à traverser à pied depuis la citadelle, comme le jeu (map.anneau) ; -1 si on ne peut pas y aller. */
 export function anneauxDepuis(t: Terrain, depart: number): number[] {
   const d = t.cases.map(() => -1);
   d[depart] = 0;
   const file = [depart];
   while (file.length) {
     const a = file.shift()!;
+    // C471 : plus de barques ; un lac se pêche depuis sa rive mais ne relie jamais les rives (on ne repart pas d'un lac)
+    if (a !== depart && t.cases[a].b === "lac") continue;
     for (const b of t.voisins[a] ?? []) if (d[b] < 0) { d[b] = d[a] + 1; file.push(b); }
   }
   return d;
@@ -172,6 +174,9 @@ export function genererPartie(graineBrute: number, terrains: Terrain[] = TERRAIN
     devoilement: [],
     defaites: undefined,
     regions_fermees: [],
+    // audit du 21 décembre : la mission 1 ferme la case 27 jusqu'à son objectif « relais », qui n'existe pas ici ;
+    // la copier gardait la case fermée toute la partie (et la terre lointaine parfois hors d'atteinte)
+    fermees_jusqu_a: undefined,
     regions_visibles: [...visibles].sort((a, b) => a - b),
     saisons: { mode: "normal", debut_jour: debut },
     carte: [{ el: "base", x: Math.round(t.cases[citadelle].x / 0.8), y: Math.round(t.cases[citadelle].y / 0.8), region: citadelle }],
@@ -185,9 +190,36 @@ export function genererPartie(graineBrute: number, terrains: Terrain[] = TERRAIN
     terrain: t.cle,
     objectifs,
     objectif_final: loin ? FINAUX.lointaine.texte : FINAUX.lune.texte,
+    objectif_final_action: loin ? "revendication" : "combat",
+    revision: undefined,
     objectif_final_mesure: loin ? ({ type: "possede", region: loin.i } as Scenario["objectif_final_mesure"]) : ({ type: "lune", rang: 1 } as Scenario["objectif_final_mesure"]),
   };
   return { graine, terrain: t.cle, citadelle, age, niveau: niveauDe(graine), anneaux: an, cases, recherches, controle: controler(t, citadelle, age), scenario };
+}
+
+/**
+ * Une partie tirée est-elle faisable à pied (C471 : terre et ponts, plus de barques) ? Rend la liste des problèmes
+ * (vide = faisable) : terre lointaine, cases de départ, ressources des objectifs et nombre de cases à atteindre.
+ */
+export function problemes(p: PartieGeneree, terrains: Terrain[] = TERRAINS): string[] {
+  const t = terrains.find((x) => x.cle === p.terrain);
+  if (!t) return [`carte ${p.terrain} absente`];
+  const an = anneauxDepuis(t, p.citadelle);
+  const ok = (i: number) => an[i] >= 0;
+  const out: string[] = controler(t, p.citadelle, p.age).filter((c) => !c.ok).map((c) => `règle ${c.regle} ${c.ressources.join("/")}`);
+  const sc = p.scenario as { regions_fermees?: number[]; fermees_jusqu_a?: { regions: number[]; objectif: string }[] };
+  if (sc.regions_fermees?.length) out.push(`cases fermées : ${sc.regions_fermees.join(", ")}`);
+  for (const f of sc.fermees_jusqu_a ?? []) if (!p.scenario.objectifs.some((o) => o.id === f.objectif)) out.push(`cases ${f.regions.join(", ")} fermées jusqu'à un objectif absent (${f.objectif})`);
+  for (const c of p.cases) if (!ok(c.region)) out.push(`case de départ ${c.region} hors d'atteinte`);
+  const m = p.scenario.objectif_final_mesure as { type?: string; region?: number } | undefined;
+  if (m?.type === "possede" && m.region !== undefined && !ok(m.region)) out.push(`terre lointaine ${m.region} hors d'atteinte`);
+  const terres = t.cases.filter((c, i) => ok(i) && c.b !== "lac").length;
+  for (const o of p.scenario.objectifs) {
+    const mes = o.mesure as { type?: string; ressource?: string } | undefined;
+    if (mes?.type === "explore_ressource" && !t.cases.some((c, i) => ok(i) && c.r === mes.ressource)) out.push(`aucune case de ${mes.ressource} à atteindre`);
+    if ((o.id === "reg8" && terres < 8) || (o.id === "reg6" && terres < 6)) out.push(`${o.id} : ${terres} cases à atteindre`);
+  }
+  return out;
 }
 
 /** Niveau d'une graine : 1 douce, 2 normale, 3 rude (src/data/generation.ts, NIVEAUX). */

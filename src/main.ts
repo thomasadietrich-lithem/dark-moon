@@ -5041,6 +5041,8 @@ requestAnimationFrame(draw);
 
 /** Accès pour les navigateurs automatisés (socle §4). */
 (window as unknown as { darkmoon: object }).darkmoon = {
+  /** Fil MODE LIBRE : voisines de chaque case pour le joueur, sans barque (contrôle de src/data/terrains.json). */
+  voisinsJoueur: () => map.fiches.map((_, i) => map.voisins(i).sort((x, y) => x - y)),
   /**
    * C540 : essai des fronts sans faire tourner le temps : `n` attaques espacées de `pas` jours (foyers mis à jour à
    * chaque fois) ; rend, pour chacune, les foyers de sortie et les secteurs visés. Les bandes créées sont retirées.
