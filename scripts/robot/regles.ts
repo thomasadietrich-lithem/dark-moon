@@ -2,6 +2,7 @@
  * Le contrôle : des règles vérifiées à chaque image pendant que le robot joue, toutes tirées de défauts signalés par
  * Thomas. Chaque défaut dit quoi, où et quand. Pour en ajouter une : une ligne dans REGLES, une vérification ici.
  */
+import type { Bande } from "../../src/core/combat";
 import { ecran } from "./espion";
 import { lire } from "./lecture";
 import { Rythme } from "./rythme";
@@ -11,7 +12,9 @@ export const REGLES = {
   fleche_sans_bande: "Une flèche ennemie est dessinée sans sa troupe",
   prise_sans_troupe: "Une case est en train d'être prise sans troupe visible",
   ennemis_invisibles: "La roue dit qu'il y a des ennemis sur la case, mais on n'y voit personne",
-  troupe_clignote: "Une troupe disparaît puis réapparaît",
+  troupe_clignote: "Une troupe n'est pas dessinée là où elle devrait se voir",
+  troupe_cachee_vue: "Une troupe se voit alors qu'elle est cachée par la brume",
+  troupe_couleur_brume: "Une troupe sous la brume est en couleur au lieu d'une ombre",
   troupe_sur_eau: "Une troupe marche sur l'eau",
   cadenas_fantome: "Un cadenas est affiché sur une case ouverte",
   foyer_chez_vous: "Un foyer ennemi est sur une case du joueur",
@@ -47,7 +50,7 @@ const A_VOIR: ReadonlySet<Regle> = new Set<Regle>(["valide_d_avance", "sans_prog
 
 type Mesure = { type?: string; region?: number };
 /** Jours laissés au chevron pour paraître, à une prise pour montrer sa troupe, à un objectif pour avancer. */
-const DELAI_CHEVRON = 12, DELAI_PRISE = 3, DELAI_PROGRES = 270, DELAI_RETOUR = 6, DELAI_FLECHE = 1;
+const DELAI_CHEVRON = 12, DELAI_PRISE = 3, DELAI_PROGRES = 270, DELAI_FONDU = 3, DELAI_FLECHE = 1;
 
 export class Controle {
   readonly defauts = new Map<string, Defaut>();
@@ -57,7 +60,8 @@ export class Controle {
   private pose: number | null = null;
   /** Case montrée par le chevron pendant l'objectif en cours. */
   montree: number | null = null;
-  private vues = new Map<number, { jour: number; tuile: number; vers: number | undefined }>();
+  /** Troupes dont l'affichage ne suit pas la règle de la brume, et depuis quand. */
+  private ecarts = new Map<number, { regle: Regle; jour: number }>();
   private prises = new Map<number, { jour: number; p: number }>();
   private seules = new Map<number, number>();
   private mouille = new Map<string, number>();
@@ -189,18 +193,19 @@ export class Controle {
       else if (jour - x.jour > DELAI_PRISE) this.signaler("prise_sans_troupe", f.id, `Case ${f.id} prise à ${Math.round(j.p * 100)} %, aucune troupe dessinée dessus depuis ${DELAI_PRISE} jours.`, f.id);
     }
     for (const id of [...this.prises.keys()]) if (!enPrise.has(id)) this.prises.delete(id);
-    // une troupe vue ne disparaît pas sur place, et ne revient pas quelques jours plus tard
+    // règle de la brume (C562, Thomas, 2026-12-22 10 h 50) : une troupe se voit quand elle le doit, et seulement là
     for (const b of B.bandes) {
-      if (b.pv <= 0 || enCombat(b.tuile) || b.tuile === map.citadelle) { this.vues.delete(b.id); continue; }
-      const e = ecran.bandes.get(b.id), avant = this.vues.get(b.id);
-      if (e && e.a >= 0.05) {
-        const trou = avant ? jour - avant.jour : 0;
-        if (avant && trou > 1 && trou < DELAI_RETOUR) this.signaler("troupe_clignote", "", `Troupe ${b.id} : visible case ${avant.tuile}, invisible ${trou.toFixed(1)} jours, puis visible case ${b.tuile}.`, b.tuile);
-        this.vues.set(b.id, { jour, tuile: b.tuile, vers: b.vers });
-      } else if (avant && jour - avant.jour > 1 && avant.tuile === b.tuile && avant.vers === b.vers && jour - avant.jour < DELAI_RETOUR) {
-        this.signaler("troupe_clignote", "sur place", `Troupe ${b.id} : disparue de la case ${b.tuile} sans avoir bougé.`, b.tuile);
-      }
+      if (b.pv <= 0 || (enCombat(b.tuile) && b.vers === undefined) || b.tuile === map.citadelle) { this.ecarts.delete(b.id); continue; }
+      const e = ecran.bandes.get(b.id), peinte = !!e && e.a >= 0.05, doit = this.doitSeVoir(b, jour);
+      const r = e ? map.regionAt(e.x, e.y) : null;
+      const ecart = peinte !== doit ? (doit ? "troupe_clignote" : "troupe_cachee_vue") : peinte && !e.ombre && r !== null && map.hidden.has(r) ? "troupe_couleur_brume" : null;
+      const avant = this.ecarts.get(b.id);
+      if (ecart === null) { this.ecarts.delete(b.id); continue; }
+      if (avant?.regle !== ecart) { this.ecarts.set(b.id, { regle: ecart, jour }); continue; }
+      // le fondu d'apparition ou de disparition prend un court instant
+      if (jour - avant.jour >= DELAI_FONDU) this.signaler(ecart, "", `Troupe ${b.id}, case ${b.tuile}${b.vers === undefined ? " à l'arrêt" : ` vers ${b.vers}`} : ${DELAI_FONDU} jours de suite.`, b.tuile);
     }
+    for (const id of [...this.ecarts.keys()]) if (!B.bandes.some((b) => b.id === id)) this.ecarts.delete(id);
     // personne ne marche sur l'eau, sauf sur un pont ou un lac gelé
     if (!map.gele) {
       for (const [id, e] of ecran.bandes) if (e.marche) this.eau(`bande ${id}`, e.x, e.y);
@@ -221,6 +226,16 @@ export class Controle {
       this.hantees.set(id, depuis);
       if (jour - depuis >= DELAI_PRISE) this.signaler("ennemis_invisibles", id, `Case ${id} : refusée pour « ${raison} » depuis ${DELAI_PRISE} jours, aucune troupe dessinée (occupation ${Math.round(B.corruption[id] ?? 0)} %).`, id);
     }
+  }
+
+  /**
+   * À l'arrêt : case découverte, ou cachée qui touche le territoire. En annonce : pareil, ou arrivée découverte. En
+   * marche : départ ou arrivée découverts. Sinon, rien.
+   */
+  private doitSeVoir(b: Bande, jour: number): boolean {
+    const map = this.p.map(), vu = (id: number): boolean => !map.hidden.has(id), nous = (id: number): boolean => map.statuts.get(id) === "possede";
+    if (b.vers !== undefined && b.depart !== undefined && jour >= b.depart) return vu(b.tuile) || vu(b.vers);
+    return vu(b.tuile) || nous(b.tuile) || map.voisins(b.tuile).some(nous) || (b.vers !== undefined && vu(b.vers));
   }
 
   private eau(qui: string, x: number, y: number): void {

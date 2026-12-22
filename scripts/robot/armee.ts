@@ -91,7 +91,7 @@ export class Armee {
     // un foyer s'éteint avec une escouade dessus : la roue propose alors « Purifier », et ses gardiens sortent
     for (const id of this.foyers()) {
       if (map.hidden.has(id) || map.fermees.has(id) || out.some((c) => c.tuile === id)) continue;
-      if (map.voisinsTerre(id).some((v) => this.possede(v))) out.push({ tuile: id, bandes: [], poids: id === this.passage ? 7 : 4, quoi: "éteindre le foyer" });
+      if (this.possede(id) || map.voisinsTerre(id).some((v) => this.possede(v))) out.push({ tuile: id, bandes: [], poids: id === this.passage ? 7 : 4, quoi: "éteindre le foyer" });
     }
     return out.sort((a, b) => b.poids - a.poids);
   }

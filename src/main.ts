@@ -459,6 +459,9 @@ let tourPeinte: { x: number; y: number; region: number } | null = null;
 
 /** Dernière place où chaque bande se tenait arrêtée (départ de sa prochaine marche, C296). */
 const reposBandes = new Map<number, [number, number]>();
+/** C562 : fondu (0 à 1) de chaque bande, heure du dernier calcul, et dernier point où elle était visible. */
+const fonduBandes = new Map<number, number>(), fonduT = new Map<number, number>(), vueEn = new Map<number, [number, number]>();
+const FONDU_BANDE = 0.6;
 
 /** Escouade choisie (on l'a touchée) : la prochaine case touchée devient sa destination. */
 let escouadeChoisie: number | null = null;
@@ -2579,7 +2582,7 @@ function majFoyersJeu(): void {
   // tombé) donne +5 au Clergé, une fois, sans multiplier par l'année
   for (const f of jeu.foyers as Foyer[]) if (f.eteint && purifies.includes(f.tuile)) jeu.influence.clerge = Math.min(100, jeu.influence.clerge + CLERGE_PURIFIER);
 }
-const CLERGE_PURIFIER = 5;
+const CLERGE_PURIFIER = 3;
 /** Nos cases du bord, avec leur secteur et le nombre de cases à traverser depuis `depart`. */
 function casesFront(depart: number): CaseFront[] {
   const pas = new Map<number, number>([[depart, 0]]);
@@ -2674,6 +2677,11 @@ function cranesEcrits(n: number): number { return palierCalme() ? plafonner(n) :
  * paliers de crânes, au plus 1 bande au hasard ou de foyer en vie pendant le premier palier, 2 ensuite ; les sorties au
  * hasard sont deux fois plus espacées ; une lune de sang sort en 2 groupes au plus.
  */
+/** C560 : bandes ennemies en vie, toutes origines, sauf les gardiens d'un foyer qu'on purifie. */
+function bandesEnVie(): number {
+  return jeu.bataille.bandes.filter((b) => b.pv > 0 && !b.gardien).length;
+}
+const BANDES_TOTAL_APRES = 3;
 function bandesHasardMax(): number {
   if (!paliersCranes().length) return BANDES_HASARD_MAX;
   return palierCalme() ? 1 : 2;
@@ -2703,7 +2711,8 @@ function apparition(famille: Famille): void {
     // les attaques écrites dans l'atelier gardent leur place dans le plafond de 2 (fil des événements, révision 10)
     const reservees = (SC.attaques ?? []).filter((a) => (jeu.attaquesEcrites ??= {})[a.id] !== -1).length;
     if ((jeu.attaques ?? 0) + reservees >= ATTAQUES_MAX_S01) return;
-  } else if (jeu.bataille.bandes.filter((b) => b.pv > 0 && (paliersCranes().length ? !b.gardien && !Object.values(jeu.bandesEcrites ?? {}).includes(b.id) : !b.butFixe || b.hasard)).length >= bandesHasardMax()) return;
+  } else if (paliersCranes().length && !palierCalme() && bandesEnVie() >= BANDES_TOTAL_APRES) return;
+  else if (jeu.bataille.bandes.filter((b) => b.pv > 0 && (paliersCranes().length ? !b.gardien && !Object.values(jeu.bandesEcrites ?? {}).includes(b.id) : !b.butFixe || b.hasard)).length >= bandesHasardMax()) return;
   // C443 (Thomas, 2026-12-21 10 h 29 : « j'arrive à l'année 3, j'ai toujours pas d'attaque » en mission 5) : dès la
   // mission 3 et en partie libre, le plafond ne compte que les bandes au hasard présentes sur la carte, pas les attaques
   // écrites à venir (s05 en a 3, ce qui bloquait toute bande au hasard pendant la mission)
@@ -2908,6 +2917,8 @@ function combats(): void {
       continue;
     }
     if (horloge.jour < etat + (a.delai_jours ?? 0)) continue;
+    // C560 (s05) : après l'objectif 3, 3 bandes en vie au plus, écrites comprises (gardiens exclus) : l'attaque attend
+    if (paliersCranes().length && !palierCalme() && a.but !== "incendier" && bandesEnVie() >= BANDES_TOTAL_APRES) continue;
     jeu.attaquesEcrites[a.id] = -1;
     jeu.attaques = (jeu.attaques ?? 0) + 1;
     jeu.premiereAttaque = true;
@@ -4517,10 +4528,10 @@ function ombresBandes(g: CanvasRenderingContext2D, liste: DispoBande[], t: numbe
     dessinerBande(gOmbre, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined, d.dir);
     gOmbre.setTransform(1, 0, 0, 1, 0, 0);
     gOmbre.globalCompositeOperation = "source-atop";
-    gOmbre.fillStyle = "#0b0910";
+    gOmbre.fillStyle = "#4b4658";
     gOmbre.fillRect(0, 0, w, h);
     g.save();
-    g.globalAlpha = (0.34 + 0.08 * Math.sin(t * 1.3 + d.b.id)) * (d.a ?? 1);
+    g.globalAlpha = (0.5 + 0.08 * Math.sin(t * 1.3 + d.b.id)) * (d.a ?? 1);
     g.drawImage(tampOmbre, 0, 0, w, h, x0, y0, L, H);
     g.globalAlpha = d.a ?? 1;
     etendardHorsBrume(g, d.b.famille, d.x, d.y, t, d.b.id, d.y - 18);
@@ -4537,17 +4548,17 @@ function bandesSurBrume(g: CanvasRenderingContext2D, liste: DispoBande[], annonc
   dessinerElementsScenario(g, px, t);
   dessinerSurprises(g, px);
   ombresBandes(g, liste, t);
-  for (const an of annonces) if (liste.some((d) => d.b === an.b && !d.ombre && d.nuage)) dessinerAnnonce(g, an.b, an.ch, jour);
-  // C550 : les bandes visibles sur une case encore cachée, au-dessus des nuages
+  for (const an of annonces) if (liste.some((d) => d.b === an.b && (d.ombre || d.nuage))) dessinerAnnonce(g, an.b, an.ch, jour);
+  // C562 bis : une bande en marche dont le porteur est déjà sur une case découverte reste en couleur
   for (const d of liste) if (!d.ombre && d.nuage) dessinerUneBande(g, d, t, px, jour);
   // C534 : l'œil d'agression (et le « ! » du réveil) des bandes visibles, au-dessus de la brume
   for (const d of liste) {
-    if (d.ombre || d.colonne || d.b.dort || (d.a ?? 1) < 1) continue;
+    if (d.colonne || d.b.dort || (d.a ?? 1) < 1) continue;
     const ev = d.b.eveilA !== undefined ? jour - d.b.eveilA : 99;
     if ((d.b.eveilJusqu ?? -1) > jour || ev < 2.5) dessinerOeil(g, d.x, d.y, ev < 2.5 ? ev / 2.5 : undefined);
   }
   // C498 : les « z z z » des bandes endormies visibles, au-dessus des nuages
-  for (const d of liste) if (!d.ombre && d.b.dort && d.b.vers === undefined && !d.colonne && (d.a ?? 1) >= 1) dessinerZzz(g, d.x, d.y, t, px);
+  for (const d of liste) if (d.b.dort && d.b.vers === undefined && !d.colonne && (d.a ?? 1) >= 1) dessinerZzz(g, d.x, d.y, t, px);
 }
 
 /** Une bande visible (au repos ou en colonne). */
@@ -4731,8 +4742,14 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     // sur une case découverte OU sur une case cachée qui touche votre territoire, à l'arrêt comme en marche, au-dessus
     // de la brume, sans découvrir le terrain. Plus loin, rien. Une flèche ne se montre qu'avec sa bande : jamais entre
     // deux cases cachées loin de chez vous, jamais sans troupe au bout.
+    // C562 (Thomas, 2026-12-22 10 h 50 : « combien de fois… 15 fois ? », remplace C550) : EN MARCHE ou en annonce,
+    // rien ne se montre (soldats, colonne, flèche, teinte) si la case de départ ET la case d'arrivée sont cachées. À
+    // L'ARRÊT, une bande posée sur une case cachée qui touche votre territoire se voit au-dessus de la brume, en fondu
+    // à l'arrivée et au départ (elle s'efface sur place, sans marcher dans la brume). Plus loin : rien.
     const montre = (id: number) => vu(id) || contigu(id);
-    let visible = montre(b.tuile);
+    const enMarche = b.vers !== undefined && b.depart !== undefined && jour >= b.depart;
+    const annonce = b.vers !== undefined && b.depart !== undefined && jour < b.depart;
+    let visible = enMarche ? vu(b.tuile) || vu(b.vers!) : montre(b.tuile) || (annonce && vu(b.vers!));
     if (b.vers !== undefined && b.depart !== undefined && b.arrivee !== undefined) {
       const [x1, y1] = place(b, b.vers);
       const p = Math.min(1, Math.max(0, (jour - b.depart) / (b.arrivee - b.depart)));
@@ -4742,9 +4759,8 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       dir = [nx - x, ny - y];
       // C414 : pendant l'annonce, la bande reste groupée sur sa case, tournée vers sa destination
       colonne = jour < b.depart ? undefined : { ch, L: ch.cum[ch.cum.length - 1] * p };
-      if (jour < b.depart && visible) annonces.push({ b, ch });
+      if (jour < b.depart && visible && (vu(b.tuile) || vu(b.vers))) annonces.push({ b, ch });
       if (Math.hypot(dir[0], dir[1]) < 1e-3) dir = undefined;
-      if (jour >= b.depart) visible ||= montre(b.vers);
     }
     // arrivée : la bande vient de loin, à l'opposé de la citadelle, et sort peu à peu de la brume (3 jours de jeu)
     let a = 1;
@@ -4758,14 +4774,31 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       dir ??= [-dx / n, -dy / n];
       a = Math.min(1, k * 1.4);
     }
-    positionsBandes.set(b.id, [x, y]);
+    // C562 : fondu d'apparition et de disparition ; une bande qui disparaît s'efface là où on l'a vue en dernier
+    const f0 = fonduBandes.get(b.id) ?? (visible ? 0 : 0);
+    const f1 = Math.max(0, Math.min(1, f0 + (visible ? 1 : -1) * Math.max(0, t - (fonduT.get(b.id) ?? t)) / FONDU_BANDE));
+    fonduBandes.set(b.id, f1);
+    fonduT.set(b.id, t);
+    if (visible) vueEn.set(b.id, [x, y]);
+    else if (f1 > 0.01 && vueEn.has(b.id)) {
+      [x, y] = vueEn.get(b.id)!;
+      colonne = undefined;
+      dir = undefined;
+    }
+    const peint = visible || (f1 > 0.01 && vueEn.has(b.id));
+    a *= f1;
+    if (peint) positionsBandes.set(b.id, [x, y]);
     derniereE.set(b.id, [x, y]);
     // dans la brume : seulement des ombres qui rôdent, sur les cases au bord de ce qu'on voit (Thomas, 2026-12-16)
     // C521 (Thomas, 2026-12-21 22 h 01 : « on les voit pas apparaître dans la brume », signalé plusieurs fois) :
     // une bande visible sur une case encore sous les nuages se dessine AU-DESSUS des nuages (passe « brume »)
     // sur une case cachée (ou en route vers elle) : dessinée dans la passe « brume », au-dessus des nuages
     const sousNuages = !vu(b.tuile) || (b.vers !== undefined && jour >= (b.depart ?? 0) && !vu(b.vers));
-    if (visible) aDessiner.push({ b, x, y, dir, ombre: false, nuage: sousNuages, colonne: a < 1 ? undefined : colonne, a });
+    // C562 bis (Thomas, 2026-12-22 10 h 58, dessin convenu au départ) : là où la bande passe sous la brume, ses soldats ne
+    // sont que des ombres grises SOUS le brouillard, avec le vrai étendard visible à travers ; jamais en couleur dessus
+    const rg = map.regionAt(x, y);
+    const dansBrume = rg !== null && rg !== undefined ? map.hidden.has(rg) : sousNuages;
+    if (peint && a > 0.01) aDessiner.push({ b, x, y, dir, ombre: dansBrume || !visible, nuage: sousNuages, colonne: a < 1 || dansBrume ? undefined : colonne, a });
   }
   aDessiner.sort((u, v) => u.y - v.y);
   dispoBandes = { t, liste: aDessiner, annonces };
@@ -4775,7 +4808,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   }
   // C416 (Thomas, 2026-12-20 21 h 25) : dès qu'une bande ennemie devient visible, le jeu repasse à ×1
   for (const d of aDessiner) {
-    if (d.ombre || bandesVues.has(d.b.id)) continue;
+    if (bandesVues.has(d.b.id)) continue;
     bandesVues.add(d.b.id);
     if (horloge.vitesse !== VITESSES[0]) horloge.vitesse = VITESSES[0];
   }

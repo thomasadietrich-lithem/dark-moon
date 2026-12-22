@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.363 (2026-12-22)
+
+- C562 (Thomas, 10 h 50 et 10 h 58) : entre deux cases cachées, plus rien (soldats, colonne, flèche, teinte). Au bord du territoire sous la brume : ombres grises sous le brouillard et vrai étendard visible à travers, en fondu. Essai image par image : claude/outils/essai_brume_c562.cjs.
+- C560 (mission 5) : Purifier +3 de Clergé ; après l'objectif 3, 3 bandes en vie au plus (écrites comprises, une attaque écrite attend sa place) ; le robot purifie les foyers. s05 rév. 57 (chiffres de rév. 56 ; cadence de rév. 57 pas encore codée).
+
 ## 0.0.362 (2026-12-22)
 
 - C559 (mission 5) : pendant « Tenir » et la fin, plus de lune du calendrier ni de pleine lune ordinaire (la Lune Noire seule) ; vagues finales à 1 case du territoire, côté le moins défendu ; −4 de Peur de plus par bande finale abattue.

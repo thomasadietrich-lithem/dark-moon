@@ -3,8 +3,8 @@
  * bandes, les flèches et les jauges au moment où le jeu les peint (branché par brancher.mjs, jamais dans le jeu publié).
  */
 export const ecran = {
-  /** Bandes ennemies peintes : numéro, place, transparence, en marche ou non. */
-  bandes: new Map<number, { x: number; y: number; a: number; marche: boolean }>(),
+  /** Bandes ennemies peintes : numéro, place, transparence, en marche ou non, en ombre grise sous la brume ou en couleur. */
+  bandes: new Map<number, { x: number; y: number; a: number; marche: boolean; ombre: boolean }>(),
   /** Flèches rouges d'annonce peintes. */
   annonces: [] as { id: number; de: number; vers: number | undefined }[],
   /** Jauges « épées » (case en train d'être prise) : place à l'écran et avancement de 0 à 1. */
