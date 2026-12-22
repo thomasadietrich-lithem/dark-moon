@@ -1,0 +1,30 @@
+{
+  "id": "essai",
+  "famille": "tenir",
+  "titre": "Essai de trame",
+  "synopsis": "Une trame d'essai pour le générateur. Elle ne sert qu'aux tests.",
+  "depart": { "age": [1, 3], "stocks": { "or": 50, "bois": 30, "nourriture": 30 }, "influence": { "a": 20 }, "peur": 10 },
+  "roles": [
+    { "id": "avant_poste", "anneau": [1, 2], "possede": true },
+    { "id": "repaire", "anneau": [3, 6], "biomes": ["landes", "friche", "bois", "pre"], "loin_de": "@avant_poste" },
+    { "id": "cache", "anneau": [2, 5], "visible": false }
+  ],
+  "menaces": ["squelettes"],
+  "objectifs": [
+    { "id": "essai_age", "texte": "Passer à l'âge suivant", "categorie": "soc", "mesure": { "type": "age", "but": "+1" } },
+    { "id": "essai_lieu", "texte": "Atteindre la cache", "categorie": "ter", "cible_region": "@cache", "mesure": { "type": "possede", "region": "@cache" } }
+  ],
+  "objectif_final": "Prendre le repaire",
+  "objectif_final_action": "revendication",
+  "objectif_final_mesure": { "type": "possede", "region": "@repaire" },
+  "evenements": [
+    { "id": "essai_ouv", "t": "Ouverture", "th": "eco", "ty": "x", "tx": "Texte.", "o": [] },
+    { "id": "essai_fond", "t": "Fond", "th": "eco", "ty": "x", "tx": "Texte.", "o": [] }
+  ],
+  "attaques": [ { "id": "essai_bande", "quand": "metteur", "famille": "@menace", "cranes": 2, "tuile": "@repaire" } ],
+  "metteur": {
+    "evenements": [ { "id": "essai_ouv", "reserve": "ouverture", "objectif": "essai_age" }, { "id": "essai_fond", "reserve": "fond" } ],
+    "attaques": [ { "id": "essai_bande", "entre_jours": [90, 150] } ]
+  },
+  "fin_texte": "Fin."
+}

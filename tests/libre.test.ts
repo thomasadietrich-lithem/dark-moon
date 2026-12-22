@@ -110,3 +110,69 @@ test("partie libre : chaque objectif tiré demande une action et n'est jamais re
     }
   }
 });
+
+// Bibliothèque des trames (fil MODE LIBRE, 2026-12-22) : une trame se pose sur n'importe quelle carte tirée
+import ESSAI from "./trames/essai.json";
+import { genererAvecTrame, problemes } from "../src/world/generation";
+import { TRAMES, textesTrame, type Trame } from "../src/data/trames";
+import { EN } from "../src/i18n/en";
+import { prochaine, batirCalendrier } from "../src/sim/metteur";
+
+test("trames : rôles placés, « @ » remplacés, âge relatif, crânes selon le niveau, rien de la campagne", () => {
+  const tr = ESSAI as unknown as Trame;
+  let posees = 0;
+  for (let g = 1; g <= 300; g += 7) {
+    const p = genererAvecTrame(g, undefined as never, tr) ?? null;
+    if (!p) continue;
+    posees++;
+    const sc = p.scenario as typeof p.scenario & { trame?: string; peur_depart?: number };
+    assert.equal(p.trame, "essai");
+    assert.ok(!JSON.stringify(sc).includes('"@'), `graine ${g} : un « @ » reste`);
+    assert.ok(p.age >= 1 && p.age <= 3, "âge de la trame");
+    const age = sc.objectifs.find((o) => o.id === "essai_age")!;
+    assert.equal(age.mesure!.but, p.age + 1);
+    assert.equal(age.texte, `Passer à l'âge ${["", "I", "II", "III", "IV", "V"][p.age + 1]}`);
+    assert.deepEqual(sc.evenements.map((e) => e.id), ["essai_ouv", "essai_fond"]);
+    assert.equal(sc.attaques![0].famille, "squelettes");
+    assert.equal(sc.attaques![0].cranes, Math.max(1, 2 + p.niveau - 2));
+    assert.equal(sc.attaques![0].tuile, p.roles!.repaire);
+    assert.ok(sc.cases_depart!.some((c) => c.region === p.roles!.avant_poste), "avant-poste à vous");
+    assert.ok(sc.regions_visibles!.includes(p.roles!.repaire) && !sc.regions_visibles!.includes(p.roles!.cache) || sc.cases_depart!.some((c) => c.region === p.roles!.cache) || p.anneaux[p.roles!.cache] === 1);
+    assert.equal(sc.peur_depart, 10);
+    assert.deepEqual(problemes(p), [], `graine ${g}`);
+    // le metteur ouvre l'événement d'ouverture du premier objectif
+    const cal = batirCalendrier(g, sc.metteur!);
+    const e = prochaine(cal, sc.metteur!, { jour: 0, saison: "ete", faits: new Set(), jourFait: {}, options: {}, objectif: "essai_age", objectifFinal: false, peur: 0, aides: [], classee: false, difficulte: "normale" });
+    assert.deepEqual(e, { id: "essai_ouv", reserve: "ouverture" });
+  }
+  assert.ok(posees >= 30, `la trame se pose sur la plupart des graines (${posees}/43)`);
+});
+
+test("trames : chaque trame de la bibliothèque se pose, sans « @ » restant ni texte sans traduction", () => {
+  for (const tr of TRAMES) {
+    let n = 0;
+    for (let g = 1; g <= 120; g += 3) {
+      const p = genererAvecTrame(g, undefined as never, tr);
+      if (!p) continue;
+      n++;
+      assert.ok(!JSON.stringify(p.scenario).includes('"@'), `${tr.id}, graine ${g}`);
+      assert.deepEqual(problemes(p), [], `${tr.id}, graine ${g}`);
+      for (const o of p.scenario.objectifs) assert.ok(o.mesure, `${tr.id} : objectif ${o.id} sans mesure`);
+    }
+    assert.ok(n >= 20, `${tr.id} se pose sur ${n}/40 graines seulement`);
+    const manquants = textesTrame(tr).filter((x) => !(tr.en ?? {})[x] && !EN[x]);
+    assert.deepEqual(manquants, [], `${tr.id} : textes sans anglais`);
+    for (const e of tr.evenements) assert.ok(e.id.startsWith(`${tr.id}_`), `${tr.id} : l'événement ${e.id} doit commencer par l'id de la trame`);
+  }
+});
+
+test("trames : les trois niveaux puisent dans trois groupes de familles différents", () => {
+  const base = ESSAI as unknown as Trame;
+  const fam = ["tenir", "reprendre", "etendre", "survivre"].map((f, i) => ({ ...base, id: `t${i}`, famille: f }));
+  for (let g = 1; g <= 60; g++) {
+    const p = genererPartie(g, undefined, fam);
+    const f = fam.find((t) => t.id === p.trame)!.famille;
+    const groupe = ["tenir", "reprendre", "etendre", "survivre", "gouverner", "enqueter", "batir", "courir"].indexOf(f) % 3;
+    if (p.trame) assert.equal(groupe, niveauDe(g) - 1, `graine ${g} : ${f}`);
+  }
+});
