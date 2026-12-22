@@ -1222,3 +1222,18 @@ test("C553 : une escouade recrutée à la citadelle soutient aussitôt le combat
   assert.ok(B.soutiens.some((x) => x.combat === 1 && x.de === 0 && x.camp === "allie" && x.citadelle), "la citadelle soutient");
   assert.ok(B.soutiens.some((x) => x.combat === 1 && x.de === 0 && x.camp === "allie" && !x.citadelle), "l'escouade de la citadelle soutient aussi");
 });
+
+test("s05 rév. 54 : la fin compte les bandes depuis son ouverture, « tenir » attend la Lune Noire ET une bande battue", async () => {
+  const { chargerObjectifs, OBJECTIFS } = await import("../src/data/objectifs");
+  const { S05 } = await import("../src/data/scenarios/s05");
+  chargerObjectifs(S05 as never);
+  const fin = OBJECTIFS.find((o) => o.id === "final")!, tenir = OBJECTIFS.find((o) => o.id === "tenir")!;
+  const base = { explorations: 0, possedees: 0, champs: 0, scieries: 0, escouades: 0, age: 4, luneSang: 0, tour: 0, population: 10, maisons: 1, affaires: 0, faits: [], depotVivres: 0, vivres: 0, bois: 0, joursHiver: 0, recherches: 0, briqueteries: 0, briques: 0 } as never as Record<string, unknown>;
+  // 5 bandes battues avant la fin : le compteur de la fin part de 0
+  assert.equal(fin.mesure({ ...base, bandesDetruites: 5, detruitesFamille: { morts: 5 }, detruitesObjectif: 0, detruitesFamilleObjectif: { morts: 0 } } as never), 0);
+  assert.equal(fin.mesure({ ...base, bandesDetruites: 9, detruitesObjectif: 5, detruitesFamilleObjectif: { morts: 5 } } as never), fin.but);
+  // joueur passif : la lune levée sans bande battue ne suffit pas ; une bande sans la lune non plus
+  assert.ok(tenir.mesure({ ...base, detruitesObjectif: 0, luneEcriteLevee: () => true } as never) < tenir.but);
+  assert.ok(tenir.mesure({ ...base, detruitesObjectif: 1, luneEcriteLevee: () => false } as never) < tenir.but);
+  assert.equal(tenir.mesure({ ...base, detruitesObjectif: 1, luneEcriteLevee: () => true } as never), tenir.but);
+});

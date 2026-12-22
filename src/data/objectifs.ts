@@ -7,6 +7,11 @@ import type { Scenario } from "./scenarios/s01";
 export interface EtatObjectif {
   /** C463 : crânes abattus depuis le début de l'objectif en cours. */
   cranesTuesObjectif?: number;
+  /** s05 rév. 54 : bandes détruites depuis l'ouverture de l'objectif en cours (toutes, puis par famille). */
+  detruitesObjectif?: number;
+  detruitesFamilleObjectif?: Partial<Record<string, number>>;
+  /** s05 rév. 54 : la lune de sang écrite de ce rang est levée (son jour est atteint). */
+  luneEcriteLevee?: (rang: number) => boolean;
   /** s04 rév. 25 : lignes cochées de l'objectif (parties). */
   partiesCochees?: (id: string) => boolean[];
   /** s04 rév. 26 : lieu rénové (bouton « Rénover »). */
@@ -169,7 +174,11 @@ export function chargerObjectifs(sc: Scenario): void {
     const cons = mo?.type === "construit" && mo.id ? { but: butS, mesure: (e: EtatObjectif) => e.construit?.(mo.id!) ?? 0 } : undefined;
     // parties libres (2026-12-22) : la bande d'une attaque écrite est détruite, comme pour la fin
     const att = mo?.type === "attaque_detruite" ? { but: 1, mesure: (e: EtatObjectif) => ((e.attaquesDetruites ?? []).includes((m as { attaque?: string }).attaque ?? "") ? 1 : 0) } : undefined;
-    OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? cons ?? pos ?? imp ?? iso ?? ag ?? fsp ?? fs ?? ps ?? rep ?? att ?? { but: 1, mesure: () => 0 }) });
+    // s05 rév. 54 (Thomas, 2026-12-22 10 h 21) : { type: "tenir_lune", rang, bandes } = la lune écrite de ce rang est
+    // levée ET au moins `bandes` bandes détruites depuis l'ouverture de l'objectif ; jamais par le temps seul
+    const tl = mo?.type === "tenir_lune" ? (() => { const t = m as { rang?: number; bandes?: number }; const nb = t.bandes ?? 1;
+      return { but: nb + 1, mesure: (e: EtatObjectif) => Math.min(nb, e.detruitesObjectif ?? 0) + (e.luneEcriteLevee?.(t.rang ?? 1) && (e.detruitesObjectif ?? 0) >= nb ? 1 : 0) }; })() : undefined;
+    OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? cons ?? pos ?? imp ?? iso ?? ag ?? fsp ?? fs ?? ps ?? rep ?? att ?? tl ?? { but: 1, mesure: () => 0 }) });
   }
   // s02 rév. 20 (Thomas, 2026-12-19 10 h 34) : { type: "batiment", id, niveau } = atteindre ce niveau (construction finie)
   const fm = sc.objectif_final_mesure;
@@ -186,8 +195,12 @@ export function chargerObjectifs(sc: Scenario): void {
     // C463 (s05 rév. 35) : { type: "ennemis_elimines", but, depuis: "debut_objectif" } = crânes abattus depuis l'ouverture de la fin
     : fm?.type === "ennemis_elimines" ? { but: (fm as { but?: number }).but ?? 5, mesure: (e: EtatObjectif) => Math.min((fm as { but?: number }).but ?? 5, e.cranesTuesObjectif ?? 0) }
     // C466 (s05 rév. 37, Thomas 2026-12-21 15 h 20) : { type: "bandes_detruites", but, famille? } = bandes détruites depuis le début de la mission
-    : fm?.type === "bandes_detruites" ? (() => { const f = fm as { but?: number; famille?: string }; const but = f.but ?? 5;
-        return { but, mesure: (e: EtatObjectif) => Math.min(but, f.famille ? (e.detruitesFamille?.[f.famille] ?? 0) : (e.bandesDetruites ?? 0)) }; })()
+    // s05 rév. 54 : avec depuis "debut_objectif", le compteur part de 0 à l'ouverture de la fin
+    : fm?.type === "bandes_detruites" ? (() => { const f = fm as { but?: number; famille?: string; depuis?: string }; const but = f.but ?? 5;
+        const obj = f.depuis === "debut_objectif";
+        return { but, mesure: (e: EtatObjectif) => Math.min(but, obj
+          ? (f.famille ? (e.detruitesFamilleObjectif?.[f.famille] ?? 0) : (e.detruitesObjectif ?? 0))
+          : (f.famille ? (e.detruitesFamille?.[f.famille] ?? 0) : (e.bandesDetruites ?? 0))) }; })()
     : fm?.type === "lune" ? { but: 1, mesure: (e: EtatObjectif) => ((e.lunesSangPassees ?? 0) >= ((fm as { rang?: number }).rang ?? 1) ? 1 : 0) }
     : undefined;
   OBJECTIFS.push({ id: "final", titre: sc.objectif_final, ...(parScenario ?? FINAL[sc.id] ?? { but: 1, mesure: (e: EtatObjectif) => e.tour }) });

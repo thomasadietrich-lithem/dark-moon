@@ -242,6 +242,8 @@ export class Bataille {
   /** Un tirage (0 à 1) sur la graine de la partie. */
   /** C549 : fusions de bandes bloquées [bande disparue, bande qui reste], à lire puis vider par le jeu. */
   fusions: [number, number][] = [];
+  /** C555 : plafond de crânes de la mission (plafond_cranes) ; une fusion ne le dépasse jamais. */
+  plafondCranes = 5;
 
   hasard(): number {
     const r = this.rng();
@@ -454,7 +456,7 @@ export class Bataille {
             : (a: number) => carte.possede(a);
           const detour = this.versCible(b.tuile, carte, but, (x) => occupee(x, b));
           if (detour !== null && !occupee(detour, b)) pas = detour;
-          else if (bloqueur && !bloqueur.gardien && !bloqueur.dort && bloqueur.famille === b.famille) {
+          else if (bloqueur && !bloqueur.gardien && !bloqueur.dort && bloqueur.famille === b.famille && bloqueur.cranes + b.cranes <= this.plafondCranes) {
             this.fusionner(b, bloqueur, jour);
             continue;
           }

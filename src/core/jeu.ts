@@ -735,6 +735,12 @@ export class Jeu {
   classee?: boolean;
   /** C463 : crânes abattus au début de l'objectif en cours (mesure « ennemis_elimines »). */
   cranesAuDebut?: number;
+  /** Choix durs (2026-12-22) : lignes de la cloche à venir, jour tiré à la graine ; gardées dans la sauvegarde. */
+  echos?: { jour: number; titre: string; texte: string }[];
+  /** s05 rév. 54 : bandes détruites (toutes, par famille) à l'ouverture de l'objectif en cours. */
+  detruitesAuDebut?: { total: number; fam: Partial<Record<string, number>> };
+  /** s05 rév. 54 : vagues finales (une bande à la fois) : bande en vie, jour de la mort de la précédente, cases de sortie. */
+  vagueFin?: { bande?: number; mort?: number; sorties: number[] };
   /** C467 : liste des objectifs de la mission au début de la partie ; si le scénario l'a changée, la sauvegarde repart de zéro. */
   idsObjectifs?: string;
   /** C462 : lunes de sang écrites par le scénario déjà passées (quand le calendrier continue à côté). */

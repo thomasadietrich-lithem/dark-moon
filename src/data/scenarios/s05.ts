@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 52,
+ "revision": 55,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -187,20 +187,34 @@ export const S05: Scenario = {
    "note": "Notion : case attaquée, incendie, reprise (jamais apprise avant). L'attaque feu_cote met le feu à une case au début de l'objectif.",
    "action_attendue": "combat",
    "note_ordre": "Thomas, 2026-12-21 17 h 01 : « La case incendiée apparaît avant l'objectif. » L'objectif s'ouvre D'ABORD, puis l'attaque feu_cote démarre (annonce, convergence, feu). Plus de champ attend."
+  },
+  {
+   "id": "tenir",
+   "texte": "Tenir jusqu'à la Lune Noire",
+   "categorie": "mil",
+   "difficulte": 2,
+   "mesure": {
+    "type": "tenir_lune",
+    "rang": 3,
+    "bandes": 1,
+    "note": "Validé quand la Lune Noire (rang 3) est levée ET qu'au moins 1 bande a été détruite depuis l'ouverture de l'objectif. Jamais par le temps seul."
+   },
+   "action_attendue": "combat",
+   "note": "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. »"
   }
  ],
  "objectif_final": "Abattre 5 bandes de squelettes",
  "objectif_final_mesure": {
   "type": "bandes_detruites",
   "but": 5,
-  "depuis": "debut_mission",
+  "depuis": "debut_objectif",
   "famille": "morts",
-  "note": "Thomas, 2026-12-21 15 h 20 : « Abattre 5 escouades de squelettes plutôt. » Compte les bandes de morts entièrement détruites depuis le début de la mission (les 3 bandes de l'incendie, les lunes de sang, la Lune Noire…), pour que la fin ne dépende pas d'une seule bande. Compteur « 2/5 » sur la barre."
+  "note": "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. » Le compteur part de 0 à l'ouverture de la fin."
  },
  "evenements_cles": [
   {
    "id": "veilleurs",
-   "objectif": "_fin",
+   "objectif": "tenir",
    "moment": "debut",
    "si_choix": {
     "evenement": "page",
@@ -311,36 +325,66 @@ export const S05: Scenario = {
     5,
     5
    ],
-   "tx": "Gautier veut doubler le guet sur la côte. Ses hommes demandent du pain en plus, et les pêcheurs ne veulent pas veiller avec eux.",
+   "tx": "Gautier veut un feu d'alerte au bout de la grève. Celui qui l'allumera n'aura pas le temps de rentrer.",
    "o": [
     [
-     "Doubler le guet",
-     {
-      "nou": 6
-     },
-     {
-      "m": 1,
-      "p": -1
-     }
-    ],
-    [
-     "Armer les pêcheurs",
-     {
-      "or": 6
-     },
-     {
-      "m": -1
-     }
-    ],
-    [
-     "Laisser dormir la garnison",
+     "Y envoyer un voleur de poisson",
      {},
      {
-      "p": 1
+      "p": -1,
+      "m": 1
+     },
+     {
+      "morts": 1,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le feu a pris à l'heure. Le poisson volé était pour sa fille."
+      },
+      "role": "dur"
+     }
+    ],
+    [
+     "Payer un passeur et sa barque",
+     {
+      "or": 8
+     },
+     {
+      "p": -1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le passeur est rentré à la rame. Il a rendu une pièce sur deux."
+      },
+      "role": "neutre"
+     }
+    ],
+    [
+     "Laisser la grève sans feu",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La première maison de la grève est vide. La soupe est encore sur la table."
+      },
+      "role": "pire"
      }
     ]
    ],
-   "gravure": "mil_garde"
+   "gravure": "mil_garde",
+   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
   },
   {
    "id": "greniers",
@@ -351,10 +395,31 @@ export const S05: Scenario = {
     5,
     5
    ],
-   "tx": "Dame Ysolde ferme ses greniers aux pêcheurs. Elle garde son grain pour la nuit noire, et le fait savoir.",
+   "tx": "Le grain ne durera pas jusqu'à la nuit noire. Dame Ysolde propose de rayer les vieux de la liste, et commence par sa mère.",
    "o": [
     [
-     "Lui acheter son grain",
+     "Rayer les vieux de la liste",
+     {},
+     {
+      "p": 1
+     },
+     {
+      "gain": {
+       "nou": 12
+      },
+      "morts": 3,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La mère de dame Ysolde est partie la première. Sa chaise est restée à table."
+      },
+      "role": "dur"
+     }
+    ],
+    [
+     "Acheter la réserve de dame Ysolde",
      {
       "or": 10
      },
@@ -363,32 +428,32 @@ export const S05: Scenario = {
      },
      {
       "gain": {
-       "nou": 12
-      }
+       "nou": 10
+      },
+      "role": "neutre"
      }
     ],
     [
-     "Faire ouvrir les greniers par la milice",
+     "Lui laisser la liste",
      {},
      {
       "a": 2,
-      "m": 1
+      "p": 2
      },
      {
-      "gain": {
-       "nou": 12
-      }
-     }
-    ],
-    [
-     "La laisser faire",
-     {},
-     {
-      "p": 1
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La liste raccourcit chaque matin. Dame Ysolde dit que c'est l'encre."
+      },
+      "role": "pire"
      }
     ]
    ],
-   "gravure": "ari_tresor"
+   "gravure": "ari_tresor",
+   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
   },
   {
    "id": "forgeron",
@@ -399,10 +464,32 @@ export const S05: Scenario = {
     5,
     5
    ],
-   "tx": "Un vieux forgeron vit encore près de la mine. Il connaît les galeries, mais il veut être payé en grain, pas en or.",
+   "tx": "Un vieux forgeron connaît les galeries de la mine. Il refuse d'y redescendre : ses onze camarades y sont encore.",
    "o": [
     [
-     "Le payer en nourriture",
+     "Le descendre de force",
+     {},
+     {
+      "m": 1,
+      "p": 1
+     },
+     {
+      "gain": {
+       "fer": 2
+      },
+      "morts": 1,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le forgeron a montré la galerie. Ils sont douze, maintenant."
+      },
+      "role": "dur"
+     }
+    ],
+    [
+     "Lui payer un plan des galeries",
      {
       "nou": 10
      },
@@ -410,15 +497,8 @@ export const S05: Scenario = {
      {
       "gain": {
        "fer": 2
-      }
-     }
-    ],
-    [
-     "Le faire travailler pour la milice",
-     {},
-     {
-      "m": 1,
-      "a": -1
+      },
+      "role": "neutre"
      }
     ],
     [
@@ -426,10 +506,14 @@ export const S05: Scenario = {
      {},
      {
       "p": 1
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
-   "gravure": "peu_forgeron"
+   "gravure": "peu_forgeron",
+   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
   },
   {
    "id": "veilleurs",
@@ -472,8 +556,26 @@ export const S05: Scenario = {
     5,
     5
    ],
-   "tx": "Depuis qu'on a lu la page sur la place, des familles chargent leurs charrettes vers l'est. Elles disent qu'elles reviendront après la nuit noire.",
+   "tx": "Depuis la lecture de la page, des familles chargent leurs charrettes vers l'est. Elles laissent ceux qui ne marchent plus.",
    "o": [
+    [
+     "Brûler les charrettes",
+     {},
+     {
+      "p": 1,
+      "m": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Les familles sont restées. Elles dorment tout habillées."
+      },
+      "role": "dur"
+     }
+    ],
     [
      "Leur promettre des murs",
      {
@@ -481,21 +583,35 @@ export const S05: Scenario = {
      },
      {
       "p": -1
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
      "Les laisser partir",
      {},
-     {},
+     {
+      "p": 1
+     },
      {
       "gain": {
        "population": -3
-      }
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Ceux qu'on a laissés ont mis la table pour leur retour."
+      },
+      "role": "pire"
      }
     ]
    ],
    "gravure": "peu_sanslogis",
-   "note": "Suite inattendue du choix 0 de la page. Trois habitants perdus = une étoile en moins (règle des villageois morts) : à vérifier avec le fil DÉMO si un départ compte comme une mort."
+   "note": "Suite inattendue du choix 0 de la page. Trois habitants perdus = une étoile en moins (règle des villageois morts) : à vérifier avec le fil DÉMO si un départ compte comme une mort.",
+   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
   },
   {
    "id": "refugies_cote",
@@ -506,7 +622,7 @@ export const S05: Scenario = {
     5,
     5
    ],
-   "tx": "Quatre familles de pêcheurs frappent à la porte. Elles ne dorment plus chez elles depuis qu'on a vu des lueurs sur la grève. Sans Maisons pour elles, elles dormiront dehors.",
+   "tx": "Quatre familles de pêcheurs frappent à la porte ; leurs barques sont rentrées sans personne. Sans Maisons, elles dormiront dehors.",
    "o": [
     [
      "Accueillir les quatre familles",
@@ -515,7 +631,8 @@ export const S05: Scenario = {
      {
       "gain": {
        "population": 4
-      }
+      },
+      "role": "neutre"
      }
     ],
     [
@@ -527,7 +644,15 @@ export const S05: Scenario = {
      {
       "gain": {
        "population": 2
-      }
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Les deux autres familles ont laissé leurs enfants devant la porte."
+      },
+      "role": "dur"
      }
     ],
     [
@@ -535,13 +660,24 @@ export const S05: Scenario = {
      {},
      {
       "p": 2
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "On a retrouvé leurs lanternes sur la grève, alignées, encore allumées."
+      },
+      "role": "pire"
      }
     ]
    ],
    "gravure": "peu_sanslogis",
    "note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger. Sans Maisons, les nouveaux venus sont sans-abri : cela pousse à loger.",
    "note_logement": "Thomas, 2026-12-21 9 h 05 : on ne loge pas des gens chez un PNJ, sinon on ne comprend pas pourquoi bâtir des Maisons.",
-   "note_c527": "Thomas, 2026-12-21 22 h 11 : « on est supposé construire des maisons pour les nouveaux voyageurs. Donc le fait de leur bricoler un abri, c'est pas terrible. » Les nouveaux venus sont sans-logis tant qu'il n'y a pas de Maisons : les options ne parlent plus d'abri ni de toit."
+   "note_c527": "Thomas, 2026-12-21 22 h 11 : « on est supposé construire des maisons pour les nouveaux voyageurs. Donc le fait de leur bricoler un abri, c'est pas terrible. » Les nouveaux venus sont sans-logis tant qu'il n'y a pas de Maisons : les options ne parlent plus d'abri ni de toit.",
+   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
   },
   {
    "id": "refugies_lac",
@@ -552,30 +688,43 @@ export const S05: Scenario = {
     5,
     5
    ],
-   "tx": "Les pêcheurs du lac ont abandonné leurs barques. Ils offrent leurs bras pour la carrière. Il faudra leur bâtir des Maisons.",
+   "tx": "Les pêcheurs du lac offrent leurs bras pour la carrière, ceux des enfants aussi. Il faudra leur bâtir des Maisons.",
    "o": [
     [
-     "Les prendre tous pour la carrière",
+     "Prendre aussi les enfants",
      {},
+     {
+      "c": 1,
+      "p": 1
+     },
+     {
+      "gain": {
+       "population": 5,
+       "pierre": 3
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Les petits passent là où les hommes ne passent pas. Un boyau s'est refermé hier."
+      },
+      "role": "dur"
+     }
+    ],
+    [
+     "N'employer que les adultes",
+     {
+      "nou": 4
+     },
      {
       "m": 1
      },
      {
       "gain": {
        "population": 5
-      }
-     }
-    ],
-    [
-     "N'en prendre que deux",
-     {},
-     {
-      "p": 1
-     },
-     {
-      "gain": {
-       "population": 2
-      }
+      },
+      "role": "neutre"
      }
     ],
     [
@@ -583,12 +732,23 @@ export const S05: Scenario = {
      {},
      {
       "p": 3
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Au matin, il ne restait que leurs filets devant la porte."
+      },
+      "role": "pire"
      }
     ]
    ],
    "gravure": "peu_sanslogis",
    "note": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger.",
-   "note_c527": "Thomas, 2026-12-21 22 h 11 : « on est supposé construire des maisons pour les nouveaux voyageurs. Donc le fait de leur bricoler un abri, c'est pas terrible. » Les nouveaux venus sont sans-logis tant qu'il n'y a pas de Maisons : les options ne parlent plus d'abri ni de toit."
+   "note_c527": "Thomas, 2026-12-21 22 h 11 : « on est supposé construire des maisons pour les nouveaux voyageurs. Donc le fait de leur bricoler un abri, c'est pas terrible. » Les nouveaux venus sont sans-logis tant qu'il n'y a pas de Maisons : les options ne parlent plus d'abri ni de toit.",
+   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
   },
   {
    "id": "sel",
@@ -599,10 +759,31 @@ export const S05: Scenario = {
     5,
     5
    ],
-   "tx": "Les pêcheurs rentrent les filets pleins, mais il n'y a plus de sel pour garder le poisson.",
+   "tx": "Le poisson pourrit, faute de sel. Le colporteur en a, mais toute sa maison tousse.",
    "o": [
     [
-     "Acheter du sel au colporteur",
+     "Prendre son sel de force",
+     {},
+     {
+      "p": 1
+     },
+     {
+      "gain": {
+       "nourriture": 6
+      },
+      "morts": 1,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le sel était bon. La toux est restée."
+      },
+      "role": "dur"
+     }
+    ],
+    [
+     "Acheter du sel plus loin",
      {
       "or": 8
      },
@@ -610,14 +791,8 @@ export const S05: Scenario = {
      {
       "gain": {
        "nourriture": 6
-      }
-     }
-    ],
-    [
-     "Saler à la cendre, comme les anciens",
-     {},
-     {
-      "c": 1
+      },
+      "role": "neutre"
      }
     ],
     [
@@ -629,12 +804,14 @@ export const S05: Scenario = {
      {
       "perte_pct": {
        "nourriture": 25
-      }
+      },
+      "role": "pire"
      }
     ]
    ],
    "gravure": "eco_grain",
-   "note_perte": "Thomas, 2026-12-21 18 h 37 : « Pour les événements de dégradation de ressources, vaudrait mieux raisonner en % de dégât (50 % du stock). » Ici 25 % : seul le poisson se perd."
+   "note_perte": "Thomas, 2026-12-21 18 h 37 : « Pour les événements de dégradation de ressources, vaudrait mieux raisonner en % de dégât (50 % du stock). » Ici 25 % : seul le poisson se perd.",
+   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
   },
   {
    "id": "chiens",
@@ -815,16 +992,16 @@ export const S05: Scenario = {
     "jusqu_a": "case_perdue",
     "note": "Audit 21 h 54 : l'objectif reprendre bloquait si aucune case ne brûlait. La bande vise une case de ressource non défendue et revient (nouvelle bande tous les 20 jours) tant qu'aucune case n'est perdue."
    },
-   "bandes": 3,
+   "bandes": 2,
    "cible": "frontiere",
    "mise_en_scene": {
     "cible": "une case du joueur à la frontière, avec un bâtiment, la plus proche de la brume ou d'une lande ; jamais la citadelle",
     "annonce": {
      "titre": "Des feux dans la brume",
-     "texte": "Trois bandes à torches marchent sur la même case."
+     "texte": "Deux bandes à torches marchent sur la même case."
     },
-    "camera": "centrer sur la case visée dès l'annonce ; case visée teintée de rouge et flèches rouges des trois bandes vers elle",
-    "convergence": "EXCEPTION (Thomas, 2026-12-21 17 h 03) : les 3 bandes apparaissent directement sur la case visée, sans marcher. La case prend feu aussitôt.",
+    "camera": "centrer sur la case visée dès l'annonce ; case visée teintée de rouge et flèches rouges des deux bandes vers elle",
+    "convergence": "EXCEPTION (Thomas, 2026-12-21 17 h 03) : les 2 bandes apparaissent directement sur la case visée, sans marcher. La case prend feu aussitôt.",
     "feu": "à l'arrivée, la case prend feu tout de suite (animation de flammes et fumée sur la case, picto feu sur la barre d'objectif), même si une escouade la défend : le combat se joue dans le feu",
     "objectif": "l'objectif « reprendre » montre la case en feu (flèche + chevron) ; il se valide quand le joueur chasse les bandes et que l'incendie est éteint"
    },
@@ -849,17 +1026,19 @@ export const S05: Scenario = {
    "note_origine": "Thomas, 2026-12-20 10 h 41 : aux lunes de sang, les monstres apparaissent de préférence sur les landes maudites. La lande la plus proche de la citadelle ; s'il n'y en a pas, comportement actuel."
   },
   {
-   "id": "lune_noire",
-   "quand": "lune_sang",
-   "rang": 3,
+   "id": "garde_cote",
+   "quand": "objectif",
+   "objectif": "tenir",
+   "delai_jours": 5,
    "famille": "morts",
-   "cranes": 5,
-   "tuile": 2,
-   "but": "citadelle",
+   "cranes": 2,
+   "tuile": 46,
+   "but": "case_ressource",
    "surprise": false,
-   "note": "La Lune Noire : la plus grosse bande du chapitre. À régler sur l'essai : dure, mais gagnable avec deux escouades et des braseros.",
-   "origine_biome": "lande",
-   "note_origine": "Thomas, 2026-12-20 10 h 41 : aux lunes de sang, les monstres apparaissent de préférence sur les landes maudites. La lande la plus proche de la citadelle ; s'il n'y en a pas, comportement actuel."
+   "garantie": {
+    "jusqu_a": "bande_detruite"
+   },
+   "note": "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. » Une seule bande faible pendant l'attente ; elle revient 20 jours plus tard si elle disparaît sans avoir été battue."
   }
  ],
  "lunes_sang": [
@@ -909,40 +1088,64 @@ export const S05: Scenario = {
    "t": "La goule du cimetière",
    "th": "morts",
    "ty": "L",
-   "tx": "Une tombe ouverte, la terre rejetée vers l'extérieur. Le fossoyeur veut être payé double, ou pas du tout.",
+   "tx": "Une tombe ouverte, la terre rejetée vers l'extérieur. Le fossoyeur en a compté six autres où l'on gratte.",
    "o": [
     [
-     "Brûler le cimetière",
+     "Clouer les six cercueils",
      {
       "bois": 8
      },
      {
       "c": 2,
       "p": -1
-     }
-    ],
-    [
-     "Chasseurs de nuit",
-     {
-      "or": 15,
-      "nou": 6
      },
      {
-      "m": 2,
-      "p": -2
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Les clous tiennent. Une veuve vient parler au bois chaque soir."
+      },
+      "role": "dur"
      }
     ],
     [
-     "Murer le cimetière",
+     "Payer des veilleurs de tombes",
+     {
+      "or": 10
+     },
+     {
+      "m": 1,
+      "p": -1
+     },
+     {
+      "role": "neutre"
+     }
+    ],
+    [
+     "Murer le cimetière et son gardien",
      {},
      {
       "p": 3,
       "c": 1
+     },
+     {
+      "morts": 1,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le fossoyeur a frappé au mur pendant quatre jours."
+      },
+      "role": "pire"
      }
     ]
    ],
    "gravure": "claude/maquettes_menus/parchemins_s01/g_goule.png",
-   "usure": 2
+   "usure": 2,
+   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
   },
   {
    "rang": 3,
@@ -1014,12 +1217,16 @@ export const S05: Scenario = {
    "direction"
   ],
   "_fin": [
-   "citadelle",
-   "lune"
+   "defense",
+   "citadelle"
   ],
   "soldats2": [
    "arbre",
    "arbre_militaire"
+  ],
+  "tenir": [
+   "defense",
+   "lune"
   ]
  },
  "eclaireur_seul": {
@@ -1252,9 +1459,14 @@ export const S05: Scenario = {
    "rang": 3,
    "objectif": "reprendre",
    "moment": "debut",
-   "delai_mois": 5,
-   "note": "La Lune Noire. Date connue 5 mois avant pour la frise qui noircit (Thomas, 2026-12-21 15 h 14). La fin compte les bandes depuis le début de la mission : peu importe qu'elle tombe avant ou après la fin de soldats2.",
-   "noire": true
+   "delai_mois": 4,
+   "note": "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. » Quatre mois après le début de reprendre, pour la frise qui noircit (Thomas, 21/12 : « 4-5 mois »), mais jamais moins d'un mois après l'ouverture de tenir.",
+   "noire": true,
+   "pas_avant": {
+    "objectif": "tenir",
+    "moment": "debut",
+    "delai_mois": 1
+   }
   }
  ],
  "lune_sang_date_note": "Comme en M3 : aucune lune de sang du calendrier dans cette mission ; seules ces deux dates comptent (1re pleine lune après l'objectif + délai). Raison : départ j528, la lune de sang 514 est passée et il n'en reste qu'une en an 2 (j691, 5,4 mois), trop tôt pour 6 objectifs (fil DÉMO, 0.0.213).",
@@ -1382,5 +1594,24 @@ export const S05: Scenario = {
   16
  ],
  "foyers_note": "C540 (Thomas, 2026-12-21) : plusieurs points à défendre. Choix d'après l'essai foyers_candidats_0_0_346.txt (fil DÉMO). 16 ouvre une 3e porte (18) à l'ouest, en plus de 25 et 38.",
+ "plafond_cranes": [
+  [
+   0,
+   2
+  ],
+  [
+   3,
+   3
+  ]
+ ],
+ "plafond_cranes_note": "2026-12-22, fil TROUPES : 2 crânes au plus avant l'objectif 3, puis 3. Au plus 1 bande à la fois avant l'objectif 3, 2 ensuite.",
+ "vagues_finales": {
+  "famille": "morts",
+  "cranes": 2,
+  "ecart_jours": 15,
+  "une_a_la_fois": true,
+  "cotes_differents": true,
+  "note": "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. » Une bande sort dès l'ouverture de la fin, puis une autre 15 jours après la mort de la précédente, jusqu'à ce que le but soit atteint."
+ },
  "carte_variation": "avalune_5"
 } as unknown as Scenario;

@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.0.361 (2026-12-22)
+
+- Mission 5 (s05 rév. 55) : la fin ne se valide plus à son affichage. Nouvel objectif « Tenir jusqu'à la Lune Noire » (Lune Noire levée et une bande battue), puis 5 bandes de 2 crânes une à la fois (vagues_finales), comptées depuis l'ouverture de la fin. Pendant « tenir » et la fin, seules les bandes écrites sortent.
+- Mission 5 allégée (plafond_cranes [[0, 2], [3, 3]]) : 1 bande au hasard ou de foyer à la fois avant l'objectif 3, 2 ensuite ; sorties deux fois plus espacées ; lune de sang en 1 puis 2 groupes ; une fusion de bandes ne dépasse pas le plafond.
+- Lunes écrites : champ « pas_avant ».
+- C558 : un foyer purifié donne +5 au Clergé (flèche dans la roue).
+- Choix durs : « morts » (habitants tués, affichés sur l'option) et « retour » (ligne de cloche plus tard, gardée dans la sauvegarde) ; 24 événements plus noirs (s02 rév. 66, s03 rév. 37, s04 rév. 40, s05 rév. 55).
+- Robot : bandes et crânes avant et après l'objectif 3, Clergé maximal.
+
 ## 0.0.360 (2026-12-22)
 
 - C549 : une bande bloquée 3 jours par une autre cherche un détour, sinon les deux bandes sœurs fusionnent.

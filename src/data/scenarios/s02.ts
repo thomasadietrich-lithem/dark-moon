@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 65,
+ "revision": 66,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -158,7 +158,7 @@ export const S02: Scenario = {
     1,
     1
    ],
-   "tx": "Quatre familles attendent au gué avec leurs charrettes et une vache maigre. Elles ont fui le nord et demandent un toit avant l'hiver.",
+   "tx": "Quatre familles attendent au gué et demandent un toit avant l'hiver. Elles étaient cinq au départ.",
    "o": [
     [
      "Les accueillir dans la citadelle",
@@ -186,7 +186,8 @@ export const S02: Scenario = {
    ],
    "usure": 0,
    "gravure": null,
-   "note": "Thomas, 2026-12-19 10 h 56, 10 h 58 et 11 h 07 : 2 options seulement ; pas d'objectif en plus, c'est une occasion d'apprendre les sans-abri ; l'événement arrive pendant qu'on fait des stocks ; seuls les habitants logés paient l'impôt (notification). 4 familles au lieu de 6 : « ça stretch un peu trop fort »."
+   "note": "Thomas, 2026-12-19 10 h 56, 10 h 58 et 11 h 07 : 2 options seulement ; pas d'objectif en plus, c'est une occasion d'apprendre les sans-abri ; l'événement arrive pendant qu'on fait des stocks ; seuls les habitants logés paient l'impôt (notification). 4 familles au lieu de 6 : « ça stretch un peu trop fort ».",
+   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
   },
   {
    "id": "premierhiver",
@@ -197,7 +198,7 @@ export const S02: Scenario = {
     1,
     1
    ],
-   "tx": "Premier gel blanc sur les prés. Gautier a compté les sacs du grenier : de quoi tenir jusqu'au solstice d'hiver, pas au-delà.",
+   "tx": "Premier gel blanc sur les prés. Gautier a compté les sacs, puis les bouches, et il a recompté les bouches.",
    "o": [
     [
      "Payer le grain de dame Ysolde",
@@ -252,7 +253,8 @@ export const S02: Scenario = {
    ],
    "usure": 0,
    "gravure": "claude/maquettes_menus/parchemins_s01/g_premierhiver.png",
-   "note_options": "Thomas, 2026-12-19 10 h 52 : acheter le grain rapporte de la nourriture (+10) ; donner la viande coûte de la nourriture (5, au lieu de 3 bois)."
+   "note_options": "Thomas, 2026-12-19 10 h 52 : acheter le grain rapporte de la nourriture (+10) ; donner la viande coûte de la nourriture (5, au lieu de 3 bois).",
+   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
   },
   {
    "id": "solstice",
@@ -263,7 +265,7 @@ export const S02: Scenario = {
     1,
     1
    ],
-   "tx": "Au solstice, le bois de la cour a gelé en tas. Odon veut un grand feu au temple ; les nobles gardent leurs bûches.",
+   "tx": "Le vieux sonneur est mort de froid dans son lit. Odon veut un grand feu au temple ; les nobles gardent leurs bûches.",
    "o": [
     [
      "Payer le bois des nobles",
@@ -291,7 +293,8 @@ export const S02: Scenario = {
      }
     ]
    ],
-   "usure": 0
+   "usure": 0,
+   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
   },
   {
    "id": "briquetier",

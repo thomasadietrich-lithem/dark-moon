@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 39,
+ "revision": 40,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -297,7 +297,7 @@ export const S04: Scenario = {
     4,
     4
    ],
-   "tx": "Dans le coffre de la tour, le registre d'Aymeric : pas un impôt levé depuis deux ans. Les coffres sont vides, et les nobles le savent.",
+   "tx": "Dans le coffre de la tour, le registre d'Aymeric : pas un impôt levé depuis deux ans. En marge, les noms de ceux qui en seraient morts.",
    "o": [
     [
      "Faire crier l'impôt sur la place",
@@ -315,7 +315,8 @@ export const S04: Scenario = {
      }
     ]
    ],
-   "note": "Annonce l'objectif ; l'impôt lui-même se lève depuis la citadelle."
+   "note": "Annonce l'objectif ; l'impôt lui-même se lève depuis la citadelle.",
+   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
   },
   {
    "id": "conseil",
@@ -512,31 +513,64 @@ export const S04: Scenario = {
     4,
     4
    ],
-   "tx": "Des corbeaux nichent dans la tour de Malbuisson depuis le départ d'Aymeric. Les gens y voient un mauvais présage.",
+   "tx": "Les corbeaux de la tour ne se posent plus que sur le toit de la vieille Mahaut. Elle tousse, et les voisins veulent qu'elle parte.",
    "o": [
     [
-     "Faire déloger les nids",
-     {
-      "or": 3
-     },
-     {}
-    ],
-    [
-     "Laisser les corbeaux à la tour",
+     "Mettre Mahaut hors les murs",
      {},
      {
-      "p": 1
+      "p": -1
+     },
+     {
+      "morts": 1,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Les corbeaux ont suivi Mahaut sur la route. Ils sont revenus sans elle."
+      },
+      "role": "dur"
      }
     ],
     [
-     "Demander au prêtre Odon de les chasser",
+     "Lui payer une garde-malade",
+     {
+      "or": 4
+     },
      {},
      {
-      "c": 1
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Mahaut tousse moins. Les corbeaux ont changé de toit."
+      },
+      "role": "neutre"
+     }
+    ],
+    [
+     "Laisser les voisins décider",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "morts": 1,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La porte de Mahaut était calée de l'extérieur."
+      },
+      "role": "pire"
      }
     ]
    ],
-   "gravure": "obj_plume"
+   "gravure": "obj_plume",
+   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
   },
   {
    "id": "foire",
@@ -547,39 +581,69 @@ export const S04: Scenario = {
     4,
     4
    ],
-   "tx": "Des marchands de la vallée demandent à tenir une foire au pied de la tour. Dame Ysolde veut prélever sa part.",
+   "tx": "Des marchands veulent tenir foire au pied de la tour. Dans la dernière charrette, on vend des orphelins, par deux.",
    "o": [
     [
-     "Ouvrir la foire, sans taxe",
+     "Ouvrir à toutes les charrettes",
      {},
      {
+      "p": 1,
       "a": 1
      },
      {
       "gain": {
-       "or": 6
-      }
+       "or": 10
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Une acheteuse a rapporté le sien. Il réclamait l'autre."
+      },
+      "role": "dur"
      }
     ],
     [
-     "Ouvrir la foire, avec la part de dame Ysolde",
+     "Racheter les orphelins",
+     {
+      "or": 5
+     },
+     {},
+     {
+      "gain": {
+       "population": 2
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Les deux petits dorment dans le même lit. Ils ne disent pas leur nom."
+      },
+      "role": "neutre"
+     }
+    ],
+    [
+     "Chasser toute la foire",
      {},
      {
       "a": 2
      },
      {
-      "gain": {
-       "or": 10
-      }
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La dernière charrette est repassée, vide."
+      },
+      "role": "pire"
      }
-    ],
-    [
-     "Refuser la foire",
-     {},
-     {}
     ]
    ],
-   "gravure": "ari_tresor"
+   "gravure": "ari_tresor",
+   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
   },
   {
    "id": "forge_froide",
@@ -590,51 +654,65 @@ export const S04: Scenario = {
     4,
     4
    ],
-   "tx": "Le forgeron de la tour manque de charbon. Le capitaine Gautier veut ses lames avant l'hiver.",
+   "tx": "Gautier veut ses lames avant l'hiver. Le forgeron ne forge plus : son fils a déserté à la lune rouge, et on vient de le reprendre.",
    "o": [
     [
-     "Lui donner du bois",
+     "Pendre le fils devant la garnison",
+     {},
      {
-      "bois": 5
+      "p": 1
+     },
+     {
+      "morts": 1,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le forgeron a livré les lames à l'heure. Il a gravé le même prénom sur chacune."
+      },
+      "role": "dur"
+     }
+    ],
+    [
+     "Payer un remplaçant à la porte",
+     {
+      "or": 6
      },
      {
       "m": 1
-     }
-    ],
-    [
-     "Lui faire attendre l'hiver",
-     {},
+     },
      {
-      "m": 1
-     }
-    ],
-    [
-     "L'envoyer à la carrière",
-     {},
-     {},
-     {
-      "mystere": {
-       "issues": [
-        {
-         "effets": {},
-         "gain": {
-          "pierre": 3
-         },
-         "texte": "Le forgeron rapporte de la bonne pierre."
-        },
-        {
-         "effets": {
-          "m": 1
-         },
-         "texte": "Le forgeron s'est blessé à la carrière."
-        }
+      "retour": {
+       "jours": [
+        30,
+        45
        ],
-       "note": "Thomas, 2026-12-21 18 h 45 : « on avait prévu de mettre quelques ? en impact ». Option à effet caché : la fenêtre montre « ? » à la place des effets ; au choix, le jeu tire l'une des issues (chance égale), puis une notification dit ce qui s'est passé."
-      }
+       "texte": "Le fils tient le soufflet. Il ne regarde plus vers la porte."
+      },
+      "role": "neutre"
+     }
+    ],
+    [
+     "Le gracier sans condition",
+     {},
+     {
+      "m": 3
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Trois autres ont quitté leur poste. La porte est restée ouverte jusqu'à l'aube."
+      },
+      "role": "pire"
      }
     ]
    ],
-   "gravure": "peu_forgeron"
+   "gravure": "peu_forgeron",
+   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
   }
  ],
  "attaques": [

@@ -816,5 +816,15 @@
  "objectif {0} : case {1} hors d'atteinte",
  "Thomas, 2026-12-21 10 h 39 : « L'événement La question de Gautier ne doit arriver qu'en hiver. » Hors de l'hiver, la fiche n'est pas tirée (elle reste disponible pour l'hiver suivant).",
  "2026-12-22, via le fil TROUPES : Thomas trouve la mission 5 trop dure (bandes de 5 crânes). 3 crânes au plus avant l'objectif 3, puis 4.",
- "×1,5"
+ "×1,5",
+ "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire.",
+ "Validé quand la Lune Noire (rang 3) est levée ET qu'au moins 1 bande a été détruite depuis l'ouverture de l'objectif. Jamais par le temps seul.",
+ "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. »",
+ "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. » Le compteur part de 0 à l'ouverture de la fin.",
+ "centrer sur la case visée dès l'annonce ; case visée teintée de rouge et flèches rouges des deux bandes vers elle",
+ "EXCEPTION (Thomas, 2026-12-21 17 h 03) : les 2 bandes apparaissent directement sur la case visée, sans marcher. La case prend feu aussitôt.",
+ "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. » Une seule bande faible pendant l'attente ; elle revient 20 jours plus tard si elle disparaît sans avoir été battue.",
+ "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. » Quatre mois après le début de reprendre, pour la frise qui noircit (Thomas, 21/12 : « 4-5 mois »), mais jamais moins d'un mois après l'ouverture de tenir.",
+ "2026-12-22, fil TROUPES : 2 crânes au plus avant l'objectif 3, puis 3. Au plus 1 bande à la fois avant l'objectif 3, 2 ensuite.",
+ "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. » Une bande sort dès l'ouverture de la fin, puis une autre 15 jours après la mort de la précédente, jusqu'à ce que le but soit atteint."
 ]
