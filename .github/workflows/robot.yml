@@ -1,0 +1,42 @@
+# Le robot joue avant la mise en ligne (Thomas, 2026-12-22 : « il faut vraiment que tu consolides soit le moteur, soit le
+# robot pour qu'il détecte ces trucs-là »). Passage rapide : chaque mission et chaque intrigue, sur chaque pull request et
+# avant chaque publication (pages.yml). Passage large : beaucoup de graines, chaque nuit ou à la main.
+name: Contrôle du robot
+on:
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 2 * * *"
+permissions:
+  contents: read
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      # hors package.json : le jeu n'en a pas besoin
+      - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: Passage rapide
+        if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
+        run: npm run controle
+      - name: Passage large
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          node scripts/build.mjs --robot
+          node scripts/robot/jouer.mjs 1,2,3,4,5,intrigues --premiere ${{ github.run_number }}00 --graines 6 --profil honnete --controle --jours 1200 --paralleles 4
+      - name: Rapport
+        if: always()
+        run: cat dist/controle/rapport.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: controle-robot
+          path: dist/controle
+          if-no-files-found: ignore
+          retention-days: 14

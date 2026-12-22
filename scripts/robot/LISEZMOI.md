@@ -10,12 +10,27 @@ npm run robot -- 5 --premiere 11 --journal    # graine 11, avec tout ce qu'il d�
 ```
 
 Options : `--profil habile|moyen|neutre`, `--paralleles N` (parties en même temps), `--jours N` (arrêt au plus tard).
-Une ligne `TABLEAU {…}` par partie, puis un résumé par mission. Même version, même graine et même profil = même partie.
+Une ligne `TABLEAU {…}` par partie, puis un résumé par mission. Même version, même graine et même profil = même partie sur une même machine ; entre deux machines (GitHub), quelques jours peuvent changer.
 Il faut Playwright et son Chromium sur la machine.
 
 - `horloge.js` : temps et hasard de la page, commandés par le robot (une partie dure 10 à 20 secondes).
 - `brancher.mjs`, `prises.ts` : ce que le robot peut voir et toucher ; profils de joueur.
 - `cerveau.ts` : ce qu'il veut, dans l'ordre ; `domaine.ts` : cases, bâtiments, recherches ; `armee.ts` : escouades ;
   `fenetres.ts` : événements et audiences.
+
+## Le contrôle
+
+`npm run controle` joue une partie de chaque mission et de chaque intrigue, en 2 minutes environ, avec un joueur
+« honnête » : il ne sait que ce que l'écran montre (texte de l'objectif, chevron, cases visibles). Pendant la partie, des
+règles sont vérifiées à chaque image. Résultat dans `dist/controle/` : `rapport.md`, `defauts.json`, une capture par défaut.
+
+- `regles.ts` : les règles, une par défaut signalé par Thomas. **À chaque nouveau défaut, en ajouter une.**
+- `rythme.ts` : premier contact avec l'ennemi et temps morts, missions 3 à 5.
+- `lecture.ts` : ce qu'un joueur comprend du texte d'un objectif.
+- `espion*.ts` : ce qui est vraiment peint à l'écran.
+- `connus.json` : défauts déjà signalés, qui ne bloquent pas. **Retirer la ligne dès que le défaut est corrigé.**
+
+Un défaut nouveau bloque la mise en ligne. Quatre règles sont seulement « à relire », parce qu'elles dépendent aussi de la
+façon de jouer du robot : objectif rempli d'avance, objectif sans progrès, ennemis trop tardifs, temps trop calme.
 
 Une défaite ne prouve pas qu'une mission est impossible. Une victoire prouve qu'elle est gagnable.

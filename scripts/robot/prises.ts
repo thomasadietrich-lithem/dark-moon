@@ -18,7 +18,7 @@ export interface Prises {
   menu(): { fin?: unknown; ouvert: boolean } | null;
   dev(): Devoilement;
   evenement(): FenetreEvenement | null;
-  objectif(): { ouvert: boolean; fermer(): void } | null;
+  objectif(): { ouvert: boolean; fermer(): void; pose(): boolean } | null;
   objectifs(): Objectif[];
   etat(): EtatObjectif;
   choixPour(id: number): Choix[];
@@ -27,12 +27,23 @@ export interface Prises {
   ouvrirAlerte(): void;
   atteignable(de: number, vers: number): boolean;
   ennemiSur(id: number): boolean;
+  /** Raison écrite sur le bouton « Revendiquer » quand il est gris. */
+  raison(id: number): string | undefined;
+  /** Bouton « Purifier » de la roue, si une escouade se tient sur le foyer de cette case. */
+  purifier(id: number): Choix | null;
   envoyerEclaireur(k: string): void;
   toucher(x: number, y: number): void;
   prendreEscouade(id: number): void;
   vitesse(n: 1 | 2 | 3): void;
   regionDe(x: number, y: number): number | null;
   evenements(): Evenement[];
+  /** Point de l'écran montré par le chevron depuis la dernière lecture ; rien s'il n'a pas été peint. */
+  chevron(): [number, number] | null;
+  cadrer(x: number, y: number): void;
+  centreEcran(id: number): [number, number];
+  escouades(): Map<number, { x: number; y: number; vers?: [number, number] }>;
+  /** Intrigue tirée par une graine de partie libre. */
+  trameDe(graine: number): string;
 }
 
 /** Une façon de jouer. Le futur banc d'essai pourra en ajouter ; « habile » est celle qui sert de référence. */
@@ -52,10 +63,13 @@ export interface Profil {
   prudence: number;
   /** Dans une partie libre, prend toujours la sortie neutre (2e option) d'un événement quand il peut la payer. */
   neutre?: boolean;
+  /** Ne sait que ce que l'écran montre : le texte de l'objectif et le chevron, jamais la case écrite dans les données. */
+  honnete?: boolean;
 }
 
 export const PROFILS: Record<string, Profil> = {
   habile: { nom: "habile", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 2, prudence: 0.25 },
   neutre: { nom: "neutre", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 2, prudence: 0.25, neutre: true },
   moyen: { nom: "moyen", attention: 4, gestes: 1, prevoyance: 3, urgence: 1, avance: 0, prudence: 0.1 },
+  honnete: { nom: "honnete", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 0, prudence: 0.25, honnete: true },
 };
