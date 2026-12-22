@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.353 — 2026-12-22
+
+- C543 (Thomas, téléphone, par le fil TROUPES : « des soldats ennemis sont en train de conquérir un lac », « un lac qui se régénère ») : une bande ne corrompt, n'attaque, n'annexe ni n'incendie jamais un lac ; elle ne fait que le traverser (gelé) et ne le prend jamais pour but. La corruption des lacs est remise à 0, et pas de cendres sur un lac (une pêcherie brûlée est seulement détruite). Test unitaire ; essai claude/outils/essai_bandes_passif.cjs sur 600 jours en M5 : corruption des lacs toujours à 0.
+- C544 : crescendo des bandes (réglages CRESCENDO, src/data/seuils.ts) : an 1 = 1 crâne, an 2 = 1-2, an 3 = 2-3, an 4+ = 3-4 ; +1 foyer de force 3 ; +1 lune de sang ; 5 au plus. Les attaques écrites gardent leurs crânes. Test unitaire.
+
 ## 0.0.352
 
 - Partie libre (retours de Thomas sur téléphone, 2026-12-22) :

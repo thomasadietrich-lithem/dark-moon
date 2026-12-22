@@ -35,3 +35,16 @@ export const PALIERS_INFLUENCE = [
   { seuil: 70, nom: "Pression", texte: "La faction menace de se soulever." },
   { seuil: 90, nom: "Chaos", texte: "Au-delà de 100 %, elle prend le pouvoir et la partie est perdue." },
 ];
+
+/**
+ * C544 (Thomas, 2026-12-22, par le fil TROUPES) : crânes d'une bande qui sort, selon l'année de jeu (an 1, an 2…) :
+ * an 1 = 1 ; an 2 = 1 à 2 ; an 3 = 2 à 3 ; an 4 et plus = 3 à 4 ; +1 si le foyer a la force 3 ; +1 en lune de sang ;
+ * 5 au plus. Les attaques écrites des scénarios gardent leurs crânes.
+ */
+export const CRESCENDO = { parAn: [[1, 1], [1, 2], [2, 3], [3, 4]] as [number, number][], foyerFort: 1, lune: 1, max: 5 };
+/** Crânes d'une bande qui sort en `an` (1 = première année), d'un foyer de force `force`. `tirage` entre 0 et 1. */
+export function cranesBande(an: number, force: number, lune: boolean, tirage: number): number {
+  const [a, b] = CRESCENDO.parAn[Math.min(CRESCENDO.parAn.length, Math.max(1, an)) - 1];
+  const base = a + Math.min(b - a, Math.floor(tirage * (b - a + 1)));
+  return Math.min(CRESCENDO.max, base + (force >= 3 ? CRESCENDO.foyerFort : 0) + (lune ? CRESCENDO.lune : 0));
+}

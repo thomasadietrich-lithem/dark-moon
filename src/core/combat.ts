@@ -255,9 +255,14 @@ export class Bataille {
     jour: number,
     allies: UniteAlliee[],
     rang: number,
-    carte: { voisins(id: number): number[]; possede(id: number): boolean; distance(a: number, b: number): number; citadelle: number; remparts?: number; defenseMax?: (id: number) => number; cachee?: (id: number) => boolean; isolee?: (id: number) => boolean; entree?: (de: number, vers: number) => number },
+    carte: { voisins(id: number): number[]; possede(id: number): boolean; distance(a: number, b: number): number; citadelle: number; remparts?: number; defenseMax?: (id: number) => number; cachee?: (id: number) => boolean; isolee?: (id: number) => boolean; entree?: (de: number, vers: number) => number; eau?: (id: number) => boolean },
   ): number[] {
     const rng = this.rng();
+    // C543 (Thomas, 2026-12-22 : « des soldats ennemis sont en train de conquérir un lac ») : un lac ne se corrompt, ne
+    // s'attaque ni ne s'annexe ; une bande ne fait que le traverser (gelé) et ne le prend jamais pour but
+    const eau = carte.eau ?? (() => false);
+    this.eau = eau;
+    for (const k of Object.keys(this.corruption)) if (eau(Number(k))) delete this.corruption[Number(k)];
     const morts: number[] = [];
     this.pasJours = this.dernier < 0 ? 0 : Math.max(0, Math.min(5, jour - this.dernier));
     this.dernier = jour;
@@ -351,6 +356,15 @@ export class Bataille {
           }
         }
       }
+      // C543 : sur un lac, une bande ne s'arrête pas : ni annexion, ni repos, ni sommeil ; elle reprend sa route
+      if (eau(b.tuile)) {
+        b.corrompt = false;
+        b.repos = 0;
+        b.dort = false;
+        b.dortSur = undefined;
+        if (b.but === "annexer" && (b.cible ?? b.tuile) === b.tuile) { b.but = "territoire"; b.cible = undefined; }
+        if (b.but === "cible" && b.cible === b.tuile) b.but = "territoire";
+      }
       // C329 (Thomas, 2026-12-19 21 h 40) : une bande qui tombe sur une case du joueur s'arrête et l'attaque tout de suite ;
       // elle y reste tant que la case n'est pas perdue (les bandes à but fixe du scénario suivent leur but)
       // C340 (Thomas, 2026-12-20 9 h 48) : aucune bande ne repart avant d'avoir pris la case, même celles du scénario
@@ -359,7 +373,7 @@ export class Bataille {
       // une bande qui rôde l'attaque 3 fois sur 5. Une fois l'annexion commencée, elle reste jusqu'à prendre la case (C340).
       // C409 (Thomas, 2026-12-20 21 h 11, remplace C394) : une bande attaque la PREMIÈRE case du joueur qu'elle
       // rencontre ; elle ne se promène jamais sur ses terres et ne passe plus son chemin.
-      if ((carte.possede(b.tuile) || (b.corrompt && !b.butFixe && CORRUPTION[b.famille])) && (this.corruption[b.tuile] ?? 0) < 100) {
+      if (!eau(b.tuile) && (carte.possede(b.tuile) || (b.corrompt && !b.butFixe && CORRUPTION[b.famille])) && (this.corruption[b.tuile] ?? 0) < 100) {
         b.corrompt = true;
         continue;
       }
@@ -378,7 +392,7 @@ export class Bataille {
           continue;
         }
         if (!b.corrompt && jour < (b.repos ?? 0)) continue;
-        const v = carte.voisins(b.tuile).filter((x) => (this.corruption[x] ?? 0) < 100 && !occupee(x, b));
+        const v = carte.voisins(b.tuile).filter((x) => (this.corruption[x] ?? 0) < 100 && !occupee(x, b) && !eau(x));
         // une fois sur deux vers les terres du joueur, sinon au hasard
         let pas: number | null = null;
         if (v.length) {
@@ -410,11 +424,11 @@ export class Bataille {
       } else if (b.but === "errance") {
         // rôde : se pose quelques jours, puis gagne une case voisine hors du territoire (rarement dedans)
         if (jour < (b.repos ?? 0)) continue;
-        const v = carte.voisins(b.tuile).filter((x) => (!carte.possede(x) || rng.next() < 0.15) && !occupee(x, b));
+        const v = carte.voisins(b.tuile).filter((x) => (!carte.possede(x) || rng.next() < 0.15) && !occupee(x, b) && !eau(x));
         if (v.length) pas = v[Math.floor(rng.next() * v.length) % v.length];
         b.repos = jour + STATS_FAMILLE[b.famille].marche + 3 + rng.next() * 6;
       } else {
-        if (carte.possede(b.tuile)) continue;
+        if (carte.possede(b.tuile) && !eau(b.tuile)) continue;
         pas = this.versCible(b.tuile, carte, (a) => carte.possede(a));
       }
       // C460 : une seule bande par case (sauf autour de la citadelle) ; elle attend que la case se libère
@@ -431,7 +445,7 @@ export class Bataille {
     for (const b of this.bandes) {
       // C329 : toute bande attaque une case du joueur où elle se tient, même celles qui ne corrompent pas ailleurs
       const cor = CORRUPTION[b.famille] ?? (carte.possede(b.tuile) ? ATTAQUE_TERRES : undefined);
-      if (!cor || !b.corrompt || b.vers !== undefined || this.combatSur(b.tuile)) continue;
+      if (!cor || !b.corrompt || b.vers !== undefined || this.combatSur(b.tuile) || this.eau(b.tuile)) continue;
       sous.add(b.tuile);
       const avant = this.corruption[b.tuile] ?? 0;
       if (avant >= 100) continue;
@@ -640,7 +654,10 @@ export class Bataille {
     b.arrivee = b.depart + STATS_FAMILLE[b.famille].marche;
     return true;
   }
-  private versCible(depart: number, carte: { voisins(id: number): number[] }, cible: (id: number) => boolean): number | null {
+  /** C543 : cases d'eau (lacs), posées à chaque avance ; jamais un but de marche. */
+  private eau: (id: number) => boolean = () => false;
+  private versCible(depart: number, carte: { voisins(id: number): number[] }, cibleBrute: (id: number) => boolean): number | null {
+    const cible = (id: number) => cibleBrute(id) && !this.eau(id);
     const prec = new Map<number, number>([[depart, -1]]);
     const file = [depart];
     while (file.length) {

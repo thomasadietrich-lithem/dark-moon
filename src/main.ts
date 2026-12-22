@@ -1,4 +1,4 @@
-import { PEUR_VICTOIRE_CRANE } from "./data/seuils";
+import { PEUR_VICTOIRE_CRANE, cranesBande } from "./data/seuils";
 /**
  * Point d'entrée de la démo : logo du studio au démarrage, puis la carte animée (prototype visuel) avec le zoom,
  * la sélection d'une zone, le temps qui passe (saisons, frise des mois et des pleines lunes) et, hors version
@@ -1647,7 +1647,7 @@ function draw(): void {
     map.cendres.clear();
     for (const [k, d0] of Object.entries(jeu.cendres ?? {})) {
       const r = (horloge.jour - d0) / CENDRES_JOURS;
-      if (r >= 1) { delete jeu.cendres![Number(k)]; continue; }
+      if (r >= 1 || map.caseDEau(Number(k))) { delete jeu.cendres![Number(k)]; continue; } // C543 : pas de cendres sur un lac
       map.cendres.set(Number(k), { k: Math.max(0, r), jours: Math.ceil(CENDRES_JOURS - (horloge.jour - d0)) });
     }
     // C471 : la barque revient avec la recherche « Barques » (âge V)
@@ -2323,6 +2323,7 @@ const graphe = {
   isolee: (id: number) => (jeu.isolees ?? []).includes(id),
   distance: (a: number, b: number) => Math.hypot(map.fiches[a].x - map.fiches[b].x, map.fiches[a].y - map.fiches[b].y),
   entree: (de: number, vers: number) => fractionEntree(de, vers),
+  eau: (id: number) => map.caseDEau(id),
   get citadelle() {
     return map.citadelle;
   },
@@ -2410,11 +2411,9 @@ function banderLuneDeSang(rang: number): void {
   // C540 : la lune de sang sort de 2 ou 3 foyers à la fois, sur des fronts différents
   // audit 0.0.345 : les 2 ou 3 groupes se partagent la force d'une lune d'avant (une bande de 2 à 4 crânes), au lieu
   // d'en valoir chacun une entière
-  const total = Math.min(4, 2 + annee);
-  const k = Math.min(3, total, nbFoyersActifs()) || 1;
-  const parts = partager(total, k);
-  let i = 0;
-  if (vagueFoyers("morts", () => parts[i++] ?? 1, parts.length, true).length) {
+  // C544 : chaque groupe suit le crescendo de l'année, +1 en lune de sang (+1 si son foyer a la force 3)
+  const k = Math.min(3, nbFoyersActifs()) || 1;
+  if (vagueFoyers("morts", (force) => cranesBande(annee + 1, force, true, jeu.bataille.hasard()), k, true).length) {
     jeu.attaques = (jeu.attaques ?? 0) + 1;
     jeu.premiereAttaque = true;
     return;
@@ -2422,7 +2421,7 @@ function banderLuneDeSang(rang: number): void {
   // C362 : de préférence sur la lande maudite la plus proche de la citadelle
   const tuile = landeProche() ?? caseApparition();
   if (tuile === null) return;
-  const b = jeu.bataille.ajouterBande("morts", Math.min(4, 2 + annee), tuile, horloge.jour);
+  const b = jeu.bataille.ajouterBande("morts", cranesBande(annee + 1, 1, true, jeu.bataille.hasard()), tuile, horloge.jour);
   b.butFixe = true;
   b.lune = true;
   b.corrompt = false;
@@ -2512,7 +2511,7 @@ function casesFront(depart: number): CaseFront[] {
     for (const v of graphe.voisins(a)) if (!pas.has(v)) { pas.set(v, pas.get(a)! + 1); file.push(v); }
   }
   const cit = map.fiches[map.citadelle];
-  return map.fiches.filter((f) => f.id !== map.citadelle && map.statuts.get(f.id) === "possede" && map.voisinsTerre(f.id).some((v) => map.statuts.get(v) !== "possede"))
+  return map.fiches.filter((f) => f.id !== map.citadelle && map.statuts.get(f.id) === "possede" && !map.caseDEau(f.id) && map.voisinsTerre(f.id).some((v) => map.statuts.get(v) !== "possede"))
     .map((f) => ({ id: f.id, secteur: secteur(cit.x, cit.y, f.x, f.y), pas: pas.get(f.id) ?? Infinity, sansEscouade: !jeu.escouades.some((e) => e.tuile === f.id), batiment: jeu.batiments.has(f.id) }));
 }
 /**
@@ -2586,12 +2585,14 @@ function apparition(famille: Famille): void {
   // écrites à venir (s05 en a 3, ce qui bloquait toute bande au hasard pendant la mission)
   const annee = Math.floor(horloge.jour / 360);
   // la première attaque de la partie est une petite bande : l'escouade de base doit la gagner (Thomas, 2026-12-17)
-  const cranes = jeu.premiereAttaque ? 1 + annee + (jeu.bataille.hasard() < 0.35 ? 1 : 0) : 1;
+  // C544 : crescendo par année (réglages CRESCENDO, src/data/seuils.ts)
+  const an = annee + 1;
+  const cranesDe = (force: number, lune: boolean) => cranesBande(an, force, lune, jeu.bataille.hasard());
   // C540 : depuis les foyers (2 ou 3 à la fois sous la lune de sang), chacun sur son front ; sinon comme avant
   // audit 0.0.347 : dès la mission 3 de campagne, la lune de sang a sa propre vague ; une sortie du mois qui tombe
   // cette nuit-là reste une sortie ordinaire (une bande, comptée dans le plafond)
   const sangIci = map.sang && !(jeu.mode === "campagne" && (jeu.mission ?? 1) >= 3);
-  const vague = vagueFoyers(famille, (force) => Math.min(5, cranes + force - 1), sangIci ? 3 : 1, sangIci);
+  const vague = vagueFoyers(famille, (force) => cranesDe(force, sangIci), sangIci ? 3 : 1, sangIci);
   if (vague.length) {
     jeu.premiereAttaque = true;
     jeu.attaques = (jeu.attaques ?? 0) + 1;
@@ -2601,7 +2602,7 @@ function apparition(famille: Famille): void {
   if (tuile === null) return;
   jeu.premiereAttaque = true;
   jeu.attaques = (jeu.attaques ?? 0) + 1;
-  jeu.bataille.ajouterBande(famille, cranes, tuile, horloge.jour);
+  jeu.bataille.ajouterBande(famille, cranesDe(1, false), tuile, horloge.jour);
 }
 
 /** recherches_bloquees : objet { onglets, ids } ou simple liste d'ids (s05 rév. 1 : ["age5"]). */
@@ -2618,7 +2619,7 @@ type AttaqueIncendie = NonNullable<typeof SC.attaques>[number] & { bandes?: numb
  */
 function cibleIncendie(pres: number): number | null {
   const fp = map.fiches[pres];
-  const cand = map.fiches.filter((f) => f.id !== map.citadelle && map.statuts.get(f.id) === "possede" && jeu.batiments.has(f.id) && map.voisinsTerre(f.id).some((v) => map.statuts.get(v) !== "possede"));
+  const cand = map.fiches.filter((f) => f.id !== map.citadelle && map.statuts.get(f.id) === "possede" && !map.caseDEau(f.id) && jeu.batiments.has(f.id) && map.voisinsTerre(f.id).some((v) => map.statuts.get(v) !== "possede"));
   if (!cand.length) return caseRessourceProche(pres);
   const note = (id: number): number => (map.voisinsTerre(id).some((v) => map.hidden.has(v) || map.fiches[v]?.biome === "landes") ? 0 : 1);
   const d = (f: { x: number; y: number }): number => (fp ? Math.hypot(f.x - fp.x, f.y - fp.y) : 0);
@@ -2691,7 +2692,7 @@ function caseRessourceProche(depart: number): number | null {
   let front = [depart];
   while (front.length) {
     // s05 rév. 9 : de préférence une case sans escouade (non défendue)
-    const ok0 = front.filter((i) => i !== map.citadelle && map.statuts.get(i) === "possede" && jeu.batiments.has(i));
+    const ok0 = front.filter((i) => i !== map.citadelle && map.statuts.get(i) === "possede" && !map.caseDEau(i) && jeu.batiments.has(i));
     const ok = ok0.filter((i) => !jeu.escouades.some((e) => e.tuile === i)).concat(ok0.filter((i) => jeu.escouades.some((e) => e.tuile === i)));
     if (ok.length) return ok[0];
     const suiv: number[] = [];
@@ -2910,7 +2911,7 @@ function combats(): void {
     const gardees = new Set(jeu.escouades.filter((e) => e.vers === undefined).map((e) => e.tuile));
     jeu.siege ??= {};
     jeu.feux ??= {};
-    jeu.contestees = [...map.statuts].filter(([id, s]) => s === "possede" && id !== map.citadelle && occupees.has(id)).map(([id]) => id);
+    jeu.contestees = [...map.statuts].filter(([id, s]) => s === "possede" && id !== map.citadelle && occupees.has(id) && !map.caseDEau(id)).map(([id]) => id);
     // C449 (Thomas, 2026-12-21 10 h 40 : « faire converger plusieurs ennemis dessus et lui foutre le feu ») : une bande
     // à torches qui arrive sur une case à vous avec un bâtiment y met le feu tout de suite, même si une escouade la garde ;
     // la case est perdue et brûle ; chasser les bandes l'éteint et la rend (objectif « reprendre »)
@@ -2964,10 +2965,11 @@ function combats(): void {
         jeu.batiments.delete(id);
         map.batiments.delete(id);
         // C475 (Thomas, 2026-12-21 18 h 10) : la case reste en cendres 90 jours, puis repousse ; notification dans la cloche
-        (jeu.cendres ??= {})[id] = horloge.jour;
+        // C543 : un lac ne brûle pas ; une pêcherie incendiée est seulement détruite, sans cendres ni repousse
+        if (!map.caseDEau(id)) (jeu.cendres ??= {})[id] = horloge.jour;
         const nomCase = tr(BIOME_NOM[map.fiches[id]?.biome] ?? "Case");
         journal.ajouter("alerte", tr("{case} en cendres").replace("{case}", nomCase),
-          (nomBt ? tr("Le feu a détruit : {bat}.").replace("{bat}", tr(nomBt)) + " " : "") + tr("Elle repousse en 3 mois."));
+          (nomBt ? tr("Le feu a détruit : {bat}.").replace("{bat}", tr(nomBt)) + " " : "") + (map.caseDEau(id) ? "" : tr("Elle repousse en 3 mois.")));
       }
     }
     // C424 (Thomas, 2026-12-20 21 h 55 : « j'ai tué les soldats avant, l'incendie s'est terminé et j'ai pas réussi à
