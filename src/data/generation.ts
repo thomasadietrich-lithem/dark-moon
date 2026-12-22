@@ -77,11 +77,9 @@ export const RESSOURCE_AGE: Record<number, string> = { 2: "argile", 3: "pierre",
  * de départ : découvrir la ressource de l'âge suivant, passer l'âge, bâtir dessus, s'étendre, faire des réserves.
  */
 export const TEXTES_OBJECTIFS = {
-  decouvrir: { argile: "Découvrir une argilière", pierre: "Découvrir un plateau de pierre", fer: "Découvrir un filon de fer" } as Record<string, string>,
   age: { 2: "Passer à l'âge II", 3: "Passer à l'âge III", 4: "Passer à l'âge IV", 5: "Passer à l'âge V" } as Record<number, string>,
   batir: { briqueterie: "Construire une briqueterie", carriere: "Construire une carrière", mine: "Construire une mine" } as Record<string, string>,
   etendre: { reg6: "Posséder 6 cases", reg8: "Posséder 8 cases" } as Record<string, string>,
-  reserves: "Réunir des réserves de nourriture et de bois",
   maisons: "Agrandir les Maisons",
 };
 
@@ -91,9 +89,29 @@ export const FINAUX = {
   lune: { texte: "Tenir jusqu'au matin de la première lune de sang" },
 };
 
-/** Titres de partie, tirés par la graine (textes fixes, traduits). */
-export const TITRES = ["Les terres sans maître", "Le domaine des brumes", "La marche du crépuscule", "Les confins d'Avalune", "Le val de la lune pâle", "La lisière oubliée", "Les champs du veilleur", "Le pays des feux éteints"];
-export const RECIT_LIBRE = "Une terre sauvage, tirée au sort. Bâtissez, explorez, et tenez bon face à la nuit.";
+/**
+ * Histoires de partie libre : un titre et son micro-synopsis (Thomas, 2026-12-22 : « que chaque scénario ait son propre
+ * micro-synopsis, dans la tuile du scénario et dans le kick-off »), tirés par la graine. Voix du greffier, deux phrases
+ * au plus, personnages génériques (claude/STANDARD_ECRITURE.md). Textes traduits dans src/i18n/en.ts.
+ */
+export const HISTOIRES: { titre: string; synopsis: string }[] = [
+  { titre: "Les terres sans maître", synopsis: "Le dernier seigneur de ces terres est mort sans héritier. Ses fermiers paient encore l'impôt à une maison vide." },
+  { titre: "Le domaine des brumes", synopsis: "Chaque soir, une brume monte de la rivière et ne se lève qu'à midi. Les bergers comptent leurs bêtes deux fois." },
+  { titre: "La marche du crépuscule", synopsis: "Trois seigneurs ont tenu cette terre de frontière avant vous. Aucun n'a passé deux hivers." },
+  { titre: "Les confins d'Avalune", synopsis: "Au bout des routes connues, une citadelle à moitié bâtie. Le maçon est parti avec la paie." },
+  { titre: "Le val de la lune pâle", synopsis: "Dans ce val, la lune se lève plus tôt qu'ailleurs. Les anciens la disent malade." },
+  { titre: "La lisière oubliée", synopsis: "Le bois a repris les champs d'un village entier. On trouve encore des clôtures entre les arbres." },
+  { titre: "Les champs du veilleur", synopsis: "Une tour de guet domine ces champs depuis cent ans. Personne ne sait plus ce qu'elle guettait." },
+  { titre: "Le pays des feux éteints", synopsis: "Toutes les fermes du pays ont un âtre froid. Le dernier hiver a emporté les familles une à une." },
+  { titre: "Le gué aux corbeaux", synopsis: "Le seul gué du pays est noir de corbeaux du matin au soir. Le passeur ne demande plus de péage, il demande qu'on parte." },
+  { titre: "Les terres du sel", synopsis: "Une source salée fait la richesse du pays depuis toujours. Depuis l'été, elle a un goût de fer." },
+  { titre: "Le domaine du grand chêne", synopsis: "Un chêne plus vieux que la citadelle tient le centre du domaine. Les paysans y clouent leurs dettes." },
+  { titre: "Le plateau venteux", synopsis: "Le vent ne tombe jamais sur ce plateau. Les moulins tournent seuls, même la nuit." },
+  { titre: "Les pierres du vieux fort", synopsis: "Un fort en ruine gît au milieu des prés. On en tire des pierres depuis trois générations, et il n'a pas rapetissé." },
+  { titre: "La terre des sept puits", synopsis: "Sept puits pour un seul village, creusés par sept maîtres successifs. Un seul donne encore de l'eau." },
+  { titre: "Le comté sans nom", synopsis: "Les cartes du duché laissent cette terre en blanc. Les marchands la traversent sans s'arrêter." },
+  { titre: "La vallée des chariots", synopsis: "Une caravane attend au bord de la route depuis l'automne. Les bœufs sont morts, les bâches tiennent encore." },
+];
 export const CAMPAGNE_LIBRE = "Partie libre";
 
 /**
