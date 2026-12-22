@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.356 — 2026-12-22
+
+- Avalune : un pont enjambe le chenal entre les lacs 43 et 8 et relie les cases 11 et 36 (Thomas : « un mur d'eau sur la partie supérieure, rajouter un pont pour explorer de l'autre côté »). Toutes les variations repeintes aux 4 saisons ; un pont sur un chenal relie deux cases de terre qui ne se touchent pas (src/render/carte.ts). terrains.json relancé.
+
 ## 0.0.355 — 2026-12-22
 
 - C547 (planche troupes/lisibilite_purifier_v1, validée par Thomas ; remplace « reprendre + brasero ») : une de nos escouades au repos sur la case d'un foyer : la case propose « Purifier ». Autant de bandes gardiennes que la force du foyer surgissent (crânes du crescendo) ; toutes tuées, le foyer s'éteint pour de bon (picto gris, plus aucune sortie). Si l'escouade meurt ou part, les gardiens restent et le foyer garde sa force. Test unitaire (foyers.ts) et essai claude/outils/essai_purifier_c547.cjs (M5 : purification, extinction, 40 vagues sans sortie du foyer éteint).

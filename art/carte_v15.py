@@ -593,6 +593,27 @@ for pa, pb in PASSAGES:
     MILIEUX[(pa, pb)] = (int(milieu[0]), int(milieu[1]))
     _gue |= np.hypot(yy - milieu[0], xx - milieu[1]) < 10
 cost[(riv > 0.3) & ~_gue] = 1e6
+# pont sur le chenal entre les lacs 43 et 8, de la case 11 à la case 36 (Thomas, 2026-12-22 : « un mur d'eau sur la partie
+# supérieure sans pouvoir passer à travers ; rajouter un pont pour explorer de l'autre côté ») : là où le chenal est le
+# plus étroit ; la route le franchit, le jeu relie les deux rives (src/render/carte.ts, ponts sur un lac)
+PONTS_CHENAL = []
+_c11, _c36 = ndimage.center_of_mass(region == 11), ndimage.center_of_mass(region == 36)
+_eau = lake | (riv > 0.3)
+_best = None
+for _y in range(int(min(_c11[0], _c36[0])) - 60, int(max(_c11[0], _c36[0])) + 60):
+    _xs = np.flatnonzero(_eau[_y, int(_c11[1]):int(_c36[1])]) + int(_c11[1])
+    if not len(_xs):
+        continue
+    for _r in np.split(_xs, np.flatnonzero(np.diff(_xs) > 1) + 1):
+        _g, _d = _r[0] - 1, _r[-1] + 1
+        if region[_y, _g - 4] == 11 and region[_y, _d + 4] == 36 and (_best is None or len(_r) < _best[2] - _best[1]):
+            _best = (_y, int(_r[0]), int(_r[-1]))
+if _best:
+    _y, _xa, _xb = _best
+    PONTS_CHENAL.append(((_xa + _xb) / 2, _y, 0.0, (_xb - _xa) / 2 + 9))
+    cost[_y - 3:_y + 4, _xa - 6:_xb + 7] = 1.0
+    MILIEUX[(11, 36)] = (_y, int((_xa + _xb) / 2))
+print("pont du chenal", PONTS_CHENAL)
 cs = cost[::RS, ::RS].copy()
 # les sorties de carte sont au bord de l'île : la côte elle-même doit rester franchissable
 cs[(coast_d[::RS, ::RS] > 0) & (coast_d[::RS, ::RS] < 6) & (cs >= 1e5) & ~lake[::RS, ::RS] & (riv[::RS, ::RS] < 0.3)] = 3
@@ -652,10 +673,9 @@ for i in targets:
 # ponts ajoutés (Thomas, 2026-12-21 : plus de barques en 0.0.318 ; le fil TROUPES a choisi les deux passages qui
 # raccourcissent le plus les trajets) : une route franchit la rivière entre ces cases, au milieu de leur frontière,
 # jamais au coin de trois cases ni au débouché d'un lac, là où la brume d'une case voisine cacherait le pont
-PONTS_AJOUTES = PASSAGES   # chaque passage relie les routes des deux rives
+PONTS_AJOUTES = PASSAGES + [(11, 36)]   # chaque passage relie les routes des deux rives
 for pa, pb in PONTS_AJOUTES:
-    fr = ndimage.binary_dilation(region == pa, iterations=3) & ndimage.binary_dilation(region == pb, iterations=3) & (riv > 0.3)
-    if not fr.any():
+    if (pa, pb) not in MILIEUX:
         continue
     by, bx = MILIEUX[(pa, pb)]
     cs2 = cs.copy()
@@ -737,6 +757,7 @@ for pts in road_lines:
             if all(math.hypot(xm - u, ym - v) > 14 for u, v, _, _ in road_bridges):
                 road_bridges.append((xm, ym, math.atan2(yb - ya, xb - xa), math.hypot(xb - xa, yb - ya) / 2 + 2))
             run = []
+road_bridges = [b_ for b_ in road_bridges if all(math.hypot(b_[0] - u, b_[1] - v) > 20 for u, v, _, _ in PONTS_CHENAL)] + PONTS_CHENAL
 
 # relief léger, le même partout
 hs = ndimage.gaussian_filter(fbm(4, 6, 0.5, 8), 2)
