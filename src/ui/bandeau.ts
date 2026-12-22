@@ -252,7 +252,7 @@ export class Bandeau {
       b.style.width = `${h}px`;
     });
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    for (const [c, w] of [[this.lune, 140 * kt], [this.frise, 300]] as const) {
+    for (const [c, w] of [[this.lune, 140 * kt * (kt !== 1 ? 1.12 : 1)], [this.frise, 300]] as const) {
       c.style.width = `${Math.round(w * fs)}px`;
       c.style.height = `${h}px`;
       c.width = Math.round(w * fs * dpr);

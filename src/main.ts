@@ -2031,7 +2031,7 @@ function draw(): void {
     }
     if (factions && tel) {
       // C545 : bouton de l'arbre d'environ 52 px sur téléphone
-      const d = bandeau ? bandeau.placeCoteTel(dT, hautT, hb + 2) : hb + 2;
+      const d = bandeau ? bandeau.placeCoteTel(dT, hautT, Math.max(52, hb + 2)) : hb + 2;
       const top = hautT + d + 12;
       factions.placeTel(dT, top, d, Math.min(window.innerHeight * TELEPHONE.influence, basT - top));
       majFactions();
@@ -2073,7 +2073,7 @@ function draw(): void {
         const bas = window.innerHeight - basT;
         // cloche dans le coin bas gauche, objectif collé à sa droite et centré sur sa hauteur (version A, Thomas, 2026-12-18)
         // C545 (fil MENUS, Thomas 2026-12-22 : « difficile à lire ») : le ruban s'étire jusqu'aux jauges d'influence
-        const cl = TELEPHONE.cloche, lo = Math.min(TELEPHONE.objectif, cam.rw * 0.5);
+        const cl = TELEPHONE.cloche, lo = Math.max(Math.min(TELEPHONE.objectif, cam.rw * 0.5), dT - Math.max(52, hb + 2) - 14 - (gT + cl.l + cl.ecart));
         journal.place(gT, bas, cl.l, cl.h);
         objectif?.placeTel(gT + cl.l + cl.ecart + lo / 2, bas + (cl.h - 26) / 2, lo);
         astuces.place(gT, bas + 36, 1);

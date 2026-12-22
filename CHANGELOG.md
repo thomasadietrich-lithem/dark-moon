@@ -1,6 +1,6 @@
 # Journal des versions
 
-## 0.0.375
+## 0.0.376
 
 - Parties libres, objectifs (Thomas, 2026-12-22 10 h 37 à 10 h 41) : le chevron montre la case de chaque objectif de lieu, même sous la brume, avec le nom du lieu et l'étape à faire (explorer, chasser l'ennemi, purifier, revendiquer). Il ne s'affichait dans aucune partie libre.
 - Une case souillée touchée dit pourquoi elle ne peut pas être revendiquée.
@@ -8,6 +8,10 @@
 - Textes des objectifs réécrits avec les mots du jeu ; « Trop de bouches » devient « Le pain des autres », « Les deux moitiés » devient « La route d'Hautecombe ». Une partie commencée reprend les nouveaux textes sans changer de cases.
 - Parties libres : les 66 événements sont réécrits en version noire (règle « Dilemmes durs » du standard d'écriture). Chaque fiche propose une option cruelle, une sortie neutre à coût modéré, puis laisser faire. Français et anglais ; ids, images, objectifs et attaques inchangés.
 - Robot : profil « neutre », qui prend toujours la sortie neutre d'un événement de partie libre quand il peut la payer.
+
+## 0.0.375
+
+- C545 menus sur téléphone (validé par Thomas sur la planche) : noms de l'arbre de recherche dans leur colonne (deux lignes au plus), prix plus gros et colorés (doré, rouge, gris), ruban d'objectif jusqu'aux jauges, date, lune, bouton de l'arbre, pictos des événements et loupe plus grands.
 
 ## 0.0.374
 

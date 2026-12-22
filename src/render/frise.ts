@@ -194,7 +194,7 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
       g.strokeRect(bx + (k * bw) / 12 + 0.5, by + 0.5, bw / 12 - 1, bh - 1);
     }
     g.fillStyle = m === mCur ? "#fff6dc" : "rgba(242,236,220,0.8)";
-    g.font = `${(m === mCur ? "bold " : "") + Math.round(10 * scale * kt)}px Georgia, serif`;
+    g.font = `${(m === mCur ? "bold " : "") + Math.round(10 * scale * kt * (kt !== 1 ? 1.25 : 1))}px Georgia, serif`;
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText(tr(MOIS[m]).charAt(0).toUpperCase(), bx + ((k + 0.5) * bw) / 12, by + bh / 2 + 0.5);
@@ -311,7 +311,9 @@ export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: 
   // v0.0.8 : même hauteur que la frise (62) et même ligne de haut ; le texte passe à droite de la lune
   const h = 62 * scale;
   const w = 140 * scale;
-  const r = 22 * scale;
+  // C545 (fil MENUS, 2026-12-22) : sur téléphone, lune et date environ +20 %
+  const tg = kt !== 1 ? 1.2 : 1;
+  const r = Math.min(22 * scale * tg, h * 0.42);
   const cx = left + 9 * scale + r;
   const cy = top + h / 2;
   const sang = estLuneDeSang(jour);
@@ -359,10 +361,10 @@ export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: 
   g.textAlign = "left";
   g.textBaseline = "middle";
   g.fillStyle = prochaineNoire ? "#c9c2ea" : prochaineSang || (sang && nuit > 0.5) ? "#ff9a86" : "#f6eedc";
-  g.font = `${Math.round(13 * scale * kt)}px Georgia, serif`;
+  g.font = `${Math.round(13 * scale * kt * tg)}px Georgia, serif`;
   {
     const dispo = g.canvas.width / (g.getTransform().a || 1) - tx - 8 * scale;
-    let f = 13 * scale * kt;
+    let f = 13 * scale * kt * tg;
     while (f > 8 && g.measureText(titre).width > dispo) {
       f -= 0.5;
       g.font = `${f}px Georgia, serif`;
@@ -385,7 +387,7 @@ export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: 
   };
   // Thomas, 2026-12-22 10 h 37 (version A) : « An 2 · janvier », sans le jour ; l'âge est dans la lune
   const date = `${tr("An")} ${anneeDu(jour) + 1} · ${tr(MOIS[moisDu(jour)])}`;
-  ajuster(date, 11 * scale * kt);
+  ajuster(date, 11 * scale * kt * tg);
   g.fillText(date, tx, top + h * 0.34);
   g.restore();
 }
