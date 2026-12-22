@@ -1,5 +1,6 @@
 /** Traductions anglaises : clé = texte français du code, valeur = texte anglais. */
 export const EN: Record<string, string> = {
+  "Les parties libres ont changé depuis votre dernière partie : elle recommence au début.": "Free games have changed since you last played: this one starts over.",
   "Le prototype arrive bientôt.": "The prototype is coming soon.",
   "Pré": "Meadow",
   "Bois": "Wood",
@@ -1570,8 +1571,6 @@ export const EN: Record<string, string> = {
   "Une caravane attend au bord de la route depuis l'automne. Les bœufs sont morts, les bâches tiennent encore.": "A caravan has waited by the road since autumn. The oxen are dead; the covers still hold.",
   "Touchez une partie sur la carte pour la découvrir.": "Tap a game on the map to see it.",
   "Trois nouvelles parties chaque jour": "Three new games every day",
-  "Purifier": "Purify",
-  "Gardiens à vaincre": "Guardians to defeat",
   "Les doléances de la dame du manoir": "The lady of the manor's grievances",
   "La dame du manoir dépose ses doléances. Elle a pris soin de les faire recopier en trois exemplaires.": "The lady of the manor files her grievances. She took care to have them copied out three times.",
   "Dans la cour, on a couronné un épouvantail à votre effigie. La dame du manoir a applaudi la première.": "In the courtyard, a scarecrow in your likeness has been crowned. The lady of the manor clapped first.",
@@ -1588,4 +1587,6 @@ export const EN: Record<string, string> = {
   "Faire enfermer le prêtre": "Have the priest locked up",
   "Plus personne au temple depuis la fête des moissons. Le prêtre prêche pour les bancs ; il trouve qu'ils écoutent mieux.": "No one has come to the temple since the harvest feast. The priest preaches to the pews; he finds they listen better.",
   "Envoyer le capitaine et ses hommes": "Send the captain and his men",
+  "Purifier": "Purify",
+  "Gardiens à vaincre": "Guardians to defeat",
 };

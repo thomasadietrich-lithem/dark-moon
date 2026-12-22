@@ -1,0 +1,737 @@
+{
+ "id": "communs",
+ "revision": 1,
+ "note": "lunes_sang : lunes propres aux parties libres, dans l'ordre. fond : tirer 6 événements avec la graine et les ajouter à la réserve « fond » de la trame.",
+ "lunes_sang": [
+  "ll_compte",
+  "ll_marche",
+  "ll_cloches"
+ ],
+ "en": {
+  "Faire garder toutes les portes": "Guard every door",
+  "Payer le temple pour qu'il veille": "Pay the temple to keep vigil",
+  "Souffler les lampes": "Blow out the lamps",
+  "On compte les portes": "They Count the Doors",
+  "La lune se lève rouge. Dehors, une voix d'enfant compte les portes de la citadelle, et elle en trouve une de plus que vous.": "The moon rises red. Outside, a child's voice counts the citadel's doors, and finds one more than you do.",
+  "Brûler les étals": "Burn the stalls",
+  "Sortir la milice en ordre serré": "March the militia out in close ranks",
+  "Interdire les fenêtres": "Forbid the windows",
+  "Le marché de nuit": "The Night Market",
+  "Un marché s'est ouvert sous la lune rouge, juste derrière les murs. Les étals sont pleins, et les vendeurs n'ont pas de lèvres.": "A market has opened under the red moon, just behind the walls. The stalls are full, and the sellers have no lips.",
+  "Couler du plomb entre les dalles": "Pour lead between the flagstones",
+  "Couvrir le bruit toute la nuit": "Drown the noise all night",
+  "Répondre avec la grande cloche": "Answer with the great bell",
+  "Les cloches d'en bas": "The Bells Below",
+  "La lune est rouge depuis trois heures. Des cloches sonnent sous les dalles du temple, et le temple n'a pas de cave.": "The moon has been red for three hours. Bells ring beneath the temple flagstones, and the temple has no cellar.",
+  "Le faire partir au miel": "Lure it out with honey",
+  "Vendre sa peau": "Sell its hide",
+  "Moudre à côté de l'ours": "Mill beside the bear",
+  "L'ours du moulin": "The Mill Bear",
+  "Un ours s'est installé au moulin. Il ne touche pas à la farine, il fait seulement fuir le meunier.": "A bear has moved into the mill. It leaves the flour alone and only scares off the miller.",
+  "Nourrir tout le monde, cerf compris": "Feed everyone, stag included",
+  "Faire payer les champs": "Charge them for the fields",
+  "Fermer la porte derrière le cerf": "Shut the gate behind the stag",
+  "La chasse du voisin": "The Neighbour's Hunt",
+  "Douze cavaliers traversent vos champs derrière un cerf. Le cerf s'est arrêté dans votre cour, et les cavaliers aussi.": "Twelve riders cross your fields behind a stag. The stag has stopped in your courtyard, and so have the riders.",
+  "Nourrir les pèlerins": "Feed the pilgrims",
+  "Faire payer la montée": "Charge for the climb",
+  "Aider l'ermite à déménager": "Help the hermit move out",
+  "L'ermite du rocher": "The Hermit on the Rock",
+  "Un ermite vit là-haut depuis vingt ans pour avoir la paix. Trente pèlerins campent maintenant sous sa fenêtre.": "A hermit has lived up there twenty years to get some peace. Thirty pilgrims now camp beneath his window.",
+  "Payer un nouveau livre": "Pay for a new book",
+  "Rôtir le bouc": "Roast the goat",
+  "Laisser le bouc prêcher": "Let the goat preach",
+  "Le bouc du temple": "The Temple Goat",
+  "Le bouc du temple a mangé le livre des prières, reliure comprise. Le clergé hésite entre le punir et l'écouter.": "The temple goat has eaten the prayer book, binding included. The clergy cannot decide whether to punish it or listen to it.",
+  "Offrir des poids gravés": "Provide stamped weights",
+  "Saisir sa farine": "Seize his flour",
+  "Manger moins de pain": "Eat less bread",
+  "Le poids du boulanger": "The Baker's Weights",
+  "Le pain d'une livre pèse trois quarts de livre depuis le printemps. Le boulanger accuse la balance, la balance ne dit rien.": "A one-pound loaf has weighed three quarters since spring. The baker blames the scales, and the scales have no comment.",
+  "Racheter des haches": "Buy new axes",
+  "Planter votre clou devant tous": "Drive in your own nail publicly",
+  "Interdire les clous": "Ban the nails",
+  "Le chêne aux clous": "The Nail Oak",
+  "Chacun plante un clou dans le vieux chêne pour chasser le mauvais sort. Le bûcheron y a déjà cassé quatre haches.": "Everyone hammers a nail into the old oak to ward off bad luck. The woodcutter has broken four axes on it.",
+  "Payer une carte exacte": "Pay for an accurate map",
+  "Vendre la belle carte": "Sell the pretty map",
+  "L'accrocher dans la salle": "Hang it in the hall",
+  "La carte trop belle": "The Prettier Map",
+  "Un cartographe vous dessine un pays deux fois plus grand que le vrai. Les nobles sont ravis et demandent déjà leur part du reste.": "A mapmaker has drawn your land twice its true size. The nobles are delighted and already want their share of the rest.",
+  "Payer une enclume neuve": "Pay for a new anvil",
+  "Durcir les pointes au feu": "Harden wooden points in fire",
+  "Respecter le deuil du forgeron": "Respect the smith's mourning",
+  "L'enclume fendue": "The Cracked Anvil",
+  "L'enclume s'est fendue sur un fer à cheval. Le forgeron porte le deuil, et les miliciens attendent leurs pointes.": "The anvil split on a horseshoe. The smith is in mourning, and the militia are waiting for their spearheads.",
+  "Payer une veillée au bord de l'eau": "Pay for a vigil at the water",
+  "Lui prêter un filet neuf": "Lend him a new net",
+  "Garder la botte": "Keep the boot",
+  "La botte du pêcheur": "The Fisherman's Boot",
+  "Un pêcheur remonte la même botte depuis trois jours, au même endroit. Ce matin, elle était cirée.": "A fisherman has hauled up the same boot three days running, in the same spot. This morning it was polished.",
+  "Loger la veuve ailleurs": "House the widow elsewhere",
+  "Envoyer des archers": "Send archers",
+  "Présenter vos condoléances": "Offer your condolences",
+  "Les corbeaux ont voté": "The Crows Have Voted",
+  "Deux cents corbeaux se posent chaque soir sur le même toit. La veuve qui habite dessous reçoit déjà des condoléances.": "Two hundred crows settle on the same roof each evening. The widow beneath it is already receiving condolences.",
+  "Leur payer la taverne": "Pay for their tavern",
+  "Tout garder pour le chauffage": "Keep it all for firewood",
+  "Attendre que le vent tombe": "Wait for the wind to drop",
+  "Le bois qui chante": "The Singing Timber",
+  "Les planches de la dernière coupe sifflent dès que le vent tourne. Les charpentiers refusent de bâtir avec, sauf une taverne.": "Planks from the last felling whistle whenever the wind turns. The carpenters refuse to build with them, except for a tavern.",
+  "Lui offrir un sablier": "Give him an hourglass",
+  "Profiter de l'heure en plus": "Make use of the extra hour",
+  "Le remplacer par un coq": "Replace him with a rooster",
+  "L'heure du veilleur": "The Watchman's Hour",
+  "Le veilleur crie les heures avec une heure d'avance. Tout le pays se lève trop tôt, et les coqs sont vexés.": "The watchman calls the hours one hour early. The whole land rises too soon, and the roosters are offended."
+ },
+ "evenements": [
+  {
+   "id": "ll_compte",
+   "t": "On compte les portes",
+   "th": "lune",
+   "ty": "L",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "La lune se lève rouge. Dehors, une voix d'enfant compte les portes de la citadelle, et elle en trouve une de plus que vous.",
+   "o": [
+    [
+     "Faire garder toutes les portes",
+     {
+      "nou": 12
+     },
+     {
+      "m": 1,
+      "p": -1
+     }
+    ],
+    [
+     "Payer le temple pour qu'il veille",
+     {
+      "or": 10
+     },
+     {
+      "c": 1
+     }
+    ],
+    [
+     "Souffler les lampes",
+     {},
+     {
+      "p": 3
+     }
+    ]
+   ],
+   "gravure": "g_mon_revenant.png"
+  },
+  {
+   "id": "ll_marche",
+   "t": "Le marché de nuit",
+   "th": "lune",
+   "ty": "L",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Un marché s'est ouvert sous la lune rouge, juste derrière les murs. Les étals sont pleins, et les vendeurs n'ont pas de lèvres.",
+   "o": [
+    [
+     "Brûler les étals",
+     {
+      "bois": 14
+     },
+     {
+      "p": -1
+     }
+    ],
+    [
+     "Sortir la milice en ordre serré",
+     {
+      "or": 14
+     },
+     {
+      "m": 1
+     }
+    ],
+    [
+     "Interdire les fenêtres",
+     {},
+     {
+      "p": 4,
+      "a": 1
+     }
+    ]
+   ],
+   "gravure": "g_bat_marche.png"
+  },
+  {
+   "id": "ll_cloches",
+   "t": "Les cloches d'en bas",
+   "th": "lune",
+   "ty": "L",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "La lune est rouge depuis trois heures. Des cloches sonnent sous les dalles du temple, et le temple n'a pas de cave.",
+   "o": [
+    [
+     "Couler du plomb entre les dalles",
+     {
+      "or": 20
+     },
+     {
+      "c": -1,
+      "p": -1
+     }
+    ],
+    [
+     "Couvrir le bruit toute la nuit",
+     {
+      "bois": 16
+     },
+     {
+      "m": 1
+     }
+    ],
+    [
+     "Répondre avec la grande cloche",
+     {},
+     {
+      "c": 2,
+      "p": 4
+     }
+    ]
+   ],
+   "gravure": "g_cle_bibliotheque.png"
+  },
+  {
+   "id": "fd_ours",
+   "t": "L'ours du moulin",
+   "th": "com",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Un ours s'est installé au moulin. Il ne touche pas à la farine, il fait seulement fuir le meunier.",
+   "o": [
+    [
+     "Le faire partir au miel",
+     {
+      "nou": 6
+     },
+     {
+      "p": -1
+     }
+    ],
+    [
+     "Vendre sa peau",
+     {},
+     {
+      "m": 1,
+      "c": 1
+     },
+     {
+      "gain": {
+       "or": 7
+      }
+     }
+    ],
+    [
+     "Moudre à côté de l'ours",
+     {},
+     {
+      "p": 2
+     }
+    ]
+   ],
+   "gravure": "g_peu_meunier.png"
+  },
+  {
+   "id": "fd_puce",
+   "t": "La chasse du voisin",
+   "th": "nob",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Douze cavaliers traversent vos champs derrière un cerf. Le cerf s'est arrêté dans votre cour, et les cavaliers aussi.",
+   "o": [
+    [
+     "Nourrir tout le monde, cerf compris",
+     {
+      "nou": 9
+     },
+     {
+      "a": -2
+     }
+    ],
+    [
+     "Faire payer les champs",
+     {},
+     {
+      "a": 2
+     },
+     {
+      "gain": {
+       "or": 8
+      }
+     }
+    ],
+    [
+     "Fermer la porte derrière le cerf",
+     {},
+     {
+      "a": 1,
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "g_ari_chasse.png"
+  },
+  {
+   "id": "fd_pont",
+   "t": "L'ermite du rocher",
+   "th": "foi",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Un ermite vit là-haut depuis vingt ans pour avoir la paix. Trente pèlerins campent maintenant sous sa fenêtre.",
+   "o": [
+    [
+     "Nourrir les pèlerins",
+     {
+      "nou": 8
+     },
+     {
+      "c": -2,
+      "p": -1
+     }
+    ],
+    [
+     "Faire payer la montée",
+     {},
+     {
+      "c": 2
+     },
+     {
+      "gain": {
+       "or": 9
+      }
+     }
+    ],
+    [
+     "Aider l'ermite à déménager",
+     {},
+     {
+      "c": 1,
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "g_lie_plateau.png"
+  },
+  {
+   "id": "fd_bouc",
+   "t": "Le bouc du temple",
+   "th": "foi",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Le bouc du temple a mangé le livre des prières, reliure comprise. Le clergé hésite entre le punir et l'écouter.",
+   "o": [
+    [
+     "Payer un nouveau livre",
+     {
+      "or": 8
+     },
+     {
+      "c": -2
+     }
+    ],
+    [
+     "Rôtir le bouc",
+     {},
+     {
+      "c": 2
+     },
+     {
+      "gain": {
+       "nou": 6
+      }
+     }
+    ],
+    [
+     "Laisser le bouc prêcher",
+     {},
+     {
+      "c": 1,
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "g_cle_exorcisme.png"
+  },
+  {
+   "id": "fd_poids",
+   "t": "Le poids du boulanger",
+   "th": "eco",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Le pain d'une livre pèse trois quarts de livre depuis le printemps. Le boulanger accuse la balance, la balance ne dit rien.",
+   "o": [
+    [
+     "Offrir des poids gravés",
+     {
+      "or": 6
+     },
+     {
+      "p": -2
+     }
+    ],
+    [
+     "Saisir sa farine",
+     {},
+     {
+      "a": 2
+     },
+     {
+      "gain": {
+       "nou": 9
+      }
+     }
+    ],
+    [
+     "Manger moins de pain",
+     {},
+     {
+      "p": 1,
+      "m": 1
+     }
+    ]
+   ],
+   "gravure": "g_obj_balance.png"
+  },
+  {
+   "id": "fd_hache",
+   "t": "Le chêne aux clous",
+   "th": "com",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Chacun plante un clou dans le vieux chêne pour chasser le mauvais sort. Le bûcheron y a déjà cassé quatre haches.",
+   "o": [
+    [
+     "Racheter des haches",
+     {
+      "or": 7
+     },
+     {},
+     {
+      "gain": {
+       "bois": 10
+      }
+     }
+    ],
+    [
+     "Planter votre clou devant tous",
+     {
+      "bois": 3
+     },
+     {
+      "p": -2
+     }
+    ],
+    [
+     "Interdire les clous",
+     {},
+     {
+      "p": 1,
+      "c": 1
+     }
+    ]
+   ],
+   "gravure": "g_peu_bucheron.png"
+  },
+  {
+   "id": "fd_carte",
+   "t": "La carte trop belle",
+   "th": "nob",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Un cartographe vous dessine un pays deux fois plus grand que le vrai. Les nobles sont ravis et demandent déjà leur part du reste.",
+   "o": [
+    [
+     "Payer une carte exacte",
+     {
+      "or": 8
+     },
+     {
+      "a": -2
+     }
+    ],
+    [
+     "Vendre la belle carte",
+     {},
+     {
+      "a": 1
+     },
+     {
+      "gain": {
+       "or": 6
+      }
+     }
+    ],
+    [
+     "L'accrocher dans la salle",
+     {},
+     {
+      "a": 2
+     }
+    ]
+   ],
+   "gravure": "g_obj_carte.png"
+  },
+  {
+   "id": "fd_forge",
+   "t": "L'enclume fendue",
+   "th": "mil",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "L'enclume s'est fendue sur un fer à cheval. Le forgeron porte le deuil, et les miliciens attendent leurs pointes.",
+   "o": [
+    [
+     "Payer une enclume neuve",
+     {
+      "or": 10
+     },
+     {
+      "m": -2
+     }
+    ],
+    [
+     "Durcir les pointes au feu",
+     {
+      "bois": 6
+     },
+     {
+      "m": -1
+     }
+    ],
+    [
+     "Respecter le deuil du forgeron",
+     {},
+     {
+      "m": 2
+     }
+    ]
+   ],
+   "gravure": "g_peu_forgeron.png"
+  },
+  {
+   "id": "fd_filet",
+   "t": "La botte du pêcheur",
+   "th": "com",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Un pêcheur remonte la même botte depuis trois jours, au même endroit. Ce matin, elle était cirée.",
+   "o": [
+    [
+     "Payer une veillée au bord de l'eau",
+     {
+      "or": 6
+     },
+     {
+      "c": 1,
+      "p": -2
+     }
+    ],
+    [
+     "Lui prêter un filet neuf",
+     {
+      "bois": 4
+     },
+     {},
+     {
+      "gain": {
+       "nou": 8
+      }
+     }
+    ],
+    [
+     "Garder la botte",
+     {},
+     {
+      "p": 2
+     }
+    ]
+   ],
+   "gravure": "g_peu_pecheur.png"
+  },
+  {
+   "id": "fd_corbeaux",
+   "t": "Les corbeaux ont voté",
+   "th": "com",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Deux cents corbeaux se posent chaque soir sur le même toit. La veuve qui habite dessous reçoit déjà des condoléances.",
+   "o": [
+    [
+     "Loger la veuve ailleurs",
+     {
+      "bois": 6
+     },
+     {
+      "p": -2
+     }
+    ],
+    [
+     "Envoyer des archers",
+     {},
+     {
+      "m": 1
+     },
+     {
+      "gain": {
+       "nou": 5
+      }
+     }
+    ],
+    [
+     "Présenter vos condoléances",
+     {},
+     {
+      "p": 2
+     }
+    ]
+   ],
+   "gravure": "g_mon_corbeaux.png"
+  },
+  {
+   "id": "fd_scie",
+   "t": "Le bois qui chante",
+   "th": "eco",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les planches de la dernière coupe sifflent dès que le vent tourne. Les charpentiers refusent de bâtir avec, sauf une taverne.",
+   "o": [
+    [
+     "Leur payer la taverne",
+     {
+      "or": 9
+     },
+     {
+      "p": -3
+     }
+    ],
+    [
+     "Tout garder pour le chauffage",
+     {},
+     {
+      "p": 1
+     },
+     {
+      "gain": {
+       "bois": 9
+      }
+     }
+    ],
+    [
+     "Attendre que le vent tombe",
+     {},
+     {
+      "m": 1,
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "g_bat_scierie.png"
+  },
+  {
+   "id": "fd_sablier",
+   "t": "L'heure du veilleur",
+   "th": "mil",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Le veilleur crie les heures avec une heure d'avance. Tout le pays se lève trop tôt, et les coqs sont vexés.",
+   "o": [
+    [
+     "Lui offrir un sablier",
+     {
+      "or": 5
+     },
+     {
+      "m": -1,
+      "p": -1
+     }
+    ],
+    [
+     "Profiter de l'heure en plus",
+     {},
+     {
+      "m": 2
+     },
+     {
+      "gain": {
+       "bois": 6
+      }
+     }
+    ],
+    [
+     "Le remplacer par un coq",
+     {},
+     {
+      "m": 1,
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "g_obj_sablier.png"
+  }
+ ],
+ "fond": [
+  "fd_ours",
+  "fd_puce",
+  "fd_pont",
+  "fd_bouc",
+  "fd_poids",
+  "fd_hache",
+  "fd_carte",
+  "fd_forge",
+  "fd_filet",
+  "fd_corbeaux",
+  "fd_scie",
+  "fd_sablier"
+ ],
+ "fond_par_partie": 6
+}

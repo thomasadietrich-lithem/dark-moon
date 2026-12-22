@@ -85,6 +85,8 @@ export class Jeu {
   optionsChoisies: Record<string, number> = {};
   /** Graine de la partie libre tirée par le moteur de génération (src/world/generation.ts) ; absente sinon. */
   graine?: number;
+  /** Scénario de la partie libre, gardé avec elle : une nouvelle trame change le tirage des graines, jamais une partie commencée. */
+  scenarioLibre?: import("../data/scenarios/s01").Scenario;
   /** Hasard propre à la partie (trouvailles d'exploration, départ variable) : état du générateur à graine, sauvegardé. */
   rngEtat = 20261218;
   /** Entier tiré au hasard entre a et b (compris), avec le Rng de la partie (C368). */

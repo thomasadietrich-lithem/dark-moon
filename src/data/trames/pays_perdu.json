@@ -1,0 +1,586 @@
+{
+ "id": "pays_perdu",
+ "lunes_calendrier": {
+  "continuer": true
+ },
+ "revision": 3,
+ "famille": "reprendre",
+ "titre": "Le pays perdu",
+ "synopsis": "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. On ne bâtira rien avant d'avoir repris.",
+ "regle": "L'armée passe avant l'économie. Les meilleures terres sont déjà occupées par des bandes qui ne bougent pas. On choisit l'ordre des reprises, on se soigne entre deux combats, et chaque terre reprise fait revenir du monde.",
+ "depart": {
+  "age": [
+   2,
+   3
+  ],
+  "stocks": {
+   "or": 45,
+   "bois": 25,
+   "nourriture": 40
+  },
+  "influence": {
+   "a": 20,
+   "m": 40,
+   "c": 25
+  },
+  "peur": 40,
+  "cases": [
+   {
+    "min": 1,
+    "ressources": [
+     "nourriture",
+     "elevage"
+    ]
+   }
+  ]
+ },
+ "roles": [
+  {
+   "id": "ferme",
+   "anneau": [
+    1,
+    2
+   ],
+   "biomes": [
+    "pre",
+    "bois",
+    "friche"
+   ],
+   "pas_lac": true,
+   "possede": false
+  },
+  {
+   "id": "village",
+   "anneau": [
+    2,
+    3
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "voisine_de": "@ferme"
+  },
+  {
+   "id": "bourg",
+   "anneau": [
+    2,
+    4
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "voisine_de": "@village"
+  }
+ ],
+ "objectifs": [
+  {
+   "id": "pp_ferme",
+   "texte": "Reprendre la ferme aux six couverts",
+   "categorie": "mil",
+   "difficulte": 2,
+   "mesure": {
+    "type": "possede",
+    "region": "@ferme"
+   },
+   "action_attendue": "combat"
+  },
+  {
+   "id": "pp_garde",
+   "texte": "Laisser une escouade en garde sur une terre qui produit",
+   "categorie": "def",
+   "difficulte": 1,
+   "mesure": {
+    "type": "escouade_postee"
+   },
+   "action_attendue": "deplacement"
+  },
+  {
+   "id": "pp_village",
+   "texte": "Reprendre le village du puits",
+   "categorie": "mil",
+   "difficulte": 3,
+   "mesure": {
+    "type": "possede",
+    "region": "@village"
+   },
+   "action_attendue": "combat"
+  },
+  {
+   "id": "pp_peur",
+   "texte": "Rendre courage au pays : la Peur à 35 ou moins",
+   "categorie": "soc",
+   "difficulte": 2,
+   "mesure": {
+    "type": "peur_sous",
+    "seuil": 35
+   },
+   "action_attendue": [
+    "exploration",
+    "construction",
+    "combat"
+   ]
+  }
+ ],
+ "objectif_final": "Reprendre le bourg, la dernière clé du trousseau",
+ "objectif_final_mesure": {
+  "type": "possede",
+  "region": "@bourg"
+ },
+ "objectif_final_action": "combat",
+ "attaques": [
+  {
+   "id": "pp_occ_ferme",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@ferme",
+   "but": "annexer"
+  },
+  {
+   "id": "pp_occ_village",
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@village",
+   "but": "annexer"
+  },
+  {
+   "id": "pp_occ_bourg",
+   "quand": "objectif",
+   "objectif": "pp_village",
+   "delai_jours": 0,
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@bourg",
+   "but": "annexer"
+  },
+  {
+   "id": "pp_riposte",
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@bourg",
+   "but": "case_ressource"
+  }
+ ],
+ "evenements": [
+  {
+   "id": "pp_clefs",
+   "t": "Le trousseau de Mahaut",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Mahaut porte à la ceinture les clés de onze maisons perdues. Elle les compte chaque soir, à voix haute, sur la place.",
+   "o": [
+    [
+     "Lui promettre la première maison",
+     {
+      "bois": 6
+     },
+     {
+      "p": -2
+     }
+    ],
+    [
+     "L'emmener pour guide",
+     {
+      "nou": 5
+     },
+     {
+      "m": 1,
+      "p": -1
+     }
+    ],
+    [
+     "Lui demander de compter chez elle",
+     {},
+     {
+      "p": 2
+     }
+    ]
+   ],
+   "gravure": "g_obj_cles.png"
+  },
+  {
+   "id": "pp_table",
+   "t": "La table mise",
+   "th": "morts",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Dans la première ferme reprise, la table est mise pour six. La soupe est froide depuis deux ans, et quelqu'un a fait la vaisselle.",
+   "o": [
+    [
+     "Rendre la ferme à ses gens",
+     {
+      "bois": 5
+     },
+     {
+      "p": -2
+     },
+     {
+      "gain": {
+       "population": 3
+      }
+     }
+    ],
+    [
+     "La donner aux soldats",
+     {},
+     {
+      "m": 2
+     }
+    ],
+    [
+     "Brûler la table et les chaises",
+     {},
+     {
+      "p": 1,
+      "c": 1
+     }
+    ]
+   ],
+   "gravure": "g_bat_elevage.png"
+  },
+  {
+   "id": "pp_part",
+   "t": "La part du voisin",
+   "th": "eco",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Garin a labouré le champ de son frère, mort là-bas. Le frère vient de rentrer, vivant, et de fort mauvaise humeur.",
+   "o": [
+    [
+     "Leur payer un second attelage",
+     {
+      "or": 10
+     },
+     {
+      "p": -1
+     },
+     {
+      "gain": {
+       "nou": 6
+      }
+     }
+    ],
+    [
+     "Rendre le champ au frère",
+     {},
+     {
+      "a": 1
+     },
+     {
+      "gain": {
+       "nou": 4
+      }
+     }
+    ],
+    [
+     "Couper le champ en deux",
+     {},
+     {
+      "a": 1,
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "g_bat_champs.png"
+  },
+  {
+   "id": "pp_os",
+   "t": "Les os dans le puits",
+   "th": "morts",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les anciens occupants ont laissé leurs os dans le puits du village. Le prêtre veut les bénir, le meunier veut boire.",
+   "o": [
+    [
+     "Payer l'office et le curage",
+     {
+      "or": 9
+     },
+     {
+      "c": 1,
+      "p": -2
+     }
+    ],
+    [
+     "Creuser un autre puits",
+     {
+      "bois": 8
+     },
+     {
+      "c": -1
+     }
+    ],
+    [
+     "Boire quand même",
+     {},
+     {
+      "p": 2,
+      "c": 1
+     }
+    ]
+   ],
+   "gravure": "g_lie_puits.png"
+  },
+  {
+   "id": "pp_retour",
+   "t": "Ceux qui rentrent",
+   "th": "com",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Mahaut a rendu quatre clés cette semaine. Les familles suivent avec les lits sur le dos, et il manque des toits.",
+   "o": [
+    [
+     "Accueillir les quatre familles",
+     {
+      "nou": 8
+     },
+     {
+      "p": -1
+     },
+     {
+      "gain": {
+       "population": 5
+      }
+     }
+    ],
+    [
+     "N'en prendre que deux",
+     {},
+     {
+      "a": 1
+     },
+     {
+      "gain": {
+       "population": 2
+      }
+     }
+    ],
+    [
+     "Les faire attendre dehors",
+     {},
+     {
+      "p": 2
+     }
+    ]
+   ],
+   "gravure": "g_peu_sanslogis.png"
+  },
+  {
+   "id": "pp_deserteur",
+   "t": "Le déserteur de l'an passé",
+   "th": "mil",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Raoul a fui le jour où le pays est tombé. Il sait par où les morts sont entrés, et il le dit sans lever les yeux.",
+   "o": [
+    [
+     "L'armer et le mettre devant",
+     {
+      "or": 8
+     },
+     {
+      "p": -3
+     }
+    ],
+    [
+     "Le livrer aux Miliciens",
+     {},
+     {
+      "m": -1,
+      "p": 1
+     }
+    ],
+    [
+     "Le renvoyer sans un mot",
+     {},
+     {
+      "m": 1,
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "g_obj_epee.png"
+  },
+  {
+   "id": "pp_enseigne",
+   "t": "L'enseigne de l'auberge",
+   "th": "com",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "On a repêché l'enseigne de l'auberge dans la rivière. L'aubergiste veut la raccrocher tout de suite, avant même de rebâtir l'auberge.",
+   "o": [
+    [
+     "Lui bâtir au moins un mur",
+     {
+      "bois": 6
+     },
+     {
+      "p": -1
+     }
+    ],
+    [
+     "Lui prêter un tonneau",
+     {
+      "nou": 4
+     },
+     {
+      "m": 1
+     }
+    ],
+    [
+     "La garder pour le feu",
+     {},
+     {
+      "p": 1
+     },
+     {
+      "gain": {
+       "bois": 3
+      }
+     }
+    ]
+   ],
+   "gravure": "g_lie_gue.png"
+  }
+ ],
+ "metteur": {
+  "evenements": [
+   {
+    "id": "pp_clefs",
+    "reserve": "ouverture",
+    "objectif": "pp_ferme"
+   },
+   {
+    "id": "pp_table",
+    "reserve": "ouverture",
+    "objectif": "pp_garde"
+   },
+   {
+    "id": "pp_os",
+    "reserve": "ouverture",
+    "objectif": "pp_peur"
+   },
+   {
+    "id": "pp_part",
+    "reserve": "histoire"
+   },
+   {
+    "id": "pp_retour",
+    "reserve": "suite",
+    "apres": "pp_clefs",
+    "options": [
+     0,
+     1
+    ]
+   },
+   {
+    "id": "pp_deserteur",
+    "reserve": "aide",
+    "seuil": {
+     "peur_au_dessus": 50,
+     "mois_min": 4
+    }
+   },
+   {
+    "id": "pp_enseigne",
+    "reserve": "fond"
+   }
+  ],
+  "lunes": [
+   {
+    "entre_jours": [
+     110,
+     150
+    ]
+   }
+  ],
+  "attaques": [
+   {
+    "id": "pp_occ_ferme",
+    "entre_jours": [
+     0,
+     1
+    ]
+   },
+   {
+    "id": "pp_occ_village",
+    "entre_jours": [
+     2,
+     6
+    ]
+   },
+   {
+    "id": "pp_riposte",
+    "entre_jours": [
+     230,
+     280
+    ]
+   }
+  ]
+ },
+ "fin_texte": "Mahaut a ouvert la onzième porte et posé le trousseau sur la table. Elle dit que la soupe est à refaire.",
+ "en": {
+  "Lui promettre la première maison": "Promise her the first house",
+  "L'emmener pour guide": "Take her as a guide",
+  "Lui demander de compter chez elle": "Ask her to count at home",
+  "Le trousseau de Mahaut": "Mahaut's Keys",
+  "Mahaut porte à la ceinture les clés de onze maisons perdues. Elle les compte chaque soir, à voix haute, sur la place.": "At her belt Mahaut carries the keys to eleven lost houses. She counts them every evening, out loud, in the square.",
+  "Rendre la ferme à ses gens": "Return the farm to its people",
+  "La donner aux soldats": "Give it to the soldiers",
+  "Brûler la table et les chaises": "Burn the table and chairs",
+  "La table mise": "The Laid Table",
+  "Dans la première ferme reprise, la table est mise pour six. La soupe est froide depuis deux ans, et quelqu'un a fait la vaisselle.": "In the first farm retaken, the table is laid for six. The soup has been cold for two years, and someone has done the dishes.",
+  "Leur payer un second attelage": "Buy them a second plough team",
+  "Rendre le champ au frère": "Give the field to the brother",
+  "Couper le champ en deux": "Split the field in two",
+  "La part du voisin": "The Neighbour's Share",
+  "Garin a labouré le champ de son frère, mort là-bas. Le frère vient de rentrer, vivant, et de fort mauvaise humeur.": "Garin has ploughed the field of his brother, dead out there. The brother has just come home, alive and in a foul mood.",
+  "Payer l'office et le curage": "Pay for the rite and the dredging",
+  "Creuser un autre puits": "Dig another well",
+  "Boire quand même": "Drink anyway",
+  "Les os dans le puits": "Bones in the Well",
+  "Les anciens occupants ont laissé leurs os dans le puits du village. Le prêtre veut les bénir, le meunier veut boire.": "The former occupants left their bones in the village well. The priest wants to bless them, the miller wants to drink.",
+  "Accueillir les quatre familles": "Take in the four families",
+  "N'en prendre que deux": "Take only two",
+  "Les faire attendre dehors": "Make them wait outside",
+  "Ceux qui rentrent": "Those Coming Home",
+  "Mahaut a rendu quatre clés cette semaine. Les familles suivent avec les lits sur le dos, et il manque des toits.": "Mahaut has handed back four keys this week. The families follow with beds on their backs, and there are not enough roofs.",
+  "L'armer et le mettre devant": "Arm him and put him in front",
+  "Le livrer aux Miliciens": "Hand him to the Militia",
+  "Le renvoyer sans un mot": "Dismiss him without a word",
+  "Le déserteur de l'an passé": "Last Year's Deserter",
+  "Raoul a fui le jour où le pays est tombé. Il sait par où les morts sont entrés, et il le dit sans lever les yeux.": "Raoul ran the day the land fell. He knows where the dead came in, and says so without looking up.",
+  "Lui bâtir au moins un mur": "Build him at least one wall",
+  "Lui prêter un tonneau": "Lend him a barrel",
+  "La garder pour le feu": "Keep it for firewood",
+  "L'enseigne de l'auberge": "The Inn Sign",
+  "On a repêché l'enseigne de l'auberge dans la rivière. L'aubergiste veut la raccrocher tout de suite, avant même de rebâtir l'auberge.": "The inn sign has been fished out of the river. The innkeeper wants it hung at once, before the inn is even rebuilt.",
+  "Le pays perdu": "The Lost Land",
+  "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. On ne bâtira rien avant d'avoir repris.": "You have a citadel left, and the keys to houses others have moved into. Nothing gets built until it is won back.",
+  "Reprendre la ferme aux six couverts": "Retake the farm with six places laid",
+  "Laisser une escouade en garde sur une terre qui produit": "Leave a squad on guard on a producing land",
+  "Reprendre le village du puits": "Retake the village with the well",
+  "Rendre courage au pays : la Peur à 35 ou moins": "Give the land heart: Fear at 35 or less",
+  "Reprendre le bourg, la dernière clé du trousseau": "Retake the town, the last key on the ring",
+  "Mahaut a ouvert la onzième porte et posé le trousseau sur la table. Elle dit que la soupe est à refaire.": "Mahaut has opened the eleventh door and laid the ring of keys on the table. She says the soup needs making again."
+ }
+}

@@ -1,0 +1,574 @@
+{
+ "id": "deux_moities",
+ "revision": 3,
+ "famille": "etendre",
+ "titre": "Les deux moitiés",
+ "synopsis": "Vos terres sont coupées en deux, et la route qui les reliait n'est plus à vous. Hautecombe tient encore, de l'autre côté.",
+ "regle": "On commence avec un avant-poste isolé, dont la production est arrêtée. On ne s'étend pas en rond : on choisit un tracé, puis on garde un couloir mince. Chaque terre du chemin compte plus que toutes les autres.",
+ "depart": {
+  "age": [
+   2,
+   2
+  ],
+  "stocks": {
+   "or": 60,
+   "bois": 30,
+   "nourriture": 40
+  },
+  "influence": {
+   "a": 30,
+   "m": 25,
+   "c": 20
+  },
+  "peur": 20,
+  "cases": [
+   {
+    "min": 1,
+    "ressources": [
+     "bois"
+    ]
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "nourriture",
+     "elevage"
+    ]
+   }
+  ]
+ },
+ "roles": [
+  {
+   "id": "hautecombe",
+   "anneau": [
+    3,
+    4
+   ],
+   "biomes": [
+    "argile",
+    "pre",
+    "bois"
+   ],
+   "possede": true,
+   "note": "avant-poste au joueur, coupé de la citadelle : il doit être « Isolée » dès le départ"
+  },
+  {
+   "id": "relais",
+   "anneau": [
+    1,
+    3
+   ],
+   "pas_lac": true,
+   "entre": [
+    "citadelle",
+    "@hautecombe"
+   ],
+   "possede": false,
+   "note": "une case du plus court chemin à pied entre la citadelle et Hautecombe"
+  },
+  {
+   "id": "bout",
+   "anneau": [
+    4,
+    6
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "voisine_de": "@hautecombe",
+   "note": "la terre au-delà d'Hautecombe"
+  },
+  {
+   "id": "champ",
+   "anneau": [
+    2,
+    6
+   ],
+   "biomes": [
+    "pre",
+    "friche",
+    "bois",
+    "argile"
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "voisine_de": "@hautecombe",
+   "note": "à défaut de voisine libre, prendre @bout plus loin"
+  },
+  {
+   "id": "embuscade",
+   "anneau": [
+    3,
+    6
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "loin_de": "@relais"
+  }
+ ],
+ "objectifs": [
+  {
+   "id": "dm_relais",
+   "texte": "Prendre la terre de mi-chemin",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "possede",
+    "region": "@relais"
+   },
+   "action_attendue": "revendication"
+  },
+  {
+   "id": "dm_route",
+   "texte": "Chasser l'ennemi de la route et relier Hautecombe",
+   "categorie": "mil",
+   "difficulte": 3,
+   "mesure": {
+    "type": "aucune_case_isolee"
+   },
+   "action_attendue": "combat"
+  },
+  {
+   "id": "dm_feux",
+   "texte": "Allumer deux braseros le long de la route",
+   "categorie": "def",
+   "difficulte": 1,
+   "mesure": {
+    "type": "construit",
+    "id": "brasero",
+    "but": 2
+   },
+   "action_attendue": "construction"
+  },
+  {
+   "id": "dm_champ",
+   "texte": "Donner à Hautecombe sa propre terre à cultiver",
+   "categorie": "ter",
+   "difficulte": 2,
+   "mesure": {
+    "type": "possede",
+    "region": "@champ"
+   },
+   "action_attendue": "revendication"
+  }
+ ],
+ "objectif_final": "Planter votre bannière au-delà d'Hautecombe",
+ "objectif_final_mesure": {
+  "type": "possede",
+  "region": "@bout"
+ },
+ "objectif_final_action": "revendication",
+ "attaques": [
+  {
+   "id": "coupe_route",
+   "quand": "objectif",
+   "objectif": "dm_route",
+   "delai_jours": 3,
+   "famille": "morts",
+   "cranes": 1,
+   "but": "annexer",
+   "cible": "passage",
+   "tuile": "@relais",
+   "note": "l'id doit rester « coupe_route » : la mesure aucune_case_isolee le cherche"
+  },
+  {
+   "id": "dm_raid1",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@embuscade",
+   "but": "case_ressource"
+  },
+  {
+   "id": "dm_raid2",
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@bout",
+   "but": "case_ressource"
+  }
+ ],
+ "evenements": [
+  {
+   "id": "dm_pigeon",
+   "t": "Le dernier pigeon",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Hautecombe a renvoyé son dernier pigeon. Le billet dit : « Treize bouches, onze pains, et la route est à d'autres. »",
+   "o": [
+    [
+     "Leur faire passer du grain de nuit",
+     {
+      "nou": 10
+     },
+     {
+      "p": -1
+     }
+    ],
+    [
+     "Payer un colporteur pour les prévenir",
+     {
+      "or": 6
+     },
+     {}
+    ],
+    [
+     "Leur dire de tenir",
+     {},
+     {
+      "p": 2,
+      "m": 1
+     }
+    ]
+   ],
+   "gravure": "g_lie_route.png"
+  },
+  {
+   "id": "dm_bornes",
+   "t": "Les bornes déplacées",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les bornes de la route ont changé de place dans la nuit. Deux charretiers ont tourné jusqu'à l'aube et sont revenus chez vous.",
+   "o": [
+    [
+     "Replanter les bornes au mortier",
+     {
+      "bois": 6
+     },
+     {
+      "p": -1
+     }
+    ],
+    [
+     "Poster les miliciens aux carrefours",
+     {
+      "nou": 6
+     },
+     {
+      "m": 1
+     }
+    ],
+    [
+     "Laisser les charretiers se débrouiller",
+     {},
+     {
+      "p": 1,
+      "a": 1
+     }
+    ]
+   ],
+   "gravure": "g_lie_landes.png"
+  },
+  {
+   "id": "dm_peage",
+   "t": "Le péage de Bérenger",
+   "th": "eco",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Bérenger a tendu une corde en travers de la route et fait payer le passage. Il a même des tarifs pour les morts.",
+   "o": [
+    [
+     "Lui acheter sa corde",
+     {
+      "or": 10
+     },
+     {
+      "m": -1
+     }
+    ],
+    [
+     "Lui prendre la moitié des recettes",
+     {},
+     {
+      "a": 2
+     },
+     {
+      "gain": {
+       "or": 8
+      }
+     }
+    ],
+    [
+     "Le laisser tenir la route",
+     {},
+     {
+      "a": 1,
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "g_lie_riviere.png"
+  },
+  {
+   "id": "dm_recettes",
+   "t": "Les comptes de Bérenger",
+   "th": "eco",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Bérenger apporte votre moitié dans un sac de farine. Il manque un tiers, et la farine est meilleure que la vôtre.",
+   "o": [
+    [
+     "Fermer les yeux et garder la farine",
+     {},
+     {
+      "a": 1
+     },
+     {
+      "gain": {
+       "nou": 8
+      }
+     }
+    ],
+    [
+     "Le faire fouetter au carrefour",
+     {},
+     {
+      "p": 1,
+      "m": 1,
+      "a": -2
+     }
+    ]
+   ],
+   "gravure": "g_obj_grain.png"
+  },
+  {
+   "id": "dm_mariage",
+   "t": "La noce de mi-chemin",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Une fille d'Hautecombe épouse un garçon d'ici. Les deux familles veulent la noce au milieu de la route, exactement au milieu.",
+   "o": [
+    [
+     "Fournir le banquet",
+     {
+      "nou": 12
+     },
+     {
+      "p": -2
+     }
+    ],
+    [
+     "Fournir seulement la garde",
+     {
+      "or": 5
+     },
+     {
+      "m": 1,
+      "p": -1
+     }
+    ],
+    [
+     "Interdire la noce",
+     {},
+     {
+      "c": 1,
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "g_amb_moisson.png"
+  },
+  {
+   "id": "dm_guide",
+   "t": "Le raccourci de Tiphaine",
+   "th": "com",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Tiphaine, contrebandière, connaît chaque fossé entre ici et Hautecombe. Elle demande une grâce, et de l'or pour la fêter.",
+   "o": [
+    [
+     "La gracier et la payer",
+     {
+      "or": 12
+     },
+     {
+      "p": -3
+     }
+    ],
+    [
+     "La gracier sans la payer",
+     {},
+     {
+      "m": 1
+     }
+    ],
+    [
+     "La renvoyer à ses fossés",
+     {},
+     {
+      "p": 1
+     }
+    ]
+   ],
+   "gravure": "g_mon_brigands.png"
+  },
+  {
+   "id": "dm_boue",
+   "t": "La charrette de sel",
+   "th": "eco",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Une charrette de sel a versé dans l'ornière, à une lieue des murs. Les vaches des voisins sont déjà arrivées.",
+   "o": [
+    [
+     "Envoyer des bras la relever",
+     {
+      "bois": 4
+     },
+     {},
+     {
+      "gain": {
+       "nou": 8
+      }
+     }
+    ],
+    [
+     "Racheter le sel au charretier",
+     {
+      "or": 6
+     },
+     {
+      "a": -1
+     },
+     {
+      "gain": {
+       "nou": 6
+      }
+     }
+    ],
+    [
+     "Laisser les vaches finir",
+     {},
+     {
+      "a": 1
+     }
+    ]
+   ],
+   "gravure": "g_lie_friche.png"
+  }
+ ],
+ "metteur": {
+  "evenements": [
+   {
+    "id": "dm_pigeon",
+    "reserve": "ouverture",
+    "objectif": "dm_relais"
+   },
+   {
+    "id": "dm_peage",
+    "reserve": "ouverture",
+    "objectif": "dm_feux"
+   },
+   {
+    "id": "dm_bornes",
+    "reserve": "histoire"
+   },
+   {
+    "id": "dm_mariage",
+    "reserve": "histoire"
+   },
+   {
+    "id": "dm_recettes",
+    "reserve": "suite",
+    "apres": "dm_peage",
+    "options": [
+     1
+    ]
+   },
+   {
+    "id": "dm_guide",
+    "reserve": "aide",
+    "seuil": {
+     "peur_au_dessus": 45,
+     "mois_min": 4
+    }
+   },
+   {
+    "id": "dm_boue",
+    "reserve": "fond"
+   }
+  ],
+  "attaques": [
+   {
+    "id": "dm_raid1",
+    "entre_jours": [
+     150,
+     190
+    ]
+   },
+   {
+    "id": "dm_raid2",
+    "entre_jours": [
+     230,
+     270
+    ]
+   }
+  ]
+ },
+ "fin_texte": "Hautecombe a renvoyé un pigeon tout neuf. Le billet dit : « Treize bouches, quarante pains. Restez dîner. »",
+ "en": {
+  "Leur faire passer du grain de nuit": "Smuggle grain to them by night",
+  "Payer un colporteur pour les prévenir": "Pay a pedlar to warn them",
+  "Leur dire de tenir": "Tell them to hold on",
+  "Le dernier pigeon": "The Last Pigeon",
+  "Hautecombe a renvoyé son dernier pigeon. Le billet dit : « Treize bouches, onze pains, et la route est à d'autres. »": "Hautecombe has sent back its last pigeon. The note reads: \"Thirteen mouths, eleven loaves, and the road belongs to others.\"",
+  "Replanter les bornes au mortier": "Set the milestones in mortar",
+  "Poster les miliciens aux carrefours": "Post militiamen at the crossroads",
+  "Laisser les charretiers se débrouiller": "Let the carters manage",
+  "Les bornes déplacées": "The Moved Milestones",
+  "Les bornes de la route ont changé de place dans la nuit. Deux charretiers ont tourné jusqu'à l'aube et sont revenus chez vous.": "The road's milestones moved in the night. Two carters drove in circles until dawn and ended up back at your gate.",
+  "Lui acheter sa corde": "Buy his rope",
+  "Lui prendre la moitié des recettes": "Take half his takings",
+  "Le laisser tenir la route": "Let him hold the road",
+  "Le péage de Bérenger": "Bérenger's Toll",
+  "Bérenger a tendu une corde en travers de la route et fait payer le passage. Il a même des tarifs pour les morts.": "Bérenger has strung a rope across the road and charges for passage. He even has a rate for the dead.",
+  "Fermer les yeux et garder la farine": "Look away and keep the flour",
+  "Le faire fouetter au carrefour": "Have him flogged at the crossroads",
+  "Les comptes de Bérenger": "Bérenger's Accounts",
+  "Bérenger apporte votre moitié dans un sac de farine. Il manque un tiers, et la farine est meilleure que la vôtre.": "Bérenger brings your half in a flour sack. A third is missing, and the flour is better than yours.",
+  "Fournir le banquet": "Supply the feast",
+  "Fournir seulement la garde": "Supply only the guards",
+  "Interdire la noce": "Forbid the wedding",
+  "La noce de mi-chemin": "The Halfway Wedding",
+  "Une fille d'Hautecombe épouse un garçon d'ici. Les deux familles veulent la noce au milieu de la route, exactement au milieu.": "A girl from Hautecombe is marrying a boy from here. Both families want the wedding in the middle of the road, the exact middle.",
+  "La gracier et la payer": "Pardon and pay her",
+  "La gracier sans la payer": "Pardon her, unpaid",
+  "La renvoyer à ses fossés": "Send her back to her ditches",
+  "Le raccourci de Tiphaine": "Tiphaine's Shortcut",
+  "Tiphaine, contrebandière, connaît chaque fossé entre ici et Hautecombe. Elle demande une grâce, et de l'or pour la fêter.": "Tiphaine, a smuggler, knows every ditch between here and Hautecombe. She wants a pardon, and gold to celebrate it.",
+  "Envoyer des bras la relever": "Send hands to right it",
+  "Racheter le sel au charretier": "Buy the salt from the carter",
+  "Laisser les vaches finir": "Let the cows finish",
+  "La charrette de sel": "The Salt Cart",
+  "Une charrette de sel a versé dans l'ornière, à une lieue des murs. Les vaches des voisins sont déjà arrivées.": "A salt cart has tipped into a rut, a league from the walls. The neighbours' cows got there first.",
+  "Les deux moitiés": "The Two Halves",
+  "Vos terres sont coupées en deux, et la route qui les reliait n'est plus à vous. Hautecombe tient encore, de l'autre côté.": "Your lands are cut in two, and the road that joined them is no longer yours. Hautecombe still holds, on the far side.",
+  "Prendre la terre de mi-chemin": "Take the halfway land",
+  "Chasser l'ennemi de la route et relier Hautecombe": "Drive the enemy off the road and relink Hautecombe",
+  "Allumer deux braseros le long de la route": "Light two braziers along the road",
+  "Donner à Hautecombe sa propre terre à cultiver": "Give Hautecombe a land of its own to farm",
+  "Planter votre bannière au-delà d'Hautecombe": "Plant your banner beyond Hautecombe",
+  "Hautecombe a renvoyé un pigeon tout neuf. Le billet dit : « Treize bouches, quarante pains. Restez dîner. »": "Hautecombe has sent a brand-new pigeon. The note reads: \"Thirteen mouths, forty loaves. Stay for dinner.\""
+ }
+}

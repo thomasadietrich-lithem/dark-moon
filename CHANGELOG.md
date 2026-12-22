@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 0.0.358 — 2026-12-22
+
+- Parties libres branchées sur le metteur en scène (Thomas, 2026-12-22 : « chaque partie va être différente, sinon on jouera la même partie habillée autrement ») :
+  - bibliothèque de trames : un fichier JSON par trame (src/data/trames/), écrit par le fil « Écrire une partie libre modèle » ; ajouter une trame = ajouter un fichier ;
+  - la graine tire une trame, place ses rôles sur la carte (anneau, biome, chemin, voisinage, distance), choisit la menace, rend les âges relatifs, règle les crânes selon le niveau ;
+  - événements propres aux parties libres (plus aucun de la campagne), 6 événements de fond communs tirés par partie, lunes de sang des parties libres ;
+  - les trois parties du jour viennent de trois groupes de familles différents ;
+  - 4 trames : La régence, Les deux moitiés, Le pays perdu, Le cordeau ; 47 gravures ajoutées.
+- Une partie libre commencée garde son scénario dans la sauvegarde : ajouter une trame ne la change plus. Celles d'avant cette version recommencent au début.
+- Partie libre : les fiches d'influence qui nommaient un personnage de la campagne prennent leur version sans nom (champ « libre », fil ÉVÉNEMENTS).
+
 ## 0.0.357 — 2026-12-22
 
 - C547 (Thomas, 9 h 05 : « comme s'il y avait une roue de construction ») : « Purifier » s'ouvre dans la roue de la case (un seul secteur, bouton « Purifier », grisé « Gardiens à vaincre » tant qu'il en reste), plus dans une bulle.
@@ -11,7 +22,6 @@
 ## 0.0.355 — 2026-12-22
 
 - C547 (planche troupes/lisibilite_purifier_v1, validée par Thomas ; remplace « reprendre + brasero ») : une de nos escouades au repos sur la case d'un foyer : la case propose « Purifier ». Autant de bandes gardiennes que la force du foyer surgissent (crânes du crescendo) ; toutes tuées, le foyer s'éteint pour de bon (picto gris, plus aucune sortie). Si l'escouade meurt ou part, les gardiens restent et le foyer garde sa force. Test unitaire (foyers.ts) et essai claude/outils/essai_purifier_c547.cjs (M5 : purification, extinction, 40 vagues sans sortie du foyer éteint).
-
 ## 0.0.354 — 2026-12-22
 
 - C546 (planche troupes/lisibilite_purifier_v1, validée par Thomas) : crânes des bandes dans un écusson bordeaux à bord clair, crâne blanc et chiffre (~22 px d'écran à tout zoom) ; contour sombre autour des soldats et étendards (silhouette seulement) ; ombre douce et halo au sol, doré sous nos escouades, rouge sous les bandes. Capture : captures/v0_0_92/c546_lisibilite.png.
