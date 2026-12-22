@@ -3890,7 +3890,7 @@ function insererObjectif(it: { id: string; place: number; base: number }): void 
 /** Règle le jeu sur le scénario de la partie (mission ou partie libre) : objectifs, widgets, dévoilement, calendrier. */
 function appliquerMission(): void {
   bandesVues.clear();
-  SC = scenarioDe(jeu.mode ?? "campagne", jeu.mission ?? 1, jeu.graine);
+  SC = (jeu.mode === "libre" ? jeu.scenarioLibre : undefined) ?? scenarioDe(jeu.mode ?? "campagne", jeu.mission ?? 1, jeu.graine);
   // C457 (Thomas, 2026-12-21 15 h 01 : « on retire la boussole qui est dessus ») : les cases de l'éclaireur seul ne sont
   // plus explorables à la main (aucune boussole, aucun bouton qui mène au refus)
   map.introuvables = new Set(jeu.mode === "campagne" ? ((SC as { eclaireur_seul?: { regions?: number[] } }).eclaireur_seul?.regions ?? []) : []);
@@ -4778,6 +4778,14 @@ function charger(): void {
       toast(tr("Cette mission a changé depuis votre dernière partie : elle recommence au début."));
       return;
     }
+    // partie libre d'avant la bibliothèque de trames (0.0.358) : sa graine ne redonne plus ni la même carte ni les mêmes
+    // objectifs, et la sauvegarde ne gardait pas le scénario
+    if (jeu.mode === "libre" && jeu.graine && !jeu.scenarioLibre) {
+      const g = jeu.graine;
+      effacer(); nouvellePartie("libre", undefined, g);
+      toast(tr("Les parties libres ont changé depuis votre dernière partie : elle recommence au début."));
+      return;
+    }
     finDePartie = false;
     victoireA = 0;
     oublierChaos();
@@ -4907,6 +4915,7 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   appliquerMission();
   jeu.commencer(m, Date.now() >>> 0, SC.depart);
   jeu.idsObjectifs = OBJECTIFS.map((o) => o.id).join(",");
+  if (m === "libre" && jeu.graine) jeu.scenarioLibre = SC;
   // C507 : le metteur en scène bâtit son calendrier une fois, avec la graine de la partie libre, ou celle du scénario de
   // campagne et de sa révision (une mission rejouée garde le même calendrier)
   jeu.graineMetteur = jeu.graine ?? graineTexte(`${SC.id}:${(SC as { revision?: number }).revision ?? 0}`);

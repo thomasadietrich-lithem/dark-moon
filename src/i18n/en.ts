@@ -1,5 +1,6 @@
 /** Traductions anglaises : clé = texte français du code, valeur = texte anglais. */
 export const EN: Record<string, string> = {
+  "Les parties libres ont changé depuis votre dernière partie : elle recommence au début.": "Free games have changed since you last played: this one starts over.",
   "Le prototype arrive bientôt.": "The prototype is coming soon.",
   "Pré": "Meadow",
   "Bois": "Wood",

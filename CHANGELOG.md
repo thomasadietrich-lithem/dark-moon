@@ -8,6 +8,7 @@
   - événements propres aux parties libres (plus aucun de la campagne), 6 événements de fond communs tirés par partie, lunes de sang des parties libres ;
   - les trois parties du jour viennent de trois groupes de familles différents ;
   - 4 trames : La régence, Les deux moitiés, Le pays perdu, Le cordeau ; 47 gravures ajoutées.
+- Une partie libre commencée garde son scénario dans la sauvegarde : ajouter une trame ne la change plus. Celles d'avant cette version recommencent au début.
 - Partie libre : les fiches d'influence qui nommaient un personnage de la campagne prennent leur version sans nom (champ « libre », fil ÉVÉNEMENTS).
 
 ## 0.0.357 — 2026-12-22
