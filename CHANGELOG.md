@@ -1,6 +1,6 @@
 # Journal des versions
 
-## 0.0.357 — 2026-12-22
+## 0.0.358 — 2026-12-22
 
 - Parties libres branchées sur le metteur en scène (Thomas, 2026-12-22 : « chaque partie va être différente, sinon on jouera la même partie habillée autrement ») :
   - bibliothèque de trames : un fichier JSON par trame (src/data/trames/), écrit par le fil « Écrire une partie libre modèle » ; ajouter une trame = ajouter un fichier ;
@@ -8,8 +8,11 @@
   - événements propres aux parties libres (plus aucun de la campagne), 6 événements de fond communs tirés par partie, lunes de sang des parties libres ;
   - les trois parties du jour viennent de trois groupes de familles différents ;
   - 4 trames : La régence, Les deux moitiés, Le pays perdu, Le cordeau ; 47 gravures ajoutées.
-
 - Partie libre : les fiches d'influence qui nommaient un personnage de la campagne prennent leur version sans nom (champ « libre », fil ÉVÉNEMENTS).
+
+## 0.0.357 — 2026-12-22
+
+- C547 (Thomas, 9 h 05 : « comme s'il y avait une roue de construction ») : « Purifier » s'ouvre dans la roue de la case (un seul secteur, bouton « Purifier », grisé « Gardiens à vaincre » tant qu'il en reste), plus dans une bulle.
 
 ## 0.0.356 — 2026-12-22
 

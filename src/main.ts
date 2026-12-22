@@ -783,8 +783,8 @@ function choixPurifier(id: number): Choix | null {
   if (!jeu.escouades.some((e) => e.tuile === id && e.vers === undefined && (e.pv ?? 1) > 0)) return null;
   const enCours = !!f.gardiens?.some((g) => jeu.bataille.bandes.some((b) => b.id === g && b.pv > 0));
   return {
-    picto: "braseros", nom: tr("Purifier"), detail: "", sansDuree: true, duree: 0, prix: {},
-    bloque: enCours ? tr("Gardiens à vaincre") : undefined,
+    picto: "braseros", nom: tr("Purifier"), detail: "", sansDuree: true, duree: 0, prix: {}, action: tr("Purifier"),
+    bloque: enCours ? tr("Gardiens à vaincre") : undefined, gris: enCours,
     valider: () => purifier(id),
   };
 }
@@ -1335,7 +1335,8 @@ function jeuTap(mx: number, my: number): void {
   const [sx, sy] = map.centreEcran(id, cam);
   // C547 : une escouade sur un foyer : la roue propose seulement « Purifier »
   const pur = choixPurifier(id);
-  if (pur) return radial.proposer(sx, sy, fin(pur), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
+  // C547 (Thomas, 2026-12-22 9 h 05 : « comme s'il y avait une roue de construction ») : vraie roue, un seul secteur
+  if (pur) return ouvrirRoue(id, sx, sy, [fin(pur)]);
   if (jeu.placesLibres(id) <= 0) return;
   const f = map.fiches[id];
   if (map.hidden.has(id)) return radial.proposer(sx, sy, fin(choixExplorer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
@@ -1355,6 +1356,11 @@ function jeuTap(mx: number, my: number): void {
   }
   const ch = choixPour(id).map(fin);
   if (!ch.length) return;
+  ouvrirRoue(id, sx, sy, ch);
+}
+
+function ouvrirRoue(id: number, sx: number, sy: number, ch: Choix[]): void {
+  if (!radial) return;
   // téléphone (Thomas, 2026-12-17 22 h 12 : la même intelligence que sur tablette) : la case glisse vers le centre de
   // l'écran, puis la roue s'ouvre en entier, chaque bouton à sa place habituelle
   const cxE = cam.rx + cam.rw / 2, cyE = cam.ry + cam.rh / 2;
