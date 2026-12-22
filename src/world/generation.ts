@@ -7,8 +7,8 @@
 import { Rng } from "../core/rng";
 import { BATIMENT_RESSOURCE } from "../data/batiments";
 import {
-  BIOMES_CITADELLE, CAMPAGNE_LIBRE, DEPART_AGE, EXIGENCES, FINAUX, GRAINE_MAX, NIVEAUX, PLAFONDS, POIDS_AGE, RECHERCHE_RESSOURCE, RECIT_LIBRE,
-  RESSOURCE_AGE, TERRAINS, TEXTES_OBJECTIFS, TITRES, type Terrain,
+  BIOMES_CITADELLE, CAMPAGNE_LIBRE, DEPART_AGE, EXIGENCES, FINAUX, GRAINE_MAX, NIVEAUX, PLAFONDS, POIDS_AGE, RECHERCHE_RESSOURCE, HISTOIRES,
+  RESSOURCE_AGE, TERRAINS, TEXTES_OBJECTIFS, type Terrain,
 } from "../data/generation";
 import { RESERVE } from "../data/scenarios/reserve";
 import { S01, type Scenario } from "../data/scenarios/s01";
@@ -131,35 +131,32 @@ export function genererPartie(graineBrute: number, terrains: Terrain[] = TERRAIN
   for (const [k, [a, b]] of Object.entries(dep.stocks)) stocks[k] = Math.round(rng.int(a, b) * niv.stocks);
   const infl = () => Math.max(0, rng.int(dep.influence[0], dep.influence[1]) + niv.influence);
   const influence = { a: infl(), m: infl(), c: infl() };
-  // 5. objectifs : la ressource de l'âge suivant, s'étendre, passer l'âge, bâtir dessus, des réserves
+  // 5. objectifs, chacun rempli par une action du joueur (charte ; Thomas, 2026-12-22 : « 135 ressources à ramasser,
+  // sans intérêt ») : passer l'âge, bâtir sur la ressource de cet âge, puis s'étendre. Plus d'objectif de réserves ni de
+  // découverte (l'Éclaireur sert à ça). L'âge vient en premier : on ne peut pas l'avoir déjà atteint quand il s'affiche.
   const visibles = new Set<number>([citadelle, ...t.cases.map((_, i) => i).filter((i) => an[i] === 1), ...cases.map((c) => c.region)]);
   const suivant = Math.min(5, age + 1);
   const resSuivante = RESSOURCE_AGE[suivant] ?? RESSOURCE_AGE[age];
   const objectifs: Scenario["objectifs"] = [];
-  if (resSuivante && !t.cases.some((c, i) => c.r === resSuivante && visibles.has(i))) {
-    objectifs.push({ id: "decouvrir", texte: TEXTES_OBJECTIFS.decouvrir[resSuivante], categorie: "ter", mesure: { type: "explore_ressource", ressource: resSuivante } });
-  }
-  const reg = cases.length >= 3 ? "reg8" : "reg6";
-  objectifs.push({ id: reg, texte: TEXTES_OBJECTIFS.etendre[reg], categorie: "ter" });
-  const reserves = () => objectifs.push({ id: "reserves", texte: TEXTES_OBJECTIFS.reserves, categorie: "eco", mesure: { type: "stock", ressources: { nourriture: 30 + 10 * age, bois: 25 + 10 * age } } });
-  const avantAge = rng.chance(0.5);
-  if (avantAge) reserves();
   if (suivant > age) objectifs.push({ id: "age", texte: TEXTES_OBJECTIFS.age[suivant], categorie: "soc", mesure: { type: "age", but: suivant } });
   const bat = resSuivante ? BATIMENT_RESSOURCE[resSuivante]?.id : undefined;
-  if (bat && TEXTES_OBJECTIFS.batir[bat]) objectifs.push({ id: "batir", texte: TEXTES_OBJECTIFS.batir[bat], categorie: "eco", mesure: { type: "construit", id: bat, but: 1 } });
-  if (!avantAge) reserves();
+  if (bat && TEXTES_OBJECTIFS.batir[bat] && !cases.some((c) => c.batiment === bat)) objectifs.push({ id: "batir", texte: TEXTES_OBJECTIFS.batir[bat], categorie: "eco", mesure: { type: "construit", id: bat, but: 1 } });
+  const reg = cases.length >= 3 ? "reg8" : "reg6";
+  objectifs.push({ id: reg, texte: TEXTES_OBJECTIFS.etendre[reg], categorie: "ter" });
   // 6. objectif final : une terre lointaine à prendre, ou tenir jusqu'au matin d'une lune de sang
   const lointaines = t.cases.map((c, i) => ({ c, i })).filter(({ c, i }) => an[i] >= FINAUX.lointaine.anneauMin && c.b !== "lac" && c.b !== "landes");
   const parLune = !lointaines.length || rng.chance(0.4);
   const loin = parLune ? null : choisir(rng, lointaines);
   const debut = choisir(rng, [64, 120, 165]);
+  const histoire = choisir(rng, HISTOIRES);
   const scenario: Scenario = {
     ...S01,
     id: `gen${graine}`,
     campagne: CAMPAGNE_LIBRE,
     mission: 0,
-    titre: choisir(rng, TITRES),
-    recit: RECIT_LIBRE,
+    titre: histoire.titre,
+    // micro-synopsis propre à la partie (Thomas, 2026-12-22) : sur la fiche du jour et au lancement
+    recit: histoire.synopsis,
     tuile: undefined,
     fin_texte: undefined,
     fin_gravure: undefined,

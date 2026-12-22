@@ -1032,20 +1032,58 @@ test("audit 0.0.345 : le repli tient aussi face à une bande qui marche vers la 
   assert.equal(replisAnnules, 0, "aucun repli annulé");
 });
 
+test("C543 : un lac ne se corrompt, ne s'annexe ni ne retient une bande", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  const N = 6;
+  const voisins = (id: number): number[] => {
+    const x = id % N, y = Math.floor(id / N), v: number[] = [];
+    if (x > 0) v.push(id - 1);
+    if (x < N - 1) v.push(id + 1);
+    if (y > 0) v.push(id - N);
+    if (y < N - 1) v.push(id + N);
+    return v;
+  };
+  const lacs = new Set([8, 9]);
+  const carte = { voisins, possede: (id: number) => id < 12, distance: (a: number, b: number) => Math.abs((a % N) - (b % N)) + Math.abs(Math.floor(a / N) - Math.floor(b / N)), citadelle: 0, eau: (id: number) => lacs.has(id) };
+  for (const but of ["territoire", "annexer", "errance"] as const) {
+    const B = new Bataille();
+    B.rngEtat = 99;
+    B.corruption[9] = 40;
+    const b = B.ajouterBande("morts", 2, 9, 0);
+    b.butFixe = but !== "errance"; b.but = but; b.cible = but === "annexer" ? 9 : undefined; b.dort = false;
+    let surLac = 0;
+    for (let jour = 0; jour < 30; jour += 0.25) {
+      B.avance(jour, [], 1, carte);
+      if (lacs.has(b.tuile) && b.vers === undefined) surLac += 0.25;
+      for (const l of lacs) assert.ok(!(B.corruption[l] > 0), `lac ${l} corrompu (${but})`);
+    }
+    assert.ok(surLac < 6, `la bande (${but}) est restée ${surLac} jours sur un lac`);
+  }
+});
+
 test("C540 : foyers qui montent, s'éteignent, et fronts qui tournent", async () => {
   const { majFoyers, choisirFront, tirerFoyer, FOYER_MONTEE } = await import("../src/sim/foyers");
-  const nos = new Set<number>(), braseros = new Set<number>();
-  const ctx = { sources: [10, 11, 12], possede: (id: number) => nos.has(id), brasero: (id: number) => braseros.has(id), touche: () => false };
+  const nos = new Set<number>(), vivantes = new Set<number>();
+  const ctx = { sources: [10, 11, 12], possede: (id: number) => nos.has(id), vivante: (id: number) => vivantes.has(id), touche: () => false };
   let f = majFoyers([], ctx, 0);
   assert.deepEqual(f.map((x) => x.tuile), [10, 11, 12]);
   f = majFoyers(f, ctx, FOYER_MONTEE * 2 + 1);
   assert.equal(f[0].force, 3);
   nos.add(10);
   f = majFoyers(f, ctx, FOYER_MONTEE * 3);
-  assert.ok(!f[0].eteint, "reprise sans brasero : en sommeil, pas éteint");
-  braseros.add(10);
+  assert.ok(!f[0].eteint, "reprise : en sommeil, pas éteint");
+  nos.delete(10);
+  // C547 : purification : gardiens vivants, le foyer tient ; tous tués, il s'éteint
+  f[0].gardiens = [501, 502];
+  vivantes.add(501); vivantes.add(502);
   f = majFoyers(f, ctx, FOYER_MONTEE * 3);
-  assert.ok(f[0].eteint);
+  assert.ok(!f[0].eteint, "gardiens en vie");
+  vivantes.delete(501);
+  f = majFoyers(f, ctx, FOYER_MONTEE * 3);
+  assert.ok(!f[0].eteint, "un gardien en vie");
+  vivantes.delete(502);
+  f = majFoyers(f, ctx, FOYER_MONTEE * 3);
+  assert.ok(f[0].eteint, "gardiens tués : foyer éteint");
   assert.equal(tirerFoyer(f.filter((x) => !x.eteint), 0.01)?.tuile, 11);
   // fronts : 600 jours d'attaques, jamais deux fois de suite le même secteur, au moins 3 secteurs touchés
   const cases = [0, 1, 2, 3].flatMap((s) => [{ id: s * 10, secteur: s, pas: s === 0 ? 1 : 3, sansEscouade: true, batiment: s === 0 }]);
@@ -1060,4 +1098,21 @@ test("C540 : foyers qui montent, s'éteignent, et fronts qui tournent", async ()
     vus.add(c.secteur);
   }
   assert.ok(vus.size >= 3, `secteurs touchés : ${[...vus]}`);
+});
+
+test("C544 : crânes des bandes selon l'année, le foyer et la lune", async () => {
+  const { cranesBande } = await import("../src/data/seuils");
+  const plage = (an: number, force: number, lune: boolean) => {
+    const v = new Set<number>();
+    for (let t = 0; t < 1; t += 0.01) v.add(cranesBande(an, force, lune, t));
+    return [Math.min(...v), Math.max(...v)];
+  };
+  assert.deepEqual(plage(1, 1, false), [1, 1]);
+  assert.deepEqual(plage(2, 1, false), [1, 2]);
+  assert.deepEqual(plage(3, 2, false), [2, 3]);
+  assert.deepEqual(plage(4, 1, false), [3, 4]);
+  assert.deepEqual(plage(7, 1, false), [3, 4]);
+  assert.deepEqual(plage(2, 3, false), [2, 3]);
+  assert.deepEqual(plage(1, 1, true), [2, 2]);
+  assert.deepEqual(plage(4, 3, true), [5, 5]);
 });

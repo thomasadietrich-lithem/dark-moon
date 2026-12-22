@@ -96,3 +96,17 @@ test("partie libre : aucune case fermée héritée de la mission 1 (audit du 21 
     assert.notEqual(sc.objectif_final_action, "exploration", `graine ${g}`);
   }
 });
+
+test("partie libre : chaque objectif tiré demande une action et n'est jamais rempli au départ (Thomas, 2026-12-22)", () => {
+  for (let g = 1; g <= 400; g += 3) {
+    const p = genererPartie(g);
+    assert.ok(p.scenario.recit && p.scenario.recit.length > 20, `graine ${g} : micro-synopsis`);
+    for (const o of p.scenario.objectifs) {
+      const m = o.mesure as { type?: string; but?: number; id?: string } | undefined;
+      assert.ok(["age", "batir", "reg6", "reg8"].includes(o.id), `graine ${g} : objectif ${o.id} (pas de réserves à attendre ni de découverte)`);
+      if (m?.type === "age") assert.ok((m.but ?? 0) > p.age, `graine ${g} : âge ${m.but} déjà atteint`);
+      if (m?.type === "construit") assert.ok(!p.cases.some((c) => c.batiment === m.id), `graine ${g} : ${m.id} déjà bâti`);
+      if (o.id === "reg6" || o.id === "reg8") assert.ok(p.cases.length + 1 < Number(o.id.slice(3)), `graine ${g} : ${o.id} déjà rempli`);
+    }
+  }
+});

@@ -1,8 +1,30 @@
 # Journal des versions
 
-## 0.0.352 — 2026-12-22
+## 0.0.356 — 2026-12-22
 
 - Avalune : un pont enjambe le chenal entre les lacs 43 et 8 et relie les cases 11 et 36 (Thomas : « un mur d'eau sur la partie supérieure, rajouter un pont pour explorer de l'autre côté »). Toutes les variations repeintes aux 4 saisons ; un pont sur un chenal relie deux cases de terre qui ne se touchent pas (src/render/carte.ts). terrains.json relancé.
+
+## 0.0.355 — 2026-12-22
+
+- C547 (planche troupes/lisibilite_purifier_v1, validée par Thomas ; remplace « reprendre + brasero ») : une de nos escouades au repos sur la case d'un foyer : la case propose « Purifier ». Autant de bandes gardiennes que la force du foyer surgissent (crânes du crescendo) ; toutes tuées, le foyer s'éteint pour de bon (picto gris, plus aucune sortie). Si l'escouade meurt ou part, les gardiens restent et le foyer garde sa force. Test unitaire (foyers.ts) et essai claude/outils/essai_purifier_c547.cjs (M5 : purification, extinction, 40 vagues sans sortie du foyer éteint).
+
+## 0.0.354 — 2026-12-22
+
+- C546 (planche troupes/lisibilite_purifier_v1, validée par Thomas) : crânes des bandes dans un écusson bordeaux à bord clair, crâne blanc et chiffre (~22 px d'écran à tout zoom) ; contour sombre autour des soldats et étendards (silhouette seulement) ; ombre douce et halo au sol, doré sous nos escouades, rouge sous les bandes. Capture : captures/v0_0_92/c546_lisibilite.png.
+- C548 (robot, M5 graine 15) : une fois tous les objectifs remplis, plus aucune défaite pendant l'attente de la fenêtre de victoire. Vérifié : npm run robot -- 5 --premiere 15 = victoire.
+
+## 0.0.353 — 2026-12-22
+
+- C543 (Thomas, téléphone, par le fil TROUPES : « des soldats ennemis sont en train de conquérir un lac », « un lac qui se régénère ») : une bande ne corrompt, n'attaque, n'annexe ni n'incendie jamais un lac ; elle ne fait que le traverser (gelé) et ne le prend jamais pour but. La corruption des lacs est remise à 0, et pas de cendres sur un lac (une pêcherie brûlée est seulement détruite). Test unitaire ; essai claude/outils/essai_bandes_passif.cjs sur 600 jours en M5 : corruption des lacs toujours à 0.
+- C544 : crescendo des bandes (réglages CRESCENDO, src/data/seuils.ts) : an 1 = 1 crâne, an 2 = 1-2, an 3 = 2-3, an 4+ = 3-4 ; +1 foyer de force 3 ; +1 lune de sang ; 5 au plus. Les attaques écrites gardent leurs crânes. Test unitaire.
+
+## 0.0.352
+
+- Partie libre (retours de Thomas sur téléphone, 2026-12-22) :
+  - chaque partie a son micro-synopsis (16 histoires, titre et deux phrases), sur la fiche du jour et au lancement, à la place du texte générique et de l'objectif final ;
+  - aucune partie choisie à l'arrivée sur « Terres sauvages » : la fiche reste vierge ;
+  - plus d'étoiles sur la tuile « Partie libre » ;
+  - les objectifs tirés demandent tous une action (passer l'âge, bâtir, s'étendre) : plus de réserves à attendre ni de ressource à découvrir. L'âge vient en premier, il ne peut pas être déjà atteint quand il s'affiche, et aucun objectif n'est rempli dès le départ (test).
 
 ## 0.0.351 — 2026-12-22
 

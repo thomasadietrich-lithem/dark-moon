@@ -1,11 +1,12 @@
 {
   "name": "dark-moon",
-  "version": "0.0.352",
+  "version": "0.0.356",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:atelier": "node scripts/build.mjs --atelier",
+    "robot": "node scripts/build.mjs --robot && node scripts/robot/jouer.mjs",
     "test": "tsc --noEmit && node scripts/i18n-check.cjs && node scripts/build.mjs --tests && node --test dist/tests.cjs && node aws/telemetry/test-bilan.mjs"
   },
   "devDependencies": {
