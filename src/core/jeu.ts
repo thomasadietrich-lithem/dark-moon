@@ -192,6 +192,8 @@ export class Jeu {
   age = 1;
   /** La première bande ennemie est déjà venue. */
   premiereAttaque = false;
+  /** C564 : dernier jour où une bande touchait nos terres ou leur bord. */
+  dernierContact?: number;
   /** Attaques écrites du scénario (atelier) : id → jour où leur compte à rebours a commencé, −1 une fois lancées. */
   attaquesEcrites: Record<string, number> = {};
   /** s04 rév. 25 (C350) : lignes d'objectif cochées (« conseil:a »…) et jour où chaque événement a été réglé. */

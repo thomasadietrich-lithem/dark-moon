@@ -95,7 +95,9 @@ function prixDe(l: Ligne, n: number, age: number): Prix {
   if (l.id === "argiliere" && n === 1) return { or: 20 };
   const p: Prix = { or: 10 + 15 * (age - 1) };
   // matériaux rares : prix réduits à l'échelle des réserves (Thomas, 2026-12-17 20 h 24)
-  if (n > 1 && l.matiere) p[l.matiere] = Math.max(2, Math.round((15 * n + 5 * age) * ({ argile: 0.4, pierre: 0.3, fer: 0.15 }[l.matiere as string] ?? 1) * 0.75)); // C334 : × 0,75
+  // C568 (Thomas, 2026-12-22 11 h 24) : la Tour de guet (Défenses II, âge III) se paie en briques, pas en bois
+  const mat = l.id === "lumiere" && n === 2 ? "argile" : l.matiere;
+  if (n > 1 && mat) p[mat as keyof Prix] = Math.max(2, Math.round((15 * n + 5 * age) * ({ argile: 0.4, pierre: 0.3, fer: 0.15 }[mat as string] ?? 1) * 0.75)); // C334 : × 0,75
   return p;
 }
 

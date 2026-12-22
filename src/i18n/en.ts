@@ -1709,4 +1709,7 @@ export const EN: Record<string, string> = {
   "L'eau a rendu des familles malades. Il a fallu jeter le pain pétri avec elle.": "The water made whole families sick. The bread kneaded with it had to be thrown out.",
   "Le noyé est revenu trois fois contre les barques. Les pêcheurs ne sortent plus seuls.": "The drowned man came back against the boats three times. The fishermen no longer go out alone.",
   "Au matin, les filets sont pleins : les poissons étaient venus au corps. Les pêcheurs les ont vendus sans dire d'où ils venaient.": "By morning the nets are full: the fish had come to the body. The fishermen sold them without saying where they came from.",
+  "La purification a échoué": "Purification failed",
+  "L'escouade a été vaincue.": "The squad was defeated.",
+  "L'escouade a quitté la case.": "The squad left the tile.",
 };

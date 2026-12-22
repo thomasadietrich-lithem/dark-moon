@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.365 (2026-12-22)
+
+- C564 (Thomas, 10 h 55 : « année 3 février, pas vu un ennemi ») : une bande endormie, coincée ou à plus de 4 cases de nos terres ne bloque plus la place des sorties au hasard ; sorties ×1,5 plus espacées (au lieu de ×2) ; 45 jours sans contact (hors paix de l'an 1 et « tenir ») = une petite bande (1-2 crânes) sort au bord de nos terres, dès la mission 3. Robot M5 : 6/6, premier contact j45, plus long calme 45 à 62 j. Mesures « contact » ajoutées à la ligne TABLEAU du robot.
+- C566 : la caméra ne zoome plus sur la case écrite d'une attaque, mais sur sa vraie sortie, et seulement si la règle de la brume permet d'y voir la bande.
+- C567 : escouade partie ou vaincue avant le dernier gardien = « La purification a échoué » (cloche), gardiens retirés, Purifier relançable. Essai : claude/outils/essai_purification_echec_c567.cjs.
+- C568 : recherche Tour de guet = 40 or + 14 briques (au lieu du bois).
+
 ## 0.0.364 (2026-12-22)
 
 - C563 (Thomas, 10 h 54, demandé 3 fois) : la liste des ordres ne montre plus les objectifs à venir ni le dernier ; seulement ceux faits et celui en cours. Essai : claude/outils/essai_objectifs_c563.cjs (missions 1 à 5, 6 trames).

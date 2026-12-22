@@ -809,6 +809,7 @@ function purifier(id: number): boolean {
     b.gardien = true;
     f.gardiens.push(b.id);
   }
+  (f as Foyer & { par?: number }).par = jeu.escouades.find((e) => e.tuile === id && e.vers === undefined)?.id;
   son.jouer("alarme");
   return true;
 }
@@ -2410,6 +2411,45 @@ const graphe = {
 };
 
 /** Une case d'où surgit une bande : à 2 ou 3 cases du territoire, de préférence dans la brume. */
+/** Distance par la terre (et les ponts) de chaque case à nos terres (0 = à nous). */
+function distanceANous(): Map<number, number> {
+  const dist = new Map<number, number>();
+  const file: number[] = [];
+  for (const [id, s] of map.statuts) if (s === "possede") { dist.set(id, 0); file.push(id); }
+  while (file.length) {
+    const a = file.shift()!;
+    for (const v of map.voisinsTerre(a)) if (!dist.has(v) && map.fiches[v]?.biome !== "lac") { dist.set(v, dist.get(a)! + 1); file.push(v); }
+  }
+  return dist;
+}
+/**
+ * C564 : une bande qui compte dans la limite des sorties au hasard : éveillée, pas coincée (C549) et à 4 cases au plus
+ * de nos terres. Une bande endormie ou perdue au loin ne bloque plus la place unique.
+ */
+function bandeMenace(b: Bande): boolean {
+  if (b.dort || (b.bloqueDepuis !== undefined && horloge.jour - b.bloqueDepuis >= 3)) return false;
+  const d = distanceANous();
+  return Math.min(d.get(b.tuile) ?? 99, b.vers !== undefined ? d.get(b.vers) ?? 99 : 99) <= 4;
+}
+/** C564 : jours sans contact au-delà desquels une petite bande sort près de nos terres (hors paix et « tenir »). */
+const CONTACT_MAX = 45;
+function garantirContact(paix: boolean): void {
+  const B = jeu.bataille, d = distanceANous();
+  const contact = B.bandes.some((b) => b.pv > 0 && !b.gardien && (d.get(b.tuile) ?? 99) <= 1);
+  if (contact || paix) { jeu.dernierContact = horloge.jour; return; }
+  jeu.dernierContact ??= horloge.jour;
+  if (!dev.actif("attaques") || silenceFinal() || horloge.jour - jeu.dernierContact < CONTACT_MAX) return;
+  if (jeu.mode === "campagne" && (jeu.mission ?? 1) <= 2) return;
+  if (paliersCranes().length && !palierCalme() && B.bandes.filter((b) => b.pv > 0 && !b.gardien && bandeMenace(b)).length >= BANDES_TOTAL_APRES) return;
+  const choix = [...d].filter(([id, k]) => k === 1 && !map.fermees.has(id) && !B.bandes.some((b) => b.tuile === id)).map(([id]) => id);
+  if (!choix.length) return;
+  const tuile = choix[Math.floor(B.hasard() * choix.length)];
+  const nb = B.ajouterBande("morts", plafonner(1 + (B.hasard() < 0.5 ? 1 : 0)), tuile, horloge.jour);
+  nb.dort = false;
+  jeu.dernierContact = horloge.jour;
+  jeu.attaques = (jeu.attaques ?? 0) + 1;
+  jeu.premiereAttaque = true;
+}
 function caseApparition(): number | null {
   const dist = new Map<number, number>();
   const file: number[] = [];
@@ -2568,9 +2608,24 @@ function sourcesFoyers(): number[] {
     .sort((p, q) => Math.hypot(p.x - cit.x, p.y - cit.y) - Math.hypot(q.x - cit.x, q.y - cit.y)).slice(0, 2).map((f) => f.id);
   return [...new Set([...ecrits, ...perdues, ...corrompues, ...landes])];
 }
+function verifierPurifications(): void {
+  const B = jeu.bataille;
+  // C567 (Thomas, 2026-12-22 11 h 21) : une escouade qui quitte la case ou tombe avant le dernier gardien fait échouer la
+  // purification : un message, une fois ; les gardiens rentrent dans le foyer, qu'on peut purifier de nouveau
+  for (const f of (jeu.foyers ?? []) as (Foyer & { par?: number })[]) {
+    if (f.eteint || !f.gardiens?.some((g) => B.bandes.some((b) => b.id === g && b.pv > 0))) continue;
+    if (jeu.escouades.some((e) => e.tuile === f.tuile && e.vers === undefined && (e.pv ?? 1) > 0)) continue;
+    const vaincue = f.par !== undefined && !jeu.escouades.some((e) => e.id === f.par);
+    B.bandes = B.bandes.filter((b) => !f.gardiens!.includes(b.id));
+    f.gardiens = [];
+    f.par = undefined;
+    journal.ajouter("alerte", tr("La purification a échoué"), tr(vaincue ? "L'escouade a été vaincue." : "L'escouade a quitté la case."));
+  }
+}
 function majFoyersJeu(): void {
   if (!foyersEnJeu() || !map.fiches[map.citadelle]) return;
   const B = jeu.bataille;
+  verifierPurifications();
   const purifies = ((jeu.foyers ?? []) as Foyer[]).filter((f) => !f.eteint && f.gardiens?.length).map((f) => f.tuile);
   jeu.foyers = majFoyers((jeu.foyers ?? []) as Foyer[], {
     sources: sourcesFoyers(),
@@ -2701,8 +2756,9 @@ function silenceFinal(): boolean {
 function apparition(famille: Famille): void {
   jeu.bataille.plafondCranes = plafondCranes();
   if (!dev.actif("attaques") || silenceFinal()) return;
-  // C555 bis : sorties au hasard deux fois plus espacées quand la mission a des paliers de crânes
-  if (paliersCranes().length && jeu.bataille.hasard() < 0.5) return;
+  // C555 bis, puis C564 (Thomas, 2026-12-22 10 h 55 : « année 3 février, pas vu un ennemi ») : sorties au hasard
+  // 1,5 fois plus espacées (au lieu de 2) quand la mission a des paliers de crânes
+  if (paliersCranes().length && jeu.bataille.hasard() < 1 / 3) return;
   // C518 (Thomas, 2026-12-21 21 h 56 : « je ne sais pas laquelle est celle à abattre, autant n'en mettre qu'une seule ») :
   // pendant un objectif « détruire telle attaque », aucune bande au hasard ne sort : la seule bande nouvelle est la cible
   const fmC = OBJECTIFS[jeu.objectif]?.id === "final" ? (SC.objectif_final_mesure as { type?: string } | undefined) : undefined;
@@ -2712,7 +2768,7 @@ function apparition(famille: Famille): void {
     const reservees = (SC.attaques ?? []).filter((a) => (jeu.attaquesEcrites ??= {})[a.id] !== -1).length;
     if ((jeu.attaques ?? 0) + reservees >= ATTAQUES_MAX_S01) return;
   } else if (paliersCranes().length && !palierCalme() && bandesEnVie() >= BANDES_TOTAL_APRES) return;
-  else if (jeu.bataille.bandes.filter((b) => b.pv > 0 && (paliersCranes().length ? !b.gardien && !Object.values(jeu.bandesEcrites ?? {}).includes(b.id) : !b.butFixe || b.hasard)).length >= bandesHasardMax()) return;
+  else if (jeu.bataille.bandes.filter((b) => b.pv > 0 && (paliersCranes().length ? !b.gardien && !Object.values(jeu.bandesEcrites ?? {}).includes(b.id) && bandeMenace(b) : !b.butFixe || b.hasard)).length >= bandesHasardMax()) return;
   // C443 (Thomas, 2026-12-21 10 h 29 : « j'arrive à l'année 3, j'ai toujours pas d'attaque » en mission 5) : dès la
   // mission 3 et en partie libre, le plafond ne compte que les bandes au hasard présentes sur la carte, pas les attaques
   // écrites à venir (s05 en a 3, ce qui bloquait toute bande au hasard pendant la mission)
@@ -2883,6 +2939,8 @@ function combats(): void {
   const sangACoté = map.sang && jeu.mode === "campagne" && (jeu.mission ?? 1) >= 3;
   if (pleine && !dejaPleine && !paix && !sangACoté && (map.sang || [1, 3, 8].includes(moisAn))) apparition("morts");
   dejaPleine = pleine;
+  garantirContact(paix);
+  verifierPurifications();
   const mois = Math.floor(horloge.jour / 30);
   if (mois !== moisApparition) {
     // C540 : des foyers forts font sortir des bandes plus souvent
@@ -2965,8 +3023,11 @@ function combats(): void {
       }
     }
     // C252 (Thomas, 2026-12-19 14 h 07) : comme pour les quêtes, la caméra zoome sur la bande qui sort, puis dézoome
-    const fb = map.fiches[a.tuile];
-    if (fb) {
+    // C566 (Thomas, 2026-12-22 11 h 21 : « encore un zoom sur l'ancienne tuile de l'incendie ») : la caméra va là où la
+    // bande sort vraiment (depart), et seulement si la règle de la brume (C562) permet de l'y voir ; sinon aucun zoom
+    const fb = map.fiches[depart];
+    const voitSortie = !map.hidden.has(depart) || map.statuts.get(depart) === "possede" || map.voisins(depart).some((v) => map.statuts.get(v) === "possede");
+    if (fb && voitSortie) {
       // C294 (Thomas, 2026-12-19 17 h 59) : au dézoom, on revient où était la caméra, pas au centre de la carte
       const avant = { x: cam.cx, y: cam.cy, z: cam.zoom };
       cam.focus(fb.x, fb.y, 2.5);
