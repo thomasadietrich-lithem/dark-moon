@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 55,
+ "revision": 57,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -29,8 +29,8 @@ export const S05: Scenario = {
  "influence_depart": {
   "a": 25,
   "m": 30,
-  "c": 45,
-  "note": "Thomas, 2026-12-20 21 h 44 : « dès que l'influence a été débloquée, on peut mettre des niveaux un peu différents d'une campagne à l'autre pour diversifier ». La Lune Noire approche : le Clergé mène les processions et domine."
+  "c": 38,
+  "note": "Thomas, 2026-12-20 21 h 44 : « dès que l'influence a été débloquée, on peut mettre des niveaux un peu différents d'une campagne à l'autre pour diversifier ». La Lune Noire approche : le Clergé mène les processions et domine. 2026-12-22 10 h 40, demande du fil TROUPES (robot 0.0.362 : 3 victoires sur 6, défaites par la Peur et le Clergé pendant la fin). Thomas : « ça reste la campagne tutoriel ». Clergé 45 → 38."
  },
  "peur_depart": 35,
  "peur_depart_note": "NOUVEAU champ : la rumeur de la page fait peur à toute la côte. L'objectif 1 apprend à faire baisser la Peur.",
@@ -888,14 +888,14 @@ export const S05: Scenario = {
          "effets": {
           "p": 1
          },
-         "texte": "Le lac a gardé le noyé. Les pêcheurs ont peur."
+         "texte": "Le noyé est revenu trois fois contre les barques. Les pêcheurs ne sortent plus seuls."
         },
         {
          "effets": {},
          "gain": {
           "nourriture": 6
          },
-         "texte": "Le lendemain, les filets reviennent pleins."
+         "texte": "Au matin, les filets sont pleins : les poissons étaient venus au corps. Les pêcheurs les ont vendus sans dire d'où ils venaient."
         }
        ],
        "note": "Thomas, 2026-12-21 18 h 45 : « on avait prévu de mettre quelques ? en impact ». Option à effet caché : la fenêtre montre « ? » à la place des effets ; au choix, le jeu tire l'une des issues (chance égale), puis une notification dit ce qui s'est passé."
@@ -903,7 +903,7 @@ export const S05: Scenario = {
      }
     ]
    ],
-   "gravure": "rel_moine"
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_peu_pecheur.png"
   },
   {
    "id": "veillee",
@@ -1065,7 +1065,7 @@ export const S05: Scenario = {
       "or": 6
      },
      {
-      "m": 2,
+      "m": 1,
       "p": -1
      }
     ],
@@ -1073,14 +1073,15 @@ export const S05: Scenario = {
      "Fermer les portes et prier",
      {},
      {
-      "c": 2,
+      "c": 1,
       "p": 2
      }
     ]
    ],
    "gravure": "claude/maquettes_menus/parchemins_s01/g_lune_420.png",
    "usure": 1,
-   "note": "Audit 2026-12-20, feu vert de Thomas 22 h 40. Fiche de la 1re lune de sang (rang 1), ajoutée parce que la mission a maintenant 3 lunes."
+   "note": "Audit 2026-12-20, feu vert de Thomas 22 h 40. Fiche de la 1re lune de sang (rang 1), ajoutée parce que la mission a maintenant 3 lunes.",
+   "note_effets": "2026-12-22 10 h 40, demande du fil TROUPES (robot 0.0.362 : 3 victoires sur 6, défaites par la Peur et le Clergé pendant la fin). Thomas : « ça reste la campagne tutoriel ». Effets baissés : jamais plus de 3 flèches de Peur, 2 de faction."
   },
   {
    "rang": 2,
@@ -1096,7 +1097,7 @@ export const S05: Scenario = {
       "bois": 8
      },
      {
-      "c": 2,
+      "c": 1,
       "p": -1
      },
      {
@@ -1127,8 +1128,7 @@ export const S05: Scenario = {
      "Murer le cimetière et son gardien",
      {},
      {
-      "p": 3,
-      "c": 1
+      "p": 2
      },
      {
       "morts": 1,
@@ -1145,7 +1145,8 @@ export const S05: Scenario = {
    ],
    "gravure": "claude/maquettes_menus/parchemins_s01/g_goule.png",
    "usure": 2,
-   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
+   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire.",
+   "note_effets": "2026-12-22 10 h 40, demande du fil TROUPES (robot 0.0.362 : 3 victoires sur 6, défaites par la Peur et le Clergé pendant la fin). Thomas : « ça reste la campagne tutoriel ». Effets baissés : jamais plus de 3 flèches de Peur, 2 de faction."
   },
   {
    "rang": 3,
@@ -1172,7 +1173,7 @@ export const S05: Scenario = {
       "or": 30
      },
      {
-      "c": 4,
+      "c": 2,
       "p": -2
      }
     ],
@@ -1180,14 +1181,15 @@ export const S05: Scenario = {
      "Attendre",
      {},
      {
-      "p": 5,
-      "a": 2,
-      "m": 2
+      "p": 3,
+      "a": 1,
+      "m": 1
      }
     ]
    ],
    "gravure": "claude/maquettes_menus/parchemins_s01/g_nuit.png",
-   "usure": 3
+   "usure": 3,
+   "note_effets": "2026-12-22 10 h 40, demande du fil TROUPES (robot 0.0.362 : 3 victoires sur 6, défaites par la Peur et le Clergé pendant la fin). Thomas : « ça reste la campagne tutoriel ». Effets baissés : jamais plus de 3 flèches de Peur, 2 de faction."
   }
  ],
  "lunes_sang_note": "Deux lunes de sang en an 2 : la goule du cimetière, puis la Lune Noire (événement « La nuit sans aube » renommé).",
@@ -1568,9 +1570,8 @@ export const S05: Scenario = {
    {
     "id": "conteur",
     "reserve": "aide",
-    "objectif": "peur30",
     "seuil": {
-     "peur_au_dessus": 34,
+     "peur_au_dessus": 50,
      "mois_min": 3
     }
    },
@@ -1586,7 +1587,19 @@ export const S05: Scenario = {
     "id": "noye",
     "reserve": "fond"
    }
-  ]
+  ],
+  "note_aide": "« conteur » n'est plus réservé au 1er objectif : il peut venir pendant toute la mission si la Peur dépasse 50. 2026-12-22 10 h 40, demande du fil TROUPES (robot 0.0.362 : 3 victoires sur 6, défaites par la Peur et le Clergé pendant la fin). Thomas : « ça reste la campagne tutoriel ».",
+  "reglages": {
+   "ecartMin": 35,
+   "ecart": [
+    50,
+    65
+   ],
+   "fondApres": 120,
+   "fondMax": 2,
+   "corpsRepos": 120
+  },
+  "note_reglages": "Thomas, 2026-12-22 10 h 52 : « la cadence d'événements est quand même assez élevée sur le scénario 5 ». Robot, 12 parties : 11 victoires avant et après ; fenêtres des 6 premiers mois de 7,5 à 5. Validé par Thomas à 11 h 13 (carte « Oui, les deux »). Champ à coder par le fil DÉMO."
  },
  "foyers": [
   19,

@@ -355,11 +355,10 @@ export function problemes(p: PartieGeneree, terrains: Terrain[] = TERRAINS): str
   }
   const m = p.scenario.objectif_final_mesure as { type?: string; region?: number } | undefined;
   if (m?.type === "possede" && m.region !== undefined && !ok(m.region)) out.push(`terre lointaine ${m.region} hors d'atteinte`);
-  // Thomas, 2026-12-22 (« des objectifs irréalisables ») : une case à revendiquer n'est jamais une lande et s'atteint de
-  // proche en proche ; une case à explorer s'atteint ;
-  // une case coupée se relie
+  // Thomas, 2026-12-22 (« des objectifs irréalisables ») : une case à revendiquer n'est jamais une lande et se rejoint
+  // de proche en proche depuis la citadelle (le jeu refuse une case non reliée) ; une case à explorer s'atteint
   const depart = p.cases.map((c) => c.region);
-  const prenables = casesPrenables(t, [p.citadelle, ...depart], fermees);
+  const prenables = casesPrenables(t, [p.citadelle], fermees);
   const reliables = casesPrenables(t, [p.citadelle], fermees, true);
   const mesures = [...p.scenario.objectifs.map((o) => ({ id: o.id, m: o.mesure })), { id: "final", m: p.scenario.objectif_final_mesure }] as { id: string; m?: { type?: string; region?: number } }[];
   for (const { id, m: me } of mesures) {

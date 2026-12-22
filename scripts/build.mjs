@@ -106,7 +106,7 @@ if (process.argv.includes("--tests")) {
       // combat : un homme par type et les porteurs (fil troupes, art/troupes/exporter.py)
       __TROUPES__: (() => { const meta = JSON.parse(readFileSync("art/export/troupes/troupes.json", "utf8")); return JSON.stringify({ meta, images: Object.fromEntries(Object.keys(meta.images).map((n) => [n, uri(`art/export/troupes/${n}.webp`, "image/webp")])) }); })(),
       // brasero des cases (fil BÂTIMENTS, s03 rév. 14) : 4 saisons + flamme en 12 images
-      __BRASERO__: JSON.stringify({ meta: JSON.parse(readFileSync("art/export/brasero/brasero.json", "utf8")), saisons: Object.fromEntries(["ete", "automne", "hiver", "printemps"].map((k) => [k, uri(`art/export/brasero/brasero_${k}.webp`, "image/webp")])), flamme: Array.from({ length: 12 }, (_, i) => uri(`art/export/brasero/flamme_${String(i).padStart(2, "0")}.webp`, "image/webp")) }),
+      __BRASERO__: JSON.stringify({ meta: JSON.parse(readFileSync("art/export/brasero/brasero.json", "utf8")), saisons: Object.fromEntries(["ete", "automne", "hiver", "printemps"].map((k) => [k, uri(`art/export/brasero/brasero_${k}.webp`, "image/webp")])), poste: Object.fromEntries(["ete", "automne", "hiver", "printemps"].map((k) => [k, uri(`art/export/brasero/poste_${k}.webp`, "image/webp")])), flamme: Array.from({ length: 12 }, (_, i) => uri(`art/export/brasero/flamme_${String(i).padStart(2, "0")}.webp`, "image/webp")) }),
       __PICTOS_VERRE__: JSON.stringify({
         ...Object.fromEntries(["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer", "population", "or", "friche"].map((k) => [k, { 64: uri(`art/export/pictos_verre/${k}_64.webp`, "image/webp"), 128: uri(`art/export/pictos_verre/${k}_128.webp`, "image/webp") }])),
         loupe: { 64: uri("art/export/outils/loupe_64.webp", "image/webp"), 128: uri("art/export/outils/loupe_128.webp", "image/webp") },
@@ -116,6 +116,7 @@ if (process.argv.includes("--tests")) {
         caisses3: { 64: uri("art/export/outils/caisses3_64.webp", "image/webp"), 128: uri("art/export/outils/caisses3_128.webp", "image/webp") },
         // marteau et ciseau croisés, techno Deuxième artisan (Thomas, 2026-12-19 17 h 22, fil PICTOS)
         artisan: { 64: uri("art/export/outils/artisan_verre_64.webp", "image/webp"), 128: uri("art/export/outils/artisan_verre_128.webp", "image/webp") },
+        pisteur: { 64: uri("art/export/outils/pisteur_verre_64.webp", "image/webp"), 128: uri("art/export/outils/pisteur_verre_128.webp", "image/webp") },
         // feu de broussailles (I3) et mains jointes de Purifier (Thomas, 2026-12-22 10 h 23 et 10 h 35, fil PICTOS)
         incendie: { 64: uri("art/export/outils/incendie_verre_64.webp", "image/webp"), 128: uri("art/export/outils/incendie_verre_128.webp", "image/webp") },
         purifier: { 64: uri("art/export/outils/purifier_verre_64.webp", "image/webp"), 128: uri("art/export/outils/purifier_verre_128.webp", "image/webp") },
@@ -135,6 +136,7 @@ if (process.argv.includes("--tests")) {
         // stèle ronde M3 dans le losange des morts (Thomas, 2026-12-19 14 h, fil PICTOS)
         tombe: { 64: uri("art/export/outils/tombe_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/tombe_couleur_128.webp", "image/webp") },
         artisan: { 64: uri("art/export/outils/artisan_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/artisan_couleur_128.webp", "image/webp") },
+        pisteur: { 64: uri("art/export/outils/pisteur_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/pisteur_couleur_128.webp", "image/webp") },
       }),
       __PICTOS_CONTOUR__: JSON.stringify(Object.fromEntries(["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer"].map((k) => [k, { 64: uri(`art/export/pictos/${k}_64.webp`, "image/webp"), 128: uri(`art/export/pictos/${k}_128.webp`, "image/webp") }]))),
     },

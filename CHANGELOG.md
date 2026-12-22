@@ -1,6 +1,6 @@
 # Journal des versions
 
-## 0.0.363 (2026-12-22)
+## 0.0.375
 
 - Parties libres, objectifs (Thomas, 2026-12-22 10 h 37 à 10 h 41) : le chevron montre la case de chaque objectif de lieu, même sous la brume, avec le nom du lieu et l'étape à faire (explorer, chasser l'ennemi, purifier, revendiquer). Il ne s'affichait dans aucune partie libre.
 - Une case souillée touchée dit pourquoi elle ne peut pas être revendiquée.
@@ -8,6 +8,61 @@
 - Textes des objectifs réécrits avec les mots du jeu ; « Trop de bouches » devient « Le pain des autres », « Les deux moitiés » devient « La route d'Hautecombe ». Une partie commencée reprend les nouveaux textes sans changer de cases.
 - Parties libres : les 66 événements sont réécrits en version noire (règle « Dilemmes durs » du standard d'écriture). Chaque fiche propose une option cruelle, une sortie neutre à coût modéré, puis laisser faire. Français et anglais ; ids, images, objectifs et attaques inchangés.
 - Robot : profil « neutre », qui prend toujours la sortie neutre d'un événement de partie libre quand il peut la payer.
+
+## 0.0.374
+
+- Recherche « Pisteurs » (âge III, 40 or, picto lanterne) : deux explorations à la fois, la troisième attend ; les revendications et l'Éclaireur ne changent pas.
+
+## 0.0.373
+
+- Braseros v2 du fil BÂTIMENTS (plus grands, lueur aplatie, fumée qui monte) et Tour de guet dessinée (poste en bois qui remplace le brasero, lanterne, faisceau la nuit) à la place du picto.
+
+## 0.0.372
+
+- Caisse « réserve presque pleine » sur les ressources : orange dès 80 %, rouge clignotante dès 95 % (ni or ni habitants), à gauche du flocon ; l'ancien clignotement doré de la case pleine disparaît (Thomas, 2026-12-22).
+
+## 0.0.371
+
+- Âge du royaume en chiffre romain au centre de la grande lune (encre selon la clarté, découpée par l'ombre ; blanche sur la lune de sang). Date « An 2 · janvier » sans le jour, dans le bandeau, la Pause et « Continuer » (Thomas, 2026-12-22, version A).
+
+## 0.0.370
+
+- Annexer derrière un fleuve (Thomas, 2026-12-22 10 h 28) : toucher une case qui ne touche nos terres que par l'eau ouvre la bulle « Revendiquer » grisée, avec la chaîne brisée et « Non reliée à la citadelle » ; rien n'est payé. Même règle que « Isolée » (terre et ponts ; un lac gelé ne compte pas).
+
+## 0.0.369
+
+- Roue en direct (Thomas, 2026-12-22 10 h 27 : « ça m'oblige à sortir de la roue et à re-rentrer ») : une recherche lancée depuis la roue la laisse ouverte, l'anneau bleu avance, puis la roue se refait sur place quand ses choix changent (recherche finie, âge, ressources) ; la pastille qui vient de s'ouvrir brille. Jamais sous un doigt posé ni avec un ruban ou un sous-menu ouvert. Une recherche en cours fait avancer le temps sous la roue de la citadelle.
+- Sablier : temps de la trame « porte » (fil EQUILIBRAGE).
+
+## 0.0.368
+
+- Sablier d'objectif (Thomas, 2026-12-22 ; temps du fil EQUILIBRAGE) : à la place des jours restants, un sablier dont le sable est clair jusqu'au temps bon, ambre jusqu'au moyen, rouge jusqu'au mauvais. Sable écoulé : crâne, « Le peuple s'impatiente » dans la cloche, +1 Peur tous les 15 jours (cause « Impatience ») et −1 étoile de fin. Objectif à délai : le sable compte le délai (jours restants dans la bulle). Pas de sablier sur les objectifs d'attente ni sur M2 grenier50, M4 carrière, M5 âge IV et mine, ni sur la trame « porte » (pas encore mesurée). src/data/temps.ts, src/core/sablier.ts, test de complétude.
+- s03 rév. 39 (ÉVÉNEMENTS) : attaques écrites alignées sur le plafond.
+
+## 0.0.367
+
+- C570 (fil TROUPES) : missions 3 et 4 plus douces. Nouveau champ de scénario « bandes_max » [[objectif, n]] : au plus n bandes menaçantes en vie, écrites comprises, gardiens exclus (une attaque écrite attend sa place, la lune de sang reste dessous). s03 : 1 crâne au plus avant l'objectif 3, 2 ensuite, 2 bandes ; s04 : 2 puis 3 crânes, 2 puis 3 bandes. Robot habile : M3 6/6, M4 6/6.
+
+## 0.0.366 (2026-12-22)
+
+- C569 (Thomas, 11 h 13, « Oui, les deux ») : après un choix « ? », une petite fenêtre dit ce qui est arrivé et les effets réels (stocks vraiment changés, factions, Peur), bouton « Continuer », temps arrêté ; issue tirée par l'aléa de la partie (même graine, même issue). Cadence propre au scénario (metteur.reglages, s05 rév. 57) : les lunes comptent dans l'écart, l'événement des corps respecte l'écart. s02 rév. 67, s03 rév. 38. Essai : claude/outils/essai_suite_choix_c569.cjs. Robot M5, 12 graines : 10 victoires.
+
+## 0.0.365 (2026-12-22)
+
+- C564 (Thomas, 10 h 55 : « année 3 février, pas vu un ennemi ») : une bande endormie, coincée ou à plus de 4 cases de nos terres ne bloque plus la place des sorties au hasard ; sorties ×1,5 plus espacées (au lieu de ×2) ; 45 jours sans contact (hors paix de l'an 1 et « tenir ») = une petite bande (1-2 crânes) sort au bord de nos terres, dès la mission 3. Robot M5 : 6/6, premier contact j45, plus long calme 45 à 62 j. Mesures « contact » ajoutées à la ligne TABLEAU du robot.
+- C566 : la caméra ne zoome plus sur la case écrite d'une attaque, mais sur sa vraie sortie, et seulement si la règle de la brume permet d'y voir la bande.
+- C567 : escouade partie ou vaincue avant le dernier gardien = « La purification a échoué » (cloche), gardiens retirés, Purifier relançable. Essai : claude/outils/essai_purification_echec_c567.cjs.
+- C568 : recherche Tour de guet = 40 or + 14 briques (au lieu du bois).
+
+## 0.0.364 (2026-12-22)
+
+- C563 (Thomas, 10 h 54, demandé 3 fois) : la liste des ordres ne montre plus les objectifs à venir ni le dernier ; seulement ceux faits et celui en cours. Essai : claude/outils/essai_objectifs_c563.cjs (missions 1 à 5, 6 trames).
+- C565 (Thomas, 11 h 13) : « Rechercher » du passage d'âge, dans la roue de la citadelle, en bleu comme les autres recherches (gris tant qu'impossible).
+
+## 0.0.363 (2026-12-22)
+
+- C562 (Thomas, 10 h 50 et 10 h 58) : entre deux cases cachées, plus rien (soldats, colonne, flèche, teinte). Au bord du territoire sous la brume : ombres grises sous le brouillard et vrai étendard visible à travers, en fondu. Essai image par image : claude/outils/essai_brume_c562.cjs.
+- C560 (mission 5) : Purifier +3 de Clergé ; après l'objectif 3, 3 bandes en vie au plus (écrites comprises, une attaque écrite attend sa place) ; le robot purifie les foyers. s05 rév. 57 (chiffres de rév. 56 ; cadence de rév. 57 pas encore codée).
 
 ## 0.0.362 (2026-12-22)
 

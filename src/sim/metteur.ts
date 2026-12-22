@@ -28,11 +28,16 @@ export interface PieceMetteur {
 /** Champ `metteur` d'un scénario. */
 export interface MetteurScenario {
   note?: string;
+  /** Cadence propre à ce scénario. */
+  reglages?: Partial<ReglagesMetteur>;
   evenements: PieceMetteur[];
   /** Attaques et lunes de sang écrites : jour tiré dans [a, b] (jours depuis le début de la partie). */
   attaques?: { id: string; entre_jours: [number, number] }[];
   lunes?: { entre_jours: [number, number] }[];
 }
+
+export interface ReglagesMetteur { ecartMin: number; ecart: [number, number]; fondApres: number; suite: [number, number]; aidesMax: number; horizon: number; corpsRepos?: number; fondMax?: number }
+export const reglagesDe = (m?: MetteurScenario): ReglagesMetteur => ({ ...METTEUR, ...(m?.reglages ?? {}) });
 
 export interface Calendrier {
   graine: number;
@@ -77,7 +82,7 @@ export function graineTexte(s: string): number {
 }
 
 /** Calendrier bâti une fois au lancement : la même graine redonne exactement le même. */
-export function batirCalendrier(graine: number, m: MetteurScenario, reglages = METTEUR): Calendrier {
+export function batirCalendrier(graine: number, m: MetteurScenario, reglages: ReglagesMetteur = METTEUR): Calendrier {
   const rng = new Rng(graine ^ 0x5eed1234);
   const tire = ([a, b]: [number, number]) => a + Math.floor(rng.next() * (b - a + 1));
   const creneaux: number[] = [];
@@ -99,7 +104,7 @@ export function batirCalendrier(graine: number, m: MetteurScenario, reglages = M
  * L'événement à ouvrir maintenant, ou null. N'a aucun effet : le jeu l'ouvre, puis note le jour (`derniere`), la réserve
  * et, pour une aide, son id dans `aides`.
  */
-export function prochaine(cal: Calendrier, m: MetteurScenario, e: EtatMetteur, reglages = METTEUR): { id: string; reserve: Reserve } | null {
+export function prochaine(cal: Calendrier, m: MetteurScenario, e: EtatMetteur, reglages: ReglagesMetteur = METTEUR): { id: string; reserve: Reserve } | null {
   if (e.derniere !== undefined && e.jour < e.derniere + reglages.ecartMin) return null;
   const libre = (p: PieceMetteur) => !e.faits.has(p.id) && (!p.saison || p.saison === e.saison);
   // 1. ouverture de l'objectif en cours, dès que l'écart le permet
@@ -132,7 +137,7 @@ export function prochaine(cal: Calendrier, m: MetteurScenario, e: EtatMetteur, r
     if (aide) return { id: aide.id, reserve: "aide" };
   }
   // 5. fond : seulement après N jours sans fenêtre
-  if (e.jour >= (e.derniere ?? 0) + reglages.fondApres) {
+  if (e.jour >= (e.derniere ?? 0) + reglages.fondApres && cal.ordreFond.filter((x) => e.faits.has(x)).length < (reglages.fondMax ?? Infinity)) {
     const id = cal.ordreFond.find((x) => {
       const p = m.evenements.find((q) => q.id === x)!;
       return libre(p) && (!p.objectif || p.objectif === e.objectif);

@@ -92,6 +92,55 @@ function lune(g: CanvasRenderingContext2D, x: number, y: number, r: number, phas
   g.stroke();
 }
 
+/**
+ * Âge du royaume en chiffre romain au centre de la grande lune (Thomas, 2026-12-22 10 h 37, version A) : découpé par
+ * l'ombre. Sur la partie claire, l'encre suit la clarté de la lune (noire sur la pleine lune) ; dans l'ombre, elle est
+ * claire. Lune de sang : blanc franc.
+ */
+function chiffreAge(g: CanvasRenderingContext2D, cx: number, cy: number, r: number, phase: number, sang: number, noir: number, age: number): void {
+  const num = ["", "I", "II", "III", "IV", "V"][Math.max(0, Math.min(5, age))];
+  const lum = 1 - Math.abs(phase - 0.5) * 2;
+  const melange = (a: number[], b: number[], t: number) => a.map((x, i) => x + (b[i] - x) * t);
+  const fond = melange(melange([246, 240, 214], [214, 58, 44], sang), [10, 8, 18], noir);
+  const L = (c: number[]) => (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
+  const sm = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const clair = [250, 244, 226], sombre = [22, 18, 34];
+  const encreClair = sang > 0.4 ? [255, 248, 236] : melange(clair, sombre, sm(0.3, 0.6, L(fond)));
+  const rgb = (c: number[]) => `rgb(${c.map(Math.round).join(",")})`;
+  const ox = cx + (phase < 0.5 ? 1 : -1) * 2 * r * lum;
+  const ty = cy + r * 0.06;
+  g.save();
+  g.font = `bold ${Math.round(r * 0.95)}px Georgia, serif`;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.save();
+  g.beginPath();
+  g.arc(cx, cy, r, 0, Math.PI * 2);
+  g.clip();
+  if (lum < 0.98) {
+    g.beginPath();
+    g.rect(cx - r, cy - r, 2 * r, 2 * r);
+    g.arc(ox, cy, r * 1.02, 0, Math.PI * 2, true);
+    g.clip("evenodd");
+  }
+  g.fillStyle = rgb(encreClair);
+  g.fillText(num, cx, ty);
+  g.restore();
+  if (lum < 0.98) {
+    g.save();
+    g.beginPath();
+    g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.clip();
+    g.beginPath();
+    g.arc(ox, cy, r * 1.02, 0, Math.PI * 2);
+    g.clip();
+    g.fillStyle = sang > 0.4 ? rgb([255, 248, 236]) : rgb(clair);
+    g.fillText(num, cx, ty);
+    g.restore();
+  }
+  g.restore();
+}
+
 /** right, top : coin haut droit de la frise, en pixels d'écran. */
 /** kt : agrandit les lettres des mois (interface téléphone). */
 /** C263 (Thomas, 2026-12-19 15 h 23) : échéance de l'objectif en cours (jour de l'année), marquée sur la frise. */
@@ -258,7 +307,7 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
  * Grande lune en haut à gauche, collée au cadre comme la frise : la phase du jour, son halo la nuit de pleine lune,
  * rouge pour la lune de sang, et le nombre de jours avant la prochaine pleine lune.
  */
-export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: number, left: number, top: number, scale: number, kt = 1): void {
+export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: number, left: number, top: number, scale: number, kt = 1, age = 0): void {
   // v0.0.8 : même hauteur que la frise (62) et même ligne de haut ; le texte passe à droite de la lune
   const h = 62 * scale;
   const w = 140 * scale;
@@ -300,6 +349,7 @@ export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: 
     g.fill();
   }
   g.restore();
+  if (age >= 1) chiffreAge(g, cx, cy, r, phaseLune(jour), rouge, noir * 0.9, age);
   const jl = joursAvantPleineLune(jour);
   const prochaineSang = estLuneDeSang(jour + jl);
   const prochaineNoire = estLuneNoire(jour + jl) || (nuit > 0.5 && estLuneNoire(jour));
@@ -321,7 +371,6 @@ export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: 
   // plus de décompte en jours (Thomas, 2026-12-16 : « pour gagner de la place »)
   g.fillText(titre, tx, top + h * 0.64);
   // date du jour, en haut
-  const jm = Math.floor(jour % 30) + 1;
   g.globalAlpha = 0.95;
   g.fillStyle = "#f6eedc";
   // le texte ne déborde jamais du widget (Thomas, 2026-12-16 : « le texte crop ici ») : la police rétrécit au besoin
@@ -334,7 +383,8 @@ export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: 
       g.font = `${Math.round(f * 2) / 2}px Georgia, serif`;
     }
   };
-  const date = `${tr("An")} ${anneeDu(jour) + 1} · ${jm} ${tr(MOIS[moisDu(jour)])}`;
+  // Thomas, 2026-12-22 10 h 37 (version A) : « An 2 · janvier », sans le jour ; l'âge est dans la lune
+  const date = `${tr("An")} ${anneeDu(jour) + 1} · ${tr(MOIS[moisDu(jour)])}`;
   ajuster(date, 11 * scale * kt);
   g.fillText(date, tx, top + h * 0.34);
   g.restore();

@@ -1,0 +1,32 @@
+/** Sablier d'objectif : quels temps s'appliquent, et l'état du sable (fil EQUILIBRAGE, Thomas 2026-12-22). */
+import { SANS_SABLIER, TEMPS_CAMPAGNE, TEMPS_LIBRE, TRAMES_A_MESURER, type Temps } from "../data/temps";
+
+const PREFIXE_TRAME: Record<string, string> = { rg: "regence", dm: "deux_moities", tb: "bouches", pp: "pays_perdu", ct: "cordeau", qp: "porte" };
+
+/** Trame d'une partie libre, lue sur les ids de ses objectifs (« rg_… » = régence). */
+export function trameDe(ids: string[]): string | null {
+  for (const id of ids) {
+    const p = id.split("_")[0];
+    if (id.includes("_") && PREFIXE_TRAME[p]) return PREFIXE_TRAME[p];
+  }
+  return null;
+}
+
+/** Temps bon / moyen / mauvais de l'objectif, ou null s'il n'a pas de sablier. */
+export function tempsObjectif(mode: string, mission: number, id: string, ids: string[]): Temps | null {
+  if (mode === "libre") {
+    const tr = trameDe(ids);
+    if (!tr || TRAMES_A_MESURER.has(tr)) return null;
+    return TEMPS_LIBRE[id === "final" ? `${tr}:final` : id] ?? null;
+  }
+  const k = `m${mission}:${id}`;
+  if (SANS_SABLIER.has(k)) return null;
+  return TEMPS_CAMPAGNE[k] ?? null;
+}
+
+/** État du sable : 1 clair, 2 ambre, 3 rouge, 4 écoulé (crâne) ; r = part du sable restant en haut. */
+export function etatSable(t: Temps, ecoule: number): { etat: 1 | 2 | 3 | 4; r: number } {
+  const r = Math.max(0, Math.min(1, 1 - ecoule / t[2]));
+  const etat = ecoule >= t[2] ? 4 : ecoule >= t[1] ? 3 : ecoule >= t[0] ? 2 : 1;
+  return { etat, r };
+}

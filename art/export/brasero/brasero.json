@@ -4,13 +4,24 @@
  "hiver": "brasero_hiver.png",
  "printemps": "brasero_printemps.png",
  "taille_px": [
-  60,
-  60
+  120,
+  120
  ],
  "px_par_px_sol_2560": 1.5,
+ "poste": {
+  "ete": "poste_ete.png",
+  "automne": "poste_automne.png",
+  "hiver": "poste_hiver.png",
+  "printemps": "poste_printemps.png"
+ },
+ "poste_ancrage_px": [
+  105.0,
+  120.0
+ ],
+ "note_poste": "Tour de guet (lumiere2) : remplace brasero_<saison>.png ; poser poste_ancrage_px (= centre du foyer) sur l'emplacement ; flamme et lumière du foyer inchangées (mêmes coordonnées que sur le brasero, rapportées à l'ancrage).",
  "ancrage_px": [
-  30.0,
-  30.0
+  60.0,
+  60.0
  ],
  "note": "Poser l'image pour que ancrage_px tombe sur l'emplacement (px sol 2560) de defense_emplacements.json.",
  "flamme": {
@@ -31,12 +42,37 @@
   "duree_ms": 90,
   "note": "Même cadrage et même ancrage que brasero_*.png : se superpose tel quel."
  },
+ "lanterne_poste": {
+  "ancrage_px": [
+   85.5,
+   74.7
+  ],
+  "repere": "dans poste_<saison>.png",
+  "rayon_px_sol": 8,
+  "couleur": [
+   255,
+   220,
+   150
+  ],
+  "faisceau": "la nuit seulement : cône pâle (255,235,190), demi-angle ~9°, longueur ~70 px sol 2560 × échelle, qui pivote lentement (un tour en ~20 s)"
+ },
  "lumiere": {
   "ancrage_px": [
-   30.0,
-   26.4
+   60.0,
+   52.8
   ],
-  "rayon_px_sol": 13.0,
-  "sorte": "brasero"
+  "rayon_px_sol": 26.0,
+  "aplatissement": 0.62,
+  "sorte": "brasero",
+  "force_jour": 1.0,
+  "force_nuit": 1.0,
+  "rayon_nuit_x": 1.5,
+  "rayon_jour_x": 1.25,
+  "couleur": [
+   255,
+   140,
+   55
+  ],
+  "fumee": "colonne claire (236,232,224) le jour, (120,118,130) la nuit, ~16 bouffées qui grossissent, opacité 0,6 → 0"
  }
 }

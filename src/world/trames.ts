@@ -9,7 +9,7 @@ import type { RoleTrame, Trame } from "../data/trames";
 
 /** Cases choisies pour chaque rôle, ou null si la carte tirée n'en a pas qui conviennent. */
 export function placerRoles(rng: Rng, t: Terrain, an: number[], citadelle: number, possedees: Set<number>, roles: RoleTrame[] = [], vises: Set<string> = new Set()): Record<string, number> | null {
-  const prenables = vises.size ? casesPrenables(t, [citadelle, ...possedees]) : null;
+  const prenables = vises.size ? casesPrenables(t, [citadelle]) : null;
   const pris = new Set<number>([citadelle]);
   const out: Record<string, number> = {};
   const cache = new Map<number, number[]>();

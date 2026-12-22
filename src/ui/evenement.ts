@@ -102,6 +102,12 @@ const CSS = `
 .evt .bref .bil{text-align:center;font-size:19px;padding:10px 16px;margin-top:16px;border-left-color:#9b2a1e}
 .evt .let>.x{position:absolute;z-index:4;top:-14px;right:-14px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,214,120,.6);background:#1c1830;color:#f2ecdc;font-size:20px;line-height:30px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.6)}
 .evt .let>.x:hover{background:#2c2648}
+.evt .csq{width:720px;grid-template-columns:150px 1fr}
+.evt .csq .side img,.evt .csq .side canvas.grav{width:190px;height:190px;margin:-18px}
+.evt .csq h1{font-size:30px}
+.evt .main>.eff{grid-column:2;display:flex;gap:26px;align-items:center;margin-top:14px;font-size:22px}
+.evt .eff .cc{font-size:22px;gap:4px}
+.evt .csq.etroit .main>.eff{grid-column:1/-1}
 .evt .etroit{width:760px;grid-template-columns:1fr}
 .evt .etroit .main>.sur,.evt .etroit .main>h1,.evt .etroit .main>p{grid-column:1/-1}
 .evt .etroit .side{display:none}
@@ -497,6 +503,41 @@ export class FenetreEvenement {
     const lst = L.querySelector(".lst");
     L.querySelector(".main")?.prepend(rang);
     if (lst) L.querySelector(".main")?.appendChild(lst);
+    this.ajuster();
+  }
+
+  /**
+   * Suite d'un choix « ? » (Thomas, 2026-12-22 10 h 52) : une petite fenêtre dit ce qui est arrivé, puis les effets réels.
+   * Un seul bouton ; le temps reste arrêté.
+   */
+  consequence(e: Evenement, i: number, texte: string, r: { effets: Effets; stocks: Record<string, number> }, fin: () => void): void {
+    this.direct = true;
+    this.ouvrir({ ...e, ty: "B", tx: texte, o: [[tr("Continuer"), {}, {}]] }, "", () => fin());
+    const L = this.let;
+    if (!L) return;
+    L.classList.add("bref", "csq");
+    L.querySelector(".leg")?.remove();
+    L.querySelector(".pied")?.remove();
+    L.querySelectorAll(".bil").forEach((b) => {
+      const t = b.firstElementChild;
+      b.innerHTML = "";
+      if (t) b.appendChild(t);
+      b.classList.remove("grd", "free");
+    });
+    const s = L.querySelector(".sur");
+    if (s) s.textContent = tr("Vous avez choisi : {o}").replace("{o}", tr(e.o[i][0]));
+    const rg = document.createElement("div");
+    rg.className = "eff";
+    for (const [k, v] of Object.entries(r.stocks)) {
+      if (!v) continue;
+      const sp = document.createElement("span");
+      sp.className = v > 0 ? "cc gain" : "cc perte";
+      sp.append(icone(STOCK_DE[k] ?? k), v > 0 ? `+${v}` : `−${-v}`);
+      rg.appendChild(sp);
+    }
+    for (const k of ["a", "m", "c", "p"] as const) if (r.effets[k]) rg.insertAdjacentHTML("beforeend", fx(k, r.effets));
+    if (!rg.childElementCount) rg.innerHTML = `<span class="fr">${tr("Rien ne change.")}</span>`;
+    L.querySelector("p")?.after(rg);
     this.ajuster();
   }
 
