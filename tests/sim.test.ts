@@ -1063,18 +1063,27 @@ test("C543 : un lac ne se corrompt, ne s'annexe ni ne retient une bande", async 
 
 test("C540 : foyers qui montent, s'éteignent, et fronts qui tournent", async () => {
   const { majFoyers, choisirFront, tirerFoyer, FOYER_MONTEE } = await import("../src/sim/foyers");
-  const nos = new Set<number>(), braseros = new Set<number>();
-  const ctx = { sources: [10, 11, 12], possede: (id: number) => nos.has(id), brasero: (id: number) => braseros.has(id), touche: () => false };
+  const nos = new Set<number>(), vivantes = new Set<number>();
+  const ctx = { sources: [10, 11, 12], possede: (id: number) => nos.has(id), vivante: (id: number) => vivantes.has(id), touche: () => false };
   let f = majFoyers([], ctx, 0);
   assert.deepEqual(f.map((x) => x.tuile), [10, 11, 12]);
   f = majFoyers(f, ctx, FOYER_MONTEE * 2 + 1);
   assert.equal(f[0].force, 3);
   nos.add(10);
   f = majFoyers(f, ctx, FOYER_MONTEE * 3);
-  assert.ok(!f[0].eteint, "reprise sans brasero : en sommeil, pas éteint");
-  braseros.add(10);
+  assert.ok(!f[0].eteint, "reprise : en sommeil, pas éteint");
+  nos.delete(10);
+  // C547 : purification : gardiens vivants, le foyer tient ; tous tués, il s'éteint
+  f[0].gardiens = [501, 502];
+  vivantes.add(501); vivantes.add(502);
   f = majFoyers(f, ctx, FOYER_MONTEE * 3);
-  assert.ok(f[0].eteint);
+  assert.ok(!f[0].eteint, "gardiens en vie");
+  vivantes.delete(501);
+  f = majFoyers(f, ctx, FOYER_MONTEE * 3);
+  assert.ok(!f[0].eteint, "un gardien en vie");
+  vivantes.delete(502);
+  f = majFoyers(f, ctx, FOYER_MONTEE * 3);
+  assert.ok(f[0].eteint, "gardiens tués : foyer éteint");
   assert.equal(tirerFoyer(f.filter((x) => !x.eteint), 0.01)?.tuile, 11);
   // fronts : 600 jours d'attaques, jamais deux fois de suite le même secteur, au moins 3 secteurs touchés
   const cases = [0, 1, 2, 3].flatMap((s) => [{ id: s * 10, secteur: s, pas: s === 0 ? 1 : 3, sansEscouade: true, batiment: s === 0 }]);

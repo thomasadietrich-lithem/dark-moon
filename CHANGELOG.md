@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.355 — 2026-12-22
+
+- C547 (planche troupes/lisibilite_purifier_v1, validée par Thomas ; remplace « reprendre + brasero ») : une de nos escouades au repos sur la case d'un foyer : la case propose « Purifier ». Autant de bandes gardiennes que la force du foyer surgissent (crânes du crescendo) ; toutes tuées, le foyer s'éteint pour de bon (picto gris, plus aucune sortie). Si l'escouade meurt ou part, les gardiens restent et le foyer garde sa force. Test unitaire (foyers.ts) et essai claude/outils/essai_purifier_c547.cjs (M5 : purification, extinction, 40 vagues sans sortie du foyer éteint).
+
 ## 0.0.354 — 2026-12-22
 
 - C546 (planche troupes/lisibilite_purifier_v1, validée par Thomas) : crânes des bandes dans un écusson bordeaux à bord clair, crâne blanc et chiffre (~22 px d'écran à tout zoom) ; contour sombre autour des soldats et étendards (silhouette seulement) ; ombre douce et halo au sol, doré sous nos escouades, rouge sous les bandes. Capture : captures/v0_0_92/c546_lisibilite.png.

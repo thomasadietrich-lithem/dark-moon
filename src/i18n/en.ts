@@ -1570,4 +1570,6 @@ export const EN: Record<string, string> = {
   "Une caravane attend au bord de la route depuis l'automne. Les bœufs sont morts, les bâches tiennent encore.": "A caravan has waited by the road since autumn. The oxen are dead; the covers still hold.",
   "Touchez une partie sur la carte pour la découvrir.": "Tap a game on the map to see it.",
   "Trois nouvelles parties chaque jour": "Three new games every day",
+  "Purifier": "Purify",
+  "Gardiens à vaincre": "Guardians to defeat",
 };

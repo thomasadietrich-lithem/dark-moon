@@ -763,6 +763,46 @@ function ennemiSur(id: number): boolean {
   return B.bandes.some((b) => b.tuile === id || b.vers === id) || B.combats.some((c) => c.tuile === id) || (B.corruption[id] ?? 0) > 0 || map.statuts.get(id) === "corrompu";
 }
 
+/** C547 : le foyer actif d'une case, s'il y en a un. */
+function foyerSur(id: number): Foyer | undefined {
+  return ((jeu.foyers ?? []) as Foyer[]).find((f) => f.tuile === id && !f.eteint);
+}
+/**
+ * C547 (Thomas, 2026-12-22, planche lisibilite_purifier_v1 : « pas dans le vide comme ça ») : une de nos escouades au
+ * repos sur la case d'un foyer : « Purifier » fait surgir autant de bandes gardiennes que la force du foyer, au niveau
+ * du crescendo ; toutes tuées, le foyer s'éteint (majFoyers). Si l'escouade meurt ou part, les gardiens restent.
+ */
+function choixPurifier(id: number): Choix | null {
+  const f = foyerSur(id);
+  if (!f || !foyersEnJeu()) return null;
+  if (!jeu.escouades.some((e) => e.tuile === id && e.vers === undefined && (e.pv ?? 1) > 0)) return null;
+  const enCours = !!f.gardiens?.some((g) => jeu.bataille.bandes.some((b) => b.id === g && b.pv > 0));
+  return {
+    picto: "braseros", nom: tr("Purifier"), detail: "", sansDuree: true, duree: 0, prix: {},
+    bloque: enCours ? tr("Gardiens à vaincre") : undefined,
+    valider: () => purifier(id),
+  };
+}
+function purifier(id: number): boolean {
+  const f = foyerSur(id);
+  if (!f || f.gardiens?.some((g) => jeu.bataille.bandes.some((b) => b.id === g && b.pv > 0))) return false;
+  const B = jeu.bataille;
+  const an = Math.floor(horloge.jour / 360) + 1;
+  f.gardiens = [];
+  for (let k = 0; k < Math.max(1, f.force); k++) {
+    const b = B.ajouterBande("morts", cranesBande(an, f.force, false, B.hasard()), id, horloge.jour);
+    b.butFixe = true;
+    b.corrompt = false;
+    b.but = "cible";
+    b.cible = id;
+    b.dort = false;
+    b.gardien = true;
+    f.gardiens.push(b.id);
+  }
+  son.jouer("alarme");
+  return true;
+}
+
 function choixRevendiquer(id: number): Choix {
   const prix = prixPrise(id);
   return {
@@ -1285,9 +1325,13 @@ function jeuTap(mx: number, my: number): void {
   }
   if ((map.hidden.has(id) && !map.explorable(id)) || map.selected === id) return map.select(null);
   map.select(id);
-  if (!radial || jeu.placesLibres(id) <= 0) return;
+  if (!radial) return;
   const fin = (c: Choix): Choix => ({ ...c, valider: () => c.valider() });
   const [sx, sy] = map.centreEcran(id, cam);
+  // C547 : une escouade sur un foyer : la roue propose seulement « Purifier »
+  const pur = choixPurifier(id);
+  if (pur) return radial.proposer(sx, sy, fin(pur), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
+  if (jeu.placesLibres(id) <= 0) return;
   const f = map.fiches[id];
   if (map.hidden.has(id)) return radial.proposer(sx, sy, fin(choixExplorer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
   if (!map.statuts.get(id) && f.biome !== "landes" && map.toucheTerritoire(id)) return radial.proposer(sx, sy, fin(choixRevendiquer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
@@ -2497,7 +2541,7 @@ function majFoyersJeu(): void {
   jeu.foyers = majFoyers((jeu.foyers ?? []) as Foyer[], {
     sources: sourcesFoyers(),
     possede: (id) => map.statuts.get(id) === "possede",
-    brasero: (id) => jeu.braseros.includes(id),
+    vivante: (id) => B.bandes.some((b) => b.id === id && b.pv > 0),
     touche: (id) => jeu.escouades.some((e) => e.tuile === id) || B.combats.some((c) => c.tuile === id),
   }, horloge.jour);
 }
@@ -5058,6 +5102,10 @@ requestAnimationFrame(draw);
    * C540 : essai des fronts sans faire tourner le temps : `n` attaques espacées de `pas` jours (foyers mis à jour à
    * chaque fois) ; rend, pour chacune, les foyers de sortie et les secteurs visés. Les bandes créées sont retirées.
    */
+  /** C547 : la roue de la case propose-t-elle « Purifier » ? Et purifier (essai). */
+  peutPurifier: (id: number) => !!choixPurifier(id),
+  purifier: (id: number) => purifier(id),
+  foyers: () => jeu.foyers,
   /** C540 : cases du bord qu'une bande née sur `depart` peut atteindre à pied (essai des foyers candidats). */
   frontsDepuis: (depart: number) => casesFront(depart).filter((c) => Number.isFinite(c.pas)).map((c) => [c.id, c.secteur, c.pas]),
   essaiFoyers: (n = 15, pas = 40) => {
