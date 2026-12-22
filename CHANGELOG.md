@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.362 (2026-12-22)
+
+- C559 (mission 5) : pendant « Tenir » et la fin, plus de lune du calendrier ni de pleine lune ordinaire (la Lune Noire seule) ; vagues finales à 1 case du territoire, côté le moins défendu ; −4 de Peur de plus par bande finale abattue.
+- Pictos : feu de broussailles (incendie) et mains jointes (Purifier).
+- s01 rév. 55 : regions_visibles [11, 18, 28].
+
 ## 0.0.361 (2026-12-22)
 
 - Mission 5 (s05 rév. 55) : la fin ne se valide plus à son affichage. Nouvel objectif « Tenir jusqu'à la Lune Noire » (Lune Noire levée et une bande battue), puis 5 bandes de 2 crânes une à la fois (vagues_finales), comptées depuis l'ouverture de la fin. Pendant « tenir » et la fin, seules les bandes écrites sortent.

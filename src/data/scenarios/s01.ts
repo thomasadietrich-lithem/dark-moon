@@ -75,7 +75,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 54,
+ "revision": 55,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -562,8 +562,7 @@ export const S01: Scenario = {
  "regions_visibles": [
   11,
   18,
-  28,
-  32
+  28
  ],
  "regions_visibles_note": "Thomas, 2026-12-18 23 h 17 : régions 11, 18 (citadelle) et 28.",
  "note_fin": "VALIDÉ par Thomas le 2026-12-19 à 12 h 22 (règle « fin de mission en accroche », STANDARD_ECRITURE.md).",
@@ -598,7 +597,7 @@ export const S01: Scenario = {
  ],
  "regions_fermees_note": "Verrouillage des tuiles revu par Thomas, atelier, Actualiser du 2026-12-19 16 h 28.",
  "objectif_final_action": "exploration",
- "note_regions_atelier": "Atelier, bouton Actualiser de Thomas, 2026-12-20 9 h 43.",
+ "note_regions_atelier": "Atelier, Thomas, 2026-12-20 19 h 11 : région 32 cachée au départ (visibles : 11, 18, 28).",
  "lieux_m1_relais": {
   "id": "relais",
   "nom": "le relais de chasse d'Aymeric",

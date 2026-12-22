@@ -783,7 +783,7 @@ function choixPurifier(id: number): Choix | null {
   if (!jeu.escouades.some((e) => e.tuile === id && e.vers === undefined && (e.pv ?? 1) > 0)) return null;
   const enCours = !!f.gardiens?.some((g) => jeu.bataille.bandes.some((b) => b.id === g && b.pv > 0));
   return {
-    picto: "braseros", nom: tr("Purifier"), detail: "", sansDuree: true, duree: 0, prix: {}, action: tr("Purifier"),
+    picto: "purifier", nom: tr("Purifier"), detail: "", sansDuree: true, duree: 0, prix: {}, action: tr("Purifier"),
     bloque: enCours ? tr("Gardiens à vaincre") : undefined, gris: enCours,
     // C558 : flèche d'influence du Clergé, sans chiffre
     detailHtml: `<span style="color:${COUL.clerge};display:inline-flex;align-items:center;gap:4px"><span style="width:18px;height:18px;display:inline-block">${EMBLEME.clerge}</span>↗</span>`,
@@ -1752,7 +1752,8 @@ function draw(): void {
         poserLuneNoire(noire);
         // C462 (s03 rév. 32, s05 rév. 34) : les lunes écrites s'ajoutent au calendrier, qui continue (écart minimal en mois)
         const lc = (SC as { lunes_calendrier?: { continuer?: boolean; ecart_min_mois?: number } }).lunes_calendrier;
-        SANG_DATE.ajout = !!lc?.continuer;
+        // C559 (fil TROUPES, M5 2026-12-22) : pendant « tenir » et la fin, plus de lune du calendrier : la Lune Noire seule
+        SANG_DATE.ajout = !!lc?.continuer && !silenceFinal();
         SANG_DATE.ecartMin = (lc?.ecart_min_mois ?? 2) * 30;
       }
     }
@@ -1789,7 +1790,8 @@ function draw(): void {
     dejaSang = nuitSang;
     // pleine lune ordinaire : un cran de Peur à partir de la 2e année (fiche d'équilibrage, 2026-12-20)
     const nuitPleine = !map.sang && map.nuit > 0.5;
-    if (nuitPleine && !dejaPleinePeur) jeu.subir("pleineLune", anneeDu(horloge.jour));
+    // C559 : ni la pleine lune ordinaire pendant « tenir » et la fin
+    if (nuitPleine && !dejaPleinePeur && !silenceFinal()) jeu.subir("pleineLune", anneeDu(horloge.jour));
     dejaPleinePeur = nuitPleine;
     // bâtiments peints : un groupe par case construite ; la citadelle suit ses deux niveaux (enceintes, maisons)
     const peintures: string[] = [];
@@ -2236,7 +2238,7 @@ function draw(): void {
       if (map.hidden.has(id)) continue;
       const [sx, sy] = map.centreEcran(id, cam);
       // C489 (Thomas, 2026-12-21 18 h 45 : « le feu… j'ai le picto maison ») : la jauge du feu montre une torche
-      dessinerJauge(ctx, { type: "feu" } as unknown as Chantier, "torches", sx, sy, Math.min(1, (horloge.jour - f.debut) / f.duree), horloge.jour, t, horloge.enPause);
+      dessinerJauge(ctx, { type: "feu" } as unknown as Chantier, "incendie", sx, sy, Math.min(1, (horloge.jour - f.debut) / f.duree), horloge.jour, t, horloge.enPause);
     }
     // corruption en cours : petit cadran violet de 0 à 100 sous la case (jamais sous les nuages)
     for (const [k, v] of Object.entries(jeu.bataille.corruption)) {
@@ -2992,13 +2994,21 @@ function combats(): void {
     if (vf && jeu.mode === "campagne" && OBJECTIFS[jeu.objectif]?.id === "final" && dev.actif("attaques")) {
       const v = (jeu.vagueFin ??= { sorties: [] });
       const vivante = v.bande !== undefined && B.bandes.some((x) => x.id === v.bande && x.pv > 0);
-      if (!vivante && v.bande !== undefined) { v.bande = undefined; v.mort = horloge.jour; }
+      if (!vivante && v.bande !== undefined) {
+        // C559 : chaque bande finale abattue fait redescendre la Peur de 4 de plus que le barème des victoires
+        jeu.effrayer(-4, "Victoires");
+        v.bande = undefined; v.mort = horloge.jour;
+      }
       if (!vivante && (v.mort === undefined || horloge.jour >= v.mort + (vf.ecart_jours ?? 15))) {
-        // d'un autre côté : parmi quelques cases de sortie possibles, la plus loin des sorties d'avant
-        const cands: number[] = [];
-        for (let k = 0; k < 6; k++) { const t = caseApparition(); if (t !== null && !cands.includes(t)) cands.push(t); }
-        const loin = (t: number) => v.sorties.length ? Math.min(...v.sorties.map((u) => Math.hypot(map.fiches[t].x - map.fiches[u].x, map.fiches[t].y - map.fiches[u].y))) : 0;
-        const t = cands.sort((p, q) => loin(q) - loin(p))[0];
+        // C559 : à 1 case du territoire, du côté le moins défendu, et loin des sorties d'avant
+        const nos = new Set([...map.statuts].filter(([, st]) => st === "possede").map(([id]) => id));
+        const cands = map.fiches.map((f) => f.id).filter((id) => !map.statuts.get(id) && !map.fermees.has(id) && !map.caseDEau(id)
+          && !B.bandes.some((x) => x.tuile === id) && map.voisinsTerre(id).some((u) => nos.has(u)));
+        const dist = (a: number, b: number) => Math.hypot(map.fiches[a].x - map.fiches[b].x, map.fiches[a].y - map.fiches[b].y);
+        const loin = (t: number) => v.sorties.length ? Math.min(...v.sorties.map((u) => dist(t, u))) : 0;
+        const gardes = (t: number) => jeu.escouades.filter((e) => e.tuile === t || map.voisinsTerre(t).includes(e.tuile)).length;
+        const score = (t: number) => loin(t) - 200 * gardes(t);
+        const t = cands.sort((p, q) => score(q) - score(p))[0];
         if (t !== undefined) {
           const b = B.ajouterBande((vf.famille ?? "morts") as Famille, Math.min(vf.cranes ?? 2, plafondCranes()), t, horloge.jour);
           b.butFixe = true;
