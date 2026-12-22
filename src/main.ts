@@ -2305,7 +2305,8 @@ function draw(): void {
     // corruption en cours : petit cadran violet de 0 à 100 sous la case (jamais sous les nuages)
     for (const [k, v] of Object.entries(jeu.bataille.corruption)) {
       const id = Number(k);
-      if (v <= 0 || v >= 100 || map.hidden.has(id)) continue;
+      // C580 : jamais sans la bande qui annexe
+      if (v <= 0 || v >= 100 || map.hidden.has(id) || !jeu.bataille.enAnnexion(id)) continue;
       const [sx, sy] = map.centreEcran(id, cam);
       if ((jeu.contestees ?? []).includes(id)) continue;
       dessinerJauge(ctx, { type: "ennemi" } as unknown as Chantier, "epees", sx, sy, v / 100, horloge.jour, t, horloge.enPause);
@@ -3337,11 +3338,12 @@ function combats(): void {
     map.setStatut(id, "corrompu");
   }
   // case qui se corrompt (pas encore à toi) : liseré violet ; nettoyée : le statut s'efface
-  for (const [id, st] of [...map.statuts]) if (st === "corruption" && !(B.corruption[id] > 0)) map.setStatut(id, null);
+  // C580 : seulement pendant qu'une bande vivante l'annexe ; une annexion interrompue redescend sans liseré
+  for (const [id, st] of [...map.statuts]) if (st === "corruption" && !(B.corruption[id] > 0 && B.enAnnexion(id))) map.setStatut(id, null);
   for (const k of Object.keys(B.corruption)) {
     const id = Number(k);
     const st = map.statuts.get(id);
-    if (B.corruption[id] < 100 && !st) map.setStatut(id, "corruption");
+    if (B.corruption[id] < 100 && !st && B.enAnnexion(id)) map.setStatut(id, "corruption");
   }
   const r = B.ravages(horloge.jour, graphe.possede, map.citadelle);
   const dj = B.pasJours;

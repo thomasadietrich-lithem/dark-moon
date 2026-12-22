@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.387
+
+- C580 (Thomas, 22/12 19 h 12 : « les squelettes ne sont pas apparus et je vois qu'ils conquièrent la lande ») : quand la bande quittait la case ou mourait, l'annexion commencée redescendait lentement (1 % par jour) en gardant le liseré violet et la jauge aux épées. On voyait donc une conquête sans troupe (mission 3, case 10 de la lande, objectif « Chasser la bande… »). Le liseré et la jauge ne se montrent plus que pendant qu'une bande vivante se tient sur la case et l'annexe. La valeur redescend toujours seule, sans rien montrer.
+- Contrôle du robot : la règle « prise sans troupe » ne tolère plus une jauge qui redescend, et vérifie aussi le liseré violet. Sans la correction, elle trouve le défaut en mission 3 (case 10) et en mission 5 (case 27) ; avec elle, aucun.
+
 ## 0.0.386
 
 - C576 (Thomas, relayé 22/12 : soldats sur l'eau à côté du pont) : un trajet qui traverse un pont suit son axe, d'une rive à l'autre par le milieu du tablier, au lieu de longer son bord ; sur le tablier, la file est serrée dans l'axe (un homme poussé de côté sur l'eau reprend sa place). Vérifié au rang III (15 hommes).
