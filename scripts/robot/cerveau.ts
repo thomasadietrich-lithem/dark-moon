@@ -17,6 +17,11 @@ export interface Bilan {
   scenario: string; graine: number; profil: string; issue: "victoire" | "défaite" | "pas fini"; cause: string | null;
   jours: number; objectif: number; objectifs: number; bloque: string | null; peur: number; peurMax: number; population: number; morts: number;
   escouadesPerdues: number; gestes: number; etapes: Record<string, number>; causesPeur: Record<string, number>;
+  /** Avant l'objectif 3 (index 3) : bandes ennemies vivantes en même temps (max), crânes max et moyen des bandes vues. */
+  avantObj3: { bandesMax: number; cranesMax: number; cranesMoy: number };
+  /** Après : mêmes mesures, et Clergé maximal sur la partie. */
+  apresObj3: { bandesMax: number; cranesMax: number; cranesMoy: number };
+  clergeMax: number;
 }
 
 class Cerveau {
@@ -31,6 +36,8 @@ class Cerveau {
   private manques = new Set<Stock>();
   private gestes = 0;
   private peurMax = 0;
+  private clergeMax = 0;
+  private stats = [{ bandesMax: 0, cranes: new Map<number, number>() }, { bandesMax: 0, cranes: new Map<number, number>() }];
   private escVues = 0;
   private escPerdues = 0;
 
@@ -63,6 +70,12 @@ class Cerveau {
   image(): void {
     const jeu = this.p.jeu(), h = this.p.horloge();
     this.peurMax = Math.max(this.peurMax, jeu.peur);
+    this.clergeMax = Math.max(this.clergeMax, jeu.influence.clerge);
+    {
+      const st = this.stats[jeu.objectif < 3 ? 0 : 1], vivantes = jeu.bataille.bandes.filter((b: { pv: number }) => b.pv > 0);
+      st.bandesMax = Math.max(st.bandesMax, vivantes.length);
+      for (const b of vivantes as { id: number; cranes: number }[]) st.cranes.set(b.id, Math.max(st.cranes.get(b.id) ?? 0, b.cranes));
+    }
     if (jeu.escouades.length < this.escVues) this.escPerdues += this.escVues - jeu.escouades.length;
     this.escVues = jeu.escouades.length;
     if (this.fini) return;
@@ -266,7 +279,13 @@ class Cerveau {
       peur: Math.round(jeu.peur), peurMax: Math.round(this.peurMax), population: Math.floor(jeu.stocks.population), morts: jeu.mortsMission,
       escouadesPerdues: this.escPerdues, gestes: this.gestes, etapes,
       causesPeur: Object.fromEntries(jeu.causesPeur().map((x) => [x.cause, Math.round(x.v)])),
+      avantObj3: this.resume(0), apresObj3: this.resume(1), clergeMax: Math.round(this.clergeMax),
     };
+  }
+
+  private resume(i: number): { bandesMax: number; cranesMax: number; cranesMoy: number } {
+    const c = [...this.stats[i].cranes.values()];
+    return { bandesMax: this.stats[i].bandesMax, cranesMax: c.length ? Math.max(...c) : 0, cranesMoy: c.length ? Math.round((c.reduce((a, b) => a + b, 0) / c.length) * 10) / 10 : 0 };
   }
 
   etat(): string {

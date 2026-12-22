@@ -40,7 +40,7 @@ import { Paysage } from "./ui/paysage";
 import { Journal } from "./ui/journal";
 import { Menu, PREFS } from "./ui/menu";
 import { MenuCirculaire, type Choix } from "./ui/radial";
-import { WidgetFactions, fiolesInfluence } from "./ui/factions";
+import { WidgetFactions, fiolesInfluence, EMBLEME, COUL } from "./ui/factions";
 import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu } from "./core/jeu";
 import { etoilesFin } from "./core/jeu";
@@ -785,6 +785,8 @@ function choixPurifier(id: number): Choix | null {
   return {
     picto: "braseros", nom: tr("Purifier"), detail: "", sansDuree: true, duree: 0, prix: {}, action: tr("Purifier"),
     bloque: enCours ? tr("Gardiens à vaincre") : undefined, gris: enCours,
+    // C558 : flèche d'influence du Clergé, sans chiffre
+    detailHtml: `<span style="color:${COUL.clerge};display:inline-flex;align-items:center;gap:4px"><span style="width:18px;height:18px;display:inline-block">${EMBLEME.clerge}</span>↗</span>`,
     valider: () => purifier(id),
   };
 }
@@ -1716,6 +1718,7 @@ function draw(): void {
     // s03 rév. 18 (Thomas, 2026-12-19 17 h 49) : la lune de sang tombe N mois après la fin d'un objectif, pas au calendrier
     {
       const ld = jeu.mode === "campagne" ? SC.lune_sang_date : undefined;
+      lunesEcrites = [];
       // C507 : lunes écrites du calendrier du metteur (jours tirés par la graine), à la pleine lune la plus proche
       if (jeu.calendrier?.lunes.length) {
         SANG_DATE.force = jeu.calendrier.lunes.map((d) => pleineLuneDes(jeu.debutPartie + d));
@@ -1736,11 +1739,16 @@ function draw(): void {
         for (const e of liste) {
           const f = (e.moment === "debut" ? jeu.objDebut : jeu.objFin)[e.objectif];
           if (f === undefined) break; // le rang suivant attend le précédent
-          const d = pleineLuneDes(f + e.delai_mois * 30), avant = jours[jours.length - 1];
+          // s05 rév. 54 : « pas_avant » : la lune attend aussi un autre objectif (Lune Noire : 1 mois après le début de « tenir »)
+          const pa = (e as { pas_avant?: { objectif: string; moment?: string; delai_mois?: number } }).pas_avant;
+          const fpa = pa ? (pa.moment === "debut" ? jeu.objDebut : jeu.objFin)[pa.objectif] : undefined;
+          if (pa && fpa === undefined) break;
+          const d = pleineLuneDes(Math.max(f + e.delai_mois * 30, fpa !== undefined ? fpa + (pa!.delai_mois ?? 0) * 30 : 0)), avant = jours[jours.length - 1];
           jours.push(avant !== undefined && d <= avant ? pleineLuneDes(avant + 1) : d);
           if (rangNoire !== undefined && jours.length === rangNoire) noire = { jour: jours[jours.length - 1], annonce: f };
         }
         SANG_DATE.force = jours;
+        lunesEcrites = jours;
         poserLuneNoire(noire);
         // C462 (s03 rév. 32, s05 rév. 34) : les lunes écrites s'ajoutent au calendrier, qui continue (écart minimal en mois)
         const lc = (SC as { lunes_calendrier?: { continuer?: boolean; ecart_min_mois?: number } }).lunes_calendrier;
@@ -2036,6 +2044,7 @@ function draw(): void {
       if (oc && jeu.objDebut[oc.id] === undefined) {
         jeu.objDebut[oc.id] = horloge.jour;
         jeu.cranesAuDebut = jeu.bataille.cranesTues;
+        jeu.detruitesAuDebut = { total: jeu.bataille.bandesDetruites ?? 0, fam: { ...(jeu.bataille.detruitesFamille ?? {}) } };
         // fil SONS (Thomas, 2026-12-20 18 h 20) : objectif atteint, on passe au suivant
         if (jeu.objectif > 0) son.jouer("recherche_acquise", 0.8);
         // C173 (Thomas, 2026-12-18 22 h 22) : un nouvel objectif remet le temps à vitesse normale
@@ -2464,14 +2473,15 @@ function partager(total: number, k: number): number[] {
 }
 
 function banderLuneDeSang(rang: number): void {
-  if (jeu.mode !== "campagne" || jeu.mission < 3 || !dev.actif("attaques")) return;
+  if (jeu.mode !== "campagne" || jeu.mission < 3 || !dev.actif("attaques") || silenceFinal()) return;
   if ((SC.attaques ?? []).some((a) => a.quand === "lune_sang" && ((a as { rang?: number }).rang ?? 1) === rang)) return;
   const annee = Math.floor(horloge.jour / 360);
   // C540 : la lune de sang sort de 2 ou 3 foyers à la fois, sur des fronts différents
   // audit 0.0.345 : les 2 ou 3 groupes se partagent la force d'une lune d'avant (une bande de 2 à 4 crânes), au lieu
   // d'en valoir chacun une entière
   // C544 : chaque groupe suit le crescendo de l'année, +1 en lune de sang (+1 si son foyer a la force 3)
-  const k = Math.min(3, nbFoyersActifs()) || 1;
+  // C555 bis : avec des paliers, une lune de sang sort en 2 groupes au plus, et 1 seul pendant le premier palier
+  const k = Math.min(paliersCranes().length ? (palierCalme() ? 1 : 2) : 3, nbFoyersActifs()) || 1;
   if (vagueFoyers("morts", (force) => plafonner(cranesBande(annee + 1, force, true, jeu.bataille.hasard())), k, true).length) {
     jeu.attaques = (jeu.attaques ?? 0) + 1;
     jeu.premiereAttaque = true;
@@ -2503,6 +2513,8 @@ const BANDES_MAX = 8;
  * (fermees_jusqu_a), sans jamais couper la route vers une case dont un objectif d'avant a besoin.
  */
 let cleFermees = "\u0000";
+/** s05 rév. 54 : jours des lunes de sang écrites (lune_sang_date), par rang ; vide sans lunes écrites. */
+let lunesEcrites: number[] = [];
 function majFermees(ecrit = jeu.mode === "campagne" || !!jeu.graine): void {
   const base = ecrit ? (SC as { regions_fermees?: number[] }).regions_fermees ?? [] : [];
   const jusqua = ecrit ? (SC as { fermees_jusqu_a?: FermetureJusqua[] }).fermees_jusqu_a ?? [] : [];
@@ -2554,13 +2566,18 @@ function sourcesFoyers(): number[] {
 function majFoyersJeu(): void {
   if (!foyersEnJeu() || !map.fiches[map.citadelle]) return;
   const B = jeu.bataille;
+  const purifies = ((jeu.foyers ?? []) as Foyer[]).filter((f) => !f.eteint && f.gardiens?.length).map((f) => f.tuile);
   jeu.foyers = majFoyers((jeu.foyers ?? []) as Foyer[], {
     sources: sourcesFoyers(),
     possede: (id) => map.statuts.get(id) === "possede",
     vivante: (id) => B.bandes.some((b) => b.id === id && b.pv > 0),
     touche: (id) => jeu.escouades.some((e) => e.tuile === id) || B.combats.some((c) => c.tuile === id),
   }, horloge.jour);
+  // C558 (Thomas, 2026-12-22 10 h 23 : « ça augmente l'influence du clergé ») : un foyer purifié (dernier gardien
+  // tombé) donne +5 au Clergé, une fois, sans multiplier par l'année
+  for (const f of jeu.foyers as Foyer[]) if (f.eteint && purifies.includes(f.tuile)) jeu.influence.clerge = Math.min(100, jeu.influence.clerge + CLERGE_PURIFIER);
 }
+const CLERGE_PURIFIER = 5;
 /** Nos cases du bord, avec leur secteur et le nombre de cases à traverser depuis `depart`. */
 function casesFront(depart: number): CaseFront[] {
   const pas = new Map<number, number>([[depart, 0]]);
@@ -2650,16 +2667,32 @@ function palierCalme(): boolean {
   return p.length > 1 && jeu.objectif >= p[0][0] && jeu.objectif < p[1][0];
 }
 function cranesEcrits(n: number): number { return palierCalme() ? plafonner(n) : n; }
-/** C555 : bandes éveillées en marche vers nous pendant le palier calme (2 au plus). */
-const MARCHEURS_CALMES = 2;
+/**
+ * C555 bis (Thomas, 2026-12-22 10 h 21 : « ça reste la campagne tutoriel et elle est vraiment hardcore ») : avec des
+ * paliers de crânes, au plus 1 bande au hasard ou de foyer en vie pendant le premier palier, 2 ensuite ; les sorties au
+ * hasard sont deux fois plus espacées ; une lune de sang sort en 2 groupes au plus.
+ */
+function bandesHasardMax(): number {
+  if (!paliersCranes().length) return BANDES_HASARD_MAX;
+  return palierCalme() ? 1 : 2;
+}
+/**
+ * s05 rév. 54 : pendant « tenir jusqu'à la lune » et pendant les vagues finales, seules les bandes écrites sortent :
+ * plus de sortie au hasard, de foyer ni de lune de sang par défaut.
+ */
+function silenceFinal(): boolean {
+  if (jeu.mode !== "campagne" || !(SC as { vagues_finales?: unknown }).vagues_finales) return false;
+  const o = OBJECTIFS[jeu.objectif];
+  if (!o) return false;
+  if (o.id === "final") return true;
+  return (SC.objectifs.find((x) => x.id === o.id)?.mesure as { type?: string } | undefined)?.type === "tenir_lune";
+}
 
 function apparition(famille: Famille): void {
-  if (!dev.actif("attaques")) return;
-  // C555 : palier calme : une sortie au hasard sur trois saute (intervalle ×1,5), et pas plus de 2 bandes en marche
-  if (palierCalme()) {
-    if (jeu.bataille.hasard() < 1 / 3) return;
-    if (jeu.bataille.bandes.filter((b) => b.pv > 0 && !b.dort && b.vers !== undefined).length >= MARCHEURS_CALMES) return;
-  }
+  jeu.bataille.plafondCranes = plafondCranes();
+  if (!dev.actif("attaques") || silenceFinal()) return;
+  // C555 bis : sorties au hasard deux fois plus espacées quand la mission a des paliers de crânes
+  if (paliersCranes().length && jeu.bataille.hasard() < 0.5) return;
   // C518 (Thomas, 2026-12-21 21 h 56 : « je ne sais pas laquelle est celle à abattre, autant n'en mettre qu'une seule ») :
   // pendant un objectif « détruire telle attaque », aucune bande au hasard ne sort : la seule bande nouvelle est la cible
   const fmC = OBJECTIFS[jeu.objectif]?.id === "final" ? (SC.objectif_final_mesure as { type?: string } | undefined) : undefined;
@@ -2668,7 +2701,7 @@ function apparition(famille: Famille): void {
     // les attaques écrites dans l'atelier gardent leur place dans le plafond de 2 (fil des événements, révision 10)
     const reservees = (SC.attaques ?? []).filter((a) => (jeu.attaquesEcrites ??= {})[a.id] !== -1).length;
     if ((jeu.attaques ?? 0) + reservees >= ATTAQUES_MAX_S01) return;
-  } else if (jeu.bataille.bandes.filter((b) => b.pv > 0 && (!b.butFixe || b.hasard)).length >= BANDES_HASARD_MAX) return;
+  } else if (jeu.bataille.bandes.filter((b) => b.pv > 0 && (paliersCranes().length ? !b.gardien && !Object.values(jeu.bandesEcrites ?? {}).includes(b.id) : !b.butFixe || b.hasard)).length >= bandesHasardMax()) return;
   // C443 (Thomas, 2026-12-21 10 h 29 : « j'arrive à l'année 3, j'ai toujours pas d'attaque » en mission 5) : dès la
   // mission 3 et en partie libre, le plafond ne compte que les bandes au hasard présentes sur la carte, pas les attaques
   // écrites à venir (s05 en a 3, ce qui bloquait toute bande au hasard pendant la mission)
@@ -2893,7 +2926,7 @@ function combats(): void {
     const fmA = SC.objectif_final_mesure as { type?: string } | undefined;
     if (a.quand === "lune_sang" && a.but === "citadelle" && fmA?.type !== "attaque_detruite") {
       // audit 0.0.347 : les groupes se partagent les crânes écrits (3 crânes = 2 + 1), sans bonus de force du foyer
-      const k = Math.min(cranesEcrits(a.cranes) >= 4 ? 3 : 2, nbFoyersActifs()) || 1;
+      const k = Math.min(cranesEcrits(a.cranes) >= 4 && !paliersCranes().length ? 3 : 2, nbFoyersActifs()) || 1;
       const parts = partager(cranesEcrits(a.cranes), k);
       let i = 0;
       const vague = vagueFoyers(a.famille as Famille, () => parts[i++] ?? 1, parts.length, true);
@@ -2947,6 +2980,37 @@ function combats(): void {
     if (a.but === "incendier") { b.incendie = true; if (vise !== null) jeu.incendieVise = vise; }
     if (vise !== null) { b.but = "cible"; b.cible = vise; } else b.but = "territoire";
   }
+  // choix durs : un « retour » arrive une seule fois dans la cloche, à son jour
+  if (jeu.echos?.length) {
+    for (const r of jeu.echos.filter((x) => horloge.jour >= x.jour)) journal.ajouter("info", tr(r.titre), tr(r.texte));
+    jeu.echos = jeu.echos.filter((x) => horloge.jour < x.jour);
+  }
+  // s05 rév. 54 (Thomas, 2026-12-22 10 h 21) : vagues finales : pendant la fin, une bande à la fois, la première dès
+  // l'ouverture, puis une autre `ecart_jours` après la mort de la précédente, chaque fois d'un autre côté
+  {
+    const vf = (SC as { vagues_finales?: { famille?: string; cranes?: number; ecart_jours?: number } }).vagues_finales;
+    if (vf && jeu.mode === "campagne" && OBJECTIFS[jeu.objectif]?.id === "final" && dev.actif("attaques")) {
+      const v = (jeu.vagueFin ??= { sorties: [] });
+      const vivante = v.bande !== undefined && B.bandes.some((x) => x.id === v.bande && x.pv > 0);
+      if (!vivante && v.bande !== undefined) { v.bande = undefined; v.mort = horloge.jour; }
+      if (!vivante && (v.mort === undefined || horloge.jour >= v.mort + (vf.ecart_jours ?? 15))) {
+        // d'un autre côté : parmi quelques cases de sortie possibles, la plus loin des sorties d'avant
+        const cands: number[] = [];
+        for (let k = 0; k < 6; k++) { const t = caseApparition(); if (t !== null && !cands.includes(t)) cands.push(t); }
+        const loin = (t: number) => v.sorties.length ? Math.min(...v.sorties.map((u) => Math.hypot(map.fiches[t].x - map.fiches[u].x, map.fiches[t].y - map.fiches[u].y))) : 0;
+        const t = cands.sort((p, q) => loin(q) - loin(p))[0];
+        if (t !== undefined) {
+          const b = B.ajouterBande((vf.famille ?? "morts") as Famille, Math.min(vf.cranes ?? 2, plafondCranes()), t, horloge.jour);
+          b.butFixe = true;
+          b.corrompt = false;
+          b.but = "territoire";
+          v.bande = b.id;
+          v.sorties.push(t);
+          jeu.premiereAttaque = true;
+        }
+      }
+    }
+  }
   // C439 (Thomas, 2026-12-21 10 h 14 : « ça spoil ») : plus d'alerte quand une bande se met en marche ; c'est la carte
   // qui montre le danger (flèche rouge à la frontière, C414). L'alerte d'invasion ci-dessous reste.
   // C328 (Thomas, 2026-12-19 21 h 32) : des monstres entrent sur nos terres → alerte (notification avec viseur), temps à ×1,
@@ -2965,6 +3029,7 @@ function combats(): void {
     son.jouer("alarme");
   }
   map.invasions = [...envahies];
+  B.plafondCranes = plafondCranes();
   const morts = B.avance(horloge.jour, jeu.escouades, jeu.rangMilitaire, graphe);
   // C549 : une bande écrite qui en rejoint une autre lui passe son attaque (sinon l'attaque compterait comme détruite)
   for (const [de, vers] of B.fusions.splice(0)) {
@@ -3387,6 +3452,23 @@ function appliquerOption(e: Evenement, i: number): void {
       const st = STOCK[k] ?? (k as Stock);
       const n = Math.ceil(((jeu.stocks[st] ?? 0) * Math.abs(v)) / 100);
       if (n > 0) pertes[k] = (pertes[k] ?? 0) - n;
+    }
+    // choix durs (FORMAT_SCENARIO, 2026-12-22) : « morts » : n habitants meurent (jamais le dernier), comptés parmi les
+    // morts de la mission ; « retour » : une ligne dans la cloche plus tard, sans effet
+    const dur = suite as { morts?: number; retour?: { jours?: [number, number]; texte?: string } } | undefined;
+    if (dur?.morts) {
+      const n = Math.max(0, Math.min(dur.morts, Math.floor(jeu.stocks.population) - 1));
+      if (n > 0) {
+        jeu.stocks.population -= n;
+        jeu.mortsMission += n;
+        jeu.noter("Événements", { population: n });
+        // l'événement des corps ne se relance pas sur ses propres morts (« Murer la rue »)
+        if (gen?.declencheur?.une_fois_par_vague) jeu.corpsBase = jeu.mortsMission;
+      }
+    }
+    if (dur?.retour?.texte) {
+      const [a, b] = dur.retour.jours ?? [30, 45];
+      (jeu.echos ??= []).push({ jour: horloge.jour + a + Math.floor(jeu.alea() * (b - a + 1)), titre: e.t, texte: dur.retour.texte });
     }
     for (const [g, v] of Object.entries({ ...(suite?.gain ?? {}), ...pertes })) {
       // gain « explore » = numéro de région (s01 rév. 34, le gué) : on la découvre ; si elle l'est déjà, une voisine
@@ -4232,6 +4314,9 @@ function etatObjectifs(): EtatObjectif {
     peur: jeu.peur,
     reprisesObjectif: (jeu.reprises ?? []).filter((d) => d >= debutOc).length,
     cranesTuesObjectif: jeu.bataille.cranesTues - (jeu.cranesAuDebut ?? 0),
+    detruitesObjectif: (jeu.bataille.bandesDetruites ?? 0) - (jeu.detruitesAuDebut?.total ?? jeu.bataille.bandesDetruites ?? 0),
+    detruitesFamilleObjectif: Object.fromEntries(Object.entries(jeu.bataille.detruitesFamille ?? {}).map(([k, v]) => [k, (v ?? 0) - (jeu.detruitesAuDebut?.fam[k] ?? (jeu.detruitesAuDebut ? 0 : v ?? 0))])),
+    luneEcriteLevee: (rang: number) => lunesEcrites[rang - 1] !== undefined && horloge.jour >= lunesEcrites[rang - 1],
     attaquesDetruites: Object.entries(jeu.bandesEcrites ?? {}).filter(([, bid]) => !jeu.bataille.bandes.some((b) => b.id === bid)).map(([k]) => k),
     lunesSangPassees: jeu.lunesSang - (map.sang ? 1 : 0),
     partiesCochees: (id: string) => {

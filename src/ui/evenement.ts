@@ -288,6 +288,14 @@ export class FenetreEvenement {
         sp.append(icone(STOCK_DE[k] ?? k), `−${Math.abs(v)}`);
         gn.appendChild(sp);
       }
+      // choix durs (FORMAT_SCENARIO, 2026-12-22) : « morts » = habitants tués, en rouge, avant de valider
+      const nMorts = ((o as unknown[])[3] as { morts?: number } | undefined)?.morts ?? 0;
+      if (nMorts > 0) {
+        const sp = document.createElement("span");
+        sp.className = "cc perte";
+        sp.append(icone("population"), `−${nMorts} †`);
+        gn.appendChild(sp);
+      }
       if (!gn.childElementCount) gn.innerHTML = `<span class="fr">—</span>`;
       // C493 / C529 : option « ? » : l'effet sur les factions et la Peur devient « ? » ; le coût, les gains et les
       // pertes restent affichés (les gains ne se cachent qu'avec gain_mystere)

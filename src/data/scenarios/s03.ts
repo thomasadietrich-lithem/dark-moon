@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 36,
+ "revision": 37,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -180,7 +180,7 @@ export const S03: Scenario = {
     1,
     1
    ],
-   "tx": "Un squelette se tient debout à la lisière depuis trois soirs, la mâchoire tournée vers la citadelle. Les chiens ne quittent plus le chenil.",
+   "tx": "Un squelette se tient à la lisière depuis trois soirs. Une veuve a reconnu le manteau de son mari.",
    "o": [
     [
      "Organiser une battue",
@@ -202,16 +202,27 @@ export const S03: Scenario = {
      }
     ],
     [
-     "Rentrer avant la nuit tombée",
+     "Laisser la veuve lui parler",
      {},
      {
       "m": 1,
       "c": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La veuve n'est pas rentrée. À la lisière, ils sont deux."
+      },
+      "role": "pire"
      }
     ]
    ],
    "note": "Repris de reserve_m3_m5.json, adapté : effets de Peur retirés (Peur pas encore visible), effets ramenés à 1 flèche. Il annonce la bande de l'objectif 2.",
-   "gravure": "claude/maquettes_menus/parchemins_s01/g_guetteur.png"
+   "gravure": "claude/maquettes_menus/parchemins_s01/g_guetteur.png",
+   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
   },
   {
    "id": "bergers",
@@ -222,12 +233,31 @@ export const S03: Scenario = {
     3,
     3
    ],
-   "tx": "Trois bergers redescendent de la lande sans leurs bêtes. Ils disent que les morts marchent en rang, comme des soldats, et qu'ils vont vers vos murs.",
+   "tx": "Trois bergers redescendent de la lande, mordus aux bras. Gautier jure qu'ils se relèveront avec les autres à la lune rouge.",
    "o": [
     [
-     "Les engager comme guides",
+     "Payer le bourreau avant la lune",
      {
       "or": 4
+     },
+     {
+      "p": -1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Un chien du chenil a mordu un valet. C'est la morsure des bergers."
+      },
+      "role": "dur"
+     }
+    ],
+    [
+     "Les soigner à l'écart, sous garde",
+     {
+      "nou": 5
      },
      {
       "m": 1
@@ -235,32 +265,38 @@ export const S03: Scenario = {
      {
       "gain": {
        "population": 3
-      }
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Les bergers n'avaient que la fièvre. L'un d'eux ne dort plus que debout."
+      },
+      "role": "neutre"
      }
     ],
     [
-     "Leur racheter ce qui reste du troupeau",
-     {
-      "or": 6
-     },
+     "Les laisser dehors",
      {},
      {
-      "gain": {
-       "nou": 10
-      }
-     }
-    ],
-    [
-     "Les faire taire, ils sèment la peur",
-     {},
-     {
-      "m": 1,
       "p": 2
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La garde a compté les coups à la porte. Il y en a eu pendant deux nuits."
+      },
+      "role": "pire"
      }
     ]
    ],
    "gravure": "peu_berger",
-   "note": "Audit 2026-12-20, feu vert de Thomas 22 h 40."
+   "note": "Audit 2026-12-20, feu vert de Thomas 22 h 40.",
+   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
   },
   {
    "id": "fil_aymeric",
@@ -315,10 +351,29 @@ export const S03: Scenario = {
     3,
     3
    ],
-   "tx": "Un troupeau s'est égaré au bord de la lande. Les bergers n'osent pas aller le chercher seuls.",
+   "tx": "Un berger veut chercher ses bêtes dans la lande avant la nuit. Il ne lui reste qu'un fils pour l'accompagner.",
    "o": [
     [
-     "Envoyer deux soldats avec eux",
+     "Envoyer le fils avec lui",
+     {},
+     {},
+     {
+      "gain": {
+       "nourriture": 8
+      },
+      "morts": 1,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le berger a ramené toutes les bêtes. Il compte encore son fils avec elles."
+      },
+      "role": "dur"
+     }
+    ],
+    [
+     "Envoyer deux soldats",
      {
       "nou": 4
      },
@@ -328,30 +383,23 @@ export const S03: Scenario = {
      {
       "gain": {
        "nourriture": 6
-      }
+      },
+      "role": "neutre"
      }
     ],
     [
-     "Payer un berger plus hardi",
-     {
-      "or": 5
-     },
-     {},
-     {
-      "gain": {
-       "nourriture": 4
-      }
-     }
-    ],
-    [
-     "Laisser les brebis à la lande",
+     "Laisser les bêtes à la lande",
      {},
      {
       "p": 1
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
-   "gravure": "peu_berger"
+   "gravure": "peu_berger",
+   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
   },
   {
    "id": "pierre_levee",
@@ -362,34 +410,67 @@ export const S03: Scenario = {
     3,
     3
    ],
-   "tx": "Des enfants ont gravé leurs noms sur une pierre levée au bord de la lande. Le prêtre Odon veut la faire nettoyer avant la nuit.",
+   "tx": "Des enfants ont gravé leurs noms sur une pierre levée. Ce matin, le premier nom est barré, et son lit est vide.",
    "o": [
     [
-     "Faire nettoyer la pierre",
+     "Éloigner les autres enfants",
+     {},
      {
-      "or": 3
+      "c": -1
      },
      {
-      "c": 1
+      "gain": {
+       "population": -3
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "On a retrouvé leur charrette. Le cocher dit qu'ils sont descendus d'eux-mêmes."
+      },
+      "role": "dur"
      }
     ],
     [
-     "Laisser les noms, c'est un jeu d'enfants",
-     {},
-     {}
-    ],
-    [
-     "Faire abattre la pierre",
+     "Fouiller la lande toute la nuit",
      {
-      "bois": 3
+      "bois": 4
      },
      {
-      "c": -1,
       "m": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "L'enfant dormait contre la pierre. Il demande qui a barré son nom."
+      },
+      "role": "neutre"
+     }
+    ],
+    [
+     "Faire taire les parents",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Un deuxième nom est barré."
+      },
+      "role": "pire"
      }
     ]
    ],
-   "gravure": "rel_moine"
+   "gravure": "rel_moine",
+   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
   },
   {
    "id": "puits",
@@ -400,25 +481,47 @@ export const S03: Scenario = {
     3,
     3
    ],
-   "tx": "L'eau du puits est trouble depuis deux jours. Les femmes vont puiser au ruisseau, plus près de la lande.",
+   "tx": "L'eau du puits a un goût depuis trois jours. Ce matin, le seau a remonté une chaussure.",
    "o": [
+    [
+     "Y descendre le mendiant",
+     {
+      "nou": 2
+     },
+     {
+      "c": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le mendiant a tout nettoyé. Personne n'a remonté la corde."
+      },
+      "role": "dur"
+     }
+    ],
     [
      "Faire curer le puits",
      {
       "bois": 4,
       "or": 3
      },
-     {}
-    ],
-    [
-     "Faire bouillir l'eau",
+     {},
      {
-      "bois": 2
-     },
-     {}
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La chaussure a trouvé sa paire au fond."
+      },
+      "role": "neutre"
+     }
     ],
     [
-     "Laisser faire",
+     "Servir l'eau et se taire",
      {},
      {},
      {
@@ -439,11 +542,13 @@ export const S03: Scenario = {
         }
        ],
        "note": "Thomas, 2026-12-21 18 h 45 : « on avait prévu de mettre quelques ? en impact ». Option à effet caché : la fenêtre montre « ? » à la place des effets ; au choix, le jeu tire l'une des issues (chance égale), puis une notification dit ce qui s'est passé."
-      }
+      },
+      "role": "pire"
      }
     ]
    ],
-   "gravure": "eco_grain"
+   "gravure": "eco_grain",
+   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
   }
  ],
  "attaques": [
