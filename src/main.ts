@@ -2440,7 +2440,7 @@ function garantirContact(paix: boolean): void {
   jeu.dernierContact ??= horloge.jour;
   if (!dev.actif("attaques") || silenceFinal() || horloge.jour - jeu.dernierContact < CONTACT_MAX) return;
   if (jeu.mode === "campagne" && (jeu.mission ?? 1) <= 2) return;
-  if (paliersCranes().length && !palierCalme() && B.bandes.filter((b) => b.pv > 0 && !b.gardien && bandeMenace(b)).length >= BANDES_TOTAL_APRES) return;
+  { const n = plafondBandes(); if (n !== null && B.bandes.filter((b) => b.pv > 0 && !b.gardien && bandeMenace(b)).length >= n) return; }
   const choix = [...d].filter(([id, k]) => k === 1 && !map.fermees.has(id) && !B.bandes.some((b) => b.tuile === id)).map(([id]) => id);
   if (!choix.length) return;
   const tuile = choix[Math.floor(B.hasard() * choix.length)];
@@ -2526,7 +2526,10 @@ function banderLuneDeSang(rang: number): void {
   // d'en valoir chacun une entière
   // C544 : chaque groupe suit le crescendo de l'année, +1 en lune de sang (+1 si son foyer a la force 3)
   // C555 bis : avec des paliers, une lune de sang sort en 2 groupes au plus, et 1 seul pendant le premier palier
-  const k = Math.min(paliersCranes().length ? (palierCalme() ? 1 : 2) : 3, nbFoyersActifs()) || 1;
+  let k = Math.min(paliersCranes().length ? (palierCalme() ? 1 : 2) : 3, nbFoyersActifs()) || 1;
+  // C570 : sous le plafond de bandes du scénario (une lune garde au moins un groupe)
+  const pb = plafondBandes();
+  if (pb !== null) k = Math.max(1, Math.min(k, pb - bandesPourPlafond()));
   if (vagueFoyers("morts", (force) => plafonner(cranesBande(annee + 1, force, true, jeu.bataille.hasard())), k, true).length) {
     jeu.attaques = (jeu.attaques ?? 0) + 1;
     jeu.premiereAttaque = true;
@@ -2737,6 +2740,28 @@ function bandesEnVie(): number {
   return jeu.bataille.bandes.filter((b) => b.pv > 0 && !b.gardien).length;
 }
 const BANDES_TOTAL_APRES = 3;
+/**
+ * C570 (fil TROUPES, 2026-12-22) : plafond de bandes du scénario. Champ « bandes_max » [[objectif, n], …] : au plus n
+ * bandes MENAÇANTES (C564) en vie, écrites comprises, gardiens exclus ; une attaque écrite attend sa place. Sans ce
+ * champ : s05 garde sa règle (3 bandes en vie après le premier palier de crânes).
+ */
+function plafondBandes(): number | null {
+  const t = (SC as { bandes_max?: [number, number][] }).bandes_max;
+  if (jeu.mode === "campagne" && Array.isArray(t) && t.length) {
+    let n: number | null = null;
+    for (const [o, m] of [...t].sort((a, b) => a[0] - b[0])) if (jeu.objectif >= o) n = m;
+    return n;
+  }
+  return paliersCranes().length && !palierCalme() ? BANDES_TOTAL_APRES : null;
+}
+function bandesPourPlafond(): number {
+  if (!Array.isArray((SC as { bandes_max?: unknown }).bandes_max)) return bandesEnVie();
+  return jeu.bataille.bandes.filter((b) => b.pv > 0 && !b.gardien && bandeMenace(b)).length;
+}
+function plafondAtteint(): boolean {
+  const n = plafondBandes();
+  return n !== null && bandesPourPlafond() >= n;
+}
 function bandesHasardMax(): number {
   if (!paliersCranes().length) return BANDES_HASARD_MAX;
   return palierCalme() ? 1 : 2;
@@ -2767,7 +2792,7 @@ function apparition(famille: Famille): void {
     // les attaques écrites dans l'atelier gardent leur place dans le plafond de 2 (fil des événements, révision 10)
     const reservees = (SC.attaques ?? []).filter((a) => (jeu.attaquesEcrites ??= {})[a.id] !== -1).length;
     if ((jeu.attaques ?? 0) + reservees >= ATTAQUES_MAX_S01) return;
-  } else if (paliersCranes().length && !palierCalme() && bandesEnVie() >= BANDES_TOTAL_APRES) return;
+  } else if (plafondAtteint()) return;
   else if (jeu.bataille.bandes.filter((b) => b.pv > 0 && (paliersCranes().length ? !b.gardien && !Object.values(jeu.bandesEcrites ?? {}).includes(b.id) && bandeMenace(b) : !b.butFixe || b.hasard)).length >= bandesHasardMax()) return;
   // C443 (Thomas, 2026-12-21 10 h 29 : « j'arrive à l'année 3, j'ai toujours pas d'attaque » en mission 5) : dès la
   // mission 3 et en partie libre, le plafond ne compte que les bandes au hasard présentes sur la carte, pas les attaques
@@ -2976,7 +3001,7 @@ function combats(): void {
     }
     if (horloge.jour < etat + (a.delai_jours ?? 0)) continue;
     // C560 (s05) : après l'objectif 3, 3 bandes en vie au plus, écrites comprises (gardiens exclus) : l'attaque attend
-    if (paliersCranes().length && !palierCalme() && a.but !== "incendier" && bandesEnVie() >= BANDES_TOTAL_APRES) continue;
+    if (a.but !== "incendier" && plafondAtteint()) continue;
     jeu.attaquesEcrites[a.id] = -1;
     jeu.attaques = (jeu.attaques ?? 0) + 1;
     jeu.premiereAttaque = true;
