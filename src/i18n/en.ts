@@ -1722,4 +1722,7 @@ export const EN: Record<string, string> = {
   "Non reliée à la citadelle": "Not linked to the citadel",
   "Réserve presque pleine": "Storage almost full",
   "Réserve pleine": "Storage full",
+  "Pisteurs": "Trackers",
+  "Deuxième pisteur": "Second tracker",
+  "Deux explorations à la fois.": "Two explorations at once.",
 };

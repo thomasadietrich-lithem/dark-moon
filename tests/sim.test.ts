@@ -1270,3 +1270,22 @@ test("sablier : chaque objectif de campagne et de trame a ses temps (sauf attent
   assert.deepEqual(etatSable([25, 45, 75], 50).etat, 3);
   assert.deepEqual(etatSable([25, 45, 75], 80), { etat: 4, r: 0 });
 });
+
+test("Pisteurs : deux explorations en même temps, la troisième attend", () => {
+  const j = new Jeu();
+  j.stocks.or = 999;
+  j.pisteurs = 2;
+  const ch = (t: number) => ({ type: "decouverte" as const, tuile: t, debut: 100, duree: 10 });
+  const a = ch(1), b = ch(2), c = ch(3);
+  assert.ok(j.lancer(a as never, { or: 1 }) && j.lancer(b as never, { or: 1 }) && j.lancer(c as never, { or: 1 }));
+  assert.equal(a.debut, 100);
+  assert.equal(b.debut, 100, "la deuxième part tout de suite");
+  assert.equal(c.debut, 110, "la troisième attend une place");
+  j.annuler(a as never, 101);
+  assert.equal(c.debut, 101, "après annulation, la troisième prend la place libérée");
+  const k = new Jeu();
+  k.stocks.or = 999;
+  const d = ch(4), e = ch(5);
+  k.lancer(d as never, { or: 1 }); k.lancer(e as never, { or: 1 });
+  assert.equal(e.debut, 110, "sans la recherche, une seule à la fois");
+});

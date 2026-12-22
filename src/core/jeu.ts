@@ -643,6 +643,8 @@ export class Jeu {
   /** Case de la citadelle et nombre d'artisans (Deuxième artisan à l'âge III) : donnés par la carte et l'arbre. */
   tuileCitadelle = -1;
   artisans = 1;
+  /** Pisteurs (âge III) : explorations menées en même temps. Recalculé depuis l'arbre, donc absent des sauvegardes = 1. */
+  pisteurs = 1;
 
   /**
    * Chantiers qu'une case peut encore accueillir : un par case, sauf la citadelle qui en mène un par artisan
@@ -663,6 +665,12 @@ export class Jeu {
     return this.chantiers.filter((c) => c.type === type).reduce((m, c) => Math.max(m, c.debut + c.duree), jour);
   }
 
+  /** Pisteurs : avec n explorations en parallèle, la suivante part quand une des n places se libère (file dans l'ordre). */
+  debutParallele(jour: number, type: TypeChantier, n: number): number {
+    const fins = this.chantiers.filter((c) => c.type === type).map((c) => c.debut + c.duree).sort((a, b) => b - a);
+    return fins.length >= n ? Math.max(jour, fins[n - 1]) : jour;
+  }
+
   /** Une exploration achetée qui attend son tour. */
   enAttente(c: Chantier, jour: number): boolean {
     return (c.type === "decouverte" || c.type === "prise") && c.debut > jour;
@@ -673,7 +681,8 @@ export class Jeu {
     if (this.placesLibres(c.tuile) <= 0 || !this.payer(prix, POSTE[c.type] ?? "Constructions")) return false;
     // file d'attente (Thomas, 2026-12-16) : une exploration achetée pendant une autre démarre quand la précédente finit
     // pareil pour les revendications (Thomas, 2026-12-16 soir) : une seule à la fois, les autres attendent
-    if (c.type === "decouverte" || c.type === "prise") c.debut = this.finExplorations(c.debut, c.type);
+    if (c.type === "decouverte" && this.pisteurs > 1) c.debut = this.debutParallele(c.debut, c.type, this.pisteurs);
+    else if (c.type === "decouverte" || c.type === "prise") c.debut = this.finExplorations(c.debut, c.type);
     c.prix = { ...prix };
     this.chantiers.push(c);
     return true;
@@ -692,10 +701,14 @@ export class Jeu {
     const POSTE: Record<string, string> = { decouverte: "Explorations", prise: "Revendications", construction: "Constructions", escouade: "Escouades" };
     for (const k of STOCKS) if (prix[k]) this.stocks[k] += prix[k]!;
     this.noter(POSTE[c.type] ?? "Constructions", Object.fromEntries(STOCKS.filter((k) => prix[k]).map((k) => [k, -prix[k]!])));
-    let fin = jour;
+    const places = c.type === "decouverte" ? Math.max(1, this.pisteurs) : 1;
+    const fins: number[] = [];
     for (const x of this.chantiers.filter((y) => y.type === c.type).sort((a, b) => a.debut - b.debut)) {
-      if (x.debut <= jour) fin = Math.max(fin, x.debut + x.duree);
-      else { x.debut = fin; fin = x.debut + x.duree; }
+      if (x.debut > jour) {
+        fins.sort((a, b) => b - a);
+        x.debut = fins.length >= places ? Math.max(jour, fins[places - 1]) : jour;
+      }
+      fins.push(x.debut + x.duree);
     }
   }
 

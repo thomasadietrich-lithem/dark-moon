@@ -1424,6 +1424,7 @@ function finirChantiers(): void {
   // Deuxième artisan (âge III) : la citadelle mène deux chantiers en même temps
   jeu.tuileCitadelle = map.citadelle;
   jeu.artisans = 1 + (arbre ? niveauLigne(arbre.acquis, "artisans") : 0);
+  jeu.pisteurs = 1 + (arbre ? niveauLigne(arbre.acquis, "pisteurs") : 0);
   jeu.casesPossedees = nPos;
   jeu.casesBaties = nBat;
   // fil SONS (Thomas, 2026-12-20 18 h 20) : fin de combat : trois coups qui montent (gagné) ou qui descendent (perdu)

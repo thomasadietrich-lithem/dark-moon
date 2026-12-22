@@ -53,6 +53,8 @@ export const LIGNES: Ligne[] = [
   // temps ». Habitat, stockage et enceintes restent hors de l'arbre (16 h 42 : « ce sont les mêmes bâtiments, multipliés,
   // il n'y a pas de logique technologique ») : ils attendent seulement leur âge.
   { id: "artisans", nom: "Artisans", picto: "artisan", onglet: "societe", groupe: "Chantiers", noms: ["Deuxième artisan"], ages: [3], effets: ["Deux chantiers en même temps à la citadelle."] },
+  // Pisteurs (Thomas, 2026-12-22 10 h 47 : « Ok pour une lanterne ») : deux explorations en même temps
+  { id: "pisteurs", nom: "Pisteurs", picto: "pisteur", onglet: "societe", groupe: "Chantiers", noms: ["Deuxième pisteur"], ages: [3], effets: ["Deux explorations à la fois."] },
   // Économie : nourriture
   { id: "champs", nom: "Champs de blé", picto: "t_champs", onglet: "economie", groupe: "Nourriture", ages: [1, 3, 5], effets: ["Champs I sur les prés.", "Champs II.", "Champs III."] },
   { id: "moulin", nom: "Moulin", picto: "t_moulin", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 4], effets: ["+1 nourriture par mois et par champ.", "+2 nourriture par mois et par champ."] },
@@ -93,6 +95,8 @@ function prixDe(l: Ligne, n: number, age: number): Prix {
   if (l.id === "moulin" && n === 1) return { or: 15 };
   // C451 (Thomas, 2026-12-21 10 h 47) : Briqueterie I = 20 or
   if (l.id === "argiliere" && n === 1) return { or: 20 };
+  // Pisteurs (fil PICTOS, 2026-12-22) : 40 or seulement
+  if (l.id === "pisteurs") return { or: 40 };
   const p: Prix = { or: 10 + 15 * (age - 1) };
   // matériaux rares : prix réduits à l'échelle des réserves (Thomas, 2026-12-17 20 h 24)
   // C568 (Thomas, 2026-12-22 11 h 24) : la Tour de guet (Défenses II, âge III) se paie en briques, pas en bois

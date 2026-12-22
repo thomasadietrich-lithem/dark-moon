@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.374
+
+- Recherche « Pisteurs » (âge III, 40 or, picto lanterne) : deux explorations à la fois, la troisième attend ; les revendications et l'Éclaireur ne changent pas.
+
 ## 0.0.373
 
 - Braseros v2 du fil BÂTIMENTS (plus grands, lueur aplatie, fumée qui monte) et Tour de guet dessinée (poste en bois qui remplace le brasero, lanterne, faisceau la nuit) à la place du picto.
