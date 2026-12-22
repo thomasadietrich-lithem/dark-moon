@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.357 — 2026-12-22
+
+- C547 (Thomas, 9 h 05 : « comme s'il y avait une roue de construction ») : « Purifier » s'ouvre dans la roue de la case (un seul secteur, bouton « Purifier », grisé « Gardiens à vaincre » tant qu'il en reste), plus dans une bulle.
+
 ## 0.0.356 — 2026-12-22
 
 - Avalune : un pont enjambe le chenal entre les lacs 43 et 8 et relie les cases 11 et 36 (Thomas : « un mur d'eau sur la partie supérieure, rajouter un pont pour explorer de l'autre côté »). Toutes les variations repeintes aux 4 saisons ; un pont sur un chenal relie deux cases de terre qui ne se touchent pas (src/render/carte.ts). terrains.json relancé.

@@ -99,7 +99,7 @@ export const RESERVE: { objectifs: Scenario["objectifs"]; attaques: NonNullable<
    "tx": "Trois bergers manquent depuis la nuit du solstice. Leurs bêtes sont rentrées seules, la laine sèche, alors qu'il a plu toute la nuit.",
    "o": [
     [
-     "Envoyer Gautier et ses hommes",
+     "Envoyer le capitaine et ses hommes",
      {
       "or": 3
      },
@@ -431,5 +431,6 @@ export const RESERVE: { objectifs: Scenario["objectifs"]; attaques: NonNullable<
    "lune",
    "peur"
   ]
- }
+ },
+ "revision": 1
 };
