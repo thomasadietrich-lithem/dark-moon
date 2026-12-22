@@ -8,6 +8,7 @@
   let numero = 1;
   let images = [];
   let minuteries = [];
+  let aveugle = true;
   const DateVraie = Date;
   const DEBUT = DateVraie.UTC(2026, 0, 1);
   // la date dépend de la graine : le jeu tire sa partie au sort avec Date.now()
@@ -82,10 +83,20 @@
     mettreALHeure() {
       avancer(Math.max(0, 5e6 - t));
     },
-    /** Plus rien n'est peint : le jeu calcule tout, mais ne dessine pas. */
-    sansDessin() {
+    /**
+     * Rien n'est peint sur la grande toile : le jeu calcule tout, mais ne dessine pas. Les calques gardés en mémoire
+     * (brume, territoire) se peignent quand même si `calques` est vrai, pour qu'une capture reste possible.
+     */
+    sansDessin(calques = false) {
       const P = CanvasRenderingContext2D.prototype;
-      for (const k of ["drawImage", "fill", "stroke", "fillRect", "strokeRect", "clearRect", "fillText", "strokeText", "putImageData", "clip", "arc", "ellipse", "lineTo", "moveTo", "quadraticCurveTo", "bezierCurveTo", "rect", "roundRect", "beginPath", "closePath"]) P[k] = () => undefined;
+      for (const k of ["drawImage", "fill", "stroke", "fillRect", "strokeRect", "clearRect", "fillText", "strokeText", "putImageData", "clip", "arc", "ellipse", "lineTo", "moveTo", "quadraticCurveTo", "bezierCurveTo", "rect", "roundRect", "beginPath", "closePath"]) {
+        const vrai = P[k];
+        P[k] = calques ? function (...a) { return aveugle && this.canvas.isConnected ? undefined : vrai.apply(this, a); } : () => undefined;
+      }
+    },
+    /** Peint pour de vrai le temps d'une capture. */
+    peindre(oui) {
+      aveugle = !oui;
     },
   };
 })();
