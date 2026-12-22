@@ -742,6 +742,8 @@ export class Jeu {
   cendres?: Record<number, number>;
   /** C571 : niveau du bâtiment détruit par le feu, pour dessiner sa ruine jusqu'au début de la reconstruction. */
   ruines?: Record<number, number>;
+  /** Cases d'eau sous un pont découvertes seulement à l'affichage (rives découvertes), jamais comptées comme explorées. */
+  chenaux?: number[];
   /** C452 : jour de la dernière fenêtre d'événement ouverte (hors lunes de sang). */
   derniereFenetre?: number;
   /** C507 : graine du metteur en scène (graine de la partie libre, ou du scénario de campagne et de sa révision). */

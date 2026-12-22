@@ -654,6 +654,11 @@ export class AnimatedMap {
   private grille: { rid: Int32Array; sec: Uint8Array; pont: Uint8Array } | null = null;
   /** C576 : axe de chaque pont, rive A → milieu du tablier → rive B (calculé avec la grille). */
   private axesPonts: [[number, number], [number, number], [number, number]][] = [];
+  /** Axes des ponts (rive, milieu, rive), la grille des chemins calculée au besoin. */
+  axesDesPonts(): [[number, number], [number, number], [number, number]][] {
+    this.grilleBase();
+    return this.axesPonts;
+  }
   /**
    * C576 (Thomas, 22/12 : soldats sur l'eau à côté du pont) : un trajet qui passe un pont suit son axe, d'une rive à
    * l'autre par le milieu du tablier, au lieu de longer son bord.

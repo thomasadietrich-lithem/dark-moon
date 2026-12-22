@@ -3311,6 +3311,7 @@ function combats(): void {
     }
     map.contestees = jeu.contestees;
     majIsolees(pasJ);
+    revelerChenaux();
     map.feux = new Map(Object.entries(jeu.feux).map(([k, f]) => [Number(k), Math.min(1, (horloge.jour - f.debut) / f.duree)]));
   }
   // cases tombées à 100 : perdues pour le joueur (bâtiment compris), corrompues sur la carte
@@ -4600,6 +4601,26 @@ function bati(id: string): number {
   return [...jeu.batiments.entries()].filter(([t, b]) => b.id === id && b.niveau >= 1 && !(b.niveau === 1 && jeu.chantierSur(t))).length;
 }
 
+/**
+ * Chenal sous un pont (coordinateur, 2026-12-22, après C576 : « nos soldats y passent sous le brouillard ») : la case
+ * d'eau sous un pont se découvre dès que ses deux rives sont découvertes. Découverte d'affichage seulement : elle ne
+ * compte ni comme exploration (objectifs, Terres ouvertes), ni comme lieu ou ressource vus.
+ */
+function revelerChenaux(): void {
+  for (const [A, C, B] of map.axesDesPonts()) {
+    const ra = map.regionAt(A[0], A[1]), rb = map.regionAt(B[0], B[1]);
+    if (ra === null || rb === null || map.hidden.has(ra) || map.hidden.has(rb)) continue;
+    // cases d'eau traversées par le tablier, d'une rive à l'autre
+    for (let i = 0; i <= 20; i++) {
+      const [P, Q, u] = i <= 10 ? [A, C, i / 10] : [C, B, (i - 10) / 10];
+      const r = map.regionAt(P[0] + (Q[0] - P[0]) * u, P[1] + (Q[1] - P[1]) * u);
+      if (r === null || r === ra || r === rb || !map.hidden.has(r) || !map.caseDEau(r)) continue;
+      map.setHidden(r, false);
+      if (!(jeu.chenaux ??= []).includes(r)) jeu.chenaux.push(r);
+    }
+  }
+}
+
 function etatObjectifs(): EtatObjectif {
   // la tour de Malbuisson : un lieu final sans picto (scénario cimenté), sinon l'ancien élément « tour »
   const tour = SC.lieu_final ? { el: "tour", x: SC.lieu_final.x, y: SC.lieu_final.y } : SC.carte.find((e) => e.el === "tour");
@@ -4629,8 +4650,8 @@ function etatObjectifs(): EtatObjectif {
     construit: (id: string) => id === "brasero" ? jeu.braseros.length : [...jeu.batiments.values()].filter((b) => b.id === id).length,
     stock: (r: string) => (jeu.stocks as Record<string, number>)[r === "vivres" ? "nourriture" : r] ?? 0,
     // la région du scénario fait foi (ses x, y d'atelier ne tombent pas toujours dans la même case sur la carte 1280)
-    ressourceVue: (r) => map.fiches.some((f) => f.ressource === r && !map.hidden.has(f.id)),
-    lieuVu: (x, y, region) => { const id = region ?? map.regionAt(x * 0.8, y * 0.8); return id !== null && !map.hidden.has(id); },
+    ressourceVue: (r) => map.fiches.some((f) => f.ressource === r && !map.hidden.has(f.id) && !(jeu.chenaux ?? []).includes(f.id)),
+    lieuVu: (x, y, region) => { const id = region ?? map.regionAt(x * 0.8, y * 0.8); return id !== null && !map.hidden.has(id) && !(jeu.chenaux ?? []).includes(id); },
     possedees: [...map.statuts.values()].filter((x) => x === "possede").length,
     champs: bati("champs"),
     scieries: bati("scierie"),

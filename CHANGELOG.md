@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.388
+
+- Chenal sous un pont (choix du coordinateur, 22/12, après C576) : la case d'eau traversée par un pont se découvre dès que ses deux rives sont découvertes, pour que les soldats ne passent plus le pont sous le brouillard (mission 5, pont entre 11 et 36). Découverte d'affichage seulement : elle ne compte ni comme exploration (objectifs, « Terres ouvertes »), ni comme lieu ou ressource vus (jeu.chenaux).
+
 ## 0.0.387
 
 - C580 (Thomas, 22/12 19 h 12 : « les squelettes ne sont pas apparus et je vois qu'ils conquièrent la lande ») : quand la bande quittait la case ou mourait, l'annexion commencée redescendait lentement (1 % par jour) en gardant le liseré violet et la jauge aux épées. On voyait donc une conquête sans troupe (mission 3, case 10 de la lande, objectif « Chasser la bande… »). Le liseré et la jauge ne se montrent plus que pendant qu'une bande vivante se tient sur la case et l'annexe. La valeur redescend toujours seule, sans rien montrer.
