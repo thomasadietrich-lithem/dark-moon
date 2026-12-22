@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.371
+
+- Âge du royaume en chiffre romain au centre de la grande lune (encre selon la clarté, découpée par l'ombre ; blanche sur la lune de sang). Date « An 2 · janvier » sans le jour, dans le bandeau, la Pause et « Continuer » (Thomas, 2026-12-22, version A).
+
 ## 0.0.370
 
 - Annexer derrière un fleuve (Thomas, 2026-12-22 10 h 28) : toucher une case qui ne touche nos terres que par l'eau ouvre la bulle « Revendiquer » grisée, avec la chaîne brisée et « Non reliée à la citadelle » ; rien n'est payé. Même règle que « Isolée » (terre et ponts ; un lac gelé ne compte pas).

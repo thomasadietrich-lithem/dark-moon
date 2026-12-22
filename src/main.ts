@@ -2009,7 +2009,7 @@ function draw(): void {
     if (bandeau) {
       if (tel) bandeau.place(gT - 10, cam.ry + zs.t + mt - 10, dT - gT + 20, fs, TELEPHONE.texte);
       else bandeau.place(cam.rx, cam.ry, cam.rw, fs);
-      bandeau.draw(horloge.jour, map.nuit);
+      bandeau.draw(horloge.jour, map.nuit, jeu.age);
       bandeau.majPeur(jeu.peur);
       bandeau.majDefense(jeu.escouades.length);
     }
@@ -3901,6 +3901,10 @@ function dessinerAlerte(g: CanvasRenderingContext2D, t: number): void {
   g.restore();
 }
 
+/** Date sans le jour, pour la Pause et « Continuer » (Thomas, 2026-12-22 10 h 37 : « An 2 · janvier »). */
+function dateMois(j: number): string {
+  return `${tr("An")} ${Math.floor(j / 360) + 1} · ${tr(MOIS[moisDu(j)])}`;
+}
 /** Date lisible pour l'en-tête des événements. */
 function dateTexte(j: number): string {
   const an = Math.floor(j / 360) + 1;
@@ -5392,7 +5396,7 @@ function startMap(): void {
   menu = new Menu(horloge, map, {
     nouvellePartie,
     // C186 : une partie gagnée ou perdue ne se continue pas
-    resume: () => ({ mode: jeu.mode, mission: jeu.mission, date: dateTexte(horloge.jour), finie: finDePartie || !!jeu.victoire, suivante: jeu.victoire && jeu.mode === "campagne" && jeu.mission < MISSIONS.length ? jeu.mission + 1 : 0 }),
+    resume: () => ({ mode: jeu.mode, mission: jeu.mission, date: dateMois(horloge.jour), finie: finDePartie || !!jeu.victoire, suivante: jeu.victoire && jeu.mode === "campagne" && jeu.mission < MISSIONS.length ? jeu.mission + 1 : 0 }),
     sauver,
     statistiques: {
       configure: () => stats.configured(),
