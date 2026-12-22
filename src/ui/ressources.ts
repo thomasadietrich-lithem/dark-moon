@@ -22,6 +22,8 @@ interface EnCours {
 }
 const MOIS_COURT = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 
+/** Caisse « réserve presque pleine » (Thomas, 2026-12-22 ; maquette ui_mobile/caisse_stock). */
+const CAISSE = (c: string): string => `<svg viewBox="-12 -12 24 24" width="16" height="16" style="display:block"><g stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><rect x="-8.5" y="-8.5" width="17" height="17" rx="1.5"/><line x1="-8.5" y1="-2.8" x2="8.5" y2="-2.8"/><line x1="-8.5" y1="2.8" x2="8.5" y2="2.8"/><line x1="-8" y1="8" x2="8" y2="-8"/></g></svg>`;
 /** C357 : flocon de neige (six branches). */
 const FLOCON = `<svg viewBox="-12 -12 24 24" width="18" height="18" style="display:block"><g stroke="#bfe4ff" stroke-width="2.2" stroke-linecap="round" fill="none">${[0, 60, 120].map((a) => `<g transform="rotate(${a})"><line x1="0" y1="-10" x2="0" y2="10"/><polyline points="-3,-7 0,-4 3,-7"/><polyline points="-3,7 0,4 3,7"/></g>`).join("")}</g></svg>`;
 
@@ -106,8 +108,11 @@ export class BarreRessources {
       .res button.baisse .jg div{background:#e2483a}
       .res button.morts{animation:morts 1.4s ease-out}
       .res .moins{position:absolute;left:50%;top:-4px;transform:translateX(-50%);font:bold 13px Georgia,serif;color:#ff6a5a;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap;animation:moins 1.4s ease-out forwards}
-      @keyframes plein{0%,100%{border-color:rgba(255,214,120,.35);box-shadow:none}50%{border-color:#ffd678;box-shadow:0 0 12px rgba(255,214,120,.65)}}
-      .res .plein{animation:plein 1.1s ease-in-out infinite}
+      .res .cai{position:absolute;top:-15px;right:-11px;box-sizing:border-box;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:none}
+      .res .cai svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+      .res .cai.o{background:rgba(70,38,10,.92);border:1px solid #f3a84a;box-shadow:0 0 8px rgba(243,168,74,.55)}
+      .res .cai.r{background:rgba(80,18,12,.94);border:1px solid #ff6a4e;box-shadow:0 0 10px rgba(255,106,78,.85);animation:flk 1.4s ease-in-out infinite}
+      .res .cai.avec{right:19px}
       .res button[data-k="population"]{position:relative}
       .res .j3 div.tr{left:auto;border-radius:0 4px 4px 0;background:repeating-linear-gradient(135deg,#f3a84a 0 4px,#b8741c 4px 8px);width:0}
       .res .logis2 .j3 div.tr{background:repeating-linear-gradient(135deg,#ff6a4e 0 4px,#b3301f 4px 8px)}
@@ -120,7 +125,6 @@ export class BarreRessources {
       .res .logis2 .nb .sl{background:#b3301f}
       .res button.logis1{border-color:rgba(243,168,74,.75)}
       .res button.logis2{border-color:rgba(255,106,78,.85);box-shadow:0 0 10px rgba(255,90,70,.4)}
-      .res .plein .nb{color:#ffd678}
       .res .flk{position:absolute;top:-9px;right:-9px;box-sizing:border-box;width:24px;height:24px;border-radius:50%;background:rgba(20,40,70,.92);border:1px solid #8fc8ff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(120,190,255,.8);animation:flk 1.4s ease-in-out infinite;pointer-events:none}
       .res .flk svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
       @keyframes flk{0%,100%{opacity:1}50%{opacity:.35}}
@@ -318,8 +322,6 @@ export class BarreRessources {
       const v = Math.floor(e.stocks[s]);
       const ok = e.debloque.has(s);
       c.el.classList.toggle("non", !ok);
-      // réserve pleine : la case clignote avec son stock (Thomas, 2026-12-17)
-      c.el.classList.toggle("plein", ok && !!c.fill && Number.isFinite(e.capacite[s]) && e.stocks[s] >= e.capacite[s] - 0.5);
       if (c.fill) c.fill.style.width = ok ? `${Math.min(100, (100 * e.stocks[s]) / e.capacite[s])}%` : "0";
       // C347 (Thomas, 2026-12-20 10 h 09) : nourriture ou bois à 0 : le chiffre passe en rouge
       c.el.classList.toggle("zero", ok && (s === "nourriture" || s === "bois") && v <= 0);
@@ -328,6 +330,20 @@ export class BarreRessources {
       const froid = ok && !!e.hiver?.has(s);
       if (froid && !fl) { fl = document.createElement("i"); fl.className = "flk"; fl.innerHTML = FLOCON; fl.title = tr("Pas assez pour l'hiver"); c.el.appendChild(fl); }
       if (!froid && fl) fl.remove();
+      // Thomas, 2026-12-22 : caisse orange dès 80 % de la réserve, rouge clignotante dès 95 % (ni or ni population) ;
+      // elle remplace l'ancien clignotement doré de la case pleine, et se place à gauche du flocon
+      let ca = c.el.querySelector<HTMLElement>(".cai");
+      const taux = ok && !!c.fill && s !== "or" && s !== "population" && Number.isFinite(e.capacite[s]) && e.capacite[s] > 0 ? e.stocks[s] / e.capacite[s] : 0;
+      const niv = taux >= 0.95 ? "r" : taux >= 0.8 ? "o" : "";
+      if (niv) {
+        if (!ca) { ca = document.createElement("i"); c.el.appendChild(ca); }
+        if (ca.dataset.n !== niv) {
+          ca.dataset.n = niv;
+          ca.innerHTML = CAISSE(niv === "r" ? "#ffb3a3" : "#ffc27a");
+          ca.title = tr(niv === "r" ? "Réserve pleine" : "Réserve presque pleine");
+        }
+        ca.className = `cai ${niv}${froid ? " avec" : ""}`;
+      } else if (ca) ca.remove();
       c.nb.textContent = ok ? (c.fill && !this.tel ? `${v}/${fmt(e.capacite[s])}` : String(v)) : "";
       // ressource en danger (elle s'épuise en moins de deux mois) : la ligne s'allume en rouge (interface téléphone)
       const manque = e.consommation[s] - e.production[s];

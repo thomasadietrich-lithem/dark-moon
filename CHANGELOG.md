@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.372
+
+- Caisse « réserve presque pleine » sur les ressources : orange dès 80 %, rouge clignotante dès 95 % (ni or ni habitants), à gauche du flocon ; l'ancien clignotement doré de la case pleine disparaît (Thomas, 2026-12-22).
+
 ## 0.0.371
 
 - Âge du royaume en chiffre romain au centre de la grande lune (encre selon la clarté, découpée par l'ombre ; blanche sur la lune de sang). Date « An 2 · janvier » sans le jour, dans le bandeau, la Pause et « Continuer » (Thomas, 2026-12-22, version A).
