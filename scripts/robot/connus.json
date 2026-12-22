@@ -1,0 +1,7 @@
+[
+  { "regle": "troupe_clignote", "ou": "*", "raison": "Une bande entre deux cases cachées loin du territoire s'efface pendant sa halte, puis revient. Signalé au fil DÉMO le 22/12." },
+  { "regle": "ennemis_invisibles", "ou": "*", "raison": "Même cause : la bande annoncée depuis une case cachée bloque déjà la case visée, sans se voir. Signalé au fil DÉMO le 22/12." },
+  { "regle": "troupe_sur_eau", "ou": "4", "raison": "Case 22 de la mission 4. Signalé au fil DÉMO le 22/12." },
+  { "regle": "mot_du_jeu", "ou": "1", "raison": "« Fouiller le relais » : texte de campagne validé par Thomas avant la règle du 22/12." },
+  { "regle": "mot_du_jeu", "ou": "3", "raison": "« Fouiller la friche » : texte de campagne validé par Thomas avant la règle du 22/12." }
+]

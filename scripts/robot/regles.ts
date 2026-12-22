@@ -1,0 +1,245 @@
+/**
+ * Le contrôle : des règles vérifiées à chaque image pendant que le robot joue, toutes tirées de défauts signalés par
+ * Thomas. Chaque défaut dit quoi, où et quand. Pour en ajouter une : une ligne dans REGLES, une vérification ici.
+ */
+import { ecran } from "./espion";
+import { lire } from "./lecture";
+import { Rythme } from "./rythme";
+import type { Prises } from "./prises";
+
+export const REGLES = {
+  fleche_sans_bande: "Une flèche ennemie est dessinée sans sa troupe",
+  prise_sans_troupe: "Une case est en train d'être prise sans troupe visible",
+  ennemis_invisibles: "La roue dit qu'il y a des ennemis sur la case, mais on n'y voit personne",
+  troupe_clignote: "Une troupe disparaît puis réapparaît",
+  troupe_sur_eau: "Une troupe marche sur l'eau",
+  cadenas_fantome: "Un cadenas est affiché sur une case ouverte",
+  foyer_chez_vous: "Un foyer ennemi est sur une case du joueur",
+  chevron_absent: "L'objectif vise une case précise, mais rien ne la montre",
+  chevron_faux: "Le chevron montre une autre case que celle de l'objectif",
+  valide_d_avance: "L'objectif est déjà rempli quand il s'affiche",
+  objectif_impossible: "La case de l'objectif ne peut pas être prise",
+  sans_progres: "L'objectif n'avance pas malgré les essais du robot",
+  lecture_refusee: "Le joueur fait ce que dit le texte, et l'objectif ne se valide pas",
+  mot_du_jeu: "Le texte de l'objectif ne dit pas l'action avec les mots du jeu",
+  geste_sans_effet: "Un bouton actif de la roue ne fait rien",
+  contact_tardif: "Les ennemis arrivent trop tard",
+  calme_trop_long: "Trop longtemps sans ennemi",
+} as const;
+export type Regle = keyof typeof REGLES;
+
+export interface Defaut {
+  regle: Regle;
+  titre: string;
+  detail: string;
+  /** Jour de la partie, objectif en cours, case concernée. */
+  jour: number;
+  objectif: string;
+  case: number | null;
+  /** Nombre de fois où le même défaut (même règle, même objet) a été vu. */
+  fois: number;
+  /** Faux : à relire, sans bloquer la mise en ligne. */
+  bloque: boolean;
+}
+
+/** Dépend aussi de la façon de jouer du robot : à relire par quelqu'un, ne bloque pas la mise en ligne. */
+const A_VOIR: ReadonlySet<Regle> = new Set<Regle>(["valide_d_avance", "sans_progres", "contact_tardif", "calme_trop_long"]);
+
+type Mesure = { type?: string; region?: number };
+/** Jours laissés au chevron pour paraître, à une prise pour montrer sa troupe, à un objectif pour avancer. */
+const DELAI_CHEVRON = 12, DELAI_PRISE = 3, DELAI_PROGRES = 270, DELAI_RETOUR = 6, DELAI_FLECHE = 1;
+
+export class Controle {
+  readonly defauts = new Map<string, Defaut>();
+  private objectif = -1;
+  private progres = { v: -1, jour: 0 };
+  /** Jour où le bandeau de l'objectif s'est posé dans son encadré. */
+  private pose: number | null = null;
+  /** Case montrée par le chevron pendant l'objectif en cours. */
+  montree: number | null = null;
+  private vues = new Map<number, { jour: number; tuile: number; vers: number | undefined }>();
+  private prises = new Map<number, { jour: number; p: number }>();
+  private seules = new Map<number, number>();
+  private mouille = new Map<string, number>();
+  private avant = 0;
+  private releve = -1;
+  private hantees = new Map<number, number>();
+
+  readonly rythme: Rythme;
+
+  constructor(private p: Prises) {
+    this.rythme = new Rythme(p, (regle, detail) => this.signaler(regle, "", detail));
+  }
+
+  signaler(regle: Regle, objet: string | number, detail: string, tuile: number | null = null): void {
+    const cle = `${regle}:${objet}`, deja = this.defauts.get(cle);
+    if (deja) { deja.fois++; return; }
+    const o = this.p.objectifs()[this.p.jeu().objectif];
+    this.defauts.set(cle, { regle, titre: REGLES[regle], detail, jour: Math.round(this.jour()), objectif: o ? o.titre : "", case: tuile, fois: 1, bloque: !A_VOIR.has(regle) });
+  }
+
+  private jour(): number {
+    return this.p.horloge().jour - this.p.jeu().debutPartie;
+  }
+
+  mesure(i: number): Mesure {
+    const sc = this.p.sc(), o = this.p.objectifs()[i];
+    const m = !o ? {} : o.id === "final" ? (sc as { objectif_final_mesure?: Mesure }).objectif_final_mesure : sc.objectifs.find((x) => x.id === o.id)?.mesure;
+    return (m && typeof m === "object" ? m : {}) as Mesure;
+  }
+
+  /** Après chaque image du jeu. */
+  image(): void {
+    const jour = this.p.horloge().jour, passe = jour > this.avant;
+    this.avant = jour;
+    const c = this.p.chevron();
+    if (c) this.lireChevron(c);
+    if (passe) {
+      this.objectifs();
+      this.troupes(jour);
+      this.carte();
+      this.rythme.jour();
+      if (Math.floor(jour) !== this.releve) { this.releve = Math.floor(jour); this.invisibles(jour); }
+    }
+    ecran.vider();
+  }
+
+  private lireChevron([x, y]: [number, number]): void {
+    let best = -1, d = Infinity;
+    for (const f of this.p.map().fiches) {
+      const [a, b] = this.p.centreEcran(f.id), e = Math.hypot(a - x, b - y);
+      if (e < d) [best, d] = [f.id, e];
+    }
+    this.montree = best;
+  }
+
+  /* ---------- objectifs ---------- */
+
+  private objectifs(): void {
+    const jeu = this.p.jeu(), i = jeu.objectif, o = this.p.objectifs()[i], jour = this.jour();
+    if (!o || jeu.victoire) return;
+    const m = this.mesure(i), v = o.mesure(this.p.etat());
+    if (i !== this.objectif) {
+      this.objectif = i;
+      this.progres = { v, jour };
+      this.montree = null;
+      this.pose = null;
+      if (v >= o.but) this.signaler("valide_d_avance", o.id, `« ${o.titre} » est rempli dès son premier jour.`, m.region ?? null);
+      const l = lire(o.titre, m.type ?? "");
+      if (l.motManquant) this.signaler("mot_du_jeu", o.id, `« ${o.titre} » : il faut « ${l.motManquant} », le texte ne le dit pas.`, m.region ?? null);
+      if (m.type === "possede" && m.region !== undefined) this.faisable(o.titre, o.id, m.region);
+      return;
+    }
+    if (v > this.progres.v) this.progres = { v, jour };
+    // le chevron attend que le bandeau de l'objectif soit posé dans son encadré : le délai part de là
+    if (this.pose === null && (this.p.objectif()?.pose() ?? true)) this.pose = jour;
+    const r = m.region;
+    if (r !== undefined && v < o.but && !lire(o.titre, m.type ?? "").general) {
+      if (this.montree === null && this.pose !== null && jour - this.pose > DELAI_CHEVRON) this.signaler("chevron_absent", o.id, `« ${o.titre} » vise la case ${r}. Ni chevron ni flèche après ${DELAI_CHEVRON} jours.`, r);
+      if (this.montree !== null && this.montree !== r && !this.voisine(this.montree, r)) this.signaler("chevron_faux", o.id, `« ${o.titre} » vise la case ${r}, le chevron montre la case ${this.montree}.`, r);
+    }
+    if (v < o.but && jour - this.progres.jour > DELAI_PROGRES) this.signaler("sans_progres", o.id, `« ${o.titre} » : rien n'a avancé en ${DELAI_PROGRES} jours${r === undefined ? "" : ` (case ${r} : ${this.pourquoi(r)})`}.`, r ?? null);
+  }
+
+  private voisine(a: number, b: number): boolean {
+    return this.p.map().voisins(a).includes(b);
+  }
+
+  private faisable(titre: string, id: string, r: number): void {
+    const map = this.p.map(), f = map.fiches[r];
+    const non = !f ? "elle n'existe pas" : f.biome === "landes" ? "c'est une lande, et une lande ne se revendique pas" : null;
+    if (non) this.signaler("objectif_impossible", id, `« ${titre} » vise la case ${r} : ${non}.`, r);
+  }
+
+  /** Ce qui empêche de prendre une case, dit comme le jeu le dit. */
+  private pourquoi(r: number): string {
+    const map = this.p.map();
+    if (map.statuts.get(r) === "possede") return "déjà à vous";
+    if (map.fermees.has(r)) return "case fermée";
+    if (map.hidden.has(r)) return "encore sous la brume";
+    if (map.fiches[r]?.biome === "landes") return "lande";
+    if (!map.toucheTerritoire(r)) return "ne touche pas vos terres";
+    return this.p.choixRevendiquer(r).bloque ?? "libre";
+  }
+
+  /* ---------- troupes ---------- */
+
+  private troupes(jour: number): void {
+    const jeu = this.p.jeu(), map = this.p.map(), B = jeu.bataille;
+    const enCombat = (id: number) => !!B.combatSur(id);
+    // aucune flèche sans sa troupe
+    for (const a of ecran.annonces) {
+      const b = ecran.bandes.get(a.id);
+      if (b && b.a >= 0.05) { this.seules.delete(a.id); continue; }
+      // une troupe qui sort de la brume apparaît en fondu : on laisse passer ce court instant
+      const depuis = this.seules.get(a.id) ?? jour;
+      this.seules.set(a.id, depuis);
+      if (jour - depuis >= DELAI_FLECHE) this.signaler("fleche_sans_bande", "", `Flèche de la case ${a.de} vers la case ${a.vers}, aucune troupe dessinée au départ.`, a.vers ?? a.de);
+    }
+    // aucune case en train d'être prise sans une troupe qu'on voit
+    const enPrise = new Set<number>();
+    for (const j of ecran.jauges) {
+      const f = map.fiches.find((x) => { const [a, b] = this.p.centreEcran(x.id); return Math.hypot(a - j.x, b - j.y) < 1; });
+      if (!f) continue;
+      enPrise.add(f.id);
+      const la = B.bandes.some((b) => b.pv > 0 && b.tuile === f.id && ecran.bandes.has(b.id)) || enCombat(f.id);
+      const x = this.prises.get(f.id);
+      // la jauge peut redescendre seule une fois la troupe battue : c'est voulu
+      if (la || !x || j.p < x.p) this.prises.set(f.id, { jour, p: j.p });
+      else if (jour - x.jour > DELAI_PRISE) this.signaler("prise_sans_troupe", f.id, `Case ${f.id} prise à ${Math.round(j.p * 100)} %, aucune troupe dessinée dessus depuis ${DELAI_PRISE} jours.`, f.id);
+    }
+    for (const id of [...this.prises.keys()]) if (!enPrise.has(id)) this.prises.delete(id);
+    // une troupe vue ne disparaît pas sur place, et ne revient pas quelques jours plus tard
+    for (const b of B.bandes) {
+      if (b.pv <= 0 || enCombat(b.tuile) || b.tuile === map.citadelle) { this.vues.delete(b.id); continue; }
+      const e = ecran.bandes.get(b.id), avant = this.vues.get(b.id);
+      if (e && e.a >= 0.05) {
+        const trou = avant ? jour - avant.jour : 0;
+        if (avant && trou > 1 && trou < DELAI_RETOUR) this.signaler("troupe_clignote", "", `Troupe ${b.id} : visible case ${avant.tuile}, invisible ${trou.toFixed(1)} jours, puis visible case ${b.tuile}.`, b.tuile);
+        this.vues.set(b.id, { jour, tuile: b.tuile, vers: b.vers });
+      } else if (avant && jour - avant.jour > 1 && avant.tuile === b.tuile && avant.vers === b.vers && jour - avant.jour < DELAI_RETOUR) {
+        this.signaler("troupe_clignote", "sur place", `Troupe ${b.id} : disparue de la case ${b.tuile} sans avoir bougé.`, b.tuile);
+      }
+    }
+    // personne ne marche sur l'eau, sauf sur un pont ou un lac gelé
+    if (!map.gele) {
+      for (const [id, e] of ecran.bandes) if (e.marche) this.eau(`bande ${id}`, e.x, e.y);
+      if (!map.barques) for (const [id, e] of this.p.escouades()) if (e.vers) this.eau(`escouade ${id}`, e.x, e.y);
+    }
+  }
+
+  /** Une fois par jour : une case refusée « Ennemis sur la case » doit montrer ses ennemis (là, ou en route vers elle). */
+  private invisibles(jour: number): void {
+    const map = this.p.map(), B = this.p.jeu().bataille;
+    for (const f of map.fiches) {
+      const id = f.id;
+      const refusee = !map.hidden.has(id) && !map.statuts.get(id) && f.biome !== "landes" && map.toucheTerritoire(id) || map.statuts.get(id) === "corrompu" || map.statuts.get(id) === "corruption";
+      const raison = refusee ? this.p.raison(id) : undefined;
+      const vus = !raison || !/ennemi/i.test(raison) || !!B.combatSur(id) || B.bandes.some((b) => (b.tuile === id || b.vers === id) && ecran.bandes.has(b.id));
+      if (vus || map.hidden.has(id)) { this.hantees.delete(id); continue; }
+      const depuis = this.hantees.get(id) ?? jour;
+      this.hantees.set(id, depuis);
+      if (jour - depuis >= DELAI_PRISE) this.signaler("ennemis_invisibles", id, `Case ${id} : refusée pour « ${raison} » depuis ${DELAI_PRISE} jours, aucune troupe dessinée (occupation ${Math.round(B.corruption[id] ?? 0)} %).`, id);
+    }
+  }
+
+  private eau(qui: string, x: number, y: number): void {
+    const map = this.p.map(), ponts = (map as unknown as { ponts: [number, number][] }).ponts;
+    if (!map.surEau(x, y) || ponts.some(([a, b]) => Math.hypot(a - x, b - y) < 34)) { this.mouille.delete(qui); return; }
+    const n = (this.mouille.get(qui) ?? 0) + 1;
+    this.mouille.set(qui, n);
+    // une image seule peut frôler la rive ; trois de suite, c'est un trajet
+    if (n >= 3) this.signaler("troupe_sur_eau", qui.split(" ")[0], `Une ${qui.split(" ")[0]} marche sur l'eau près de la case ${map.regionAt(x, y)}.`, map.regionAt(x, y));
+  }
+
+  /* ---------- carte ---------- */
+
+  private carte(): void {
+    const map = this.p.map(), jeu = this.p.jeu();
+    for (const id of map.cadenas) if (!map.fermees.has(id)) this.signaler("cadenas_fantome", "", `Cadenas sur la case ${id}, qui n'est pas fermée.`, id);
+    for (const f of (jeu.foyers ?? []) as { tuile: number; eteint?: boolean }[]) {
+      const st = map.statuts.get(f.tuile);
+      if (!f.eteint && (st === "possede" || st === "conquete")) this.signaler("foyer_chez_vous", f.tuile, `Foyer actif sur la case ${f.tuile}, qui est à vous.`, f.tuile);
+    }
+  }
+}

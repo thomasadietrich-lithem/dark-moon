@@ -5,6 +5,9 @@ import { GRADES, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, multAnnee, ty
 
 interface Cible { tuile: number; bandes: Bande[]; poids: number; quoi: string }
 
+/** Part de vie qu'il faut à l'escouade pour réveiller les gardiens d'un foyer. */
+const VIE_PURIFIER = 0.8;
+
 export class Armee {
   /** Les objectifs du moment qui demandent d'aller au combat, ou de poster une escouade. */
   chasser = false;
@@ -16,6 +19,11 @@ export class Armee {
 
   private possede(id: number): boolean {
     return this.p.map().statuts.get(id) === "possede";
+  }
+
+  /** Cases qui portent un foyer allumé. */
+  private foyers(): number[] {
+    return ((this.p.jeu().foyers ?? []) as { tuile: number; eteint?: boolean }[]).filter((f) => !f.eteint).map((f) => f.tuile);
   }
 
   /** Bandes que le joueur voit : sur une case découverte, ou en route vers une case découverte. */
@@ -80,6 +88,11 @@ export class Armee {
       if (map.hidden.has(id) || map.fermees.has(id) || out.some((c) => c.tuile === id)) continue;
       if (this.possede(id) || id === this.passage || map.voisinsTerre(id).some((v) => this.possede(v))) out.push({ tuile: id, bandes: [], poids: id === this.passage ? 7 : 2, quoi: "purifier" });
     }
+    // un foyer s'éteint avec une escouade dessus : la roue propose alors « Purifier », et ses gardiens sortent
+    for (const id of this.foyers()) {
+      if (map.hidden.has(id) || map.fermees.has(id) || out.some((c) => c.tuile === id)) continue;
+      if (map.voisinsTerre(id).some((v) => this.possede(v))) out.push({ tuile: id, bandes: [], poids: id === this.passage ? 7 : 4, quoi: "éteindre le foyer" });
+    }
     return out.sort((a, b) => b.poids - a.poids);
   }
 
@@ -143,8 +156,17 @@ export class Armee {
           continue;
         }
       }
+      const foyer = e.vers === undefined && !ici.length ? this.p.purifier(e.tuile) : null;
+      if (foyer && !foyer.bloque && vie >= VIE_PURIFIER) {
+        this.noter(`purifier le foyer de ${e.tuile}`);
+        foyer.valider();
+        prises.add(e.tuile);
+        continue;
+      }
       let ordre: Cible | undefined;
       for (const c of cibles) {
+        // les gardiens d'un foyer se réveillent avec une escouade en forme, sinon elle va d'abord se soigner
+        if (vie < VIE_PURIFIER && !c.bandes.length && this.foyers().includes(c.tuile)) continue;
         if (prises.has(c.tuile) || (c.tuile !== e.tuile && !this.p.atteignable(e.tuile, c.tuile))) continue;
         const reste = c.bandes.length ? this.pronostic(e, c.bandes, c.tuile, this.soutiens(c.tuile, e)) : vie;
         if (reste >= this.profil.prudence * (c.poids >= 9 ? 0.5 : c.poids <= 3 ? 1.6 : 1)) { ordre = c; break; }
