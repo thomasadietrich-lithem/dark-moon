@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.386
+
+- C576 (Thomas, relayé 22/12 : soldats sur l'eau à côté du pont) : un trajet qui traverse un pont suit son axe, d'une rive à l'autre par le milieu du tablier, au lieu de longer son bord ; sur le tablier, la file est serrée dans l'axe (un homme poussé de côté sur l'eau reprend sa place). Vérifié au rang III (15 hommes).
+- Contrôle du robot : `npm run controle` vérifie aussi les trajets (missions 1 à 5, 6 parties libres, 2 012 paires de cases) : jamais sur l'eau hors pont, jamais en barque sans la recherche, jamais par une terre sous la brume, 4 px au plus de l'axe d'un pont. Un défaut bloque la mise en ligne (scripts/robot/trajets.mjs).
+
 ## 0.0.385
 
 - C574 (Thomas, 22/12 19 h 13 : « ils ont toujours une barque pour traverser là où il y a clairement un pont ») : deux causes. (1) Sur le tablier d'un pont, l'escouade est sur des pixels d'eau : elle était dessinée en barque. La barque ne se dessine plus que sur l'eau libre, loin d'un pont, et seulement avec la recherche « Barques ». (2) Le tablier d'un pont appartient souvent à la case du fleuve, jamais explorée : sa brume fermait le pont, le trajet n'était pas trouvé et l'escouade traversait l'eau en ligne droite. Le pont reste ouvert sous la brume de sa case d'eau. Essai claude/outils/essai_trajets_c531.cjs étendu : missions 1 à 5 et 6 parties libres, aucun trajet sur l'eau ni en barque.

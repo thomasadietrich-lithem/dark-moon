@@ -652,6 +652,57 @@ export class AnimatedMap {
   }
   /** Grille de base, calculée une fois : case de chaque cellule, et cellule praticable (terre, ou eau près d'un pont). */
   private grille: { rid: Int32Array; sec: Uint8Array; pont: Uint8Array } | null = null;
+  /** C576 : axe de chaque pont, rive A → milieu du tablier → rive B (calculé avec la grille). */
+  private axesPonts: [[number, number], [number, number], [number, number]][] = [];
+  /**
+   * C576 (Thomas, 22/12 : soldats sur l'eau à côté du pont) : un trajet qui passe un pont suit son axe, d'une rive à
+   * l'autre par le milieu du tablier, au lieu de longer son bord.
+   */
+  private parAxeDesPonts(pts: [number, number][], interdit: (x: number, y: number) => boolean): [number, number][] {
+    if (pts.length < 2) return pts;
+    for (const [A, C, B] of this.axesPonts) {
+      const R = Math.max(18, Math.hypot(A[0] - C[0], A[1] - C[1]), Math.hypot(B[0] - C[0], B[1] - C[1])) + 4;
+      // le trajet passe-t-il près du milieu du pont ?
+      let best = Infinity, k = -1;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
+        const vx = bx - ax, vy = by - ay, l2 = vx * vx + vy * vy || 1;
+        const u = Math.max(0, Math.min(1, ((C[0] - ax) * vx + (C[1] - ay) * vy) / l2));
+        const d = Math.hypot(ax + u * vx - C[0], ay + u * vy - C[1]);
+        if (d < best) { best = d; k = i; }
+      }
+      if (best > 22) continue;
+      // points près du pont autour du segment k : remplacés par rive, milieu, rive
+      let i = k, j = k + 1;
+      while (i > 0 && Math.hypot(pts[i][0] - C[0], pts[i][1] - C[1]) < R) i--;
+      while (j < pts.length - 1 && Math.hypot(pts[j][0] - C[0], pts[j][1] - C[1]) < R) j++;
+      const avant = pts[i];
+      // seulement un trajet qui traverse vraiment : ses deux bouts de part et d'autre du pont
+      const versA = (q: [number, number]) => Math.hypot(q[0] - A[0], q[1] - A[1]) < Math.hypot(q[0] - B[0], q[1] - B[1]);
+      if (versA(pts[i]) === versA(pts[j])) continue;
+      const [E, S2] = Math.hypot(avant[0] - A[0], avant[1] - A[1]) <= Math.hypot(avant[0] - B[0], avant[1] - B[1]) ? [A, B] : [B, A];
+      const libreSur = (q: [number, number][]): boolean => {
+        for (let h = 1; h < q.length; h++) {
+          const [ax, ay] = q[h - 1], [bx, by] = q[h], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 3));
+          for (let z = 1; z <= n; z++) if (interdit(ax + ((bx - ax) * z) / n, ay + ((by - ay) * z) / n)) return false;
+        }
+        return true;
+      };
+      // rive, milieu, rive ; sinon (une rive touche une case interdite) le milieu seul ; sinon le trajet tel quel
+      // bout du tablier de chaque côté : dernier point sur l'eau en allant du milieu vers la rive
+      const bout = (P: [number, number]): [number, number] => {
+        let q: [number, number] = [C[0], C[1]];
+        const n = Math.max(1, Math.ceil(Math.hypot(P[0] - C[0], P[1] - C[1])));
+        for (let z = 1; z <= n; z++) { const x = C[0] + ((P[0] - C[0]) * z) / n, y = C[1] + ((P[1] - C[1]) * z) / n; if (!this.surEau(x, y)) break; q = [x, y]; }
+        return q;
+      };
+      for (const mil of [[[E[0], E[1]], [C[0], C[1]], [S2[0], S2[1]]], [bout(E), [C[0], C[1]], bout(S2)]] as [number, number][][]) {
+        const q: [number, number][] = [pts[i], ...mil, pts[j]];
+        if (libreSur(q)) { pts = [...pts.slice(0, i + 1), ...mil, ...pts.slice(j)]; break; }
+      }
+    }
+    return pts;
+  }
   /**
    * Règle de l'eau (Thomas, 2026-12-17 20 h 49, cimentée dans GENERATION_CARTE.md) : une case dont l'eau couvre au moins
    * 60 % de la surface est une « case d'eau » : nos escouades la traversent en barque, tout droit et plus lentement, les
@@ -689,6 +740,7 @@ export class AnimatedMap {
         sec[m] = !mouille || pt[m] ? 1 : 0;
       }
     }
+    const axes: [[number, number], [number, number], [number, number]][] = [];
     // C531 (Thomas, 2026-12-21 22 h 19 : « ne se déplacent même pas sur les ponts ») : le disque de 15 px autour d'un
     // pont ne touchait pas toujours les deux rives (marge d'eau) ; on trace le tablier de rive à rive, de la terre
     // sèche la plus proche d'un côté à celle de l'autre côté, en passant par le pont
@@ -726,7 +778,9 @@ export class AnimatedMap {
       };
       tracer(A[0], A[1], cx, cy);
       tracer(cx, cy, B[0], B[1]);
+      axes.push([[A[0] * S + 2, A[1] * S + 2], [px, py], [B[0] * S + 2, B[1] * S + 2]]);
     }
+    this.axesPonts = axes;
     this.grille = { rid, sec, pont: pt };
     return this.grille;
   }
@@ -944,6 +998,15 @@ export class AnimatedMap {
     } else {
       // C557 : aucun passage du tout : on reste sur place, jamais de ligne droite sur l'eau
       pts = [[x0, y0], [x0, y0]];
+    }
+    {
+      const G2 = this.grilleBase(), W2 = Math.ceil(MW / 4);
+      pts = this.parAxeDesPonts(pts, (x, y) => {
+        const r = this.regionAt(x, y);
+        if (r !== null && r !== a && r !== b && cache(r) && !this.caseDEau(r)) return true;
+        const m = Math.round(y / 4 - 0.5) * W2 + Math.round(x / 4 - 0.5);
+        return !bateau && !this.gele && this.surEau(x, y) && !G2.pont[m] && !G2.pont[m + 1] && !G2.pont[m + W2];
+      });
     }
     const cum = [0];
     for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
@@ -2204,7 +2267,8 @@ export class AnimatedMap {
         const aPied = (x: number, y: number) => !this.enBarque(x, y);
         // l'étendard monte dans la barque : plus de porteur (ni d'ombre) sur l'eau ou juste devant
         const porteurAPied = !enBarque && aPied(...(pos(0).slice(0, 2) as [number, number]));
-        dessinerColonne(g, typeAllie(e.rang), c.hommes, pos, t, Math.round(e.decalage * 10), aPied, porteurAPied, aPied);
+        // C576 : sur un pont, file serrée dans l'axe (un homme poussé de côté sur l'eau reprend sa place)
+        dessinerColonne(g, typeAllie(e.rang), c.hommes, pos, t, Math.round(e.decalage * 10), (x, y) => !this.surEau(x, y) || this.gele, porteurAPied, aPied);
       } else if (this.enBarque(e.x, e.y)) barque(g, e.x, e.y, -1, 0.15, t, e.decalage * 10, Math.min(8, Math.max(4, e.hommes ?? 6)));
       else dessinerEscouade(g, e.rang, e.x, e.y, t, e.decalage);
       // C374 (Thomas, 2026-12-20 15 h 50) : une escouade blessée garde sa barre de vie entre deux combats,
