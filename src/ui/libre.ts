@@ -37,7 +37,7 @@ export const CSS_LIBRE = `
 .m5 .pj.sel .med{width:62px;height:62px;border:3px solid #ffd678;box-shadow:0 0 0 6px rgba(255,214,120,.16),0 0 22px 8px rgba(255,214,120,.45)}
 .m5 .pj .med sup{position:absolute;right:-18px;top:-4px;font-size:11px;color:#ffd678;background:rgba(20,18,30,.85);border-radius:8px;padding:1px 4px;line-height:1.2}
 .m5 .pj .nom{display:inline-block;font-size:12.5px;margin-top:3px;white-space:nowrap;background:rgba(20,18,30,.72);padding:1px 7px;border-radius:7px}
-.m5 .pj .reste{display:inline-block;font-size:10.5px;color:#ffd678;margin-top:2px;background:rgba(20,18,30,.72);padding:0 7px;border-radius:7px;white-space:nowrap}
+.m5 .pj .reste{display:inline-block;font-size:11px;color:#ffd678;margin-top:2px;background:rgba(20,18,30,.72);padding:0 7px;border-radius:7px;white-space:nowrap}
 .m5 .pj .info{display:inline-flex;margin-top:3px;background:rgba(20,18,30,.72);padding:3px 7px;border-radius:7px}
 .m5 .lunes{display:inline-flex;gap:3px;vertical-align:middle}.m5 .lunes i{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff8e0,#f1d996 55%,#b99a55);box-shadow:0 0 4px rgba(255,230,160,.6)}
 .m5 .fiche.lj .illu{height:88px}.m5 .fiche.lj .illu img{height:82px}.m5 .fiche.lj .illu canvas.grav{width:110px;height:110px}.m5 .fiche.lj .fc{gap:5px;padding-top:8px}

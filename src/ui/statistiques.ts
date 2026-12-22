@@ -128,8 +128,8 @@ function graphe(s: StatsPartie, quoi: Serie, faction: boolean): string {
     const p = faction ? s.points[s.points.length - 1] : s.points.reduce((u, v) => (v[k] > u[k] ? v : u));
     const px = x(p[0]), py = y(p[k]), fin = px > X0 + 170;
     const mot = faction ? tr("100 % : ils prennent le pouvoir") : `${tr("au pire :")} ${Math.round(s.peurMax)} %`;
-    // sous la courbe quand elle finit en haut, au-dessus sinon
-    o += `<circle cx="${px}" cy="${py}" r="4" fill="${TRAIT[quoi as "peur"]}" stroke="#f0e5ca" stroke-width="2"/><text class="fort" x="${px + (fin ? -10 : 10)}" y="${faction ? py + 39 : Math.max(11, py - 4)}" text-anchor="${fin ? "end" : "start"}">${mot}</text>`;
+    // sous la courbe quand elle monte tout en haut, au-dessus sinon
+    o += `<circle cx="${px}" cy="${py}" r="4" fill="${TRAIT[quoi as "peur"]}" stroke="#f0e5ca" stroke-width="2"/><text class="fort" x="${px + (fin ? -10 : 10)}" y="${faction || p[k] > 85 ? py + 39 : Math.max(11, py - 4)}" text-anchor="${fin ? "end" : "start"}">${mot}</text>`;
   }
   return `<svg viewBox="0 0 638 76">${o}</svg>`;
 }

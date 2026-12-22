@@ -86,12 +86,13 @@ export class WidgetObjectif {
       .sabb{position:fixed;z-index:31;max-width:240px;padding:7px 10px;font:13px Georgia,serif;color:#f2ecdc;background:rgba(18,14,30,.92);border:1px solid rgba(255,214,120,.42);border-radius:6px;pointer-events:none}
       .sabb b{color:#ff8a6e;font-weight:bold}
       .obj.tel{height:auto;flex-direction:row;align-items:center;gap:8px;padding:4px 12px;border-radius:14px;background:rgba(14,12,24,.55);border-color:rgba(255,214,120,.22)}
-      .obj.tel small{font-size:10.5px;flex:none}
-      .obj.tel b{flex:1;min-width:0;font-size:14px}
+      .obj.tel small{font-size:11px;flex:none}
+      .obj.tel b{flex:1;min-width:0;font-size:15px}
       .obj.tel .lg{flex:none}
       .obj.tel .jg{display:none}
       .obj.tel .lg span{font-size:13px;color:#ffd678;opacity:1}
       .obj:hover{background:rgba(40,32,56,.85)}
+      body:has(.arb.on) .obj,body:has(.objg.on) .obj,body:has(.evt.on) .obj{visibility:hidden!important}
       .objg{position:fixed;inset:0;z-index:17;display:none;align-items:center;justify-content:center;background:rgba(6,5,12,.55)}
       .objg.on{display:flex;animation:objf .25s ease-out}
       @keyframes objf{from{background:rgba(6,5,12,0)}}
@@ -120,6 +121,7 @@ export class WidgetObjectif {
         .objg .sur{font-size:12px;margin-bottom:4px}
         .objg .pap{padding:12px 20px 10px}
         .objg .it{font-size:15px;padding:4px 8px}
+        .objg .it.futur,.objg .fin:not(.fait){display:none}
         .objg .it.cours{font-size:16px}
         .objg .it.cours em{font-size:15px}
         .objg .fin{font-size:15px;margin-top:6px}

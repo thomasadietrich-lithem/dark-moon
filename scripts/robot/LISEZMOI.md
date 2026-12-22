@@ -9,7 +9,7 @@ npm run robot -- libre:12345                  # une partie libre
 npm run robot -- 5 --premiere 11 --journal    # graine 11, avec tout ce qu'il décide
 ```
 
-Options : `--profil habile|moyen`, `--paralleles N` (parties en même temps), `--jours N` (arrêt au plus tard).
+Options : `--profil habile|moyen|neutre`, `--paralleles N` (parties en même temps), `--jours N` (arrêt au plus tard).
 Une ligne `TABLEAU {…}` par partie, puis un résumé par mission. Même version, même graine et même profil = même partie.
 Il faut Playwright et son Chromium sur la machine.
 

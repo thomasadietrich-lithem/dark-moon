@@ -1,8 +1,8 @@
 {
  "id": "deux_moities",
- "revision": 3,
+ "revision": 5,
  "famille": "etendre",
- "titre": "Les deux moitiés",
+ "titre": "La route d'Hautecombe",
  "synopsis": "Vos terres sont coupées en deux, et la route qui les reliait n'est plus à vous. Hautecombe tient encore, de l'autre côté.",
  "regle": "On commence avec un avant-poste isolé, dont la production est arrêtée. On ne s'étend pas en rond : on choisit un tracé, puis on garde un couloir mince. Chaque terre du chemin compte plus que toutes les autres.",
  "depart": {
@@ -50,7 +50,8 @@
     "bois"
    ],
    "possede": true,
-   "note": "avant-poste au joueur, coupé de la citadelle : il doit être « Isolée » dès le départ"
+   "note": "avant-poste au joueur, coupé de la citadelle : il doit être « Isolée » dès le départ",
+   "nom": "Hautecombe"
   },
   {
    "id": "relais",
@@ -64,7 +65,8 @@
     "@hautecombe"
    ],
    "possede": false,
-   "note": "une case du plus court chemin à pied entre la citadelle et Hautecombe"
+   "note": "une case du plus court chemin à pied entre la citadelle et Hautecombe",
+   "nom": "La Croisée"
   },
   {
    "id": "bout",
@@ -75,7 +77,8 @@
    "pas_lac": true,
    "possede": false,
    "voisine_de": "@hautecombe",
-   "note": "la terre au-delà d'Hautecombe"
+   "note": "la terre au-delà d'Hautecombe",
+   "nom": "La Dernière-Borne"
   },
   {
    "id": "champ",
@@ -92,7 +95,8 @@
    "pas_lac": true,
    "possede": false,
    "voisine_de": "@hautecombe",
-   "note": "à défaut de voisine libre, prendre @bout plus loin"
+   "note": "à défaut de voisine libre, prendre @bout plus loin",
+   "nom": "Le Clos-Neuf"
   },
   {
    "id": "embuscade",
@@ -108,7 +112,7 @@
  "objectifs": [
   {
    "id": "dm_relais",
-   "texte": "Prendre la terre de mi-chemin",
+   "texte": "Revendiquer la Croisée, à mi-chemin d'Hautecombe",
    "categorie": "ter",
    "difficulte": 1,
    "mesure": {
@@ -119,7 +123,7 @@
   },
   {
    "id": "dm_route",
-   "texte": "Chasser l'ennemi de la route et relier Hautecombe",
+   "texte": "Chasser les morts, puis revendiquer toutes les cases jusqu'à Hautecombe",
    "categorie": "mil",
    "difficulte": 3,
    "mesure": {
@@ -129,7 +133,7 @@
   },
   {
    "id": "dm_feux",
-   "texte": "Allumer deux braseros le long de la route",
+   "texte": "Construire deux braseros sur vos terres",
    "categorie": "def",
    "difficulte": 1,
    "mesure": {
@@ -141,7 +145,7 @@
   },
   {
    "id": "dm_champ",
-   "texte": "Donner à Hautecombe sa propre terre à cultiver",
+   "texte": "Revendiquer le Clos-Neuf, à côté d'Hautecombe",
    "categorie": "ter",
    "difficulte": 2,
    "mesure": {
@@ -151,7 +155,7 @@
    "action_attendue": "revendication"
   }
  ],
- "objectif_final": "Planter votre bannière au-delà d'Hautecombe",
+ "objectif_final": "Revendiquer la Dernière-Borne, au-delà d'Hautecombe",
  "objectif_final_mesure": {
   "type": "possede",
   "region": "@bout"
@@ -195,29 +199,35 @@
     1,
     5
    ],
-   "tx": "Hautecombe a renvoyé son dernier pigeon. Le billet dit : « Treize bouches, onze pains, et la route est à d'autres. »",
+   "tx": "Hautecombe a renvoyé son dernier pigeon, plumé. Le billet dit : « Treize bouches, onze pains. Dites-nous lesquels. »",
    "o": [
     [
-     "Leur faire passer du grain de nuit",
+     "Désigner les deux plus vieux",
+     {},
      {
-      "nou": 10
+      "p": 2,
+      "m": -1
+     },
+     {
+      "gain": {
+       "nou": 6
+      }
+     }
+    ],
+    [
+     "Faire passer du grain de nuit",
+     {
+      "nou": 8
      },
      {
       "p": -1
      }
     ],
     [
-     "Payer un colporteur pour les prévenir",
-     {
-      "or": 6
-     },
-     {}
-    ],
-    [
-     "Leur dire de tenir",
+     "Laisser le billet sans réponse",
      {},
      {
-      "p": 2,
+      "p": 3,
       "m": 1
      }
     ]
@@ -233,8 +243,20 @@
     1,
     5
    ],
-   "tx": "Les bornes de la route ont changé de place dans la nuit. Deux charretiers ont tourné jusqu'à l'aube et sont revenus chez vous.",
+   "tx": "Un charretier a suivi les bornes déplacées jusqu'au ravin. Son fils de huit ans est revenu seul, avec le fouet.",
    "o": [
+    [
+     "Donner les rênes au fils",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "gain": {
+       "bois": 8
+      }
+     }
+    ],
     [
      "Replanter les bornes au mortier",
      {
@@ -245,20 +267,10 @@
      }
     ],
     [
-     "Poster les miliciens aux carrefours",
-     {
-      "nou": 6
-     },
-     {
-      "m": 1
-     }
-    ],
-    [
-     "Laisser les charretiers se débrouiller",
+     "Attendre la prochaine charrette",
      {},
      {
-      "p": 1,
-      "a": 1
+      "p": 3
      }
     ]
    ],
@@ -273,35 +285,36 @@
     1,
     5
    ],
-   "tx": "Bérenger a tendu une corde en travers de la route et fait payer le passage. Il a même des tarifs pour les morts.",
+   "tx": "Bérenger tient la route avec une corde et trois chiens. À la veuve du meunier, faute d'or, il a pris les chaussures.",
    "o": [
     [
-     "Lui acheter sa corde",
-     {
-      "or": 10
-     },
-     {
-      "m": -1
-     }
-    ],
-    [
-     "Lui prendre la moitié des recettes",
+     "Prendre la moitié des recettes",
      {},
      {
-      "a": 2
+      "p": 2,
+      "a": 1
      },
      {
       "gain": {
-       "or": 8
+       "or": 12
       }
+     }
+    ],
+    [
+     "Racheter la corde et les chaussures",
+     {
+      "or": 8
+     },
+     {
+      "p": -1
      }
     ],
     [
      "Le laisser tenir la route",
      {},
      {
-      "a": 1,
-      "p": 1
+      "p": 2,
+      "a": 2
      }
     ]
    ],
@@ -309,34 +322,42 @@
   },
   {
    "id": "dm_recettes",
-   "t": "Les comptes de Bérenger",
+   "t": "La part du gouverneur",
    "th": "eco",
    "ty": "C",
    "an": [
     1,
     5
    ],
-   "tx": "Bérenger apporte votre moitié dans un sac de farine. Il manque un tiers, et la farine est meilleure que la vôtre.",
+   "tx": "Bérenger apporte votre moitié dans un sac. Entre les pièces, il y a une alliance et quatre boutons d'enfant.",
    "o": [
     [
-     "Fermer les yeux et garder la farine",
+     "Tout fondre sans trier",
      {},
      {
-      "a": 1
+      "p": 2
      },
      {
       "gain": {
-       "nou": 8
+       "or": 10
       }
      }
     ],
     [
-     "Le faire fouetter au carrefour",
+     "Rendre l'alliance et les boutons",
+     {
+      "or": 3
+     },
+     {
+      "p": -1
+     }
+    ],
+    [
+     "Laisser le sac fermé",
      {},
      {
-      "p": 1,
-      "m": 1,
-      "a": -2
+      "a": 2,
+      "p": 2
      }
     ]
    ],
@@ -351,33 +372,36 @@
     1,
     5
    ],
-   "tx": "Une fille d'Hautecombe épouse un garçon d'ici. Les deux familles veulent la noce au milieu de la route, exactement au milieu.",
+   "tx": "Une fille d'Hautecombe, vingt ans, est promise à un homme d'ici contre douze sacs. Elle a demandé si elle pouvait compter les sacs.",
    "o": [
     [
-     "Fournir le banquet",
+     "Célébrer et garder les sacs",
+     {},
      {
-      "nou": 12
+      "p": 2,
+      "c": 1
      },
      {
-      "p": -2
+      "gain": {
+       "nou": 12
+      }
      }
     ],
     [
-     "Fournir seulement la garde",
+     "Payer les sacs, annuler la noce",
      {
-      "or": 5
+      "nou": 8
      },
      {
-      "m": 1,
       "p": -1
      }
     ],
     [
-     "Interdire la noce",
+     "Laisser les familles s'arranger",
      {},
      {
-      "c": 1,
-      "p": 1
+      "p": 2,
+      "a": 1
      }
     ]
    ],
@@ -392,29 +416,35 @@
     1,
     5
    ],
-   "tx": "Tiphaine, contrebandière, connaît chaque fossé entre ici et Hautecombe. Elle demande une grâce, et de l'or pour la fêter.",
+   "tx": "Tiphaine passe des gens par les fossés, la nuit, contre tout ce qu'ils ont. Elle offre son chemin en échange de la corde qui l'attend.",
    "o": [
     [
-     "La gracier et la payer",
+     "Prendre sa carte et la livrer",
+     {},
      {
-      "or": 12
+      "p": -1,
+      "m": 2
+     },
+     {
+      "gain": {
+       "or": 6
+      }
+     }
+    ],
+    [
+     "Échanger sa grâce contre le chemin",
+     {
+      "or": 7
      },
      {
       "p": -3
      }
     ],
     [
-     "La gracier sans la payer",
-     {},
-     {
-      "m": 1
-     }
-    ],
-    [
      "La renvoyer à ses fossés",
      {},
      {
-      "p": 1
+      "p": 2
      }
     ]
    ],
@@ -429,39 +459,39 @@
     1,
     5
    ],
-   "tx": "Une charrette de sel a versé dans l'ornière, à une lieue des murs. Les vaches des voisins sont déjà arrivées.",
+   "tx": "Une charrette de sel a versé dans l'ornière, avec le charretier dessous. Il parle encore, surtout du sel.",
    "o": [
     [
-     "Envoyer des bras la relever",
-     {
-      "bois": 4
-     },
+     "Sauver le sel d'abord",
      {},
      {
+      "p": 2
+     },
+     {
       "gain": {
-       "nou": 8
+       "nou": 12
       }
      }
     ],
     [
-     "Racheter le sel au charretier",
+     "Sacrifier des planches pour le sortir",
      {
-      "or": 6
+      "bois": 5
      },
      {
-      "a": -1
+      "p": -1
      },
      {
       "gain": {
-       "nou": 6
+       "nou": 4
       }
      }
     ],
     [
-     "Laisser les vaches finir",
+     "Attendre le dégel de l'ornière",
      {},
      {
-      "a": 1
+      "p": 3
      }
     ]
    ],
@@ -493,7 +523,7 @@
     "reserve": "suite",
     "apres": "dm_peage",
     "options": [
-     1
+     0
     ]
    },
    {
@@ -528,47 +558,52 @@
  },
  "fin_texte": "Hautecombe a renvoyé un pigeon tout neuf. Le billet dit : « Treize bouches, quarante pains. Restez dîner. »",
  "en": {
-  "Leur faire passer du grain de nuit": "Smuggle grain to them by night",
-  "Payer un colporteur pour les prévenir": "Pay a pedlar to warn them",
-  "Leur dire de tenir": "Tell them to hold on",
-  "Le dernier pigeon": "The Last Pigeon",
-  "Hautecombe a renvoyé son dernier pigeon. Le billet dit : « Treize bouches, onze pains, et la route est à d'autres. »": "Hautecombe has sent back its last pigeon. The note reads: \"Thirteen mouths, eleven loaves, and the road belongs to others.\"",
-  "Replanter les bornes au mortier": "Set the milestones in mortar",
-  "Poster les miliciens aux carrefours": "Post militiamen at the crossroads",
-  "Laisser les charretiers se débrouiller": "Let the carters manage",
-  "Les bornes déplacées": "The Moved Milestones",
-  "Les bornes de la route ont changé de place dans la nuit. Deux charretiers ont tourné jusqu'à l'aube et sont revenus chez vous.": "The road's milestones moved in the night. Two carters drove in circles until dawn and ended up back at your gate.",
-  "Lui acheter sa corde": "Buy his rope",
-  "Lui prendre la moitié des recettes": "Take half his takings",
-  "Le laisser tenir la route": "Let him hold the road",
-  "Le péage de Bérenger": "Bérenger's Toll",
-  "Bérenger a tendu une corde en travers de la route et fait payer le passage. Il a même des tarifs pour les morts.": "Bérenger has strung a rope across the road and charges for passage. He even has a rate for the dead.",
-  "Fermer les yeux et garder la farine": "Look away and keep the flour",
-  "Le faire fouetter au carrefour": "Have him flogged at the crossroads",
-  "Les comptes de Bérenger": "Bérenger's Accounts",
-  "Bérenger apporte votre moitié dans un sac de farine. Il manque un tiers, et la farine est meilleure que la vôtre.": "Bérenger brings your half in a flour sack. A third is missing, and the flour is better than yours.",
-  "Fournir le banquet": "Supply the feast",
-  "Fournir seulement la garde": "Supply only the guards",
-  "Interdire la noce": "Forbid the wedding",
-  "La noce de mi-chemin": "The Halfway Wedding",
-  "Une fille d'Hautecombe épouse un garçon d'ici. Les deux familles veulent la noce au milieu de la route, exactement au milieu.": "A girl from Hautecombe is marrying a boy from here. Both families want the wedding in the middle of the road, the exact middle.",
-  "La gracier et la payer": "Pardon and pay her",
-  "La gracier sans la payer": "Pardon her, unpaid",
-  "La renvoyer à ses fossés": "Send her back to her ditches",
-  "Le raccourci de Tiphaine": "Tiphaine's Shortcut",
-  "Tiphaine, contrebandière, connaît chaque fossé entre ici et Hautecombe. Elle demande une grâce, et de l'or pour la fêter.": "Tiphaine, a smuggler, knows every ditch between here and Hautecombe. She wants a pardon, and gold to celebrate it.",
-  "Envoyer des bras la relever": "Send hands to right it",
-  "Racheter le sel au charretier": "Buy the salt from the carter",
-  "Laisser les vaches finir": "Let the cows finish",
-  "La charrette de sel": "The Salt Cart",
-  "Une charrette de sel a versé dans l'ornière, à une lieue des murs. Les vaches des voisins sont déjà arrivées.": "A salt cart has tipped into a rut, a league from the walls. The neighbours' cows got there first.",
-  "Les deux moitiés": "The Two Halves",
   "Vos terres sont coupées en deux, et la route qui les reliait n'est plus à vous. Hautecombe tient encore, de l'autre côté.": "Your lands are cut in two, and the road that joined them is no longer yours. Hautecombe still holds, on the far side.",
-  "Prendre la terre de mi-chemin": "Take the halfway land",
-  "Chasser l'ennemi de la route et relier Hautecombe": "Drive the enemy off the road and relink Hautecombe",
-  "Allumer deux braseros le long de la route": "Light two braziers along the road",
-  "Donner à Hautecombe sa propre terre à cultiver": "Give Hautecombe a land of its own to farm",
-  "Planter votre bannière au-delà d'Hautecombe": "Plant your banner beyond Hautecombe",
-  "Hautecombe a renvoyé un pigeon tout neuf. Le billet dit : « Treize bouches, quarante pains. Restez dîner. »": "Hautecombe has sent a brand-new pigeon. The note reads: \"Thirteen mouths, forty loaves. Stay for dinner.\""
+  "Hautecombe a renvoyé un pigeon tout neuf. Le billet dit : « Treize bouches, quarante pains. Restez dîner. »": "Hautecombe has sent a brand-new pigeon. The note reads: \"Thirteen mouths, forty loaves. Stay for dinner.\"",
+  "Le dernier pigeon": "The Last Pigeon",
+  "Hautecombe a renvoyé son dernier pigeon, plumé. Le billet dit : « Treize bouches, onze pains. Dites-nous lesquels. »": "Hautecombe has sent back its last pigeon, plucked. The note reads: \"Thirteen mouths, eleven loaves. Tell us which.\"",
+  "Désigner les deux plus vieux": "Name the two oldest",
+  "Faire passer du grain de nuit": "Smuggle grain by night",
+  "Laisser le billet sans réponse": "Leave the note unanswered",
+  "Les bornes déplacées": "The Moved Milestones",
+  "Un charretier a suivi les bornes déplacées jusqu'au ravin. Son fils de huit ans est revenu seul, avec le fouet.": "A carter followed the moved milestones into the ravine. His eight-year-old son came back alone, holding the whip.",
+  "Donner les rênes au fils": "Give the boy the reins",
+  "Replanter les bornes au mortier": "Set the milestones in mortar",
+  "Attendre la prochaine charrette": "Wait for the next cart",
+  "Le péage de Bérenger": "Bérenger's Toll",
+  "Bérenger tient la route avec une corde et trois chiens. À la veuve du meunier, faute d'or, il a pris les chaussures.": "Bérenger holds the road with a rope and three dogs. The miller's widow had no gold, so he took her shoes.",
+  "Prendre la moitié des recettes": "Take half his takings",
+  "Racheter la corde et les chaussures": "Buy back rope and shoes",
+  "Le laisser tenir la route": "Let him hold the road",
+  "La part du gouverneur": "The Governor's Share",
+  "Bérenger apporte votre moitié dans un sac. Entre les pièces, il y a une alliance et quatre boutons d'enfant.": "Bérenger brings your half in a sack. Among the coins are a wedding ring and four buttons from a child's coat.",
+  "Tout fondre sans trier": "Melt it all, unsorted",
+  "Rendre l'alliance et les boutons": "Return the ring and buttons",
+  "Laisser le sac fermé": "Leave the sack closed",
+  "La noce de mi-chemin": "The Halfway Wedding",
+  "Une fille d'Hautecombe, vingt ans, est promise à un homme d'ici contre douze sacs. Elle a demandé si elle pouvait compter les sacs.": "A woman from Hautecombe, twenty, is promised to a man here for twelve sacks. She asked if she could count the sacks.",
+  "Célébrer et garder les sacs": "Hold it and keep the sacks",
+  "Payer les sacs, annuler la noce": "Pay the sacks, cancel the wedding",
+  "Laisser les familles s'arranger": "Let the families settle it",
+  "Le raccourci de Tiphaine": "Tiphaine's Shortcut",
+  "Tiphaine passe des gens par les fossés, la nuit, contre tout ce qu'ils ont. Elle offre son chemin en échange de la corde qui l'attend.": "Tiphaine takes people through the ditches at night for all they own. She offers her route in exchange for the rope awaiting her.",
+  "Prendre sa carte et la livrer": "Take her map, hand her over",
+  "Échanger sa grâce contre le chemin": "Trade a pardon for the route",
+  "La renvoyer à ses fossés": "Send her back to her ditches",
+  "La charrette de sel": "The Salt Cart",
+  "Une charrette de sel a versé dans l'ornière, avec le charretier dessous. Il parle encore, surtout du sel.": "A salt cart has tipped into a rut, with the carter beneath it. He is still talking, mostly about the salt.",
+  "Sauver le sel d'abord": "Save the salt first",
+  "Sacrifier des planches pour le sortir": "Use planks to free him",
+  "Attendre le dégel de l'ornière": "Wait for the rut to dry",
+  "La route d'Hautecombe": "The Road to Hautecombe",
+  "Revendiquer la Dernière-Borne, au-delà d'Hautecombe": "Claim Last Milestone, beyond Hautecombe",
+  "Revendiquer la Croisée, à mi-chemin d'Hautecombe": "Claim the Crossways, halfway to Hautecombe",
+  "Chasser les morts, puis revendiquer toutes les cases jusqu'à Hautecombe": "Drive off the dead, then claim every tile to Hautecombe",
+  "Construire deux braseros sur vos terres": "Build two braziers on your lands",
+  "Revendiquer le Clos-Neuf, à côté d'Hautecombe": "Claim New Close, next to Hautecombe",
+  "Hautecombe": "Hautecombe",
+  "La Croisée": "The Crossways",
+  "La Dernière-Borne": "Last Milestone",
+  "Le Clos-Neuf": "New Close"
  }
 }

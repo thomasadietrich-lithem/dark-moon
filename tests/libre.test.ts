@@ -8,6 +8,9 @@ import ESSAI from "./trames/essai.json";
 import { genererAvecTrame, problemes } from "../src/world/generation";
 import { TRAMES, textesTrame, type Trame } from "../src/data/trames";
 import { EN } from "../src/i18n/en";
+import { TERRAINS } from "../src/data/generation";
+import { caseCible, type CarteCible, type MesureCible } from "../src/core/cible";
+import { casesPrenables, rafraichirTrame } from "../src/world/trames";
 import { ESCOUADES_PAR_AGE } from "../src/data/batiments";
 import { OBJECTIFS, chargerObjectifs, type EtatObjectif } from "../src/data/objectifs";
 import { prochaine, batirCalendrier } from "../src/sim/metteur";
@@ -223,4 +226,35 @@ test("trames : aucun objectif de garde si l'âge de départ ne permet pas d'esco
     const age = (tr.depart?.age ?? [1, 5])[0] + gagnes;
     assert.ok(ESCOUADES_PAR_AGE[Math.min(5, age)] > 0, `${tr.id} : garde demandée à l'âge ${age}, sans escouade possible`);
   }
+});
+
+test("parties libres : chaque objectif de lieu se réalise (600 graines) et le chevron montre sa case", () => {
+  for (let g = 1; g <= 600; g++) {
+    const p = genererPartie(g);
+    assert.deepEqual(problemes(p), [], `graine ${g} (${p.trame})`);
+    const t = TERRAINS.find((x) => x.cle === p.terrain)!;
+    const miennes = new Set([p.citadelle, ...p.cases.map((c) => c.region)]);
+    const reliees = casesPrenables({ ...t, voisins: t.voisins.map((v) => v.filter((j) => miennes.has(j))) }, [p.citadelle]);
+    const carte: CarteCible = {
+      citadelle: p.citadelle, possede: (i) => miennes.has(i), fermee: () => false, biome: (i) => t.cases[i].b, voisins: (i) => t.voisins[i],
+      isolees: [...miennes].filter((i) => !reliees.has(i)), bande: () => 0,
+    };
+    for (const m of [...p.scenario.objectifs.map((o) => o.mesure), p.scenario.objectif_final_mesure] as (MesureCible | undefined)[]) {
+      if (!["possede", "lieu", "aucune_case_isolee", "attaque_detruite"].includes(m?.type ?? "")) continue;
+      const c = caseCible(m, carte);
+      assert.ok(c !== undefined && c >= 0 && c < t.cases.length, `graine ${g} (${p.trame}) : pas de chevron pour ${JSON.stringify(m)}`);
+      if (m!.type === "aucune_case_isolee") assert.ok(!miennes.has(c), "le chevron montre une case qui manque à la route");
+      if (m!.type === "possede" || m!.type === "lieu") assert.ok((p.scenario as { noms_lieux?: Record<number, string> }).noms_lieux?.[c], `${p.trame} : lieu ${c} sans nom`);
+    }
+  }
+});
+
+test("une partie libre commencée reprend les textes corrigés sans changer de cases", () => {
+  const p = genererPartie(4);
+  const vieux = structuredClone(p.scenario) as typeof p.scenario & { trame: string; noms_lieux?: Record<number, string> };
+  delete vieux.noms_lieux;
+  vieux.objectifs[0].texte = "Reprendre la ferme";
+  assert.ok(rafraichirTrame(vieux as unknown as Parameters<typeof rafraichirTrame>[0], TRAMES));
+  assert.deepEqual(vieux.objectifs, p.scenario.objectifs);
+  assert.deepEqual(vieux.noms_lieux, (p.scenario as { noms_lieux?: unknown }).noms_lieux);
 });
