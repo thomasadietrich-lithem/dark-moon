@@ -436,6 +436,15 @@ export class AnimatedMap {
   /** Région sous un point de la carte (null hors de l'île). */
   /** Masque de l'eau (rivières, lacs) : les troupes n'y marchent jamais. */
   private eau?: Uint8Array;
+  /**
+   * C574 (Thomas, 2026-12-22 19 h 13 : « ils ont toujours une barque pour traverser là où il y a clairement un pont ») :
+   * la barque ne se dessine que sur l'eau libre, jamais sur le tablier d'un pont (l'eau passe dessous) ni sans la
+   * recherche « Barques ». Sans elle, une escouade sur un pixel d'eau (berge, pont) marche.
+   */
+  enBarque(mx: number, my: number): boolean {
+    if (this.gele || !this.barques || !this.surEau(mx, my)) return false;
+    return !this.ponts.some(([px, py]) => (px - mx) ** 2 + (py - my) ** 2 < 60 * 60);
+  }
   surEau(mx: number, my: number): boolean {
     const x = Math.round(mx), y = Math.round(my);
     if (!this.eau || x < 0 || y < 0 || x >= MW || y >= MH) return false;
@@ -803,7 +812,9 @@ export class AnimatedMap {
       const lac = (bateau || (this.gele && !piste)) && r > 0 && this.caseDEau(r - 1);
       // barques : nos escouades traversent les lacs explorés, plus lentement ; jamais les rivières
       // C404 : en barque, nos escouades passent aussi un fleuve (plus lentement), là où il n'y a pas de pont
-      ok[m] = r && !cache(r - 1) && (libre || r === a + 1 || r === b + 1 || G.pont[m] || lac) && (G.sec[m] || lac || bateau) ? (G.sec[m] ? 1 : lac ? 3 : 4) : 0;
+      // C574 (Thomas, 2026-12-22 19 h 13 : « une barque là où il y a clairement un pont ») : le tablier d'un pont
+      // appartient souvent à la case du fleuve, jamais explorée ; la brume de cette case ne ferme pas le pont
+      ok[m] = r && (!cache(r - 1) || G.pont[m]) && (libre || r === a + 1 || r === b + 1 || G.pont[m] || lac) && (G.sec[m] || lac || bateau) ? (G.sec[m] ? 1 : lac ? 3 : 4) : 0;
     }
     const h = (gx: number, gy: number) => {
       const v = Math.sin(gx * 0.16 + a * 1.7) * Math.cos(gy * 0.19 + b * 2.3) + 0.6 * Math.sin((gx - gy) * 0.11 + a + b) + 0.4 * Math.cos(gx * 0.31 - gy * 0.07 + b);
@@ -819,7 +830,7 @@ export class AnimatedMap {
         for (const d of [-1, 1, -GW, GW, -GW - 1, -GW + 1, GW - 1, GW + 1]) {
           const k = m + d;
           if (k < 0 || k >= ok.length || Math.abs((k % GW) - mx) > 1) continue;
-          if (ok[k]) bord.push(k);
+          if (ok[k] && !G.pont[k]) bord.push(k);
         }
       }
       for (const k of bord) ok[k] = 0;
@@ -2188,13 +2199,13 @@ export class AnimatedMap {
         // rive (Thomas, 2026-12-17 22 h 16 : « le bateau s'est doublé ») ; l'hiver, le lac gelé se traverse à pied
         const pos = (r: number) => this.pointRecul(c.ch, c.L, r);
         const [bx, by, bdx, bdy] = pos(14);
-        const enBarque = !this.gele && this.surEau(bx, by);
+        const enBarque = this.enBarque(bx, by);
         if (enBarque) barque(g, bx, by, bdx, bdy, t, e.decalage * 10, Math.min(8, Math.max(4, c.hommes)));
-        const aPied = this.gele ? () => true : (x: number, y: number) => !this.surEau(x, y);
+        const aPied = (x: number, y: number) => !this.enBarque(x, y);
         // l'étendard monte dans la barque : plus de porteur (ni d'ombre) sur l'eau ou juste devant
         const porteurAPied = !enBarque && aPied(...(pos(0).slice(0, 2) as [number, number]));
         dessinerColonne(g, typeAllie(e.rang), c.hommes, pos, t, Math.round(e.decalage * 10), aPied, porteurAPied, aPied);
-      } else if (!this.gele && this.surEau(e.x, e.y)) barque(g, e.x, e.y, -1, 0.15, t, e.decalage * 10, Math.min(8, Math.max(4, e.hommes ?? 6)));
+      } else if (this.enBarque(e.x, e.y)) barque(g, e.x, e.y, -1, 0.15, t, e.decalage * 10, Math.min(8, Math.max(4, e.hommes ?? 6)));
       else dessinerEscouade(g, e.rang, e.x, e.y, t, e.decalage);
       // C374 (Thomas, 2026-12-20 15 h 50) : une escouade blessée garde sa barre de vie entre deux combats,
       // jusqu'à ce qu'elle soit soignée

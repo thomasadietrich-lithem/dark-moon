@@ -1744,4 +1744,6 @@ export const EN: Record<string, string> = {
   "Le duc Enguerrand vous a confié une citadelle, dix familles à nourrir et une lettre pour votre prédécesseur, messire Aymeric. Messire Aymeric est introuvable.": "Duke Enguerrand has given you a citadel, ten families to feed and a letter for your predecessor, Sir Aymeric. Sir Aymeric is nowhere to be found.",
   "Écrire ici": "Write here",
   "Agrandir les habitations : Maisons II": "Expand the dwellings: Houses II",
+  "Poster l'escouade sur une case produisant des ressources": "Station the squad on a tile that produces resources",
+  "Les squelettes corrompent les cases où ils s'arrêtent. Une escouade postée sur une case produisant des ressources la garde : elle se bat dès qu'une bande y entre, et purifie la case si elle est déjà souillée.": "Skeletons corrupt the tiles where they stop. A squad posted on a tile that produces resources guards it: it fights as soon as a band enters, and cleanses the tile if it is already tainted.",
 };

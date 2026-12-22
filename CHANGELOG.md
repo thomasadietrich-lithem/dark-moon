@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.385
+
+- C574 (Thomas, 22/12 19 h 13 : « ils ont toujours une barque pour traverser là où il y a clairement un pont ») : deux causes. (1) Sur le tablier d'un pont, l'escouade est sur des pixels d'eau : elle était dessinée en barque. La barque ne se dessine plus que sur l'eau libre, loin d'un pont, et seulement avec la recherche « Barques ». (2) Le tablier d'un pont appartient souvent à la case du fleuve, jamais explorée : sa brume fermait le pont, le trajet n'était pas trouvé et l'escouade traversait l'eau en ligne droite. Le pont reste ouvert sous la brume de sa case d'eau. Essai claude/outils/essai_trajets_c531.cjs étendu : missions 1 à 5 et 6 parties libres, aucun trajet sur l'eau ni en barque.
+- s03 rév. 41 (Thomas) : « Poster l'escouade sur une case produisant des ressources ».
+
 ## 0.0.384
 
 - C572 (Thomas, M2 objectif 5 : « la longue-vue a glitché sur la citadelle ») : pendant que la longue-vue de l'Éclaireur fouille, le halo doré de la citadelle (aide de l'objectif) se tait, et la lentille sort de la citadelle en fondu.
