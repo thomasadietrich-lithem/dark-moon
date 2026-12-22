@@ -8,6 +8,7 @@ import ESSAI from "./trames/essai.json";
 import { genererAvecTrame, problemes } from "../src/world/generation";
 import { TRAMES, textesTrame, type Trame } from "../src/data/trames";
 import { EN } from "../src/i18n/en";
+import { OBJECTIFS, chargerObjectifs, type EtatObjectif } from "../src/data/objectifs";
 import { prochaine, batirCalendrier } from "../src/sim/metteur";
 import { EV_INFLUENCE, versionLibre } from "../src/data/scenarios/influence";
 
@@ -194,5 +195,21 @@ test("partie libre : aucun personnage de la campagne dans ce que le joueur peut 
     for (const e of [...sc.evenements, ...(sc.lunes_sang ?? [])]) assert.ok(!noms.test(texte(e)), `graine ${g}, ${e.id}`);
     for (const o of sc.objectifs) assert.ok(!noms.test(o.texte), `graine ${g}, objectif ${o.id}`);
     assert.ok(!noms.test(`${sc.titre} ${sc.recit} ${sc.objectif_final} ${sc.fin_texte ?? ""}`), `graine ${g}`);
+  }
+});
+
+test("trames : un objectif « attaque détruite » en milieu de partie se remplit quand sa bande tombe", () => {
+  const avec = TRAMES.filter((t) => t.objectifs.some((o) => o.mesure?.type === "attaque_detruite"));
+  assert.ok(avec.length >= 2);
+  for (const tr of avec) {
+    chargerObjectifs(genererAvecTrame(3, undefined, tr)!.scenario);
+    for (const o of tr.objectifs) {
+      const m = o.mesure as { type: string; attaque?: string };
+      if (m.type !== "attaque_detruite") continue;
+      assert.ok(tr.attaques!.some((a) => a.id === m.attaque), `${tr.id} : attaque ${m.attaque} absente`);
+      const x = OBJECTIFS.find((y) => y.id === o.id)!;
+      assert.equal(x.mesure({ attaquesDetruites: [] } as unknown as EtatObjectif), 0);
+      assert.equal(x.mesure({ attaquesDetruites: [m.attaque!] } as unknown as EtatObjectif), 1);
+    }
   }
 });
