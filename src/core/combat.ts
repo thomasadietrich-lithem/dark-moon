@@ -63,6 +63,8 @@ export interface Bande {
   butFixe?: boolean;
   /** C540 (audit 0.0.345) : bande d'une sortie ordinaire des foyers, comptée dans le plafond des bandes au hasard. */
   hasard?: boolean;
+  /** C547 : gardien d'un foyer qu'on purifie (reste sur sa case). */
+  gardien?: boolean;
   /** Attaque surprise jusqu'à ce jour : la bande sort d'une case non explorée (Thomas, 2026-12-17). */
   surprise?: number;
   /** Jour jusqu'auquel une bande errante reste sur sa case. */

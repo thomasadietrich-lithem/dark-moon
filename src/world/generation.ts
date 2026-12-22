@@ -243,7 +243,7 @@ function genererBase(graine: number, terrains: Terrain[], trame?: Trame): Partie
     revision: undefined,
     objectif_final_mesure: loin ? ({ type: "possede", region: loin.i } as Scenario["objectif_final_mesure"]) : ({ type: "lune", rang: 1 } as Scenario["objectif_final_mesure"]),
   };
-  if (trame) poserTrame(scenario, trame, rng, roles, age, niveauDe(graine), visibles, an);
+  if (trame) poserTrame(scenario, trame, rng, roles, age, niveauDe(graine), visibles, an, t);
   return { graine, terrain: t.cle, citadelle, age, niveau: niveauDe(graine), anneaux: an, cases, recherches, controle: controler(t, citadelle, age), scenario, trame: trame?.id, roles };
 }
 
@@ -252,7 +252,7 @@ function genererBase(graine: number, terrains: Terrain[], trame?: Trame): Partie
  * campagne), metteur en scène et attaques. Les crânes suivent le niveau (douce −1, rude +1, au moins 1). Les stocks,
  * l'influence et la Peur de la trame sont ceux du niveau normal ; le niveau les règle comme le départ tiré.
  */
-function poserTrame(sc: Scenario, tr: Trame, rng: Rng, roles: Record<string, number>, age: number, niveau: number, visibles: Set<number>, an: number[]): void {
+function poserTrame(sc: Scenario, tr: Trame, rng: Rng, roles: Record<string, number>, age: number, niveau: number, visibles: Set<number>, an: number[], t: Terrain): void {
   const menace = tr.menaces?.length ? choisir(rng, tr.menaces) : undefined;
   const niv = NIVEAUX[niveau];
   const x = sc as Scenario & Record<string, unknown>;
@@ -295,7 +295,19 @@ function poserTrame(sc: Scenario, tr: Trame, rng: Rng, roles: Record<string, num
   // cordeau : tout ce qui est à plus de N pas de la citadelle reste fermé (sauf les cases des rôles)
   const fermer = d?.fermer_au_dela;
   if (fermer !== undefined) {
-    const garde = new Set(Object.values(roles));
+    // les cases des rôles restent ouvertes, avec un chemin le plus court jusqu'à la citadelle : sinon les bandes qui
+    // en sortent ne peuvent jamais marcher sur vous (robot, cordeau : dernière vague bloquée derrière les cases fermées)
+    const garde = new Set<number>();
+    for (const r of Object.values(roles)) {
+      let i = r;
+      garde.add(i);
+      while (an[i] > 1) {
+        const prec = (t.voisins[i] ?? []).filter((j) => an[j] === an[i] - 1).sort((a, b) => a - b)[0];
+        if (prec === undefined) break;
+        garde.add(prec);
+        i = prec;
+      }
+    }
     x.regions_fermees = an.map((v, i) => ({ v, i })).filter(({ v, i }) => v > fermer && !garde.has(i)).map(({ i }) => i);
   }
   // les cases des rôles se voient dès le départ (le joueur sait où aller)

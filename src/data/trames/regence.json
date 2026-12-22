@@ -1,6 +1,6 @@
 {
  "id": "regence",
- "revision": 2,
+ "revision": 3,
  "famille": "gouverner",
  "titre": "La régence",
  "synopsis": "Le vieux seigneur est mort sans héritier, et trois camps se partagent déjà ses meubles. Vous tenez les clés, pour l'instant.",
@@ -102,17 +102,6 @@
    "action_attendue": "impot"
   },
   {
-   "id": "rg_age",
-   "texte": "Faire entrer le pays dans l'âge suivant",
-   "categorie": "sav",
-   "difficulte": 2,
-   "mesure": {
-    "type": "age",
-    "but": "+1"
-   },
-   "action_attendue": "construction"
-  },
-  {
    "id": "rg_borne",
    "texte": "Planter votre propre sceau sur une terre nouvelle",
    "categorie": "ter",
@@ -126,9 +115,8 @@
  ],
  "objectif_final": "Chasser les pillards venus pour l'héritage",
  "objectif_final_mesure": {
-  "type": "ennemis_elimines",
-  "but": 3,
-  "depuis": "debut_objectif"
+  "type": "attaque_detruite",
+  "attaque": "rg_pillards2"
  },
  "objectif_final_action": "combat",
  "attaques": [
@@ -138,9 +126,9 @@
    "objectif": "final",
    "delai_jours": 5,
    "famille": "morts",
-   "cranes": 2,
+   "cranes": 1,
    "tuile": "@lisiere",
-   "but": "citadelle"
+   "but": "case_ressource"
   },
   {
    "id": "rg_pillards2",
@@ -150,7 +138,7 @@
    "famille": "morts",
    "cranes": 2,
    "tuile": "@lisiere",
-   "but": "case_ressource"
+   "but": "citadelle"
   },
   {
    "id": "rg_alerte",
@@ -777,7 +765,6 @@
   "Calmer la garnison : Miliciens sous 55 %": "Calm the garrison: Militia below 55%",
   "Calmer le temple : Clergé sous 55 %": "Calm the temple: Clergy below 55%",
   "Lever un impôt exceptionnel pour les dettes du mort": "Levy a special tax for the dead man's debts",
-  "Faire entrer le pays dans l'âge suivant": "Lead the land into the next age",
   "Planter votre propre sceau sur une terre nouvelle": "Set your own seal on a new land",
   "Chasser les pillards venus pour l'héritage": "Drive off the looters come for the inheritance",
   "Le pays vous a rendu les clés, cette fois en public. Le portrait du vieux seigneur penche un peu, et tout le monde fait semblant de ne pas le voir.": "The land has handed you the keys, in public this time. The old lord's portrait hangs a little crooked, and everyone pretends not to notice."

@@ -1,19 +1,19 @@
 {
  "id": "deux_moities",
- "revision": 2,
+ "revision": 3,
  "famille": "etendre",
  "titre": "Les deux moitiés",
  "synopsis": "Vos terres sont coupées en deux, et la route qui les reliait n'est plus à vous. Hautecombe tient encore, de l'autre côté.",
  "regle": "On commence avec un avant-poste isolé, dont la production est arrêtée. On ne s'étend pas en rond : on choisit un tracé, puis on garde un couloir mince. Chaque terre du chemin compte plus que toutes les autres.",
  "depart": {
   "age": [
-   1,
+   2,
    2
   ],
   "stocks": {
-   "or": 50,
-   "bois": 28,
-   "nourriture": 28
+   "or": 60,
+   "bois": 30,
+   "nourriture": 40
   },
   "influence": {
    "a": 30,
@@ -119,7 +119,7 @@
   },
   {
    "id": "dm_route",
-   "texte": "Dégager la route d'Hautecombe",
+   "texte": "Chasser l'ennemi de la route et relier Hautecombe",
    "categorie": "mil",
    "difficulte": 3,
    "mesure": {
@@ -565,7 +565,7 @@
   "Les deux moitiés": "The Two Halves",
   "Vos terres sont coupées en deux, et la route qui les reliait n'est plus à vous. Hautecombe tient encore, de l'autre côté.": "Your lands are cut in two, and the road that joined them is no longer yours. Hautecombe still holds, on the far side.",
   "Prendre la terre de mi-chemin": "Take the halfway land",
-  "Dégager la route d'Hautecombe": "Clear the road to Hautecombe",
+  "Chasser l'ennemi de la route et relier Hautecombe": "Drive the enemy off the road and relink Hautecombe",
   "Allumer deux braseros le long de la route": "Light two braziers along the road",
   "Donner à Hautecombe sa propre terre à cultiver": "Give Hautecombe a land of its own to farm",
   "Planter votre bannière au-delà d'Hautecombe": "Plant your banner beyond Hautecombe",

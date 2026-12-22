@@ -4,14 +4,15 @@
  * un nom / notification ») — règle du fil TROUPES, brief §14.
  *
  * Foyers : les bandes naissent de cases-foyers (lieu maudit du scénario, case corrompue à 100 %, case perdue, à défaut
- * les landes maudites les plus proches). Force 1 à 3 : +1 tous les 120 jours tant que personne n'y touche. Une case de
- * foyer reprise et dotée d'un brasero l'éteint pour de bon.
+ * les landes maudites les plus proches). Force 1 à 3 : +1 tous les 120 jours tant que personne n'y touche.
+ * C547 (Thomas, 2026-12-22, remplace « reprendre + brasero ») : une escouade sur le foyer le PURIFIE : autant de bandes
+ * gardiennes que sa force surgissent ; une fois toutes tuées, le foyer s'éteint pour de bon.
  * Fronts : chaque bande vise une de nos cases du bord, près de son foyer, de préférence sans escouade et avec un
  * bâtiment, jamais dans le même secteur (autour de la citadelle) que l'attaque précédente.
  * Aucun hasard ici : l'appelant passe son tirage (rng de la bataille, fixé par la graine).
  */
 
-export type Foyer = { tuile: number; force: number; depuis: number; eteint?: boolean };
+export type Foyer = { tuile: number; force: number; depuis: number; eteint?: boolean; /** C547 : bandes gardiennes d'une purification en cours */ gardiens?: number[] };
 
 /** Nombre de secteurs autour de la citadelle. */
 export const SECTEURS = 4;
@@ -24,7 +25,8 @@ export type ContexteFoyers = {
   /** cases-foyers possibles, par ordre de priorité (scénario, perdues, corrompues, landes) */
   sources: number[];
   possede: (id: number) => boolean;
-  brasero: (id: number) => boolean;
+  /** C547 : une bande (par son id) est encore en vie */
+  vivante: (id: number) => boolean;
   /** une escouade s'y tient ou s'y bat : le foyer ne monte pas */
   touche: (id: number) => boolean;
 };
@@ -34,7 +36,8 @@ export function majFoyers(liste: Foyer[], ctx: ContexteFoyers, jour: number): Fo
   const res = liste.map((f) => ({ ...f }));
   for (const f of res) {
     if (f.eteint) continue;
-    if (ctx.possede(f.tuile) && ctx.brasero(f.tuile)) { f.eteint = true; continue; }
+    // C547 : purification : tous les gardiens tués, le foyer s'éteint pour de bon
+    if (f.gardiens?.length && !f.gardiens.some((g) => ctx.vivante(g))) { f.eteint = true; f.gardiens = undefined; continue; }
     if (ctx.possede(f.tuile) || ctx.touche(f.tuile)) { f.depuis = jour; continue; }
     while (f.force < 3 && jour - f.depuis >= FOYER_MONTEE) { f.force++; f.depuis += FOYER_MONTEE; }
   }

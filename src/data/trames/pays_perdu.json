@@ -3,14 +3,14 @@
  "lunes_calendrier": {
   "continuer": true
  },
- "revision": 2,
+ "revision": 3,
  "famille": "reprendre",
  "titre": "Le pays perdu",
  "synopsis": "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. On ne bâtira rien avant d'avoir repris.",
  "regle": "L'armée passe avant l'économie. Les meilleures terres sont déjà occupées par des bandes qui ne bougent pas. On choisit l'ordre des reprises, on se soigne entre deux combats, et chaque terre reprise fait revenir du monde.",
  "depart": {
   "age": [
-   1,
+   2,
    3
   ],
   "stocks": {
@@ -57,17 +57,17 @@
    ],
    "pas_lac": true,
    "possede": false,
-   "loin_de": "@ferme"
+   "voisine_de": "@ferme"
   },
   {
    "id": "bourg",
    "anneau": [
-    3,
-    5
+    2,
+    4
    ],
    "pas_lac": true,
    "possede": false,
-   "loin_de": "@village"
+   "voisine_de": "@village"
   }
  ],
  "objectifs": [

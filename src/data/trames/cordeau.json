@@ -1,6 +1,6 @@
 {
  "id": "cordeau",
- "revision": 2,
+ "revision": 4,
  "famille": "tenir",
  "titre": "Pas une terre de plus",
  "synopsis": "Au-delà du cordeau, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.",
@@ -104,7 +104,7 @@
   },
   {
    "id": "ct_reprendre",
-   "texte": "Reprendre la terre que l'ennemi vous prendra",
+   "texte": "Chasser les incendiaires et reprendre la terre en feu",
    "categorie": "mil",
    "difficulte": 3,
    "mesure": {
@@ -113,11 +113,10 @@
    "action_attendue": "combat"
   }
  ],
- "objectif_final": "Abattre 8 crânes devant le cordeau",
+ "objectif_final": "Briser la dernière vague devant la citadelle",
  "objectif_final_mesure": {
-  "type": "ennemis_elimines",
-  "but": 8,
-  "depuis": "debut_objectif"
+  "type": "attaque_detruite",
+  "attaque": "ct_f4"
  },
  "objectif_final_action": "combat",
  "attaques": [
@@ -141,11 +140,16 @@
    "objectif": "ct_reprendre",
    "delai_jours": 3,
    "famille": "morts",
-   "cranes": 2,
+   "cranes": 1,
    "tuile": "@cote3",
    "but": "incendier",
    "bandes": 3,
    "cible": "frontiere",
+   "apparition": "sur_cible",
+   "feu_limite": {
+    "cases": 1,
+    "jamais_citadelle": true
+   },
    "garantie": {
     "jusqu_a": "case_perdue"
    }
@@ -176,9 +180,9 @@
    "objectif": "final",
    "delai_jours": 45,
    "famille": "morts",
-   "cranes": 3,
+   "cranes": 2,
    "tuile": "@cote3",
-   "but": "citadelle"
+   "but": "case_ressource"
   },
   {
    "id": "ct_f4",
@@ -585,8 +589,8 @@
   "Au-delà du cordeau, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.": "Beyond the chalk line all is lost, and no one will go looking for it. What lies inside remains, and they are coming from three sides.",
   "Allumer trois braseros sur vos terres": "Light three braziers on your lands",
   "Poster une escouade sur une terre qui produit": "Post a squad on a producing land",
-  "Reprendre la terre que l'ennemi vous prendra": "Win back the land the enemy takes",
-  "Abattre 8 crânes devant le cordeau": "Fell 8 skulls at the chalk line",
+  "Chasser les incendiaires et reprendre la terre en feu": "Drive off the fire-raisers and retake the burning land",
+  "Briser la dernière vague devant la citadelle": "Break the last wave at the citadel",
   "Le cordeau est usé jusqu'à la fibre, mais il n'a pas bougé d'un pas. Josse demande s'il peut récupérer sa cuisine.": "The chalk line is worn to the thread, but it has not moved a step. Josse asks if he can have his kitchen back."
  }
 }

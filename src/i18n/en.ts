@@ -1586,4 +1586,6 @@ export const EN: Record<string, string> = {
   "Faire enfermer le prêtre": "Have the priest locked up",
   "Plus personne au temple depuis la fête des moissons. Le prêtre prêche pour les bancs ; il trouve qu'ils écoutent mieux.": "No one has come to the temple since the harvest feast. The priest preaches to the pews; he finds they listen better.",
   "Envoyer le capitaine et ses hommes": "Send the captain and his men",
+  "Purifier": "Purify",
+  "Gardiens à vaincre": "Guardians to defeat",
 };

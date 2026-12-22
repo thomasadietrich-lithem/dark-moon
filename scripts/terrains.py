@@ -49,9 +49,10 @@ def voisines(n, ponts, eau, lacs):
                 X, Y = round(px + dx), round(py + dy)
                 if 0 <= X < W and 0 <= Y < H and ids[Y, X] > 0:
                     s.add(int(ids[Y, X]) - 1)
+        terres = [a for a in s if a not in lacs]   # pont sur un chenal : relie aussi deux rives qui ne se touchent pas (comme carte.ts)
         for a in s:
             for b in s:
-                if a < b and b in voisin[a] and a not in lacs and b not in lacs:
+                if a < b and (b in voisin[a] or len(terres) == 2) and a not in lacs and b not in lacs:
                     v[a].add(b); v[b].add(a)
     return [sorted(x) for x in v]
 
