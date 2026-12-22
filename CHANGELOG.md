@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.380
+
+- Campagne, objectifs « chasser la bande » (attaque_detruite) : le chevron suit la bande dès qu'on a le droit de la voir (règle de la brume) ; avant, il montre un lieu fixe qui ne la dévoile pas (cible_region, sinon le bâtiment à garder « garde_<bâtiment> », sinon la case d'où elle sort).
+
 ## 0.0.379
 
 - 9 objectifs ajoutés aux missions 1 à 4 (Thomas, 2026-12-22 12 h 54 : « Oui, tous »), pour viser 6 / 9 / 12 / 15 / 18 min : s01 rév. 56, s02 rév. 68, s03 rév. 40, s04 rév. 41, s05 rév. 58. Mesure « batiment » valable pour un objectif ordinaire ; le robot sait bâtir Pêcheurs, Élevage et Maisons ; temps du sablier provisoires (cairn_pris 60/90/130).
