@@ -19,6 +19,8 @@ import { CSS_BUG, ICONE_BUG, bugHtml, brancherBug } from "./bug";
 import { graineDe, normaliserGraine } from "../world/generation";
 import { partiesDuJour } from "../world/jour";
 import { CSS_LIBRE, libreHtml, rafraichirRestes } from "./libre";
+import { brancherStats, CSS_FIN_STATS, ongletsHtml, statsFinHtml, type StatsPartie } from "./statistiques";
+import { hydrater } from "./pictostexte";
 
 declare const __VERSION__: string;
 declare const __CAMPAGNE__: string[];
@@ -41,6 +43,8 @@ export interface StatsFin {
   /** C154 : Peur et factions pas encore en jeu dans la mission (grisées à la fin) */
   peurActive?: boolean;
   influenceActive?: boolean;
+  /** Onglet Statistiques. */
+  partie: StatsPartie;
 }
 
 export interface ActionsMenu {
@@ -431,7 +435,7 @@ export class Menu {
     enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
     poserRegistre();
     const css = document.createElement("style");
-    css.textContent = CSS + CSS_STATS + CSS_BUG + CSS_LIBRE;
+    css.textContent = CSS + CSS_STATS + CSS_FIN_STATS + CSS_BUG + CSS_LIBRE;
     document.head.appendChild(css);
     this.root.className = "m5";
     const fond = document.createElement("div");
@@ -837,7 +841,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
     }
     const fa = s.factions;
     const barre = (v: number, c: string) => `<div><div class="b"><i style="height:${Math.round(Math.min(100, v))}%;background:${c}"></i></div></div>`;
-    return `<div class="fin parch${f.victoire ? "" : " def"}"><h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>`}
+    return `<div class="fin parch${f.victoire ? "" : " def"}">${ongletsHtml()}<h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>`}
 <div class="fb"><div class="fbh"><span class="lab">${t("Votre avis sur ce scénario")}</span><span class="note">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span></div><textarea class="com" maxlength="500" placeholder="${t("Ce qui vous a plu, ce qui vous a gêné… (facultatif)")}"></textarea><div class="fbb"><button class="btn sec" data-fbretour>${t("Retour")}</button><button class="btn" data-fbenvoi>${t("Envoyer mon avis")}</button></div></div>
 <div class="kpis">
  <div class="kpi"><div class="lab">${t("Durée")}</div><div class="v">${s.mois} ${t("mois")}</div><div class="s">${t("sur 36")}</div></div>
@@ -846,6 +850,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
  ${s.influenceActive === false ? `<div class="kpi gris"><div class="lab">${t("Factions")}</div><div class="v">—</div><div class="s">${t("pas encore en jeu")}</div></div>` : `<div class="kpi"><div class="lab">${t("Factions")}</div><div class="facs">${barre(fa.a, "#d9b45a")}${barre(fa.m, "#9fb4c8")}${barre(fa.c, "#c9a0d8")}<div class="leg">${t("Aristocrates")} ${Math.round(fa.a)} %<br>${t("Miliciens")} ${Math.round(fa.m)} %<br>${t("Clergé")} ${Math.round(fa.c)} %</div></div></div>`}
 </div>
 <div class="avis"><span class="succes"><span class="lab">${t("Succès")}</span><span class="pl"></span><span class="pl"></span><span class="pl"></span></span><span class="sepv"></span><span class="lab">${t("Votre avis")}</span><span class="note n1">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span><span class="sepv"></span><button class="plume" data-plume>${PLUME}<span>${t("Écrire un commentaire")}</span></button></div>
+${statsFinHtml(s.partie, f.victoire, f.victoire ? null : f.cause)}
 <div class="act">${f.suivante ? `<button class="btn" data-a="suivante">${t("Mission suivante")}</button>` : ""}<button class="btn${f.suivante ? " sec" : ""}" data-a="rejouer">${t("Rejouer")}</button><button class="btn sec" data-a="voircarte">${t("Voir la carte")}</button><button class="btn sec verrou" disabled title="${t("Bientôt")}">${CADENAS}${t("Mode sans fin")}</button><button class="btn sec" data-a="principal">${t("Menu principal")}</button></div></div>`;
   }
 
@@ -971,6 +976,10 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
       const lire = (): Record<string, { note?: number; com?: string; envoye?: boolean }> => { try { return JSON.parse(localStorage.getItem("dm_avis") ?? "{}"); } catch { return {}; } };
       const ecrire = (v: { note?: number; com?: string; envoye?: boolean }) => { const a = lire(); a[cle] = { ...a[cle], ...v }; try { localStorage.setItem("dm_avis", JSON.stringify(a)); } catch { /* stockage plein */ } };
       const fin = sc.querySelector<HTMLElement>(".fin");
+      if (fin) {
+        hydrater(fin);
+        brancherStats(fin, this.actions.stats().partie, this.fin!.victoire ? null : this.fin!.cause);
+      }
       // C406 (Thomas, 2026-12-20 19 h 32) : les étoiles d'avis dès l'écran de fin ; la plume ouvre le commentaire, étoiles rappelées
       const et = Array.from(sc.querySelectorAll<HTMLButtonElement>(".fb .note button"));
       const et1 = Array.from(sc.querySelectorAll<HTMLButtonElement>(".avis .note button"));

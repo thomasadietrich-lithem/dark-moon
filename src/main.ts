@@ -46,6 +46,9 @@ import { Jeu } from "./core/jeu";
 import { etatSable, tempsObjectif } from "./core/sablier";
 import { IMPATIENCE_JOURS } from "./data/temps";
 import { etoilesFin } from "./core/jeu";
+import { courbe, relever } from "./core/releves";
+import { REPERES } from "./data/reperes";
+import { TRAMES } from "./data/trames";
 import { FenetreEvenement, gravureUrl } from "./ui/evenement";
 import { poserEcheanceFrise, poserLuneNoire } from "./render/frise";
 import type { Effets, Evenement } from "./data/scenarios/s01";
@@ -1568,7 +1571,6 @@ let voileRoue = 0;
 let perfT = 0, perfN = 0, perfLent = 0;
 // réglages des menus (Paramètres, refonte validée par Thomas le 2026-12-18)
 let econome = false, texteK = 1, derniereImage = 0, imageSousMenu = 0, menuDepuis = 0;
-let popMax = 0, peurMax = 0;
 /**
  * Fil perf (2026-12-19, PC de Thomas, GPU intégré) : un banc de 30 ms au premier passage sur la carte. Si une passe
  * plein écran coûte plus de 1,2 ms, on démarre en densité 1 au lieu de 1,5 ou 2 (le jeu est limité par les pixels).
@@ -1816,6 +1818,7 @@ function draw(): void {
       const ev = rangL === 0 ? undefined : ls.find((x) => x.rang === rangL)
         ?? (rangL === 0 ? undefined : ls.some((x) => x.rang !== undefined) ? [...ls].filter((x) => (x.rang ?? 0) <= rangL).sort((a, b) => (b.rang ?? 0) - (a.rang ?? 0))[0] : ls[Math.min(rangL - 1, ls.length - 1)]);
       jeu.lunesSang++;
+      jeu.releves.lunes.push(Math.round(horloge.jour - jeu.debutPartie));
       banderLuneDeSang(SANG_DATE.ajout ? rangL : jeu.lunesSang);
       if (ev) sangEnAttente = { id: ev.id, a: performance.now() / 1000 + 2 };
     }
@@ -2207,8 +2210,7 @@ function draw(): void {
           morts: jeu.mortsMission,
         });
       }
-      popMax = Math.max(popMax, jeu.stocks.population);
-      peurMax = Math.max(peurMax, jeu.peur);
+      if (!finDePartie) relever(jeu.releves, jeu, horloge.jour - jeu.debutPartie, dt);
       // sons des changements d'état : chantier lancé, famine, paliers de Peur, influence
       {
         const n = jeu.chantiers.length;
@@ -5417,10 +5419,19 @@ function startMap(): void {
     },
     stats: () => ({
       mois: Math.max(1, Math.round((horloge.jour - jeu.debutPartie) / 30)),
-      population: jeu.stocks.population, populationMax: Math.max(popMax, jeu.stocks.population),
-      peur: jeu.peur, peurMax: Math.max(peurMax, jeu.peur),
+      population: jeu.stocks.population, populationMax: Math.max(jeu.releves.popMax, jeu.stocks.population),
+      peur: jeu.peur, peurMax: Math.max(jeu.releves.peurMax, jeu.peur),
       factions: { a: jeu.influence.aristocrates, m: jeu.influence.miliciens, c: jeu.influence.clerge },
       peurActive: dev.actif("peur"), influenceActive: dev.actif("influence"),
+      partie: {
+        points: courbe(jeu.releves, jeu, horloge.jour - jeu.debutPartie), lunes: jeu.releves.lunes, secondes: jeu.releves.secondes,
+        produit: jeu.releves.produit, jours: Math.round(horloge.jour - jeu.debutPartie), terres: jeu.casesPossedees,
+        combats: jeu.bataille.combatsOuverts, bandes: jeu.bataille.bandesDetruites, morts: jeu.mortsMission,
+        peurMax: Math.max(jeu.releves.peurMax, jeu.peur), objectifs: Math.min(jeu.objectif, OBJECTIFS.length), total: OBJECTIFS.length,
+        peurActive: dev.actif("peur"), influenceActive: dev.actif("influence"),
+        // partie libre : le repère est celui de son intrigue, reconnue à son premier objectif
+        repere: REPERES[jeu.mode === "campagne" ? SC.id : TRAMES.find((x) => x.objectifs[0]?.id === SC.objectifs[0]?.id)?.id ?? ""],
+      },
     }),
     qualite: (e) => {
       econome = e;
