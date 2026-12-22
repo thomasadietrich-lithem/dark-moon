@@ -80,7 +80,22 @@ export class Armee {
       if (map.hidden.has(id) || map.fermees.has(id) || out.some((c) => c.tuile === id)) continue;
       if (this.possede(id) || id === this.passage || map.voisinsTerre(id).some((v) => this.possede(v))) out.push({ tuile: id, bandes: [], poids: id === this.passage ? 7 : 2, quoi: "purifier" });
     }
+    // C560 : comme un joueur, il va purifier un foyer actif qui touche nos terres (les gardiens se battent ensuite)
+    for (const f of (jeu.foyers ?? []) as { tuile: number; eteint?: boolean; force: number }[]) {
+      if (f.eteint || map.hidden.has(f.tuile) || map.fermees.has(f.tuile) || out.some((c) => c.tuile === f.tuile)) continue;
+      if (this.possede(f.tuile) || map.voisinsTerre(f.tuile).some((v) => this.possede(v))) out.push({ tuile: f.tuile, bandes: [], poids: 4, quoi: "purifier le foyer" });
+    }
     return out.sort((a, b) => b.poids - a.poids);
+  }
+
+  /** C560 : une escouade en pleine forme, posée sur un foyer actif, le purifie par la roue de la case. */
+  private purifier(e: Escouade): boolean {
+    if (e.vers !== undefined || (e.pv ?? 1) < (e.pvMax ?? 1) * 0.9 || this.p.jeu().bataille.combatSur(e.tuile)) return false;
+    const c = this.p.choixPour(e.tuile).find((x) => x.picto === "purifier" && !x.bloque);
+    if (!c?.valider) return false;
+    c.valider();
+    this.noter(`escouade ${e.id} purifie le foyer ${e.tuile}`);
+    return true;
   }
 
   /** Fait marcher une escouade, en touchant l'escouade puis la case, comme le joueur. */
@@ -135,6 +150,7 @@ export class Armee {
         } else prises.add(e.tuile);
         continue;
       }
+      if (this.purifier(e)) { prises.add(e.tuile); continue; }
       if (e.vers !== undefined) {
         const c = cibles.find((x) => x.tuile === e.vers);
         // en route : on ne change d'avis que si le combat est devenu perdu

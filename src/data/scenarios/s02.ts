@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 66,
+ "revision": 67,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -237,13 +237,13 @@ export const S02: Scenario = {
          "gain": {
           "nou": 8
          },
-         "texte": "Un sac de grain oublié a été retrouvé derrière l'autel."
+         "texte": "Derrière l'autel, le prêtre Odon a retrouvé des sacs de grain oubliés. Il dit que les dieux ont répondu."
         },
         {
          "effets": {
           "c": 1
          },
-         "texte": "Les dieux sont restés silencieux."
+         "texte": "Les dieux n'ont rien envoyé. Le temple, lui, s'est rempli de gens venus attendre."
         }
        ],
        "note": "Thomas, 2026-12-21 18 h 45 : « on avait prévu de mettre quelques ? en impact ». Option à effet caché : la fenêtre montre « ? » à la place des effets ; au choix, le jeu tire l'une des issues (chance égale), puis une notification dit ce qui s'est passé."

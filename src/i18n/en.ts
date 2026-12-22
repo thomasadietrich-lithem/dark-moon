@@ -1701,4 +1701,12 @@ export const EN: Record<string, string> = {
   "On n'a pas retrouvé la plaque à votre nom. On a retrouvé les gonds, tordus.": "The plate with your name was not found. The hinges were, bent out of shape.",
   "Brûler le temple, portes fermées": "Burn the temple, doors shut",
   "Le faire rappeler contre de l'or": "Pay to have him recalled",
+  "Vous avez choisi": "You chose",
+  "Rien ne change.": "Nothing changes.",
+  "Derrière l'autel, le prêtre Odon a retrouvé des sacs de grain oubliés. Il dit que les dieux ont répondu.": "Behind the altar, the priest Odon found forgotten sacks of grain. He says the gods have answered.",
+  "Les dieux n'ont rien envoyé. Le temple, lui, s'est rempli de gens venus attendre.": "The gods sent nothing. The temple, though, filled with people who came to wait.",
+  "L'eau s'est éclaircie toute seule. Personne n'a cherché à qui était la chaussure.": "The water cleared on its own. No one asked whose shoe it was.",
+  "L'eau a rendu des familles malades. Il a fallu jeter le pain pétri avec elle.": "The water made whole families sick. The bread kneaded with it had to be thrown out.",
+  "Le noyé est revenu trois fois contre les barques. Les pêcheurs ne sortent plus seuls.": "The drowned man came back against the boats three times. The fishermen no longer go out alone.",
+  "Au matin, les filets sont pleins : les poissons étaient venus au corps. Les pêcheurs les ont vendus sans dire d'où ils venaient.": "By morning the nets are full: the fish had come to the body. The fishermen sold them without saying where they came from.",
 };
