@@ -57,7 +57,7 @@ function placerAngles(choix: Choix[], sx: number, sy: number, R: number, rx: num
   return out;
 }
 
-export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Cadenas avec ce texte (ex. « Mission 3 ») : règle grisée par la prise en main. */ verrou?: string; /** Mot du bouton du ruban (« Construire » par défaut, « Lancer », « Envoyer »…). */ action?: string; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string; /** Ce qu'apporte (flèche verte ↗) ou coûte chaque mois (flèche rouge ↘) le bâtiment (Thomas, 2026-12-19 10 h 17). */ fleches?: { picto: string; haut: boolean }[]; /** Cases revendiquées demandées et possédées (passage d'âge, C245). */ cases?: { n: number; a: number }; /** Prix majoré (case perdue à reprendre, C346) : affiché en orange. */ prixOrange?: boolean; /** C359 : pas encore débloqué par sa recherche : pastille en gris transparent. */ gris?: boolean; /** C379 : segment « Rechercher » (bordure bleue et marque du Domaine), placé avant « Construire ». */ recherche?: boolean; /** C441 : avancement (0 à 1) d'une recherche lancée, en anneau autour de la pastille ; null = pas lancée. */ progres?: () => number | null; /** C486 (Thomas, 2026-12-21 18 h 37 : « il me dit Gratuit ») : recherche mise en file, payée à son démarrage. */ prixPlusTard?: boolean }
+export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Cadenas avec ce texte (ex. « Mission 3 ») : règle grisée par la prise en main. */ verrou?: string; /** Mot du bouton du ruban (« Construire » par défaut, « Lancer », « Envoyer »…). */ action?: string; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string; /** Ce qu'apporte (flèche verte ↗) ou coûte chaque mois (flèche rouge ↘) le bâtiment (Thomas, 2026-12-19 10 h 17). */ fleches?: { picto: string; haut: boolean }[]; /** Cases revendiquées demandées et possédées (passage d'âge, C245). */ cases?: { n: number; a: number }; /** Prix majoré (case perdue à reprendre, C346) : affiché en orange. */ prixOrange?: boolean; /** C359 : pas encore débloqué par sa recherche : pastille en gris transparent. */ gris?: boolean; /** C379 : segment « Rechercher » (bordure bleue et marque du Domaine), placé avant « Construire ». */ recherche?: boolean; /** C441 : avancement (0 à 1) d'une recherche lancée, en anneau autour de la pastille ; null = pas lancée. */ progres?: () => number | null; /** C486 (Thomas, 2026-12-21 18 h 37 : « il me dit Gratuit ») : recherche mise en file, payée à son démarrage. */ prixPlusTard?: boolean; /** Annexion refusée : case non reliée à la citadelle (chaîne brisée et texte sous le bouton). */ isole?: boolean }
 
 function dessin(p: string, d: number, alpha = 1, style?: string): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -122,6 +122,7 @@ export class MenuCirculaire {
       .rad .it.rch span{color:#cfe0ff}
       .rad .it .an{position:absolute;left:50%;border-radius:50%;pointer-events:none;transform:translateX(-50%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));filter:drop-shadow(0 0 3px rgba(127,180,255,.8))}
       .rad .it.gris canvas{filter:grayscale(1) brightness(.85);opacity:.45}
+      .rad .fi .iso{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;padding:2px 10px;border-radius:10px;background:rgba(28,36,50,.82);border:1px solid rgba(150,175,205,.9);color:#dce6f2;font-size:12px;opacity:1!important;filter:none!important}
       .rad .it.neuf canvas{animation:radneuf 1.4s ease-out 2}
       @keyframes radneuf{0%{box-shadow:0 0 0 0 rgba(255,214,120,.95)}70%{box-shadow:0 0 0 14px rgba(255,214,120,0)}100%{box-shadow:0 0 0 0 rgba(255,214,120,0)}}
       .rad .it.verr canvas{filter:grayscale(.8) brightness(.7);border-color:rgba(200,190,170,.35)}
@@ -467,6 +468,14 @@ export class MenuCirculaire {
     if (c.bloque) {
       f.classList.add("gris");
       f.title = c.bloque;
+    }
+    // annexer derrière un fleuve (Thomas, 2026-12-22 10 h 28) : la chaîne brisée des cases isolées et « Non reliée à la citadelle »
+    if (c.isole && c.bloque) {
+      const e = document.createElement("div");
+      e.className = "iso";
+      e.innerHTML = `<svg viewBox="0 0 24 12" width="24" height="12"><path d="M8.6 3.6 A4.2 2.7 -28 1 0 9 8.2" fill="none" stroke="#bed2e6" stroke-width="1.7" stroke-linecap="round"/><path d="M15.4 8.4 A4.2 2.7 -28 1 0 15 3.8" fill="none" stroke="#bed2e6" stroke-width="1.7" stroke-linecap="round"/><path d="M11.2 2.2 L12.6 4.2 M12.8 9.8 L11.4 7.8" stroke="#ff9a7a" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+      e.append(c.bloque);
+      f.append(e);
     }
     f.style.left = `${sx}px`;
     f.style.top = `${sy - 26}px`;

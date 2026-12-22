@@ -1173,6 +1173,10 @@ export class AnimatedMap {
   }
 
   /** La case touche-t-elle une case possédée ? */
+  /** Case qui touche notre territoire seulement de l'autre côté de l'eau (fleuve, chenal) : annexion refusée. */
+  toucheParEau(id: number): boolean {
+    return [...(this.reliesEau[id] ?? [])].some((j) => this.statuts.get(j) === "possede" && !this.caseDEau(j));
+  }
   toucheTerritoire(id: number): boolean {
     // un lac possédé se traverse en barque : on s'étend sur l'autre rive (Thomas, 2026-12-17 20 h 23, remplace le mur d'eau)
     return this.accesVers(id).some((j) => this.statuts.get(j) === "possede");

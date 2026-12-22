@@ -822,9 +822,10 @@ function choixRevendiquer(id: number): Choix {
     picto: "drapeau", nom: tr("Revendiquer"), detail: "", sansDuree: true, duree: DUREE_PRISE, prix, prixOrange: !!jeu.perdues?.includes(id),
     // jamais sur une case où l'ennemi est actif (Thomas, 2026-12-17 18 h 48)
     // C554 (Thomas, 2026-12-22 10 h 11) : une case qui porte un foyer actif ne se revendique pas avant d'être purifiée
-    bloque: ennemiSur(id) ? tr("Ennemis sur la case") : foyerSur(id) ? tr("Purifiez d'abord") : undefined,
+    bloque: ennemiSur(id) ? tr("Ennemis sur la case") : foyerSur(id) ? tr("Purifiez d'abord") : !relieeSiAnnexee(id) ? tr("Non reliée à la citadelle") : undefined,
+    isole: !ennemiSur(id) && !foyerSur(id) && !relieeSiAnnexee(id),
     valider: () => {
-      if (ennemiSur(id) || foyerSur(id)) return;
+      if (ennemiSur(id) || foyerSur(id) || !relieeSiAnnexee(id)) return;
       if (jeu.lancer({ tuile: id, type: "prise", debut: horloge.jour, duree: DUREE_PRISE }, prix)) map.setStatut(id, "conquete");
     },
   };
@@ -1349,7 +1350,8 @@ function jeuTap(mx: number, my: number): void {
   if (jeu.placesLibres(id) <= 0) return;
   const f = map.fiches[id];
   if (map.hidden.has(id)) return radial.proposer(sx, sy, fin(choixExplorer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
-  if (!map.statuts.get(id) && f.biome !== "landes" && map.toucheTerritoire(id)) return radial.proposer(sx, sy, fin(choixRevendiquer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
+  // annexer derrière un fleuve (Thomas, 2026-12-22 10 h 28) : la bulle s'ouvre quand même, grisée, avec la chaîne brisée
+  if (!map.statuts.get(id) && f.biome !== "landes" && (map.toucheTerritoire(id) || (!map.caseDEau(id) && map.toucheParEau(id)))) return radial.proposer(sx, sy, fin(choixRevendiquer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
   // C475 : une case en cendres ne se construit pas tant qu'elle n'a pas repoussé
   const cd = jeu.cendres?.[id];
   if (cd !== undefined && horloge.jour < cd + CENDRES_JOURS && map.statuts.get(id) === "possede") {
@@ -1461,6 +1463,27 @@ function finirChantiers(): void {
  * par la terre et les ponts ; une case perdue ou occupée par une bande coupe la chaîne (pas les cendres, C556) ; un lac annexé ne
  * sert pas de passage. Les cases à vous qu'on n'atteint pas sont isolées : rien n'y avance, tout reprend au retour.
  */
+/** Cases à vous reliées à la citadelle à pied (terre et ponts), lacs reliés compris : la règle de « Isolée ». */
+function relieesCitadelle(): Set<number> {
+  const relais = (id: number): boolean => map.statuts.get(id) === "possede" && !(jeu.contestees ?? []).includes(id) && !map.caseDEau(id);
+  const vu = new Set<number>([map.citadelle]);
+  const file = [map.citadelle];
+  while (file.length) {
+    const a = file.pop()!;
+    for (const v of map.voisinsTerre(a)) if (!vu.has(v) && relais(v)) { vu.add(v); file.push(v); }
+  }
+  return vu;
+}
+/**
+ * Annexer derrière un fleuve (Thomas, 2026-12-22 10 h 28 : « je devrais avoir un pictogramme qui m'en empêche en me
+ * disant non connecté à la citadelle ») : même règle que « Isolée ». Une case de terre doit toucher à pied (terre ou
+ * pont) une case reliée ; un lac, une rive reliée. Un lac gelé ne compte pas : la case serait isolée au dégel.
+ */
+function relieeSiAnnexee(id: number): boolean {
+  const vu = relieesCitadelle();
+  return map.caseDEau(id) ? map.voisins(id).some((v) => vu.has(v)) : map.voisinsTerre(id).some((v) => vu.has(v));
+}
+
 function casesIsolees(): number[] {
   // C556 (Thomas, 2026-12-22 10 h 14 : « une case qui a cramé devrait pas être isolée… elle est isolée si elle est
   // isolée ») : une case en cendres encore à vous relie ses voisines comme une autre

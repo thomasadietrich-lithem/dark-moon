@@ -1719,4 +1719,5 @@ export const EN: Record<string, string> = {
   "Ça traîne": "Falling behind",
   "Le temps presse": "Time is running out",
   "Impatience": "Impatience",
+  "Non reliée à la citadelle": "Not linked to the citadel",
 };

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.370
+
+- Annexer derrière un fleuve (Thomas, 2026-12-22 10 h 28) : toucher une case qui ne touche nos terres que par l'eau ouvre la bulle « Revendiquer » grisée, avec la chaîne brisée et « Non reliée à la citadelle » ; rien n'est payé. Même règle que « Isolée » (terre et ponts ; un lac gelé ne compte pas).
+
 ## 0.0.369
 
 - Roue en direct (Thomas, 2026-12-22 10 h 27 : « ça m'oblige à sortir de la roue et à re-rentrer ») : une recherche lancée depuis la roue la laisse ouverte, l'anneau bleu avance, puis la roue se refait sur place quand ses choix changent (recherche finie, âge, ressources) ; la pastille qui vient de s'ouvrir brille. Jamais sous un doigt posé ni avec un ruban ou un sous-menu ouvert. Une recherche en cours fait avancer le temps sous la roue de la citadelle.
