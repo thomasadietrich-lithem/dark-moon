@@ -26,13 +26,23 @@ interface Etat { peur: number; stocks: { population: number; or: number }; influ
 const point = (e: Etat, jour: number): Point =>
   [jour, e.peur, e.stocks.population, e.stocks.or, e.influence.aristocrates, e.influence.miliciens, e.influence.clerge].map(Math.round) as Point;
 
-/** À chaque image : les plus hauts, le temps réel (une image trop longue = appareil en veille, comptée 1 s), et un point tous les 10 jours. */
+/**
+ * À chaque image : les plus hauts, le temps réel (une image trop longue = appareil en veille, comptée 1 s), et un point
+ * tous les 10 jours. Un nouveau sommet de la Peur a aussi son point, pour que la courbe monte jusqu'au « au pire » affiché.
+ */
 export function relever(r: Releves, e: Etat, jour: number, dt: number): void {
+  const sommet = e.peur > r.peurMax;
   r.popMax = Math.max(r.popMax, e.stocks.population);
   r.peurMax = Math.max(r.peurMax, e.peur);
   r.secondes += Math.min(1, Math.max(0, dt));
   const der = r.points[r.points.length - 1];
   if (!der || jour - der[0] >= PAS_RELEVE) r.points.push(point(e, jour));
+  else if (sommet) {
+    // une montée continue déplace son dernier point au lieu d'en ajouter un par jour
+    const avant = r.points[r.points.length - 2];
+    if (der[0] === Math.round(jour) || (avant && jour - avant[0] < PAS_RELEVE)) r.points.pop();
+    r.points.push(point(e, jour));
+  }
 }
 
 /** Les points de la courbe, avec l'état du dernier jour au bout. */

@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.379
+
+- Écran de fin : onglet « Statistiques » à côté du « Récit » (Thomas, 2026-12-22) : courbe de la Peur, des habitants, de l'or ou des factions, durée réelle, combats, morts, production totale, et « Mieux que / Derrière le robot habile » avec trois réglettes. Relevés gardés dans la sauvegarde (src/core/releves.ts), repères du robot dans src/data/reperes.ts.
+- « Au plus haut » et « au pire » repartent de zéro à chaque partie (ils gardaient les valeurs de la précédente).
+
 ## 0.0.378
 
 - C545 bis : petits textes des menus (menu principal, fiche de mission, écran de fin, partie libre) à 11 px au moins.
