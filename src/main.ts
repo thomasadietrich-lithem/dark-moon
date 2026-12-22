@@ -43,6 +43,8 @@ import { MenuCirculaire, type Choix } from "./ui/radial";
 import { WidgetFactions, fiolesInfluence, EMBLEME, COUL } from "./ui/factions";
 import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu } from "./core/jeu";
+import { etatSable, tempsObjectif } from "./core/sablier";
+import { IMPATIENCE_JOURS } from "./data/temps";
 import { etoilesFin } from "./core/jeu";
 import { FenetreEvenement, gravureUrl } from "./ui/evenement";
 import { poserEcheanceFrise, poserLuneNoire } from "./render/frise";
@@ -2160,7 +2162,7 @@ function draw(): void {
         if (jeu.mode === "campagne") localStorage.setItem("dm_campagne", String(Math.max(Number(localStorage.getItem("dm_campagne") ?? 0), jeu.mission)));
         son.muette = true;
         son.jouer("victoire", 0.5);
-        const et = etoilesFin(horloge.jour - jeu.debutPartie, jeu.peur, jeu.mortsMission);
+        const et = etoilesFin(horloge.jour - jeu.debutPartie, jeu.peur, jeu.mortsMission, Object.keys(jeu.impatience ?? {}).length);
         stats.track("partie_fin", { ...etatStats(), issue: "victoire", etoiles: et });
         void stats.flush();
         const meilleures = (PREFS.lire("etoiles", {}) as Record<string, number>);
@@ -3372,7 +3374,34 @@ function combats(): void {
   // C323 : jours restants sur la barre d'objectif
   const delaiO = (oEnCours as { delai_jours?: number } | undefined)?.delai_jours;
   const debutO = delaiO && oEnCours ? jeu.objDebut[oEnCours.id] : undefined;
-  if (delaiO && debutO !== undefined && !finDePartie) objectif?.reste(Math.max(0, Math.ceil(debutO + delaiO - horloge.jour)));
+  // sablier d'objectif (Thomas, 2026-12-22, fiche EQUILIBRAGE « Temps attendu par objectif ») : il remplace les jours
+  // restants ; sur un objectif à délai, le sable compte ce délai (jours restants dans la bulle)
+  const tS = oEnCours && !finDePartie ? tempsObjectif(jeu.mode ?? "campagne", jeu.mission ?? 1, oEnCours.id, OBJECTIFS.map((o) => o.id)) : null;
+  const debS = oEnCours ? jeu.objDebut[oEnCours.id] : undefined;
+  if (delaiO && debutO !== undefined && !finDePartie) {
+    const f = Math.max(0, Math.min(1, (horloge.jour - debutO) / delaiO));
+    objectif?.reste(null);
+    objectif?.sablier({ etat: f < 0.5 ? 1 : f < 0.8 ? 2 : 3, r: 1 - f, delai: debutO + delaiO - horloge.jour });
+  } else if (tS && debS !== undefined && ech === null && oEnCours) {
+    objectif?.reste(null);
+    const ec = horloge.jour - debS;
+    const st = etatSable(tS, ec);
+    objectif?.sablier({ ...st, delai: null });
+    if (st.etat === 4) {
+      jeu.impatience ??= {};
+      if (jeu.impatience[oEnCours.id] === undefined) {
+        jeu.impatience[oEnCours.id] = 0;
+        journal.ajouter("alerte", tr("Le peuple s'impatiente"), tr("Objectif en retard : la Peur monte."));
+      }
+      const n = Math.floor((ec - tS[2]) / IMPATIENCE_JOURS);
+      if (n > jeu.impatience[oEnCours.id]) {
+        jeu.effrayer(n - jeu.impatience[oEnCours.id], "Impatience");
+        jeu.impatience[oEnCours.id] = n;
+      }
+    }
+  } else objectif?.sablier(null);
+  if (delaiO && debutO !== undefined && !finDePartie) { /* le sablier montre le délai */ }
+  else if (tS && debS !== undefined && ech === null) { /* le sablier remplace les jours restants */ }
   else if (ech !== null && !finDePartie) {
     const d = ((horloge.jour % 360) + 360) % 360;
     objectif?.reste(d < ech ? ech - d : 360 - d + ech);

@@ -1,0 +1,42 @@
+/**
+ * Sablier d'objectif (Thomas, 2026-12-22 : « si la personne commence à traîner, on le voit » ; crânes seuls refusés,
+ * sablier validé). Temps bon / moyen / mauvais en jours de jeu, comptés depuis le début de l'objectif (fil EQUILIBRAGE,
+ * fiche « Temps attendu par objectif » : 1,2 / 1,7 / 2,5 × la médiane des robots, au moins 25 / 45 / 75).
+ * Sable clair jusqu'au bon, ambre jusqu'au moyen, rouge jusqu'au mauvais ; au mauvais : crâne, « Le peuple
+ * s'impatiente », +1 Peur tous les 15 jours, −1 étoile.
+ */
+export type Temps = [bon: number, moyen: number, mauvais: number];
+
+/** Campagne : « m<mission>:<objectif> ». */
+export const TEMPS_CAMPAGNE: Record<string, Temps> = {
+  "m1:explore2": [45, 65, 95], "m1:champs1": [25, 45, 75], "m1:scierie": [25, 45, 75], "m1:stock30": [135, 190, 280],
+  "m1:maisons2": [25, 45, 75], "m1:relais": [35, 50, 75], "m1:reg6": [25, 45, 75], "m1:final": [45, 65, 95],
+  "m2:depot_vivres": [30, 45, 75], "m2:age2": [25, 45, 75], "m2:argiliere": [25, 45, 75], "m2:briqueterie": [145, 205, 300],
+  "m2:final": [105, 150, 220],
+  "m3:escouade": [45, 60, 90], "m3:traces": [120, 175, 255], "m3:bande1": [35, 55, 80], "m3:poste": [35, 45, 75],
+  "m3:braseros": [35, 50, 75], "m3:final": [105, 150, 220],
+  "m4:tour": [40, 55, 85], "m4:impot": [35, 50, 75], "m4:route": [60, 85, 125], "m4:age3": [140, 200, 290],
+  "m4:conseil": [115, 160, 235], "m4:final": [60, 85, 120],
+  "m5:pierre30": [200, 280, 415], "m5:mine_fer": [40, 55, 80], "m5:soldats2": [25, 45, 75], "m5:reprendre": [45, 65, 90],
+};
+
+/**
+ * Sans sablier : objectifs d'attente, objectifs à délai (le sable compte alors le délai), et les quatre objectifs trop
+ * longs à raccourcir d'abord (fiche EQUILIBRAGE).
+ */
+export const SANS_SABLIER = new Set(["m2:grenier50", "m4:carriere", "m5:age4", "m5:mine", "m5:tenir", "m5:final", "m5:peur30"]);
+
+/** Parties libres : par objectif de trame (« <trame>:final » pour la fin). Mesures du robot habile, 0.0.362. */
+export const TEMPS_LIBRE: Record<string, Temps> = {
+  rg_audiences: [170, 245, 360], rg_impot: [35, 50, 75], rg_borne: [25, 45, 75], "regence:final": [135, 190, 280],
+  dm_relais: [25, 45, 75], dm_route: [60, 90, 130], dm_feux: [70, 100, 150], dm_champ: [35, 50, 75], "deux_moities:final": [25, 45, 75],
+  tb_ble: [25, 45, 75], tb_camp: [130, 185, 275], tb_v1: [135, 190, 280], tb_foret: [25, 45, 75], tb_feux: [25, 45, 75],
+  tb_garde: [25, 45, 75], tb_v2: [130, 185, 270], "bouches:final": [125, 180, 265],
+  pp_ferme: [85, 120, 180], pp_garde: [25, 45, 75], pp_village: [25, 45, 75], pp_peur: [30, 45, 75], "pays_perdu:final": [35, 50, 75],
+  ct_feux: [25, 45, 75], ct_poste: [30, 45, 75], ct_reprendre: [40, 55, 80], "cordeau:final": [200, 285, 420],
+};
+/** Trames pas encore mesurées par le robot : pas de sablier tant qu'EQUILIBRAGE n'a pas donné leurs temps. */
+export const TRAMES_A_MESURER = new Set(["porte"]);
+
+/** Tous les 15 jours après le temps mauvais : +1 de Peur (cause « Impatience »). */
+export const IMPATIENCE_JOURS = 15;

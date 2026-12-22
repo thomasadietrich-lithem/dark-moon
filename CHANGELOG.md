@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.368
+
+- Sablier d'objectif (Thomas, 2026-12-22 ; temps du fil EQUILIBRAGE) : à la place des jours restants, un sablier dont le sable est clair jusqu'au temps bon, ambre jusqu'au moyen, rouge jusqu'au mauvais. Sable écoulé : crâne, « Le peuple s'impatiente » dans la cloche, +1 Peur tous les 15 jours (cause « Impatience ») et −1 étoile de fin. Objectif à délai : le sable compte le délai (jours restants dans la bulle). Pas de sablier sur les objectifs d'attente ni sur M2 grenier50, M4 carrière, M5 âge IV et mine, ni sur la trame « porte » (pas encore mesurée). src/data/temps.ts, src/core/sablier.ts, test de complétude.
+- s03 rév. 39 (ÉVÉNEMENTS) : attaques écrites alignées sur le plafond.
+
 ## 0.0.367
 
 - C570 (fil TROUPES) : missions 3 et 4 plus douces. Nouveau champ de scénario « bandes_max » [[objectif, n]] : au plus n bandes menaçantes en vie, écrites comprises, gardiens exclus (une attaque écrite attend sa place, la lune de sang reste dessous). s03 : 1 crâne au plus avant l'objectif 3, 2 ensuite, 2 bandes ; s04 : 2 puis 3 crânes, 2 puis 3 bandes. Robot habile : M3 6/6, M4 6/6.

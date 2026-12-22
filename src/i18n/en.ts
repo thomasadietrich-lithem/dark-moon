@@ -1713,4 +1713,10 @@ export const EN: Record<string, string> = {
   "L'escouade a été vaincue.": "The squad was defeated.",
   "L'escouade a quitté la case.": "The squad left the tile.",
   "Vous avez choisi : {o}": "You chose: {o}",
+  "Le peuple s'impatiente": "The people grow restless",
+  "Objectif en retard : la Peur monte.": "Objective overdue: Fear is rising.",
+  "Dans les temps": "On time",
+  "Ça traîne": "Falling behind",
+  "Le temps presse": "Time is running out",
+  "Impatience": "Impatience",
 };
