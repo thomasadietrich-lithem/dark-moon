@@ -1734,4 +1734,13 @@ export const EN: Record<string, string> = {
   "Pisteurs": "Trackers",
   "Deuxième pisteur": "Second tracker",
   "Deux explorations à la fois.": "Two explorations at once.",
+  "Cultiver un second champ pour les nouveaux venus": "Farm a second field for the newcomers",
+  "Suivre les pas de messire Aymeric jusqu'à la rive": "Follow Sir Aymeric's footsteps to the shore",
+  "Installer des Pêcheurs sur un lac": "Set up Fishers on a lake",
+  "Agrandir les Maisons pour les familles du gué": "Expand the Houses for the families of the ford",
+  "Revendiquer la friche du cairn": "Claim the wasteland by the cairn",
+  "Bâtir un Élevage pour les bergers de la lande": "Raise Livestock for the shepherds of the moor",
+  "Suivre les traces des morts dans le bois": "Follow the tracks of the dead into the woods",
+  "Chasser la bande qui revient de la lande": "Drive off the band returning from the moor",
+  "Chasser la bande qui menace la Carrière": "Drive off the band threatening the Quarry",
 };

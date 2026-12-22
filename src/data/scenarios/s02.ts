@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 67,
+ "revision": 68,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -15,8 +15,7 @@ export const S02: Scenario = {
  "titre": "Le premier hiver",
  "recit": "Le duc vous confie une vallée du sud, le seul lieu qu'Aymeric n'avait pas rayé de sa liste. L'hiver approche, le grenier est presque vide, et Gautier a déjà fait creuser trois tombes.",
  "duree_visee_min": [
-  12,
-  12
+  9
  ],
  "defaites": [
   "famine_totale"
@@ -66,6 +65,19 @@ export const S02: Scenario = {
    "action_attendue": "construction"
   },
   {
+   "id": "pecheurs",
+   "texte": "Installer des Pêcheurs sur un lac",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "construit",
+    "id": "pecheurs",
+    "but": 1
+   },
+   "action_attendue": "construction",
+   "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen)."
+  },
+  {
    "id": "argiliere",
    "texte": "Trouver une argilière avec l'éclaireur",
    "categorie": "ter",
@@ -91,6 +103,19 @@ export const S02: Scenario = {
     "defaut_region": 25,
     "note": "Thomas, 2026-12-20 10 h 25 : flèche d'objectif sur l'argile pendant la Briqueterie."
    }
+  },
+  {
+   "id": "maisons3",
+   "texte": "Agrandir les Maisons pour les familles du gué",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "batiment",
+    "id": "maisons",
+    "niveau": 3
+   },
+   "action_attendue": "construction",
+   "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen)."
   }
  ],
  "objectif_final": "Agrandir la Réserve de nourriture au niveau II",
@@ -477,6 +502,15 @@ export const S02: Scenario = {
    "citadelle",
    "eclaireur",
    "c_argile"
+  ],
+  "pecheurs": [
+   "arbre",
+   "c_bat",
+   "res_nou"
+  ],
+  "maisons3": [
+   "citadelle",
+   "res_or"
   ]
  },
  "devoilement": [
