@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.381
+
+- Sablier : temps de M4 et M5 remesurés sur la 0.0.379 (fil EQUILIBRAGE) ; sablier activé pour M4 Carrière, M5 âge IV et M5 Mine.
+
 ## 0.0.380
 
 - Campagne, objectifs « chasser la bande » (attaque_detruite) : le chevron suit la bande dès qu'on a le droit de la voir (règle de la brume) ; avant, il montre un lieu fixe qui ne la dévoile pas (cible_region, sinon le bâtiment à garder « garde_<bâtiment> », sinon la case d'où elle sort).
