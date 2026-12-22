@@ -88,7 +88,14 @@ def rendre(tache):
     ry_ = (PICTO_HAUT + PICTO_BAS) * D
     e = ((xx - fx) / (PICTO_DX * 2 * D)) ** 2 + ((yy - cy_) / ry_) ** 2
     picto = np.clip((1.35 - e) / .7, 0, 1)
-    al2 = al2 * reg * dedans * (1 - .65 * picto)
+    # la ruine ne porte que ses murs, poutres, gravats et champs brûlés : ailleurs le sol est celui du jeu (cendre)
+    champs = np.zeros(case2.M.shape, float)
+    for sorte, msk, _ in S2.sols:
+        if sorte in ("champ", "paturage", "potager"):
+            champs = np.maximum(champs, (np.asarray(msk) > 0).astype(float))
+    champs = ndimage.gaussian_filter(np.kron(champs, np.ones((D, D))), D * .8)[:al2.shape[0], :al2.shape[1]]
+    garde = np.clip(np.maximum(ndimage.gaussian_filter(obj, D * .6) * 1.8, champs), 0, 1)
+    al2 = al2 * garde * reg * dedans * (1 - .65 * picto)
     if os.environ.get("INTACT", "1") == "1":
         _ecrire(a, al, box, nom)
     _ecrire(a2, al2, box, nom + "_ruine")
