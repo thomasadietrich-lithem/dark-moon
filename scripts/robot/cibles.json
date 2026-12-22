@@ -1,8 +1,5 @@
 {
-  "lire": "Durée visée d'une mission, en minutes réelles, pour un joueur habile qui lit les textes. PROVISOIRE : proposé par le robot le 2026-12-22, à remplacer par les valeurs validées par Thomas (fil EQUILIBRAGE).",
-  "1": [2, 5],
-  "2": [3, 7],
-  "3": [4, 9],
-  "4": [7, 12],
-  "5": [9, 14]
+  "lire": "Durée visée d'une mission, en minutes réelles, textes lus. Thomas, carte du 2026-12-22 (fil EQUILIBRAGE) : 6, 9, 12, 15 et 18 min pour un joueur moyen ; l'habile en découle (environ 0,72 fois). Pas de cible pour le débutant.",
+  "habile": { "1": [3.5, 5], "2": [5.5, 7.5], "3": [7.5, 10], "4": [9.5, 12], "5": [11.5, 14.5] },
+  "moyen": { "1": [5, 7], "2": [8, 10], "3": [11, 13], "4": [14, 16], "5": [17, 19] }
 }

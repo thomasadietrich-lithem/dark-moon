@@ -168,7 +168,8 @@ if (controle) {
   const connus = JSON.parse(await readFile("scripts/robot/connus.json", "utf8"));
   const connu = (d) => connus.find((c) => c.regle === d.regle && (c.ou === "*" || c.ou === d.partie || c.ou === d.intrigue));
   // la durée médiane d'une mission gagnée, comparée à sa cible : à relire, ne bloque pas
-  const cibles = JSON.parse(await readFile("scripts/robot/cibles.json", "utf8"));
+  // les profils sans allure à eux (honnête, neutre) sont chronométrés comme un joueur habile
+  const cibles = profil === "debutant" ? {} : JSON.parse(await readFile("scripts/robot/cibles.json", "utf8"))[profil === "moyen" ? "moyen" : "habile"];
   for (const m of new Set(missions)) {
     const v = bilans.filter((b) => b.mission === m && b.issue === "victoire").sort((a, b) => a.minutes.total - b.minutes.total);
     const b = v[Math.floor(v.length / 2)], cible = cibles[m];
