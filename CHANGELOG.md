@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.359 — 2026-12-22
+
+- Parties libres : deux intrigues de plus, « Trop de bouches » (douce) et « Qui a ouvert la porte ? » (rude), avec 19 gravures ; la bibliothèque en compte 6.
+- Un objectif « détruire cette attaque » peut maintenant se trouver en milieu de partie.
+- Tests : cette mesure se remplit quand la bande tombe ; aucune trame ne demande une garde à un âge qui ne permet pas d'escouade.
+
 ## 0.0.358 — 2026-12-22
 
 - Parties libres branchées sur le metteur en scène (Thomas, 2026-12-22 : « chaque partie va être différente, sinon on jouera la même partie habillée autrement ») :
