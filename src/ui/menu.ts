@@ -422,7 +422,7 @@ export class Menu {
   private ongletPrm = 0;
   private missionVue = -1;
   /** Partie du jour choisie sur l'écran « Terres sauvages » (0 à 2). */
-  private jourVue = 1;
+  private jourVue = -1;
   private minuteurJour = 0;
   private fin: { cause: string; jour: number; victoire: boolean; etoiles: number; texte?: string; gravure?: string; suivante?: () => void; morts?: number } | null = null;
   private victoireOpts: { texte?: string; gravure?: string; suivante?: () => void; morts?: number } = {};
@@ -708,7 +708,6 @@ export class Menu {
 </div>${this.actions.signaler?.possible() ? `<button class="bug" data-a="bug">${ICONE_BUG}${t("Signaler un bug")}</button>` : `<a class="bug" target="_blank" rel="noopener" href="https://github.com/thomasadietrich-lithem/dark-moon/issues/new?title=${encodeURIComponent("Bug " + __VERSION__)}&body=${encodeURIComponent("Version " + __VERSION__ + "\n\nCe qui s'est passé :\n\nCe que j'attendais :\n")}">${ICONE_BUG}${t("Signaler un bug")}</a>`}<div class="ver">${t("version")} ${esc(__VERSION__)}</div>`;
     }
     if (e === "jouer") {
-      const etl = PREFS.lire<Record<string, number>>("etoiles", {}).libre ?? 0;
       // Thomas (2026-12-20 18 h 51) : la partie libre s'ouvre une fois la campagne La Lune Noire finie (5 missions) ;
       // l'atelier la garde ouverte pour essayer les graines
       // Thomas, 2026-12-20 21 h 28 : partie libre ouverte sans avoir fini la campagne (verrou levé pour la démo)
@@ -716,7 +715,7 @@ export class Menu {
       return `${retour}<div class="haut kick">${t("Nouvelle partie")}</div>
 <div class="choixjeu">
  <div class="voie panel"><div class="mgrand">${I.drapeau}</div><div class="kick">${t("Campagne")}</div><h2>${t("La Lune Noire")}</h2><div class="prog">${Math.min(5, gagnees)} / 5</div><div class="bas"><button class="btn" data-a="campagne">${t("Jouer")}</button></div></div>
- <div class="voie panel${libreOuverte ? "" : " ferme"}"><div class="mgrand">${I.carte}</div><div class="kick">${t("Partie libre")}</div><h2>${t("Terres sauvages")}</h2><div class="prog">${libreOuverte ? etoilesTxt(etl) : t("Terminez d'abord La Lune Noire")}</div><div class="bas"><button class="btn" data-a="jour">${t("Jouer")}</button></div></div>
+ <div class="voie panel${libreOuverte ? "" : " ferme"}"><div class="mgrand">${I.carte}</div><div class="kick">${t("Partie libre")}</div><h2>${t("Terres sauvages")}</h2><div class="prog">${libreOuverte ? t("Trois nouvelles parties chaque jour") : t("Terminez d'abord La Lune Noire")}</div><div class="bas"><button class="btn" data-a="jour">${t("Jouer")}</button></div></div>
 </div>`;
     }
     if (e === "boutique") {
@@ -881,7 +880,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
         this.fermer();
       },
       // parties du jour (Thomas, 2026-12-21) : l'écran « Terres sauvages », puis la partie choisie
-      jour: () => this.montrer("libre"),
+      jour: () => ((this.jourVue = -1), this.montrer("libre")),
       jourjouer: () => {
         const p = partiesDuJour(Date.now())[this.jourVue];
         if (!p) return;
@@ -1105,8 +1104,4 @@ function confirmerDeuxFois(el: HTMLElement | null, msg: string): boolean {
 
 function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
-function etoilesTxt(n: number): string {
-  return "★".repeat(n) + "☆".repeat(Math.max(0, 5 - n));
 }

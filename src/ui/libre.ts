@@ -41,6 +41,7 @@ export const CSS_LIBRE = `
 .m5 .pj .info{display:inline-flex;margin-top:3px;background:rgba(20,18,30,.72);padding:3px 7px;border-radius:7px}
 .m5 .lunes{display:inline-flex;gap:3px;vertical-align:middle}.m5 .lunes i{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff8e0,#f1d996 55%,#b99a55);box-shadow:0 0 4px rgba(255,230,160,.6)}
 .m5 .fiche.lj .illu{height:88px}.m5 .fiche.lj .illu img{height:82px}.m5 .fiche.lj .illu canvas.grav{width:110px;height:110px}.m5 .fiche.lj .fc{gap:5px;padding-top:8px}
+.m5 .fiche.vierge{top:150px}.m5 .fiche.vierge .desc{text-align:center;font-style:italic;padding:18px 6px}
 .m5 .fiche .dif{font-size:13px;display:flex;align-items:center;gap:7px}
 .m5 .fiche .finj{text-align:center;font-size:11px;color:#ffd678;opacity:.85;letter-spacing:.06em}
 .m5 .fiche .grj{display:flex;align-items:center;gap:6px;font-size:11px;opacity:.75}
@@ -62,14 +63,18 @@ export function libreHtml(parties: PartieDuJour[], sel: number, maintenant: numb
     return `<button class="pj n${p.niveau}${i === sel ? " sel" : ""}" data-p="${i}" style="left:${p.x}px;top:${p.y}px"><div class="med" style="background-image:url(${gravure(p.gravure)})">${et ? `<sup>${et}★</sup>` : ""}</div>`
       + `<div class="nom">${t(g.scenario.titre)}</div><div><span class="reste" data-fin="${p.fin}">${t("Disparaît dans")} ${resteTexte(p.fin, maintenant)}</span></div><div class="info">${lunes(p.niveau)}</div></button>`;
   }).join("");
+  const tete = `<div class="titrecamp"><button class="dos" data-a="retour">‹</button><div><div class="t1">${t("Terres sauvages")}</div><div class="t2">${t("Partie libre")} · ${t("Les parties du jour")}</div></div></div>
+<div class="jour"><img class="reg" src="${REGION}" alt="">${BOUSSOLE}${pins}</div>`;
+  // Thomas (2026-12-22) : aucune partie choisie à l'arrivée, la fiche reste vierge
   const p = parties[sel];
+  if (!p) return `${tete}<div class="fiche lj vierge panel"><div class="fc"><div class="desc">${t("Touchez une partie sur la carte pour la découvrir.")}</div></div></div>`;
   const g = partieDe(p.graine);
   const v = variationDe("libre", 0, g.terrain);
   const sc = g.scenario;
-  const desc = `${t("Objectif final :")} ${t(sc.objectif_final ?? "").toLowerCase()}.`;
+  // micro-synopsis de la partie, sans l'objectif final (Thomas, 2026-12-22)
+  const desc = t(sc.recit ?? "");
   const grj = atelier ? `<div class="grj">${t("Graine")} <input id="m5graine" inputmode="numeric" maxlength="6" value="${p.graine}"><button class="btn sec" data-a="libre">${t("Jouer")}</button></div>` : "";
-  return `<div class="titrecamp"><button class="dos" data-a="retour">‹</button><div><div class="t1">${t("Terres sauvages")}</div><div class="t2">${t("Partie libre")} · ${t("Les parties du jour")}</div></div></div>
-<div class="jour"><img class="reg" src="${REGION}" alt="">${BOUSSOLE}${pins}</div>
+  return `${tete}
 <div class="fiche lj panel"><div class="illu"><img src="${gravure(p.gravure)}" alt=""></div><div class="fc"><div class="kick">${t("Partie du jour")} · ${t("âge")} ${ROMAIN[g.age] ?? g.age}</div><b>${t(sc.titre)}</b>`
     + `<div class="dif">${t("Difficulté :")} ${lunes(p.niveau)} <small>${t(NIVEAUX[p.niveau].nom)}</small></div><div class="desc">${desc}</div>`
     + `<div class="mcarte"><img class="mm" src="${vignetteVariation(v.cle)}" alt=""><div class="nm"><small>${t("Carte")}</small>${t(CARTES[v.carte].nom)}</div></div>`

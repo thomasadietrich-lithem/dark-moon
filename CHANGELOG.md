@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.0.352
+
+- Partie libre (retours de Thomas sur téléphone, 2026-12-22) :
+  - chaque partie a son micro-synopsis (16 histoires, titre et deux phrases), sur la fiche du jour et au lancement, à la place du texte générique et de l'objectif final ;
+  - aucune partie choisie à l'arrivée sur « Terres sauvages » : la fiche reste vierge ;
+  - plus d'étoiles sur la tuile « Partie libre » ;
+  - les objectifs tirés demandent tous une action (passer l'âge, bâtir, s'étendre) : plus de réserves à attendre ni de ressource à découvrir. L'âge vient en premier, il ne peut pas être déjà atteint quand il s'affiche, et aucun objectif n'est rempli dès le départ (test).
+
 ## 0.0.351 — 2026-12-22
 
 - C542 (Thomas, 8 h 25) : sur Android, plus de sélection de texte ni de menu d'appui long dans le jeu ; les champs de saisie et le code joueur restent sélectionnables. Essai : claude/outils/essai_selection_c542.cjs.
