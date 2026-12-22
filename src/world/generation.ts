@@ -272,7 +272,16 @@ function poserTrame(sc: Scenario, tr: Trame, rng: Rng, roles: Record<string, num
   x.lunes_sang = tr.lunes_sang ? remplacer(tr.lunes_sang, roles, menace) : COMMUNS.lunes_sang.map((id) => parId.get(id)!).filter(Boolean);
   const met = remplacer(tr.metteur, roles, menace);
   x.metteur = { ...met, evenements: [...met.evenements, ...[...tires].map((id) => ({ id, reserve: "fond" as const }))] };
-  x.attaques = remplacer(tr.attaques ?? [], roles, menace).map((a) => ({ ...a, cranes: Math.max(1, a.cranes + niveau - 2) }));
+  const brutes = remplacer(tr.attaques ?? [], roles, menace);
+  x.attaques = brutes.map((a) => ({ ...a, cranes: Math.max(1, a.cranes + niveau - 2) }));
+  // une fin « crânes abattus » suit les crânes que ses vagues amènent vraiment à ce niveau (robot, cordeau en douce :
+  // 8 crânes demandés, 4 seulement amenés par les vagues du final)
+  const fm = x.objectif_final_mesure as { type?: string; but?: number } | undefined;
+  if (fm?.type === "ennemis_elimines" && fm.but) {
+    const finales = brutes.filter((a) => (a as { objectif?: string }).objectif === "final");
+    const ecart = finales.reduce((s, a) => s + a.cranes - Math.max(1, a.cranes + niveau - 2), 0);
+    x.objectif_final_mesure = { ...fm, but: Math.max(1, fm.but - ecart) } as Scenario["objectif_final_mesure"];
+  }
   x.fin_texte = tr.fin_texte;
   if (tr.lunes_calendrier) x.lunes_calendrier = tr.lunes_calendrier;
   x.fin_gravure = tr.fin_gravure;
