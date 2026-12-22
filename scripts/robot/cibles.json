@@ -1,0 +1,8 @@
+{
+  "lire": "Durée visée d'une mission, en minutes réelles, pour un joueur habile qui lit les textes. PROVISOIRE : proposé par le robot le 2026-12-22, à remplacer par les valeurs validées par Thomas (fil EQUILIBRAGE).",
+  "1": [2, 5],
+  "2": [3, 7],
+  "3": [4, 9],
+  "4": [7, 12],
+  "5": [9, 14]
+}

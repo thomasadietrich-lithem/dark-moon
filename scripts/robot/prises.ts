@@ -39,7 +39,6 @@ export interface Prises {
   evenements(): Evenement[];
   /** Point de l'écran montré par le chevron depuis la dernière lecture ; rien s'il n'a pas été peint. */
   chevron(): [number, number] | null;
-  cadrer(x: number, y: number): void;
   centreEcran(id: number): [number, number];
   escouades(): Map<number, { x: number; y: number; vers?: [number, number] }>;
   /** Intrigue tirée par une graine de partie libre. */
@@ -63,13 +62,18 @@ export interface Profil {
   prudence: number;
   /** Dans une partie libre, prend toujours la sortie neutre (2e option) d'un événement quand il peut la payer. */
   neutre?: boolean;
+  /** Compare le temps de retour d'un placement au plan, et prépare les matières rares à l'avance. */
+  calcul: boolean;
+  /** Erreur dans ses pesées, de 0 (aucune) à 1. */
+  bruit: number;
   /** Ne sait que ce que l'écran montre : le texte de l'objectif et le chevron, jamais la case écrite dans les données. */
   honnete?: boolean;
 }
 
 export const PROFILS: Record<string, Profil> = {
-  habile: { nom: "habile", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 2, prudence: 0.25 },
-  neutre: { nom: "neutre", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 2, prudence: 0.25, neutre: true },
-  moyen: { nom: "moyen", attention: 4, gestes: 1, prevoyance: 3, urgence: 1, avance: 0, prudence: 0.1 },
-  honnete: { nom: "honnete", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 0, prudence: 0.25, honnete: true },
+  debutant: { nom: "debutant", attention: 6, gestes: 1, prevoyance: 3, urgence: 1, avance: 0, prudence: 0, calcul: false, bruit: 0.35, honnete: true },
+  moyen: { nom: "moyen", attention: 3, gestes: 2, prevoyance: 5, urgence: 2, avance: 1, prudence: 0.1, calcul: false, bruit: 0.15, honnete: true },
+  habile: { nom: "habile", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 2, prudence: 0.25, calcul: true, bruit: 0, honnete: true },
+  neutre: { nom: "neutre", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 2, prudence: 0.25, calcul: true, bruit: 0, neutre: true },
+  honnete: { nom: "honnete", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 2, prudence: 0.25, calcul: true, bruit: 0, honnete: true },
 };

@@ -8,6 +8,8 @@ import { Armee } from "./armee";
 import { BATIMENT_DE, Domaine, type Envie } from "./domaine";
 import { Fenetres, coutDe } from "./fenetres";
 import { lire } from "./lecture";
+import { Balance, POIDS, RARES, type Pesee } from "./choix";
+import { Chrono, type Durees } from "./chrono";
 import { Controle } from "./regles";
 import type { Evenement } from "../../src/data/scenarios/s01";
 import { prochaineLuneDeSang } from "../../src/core/calendrier";
@@ -30,6 +32,9 @@ export interface Bilan {
   /** C564 : jours (depuis le début de la partie) du premier contact, plus long calme hors « tenir »/final, et bandes au
    * plus en marche vers nous en même temps avant l'objectif 3. Contact = bande vivante sur une de nos cases ou voisine. */
   contact: { premier: number | null; calmeMax: number; marcheMaxAvant3: number };
+  /** Minutes réelles estimées pour un joueur (chrono.ts), en tout, par poste et par objectif. */
+  minutes: Durees;
+  factions: Record<string, number>;
 }
 
 class Cerveau {
@@ -49,6 +54,9 @@ class Cerveau {
   private peurMax = 0;
   private clergeMax = 0;
   private stats = [{ bandesMax: 0, cranes: new Map<number, number>() }, { bandesMax: 0, cranes: new Map<number, number>() }];
+  private balance: Balance;
+  private chrono: Chrono;
+  private moisExplique = -1;
   private escVues = 0;
   private escPerdues = 0;
   private premierContact: number | null = null;
@@ -60,8 +68,10 @@ class Cerveau {
     const noter = (s: string): void => this.noter(s);
     this.fen = new Fenetres(p, noter, profil.neutre);
     this.dom = new Domaine(p, profil);
+    this.balance = new Balance(p, this.dom, profil, graine);
     this.armee = new Armee(p, profil, noter);
     this.controle = new Controle(p);
+    this.chrono = new Chrono(p, profil.nom);
     // le robot lit la fiche au moment où elle s'ouvre
     const f = p.evenement();
     if (f) {
@@ -75,6 +85,7 @@ class Cerveau {
 
   private noter(s: string): void {
     this.gestes++;
+    this.chrono?.geste(s);
     this.journal.push(`j${Math.round(this.p.horloge().jour - this.p.jeu().debutPartie)} ${s}`);
   }
 
@@ -110,6 +121,7 @@ class Cerveau {
     if (jeu.escouades.length < this.escVues) this.escPerdues += this.escVues - jeu.escouades.length;
     this.escVues = jeu.escouades.length;
     if (this.fini) return;
+    this.chrono.image(this.armee.alerte());
     if (this.fen.regler(this.courant)) return;
     if (this.p.objectif()?.ouvert) this.p.objectif()?.fermer();
     if (h.enPause) return;
@@ -158,6 +170,13 @@ class Cerveau {
     return { nom: "épargne", prix, garder: true, faire: () => false };
   }
 
+  /** « Purifiez d'abord » : il faut une escouade, et l'âge qui permet d'en lever une. */
+  private pouvoirPurifier(r: number): Envie | null {
+    const jeu = this.p.jeu(), map = this.p.map();
+    if (map.hidden.has(r) || !this.p.choixRevendiquer(r).bloque || jeu.escouadesPrevues()) return null;
+    return jeu.maxEscouades() ? this.dom.escouade(true) : this.dom.recherche(`age${jeu.age + 1}`, true);
+  }
+
   /** Le prochain geste vers l'objectif en cours, d'après ce que le jeu en dit au joueur. */
   private versObjectif(i = this.p.jeu().objectif): (Envie | null)[] {
     if (this.tenu(i)) return [];
@@ -192,14 +211,14 @@ class Cerveau {
         if (k === "nourriture" || k === "bois") {
           if (jeu.capacite(k) < v) out.push(d.reserve(k, true));
           const solde = jeu.production()[k] - jeu.consommation()[k];
-          if (jeu.stocks[k] < v && !d.enChantier(k) && (solde <= 0 || (v - jeu.stocks[k]) / solde > 5)) out.push(d.produire(k, true));
+          if (jeu.stocks[k] < v && !d.enChantier(k) && (solde <= 0 || (v - jeu.stocks[k]) / solde > (this.profil.calcul ? 2 : 5))) out.push(d.produire(k, true));
         } else out.push(d.reunir(k, v, true));
         out.push(this.epargner({ [k]: v }));
       }
       return out;
     }
     if (t === "lieu" && m.region !== undefined) return [d.versCase(m.region, false, true)];
-    if (t === "possede" && m.region !== undefined) return [d.versCase(m.region, true, true)];
+    if (t === "possede" && m.region !== undefined) return [this.pouvoirPurifier(m.region), d.versCase(m.region, true, true)];
     if (t === "tour") {
       const l = (sc as { lieu_final?: { x: number; y: number } }).lieu_final;
       const r = l ? this.p.regionDe(l.x, l.y) : null;
@@ -248,62 +267,86 @@ class Cerveau {
     return null;
   }
 
-  /** Les envies du jour, de la plus pressée à la moins pressée. */
-  private envies(): (Envie | null)[] {
-    const jeu = this.p.jeu(), dev = this.p.dev(), d = this.dom;
-    const out: (Envie | null)[] = [];
+  /** Prix de l'objectif en cours et des `n` suivants. */
+  private prixAVenir(n: number): Prix[] {
+    const i = this.p.jeu().objectif, out: Prix[] = [];
+    for (let k = i; k <= i + n && k < this.p.objectifs().length; k++) if (!this.tenu(k)) out.push(this.dom.prixDe(this.mesure(k).m as Parameters<Domaine["prixDe"]>[0]));
+    return out;
+  }
+
+  /** Les envies du jour, pesées (choix.ts), de la plus lourde à la plus légère. */
+  private envies(): Pesee[] {
+    const jeu = this.p.jeu(), dev = this.p.dev(), d = this.dom, jour = this.p.horloge().jour;
+    const out: (Pesee | null)[] = [];
+    const mettre = (poids: number, ...l: (Envie | null)[]): void => { l.forEach((e, i) => { if (e) out.push({ ...e, poids: poids - i * 0.01 }); }); };
+    // tout ce qui reste à payer dans la partie, et ce qu'il faut préparer tout de suite
+    const plan = this.balance.plan(this.prixAVenir(99)), proche = this.balance.plan(this.prixAVenir(this.profil.avance));
     const peur = dev.actif("peur") ? jeu.peur : 0;
-    // 1. l'affaire du losange : garder de quoi payer la bonne réponse
+    // l'affaire du losange : garder de quoi payer la bonne réponse
     const ev = this.fen.enAttente();
     if (ev) {
-      const i = this.fen.meilleure(ev, false), o = ev.o[i];
-      if (this.fen.payable(o)) out.push({ nom: "ouvrir l'affaire", prix: coutDe(o) as Prix, faire: () => { this.p.ouvrirAlerte(); return true; } });
-      else out.push(this.epargner(coutDe(o) as Prix));
+      const o = ev.o[this.fen.meilleure(ev, false)];
+      mettre(POIDS.affaire, this.fen.payable(o) ? { nom: "ouvrir l'affaire", prix: coutDe(o) as Prix, faire: () => { this.p.ouvrirAlerte(); return true; } } : this.epargner(coutDe(o) as Prix));
     }
     // une lune de sang est annoncée sur la frise : on n'y répond bien qu'en payant
-    const lune = dev.actif("peur") ? prochaineLuneDeSang(this.p.horloge().jour) : null;
-    if (lune !== null && lune - this.p.horloge().jour < 25) out.push(this.epargner({ bois: 8, or: 6 }));
-    // 2. ne pas mourir de faim ni de froid : ce qui manquera bientôt passe avant tout, le reste après l'objectif
+    const lune = dev.actif("peur") ? prochaineLuneDeSang(jour) : null;
+    if (lune !== null && lune - jour < 25) mettre(POIDS.lune, this.epargner({ bois: 8, or: 6 }));
+    // la faim et le froid : plus le manque est proche, plus il pèse
     const vivres = d.prevoir("nourriture"), bois = d.prevoir("bois");
-    const manque = (k: "nourriture" | "bois", mois?: number): (Envie | null)[] => {
-      const x = d.prevoir(k, mois);
-      return x.bas >= 3 ? [] : [x.sansLimite >= 3 ? d.reserve(k, true) : null, d.enChantier(k) ? null : d.produire(k, true)];
-    };
-    out.push(...manque("nourriture", this.profil.urgence), ...manque("bois", this.profil.urgence));
-    // 3. la Peur
-    if (peur >= 60) out.push(d.brasero(true));
-    // 4. une bande arrive et personne ne défend
-    if (dev.actif("escouade") && !jeu.escouadesPrevues() && this.armee.visibles().length) out.push(d.escouade(true));
-    // 5. loger tout le monde
-    if (jeu.stocks.population > jeu.logement()) out.push(d.maisons(true));
-    // des Maisons presque pleines freinent tout : habitants, impôt et loyers. C'est le meilleur placement du jeu
-    if (jeu.stocks.population >= jeu.logement() - 3 && vivres.bas >= 3) out.push(d.maisons(true));
-    // le bois sert à tout (feux, braseros, bâtiments) : il en faut un peu plus que les feux n'en brûlent
-    if (bois.solde < 3 && !d.enChantier("bois") && !jeu.sansHiver) out.push(d.produire("bois", true));
-    // des Soldats valent deux fois et demie des Miliciens : dès l'âge III, avant que les bandes ne grossissent
-    if (jeu.age >= 3 && jeu.rangMilitaire < 1 && jeu.escouades.length) out.push(d.recherche("troupes2", true));
-    // 6. rouvrir la route d'une case coupée, puis l'objectif
-    if (this.armee.passage !== null) out.push(d.versCase(this.armee.passage, true, true));
-    // rien à faire pour celui-ci (il attend une récolte, un combat) : prendre de l'avance sur les deux suivants
+    for (const k of ["nourriture", "bois"] as const) {
+      let mois = 1;
+      while (mois <= this.profil.prevoyance && d.prevoir(k, mois).bas >= 3) mois++;
+      if (mois > this.profil.prevoyance) continue;
+      const x = d.prevoir(k), poids = mois <= this.profil.urgence ? POIDS.survie - 2 * mois : POIDS.suivant - 2 * (mois - this.profil.urgence);
+      mettre(poids, x.sansLimite >= 3 ? d.reserve(k, true) : null, d.enChantier(k) ? null : d.produire(k, true));
+    }
+    // le bois sert à tout : il en faut un peu plus que les feux n'en brûlent
+    if (bois.solde < 3 && !d.enChantier("bois") && !jeu.sansHiver) mettre(POIDS.objectif + 1, d.produire("bois", true));
+    // la Peur
+    if (peur >= 20) mettre(this.balance.peur(peur), d.brasero(peur >= 45));
+    // la défense : les troupes qui approchent, contre celles qu'on a
+    const menace = this.armee.menace();
+    if (dev.actif("escouade") && jeu.escouadesPrevues() < jeu.maxEscouades()) {
+      const seul = !jeu.escouadesPrevues();
+      if (menace > 0 && seul) mettre(POIDS.defense, d.escouade(true));
+      else if (dev.actif("attaques") && vivres.bas >= 6 && jeu.stocks.population > 9) mettre(POIDS.fonds + 1 + 4 * Math.min(4, menace), d.escouade());
+    }
+    // des Soldats valent deux fois et demie des Miliciens : ils pèsent autant que les troupes d'en face
+    if (jeu.age >= 3 && jeu.rangMilitaire < 1 && jeu.escouades.length) mettre(POIDS.preparer - 8 + 4 * Math.min(4, this.armee.pire), d.recherche("troupes2", true));
+    if (jeu.stocks.population > jeu.logement()) mettre(POIDS.defense, d.maisons(true));
+    // des Maisons presque pleines freinent tout : habitants, impôt et loyers
+    const pleines = jeu.stocks.population >= jeu.logement() - 3 && vivres.bas >= 3 ? d.maisons(true) : null;
+    if (pleines) {
+      out.push(this.balance.placement(pleines, 4.5, plan));
+      const rare = d.financer(Object.fromEntries(RARES.map((k) => [k, pleines.prix[k] ?? 0])) as Prix);
+      if (rare) out.push(this.balance.placement({ ...rare, prix: { or: d.valeur(pleines.prix) } }, 4.5, plan) && { ...rare, garder: true, poids: POIDS.preparer });
+    }
+    // rouvrir la route d'une case coupée, puis l'objectif ; s'il attend, prendre de l'avance sur les suivants
+    if (this.armee.passage !== null) mettre(POIDS.passage, this.pouvoirPurifier(this.armee.passage), d.versCase(this.armee.passage, true, true));
     for (let i = jeu.objectif, n = 0; n <= this.profil.avance && i < this.p.objectifs().length; i++, n++) {
       const e = this.versObjectif(i).filter((x) => x !== null);
-      out.push(...e);
-      if (e.some((x) => x.garder && x.nom !== "épargne")) break;
+      mettre(n === 0 ? POIDS.objectif : POIDS.suivant - 3 * n, ...e);
     }
-    out.push(...manque("nourriture"), ...manque("bois"));
-    // le reste se paie sans toucher au fonds de roulement : deux mois de feux et de repas
+    // préparer les matières rares du plan pendant qu'on fait le reste
+    if (this.profil.calcul) for (const k of RARES) {
+      const v = Math.min(proche.prix[k] ?? 0, jeu.capacite(k));
+      if (v > jeu.stocks[k]) mettre(POIDS.preparer, d.reunir(k, v, true));
+    }
+    // le fonds de roulement : deux mois de feux et de repas ne se dépensent pas en confort
     const conso = jeu.consommation();
-    out.push(this.epargner({ bois: 2 * conso.bois, nourriture: conso.nourriture }));
-    // 7. le confort : Peur, logement, escouades, terres
-    if (peur >= 30) out.push(d.brasero());
-    if (dev.actif("escouade") && dev.actif("attaques") && jeu.escouadesPrevues() < jeu.maxEscouades() && vivres.bas >= 10 && jeu.stocks.population > 10) out.push(d.escouade());
-    if (jeu.stocks.or >= 25) out.push(d.explorerUne());
+    mettre(POIDS.fonds, this.epargner({ bois: 2 * conso.bois, nourriture: conso.nourriture }));
+    // les terres : elles rapportent tous les mois
+    const terre = d.annexerUne();
+    const vise = /^revendiquer (\d+)$/.exec(terre?.nom ?? "");
+    // chaque terre prise renforce les Miliciens : près de la limite, on s'arrête
+    const miliciens = dev.actif("influence") ? jeu.influence.miliciens : 0;
+    if (terre && vise && miliciens < 78) out.push(this.balance.placement(terre, d.gainCase(Number(vise[1])) * (miliciens > 60 ? 0.5 : 1), plan));
+    if (jeu.stocks.or >= 25 || !terre) mettre(POIDS.confort + 4, d.explorerUne());
     if (jeu.stocks.or >= 30) {
-      if (vivres.solde < 5) out.push(d.produire("nourriture"));
-      if (bois.solde < 3) out.push(d.produire("bois"));
-      out.push(d.annexerUne());
+      if (vivres.solde < 5) mettre(POIDS.confort + 3, d.produire("nourriture"));
+      if (bois.solde < 3) mettre(POIDS.confort + 3, d.produire("bois"));
     }
-    return out;
+    return this.balance.ranger(out);
   }
 
   private depenser(): void {
@@ -312,8 +355,9 @@ class Cerveau {
       const dispo = { ...jeu.stocks };
       let fait = false;
       this.manques.clear();
-      for (const e of this.envies()) {
-        if (!e) continue;
+      const liste = this.envies();
+      this.expliquer(liste);
+      for (const e of liste) {
         const payable = STOCKS.every((k) => (e.prix[k] ?? 0) <= 0 || (e.prix[k] ?? 0) <= dispo[k]);
         if (payable && e.nom !== "épargne" && e.faire()) {
           this.noter(e.nom);
@@ -322,13 +366,25 @@ class Cerveau {
           fait = true;
           break;
         }
-        if (e.garder) for (const k of STOCKS) {
+        if (!e.garder) continue;
+        // il manque des briques, de la pierre ou du fer : l'or ne dort pas en attendant, seule la matière est gardée
+        const rare = this.profil.calcul && RARES.some((k) => (e.prix[k] ?? 0) > jeu.stocks[k]);
+        for (const k of STOCKS) {
+          if (rare && !RARES.includes(k)) continue;
           dispo[k] -= e.prix[k] ?? 0;
           if (dispo[k] < 0) this.manques.add(k);
         }
       }
       if (!fait || this.p.evenement()?.ouvert) return;
     }
+  }
+
+  /** Dans le journal, une fois par mois : ses trois envies les plus lourdes. */
+  private expliquer(l: Pesee[]): void {
+    const m = Math.floor(this.p.horloge().jour / 30);
+    if (m === this.moisExplique) return;
+    this.moisExplique = m;
+    this.journal.push(`j${Math.round(this.p.horloge().jour - this.p.jeu().debutPartie)}    pèse : ${l.slice(0, 5).map((e) => `${e.nom} ${Math.round(e.poids)} (${Object.entries(e.prix).map(([k, v]) => `${v} ${k}`).join(", ")})`).join(" ; ")}`);
   }
 
   bilan(): Bilan {
@@ -344,6 +400,7 @@ class Cerveau {
       causesPeur: Object.fromEntries(jeu.causesPeur().map((x) => [x.cause, Math.round(x.v)])),
       avantObj3: this.resume(0), apresObj3: this.resume(1), clergeMax: Math.round(this.clergeMax), contact: { premier: this.premierContact, calmeMax: this.calmeMax, marcheMaxAvant3: this.marcheMax },
       premierContact: this.controle.rythme.premier, calmeMax: this.controle.rythme.calmeMax,
+      minutes: this.chrono.bilan(), factions: Object.fromEntries(Object.entries(jeu.influence).map(([k, v]) => [k, Math.round(v)])),
     };
   }
 
@@ -379,13 +436,14 @@ export function installerRobot(p: Prises): void {
       }
       return [...par.values()].flat();
     },
-    /** Peint l'écran, la case en cause au milieu. */
-    montrer: (id: number | null) => {
-      const h = (window as unknown as { horlogeRobot: { peindre(o: boolean): void; avancer(ms: number): void } }).horlogeRobot;
-      const f = id === null ? undefined : p.map().fiches[id];
-      h.peindre(true);
-      if (f) p.cadrer(f.x, f.y);
-      h.avancer(1);
+    /** Entoure la case en cause sur la photo ; rien ne bouge dans le jeu, pour que la partie reste la même. */
+    entourer: (id: number | null) => {
+      document.getElementById("rond-robot")?.remove();
+      if (id === null || !p.map().fiches[id]) return;
+      const [x, y] = p.centreEcran(id), r = document.createElement("div");
+      r.id = "rond-robot";
+      r.style.cssText = `position:fixed;left:${x - 34}px;top:${y - 34}px;width:68px;height:68px;border:3px solid #ff3b30;border-radius:50%;z-index:99999;pointer-events:none;box-sizing:border-box`;
+      document.body.appendChild(r);
     },
     prises: p,
   };
