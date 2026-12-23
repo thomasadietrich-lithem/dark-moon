@@ -1,6 +1,6 @@
 {
  "id": "regence",
- "revision": 5,
+ "revision": 6,
  "famille": "gouverner",
  "titre": "La régence",
  "synopsis": "Le vieux seigneur est mort sans héritier, et trois camps se partagent déjà ses meubles. Vous tenez les clés, pour l'instant.",
@@ -167,6 +167,9 @@
      {
       "c": 2,
       "a": -3
+     },
+     {
+      "role": "dur"
      }
     ],
     [
@@ -176,6 +179,9 @@
      },
      {
       "a": -1
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -184,6 +190,9 @@
      {
       "a": 3,
       "p": 1
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -204,8 +213,18 @@
      "Le garder en otage",
      {},
      {
-      "a": -3,
+      "a": -4,
       "p": 2
+     },
+     {
+      "role": "dur",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "L'héritier a gravé les jours sur le mur du donjon. Il s'est arrêté à trente."
+      }
      }
     ],
     [
@@ -215,6 +234,16 @@
      },
      {
       "a": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "L'héritier a reçu un autre chien. Il lui a donné votre nom."
+      }
      }
     ],
     [
@@ -223,6 +252,16 @@
      {
       "a": 3,
       "p": 1
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "L'héritier n'a plus que trois tuteurs. Il ne dit pas où est le quatrième."
+      }
      }
     ]
    ],
@@ -245,6 +284,9 @@
      {
       "a": -3,
       "p": 2
+     },
+     {
+      "role": "dur"
      }
     ],
     [
@@ -255,6 +297,9 @@
      {
       "a": -1,
       "p": -1
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -263,6 +308,9 @@
      {
       "a": 2,
       "p": 2
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -283,17 +331,38 @@
      "Leur laisser piller les faubourgs",
      {},
      {
-      "m": -3,
-      "p": 3
+      "m": -4,
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "morts": 2,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Les faubourgs ont réparé leurs portes. Devant deux maisons, elles sont restées ouvertes."
+      }
      }
     ],
     [
      "Payer la moitié de l'arriéré",
      {
-      "or": 9
+      "or": 6
      },
      {
       "m": -2
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le milicien a racheté son lit. Sa mère n'en était pas descendue."
+      }
      }
     ],
     [
@@ -302,6 +371,16 @@
      {
       "m": 3,
       "p": 1
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La hallebarde vendue est revenue. Un autre la tenait."
+      }
      }
     ]
    ],
@@ -328,7 +407,8 @@
      {
       "gain": {
        "nou": 10
-      }
+      },
+      "role": "dur"
      }
     ],
     [
@@ -339,6 +419,9 @@
      {
       "c": -2,
       "p": -1
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -351,7 +434,8 @@
      {
       "perte_pct": {
        "nourriture": 15
-      }
+      },
+      "role": "pire"
      }
     ]
    ],
@@ -377,18 +461,37 @@
      },
      {
       "gain": {
-       "or": 14
+       "or": 20
+      },
+      "role": "dur",
+      "morts": 1,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "On a trouvé la nourrice assise devant sa ferme vendue. Elle avait gardé la clé."
       }
      }
     ],
     [
      "Racheter la dette au gagnant",
      {
-      "or": 11
+      "or": 4
      },
      {
       "a": -1,
       "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La nourrice envoie six œufs par semaine. Le sixième est pour le mort."
+      }
      }
     ],
     [
@@ -397,6 +500,16 @@
      {
       "a": 2,
       "p": 2
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le gagnant a gardé la nourrice, pour le ménage."
+      }
      }
     ]
    ],
@@ -420,6 +533,9 @@
       "a": -4,
       "m": 1,
       "p": 2
+     },
+     {
+      "role": "dur"
      }
     ],
     [
@@ -429,6 +545,9 @@
      },
      {
       "a": -3
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -437,6 +556,9 @@
      {
       "a": 1,
       "p": 1
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -469,6 +591,9 @@
      {
       "m": -4,
       "p": 2
+     },
+     {
+      "role": "dur"
      }
     ],
     [
@@ -478,6 +603,9 @@
      },
      {
       "m": -3
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -486,6 +614,9 @@
      {
       "m": 1,
       "p": 1
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -518,6 +649,9 @@
      {
       "c": -4,
       "p": 2
+     },
+     {
+      "role": "dur"
      }
     ],
     [
@@ -527,6 +661,9 @@
      },
      {
       "c": -3
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -535,6 +672,9 @@
      {
       "c": 1,
       "p": 1
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -571,7 +711,8 @@
      {
       "gain": {
        "or": 14
-      }
+      },
+      "role": "dur"
      }
     ],
     [
@@ -585,7 +726,8 @@
      {
       "gain": {
        "or": 7
-      }
+      },
+      "role": "neutre"
      }
     ],
     [
@@ -593,6 +735,9 @@
      {},
      {
       "p": 2
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -615,6 +760,9 @@
      {
       "a": -2,
       "p": 2
+     },
+     {
+      "role": "dur"
      }
     ],
     [
@@ -624,6 +772,9 @@
      },
      {
       "p": -1
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -632,6 +783,9 @@
      {
       "a": 2,
       "p": 1
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -662,12 +816,14 @@
    {
     "id": "rg_solde",
     "reserve": "ouverture",
-    "objectif": "rg_impot"
+    "objectif": "rg_impot",
+    "rattrape": true
    },
    {
     "id": "rg_testament",
     "reserve": "ouverture",
-    "objectif": "rg_borne"
+    "objectif": "rg_borne",
+    "rattrape": true
    },
    {
     "id": "rg_heritier",
@@ -765,7 +921,6 @@
   "La prêteuse": "The Moneylender",
   "Mahaut prête aux régents contre des noms, pas contre des terres. Les gens de sa liste travaillent chez elle, jusqu'au dernier sou.": "Mahaut lends to regents against names, not land. The people on her list work in her house until the last coin.",
   "Lui donner six noms": "Give her six names",
-  "Emprunter contre du bois": "Borrow against timber",
   "La raccompagner à la porte": "Show her the door",
   "Le portrait du vieux": "The Old Man's Portrait",
   "Les gens s'inclinent encore devant le portrait. Le valet qui l'époussetait a oublié de le faire, et ses mains sont bandées.": "People still bow to the portrait. The valet who dusted it forgot to, and his hands are bandaged.",
@@ -776,6 +931,16 @@
   "Ramener les trois factions sous 55 % en réglant leurs audiences": "Bring all three factions below 55% by settling their audiences",
   "Lever une taxe d'urgence pour payer les dettes du mort": "Raise an emergency tax to pay the dead man's debts",
   "Revendiquer la Garenne, en votre nom": "Claim the Warren, in your own name",
-  "La Garenne": "The Warren"
+  "La Garenne": "The Warren",
+  "L'héritier a gravé les jours sur le mur du donjon. Il s'est arrêté à trente.": "The heir scratched the days into the keep wall. He stopped at thirty.",
+  "L'héritier a reçu un autre chien. Il lui a donné votre nom.": "The heir was given another dog. He named it after you.",
+  "L'héritier n'a plus que trois tuteurs. Il ne dit pas où est le quatrième.": "The heir has only three guardians left. He will not say where the fourth is.",
+  "Les faubourgs ont réparé leurs portes. Devant deux maisons, elles sont restées ouvertes.": "The outskirts have mended their doors. At two houses, they were left open.",
+  "Le milicien a racheté son lit. Sa mère n'en était pas descendue.": "The militiaman bought back his bed. His mother had never got out of it.",
+  "La hallebarde vendue est revenue. Un autre la tenait.": "The halberd that was sold has come back. Someone else was holding it.",
+  "On a trouvé la nourrice assise devant sa ferme vendue. Elle avait gardé la clé.": "The nurse was found sitting outside the farm you sold. She had kept the key.",
+  "La nourrice envoie six œufs par semaine. Le sixième est pour le mort.": "The nurse sends six eggs a week. The sixth is for the dead man.",
+  "Le gagnant a gardé la nourrice, pour le ménage.": "The winner kept the nurse on, to clean.",
+  "Emprunter contre du bois": "Borrow against timber"
  }
 }

@@ -306,3 +306,24 @@ test("partie du jour : même graine, même météo et mêmes tirages, quelle que
   assert.notEqual(lancer(12345, 1), lancer(12346, 1));
   assert.notEqual(lancer(undefined, 1), lancer(undefined, 2), "sans graine, chaque partie reste différente");
 });
+
+test("choix moraux des parties libres : trois par intrigue, sortie neutre, conséquence, jamais sautés", () => {
+  type Suite = { role?: string; retour?: { texte?: string } } | undefined;
+  for (const t of TRAMES) {
+    const choix = t.evenements.filter((e) => e.o.some((o) => (o[3] as Suite)?.retour));
+    if (!choix.length) continue; // trame d'essai
+    assert.equal(choix.length, 3, `${t.id} : ${choix.map((e) => e.id)}`);
+    for (const e of choix) {
+      const roles = e.o.map((o) => (o[3] as Suite)?.role);
+      assert.ok(roles.includes("dur") && roles.includes("neutre"), `${e.id} : ${roles}`);
+      const piece = t.metteur.evenements.find((x) => x.id === e.id)!;
+      assert.ok(piece.reserve === "histoire" || (piece.reserve === "ouverture" && piece.rattrape), `${e.id} peut être sauté`);
+    }
+  }
+  // objectif passé avant l'ouverture : la fiche vient quand même, au créneau suivant
+  const m = { evenements: [{ id: "a", reserve: "ouverture" as const, objectif: "o1", rattrape: true }, { id: "b", reserve: "ouverture" as const, objectif: "o1" }] };
+  const etat = { jour: 200, saison: "ete" as const, faits: new Set<string>(), jourFait: {}, options: {}, objectif: "o2", objectifsPasses: new Set(["o1"]), objectifFinal: false, peur: 0, aides: [], classee: false, difficulte: "normale" as const };
+  const cal = batirCalendrier(7, m);
+  assert.equal(prochaine(cal, m, etat)?.id, "a");
+  assert.equal(prochaine(cal, m, { ...etat, faits: new Set(["a"]) }), null, "sans rattrape, l'ouverture passée ne revient pas");
+});

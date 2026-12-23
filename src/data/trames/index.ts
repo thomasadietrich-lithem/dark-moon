@@ -104,7 +104,12 @@ export function textesTrame(t: Trame): string[] {
   for (const r of t.roles ?? []) if (r.nom) out.push(r.nom);
   for (const e of [...t.evenements, ...(t.lunes_sang ?? [])]) {
     out.push(e.t, e.tx);
-    for (const o of e.o ?? []) if (typeof o[0] === "string") out.push(o[0]);
+    for (const o of e.o ?? []) {
+      if (typeof o[0] === "string") out.push(o[0]);
+      // la ligne « Plus tard » de la cloche (choix durs)
+      const plusTard = (o[3] as { retour?: { texte?: string } } | undefined)?.retour?.texte;
+      if (plusTard) out.push(plusTard);
+    }
   }
   return out.filter((x) => x && x.trim());
 }

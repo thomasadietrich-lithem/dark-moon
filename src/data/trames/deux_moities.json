@@ -1,6 +1,6 @@
 {
  "id": "deux_moities",
- "revision": 5,
+ "revision": 6,
  "famille": "etendre",
  "titre": "La route d'Hautecombe",
  "synopsis": "Vos terres sont coupées en deux, et la route qui les reliait n'est plus à vous. Hautecombe tient encore, de l'autre côté.",
@@ -210,7 +210,16 @@
      },
      {
       "gain": {
-       "nou": 6
+       "nou": 14
+      },
+      "role": "dur",
+      "morts": 2,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Les deux vieux d'Hautecombe sont sortis à pied, main dans la main. Il reste onze bouches."
       }
      }
     ],
@@ -221,6 +230,16 @@
      },
      {
       "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le grain est arrivé mouillé. Hautecombe en a fait treize parts quand même."
+      }
      }
     ],
     [
@@ -229,6 +248,17 @@
      {
       "p": 3,
       "m": 1
+     },
+     {
+      "role": "pire",
+      "morts": 1,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Hautecombe a tiré à la courte paille. Le billet ne dit pas qui."
+      }
      }
     ]
    ],
@@ -254,7 +284,8 @@
      {
       "gain": {
        "bois": 8
-      }
+      },
+      "role": "dur"
      }
     ],
     [
@@ -264,6 +295,9 @@
      },
      {
       "p": -1
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -271,6 +305,9 @@
      {},
      {
       "p": 3
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -296,17 +333,35 @@
      },
      {
       "gain": {
-       "or": 12
+       "or": 18
+      },
+      "role": "dur",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La veuve du meunier passe pieds nus devant la corde. Elle vous a reconnu."
       }
      }
     ],
     [
      "Racheter la corde et les chaussures",
      {
-      "or": 8
+      "or": 5
      },
      {
       "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La veuve a fait ressemeler ses chaussures. Elle les garde pour son enterrement."
+      }
      }
     ],
     [
@@ -315,6 +370,16 @@
      {
       "p": 2,
       "a": 2
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Bérenger a acheté une seconde corde, et un quatrième chien."
+      }
      }
     ]
    ],
@@ -340,7 +405,8 @@
      {
       "gain": {
        "or": 10
-      }
+      },
+      "role": "dur"
      }
     ],
     [
@@ -350,6 +416,9 @@
      },
      {
       "p": -1
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -358,6 +427,9 @@
      {
       "a": 2,
       "p": 2
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -383,17 +455,35 @@
      },
      {
       "gain": {
-       "nou": 12
+       "nou": 18
+      },
+      "role": "dur",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La mariée a recompté les sacs. Elle dit qu'il en manque un, et qu'elle attendra."
       }
      }
     ],
     [
      "Payer les sacs, annuler la noce",
      {
-      "nou": 8
+      "nou": 5
      },
      {
       "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Elle est rentrée à pied à Hautecombe. Elle a laissé un pain sur la borne."
+      }
      }
     ],
     [
@@ -402,6 +492,16 @@
      {
       "p": 2,
       "a": 1
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Son père l'a promise ailleurs, pour quinze sacs."
+      }
      }
     ]
    ],
@@ -428,7 +528,8 @@
      {
       "gain": {
        "or": 6
-      }
+      },
+      "role": "dur"
      }
     ],
     [
@@ -438,6 +539,9 @@
      },
      {
       "p": -3
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -445,6 +549,9 @@
      {},
      {
       "p": 2
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -470,7 +577,8 @@
      {
       "gain": {
        "nou": 12
-      }
+      },
+      "role": "dur"
      }
     ],
     [
@@ -484,7 +592,8 @@
      {
       "gain": {
        "nou": 4
-      }
+      },
+      "role": "neutre"
      }
     ],
     [
@@ -492,6 +601,9 @@
      {},
      {
       "p": 3
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -503,12 +615,14 @@
    {
     "id": "dm_pigeon",
     "reserve": "ouverture",
-    "objectif": "dm_relais"
+    "objectif": "dm_relais",
+    "rattrape": true
    },
    {
     "id": "dm_peage",
     "reserve": "ouverture",
-    "objectif": "dm_feux"
+    "objectif": "dm_feux",
+    "rattrape": true
    },
    {
     "id": "dm_bornes",
@@ -604,6 +718,15 @@
   "Hautecombe": "Hautecombe",
   "La Croisée": "The Crossways",
   "La Dernière-Borne": "Last Milestone",
-  "Le Clos-Neuf": "New Close"
+  "Le Clos-Neuf": "New Close",
+  "Les deux vieux d'Hautecombe sont sortis à pied, main dans la main. Il reste onze bouches.": "The two old ones of Hautecombe walked out, hand in hand. Eleven mouths remain.",
+  "Le grain est arrivé mouillé. Hautecombe en a fait treize parts quand même.": "The grain arrived wet. Hautecombe made thirteen shares of it all the same.",
+  "Hautecombe a tiré à la courte paille. Le billet ne dit pas qui.": "Hautecombe drew straws. The note does not say who.",
+  "La veuve du meunier passe pieds nus devant la corde. Elle vous a reconnu.": "The miller's widow walks barefoot past the rope. She recognised you.",
+  "La veuve a fait ressemeler ses chaussures. Elle les garde pour son enterrement.": "The widow had her shoes resoled. She is saving them for her funeral.",
+  "Bérenger a acheté une seconde corde, et un quatrième chien.": "Bérenger has bought a second rope, and a fourth dog.",
+  "La mariée a recompté les sacs. Elle dit qu'il en manque un, et qu'elle attendra.": "The bride counted the sacks again. She says one is missing, and that she will wait.",
+  "Elle est rentrée à pied à Hautecombe. Elle a laissé un pain sur la borne.": "She walked home to Hautecombe. She left a loaf on the milestone.",
+  "Son père l'a promise ailleurs, pour quinze sacs.": "Her father has promised her elsewhere, for fifteen sacks."
  }
 }

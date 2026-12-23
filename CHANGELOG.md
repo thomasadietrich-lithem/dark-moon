@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.413 (2026-12-23)
+- Parties libres : 18 choix moraux, trois par intrigue (« plusieurs choix critiques, moralement discutables dans chaque partie », Thomas, 16 h 10 ; accord « Oui, mets-les dans le jeu », 17 h 38). Chacun garde une sortie neutre, et sa conséquence revient dans la cloche 30 à 45 jours plus tard.
+- Metteur en scène : champ `rattrape` ; un événement d'ouverture dont l'objectif était déjà rempli vient plus tard au lieu d'être perdu. Le test d'anglais lit aussi les lignes « retour ».
+
 ## 0.0.412 (2026-12-23)
 - Sablier : l'objectif final de la mission 5 (« éliminer 5 bandes ») a maintenant son sablier (200 / 285 / 420 jours). Seuils revus au robot moyen (8 parties en M3, 7 en M5) : bois noir 31 / 45 / 75, meute 47 / 67 / 100, reprendre 47 / 66 / 98.
 
