@@ -1617,7 +1617,7 @@ export const EN: Record<string, string> = {
   "Purifiez d'abord": "Purify it first",
   "Chassez l'ennemi d'abord": "Drive off the enemy first",
   "Purification : {n} j": "Purifying: {n} d",
-  "Passez à l'âge II pour lever une escouade": "Reach Age II to raise a squad",
+  "Passez à l'âge II pour recruter une escouade": "Reach Age II to recruit a squad",
   "Postez une escouade pour purifier": "Post a squad to purify",
   "Chassez l'ennemi": "Drive off the enemy",
   "Explorez cette case": "Explore this tile",
@@ -1850,4 +1850,6 @@ export const EN: Record<string, string> = {
   "Nombre": "Count",
   "places": "spots",
   "Logés dans la Maison": "Housed in the House",
+  "Allumer des braseros : la Peur à 30 avant décembre": "Light braziers: Fear down to 30 before December",
+  "Avec la Mine, le fer arrive. Dans l'arbre militaire, poursuivez la recherche Armes jusqu'au niveau II : vos escouades frapperont plus fort pour la Lune Noire.": "With the Mine, iron arrives. In the military tree, continue the Weapons research up to level II: your squads will strike harder for the Black Moon.",
 };

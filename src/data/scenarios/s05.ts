@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 58,
+ "revision": 59,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -32,7 +32,7 @@ export const S05: Scenario = {
   "c": 38,
   "note": "Thomas, 2026-12-20 21 h 44 : « dès que l'influence a été débloquée, on peut mettre des niveaux un peu différents d'une campagne à l'autre pour diversifier ». La Lune Noire approche : le Clergé mène les processions et domine. 2026-12-22 10 h 40, demande du fil TROUPES (robot 0.0.362 : 3 victoires sur 6, défaites par la Peur et le Clergé pendant la fin). Thomas : « ça reste la campagne tutoriel ». Clergé 45 → 38."
  },
- "peur_depart": 35,
+ "peur_depart": 45,
  "peur_depart_note": "NOUVEAU champ : la rumeur de la page fait peur à toute la côte. L'objectif 1 apprend à faire baisser la Peur.",
  "age_depart": 3,
  "duree_visee_min": [
@@ -86,7 +86,7 @@ export const S05: Scenario = {
  "objectifs": [
   {
    "id": "peur30",
-   "texte": "Explorez et installez des braseros pour ramener la Peur à 30 avant décembre",
+   "texte": "Allumer des braseros : la Peur à 30 avant décembre",
    "categorie": "def",
    "difficulte": 1,
    "mesure": {
@@ -1410,7 +1410,7 @@ export const S05: Scenario = {
    "astuces": [
     {
      "titre": "Le fer arme vos escouades",
-     "texte": "Avec la Mine, le fer arrive. Lancez la recherche Armes III dans l'arbre militaire : vos escouades frapperont bien plus fort pour la Lune Noire."
+     "texte": "Avec la Mine, le fer arrive. Dans l'arbre militaire, poursuivez la recherche Armes jusqu'au niveau II : vos escouades frapperont plus fort pour la Lune Noire."
     }
    ],
    "note": "Audit 2026-12-20, feu vert de Thomas 22 h 40."

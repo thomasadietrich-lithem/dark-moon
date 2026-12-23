@@ -3,7 +3,7 @@
  * créneau (src/data/libre.ts). Tout dépend de la date seule : mêmes parties, mêmes heures pour tous les joueurs.
  */
 import { Rng } from "../core/rng";
-import { CRENEAUX, DECALAGE_H, DUREE_H, EMPLACEMENTS, GRAVURES_LIBRE, NIVEAU_PLACE } from "../data/libre";
+import { CRENEAUX, DECALAGE_H, EMPLACEMENTS, GRAVURES_LIBRE, NIVEAU_PLACE } from "../data/libre";
 import { GRAINE_MAX } from "../data/generation";
 import { niveauDe } from "./generation";
 
@@ -52,7 +52,9 @@ export function partiesDuJour(maintenant: number): PartieDuJour[] {
     const r = new Rng(graine ^ 0x5bd1e995);
     const [x, y] = EMPLACEMENTS[p][r.int(0, EMPLACEMENTS[p].length - 1)];
     const gravure = GRAVURES_LIBRE[r.int(0, GRAVURES_LIBRE.length - 1)];
-    return { place: p, graine, niveau: niveauDe(graine), debut, fin: debut + DUREE_H * HEURE, x, y, gravure };
+    // audit 23/12 (constat 7) : la partie disparaît quand sa place se renouvelle le lendemain, à une autre heure du
+    // créneau ; « debut + 24 h » se trompait de 79 min en moyenne (234 au pire)
+    return { place: p, graine, niveau: niveauDe(graine), debut, fin: renouvellement(j + 1, p), x, y, gravure };
   });
 }
 

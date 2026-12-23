@@ -473,7 +473,17 @@ function choixDissoudre(id: number): Choix | null {
 }
 
 /** Longueur de marche : la part sur un lac compte 2,5 fois, la barque est lente (Thomas, 2026-12-17 20 h 23). */
-function distanceMarche(x0: number, y0: number, x1: number, y1: number): number {
+function distanceMarche(x0: number, y0: number, x1: number, y1: number, a?: number, b?: number): number {
+  // audit 23/12 (constat 15) : la durée suit le vrai chemin (ponts, détours), plus la ligne droite
+  if (a !== undefined && b !== undefined && a !== b) {
+    const ch = map.chemin(x0, y0, x1, y1, a, b, true);
+    let d = 0;
+    for (let i = 1; i < ch.pts.length; i++) d += distanceDroite(ch.pts[i - 1][0], ch.pts[i - 1][1], ch.pts[i][0], ch.pts[i][1]);
+    if (d > 0) return d;
+  }
+  return distanceDroite(x0, y0, x1, y1);
+}
+function distanceDroite(x0: number, y0: number, x1: number, y1: number): number {
   const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(L / 6));
   if (map.gele) return L; // lac gelé : on marche dessus (Thomas, 2026-12-17 22 h 16)
   let eau = 0;
@@ -850,13 +860,13 @@ function empechement(id: number): string | undefined {
   const B = jeu.bataille;
   // âge I : aucune escouade possible (graine libre:64, « Purifiez d'abord » sans moyen de le faire) ; on dit le vrai pas suivant
   const sansTroupe = !jeu.escouades.length && !ESCOUADES_PAR_AGE[jeu.age];
-  if (B.bandes.some((b) => b.tuile === id || b.vers === id) || B.combats.some((c) => c.tuile === id)) return tr(sansTroupe ? "Passez à l'âge II pour lever une escouade" : "Chassez l'ennemi d'abord");
-  if (foyerSur(id)) return tr(sansTroupe ? "Passez à l'âge II pour lever une escouade" : "Purifiez d'abord");
+  if (B.bandes.some((b) => b.tuile === id || b.vers === id) || B.combats.some((c) => c.tuile === id)) return tr(sansTroupe ? "Passez à l'âge II pour recruter une escouade" : "Chassez l'ennemi d'abord");
+  if (foyerSur(id)) return tr(sansTroupe ? "Passez à l'âge II pour recruter une escouade" : "Purifiez d'abord");
   const c = B.corruption[id] ?? 0;
   if (c <= 0) return undefined;
   if (jeu.escouades.some((e) => e.tuile === id && e.vers === undefined)) return tr("Purification : {n} j").replace("{n}", String(Math.max(1, Math.ceil(c / PURIFICATION_JOUR))));
   // sous 100, la case se nettoie seule, d'un point par jour
-  if (sansTroupe) return c < 100 ? tr("Purification : {n} j").replace("{n}", String(Math.max(1, Math.ceil(c)))) : tr("Passez à l'âge II pour lever une escouade");
+  if (sansTroupe) return c < 100 ? tr("Purification : {n} j").replace("{n}", String(Math.max(1, Math.ceil(c)))) : tr("Passez à l'âge II pour recruter une escouade");
   return tr("Postez une escouade pour purifier");
 }
 function choixRevendiquer(id: number): Choix {
@@ -1296,7 +1306,7 @@ function jeuTap(mx: number, my: number): void {
         e.ox = x0; e.oy = y0; e.sx = undefined; e.sy = undefined; e.st = undefined;
         e.precedente = e.tuile;
         if (dest === e.tuile) { e.vers = dest; e.depart = horloge.jour; e.arrivee = horloge.jour + Math.max(0.6, Math.hypot(f.x - x0, f.y - y0) / 40); }
-        else jeu.envoyer(e.id, dest, horloge.jour, distanceMarche(x0, y0, f.x, f.y));
+        else jeu.envoyer(e.id, dest, horloge.jour, distanceMarche(x0, y0, f.x, f.y, e.tuile, dest));
         escouadeChoisie = null;
         return map.select(null);
       }
@@ -1356,7 +1366,7 @@ function jeuTap(mx: number, my: number): void {
       } else {
         // C502 : on retient la case quittée, pour le bouton « Reculer »
         if (id !== e.tuile) e.precedente = e.tuile;
-        jeu.envoyer(e.id, id, horloge.jour, distanceMarche(x0, y0, dx, dy));
+        jeu.envoyer(e.id, id, horloge.jour, distanceMarche(x0, y0, dx, dy, e.tuile, id));
       }
     }
     return map.select(null);
@@ -1474,8 +1484,11 @@ function finirChantiers(): void {
   jeu.casesBaties = nBat;
   // fil SONS (Thomas, 2026-12-20 18 h 20) : fin de combat : trois coups qui montent (gagné) ou qui descendent (perdu)
   for (const f of jeu.bataille.fins) {
-    if (finsSonnees.has(f)) continue;
+    // audit 23/12 (constat 13) : une fin déjà traitée est marquée dans la sauvegarde ; recharger ne rejoue ni la baisse
+    // de la Peur ni la caisse (avant, le Set ci-dessous repartait à vide au chargement)
+    if (finsSonnees.has(f) || (f as { traitee?: boolean }).traitee) continue;
     finsSonnees.add(f);
+    (f as { traitee?: boolean }).traitee = true;
     if (horloge.jour - f.jour < 2) son.jouer(f.vainqueur === "allie" ? "batiment_termine" : "chantier_annule", 0.7);
     // C476 : une victoire fait baisser la Peur (−1 par crâne de la bande vaincue)
     if (horloge.jour - f.jour < 2 && f.vainqueur === "allie" && f.cranes) jeu.effrayer(-PEUR_VICTOIRE_CRANE * f.cranes, "Victoires");
@@ -1575,7 +1588,7 @@ function rejoindreCombat(): void {
     .sort((a, b) => Math.hypot(map.fiches[a].x - f0.x, map.fiches[a].y - f0.y) - Math.hypot(map.fiches[b].x - f0.x, map.fiches[b].y - f0.y))[0];
   if (cible === undefined || cible === e.tuile) return;
   const fc = map.fiches[cible];
-  jeu.envoyer(e.id, cible, horloge.jour, distanceMarche(f0.x, f0.y, fc.x, fc.y));
+  jeu.envoyer(e.id, cible, horloge.jour, distanceMarche(f0.x, f0.y, fc.x, fc.y, e.tuile, cible));
 }
 
 /**
@@ -2667,6 +2680,8 @@ const BANDES_MAX = 8;
  * (fermees_jusqu_a), sans jamais couper la route vers une case dont un objectif d'avant a besoin.
  */
 let cleFermees = "\u0000";
+/** Audit 23/12 (constat 17) : jours au moins entre deux « Les morts de la citadelle » (sans réglage du metteur). */
+const CORPS_REPOS = 90;
 /** s05 rév. 54 : jours des lunes de sang écrites (lune_sang_date), par rang ; vide sans lunes écrites. */
 let lunesEcrites: number[] = [];
 function majFermees(ecrit = jeu.mode === "campagne" || !!jeu.graine): void {
@@ -3194,7 +3209,8 @@ function combats(): void {
   // l'ouverture, puis une autre `ecart_jours` après la mort de la précédente, chaque fois d'un autre côté
   {
     const vf = (SC as { vagues_finales?: { famille?: string; cranes?: number; ecart_jours?: number } }).vagues_finales;
-    if (vf && jeu.mode === "campagne" && OBJECTIFS[jeu.objectif]?.id === "final" && dev.actif("attaques")) {
+    // audit 23/12 (constat 13) : partie gagnée = plus de vagues ni de Peur rendue (recharger rejouait le −4)
+    if (vf && jeu.mode === "campagne" && !jeu.victoire && OBJECTIFS[jeu.objectif]?.id === "final" && dev.actif("attaques")) {
       const v = (jeu.vagueFin ??= { sorties: [] });
       const vivante = v.bande !== undefined && B.bandes.some((x) => x.id === v.bande && x.pv > 0);
       if (!vivante && v.bande !== undefined) {
@@ -3602,10 +3618,13 @@ function lancerEvenement(id: string, sur: string, alerte?: { debut: number; dure
   // et aussi un événement dont le losange est arrivé au bout : il force sa propre ouverture, jamais réglé seul (Thomas, 2026-12-17)
   if (e.ty === "L" || force || jeu.alerteEvt) {
     jeu.evenementsFaits.push(id);
+    // audit 23/12 (constat 8) : gardé dans la sauvegarde tant que le choix n'est pas fait ; au chargement, la fenêtre revient
+    jeu.evtEnCours = { id, sur };
     evtOuverts.add(id);
     horloge.bloquer("evt:" + id, true);
     evenement.ouvrir(e, sur, (i) => {
       evtOuverts.delete(id);
+      jeu.evtEnCours = undefined;
       stats.track("evenement", { mode: jeu.mode, mission: jeu.mission, id, choix: i, jour: Math.round(horloge.jour - jeu.debutPartie) });
       appliquerOption(e, i);
       horloge.bloquer("evt:" + id, false);
@@ -4041,7 +4060,7 @@ function scenario(): void {
       faits: new Set(jeu.evenementsFaits),
       jourFait: Object.fromEntries(Object.entries(jeu.jourFait ?? {}).map(([k, v]) => [k, v - d0])),
       options: jeu.optionsChoisies ?? {},
-      objectif: obj?.id, objectifFinal: jeu.objectif >= OBJECTIFS.length - 1,
+      objectif: obj?.id, objectifsPasses: new Set(OBJECTIFS.slice(0, jeu.objectif).map((o) => o.id)), objectifFinal: jeu.objectif >= OBJECTIFS.length - 1,
       peur: jeu.peur, aides: jeu.aidesRecues ?? [], classee: !!jeu.classee, difficulte: jeu.difficulte ?? "normale",
     }, reglagesDe(SC.metteur));
     if (p) {
@@ -4096,7 +4115,9 @@ function scenario(): void {
     const depuis = jeu.derniereFenetre ?? jeu.debutPartie;
     if (jour >= depuis + n) {
       const restent = fond.ids.filter((id) => !jeu.evenementsFaits.includes(id) && SC.evenements.some((e) => e.id === id));
-      if (restent.length) return alerterEvenement(restent[Math.floor(Math.random() * restent.length)], `${tr("Événement")} · ${dateTexte(jour)}`);
+      // audit 23/12 (constat 10) : le tirage suit la graine de la partie, plus Math.random
+      const k = graineTexte(`${jeu.graineMetteur ?? 0}:fond:${jeu.evenementsFaits.length}`) % restent.length;
+      if (restent.length) return alerterEvenement(restent[k], `${tr("Événement")} · ${dateTexte(jour)}`);
     }
   }
   // s04 rév. 19 (Thomas, 2026-12-19 21 h 45) : tant que l'objectif n'est pas atteint, une audience revient tous les N jours,
@@ -4129,10 +4150,11 @@ function scenario(): void {
   // « corps » se lève N jours plus tard, une fois par vague (une vague = les morts depuis la dernière fois qu'il a été réglé)
   for (const g of EV_GENERIQUES) {
     const dc = g.declencheur;
+    // audit 23/12 (constat 17) : « Les morts de la citadelle » ne revient pas avant CORPS_REPOS jours, même après de nouveaux morts
     if (!dc || jeu.mission === 1) continue;
     const base = (jeu.corpsBase ??= 0);
     if (jeu.mortsMission - base >= (dc.morts_min ?? 1) && jeu.corpsDepuis === undefined) jeu.corpsDepuis = jour;
-    if (jeu.corpsDepuis !== undefined && jour >= jeu.corpsDepuis + (dc.apres_jours ?? 15) && !fenetreAttend() && jour >= ((jeu.jourFait ?? {})[g.id] ?? -1e9) + (SC.metteur?.reglages?.corpsRepos ?? 0) && !jeu.alerteEvt && !jeu.evenementsFaits.includes(g.id)) {
+    if (jeu.corpsDepuis !== undefined && jour >= jeu.corpsDepuis + (dc.apres_jours ?? 15) && !fenetreAttend() && jour >= ((jeu.jourFait ?? {})[g.id] ?? -1e9) + (SC.metteur?.reglages?.corpsRepos ?? CORPS_REPOS) && !jeu.alerteEvt && !jeu.evenementsFaits.includes(g.id)) {
       return alerterEvenement(g.id, `${tr("Événement")} · ${dateTexte(jour)}`);
     }
   }
@@ -5412,6 +5434,13 @@ function charger(): void {
     if (arbre) arbre.enCours = s.recherche ?? null;
     if (arbre) arbre.file = (s as { file?: string[] }).file ?? [];
     objectif?.dejaAnnonce(jeu.objectif);
+    // audit 23/12 (constat 8) : un événement obligatoire ouvert sans réponse au moment de quitter se rouvre
+    const ec = jeu.evtEnCours;
+    if (ec) {
+      jeu.evtEnCours = undefined;
+      jeu.evenementsFaits = jeu.evenementsFaits.filter((x) => x !== ec.id);
+      setTimeout(() => lancerEvenement(ec.id, ec.sur, undefined, true), 1200);
+    }
   } catch {
     nouvellePartie();
   }
@@ -5850,6 +5879,8 @@ requestAnimationFrame(draw);
     if (e) evenement?.ouvrir(e, e.ty === "L" ? `${tr("Lune de sang")}` : "", () => undefined);
   },
   astuces: () => astuces,
+  /** Audit 23/12 : ouvre un événement obligatoire comme le jeu (tests du rechargement). */
+  evenementForce: (id: string) => lancerEvenement(id, "", undefined, true),
   /** Applique une option d'événement (tests). */
   option: (id: string, i: number) => {
     const e = SC.evenements.find((x) => x.id === id);

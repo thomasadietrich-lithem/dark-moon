@@ -162,7 +162,7 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 svg{display:block}
 .m5 button{font:inherit;cursor:pointer}
 .m5 .panel{background:linear-gradient(180deg,rgba(84,81,94,.97),rgba(62,59,72,.97));border:1px solid rgba(225,210,175,.38);border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 4px 14px rgba(0,0,0,.45)}
-.m5 .kick{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#e8dcc4;opacity:.7}
+.m5 .kick{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#e8dcc4;opacity:.7}
 .m5 .titreor{font-weight:normal;letter-spacing:.14em;color:#f2ecdc;margin:0;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .m5 .mis{display:flex;gap:11px;align-items:center;padding:7px 12px;border-radius:8px;cursor:pointer;color:inherit;text-align:left;width:100%;
   background:linear-gradient(180deg,rgba(92,89,103,.95),rgba(74,71,85,.95));border:1px solid rgba(225,210,175,.30);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 2px 5px rgba(0,0,0,.35)}
@@ -175,9 +175,9 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .mis.prim .num{color:#ffd678;border-color:rgba(255,214,120,.7)}
 .m5 .mis .txt{flex:1;min-width:0}
 .m5 .mis .txt b{display:block;font-weight:normal;font-size:16.5px}
-.m5 .mis .txt span{display:block;font-size:12px;opacity:.72;line-height:1.3}
+.m5 .mis .txt span{display:block;font-size:14px;opacity:.72;line-height:1.3}
 .m5 .chev{font-size:20px;opacity:.7;color:#e8dcc4}
-.m5 .soon{font-size:11px;font-style:italic;opacity:.7}
+.m5 .soon{font-size:14px;font-style:italic;opacity:.7}
 .m5 .btn{color:#2a2620;background:linear-gradient(180deg,#efe3c4,#d8c79f);border:1px solid #8c7a55;border-radius:8px;padding:6px 16px;font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 4px rgba(0,0,0,.35)}
 .m5 .btn:hover{filter:brightness(1.06)}
 .m5 .btn.sec{color:#f2ecdc;background:linear-gradient(180deg,rgba(92,89,103,.95),rgba(74,71,85,.95));border-color:rgba(225,210,175,.35)}
@@ -191,7 +191,7 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .lune{width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fbf6e4,#d9cfae 60%,#a99f86);box-shadow:0 0 30px rgba(240,236,220,.3);margin-bottom:14px;position:relative;overflow:hidden}
 .m5 .lune:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 78% 40%,rgba(6,5,12,.92) 46%,transparent 47%)}
 .m5 h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:33px;letter-spacing:.26em;padding-left:.26em;margin:0;text-shadow:0 2px 6px rgba(0,0,0,.6);white-space:nowrap}
-.m5 .st{font-family:'IM Fell English SC',Georgia,serif;font-size:13px;letter-spacing:.22em;opacity:.6;margin-top:6px}
+.m5 .st{font-family:'IM Fell English SC',Georgia,serif;font-size:14px;letter-spacing:.22em;opacity:.6;margin-top:6px}
 .m5 .droite{position:absolute;right:40px;top:0;bottom:0;width:400px;display:flex;flex-direction:column;justify-content:flex-start;padding-top:52px;gap:8px}
 .m5 .droite .mis{height:52px}
 .m5 .deux{display:flex;gap:8px}.m5 .deux .mis{flex:1}
@@ -199,17 +199,17 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 /* habillage C « encre et liseré or » du menu principal (Thomas, 2026-12-18 17 h 45) */
 .m5.principal .mis:not(.boutique){background:rgba(8,12,30,.55);border:1px solid rgba(255,214,120,.42);box-shadow:none} /* pas de backdrop-filter : il fait clignoter les menus sur tablette (C145, C166) */
 .m5.principal .mis:not(.boutique) .num{background:transparent;border-color:rgba(255,214,120,.55);color:#ffd678}
-.m5 .pied .mis{flex:1;padding:6px 12px;justify-content:flex-start;gap:18px;font-size:13.5px;white-space:nowrap;height:42px}
+.m5 .pied .mis{flex:1;padding:6px 12px;justify-content:flex-start;gap:18px;font-size:14px;white-space:nowrap;height:42px}
 .m5 .pied .num{width:30px;height:30px}.m5 .pied .num svg{width:18px;height:18px}
 .m5 .mis.boutique{border-color:rgba(226,190,120,.8);background:linear-gradient(100deg,rgba(120,40,34,.85),rgba(84,70,78,.95) 55%);position:relative;overflow:hidden}
 .m5 .mis.boutique .num{color:#ffd678;border-color:rgba(255,214,120,.7);background:rgba(40,20,20,.4)}
 .m5 .mis.boutique.ferme{opacity:.7;cursor:default;filter:saturate(.5)}
 .m5 .mis.boutique:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,230,170,.18) 45%,transparent 60%);pointer-events:none}
 .m5 .ruban{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#2a2620;background:linear-gradient(180deg,#f3dc9a,#d9b45a);padding:3px 9px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
-.m5 .ver{position:absolute;right:12px;bottom:8px;font-size:11px;opacity:.4}
+.m5 .ver{position:absolute;right:12px;bottom:8px;font-size:14px;opacity:.4}
 /* C185 : version et « Signaler un bug » centrés sous Paramètres | En savoir plus (Thomas, 2026-12-18 22 h 50) */
 .m5.principal .ver{right:auto;left:604px;transform:translateX(-50%);bottom:9px;white-space:nowrap}
-.m5 .bug{position:absolute;left:604px;transform:translateX(-50%);white-space:nowrap;bottom:25px;display:flex;align-items:center;gap:5px;font-size:11px;color:#e8dcc4;opacity:.55;text-decoration:none}
+.m5 .bug{position:absolute;left:604px;transform:translateX(-50%);white-space:nowrap;bottom:25px;display:flex;align-items:center;gap:5px;font-size:14px;color:#e8dcc4;opacity:.55;text-decoration:none}
 .m5 .bug:hover{opacity:.9}
 .m5.jeu .bug{display:none}
 /* nouvelle partie */
@@ -222,7 +222,7 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .voie .mgrand svg{width:40px;height:40px}
 .m5 .voie h2{font-weight:normal;font-size:24px;letter-spacing:.12em;color:#f2ecdc;margin:0;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .m5 .voie .bas{margin-top:auto}
-.m5 .prog{font-size:12px;opacity:.7}
+.m5 .prog{font-size:14px;opacity:.7}
 /* listes (en savoir plus) */
 .m5 .liste{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:440px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
 /* pause */

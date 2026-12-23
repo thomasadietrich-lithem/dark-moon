@@ -67,6 +67,8 @@ export interface EtatMetteur {
   /** Option choisie à chaque événement réglé. */
   options: Record<string, number>;
   objectif?: string;
+  /** Objectifs déjà terminés : une histoire liée à l'un d'eux est passée, elle ne retient plus les suivantes. */
+  objectifsPasses?: Set<string>;
   objectifFinal: boolean;
   peur: number;
   aides: string[];
@@ -122,8 +124,8 @@ export function prochaine(cal: Calendrier, m: MetteurScenario, e: EtatMetteur, r
     if (p.options && !p.options.includes(e.options[p.apres] ?? -1)) continue;
     if (e.jour >= t + (cal.delaisSuite[p.id] ?? reglages.suite[0])) return { id: p.id, reserve: "suite" };
   }
-  // 3. histoire, dans l'ordre, une à la fois (une pièce liée à un objectif attend cet objectif)
-  const hist = m.evenements.find((p) => p.reserve === "histoire" && !e.faits.has(p.id));
+  // 3. histoire, dans l'ordre, une à la fois (une pièce liée à un objectif attend cet objectif, et passe son tour s'il est terminé)
+  const hist = m.evenements.find((p) => p.reserve === "histoire" && !e.faits.has(p.id) && !(p.objectif && e.objectifsPasses?.has(p.objectif)));
   if (hist && libre(hist) && (!hist.objectif || hist.objectif === e.objectif)) return { id: hist.id, reserve: "histoire" };
   // 4. aide : seuils fixes, au plus N par partie, jamais deux de suite, jamais pendant l'objectif final, jamais classée
   if (!e.classee && !e.objectifFinal && e.aides.length < reglages.aidesMax && e.derniereReserve !== "aide") {

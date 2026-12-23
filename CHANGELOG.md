@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.403 (2026-12-23)
+- Audit du 23/12, constats corrigés : 7 (compte à rebours de la partie du jour vers le vrai renouvellement), 8 (événement obligatoire rouvert après rechargement de la page), 10 (dernier tirage d'événement selon la graine), 13 (recharger après une victoire ne rebaisse plus la Peur), 15 (durée de marche selon le vrai chemin, ponts compris), 16 (influence des Aristocrates plafonnée à 100), 17 (« Les morts de la citadelle » espacé), mesures de fluidité ms95 / lent50 / dessin95 envoyées.
+- Mission 5 (audit, constats 5, 11, 12, 19) : un événement d'histoire lié à un objectif déjà fini passe son tour (« Le guet de Gautier » et « Les pêcheurs du lac » ne sont plus bloqués) ; s05 rév. 59 : Peur de départ 45, braseros « la Peur à 30 avant décembre », astuce Armes jusqu'au niveau II.
+- Textes : « recruter une escouade », « Weapons III », petits textes du menu et de Nouvelle partie à 11 px au moins sur téléphone.
 ## 0.0.402
 
 - Menu Succès (Thomas, 2026-12-23), à la place de « Succès, bientôt » dans le menu principal : catégories avec leur jauge de couronnes, succès à gagner en gris, compte vers la couronne suivante ; toucher un succès l'ouvre en grand.

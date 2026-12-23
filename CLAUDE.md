@@ -1,6 +1,6 @@
 # Dark Moon — consignes pour Claude
 
-Jeu de stratégie et de gestion, fantasy médiévale, LTH Studio (TypeScript + canevas, portrait).
+Jeu de stratégie et de gestion, fantasy médiévale, LTH Studio (TypeScript + canevas, paysage uniquement).
 
 - La source de vérité est `claude/DIRECTEUR.md` dans le Projet claude.ai « LTH STUDIO | DARK MOON ». Le lire avant d'agir, le réécrire après chaque changement réel. Seule la conversation « build » le réécrit.
 - La logique (`src/core`, `src/world`, `src/sim`) n'importe jamais `src/render` ni `src/ui`, et n'utilise jamais `Math.random` : tout le hasard passe par `src/core/rng.ts`.

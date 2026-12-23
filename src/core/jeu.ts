@@ -748,6 +748,8 @@ export class Jeu {
   evenementsFaits: string[] = [];
   /** Événement critique en attente au-dessus de la citadelle (losange rouge, choix C de Thomas, 2026-12-17). */
   alerteEvt: { id: string; sur: string; debut: number; duree: number } | null = null;
+  /** Audit 23/12 : événement obligatoire ouvert, pas encore choisi (rouvert au chargement). */
+  evtEnCours?: { id: string; sur: string };
   suites: { id: string; jour: number }[] = [];
   objectif = 0;
   explorations = 0;
@@ -834,7 +836,7 @@ export class Jeu {
       if (c.type === "tour" || (c.type === "construction" && (c.niveau ?? 1) === 1)) this.construits++;
       if (c.type === "construction" && c.batiment && c.batiment in this.base) {
         this.base[c.batiment] = c.niveau ?? 1;
-        this.influence.aristocrates += 2;
+        this.influence.aristocrates = Math.min(100, this.influence.aristocrates + 2);
       } else if (c.type === "construction" && c.batiment) {
         const prod = this.batiments.get(c.tuile)?.produit ?? null;
         this.batiments.set(c.tuile, { id: c.batiment, niveau: c.niveau ?? 1, produit: prod });

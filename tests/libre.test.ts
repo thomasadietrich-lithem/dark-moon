@@ -34,7 +34,8 @@ test("parties du jour : trois parties, une de chaque niveau, mêmes pour tous à
   for (const p of a) {
     assert.equal(niveauDe(p.graine), p.niveau);
     assert.ok(p.debut <= t0 && t0 < p.fin, "la partie est en vie");
-    assert.equal(p.fin - p.debut, 24 * H);
+    assert.ok(p.fin - p.debut > 19 * H && p.fin - p.debut < 29 * H, "la partie vit jusqu'au renouvellement de sa place le lendemain");
+    assert.equal(partiesDuJour(p.fin)[p.place].debut, p.fin, "le compte à rebours tombe pile au renouvellement (audit 23/12, constat 7)");
   }
 });
 

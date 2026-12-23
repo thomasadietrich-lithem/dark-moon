@@ -961,6 +961,10 @@ test("C507 : metteur en scène : calendrier fixé par la graine, écarts, priori
       assert.ok(i === 0 || f.jour - ouverts[i - 1].jour >= METTEUR.fondApres, `fond trop tôt (${ctx})`);
     }
   }
+  // audit 2026-12-23, constat 12 : une histoire manquée (objectif déjà terminé) ne bloque pas les suivantes
+  const mh = { evenements: [{ id: "ha", reserve: "histoire" as const, objectif: "a" }, { id: "hb", reserve: "histoire" as const, objectif: "b" }] };
+  const eh = { jour: 400, saison: "ete" as const, faits: new Set<string>(), jourFait: {}, options: {}, objectif: "b", objectifsPasses: new Set(["a"]), objectifFinal: false, peur: 0, aides: [], classee: false, difficulte: "normale" as const };
+  assert.equal(prochaine(batirCalendrier(42, mh), mh, eh)?.id, "hb");
   // partie classée : aucune aide
   const e2 = { jour: 0, saison: "ete" as const, faits: new Set<string>(), jourFait: {}, options: {}, objectif: "a", objectifFinal: false, peur: 90, aides: [], classee: true, difficulte: "normale" as const };
   for (let j = 0; j <= 400; j++) { e2.jour = j; const p = prochaine(cal, m, e2 as never); if (p) { assert.notEqual(p.reserve, "aide"); e2.faits.add(p.id); (e2 as { derniere?: number }).derniere = j; } }

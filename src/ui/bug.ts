@@ -16,7 +16,7 @@ export const CSS_BUG = `
 .m5 .conf.bugf .merci{text-align:center;color:#9fd39a;font-size:15px;padding:18px 0}
 .m5 .pz .bugp{align-self:center;background:none;border:0;color:#e8dcc4;opacity:.55;font:inherit;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:5px;margin-top:2px}
 .m5 .pz .bugp:hover{opacity:.9}
-.m5 button.bug{background:none;border:0;font:inherit;font-size:11px;cursor:pointer}`;
+.m5 button.bug{background:none;border:0;font:inherit;font-size:14px;cursor:pointer}`;
 
 /** Petit insecte du lien « Signaler un bug ». */
 export const ICONE_BUG = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><ellipse cx="12" cy="14" rx="5" ry="6.5"/><circle cx="12" cy="6.2" r="2.6"/><path d="M12 8.6v11.8M7 11.5 3.5 9.5M17 11.5l3.5-2M7 15H3M17 15h4M7.6 18.4 4.5 21M16.4 18.4l3.1 2.6M10.6 4 9 1.8M13.4 4 15 1.8"/></svg>`;

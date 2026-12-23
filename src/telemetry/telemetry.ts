@@ -79,7 +79,7 @@ export function playerCode(device: string): string {
 export function clean(fields: Record<string, unknown>): Record<string, string | number | boolean> {
   const out: Record<string, string | number | boolean> = {};
   for (const [k, v] of Object.entries(fields)) {
-    if (!/^[A-Za-z_]{1,24}$/.test(k)) continue;
+    if (!/^[A-Za-z_][A-Za-z0-9_]{0,23}$/.test(k)) continue; // audit 23/12 : ms95, lent50, dessin95
     if (typeof v === "number" && Number.isFinite(v)) out[k] = Math.round(v * 100) / 100;
     else if (typeof v === "boolean") out[k] = v;
     else if (typeof v === "string") out[k] = v.slice(0, k === "texte" ? TEXTE_MAX : 80);
