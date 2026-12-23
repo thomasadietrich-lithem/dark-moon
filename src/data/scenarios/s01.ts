@@ -75,7 +75,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 62,
+ "revision": 63,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -149,7 +149,7 @@ export const S01: Scenario = {
   },
   {
    "id": "relais",
-   "texte": "Fouiller le relais de chasse de messire Aymeric",
+   "texte": "Explorer le relais de chasse de messire Aymeric",
    "categorie": "ter",
    "difficulte": 1,
    "mesure": {
@@ -162,7 +162,7 @@ export const S01: Scenario = {
   },
   {
    "id": "rive",
-   "texte": "Suivre les pas de messire Aymeric jusqu'à la rive",
+   "texte": "Explorer la rive où mènent les pas de messire Aymeric",
    "categorie": "ter",
    "difficulte": 1,
    "mesure": {

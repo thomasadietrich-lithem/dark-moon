@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 45,
+ "revision": 46,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -46,7 +46,7 @@ export const S03: Scenario = {
   },
   {
    "id": "traces",
-   "texte": "Fouiller la friche au-delà de la lande",
+   "texte": "Explorer la friche au-delà de la lande",
    "categorie": "ter",
    "difficulte": 1,
    "mesure": {
@@ -107,7 +107,7 @@ export const S03: Scenario = {
   },
   {
    "id": "bois_noir",
-   "texte": "Suivre les traces des morts dans le bois",
+   "texte": "Explorer le bois sur les traces des morts",
    "categorie": "ter",
    "difficulte": 1,
    "mesure": {

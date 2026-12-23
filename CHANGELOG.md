@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.409 (2026-12-23)
+- Objectifs de lieu avec le mot du jeu « Explorer » : s01 rév. 63 (relais de chasse, rive), s03 rév. 46 (friche, bois des morts) ; exceptions « mot_du_jeu » retirées du contrôle du robot.
+
 ## 0.0.408 (2026-12-23)
 - Audit du 23/12, constat 6 (choix de Thomas, 15 h 04) : un ordre refusé laisse un signe bref sur la case (liseré rouge qui bat, cercle barré, 1,4 s), sans bulle ; la raison reste dans la cloche.
 ## 0.0.407 (2026-12-23)

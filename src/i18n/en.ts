@@ -1916,4 +1916,8 @@ export const EN: Record<string, string> = {
   "Le prêtre Odon promène les ossements sacrés autour des remparts, de nuit, sans votre accord. La foule le suit jusqu'à votre porte.": "Priest Odon carries the sacred bones around the walls at night, without your leave. The crowd follows him to your door.",
   "Le prêtre Odon a convoqué un tribunal du temple. La plaque du banc des accusés est déjà gravée à votre nom.": "Priest Odon has called a temple court. The plate on the defendants' bench is already engraved with your name.",
   "Plus personne au temple depuis la fête des moissons. Le prêtre Odon prêche pour les bancs ; il trouve qu'ils écoutent mieux.": "No one has come to the temple since the harvest feast. Priest Odon preaches to the pews; he finds they listen better.",
+  "Explorer le relais de chasse de messire Aymeric": "Explore Sir Aymeric's hunting lodge",
+  "Explorer la rive où mènent les pas de messire Aymeric": "Explore the shore where Sir Aymeric's footsteps lead",
+  "Explorer la friche au-delà de la lande": "Explore the wasteland beyond the moor",
+  "Explorer le bois sur les traces des morts": "Explore the woods along the tracks of the dead",
 };
