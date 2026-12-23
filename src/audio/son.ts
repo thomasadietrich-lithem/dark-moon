@@ -95,28 +95,34 @@ export class Son {
     this.mus = ac.createGain();
     for (const b of [this.amb, this.sfx, this.mus]) b.connect(this.maitre);
     this.reglerVolumes();
-    // effets d'abord (courts), puis ambiances, puis musique
-    void this.charger([...EFFETS, ...PONCTUELS]).then(() => this.charger(BOUCLES)).then(() => this.charger(MUSIQUES));
+    // effets d'abord (courts), puis ambiances, puis musique ; les gros fichiers un par un et en priorité basse, pour
+    // laisser passer les images de la carte sur un réseau lent (fil AUDIT DE PERFORMANCE, 2026-12-23)
+    void this.charger([...EFFETS, ...PONCTUELS])
+      .then(() => this.charger([BANQUES.calme[0]], true))
+      .then(() => this.charger(BOUCLES, true))
+      .then(() => this.charger(MUSIQUES, true));
   }
 
-  private async charger(noms: string[]): Promise<void> {
+  /** Charge des sons ; `unParUn` : à la suite et en priorité basse (ambiances et musiques, de 0,1 à 9 Mo chacune). */
+  private async charger(noms: string[], unParUn = false): Promise<void> {
     const ac = this.ac;
     if (!ac) return;
-    await Promise.all(
-      noms.map(async (n) => {
-        if (this.tampons.has(n)) return;
-        try {
-          // à côté de la page (appli web), sinon depuis l'appli publiée (démo ouverte ailleurs)
-          let r = await fetch(this.base + n + ".mp3").catch(() => null);
-          if (!r?.ok) r = await fetch(SECOURS + n + ".mp3").catch(() => null);
-          if (!r?.ok) return;
-          const buf = await ac.decodeAudioData(await r.arrayBuffer());
-          this.tampons.set(n, buf);
-        } catch {
-          /* son absent : le jeu continue en silence */
-        }
-      }),
-    );
+    const init = (unParUn ? { priority: "low" } : {}) as RequestInit;
+    const un = async (n: string): Promise<void> => {
+      if (this.tampons.has(n)) return;
+      try {
+        // à côté de la page (appli web), sinon depuis l'appli publiée (démo ouverte ailleurs)
+        let r = await fetch(this.base + n + ".mp3", init).catch(() => null);
+        if (!r?.ok) r = await fetch(SECOURS + n + ".mp3", init).catch(() => null);
+        if (!r?.ok) return;
+        const buf = await ac.decodeAudioData(await r.arrayBuffer());
+        this.tampons.set(n, buf);
+      } catch {
+        /* son absent : le jeu continue en silence */
+      }
+    };
+    if (unParUn) for (const n of noms) await un(n);
+    else await Promise.all(noms.map(un));
   }
 
   /** Relit les curseurs de Paramètres > Son (0 à 10). Ambiance 70 %, effets 80 %, musique 30 % au cran 10 / 10 / 3. */
