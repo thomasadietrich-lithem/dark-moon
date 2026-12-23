@@ -1,0 +1,297 @@
+/**
+ * Ce qui s'anime pour l'objectif en cours (Thomas, 2026-12-23 : « on a les mauvais widgets qui sont animés, les mauvais
+ * éléments »). Tout se déduit de la mesure de l'objectif et de l'état de la partie : le prochain geste utile, et rien
+ * d'autre. Plus de liste écrite à la main par objectif (« widgets » des scénarios) : elle se trompait dès qu'une recherche
+ * manquait, qu'une escouade existait déjà ou qu'un nom de cible n'existait pas dans le jeu.
+ * Code pur : le jeu passe ce qu'il sait, les tests aussi. Contrôle dans les deux sens : tests/guide.test.ts et les règles
+ * « rien_anime » / « anime_hors_sujet » du robot (scripts/robot/regles.ts).
+ */
+import { BATIMENT_RESSOURCE } from "../data/batiments";
+import { LIGNE_BATIMENT, TECHNOS, type Techno } from "../data/technologies";
+
+export interface MesureGuide {
+  type?: string; id?: string; niveau?: number; but?: number; region?: number; ressource?: string;
+  ressources?: Record<string, number>; attaque?: string; seuil?: number;
+}
+
+/** Ce que le jeu sait de la partie. */
+export interface EtatGuide {
+  citadelle: number;
+  cases: { id: number; ressource?: string | null; biome: string }[];
+  possede(id: number): boolean;
+  cachee(id: number): boolean;
+  /** Le joueur peut l'explorer / la revendiquer maintenant. */
+  explorable(id: number): boolean;
+  prenable(id: number): boolean;
+  /** Case fermée pour la mission. */
+  fermee(id: number): boolean;
+  /** Cases d'où l'on entre sur celle-ci. */
+  acces(id: number): number[];
+  /** Porte un bâtiment, ou un chantier en cours. */
+  occupee(id: number): boolean;
+  /** Bâtiments de ce type sur la carte, chantiers compris (« brasero » aussi). */
+  batis(id: string): number;
+  brasero(id: number): boolean;
+  /** Bâtiment de la citadelle : niveau, chantier en cours, âge que demande le niveau suivant. */
+  base(id: string): number;
+  enChantier(id: string): boolean;
+  ageBase(id: string): number;
+  age: number;
+  acquis(techno: string): boolean;
+  /** Recherche lancée ou en file. */
+  prevue(techno: string): boolean;
+  /** Assez de cases pour passer cet âge. */
+  assezDeCases(age: number): boolean;
+  stock(r: string): number;
+  escouades: { id: number; tuile: number; enMarche: boolean }[];
+  escouadesPrevues: number;
+  escouadesMax: number;
+  /** Escouade que le joueur a sélectionnée. */
+  choisie: number | null;
+  /** Case de la bande de cette attaque, ou de toutes les bandes, si le joueur peut les voir. */
+  bande(attaque: string): number | undefined;
+  bandes: number[];
+  /** L'attaque sort à la lune de sang. */
+  attaqueDeLune(attaque: string): boolean;
+  /** Case en feu ou perdue à reprendre. */
+  incendie?: number;
+  /** Case à reprendre sur la route coupée. */
+  maillon?: number;
+  eclaireurEnRoute: boolean;
+  taxePrete: boolean;
+}
+
+export interface Guide {
+  /** Éléments de l'écran (noms de SELECTEURS, src/ui/cibles.ts). */
+  ui: string[];
+  /** Boutons à suivre dans les fenêtres ouvertes (arbre, roue). */
+  chemin: string[];
+  /** Cases de la carte. */
+  cases: number[];
+  /** Case lointaine à montrer d'un chevron quand l'objectif n'en nomme pas une. */
+  fleche?: number;
+}
+
+/** Objectifs d'avant le champ « mesure » : leur mesure est écrite dans src/data/objectifs.ts. */
+export const MESURE_ID: Record<string, MesureGuide> = {
+  explore2: { type: "explorations" }, explore3: { type: "explorations" },
+  champs1: { type: "construit", id: "champs", but: 1 }, scierie: { type: "construit", id: "scierie", but: 1 },
+  briqueterie: { type: "construit", id: "briqueterie", but: 1 },
+  stock30: { type: "stock", ressources: { nourriture: 25, bois: 25 } },
+  vivres40: { type: "stock", ressources: { nourriture: 40 } }, nourriture30: { type: "stock", ressources: { nourriture: 30 } },
+  maisons1: { type: "batiment", id: "maisons", niveau: 1 }, maisons2: { type: "batiment", id: "maisons", niveau: 2 },
+  depot_vivres: { type: "batiment", id: "depot_nourriture", niveau: 1 },
+  escouade: { type: "escouades", but: 1 }, bande1: { type: "bandes_detruites", but: 1 },
+  age2: { type: "age", but: 2 }, reg6: { type: "regions", but: 6 }, reg8: { type: "regions", but: 8 },
+};
+
+/** Mesure d'un objectif : celle de son id d'abord, comme dans chargerObjectifs. */
+export function mesureDe(o: { id: string; mesure?: unknown }): MesureGuide | undefined {
+  return MESURE_ID[o.id] ?? (o.mesure && typeof o.mesure === "object" ? (o.mesure as MesureGuide) : undefined);
+}
+
+const ROUE = ".rad .it:not(.sous):not(.rch)";
+const sous = (pere: string, picto: string): string[] => [`${ROUE}:not(.sel)[data-picto="${pere}"]`, `.rad .it.sous[data-de="${pere}"][data-picto="${picto}"]`];
+const rien = (): Guide => ({ ui: [], chemin: [], cases: [] });
+const plus = (...l: Guide[]): Guide => ({
+  ui: [...new Set(l.flatMap((g) => g.ui))], chemin: [...new Set(l.flatMap((g) => g.chemin))],
+  cases: [...new Set(l.flatMap((g) => g.cases))], fleche: l.find((g) => g.fleche !== undefined)?.fleche,
+});
+
+/** « troupes2 », ou la ligne « troupes » et son niveau. */
+export function technoDe(m: MesureGuide): Techno | undefined {
+  return TECHNOS.find((t) => t.id === m.id) ?? TECHNOS.find((t) => t.ligne === m.id && t.niveau === (m.niveau ?? 1));
+}
+
+/** Bâtiment de case et la ressource qui le porte. */
+export function terrainDe(batiment: string): { ressource: string; picto: string } | undefined {
+  const e = Object.entries(BATIMENT_RESSOURCE).find(([, b]) => b.id === batiment);
+  return e && { ressource: e[0], picto: e[1].picto };
+}
+
+/** Recherche à faire : l'arbre, son onglet, puis la recherche elle-même ; celle d'avant, ou l'âge, s'il en manque une. */
+function recherche(t: Techno | undefined, e: EtatGuide): Guide {
+  if (!t || e.acquis(t.id) || e.prevue(t.id)) return rien();
+  const manque = t.requis.find((r) => !e.acquis(r));
+  if (manque) return recherche(TECHNOS.find((x) => x.id === manque), e);
+  if (t.ligne !== "age" && t.age > e.age) return passerAge(t.age, e);
+  const g: Guide = {
+    ui: ["arbre"], cases: [],
+    chemin: [
+      `.arb button[data-ong="${t.onglet}"]:not(.on)`, `.arb button.nd[data-id="${t.id}"]`,
+      t.ligne === "age" ? `${ROUE}[data-picto="${t.picto}"]` : `.rad .it.rch[data-picto="${t.picto}"]`,
+    ],
+  };
+  // passer un âge demande des cases : on montre lesquelles prendre
+  return t.ligne === "age" && !e.assezDeCases(t.age) ? plus(g, etendre(e)) : g;
+}
+
+function passerAge(but: number, e: EtatGuide): Guide {
+  return e.age >= but ? rien() : recherche(TECHNOS.find((t) => t.ligne === "age" && t.niveau === e.age + 1), e);
+}
+
+function etendre(e: EtatGuide): Guide {
+  const l = e.cases.filter((c) => e.prenable(c.id)).map((c) => c.id);
+  return { ...rien(), cases: l.length ? l : explorables(e) };
+}
+const explorables = (e: EtatGuide): number[] => e.cases.filter((c) => e.explorable(c.id)).map((c) => c.id);
+
+/** Première case du chemin le plus court vers une case : à explorer, ou à revendiquer (`prendre`). */
+export function premierPas(cible: number, e: EtatGuide, prendre: boolean): number | undefined {
+  const biome = new Map(e.cases.map((c) => [c.id, c.biome]));
+  const file = [cible], vu = new Set(file);
+  while (file.length) {
+    const a = file.shift()!;
+    const pret = prendre ? e.prenable(a) || (e.cachee(a) && e.explorable(a)) : e.explorable(a);
+    if (pret) return a;
+    for (const j of e.acces(a)) {
+      if (vu.has(j) || e.fermee(j) || (prendre && biome.get(j) === "landes")) continue;
+      if (prendre ? e.possede(j) : !e.cachee(j)) continue;
+      vu.add(j);
+      file.push(j);
+    }
+  }
+  return undefined;
+}
+
+/** Bâtir sur une case : la recherche si elle manque, puis nos cases qui conviennent, sinon la case à prendre ou à trouver. */
+function batir(id: string, but: number, e: EtatGuide): Guide {
+  if (e.batis(id) >= but) return rien();
+  const t = terrainDe(id);
+  if (!t) return rien();
+  const ligne = LIGNE_BATIMENT[id];
+  const tech = TECHNOS.find((x) => x.ligne === ligne && x.niveau === 1);
+  if (tech && !e.acquis(tech.id)) return recherche(tech, e);
+  const produit = BATIMENT_RESSOURCE[t.ressource].produit!;
+  const g: Guide = { ui: [`res_${produit}`], chemin: [`${ROUE}[data-picto="${t.picto}"]`], cases: [] };
+  const bonnes = e.cases.filter((c) => c.ressource === t.ressource && c.id !== e.citadelle && !e.fermee(c.id));
+  const libres = bonnes.filter((c) => e.possede(c.id) && !e.occupee(c.id));
+  if (libres.length) return { ...g, cases: libres.map((c) => c.id) };
+  const aPrendre = bonnes.filter((c) => e.prenable(c.id));
+  if (aPrendre.length) return { ...g, cases: aPrendre.map((c) => c.id) };
+  // connue mais loin : un chevron sur elle, et la première case du chemin ; inconnue : l'éclaireur, ou explorer
+  for (const c of bonnes) {
+    if (e.cachee(c.id) || e.possede(c.id)) continue;
+    const pas = premierPas(c.id, e, true);
+    if (pas !== undefined) return { ...g, cases: [pas], fleche: c.id };
+  }
+  return { ...g, cases: explorables(e) };
+}
+
+function braseros(but: number, e: EtatGuide): Guide {
+  if (e.batis("brasero") >= but) return rien();
+  if (!e.acquis("lumiere1")) return recherche(TECHNOS.find((t) => t.id === "lumiere1"), e);
+  const l = e.cases.filter((c) => c.id !== e.citadelle && e.possede(c.id) && !e.brasero(c.id)).map((c) => c.id);
+  return l.length ? { ui: [], chemin: [`${ROUE}[data-picto="braseros"]`], cases: l } : etendre(e);
+}
+
+function recruter(but: number, e: EtatGuide): Guide {
+  if (e.escouadesPrevues >= but) return rien();
+  if (e.escouadesPrevues >= e.escouadesMax) return passerAge(e.age + 1, e);
+  return { ui: [], chemin: sous("epees", "epees"), cases: [e.citadelle] };
+}
+
+/** Mener une escouade : la toucher, puis toucher sa destination. */
+function mener(buts: number[], e: EtatGuide): Guide {
+  if (!e.escouades.length) return recruter(1, e);
+  if (!buts.length || e.escouades.some((x) => x.enMarche || buts.includes(x.tuile))) return rien();
+  if (e.choisie !== null) return { ...rien(), cases: buts };
+  return { ...rien(), cases: e.escouades.map((x) => x.tuile) };
+}
+
+/** Citadelle : un bâtiment (Maisons, réserve) à amener à un niveau. */
+function batirBase(id: string, niveau: number, e: EtatGuide): Guide {
+  if (e.base(id) >= niveau || e.enChantier(id)) return rien();
+  if (e.ageBase(id) > e.age) return passerAge(e.ageBase(id), e);
+  return { ui: [], chemin: id.startsWith("depot_") ? sous("caisse", id.slice(6)) : [`${ROUE}[data-picto="maison"]`], cases: [e.citadelle] };
+}
+
+/** Bâtiments qui donnent une ressource. */
+const PRODUIT: Record<string, string[]> = { nourriture: ["champs", "elevage", "pecheurs"], bois: ["scierie"], argile: ["briqueterie"], pierre: ["carriere"], fer: ["mine"] };
+
+const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
+  explorations: (_, e) => ({ ...rien(), cases: explorables(e) }),
+  lieu: (m, e) => {
+    const p = m.region === undefined || !e.cachee(m.region) ? undefined : premierPas(m.region, e, false);
+    return { ...rien(), cases: p === undefined ? [] : [p] };
+  },
+  possede: (m, e) => {
+    if (m.region === undefined || e.possede(m.region)) return rien();
+    // case tenue par une bande : l'escouade d'abord
+    if (e.bandes.includes(m.region)) return mener([m.region], e);
+    const p = premierPas(m.region, e, true);
+    return { ...rien(), cases: p === undefined ? [] : [p] };
+  },
+  regions: (_, e) => etendre(e),
+  explore_ressource: (m, e) => {
+    const vues = e.cases.filter((c) => c.ressource === m.ressource && !e.cachee(c.id) && !e.fermee(c.id)).map((c) => c.id);
+    if (vues.length) return { ...rien(), cases: vues };
+    if (e.eclaireurEnRoute) return rien();
+    return { ui: [], chemin: sous("longuevue", m.ressource ?? ""), cases: [e.citadelle] };
+  },
+  construit: (m, e) => (m.id === "brasero" ? braseros(m.but ?? 1, e) : batir(m.id ?? "", m.but ?? 1, e)),
+  batiment: (m, e) => batirBase(m.id ?? "", m.niveau ?? 1, e),
+  stock: (m, e) => {
+    const manque = Object.entries(m.ressources ?? (m.ressource ? { [m.ressource]: m.but ?? 1 } : {})).filter(([r, n]) => Math.floor(e.stock(r)) < n).map(([r]) => r);
+    const sansSource = manque.find((r) => PRODUIT[r] && !PRODUIT[r].some((b) => e.batis(b) > 0));
+    return plus({ ...rien(), ui: manque.map((r) => `res_${r}`) }, sansSource ? batir(PRODUIT[sansSource][0], 1, e) : rien());
+  },
+  age: (m, e) => passerAge(m.but ?? 1, e),
+  recherche: (m, e) => recherche(technoDe(m), e),
+  impots_leves: (_, e) => (e.taxePrete ? { ui: ["res_or"], chemin: sous("loupe", "or"), cases: [e.citadelle] } : rien()),
+  factions_sous: () => ({ ...rien(), ui: ["factions"] }),
+  peur_sous: (_, e) => {
+    const b = braseros(Infinity, e);
+    return plus({ ...rien(), ui: ["peur"] }, b.cases.length || b.ui.length ? b : { ...rien(), cases: explorables(e) });
+  },
+  escouades: (m, e) => recruter(m.but ?? 1, e),
+  escouade_postee: (_, e) => mener(e.cases.filter((c) => c.id !== e.citadelle && e.possede(c.id) && !!c.ressource && c.ressource !== "friche" && !e.bandes.includes(c.id)).map((c) => c.id), e),
+  attaque_detruite: (m, e) => {
+    const b = m.attaque ? e.bande(m.attaque) : undefined;
+    return plus(m.attaque && b === undefined && e.attaqueDeLune(m.attaque) ? { ...rien(), ui: ["lune"] } : rien(), mener(b === undefined ? [] : [b], e));
+  },
+  bandes_detruites: (_, e) => mener(e.bandes, e),
+  ennemis_elimines: (_, e) => mener(e.bandes, e),
+  reprendre: (_, e) => mener(e.incendie === undefined ? e.bandes : [e.incendie], e),
+  aucune_case_isolee: (_, e) => {
+    const b = e.bande("coupe_route");
+    if (b !== undefined) return mener([b], e);
+    return e.maillon !== undefined && (e.prenable(e.maillon) || e.explorable(e.maillon)) ? { ...rien(), cases: [e.maillon] } : mener([], e);
+  },
+  tenir_lune: (_, e) => plus({ ...rien(), ui: ["lune"] }, mener(e.bandes, e)),
+  lune: (_, e) => plus({ ...rien(), ui: ["lune"] }, mener(e.bandes, e)),
+  renover_lieu: (m, e) => {
+    if (m.region === undefined) return rien();
+    return e.possede(m.region) ? { ui: [], chemin: [`${ROUE}[data-picto="tour"]`], cases: [m.region] } : REGLES.possede(m, e);
+  },
+};
+export const MESURES_GUIDEES = Object.keys(REGLES);
+
+/** Le prochain geste utile pour cet objectif. Mesure inconnue : rien ne s'anime (le test « guide » échoue avant). */
+export function guider(m: MesureGuide | undefined, e: EtatGuide): Guide {
+  return (m?.type && REGLES[m.type]?.(m, e)) || rien();
+}
+
+/** Pictos de l'encadré de l'objectif, d'après sa mesure (« # » : dessins de src/ui/objectif.ts). */
+export function pictosMesure(m: MesureGuide | undefined): string[] {
+  const bat = m?.id ? terrainDe(m.id)?.picto : undefined;
+  switch (m?.type) {
+    case "explorations": case "lieu": return ["boussole"];
+    case "possede": case "regions": return ["drapeau"];
+    case "explore_ressource": return ["longuevue", m.ressource ?? ""].filter(Boolean);
+    case "construit": return m.id === "brasero" ? ["braseros"] : bat ? [bat] : [];
+    case "batiment": return m.id === "maisons" ? ["maison"] : m.id?.startsWith("depot_") ? [m.id.slice(6)] : [];
+    case "stock": return m.ressources ? Object.keys(m.ressources) : m.ressource ? [m.ressource] : [];
+    case "age": return [`t_age${m.but ?? 1}`];
+    case "recherche": { const t = technoDe(m); return t ? [t.picto] : []; }
+    case "impots_leves": return ["or"];
+    case "escouades": return ["milice"];
+    case "escouade_postee": return ["revendiquee"];
+    case "factions_sous": return ["#fioles"];
+    case "peur_sous": return ["braseros"];
+    case "attaque_detruite": case "bandes_detruites": case "ennemis_elimines": case "reprendre": case "aucune_case_isolee": case "tenir_lune": return ["#crane"];
+    case "lune": return ["#lune"];
+    case "renover_lieu": return ["tour"];
+    default: return [];
+  }
+}

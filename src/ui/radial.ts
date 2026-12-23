@@ -397,6 +397,7 @@ export class MenuCirculaire {
             const b2 = document.createElement("button");
             b2.className = "it sous";
             b2.dataset.picto = s.picto;   // C212 : la Réserve de nourriture peut gigoter
+            b2.dataset.de = c.picto;   // et pas la nourriture de Prospecter ou de l'Éclaireur (guide de l'objectif)
             b2.style.left = `${sx + Math.cos(a2) * R2}px`;
             b2.style.top = `${sy + Math.sin(a2) * R2}px`;
             const n2 = document.createElement("span");

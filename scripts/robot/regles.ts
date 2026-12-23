@@ -3,6 +3,7 @@
  * Thomas. Chaque défaut dit quoi, où et quand. Pour en ajouter une : une ligne dans REGLES, une vérification ici.
  */
 import type { Bande } from "../../src/core/combat";
+import { boutonUtile, caseInutile, elementUtile } from "./anime";
 import { ecran } from "./espion";
 import { lire } from "./lecture";
 import { Rythme } from "./rythme";
@@ -20,6 +21,8 @@ export const REGLES = {
   foyer_chez_vous: "Un foyer ennemi est sur une case du joueur",
   chevron_absent: "L'objectif vise une case précise, mais rien ne la montre",
   chevron_faux: "Le chevron montre une autre case que celle de l'objectif",
+  anime_hors_sujet: "Un élément s'anime alors qu'il ne sert pas l'objectif",
+  rien_anime: "Il reste un geste à faire, mais rien ne l'indique",
   valide_d_avance: "L'objectif est déjà rempli quand il s'affiche",
   objectif_impossible: "La case de l'objectif ne peut pas être prise",
   regions_manquantes: "Il ne reste pas assez de régions prenables pour l'objectif",
@@ -51,7 +54,7 @@ const A_VOIR: ReadonlySet<Regle> = new Set<Regle>(["valide_d_avance", "sans_prog
 
 type Mesure = { type?: string; region?: number };
 /** Jours laissés au chevron pour paraître, à une prise pour montrer sa troupe, à un objectif pour avancer. */
-const DELAI_CHEVRON = 12, DELAI_PRISE = 3, DELAI_PROGRES = 270, DELAI_FONDU = 3, DELAI_FLECHE = 1;
+const DELAI_CHEVRON = 12, DELAI_PRISE = 3, DELAI_PROGRES = 270, DELAI_FONDU = 3, DELAI_FLECHE = 1, DELAI_ANIME = 12;
 
 export class Controle {
   readonly defauts = new Map<string, Defaut>();
@@ -101,6 +104,7 @@ export class Controle {
     if (c) this.lireChevron(c);
     if (passe) {
       this.objectifs();
+      this.animes();
       this.troupes(jour);
       this.carte();
       this.rythme.jour();
@@ -149,6 +153,44 @@ export class Controle {
       if (this.montree !== null && this.montree !== r && !this.voisine(this.montree, r)) this.signaler("chevron_faux", o.id, `« ${o.titre} » vise la case ${r}, le chevron montre la case ${this.montree}.`, r);
     }
     if (v < o.but && jour - this.progres.jour > DELAI_PROGRES) this.signaler("sans_progres", o.id, `« ${o.titre} » : rien n'a avancé en ${DELAI_PROGRES} jours${r === undefined ? "" : ` (case ${r} : ${this.pourquoi(r)})`}.`, r ?? null);
+  }
+
+  /** Jour où l'objectif s'est montré muet (ni élément, ni case, ni chevron), et depuis quand une case est hors sujet. */
+  private muet: number | null = null;
+  private horsSujet = new Map<string, number>();
+
+  /** Dans les deux sens : tout ce qui bouge sert l'objectif, et l'objectif fait bouger quelque chose tant qu'il attend un geste. */
+  private animes(): void {
+    const jeu = this.p.jeu(), o = this.p.objectifs()[jeu.objectif], jour = this.jour();
+    const a = this.p.animes(), m = a.mesure;
+    if (!o || jeu.victoire || o.mesure(this.p.etat()) >= o.but || !(this.p.objectif()?.pose() ?? true)) { this.muet = null; return; }
+    if (!m?.type) { this.signaler("rien_anime", o.id, `« ${o.titre} » n'a pas de mesure : rien ne peut s'animer.`); return; }
+    const vus = new Set<string>();
+    const tort = (cle: string, detail: string, tuile: number | null = null): void => {
+      const k = `${o.id}:${cle}`, depuis = this.horsSujet.get(k) ?? jour;
+      vus.add(k);
+      this.horsSujet.set(k, depuis);
+      // un instant de retard sur la partie est permis (le guide se refait cinq fois par seconde)
+      if (jour - depuis > 2) this.signaler("anime_hors_sujet", k, `« ${o.titre} » : ${detail}`, tuile);
+    };
+    const map = this.p.map(), e = a.etat;
+    for (const id of a.cases) {
+      const non = caseInutile({ ressource: map.fiches[id].ressource, aNous: map.statuts.get(id) === "possede", cachee: map.hidden.has(id), citadelle: id === map.citadelle, batie: jeu.batiments.has(id), brasero: jeu.braseros.includes(id), escouade: jeu.escouades.some((x) => x.tuile === id), ennemi: jeu.bataille.bandes.some((b) => b.pv > 0 && b.tuile === id), feu: !!jeu.feux?.[id] || (jeu.perdues ?? []).includes(id) }, m, !e.assezDeCases(jeu.age + 1));
+      if (non) tort(`case${id}`, `la case ${id} s'éclaire, mais ${non}.`, id);
+    }
+    for (const { el, noms } of a.boutons) {
+      // une notion « Nouveau : … » vient de s'allumer : son élément gigote dix secondes, à part de l'objectif
+      if (noms.some((n) => a.notions.includes(n))) continue;
+      if (noms.length) { if (!noms.some((n) => elementUtile(n, m))) tort(noms[0], `« ${noms[0]} » gigote sans rapport.`); continue; }
+      const d = (el as HTMLElement).dataset;
+      if (!boutonUtile({ onglet: d.ong, recherche: d.id, picto: d.picto, de: d.de, roueRecherche: el.classList.contains("rch") }, m)) tort(`bouton ${d.ong ?? d.id ?? d.picto}`, `le bouton « ${d.ong ?? d.id ?? d.picto} » gigote sans rapport.`);
+    }
+    for (const k of [...this.horsSujet.keys()]) if (!vus.has(k)) this.horsSujet.delete(k);
+    // rien ne bouge : normal quand le geste est fait (recherche, chantier, escouade en route, ennemi pas encore là)
+    const attente = !!this.p.arbre()?.enCours || jeu.chantiers.length > 0 || jeu.escouades.some((x) => x.vers !== undefined) || e.eclaireurEnRoute || !e.taxePrete || (jeu.escouades.length > 0 && !e.bandes.length) || a.bloque;
+    if (attente || a.cases.length || a.boutons.length || this.montree !== null) { this.muet = null; return; }
+    this.muet ??= jour;
+    if (jour - this.muet > DELAI_ANIME) this.signaler("rien_anime", o.id, `« ${o.titre} » : rien ne s'anime depuis ${DELAI_ANIME} jours, et rien n'est en cours.`);
   }
 
   /** Régions que le joueur peut avoir : les siennes, et à pied depuis elles, hors cases fermées et landes (citadelle comprise). */

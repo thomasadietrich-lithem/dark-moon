@@ -61,7 +61,8 @@ import { niveauDe } from "./world/generation";
 import { ANNONCE_LIBRE } from "./data/generation";
 import { rafraichirTrame } from "./world/trames";
 import { lieuxMission, lieuxPoses, type CarteLieux } from "./core/lieux";
-import { caseCible, type CarteCible, type MesureCible } from "./core/cible";
+import { caseCible, maillonManquant, type CarteCible, type MesureCible } from "./core/cible";
+import { guider, mesureDe, type EtatGuide, type Guide, type MesureGuide } from "./core/guide";
 import { variationDe } from "./data/cartes";
 import { Devoilement } from "./ui/devoilement";
 import { FINAL, OBJECTIFS, chargerObjectifs, type EtatObjectif } from "./data/objectifs";
@@ -1325,10 +1326,7 @@ function jeuTap(mx: number, my: number): void {
   const id = map.regionAt(mx, my);
   // toucher une case visée par l'objectif calme son halo (reprise après 30 s sans progrès)
   if (id !== null) {
-    if (map.explorable(id)) cibles.touche("c_inc");
-    if (!map.hidden.has(id) && !map.statuts.get(id) && map.toucheTerritoire(id)) cibles.touche("c_vois");
-    if (map.statuts.get(id) === "possede" && !jeu.batiments.has(id)) cibles.touche("c_bat");
-    if (id === map.citadelle) { cibles.touche("defense"); cibles.touche("stockage"); cibles.touche("citadelle"); }
+    cibles.toucheCase(id);
   }
   if (escouadeChoisie !== null) {
     const e = jeu.escouades.find((x) => x.id === escouadeChoisie);
@@ -4358,7 +4356,7 @@ function pastille(g: CanvasRenderingContext2D, x: number, y: number, r: number, 
 
 /** État mesuré pour les objectifs. */
 /** Widgets animés par l'objectif en cours (Thomas, 2026-12-17) : interface qui gigote, halos sur les cases, flèche. */
-const cibles = new Cibles(SC.widgets ?? {});
+const cibles = new Cibles();
 
 astuces.quandToucheNotion = (c) => cibles.pousser(c, 10);
 astuces.quandMontre = (titre, texte) => journal.ajouter("astuce", titre, texte);
@@ -4393,9 +4391,6 @@ function appliquerMission(): void {
   chargerObjectifs(SC);
   for (const it of jeu.objAjoutes ?? []) insererObjectif(it);
   if (objectif) objectif.titreMission = SC.titre;
-  cibles.widgets = SC.widgets ?? {};
-  // parties libres : chaque objectif allume le chevron (Thomas, 2026-12-22 10 h 39) ; sans case à montrer, rien ne s'affiche
-  if (jeu.mode === "libre") cibles.widgets = Object.fromEntries([...SC.objectifs.map((o) => o.id), "_fin"].map((k) => [k, [...new Set([...((SC.widgets ?? {})[k] ?? []), "direction"])]]));
   jeu.allumes ??= [];
   jeu.objDebut ??= {};
   jeu.objFin ??= {};
@@ -4458,45 +4453,73 @@ function reglerLunes(): void {
   REGLAGES.sang = REGLAGES.lunes && dev.actif("lune_sang");
 }
 let flecheDbg: [number, number] = [0, 0];
-let cartesDbg: unknown = null;
+let cartesDbg: { cle: string; bloque: boolean; ids: number[]; guide: Guide } | null = null;
+
+/** Mesure de l'objectif en cours, la fin comprise (la fin sans mesure : découvrir le lieu final). */
+function mesureEnCours(): MesureGuide | undefined {
+  const o = OBJECTIFS[jeu.objectif];
+  if (!o) return undefined;
+  if (o.id === "final") {
+    const fm = SC.objectif_final_mesure as (MesureGuide & { type?: string }) | undefined;
+    return fm?.type === "objectif" ? mesureDe({ id: fm.id ?? "" }) : fm ?? { type: "lieu", region: regionLieuFinal() };
+  }
+  const sc = SC.objectifs.find((x) => x.id === o.id);
+  // objectif ajouté par un choix : un niveau de Maisons de plus
+  return sc ? mesureDe(sc) : (jeu.objAjoutes ?? []).filter((x) => x.id === o.id).map((x) => ({ type: "batiment", id: "maisons", niveau: x.base + 1 }))[0];
+}
+function regionLieuFinal(): number | undefined {
+  const l = SC.lieu_final as { x: number; y: number; region?: number } | null | undefined;
+  return l ? l.region ?? map.regionAt(l.x * 0.8, l.y * 0.8) ?? undefined : undefined;
+}
+
+/** Ce que le guide de l'objectif a besoin de savoir (src/core/guide.ts). */
+function etatGuide(): EtatGuide {
+  const cc = carteCible();
+  const enCours = (id: number): boolean => jeu.chantiers.some((c) => c.tuile === id);
+  const vues = jeu.bataille.bandes.filter((b) => b.pv > 0 && (!map.hidden.has(b.tuile) || map.voisins(b.tuile).some((v) => map.statuts.get(v) === "possede"))).map((b) => b.tuile);
+  const ii = jeu.incendieVise;
+  return {
+    citadelle: map.citadelle, cases: map.fiches,
+    possede: (id) => map.statuts.get(id) === "possede", cachee: (id) => map.hidden.has(id), fermee: (id) => map.fermees.has(id),
+    explorable: (id) => map.explorable(id) && !enCours(id),
+    prenable: (id) => !map.hidden.has(id) && !map.fermees.has(id) && !map.statuts.get(id) && map.fiches[id].biome !== "landes" && map.toucheTerritoire(id) && !enCours(id) && !ennemiSur(id),
+    acces: (id) => map.accesVers(id),
+    occupee: (id) => jeu.batiments.has(id) || enCours(id),
+    batis: (id) => id === "brasero" ? jeu.braseros.length + jeu.chantiers.filter((c) => c.type === "brasero").length
+      : [...jeu.batiments.values()].filter((b) => b.id === id).length + jeu.chantiers.filter((c) => c.type === "construction" && c.batiment === id && !jeu.batiments.has(c.tuile)).length,
+    brasero: (id) => jeu.braseros.includes(id) || enCours(id),
+    base: (id) => jeu.base[id] ?? 0, enChantier: (id) => jeu.chantiers.some((c) => c.tuile === map.citadelle && c.batiment === id),
+    ageBase: (id) => { const b = id === "maisons" ? MAISONS : DEPOTS[id.slice(6) as keyof typeof DEPOTS]; return (b && construire(map.citadelle, b, jeu.base[id] ?? 0)?.age) || 1; },
+    age: jeu.age, acquis: (t) => !arbre || arbre.acquis.has(t), prevue: (t) => { const x = TECHNOS.find((y) => y.id === t); return !!x && !!arbre?.prevue(x); },
+    assezDeCases: (a) => !arbre || [...map.statuts].filter(([id, st]) => st === "possede" && id !== map.citadelle).length >= arbre.casesPour(a),
+    stock: (r) => (jeu.stocks as Record<string, number>)[r] ?? 0,
+    escouades: jeu.escouades.map((x) => ({ id: x.id, tuile: x.tuile, enMarche: x.vers !== undefined })),
+    escouadesPrevues: jeu.escouadesPrevues(), escouadesMax: jeu.maxEscouades(), choisie: escouadeChoisie,
+    bande: cc.bande, bandes: vues, attaqueDeLune: (a) => (SC.attaques ?? []).find((x) => x.id === a)?.quand === "lune_sang",
+    incendie: ii !== undefined && (jeu.feux?.[ii] || (jeu.perdues ?? []).includes(ii)) ? ii : undefined,
+    maillon: maillonManquant(cc), eclaireurEnRoute: map.longueVueActive(),
+    taxePrete: dev.actif("impot_exceptionnel") && horloge.jour >= jeu.impotExceptionnel + IMPOT_EXCEPTIONNEL.attente,
+  };
+}
+
+/** Le guide se refait cinq fois par seconde, et tout de suite si l'objectif ou l'escouade choisie change. */
+let guideFait: { cle: string; t: number; guide: Guide } = { cle: "", t: 0, guide: { ui: [], chemin: [], cases: [] } };
 function dessinerCibles(eo: EtatObjectif, t: number): void {
   const o = OBJECTIFS[jeu.objectif];
   const cle = !o ? "" : o.id === "final" ? "_fin" : o.id;
   const bloque = !!objectif?.bloque() || !!radial?.ouvert;
-  const carte = cibles.maj(cle, JSON.stringify(eo), bloque);
-  cartesDbg = { cle, bloque, carte };
-  if (!carte.length) return;
+  // objectif rempli (il attend son passage) ou partie finie : plus rien à montrer
+  const now = performance.now(), cleGuide = `${jeu.objectif}|${escouadeChoisie}|${!!o && o.mesure(eo) < o.but}`;
+  if (cleGuide !== guideFait.cle || now - guideFait.t > 200) guideFait = { cle: cleGuide, t: now, guide: cleGuide.endsWith("true") ? guider(mesureEnCours(), etatGuide()) : { ui: [], chemin: [], cases: [] } };
+  const guide = guideFait.guide;
+  const ids = [...cibles.maj(cle, JSON.stringify(eo), bloque, guide)];
+  cartesDbg = { cle, bloque, ids, guide };
+  if (bloque) return;
   const g = ctx;
   // halo pulsé toutes les 2,4 s, au rythme des widgets
   const ph = (t % PERIODE) / PERIODE;
   const a = ph > 0.7 ? Math.sin(((ph - 0.7) / 0.3) * Math.PI) : 0;
   const k = Math.min(2, cam.zoom);
-  const ids: number[] = [];
-  // ressource visée par l'objectif (res_nou → pré à blé, res_bois → forêt) : seules ces cases s'allument
-  // (Thomas, 2026-12-17 20 h : « les forêts et la pêche clignotent aussi, c'est incohérent avec l'objectif »)
-  // C199 (Thomas, 2026-12-19 10 h 28) : briques, pierre et fer aussi, sinon la briqueterie fait clignoter les champs vides
-  const RES: Record<string, string> = { res_nou: "nourriture", res_bois: "bois", res_bri: "argile", res_pie: "pierre", res_fer: "fer" };
-  const res = ((SC.widgets ?? {})[cle] ?? []).map((n: string) => RES[n]).find(Boolean);
-  const bonne = (r?: string | null): boolean => !!r && (!res || r === res);
-  const aBatir = (f: { id: number; ressource?: string | null }): boolean =>
-    map.statuts.get(f.id) === "possede" && f.id !== map.citadelle && bonne(f.ressource) && map.ressourceConnue(f.ressource!) && !jeu.batiments.has(f.id);
-  for (const n of carte) {
-    if (n === "c_inc") ids.push(...map.fiches.filter((f) => map.explorable(f.id)).map((f) => f.id));
-    if (n === "c_vois") {
-      // une case déjà à vous de la bonne ressource, encore sans bâtiment : c'est elle seule qu'on propose de toucher
-      const miens = res ? map.fiches.filter(aBatir).map((f) => f.id) : [];
-      if (miens.length) { ids.push(...miens); continue; }
-      ids.push(...map.fiches.filter((f) => !map.hidden.has(f.id) && !map.statuts.get(f.id) && f.biome !== "landes" && map.toucheTerritoire(f.id) && (!res || f.ressource === res)).map((f) => f.id));
-    }
-    if (n === "c_bat") ids.push(...map.fiches.filter(aBatir).map((f) => f.id));
-    // C572 (Thomas, 2026-12-22 19 h 07, M2 objectif 5 : « la longue-vue a glitché sur la citadelle ») : pendant que
-    // la longue-vue fouille, le halo doré de la citadelle se tait (on le prenait pour une longue-vue restée collée)
-    if ((n === "eclaireur" || n === "citadelle") && carte.includes("eclaireur") && map.longueVueActive()) continue;
-    if (n === "defense" || n === "stockage" || n === "citadelle" || n === "eclaireur") ids.push(map.citadelle);
-    // s02 rév. 47 : l'argilière montrée par l'éclaireur s'allume jusqu'à la fin de l'objectif
-    if (n === "c_argile") ids.push(...map.fiches.filter((f) => f.ressource === "argile" && !map.hidden.has(f.id) && !map.fermees.has(f.id)).map((f) => f.id));
-  }
-  cartesDbg = { cle, bloque, carte, ids: [...new Set(ids)] };
   // C152 : les cases à toucher ne s'allument qu'une fois l'objectif posé dans son encadré
   if (!(objectif?.pose() ?? true)) ids.length = 0;
   g.save();
@@ -4519,9 +4542,9 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
     g.stroke();
   }
   // flèche au bord de l'écran vers le lieu final (la tour de Malbuisson), qui respire avec le halo
-  const lf = cibleDirection();
+  const lf = o ? cibleDirection(guide.fleche) : undefined;
   let etiquette: [number, number, number] | null = null;
-  if (carte.includes("direction") && lf && (objectif?.pose() ?? true)) {
+  if (lf && (objectif?.pose() ?? true)) {
     // coordonnées du scénario (atelier) → carte : × 0,8 ; le repère se pose au centre de la case (Thomas, 2026-12-18)
     const ctf = (lf as { region?: number }).region ?? map.regionAt(lf.x * 0.8, lf.y * 0.8);
     // C259 (Thomas, 2026-12-19 15 h 13) : un lieu précis (la tour de Malbuisson) = le chevron pile sur lui ;
@@ -4641,19 +4664,28 @@ function carteCible(): CarteCible {
 }
 
 /** La flèche montre le lieu de l'objectif en cours s'il en a un (s03 rév. 6 : le cairn), sinon le lieu final. */
-function cibleDirection(): { x: number; y: number } | undefined {
-  const o = SC.objectifs[jeu.objectif];
-  const m = o?.mesure;
+function cibleDirection(fleche?: number): { x: number; y: number } | undefined {
+  // par id : un objectif ajouté par un choix décale les rangs
+  const oid = OBJECTIFS[jeu.objectif]?.id;
+  const o = SC.objectifs.find((x) => x.id === oid);
+  const m = mesureEnCours() as (NonNullable<typeof o>["mesure"] & { attaque?: string }) | undefined;
+  const surCase = (r: number | undefined) => { const f = map.fiches[r ?? -1]; return f ? { x: f.x / 0.8, y: f.y / 0.8, case: true, region: f.id } as { x: number; y: number } : undefined; };
+  const bandeProche = (): number | undefined => {
+    if (m?.type !== "bandes_detruites" && m?.type !== "ennemis_elimines" && m?.type !== "tenir_lune") return undefined;
+    const c = map.fiches[map.citadelle], d = (id: number) => Math.hypot(map.fiches[id].x - c.x, map.fiches[id].y - c.y);
+    return etatGuide().bandes.sort((p, q) => d(p) - d(q))[0];
+  };
   // parties libres : la case de l'objectif, même sous la brume (src/core/cible.ts)
   if (jeu.mode === "libre") {
-    const r = caseCible(o ? m : jeu.objectif === SC.objectifs.length ? SC.objectif_final_mesure as MesureCible : undefined, carteCible());
+    const r = caseCible(m as MesureCible | undefined, carteCible());
     const inc = m?.type === "reprendre" && jeu.incendieVise !== undefined && (jeu.feux?.[jeu.incendieVise] || (jeu.perdues ?? []).includes(jeu.incendieVise)) ? jeu.incendieVise : undefined;
-    const f = map.fiches[r ?? inc ?? -1];
-    return f ? { x: f.x / 0.8, y: f.y / 0.8, case: true, region: f.id } as { x: number; y: number } : undefined;
+    return surCase(r ?? inc ?? bandeProche() ?? fleche);
   }
   // M4 rév. 9 : toute mesure qui nomme une région (lieu, possede, explore…) donne la direction vers son centre
   // C309 : la tour de Malbuisson est à côté du picto de sa case : le chevron pointe sur son toit
   const surTour = (r: number | undefined) => tourPeinte && r === tourPeinte.region ? { x: tourPeinte.x / 0.8, y: (tourPeinte.y - 22) / 0.8 } : undefined;
+  // fin sans mesure : le lieu final (la tour) ; aucun autre objectif ne montre la tour
+  if (oid === "final" && !SC.objectif_final_mesure) return SC.lieu_final && tourPeinte ? surTour(tourPeinte.region) : SC.lieu_final ?? undefined;
   // C351 : s04 rév. 27 (cible_region : la montagne 32) et s02 rév. 55 (cible ressource : l'argilière explorée la plus
   // proche de la citadelle, sinon la région par défaut)
   const oc = o as { cible_region?: number; cible?: { type?: string; ressource?: string; defaut_region?: number } } | undefined;
@@ -4674,11 +4706,16 @@ function cibleDirection(): { x: number; y: number } | undefined {
     else if (rc === undefined) {
       const bat = o?.id?.startsWith("garde_") ? o.id.slice(6) : undefined;
       const garde = bat ? [...jeu.batiments.entries()].find(([t, b]) => b.id === bat && map.statuts.get(t) === "possede")?.[0] : undefined;
-      rc = garde ?? (SC.attaques ?? []).find((x: { id: string; tuile?: number }) => x.id === att)?.tuile;
+      // la horde de la lune de sang ne dit pas d'avance d'où elle sortira : la lune du calendrier pulse à la place
+      const ecrite = (SC.attaques ?? []).find((x) => x.id === att);
+      rc = garde ?? (ecrite?.quand === "lune_sang" ? undefined : ecrite?.tuile);
     }
   }
   // C449 : l'objectif « reprendre » montre la case qui brûle (flèche et chevron)
   if (rc === undefined && m?.type === "reprendre" && jeu.incendieVise !== undefined && (jeu.feux?.[jeu.incendieVise] || (jeu.perdues ?? []).includes(jeu.incendieVise))) rc = jeu.incendieVise;
+  // s04 « Rouvrir la route » : la bande qui la coupe, sinon la case à reprendre (jamais montrée avant le 2026-12-23)
+  if (rc === undefined && m?.type === "aucune_case_isolee") rc = caseCible(m as MesureCible, carteCible());
+  rc ??= bandeProche();
   if (rc !== undefined && map.fiches[rc]) return { x: map.fiches[rc].x / 0.8, y: map.fiches[rc].y / 0.8, case: true } as { x: number; y: number };
   if (m?.region !== undefined && surTour(m.region)) return surTour(m.region);
   if (m?.region !== undefined && map.fiches[m.region]) {
@@ -4686,11 +4723,7 @@ function cibleDirection(): { x: number; y: number } | undefined {
     return { x: f.x / 0.8, y: f.y / 0.8, case: true } as { x: number; y: number };
   }
   if (m?.type === "lieu" && m.x !== undefined && m.y !== undefined) return { x: m.x, y: m.y };
-  // fin : la région de la mesure finale (M4 : les fondations, région 17)
-  const fr = jeu.objectif >= SC.objectifs.length ? (SC as { objectif_final_mesure?: { region?: number } }).objectif_final_mesure?.region : undefined;
-  if (fr !== undefined && map.fiches[fr]) return { x: map.fiches[fr].x / 0.8, y: map.fiches[fr].y / 0.8, case: true } as { x: number; y: number };
-  if (SC.lieu_final && tourPeinte) return surTour(tourPeinte.region);
-  return SC.lieu_final ?? undefined;
+  return surCase(fleche);
 }
 /**
  * Repères de la mission (s03 rév. 6). C272 (Thomas, 2026-12-19 16 h 20, rappel) : plus aucune trace de pas, seulement la

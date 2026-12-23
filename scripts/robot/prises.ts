@@ -7,6 +7,7 @@ import type { Choix } from "../../src/ui/radial";
 import type { Devoilement } from "../../src/ui/devoilement";
 import type { FenetreEvenement } from "../../src/ui/evenement";
 import type { EtatObjectif, Objectif } from "../../src/data/objectifs";
+import type { EtatGuide, MesureGuide } from "../../src/core/guide";
 import type { Evenement, Scenario } from "../../src/data/scenarios/s01";
 
 export interface Prises {
@@ -39,6 +40,8 @@ export interface Prises {
   evenements(): Evenement[];
   /** Point de l'écran montré par le chevron depuis la dernière lecture ; rien s'il n'a pas été peint. */
   chevron(): [number, number] | null;
+  /** Ce que l'objectif anime en ce moment, tel que la page le montre. */
+  animes(): { cases: number[]; mesure: MesureGuide | undefined; bloque: boolean; notions: string[]; etat: EtatGuide; boutons: { el: Element; noms: string[] }[] };
   centreEcran(id: number): [number, number];
   escouades(): Map<number, { x: number; y: number; vers?: [number, number] }>;
   /** Intrigue tirée par une graine de partie libre. */

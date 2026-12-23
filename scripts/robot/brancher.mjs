@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 
 const AVANT = `import { installerRobot } from "../scripts/robot/cerveau";
 import { ecran as ecranRobot } from "../scripts/robot/espion";
+import { SELECTEURS as SELECTEURS_ROBOT } from "./ui/cibles";
 import { genererPartie as genererRobot } from "./world/generation";
 `;
 const APRES = `
@@ -23,6 +24,9 @@ installerRobot({
   evenements: () => [...SC.evenements, ...(SC.lunes_sang ?? []), ...EV_INFLUENCE, EV_GATEE, ...EV_GENERIQUES],
   // le chevron (ou la flèche au bord) peint depuis la dernière lecture : ce qu'il montre à l'écran, sinon rien
   chevron: () => { const [x, y] = flecheDbg; flecheDbg = [NaN, NaN]; return Number.isFinite(x) ? [x, y] : null; },
+  // éléments animés à cet instant : cases éclairées par l'objectif, et tout ce qui gigote dans la page
+  animes: () => ({ cases: cartesDbg?.ids ?? [], mesure: mesureEnCours(), bloque: !!cartesDbg?.bloque, notions: cibles.pousseesEnCours(), etat: etatGuide(),
+    boutons: [...document.querySelectorAll(".gigote")].map((el) => ({ el, noms: Object.entries(SELECTEURS_ROBOT).filter(([, q]) => el.matches(q)).map(([n]) => n) })) }),
   centreEcran: (id: number) => map.centreEcran(id, cam),
   escouades: positions, trameDe: (g: number) => genererRobot(g).trame ?? "sans trame",
 });
