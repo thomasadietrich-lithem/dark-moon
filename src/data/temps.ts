@@ -57,6 +57,15 @@ export const JOURS_REFERENCE_CAMPAGNE: Record<number, number> = { 1: 400, 2: 520
 export const JOURS_REFERENCE_LIBRE: Record<string, number> = { pays_perdu: 210, bouches: 365, deux_moities: 175, regence: 590, porte: 400, cordeau: 240 };
 export const JOURS_REFERENCE_DEFAUT = 540;
 export const PAS_ETOILE = 0.2;
+/**
+ * Peur qui s'emballe (Thomas, 2026-12-23 : « On retire du jeu cette condition de défaite > La peur doit monter de manière
+ * incontrôlable au bout d'un moment », fiche EQUILIBRAGE) : plus de défaite par le temps. Passé EMBALLEMENT_COEF fois la
+ * durée de référence, la Peur monte seule tous les EMBALLEMENT_PAS jours, d'un point de plus chaque mois (+3, +6, +9… par mois).
+ * Missions où la Peur est allumée (3 et plus) et parties libres.
+ */
+export const EMBALLEMENT_COEF = 1.5;
+export const EMBALLEMENT_PAS = 10;
+export const EMBALLEMENT_MISSION_MIN = 3;
 
 /** Tous les 15 jours après le temps mauvais : +1 de Peur (cause « Impatience »). */
 export const IMPATIENCE_JOURS = 15;

@@ -71,6 +71,8 @@ export class Jeu {
   objManques?: string[];
   /** Sablier d'objectif : points de Peur d'impatience déjà comptés, par objectif dont le sable s'est écoulé. */
   impatience?: Record<string, number>;
+  /** Peur qui s'emballe : pas déjà comptés (undefined = pas encore commencé). */
+  emballement?: number;
   /** Jours d'hiver passés depuis le début de la partie (objectif « Passer l'hiver sans famine »). */
   joursHiver = 0;
   /** une famine a eu lieu cet hiver (objectif « Passer l'hiver sans famine » raté jusqu'à l'hiver suivant) */
