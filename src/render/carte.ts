@@ -29,7 +29,7 @@ const imgPoste = (s: string): HTMLImageElement | undefined => BRASERO.poste?.[s]
 const imgFlamme = (i: number): HTMLImageElement | undefined => { const n = BRASERO.flamme.length; return n ? chargeImg(`f${i % n}`, BRASERO.flamme[i % n]) : undefined; };
 import { dessinerEscouade } from "./escouades";
 import { barque, dessinerColonne, typeAllie } from "./troupes";
-import { dessinerBatiments, dessinerChantiers, dessinerLumieres } from "./batiments";
+import { cadreRuine, dessinerBatiments, dessinerChantiers, dessinerLumieres } from "./batiments";
 import { Rng } from "../core/rng";
 import { Fog } from "./brouillard";
 import { FogFx } from "./brouillard_fx";
@@ -41,6 +41,7 @@ import { SAISONS, type Saison } from "../core/calendrier";
 import { picto, ALPHA_CHOISI } from "./pictos";
 import "./pictos_extra";
 import { Meteo } from "./meteo";
+import { CENDRES_JOURS as CENDRES_JOURS_RUINE } from "../data/batiments";
 
 declare const __SOLS__: Record<Saison, string>;
 declare const __GLACE__: string;
@@ -435,6 +436,15 @@ export class AnimatedMap {
   /** Région sous un point de la carte (null hors de l'île). */
   /** Masque de l'eau (rivières, lacs) : les troupes n'y marchent jamais. */
   private eau?: Uint8Array;
+  /**
+   * C574 (Thomas, 2026-12-22 19 h 13 : « ils ont toujours une barque pour traverser là où il y a clairement un pont ») :
+   * la barque ne se dessine que sur l'eau libre, jamais sur le tablier d'un pont (l'eau passe dessous) ni sans la
+   * recherche « Barques ». Sans elle, une escouade sur un pixel d'eau (berge, pont) marche.
+   */
+  enBarque(mx: number, my: number): boolean {
+    if (this.gele || !this.barques || !this.surEau(mx, my)) return false;
+    return !this.ponts.some(([px, py]) => (px - mx) ** 2 + (py - my) ** 2 < 60 * 60);
+  }
   surEau(mx: number, my: number): boolean {
     const x = Math.round(mx), y = Math.round(my);
     if (!this.eau || x < 0 || y < 0 || x >= MW || y >= MH) return false;
@@ -642,6 +652,62 @@ export class AnimatedMap {
   }
   /** Grille de base, calculée une fois : case de chaque cellule, et cellule praticable (terre, ou eau près d'un pont). */
   private grille: { rid: Int32Array; sec: Uint8Array; pont: Uint8Array } | null = null;
+  /** C576 : axe de chaque pont, rive A → milieu du tablier → rive B (calculé avec la grille). */
+  private axesPonts: [[number, number], [number, number], [number, number]][] = [];
+  /** Axes des ponts (rive, milieu, rive), la grille des chemins calculée au besoin. */
+  axesDesPonts(): [[number, number], [number, number], [number, number]][] {
+    this.grilleBase();
+    return this.axesPonts;
+  }
+  /**
+   * C576 (Thomas, 22/12 : soldats sur l'eau à côté du pont) : un trajet qui passe un pont suit son axe, d'une rive à
+   * l'autre par le milieu du tablier, au lieu de longer son bord.
+   */
+  private parAxeDesPonts(pts: [number, number][], interdit: (x: number, y: number) => boolean): [number, number][] {
+    if (pts.length < 2) return pts;
+    for (const [A, C, B] of this.axesPonts) {
+      const R = Math.max(18, Math.hypot(A[0] - C[0], A[1] - C[1]), Math.hypot(B[0] - C[0], B[1] - C[1])) + 4;
+      // le trajet passe-t-il près du milieu du pont ?
+      let best = Infinity, k = -1;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
+        const vx = bx - ax, vy = by - ay, l2 = vx * vx + vy * vy || 1;
+        const u = Math.max(0, Math.min(1, ((C[0] - ax) * vx + (C[1] - ay) * vy) / l2));
+        const d = Math.hypot(ax + u * vx - C[0], ay + u * vy - C[1]);
+        if (d < best) { best = d; k = i; }
+      }
+      if (best > 22) continue;
+      // points près du pont autour du segment k : remplacés par rive, milieu, rive
+      let i = k, j = k + 1;
+      while (i > 0 && Math.hypot(pts[i][0] - C[0], pts[i][1] - C[1]) < R) i--;
+      while (j < pts.length - 1 && Math.hypot(pts[j][0] - C[0], pts[j][1] - C[1]) < R) j++;
+      const avant = pts[i];
+      // seulement un trajet qui traverse vraiment : ses deux bouts de part et d'autre du pont
+      const versA = (q: [number, number]) => Math.hypot(q[0] - A[0], q[1] - A[1]) < Math.hypot(q[0] - B[0], q[1] - B[1]);
+      if (versA(pts[i]) === versA(pts[j])) continue;
+      const [E, S2] = Math.hypot(avant[0] - A[0], avant[1] - A[1]) <= Math.hypot(avant[0] - B[0], avant[1] - B[1]) ? [A, B] : [B, A];
+      const libreSur = (q: [number, number][]): boolean => {
+        for (let h = 1; h < q.length; h++) {
+          const [ax, ay] = q[h - 1], [bx, by] = q[h], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 3));
+          for (let z = 1; z <= n; z++) if (interdit(ax + ((bx - ax) * z) / n, ay + ((by - ay) * z) / n)) return false;
+        }
+        return true;
+      };
+      // rive, milieu, rive ; sinon (une rive touche une case interdite) le milieu seul ; sinon le trajet tel quel
+      // bout du tablier de chaque côté : dernier point sur l'eau en allant du milieu vers la rive
+      const bout = (P: [number, number]): [number, number] => {
+        let q: [number, number] = [C[0], C[1]];
+        const n = Math.max(1, Math.ceil(Math.hypot(P[0] - C[0], P[1] - C[1])));
+        for (let z = 1; z <= n; z++) { const x = C[0] + ((P[0] - C[0]) * z) / n, y = C[1] + ((P[1] - C[1]) * z) / n; if (!this.surEau(x, y)) break; q = [x, y]; }
+        return q;
+      };
+      for (const mil of [[[E[0], E[1]], [C[0], C[1]], [S2[0], S2[1]]], [bout(E), [C[0], C[1]], bout(S2)]] as [number, number][][]) {
+        const q: [number, number][] = [pts[i], ...mil, pts[j]];
+        if (libreSur(q)) { pts = [...pts.slice(0, i + 1), ...mil, ...pts.slice(j)]; break; }
+      }
+    }
+    return pts;
+  }
   /**
    * Règle de l'eau (Thomas, 2026-12-17 20 h 49, cimentée dans GENERATION_CARTE.md) : une case dont l'eau couvre au moins
    * 60 % de la surface est une « case d'eau » : nos escouades la traversent en barque, tout droit et plus lentement, les
@@ -679,6 +745,7 @@ export class AnimatedMap {
         sec[m] = !mouille || pt[m] ? 1 : 0;
       }
     }
+    const axes: [[number, number], [number, number], [number, number]][] = [];
     // C531 (Thomas, 2026-12-21 22 h 19 : « ne se déplacent même pas sur les ponts ») : le disque de 15 px autour d'un
     // pont ne touchait pas toujours les deux rives (marge d'eau) ; on trace le tablier de rive à rive, de la terre
     // sèche la plus proche d'un côté à celle de l'autre côté, en passant par le pont
@@ -716,7 +783,9 @@ export class AnimatedMap {
       };
       tracer(A[0], A[1], cx, cy);
       tracer(cx, cy, B[0], B[1]);
+      axes.push([[A[0] * S + 2, A[1] * S + 2], [px, py], [B[0] * S + 2, B[1] * S + 2]]);
     }
+    this.axesPonts = axes;
     this.grille = { rid, sec, pont: pt };
     return this.grille;
   }
@@ -802,7 +871,9 @@ export class AnimatedMap {
       const lac = (bateau || (this.gele && !piste)) && r > 0 && this.caseDEau(r - 1);
       // barques : nos escouades traversent les lacs explorés, plus lentement ; jamais les rivières
       // C404 : en barque, nos escouades passent aussi un fleuve (plus lentement), là où il n'y a pas de pont
-      ok[m] = r && !cache(r - 1) && (libre || r === a + 1 || r === b + 1 || G.pont[m] || lac) && (G.sec[m] || lac || bateau) ? (G.sec[m] ? 1 : lac ? 3 : 4) : 0;
+      // C574 (Thomas, 2026-12-22 19 h 13 : « une barque là où il y a clairement un pont ») : le tablier d'un pont
+      // appartient souvent à la case du fleuve, jamais explorée ; la brume de cette case ne ferme pas le pont
+      ok[m] = r && (!cache(r - 1) || G.pont[m]) && (libre || r === a + 1 || r === b + 1 || G.pont[m] || lac) && (G.sec[m] || lac || bateau) ? (G.sec[m] ? 1 : lac ? 3 : 4) : 0;
     }
     const h = (gx: number, gy: number) => {
       const v = Math.sin(gx * 0.16 + a * 1.7) * Math.cos(gy * 0.19 + b * 2.3) + 0.6 * Math.sin((gx - gy) * 0.11 + a + b) + 0.4 * Math.cos(gx * 0.31 - gy * 0.07 + b);
@@ -818,7 +889,7 @@ export class AnimatedMap {
         for (const d of [-1, 1, -GW, GW, -GW - 1, -GW + 1, GW - 1, GW + 1]) {
           const k = m + d;
           if (k < 0 || k >= ok.length || Math.abs((k % GW) - mx) > 1) continue;
-          if (ok[k]) bord.push(k);
+          if (ok[k] && !G.pont[k]) bord.push(k);
         }
       }
       for (const k of bord) ok[k] = 0;
@@ -933,6 +1004,15 @@ export class AnimatedMap {
       // C557 : aucun passage du tout : on reste sur place, jamais de ligne droite sur l'eau
       pts = [[x0, y0], [x0, y0]];
     }
+    {
+      const G2 = this.grilleBase(), W2 = Math.ceil(MW / 4);
+      pts = this.parAxeDesPonts(pts, (x, y) => {
+        const r = this.regionAt(x, y);
+        if (r !== null && r !== a && r !== b && cache(r) && !this.caseDEau(r)) return true;
+        const m = Math.round(y / 4 - 0.5) * W2 + Math.round(x / 4 - 0.5);
+        return !bateau && !this.gele && this.surEau(x, y) && !G2.pont[m] && !G2.pont[m + 1] && !G2.pont[m + W2];
+      });
+    }
     const cum = [0];
     for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     return { pts, cum };
@@ -1031,6 +1111,10 @@ export class AnimatedMap {
   fouilles(): number[] {
     return this.longuesVues.filter((L) => L.fin).map((L) => L.arrets[L.arrets.length - 1]);
   }
+  /** C572 : une longue-vue est en train de fouiller (ou de s'effacer). */
+  longueVueActive(): boolean {
+    return this.longuesVues.length > 0;
+  }
   lancerLongueVue(cible: number, fin?: () => void): void {
     const cit = this.fiches[this.citadelle];
     const cachees = this.fiches.filter((f) => this.hidden.has(f.id) && f.id !== cible && f.biome !== "lac")
@@ -1051,7 +1135,8 @@ export class AnimatedMap {
       for (let i = 0; i < L.arrets.length; i++) {
         const f = this.fiches[L.arrets[i]];
         const der = i === L.arrets.length - 1;
-        if (e < TR) { const k = doux(Math.max(0, e) / TR); x = prev.x + (f.x - prev.x) * k; y = prev.y + (f.y - prev.y) * k; net = 0; break; }
+        // C572 : au départ, la lentille sort de la citadelle en fondu (elle ne s'y affiche plus d'un coup)
+        if (e < TR) { const k = doux(Math.max(0, e) / TR); x = prev.x + (f.x - prev.x) * k; y = prev.y + (f.y - prev.y) * k; net = 0; if (i === 0) al = k; break; }
         e -= TR;
         x = f.x; y = f.y;
         if (!der) {
@@ -1254,6 +1339,8 @@ export class AnimatedMap {
   isolees: number[] = [];
   /** Bâtiments en feu : case → avancement de la destruction (0 à 1). */
   feux = new Map<number, number>();
+  /** C571 : cases dont la ruine est dessinée, avec ses foyers de fumée. */
+  ruines = new Map<number, [number, number][]>();
   /** C475 : cases en cendres : repousse (0 à 1) et jours restants, posées par le jeu à chaque image. */
   cendres = new Map<number, { k: number; jours: number }>();
   private masquesCendre = new Map<number, { x: number; y: number; gris: HTMLCanvasElement; fonce: HTMLCanvasElement; clair: HTMLCanvasElement; souches: [number, number][]; pousses: [number, number][] }>();
@@ -1317,6 +1404,19 @@ export class AnimatedMap {
       g.globalCompositeOperation = "screen";
       g.drawImage(m.clair, m.x, m.y);
       g.restore();
+      // C571 : fumée légère sur les foyers de la ruine les premiers jours (10 jours, qui s'éteint peu à peu)
+      const fum = this.ruines.get(id), age = CENDRES_JOURS_RUINE - jours;
+      if (fum?.length && age < 10) {
+        const t = performance.now() / 1000, a0 = 0.32 * (1 - age / 10);
+        const c0 = [200 + (110 - 200) * this.nuit, 196 + (108 - 196) * this.nuit, 190 + (120 - 190) * this.nuit].map(Math.round).join(",");
+        fum.forEach(([fx, fy], j) => {
+          for (let i = 0; i < 8; i++) {
+            const f = ((t * 0.18 + i / 8 + j * 0.31 + id * 0.137) % 1 + 1) % 1;
+            g.fillStyle = `rgba(${c0},${(a0 * (1 - f)).toFixed(3)})`;
+            g.beginPath(); g.arc(fx + Math.sin(f * 4 + i + j) * 2.5 * f, fy - 2 - f * 26, 1.5 + f * 5, 0, Math.PI * 2); g.fill();
+          }
+        });
+      }
       g.save();
       // souches noires qui disparaissent peu à peu
       g.strokeStyle = "rgba(16,12,12,0.95)";
@@ -1341,7 +1441,8 @@ export class AnimatedMap {
     {
       g.save();
       const f = this.fiches[id];
-      const x = f.x, y = f.y - 52 * px, R = 24 * px, u = R / 24;
+      // C571 : remonté de 5 unités au-dessus d'une ruine, pour ne pas mordre son haut (fil BÂTIMENTS)
+      const x = f.x, y = f.y - 52 * px - (this.ruines.has(id) ? 5 : 0), R = 24 * px, u = R / 24;
       g.fillStyle = "rgba(28,24,30,0.92)";
       g.strokeStyle = "rgb(90,86,84)";
       g.lineWidth = 2 * u;
@@ -2035,10 +2136,36 @@ export class AnimatedMap {
     g.translate(gx, gy);
     if (!gl) this.drawGround(g);
     this.dessinerPistes(g);
-    dessinerBatiments(g, this.peintures, this.jachere, this.poids.hiver);
+    dessinerBatiments(g, this.peintures.filter((n) => !n.endsWith("_ruine")), this.jachere, this.poids.hiver);
     dessinerChantiers(g, this.chantiersPeints);
     // C475 : cendres sous la brume (le filtre ne déborde pas sur les cases cachées)
     this.dessinerCendres(g, px);
+    // C571 : la ruine par-dessus le filtre de cendre, pour rester lisible (le picto et les jours restent au-dessus) :
+    // une tache de cendre claire et floue dessous (gris pâle, sans rectangle), murs un peu plus lumineux (fil BÂTIMENTS)
+    {
+      const ruines = this.peintures.filter((n) => n.endsWith("_ruine"));
+      for (const nom of ruines) {
+        const c = cadreRuine(nom);
+        if (!c) continue;
+        const rx = Math.max(18, c.w * 1.3) / 2, ry = Math.max(18, c.h * 1.3) / 2, bord = Math.min(0.95, 6 / Math.max(1, Math.min(rx, ry)));
+        g.save();
+        g.translate(c.x + c.w / 2, c.y + c.h / 2);
+        g.scale(1, ry / rx);
+        const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+        gr.addColorStop(0, "rgba(150,142,132,0.45)");
+        gr.addColorStop(1 - bord, "rgba(150,142,132,0.45)");
+        gr.addColorStop(1, "rgba(150,142,132,0)");
+        g.fillStyle = gr;
+        g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill();
+        g.restore();
+      }
+      if (ruines.length) {
+        g.save();
+        g.filter = "brightness(1.15)";
+        dessinerBatiments(g, ruines);
+        g.restore();
+      }
+    }
 
     // eau : reflets qui scintillent (presque pas sur la glace) ; argentés la nuit de pleine lune
     g.fillStyle = n > 0.3 ? "rgb(226,232,255)" : "rgb(200,220,255)";
@@ -2140,13 +2267,14 @@ export class AnimatedMap {
         // rive (Thomas, 2026-12-17 22 h 16 : « le bateau s'est doublé ») ; l'hiver, le lac gelé se traverse à pied
         const pos = (r: number) => this.pointRecul(c.ch, c.L, r);
         const [bx, by, bdx, bdy] = pos(14);
-        const enBarque = !this.gele && this.surEau(bx, by);
+        const enBarque = this.enBarque(bx, by);
         if (enBarque) barque(g, bx, by, bdx, bdy, t, e.decalage * 10, Math.min(8, Math.max(4, c.hommes)));
-        const aPied = this.gele ? () => true : (x: number, y: number) => !this.surEau(x, y);
+        const aPied = (x: number, y: number) => !this.enBarque(x, y);
         // l'étendard monte dans la barque : plus de porteur (ni d'ombre) sur l'eau ou juste devant
         const porteurAPied = !enBarque && aPied(...(pos(0).slice(0, 2) as [number, number]));
-        dessinerColonne(g, typeAllie(e.rang), c.hommes, pos, t, Math.round(e.decalage * 10), aPied, porteurAPied, aPied);
-      } else if (!this.gele && this.surEau(e.x, e.y)) barque(g, e.x, e.y, -1, 0.15, t, e.decalage * 10, Math.min(8, Math.max(4, e.hommes ?? 6)));
+        // C576 : sur un pont, file serrée dans l'axe (un homme poussé de côté sur l'eau reprend sa place)
+        dessinerColonne(g, typeAllie(e.rang), c.hommes, pos, t, Math.round(e.decalage * 10), (x, y) => !this.surEau(x, y) || this.gele, porteurAPied, aPied);
+      } else if (this.enBarque(e.x, e.y)) barque(g, e.x, e.y, -1, 0.15, t, e.decalage * 10, Math.min(8, Math.max(4, e.hommes ?? 6)));
       else dessinerEscouade(g, e.rang, e.x, e.y, t, e.decalage);
       // C374 (Thomas, 2026-12-20 15 h 50) : une escouade blessée garde sa barre de vie entre deux combats,
       // jusqu'à ce qu'elle soit soignée

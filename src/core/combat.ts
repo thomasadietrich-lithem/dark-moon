@@ -252,6 +252,14 @@ export class Bataille {
     return v;
   }
 
+  /**
+   * C580 (Thomas, 22/12 : « les squelettes ne sont pas apparus et je vois qu'ils conquièrent la lande ») : une case n'est
+   * montrée « en train d'être prise » que si une bande vivante s'y tient et l'annexe en ce moment. Une annexion
+   * interrompue redescend sans rien montrer.
+   */
+  enAnnexion(id: number): boolean {
+    return this.bandes.some((b) => b.pv > 0 && b.tuile === id && b.vers === undefined && b.corrompt);
+  }
   combatSur(tuile: number): Combat | undefined {
     return this.combats.find((c) => c.tuile === tuile);
   }

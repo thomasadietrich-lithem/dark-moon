@@ -8,7 +8,7 @@ export interface Repere { jours: number; morts: number; peurMax: number; etapes:
 
 export const REPERES: Record<string, Repere> = {
   s01: { jours: 328, morts: 0, peurMax: 8, etapes: [36, 54, 72, 201, 219, 237, 259, 278, 278, 315] },
-  s02: { jours: 452, morts: 0, peurMax: 10, etapes: [18, 155, 173, 286, 304, 352, 416, 439] },
+  s02: { jours: 440, morts: 0, peurMax: 9, etapes: [18, 185, 203, 221, 316, 386, 406, 426] },
   s03: { jours: 400, morts: 2, peurMax: 22, etapes: [34, 135, 170, 187, 202, 255, 273, 352, 367, 387] },
   s04: { jours: 796, morts: 2, peurMax: 24, etapes: [32, 67, 99, 227, 641, 667, 720, 783] },
   s05: { jours: 1231, morts: 3, peurMax: 69, etapes: [18, 213, 530, 548, 839, 857, 890, 993, 1218] },
