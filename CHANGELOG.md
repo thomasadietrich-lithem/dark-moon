@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.397
+
+- Audit 23/12 (grave) : la mission 1 pouvait se bloquer sur « Revendiquer 12 régions ». La case 36 (campement), refusée au départ parce qu'elle aurait coupé la route, se fermait plus tard quand le relais (27) s'ouvrait, et la 17 avec elle. Une fermeture se juge maintenant toujours sur la carte du départ : refusée au départ, elle l'est pour toute la partie (src/sim/fermetures.ts). Même défaut corrigé en mission 3 (case 7, glaisière). Les parties déjà commencées se débloquent au chargement. Robot débutant, mission 1, graine 62 : bloqué jusqu'au jour 1500 avant, victoire au jour 352 après. Test ajouté.
+- Robot : nouvelle règle bloquante « regions_manquantes » (pas assez de régions prenables pour un objectif « Revendiquer N régions »).
+- Économie : « Dorment dehors (sans impôt) » tient sur une ligne ; « Logés dans la Maison » quand il n'y en a qu'une.
+
 ## 0.0.396
 
 - Écran de fin (Thomas, 2026-12-23) : les succès décrochés remplacent les cases Durée, Population, Peur et Factions ; trois places, et la rangée glisse au-delà. Toucher un succès l'ouvre en grand sur le même parchemin.

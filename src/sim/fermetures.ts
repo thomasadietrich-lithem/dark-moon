@@ -33,17 +33,25 @@ export function fermeturesActives(
     }
     return vu;
   };
+  // Audit 23/12 (M1, graine 62, bloquée sur « 12 régions ») : une fermeture se juge toujours sur la carte du
+  // départ, toutes les fermetures en place. Refusée au départ, elle l'est pour toute la partie : une case restée
+  // ouverte ne se ferme jamais en cours de route (avant, la 36 se fermait quand la 27 s'ouvrait et coupait la 17).
+  const acceptee = new Set<FermetureJusqua>();
+  const ferDepart = new Set(base);
   for (const f of jusqua) {
-    if (commence(f.objectif)) continue;
-    const regs = f.regions.filter((r) => !aMoi(r) && r !== carte.citadelle);
+    const regs = f.regions.filter((r) => r !== carte.citadelle);
     if (!regs.length) continue;
-    const essai = new Set([...fermees, ...regs]);
+    const essai = new Set([...ferDepart, ...regs]);
     const k = ordre.indexOf(f.objectif);
     const besoin = new Set<number>();
     for (let i = 0; i < (k < 0 ? ordre.length : k); i++) for (const r of requises(i)) if (!essai.has(r)) besoin.add(r);
     const vu = atteint(essai);
-    if ([...besoin].every((r) => vu.has(r))) for (const r of regs) fermees.add(r);
+    if ([...besoin].every((r) => vu.has(r))) { acceptee.add(f); for (const r of regs) ferDepart.add(r); }
     else refusees.push(f);
+  }
+  for (const f of jusqua) {
+    if (!acceptee.has(f) || commence(f.objectif)) continue;
+    for (const r of f.regions) if (!aMoi(r) && r !== carte.citadelle) fermees.add(r);
   }
   return { fermees: [...fermees].sort((a, b) => a - b), refusees };
 }
