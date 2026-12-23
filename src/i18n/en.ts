@@ -243,6 +243,8 @@ export const EN: Record<string, string> = {
   "Capacité": "Capacity",
   "en cours": "ongoing",
   "Gain du mois": "Monthly gain",
+  "Mois par mois": "Month by month",
+  "La courbe commence à la fin du premier mois.": "The chart starts at the end of the first month.",
   "Perte du mois": "Monthly loss",
   "Explorer 6 terres": "Explore 6 lands",
   "Atteindre 40 habitants": "Reach 40 inhabitants",

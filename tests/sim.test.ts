@@ -1374,3 +1374,4 @@ test("surprises_max : une seule attaque surprise quand le scénario le demande (
   assert.equal(compter(), 3, "sans limite : une par bande, annoncée une seule fois");
   assert.equal(compter(1), 1);
 });
+import "./lunes_ordre.test";

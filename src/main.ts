@@ -5500,10 +5500,11 @@ function charger(): void {
     // C467 (2026-12-21) : objectifs du scénario changés depuis le début de la partie (ex. M5 rév. 35-37) :
     // la mission repart proprement au lieu de rester bloquée sur un objectif qui n'existe plus
     const idsNeufs = OBJECTIFS.map((o) => o.id).join(",");
-    // s01 rév. 64 (Thomas, 23/12) : mêmes objectifs dans un autre ordre = on reprend la partie au premier objectif
+    // s01 rév. 64 (Thomas, 23/12) : mêmes objectifs dans un autre ordre, ou certains retirés = on reprend la partie au premier objectif
     // pas encore fini, sans repartir du début (un objectif déjà rempli se valide aussitôt)
     if (jeu.mode === "campagne" && jeu.idsObjectifs && jeu.idsObjectifs !== idsNeufs
-      && [...jeu.idsObjectifs.split(",")].sort().join(",") === OBJECTIFS.map((o) => o.id).sort().join(",")) {
+      && OBJECTIFS.every((o) => jeu.idsObjectifs!.split(",").includes(o.id))) {
+      // D21 (Thomas, 23/12) : objectifs retirés (chapitres 2 et 3) = même reprise, les objectifs restants gardent leur état
       const i = OBJECTIFS.findIndex((o) => jeu.objFin[o.id] === undefined);
       jeu.objectif = i < 0 ? OBJECTIFS.length - 1 : i;
       jeu.objDebut[OBJECTIFS[jeu.objectif].id] ??= horloge.jour;

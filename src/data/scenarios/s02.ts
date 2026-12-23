@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 75,
+ "revision": 76,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -65,19 +65,6 @@ export const S02: Scenario = {
    "action_attendue": "construction"
   },
   {
-   "id": "scierie2",
-   "texte": "Bâtir une seconde Scierie pour passer l'hiver",
-   "categorie": "eco",
-   "difficulte": 1,
-   "mesure": {
-    "type": "construit",
-    "id": "scierie",
-    "but": 2
-   },
-   "action_attendue": "construction",
-   "note": "Thomas, 2026-12-23 11 h 11, carte « Ajouter 7 objectifs et 4 scènes aux missions 1 à 3, liste corrigée ? » : « Oui, tout ajouter »."
-  },
-  {
    "id": "village",
    "texte": "Explorer le village abandonné au bout de la vallée",
    "categorie": "ter",
@@ -116,44 +103,6 @@ export const S02: Scenario = {
     "defaut_region": 25,
     "note": "Thomas, 2026-12-20 10 h 25 : flèche d'objectif sur l'argile pendant la Briqueterie."
    }
-  },
-  {
-   "id": "maisons3",
-   "texte": "Agrandir les habitations : Maisons II",
-   "categorie": "ter",
-   "difficulte": 1,
-   "mesure": {
-    "type": "batiment",
-    "id": "maisons",
-    "niveau": 3
-   },
-   "action_attendue": "construction",
-   "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen)."
-  },
-  {
-   "id": "moulin",
-   "texte": "Moudre plus de grain : recherche Moulin I",
-   "categorie": "sav",
-   "difficulte": 1,
-   "mesure": {
-    "type": "recherche",
-    "id": "moulin1"
-   },
-   "action_attendue": "construction",
-   "note": "Thomas, 2026-12-23 11 h 11, carte « Ajouter 7 objectifs et 4 scènes aux missions 1 à 3, liste corrigée ? » : « Oui, tout ajouter »."
-  },
-  {
-   "id": "pecheurs",
-   "texte": "Installer des Pêcheurs sur un lac",
-   "categorie": "ter",
-   "difficulte": 1,
-   "mesure": {
-    "type": "construit",
-    "id": "pecheurs",
-    "but": 1
-   },
-   "action_attendue": "construction",
-   "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen)."
   }
  ],
  "objectif_final": "Agrandir la Réserve de nourriture au niveau II",
@@ -217,8 +166,9 @@ export const S02: Scenario = {
   },
   {
    "id": "part_meunier",
-   "objectif": "pecheurs",
-   "moment": "debut"
+   "objectif": "age2",
+   "moment": "debut",
+   "delai_jours": 10
   }
  ],
  "evenements": [
@@ -641,23 +591,8 @@ export const S02: Scenario = {
    "eclaireur",
    "c_argile"
   ],
-  "pecheurs": [
-   "arbre",
-   "c_bat",
-   "res_nou"
-  ],
-  "maisons3": [
-   "citadelle",
-   "res_or"
-  ],
-  "scierie2": [
-   "c_bat"
-  ],
   "village": [
    "direction"
-  ],
-  "moulin": [
-   "arbre"
   ]
  },
  "devoilement": [

@@ -900,5 +900,6 @@
   "<svg viewBox=\"0 0 20 20\"><g fill=\"none\" stroke=\"#e8dcc0\" stroke-width=\"1.2\"><rect x=\"2\" y=\"3\" width=\"4\" height=\"14\" rx=\"2\"/><rect x=\"8\" y=\"3\" width=\"4\" height=\"14\" rx=\"2\"/><rect x=\"14\" y=\"3\" width=\"4\" height=\"14\" rx=\"2\"/></g><path d=\"M4 9 V15 M10 6 V15 M16 11 V15\" stroke=\"#ffd678\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
   "<svg viewBox=\"0 0 20 20\"><circle cx=\"10\" cy=\"10\" r=\"7\" fill=\"#c0281c\" stroke=\"#ffd678\" stroke-width=\"1.2\"/></svg>",
   "3 → 2 le 2026-12-23 (Thomas, 18 h 07, carte « Niveau 2 max, une seule surprise ») : elle dépassait plafond_cranes.",
-  "Thomas, 2026-12-23 18 h 07 (« des attaques surprises récurrentes ») : une seule attaque surprise dans tout le chapitre."
+  "Thomas, 2026-12-23 18 h 07 (« des attaques surprises récurrentes ») : une seule attaque surprise dans tout le chapitre.",
+  "<b>{0}</b><span><i style=\"background:#8fd06a\"></i>{1}</span><span><i style=\"background:#e9a070\"></i>{2}</span><span><i style=\"background:#ff5a46\"></i>{3}</span><span><i style=\"background:#f2d27a\"></i>{4}</span>"
 ]
