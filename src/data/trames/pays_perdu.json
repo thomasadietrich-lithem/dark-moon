@@ -3,7 +3,7 @@
  "lunes_calendrier": {
   "continuer": true
  },
- "revision": 6,
+ "revision": 7,
  "famille": "reprendre",
  "titre": "Le pays perdu",
  "synopsis": "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. On ne bâtira rien avant d'avoir repris.",
@@ -177,8 +177,21 @@
      "Donner les sept maisons aux soldats",
      {},
      {
-      "m": -2,
-      "p": 2
+      "m": -4,
+      "p": 1
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 14
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Une des sept familles est rentrée. Un soldat lui a ouvert, en chemise, puis a refermé."
+      }
      }
     ],
     [
@@ -188,6 +201,16 @@
      },
      {
       "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Mahaut n'attend plus que six familles. La septième a répondu hier soir."
+      }
      }
     ],
     [
@@ -195,6 +218,16 @@
      {},
      {
       "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Mahaut appelle toujours les familles, le soir. Elle imite le bruit des clés."
+      }
      }
     ]
    ],
@@ -212,11 +245,23 @@
    "tx": "Dans la ferme reprise, six assiettes sont mises. Sous le plancher, une fille de dix ans attend depuis deux ans qu'on l'appelle à table.",
    "o": [
     [
-     "L'interroger sur l'ennemi",
+     "Lui faire dire où est le coffre",
      {},
      {
-      "m": -2,
-      "p": 2
+      "p": 1
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 20
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La fille de la ferme parle, maintenant. Surtout la nuit, et toujours du coffre."
+      }
      }
     ],
     [
@@ -230,6 +275,14 @@
      {
       "gain": {
        "population": 1
+      },
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La fille met six assiettes dans sa nouvelle maison. On la laisse faire."
       }
      }
     ],
@@ -238,6 +291,16 @@
      {},
      {
       "p": 4
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La fille est sortie seule de la ferme, une nuit. Il reste cinq assiettes."
+      }
      }
     ]
    ],
@@ -258,11 +321,19 @@
      "Chasser celui qui laboure mal",
      {},
      {
-      "p": 2
+      "p": 1
      },
      {
       "gain": {
-       "nou": 10
+       "nou": 20
+      },
+      "role": "dur",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "On a vu le frère manchot sur la route. Il labourait un champ qui n'est à personne."
       }
      }
     ],
@@ -277,6 +348,14 @@
      {
       "gain": {
        "nou": 3
+      },
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Les deux fermes fument à midi. Leur femme mange tantôt ici, tantôt là."
       }
      }
     ],
@@ -285,6 +364,17 @@
      {},
      {
       "p": 3
+     },
+     {
+      "role": "pire",
+      "morts": 1,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Chez Garin, il n'y a plus qu'une chaise à table."
+      }
      }
     ]
    ],
@@ -311,7 +401,8 @@
      {
       "gain": {
        "or": 12
-      }
+      },
+      "role": "dur"
      }
     ],
     [
@@ -322,6 +413,9 @@
      {
       "p": -1,
       "c": -1
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -330,6 +424,9 @@
      {
       "p": 3,
       "c": 1
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -356,7 +453,8 @@
      {
       "gain": {
        "population": 3
-      }
+      },
+      "role": "dur"
      }
     ],
     [
@@ -370,7 +468,8 @@
      {
       "gain": {
        "population": 3
-      }
+      },
+      "role": "neutre"
      }
     ],
     [
@@ -378,6 +477,9 @@
      {},
      {
       "p": 3
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -400,6 +502,9 @@
      {
       "m": -2,
       "p": -1
+     },
+     {
+      "role": "dur"
      }
     ],
     [
@@ -409,6 +514,9 @@
      },
      {
       "p": -3
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -417,6 +525,9 @@
      {
       "m": 1,
       "p": 2
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -442,7 +553,8 @@
      {
       "gain": {
        "or": 7
-      }
+      },
+      "role": "dur"
      }
     ],
     [
@@ -452,6 +564,9 @@
      },
      {
       "p": -1
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -459,6 +574,9 @@
      {},
      {
       "p": 3
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -470,12 +588,14 @@
    {
     "id": "pp_clefs",
     "reserve": "ouverture",
-    "objectif": "pp_ferme"
+    "objectif": "pp_ferme",
+    "rattrape": true
    },
    {
     "id": "pp_table",
     "reserve": "ouverture",
-    "objectif": "pp_garde"
+    "objectif": "pp_garde",
+    "rattrape": true
    },
    {
     "id": "pp_os",
@@ -552,7 +672,6 @@
   "Lui prendre le trousseau": "Take the keys from her",
   "La table mise": "The Laid Table",
   "Dans la ferme reprise, six assiettes sont mises. Sous le plancher, une fille de dix ans attend depuis deux ans qu'on l'appelle à table.": "In the farm retaken, six plates are laid. Under the floor, a ten-year-old girl has waited two years to be called to dinner.",
-  "L'interroger sur l'ennemi": "Question her about the enemy",
   "La confier à une famille": "Place her with a family",
   "Refermer le plancher": "Close the floor again",
   "La part du frère": "The Brother's Share",
@@ -587,6 +706,16 @@
   "Ramener la Peur à 35 ou moins : explorer, construire des braseros": "Bring Fear to 35 or less: explore, build braziers",
   "La ferme aux six couverts": "Six Plates Farm",
   "Le village du puits": "Well Village",
-  "Le bourg de Mahaut": "Mahaut's Town"
+  "Le bourg de Mahaut": "Mahaut's Town",
+  "Une des sept familles est rentrée. Un soldat lui a ouvert, en chemise, puis a refermé.": "One of the seven families came home. A soldier opened in his shirt, then shut the door.",
+  "Mahaut n'attend plus que six familles. La septième a répondu hier soir.": "Mahaut now waits for only six families. The seventh answered last night.",
+  "Mahaut appelle toujours les familles, le soir. Elle imite le bruit des clés.": "Mahaut still calls the families at night. She imitates the sound of the keys.",
+  "Lui faire dire où est le coffre": "Make her say where the chest is",
+  "La fille de la ferme parle, maintenant. Surtout la nuit, et toujours du coffre.": "The girl from the farm talks now. Mostly at night, and always about the chest.",
+  "La fille met six assiettes dans sa nouvelle maison. On la laisse faire.": "The girl lays six plates in her new home. They let her.",
+  "La fille est sortie seule de la ferme, une nuit. Il reste cinq assiettes.": "The girl left the farm alone one night. Five plates remain.",
+  "On a vu le frère manchot sur la route. Il labourait un champ qui n'est à personne.": "The one-armed brother was seen on the road, ploughing a field that belongs to no one.",
+  "Les deux fermes fument à midi. Leur femme mange tantôt ici, tantôt là.": "Both farms have smoke at noon. The wife eats now at one, now at the other.",
+  "Chez Garin, il n'y a plus qu'une chaise à table.": "At Garin's, only one chair is left at the table."
  }
 }
