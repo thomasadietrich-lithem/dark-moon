@@ -39,6 +39,18 @@ uniform vec2 dSol;    // décalage du sol (profondeur)
 uniform vec2 dOmbre;  // décalage de l'ombre (12 + fx, 14 + fy)
 uniform float aOmbre;
 uniform vec4 L0, L1, L2; // éclaircies : x, y, rayon, intensité
+uniform vec4 feux[16];   // braseros : x, y, rayon de neige fondue
+uniform float nFeux;
+float hh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float grain(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f);
+  return mix(mix(hh(i), hh(i + vec2(1., 0.)), f.x), mix(hh(i + vec2(0., 1.)), hh(i + vec2(1., 1.)), f.x), f.y); }
+// D29 : 1 au pied du brasero (neige fondue), 0 au-delà, avec un bord déchiqueté
+float fonte(vec2 q){ float m = 0.;
+  for (int i = 0; i < 16; i++) { if (float(i) >= nFeux) break;
+    vec2 d = q - feux[i].xy; d.y /= 0.72; float r = length(d) / feux[i].z;
+    if (r < 1.7) { float b = grain(q * 0.16) * 0.6 + grain(q * 0.45) * 0.28 + grain(q * 1.3) * 0.12;
+      m = max(m, 1. - smoothstep(0.72, 1.0, r + (b - 0.5) * 0.95)); } }
+  return m; }
 float sl(float b, float s){ float D = b <= 0.25 ? ((16.*b - 12.)*b + 4.)*b : sqrt(b);
   return s <= 0.5 ? b - (1. - 2.*s)*b*(1. - b) : b + (2.*s - 1.)*(D - b); }
 vec3 soft(vec3 b, vec3 s){ return vec3(sl(b.r, s.r), sl(b.g, s.g), sl(b.b, s.b)); }
@@ -51,14 +63,18 @@ void main(){
   if (dedans(q)) {
     vec2 uv = q / vec2(${MW}., ${MH}.);
     vec3 s = vec3(0.);
-    if (hiver < 0.999) {
+    float fond = nFeux > 0. && hiver > 0.001 ? fonte(q) : 0.;
+    if (hiver < 0.999 || fond > 0.) {
       if (wSol.x > 0.) s += wSol.x * texture2D(sP, uv).rgb;
       if (wSol.y > 0.) s += wSol.y * texture2D(sE, uv).rgb;
       if (wSol.z > 0.) s += wSol.z * texture2D(sA, uv).rgb;
     }
     if (hiver > 0.001) {
       float a = hiver >= 0.999 ? 1. : clamp((hiver * 1.5 - 0.25 - texture2D(neige, uv).r) * 5., 0., 1.);
-      s = mix(s, texture2D(sH, uv).rgb, a);
+      // terre détrempée sous la neige fondue, et liseré de neige mouillée, plus sombre et bleutée
+      s *= 1. - 0.3 * fond * a;
+      vec3 blanc = texture2D(sH, uv).rgb * mix(vec3(1.), vec3(0.66, 0.74, 0.86), smoothstep(0., 0.45, fond));
+      s = mix(s, blanc, a * (1. - smoothstep(0.25, 0.8, fond)));
     }
     s = lumiere(s, q, L0); s = lumiere(s, q, L1); s = lumiere(s, q, L2);
     c = vec4(s, 1.);
@@ -106,6 +122,44 @@ void main(){
   gl_FragColor = over(f, texture2D(lignes, uv));
 }`;
 
+/**
+ * D28 : halo d'un brasero, dans un petit carré (couleur et alpha prémultiplié), redessiné à chaque image.
+ * style 1 : foyer (bord mouvant) ; 2 : cercle de garde (anneau de braise, onde lente) ; 3 : fanal (rayons).
+ */
+const FS_HALO = `precision highp float;
+uniform float t, cote, style;
+float hh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float grain(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f);
+  return mix(mix(hh(i), hh(i + vec2(1., 0.)), f.x), mix(hh(i + vec2(0., 1.)), hh(i + vec2(1., 1.)), f.x), f.y); }
+void main(){
+  vec2 p = gl_FragCoord.xy / cote * 2. - 1.;
+  float r = length(p);
+  vec2 dir = p / max(r, 0.001);
+  float n = grain(dir * 2.2 + vec2(t * 0.7, -t * 0.45)) * 0.6 + grain(p * 5. + vec2(-t * 0.8, t * 0.6)) * 0.4;
+  float bord = 1. - smoothstep(0.8, 1., r);
+  float k = pow(max(0., 1. - (r + (n - 0.5) * 0.28)), 1.45);
+  vec3 c = mix(vec3(0.96, 0.36, 0.09), vec3(1., 0.54, 0.18), smoothstep(0.05, 0.5, k));
+  c = mix(c, vec3(1., 0.72, 0.42), smoothstep(0.55, 1., k));
+  if (style > 1.5 && style < 2.5) {
+    k *= 0.8;
+    // anneau de braises : épaisseur et éclat irréguliers, jamais un trait net (il ressemblerait à une sélection)
+    float rr = r + (grain(dir * 6. + 3.) - 0.5) * 0.07 + (n - 0.5) * 0.04;
+    float br = smoothstep(0.25, 0.8, grain(dir * 16. + vec2(t * 0.25, -t * 0.2)));
+    float anneau = exp(-pow((rr - 0.8) / (0.018 + 0.022 * br), 2.)) * (0.2 + 0.8 * br) + 0.32 * exp(-pow((rr - 0.78) / 0.085, 2.));
+    float f = fract(t * 0.28);
+    float onde = exp(-pow((rr - 0.8 * f) / 0.035, 2.)) * f * (1. - f) * 1.6;
+    c = mix(c, vec3(1., 0.5, 0.12), min(1., anneau));
+    k = max(k, max(anneau * 0.95, onde));
+  }
+  if (style > 2.5) {
+    float ray = grain(dir * 3.2 + vec2(t * 0.3, -t * 0.24)) * 0.6 + grain(dir * 6.5 - vec2(t * 0.4, t * 0.15)) * 0.4;
+    k = max(k * 0.8, smoothstep(0.42, 0.78, ray) * pow(max(0., 1. - r), 0.75) * 0.8);
+  }
+  k = clamp(k * bord, 0., 1.);
+  gl_FragColor = vec4(c * k, k);
+}`;
+const COTE_HALO = 256;
+
 interface Prog { p: WebGLProgram; u: Map<string, WebGLUniformLocation | null> }
 
 export class CarteGL {
@@ -114,6 +168,9 @@ export class CarteGL {
   private gl2: boolean;
   private fond: Prog;
   private brume: Prog;
+  private halo: Prog | null = null;
+  private haloImage: HTMLCanvasElement | null = null;
+  private dernierSol = { printemps: 0, ete: 0, automne: 1 };
   private tex = new Map<Source, { t: WebGLTexture; v: number }>();
   private perdu = false;
   private neigeTex: WebGLTexture | null = null;
@@ -141,7 +198,7 @@ export class CarteGL {
     const b = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, b);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    this.fond = this.programme(FS_FOND, ["uM", "uH", "t", "sP", "sE", "sA", "sH", "neige", "ombre", "wSol", "hiver", "dSol", "dOmbre", "aOmbre", "L0", "L1", "L2"]);
+    this.fond = this.programme(FS_FOND, ["uM", "uH", "t", "sP", "sE", "sA", "sH", "neige", "ombre", "wSol", "hiver", "dSol", "dOmbre", "aOmbre", "L0", "L1", "L2", "feux", "nFeux"]);
     this.brume = this.programme(FS_BRUME, ["uM", "uH", "t", "brume", "bruit", "front", "lignes", "nuages", "dBrume", "vent", "E0", "E1", "E2", "vivant", "T0", "T1", "T2", "T3"]);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.disable(gl.BLEND);
@@ -270,21 +327,28 @@ export class CarteGL {
     neige: Float32Array; ombre: Source; versionBrume: number;
     dSol: [number, number]; dOmbre: [number, number]; aOmbre: number;
     lumieres: { x: number; y: number; r: number }[]; li: number;
+    /** Braseros qui font fondre la neige (16 au plus). */
+    feux?: { x: number; y: number; r: number }[];
   }): void {
     const gl = this.gl, pr = this.fond;
     this.commencer(pr, g, t);
     const p = o.poids;
     // comme le dessin 2D : les deux saisons les plus fortes (hors hiver), fondues l'une dans l'autre
     const k = (["printemps", "ete", "automne"] as const).filter((s) => p[s] > 0.001).sort((a, b) => p[b] - p[a]);
-    const w = { printemps: 0, ete: 0, automne: 0 };
-    if (!k.length) w.ete = 1;
+    const feux = p.hiver > 0.001 ? (o.feux ?? []).slice(0, 16) : [];
+    let w = { printemps: 0, ete: 0, automne: 0 };
+    // plein hiver : sous la neige fondue, on retrouve le sol d'avant la neige
+    if (!k.length && feux.length) w = { ...this.dernierSol };
+    else if (!k.length) w.ete = 1;
     else if (k.length === 1) w[k[0]] = 1;
     else { const b = p[k[1]] / (p[k[0]] + p[k[1]]); w[k[0]] = 1 - b; w[k[1]] = b; }
+    if (k.length) this.dernierSol = { ...w };
+    const sousNeige = p.hiver < 0.999 || feux.length > 0;
     // une saison qui ne compte pas n'est pas envoyée (chaque sol peint pèse ~20 Mo en mémoire graphique)
     const vide = this.neige(o.neige);
-    this.lier(pr, "sP", 0, w.printemps > 0 && p.hiver < 0.999 ? this.texture(o.sols.printemps) : vide);
-    this.lier(pr, "sE", 1, w.ete > 0 && p.hiver < 0.999 ? this.texture(o.sols.ete) : vide);
-    this.lier(pr, "sA", 2, w.automne > 0 && p.hiver < 0.999 ? this.texture(o.sols.automne) : vide);
+    this.lier(pr, "sP", 0, w.printemps > 0 && sousNeige ? this.texture(o.sols.printemps) : vide);
+    this.lier(pr, "sE", 1, w.ete > 0 && sousNeige ? this.texture(o.sols.ete) : vide);
+    this.lier(pr, "sA", 2, w.automne > 0 && sousNeige ? this.texture(o.sols.automne) : vide);
     this.lier(pr, "sH", 3, p.hiver > 0.001 ? this.texture(o.sols.hiver) : vide);
     this.lier(pr, "neige", 4, vide);
     this.lier(pr, "ombre", 5, this.texture(o.ombre, o.versionBrume));
@@ -297,7 +361,28 @@ export class CarteGL {
       const l = o.lumieres[i];
       gl.uniform4f(pr.u.get(n)!, l?.x ?? 0, l?.y ?? 0, l?.r ?? 1, l ? o.li : 0);
     });
+    gl.uniform1f(pr.u.get("nFeux")!, feux.length);
+    if (feux.length) gl.uniform4fv(pr.u.get("feux")!, new Float32Array(feux.flatMap((f) => [f.x, f.y, f.r, 0])));
     this.poser(g);
+  }
+
+  /** Image du halo des braseros à l'instant t : un seul petit calcul par image, posé ensuite sous chaque feu. */
+  dessinerHalo(t: number, style: number): HTMLCanvasElement {
+    const gl = this.gl, n = COTE_HALO;
+    this.halo ??= this.programme(FS_HALO, ["t", "cote", "style"]);
+    this.haloImage ??= Object.assign(document.createElement("canvas"), { width: n, height: n });
+    gl.viewport(0, 0, n, n);
+    gl.useProgram(this.halo.p);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform1f(this.halo.u.get("t")!, t);
+    gl.uniform1f(this.halo.u.get("cote")!, n);
+    gl.uniform1f(this.halo.u.get("style")!, style);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    const x = this.haloImage.getContext("2d")!;
+    x.clearRect(0, 0, n, n);
+    x.drawImage(this.canvas, 0, this.canvas.height - n, n, n, 0, 0, n, n);
+    return this.haloImage;
   }
 
   dessinerBrume(g: CanvasRenderingContext2D, t: number, o: {
