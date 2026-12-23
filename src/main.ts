@@ -57,7 +57,7 @@ import type { Effets, Evenement } from "./data/scenarios/s01";
 import { S01, type ElementCarte, type Scenario } from "./data/scenarios/s01";
 import { scenarioDe, MISSIONS, DEF, ageDepart, recherchesDepart } from "./data/missions";
 import { niveauDe } from "./world/generation";
-import { ANNONCE_LIMITE, LIMITE_ANS } from "./data/generation";
+import { ANNONCE_LIBRE } from "./data/generation";
 import { rafraichirTrame } from "./world/trames";
 import { lieuxMission, lieuxPoses, type CarteLieux } from "./core/lieux";
 import { caseCible, type CarteCible, type MesureCible } from "./core/cible";
@@ -4043,7 +4043,7 @@ function scenario(): void {
     briefingFait = true;
     briefingsVus.add(SC.id);
     horloge.bloquer("briefing", true);
-    evenement.briefing(SC.mission ? `${tr(SC.campagne)} · ${tr("Mission")} ${SC.mission}` : tr(SC.campagne), tr(SC.titre), tr(SC.recit), () => horloge.bloquer("briefing", false), jeu.mode === "libre" ? tr(ANNONCE_LIMITE) : undefined);
+    evenement.briefing(SC.mission ? `${tr(SC.campagne)} · ${tr("Mission")} ${SC.mission}` : tr(SC.campagne), tr(SC.titre), tr(SC.recit), () => horloge.bloquer("briefing", false), jeu.mode === "libre" ? tr(ANNONCE_LIBRE) : undefined);
     return;
   }
   // événements clés : le mois N de la partie (le mois 1 commence à l'arrivée)
@@ -4194,15 +4194,6 @@ function scenario(): void {
   } else if (!sang && luneSangEnCours) {
     luneSangEnCours = false;
     if (nb >= possedeesAvantLune) jeu.luneSang = 1;
-  }
-  // partie libre : la limite annoncée au lancement
-  if (jeu.mode === "libre" && jour >= jeu.debutPartie + LIMITE_ANS * 360 && !jeu.victoire && !finDePartie && !(jeu.objectif >= OBJECTIFS.length)) {
-    finDePartie = true;
-    compterSucces(false, "temps");
-    stats.track("partie_fin", { ...etatStats(), ...noterPartie(false), issue: "defaite", cause: "temps" });
-    son.muette = true;
-    son.jouer("defaite", 0.5);
-    menu?.ouvrirDefaite("temps", jour);
   }
 }
 

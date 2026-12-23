@@ -115,11 +115,10 @@ export const HISTOIRES: { titre: string; synopsis: string }[] = [
 export const CAMPAGNE_LIBRE = "Partie libre";
 
 /**
- * Une partie libre s'arrête au bout de ce nombre d'années. Audit du 23 décembre, constat 9 (Thomas : « Tout, avec tes
- * conseils ») : la limite reste, et la fenêtre de lancement l'annonce. Changer le nombre demande de changer les textes.
+ * Une partie libre n'a plus de limite de temps (Thomas, 2026-12-23 : « On retire du jeu cette condition de défaite > La
+ * peur doit monter de manière incontrôlable au bout d'un moment ») : la fenêtre de lancement prévient que la Peur monte.
  */
-export const LIMITE_ANS = 3;
-export const ANNONCE_LIMITE = "Vous avez trois ans pour y parvenir.";
+export const ANNONCE_LIBRE = "Ne tardez pas : au bout d'un moment, la Peur ne s'arrête plus de monter.";
 
 /**
  * Niveau d'une partie libre (Thomas, 2026-12-21 : douce, normale, rude ; une lune pleine par niveau). Il vient de la

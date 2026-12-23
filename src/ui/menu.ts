@@ -804,10 +804,10 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
       peur: "La peur a submergé le royaume.",
       population: "Le dernier habitant est mort. La citadelle n'est plus qu'une ruine vide.",
       faction: "Une faction a pris tout le pouvoir. Elle vous a chassé de la citadelle.",
-      temps: "Trois ans ont passé, et l'objectif n'est pas rempli. Votre temps est écoulé.",
+      echeance: "L'objectif n'a pas été rempli à temps.",
       hiver: "L'hiver est arrivé sur des greniers vides. Vous n'aviez pas rentré assez de nourriture, et le duc vous a rappelé.",
     };
-    const cause = f.victoire ? f.texte ?? "Mission accomplie." : f.texte ?? CAUSES[f.cause] ?? CAUSES.temps;
+    const cause = f.victoire ? f.texte ?? "Mission accomplie." : f.texte ?? CAUSES[f.cause] ?? CAUSES.echeance;
     let et = "";
     if (f.victoire && f.etoiles > 0) {
       et = `<div class="etoiles${f.etoiles >= 3 ? "" : " arg"}">`;
