@@ -2,7 +2,7 @@
  * Succès de l'écran de fin (maquettes ecran_fin/classement_v3 et lecture_succes_v1, Thomas, 2026-12-23) : trois places,
  * la rangée glisse au-delà ; toucher un succès l'ouvre en grand sur le même parchemin, avec le moins de texte possible.
  */
-import type { SuccesGagne } from "../core/succes";
+import type { SuccesGagne, SuccesVu } from "../core/succes";
 import { CAMPAGNES, PALIERS, SUCCES, type Campagne, type Palier } from "../data/succes";
 import { getLang, tr } from "../i18n/i18n";
 
@@ -13,7 +13,7 @@ const METAL: Record<Palier, [string, string, string]> = {
 };
 const FLECHE = '<svg viewBox="0 0 14 22"><path d="M3 3l8 8-8 8"/></svg>';
 const pourcent = (n: number): string => (getLang() === "fr" ? `${n}\u00a0%` : `${n}%`);
-const nb = (n: number): string => n.toLocaleString(getLang() === "fr" ? "fr-FR" : "en-US");
+export const nb = (n: number): string => n.toLocaleString(getLang() === "fr" ? "fr-FR" : "en-US");
 
 export const CSS_SUCCES = `
 .m5 .fin .scs{position:relative;box-sizing:border-box;height:104px;background:rgba(255,248,230,.35);border:1px solid rgba(90,60,30,.35);border-radius:8px}
@@ -62,7 +62,11 @@ export const CSS_SUCCES = `
 .m5 .sj .im.def{filter:grayscale(1) sepia(.35) contrast(1.15) brightness(.95)}
 .m5 .sj .co{position:absolute;left:50%;top:66.5%;width:46%;transform:translateX(-50%);filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
 .m5 .sj .co svg{display:block;width:100%}
+.m5 .lit .g.gris .sj{filter:grayscale(1);opacity:.55}
 `;
+
+/** Bord déchiré des jetons : à poser une fois dans tout écran qui en montre. */
+export const FILTRE_JETON = '<svg width="0" height="0" style="position:absolute"><filter id="sjdech"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></svg>';
 
 let uid = 0;
 /** Hauteur d'un cercle de rayon r centré sur le jeton, à l'abscisse x : le bas de la couronne épouse la pastille. */
@@ -90,12 +94,12 @@ function bandeau(campagne: Campagne | undefined, taille: number): string {
   return `<svg viewBox="0 0 100 100"><defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.haut}"/><stop offset="1" stop-color="${c.bas}"/></linearGradient><path id="${id}p" d="${d}"/></defs><path d="${d}" fill="none" stroke="#2a1f16" stroke-width="10.4"/><path d="${d}" fill="none" stroke="url(#${id}g)" stroke-width="8.8"/>${nom}</svg>`;
 }
 
-function jeton(g: SuccesGagne, taille: number): string {
+export function jeton(g: SuccesGagne, taille: number): string {
   const teinte = g.id.startsWith("def_") ? " def" : g.id === "veilleur" ? " sang" : "";
   return `<div class="sj" style="--s:${taille}px"><div class="pap"></div><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40.5" fill="none" stroke="#5a3e26" stroke-width=".9" opacity=".75"/><circle cx="50" cy="50" r="38.6" fill="none" stroke="#5a3e26" stroke-width=".35" opacity=".6"/></svg><div class="im${teinte}" style="background-image:url(${IMAGES[g.id] ?? ""})"></div>${bandeau(de(g).campagne, taille)}<div class="co">${couronne(g.palier)}</div></div>`;
 }
 
-const de = (g: SuccesGagne) => SUCCES.find((s) => s.id === g.id)!;
+export const de = (g: SuccesGagne) => SUCCES.find((s) => s.id === g.id)!;
 
 /** La rangée de l'écran de fin : au moins trois places, vides s'il le faut ; à sa gauche, « Mieux que X % des joueurs » s'il est connu. */
 export function placesHtml(gagnes: SuccesGagne[], mieux: number | null = null): string {
@@ -107,18 +111,19 @@ export function placesHtml(gagnes: SuccesGagne[], mieux: number | null = null): 
 function rangeeHtml(gagnes: SuccesGagne[]): string {
   const l = gagnes.map((g, i) => `<button class="s" data-succes="${i}">${jeton(g, 54)}<span>${tr(de(g).nom)}</span></button>`);
   while (l.length < 3) l.push('<div class="s"><div class="v"></div></div>');
-  return `<div class="scs${gagnes.length > 3 ? " plus" : ""}"><svg width="0" height="0" style="position:absolute"><filter id="sjdech"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></svg><div class="t">${tr(gagnes.length ? "Succès décrochés" : "Succès")}</div><div class="ran">${l.join("")}</div><button class="fl p" aria-label="${tr("Précédent")}" hidden>${FLECHE}</button><button class="fl n" aria-label="${tr("Suivant")}" hidden>${FLECHE}</button></div>`;
+  return `<div class="scs${gagnes.length > 3 ? " plus" : ""}">${FILTRE_JETON}<div class="t">${tr(gagnes.length ? "Succès décrochés" : "Succès")}</div><div class="ran">${l.join("")}</div><button class="fl p" aria-label="${tr("Précédent")}" hidden>${FLECHE}</button><button class="fl n" aria-label="${tr("Suivant")}" hidden>${FLECHE}</button></div>`;
 }
 
-function lectureHtml(gagnes: SuccesGagne[], i: number, taille: number): string {
+function lectureHtml(gagnes: (SuccesGagne | SuccesVu)[], i: number, taille: number): string {
   const g = gagnes[i], s = de(g);
+  const aGagner = "couronnes" in g && g.couronnes === 0;
   let suite = "";
   if (s.seuils && g.fait !== undefined) {
-    const rang = PALIERS.indexOf(g.palier), but = s.seuils[Math.min(rang + 1, 3)], fait = Math.min(g.fait, but);
+    const rang = aGagner ? -1 : PALIERS.indexOf(g.palier), but = s.seuils[Math.min(rang + 1, 3)], fait = Math.min(g.fait, but);
     suite = `<div class="crs">${s.seuils.map((n, j) => `<div${j > rang ? ' class="no"' : ""}>${couronne(PALIERS[j])}${nb(n)}</div>`).join("")}</div><div class="av">${nb(fait)} / ${nb(but)}<div><i style="width:${(100 * fait) / but}%"></i></div></div>`;
   }
   const points = gagnes.length > 1 ? `<div class="pts">${gagnes.map((_, j) => `<i${j === i ? ' class="on"' : ""}></i>`).join("")}</div>` : "";
-  return `${points}<div class="g">${jeton(g, taille)}</div><div><h3>${tr(s.nom)}</h3><p>${tr(s.cond)}</p>${suite}</div>`
+  return `${points}<div class="g${aGagner ? " gris" : ""}">${jeton(g, taille)}</div><div><h3>${tr(s.nom)}</h3><p>${tr(s.cond)}</p>${suite}</div>`
     + `<button class="fl p" aria-label="${tr("Précédent")}"${i > 0 ? "" : " hidden"}>${FLECHE}</button><button class="fl n" aria-label="${tr("Suivant")}"${i < gagnes.length - 1 ? "" : " hidden"}>${FLECHE}</button>`
     + `<div class="bas"><button class="btn" data-ferme>${tr("Retour")}</button></div>`;
 }
@@ -136,26 +141,28 @@ export function brancherSucces(fin: HTMLElement, gagnes: SuccesGagne[]): void {
   apres.onclick = () => ran.scrollBy({ left: ran.clientWidth, behavior: "smooth" });
   fleches();
 
-  const lire = (i: number): void => {
-    let lit = fin.querySelector<HTMLElement>(".lit");
-    if (!lit) {
-      lit = document.createElement("div");
-      lit.className = "lit";
-      fin.append(lit);
-      fin.classList.add("lec");
-    }
-    // la pastille suit la hauteur du parchemin
-    lit.innerHTML = lectureHtml(gagnes, i, Math.min(216, fin.clientHeight - 94));
-    const aller = (j: number) => { if (gagnes[j]) lire(j); };
-    lit.querySelector<HTMLElement>(".fl.p")!.onclick = () => aller(i - 1);
-    lit.querySelector<HTMLElement>(".fl.n")!.onclick = () => aller(i + 1);
-    lit.querySelector<HTMLElement>("[data-ferme]")!.onclick = () => { lit!.remove(); fin.classList.remove("lec"); };
-    let x0: number | null = null;
-    lit.onpointerdown = (e) => { x0 = e.clientX; };
-    lit.onpointerup = (e) => {
-      if (x0 !== null && Math.abs(e.clientX - x0) > 40) aller(e.clientX < x0 ? i + 1 : i - 1);
-      x0 = null;
-    };
+  fin.querySelectorAll<HTMLElement>("[data-succes]").forEach((b) => (b.onclick = () => lireSucces(fin, gagnes, Number(b.dataset.succes))));
+}
+
+/** Ouvre un succès en grand sur le parchemin ; on passe aux autres en glissant. `ferme` : après « Retour ». */
+export function lireSucces(fin: HTMLElement, succes: (SuccesGagne | SuccesVu)[], i: number, ferme?: () => void): void {
+  let lit = fin.querySelector<HTMLElement>(".lit");
+  if (!lit) {
+    lit = document.createElement("div");
+    lit.className = "lit";
+    fin.append(lit);
+    fin.classList.add("lec");
+  }
+  // la pastille suit la hauteur du parchemin
+  lit.innerHTML = lectureHtml(succes, i, Math.min(216, fin.clientHeight - 94));
+  const aller = (j: number) => { if (succes[j]) lireSucces(fin, succes, j, ferme); };
+  lit.querySelector<HTMLElement>(".fl.p")!.onclick = () => aller(i - 1);
+  lit.querySelector<HTMLElement>(".fl.n")!.onclick = () => aller(i + 1);
+  lit.querySelector<HTMLElement>("[data-ferme]")!.onclick = () => { lit!.remove(); fin.classList.remove("lec"); ferme?.(); };
+  let x0: number | null = null;
+  lit.onpointerdown = (e) => { x0 = e.clientX; };
+  lit.onpointerup = (e) => {
+    if (x0 !== null && Math.abs(e.clientX - x0) > 40) aller(e.clientX < x0 ? i + 1 : i - 1);
+    x0 = null;
   };
-  fin.querySelectorAll<HTMLElement>("[data-succes]").forEach((b) => (b.onclick = () => lire(Number(b.dataset.succes))));
 }

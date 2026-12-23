@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.401
+
+- Menu Succès (Thomas, 2026-12-23), à la place de « Succès, bientôt » dans le menu principal : catégories avec leur jauge de couronnes, succès à gagner en gris, compte vers la couronne suivante ; toucher un succès l'ouvre en grand.
+
 ## 0.0.400
 
 - Écran de fin (Thomas, 2026-12-23) : « Mieux que X % des joueurs », à gauche des succès, sur la même mission ou la même partie libre. Rien ne s'affiche avant 50 joueurs, ni sans l'accord du joueur. Repères calculés par le bilan AWS (`api/reperes.json`), sans nom ni nombre de joueurs.

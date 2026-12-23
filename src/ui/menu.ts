@@ -21,6 +21,8 @@ import { partiesDuJour } from "../world/jour";
 import { CSS_LIBRE, libreHtml, rafraichirRestes } from "./libre";
 import { brancherStats, CSS_FIN_STATS, ongletsHtml, statsFinHtml, type StatsPartie } from "./statistiques";
 import { brancherSucces, CSS_SUCCES, placesHtml } from "./succes";
+import { brancherMenuSucces, CSS_MENU_SUCCES, FAMILLE_DEPART, menuSuccesHtml } from "./menusucces";
+import type { ProfilSucces } from "../core/succes";
 import type { SuccesGagne } from "../core/succes";
 import { hydrater } from "./pictostexte";
 
@@ -381,12 +383,16 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .credits{font-size:12.5px;line-height:1.5;opacity:.85;max-height:250px;overflow:auto}
 `;
 
-type Ecran = "menu" | "jouer" | "boutique" | "campagne" | "savoir" | "credits" | "pause" | "prm" | "conf" | "fin" | "accord" | "bug" | "libre";
+type Ecran = "menu" | "jouer" | "boutique" | "campagne" | "savoir" | "credits" | "pause" | "prm" | "conf" | "fin" | "accord" | "bug" | "libre" | "succes";
 
 declare const __LUNE_COURONNE__: string;
 
+const profilSucces = (): ProfilSucces => PREFS.lire<ProfilSucces>("succes", { compteurs: {}, obtenus: {} });
+
 export class Menu {
   private root = document.createElement("div");
+  /** Catégorie ouverte dans le menu Succès. */
+  private familleVue = FAMILLE_DEPART;
   private sc = document.createElement("div");
   /** Menu principal (et ses sous-écrans) ouvert : la carte n'est plus redessinée dessous. */
   ouvert = false;
@@ -408,7 +414,7 @@ export class Menu {
     enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
     poserRegistre();
     const css = document.createElement("style");
-    css.textContent = CSS + CSS_STATS + CSS_FIN_STATS + CSS_SUCCES + CSS_BUG + CSS_LIBRE;
+    css.textContent = CSS + CSS_STATS + CSS_FIN_STATS + CSS_SUCCES + CSS_MENU_SUCCES + CSS_BUG + CSS_LIBRE;
     document.head.appendChild(css);
     this.root.className = "m5";
     const fond = document.createElement("div");
@@ -436,7 +442,7 @@ export class Menu {
   /** Sous-écran précédent (Échap, « Retour »). */
   private retour(): void {
     const e = this.ecran;
-    if (e === "jouer" || e === "boutique" || e === "savoir") this.montrer("menu");
+    if (e === "jouer" || e === "boutique" || e === "savoir" || e === "succes") this.montrer("menu");
     else if (e === "campagne" || e === "libre") this.montrer("jouer");
     else if (e === "credits") this.montrer("savoir");
     else if (e === "prm") this.montrer(this.retourPrm);
@@ -680,7 +686,7 @@ export class Menu {
  ${this.continuerHtml()}
  ${mis(I.tour, "Nouvelle partie", t("Campagne ou partie libre"), "jouer")}
  <button class="mis boutique ferme" disabled><div class="num">${I.diamant}</div><div class="txt"><b>${t("Boutique")}</b></div><i class="soon">${t("à venir")}</i></button>
- <div class="deux">${mis(I.livre, "Encyclopédie", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}${mis(I.coupe, "Succès", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}</div>
+ <div class="deux">${mis(I.livre, "Encyclopédie", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}${mis(I.coupe, "Succès", "", "succes", "", false)}</div>
  <div class="pied"><button class="mis" data-a="prm"><div class="num">${I.roue}</div>${t("Paramètres")}</button><button class="mis" data-a="savoir"><div class="num">${I.info}</div>${t("En savoir plus")}</button></div>
 </div>${this.actions.signaler?.possible() ? `<button class="bug" data-a="bug">${ICONE_BUG}${t("Signaler un bug")}</button>` : `<a class="bug" target="_blank" rel="noopener" href="https://github.com/thomasadietrich-lithem/dark-moon/issues/new?title=${encodeURIComponent("Bug " + __VERSION__)}&body=${encodeURIComponent("Version " + __VERSION__ + "\n\nCe qui s'est passé :\n\nCe que j'attendais :\n")}">${ICONE_BUG}${t("Signaler un bug")}</a>`}<div class="ver">${t("version")} ${esc(__VERSION__)}</div>`;
     }
@@ -701,6 +707,7 @@ export class Menu {
       return `${retour}<div class="haut kick">${t("Boutique")}</div><button class="restaurer" data-a="restaurer">${t("Restaurer mes achats")}</button>
 <div class="shop">${offre("guetteur", "Les Marches du Nord", "La neige ne fond plus. Les morts marchent sur la glace.", "Chapitre II · 5 missions", "4,99 €", true)}${offre("ecarlate", "La Nuit écarlate", "Une lune de sang qui ne se couche jamais.", "Scénario · 1 longue partie", "2,99 €")}${offre("lac", "Le Lac aux brumes", "Gouverner deux rives qu'un lac sépare.", "Scénario · 1 longue partie", "2,99 €")}</div>`;
     }
+    if (e === "succes") return menuSuccesHtml(profilSucces(), this.familleVue);
     if (e === "libre") return libreHtml(partiesDuJour(Date.now()), this.jourVue, Date.now(), t, gravure, PREFS.lire<Record<string, number>>("etoiles", {}), __ATELIER__);
     if (e === "campagne") {
       const cours = Math.min(gagnees, MISSIONS.length - 1);
@@ -840,6 +847,7 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
       jouer: () => this.montrer("jouer"),
       boutique: () => this.montrer("boutique"),
       savoir: () => this.montrer("savoir"),
+      succes: () => this.montrer("succes"),
       credits: () => this.montrer("credits"),
       prm: () => this.ouvrirParametres(),
       campagne: () => ((this.missionVue = -1), this.montrer("campagne")),
@@ -975,6 +983,7 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
         etat();
       };
     }
+    if (e === "succes") brancherMenuSucces(sc, profilSucces(), this.familleVue, (f) => { this.familleVue = f; this.montrer("succes"); });
     window.clearInterval(this.minuteurJour);
     if (e === "libre") {
       sc.querySelectorAll<HTMLElement>(".pj").forEach((b) => (b.onclick = () => ((this.jourVue = Number(b.dataset.p)), this.montrer("libre"))));
