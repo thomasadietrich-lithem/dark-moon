@@ -55,6 +55,7 @@ import type { Effets, Evenement } from "./data/scenarios/s01";
 import { S01, type ElementCarte, type Scenario } from "./data/scenarios/s01";
 import { scenarioDe, MISSIONS, DEF, ageDepart, recherchesDepart } from "./data/missions";
 import { niveauDe } from "./world/generation";
+import { ANNONCE_LIMITE, LIMITE_ANS } from "./data/generation";
 import { rafraichirTrame } from "./world/trames";
 import { lieuxMission, lieuxPoses, type CarteLieux } from "./core/lieux";
 import { caseCible, type CarteCible, type MesureCible } from "./core/cible";
@@ -4001,7 +4002,7 @@ function scenario(): void {
     briefingFait = true;
     briefingsVus.add(SC.id);
     horloge.bloquer("briefing", true);
-    evenement.briefing(SC.mission ? `${tr(SC.campagne)} · ${tr("Mission")} ${SC.mission}` : tr(SC.campagne), tr(SC.titre), tr(SC.recit), () => horloge.bloquer("briefing", false));
+    evenement.briefing(SC.mission ? `${tr(SC.campagne)} · ${tr("Mission")} ${SC.mission}` : tr(SC.campagne), tr(SC.titre), tr(SC.recit), () => horloge.bloquer("briefing", false), jeu.mode === "libre" ? tr(ANNONCE_LIMITE) : undefined);
     return;
   }
   // événements clés : le mois N de la partie (le mois 1 commence à l'arrivée)
@@ -4150,8 +4151,8 @@ function scenario(): void {
     luneSangEnCours = false;
     if (nb >= possedeesAvantLune) jeu.luneSang = 1;
   }
-  // fin du temps (proposé) : trois années sans atteindre la tour
-  if (jeu.mode === "libre" && jour >= jeu.debutPartie + 3 * 360 && !jeu.victoire && !finDePartie && !(jeu.objectif >= OBJECTIFS.length)) {
+  // partie libre : la limite annoncée au lancement
+  if (jeu.mode === "libre" && jour >= jeu.debutPartie + LIMITE_ANS * 360 && !jeu.victoire && !finDePartie && !(jeu.objectif >= OBJECTIFS.length)) {
     finDePartie = true;
     compterSucces(false, "temps");
     stats.track("partie_fin", { ...etatStats(), issue: "defaite", cause: "temps" });

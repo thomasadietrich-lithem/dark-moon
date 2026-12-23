@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.397
+
+- Parties libres (audit du 23 décembre, constat 9 ; Thomas : « Tout, avec tes conseils ») : la fenêtre de lancement annonce la limite, « Vous avez trois ans pour y parvenir. », et le texte de défaite ne parle plus de la tour de Malbuisson. La limite ne change pas (LIMITE_ANS).
+
 ## 0.0.396
 
 - Écran de fin (Thomas, 2026-12-23) : les succès décrochés remplacent les cases Durée, Population, Peur et Factions ; trois places, et la rangée glisse au-delà. Toucher un succès l'ouvre en grand sur le même parchemin.

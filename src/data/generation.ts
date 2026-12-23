@@ -115,6 +115,13 @@ export const HISTOIRES: { titre: string; synopsis: string }[] = [
 export const CAMPAGNE_LIBRE = "Partie libre";
 
 /**
+ * Une partie libre s'arrête au bout de ce nombre d'années. Audit du 23 décembre, constat 9 (Thomas : « Tout, avec tes
+ * conseils ») : la limite reste, et la fenêtre de lancement l'annonce. Changer le nombre demande de changer les textes.
+ */
+export const LIMITE_ANS = 3;
+export const ANNONCE_LIMITE = "Vous avez trois ans pour y parvenir.";
+
+/**
  * Niveau d'une partie libre (Thomas, 2026-12-21 : douce, normale, rude ; une lune pleine par niveau). Il vient de la
  * graine elle-même (1 + graine % 3), pour qu'une graine rejouée ou tapée dans l'atelier garde son niveau. En attendant
  * la bibliothèque d'intrigues, il joue sur les stocks de départ et sur l'influence des factions.

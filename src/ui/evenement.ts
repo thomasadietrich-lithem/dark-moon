@@ -102,6 +102,7 @@ const CSS = `
 .evt .bil .confin button{font:inherit;font-size:19px;color:#f4ead2;background:#2a1f16;border:0;border-radius:3px;padding:8px 22px;cursor:pointer}
 @keyframes cfi{from{opacity:0}}
 @keyframes confv{from{box-shadow:0 2px 0 #4a0f0a,0 0 0 rgba(160,40,30,0)}to{box-shadow:0 2px 0 #4a0f0a,0 0 12px rgba(160,40,30,.55)}}
+.evt .bref p.annonce{margin-top:10px;font-weight:700}
 .evt .bref .bil{text-align:center;font-size:19px;padding:10px 16px;margin-top:16px;border-left-color:#9b2a1e}
 .evt .let>.x{position:absolute;z-index:4;top:-14px;right:-14px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,214,120,.6);background:#1c1830;color:#f2ecdc;font-size:20px;line-height:30px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.6)}
 .evt .let>.x:hover{background:#2c2648}
@@ -447,8 +448,8 @@ export class FenetreEvenement {
     L.style.zoom = String(Math.max(0.4, Math.min(1, W / bw, H / bh)));
   }
 
-  /** Récit de début de mission : un seul billet, « Commencer ». */
-  briefing(sur: string, titre: string, texte: string, fin: () => void): void {
+  /** Récit de début de mission : un seul billet, « Commencer ». L'annonce (limite de temps) se lit sous le récit. */
+  briefing(sur: string, titre: string, texte: string, fin: () => void, annonce?: string): void {
     this.direct = true;
     this.ouvrir({ id: "arrivee", t: titre, th: "lune", ty: "B", an: [], tx: texte, o: [[tr("Commencer"), {}, {}]] }, sur, () => fin());
     const L = this.let;
@@ -456,6 +457,12 @@ export class FenetreEvenement {
     L.classList.add("bref");
     L.querySelector(".leg")?.remove();
     L.querySelector(".pied")?.remove();
+    if (annonce) {
+      const p = document.createElement("p");
+      p.className = "annonce";
+      p.textContent = annonce;
+      L.querySelector("p")?.after(p);
+    }
     L.querySelectorAll(".bil").forEach((b) => {
       const t = b.firstElementChild;
       b.innerHTML = "";
