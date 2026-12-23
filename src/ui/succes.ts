@@ -28,11 +28,11 @@ export const CSS_SUCCES = `
 .m5 .fin .fl svg{width:16px;height:26px;fill:none;stroke:#8e2219;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .m5 .fin .fl.p svg{transform:scaleX(-1)}
 .m5 .scs .fl{top:16px;bottom:0}.m5 .scs .fl.p{left:34px}.m5 .scs .fl.n{right:34px}
-.m5 .fin.parch.lec{position:relative;min-height:264px}
+.m5 .fin.parch.lec{position:relative;box-sizing:border-box;min-height:350px}
 .m5 .fin.lec>*:not(.lit){visibility:hidden}
 .m5 .lit{position:absolute;inset:0;display:grid;grid-template-columns:250px 1fr;gap:26px;align-items:center;padding:14px 74px 58px;color:#2a1f16;touch-action:pan-y}
 .m5 .lit .g{display:flex;justify-content:center}
-.m5 .fin.parch .lit h3{margin:0 0 6px;font:normal 34px/1.05 'IM Fell English SC',Georgia,serif;color:#3a2a1a;letter-spacing:0;text-transform:none}
+.m5 .fin.parch .lit h3{margin:0 0 6px;font:normal 28px/1.05 'IM Fell English SC',Georgia,serif;color:#3a2a1a;letter-spacing:0;text-transform:none}
 .m5 .lit p{margin:0;font-size:19px;line-height:1.3;opacity:1}
 .m5 .lit .crs{display:flex;gap:20px;margin-top:16px}
 .m5 .lit .crs div{text-align:center;font-size:15px;line-height:1.1}
@@ -121,7 +121,7 @@ export function brancherSucces(fin: HTMLElement, gagnes: SuccesGagne[]): void {
       fin.append(lit);
       fin.classList.add("lec");
     }
-    // l'écran de défaite est plus bas que celui de victoire : la pastille s'y adapte
+    // la pastille suit la hauteur du parchemin
     lit.innerHTML = lectureHtml(gagnes, i, Math.min(216, fin.clientHeight - 94));
     const aller = (j: number) => { if (gagnes[j]) lire(j); };
     lit.querySelector<HTMLElement>(".fl.p")!.onclick = () => aller(i - 1);
