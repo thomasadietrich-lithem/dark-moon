@@ -31,6 +31,8 @@ export interface EtatEco {
   capacite: Record<Stock, number>;
   historique: Record<Stock, Mois>[];
   debloque: Set<Stock>;
+  /** Ressources sans case sur la carte de la mission, ni stock : leur place est masquée dans la barre. */
+  absentes?: Set<Stock>;
   production: Record<Stock, number>;
   consommation: Record<Stock, number>;
   /** Habitants que les Maisons logent (C214 : au-delà, la population passe en orange puis en rouge). */
@@ -333,13 +335,14 @@ export class BarreRessources {
 
   maj(): void {
     const e = this.etat();
-    const k = JSON.stringify([STOCKS.map((s) => Math.round(e.stocks[s])), [...e.debloque], STOCKS.map((s) => e.capacite[s]), STOCKS.map((s) => Math.sign(Math.round(10 * (e.production[s] - e.consommation[s])))), e.logement, [...(e.hiver ?? [])]]);
+    const k = JSON.stringify([STOCKS.map((s) => Math.round(e.stocks[s])), [...e.debloque], [...(e.absentes ?? [])], STOCKS.map((s) => e.capacite[s]), STOCKS.map((s) => Math.sign(Math.round(10 * (e.production[s] - e.consommation[s])))), e.logement, [...(e.hiver ?? [])]]);
     if (k === this.last) return;
     this.last = k;
     for (const [s, c] of this.cases) {
       const v = Math.floor(e.stocks[s]);
       const ok = e.debloque.has(s);
       c.el.classList.toggle("non", !ok);
+      c.el.style.display = e.absentes?.has(s) ? "none" : "";
       if (c.fill) c.fill.style.width = ok ? `${Math.min(100, (100 * e.stocks[s]) / e.capacite[s])}%` : "0";
       // C347 (Thomas, 2026-12-20 10 h 09) : nourriture ou bois à 0 : le chiffre passe en rouge
       c.el.classList.toggle("zero", ok && (s === "nourriture" || s === "bois") && v <= 0);

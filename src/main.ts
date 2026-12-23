@@ -1389,8 +1389,16 @@ function jeuTap(mx: number, my: number): void {
     return map.select(null);
   }
   // s0x regions_fermees (Thomas, 2026-12-19 16 h) : une contrée fermée ne s'explore ni ne se revendique
-  if (map.fermees.has(id)) {
+  if (map.grises.has(id)) {
     toast(tr("Contrée fermée dans ce chapitre."), id);
+    son.jouer("action_impossible");
+    return map.select(null);
+  }
+  // Thomas (2026-12-23, D5) : case que le scénario ouvrira plus tard. Encore cachée, elle ne réagit pas au toucher
+  // (D2 : on ne devine pas sa forme) ; déjà découverte, elle n'est « pas encore accessible »
+  if (map.fermees.has(id)) {
+    if (map.hidden.has(id)) return map.select(null);
+    toast(tr("Pas encore accessible."), id);
     son.jouer("action_impossible");
     return map.select(null);
   }
@@ -2394,6 +2402,8 @@ const PRIX_ECLAIREUR = { or: 3 };
  * règle générale pour tout gain « explore »).
  */
 function revelerParGain(id: number): void {
+  // Thomas (2026-12-23) : une case grisée est une limite du chapitre, aucun gain ne l'ouvre
+  if (map.grises.has(id)) return;
   const c = jeu.chantiers.find((x) => x.tuile === id && x.type === "decouverte");
   if (c) {
     jeu.annuler(c, horloge.jour);
@@ -2489,7 +2499,10 @@ function etatEco(): EtatEco {
   const parBatiment = Object.fromEntries(STOCKS.map((k) => [k, pb[k].map((x) => ({ ...x, nom: nomBat(x.id) }))])) as NonNullable<EtatEco["parBatiment"]>;
   const bl = jeu.bilans[jeu.bilans.length - 1];
   const sante = { malades: 0, maladie: 0, froid: bl?.froid ?? 0, faim: Math.max(0, (bl?.morts ?? 0) - (bl?.froid ?? 0)) };
-  return { stocks: jeu.stocks, hiver: dev.etat("hiver") === "cache" ? new Set() : jeu.manqueHiver(), logement: jeu.logement(), sources: jeu.sources(), capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: conso, batiments, moisActuel: moisDu(horloge.jour), chaqueMois, depenses: jeu.depensesAn(), maisons: jeu.base.maisons, sante, parBatiment };
+  // Thomas (2026-12-23, mission 3 : « trop de ressources en bas à droite », après C512) : en campagne, une ressource
+  // absente de la carte et sans stock ne prend pas de place dans la barre
+  const absentes = new Set(STOCKS.filter((k) => !surLaCarte(k) && !debloque.has(k) && (jeu.stocks[k] ?? 0) < 1));
+  return { absentes, stocks: jeu.stocks, hiver: dev.etat("hiver") === "cache" ? new Set() : jeu.manqueHiver(), logement: jeu.logement(), sources: jeu.sources(), capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: conso, batiments, moisActuel: moisDu(horloge.jour), chaqueMois, depenses: jeu.depensesAn(), maisons: jeu.base.maisons, sante, parBatiment };
 }
 
 /** La citadelle est posée dès le début de la partie (niveau 1, elle rapporte de l'or). */
@@ -2727,7 +2740,9 @@ function majFermees(ecrit = jeu.mode === "campagne" || !!jeu.graine): void {
   for (const f of r.refusees) console.warn(`C514 : fermeture refusée (elle couperait une route nécessaire) : ${f.regions.join(", ")} jusqu'à ${f.objectif}`);
   // C528 (Thomas, 2026-12-21 22 h 12 : verrous apparus en mission 5) : une liste vide écrite = aucune case fermée ;
   // « undefined » remet les fermetures par défaut de la carte
-  map.setFermees(ecrit ? r.fermees : undefined);
+  // Thomas (2026-12-23, mission 3) : seules les fermetures de toute la mission sont grisées ; une case que le
+  // scénario ouvrira plus tard reste dans la brume, sans rayures ni cadenas, et ne s'explore pas avant
+  map.setFermees(ecrit ? r.fermees : undefined, ecrit ? base : undefined);
 }
 
 /** C512 (Thomas, 2026-12-21 : « S3 faudrait retirer fer ») : en campagne, une ressource absente de la carte
@@ -3801,10 +3816,11 @@ function appliquerOption(e: Evenement, i: number): void {
       // encore cachée, jamais la case de la tour (Thomas : le passeur ne doit pas montrer la tour)
       if (g === "explore" && typeof v === "number") {
         const tourId = SC.lieu_final ? map.regionAt(SC.lieu_final.x * 0.8, SC.lieu_final.y * 0.8) : null;
-        let id: number | null = v >= 0 && v < map.fiches.length && map.hidden.has(v) && v !== tourId ? v : null;
+        let id: number | null = v >= 0 && v < map.fiches.length && map.hidden.has(v) && v !== tourId && !map.grises.has(v) ? v : null;
         if (id === null) {
           const base = tourId ?? v;
-          id = map.voisins(base).find((j) => map.hidden.has(j) && j !== tourId) ?? map.voisins(v).find((j) => map.hidden.has(j) && j !== tourId) ?? null;
+          const ok = (j: number) => map.hidden.has(j) && j !== tourId && !map.grises.has(j);
+          id = map.voisins(base).find(ok) ?? map.voisins(v).find(ok) ?? null;
         }
         if (id !== null) {
           revelerParGain(id);
