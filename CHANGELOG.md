@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.421 (2026-12-23)
+- Sabliers des missions 1 à 3 remesurés au robot moyen (8 parties chacune) après le retrait des objectifs de remplissage ; sabliers des objectifs retirés supprimés. Fin du chapitre 3 (attente de la pleine lune) : 77 / 110 / 161 jours.
+- Étoiles de fin : durées de référence des missions 1, 2 et 3 = 370, 420 et 385 jours (avant 400, 520 et 530).
+
 ## 0.0.420
 
 - D22 (Thomas) : les courbes reviennent dans l'économie, sous le tableau validé : or et population dans les onglets Or et Population, mois par mois (gain, perte, manque, stock) dans chaque ressource. Partie neuve : cadre et « La courbe commence à la fin du premier mois. ».
