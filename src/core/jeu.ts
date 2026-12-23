@@ -4,6 +4,7 @@
  * Le temps est celui de l'horloge (jours de jeu) : un chantier se termine quand le jour atteint sa fin.
  */
 import type { SuccesGagne } from "./succes";
+import { JOURS_REFERENCE_DEFAUT, PAS_ETOILE } from "../data/temps";
 import { relevesNeufs, type Releves } from "./releves";
 import { etatMeteoNeuf, type EtatMeteo } from "./meteo";
 import { PALIER_TERRES, PEUR_PALIER_TERRES, PEUR_LUNE_SANG, MULT_LUNE_SANG, PEUR_PLEINE_LUNE, PLEINE_LUNE_DES } from "../data/seuils";
@@ -36,14 +37,15 @@ export interface Chantier { tuile: number; type: TypeChantier; debut: number; du
  * de peur »). Chiffres d'exemple : on part de 5, on perd une étoile par palier de Peur (30, 50, 70) et par demi-année
  * passée au-delà de la première année et demie. Jamais moins d'une étoile pour une victoire.
  */
-export function etoilesFin(joursJoues: number, peur: number, morts = 0, impatiences = 0): number {
+export function etoilesFin(joursJoues: number, peur: number, morts = 0, impatiences = 0, reference = JOURS_REFERENCE_DEFAUT): number {
   let n = 5;
   // sablier d'objectif (Thomas, 2026-12-22) : −1 étoile par objectif dont le sable s'est écoulé
   n -= impatiences;
   // C283 (Thomas, 2026-12-19 17 h 33) : au moins une étoile en moins si des villageois sont morts
   if (morts > 0) n -= 1;
   n -= [30, 50, 70].filter((s) => peur >= s).length;
-  n -= Math.max(0, Math.ceil((joursJoues - 540) / 180));
+  // audit 2026-12-23 : durée de référence propre à chaque mission (data/temps), −1 étoile par tranche de 20 % au-delà
+  n -= Math.max(0, Math.ceil((joursJoues - reference) / (reference * PAS_ETOILE)));
   return Math.max(1, Math.min(5, n));
 }
 
