@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import "./libre.test";
+import "./tirages.test";
 import "./releves.test";
 import "./succes.test";
 import "./comparaison.test";

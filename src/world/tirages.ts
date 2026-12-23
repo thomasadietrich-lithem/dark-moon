@@ -1,0 +1,60 @@
+/**
+ * Liste des tirages des parties libres, pour le mode admin (D40, Thomas, 2026-12-23) : le calendrier des prochains
+ * jours et, pour chaque intrigue, quelques graines choisies pour montrer ses variantes (carte, âge, saison de départ).
+ * Rien n'est écrit à la main : une trame ajoutée à la bibliothèque apparaît seule. Même résultat à chaque ouverture.
+ */
+import { saisonDu, type Saison } from "../core/calendrier";
+import { ESSAIS_TIRAGE, EXEMPLES_TIRAGE } from "../data/libre";
+import { GRAINE_MAX } from "../data/generation";
+import { FAMILLES, type Trame } from "../data/trames";
+import { genererPartie, niveauDe, type PartieGeneree } from "./generation";
+import { partiesDuJour, type PartieDuJour } from "./jour";
+
+export interface Tirage { graine: number; titre: string; terrain: string; age: number; niveau: number; saison: Saison; trame?: string }
+
+export function tirageDe(p: PartieGeneree): Tirage {
+  return { graine: p.graine, titre: p.scenario.titre, terrain: p.terrain, age: p.age, niveau: p.niveau, saison: saisonDu(p.scenario.saisons?.debut_jour ?? 165), trame: p.trame };
+}
+
+/** Niveau des parties d'une trame : les familles sont réparties entre les trois places du jour (genererPartie). */
+export function niveauTrame(t: Trame): number {
+  return (FAMILLES.indexOf(t.famille) % 3) + 1;
+}
+
+/** Garde les tirages les plus différents entre eux : d'abord une carte jamais vue, puis un âge, puis une saison. */
+export function varier(candidats: Tirage[], n: number): Tirage[] {
+  const reste = [...candidats];
+  const pris: Tirage[] = [];
+  while (pris.length < n && reste.length) {
+    const vus = (f: (x: Tirage) => unknown, c: Tirage) => pris.filter((x) => f(x) === f(c)).length;
+    const cout = (c: Tirage) => vus((x) => x.terrain, c) * 3 + vus((x) => x.age, c) * 2 + vus((x) => x.saison, c);
+    let k = 0;
+    for (let i = 1; i < reste.length; i++) if (cout(reste[i]) < cout(reste[k])) k = i;
+    pris.push(...reste.splice(k, 1));
+  }
+  return pris;
+}
+
+/** Exemples représentatifs des variantes d'une trame : ce sont de vraies graines, celles que le jeu peut tirer. */
+export function exemplesTrame(t: Trame, n = EXEMPLES_TIRAGE): Tirage[] {
+  const niveau = niveauTrame(t);
+  const candidats: Tirage[] = [];
+  let essais = 0;
+  for (let g = 1; g <= GRAINE_MAX && essais < ESSAIS_TIRAGE; g++) {
+    if (niveauDe(g) !== niveau) continue;
+    essais++;
+    const p = genererPartie(g);
+    if (p.trame === t.id) candidats.push(tirageDe(p));
+  }
+  return varier(candidats, n);
+}
+
+/**
+ * Les parties en ligne à cette heure, puis les `tours` − 1 renouvellements suivants de chaque place. On suit la fin de
+ * chaque partie : l'heure du renouvellement change d'un jour à l'autre, avancer de 24 h en sauterait ou en répéterait.
+ */
+export function calendrier(maintenant: number, tours: number): PartieDuJour[][] {
+  const out = [partiesDuJour(maintenant)];
+  while (out.length < tours) out.push(out[out.length - 1].map((p) => partiesDuJour(p.fin)[p.place]));
+  return out;
+}
