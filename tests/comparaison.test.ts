@@ -4,7 +4,7 @@ import { cleComparaison, mieuxQue, score, type PartieNotee } from "../src/core/s
 import { adresseReperes, lireReperes } from "../src/telemetry/reperes";
 import { Telemetry } from "../src/telemetry/telemetry";
 
-const P: PartieNotee = { victoire: true, mission: 5, jours: 1000, peur: 30, peurMax: 60, morts: 4, factions: [40, 50, 45], remplis: 8, objectifs: 8 };
+const P: PartieNotee = { victoire: true, reference: 1230, jours: 1000, peur: 30, peurMax: 60, morts: 4, factions: [40, 50, 45], remplis: 8, objectifs: 8 };
 
 test("comparaison : une meilleure partie a un meilleur score, une défaite reste sous toute victoire", () => {
   const s = score(P);

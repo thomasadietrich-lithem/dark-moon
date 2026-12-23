@@ -180,6 +180,12 @@ test("étoiles de fin : 5 pour une victoire rapide et calme, au moins 1", async 
   assert.equal(etoilesFin(400, 55), 3);
   assert.equal(etoilesFin(1000, 90), 1);
   assert.ok(etoilesFin(700, 35) < 5);
+  // audit 2026-12-23 : référence par mission ; une bonne partie de mission 5 (1 100 jours, Peur basse) garde ses 5 étoiles
+  const { joursReference } = await import("../src/core/sablier");
+  const ref5 = joursReference("campagne", 5, []);
+  assert.equal(etoilesFin(1100, 10, 0, 0, ref5), 5);
+  assert.equal(etoilesFin(ref5 * 1.3, 10, 0, 0, ref5), 3);
+  assert.equal(joursReference("libre", 1, ["pp_ferme"]), 210);
 });
 
 test("l'escouade de niveau I bat aisément une bande de squelettes (2 crânes, même par surprise), quel que soit le hasard", async () => {

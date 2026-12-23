@@ -48,5 +48,15 @@ export const TEMPS_LIBRE: Record<string, Temps> = {
 /** Trames pas encore mesurées par le robot : pas de sablier tant qu'EQUILIBRAGE n'a pas donné leurs temps. */
 export const TRAMES_A_MESURER = new Set<string>([]);
 
+/**
+ * Étoiles de fin (audit du 2026-12-23, choix de Thomas « Tout, avec tes conseils ») : chaque mission a sa durée de
+ * référence en jours de jeu, au lieu de 540 pour toutes. Référence = 1,1 × la médiane des victoires du robot moyen
+ * (campagne 0.0.379 / 0.0.392, parties libres 0.0.363). Au-delà, −1 étoile par tranche de PAS_ETOILE × la référence.
+ */
+export const JOURS_REFERENCE_CAMPAGNE: Record<number, number> = { 1: 400, 2: 520, 3: 530, 4: 740, 5: 1230 };
+export const JOURS_REFERENCE_LIBRE: Record<string, number> = { pays_perdu: 210, bouches: 365, deux_moities: 175, regence: 590, porte: 400, cordeau: 240 };
+export const JOURS_REFERENCE_DEFAUT = 540;
+export const PAS_ETOILE = 0.2;
+
 /** Tous les 15 jours après le temps mauvais : +1 de Peur (cause « Impatience »). */
 export const IMPATIENCE_JOURS = 15;

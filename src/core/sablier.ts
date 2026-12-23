@@ -1,5 +1,5 @@
 /** Sablier d'objectif : quels temps s'appliquent, et l'état du sable (fil EQUILIBRAGE, Thomas 2026-12-22). */
-import { SANS_SABLIER, TEMPS_CAMPAGNE, TEMPS_LIBRE, TRAMES_A_MESURER, type Temps } from "../data/temps";
+import { JOURS_REFERENCE_CAMPAGNE, JOURS_REFERENCE_DEFAUT, JOURS_REFERENCE_LIBRE, SANS_SABLIER, TEMPS_CAMPAGNE, TEMPS_LIBRE, TRAMES_A_MESURER, type Temps } from "../data/temps";
 
 const PREFIXE_TRAME: Record<string, string> = { rg: "regence", dm: "deux_moities", tb: "bouches", pp: "pays_perdu", ct: "cordeau", qp: "porte" };
 
@@ -10,6 +10,12 @@ export function trameDe(ids: string[]): string | null {
     if (id.includes("_") && PREFIXE_TRAME[p]) return PREFIXE_TRAME[p];
   }
   return null;
+}
+
+/** Durée de référence de la partie pour les étoiles de fin (jours de jeu). */
+export function joursReference(mode: string, mission: number, ids: string[]): number {
+  if (mode === "libre") return JOURS_REFERENCE_LIBRE[trameDe(ids) ?? ""] ?? JOURS_REFERENCE_DEFAUT;
+  return JOURS_REFERENCE_CAMPAGNE[mission] ?? JOURS_REFERENCE_DEFAUT;
 }
 
 /** Temps bon / moyen / mauvais de l'objectif, ou null s'il n'a pas de sablier. */
