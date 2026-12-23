@@ -104,6 +104,10 @@ const CSS = `
 @keyframes cfi{from{opacity:0}}
 @keyframes confv{from{box-shadow:0 2px 0 #4a0f0a,0 0 0 rgba(160,40,30,0)}to{box-shadow:0 2px 0 #4a0f0a,0 0 12px rgba(160,40,30,.55)}}
 .evt .bref p.annonce{margin-top:10px;font-weight:700}
+.evt .main>.varia{grid-column:2;margin-top:14px;gap:10px;font-size:17px}
+.evt .main>.varia img{width:52px;height:52px}
+.evt .avecregles{grid-template-rows:auto auto auto auto 1fr}
+.evt .avecregles .side{grid-row:1/6}
 ${CSS_VARIATEURS}
 .evt .bref .bil{text-align:center;font-size:19px;padding:10px 16px;margin-top:16px;border-left-color:#9b2a1e}
 .evt .let>.x{position:absolute;z-index:4;top:-14px;right:-14px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,214,120,.6);background:#1c1830;color:#f2ecdc;font-size:20px;line-height:30px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.6)}
@@ -466,7 +470,10 @@ export class FenetreEvenement {
       L.querySelector("p")?.after(p);
     }
     // parties libres : les règles en plus de la partie, juste sous le récit
-    if (regles) L.querySelector("p")?.insertAdjacentHTML("afterend", regles);
+    if (regles) {
+      L.classList.add("avecregles");
+      L.querySelector("p")?.insertAdjacentHTML("afterend", regles);
+    }
     L.querySelectorAll(".bil").forEach((b) => {
       const t = b.firstElementChild;
       b.innerHTML = "";

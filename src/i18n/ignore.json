@@ -910,5 +910,6 @@
   "<div class=\"varia\">{0}</div>",
   "<div><img src=\"{0}\" alt=\"\"><span><b>{1}</b>{2}</span></div>",
   "<span class=\"l\"><span>{0}</span>{1}</span><span class=\"l\"><span>{2} {3} · {4}</span><span>n° {5}</span></span><span class=\"va\">{6}</span>{7}</button>",
-  "<img src=\"{0}\" alt=\"\" title=\"{1}\">"
+  "<img src=\"{0}\" alt=\"\" title=\"{1}\">",
+  "<button class=\"btn\" data-a=\"jourjouer\">{0}</button>{1}</div></div>"
 ]
