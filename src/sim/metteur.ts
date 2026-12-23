@@ -16,6 +16,8 @@ export interface PieceMetteur {
   reserve: Reserve;
   /** ouverture : objectif ouvert par l'événement ; histoire/aide/fond : seulement pendant cet objectif. */
   objectif?: string;
+  /** ouverture : si l'objectif est passé avant qu'elle s'ouvre (déjà rempli, ou fini très vite), elle vient plus tard, à un créneau d'histoire. */
+  rattrape?: boolean;
   /** suite : l'événement réglé qui l'appelle ; options : seulement si le joueur a pris l'une d'elles. */
   apres?: string;
   options?: number[];
@@ -124,6 +126,9 @@ export function prochaine(cal: Calendrier, m: MetteurScenario, e: EtatMetteur, r
     if (p.options && !p.options.includes(e.options[p.apres] ?? -1)) continue;
     if (e.jour >= t + (cal.delaisSuite[p.id] ?? reglages.suite[0])) return { id: p.id, reserve: "suite" };
   }
+  // une ouverture à rattraper passe avant l'histoire
+  const manquee = m.evenements.find((p) => p.reserve === "ouverture" && p.rattrape && !!p.objectif && e.objectifsPasses?.has(p.objectif) && libre(p));
+  if (manquee) return { id: manquee.id, reserve: "histoire" };
   // 3. histoire, dans l'ordre, une à la fois (une pièce liée à un objectif attend cet objectif, et passe son tour s'il est terminé)
   const hist = m.evenements.find((p) => p.reserve === "histoire" && !e.faits.has(p.id) && !(p.objectif && e.objectifsPasses?.has(p.objectif)));
   if (hist && libre(hist) && (!hist.objectif || hist.objectif === e.objectif)) return { id: hist.id, reserve: "histoire" };

@@ -1,6 +1,6 @@
 {
  "id": "porte",
- "revision": 4,
+ "revision": 5,
  "famille": "enqueter",
  "titre": "Qui a ouvert la porte ?",
  "synopsis": "Cette nuit, quelqu'un a ouvert la porte de l'intérieur, et rien n'a été volé. Trois personnes avaient la clé, dont une qui est morte.",
@@ -226,16 +226,36 @@
      {},
      {
       "p": -1,
-      "m": 2
+      "m": 3
+     },
+     {
+      "role": "dur",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le veilleur a retrouvé un nom. Ce n'est pas le sien."
+      }
      }
     ],
     [
      "Mouler les traces dans la cire",
      {
-      "or": 5
+      "or": 4
      },
      {
-      "p": -1
+      "p": -2
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La cire montre un pied nu, et la marque d'une canne."
+      }
      }
     ],
     [
@@ -243,6 +263,16 @@
      {},
      {
       "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "On balaie toujours autour du veilleur. Il lève les pieds."
+      }
      }
     ]
    ],
@@ -268,17 +298,36 @@
      },
      {
       "gain": {
-       "bois": 6
+       "bois": 8
+      },
+      "role": "dur",
+      "morts": 1,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La veuve d'Anselme n'avait pas quitté la table. On a retrouvé deux assiettes."
       }
      }
     ],
     [
      "Faire garder la loge",
      {
-      "nou": 5
+      "nou": 4
      },
      {
-      "p": -1
+      "p": -2
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le garde a goûté la seconde assiette. Il ne veut plus garder la loge."
+      }
      }
     ],
     [
@@ -286,6 +335,16 @@
      {},
      {
       "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La veuve d'Anselme met trois assiettes, maintenant."
+      }
      }
     ]
    ],
@@ -308,6 +367,9 @@
      {
       "m": 3,
       "p": -2
+     },
+     {
+      "role": "dur"
      }
     ],
     [
@@ -317,6 +379,9 @@
      },
      {
       "p": -1
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -325,6 +390,9 @@
      {
       "p": 2,
       "m": 1
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -348,6 +416,9 @@
       "p": -1,
       "c": 2,
       "m": 1
+     },
+     {
+      "role": "dur"
      }
     ],
     [
@@ -357,6 +428,9 @@
      },
      {
       "p": -1
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -365,6 +439,9 @@
      {
       "p": 3,
       "c": 1
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -387,6 +464,9 @@
      {
       "p": 2,
       "m": -2
+     },
+     {
+      "role": "dur"
      }
     ],
     [
@@ -397,6 +477,9 @@
      {
       "p": -1,
       "c": -1
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -404,6 +487,9 @@
      {},
      {
       "p": 3
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -424,17 +510,23 @@
      "Nommer Perrette",
      {},
      {
-      "p": -2,
-      "c": 2
+      "p": -3,
+      "c": 4
+     },
+     {
+      "role": "dur"
      }
     ],
     [
      "Veiller vous-même à la porte",
      {
-      "nou": 7
+      "nou": 3
      },
      {
-      "p": -1
+      "p": -3
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -443,6 +535,17 @@
      {
       "p": 2,
       "m": 2
+     },
+     {
+      "role": "pire",
+      "morts": 1,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La foule a choisi le plus lent à partir."
+      }
      }
     ]
    ],
@@ -465,6 +568,9 @@
      {
       "p": -3,
       "c": 3
+     },
+     {
+      "role": "dur"
      }
     ],
     [
@@ -475,6 +581,9 @@
      {
       "p": -2,
       "c": -1
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -482,6 +591,9 @@
      {},
      {
       "p": 3
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -505,6 +617,9 @@
       "p": -1,
       "c": 2,
       "a": 1
+     },
+     {
+      "role": "dur"
      }
     ],
     [
@@ -514,6 +629,9 @@
      },
      {
       "p": -1
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -521,6 +639,9 @@
      {},
      {
       "p": 4
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -546,7 +667,8 @@
      {
       "gain": {
        "or": 9
-      }
+      },
+      "role": "dur"
      }
     ],
     [
@@ -556,6 +678,9 @@
      },
      {
       "p": -1
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -563,6 +688,9 @@
      {},
      {
       "p": 2
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -585,6 +713,9 @@
      {
       "a": 3,
       "p": -3
+     },
+     {
+      "role": "dur"
      }
     ],
     [
@@ -594,6 +725,9 @@
      },
      {
       "p": -2
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -602,6 +736,9 @@
      {
       "a": 1,
       "p": 2
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -613,12 +750,14 @@
    {
     "id": "qp_traces",
     "reserve": "ouverture",
-    "objectif": "qp_loge"
+    "objectif": "qp_loge",
+    "rattrape": true
    },
    {
     "id": "qp_cuisine",
     "reserve": "ouverture",
-    "objectif": "qp_feux"
+    "objectif": "qp_feux",
+    "rattrape": true
    },
    {
     "id": "qp_tombe",
@@ -633,7 +772,8 @@
    {
     "id": "qp_accuse",
     "reserve": "ouverture",
-    "objectif": "qp_poste"
+    "objectif": "qp_poste",
+    "rattrape": true
    },
    {
     "id": "qp_sergent",
@@ -735,6 +875,13 @@
   "Poster une escouade sur une de vos cases à ressource": "Post a squad on one of your resource tiles",
   "La loge d'Anselme": "Anselme's Lodge",
   "La tombe d'Anselme": "Anselme's Grave",
-  "La Mare-Gelée": "Frozen Pool"
+  "La Mare-Gelée": "Frozen Pool",
+  "Le veilleur a retrouvé un nom. Ce n'est pas le sien.": "The watchman has found a name again. It is not his own.",
+  "La cire montre un pied nu, et la marque d'une canne.": "The wax shows a bare foot, and the mark of a cane.",
+  "On balaie toujours autour du veilleur. Il lève les pieds.": "They still sweep around the watchman. He lifts his feet.",
+  "La veuve d'Anselme n'avait pas quitté la table. On a retrouvé deux assiettes.": "Anselme's widow had not left the table. Two plates were found.",
+  "Le garde a goûté la seconde assiette. Il ne veut plus garder la loge.": "The guard tasted the second plate. He no longer wants to guard the lodge.",
+  "La veuve d'Anselme met trois assiettes, maintenant.": "Anselme's widow sets three plates now.",
+  "La foule a choisi le plus lent à partir.": "The crowd chose whoever was slowest to leave."
  }
 }
