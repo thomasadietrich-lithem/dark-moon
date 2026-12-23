@@ -1,9 +1,12 @@
 # Journal des versions
 
-## 0.0.422 (2026-12-23)
+## 0.0.423 (2026-12-23)
 - Éléments animés des objectifs (Thomas, 17 h 46 : « on a les mauvais widgets qui sont animés, les mauvais éléments ») : ce qui gigote et s'éclaire se déduit de la mesure de l'objectif et de la partie (`src/core/guide.ts`), plus de la liste `widgets` des scénarios. Une recherche demandée allume son onglet et sa case (Moulin I, Troupes II…) et non plus l'Âge II ; les braseros éclairent toutes vos cases sans brasero ; un combat montre l'escouade puis l'ennemi, et la citadelle seulement s'il faut recruter ; un geste déjà lancé se tait. Les parties libres sont guidées comme la campagne.
 - L'encadré d'objectif a toujours le picto de ce qu'il demande, la fin comprise.
 - Contrôle bloquant dans les deux sens : `tests/guide.test.ts` (chaque objectif, et les chiffres recopiés dans le guide) et règles `anime_hors_sujet` / `rien_anime` du robot.
+
+## 0.0.422 (2026-12-23)
+- D23 (Thomas) : dans les pages d'économie, le graphique revient avant les tableaux de détail, comme avant la 0.0.394 ; il se voit sans faire défiler au format téléphone.
 
 ## 0.0.421 (2026-12-23)
 - Sabliers des missions 1 à 3 remesurés au robot moyen (8 parties chacune) après le retrait des objectifs de remplissage ; sabliers des objectifs retirés supprimés. Fin du chapitre 3 (attente de la pleine lune) : 77 / 110 / 161 jours.
