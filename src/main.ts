@@ -56,6 +56,7 @@ import { S01, type ElementCarte, type Scenario } from "./data/scenarios/s01";
 import { scenarioDe, MISSIONS, DEF, ageDepart, recherchesDepart } from "./data/missions";
 import { niveauDe } from "./world/generation";
 import { rafraichirTrame } from "./world/trames";
+import { lieuxMission, lieuxPoses, type CarteLieux } from "./core/lieux";
 import { caseCible, type CarteCible, type MesureCible } from "./core/cible";
 import { variationDe } from "./data/cartes";
 import { Devoilement } from "./ui/devoilement";
@@ -824,11 +825,15 @@ function purifier(id: number): boolean {
 /** Ce qu'il faut faire avant de revendiquer cette case : chasser une bande, éteindre un foyer, purifier le sol. */
 function empechement(id: number): string | undefined {
   const B = jeu.bataille;
-  if (B.bandes.some((b) => b.tuile === id || b.vers === id) || B.combats.some((c) => c.tuile === id)) return tr("Chassez l'ennemi d'abord");
-  if (foyerSur(id)) return tr("Purifiez d'abord");
+  // âge I : aucune escouade possible (graine libre:64, « Purifiez d'abord » sans moyen de le faire) ; on dit le vrai pas suivant
+  const sansTroupe = !jeu.escouades.length && !ESCOUADES_PAR_AGE[jeu.age];
+  if (B.bandes.some((b) => b.tuile === id || b.vers === id) || B.combats.some((c) => c.tuile === id)) return tr(sansTroupe ? "Passez à l'âge II pour lever une escouade" : "Chassez l'ennemi d'abord");
+  if (foyerSur(id)) return tr(sansTroupe ? "Passez à l'âge II pour lever une escouade" : "Purifiez d'abord");
   const c = B.corruption[id] ?? 0;
   if (c <= 0) return undefined;
   if (jeu.escouades.some((e) => e.tuile === id && e.vers === undefined)) return tr("Purification : {n} j").replace("{n}", String(Math.max(1, Math.ceil(c / PURIFICATION_JOUR))));
+  // sous 100, la case se nettoie seule, d'un point par jour
+  if (sansTroupe) return c < 100 ? tr("Purification : {n} j").replace("{n}", String(Math.max(1, Math.ceil(c)))) : tr("Passez à l'âge II pour lever une escouade");
   return tr("Postez une escouade pour purifier");
 }
 function choixRevendiquer(id: number): Choix {
@@ -1966,6 +1971,12 @@ function draw(): void {
     // dernière place de chaque escouade hors combat : la mêlée part de là (Thomas, 2026-12-17 : pas de saut au contact)
     for (const e of jeu.escouades) if (!(e.vers === undefined && jeu.bataille.combatSur(e.tuile)) && pos.get(e.id)) derniereA.set(e.id, [pos.get(e.id)!.x, pos.get(e.id)!.y]);
     map.braseros = jeu.braseros;
+    const carteLieux: CarteLieux = {
+      cachee: (id) => map.hidden.has(id), isolee: (id) => (jeu.isolees ?? []).includes(id),
+      possede: (id) => map.statuts.get(id) === "possede" && !(jeu.contestees ?? []).includes(id),
+      tenue: (id) => jeu.bataille.bandes.some((b) => b.pv > 0 && b.tuile === id) || jeu.bataille.combats.some((c) => c.tuile === id),
+    };
+    map.lieux = jeu.mode === "libre" ? lieuxPoses(SC as Parameters<typeof lieuxPoses>[0], TRAMES, carteLieux) : lieuxMission(SC as Parameters<typeof lieuxMission>[0], carteLieux);
     map.tours = jeu.tours ?? [];
     // C338 (Thomas, 2026-12-20 9 h 55) : une escouade au repos qui récolte sa case le montre : halo au sol sous les soldats
     // et « + » de la couleur de la production qui montent un peu partout sur la case
@@ -2109,8 +2120,7 @@ function draw(): void {
       const oc = OBJECTIFS[jeu.objectif];
       if (oc && jeu.objDebut[oc.id] === undefined) {
         jeu.objDebut[oc.id] = horloge.jour;
-        jeu.cranesAuDebut = jeu.bataille.cranesTues;
-        jeu.detruitesAuDebut = { total: jeu.bataille.bandesDetruites ?? 0, fam: { ...(jeu.bataille.detruitesFamille ?? {}) } };
+        compteursObjectif();
         // fil SONS (Thomas, 2026-12-20 18 h 20) : objectif atteint, on passe au suivant
         if (jeu.objectif > 0) son.jouer("recherche_acquise", 0.8);
         // C173 (Thomas, 2026-12-18 22 h 22) : un nouvel objectif remet le temps à vitesse normale
@@ -2153,11 +2163,13 @@ function draw(): void {
         journal.ajouter("alerte", tr(oDelai.si_manque?.titre ?? "Objectif manqué"), tr(oDelai.si_manque?.texte ?? "Le délai est passé."));
         stats.track("objectif", { mode: jeu.mode, mission: jeu.mission, id, rang: jeu.objectif + 1, jour: Math.round(horloge.jour - jeu.debutPartie), manque: true });
         jeu.objectif++;
+        if (jeu.mode === "libre") sauterRemplis();
         objectif?.maj(eo, jeu.objectif);
       } else if (!attend && jeu.objectif < OBJECTIFS.length && OBJECTIFS[jeu.objectif].mesure(eo) >= OBJECTIFS[jeu.objectif].but && (!objectif || objectif.peutPasser())) {
         jeu.objFin[OBJECTIFS[jeu.objectif].id] ??= horloge.jour;
         stats.track("objectif", { mode: jeu.mode, mission: jeu.mission, id: OBJECTIFS[jeu.objectif].id, rang: jeu.objectif + 1, jour: Math.round(horloge.jour - jeu.debutPartie) });
         jeu.objectif++;
+        if (jeu.mode === "libre") sauterRemplis();
         objectif?.maj(eo, jeu.objectif);
       }
       // C302 (Thomas, 2026-12-19 18 h 20) : relevé des actions au début et à la fin de chaque objectif (garde-fou des essais)
@@ -4511,7 +4523,9 @@ function etiquetteCible(g: CanvasRenderingContext2D, id: number, sx: number, sy:
   const polices = lignes.map((_, i) => (nom && i === 0 ? "bold 15px Georgia, serif" : "14px Georgia, serif"));
   const l = Math.max(...lignes.map((t, i) => { g.font = polices[i]; return g.measureText(t).width; })) + 20;
   const h = 19 * lignes.length + 8, bas = cam.ry + cam.rh - 74 - h; // au-dessus du bandeau du bas
-  const y0 = sy + 14 <= bas ? sy + 14 : sy - 6 > bas ? sy - 40 - h : bas;
+  // un lieu dessiné sur sa case reste visible : l'étiquette passe au-dessus du chevron
+  const dessine = map.lieux.some((l) => l.region === id) && sy - 72 - h > cam.ry + 70;
+  const y0 = dessine ? sy - 72 - h : sy + 14 <= bas ? sy + 14 : sy - 6 > bas ? sy - 40 - h : bas;
   sx = Math.max(cam.rx + l / 2 + 8, Math.min(cam.rx + cam.rw - l / 2 - 8, sx)); // jamais coupée par le bord
   g.fillStyle = "rgba(14,12,24,.82)";
   g.beginPath();
@@ -4600,6 +4614,26 @@ function dessinerLieux(_g: CanvasRenderingContext2D): void {}
 /** C200 (Thomas, 2026-12-19 10 h 28) : un bâtiment ne compte pour un objectif qu'une fois fini (niveau 1 atteint, pas en chantier). */
 function bati(id: string): number {
   return [...jeu.batiments.entries()].filter(([t, b]) => b.id === id && b.niveau >= 1 && !(b.niveau === 1 && jeu.chantierSur(t))).length;
+}
+
+/**
+ * Parties libres (Thomas, 2026-12-22 : « le scénario m'a demandé de passer à l'âge IV alors que j'y étais déjà ») : un
+ * objectif déjà rempli quand vient son tour est compté comme fait sans être annoncé, et on montre le suivant.
+ */
+function sauterRemplis(): void {
+  for (let o = OBJECTIFS[jeu.objectif]; o; o = OBJECTIFS[jeu.objectif]) {
+    compteursObjectif();
+    if (o.mesure(etatObjectifs()) < o.but) return; // celui-ci s'ouvre normalement (objDebut) à l'image suivante
+    jeu.objDebut[o.id] ??= horloge.jour;
+    jeu.objFin[o.id] ??= horloge.jour;
+    stats.track("objectif", { mode: jeu.mode, mission: jeu.mission, id: o.id, rang: jeu.objectif + 1, jour: Math.round(horloge.jour - jeu.debutPartie), deja: true });
+    jeu.objectif++;
+  }
+}
+/** Ce qui se compte depuis le début de l'objectif repart de zéro. */
+function compteursObjectif(): void {
+  jeu.cranesAuDebut = jeu.bataille.cranesTues;
+  jeu.detruitesAuDebut = { total: jeu.bataille.bandesDetruites ?? 0, fam: { ...(jeu.bataille.detruitesFamille ?? {}) } };
 }
 
 /**

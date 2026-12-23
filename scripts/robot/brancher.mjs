@@ -23,7 +23,6 @@ installerRobot({
   evenements: () => [...SC.evenements, ...(SC.lunes_sang ?? []), ...EV_INFLUENCE, EV_GATEE, ...EV_GENERIQUES],
   // le chevron (ou la flèche au bord) peint depuis la dernière lecture : ce qu'il montre à l'écran, sinon rien
   chevron: () => { const [x, y] = flecheDbg; flecheDbg = [NaN, NaN]; return Number.isFinite(x) ? [x, y] : null; },
-  cadrer: (x: number, y: number) => cam.focus(x, y, 2),
   centreEcran: (id: number) => map.centreEcran(id, cam),
   escouades: positions, trameDe: (g: number) => genererRobot(g).trame ?? "sans trame",
 });

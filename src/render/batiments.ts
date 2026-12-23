@@ -66,6 +66,11 @@ export function peintureCase(tuile: number, niveau: number): string | null {
   return nom in META.images ? nom : null;
 }
 
+/** Place que prend le bâtiment peint d'une case (niveau 1), en unités de carte. */
+export function boiteCase(tuile: number): { x: number; y: number; w: number; h: number } | null {
+  const nom = peintureCase(tuile, 1);
+  return nom ? META.images[nom] : null;
+}
 /** C571 : ruine d'une case détruite par le feu (même cadrage que le bâtiment intact), ou null si elle n'existe pas. */
 export function peintureRuine(tuile: number, niveau: number): string | null {
   const nom = `case${tuile}_${Math.min(3, Math.max(1, niveau))}_ruine`;

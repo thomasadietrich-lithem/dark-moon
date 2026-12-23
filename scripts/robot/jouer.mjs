@@ -110,13 +110,22 @@ async function jouer(quoi, graine) {
   }
 }
 
-/** Photo de l'écran au moment du défaut, centrée sur la case en cause. */
+/** Photo de l'écran au moment du défaut, la case en cause entourée. C'est l'image suivante de la partie qui est peinte, pas
+ * une image de plus : la même graine donne ainsi la même partie avec ou sans photo. */
 async function capturer(page, quoi, graine, d) {
   const nom = `${CAPTURES}/${quoi.replace(":", "_")}_g${graine}_j${d.jour}_${d.regle}.png`;
   if (existsSync(nom)) return nom;
-  await page.evaluate((c) => window.robot.montrer(c), d.case);
+  await page.evaluate((c) => {
+    window.horlogeRobot.peindre(true);
+    if (!window.robot.fini()) {
+      window.horlogeRobot.avancer(100);
+      window.robot.image();
+    }
+    window.horlogeRobot.peindre(false);
+    window.robot.entourer(c);
+  }, d.case);
   await page.screenshot({ path: nom });
-  await page.evaluate(() => window.horlogeRobot.peindre(false));
+  await page.evaluate(() => window.robot.entourer(null));
   return nom;
 }
 
@@ -142,9 +151,34 @@ for (const m of missions) {
   console.log(`Mission ${m} : ${v.length} victoires sur ${b.length}${v.length ? `, en ${Math.min(...v.map((x) => x.jours))} à ${Math.max(...v.map((x) => x.jours))} jours` : ""}${causes.length ? ` ; ${causes.join(" ; ")}` : ""}`);
 }
 
+// durées pour un joueur, en minutes réelles (hypothèses : chrono.ts), sur les parties gagnées
+{
+  const trier = (l) => [...l].sort((a, b) => a - b), milieu = (l) => { const t = trier(l), n = t.length; return n % 2 ? t[(n - 1) / 2] : (t[n / 2 - 1] + t[n / 2]) / 2; };
+  const cles = [...new Set(bilans.map((b) => b.intrigue ?? b.mission))];
+  const durees = cles.map((c) => {
+    const l = bilans.filter((b) => (b.intrigue ?? b.mission) === c), v = l.filter((b) => b.issue === "victoire"), m = v.map((b) => b.minutes.total);
+    if (!v.length) return { partie: c, parties: l.length, victoires: 0 };
+    const objectifs = Object.fromEntries(Object.keys(v[0].minutes.objectifs).map((o) => [o, Math.round(milieu(v.map((b) => b.minutes.objectifs[o] ?? 0)) * 10) / 10]));
+    return { partie: c, parties: l.length, victoires: v.length, mediane: milieu(m), min: Math.min(...m), max: Math.max(...m), rejouee: milieu(v.map((b) => b.minutes.rejouee)), objectifs };
+  });
+  console.log("");
+  for (const d of durees) console.log(d.victoires ? `Durée ${d.partie} (${profil}) : ${d.mediane.toFixed(1)} min, de ${d.min.toFixed(1)} à ${d.max.toFixed(1)} ; ${d.rejouee.toFixed(1)} si on connaît les textes | ${Object.entries(d.objectifs).map(([k, x]) => `${k} ${x}`).join(", ")}` : `Durée ${d.partie} (${profil}) : aucune victoire`);
+  mkdirSync("dist", { recursive: true });
+  writeFileSync(`dist/durees_${profil}.json`, JSON.stringify({ profil, durees, parties: bilans }, null, 1));
+}
+
 if (controle) {
   const connus = JSON.parse(await readFile("scripts/robot/connus.json", "utf8"));
   const connu = (d) => connus.find((c) => c.regle === d.regle && (c.ou === "*" || c.ou === d.partie || c.ou === d.intrigue));
+  // la durée médiane d'une mission gagnée, comparée à sa cible : à relire, ne bloque pas
+  // les profils sans allure à eux (honnête, neutre) sont chronométrés comme un joueur habile
+  const cibles = profil === "debutant" ? {} : JSON.parse(await readFile("scripts/robot/cibles.json", "utf8"))[profil === "moyen" ? "moyen" : "habile"];
+  for (const m of new Set(missions)) {
+    const v = bilans.filter((b) => b.mission === m && b.issue === "victoire").sort((a, b) => a.minutes.total - b.minutes.total);
+    const b = v[Math.floor(v.length / 2)], cible = cibles[m];
+    if (!cible || !b || (b.minutes.total >= cible[0] && b.minutes.total <= cible[1])) continue;
+    b.defauts.push({ regle: "duree_hors_cible", titre: "La mission sort de sa durée visée", bloque: false, detail: `${b.minutes.total.toFixed(1)} min estimées (médiane de ${v.length} parties gagnées), pour ${cible[0]} à ${cible[1]} visées.`, jour: b.jours, objectif: "", case: null, fois: 1, capture: null });
+  }
   const tous = bilans.flatMap((b) => b.defauts.map((d) => ({ partie: b.mission, intrigue: b.intrigue, graine: b.graine, ...d })))
     .map((d) => ({ ...d, etat: !d.bloque ? "à voir" : connu(d) ? "connu" : "nouveau", rejouer: `npm run robot -- ${d.partie} --premiere ${d.graine} --profil ${profil} --controle` }));
   for (const f of trajets?.defauts ?? []) tous.push({ partie: f.partie, graine: 0, regle: "trajet", titre: "Trajet d'escouade sur l'eau, en barque ou sous la brume", detail: `de la case ${f.a} à la case ${f.b} : ${f.quoi} vers (${f.x}, ${f.y}).`, etat: "nouveau", rejouer: "node scripts/robot/jouer.mjs 1 --premiere 1 --controle" });

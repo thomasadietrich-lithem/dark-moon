@@ -32,6 +32,26 @@ export class Armee {
     return this.p.jeu().bataille.bandes.filter((b) => b.pv > 0 && (!map.hidden.has(b.tuile) || (b.vers !== undefined && !map.hidden.has(b.vers))));
   }
 
+  /** Crânes de la pire troupe vue jusqu'ici. */
+  pire = 0;
+
+  /** Crânes des troupes visibles sur nos terres, en route vers elles ou juste à côté. */
+  menace(): number {
+    const map = this.p.map(), pres = (id: number): boolean => this.possede(id) || map.voisins(id).some((v) => this.possede(v));
+    let n = 0;
+    for (const b of this.visibles()) {
+      this.pire = Math.max(this.pire, b.cranes);
+      if (pres(b.vers ?? b.tuile)) n += b.cranes;
+    }
+    return n;
+  }
+
+  /** Un joueur ralentit le jeu : combat en cours, ou troupe en marche vers une de nos cases. */
+  alerte(): boolean {
+    const B = this.p.jeu().bataille;
+    return this.p.jeu().escouades.some((e) => e.vers === undefined && !!B.combatSur(e.tuile)) || this.visibles().some((b) => this.possede(b.vers ?? b.tuile));
+  }
+
   /** Vie qui resterait à l'escouade (0 à 1) contre ces bandes, au dé moyen ; négatif = part de vie qui reste à l'ennemi. */
   pronostic(e: Escouade, bandes: Bande[], tuile: number, soutiens: number): number {
     const jeu = this.p.jeu(), mult = multAnnee(this.p.horloge().jour);

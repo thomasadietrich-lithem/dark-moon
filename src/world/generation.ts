@@ -220,6 +220,7 @@ function genererBase(graine: number, terrains: Terrain[], trame?: Trame): Partie
     widgets: {},
     lieux: [],
     lieu_final: undefined,
+    lieux_m1_relais: undefined,
     devoilement: [],
     defaites: undefined,
     regions_fermees: [],
