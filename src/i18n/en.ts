@@ -1835,7 +1835,7 @@ export const EN: Record<string, string> = {
   "Malades": "Sick",
   "tout le monde va bien": "everyone is well",
   "Logés dans les {n} Maisons": "Housed in the {n} Houses",
-  "Dorment dehors (ne paient pas l'impôt)": "Sleeping outside (pay no tax)",
+  "Dorment dehors (sans impôt)": "Sleeping outside (no tax)",
   "Santé": "Health",
   "Ce mois": "This month",
   "Morts de faim": "Died of hunger",
@@ -1843,4 +1843,5 @@ export const EN: Record<string, string> = {
   "Ce qui produit": "What produces it",
   "Nombre": "Count",
   "places": "spots",
+  "Logés dans la Maison": "Housed in the House",
 };

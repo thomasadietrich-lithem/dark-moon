@@ -1,8 +1,14 @@
 # Journal des versions
 
-## 0.0.397
+## 0.0.399
 
 - Parties libres (audit du 23 décembre, constat 9 ; Thomas : « Tout, avec tes conseils ») : la fenêtre de lancement annonce la limite, « Vous avez trois ans pour y parvenir. », et le texte de défaite ne parle plus de la tour de Malbuisson. La limite ne change pas (LIMITE_ANS).
+
+## 0.0.397
+
+- Audit 23/12 (grave) : la mission 1 pouvait se bloquer sur « Revendiquer 12 régions ». La case 36 (campement), refusée au départ parce qu'elle aurait coupé la route, se fermait plus tard quand le relais (27) s'ouvrait, et la 17 avec elle. Une fermeture se juge maintenant toujours sur la carte du départ : refusée au départ, elle l'est pour toute la partie (src/sim/fermetures.ts). Même défaut corrigé en mission 3 (case 7, glaisière). Les parties déjà commencées se débloquent au chargement. Robot débutant, mission 1, graine 62 : bloqué jusqu'au jour 1500 avant, victoire au jour 352 après. Test ajouté.
+- Robot : nouvelle règle bloquante « regions_manquantes » (pas assez de régions prenables pour un objectif « Revendiquer N régions »).
+- Économie : « Dorment dehors (sans impôt) » tient sur une ligne ; « Logés dans la Maison » quand il n'y en a qu'une.
 
 ## 0.0.396
 
