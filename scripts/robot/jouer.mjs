@@ -10,6 +10,7 @@ import { readFile } from "node:fs/promises";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { controlerTrajets } from "./trajets.mjs";
+import { controlerCroisements } from "./croisements.mjs";
 
 const arg = (nom, defaut) => {
   const i = process.argv.indexOf(`--${nom}`);
@@ -141,6 +142,8 @@ await Promise.all(Array.from({ length: Math.min(EN_MEME_TEMPS, file.length) }, a
 }));
 // C576 : contrôle des trajets (ponts, eau, brume), bloquant comme les autres défauts
 const trajets = controle ? await controlerTrajets(nav, adresse) : null;
+// Thomas, 23/12 18 h 06 : contrôle des rencontres (deux troupes qui se touchent se battent), bloquant aussi
+const croisements = controle ? await controlerCroisements(nav, adresse) : null;
 await nav.close();
 serveur.close();
 console.log("");
@@ -182,6 +185,8 @@ if (controle) {
   const tous = bilans.flatMap((b) => b.defauts.map((d) => ({ partie: b.mission, intrigue: b.intrigue, graine: b.graine, ...d })))
     .map((d) => ({ ...d, etat: !d.bloque ? "à voir" : connu(d) ? "connu" : "nouveau", rejouer: `npm run robot -- ${d.partie} --premiere ${d.graine} --profil ${profil} --controle` }));
   for (const f of trajets?.defauts ?? []) tous.push({ partie: f.partie, graine: 0, regle: "trajet", titre: "Trajet d'escouade sur l'eau, en barque ou sous la brume", detail: `de la case ${f.a} à la case ${f.b} : ${f.quoi} vers (${f.x}, ${f.y}).`, etat: "nouveau", rejouer: "node scripts/robot/jouer.mjs 1 --premiere 1 --controle" });
+  for (const f of croisements?.defauts ?? []) tous.push({ partie: f.qui, graine: 0, regle: "croisement", titre: "Une escouade et une bande se croisent sans se battre", detail: `${f.quoi}.`, etat: "nouveau", rejouer: "node scripts/robot/jouer.mjs 1 --premiere 1 --controle" });
+  console.log(`Croisements contrôlés : ${croisements?.cas ?? 0} cas, ${croisements?.contacts ?? 0} contacts, ${croisements?.defauts.length ?? 0} défauts`);
   console.log(`Trajets contrôlés : ${trajets?.paires ?? 0} paires de cases, ${trajets?.defauts.length ?? 0} défauts`);
   writeFileSync(`${CAPTURES}/defauts.json`, JSON.stringify(tous, null, 1));
   writeFileSync(`${CAPTURES}/rapport.md`, rapport(tous, bilans.length));
