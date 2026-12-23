@@ -75,7 +75,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 64,
+ "revision": 65,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -131,7 +131,7 @@ export const S01: Scenario = {
   },
   {
    "id": "stock30",
-   "texte": "Remplir vos réserves avec 25 /f et 25 /w",
+   "texte": "Remplir vos réserves avec 20 /f et 20 /w",
    "categorie": "eco",
    "difficulte": 1,
    "note": "Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3). 25/25 au lieu de 30/30 (= plafond du stockage).",
@@ -741,7 +741,7 @@ export const S01: Scenario = {
  "note_regions_atelier": "Atelier, Thomas, 2026-12-20 19 h 11 : région 32 cachée au départ (visibles : 11, 18, 28).",
  "lieux_m1_relais": {
   "id": "relais",
-  "nom": "le relais de chasse d'Aymeric",
+  "nom": "le relais de chasse de messire Aymeric",
   "region": 27,
   "picto": "ruine",
   "dessin": "loge",

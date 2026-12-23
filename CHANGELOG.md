@@ -1,9 +1,20 @@
 # Journal des versions
 
-## 0.0.416 (2026-12-23)
+## 0.0.418 (2026-12-23)
 - Zones grisées (Thomas, 23/12, mission 3) : rayures et cadenas seulement pour les limites de carte du chapitre, qui ne s'ouvrent jamais. Une case que le scénario ouvre plus tard (fermees_jusqu_a : M1 27 et 36, M2 20, M3 42, 10 et 7) reste dans la brume, sans rayures, et ne s'explore pas avant son objectif ; cachée, elle ne réagit pas au toucher, découverte elle dit « Pas encore accessible. ». Aucun gain « explore » n'ouvre une case grisée.
 - Fenêtre « La Peur » de la mission 3 : « Explorer et revendiquer » au lieu de « Explorer et annexer » (Thomas : le vrai terme du jeu).
 - Barre des ressources (Thomas, mission 3 : « trop de ressources en bas à droite ») : en campagne, une ressource absente de la carte et sans stock n'a plus de place (pierre et fer en mission 3).
+
+## 0.0.417
+
+- Chapitre 3 (D10, Thomas) : objectifs bande1, retour, reprise_bois, glaisiere, meute et braseros réécrits ; astuce garde_escouade retirée ; fiches Lune de sang et Peur dès l'objectif braseros (s03 rév. 48).
+- Plus aucun « glaisière » dans les textes du jeu (D16) ; s01 rév. 65 (« Réunir 20 bois et 20 nourriture », relais de chasse de messire Aymeric), s02 rév. 75, s04 rév. 44.
+- i18n-check échoue si un texte affiché reprend un mot refusé (glaisière, vivres, mission, annexer, bouches à nourrir, Saint…, noms sans titre).
+
+## 0.0.416 (2026-12-23)
+- Squelettes invisibles (Thomas, 22/12 et 23/12, 17 h 51 : « les squelettes n'apparaissent pas dans la partie », mission 3 ; vraie cause de C580) : le décalage d'arrivée d'une bande s'ajoutait à chaque image. La bande était dessinée jusqu'à 6 500 px de sa case, hors de la carte, pendant qu'elle l'annexait. Elle sort maintenant de la brume et se pose sur sa case. Toutes les missions et les parties libres étaient touchées.
+- L'affichage des bandes et des escouades d'une partie ne reste plus pour la suivante.
+- Contrôle du robot : règle `troupe_loin`, une troupe à l'arrêt dessinée à plus de 200 px de sa case bloque la mise en ligne.
 
 ## 0.0.415 (2026-12-23)
 - Mission 1 (Thomas, 17 h 38) : « Revendiquer 7 régions » au lieu de 12, juste après la Scierie (s01 rév. 64), sablier recalé ; une partie déjà commencée dont l'ordre des objectifs change reprend au premier objectif pas encore fini, au lieu de recommencer.

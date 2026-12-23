@@ -3,11 +3,11 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 43,
+ "revision": 44,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
- "recit": "Le duc Enguerrand vous confie la tour de Malbuisson, sans maître depuis que messire Aymeric a disparu. Prenez-la, et tenez dame Ysolde, le capitaine Gautier et le prêtre Odon : si l'un devient trop puissant, il vous chasse.",
+ "recit": "Le duc Enguerrand vous confie la tour de Malbuisson, sans maître depuis que messire Aymeric a disparu. Prenez-la, et surveillez dame Ysolde, le capitaine Gautier et le prêtre Odon : si l'un devient trop puissant, il vous chasse.",
  "fin_texte": "Les trois voix se taisent quand vous passez. Sous le plancher de la tour, vos maçons ont trouvé la dernière page de messire Aymeric : une date, et dessous, une lune noircie à l'encre.",
  "tuile": "Prenez la tour de messire Aymeric, et qu'aucun des trois camps ne devienne trop puissant.",
  "depart": {
@@ -321,7 +321,7 @@ export const S04: Scenario = {
      }
     ],
     [
-     "Attendre la fin du mois",
+     "Garder le registre secret",
      {},
      {
       "a": -1,
