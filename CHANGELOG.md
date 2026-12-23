@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.424 (2026-12-23)
+- Braseros (D28, Thomas, 20 h 01 : « s'inspirer des animations d'incendies », « qu'on distingue les braseros des lumières normales » ; 20 h 11 : « Foyer. Un peu plus petit. ») : flammes et braises en particules, fumée claire, halo orange animé par WebGL qui éclaire vraiment le sol la nuit (`src/render/brasero_fx.ts`, `carte_gl.ts`). Dessin plus simple sans WebGL. Le picto de la case s'écarte du foyer.
+- Neige fondue autour des braseros (D29) : plaque irrégulière de terre mouillée, calculée une seule fois par brasero.
+
 ## 0.0.423 (2026-12-23)
 - Éléments animés des objectifs (Thomas, 17 h 46 : « on a les mauvais widgets qui sont animés, les mauvais éléments ») : ce qui gigote et s'éclaire se déduit de la mesure de l'objectif et de la partie (`src/core/guide.ts`), plus de la liste `widgets` des scénarios. Une recherche demandée allume son onglet et sa case (Moulin I, Troupes II…) et non plus l'Âge II ; les braseros éclairent toutes vos cases sans brasero ; un combat montre l'escouade puis l'ennemi, et la citadelle seulement s'il faut recruter ; un geste déjà lancé se tait. Les parties libres sont guidées comme la campagne.
 - L'encadré d'objectif a toujours le picto de ce qu'il demande, la fin comprise.

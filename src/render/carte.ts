@@ -8,14 +8,15 @@ import { modeTelephone } from "../ui/ecran";
  * Affichage seulement : aucune règle de jeu ici. Le hasard passe par Rng (jamais Math.random).
  */
 import { CarteGL } from "./carte_gl";
+import { BRASERO_FX, dessinerFeuBrasero, haloFixe, poserFonte, poserHalo, vacille } from "./brasero_fx";
 import EMPLACEMENTS from "../../art/export/defense_emplacements.json";
 declare const __BRASERO__: {
   meta: {
-    taille_px: [number, number]; px_par_px_sol_2560: number; ancrage_px: [number, number]; flamme: { duree_ms: number };
-    lumiere: { ancrage_px: [number, number]; rayon_px_sol: number; aplatissement?: number; rayon_jour_x?: number; rayon_nuit_x?: number };
+    taille_px: [number, number]; px_par_px_sol_2560: number; ancrage_px: [number, number];
+    lumiere: { ancrage_px: [number, number] };
     poste_ancrage_px?: [number, number]; lanterne_poste?: { ancrage_px: [number, number]; rayon_px_sol: number };
   };
-  saisons: Record<string, string>; poste?: Record<string, string>; flamme: string[];
+  saisons: Record<string, string>; poste?: Record<string, string>;
 };
 const BRASERO = __BRASERO__;
 const imgsBrasero = new Map<string, HTMLImageElement>();
@@ -26,7 +27,6 @@ function chargeImg(cle: string, src: string): HTMLImageElement {
 }
 const imgBrasero = (s: string): HTMLImageElement | undefined => BRASERO.saisons[s] ? chargeImg(s, BRASERO.saisons[s]) : undefined;
 const imgPoste = (s: string): HTMLImageElement | undefined => BRASERO.poste?.[s] ? chargeImg(`p_${s}`, BRASERO.poste[s]) : undefined;
-const imgFlamme = (i: number): HTMLImageElement | undefined => { const n = BRASERO.flamme.length; return n ? chargeImg(`f${i % n}`, BRASERO.flamme[i % n]) : undefined; };
 import { dessinerEscouade } from "./escouades";
 import { barque, dessinerColonne, typeAllie } from "./troupes";
 import { cadreRuine, dessinerBatiments, dessinerChantiers, dessinerLumieres } from "./batiments";
@@ -265,6 +265,12 @@ export class AnimatedMap {
   introuvables = new Set<number>();
   /** Cases qui portent un brasero (s03 rév. 14). */
   braseros: number[] = [];
+  /** Sol d'avant la neige, qui reparaît sous la neige fondue des braseros (D29). */
+  private solAvantNeige: Saison = "automne";
+  private placeBrasero(id: number): [number, number] {
+    const e = (EMPLACEMENTS as unknown as Record<string, [number, number]>)[String(id)];
+    return e ? [e[0] * 0.5, e[1] * 0.5] : [this.fiches[id].x, this.fiches[id].y];
+  }
   /** Parties libres : lieux de l'intrigue dessinés sur leur case. */
   lieux: LieuPose[] = [];
   /** C421 : cases avec une tour de guet (dessinée à côté du brasero). */
@@ -2196,6 +2202,9 @@ export class AnimatedMap {
     if (this.options.webgl && this.gl === undefined) this.gl = CarteGL.creer(this.forcerWebGL);
     const gl = this.options.webgl && this.gl?.actif ? this.gl : null;
     const sol = this.solsPrets(); // sol pas encore arrivé : on attend, sans dessin (le brouillard couvre presque tout)
+    // D28 : seuls les braseros visibles à l'écran sont dessinés (marge : halo et flammes)
+    const feux = this.braseros.filter((id) => !this.hidden.has(id)).map((id) => { const [x, y] = this.placeBrasero(id); return { id, x, y }; })
+      .filter((f) => f.x > vx0 - 90 && f.x < vx1 + 90 && f.y > vy0 - 60 && f.y < vy1 + 90);
     if (gl && sol) {
       gl.dessinerFond(g, t, {
         sols: { printemps: this.sols.get("printemps")!, ete: this.sols.get("ete")!, automne: this.sols.get("automne")!, hiver: this.sols.get("hiver")! },
@@ -2208,6 +2217,9 @@ export class AnimatedMap {
     g.save();
     g.translate(gx, gy);
     if (!gl && sol) this.drawGround(g);
+    // D29 : neige fondue au pied des braseros, sous les bâtiments et les troupes
+    if (p.printemps + p.ete + p.automne > 0.001) this.solAvantNeige = SAISONS.filter((k) => k !== "hiver").sort((a, b) => p[b] - p[a])[0];
+    if (sol && p.hiver > 0.001) for (const f of feux) poserFonte(g, this.sols.get(this.solAvantNeige)!, MW, f.x, f.y, p.hiver);
     this.dessinerPistes(g);
     dessinerLieux(g, this.lieux, this, this.poids.hiver);
     dessinerBatiments(g, this.peintures.filter((n) => !n.endsWith("_ruine")), this.jachere, this.poids.hiver);
@@ -2609,31 +2621,16 @@ export class AnimatedMap {
     const tz = Math.min(1, Math.max(0, (cam.zoom - 1) / 1.2));
     const sp = 8 + 6 * tz;
     // braseros des cases (s03 rév. 14) : dessin Brasero I du fil BÂTIMENTS, à son emplacement fixe (px sol 2560 → ×0,5),
-    // la saison la plus forte, la flamme en boucle (12 images, 90 ms) et une lueur qui vacille, plus forte la nuit
-    if (this.braseros.length) {
+    // la saison la plus forte ; feu et halo : brasero_fx.ts (D28, Thomas, 2026-12-23 : « Foyer »)
+    if (feux.length) {
       const sais = (Object.entries(this.poids) as [Saison, number][]).sort((a, b) => b[1] - a[1])[0][0];
-      const im = imgBrasero(sais), ip = imgPoste(sais), fl = imgFlamme(Math.floor(t * 1000 / BRASERO.meta.flamme.duree_ms));
+      const im = imgBrasero(sais === "hiver" ? "automne" : sais), ip = imgPoste(sais); // D29 : pas de neige au pied du feu
       const k = 0.5 / BRASERO.meta.px_par_px_sol_2560; // px d'image → unités de carte
       const [ax, ay] = BRASERO.meta.ancrage_px, [lx, ly] = BRASERO.meta.lumiere.ancrage_px;
-      for (const id of this.braseros) {
-        if (this.hidden.has(id)) continue;
-        const e = (EMPLACEMENTS as unknown as Record<string, [number, number]>)[String(id)];
-        const x = e ? e[0] * 0.5 : this.fiches[id].x, y = e ? e[1] * 0.5 : this.fiches[id].y;
-        const vac = 0.75 + 0.25 * Math.sin(t * 9 + id) * Math.sin(t * 5.3 + id * 2);
-        const Lm = BRASERO.meta.lumiere;
-        // brasero v2 (fil BÂTIMENTS, 2026-12-22) : lueur aplatie au sol, plus large la nuit (C301 : aura généreuse)
+      const halo = gl ? gl.dessinerHalo(t) : haloFixe();
+      for (const { id, x, y } of feux) poserHalo(g, halo, x, y, BRASERO_FX.halo, this.nuit, vacille(t, id));
+      for (const { id, x, y } of feux) {
         const gx = x + (lx - ax) * k, gy = y + (ly - ay) * k;
-        const R = Lm.rayon_px_sol * 0.5 * ((Lm.rayon_jour_x ?? 2.2) + ((Lm.rayon_nuit_x ?? 2.2) - (Lm.rayon_jour_x ?? 2.2)) * this.nuit) * 1.4;
-        g.save();
-        g.translate(gx, gy);
-        g.scale(1, Lm.aplatissement ?? 1);
-        const rg = g.createRadialGradient(0, 0, 0, 0, 0, R);
-        rg.addColorStop(0, `rgba(255,190,90,${(0.3 + 0.4 * this.nuit) * vac})`);
-        rg.addColorStop(0.45, `rgba(255,170,75,${(0.12 + 0.18 * this.nuit) * vac})`);
-        rg.addColorStop(1, "rgba(255,150,60,0)");
-        g.fillStyle = rg;
-        g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.fill();
-        g.restore();
         const w = BRASERO.meta.taille_px[0] * k, h = BRASERO.meta.taille_px[1] * k;
         // Tour de guet (lumiere2) : le poste remplace le brasero, son foyer posé au même endroit
         const tour = this.tours.includes(id) && !!ip?.complete && !!BRASERO.meta.poste_ancrage_px;
@@ -2642,7 +2639,7 @@ export class AnimatedMap {
           g.drawImage(ip!, x - px0 * k, y - py0 * k, ip!.naturalWidth * k, ip!.naturalHeight * k);
         } else if (im?.complete) g.drawImage(im, x - ax * k, y - ay * k, w, h);
         else picto(g, "braseros", x, y, sp * 0.8 * px, 1, "couleur");
-        if (fl?.complete) g.drawImage(fl, x - ax * k, y - ay * k, w, h);
+        dessinerFeuBrasero(g, gx, gy + 1, t, id, this.nuit);
         if (tour && BRASERO.meta.lanterne_poste) {
           // lanterne du poste, et la nuit un faisceau pâle qui tourne lentement (un tour en 20 s)
           const [px0, py0] = BRASERO.meta.poste_ancrage_px!, la = BRASERO.meta.lanterne_poste;
@@ -2660,16 +2657,6 @@ export class AnimatedMap {
             fg.addColorStop(1, "rgba(255,235,190,0)");
             g.fillStyle = fg;
             g.beginPath(); g.moveTo(lxp, lyp); g.arc(lxp, lyp, L, ang - da, ang + da); g.closePath(); g.fill();
-          }
-        }
-        // fumée : une colonne de bouffées qui montent et grossissent (claire le jour, grise la nuit)
-        {
-          const c0 = [236 + (120 - 236) * this.nuit, 232 + (118 - 232) * this.nuit, 224 + (130 - 224) * this.nuit].map(Math.round).join(",");
-          for (let i = 0; i < 16; i++) {
-            const f = ((t * 0.25 + i / 16 + id * 0.137) % 1 + 1) % 1;
-            const sx = gx + Math.sin(f * 5 + i + id) * 2 * f, sy = gy - 4 - f * 34;
-            g.fillStyle = `rgba(${c0},${(0.6 * (1 - f) * 0.35).toFixed(3)})`;
-            g.beginPath(); g.arc(sx, sy, 1.2 + f * 4.5, 0, Math.PI * 2); g.fill();
           }
         }
       }
@@ -2690,11 +2677,18 @@ export class AnimatedMap {
         if (this.tuilesPeintes.has(f.id)) continue;
         // case vide : caisse à croix peinte (Thomas, 2026-12-17, option 3c) ; une ressource qu'on ne sait pas encore
         // exploiter montre son picto avec un « ! » (Thomas, 2026-12-17, remplace « picto caché »)
+        // D28 : le picto s'écarte du brasero au lieu de cacher son foyer
+        let qx = f.x;
+        const qy = f.y;
+        if (this.braseros.includes(f.id)) {
+          const [x, y] = this.placeBrasero(f.id);
+          if (Math.hypot(x - qx, y - qy) < 26) qx = x + (qx >= x ? 26 : -26);
+        }
         const k = bat?.picto ?? (f.ressource ?? (f.biome === "landes" ? "crane" : "friche"));
         if (k && ap > 0) {
-          picto(g, k, f.x, f.y, sp * px * (bat?.picto === "citadelle" ? 1.4 : 1) * (0.6 + 0.4 * ap), 0.62 * ap);
+          picto(g, k, qx, qy, sp * px * (bat?.picto === "citadelle" ? 1.4 : 1) * (0.6 + 0.4 * ap), 0.62 * ap);
           if (!bat && f.ressource && !this.ressourceConnue(f.ressource)) {
-            const bx = f.x + sp * px * 0.85, by = f.y - sp * px * 0.85, rr = 5.5 * px;
+            const bx = qx + sp * px * 0.85, by = qy - sp * px * 0.85, rr = 5.5 * px;
             g.save();
             g.globalAlpha = ap;
             g.beginPath();
@@ -2711,7 +2705,7 @@ export class AnimatedMap {
             g.fillText("!", bx, by + 0.4 * px);
             g.restore();
           }
-          if (bat && bat.niveau > 0 && bat.picto !== "citadelle") this.points(g, f.x, f.y + sp * px * 1.3, bat.niveau, px);
+          if (bat && bat.niveau > 0 && bat.picto !== "citadelle") this.points(g, qx, qy + sp * px * 1.3, bat.niveau, px);
         }
       }
     }

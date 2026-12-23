@@ -106,6 +106,32 @@ void main(){
   gl_FragColor = over(f, texture2D(lignes, uv));
 }`;
 
+/**
+ * D28 : halo d'un brasero, dans un petit carré (couleur et alpha prémultiplié), redessiné à chaque image.
+ */
+const FS_HALO = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform float t, cote;
+float hh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float grain(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f);
+  return mix(mix(hh(i), hh(i + vec2(1., 0.)), f.x), mix(hh(i + vec2(0., 1.)), hh(i + vec2(1., 1.)), f.x), f.y); }
+void main(){
+  vec2 p = gl_FragCoord.xy / cote * 2. - 1.;
+  float r = length(p);
+  vec2 dir = p / max(r, 0.001);
+  float n = grain(dir * 2.2 + vec2(t * 0.7, -t * 0.45)) * 0.6 + grain(p * 5. + vec2(-t * 0.8, t * 0.6)) * 0.4;
+  float bord = 1. - smoothstep(0.8, 1., r);
+  float k = pow(max(0., 1. - (r + (n - 0.5) * 0.28)), 1.45);
+  vec3 c = mix(vec3(0.96, 0.36, 0.09), vec3(1., 0.54, 0.18), smoothstep(0.05, 0.5, k));
+  c = mix(c, vec3(1., 0.72, 0.42), smoothstep(0.55, 1., k));
+  k = clamp(k * bord, 0., 1.);
+  gl_FragColor = vec4(c * k, k);
+}`;
+const COTE_HALO = 256;
+
 interface Prog { p: WebGLProgram; u: Map<string, WebGLUniformLocation | null> }
 
 export class CarteGL {
@@ -114,6 +140,8 @@ export class CarteGL {
   private gl2: boolean;
   private fond: Prog;
   private brume: Prog;
+  private halo: Prog | null = null;
+  private haloImage: HTMLCanvasElement | null = null;
   private tex = new Map<Source, { t: WebGLTexture; v: number }>();
   private perdu = false;
   private neigeTex: WebGLTexture | null = null;
@@ -298,6 +326,24 @@ export class CarteGL {
       gl.uniform4f(pr.u.get(n)!, l?.x ?? 0, l?.y ?? 0, l?.r ?? 1, l ? o.li : 0);
     });
     this.poser(g);
+  }
+
+  /** Image du halo des braseros à l'instant t : un seul petit calcul par image, posé ensuite sous chaque feu. */
+  dessinerHalo(t: number): HTMLCanvasElement {
+    const gl = this.gl, n = COTE_HALO;
+    this.halo ??= this.programme(FS_HALO, ["t", "cote"]);
+    this.haloImage ??= Object.assign(document.createElement("canvas"), { width: n, height: n });
+    gl.viewport(0, 0, n, n);
+    gl.useProgram(this.halo.p);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform1f(this.halo.u.get("t")!, t);
+    gl.uniform1f(this.halo.u.get("cote")!, n);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    const x = this.haloImage.getContext("2d")!;
+    x.clearRect(0, 0, n, n);
+    x.drawImage(this.canvas, 0, this.canvas.height - n, n, n, 0, 0, n, n);
+    return this.haloImage;
   }
 
   dessinerBrume(g: CanvasRenderingContext2D, t: number, o: {
