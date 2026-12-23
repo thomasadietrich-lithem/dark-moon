@@ -1,6 +1,6 @@
 # Journal des versions
 
-## 0.0.429 — 2026-12-23
+## 0.0.429 (2026-12-23)
 
 - Variateurs des parties libres (D12, Thomas, 2026-12-23 21 h 33) : une règle en plus par partie douce ou normale, deux par partie rude, tirées par la graine. Les morts se relèvent, dix terres (ordre « Abandonner »), portes ouvertes, le feu a faim, partir en hiver, hiver long, saison des pluies, lunes de sang rapprochées, exode, pas d'impôt exceptionnel, une seule escouade.
 - Fiche de la partie du jour et parchemin de lancement : picto, nom et effet de chaque règle. La fiche perd la vignette de carte et le compte à rebours, déjà visible sur la pastille.
