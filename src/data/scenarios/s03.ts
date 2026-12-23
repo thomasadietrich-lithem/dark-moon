@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 46,
+ "revision": 49,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -59,7 +59,7 @@ export const S03: Scenario = {
   },
   {
    "id": "bande1",
-   "texte": "Chasser la bande de squelettes de la lande",
+   "texte": "Chasser les squelettes de la friche du cairn",
    "categorie": "def",
    "difficulte": 2,
    "mesure": "NOUVELLE : nombre de bandes détruites ≥ 1",
@@ -120,7 +120,7 @@ export const S03: Scenario = {
   },
   {
    "id": "retour",
-   "texte": "Chasser la bande qui revient de la lande",
+   "texte": "Chasser les squelettes qui sortent du bois",
    "categorie": "ter",
    "difficulte": 1,
    "mesure": {
@@ -132,7 +132,7 @@ export const S03: Scenario = {
   },
   {
    "id": "reprise_bois",
-   "texte": "Revendiquer le bois où passent les morts",
+   "texte": "Revendiquer le bois d'où sortaient les squelettes",
    "categorie": "ter",
    "difficulte": 1,
    "mesure": {
@@ -145,7 +145,7 @@ export const S03: Scenario = {
   },
   {
    "id": "glaisiere",
-   "texte": "Explorer la glaisière d'où sortent les morts",
+   "texte": "Explorer le gisement d'argile d'où sortent les morts",
    "categorie": "ter",
    "difficulte": 1,
    "mesure": {
@@ -158,7 +158,7 @@ export const S03: Scenario = {
   },
   {
    "id": "meute",
-   "texte": "Abattre la bande de la glaisière",
+   "texte": "Éliminer les squelettes du gisement d'argile",
    "categorie": "def",
    "difficulte": 2,
    "mesure": {
@@ -171,7 +171,7 @@ export const S03: Scenario = {
   },
   {
    "id": "braseros",
-   "texte": "Allumer deux braseros avant la lune de sang",
+   "texte": "Allumer deux braseros pour réduire la Peur",
    "categorie": "mil",
    "difficulte": 2,
    "mesure": {
@@ -570,7 +570,7 @@ export const S03: Scenario = {
     3,
     3
    ],
-   "tx": "L'eau du puits a un goût depuis trois jours. Ce matin, le seau a remonté une chaussure.",
+   "tx": "L'eau du puits a un goût acide depuis trois jours. Ce matin, le seau a remonté une chaussure.",
    "o": [
     [
      "Y descendre le mendiant",
@@ -887,7 +887,7 @@ export const S03: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : les bandes",
-     "texte": "Une bande de morts s'empare de la lande du cairn. Envoyez votre escouade la chasser avant qu'elle ne la tienne."
+     "texte": "Une bande de squelettes s'empare de la friche du cairn. Envoyez votre escouade la chasser avant qu'elle ne la tienne."
     }
    ],
    "ouvrir": true,
@@ -923,7 +923,8 @@ export const S03: Scenario = {
    "el": "peur",
    "depart": "grise",
    "allume": {
-    "avec": "lune_sang"
+    "objectif": "braseros",
+    "moment": "debut"
    },
    "cibles": [
     "peur"
@@ -946,7 +947,7 @@ export const S03: Scenario = {
       ],
       [
        "loupe+revendiquee",
-       "Explorer et annexer"
+       "Explorer et revendiquer"
       ],
       [
        "coche",
@@ -972,22 +973,6 @@ export const S03: Scenario = {
     "maquette": "claude/maquettes_menus/peur_inventaire/explication_peur_v4.png",
     "note": "Validée par Thomas le 2026-12-21 à 10 h 35 (« Ok, c'est bon »). Fiche d'explication générique, comme celle des factions : à gauche titre, jauge officielle du crâne (widget réel, en petit), texte ; à droite deux listes avec pictos du jeu (technos/braseros, outils/loupe + outils/revendiquee_couleur, pictos/nourriture, outils/tombe_couleur, croissant), SANS aucun chiffre ni nombre de cases (Thomas : « ne communique pas sur les chiffres »). Une seule fois dans la campagne, quand la Peur s'allume (mission 3, après la fiche lune de sang)."
    }
-  },
-  {
-   "el": "garde_escouade",
-   "depart": "cache",
-   "allume": {
-    "objectif": "poste",
-    "moment": "debut"
-   },
-   "cibles": [],
-   "astuces": [
-    {
-     "titre": "Pourquoi poster l'escouade ?",
-     "texte": "Les squelettes corrompent les cases où ils s'arrêtent. Une escouade postée sur une case produisant des ressources la garde : elle se bat dès qu'une bande y entre, et purifie la case si elle est déjà souillée."
-    }
-   ],
-   "note": "Thomas : « On ne comprend pas pourquoi il faut poster l'escouade sur une case de ressources, faut l'expliquer en notif. » Effets vérifiés dans src/core/combat.ts (combat à l'entrée d'une bande, purification par une escouade au repos). Thomas, 2026-12-19 16 h 11."
   }
  ],
  "recherches_bloquees": {
@@ -1059,9 +1044,14 @@ export const S03: Scenario = {
   }
  ],
  "lune_sang_date": {
-  "objectif": "poste",
-  "moment": "fin",
-  "delai_mois": 2,
+  "objectif": "braseros",
+  "moment": "debut",
+  "delai_mois": 1,
+  "pas_avant": {
+   "objectif": "braseros",
+   "moment": "fin",
+   "delai_mois": 0.34
+  },
   "note": "NOUVEAU : la première lune de sang de la mission tombe à la première pleine lune qui suit la fin de l'objectif poste + 3 mois, et non plus à la date du calendrier (vers le jour 335). Elle laisse le temps de construire les deux braseros. Thomas, 2026-12-19 17 h 49 : « il faut qu'elle apparaisse à la réalisation de l'objectif 4 plus 3 mois ». Audit 2026-12-20 (feu vert de Thomas) : délai ramené à 2 mois."
  },
  "widgets_note_braseros": "Thomas, 2026-12-19 17 h 50 : faire gigoter l'arbre, puis l'onglet Militaire de l'arbre (SOUS_CIBLES de arbre : '.arb button[data-ong=\"militaire\"]:not(.on)', puis le nœud Brasero), puis les cases où poser un brasero.",
@@ -1086,11 +1076,6 @@ export const S03: Scenario = {
   "m": 35,
   "c": 30,
   "note": "Thomas, 2026-12-20 21 h 44 : « dès que l'influence a été débloquée, on peut mettre des niveaux un peu différents d'une campagne à l'autre pour diversifier ». La lande fait peur : la garnison et le prêtre montent, les nobles se taisent."
- },
- "lunes_calendrier": {
-  "continuer": true,
-  "ecart_min_mois": 2,
-  "note": "Thomas, 2026-12-21 15 h 05 : « Année 4, j'ai plus du tout de lune de sang. » Les lunes écrites ici s'AJOUTENT à celles du calendrier : elles ne les remplacent plus. Les lunes du calendrier continuent (SANG_PAR_AN), sauf à moins de 2 mois d'une lune écrite."
  },
  "evenements_fond": {
   "ids": [

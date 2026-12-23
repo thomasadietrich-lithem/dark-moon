@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.417
+
+- Chapitre 3 (D10, Thomas) : objectifs bande1, retour, reprise_bois, glaisiere, meute et braseros réécrits ; astuce garde_escouade retirée ; fiches Lune de sang et Peur dès l'objectif braseros (s03 rév. 48).
+- Plus aucun « glaisière » dans les textes du jeu (D16) ; s01 rév. 65 (« Réunir 20 bois et 20 nourriture », relais de chasse de messire Aymeric), s02 rév. 75, s04 rév. 44.
+- i18n-check échoue si un texte affiché reprend un mot refusé (glaisière, vivres, mission, annexer, bouches à nourrir, Saint…, noms sans titre).
+
 ## 0.0.416 (2026-12-23)
 - Squelettes invisibles (Thomas, 22/12 et 23/12, 17 h 51 : « les squelettes n'apparaissent pas dans la partie », mission 3 ; vraie cause de C580) : le décalage d'arrivée d'une bande s'ajoutait à chaque image. La bande était dessinée jusqu'à 6 500 px de sa case, hors de la carte, pendant qu'elle l'annexait. Elle sort maintenant de la brume et se pose sur sa case. Toutes les missions et les parties libres étaient touchées.
 - L'affichage des bandes et des escouades d'une partie ne reste plus pour la suivante.
