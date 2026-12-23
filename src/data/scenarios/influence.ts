@@ -196,7 +196,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     }
    ],
    [
-    "Envoyer Gautier les ramener",
+    "Envoyer le capitaine Gautier les ramener",
     {
      "or": 10,
      "nou": 4
@@ -227,7 +227,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
  },
  {
   "id": "fm50",
-  "t": "La question de Gautier",
+  "t": "La question du capitaine Gautier",
   "th": "mil",
   "ty": "F",
   "fac": "m",
@@ -236,7 +236,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
    1,
    3
   ],
-  "tx": "Gautier pose une question simple : qui paie la garde quand il neige ? Il attend la réponse avant la relève.",
+  "tx": "Le capitaine Gautier pose une question simple : qui paie la garde quand il neige ? Il attend la réponse avant la relève.",
   "o": [
    [
     "Doubler la solde d'hiver",
@@ -287,26 +287,37 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
    1,
    3
   ],
-  "tx": "Gautier a décrété le couvre-feu sans vous consulter. Les patrouilles fouillent les maisons, la vôtre comprise.",
+  "tx": "Le capitaine Gautier a décrété le couvre-feu sans vous consulter. Cette nuit, une patrouille a battu un boulanger qui allait au four.",
   "o": [
    [
-    "Nommer un second capitaine",
-    {
-     "or": 35
-    },
+    "Faire pendre la patrouille",
+    {},
     {
      "m": -2,
-     "a": 1
+     "p": 2
+    },
+    {
+     "morts": 2,
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Les patrouilles ne battent plus personne. Elles ne sortent plus."
+     },
+     "role": "dur"
     }
    ],
    [
-    "Annuler le couvre-feu devant tous",
+    "Nommer un second capitaine",
     {
-     "or": 10
+     "or": 25
     },
     {
-     "m": -1,
-     "p": 1
+     "m": -1
+    },
+    {
+     "role": "neutre"
     }
    ],
    [
@@ -315,14 +326,25 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     {
      "m": 3,
      "p": 1
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Le boulanger a été remplacé. Le pain est moins bon."
+     },
+     "role": "pire"
     }
    ]
   ],
   "gravure": "claude/maquettes_menus/parchemins_s01/g_fm70.png",
   "usure": 2,
   "libre": {
-   "tx": "Le capitaine a décrété le couvre-feu sans vous consulter. Les patrouilles fouillent les maisons, la vôtre comprise."
-  }
+   "tx": "Le capitaine a décrété le couvre-feu sans vous consulter. Cette nuit, une patrouille a battu un boulanger qui allait au four."
+  },
+  "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
  },
  {
   "id": "fm90",
@@ -335,7 +357,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
    1,
    3
   ],
-  "tx": "Gautier se présente avec les clés de la ville. Il ne vient pas vous les rendre.",
+  "tx": "Le capitaine Gautier se présente avec les clés de la ville. Il ne vient pas vous les rendre.",
   "o": [
    [
     "Payer la troupe un an d'avance",
@@ -383,8 +405,27 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
    1,
    3
   ],
-  "tx": "Personne n'a pris la garde de nuit. Les hallebardes sont rangées contre le mur, bien alignées.",
+  "tx": "Personne n'a pris la garde de nuit. Il reste les fils de paysans ; le plus jeune pose sa hallebarde pour se moucher.",
   "o": [
+   [
+    "Enrôler les garçons dès douze ans",
+    {},
+    {
+     "m": 2,
+     "p": 1
+    },
+    {
+     "morts": 1,
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Un garçon manque à l'appel. On a rangé sa hallebarde, la plus courte."
+     },
+     "role": "dur"
+    }
+   ],
    [
     "Recruter au marché",
     {
@@ -392,16 +433,9 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     },
     {
      "m": 1
-    }
-   ],
-   [
-    "Enrôler les fils de paysans",
-    {
-     "nou": 6
     },
     {
-     "m": 1,
-     "a": 1
+     "role": "neutre"
     }
    ],
    [
@@ -410,11 +444,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     {
      "p": 2,
      "a": 1
+    },
+    {
+     "role": "pire"
     }
    ]
   ],
   "gravure": "claude/maquettes_menus/parchemins_s01/g_fm15.png",
-  "usure": 0
+  "usure": 0,
+  "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
  },
  {
   "id": "fc50",
@@ -439,7 +477,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     }
    ],
    [
-    "Inviter Odon à votre table",
+    "Inviter le prêtre Odon à votre table",
     {
      "nou": 6
     },
@@ -478,7 +516,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
    1,
    3
   ],
-  "tx": "Odon promène les ossements sacrés autour des remparts, de nuit, sans votre accord. La foule le suit jusqu'à votre porte.",
+  "tx": "Le prêtre Odon promène les ossements sacrés autour des remparts, de nuit, sans votre accord. La foule le suit jusqu'à votre porte.",
   "o": [
    [
     "Fermer le temple pour travaux",
@@ -525,26 +563,39 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
    1,
    3
   ],
-  "tx": "Odon a convoqué un tribunal du temple. La plaque du banc des accusés est déjà gravée à votre nom.",
+  "tx": "Le prêtre Odon a convoqué un tribunal du temple. La plaque du banc des accusés est déjà gravée à votre nom.",
   "o": [
    [
-    "Payer le grand prêtre pour le rappeler",
+    "Brûler le temple, portes fermées",
     {
-     "or": 55
+     "bois": 6
     },
     {
-     "c": -3
+     "c": -3,
+     "p": 3
+    },
+    {
+     "morts": 3,
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "On n'a pas retrouvé la plaque à votre nom. On a retrouvé les gonds, tordus."
+     },
+     "role": "dur"
     }
    ],
    [
-    "Faire enfermer Odon",
+    "Le faire rappeler contre de l'or",
     {
      "or": 35
     },
     {
-     "c": -2,
-     "m": 2,
-     "p": 2
+     "c": -2
+    },
+    {
+     "role": "neutre"
     }
    ],
    [
@@ -553,19 +604,18 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     {
      "c": 4,
      "p": 2
+    },
+    {
+     "role": "pire"
     }
    ]
   ],
   "gravure": "claude/maquettes_menus/parchemins_s01/g_fc90.png",
   "usure": 3,
   "libre": {
-   "tx": "Le prêtre a convoqué un tribunal du temple. La plaque du banc des accusés est déjà gravée à votre nom.",
-   "o": [
-    "Payer le grand prêtre pour le rappeler",
-    "Faire enfermer le prêtre",
-    "Se présenter au tribunal"
-   ]
-  }
+   "tx": "Le prêtre a convoqué un tribunal du temple. La plaque du banc des accusés est déjà gravée à votre nom."
+  },
+  "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
  },
  {
   "id": "fc15",
@@ -578,7 +628,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
    1,
    3
   ],
-  "tx": "Plus personne au temple depuis la fête des moissons. Odon prêche pour les bancs ; il trouve qu'ils écoutent mieux.",
+  "tx": "Plus personne au temple depuis la fête des moissons. Le prêtre Odon prêche pour les bancs ; il trouve qu'ils écoutent mieux.",
   "o": [
    [
     "Faire repeindre le temple",

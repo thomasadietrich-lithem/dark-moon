@@ -3,13 +3,13 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 60,
+ "revision": 62,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
- "recit": "La date de la page d'Aymeric tombe cette année : la nuit où la lune ne se lèvera pas. Le duc vous envoie sur la côte de l'ouest, près de la vieille mine de fer, la seule qui forge de quoi tenir cette nuit-là.",
+ "recit": "La date de la page de messire Aymeric tombe cette année : la nuit où la lune ne se lèvera pas. Le duc vous envoie sur la côte de l'ouest, près de la vieille mine de fer, la seule qui forge de quoi tenir cette nuit-là.",
  "fin_texte": "L'aube se lève sur une citadelle debout, et la lune revient, pâle. Le lendemain, un cavalier vous porte une lettre du duc, scellée de la main de messire Aymeric.",
- "tuile": "La date d'Aymeric approche : la nuit où la lune ne se lèvera pas. Il vous faudra du fer pour la tenir.",
+ "tuile": "La date de messire Aymeric approche : la nuit où la lune ne se lèvera pas. Il vous faudra du fer pour la tenir.",
  "depart": {
   "or": 60,
   "bois": 25,
@@ -179,7 +179,7 @@ export const S05: Scenario = {
   },
   {
    "id": "reprendre",
-   "texte": "Défendez la côte, puis reprenez la case incendiée",
+   "texte": "Défendre la côte, puis reprendre la case incendiée",
    "categorie": "mil",
    "difficulte": 3,
    "mesure": {
@@ -240,7 +240,7 @@ export const S05: Scenario = {
  "evenements": [
   {
    "id": "page",
-   "t": "La page d'Aymeric",
+   "t": "La page de messire Aymeric",
    "th": "nob",
    "ty": "K",
    "an": [
@@ -286,7 +286,7 @@ export const S05: Scenario = {
     5,
     5
    ],
-   "tx": "Odon veut promener des lanternes tout autour de la côte, une nuit entière, pour montrer que la citadelle veille.",
+   "tx": "Le prêtre Odon veut promener des lanternes tout autour de la côte, une nuit entière, pour montrer que la citadelle veille.",
    "o": [
     [
      "Payer les lanternes",
@@ -320,14 +320,14 @@ export const S05: Scenario = {
   },
   {
    "id": "guet",
-   "t": "Le guet de Gautier",
+   "t": "Le guet du capitaine Gautier",
    "th": "mil",
    "ty": "K",
    "an": [
     5,
     5
    ],
-   "tx": "Gautier veut un feu d'alerte au bout de la grève. Celui qui l'allumera n'aura pas le temps de rentrer.",
+   "tx": "Le capitaine Gautier veut un feu d'alerte au bout de la grève. Celui qui l'allumera n'aura pas le temps de rentrer.",
    "o": [
     [
      "Y envoyer un voleur de poisson",
@@ -519,14 +519,14 @@ export const S05: Scenario = {
   },
   {
    "id": "veilleurs",
-   "t": "Les veilleurs d'Odon",
+   "t": "Les veilleurs du prêtre Odon",
    "th": "foi",
    "ty": "C",
    "an": [
     5,
     5
    ],
-   "tx": "Odon a lu la page à ses fidèles. Ils veilleront toute la nuit noire au temple, si vous leur donnez de quoi tenir.",
+   "tx": "Le prêtre Odon a lu la page à ses fidèles. Ils veilleront toute la nuit noire au temple, si vous leur donnez de quoi tenir.",
    "o": [
     [
      "Nourrir les veilleurs",

@@ -216,7 +216,7 @@ export class FenetreEvenement {
     const h = document.createElement("h1");
     h.textContent = tr(e.t);
     const p = document.createElement("p");
-    poserTexte(p, tr(e.tx));
+    poserTexte(p, tr(e.tx), true);
     const leg = document.createElement("div");
     leg.className = "leg grd";
     // C220 (Thomas, 2026-12-19 11 h 22) : ce qu'on paie et ce qu'on reçoit dans deux colonnes séparées
