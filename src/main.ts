@@ -2540,7 +2540,19 @@ const graphe = {
   // toute case colonisée résiste à un siège, d'autant plus que son bâtiment est haut (Thomas, 2026-12-17)
   defenseMax: (id: number) => defenseCase(jeu.batiments.get(id)?.niveau ?? 0),
   cachee: (id: number) => map.hidden.has(id),
+  // l'escouade en marche touche-t-elle la bande, telles qu'elles sont dessinées ? Rend la case du combat : celle où se
+  // trouve l'escouade, sinon celle de la bande
+  contact: (e: { id: number }, b: Bande): number | null => {
+    const q = derniereE.get(b.id);
+    if (!q) return null;
+    const p = positions().get(e.id);
+    if (!p || Math.hypot(p.x - q[0], p.y - q[1]) > CONTACT_TROUPES) return null;
+    const ici = map.regionAt(p.x, p.y);
+    return ici !== null && ici !== undefined && !map.caseDEau(ici) && (ici === b.tuile || ici === b.vers) ? ici : b.tuile;
+  },
 };
+/** Distance (unités de carte) sous laquelle une escouade en marche et une bande se battent. */
+const CONTACT_TROUPES = 45;
 
 /** Une case d'où surgit une bande : à 2 ou 3 cases du territoire, de préférence dans la brume. */
 /** Distance par la terre (et les ponts) de chaque case à nos terres (0 = à nous). */
@@ -3272,6 +3284,7 @@ function combats(): void {
   }
   map.invasions = [...envahies];
   B.plafondCranes = plafondCranes();
+  B.surprisesMax = jeu.mode === "campagne" ? (SC as { surprises_max?: number }).surprises_max : undefined;
   const morts = B.avance(horloge.jour, jeu.escouades, jeu.rangMilitaire, graphe);
   // C590 : une escouade croisée par une bande revient sur sa case en marchant, depuis l'endroit où elle est
   if (jeu.escouades.some((e) => e.demiTour)) {
