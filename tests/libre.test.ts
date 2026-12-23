@@ -1,3 +1,4 @@
+import { S01 } from "../src/data/scenarios/s01";
 // Parties du jour du mode libre (fil MODE LIBRE, Thomas, 2026-12-21) : src/world/jour.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -9,6 +10,9 @@ import { genererAvecTrame, problemes } from "../src/world/generation";
 import { TRAMES, textesTrame, type Trame } from "../src/data/trames";
 import { EN } from "../src/i18n/en";
 import { TERRAINS } from "../src/data/generation";
+import DESSINS from "../src/data/lieux_libres.json";
+import { lieuxMission, lieuxPoses, type CarteLieux } from "../src/core/lieux";
+import { existsSync } from "node:fs";
 import { caseCible, type CarteCible, type MesureCible } from "../src/core/cible";
 import { casesPrenables, rafraichirTrame } from "../src/world/trames";
 import { ESCOUADES_PAR_AGE } from "../src/data/batiments";
@@ -257,4 +261,32 @@ test("une partie libre commencée reprend les textes corrigés sans changer de c
   assert.ok(rafraichirTrame(vieux as unknown as Parameters<typeof rafraichirTrame>[0], TRAMES));
   assert.deepEqual(vieux.objectifs, p.scenario.objectifs);
   assert.deepEqual(vieux.noms_lieux, (p.scenario as { noms_lieux?: unknown }).noms_lieux);
+});
+
+test("lieux dessinés : chaque lieu nommé des trames a son dessin, dans le bon état", () => {
+  const D = DESSINS.lieux as Record<string, { role: string; etats: Record<string, boolean> }>;
+  for (const tr of TRAMES) for (const r of tr.roles ?? []) if (r.nom) assert.ok(Object.values(D).some((l) => l.role === `${tr.id}.${r.id}`), `${tr.id}.${r.id} sans dessin`);
+  for (const [k, l] of Object.entries(D)) for (const [e, lum] of Object.entries(l.etats)) {
+    assert.ok(existsSync(`art/export/lieux_libres/${k}_${e}.webp`), `${k}_${e}`);
+    assert.ok(existsSync(`art/export/lieux_libres/${k}_${e}_hiver.webp`), `${k}_${e}_hiver`);
+    if (lum) assert.ok(existsSync(`art/export/lieux_libres/${k}_${e}_lumieres.webp`), `${k}_${e}_lumieres`);
+  }
+  const etats = (trame: string, c: Partial<CarteLieux>) => {
+    const tr = TRAMES.find((x) => x.id === trame)!;
+    const noms_lieux = Object.fromEntries((tr.roles ?? []).filter((r) => r.nom).map((r, i) => [i, r.nom!]));
+    return lieuxPoses({ trame, noms_lieux }, TRAMES, { cachee: () => false, possede: () => false, isolee: () => false, tenue: () => false, ...c }).map((l) => l.etat);
+  };
+  assert.deepEqual(new Set(etats("pays_perdu", { tenue: () => true })), new Set(["occupe"]));
+  assert.deepEqual(new Set(etats("pays_perdu", {})), new Set(["souille"]));
+  assert.deepEqual(new Set(etats("pays_perdu", { possede: () => true })), new Set(["repris"]));
+  assert.ok(etats("deux_moities", { possede: () => true, isolee: () => true }).includes("coupe"));
+  assert.ok(etats("porte", {}).includes("trouve"));
+  assert.deepEqual(etats("porte", { cachee: () => true }), []);
+});
+
+test("lieux dessinés : le relais de chasse de la mission 1, caché sous la brume, trouvé puis repris", () => {
+  const vu = (cachee: boolean, possede: boolean) => lieuxMission(S01 as Parameters<typeof lieuxMission>[0], { cachee: () => cachee, possede: () => possede });
+  assert.deepEqual(vu(true, false), []);
+  assert.deepEqual(vu(false, false), [{ region: 27, lieu: "loge", etat: "trouve", lumieres: false }]);
+  assert.deepEqual(vu(false, true), [{ region: 27, lieu: "loge", etat: "repris", lumieres: true }]);
 });

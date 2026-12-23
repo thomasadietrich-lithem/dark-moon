@@ -1590,6 +1590,7 @@ export const EN: Record<string, string> = {
   "Purifiez d'abord": "Purify it first",
   "Chassez l'ennemi d'abord": "Drive off the enemy first",
   "Purification : {n} j": "Purifying: {n} d",
+  "Passez à l'âge II pour lever une escouade": "Reach Age II to raise a squad",
   "Postez une escouade pour purifier": "Post a squad to purify",
   "Chassez l'ennemi": "Drive off the enemy",
   "Explorez cette case": "Explore this tile",

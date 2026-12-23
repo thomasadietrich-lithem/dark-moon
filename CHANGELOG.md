@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.0.389
+
+- Parties libres : les 14 lieux nommés sont dessinés sur leur case (fil BÂTIMENTS, « Ok, implémente »), avec leur état (tenu par les morts, souillé, à revendiquer, trouvé, coupé, repris), leur version d'hiver et leurs lumières la nuit. La place du dessin évite les bords de la case, son bâtiment et son brasero.
+- Un objectif déjà rempli quand vient son tour est compté comme fait sans être annoncé.
+- À l'âge I, une case occupée ou souillée dit « Passez à l'âge II pour lever une escouade » (graine 64).
+- Campagne : un scénario peut dessiner un lieu sur sa case (« dessin » et « etats », FORMAT_SCENARIO.md). Mission 1 (s01 rév. 58) : le relais de chasse, case 27, avec les images de la loge (fil ÉVÉNEMENTS).
+
 ## 0.0.388
 
 - Chenal sous un pont (choix du coordinateur, 22/12, après C576) : la case d'eau traversée par un pont se découvre dès que ses deux rives sont découvertes, pour que les soldats ne passent plus le pont sous le brouillard (mission 5, pont entre 11 et 36). Découverte d'affichage seulement : elle ne compte ni comme exploration (objectifs, « Terres ouvertes »), ni comme lieu ou ressource vus (jeu.chenaux).

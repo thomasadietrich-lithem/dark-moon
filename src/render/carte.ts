@@ -30,6 +30,8 @@ const imgFlamme = (i: number): HTMLImageElement | undefined => { const n = BRASE
 import { dessinerEscouade } from "./escouades";
 import { barque, dessinerColonne, typeAllie } from "./troupes";
 import { cadreRuine, dessinerBatiments, dessinerChantiers, dessinerLumieres } from "./batiments";
+import { dessinerLieux, dessinerLumieresLieux } from "./lieux";
+import type { LieuPose } from "../core/lieux";
 import { Rng } from "../core/rng";
 import { Fog } from "./brouillard";
 import { FogFx } from "./brouillard_fx";
@@ -257,6 +259,8 @@ export class AnimatedMap {
   introuvables = new Set<number>();
   /** Cases qui portent un brasero (s03 rév. 14). */
   braseros: number[] = [];
+  /** Parties libres : lieux de l'intrigue dessinés sur leur case. */
+  lieux: LieuPose[] = [];
   /** C421 : cases avec une tour de guet (dessinée à côté du brasero). */
   tours: number[] = [];
   private fermeesLayer = canvas(MW, MH);
@@ -2136,6 +2140,7 @@ export class AnimatedMap {
     g.translate(gx, gy);
     if (!gl) this.drawGround(g);
     this.dessinerPistes(g);
+    dessinerLieux(g, this.lieux, this, this.poids.hiver);
     dessinerBatiments(g, this.peintures.filter((n) => !n.endsWith("_ruine")), this.jachere, this.poids.hiver);
     dessinerChantiers(g, this.chantiersPeints);
     // C475 : cendres sous la brume (le filtre ne déborde pas sur les cases cachées)
@@ -2373,6 +2378,7 @@ export class AnimatedMap {
       g.save();
       g.translate(gx, gy);
       dessinerLumieres(g, this.sansFeu ? this.peintures.filter((p) => p !== this.sansFeu) : this.peintures, n, t);
+      dessinerLumieresLieux(g, this.lieux, this, n);
       g.restore();
     }
     if (this.options.meteo) {
