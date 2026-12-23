@@ -388,15 +388,15 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .badge{position:absolute;z-index:3;top:8px;right:-30px;transform:rotate(35deg);background:#9e2f26;color:#fff;font-size:11px;letter-spacing:.1em;padding:3px 34px;text-transform:uppercase;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 /* D26/D32 (Thomas, 2026-12-23 20 h 57) : Boutique en grandes cartes verticales (maquette boutique_v3/shop.cjs) */
 .m5 .bq{position:absolute;left:22px;right:22px;top:60px;bottom:30px;display:flex;gap:10px}
-.m5 .bq .pass{width:236px;flex:none;position:relative;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 16px 12px;border:1px solid rgba(255,214,120,.9);background:radial-gradient(120% 70% at 50% 18%,rgba(120,150,215,.28),transparent 60%),linear-gradient(180deg,rgba(18,22,44,.92),rgba(6,8,20,.96));box-shadow:inset 0 0 0 4px rgba(6,8,20,.9),inset 0 0 0 5px rgba(255,214,120,.35),0 0 24px rgba(255,200,90,.18)}
-.m5 .bq .pass .lune{width:80px;height:80px;margin:2px 0 6px;filter:drop-shadow(0 0 14px rgba(230,225,200,.35))}
+.m5 .bq .pass{width:250px;flex:none;position:relative;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 16px 12px;border:1px solid rgba(255,214,120,.9);background:radial-gradient(120% 70% at 50% 18%,rgba(120,150,215,.28),transparent 60%),linear-gradient(180deg,rgba(18,22,44,.92),rgba(6,8,20,.96));box-shadow:inset 0 0 0 4px rgba(6,8,20,.9),inset 0 0 0 5px rgba(255,214,120,.35),0 0 24px rgba(255,200,90,.18)}
+.m5 .bq .pass .lune{width:56px;height:56px;flex:none;object-fit:contain;margin:10px 0 2px;filter:drop-shadow(0 0 14px rgba(230,225,200,.35))}
 .m5 .bq .tag{position:absolute;top:0;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#ffe7a3,#d9a943);color:#2a1e08;font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:3px 14px 4px;border-radius:0 0 6px 6px;font-weight:bold;white-space:nowrap}
-.m5 .bq .pass b{font-weight:normal;font-size:19px;color:#ffd678;letter-spacing:.05em}
+.m5 .bq .pass b{font-weight:normal;font-size:18px;color:#ffd678;letter-spacing:.05em}
 .m5 .bq .orn{width:120px;height:9px;margin:5px 0 7px;background:linear-gradient(90deg,transparent,rgba(255,214,120,.7) 40%,transparent 40.5%,transparent 59.5%,rgba(255,214,120,.7) 60%,transparent);position:relative}
 .m5 .bq .orn:after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;background:#ffd678;transform:translate(-50%,-50%) rotate(45deg)}
-.m5 .bq ul{margin:0;padding:0;list-style:none;text-align:left;font-size:12.5px;line-height:1.5;opacity:.92}
+.m5 .bq ul{margin:0 0 10px;padding:0;list-style:none;text-align:left;font-size:12.5px;line-height:1.6;opacity:.92}
 .m5 .bq ul li:before{content:"◆ ";color:#ffd678;font-size:9px;vertical-align:2px}
-.m5 .bq .btnor{margin-top:auto;width:100%;font-size:17px;color:#2a1e08;background:linear-gradient(180deg,#ffe9aa,#dcae4a);border:1px solid #8c6a25;border-radius:7px;padding:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 8px rgba(0,0,0,.45);position:relative;overflow:hidden}
+.m5 .bq .btnor{flex:none;margin-top:auto;margin-bottom:2px;width:100%;font-size:18px;color:#2a1e08;background:linear-gradient(180deg,#ffe9aa,#dcae4a);border:1px solid #8c6a25;border-radius:7px;padding:9px 18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 8px rgba(0,0,0,.45);position:relative;overflow:hidden}
 .m5 .bq .btnor:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 60%);background-size:250% 100%;animation:mcBoutiqueBtn 2.4s ease-in-out infinite}
 @keyframes mcBoutiqueBtn{0%{background-position:150% 0}55%,100%{background-position:-50% 0}}
 .m5 .bq .note{font-size:11px;opacity:.6;margin-top:5px}
@@ -411,7 +411,7 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .bq .c span{font-size:12px;opacity:.72;line-height:1.3}
 .m5 .bq .c .px{margin:auto 10px 10px;font-size:14px;text-align:center;padding:5px;border-radius:7px;border:1px solid #ffd678;color:#ffd678;background:rgba(255,214,120,.08)}
 .m5 .bq .c .inc{font-size:11px;color:#ffd678;opacity:.75;text-align:center;margin:-4px 0 8px}
-.m5 .bq .c.bientot{opacity:.7}.m5 .bq .c.bientot .ill{filter:grayscale(1) brightness(.75)}
+.m5 .bq .c.bientot{opacity:.85}.m5 .bq .c .ill.regs{background:radial-gradient(circle at 50% 45%,rgba(60,70,110,.5),rgba(8,11,26,.9));display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:4px 6px;padding:22px 14px 26px}.m5 .bq .c .ill.regs:after{display:none}.m5 .regs i{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f3e7c6,#d9c69a 70%,#b9a371);border:1px solid #ffd678;box-shadow:0 2px 5px rgba(0,0,0,.5);overflow:hidden;display:block}.m5 .regs i svg{width:100%;height:100%;display:block;opacity:.85}
 .m5 .bq .c.bientot .px{border-color:rgba(232,220,196,.35);color:#d8cfbb;background:none;font-style:italic;font-size:13px}
 .m5 .bqpied{position:absolute;left:0;right:0;bottom:-22px;text-align:center;font-size:11px;opacity:.55;letter-spacing:.04em}
 .m5 .restaurer{position:absolute;right:20px;top:34px;font-size:12px;opacity:.7;text-decoration:underline;background:none;border:0;color:inherit}
@@ -757,13 +757,15 @@ export class Menu {
     if (e === "boutique") {
       // D26/D32 (Thomas, 2026-12-23 20 h 57) : Pass à 5 puces ; campagnes 2 et 3 sans titre de campagne ni description pour l'instant ;
       // régents « Bientôt » ; le mode Infini ne se vend plus seul. Aucun achat réel.
+      // D38 : en attendant les portraits, 5 pastilles de parchemin avec une tête en silhouette (3 puis 2).
+      const tete = `<i><svg viewBox="0 0 40 40"><circle cx="20" cy="15" r="7" fill="#2a2433"/><path d="M6 40c1-10 7-15 14-15s13 5 14 15z" fill="#2a2433"/></svg></i>`;
       const carte = (cat: string, g: string, nom: string, inc: string, px: string, txt = "", bientot = false) =>
         `<div class="c${bientot ? " bientot" : ""}"><div class="ill"><div class="cat">${t(cat)}</div><img src="${gravure(g)}" alt=""></div><div class="txt"><b>${nom}</b><div class="orn"></div>${txt ? `<span>${t(txt)}</span>` : ""}</div><div class="inc">${t(inc)}</div><button class="px" data-a="acheter">${px}</button></div>`;
       return `${retour}<div class="haut kick">${t("Boutique")}</div><button class="restaurer" data-a="restaurer">${t("Restaurer mes achats")}</button>
 <div class="bq"><div class="pass"><div class="tag">${t("Meilleure offre")}</div><img class="lune" alt="" src="${__LUNE_COURONNE__}"><b>${t("Pass Moon Crown")}</b><div class="orn"></div>
 <ul><li>${t("Campagne 2")}</li><li>${t("Campagne 3")}</li><li>${t("Régents, dès leur sortie")}</li><li>${t("Campagnes futures")}</li><li>${t("Mode Infini")}</li></ul>
 <button class="btnor" data-a="acheter">4,99 €</button><div class="note">${t("Achat unique · sans abonnement")}</div></div>
-${carte("Campagne", "guetteur", t("Campagne 2"), "5 chapitres", "1,99 €")}${carte("Campagne", "ecarlate", t("Campagne 3"), "5 chapitres", "1,99 €")}${carte("Régents", "ecarlate", t("Pack de régents"), "à essayer dans les parties du jour", t("Bientôt") + " · 1,99 €", "5 régents qui changent les règles.", true)}
+${carte("Campagne", "guetteur", t("Campagne 2"), "5 chapitres", "1,99 €")}${carte("Campagne", "ecarlate", t("Campagne 3"), "5 chapitres", "1,99 €")}<div class="c bientot"><div class="ill regs">${tete.repeat(3)}<span style="flex-basis:100%;height:0"></span>${tete.repeat(2)}<div class="cat">${t("Régents")}</div></div><div class="txt"><b>${t("Pack de régents")}</b><div class="orn"></div><span>${t("5 régents qui changent les règles.")}</span></div><div class="inc">${t("à essayer dans les parties du jour")}</div><button class="px" data-a="acheter">${t("Bientôt")} · 1,99 €</button></div>
 <div class="bqpied">${t("Tout est compris dans le Pass · le mode Infini n'existe que dans le Pass · sans publicité")}</div></div>`;
     }
     if (e === "succes") return menuSuccesHtml(profilSucces(), this.familleVue);

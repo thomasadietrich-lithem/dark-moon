@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.0.425 (2026-12-23)
+
+- D24, D31 (Thomas) : décor du menu en six plans dessinés par le jeu ; ils arrivent du premier plan vers le fond, plus lentement que le menu. Entre deux écrans : fondu et léger glissement.
+- D33 (Thomas) : vols d'oiseaux en V au hasard, toutes les 6 à 20 s, jamais devant la lune.
+- D25 (Thomas) : bouton Boutique actif, dégradé encre et or avec reflet.
+- D26, D32 (Thomas) : Boutique en grandes cartes : Pass Moon Crown 4,99 € (Campagne 2, Campagne 3, Régents dès leur sortie, Campagnes futures, Mode Infini), Campagne 2 et 3 à 1,99 € sans titre ni texte, Pack de régents « Bientôt ». Aucun achat réel.
+- D36, D38 (Thomas) : carte du Pass plus aérée (lune plus petite, puces espacées, bouton 4,99 € plus haut) ; Pack de régents : 5 pastilles de parchemin avec une tête en silhouette, en attendant les portraits.
+
+
 ## 0.0.424 (2026-12-23)
 - Braseros (D28, Thomas, 20 h 01 : « s'inspirer des animations d'incendies », « qu'on distingue les braseros des lumières normales » ; 20 h 11 : « Foyer. Un peu plus petit. ») : flammes et braises en particules, fumée claire, halo orange animé par WebGL qui éclaire vraiment le sol la nuit (`src/render/brasero_fx.ts`, `carte_gl.ts`). Dessin plus simple sans WebGL. Le picto de la case s'écarte du foyer.
 - Neige fondue autour des braseros (D29) : plaque irrégulière de terre mouillée, calculée une seule fois par brasero.
