@@ -1,6 +1,6 @@
 {
  "id": "bouches",
- "revision": 6,
+ "revision": 7,
  "famille": "survivre",
  "titre": "Le pain des autres",
  "synopsis": "Le pays voisin a brûlé, et tout le monde est venu dîner chez vous. La marmite est petite, et ce qui les suivait arrive aussi.",
@@ -233,7 +233,15 @@
      },
      {
       "gain": {
-       "population": 5
+       "population": 7
+      },
+      "role": "dur",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Les enfants attendent encore devant la porte. Ils ont gardé l'ordre de la file."
       }
      }
     ],
@@ -248,6 +256,14 @@
      {
       "gain": {
        "population": 4
+      },
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Un bol chacun, chaque jour. Le soir, on les retrouve lavés et rangés."
       }
      }
     ],
@@ -257,6 +273,16 @@
      {
       "p": 4,
       "c": 1
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Les gens du pays brûlé sont repartis. Ils ont laissé leurs bols, empilés par taille."
+      }
      }
     ]
    ],
@@ -282,7 +308,8 @@
      {
       "gain": {
        "nou": 14
-      }
+      },
+      "role": "dur"
      }
     ],
     [
@@ -296,7 +323,8 @@
      {
       "gain": {
        "nou": 8
-      }
+      },
+      "role": "neutre"
      }
     ],
     [
@@ -304,6 +332,9 @@
      {},
      {
       "p": 3
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -330,7 +361,8 @@
      {
       "gain": {
        "nou": 14
-      }
+      },
+      "role": "dur"
      }
     ],
     [
@@ -341,6 +373,9 @@
      {
       "p": -1,
       "c": -1
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -348,6 +383,9 @@
      {},
      {
       "p": 3
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -372,7 +410,16 @@
      },
      {
       "gain": {
-       "nou": 6
+       "nou": 12
+      },
+      "role": "dur",
+      "morts": 2,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Deux vieux avaient trouvé un banc contre le four. Le four s'est éteint avant l'aube."
       }
      }
     ],
@@ -383,6 +430,16 @@
      },
      {
       "p": -2
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Un lit du haut a cédé. Celui du dessous dit qu'il a enfin eu chaud."
+      }
      }
     ],
     [
@@ -390,6 +447,16 @@
      {},
      {
       "p": 2
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le sifflet a disparu. Toute la file le cherche, sans se presser."
+      }
      }
     ]
    ],
@@ -407,12 +474,24 @@
    "tx": "Le voleur a un pain sous la chemise et cinq enfants derrière lui. L'aîné, onze ans, dit que c'était lui.",
    "o": [
     [
-     "Punir l'aîné devant la file",
+     "Envoyer l'aîné aux carrières",
      {},
      {
-      "p": -1,
       "m": -2,
-      "c": 2
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 12
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "L'aîné est revenu des carrières pour un jour. Il a mangé debout, puis il est reparti."
+      }
      }
     ],
     [
@@ -422,6 +501,16 @@
      },
      {
       "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le voleur compte les pains du fournil, chaque soir. Il n'en manque plus."
+      }
      }
     ],
     [
@@ -430,6 +519,17 @@
      {
       "p": 3,
       "m": 1
+     },
+     {
+      "role": "pire",
+      "morts": 1,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La file a jugé vite. Les cinq enfants font maintenant la queue seuls."
+      }
      }
     ]
    ],
@@ -456,7 +556,8 @@
      {
       "gain": {
        "nou": 6
-      }
+      },
+      "role": "dur"
      }
     ],
     [
@@ -467,6 +568,9 @@
      {
       "c": -1,
       "p": -1
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -479,7 +583,8 @@
      {
       "perte_pct": {
        "nourriture": 20
-      }
+      },
+      "role": "pire"
      }
     ]
    ],
@@ -505,7 +610,8 @@
      {
       "gain": {
        "or": 14
-      }
+      },
+      "role": "dur"
      }
     ],
     [
@@ -515,6 +621,9 @@
      },
      {
       "p": -2
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -522,6 +631,9 @@
      {},
      {
       "p": 3
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -547,7 +659,8 @@
      {
       "gain": {
        "nou": 12
-      }
+      },
+      "role": "dur"
      }
     ],
     [
@@ -557,6 +670,9 @@
      },
      {
       "p": -2
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -564,6 +680,9 @@
      {},
      {
       "p": 2
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -586,6 +705,9 @@
      {
       "p": -1,
       "m": 2
+     },
+     {
+      "role": "dur"
      }
     ],
     [
@@ -595,6 +717,9 @@
      },
      {
       "p": -3
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -602,6 +727,9 @@
      {},
      {
       "p": 2
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -613,12 +741,14 @@
    {
     "id": "tb_bols",
     "reserve": "ouverture",
-    "objectif": "tb_ble"
+    "objectif": "tb_ble",
+    "rattrape": true
    },
    {
     "id": "tb_enfant",
     "reserve": "ouverture",
-    "objectif": "tb_camp"
+    "objectif": "tb_camp",
+    "rattrape": true
    },
    {
     "id": "tb_part",
@@ -628,7 +758,8 @@
    {
     "id": "tb_voleur",
     "reserve": "ouverture",
-    "objectif": "tb_feux"
+    "objectif": "tb_feux",
+    "rattrape": true
    },
    {
     "id": "tb_soupe",
@@ -689,7 +820,6 @@
   "Siffler plus fort": "Blow the whistle louder",
   "Le voleur de pain": "The Bread Thief",
   "Le voleur a un pain sous la chemise et cinq enfants derrière lui. L'aîné, onze ans, dit que c'était lui.": "The thief has a loaf under his shirt and five children behind him. The eldest, eleven, says that he did it.",
-  "Punir l'aîné devant la file": "Punish the boy before all",
   "Mettre le père au fournil": "Put the father at the ovens",
   "Laisser la file juger": "Let the queue judge",
   "La part de la lune": "The Moon's Share",
@@ -723,6 +853,16 @@
   "Détruire la bande qui marche sur la citadelle": "Destroy the band marching on the citadel",
   "Les Terres-Grasses": "Rich Acres",
   "Le Pré-aux-Bols": "Bowl Meadow",
-  "Le Bois-aux-Fagots": "Kindling Wood"
+  "Le Bois-aux-Fagots": "Kindling Wood",
+  "Les enfants attendent encore devant la porte. Ils ont gardé l'ordre de la file.": "The children are still waiting at the gate. They have kept their places in line.",
+  "Un bol chacun, chaque jour. Le soir, on les retrouve lavés et rangés.": "One bowl each, every day. In the evening they are found washed and stacked.",
+  "Les gens du pays brûlé sont repartis. Ils ont laissé leurs bols, empilés par taille.": "The people of the burned land have gone. They left their bowls, stacked by size.",
+  "Deux vieux avaient trouvé un banc contre le four. Le four s'est éteint avant l'aube.": "Two old men had found a bench against the oven. The oven went out before dawn.",
+  "Un lit du haut a cédé. Celui du dessous dit qu'il a enfin eu chaud.": "An upper bunk gave way. The man below says he was warm at last.",
+  "Le sifflet a disparu. Toute la file le cherche, sans se presser.": "The whistle has vanished. The whole queue is looking for it, in no great hurry.",
+  "Envoyer l'aîné aux carrières": "Send the eldest to the quarry",
+  "L'aîné est revenu des carrières pour un jour. Il a mangé debout, puis il est reparti.": "The eldest came back from the quarry for a day. He ate standing, then left again.",
+  "Le voleur compte les pains du fournil, chaque soir. Il n'en manque plus.": "The thief counts the loaves at the ovens every evening. None are missing now.",
+  "La file a jugé vite. Les cinq enfants font maintenant la queue seuls.": "The queue was quick to judge. The five children now stand in line alone."
  }
 }

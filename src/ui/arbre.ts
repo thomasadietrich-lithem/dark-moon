@@ -393,7 +393,7 @@ export class ArbreTechno {
     if (!t) return null;
     let raison: string | undefined;
     if (this.enCours) raison = this.enCours.id === t.id ? tr("Recherche en cours") : tr("Une recherche à la fois");
-    else if (this.bloquee(t)) raison = tr("Pas dans cette mission.");
+    else if (this.bloquee(t)) raison = tr("Pas dans ce chapitre.");
     else if (this.etat(t) !== "dis") raison = !this.assezDeCases(t) ? tr("{n} régions requises").replace("{n}", String(this.casesPour(t.age))) : tr("Recherches requises");
     // C245 (Thomas, 2026-12-19 13 h 48) : la condition de cases se voit (picto case revendiquée), comme les coûts
     const n = this.casesPour(t.age), a = this.lien.cases?.() ?? 0;
@@ -649,7 +649,7 @@ export class ArbreTechno {
     const st = document.createElement("small");
     if (e === "acq") st.textContent = tr("Acquise");
     else if (e === "dis") st.textContent = tr("Disponible");
-    else if (this.bloquee(t)) st.textContent = `🔒 ${tr("Pas dans cette mission.")}`;
+    else if (this.bloquee(t)) st.textContent = `🔒 ${tr("Pas dans ce chapitre.")}`;
     else if (!t.requis.every((r) => this.acquis.has(r))) st.textContent = `${tr("Demande")} : ${t.requis.map((r) => nomT(TECHNOS.find((x) => x.id === r)!)).join(", ")}`;
     else if (!this.assezDeCases(t)) st.textContent = `${tr("Demande")} : ${tr("{n} cases revendiquées").replace("{n}", String(this.casesPour(t.age)))} (${this.lien.cases?.() ?? 0} / ${this.casesPour(t.age)})`;
     else st.textContent = `${tr("Demande")} : ${tr(AGE_NOM[t.ligne === "age" ? t.age - 1 : t.age])}`;

@@ -75,7 +75,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 63,
+ "revision": 64,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -117,6 +117,17 @@ export const S01: Scenario = {
    "categorie": "eco",
    "difficulte": 1,
    "action_attendue": "construction"
+  },
+  {
+   "id": "reg12",
+   "texte": "Revendiquer 7 régions",
+   "categorie": "ter",
+   "difficulte": 1,
+   "action_attendue": "revendication",
+   "mesure": {
+    "type": "regions",
+    "but": 7
+   }
   },
   {
    "id": "stock30",
@@ -174,17 +185,6 @@ export const S01: Scenario = {
    "cible_region": 38
   },
   {
-   "id": "reg12",
-   "texte": "Revendiquer 12 régions",
-   "categorie": "ter",
-   "difficulte": 1,
-   "action_attendue": "revendication",
-   "mesure": {
-    "type": "regions",
-    "but": 12
-   }
-  },
-  {
    "id": "camp",
    "texte": "Explorer le campement abandonné sur la route de la tour",
    "categorie": "ter",
@@ -207,7 +207,7 @@ export const S01: Scenario = {
   },
   {
    "id": "journal",
-   "objectif": "reg12",
+   "objectif": "camp",
    "moment": "debut",
    "obligatoire_avant": "_fin",
    "note": "Thomas, 2026-12-19 10 h 19 : le journal doit OBLIGATOIREMENT arriver avant l'objectif final (Malbuisson), sinon ce n'est pas logique. Il s'ouvre au début de reg6, sans délai ; et même si reg6 est rempli, l'objectif final ne commence qu'une fois le journal réglé."
@@ -222,7 +222,7 @@ export const S01: Scenario = {
   },
   {
    "id": "chien_rive",
-   "objectif": "reg12",
+   "objectif": "camp",
    "moment": "debut",
    "delai_jours": 15
   },

@@ -1,5 +1,22 @@
 # Journal des versions
 
+## 0.0.416 (2026-12-23)
+- Éléments animés des objectifs (Thomas, 17 h 46 : « on a les mauvais widgets qui sont animés, les mauvais éléments ») : ce qui gigote et s'éclaire se déduit de la mesure de l'objectif et de la partie (`src/core/guide.ts`), plus de la liste `widgets` des scénarios. Une recherche demandée allume son onglet et sa case (Moulin I, Troupes II…) et non plus l'Âge II ; les braseros éclairent toutes vos cases sans brasero ; un combat montre l'escouade puis l'ennemi, et la citadelle seulement s'il faut recruter ; un geste déjà lancé se tait. Les parties libres sont guidées comme la campagne.
+- L'encadré d'objectif a toujours le picto de ce qu'il demande, la fin comprise.
+- Contrôle bloquant dans les deux sens : `tests/guide.test.ts` (chaque objectif) et règles `anime_hors_sujet` / `rien_anime` du robot.
+
+## 0.0.415 (2026-12-23)
+- Mission 1 (Thomas, 17 h 38) : « Revendiquer 7 régions » au lieu de 12, juste après la Scierie (s01 rév. 64), sablier recalé ; une partie déjà commencée dont l'ordre des objectifs change reprend au premier objectif pas encore fini, au lieu de recommencer.
+- Une case cachée au-delà de la frontière ne réagit plus au toucher (ni contour, ni signe, ni son) : on ne devine plus sa forme (Thomas, 17 h 44).
+- Vocabulaire (Thomas, 17 h 47) : la campagne contient des chapitres ; plus jamais « mission » dans ce que le joueur voit (carte de campagne, fiche, écran de fin, roue, succès, statistiques), en français et en anglais.
+
+## 0.0.414 (2026-12-23)
+- Brume (Thomas, 16 h 01 : « Les nuages doivent se mouvoir dans une direction », « les zones d'éclaircie […] apparaître et disparaître naturellement », niveau discret) : les nuages glissent vers l'est ; trois éclaircies au plus s'ouvrent sur des terres cachées, laissent deviner le terrain, un peu mieux en zoomant, et se referment. Ni ressource ni ennemi n'y paraît. Dessin par la carte graphique seulement ; rien ne change en qualité « Économique ».
+
+## 0.0.413 (2026-12-23)
+- Parties libres : 18 choix moraux, trois par intrigue (« plusieurs choix critiques, moralement discutables dans chaque partie », Thomas, 16 h 10 ; accord « Oui, mets-les dans le jeu », 17 h 38). Chacun garde une sortie neutre, et sa conséquence revient dans la cloche 30 à 45 jours plus tard.
+- Metteur en scène : champ `rattrape` ; un événement d'ouverture dont l'objectif était déjà rempli vient plus tard au lieu d'être perdu. Le test d'anglais lit aussi les lignes « retour ».
+
 ## 0.0.412 (2026-12-23)
 - Sablier : l'objectif final de la mission 5 (« éliminer 5 bandes ») a maintenant son sablier (200 / 285 / 420 jours). Seuils revus au robot moyen (8 parties en M3, 7 en M5) : bois noir 31 / 45 / 75, meute 47 / 67 / 100, reprendre 47 / 66 / 98.
 

@@ -1,6 +1,6 @@
 {
  "id": "cordeau",
- "revision": 6,
+ "revision": 7,
  "famille": "tenir",
  "titre": "Pas une terre de plus",
  "synopsis": "Au-delà du cordeau, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.",
@@ -216,7 +216,16 @@
      },
      {
       "gain": {
-       "bois": 6
+       "bois": 14
+      },
+      "role": "dur",
+      "morts": 2,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Sept des neuf ont trouvé un autre passage. Deux manteaux sont restés au pied du mur."
       }
      }
     ],
@@ -231,6 +240,14 @@
      {
       "gain": {
        "population": 2
+      },
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Les neuf ont rendu l'échelle. Il manque un barreau, brûlé pour se chauffer."
       }
      }
     ],
@@ -240,6 +257,16 @@
      {
       "p": 3,
       "m": 1
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "L'échelle est toujours contre le mur. Elle a deux barreaux de plus."
+      }
      }
     ]
    ],
@@ -265,7 +292,16 @@
      },
      {
       "gain": {
-       "bois": 8
+       "bois": 16
+      },
+      "role": "dur",
+      "morts": 1,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Josse parle au mur, le soir. Depuis quatre jours, sa femme ne répond plus."
       }
      }
     ],
@@ -276,6 +312,16 @@
      },
      {
       "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La femme de Josse s'est levée ce matin. Elle trouve que la cloison penche."
+      }
      }
     ],
     [
@@ -283,6 +329,16 @@
      {},
      {
       "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Josse a choisi son côté. Sa chaise est vide, ici."
+      }
      }
     ]
    ],
@@ -308,7 +364,16 @@
      },
      {
       "gain": {
-       "or": 14
+       "or": 20
+      },
+      "role": "dur",
+      "morts": 1,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La mère du domestique le cherche encore. Les nobles lui ont donné une cuillère."
       }
      }
     ],
@@ -320,6 +385,16 @@
      {
       "a": -1,
       "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le domestique dort dehors, maintenant. Il ne supporte plus les plafonds."
+      }
      }
     ],
     [
@@ -328,6 +403,9 @@
      {
       "a": 2,
       "p": 2
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -353,7 +431,8 @@
      {
       "gain": {
        "or": 14
-      }
+      },
+      "role": "dur"
      }
     ],
     [
@@ -364,6 +443,9 @@
      {
       "p": -1,
       "a": -1
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -371,6 +453,9 @@
      {},
      {
       "p": 3
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -394,6 +479,9 @@
       "m": -1,
       "p": -1,
       "c": 2
+     },
+     {
+      "role": "dur"
      }
     ],
     [
@@ -404,6 +492,9 @@
      {
       "m": -1,
       "p": -1
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -412,6 +503,9 @@
      {
       "m": 2,
       "p": 2
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -438,7 +532,8 @@
      {
       "gain": {
        "nou": 8
-      }
+      },
+      "role": "dur"
      }
     ],
     [
@@ -448,6 +543,9 @@
      },
      {
       "p": -3
+     },
+     {
+      "role": "neutre"
      }
     ],
     [
@@ -455,6 +553,9 @@
      {},
      {
       "p": 2
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -481,7 +582,8 @@
       "gain": {
        "bois": 8,
        "or": 5
-      }
+      },
+      "role": "dur"
      }
     ],
     [
@@ -495,7 +597,8 @@
      {
       "gain": {
        "bois": 3
-      }
+      },
+      "role": "neutre"
      }
     ],
     [
@@ -503,6 +606,9 @@
      {},
      {
       "p": 2
+     },
+     {
+      "role": "pire"
      }
     ]
    ],
@@ -514,7 +620,8 @@
    {
     "id": "ct_cordeau",
     "reserve": "ouverture",
-    "objectif": "ct_feux"
+    "objectif": "ct_feux",
+    "rattrape": true
    },
    {
     "id": "ct_releve",
@@ -610,6 +717,14 @@
   "Détruire la dernière bande qui marche sur la citadelle": "Destroy the last band marching on the citadel",
   "Construire trois braseros sur vos terres": "Build three braziers on your lands",
   "Poster une escouade sur une de vos cases à ressource": "Post a squad on one of your resource tiles",
-  "Chasser les incendiaires et éteindre la case en feu": "Drive off the fire-raisers and put out the burning tile"
+  "Chasser les incendiaires et éteindre la case en feu": "Drive off the fire-raisers and put out the burning tile",
+  "Sept des neuf ont trouvé un autre passage. Deux manteaux sont restés au pied du mur.": "Seven of the nine found another way in. Two coats were left at the foot of the wall.",
+  "Les neuf ont rendu l'échelle. Il manque un barreau, brûlé pour se chauffer.": "The nine gave the ladder back. One rung is missing, burned for warmth.",
+  "L'échelle est toujours contre le mur. Elle a deux barreaux de plus.": "The ladder still leans on the wall. It has two more rungs.",
+  "Josse parle au mur, le soir. Depuis quatre jours, sa femme ne répond plus.": "Josse talks to the wall in the evening. For four days, his wife has not answered.",
+  "La femme de Josse s'est levée ce matin. Elle trouve que la cloison penche.": "Josse's wife got up this morning. She says the partition leans.",
+  "Josse a choisi son côté. Sa chaise est vide, ici.": "Josse has chosen his side. His chair is empty, on ours.",
+  "La mère du domestique le cherche encore. Les nobles lui ont donné une cuillère.": "The servant's mother is still looking for him. The nobles gave her a spoon.",
+  "Le domestique dort dehors, maintenant. Il ne supporte plus les plafonds.": "The servant sleeps outdoors now. He can no longer bear ceilings."
  }
 }

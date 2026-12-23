@@ -18,8 +18,8 @@ explore2: ["boussole"], explore3: ["boussole"], reg6: ["drapeau"], reg12: ["drap
   premier_evenement: ["#losange"], affaire_grain: ["#losange", "nourriture"], nourriture30: ["nourriture"],
   age2: ["t_age2"], hiver_sans_famine: ["#flocon", "nourriture"], briqueterie: ["argile"],
   depot_vivres2: ["nourriture"], reserve2: ["nourriture"], argiliere: ["longuevue", "argile"],
-  // mission 3 (s03 rév. 6) : suivre les traces = la flèche ; escouade ; bande de squelettes
-  traces: ["#fleche"], escouade: ["milice"], bande1: ["#crane"],
+  // mission 3 (s03 rév. 6) : escouade ; bande de squelettes
+  escouade: ["milice"], bande1: ["#crane"],
   // C257 (Thomas, 2026-12-19 15 h 12) : poster l'escouade = le symbole d'une case, sans coordonnée ; Palissade
   poste: ["revendiquee"], palissade: ["palissade"], braseros: ["braseros"],
   // s02 rév. 37-38 : stocks avant l'hiver
@@ -527,7 +527,7 @@ export class WidgetObjectif {
       this.root.style.visibility = "hidden";
     }
     this.last = key;
-    this.titre.textContent = i < 0 ? tr("Mission accomplie") : `${tr("Objectif")} ${i + 1} / ${OBJECTIFS.length}`;
+    this.titre.textContent = i < 0 ? tr("Chapitre accompli") : `${tr("Objectif")} ${i + 1} / ${OBJECTIFS.length}`;
     if (i >= 0) {
       const pi = document.createElement("span");
       pi.className = "pi";

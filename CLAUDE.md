@@ -10,5 +10,6 @@ Jeu de stratégie et de gestion, fantasy médiévale, LTH Studio (TypeScript + c
 - Sauvegarde versionnée (`SAVE_VERSION` dans `src/data/version.ts`).
 - Découper un fichier avant 800 lignes.
 - `npm test` (types, traductions, simulations) doit passer avant tout envoi ; `npm run build` produit `demo/index.html`.
+- Éléments animés d'un objectif : déduits de sa `mesure` et de la partie dans `src/core/guide.ts`, jamais listés à la main. Tout objectif ajouté ou changé se vérifie dans les deux sens (l'objectif anime le bon élément ; tout ce qui s'anime sert l'objectif) : `npm test` (`tests/guide.test.ts`) puis `npm run controle`.
 - Ne reprendre ni code ni image d'After Inc.
 - Thomas ne code pas : lui expliquer en français simple.

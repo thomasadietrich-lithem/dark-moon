@@ -5,6 +5,7 @@ import "./succes.test";
 import "./comparaison.test";
 import "./toucher.test";
 import "./guide.test";
+import "./eclaircies.test";
 import assert from "node:assert/strict";
 import { S01 as S01s } from "../src/data/scenarios/s01";
 import { S02 as S02s } from "../src/data/scenarios/s02";
