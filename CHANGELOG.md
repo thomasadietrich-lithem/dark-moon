@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.404 (2026-12-23)
+- Pictos des ressources dans les objectifs, les choix et les astuces (Thomas : « Utilise plutôt les pictos quand c'est possible ») : s01 rév. 61, s02 rév. 72, s03 rév. 44, s04 rév. 42, s05 rév. 60 ; le rappel « Vous avez choisi » affiche aussi les pictos ; astuce du fer en M5 corrigée (« /x » en clair).
+- Chargement (audit, PR 61) : gros sons chargés un par un en priorité basse, 7 sons jamais joués retirés (10,8 Mo) ; sols des saisons chargés seulement pour la carte de la mission.
+
 ## 0.0.403 (2026-12-23)
 - Audit du 23/12, constats corrigés : 7 (compte à rebours de la partie du jour vers le vrai renouvellement), 8 (événement obligatoire rouvert après rechargement de la page), 10 (dernier tirage d'événement selon la graine), 13 (recharger après une victoire ne rebaisse plus la Peur), 15 (durée de marche selon le vrai chemin, ponts compris), 16 (influence des Aristocrates plafonnée à 100), 17 (« Les morts de la citadelle » espacé), mesures de fluidité ms95 / lent50 / dessin95 envoyées.
 - Mission 5 (audit, constats 5, 11, 12, 19) : un événement d'histoire lié à un objectif déjà fini passe son tour (« Le guet de Gautier » et « Les pêcheurs du lac » ne sont plus bloqués) ; s05 rév. 59 : Peur de départ 45, braseros « la Peur à 30 avant décembre », astuce Armes jusqu'au niveau II.

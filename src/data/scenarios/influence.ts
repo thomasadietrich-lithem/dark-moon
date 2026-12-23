@@ -54,7 +54,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     }
    ],
    [
-    "Lui céder une partie des réserves de bois",
+    "Lui céder une partie des réserves de /w",
     {
      "bois": 8
     },

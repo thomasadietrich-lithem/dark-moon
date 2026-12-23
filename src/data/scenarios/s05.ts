@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 59,
+ "revision": 60,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -114,7 +114,7 @@ export const S05: Scenario = {
   },
   {
    "id": "pierre30",
-   "texte": "Réunir 10 pierres pour l'Âge IV",
+   "texte": "Réunir 10 /s pour l'Âge IV",
    "categorie": "eco",
    "difficulte": 1,
    "mesure": {
@@ -299,7 +299,7 @@ export const S05: Scenario = {
      }
     ],
     [
-     "Fournir le bois des torches",
+     "Fournir le /w des torches",
      {
       "bois": 6
      },
@@ -919,7 +919,7 @@ export const S05: Scenario = {
    "tx": "Les pêcheurs veulent allumer un grand feu sur la grève et chanter jusqu'à l'aube, pour montrer à la nuit qu'ils ne la craignent pas.",
    "o": [
     [
-     "Fournir le bois du feu",
+     "Fournir le /w du feu",
      {
       "bois": 6
      },
@@ -928,7 +928,7 @@ export const S05: Scenario = {
      }
     ],
     [
-     "Leur laisser la soirée, sans bois",
+     "Leur laisser la soirée, sans /w",
      {},
      {}
     ],
@@ -1353,7 +1353,7 @@ export const S05: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : le fer",
-     "texte": "Une Mine sur un filon donne du /x, très lentement. C'est la dernière ressource, et la plus rare."
+     "texte": "Une Mine sur un filon donne du /i, très lentement. C'est la dernière ressource, et la plus rare."
     }
    ]
   },

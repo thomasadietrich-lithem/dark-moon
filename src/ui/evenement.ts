@@ -528,7 +528,7 @@ export class FenetreEvenement {
       b.classList.remove("grd", "free");
     });
     const s = L.querySelector(".sur");
-    if (s) s.textContent = tr("Vous avez choisi : {o}").replace("{o}", tr(e.o[i][0]));
+    if (s) poserTexte(s as HTMLElement, tr("Vous avez choisi : {o}").replace("{o}", tr(e.o[i][0])));
     const rg = document.createElement("div");
     rg.className = "eff";
     for (const [k, v] of Object.entries(r.stocks)) {
