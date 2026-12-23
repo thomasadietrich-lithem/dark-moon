@@ -27,6 +27,7 @@ import type { ProfilSucces } from "../core/succes";
 import type { SuccesGagne } from "../core/succes";
 import { hydrater } from "./pictostexte";
 import { DecorMenu } from "./decor";
+import { adminActif, adminHtml, brancherEntreeAdmin, CSS_ADMIN, reglerAdmin } from "./admin";
 
 declare const __VERSION__: string;
 declare const __CAMPAGNE__: string[];
@@ -418,7 +419,7 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .credits{font-size:12.5px;line-height:1.5;opacity:.85;max-height:250px;overflow:auto}
 `;
 
-type Ecran = "menu" | "jouer" | "boutique" | "campagne" | "savoir" | "credits" | "pause" | "prm" | "conf" | "fin" | "accord" | "bug" | "libre" | "succes";
+type Ecran = "menu" | "jouer" | "boutique" | "campagne" | "savoir" | "credits" | "pause" | "prm" | "conf" | "fin" | "accord" | "bug" | "libre" | "succes" | "admin";
 
 declare const __LUNE_COURONNE__: string;
 
@@ -443,6 +444,8 @@ export class Menu {
   /** Partie du jour choisie sur l'écran « Terres sauvages » (0 à 2). */
   private jourVue = -1;
   private minuteurJour = 0;
+  /** Intrigue montrée dans le mode admin (« » : calendrier des prochains jours). */
+  private vueAdmin = "";
   private fin: { cause: string; jour: number; victoire: boolean; etoiles: number; texte?: string; gravure?: string; suivante?: () => void; morts?: number } | null = null;
   private victoireOpts: { texte?: string; gravure?: string; suivante?: () => void; morts?: number } = {};
 
@@ -450,7 +453,7 @@ export class Menu {
     enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
     poserRegistre();
     const css = document.createElement("style");
-    css.textContent = CSS + CSS_STATS + CSS_FIN_STATS + CSS_SUCCES + CSS_MENU_SUCCES + CSS_BUG + CSS_LIBRE;
+    css.textContent = CSS + CSS_STATS + CSS_FIN_STATS + CSS_SUCCES + CSS_MENU_SUCCES + CSS_BUG + CSS_LIBRE + CSS_ADMIN;
     document.head.appendChild(css);
     this.root.className = "m5";
     const fond = document.createElement("div");
@@ -480,7 +483,7 @@ export class Menu {
   /** Sous-écran précédent (Échap, « Retour »). */
   private retour(): void {
     const e = this.ecran;
-    if (e === "jouer" || e === "boutique" || e === "savoir" || e === "succes") this.montrer("menu");
+    if (e === "jouer" || e === "boutique" || e === "savoir" || e === "succes" || e === "admin") this.montrer("menu");
     else if (e === "campagne" || e === "libre") this.montrer("jouer");
     else if (e === "credits") this.montrer("savoir");
     else if (e === "prm") this.montrer(this.retourPrm);
@@ -715,6 +718,21 @@ export class Menu {
     });
   }
 
+  /** Chapitres gagnés de la campagne 1. */
+  private gagnees(): number {
+    return PREFS.lire("campagne_gagnees", Number(localStorage.getItem("dm_campagne") ?? 0) || 0);
+  }
+
+  /** Partie libre : après les cinq chapitres de La Lune Noire (D40) ; toujours ouverte dans l'atelier et en mode admin. */
+  private libreOuverte(): boolean {
+    return __ATELIER__ || adminActif() || this.gagnees() >= MISSIONS.length;
+  }
+
+  /** Boutique fermée aux joueurs tant qu'elle ne vend rien (D40). */
+  private boutiqueOuverte(): boolean {
+    return __ATELIER__ || adminActif();
+  }
+
   private html(e: Ecran): string {
     const t = (s: string) => esc(tr(s));
     // C161 (Thomas, 2026-12-18) : un seul retour pour les écrans plein écran, le bouton rond de la carte de campagne,
@@ -724,7 +742,7 @@ export class Menu {
     const retourBas = `<button class="retour bas" data-a="retour">‹ ${t("Retour")}</button>`;
     const mis = (ic: string, titre: string, sous: string, act: string, cls = "", chev = true) =>
       `<button class="mis ${cls}" data-a="${act}"><div class="num">${ic}</div><div class="txt"><b>${t(titre)}</b>${sous ? `<span>${sous}</span>` : ""}</div>${chev ? '<div class="chev">›</div>' : ""}</button>`;
-    const gagnees = PREFS.lire("campagne_gagnees", Number(localStorage.getItem("dm_campagne") ?? 0) || 0);
+    const gagnees = this.gagnees();
     if (e === "accord") {
       return `<div class="conf panel accord"><h2>${t("Aider à améliorer le jeu ?")}</h2>
 <p>${t("Moon Crown peut envoyer à LTH Studio quelques chiffres sur vos parties : chapitres joués, victoires, défaites et choix des événements.")} ${t("Ils servent aussi à situer votre niveau parmi les joueurs, sans dire qui vous êtes.")}</p>
@@ -738,20 +756,21 @@ export class Menu {
 <div class="droite">
  ${this.continuerHtml()}
  ${mis(I.tour, "Nouvelle partie", t("Campagne ou partie libre"), "jouer")}
- <button class="mis boutique" data-a="boutique"><div class="num">${I.diamant}</div><div class="txt"><b>${t("Boutique")}</b></div></button>
+ ${this.boutiqueOuverte() ? `<button class="mis boutique" data-a="boutique"><div class="num">${I.diamant}</div><div class="txt"><b>${t("Boutique")}</b></div></button>` : `<button class="mis avenir" disabled><div class="num">${I.diamant}</div><div class="txt"><b>${t("Boutique")}</b></div><div class="av">${t("à venir")}</div></button>`}
  <div class="deux">${mis(I.livre, "Encyclopédie", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}${mis(I.coupe, "Succès", "", "succes", "", false)}</div>
  <div class="pied"><button class="mis" data-a="prm"><div class="num">${I.roue}</div>${t("Paramètres")}</button><button class="mis" data-a="savoir"><div class="num">${I.info}</div>${t("En savoir plus")}</button></div>
-</div>${this.actions.signaler?.possible() ? `<button class="bug" data-a="bug">${ICONE_BUG}${t("Signaler un bug")}</button>` : `<a class="bug" target="_blank" rel="noopener" href="https://github.com/thomasadietrich-lithem/dark-moon/issues/new?title=${encodeURIComponent("Bug " + __VERSION__)}&body=${encodeURIComponent("Version " + __VERSION__ + "\n\nCe qui s'est passé :\n\nCe que j'attendais :\n")}">${ICONE_BUG}${t("Signaler un bug")}</a>`}<div class="ver">${t("version")} ${esc(__VERSION__)}</div>`;
+</div>${this.actions.signaler?.possible() ? `<button class="bug" data-a="bug">${ICONE_BUG}${t("Signaler un bug")}</button>` : `<a class="bug" target="_blank" rel="noopener" href="https://github.com/thomasadietrich-lithem/dark-moon/issues/new?title=${encodeURIComponent("Bug " + __VERSION__)}&body=${encodeURIComponent("Version " + __VERSION__ + "\n\nCe qui s'est passé :\n\nCe que j'attendais :\n")}">${ICONE_BUG}${t("Signaler un bug")}</a>`}<div class="ver">${t("version")} ${esc(__VERSION__)}</div>${adminActif() ? `<button class="badmin" data-a="admin">${t("Mode admin")}</button>` : ""}`;
     }
+    if (e === "admin") return adminHtml(this.vueAdmin, Date.now(), t, getLang());
     if (e === "jouer") {
       // Thomas (2026-12-20 18 h 51) : la partie libre s'ouvre une fois la campagne La Lune Noire finie (5 missions) ;
       // l'atelier la garde ouverte pour essayer les graines
-      // Thomas, 2026-12-20 21 h 28 : partie libre ouverte sans avoir fini la campagne (verrou levé pour la démo)
-      const libreOuverte = true;
+      // D40 (Thomas, 2026-12-23 21 h 18) : verrou remis ; le mode admin passe outre
+      const libreOuverte = this.libreOuverte();
       return `${retour}<div class="haut kick">${t("Nouvelle partie")}</div>
 <div class="choixjeu">
  <div class="voie panel"><div class="mgrand">${I.drapeau}</div><div class="kick">${t("Campagne")}</div><h2>${t("La Lune Noire")}</h2><div class="prog">${Math.min(5, gagnees)} / 5</div><div class="bas"><button class="btn" data-a="campagne">${t("Jouer")}</button></div></div>
- <div class="voie panel${libreOuverte ? "" : " ferme"}"><div class="mgrand">${I.carte}</div><div class="kick">${t("Partie libre")}</div><h2>${t("Terres sauvages")}</h2><div class="prog">${libreOuverte ? t("Trois nouvelles parties chaque jour") : t("Terminez d'abord La Lune Noire")}</div><div class="bas"><button class="btn" data-a="jour">${t("Jouer")}</button></div></div>
+ <div class="voie panel${libreOuverte ? "" : " ferme"}"><div class="mgrand">${I.carte}</div><div class="kick">${t("Partie libre")}</div><h2>${t("Terres sauvages")}</h2>${libreOuverte ? `<div class="prog">${t("Trois nouvelles parties chaque jour")}</div>` : ""}<div class="bas">${libreOuverte ? `<button class="btn" data-a="jour">${t("Jouer")}</button>` : `<button class="btn requis" disabled>${t("Se débloque à la fin de la campagne 1")}</button>`}</div></div>
 </div>`;
     }
     if (e === "boutique") {
@@ -803,7 +822,7 @@ ${mis(I.livre, "Crédits", t("équipe, polices, sons et musiques libres"), "cred
 ${mis(I.coeur, "Devenir mécène", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}
 ${mis(I.etoile, "Laisser un avis", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}
 ${mis(I.drapeau, "Partager le jeu", t("envoyer le lien à un ami"), "partager")}
-<div style="text-align:center;font-size:11px;opacity:.55;margin-top:2px">Moon Crown · LTH Studio · ${t("version")} ${esc(__VERSION__)}</div>${retourBas}</div>`;
+<div class="vadmin">Moon Crown · LTH Studio · ${t("version")} ${esc(__VERSION__)}</div>${retourBas}</div>`;
     }
     if (e === "credits") {
       return `<div class="liste panel"><div class="kick" style="text-align:center">${t("Crédits")}</div><div class="credits">
@@ -910,6 +929,8 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
       savoir: () => this.montrer("savoir"),
       succes: () => this.montrer("succes"),
       credits: () => this.montrer("credits"),
+      admin: () => ((this.vueAdmin = ""), this.montrer("admin")),
+      adminquitter: () => (reglerAdmin(false), this.montrer("menu")),
       prm: () => this.ouvrirParametres(),
       campagne: () => ((this.missionVue = -1), this.montrer("campagne")),
       // fil MODE LIBRE (Thomas, 2026-12-20) : la partie libre se lance par sa graine (même graine, même partie)
@@ -1043,6 +1064,20 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
         fin?.classList.remove("ecrit");
         etat();
       };
+    }
+    if (e === "savoir") brancherEntreeAdmin(sc.querySelector<HTMLElement>(".vadmin"), () => ((this.vueAdmin = ""), this.montrer("admin")));
+    if (e === "admin") {
+      sc.querySelectorAll<HTMLElement>("[data-vue]").forEach((b) => (b.onclick = () => {
+        const haut = sc.querySelector(".adl")?.scrollTop ?? 0;
+        this.vueAdmin = b.dataset.vue ?? "";
+        this.montrer("admin");
+        const l = sc.querySelector(".adl");
+        if (l) l.scrollTop = haut;
+      }));
+      sc.querySelectorAll<HTMLElement>("[data-graine]").forEach((b) => (b.onclick = () => {
+        this.actions.nouvellePartie("libre", 1, Number(b.dataset.graine));
+        this.fermer();
+      }));
     }
     if (e === "succes") brancherMenuSucces(sc, profilSucces(), this.familleVue, (f) => { this.familleVue = f; this.montrer("succes"); });
     window.clearInterval(this.minuteurJour);

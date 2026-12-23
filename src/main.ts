@@ -31,6 +31,7 @@ import { setLang } from "./i18n/i18n";
 import { AnimatedMap } from "./render/carte";
 import { Camera, GLISSE_VIVE } from "./ui/camera";
 import { Atelier } from "./ui/atelier";
+import { adminActif } from "./ui/admin";
 import { Horloge, VITESSES, poids, nuitDeLune, ecartPleineLune, estLuneDeSang, moisDu, MOIS, REGLAGES, saisonDu, prochaineLuneDeSang, SANG_DATE, pleineLuneDes, anneeDu, moisHiver } from "./core/calendrier";
 import { Ambiance } from "./render/nuit";
 import { Bandeau, SVG } from "./ui/bandeau";
@@ -5753,7 +5754,7 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   jeu.classee = false;
   jeu.aidesRecues = [];
   if (SC.metteur) jeu.calendrier = batirCalendrier(jeu.graineMetteur, SC.metteur, reglagesDe(SC.metteur));
-  stats.newRun(__ATELIER__);
+  stats.newRun(__ATELIER__ || adminActif()); // D40 : les parties lancées en mode admin comptent comme des essais, pas comme des joueurs
   actualiserReperes();
   statsReleve = -1;
   stats.track("partie_debut", { mode: m, mission: jeu.mission, ...(gr ? { graine: gr } : {}), ...etiquetteJeu() });

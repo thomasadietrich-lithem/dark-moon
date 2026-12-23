@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.427 (2026-12-23)
+- D40 (Thomas, 21 h 18) : la partie libre se débloque de nouveau à la fin de la campagne 1 (cinq chapitres gagnés) et la Boutique redevient « à venir » pour les joueurs. L'atelier garde les deux ouvertes.
+- D40 : mode admin, en touchant sept fois la version dans « En savoir plus » : il ouvre la partie libre et la Boutique, et montre les tirages des parties libres (parties en ligne, sept renouvellements, puis six exemples variés par intrigue : carte, âge, saison), tous jouables, avec une graine libre. Ses parties comptent comme des essais dans les statistiques. Ce n'est pas une protection : à remplacer par un vrai contrôle avant toute vente.
+- D43 (Thomas, 21 h 24) : partie libre verrouillée, une seule phrase, sur le bouton.
+
 ## 0.0.426 (2026-12-23)
 
 - D43 (Thomas, 21 h 24) : Boutique, la pastille dorée seule sous « Pass Moon Crown » est retirée.

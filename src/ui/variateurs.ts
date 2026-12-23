@@ -16,3 +16,9 @@ export function variateursHtml(ids: IdVariateur[] | undefined, t: (s: string) =>
   if (!l.length) return "";
   return `<div class="varia">${l.map((v) => `<div><img src="${IMAGES[v.id] ?? ""}" alt=""><span><b>${t(v.nom)}</b>${t(v.effet)}</span></div>`).join("")}</div>`;
 }
+
+/** En petit, pour la liste des tirages : les pictos et les noms seulement. */
+export function variateursPictos(ids: IdVariateur[], t: (s: string) => string): string {
+  const l = VARIATEURS.filter((v) => ids.includes(v.id));
+  return l.map((v) => `<img src="${IMAGES[v.id] ?? ""}" alt="" title="${t(v.nom)}">`).join("") + `<span>${l.map((v) => t(v.nom)).join(" · ")}</span>`;
+}
