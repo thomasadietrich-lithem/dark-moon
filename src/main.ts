@@ -1388,9 +1388,10 @@ function jeuTap(mx: number, my: number): void {
     son.jouer("action_impossible");
     return map.select(null);
   }
-  // Thomas (2026-12-23) : case que le scénario ouvrira plus tard, au bord de nos terres découvertes : pas encore
-  // accessible (une case cachée plus loin se comporte comme toute case lointaine)
-  if (map.fermees.has(id) && (!map.hidden.has(id) || map.accesVers(id).some((j) => !map.hidden.has(j)))) {
+  // Thomas (2026-12-23, D5) : case que le scénario ouvrira plus tard. Encore cachée, elle ne réagit pas au toucher
+  // (D2 : on ne devine pas sa forme) ; déjà découverte, elle n'est « pas encore accessible »
+  if (map.fermees.has(id)) {
+    if (map.hidden.has(id)) return map.select(null);
     toast(tr("Pas encore accessible."), id);
     son.jouer("action_impossible");
     return map.select(null);
