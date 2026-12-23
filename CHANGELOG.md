@@ -2,6 +2,8 @@
 
 ## 0.0.425 (2026-12-23)
 
+- D103 (Thomas, carte, PR 75) : l'écran du logo reste au moins 1 s, puis le menu s'affiche dès que les polices sont prêtes (2,5 s au plus).
+
 - D24, D31 (Thomas) : décor du menu en six plans dessinés par le jeu ; ils arrivent du premier plan vers le fond, plus lentement que le menu. Entre deux écrans : fondu et léger glissement.
 - D33 (Thomas) : vols d'oiseaux en V au hasard, toutes les 6 à 20 s, jamais devant la lune.
 - D25 (Thomas) : bouton Boutique actif, dégradé encre et or avec reflet.

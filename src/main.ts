@@ -1759,7 +1759,9 @@ function draw(): void {
     ctx.imageSmoothingEnabled = false;
     const scale = Math.max(1, Math.floor(Math.min(w / 80, h / 64) * 0.6));
     if (studio.complete) ctx.drawImage(studio, (w - 80 * scale) / 2, (h - 64 * scale) / 2, 80 * scale, 64 * scale);
-    if (performance.now() - startedAt > 2500) startMap();
+    // logo au moins 1 s, puis le menu dès que les polices sont là ; 2,5 s au plus (Thomas, 2026-12-23 21 h 09)
+    const ecoule = performance.now() - startedAt;
+    if (ecoule > 2500 || (ecoule > 1000 && document.fonts.status === "loaded")) startMap();
   } else {
     // la carte remplit tout l'écran, quel que soit son format : plus de bandes noires (Thomas, 2026-12-16)
     cam.rx = 0;
