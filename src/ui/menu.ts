@@ -392,7 +392,7 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .bq .pass{width:250px;flex:none;position:relative;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 16px 12px;border:1px solid rgba(255,214,120,.9);background:radial-gradient(120% 70% at 50% 18%,rgba(120,150,215,.28),transparent 60%),linear-gradient(180deg,rgba(18,22,44,.92),rgba(6,8,20,.96));box-shadow:inset 0 0 0 4px rgba(6,8,20,.9),inset 0 0 0 5px rgba(255,214,120,.35),0 0 24px rgba(255,200,90,.18)}
 .m5 .bq .pass .lune{width:56px;height:56px;flex:none;object-fit:contain;margin:10px 0 2px;filter:drop-shadow(0 0 14px rgba(230,225,200,.35))}
 .m5 .bq .tag{position:absolute;top:0;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#ffe7a3,#d9a943);color:#2a1e08;font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:3px 14px 4px;border-radius:0 0 6px 6px;font-weight:bold;white-space:nowrap}
-.m5 .bq .pass b{font-weight:normal;font-size:18px;color:#ffd678;letter-spacing:.05em}
+.m5 .bq .pass b{display:block;margin-bottom:8px;font-weight:normal;font-size:18px;color:#ffd678;letter-spacing:.05em}
 .m5 .bq .orn{width:120px;height:9px;margin:5px 0 7px;background:linear-gradient(90deg,transparent,rgba(255,214,120,.7) 40%,transparent 40.5%,transparent 59.5%,rgba(255,214,120,.7) 60%,transparent);position:relative}
 .m5 .bq .orn:after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;background:#ffd678;transform:translate(-50%,-50%) rotate(45deg)}
 .m5 .bq ul{margin:0 0 10px;padding:0;list-style:none;text-align:left;font-size:12.5px;line-height:1.6;opacity:.92}
@@ -781,7 +781,7 @@ export class Menu {
       const carte = (cat: string, g: string, nom: string, inc: string, px: string, txt = "", bientot = false) =>
         `<div class="c${bientot ? " bientot" : ""}"><div class="ill"><div class="cat">${t(cat)}</div><img src="${gravure(g)}" alt=""></div><div class="txt"><b>${nom}</b><div class="orn"></div>${txt ? `<span>${t(txt)}</span>` : ""}</div><div class="inc">${t(inc)}</div><button class="px" data-a="acheter">${px}</button></div>`;
       return `${retour}<div class="haut kick">${t("Boutique")}</div><button class="restaurer" data-a="restaurer">${t("Restaurer mes achats")}</button>
-<div class="bq"><div class="pass"><div class="tag">${t("Meilleure offre")}</div><img class="lune" alt="" src="${__LUNE_COURONNE__}"><b>${t("Pass Moon Crown")}</b><div class="orn"></div>
+<div class="bq"><div class="pass"><div class="tag">${t("Meilleure offre")}</div><img class="lune" alt="" src="${__LUNE_COURONNE__}"><b>${t("Pass Moon Crown")}</b>
 <ul><li>${t("Campagne 2")}</li><li>${t("Campagne 3")}</li><li>${t("Régents, dès leur sortie")}</li><li>${t("Campagnes futures")}</li><li>${t("Mode Infini")}</li></ul>
 <button class="btnor" data-a="acheter">4,99 €</button><div class="note">${t("Achat unique · sans abonnement")}</div></div>
 ${carte("Campagne", "guetteur", t("Campagne 2"), "5 chapitres", "1,99 €")}${carte("Campagne", "ecarlate", t("Campagne 3"), "5 chapitres", "1,99 €")}<div class="c bientot"><div class="ill regs">${tete.repeat(3)}<span style="flex-basis:100%;height:0"></span>${tete.repeat(2)}<div class="cat">${t("Régents")}</div></div><div class="txt"><b>${t("Pack de régents")}</b><div class="orn"></div><span>${t("5 régents qui changent les règles.")}</span></div><div class="inc">${t("à essayer dans les parties du jour")}</div><button class="px" data-a="acheter">${t("Bientôt")} · 1,99 €</button></div>
