@@ -3,7 +3,7 @@
  * la rangée glisse au-delà ; toucher un succès l'ouvre en grand sur le même parchemin, avec le moins de texte possible.
  */
 import type { SuccesGagne } from "../core/succes";
-import { PALIERS, SUCCES, type Palier } from "../data/succes";
+import { CAMPAGNES, PALIERS, SUCCES, type Campagne, type Palier } from "../data/succes";
 import { getLang, tr } from "../i18n/i18n";
 
 declare const __SUCCES__: Record<string, string>;
@@ -73,9 +73,17 @@ function couronne(palier: Palier): string {
     + [27, 50, 73].map((x) => `<circle cx="${x}" cy="${arc(98, x)}" r="2.1" fill="${e}" opacity=".7"/>`).join("") + "</svg>";
 }
 
+/** Bandeau courbe de la campagne, en haut du jeton ; le nom ne s'écrit que si le jeton est assez grand pour le lire. */
+function bandeau(campagne: Campagne | undefined, taille: number): string {
+  if (!campagne) return "";
+  const c = CAMPAGNES[campagne], id = `sb${uid++}`, d = "M15.3,30 A40,40 0 0 1 84.7,30";
+  const nom = taille < 120 ? "" : `<text font-size="6" letter-spacing=".8" fill="#f3e6c4" font-family="'IM Fell English SC',Georgia,serif" text-anchor="middle" dominant-baseline="central"><textPath href="#${id}p" startOffset="50%">${tr(c.nom)}</textPath></text>`;
+  return `<svg viewBox="0 0 100 100"><defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.haut}"/><stop offset="1" stop-color="${c.bas}"/></linearGradient><path id="${id}p" d="${d}"/></defs><path d="${d}" fill="none" stroke="#2a1f16" stroke-width="10.4"/><path d="${d}" fill="none" stroke="url(#${id}g)" stroke-width="8.8"/>${nom}</svg>`;
+}
+
 function jeton(g: SuccesGagne, taille: number): string {
   const teinte = g.id.startsWith("def_") ? " def" : g.id === "veilleur" ? " sang" : "";
-  return `<div class="sj" style="--s:${taille}px"><div class="pap"></div><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40.5" fill="none" stroke="#5a3e26" stroke-width=".9" opacity=".75"/><circle cx="50" cy="50" r="38.6" fill="none" stroke="#5a3e26" stroke-width=".35" opacity=".6"/></svg><div class="im${teinte}" style="background-image:url(${IMAGES[g.id] ?? ""})"></div><div class="co">${couronne(g.palier)}</div></div>`;
+  return `<div class="sj" style="--s:${taille}px"><div class="pap"></div><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40.5" fill="none" stroke="#5a3e26" stroke-width=".9" opacity=".75"/><circle cx="50" cy="50" r="38.6" fill="none" stroke="#5a3e26" stroke-width=".35" opacity=".6"/></svg><div class="im${teinte}" style="background-image:url(${IMAGES[g.id] ?? ""})"></div>${bandeau(de(g).campagne, taille)}<div class="co">${couronne(g.palier)}</div></div>`;
 }
 
 const de = (g: SuccesGagne) => SUCCES.find((s) => s.id === g.id)!;
