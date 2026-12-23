@@ -29,7 +29,7 @@ import { EV_GENERIQUES } from "./data/scenarios/generiques";
 import { newGame, type Game } from "./core/game";
 import { setLang } from "./i18n/i18n";
 import { AnimatedMap } from "./render/carte";
-import { Camera } from "./ui/camera";
+import { Camera, GLISSE_VIVE } from "./ui/camera";
 import { Atelier } from "./ui/atelier";
 import { Horloge, VITESSES, poids, nuitDeLune, ecartPleineLune, estLuneDeSang, moisDu, MOIS, REGLAGES, saisonDu, prochaineLuneDeSang, SANG_DATE, pleineLuneDes, anneeDu } from "./core/calendrier";
 import { Ambiance } from "./render/nuit";
@@ -39,6 +39,7 @@ import { Son } from "./audio/son";
 import { Paysage } from "./ui/paysage";
 import { Journal } from "./ui/journal";
 import { Menu, PREFS } from "./ui/menu";
+import { suivreAppuis, vibrer } from "./ui/appui";
 import { MenuCirculaire, type Choix } from "./ui/radial";
 import { WidgetFactions, fiolesInfluence, EMBLEME, COUL } from "./ui/factions";
 import { BarreRessources, type EtatEco } from "./ui/ressources";
@@ -1437,7 +1438,7 @@ function ouvrirRoue(id: number, sx: number, sy: number, ch: Choix[]): void {
   const cxE = cam.rx + cam.rw / 2, cyE = cam.ry + cam.rh / 2;
   if (modeTelephone() && (Math.abs(sx - cxE) > cam.rw * 0.12 || Math.abs(sy - cyE) > cam.rh * 0.1)) {
     const [mx, my] = cam.toMap(sx, sy);
-    cam.focus(mx, my, cam.zoom);
+    cam.focus(mx, my, cam.zoom, GLISSE_VIVE);
     const t0 = performance.now();
     const attendre = (): void => {
       if (map.selected !== id || !radial) return;
@@ -1608,10 +1609,13 @@ function posJauge(c: Chantier): [number, number] {
 let atelier: Atelier | null = null;
 const cam = new Camera(canvas, (mx, my) => {
   if (phase !== "carte" || menu?.ouvert || arbre?.ouvert || radial?.ouvert || ressources?.ouvert || bandeau?.grandOuvert) return;
-  // annonce d'un objectif au centre : la carte attend (Thomas, 2026-12-17 : « sinon je dérange le pop-up »)
-  if (objectif?.annonce()) return;
+  // lot 1 de l'audit joueur (Thomas, 2026-12-23) : pendant l'annonce d'un objectif, le toucher compte et l'annonce se range
+  objectif?.ecourter();
   if (atelier && atelier.mode !== "jeu") atelier.tap(mx, my);
-  else jeuTap(mx, my);
+  else {
+    jeuTap(mx, my);
+    if (map.selected !== null) vibrer();
+  }
 });
 let lastT = performance.now() / 1000;
 
@@ -2161,8 +2165,9 @@ function draw(): void {
         compteursObjectif();
         // fil SONS (Thomas, 2026-12-20 18 h 20) : objectif atteint, on passe au suivant
         if (jeu.objectif > 0) son.jouer("recherche_acquise", 0.8);
-        // C173 (Thomas, 2026-12-18 22 h 22) : un nouvel objectif remet le temps à vitesse normale
-        horloge.vitesse = VITESSES[0];
+        // la vitesse choisie reste quand l'objectif change (Thomas, 2026-12-23, lot 1 de l'audit joueur ; remplace C173) ;
+        // seule une nouvelle partie démarre à ×1
+        if (jeu.objectif === 0) horloge.vitesse = VITESSES[0];
         // C183 (Thomas, 2026-12-18 22 h 49) : plus d'objectif dans les notifications, la liste des objectifs suffit
         // C165 (Thomas, 2026-12-18) : quand il faut faire des réserves, dire qu'on peut accélérer le temps
         if (oc.id === "stock30") astuces.ajouterNotions([{ titre: tr("Avance rapide"), texte: tr("Les réserves se remplissent avec le temps. Touchez le bouton de vitesse, sous la pause, pour passer à ×2 puis ×3."), cibles: ["temps"] }]);
@@ -5730,6 +5735,7 @@ function startMap(): void {
   factions.impots = { cran: () => jeu.impot, changer: (n) => { jeu.impot = n; }, or: (n) => Math.floor((jeu.stocks.population / 5) * IMPOTS[n].or) };
   ressources = new BarreRessources(horloge, etatEco);
   Jeu.quandDepense = (p) => ressources?.depense(p);
+  suivreAppuis();
   objectif = new WidgetObjectif();
   objectif.titreMission = SC.titre;
   // l'annonce attend que tous les panneaux soient fermés, pas seulement les événements (Thomas, 2026-12-17)

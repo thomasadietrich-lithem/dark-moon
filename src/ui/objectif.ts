@@ -282,7 +282,7 @@ export class WidgetObjectif {
    * bas à gauche.
    */
   /** Annonce en train de jouer : si un menu s'ouvre par-dessus, on l'arrête et on la rejoue après. */
-  private enCours: { el: HTMLElement; anim: Animation; titre: string; texte: string } | null = null;
+  private enCours: { el: HTMLElement; anim: Animation; titre: string; texte: string; voler: (duree: number) => void; ecourtee?: boolean } | null = null;
   private annoncer(titre: string, texte: string): void {
     // l'annonce est le widget lui-même, à l'identique (Thomas, 2026-12-17 : « le pop-up d'objectif doit être le même
     // quand il apparaît en grand et quand il est placé en petit en bas à gauche ») : une copie du widget, agrandie par
@@ -314,33 +314,28 @@ export class WidgetObjectif {
     a.style.transform = centre;
     a.style.opacity = "0";
     const fin = `translate(${xr}px,${yr}px) scale(${k1})`;
-    const etapes: Array<() => Animation | null> = [
-      () => a.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: "forwards" }),
-      () => {
-        a.style.opacity = "1";
-        return null;
-      },
-      () =>
-        a.animate(
-          [
-            { transform: centre, opacity: 1, offset: 0, easing: "cubic-bezier(.5,0,.3,1)" },
-            { transform: fin, opacity: 1, offset: 0.93 },
-            { transform: fin, opacity: 0, offset: 1 },
-          ],
-          { duration: 900, fill: "forwards" },
-        ),
-    ];
-    const anim = etapes[0]()!;
+    const anim = a.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: "forwards" });
+    let enVol = false;
+    const voler = (duree: number): void => {
+      if (enVol || this.enCours?.el !== a) return;
+      enVol = true;
+      anim.onfinish = null;
+      a.style.opacity = "1";
+      a.animate(
+        [
+          { transform: centre, opacity: 1, offset: 0, easing: "cubic-bezier(.5,0,.3,1)" },
+          { transform: fin, opacity: 1, offset: 0.93 },
+          { transform: fin, opacity: 0, offset: 1 },
+        ],
+        { duration: duree, fill: "forwards" },
+      ).onfinish = arrivee;
+    };
     this.root.style.visibility = "hidden";
-    this.enCours = { el: a, anim, titre, texte };
+    this.enCours = { el: a, anim, titre, texte, voler };
     anim.onfinish = () => {
-      etapes[1]();
+      a.style.opacity = "1";
       // lecture : rien ne bouge, la copie reste nette
-      setTimeout(() => {
-        if (this.enCours?.el !== a) return;
-        const vol = etapes[2]()!;
-        vol.onfinish = arrivee;
-      }, 2000);
+      setTimeout(() => voler(900), 2000);
     };
     const arrivee = (): void => {
       if (this.enCours?.el !== a) return;
@@ -349,6 +344,16 @@ export class WidgetObjectif {
       this.root.style.visibility = "";
       this.root.animate([{ boxShadow: "0 0 24px rgba(255,214,120,.8)" }, { boxShadow: "0 0 0 rgba(255,214,120,0)" }], { duration: 700 });
     };
+  }
+
+  /**
+   * Le joueur touche la carte pendant l'annonce : son toucher compte, et l'annonce file aussitôt à sa place (Thomas,
+   * 2026-12-23, lot 1 de l'audit de l'expérience du joueur ; avant : la carte ne réagissait pas, 2026-12-17).
+   */
+  ecourter(): void {
+    if (!this.enCours) return;
+    this.enCours.ecourtee = true;
+    this.enCours.voler(350);
   }
 
   /**
@@ -398,11 +403,11 @@ export class WidgetObjectif {
   /** Depuis quand la jauge de l'objectif en cours s'affiche pleine, en bas à gauche (secondes). */
   private pleinDepuis: number | null = null;
 
-  /** Annonce d'objectif à l'écran : la carte ne réagit pas aux touchers (Thomas, 2026-12-17). */
   /** C152 : l'objectif est posé en bas à gauche (annonce terminée) ; la flèche sur la carte n'apparaît qu'après */
   pose(): boolean {
     return !this.attente && !this.enCours && this.root.style.visibility !== "hidden";
   }
+  /** Une annonce est à l'écran ou sur le point d'y venir (les astuces attendent). */
   annonce(): boolean {
     return !!this.enCours || (!!this.attente && !this.bloque());
   }
@@ -483,7 +488,8 @@ export class WidgetObjectif {
   }
 
   maj(e: EtatObjectif, index: number): void {
-    if (this.enCours && this.bloque()) {
+    // écourtée par un toucher : elle finit son vol même si ce toucher ouvre la roue, sans se rejouer ensuite
+    if (this.enCours && !this.enCours.ecourtee && this.bloque()) {
       const c = this.enCours;
       this.enCours = null;
       c.anim.onfinish = null;

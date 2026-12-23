@@ -9,6 +9,15 @@ export const MH = 720;
 /** On peut reculer un peu et aller un peu au-delà du cadre (Thomas : regarder sans être gêné par les futurs widgets). */
 const MIN_ZOOM = 0.85;
 const MARGE = 0.14;
+/**
+ * Un doigt posé bouge toujours un peu : on ne compte un glissement qu'au-delà de cette distance depuis le point de
+ * départ (audit de l'expérience du joueur, 2026-12-23 ; avant : 6 pixels cumulés, des touchers se perdaient).
+ */
+const TOLERANCE_DOIGT = 12;
+const TOLERANCE_SOURIS = 6;
+/** Vitesses du glissement vers un point : normale, et vive quand la roue attend l'arrivée. */
+const GLISSE = 6;
+export const GLISSE_VIVE = 16;
 
 export class Camera {
   zoom = 1;
@@ -29,10 +38,14 @@ export class Camera {
   private lastCx = MW / 2;
   private lastCy = MH / 2;
   private pointers = new Map<number, { x: number; y: number }>();
+  /** Plus grande distance atteinte depuis le point de départ du doigt. */
   private moved = 0;
+  private depart = { x: 0, y: 0 };
+  private glisse = GLISSE;
   private pinch = 0;
 
   constructor(canvas: HTMLCanvasElement, private onTap: (mx: number, my: number) => void) {
+    const tolerance = (e: PointerEvent): number => (e.pointerType === "mouse" ? TOLERANCE_SOURIS : TOLERANCE_DOIGT);
     canvas.addEventListener("wheel", (e) => {
       e.preventDefault();
       const r = canvas.getBoundingClientRect();
@@ -42,6 +55,7 @@ export class Camera {
       canvas.setPointerCapture(e.pointerId);
       this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       this.moved = 0;
+      this.depart = { x: e.clientX, y: e.clientY };
       this.pinch = this.pinchDist();
       this.fling = { x: 0, y: 0 };
       this.dragV = { x: 0, y: 0 };
@@ -54,8 +68,8 @@ export class Camera {
       p.x = e.clientX;
       p.y = e.clientY;
       if (this.pointers.size === 1) {
-        this.moved += Math.abs(dx) + Math.abs(dy);
-        if (this.moved > 6) {
+        this.moved = Math.max(this.moved, Math.hypot(e.clientX - this.depart.x, e.clientY - this.depart.y));
+        if (this.moved > tolerance(e)) {
           this.pan(dx, dy);
           const t = performance.now();
           this.dragV = { x: this.dragV.x * 0.6 + (-dx / this.k) * 0.4 * 60, y: this.dragV.y * 0.6 + (-dy / this.k) * 0.4 * 60 };
@@ -75,9 +89,9 @@ export class Camera {
       }
     });
     const end = (e: PointerEvent) => {
-      if (this.pointers.size === 1 && this.moved <= 6) {
+      if (this.pointers.size === 1 && this.moved <= tolerance(e)) {
         const r = canvas.getBoundingClientRect();
-        const [mx, my] = this.toMap(e.clientX - r.left, e.clientY - r.top);
+        const [mx, my] = this.toMap(this.depart.x - r.left, this.depart.y - r.top);
         this.onTap(mx, my);
       } else if (this.pointers.size === 1 && performance.now() - this.lastMove < 80) {
         this.fling = { ...this.dragV };                       // élan au lâcher
@@ -136,7 +150,8 @@ export class Camera {
   }
 
   /** Centre la vue sur un point de la carte, au zoom donné, en glissant (bouton de centrage). */
-  focus(x: number, y: number, z: number): void {
+  focus(x: number, y: number, z: number, glisse = GLISSE): void {
+    this.glisse = glisse;
     this.tz = Math.min(4, Math.max(MIN_ZOOM, z));
     this.anchor = null;
     this.cible = { x, y };
@@ -165,11 +180,15 @@ export class Camera {
       if (this.cible) this.clamp();
     } else this.anchor = null;
     if (this.cible) {
-      const a = 1 - Math.exp(-dt * 6);
+      const a = 1 - Math.exp(-dt * this.glisse);
+      const ax = this.cx, ay = this.cy;
       this.cx += (this.cible.x - this.cx) * a;
       this.cy += (this.cible.y - this.cy) * a;
       this.clamp();
-      if (Math.hypot(this.cible.x - this.cx, this.cible.y - this.cy) < 0.5 && Math.abs(this.zoom - this.tz) < 0.001) this.cible = null;
+      // arrivée : assez près (à 3 points quand la roue attend), ou arrêtée par le bord de la carte
+      const reste = Math.hypot(this.cible.x - this.cx, this.cible.y - this.cy);
+      const arretee = Math.hypot(this.cx - ax, this.cy - ay) < 0.04;
+      if ((reste < (this.glisse > GLISSE ? 3 : 0.5) || arretee) && Math.abs(this.zoom - this.tz) < 0.001) this.cible = null;
     }
     if (Math.hypot(this.fling.x, this.fling.y) > 2) {
       this.cx += this.fling.x * dt;

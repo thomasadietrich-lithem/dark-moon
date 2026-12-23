@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.410 (2026-12-23)
+- Réactivité (lot 1 de l'audit de l'expérience du joueur, « Oui, tout le lot 1 », Thomas, 15 h 43) : un doigt qui bouge un peu touche quand même la case (12 points au lieu de 6 points cumulés) ; la roue s'ouvre dès que la case est presque centrée (0,3 s au lieu de 0,75 s sur téléphone).
+- Pendant l'annonce d'un objectif, la carte réagit et l'annonce se range au premier toucher. La vitesse choisie reste quand l'objectif change (remplace C173) ; elle revient toujours à ×1 en cas d'invasion, de bande en vue et de prospection.
+- Les boutons s'enfoncent sous le doigt ; petite vibration au toucher sur Android, réglable dans Paramètres > Son.
+
 ## 0.0.409 (2026-12-23)
 - Objectifs de lieu avec le mot du jeu « Explorer » : s01 rév. 63 (relais de chasse, rive), s03 rév. 46 (friche, bois des morts) ; exceptions « mot_du_jeu » retirées du contrôle du robot.
 
