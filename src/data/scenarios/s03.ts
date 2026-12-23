@@ -3,12 +3,12 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 44,
+ "revision": 45,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
  "recit": "Les traces de pas menaient à la lande, où le duc vous envoie tenir une troisième vallée. Les bergers disent que les morts y marchent la nuit, et le capitaine Gautier réclame des hommes en armes.",
- "fin_texte": "La lune de sang s'est couchée sans vous prendre une case. Au matin, dame Ysolde, Gautier et Odon attendent tous trois à votre porte, et chacun réclame le mérite de la nuit.",
+ "fin_texte": "La lune de sang s'est couchée sans vous prendre une case. Au matin, dame Ysolde, le capitaine Gautier et le prêtre Odon attendent tous trois à votre porte, et chacun réclame le mérite de la nuit.",
  "tuile": "Des squelettes sortent de la lande. Il vous faut des hommes en armes.",
  "depart": {
   "or": 45,
@@ -322,7 +322,7 @@ export const S03: Scenario = {
     3,
     3
    ],
-   "tx": "Trois bergers redescendent de la lande, mordus aux bras. Gautier jure qu'ils se relèveront avec les autres à la lune rouge.",
+   "tx": "Trois bergers redescendent de la lande, mordus aux bras. Le capitaine Gautier jure qu'ils se relèveront avec les autres à la lune rouge.",
    "o": [
     [
      "Payer le bourreau avant la lune",
@@ -396,7 +396,7 @@ export const S03: Scenario = {
     3,
     3
    ],
-   "tx": "Odon a trouvé dans le registre du temple une note de la main d'Aymeric : « Ils reviennent à chaque lune rouge. Le feu les retient, pas les murs. »",
+   "tx": "Le prêtre Odon a trouvé dans le registre du temple une note de la main de messire Aymeric : « Ils reviennent à chaque lune rouge. Le feu les retient, pas les murs. »",
    "o": [
     [
      "Faire lire la note à la garnison",
@@ -414,7 +414,7 @@ export const S03: Scenario = {
      }
     ],
     [
-     "Payer Odon pour fouiller tout le registre",
+     "Payer le prêtre Odon pour fouiller tout le registre",
      {
       "or": 5
      },
