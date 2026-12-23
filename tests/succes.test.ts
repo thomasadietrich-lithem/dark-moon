@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { decrocher, type ProfilSucces } from "../src/core/succes";
+import { decrocher, etatSucces, type ProfilSucces } from "../src/core/succes";
 import { SUCCES } from "../src/data/succes";
 
 const neuf = (): ProfilSucces => ({ compteurs: {}, obtenus: {} });
@@ -25,4 +25,13 @@ test("succès à seuils : comptes additionnés, couronne du plus haut seuil pass
   assert.deepEqual(decrocher(p, { ...libre, comptes: { ...partie.comptes, combats: 12 } }), [{ id: "veteran", palier: "argent", fait: 12 }]);
   assert.deepEqual(decrocher(p, { ...libre, comptes: { ...partie.comptes, combats: 80 } }), []);
   assert.deepEqual(decrocher(p, { ...libre, comptes: { ...partie.comptes, combats: 8 } }), [{ id: "veteran", palier: "or", fait: 100 }]);
+});
+
+test("menu Succès : catégories, couronnes gagnées et compte vers le seuil suivant", () => {
+  const vide = etatSucces({ compteurs: {}, obtenus: {} });
+  assert.equal(vide.reduce((n, f) => n + f.succes.length, 0), SUCCES.length); // aucun succès hors catégorie
+  assert.ok(vide.every((f) => f.couronnes === 0 && f.total > 0));
+  const guerre = etatSucces({ compteurs: { combats: 42 }, obtenus: { veteran: 2 } }).find((f) => f.id === "guerre")!;
+  assert.deepEqual([guerre.couronnes, guerre.total], [2, 8]);
+  assert.deepEqual(guerre.succes[0], { id: "veteran", palier: "argent", fait: 42, couronnes: 2, total: 4 });
 });
