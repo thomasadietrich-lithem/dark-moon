@@ -3,13 +3,13 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 42,
+ "revision": 43,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
- "recit": "Le duc Enguerrand vous confie la tour de Malbuisson, sans maître depuis qu'Aymeric a disparu. Prenez-la, et tenez dame Ysolde, le capitaine Gautier et le prêtre Odon : si l'un devient trop puissant, il vous chasse.",
- "fin_texte": "Les trois voix se taisent quand vous passez. Sous le plancher de la tour, vos maçons ont trouvé la dernière page d'Aymeric : une date, et dessous, une lune noircie à l'encre.",
- "tuile": "Prenez la tour d'Aymeric, et qu'aucun des trois camps ne devienne trop puissant.",
+ "recit": "Le duc Enguerrand vous confie la tour de Malbuisson, sans maître depuis que messire Aymeric a disparu. Prenez-la, et tenez dame Ysolde, le capitaine Gautier et le prêtre Odon : si l'un devient trop puissant, il vous chasse.",
+ "fin_texte": "Les trois voix se taisent quand vous passez. Sous le plancher de la tour, vos maçons ont trouvé la dernière page de messire Aymeric : une date, et dessous, une lune noircie à l'encre.",
+ "tuile": "Prenez la tour de messire Aymeric, et qu'aucun des trois camps ne devienne trop puissant.",
  "depart": {
   "or": 60,
   "bois": 30,
@@ -262,14 +262,14 @@ export const S04: Scenario = {
  "evenements": [
   {
    "id": "chambre",
-   "t": "La chambre d'Aymeric",
+   "t": "La chambre de messire Aymeric",
    "th": "nob",
    "ty": "K",
    "an": [
     4,
     4
    ],
-   "tx": "La chambre du haut est fermée à clé depuis l'été. Ysolde, Gautier et Odon en veulent chacun la clé.",
+   "tx": "La chambre du haut est fermée à clé depuis l'été. Dame Ysolde, le capitaine Gautier et le prêtre Odon en veulent chacun la clé.",
    "o": [
     [
      "Vendre la clé à dame Ysolde",
@@ -284,7 +284,7 @@ export const S04: Scenario = {
      }
     ],
     [
-     "Confier la tour à la garde de Gautier",
+     "Confier la tour à la garde du capitaine Gautier",
      {},
      {
       "m": 2,
@@ -311,7 +311,7 @@ export const S04: Scenario = {
     4,
     4
    ],
-   "tx": "Dans le coffre de la tour, le registre d'Aymeric : pas un impôt levé depuis deux ans. En marge, les noms de ceux qui en seraient morts.",
+   "tx": "Dans le coffre de la tour, le registre de messire Aymeric : pas un impôt levé depuis deux ans. En marge, les noms de ceux qui en seraient morts.",
    "o": [
     [
      "Faire crier l'impôt sur la place",
@@ -426,7 +426,7 @@ export const S04: Scenario = {
     4,
     4
    ],
-   "tx": "Gautier n'a pas payé ses hommes depuis la lune de sang. Ils jouent aux dés dans la cour au lieu de monter la garde.",
+   "tx": "Le capitaine Gautier n'a pas payé ses hommes depuis la lune de sang. Ils jouent aux dés dans la cour au lieu de monter la garde.",
    "o": [
     [
      "Payer les soldes",
@@ -447,7 +447,7 @@ export const S04: Scenario = {
      }
     ],
     [
-     "Rappeler Gautier à l'ordre",
+     "Rappeler le capitaine Gautier à l'ordre",
      {},
      {
       "m": 1,
@@ -477,7 +477,7 @@ export const S04: Scenario = {
     4,
     4
    ],
-   "tx": "Odon demande de la pierre pour refaire l'autel du temple. Il le demande devant tout le monde, à l'office.",
+   "tx": "Le prêtre Odon demande de la pierre pour refaire l'autel du temple. Il le demande devant tout le monde, à l'office.",
    "o": [
     [
      "Donner 4 /s",
@@ -668,7 +668,7 @@ export const S04: Scenario = {
     4,
     4
    ],
-   "tx": "Gautier veut ses lames avant l'hiver. Le forgeron ne forge plus : son fils a déserté à la lune rouge, et on vient de le reprendre.",
+   "tx": "Le capitaine Gautier veut ses lames avant l'hiver. Le forgeron ne forge plus : son fils a déserté à la lune rouge, et on vient de le reprendre.",
    "o": [
     [
      "Pendre le fils devant la garnison",

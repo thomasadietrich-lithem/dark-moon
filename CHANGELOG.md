@@ -1,8 +1,12 @@
 # Journal des versions
 
-## 0.0.405 (2026-12-23)
+## 0.0.406 (2026-12-23)
 - Plus de défaite par le temps (partie libre, 3 ans). À la place, passé 1,5 fois la durée de référence de la mission ou de la partie libre, la Peur s'emballe : +1 tous les 10 jours le premier mois, +2 le deuxième, +3 le troisième… (missions 3 à 5 et parties libres).
 - La fenêtre de lancement d'une partie libre dit : « Ne tardez pas : au bout d'un moment, la Peur ne s'arrête plus de monter. »
+
+## 0.0.405 (2026-12-23)
+- Textes corrigés par Thomas dans l'atelier : s01 rév. 62, s02 rév. 74, s03 rév. 45, s04 rév. 43, s05 rév. 62 (capitaine Gautier, Odon), événements d'influence rév. 4, fiches des missions 2 et 5 dans la campagne. Aucune règle ni aucun objectif ne change.
+- Noms des chefs de faction (dame Ysolde, capitaine Gautier, prêtre Odon) en gras, à l'encre de leur camp, dans les récits et les fenêtres d'événement ; pas dans les options (Thomas, 14 h 55).
 
 ## 0.0.404 (2026-12-23)
 - Pictos des ressources dans les objectifs, les choix et les astuces (Thomas : « Utilise plutôt les pictos quand c'est possible ») : s01 rév. 61, s02 rév. 72, s03 rév. 44, s04 rév. 42, s05 rév. 60 ; le rappel « Vous avez choisi » affiche aussi les pictos ; astuce du fer en M5 corrigée (« /x » en clair).

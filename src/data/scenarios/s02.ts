@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 72,
+ "revision": 74,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -13,7 +13,7 @@ export const S02: Scenario = {
   "note": "Bois 25 (Thomas, 2026-12-19 13 h 51 : « un peu plus de bois », après 20). Nourriture 25, or 40. Plafond de départ du bois : 30."
  },
  "titre": "Le premier hiver",
- "recit": "Le duc vous confie une vallée du sud, le seul lieu qu'Aymeric n'avait pas rayé de sa liste. L'hiver approche, le grenier est presque vide, et Gautier a déjà fait creuser trois tombes.",
+ "recit": "Le duc vous confie une vallée du sud, le seul lieu que messire Aymeric n'avait pas rayé de sa liste. L'hiver approche, le grenier sera bientôt vide, et le capitaine Gautier a déjà fait creuser trois tombes, par précaution.",
  "duree_visee_min": [
   9
  ],
@@ -132,7 +132,7 @@ export const S02: Scenario = {
   },
   {
    "id": "moulin",
-   "texte": "Étudier le Moulin pour moudre plus de grain",
+   "texte": "Moudre plus de grain : recherche Moulin I",
    "categorie": "sav",
    "difficulte": 1,
    "mesure": {
@@ -271,7 +271,7 @@ export const S02: Scenario = {
     1,
     1
    ],
-   "tx": "Premier gel blanc sur les prés. Gautier a compté les sacs, puis les bouches, et il a recompté les bouches.",
+   "tx": "Premier gel blanc sur les prés. Le capitaine Gautier a compté les sacs, puis les bouches à nourrir.",
    "o": [
     [
      "Payer le grain de dame Ysolde",
@@ -338,7 +338,7 @@ export const S02: Scenario = {
     1,
     1
    ],
-   "tx": "Le vieux sonneur est mort de froid dans son lit. Odon veut un grand feu au temple ; les nobles gardent leurs bûches.",
+   "tx": "Le vieux sonneur est mort de froid dans son lit. Le prêtre Odon veut un grand feu au temple ; les nobles gardent leurs bûches.",
    "o": [
     [
      "Payer le /w des nobles",
@@ -418,7 +418,7 @@ export const S02: Scenario = {
     2,
     2
    ],
-   "tx": "Gautier a trouvé des crottes fraîches sur les sacs. Les rats ont déjà percé deux sacs de grain.",
+   "tx": "Le capitaine Gautier a trouvé des crottes fraîches sur les sacs. Les rats ont déjà percé deux sacs de grain.",
    "o": [
     [
      "Poser des pièges dans le grenier",
@@ -540,7 +540,7 @@ export const S02: Scenario = {
       },
       "notification": {
        "titre": "Le vieil homme",
-       "texte": "Il a montré la cave où le village cachait son or. Il n'en a rien voulu garder."
+       "texte": "Il vous a montré la cave où le village cachait son or. Il n'a rien voulu garder pour lui."
       },
       "retour": {
        "jours": [
@@ -930,7 +930,7 @@ export const S02: Scenario = {
  },
  "note_ordre": "Thomas, 15 h 43 : nourriture30 retiré (doublon), grenier50 sans date ni défaite, puis bois25. Thomas, 2026-12-19 15 h 43 : « Rentrer de la nourriture, point, et Inch'Allah pour l'hiver » : plus de défaite liée à une date ou à un seuil de nourriture.",
  "note_fin": "VALIDÉ par Thomas le 2026-12-19 à 12 h 22 (règle « fin de mission en accroche », STANDARD_ECRITURE.md).",
- "fin_texte": "Sous le grenier rebâti, les maçons ont levé une dalle marquée du sceau d'Aymeric. Dessous, il y avait des os, et des traces de pas qui en sortent vers la lande.",
+ "fin_texte": "Sous le grenier rebâti, les maçons ont levé une dalle marquée du sceau de messire Aymeric. Dessous, il y avait des os, et des traces de pas qui se dirigent vers la lande.",
  "fin_gravure": "g_fin_m2",
  "fin_gravure_note": "Gravure affichée avec le texte de fin (la dalle au sceau d'Aymeric, les os). À faire. Thomas, 2026-12-19 14 h 54 : « M2 1 OK, 2 OK, 3 OK » (analyse, pour hisser la mission 2 vers 5).",
  "regions_fermees": [
@@ -947,7 +947,7 @@ export const S02: Scenario = {
   43
  ],
  "regions_fermees_note": "Verrouillage des tuiles revu par Thomas, atelier, Actualiser du 2026-12-19 16 h 28.",
- "tuile": "Une seconde vallée, plus au sud, et un hiver pour la tenir. Le grenier y sera bientôt vide.",
+ "tuile": "Une seconde vallée, plus au sud, et un hiver pour la tenir. Il va falloir garder un œil sur les stocks de nourriture et de bois.",
  "widgets_note_argiliere": "Guidage en trois temps, comme d'habitude : 1) la citadelle s'allume ; 2) dans sa roue, le bouton Éclaireur (picto longuevue), puis le choix Argile ; 3) une fois l'argilière montrée par l'éclaireur, sa case s'allume (chevron) jusqu'à la fin de l'objectif. Thomas, 2026-12-19 16 h 17.",
  "eclaireur_seul": {
   "ressource": "argile",

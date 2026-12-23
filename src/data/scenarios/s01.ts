@@ -75,7 +75,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 61,
+ "revision": 62,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -120,7 +120,7 @@ export const S01: Scenario = {
   },
   {
    "id": "stock30",
-   "texte": "Remplir vos réserves : 25 /f et 25 /w",
+   "texte": "Remplir vos réserves avec 25 /f et 25 /w",
    "categorie": "eco",
    "difficulte": 1,
    "note": "Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3). 25/25 au lieu de 30/30 (= plafond du stockage).",
@@ -371,7 +371,7 @@ export const S01: Scenario = {
       },
       "notification": {
        "titre": "Sous le collier",
-       "texte": "Une bourse était cousue dans le cuir. Messire Aymeric l'avait cachée là."
+       "texte": "Une bourse était cousue dans le cuir du collier. Messire Aymeric l'y avait cachée."
       }
      }
     ],
