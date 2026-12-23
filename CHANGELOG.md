@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.415 (2026-12-23)
+- Squelettes invisibles (Thomas, 22/12 et 23/12, 17 h 51 : « les squelettes n'apparaissent pas dans la partie », mission 3 ; vraie cause de C580) : le décalage d'arrivée d'une bande s'ajoutait à chaque image. La bande était dessinée jusqu'à 6 500 px de sa case, hors de la carte, pendant qu'elle l'annexait. Elle sort maintenant de la brume et se pose sur sa case. Toutes les missions et les parties libres étaient touchées.
+- L'affichage des bandes et des escouades d'une partie ne reste plus pour la suivante.
+- Contrôle du robot : règle `troupe_loin`, une troupe à l'arrêt dessinée à plus de 200 px de sa case bloque la mise en ligne.
+
 ## 0.0.414 (2026-12-23)
 - Brume (Thomas, 16 h 01 : « Les nuages doivent se mouvoir dans une direction », « les zones d'éclaircie […] apparaître et disparaître naturellement », niveau discret) : les nuages glissent vers l'est ; trois éclaircies au plus s'ouvrent sur des terres cachées, laissent deviner le terrain, un peu mieux en zoomant, et se referment. Ni ressource ni ennemi n'y paraît. Dessin par la carte graphique seulement ; rien ne change en qualité « Économique ».
 

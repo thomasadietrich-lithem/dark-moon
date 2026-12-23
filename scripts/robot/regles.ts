@@ -13,6 +13,7 @@ export const REGLES = {
   prise_sans_troupe: "Une case est en train d'être prise sans troupe visible",
   ennemis_invisibles: "La roue dit qu'il y a des ennemis sur la case, mais on n'y voit personne",
   troupe_clignote: "Une troupe n'est pas dessinée là où elle devrait se voir",
+  troupe_loin: "Une troupe est dessinée loin de sa case",
   troupe_cachee_vue: "Une troupe se voit alors qu'elle est cachée par la brume",
   troupe_couleur_brume: "Une troupe sous la brume est en couleur au lieu d'une ombre",
   troupe_sur_eau: "Une troupe marche sur l'eau",
@@ -52,6 +53,8 @@ const A_VOIR: ReadonlySet<Regle> = new Set<Regle>(["valide_d_avance", "sans_prog
 type Mesure = { type?: string; region?: number };
 /** Jours laissés au chevron pour paraître, à une prise pour montrer sa troupe, à un objectif pour avancer. */
 const DELAI_CHEVRON = 12, DELAI_PRISE = 3, DELAI_PROGRES = 270, DELAI_FONDU = 3, DELAI_FLECHE = 1;
+/** Une troupe à l'arrêt se dessine sur sa case (demi-largeur d'une grande case, arrivée de 140 px comprise), au plus tard après ce délai. */
+const LOIN = 200, DELAI_LOIN = 3;
 
 export class Controle {
   readonly defauts = new Map<string, Defaut>();
@@ -63,6 +66,7 @@ export class Controle {
   montree: number | null = null;
   /** Troupes dont l'affichage ne suit pas la règle de la brume, et depuis quand. */
   private ecarts = new Map<number, { regle: Regle; jour: number }>();
+  private loin = new Map<number, number>();
   private prises = new Map<number, { jour: number; p: number }>();
   private seules = new Map<number, number>();
   private mouille = new Map<string, number>();
@@ -231,6 +235,14 @@ export class Controle {
       if (avant?.regle !== ecart) { this.ecarts.set(b.id, { regle: ecart, jour }); continue; }
       // le fondu d'apparition ou de disparition prend un court instant
       if (jour - avant.jour >= DELAI_FONDU) this.signaler(ecart, "", `Troupe ${b.id}, case ${b.tuile}${b.vers === undefined ? " à l'arrêt" : ` vers ${b.vers}`} : ${DELAI_FONDU} jours de suite.`, b.tuile);
+    }
+    // Thomas, 2026-12-22 et 23 (« les squelettes n'apparaissent pas ») : la troupe était bien peinte, mais hors de la carte
+    for (const b of B.bandes) {
+      const e = ecran.bandes.get(b.id), f = map.fiches[b.tuile];
+      if (!e || !f || b.pv <= 0 || b.vers !== undefined || Math.hypot(e.x - f.x, e.y - f.y) <= LOIN) { this.loin.delete(b.id); continue; }
+      const depuis = this.loin.get(b.id) ?? jour;
+      this.loin.set(b.id, depuis);
+      if (jour - depuis >= DELAI_LOIN) this.signaler("troupe_loin", "", `Troupe ${b.id} à l'arrêt sur la case ${b.tuile}, dessinée à ${Math.round(Math.hypot(e.x - f.x, e.y - f.y))} px de là.`, b.tuile);
     }
     for (const id of [...this.ecarts.keys()]) if (!B.bandes.some((b) => b.id === id)) this.ecarts.delete(id);
     // personne ne marche sur l'eau, sauf sur un pont ou un lac gelé
