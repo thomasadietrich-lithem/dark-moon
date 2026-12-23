@@ -644,8 +644,8 @@ export class BarreRessources {
     flocon.innerHTML = FLOCON.replace('width="18" height="18"', 'width="20" height="20"');
     this.deux(
       this.tableau([tr("Logement"), tr("Habitants")], [
-        { p: "maison", nom: tr("Logés dans les {n} Maisons").replace("{n}", String(n)), v: [`${loges} / ${log}`], cls: "gain" },
-        ...(dehors > 0 ? [{ p: "population", nom: tr("Dorment dehors (ne paient pas l'impôt)"), v: [String(dehors)], cls: "orange" }] : []),
+        { p: "maison", nom: n > 1 ? tr("Logés dans les {n} Maisons").replace("{n}", String(n)) : tr("Logés dans la Maison"), v: [`${loges} / ${log}`], cls: "gain" },
+        ...(dehors > 0 ? [{ p: "population", nom: tr("Dorment dehors (sans impôt)"), v: [String(dehors)], cls: "orange" }] : []),
       ]),
       this.tableau([tr("Santé"), tr("Ce mois")], [
         { p: "population", nom: tr("Malades"), v: [String(sa.malades)], cls: sa.malades ? "perte" : "" },
