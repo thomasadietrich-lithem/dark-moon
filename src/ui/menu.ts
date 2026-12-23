@@ -387,6 +387,28 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .offre .btn{margin-top:auto;width:100%;font-size:16px}
 .m5 .offre.vedette{border-color:#ffd678;box-shadow:0 0 0 1px rgba(255,214,120,.35),0 6px 18px rgba(0,0,0,.5)}
 .m5 .badge{position:absolute;z-index:3;top:8px;right:-30px;transform:rotate(35deg);background:#9e2f26;color:#fff;font-size:11px;letter-spacing:.1em;padding:3px 34px;text-transform:uppercase;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+/* D34, D35, D39 : écran Nouvelle partie (maquette boutique_v4/jouer.cjs) ; .ligne reste sous .jj (Paramètres) */
+.m5 .bq.jj{left:60px;right:60px;top:76px;bottom:26px;gap:16px}
+.m5 .bq.jj .c{flex:1}.m5 .bq.jj .c .ill{height:170px}.m5 .bq.jj .c b{font-size:20px}.m5 .bq.jj .c span{font-size:12.5px}
+.m5 .bq.jj .c .px{font-size:16px;background:linear-gradient(180deg,#ffe9aa,#dcae4a);color:#2a1e08;border-color:#8c6a25}
+.m5 .bq.jj .c .px.off{background:none;color:#d8cfbb;border-color:rgba(232,220,196,.35);font-size:13px;font-style:italic}
+.m5 .jj .col{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}.m5 .jj .col.l{flex:1}.m5 .jj .col.s{flex:1.25}.m5 .jj .col .split,.m5 .jj .col>.c{flex:1}
+.m5 .jj .col>h4{margin:0;font-weight:normal;text-align:center;font-size:12.5px;letter-spacing:.28em;text-transform:uppercase;color:#ffd678;display:flex;align-items:center;gap:10px}
+.m5 .jj .col>h4:before,.m5 .jj .col>h4:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(255,214,120,.6),transparent)}
+.m5 .jj .split{display:flex;flex-direction:column;gap:8px;min-height:0}
+.m5 .jj .ligne{flex:1;min-height:0;display:flex;border-radius:10px;overflow:hidden;border:1px solid rgba(255,214,120,.45);background:rgba(8,11,26,.82);align-items:center;gap:10px;padding-right:10px}
+.m5 .jj .ligne .im{width:110px;align-self:stretch;position:relative;background:#e8dcbe}
+.m5 .jj .ligne .im img{width:100%;height:100%;object-fit:cover;display:block}
+.m5 .jj .ligne .im:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 55%,rgba(8,11,26,.95))}
+.m5 .jj .ligne .t{flex:1;min-width:0}.m5 .jj .ligne .t small{display:block;white-space:nowrap;font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.65}
+.m5 .jj .ligne .t b{display:block;font-weight:normal;font-size:16px}.m5 .jj .ligne .t i{display:block;font-style:normal;font-size:11.5px;color:#ffd678;opacity:.85}
+.m5 .jj .ligne .go{font-size:14px;padding:6px 14px;border-radius:7px;background:linear-gradient(180deg,#ffe9aa,#dcae4a);color:#2a1e08;border:1px solid #8c6a25;white-space:nowrap}
+.m5 .jj .ligne.lock .im{filter:grayscale(1) brightness(.55)}.m5 .jj .ligne.lock .t b{opacity:.75}
+.m5 .jj .bq2{display:flex;align-items:center;gap:6px;font-size:13px;padding:6px 10px;border-radius:7px;border:1px solid #ffd678;color:#ffd678;background:rgba(255,214,120,.08);white-space:nowrap}
+.m5 .jj .bq2.off{border-color:rgba(232,220,196,.35);color:#d8cfbb;background:none;font-style:italic}
+.m5 .jj .cad{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:rgba(8,11,26,.85);border:1px solid rgba(255,214,120,.7);display:flex;align-items:center;justify-content:center;z-index:2}
+.m5 .jj .cad.big{width:44px;height:44px;top:48%}.m5 .jj .cad.big svg{width:20px;height:20px}
+.m5 .jj .lockc .ill img{filter:grayscale(1) brightness(.55)}.m5 .jj .lockc b{opacity:.7}
 /* D26/D32 (Thomas, 2026-12-23 20 h 57) : Boutique en grandes cartes verticales (maquette boutique_v3/shop.cjs) */
 .m5 .bq{position:absolute;left:22px;right:22px;top:60px;bottom:30px;display:flex;gap:10px}
 .m5 .bq .pass{width:250px;flex:none;position:relative;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 16px 12px;border:1px solid rgba(255,214,120,.9);background:radial-gradient(120% 70% at 50% 18%,rgba(120,150,215,.28),transparent 60%),linear-gradient(180deg,rgba(18,22,44,.92),rgba(6,8,20,.96));box-shadow:inset 0 0 0 4px rgba(6,8,20,.9),inset 0 0 0 5px rgba(255,214,120,.35),0 0 24px rgba(255,200,90,.18)}
@@ -755,7 +777,7 @@ export class Menu {
       return `<div class="gauche"><img class="lunec" alt="" src="${__LUNE_COURONNE__}"><h1>MOON CROWN</h1><div class="st">LTH Studio</div></div>
 <div class="droite">
  ${this.continuerHtml()}
- ${mis(I.tour, "Nouvelle partie", t("Campagne ou partie libre"), "jouer")}
+ ${mis(I.tour, "Nouvelle partie", "", "jouer")}
  ${this.boutiqueOuverte() ? `<button class="mis boutique" data-a="boutique"><div class="num">${I.diamant}</div><div class="txt"><b>${t("Boutique")}</b></div></button>` : `<button class="mis avenir" disabled><div class="num">${I.diamant}</div><div class="txt"><b>${t("Boutique")}</b></div><div class="av">${t("à venir")}</div></button>`}
  <div class="deux">${mis(I.livre, "Encyclopédie", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}${mis(I.coupe, "Succès", "", "succes", "", false)}</div>
  <div class="pied"><button class="mis" data-a="prm"><div class="num">${I.roue}</div>${t("Paramètres")}</button><button class="mis" data-a="savoir"><div class="num">${I.info}</div>${t("En savoir plus")}</button></div>
@@ -767,11 +789,20 @@ export class Menu {
       // l'atelier la garde ouverte pour essayer les graines
       // D40 (Thomas, 2026-12-23 21 h 18) : verrou remis ; le mode admin passe outre
       const libreOuverte = this.libreOuverte();
+      // D34, D35, D39 (Thomas, 2026-12-23 21 h 31, version B « avec les titres ») : campagne coupée en 3 lignes, partie libre en grande carte
+      const boutique = this.boutiqueOuverte();
+      const DIA = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffd678" stroke-width="2"><path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M12 20 9 9l3-5 3 5z"/></svg>`;
+      const CAD = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffd678" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
+      const fermee = (n: number, g: string) =>
+        `<div class="ligne lock"><div class="im"><img src="${gravure(g)}" alt=""><div class="cad">${CAD}</div></div><div class="t"><small>${t("Campagne")} ${n}</small><b>${t("Bientôt")}</b></div>${boutique ? `<button class="bq2" data-a="boutique">${DIA} ${t("Boutique")}</button>` : `<div class="bq2 off">${t("Bientôt")}</div>`}</div>`;
+      const libre = libreOuverte
+        ? `<div class="c"><div class="ill"><img src="${gravure("arrivee")}" alt=""></div><div class="txt"><b>${t("Terres sauvages")}</b><div class="orn"></div><span>${t("Trois nouvelles parties chaque jour.")}</span></div><button class="px" data-a="jour">${t("Jouer")}</button></div>`
+        : `<div class="c lockc"><div class="ill"><img src="${gravure("arrivee")}" alt=""><div class="cad big">${CAD}</div></div><div class="txt"><b>${t("Terres sauvages")}</b><div class="orn"></div></div><div class="px off">${t("Se débloque à la fin de la campagne 1")}</div></div>`;
       return `${retour}<div class="haut kick">${t("Nouvelle partie")}</div>
-<div class="choixjeu">
- <div class="voie panel"><div class="mgrand">${I.drapeau}</div><div class="kick">${t("Campagne")}</div><h2>${t("La Lune Noire")}</h2><div class="prog">${Math.min(5, gagnees)} / 5</div><div class="bas"><button class="btn" data-a="campagne">${t("Jouer")}</button></div></div>
- <div class="voie panel${libreOuverte ? "" : " ferme"}"><div class="mgrand">${I.carte}</div><div class="kick">${t("Partie libre")}</div><h2>${t("Terres sauvages")}</h2>${libreOuverte ? `<div class="prog">${t("Trois nouvelles parties chaque jour")}</div>` : ""}<div class="bas">${libreOuverte ? `<button class="btn" data-a="jour">${t("Jouer")}</button>` : `<button class="btn requis" disabled>${t("Se débloque à la fin de la campagne 1")}</button>`}</div></div>
-</div>`;
+<div class="bq jj"><div class="col s"><h4>${t("Campagne")}</h4><div class="split">
+<div class="ligne"><div class="im"><img src="${gravure("amb_pleinelune")}" alt=""></div><div class="t"><small>${t("Campagne")} 1</small><b>${t("La Lune Noire")}</b><i>${Math.min(5, gagnees)} / 5 ${t("chapitres")}</i></div><button class="go" data-a="campagne">${t("Jouer")}</button></div>
+${fermee(2, "guetteur")}${fermee(3, "ecarlate")}
+</div></div><div class="col l"><h4>${t("Partie libre")}</h4>${libre}</div></div>`;
     }
     if (e === "boutique") {
       // D26/D32 (Thomas, 2026-12-23 20 h 57) : Pass à 5 puces ; campagnes 2 et 3 sans titre de campagne ni description pour l'instant ;
