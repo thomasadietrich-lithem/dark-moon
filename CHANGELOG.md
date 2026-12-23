@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.426 (2026-12-23)
+
+- D43 (Thomas, 21 h 24) : Boutique, la pastille dorée seule sous « Pass Moon Crown » est retirée.
+
 ## 0.0.425 (2026-12-23)
 
 - D103 (Thomas, carte, PR 75) : l'écran du logo reste au moins 1 s, puis le menu s'affiche dès que les polices sont prêtes (2,5 s au plus).
