@@ -1,11 +1,36 @@
 # Journal des versions
 
-## 0.0.384
+## 0.0.389
 
 - Parties libres : les 14 lieux nommés sont dessinés sur leur case (fil BÂTIMENTS, « Ok, implémente »), avec leur état (tenu par les morts, souillé, à revendiquer, trouvé, coupé, repris), leur version d'hiver et leurs lumières la nuit. La place du dessin évite les bords de la case, son bâtiment et son brasero.
 - Un objectif déjà rempli quand vient son tour est compté comme fait sans être annoncé.
 - À l'âge I, une case occupée ou souillée dit « Passez à l'âge II pour lever une escouade » (graine 64).
 - Campagne : un scénario peut dessiner un lieu sur sa case (« dessin » et « etats », FORMAT_SCENARIO.md). Mission 1 (s01 rév. 58) : le relais de chasse, case 27, avec les images de la loge (fil ÉVÉNEMENTS).
+
+## 0.0.388
+
+- Chenal sous un pont (choix du coordinateur, 22/12, après C576) : la case d'eau traversée par un pont se découvre dès que ses deux rives sont découvertes, pour que les soldats ne passent plus le pont sous le brouillard (mission 5, pont entre 11 et 36). Découverte d'affichage seulement : elle ne compte ni comme exploration (objectifs, « Terres ouvertes »), ni comme lieu ou ressource vus (jeu.chenaux).
+
+## 0.0.387
+
+- C580 (Thomas, 22/12 19 h 12 : « les squelettes ne sont pas apparus et je vois qu'ils conquièrent la lande ») : quand la bande quittait la case ou mourait, l'annexion commencée redescendait lentement (1 % par jour) en gardant le liseré violet et la jauge aux épées. On voyait donc une conquête sans troupe (mission 3, case 10 de la lande, objectif « Chasser la bande… »). Le liseré et la jauge ne se montrent plus que pendant qu'une bande vivante se tient sur la case et l'annexe. La valeur redescend toujours seule, sans rien montrer.
+- Contrôle du robot : la règle « prise sans troupe » ne tolère plus une jauge qui redescend, et vérifie aussi le liseré violet. Sans la correction, elle trouve le défaut en mission 3 (case 10) et en mission 5 (case 27) ; avec elle, aucun.
+
+## 0.0.386
+
+- C576 (Thomas, relayé 22/12 : soldats sur l'eau à côté du pont) : un trajet qui traverse un pont suit son axe, d'une rive à l'autre par le milieu du tablier, au lieu de longer son bord ; sur le tablier, la file est serrée dans l'axe (un homme poussé de côté sur l'eau reprend sa place). Vérifié au rang III (15 hommes).
+- Contrôle du robot : `npm run controle` vérifie aussi les trajets (missions 1 à 5, 6 parties libres, 2 012 paires de cases) : jamais sur l'eau hors pont, jamais en barque sans la recherche, jamais par une terre sous la brume, 4 px au plus de l'axe d'un pont. Un défaut bloque la mise en ligne (scripts/robot/trajets.mjs).
+
+## 0.0.385
+
+- C574 (Thomas, 22/12 19 h 13 : « ils ont toujours une barque pour traverser là où il y a clairement un pont ») : deux causes. (1) Sur le tablier d'un pont, l'escouade est sur des pixels d'eau : elle était dessinée en barque. La barque ne se dessine plus que sur l'eau libre, loin d'un pont, et seulement avec la recherche « Barques ». (2) Le tablier d'un pont appartient souvent à la case du fleuve, jamais explorée : sa brume fermait le pont, le trajet n'était pas trouvé et l'escouade traversait l'eau en ligne droite. Le pont reste ouvert sous la brume de sa case d'eau. Essai claude/outils/essai_trajets_c531.cjs étendu : missions 1 à 5 et 6 parties libres, aucun trajet sur l'eau ni en barque.
+- s03 rév. 41 (Thomas) : « Poster l'escouade sur une case produisant des ressources ».
+
+## 0.0.384
+
+- C572 (Thomas, M2 objectif 5 : « la longue-vue a glitché sur la citadelle ») : pendant que la longue-vue de l'Éclaireur fouille, le halo doré de la citadelle (aide de l'objectif) se tait, et la lentille sort de la citadelle en fondu.
+- C573 (Thomas) : avis de fin de scénario, le champ de commentaire dit seulement « Écrire ici » (anglais « Write here »).
+- s01 rév. 58 (relais de chasse, données seulement ; son dessin arrive avec la PR 53) et s02 rév. 69 (pêcheurs en fin de mission, « Agrandir les habitations : Maisons II »).
 
 ## 0.0.383
 

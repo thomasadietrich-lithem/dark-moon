@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 68,
+ "revision": 69,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -65,19 +65,6 @@ export const S02: Scenario = {
    "action_attendue": "construction"
   },
   {
-   "id": "pecheurs",
-   "texte": "Installer des Pêcheurs sur un lac",
-   "categorie": "ter",
-   "difficulte": 1,
-   "mesure": {
-    "type": "construit",
-    "id": "pecheurs",
-    "but": 1
-   },
-   "action_attendue": "construction",
-   "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen)."
-  },
-  {
    "id": "argiliere",
    "texte": "Trouver une argilière avec l'éclaireur",
    "categorie": "ter",
@@ -106,13 +93,26 @@ export const S02: Scenario = {
   },
   {
    "id": "maisons3",
-   "texte": "Agrandir les Maisons pour les familles du gué",
+   "texte": "Agrandir les habitations : Maisons II",
    "categorie": "ter",
    "difficulte": 1,
    "mesure": {
     "type": "batiment",
     "id": "maisons",
     "niveau": 3
+   },
+   "action_attendue": "construction",
+   "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen)."
+  },
+  {
+   "id": "pecheurs",
+   "texte": "Installer des Pêcheurs sur un lac",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "construit",
+    "id": "pecheurs",
+    "but": 1
    },
    "action_attendue": "construction",
    "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen)."

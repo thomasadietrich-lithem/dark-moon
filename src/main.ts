@@ -2317,7 +2317,8 @@ function draw(): void {
     // corruption en cours : petit cadran violet de 0 à 100 sous la case (jamais sous les nuages)
     for (const [k, v] of Object.entries(jeu.bataille.corruption)) {
       const id = Number(k);
-      if (v <= 0 || v >= 100 || map.hidden.has(id)) continue;
+      // C580 : jamais sans la bande qui annexe
+      if (v <= 0 || v >= 100 || map.hidden.has(id) || !jeu.bataille.enAnnexion(id)) continue;
       const [sx, sy] = map.centreEcran(id, cam);
       if ((jeu.contestees ?? []).includes(id)) continue;
       dessinerJauge(ctx, { type: "ennemi" } as unknown as Chantier, "epees", sx, sy, v / 100, horloge.jour, t, horloge.enPause);
@@ -3322,6 +3323,7 @@ function combats(): void {
     }
     map.contestees = jeu.contestees;
     majIsolees(pasJ);
+    revelerChenaux();
     map.feux = new Map(Object.entries(jeu.feux).map(([k, f]) => [Number(k), Math.min(1, (horloge.jour - f.debut) / f.duree)]));
   }
   // cases tombées à 100 : perdues pour le joueur (bâtiment compris), corrompues sur la carte
@@ -3349,11 +3351,12 @@ function combats(): void {
     map.setStatut(id, "corrompu");
   }
   // case qui se corrompt (pas encore à toi) : liseré violet ; nettoyée : le statut s'efface
-  for (const [id, st] of [...map.statuts]) if (st === "corruption" && !(B.corruption[id] > 0)) map.setStatut(id, null);
+  // C580 : seulement pendant qu'une bande vivante l'annexe ; une annexion interrompue redescend sans liseré
+  for (const [id, st] of [...map.statuts]) if (st === "corruption" && !(B.corruption[id] > 0 && B.enAnnexion(id))) map.setStatut(id, null);
   for (const k of Object.keys(B.corruption)) {
     const id = Number(k);
     const st = map.statuts.get(id);
-    if (B.corruption[id] < 100 && !st) map.setStatut(id, "corruption");
+    if (B.corruption[id] < 100 && !st && B.enAnnexion(id)) map.setStatut(id, "corruption");
   }
   const r = B.ravages(horloge.jour, graphe.possede, map.citadelle);
   const dj = B.pasJours;
@@ -4398,6 +4401,9 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
       ids.push(...map.fiches.filter((f) => !map.hidden.has(f.id) && !map.statuts.get(f.id) && f.biome !== "landes" && map.toucheTerritoire(f.id) && (!res || f.ressource === res)).map((f) => f.id));
     }
     if (n === "c_bat") ids.push(...map.fiches.filter(aBatir).map((f) => f.id));
+    // C572 (Thomas, 2026-12-22 19 h 07, M2 objectif 5 : « la longue-vue a glitché sur la citadelle ») : pendant que
+    // la longue-vue fouille, le halo doré de la citadelle se tait (on le prenait pour une longue-vue restée collée)
+    if ((n === "eclaireur" || n === "citadelle") && carte.includes("eclaireur") && map.longueVueActive()) continue;
     if (n === "defense" || n === "stockage" || n === "citadelle" || n === "eclaireur") ids.push(map.citadelle);
     // s02 rév. 47 : l'argilière montrée par l'éclaireur s'allume jusqu'à la fin de l'objectif
     if (n === "c_argile") ids.push(...map.fiches.filter((f) => f.ressource === "argile" && !map.hidden.has(f.id) && !map.fermees.has(f.id)).map((f) => f.id));
@@ -4629,6 +4635,26 @@ function compteursObjectif(): void {
   jeu.detruitesAuDebut = { total: jeu.bataille.bandesDetruites ?? 0, fam: { ...(jeu.bataille.detruitesFamille ?? {}) } };
 }
 
+/**
+ * Chenal sous un pont (coordinateur, 2026-12-22, après C576 : « nos soldats y passent sous le brouillard ») : la case
+ * d'eau sous un pont se découvre dès que ses deux rives sont découvertes. Découverte d'affichage seulement : elle ne
+ * compte ni comme exploration (objectifs, Terres ouvertes), ni comme lieu ou ressource vus.
+ */
+function revelerChenaux(): void {
+  for (const [A, C, B] of map.axesDesPonts()) {
+    const ra = map.regionAt(A[0], A[1]), rb = map.regionAt(B[0], B[1]);
+    if (ra === null || rb === null || map.hidden.has(ra) || map.hidden.has(rb)) continue;
+    // cases d'eau traversées par le tablier, d'une rive à l'autre
+    for (let i = 0; i <= 20; i++) {
+      const [P, Q, u] = i <= 10 ? [A, C, i / 10] : [C, B, (i - 10) / 10];
+      const r = map.regionAt(P[0] + (Q[0] - P[0]) * u, P[1] + (Q[1] - P[1]) * u);
+      if (r === null || r === ra || r === rb || !map.hidden.has(r) || !map.caseDEau(r)) continue;
+      map.setHidden(r, false);
+      if (!(jeu.chenaux ??= []).includes(r)) jeu.chenaux.push(r);
+    }
+  }
+}
+
 function etatObjectifs(): EtatObjectif {
   // la tour de Malbuisson : un lieu final sans picto (scénario cimenté), sinon l'ancien élément « tour »
   const tour = SC.lieu_final ? { el: "tour", x: SC.lieu_final.x, y: SC.lieu_final.y } : SC.carte.find((e) => e.el === "tour");
@@ -4658,8 +4684,8 @@ function etatObjectifs(): EtatObjectif {
     construit: (id: string) => id === "brasero" ? jeu.braseros.length : [...jeu.batiments.values()].filter((b) => b.id === id).length,
     stock: (r: string) => (jeu.stocks as Record<string, number>)[r === "vivres" ? "nourriture" : r] ?? 0,
     // la région du scénario fait foi (ses x, y d'atelier ne tombent pas toujours dans la même case sur la carte 1280)
-    ressourceVue: (r) => map.fiches.some((f) => f.ressource === r && !map.hidden.has(f.id)),
-    lieuVu: (x, y, region) => { const id = region ?? map.regionAt(x * 0.8, y * 0.8); return id !== null && !map.hidden.has(id); },
+    ressourceVue: (r) => map.fiches.some((f) => f.ressource === r && !map.hidden.has(f.id) && !(jeu.chenaux ?? []).includes(f.id)),
+    lieuVu: (x, y, region) => { const id = region ?? map.regionAt(x * 0.8, y * 0.8); return id !== null && !map.hidden.has(id) && !(jeu.chenaux ?? []).includes(id); },
     possedees: [...map.statuts.values()].filter((x) => x === "possede").length,
     champs: bati("champs"),
     scieries: bati("scierie"),

@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 40,
+ "revision": 41,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -69,7 +69,7 @@ export const S03: Scenario = {
   },
   {
    "id": "poste",
-   "texte": "Poster l'escouade sur une case de ressource",
+   "texte": "Poster l'escouade sur une case produisant des ressources",
    "categorie": "mil",
    "difficulte": 2,
    "mesure": {
@@ -919,7 +919,7 @@ export const S03: Scenario = {
    "astuces": [
     {
      "titre": "Pourquoi poster l'escouade ?",
-     "texte": "Les squelettes corrompent les cases où ils s'arrêtent. Une escouade postée sur une case de ressource la garde : elle se bat dès qu'une bande y entre, et purifie la case si elle est déjà souillée."
+     "texte": "Les squelettes corrompent les cases où ils s'arrêtent. Une escouade postée sur une case produisant des ressources la garde : elle se bat dès qu'une bande y entre, et purifie la case si elle est déjà souillée."
     }
    ],
    "note": "Thomas : « On ne comprend pas pourquoi il faut poster l'escouade sur une case de ressources, faut l'expliquer en notif. » Effets vérifiés dans src/core/combat.ts (combat à l'entrée d'une bande, purification par une escouade au repos). Thomas, 2026-12-19 16 h 11."
