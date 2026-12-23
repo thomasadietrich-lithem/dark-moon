@@ -17,22 +17,23 @@ export const TEMPS_CAMPAGNE: Record<string, Temps> = {
   "m2:village": [60, 80, 120], "m2:argiliere": [25, 45, 75], "m2:briqueterie": [45, 65, 95], "m2:maisons3": [45, 65, 95],
   "m2:moulin": [25, 45, 75], "m2:pecheurs": [40, 55, 80], "m2:final": [25, 45, 75],
   "m3:escouade": [25, 45, 75], "m3:traces": [105, 145, 215], "m3:bande1": [35, 50, 75], "m3:poste": [25, 45, 75],
-  "m3:cairn_pris": [65, 95, 140], "m3:elevage": [25, 45, 75], "m3:bois_noir": [25, 45, 75], "m3:retour": [45, 60, 90],
-  "m3:reprise_bois": [30, 55, 110], "m3:glaisiere": [45, 60, 90], "m3:meute": [45, 65, 100], "m3:braseros": [25, 45, 75],
+  "m3:cairn_pris": [65, 95, 140], "m3:elevage": [25, 45, 75], "m3:bois_noir": [31, 45, 75], "m3:retour": [45, 60, 90],
+  "m3:reprise_bois": [30, 55, 110], "m3:glaisiere": [45, 60, 90], "m3:meute": [47, 67, 100], "m3:braseros": [25, 45, 75],
   "m3:final": [25, 45, 75],
   // M4 et M5 remesurés en 0.0.379 (fil EQUILIBRAGE, 2026-12-22 13 h 09)
   "m4:tour": [65, 90, 130], "m4:impot": [30, 45, 75], "m4:route": [40, 55, 80], "m4:age3": [130, 185, 275],
   "m4:carriere": [280, 400, 590], "m4:conseil": [125, 175, 260], "m4:final": [25, 45, 75],
   "m4:garde_carriere": [45, 65, 90],
   "m5:pierre30": [125, 175, 260], "m5:age4": [340, 485, 710], "m5:mine_fer": [25, 45, 75], "m5:mine": [250, 350, 520],
-  "m5:soldats2": [40, 60, 110], "m5:reprendre": [40, 55, 80],
+  "m5:soldats2": [40, 60, 110], "m5:reprendre": [47, 66, 98], "m5:final": [200, 285, 420],
 };
 
 /**
  * Sans sablier : objectifs d'attente, objectifs à délai (le sable compte alors le délai), et les quatre objectifs trop
  * longs à raccourcir d'abord (fiche EQUILIBRAGE).
  */
-export const SANS_SABLIER = new Set(["m5:tenir", "m5:final", "m5:peur30"]);
+// 0.0.411 (2026-12-23, robot moyen, 8 parties M3 et 7 M5) : m5:final a son sablier, bois_noir, meute et reprendre revus
+export const SANS_SABLIER = new Set(["m5:tenir", "m5:peur30"]);
 
 /** Parties libres : par objectif de trame (« <trame>:final » pour la fin). Mesures du robot habile, 0.0.362. */
 export const TEMPS_LIBRE: Record<string, Temps> = {
