@@ -946,7 +946,7 @@ export const S03: Scenario = {
       ],
       [
        "loupe+revendiquee",
-       "Explorer et annexer"
+       "Explorer et revendiquer"
       ],
       [
        "coche",

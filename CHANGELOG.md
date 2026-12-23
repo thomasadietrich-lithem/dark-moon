@@ -2,6 +2,7 @@
 
 ## 0.0.416 (2026-12-23)
 - Zones grisées (Thomas, 23/12, mission 3) : rayures et cadenas seulement pour les limites de carte du chapitre, qui ne s'ouvrent jamais. Une case que le scénario ouvre plus tard (fermees_jusqu_a : M1 27 et 36, M2 20, M3 42, 10 et 7) reste dans la brume, sans rayures, et ne s'explore pas avant son objectif ; cachée, elle ne réagit pas au toucher, découverte elle dit « Pas encore accessible. ». Aucun gain « explore » n'ouvre une case grisée.
+- Fenêtre « La Peur » de la mission 3 : « Explorer et revendiquer » au lieu de « Explorer et annexer » (Thomas : le vrai terme du jeu).
 - Barre des ressources (Thomas, mission 3 : « trop de ressources en bas à droite ») : en campagne, une ressource absente de la carte et sans stock n'a plus de place (pierre et fer en mission 3).
 
 ## 0.0.415 (2026-12-23)

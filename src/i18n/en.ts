@@ -1390,7 +1390,7 @@ export const EN: Record<string, string> = {
   "La font baisser": "Lowers it",
   "La font monter": "Raises it",
   "Allumer des braseros": "Lighting braziers",
-  "Explorer et annexer": "Exploring and claiming",
+  "Explorer et revendiquer": "Exploring and claiming",
   "Certains choix d'événements": "Some event choices",
   "La faim et le froid": "Hunger and cold",
   "Les morts et les cases perdues": "Deaths and lost lands",
