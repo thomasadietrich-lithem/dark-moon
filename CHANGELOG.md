@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.414 (2026-12-23)
+- Zones grisées (Thomas, 23/12, mission 3) : rayures et cadenas seulement pour les limites de carte du chapitre, qui ne s'ouvrent jamais. Une case que le scénario ouvre plus tard (fermees_jusqu_a : M1 27 et 36, M2 20, M3 42, 10 et 7) reste dans la brume, sans rayures, et ne s'explore pas avant son objectif (« Pas encore accessible. »). Aucun gain « explore » n'ouvre une case grisée.
+- Barre des ressources (Thomas, mission 3 : « trop de ressources en bas à droite ») : en campagne, une ressource absente de la carte et sans stock n'a plus de place (pierre et fer en mission 3).
+
 ## 0.0.413 (2026-12-23)
 - Parties libres : 18 choix moraux, trois par intrigue (« plusieurs choix critiques, moralement discutables dans chaque partie », Thomas, 16 h 10 ; accord « Oui, mets-les dans le jeu », 17 h 38). Chacun garde une sortie neutre, et sa conséquence revient dans la cloche 30 à 45 jours plus tard.
 - Metteur en scène : champ `rattrape` ; un événement d'ouverture dont l'objectif était déjà rempli vient plus tard au lieu d'être perdu. Le test d'anglais lit aussi les lignes « retour ».

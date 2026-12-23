@@ -1553,6 +1553,7 @@ export const EN: Record<string, string> = {
   "Caisse à ramasser : {r}.": "Crate to pick up: {r}.",
   "Des monstres entrent sur vos terres.": "Monsters are entering your lands.",
   "Contrée fermée pour cette mission.": "Region closed for this mission.",
+  "Pas encore accessible.": "Not reachable yet.",
   "Case déjà tenue : placez-la sur une voisine.": "Tile already held: place it next door.",
   "Lac infranchissable hors gel.": "Lake impassable unless frozen.",
   "Pas de passage : il faut un pont.": "No way through: a bridge is needed.",

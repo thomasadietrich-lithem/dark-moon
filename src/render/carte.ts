@@ -255,6 +255,9 @@ export class AnimatedMap {
   private selLayer = canvas(MW, MH);
   /** s0x regions_fermees (Thomas, 2026-12-19 16 h) : contrées hors de la mission, ni exploration ni revendication. */
   fermees = new Set<number>();
+  /** Thomas (2026-12-23) : cases GRISÉES (rayures, cadenas) = limites de carte du chapitre, jamais ouvertes en cours de
+   *  partie. Les autres cases fermées (ouvertes plus tard par le scénario) restent seulement dans la brume. */
+  grises = new Set<number>();
   /** C457 : cases qu'on ne trouve qu'avec l'éclaireur (eclaireur_seul) : pas de boussole de fouille, pas d'exploration à la main. */
   introuvables = new Set<number>();
   /** Cases qui portent un brasero (s03 rév. 14). */
@@ -1572,21 +1575,23 @@ export class AnimatedMap {
 
   /** Ouvre une contrée fermée que le scénario dévoile (la tour de la mission 1, un gain « explore »). */
   ouvrirFermee(id: number): void {
-    if (this.fermees.delete(id)) this.setFermees([...this.fermees]);
+    if (this.grises.has(id)) return;
+    if (this.fermees.delete(id)) this.setFermees([...this.fermees], [...this.grises]);
   }
 
   /** Pose les contrées fermées : voile sombre hachuré aux bords adoucis, dessiné par-dessus le brouillard. */
-  setFermees(ids: number[] | undefined): void {
+  setFermees(ids: number[] | undefined, grises: number[] | undefined = ids): void {
     this.fermees = new Set(ids ?? []);
+    this.grises = new Set((grises ?? []).filter((i) => this.fermees.has(i)));
     const aff = this.fermeesLayer.getContext("2d")!;
     aff.clearRect(0, 0, MW, MH);
-    this.fermeesVide = !this.fermees.size;
+    this.fermeesVide = !this.grises.size;
     // C528 bis (Thomas, 2026-12-22 10 h 14) : sans case fermée, plus aucun cadenas (ceux de la mission d'avant restaient)
     if (this.fermeesVide) { this.cadenas = []; return; }
     const m = canvas(MW, MH);
     const mg = m.getContext("2d")!;
     const img = mg.createImageData(MW, MH);
-    const set = new Set([...this.fermees].map((i) => i + 1));
+    const set = new Set([...this.grises].map((i) => i + 1));
     for (let i = 0; i < MW * MH; i++) if (set.has(this.ids[i])) img.data[i * 4 + 3] = 255;
     mg.putImageData(img, 0, 0);
     const h = canvas(MW, MH);
@@ -1632,7 +1637,7 @@ export class AnimatedMap {
     fg.drawImage(pr, 0, 0);
     aff.drawImage(fd, 0, 0);
     // C321 (Thomas, 2026-12-19 21 h 14) : les cadenas se dessinent à chaque image, nets à tous les zooms (dessinerCadenas)
-    this.cadenas = [...this.fermees].filter((id) => this.fiches[id] && this.voisins(id).some((j) => connu(j)));
+    this.cadenas = [...this.grises].filter((id) => this.fiches[id] && this.voisins(id).some((j) => connu(j)));
   }
 
   /** Cases fermées qui portent un cadenas. */
