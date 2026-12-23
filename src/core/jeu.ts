@@ -753,6 +753,8 @@ export class Jeu {
   construits = 0;
   /** Succès gagnés, posés à la fin de la partie. */
   succesGagnes?: SuccesGagne[];
+  /** Score caché de la partie finie, et ce à quoi il se compare. */
+  note?: { cle: string; score: number };
   debutPartie = 165;
   luneSang = 0;
   victoire = false;

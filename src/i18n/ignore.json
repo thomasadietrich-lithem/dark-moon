@@ -647,7 +647,6 @@
   "POST",
   "<div class=\"ligne\"><div class=\"nom\">{0}<small>{1}</small></div>{2}</div>",
   "<div class=\"ligne\"><div class=\"nom\">{0}<small>{1}</small></div><span class=\"code\">{2}</span></div>",
-  "<div class=\"conf panel accord\"><h2>{0}</h2>\n<p>{1}</p>\n<p>{2}</p>\n<p class=\"peu\">{3}</p>\n<div class=\"rang\"><button class=\"btn sec\" data-a=\"accordnon\">{4}</button><button class=\"btn\" data-a=\"accordoui\">{5}</button></div></div>",
   "Thomas, 2026-12-20 10 h 16-10 h 17 : « fouiller les fondations » arrive comme un cheveu sur la soupe ; « peut-être rénover la tour avec de la pierre ou du bois ». Un bouton « Rénover » sur la tour (région 6, déjà possédée) : 10 bois + 5 pierre, payés d'un coup. La pierre vient de la Carrière (objectif carriere). Chiffres bas exprès. Thomas, 2026-12-20 15 h 51 : 10 bois et 5 pierre.",
   "sq c",
   "it vide",
@@ -866,7 +865,6 @@
   "<circle cx=\"{0}\" cy=\"{1}\" r=\"2.1\" fill=\"{2}\" opacity=\".7\"/>",
   "<button class=\"s\" data-succes=\"{0}\">{1}<span>{2}</span></button>",
   "<div class=\"s\"><div class=\"v\"></div></div>",
-  "<div class=\"scs\"><svg width=\"0\" height=\"0\" style=\"position:absolute\"><filter id=\"sjdech\"><feTurbulence type=\"fractalNoise\" baseFrequency=\"0.035\" numOctaves=\"3\" seed=\"7\"/><feDisplacementMap in=\"SourceGraphic\" scale=\"5\"/></filter></svg><div class=\"t\">{0}</div><div class=\"ran\">{1}</div><button class=\"fl p\" aria-label=\"{2}\" hidden>{3}</button><button class=\"fl n\" aria-label=\"{4}\" hidden>{5}</button></div>",
   "<div class=\"crs\">{0}</div><div class=\"av\">{1} / {2}<div><i style=\"width:{3}%\"></i></div></div>",
   "<div class=\"pts\">{0}</div>",
   "{0}<div class=\"g\">{1}</div><div><h3>{2}</h3><p>{3}</p>{4}</div>",
@@ -877,5 +875,8 @@
   "M15.3,30 A40,40 0 0 1 84.7,30",
   "<text font-size=\"6\" letter-spacing=\".8\" fill=\"#f3e6c4\" font-family=\"'IM Fell English SC',Georgia,serif\" text-anchor=\"middle\" dominant-baseline=\"central\"><textPath href=\"#{0}p\" startOffset=\"50%\">{1}</textPath></text>",
   "<svg viewBox=\"0 0 100 100\"><defs><linearGradient id=\"{0}g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"{1}\"/><stop offset=\"1\" stop-color=\"{2}\"/></linearGradient><path id=\"{3}p\" d=\"{4}\"/></defs><path d=\"{5}\" fill=\"none\" stroke=\"#2a1f16\" stroke-width=\"10.4\"/><path d=\"{6}\" fill=\"none\" stroke=\"url(#{7}g)\" stroke-width=\"8.8\"/>{8}</svg>",
-  "<div class=\"sj\" style=\"--s:{0}px\"><div class=\"pap\"></div><svg viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"40.5\" fill=\"none\" stroke=\"#5a3e26\" stroke-width=\".9\" opacity=\".75\"/><circle cx=\"50\" cy=\"50\" r=\"38.6\" fill=\"none\" stroke=\"#5a3e26\" stroke-width=\".35\" opacity=\".6\"/></svg><div class=\"im{1}\" style=\"background-image:url({2})\"></div>{3}<div class=\"co\">{4}</div></div>"
+  "<div class=\"sj\" style=\"--s:{0}px\"><div class=\"pap\"></div><svg viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"40.5\" fill=\"none\" stroke=\"#5a3e26\" stroke-width=\".9\" opacity=\".75\"/><circle cx=\"50\" cy=\"50\" r=\"38.6\" fill=\"none\" stroke=\"#5a3e26\" stroke-width=\".35\" opacity=\".6\"/></svg><div class=\"im{1}\" style=\"background-image:url({2})\"></div>{3}<div class=\"co\">{4}</div></div>",
+  "<div class=\"conf panel accord\"><h2>{0}</h2>\n<p>{1} {2}</p>\n<p>{3}</p>\n<p class=\"peu\">{4}</p>\n<div class=\"rang\"><button class=\"btn sec\" data-a=\"accordnon\">{5}</button><button class=\"btn\" data-a=\"accordoui\">{6}</button></div></div>",
+  "<div class=\"nv\"><div class=\"mqx\"><div>{0} <em>{1}</em></div><div>{2}</div><div class=\"r\"><i style=\"width:{3}%\"></i><u style=\"left:{4}%\"></u></div></div>{5}</div>",
+  "<div class=\"scs{0}\"><svg width=\"0\" height=\"0\" style=\"position:absolute\"><filter id=\"sjdech\"><feTurbulence type=\"fractalNoise\" baseFrequency=\"0.035\" numOctaves=\"3\" seed=\"7\"/><feDisplacementMap in=\"SourceGraphic\" scale=\"5\"/></filter></svg><div class=\"t\">{1}</div><div class=\"ran\">{2}</div><button class=\"fl p\" aria-label=\"{3}\" hidden>{4}</button><button class=\"fl n\" aria-label=\"{5}\" hidden>{6}</button></div>"
 ]

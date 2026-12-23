@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.398
+
+- Écran de fin (Thomas, 2026-12-23) : « Mieux que X % des joueurs », à gauche des succès, sur la même mission ou la même partie libre. Rien ne s'affiche avant 50 joueurs, ni sans l'accord du joueur. Repères calculés par le bilan AWS (`api/reperes.json`), sans nom ni nombre de joueurs.
+- Demande d'accord des statistiques complétée ; elle est reposée une fois à ceux qui avaient accepté l'ancien texte.
+- Succès : bandeau bleu ou vert de la campagne en haut du jeton, noms plus grands dans l'écran de fin.
+
 ## 0.0.396
 
 - Écran de fin (Thomas, 2026-12-23) : les succès décrochés remplacent les cases Durée, Population, Peur et Factions ; trois places, et la rangée glisse au-delà. Toucher un succès l'ouvre en grand sur le même parchemin.
