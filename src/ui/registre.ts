@@ -96,7 +96,7 @@ export function dateRegistre(jour: number): string {
   const m = Math.floor(j / JOURS_MOIS), d = j % JOURS_MOIS;
   const mois = tr(MOIS[m]);
   const quand = d < 10 ? tr("Début {m}") : d < 20 ? tr("Mi-{m}") : tr("Fin {m}");
-  const an = [tr("an premier"), tr("an deuxième"), tr("an troisième"), tr("an quatrième")][Math.min(3, Math.floor(jour / JOURS_AN))];
+  const an = [tr("an premier"), tr("an deuxième"), tr("an troisième"), tr("an quatrième")][Math.max(0, Math.min(3, Math.floor(jour / JOURS_AN)))];
   const t = quand.replace("{m}", mois);
   return `${t.charAt(0).toUpperCase()}${t.slice(1)}, ${an}`;
 }

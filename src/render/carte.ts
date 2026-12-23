@@ -265,6 +265,8 @@ export class AnimatedMap {
   introuvables = new Set<number>();
   /** Cases qui portent un brasero (s03 rév. 14). */
   braseros: number[] = [];
+  /** Braseros sans feu, faute de bois (variateur « Le feu a faim »). */
+  braserosEteints: number[] = [];
   /** Sol d'avant la neige, qui reparaît sous la neige fondue des braseros (D29). */
   private solAvantNeige: Saison = "automne";
   private placeBrasero(id: number): [number, number] {
@@ -2622,13 +2624,19 @@ export class AnimatedMap {
     const sp = 8 + 6 * tz;
     // braseros des cases (s03 rév. 14) : dessin Brasero I du fil BÂTIMENTS, à son emplacement fixe (px sol 2560 → ×0,5),
     // la saison la plus forte ; feu et halo : brasero_fx.ts (D28, Thomas, 2026-12-23 : « Foyer »)
-    if (feux.length) {
+    const froids = this.braserosEteints.filter((id) => !this.hidden.has(id));
+    if (feux.length || froids.length) {
       const sais = (Object.entries(this.poids) as [Saison, number][]).sort((a, b) => b[1] - a[1])[0][0];
       const im = imgBrasero(sais === "hiver" ? "automne" : sais), ip = imgPoste(sais); // D29 : pas de neige au pied du feu
       const k = 0.5 / BRASERO.meta.px_par_px_sol_2560; // px d'image → unités de carte
       const [ax, ay] = BRASERO.meta.ancrage_px, [lx, ly] = BRASERO.meta.lumiere.ancrage_px;
       const halo = gl ? gl.dessinerHalo(t) : haloFixe();
       for (const { id, x, y } of feux) poserHalo(g, halo, x, y, BRASERO_FX.halo, this.nuit, vacille(t, id));
+      // sans bois : la même vasque, sans feu ni halo
+      for (const id of froids) {
+        const [x, y] = this.placeBrasero(id);
+        if (im?.complete) g.drawImage(im, x - ax * k, y - ay * k, BRASERO.meta.taille_px[0] * k, BRASERO.meta.taille_px[1] * k);
+      }
       for (const { id, x, y } of feux) {
         const gx = x + (lx - ax) * k, gy = y + (ly - ay) * k;
         const w = BRASERO.meta.taille_px[0] * k, h = BRASERO.meta.taille_px[1] * k;

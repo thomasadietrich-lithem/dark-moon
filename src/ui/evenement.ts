@@ -6,6 +6,7 @@
  * paint ») : sans image, la colonne disparaît ; le code les reprendra dès qu'un define __GRAVURES__ existe. Le parchemin s'use selon la fiche (usure 0 à 3) :
  * bords plus déchirés, coins arrachés, taches, brûlure, sang.
  */
+import { CSS_VARIATEURS } from "./variateurs";
 import { tr } from "../i18n/i18n";
 import { poserTexte } from "./pictostexte";
 import { picto, quandPicto } from "../render/pictos";
@@ -103,6 +104,7 @@ const CSS = `
 @keyframes cfi{from{opacity:0}}
 @keyframes confv{from{box-shadow:0 2px 0 #4a0f0a,0 0 0 rgba(160,40,30,0)}to{box-shadow:0 2px 0 #4a0f0a,0 0 12px rgba(160,40,30,.55)}}
 .evt .bref p.annonce{margin-top:10px;font-weight:700}
+${CSS_VARIATEURS}
 .evt .bref .bil{text-align:center;font-size:19px;padding:10px 16px;margin-top:16px;border-left-color:#9b2a1e}
 .evt .let>.x{position:absolute;z-index:4;top:-14px;right:-14px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,214,120,.6);background:#1c1830;color:#f2ecdc;font-size:20px;line-height:30px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.6)}
 .evt .let>.x:hover{background:#2c2648}
@@ -449,7 +451,7 @@ export class FenetreEvenement {
   }
 
   /** Récit de début de mission : un seul billet, « Commencer ». L'annonce (limite de temps) se lit sous le récit. */
-  briefing(sur: string, titre: string, texte: string, fin: () => void, annonce?: string): void {
+  briefing(sur: string, titre: string, texte: string, fin: () => void, annonce?: string, regles = ""): void {
     this.direct = true;
     this.ouvrir({ id: "arrivee", t: titre, th: "lune", ty: "B", an: [], tx: texte, o: [[tr("Commencer"), {}, {}]] }, sur, () => fin());
     const L = this.let;
@@ -463,6 +465,8 @@ export class FenetreEvenement {
       p.textContent = annonce;
       L.querySelector("p")?.after(p);
     }
+    // parties libres : les règles en plus de la partie, juste sous le récit
+    if (regles) L.querySelector("p")?.insertAdjacentHTML("afterend", regles);
     L.querySelectorAll(".bil").forEach((b) => {
       const t = b.firstElementChild;
       b.innerHTML = "";

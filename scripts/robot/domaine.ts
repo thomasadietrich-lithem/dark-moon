@@ -116,6 +116,7 @@ export class Domaine {
     for (const id of chemin) {
       if (this.possede(id) || this.occupee(id)) continue;
       if (map.hidden.has(id)) { const e = this.explorer(id, garder); if (e) return e; continue; }
+      if (prendre && this.p.jeu().terresPleines()) return garder ? this.abandonnerUne(chemin) : null;
       if (prendre) { const e = this.revendiquer(id, garder); if (e) return e; }
     }
     return null;
@@ -151,6 +152,26 @@ export class Domaine {
     const r = this.p.map().fiches[id]?.ressource as string | null;
     const k = Object.keys(CASES_DE).find((x) => CASES_DE[x].cases.includes(r ?? ""));
     return 1 + (k && CASES_DE[k].age <= this.p.jeu().age ? 0.5 : 0);
+  }
+
+  /**
+   * Variateur « Dix terres » : l'objectif demande une terre de plus. On lâche la moins utile : sans bâtiment d'abord,
+   * jamais une terre visée par un objectif, ni celle dont le départ en isolerait une autre.
+   */
+  private abandonnerUne(chemin: number[]): Envie | null {
+    const map = this.p.map(), jeu = this.p.jeu(), sc = this.p.sc();
+    const visees = [...sc.objectifs.map((o) => o.mesure), sc.objectif_final_mesure].map((m) => (m as { region?: number } | undefined)?.region);
+    const nous = map.fiches.map((f) => f.id).filter((id) => this.possede(id));
+    const reliees = (sans: number): number => {
+      const vu = new Set([map.citadelle]), file = [map.citadelle];
+      while (file.length) for (const b of map.voisinsTerre(file.shift()!)) if (b !== sans && !vu.has(b) && this.possede(b)) { vu.add(b); file.push(b); }
+      return vu.size;
+    };
+    const tout = reliees(-1);
+    const l = nous.filter((id) => id !== map.citadelle && !chemin.includes(id) && !visees.includes(id) && !this.occupee(id) && tout - reliees(id) <= 1)
+      .sort((a, b) => (jeu.batiments.get(a)?.niveau ?? 0) - (jeu.batiments.get(b)?.niveau ?? 0) || a - b);
+    for (const id of l) { const e = this.geste(this.roue(id).find((c) => c.nom === "Abandonner"), `abandonner ${id}`, true); if (e) return e; }
+    return null;
   }
 
   explorer(id: number, garder = false): Envie | null {

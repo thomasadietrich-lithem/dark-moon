@@ -4,6 +4,7 @@
  */
 import { Rng } from "./rng";
 import { saisonDu } from "./calendrier";
+import { PLUIES_POIDS } from "../data/variateurs";
 import { REGLES_METEO, ECART_MIN, DEBUT_CALME, MAX_FORTE_SAISON, BORD_FORTE, type TypeMeteo } from "../data/meteo";
 
 export interface EtatMeteo {
@@ -32,9 +33,9 @@ export function meteoDu(m: EtatMeteo, j: number): TypeMeteo {
 
 /**
  * Un jour de plus (j = numéro du jour entier qui commence). permis : un épisode peut-il commencer
- * (pas en mission 1, pas autour d'une pleine lune).
+ * (pas en mission 1, pas autour d'une pleine lune). pluies : fois plus de fortes pluies (variateur « Saison des pluies »).
  */
-export function jourMeteo(m: EtatMeteo, j: number, permis: boolean): void {
+export function jourMeteo(m: EtatMeteo, j: number, permis: boolean, pluies = 1): void {
   m.jours++;
   if (m.ep && j < m.ep.debut + m.ep.seq.length) return;
   if (m.ep) { m.ep = null; m.calme = 0; }
@@ -46,7 +47,8 @@ export function jourMeteo(m: EtatMeteo, j: number, permis: boolean): void {
   if (rng.next() < r.chance) {
     const an = s === "hiver" ? Math.floor((j + 30) / 360) : Math.floor(j / 360);
     const cle = `${s}${an}`;
-    const choix = r.types.filter((t) => !(t[0] === "forte" && (m.fortes[cle] ?? 0) >= MAX_FORTE_SAISON));
+    const choix = r.types.filter((t) => !(t[0] === "forte" && (m.fortes[cle] ?? 0) >= MAX_FORTE_SAISON * pluies))
+      .map((t): typeof t => (t[0] === "forte" ? [t[0], t[1] * (pluies > 1 ? PLUIES_POIDS : 1), t[2], t[3]] : t));
     const tot = choix.reduce((a, t) => a + t[1], 0);
     let x = rng.next() * tot;
     let t = choix[choix.length - 1];

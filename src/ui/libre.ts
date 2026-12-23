@@ -7,6 +7,7 @@ import { CARTES, variationDe } from "../data/cartes";
 import { NIVEAUX } from "../data/generation";
 import { vignetteVariation } from "../render/variation";
 import { genererPartie, type PartieGeneree } from "../world/generation";
+import { variateursHtml } from "./variateurs";
 import { resteTexte, type PartieDuJour } from "../world/jour";
 
 declare const __LIBRE_REGION__: string;
@@ -43,6 +44,7 @@ export const CSS_LIBRE = `
 .m5 .fiche.lj .illu{height:88px}.m5 .fiche.lj .illu img{height:82px}.m5 .fiche.lj .illu canvas.grav{width:110px;height:110px}.m5 .fiche.lj .fc{gap:5px;padding-top:8px}
 .m5 .fiche.vierge{top:150px}.m5 .fiche.vierge .desc{text-align:center;font-style:italic;padding:18px 6px}
 .m5 .fiche .dif{font-size:13px;display:flex;align-items:center;gap:7px}
+.m5 .fiche .varia{margin:2px 0;gap:5px;font-size:11.5px}.m5 .fiche .varia img{width:28px;height:28px}.m5 .fiche .varia>div{gap:7px}
 .m5 .fiche .finj{text-align:center;font-size:11px;color:#ffd678;opacity:.85;letter-spacing:.06em}
 .m5 .fiche .grj{display:flex;align-items:center;gap:6px;font-size:11px;opacity:.75}
 .m5 .fiche .grj input{width:70px;font:inherit;background:rgba(0,0,0,.25);color:inherit;border:1px solid rgba(225,210,175,.35);border-radius:4px;padding:2px 4px}
@@ -76,7 +78,7 @@ export function libreHtml(parties: PartieDuJour[], sel: number, maintenant: numb
   const grj = atelier ? `<div class="grj">${t("Graine")} <input id="m5graine" inputmode="numeric" maxlength="6" value="${p.graine}"><button class="btn sec" data-a="libre">${t("Jouer")}</button></div>` : "";
   return `${tete}
 <div class="fiche lj panel"><div class="illu"><img src="${gravure(p.gravure)}" alt=""></div><div class="fc"><div class="kick">${t("Partie du jour")} · ${t("âge")} ${ROMAIN[g.age] ?? g.age}</div><b>${t(sc.titre)}</b>`
-    + `<div class="dif">${t("Difficulté :")} ${lunes(p.niveau)} <small>${t(NIVEAUX[p.niveau].nom)}</small></div><div class="desc">${desc}</div>`
+    + `<div class="dif">${t("Difficulté :")} ${lunes(p.niveau)} <small>${t(NIVEAUX[p.niveau].nom)}</small></div><div class="desc">${desc}</div>${variateursHtml(sc.variateurs, t)}`
     + `<div class="mcarte"><img class="mm" src="${vignetteVariation(v.cle)}" alt=""><div class="nm"><small>${t("Carte")}</small>${t(CARTES[v.carte].nom)}</div></div>`
     + `<button class="btn" data-a="jourjouer">${t("Jouer")}</button><div class="finj"><span class="reste" data-fin="${p.fin}">${t("Disparaît dans")} ${resteTexte(p.fin, maintenant)}</span></div>${grj}</div></div>`;
 }
