@@ -13,7 +13,7 @@ test("succès : chacun a son image", () => {
 
 test("succès : une mission gagnée, une seule fois ; jamais en partie libre ni en défaite", () => {
   const p = neuf();
-  assert.deepEqual(decrocher(p, partie), [{ id: "premieres_terres", palier: "cuivre" }]);
+  assert.deepEqual(decrocher(p, partie), [{ id: "premieres_terres" }]);
   assert.deepEqual(decrocher(p, partie), []);
   assert.deepEqual(decrocher(p, { ...partie, mission: 0 }), []);
   assert.deepEqual(decrocher(p, { ...partie, mission: 2, victoire: false, cause: "hiver" }), []);
