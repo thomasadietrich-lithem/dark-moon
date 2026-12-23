@@ -315,13 +315,7 @@ class Cerveau {
     }
     // des Soldats valent deux fois et demie des Miliciens : ils pèsent autant que les troupes d'en face
     if (jeu.age >= 3 && jeu.rangMilitaire < 1 && jeu.escouades.length) mettre(POIDS.preparer - 8 + 4 * Math.min(4, this.armee.pire), d.recherche("troupes2", true));
-    // D41 (0.0.428) : les sans-abri ne font plus monter la Peur, ils ne coûtent que l'impôt, sauf en hiver où le froid tue.
-    // Loger passe donc avant l'objectif seulement à l'approche de l'hiver (octobre à février).
-    if (jeu.stocks.population > jeu.logement()) {
-      const m = ((jeu.moisEnCours % 12) + 12) % 12;
-      const hiverProche = !jeu.sansHiver && [9, 10, 11, 0, 1].includes(m);
-      mettre(hiverProche ? POIDS.defense : POIDS.preparer, d.maisons(true));
-    }
+    if (jeu.stocks.population > jeu.logement()) mettre(POIDS.defense, d.maisons(true));
     // des Maisons presque pleines freinent tout : habitants, impôt et loyers
     const pleines = jeu.stocks.population >= jeu.logement() - 3 && vivres.bas >= 3 ? d.maisons(true) : null;
     if (pleines) {
