@@ -26,6 +26,7 @@ import { brancherMenuSucces, CSS_MENU_SUCCES, FAMILLE_DEPART, menuSuccesHtml } f
 import type { ProfilSucces } from "../core/succes";
 import type { SuccesGagne } from "../core/succes";
 import { hydrater } from "./pictostexte";
+import { DecorMenu } from "./decor";
 
 declare const __VERSION__: string;
 declare const __CAMPAGNE__: string[];
@@ -202,10 +203,15 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5.principal .mis:not(.boutique) .num{background:transparent;border-color:rgba(255,214,120,.55);color:#ffd678}
 .m5 .pied .mis{flex:1;padding:6px 12px;justify-content:flex-start;gap:18px;font-size:14px;white-space:nowrap;height:42px}
 .m5 .pied .num{width:30px;height:30px}.m5 .pied .num svg{width:18px;height:18px}
-.m5 .mis.boutique{border-color:rgba(226,190,120,.8);background:linear-gradient(100deg,rgba(120,40,34,.85),rgba(84,70,78,.95) 55%);position:relative;overflow:hidden}
-.m5 .mis.boutique .num{color:#ffd678;border-color:rgba(255,214,120,.7);background:rgba(40,20,20,.4)}
-.m5 .mis.boutique.ferme{opacity:.7;cursor:default;filter:saturate(.5)}
-.m5 .mis.boutique:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,230,170,.18) 45%,transparent 60%);pointer-events:none}
+/* D25 (Thomas, 2026-12-23 20 h 57) : Boutique active, encre et or, lueur et reflet toutes les 2,4 s (noms d'animation propres à ce bouton) */
+.m5 .mis.boutique{position:relative;overflow:hidden;cursor:pointer;background:linear-gradient(100deg,rgba(110,82,32,.62),rgba(8,12,30,.55) 62%);border:1px solid #ffd678;animation:mcBoutiqueLueur 2.4s ease-in-out infinite}
+.m5 .mis.boutique .num{color:#ffd678;border-color:rgba(255,214,120,.7);background:transparent}
+.m5 .mis.boutique:after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:38%;background:linear-gradient(100deg,transparent,rgba(255,240,200,0) 20%,rgba(255,240,200,.55) 50%,rgba(255,240,200,0) 80%,transparent);transform:translateX(-120%) skewX(-18deg);animation:mcBoutiqueReflet 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes mcBoutiqueReflet{0%{transform:translateX(-120%) skewX(-18deg)}55%,100%{transform:translateX(320%) skewX(-18deg)}}
+@keyframes mcBoutiqueLueur{0%,100%{box-shadow:0 0 0 1px rgba(255,214,120,.2),0 0 6px rgba(255,200,90,.12)}50%{box-shadow:0 0 0 1px rgba(255,214,120,.6),0 0 26px rgba(255,200,90,.55)}}
+.m5.jeu .fond canvas{display:none}
+.m5 .sc.entre{animation:mcEcranEntre .45s ease-out both}
+@keyframes mcEcranEntre{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 .m5 .ruban{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#2a2620;background:linear-gradient(180deg,#f3dc9a,#d9b45a);padding:3px 9px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .m5 .ver{position:absolute;right:12px;bottom:8px;font-size:14px;opacity:.4}
 /* C185 : version et « Signaler un bug » centrés sous Paramètres | En savoir plus (Thomas, 2026-12-18 22 h 50) */
@@ -380,6 +386,34 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .offre .btn{margin-top:auto;width:100%;font-size:16px}
 .m5 .offre.vedette{border-color:#ffd678;box-shadow:0 0 0 1px rgba(255,214,120,.35),0 6px 18px rgba(0,0,0,.5)}
 .m5 .badge{position:absolute;z-index:3;top:8px;right:-30px;transform:rotate(35deg);background:#9e2f26;color:#fff;font-size:11px;letter-spacing:.1em;padding:3px 34px;text-transform:uppercase;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+/* D26/D32 (Thomas, 2026-12-23 20 h 57) : Boutique en grandes cartes verticales (maquette boutique_v3/shop.cjs) */
+.m5 .bq{position:absolute;left:22px;right:22px;top:60px;bottom:30px;display:flex;gap:10px}
+.m5 .bq .pass{width:236px;flex:none;position:relative;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 16px 12px;border:1px solid rgba(255,214,120,.9);background:radial-gradient(120% 70% at 50% 18%,rgba(120,150,215,.28),transparent 60%),linear-gradient(180deg,rgba(18,22,44,.92),rgba(6,8,20,.96));box-shadow:inset 0 0 0 4px rgba(6,8,20,.9),inset 0 0 0 5px rgba(255,214,120,.35),0 0 24px rgba(255,200,90,.18)}
+.m5 .bq .pass .lune{width:80px;height:80px;margin:2px 0 6px;filter:drop-shadow(0 0 14px rgba(230,225,200,.35))}
+.m5 .bq .tag{position:absolute;top:0;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#ffe7a3,#d9a943);color:#2a1e08;font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:3px 14px 4px;border-radius:0 0 6px 6px;font-weight:bold;white-space:nowrap}
+.m5 .bq .pass b{font-weight:normal;font-size:19px;color:#ffd678;letter-spacing:.05em}
+.m5 .bq .orn{width:120px;height:9px;margin:5px 0 7px;background:linear-gradient(90deg,transparent,rgba(255,214,120,.7) 40%,transparent 40.5%,transparent 59.5%,rgba(255,214,120,.7) 60%,transparent);position:relative}
+.m5 .bq .orn:after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;background:#ffd678;transform:translate(-50%,-50%) rotate(45deg)}
+.m5 .bq ul{margin:0;padding:0;list-style:none;text-align:left;font-size:12.5px;line-height:1.5;opacity:.92}
+.m5 .bq ul li:before{content:"◆ ";color:#ffd678;font-size:9px;vertical-align:2px}
+.m5 .bq .btnor{margin-top:auto;width:100%;font-size:17px;color:#2a1e08;background:linear-gradient(180deg,#ffe9aa,#dcae4a);border:1px solid #8c6a25;border-radius:7px;padding:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 8px rgba(0,0,0,.45);position:relative;overflow:hidden}
+.m5 .bq .btnor:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 60%);background-size:250% 100%;animation:mcBoutiqueBtn 2.4s ease-in-out infinite}
+@keyframes mcBoutiqueBtn{0%{background-position:150% 0}55%,100%{background-position:-50% 0}}
+.m5 .bq .note{font-size:11px;opacity:.6;margin-top:5px}
+.m5 .bq .c{flex:1;min-width:0;position:relative;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(255,214,120,.45);background:rgba(8,11,26,.82)}
+.m5 .bq .c .ill{height:128px;position:relative;background:#e8dcbe}
+.m5 .bq .c .ill img{width:100%;height:100%;object-fit:cover;display:block}
+.m5 .bq .c .ill:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(8,11,26,.95))}
+.m5 .bq .c .cat{position:absolute;top:7px;left:7px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:rgba(8,11,26,.78);border:1px solid rgba(255,214,120,.35);color:#f2ead6;padding:2px 6px;border-radius:4px;z-index:1}
+.m5 .bq .c .txt{padding:0 10px;margin-top:-20px;position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;text-align:center}
+.m5 .bq .c b{font-weight:normal;font-size:15.5px;line-height:1.15;color:#f6eedb}
+.m5 .bq .c .orn{width:70px;margin:5px 0}
+.m5 .bq .c span{font-size:12px;opacity:.72;line-height:1.3}
+.m5 .bq .c .px{margin:auto 10px 10px;font-size:14px;text-align:center;padding:5px;border-radius:7px;border:1px solid #ffd678;color:#ffd678;background:rgba(255,214,120,.08)}
+.m5 .bq .c .inc{font-size:11px;color:#ffd678;opacity:.75;text-align:center;margin:-4px 0 8px}
+.m5 .bq .c.bientot{opacity:.7}.m5 .bq .c.bientot .ill{filter:grayscale(1) brightness(.75)}
+.m5 .bq .c.bientot .px{border-color:rgba(232,220,196,.35);color:#d8cfbb;background:none;font-style:italic;font-size:13px}
+.m5 .bqpied{position:absolute;left:0;right:0;bottom:-22px;text-align:center;font-size:11px;opacity:.55;letter-spacing:.04em}
 .m5 .restaurer{position:absolute;right:20px;top:34px;font-size:12px;opacity:.7;text-decoration:underline;background:none;border:0;color:inherit}
 .m5 .credits{font-size:12.5px;line-height:1.5;opacity:.85;max-height:250px;overflow:auto}
 `;
@@ -403,6 +437,7 @@ export class Menu {
   /** Écran à rouvrir en quittant « Signaler un bug » (menu principal ou Pause), et message déjà parti. */
   private retourBug: Ecran = "menu";
   private bugEnvoye = false;
+  private decor!: DecorMenu;
   private ongletPrm = 0;
   private missionVue = -1;
   /** Partie du jour choisie sur l'écran « Terres sauvages » (0 à 2). */
@@ -422,6 +457,7 @@ export class Menu {
     fond.className = "fond";
     this.sc.className = "sc";
     this.root.append(fond, this.sc);
+    this.decor = new DecorMenu(fond);
     document.body.append(this.root);
     window.addEventListener("resize", () => this.echelle());
     window.addEventListener("keydown", (e) => {
@@ -477,6 +513,7 @@ export class Menu {
     const g = r.querySelector<HTMLElement>(".gauche"), d = r.querySelector<HTMLElement>(".droite"), fond = r.querySelector<HTMLElement>(".fond");
     const img = g?.querySelector<HTMLElement>(".lunec"), h1 = g?.querySelector<HTMLElement>("h1"), st = g?.querySelector<HTMLElement>(".st");
     if (!g || !d || !fond || !img || !h1 || !st || !img.offsetWidth) return;
+    this.decor.arrivee(); // D24 : les plans arrivent avec le menu, pas derrière le logo du studio
     const bas = Array.from(r.querySelectorAll<HTMLElement>(".ver, .bug"));
     const cl = (x: number) => Math.max(0, Math.min(1, x)), seg = (t: number, a: number, b: number) => cl((t - a) / (b - a));
     const eo = (x: number) => 1 - Math.pow(1 - x, 3), eio = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
@@ -588,6 +625,7 @@ export class Menu {
   fermer(): void {
     this.ouvert = false;
     this.root.classList.remove("on");
+    this.decor.montrer(false);
     this.horloge.bloquer("menu", false);
     this.horloge.bloquer("pause", false);
   }
@@ -641,9 +679,22 @@ export class Menu {
   }
 
   private montrer(e: Ecran): void {
+    const avant = this.root.classList.contains("on") && !this.root.classList.contains("jeu") ? this.ecran : null;
     this.ecran = e;
     const jeu = e === "pause" || e === "fin" || ((e === "prm" || e === "conf") && this.retourPrm === "pause") || (e === "bug" && this.retourBug === "pause");
     this.root.classList.toggle("jeu", jeu);
+    // D24/D31 : le décor arrive plan par plan à l'ouverture, puis glisse d'un écran à l'autre (fondu, 18 px, 0,9 s)
+    if (!jeu) {
+      this.root.classList.add("on");
+      this.decor.montrer(true);
+      if (avant === null) this.decor.arrivee();
+      else if (avant !== e) {
+        this.decor.glisser(e === "menu" ? 0 : 0.08);
+        this.sc.classList.remove("entre");
+        void this.sc.offsetWidth;
+        this.sc.classList.add("entre");
+      }
+    } else this.decor.montrer(false);
     this.root.classList.toggle("principal", e === "menu");
     this.root.classList.add("on");
     this.echelle();
@@ -687,7 +738,7 @@ export class Menu {
 <div class="droite">
  ${this.continuerHtml()}
  ${mis(I.tour, "Nouvelle partie", t("Campagne ou partie libre"), "jouer")}
- <button class="mis boutique ferme" disabled><div class="num">${I.diamant}</div><div class="txt"><b>${t("Boutique")}</b></div><i class="soon">${t("à venir")}</i></button>
+ <button class="mis boutique" data-a="boutique"><div class="num">${I.diamant}</div><div class="txt"><b>${t("Boutique")}</b></div></button>
  <div class="deux">${mis(I.livre, "Encyclopédie", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}${mis(I.coupe, "Succès", "", "succes", "", false)}</div>
  <div class="pied"><button class="mis" data-a="prm"><div class="num">${I.roue}</div>${t("Paramètres")}</button><button class="mis" data-a="savoir"><div class="num">${I.info}</div>${t("En savoir plus")}</button></div>
 </div>${this.actions.signaler?.possible() ? `<button class="bug" data-a="bug">${ICONE_BUG}${t("Signaler un bug")}</button>` : `<a class="bug" target="_blank" rel="noopener" href="https://github.com/thomasadietrich-lithem/dark-moon/issues/new?title=${encodeURIComponent("Bug " + __VERSION__)}&body=${encodeURIComponent("Version " + __VERSION__ + "\n\nCe qui s'est passé :\n\nCe que j'attendais :\n")}">${ICONE_BUG}${t("Signaler un bug")}</a>`}<div class="ver">${t("version")} ${esc(__VERSION__)}</div>`;
@@ -704,10 +755,16 @@ export class Menu {
 </div>`;
     }
     if (e === "boutique") {
-      const offre = (g: string, nom: string, txt: string, q: string, prix: string, vedette = false) =>
-        `<div class="offre panel${vedette ? " vedette" : ""}">${vedette ? `<div class="badge">${t("Nouveau")}</div>` : ""}<div class="img"><img src="${gravure(g)}" alt=""></div><div class="corps"><b>${t(nom)}</b><span>${t(txt)}</span><div class="q">${t(q)}</div><button class="btn" data-a="acheter">${prix}</button></div></div>`;
+      // D26/D32 (Thomas, 2026-12-23 20 h 57) : Pass à 5 puces ; campagnes 2 et 3 sans titre de campagne ni description pour l'instant ;
+      // régents « Bientôt » ; le mode Infini ne se vend plus seul. Aucun achat réel.
+      const carte = (cat: string, g: string, nom: string, inc: string, px: string, txt = "", bientot = false) =>
+        `<div class="c${bientot ? " bientot" : ""}"><div class="ill"><div class="cat">${t(cat)}</div><img src="${gravure(g)}" alt=""></div><div class="txt"><b>${nom}</b><div class="orn"></div>${txt ? `<span>${t(txt)}</span>` : ""}</div><div class="inc">${t(inc)}</div><button class="px" data-a="acheter">${px}</button></div>`;
       return `${retour}<div class="haut kick">${t("Boutique")}</div><button class="restaurer" data-a="restaurer">${t("Restaurer mes achats")}</button>
-<div class="shop">${offre("guetteur", "Les Marches du Nord", "La neige ne fond plus. Les morts marchent sur la glace.", "Campagne 2 · 5 chapitres", "4,99 €", true)}${offre("ecarlate", "La Nuit écarlate", "Une lune de sang qui ne se couche jamais.", "Scénario · 1 longue partie", "2,99 €")}${offre("lac", "Le Lac aux brumes", "Gouverner deux rives qu'un lac sépare.", "Scénario · 1 longue partie", "2,99 €")}</div>`;
+<div class="bq"><div class="pass"><div class="tag">${t("Meilleure offre")}</div><img class="lune" alt="" src="${__LUNE_COURONNE__}"><b>${t("Pass Moon Crown")}</b><div class="orn"></div>
+<ul><li>${t("Campagne 2")}</li><li>${t("Campagne 3")}</li><li>${t("Régents, dès leur sortie")}</li><li>${t("Campagnes futures")}</li><li>${t("Mode Infini")}</li></ul>
+<button class="btnor" data-a="acheter">4,99 €</button><div class="note">${t("Achat unique · sans abonnement")}</div></div>
+${carte("Campagne", "guetteur", t("Campagne 2"), "5 chapitres", "1,99 €")}${carte("Campagne", "ecarlate", t("Campagne 3"), "5 chapitres", "1,99 €")}${carte("Régents", "ecarlate", t("Pack de régents"), "à essayer dans les parties du jour", t("Bientôt") + " · 1,99 €", "5 régents qui changent les règles.", true)}
+<div class="bqpied">${t("Tout est compris dans le Pass · le mode Infini n'existe que dans le Pass · sans publicité")}</div></div>`;
     }
     if (e === "succes") return menuSuccesHtml(profilSucces(), this.familleVue);
     if (e === "libre") return libreHtml(partiesDuJour(Date.now()), this.jourVue, Date.now(), t, gravure, PREFS.lire<Record<string, number>>("etoiles", {}), __ATELIER__);
