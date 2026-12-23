@@ -1,10 +1,16 @@
 # Journal des versions
 
-## 0.0.417 (2026-12-23)
+## 0.0.418 (2026-12-23)
 - Croisements (Thomas, 18 h 06 : « 2 équipes qui viennent de se croiser sans s'engager ») : une escouade en marche et une bande qui se touchent se battent toujours, là où se trouve l'escouade. La règle C590 ne voyait que deux troupes parties l'une vers l'autre entre deux cases voisines ; il manquait la case traversée en route vers plus loin, la bande à l'arrêt sur le chemin et la bande qui entre pendant que l'escouade quitte la case. Le repli d'un combat déjà engagé reste permis (C532).
 - Contrôle du robot : des centaines de croisements joués avant chaque mise en ligne (scripts/robot/croisements.mjs), bloquant.
-- Chapitre 3 (s03 rév. 47 ; Thomas, 18 h 07, « Niveau 2 max, une seule surprise ») : bande de la glaisière à 2 crânes au lieu de 3 ; champ `surprises_max` : une seule attaque surprise dans le chapitre. Une surprise ne s'annonce plus deux fois (entrée sur la case, puis combat).
+- Chapitre 3 (s03 rév. 50 ; Thomas, 18 h 07, « Niveau 2 max, une seule surprise ») : bande de la glaisière à 2 crânes au lieu de 3 ; champ `surprises_max` : une seule attaque surprise dans le chapitre. Une surprise ne s'annonce plus deux fois (entrée sur la case, puis combat).
 - Sablier de « meute » recalé par EQUILIBRAGE sur la nouvelle médiane de 28 jours : 34 / 48 / 75 au lieu de 47 / 67 / 100.
+
+## 0.0.417
+
+- Chapitre 3 (D10, Thomas) : objectifs bande1, retour, reprise_bois, glaisiere, meute et braseros réécrits ; astuce garde_escouade retirée ; fiches Lune de sang et Peur dès l'objectif braseros (s03 rév. 48).
+- Plus aucun « glaisière » dans les textes du jeu (D16) ; s01 rév. 65 (« Réunir 20 bois et 20 nourriture », relais de chasse de messire Aymeric), s02 rév. 75, s04 rév. 44.
+- i18n-check échoue si un texte affiché reprend un mot refusé (glaisière, vivres, mission, annexer, bouches à nourrir, Saint…, noms sans titre).
 
 ## 0.0.416 (2026-12-23)
 - Squelettes invisibles (Thomas, 22/12 et 23/12, 17 h 51 : « les squelettes n'apparaissent pas dans la partie », mission 3 ; vraie cause de C580) : le décalage d'arrivée d'une bande s'ajoutait à chaque image. La bande était dessinée jusqu'à 6 500 px de sa case, hors de la carte, pendant qu'elle l'annexait. Elle sort maintenant de la brume et se pose sur sa case. Toutes les missions et les parties libres étaient touchées.

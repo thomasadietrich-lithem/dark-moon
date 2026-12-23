@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 74,
+ "revision": 75,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -271,7 +271,7 @@ export const S02: Scenario = {
     1,
     1
    ],
-   "tx": "Premier gel blanc sur les prés. Le capitaine Gautier a compté les sacs, puis les bouches à nourrir.",
+   "tx": "Premier gel blanc sur les prés. Le capitaine Gautier a compté les sacs, puis les familles à nourrir.",
    "o": [
     [
      "Payer le grain de dame Ysolde",

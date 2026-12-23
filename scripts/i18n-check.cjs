@@ -63,4 +63,20 @@ if (miss.length) {
   for (const m of miss.slice(0, 40)) console.error(`  ${m.f} : ${JSON.stringify(m.k)}`);
   process.exit(1);
 }
+// Mots refusés par Thomas : aucun texte visible ne doit les reprendre (liste commentée dans claude/STANDARD_ECRITURE.md).
+const INTERDITS = [
+  [/glaisi[eè]re/i, "« glaisière » : écrire « gisement d'argile » (2026-12-23)"],
+  [/\bvivres\b/i, "« vivres » : écrire « nourriture » (2026-12-18)"],
+  [/\bmissions?\b/i, "« mission » : écrire « chapitre » (2026-12-23)"],
+  [/\bannexe[rz]?\b/i, "« annexer » : écrire « revendiquer » (2026-12-23)"],
+  [/bouches à nourrir/i, "« bouches à nourrir » : écrire « familles à nourrir » (2026-12-22)"],
+  [/\bSainte?[- ][A-ZÀ-Ý]|\b(chapelle|messe|évêque|Noël|Toussaint)\b/, "pas de religion chrétienne (2026-12-17)"],
+  [/(?<![Mm]essire )\bAymeric\b/, "« messire Aymeric » à chaque mention (2026-12-18)"],
+  [/(?<![Cc]apitaine )\bGautier\b/, "« capitaine Gautier » à chaque mention (2026-12-23)"],
+  [/(?<![Pp]rêtre )\bOdon\b/, "« prêtre Odon » à chaque mention (2026-12-23)"],
+  [/(?<![Dd]ame )\bYsolde\b/i, "« dame Ysolde » à chaque mention (2026-12-23)"],
+];
+const refuses = [];
+for (const [k, f] of keys) if (!ignore.has(k)) for (const [re, quoi] of INTERDITS) if (re.test(k)) refuses.push(`  ${f} : ${JSON.stringify(k)}\n    ${quoi}`);
+if (refuses.length) { console.error(`mots refusés : ${refuses.length} texte(s) à corriger :\n${refuses.join('\n')}`); process.exit(1); }
 console.log(`i18n : ${keys.size} textes, tous traduits.`);
