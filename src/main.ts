@@ -43,9 +43,11 @@ import { MenuCirculaire, type Choix } from "./ui/radial";
 import { WidgetFactions, fiolesInfluence, EMBLEME, COUL } from "./ui/factions";
 import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu } from "./core/jeu";
-import { etatSable, tempsObjectif } from "./core/sablier";
+import { etatSable, joursReference, tempsObjectif } from "./core/sablier";
 import { IMPATIENCE_JOURS } from "./data/temps";
 import { etoilesFin } from "./core/jeu";
+import { cleComparaison, mieuxQue, score } from "./core/score";
+import { chargerReperes, type Reperes } from "./telemetry/reperes";
 import { courbe, relever } from "./core/releves";
 import { decrocher, type ProfilSucces } from "./core/succes";
 import { TRAMES } from "./data/trames";
@@ -106,6 +108,26 @@ let statsReleve = -1;
 /** C507 : étiquette de la partie (graine, version, révision du scénario, difficulté, aides reçues). */
 function etiquetteJeu(): Record<string, string | number> {
   return etiquettePartie(jeu.graineMetteur ?? jeu.graine ?? 0, __VERSION__, (SC as { revision?: number }).revision, jeu.difficulte ?? "normale", jeu.aidesRecues ?? []);
+}
+/** Repères des autres joueurs, relus au plus tous les quarts d'heure ; vides sans l'accord du joueur. */
+let reperes: Reperes = {}, reperesLus = 0;
+function actualiserReperes(): void {
+  if (!stats.compare()) { reperes = {}; reperesLus = 0; return; }
+  if (Date.now() - reperesLus < 15 * 60000) return;
+  reperesLus = Date.now();
+  void chargerReperes(TELEMETRY.url).then((r) => { if (r) reperes = r; else reperesLus = 0; });
+}
+/** Note la partie qui finit ; rend les champs à envoyer, rien sans accord ou sans point de comparaison. */
+function noterPartie(victoire: boolean): Record<string, unknown> {
+  const mission = jeu.mode === "campagne" ? jeu.mission : 0;
+  const cle = cleComparaison(mission, jeu.graine);
+  if (!cle) return {};
+  const peurMax = Math.max(jeu.releves.peurMax, jeu.peur);
+  jeu.note = { cle, score: score({
+    victoire, reference: joursReference(jeu.mode, jeu.mission, OBJECTIFS.map((o) => o.id)), jours: horloge.jour - jeu.debutPartie, peur: jeu.peur, peurMax, morts: jeu.mortsMission ?? 0,
+    factions: [jeu.influence.aristocrates, jeu.influence.miliciens, jeu.influence.clerge], remplis: jeu.objectif, objectifs: OBJECTIFS.length,
+  }) };
+  return stats.compare() ? { cle, score: jeu.note.score, peurMax: Math.round(peurMax) } : {};
 }
 function etatStats(): Record<string, unknown> {
   return { ...etiquetteJeu(), mode: jeu.mode, mission: jeu.mission, jour: Math.round(horloge.jour - jeu.debutPartie), age: jeu.age, peur: Math.round(jeu.peur), pop: Math.round(jeu.stocks.population), or: Math.round(jeu.stocks.or), cases: jeu.casesPossedees ?? 0, a: Math.round(jeu.influence.aristocrates), m: Math.round(jeu.influence.miliciens), c: Math.round(jeu.influence.clerge), morts: jeu.mortsMission ?? 0, minutes: stats.minutes(), ...perfStats() };
@@ -2234,8 +2256,8 @@ function draw(): void {
         if (jeu.mode === "campagne") localStorage.setItem("dm_campagne", String(Math.max(Number(localStorage.getItem("dm_campagne") ?? 0), jeu.mission)));
         son.muette = true;
         son.jouer("victoire", 0.5);
-        const et = etoilesFin(horloge.jour - jeu.debutPartie, jeu.peur, jeu.mortsMission, Object.keys(jeu.impatience ?? {}).length);
-        stats.track("partie_fin", { ...etatStats(), issue: "victoire", etoiles: et });
+        const et = etoilesFin(horloge.jour - jeu.debutPartie, jeu.peur, jeu.mortsMission, Object.keys(jeu.impatience ?? {}).length, joursReference(jeu.mode ?? "campagne", jeu.mission ?? 1, OBJECTIFS.map((o) => o.id)));
+        stats.track("partie_fin", { ...etatStats(), ...noterPartie(true), issue: "victoire", etoiles: et });
         void stats.flush();
         const meilleures = (PREFS.lire("etoiles", {}) as Record<string, number>);
         meilleures[SC.id] = Math.max(meilleures[SC.id] ?? 0, et);
@@ -3518,7 +3540,7 @@ function combats(): void {
   if (!finDePartie && cause && !toutRempli) {
     finDePartie = true;
     compterSucces(false, cause);
-    stats.track("partie_fin", { ...etatStats(), issue: "defaite", cause });
+    stats.track("partie_fin", { ...etatStats(), ...noterPartie(false), issue: "defaite", cause });
     // C376 (Thomas, 2026-12-20 15 h 53) : un glas, une cloche de beffroi seule et lente, à la défaite
     son.muette = true;
     son.jouer("defaite", 0.5);
@@ -4155,7 +4177,7 @@ function scenario(): void {
   if (jeu.mode === "libre" && jour >= jeu.debutPartie + LIMITE_ANS * 360 && !jeu.victoire && !finDePartie && !(jeu.objectif >= OBJECTIFS.length)) {
     finDePartie = true;
     compterSucces(false, "temps");
-    stats.track("partie_fin", { ...etatStats(), issue: "defaite", cause: "temps" });
+    stats.track("partie_fin", { ...etatStats(), ...noterPartie(false), issue: "defaite", cause: "temps" });
     son.muette = true;
     son.jouer("defaite", 0.5);
     menu?.ouvrirDefaite("temps", jour);
@@ -5526,6 +5548,7 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   jeu.aidesRecues = [];
   if (SC.metteur) jeu.calendrier = batirCalendrier(jeu.graineMetteur, SC.metteur, reglagesDe(SC.metteur));
   stats.newRun(__ATELIER__);
+  actualiserReperes();
   statsReleve = -1;
   stats.track("partie_debut", { mode: m, mission: jeu.mission, ...(gr ? { graine: gr } : {}), ...etiquetteJeu() });
   // une partie libre tirée par une graine suit son scénario comme une mission (départ, influence, cases visibles)
@@ -5610,8 +5633,10 @@ function startMap(): void {
     statistiques: {
       configure: () => stats.configured(),
       accord: () => stats.consent(),
-      choisir: (v: "yes" | "no") => {
-        stats.setConsent(v);
+      aDemander: () => stats.aDemander(),
+      choisir: (v: "yes" | "no", texteLu = false) => {
+        stats.setConsent(v, texteLu);
+        actualiserReperes();
         if (v === "yes") stats.track("accord", {});
       },
       code: () => stats.code(),
@@ -5625,6 +5650,7 @@ function startMap(): void {
     },
     stats: () => ({
       succes: jeu.succesGagnes ?? [],
+      mieuxQue: jeu.note && stats.compare() ? mieuxQue(reperes[jeu.note.cle], jeu.note.score) : null,
       partie: {
         points: courbe(jeu.releves, jeu, horloge.jour - jeu.debutPartie), lunes: jeu.releves.lunes, secondes: jeu.releves.secondes,
         produit: jeu.releves.produit, jours: Math.round(horloge.jour - jeu.debutPartie), terres: jeu.casesPossedees,

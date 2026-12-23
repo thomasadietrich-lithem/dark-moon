@@ -38,6 +38,8 @@ const gravure = (id: string): string => GRAV.im[GRAV.ix[id] ?? ""] ?? "";
 export interface StatsFin {
   /** Succès décrochés pendant la partie. */
   succes: SuccesGagne[];
+  /** Part des joueurs battus (1 à 99), ou null tant que rien ne permet de le dire. */
+  mieuxQue: number | null;
   /** Onglet Statistiques. */
   partie: StatsPartie;
 }
@@ -55,7 +57,7 @@ export interface ActionsMenu {
   /** Bulles d'astuces oui / non. */
   astuces(oui: boolean): void;
   /** Statistiques de jeu (Thomas, 2026-12-20) : accord du joueur et code joueur. Absent ou sans adresse : rien n'est montré. */
-  statistiques?: { configure(): boolean; accord(): "yes" | "no" | "unset"; choisir(v: "yes" | "no"): void; code(): string };
+  statistiques?: { configure(): boolean; accord(): "yes" | "no" | "unset"; aDemander(): boolean; choisir(v: "yes" | "no", texteLu?: boolean): void; code(): string };
   /** Bug signalé et avis sur un scénario : envoyés à LTH Studio quand le joueur touche « Envoyer ». */
   signaler?: { possible(): boolean; bug(texte: string, ou: string): void; avis(note: number, texte: string): void };
   toast(t: string): void;
@@ -454,7 +456,7 @@ export class Menu {
     this.montrer("menu");
     // statistiques : la question est posée une fois, au premier passage par le menu, dès qu'une adresse est réglée
     const st = this.actions.statistiques;
-    if (st?.configure() && st.accord() === "unset") this.montrer("accord");
+    if (st?.configure() && st.aDemander()) this.montrer("accord");
   }
 
   /**
@@ -666,7 +668,7 @@ export class Menu {
     const gagnees = PREFS.lire("campagne_gagnees", Number(localStorage.getItem("dm_campagne") ?? 0) || 0);
     if (e === "accord") {
       return `<div class="conf panel accord"><h2>${t("Aider à améliorer le jeu ?")}</h2>
-<p>${t("Moon Crown peut envoyer à LTH Studio quelques chiffres sur vos parties : missions jouées, victoires, défaites et choix des événements.")}</p>
+<p>${t("Moon Crown peut envoyer à LTH Studio quelques chiffres sur vos parties : missions jouées, victoires, défaites et choix des événements.")} ${t("Ils servent aussi à situer votre niveau parmi les joueurs, sans dire qui vous êtes.")}</p>
 <p>${t("Un numéro tiré au hasard remplace votre nom. Aucune adresse, aucun contact, aucune publicité.")}</p>
 <p class="peu">${t("Vous pourrez changer d'avis à tout moment dans Paramètres > Jeu.")}</p>
 <div class="rang"><button class="btn sec" data-a="accordnon">${t("Non merci")}</button><button class="btn" data-a="accordoui">${t("Oui, j'accepte")}</button></div></div>`;
@@ -812,7 +814,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
     }
     return `<div class="fin parch${f.victoire ? "" : " def"}">${ongletsHtml()}<h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>`}
 <div class="fb"><div class="fbh"><span class="lab">${t("Votre avis sur ce scénario")}</span><span class="note">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span></div><textarea class="com" maxlength="500" placeholder="${t("Écrire ici")}"></textarea><div class="fbb"><button class="btn sec" data-fbretour>${t("Retour")}</button><button class="btn" data-fbenvoi>${t("Envoyer mon avis")}</button></div></div>
-${placesHtml(s.succes)}
+${placesHtml(s.succes, s.mieuxQue)}
 <div class="avis"><span class="lab">${t("Votre avis")}</span><span class="note n1">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span><span class="sepv"></span><button class="plume" data-plume>${PLUME}<span>${t("Écrire un commentaire")}</span></button></div>
 ${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
 <div class="act">${f.suivante ? `<button class="btn" data-a="suivante">${t("Mission suivante")}</button>` : ""}<button class="btn${f.suivante ? " sec" : ""}" data-a="rejouer">${t("Rejouer")}</button><button class="btn sec" data-a="voircarte">${t("Voir la carte")}</button><button class="btn sec verrou" disabled title="${t("Bientôt")}">${CADENAS}${t("Mode sans fin")}</button><button class="btn sec" data-a="principal">${t("Menu principal")}</button></div></div>`;
@@ -886,8 +888,8 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
         this.ouvrir();
       },
       effacer: () => this.montrer("conf"),
-      accordoui: () => (this.actions.statistiques?.choisir("yes"), this.montrer("menu")),
-      accordnon: () => (this.actions.statistiques?.choisir("no"), this.montrer("menu")),
+      accordoui: () => (this.actions.statistiques?.choisir("yes", true), this.montrer("menu")),
+      accordnon: () => (this.actions.statistiques?.choisir("no", true), this.montrer("menu")),
       effacerok: () => {
         for (const k of ["dm_campagne", "dm_campagne_gagnees", "dm_etoiles"]) localStorage.removeItem(k);
         this.actions.toast(tr("Progression effacée."));

@@ -44,6 +44,13 @@ le numéro de la partie (tiré au hasard, gardé quand on reprend une partie) :
 `partie_fin` (victoire ou défaite, cause, étoiles, mêmes chiffres). Les parties de la version avec atelier sont
 marquées `test` et écartées. Le code joueur (5 signes) est affiché dans Paramètres > Jeu.
 
+## Ce qui revient au jeu : « Mieux que X % des joueurs »
+
+Si le joueur a accepté le texte d'accord en cours, `partie_fin` porte aussi `cle` (mission ou graine, et version du
+barème), `score` (caché) et `peurMax`. Le bilan en tire `api/reperes.json`, public et sans mot de passe : 99 centiles par
+clé, seulement à partir de 50 appareils, sans nom, sans appareil et sans nombre de joueurs. Seule la première partie de
+chaque appareil compte. Réglages : `src/data/comparaison.ts` ; augmenter `BAREME` remet les repères à zéro.
+
 ## Côté jeu
 
 `src/telemetry/telemetry.ts` (module) et `src/data/telemetry.ts` (adresse). **Inactif tant que `url` est vide** :
