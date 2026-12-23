@@ -3,6 +3,7 @@
  * niveaux des bâtiments, influence des trois factions. Logique pure, sans dessin ni hasard.
  * Le temps est celui de l'horloge (jours de jeu) : un chantier se termine quand le jour atteint sa fin.
  */
+import type { SuccesGagne } from "./succes";
 import { relevesNeufs, type Releves } from "./releves";
 import { etatMeteoNeuf, type EtatMeteo } from "./meteo";
 import { PALIER_TERRES, PEUR_PALIER_TERRES, PEUR_LUNE_SANG, MULT_LUNE_SANG, PEUR_PLEINE_LUNE, PLEINE_LUNE_DES } from "../data/seuils";
@@ -748,6 +749,10 @@ export class Jeu {
   suites: { id: string; jour: number }[] = [];
   objectif = 0;
   explorations = 0;
+  /** Bâtiments et tours construits (les améliorations ne comptent pas). */
+  construits = 0;
+  /** Succès gagnés, posés à la fin de la partie. */
+  succesGagnes?: SuccesGagne[];
   debutPartie = 165;
   luneSang = 0;
   victoire = false;
@@ -822,6 +827,7 @@ export class Jeu {
     const finis = this.chantiers.filter((c) => jour >= c.debut + c.duree);
     this.chantiers = this.chantiers.filter((c) => jour < c.debut + c.duree);
     for (const c of finis) {
+      if (c.type === "tour" || (c.type === "construction" && (c.niveau ?? 1) === 1)) this.construits++;
       if (c.type === "construction" && c.batiment && c.batiment in this.base) {
         this.base[c.batiment] = c.niveau ?? 1;
         this.influence.aristocrates += 2;

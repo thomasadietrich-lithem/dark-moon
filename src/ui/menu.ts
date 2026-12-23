@@ -20,6 +20,8 @@ import { graineDe, normaliserGraine } from "../world/generation";
 import { partiesDuJour } from "../world/jour";
 import { CSS_LIBRE, libreHtml, rafraichirRestes } from "./libre";
 import { brancherStats, CSS_FIN_STATS, ongletsHtml, statsFinHtml, type StatsPartie } from "./statistiques";
+import { brancherSucces, CSS_SUCCES, placesHtml } from "./succes";
+import type { SuccesGagne } from "../core/succes";
 import { hydrater } from "./pictostexte";
 
 declare const __VERSION__: string;
@@ -32,17 +34,10 @@ const ZONES = typeof __CAMPAGNE_ZONES__ === "object" ? __CAMPAGNE_ZONES__ : [];
 const GRAV = typeof __GRAVURES__ === "object" ? __GRAVURES__ : { ix: {}, im: {} };
 const gravure = (id: string): string => GRAV.im[GRAV.ix[id] ?? ""] ?? "";
 
-/** Données de la fin de partie (écran 11 de la maquette). */
+/** Données de la fin de partie. */
 export interface StatsFin {
-  mois: number;
-  population: number;
-  populationMax: number;
-  peur: number;
-  peurMax: number;
-  factions: { a: number; m: number; c: number };
-  /** C154 : Peur et factions pas encore en jeu dans la mission (grisées à la fin) */
-  peurActive?: boolean;
-  influenceActive?: boolean;
+  /** Succès décrochés pendant la partie. */
+  succes: SuccesGagne[];
   /** Onglet Statistiques. */
   partie: StatsPartie;
 }
@@ -288,23 +283,6 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .recit .cause{text-align:left;flex:1}
 .m5 .recit div.grav{flex:0 0 118px;height:88px;border-radius:6px;background:#e8dcc1;box-shadow:inset 0 0 12px rgba(90,60,30,.35);overflow:hidden;display:flex;align-items:center;justify-content:center}
 .m5 .recit .grav img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
-.m5 .succes{display:flex;gap:10px;align-items:center;justify-content:center;border:1px dashed rgba(225,210,175,.28);border-radius:8px;padding:5px 8px;font-size:11px}
-.m5 .succes .lab{letter-spacing:.12em;text-transform:uppercase;opacity:.65}
-.m5 .succes .vide{opacity:.45;font-style:italic}
-.m5 .kpis{display:grid;grid-template-columns:1fr 1fr 1fr 1.5fr;gap:8px;margin-top:2px}
-.m5 .kpi.gris{opacity:.35;filter:grayscale(1)}
-.m5 .kpi{border:1px solid rgba(225,210,175,.25);border-radius:8px;background:rgba(40,38,48,.35);padding:7px 8px;display:flex;flex-direction:column;align-items:center;gap:3px}
-.m5 .kpi .lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.65}
-.m5 .kpi .v{font-size:21px;color:#f6e7c0;display:flex;gap:5px;align-items:center}
-.m5 .kpi .v svg{width:18px;height:18px}
-.m5 .kpi .s{font-size:11px;opacity:.6}
-.m5 .jauge{width:100%;height:7px;border-radius:4px;background:rgba(255,255,255,.1);position:relative;overflow:hidden}
-.m5 .jauge i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#6b3b56,#d0574a)}
-.m5 .facs{display:flex;gap:7px;align-items:flex-end;height:46px}
-.m5 .facs>div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px}
-.m5 .facs .b{width:14px;height:36px;border-radius:3px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
-.m5 .facs .b i{position:absolute;left:0;right:0;bottom:0}
-.m5 .facs .leg{align-items:flex-start!important;font-size:11px;opacity:.7;line-height:1.35;margin-left:4px}
 .m5 .act{display:flex;gap:10px;justify-content:center;margin-top:3px;flex-wrap:wrap}
 .m5 .act .verrou{opacity:.55;cursor:default;display:inline-flex;align-items:center;gap:6px}
 .m5 .act .verrou svg{width:13px;height:13px}
@@ -322,14 +300,7 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 /* C511 (Thomas, 2026-12-21 21 h 53 : « illustration écrasée ») : la gravure garde sa forme carrée dans le cadre */
 .m5 .fin.parch .recit .grav canvas.grav{flex:none;width:118px;height:118px}
 .m5 .fin.parch .recit .grav img{-webkit-mask-image:radial-gradient(ellipse at center,#000 55%,transparent 78%);mask-image:radial-gradient(ellipse at center,#000 55%,transparent 78%)}
-.m5 .fin.parch .kpi{background:rgba(255,248,230,.35);border-color:rgba(90,60,30,.35)}
-.m5 .fin.parch .kpi .v{color:#3a2a1a}
-.m5 .fin.parch .kpi .lab,.m5 .fin.parch .kpi .s{opacity:.75}
-.m5 .fin.parch .jauge,.m5 .fin.parch .facs .b{background:rgba(90,60,30,.15)}
-.m5 .fin.parch .succes{border:0;padding:0;display:flex;gap:6px;align-items:center}
 .m5 .avis .sepv{width:1px;height:22px;background:rgba(90,60,30,.35)}
-.m5 .fin.ecrit .kpis{display:none}
-.m5 .succes .pl{width:20px;height:20px;border-radius:50%;border:1.5px dashed rgba(90,60,30,.45)}
 .m5 .avis{display:flex;align-items:center;justify-content:center;gap:10px;border-top:1px solid rgba(90,60,30,.3);padding-top:5px;font-size:13px}
 .m5 .avis .lab{font-family:'IM Fell English SC',Georgia,serif;letter-spacing:.05em;color:#5a4128;text-transform:none;opacity:1;font-size:13px}
 .m5 .avis .note{display:flex;gap:2px}
@@ -435,7 +406,7 @@ export class Menu {
     enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
     poserRegistre();
     const css = document.createElement("style");
-    css.textContent = CSS + CSS_STATS + CSS_FIN_STATS + CSS_BUG + CSS_LIBRE;
+    css.textContent = CSS + CSS_STATS + CSS_FIN_STATS + CSS_SUCCES + CSS_BUG + CSS_LIBRE;
     document.head.appendChild(css);
     this.root.className = "m5";
     const fond = document.createElement("div");
@@ -839,17 +810,10 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
       et += "</div>";
       // C283 : des villageois morts coûtent une étoile ; C306 (Thomas, 2026-12-19 19 h 24) : sans phrase d'explication
     }
-    const fa = s.factions;
-    const barre = (v: number, c: string) => `<div><div class="b"><i style="height:${Math.round(Math.min(100, v))}%;background:${c}"></i></div></div>`;
     return `<div class="fin parch${f.victoire ? "" : " def"}">${ongletsHtml()}<h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>`}
 <div class="fb"><div class="fbh"><span class="lab">${t("Votre avis sur ce scénario")}</span><span class="note">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span></div><textarea class="com" maxlength="500" placeholder="${t("Écrire ici")}"></textarea><div class="fbb"><button class="btn sec" data-fbretour>${t("Retour")}</button><button class="btn" data-fbenvoi>${t("Envoyer mon avis")}</button></div></div>
-<div class="kpis">
- <div class="kpi"><div class="lab">${t("Durée")}</div><div class="v">${s.mois} ${t("mois")}</div><div class="s">${t("sur 36")}</div></div>
- <div class="kpi"><div class="lab">${t("Population")}</div><div class="v">${I.gens}${s.population}</div><div class="s">${t("au plus haut :")} ${s.populationMax}</div></div>
- ${s.peurActive === false ? `<div class="kpi gris"><div class="lab">${t("Peur")}</div><div class="v">${I.crane}—</div><div class="s">${t("pas encore en jeu")}</div></div>` : `<div class="kpi"><div class="lab">${t("Peur")}</div><div class="v" style="color:#e8a09a">${I.crane}${Math.round(s.peur)} %</div><div class="jauge"><i style="width:${Math.round(Math.min(100, s.peur))}%"></i></div><div class="s">${t("au pire :")} ${Math.round(s.peurMax)} %</div></div>`}
- ${s.influenceActive === false ? `<div class="kpi gris"><div class="lab">${t("Factions")}</div><div class="v">—</div><div class="s">${t("pas encore en jeu")}</div></div>` : `<div class="kpi"><div class="lab">${t("Factions")}</div><div class="facs">${barre(fa.a, "#d9b45a")}${barre(fa.m, "#9fb4c8")}${barre(fa.c, "#c9a0d8")}<div class="leg">${t("Aristocrates")} ${Math.round(fa.a)} %<br>${t("Miliciens")} ${Math.round(fa.m)} %<br>${t("Clergé")} ${Math.round(fa.c)} %</div></div></div>`}
-</div>
-<div class="avis"><span class="succes"><span class="lab">${t("Succès")}</span><span class="pl"></span><span class="pl"></span><span class="pl"></span></span><span class="sepv"></span><span class="lab">${t("Votre avis")}</span><span class="note n1">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span><span class="sepv"></span><button class="plume" data-plume>${PLUME}<span>${t("Écrire un commentaire")}</span></button></div>
+${placesHtml(s.succes)}
+<div class="avis"><span class="lab">${t("Votre avis")}</span><span class="note n1">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span><span class="sepv"></span><button class="plume" data-plume>${PLUME}<span>${t("Écrire un commentaire")}</span></button></div>
 ${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
 <div class="act">${f.suivante ? `<button class="btn" data-a="suivante">${t("Mission suivante")}</button>` : ""}<button class="btn${f.suivante ? " sec" : ""}" data-a="rejouer">${t("Rejouer")}</button><button class="btn sec" data-a="voircarte">${t("Voir la carte")}</button><button class="btn sec verrou" disabled title="${t("Bientôt")}">${CADENAS}${t("Mode sans fin")}</button><button class="btn sec" data-a="principal">${t("Menu principal")}</button></div></div>`;
   }
@@ -979,6 +943,7 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
       if (fin) {
         hydrater(fin);
         brancherStats(fin, this.actions.stats().partie, this.fin!.victoire ? null : this.fin!.cause);
+        brancherSucces(fin, this.actions.stats().succes);
       }
       // C406 (Thomas, 2026-12-20 19 h 32) : les étoiles d'avis dès l'écran de fin ; la plume ouvre le commentaire, étoiles rappelées
       const et = Array.from(sc.querySelectorAll<HTMLButtonElement>(".fb .note button"));

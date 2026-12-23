@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import "./libre.test";
 import "./releves.test";
+import "./succes.test";
 import assert from "node:assert/strict";
 import { S01 as S01s } from "../src/data/scenarios/s01";
 import { S02 as S02s } from "../src/data/scenarios/s02";
