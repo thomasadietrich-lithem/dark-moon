@@ -893,5 +893,6 @@
   "<div class=\"co\">{0}</div>",
   "button, .obj, .bdo .peur, .bdo canvas.fr, .evt .bil",
   "3 → 2 le 2026-12-23 (Thomas, 18 h 07, carte « Niveau 2 max, une seule surprise ») : elle dépassait plafond_cranes.",
-  "Thomas, 2026-12-23 18 h 07 (« des attaques surprises récurrentes ») : une seule attaque surprise dans tout le chapitre."
+  "Thomas, 2026-12-23 18 h 07 (« des attaques surprises récurrentes ») : une seule attaque surprise dans tout le chapitre.",
+  "<b>{0}</b><span><i style=\"background:#8fd06a\"></i>{1}</span><span><i style=\"background:#e9a070\"></i>{2}</span><span><i style=\"background:#ff5a46\"></i>{3}</span><span><i style=\"background:#f2d27a\"></i>{4}</span>"
 ]

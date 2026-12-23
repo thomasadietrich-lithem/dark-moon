@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.420
+
+- D22 (Thomas) : les courbes reviennent dans l'économie, sous le tableau validé : or et population dans les onglets Or et Population, mois par mois (gain, perte, manque, stock) dans chaque ressource. Partie neuve : cadre et « La courbe commence à la fin du premier mois. ».
+- D19 (Thomas) : plus aucun battement de cœur. Boucle peur_coeur retirée (son et fichier) ; evt_lune_de_sang.mp3 remplacé par le bourdon seul (fil SONS).
+- D20 et D21 (Thomas, carte de 18 h 20 « Oui, retirer les 10 ») : chapitre 2 sans scierie2, maisons3, moulin ni pecheurs (s02 rév. 76) ; chapitre 3 sans poste, cairn_pris, elevage, reprise_bois, glaisiere ni meute, ni l'attaque bande_glaise, et les braseros arrivent avant la lune de sang (s03 rév. 51, avec une seule attaque surprise et 2 crânes au plus, choix de Thomas gardés de la 0.0.419) ; test lunes_ordre sur les cinq chapitres.
+
 ## 0.0.419 (2026-12-23)
 - Croisements (Thomas, 18 h 06 : « 2 équipes qui viennent de se croiser sans s'engager ») : une escouade en marche et une bande qui se touchent se battent toujours, là où se trouve l'escouade. La règle C590 ne voyait que deux troupes parties l'une vers l'autre entre deux cases voisines ; il manquait la case traversée en route vers plus loin, la bande à l'arrêt sur le chemin et la bande qui entre pendant que l'escouade quitte la case. Le repli d'un combat déjà engagé reste permis (C532).
 - Contrôle du robot : des centaines de croisements joués avant chaque mise en ligne (scripts/robot/croisements.mjs), bloquant.

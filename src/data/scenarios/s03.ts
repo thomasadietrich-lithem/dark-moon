@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 50,
+ "revision": 51,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -68,44 +68,6 @@ export const S03: Scenario = {
    "action_attendue": "combat"
   },
   {
-   "id": "poste",
-   "texte": "Poster l'escouade sur une case produisant des ressources",
-   "categorie": "mil",
-   "difficulte": 2,
-   "mesure": {
-    "type": "escouade_postee",
-    "note": "NOUVELLE : une escouade à l'arrêt sur une case revendiquée qui a une ressource."
-   },
-   "note": "Remplace « Revendiquer 6 régions » (répétait la mission 1). Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3).",
-   "action_attendue": "deplacement"
-  },
-  {
-   "id": "cairn_pris",
-   "texte": "Revendiquer la friche du cairn",
-   "categorie": "ter",
-   "difficulte": 1,
-   "mesure": {
-    "type": "possede",
-    "region": 10
-   },
-   "action_attendue": "revendication",
-   "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen).",
-   "cible_region": 10
-  },
-  {
-   "id": "elevage",
-   "texte": "Bâtir un Élevage pour les bergers de la lande",
-   "categorie": "ter",
-   "difficulte": 1,
-   "mesure": {
-    "type": "construit",
-    "id": "elevage",
-    "but": 1
-   },
-   "action_attendue": "construction",
-   "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen)."
-  },
-  {
    "id": "bois_noir",
    "texte": "Explorer le bois sur les traces des morts",
    "categorie": "ter",
@@ -129,45 +91,6 @@ export const S03: Scenario = {
    },
    "action_attendue": "combat",
    "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen)."
-  },
-  {
-   "id": "reprise_bois",
-   "texte": "Revendiquer le bois d'où sortaient les squelettes",
-   "categorie": "ter",
-   "difficulte": 1,
-   "mesure": {
-    "type": "possede",
-    "region": 35
-   },
-   "action_attendue": "revendication",
-   "note": "Thomas, 2026-12-23 11 h 11, carte « Ajouter 7 objectifs et 4 scènes aux missions 1 à 3, liste corrigée ? » : « Oui, tout ajouter ».",
-   "cible_region": 35
-  },
-  {
-   "id": "glaisiere",
-   "texte": "Explorer le gisement d'argile d'où sortent les morts",
-   "categorie": "ter",
-   "difficulte": 1,
-   "mesure": {
-    "type": "lieu",
-    "region": 7
-   },
-   "action_attendue": "exploration",
-   "note": "Thomas, 2026-12-23 11 h 11, carte « Ajouter 7 objectifs et 4 scènes aux missions 1 à 3, liste corrigée ? » : « Oui, tout ajouter ».",
-   "cible_region": 7
-  },
-  {
-   "id": "meute",
-   "texte": "Éliminer les squelettes du gisement d'argile",
-   "categorie": "def",
-   "difficulte": 2,
-   "mesure": {
-    "type": "attaque_detruite",
-    "attaque": "bande_glaise"
-   },
-   "action_attendue": "combat",
-   "note": "Thomas, 2026-12-23 11 h 11, carte « Ajouter 7 objectifs et 4 scènes aux missions 1 à 3, liste corrigée ? » : « Oui, tout ajouter ».",
-   "cible_region": 7
   },
   {
    "id": "braseros",
@@ -683,22 +606,6 @@ export const S03: Scenario = {
     "jusqu_a": "bande_detruite"
    },
    "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen)."
-  },
-  {
-   "id": "bande_glaise",
-   "quand": "objectif",
-   "objectif": "meute",
-   "delai_jours": 5,
-   "famille": "morts",
-   "cranes": 2,
-   "note_cranes": "3 → 2 le 2026-12-23 (Thomas, 18 h 07, carte « Niveau 2 max, une seule surprise ») : elle dépassait plafond_cranes.",
-   "tuile": 7,
-   "but": "case_ressource",
-   "surprise": false,
-   "garantie": {
-    "jusqu_a": "bande_detruite"
-   },
-   "note": "Thomas, 2026-12-23 11 h 11, carte « Ajouter 7 objectifs et 4 scènes aux missions 1 à 3, liste corrigée ? » : « Oui, tout ajouter »."
   }
  ],
  "lunes_sang": [
@@ -783,14 +690,6 @@ export const S03: Scenario = {
    "arbre_militaire",
    "c_bat"
   ],
-  "cairn_pris": [
-   "direction",
-   "c_vois"
-  ],
-  "elevage": [
-   "c_bat",
-   "res_nou"
-  ],
   "retour": [
    "direction",
    "defense"
@@ -798,17 +697,6 @@ export const S03: Scenario = {
   "bois_noir": [
    "direction",
    "c_inc"
-  ],
-  "reprise_bois": [
-   "direction",
-   "c_vois"
-  ],
-  "glaisiere": [
-   "direction"
-  ],
-  "meute": [
-   "direction",
-   "defense"
   ]
  },
  "devoilement": [
@@ -1046,13 +934,8 @@ export const S03: Scenario = {
  ],
  "lune_sang_date": {
   "objectif": "braseros",
-  "moment": "debut",
-  "delai_mois": 1,
-  "pas_avant": {
-   "objectif": "braseros",
-   "moment": "fin",
-   "delai_mois": 0.34
-  },
+  "moment": "fin",
+  "delai_mois": 0.34,
   "note": "NOUVEAU : la première lune de sang de la mission tombe à la première pleine lune qui suit la fin de l'objectif poste + 3 mois, et non plus à la date du calendrier (vers le jour 335). Elle laisse le temps de construire les deux braseros. Thomas, 2026-12-19 17 h 49 : « il faut qu'elle apparaisse à la réalisation de l'objectif 4 plus 3 mois ». Audit 2026-12-20 (feu vert de Thomas) : délai ramené à 2 mois."
  },
  "widgets_note_braseros": "Thomas, 2026-12-19 17 h 50 : faire gigoter l'arbre, puis l'onglet Militaire de l'arbre (SOUS_CIBLES de arbre : '.arb button[data-ong=\"militaire\"]:not(.on)', puis le nœud Brasero), puis les cases où poser un brasero.",
@@ -1099,13 +982,6 @@ export const S03: Scenario = {
    ],
    "objectif": "traces",
    "note": "Thomas, 2026-12-21 21 h 53 : « S3 lande inaccessible avant l'objectif ». La lande 42 et la friche 10 (cairn) s'ouvrent au début de « Fouiller la friche au-delà de la lande »."
-  },
-  {
-   "regions": [
-    7
-   ],
-   "objectif": "glaisiere",
-   "note": "Fermée jusqu'à cet objectif, comme le relais (Thomas, 2026-12-21 21 h 53), pour qu'il ne soit pas rempli d'avance."
   }
  ],
  "foyers": [

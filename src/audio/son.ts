@@ -11,7 +11,7 @@ export type Effet =
 
 type Ciel = "jour" | "nuit" | "lune";
 
-const BOUCLES = ["amb_vent", "amb_grillons", "amb_lune", "peur_bourdon", "peur_coeur", "peur_foule", "boucle_combat", "boucle_combat_2", "boucle_marche"];
+const BOUCLES = ["amb_vent", "amb_grillons", "amb_lune", "peur_bourdon", "peur_foule", "boucle_combat", "boucle_combat_2", "boucle_marche"];
 const PONCTUELS = ["ev_oiseau1", "ev_oiseau2", "ev_oiseau_nuit"];
 /**
  * Musique en deux banques (Thomas, 2026-12-19 13 h 18) : calme par défaut, angoissante quand la Peur ou une faction
@@ -239,8 +239,6 @@ export class Son {
     // couche de Peur
     const v = Math.max(0, Math.min(100, o.peur));
     this.boucle("peur_bourdon", Math.pow(Math.max(0, v - 15) / 85, 1.4) * 0.8 * k, 0.5);
-    const coeur = this.boucle("peur_coeur", (v < 30 ? 0 : 0.5 + ((v - 30) / 70) * 0.5) * k, 0.3);
-    if (coeur) coeur.src.playbackRate.setTargetAtTime(0.9 + (v / 100) * 0.75, t, 0.5);
     this.boucle("peur_foule", (v < 70 ? 0 : ((v - 70) / 30) * 0.7) * k, 0.6);
     // combat et marche (bus effets)
     if (o.combat !== this.combat) this.combat = o.combat;
