@@ -1,9 +1,14 @@
 # Journal des versions
 
-## 0.0.416 (2026-12-23)
+## 0.0.417 (2026-12-23)
 - Éléments animés des objectifs (Thomas, 17 h 46 : « on a les mauvais widgets qui sont animés, les mauvais éléments ») : ce qui gigote et s'éclaire se déduit de la mesure de l'objectif et de la partie (`src/core/guide.ts`), plus de la liste `widgets` des scénarios. Une recherche demandée allume son onglet et sa case (Moulin I, Troupes II…) et non plus l'Âge II ; les braseros éclairent toutes vos cases sans brasero ; un combat montre l'escouade puis l'ennemi, et la citadelle seulement s'il faut recruter ; un geste déjà lancé se tait. Les parties libres sont guidées comme la campagne.
 - L'encadré d'objectif a toujours le picto de ce qu'il demande, la fin comprise.
 - Contrôle bloquant dans les deux sens : `tests/guide.test.ts` (chaque objectif) et règles `anime_hors_sujet` / `rien_anime` du robot.
+
+## 0.0.416 (2026-12-23)
+- Squelettes invisibles (Thomas, 22/12 et 23/12, 17 h 51 : « les squelettes n'apparaissent pas dans la partie », mission 3 ; vraie cause de C580) : le décalage d'arrivée d'une bande s'ajoutait à chaque image. La bande était dessinée jusqu'à 6 500 px de sa case, hors de la carte, pendant qu'elle l'annexait. Elle sort maintenant de la brume et se pose sur sa case. Toutes les missions et les parties libres étaient touchées.
+- L'affichage des bandes et des escouades d'une partie ne reste plus pour la suivante.
+- Contrôle du robot : règle `troupe_loin`, une troupe à l'arrêt dessinée à plus de 200 px de sa case bloque la mise en ligne.
 
 ## 0.0.415 (2026-12-23)
 - Mission 1 (Thomas, 17 h 38) : « Revendiquer 7 régions » au lieu de 12, juste après la Scierie (s01 rév. 64), sablier recalé ; une partie déjà commencée dont l'ordre des objectifs change reprend au premier objectif pas encore fini, au lieu de recommencer.
