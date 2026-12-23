@@ -2426,10 +2426,20 @@ function etatEco(): EtatEco {
   // ce qui consomme chaque mois (prévu), puis tout ce qui est sorti sur 12 mois
   const conso = jeu.consommation();
   const chaqueMois = Object.fromEntries(STOCKS.map((k) => [k, [] as { poste: string; v: number }[]])) as EtatEco["chaqueMois"];
-  if (conso.nourriture) chaqueMois.nourriture.push({ poste: "Repas des habitants", v: conso.nourriture });
+  // C591 : la nourriture des escouades et leur solde à part
+  const ent = jeu.entretien();
+  const repas = conso.nourriture - (ent.nourriture ?? 0);
+  if (repas > 0) chaqueMois.nourriture.push({ poste: "Repas des habitants", v: repas });
+  if (ent.nourriture) chaqueMois.nourriture.push({ poste: "Nourriture des escouades", v: ent.nourriture });
+  if (ent.or) chaqueMois.or.push({ poste: "Solde des escouades", v: ent.or });
   chaqueMois.bois.push({ poste: "Feux de la citadelle", v: BOIS_CITADELLE });
   if (conso.bois > BOIS_CITADELLE) chaqueMois.bois.push({ poste: "Feux des maisons", v: conso.bois - BOIS_CITADELLE });
-  return { stocks: jeu.stocks, hiver: dev.etat("hiver") === "cache" ? new Set() : jeu.manqueHiver(), logement: jeu.logement(), sources: jeu.sources(), capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: conso, batiments, moisActuel: moisDu(horloge.jour), chaqueMois, depenses: jeu.depensesAn() };
+  const nomBat = (id: string) => Object.values(BATIMENT_RESSOURCE).find((b) => b.id === id)?.nom ?? id;
+  const pb = jeu.productionParBatiment();
+  const parBatiment = Object.fromEntries(STOCKS.map((k) => [k, pb[k].map((x) => ({ ...x, nom: nomBat(x.id) }))])) as NonNullable<EtatEco["parBatiment"]>;
+  const bl = jeu.bilans[jeu.bilans.length - 1];
+  const sante = { malades: 0, maladie: 0, froid: bl?.froid ?? 0, faim: Math.max(0, (bl?.morts ?? 0) - (bl?.froid ?? 0)) };
+  return { stocks: jeu.stocks, hiver: dev.etat("hiver") === "cache" ? new Set() : jeu.manqueHiver(), logement: jeu.logement(), sources: jeu.sources(), capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: conso, batiments, moisActuel: moisDu(horloge.jour), chaqueMois, depenses: jeu.depensesAn(), maisons: jeu.base.maisons, sante, parBatiment };
 }
 
 /** La citadelle est posée dès le début de la partie (niveau 1, elle rapporte de l'or). */

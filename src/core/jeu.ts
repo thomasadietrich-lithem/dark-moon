@@ -344,6 +344,22 @@ export class Jeu {
     return p;
   }
 
+  /** C591 : production du mois par type de bâtiment (même calcul que production()), avec leur nombre. */
+  productionParBatiment(): Record<Stock, { id: string; n: number; v: number }[]> {
+    const r = Object.fromEntries(STOCKS.map((k) => [k, [] as { id: string; n: number; v: number }[]])) as Record<Stock, { id: string; n: number; v: number }[]>;
+    const hiver = [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
+    for (const [tuile, b] of this.batiments) {
+      if (!b.produit || b.niveau <= 0) continue;
+      let x = r[b.produit].find((y) => y.id === b.id);
+      if (!x) r[b.produit].push((x = { id: b.id, n: 0, v: 0 }));
+      x.n++;
+      if ((hiver && !this.sansHiver && (b.id === "champs" || b.id === "pecheurs")) || this.enPause(tuile)) continue;
+      x.v += Math.round(productionNiveau(b, b.niveau) * ((this.bataille.corruption[tuile] ?? 0) >= 50 ? 0.5 : 1));
+      if (b.id === "champs") x.v += this.moulin;
+    }
+    return r;
+  }
+
   /** C218 (Thomas, 2026-12-19 11 h 20) : d'où viennent l'or et les habitants chaque mois, poste par poste. */
   sources(): { or: { poste: string; v: number }[]; population: { poste: string; v: number }[] } {
     const loges = Math.min(this.stocks.population, this.logement());
