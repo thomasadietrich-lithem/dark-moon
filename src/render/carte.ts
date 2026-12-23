@@ -1804,6 +1804,8 @@ export class AnimatedMap {
   private refusAnim = new Map<number, number>();
   signalerRefus(id: number): void {
     if (id < 0 || id >= this.fiches.length) return;
+    // une case cachée qu'on ne peut pas explorer ne montre jamais sa forme (Thomas, 23/12)
+    if (this.hidden.has(id) && !this.explorable(id)) return;
     this.refusAnim.set(id, performance.now() / 1000);
   }
   private dessinerRefus(g: CanvasRenderingContext2D, px: number): void {

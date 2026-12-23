@@ -40,10 +40,10 @@ export interface Succes {
 }
 
 export const SUCCES: Succes[] = [
-  { id: "premieres_terres", famille: "campagne", nom: "Les premières terres", cond: "Finir la mission 1", mission: 1, campagne: "lune" },
-  { id: "premier_hiver", famille: "campagne", nom: "Le premier hiver", cond: "Finir la mission 2", mission: 2, campagne: "lune" },
-  { id: "os_lande", famille: "campagne", nom: "Les os de la lande", cond: "Finir la mission 3", mission: 3, campagne: "lune" },
-  { id: "trois_voix", famille: "campagne", nom: "Les trois voix", cond: "Finir la mission 4", mission: 4, campagne: "lune" },
+  { id: "premieres_terres", famille: "campagne", nom: "Les premières terres", cond: "Finir le chapitre 1", mission: 1, campagne: "lune" },
+  { id: "premier_hiver", famille: "campagne", nom: "Le premier hiver", cond: "Finir le chapitre 2", mission: 2, campagne: "lune" },
+  { id: "os_lande", famille: "campagne", nom: "Les os de la lande", cond: "Finir le chapitre 3", mission: 3, campagne: "lune" },
+  { id: "trois_voix", famille: "campagne", nom: "Les trois voix", cond: "Finir le chapitre 4", mission: 4, campagne: "lune" },
   { id: "lune_noire", famille: "campagne", nom: "La Lune Noire", cond: "Finir la campagne", mission: 5, campagne: "lune" },
   { id: "def_peur", famille: "defaite", nom: "Le règne de la peur", cond: "Peur à 100 %", cause: "peur" },
   { id: "def_citadelle", famille: "defaite", nom: "Murs abattus", cond: "Citadelle tombée", cause: "citadelle" },

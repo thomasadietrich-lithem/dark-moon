@@ -1,8 +1,13 @@
 # Journal des versions
 
-## 0.0.415 (2026-12-23)
+## 0.0.416 (2026-12-23)
 - Zones grisées (Thomas, 23/12, mission 3) : rayures et cadenas seulement pour les limites de carte du chapitre, qui ne s'ouvrent jamais. Une case que le scénario ouvre plus tard (fermees_jusqu_a : M1 27 et 36, M2 20, M3 42, 10 et 7) reste dans la brume, sans rayures, et ne s'explore pas avant son objectif ; cachée, elle ne réagit pas au toucher, découverte elle dit « Pas encore accessible. ». Aucun gain « explore » n'ouvre une case grisée.
 - Barre des ressources (Thomas, mission 3 : « trop de ressources en bas à droite ») : en campagne, une ressource absente de la carte et sans stock n'a plus de place (pierre et fer en mission 3).
+
+## 0.0.415 (2026-12-23)
+- Mission 1 (Thomas, 17 h 38) : « Revendiquer 7 régions » au lieu de 12, juste après la Scierie (s01 rév. 64), sablier recalé ; une partie déjà commencée dont l'ordre des objectifs change reprend au premier objectif pas encore fini, au lieu de recommencer.
+- Une case cachée au-delà de la frontière ne réagit plus au toucher (ni contour, ni signe, ni son) : on ne devine plus sa forme (Thomas, 17 h 44).
+- Vocabulaire (Thomas, 17 h 47) : la campagne contient des chapitres ; plus jamais « mission » dans ce que le joueur voit (carte de campagne, fiche, écran de fin, roue, succès, statistiques), en français et en anglais.
 
 ## 0.0.414 (2026-12-23)
 - Brume (Thomas, 16 h 01 : « Les nuages doivent se mouvoir dans une direction », « les zones d'éclaircie […] apparaître et disparaître naturellement », niveau discret) : les nuages glissent vers l'est ; trois éclaircies au plus s'ouvrent sur des terres cachées, laissent deviner le terrain, un peu mieux en zoomant, et se referment. Ni ressource ni ennemi n'y paraît. Dessin par la carte graphique seulement ; rien ne change en qualité « Économique ».
