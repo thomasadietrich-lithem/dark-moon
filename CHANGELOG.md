@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.411 (2026-12-23)
+- Brume (Thomas, 16 h 01 : « Les nuages doivent se mouvoir dans une direction », « les zones d'éclaircie […] apparaître et disparaître naturellement », niveau discret) : les nuages glissent vers l'est ; trois éclaircies au plus s'ouvrent sur des terres cachées, laissent deviner le terrain, un peu mieux en zoomant, et se referment. Ni ressource ni ennemi n'y paraît. Dessin par la carte graphique seulement ; rien ne change en qualité « Économique ».
+
 ## 0.0.410 (2026-12-23)
 - Réactivité (lot 1 de l'audit de l'expérience du joueur, « Oui, tout le lot 1 », Thomas, 15 h 43) : un doigt qui bouge un peu touche quand même la case (12 points au lieu de 6 points cumulés) ; la roue s'ouvre dès que la case est presque centrée (0,3 s au lieu de 0,75 s sur téléphone).
 - Pendant l'annonce d'un objectif, la carte réagit et l'annonce se range au premier toucher. La vitesse choisie reste quand l'objectif change (remplace C173) ; elle revient toujours à ×1 en cas d'invasion, de bande en vue et de prospection.

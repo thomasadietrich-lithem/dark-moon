@@ -35,6 +35,7 @@ import type { LieuPose } from "../core/lieux";
 import { Rng } from "../core/rng";
 import { Fog } from "./brouillard";
 import { FogFx } from "./brouillard_fx";
+import { EclairciesBrume, VENT, nuagesUnis } from "./eclaircies_brume";
 import { Camera, MW, MH } from "../ui/camera";
 import { FONDU_FERMEES } from "../data/cartes";
 import { BIOME_NOM, RESSOURCE_NOM, type Fiche, type Statut, STATUT_COULEUR } from "../data/carte";
@@ -135,6 +136,8 @@ export class AnimatedMap {
   private trous = new Map<number, { x: number; y: number; a: number }>();
   private calqueTrous: HTMLCanvasElement | null = null;
   private dernierTrou = 0;
+  private nuagesVent: HTMLCanvasElement | null = null;
+  private eclairciesBrume = new EclairciesBrume();
   gains: { picto: string; quantite: number; t0: number; x?: number; y?: number }[] = [];
   /** Caisses de prospection à ramasser (C219), en coordonnées de carte. */
   caisses: { stock: string; x: number; y: number; clignote?: boolean }[] = [];
@@ -2371,9 +2374,15 @@ export class AnimatedMap {
     if (gl) {
       // C464 : brouillard vivant, copies, trous des combats, pointillés et nuages du bord en une passe WebGL
       const trous = [...this.trous.values()].slice(0, 4).map((h) => ({ x: h.x, y: h.y, r: 110 + 8 * Math.sin(t * 0.9 + h.x), a: h.a * h.a * (3 - 2 * h.a) }));
+      // le vent et les éclaircies s'arrêtent avec le brouillard vivant (qualité « Économique »)
+      const vivant = this.options.brouillardVivant;
+      const cachees = this.fiches.filter((f) => this.hidden.has(f.id) && !this.fermees.has(f.id));
       gl.dessinerBrume(g, t, {
-        brume: this.fog.layer, bruit: this.fx.noise, front: this.fx.front, lignes: this.fx.lines, nuages: this.tex, version: this.versionBrume,
-        dBrume: [fx, fy], vivant: this.options.brouillardVivant, trous,
+        // les nuages se répètent toutes les 10 cartes : au-delà, on repart de zéro pour garder la précision
+        vent: vivant ? [((t * VENT.x) / MW) % 10, ((t * VENT.y) / MH) % 10] : [0, 0],
+        eclaircies: vivant ? this.eclairciesBrume.maj(t, cachees, { x0: vx0, y0: vy0, x1: vx1, y1: vy1, zoom: cam.zoom }) : [],
+        brume: this.fog.layer, bruit: this.fx.noise, front: this.fx.front, lignes: this.fx.lines, nuages: (this.nuagesVent ??= nuagesUnis(this.tex)), version: this.versionBrume,
+        dBrume: [fx, fy], vivant, trous,
       });
       this.fx.dessinerReculs(g, dt, fx, fy);
     } else {
