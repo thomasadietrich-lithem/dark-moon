@@ -818,6 +818,8 @@ export const EN: Record<string, string> = {
   "Général": "Master",
   "Musique": "Music",
   "Bruitages": "Sound effects",
+  "Vibration": "Vibration",
+  "au toucher": "on touch",
   "10 crans par curseur, tout à gauche = coupé. Les ambiances (vent, foule, combat) suivent les bruitages.": "10 steps per slider, far left = off. Ambiences (wind, crowd, battle) follow sound effects.",
   "pluie, neige, brume": "rain, snow, mist",
   "Qualité visuelle": "Visual quality",

@@ -6,6 +6,7 @@
  * Les écrans sont dessinés à la taille de la maquette (844 × 390) puis agrandis par « zoom » (net, pas étiré).
  */
 declare const __ATELIER__: boolean;
+import { peutVibrer, reglerVibration } from "./appui";
 import { enregistrerPanneau, ouvrirSeul } from "./panneaux";
 import { poserRegistre } from "./registre";
 import type { Horloge } from "../core/calendrier";
@@ -431,6 +432,7 @@ export class Menu {
     this.actions.qualite(PREFS.lire("econome", false));
     this.actions.texte(PREFS.lire("texte", 1));
     this.actions.astuces(PREFS.lire("astuces", true));
+    reglerVibration(PREFS.lire("vibration", true));
   }
 
   /** Échelle de la scène (maquette 844 × 390) : elle remplit l'écran sans déborder. */
@@ -774,7 +776,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
       };
       let c = "";
       if (this.ongletPrm === 0)
-        c = `<h3>${t("Son")}</h3>${cur("son_general", "Général", I.hp)}${cur("son_musique", "Musique", I.note)}${cur("son_bruitages", "Bruitages", I.cloche)}`;
+        c = `<h3>${t("Son")}</h3>${cur("son_general", "Général", I.hp)}${cur("son_musique", "Musique", I.note)}${cur("son_bruitages", "Bruitages", I.cloche)}${peutVibrer() ? `<div class="ligne"><div class="nom">${t("Vibration")}<small>${t("au toucher")}</small></div>${choix("vibration", [["1", "Oui", PREFS.lire("vibration", true)], ["0", "Non", !PREFS.lire("vibration", true)]])}</div>` : ""}`;
       else if (this.ongletPrm === 1) {
         const eco = PREFS.lire("econome", false);
         const grand = PREFS.lire("texte", 1) > 1;
@@ -1018,6 +1020,10 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
             case "texte":
               PREFS.ecrire("texte", Number(v));
               this.actions.texte(Number(v));
+              break;
+            case "vibration":
+              PREFS.ecrire("vibration", v === "1");
+              reglerVibration(v === "1");
               break;
             case "langue":
               setLang(v as "fr" | "en");

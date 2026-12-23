@@ -890,5 +890,6 @@
   "<div class=\"scs{0}\">{1}<div class=\"t\">{2}</div><div class=\"ran\">{3}</div><button class=\"fl p\" aria-label=\"{4}\" hidden>{5}</button><button class=\"fl n\" aria-label=\"{6}\" hidden>{7}</button></div>",
   "{0}<div class=\"g{1}\">{2}</div><div><h3>{3}</h3><p>{4}</p>{5}</div>",
   "<div class=\"sj\" style=\"--s:{0}px\"><div class=\"pap\"></div><svg viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"40.5\" fill=\"none\" stroke=\"#5a3e26\" stroke-width=\".9\" opacity=\".75\"/><circle cx=\"50\" cy=\"50\" r=\"38.6\" fill=\"none\" stroke=\"#5a3e26\" stroke-width=\".35\" opacity=\".6\"/></svg><div class=\"im{1}\" style=\"background-image:url({2})\"></div>{3}{4}</div>",
-  "<div class=\"co\">{0}</div>"
+  "<div class=\"co\">{0}</div>",
+  "button, .obj, .bdo .peur, .bdo canvas.fr, .evt .bil"
 ]
