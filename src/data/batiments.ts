@@ -210,6 +210,15 @@ export const LOGEMENT_PAR_MAISON = 10;
  */
 export const ARRIVEES_PAR_MOIS = 2;
 /**
+ * D41 (Thomas, 2026-12-23 21 h 22 : « les habitants doivent arriver qu'on ait de la place ou pas. Il faut donc la ralentir »,
+ * « Scénario 1 on doit pas être embêté ») : hors mission 1, les nouveaux venus arrivent même sans place libre, plus lentement
+ * (ARRIVEES_SANS_PLACE par mois, aucun en hiver). Ceux qui n'ont pas de toit dorment dehors (pas d'impôt, Peur, froid en hiver).
+ * En mission 1, on garde l'ancienne règle : personne n'arrive sans place libre.
+ */
+export const ARRIVEES_SANS_PLACE = 1;
+export const ARRIVEES_HIVER_SANS_PLACE = 0;
+export const MISSIONS_PLAFONNEES = [1];
+/**
  * C459 (Thomas, 2026-12-21, carte de 15 h 02) : la croissance naturelle dépend de l'état du royaume. Aucune arrivée le mois
  * qui suit une famine ni en Terreur ; en Terreur, des familles partent chaque mois ; greniers pleins = une arrivée de plus.
  */

@@ -13,7 +13,7 @@ import { PALIER_TERRES, PEUR_PALIER_TERRES, PEUR_LUNE_SANG, MULT_LUNE_SANG, PEUR
 import { GATEE_SEUIL, GATEE_PART, GATEE_PLUIE, POURRI_BOIS_PART, POURRI_BOIS_PLUIE } from "../data/nourriture_gatee";
 import { Bataille } from "./combat";
 import { Rng } from "./rng";
-import { CROISSANCE, CITADELLE_PAR_AGE, BATIMENT_RESSOURCE, ARRIVEES_PAR_MOIS, POPULATION_DEPART, LOGEMENT_BASE, LOGEMENT_PAR_MAISON, DEPART_CAMPAGNE, DEPART_LIBRE, TRIBUT_BATIMENT, TRIBUT_CASE, CAISSES, CASES_DE, IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
+import { ARRIVEES_HIVER_SANS_PLACE, ARRIVEES_SANS_PLACE, MISSIONS_PLAFONNEES, CROISSANCE, CITADELLE_PAR_AGE, BATIMENT_RESSOURCE, ARRIVEES_PAR_MOIS, POPULATION_DEPART, LOGEMENT_BASE, LOGEMENT_PAR_MAISON, DEPART_CAMPAGNE, DEPART_LIBRE, TRIBUT_BATIMENT, TRIBUT_CASE, CAISSES, CASES_DE, IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
 
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
 export interface Mois { stock: number; prod: number; conso: number; manque: number }
@@ -435,7 +435,7 @@ export class Jeu {
     const nomBat = (id: string) => id === "citadelle" ? "Revenus de la citadelle" : Object.values(BATIMENT_RESSOURCE).find((b) => b.id === id)?.nom ?? id;
     for (const [id, x] of parBat) if (x.k === "or") or.push({ poste: nomBat(id), v: x.v });
     const arrivees = this.arrivees();
-    const population = [{ poste: "Nouveaux venus (place libre dans les Maisons)", v: arrivees }];
+    const population = [{ poste: "Nouveaux venus", v: arrivees }];
     for (const [id, x] of parBat) if (x.k === "population") population.push({ poste: nomBat(id), v: x.v });
     const dep = this.departs();
     return { or: or.filter((x) => x.v > 0), population: [...population.filter((x) => x.v > 0), ...(dep > 0 ? [{ poste: "Départs (Terreur)", v: -dep }] : [])] };
@@ -463,12 +463,14 @@ export class Jeu {
 
   /** C363 (Thomas, 2026-12-20 10 h 45) : nouveaux venus du mois ; en hiver, les gens emménagent mal (un seul par mois). */
   arrivees(): number {
-    // C459 : personne ne vient le mois qui suit une famine, ni en Terreur
-    if (this.famineMoisPrec || this.peur >= CROISSANCE.terreur) return 0;
     const hiver = !this.sansHiver && moisHiver(this.moisEnCours);
-    // variateur « Les portes ouvertes » : deux fois plus de familles, logées ou non
-    if (this.regle("portes_ouvertes")) return hiver ? PORTES_OUVERTES.hiver : PORTES_OUVERTES.mois;
-    // greniers pleins : une famille de plus est attirée
+    // variateur « Les portes ouvertes » : deux fois plus d'habitants, et il en vient même en hiver
+    if (this.regle("portes_ouvertes")) return hiver ? PORTES_OUVERTES.hiver : ARRIVEES_SANS_PLACE * PORTES_OUVERTES.mult;
+    // D41 (Thomas, 2026-12-23 21 h 36) : hors mission 1, 1 habitant par mois, place ou pas, personne en hiver ;
+    // ni bonus des greniers (« pas lisible »), ni coupure après une famine ou en Terreur (« Non »)
+    if (this.mode === "libre" || !MISSIONS_PLAFONNEES.includes(this.mission)) return hiver ? ARRIVEES_HIVER_SANS_PLACE : ARRIVEES_SANS_PLACE;
+    // mission 1 : règle d'avant (C459), seulement s'il reste de la place
+    if (this.famineMoisPrec || this.peur >= CROISSANCE.terreur) return 0;
     const plein = this.stocks.nourriture >= CROISSANCE.greniersPleins * this.capacite("nourriture") ? CROISSANCE.arriveeGreniers : 0;
     return Math.max(0, Math.min((hiver ? 1 : ARRIVEES_PAR_MOIS) + plein, this.logement() - this.stocks.population));
   }
@@ -599,17 +601,13 @@ export class Jeu {
       bilan.peur += 2;
       this.effrayer(2, "Manque de bois");
     }
-    // C214 (Thomas, 2026-12-19 11 h 05) : des gens sans logis font peur (la Peur ne se voit qu'à partir de la mission 3)
+    // C214 (2026-12-19) remplacé par D41 (Thomas, 2026-12-23 21 h 36 : « Juste impot ») : les sans-logis ne paient pas l'impôt, sans Peur
     const sansLogis = Math.max(0, this.stocks.population - this.logement());
-    if (sansLogis > 0) {
-      const v = Math.min(6, 1 + Math.floor(sansLogis / 5));
-      bilan.peur += v;
-      this.effrayer(v, "Sans-abri");
-    }
     // C226 (Thomas, 2026-12-19 11 h 31) : en hiver, dormir dehors tue (un sur trois chaque mois, au moins un)
     const hiverIci = !this.sansHiver && moisHiver(this.moisEnCours);
     if (sansLogis > 0 && hiverIci) {
       const froid = Math.min(sansLogis, Math.max(1, Math.ceil(sansLogis / 3)));
+      // D41 : Thomas garde la mort par le froid (2026-12-23 21 h 36 : « on garde la mécanique des morts »)
       this.stocks.population -= froid;
       bilan.morts += froid;
       bilan.froid = froid;

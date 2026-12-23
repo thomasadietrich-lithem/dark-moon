@@ -77,13 +77,20 @@ test("le feu a faim : les braseros brûlent du bois, s'éteignent sans bois et s
   assert.deepEqual(j.braserosEteints, []);
 });
 
+const jeuEn = (mois: number): Jeu => {
+  const j = jeuAvec();
+  j.moisEnCours = mois;
+  return j;
+};
+
 test("portes ouvertes : les familles arrivent même sans place", () => {
   const j = jeuAvec("portes_ouvertes");
   j.moisEnCours = 6;
   j.stocks.population = j.logement() + 5;
-  assert.equal(j.arrivees(), PORTES_OUVERTES.mois);
+  assert.equal(j.arrivees(), 2 * jeuEn(6).arrivees());
   j.moisEnCours = 0;
   assert.equal(j.arrivees(), PORTES_OUVERTES.hiver);
+  assert.equal(jeuEn(0).arrivees(), 0, "sans la règle, personne en hiver");
 });
 
 test("une seule escouade, quel que soit l'âge", () => {
