@@ -1042,9 +1042,9 @@ function choixPour(id: number): Choix[] {
     else if (dev.etat("impot_exceptionnel") === "grise") {
       cherche.push({
         // à partir de la mission 3, la taxe s'ouvre avec un objectif de la mission : pas « mission 3 » sur le cadenas
-        picto: "or", nom: tr("Taxe d'urgence"), detail: jeu.mission >= 3 ? tr("Bientôt disponible.") : tr("Se débloque à la mission 3."),
-        duree: 0, sansDuree: true, prix: {}, verrou: jeu.mission >= 3 ? tr("Bientôt") : tr("Mission 3"),
-        bloque: jeu.mission >= 3 ? tr("Bientôt disponible.") : tr("Se débloque à la mission 3."), valider: () => {},
+        picto: "or", nom: tr("Taxe d'urgence"), detail: jeu.mission >= 3 ? tr("Bientôt disponible.") : tr("Se débloque au chapitre 3."),
+        duree: 0, sansDuree: true, prix: {}, verrou: jeu.mission >= 3 ? tr("Bientôt") : tr("Chapitre 3"),
+        bloque: jeu.mission >= 3 ? tr("Bientôt disponible.") : tr("Se débloque au chapitre 3."), valider: () => {},
       });
     }
     // C116 : le passage à l'âge suivant se recherche aussi depuis la citadelle
@@ -1055,7 +1055,7 @@ function choixPour(id: number): Choix[] {
     });
     // C381 (Thomas, 2026-12-20 18 h 16 et 18 h 22) : mission 1, Prospecter visible mais grisé, avec un cadenas
     const m1 = jeu.mode === "campagne" && jeu.mission === 1;
-    const verrouM1 = (picto: string, nom: string): Choix => ({ picto, nom: tr(nom), detail: tr("Se débloque à la mission 2."), duree: 0, sansDuree: true, prix: {}, verrou: tr("Mission 2"), bloque: tr("Se débloque à la mission 2."), valider: () => {} });
+    const verrouM1 = (picto: string, nom: string): Choix => ({ picto, nom: tr(nom), detail: tr("Se débloque au chapitre 2."), duree: 0, sansDuree: true, prix: {}, verrou: tr("Chapitre 2"), bloque: tr("Se débloque au chapitre 2."), valider: () => {} });
     if (m1) ch.push(verrouM1("loupe", "Prospecter"));
     else ch.push({ picto: "loupe", nom: tr("Prospecter"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: cherche });
     // C405 (Thomas, 2026-12-20 19 h 19) : l'éclaireur cherche un type de terrain, pas une ressource
@@ -1330,11 +1330,17 @@ function jeuTap(mx: number, my: number): void {
     if (map.statuts.get(id) === "possede" && !jeu.batiments.has(id)) cibles.touche("c_bat");
     if (id === map.citadelle) { cibles.touche("defense"); cibles.touche("stockage"); cibles.touche("citadelle"); }
   }
+  // Thomas (23/12 17 h 44) : une case cachée au-delà de la frontière ne réagit à rien (ni contour, ni roue, ni signe de
+  // refus, ni son) : sinon on devine sa forme. Les cases à explorer depuis la frontière restent touchables.
+  if (id !== null && map.hidden.has(id) && !map.explorable(id) && map.hidden.size < map.fiches.length) {
+    escouadeChoisie = null;
+    return map.select(null);
+  }
   if (escouadeChoisie !== null) {
     const e = jeu.escouades.find((x) => x.id === escouadeChoisie);
     escouadeChoisie = null;
     // C365 : les escouades ne vont pas sur une contrée fermée
-    if (e && id !== null && map.fermees.has(id)) { toast(tr("Contrée fermée pour cette mission."), id); son.jouer("action_impossible"); return map.select(null); }
+    if (e && id !== null && map.fermees.has(id)) { toast(tr("Contrée fermée dans ce chapitre."), id); son.jouer("action_impossible"); return map.select(null); }
     // C460 (Thomas, 2026-12-21, option 1 validée) : une seule de vos escouades par case ; les autres soutiennent d'à côté
     if (e && id !== null && id !== e.tuile && id !== map.citadelle && jeu.escouades.some((x) => x.id !== e.id && (x.vers ?? x.tuile) === id)) {
       toast(tr("Case déjà tenue : placez-la sur une voisine."), id);
@@ -1384,7 +1390,7 @@ function jeuTap(mx: number, my: number): void {
   }
   // s0x regions_fermees (Thomas, 2026-12-19 16 h) : une contrée fermée ne s'explore ni ne se revendique
   if (map.fermees.has(id)) {
-    toast(tr("Contrée fermée pour cette mission."), id);
+    toast(tr("Contrée fermée dans ce chapitre."), id);
     son.jouer("action_impossible");
     return map.select(null);
   }
@@ -4066,7 +4072,7 @@ function scenario(): void {
     briefingFait = true;
     briefingsVus.add(SC.id);
     horloge.bloquer("briefing", true);
-    evenement.briefing(SC.mission ? `${tr(SC.campagne)} · ${tr("Mission")} ${SC.mission}` : tr(SC.campagne), tr(SC.titre), tr(SC.recit), () => horloge.bloquer("briefing", false), jeu.mode === "libre" ? tr(ANNONCE_LIBRE) : undefined);
+    evenement.briefing(SC.mission ? `${tr("Campagne")} 1 · ${tr("Chapitre")} ${SC.mission}` : tr(SC.campagne), tr(SC.titre), tr(SC.recit), () => horloge.bloquer("briefing", false), jeu.mode === "libre" ? tr(ANNONCE_LIBRE) : undefined);
     return;
   }
   // événements clés : le mois N de la partie (le mois 1 commence à l'arrivée)
@@ -5419,9 +5425,19 @@ function charger(): void {
     appliquerMission();
     // C467 (2026-12-21) : objectifs du scénario changés depuis le début de la partie (ex. M5 rév. 35-37) :
     // la mission repart proprement au lieu de rester bloquée sur un objectif qui n'existe plus
-    if (jeu.mode === "campagne" && jeu.idsObjectifs !== OBJECTIFS.map((o) => o.id).join(",")) {
+    const idsNeufs = OBJECTIFS.map((o) => o.id).join(",");
+    // s01 rév. 64 (Thomas, 23/12) : mêmes objectifs dans un autre ordre = on reprend la partie au premier objectif
+    // pas encore fini, sans repartir du début (un objectif déjà rempli se valide aussitôt)
+    if (jeu.mode === "campagne" && jeu.idsObjectifs && jeu.idsObjectifs !== idsNeufs
+      && [...jeu.idsObjectifs.split(",")].sort().join(",") === OBJECTIFS.map((o) => o.id).sort().join(",")) {
+      const i = OBJECTIFS.findIndex((o) => jeu.objFin[o.id] === undefined);
+      jeu.objectif = i < 0 ? OBJECTIFS.length - 1 : i;
+      jeu.objDebut[OBJECTIFS[jeu.objectif].id] ??= horloge.jour;
+      jeu.idsObjectifs = idsNeufs;
+    }
+    if (jeu.mode === "campagne" && jeu.idsObjectifs !== idsNeufs) {
       effacer(); nouvellePartie("campagne", jeu.mission);
-      toast(tr("Cette mission a changé depuis votre dernière partie : elle recommence au début."));
+      toast(tr("Ce chapitre a changé depuis votre dernière partie : il recommence au début."));
       return;
     }
     // partie libre d'avant la bibliothèque de trames (0.0.358) : sa graine ne redonne plus ni la même carte ni les mêmes

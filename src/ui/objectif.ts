@@ -524,7 +524,7 @@ export class WidgetObjectif {
       this.root.style.visibility = "hidden";
     }
     this.last = key;
-    this.titre.textContent = i < 0 ? tr("Mission accomplie") : `${tr("Objectif")} ${i + 1} / ${OBJECTIFS.length}`;
+    this.titre.textContent = i < 0 ? tr("Chapitre accompli") : `${tr("Objectif")} ${i + 1} / ${OBJECTIFS.length}`;
     if (i >= 0) {
       const pi = document.createElement("span");
       pi.className = "pi";
