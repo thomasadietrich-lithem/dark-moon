@@ -1,10 +1,8 @@
-import { MOIS } from "../core/calendrier";
 /**
  * Ressources (v0.0.14). En bas de l'écran : l'or et la population à part (un nombre), puis une case par ressource,
  * toutes de la même hauteur : picto, jauge du stock (réserve sur capacité), réserve. Toucher une case ouvre le menu
- * économique sur cette ressource ; un onglet « Vue d'ensemble » montre tout (Thomas, 2026-12-16).
- * Vue d'une ressource : stock et capacité, production et consommation par mois, bâtiments de production par niveau,
- * graphique mois par mois (production au-dessus de l'axe, consommation dessous, manque en rouge sous l'axe).
+ * économique sur cette ressource. C591 (Thomas, 2026-12-23) : onglets « Or » et « Population » puis une ressource,
+ * chacun avec des cartes (chiffre et écart du mois) et deux tableaux à pictos, sans courbes.
  */
 import { enregistrerPanneau, ouvrirSeul } from "./panneaux";
 import { tr } from "../i18n/i18n";
@@ -13,14 +11,15 @@ import { AGE_STOCK, NOM_STOCK, PICTO_STOCK, STOCKS, type Stock } from "../data/b
 import type { Horloge } from "../core/calendrier";
 import type { Mois } from "../core/jeu";
 
-/** Mois en cours : capacité du stock et prévision (production, consommation, stock actuel). */
-interface EnCours {
-  cap: number;
-  prod: number;
-  conso: number;
-  stock: number;
-}
-const MOIS_COURT = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+/** C591 : picto devant chaque ligne des tableaux (postes d'or, de dépenses et bâtiments). */
+const PICTO_POSTE: Record<string, string> = {
+  "Revenus de la citadelle": "citadelle", "Loyers des Maisons": "maison", "Impôt des habitants logés": "or",
+  "Tribut des terres": "revendiquee", "Tribut des bâtiments": "maison", "Solde des escouades": "soldats",
+  "Repas des habitants": "population", "Nourriture des escouades": "soldats", "Feux de la citadelle": "citadelle", "Feux des maisons": "maison",
+};
+const PICTO_BATIMENT: Record<string, string> = {
+  champs: "t_champs", elevage: "t_elevage", pecheurs: "t_peche", scierie: "t_bucheron", briqueterie: "t_argiliere", carriere: "t_taille", mine: "t_mine", maisons: "maison",
+};
 
 /** Caisse « réserve presque pleine » (Thomas, 2026-12-22 ; maquette ui_mobile/caisse_stock). */
 const CAISSE = (c: string): string => `<svg viewBox="-12 -12 24 24" width="16" height="16" style="display:block"><g stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><rect x="-8.5" y="-8.5" width="17" height="17" rx="1.5"/><line x1="-8.5" y1="-2.8" x2="8.5" y2="-2.8"/><line x1="-8.5" y1="2.8" x2="8.5" y2="2.8"/><line x1="-8" y1="8" x2="8" y2="-8"/></g></svg>`;
@@ -48,6 +47,12 @@ export interface EtatEco {
   chaqueMois: Record<Stock, { poste: string; v: number }[]>;
   /** Tout ce qui est sorti sur les 12 derniers mois, par poste. */
   depenses: Record<Stock, { poste: string; v: number }[]>;
+  /** C591 : ce que produit chaque type de bâtiment ce mois-ci (nombre, total sur tous les niveaux). */
+  parBatiment?: Record<Stock, { id: string; nom: string; n: number; v: number }[]>;
+  /** C591 : nombre de Maisons. */
+  maisons?: number;
+  /** C591 : santé du mois dernier (malades et maladies : pas encore dans le jeu, 0). */
+  sante?: { malades: number; faim: number; froid: number; maladie: number };
 }
 
 const AGES = ["", "I", "II", "III", "IV", "V"];
@@ -165,6 +170,19 @@ export class BarreRessources {
       .eco .carte small{font-size:11px;letter-spacing:.05em;text-transform:uppercase}
       .eco .carte strong{display:block;font-weight:normal;font-size:22px;line-height:1.2;white-space:nowrap}
       .eco .carte.alerte{border-color:rgba(255,90,70,.7);background:rgba(255,90,70,.12)}
+      .eco .cp>.cartes{flex:none}
+      .eco .carte em{display:block;font-style:normal;font-size:11px;opacity:.85;margin-top:1px;white-space:nowrap}
+      .eco .carte.al-orange{border-color:rgba(243,168,74,.8);background:rgba(243,168,74,.14)}
+      .eco .carte.al-rouge{border-color:rgba(255,90,70,.75);background:rgba(255,90,70,.14)}
+      .eco .deux{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:6px;align-items:start}
+      .eco table.tb{width:100%}
+      .eco table.tb td{text-align:right;white-space:nowrap}
+      .eco table.tb td:first-child{text-align:left;white-space:normal}
+      .eco table.tb th:not(:first-child){text-align:right}
+      .eco table.tb .ic{display:inline-block;width:22px;height:22px;vertical-align:-6px;margin-right:8px}
+      .eco table.tb tr.gain td:not(:first-child){color:#8fd06a}
+      .eco table.tb tr.perte td:not(:first-child){color:#e9a070}
+      .eco table.tb tr.orange td{color:#f3a84a}
       .eco .gr{flex:1;min-height:180px;position:relative;overflow:hidden}
       .eco .gr canvas{position:absolute;left:0;top:0;cursor:crosshair}
       .eco table.src{width:100%;margin:0 0 10px}
@@ -525,432 +543,130 @@ export class BarreRessources {
   private dessinerVue(): void {
     const e = this.etat();
     this.onglets.innerHTML = "";
-    const tab = (label: string, v: Stock | null, p?: string) => {
+    const vue: Stock = this.vue ?? "or";
+    const tab = (label: string, v: Stock, p?: string) => {
       const b = document.createElement("button");
       if (p) b.appendChild(dessin(p, 20, 1));
       b.append(label);
-      b.classList.toggle("on", this.vue === v);
-      if (v && !e.debloque.has(v)) b.classList.add("non");
+      b.classList.toggle("on", vue === v);
+      if (!APART.includes(v) && !e.debloque.has(v)) b.classList.add("non");
       b.onclick = () => this.ouvrir(v);
       this.onglets.appendChild(b);
     };
-    tab(tr("Vue d'ensemble"), null);
+    // C591 (Thomas, 2026-12-23 12 h 40) : « Or » et « Population » remplacent la vue d'ensemble, sans courbes
+    tab(tr("Or"), "or");
+    tab(tr("Population"), "population");
     for (const s of STOCKS) if (!APART.includes(s)) tab(tr(NOM_STOCK[s]), s, PICTO_STOCK[s]);
     this.corps.innerHTML = "";
-    if (this.vue) this.detail(this.vue, e);
-    else this.ensemble(e);
+    if (vue === "or") this.vueOr(e);
+    else if (vue === "population") this.vuePopulation(e);
+    else this.vueRessource(vue, e);
   }
 
-  private ensemble(e: EtatEco): void {
-    // C217 (Thomas, 2026-12-19 11 h 17) : l'or et la population sur le même graphe, chacun avec son échelle
-    const duo = document.createElement("div");
-    duo.className = "duo";
-    const lg = document.createElement("div");
-    lg.className = "leg";
-    lg.innerHTML = `<b>${tr("Or et population")}</b><span><i style="background:#f2c14e"></i>${tr("Or")}</span><span><i style="background:#8fc7e8"></i>${tr("Population")}</span>`;
-    duo.appendChild(lg);
-    this.corps.appendChild(duo);
-    if (e.sources) {
-      const src = document.createElement("table");
-      src.className = "dep src";
-      const ligne = (k: "or" | "population", x: { poste: string; v: number }) =>
-        `<tr><td><i style="background:${k === "or" ? "#f2c14e" : "#8fc7e8"}"></i>${tr(x.poste)}</td><td class="pl"${x.v < 0 ? ' style="color:#ff8a70"' : ""}>${x.v < 0 ? "−" : "+"}${fmt(Math.abs(x.v))} / ${tr("mois")}</td></tr>`;
-      const lignes = [...e.sources.or.map((x) => ligne("or", x)), ...e.sources.population.map((x) => ligne("population", x))];
-      src.innerHTML = `<tr><th>${tr("Sources de revenus")}</th><th>${tr("Chaque mois")}</th></tr>` +
-        (lignes.length ? lignes.join("") : `<tr><td colspan="2">${tr("Rien pour l'instant")}</td></tr>`);
-      this.corps.appendChild(src);
+  /** Cartes du haut : titre, chiffre, et une ligne d'écart sur le mois (verte ou rouge) ou un petit texte. */
+  private cartes(liste: { titre: string; val: string; cls?: string; ecart?: number | null; note?: string; alerte?: "orange" | "rouge" }[]): void {
+    const c = document.createElement("div");
+    c.className = "cartes";
+    c.style.gridTemplateColumns = `repeat(${liste.length},minmax(0,1fr))`;
+    for (const x of liste) {
+      const d = document.createElement("div");
+      d.className = `carte${x.alerte ? ` al-${x.alerte}` : ""}`;
+      let bas = "";
+      if (x.ecart) bas = `<em class="${x.ecart > 0 ? "pl" : "rouge"}">${x.ecart > 0 ? "▲ +" : "▼ −"}${fmt(Math.abs(x.ecart))} ${tr("ce mois-ci")}</em>`;
+      else if (x.note) bas = `<em>${x.note}</em>`;
+      d.innerHTML = `<small>${x.titre}</small><strong class="${x.cls ?? ""}">${x.val}</strong>${bas}`;
+      c.appendChild(d);
     }
-    // C233 : le détail du logement (places des Maisons, logés, sans-logis)
-    if (e.logement !== undefined) {
-      const pop = Math.floor(e.stocks.population), log = e.logement;
-      const t = document.createElement("table");
-      t.className = "dep src";
-      t.innerHTML = `<tr><th>${tr("Logement")}</th><th></th></tr>` +
-        `<tr><td>${tr("Places dans les Maisons")}</td><td class="pl">${log}</td></tr>` +
-        `<tr><td>${tr("Habitants logés")}</td><td class="pl">${Math.min(pop, log)}</td></tr>` +
-        (pop < log ? `<tr><td>${tr("Places libres")}</td><td class="pl">${log - pop}</td></tr>` : "") +
-        (pop > log ? `<tr><td style="color:#f3a84a">${tr("Sans logis (ne paient pas l'impôt)")}</td><td class="pl" style="color:#f3a84a">${pop - log}</td></tr>` : "");
-      this.corps.appendChild(t);
-    }
-    requestAnimationFrame(() => {
-      if (!duo.isConnected) return;
-      const or = [...e.historique.map((h) => h.or.stock), e.stocks.or];
-      const pop = [...e.historique.map((h) => h.population.stock), e.stocks.population];
-      duo.appendChild(this.grapheDuo(or, pop, Math.max(280, duo.clientWidth - 4), 130, e.moisActuel, e.logement));
-    });
-    for (const s of STOCKS) {
-      const ok = e.debloque.has(s);
-      const rg = document.createElement("div");
-      rg.className = ok ? "rg" : "rg non";
-      const p = dessin(PICTO_STOCK[s], 40, 1);
-      p.className = "p";
-      const n = document.createElement("div");
-      const b = document.createElement("b");
-      b.textContent = tr(NOM_STOCK[s]);
-      const sm = document.createElement("small");
-      sm.innerHTML = ok ? `<span class="pl">+${e.production[s]}</span> · <span class="mo">−${e.consommation[s]}</span> / ${tr("mois")}` : `${tr("Âge")} ${AGES[AGE_STOCK[s]]}`;
-      n.append(b, sm);
-      const v = document.createElement("div");
-      v.className = "v";
-      v.textContent = ok ? (Number.isFinite(e.capacite[s]) ? `${fmt(e.stocks[s])} / ${fmt(e.capacite[s])}` : fmt(e.stocks[s])) : "—";
-      rg.append(p, n, v, this.graphe(e.historique.map((h) => h[s]), ok, 150, 40, false, e.moisActuel));
-      if (ok && !APART.includes(s)) rg.onclick = () => this.ouvrir(s);
-      this.corps.appendChild(rg);
-    }
+    this.corps.appendChild(c);
   }
 
-  private detail(s: Stock, e: EtatEco): void {
-    const ok = e.debloque.has(s);
-    // en-tête : picto et quatre chiffres clés en cartes (Thomas, 2026-12-16 : « tu peux faire mieux »)
-    const tete = document.createElement("div");
-    tete.className = "tete";
-    const p = dessin(PICTO_STOCK[s], 64, 1);
-    p.className = "p";
-    const cartes = document.createElement("div");
-    cartes.className = "cartes";
-    const der = e.historique[e.historique.length - 1]?.[s];
-    const carte = (titre: string, val: string, cls = "", alerte = false) =>
-      cartes.insertAdjacentHTML("beforeend", `<div class="carte${alerte ? " alerte" : ""}"><small>${titre}</small><strong class="${cls}">${val}</strong></div>`);
-    carte(tr("Stock"), ok ? `${fmt(e.stocks[s])} / ${fmt(e.capacite[s])}` : "—");
-    carte(tr("Production"), `+${e.production[s]} / ${tr("mois")}`, "pl");
-    carte(tr("Consommation"), `−${e.consommation[s]} / ${tr("mois")}`, "mo");
-    if (ok) carte(tr("Manque le mois dernier"), der?.manque ? `−${der.manque}` : "0", der?.manque ? "rouge" : "", !!der?.manque);
-    else carte(tr("Débloquée"), `${tr("Âge")} ${AGES[AGE_STOCK[s]]}`);
-    tete.append(p, cartes);
-    // bas : bâtiments par niveau et légende
-    const bats = e.batiments[s] ?? [];
+  /** Tableau avec un picto de 22 px devant chaque ligne. */
+  private tableau(titres: string[], lignes: { p?: string | HTMLElement; nom: string; v: string[]; cls?: string }[], vide = tr("Rien pour l'instant")): HTMLTableElement {
     const t = document.createElement("table");
-    const max = Math.max(3, ...bats.map((b) => b.niveaux.length - 1));
-    t.innerHTML = `<tr><th>${tr("Bâtiment")}</th>${Array.from({ length: max }, (_, i) => `<th>${AGES[i + 1]}</th>`).join("")}</tr>` +
-      (bats.length ? bats.map((b) => `<tr><td>${b.nom}</td>${Array.from({ length: max }, (_, i) => `<td>${b.niveaux[i + 1] ?? 0}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${max + 1}">${tr("Aucun bâtiment")}</td></tr>`);
-    const leg = document.createElement("div");
-    leg.className = "leg";
-    leg.innerHTML = `<span><i style="background:#8fd06a"></i>${tr("Gain du mois")}</span><span><i style="background:#e9a070"></i>${tr("Perte du mois")}</span><span><i style="background:#ff5a46"></i>${tr("Manque")}</span><span><i style="background:#f2d27a"></i>${tr("Stock")}</span>`;
-    // foyers de dépenses (Thomas, 2026-12-17 : « comprendre ce qui consomme »)
-    const postes = new Map<string, { mois: number; an: number }>();
-    for (const x of e.chaqueMois[s] ?? []) postes.set(x.poste, { mois: x.v, an: 0 });
-    for (const x of e.depenses[s] ?? []) postes.set(x.poste, { mois: postes.get(x.poste)?.mois ?? 0, an: x.v });
-    const dep = document.createElement("table");
-    dep.className = "dep";
-    const lignes = [...postes].sort((a, b) => b[1].an + 12 * b[1].mois - (a[1].an + 12 * a[1].mois));
-    dep.innerHTML = `<tr><th>${tr("Où elle part")}</th><th>${tr("Chaque mois")}</th><th>${tr("Sur 12 mois")}</th></tr>` +
-      (lignes.length
-        ? lignes.map(([p, v]) => `<tr><td>${tr(p)}</td><td>${v.mois ? `−${fmt(v.mois)}` : "—"}</td><td>${v.an ? `−${fmt(v.an)}` : "—"}</td></tr>`).join("")
-        : `<tr><td colspan="3">${tr("Rien pour l'instant")}</td></tr>`);
-    const bas = document.createElement("div");
-    bas.className = "bas";
-    bas.append(t, dep, leg);
-    // le graphique prend toute la place qui reste, mesurée une fois le panneau posé
-    const gr = document.createElement("div");
-    gr.className = "gr";
-    this.corps.append(tete, gr, bas);
-    requestAnimationFrame(() => {
-      if (!gr.isConnected) return;
-      const ext: EnCours = { cap: e.capacite[s], prod: e.production[s], conso: e.consommation[s], stock: e.stocks[s] };
-      gr.appendChild(this.graphe(e.historique.map((h) => h[s]), ok, Math.max(280, gr.clientWidth), Math.max(180, gr.clientHeight), true, e.moisActuel, ext));
-    });
+    t.className = "tb";
+    t.innerHTML = `<tr>${titres.map((x) => `<th>${x}</th>`).join("")}</tr>`;
+    if (!lignes.length) t.insertAdjacentHTML("beforeend", `<tr><td colspan="${titres.length}">${vide}</td></tr>`);
+    for (const l of lignes) {
+      const tr_ = document.createElement("tr");
+      if (l.cls) tr_.className = l.cls;
+      const td = document.createElement("td");
+      const ic = document.createElement("span");
+      ic.className = "ic";
+      if (typeof l.p === "string") ic.appendChild(dessin(l.p, 22, 1));
+      else if (l.p) ic.appendChild(l.p);
+      td.append(ic, l.nom);
+      tr_.appendChild(td);
+      for (const v of l.v) tr_.insertAdjacentHTML("beforeend", `<td>${v}</td>`);
+      t.appendChild(tr_);
+    }
+    return t;
   }
 
-  /** Deux courbes (or à gauche, population à droite), le dernier point = maintenant ; pointillé = place des Maisons. */
-  private grapheDuo(or: number[], pop: number[], W: number, H: number, moisActuel: number, logement?: number): HTMLCanvasElement {
-    const c = document.createElement("canvas");
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    c.width = W * dpr;
-    c.height = H * dpr;
-    c.style.width = `${W}px`;
-    c.style.height = `${H}px`;
-    const g = c.getContext("2d")!;
-    g.scale(dpr, dpr);
-    const ml = 34, mr = 34, mt = 10, mb = 20;
-    const n = Math.max(2, or.length);
-    const X = (i: number) => ml + ((W - ml - mr) * i) / (n - 1);
-    const echelle = (v: number[]) => {
-      const m = Math.max(10, ...v);
-      const pas = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find((p) => m / p <= 4) ?? 1000;
-      return Math.ceil(m / pas) * pas;
-    };
-    const mOr = echelle(or), mPop = echelle([...pop, logement ?? 0]);
-    const Y = (v: number, m: number) => mt + (H - mt - mb) * (1 - v / m);
-    g.font = "11px Georgia, serif";
-    g.textBaseline = "middle";
-    for (let k = 0; k <= 4; k++) {
-      const py = Math.round(mt + ((H - mt - mb) * k) / 4) + 0.5;
-      g.strokeStyle = k === 4 ? "rgba(242,236,220,.45)" : "rgba(242,236,220,.08)";
-      g.beginPath();
-      g.moveTo(ml, py);
-      g.lineTo(W - mr, py);
-      g.stroke();
-      g.fillStyle = "#f2c14e";
-      g.textAlign = "right";
-      g.fillText(String(Math.round((mOr * (4 - k)) / 4)), ml - 5, py);
-      g.fillStyle = "#8fc7e8";
-      g.textAlign = "left";
-      g.fillText(String(Math.round((mPop * (4 - k)) / 4)), W - mr + 5, py);
-    }
-    g.fillStyle = "rgba(242,236,220,.5)";
-    g.textAlign = "center";
-    g.textBaseline = "alphabetic";
-    for (let i = 0; i < or.length; i++) {
-      const mi = (((moisActuel - (or.length - 1 - i)) % 12) + 12) % 12;
-      if (or.length <= 8 || i % 2 === or.length % 2) g.fillText(i === or.length - 1 ? tr("auj.") : tr(MOIS_COURT[mi]), X(i), H - 5);
-    }
-    if (logement !== undefined) {
-      g.strokeStyle = "rgba(143,199,232,.45)";
-      g.setLineDash([4, 4]);
-      g.beginPath();
-      g.moveTo(ml, Y(logement, mPop));
-      g.lineTo(W - mr, Y(logement, mPop));
-      g.stroke();
-      g.setLineDash([]);
-    }
-    const courbe = (v: number[], m: number, coul: string) => {
-      g.strokeStyle = coul;
-      g.lineWidth = 2.2;
-      g.lineJoin = "round";
-      g.beginPath();
-      v.forEach((x, i) => (i ? g.lineTo(X(i), Y(x, m)) : g.moveTo(X(i), Y(x, m))));
-      g.stroke();
-      g.fillStyle = coul;
-      g.beginPath();
-      g.arc(X(v.length - 1), Y(v[v.length - 1], m), 3.5, 0, Math.PI * 2);
-      g.fill();
-    };
-    courbe(or, mOr, "#f2c14e");
-    courbe(pop, mPop, "#8fc7e8");
-    return c;
+  private deux(a: HTMLElement, b: HTMLElement): void {
+    const d = document.createElement("div");
+    d.className = "deux";
+    d.append(a, b);
+    this.corps.appendChild(d);
   }
 
-  /**
-   * Graphique mois par mois : production au-dessus de l'axe, consommation dessous, et ce qui a manqué en rouge sous
-   * la consommation ; la courbe du stock descend sous zéro du montant manquant (Thomas, 2026-12-16).
-   */
-  private graphe(v: Mois[], ok: boolean, W: number, H: number, complet: boolean, moisActuel = 0, ext?: EnCours): HTMLCanvasElement {
-    const c = document.createElement("canvas");
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    c.width = W * dpr;
-    c.height = H * dpr;
-    c.style.width = `${W}px`;
-    c.style.height = `${H}px`;
-    const g = c.getContext("2d")!;
-    g.scale(dpr, dpr);
-    if (!ok || !v.length) {
-      g.strokeStyle = "rgba(242,236,220,.15)";
-      g.beginPath();
-      g.moveTo(0, H / 2);
-      g.lineTo(W, H / 2);
-      g.stroke();
-      if (complet) {
-        g.fillStyle = "rgba(242,236,220,.5)";
-        g.font = "14px Georgia, serif";
-        g.textAlign = "center";
-        g.fillText(tr("Pas encore de mois écoulé"), W / 2, H / 2 - 10);
-      }
-      return c;
-    }
-    const net = v.map((m) => m.stock - m.manque);
-    // marges : graduations à gauche, mois en bas (version complète)
-    const ml = complet ? 40 : 3, mr = complet ? 12 : 3, mt = complet ? 12 : 3, mb = complet ? 24 : 3;
-    const cap = ext && Number.isFinite(ext.cap) ? ext.cap : 0;
-    // solde du mois (production − consommation) : le graphique ne descend sous zéro que s'il y a du négatif
-    // (Thomas, 2026-12-16 : « le schéma entier devrait se décaler vers le bas si on est en négatif »)
-    const solde = v.map((m) => m.prod - m.conso);
-    const soldeExt = ext ? ext.prod - ext.conso : 0;
-    const haut = Math.max(10, ...net, ...(complet ? solde : []), cap, ext?.stock ?? 0, soldeExt);
-    const bas = Math.max(0, ...net.map((x) => -x), ...(complet ? solde.map((x) => -x) : []), -soldeExt);
-    const pas = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find((p) => (haut + bas) / p <= 6) ?? 1000;
-    const hMax = Math.ceil(haut / pas) * pas, bMax = Math.ceil(bas / pas) * pas;
-    const ky = (H - mt - mb) / (hMax + bMax || 1);
-    const y0 = mt + hMax * ky;
-    const n = Math.max(complet ? 6 : 2, v.length + (ext ? 1 : 0));
-    const bw = (W - ml - mr) / n;
-    const X = (i: number) => ml + bw * (i + 0.5);
-    if (complet) {
-      // graduations
-      g.font = "11px Georgia, serif";
-      g.textAlign = "right";
-      g.textBaseline = "middle";
-      for (let y = -bMax; y <= hMax; y += pas) {
-        const py = y0 - y * ky;
-        g.strokeStyle = y === 0 ? "rgba(242,236,220,.55)" : "rgba(242,236,220,.08)";
-        g.lineWidth = 1;
-        g.beginPath();
-        g.moveTo(ml, Math.round(py) + 0.5);
-        g.lineTo(W - mr, Math.round(py) + 0.5);
-        g.stroke();
-        g.fillStyle = "rgba(242,236,220,.55)";
-        g.fillText(y > 0 ? `+${y}` : y < 0 ? `−${-y}` : "0", ml - 6, py);
-      }
-      // barres : production au-dessus, consommation servie dessous, manque en rouge hachuré à la suite
-      const rond = (x: number, y: number, w: number, h: number, versLeHaut: boolean) => {
-        if (h <= 0) return;
-        const r = Math.min(4, w / 3, h);
-        g.beginPath();
-        if (versLeHaut) g.roundRect(x, y, w, h, [r, r, 0, 0]);
-        else g.roundRect(x, y, w, h, [0, 0, r, r]);
-        g.fill();
-      };
-      const hach = document.createElement("canvas");
-      hach.width = hach.height = 8;
-      const hg = hach.getContext("2d")!;
-      hg.fillStyle = "rgba(255,90,70,.9)";
-      hg.fillRect(0, 0, 8, 8);
-      hg.strokeStyle = "rgba(90,10,10,.6)";
-      hg.lineWidth = 2;
-      hg.beginPath();
-      hg.moveTo(-2, 10);
-      hg.lineTo(10, -2);
-      hg.stroke();
-      const motif = g.createPattern(hach, "repeat")!;
-      g.textAlign = "center";
-      // mois en cours : bande claire et prévision en pointillé (production, consommation, stock actuel)
-      if (ext) {
-        const i = v.length, w = Math.min(34, bw * 0.56), x = X(i) - w / 2;
-        g.fillStyle = "rgba(255,214,120,.07)";
-        g.fillRect(ml + bw * i + 2, mt, bw - 4, H - mt - mb);
-        g.setLineDash([3, 3]);
-        g.lineWidth = 1.4;
-        g.strokeStyle = "#8fd06a";
-        if (soldeExt > 0) g.strokeRect(x, y0 - soldeExt * ky, w, soldeExt * ky);
-        g.strokeStyle = "#e9a070";
-        if (soldeExt < 0) g.strokeRect(x, y0, w, -soldeExt * ky);
-        g.setLineDash([]);
-        g.fillStyle = "#ffd678";
-        g.textBaseline = "alphabetic";
-        g.fillText(tr(MOIS_COURT[moisActuel]), X(i), H - 6);
-      }
-      // capacité du stock
-      if (cap) {
-        const py = Math.round(y0 - cap * ky) + 0.5;
-        g.setLineDash([6, 4]);
-        g.strokeStyle = "rgba(242,210,122,.6)";
-        g.lineWidth = 1;
-        g.beginPath();
-        g.moveTo(ml, py);
-        g.lineTo(W - mr, py);
-        g.stroke();
-        g.setLineDash([]);
-        g.fillStyle = "rgba(242,210,122,.85)";
-        g.textAlign = "left";
-        g.textBaseline = "bottom";
-        g.fillText(`${tr("Capacité")} ${cap}`, ml + 4, py - 2);
-        g.textAlign = "center";
-      }
-      v.forEach((m, i) => {
-        const w = Math.min(34, bw * 0.56), x = X(i) - w / 2;
-        const sd = solde[i];
-        if (sd > 0) {
-          g.fillStyle = "#8fd06a";
-          rond(x, y0 - sd * ky, w, sd * ky, true);
-        } else if (sd < 0) {
-          // déficit : la part couverte par le stock en orange, la part qui a manqué en rouge hachuré, tout au fond
-          const manque = Math.min(m.manque, -sd);
-          g.fillStyle = "#e9a070";
-          rond(x, y0, w, (-sd - manque) * ky, false);
-          if (manque) {
-            g.fillStyle = motif;
-            rond(x, y0 + (-sd - manque) * ky, w, manque * ky, false);
-          }
-        }
-        if (sd) {
-          g.fillStyle = sd > 0 ? "#b8e49a" : m.manque ? "#ff8a78" : "#f0b890";
-          g.textBaseline = sd > 0 ? "bottom" : "top";
-          g.fillText(sd > 0 ? `+${sd}` : `−${-sd}`, X(i), sd > 0 ? y0 - sd * ky - 2 : y0 - sd * ky + 2);
-        }
-        // nom du mois
-        const mo = (((moisActuel - (v.length - i)) % 12) + 12) % 12;
-        g.fillStyle = "rgba(242,236,220,.6)";
-        g.textBaseline = "alphabetic";
-        g.fillText(tr(MOIS_COURT[mo]), X(i), H - 6);
-      });
-    } else {
-      g.strokeStyle = "rgba(242,236,220,.3)";
-      g.beginPath();
-      g.moveTo(0, y0);
-      g.lineTo(W, y0);
-      g.stroke();
-    }
-    // stock : courbe dorée avec aire, sous zéro en rouge quand il a manqué
-    const pts = net.map((y, i) => [X(i), y0 - y * ky] as const);
-    const aire = g.createLinearGradient(0, mt, 0, y0);
-    aire.addColorStop(0, "rgba(242,210,122,.35)");
-    aire.addColorStop(1, "rgba(242,210,122,0)");
-    g.beginPath();
-    g.moveTo(pts[0][0], y0);
-    for (const [x, y] of pts) g.lineTo(x, Math.min(y, y0));
-    g.lineTo(pts[pts.length - 1][0], y0);
-    g.closePath();
-    g.fillStyle = aire;
-    g.fill();
-    g.beginPath();
-    pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-    g.strokeStyle = "#f2d27a";
-    g.lineWidth = complet ? 2.4 : 1.8;
-    g.lineJoin = "round";
-    g.stroke();
-    if (complet) {
-      pts.forEach(([x, y], i) => {
-        g.fillStyle = net[i] < 0 ? "#ff5a46" : "#f2d27a";
-        g.strokeStyle = "#14101e";
-        g.lineWidth = 1.5;
-        g.beginPath();
-        g.arc(x, y, i === pts.length - 1 ? 4.5 : 3, 0, Math.PI * 2);
-        g.fill();
-        g.stroke();
-      });
-      let [lx, ly] = pts[pts.length - 1];
-      let stockFin = Math.round(net[net.length - 1]);
-      if (ext) {
-        const nx = X(v.length), ny = y0 - ext.stock * ky;
-        g.setLineDash([4, 4]);
-        g.strokeStyle = "#f2d27a";
-        g.lineWidth = 2;
-        g.beginPath();
-        g.moveTo(lx, ly);
-        g.lineTo(nx, ny);
-        g.stroke();
-        g.setLineDash([]);
-        g.fillStyle = "#14101e";
-        g.strokeStyle = "#f2d27a";
-        g.beginPath();
-        g.arc(nx, ny, 4.5, 0, Math.PI * 2);
-        g.fill();
-        g.stroke();
-        [lx, ly, stockFin] = [nx, ny, Math.round(ext.stock)];
-      }
-      g.font = "bold 12px Georgia, serif";
-      g.textAlign = lx > W - 70 ? "right" : "left";
-      g.textBaseline = "bottom";
-      g.fillStyle = "#f2d27a";
-      g.fillText(`${tr("Stock")} ${stockFin}`, lx + (g.textAlign === "right" ? -6 : 6), ly - 6);
-      // infobulle au survol ou au toucher d'un mois
-      c.onpointermove = c.onpointerdown = (ev) => {
-        const r = c.getBoundingClientRect();
-        const i = Math.floor((ev.clientX - r.left - ml) / bw);
-        let tip = c.parentElement?.querySelector<HTMLDivElement>(".tip");
-        if (!tip && c.parentElement) {
-          tip = document.createElement("div");
-          tip.className = "tip";
-          c.parentElement.appendChild(tip);
-        }
-        if (!tip) return;
-        const m = v[i];
-        const enCours = ext && i === v.length;
-        if (!m && !enCours) return void (tip.style.display = "none");
-        const mo = enCours ? moisActuel : (((moisActuel - (v.length - i)) % 12) + 12) % 12;
-        const l = (a: string, b: string, cls = "") => `<div><span>${a}</span><b class="${cls}">${b}</b></div>`;
-        tip.innerHTML = `<h5>${tr(MOIS[mo])}${enCours ? ` · ${tr("en cours")}` : ""}</h5>` + (m
-          ? l(tr("Stock"), String(Math.round(m.stock))) + l(tr("Production"), `+${m.prod}`, "pl") + l(tr("Consommation"), `−${m.conso}`, "mo") + (m.manque ? l(tr("Manque"), `−${m.manque}`, "rouge") : "")
-          : l(tr("Stock"), String(Math.round(ext!.stock))) + l(tr("Production"), `+${ext!.prod}`, "pl") + l(tr("Consommation"), `−${ext!.conso}`, "mo"));
-        tip.style.display = "block";
-        const x = X(i);
-        tip.style.left = `${Math.min(W - 160, Math.max(0, x + bw / 2 + 4 > W - 160 ? x - bw / 2 - 164 : x + bw / 2 + 4))}px`;
-        tip.style.top = `${mt + 4}px`;
-      };
-      c.onpointerleave = () => {
-        const tip = c.parentElement?.querySelector<HTMLDivElement>(".tip");
-        if (tip) tip.style.display = "none";
-      };
-    }
-    return c;
+  /** Écart du stock depuis la fin du mois dernier (rien la première fois). */
+  private ecart(s: Stock, e: EtatEco): number | null {
+    const der = e.historique[e.historique.length - 1]?.[s];
+    return der ? Math.round(e.stocks[s] - der.stock) : null;
+  }
+
+  private vueOr(e: EtatEco): void {
+    const rentre = e.sources?.or ?? [];
+    const part = e.chaqueMois.or ?? [];
+    const rev = rentre.reduce((a, x) => a + x.v, 0), dep = part.reduce((a, x) => a + x.v, 0);
+    this.cartes([
+      { titre: tr("Trésor"), val: fmt(e.stocks.or), ecart: this.ecart("or", e) },
+      { titre: tr("Revenus"), val: `+${fmt(rev)} / ${tr("mois")}`, cls: "pl" },
+      { titre: tr("Dépenses"), val: `${dep ? "−" : ""}${fmt(dep)} / ${tr("mois")}`, cls: dep ? "mo" : "" },
+    ]);
+    this.deux(
+      this.tableau([tr("Ce qui rapporte"), tr("Chaque mois")], rentre.map((x) => ({ p: PICTO_POSTE[x.poste] ?? "or", nom: tr(x.poste), v: [`+${fmt(x.v)}`], cls: "gain" }))),
+      this.tableau([tr("Où il part"), tr("Chaque mois")], part.map((x) => ({ p: PICTO_POSTE[x.poste] ?? "or", nom: tr(x.poste), v: [`−${fmt(x.v)}`], cls: "perte" }))),
+    );
+  }
+
+  private vuePopulation(e: EtatEco): void {
+    const pop = Math.floor(e.stocks.population), log = e.logement ?? pop, n = e.maisons ?? 0;
+    const loges = Math.min(pop, log), dehors = Math.max(0, pop - log);
+    const sa = e.sante ?? { malades: 0, faim: 0, froid: 0, maladie: 0 };
+    this.cartes([
+      { titre: tr("Habitants"), val: fmt(pop), ecart: this.ecart("population", e) },
+      { titre: tr("Maisons"), val: `${n} · ${log} ${tr("places")}` },
+      { titre: tr("Sans logis"), val: fmt(dehors), alerte: dehors > 0 ? "orange" : undefined },
+      { titre: tr("Malades"), val: fmt(sa.malades), note: sa.malades ? undefined : tr("tout le monde va bien"), alerte: sa.malades > 0 ? "rouge" : undefined },
+    ]);
+    const flocon = document.createElement("span");
+    flocon.innerHTML = FLOCON.replace('width="18" height="18"', 'width="20" height="20"');
+    this.deux(
+      this.tableau([tr("Logement"), tr("Habitants")], [
+        { p: "maison", nom: tr("Logés dans les {n} Maisons").replace("{n}", String(n)), v: [`${loges} / ${log}`], cls: "gain" },
+        ...(dehors > 0 ? [{ p: "population", nom: tr("Dorment dehors (ne paient pas l'impôt)"), v: [String(dehors)], cls: "orange" }] : []),
+      ]),
+      this.tableau([tr("Santé"), tr("Ce mois")], [
+        { p: "population", nom: tr("Malades"), v: [String(sa.malades)], cls: sa.malades ? "perte" : "" },
+        { p: "nourriture", nom: tr("Morts de faim"), v: [String(sa.faim)], cls: sa.faim ? "perte" : "" },
+        { p: flocon, nom: tr("Morts de froid"), v: [String(sa.froid)], cls: sa.froid ? "perte" : "" },
+        { p: "tombe", nom: tr("Morts de maladie"), v: [String(sa.maladie)], cls: sa.maladie ? "perte" : "" },
+      ]),
+    );
+  }
+
+  private vueRessource(s: Stock, e: EtatEco): void {
+    const ok = e.debloque.has(s);
+    this.cartes([
+      { titre: tr("Stock"), val: ok ? `${fmt(e.stocks[s])} / ${fmt(e.capacite[s])}` : "—", ecart: ok ? this.ecart(s, e) : null, note: ok ? undefined : `${tr("Âge")} ${AGES[AGE_STOCK[s]]}` },
+      { titre: tr("Production"), val: `+${fmt(e.production[s])} / ${tr("mois")}`, cls: "pl" },
+      { titre: tr("Consommation"), val: `${e.consommation[s] ? "−" : ""}${fmt(e.consommation[s])} / ${tr("mois")}`, cls: e.consommation[s] ? "mo" : "" },
+    ]);
+    const prod = e.parBatiment?.[s] ?? [];
+    this.deux(
+      this.tableau([tr("Ce qui produit"), tr("Nombre"), tr("Chaque mois")], prod.map((b) => ({ p: PICTO_BATIMENT[b.id] ?? PICTO_STOCK[s], nom: tr(b.nom), v: [String(b.n), `+${fmt(b.v)}`], cls: "gain" })), tr("Aucun bâtiment")),
+      this.tableau([tr("Où elle part"), tr("Chaque mois")], (e.chaqueMois[s] ?? []).map((x) => ({ p: PICTO_POSTE[x.poste] ?? PICTO_STOCK[s], nom: tr(x.poste), v: [`−${fmt(x.v)}`], cls: "perte" }))),
+    );
   }
 }
