@@ -811,6 +811,13 @@ test("C459 : la croissance de la population suit l'état du royaume", async () =
   assert.equal(j.arrivees(), 0, "mission 1 : personne sans place");
   j.mission = 3;
   assert.equal(j.arrivees(), ARRIVEES_SANS_PLACE, "mission 3 : on arrive même sans place");
+  j.stocks.nourriture = j.capacite("nourriture");
+  assert.equal(j.arrivees(), ARRIVEES_SANS_PLACE, "mission 3 : pas de bonus des greniers");
+  j.famineMoisPrec = true;
+  j.peur = CROISSANCE.terreur;
+  assert.equal(j.arrivees(), ARRIVEES_SANS_PLACE, "mission 3 : ni famine ni Terreur ne coupent les arrivées");
+  j.famineMoisPrec = false;
+  j.peur = 20;
   j.sansHiver = false;
   j.moisEnCours = 12;
   assert.equal(j.arrivees(), 0, "personne en hiver");

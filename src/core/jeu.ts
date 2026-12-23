@@ -418,13 +418,13 @@ export class Jeu {
 
   /** C363 (Thomas, 2026-12-20 10 h 45) : nouveaux venus du mois ; en hiver, les gens emménagent mal (un seul par mois). */
   arrivees(): number {
-    // C459 : personne ne vient le mois qui suit une famine, ni en Terreur
-    if (this.famineMoisPrec || this.peur >= CROISSANCE.terreur) return 0;
     const hiver = !this.sansHiver && [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
-    // greniers pleins : une famille de plus est attirée
+    // D41 (Thomas, 2026-12-23 21 h 36) : hors mission 1, 1 habitant par mois, place ou pas, personne en hiver ;
+    // ni bonus des greniers (« pas lisible »), ni coupure après une famine ou en Terreur (« Non »)
+    if (this.mode === "libre" || !MISSIONS_PLAFONNEES.includes(this.mission)) return hiver ? ARRIVEES_HIVER_SANS_PLACE : ARRIVEES_SANS_PLACE;
+    // mission 1 : règle d'avant (C459), seulement s'il reste de la place
+    if (this.famineMoisPrec || this.peur >= CROISSANCE.terreur) return 0;
     const plein = this.stocks.nourriture >= CROISSANCE.greniersPleins * this.capacite("nourriture") ? CROISSANCE.arriveeGreniers : 0;
-    // D41 : hors mission 1, on arrive même sans place libre, plus lentement (personne en hiver)
-    if (this.mode === "libre" || !MISSIONS_PLAFONNEES.includes(this.mission)) return (hiver ? ARRIVEES_HIVER_SANS_PLACE : ARRIVEES_SANS_PLACE) + (hiver ? 0 : plein);
     return Math.max(0, Math.min((hiver ? 1 : ARRIVEES_PAR_MOIS) + plein, this.logement() - this.stocks.population));
   }
   /** C459 : habitants qui partiront ce mois-ci (Terreur), jamais sous 1 habitant. */
@@ -552,20 +552,15 @@ export class Jeu {
       bilan.peur += 2;
       this.effrayer(2, "Manque de bois");
     }
-    // C214 (Thomas, 2026-12-19 11 h 05) : des gens sans logis font peur (la Peur ne se voit qu'à partir de la mission 3)
+    // C214 (2026-12-19) remplacé par D41 (Thomas, 2026-12-23 21 h 36 : « Juste impot ») : les sans-logis ne paient pas l'impôt, sans Peur
     const sansLogis = Math.max(0, this.stocks.population - this.logement());
-    if (sansLogis > 0) {
-      const v = Math.min(6, 1 + Math.floor(sansLogis / 5));
-      bilan.peur += v;
-      this.effrayer(v, "Sans-abri");
-    }
     // C226 (Thomas, 2026-12-19 11 h 31) : en hiver, dormir dehors tue (un sur trois chaque mois, au moins un)
     const hiverIci = !this.sansHiver && [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
     if (sansLogis > 0 && hiverIci) {
       const froid = Math.min(sansLogis, Math.max(1, Math.ceil(sansLogis / 3)));
-      // D41 (2026-12-23) : les arrivées ne dépendent plus de la place libre ; le froid chasse les sans-abri au lieu de les tuer
-      // (pas de mort compté, donc pas d'étoile perdue pour des arrivées que le joueur n'a pas choisies)
+      // D41 : Thomas garde la mort par le froid (2026-12-23 21 h 36 : « on garde la mécanique des morts »)
       this.stocks.population -= froid;
+      bilan.morts += froid;
       bilan.froid = froid;
     }
     // C459 : en Terreur, des familles fuient la citadelle (jamais sous 1 habitant) ; la famine coupe les arrivées du mois suivant

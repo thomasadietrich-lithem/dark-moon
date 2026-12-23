@@ -246,7 +246,8 @@ const astuces = new Astuces([
   },
   {
     id: "sans_logis_peur",
-    texte: "Des habitants dorment dehors, sans abri contre le froid et la pluie. Ils ne paient pas l'impôt, et leur misère fait monter la Peur.",
+    // D41 (Thomas, 2026-12-23 : « Juste impot ») : les sans-logis ne font plus monter la Peur
+    texte: "Des habitants dorment dehors, sans abri contre le froid et la pluie. Sans toit, ils ne paient pas l'impôt : bâtissez des Maisons.",
     quand: () => jeu.stocks.population > jeu.logement() && dev.actif("peur") && alerteOuverte("sans_logis"),
     // C225 (Thomas, 2026-12-19 11 h 31) : une alerte qui revient de temps en temps, pas sans cesse
     premier: 4,
@@ -2349,7 +2350,7 @@ function draw(): void {
         if (b.plein && !jeu.pleinSignale) { jeu.pleinSignale = true; journal.ajouter("info", tr("Maisons pleines"), tr(jeu.mode === "libre" || (jeu.mission ?? 1) > 1 ? "Les nouveaux venus dormiront dehors : bâtissez des Maisons." : "Bâtissez des Maisons pour accueillir du monde.")); }
         if (!b.plein) jeu.pleinSignale = false;
         if (b.departs) journal.ajouter("alerte", tr("Des familles fuient la citadelle"), tr("La Terreur fait fuir des habitants."));
-        if (b.froid) journal.ajouter("alerte", tr("Le froid chasse les sans-abri"), tr("{n} sans-abri quittent la citadelle pour l'hiver.").replace("{n}", String(b.froid)));
+        if (b.froid) journal.ajouter("alerte", tr("Morts de froid"), tr("{n} sans-abri morts de froid.").replace("{n}", String(b.froid)));
       }
     }
     for (const c of jeu.chantiers) {
@@ -2498,7 +2499,7 @@ function etatEco(): EtatEco {
   const pb = jeu.productionParBatiment();
   const parBatiment = Object.fromEntries(STOCKS.map((k) => [k, pb[k].map((x) => ({ ...x, nom: nomBat(x.id) }))])) as NonNullable<EtatEco["parBatiment"]>;
   const bl = jeu.bilans[jeu.bilans.length - 1];
-  const sante = { malades: 0, maladie: 0, froid: bl?.froid ?? 0, faim: bl?.morts ?? 0 }; // D41 : le froid chasse les sans-abri, il ne les compte plus parmi les morts
+  const sante = { malades: 0, maladie: 0, froid: bl?.froid ?? 0, faim: Math.max(0, (bl?.morts ?? 0) - (bl?.froid ?? 0)) };
   // Thomas (2026-12-23, mission 3 : « trop de ressources en bas à droite », après C512) : en campagne, une ressource
   // absente de la carte et sans stock ne prend pas de place dans la barre
   const absentes = new Set(STOCKS.filter((k) => !surLaCarte(k) && !debloque.has(k) && (jeu.stocks[k] ?? 0) < 1));

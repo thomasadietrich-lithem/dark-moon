@@ -1,8 +1,8 @@
 # Journal des versions
 
 ## 0.0.428 (2026-12-23)
-- Population (D41, Thomas) : à partir de la mission 2 et en partie libre, les nouveaux venus arrivent même sans place libre, plus lentement : 1 par mois (personne en hiver), 1 de plus si les greniers sont pleins. Mission 1 inchangée (personne n'arrive sans place).
-- Le froid chasse les sans-abri au lieu de les tuer : un tiers part chaque mois d'hiver, sans compter de mort (pas d'étoile perdue). Notification « Le froid chasse les sans-abri », ligne « Partis à cause du froid ».
+- Population (D41, Thomas) : à partir de la mission 2 et en partie libre, 1 nouveau venu par mois, qu'il y ait de la place ou non, personne en hiver. Plus de bonus des greniers pleins, et ni la famine ni la Terreur ne coupent ces arrivées. Mission 1 inchangée (personne n'arrive sans place).
+- Sans-abri : ils ne paient pas l'impôt et ne font plus monter la Peur. En hiver, le froid en tue toujours un tiers chaque mois.
 
 ## 0.0.426 (2026-12-23)
 

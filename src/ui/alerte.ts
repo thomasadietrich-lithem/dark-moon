@@ -43,7 +43,7 @@ export class AlerteFamine {
    */
   private texte(stock = 0, besoin = 0, froid = 0): void {
     const html = froid > 0
-      ? `<i>!</i><span><b>${tr("Le froid chasse les sans-abri")}</b>${tr("{n} sans-abri quittent la citadelle pour l'hiver.").replace("{n}", String(froid))}</span>`
+      ? `<i>!</i><span><b>${tr("Morts de froid")}</b>${tr("{n} habitants sont morts dehors ce mois-ci : bâtissez des Maisons.").replace("{n}", String(froid))}</span>`
       : stock > 0
       ? `<i>!</i><span><b>${tr("Disette")}</b>${tr("Plus que {s} de nourriture pour {c} mangés par mois : trouvez-en.").replace("{s}", String(Math.floor(stock))).replace("{c}", String(Math.ceil(besoin)))}</span>`
       : `<i>!</i><span><b>${tr("Famine")}</b>${tr("Les habitants meurent de faim, la peur augmente.")}</span>`;
