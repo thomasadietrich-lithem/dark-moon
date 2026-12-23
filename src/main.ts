@@ -385,7 +385,7 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
   // comprendre que c'est une question d'âge » ; pas de briques avant l'âge II). Les réserves ne suivent que leur prix.
   const px = prixBatiment(bat, n);
   const ageRes = Math.max(1, ...(["argile", "pierre", "fer"] as const).filter((k) => (px[k] ?? 0) > 0).map((k) => CASES_DE[k].age));
-  const ageRequis = Math.min(5, Math.max(bat.id.startsWith("depot_") ? 1 : bat.id === "maisons" ? n - 1 : n, ageRes));
+  const ageRequis = Math.min(5, Math.max(bat.id.startsWith("depot_") ? 1 : bat.id === "maisons" ? (n === 3 ? 1 : n - 1) : n, ageRes));
   if (!jeu.infini && jeu.age < ageRequis) {
     age = ageRequis;
     bloque = tr("Âge {a} requis").replace("{a}", ROMAIN[ageRequis]);
