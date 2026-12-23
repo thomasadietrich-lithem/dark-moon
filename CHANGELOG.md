@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.393
+
+- Sablier : nouveaux temps bon / moyen / mauvais des missions 1 à 3, mesurés par le robot en 0.0.392 (fil EQUILIBRAGE). « Remplir le grenier à 50 » (M2) a maintenant son sablier.
+
 ## 0.0.392
 
 - Missions 1 à 3, 7 objectifs et 4 scènes (accord de Thomas, 23/12 11 h 11, « Oui, tout ajouter » ; fil ÉVÉNEMENTS) : s01 rév. 60 (12 régions, campement case 36, scènes chien_rive et cendres_camp), s02 rév. 71 (seconde Scierie, village case 20, Moulin ; scènes village_barre et part_meunier), s03 rév. 43 (reprise du bois 35, glaisière case 7, meute de la glaise). Mesure « regions », temps du sablier, picto drapeau. Les parties en cours des missions 1 à 3 repartent au début (C467).

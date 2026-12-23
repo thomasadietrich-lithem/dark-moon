@@ -9,17 +9,17 @@ export type Temps = [bon: number, moyen: number, mauvais: number];
 
 /** Campagne : « m<mission>:<objectif> ». */
 export const TEMPS_CAMPAGNE: Record<string, Temps> = {
-  "m1:explore2": [45, 65, 95], "m1:champs1": [25, 45, 75], "m1:scierie": [25, 45, 75], "m1:stock30": [135, 190, 280],
-  "m1:maisons2": [25, 45, 75], "m1:relais": [35, 50, 75], "m1:reg12": [25, 45, 75], "m1:camp": [25, 45, 75], "m1:final": [45, 65, 95],
-  "m1:champs2": [25, 45, 75], "m1:rive": [25, 45, 75],
-  "m2:depot_vivres": [30, 45, 75], "m2:age2": [25, 45, 75], "m2:argiliere": [25, 45, 75], "m2:briqueterie": [145, 205, 300],
-  "m2:final": [105, 150, 220],
-  "m2:pecheurs": [60, 85, 130], "m2:maisons3": [85, 120, 175],
-  "m2:scierie2": [25, 45, 75], "m2:village": [30, 45, 75], "m2:moulin": [25, 45, 75],
-  "m3:reprise_bois": [25, 45, 75], "m3:glaisiere": [30, 45, 75], "m3:meute": [85, 120, 175],
-  "m3:escouade": [45, 60, 90], "m3:traces": [120, 175, 255], "m3:bande1": [35, 55, 80], "m3:poste": [35, 45, 75],
-  "m3:braseros": [35, 50, 75], "m3:final": [105, 150, 220],
-  "m3:cairn_pris": [60, 90, 130], "m3:elevage": [25, 45, 75], "m3:bois_noir": [50, 70, 100], "m3:retour": [50, 70, 105],
+  // M1 à M3 remesurés en 0.0.392 (fil EQUILIBRAGE, 2026-12-23 11 h 36)
+  "m1:explore2": [45, 60, 90], "m1:champs1": [25, 45, 75], "m1:scierie": [25, 45, 75], "m1:stock30": [155, 220, 320],
+  "m1:maisons2": [25, 45, 75], "m1:champs2": [25, 45, 75], "m1:relais": [30, 45, 75], "m1:rive": [25, 45, 75],
+  "m1:reg12": [25, 45, 75], "m1:camp": [25, 45, 75], "m1:final": [25, 45, 75],
+  "m2:depot_vivres": [25, 45, 75], "m2:grenier50": [205, 285, 420], "m2:age2": [45, 65, 100], "m2:scierie2": [25, 45, 75],
+  "m2:village": [60, 80, 120], "m2:argiliere": [25, 45, 75], "m2:briqueterie": [45, 65, 95], "m2:maisons3": [45, 65, 95],
+  "m2:moulin": [25, 45, 75], "m2:pecheurs": [40, 55, 80], "m2:final": [25, 45, 75],
+  "m3:escouade": [25, 45, 75], "m3:traces": [105, 145, 215], "m3:bande1": [35, 50, 75], "m3:poste": [25, 45, 75],
+  "m3:cairn_pris": [65, 95, 140], "m3:elevage": [25, 45, 75], "m3:bois_noir": [25, 45, 75], "m3:retour": [45, 60, 90],
+  "m3:reprise_bois": [30, 55, 110], "m3:glaisiere": [45, 60, 90], "m3:meute": [45, 65, 100], "m3:braseros": [25, 45, 75],
+  "m3:final": [25, 45, 75],
   // M4 et M5 remesurés en 0.0.379 (fil EQUILIBRAGE, 2026-12-22 13 h 09)
   "m4:tour": [65, 90, 130], "m4:impot": [30, 45, 75], "m4:route": [40, 55, 80], "m4:age3": [130, 185, 275],
   "m4:carriere": [280, 400, 590], "m4:conseil": [125, 175, 260], "m4:final": [25, 45, 75],
@@ -32,7 +32,7 @@ export const TEMPS_CAMPAGNE: Record<string, Temps> = {
  * Sans sablier : objectifs d'attente, objectifs à délai (le sable compte alors le délai), et les quatre objectifs trop
  * longs à raccourcir d'abord (fiche EQUILIBRAGE).
  */
-export const SANS_SABLIER = new Set(["m2:grenier50", "m5:tenir", "m5:final", "m5:peur30"]);
+export const SANS_SABLIER = new Set(["m5:tenir", "m5:final", "m5:peur30"]);
 
 /** Parties libres : par objectif de trame (« <trame>:final » pour la fin). Mesures du robot habile, 0.0.362. */
 export const TEMPS_LIBRE: Record<string, Temps> = {
