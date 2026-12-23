@@ -40,6 +40,8 @@ export class Fenetres {
         if (!v) continue;
         const inf = jeu.influence[FAC[f]];
         // trop haute, une faction finit par prendre le pouvoir ; trop basse, elle s'en va
+        // au-delà de 100, la faction prend le pouvoir : la partie est perdue
+        if (inf + v >= 97) s -= 1000;
         s -= v * k * (inf > 80 ? 4 : inf > 60 ? 1.5 : inf > 40 ? 0.7 : inf < 20 ? -0.8 : 0.1);
       }
       return s;

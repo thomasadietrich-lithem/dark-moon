@@ -121,6 +121,38 @@ export class Domaine {
     return null;
   }
 
+  /** Ce que coûtera un objectif (construction, âge, recherche), recherches et case comprises ; vide si on ne sait pas. */
+  prixDe(m: { type?: string; id?: string; but?: number; ressources?: Record<string, number>; prix?: Prix }): Prix {
+    const jeu = this.p.jeu(), a = this.p.arbre();
+    const total: Prix = {};
+    const plus = (x: Prix): void => { for (const [k, v] of Object.entries(x)) total[k as Stock] = (total[k as Stock] ?? 0) + (v ?? 0); };
+    const chercher = (id: string | undefined): void => {
+      const t = TECHNOS.find((x) => x.id === id);
+      if (!t || a?.acquis.has(t.id)) return;
+      plus(t.prix);
+      for (const r of t.requis) chercher(r);
+    };
+    if (m.type === "age") for (let n = jeu.age + 1; n <= (m.but ?? jeu.age + 1); n++) plus(TECHNOS.find((x) => x.id === `age${n}`)?.prix ?? {});
+    else if (m.type === "recherche") chercher(m.id);
+    else if (m.type === "renover_lieu") plus(m.prix ?? {});
+    else if (m.type === "stock") plus((m.ressources ?? {}) as Prix);
+    else if (m.type === "construit" && m.id && m.id in BATIMENT_DE) {
+      const k = BATIMENT_DE[m.id], bat = Object.values(BATIMENT_RESSOURCE).find((b) => b.id === m.id)!;
+      if (this.produit(k)) return {};
+      plus(prixBatiment(bat, 1));
+      chercher(TECHNOS.find((x) => x.ligne === LIGNE_BATIMENT[bat.id] && x.niveau === 1)?.id);
+      if (!this.p.map().fiches.some((f) => f.ressource === k && this.possede(f.id))) plus({ or: 16 });
+    }
+    return total;
+  }
+
+  /** Or qu'une case de plus rapporte par mois : le tribut, et un peu plus si on peut y bâtir. */
+  gainCase(id: number): number {
+    const r = this.p.map().fiches[id]?.ressource as string | null;
+    const k = Object.keys(CASES_DE).find((x) => CASES_DE[x].cases.includes(r ?? ""));
+    return 1 + (k && CASES_DE[k].age <= this.p.jeu().age ? 0.5 : 0);
+  }
+
   explorer(id: number, garder = false): Envie | null {
     const map = this.p.map();
     if (!map.explorable(id) || this.occupee(id) || this.refusee(id)) return null;
@@ -183,12 +215,12 @@ export class Domaine {
   }
 
   /** Prix en or d'un achat, toutes ressources comprises : les briques, la pierre et le fer sont longs à produire. */
-  private valeur(p: Prix): number {
+  valeur(p: Prix): number {
     return (p.or ?? 0) + 0.9 * (p.bois ?? 0) + 2 * (p.argile ?? 0) + 3 * (p.pierre ?? 0) + 5 * (p.fer ?? 0);
   }
 
   /** Ce que coûtent les recherches qui manquent pour ce bâtiment à ce niveau ; infini si l'âge ou la mission l'interdit. */
-  private prixRecherche(batiment: string, niveau: number): number {
+  prixRecherche(batiment: string, niveau: number): number {
     const a = this.p.arbre();
     let t = TECHNOS.find((x) => x.ligne === LIGNE_BATIMENT[batiment] && x.niveau === niveau);
     if (!t) return Infinity;

@@ -9,13 +9,16 @@ npm run robot -- libre:12345                  # une partie libre
 npm run robot -- 5 --premiere 11 --journal    # graine 11, avec tout ce qu'il décide
 ```
 
-Options : `--profil habile|moyen|neutre`, `--paralleles N` (parties en même temps), `--jours N` (arrêt au plus tard).
+Options : `--profil debutant|moyen|habile|neutre|honnete`, `--paralleles N` (parties en même temps), `--jours N` (arrêt au plus tard).
 Une ligne `TABLEAU {…}` par partie, puis un résumé par mission. Même version, même graine et même profil = même partie sur une même machine ; entre deux machines (GitHub), quelques jours peuvent changer.
 Il faut Playwright et son Chromium sur la machine.
 
 - `horloge.js` : temps et hasard de la page, commandés par le robot (une partie dure 10 à 20 secondes).
 - `brancher.mjs`, `prises.ts` : ce que le robot peut voir et toucher ; profils de joueur.
-- `cerveau.ts` : ce qu'il veut, dans l'ordre ; `domaine.ts` : cases, bâtiments, recherches ; `armee.ts` : escouades ;
+- `choix.ts` : le poids de chaque envie (survie, défense, objectif, placement…), pour choisir la plus utile.
+- `chrono.ts` : durée en minutes réelles pour un joueur, avec toutes les hypothèses (vitesse, lecture, réflexion). Résultat
+  à la fin du passage et dans `dist/durees_<profil>.json`. Ce sont des estimations, à recaler sur de vrais joueurs.
+- `cerveau.ts` : ce qu'il veut, pesé ; `domaine.ts` : cases, bâtiments, recherches ; `armee.ts` : escouades ;
   `fenetres.ts` : événements et audiences.
 
 ## Le contrôle
@@ -30,8 +33,9 @@ règles sont vérifiées à chaque image. Résultat dans `dist/controle/` : `rap
 - `espion*.ts` : ce qui est vraiment peint à l'écran.
 - `connus.json` : défauts déjà signalés, qui ne bloquent pas. **Retirer la ligne dès que le défaut est corrigé.**
 
-Un défaut nouveau bloque la mise en ligne. Quatre règles sont seulement « à relire », parce qu'elles dépendent aussi de la
-façon de jouer du robot : objectif rempli d'avance, objectif sans progrès, ennemis trop tardifs, temps trop calme.
+Un défaut nouveau bloque la mise en ligne. Cinq règles sont seulement « à relire », parce qu'elles dépendent aussi de la
+façon de jouer du robot : objectif rempli d'avance, objectif sans progrès, ennemis trop tardifs, temps trop calme,
+durée médiane hors de la cible de `cibles.json` (le passage rapide s'arrête à 450 jours : missions 4 et 5 jugées la nuit).
 
 Une défaite ne prouve pas qu'une mission est impossible. Une victoire prouve qu'elle est gagnable.
 - **Trajets (C576)** : `npm run controle` vérifie aussi, sur les missions 1 à 5 et 6 parties libres, que les trajets d'escouade ne passent ni sur l'eau hors d'un pont, ni en barque sans la recherche, ni sous la brume, et suivent l'axe des ponts (4 px au plus). Un défaut bloque la mise en ligne. Code : scripts/robot/trajets.mjs.
