@@ -676,7 +676,7 @@ export class Menu {
     const gagnees = PREFS.lire("campagne_gagnees", Number(localStorage.getItem("dm_campagne") ?? 0) || 0);
     if (e === "accord") {
       return `<div class="conf panel accord"><h2>${t("Aider à améliorer le jeu ?")}</h2>
-<p>${t("Moon Crown peut envoyer à LTH Studio quelques chiffres sur vos parties : missions jouées, victoires, défaites et choix des événements.")} ${t("Ils servent aussi à situer votre niveau parmi les joueurs, sans dire qui vous êtes.")}</p>
+<p>${t("Moon Crown peut envoyer à LTH Studio quelques chiffres sur vos parties : chapitres joués, victoires, défaites et choix des événements.")} ${t("Ils servent aussi à situer votre niveau parmi les joueurs, sans dire qui vous êtes.")}</p>
 <p>${t("Un numéro tiré au hasard remplace votre nom. Aucune adresse, aucun contact, aucune publicité.")}</p>
 <p class="peu">${t("Vous pourrez changer d'avis à tout moment dans Paramètres > Jeu.")}</p>
 <div class="rang"><button class="btn sec" data-a="accordnon">${t("Non merci")}</button><button class="btn" data-a="accordoui">${t("Oui, j'accepte")}</button></div></div>`;
@@ -707,7 +707,7 @@ export class Menu {
       const offre = (g: string, nom: string, txt: string, q: string, prix: string, vedette = false) =>
         `<div class="offre panel${vedette ? " vedette" : ""}">${vedette ? `<div class="badge">${t("Nouveau")}</div>` : ""}<div class="img"><img src="${gravure(g)}" alt=""></div><div class="corps"><b>${t(nom)}</b><span>${t(txt)}</span><div class="q">${t(q)}</div><button class="btn" data-a="acheter">${prix}</button></div></div>`;
       return `${retour}<div class="haut kick">${t("Boutique")}</div><button class="restaurer" data-a="restaurer">${t("Restaurer mes achats")}</button>
-<div class="shop">${offre("guetteur", "Les Marches du Nord", "La neige ne fond plus. Les morts marchent sur la glace.", "Chapitre II · 5 missions", "4,99 €", true)}${offre("ecarlate", "La Nuit écarlate", "Une lune de sang qui ne se couche jamais.", "Scénario · 1 longue partie", "2,99 €")}${offre("lac", "Le Lac aux brumes", "Gouverner deux rives qu'un lac sépare.", "Scénario · 1 longue partie", "2,99 €")}</div>`;
+<div class="shop">${offre("guetteur", "Les Marches du Nord", "La neige ne fond plus. Les morts marchent sur la glace.", "Campagne 2 · 5 chapitres", "4,99 €", true)}${offre("ecarlate", "La Nuit écarlate", "Une lune de sang qui ne se couche jamais.", "Scénario · 1 longue partie", "2,99 €")}${offre("lac", "Le Lac aux brumes", "Gouverner deux rives qu'un lac sépare.", "Scénario · 1 longue partie", "2,99 €")}</div>`;
     }
     if (e === "succes") return menuSuccesHtml(profilSucces(), this.familleVue);
     if (e === "libre") return libreHtml(partiesDuJour(Date.now()), this.jourVue, Date.now(), t, gravure, PREFS.lire<Record<string, number>>("etoiles", {}), __ATELIER__);
@@ -733,10 +733,10 @@ export class Menu {
       const m = MISSIONS[v];
       const ouverte = v < ECRITES && v <= gagnees;
       const n = etoiles[`s0${v + 1}`] ?? 0;
-      const res = n > 0 ? `<span class="et">${"★".repeat(n)}${"☆".repeat(5 - n)}</span>` : `<span class="pas">${t(ouverte ? "pas encore jouée" : "verrouillée")}</span>`;
-      return `<div class="titrecamp"><button class="dos" data-a="retour">‹</button><div><div class="t1">${t("La Lune Noire")}</div><div class="t2">${t("Chapitre")} I · ${t("Les Marches de brume")}</div></div></div>
+      const res = n > 0 ? `<span class="et">${"★".repeat(n)}${"☆".repeat(5 - n)}</span>` : `<span class="pas">${t(ouverte ? "pas encore joué" : "verrouillé")}</span>`;
+      return `<div class="titrecamp"><button class="dos" data-a="retour">‹</button><div><div class="t1">${t("La Lune Noire")}</div><div class="t2">${t("Campagne")} 1 · ${t("Les Marches de brume")}</div></div></div>
 <div class="camp"><svg class="carte" width="844" height="390" viewBox="0 0 844 390">${svg}</svg></div>
-<div class="fiche panel"><div class="illu"><img src="${gravure(m.grav)}" alt=""></div><div class="fc"><div class="kick">${t("Mission")} ${v + 1}</div><b>${t(m.nom)}</b><div class="desc">${t(m.txt)}</div>${ficheCarte(v + 1, t)}<div class="mres">${t("Votre meilleur résultat :")} ${res}</div>${ouverte ? `<button class="btn" data-a="mission">${t("Jouer")}</button>` : `<div class="verrou"><svg width="18" height="20" viewBox="-6 -6 12 14">${CAD}</svg><span>${v < ECRITES ? t("Terminez d'abord la mission {n}").replace("{n}", String(v)) : t("Bientôt disponible")}</span></div>`}</div></div>`;
+<div class="fiche panel"><div class="illu"><img src="${gravure(m.grav)}" alt=""></div><div class="fc"><div class="kick">${t("Chapitre")} ${v + 1}</div><b>${t(m.nom)}</b><div class="desc">${t(m.txt)}</div>${ficheCarte(v + 1, t)}<div class="mres">${t("Votre meilleur résultat :")} ${res}</div>${ouverte ? `<button class="btn" data-a="mission">${t("Jouer")}</button>` : `<div class="verrou"><svg width="18" height="20" viewBox="-6 -6 12 14">${CAD}</svg><span>${v < ECRITES ? t("Terminez d'abord le chapitre {n}").replace("{n}", String(v)) : t("Bientôt disponible")}</span></div>`}</div></div>`;
     }
     if (e === "savoir") {
       return `<div class="liste panel"><div class="kick" style="text-align:center">${t("En savoir plus")}</div>
@@ -795,7 +795,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
       const prm = `<div class="prm panel"><div class="onglets"><div class="kick">${t("Paramètres")}</div>${og(0, I.hp, "Son")}${og(1, I.oeil, "Affichage")}${og(3, I.globe, "Langue")}${og(2, I.manette, "Jeu")}</div><div class="contenu"><button class="fermer" data-a="retour">✕</button>${c}</div>${e === "conf" ? '<div class="voile"></div>' : ""}</div>`;
       if (e === "prm") return prm;
       return `${prm}<div class="conf panel"><div class="etapes"><span>1 · ${t("Effacer…")}</span><span class="on">2 · ${t("Confirmer")}</span></div><h2>${t("Effacer toute la progression ?")}</h2>
-<p>${t("Missions, étoiles et succès seront perdus. On ne pourra pas revenir en arrière.")}</p>
+<p>${t("Chapitres, étoiles et succès seront perdus. On ne pourra pas revenir en arrière.")}</p>
 <div class="rang"><button class="btn sec" data-a="retour">${t("Annuler")}</button><button class="btn dangerfort" data-a="effacerok">${t("Oui, tout effacer")}</button></div></div>`;
     }
     // fin de partie
@@ -809,7 +809,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
       echeance: "L'objectif n'a pas été rempli à temps.",
       hiver: "L'hiver est arrivé sur des greniers vides. Vous n'aviez pas rentré assez de nourriture, et le duc vous a rappelé.",
     };
-    const cause = f.victoire ? f.texte ?? "Mission accomplie." : f.texte ?? CAUSES[f.cause] ?? CAUSES.echeance;
+    const cause = f.victoire ? f.texte ?? "Chapitre accompli." : f.texte ?? CAUSES[f.cause] ?? CAUSES.echeance;
     let et = "";
     if (f.victoire && f.etoiles > 0) {
       et = `<div class="etoiles${f.etoiles >= 3 ? "" : " arg"}">`;
@@ -826,7 +826,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
 ${placesHtml(s.succes, s.mieuxQue)}
 <div class="avis"><span class="lab">${t("Votre avis")}</span><span class="note n1">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span><span class="sepv"></span><button class="plume" data-plume>${PLUME}<span>${t("Écrire un commentaire")}</span></button></div>
 ${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
-<div class="act">${f.suivante ? `<button class="btn" data-a="suivante">${t("Mission suivante")}</button>` : ""}<button class="btn${f.suivante ? " sec" : ""}" data-a="rejouer">${t("Rejouer")}</button><button class="btn sec" data-a="voircarte">${t("Voir la carte")}</button><button class="btn sec verrou" disabled title="${t("Bientôt")}">${CADENAS}${t("Mode sans fin")}</button><button class="btn sec" data-a="principal">${t("Menu principal")}</button></div></div>`;
+<div class="act">${f.suivante ? `<button class="btn" data-a="suivante">${t("Chapitre suivant")}</button>` : ""}<button class="btn${f.suivante ? " sec" : ""}" data-a="rejouer">${t("Rejouer")}</button><button class="btn sec" data-a="voircarte">${t("Voir la carte")}</button><button class="btn sec verrou" disabled title="${t("Bientôt")}">${CADENAS}${t("Mode sans fin")}</button><button class="btn sec" data-a="principal">${t("Menu principal")}</button></div></div>`;
   }
 
   /** Actions des boutons de l'écran affiché. */

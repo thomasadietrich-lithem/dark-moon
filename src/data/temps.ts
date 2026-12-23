@@ -12,7 +12,7 @@ export const TEMPS_CAMPAGNE: Record<string, Temps> = {
   // M1 à M3 remesurés en 0.0.392 (fil EQUILIBRAGE, 2026-12-23 11 h 36)
   "m1:explore2": [45, 60, 90], "m1:champs1": [25, 45, 75], "m1:scierie": [25, 45, 75], "m1:stock30": [155, 220, 320],
   "m1:maisons2": [25, 45, 75], "m1:champs2": [25, 45, 75], "m1:relais": [30, 45, 75], "m1:rive": [25, 45, 75],
-  "m1:reg12": [25, 45, 75], "m1:camp": [25, 45, 75], "m1:final": [25, 45, 75],
+  "m1:reg12": [100, 140, 205], "m1:camp": [25, 45, 75], "m1:final": [25, 45, 75],
   "m2:depot_vivres": [25, 45, 75], "m2:grenier50": [205, 285, 420], "m2:age2": [45, 65, 100], "m2:scierie2": [25, 45, 75],
   "m2:village": [60, 80, 120], "m2:argiliere": [25, 45, 75], "m2:briqueterie": [45, 65, 95], "m2:maisons3": [45, 65, 95],
   "m2:moulin": [25, 45, 75], "m2:pecheurs": [40, 55, 80], "m2:final": [25, 45, 75],
