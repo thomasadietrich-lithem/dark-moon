@@ -988,6 +988,8 @@ export const EN: Record<string, string> = {
   "Tribut des terres": "Land tribute",
   "Tribut des bâtiments": "Building tribute",
   "Nouveaux venus (place libre dans les Maisons)": "Newcomers (free room in the Houses)",
+  "Nouveaux venus": "Newcomers",
+  "Les nouveaux venus dormiront dehors : bâtissez des Maisons.": "Newcomers will sleep outside: build Houses.",
   "Sources de revenus": "Sources of income",
   "Revenus de la citadelle": "Citadel income",
   "Des habitants dorment dehors, sans abri contre le froid et la pluie. Sans toit, ils ne paient pas l'impôt : bâtissez des Maisons.": "Some people are sleeping outside, with no shelter from the cold and rain. Without a roof, they pay no taxes: build Houses.",
