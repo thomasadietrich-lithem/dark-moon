@@ -22,9 +22,10 @@ function dessiner(cv: HTMLCanvasElement, alpha: number[], dec = 0, brume = 1, gr
     if (al <= 0) continue; // comme la maquette : un plan caché ne tire aucun hasard
     const ph = [R() * 6, R() * 6, R() * 6];
     g.globalAlpha = al;
-    const t = k / (N - 1), base = H * (0.6 + 0.055 * k + 0.004 * k * k), amp = H * (0.055 - 0.004 * k), px = dec * (0.15 + t * 0.85) * W * 0.35;
+    const t = k / (N - 1), base = H * (k === 0 ? 0.625 : 0.6 + 0.055 * k + 0.004 * k * k), amp = H * (k === 0 ? 0.03 : 0.055 - 0.004 * k), // D44 : colline du fond basse et douce
+      px = dec * (0.15 + t * 0.85) * W * 0.35;
     const FORME = [
-      (u: number) => 0.9 * Math.pow(Math.abs(Math.sin(u * 4.2 + ph[0])), 0.6) + 0.35 * Math.sin(u * 11 + ph[1]),
+      (u: number) => 0.55 * Math.sin(u * 2.4 + ph[0]) + 0.3 * Math.sin(u * 5.3 + ph[1]),
       (u: number) => 0.7 * Math.sin(u * 2.1 + ph[0]) + 0.25 * Math.sin(u * 7.3 + ph[1]) - 0.9 * bosse(u, 0.62, 0.1),
       (u: number) => 1.1 * bosse(u, 0.18, 0.16) + 0.5 * bosse(u, 0.78, 0.22) + 0.15 * Math.sin(u * 9 + ph[2]) - 0.4,
       (u: number) => 0.6 * Math.sin(u * 3.4 + ph[1]) - 0.8 * bosse(u, 0.4, 0.12) + 0.6 * (u - 0.5),
@@ -39,7 +40,7 @@ function dessiner(cv: HTMLCanvasElement, alpha: number[], dec = 0, brume = 1, gr
     for (let x = 0; x <= W; x += 4) g.lineTo(x, Y(x));
     g.lineTo(W, H);
     g.fill();
-    if (k > 0) {
+    {
       const taille = H * (0.016 + 0.11 * t * t * t), pas = taille * (0.55 + R() * 0.2);
       const s0 = s;
       s = 1000 + k * 97; // arbres stables quand le décor glisse

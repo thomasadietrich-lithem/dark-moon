@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.0.429 (2026-12-23)
+
+- D44 (Thomas, 21 h 30, « Good enough pour l'instant envoie ») : décor du menu, la colline du fond est plus basse et plus douce, bordée d'arbres ; plus de pointe à droite.
+- D34, D35, D39 (Thomas, version B « avec les titres », accord 21 h 47) : écran Nouvelle partie en deux colonnes titrées : Campagne (1 à jouer, 2 et 3 « Bientôt », bouton Boutique si elle est ouverte) et Partie libre (grande carte, grisée avec cadenas tant qu'elle est fermée). « Partie libre » devient « Free play » en anglais.
+- D45 (Thomas) : menu principal, la phrase « Campagne ou partie libre » sous « Nouvelle partie » est retirée.
+- s03 rév. 52, s04 rév. 45, s05 rév. 63 (ÉVÉNEMENTS) : l'alerte « Sans-abri » ne dit plus que leur misère fait monter la Peur (accord avec D41).
+
+
 ## 0.0.428 (2026-12-23)
 - Population (D41, Thomas) : à partir de la mission 2 et en partie libre, 1 nouveau venu par mois, qu'il y ait de la place ou non, personne en hiver. Plus de bonus des greniers pleins, et ni la famine ni la Terreur ne coupent ces arrivées. Mission 1 inchangée (personne n'arrive sans place).
 - Sans-abri : ils ne paient pas l'impôt et ne font plus monter la Peur. En hiver, le froid en tue toujours un tiers chaque mois.
