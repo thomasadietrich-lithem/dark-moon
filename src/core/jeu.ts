@@ -112,10 +112,14 @@ export class Jeu {
   casesPossedees = 0;
   casesBaties = 0;
 
-  /** Prépare une nouvelle partie : en partie libre, l'or et le bois de départ sont tirés à la graine. */
+  /**
+   * Prépare une nouvelle partie : en partie libre, l'or et le bois de départ sont tirés à la graine. `graine` vient de
+   * l'heure de lancement ; une partie du jour garde la sienne, pour que tous les joueurs aient la même météo et les mêmes
+   * tirages (comparaison entre joueurs, Thomas, 2026-12-23).
+   */
   commencer(mode: "campagne" | "libre", graine: number, departMission?: Record<string, number | string>): void {
     this.mode = mode;
-    const rng = new Rng(graine);
+    const rng = new Rng(mode === "libre" && this.graine ? this.graine : graine);
     // C432 : la météo et le hasard des règles suivent la graine de la partie
     this.meteo = etatMeteoNeuf(rng.int(1, 2 ** 30));
     this.rngEtat = rng.int(1, 2 ** 30);
