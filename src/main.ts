@@ -4386,7 +4386,7 @@ function insererObjectif(it: { id: string; place: number; base: number }): void 
 
 /** Règle le jeu sur le scénario de la partie (mission ou partie libre) : objectifs, widgets, dévoilement, calendrier. */
 function appliquerMission(): void {
-  bandesVues.clear();
+  oublierBandesVues();
   SC = (jeu.mode === "libre" ? jeu.scenarioLibre : undefined) ?? scenarioDe(jeu.mode ?? "campagne", jeu.mission ?? 1, jeu.graine);
   // C457 (Thomas, 2026-12-21 15 h 01 : « on retire la boussole qui est dessus ») : les cases de l'éclaireur seul ne sont
   // plus explorables à la main (aucune boussole, aucun bouton qui mène au refus)
@@ -4967,6 +4967,17 @@ function ombresBandes(g: CanvasRenderingContext2D, liste: DispoBande[], t: numbe
 /** Dernières places hors mêlée (escouades, bandes), en coordonnées de carte. */
 const derniereA = new Map<number, [number, number]>();
 const derniereE = new Map<number, [number, number]>();
+/**
+ * Point d'où une bande glisse vers sa place, SANS le décalage d'arrivée (ARRIVEE_BANDE). Rangé avec ce décalage, il s'y
+ * ajoutait à chaque image : à 60 images par seconde, la bande était dessinée à 6 500 px de sa case, hors de la carte
+ * (Thomas, 2026-12-22 et 23 : « les squelettes n'apparaissent pas »).
+ */
+const glisseE = new Map<number, [number, number]>();
+/** Les numéros de bande repartent de 1 à chaque partie : rien de l'affichage d'une partie ne doit rester pour la suivante. */
+function oublierBandesVues(): void {
+  for (const m of [reposBandes, fonduBandes, fonduT, vueEn, derniereA, derniereE, glisseE, annonceFront]) m.clear();
+  bandesVues.clear();
+}
 let tGlisse = 0, jGlisse = 0;
 /** Passe « brume » des bandes : ombres qui rôdent, bandes visibles sous les nuages (C521) et leurs flèches, « z z z ». */
 function bandesSurBrume(g: CanvasRenderingContext2D, liste: DispoBande[], annonces: AnnonceBande[], t: number, px: number, jour: number): void {
@@ -5148,7 +5159,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     // C504 (Thomas : « ils pop ailleurs ») : une bande qui s'arrête (arrivée, marche interrompue, place changée sur
     // sa case) glisse jusqu'à sa place au lieu d'y sauter
     if (b.vers === undefined) {
-      const avant = derniereE.get(b.id);
+      const avant = glisseE.get(b.id);
       if (avant && Math.hypot(avant[0] - x, avant[1] - y) > 0.5) {
         // C535 : à allure de marche (25 px par jour de jeu), plus jamais un saut en 0,2 s
         const dist = Math.hypot(x - avant[0], y - avant[1]);
@@ -5188,6 +5199,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       if (Math.hypot(dir[0], dir[1]) < 1e-3) dir = undefined;
     }
     // arrivée : la bande vient de loin, à l'opposé de la citadelle, et sort peu à peu de la brume (3 jours de jeu)
+    glisseE.set(b.id, [x, y]);
     let a = 1;
     if (b.ne !== undefined && jour - b.ne < ARRIVEE_BANDE) {
       const k = Math.max(0, (jour - b.ne) / ARRIVEE_BANDE);
@@ -5583,7 +5595,6 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   fenetresEnAttente.length = 0;
   evtOuverts.clear();
   fenetresOuvertes.length = 0;
-  reposBandes.clear();
   const m = mode ?? jeu.mode ?? "campagne";
   const mis = mission ?? jeu.mission ?? 1;
   // fil MODE LIBRE (2026-12-20) : « Recommencer » rejoue la même graine
