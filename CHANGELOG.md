@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.391
+
+- C590 (Thomas, 23/12 11 h 12 : « si des soldats se croisent… le combat démarre soit d'un côté, soit de l'autre ») : une escouade et une bande qui franchissent la même frontière en sens inverse ne se croisent plus. Règle fixe, sans hasard : le combat a lieu dans la case d'où part notre escouade. Elle fait demi-tour en marchant depuis l'endroit où elle est, la bande continue jusqu'à elle ; sur un pont, la mêlée se fait sur notre rive. Remplace C504. Essai : claude/outils/essai_croisement_c590.cjs (à pied, pont dans les deux sens).
+- Fenêtres de lune (Thomas, 23/12 11 h 11 : « superposition d'illustrations », M3) : l'image de la lune ne se pose plus sur la gravure ; elle ne sert qu'en repli quand la fiche n'a pas de gravure (correctif du fil ÉVÉNEMENTS).
+
 ## 0.0.390
 
 - Écran de fin : onglet « Statistiques » à côté du « Récit » (Thomas, 2026-12-22) : courbe de la Peur, des habitants, de l'or ou des factions, durée réelle, combats, morts, production totale, et « Mieux que / Derrière le robot habile » avec trois réglettes. Relevés gardés dans la sauvegarde (src/core/releves.ts), repères du robot dans src/data/reperes.ts.

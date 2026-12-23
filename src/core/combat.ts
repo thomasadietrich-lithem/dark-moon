@@ -537,10 +537,12 @@ export class Bataille {
         const meme = e.tuile === b.tuile && (e.vers !== undefined || b.vers !== undefined);
         const croise = e.vers !== undefined && b.vers !== undefined && e.vers === b.tuile && b.vers === e.tuile;
         if (!meme && !croise) continue;
-        // C504 (Thomas : « ils pop ailleurs ») : plus aucun saut. Croisement : la bande s'arrête sur sa case et
-        // l'escouade finit sa marche jusqu'à elle ; le combat s'ouvre là où se tient la bande
+        // C590 (Thomas, 2026-12-23 11 h 12 : « s'ils traversent tous les deux la frontière en même temps… le combat
+        // démarre soit d'un côté, soit de l'autre ») : règle fixe, sans hasard : le combat a lieu dans la case d'où part
+        // notre escouade. Elle fait demi-tour (le jeu la ramène en marchant, demiTour), la bande continue jusqu'à elle ;
+        // sur un pont, la mêlée se fait donc sur notre rive. Remplace C504 (combat chez la bande).
+        if (croise) { (e as { demiTour?: boolean }).demiTour = true; continue; }
         b.vers = b.depart = b.arrivee = b.ordre = undefined;
-        if (croise) continue;
         const m = e as { vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number };
         m.vers = m.depart = m.arrivee = m.ox = m.oy = undefined;
       }

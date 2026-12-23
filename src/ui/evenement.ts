@@ -28,7 +28,6 @@ const CSS = `
 .evt.sang{background:radial-gradient(ellipse at center,rgba(70,4,10,.42),rgba(30,2,8,.55))}
 .evt.sang .let{filter:drop-shadow(0 0 16px rgba(150,20,30,.45))}
 .evt .side{position:relative}
-.evt .side .lunegr{position:absolute;left:-6px;top:-14px;width:96px;height:96px;margin:0;mix-blend-mode:multiply}
 .evt .let>.lunesang{position:absolute;left:50%;top:-30px;width:52px;height:52px;margin-left:-26px;border-radius:50%;z-index:4;pointer-events:none;background:radial-gradient(circle at 38% 35%,#ff7a6a,#c3121c 45%,#5a0308 100%);box-shadow:0 0 22px 8px rgba(200,20,30,.6),inset -6px -6px 12px rgba(0,0,0,.45);animation:lsang 2.4s ease-in-out infinite}
 .evt.sang .let::before{background:radial-gradient(ellipse at 40% 40%,#f0e2cc,#e4cdb0 60%,#8e3a2a)}
 @keyframes lsang{0%,100%{box-shadow:0 0 18px 6px rgba(200,20,30,.5),inset -6px -6px 12px rgba(0,0,0,.45)}50%{box-shadow:0 0 30px 12px rgba(230,30,40,.75),inset -6px -6px 12px rgba(0,0,0,.45)}}
@@ -137,7 +136,6 @@ const CSS = `
 .evt .expl .nom{font-size:14px}
 .evt .compact{width:780px;grid-template-columns:120px 1fr;column-gap:14px;padding:22px 26px 20px 18px}
 .evt .compact .side img,.evt .compact .side canvas.grav{width:170px;height:170px;margin:-16px}
-.evt .compact .side .lunegr{width:60px;height:60px}
 `;
 
 const STOCK_DE: Record<string, string> = { or: "or", nou: "nourriture", bois: "bois", pop: "population", argile: "argile", pierre: "pierre", pie: "pierre", fer: "fer", bri: "argile" };
@@ -207,7 +205,7 @@ export class FenetreEvenement {
     // gravure à l'encre de la fiche (rouge pour les lunes de sang)
     const side = document.createElement("div");
     side.className = "side";
-    const g = gravure(e);
+    const g = gravure(e) || (e.ty === "L" ? GRAVURES.im[GRAVURES.ix.lune ?? ""] : "");
     if (g) side.appendChild(illustrationGoutte(g));
     const main = document.createElement("div");
     main.className = "main";
@@ -389,16 +387,9 @@ export class FenetreEvenement {
     // la feuille garde son parchemin lisible (Thomas, 2026-12-17 20 h 38 : « totalement illisibles ») : seuls le voile,
     // le liseré rouge, la lune au-dessus et le bord teinté la distinguent
     r.classList.toggle("sang", e.ty === "L");
-    // la boule rouge au-dessus de la feuille est retirée (Thomas, 2026-12-17 20 h 47 : « trop violent ») : une vraie lune
-    // gravée (Nano Banana, fil illustrations) en haut à gauche de l'illustration
-    const gl = GRAVURES.im[GRAVURES.ix.lune ?? ""];
-    if (e.ty === "L" && gl) {
-      const lune = document.createElement("img");
-      lune.className = "lunegr";
-      lune.src = gl;
-      lune.alt = "";
-      side.appendChild(lune);
-    }
+    // la boule rouge au-dessus de la feuille est retirée (Thomas, 2026-12-17 20 h 47 : « trop violent »). La lune gravée
+    // ne sert plus que de repli, quand la fiche n'a pas sa propre gravure : posée par-dessus, elle s'y mélangeait
+    // (Thomas, 2026-12-23 11 h 11 : « j'ai une superposition d'illustrations »)
     r.classList.add("on");
     this.ajuster();
     // la taille se recalcule une fois l'illustration et les polices chargées (sur petit téléphone, le premier calcul

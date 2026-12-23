@@ -3210,6 +3210,21 @@ function combats(): void {
   map.invasions = [...envahies];
   B.plafondCranes = plafondCranes();
   const morts = B.avance(horloge.jour, jeu.escouades, jeu.rangMilitaire, graphe);
+  // C590 : une escouade croisée par une bande revient sur sa case en marchant, depuis l'endroit où elle est
+  if (jeu.escouades.some((e) => e.demiTour)) {
+    const pos = positions();
+    for (const e of jeu.escouades) {
+      if (!e.demiTour) continue;
+      e.demiTour = undefined;
+      const p = pos.get(e.id);
+      const fait = e.depart !== undefined ? Math.max(0.15, horloge.jour - e.depart) : 0.15;
+      if (p) { e.ox = p.x; e.oy = p.y; }
+      e.vers = e.tuile;
+      e.st = undefined;
+      e.depart = horloge.jour;
+      e.arrivee = horloge.jour + fait;
+    }
+  }
   // C549 : une bande écrite qui en rejoint une autre lui passe son attaque (sinon l'attaque compterait comme détruite)
   for (const [de, vers] of B.fusions.splice(0)) {
     for (const k of Object.keys(jeu.bandesEcrites ?? {})) if (jeu.bandesEcrites[k] === de) jeu.bandesEcrites[k] = vers;
