@@ -13,6 +13,8 @@ import { TERRAINS } from "../src/data/generation";
 import DESSINS from "../src/data/lieux_libres.json";
 import { lieuxMission, lieuxPoses, type CarteLieux } from "../src/core/lieux";
 import { existsSync } from "node:fs";
+import { Jeu } from "../src/core/jeu";
+import { jourMeteo } from "../src/core/meteo";
 import { caseCible, type CarteCible, type MesureCible } from "../src/core/cible";
 import { casesPrenables, rafraichirTrame } from "../src/world/trames";
 import { ESCOUADES_PAR_AGE } from "../src/data/batiments";
@@ -289,4 +291,17 @@ test("lieux dessinés : le relais de chasse de la mission 1, caché sous la brum
   assert.deepEqual(vu(true, false), []);
   assert.deepEqual(vu(false, false), [{ region: 27, lieu: "loge", etat: "trouve", lumieres: false }]);
   assert.deepEqual(vu(false, true), [{ region: 27, lieu: "loge", etat: "repris", lumieres: true }]);
+});
+
+test("partie du jour : même graine, même météo et mêmes tirages, quelle que soit l'heure de lancement", () => {
+  const lancer = (graine: number | undefined, heure: number) => {
+    const j = new Jeu();
+    j.graine = graine;
+    j.commencer("libre", heure);
+    for (let k = 0; k < 720; k++) jourMeteo(j.meteo, k, true);
+    return JSON.stringify([j.meteo, j.alea(), j.alea(), j.stocks.or]);
+  };
+  assert.equal(lancer(12345, 1), lancer(12345, 2));
+  assert.notEqual(lancer(12345, 1), lancer(12346, 1));
+  assert.notEqual(lancer(undefined, 1), lancer(undefined, 2), "sans graine, chaque partie reste différente");
 });

@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.395
+
+- Écran de fin, onglet Statistiques (Thomas, 2026-12-23) : plus aucune mention du robot ni du nombre de joueurs ; le comparatif est retiré en attendant celui avec les autres joueurs.
+- Partie du jour : la météo et les tirages viennent de la graine, les mêmes pour tous les joueurs.
+
 ## 0.0.394
 
 - C591 (Thomas, 23/12 12 h 40, maquette ui_mobile/economie_v3) : tableau d'économie refait. Onglets « Or » et « Population » à la place de « Vue d'ensemble », puis les ressources ; plus aucune courbe. Cartes en haut avec l'écart du mois (« ▲ +6 ce mois-ci » vert, « ▼ −1 » rouge). Or : Trésor, Revenus, Dépenses, « Ce qui rapporte » et « Où il part » (solde des escouades). Population : Habitants, Maisons et places, Sans logis (orange), Malades (rouge, 0 pour l'instant), Logement et Santé du mois (faim, froid, maladie). Ressource : Stock, Production, Consommation, « Ce qui produit » (nombre et total sur tous les niveaux) et « Où elle part » ; « Manque le mois dernier » retiré. Picto devant chaque ligne. Textes en anglais.

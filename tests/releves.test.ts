@@ -1,16 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { comparer, courbe, place, relever, relevesNeufs } from "../src/core/releves";
-import { REPERES } from "../src/data/reperes";
-import { S01 } from "../src/data/scenarios/s01";
-import { S02 } from "../src/data/scenarios/s02";
-import { S03 } from "../src/data/scenarios/s03";
-import { S04 } from "../src/data/scenarios/s04";
-import { S05 } from "../src/data/scenarios/s05";
+import { courbe, relever, relevesNeufs } from "../src/core/releves";
 
 const etat = (peur: number, population = 10) => ({ peur, stocks: { population, or: 5 }, influence: { aristocrates: 1, miliciens: 2, clerge: 3 } });
-const partie = { victoire: true, jours: 300, morts: 2, peurMax: 30, objectifs: 5, total: 5, peurActive: true };
-const repere = { jours: 300, morts: 2, peurMax: 30, etapes: [50, 100, 150, 200, 290] };
 
 test("relevés : un point tous les 10 jours, plus hauts et temps réel gardés", () => {
   const r = relevesNeufs();
@@ -29,27 +21,4 @@ test("relevés : une Peur qui monte sans cesse n'ajoute pas un point par jour", 
   for (let j = 0; j <= 100; j += 0.25) relever(r, etat(j), j, 0);
   assert.ok(r.points.length <= 14, `${r.points.length} points`);
   assert.equal(r.points[r.points.length - 1][1], 100);
-});
-
-test("comparaison : mieux, égalité, derrière", () => {
-  assert.equal(comparer(partie, repere).issue, "egal");
-  assert.equal(comparer({ ...partie, morts: 0 }, repere).issue, "mieux");
-  assert.equal(comparer({ ...partie, jours: 400, peurMax: 60, morts: 0 }, repere).issue, "derriere");
-  assert.equal(comparer({ ...partie, peurActive: false }, repere).reglettes.length, 2);
-});
-
-test("comparaison en défaite : objectifs au même jour, jamais « mieux » avec moins d'objectifs", () => {
-  const d = comparer({ ...partie, victoire: false, jours: 160, objectifs: 3, morts: 0 }, repere);
-  assert.deepEqual([d.issue, d.reglettes[0].quoi, d.reglettes[0].repere], ["mieux", "objectifs", 3]);
-  assert.equal(comparer({ ...partie, victoire: false, jours: 160, objectifs: 1, morts: 0, peurMax: 5 }, repere).issue, "derriere");
-});
-
-test("réglettes : à droite, c'est mieux", () => {
-  assert.ok(place({ quoi: "morts", moi: 1, repere: 4 }).moi > 0.5);
-  assert.ok(place({ quoi: "jours", moi: 900, repere: 300 }).moi >= 0.04);
-  assert.equal(place({ quoi: "morts", moi: 0, repere: 0 }).moi, 0.5);
-});
-
-test("repères du robot : un par mission de campagne", () => {
-  for (const s of [S01, S02, S03, S04, S05]) assert.ok(REPERES[s.id]?.etapes.length, `repère absent : ${s.id}`);
 });

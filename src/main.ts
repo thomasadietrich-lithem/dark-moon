@@ -47,7 +47,6 @@ import { etatSable, tempsObjectif } from "./core/sablier";
 import { IMPATIENCE_JOURS } from "./data/temps";
 import { etoilesFin } from "./core/jeu";
 import { courbe, relever } from "./core/releves";
-import { REPERES } from "./data/reperes";
 import { TRAMES } from "./data/trames";
 import { FenetreEvenement, gravureUrl } from "./ui/evenement";
 import { poserEcheanceFrise, poserLuneNoire } from "./render/frise";
@@ -5616,10 +5615,8 @@ function startMap(): void {
         points: courbe(jeu.releves, jeu, horloge.jour - jeu.debutPartie), lunes: jeu.releves.lunes, secondes: jeu.releves.secondes,
         produit: jeu.releves.produit, jours: Math.round(horloge.jour - jeu.debutPartie), terres: jeu.casesPossedees,
         combats: jeu.bataille.combatsOuverts, bandes: jeu.bataille.bandesDetruites, morts: jeu.mortsMission,
-        peurMax: Math.max(jeu.releves.peurMax, jeu.peur), objectifs: Math.min(jeu.objectif, OBJECTIFS.length), total: OBJECTIFS.length,
+        peurMax: Math.max(jeu.releves.peurMax, jeu.peur),
         peurActive: dev.actif("peur"), influenceActive: dev.actif("influence"),
-        // partie libre : le repère est celui de son intrigue, reconnue à son premier objectif
-        repere: REPERES[jeu.mode === "campagne" ? SC.id : TRAMES.find((x) => x.objectifs[0]?.id === SC.objectifs[0]?.id)?.id ?? ""],
       },
     }),
     qualite: (e) => {
