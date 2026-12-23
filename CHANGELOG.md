@@ -1,7 +1,13 @@
 # Journal des versions
 
-## 0.0.397 (2026-12-23)
+## 0.0.398 (2026-12-23)
 - Étoiles de fin : chaque mission et chaque partie libre a sa propre durée de référence (avant, 540 jours pour toutes). Une bonne partie de la mission 5 peut maintenant avoir 5 étoiles.
+
+## 0.0.397
+
+- Audit 23/12 (grave) : la mission 1 pouvait se bloquer sur « Revendiquer 12 régions ». La case 36 (campement), refusée au départ parce qu'elle aurait coupé la route, se fermait plus tard quand le relais (27) s'ouvrait, et la 17 avec elle. Une fermeture se juge maintenant toujours sur la carte du départ : refusée au départ, elle l'est pour toute la partie (src/sim/fermetures.ts). Même défaut corrigé en mission 3 (case 7, glaisière). Les parties déjà commencées se débloquent au chargement. Robot débutant, mission 1, graine 62 : bloqué jusqu'au jour 1500 avant, victoire au jour 352 après. Test ajouté.
+- Robot : nouvelle règle bloquante « regions_manquantes » (pas assez de régions prenables pour un objectif « Revendiquer N régions »).
+- Économie : « Dorment dehors (sans impôt) » tient sur une ligne ; « Logés dans la Maison » quand il n'y en a qu'une.
 
 ## 0.0.396
 

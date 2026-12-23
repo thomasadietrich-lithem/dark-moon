@@ -22,6 +22,7 @@ export const REGLES = {
   chevron_faux: "Le chevron montre une autre case que celle de l'objectif",
   valide_d_avance: "L'objectif est déjà rempli quand il s'affiche",
   objectif_impossible: "La case de l'objectif ne peut pas être prise",
+  regions_manquantes: "Il ne reste pas assez de régions prenables pour l'objectif",
   sans_progres: "L'objectif n'avance pas malgré les essais du robot",
   lecture_refusee: "Le joueur fait ce que dit le texte, et l'objectif ne se valide pas",
   mot_du_jeu: "Le texte de l'objectif ne dit pas l'action avec les mots du jeu",
@@ -135,6 +136,11 @@ export class Controle {
       return;
     }
     if (v > this.progres.v) this.progres = { v, jour };
+    // audit 23/12 (M1, graine 62) : « Revendiquer N régions » alors qu'il n'en reste que N − 1 de prenables
+    if (m.type === "regions" && v < o.but) {
+      const n = this.prenables();
+      if (n < o.but) this.signaler("regions_manquantes", o.id, `« ${o.titre} » demande ${o.but} régions, il n'y en a que ${n} de prenables (citadelle comprise).`);
+    }
     // le chevron attend que le bandeau de l'objectif soit posé dans son encadré : le délai part de là
     if (this.pose === null && (this.p.objectif()?.pose() ?? true)) this.pose = jour;
     const r = m.region;
@@ -143,6 +149,18 @@ export class Controle {
       if (this.montree !== null && this.montree !== r && !this.voisine(this.montree, r)) this.signaler("chevron_faux", o.id, `« ${o.titre} » vise la case ${r}, le chevron montre la case ${this.montree}.`, r);
     }
     if (v < o.but && jour - this.progres.jour > DELAI_PROGRES) this.signaler("sans_progres", o.id, `« ${o.titre} » : rien n'a avancé en ${DELAI_PROGRES} jours${r === undefined ? "" : ` (case ${r} : ${this.pourquoi(r)})`}.`, r ?? null);
+  }
+
+  /** Régions que le joueur peut avoir : les siennes, et à pied depuis elles, hors cases fermées et landes (citadelle comprise). */
+  private prenables(): number {
+    const map = this.p.map();
+    const nous = [map.citadelle, ...[...map.statuts].filter(([, v]) => v === "possede").map(([k]) => k)];
+    const vu = new Set(nous), file = [...vu];
+    while (file.length) {
+      const a = file.shift()!;
+      for (const b of map.voisinsAPied(a, false)) if (!vu.has(b) && !map.fermees.has(b)) { vu.add(b); file.push(b); }
+    }
+    return [...vu].filter((r) => map.statuts.get(r) === "possede" || (map.fiches[r]?.biome !== "landes" && !map.caseDEau(r))).length;
   }
 
   private voisine(a: number, b: number): boolean {

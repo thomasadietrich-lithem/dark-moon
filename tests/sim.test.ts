@@ -1297,3 +1297,17 @@ test("Pisteurs : deux explorations en même temps, la troisième attend", () => 
   k.lancer(d as never, { or: 1 }); k.lancer(e as never, { or: 1 });
   assert.equal(e.debut, 110, "sans la recherche, une seule à la fois");
 });
+
+test("audit 23/12 : une fermeture refusée au départ ne se ferme jamais en cours de partie (M1, case 36)", async () => {
+  const { fermeturesActives } = await import("../src/sim/fermetures");
+  // 0 citadelle ; 1 ; 2 = relais (27) ; 3 = case utile (38) ; 4 = campement (36) ; 5 = case derrière (17)
+  const V: Record<number, number[]> = { 0: [1, 4], 1: [0, 2], 2: [1, 3], 3: [2, 4], 4: [0, 3, 5], 5: [4] };
+  const carte = { voisins: (id: number) => V[id] ?? [], citadelle: 0 };
+  const ordre = ["o0", "relais", "camp"];
+  const req = (i: number) => (i === 0 ? [3] : []);
+  const jusqua = [{ regions: [2], objectif: "relais" }, { regions: [4], objectif: "camp" }];
+  const debut = fermeturesActives([], jusqua, ordre, () => false, req, () => false, carte);
+  assert.deepEqual(debut.fermees, [2], "au départ : le relais fermé, le campement refusé");
+  const apres = fermeturesActives([], jusqua, ordre, (id) => id === "relais", req, () => false, carte);
+  assert.deepEqual(apres.fermees, [], "relais commencé : le campement ne se ferme pas pour autant");
+});
