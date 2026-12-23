@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.390
+
+- Écran de fin : onglet « Statistiques » à côté du « Récit » (Thomas, 2026-12-22) : courbe de la Peur, des habitants, de l'or ou des factions, durée réelle, combats, morts, production totale, et « Mieux que / Derrière le robot habile » avec trois réglettes. Relevés gardés dans la sauvegarde (src/core/releves.ts), repères du robot dans src/data/reperes.ts.
+- « Au plus haut » et « au pire » repartent de zéro à chaque partie (ils gardaient les valeurs de la précédente).
+
 ## 0.0.389
 
 - Parties libres : les 14 lieux nommés sont dessinés sur leur case (fil BÂTIMENTS, « Ok, implémente »), avec leur état (tenu par les morts, souillé, à revendiquer, trouvé, coupé, repris), leur version d'hiver et leurs lumières la nuit. La place du dessin évite les bords de la case, son bâtiment et son brasero.
