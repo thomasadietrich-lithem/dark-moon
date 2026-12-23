@@ -4,7 +4,7 @@
  *
  * Deux passes, chacune rendue dans un canevas WebGL caché puis recopiée d'un seul coup sur le canevas du jeu :
  * - « fond » : sol (saisons et neige), éclaircies, ombre du brouillard ; les bâtiments et les troupes viennent dessus ;
- * - « brume » : brouillard vivant, ses deux copies qui dérivent, trous des combats, pointillés des voisines,
+ * - « brume » : brouillard vivant, nuages poussés par le vent, éclaircies, trous des combats, pointillés des voisines,
  *   nuages au-delà du bord de la carte.
  * Le reste (bâtiments, troupes, teinte, nuit, météo, territoire, pictos) reste en Canvas 2D, dans le même ordre.
  * Sans WebGL (ou s'il se perd), la carte revient d'elle-même à l'ancien dessin.
@@ -73,30 +73,34 @@ void main(){
 const FS_BRUME = COMMUN + `
 uniform sampler2D brume, bruit, front, lignes, nuages;
 uniform vec2 dBrume;  // décalage du brouillard (fx, fy)
-uniform float vivant; // 1 : brouillard vivant (bruit + 2 copies)
+uniform float vivant; // 1 : brouillard vivant (bruit, vent, éclaircies)
+uniform vec2 vent;    // chemin parcouru par les nuages, en parts de carte
+uniform vec4 E0, E1, E2; // éclaircies : x, y, rayon, transparence au cœur
 uniform vec4 T0, T1, T2, T3; // trous des combats : x, y, rayon, force (0 à 1)
 float trou(vec2 q, vec4 h){ if (h.w <= 0.) return 1.; float d = length(q - h.xy);
   return 1. - h.w * 0.85 * clamp((h.z - d) / (h.z * 0.75), 0., 1.); }
-vec4 F(vec2 q){ return dedans(q) ? texture2D(brume, q / vec2(${MW}., ${MH}.)) : vec4(0.); }
+float eclaircie(vec2 q, vec4 e, float n){ if (e.w <= 0.) return 1.;
+  return 1. - e.w * (1. - smoothstep(0.3, 1., length(q - e.xy) / e.z + (n - 0.3) * 0.9)); }
+// les nuages se répètent sans couture ; le bruit, qui ne se raccorde pas, se lit en miroir
+vec2 miroir(vec2 u){ return abs(fract(u * 0.5 + 0.5) * 2. - 1.); }
+vec4 nuage(vec2 u){ vec2 b = min(abs(u - 0.5) * 2., 1.); b *= b;
+  return vec4(texture2D(nuages, fract(u - vent)).rgb * (1.1 - 0.16 * (b.x + b.y)), 1.); }
 void main(){
   vec2 q = carte() - dBrume;
   vec2 S = vec2(${MW}., ${MH}.);
   if (!dedans(q)) {
-    // au-delà du bord : la texture des nuages en miroir
-    vec2 r = q;
+    // au-delà du bord : les mêmes nuages, sans fin
     if (q.x < -S.x || q.y < -S.y || q.x > 2. * S.x || q.y > 2. * S.y) { gl_FragColor = vec4(0.); return; }
-    if (r.x < 0.) r.x = -r.x; else if (r.x > S.x) r.x = 2. * S.x - r.x;
-    if (r.y < 0.) r.y = -r.y; else if (r.y > S.y) r.y = 2. * S.y - r.y;
-    gl_FragColor = texture2D(nuages, clamp(r / S, 0., 1.));
+    gl_FragColor = nuage(q / S);
     return;
   }
   vec2 uv = q / S;
-  vec4 f = texture2D(brume, uv);
+  // du brouillard peint on ne garde que la forme ; les nuages qui la remplissent glissent avec le vent
+  vec4 f = nuage(uv) * texture2D(brume, uv).a;
   if (vivant > 0.5) {
-    float nz = texture2D(bruit, fract(uv + vec2(t * 5. / 640., t * 2. / 360.))).a * texture2D(front, uv).a;
-    f *= 1. - nz * (0.2 + 0.06 * sin(t * 0.4));
-    f = over(f, F(q - vec2(6. * sin(t * 0.11), 4. * cos(t * 0.083))) * 0.2);
-    f = over(f, F(q - vec2(-5. * sin(t * 0.071 + 1.3), 5. * sin(t * 0.097 + 0.4))) * 0.16);
+    float n = texture2D(bruit, miroir(uv - vent * 1.4)).a;
+    f *= 1. - n * texture2D(front, uv).a * (0.2 + 0.06 * sin(t * 0.4));
+    f *= eclaircie(q, E0, n) * eclaircie(q, E1, n) * eclaircie(q, E2, n);
   }
   f *= trou(q, T0) * trou(q, T1) * trou(q, T2) * trou(q, T3);
   gl_FragColor = over(f, texture2D(lignes, uv));
@@ -138,7 +142,7 @@ export class CarteGL {
     gl.bindBuffer(gl.ARRAY_BUFFER, b);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     this.fond = this.programme(FS_FOND, ["uM", "uH", "t", "sP", "sE", "sA", "sH", "neige", "ombre", "wSol", "hiver", "dSol", "dOmbre", "aOmbre", "L0", "L1", "L2"]);
-    this.brume = this.programme(FS_BRUME, ["uM", "uH", "t", "brume", "bruit", "front", "lignes", "nuages", "dBrume", "vivant", "T0", "T1", "T2", "T3"]);
+    this.brume = this.programme(FS_BRUME, ["uM", "uH", "t", "brume", "bruit", "front", "lignes", "nuages", "dBrume", "vent", "E0", "E1", "E2", "vivant", "T0", "T1", "T2", "T3"]);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.disable(gl.BLEND);
   }
@@ -298,7 +302,7 @@ export class CarteGL {
 
   dessinerBrume(g: CanvasRenderingContext2D, t: number, o: {
     brume: Source; bruit: Source; front: Source; lignes: Source; nuages: Source; version: number;
-    dBrume: [number, number]; vivant: boolean; trous: { x: number; y: number; r: number; a: number }[];
+    dBrume: [number, number]; vivant: boolean; vent: [number, number]; eclaircies: { x: number; y: number; r: number; a: number }[]; trous: { x: number; y: number; r: number; a: number }[];
   }): void {
     const gl = this.gl, pr = this.brume;
     this.commencer(pr, g, t);
@@ -306,8 +310,13 @@ export class CarteGL {
     this.lier(pr, "bruit", 1, this.texture(o.bruit, 0, true));
     this.lier(pr, "front", 2, this.texture(o.front, o.version));
     this.lier(pr, "lignes", 3, this.texture(o.lignes, o.version));
-    this.lier(pr, "nuages", 4, this.texture(o.nuages));
+    this.lier(pr, "nuages", 4, this.texture(o.nuages, 0, true));
     gl.uniform2f(pr.u.get("dBrume")!, o.dBrume[0], o.dBrume[1]);
+    gl.uniform2f(pr.u.get("vent")!, o.vent[0], o.vent[1]);
+    ["E0", "E1", "E2"].forEach((n, i) => {
+      const e = o.eclaircies[i];
+      gl.uniform4f(pr.u.get(n)!, e?.x ?? 0, e?.y ?? 0, e?.r ?? 1, e?.a ?? 0);
+    });
     gl.uniform1f(pr.u.get("vivant")!, o.vivant ? 1 : 0);
     ["T0", "T1", "T2", "T3"].forEach((n, i) => {
       const h = o.trous[i];

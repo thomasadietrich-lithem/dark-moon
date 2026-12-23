@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.414 (2026-12-23)
+- Brume (Thomas, 16 h 01 : « Les nuages doivent se mouvoir dans une direction », « les zones d'éclaircie […] apparaître et disparaître naturellement », niveau discret) : les nuages glissent vers l'est ; trois éclaircies au plus s'ouvrent sur des terres cachées, laissent deviner le terrain, un peu mieux en zoomant, et se referment. Ni ressource ni ennemi n'y paraît. Dessin par la carte graphique seulement ; rien ne change en qualité « Économique ».
+
 ## 0.0.413 (2026-12-23)
 - Parties libres : 18 choix moraux, trois par intrigue (« plusieurs choix critiques, moralement discutables dans chaque partie », Thomas, 16 h 10 ; accord « Oui, mets-les dans le jeu », 17 h 38). Chacun garde une sortie neutre, et sa conséquence revient dans la cloche 30 à 45 jours plus tard.
 - Metteur en scène : champ `rattrape` ; un événement d'ouverture dont l'objectif était déjà rempli vient plus tard au lieu d'être perdu. Le test d'anglais lit aussi les lignes « retour ».
