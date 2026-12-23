@@ -849,7 +849,7 @@
   "<circle cx=\"{0}\" cy=\"{1}\" r=\"4\" fill=\"{2}\" stroke=\"#f0e5ca\" stroke-width=\"2\"/><text class=\"fort\" x=\"{3}\" y=\"{4}\" text-anchor=\"{5}\">{6}</text>",
   "<svg viewBox=\"0 0 638 76\">{0}</svg>",
   "<span><i style=\"background:{0}\"></i>{1}</span>",
-  "<div class=\"bl\"><div class=\"phr\"><span>{0} <em>{1}</em></span><small>{2}</small></div><div class=\"rgs\">{3}</div></div>",
+  "<div class=\"bl\"><div class=\"phr\"><span>{0} <em>{1}</em></span></div><div class=\"rgs\">{2}</div></div>",
   "<div><span data-pt=\"{0}\"></span>{1}</div>",
   "<div class=\"stf\"><div class=\"bl crb\"><div class=\"pil\">{0}<span class=\"leg\">{1}</span></div><div class=\"gr\">{2}</div></div>\n<div class=\"bl chf\">{3}</div>\n<div class=\"duo{4}\"><div class=\"bl\"><div class=\"tit\">{5}</div><div class=\"rec\">{6}</div></div>{7}</div></div>",
   "<button data-serie=\"{0}\"{1}>{2}</button>",

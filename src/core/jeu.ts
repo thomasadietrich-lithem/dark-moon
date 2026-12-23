@@ -3,7 +3,7 @@
  * niveaux des bâtiments, influence des trois factions. Logique pure, sans dessin ni hasard.
  * Le temps est celui de l'horloge (jours de jeu) : un chantier se termine quand le jour atteint sa fin.
  */
-import { relevesNeufs, type Releves } from "./releves";
+import { relevesNeufs, type PartiePassee, type Releves } from "./releves";
 import { etatMeteoNeuf, type EtatMeteo } from "./meteo";
 import { PALIER_TERRES, PEUR_PALIER_TERRES, PEUR_LUNE_SANG, MULT_LUNE_SANG, PEUR_PLEINE_LUNE, PLEINE_LUNE_DES } from "../data/seuils";
 import { GATEE_SEUIL, GATEE_PART, GATEE_PLUIE, POURRI_BOIS_PART, POURRI_BOIS_PLUIE } from "../data/nourriture_gatee";
@@ -180,6 +180,8 @@ export class Jeu {
   influence: Record<Faction, number> = { aristocrates: 30, miliciens: 22, clerge: 38 };
   /** Relevés pour l'onglet Statistiques de l'écran de fin. */
   releves: Releves = relevesNeufs();
+  /** Partie finie juste avant celle-ci sur la même mission ou la même intrigue (écran de fin). */
+  precedente?: PartiePassee;
   /** Peur (0 à 100) : elle dépend des événements (Thomas, 2026-12-16), pas du temps qui passe. */
   peur = 8;
   /** C459 : il y a eu famine le mois dernier (pas d'arrivées ce mois-ci). */

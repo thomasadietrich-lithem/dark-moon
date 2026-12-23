@@ -1,9 +1,9 @@
 /**
  * Onglet « Statistiques » de l'écran de fin (maquette v2 validée par Thomas, 2026-12-22) : courbe au choix, chiffres de
- * la partie, production totale, et comparaison avec le robot habile en attendant assez de vrais joueurs.
+ * la partie, production totale, et comparaison avec sa partie précédente. Jamais de nombre
+ * de joueurs, de classement ni de mention du robot (Thomas, 2026-12-23).
  */
-import { comparer, place, type Point, type Reglette } from "../core/releves";
-import type { Repere } from "../data/reperes";
+import { comparer, place, type PartiePassee, type Point, type Reglette } from "../core/releves";
 import { getLang, tr } from "../i18n/i18n";
 
 export interface StatsPartie {
@@ -21,7 +21,8 @@ export interface StatsPartie {
   total: number;
   peurActive: boolean;
   influenceActive: boolean;
-  repere?: Repere;
+  /** Partie précédente sur la même mission ou la même intrigue ; absente à la première. */
+  precedente?: PartiePassee;
 }
 
 type Serie = "peur" | "pop" | "or" | "factions" | "a" | "m" | "c";
@@ -143,15 +144,15 @@ function legende(s: StatsPartie, quoi: Serie): string {
 const NOM_REGLETTE: Record<Reglette["quoi"], string> = { jours: "Durée", objectifs: "Objectifs", morts: "Morts", peur: "Peur au pire" };
 
 function comparatif(s: StatsPartie, victoire: boolean): string {
-  if (!s.repere) return "";
-  const c = comparer({ ...s, victoire }, s.repere);
-  const phrase = { mieux: "Mieux que le", egal: "À égalité avec le", derriere: "Derrière le" }[c.issue];
+  if (!s.precedente) return "";
+  const c = comparer({ ...s, victoire }, s.precedente);
+  const phrase = { mieux: "Mieux que votre", egal: "À égalité avec votre", derriere: "Derrière votre" }[c.issue];
   const valeur = (x: Reglette, v: number) => (x.quoi === "peur" ? `${v} %` : x.quoi === "jours" ? `${nb(v)} ${tr("j")}` : nb(v));
   const rg = c.reglettes.map((x) => {
     const p = place(x);
-    return `<div class="rg"><div class="h"><span>${tr(NOM_REGLETTE[x.quoi])}</span><b>${valeur(x, x.moi)}${x.total ? ` ${tr("sur")} ${x.total}` : ""}</b></div><div class="r"><i style="left:${p.repere * 100}%"></i><u style="left:${p.moi * 100}%;background:${p.signe > 0 ? "#35602a" : p.signe < 0 ? "#8e2219" : "#8a6c48"}"></u></div><div class="p">${tr("robot habile")} ${valeur(x, x.repere)}</div></div>`;
+    return `<div class="rg"><div class="h"><span>${tr(NOM_REGLETTE[x.quoi])}</span><b>${valeur(x, x.moi)}${x.total ? ` ${tr("sur")} ${x.total}` : ""}</b></div><div class="r"><i style="left:${p.repere * 100}%"></i><u style="left:${p.moi * 100}%;background:${p.signe > 0 ? "#35602a" : p.signe < 0 ? "#8e2219" : "#8a6c48"}"></u></div><div class="p">${tr("avant :")} ${valeur(x, x.repere)}</div></div>`;
   });
-  return `<div class="bl"><div class="phr"><span>${tr(phrase)} <em>${tr("robot habile")}</em></span><small>${tr("en attendant assez de joueurs")}</small></div><div class="rgs">${rg.join("")}</div></div>`;
+  return `<div class="bl"><div class="phr"><span>${tr(phrase)} <em>${tr("partie précédente")}</em></span></div><div class="rgs">${rg.join("")}</div></div>`;
 }
 
 export function statsFinHtml(s: StatsPartie, victoire: boolean, cause: string | null): string {

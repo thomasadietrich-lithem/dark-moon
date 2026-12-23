@@ -1,16 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { comparer, courbe, place, relever, relevesNeufs } from "../src/core/releves";
-import { REPERES } from "../src/data/reperes";
-import { S01 } from "../src/data/scenarios/s01";
-import { S02 } from "../src/data/scenarios/s02";
-import { S03 } from "../src/data/scenarios/s03";
-import { S04 } from "../src/data/scenarios/s04";
-import { S05 } from "../src/data/scenarios/s05";
 
 const etat = (peur: number, population = 10) => ({ peur, stocks: { population, or: 5 }, influence: { aristocrates: 1, miliciens: 2, clerge: 3 } });
 const partie = { victoire: true, jours: 300, morts: 2, peurMax: 30, objectifs: 5, total: 5, peurActive: true };
-const repere = { jours: 300, morts: 2, peurMax: 30, etapes: [50, 100, 150, 200, 290] };
+const repere = { victoire: true, jours: 300, morts: 2, peurMax: 30, objectifs: 5, total: 5, etapes: [50, 100, 150, 200, 290] };
 
 test("relevés : un point tous les 10 jours, plus hauts et temps réel gardés", () => {
   const r = relevesNeufs();
@@ -50,6 +44,16 @@ test("réglettes : à droite, c'est mieux", () => {
   assert.equal(place({ quoi: "morts", moi: 0, repere: 0 }).moi, 0.5);
 });
 
-test("repères du robot : un par mission de campagne", () => {
-  for (const s of [S01, S02, S03, S04, S05]) assert.ok(REPERES[s.id]?.etapes.length, `repère absent : ${s.id}`);
+test("comparaison après une défaite : gagner est toujours mieux, sinon les objectifs décident", () => {
+  const perdue = { ...repere, victoire: false, jours: 120, objectifs: 2, morts: 0, peurMax: 10, etapes: [50, 100] };
+  const v = comparer(partie, perdue);
+  assert.deepEqual([v.issue, v.reglettes[0].quoi, v.reglettes[0].repere], ["mieux", "objectifs", 2]);
+  assert.equal(comparer({ ...partie, victoire: false, objectifs: 1, morts: 0, peurMax: 5 }, perdue).issue, "derriere");
+  assert.equal(comparer({ ...partie, victoire: false, objectifs: 3 }, perdue).issue, "mieux");
+});
+
+test("relevés : le jour de chaque objectif rempli", () => {
+  const r = relevesNeufs();
+  for (let j = 0; j <= 30; j++) relever(r, etat(20), j, 0, j < 12 ? 0 : j < 25 ? 1 : 2);
+  assert.deepEqual(r.etapes, [12, 25]);
 });
