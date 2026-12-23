@@ -1,8 +1,12 @@
 # Journal des versions
 
-## 0.0.426 (2026-12-23)
+## 0.0.428 (2026-12-23)
 - Population (D41, Thomas) : à partir de la mission 2 et en partie libre, les nouveaux venus arrivent même sans place libre, plus lentement : 1 par mois (personne en hiver), 1 de plus si les greniers sont pleins. Mission 1 inchangée (personne n'arrive sans place).
 - Le froid chasse les sans-abri au lieu de les tuer : un tiers part chaque mois d'hiver, sans compter de mort (pas d'étoile perdue). Notification « Le froid chasse les sans-abri », ligne « Partis à cause du froid ».
+
+## 0.0.426 (2026-12-23)
+
+- D43 (Thomas, 21 h 24) : Boutique, la pastille dorée seule sous « Pass Moon Crown » est retirée.
 
 ## 0.0.425 (2026-12-23)
 
