@@ -785,6 +785,7 @@ test("C459 : la croissance de la population suit l'état du royaume", async () =
   const { CROISSANCE, ARRIVEES_PAR_MOIS } = await import("../src/data/batiments");
   const j = new Jeu();
   j.commencer("campagne", 7, { population: 10, nourriture: 20 } as never);
+  j.mission = 1;
   j.sansHiver = true;
   j.base.maisons = 3;
   const libre = j.logement() - j.stocks.population;
@@ -802,6 +803,17 @@ test("C459 : la croissance de la population suit l'état du royaume", async () =
   assert.equal(j.departs(), CROISSANCE.departsTerreur, "en Terreur : des départs");
   j.stocks.population = 1;
   assert.equal(j.departs(), 0, "jamais sous 1 habitant");
+  // D41 : hors mission 1, on arrive même sans place, plus lentement, personne en hiver
+  const { ARRIVEES_SANS_PLACE } = await import("../src/data/batiments");
+  j.peur = 20;
+  j.stocks.nourriture = 0;
+  j.stocks.population = j.logement();
+  assert.equal(j.arrivees(), 0, "mission 1 : personne sans place");
+  j.mission = 3;
+  assert.equal(j.arrivees(), ARRIVEES_SANS_PLACE, "mission 3 : on arrive même sans place");
+  j.sansHiver = false;
+  j.moisEnCours = 12;
+  assert.equal(j.arrivees(), 0, "personne en hiver");
 });
 
 // C453 / C460 (Thomas, 2026-12-21) : bandes endormies, provocation, soutien des cases voisines

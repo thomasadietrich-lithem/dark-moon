@@ -11,7 +11,7 @@ import { PALIER_TERRES, PEUR_PALIER_TERRES, PEUR_LUNE_SANG, MULT_LUNE_SANG, PEUR
 import { GATEE_SEUIL, GATEE_PART, GATEE_PLUIE, POURRI_BOIS_PART, POURRI_BOIS_PLUIE } from "../data/nourriture_gatee";
 import { Bataille } from "./combat";
 import { Rng } from "./rng";
-import { CROISSANCE, CITADELLE_PAR_AGE, BATIMENT_RESSOURCE, ARRIVEES_PAR_MOIS, POPULATION_DEPART, LOGEMENT_BASE, LOGEMENT_PAR_MAISON, DEPART_CAMPAGNE, DEPART_LIBRE, TRIBUT_BATIMENT, TRIBUT_CASE, CAISSES, CASES_DE, IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
+import { ARRIVEES_HIVER_SANS_PLACE, ARRIVEES_SANS_PLACE, MISSIONS_PLAFONNEES, CROISSANCE, CITADELLE_PAR_AGE, BATIMENT_RESSOURCE, ARRIVEES_PAR_MOIS, POPULATION_DEPART, LOGEMENT_BASE, LOGEMENT_PAR_MAISON, DEPART_CAMPAGNE, DEPART_LIBRE, TRIBUT_BATIMENT, TRIBUT_CASE, CAISSES, CASES_DE, IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
 
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
 export interface Mois { stock: number; prod: number; conso: number; manque: number }
@@ -391,7 +391,7 @@ export class Jeu {
     const nomBat = (id: string) => id === "citadelle" ? "Revenus de la citadelle" : Object.values(BATIMENT_RESSOURCE).find((b) => b.id === id)?.nom ?? id;
     for (const [id, x] of parBat) if (x.k === "or") or.push({ poste: nomBat(id), v: x.v });
     const arrivees = this.arrivees();
-    const population = [{ poste: "Nouveaux venus (place libre dans les Maisons)", v: arrivees }];
+    const population = [{ poste: "Nouveaux venus", v: arrivees }];
     for (const [id, x] of parBat) if (x.k === "population") population.push({ poste: nomBat(id), v: x.v });
     const dep = this.departs();
     return { or: or.filter((x) => x.v > 0), population: [...population.filter((x) => x.v > 0), ...(dep > 0 ? [{ poste: "Départs (Terreur)", v: -dep }] : [])] };
@@ -423,6 +423,8 @@ export class Jeu {
     const hiver = !this.sansHiver && [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
     // greniers pleins : une famille de plus est attirée
     const plein = this.stocks.nourriture >= CROISSANCE.greniersPleins * this.capacite("nourriture") ? CROISSANCE.arriveeGreniers : 0;
+    // D41 : hors mission 1, on arrive même sans place libre, plus lentement (personne en hiver)
+    if (this.mode === "libre" || !MISSIONS_PLAFONNEES.includes(this.mission)) return (hiver ? ARRIVEES_HIVER_SANS_PLACE : ARRIVEES_SANS_PLACE) + (hiver ? 0 : plein);
     return Math.max(0, Math.min((hiver ? 1 : ARRIVEES_PAR_MOIS) + plein, this.logement() - this.stocks.population));
   }
   /** C459 : habitants qui partiront ce mois-ci (Terreur), jamais sous 1 habitant. */
@@ -561,8 +563,9 @@ export class Jeu {
     const hiverIci = !this.sansHiver && [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
     if (sansLogis > 0 && hiverIci) {
       const froid = Math.min(sansLogis, Math.max(1, Math.ceil(sansLogis / 3)));
+      // D41 (2026-12-23) : les arrivées ne dépendent plus de la place libre ; le froid chasse les sans-abri au lieu de les tuer
+      // (pas de mort compté, donc pas d'étoile perdue pour des arrivées que le joueur n'a pas choisies)
       this.stocks.population -= froid;
-      bilan.morts += froid;
       bilan.froid = froid;
     }
     // C459 : en Terreur, des familles fuient la citadelle (jamais sous 1 habitant) ; la famine coupe les arrivées du mois suivant

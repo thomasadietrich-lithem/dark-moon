@@ -664,7 +664,7 @@ export class BarreRessources {
       this.tableau([tr("Santé"), tr("Ce mois")], [
         { p: "population", nom: tr("Malades"), v: [String(sa.malades)], cls: sa.malades ? "perte" : "" },
         { p: "nourriture", nom: tr("Morts de faim"), v: [String(sa.faim)], cls: sa.faim ? "perte" : "" },
-        { p: flocon, nom: tr("Morts de froid"), v: [String(sa.froid)], cls: sa.froid ? "perte" : "" },
+        { p: flocon, nom: tr("Partis à cause du froid"), v: [String(sa.froid)], cls: sa.froid ? "perte" : "" },
         { p: "tombe", nom: tr("Morts de maladie"), v: [String(sa.maladie)], cls: sa.maladie ? "perte" : "" },
       ]),
     );

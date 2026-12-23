@@ -2346,10 +2346,10 @@ function draw(): void {
           if (fc) map.gains.push({ picto: PICTO_STOCK.population, quantite: b.arrivees, t0: performance.now() / 1000, x: fc.x, y: fc.y });
         }
         // C541 (Thomas, 2026-12-21 22 h 57 : « il y en a trop et des trop longues ») : plus de notification à chaque arrivée
-        if (b.plein && !jeu.pleinSignale) { jeu.pleinSignale = true; journal.ajouter("info", tr("Maisons pleines"), tr("Bâtissez des Maisons pour accueillir du monde.")); }
+        if (b.plein && !jeu.pleinSignale) { jeu.pleinSignale = true; journal.ajouter("info", tr("Maisons pleines"), tr(jeu.mode === "libre" || (jeu.mission ?? 1) > 1 ? "Les nouveaux venus dormiront dehors : bâtissez des Maisons." : "Bâtissez des Maisons pour accueillir du monde.")); }
         if (!b.plein) jeu.pleinSignale = false;
         if (b.departs) journal.ajouter("alerte", tr("Des familles fuient la citadelle"), tr("La Terreur fait fuir des habitants."));
-        if (b.froid) journal.ajouter("alerte", tr("Morts de froid"), tr("{n} sans-abri morts de froid.").replace("{n}", String(b.froid)));
+        if (b.froid) journal.ajouter("alerte", tr("Le froid chasse les sans-abri"), tr("{n} sans-abri quittent la citadelle pour l'hiver.").replace("{n}", String(b.froid)));
       }
     }
     for (const c of jeu.chantiers) {
@@ -2498,7 +2498,7 @@ function etatEco(): EtatEco {
   const pb = jeu.productionParBatiment();
   const parBatiment = Object.fromEntries(STOCKS.map((k) => [k, pb[k].map((x) => ({ ...x, nom: nomBat(x.id) }))])) as NonNullable<EtatEco["parBatiment"]>;
   const bl = jeu.bilans[jeu.bilans.length - 1];
-  const sante = { malades: 0, maladie: 0, froid: bl?.froid ?? 0, faim: Math.max(0, (bl?.morts ?? 0) - (bl?.froid ?? 0)) };
+  const sante = { malades: 0, maladie: 0, froid: bl?.froid ?? 0, faim: bl?.morts ?? 0 }; // D41 : le froid chasse les sans-abri, il ne les compte plus parmi les morts
   // Thomas (2026-12-23, mission 3 : « trop de ressources en bas à droite », après C512) : en campagne, une ressource
   // absente de la carte et sans stock ne prend pas de place dans la barre
   const absentes = new Set(STOCKS.filter((k) => !surLaCarte(k) && !debloque.has(k) && (jeu.stocks[k] ?? 0) < 1));
