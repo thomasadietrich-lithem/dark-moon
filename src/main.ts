@@ -628,9 +628,11 @@ function boucleRepos(id: number, tuile: number, x: number, y: number): { pts: [n
 const BULLES_TOAST = false;
 let toastEl: HTMLDivElement | null = null;
 let toastFin = 0;
-function toast(texte: string): void {
+function toast(texte: string, refusSur?: number | null): void {
   // C458 (Thomas, 2026-12-21 15 h 01) : plus de message qui surgit à l'écran ; il va dans la cloche
   journal.ajouter("info", texte);
+  // audit 23/12, constat 6 : un ordre refusé laisse un signe bref sur la case (sans bulle), la raison reste dans la cloche
+  if (refusSur !== undefined && refusSur !== null) map.signalerRefus(refusSur);
   if (!BULLES_TOAST) return;
   if (!toastEl) {
     toastEl = document.createElement("div");
@@ -1331,16 +1333,16 @@ function jeuTap(mx: number, my: number): void {
     const e = jeu.escouades.find((x) => x.id === escouadeChoisie);
     escouadeChoisie = null;
     // C365 : les escouades ne vont pas sur une contrée fermée
-    if (e && id !== null && map.fermees.has(id)) { toast(tr("Contrée fermée pour cette mission.")); son.jouer("action_impossible"); return map.select(null); }
+    if (e && id !== null && map.fermees.has(id)) { toast(tr("Contrée fermée pour cette mission."), id); son.jouer("action_impossible"); return map.select(null); }
     // C460 (Thomas, 2026-12-21, option 1 validée) : une seule de vos escouades par case ; les autres soutiennent d'à côté
     if (e && id !== null && id !== e.tuile && id !== map.citadelle && jeu.escouades.some((x) => x.id !== e.id && (x.vers ?? x.tuile) === id)) {
-      toast(tr("Case déjà tenue : placez-la sur une voisine."));
+      toast(tr("Case déjà tenue : placez-la sur une voisine."), id);
       son.jouer("action_impossible");
       return map.select(null);
     }
     // C471 (Thomas, 2026-12-21 15 h 54, à l'essai) : sans barque, on marche par la terre et les ponts ; un lac gelé l'hiver
     if (e && id !== null && !map.hidden.has(id) && id !== e.tuile && !atteignable(e.tuile, id)) {
-      toast(tr(map.caseDEau(id) ? "Lac infranchissable hors gel." : "Pas de passage : il faut un pont."));
+      toast(tr(map.caseDEau(id) ? "Lac infranchissable hors gel." : "Pas de passage : il faut un pont."), id);
       son.jouer("action_impossible");
       return map.select(null);
     }
@@ -1375,20 +1377,20 @@ function jeuTap(mx: number, my: number): void {
   // s02 rév. 47 (Thomas, 2026-12-19 16 h 17) : ces cases ne se découvrent qu'avec l'éclaireur
   const es = (SC as { eclaireur_seul?: { regions?: number[]; refus?: string } }).eclaireur_seul;
   if (jeu.mode === "campagne" && es?.regions?.includes(id) && map.hidden.has(id)) {
-    toast(tr(es.refus ?? "Envoyez l'éclaireur depuis la citadelle."));
+    toast(tr(es.refus ?? "Envoyez l'éclaireur depuis la citadelle."), id);
     son.jouer("action_impossible");
     return map.select(null);
   }
   // s0x regions_fermees (Thomas, 2026-12-19 16 h) : une contrée fermée ne s'explore ni ne se revendique
   if (map.fermees.has(id)) {
-    toast(tr("Contrée fermée pour cette mission."));
+    toast(tr("Contrée fermée pour cette mission."), id);
     son.jouer("action_impossible");
     return map.select(null);
   }
   // toucher à nouveau la case choisie, le vide ou une case lointaine : rien n'est sélectionné (Thomas, 2026-12-16)
   if (map.hidden.has(id) && !map.explorable(id) && map.hidden.size < map.fiches.length) {
     // on n'explore que depuis une case déjà explorée : le dire, sinon on croit que l'exploration est cassée (Thomas, 2026-12-17)
-    toast(tr("Trop loin : explorez une voisine d'abord."));
+    toast(tr("Trop loin : explorez une voisine d'abord."), id);
     son.jouer("action_impossible");
     return map.select(null);
   }
@@ -1410,13 +1412,13 @@ function jeuTap(mx: number, my: number): void {
   // C475 : une case en cendres ne se construit pas tant qu'elle n'a pas repoussé
   const cd = jeu.cendres?.[id];
   if (cd !== undefined && horloge.jour < cd + CENDRES_JOURS && map.statuts.get(id) === "possede") {
-    toast(tr("Case en cendres : attendez qu'elle repousse.").replace("{n}", String(Math.ceil(cd + CENDRES_JOURS - horloge.jour))));
+    toast(tr("Case en cendres : attendez qu'elle repousse.").replace("{n}", String(Math.ceil(cd + CENDRES_JOURS - horloge.jour))), id);
     son.jouer("action_impossible");
     return map.select(null);
   }
   // C491 : une case isolée de la citadelle est en stase : on n'y lance rien
   if ((jeu.isolees ?? []).includes(id)) {
-    toast(tr("Case isolée : rouvrez la route."));
+    toast(tr("Case isolée : rouvrez la route."), id);
     son.jouer("action_impossible");
     return map.select(null);
   }

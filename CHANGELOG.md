@@ -1,5 +1,7 @@
 # Journal des versions
 
+## 0.0.408 (2026-12-23)
+- Audit du 23/12, constat 6 (choix de Thomas, 15 h 04) : un ordre refusé laisse un signe bref sur la case (liseré rouge qui bat, cercle barré, 1,4 s), sans bulle ; la raison reste dans la cloche.
 ## 0.0.407 (2026-12-23)
 - Plus de défaite par le temps (partie libre, 3 ans). À la place, passé 1,5 fois la durée de référence de la mission ou de la partie libre, la Peur s'emballe : +1 tous les 10 jours le premier mois, +2 le deuxième, +3 le troisième… (missions 3 à 5 et parties libres).
 - La fenêtre de lancement d'une partie libre dit : « Ne tardez pas : au bout d'un moment, la Peur ne s'arrête plus de monter. »

@@ -1792,6 +1792,41 @@ export class AnimatedMap {
   /** C328 : cases à nous où se tiennent des monstres. */
   invasions: number[] = [];
 
+  /** Audit 23/12, constat 6 : ordre refusé = signe bref sur la case (liseré rouge qui bat deux fois, cercle barré), 1,4 s. */
+  private refusAnim = new Map<number, number>();
+  signalerRefus(id: number): void {
+    if (id < 0 || id >= this.fiches.length) return;
+    this.refusAnim.set(id, performance.now() / 1000);
+  }
+  private dessinerRefus(g: CanvasRenderingContext2D, px: number): void {
+    if (!this.refusAnim.size) return;
+    const now = performance.now() / 1000, D = 1.4;
+    for (const [id, t0] of this.refusAnim) {
+      const s = now - t0;
+      if (s > D || s < 0) { this.refusAnim.delete(id); continue; }
+      const a = Math.min(1, (D - s) / 0.35) * (0.55 + 0.45 * Math.abs(Math.cos(s * Math.PI * 2.2)));
+      const pts = this.contourCase(id);
+      g.save();
+      if (pts.length >= 4) {
+        g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+        g.closePath();
+        g.fillStyle = `rgba(200,40,30,${0.16 * a})`; g.fill();
+        g.strokeStyle = `rgba(235,70,55,${0.95 * a})`; g.lineWidth = 2.6 * px; g.lineJoin = "round"; g.stroke();
+      }
+      const f = this.fiches[id];
+      const sh = s < 0.35 ? Math.sin(s * 60) * 2.2 * (1 - s / 0.35) : 0;
+      const r = 10 * Math.min(1, 0.6 + s * 3);
+      g.translate(f.x + sh, f.y);
+      g.globalAlpha = Math.min(1, (D - s) / 0.35);
+      g.fillStyle = "rgba(20,14,22,0.82)"; g.beginPath(); g.arc(0, 0, r + 2, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#e8483a"; g.lineWidth = 2.4; g.lineCap = "round";
+      g.beginPath(); g.arc(0, 0, r - 1.5, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.moveTo(-(r - 3) * 0.7, -(r - 3) * 0.7); g.lineTo((r - 3) * 0.7, (r - 3) * 0.7); g.stroke();
+      g.restore();
+    }
+  }
+
   private dessinerCadenas(g: CanvasRenderingContext2D): void {
     if (!this.cadenas.length) return;
     const m = g.getTransform();
@@ -2712,6 +2747,7 @@ export class AnimatedMap {
       g.restore();
     }
     this.dessinerCadenas(g);
+    this.dessinerRefus(g, px);
     this.dessinerLonguesVues(g, t, px);
     // numéros des cases (atelier ; Thomas, 2026-12-17 : « intègre les numéros dans l'atelier ») : les mêmes que sur
     // captures/carte_numerotee.png, id + 1
