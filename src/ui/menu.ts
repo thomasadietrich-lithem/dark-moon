@@ -804,7 +804,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
       peur: "La peur a submergé le royaume.",
       population: "Le dernier habitant est mort. La citadelle n'est plus qu'une ruine vide.",
       faction: "Une faction a pris tout le pouvoir. Elle vous a chassé de la citadelle.",
-      temps: "Trois années ont passé sans que vous atteigniez la tour de Malbuisson. Le duc vous a rappelé.",
+      temps: "Trois ans ont passé, et l'objectif n'est pas rempli. Votre temps est écoulé.",
       hiver: "L'hiver est arrivé sur des greniers vides. Vous n'aviez pas rentré assez de nourriture, et le duc vous a rappelé.",
     };
     const cause = f.victoire ? f.texte ?? "Mission accomplie." : f.texte ?? CAUSES[f.cause] ?? CAUSES.temps;

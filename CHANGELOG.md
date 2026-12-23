@@ -1,8 +1,12 @@
 # Journal des versions
 
-## 0.0.401
+## 0.0.402
 
 - Menu Succès (Thomas, 2026-12-23), à la place de « Succès, bientôt » dans le menu principal : catégories avec leur jauge de couronnes, succès à gagner en gris, compte vers la couronne suivante ; toucher un succès l'ouvre en grand.
+
+## 0.0.401
+
+- Parties libres (audit du 23 décembre, constat 9 ; Thomas : « Tout, avec tes conseils ») : la fenêtre de lancement annonce la limite, « Vous avez trois ans pour y parvenir. », et le texte de défaite ne parle plus de la tour de Malbuisson. La limite ne change pas (LIMITE_ANS).
 
 ## 0.0.400
 
