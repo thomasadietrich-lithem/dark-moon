@@ -282,9 +282,9 @@ export class AnimatedMap {
   }
 
   private async init(): Promise<void> {
-    const [eau, regions, tex, bruit, glace, ...sols] = await Promise.all([load(__EAU__), load(__REGIONS__), load(__NUAGES_TEX__), load(__NUAGES_BRUIT__), load(__GLACE__), ...SAISONS.map((k) => load(__SOLS__[k]))]);
-    SAISONS.forEach((k, i) => (this.sols.set(k, sols[i]), this.solsBase.set(k, sols[i])));
-    if (this.variationVoulue) await this.chargerSols(this.variationVoulue);
+    // fil AUDIT DE PERFORMANCE (2026-12-23) : les sols des saisons (4 × 270-440 Ko) ne partent plus au lancement ; ceux
+    // de la carte de la mission se chargent quand elle est choisie (la carte de base n'est plus téléchargée pour rien)
+    const [eau, regions, tex, bruit, glace] = await Promise.all([load(__EAU__), load(__REGIONS__), load(__NUAGES_TEX__), load(__NUAGES_BRUIT__), load(__GLACE__)]);
     const c = canvas(MW, MH);
     const g = c.getContext("2d", { willReadFrequently: true })!;
     g.drawImage(regions, 0, 0);
@@ -625,7 +625,7 @@ export class AnimatedMap {
    * biomes, ressources, sol des saisons, houppiers et bâtiments des cases repeintes changent. Clé inconnue = carte de base.
    */
   choisirVariation(cle: string): void {
-    if (cle === this.variationVoulue && (cle === variationActive() || !cle)) return;
+    if (cle === this.variationVoulue && (cle === variationActive() || !cle) && this.sols.size) return;
     const v = activerVariation(cle);
     this.variationVoulue = v ? cle : "";
     (v?.fiches ?? this.fichesBase).forEach((f, i) => { this.fiches[i].biome = f.biome; this.fiches[i].ressource = f.ressource; });
@@ -634,15 +634,38 @@ export class AnimatedMap {
     this.canopee = im;
     this.canopeeLu = null;
     this.routesGrille = null;
-    if (this.solsBase.size) void this.chargerSols(this.variationVoulue);
+    void this.chargerSols(this.variationVoulue);
     void this.chargerEau(this.variationVoulue);
   }
+  /** Sols en cours de chargement (clé de la carte), pour ne pas lancer deux fois le même. */
+  private solsEnCours: string | null = null;
   private async chargerSols(cle: string): Promise<void> {
     const v = cle ? activerVariation(cle) : null;
-    if (!v) { for (const [k, im] of this.solsBase) this.sols.set(k, im); return; }
-    const ims = await Promise.all(SAISONS.map((k) => load(v.sols[k])));
-    if (this.variationVoulue !== cle) return;
-    SAISONS.forEach((k, i) => this.sols.set(k, ims[i]));
+    if (this.solsEnCours === cle) return;
+    this.solsEnCours = cle;
+    try {
+      if (!v) {
+        // carte de base : téléchargée au premier besoin, puis gardée
+        if (!this.solsBase.size) {
+          const ims = await Promise.all(SAISONS.map((k) => load(__SOLS__[k])));
+          SAISONS.forEach((k, i) => this.solsBase.set(k, ims[i]));
+        }
+        if (this.variationVoulue !== cle) return;
+        for (const [k, im] of this.solsBase) this.sols.set(k, im);
+        return;
+      }
+      const ims = await Promise.all(SAISONS.map((k) => load(v.sols[k])));
+      if (this.variationVoulue !== cle) return;
+      SAISONS.forEach((k, i) => this.sols.set(k, ims[i]));
+    } finally {
+      if (this.solsEnCours === cle) this.solsEnCours = null;
+    }
+  }
+  /** Vrai quand les quatre saisons du sol sont là ; sinon lance leur chargement (atelier, partie reprise…). */
+  private solsPrets(): boolean {
+    if (SAISONS.every((k) => this.sols.has(k))) return true;
+    void this.chargerSols(this.variationVoulue);
+    return false;
   }
   private canopeeLu: Uint8ClampedArray | null = null;
   private get canopeeA(): Uint8ClampedArray | null {
@@ -2127,7 +2150,8 @@ export class AnimatedMap {
     // C464 : sol, éclaircies et ombre du brouillard en une passe WebGL, s'il est là
     if (this.options.webgl && this.gl === undefined) this.gl = CarteGL.creer(this.forcerWebGL);
     const gl = this.options.webgl && this.gl?.actif ? this.gl : null;
-    if (gl) {
+    const sol = this.solsPrets(); // sol pas encore arrivé : on attend, sans dessin (le brouillard couvre presque tout)
+    if (gl && sol) {
       gl.dessinerFond(g, t, {
         sols: { printemps: this.sols.get("printemps")!, ete: this.sols.get("ete")!, automne: this.sols.get("automne")!, hiver: this.sols.get("hiver")! },
         poids: p, neige: this.snowNoise, ombre: this.fog.shadow, versionBrume: this.versionBrume,
@@ -2138,7 +2162,7 @@ export class AnimatedMap {
 
     g.save();
     g.translate(gx, gy);
-    if (!gl) this.drawGround(g);
+    if (!gl && sol) this.drawGround(g);
     this.dessinerPistes(g);
     dessinerLieux(g, this.lieux, this, this.poids.hiver);
     dessinerBatiments(g, this.peintures.filter((n) => !n.endsWith("_ruine")), this.jachere, this.poids.hiver);
