@@ -77,7 +77,7 @@ export const MESURE_ID: Record<string, MesureGuide> = {
   explore2: { type: "explorations" }, explore3: { type: "explorations" },
   champs1: { type: "construit", id: "champs", but: 1 }, scierie: { type: "construit", id: "scierie", but: 1 },
   briqueterie: { type: "construit", id: "briqueterie", but: 1 },
-  stock30: { type: "stock", ressources: { nourriture: 25, bois: 25 } },
+  stock30: { type: "stock", ressources: { nourriture: 20, bois: 20 } },
   vivres40: { type: "stock", ressources: { nourriture: 40 } }, nourriture30: { type: "stock", ressources: { nourriture: 30 } },
   maisons1: { type: "batiment", id: "maisons", niveau: 1 }, maisons2: { type: "batiment", id: "maisons", niveau: 2 },
   depot_vivres: { type: "batiment", id: "depot_nourriture", niveau: 1 },

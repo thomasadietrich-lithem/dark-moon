@@ -2,8 +2,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { guider, mesureDe, MESURES_GUIDEES, pictosMesure, technoDe, terrainDe, type EtatGuide, type MesureGuide } from "../src/core/guide";
+import { guider, MESURE_ID, mesureDe, MESURES_GUIDEES, pictosMesure, technoDe, terrainDe, type EtatGuide, type MesureGuide } from "../src/core/guide";
 import { boutonUtile, caseInutile, elementUtile, recherchesUtiles } from "../scripts/robot/anime";
+import { MESURES } from "../src/data/objectifs";
 import { MISSIONS } from "../src/data/missions";
 import { TRAMES } from "../src/data/trames";
 import { genererPartie } from "../src/world/generation";
@@ -61,6 +62,21 @@ function lireChemin(q: string): Parameters<typeof boutonUtile>[0] {
 
 test("objectifs → animations : chaque objectif a une mesure connue du guide", () => {
   for (const o of TOUS) assert.ok(o.m?.type && MESURES_GUIDEES.includes(o.m.type), `${o.ou}, ${o.id} : mesure « ${o.m?.type} » inconnue du guide`);
+});
+
+test("objectifs → animations : les mesures recopiées dans le guide ont les chiffres du jeu", () => {
+  const CHAMP: Record<string, string> = { nourriture: "vivres", bois: "bois" };
+  const TOTAL: Record<string, string> = { regions: "possedees", age: "age", batiment: "maisons" };
+  for (const [id, m] of Object.entries(MESURE_ID)) {
+    const vrai = MESURES[id];
+    if (m.type === "stock") {
+      const e = Object.fromEntries(Object.entries(m.ressources!).map(([r, n]) => [CHAMP[r], n]));
+      assert.equal(vrai.mesure(e as never), vrai.but, `${id} : rempli avec les chiffres du guide`);
+      for (const k of Object.keys(e)) assert.ok(vrai.mesure({ ...e, [k]: e[k] - 1 } as never) < vrai.but, `${id} : le guide demande trop de ${k}`);
+    } else if (m.type && TOTAL[m.type] && m.id !== "depot_nourriture") {
+      assert.equal(m.but ?? m.niveau, vrai.but, `${id} : but différent de celui du jeu`);
+    }
+  }
 });
 
 test("objectifs → animations : tant qu'il reste un geste à faire, quelque chose l'indique", () => {

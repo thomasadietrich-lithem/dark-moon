@@ -92,7 +92,7 @@ export interface Objectif {
   guide?: MesureGuide;
 }
 
-const MESURES: Record<string, { but: number; mesure: (e: EtatObjectif) => number }> = {
+export const MESURES: Record<string, { but: number; mesure: (e: EtatObjectif) => number }> = {
   explore3: { but: 3, mesure: (e) => e.explorations },
   explore2: { but: 2, mesure: (e) => e.explorations },
   champs1: { but: 1, mesure: (e) => e.champs },
@@ -114,8 +114,8 @@ const MESURES: Record<string, { but: number; mesure: (e: EtatObjectif) => number
   vivres40: { but: 40, mesure: (e) => e.vivres },
   // mission 2, s02 rév. 13 (C190) : 30 de nourriture avant l'hiver
   nourriture30: { but: 30, mesure: (e) => e.vivres },
-  // s01 rév. 44 (Thomas, 2026-12-19 14 h 46) : 25 nourriture et 25 bois
-  stock30: { but: 50, mesure: (e) => Math.min(25, e.vivres) + Math.min(25, e.bois) },
+  // s01 rév. 44 (Thomas, 2026-12-19 14 h 46) : 25 nourriture et 25 bois ; rév. 65 (accord de Thomas dans l'atelier, 2026-12-23) : 20 et 20
+  stock30: { but: 40, mesure: (e) => Math.min(20, e.vivres) + Math.min(20, e.bois) },
   hiver_sans_famine: { but: 90, mesure: (e) => e.joursHiver },
   recherche1: { but: 1, mesure: (e) => e.recherches },
   briqueterie: { but: 1, mesure: (e) => e.briqueteries },
