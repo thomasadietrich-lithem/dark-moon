@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.412 (2026-12-23)
+- Sablier : l'objectif final de la mission 5 (« éliminer 5 bandes ») a maintenant son sablier (200 / 285 / 420 jours). Seuils revus au robot moyen (8 parties en M3, 7 en M5) : bois noir 31 / 45 / 75, meute 47 / 67 / 100, reprendre 47 / 66 / 98.
+
 ## 0.0.411 (2026-12-23)
 - Mission 5 : la fenêtre « La Peur et le Chaos » montre la lune de sang (amb_lunesang = ecarlate).
 
