@@ -168,6 +168,7 @@ const ENV = { BUCKET: "b", OUT: "o", ORIGINES: "https://thomasadietrich-lithem.g
   let r = await handler({}, {}, s3, t0);
   assert.deepEqual([r.lus, r.refait], [2, true], "premier passage : tout est lu");
   assert.equal(JSON.parse(seau.get("OUT/data.json")).runs.length, 1);
+  assert.equal(seau.get("OUT/api/reperes.json"), "{}", "repères écrits, vides tant que les joueurs sont peu nombreux");
   lectures.length = 0;
   r = await handler({}, {}, s3, t0 + 10 * 60000);
   assert.deepEqual([r.lus, r.refait], [0, false], "rien de nouveau : aucun fichier relu, bilan gardé");
@@ -185,6 +186,19 @@ const ENV = { BUCKET: "b", OUT: "o", ORIGINES: "https://thomasadietrich-lithem.g
   r = await handler({}, {}, s3, t0 + 2 * H);
   assert.equal(r.refait, true, "bilan refait au moins une fois par heure");
   console.log("Bilan incrémental : tous les essais passent.");
+}
+
+// --- Repères de « Mieux que X % des joueurs » ---
+{
+  const { reperes } = charger("mooncrown-stats-bilan");
+  const fin = (i, score, plus = {}) => ({ e: "partie_fin", run: "r" + i, device: "appareil-" + i, received: 1000 + i, issue: score >= 1000 ? "victoire" : "defaite", jour: 300, cle: "c5b1", score, ...plus });
+  const cent = Array.from({ length: 100 }, (_, i) => fin(i, 1000 + i));
+  assert.deepEqual(reperes(cent.slice(0, 49)), {}, "moins de 50 joueurs : rien n'est publié");
+  const r = reperes([...cent, null, fin(3, 1900, { received: 9999 }), fin(200, 1999, { test: true }), fin(201, 1999, { jour: 2 }), fin(202, 5, { issue: "victoire" }), fin(203, 9999), fin(204, 1500, { cle: "../x" })]);
+  assert.deepEqual(Object.keys(r), ["c5b1"]);
+  assert.deepEqual([r.c5b1.length, r.c5b1[0], r.c5b1[49], r.c5b1[98]], [99, 1001, 1050, 1099], "première partie seulement ; essais et scores impossibles écartés");
+  assert.ok(!JSON.stringify(r).includes("appareil"), "aucun appareil dans le fichier public");
+  console.log("Repères : tous les essais passent.");
 }
 
 // --- Étiquettes (« mooncrown-stats-etiquettes ») ---

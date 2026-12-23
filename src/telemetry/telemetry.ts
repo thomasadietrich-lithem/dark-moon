@@ -12,7 +12,7 @@
  * événements attendent (500 au plus) ; un envoi raté ne gêne jamais la partie.
  *
  * Ce module n'est importé que par l'interface (`main.ts`, `ui/`) : la logique du jeu ne le connaît pas. Il ne lit
- * jamais rien en retour : l'adresse ne peut rien pousser au jeu.
+ * rien en retour ; seuls les repères de comparaison sont lus, à part, par `reperes.ts`.
  */
 import { TELEMETRY } from "../data/telemetry";
 
@@ -40,7 +40,10 @@ export interface TelemetryContext {
   lang: string;
 }
 
-const KEYS = { consent: "dm_stats", device: "dm_stats_appareil", queue: "dm_stats_file", run: "dm_stats_partie", temps: "dm_stats_temps", messages: "dm_stats_messages" };
+const KEYS = { consent: "dm_stats", device: "dm_stats_appareil", queue: "dm_stats_file", run: "dm_stats_partie", temps: "dm_stats_temps", messages: "dm_stats_messages", texte: "dm_stats_texte" };
+
+/** Version du texte d'accord. 2 (Thomas, 2026-12-23) : les chiffres servent aussi à situer le joueur parmi les autres. */
+const TEXTE_ACCORD = "2";
 
 /** Messages écrits par le joueur (bug, avis) : un texte plus long est gardé sous ce nom seulement. */
 export const TEXTE_MAX = 1000;
@@ -145,8 +148,10 @@ export class Telemetry {
     return v === "yes" || v === "no" ? v : "unset";
   }
 
-  setConsent(value: "yes" | "no"): void {
+  /** `texteLu` : le joueur répond à la question elle-même, dont il a lu le texte en cours (et non à l'interrupteur des Paramètres). */
+  setConsent(value: "yes" | "no", texteLu = false): void {
     this.store?.setItem(KEYS.consent, value);
+    if (texteLu) this.store?.setItem(KEYS.texte, TEXTE_ACCORD);
     if (value === "no") {
       // Refus : on jette ce qui attendait.
       this.queue = [];
@@ -156,6 +161,16 @@ export class Telemetry {
 
   enabled(): boolean {
     return this.configured() && this.consent() === "yes";
+  }
+
+  /** Le joueur a accepté d'être situé parmi les autres : un accord donné sur l'ancien texte ne suffit pas. */
+  compare(): boolean {
+    return this.enabled() && this.store?.getItem(KEYS.texte) === TEXTE_ACCORD;
+  }
+
+  /** La question est à poser : jamais posée, ou acceptée sur un ancien texte. */
+  aDemander(): boolean {
+    return this.consent() === "unset" || (this.consent() === "yes" && !this.compare());
   }
 
   /** Une nouvelle partie commence : nouveau numéro de partie. */
