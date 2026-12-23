@@ -47,6 +47,7 @@ import { etatSable, tempsObjectif } from "./core/sablier";
 import { IMPATIENCE_JOURS } from "./data/temps";
 import { etoilesFin } from "./core/jeu";
 import { courbe, relever } from "./core/releves";
+import { decrocher, type ProfilSucces } from "./core/succes";
 import { TRAMES } from "./data/trames";
 import { FenetreEvenement, gravureUrl } from "./ui/evenement";
 import { poserEcheanceFrise, poserLuneNoire } from "./render/frise";
@@ -2225,6 +2226,7 @@ function draw(): void {
         victoireA = 0;
         jeu.victoire = true;
         finDePartie = true;
+        compterSucces(true, null);
         const suivante = jeu.mode === "campagne" && jeu.mission < MISSIONS.length ? jeu.mission + 1 : 0;
         // C242 (Thomas, 2026-12-19 13 h 44) : après une victoire, « Continuer » mène à la mission suivante, même après avoir quitté
         if (suivante) localStorage.setItem("dm_suite", String(suivante));
@@ -3514,6 +3516,7 @@ function combats(): void {
   const toutRempli = OBJECTIFS.length > 0 && jeu.objectif >= OBJECTIFS.length;
   if (!finDePartie && cause && !toutRempli) {
     finDePartie = true;
+    compterSucces(false, cause);
     stats.track("partie_fin", { ...etatStats(), issue: "defaite", cause });
     // C376 (Thomas, 2026-12-20 15 h 53) : un glas, une cloche de beffroi seule et lente, à la défaite
     son.muette = true;
@@ -4150,6 +4153,7 @@ function scenario(): void {
   // fin du temps (proposé) : trois années sans atteindre la tour
   if (jeu.mode === "libre" && jour >= jeu.debutPartie + 3 * 360 && !jeu.victoire && !finDePartie && !(jeu.objectif >= OBJECTIFS.length)) {
     finDePartie = true;
+    compterSucces(false, "temps");
     stats.track("partie_fin", { ...etatStats(), issue: "defaite", cause: "temps" });
     son.muette = true;
     son.jouer("defaite", 0.5);
@@ -5478,6 +5482,19 @@ if (typeof location !== "undefined" && /[?&]mesure=1\b/.test(location.search)) {
   }, 8000);
 }
 
+/** Fin de partie : l'ajoute aux comptes du joueur et retient les succès gagnés. La sauvegarde est effacée aussitôt : recharger la page ne la recompte pas. */
+function compterSucces(victoire: boolean, cause: string | null): void {
+  if (jeu.succesGagnes) return;
+  const profil = PREFS.lire<ProfilSucces>("succes", { compteurs: {}, obtenus: {} });
+  jeu.succesGagnes = decrocher(profil, {
+    victoire, cause, mission: jeu.mode === "campagne" ? jeu.mission : 0,
+    // une lune de sang encore levée à la défaite n'est pas traversée
+    comptes: { combats: jeu.bataille.bandesDetruites, regions: jeu.explorations, lunes: jeu.releves.lunes.length - (!victoire && luneSangEnCours ? 1 : 0), batiments: jeu.construits },
+  });
+  PREFS.ecrire("succes", profil);
+  sauver();
+}
+
 function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: number): void {
   son.muette = false;
   localStorage.removeItem("dm_suite");
@@ -5606,11 +5623,7 @@ function startMap(): void {
       avis: (note: number, texte: string) => stats.message("avis", { ...etiquetteJeu(), note, texte, mode: jeu.mode, mission: jeu.mission, graine: jeu.graine, issue: jeu.victoire ? "victoire" : "defaite" }),
     },
     stats: () => ({
-      mois: Math.max(1, Math.round((horloge.jour - jeu.debutPartie) / 30)),
-      population: jeu.stocks.population, populationMax: Math.max(jeu.releves.popMax, jeu.stocks.population),
-      peur: jeu.peur, peurMax: Math.max(jeu.releves.peurMax, jeu.peur),
-      factions: { a: jeu.influence.aristocrates, m: jeu.influence.miliciens, c: jeu.influence.clerge },
-      peurActive: dev.actif("peur"), influenceActive: dev.actif("influence"),
+      succes: jeu.succesGagnes ?? [],
       partie: {
         points: courbe(jeu.releves, jeu, horloge.jour - jeu.debutPartie), lunes: jeu.releves.lunes, secondes: jeu.releves.secondes,
         produit: jeu.releves.produit, jours: Math.round(horloge.jour - jeu.debutPartie), terres: jeu.casesPossedees,

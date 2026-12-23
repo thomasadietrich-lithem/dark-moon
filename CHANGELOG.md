@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.396
+
+- Écran de fin (Thomas, 2026-12-23) : les succès décrochés remplacent les cases Durée, Population, Peur et Factions ; trois places, et la rangée glisse au-delà. Toucher un succès l'ouvre en grand sur le même parchemin.
+- Succès : 12 sur 32, ceux qui ont leur image (5 missions, 3 défaites, 4 au long cours à quatre couronnes), gardés sur l'appareil.
+
 ## 0.0.395
 
 - Écran de fin, onglet Statistiques (Thomas, 2026-12-23) : plus aucune mention du robot ni du nombre de joueurs ; le comparatif est retiré en attendant celui avec les autres joueurs.
