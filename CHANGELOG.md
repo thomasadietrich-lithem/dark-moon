@@ -1,9 +1,15 @@
 # Journal des versions
 
-## 0.0.419 (2026-12-23)
+## 0.0.420 (2026-12-23)
 - Éléments animés des objectifs (Thomas, 17 h 46 : « on a les mauvais widgets qui sont animés, les mauvais éléments ») : ce qui gigote et s'éclaire se déduit de la mesure de l'objectif et de la partie (`src/core/guide.ts`), plus de la liste `widgets` des scénarios. Une recherche demandée allume son onglet et sa case (Moulin I, Troupes II…) et non plus l'Âge II ; les braseros éclairent toutes vos cases sans brasero ; un combat montre l'escouade puis l'ennemi, et la citadelle seulement s'il faut recruter ; un geste déjà lancé se tait. Les parties libres sont guidées comme la campagne.
 - L'encadré d'objectif a toujours le picto de ce qu'il demande, la fin comprise.
 - Contrôle bloquant dans les deux sens : `tests/guide.test.ts` (chaque objectif, et les chiffres recopiés dans le guide) et règles `anime_hors_sujet` / `rien_anime` du robot.
+
+## 0.0.419 (2026-12-23)
+- Croisements (Thomas, 18 h 06 : « 2 équipes qui viennent de se croiser sans s'engager ») : une escouade en marche et une bande qui se touchent se battent toujours, là où se trouve l'escouade. La règle C590 ne voyait que deux troupes parties l'une vers l'autre entre deux cases voisines ; il manquait la case traversée en route vers plus loin, la bande à l'arrêt sur le chemin et la bande qui entre pendant que l'escouade quitte la case. Le repli d'un combat déjà engagé reste permis (C532).
+- Contrôle du robot : des centaines de croisements joués avant chaque mise en ligne (scripts/robot/croisements.mjs), bloquant.
+- Chapitre 3 (s03 rév. 50 ; Thomas, 18 h 07, « Niveau 2 max, une seule surprise ») : bande de la glaisière à 2 crânes au lieu de 3 ; champ `surprises_max` : une seule attaque surprise dans le chapitre. Une surprise ne s'annonce plus deux fois (entrée sur la case, puis combat).
+- Sablier de « meute » recalé par EQUILIBRAGE sur la nouvelle médiane de 28 jours : 34 / 48 / 75 au lieu de 47 / 67 / 100.
 
 ## 0.0.418 (2026-12-23)
 - Zones grisées (Thomas, 23/12, mission 3) : rayures et cadenas seulement pour les limites de carte du chapitre, qui ne s'ouvrent jamais. Une case que le scénario ouvre plus tard (fermees_jusqu_a : M1 27 et 36, M2 20, M3 42, 10 et 7) reste dans la brume, sans rayures, et ne s'explore pas avant son objectif ; cachée, elle ne réagit pas au toucher, découverte elle dit « Pas encore accessible. ». Aucun gain « explore » n'ouvre une case grisée.

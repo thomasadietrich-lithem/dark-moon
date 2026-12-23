@@ -69,6 +69,8 @@ export interface Bande {
   bloqueDepuis?: number;
   /** Attaque surprise jusqu'à ce jour : la bande sort d'une case non explorée (Thomas, 2026-12-17). */
   surprise?: number;
+  /** Surprise déjà annoncée (et comptée) à l'entrée sur la case. */
+  surpriseDite?: boolean;
   /** Jour jusqu'auquel une bande errante reste sur sa case. */
   repos?: number;
   /** Jour d'apparition : la bande arrive de loin dans la brume au lieu de surgir (Thomas, 2026-12-17 20 h 16). */
@@ -188,6 +190,10 @@ export class Bataille {
   tombees: number[] = [];
   /** Cases où une attaque surprise vient d'éclater (pour le message à l'écran). */
   surprises: number[] = [];
+  /** Attaques surprises depuis le début de la partie, et leur maximum (champ de scénario « surprises_max » ; absent = sans limite). */
+  surprisesFaites = 0;
+  surprisesMax?: number;
+  private surprisePossible(): boolean { return this.surprisesMax === undefined || this.surprisesFaites < this.surprisesMax; }
   /** C460 : soutiens de l'image en cours. */
   soutiens: Soutien[] = [];
 
@@ -272,7 +278,7 @@ export class Bataille {
     jour: number,
     allies: UniteAlliee[],
     rang: number,
-    carte: { voisins(id: number): number[]; possede(id: number): boolean; distance(a: number, b: number): number; citadelle: number; remparts?: number; defenseMax?: (id: number) => number; cachee?: (id: number) => boolean; isolee?: (id: number) => boolean; entree?: (de: number, vers: number) => number; eau?: (id: number) => boolean },
+    carte: { voisins(id: number): number[]; possede(id: number): boolean; distance(a: number, b: number): number; citadelle: number; remparts?: number; defenseMax?: (id: number) => number; cachee?: (id: number) => boolean; isolee?: (id: number) => boolean; entree?: (de: number, vers: number) => number; eau?: (id: number) => boolean; contact?: (e: UniteAlliee, b: Bande) => number | null },
   ): number[] {
     const rng = this.rng();
     // C543 (Thomas, 2026-12-22 : « des soldats ennemis sont en train de conquérir un lac ») : un lac ne se corrompt, ne
@@ -313,7 +319,7 @@ export class Bataille {
           b.dort = false;
           b.eveilA = jour;
           // C483 : réveillée dans la brume, à côté d'un combat : attaque surprise
-          if (b.tuile !== T && carte.cachee?.(b.tuile) && !this.surprises.includes(T)) this.surprises.push(T);
+          if (b.tuile !== T && carte.cachee?.(b.tuile) && !this.surprises.includes(T) && this.surprisePossible()) { this.surprises.push(T); this.surprisesFaites++; }
         }
         b.eveilJusqu = jour + EVEIL_JOURS;
         // règle cimentée (C445) : une bande en train d'annexer ne lâche pas sa case
@@ -337,7 +343,7 @@ export class Bataille {
         const dormait = !!b.dort;
         if (dormait) { b.dort = false; b.eveilA = jour; }
         b.eveilJusqu = Math.max(b.eveilJusqu ?? 0, jour + EVEIL_JOURS);
-        if (dormait && carte.cachee?.(b.tuile) && !this.surprises.includes(c.tuile)) this.surprises.push(c.tuile);
+        if (dormait && carte.cachee?.(b.tuile) && !this.surprises.includes(c.tuile) && this.surprisePossible()) { this.surprises.push(c.tuile); this.surprisesFaites++; }
       }
     }
     for (const b of this.bandes) {
@@ -351,9 +357,10 @@ export class Bataille {
         const passe = b.depart !== undefined && carte.possede(b.vers) && (jour - b.depart) / Math.max(0.01, b.arrivee - b.depart) >= (carte.entree?.(b.tuile, b.vers) ?? 0.5);
         if (jour >= b.arrivee || passe) {
           // sortir de la brume (case non explorée) vers une case vue : attaque surprise
-          b.surprise = carte.cachee?.(b.tuile) && !carte.cachee(b.vers) ? jour + SURPRISE.jours : undefined;
+          b.surprise = carte.cachee?.(b.tuile) && !carte.cachee(b.vers) && this.surprisePossible() ? jour + SURPRISE.jours : undefined;
+          b.surpriseDite = undefined;
           // C551 (Thomas, 2026-12-22 10 h 08) : sortie de la brume sur une de vos cases, même sans escouade : on le voit
-          if (b.surprise !== undefined && carte.possede(b.vers) && !this.surprises.includes(b.vers)) this.surprises.push(b.vers);
+          if (b.surprise !== undefined && carte.possede(b.vers) && !this.surprises.includes(b.vers)) { this.surprises.push(b.vers); this.surprisesFaites++; b.surpriseDite = true; }
           b.tuile = b.vers;
           b.vers = b.depart = b.arrivee = undefined;
           this.choisir(b, jour, rng);
@@ -532,6 +539,21 @@ export class Bataille {
         // qui reçoit un ordre de marche quitte le combat de sa case ; elle n'est plus arrêtée par la bande qu'elle fuit
         // audit 0.0.345 : vaut aussi quand la bande repart ailleurs (vers une cible, la citadelle) ; seule une bande qui
         // suit l'escouade vers la même case la rattrape
+        // (la bande combattue au départ est notée dans `fuit` : elle seule se laisse quitter)
+        const u = e as { fuit?: number[] };
+        if (e.vers === undefined) u.fuit = undefined;
+        else if (e.vers !== e.tuile && e.tuile === b.tuile && this.combatSur(b.tuile) && !u.fuit?.includes(b.id)) u.fuit = [...(u.fuit ?? []), b.id];
+        // Thomas, 2026-12-23 18 h 06 (« 2 équipes qui viennent de se croiser sans s'engager ») : deux troupes qui se
+        // touchent en marche se battent toujours, là où se trouve l'escouade : case traversée en route vers plus loin,
+        // case qu'elle quitte pendant que la bande y entre, bande à l'arrêt ou en marche. `contact` rend la case du combat.
+        const T = e.vers !== undefined && !(u.fuit?.includes(b.id) && b.vers !== e.vers) && !this.combatSur(b.tuile) ? carte.contact?.(e, b) ?? null : null;
+        if (T !== null) {
+          b.tuile = e.tuile = T;
+          b.vers = b.depart = b.arrivee = b.ordre = undefined;
+          const m = e as { vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number; demiTour?: boolean };
+          m.vers = m.depart = m.arrivee = m.ox = m.oy = m.demiTour = undefined;
+          continue;
+        }
         const desengage = e.vers !== undefined && e.vers !== e.tuile && e.tuile === b.tuile && b.vers !== e.vers;
         if (desengage) continue;
         const meme = e.tuile === b.tuile && (e.vers !== undefined || b.vers !== undefined);
@@ -559,12 +581,13 @@ export class Bataille {
           sortA: 0.75 + rng.next() * 0.5, sortE: 0.75 + rng.next() * 0.5, groupes: 0,
         };
         // surprise : la bande frappe la première
-        if ((b.surprise ?? -1) > jour) {
+        if ((b.surprise ?? -1) > jour && (b.surpriseDite || this.surprisePossible())) {
           // C551 : les 3 jours d'avantage comptent depuis le premier coup, pas depuis l'arrivée
           c.surprise = jour + SURPRISE.jours;
           b.surprise = undefined;
           c.prochainE = jour + 0.05;
-          this.surprises.push(c.tuile);
+          // déjà annoncée à l'entrée sur la case : une seule bannière par surprise
+          if (!b.surpriseDite) { this.surprises.push(c.tuile); this.surprisesFaites++; }
         }
         this.combats.push(c);
         this.combatsOuverts++;

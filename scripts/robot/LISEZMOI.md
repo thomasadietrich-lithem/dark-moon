@@ -39,3 +39,4 @@ durée médiane hors de la cible de `cibles.json` (le passage rapide s'arrête �
 
 Une défaite ne prouve pas qu'une mission est impossible. Une victoire prouve qu'elle est gagnable.
 - **Trajets (C576)** : `npm run controle` vérifie aussi, sur les missions 1 à 5 et 6 parties libres, que les trajets d'escouade ne passent ni sur l'eau hors d'un pont, ni en barque sans la recherche, ni sous la brume, et suivent l'axe des ponts (4 px au plus). Un défaut bloque la mise en ligne. Code : scripts/robot/trajets.mjs.
+- **Croisements** (Thomas, 23/12 18 h 06) : `npm run controle` lance aussi des centaines de rencontres entre une escouade et une bande (face à face, case traversée, sens inverse, bande qui entre pendant le départ). Deux troupes qui se touchent sans combat bloquent la mise en ligne ; seul le repli d'un combat engagé est permis. Code : scripts/robot/croisements.mjs.

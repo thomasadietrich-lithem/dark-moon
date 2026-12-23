@@ -18,7 +18,7 @@ export const TEMPS_CAMPAGNE: Record<string, Temps> = {
   "m2:moulin": [25, 45, 75], "m2:pecheurs": [40, 55, 80], "m2:final": [25, 45, 75],
   "m3:escouade": [25, 45, 75], "m3:traces": [105, 145, 215], "m3:bande1": [35, 50, 75], "m3:poste": [25, 45, 75],
   "m3:cairn_pris": [65, 95, 140], "m3:elevage": [25, 45, 75], "m3:bois_noir": [31, 45, 75], "m3:retour": [45, 60, 90],
-  "m3:reprise_bois": [30, 55, 110], "m3:glaisiere": [45, 60, 90], "m3:meute": [47, 67, 100], "m3:braseros": [25, 45, 75],
+  "m3:reprise_bois": [30, 55, 110], "m3:glaisiere": [45, 60, 90], "m3:meute": [34, 48, 75], "m3:braseros": [25, 45, 75],
   "m3:final": [25, 45, 75],
   // M4 et M5 remesurés en 0.0.379 (fil EQUILIBRAGE, 2026-12-22 13 h 09)
   "m4:tour": [65, 90, 130], "m4:impot": [30, 45, 75], "m4:route": [40, 55, 80], "m4:age3": [130, 185, 275],

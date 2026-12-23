@@ -1329,3 +1329,48 @@ test("audit 23/12 : une fermeture refusée au départ ne se ferme jamais en cour
   const apres = fermeturesActives([], jusqua, ordre, (id) => id === "relais", req, () => false, carte);
   assert.deepEqual(apres.fermees, [], "relais commencé : le campement ne se ferme pas pour autant");
 });
+
+test("rencontres : une escouade en marche qui touche une bande se bat, sauf repli d'un combat engagé (Thomas, 2026-12-23)", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  const carte = (touche: boolean) => ({ voisins: (id: number) => [id - 1, id + 1].filter((v) => v >= 0 && v < 6), possede: () => false, distance: (a: number, b: number) => Math.abs(a - b), citadelle: 0, contact: () => (touche ? 2 : null) });
+  const monter = (tuile: number, vers: number) => {
+    const B = new Bataille(), b = B.ajouterBande("morts", 1, 2, 0);
+    b.butFixe = true; b.but = "cible"; b.cible = 2; b.corrompt = false;
+    const e: { id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; pv: number; pvMax: number } = { id: 1, tuile, vers, depart: 0, arrivee: 9, pv: 40, pvMax: 40 };
+    return { B, e };
+  };
+  const traverse = monter(1, 3);
+  traverse.B.avance(1, [traverse.e], 1, carte(true));
+  assert.equal(traverse.B.combats.length, 1, "case traversée : combat");
+  assert.deepEqual([traverse.e.tuile, traverse.e.vers], [2, undefined]);
+  const loin = monter(1, 3);
+  loin.B.avance(1, [loin.e], 1, carte(false));
+  assert.equal(loin.B.combats.length, 0, "sans contact : elle passe");
+  const repli = monter(2, 2);
+  repli.e.vers = undefined;
+  repli.B.avance(0.1, [repli.e], 1, carte(true));
+  assert.equal(repli.B.combats.length, 1);
+  Object.assign(repli.e, { vers: 3, depart: 0.1, arrivee: 5 });
+  for (const j of [0.2, 0.3, 0.4]) repli.B.avance(j, [repli.e], 1, carte(true));
+  assert.equal(repli.e.vers, 3, "le repli n'est pas arrêté");
+});
+
+test("surprises_max : une seule attaque surprise quand le scénario le demande (Thomas, 2026-12-23)", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  const compter = (max?: number) => {
+    const B = new Bataille();
+    B.surprisesMax = max;
+    const carte = { voisins: (id: number) => (id === 0 ? [1, 2, 3] : [0]), possede: (id: number) => id === 0, distance: () => 1, citadelle: 9, cachee: (id: number) => id !== 0 };
+    let n = 0;
+    for (const t of [1, 2, 3]) {
+      B.bandes = []; B.combats = [];
+      const b = B.ajouterBande("morts", 1, t, t * 50);
+      b.vers = 0; b.depart = t * 50; b.arrivee = t * 50 + 1;
+      B.avance(t * 50 + 2, [{ id: 1, tuile: 0, pv: 40, pvMax: 40 }], 1, carte);
+      n += B.surprises.splice(0).length;
+    }
+    return n;
+  };
+  assert.equal(compter(), 3, "sans limite : une par bande, annoncée une seule fois");
+  assert.equal(compter(1), 1);
+});

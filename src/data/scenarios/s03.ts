@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 49,
+ "revision": 50,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -690,7 +690,8 @@ export const S03: Scenario = {
    "objectif": "meute",
    "delai_jours": 5,
    "famille": "morts",
-   "cranes": 3,
+   "cranes": 2,
+   "note_cranes": "3 → 2 le 2026-12-23 (Thomas, 18 h 07, carte « Niveau 2 max, une seule surprise ») : elle dépassait plafond_cranes.",
    "tuile": 7,
    "but": "case_ressource",
    "surprise": false,
@@ -1122,6 +1123,8 @@ export const S03: Scenario = {
    2
   ]
  ],
+ "surprises_max": 1,
+ "surprises_max_note": "Thomas, 2026-12-23 18 h 07 (« des attaques surprises récurrentes ») : une seule attaque surprise dans tout le chapitre.",
  "bandes_max": [
   [
    0,
