@@ -29,3 +29,8 @@ export const EMPLACEMENTS: [number, number][][] = [
 
 /** Gravures (art/gravures) qui illustrent les pastilles, tirées par la graine. */
 export const GRAVURES_LIBRE = ["rats", "horde", "conseil", "guetteur", "lac", "voyageurs", "four", "passeur", "cairn", "puits", "solstice", "registre"];
+
+/** Mode admin (D40) : exemples montrés par intrigue, graines essayées pour les trouver, jours du calendrier. */
+export const EXEMPLES_TIRAGE = 6;
+export const ESSAIS_TIRAGE = 80;
+export const JOURS_CALENDRIER = 7;

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.426 (2026-12-23)
+- D40 (Thomas, 21 h 18) : la partie libre se débloque de nouveau à la fin de la campagne 1 (cinq chapitres gagnés) et la Boutique redevient « à venir » pour les joueurs. L'atelier garde les deux ouvertes.
+- D40 : mode admin, en touchant sept fois la version dans « En savoir plus » : il ouvre la partie libre et la Boutique, et montre les tirages des parties libres (parties en ligne, sept renouvellements, puis six exemples variés par intrigue : carte, âge, saison), tous jouables, avec une graine libre. Ses parties comptent comme des essais dans les statistiques. Ce n'est pas une protection : à remplacer par un vrai contrôle avant toute vente.
+
 ## 0.0.425 (2026-12-23)
 
 - D103 (Thomas, carte, PR 75) : l'écran du logo reste au moins 1 s, puis le menu s'affiche dès que les polices sont prêtes (2,5 s au plus).
