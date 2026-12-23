@@ -8,7 +8,7 @@ import { BATIMENT_RESSOURCE } from "../../src/data/batiments";
 import { LIGNE_BATIMENT, TECHNOS } from "../../src/data/technologies";
 import type { MesureGuide } from "../../src/core/guide";
 
-export interface Case { ressource?: string | null; aNous: boolean; cachee: boolean; citadelle: boolean; batie: boolean; brasero: boolean; escouade: boolean; ennemi: boolean; feu: boolean }
+export interface Case { ressource?: string | null; aNous: boolean; cachee: boolean; citadelle: boolean; batie: boolean; brasero: boolean; escouade: boolean; ennemi: boolean; feu: boolean; /** Le joueur a déjà une escouade. */ escouadesLevees: boolean }
 
 const COMBAT = ["attaque_detruite", "bandes_detruites", "ennemis_elimines", "reprendre", "aucune_case_isolee", "tenir_lune", "lune"];
 const SOURCES: Record<string, string[]> = { nourriture: ["champs", "elevage", "pecheurs"], bois: ["scierie"], argile: ["briqueterie"], pierre: ["carriere"], fer: ["mine"] };
@@ -67,7 +67,11 @@ export function boutonUtile(b: { onglet?: string; recherche?: string; picto?: st
 /** Cette case éclairée sert-elle l'objectif ? Rend la raison du refus, sinon rien. */
 export function caseInutile(c: Case, m: MesureGuide, ageManquant = false): string | null {
   const t = m.type ?? "";
-  if (c.citadelle && !c.escouade) return ["batiment", "impots_leves", "explore_ressource", "escouades", "escouade_postee", "possede", ...COMBAT].includes(t) ? null : "la citadelle ne sert pas cet objectif";
+  if (c.citadelle && !c.escouade) {
+    if (["batiment", "impots_leves", "explore_ressource", "escouades"].includes(t)) return null;
+    if (!["escouade_postee", "possede", ...COMBAT].includes(t)) return "la citadelle ne sert pas cet objectif";
+    return c.escouadesLevees ? "la citadelle sert à recruter, et l'escouade existe déjà" : null;
+  }
   // cases à prendre pour passer un âge que l'objectif demande
   if (ageManquant && !c.aNous && recherchesUtiles(m).size) return null;
   if (t === "explorations" || t === "lieu") return c.cachee ? null : "case déjà explorée";

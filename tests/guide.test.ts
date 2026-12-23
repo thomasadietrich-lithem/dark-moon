@@ -82,7 +82,7 @@ test("animations → objectifs : rien ne s'anime sans servir l'objectif", () => 
     for (const n of g.ui) assert.ok(elementUtile(n, o.m!), `${ici} : ${n} s'anime sans rapport`);
     for (const q of g.chemin) assert.ok(boutonUtile(lireChemin(q), o.m!), `${ici} : le bouton ${q} s'anime sans rapport`);
     for (const id of g.cases) {
-      const non = caseInutile({ ressource: e.cases[id].ressource, aNous: e.possede(id), cachee: e.cachee(id), citadelle: id === 0, batie: false, brasero: false, escouade: e.escouades.some((x) => x.tuile === id), ennemi: e.bandes.includes(id), feu: e.incendie === id }, o.m!, !e.assezDeCases(e.age + 1));
+      const non = caseInutile({ ressource: e.cases[id].ressource, aNous: e.possede(id), cachee: e.cachee(id), citadelle: id === 0, batie: false, brasero: false, escouade: e.escouades.some((x) => x.tuile === id), ennemi: e.bandes.includes(id), feu: e.incendie === id, escouadesLevees: e.escouades.length > 0 }, o.m!, !e.assezDeCases(e.age + 1));
       assert.equal(non, null, `${ici} : la case ${id} s'éclaire, mais ${non}`);
     }
   }

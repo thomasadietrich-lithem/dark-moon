@@ -175,7 +175,7 @@ export class Controle {
     };
     const map = this.p.map(), e = a.etat;
     for (const id of a.cases) {
-      const non = caseInutile({ ressource: map.fiches[id].ressource, aNous: map.statuts.get(id) === "possede", cachee: map.hidden.has(id), citadelle: id === map.citadelle, batie: jeu.batiments.has(id), brasero: jeu.braseros.includes(id), escouade: jeu.escouades.some((x) => x.tuile === id), ennemi: jeu.bataille.bandes.some((b) => b.pv > 0 && b.tuile === id), feu: !!jeu.feux?.[id] || (jeu.perdues ?? []).includes(id) }, m, !e.assezDeCases(jeu.age + 1));
+      const non = caseInutile({ ressource: map.fiches[id].ressource, aNous: map.statuts.get(id) === "possede", cachee: map.hidden.has(id), citadelle: id === map.citadelle, batie: jeu.batiments.has(id), brasero: jeu.braseros.includes(id), escouade: jeu.escouades.some((x) => x.tuile === id), ennemi: jeu.bataille.bandes.some((b) => b.pv > 0 && b.tuile === id), feu: !!jeu.feux?.[id] || (jeu.perdues ?? []).includes(id), escouadesLevees: jeu.escouades.length > 0 }, m, !e.assezDeCases(jeu.age + 1));
       if (non) tort(`case${id}`, `la case ${id} s'éclaire, mais ${non}.`, id);
     }
     for (const { el, noms } of a.boutons) {
