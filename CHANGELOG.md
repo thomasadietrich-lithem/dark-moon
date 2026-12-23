@@ -1,7 +1,10 @@
 # Journal des versions
 
-## 0.0.412 (2026-12-23)
+## 0.0.413 (2026-12-23)
 - Brume (Thomas, 16 h 01 : « Les nuages doivent se mouvoir dans une direction », « les zones d'éclaircie […] apparaître et disparaître naturellement », niveau discret) : les nuages glissent vers l'est ; trois éclaircies au plus s'ouvrent sur des terres cachées, laissent deviner le terrain, un peu mieux en zoomant, et se referment. Ni ressource ni ennemi n'y paraît. Dessin par la carte graphique seulement ; rien ne change en qualité « Économique ».
+
+## 0.0.412 (2026-12-23)
+- Sablier : l'objectif final de la mission 5 (« éliminer 5 bandes ») a maintenant son sablier (200 / 285 / 420 jours). Seuils revus au robot moyen (8 parties en M3, 7 en M5) : bois noir 31 / 45 / 75, meute 47 / 67 / 100, reprendre 47 / 66 / 98.
 
 ## 0.0.411 (2026-12-23)
 - Mission 5 : la fenêtre « La Peur et le Chaos » montre la lune de sang (amb_lunesang = ecarlate).
