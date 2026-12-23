@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.397 (2026-12-23)
+- Étoiles de fin : chaque mission et chaque partie libre a sa propre durée de référence (avant, 540 jours pour toutes). Une bonne partie de la mission 5 peut maintenant avoir 5 étoiles.
+
 ## 0.0.396
 
 - Écran de fin (Thomas, 2026-12-23) : les succès décrochés remplacent les cases Durée, Population, Peur et Factions ; trois places, et la rangée glisse au-delà. Toucher un succès l'ouvre en grand sur le même parchemin.
