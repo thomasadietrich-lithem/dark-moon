@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.422
+
+- D23 (Thomas) : dans les pages d'économie, le graphique revient avant les tableaux de détail, comme avant la 0.0.394 ; il se voit sans faire défiler au format téléphone.
+
 ## 0.0.421 (2026-12-23)
 - Sabliers des missions 1 à 3 remesurés au robot moyen (8 parties chacune) après le retrait des objectifs de remplissage ; sabliers des objectifs retirés supprimés. Fin du chapitre 3 (attente de la pleine lune) : 77 / 110 / 161 jours.
 - Étoiles de fin : durées de référence des missions 1, 2 et 3 = 370, 420 et 385 jours (avant 400, 520 et 530).

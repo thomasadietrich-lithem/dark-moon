@@ -636,11 +636,11 @@ export class BarreRessources {
       { titre: tr("Revenus"), val: `+${fmt(rev)} / ${tr("mois")}`, cls: "pl" },
       { titre: tr("Dépenses"), val: `${dep ? "−" : ""}${fmt(dep)} / ${tr("mois")}`, cls: dep ? "mo" : "" },
     ]);
+    this.courbes(e, null); // D23 (Thomas) : le graphique avant les détails, comme avant la 0.0.394
     this.deux(
       this.tableau([tr("Ce qui rapporte"), tr("Chaque mois")], rentre.map((x) => ({ p: PICTO_POSTE[x.poste] ?? "or", nom: tr(x.poste), v: [`+${fmt(x.v)}`], cls: "gain" }))),
       this.tableau([tr("Où il part"), tr("Chaque mois")], part.map((x) => ({ p: PICTO_POSTE[x.poste] ?? "or", nom: tr(x.poste), v: [`−${fmt(x.v)}`], cls: "perte" }))),
     );
-    this.courbes(e, null);
   }
 
   private vuePopulation(e: EtatEco): void {
@@ -653,6 +653,7 @@ export class BarreRessources {
       { titre: tr("Sans logis"), val: fmt(dehors), alerte: dehors > 0 ? "orange" : undefined },
       { titre: tr("Malades"), val: fmt(sa.malades), note: sa.malades ? undefined : tr("tout le monde va bien"), alerte: sa.malades > 0 ? "rouge" : undefined },
     ]);
+    this.courbes(e, null); // D23 (Thomas) : le graphique avant les détails, comme avant la 0.0.394
     const flocon = document.createElement("span");
     flocon.innerHTML = FLOCON.replace('width="18" height="18"', 'width="20" height="20"');
     this.deux(
@@ -667,7 +668,6 @@ export class BarreRessources {
         { p: "tombe", nom: tr("Morts de maladie"), v: [String(sa.maladie)], cls: sa.maladie ? "perte" : "" },
       ]),
     );
-    this.courbes(e, null);
   }
 
   private vueRessource(s: Stock, e: EtatEco): void {
@@ -677,12 +677,12 @@ export class BarreRessources {
       { titre: tr("Production"), val: `+${fmt(e.production[s])} / ${tr("mois")}`, cls: "pl" },
       { titre: tr("Consommation"), val: `${e.consommation[s] ? "−" : ""}${fmt(e.consommation[s])} / ${tr("mois")}`, cls: e.consommation[s] ? "mo" : "" },
     ]);
+    this.courbes(e, s); // D23 (Thomas) : le graphique avant les détails, comme avant la 0.0.394
     const prod = e.parBatiment?.[s] ?? [];
     this.deux(
       this.tableau([tr("Ce qui produit"), tr("Nombre"), tr("Chaque mois")], prod.map((b) => ({ p: PICTO_BATIMENT[b.id] ?? PICTO_STOCK[s], nom: tr(b.nom), v: [String(b.n), `+${fmt(b.v)}`], cls: "gain" })), tr("Aucun bâtiment")),
       this.tableau([tr("Où elle part"), tr("Chaque mois")], (e.chaqueMois[s] ?? []).map((x) => ({ p: PICTO_POSTE[x.poste] ?? PICTO_STOCK[s], nom: tr(x.poste), v: [`−${fmt(x.v)}`], cls: "perte" }))),
     );
-    this.courbes(e, s);
   }
 
   /** D22 (Thomas, 2026-12-23 18 h 13) : les courbes reviennent sous le tableau validé. */
