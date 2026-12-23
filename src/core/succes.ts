@@ -12,8 +12,8 @@ export interface PartieFinie {
   comptes: Record<Compteur, number>;
 }
 
-/** Un succès gagné pendant la partie ; `fait` : le compte sur toutes les parties, pour un succès à seuils. */
-export interface SuccesGagne { id: string; palier: Palier; fait?: number }
+/** Un succès gagné pendant la partie ; pour un succès à seuils, `palier` : le métal de sa couronne, et `fait` : le compte sur toutes les parties. */
+export interface SuccesGagne { id: string; palier?: Palier; fait?: number }
 
 /** Un succès tel que le montre le menu : `couronnes` gagnées sur `total` (4 pour un succès à seuils, sinon 1). */
 export interface SuccesVu extends SuccesGagne { couronnes: number; total: number }
@@ -26,7 +26,7 @@ export function etatSucces(profil: ProfilSucces): FamilleVue[] {
       const couronnes = profil.obtenus[s.id] ?? 0;
       return s.compteur
         ? { id: s.id, palier: PALIERS[Math.max(0, couronnes - 1)], fait: profil.compteurs[s.compteur] ?? 0, couronnes, total: PALIERS.length }
-        : { id: s.id, palier: s.palier!, couronnes, total: 1 };
+        : { id: s.id, couronnes, total: 1 };
     });
     const somme = (cle: "couronnes" | "total") => succes.reduce((n, s) => n + s[cle], 0);
     return { ...f, couronnes: somme("couronnes"), total: somme("total"), succes };
@@ -44,7 +44,7 @@ export function decrocher(profil: ProfilSucces, partie: PartieFinie): SuccesGagn
       : (partie.victoire ? s.mission !== undefined && s.mission === partie.mission : s.cause !== undefined && s.cause === partie.cause) ? 1 : 0;
     if (couronnes <= avant) continue;
     profil.obtenus[s.id] = couronnes;
-    gagnes.push(s.seuils ? { id: s.id, palier: PALIERS[couronnes - 1], fait } : { id: s.id, palier: s.palier! });
+    gagnes.push(s.seuils ? { id: s.id, palier: PALIERS[couronnes - 1], fait } : { id: s.id });
   }
   return gagnes;
 }

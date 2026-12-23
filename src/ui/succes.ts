@@ -96,7 +96,7 @@ function bandeau(campagne: Campagne | undefined, taille: number): string {
 
 export function jeton(g: SuccesGagne, taille: number): string {
   const teinte = g.id.startsWith("def_") ? " def" : g.id === "veilleur" ? " sang" : "";
-  return `<div class="sj" style="--s:${taille}px"><div class="pap"></div><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40.5" fill="none" stroke="#5a3e26" stroke-width=".9" opacity=".75"/><circle cx="50" cy="50" r="38.6" fill="none" stroke="#5a3e26" stroke-width=".35" opacity=".6"/></svg><div class="im${teinte}" style="background-image:url(${IMAGES[g.id] ?? ""})"></div>${bandeau(de(g).campagne, taille)}<div class="co">${couronne(g.palier)}</div></div>`;
+  return `<div class="sj" style="--s:${taille}px"><div class="pap"></div><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40.5" fill="none" stroke="#5a3e26" stroke-width=".9" opacity=".75"/><circle cx="50" cy="50" r="38.6" fill="none" stroke="#5a3e26" stroke-width=".35" opacity=".6"/></svg><div class="im${teinte}" style="background-image:url(${IMAGES[g.id] ?? ""})"></div>${bandeau(de(g).campagne, taille)}${de(g).seuils && g.palier ? `<div class="co">${couronne(g.palier)}</div>` : ""}</div>`;
 }
 
 export const de = (g: SuccesGagne) => SUCCES.find((s) => s.id === g.id)!;
@@ -118,7 +118,7 @@ function lectureHtml(gagnes: (SuccesGagne | SuccesVu)[], i: number, taille: numb
   const g = gagnes[i], s = de(g);
   const aGagner = "couronnes" in g && g.couronnes === 0;
   let suite = "";
-  if (s.seuils && g.fait !== undefined) {
+  if (s.seuils && g.palier && g.fait !== undefined) {
     const rang = aGagner ? -1 : PALIERS.indexOf(g.palier), but = s.seuils[Math.min(rang + 1, 3)], fait = Math.min(g.fait, but);
     suite = `<div class="crs">${s.seuils.map((n, j) => `<div${j > rang ? ' class="no"' : ""}>${couronne(PALIERS[j])}${nb(n)}</div>`).join("")}</div><div class="av">${nb(fait)} / ${nb(but)}<div><i style="width:${(100 * fait) / but}%"></i></div></div>`;
   }
