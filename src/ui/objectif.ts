@@ -6,10 +6,11 @@ import { tr } from "../i18n/i18n";
 import { poserTexte } from "./pictostexte";
 import { OBJECTIFS, type EtatObjectif } from "../data/objectifs";
 import { poserRegistre } from "./registre";
+import { pictosMesure } from "../core/guide";
 import { picto, quandPicto } from "../render/pictos";
 
 /** C152 (Thomas, 2026-12-18) : les pictos de ce qu'il faut faire, dans l'encadré de l'objectif */
-const PICTOS_OBJ: Record<string, string[]> = {
+export const PICTOS_OBJ: Record<string, string[]> = {
 explore2: ["boussole"], explore3: ["boussole"], reg6: ["drapeau"], reg12: ["drapeau"], reg8: ["drapeau"],
     stock30: ["nourriture", "bois"], vivres40: ["nourriture"], depot_vivres: ["nourriture"],
   champs1: ["nourriture"], scierie: ["bois"], maisons1: ["maison"], maisons2: ["maison"],
@@ -17,8 +18,8 @@ explore2: ["boussole"], explore3: ["boussole"], reg6: ["drapeau"], reg12: ["drap
   premier_evenement: ["#losange"], affaire_grain: ["#losange", "nourriture"], nourriture30: ["nourriture"],
   age2: ["t_age2"], hiver_sans_famine: ["#flocon", "nourriture"], briqueterie: ["argile"],
   depot_vivres2: ["nourriture"], reserve2: ["nourriture"], argiliere: ["longuevue", "argile"],
-  // mission 3 (s03 rév. 6) : suivre les traces = la flèche ; escouade ; bande de squelettes
-  traces: ["#fleche"], escouade: ["milice"], bande1: ["#crane"],
+  // mission 3 (s03 rév. 6) : escouade ; bande de squelettes
+  escouade: ["milice"], bande1: ["#crane"],
   // C257 (Thomas, 2026-12-19 15 h 12) : poster l'escouade = le symbole d'une case, sans coordonnée ; Palissade
   poste: ["revendiquee"], palissade: ["palissade"], braseros: ["braseros"],
   // s02 rév. 37-38 : stocks avant l'hiver
@@ -30,6 +31,8 @@ const SVG_OBJ: Record<string, string> = {
   "#flocon": `<svg viewBox="0 0 20 20"><g stroke="#e8f2ff" stroke-width="1.6" stroke-linecap="round"><path d="M10 2 V18 M3.1 6 L16.9 14 M3.1 14 L16.9 6"/><path d="M8 3.6 L10 5.4 L12 3.6 M8 16.4 L10 14.6 L12 16.4" fill="none"/></g></svg>`,
 };
 SVG_OBJ["#crane"] = `<svg viewBox="0 0 20 20"><path d="M10 2.5 C5.6 2.5 3.4 5.6 3.4 9 C3.4 11.3 4.5 12.6 6 13.4 V16 H14 V13.4 C15.5 12.6 16.6 11.3 16.6 9 C16.6 5.6 14.4 2.5 10 2.5 Z" fill="#e8e2d0" stroke="#14121e" stroke-width="1"/><circle cx="7.3" cy="9.4" r="1.9" fill="#14121e"/><circle cx="12.7" cy="9.4" r="1.9" fill="#14121e"/><path d="M8.4 16 V14 M10 16 V14 M11.6 16 V14" stroke="#14121e" stroke-width=".8"/></svg>`;
+SVG_OBJ["#fioles"] = `<svg viewBox="0 0 20 20"><g fill="none" stroke="#e8dcc0" stroke-width="1.2"><rect x="2" y="3" width="4" height="14" rx="2"/><rect x="8" y="3" width="4" height="14" rx="2"/><rect x="14" y="3" width="4" height="14" rx="2"/></g><path d="M4 9 V15 M10 6 V15 M16 11 V15" stroke="#ffd678" stroke-width="2" stroke-linecap="round"/></svg>`;
+SVG_OBJ["#lune"] = `<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="#c0281c" stroke="#ffd678" stroke-width="1.2"/></svg>`;
 const FLECHE = `<svg viewBox="0 0 20 20"><path d="M3 4 L17 10 L3 16 L7 10 Z" fill="#14121e" stroke="#ffd678" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 function icone(p: string, d: number): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -528,14 +531,13 @@ export class WidgetObjectif {
     if (i >= 0) {
       const pi = document.createElement("span");
       pi.className = "pi";
-      if (o.id === "final" && /r[ée]serve|reserve|granary|storehouse/i.test(o.titre)) pi.appendChild(icone("nourriture", 18));
-      else if (o.id === "final") pi.innerHTML = FLECHE;
-      else
-        for (const k of PICTOS_OBJ[o.id] ?? []) {
-          if (k === "#fleche") pi.insertAdjacentHTML("beforeend", FLECHE);
-          else if (SVG_OBJ[k]) pi.insertAdjacentHTML("beforeend", SVG_OBJ[k]);
-          else pi.appendChild(icone(k, 18));
-        }
+      // choisi à la main (PICTOS_OBJ), sinon d'après la mesure de l'objectif : chacun a le sien, la fin comprise
+      const deduits = PICTOS_OBJ[o.id] ?? pictosMesure(o.guide);
+      for (const k of deduits.length ? deduits : ["#fleche"]) {
+        if (k === "#fleche") pi.insertAdjacentHTML("beforeend", FLECHE);
+        else if (SVG_OBJ[k]) pi.insertAdjacentHTML("beforeend", SVG_OBJ[k]);
+        else pi.appendChild(icone(k, 18));
+      }
       if (pi.childNodes.length) this.titre.appendChild(pi);
     }
     poserTexte(this.texte, tr(o.titre));

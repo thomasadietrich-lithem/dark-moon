@@ -3,6 +3,7 @@
  * scénario de la mission (src/data/scenarios/s0N.ts).
  */
 import type { Scenario } from "./scenarios/s01";
+import { mesureDe, type MesureGuide } from "../core/guide";
 
 export interface EtatObjectif {
   /** C463 : crânes abattus depuis le début de l'objectif en cours. */
@@ -87,9 +88,11 @@ export interface Objectif {
   parties?: string[];
   but: number;
   mesure: (e: EtatObjectif) => number;
+  /** Mesure écrite, pour les éléments animés et les pictos (src/core/guide.ts). */
+  guide?: MesureGuide;
 }
 
-const MESURES: Record<string, { but: number; mesure: (e: EtatObjectif) => number }> = {
+export const MESURES: Record<string, { but: number; mesure: (e: EtatObjectif) => number }> = {
   explore3: { but: 3, mesure: (e) => e.explorations },
   explore2: { but: 2, mesure: (e) => e.explorations },
   champs1: { but: 1, mesure: (e) => e.champs },
@@ -181,7 +184,7 @@ export function chargerObjectifs(sc: Scenario): void {
     // levée ET au moins `bandes` bandes détruites depuis l'ouverture de l'objectif ; jamais par le temps seul
     const tl = mo?.type === "tenir_lune" ? (() => { const t = m as { rang?: number; bandes?: number }; const nb = t.bandes ?? 1;
       return { but: nb + 1, mesure: (e: EtatObjectif) => Math.min(nb, e.detruitesObjectif ?? 0) + (e.luneEcriteLevee?.(t.rang ?? 1) && (e.detruitesObjectif ?? 0) >= nb ? 1 : 0) }; })() : undefined;
-    OBJECTIFS.push({ id: o.id, titre: o.texte, ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? cons ?? pos ?? imp ?? iso ?? ag ?? fsp ?? fs ?? ps ?? regs ?? rep ?? att ?? batO ?? tl ?? { but: 1, mesure: () => 0 }) });
+    OBJECTIFS.push({ id: o.id, titre: o.texte, guide: mesureDe(o), ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? cons ?? pos ?? imp ?? iso ?? ag ?? fsp ?? fs ?? ps ?? regs ?? rep ?? att ?? batO ?? tl ?? { but: 1, mesure: () => 0 }) });
   }
   // s02 rév. 20 (Thomas, 2026-12-19 10 h 34) : { type: "batiment", id, niveau } = atteindre ce niveau (construction finie)
   const fm = sc.objectif_final_mesure;
@@ -206,5 +209,5 @@ export function chargerObjectifs(sc: Scenario): void {
           : (f.famille ? (e.detruitesFamille?.[f.famille] ?? 0) : (e.bandesDetruites ?? 0))) }; })()
     : fm?.type === "lune" ? { but: 1, mesure: (e: EtatObjectif) => ((e.lunesSangPassees ?? 0) >= ((fm as { rang?: number }).rang ?? 1) ? 1 : 0) }
     : undefined;
-  OBJECTIFS.push({ id: "final", titre: sc.objectif_final, ...(parScenario ?? FINAL[sc.id] ?? { but: 1, mesure: (e: EtatObjectif) => e.tour }) });
+  OBJECTIFS.push({ id: "final", titre: sc.objectif_final, guide: fm?.type === "objectif" ? mesureDe({ id: fm.id ?? "" }) : (fm as MesureGuide | undefined), ...(parScenario ?? FINAL[sc.id] ?? { but: 1, mesure: (e: EtatObjectif) => e.tour }) });
 }
