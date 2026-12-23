@@ -1,9 +1,8 @@
 /**
  * Onglet « Statistiques » de l'écran de fin (maquette v2 validée par Thomas, 2026-12-22) : courbe au choix, chiffres de
- * la partie, production totale, et comparaison avec sa partie précédente. Jamais de nombre
- * de joueurs, de classement ni de mention du robot (Thomas, 2026-12-23).
+ * la partie, production totale. Jamais de nombre de joueurs, de classement ni de mention du robot (Thomas, 2026-12-23).
  */
-import { comparer, place, type PartiePassee, type Point, type Reglette } from "../core/releves";
+import { type Point } from "../core/releves";
 import { getLang, tr } from "../i18n/i18n";
 
 export interface StatsPartie {
@@ -17,12 +16,8 @@ export interface StatsPartie {
   morts: number;
   peurMax: number;
   produit: Record<string, number>;
-  objectifs: number;
-  total: number;
   peurActive: boolean;
   influenceActive: boolean;
-  /** Partie précédente sur la même mission ou la même intrigue ; absente à la première. */
-  precedente?: PartiePassee;
 }
 
 type Serie = "peur" | "pop" | "or" | "factions" | "a" | "m" | "c";
@@ -67,24 +62,11 @@ export const CSS_FIN_STATS = `
 .m5 .stf .chf>div:first-child{border:0}
 .m5 .stf .chf b{display:block;font-weight:normal;font-size:21px}
 .m5 .stf .chf span{font-size:12.5px;color:#5a4128}
-.m5 .stf .duo{display:grid;grid-template-columns:176px 1fr;gap:8px}
-.m5 .stf .duo.seul{grid-template-columns:1fr}
-.m5 .stf .duo .bl{padding:5px 10px 6px}
+.m5 .stf .prd{padding:5px 10px 6px}
 .m5 .stf .tit{font:14px 'IM Fell English SC',Georgia,serif;color:#5a4128;margin-bottom:2px}
-.m5 .stf .rec{display:grid;grid-template-columns:repeat(2,1fr);gap:0 4px}
-.m5 .stf .seul .rec{grid-template-columns:repeat(6,1fr)}
+.m5 .stf .rec{display:grid;grid-template-columns:repeat(6,1fr);gap:0 4px}
 .m5 .stf .rec div{display:flex;align-items:center;gap:4px;font-size:16px}
 .m5 .stf .rec canvas.pt{width:23px!important;height:23px!important}
-.m5 .stf .phr{display:flex;align-items:baseline;gap:8px;line-height:1.05;font-size:21px}
-.m5 .stf .phr em{font-style:normal;color:#8e2219;font-size:25px}
-.m5 .stf .phr small{margin-left:auto;font-size:12.5px;color:#5a4128}
-.m5 .stf .rgs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:20px;margin-top:8px}
-.m5 .stf .rg .h{display:flex;justify-content:space-between;font-size:13px;color:#4a3420;line-height:1}
-.m5 .stf .rg .h b{font-weight:normal;font-size:14px;color:#2a1f16}
-.m5 .stf .rg .r{position:relative;height:4px;border-radius:2px;background:rgba(90,60,30,.35);margin:9px 6px 8px}
-.m5 .stf .rg .r i{position:absolute;top:-5px;width:2px;height:14px;margin-left:-1px;background:#5a4128}
-.m5 .stf .rg .r u{position:absolute;top:-4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;box-shadow:0 0 0 2px #f0e5ca}
-.m5 .stf .rg .p{font-size:12.5px;color:#4a3420;text-align:center;line-height:1}
 `;
 
 /** Les deux onglets, de part et d'autre du titre. */
@@ -141,21 +123,7 @@ function legende(s: StatsPartie, quoi: Serie): string {
   return l.map(([c, n]) => `<span><i style="background:${c}"></i>${n}</span>`).join("");
 }
 
-const NOM_REGLETTE: Record<Reglette["quoi"], string> = { jours: "Durée", objectifs: "Objectifs", morts: "Morts", peur: "Peur au pire" };
-
-function comparatif(s: StatsPartie, victoire: boolean): string {
-  if (!s.precedente) return "";
-  const c = comparer({ ...s, victoire }, s.precedente);
-  const phrase = { mieux: "Mieux que votre", egal: "À égalité avec votre", derriere: "Derrière votre" }[c.issue];
-  const valeur = (x: Reglette, v: number) => (x.quoi === "peur" ? `${v} %` : x.quoi === "jours" ? `${nb(v)} ${tr("j")}` : nb(v));
-  const rg = c.reglettes.map((x) => {
-    const p = place(x);
-    return `<div class="rg"><div class="h"><span>${tr(NOM_REGLETTE[x.quoi])}</span><b>${valeur(x, x.moi)}${x.total ? ` ${tr("sur")} ${x.total}` : ""}</b></div><div class="r"><i style="left:${p.repere * 100}%"></i><u style="left:${p.moi * 100}%;background:${p.signe > 0 ? "#35602a" : p.signe < 0 ? "#8e2219" : "#8a6c48"}"></u></div><div class="p">${tr("avant :")} ${valeur(x, x.repere)}</div></div>`;
-  });
-  return `<div class="bl"><div class="phr"><span>${tr(phrase)} <em>${tr("partie précédente")}</em></span></div><div class="rgs">${rg.join("")}</div></div>`;
-}
-
-export function statsFinHtml(s: StatsPartie, victoire: boolean, cause: string | null): string {
+export function statsFinHtml(s: StatsPartie, cause: string | null): string {
   const l = series(s, cause);
   const chf: [string, string][] = [
     [`${Math.max(1, Math.round(s.secondes / 60))} min`, "de jeu"], [nb(s.jours), "jours"], [nb(s.terres), "terres tenues"],
@@ -163,10 +131,9 @@ export function statsFinHtml(s: StatsPartie, victoire: boolean, cause: string | 
     [nb(s.morts), s.morts > 1 ? "morts" : "mort"],
   ];
   const rec = Object.keys(PICTO).filter((k) => (s.produit[k] ?? 0) > 0).map((k) => `<div><span data-pt="${PICTO[k]}"></span>${nb(s.produit[k])}</div>`);
-  const cmp = comparatif(s, victoire);
   return `<div class="stf"><div class="bl crb"><div class="pil">${l.map((k, i) => `<button data-serie="${k}"${i ? "" : ' class="on"'}>${tr(NOM[k])}</button>`).join("")}<span class="leg">${legende(s, l[0])}</span></div><div class="gr">${graphe(s, l[0], cause === "faction")}</div></div>
 <div class="bl chf">${chf.map(([a, b]) => `<div><b>${a}</b><span>${tr(b)}</span></div>`).join("")}</div>
-<div class="duo${cmp ? "" : " seul"}"><div class="bl"><div class="tit">${tr("Production totale")}</div><div class="rec">${rec.join("")}</div></div>${cmp}</div></div>`;
+<div class="bl prd"><div class="tit">${tr("Production totale")}</div><div class="rec">${rec.join("")}</div></div></div>`;
 }
 
 export function brancherStats(fin: HTMLElement, s: StatsPartie, cause: string | null): void {

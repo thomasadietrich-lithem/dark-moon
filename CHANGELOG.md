@@ -2,7 +2,7 @@
 
 ## 0.0.395
 
-- Écran de fin, onglet Statistiques (Thomas, 2026-12-23) : plus aucune mention du robot ni du nombre de joueurs. On se compare à sa partie précédente sur la même mission ou la même intrigue ; rien à la première partie.
+- Écran de fin, onglet Statistiques (Thomas, 2026-12-23) : plus aucune mention du robot ni du nombre de joueurs ; le comparatif est retiré en attendant celui avec les autres joueurs.
 - Partie du jour : la météo et les tirages viennent de la graine, les mêmes pour tous les joueurs.
 
 ## 0.0.394

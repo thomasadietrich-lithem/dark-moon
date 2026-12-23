@@ -46,7 +46,7 @@ import { Jeu } from "./core/jeu";
 import { etatSable, tempsObjectif } from "./core/sablier";
 import { IMPATIENCE_JOURS } from "./data/temps";
 import { etoilesFin } from "./core/jeu";
-import { courbe, relever, type PartiePassee } from "./core/releves";
+import { courbe, relever } from "./core/releves";
 import { TRAMES } from "./data/trames";
 import { FenetreEvenement, gravureUrl } from "./ui/evenement";
 import { poserEcheanceFrise, poserLuneNoire } from "./render/frise";
@@ -2232,7 +2232,6 @@ function draw(): void {
         son.muette = true;
         son.jouer("victoire", 0.5);
         const et = etoilesFin(horloge.jour - jeu.debutPartie, jeu.peur, jeu.mortsMission, Object.keys(jeu.impatience ?? {}).length);
-        memoriserPartie(true);
         stats.track("partie_fin", { ...etatStats(), issue: "victoire", etoiles: et });
         void stats.flush();
         const meilleures = (PREFS.lire("etoiles", {}) as Record<string, number>);
@@ -2247,7 +2246,7 @@ function draw(): void {
           morts: jeu.mortsMission,
         });
       }
-      if (!finDePartie) relever(jeu.releves, jeu, horloge.jour - jeu.debutPartie, dt, jeu.objectif);
+      if (!finDePartie) relever(jeu.releves, jeu, horloge.jour - jeu.debutPartie, dt);
       // sons des changements d'état : chantier lancé, famine, paliers de Peur, influence
       {
         const n = jeu.chantiers.length;
@@ -3515,7 +3514,6 @@ function combats(): void {
   const toutRempli = OBJECTIFS.length > 0 && jeu.objectif >= OBJECTIFS.length;
   if (!finDePartie && cause && !toutRempli) {
     finDePartie = true;
-    memoriserPartie(false);
     stats.track("partie_fin", { ...etatStats(), issue: "defaite", cause });
     // C376 (Thomas, 2026-12-20 15 h 53) : un glas, une cloche de beffroi seule et lente, à la défaite
     son.muette = true;
@@ -4152,7 +4150,6 @@ function scenario(): void {
   // fin du temps (proposé) : trois années sans atteindre la tour
   if (jeu.mode === "libre" && jour >= jeu.debutPartie + 3 * 360 && !jeu.victoire && !finDePartie && !(jeu.objectif >= OBJECTIFS.length)) {
     finDePartie = true;
-    memoriserPartie(false);
     stats.track("partie_fin", { ...etatStats(), issue: "defaite", cause: "temps" });
     son.muette = true;
     son.jouer("defaite", 0.5);
@@ -5481,20 +5478,6 @@ if (typeof location !== "undefined" && /[?&]mesure=1\b/.test(location.search)) {
   }, 8000);
 }
 
-/** Garde la partie qui finit sur l'appareil, et retrouve la précédente pour l'écran de fin. */
-function memoriserPartie(victoire: boolean): void {
-  // partie libre : une intrigue se reconnaît à son premier objectif
-  const cle = jeu.mode === "campagne" ? SC.id : TRAMES.find((x) => x.objectifs[0]?.id === SC.objectifs[0]?.id)?.id ?? SC.id;
-  const passees = PREFS.lire<Record<string, PartiePassee>>("parties", {});
-  // objectifs ajoutés ou retirés depuis : les deux parties ne se comparent plus
-  jeu.precedente = passees[cle]?.total === OBJECTIFS.length ? passees[cle] : undefined;
-  passees[cle] = {
-    victoire, jours: Math.round(horloge.jour - jeu.debutPartie), morts: jeu.mortsMission, peurMax: Math.round(Math.max(jeu.releves.peurMax, jeu.peur)),
-    objectifs: Math.min(jeu.objectif, OBJECTIFS.length), total: OBJECTIFS.length, etapes: jeu.releves.etapes ?? [],
-  };
-  PREFS.ecrire("parties", passees);
-}
-
 function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: number): void {
   son.muette = false;
   localStorage.removeItem("dm_suite");
@@ -5632,9 +5615,8 @@ function startMap(): void {
         points: courbe(jeu.releves, jeu, horloge.jour - jeu.debutPartie), lunes: jeu.releves.lunes, secondes: jeu.releves.secondes,
         produit: jeu.releves.produit, jours: Math.round(horloge.jour - jeu.debutPartie), terres: jeu.casesPossedees,
         combats: jeu.bataille.combatsOuverts, bandes: jeu.bataille.bandesDetruites, morts: jeu.mortsMission,
-        peurMax: Math.max(jeu.releves.peurMax, jeu.peur), objectifs: Math.min(jeu.objectif, OBJECTIFS.length), total: OBJECTIFS.length,
+        peurMax: Math.max(jeu.releves.peurMax, jeu.peur),
         peurActive: dev.actif("peur"), influenceActive: dev.actif("influence"),
-        precedente: jeu.precedente,
       },
     }),
     qualite: (e) => {
