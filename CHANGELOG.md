@@ -1,8 +1,11 @@
 # Journal des versions
 
-## 0.0.414 (2026-12-23)
-- Zones grisées (Thomas, 23/12, mission 3) : rayures et cadenas seulement pour les limites de carte du chapitre, qui ne s'ouvrent jamais. Une case que le scénario ouvre plus tard (fermees_jusqu_a : M1 27 et 36, M2 20, M3 42, 10 et 7) reste dans la brume, sans rayures, et ne s'explore pas avant son objectif (« Pas encore accessible. »). Aucun gain « explore » n'ouvre une case grisée.
+## 0.0.415 (2026-12-23)
+- Zones grisées (Thomas, 23/12, mission 3) : rayures et cadenas seulement pour les limites de carte du chapitre, qui ne s'ouvrent jamais. Une case que le scénario ouvre plus tard (fermees_jusqu_a : M1 27 et 36, M2 20, M3 42, 10 et 7) reste dans la brume, sans rayures, et ne s'explore pas avant son objectif ; cachée, elle ne réagit pas au toucher, découverte elle dit « Pas encore accessible. ». Aucun gain « explore » n'ouvre une case grisée.
 - Barre des ressources (Thomas, mission 3 : « trop de ressources en bas à droite ») : en campagne, une ressource absente de la carte et sans stock n'a plus de place (pierre et fer en mission 3).
+
+## 0.0.414 (2026-12-23)
+- Brume (Thomas, 16 h 01 : « Les nuages doivent se mouvoir dans une direction », « les zones d'éclaircie […] apparaître et disparaître naturellement », niveau discret) : les nuages glissent vers l'est ; trois éclaircies au plus s'ouvrent sur des terres cachées, laissent deviner le terrain, un peu mieux en zoomant, et se referment. Ni ressource ni ennemi n'y paraît. Dessin par la carte graphique seulement ; rien ne change en qualité « Économique ».
 
 ## 0.0.413 (2026-12-23)
 - Parties libres : 18 choix moraux, trois par intrigue (« plusieurs choix critiques, moralement discutables dans chaque partie », Thomas, 16 h 10 ; accord « Oui, mets-les dans le jeu », 17 h 38). Chacun garde une sortie neutre, et sa conséquence revient dans la cloche 30 à 45 jours plus tard.
