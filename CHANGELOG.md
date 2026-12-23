@@ -1,9 +1,14 @@
 # Journal des versions
 
-## 0.0.418 (2026-12-23)
+## 0.0.419 (2026-12-23)
 - Éléments animés des objectifs (Thomas, 17 h 46 : « on a les mauvais widgets qui sont animés, les mauvais éléments ») : ce qui gigote et s'éclaire se déduit de la mesure de l'objectif et de la partie (`src/core/guide.ts`), plus de la liste `widgets` des scénarios. Une recherche demandée allume son onglet et sa case (Moulin I, Troupes II…) et non plus l'Âge II ; les braseros éclairent toutes vos cases sans brasero ; un combat montre l'escouade puis l'ennemi, et la citadelle seulement s'il faut recruter ; un geste déjà lancé se tait. Les parties libres sont guidées comme la campagne.
 - L'encadré d'objectif a toujours le picto de ce qu'il demande, la fin comprise.
 - Contrôle bloquant dans les deux sens : `tests/guide.test.ts` (chaque objectif, et les chiffres recopiés dans le guide) et règles `anime_hors_sujet` / `rien_anime` du robot.
+
+## 0.0.418 (2026-12-23)
+- Zones grisées (Thomas, 23/12, mission 3) : rayures et cadenas seulement pour les limites de carte du chapitre, qui ne s'ouvrent jamais. Une case que le scénario ouvre plus tard (fermees_jusqu_a : M1 27 et 36, M2 20, M3 42, 10 et 7) reste dans la brume, sans rayures, et ne s'explore pas avant son objectif ; cachée, elle ne réagit pas au toucher, découverte elle dit « Pas encore accessible. ». Aucun gain « explore » n'ouvre une case grisée.
+- Fenêtre « La Peur » de la mission 3 : « Explorer et revendiquer » au lieu de « Explorer et annexer » (Thomas : le vrai terme du jeu).
+- Barre des ressources (Thomas, mission 3 : « trop de ressources en bas à droite ») : en campagne, une ressource absente de la carte et sans stock n'a plus de place (pierre et fer en mission 3).
 
 ## 0.0.417
 
