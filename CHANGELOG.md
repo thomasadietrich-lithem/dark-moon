@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.401
+
+- Parties libres (audit du 23 décembre, constat 9 ; Thomas : « Tout, avec tes conseils ») : la fenêtre de lancement annonce la limite, « Vous avez trois ans pour y parvenir. », et le texte de défaite ne parle plus de la tour de Malbuisson. La limite ne change pas (LIMITE_ANS).
+
 ## 0.0.400
 
 - Écran de fin (Thomas, 2026-12-23) : « Mieux que X % des joueurs », à gauche des succès, sur la même mission ou la même partie libre. Rien ne s'affiche avant 50 joueurs, ni sans l'accord du joueur. Repères calculés par le bilan AWS (`api/reperes.json`), sans nom ni nombre de joueurs.
