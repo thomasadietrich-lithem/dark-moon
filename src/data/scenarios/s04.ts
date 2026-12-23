@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 41,
+ "revision": 42,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -379,7 +379,7 @@ export const S04: Scenario = {
    "tx": "Dame Ysolde marie sa nièce et attend un présent de la tour. Les deux autres comptent ce que vous donnerez.",
    "o": [
     [
-     "Offrir dix pièces d'or",
+     "Offrir 10 /g",
      {
       "or": 10
      },
@@ -388,7 +388,7 @@ export const S04: Scenario = {
      }
     ],
     [
-     "Offrir cinq briques pour la maison",
+     "Offrir 5 /b pour la maison",
      {
       "bri": 5
      },
@@ -480,7 +480,7 @@ export const S04: Scenario = {
    "tx": "Odon demande de la pierre pour refaire l'autel du temple. Il le demande devant tout le monde, à l'office.",
    "o": [
     [
-     "Donner quatre pierres",
+     "Donner 4 /s",
      {
       "pie": 4
      },
@@ -489,7 +489,7 @@ export const S04: Scenario = {
      }
     ],
     [
-     "Donner du bois pour l'estrade",
+     "Donner du /w pour l'estrade",
      {
       "bois": 6
      },

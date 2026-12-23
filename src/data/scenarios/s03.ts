@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 43,
+ "revision": 44,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -870,7 +870,7 @@ export const S03: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : les escouades",
-     "texte": "Touchez la citadelle pour former une escouade : quatre habitants et 15 /f, puis un entretien chaque mois. Elle marche où vous la posez et se bat seule."
+     "texte": "Touchez la citadelle pour former une escouade : 4 /p et 15 /f, puis un entretien chaque mois. Elle marche où vous la posez et se bat seule."
     }
    ]
   },

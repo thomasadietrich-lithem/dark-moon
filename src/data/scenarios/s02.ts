@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 71,
+ "revision": 72,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -41,7 +41,7 @@ export const S02: Scenario = {
   },
   {
    "id": "grenier50",
-   "texte": "Préparer l'hiver avant décembre : 40 de nourriture et 15 de bois",
+   "texte": "Préparer l'hiver avant décembre : 40 /f et 15 /w",
    "categorie": "eco",
    "difficulte": 2,
    "mesure": {
@@ -341,7 +341,7 @@ export const S02: Scenario = {
    "tx": "Le vieux sonneur est mort de froid dans son lit. Odon veut un grand feu au temple ; les nobles gardent leurs bûches.",
    "o": [
     [
-     "Payer le bois des nobles",
+     "Payer le /w des nobles",
      {
       "or": 6
      },
@@ -460,7 +460,7 @@ export const S02: Scenario = {
    "tx": "Le briquetier est revenu avec sa charrette pleine. Il dit que votre accueil valait bien la première fournée.",
    "o": [
     [
-     "Accepter les briques",
+     "Accepter les /b",
      {},
      {},
      {
@@ -494,7 +494,7 @@ export const S02: Scenario = {
    "tx": "Dame Ysolde a fait bâtir le four du briquetier sur ses terres. Ses briques sont à vendre, au prix qu'elle fixe.",
    "o": [
     [
-     "Acheter trois briques à dame Ysolde",
+     "Acheter 3 /b à dame Ysolde",
      {
       "or": 8
      },
@@ -508,7 +508,7 @@ export const S02: Scenario = {
      }
     ],
     [
-     "Attendre les briques de votre four",
+     "Attendre les /b de votre four",
      {},
      {
       "a": 1
@@ -753,7 +753,7 @@ export const S02: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : l'hiver",
-     "texte": "Le froid brûle plus de bois et les champs dorment. Sans nourriture, la famine guette la citadelle."
+     "texte": "Le froid brûle plus de /w et les champs dorment. Sans /f, la famine guette la citadelle."
     }
    ]
   },
