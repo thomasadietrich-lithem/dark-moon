@@ -75,7 +75,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 58,
+ "revision": 60,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -174,11 +174,28 @@ export const S01: Scenario = {
    "cible_region": 38
   },
   {
-   "id": "reg6",
-   "texte": "Revendiquer 6 régions",
+   "id": "reg12",
+   "texte": "Revendiquer 12 régions",
    "categorie": "ter",
    "difficulte": 1,
-   "action_attendue": "revendication"
+   "action_attendue": "revendication",
+   "mesure": {
+    "type": "regions",
+    "but": 12
+   }
+  },
+  {
+   "id": "camp",
+   "texte": "Explorer le campement abandonné sur la route de la tour",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "lieu",
+    "region": 36
+   },
+   "action_attendue": "exploration",
+   "note": "Thomas, 2026-12-23 11 h 11, carte « Ajouter 7 objectifs et 4 scènes aux missions 1 à 3, liste corrigée ? » : « Oui, tout ajouter ».",
+   "cible_region": 36
   }
  ],
  "objectif_final": "Découvrir la tour de Malbuisson et apprendre ce qu'est devenu messire Aymeric",
@@ -190,7 +207,7 @@ export const S01: Scenario = {
   },
   {
    "id": "journal",
-   "objectif": "reg6",
+   "objectif": "reg12",
    "moment": "debut",
    "obligatoire_avant": "_fin",
    "note": "Thomas, 2026-12-19 10 h 19 : le journal doit OBLIGATOIREMENT arriver avant l'objectif final (Malbuisson), sinon ce n'est pas logique. Il s'ouvre au début de reg6, sans délai ; et même si reg6 est rempli, l'objectif final ne commence qu'une fois le journal réglé."
@@ -202,6 +219,17 @@ export const S01: Scenario = {
    "si_explore": 43,
    "sauf_si_explore": 17,
    "note": "Thomas, 2026-12-18 23 h 21 : le passeur n'arrive que si l'objectif final est en cours ET que le joueur vient d'explorer la région 43 (le fleuve, voisine de la 17). Si la 43 est déjà explorée quand l'objectif final commence, il arrive à ce moment-là. Si la 17 est déjà explorée, il n'arrive jamais (incohérent)."
+  },
+  {
+   "id": "chien_rive",
+   "objectif": "reg12",
+   "moment": "debut",
+   "delai_jours": 15
+  },
+  {
+   "id": "cendres_camp",
+   "objectif": "_fin",
+   "moment": "debut"
   }
  ],
  "evenements": [
@@ -319,6 +347,84 @@ export const S01: Scenario = {
    "note_gue": "Thibaut vous fait traverser : la case 17, sur l'autre rive, s'éclaire, mais pas la tour (Thomas, 2026-12-18 22 h 54 : sinon la partie se termine). Si la case 17 est déjà explorée, éclairer la case voisine de la tour encore cachée, jamais la tour.",
    "note_exploration_en_cours": "Si la case éclairée par le gain était en cours d'exploration, l'exploration est annulée et son coût remboursé (Thomas, 2026-12-19 9 h 59). Règle générale pour tout gain.explore.",
    "note_option2": "Thomas, 2026-12-19 13 h 42 : plutôt que dépenser du bois pour un pont, « chercher un autre passage » (gratuit, rien ne s'éclaire) : le joueur n'attend pas quelque chose sur la carte."
+  },
+  {
+   "id": "chien_rive",
+   "t": "Le chien de la rive",
+   "th": "lune",
+   "ty": "K",
+   "an": [
+    1,
+    1
+   ],
+   "tx": "Un chien attend sur la rive depuis des semaines. Son collier porte le sceau de messire Aymeric.",
+   "o": [
+    [
+     "Le ramener à la citadelle",
+     {
+      "nou": 2
+     },
+     {},
+     {
+      "gain": {
+       "or": 6
+      },
+      "notification": {
+       "titre": "Sous le collier",
+       "texte": "Une bourse était cousue dans le cuir. Messire Aymeric l'avait cachée là."
+      }
+     }
+    ],
+    [
+     "Le laisser attendre",
+     {},
+     {}
+    ]
+   ],
+   "usure": 0,
+   "note": "Thomas, 2026-12-23 11 h 11, carte « Ajouter 7 objectifs et 4 scènes aux missions 1 à 3, liste corrigée ? » : « Oui, tout ajouter »."
+  },
+  {
+   "id": "cendres_camp",
+   "t": "Les cendres du camp",
+   "th": "lune",
+   "ty": "K",
+   "an": [
+    1,
+    1
+   ],
+   "tx": "Trois couchages, une marmite pleine, aucune trace de départ. Les compagnons de messire Aymeric ont tout laissé.",
+   "o": [
+    [
+     "Récupérer ce qui peut servir",
+     {},
+     {},
+     {
+      "gain": {
+       "bois": 5,
+       "nou": 3
+      }
+     }
+    ],
+    [
+     "Enterrer leurs affaires sur place",
+     {
+      "bois": 2
+     },
+     {},
+     {
+      "gain": {
+       "or": 6
+      },
+      "notification": {
+       "titre": "Sous la cendre",
+       "texte": "En creusant, vos hommes ont trouvé un anneau d'or. Personne n'a voulu le porter."
+      }
+     }
+    ]
+   ],
+   "usure": 0,
+   "note": "Thomas, 2026-12-23 11 h 11, carte « Ajouter 7 objectifs et 4 scènes aux missions 1 à 3, liste corrigée ? » : « Oui, tout ajouter »."
   }
  ],
  "devoilement": [
@@ -499,7 +605,7 @@ export const S01: Scenario = {
    "citadelle",
    "res_or"
   ],
-  "reg6": [
+  "reg12": [
    "c_vois"
   ],
   "_fin": [
@@ -513,6 +619,9 @@ export const S01: Scenario = {
    "res_nou"
   ],
   "rive": [
+   "direction"
+  ],
+  "camp": [
    "direction"
   ]
  },
@@ -648,6 +757,13 @@ export const S01: Scenario = {
    ],
    "objectif": "relais",
    "note": "Thomas, 2026-12-21 21 h 53 : « le relais devrait être inaccessible avant l'objectif 6 »."
+  },
+  {
+   "regions": [
+    36
+   ],
+   "objectif": "camp",
+   "note": "Fermée jusqu'à cet objectif, comme le relais (Thomas, 2026-12-21 21 h 53), pour qu'il ne soit pas rempli d'avance."
   }
  ]
 };

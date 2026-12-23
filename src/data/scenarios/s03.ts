@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 41,
+ "revision": 43,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -129,6 +129,45 @@ export const S03: Scenario = {
    },
    "action_attendue": "combat",
    "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen)."
+  },
+  {
+   "id": "reprise_bois",
+   "texte": "Revendiquer le bois où passent les morts",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "possede",
+    "region": 35
+   },
+   "action_attendue": "revendication",
+   "note": "Thomas, 2026-12-23 11 h 11, carte « Ajouter 7 objectifs et 4 scènes aux missions 1 à 3, liste corrigée ? » : « Oui, tout ajouter ».",
+   "cible_region": 35
+  },
+  {
+   "id": "glaisiere",
+   "texte": "Explorer la glaisière d'où sortent les morts",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "lieu",
+    "region": 7
+   },
+   "action_attendue": "exploration",
+   "note": "Thomas, 2026-12-23 11 h 11, carte « Ajouter 7 objectifs et 4 scènes aux missions 1 à 3, liste corrigée ? » : « Oui, tout ajouter ».",
+   "cible_region": 7
+  },
+  {
+   "id": "meute",
+   "texte": "Abattre la bande de la glaisière",
+   "categorie": "def",
+   "difficulte": 2,
+   "mesure": {
+    "type": "attaque_detruite",
+    "attaque": "bande_glaise"
+   },
+   "action_attendue": "combat",
+   "note": "Thomas, 2026-12-23 11 h 11, carte « Ajouter 7 objectifs et 4 scènes aux missions 1 à 3, liste corrigée ? » : « Oui, tout ajouter ».",
+   "cible_region": 7
   },
   {
    "id": "braseros",
@@ -644,6 +683,21 @@ export const S03: Scenario = {
     "jusqu_a": "bande_detruite"
    },
    "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen)."
+  },
+  {
+   "id": "bande_glaise",
+   "quand": "objectif",
+   "objectif": "meute",
+   "delai_jours": 5,
+   "famille": "morts",
+   "cranes": 3,
+   "tuile": 7,
+   "but": "case_ressource",
+   "surprise": false,
+   "garantie": {
+    "jusqu_a": "bande_detruite"
+   },
+   "note": "Thomas, 2026-12-23 11 h 11, carte « Ajouter 7 objectifs et 4 scènes aux missions 1 à 3, liste corrigée ? » : « Oui, tout ajouter »."
   }
  ],
  "lunes_sang": [
@@ -743,6 +797,17 @@ export const S03: Scenario = {
   "bois_noir": [
    "direction",
    "c_inc"
+  ],
+  "reprise_bois": [
+   "direction",
+   "c_vois"
+  ],
+  "glaisiere": [
+   "direction"
+  ],
+  "meute": [
+   "direction",
+   "defense"
   ]
  },
  "devoilement": [
@@ -1048,6 +1113,13 @@ export const S03: Scenario = {
    ],
    "objectif": "traces",
    "note": "Thomas, 2026-12-21 21 h 53 : « S3 lande inaccessible avant l'objectif ». La lande 42 et la friche 10 (cairn) s'ouvrent au début de « Fouiller la friche au-delà de la lande »."
+  },
+  {
+   "regions": [
+    7
+   ],
+   "objectif": "glaisiere",
+   "note": "Fermée jusqu'à cet objectif, comme le relais (Thomas, 2026-12-21 21 h 53), pour qu'il ne soit pas rempli d'avance."
   }
  ],
  "foyers": [

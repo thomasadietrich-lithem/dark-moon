@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 69,
+ "revision": 71,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -65,6 +65,32 @@ export const S02: Scenario = {
    "action_attendue": "construction"
   },
   {
+   "id": "scierie2",
+   "texte": "Bâtir une seconde Scierie pour passer l'hiver",
+   "categorie": "eco",
+   "difficulte": 1,
+   "mesure": {
+    "type": "construit",
+    "id": "scierie",
+    "but": 2
+   },
+   "action_attendue": "construction",
+   "note": "Thomas, 2026-12-23 11 h 11, carte « Ajouter 7 objectifs et 4 scènes aux missions 1 à 3, liste corrigée ? » : « Oui, tout ajouter »."
+  },
+  {
+   "id": "village",
+   "texte": "Explorer le village abandonné au bout de la vallée",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "lieu",
+    "region": 20
+   },
+   "action_attendue": "exploration",
+   "note": "Thomas, 2026-12-23 11 h 11, carte « Ajouter 7 objectifs et 4 scènes aux missions 1 à 3, liste corrigée ? » : « Oui, tout ajouter ».",
+   "cible_region": 20
+  },
+  {
    "id": "argiliere",
    "texte": "Trouver une argilière avec l'éclaireur",
    "categorie": "ter",
@@ -103,6 +129,18 @@ export const S02: Scenario = {
    },
    "action_attendue": "construction",
    "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen)."
+  },
+  {
+   "id": "moulin",
+   "texte": "Étudier le Moulin pour moudre plus de grain",
+   "categorie": "sav",
+   "difficulte": 1,
+   "mesure": {
+    "type": "recherche",
+    "id": "moulin1"
+   },
+   "action_attendue": "construction",
+   "note": "Thomas, 2026-12-23 11 h 11, carte « Ajouter 7 objectifs et 4 scènes aux missions 1 à 3, liste corrigée ? » : « Oui, tout ajouter »."
   },
   {
    "id": "pecheurs",
@@ -171,6 +209,16 @@ export const S02: Scenario = {
     ]
    },
    "note": "Seulement s'il l'a laissé traiter avec les nobles."
+  },
+  {
+   "id": "village_barre",
+   "objectif": "argiliere",
+   "moment": "debut"
+  },
+  {
+   "id": "part_meunier",
+   "objectif": "pecheurs",
+   "moment": "debut"
   }
  ],
  "evenements": [
@@ -468,6 +516,96 @@ export const S02: Scenario = {
     ]
    ],
    "note": "Thomas, 2026-12-19 14 h 54 : « M2 1 OK, 2 OK, 3 OK » (analyse, pour hisser la mission 2 vers 5)."
+  },
+  {
+   "id": "village_barre",
+   "t": "Le village barré",
+   "th": "lune",
+   "ty": "K",
+   "an": [
+    1,
+    1
+   ],
+   "tx": "Les portes du village sont barrées de l'extérieur. Dans une maison, un vieil homme respire encore.",
+   "o": [
+    [
+     "Le ramener parmi les vôtres",
+     {
+      "nou": 3
+     },
+     {},
+     {
+      "gain": {
+       "or": 8
+      },
+      "notification": {
+       "titre": "Le vieil homme",
+       "texte": "Il a montré la cave où le village cachait son or. Il n'en a rien voulu garder."
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le vieil homme a parlé. Ce sont ses fils qui avaient barré la porte."
+      }
+     }
+    ],
+    [
+     "Lui laisser du pain",
+     {
+      "nou": 1
+     },
+     {}
+    ],
+    [
+     "Refermer la porte",
+     {},
+     {
+      "c": 1
+     }
+    ]
+   ],
+   "usure": 0,
+   "note": "Thomas, 2026-12-23 11 h 11, carte « Ajouter 7 objectifs et 4 scènes aux missions 1 à 3, liste corrigée ? » : « Oui, tout ajouter »."
+  },
+  {
+   "id": "part_meunier",
+   "t": "La part du meunier",
+   "th": "nob",
+   "ty": "K",
+   "an": [
+    1,
+    1
+   ],
+   "tx": "Le meunier de dame Ysolde veut garder un sac de grain sur dix. Les paysans disent que c'est déjà trop.",
+   "o": [
+    [
+     "Accorder ce qu'il demande",
+     {
+      "nou": 5
+     },
+     {
+      "a": -1
+     }
+    ],
+    [
+     "Couper la part en deux",
+     {
+      "nou": 2
+     },
+     {}
+    ],
+    [
+     "Le faire moudre sans salaire",
+     {},
+     {
+      "a": 1
+     }
+    ]
+   ],
+   "usure": 0,
+   "note": "Thomas, 2026-12-23 11 h 11, carte « Ajouter 7 objectifs et 4 scènes aux missions 1 à 3, liste corrigée ? » : « Oui, tout ajouter »."
   }
  ],
  "carte": [
@@ -511,6 +649,15 @@ export const S02: Scenario = {
   "maisons3": [
    "citadelle",
    "res_or"
+  ],
+  "scierie2": [
+   "c_bat"
+  ],
+  "village": [
+   "direction"
+  ],
+  "moulin": [
+   "arbre"
   ]
  },
  "devoilement": [
@@ -818,5 +965,14 @@ export const S02: Scenario = {
   "m": 15,
   "c": 25,
   "note": "Thomas, 2026-12-20 21 h 44 : « dès que l'influence a été débloquée, on peut mettre des niveaux un peu différents d'une campagne à l'autre pour diversifier ». Dame Ysolde tient le grain : les nobles mènent, la garnison compte peu."
- }
+ },
+ "fermees_jusqu_a": [
+  {
+   "regions": [
+    20
+   ],
+   "objectif": "village",
+   "note": "Fermée jusqu'à cet objectif, comme le relais (Thomas, 2026-12-21 21 h 53), pour qu'il ne soit pas rempli d'avance."
+  }
+ ]
 };

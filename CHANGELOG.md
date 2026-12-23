@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.392
+
+- Missions 1 à 3, 7 objectifs et 4 scènes (accord de Thomas, 23/12 11 h 11, « Oui, tout ajouter » ; fil ÉVÉNEMENTS) : s01 rév. 60 (12 régions, campement case 36, scènes chien_rive et cendres_camp), s02 rév. 71 (seconde Scierie, village case 20, Moulin ; scènes village_barre et part_meunier), s03 rév. 43 (reprise du bois 35, glaisière case 7, meute de la glaise). Mesure « regions », temps du sablier, picto drapeau. Les parties en cours des missions 1 à 3 repartent au début (C467).
+
 ## 0.0.391
 
 - C590 (Thomas, 23/12 11 h 12 : « si des soldats se croisent… le combat démarre soit d'un côté, soit de l'autre ») : une escouade et une bande qui franchissent la même frontière en sens inverse ne se croisent plus. Règle fixe, sans hasard : le combat a lieu dans la case d'où part notre escouade. Elle fait demi-tour en marchant depuis l'endroit où elle est, la bande continue jusqu'à elle ; sur un pont, la mêlée se fait sur notre rive. Remplace C504. Essai : claude/outils/essai_croisement_c590.cjs (à pied, pont dans les deux sens).

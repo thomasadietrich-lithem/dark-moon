@@ -10,11 +10,13 @@ export type Temps = [bon: number, moyen: number, mauvais: number];
 /** Campagne : « m<mission>:<objectif> ». */
 export const TEMPS_CAMPAGNE: Record<string, Temps> = {
   "m1:explore2": [45, 65, 95], "m1:champs1": [25, 45, 75], "m1:scierie": [25, 45, 75], "m1:stock30": [135, 190, 280],
-  "m1:maisons2": [25, 45, 75], "m1:relais": [35, 50, 75], "m1:reg6": [25, 45, 75], "m1:final": [45, 65, 95],
+  "m1:maisons2": [25, 45, 75], "m1:relais": [35, 50, 75], "m1:reg12": [25, 45, 75], "m1:camp": [25, 45, 75], "m1:final": [45, 65, 95],
   "m1:champs2": [25, 45, 75], "m1:rive": [25, 45, 75],
   "m2:depot_vivres": [30, 45, 75], "m2:age2": [25, 45, 75], "m2:argiliere": [25, 45, 75], "m2:briqueterie": [145, 205, 300],
   "m2:final": [105, 150, 220],
   "m2:pecheurs": [60, 85, 130], "m2:maisons3": [85, 120, 175],
+  "m2:scierie2": [25, 45, 75], "m2:village": [30, 45, 75], "m2:moulin": [25, 45, 75],
+  "m3:reprise_bois": [25, 45, 75], "m3:glaisiere": [30, 45, 75], "m3:meute": [85, 120, 175],
   "m3:escouade": [45, 60, 90], "m3:traces": [120, 175, 255], "m3:bande1": [35, 55, 80], "m3:poste": [35, 45, 75],
   "m3:braseros": [35, 50, 75], "m3:final": [105, 150, 220],
   "m3:cairn_pris": [60, 90, 130], "m3:elevage": [25, 45, 75], "m3:bois_noir": [50, 70, 100], "m3:retour": [50, 70, 105],

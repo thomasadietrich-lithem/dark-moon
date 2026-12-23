@@ -10,7 +10,7 @@ import { picto, quandPicto } from "../render/pictos";
 
 /** C152 (Thomas, 2026-12-18) : les pictos de ce qu'il faut faire, dans l'encadré de l'objectif */
 const PICTOS_OBJ: Record<string, string[]> = {
-explore2: ["boussole"], explore3: ["boussole"], reg6: ["drapeau"], reg8: ["drapeau"],
+explore2: ["boussole"], explore3: ["boussole"], reg6: ["drapeau"], reg12: ["drapeau"], reg8: ["drapeau"],
     stock30: ["nourriture", "bois"], vivres40: ["nourriture"], depot_vivres: ["nourriture"],
   champs1: ["nourriture"], scierie: ["bois"], maisons1: ["maison"], maisons2: ["maison"],
   // C243 (Thomas, 2026-12-19 13 h 45) : un picto pour chaque objectif, missions 1 et 2
