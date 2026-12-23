@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.407 (2026-12-23)
+- Plus de défaite par le temps (partie libre, 3 ans). À la place, passé 1,5 fois la durée de référence de la mission ou de la partie libre, la Peur s'emballe : +1 tous les 10 jours le premier mois, +2 le deuxième, +3 le troisième… (missions 3 à 5 et parties libres).
+- La fenêtre de lancement d'une partie libre dit : « Ne tardez pas : au bout d'un moment, la Peur ne s'arrête plus de monter. »
+
 ## 0.0.406
 
 - Succès (avis de Thomas dans l'atelier, 2026-12-23) : la couronne ne figure plus que sur les succès à paliers, un succès simple est un jeton sans couronne ; « Veilleur des lunes » : seuils 1, 10, 50 et 200.

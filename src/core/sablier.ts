@@ -1,5 +1,5 @@
 /** Sablier d'objectif : quels temps s'appliquent, et l'état du sable (fil EQUILIBRAGE, Thomas 2026-12-22). */
-import { JOURS_REFERENCE_CAMPAGNE, JOURS_REFERENCE_DEFAUT, JOURS_REFERENCE_LIBRE, SANS_SABLIER, TEMPS_CAMPAGNE, TEMPS_LIBRE, TRAMES_A_MESURER, type Temps } from "../data/temps";
+import { EMBALLEMENT_COEF, EMBALLEMENT_MISSION_MIN, EMBALLEMENT_PAS, JOURS_REFERENCE_CAMPAGNE, JOURS_REFERENCE_DEFAUT, JOURS_REFERENCE_LIBRE, SANS_SABLIER, TEMPS_CAMPAGNE, TEMPS_LIBRE, TRAMES_A_MESURER, type Temps } from "../data/temps";
 
 const PREFIXE_TRAME: Record<string, string> = { rg: "regence", dm: "deux_moities", tb: "bouches", pp: "pays_perdu", ct: "cordeau", qp: "porte" };
 
@@ -35,4 +35,22 @@ export function etatSable(t: Temps, ecoule: number): { etat: 1 | 2 | 3 | 4; r: n
   const r = Math.max(0, Math.min(1, 1 - ecoule / t[2]));
   const etat = ecoule >= t[2] ? 4 : ecoule >= t[1] ? 3 : ecoule >= t[0] ? 2 : 1;
   return { etat, r };
+}
+
+/** Jour de partie (depuis le début) où la Peur commence à s'emballer, ou null si la règle ne s'applique pas ici. */
+export function seuilEmballement(mode: string, mission: number, ids: string[]): number | null {
+  if (mode !== "libre" && mission < EMBALLEMENT_MISSION_MIN) return null;
+  return Math.round(joursReference(mode, mission, ids) * EMBALLEMENT_COEF);
+}
+
+/** Points de Peur ajoutés par l'emballement après `pas` pas de EMBALLEMENT_PAS jours : 1 par pas le 1er mois, 2 le 2e… */
+export function peurEmballement(pas: number): number {
+  let t = 0;
+  for (let i = 0; i < pas; i++) t += Math.floor((i * EMBALLEMENT_PAS) / 30) + 1;
+  return t;
+}
+
+/** Nombre de pas d'emballement écoulés au jour de partie `joursJoues`. */
+export function pasEmballement(joursJoues: number, seuil: number): number {
+  return joursJoues < seuil ? 0 : Math.floor((joursJoues - seuil) / EMBALLEMENT_PAS) + 1;
 }

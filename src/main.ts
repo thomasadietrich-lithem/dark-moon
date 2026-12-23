@@ -43,7 +43,7 @@ import { MenuCirculaire, type Choix } from "./ui/radial";
 import { WidgetFactions, fiolesInfluence, EMBLEME, COUL } from "./ui/factions";
 import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu } from "./core/jeu";
-import { etatSable, joursReference, tempsObjectif } from "./core/sablier";
+import { etatSable, joursReference, tempsObjectif, pasEmballement, peurEmballement, seuilEmballement } from "./core/sablier";
 import { IMPATIENCE_JOURS } from "./data/temps";
 import { etoilesFin } from "./core/jeu";
 import { cleComparaison, mieuxQue, score } from "./core/score";
@@ -57,7 +57,7 @@ import type { Effets, Evenement } from "./data/scenarios/s01";
 import { S01, type ElementCarte, type Scenario } from "./data/scenarios/s01";
 import { scenarioDe, MISSIONS, DEF, ageDepart, recherchesDepart } from "./data/missions";
 import { niveauDe } from "./world/generation";
-import { ANNONCE_LIMITE, LIMITE_ANS } from "./data/generation";
+import { ANNONCE_LIBRE } from "./data/generation";
 import { rafraichirTrame } from "./world/trames";
 import { lieuxMission, lieuxPoses, type CarteLieux } from "./core/lieux";
 import { caseCible, type CarteCible, type MesureCible } from "./core/cible";
@@ -3539,6 +3539,22 @@ function combats(): void {
       }
     }
   } else objectif?.sablier(null);
+  // Peur qui s'emballe (Thomas, 2026-12-23) : remplace la défaite par le temps
+  const seuilE = !finDePartie && !jeu.victoire ? seuilEmballement(jeu.mode ?? "campagne", jeu.mission ?? 1, OBJECTIFS.map((o) => o.id)) : null;
+  if (seuilE !== null) {
+    const pasE = pasEmballement(horloge.jour - jeu.debutPartie, seuilE);
+    if (pasE > 0) {
+      if (jeu.emballement === undefined) {
+        // une partie chargée déjà au-delà du seuil commence ici, sans saut de Peur
+        jeu.emballement = pasE - 1;
+        journal.ajouter("alerte", tr("La Peur s'emballe"), tr("Vous tardez trop : la Peur ne s'arrête plus de monter."));
+      }
+      if (pasE > jeu.emballement) {
+        jeu.effrayer(peurEmballement(pasE) - peurEmballement(jeu.emballement), "Emballement");
+        jeu.emballement = pasE;
+      }
+    }
+  }
   if (delaiO && debutO !== undefined && !finDePartie) { /* le sablier montre le délai */ }
   else if (tS && debS !== undefined && ech === null) { /* le sablier remplace les jours restants */ }
   else if (ech !== null && !finDePartie) {
@@ -4043,7 +4059,7 @@ function scenario(): void {
     briefingFait = true;
     briefingsVus.add(SC.id);
     horloge.bloquer("briefing", true);
-    evenement.briefing(SC.mission ? `${tr(SC.campagne)} · ${tr("Mission")} ${SC.mission}` : tr(SC.campagne), tr(SC.titre), tr(SC.recit), () => horloge.bloquer("briefing", false), jeu.mode === "libre" ? tr(ANNONCE_LIMITE) : undefined);
+    evenement.briefing(SC.mission ? `${tr(SC.campagne)} · ${tr("Mission")} ${SC.mission}` : tr(SC.campagne), tr(SC.titre), tr(SC.recit), () => horloge.bloquer("briefing", false), jeu.mode === "libre" ? tr(ANNONCE_LIBRE) : undefined);
     return;
   }
   // événements clés : le mois N de la partie (le mois 1 commence à l'arrivée)
@@ -4194,15 +4210,6 @@ function scenario(): void {
   } else if (!sang && luneSangEnCours) {
     luneSangEnCours = false;
     if (nb >= possedeesAvantLune) jeu.luneSang = 1;
-  }
-  // partie libre : la limite annoncée au lancement
-  if (jeu.mode === "libre" && jour >= jeu.debutPartie + LIMITE_ANS * 360 && !jeu.victoire && !finDePartie && !(jeu.objectif >= OBJECTIFS.length)) {
-    finDePartie = true;
-    compterSucces(false, "temps");
-    stats.track("partie_fin", { ...etatStats(), ...noterPartie(false), issue: "defaite", cause: "temps" });
-    son.muette = true;
-    son.jouer("defaite", 0.5);
-    menu?.ouvrirDefaite("temps", jour);
   }
 }
 
