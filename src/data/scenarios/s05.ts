@@ -3,13 +3,13 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 69,
+ "revision": 71,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
- "recit": "La date de la page de messire Aymeric tombe cette année : la nuit où la lune ne se lèvera pas. Le duc vous envoie dans les terres de l'ouest, près de la vieille mine de fer, la seule qui forge de quoi tenir cette nuit-là.",
- "fin_texte": "L'aube se lève sur une citadelle debout, et la lune revient, pâle. Le lendemain, un cavalier vous porte une lettre du duc, scellée de la main de messire Aymeric.",
- "tuile": "La date de messire Aymeric approche : la nuit où la lune ne se lèvera pas. Il vous faudra du fer pour la tenir.",
+ "recit": "La date de la page de messire Aymeric tombe cette année : la lune cessera de se lever, et le blé ne poussera plus. Le duc vous envoie dans les terres de l'ouest, près de la vieille mine de fer, la seule qui forge de quoi tenir.",
+ "fin_texte": "La dernière bande est tombée, et la lune se lève enfin, pâle, au-dessus des Champs. Le lendemain, un cavalier vous porte une lettre du duc, scellée de la main de messire Aymeric.",
+ "tuile": "La date de messire Aymeric approche : la lune cessera de se lever, et le blé ne poussera plus. Il vous faudra du fer et des réserves.",
  "depart": {
   "or": 60,
   "bois": 25,
@@ -205,7 +205,7 @@ export const S05: Scenario = {
    "note": "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. »"
   }
  ],
- "objectif_final": "Abattre 5 bandes de squelettes",
+ "objectif_final": "Abattre 5 bandes de squelettes pour faire revenir la lune",
  "objectif_final_mesure": {
   "type": "bandes_detruites",
   "but": 5,
@@ -1156,7 +1156,7 @@ export const S05: Scenario = {
    "t": "La Lune Noire",
    "th": "lune",
    "ty": "L",
-   "tx": "Les cloches sonnent minuit et la lune ne se lève pas. Autour des murs, on entend marcher dans le noir.",
+   "tx": "Les cloches sonnent minuit et la lune ne se lève pas. Elle ne reviendra, et le blé ne poussera, qu'une fois les bandes de squelettes abattues.",
    "o": [
     [
      "Allumer tous les feux",
@@ -1191,7 +1191,8 @@ export const S05: Scenario = {
    ],
    "gravure": "claude/maquettes_menus/parchemins_s01/g_nuit.png",
    "usure": 3,
-   "note_effets": "2026-12-22 10 h 40, demande du fil TROUPES (robot 0.0.362 : 3 victoires sur 6, défaites par la Peur et le Clergé pendant la fin). Thomas : « ça reste la campagne tutoriel ». Effets baissés : jamais plus de 3 flèches de Peur, 2 de faction."
+   "note_effets": "2026-12-22 10 h 40, demande du fil TROUPES (robot 0.0.362 : 3 victoires sur 6, défaites par la Peur et le Clergé pendant la fin). Thomas : « ça reste la campagne tutoriel ». Effets baissés : jamais plus de 3 flèches de Peur, 2 de faction.",
+   "note": "Thomas, 2026-12-24 17 h 10 (D92) : « On avait dit qu'on ferait durer la lune noire plusieurs mois. Le temps d'abattre les bandes de squelettes. » puis « On va la faire durer tant que l'objectif n'a pas été réalisé. Production de blé devient impossible. »"
   }
  ],
  "lunes_sang_note": "Deux lunes de sang en an 2 : la goule du cimetière, puis la Lune Noire (événement « La nuit sans aube » renommé).",
@@ -1375,6 +1376,24 @@ export const S05: Scenario = {
    ]
   },
   {
+   "el": "lune_noire",
+   "depart": "cache",
+   "allume": {
+    "objectif": "tenir",
+    "moment": "debut"
+   },
+   "cibles": [
+    "res_nou"
+   ],
+   "astuces": [
+    {
+     "titre": "Nouveau : la Lune Noire",
+     "texte": "La Lune Noire durera tant que vous n'aurez pas abattu les bandes de squelettes. Pendant ce temps, vos Champs ne donneront plus de /f : remplissez vos réserves avant."
+    }
+   ],
+   "note": "Thomas, 2026-12-24 17 h 10 (D92) : « On avait dit qu'on ferait durer la lune noire plusieurs mois. Le temps d'abattre les bandes de squelettes. » puis « On va la faire durer tant que l'objectif n'a pas été réalisé. Production de blé devient impossible. »"
+  },
+  {
    "el": "chaos",
    "depart": "cache",
    "allume": {
@@ -1389,7 +1408,7 @@ export const S05: Scenario = {
     "modele": "explication_critique",
     "sur": "Nouveau",
     "titre": "La Peur et le Chaos",
-    "texte": "Si la Peur atteint 100, c'est le Chaos : la citadelle prend feu et la partie est perdue. Surveillez la jauge du crâne, en haut de l'écran. Avant la Lune Noire, nourrissez, logez et rassurez vos gens.",
+    "texte": "Si la Peur atteint 100, c'est le Chaos : la citadelle prend feu et la partie est perdue. Surveillez la jauge du crâne, en haut de l'écran. Pendant la Lune Noire, nourrissez, logez et rassurez vos gens.",
     "schema": "peur",
     "schema_note": "Le widget officiel de la Peur, agrandi, la jauge pleine en rouge et la flamme du Chaos au bout.",
     "bouton": "Compris",
@@ -1463,12 +1482,20 @@ export const S05: Scenario = {
    "objectif": "reprendre",
    "moment": "debut",
    "delai_mois": 4,
-   "note": "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. » Quatre mois après le début de reprendre, pour la frise qui noircit (Thomas, 21/12 : « 4-5 mois »), mais jamais moins d'un mois après l'ouverture de tenir.",
+   "note": "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. » Quatre mois après le début de reprendre, pour la frise qui noircit (Thomas, 21/12 : « 4-5 mois »), mais jamais moins d'un mois après l'ouverture de tenir. 2026-12-24 (D92) : deux mois au moins après l'ouverture de tenir, pour laisser le temps de faire des réserves.",
    "noire": true,
    "pas_avant": {
     "objectif": "tenir",
     "moment": "debut",
-    "delai_mois": 1
+    "delai_mois": 2
+   },
+   "dure": {
+    "jusqu_a": "fin_objectif",
+    "objectif": "_fin",
+    "sans_production": [
+     "champs"
+    ],
+    "note": "Thomas, 2026-12-24 17 h 10 (D92) : « On avait dit qu'on ferait durer la lune noire plusieurs mois. Le temps d'abattre les bandes de squelettes. » puis « On va la faire durer tant que l'objectif n'a pas été réalisé. Production de blé devient impossible. » De la nuit où elle se lève jusqu'à la victoire : ciel et frise noirs, Champs à 0. L'élevage et la pêche continuent."
    }
   }
  ],
@@ -1626,10 +1653,11 @@ export const S05: Scenario = {
  "vagues_finales": {
   "famille": "morts",
   "cranes": 2,
-  "ecart_jours": 15,
+  "ecart_jours": 10,
   "une_a_la_fois": true,
   "cotes_differents": true,
-  "note": "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. » Une bande sort dès l'ouverture de la fin, puis une autre 15 jours après la mort de la précédente, jusqu'à ce que le but soit atteint."
+  "note": "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. » Une bande sort dès l'ouverture de la fin, puis une autre 15 jours après la mort de la précédente, jusqu'à ce que le but soit atteint.",
+  "note_flux": "Thomas, 2026-12-24 17 h 11 (D93) : « légèrement augmenter le flux de squelettes sur l'objectif 9 ». 15 → 10 jours, toujours une bande à la fois et 2 crânes."
  },
  "carte_variation": "avalune_5"
 } as unknown as Scenario;

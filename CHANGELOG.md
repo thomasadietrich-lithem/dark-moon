@@ -28,6 +28,7 @@ Export groupé (D65), revue de la campagne 1 par Thomas (24/12, 16 h 33 à 16 h 
 - D90 : un foyer dont les gardiens sont partis rôder (après leur garde) s'éteint, au lieu de rester « Gardiens à vaincre ».
 - D91 : hors gel, aucune bande sur un lac : celle qui y reste regagne la rive, aucune ne marche vers un lac ; plus de « Chassez l'ennemi d'abord » sur un lac l'été.
 - D92 : chapitre 5, la Lune Noire reste levée jusqu'au dernier objectif ; pendant ce temps, les champs ne donnent plus de blé (message dans la cloche).
+- D93 : chapitre 5, dernier objectif : une bande de squelettes 10 jours après la mort de la précédente (au lieu de 15) ; la Lune Noire se lève au moins 2 mois après « Tenir » (s05 rév. 71, textes du chapitre accordés).
 
 ## 0.0.445
 

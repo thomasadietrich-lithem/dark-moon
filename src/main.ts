@@ -2038,7 +2038,7 @@ function draw(): void {
     }
     // D92 : la Lune Noire reste levée (ciel, champs sans blé) tant que l'objectif « tenir » n'est pas rempli
     const noireLongue = noireEnCours();
-    if (noireLongue && !jeu.sansBle) journal.ajouter("alerte", tr("La Lune Noire ne se couche pas"), tr("Tant qu'elle reste levée, les champs ne donnent plus de blé. Abattez les bandes pour la faire se coucher."));
+    if (noireLongue && !jeu.sansBle) journal.ajouter("alerte", tr("La Lune Noire"), tr("La lune ne se lève plus : tant que la Lune Noire dure, les Champs ne donnent plus de nourriture. Abattez les bandes de squelettes."));
     jeu.sansBle = noireLongue;
     poserNoireEnCours(noireLongue);
     map.sang = estLuneDeSang(horloge.jour) || noireLongue;
