@@ -1,6 +1,6 @@
 {
  "id": "deux_moities",
- "revision": 6,
+ "revision": 7,
  "famille": "etendre",
  "titre": "La route d'Hautecombe",
  "synopsis": "Vos terres sont coupées en deux, et la route qui les reliait n'est plus à vous. Hautecombe tient encore, de l'autre côté.",
@@ -123,7 +123,7 @@
   },
   {
    "id": "dm_route",
-   "texte": "Chasser les morts, puis revendiquer toutes les cases jusqu'à Hautecombe",
+   "texte": "Chasser les morts, puis revendiquer toutes les régions jusqu'à Hautecombe",
    "categorie": "mil",
    "difficulte": 3,
    "mesure": {
@@ -199,7 +199,7 @@
     1,
     5
    ],
-   "tx": "Hautecombe a renvoyé son dernier pigeon, plumé. Le billet dit : « Treize bouches, onze pains. Dites-nous lesquels. »",
+   "tx": "Le dernier pigeon d'Hautecombe apporte un billet : « Nous sommes treize, et il reste du pain pour onze. Dites-nous qui doit partir. »",
    "o": [
     [
      "Désigner les deux plus vieux",
@@ -257,7 +257,7 @@
         30,
         45
        ],
-       "texte": "Hautecombe a tiré à la courte paille. Le billet ne dit pas qui."
+       "texte": "Hautecombe a tiré à la courte paille. Le billet ne dit pas qui est parti."
       }
      }
     ]
@@ -675,7 +675,6 @@
   "Vos terres sont coupées en deux, et la route qui les reliait n'est plus à vous. Hautecombe tient encore, de l'autre côté.": "Your lands are cut in two, and the road that joined them is no longer yours. Hautecombe still holds, on the far side.",
   "Hautecombe a renvoyé un pigeon tout neuf. Le billet dit : « Treize bouches, quarante pains. Restez dîner. »": "Hautecombe has sent a brand-new pigeon. The note reads: \"Thirteen mouths, forty loaves. Stay for dinner.\"",
   "Le dernier pigeon": "The Last Pigeon",
-  "Hautecombe a renvoyé son dernier pigeon, plumé. Le billet dit : « Treize bouches, onze pains. Dites-nous lesquels. »": "Hautecombe has sent back its last pigeon, plucked. The note reads: \"Thirteen mouths, eleven loaves. Tell us which.\"",
   "Désigner les deux plus vieux": "Name the two oldest",
   "Faire passer du grain de nuit": "Smuggle grain by night",
   "Laisser le billet sans réponse": "Leave the note unanswered",
@@ -712,7 +711,7 @@
   "La route d'Hautecombe": "The Road to Hautecombe",
   "Revendiquer la Dernière-Borne, au-delà d'Hautecombe": "Claim Last Milestone, beyond Hautecombe",
   "Revendiquer la Croisée, à mi-chemin d'Hautecombe": "Claim the Crossways, halfway to Hautecombe",
-  "Chasser les morts, puis revendiquer toutes les cases jusqu'à Hautecombe": "Drive off the dead, then claim every tile to Hautecombe",
+  "Chasser les morts, puis revendiquer toutes les régions jusqu'à Hautecombe": "Drive off the dead, then claim every region to Hautecombe",
   "Construire deux braseros sur vos terres": "Build two braziers on your lands",
   "Revendiquer le Clos-Neuf, à côté d'Hautecombe": "Claim New Close, next to Hautecombe",
   "Hautecombe": "Hautecombe",
@@ -721,12 +720,13 @@
   "Le Clos-Neuf": "New Close",
   "Les deux vieux d'Hautecombe sont sortis à pied, main dans la main. Il reste onze bouches.": "The two old ones of Hautecombe walked out, hand in hand. Eleven mouths remain.",
   "Le grain est arrivé mouillé. Hautecombe en a fait treize parts quand même.": "The grain arrived wet. Hautecombe made thirteen shares of it all the same.",
-  "Hautecombe a tiré à la courte paille. Le billet ne dit pas qui.": "Hautecombe drew straws. The note does not say who.",
   "La veuve du meunier passe pieds nus devant la corde. Elle vous a reconnu.": "The miller's widow walks barefoot past the rope. She recognised you.",
   "La veuve a fait ressemeler ses chaussures. Elle les garde pour son enterrement.": "The widow had her shoes resoled. She is saving them for her funeral.",
   "Bérenger a acheté une seconde corde, et un quatrième chien.": "Bérenger has bought a second rope, and a fourth dog.",
   "La mariée a recompté les sacs. Elle dit qu'il en manque un, et qu'elle attendra.": "The bride counted the sacks again. She says one is missing, and that she will wait.",
   "Elle est rentrée à pied à Hautecombe. Elle a laissé un pain sur la borne.": "She walked home to Hautecombe. She left a loaf on the milestone.",
-  "Son père l'a promise ailleurs, pour quinze sacs.": "Her father has promised her elsewhere, for fifteen sacks."
+  "Son père l'a promise ailleurs, pour quinze sacs.": "Her father has promised her elsewhere, for fifteen sacks.",
+  "Le dernier pigeon d'Hautecombe apporte un billet : « Nous sommes treize, et il reste du pain pour onze. Dites-nous qui doit partir. »": "Hautecombe's last pigeon brings a note: \"There are thirteen of us and bread for eleven. Tell us who must leave.\"",
+  "Hautecombe a tiré à la courte paille. Le billet ne dit pas qui est parti.": "Hautecombe drew straws. The note does not say who left."
  }
 }

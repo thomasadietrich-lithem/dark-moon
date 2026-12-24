@@ -1,6 +1,6 @@
 {
  "id": "communs",
- "revision": 3,
+ "revision": 4,
  "note": "lunes_sang : lunes propres aux parties libres, dans l'ordre. fond : tirer 6 événements avec la graine et les ajouter à la réserve « fond » de la trame.",
  "lunes_sang": [
   "ll_compte",
@@ -9,50 +9,32 @@
  ],
  "en": {
   "On compte les portes": "They Count the Doors",
-  "La lune se lève rouge. Dehors, une voix compte les portes, puis les enfants derrière chacune, et elle ne se trompe pas.": "The moon rises red. Outside, a voice counts the doors, then the children behind each one, and it makes no mistakes.",
-  "Marquer la porte des orphelins": "Mark the orphans' door",
   "Faire garder toutes les portes": "Guard every door",
   "Souffler les lampes": "Blow out the lamps",
   "Le marché de nuit": "The Night Market",
-  "Un marché s'est ouvert derrière les murs, sous la lune rouge. On y vend du pain contre des prénoms, et il y a déjà la queue.": "A market has opened behind the walls, under the red moon. It sells bread for first names, and there is already a queue.",
   "Y envoyer les prisonniers": "Send the prisoners there",
   "Brûler les étals": "Burn the stalls",
-  "Interdire les fenêtres": "Forbid the windows",
   "Les cloches d'en bas": "The Bells Below",
-  "Des cloches sonnent sous les dalles du temple. Les sourds de l'hospice se sont levés, et ils descendent un escalier qui n'existait pas hier.": "Bells ring beneath the temple flagstones. The deaf from the almshouse have risen and are going down a stair that was not there yesterday.",
   "Sceller l'escalier derrière eux": "Seal the stair behind them",
-  "Les remonter, puis couler du plomb": "Bring them up, pour lead",
-  "Répondre avec la grande cloche": "Answer with the great bell",
   "L'ours du moulin": "The Mill Bear",
-  "Un ours dort au moulin, le ventre plein. L'apprenti du meunier, treize ans, n'est pas rentré, et son père demande à voir l'ours.": "A bear sleeps in the mill, its belly full. The miller's apprentice, thirteen, has not come home, and his father asks to see the bear.",
-  "Vendre la peau avant qu'il vienne": "Sell the hide before he comes",
   "Payer un chasseur et un office": "Pay a hunter and rites",
-  "Moudre à côté de l'ours": "Mill beside the bear",
   "La chasse du voisin": "The Neighbour's Hunt",
-  "Douze cavaliers chassent sur vos terres. Leur gibier s'est réfugié dans votre cour : il a une quinzaine d'années et porte une livrée.": "Twelve riders are hunting on your lands. Their quarry has taken refuge in your courtyard: he is about fifteen and wears livery.",
   "Leur vendre le garçon": "Sell them the boy",
   "Offrir un banquet, cacher le garçon": "Host a feast, hide the boy",
   "Laisser la porte ouverte": "Leave the gate open",
   "L'ermite du rocher": "The Hermit on the Rock",
-  "Trente pèlerins attendent que l'ermite parle. Il est mort depuis une semaine, et son disciple bouge encore le rideau.": "Thirty pilgrims are waiting for the hermit to speak. He has been dead a week, and his disciple still moves the curtain.",
-  "Faire payer la montée": "Charge for the climb",
   "L'enterrer et nourrir les pèlerins": "Bury him, feed the pilgrims",
-  "Laisser bouger le rideau": "Let the curtain move",
   "Le bouc du temple": "The Temple Goat",
-  "Le temple charge chaque faute sur un bouc, et le bouc est mort. Les prêtres regardent maintenant Colas, trente ans, qui sourit à tout le monde.": "The temple loads every sin onto a goat, and the goat has died. The priests are now looking at Colas, thirty, who smiles at everyone.",
   "Leur laisser Colas": "Let them have Colas",
   "Acheter un autre bouc": "Buy another goat",
   "Laisser les fautes s'accumuler": "Let the sins pile up",
   "Le pain du boulanger": "The Baker's Bread",
-  "Le pain pèse le bon poids depuis que le boulanger y met de la sciure. Les plus pauvres l'achètent double, il cale mieux.": "Bread has weighed true since the baker began adding sawdust. The poorest buy twice as much, it fills them better.",
   "Prendre sa recette pour l'armée": "Use his recipe for the army",
   "Lui fournir de la vraie farine": "Supply him real flour",
-  "Manger autre chose": "Eat something else",
   "Le chêne aux clous": "The Nail Oak",
   "On plante un clou dans le vieux chêne pour chaque enfant qui naît, et on l'arrache quand il meurt. L'arbre est plein de trous.": "They hammer a nail into the old oak for each child born, and pull it when the child dies. The tree is full of holes.",
   "L'abattre pour le bois": "Fell it for timber",
   "Planter un jeune chêne à côté": "Plant a young oak beside it",
-  "Laisser les trous": "Leave the holes",
   "La carte trop belle": "The Prettier Map",
   "Le cartographe a dessiné un village qui n'existe pas. Sept familles sont parties s'y installer, avec leurs meubles.": "The mapmaker drew a village that does not exist. Seven families have left to settle there, with their furniture.",
   "Vendre d'autres maisons là-bas": "Sell more houses there",
@@ -68,21 +50,39 @@
   "Vendre la pêche quand même": "Sell the catch anyway",
   "Payer une veillée sur la rive": "Pay for a waterside vigil",
   "Rejeter la botte": "Throw the boot back",
-  "Les corbeaux ont voté": "The Crows Have Voted",
-  "Deux cents corbeaux dorment sur le toit de la veuve Aubrée. Elle va très bien, mais ses voisins ont déjà partagé ses chaises.": "Two hundred crows sleep on the widow Aubrée's roof. She is in fine health, but her neighbours have already divided up her chairs.",
   "La chasser avec ses corbeaux": "Drive her out with her crows",
   "La loger ailleurs": "House her elsewhere",
-  "Demander une chaise": "Ask for a chair",
   "Le bois qui chante": "The Singing Timber",
-  "Les planches de la dernière coupe sifflent la nuit. La femme du bûcheron, écrasé sous l'arbre, dit que c'est son air à lui.": "Planks from the last felling whistle at night. The wife of the woodcutter crushed by the tree says it is his tune.",
   "Bâtir avec, sans rien dire": "Build with it, say nothing",
   "Lui laisser ces planches": "Give her those planks",
   "Attendre que le vent tombe": "Wait for the wind to drop",
   "L'heure du veilleur": "The Watchman's Hour",
-  "Le veilleur crie les heures sans dormir depuis que sa fille est partie dans la brume. Il a peur qu'elle ne retrouve pas la porte.": "The watchman has called the hours without sleep since his daughter walked into the fog. He fears she will not find the gate.",
   "Le laisser crier, renvoyer la relève": "Keep him calling, dismiss the relief",
   "Payer un second veilleur": "Pay a second watchman",
-  "Lui dire qu'elle est rentrée": "Tell him she came home"
+  "Lui dire qu'elle est rentrée": "Tell him she came home",
+  "La lune se lève rouge. Dehors, une voix compte les enfants derrière chaque porte, et elle en réclame un avant l'aube.": "The moon rises red. Outside, a voice counts the children behind each door, and it demands one before dawn.",
+  "Lui montrer la porte des orphelins": "Show it the orphans' door",
+  "Sous la lune rouge, un marché s'est ouvert derrière les murs. On y vend son prénom contre du pain, et on revient sans savoir qui on est.": "Under the red moon, a market has opened behind the walls. People sell their first names for bread, and come back not knowing who they are.",
+  "Faire fermer les volets": "Order the shutters closed",
+  "Des cloches sonnent sous le temple, et seuls les sourds les entendent. Ils se sont levés et descendent un escalier qui n'existait pas hier.": "Bells ring beneath the temple, and only the deaf can hear them. They have risen and are going down a stair that was not there yesterday.",
+  "Les remonter et boucher l'escalier": "Bring them up, block the stair",
+  "Faire sonner la grande cloche": "Ring the great bell",
+  "Un ours dort dans le moulin, le ventre plein. L'apprenti du meunier, treize ans, a disparu, et son père demande si l'ours l'a mangé.": "A bear is asleep in the mill, its belly full. The miller's apprentice, thirteen, is missing, and his father asks whether the bear ate him.",
+  "Vendre la peau sans rien dire": "Sell the hide, say nothing",
+  "Laisser dormir l'ours": "Let the bear sleep",
+  "Douze cavaliers chassent sur vos terres. Leur gibier est un domestique de quinze ans, et il s'est caché dans votre cour.": "Twelve riders are hunting on your lands. Their quarry is a fifteen-year-old servant, and he is hiding in your courtyard.",
+  "Trente pèlerins attendent que l'ermite leur parle. Il est mort depuis une semaine, et son disciple bouge le rideau pour le cacher.": "Thirty pilgrims are waiting for the hermit to speak. He has been dead a week, and his disciple moves the curtain to hide it.",
+  "Faire payer les pèlerins": "Charge the pilgrims",
+  "Ne rien dire aux pèlerins": "Tell the pilgrims nothing",
+  "Chaque année, le temple fait porter les fautes du pays à un bouc. Le bouc est mort, et les prêtres veulent Colas, trente ans, à sa place.": "Every year the temple loads the land's sins onto a goat. The goat has died, and the priests want Colas, thirty, in its place.",
+  "Le boulanger met de la sciure dans son pain pour qu'il pèse le bon poids. Les plus pauvres en achètent le double, parce qu'il cale mieux.": "The baker puts sawdust in his bread to make the weight. The poorest buy twice as much, because it fills them better.",
+  "Ne rien dire": "Say nothing",
+  "Laisser l'arbre tranquille": "Leave the tree alone",
+  "Les corbeaux de la veuve": "The Widow's Crows",
+  "Deux cents corbeaux dorment sur le toit de la veuve Aubrée : mauvais présage. Elle va très bien, mais ses voisins se partagent déjà ses meubles.": "Two hundred crows sleep on the widow Aubrée's roof: a bad omen. She is in fine health, but her neighbours are already sharing out her furniture.",
+  "Laisser faire les voisins": "Let the neighbours be",
+  "Un arbre a écrasé un bûcheron, et ses planches sifflent la nuit. Sa veuve reconnaît l'air qu'il sifflait, et demande qu'on n'y touche pas.": "A tree crushed a woodcutter, and its planks whistle at night. His widow knows the tune he used to whistle, and asks that they be left alone.",
+  "La fille du veilleur s'est perdue dans la brume. Depuis, il crie les heures sans dormir, pour qu'elle retrouve la porte à sa voix.": "The watchman's daughter was lost in the fog. Since then he has called the hours without sleep, so that she can find the gate by his voice."
  },
  "evenements": [
   {
@@ -94,10 +94,10 @@
     1,
     5
    ],
-   "tx": "La lune se lève rouge. Dehors, une voix compte les portes, puis les enfants derrière chacune, et elle ne se trompe pas.",
+   "tx": "La lune se lève rouge. Dehors, une voix compte les enfants derrière chaque porte, et elle en réclame un avant l'aube.",
    "o": [
     [
-     "Marquer la porte des orphelins",
+     "Lui montrer la porte des orphelins",
      {},
      {
       "p": 3,
@@ -141,7 +141,7 @@
     1,
     5
    ],
-   "tx": "Un marché s'est ouvert derrière les murs, sous la lune rouge. On y vend du pain contre des prénoms, et il y a déjà la queue.",
+   "tx": "Sous la lune rouge, un marché s'est ouvert derrière les murs. On y vend son prénom contre du pain, et on revient sans savoir qui on est.",
    "o": [
     [
      "Y envoyer les prisonniers",
@@ -170,7 +170,7 @@
      }
     ],
     [
-     "Interdire les fenêtres",
+     "Faire fermer les volets",
      {},
      {
       "p": 4,
@@ -192,7 +192,7 @@
     1,
     5
    ],
-   "tx": "Des cloches sonnent sous les dalles du temple. Les sourds de l'hospice se sont levés, et ils descendent un escalier qui n'existait pas hier.",
+   "tx": "Des cloches sonnent sous le temple, et seuls les sourds les entendent. Ils se sont levés et descendent un escalier qui n'existait pas hier.",
    "o": [
     [
      "Sceller l'escalier derrière eux",
@@ -206,7 +206,7 @@
      }
     ],
     [
-     "Les remonter, puis couler du plomb",
+     "Les remonter et boucher l'escalier",
      {
       "or": 18
      },
@@ -218,7 +218,7 @@
      }
     ],
     [
-     "Répondre avec la grande cloche",
+     "Faire sonner la grande cloche",
      {},
      {
       "p": 5,
@@ -240,10 +240,10 @@
     1,
     5
    ],
-   "tx": "Un ours dort au moulin, le ventre plein. L'apprenti du meunier, treize ans, n'est pas rentré, et son père demande à voir l'ours.",
+   "tx": "Un ours dort dans le moulin, le ventre plein. L'apprenti du meunier, treize ans, a disparu, et son père demande si l'ours l'a mangé.",
    "o": [
     [
-     "Vendre la peau avant qu'il vienne",
+     "Vendre la peau sans rien dire",
      {},
      {
       "p": 2
@@ -268,7 +268,7 @@
      }
     ],
     [
-     "Moudre à côté de l'ours",
+     "Laisser dormir l'ours",
      {},
      {
       "p": 3
@@ -289,7 +289,7 @@
     1,
     5
    ],
-   "tx": "Douze cavaliers chassent sur vos terres. Leur gibier s'est réfugié dans votre cour : il a une quinzaine d'années et porte une livrée.",
+   "tx": "Douze cavaliers chassent sur vos terres. Leur gibier est un domestique de quinze ans, et il s'est caché dans votre cour.",
    "o": [
     [
      "Leur vendre le garçon",
@@ -341,10 +341,10 @@
     1,
     5
    ],
-   "tx": "Trente pèlerins attendent que l'ermite parle. Il est mort depuis une semaine, et son disciple bouge encore le rideau.",
+   "tx": "Trente pèlerins attendent que l'ermite leur parle. Il est mort depuis une semaine, et son disciple bouge le rideau pour le cacher.",
    "o": [
     [
-     "Faire payer la montée",
+     "Faire payer les pèlerins",
      {},
      {
       "c": 2,
@@ -370,7 +370,7 @@
      }
     ],
     [
-     "Laisser bouger le rideau",
+     "Ne rien dire aux pèlerins",
      {},
      {
       "c": 2,
@@ -392,7 +392,7 @@
     1,
     5
    ],
-   "tx": "Le temple charge chaque faute sur un bouc, et le bouc est mort. Les prêtres regardent maintenant Colas, trente ans, qui sourit à tout le monde.",
+   "tx": "Chaque année, le temple fait porter les fautes du pays à un bouc. Le bouc est mort, et les prêtres veulent Colas, trente ans, à sa place.",
    "o": [
     [
      "Leur laisser Colas",
@@ -440,7 +440,7 @@
     1,
     5
    ],
-   "tx": "Le pain pèse le bon poids depuis que le boulanger y met de la sciure. Les plus pauvres l'achètent double, il cale mieux.",
+   "tx": "Le boulanger met de la sciure dans son pain pour qu'il pèse le bon poids. Les plus pauvres en achètent le double, parce qu'il cale mieux.",
    "o": [
     [
      "Prendre sa recette pour l'armée",
@@ -469,7 +469,7 @@
      }
     ],
     [
-     "Manger autre chose",
+     "Ne rien dire",
      {},
      {
       "p": 3
@@ -518,7 +518,7 @@
      }
     ],
     [
-     "Laisser les trous",
+     "Laisser l'arbre tranquille",
      {},
      {
       "p": 2
@@ -681,14 +681,14 @@
   },
   {
    "id": "fd_corbeaux",
-   "t": "Les corbeaux ont voté",
+   "t": "Les corbeaux de la veuve",
    "th": "com",
    "ty": "F",
    "an": [
     1,
     5
    ],
-   "tx": "Deux cents corbeaux dorment sur le toit de la veuve Aubrée. Elle va très bien, mais ses voisins ont déjà partagé ses chaises.",
+   "tx": "Deux cents corbeaux dorment sur le toit de la veuve Aubrée : mauvais présage. Elle va très bien, mais ses voisins se partagent déjà ses meubles.",
    "o": [
     [
      "La chasser avec ses corbeaux",
@@ -717,7 +717,7 @@
      }
     ],
     [
-     "Demander une chaise",
+     "Laisser faire les voisins",
      {},
      {
       "p": 2
@@ -738,7 +738,7 @@
     1,
     5
    ],
-   "tx": "Les planches de la dernière coupe sifflent la nuit. La femme du bûcheron, écrasé sous l'arbre, dit que c'est son air à lui.",
+   "tx": "Un arbre a écrasé un bûcheron, et ses planches sifflent la nuit. Sa veuve reconnaît l'air qu'il sifflait, et demande qu'on n'y touche pas.",
    "o": [
     [
      "Bâtir avec, sans rien dire",
@@ -787,7 +787,7 @@
     1,
     5
    ],
-   "tx": "Le veilleur crie les heures sans dormir depuis que sa fille est partie dans la brume. Il a peur qu'elle ne retrouve pas la porte.",
+   "tx": "La fille du veilleur s'est perdue dans la brume. Depuis, il crie les heures sans dormir, pour qu'elle retrouve la porte à sa voix.",
    "o": [
     [
      "Le laisser crier, renvoyer la relève",

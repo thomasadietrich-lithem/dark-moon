@@ -1,9 +1,9 @@
 {
  "id": "cordeau",
- "revision": 7,
+ "revision": 8,
  "famille": "tenir",
  "titre": "Pas une terre de plus",
- "synopsis": "Au-delà du cordeau, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.",
+ "synopsis": "Au-delà de la corde, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.",
  "regle": "On ne peut pas s'étendre au-delà de deux pas de la citadelle. Tout se joue sur la place des escouades, l'emplacement des braseros et les feux à éteindre. Les attaques viennent de trois côtés, de plus en plus fortes.",
  "depart": {
   "age": [
@@ -94,7 +94,7 @@
   },
   {
    "id": "ct_poste",
-   "texte": "Poster une escouade sur une de vos cases à ressource",
+   "texte": "Poster une escouade sur une de vos régions à ressource",
    "categorie": "def",
    "difficulte": 1,
    "mesure": {
@@ -104,7 +104,7 @@
   },
   {
    "id": "ct_reprendre",
-   "texte": "Chasser les incendiaires et éteindre la case en feu",
+   "texte": "Chasser les incendiaires et éteindre la région en feu",
    "categorie": "mil",
    "difficulte": 3,
    "mesure": {
@@ -198,14 +198,14 @@
  "evenements": [
   {
    "id": "ct_cordeau",
-   "t": "Le cordeau",
+   "t": "La corde",
    "th": "mil",
    "ty": "K",
    "an": [
     1,
     5
    ],
-   "tx": "La capitaine Aldith a tendu un cordeau autour de vos terres. Il reste neuf personnes de l'autre côté, et elles ont apporté une échelle.",
+   "tx": "La capitaine Aldith a tendu une corde autour de vos terres : au-delà, on ne défend plus rien. Neuf habitants sont restés dehors et dressent une échelle contre le mur.",
    "o": [
     [
      "Leur prendre l'échelle",
@@ -281,10 +281,10 @@
     1,
     5
    ],
-   "tx": "Le cordeau coupe la maison du vieux Josse en deux. Le lit de sa femme malade est du mauvais côté.",
+   "tx": "La corde coupe la maison du vieux Josse en deux. Le lit de sa femme malade est du mauvais côté.",
    "o": [
     [
-     "Murer la maison au cordeau",
+     "Murer le long de la corde",
      {},
      {
       "p": 3,
@@ -337,7 +337,7 @@
         30,
         45
        ],
-       "texte": "Josse a choisi son côté. Sa chaise est vide, ici."
+       "texte": "Josse a rejoint sa femme, de l'autre côté de la corde. Sa chaise est vide."
       }
      }
     ]
@@ -353,7 +353,7 @@
     1,
     5
    ],
-   "tx": "Les nobles ont enterré leur argenterie dehors, avec le domestique qui savait où. Ils demandent dix hommes, et qu'on ne lui parle pas s'il répond.",
+   "tx": "Les nobles ont enterré leur argenterie dehors, avec le domestique qui creusait, encore vivant. Ils veulent dix hommes pour récupérer l'argenterie, pas le domestique.",
    "o": [
     [
      "Garder l'argent, taire le domestique",
@@ -413,14 +413,14 @@
   },
   {
    "id": "ct_pelle",
-   "t": "La pelle est revenue",
+   "t": "La chemise du domestique",
    "th": "nob",
    "ty": "C",
    "an": [
     1,
     5
    ],
-   "tx": "La pelle est plantée devant la porte. L'argenterie y pend, nouée dans la chemise du domestique, et la chemise a été lavée.",
+   "tx": "Deux nobles partis déterrer l'argenterie ne sont pas rentrés. Ce matin, votre pelle est plantée devant la porte, avec l'argenterie nouée dans la chemise du domestique.",
    "o": [
     [
      "Fondre l'argenterie, brûler la chemise",
@@ -520,7 +520,7 @@
     1,
     5
    ],
-   "tx": "Les enfants ont leur propre cordeau, autour du puits. Une fille de six ans est restée dehors toute la nuit : elle n'avait pas de pomme.",
+   "tx": "Les enfants jouent au siège : une corde autour du puits, une pomme pour entrer. Une fille de six ans n'avait pas de pomme, elle a passé la nuit dehors.",
    "o": [
     [
      "Leur confier le vrai rationnement",
@@ -674,28 +674,19 @@
    }
   ]
  },
- "fin_texte": "Le cordeau est usé jusqu'à la fibre, mais il n'a pas bougé d'un pas. Josse demande s'il peut récupérer sa cuisine.",
+ "fin_texte": "La corde est usée jusqu'à la fibre, mais elle n'a pas bougé d'un pas. Josse demande s'il peut récupérer sa cuisine.",
  "en": {
   "Pas une terre de plus": "Not One Land More",
-  "Au-delà du cordeau, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.": "Beyond the chalk line all is lost, and no one will go looking for it. What lies inside remains, and they are coming from three sides.",
-  "Le cordeau est usé jusqu'à la fibre, mais il n'a pas bougé d'un pas. Josse demande s'il peut récupérer sa cuisine.": "The chalk line is worn to the thread, but it has not moved a step. Josse asks if he can have his kitchen back.",
-  "Le cordeau": "The Chalk Line",
-  "La capitaine Aldith a tendu un cordeau autour de vos terres. Il reste neuf personnes de l'autre côté, et elles ont apporté une échelle.": "Captain Aldith has run a chalk line around your lands. Nine people are still on the far side, and they have brought a ladder.",
   "Leur prendre l'échelle": "Take their ladder",
   "Les faire entrer un par un": "Bring them in one by one",
   "Tendre la corde plus haut": "Raise the line higher",
   "La maison de trop": "One House Too Many",
-  "Le cordeau coupe la maison du vieux Josse en deux. Le lit de sa femme malade est du mauvais côté.": "The line cuts old Josse's house in two. His sick wife's bed is on the wrong side.",
-  "Murer la maison au cordeau": "Wall the house at the line",
   "Déplacer le lit et la cloison": "Move the bed and partition",
   "Laisser Josse choisir son côté": "Let Josse choose his side",
   "L'or enterré dehors": "Gold Buried Outside",
-  "Les nobles ont enterré leur argenterie dehors, avec le domestique qui savait où. Ils demandent dix hommes, et qu'on ne lui parle pas s'il répond.": "The nobles buried their silver outside, with the servant who knew where. They want ten men, and no talking to him if he answers.",
   "Garder l'argent, taire le domestique": "Keep silver, hush up the servant",
   "Déterrer d'abord le domestique": "Dig up the servant first",
   "Leur prêter une pelle": "Lend them a shovel",
-  "La pelle est revenue": "The Shovel Came Back",
-  "La pelle est plantée devant la porte. L'argenterie y pend, nouée dans la chemise du domestique, et la chemise a été lavée.": "The shovel stands planted at the gate. The silver hangs from it, knotted in the servant's shirt, and the shirt has been washed.",
   "Fondre l'argenterie, brûler la chemise": "Melt the silver, burn the shirt",
   "Rendre la chemise à sa mère": "Return the shirt to his mother",
   "Laisser la pelle où elle est": "Leave the shovel standing",
@@ -705,7 +696,6 @@
   "Payer une seconde relève": "Pay for a second watch",
   "Laisser le parapet vide": "Leave the parapet empty",
   "Le conseil des enfants": "The Children's Council",
-  "Les enfants ont leur propre cordeau, autour du puits. Une fille de six ans est restée dehors toute la nuit : elle n'avait pas de pomme.": "The children have their own line, around the well. A six-year-old girl stayed outside it all night: she had no apple.",
   "Leur confier le vrai rationnement": "Put them in charge of rationing",
   "Donner une pomme à chacun": "Give every child an apple",
   "Les laisser jouer": "Let them play",
@@ -716,15 +706,25 @@
   "Lui parler à travers la porte": "Talk to him through the gate",
   "Détruire la dernière bande qui marche sur la citadelle": "Destroy the last band marching on the citadel",
   "Construire trois braseros sur vos terres": "Build three braziers on your lands",
-  "Poster une escouade sur une de vos cases à ressource": "Post a squad on one of your resource tiles",
-  "Chasser les incendiaires et éteindre la case en feu": "Drive off the fire-raisers and put out the burning tile",
+  "Poster une escouade sur une de vos régions à ressource": "Post a squad on one of your resource regions",
+  "Chasser les incendiaires et éteindre la région en feu": "Drive off the fire-raisers and put out the burning region",
   "Sept des neuf ont trouvé un autre passage. Deux manteaux sont restés au pied du mur.": "Seven of the nine found another way in. Two coats were left at the foot of the wall.",
   "Les neuf ont rendu l'échelle. Il manque un barreau, brûlé pour se chauffer.": "The nine gave the ladder back. One rung is missing, burned for warmth.",
   "L'échelle est toujours contre le mur. Elle a deux barreaux de plus.": "The ladder still leans on the wall. It has two more rungs.",
   "Josse parle au mur, le soir. Depuis quatre jours, sa femme ne répond plus.": "Josse talks to the wall in the evening. For four days, his wife has not answered.",
   "La femme de Josse s'est levée ce matin. Elle trouve que la cloison penche.": "Josse's wife got up this morning. She says the partition leans.",
-  "Josse a choisi son côté. Sa chaise est vide, ici.": "Josse has chosen his side. His chair is empty, on ours.",
   "La mère du domestique le cherche encore. Les nobles lui ont donné une cuillère.": "The servant's mother is still looking for him. The nobles gave her a spoon.",
-  "Le domestique dort dehors, maintenant. Il ne supporte plus les plafonds.": "The servant sleeps outdoors now. He can no longer bear ceilings."
+  "Le domestique dort dehors, maintenant. Il ne supporte plus les plafonds.": "The servant sleeps outdoors now. He can no longer bear ceilings.",
+  "Au-delà de la corde, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.": "Beyond the rope all is lost, and no one will go looking for it. What lies inside remains, and they are coming from three sides.",
+  "La corde est usée jusqu'à la fibre, mais elle n'a pas bougé d'un pas. Josse demande s'il peut récupérer sa cuisine.": "The rope is worn to the thread, but it has not moved a step. Josse asks if he can have his kitchen back.",
+  "La corde": "The Rope",
+  "La capitaine Aldith a tendu une corde autour de vos terres : au-delà, on ne défend plus rien. Neuf habitants sont restés dehors et dressent une échelle contre le mur.": "Captain Aldith has run a rope around your lands: nothing beyond it will be defended. Nine villagers are still outside, raising a ladder against the wall.",
+  "La corde coupe la maison du vieux Josse en deux. Le lit de sa femme malade est du mauvais côté.": "The rope cuts old Josse's house in two. His sick wife's bed is on the wrong side.",
+  "Murer le long de la corde": "Wall it off along the rope",
+  "Josse a rejoint sa femme, de l'autre côté de la corde. Sa chaise est vide.": "Josse has joined his wife on the far side of the rope. His chair is empty.",
+  "Les nobles ont enterré leur argenterie dehors, avec le domestique qui creusait, encore vivant. Ils veulent dix hommes pour récupérer l'argenterie, pas le domestique.": "The nobles buried their silver outside, along with the servant who dug the hole, still alive. They want ten men to recover the silver, not the servant.",
+  "La chemise du domestique": "The Servant's Shirt",
+  "Deux nobles partis déterrer l'argenterie ne sont pas rentrés. Ce matin, votre pelle est plantée devant la porte, avec l'argenterie nouée dans la chemise du domestique.": "Two nobles who went to dig up the silver have not come back. This morning your shovel stands at the gate, with the silver knotted in the servant's shirt.",
+  "Les enfants jouent au siège : une corde autour du puits, une pomme pour entrer. Une fille de six ans n'avait pas de pomme, elle a passé la nuit dehors.": "The children are playing siege: a rope around the well, one apple to get in. A six-year-old girl had no apple, so she spent the night outside."
  }
 }

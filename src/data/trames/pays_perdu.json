@@ -3,7 +3,7 @@
  "lunes_calendrier": {
   "continuer": true
  },
- "revision": 7,
+ "revision": 8,
  "famille": "reprendre",
  "titre": "Le pays perdu",
  "synopsis": "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. On ne bâtira rien avant d'avoir repris.",
@@ -87,7 +87,7 @@
   },
   {
    "id": "pp_garde",
-   "texte": "Poster une escouade sur une de vos cases à ressource",
+   "texte": "Poster une escouade sur une de vos régions à ressource",
    "categorie": "def",
    "difficulte": 1,
    "mesure": {
@@ -315,10 +315,10 @@
     1,
     5
    ],
-   "tx": "Garin a épousé la femme de son frère, mort là-bas. Le frère vient de rentrer, avec un bras, et il s'est assis à sa place.",
+   "tx": "Garin croyait son frère mort, et il a épousé sa veuve. Le frère vient de rentrer, avec un seul bras, et il réclame sa femme et sa ferme.",
    "o": [
     [
-     "Chasser celui qui laboure mal",
+     "Chasser le frère manchot",
      {},
      {
       "p": 1
@@ -360,7 +360,7 @@
      }
     ],
     [
-     "Les laisser à la même table",
+     "Les laisser vivre ensemble",
      {},
      {
       "p": 3
@@ -373,7 +373,7 @@
         30,
         45
        ],
-       "texte": "Chez Garin, il n'y a plus qu'une chaise à table."
+       "texte": "Les deux frères se sont battus. Chez Garin, il n'y a plus qu'une chaise à table."
       }
      }
     ]
@@ -441,10 +441,10 @@
     1,
     5
    ],
-   "tx": "Quatre familles rentrent avec leurs lits sur le dos. Un lit est vide, et la mère refuse qu'on y couche un autre enfant.",
+   "tx": "Quatre familles rentrent au pays, leurs lits sur le dos, et demandent un toit. Un des lits est vide : l'enfant est mort en route.",
    "o": [
     [
-     "Ne garder que les bras valides",
+     "Ne garder que les travailleurs",
      {},
      {
       "p": 3,
@@ -494,7 +494,7 @@
     1,
     5
    ],
-   "tx": "Raoul a ouvert la porte et couru, le jour où le pays est tombé. Il revient dire par où ils sont entrés, et demande des nouvelles de sa sœur.",
+   "tx": "Raoul a déserté le jour où le pays est tombé. Il revient vendre ce qu'il sait des ennemis, et demande si sa sœur est vivante.",
    "o": [
     [
      "L'envoyer en tête, sans arme",
@@ -520,7 +520,7 @@
      }
     ],
     [
-     "Le rendre à la foule",
+     "Le livrer à la foule",
      {},
      {
       "m": 1,
@@ -542,7 +542,7 @@
     1,
     5
    ],
-   "tx": "On a repêché l'enseigne de l'auberge. L'aubergiste s'y était attaché avec ses deux filles, et lui seul a flotté.",
+   "tx": "On a repêché l'aubergiste dans la rivière, attaché à son enseigne avec ses deux filles. Lui seul respire encore.",
    "o": [
     [
      "Le remettre au travail demain",
@@ -570,7 +570,7 @@
      }
     ],
     [
-     "Rejeter l'enseigne à l'eau",
+     "Le laisser sur la rive",
      {},
      {
       "p": 3
@@ -675,33 +675,24 @@
   "La confier à une famille": "Place her with a family",
   "Refermer le plancher": "Close the floor again",
   "La part du frère": "The Brother's Share",
-  "Garin a épousé la femme de son frère, mort là-bas. Le frère vient de rentrer, avec un bras, et il s'est assis à sa place.": "Garin married his brother's wife after the brother died out there. The brother is home, one arm short, sitting in his old chair.",
-  "Chasser celui qui laboure mal": "Banish the one who ploughs badly",
   "Leur payer une seconde ferme": "Pay for a second farm",
-  "Les laisser à la même table": "Leave them at one table",
   "Les os dans le puits": "Bones in the Well",
   "Le puits du village est plein d'os, et certains ont encore leurs alliances. Les veuves sont venues avec des seaux.": "The village well is full of bones, and some still wear their wedding rings. The widows have come with buckets.",
   "Garder l'or, combler le puits": "Keep the gold, fill the well",
   "Payer le curage et l'office": "Pay for dredging and rites",
   "Tirer l'eau quand même": "Draw the water anyway",
   "Ceux qui rentrent": "Those Coming Home",
-  "Quatre familles rentrent avec leurs lits sur le dos. Un lit est vide, et la mère refuse qu'on y couche un autre enfant.": "Four families are coming home with beds on their backs. One bed is empty, and the mother will not let another child sleep in it.",
-  "Ne garder que les bras valides": "Keep only the able-bodied",
   "Loger les familles sous des bâches": "House them under canvas",
   "Les faire attendre dehors": "Make them wait outside",
   "Le déserteur de l'an passé": "Last Year's Deserter",
-  "Raoul a ouvert la porte et couru, le jour où le pays est tombé. Il revient dire par où ils sont entrés, et demande des nouvelles de sa sœur.": "Raoul opened the gate and ran the day the land fell. He has come to say how they got in, and asks after his sister.",
   "L'envoyer en tête, sans arme": "Send him in front, unarmed",
   "Payer ce qu'il sait": "Pay for what he knows",
-  "Le rendre à la foule": "Give him to the crowd",
   "L'enseigne de l'auberge": "The Inn Sign",
-  "On a repêché l'enseigne de l'auberge. L'aubergiste s'y était attaché avec ses deux filles, et lui seul a flotté.": "The inn sign has been fished from the river. The innkeeper had tied himself to it with his two daughters, and only he floated.",
   "Le remettre au travail demain": "Put him to work tomorrow",
   "Lui rebâtir un toit": "Rebuild a roof for him",
-  "Rejeter l'enseigne à l'eau": "Throw the sign back",
   "Chasser les morts du bourg de Mahaut, puis le revendiquer": "Drive the dead from Mahaut's Town, then claim it",
   "Chasser les morts de la ferme aux six couverts, puis la revendiquer": "Drive the dead from Six Plates Farm, then claim it",
-  "Poster une escouade sur une de vos cases à ressource": "Post a squad on one of your resource tiles",
+  "Poster une escouade sur une de vos régions à ressource": "Post a squad on one of your resource regions",
   "Chasser les morts du village du puits, puis le revendiquer": "Drive the dead from Well Village, then claim it",
   "Ramener la Peur à 35 ou moins : explorer, construire des braseros": "Bring Fear to 35 or less: explore, build braziers",
   "La ferme aux six couverts": "Six Plates Farm",
@@ -716,6 +707,15 @@
   "La fille est sortie seule de la ferme, une nuit. Il reste cinq assiettes.": "The girl left the farm alone one night. Five plates remain.",
   "On a vu le frère manchot sur la route. Il labourait un champ qui n'est à personne.": "The one-armed brother was seen on the road, ploughing a field that belongs to no one.",
   "Les deux fermes fument à midi. Leur femme mange tantôt ici, tantôt là.": "Both farms have smoke at noon. The wife eats now at one, now at the other.",
-  "Chez Garin, il n'y a plus qu'une chaise à table.": "At Garin's, only one chair is left at the table."
+  "Garin croyait son frère mort, et il a épousé sa veuve. Le frère vient de rentrer, avec un seul bras, et il réclame sa femme et sa ferme.": "Garin thought his brother dead and married his widow. The brother has just come home, with one arm, and wants his wife and his farm back.",
+  "Chasser le frère manchot": "Banish the one-armed brother",
+  "Les laisser vivre ensemble": "Let them live together",
+  "Les deux frères se sont battus. Chez Garin, il n'y a plus qu'une chaise à table.": "The two brothers fought. At Garin's, only one chair is left at the table.",
+  "Quatre familles rentrent au pays, leurs lits sur le dos, et demandent un toit. Un des lits est vide : l'enfant est mort en route.": "Four families are coming home, beds on their backs, and ask for a roof. One of the beds is empty: the child died on the way.",
+  "Ne garder que les travailleurs": "Keep only the workers",
+  "Raoul a déserté le jour où le pays est tombé. Il revient vendre ce qu'il sait des ennemis, et demande si sa sœur est vivante.": "Raoul deserted the day the land fell. He has come back to sell what he knows of the enemy, and asks whether his sister is alive.",
+  "Le livrer à la foule": "Hand him to the crowd",
+  "On a repêché l'aubergiste dans la rivière, attaché à son enseigne avec ses deux filles. Lui seul respire encore.": "The innkeeper was pulled from the river, tied to his inn sign with his two daughters. He alone is still breathing.",
+  "Le laisser sur la rive": "Leave him on the bank"
  }
 }

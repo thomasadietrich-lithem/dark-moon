@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.0.444
+
+- Textes (Thomas, 24/12, onglet Textes et Banque) :
+  - « case » ne paraît plus dans aucun texte visible ; on écrit « région » (« region » en anglais). 30 textes du code, les chapitres 1, 3 et 5, la réserve et les trames des parties libres.
+  - Nouveau mot refusé dans scripts/i18n-check.cjs.
+  - « Bénir chaque tombe » remplace « Consacrer chaque tombe ».
+  - « Barrer la route de pieux » remplace « Brûler les ponts » : aucun choix ne détruit un pont.
+  - Libellés corrigés dans les 7 trames libres : deux_moities rév. 7, regence 7, pays_perdu 8, cordeau 8, bouches 10, porte 6, communs 4. Seuls des textes changent.
+
 ## 0.0.441 (2026-12-24)
 - Braseros (D54, Thomas : « un peu plus réaliste ») : « Foyer » retrouve sa première taille, feu et neige fondue environ 20 % plus grands, halo plus large.
 

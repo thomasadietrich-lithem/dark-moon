@@ -1,6 +1,6 @@
 {
  "id": "bouches",
- "revision": 9,
+ "revision": 10,
  "famille": "survivre",
  "titre": "Le pain des autres",
  "synopsis": "Le pays voisin a brûlé, et tout le monde est venu dîner chez vous. La marmite est petite, et ce qui les suivait arrive aussi.",
@@ -145,7 +145,7 @@
   },
   {
    "id": "tb_garde",
-   "texte": "Recruter une escouade et la poster sur une case à ressource",
+   "texte": "Recruter une escouade et la poster sur une région à ressource",
    "categorie": "def",
    "difficulte": 1,
    "mesure": {
@@ -849,7 +849,7 @@
   "Détruire la bande qui a suivi les réfugiés": "Destroy the band that followed the refugees",
   "Revendiquer le Bois-aux-Fagots, pour se chauffer": "Claim Kindling Wood, for warmth",
   "Construire deux braseros sur vos terres": "Build two braziers on your lands",
-  "Recruter une escouade et la poster sur une case à ressource": "Recruit a squad and post it on a resource tile",
+  "Recruter une escouade et la poster sur une région à ressource": "Recruit a squad and post it on a resource region",
   "Détruire la bande qui marche sur la citadelle": "Destroy the band marching on the citadel",
   "Les Terres-Grasses": "Rich Acres",
   "Le Pré-aux-Bols": "Bowl Meadow",
