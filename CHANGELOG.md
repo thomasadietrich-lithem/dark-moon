@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.441 (2026-12-24)
+- Braseros (D54, Thomas : « un peu plus réaliste ») : « Foyer » retrouve sa première taille, feu et neige fondue environ 20 % plus grands, halo plus large.
+
 ## 0.0.440 (2026-12-24)
 - Briques utiles au chapitre 5 : Maisons IV = 55 or + 4 pierre + 8 briques, et dès l'âge III, si l'on a une Briqueterie, un brasero coûte 5 bois + 5 or + 4 briques (au lieu de 10 bois + 5 or).
 
