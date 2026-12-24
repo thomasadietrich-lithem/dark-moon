@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 45,
+ "revision": 46,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -668,7 +668,7 @@ export const S04: Scenario = {
     4,
     4
    ],
-   "tx": "Le capitaine Gautier veut ses lames avant l'hiver. Le forgeron ne forge plus : son fils a déserté à la lune rouge, et on vient de le reprendre.",
+   "tx": "Le forgeron ne forge plus les lames de la garnison : son fils, un soldat déserteur, vient d'être repris. Le capitaine Gautier veut le pendre.",
    "o": [
     [
      "Pendre le fils devant la garnison",

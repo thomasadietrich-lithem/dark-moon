@@ -1395,3 +1395,15 @@ test("surprises_max : une seule attaque surprise quand le scénario le demande (
   assert.equal(compter(1), 1);
 });
 import "./lunes_ordre.test";
+
+test("audit D42 : une escouade se forme à la citadelle pendant un chantier, sans prendre sa place", async () => {
+  const { Jeu } = await import("../src/core/jeu");
+  const j = new Jeu();
+  j.tuileCitadelle = 5;
+  Object.assign(j.stocks, { or: 200, nourriture: 200, bois: 100, population: 30 });
+  assert.ok(j.lancer({ tuile: 5, type: "construction", debut: 0, duree: 20 }, {}));
+  assert.equal(j.placesLibres(5), 0, "le chantier prend la seule place");
+  assert.ok(j.lancer({ tuile: 5, type: "escouade", debut: 0, duree: 10 }, {}), "l'escouade se lève quand même");
+  assert.equal(j.placesLibres(5), 0, "l'escouade ne libère ni ne prend de place");
+  assert.ok(!j.lancer({ tuile: 5, type: "construction", debut: 0, duree: 20 }, {}), "un second chantier reste refusé");
+});

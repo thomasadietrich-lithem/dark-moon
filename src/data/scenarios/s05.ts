@@ -3,11 +3,11 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 63,
+ "revision": 65,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
- "recit": "La date de la page de messire Aymeric tombe cette année : la nuit où la lune ne se lèvera pas. Le duc vous envoie sur la côte de l'ouest, près de la vieille mine de fer, la seule qui forge de quoi tenir cette nuit-là.",
+ "recit": "La date de la page de messire Aymeric tombe cette année : la nuit où la lune ne se lèvera pas. Le duc vous envoie dans les terres de l'ouest, près de la vieille mine de fer, la seule qui forge de quoi tenir cette nuit-là.",
  "fin_texte": "L'aube se lève sur une citadelle debout, et la lune revient, pâle. Le lendemain, un cavalier vous porte une lettre du duc, scellée de la main de messire Aymeric.",
  "tuile": "La date de messire Aymeric approche : la nuit où la lune ne se lèvera pas. Il vous faudra du fer pour la tenir.",
  "depart": {
@@ -104,7 +104,7 @@ export const S05: Scenario = {
    "si_manque": {
     "peur": 5,
     "titre": "La rumeur s'étend",
-    "texte": "La côte tremble toujours : la Peur monte."
+    "texte": "Le pays tremble toujours : la Peur monte."
    },
    "date_limite": {
     "mois": 12,
@@ -179,7 +179,7 @@ export const S05: Scenario = {
   },
   {
    "id": "reprendre",
-   "texte": "Défendre la côte, puis reprendre la case incendiée",
+   "texte": "Éliminer les squelettes, puis reprendre la case incendiée",
    "categorie": "mil",
    "difficulte": 3,
    "mesure": {
@@ -247,7 +247,7 @@ export const S05: Scenario = {
     5,
     5
    ],
-   "tx": "Sur la page, une date, et sous la date une lune noircie à l'encre. Les pêcheurs l'ont vue passer de main en main ; depuis, plus personne ne sort à la nuit tombée.",
+   "tx": "La page porte une date, et sous la date une lune noircie à l'encre. Depuis que les pêcheurs se la passent, nul ne sort plus à la nuit tombée.",
    "o": [
     [
      "La lire sur la place",
@@ -286,7 +286,7 @@ export const S05: Scenario = {
     5,
     5
    ],
-   "tx": "Le prêtre Odon veut promener des lanternes tout autour de la côte, une nuit entière, pour montrer que la citadelle veille.",
+   "tx": "Le prêtre Odon veut promener des lanternes de ferme en ferme, une nuit entière, pour montrer que la citadelle veille.",
    "o": [
     [
      "Payer les lanternes",
@@ -327,7 +327,7 @@ export const S05: Scenario = {
     5,
     5
    ],
-   "tx": "Le capitaine Gautier veut un feu d'alerte au bout de la grève. Celui qui l'allumera n'aura pas le temps de rentrer.",
+   "tx": "Le capitaine Gautier veut un feu d'alerte au bout du lac. Celui qui l'allumera n'aura pas le temps de rentrer.",
    "o": [
     [
      "Y envoyer un voleur de poisson",
@@ -368,7 +368,7 @@ export const S05: Scenario = {
      }
     ],
     [
-     "Laisser la grève sans feu",
+     "Laisser le lac sans feu",
      {},
      {
       "p": 2
@@ -379,7 +379,7 @@ export const S05: Scenario = {
         30,
         45
        ],
-       "texte": "La première maison de la grève est vide. La soupe est encore sur la table."
+       "texte": "La première maison au bord du lac est vide. La soupe est encore sur la table."
       },
       "role": "pire"
      }
@@ -551,7 +551,7 @@ export const S05: Scenario = {
   },
   {
    "id": "exode",
-   "t": "La côte se vide",
+   "t": "Les familles s'en vont",
    "th": "com",
    "ty": "C",
    "an": [
@@ -617,7 +617,7 @@ export const S05: Scenario = {
   },
   {
    "id": "refugies_cote",
-   "t": "Les gens de la côte",
+   "t": "Les barques vides",
    "th": "com",
    "ty": "K",
    "an": [
@@ -669,7 +669,7 @@ export const S05: Scenario = {
         30,
         45
        ],
-       "texte": "On a retrouvé leurs lanternes sur la grève, alignées, encore allumées."
+       "texte": "On a retrouvé leurs lanternes au bord du lac, alignées, encore allumées."
       },
       "role": "pire"
      }
@@ -761,7 +761,7 @@ export const S05: Scenario = {
     5,
     5
    ],
-   "tx": "Le poisson pourrit, faute de sel. Le colporteur en a, mais toute sa maison tousse.",
+   "tx": "Le poisson se gâte : il n'y a plus de sel pour le conserver. Un colporteur en vend, mais sa famille est malade et tousse.",
    "o": [
     [
      "Prendre son sel de force",
@@ -824,7 +824,7 @@ export const S05: Scenario = {
     5,
     5
    ],
-   "tx": "Depuis trois nuits, tous les chiens de la côte hurlent vers la mer. Personne ne dort plus.",
+   "tx": "Depuis trois nuits, tous les chiens hurlent vers la lande. Personne ne dort plus.",
    "o": [
     [
      "Doubler les rondes",
@@ -916,7 +916,7 @@ export const S05: Scenario = {
     5,
     5
    ],
-   "tx": "Les pêcheurs veulent allumer un grand feu sur la grève et chanter jusqu'à l'aube, pour montrer à la nuit qu'ils ne la craignent pas.",
+   "tx": "Les pêcheurs veulent allumer un grand feu au bord du lac et chanter jusqu'à l'aube, pour montrer à la nuit qu'ils ne la craignent pas.",
    "o": [
     [
      "Fournir le /w du feu",
@@ -933,7 +933,7 @@ export const S05: Scenario = {
      {}
     ],
     [
-     "Interdire le feu sur la grève",
+     "Interdire le feu au bord du lac",
      {},
      {
       "m": 1
@@ -944,7 +944,7 @@ export const S05: Scenario = {
   },
   {
    "id": "conteur",
-   "t": "Le conteur de la côte",
+   "t": "Le vieux conteur",
    "th": "peu",
    "ty": "F",
    "an": [
@@ -1047,10 +1047,10 @@ export const S05: Scenario = {
   {
    "rang": 1,
    "id": "rouge_cote",
-   "t": "La lune rouge sur la côte",
+   "t": "La lune rouge sur le lac",
    "th": "morts",
    "ty": "L",
-   "tx": "La lune se lève rouge sur la mer. Au matin, des pas nus remontent de la grève vers la lande, et les barques sont retournées.",
+   "tx": "La lune se lève rouge sur le lac. Au matin, des pas nus vont de la rive à la lande, et les barques sont retournées.",
    "o": [
     [
      "Garder les feux allumés toute la nuit",
@@ -1062,7 +1062,7 @@ export const S05: Scenario = {
      }
     ],
     [
-     "Envoyer la garnison sur la grève",
+     "Envoyer la garnison sur la rive",
      {
       "or": 6
      },
@@ -1156,7 +1156,7 @@ export const S05: Scenario = {
    "t": "La Lune Noire",
    "th": "lune",
    "ty": "L",
-   "tx": "Les cloches sonnent minuit et la lune ne se lève pas. Sur la côte, on entend marcher dans le noir.",
+   "tx": "Les cloches sonnent minuit et la lune ne se lève pas. Autour des murs, on entend marcher dans le noir.",
    "o": [
     [
      "Allumer tous les feux",
@@ -1616,9 +1616,13 @@ export const S05: Scenario = {
   [
    3,
    3
+  ],
+  [
+   4,
+   4
   ]
  ],
- "plafond_cranes_note": "2026-12-22, fil TROUPES : 2 crânes au plus avant l'objectif 3, puis 3. Au plus 1 bande à la fois avant l'objectif 3, 2 ensuite.",
+ "plafond_cranes_note": "2026-12-22, fil TROUPES : 2 crânes au plus avant l'objectif 3, puis 3. Au plus 1 bande à la fois avant l'objectif 3, 2 ensuite. 2026-12-24 (audit D42, accord de Thomas) : 4 crânes au plus à partir de l'objectif 4 (après l'âge IV et le fer, l'âge des Armes II) ; vagues finales inchangées.",
  "vagues_finales": {
   "famille": "morts",
   "cranes": 2,

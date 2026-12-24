@@ -1,7 +1,16 @@
 # Journal des versions
 
 ## 0.0.436 (2026-12-24)
-- Maisons IV : 55 or + 4 pierre + 8 briques (au lieu de 55 or + 6 pierre), pour donner un usage aux briques au chapitre 5.
+- Briques utiles au chapitre 5 : Maisons IV = 55 or + 4 pierre + 8 briques, et dès l'âge III, si l'on a une Briqueterie, un brasero coûte 5 bois + 5 or + 4 briques (au lieu de 10 bois + 5 or).
+
+## 0.0.435 (2026-12-24)
+- Audit D42 (accord de Thomas, « Oui, tout avec tes conseils », et « Oui, mettre en ligne » à 9 h 50) :
+  - Armes I à III agissent vraiment : vos escouades frappent ×1,15 / ×1,3 / ×1,5 (textes sans chiffres).
+  - La citadelle peut lever une escouade pendant un chantier ; la levée ne prend pas la place d'un chantier.
+  - Chapitre 5 : 4 crânes au plus à partir de l'objectif 4 (s05 rév. 65).
+  - Textes : brasero, tour de guet, Milice ; chapitre 2 (s02 rév. 78) et chapitre 4 (s04 rév. 46).
+  - Chapitre 2 : rappel en octobre et novembre s'il reste des habitants dehors (avec les Maisons III dès l'âge I).
+- Chapitre 5 (Thomas) : la carte n'est pas une île, plus de côte, de grève ni de mer dans les textes (s05 rév. 64).
 
 ## 0.0.434 (2026-12-24)
 - Influence (audit D42) : au-dessus de 50 %, chaque faction redescend de 1 par mois, et une alerte prévient quand l'une d'elles atteint 75 %.

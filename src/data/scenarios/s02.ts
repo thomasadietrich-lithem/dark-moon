@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 76,
+ "revision": 78,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -181,7 +181,7 @@ export const S02: Scenario = {
     1,
     1
    ],
-   "tx": "Quatre familles attendent au gué et demandent un toit avant l'hiver. Elles étaient cinq au départ.",
+   "tx": "Quatre familles attendent au gué ; elles étaient cinq au départ. Sans Maisons avant l'hiver, le froid en prendra d'autres.",
    "o": [
     [
      "Les accueillir dans la citadelle",
@@ -640,7 +640,7 @@ export const S02: Scenario = {
     },
     {
      "titre": "Le Clergé",
-     "texte": "Le prêtre Odon tient le temple. Une offrande le calme ; une charge confiée le rend plus fort."
+     "texte": "Le prêtre Odon tient le temple. Une offrande le calme ; chaque mort de la citadelle le rend plus fort."
     }
    ],
    "astuces": [],
@@ -861,6 +861,10 @@ export const S02: Scenario = {
    "titre": "Sans-abri",
    "texte": "Des habitants dorment dehors, sans abri contre le froid et la pluie. Sans toit, ils ne paient pas l'impôt : bâtissez des Maisons.",
    "note": "Thomas, 2026-12-19 11 h 24 : texte de l'alerte bleue des gens dehors en mission 2 (pas de Peur visible)."
+  },
+  "rappel_hiver": {
+   "titre": "L'hiver approche",
+   "texte": "Des habitants dorment encore dehors. Agrandissez les Maisons avant décembre, ou le froid en tuera."
   }
  },
  "note_ordre": "Thomas, 15 h 43 : nourriture30 retiré (doublon), grenier50 sans date ni défaite, puis bois25. Thomas, 2026-12-19 15 h 43 : « Rentrer de la nourriture, point, et Inch'Allah pour l'hiver » : plus de défaite liée à une date ou à un seuil de nourriture.",

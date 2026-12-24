@@ -735,7 +735,8 @@ export class Jeu {
    */
   placesLibres(tuile: number): number {
     const max = tuile === this.tuileCitadelle ? Math.max(1, this.artisans) : 1;
-    return max - this.chantiers.filter((c) => c.tuile === tuile).length;
+    // audit D42 : la levée d'une escouade n'occupe pas la place d'un chantier
+    return max - this.chantiers.filter((c) => c.tuile === tuile && c.type !== "escouade").length;
   }
 
   /** Une seule exploration à la fois (Thomas, 2026-12-16). */
@@ -761,7 +762,7 @@ export class Jeu {
 
   lancer(c: Chantier, prix: Prix): boolean {
     const POSTE: Record<string, string> = { decouverte: "Explorations", prise: "Revendications", construction: "Constructions", escouade: "Escouades" };
-    if (this.placesLibres(c.tuile) <= 0 || !this.payer(prix, POSTE[c.type] ?? "Constructions")) return false;
+    if ((c.type !== "escouade" && this.placesLibres(c.tuile) <= 0) || !this.payer(prix, POSTE[c.type] ?? "Constructions")) return false;
     // file d'attente (Thomas, 2026-12-16) : une exploration achetée pendant une autre démarre quand la précédente finit
     // pareil pour les revendications (Thomas, 2026-12-16 soir) : une seule à la fois, les autres attendent
     if (c.type === "decouverte" && this.pisteurs > 1) c.debut = this.debutParallele(c.debut, c.type, this.pisteurs);

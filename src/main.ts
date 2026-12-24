@@ -32,7 +32,7 @@ import { AnimatedMap } from "./render/carte";
 import { Camera, GLISSE_VIVE } from "./ui/camera";
 import { Atelier } from "./ui/atelier";
 import { adminActif } from "./ui/admin";
-import { Horloge, VITESSES, poids, nuitDeLune, ecartPleineLune, estLuneDeSang, moisDu, MOIS, REGLAGES, saisonDu, prochaineLuneDeSang, SANG_DATE, pleineLuneDes, anneeDu, moisHiver } from "./core/calendrier";
+import { Horloge, VITESSES, poids, nuitDeLune, ecartPleineLune, estLuneDeSang, moisDu, MOIS, REGLAGES, saisonDu, prochaineLuneDeSang, SANG_DATE, pleineLuneDes, anneeDu, moisHiver, JOURS_AN, DEBUT_SAISON } from "./core/calendrier";
 import { Ambiance } from "./render/nuit";
 import { Bandeau, SVG } from "./ui/bandeau";
 import { ArbreTechno, dureeRecherche } from "./ui/arbre";
@@ -71,7 +71,7 @@ import { FINAL, OBJECTIFS, chargerObjectifs, type EtatObjectif } from "./data/ob
 import { WidgetObjectif } from "./ui/objectif";
 import { AlerteFamine } from "./ui/alerte";
 import { ecrire, effacer, lire } from "./core/sauvegarde";
-import { ANNONCE_DEPART, PURIFICATION_JOUR, Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
+import { ANNONCE_DEPART, ARMES_DEGATS, PURIFICATION_JOUR, Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
 import { chiffre, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE } from "./data/batiments";
@@ -226,6 +226,20 @@ function alerteOuverte(id: string): boolean {
   const i = OBJECTIFS.findIndex((o) => o.id === des.objectif);
   if (i < 0) return true;
   return des.moment === "fin" ? jeu.objectif > i : jeu.objectif >= i;
+}
+/**
+ * D42 (Thomas, 2026-12-24 8 h 57) : en octobre et novembre, une fois par an, la mission qui porte alertes.rappel_hiver
+ * prévient qu'il reste des habitants dehors, tant qu'il est encore temps d'agrandir les Maisons.
+ */
+let rappelHiverAn = -1;
+function rappelHiver(): void {
+  const r = SC.alertes?.rappel_hiver;
+  const an = Math.floor(horloge.jour / JOURS_AN);
+  const j = horloge.jour % JOURS_AN;
+  if (!r?.titre || !r.texte || rappelHiverAn === an || j < 270 || j >= DEBUT_SAISON.hiver) return;
+  if (jeu.stocks.population <= jeu.logement()) return;
+  rappelHiverAn = an;
+  astuces.ajouterNotions([{ titre: tr(r.titre), texte: tr(r.texte), cibles: ["arbre"] }]);
 }
 /** Bulles d'astuces (Thomas, 2026-12-17). Textes au vouvoiement, deux phrases au plus. */
 const astuces = new Astuces([
@@ -1002,8 +1016,22 @@ function impotDetail(gain: number): string {
   return l1 + l2 + l3;
 }
 
+/** Pastille des escouades de la citadelle : lever la suivante et dissoudre (C397). */
+function choixEscouades(id: number): Choix[] {
+  const e = choixEscouade(id) ?? escouadesCompletes();
+  const dis = choixDissoudre(id);
+  if (e && dis && jeu.maxEscouades() > 0) {
+    const grp: Choix = { picto: "epees", nom: tr("Escouades"), detail: `${jeu.escouades.length} / ${jeu.maxEscouades()}`, duree: 0, sansDuree: true, prix: {}, valider: () => undefined, sous: [{ ...e, nom: e.bloque ? `${tr("Complet")} ${jeu.maxEscouades()}/${jeu.maxEscouades()}` : `${tr("Recruter")} ${jeu.escouadesPrevues() + 1}/${jeu.maxEscouades()}` }, { ...dis, nom: tr("Dissoudre"), picto: "population" }] };
+    return [grp];
+  }
+  return [...(e ? [e] : []), ...(dis ? [dis] : [])];
+}
+
 function choixPour(id: number): Choix[] {
-  if (jeu.placesLibres(id) <= 0 || map.statuts.get(id) !== "possede") return [];
+  if (map.statuts.get(id) !== "possede") return [];
+  // audit D42 (Thomas, 24/12 8 h 51 : « Oui, tout avec tes conseils ») : pendant un chantier, la citadelle propose
+  // encore les escouades ; une levée d'escouade n'occupe pas la place du chantier
+  if (jeu.placesLibres(id) <= 0) return id === map.citadelle ? choixEscouades(id) : [];
   const f = map.fiches[id];
   if (id === map.citadelle) {
     // deux chantiers à la citadelle (Deuxième artisan) : un bâtiment déjà en chantier n'est pas proposé une seconde fois
@@ -1097,13 +1125,7 @@ function choixPour(id: number): Choix[] {
     ch.push({ picto: "longuevue", nom: tr("Éclaireur"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: reperer });
     // C397 (Thomas, 2026-12-20 18 h 52) : une seule pastille « Escouades » ; dedans, lever la suivante et dissoudre.
     // Quand toutes sont levées, la pastille de levée reste visible, grisée, avec l'âge qui en ouvre une de plus.
-    const e = choixEscouade(id) ?? escouadesCompletes();
-    const dis = choixDissoudre(id);
-    if (e && dis && jeu.maxEscouades() > 0) {
-      const grp: Choix = { picto: "epees", nom: tr("Escouades"), detail: `${jeu.escouades.length} / ${jeu.maxEscouades()}`, duree: 0, sansDuree: true, prix: {}, valider: () => undefined, sous: [{ ...e, nom: e.bloque ? `${tr("Complet")} ${jeu.maxEscouades()}/${jeu.maxEscouades()}` : `${tr("Recruter")} ${jeu.escouadesPrevues() + 1}/${jeu.maxEscouades()}` }, { ...dis, nom: tr("Dissoudre"), picto: "population" }] };
-      return [...ch, grp];
-    }
-    return [...ch, ...(e ? [e] : []), ...(dis ? [dis] : [])];
+    return [...ch, ...choixEscouades(id)];
   }
   const bat = f.ressource ? BATIMENT_RESSOURCE[f.ressource] : undefined;
   const niv = bat ? jeu.batiments.get(id)?.niveau ?? 0 : 0;
@@ -1189,7 +1211,11 @@ function choixRenover(id: number): Choix | null {
 const PRIX_BRASERO = { bois: 10, or: 5 };
 const DUREE_BRASERO = 6;
 /** Thomas, carte du 2026-12-24 10 h 10 : dès l'âge III, le brasero se paie aussi en briques (5 bois + 5 or + 4 briques). */
-function prixBrasero(): { bois: number; or: number; argile?: number } { return (jeu.age ?? 1) >= 3 ? { bois: 5, or: 5, argile: 4 } : PRIX_BRASERO; }
+// … seulement si le joueur a une Briqueterie : sans elle (partie libre « Les bouches »), aucun brasero n'était possible
+function prixBrasero(): { bois: number; or: number; argile?: number } {
+  const briques = (jeu.age ?? 1) >= 3 && [...jeu.batiments.values()].some((b) => b.id === "briqueterie");
+  return briques ? { bois: 5, or: 5, argile: 4 } : PRIX_BRASERO;
+}
 
 /** C421 : prix et durée d'une tour de guet (âge III, ligne Défenses niveau 2). */
 // C444 (Thomas, 2026-12-21 10 h 29) : la tour de guet coûte 1 pierre et de l'or, dans toutes les missions
@@ -1226,7 +1252,7 @@ function choixBrasero(id: number): Choix | null {
   // arbre caché ou onglet militaire fermé) ; il n'apparaît dans la roue qu'une fois cherchable ou acquis
   if (!acquis && (!dev.actif("arbre") || (arbre?.bloquees?.onglets ?? []).includes("militaire"))) return null;
   return {
-    picto: "braseros", style: "couleur", nom: tr("Brasero"), detail: tr("La case se défend mieux."),
+    picto: "braseros", style: "couleur", nom: tr("Brasero"), detail: tr("Fait baisser la Peur, une seule fois."),
     duree: DUREE_BRASERO, prix: prixBrasero(),
     bloque: acquis ? undefined : tr("À débloquer dans les recherches"),
     gris: !acquis,
@@ -1442,7 +1468,7 @@ function jeuTap(mx: number, my: number): void {
   const pur = choixPurifier(id);
   // C547 (Thomas, 2026-12-22 9 h 05 : « comme s'il y avait une roue de construction ») : vraie roue, un seul secteur
   if (pur) { radial.source = null; return ouvrirRoue(id, sx, sy, [fin(pur)]); }
-  if (jeu.placesLibres(id) <= 0) return;
+  if (jeu.placesLibres(id) <= 0 && id !== map.citadelle) return;
   const f = map.fiches[id];
   if (map.hidden.has(id)) return radial.proposer(sx, sy, fin(choixExplorer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
   // une case souillée se touche aussi : son bouton gris dit comment la purifier
@@ -2209,6 +2235,7 @@ function draw(): void {
       // d'abord l'objectif, puis l'astuce 1,5 s après que l'annonce s'est posée en bas à gauche
       if (objectif?.annonce()) finAnnonce = performance.now();
       const apresAnnonce = performance.now() - finAnnonce < 1500;
+      rappelHiver();
       astuces.maj(Math.min(0.25, dt), !!objectif?.bloque() || !!radial?.ouvert || apresAnnonce, horloge.enPause);
       // objectifs successifs : on passe au suivant quand celui en cours est tenu ; le dernier fait gagner
       const eo = etatObjectifs();
@@ -3374,6 +3401,7 @@ function combats(): void {
   map.invasions = [...envahies];
   B.plafondCranes = plafondCranes();
   B.surprisesMax = jeu.mode === "campagne" ? (SC as { surprises_max?: number }).surprises_max : undefined;
+  B.armes = ARMES_DEGATS[Math.min(3, arbre ? niveauLigne(arbre.acquis, "armes") : 0)];
   const morts = B.avance(horloge.jour, jeu.escouades, jeu.rangMilitaire, graphe);
   // C590 : une escouade croisée par une bande revient sur sa case en marchant, depuis l'endroit où elle est
   if (jeu.escouades.some((e) => e.demiTour)) {
@@ -5779,6 +5807,7 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   jeu.infoCase = (t) => ({ ressource: map.fiches[t]?.ressource ?? undefined, biome: map.fiches[t]?.biome });
   jeu.reglageCaisses = m === "campagne" ? (SC as { caisses?: boolean | { ressources?: string[] } }).caisses : undefined;
   astuces.viderNotions();
+  rappelHiverAn = -1;
   finDePartie = false;
   victoireA = 0;
   oublierChaos();
