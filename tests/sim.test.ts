@@ -1527,3 +1527,23 @@ test("D77 : une escouade ne regagne de la vie que dans nos frontières (ni par l
   assert.ok(dehors.pvMax > max, "le grade allonge la jauge");
   assert.equal(dehors.pv, max / 2, "mais ne rend pas de vie hors des frontières");
 });
+
+test("D84 : une bande provoquée vient vite combattre l'escouade, même endormie ou à but écrit, hors et dans nos frontières", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  for (const possede of [false, true]) for (const fixe of [false, true]) {
+    const B = new Bataille();
+    const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 10), possede: (id: number) => (possede ? id <= 4 : id === 0), distance: () => 1, citadelle: 0 };
+    const b = B.ajouterBande("morts", 1, 5, 0);
+    b.dort = true;
+    b.repos = 999;
+    if (fixe) b.butFixe = true;
+    const e = { id: 1, tuile: 4, pv: 50, pvMax: 50, xp: 0 };
+    B.avance(1, [e], 0, carte);
+    assert.equal(B.refusProvocation(b, 4, 1, carte), null);
+    assert.ok(B.provoquer(b, 4, 1, carte));
+    let j = 1;
+    while (j < 40 && !B.combatSur(4)) { j += 0.25; B.avance(j, [e], 0, carte); }
+    assert.ok(B.combatSur(4), "le combat s'ouvre sur la case de l'escouade");
+    assert.ok(j <= 15, `en moins de deux semaines (${j} j)`);
+  }
+});

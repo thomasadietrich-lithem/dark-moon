@@ -65,6 +65,8 @@ export interface Bande {
   hasard?: boolean;
   /** C547 : gardien d'un foyer qu'on purifie (reste sur sa case). */
   gardien?: boolean;
+  /** D85 : jour où le gardien quitte sa garde et devient une bande ordinaire (qui rôde ou attaque). */
+  gardienJusqu?: number;
   /** C549 : jour où la bande a trouvé sa prochaine case occupée par une autre bande. */
   bloqueDepuis?: number;
   /** Attaque surprise jusqu'à ce jour : la bande sort d'une case non explorée (Thomas, 2026-12-17). */
@@ -125,6 +127,9 @@ export const SOUTIEN_ENNEMI = { bonus: 0.15, max: 1 };
 export const EVEIL_JOURS = 10;
 /** D14 (Thomas, 2026-12-24 10 h 37) : attente entre deux provocations d'une même bande. */
 export const PROVOCATION_ATTENTE = 10;
+/** D84 : départ d'une bande provoquée (jours) et durée de sa marche (fraction de la marche ordinaire). */
+export const PROVOCATION_ANNONCE = 1;
+export const PROVOCATION_MARCHE = 0.5;
 
 export interface Combat {
   tuile: number;
@@ -343,6 +348,16 @@ export class Bataille {
         b.corrompt = false;
         if (!this.lancerPas(b, T, jour, carte)) b.ordre = T;
       }
+    }
+    // D85 (Thomas, 2026-12-24 16 h 53) : les gardiens libérés par « Purifier » restent sur leur case, puis, passé leur
+    // garde et hors combat, deviennent des bandes ordinaires qui rôdent ou attaquent
+    for (const b of this.bandes) {
+      if (!b.gardien || b.gardienJusqu === undefined || jour < b.gardienJusqu || b.pv <= 0 || this.combatSur(b.tuile)) continue;
+      b.gardien = false;
+      b.butFixe = false;
+      b.but = "errance";
+      b.cible = undefined;
+      b.gardienJusqu = undefined;
     }
     // C483 (Thomas, 2026-12-21 18 h 32 : « un combat devrait toujours réveiller les tuiles avoisinantes ») : les bandes des
     // cases voisines d'un combat se réveillent et le soutiennent ; si l'une sort de la brume, c'est une attaque surprise
@@ -723,11 +738,12 @@ export class Bataille {
    * C504 : seul point d'entrée d'une marche de bande : une case VOISINE, après une annonce (flèche) de ANNONCE_DEPART
    * jours. Refuse (false) toute destination non voisine : jamais de saut.
    */
-  private lancerPas(b: Bande, pas: number, jour: number, carte: { voisins(id: number): number[] }): boolean {
+  private lancerPas(b: Bande, pas: number, jour: number, carte: { voisins(id: number): number[] }, provoquee = false): boolean {
     if (b.vers !== undefined || pas === b.tuile || !carte.voisins(b.tuile).includes(pas)) return false;
     b.vers = pas;
-    b.depart = jour + ANNONCE_DEPART;
-    b.arrivee = b.depart + STATS_FAMILLE[b.famille].marche;
+    // D84 : une bande provoquée part vite (1 j d'annonce) et marche plus vite : avant, elle mettait près d'un mois
+    b.depart = jour + (provoquee ? PROVOCATION_ANNONCE : ANNONCE_DEPART);
+    b.arrivee = b.depart + STATS_FAMILLE[b.famille].marche * (provoquee ? PROVOCATION_MARCHE : 1);
     return true;
   }
   /**
@@ -739,7 +755,9 @@ export class Bataille {
     if (b.provoqueA !== undefined && jour < b.provoqueA + PROVOCATION_ATTENTE) return "Provocation possible dans {n} j";
     if (b.vers !== undefined) return "Bande déjà en marche";
     if (this.combatSur(b.tuile)) return "Bande déjà au combat";
-    if (b.butFixe || b.incendie || b.gardien) return "Cette bande ne se laisse pas attirer";
+    // D84 (Thomas, 2026-12-24 16 h 51 : « La provocation marche pas systématiquement ») : une bande qui suit un but du
+    // scénario se laisse attirer aussi ; après le combat elle reprend son but. Seuls gardiens et torches refusent.
+    if (b.incendie || b.gardien) return "Cette bande ne se laisse pas attirer";
     if (!carte.voisins(b.tuile).includes(vers)) return "Pas de passage jusqu'à votre escouade";
     if (this.bandes.some((o) => o !== b && o.pv > 0 && (o.vers ?? o.tuile) === vers)) return "Une autre bande vient déjà";
     return null;
@@ -752,7 +770,7 @@ export class Bataille {
     b.eveilJusqu = jour + EVEIL_JOURS;
     b.corrompt = false;
     b.provoqueA = jour;
-    return this.lancerPas(b, vers, jour, carte);
+    return this.lancerPas(b, vers, jour, carte, true);
   }
   /** C543 : cases d'eau (lacs), posées à chaque avance ; jamais un but de marche. */
   private eau: (id: number) => boolean = () => false;

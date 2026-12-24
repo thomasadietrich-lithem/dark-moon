@@ -932,6 +932,8 @@ function provoquer(id: number): boolean {
   map.select(null);
   return true;
 }
+/** D85 : force des gardiens (fraction d'une sortie ordinaire) et durée de leur garde avant de rôder (jours). */
+const GARDIEN_FORCE = 0.5, GARDIEN_JOURS = 30;
 function purifier(id: number): boolean {
   const f = foyerSur(id);
   if (!f || f.gardiens?.some((g) => jeu.bataille.bandes.some((b) => b.id === g && b.pv > 0))) return false;
@@ -939,7 +941,9 @@ function purifier(id: number): boolean {
   const an = anneeDu(horloge.jour) + 1;
   f.gardiens = [];
   for (let k = 0; k < Math.max(1, f.force); k++) {
-    const b = B.ajouterBande("morts", plafonner(cranesBande(an, f.force, false, B.hasard())), id, horloge.jour);
+    // D85 (Thomas, 2026-12-24 16 h 53 : « très puissantes ») : chaque gardien a moitié moins de crânes qu'une sortie
+    const b = B.ajouterBande("morts", plafonner(Math.ceil(cranesBande(an, f.force, false, B.hasard()) * GARDIEN_FORCE)), id, horloge.jour);
+    b.gardienJusqu = horloge.jour + GARDIEN_JOURS;
     b.butFixe = true;
     b.corrompt = false;
     b.but = "cible";
