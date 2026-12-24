@@ -1,6 +1,6 @@
 # Journal des versions
 
-## 0.0.444
+## 0.0.442
 
 - Textes (Thomas, 24/12, onglet Textes et Banque) :
   - « case » ne paraît plus dans aucun texte visible ; on écrit « région » (« region » en anglais). 30 textes du code, les chapitres 1, 3 et 5, la réserve et les trames des parties libres.
