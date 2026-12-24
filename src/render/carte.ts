@@ -1,4 +1,5 @@
 import { modeTelephone } from "../ui/ecran";
+import { calquesFoyer, dessinerFoyer, FONDU_PURIFIE, type FoyerVu } from "./foyer_os";
 /**
  * Carte animée (prototype visuel). Calques venant de art/carte_v15.py : sol 2560 × 1440 (un par saison), eau, glace,
  * régions, texture et bruit des nuages. Coordonnées de carte : 1280 × 720.
@@ -1387,6 +1388,41 @@ export class AnimatedMap {
   feux = new Map<number, number>();
   /** C571 : cases dont la ruine est dessinée, avec ses foyers de fumée. */
   ruines = new Map<number, [number, number][]>();
+  /** D58 : cases foyers découvertes (force, purifié), posées par le jeu à chaque image. */
+  foyersOs = new Map<number, FoyerVu>();
+  private calquesFoyers = new Map<number, ReturnType<typeof calquesFoyer>>();
+  /** D58 : instant où un foyer vu actif a été purifié (fondu de 2 s). */
+  private purifieA = new Map<number, number>();
+  private foyersActifsVus = new Set<number>();
+
+  /** D58 : vrilles, mur magique et tas d'os des cases foyers (sous la brume, sous les troupes). */
+  private dessinerFoyersOs(g: CanvasRenderingContext2D): void {
+    const now = performance.now(), t = now / 1000;
+    for (const [id, f] of this.foyersOs) {
+      if (this.hidden.has(id)) continue;
+      let C = this.calquesFoyers.get(id);
+      if (C === undefined) {
+        const b = this.bounds[id], fi = this.fiches[id];
+        C = b && fi ? calquesFoyer(id, b.x0, b.y0, b.x1, b.y1, fi.x, fi.y, (x, y) => x >= 0 && y >= 0 && x < MW && y < MH && this.ids[y * MW + x] === id + 1) : null;
+        this.calquesFoyers.set(id, C);
+      }
+      if (!C) continue;
+      let k = 1;
+      if (!f.eteint) this.foyersActifsVus.add(id);
+      else if (this.foyersActifsVus.has(id)) {
+        if (!this.purifieA.has(id)) this.purifieA.set(id, now);
+        k = Math.max(0, 1 - (now - this.purifieA.get(id)!) / FONDU_PURIFIE);
+      } else k = 0;
+      dessinerFoyer(g, C, k, t, f.force);
+    }
+  }
+
+  /** D58 : une case foyer active cache son picto (le tas d'os le remplace). */
+  foyerActif(id: number): boolean {
+    const f = this.foyersOs.get(id);
+    return !!f && !f.eteint;
+  }
+
   /** C475 : cases en cendres : repousse (0 à 1) et jours restants, posées par le jeu à chaque image. */
   cendres = new Map<number, { k: number; jours: number }>();
   private masquesCendre = new Map<number, { x: number; y: number; gris: HTMLCanvasElement; fonce: HTMLCanvasElement; clair: HTMLCanvasElement; souches: [number, number][]; pousses: [number, number][] }>();
@@ -2355,6 +2391,8 @@ export class AnimatedMap {
     dessinerChantiers(g, this.chantiersPeints);
     // C475 : cendres sous la brume (le filtre ne déborde pas sur les cases cachées)
     this.dessinerCendres(g, px);
+    // D58 : cases foyers (vrilles, mur magique, tas d'os), sous la brume et sous les troupes
+    this.dessinerFoyersOs(g);
     // C571 : la ruine par-dessus le filtre de cendre, pour rester lisible (le picto et les jours restent au-dessus) :
     // une tache de cendre claire et floue dessous (gris pâle, sans rectangle), murs un peu plus lumineux (fil BÂTIMENTS)
     {
@@ -2810,6 +2848,8 @@ export class AnimatedMap {
         const bat = this.batiments.get(f.id);
         // pas de picto par-dessus un bâtiment peint (Thomas, 2026-12-16)
         if (this.tuilesPeintes.has(f.id)) continue;
+        // D58 : le tas d'os remplace le picto d'une case foyer active
+        if (this.foyerActif(f.id)) continue;
         // case vide : caisse à croix peinte (Thomas, 2026-12-17, option 3c) ; une ressource qu'on ne sait pas encore
         // exploiter montre son picto avec un « ! » (Thomas, 2026-12-17, remplace « picto caché »)
         // D28 : le picto s'écarte du brasero au lieu de cacher son foyer
