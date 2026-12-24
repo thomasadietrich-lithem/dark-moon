@@ -5,8 +5,8 @@
  */
 import { CARTES, variationDe } from "../data/cartes";
 import { NIVEAUX } from "../data/generation";
-import { vignetteVariation } from "../render/variation";
 import { genererPartie, type PartieGeneree } from "../world/generation";
+import { variateursHtml } from "./variateurs";
 import { resteTexte, type PartieDuJour } from "../world/jour";
 
 declare const __LIBRE_REGION__: string;
@@ -40,10 +40,10 @@ export const CSS_LIBRE = `
 .m5 .pj .reste{display:inline-block;font-size:11px;color:#ffd678;margin-top:2px;background:rgba(20,18,30,.72);padding:0 7px;border-radius:7px;white-space:nowrap}
 .m5 .pj .info{display:inline-flex;margin-top:3px;background:rgba(20,18,30,.72);padding:3px 7px;border-radius:7px}
 .m5 .lunes{display:inline-flex;gap:3px;vertical-align:middle}.m5 .lunes i{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff8e0,#f1d996 55%,#b99a55);box-shadow:0 0 4px rgba(255,230,160,.6)}
-.m5 .fiche.lj .illu{height:88px}.m5 .fiche.lj .illu img{height:82px}.m5 .fiche.lj .illu canvas.grav{width:110px;height:110px}.m5 .fiche.lj .fc{gap:5px;padding-top:8px}
+.m5 .fiche.lj{top:8px;left:560px;width:268px}.m5 .fiche.lj .illu{height:58px}.m5 .fiche.lj .illu img{height:56px}.m5 .fiche.lj .illu canvas.grav{width:62px;height:62px}.m5 .fiche.lj .fc{gap:5px;padding-top:8px}
 .m5 .fiche.vierge{top:150px}.m5 .fiche.vierge .desc{text-align:center;font-style:italic;padding:18px 6px}
 .m5 .fiche .dif{font-size:13px;display:flex;align-items:center;gap:7px}
-.m5 .fiche .finj{text-align:center;font-size:11px;color:#ffd678;opacity:.85;letter-spacing:.06em}
+.m5 .fiche .varia{margin:2px 0;gap:6px;font-size:12px}.m5 .fiche .varia img{width:32px;height:32px}.m5 .fiche .varia>div{gap:8px}.m5 .fiche .varia b{font-size:13.5px;color:#ffd678}
 .m5 .fiche .grj{display:flex;align-items:center;gap:6px;font-size:11px;opacity:.75}
 .m5 .fiche .grj input{width:70px;font:inherit;background:rgba(0,0,0,.25);color:inherit;border:1px solid rgba(225,210,175,.35);border-radius:4px;padding:2px 4px}
 `;
@@ -75,10 +75,9 @@ export function libreHtml(parties: PartieDuJour[], sel: number, maintenant: numb
   const desc = t(sc.recit ?? "");
   const grj = atelier ? `<div class="grj">${t("Graine")} <input id="m5graine" inputmode="numeric" maxlength="6" value="${p.graine}"><button class="btn sec" data-a="libre">${t("Jouer")}</button></div>` : "";
   return `${tete}
-<div class="fiche lj panel"><div class="illu"><img src="${gravure(p.gravure)}" alt=""></div><div class="fc"><div class="kick">${t("Partie du jour")} · ${t("âge")} ${ROMAIN[g.age] ?? g.age}</div><b>${t(sc.titre)}</b>`
-    + `<div class="dif">${t("Difficulté :")} ${lunes(p.niveau)} <small>${t(NIVEAUX[p.niveau].nom)}</small></div><div class="desc">${desc}</div>`
-    + `<div class="mcarte"><img class="mm" src="${vignetteVariation(v.cle)}" alt=""><div class="nm"><small>${t("Carte")}</small>${t(CARTES[v.carte].nom)}</div></div>`
-    + `<button class="btn" data-a="jourjouer">${t("Jouer")}</button><div class="finj"><span class="reste" data-fin="${p.fin}">${t("Disparaît dans")} ${resteTexte(p.fin, maintenant)}</span></div>${grj}</div></div>`;
+<div class="fiche lj panel"><div class="illu"><img src="${gravure(p.gravure)}" alt=""></div><div class="fc"><div class="kick">${t(CARTES[v.carte].nom)} · ${t("âge")} ${ROMAIN[g.age] ?? g.age}</div><b>${t(sc.titre)}</b>`
+    + `<div class="dif">${t("Difficulté :")} ${lunes(p.niveau)} <small>${t(NIVEAUX[p.niveau].nom)}</small></div><div class="desc">${desc}</div>${variateursHtml(sc.variateurs, t)}`
+    + `<button class="btn" data-a="jourjouer">${t("Jouer")}</button>${grj}</div></div>`;
 }
 
 /** Remet à l'heure les « Disparaît dans … » de l'écran. */

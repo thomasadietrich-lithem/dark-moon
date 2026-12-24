@@ -20,6 +20,8 @@ type Mesure = { type?: string; id?: string; region?: number; ressource?: string;
 export interface Bilan {
   scenario: string; graine: number; profil: string; issue: "victoire" | "défaite" | "pas fini"; cause: string | null;
   jours: number; objectif: number; objectifs: number; bloque: string | null; peur: number; peurMax: number; population: number; morts: number;
+  /** Terres tenues à la fin, et règles en plus de la partie libre. */
+  terres: number; variateurs: string[];
   escouadesPerdues: number; gestes: number; etapes: Record<string, number>; causesPeur: Record<string, number>;
   /** Avant l'objectif 3 (index 3) : bandes ennemies vivantes en même temps (max), crânes max et moyen des bandes vues. */
   avantObj3: { bandesMax: number; cranesMax: number; cranesMoy: number };
@@ -398,7 +400,7 @@ class Cerveau {
       jours: Math.round(this.p.horloge().jour - jeu.debutPartie), objectif: Math.min(n, jeu.objectif), objectifs: n,
       bloque: jeu.victoire ? null : this.p.objectifs()[jeu.objectif]?.id ?? null,
       peur: Math.round(jeu.peur), peurMax: Math.round(this.peurMax), population: Math.floor(jeu.stocks.population), morts: jeu.mortsMission,
-      escouadesPerdues: this.escPerdues, gestes: this.gestes, etapes,
+      terres: jeu.casesPossedees, variateurs: jeu.variateurs, escouadesPerdues: this.escPerdues, gestes: this.gestes, etapes,
       causesPeur: Object.fromEntries(jeu.causesPeur().map((x) => [x.cause, Math.round(x.v)])),
       avantObj3: this.resume(0), apresObj3: this.resume(1), clergeMax: Math.round(this.clergeMax), contact: { premier: this.premierContact, calmeMax: this.calmeMax, marcheMaxAvant3: this.marcheMax },
       premierContact: this.controle.rythme.premier, calmeMax: this.controle.rythme.calmeMax,

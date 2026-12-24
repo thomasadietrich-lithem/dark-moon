@@ -1,10 +1,15 @@
 # Journal des versions
 
-## 0.0.433 (2026-12-24)
+## 0.0.434 (2026-12-24)
 - Influence (audit D42) : au-dessus de 50 %, chaque faction redescend de 1 par mois, et une alerte prévient quand l'une d'elles atteint 75 %.
 - Maisons III dès l'âge I, pour 30 or + 15 bois : on peut loger tout le monde avant le premier hiver du chapitre 2.
 - Taille de pierre I : 20 or et deux fois plus rapide (la Carrière du chapitre 4 faisait trop attendre).
 - Contrôle du robot : une partie perdue bloque la mise en ligne, les parties vont jusqu'au bout, et un robot imprudent joue aussi les chapitres 4 et 5.
+
+## 0.0.433 (2026-12-24)
+- Variateurs des parties libres (D12, Thomas, 2026-12-23 21 h 33) : une règle en plus par partie douce ou normale, deux par partie rude, tirées par la graine. Les morts se relèvent, dix terres (ordre « Abandonner »), portes ouvertes, le feu a faim, partir en hiver, hiver long, saison des pluies, lunes de sang rapprochées, exode, pas d'impôt exceptionnel, une seule escouade.
+- Fiche de la partie du jour et parchemin de lancement : picto, nom et effet de chaque règle. La fiche perd la vignette de carte et le compte à rebours, déjà visible sur la pastille.
+- Les parties déjà commencées gardent leurs règles d'avant.
 
 ## 0.0.432 (2026-12-24)
 - D34 (Thomas) : Paramètres, En savoir plus, Crédits, Pause et boutons de fin de partie au nouveau style du menu (encre et or). Paramètres : titre en haut et bouton rond de retour, voile presque opaque en partie. En savoir plus : carte du jeu et trois lignes ; l'entrée du mode admin reste sur la ligne de version. Crédits rangés en 5 lignes. Pause : « Reprendre » en or. Fin de partie : seuls les boutons changent.
