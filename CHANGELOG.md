@@ -5,6 +5,7 @@
 - Textes, règle de Thomas « Clarté avant le style » (24/12 12 h 24, STANDARD_ECRITURE.md) : 13 suites de choix des chapitres réécrites (s02 rév. 80, s03 rév. 54, s05 rév. 67, événements d'influence rév. 5) et une cinquantaine de textes des parties libres (deux_moities rév. 8, regence 8, pays_perdu 9, cordeau 9, bouches 11, porte 7, communs 5). Seuls des textes changent.
 - D14 : son du cor de « Provoquer » (sons/provocation.mp3, choisi par Thomas le 24/12 à 13 h 16, fil SONS ; cor « Horn 2 », Pixabay), gain 0,8 ; l'alarme d'invasion se tait 10 s après une provocation.
 - D63 : nouvelle musique de Peur, « Horror Piano » (KonstantinPazuzuStudio, Pixabay ; choisie par Thomas le 24/12 à 13 h 26, fil SONS), seule dans la banque « tension » ; Dark Forest et Dark Heart ne jouent plus. Crédits mis à jour.
+- D58 (Thomas, « Parfait » le 24/12 à 12 h 59 sur troupes/foyer_os_v1.gif ; brief troupes §17) : la case foyer d'où sortent les squelettes a un sol assombri et violacé, 18 vrilles noires à cœur violet qui respirent, un rideau violet qui ondule sur sa frontière avec des étincelles et un grand tas d'os peint au centre (taille ×0,8 / ×1 / ×1,2 selon la force) ; il remplace le médaillon au crâne. Purifiée : tout s'efface en 2 s et il reste un petit tas gris sous le picto de la case. Seulement sur les cases explorées. Calques fixes peints une fois par case (src/render/foyer_os.ts), seules les lueurs bougent : temps d'image inchangé sur téléphone simulé.
 
 ## 0.0.444
 

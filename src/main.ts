@@ -1948,6 +1948,9 @@ function draw(): void {
       centrer();
     }
     // C198 (Thomas, 2026-12-19 10 h 19) : mission sans saisons (dévoilement « saisons » caché) = été figé, ni neige ni feuilles mortes
+    // D58 : cases foyers (vrilles, mur magique, tas d'os ; brief troupes §17)
+    map.foyersOs.clear();
+    if (foyersEnJeu()) for (const f of (jeu.foyers ?? []) as Foyer[]) map.foyersOs.set(f.tuile, { force: f.force, eteint: !!f.eteint });
     // C475 : cases en cendres, avec leur repousse (0 à 1) et les jours restants
     map.cendres.clear();
     for (const [k, d0] of Object.entries(jeu.cendres ?? {})) {
@@ -5554,39 +5557,8 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     g.fill();
     g.restore();
   }
-  // C540 (planche troupes/foyers_v2.png) : foyer découvert = lueur pourpre, crâne au centre et sa force en points
-  // rouges (1 à 3) ; éteint = médaillon gris avec un brasero. Ni nom ni notification.
-  for (const f of (jeu.foyers ?? []) as Foyer[]) {
-    if (map.hidden.has(f.tuile)) continue;
-    // sous le picto de la case (une lande a déjà le sien au centre)
-    const [x, y0] = centre(f.tuile), y = y0 + 30 * px;
-    const r = 17 * px;
-    g.save();
-    if (!f.eteint) {
-      const lu = g.createRadialGradient(x, y, 0, x, y, 70);
-      lu.addColorStop(0, "rgba(170,30,70,.32)");
-      lu.addColorStop(1, "rgba(170,30,70,0)");
-      g.fillStyle = lu;
-      g.fillRect(x - 70, y - 70, 140, 140);
-    }
-    g.fillStyle = f.eteint ? "rgba(40,40,46,.9)" : "rgba(26,8,16,.92)";
-    g.strokeStyle = f.eteint ? "rgba(170,170,176,.9)" : "rgba(214,60,96,.95)";
-    g.lineWidth = 2 * px;
-    g.beginPath();
-    g.arc(x, y, r, 0, Math.PI * 2);
-    g.fill();
-    g.stroke();
-    picto(g, f.eteint ? "braseros" : "crane", x, y, r * 0.6, 1);
-    if (!f.eteint) {
-      for (let i = 0; i < 3; i++) {
-        g.beginPath();
-        g.arc(x + (i - 1) * 9 * px, y + r + 7 * px, 3.4 * px, 0, Math.PI * 2);
-        g.fillStyle = i < f.force ? "#e0384e" : "rgba(60,30,40,.9)";
-        g.fill();
-      }
-    }
-    g.restore();
-  }
+  // C540 : le médaillon du foyer (crâne et points de force) est remplacé par le tas d'os peint sur la carte (D58,
+  // src/render/foyer_os.ts) : sa taille dit la force, gris et petit une fois purifié.
   // défense des cases colonisées assiégées : petite jauge de murs
   for (const [k, v] of Object.entries(B.defenses)) {
     const id = Number(k);
