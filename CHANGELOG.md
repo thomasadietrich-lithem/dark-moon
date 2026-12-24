@@ -1,10 +1,21 @@
 # Journal des versions
 
-## 0.0.431 (2026-12-24)
+## 0.0.433 (2026-12-24)
 - Influence (audit D42) : au-dessus de 50 %, chaque faction redescend de 1 par mois, et une alerte prévient quand l'une d'elles atteint 75 %.
 - Maisons III dès l'âge I, pour 30 or + 15 bois : on peut loger tout le monde avant le premier hiver du chapitre 2.
 - Taille de pierre I : 20 or et deux fois plus rapide (la Carrière du chapitre 4 faisait trop attendre).
 - Contrôle du robot : une partie perdue bloque la mise en ligne, les parties vont jusqu'au bout, et un robot imprudent joue aussi les chapitres 4 et 5.
+
+## 0.0.432 (2026-12-24)
+- D34 (Thomas) : Paramètres, En savoir plus, Crédits, Pause et boutons de fin de partie au nouveau style du menu (encre et or). Paramètres : titre en haut et bouton rond de retour, voile presque opaque en partie. En savoir plus : carte du jeu et trois lignes ; l'entrée du mode admin reste sur la ligne de version. Crédits rangés en 5 lignes. Pause : « Reprendre » en or. Fin de partie : seuls les boutons changent.
+- Fiche du chapitre de la carte de campagne : le bouton Jouer n'est plus coupé en bas de l'écran (l'illustration rétrécit si besoin).
+- « Aider à améliorer le jeu ? » et « Signaler un bug » : liseré doré ; « Envoyer » grisé tant que la zone est vide.
+
+## 0.0.431 (2026-12-24)
+- Thomas : plus d'annonce « Ne tardez pas : au bout d'un moment, la Peur ne s'arrête plus de monter » au lancement d'une partie libre.
+
+## 0.0.430 (2026-12-23)
+- Correction (audit) : au chapitre 2, « Préparer l'hiver » pouvait être perdu alors qu'il était rempli (55 / 55), si la récolte de novembre arrivait juste au début de décembre. Un objectif rempli n'est plus jamais perdu par l'hiver ni par son échéance pendant que sa jauge finit de monter.
 
 ## 0.0.429 (2026-12-23)
 
