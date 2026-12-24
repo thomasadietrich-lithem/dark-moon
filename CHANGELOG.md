@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.430 (2026-12-23)
+- Correction (audit) : au chapitre 2, « Préparer l'hiver » pouvait être perdu alors qu'il était rempli (55 / 55), si la récolte de novembre arrivait juste au début de décembre. Un objectif rempli n'est plus jamais perdu par l'hiver ni par son échéance pendant que sa jauge finit de monter.
+
 ## 0.0.429 (2026-12-23)
 
 - D44 (Thomas, 21 h 30, « Good enough pour l'instant envoie ») : décor du menu, la colline du fond est plus basse et plus douce, bordée d'arbres ; plus de pointe à droite.

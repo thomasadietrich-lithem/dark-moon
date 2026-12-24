@@ -3608,6 +3608,9 @@ function combats(): void {
     const d = ((horloge.jour % 360) + 360) % 360;
     if (d >= ech && d < ech + 30) rate = "echeance";
   }
+  // audit 2026-12-23 (0.0.428, chapitre 2 perdu avec « Préparer l'hiver » à 55 / 55) : un objectif déjà rempli, qui attend la fin
+  // de l'animation de sa jauge pour passer, n'est jamais perdu par l'hiver ni par son échéance
+  if (rate && OBJECTIFS[jeu.objectif] && OBJECTIFS[jeu.objectif].mesure(etatObjectifs()) >= OBJECTIFS[jeu.objectif].but) rate = null;
   const cause = rate ?? (cause0 && (!SC.defaites || SC.defaites.includes(DEF[cause0])) ? cause0 : null);
   // C548 (robot, M5 graine 15 : 8 objectifs sur 8 puis défaite par la Peur) : tous les objectifs remplis, plus de
   // défaite pendant l'attente de la fenêtre de victoire
