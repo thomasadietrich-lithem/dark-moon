@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.0.443
+
+- D11 (Thomas, 24/12 11 h 43, patrouille_v5 « ok » ; mise en ligne acceptée à 12 h 31) : patrouille. Une escouade au repos sur une région qui ne produit rien envoie 2 soldats dans le tiers le plus proche de la région voisine (sous la brume, explorable, non fermée). Au-dessus d'eux, la loupe des éclaireurs : le verre montre le terrain caché, la brume reste autour. Tous les 10 jours, explorer cette région coûte 20 % de moins, 3 fois au plus. À chaque remise, les pointillés clignotent en jaune, une pièce vole de la loupe à l'étiquette « Explorer », l'ancien prix est barré, le nouveau rebondit, avec une pastille « −20 % » et 3 crans. La patrouille rentre sur un ordre de marche ou au début d'un combat ; les remises restent. Règles dans src/sim/patrouille.ts, 3 essais dans tests/sim.test.ts.
+
 ## 0.0.442
 
 - Textes (Thomas, 24/12, onglet Textes et Banque) :

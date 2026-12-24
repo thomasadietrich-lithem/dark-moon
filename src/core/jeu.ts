@@ -348,6 +348,10 @@ export class Jeu {
   /** Récoltes du mois case par case, pour les montrer sur la carte (Thomas, 2026-12-17). Le jeu les vide. */
   /** Jours passés par une escouade sur une case pas encore à nous : revendiquer y coûte moins cher (Thomas, 2026-12-17). */
   presence: Record<number, number> = {};
+  /** D11 : remises d'exploration gagnées par les patrouilles (0 à 3), par case. */
+  remises: Record<number, number> = {};
+  /** D11 : patrouilles en cours, par escouade. */
+  patrouilles: Record<number, { cible: number; jours: number }> = {};
   /**
    * Cases à vous où une bande ennemie se tient (Thomas, 2026-12-17) : production en pause. Mises à jour par la boucle.
    * siege[case] = jours passés sans défense ; à SIEGE_PERTE (+ 10 par niveau de bâtiment), la case est perdue.

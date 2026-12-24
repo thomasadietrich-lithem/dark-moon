@@ -1407,3 +1407,60 @@ test("audit D42 : une escouade se forme à la citadelle pendant un chantier, san
   assert.equal(j.placesLibres(5), 0, "l'escouade ne libère ni ne prend de place");
   assert.ok(!j.lancer({ tuile: 5, type: "construction", debut: 0, duree: 20 }, {}), "un second chantier reste refusé");
 });
+
+// ligne de cases 0-1-2-3 : 0 est à nous, 1 vide (l'escouade y est), 2 sous la brume, 3 fermée
+function mondePatrouille(fermees = new Set<number>([3])) {
+  const m = {
+    combat: false,
+    voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x <= 3),
+    explorable: (id: number) => id >= 2 && !fermees.has(id),
+    produit: (id: number) => id === 0,
+    engagee: () => m.combat,
+    distance: (a: number, b: number) => Math.abs(a - b),
+  };
+  return m;
+}
+
+test("D11 : une escouade au repos fait baisser de 20 % le prix d'exploration de la case voisine, 3 fois au plus", async () => {
+  const { avancerPatrouilles, prixRemise, PATROUILLE } = await import("../src/sim/patrouille");
+  const P: Record<number, { cible: number; jours: number }> = {}, R: Record<number, number> = {};
+  const e = { id: 1, tuile: 1 };
+  const m = mondePatrouille();
+  for (let j = 0; j < 9; j++) avancerPatrouilles(P, R, [e], 1, m);
+  assert.equal(R[2] ?? 0, 0);
+  assert.equal(P[1].cible, 2);
+  assert.deepEqual(avancerPatrouilles(P, R, [e], 1, m), [2]);
+  assert.equal(R[2], 1);
+  assert.equal(prixRemise(15, R[2]), 12);
+  for (let j = 0; j < 60; j++) avancerPatrouilles(P, R, [e], 1, m);
+  assert.equal(R[2], PATROUILLE.max);
+  assert.equal(prixRemise(15, R[2]), 6);
+  // remises épuisées : la patrouille rentre
+  assert.equal(P[1], undefined);
+});
+
+test("D11 : aucune remise sur une case fermée, ni depuis une case qui produit", async () => {
+  const { avancerPatrouilles } = await import("../src/sim/patrouille");
+  const P: Record<number, { cible: number; jours: number }> = {}, R: Record<number, number> = {};
+  const m = mondePatrouille(new Set([2, 3]));
+  for (let j = 0; j < 40; j++) avancerPatrouilles(P, R, [{ id: 1, tuile: 1 }, { id: 2, tuile: 0 }], 1, m);
+  assert.deepEqual(R, {});
+  assert.deepEqual(P, {});
+});
+
+test("D11 : la patrouille rentre sur un ordre de marche ou au début d'un combat, et repart de zéro", async () => {
+  const { avancerPatrouilles } = await import("../src/sim/patrouille");
+  const P: Record<number, { cible: number; jours: number }> = {}, R: Record<number, number> = {};
+  const m = mondePatrouille();
+  const e: { id: number; tuile: number; vers?: number } = { id: 1, tuile: 1 };
+  for (let j = 0; j < 8; j++) avancerPatrouilles(P, R, [e], 1, m);
+  e.vers = 0;
+  avancerPatrouilles(P, R, [e], 1, m);
+  assert.equal(P[1], undefined);
+  e.vers = undefined;
+  for (let j = 0; j < 8; j++) avancerPatrouilles(P, R, [e], 1, m);
+  m.combat = true;
+  avancerPatrouilles(P, R, [e], 1, m);
+  assert.equal(P[1], undefined);
+  assert.equal(R[2] ?? 0, 0);
+});

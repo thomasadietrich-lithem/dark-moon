@@ -72,6 +72,7 @@ import { WidgetObjectif } from "./ui/objectif";
 import { AlerteFamine } from "./ui/alerte";
 import { ecrire, effacer, lire } from "./core/sauvegarde";
 import { ANNONCE_DEPART, ARMES_DEGATS, PURIFICATION_JOUR, Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
+import { avancerPatrouilles, prixRemise, type MondePatrouille } from "./sim/patrouille";
 import { chiffre, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE } from "./data/batiments";
@@ -813,9 +814,38 @@ function coefDistance(id: number): number {
   const a = map.anneau(id);
   return 1 + 0.2 * Math.max(0, a - 1) + 0.35 * Math.max(0, a - 2);
 }
-function prixDecouverte(id: number): typeof PRIX_DECOUVERTE {
-  return { ...PRIX_DECOUVERTE, or: Math.round((PRIX_DECOUVERTE.or ?? 0) * coefDistance(id)) };
+function prixDecouverteBase(id: number): number {
+  return Math.round((PRIX_DECOUVERTE.or ?? 0) * coefDistance(id));
 }
+function prixDecouverte(id: number): typeof PRIX_DECOUVERTE {
+  // D11 : remise des patrouilles (−20 % par remise, 3 au plus)
+  return { ...PRIX_DECOUVERTE, or: prixRemise(prixDecouverteBase(id), jeu.remises?.[id] ?? 0) };
+}
+const pointsPatrouille = new Map<string, [number, number, number, number]>();
+/** D11 : où se tient la patrouille (à 30 % de la frontière vers le centre de la case voisine) et où va l'étiquette. */
+function pointPatrouille(de: number, cible: number): [number, number, number, number] {
+  const cle = `${de}-${cible}`;
+  const c = pointsPatrouille.get(cle);
+  if (c) return c;
+  const A = map.fiches[de], C = map.fiches[cible];
+  let bx = C.x, by = C.y;
+  for (let i = 1; i <= 60; i++) {
+    const x = A.x + ((C.x - A.x) * i) / 60, y = A.y + ((C.y - A.y) * i) / 60;
+    if (map.regionAt(x, y) === cible) { bx = x; by = y; break; }
+  }
+  const r: [number, number, number, number] = [bx + (C.x - bx) * 0.3, by + (C.y - by) * 0.3, bx + (C.x - bx) * 0.85, by + (C.y - by) * 0.85 - 6];
+  pointsPatrouille.set(cle, r);
+  return r;
+}
+/** D11 : ce que voit la patrouille (règles dans sim/patrouille.ts). */
+const mondePatrouille: MondePatrouille = {
+  voisins: (id) => graphe.voisins(id),
+  explorable: (id) => map.hidden.has(id) && map.explorable(id) && !map.fermees.has(id) && !map.grises.has(id) && !map.caseDEau(id)
+    && !(jeu.mode === "campagne" && (SC as { eclaireur_seul?: { regions?: number[] } }).eclaireur_seul?.regions?.includes(id)),
+  produit: (id) => id === map.citadelle || (jeu.batiments.get(id)?.niveau ?? 0) > 0,
+  engagee: (e) => escouadeEngagee(e),
+  distance: (a, b) => graphe.distance(a, b),
+};
 
 /**
  * Prix pour revendiquer : une escouade postée sur la case le fait baisser peu à peu (Thomas, 2026-12-17),
@@ -2117,6 +2147,14 @@ function draw(): void {
       const p = pos.get(e.id);
       if (!p || e.vers !== undefined || jeu.bataille.combatSur(e.tuile) || e.pv === undefined || e.pvMax === undefined || e.pv >= e.pvMax || e.pv <= 0) return [];
       return [{ id: e.id, x: p.x, y: p.y }];
+    });
+    // D11 : patrouilles dans le tiers de la case voisine le plus proche, étiquette « Explorer » plus loin dans la case
+    map.patrouilles = Object.entries(jeu.patrouilles ?? {}).flatMap(([k, P]) => {
+      const e = jeu.escouades.find((x) => x.id === Number(k));
+      if (!e || !map.hidden.has(P.cible)) return [];
+      const q = pointPatrouille(e.tuile, P.cible);
+      const n = jeu.remises?.[P.cible] ?? 0;
+      return [{ id: e.id, cible: P.cible, x: q[0], y: q[1], lx: q[2], ly: q[3], rang: rg, n, avant: prixDecouverteBase(P.cible), prix: prixDecouverte(P.cible).or ?? 0 }];
     });
     map.troupes = jeu.escouades
       .filter((e) => !(e.vers === undefined && jeu.bataille.combatSur(e.tuile)))
@@ -3620,6 +3658,10 @@ function combats(): void {
     if (map.citadelle >= 0) jeu.consoCitadelle.forEach((c, i) => recoltes.push({ tuile: map.citadelle, picto: PICTO_STOCK[c.stock], n: c.n, t: t0 + i * 2.2, bas: true }));
     jeu.consoCitadelle.length = 0;
   }
+  // D11 : patrouilles des escouades au repos ; chaque remise fait clignoter la case et voler une pièce
+  jeu.remises ??= {};
+  jeu.patrouilles ??= {};
+  for (const c of avancerPatrouilles(jeu.patrouilles, jeu.remises, jeu.escouades, dj, mondePatrouille)) map.remisesFx.set(c, performance.now() / 1000);
   // escouade au repos sur une case : elle y ramasse doucement la ressource (Thomas, 2026-12-17)
   for (const e of jeu.escouades) {
     // C552 (Thomas, 2026-12-22 10 h 10) : une escouade qui combat ou soutient un combat voisin ne fait rien produire

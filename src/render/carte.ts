@@ -29,6 +29,7 @@ const imgBrasero = (s: string): HTMLImageElement | undefined => BRASERO.saisons[
 const imgPoste = (s: string): HTMLImageElement | undefined => BRASERO.poste?.[s] ? chargeImg(`p_${s}`, BRASERO.poste[s]) : undefined;
 import { dessinerEscouade } from "./escouades";
 import { barque, dessinerColonne, typeAllie } from "./troupes";
+import { PATROUILLE } from "../sim/patrouille";
 import { cadreRuine, dessinerBatiments, dessinerChantiers, dessinerLumieres } from "./batiments";
 import { dessinerLieux, dessinerLumieresLieux } from "./lieux";
 import type { LieuPose } from "../core/lieux";
@@ -1367,6 +1368,10 @@ export class AnimatedMap {
    * s'en rende compte ») : id → [instant, baisse en or]. Frontière dorée qui pulse trois fois et « −1 » qui monte.
    */
   baisses = new Map<number, [number, number]>();
+  /** D11 : patrouilles (2 soldats sous la loupe dans la case voisine) et leur étiquette « Explorer ». */
+  patrouilles: { id: number; cible: number; x: number; y: number; lx: number; ly: number; rang: number; n: number; avant: number; prix: number }[] = [];
+  /** D11 : instant (s) de la dernière remise gagnée sur une case : clignotement, pièce qui vole, prix qui rebondit. */
+  remisesFx = new Map<number, number>();
   /** C338 : escouades qui récoltent leur case (halo au sol et « + » colorés sur la case). */
   boosts: { tuile: number; x: number; y: number; ressource: string }[] = [];
   /** C398 : escouades blessées qui se soignent (petits « + » verts autour des soldats). */
@@ -1748,6 +1753,128 @@ export class AnimatedMap {
   }
 
   /** C491 : pastille gris-bleu avec une chaîne brisée et le mot « Isolée ». */
+  /**
+   * D11 (Thomas, 2026-12-24 11 h 43, patrouille_v5) : la vraie loupe des éclaireurs, verre vide, entoure les deux
+   * soldats ; le verre montre le terrain caché, et seulement lui ; la brume reste complète autour. Étiquette
+   * « Explorer » sur la case ; à chaque remise : pointillés jaunes une fois, pièce de la loupe à l'étiquette, prix barré,
+   * nouveau prix qui rebondit, pastille « −20 % » et 3 crans.
+   */
+  private dessinerPatrouilles(g: CanvasRenderingContext2D, px: number): void {
+    if (!this.patrouilles.length) return;
+    const now = performance.now() / 1000;
+    const sais = (Object.entries(this.poids) as [Saison, number][]).sort((a, b) => b[1] - a[1])[0][0];
+    const sol = this.sols.get(sais) ?? this.sols.get("ete");
+    for (const P of this.patrouilles) {
+      const t0 = this.remisesFx.get(P.cible);
+      const dt = t0 === undefined ? 99 : now - t0;
+      // pointillés de la case voisine : un clignotement jaune
+      if (dt < 0.9) {
+        const pts = this.contourCase(P.cible);
+        if (pts.length > 3) {
+          g.save();
+          g.globalAlpha = Math.sin(Math.PI * Math.min(1, dt / 0.9));
+          g.setLineDash([7 * px, 6 * px]);
+          g.lineWidth = 2.6 * px;
+          g.strokeStyle = "#f2c94c";
+          g.beginPath();
+          pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+          g.closePath();
+          g.stroke();
+          g.restore();
+        }
+      }
+      // loupe : verre centré sur les deux soldats
+      const vr = 18 * Math.max(1, px * 0.9);
+      const D = vr / 0.246;
+      const vx = P.x, vy = P.y - 4;
+      const lx = vx - (0.367 - 0.5) * D, ly = vy - (0.359 - 0.5) * D;
+      g.save();
+      g.beginPath();
+      g.arc(vx, vy, vr, 0, Math.PI * 2);
+      g.clip();
+      if (sol) g.drawImage(sol, 0, 0, MW, MH);
+      dessinerColonne(g, typeAllie(P.rang), PATROUILLE.soldats, (r) => [vx + 6 - r * 0.9, vy + 6, -1, 0], performance.now() / 1000, P.id, () => true, false);
+      g.restore();
+      picto(g, "loupe", lx, ly, D / 2.7, 1, "couleur");
+      // pièce qui vole de la loupe à l'étiquette
+      if (dt > 0.2 && dt < 1.1) {
+        const u = (dt - 0.2) / 0.9, e = u * u * (3 - 2 * u);
+        const ex = vx - vr - 30 * px, ey = vy - 12 * px;
+        const cx = vx + (ex - vx) * e, cy = vy + (ey - vy) * e - Math.sin(Math.PI * u) * 22 * px;
+        picto(g, "or", cx, cy, 7 * px, 1, "couleur");
+      }
+      this.etiquetteExplorer(g, P, vx - vr - 6 * px, vy, dt, px);
+    }
+  }
+
+  private etiquetteExplorer(g: CanvasRenderingContext2D, P: { n: number; avant: number; prix: number }, droite: number, y: number, dt: number, px: number): void {
+    // tant que la pièce vole, l'ancien prix reste affiché
+    const n = dt < 1.1 ? Math.max(0, P.n - 1) : P.n;
+    const prix = dt < 1.1 ? Math.round(P.avant * (1 - 0.2 * n)) : P.prix;
+    const k = dt >= 1.1 && dt < 1.7 ? 1 + 0.35 * Math.sin(Math.PI * (dt - 1.1) / 0.6) : 1;
+    const titre = tr("Explorer"), val = `${prix} ${tr("or")}`, barre = n > 0 ? String(P.avant) : "";
+    g.save();
+    g.textBaseline = "middle";
+    g.font = `600 ${9 * px}px Georgia, serif`;
+    const w1 = g.measureText(titre).width;
+    g.font = `700 ${13 * px * k}px Georgia, serif`;
+    const w2 = g.measureText(val).width;
+    g.font = `600 ${9 * px}px Georgia, serif`;
+    const w3 = barre ? g.measureText(barre).width + 5 * px : 0;
+    const w = Math.max(w1, w2 + w3) + 18 * px, h = 32 * px;
+    const x = droite - w / 2;
+    g.fillStyle = "rgba(20,16,26,0.9)";
+    g.strokeStyle = n > 0 ? "rgba(242,201,76,0.95)" : "rgba(214,190,140,0.75)";
+    g.lineWidth = (n > 0 ? 1.6 : 1) * px;
+    g.beginPath();
+    g.roundRect(x - w / 2, y - h / 2, w, h, 5 * px);
+    g.fill();
+    g.stroke();
+    g.textAlign = "center";
+    g.fillStyle = "rgba(236,226,206,0.95)";
+    g.fillText(titre, x, y - 8 * px);
+    const x0 = x - (w2 + w3) / 2;
+    g.textAlign = "left";
+    if (barre) {
+      g.fillStyle = "rgba(220,110,90,0.95)";
+      g.fillText(barre, x0, y + 6 * px);
+      g.strokeStyle = "rgba(220,110,90,0.95)";
+      g.lineWidth = 1.2 * px;
+      g.beginPath();
+      g.moveTo(x0 - px, y + 6 * px);
+      g.lineTo(x0 + w3 - 4 * px, y + 6 * px);
+      g.stroke();
+    }
+    g.font = `700 ${13 * px * k}px Georgia, serif`;
+    g.fillStyle = n > 0 ? "#f2c94c" : "rgba(246,238,220,0.98)";
+    g.fillText(val, x0 + w3, y + 6 * px);
+    // crans : un rempli par remise
+    for (let i = 0; i < 3; i++) {
+      g.beginPath();
+      g.arc(x + (i - 1) * 7 * px, y + h / 2 + 6 * px, 2.4 * px, 0, Math.PI * 2);
+      g.fillStyle = i < n ? "#f2c94c" : "rgba(40,34,44,0.9)";
+      g.fill();
+      g.lineWidth = 0.8 * px;
+      g.strokeStyle = "rgba(214,190,140,0.8)";
+      g.stroke();
+    }
+    // pastille « −20 % » pendant 3 s après la remise
+    if (dt >= 1.1 && dt < 4.1) {
+      g.globalAlpha = Math.min(1, (4.1 - dt) / 0.5, (dt - 1.1) / 0.2);
+      g.font = `700 ${8.5 * px}px Georgia, serif`;
+      const pt = "−20 %", pw = g.measureText(pt).width + 8 * px, ph = 13 * px;
+      const px0 = x + w / 2 - pw / 2, py0 = y - h / 2 - 5 * px;
+      g.fillStyle = "#3f9a4a";
+      g.beginPath();
+      g.roundRect(px0 - pw / 2, py0 - ph / 2, pw, ph, 4 * px);
+      g.fill();
+      g.fillStyle = "#fff";
+      g.textAlign = "center";
+      g.fillText(pt, px0, py0 + 0.5 * px);
+    }
+    g.restore();
+  }
+
   private etiquetteIsolee(g: CanvasRenderingContext2D, x: number, y: number, px: number): void {
     const txt = tr("Isolée");
     g.font = `600 ${11 * px}px Georgia, serif`;
@@ -2767,6 +2894,7 @@ export class AnimatedMap {
     this.dessinerCadenas(g);
     this.dessinerRefus(g, px);
     this.dessinerLonguesVues(g, t, px);
+    this.dessinerPatrouilles(g, px);
     // numéros des cases (atelier ; Thomas, 2026-12-17 : « intègre les numéros dans l'atelier ») : les mêmes que sur
     // captures/carte_numerotee.png, id + 1
     if (this.options.numeros) {
