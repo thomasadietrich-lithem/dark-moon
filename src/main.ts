@@ -32,7 +32,7 @@ import { AnimatedMap } from "./render/carte";
 import { Camera, GLISSE_VIVE } from "./ui/camera";
 import { Atelier } from "./ui/atelier";
 import { adminActif } from "./ui/admin";
-import { Horloge, VITESSES, poids, nuitDeLune, ecartPleineLune, estLuneDeSang, moisDu, MOIS, REGLAGES, saisonDu, prochaineLuneDeSang, SANG_DATE, pleineLuneDes, anneeDu, moisHiver } from "./core/calendrier";
+import { Horloge, VITESSES, poids, nuitDeLune, ecartPleineLune, estLuneDeSang, moisDu, MOIS, REGLAGES, saisonDu, prochaineLuneDeSang, SANG_DATE, pleineLuneDes, anneeDu, moisHiver, JOURS_AN, DEBUT_SAISON } from "./core/calendrier";
 import { Ambiance } from "./render/nuit";
 import { Bandeau, SVG } from "./ui/bandeau";
 import { ArbreTechno, dureeRecherche } from "./ui/arbre";
@@ -226,6 +226,20 @@ function alerteOuverte(id: string): boolean {
   const i = OBJECTIFS.findIndex((o) => o.id === des.objectif);
   if (i < 0) return true;
   return des.moment === "fin" ? jeu.objectif > i : jeu.objectif >= i;
+}
+/**
+ * D42 (Thomas, 2026-12-24 8 h 57) : en octobre et novembre, une fois par an, la mission qui porte alertes.rappel_hiver
+ * prévient qu'il reste des habitants dehors, tant qu'il est encore temps d'agrandir les Maisons.
+ */
+let rappelHiverAn = -1;
+function rappelHiver(): void {
+  const r = SC.alertes?.rappel_hiver;
+  const an = Math.floor(horloge.jour / JOURS_AN);
+  const j = horloge.jour % JOURS_AN;
+  if (!r?.titre || !r.texte || rappelHiverAn === an || j < 270 || j >= DEBUT_SAISON.hiver) return;
+  if (jeu.stocks.population <= jeu.logement()) return;
+  rappelHiverAn = an;
+  astuces.ajouterNotions([{ titre: tr(r.titre), texte: tr(r.texte), cibles: ["arbre"] }]);
 }
 /** Bulles d'astuces (Thomas, 2026-12-17). Textes au vouvoiement, deux phrases au plus. */
 const astuces = new Astuces([
@@ -2215,6 +2229,7 @@ function draw(): void {
       // d'abord l'objectif, puis l'astuce 1,5 s après que l'annonce s'est posée en bas à gauche
       if (objectif?.annonce()) finAnnonce = performance.now();
       const apresAnnonce = performance.now() - finAnnonce < 1500;
+      rappelHiver();
       astuces.maj(Math.min(0.25, dt), !!objectif?.bloque() || !!radial?.ouvert || apresAnnonce, horloge.enPause);
       // objectifs successifs : on passe au suivant quand celui en cours est tenu ; le dernier fait gagner
       const eo = etatObjectifs();
@@ -5786,6 +5801,7 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   jeu.infoCase = (t) => ({ ressource: map.fiches[t]?.ressource ?? undefined, biome: map.fiches[t]?.biome });
   jeu.reglageCaisses = m === "campagne" ? (SC as { caisses?: boolean | { ressources?: string[] } }).caisses : undefined;
   astuces.viderNotions();
+  rappelHiverAn = -1;
   finDePartie = false;
   victoireA = 0;
   oublierChaos();
