@@ -439,6 +439,71 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .bqpied{position:absolute;left:0;right:0;bottom:-22px;text-align:center;font-size:11px;opacity:.55;letter-spacing:.04em}
 .m5 .restaurer{position:absolute;right:20px;top:34px;font-size:12px;opacity:.7;text-decoration:underline;background:none;border:0;color:inherit}
 .m5 .credits{font-size:12.5px;line-height:1.5;opacity:.85;max-height:250px;overflow:auto}
+/* D34 (Thomas, 23/12 22 h 09) : Paramètres, En savoir plus, Crédits, Pause, boutons de fin */
+.m5.jeu .fond{background:rgba(7,10,26,.74)!important}
+.m5 .panel{background:rgba(8,11,26,.84)!important;border:1px solid rgba(255,214,120,.45)!important;border-radius:10px!important;box-shadow:0 6px 20px rgba(0,0,0,.45)!important}
+.m5 .num{background:transparent!important;border-color:rgba(255,214,120,.55)!important;color:#ffd678!important}
+.m5 .btn{background:linear-gradient(180deg,#ffe9aa,#dcae4a);color:#2a1e08;border-color:#8c6a25;border-radius:7px}
+.m5 .btn.sec{background:rgba(255,214,120,.08);color:#ffd678;border-color:#ffd678;box-shadow:none}
+/* parametres */
+.m5 .prm{left:60px!important;right:60px!important;top:70px!important;bottom:24px;width:auto!important;height:auto!important;transform:none!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;gap:12px}
+.m5 .prm .onglets{width:176px;background:none;border:0;padding:0;gap:8px}
+.m5 .prm .onglets .kick,.m5 .prm h3,.m5 .prm .fermer{display:none}
+.m5 .prm .og{flex:1;gap:12px;padding:6px 14px;font-size:16.5px;border:1px solid rgba(255,214,120,.3);border-radius:10px;background:rgba(8,11,26,.7);color:#e9e0cc}
+.m5 .prm .og .num{width:34px;height:34px}.m5 .prm .og:not(.on) .num{border-color:rgba(255,214,120,.35)!important;color:#d9c48f!important}
+.m5 .prm .og.on{background:linear-gradient(100deg,rgba(110,82,32,.75),rgba(20,20,34,.88) 75%);border-color:#ffd678;color:#ffe7a3}
+.m5 .prm .contenu{border:1px solid rgba(255,214,120,.45);border-radius:10px;background:rgba(8,11,26,.84);padding:14px 26px;gap:0}
+.m5 .prm .contenu .ligne{flex:1;max-height:72px;border-bottom:1px solid rgba(255,214,120,.13)}
+.m5 .prm .contenu .ligne:last-child{border-bottom:0!important}
+.m5 .prm .contenu .ligne[style]{border-top:1px solid rgba(255,214,120,.3)!important;padding-top:0!important}
+.m5 .prm .ligne .nom{width:170px;font-size:17px}.m5 .prm .ligne .nom.ic svg{color:#ffd678}
+.m5 .prm .choix{margin-left:auto;gap:8px}
+.m5 .ch{background:rgba(255,214,120,.05)!important;border-color:rgba(255,214,120,.35)!important;color:#e9e0cc!important;border-radius:7px!important}
+.m5 .ch.on{background:linear-gradient(180deg,#ffe9aa,#dcae4a)!important;color:#2a1e08!important;border-color:#8c6a25!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.m5 .prm .choix .ch{height:40px}
+.m5 .vol .cb.on{background:linear-gradient(180deg,#ffe9aa,#dcae4a)}
+.m5 .vol .cb{border-color:rgba(255,214,120,.6)}
+.m5 .vol .pm{border-color:rgba(255,214,120,.55);color:#ffd678;background:transparent}
+.m5 .cur i{background:linear-gradient(180deg,#ffe3a0,#d3a748)}.m5 .cur i.o{background:rgba(255,214,120,.14)}
+.m5 .voile{background:rgba(4,6,16,.7)!important;inset:-400px!important;border-radius:0!important}.m5 .prm .contenu .ligne:nth-last-child(2){border-bottom-color:transparent}.m5 .prm .contenu:not(:has(.ligne[style])) .ligne:nth-last-child(2){border-bottom-color:rgba(255,214,120,.13)}.m5.jeu.plein .fond{background:rgba(9,14,34,.95)!important}.m5.jeu .haut{opacity:.9}
+.m5 .conf.panel{background:rgba(10,12,28,.97)!important;border-color:rgba(226,72,58,.7)!important}
+.m5 .conf.panel.accord,.m5 .conf.panel.bugf{border-color:rgba(255,214,120,.45)!important}
+.m5 .btn:disabled{opacity:.45;cursor:default;filter:none}
+/* fiche du chapitre : tient dans l'écran (bouton Jouer entier), l'illustration rétrécit si besoin, jamais le texte */
+.m5 .fiche{bottom:10px}.m5 .fiche .illu{height:auto;flex:0 1 112px;min-height:56px;overflow:hidden}.m5 .fiche .illu img{height:calc(100% - 8px)}.m5 .fiche .illu canvas.grav{height:calc(100% + 20px);width:auto;aspect-ratio:1/1}
+.m5 .fiche .fc{flex:none}
+/* pause */
+.m5 .pz{width:350px!important;padding:16px 20px 12px!important;gap:8px!important}
+.m5 .pz h2{display:flex;align-items:center;gap:12px;color:#ffd678;font-size:21px}
+.m5 .pz h2:before,.m5 .pz h2:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(255,214,120,.6),transparent)}
+.m5 .pz .date{border:0;padding:0;margin:-4px 0 3px;font-size:13px;opacity:.75}
+.m5 .pz .mis{background:rgba(255,214,120,.05);border:1px solid rgba(255,214,120,.35);box-shadow:none;height:50px}
+.m5 .pz .mis .chev{color:#ffd678}
+.m5 .pz .mis.prim{background:linear-gradient(180deg,#ffe9aa,#dcae4a);border-color:#8c6a25;color:#2a1e08;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.m5 .pz .mis.prim .num{color:#2a1e08!important;border-color:rgba(42,30,8,.55)!important}
+.m5 .pz .mis.prim .txt b{font-size:18px}
+.m5 .pz .bugp{font-size:12.5px;opacity:.7}
+/* en savoir plus */
+.sp{position:absolute;left:60px;right:60px;top:70px;bottom:24px;display:flex;gap:16px}
+.sp .g{flex:1;border:1px solid rgba(255,214,120,.45);border-radius:10px;background:radial-gradient(110% 70% at 50% 24%,rgba(120,150,215,.26),transparent 62%),rgba(8,11,26,.84);display:flex;flex-direction:column;align-items:center;padding:14px 16px 14px;text-align:center}
+.sp .g img{width:124px;height:124px;margin-top:4px;filter:drop-shadow(0 0 18px rgba(170,195,255,.35))}
+.sp .g b{font:600 25px 'Cormorant Garamond',Georgia,serif;letter-spacing:.2em;padding-left:.2em;margin-top:4px;white-space:nowrap}
+.sp .g .vadmin{font-size:13px;opacity:.7;margin-top:0;padding:10px 26px}
+.sp .g .btn{margin-top:auto;width:100%;font-size:17px;padding:8px}
+.sp .d{flex:1.35;display:flex;flex-direction:column;gap:9px}
+.sp .l{flex:1;display:flex;align-items:center;gap:16px;padding:0 16px;border:1px solid rgba(255,214,120,.45);border-radius:10px;background:rgba(8,11,26,.84);color:inherit;text-align:left}
+.sp .l .num{width:46px;height:46px}.sp .l .num svg{width:26px;height:26px}
+.sp .l div.t{flex:1}.sp .l b{display:block;font-weight:normal;font-size:18px}.sp .l small{font-size:13px;opacity:.7}
+.sp .l u{text-decoration:none;font-size:14px;padding:6px 14px;border-radius:7px;border:1px solid #ffd678;color:#ffd678;background:rgba(255,214,120,.08)}
+.sp .l.off{border-color:rgba(255,214,120,.25)}.sp .l.off .num,.sp .l.off b{opacity:.6}.sp .l.off u{border-color:rgba(232,220,196,.35);color:#d8cfbb;background:none;font-style:italic}
+.cr{position:absolute;left:60px;right:60px;top:70px;bottom:24px;padding:6px 26px;display:flex;flex-direction:column}
+.cr div{flex:1 1 auto;display:flex;align-items:center;gap:18px;border-bottom:1px solid rgba(255,214,120,.13);font-size:14px;line-height:1.35}
+.cr div:last-child{border:0}.cr em{font-style:normal;flex:0 0 116px;color:#ffd678;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+/* fin : parchemin valide inchange, seuls les boutons changent */
+.m5 .fin.parch .act{gap:9px}
+.m5 .fin.parch .act .btn{font-family:inherit;border-radius:7px;background:linear-gradient(180deg,#ffe9aa,#dcae4a);color:#2a1e08;border-color:#8c6a25;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 5px rgba(60,40,10,.4)}
+.m5 .fin.parch .act .btn.sec{background:linear-gradient(180deg,#1b2140,#0c1024);color:#ffd678;border-color:#b08a3c;box-shadow:0 2px 5px rgba(60,40,10,.4)}
+.m5 .fin.parch .act .btn.sec.verrou{opacity:.6;color:#d8cfbb}
 `;
 
 type Ecran = "menu" | "jouer" | "boutique" | "campagne" | "savoir" | "credits" | "pause" | "prm" | "conf" | "fin" | "accord" | "bug" | "libre" | "succes" | "admin";
@@ -721,6 +786,7 @@ export class Menu {
       }
     } else this.decor.montrer(false);
     this.root.classList.toggle("principal", e === "menu");
+    this.root.classList.toggle("plein", e === "prm" || e === "conf");
     this.root.classList.add("on");
     this.echelle();
     this.sc.innerHTML = this.html(e);
@@ -760,8 +826,6 @@ export class Menu {
     // C161 (Thomas, 2026-12-18) : un seul retour pour les écrans plein écran, le bouton rond de la carte de campagne,
     // en haut à gauche ; dans les cadres, « ‹ Retour » en bas à gauche ; les paramètres gardent leur croix
     const retour = `<div class="titrecamp"><button class="dos" data-a="retour" aria-label="${t("Retour")}">‹</button></div>`;
-    // C149 : dans les cadres (En savoir plus, crédits), le retour se pose en bas à gauche du cadre
-    const retourBas = `<button class="retour bas" data-a="retour">‹ ${t("Retour")}</button>`;
     const mis = (ic: string, titre: string, sous: string, act: string, cls = "", chev = true) =>
       `<button class="mis ${cls}" data-a="${act}"><div class="num">${ic}</div><div class="txt"><b>${t(titre)}</b>${sous ? `<span>${sous}</span>` : ""}</div>${chev ? '<div class="chev">›</div>' : ""}</button>`;
     const gagnees = this.gagnees();
@@ -848,20 +912,25 @@ ${carte("Campagne", "guetteur", t("Campagne 2"), "5 chapitres", "1,99 €")}${ca
 <div class="fiche panel"><div class="illu"><img src="${gravure(m.grav)}" alt=""></div><div class="fc"><div class="kick">${t("Chapitre")} ${v + 1}</div><b>${t(m.nom)}</b><div class="desc">${t(m.txt)}</div>${ficheCarte(v + 1, t)}<div class="mres">${t("Votre meilleur résultat :")} ${res}</div>${ouverte ? `<button class="btn" data-a="mission">${t("Jouer")}</button>` : `<div class="verrou"><svg width="18" height="20" viewBox="-6 -6 12 14">${CAD}</svg><span>${v < ECRITES ? t("Terminez d'abord le chapitre {n}").replace("{n}", String(v)) : t("Bientôt disponible")}</span></div>`}</div></div>`;
     }
     if (e === "savoir") {
-      return `<div class="liste panel"><div class="kick" style="text-align:center">${t("En savoir plus")}</div>
-${mis(I.livre, "Crédits", t("équipe, polices, sons et musiques libres"), "credits")}
-${mis(I.coeur, "Devenir mécène", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}
-${mis(I.etoile, "Laisser un avis", `<i class="soon">${t("bientôt")}</i>`, "", "ferme", false)}
-${mis(I.drapeau, "Partager le jeu", t("envoyer le lien à un ami"), "partager")}
-<div class="vadmin">Moon Crown · LTH Studio · ${t("version")} ${esc(__VERSION__)}</div>${retourBas}</div>`;
+      // D34 : grande carte du jeu à gauche, liens à droite ; la ligne de version garde l'entrée du mode admin (7 touchers)
+      const l = (ic: string, b: string, sous: string, u: string, act: string, off = false) =>
+        `<button class="l${off ? " off" : ""}"${act ? ` data-a="${act}"` : " disabled"}><div class="num">${ic}</div><div class="t"><b>${t(b)}</b>${sous ? `<small>${sous}</small>` : ""}</div><u>${t(u)}</u></button>`;
+      return `${retour}<div class="haut kick">${t("En savoir plus")}</div><div class="sp"><div class="g"><img src="${__LUNE_COURONNE__}" alt=""><b>MOON CROWN</b><div class="vadmin">LTH Studio · ${t("version")} ${esc(__VERSION__)}</div><button class="btn" data-a="partager">${t("Partager le jeu")}</button></div><div class="d">
+${l(I.livre, "Crédits", t("équipe, polices, sons et musiques libres"), "Voir", "credits")}
+${l(I.coeur, "Devenir mécène", "", "Bientôt", "", true)}
+${l(I.etoile, "Laisser un avis", "", "Bientôt", "", true)}</div></div>`;
     }
     if (e === "credits") {
-      return `<div class="liste panel"><div class="kick" style="text-align:center">${t("Crédits")}</div><div class="credits">
-<b>Moon Crown</b> · LTH Studio<br>${t("Conception : Thomas. Code, cartes et textes : Thomas avec Claude.")}<br>
-${t("Polices : IM Fell English (Igino Marini) et Cormorant Garamond, licence SIL OFL.")}<br>
-${t("Illustrations des événements : gravures produites pour le jeu.")}<br>
-${t("Musiques : emmama (Haunting Piano), cynicmusic (Dark Forest) et cinameng (Dark Heart), CC0, OpenGameArt ; OB-LIX (Island of the Lost), Pixabay.")}<br>
-${t("Sons : enregistrements libres CC0 (OpenGameArt, Kenney, BigSoundBank).")}</div>${retourBas}</div>`;
+      // D34 : mêmes textes, rangés en 5 lignes (le nom à gauche, le détail à droite)
+      const corps = (x: string, maj = false) => { const v = tr(x); const k = v.indexOf(":"); const r = (k < 0 ? v : v.slice(k + 1)).trim(); return esc(maj ? r.charAt(0).toUpperCase() + r.slice(1) : r); };
+      const lignes: [string, string][] = [
+        [t("Jeu"), `Moon Crown, LTH Studio. ${t("Conception : Thomas. Code, cartes et textes : Thomas avec Claude.")}`],
+        [t("Illustrations"), corps("Illustrations des événements : gravures produites pour le jeu.", true)],
+        [t("Polices"), corps("Polices : IM Fell English (Igino Marini) et Cormorant Garamond, licence SIL OFL.")],
+        [t("Musiques"), corps("Musiques : emmama (Haunting Piano), cynicmusic (Dark Forest) et cinameng (Dark Heart), CC0, OpenGameArt ; OB-LIX (Island of the Lost), Pixabay.")],
+        [t("Sons"), corps("Sons : enregistrements libres CC0 (OpenGameArt, Kenney, BigSoundBank).", true)],
+      ];
+      return `${retour}<div class="haut kick">${t("Crédits")}</div><div class="cr panel">${lignes.map(([a, b]) => `<div><em>${a}</em><span>${b}</span></div>`).join("")}</div>`;
     }
     if (e === "pause") {
       const r = this.actions.resume();
@@ -901,7 +970,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
         c = `<h3>${t("Jeu")}</h3>
 <div class="ligne"><div class="nom">${t("Astuces")}<small>${t("bulles d'aide")}</small></div>${choix("astuces", [["1", "Oui", PREFS.lire("astuces", true)], ["0", "Non", !PREFS.lire("astuces", true)]])}</div>${this.statsHtml(choix)}
 <div class="ligne" style="margin-top:auto;border-top:1px solid rgba(225,210,175,.15);padding-top:12px"><div class="nom" style="flex:1;width:auto">${t("Effacer la progression")}<small>${t("campagne, étoiles et succès")}</small></div><button class="btn danger" data-a="effacer">${t("Effacer…")}</button></div>`;
-      const prm = `<div class="prm panel"><div class="onglets"><div class="kick">${t("Paramètres")}</div>${og(0, I.hp, "Son")}${og(1, I.oeil, "Affichage")}${og(3, I.globe, "Langue")}${og(2, I.manette, "Jeu")}</div><div class="contenu"><button class="fermer" data-a="retour">✕</button>${c}</div>${e === "conf" ? '<div class="voile"></div>' : ""}</div>`;
+      const prm = `${retour}<div class="haut kick">${t("Paramètres")}</div><div class="prm panel"><div class="onglets">${og(0, I.hp, "Son")}${og(1, I.oeil, "Affichage")}${og(3, I.globe, "Langue")}${og(2, I.manette, "Jeu")}</div><div class="contenu">${c}</div>${e === "conf" ? '<div class="voile"></div>' : ""}</div>`;
       if (e === "prm") return prm;
       return `${prm}<div class="conf panel"><div class="etapes"><span>1 · ${t("Effacer…")}</span><span class="on">2 · ${t("Confirmer")}</span></div><h2>${t("Effacer toute la progression ?")}</h2>
 <p>${t("Chapitres, étoiles et succès seront perdus. On ne pourra pas revenir en arrière.")}</p>

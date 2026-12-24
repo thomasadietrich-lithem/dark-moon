@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.432 (2026-12-24)
+- D34 (Thomas) : Paramètres, En savoir plus, Crédits, Pause et boutons de fin de partie au nouveau style du menu (encre et or). Paramètres : titre en haut et bouton rond de retour, voile presque opaque en partie. En savoir plus : carte du jeu et trois lignes ; l'entrée du mode admin reste sur la ligne de version. Crédits rangés en 5 lignes. Pause : « Reprendre » en or. Fin de partie : seuls les boutons changent.
+- Fiche du chapitre de la carte de campagne : le bouton Jouer n'est plus coupé en bas de l'écran (l'illustration rétrécit si besoin).
+- « Aider à améliorer le jeu ? » et « Signaler un bug » : liseré doré ; « Envoyer » grisé tant que la zone est vide.
+
 ## 0.0.431 (2026-12-24)
 - Thomas : plus d'annonce « Ne tardez pas : au bout d'un moment, la Peur ne s'arrête plus de monter » au lancement d'une partie libre.
 
