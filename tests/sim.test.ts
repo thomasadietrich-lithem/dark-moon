@@ -874,6 +874,34 @@ test("C453 : une escouade qui entre sur une case ennemie réveille les bandes vo
   assert.ok(B.bandes.indexOf(b) < 0 || b.tuile === 14);
 });
 
+test("D14 : provoquer une bande endormie voisine l'attire sur la case de l'escouade, où le combat a lieu", async () => {
+  const { Bataille, PROVOCATION_ATTENTE } = await import("../src/core/combat");
+  const carte = grille6();
+  const B = new Bataille();
+  B.rngEtat = 7;
+  const b = B.ajouterBande("morts", 2, 15, 0);
+  B.corruption[15] = 100;
+  b.dort = true;
+  b.ne = -10;
+  const allies = [{ id: 1, tuile: 14, pv: 30 }];
+  B.avance(1, allies, 1, carte);
+  assert.equal(b.dort, true);
+  // pas de provocation vers une case qui n'est pas voisine
+  assert.ok(B.refusProvocation(b, 2, 2, carte));
+  assert.equal(B.provoquer(b, 14, 2, carte), true);
+  assert.equal(b.dort, false);
+  assert.equal(b.vers, 14);
+  // attente avant une nouvelle provocation
+  assert.ok(B.refusProvocation(b, 14, 2 + PROVOCATION_ATTENTE - 1, carte));
+  let combat = false;
+  for (let j = 3; j <= 40 && !combat; j++) {
+    B.avance(j, allies, 1, carte);
+    combat = B.combats.some((c) => c.tuile === 14) || !B.bandes.includes(b);
+  }
+  assert.ok(combat, "le combat a lieu sur la case de l'escouade");
+  assert.equal(B.combats.some((c) => c.tuile === 15), false);
+});
+
 test("C453 : une bande qui a fini d'annexer s'endort, et se rendort 10 jours après la provocation", async () => {
   const { Bataille, EVEIL_JOURS } = await import("../src/core/combat");
   const carte = grille6();

@@ -71,7 +71,7 @@ import { FINAL, OBJECTIFS, chargerObjectifs, type EtatObjectif } from "./data/ob
 import { WidgetObjectif } from "./ui/objectif";
 import { AlerteFamine } from "./ui/alerte";
 import { ecrire, effacer, lire } from "./core/sauvegarde";
-import { ANNONCE_DEPART, ARMES_DEGATS, PURIFICATION_JOUR, Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
+import { ANNONCE_DEPART, ARMES_DEGATS, PROVOCATION_ATTENTE, PURIFICATION_JOUR, Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
 import { avancerPatrouilles, prixRemise, type MondePatrouille } from "./sim/patrouille";
 import { chiffre, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
@@ -888,6 +888,39 @@ function choixPurifier(id: number): Choix | null {
     valider: () => purifier(id),
   };
 }
+/**
+ * D14 (Thomas, 2026-12-24 10 h 37 : « elle doit s'activer en cliquant sur la cellule au sein de laquelle les symboles
+ * sont placés… la même roue que d'habitude… un bouton dédié ») : attirer une bande voisine sur la case d'une escouade.
+ */
+function bandeProvocable(id: number): Bande | undefined {
+  if (map.hidden.has(id) || map.statuts.get(id) === "possede") return undefined;
+  return jeu.bataille.bandes.find((b) => b.tuile === id && b.pv > 0 && !b.gardien && (b.vers === undefined || b.vers === id));
+}
+function escouadeVoisine(id: number) {
+  const v = graphe.voisins(id);
+  return jeu.escouades.find((e) => e.vers === undefined && (e.pv ?? 1) > 0 && e.tuile !== id && v.includes(e.tuile));
+}
+function choixProvoquer(id: number): Choix | null {
+  const b = bandeProvocable(id);
+  if (!b) return null;
+  const e = escouadeVoisine(id);
+  const refus = !e ? "Aucune escouade à côté" : jeu.bataille.refusProvocation(b, e.tuile, horloge.jour, graphe);
+  const reste = Math.max(1, Math.ceil((b.provoqueA ?? 0) + PROVOCATION_ATTENTE - horloge.jour));
+  return {
+    picto: "porte_voix", nom: tr("Provoquer"), detail: "", sansDuree: true, duree: 0, prix: {}, action: tr("Provoquer"),
+    bloque: refus ? tr(refus).replace("{n}", String(reste)) : undefined, gris: !!refus,
+    valider: () => provoquer(id),
+  };
+}
+function provoquer(id: number): boolean {
+  const b = bandeProvocable(id);
+  const e = escouadeVoisine(id);
+  if (!b || !e || !jeu.bataille.provoquer(b, e.tuile, horloge.jour, graphe)) { son.jouer("action_impossible"); return false; }
+  // le cor : la corne d'alarme (C375) en attendant un son dédié
+  son.jouer("alarme");
+  map.select(null);
+  return true;
+}
 function purifier(id: number): boolean {
   const f = foyerSur(id);
   if (!f || f.gardiens?.some((g) => jeu.bataille.bandes.some((b) => b.id === g && b.pv > 0))) return false;
@@ -1496,6 +1529,9 @@ function jeuTap(mx: number, my: number): void {
   if (!radial) return;
   const fin = (c: Choix): Choix => ({ ...c, valider: () => c.valider() });
   const [sx, sy] = map.centreEcran(id, cam);
+  // D14 (Thomas, 2026-12-24 10 h 37) : on touche la case d'une bande ennemie : la roue habituelle, avec « Provoquer »
+  const prov = choixProvoquer(id);
+  if (prov) { radial.source = () => (map.selected === id ? [choixProvoquer(id)].filter((c): c is Choix => !!c).map(fin) : []); return ouvrirRoue(id, sx, sy, [fin(prov)]); }
   // C547 : une escouade sur un foyer : la roue propose seulement « Purifier »
   const pur = choixPurifier(id);
   // C547 (Thomas, 2026-12-22 9 h 05 : « comme s'il y avait une roue de construction ») : vraie roue, un seul secteur

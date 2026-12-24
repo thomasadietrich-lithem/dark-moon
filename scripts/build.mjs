@@ -138,6 +138,8 @@ if (process.argv.includes("--tests")) {
         // feu de broussailles (I3) et mains jointes de Purifier (Thomas, 2026-12-22 10 h 23 et 10 h 35, fil PICTOS)
         incendie: { 64: uri("art/export/outils/incendie_verre_64.webp", "image/webp"), 128: uri("art/export/outils/incendie_verre_128.webp", "image/webp") },
         purifier: { 64: uri("art/export/outils/purifier_verre_64.webp", "image/webp"), 128: uri("art/export/outils/purifier_verre_128.webp", "image/webp") },
+        // D14 : porte-voix de « Provoquer » (Thomas, 2026-12-24 12 h 02, fil PICTOS)
+        porte_voix: { 64: uri("art/export/outils/porte_voix_verre_64.webp", "image/webp"), 128: uri("art/export/outils/porte_voix_verre_128.webp", "image/webp") },
       }),
       // pictos de l'onglet Militaire de l'arbre (fil assets, validés par Thomas le 2026-12-16)
       __PICTOS_TECHNOS__: JSON.stringify(Object.fromEntries(["milice", "soldats", "chevaliers", "armes1", "armes2", "armes3", "torches", "braseros", "palissade", "remparts", "barques", "incendie", "purifier", ...["age1", "age2", "age3", "age4", "age5", "moulin", "champs", "elevage", "peche", "bucheron", "argiliere", "taille", "mine"].map((k) => `t_${k}`)].map((k) => [k, { 64: uri(`art/export/technos/${k}_64.webp`, "image/webp"), 128: uri(`art/export/technos/${k}_128.webp`, "image/webp") }]))),

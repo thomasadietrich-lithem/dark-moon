@@ -94,6 +94,8 @@ export interface Bande {
   lune?: boolean;
   /** C453 : case annexée par cette bande, où elle dort. */
   dortSur?: number;
+  /** D14 : jour de la dernière provocation par le joueur (attente de PROVOCATION_ATTENTE jours). */
+  provoqueA?: number;
 }
 
 /**
@@ -121,6 +123,8 @@ export const SOUTIEN = { bonus: 0.25, max: 2 };
 export const SOUTIEN_ENNEMI = { bonus: 0.15, max: 1 };
 /** C453 : une bande réveillée se rendort après 10 jours sans provocation. */
 export const EVEIL_JOURS = 10;
+/** D14 (Thomas, 2026-12-24 10 h 37) : attente entre deux provocations d'une même bande. */
+export const PROVOCATION_ATTENTE = 10;
 
 export interface Combat {
   tuile: number;
@@ -724,6 +728,30 @@ export class Bataille {
     b.depart = jour + ANNONCE_DEPART;
     b.arrivee = b.depart + STATS_FAMILLE[b.famille].marche;
     return true;
+  }
+  /**
+   * D14 : pourquoi la bande ne peut pas être provoquée vers la case voisine `vers` (texte en français), ou null.
+   * Une bande à but écrit (torches, marche, gardien) ne se laisse pas attirer, comme pour la provocation par contact.
+   */
+  refusProvocation(b: Bande, vers: number, jour: number, carte: { voisins(id: number): number[] }): string | null {
+    if (b.pv <= 0) return "Bande vaincue";
+    if (b.provoqueA !== undefined && jour < b.provoqueA + PROVOCATION_ATTENTE) return "Provocation possible dans {n} j";
+    if (b.vers !== undefined) return "Bande déjà en marche";
+    if (this.combatSur(b.tuile)) return "Bande déjà au combat";
+    if (b.butFixe || b.incendie || b.gardien) return "Cette bande ne se laisse pas attirer";
+    if (!carte.voisins(b.tuile).includes(vers)) return "Pas de passage jusqu'à votre escouade";
+    if (this.bandes.some((o) => o !== b && o.pv > 0 && (o.vers ?? o.tuile) === vers)) return "Une autre bande vient déjà";
+    return null;
+  }
+  /** D14 : la bande s'éveille, annonce son départ (flèche rouge) et vient combattre sur la case `vers`. */
+  provoquer(b: Bande, vers: number, jour: number, carte: { voisins(id: number): number[] }): boolean {
+    if (this.refusProvocation(b, vers, jour, carte)) return false;
+    if (b.dort) b.eveilA = jour;
+    b.dort = false;
+    b.eveilJusqu = jour + EVEIL_JOURS;
+    b.corrompt = false;
+    b.provoqueA = jour;
+    return this.lancerPas(b, vers, jour, carte);
   }
   /** C543 : cases d'eau (lacs), posées à chaque avance ; jamais un but de marche. */
   private eau: (id: number) => boolean = () => false;
