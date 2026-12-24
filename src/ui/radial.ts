@@ -186,6 +186,8 @@ export class MenuCirculaire {
       .rad .it.ndr>span,.rad .it.nga>span{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap}
       .rad .it.ndr>span{left:calc(100% + 5px);text-align:left}
       .rad .it.nga>span{right:calc(100% + 5px);text-align:right}
+      /* D88: side label hidden while its ribbon is open */
+      .rad .it.sel.ndr>span,.rad .it.sel.nga>span{visibility:hidden}
       .rad .it.dessous{opacity:.22;transition:opacity .15s}
       .rad .fi.court::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:rgba(255,214,120,.45)}`;
     document.head.appendChild(css);

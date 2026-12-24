@@ -164,7 +164,12 @@ export function poserLuneNoire(v: { jour: number; annonce: number } | null): voi
 }
 /** Vrai si la pleine lune de ce jour (absolu) est la Lune Noire. */
 export function estLuneNoire(j: number): boolean {
-  return !!luneNoire && Math.abs(j - luneNoire.jour) < 4;
+  return !!luneNoire && (Math.abs(j - luneNoire.jour) < 4 || (noireEnCours && j >= luneNoire.jour));
+}
+/** D92 : la Lune Noire reste levée tant que son objectif n'est pas rempli. */
+let noireEnCours = false;
+export function poserNoireEnCours(v: boolean): void {
+  noireEnCours = v;
 }
 export function poserEcheanceFrise(j: number | null): void {
   echeanceFrise = j;

@@ -1257,8 +1257,8 @@ export class AnimatedMap {
       g.strokeStyle = "#ffd678";
       g.lineWidth = 1.3 * px;
       g.stroke();
-      // la petite longue-vue reste posée près de la citadelle
-      picto(g, "longuevue", cit.x + 26 * px, cit.y + 14 * px, 8 * px, 1, "couleur");
+      // D89 (Thomas, 2026-12-24 17 h 03 : « une impression de la longue vue sur la citadelle ») : plus de petite longue-vue
+      // posée sur la citadelle ; seule la lentille qui fouille la brume se voit
       g.restore();
     }
   }

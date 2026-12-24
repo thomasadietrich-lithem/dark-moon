@@ -55,7 +55,7 @@ import { courbe, relever } from "./core/releves";
 import { decrocher, type ProfilSucces } from "./core/succes";
 import { TRAMES } from "./data/trames";
 import { FenetreEvenement, gravureUrl } from "./ui/evenement";
-import { poserEcheanceFrise, poserLuneNoire } from "./render/frise";
+import { poserEcheanceFrise, poserLuneNoire, poserNoireEnCours } from "./render/frise";
 import type { Effets, Evenement } from "./data/scenarios/s01";
 import { S01, type ElementCarte, type Scenario } from "./data/scenarios/s01";
 import { scenarioDe, MISSIONS, DEF, ageDepart, recherchesDepart } from "./data/missions";
@@ -875,6 +875,10 @@ function ennemiSur(id: number): boolean {
 }
 
 /** C547 : le foyer actif d'une case, s'il y en a un. */
+/** D90 : un gardien de foyer encore en vie et encore de garde (D85 : après GARDIEN_JOURS, il rôde et ne garde plus). */
+function gardienActif(id: number): boolean {
+  return jeu.bataille.bandes.some((b) => b.id === id && b.pv > 0 && !!b.gardien);
+}
 function foyerSur(id: number): Foyer | undefined {
   return ((jeu.foyers ?? []) as Foyer[]).find((f) => f.tuile === id && !f.eteint);
 }
@@ -887,7 +891,7 @@ function choixPurifier(id: number): Choix | null {
   const f = foyerSur(id);
   if (!f || !foyersEnJeu()) return null;
   if (!jeu.escouades.some((e) => e.tuile === id && e.vers === undefined && (e.pv ?? 1) > 0)) return null;
-  const enCours = !!f.gardiens?.some((g) => jeu.bataille.bandes.some((b) => b.id === g && b.pv > 0));
+  const enCours = !!f.gardiens?.some((g) => gardienActif(g));
   return {
     picto: "purifier", nom: tr("Purifier"), detail: "", sansDuree: true, duree: 0, prix: {}, action: tr("Purifier"),
     bloque: enCours ? tr("Gardiens à vaincre") : undefined, gris: enCours,
@@ -936,7 +940,7 @@ function provoquer(id: number): boolean {
 const GARDIEN_FORCE = 0.5, GARDIEN_JOURS = 30;
 function purifier(id: number): boolean {
   const f = foyerSur(id);
-  if (!f || f.gardiens?.some((g) => jeu.bataille.bandes.some((b) => b.id === g && b.pv > 0))) return false;
+  if (!f || f.gardiens?.some((g) => gardienActif(g))) return false;
   const B = jeu.bataille;
   const an = anneeDu(horloge.jour) + 1;
   f.gardiens = [];
@@ -962,7 +966,9 @@ function empechement(id: number): string | undefined {
   const B = jeu.bataille;
   // âge I : aucune escouade possible (graine libre:64, « Purifiez d'abord » sans moyen de le faire) ; on dit le vrai pas suivant
   const sansTroupe = !jeu.escouades.length && !ESCOUADES_PAR_AGE[jeu.age];
-  if (B.bandes.some((b) => b.tuile === id || b.vers === id) || B.combats.some((c) => c.tuile === id)) return tr(sansTroupe ? "Passez à l'âge II pour recruter une escouade" : "Chassez l'ennemi d'abord");
+  // D91 : une région d'eau hors gel n'a jamais de bande (horsDuLac) : rien à chasser
+  const lacLibre = map.caseDEau(id) && !map.gele;
+  if (!lacLibre && (B.bandes.some((b) => b.tuile === id || b.vers === id) || B.combats.some((c) => c.tuile === id))) return tr(sansTroupe ? "Passez à l'âge II pour recruter une escouade" : "Chassez l'ennemi d'abord");
   if (foyerSur(id)) return tr(sansTroupe ? "Passez à l'âge II pour recruter une escouade" : "Purifiez d'abord");
   const c = B.corruption[id] ?? 0;
   if (c <= 0) return undefined;
@@ -1998,7 +2004,7 @@ function draw(): void {
         SANG_DATE.ajout = !!lc?.continuer;
         SANG_DATE.ecartMin = (lc?.ecart_min_mois ?? 2) * 30;
       }
-      else if (!ld) { SANG_DATE.force = null; poserLuneNoire(null); }
+      else if (!ld) { SANG_DATE.force = null; poserLuneNoire(null); noireCourante = null; }
       else {
         // s05 rév. 4 : une liste (une date par rang) ; s03 garde un objet seul
         const liste = (Array.isArray(ld) ? ld : [ld]).slice().sort((a, b) => (a.rang ?? 1) - (b.rang ?? 1));
@@ -2022,6 +2028,7 @@ function draw(): void {
         SANG_DATE.force = jours;
         lunesEcrites = jours;
         poserLuneNoire(noire);
+        noireCourante = noire;
         // C462 (s03 rév. 32, s05 rév. 34) : les lunes écrites s'ajoutent au calendrier, qui continue (écart minimal en mois)
         const lc = (SC as { lunes_calendrier?: { continuer?: boolean; ecart_min_mois?: number } }).lunes_calendrier;
         // C559 (fil TROUPES, M5 2026-12-22) : pendant « tenir » et la fin, plus de lune du calendrier : la Lune Noire seule
@@ -2029,9 +2036,14 @@ function draw(): void {
         SANG_DATE.ecartMin = (lc?.ecart_min_mois ?? 2) * 30;
       }
     }
-    map.sang = estLuneDeSang(horloge.jour);
-    // la nuit d'une lune de sang fait monter la peur, une fois
-    const nuitSang = map.sang && map.nuit > 0.5;
+    // D92 : la Lune Noire reste levée (ciel, champs sans blé) tant que l'objectif « tenir » n'est pas rempli
+    const noireLongue = noireEnCours();
+    if (noireLongue && !jeu.sansBle) journal.ajouter("alerte", tr("La Lune Noire ne se couche pas"), tr("Tant qu'elle reste levée, les champs ne donnent plus de blé. Abattez les bandes pour la faire se coucher."));
+    jeu.sansBle = noireLongue;
+    poserNoireEnCours(noireLongue);
+    map.sang = estLuneDeSang(horloge.jour) || noireLongue;
+    // la nuit d'une lune de sang fait monter la peur, une fois ; une Lune Noire qui dure ne le refait pas chaque nuit
+    const nuitSang = map.sang && map.nuit > 0.5 && !(noireLongue && noireCourante && horloge.jour > noireCourante.jour + 3);
     // C366 (Thomas, 2026-12-20 15 h 28) : la nuit de lune de sang, le temps ralentit et l'écran rougit sur les bords
     {
       const f = map.sang ? map.nuit : 0;
@@ -2634,6 +2646,20 @@ function envoyerEclaireur(k: string): void {
   cam.focus((cit.x + f.x) / 2, (cit.y + f.y) / 2, Math.min(cam.zoom, 1.1));
 }
 
+/** D91 : hors gel, aucune bande sur un lac ni en marche vers un lac. */
+function horsDuLac(bandes: Bande[]): void {
+  for (const b of bandes) {
+    if (b.vers !== undefined && b.vers !== b.tuile && map.caseDEau(b.vers)) { b.vers = undefined; b.depart = undefined; b.arrivee = undefined; }
+    if (!map.caseDEau(b.tuile)) continue;
+    const f = map.fiches[b.tuile];
+    const rives = map.voisinsAPied(b.tuile, false).filter((j) => !map.fermees.has(j) && !map.caseDEau(j));
+    if (!rives.length) continue;
+    const d = (j: number) => Math.hypot(map.fiches[j].x - f.x, map.fiches[j].y - f.y);
+    b.tuile = rives.sort((x, y) => d(x) - d(y))[0];
+    b.vers = undefined; b.depart = undefined; b.arrivee = undefined;
+  }
+}
+
 function centrer(): void {
   const z = map.zonePossedee() ?? map.zoneDecouverte();
   if (!z) return cam.reset();
@@ -2931,6 +2957,18 @@ let cleFermees = "\u0000";
 const CORPS_REPOS = 90;
 /** s05 rév. 54 : jours des lunes de sang écrites (lune_sang_date), par rang ; vide sans lunes écrites. */
 let lunesEcrites: number[] = [];
+/** D92 : la Lune Noire posée par le calendrier (jour de la pleine lune). */
+let noireCourante: { jour: number; annonce: number } | null = null;
+/**
+ * D92 (Thomas, 2026-12-24 17 h 10 : « on va la faire durer tant que l'objectif n'a pas été réalisé. Production de blé
+ * devient impossible. ») : passée sa nuit, la Lune Noire reste levée jusqu'à ce que le dernier objectif du chapitre
+ * (« Abattre 5 bandes de squelettes pour faire revenir la lune ») soit rempli.
+ */
+function noireEnCours(): boolean {
+  if (!noireCourante || jeu.mode !== "campagne" || !(SC as { vagues_finales?: unknown }).vagues_finales) return false;
+  const fin = OBJECTIFS[OBJECTIFS.length - 1]?.id;
+  return !!fin && horloge.jour >= noireCourante.jour - 0.5 && jeu.objFin[fin] === undefined;
+}
 function majFermees(ecrit = jeu.mode === "campagne" || !!jeu.graine): void {
   const base = ecrit ? (SC as { regions_fermees?: number[] }).regions_fermees ?? [] : [];
   const jusqua = ecrit ? (SC as { fermees_jusqu_a?: FermetureJusqua[] }).fermees_jusqu_a ?? [] : [];
@@ -2986,7 +3024,7 @@ function verifierPurifications(): void {
   // C567 (Thomas, 2026-12-22 11 h 21) : une escouade qui quitte la case ou tombe avant le dernier gardien fait échouer la
   // purification : un message, une fois ; les gardiens rentrent dans le foyer, qu'on peut purifier de nouveau
   for (const f of (jeu.foyers ?? []) as (Foyer & { par?: number })[]) {
-    if (f.eteint || !f.gardiens?.some((g) => B.bandes.some((b) => b.id === g && b.pv > 0))) continue;
+    if (f.eteint || !f.gardiens?.some((g) => gardienActif(g))) continue;
     if (jeu.escouades.some((e) => e.tuile === f.tuile && e.vers === undefined && (e.pv ?? 1) > 0)) continue;
     const vaincue = f.par !== undefined && !jeu.escouades.some((e) => e.id === f.par);
     B.bandes = B.bandes.filter((b) => !f.gardiens!.includes(b.id));
@@ -3003,7 +3041,8 @@ function majFoyersJeu(): void {
   jeu.foyers = majFoyers((jeu.foyers ?? []) as Foyer[], {
     sources: sourcesFoyers(),
     possede: (id) => map.statuts.get(id) === "possede",
-    vivante: (id) => B.bandes.some((b) => b.id === id && b.pv > 0),
+    // D90 : un gardien parti rôder (D85, après sa garde) ne retient plus le foyer : il s'éteint
+    vivante: (id) => gardienActif(id),
     touche: (id) => jeu.escouades.some((e) => e.tuile === id) || B.combats.some((c) => c.tuile === id),
   }, horloge.jour);
   // C558 (Thomas, 2026-12-22 10 h 23 : « ça augmente l'influence du clergé ») : un foyer purifié (dernier gardien
@@ -3510,6 +3549,9 @@ function combats(): void {
   B.plafondCranes = plafondCranes();
   B.surprisesMax = jeu.mode === "campagne" ? (SC as { surprises_max?: number }).surprises_max : undefined;
   B.armes = ARMES_DEGATS[Math.min(3, arbre ? niveauLigne(arbre.acquis, "armes") : 0)];
+  // D91 (Thomas, 2026-12-24 17 h 08 : « Il ne devrait pas y avoir la possibilité pour un ennemi d'aller sur un lac en
+  // été ») : hors gel, une bande restée sur un lac regagne tout de suite la rive la plus proche, et aucune ne marche vers un lac
+  if (!map.gele) horsDuLac(B.bandes);
   const morts = B.avance(horloge.jour, jeu.escouades, jeu.rangMilitaire, graphe);
   // C590 : une escouade croisée par une bande revient sur sa case en marchant, depuis l'endroit où elle est
   if (jeu.escouades.some((e) => e.demiTour)) {

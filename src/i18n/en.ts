@@ -582,6 +582,8 @@ export const EN: Record<string, string> = {
   "Régions perdues": "Lost regions",
   "Morts-vivants sur vos terres": "Undead on your lands",
   "Bandes apparues": "Bands appeared",
+  "La Lune Noire ne se couche pas": "The Black Moon will not set",
+  "Tant qu'elle reste levée, les champs ne donnent plus de blé. Abattez les bandes pour la faire se coucher.": "While it stays up, the fields yield no wheat. Cut down the bands to make it set.",
   "Nourriture : réserve vide, la famine fait monter la Peur chaque mois.": "Food: stock empty, famine raises Fear every month.",
   "Bois : réserve vide, le froid fait monter la Peur chaque mois.": "Wood: stock empty, the cold raises Fear every month.",
   "Nourriture : il en manque {n} par mois, réserve vide dans {m} mois.": "Food: {n} short per month, stock empty in {m} months.",

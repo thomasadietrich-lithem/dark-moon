@@ -1553,6 +1553,25 @@ test("D86 : chapitre 5, le départ paie assez de braseros pour le premier object
   const sc = S5 as unknown as { depart: Record<string, number>; peur_depart: number; objectifs: { mesure?: { type?: string; seuil?: number } }[] };
   const m = sc.objectifs[0].mesure!;
   assert.equal(m.type, "peur_sous");
-  const braseros = Math.ceil((sc.peur_depart - m.seuil! + 1) / 3);
+  // objectif atteint à Peur <= seuil (src/data/objectifs.ts), -3 par brasero
+  const braseros = Math.ceil((sc.peur_depart - m.seuil!) / 3);
   assert.ok((sc.depart.argile ?? 0) >= braseros * 4, `${braseros} braseros à 4 briques : il en faut ${braseros * 4}, le départ en donne ${sc.depart.argile ?? 0}`);
+});
+
+test("D85 / D90 : un gardien de foyer reste sur sa région, puis rôde et ne garde plus le foyer (qui peut s'éteindre)", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  const { majFoyers } = await import("../src/sim/foyers");
+  const B = new Bataille();
+  const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 10), possede: (id: number) => id === 0, distance: () => 1, citadelle: 0 };
+  const b = B.ajouterBande("morts", 1, 6, 0);
+  Object.assign(b, { gardien: true, gardienJusqu: 30, butFixe: true, but: "cible", cible: 6, dort: false, corrompt: false });
+  for (let j = 1; j < 30; j += 0.5) B.avance(j, [], 0, carte);
+  assert.equal(b.tuile, 6, "garde sa région pendant 30 jours");
+  for (let j = 30; j < 34; j += 0.5) B.avance(j, [], 0, carte);
+  assert.equal(!!b.gardien, false, "puis ne garde plus");
+  // majFoyers avec la règle du jeu (gardien encore de garde) : le foyer s'éteint
+  const f = { tuile: 6, force: 1, depuis: 0, gardiens: [b.id] };
+  const actif = (id: number) => B.bandes.some((x) => x.id === id && x.pv > 0 && !!x.gardien);
+  const res = majFoyers([f], { vivante: actif, possede: () => false, touche: () => false, sources: [] } as never, 40);
+  assert.equal(res[0].eteint, true, "le foyer s'éteint quand ses gardiens sont partis");
 });
