@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.431 (2026-12-24)
+- Thomas : plus d'annonce « Ne tardez pas : au bout d'un moment, la Peur ne s'arrête plus de monter » au lancement d'une partie libre.
+
 ## 0.0.430 (2026-12-23)
 - Correction (audit) : au chapitre 2, « Préparer l'hiver » pouvait être perdu alors qu'il était rempli (55 / 55), si la récolte de novembre arrivait juste au début de décembre. Un objectif rempli n'est plus jamais perdu par l'hiver ni par son échéance pendant que sa jauge finit de monter.
 

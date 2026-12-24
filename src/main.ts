@@ -59,7 +59,6 @@ import type { Effets, Evenement } from "./data/scenarios/s01";
 import { S01, type ElementCarte, type Scenario } from "./data/scenarios/s01";
 import { scenarioDe, MISSIONS, DEF, ageDepart, recherchesDepart } from "./data/missions";
 import { niveauDe } from "./world/generation";
-import { ANNONCE_LIBRE } from "./data/generation";
 import { rafraichirTrame } from "./world/trames";
 import { lieuxMission, lieuxPoses, type CarteLieux } from "./core/lieux";
 import { caseCible, maillonManquant, type CarteCible, type MesureCible } from "./core/cible";
@@ -4106,7 +4105,7 @@ function scenario(): void {
     briefingFait = true;
     briefingsVus.add(SC.id);
     horloge.bloquer("briefing", true);
-    evenement.briefing(SC.mission ? `${tr("Campagne")} 1 · ${tr("Chapitre")} ${SC.mission}` : tr(SC.campagne), tr(SC.titre), tr(SC.recit), () => horloge.bloquer("briefing", false), jeu.mode === "libre" ? tr(ANNONCE_LIBRE) : undefined);
+    evenement.briefing(SC.mission ? `${tr("Campagne")} 1 · ${tr("Chapitre")} ${SC.mission}` : tr(SC.campagne), tr(SC.titre), tr(SC.recit), () => horloge.bloquer("briefing", false), undefined); // Thomas (24/12 8 h 52) : plus d'annonce « Ne tardez pas… » au départ
     return;
   }
   // événements clés : le mois N de la partie (le mois 1 commence à l'arrivée)

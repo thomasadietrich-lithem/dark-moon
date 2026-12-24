@@ -477,7 +477,6 @@ export const EN: Record<string, string> = {
   "le capitaine Gautier": "Captain Gautier",
   "la tour de Malbuisson": "the tower of Malbuisson",
   "L'objectif n'a pas été rempli à temps.": "The objective was not fulfilled in time.",
-  "Ne tardez pas : au bout d'un moment, la Peur ne s'arrête plus de monter.": "Do not delay: after a while, Fear never stops rising.",
   "Vous avez atteint la tour de Malbuisson. Ce qu'Aymeric y a laissé vous attend dans la mission suivante.": "You reached the tower of Malbuisson. What Aymeric left there awaits you in the next mission.",
   "La tour de Malbuisson": "The tower of Malbuisson",
   "Ce qu'Aymeric a trouvé là-haut vous attend encore.": "What Aymeric found up there still awaits you.",
