@@ -71,7 +71,7 @@ import { FINAL, OBJECTIFS, chargerObjectifs, type EtatObjectif } from "./data/ob
 import { WidgetObjectif } from "./ui/objectif";
 import { AlerteFamine } from "./ui/alerte";
 import { ecrire, effacer, lire } from "./core/sauvegarde";
-import { ANNONCE_DEPART, PURIFICATION_JOUR, Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
+import { ANNONCE_DEPART, ARMES_DEGATS, PURIFICATION_JOUR, Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
 import { chiffre, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE } from "./data/batiments";
@@ -1002,8 +1002,22 @@ function impotDetail(gain: number): string {
   return l1 + l2 + l3;
 }
 
+/** Pastille des escouades de la citadelle : lever la suivante et dissoudre (C397). */
+function choixEscouades(id: number): Choix[] {
+  const e = choixEscouade(id) ?? escouadesCompletes();
+  const dis = choixDissoudre(id);
+  if (e && dis && jeu.maxEscouades() > 0) {
+    const grp: Choix = { picto: "epees", nom: tr("Escouades"), detail: `${jeu.escouades.length} / ${jeu.maxEscouades()}`, duree: 0, sansDuree: true, prix: {}, valider: () => undefined, sous: [{ ...e, nom: e.bloque ? `${tr("Complet")} ${jeu.maxEscouades()}/${jeu.maxEscouades()}` : `${tr("Recruter")} ${jeu.escouadesPrevues() + 1}/${jeu.maxEscouades()}` }, { ...dis, nom: tr("Dissoudre"), picto: "population" }] };
+    return [grp];
+  }
+  return [...(e ? [e] : []), ...(dis ? [dis] : [])];
+}
+
 function choixPour(id: number): Choix[] {
-  if (jeu.placesLibres(id) <= 0 || map.statuts.get(id) !== "possede") return [];
+  if (map.statuts.get(id) !== "possede") return [];
+  // audit D42 (Thomas, 24/12 8 h 51 : « Oui, tout avec tes conseils ») : pendant un chantier, la citadelle propose
+  // encore les escouades ; une levée d'escouade n'occupe pas la place du chantier
+  if (jeu.placesLibres(id) <= 0) return id === map.citadelle ? choixEscouades(id) : [];
   const f = map.fiches[id];
   if (id === map.citadelle) {
     // deux chantiers à la citadelle (Deuxième artisan) : un bâtiment déjà en chantier n'est pas proposé une seconde fois
@@ -1097,13 +1111,7 @@ function choixPour(id: number): Choix[] {
     ch.push({ picto: "longuevue", nom: tr("Éclaireur"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: reperer });
     // C397 (Thomas, 2026-12-20 18 h 52) : une seule pastille « Escouades » ; dedans, lever la suivante et dissoudre.
     // Quand toutes sont levées, la pastille de levée reste visible, grisée, avec l'âge qui en ouvre une de plus.
-    const e = choixEscouade(id) ?? escouadesCompletes();
-    const dis = choixDissoudre(id);
-    if (e && dis && jeu.maxEscouades() > 0) {
-      const grp: Choix = { picto: "epees", nom: tr("Escouades"), detail: `${jeu.escouades.length} / ${jeu.maxEscouades()}`, duree: 0, sansDuree: true, prix: {}, valider: () => undefined, sous: [{ ...e, nom: e.bloque ? `${tr("Complet")} ${jeu.maxEscouades()}/${jeu.maxEscouades()}` : `${tr("Recruter")} ${jeu.escouadesPrevues() + 1}/${jeu.maxEscouades()}` }, { ...dis, nom: tr("Dissoudre"), picto: "population" }] };
-      return [...ch, grp];
-    }
-    return [...ch, ...(e ? [e] : []), ...(dis ? [dis] : [])];
+    return [...ch, ...choixEscouades(id)];
   }
   const bat = f.ressource ? BATIMENT_RESSOURCE[f.ressource] : undefined;
   const niv = bat ? jeu.batiments.get(id)?.niveau ?? 0 : 0;
@@ -1224,7 +1232,7 @@ function choixBrasero(id: number): Choix | null {
   // arbre caché ou onglet militaire fermé) ; il n'apparaît dans la roue qu'une fois cherchable ou acquis
   if (!acquis && (!dev.actif("arbre") || (arbre?.bloquees?.onglets ?? []).includes("militaire"))) return null;
   return {
-    picto: "braseros", style: "couleur", nom: tr("Brasero"), detail: tr("La case se défend mieux."),
+    picto: "braseros", style: "couleur", nom: tr("Brasero"), detail: tr("Fait baisser la Peur, une seule fois."),
     duree: DUREE_BRASERO, prix: PRIX_BRASERO,
     bloque: acquis ? undefined : tr("À débloquer dans les recherches"),
     gris: !acquis,
@@ -1440,7 +1448,7 @@ function jeuTap(mx: number, my: number): void {
   const pur = choixPurifier(id);
   // C547 (Thomas, 2026-12-22 9 h 05 : « comme s'il y avait une roue de construction ») : vraie roue, un seul secteur
   if (pur) { radial.source = null; return ouvrirRoue(id, sx, sy, [fin(pur)]); }
-  if (jeu.placesLibres(id) <= 0) return;
+  if (jeu.placesLibres(id) <= 0 && id !== map.citadelle) return;
   const f = map.fiches[id];
   if (map.hidden.has(id)) return radial.proposer(sx, sy, fin(choixExplorer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
   // une case souillée se touche aussi : son bouton gris dit comment la purifier
@@ -3372,6 +3380,7 @@ function combats(): void {
   map.invasions = [...envahies];
   B.plafondCranes = plafondCranes();
   B.surprisesMax = jeu.mode === "campagne" ? (SC as { surprises_max?: number }).surprises_max : undefined;
+  B.armes = ARMES_DEGATS[Math.min(3, arbre ? niveauLigne(arbre.acquis, "armes") : 0)];
   const morts = B.avance(horloge.jour, jeu.escouades, jeu.rangMilitaire, graphe);
   // C590 : une escouade croisée par une bande revient sur sa case en marchant, depuis l'endroit où elle est
   if (jeu.escouades.some((e) => e.demiTour)) {

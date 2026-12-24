@@ -164,7 +164,12 @@ export function multAnnee(jour: number): number {
   return [1, 1.3, 1.6][Math.max(0, Math.min(2, Math.floor(jour / 360)))];
 }
 
+/** Audit D42 (Thomas, 24/12 8 h 51) : recherche Armes I à III, dégâts de toutes nos escouades (niveau 0 à 3). */
+export const ARMES_DEGATS = [1, 1.15, 1.3, 1.5];
+
 export class Bataille {
+  /** Multiplicateur des dégâts alliés, posé avant chaque pas selon la recherche Armes (ARMES_DEGATS). */
+  armes = 1;
   combats: Combat[] = [];
   bandes: Bande[] = [];
   coups: Coup[] = [];
@@ -627,7 +632,7 @@ export class Bataille {
       let garde = 0;
       while (jour >= c.prochainA && garde++ < 20) {
         const de = rng.int(1, 6);
-        const dpj = A.reduce((s, e) => s + hommesDebout(e.pv!, sR.pvHomme) * sR.degats * GRADES[gradeDe(e.xp ?? 0)].degats, 0);
+        const dpj = A.reduce((s, e) => s + hommesDebout(e.pv!, sR.pvHomme) * sR.degats * GRADES[gradeDe(e.xp ?? 0)].degats, 0) * this.armes;
         const pas = 0.6 + rng.next() * 0.4;
         const deg = dpj * pas * (de / 3.5) * c.sortA * ((c.surprise ?? -1) > jour ? SURPRISE.allie : 1) * bonus(c.tuile, "allie");
         this.repartir(E, deg);
