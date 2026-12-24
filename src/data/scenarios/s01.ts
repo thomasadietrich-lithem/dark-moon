@@ -70,6 +70,8 @@ export interface Scenario {
   cases_depart?: { region: number; niveau?: number; ressource?: string; batiment?: string; note?: string }[];
   /** État de départ : recherches déjà faites, en plus des acquis de base et des âges (ids de TECHNOS). */
   recherches_depart?: string[];
+  /** Règles en plus d'une partie libre (src/data/variateurs.ts), tirées par la graine. */
+  variateurs?: import("../variateurs").IdVariateur[];
   [cle: string]: unknown;
 }
 

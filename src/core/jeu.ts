@@ -7,6 +7,8 @@ import type { SuccesGagne } from "./succes";
 import { JOURS_REFERENCE_DEFAUT, PAS_ETOILE } from "../data/temps";
 import { relevesNeufs, type Releves } from "./releves";
 import { etatMeteoNeuf, type EtatMeteo } from "./meteo";
+import { moisHiver } from "./calendrier";
+import { BOIS_PAR_BRASERO, PORTES_OUVERTES, TERRES_MAX, type IdVariateur } from "../data/variateurs";
 import { PALIER_TERRES, PEUR_PALIER_TERRES, PEUR_LUNE_SANG, MULT_LUNE_SANG, PEUR_PLEINE_LUNE, PLEINE_LUNE_DES } from "../data/seuils";
 import { GATEE_SEUIL, GATEE_PART, GATEE_PLUIE, POURRI_BOIS_PART, POURRI_BOIS_PLUIE } from "../data/nourriture_gatee";
 import { Bataille } from "./combat";
@@ -241,9 +243,51 @@ export class Jeu {
   /** -1 : pas encore de mois compté (sinon une partie qui commence au jour 165 encaissait 5 mois d'un coup). */
   private dernierMois = -1;
 
+  /** Variateurs de la partie libre (src/data/variateurs.ts), recopiés de son scénario au lancement et au chargement. */
+  variateurs: IdVariateur[] = [];
+  regle(id: IdVariateur): boolean {
+    return (this.variateurs ?? []).includes(id);
+  }
+  /** « Dix terres » : plus aucune revendication possible. Celles en cours comptent, et les terres en feu qu'une escouade peut sauver. */
+  terresPleines(): boolean {
+    return this.regle("dix_terres") && this.casesPossedees + this.chantiers.filter((c) => c.type === "prise").length + Object.keys(this.feux ?? {}).length >= TERRES_MAX;
+  }
+  /** « Le feu a faim » : braseros éteints faute de bois ; ils ne protègent plus et se rallument dès que le bois suffit. */
+  braserosEteints: number[] = [];
+  /** Braseros éteints ou rallumés depuis la dernière lecture (affichage). */
+  feuxChanges: { eteints: number; rallumes: number } | null = null;
+  /** « Les morts se relèvent » : morts de la partie déjà revenus en squelettes. */
+  mortsReleves = 0;
+
+  /** Début de mois : le bois disponible nourrit d'abord la citadelle, puis les braseros, les plus anciens d'abord. */
+  private nourrirBraseros(prodBois: number): void {
+    if (!this.regle("feu_faim")) return;
+    const tous = [...this.braseros, ...this.braserosEteints];
+    const chauffe = this.consommation().bois - BOIS_PAR_BRASERO * this.braseros.length;
+    const n = this.infini ? tous.length : Math.max(0, Math.min(tous.length, Math.floor((this.stocks.bois + prodBois - chauffe) / BOIS_PAR_BRASERO)));
+    const avant = this.braseros.length;
+    this.braseros = tous.slice(0, n);
+    this.braserosEteints = tous.slice(n);
+    if (n !== avant) this.feuxChanges = { eteints: Math.max(0, avant - n), rallumes: Math.max(0, n - avant) };
+  }
+
+  /** Abandonne une terre (« Dix terres ») : elle n'est plus à vous, ce qui y était bâti est perdu. */
+  abandonner(tuile: number): void {
+    this.chantiers = this.chantiers.filter((c) => c.tuile !== tuile);
+    const b = this.batiments.get(tuile);
+    if (b && b.niveau > 0) (this.ruines ??= {})[tuile] = b.niveau;
+    this.batiments.delete(tuile);
+    this.braseros = this.braseros.filter((x) => x !== tuile);
+    this.braserosEteints = this.braserosEteints.filter((x) => x !== tuile);
+    this.tours = (this.tours ?? []).filter((x) => x !== tuile);
+    delete this.siege[tuile];
+    this.casesPossedees = Math.max(0, this.casesPossedees - 1);
+  }
+
   /** Nombre maximum d'escouades à l'âge atteint. */
   maxEscouades(): number {
-    return ESCOUADES_PAR_AGE[this.age] ?? 3;
+    const n = ESCOUADES_PAR_AGE[this.age] ?? 3;
+    return this.regle("une_escouade") ? Math.min(1, n) : n;
   }
 
   /** Escouades construites ou en construction. */
@@ -323,7 +367,7 @@ export class Jeu {
   /** C151 : ce que la citadelle a consommé ce mois, pour l'afficher au-dessus d'elle */
   consoCitadelle: { stock: Stock; n: number }[] = [];
   productionParCase(): { tuile: number; batiment: string; stock: Stock; n: number }[] {
-    const hiver = [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
+    const hiver = moisHiver(this.moisEnCours);
     const out: { tuile: number; batiment: string; stock: Stock; n: number }[] = [];
     for (const [tuile, b] of this.batiments) {
       if (!b.produit || b.niveau <= 0 || (hiver && !this.sansHiver && (b.id === "champs" || b.id === "pecheurs")) || this.enPause(tuile)) continue;
@@ -337,7 +381,7 @@ export class Jeu {
   production(hiverForce?: boolean): Record<Stock, number> {
     const p = Object.fromEntries(STOCKS.map((k) => [k, 0])) as Record<Stock, number>;
     // hiver (décembre à février) : les champs de blé ne produisent rien (Thomas, 2026-12-16) ; C317 : la pêche non plus (lacs gelés), l'élevage continue
-    const hiver = hiverForce ?? [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
+    const hiver = hiverForce ?? moisHiver(this.moisEnCours);
     for (const [tuile, b] of this.batiments) {
       if (!b.produit || b.niveau <= 0 || (hiver && !this.sansHiver && (b.id === "champs" || b.id === "pecheurs")) || this.enPause(tuile)) continue;
       // case corrompue à 50 ou plus : production divisée par deux (note troupes §1)
@@ -356,7 +400,7 @@ export class Jeu {
   /** C591 : production du mois par type de bâtiment (même calcul que production()), avec leur nombre. */
   productionParBatiment(): Record<Stock, { id: string; n: number; v: number }[]> {
     const r = Object.fromEntries(STOCKS.map((k) => [k, [] as { id: string; n: number; v: number }[]])) as Record<Stock, { id: string; n: number; v: number }[]>;
-    const hiver = [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
+    const hiver = moisHiver(this.moisEnCours);
     for (const [tuile, b] of this.batiments) {
       if (!b.produit || b.niveau <= 0) continue;
       let x = r[b.produit].find((y) => y.id === b.id);
@@ -379,7 +423,7 @@ export class Jeu {
       { poste: "Tribut des bâtiments", v: TRIBUT_BATIMENT * (this.casesBaties ?? 0) },
     ];
     // bâtiments qui rapportent de l'or ou des habitants (même calcul que production())
-    const hiver = [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
+    const hiver = moisHiver(this.moisEnCours);
     const parBat = new Map<string, { k: "or" | "population"; v: number }>();
     for (const [tuile, bt] of this.batiments) {
       if ((bt.produit !== "or" && bt.produit !== "population") || bt.niveau <= 0 || (hiver && !this.sansHiver && (bt.id === "champs" || bt.id === "pecheurs")) || this.enPause(tuile)) continue;
@@ -405,12 +449,13 @@ export class Jeu {
     const r = new Set<Stock>();
     if (this.sansHiver) return r;
     const m = ((this.moisEnCours % 12) + 12) % 12;
-    const reste = [8, 9, 10, 11, 0, 1].indexOf(m);
+    const suite = [8, 9, 10, 11, 0, 1, ...(moisHiver(2) ? [2] : [])];
+    const reste = suite.indexOf(m);
     if (reste < 0) return r;
     const pE = this.production(false), pH = this.production(true), c = this.consommation();
     for (const k of ["nourriture", "bois"] as Stock[]) {
       let v = this.stocks[k];
-      for (const mm of [8, 9, 10, 11, 0, 1].slice(reste)) v += ([11, 0, 1].includes(mm) ? pH[k] : pE[k]) - c[k];
+      for (const mm of suite.slice(reste)) v += (moisHiver(mm) ? pH[k] : pE[k]) - c[k];
       if (v < 0) r.add(k);
     }
     return r;
@@ -418,7 +463,9 @@ export class Jeu {
 
   /** C363 (Thomas, 2026-12-20 10 h 45) : nouveaux venus du mois ; en hiver, les gens emménagent mal (un seul par mois). */
   arrivees(): number {
-    const hiver = !this.sansHiver && [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
+    const hiver = !this.sansHiver && moisHiver(this.moisEnCours);
+    // variateur « Les portes ouvertes » : deux fois plus d'habitants, et il en vient même en hiver
+    if (this.regle("portes_ouvertes")) return hiver ? PORTES_OUVERTES.hiver : ARRIVEES_SANS_PLACE * PORTES_OUVERTES.mult;
     // D41 (Thomas, 2026-12-23 21 h 36) : hors mission 1, 1 habitant par mois, place ou pas, personne en hiver ;
     // ni bonus des greniers (« pas lisible »), ni coupure après une famine ou en Terreur (« Non »)
     if (this.mode === "libre" || !MISSIONS_PLAFONNEES.includes(this.mission)) return hiver ? ARRIVEES_HIVER_SANS_PLACE : ARRIVEES_SANS_PLACE;
@@ -442,6 +489,7 @@ export class Jeu {
     const c = Object.fromEntries(STOCKS.map((k) => [k, 0])) as Record<Stock, number>;
     c.nourriture = Math.ceil(this.stocks.population * MANGE_PAR_HABITANT);
     c.bois = BOIS_CITADELLE + BOIS_PAR_MAISON * Math.max(0, this.base.maisons - 1); // le camp (Maisons I) ne se chauffe pas à part
+    if (this.regle("feu_faim")) c.bois += BOIS_PAR_BRASERO * this.braseros.length;
     const ent = this.entretien();
     c.or += ent.or ?? 0;
     c.nourriture += ent.nourriture ?? 0;
@@ -492,6 +540,7 @@ export class Jeu {
   /** Un mois passe : production, consommation, manques (la faim tue et fait peur), stocks plafonnés. */
   private unMois(): void {
     const prod = this.production();
+    this.nourrirBraseros(prod.bois);
     const conso = this.consommation();
     const mois = {} as Record<Stock, Mois>;
     const bilan: Bilan = { morts: 0, peur: 0, arrivees: prod.population, plein: this.stocks.population >= this.logement() };
@@ -555,7 +604,7 @@ export class Jeu {
     // C214 (2026-12-19) remplacé par D41 (Thomas, 2026-12-23 21 h 36 : « Juste impot ») : les sans-logis ne paient pas l'impôt, sans Peur
     const sansLogis = Math.max(0, this.stocks.population - this.logement());
     // C226 (Thomas, 2026-12-19 11 h 31) : en hiver, dormir dehors tue (un sur trois chaque mois, au moins un)
-    const hiverIci = !this.sansHiver && [11, 0, 1].includes(((this.moisEnCours % 12) + 12) % 12);
+    const hiverIci = !this.sansHiver && moisHiver(this.moisEnCours);
     if (sansLogis > 0 && hiverIci) {
       const froid = Math.min(sansLogis, Math.max(1, Math.ceil(sansLogis / 3)));
       // D41 : Thomas garde la mort par le froid (2026-12-23 21 h 36 : « on garde la mécanique des morts »)
@@ -880,7 +929,8 @@ export class Jeu {
       }
     }
     const mois = Math.floor(jour / 30);
-    if (this.dernierMois < 0) this.dernierMois = mois;
+    // « Partir en hiver » : la partie commence avant le jour 0, le mois −1 est alors un vrai mois
+    if (this.dernierMois < 0 && !(this.debutPartie < 0 && mois <= 0)) this.dernierMois = mois;
     if (mois > this.dernierMois) {
       for (let m = this.dernierMois; m < mois; m++) {
         this.moisEnCours = m;

@@ -13,6 +13,7 @@ import {
 import { RESERVE } from "../data/scenarios/reserve";
 import { S01, type Scenario } from "../data/scenarios/s01";
 import { COMMUNS, FAMILLES, TRAMES, type Trame } from "../data/trames";
+import { poserVariateurs } from "./variateurs";
 import { agesTrame, casesPrenables, objectifsTrame, placerRoles, remplacer, rolesVises } from "./trames";
 
 /** Résultat d'un point de la règle, pour l'atelier et les tests. */
@@ -245,6 +246,8 @@ function genererBase(graine: number, terrains: Terrain[], trame?: Trame): Partie
     objectif_final_mesure: loin ? ({ type: "possede", region: loin.i } as Scenario["objectif_final_mesure"]) : ({ type: "lune", rang: 1 } as Scenario["objectif_final_mesure"]),
   };
   if (trame) poserTrame(scenario, trame, rng, roles, age, niveauDe(graine), visibles, an, t);
+  // une ou deux règles en plus, tirées à part (D12, Thomas, 2026-12-23)
+  poserVariateurs(scenario, graine, niveauDe(graine), t, citadelle);
   return { graine, terrain: t.cle, citadelle, age, niveau: niveauDe(graine), anneaux: an, cases, recherches, controle: controler(t, citadelle, age), scenario, trame: trame?.id, roles };
 }
 

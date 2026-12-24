@@ -161,7 +161,7 @@ export function hommesDebout(pv: number, pvHomme: number): number {
 
 /** Multiplicateur des ennemis selon l'année (×1 / ×1,3 / ×1,6). */
 export function multAnnee(jour: number): number {
-  return [1, 1.3, 1.6][Math.min(2, Math.floor(jour / 360))];
+  return [1, 1.3, 1.6][Math.max(0, Math.min(2, Math.floor(jour / 360)))];
 }
 
 export class Bataille {
@@ -173,7 +173,7 @@ export class Bataille {
   combatsOuverts = 0;
   rngEtat = 20261216;
   private prochaineBande = 1;
-  dernier = -1;
+  dernier = -999;
   /** Jours écoulés au dernier pas (pour les soins et les ravages). */
   pasJours = 0;
   /** Niveau de corruption des cases (0 à 100) ; 100 = case corrompue. */
@@ -287,7 +287,7 @@ export class Bataille {
     this.eau = eau;
     for (const k of Object.keys(this.corruption)) if (eau(Number(k))) delete this.corruption[Number(k)];
     const morts: number[] = [];
-    this.pasJours = this.dernier < 0 ? 0 : Math.max(0, Math.min(5, jour - this.dernier));
+    this.pasJours = this.dernier <= -999 ? 0 : Math.max(0, Math.min(5, jour - this.dernier));
     this.dernier = jour;
     // escouades : PV pleins à la construction, soins hors combat (+10 % par jour sur une case à soi, +5 % ailleurs)
     for (const e of allies) {

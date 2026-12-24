@@ -106,6 +106,8 @@ if (process.argv.includes("--tests")) {
       // carte de la région des parties du jour du mode libre (maquette v8, Thomas, 2026-12-21 ; art/menus/libre_region.py)
       // succès : une image par succès (fil « Concevoir les succès du jeu »)
       __SUCCES__: JSON.stringify(Object.fromEntries(readdirSync("art/succes").filter((f) => f.endsWith(".webp")).map((f) => [f.slice(0, -5), uri(`art/succes/${f}`, "image/webp")]))),
+      // variateurs des parties libres (D12) : un picto par règle, id → image
+      __VARIATEURS__: JSON.stringify(Object.fromEntries(readdirSync("art/export/variateurs").filter((f) => f.endsWith(".webp")).map((f) => [f.slice(0, -5), uri(`art/export/variateurs/${f}`, "image/webp")]))),
       __LIBRE_REGION__: JSON.stringify(uri("art/menus/libre_region.webp", "image/webp")),
       __POLICES__: JSON.stringify(Object.fromEntries(["fell", "fell_it", "fell_sc", "cormorant_600"].map((k) => [k, uri(`art/polices/${k}.woff2`, "font/woff2")]))),
       // gravures à l'encre des parchemins d'événement (fil événements, révision 8 ; art/gravures/index.json : id → image)

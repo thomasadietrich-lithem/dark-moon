@@ -8,6 +8,7 @@ import { CARTES, variationDe } from "../data/cartes";
 import { JOURS_CALENDRIER } from "../data/libre";
 import { TRAMES } from "../data/trames";
 import { vignetteVariation } from "../render/variation";
+import { variateursPictos } from "./variateurs";
 import { calendrier, exemplesTrame, niveauTrame, tirageDe, type Tirage } from "../world/tirages";
 import { partieDe } from "./libre";
 
@@ -57,6 +58,7 @@ export const CSS_ADMIN = `
 .m5 .adt img{width:100%;height:52px;object-fit:cover;border-radius:4px}
 .m5 .adt b{font-weight:normal;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m5 .adt span.l{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12px;opacity:.85}
+.m5 .adt .va{display:flex;gap:5px;align-items:center;font-size:11.5px;color:#ffd678;line-height:1.15}.m5 .adt .va img{width:22px;height:22px;flex:none}
 .m5 .adp{flex:none;display:flex;align-items:center;gap:8px;font-size:13px;border-top:1px solid rgba(225,210,175,.2);padding-top:7px}
 .m5 .adp input{width:84px;font:inherit;text-align:center;background:rgba(0,0,0,.25);color:inherit;border:1px solid rgba(225,210,175,.35);border-radius:4px;padding:4px}
 .m5 .adp .btn{font-size:13px;padding:4px 12px}
@@ -71,7 +73,7 @@ export function adminHtml(vue: string, maintenant: number, t: (s: string) => str
     const v = variationDe("libre", 0, x.terrain);
     const lieu = `${t(CARTES[v.carte].nom)} ${v.num}`;
     return `<button class="adt" data-graine="${x.graine}">${titre ? `<b>${t(x.titre)}</b>` : `<img src="${vignetteVariation(v.cle)}" alt="">`}`
-      + `<span class="l"><span>${lieu}</span>${lunes(x.niveau)}</span><span class="l"><span>${t("âge")} ${ROMAIN[x.age] ?? x.age} · ${t(SAISON_NOM[x.saison])}</span><span>n° ${x.graine}</span></span>${debut ? `<span class="l"><span>${debut}</span></span>` : ""}</button>`;
+      + `<span class="l"><span>${lieu}</span>${lunes(x.niveau)}</span><span class="l"><span>${t("âge")} ${ROMAIN[x.age] ?? x.age} · ${t(SAISON_NOM[x.saison])}</span><span>n° ${x.graine}</span></span><span class="va">${variateursPictos(x.variateurs, t)}</span>${debut ? `<span class="l"><span>${debut}</span></span>` : ""}</button>`;
   };
   const trame = TRAMES.find((x) => x.id === vue);
   let syn: string, grille: string;

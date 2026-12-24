@@ -7,13 +7,14 @@ import { saisonDu, type Saison } from "../core/calendrier";
 import { ESSAIS_TIRAGE, EXEMPLES_TIRAGE } from "../data/libre";
 import { GRAINE_MAX } from "../data/generation";
 import { FAMILLES, type Trame } from "../data/trames";
+import type { IdVariateur } from "../data/variateurs";
 import { genererPartie, niveauDe, type PartieGeneree } from "./generation";
 import { partiesDuJour, type PartieDuJour } from "./jour";
 
-export interface Tirage { graine: number; titre: string; terrain: string; age: number; niveau: number; saison: Saison; trame?: string }
+export interface Tirage { graine: number; titre: string; terrain: string; age: number; niveau: number; saison: Saison; trame?: string; variateurs: IdVariateur[] }
 
 export function tirageDe(p: PartieGeneree): Tirage {
-  return { graine: p.graine, titre: p.scenario.titre, terrain: p.terrain, age: p.age, niveau: p.niveau, saison: saisonDu(p.scenario.saisons?.debut_jour ?? 165), trame: p.trame };
+  return { graine: p.graine, titre: p.scenario.titre, terrain: p.terrain, age: p.age, niveau: p.niveau, saison: saisonDu(p.scenario.saisons?.debut_jour ?? 165), trame: p.trame, variateurs: p.scenario.variateurs ?? [] };
 }
 
 /** Niveau des parties d'une trame : les familles sont réparties entre les trois places du jour (genererPartie). */
@@ -21,13 +22,14 @@ export function niveauTrame(t: Trame): number {
   return (FAMILLES.indexOf(t.famille) % 3) + 1;
 }
 
-/** Garde les tirages les plus différents entre eux : d'abord une carte jamais vue, puis un âge, puis une saison. */
+/** Garde les tirages les plus différents entre eux : d'abord une règle en plus ou une carte jamais vue, puis un âge, puis une saison. */
 export function varier(candidats: Tirage[], n: number): Tirage[] {
   const reste = [...candidats];
   const pris: Tirage[] = [];
   while (pris.length < n && reste.length) {
     const vus = (f: (x: Tirage) => unknown, c: Tirage) => pris.filter((x) => f(x) === f(c)).length;
-    const cout = (c: Tirage) => vus((x) => x.terrain, c) * 3 + vus((x) => x.age, c) * 2 + vus((x) => x.saison, c);
+    const regles = (c: Tirage) => c.variateurs.reduce((s, v) => s + pris.filter((x) => x.variateurs.includes(v)).length, 0);
+    const cout = (c: Tirage) => regles(c) * 3 + vus((x) => x.terrain, c) * 3 + vus((x) => x.age, c) * 2 + vus((x) => x.saison, c);
     let k = 0;
     for (let i = 1; i < reste.length; i++) if (cout(reste[i]) < cout(reste[k])) k = i;
     pris.push(...reste.splice(k, 1));

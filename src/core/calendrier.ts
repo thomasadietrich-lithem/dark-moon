@@ -27,7 +27,22 @@ export const DEBUT_SAISON: Record<Saison, number> = { printemps: 60, ete: 150, a
  * Réglages de la mission (prise en main, claude/PRISE_EN_MAIN.md, validée par Thomas le 2026-12-18) : la mission 1
  * fige l'été (ni hiver ni pleine lune) ; la pleine lune et les lunes de sang s'allument mission par mission.
  */
-export const REGLAGES = { eteFige: false, lunes: true, sang: true };
+// variateurs des parties libres (src/data/variateurs.ts) : hiverLong = l'hiver garde mars ; sangEnPlus = lunes de sang en plus par an
+export const REGLAGES = { eteFige: false, lunes: true, sang: true, hiverLong: false, sangEnPlus: 0 };
+/** Premier jour après l'hiver (1er mars) ; un mois plus tard avec « Hiver long ». */
+export const FIN_HIVER = 60;
+export function finHiver(): number {
+  return FIN_HIVER + (REGLAGES.hiverLong ? JOURS_MOIS : 0);
+}
+/** Mois d'hiver (0 = janvier ; tout entier accepté) : décembre, janvier, février, et mars avec « Hiver long ». */
+export function moisHiver(m: number): boolean {
+  const k = ((m % 12) + 12) % 12;
+  return k === 11 || k < finHiver() / JOURS_MOIS;
+}
+/** Nombre de lunes de sang voulu pour l'année a. */
+function nbSang(a: number, enPlus = REGLAGES.sangEnPlus): number {
+  return (SANG_PAR_AN[a] ?? a + 1) + enPlus;
+}
 /**
  * s03 rév. 18 (Thomas, 2026-12-19 17 h 49) : lunes de sang datées par la mission (jours absolus) au lieu du calendrier.
  * null = calendrier ; [] = pas encore de date.
@@ -38,14 +53,18 @@ export const REGLAGES = { eteFige: false, lunes: true, sang: true };
  */
 export const SANG_DATE: { force: number[] | null; ajout?: boolean; ecartMin?: number } = { force: null };
 /** Lunes de sang du calendrier seul, en jours absolus, pour l'année a. */
-function sangCalendrier(a: number): number[] {
+function sangCalendrier(a: number, enPlus = REGLAGES.sangEnPlus): number[] {
   const lunes: number[] = [];
   const k0 = Math.ceil((a * JOURS_AN - PREMIERE_LUNE) / CYCLE_LUNE);
   for (let k = Math.max(0, k0); PREMIERE_LUNE + k * CYCLE_LUNE < (a + 1) * JOURS_AN; k++) lunes.push(PREMIERE_LUNE + k * CYCLE_LUNE);
-  const n = Math.min(lunes.length, SANG_PAR_AN[a] ?? a + 1);
+  const n = Math.min(lunes.length, nbSang(a, enPlus));
   const out: number[] = [];
   for (let k = 1; k <= n; k++) out.push(lunes[Math.round((k * lunes.length) / n) - 1]);
   return out;
+}
+/** Jours (absolus, deux premières années) des lunes de sang qu'ajoute « Lunes de sang rapprochées ». */
+export function lunesEnPlus(): number[] {
+  return [0, 1].flatMap((a) => { const base = sangCalendrier(a, 0); return sangCalendrier(a, 1).filter((d) => !base.includes(d)); });
 }
 /** Lunes de sang écrites + celles du calendrier qui ne tombent pas trop près d'elles (C462), jours absolus, année a. */
 function sangMelange(a: number): number[] {
@@ -66,7 +85,7 @@ export function norm(j: number): number {
 export function saisonDu(j: number): Saison {
   if (REGLAGES.eteFige) return "ete";
   const d = norm(j);
-  if (d >= 330 || d < 60) return "hiver";
+  if (d >= 330 || d < finHiver()) return "hiver";
   if (d < 150) return "printemps";
   if (d < 240) return "ete";
   return "automne";
@@ -81,9 +100,10 @@ export function melange(j: number): { a: Saison; b: Saison; t: number } {
   const d = norm(j);
   const a = saisonDu(d);
   const ia = SAISONS.indexOf(a);
-  const debut = DEBUT_SAISON[a];
+  const ecart = finHiver() - FIN_HIVER; // « Hiver long » : le printemps commence plus tard, et dure moins
+  const debut = DEBUT_SAISON[a] + (a === "printemps" ? ecart : 0);
   const depuis = norm(d - debut);
-  const duree = 90;
+  const duree = 90 + (a === "hiver" ? ecart : a === "printemps" ? -ecart : 0);
   const h = TRANSITION / 2;
   if (depuis < h) return { a, b: SAISONS[(ia + 3) % 4], t: 0.5 * (1 - depuis / h) };
   if (depuis > duree - h) return { a, b: SAISONS[(ia + 1) % 4], t: 0.5 * (1 - (duree - depuis) / h) };
@@ -122,7 +142,7 @@ export function lunesDeSang(a = 0): number[] {
   if (SANG_DATE.force && SANG_DATE.ajout) return sangMelange(a).map((d) => d - a * JOURS_AN);
   if (SANG_DATE.force) return SANG_DATE.force.filter((d) => d >= a * JOURS_AN && d < (a + 1) * JOURS_AN).map((d) => d - a * JOURS_AN);
   const lunes = pleinesLunes(a);
-  const n = Math.min(lunes.length, SANG_PAR_AN[a] ?? a + 1);
+  const n = Math.min(lunes.length, nbSang(a));
   const out: number[] = [];
   for (let k = 1; k <= n; k++) out.push(lunes[Math.round((k * lunes.length) / n) - 1]);
   return out;
@@ -145,7 +165,7 @@ export function prochaineLuneDeSang(j: number): number | null {
     const lunes: number[] = [];
     const k0 = Math.ceil((a * JOURS_AN - PREMIERE_LUNE) / CYCLE_LUNE);
     for (let k = Math.max(0, k0); PREMIERE_LUNE + k * CYCLE_LUNE < (a + 1) * JOURS_AN; k++) lunes.push(PREMIERE_LUNE + k * CYCLE_LUNE);
-    const n = Math.min(lunes.length, SANG_PAR_AN[a] ?? a + 1);
+    const n = Math.min(lunes.length, nbSang(a));
     for (let k = 1; k <= n; k++) {
       const d = lunes[Math.round((k * lunes.length) / n) - 1];
       if (d > j) return d;

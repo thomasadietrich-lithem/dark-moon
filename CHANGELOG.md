@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.0.433 (2026-12-24)
+- Variateurs des parties libres (D12, Thomas, 2026-12-23 21 h 33) : une règle en plus par partie douce ou normale, deux par partie rude, tirées par la graine. Les morts se relèvent, dix terres (ordre « Abandonner »), portes ouvertes, le feu a faim, partir en hiver, hiver long, saison des pluies, lunes de sang rapprochées, exode, pas d'impôt exceptionnel, une seule escouade.
+- Fiche de la partie du jour et parchemin de lancement : picto, nom et effet de chaque règle. La fiche perd la vignette de carte et le compte à rebours, déjà visible sur la pastille.
+- Les parties déjà commencées gardent leurs règles d'avant.
+
 ## 0.0.432 (2026-12-24)
 - D34 (Thomas) : Paramètres, En savoir plus, Crédits, Pause et boutons de fin de partie au nouveau style du menu (encre et or). Paramètres : titre en haut et bouton rond de retour, voile presque opaque en partie. En savoir plus : carte du jeu et trois lignes ; l'entrée du mode admin reste sur la ligne de version. Crédits rangés en 5 lignes. Pause : « Reprendre » en or. Fin de partie : seuls les boutons changent.
 - Fiche du chapitre de la carte de campagne : le bouton Jouer n'est plus coupé en bas de l'écran (l'illustration rétrécit si besoin).

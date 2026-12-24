@@ -1,0 +1,92 @@
+/**
+ * Tirage des variateurs d'une partie libre (réglages : src/data/variateurs.ts). Une règle n'est tirée que si elle change
+ * vraiment cette partie et la laisse faisable : pas de « taxe fermée » quand un objectif demande de la lever, pas
+ * d'« hiver long » dans une partie finie avant l'hiver, etc. Hasard à part (src/core/rng.ts) : le reste du tirage de la
+ * graine ne bouge pas.
+ */
+import { FIN_HIVER, JOURS_AN, lunesEnPlus } from "../core/calendrier";
+import { Rng } from "../core/rng";
+import { POPULATION_DEPART } from "../data/batiments";
+import type { Terrain } from "../data/generation";
+import type { Scenario } from "../data/scenarios/s01";
+import { JOURS_REFERENCE_DEFAUT, JOURS_REFERENCE_LIBRE } from "../data/temps";
+import {
+  DEPART_HIVER, EXODE_PART, TERRES_MAX, VARIATEURS, VARIATEURS_ENNEMIS, VARIATEURS_PAR_NIVEAU, type IdVariateur,
+} from "../data/variateurs";
+
+type Mesure = { type?: string; region?: number; id?: string };
+const mesures = (sc: Scenario): Mesure[] => [...sc.objectifs.map((o) => o.mesure), sc.objectif_final_mesure].filter(Boolean) as Mesure[];
+
+/**
+ * Terres qu'il faut tenir en même temps au pire : celles du départ, celles des objectifs, et le chemin le plus court de
+ * chacune à la citadelle. Majorant : le joueur peut abandonner ce qui ne sert plus.
+ */
+export function terresNecessaires(t: Terrain, citadelle: number, sc: Scenario): number {
+  const fermees = new Set(((sc as { regions_fermees?: number[] }).regions_fermees ?? []));
+  const prec = new Map<number, number>([[citadelle, -1]]);
+  const file = [citadelle];
+  while (file.length) {
+    const a = file.shift()!;
+    if (t.cases[a].b === "lac") continue;
+    for (const b of t.voisins[a] ?? []) if (!prec.has(b) && !fermees.has(b) && t.cases[b].b !== "landes") { prec.set(b, a); file.push(b); }
+  }
+  const cases = ((sc.cases_depart ?? []) as { region: number }[]).map((c) => c.region);
+  const visees = mesures(sc).filter((m) => m.type === "possede" && typeof m.region === "number").map((m) => m.region!);
+  const tenues = new Set<number>();
+  for (const v of [...cases, ...visees]) for (let i: number | undefined = v; i !== undefined && i !== -1 && i !== citadelle; i = prec.get(i)) tenues.add(i);
+  return tenues.size;
+}
+
+/** Cette règle change-t-elle vraiment la partie, en la laissant faisable ? */
+export function convient(id: IdVariateur, sc: Scenario, t: Terrain, citadelle: number): boolean {
+  const age = (sc as { age_depart?: number }).age_depart ?? 1;
+  const debut = sc.saisons?.debut_jour ?? 165;
+  const trame = (sc as { trame?: string }).trame;
+  // une partie rapide dure un peu moins que sa référence
+  const fin = debut + 0.8 * ((trame && JOURS_REFERENCE_LIBRE[trame]) || JOURS_REFERENCE_DEFAUT);
+  const ms = mesures(sc);
+  switch (id) {
+    // sans escouade possible (âge I), les squelettes ne se chassent pas
+    case "morts_relevent": return age >= 2;
+    case "dix_terres": return terresNecessaires(t, citadelle, sc) <= TERRES_MAX;
+    case "feu_faim": return ms.some((m) => m.type === "construit" && m.id === "brasero");
+    // le mois ajouté (mars) doit tomber pendant la partie, sur au moins 15 jours
+    case "hiver_long": return [0, 1].some((a) => Math.min(fin, a * JOURS_AN + FIN_HIVER + 30) - Math.max(debut, a * JOURS_AN + FIN_HIVER) >= 15);
+    // il faut le temps qu'une saison de pluie passe
+    case "pluies": return fin - debut >= 180;
+    // la lune ajoutée doit tomber pendant la partie, pas trop tôt ; les lunes écrites par une intrigue la chasseraient
+    case "lunes_rapprochees": return !(sc as { metteur?: { lunes?: unknown[] } }).metteur?.lunes?.length && lunesEnPlus().some((d) => d >= debut + 45 && d <= fin);
+    case "pas_impot": return !ms.some((m) => m.type === "impots_leves");
+    // la deuxième escouade s'ouvre à l'âge IV : la règle ne se sent que dans une partie déjà avancée
+    case "une_escouade": return age >= 3;
+    default: return true;
+  }
+}
+
+/** Tire les variateurs de la partie et les pose sur son scénario (départ en hiver, réserves, habitants). */
+export function poserVariateurs(sc: Scenario, graine: number, niveau: number, t: Terrain, citadelle: number): IdVariateur[] {
+  const rng = new Rng((Math.imul(graine, 0x9e3779b1) ^ 0x51ab7) >>> 0);
+  const pris: IdVariateur[] = [];
+  for (let k = 0; k < (VARIATEURS_PAR_NIVEAU[niveau] ?? 1); k++) {
+    const l = VARIATEURS.filter((v) => !pris.includes(v.id) && convient(v.id, sc, t, citadelle)
+      && !VARIATEURS_ENNEMIS.some(([a, b]) => (a === v.id && pris.includes(b)) || (b === v.id && pris.includes(a))));
+    if (!l.length) break;
+    let x = rng.next() * l.reduce((s, v) => s + v.poids, 0);
+    let v = l[l.length - 1];
+    for (const c of l) { x -= c.poids; if (x < 0) { v = c; break; } }
+    pris.push(v.id);
+    appliquerAuDepart(sc, v.id);
+  }
+  // toujours dans l'ordre de la liste, sur la fiche comme au lancement
+  sc.variateurs = VARIATEURS.map((v) => v.id).filter((id) => pris.includes(id));
+  return sc.variateurs;
+}
+
+/** Ce qu'une règle change dans l'état de départ (le reste agit pendant la partie). */
+export function appliquerAuDepart(sc: Scenario, id: IdVariateur): void {
+  if (id === "partir_hiver") {
+    sc.saisons = { ...(sc.saisons ?? { mode: "normal" }), debut_jour: DEPART_HIVER.jour };
+    sc.depart = Object.fromEntries(Object.entries(sc.depart ?? {}).map(([k, v]) => [k, typeof v === "number" ? Math.round(v * DEPART_HIVER.stocks) : v])) as Scenario["depart"];
+  }
+  if (id === "exode") sc.depart = { ...(sc.depart ?? {}), population: Math.round(POPULATION_DEPART * EXODE_PART) } as Scenario["depart"];
+}
