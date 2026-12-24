@@ -59,7 +59,6 @@ import type { Effets, Evenement } from "./data/scenarios/s01";
 import { S01, type ElementCarte, type Scenario } from "./data/scenarios/s01";
 import { scenarioDe, MISSIONS, DEF, ageDepart, recherchesDepart } from "./data/missions";
 import { niveauDe } from "./world/generation";
-import { ANNONCE_LIBRE } from "./data/generation";
 import { PLUIES_MULT, VARIATEURS } from "./data/variateurs";
 import { variateursHtml } from "./ui/variateurs";
 import { rafraichirTrame } from "./world/trames";
@@ -3673,6 +3672,9 @@ function combats(): void {
     const d = ((horloge.jour % 360) + 360) % 360;
     if (d >= ech && d < ech + 30) rate = "echeance";
   }
+  // audit 2026-12-23 (0.0.428, chapitre 2 perdu avec « Préparer l'hiver » à 55 / 55) : un objectif déjà rempli, qui attend la fin
+  // de l'animation de sa jauge pour passer, n'est jamais perdu par l'hiver ni par son échéance
+  if (rate && OBJECTIFS[jeu.objectif] && OBJECTIFS[jeu.objectif].mesure(etatObjectifs()) >= OBJECTIFS[jeu.objectif].but) rate = null;
   const cause = rate ?? (cause0 && (!SC.defaites || SC.defaites.includes(DEF[cause0])) ? cause0 : null);
   // C548 (robot, M5 graine 15 : 8 objectifs sur 8 puis défaite par la Peur) : tous les objectifs remplis, plus de
   // défaite pendant l'attente de la fenêtre de victoire
@@ -4168,7 +4170,7 @@ function scenario(): void {
     briefingFait = true;
     briefingsVus.add(SC.id);
     horloge.bloquer("briefing", true);
-    evenement.briefing(SC.mission ? `${tr("Campagne")} 1 · ${tr("Chapitre")} ${SC.mission}` : tr(SC.campagne), tr(SC.titre), tr(SC.recit), () => horloge.bloquer("briefing", false), jeu.mode === "libre" ? tr(ANNONCE_LIBRE) : undefined, variateursHtml(jeu.variateurs, tr));
+    evenement.briefing(SC.mission ? `${tr("Campagne")} 1 · ${tr("Chapitre")} ${SC.mission}` : tr(SC.campagne), tr(SC.titre), tr(SC.recit), () => horloge.bloquer("briefing", false), undefined, variateursHtml(jeu.variateurs, tr)); // plus d'annonce « Ne tardez pas… » au départ (Thomas, 24/12 8 h 52)
     // la règle reste lisible dans la cloche pendant toute la partie
     for (const v of VARIATEURS) if (jeu.regle(v.id)) journal.ajouter("objectif", tr(v.nom), tr(v.effet));
     return;

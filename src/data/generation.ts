@@ -114,11 +114,6 @@ export const HISTOIRES: { titre: string; synopsis: string }[] = [
 ];
 export const CAMPAGNE_LIBRE = "Partie libre";
 
-/**
- * Une partie libre n'a plus de limite de temps (Thomas, 2026-12-23 : « On retire du jeu cette condition de défaite > La
- * peur doit monter de manière incontrôlable au bout d'un moment ») : la fenêtre de lancement prévient que la Peur monte.
- */
-export const ANNONCE_LIBRE = "Ne tardez pas : au bout d'un moment, la Peur ne s'arrête plus de monter.";
 
 /**
  * Niveau d'une partie libre (Thomas, 2026-12-21 : douce, normale, rude ; une lune pleine par niveau). Il vient de la

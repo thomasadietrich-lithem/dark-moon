@@ -1,12 +1,23 @@
 # Journal des versions
 
-## 0.0.430 (2026-12-23)
-
+## 0.0.433 (2026-12-24)
 - Variateurs des parties libres (D12, Thomas, 2026-12-23 21 h 33) : une règle en plus par partie douce ou normale, deux par partie rude, tirées par la graine. Les morts se relèvent, dix terres (ordre « Abandonner »), portes ouvertes, le feu a faim, partir en hiver, hiver long, saison des pluies, lunes de sang rapprochées, exode, pas d'impôt exceptionnel, une seule escouade.
 - Fiche de la partie du jour et parchemin de lancement : picto, nom et effet de chaque règle. La fiche perd la vignette de carte et le compte à rebours, déjà visible sur la pastille.
 - Les parties déjà commencées gardent leurs règles d'avant.
 
+## 0.0.432 (2026-12-24)
+- D34 (Thomas) : Paramètres, En savoir plus, Crédits, Pause et boutons de fin de partie au nouveau style du menu (encre et or). Paramètres : titre en haut et bouton rond de retour, voile presque opaque en partie. En savoir plus : carte du jeu et trois lignes ; l'entrée du mode admin reste sur la ligne de version. Crédits rangés en 5 lignes. Pause : « Reprendre » en or. Fin de partie : seuls les boutons changent.
+- Fiche du chapitre de la carte de campagne : le bouton Jouer n'est plus coupé en bas de l'écran (l'illustration rétrécit si besoin).
+- « Aider à améliorer le jeu ? » et « Signaler un bug » : liseré doré ; « Envoyer » grisé tant que la zone est vide.
+
+## 0.0.431 (2026-12-24)
+- Thomas : plus d'annonce « Ne tardez pas : au bout d'un moment, la Peur ne s'arrête plus de monter » au lancement d'une partie libre.
+
+## 0.0.430 (2026-12-23)
+- Correction (audit) : au chapitre 2, « Préparer l'hiver » pouvait être perdu alors qu'il était rempli (55 / 55), si la récolte de novembre arrivait juste au début de décembre. Un objectif rempli n'est plus jamais perdu par l'hiver ni par son échéance pendant que sa jauge finit de monter.
+
 ## 0.0.429 (2026-12-23)
+
 - D44 (Thomas, 21 h 30, « Good enough pour l'instant envoie ») : décor du menu, la colline du fond est plus basse et plus douce, bordée d'arbres ; plus de pointe à droite.
 - D34, D35, D39 (Thomas, version B « avec les titres », accord 21 h 47) : écran Nouvelle partie en deux colonnes titrées : Campagne (1 à jouer, 2 et 3 « Bientôt », bouton Boutique si elle est ouverte) et Partie libre (grande carte, grisée avec cadenas tant qu'elle est fermée). « Partie libre » devient « Free play » en anglais.
 - D45 (Thomas) : menu principal, la phrase « Campagne ou partie libre » sous « Nouvelle partie » est retirée.
