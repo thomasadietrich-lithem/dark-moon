@@ -52,6 +52,8 @@ export function dureeRecherche(t: Techno): number {
   let d = t.ligne === "age" ? 15 * t.niveau : [0, 15, 25, 40][Math.min(3, t.niveau)] ?? 40;
   // Thomas, carte du 2026-12-22 12 h 36 (fil EQUILIBRAGE) : la recherche Mine de l'âge IV prend deux fois moins de temps
   if (t.ligne === "mine" && t.age === 4) d = Math.round(d / 2);
+  // audit D42 (2026-12-24) : Taille de pierre I (Carrière, âge III) prend aussi deux fois moins de temps
+  if (t.ligne === "taille" && t.niveau === 1) d = Math.round(d / 2);
   return t.age <= RECHERCHE_RAPIDE.jusquAge ? Math.max(3, Math.round(d / RECHERCHE_RAPIDE.diviseur)) : d;
 }
 

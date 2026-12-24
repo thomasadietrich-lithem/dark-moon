@@ -37,6 +37,13 @@ export const PALIERS_INFLUENCE = [
 ];
 
 /**
+ * Audit D42 (Thomas, carte « Oui, tout avec tes conseils », 2026-12-24) : l'influence d'une faction au-dessus de
+ * `seuil` redescend de `parMois` chaque mois (elle ne passe jamais sous le seuil par ce biais), et une alerte nette
+ * prévient quand une faction atteint `alerte` (à 100, elle prend le pouvoir).
+ */
+export const INFLUENCE_DECLIN = { seuil: 50, parMois: 1, alerte: 75 };
+
+/**
  * C544 (Thomas, 2026-12-22, par le fil TROUPES) : crânes d'une bande qui sort, selon l'année de jeu (an 1, an 2…) :
  * an 1 = 1 ; an 2 = 1 à 2 ; an 3 = 2 à 3 ; an 4 et plus = 3 à 4 ; +1 si le foyer a la force 3 ; +1 en lune de sang ;
  * 5 au plus. Les attaques écrites des scénarios gardent leurs crânes.

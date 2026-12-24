@@ -341,7 +341,7 @@ class Cerveau {
     const terre = d.annexerUne();
     const vise = /^revendiquer (\d+)$/.exec(terre?.nom ?? "");
     // chaque terre prise renforce les Miliciens : près de la limite, on s'arrête
-    const miliciens = dev.actif("influence") ? jeu.influence.miliciens : 0;
+    const miliciens = dev.actif("influence") && !this.profil.imprudent ? jeu.influence.miliciens : 0;
     if (terre && vise && miliciens < 78) out.push(this.balance.placement(terre, d.gainCase(Number(vise[1])) * (miliciens > 60 ? 0.5 : 1), plan));
     if (jeu.stocks.or >= 25 || !terre) mettre(POIDS.confort + 4, d.explorerUne());
     if (jeu.stocks.or >= 30) {

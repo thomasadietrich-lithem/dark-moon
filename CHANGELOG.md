@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.431 (2026-12-24)
+- Influence (audit D42) : au-dessus de 50 %, chaque faction redescend de 1 par mois, et une alerte prévient quand l'une d'elles atteint 75 %.
+- Maisons III dès l'âge I, pour 30 or + 15 bois : on peut loger tout le monde avant le premier hiver du chapitre 2.
+- Taille de pierre I : 20 or et deux fois plus rapide (la Carrière du chapitre 4 faisait trop attendre).
+- Contrôle du robot : une partie perdue bloque la mise en ligne, les parties vont jusqu'au bout, et un robot imprudent joue aussi les chapitres 4 et 5.
+
 ## 0.0.429 (2026-12-23)
 
 - D44 (Thomas, 21 h 30, « Good enough pour l'instant envoie ») : décor du menu, la colline du fond est plus basse et plus douce, bordée d'arbres ; plus de pointe à droite.

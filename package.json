@@ -1,13 +1,13 @@
 {
   "name": "dark-moon",
-  "version": "0.0.429",
+  "version": "0.0.431",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:atelier": "node scripts/build.mjs --atelier",
     "robot": "node scripts/build.mjs --robot && node scripts/robot/jouer.mjs",
-    "controle": "node scripts/build.mjs --robot && node scripts/robot/jouer.mjs 1,2,3,4,5,intrigues --premiere 20 --profil honnete --controle --jours 1500 --paralleles 4",
+    "controle": "node scripts/build.mjs --robot && node scripts/robot/jouer.mjs 1,2,3,4,5,intrigues --premiere 20 --profil honnete --controle --jours 1500 --paralleles 4 && node scripts/robot/jouer.mjs 4,5 --premiere 20 --profil imprudent --controle --jours 1500 --paralleles 2",
     "test": "tsc --noEmit && node scripts/i18n-check.cjs && node scripts/build.mjs --tests && node --test dist/tests.cjs && node aws/telemetry/test-bilan.mjs"
   },
   "devDependencies": {

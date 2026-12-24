@@ -95,6 +95,9 @@ function prixDe(l: Ligne, n: number, age: number): Prix {
   if (l.id === "moulin" && n === 1) return { or: 15 };
   // C451 (Thomas, 2026-12-21 10 h 47) : Briqueterie I = 20 or
   if (l.id === "argiliere" && n === 1) return { or: 20 };
+  // audit D42 (Thomas, carte « Oui, tout avec tes conseils », 2026-12-24) : la Carrière du chapitre 4 faisait attendre
+  // 5 à 6 minutes ; Taille de pierre I = 20 or, comme Briqueterie I
+  if (l.id === "taille" && n === 1) return { or: 20 };
   // Pisteurs (fil PICTOS, 2026-12-22) : 40 or seulement
   if (l.id === "pisteurs") return { or: 40 };
   const p: Prix = { or: 10 + 15 * (age - 1) };

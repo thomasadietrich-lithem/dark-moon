@@ -7,7 +7,7 @@ import type { SuccesGagne } from "./succes";
 import { JOURS_REFERENCE_DEFAUT, PAS_ETOILE } from "../data/temps";
 import { relevesNeufs, type Releves } from "./releves";
 import { etatMeteoNeuf, type EtatMeteo } from "./meteo";
-import { PALIER_TERRES, PEUR_PALIER_TERRES, PEUR_LUNE_SANG, MULT_LUNE_SANG, PEUR_PLEINE_LUNE, PLEINE_LUNE_DES } from "../data/seuils";
+import { PALIER_TERRES, PEUR_PALIER_TERRES, PEUR_LUNE_SANG, MULT_LUNE_SANG, PEUR_PLEINE_LUNE, PLEINE_LUNE_DES, INFLUENCE_DECLIN } from "../data/seuils";
 import { GATEE_SEUIL, GATEE_PART, GATEE_PLUIE, POURRI_BOIS_PART, POURRI_BOIS_PLUIE } from "../data/nourriture_gatee";
 import { Bataille } from "./combat";
 import { Rng } from "./rng";
@@ -225,6 +225,8 @@ export class Jeu {
   peurRecul: { tuile: number; v: number }[] = [];
   /** C363 : la notification « Maisons pleines » a déjà été donnée. */
   pleinSignale = false;
+  /** Audit D42 : factions déjà annoncées à 75 % (l'alerte revient si elle repasse sous 70 puis remonte). */
+  factionsAlertees: string[] = [];
   /** Bandes ennemies apparues depuis le début de la partie. */
   attaques = 0;
   /** Rang des escouades, donné par la recherche Militaire (0 = Milice). */
@@ -576,6 +578,11 @@ export class Jeu {
     // impôts : l'Aristocratie et la Peur montent avec le cran
     const im = IMPOTS[this.impot];
     this.influence.aristocrates = Math.min(100, this.influence.aristocrates + im.aristocrates);
+    // audit D42 (2026-12-24) : au-dessus de 50, chaque faction se calme de 1 par mois
+    for (const f of ["aristocrates", "miliciens", "clerge"] as const) {
+      const v = this.influence[f];
+      if (v > INFLUENCE_DECLIN.seuil) this.influence[f] = Math.max(INFLUENCE_DECLIN.seuil, v - INFLUENCE_DECLIN.parMois);
+    }
     bilan.peur += im.peur;
     this.effrayer(im.peur, "Impôts");
     this.peurHist.push(this.peurPostes);
