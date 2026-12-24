@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 65,
+ "revision": 66,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -179,7 +179,7 @@ export const S05: Scenario = {
   },
   {
    "id": "reprendre",
-   "texte": "Éliminer les squelettes, puis reprendre la case incendiée",
+   "texte": "Éliminer les squelettes, puis reprendre la région incendiée",
    "categorie": "mil",
    "difficulte": 3,
    "mesure": {
@@ -1000,7 +1000,7 @@ export const S05: Scenario = {
     "cible": "une case du joueur à la frontière, avec un bâtiment, la plus proche de la brume ou d'une lande ; jamais la citadelle",
     "annonce": {
      "titre": "Des feux dans la brume",
-     "texte": "Deux bandes à torches marchent sur la même case."
+     "texte": "Deux bandes à torches marchent sur la même région."
     },
     "camera": "centrer sur la case visée dès l'annonce ; case visée teintée de rouge et flèches rouges des deux bandes vers elle",
     "convergence": "EXCEPTION (Thomas, 2026-12-21 17 h 03) : les 2 bandes apparaissent directement sur la case visée, sans marcher. La case prend feu aussitôt.",
@@ -1369,8 +1369,8 @@ export const S05: Scenario = {
    ],
    "astuces": [
     {
-     "titre": "Nouveau : les cases en feu",
-     "texte": "Une bande qui prend une case y met le feu, et la case ne produit plus. Envoyez une escouade la chasser : l'incendie s'éteint et la case vous revient."
+     "titre": "Nouveau : les régions en feu",
+     "texte": "Une bande qui prend une région y met le feu, et la région ne produit plus. Envoyez une escouade la chasser : l'incendie s'éteint et la région vous revient."
     }
    ]
   },

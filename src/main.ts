@@ -282,7 +282,7 @@ const astuces = new Astuces([
   },
   {
     id: "troupe",
-    texte: "Postez une escouade sur une case de ressource : elle y récolte peu à peu, et la revendiquer vous coûtera moins d'or.",
+    texte: "Postez une escouade sur une région de ressource : elle y récolte peu à peu, et la revendiquer vous coûtera moins d'or.",
     quand: () => jeu.escouades.length > 0,
     delai: 150,
   },
@@ -920,7 +920,7 @@ function choixRevendiquer(id: number): Choix {
     picto: "drapeau", nom: empechement(id) ?? (jeu.terresPleines() ? tr("Dix terres : abandonnez-en une") : tr("Revendiquer")), detail: "", sansDuree: true, duree: DUREE_PRISE, prix, prixOrange: !!jeu.perdues?.includes(id),
     // jamais sur une case où l'ennemi est actif (Thomas, 2026-12-17 18 h 48)
     // C554 (Thomas, 2026-12-22 10 h 11) : une case qui porte un foyer actif ne se revendique pas avant d'être purifiée
-    bloque: ennemiSur(id) ? tr("Ennemis sur la case") : foyerSur(id) ? tr("Purifiez d'abord") : !relieeSiAnnexee(id) ? tr("Non reliée à la citadelle") : jeu.terresPleines() ? tr("Dix terres : abandonnez-en une") : undefined,
+    bloque: ennemiSur(id) ? tr("Ennemis sur la région") : foyerSur(id) ? tr("Purifiez d'abord") : !relieeSiAnnexee(id) ? tr("Non reliée à la citadelle") : jeu.terresPleines() ? tr("Dix terres : abandonnez-en une") : undefined,
     isole: !ennemiSur(id) && !foyerSur(id) && !relieeSiAnnexee(id),
     valider: () => {
       if (ennemiSur(id) || foyerSur(id) || !relieeSiAnnexee(id) || jeu.terresPleines()) return;
@@ -1120,7 +1120,7 @@ function choixPour(id: number): Choix[] {
     const reperer = Object.keys(CASES_DE)
       .filter((k) => CASES_DE[k].age <= jeu.age)
       .map((k): Choix => ({
-        picto: k, nom: tr(NOM_ECLAIREUR[k] ?? NOM_STOCK[k as Stock]), detail: tr("Montre la case la plus proche"), duree: 0, sansDuree: true, prix: PRIX_ECLAIREUR, action: tr("Envoyer"),
+        picto: k, nom: tr(NOM_ECLAIREUR[k] ?? NOM_STOCK[k as Stock]), detail: tr("Montre la région la plus proche"), duree: 0, sansDuree: true, prix: PRIX_ECLAIREUR, action: tr("Envoyer"),
         valider: () => envoyerEclaireur(k),
       }));
     // Thomas (18 h 22) : l'Éclaireur reste disponible en mission 1, seul le Prospecteur est grisé
@@ -1235,7 +1235,7 @@ function choixTour(id: number): Choix | null {
   const acquis = jeu.infini || !arbre || niveauLigne(arbre.acquis, "lumiere") >= 2;
   if (!acquis && (!dev.actif("arbre") || (arbre?.bloquees?.onglets ?? []).includes("militaire"))) return null;
   return {
-    picto: "tour", style: "couleur", nom: tr("Tour de guet"), detail: tr("On voit venir l'ennemi à deux cases."),
+    picto: "tour", style: "couleur", nom: tr("Tour de guet"), detail: tr("On voit venir l'ennemi à deux régions."),
     duree: DUREE_TOUR, prix: PRIX_TOUR,
     bloque: acquis ? undefined : tr("À débloquer dans les recherches"),
     gris: !acquis,
@@ -1395,7 +1395,7 @@ function jeuTap(mx: number, my: number): void {
     if (e && id !== null && map.fermees.has(id)) { toast(tr("Contrée fermée dans ce chapitre."), id); son.jouer("action_impossible"); return map.select(null); }
     // C460 (Thomas, 2026-12-21, option 1 validée) : une seule de vos escouades par case ; les autres soutiennent d'à côté
     if (e && id !== null && id !== e.tuile && id !== map.citadelle && jeu.escouades.some((x) => x.id !== e.id && (x.vers ?? x.tuile) === id)) {
-      toast(tr("Case déjà tenue : placez-la sur une voisine."), id);
+      toast(tr("Région déjà tenue : placez-la sur une voisine."), id);
       son.jouer("action_impossible");
       return map.select(null);
     }
@@ -1481,14 +1481,14 @@ function jeuTap(mx: number, my: number): void {
   const ab = choixAbandonner(id);
   if (cd !== undefined && horloge.jour < cd + CENDRES_JOURS && map.statuts.get(id) === "possede") {
     if (ab) { radial.source = null; return ouvrirRoue(id, sx, sy, [fin(ab)]); }
-    toast(tr("Case en cendres : attendez qu'elle repousse.").replace("{n}", String(Math.ceil(cd + CENDRES_JOURS - horloge.jour))), id);
+    toast(tr("Région en cendres : attendez qu'elle repousse.").replace("{n}", String(Math.ceil(cd + CENDRES_JOURS - horloge.jour))), id);
     son.jouer("action_impossible");
     return map.select(null);
   }
   // C491 : une case isolée de la citadelle est en stase : on n'y lance rien
   if ((jeu.isolees ?? []).includes(id)) {
     if (ab) { radial.source = null; return ouvrirRoue(id, sx, sy, [fin(ab)]); }
-    toast(tr("Case isolée : rouvrez la route."), id);
+    toast(tr("Région isolée : rouvrez la route."), id);
     son.jouer("action_impossible");
     return map.select(null);
   }
@@ -1642,8 +1642,8 @@ function majIsolees(pasJ: number): void {
   jeu.isolees = casesIsolees();
   for (const id of jeu.isolees) {
     if (avant.has(id)) continue;
-    const nom = tr(BIOME_NOM[map.fiches[id]?.biome] ?? "Case");
-    journal.ajouter("alerte", tr("Case isolée"), tr("{case} est coupée de la citadelle et ne produit plus.").replace("{case}", nom));
+    const nom = tr(BIOME_NOM[map.fiches[id]?.biome] ?? "Région");
+    journal.ajouter("alerte", tr("Région isolée"), tr("{case} est coupée de la citadelle et ne produit plus.").replace("{case}", nom));
   }
   // stase : les chantiers d'une case isolée n'avancent plus (leur début recule d'autant)
   const iso = new Set(jeu.isolees);
@@ -2502,10 +2502,10 @@ function envoyerEclaireur(k: string): void {
     if (d < dMin) { dMin = d; meilleure = f.id; }
   }
   const nom = tr(NOM_STOCK[k as Stock]).toLowerCase();
-  if (meilleure === null) { toast(tr("Aucune case de {r} connue.").replace("{r}", nom)); return; }
+  if (meilleure === null) { toast(tr("Aucune région de {r} connue.").replace("{r}", nom)); return; }
   const f = map.fiches[meilleure];
   if (!map.hidden.has(meilleure) || enRoute.has(meilleure)) {
-    toast(tr("Une case de {r} est déjà connue tout près.").replace("{r}", nom));
+    toast(tr("Une région de {r} est déjà connue tout près.").replace("{r}", nom));
     // C352 (Thomas, 2026-12-20 10 h 25) : zoom sur la case, puis retour à la vue d'avant
     const avant = { x: cam.cx, y: cam.cy, z: cam.zoom };
     cam.focus(f.x, f.y, Math.max(cam.zoom, 2.2));
@@ -2886,7 +2886,7 @@ function verifierPurifications(): void {
     B.bandes = B.bandes.filter((b) => !f.gardiens!.includes(b.id));
     f.gardiens = [];
     f.par = undefined;
-    journal.ajouter("alerte", tr("La purification a échoué"), tr(vaincue ? "L'escouade a été vaincue." : "L'escouade a quitté la case."));
+    journal.ajouter("alerte", tr("La purification a échoué"), tr(vaincue ? "L'escouade a été vaincue." : "L'escouade a quitté la région."));
   }
 }
 function majFoyersJeu(): void {
@@ -3472,10 +3472,10 @@ function combats(): void {
       if (!(jeu.perdues ??= []).includes(id)) jeu.perdues.push(id);
       jeu.chantiers = jeu.chantiers.filter((c) => c.tuile !== id);
       jeu.feux[id] = { debut: horloge.jour, duree: FEU_DUREE + 5 * niv };
-      jeu.effrayer(4, "Cases perdues");
+      jeu.effrayer(4, "Régions perdues");
       caseTombee();
       jeu.contestees = jeu.contestees.filter((x) => x !== id);
-      journal.ajouter("alerte", tr("Incendie"), tr("Une case brûle, un habitant est mort."));
+      journal.ajouter("alerte", tr("Incendie"), tr("Une région brûle, un habitant est mort."));
       son.jouer("alarme");
     }
     for (const id of jeu.contestees) {
@@ -3487,12 +3487,12 @@ function combats(): void {
         map.setStatut(id, null);
         if (!(jeu.perdues ??= []).includes(id)) jeu.perdues.push(id);
         jeu.chantiers = jeu.chantiers.filter((c) => c.tuile !== id);
-        jeu.effrayer(4, "Cases perdues");
+        jeu.effrayer(4, "Régions perdues");
         caseTombee();
         if (jeu.batiments.has(id)) {
           jeu.feux[id] = { debut: horloge.jour, duree: FEU_DUREE + 5 * niv };
-          journal.ajouter("alerte", tr("Case tombée"), tr("Un habitant est mort, les bâtiments brûlent."));
-        } else journal.ajouter("alerte", tr("Case tombée"), tr("Un habitant est mort."));
+          journal.ajouter("alerte", tr("Région tombée"), tr("Un habitant est mort, les bâtiments brûlent."));
+        } else journal.ajouter("alerte", tr("Région tombée"), tr("Un habitant est mort."));
       }
     }
     for (const k of Object.keys(jeu.siege)) if (!jeu.contestees.includes(Number(k))) delete jeu.siege[Number(k)];
@@ -3517,7 +3517,7 @@ function combats(): void {
         if (!map.caseDEau(id)) (jeu.cendres ??= {})[id] = horloge.jour;
         // C571 : la ruine du bâtiment reste dessinée jusqu'au début de la reconstruction
         if (!map.caseDEau(id) && bt && bt.niveau > 0 && id !== map.citadelle) (jeu.ruines ??= {})[id] = bt.niveau;
-        const nomCase = tr(BIOME_NOM[map.fiches[id]?.biome] ?? "Case");
+        const nomCase = tr(BIOME_NOM[map.fiches[id]?.biome] ?? "Région");
         journal.ajouter("alerte", tr("{case} en cendres").replace("{case}", nomCase),
           (nomBt ? tr("Le feu a détruit : {bat}.").replace("{bat}", tr(nomBt)) + " " : "") + (map.caseDEau(id) ? "" : tr("Elle repousse en 3 mois.")));
       }
@@ -3559,7 +3559,7 @@ function combats(): void {
     if (map.statuts.get(id) === "possede") {
       jeu.batiments.delete(id);
       map.batiments.delete(id);
-      jeu.effrayer(4, "Cases perdues");
+      jeu.effrayer(4, "Régions perdues");
       if (!(jeu.perdues ??= []).includes(id)) jeu.perdues.push(id);
     }
     jeu.chantiers = jeu.chantiers.filter((c) => c.tuile !== id);
@@ -4771,11 +4771,11 @@ function etapeCible(id: number): string {
   const o = SC.objectifs[jeu.objectif];
   const type = ((o ? o.mesure : SC.objectif_final_mesure) as MesureCible | undefined)?.type;
   if (type === "attaque_detruite") return tr("Chassez l'ennemi");
-  if (map.hidden.has(id)) return map.explorable(id) ? tr("Explorez cette case") : tr("Explorez jusqu'ici");
+  if (map.hidden.has(id)) return map.explorable(id) ? tr("Explorez cette région") : tr("Explorez jusqu'ici");
   if (map.statuts.get(id) === "possede") return (jeu.contestees ?? []).includes(id) ? tr("Chassez l'ennemi") : "";
   if (type === "lieu") return "";
   if (map.statuts.get(id) === "conquete") return tr("Revendication en cours");
-  return empechement(id) ?? (map.toucheTerritoire(id) && relieeSiAnnexee(id) ? tr("Revendiquez cette case") : tr("Revendiquez d'abord une case voisine"));
+  return empechement(id) ?? (map.toucheTerritoire(id) && relieeSiAnnexee(id) ? tr("Revendiquez cette région") : tr("Revendiquez d'abord une région voisine"));
 }
 function etiquetteCible(g: CanvasRenderingContext2D, id: number, sx: number, sy: number): void {
   const nom = (SC as { noms_lieux?: Record<number, string> }).noms_lieux?.[id];
@@ -5040,8 +5040,8 @@ function frontiereAnnonce(de: number, vers: number, ch: { pts: [number, number][
 function caseReprise(id: number, avant = ""): void {
   map.animerReprise(id);
   const f = map.fiches[id];
-  const nom = f ? tr(BIOME_NOM[f.biome] ?? "Case") : tr("Case");
-  toast(`${avant ? avant + " " : ""}${tr("Case reprise · {nom} est à nous.").replace("{nom}", nom)}`);
+  const nom = f ? tr(BIOME_NOM[f.biome] ?? "Région") : tr("Région");
+  toast(`${avant ? avant + " " : ""}${tr("Région reprise · {nom} est à nous.").replace("{nom}", nom)}`);
   son.jouer("revendication");
 }
 

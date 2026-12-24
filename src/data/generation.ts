@@ -79,7 +79,7 @@ export const RESSOURCE_AGE: Record<number, string> = { 2: "argile", 3: "pierre",
 export const TEXTES_OBJECTIFS = {
   age: { 2: "Passer à l'âge II", 3: "Passer à l'âge III", 4: "Passer à l'âge IV", 5: "Passer à l'âge V" } as Record<number, string>,
   batir: { briqueterie: "Construire une briqueterie", carriere: "Construire une carrière", mine: "Construire une mine" } as Record<string, string>,
-  etendre: { reg6: "Posséder 6 cases", reg8: "Posséder 8 cases" } as Record<string, string>,
+  etendre: { reg6: "Posséder 6 régions", reg8: "Posséder 8 régions" } as Record<string, string>,
   maisons: "Agrandir les Maisons",
 };
 

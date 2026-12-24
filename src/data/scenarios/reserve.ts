@@ -24,7 +24,7 @@ export const RESERVE: { objectifs: Scenario["objectifs"]; attaques: NonNullable<
   },
   {
    "id": "lune1",
-   "texte": "Passer la première lune de sang sans perdre de case",
+   "texte": "Passer la première lune de sang sans perdre de région",
    "categorie": "def",
    "difficulte": 2
   }
@@ -259,7 +259,7 @@ export const RESERVE: { objectifs: Scenario["objectifs"]; attaques: NonNullable<
    "tx": "Les morts rentrent chez eux. Ils frappent avant d'entrer.",
    "o": [
     [
-     "Consacrer chaque tombe",
+     "Bénir chaque tombe",
      {
       "or": 25
      },
@@ -341,7 +341,7 @@ export const RESERVE: { objectifs: Scenario["objectifs"]; attaques: NonNullable<
    "tx": "Elle vient des landes, couverte de cendre. Derrière elle, l'herbe ne repousse pas.",
    "o": [
     [
-     "Brûler les ponts",
+     "Barrer la route de pieux",
      {
       "bois": 12,
       "or": 30
@@ -432,5 +432,5 @@ export const RESERVE: { objectifs: Scenario["objectifs"]; attaques: NonNullable<
    "peur"
   ]
  },
- "revision": 1
+ "revision": 4
 };

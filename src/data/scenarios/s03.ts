@@ -3,12 +3,12 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 52,
+ "revision": 53,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
  "recit": "Les traces de pas menaient à la lande, où le duc vous envoie tenir une troisième vallée. Les bergers disent que les morts y marchent la nuit, et le capitaine Gautier réclame des hommes en armes.",
- "fin_texte": "La lune de sang s'est couchée sans vous prendre une case. Au matin, dame Ysolde, le capitaine Gautier et le prêtre Odon attendent tous trois à votre porte, et chacun réclame le mérite de la nuit.",
+ "fin_texte": "La lune de sang s'est couchée sans vous prendre une région. Au matin, dame Ysolde, le capitaine Gautier et le prêtre Odon attendent tous trois à votre porte, et chacun réclame le mérite de la nuit.",
  "tuile": "Des squelettes sortent de la lande. Il vous faut des hommes en armes.",
  "depart": {
   "or": 45,
@@ -851,7 +851,7 @@ export const S03: Scenario = {
       ],
       [
        "tombe",
-       "Les morts et les cases perdues"
+       "Les morts et les régions perdues"
       ],
       [
        "lune",

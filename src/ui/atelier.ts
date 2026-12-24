@@ -64,7 +64,7 @@ export class Atelier {
     this.btn(carte, "Tout cacher", () => this.map.setAllHidden(true));
 
     // Statuts : choisir un pinceau, puis toucher une case découverte pour lui donner ce statut
-    const stat = this.group(bar, "Statut des cases");
+    const stat = this.group(bar, "Statut des régions");
     const pins: [Statut | null, string][] = [[null, "Explorée"], ...STATUTS.map((k) => [k, STATUT_NOM[k]] as [Statut, string])];
     const pinBtns: HTMLButtonElement[] = [];
     pins.forEach(([k, label], i) => {
@@ -132,7 +132,7 @@ export class Atelier {
 
     // Affichage
     const aff = this.group(bar, "Affichage");
-    const opts: [keyof Options, string][] = [["numeros", "Numéros des cases"], ["pictos", "Pictos"], ["oiseaux", "Oiseaux"], ["voiles", "Voiles"], ["eclaircies", "Éclaircies"], ["meteo", "Météo"], ["profondeur", "Profondeur"], ["brouillardVivant", "Brouillard vivant"]];
+    const opts: [keyof Options, string][] = [["numeros", "Numéros des régions"], ["pictos", "Pictos"], ["oiseaux", "Oiseaux"], ["voiles", "Voiles"], ["eclaircies", "Éclaircies"], ["meteo", "Météo"], ["profondeur", "Profondeur"], ["brouillardVivant", "Brouillard vivant"]];
     for (const [k, label] of opts) {
       const b = this.btn(aff, label, () => {
         this.map.options[k] = !this.map.options[k];

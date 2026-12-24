@@ -143,7 +143,7 @@ export class WidgetFactions {
     const SOURCES: Record<Faction, string> = {
       // descriptions courtes (Thomas, 2026-12-17 : « moins verbeuses »)
       aristocrates: "Augmente avec les bâtiments terminés et certains événements.",
-      miliciens: "Augmente avec les escouades, les cases revendiquées et certains événements.",
+      miliciens: "Augmente avec les escouades, les régions revendiquées et certains événements.",
       clerge: "Augmente avec les offrandes et certains événements.",
     };
     const box = document.createElement("div");

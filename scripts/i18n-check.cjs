@@ -69,6 +69,7 @@ const INTERDITS = [
   [/\bvivres\b/i, "« vivres » : écrire « nourriture » (2026-12-18)"],
   [/\bmissions?\b/i, "« mission » : écrire « chapitre » (2026-12-23)"],
   [/\bannexe[rz]?\b/i, "« annexer » : écrire « revendiquer » (2026-12-23)"],
+  [/(?<!\{)\bcases?\b(?!\})/i, "« case » : écrire « région » (2026-12-24)"],
   [/bouches à nourrir/i, "« bouches à nourrir » : écrire « familles à nourrir » (2026-12-22)"],
   [/\bSainte?[- ][A-ZÀ-Ý]|\b(chapelle|messe|évêque|Noël|Toussaint)\b/, "pas de religion chrétienne (2026-12-17)"],
   [/(?<![Mm]essire )\bAymeric\b/, "« messire Aymeric » à chaque mention (2026-12-18)"],

@@ -420,7 +420,7 @@ export class Bandeau {
       un.appendChild(d);
     }
     const p = document.createElement("p");
-    p.textContent = tr("Une escouade de plus à chaque âge (jusqu'à trois), à construire à la citadelle. La recherche Militaire les améliore toutes. Touchez une escouade, puis une case : elle y marche.");
+    p.textContent = tr("Une escouade de plus à chaque âge (jusqu'à trois), à construire à la citadelle. La recherche Militaire les améliore toutes. Touchez une escouade, puis une région : elle y marche.");
     b.append(un, p);
   }
 

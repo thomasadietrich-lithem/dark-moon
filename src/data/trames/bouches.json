@@ -1,6 +1,6 @@
 {
  "id": "bouches",
- "revision": 7,
+ "revision": 9,
  "famille": "survivre",
  "titre": "Le pain des autres",
  "synopsis": "Le pays voisin a brûlé, et tout le monde est venu dîner chez vous. La marmite est petite, et ce qui les suivait arrive aussi.",
@@ -226,7 +226,7 @@
    "tx": "Le pays voisin a brûlé, et ses gens attendent à la porte, un bol à la main. Les mères ont mis les plus maigres devant.",
    "o": [
     [
-     "Prendre les bras, laisser les enfants",
+     "Prendre les travailleurs, laisser les enfants",
      {},
      {
       "p": 3
@@ -246,7 +246,7 @@
      }
     ],
     [
-     "Ouvrir à tous, ration d'un bol",
+     "Ouvrir à tous, ration maigre",
      {
       "nou": 6
      },
@@ -424,7 +424,7 @@
      }
     ],
     [
-     "Clouer des lits superposés",
+     "Monter des lits superposés",
      {
       "bois": 8
      },
@@ -711,7 +711,7 @@
      }
     ],
     [
-     "Ouvrir une seconde marmite",
+     "Mettre une deuxième marmite au feu",
      {
       "nou": 6
      },
@@ -800,8 +800,8 @@
   "La file a disparu un matin, sans bruit. Sur la marmite, quelqu'un a gravé le trente-huitième couplet.": "One morning the queue was gone, without a sound. On the cauldron, someone had engraved the thirty-eighth verse.",
   "Ils ont apporté leurs bols": "They Brought Their Bowls",
   "Le pays voisin a brûlé, et ses gens attendent à la porte, un bol à la main. Les mères ont mis les plus maigres devant.": "The next land over has burned, and its people wait at the gate, bowl in hand. The mothers put the thinnest ones in front.",
-  "Prendre les bras, laisser les enfants": "Take workers, leave the children",
-  "Ouvrir à tous, ration d'un bol": "Admit all, one bowl each",
+  "Prendre les travailleurs, laisser les enfants": "Take the workers, leave the children",
+  "Ouvrir à tous, ration maigre": "Let everyone in, thin rations",
   "Garder la porte fermée": "Keep the gate shut",
   "La soupe allongée": "The Watered Soup",
   "Perrine, à la marmite, a trois louches : une pour ceux d'ici, une pour les réfugiés, une trouée. Elle demande qui aura la troisième.": "Perrine, at the cauldron, has three ladles: one for locals, one for refugees, one with holes. She asks who gets the third.",
@@ -816,7 +816,7 @@
   "Les lits à tour de rôle": "Beds by Turns",
   "On dort par tiers, au sifflet. Un vieux couvreur ne s'est pas levé au sien, et trois personnes attendent que le lit refroidisse.": "People sleep in shifts, by whistle. An old roofer did not get up at his, and three people are waiting for the bed to cool.",
   "Mettre les vieux dehors la nuit": "Put the old outside at night",
-  "Clouer des lits superposés": "Nail together bunk beds",
+  "Monter des lits superposés": "Build bunk beds",
   "Siffler plus fort": "Blow the whistle louder",
   "Le voleur de pain": "The Bread Thief",
   "Le voleur a un pain sous la chemise et cinq enfants derrière lui. L'aîné, onze ans, dit que c'était lui.": "The thief has a loaf under his shirt and five children behind him. The eldest, eleven, says that he did it.",
@@ -840,7 +840,7 @@
   "La chanson de la file": "The Queue Song",
   "La file a une chanson, un couplet par personne qui n'a pas tenu jusqu'à la marmite. Elle en est au trente-huitième.": "The queue has a song, one verse for each person who never reached the cauldron. It is on the thirty-eighth.",
   "Interdire la chanson sous peine d'exil": "Ban the song, on pain of exile",
-  "Ouvrir une seconde marmite": "Open a second cauldron",
+  "Mettre une deuxième marmite au feu": "Put a second cauldron on the fire",
   "Écouter jusqu'au bout": "Listen to the end",
   "Le pain des autres": "Other People's Bread",
   "Détruire la bande qui a brûlé le pays voisin": "Destroy the band that burned the land next door",

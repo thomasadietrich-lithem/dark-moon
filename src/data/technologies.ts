@@ -72,7 +72,7 @@ export const LIGNES: Ligne[] = [
   // C471 (Thomas, 2026-12-21 15 h 54, à l'essai) : plus de barque au départ ; elle revient à l'âge V
   { id: "barques", nom: "Barques", picto: "barques", onglet: "militaire", groupe: "Escouades", parent: "troupes", ages: [5], effets: ["Barques : vos escouades traversent les fleuves et les lacs, et l'on explore ou revendique de l'autre côté de l'eau."], matiere: "bois" },
   // C271 (Thomas, 2026-12-19 16 h 10) : défenses = Brasero puis Tour de guet (plus de torches) ; palissade et rempart mis de côté
-  { id: "lumiere", nom: "Défenses", picto: "tour", onglet: "militaire", groupe: "Contre la nuit", pictos: ["braseros", "tour"], noms: ["Brasero", "Tour de guet"], ages: [1, 3], effets: ["Brasero : posé sur une case, il fait baisser la Peur, une seule fois.", "Tour de guet : on voit venir l'ennemi à deux cases au lieu d'une."], matiere: "bois" },
+  { id: "lumiere", nom: "Défenses", picto: "tour", onglet: "militaire", groupe: "Contre la nuit", pictos: ["braseros", "tour"], noms: ["Brasero", "Tour de guet"], ages: [1, 3], effets: ["Brasero : posé sur une région, il fait baisser la Peur, une seule fois.", "Tour de guet : on voit venir l'ennemi à deux régions au lieu d'une."], matiere: "bois" },
   // palissade et rempart retirés (C271, Thomas 2026-12-19 16 h 10 : trop compliqués à montrer sur la carte pour l'instant)
 ];
 

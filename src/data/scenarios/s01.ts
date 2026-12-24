@@ -77,7 +77,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 65,
+ "revision": 66,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -443,7 +443,7 @@ export const S01: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : explorer",
-     "texte": "Touchez une case voisine de la citadelle : vos éclaireurs l'explorent en quelques jours."
+     "texte": "Touchez une région voisine de la citadelle : vos éclaireurs l'explorent en quelques jours."
     }
    ]
   },
@@ -460,7 +460,7 @@ export const S01: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : revendiquer",
-     "texte": "Une case explorée qui touche vos terres se revendique contre de l'or."
+     "texte": "Une région explorée qui touche vos terres se revendique contre de l'or."
     }
    ]
   },
@@ -641,11 +641,11 @@ export const S01: Scenario = {
   }
  ],
  "declencheurs": {
-  "explo": "Quand on explore la case",
-  "rev": "Quand on revendique la case",
-  "bord": "Quand notre frontière touche la case",
-  "bat": "Quand on construit sur la case",
-  "lune": "À la pleine lune si la case est à nous",
+  "explo": "Quand on explore la région",
+  "rev": "Quand on revendique la région",
+  "bord": "Quand notre frontière touche la région",
+  "bat": "Quand on construit sur la région",
+  "lune": "À la pleine lune si la région est à nous",
   "date": "À date fixe (événement clé)"
  },
  "personnages": {

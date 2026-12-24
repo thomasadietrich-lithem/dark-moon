@@ -450,7 +450,7 @@ export class ArbreTechno {
     s.className = "cr";
     const a = this.lien.cases?.() ?? 0;
     if (a < n) s.classList.add("non");
-    s.title = tr("Cases revendiquées");
+    s.title = tr("Régions revendiquées");
     s.appendChild(icone("revendiquee", taille, "couleur"));
     const b = document.createElement("b");
     b.textContent = String(n);
@@ -653,7 +653,7 @@ export class ArbreTechno {
     else if (e === "dis") st.textContent = tr("Disponible");
     else if (this.bloquee(t)) st.textContent = `🔒 ${tr("Pas dans ce chapitre.")}`;
     else if (!t.requis.every((r) => this.acquis.has(r))) st.textContent = `${tr("Demande")} : ${t.requis.map((r) => nomT(TECHNOS.find((x) => x.id === r)!)).join(", ")}`;
-    else if (!this.assezDeCases(t)) st.textContent = `${tr("Demande")} : ${tr("{n} cases revendiquées").replace("{n}", String(this.casesPour(t.age)))} (${this.lien.cases?.() ?? 0} / ${this.casesPour(t.age)})`;
+    else if (!this.assezDeCases(t)) st.textContent = `${tr("Demande")} : ${tr("{n} régions revendiquées").replace("{n}", String(this.casesPour(t.age)))} (${this.lien.cases?.() ?? 0} / ${this.casesPour(t.age)})`;
     else st.textContent = `${tr("Demande")} : ${tr(AGE_NOM[t.ligne === "age" ? t.age - 1 : t.age])}`;
     // C373 : en-tête de fiche : la pastille avec son niveau, le nom, l'âge
     const tete = document.createElement("div");

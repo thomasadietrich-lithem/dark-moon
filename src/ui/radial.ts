@@ -629,7 +629,7 @@ export class MenuCirculaire {
       l2.append(tr("Manque"));
       const m = document.createElement("span");
       m.className = "mq";
-      m.title = tr("Cases revendiquées");
+      m.title = tr("Régions revendiquées");
       m.append(dessin("revendiquee", 18, 1, "couleur"), String(c.cases.n - c.cases.a));
       l2.appendChild(m);
       for (const k of STOCKS.filter((x) => (c.prix[x] ?? 0) > st[x])) {

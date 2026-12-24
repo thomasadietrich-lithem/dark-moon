@@ -25,7 +25,7 @@ export const PEUR_PLEINE_LUNE = 1;
 export const PLEINE_LUNE_DES = 1;
 
 export const PALIERS_PEUR = [
-  { seuil: 50, nom: "Inquiétude", texte: "Les villageois murmurent, les rumeurs courent de case en case." },
+  { seuil: 50, nom: "Inquiétude", texte: "Les villageois murmurent, les rumeurs courent de village en village." },
   { seuil: 70, nom: "Terreur", texte: "On barricade les portes la nuit, des familles fuient la citadelle." },
   { seuil: 90, nom: "Chaos", texte: "Le royaume vacille : à 100 %, il sombre." },
 ];
