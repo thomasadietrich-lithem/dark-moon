@@ -182,6 +182,12 @@ if (controle) {
     if (!cible || !b || (b.minutes.total >= cible[0] && b.minutes.total <= cible[1])) continue;
     b.defauts.push({ regle: "duree_hors_cible", titre: "La mission sort de sa durée visée", bloque: false, detail: `${b.minutes.total.toFixed(1)} min estimées (médiane de ${v.length} parties gagnées), pour ${cible[0]} à ${cible[1]} visées.`, jour: b.jours, objectif: "", case: null, fois: 1, capture: null });
   }
+  // audit D42 (2026-12-23) : le contrôle annonçait 0 défaut pendant que le chapitre 2 était perdu ; une partie perdue
+  // par le robot honnête est un défaut bloquant, et une partie que la limite de jours coupe avant sa fin est à relire
+  for (const b of bilans) {
+    if (b.issue === "défaite") b.defauts.push({ regle: "defaite", titre: "Le robot a perdu la partie", bloque: true, detail: `perdue par « ${b.cause ?? "?"} » à l'objectif ${b.objectif}/${b.objectifs} (« ${b.bloque ?? "?"} »).`, jour: b.jours, objectif: b.bloque ?? "", case: null, fois: 1, capture: null });
+    else if (b.issue === "pas fini") b.defauts.push({ regle: "pas_fini", titre: "La partie n'est pas allée au bout", bloque: false, detail: `arrêtée au jour ${b.jours}, objectif ${b.objectif}/${b.objectifs} (« ${b.bloque ?? "?"} »).`, jour: b.jours, objectif: b.bloque ?? "", case: null, fois: 1, capture: null });
+  }
   const tous = bilans.flatMap((b) => b.defauts.map((d) => ({ partie: b.mission, intrigue: b.intrigue, graine: b.graine, ...d })))
     .map((d) => ({ ...d, etat: !d.bloque ? "à voir" : connu(d) ? "connu" : "nouveau", rejouer: `npm run robot -- ${d.partie} --premiere ${d.graine} --profil ${profil} --controle` }));
   for (const f of trajets?.defauts ?? []) tous.push({ partie: f.partie, graine: 0, regle: "trajet", titre: "Trajet d'escouade sur l'eau, en barque ou sous la brume", detail: `de la case ${f.a} à la case ${f.b} : ${f.quoi} vers (${f.x}, ${f.y}).`, etat: "nouveau", rejouer: "node scripts/robot/jouer.mjs 1 --premiere 1 --controle" });

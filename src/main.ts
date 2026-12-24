@@ -1,4 +1,4 @@
-import { PEUR_VICTOIRE_CRANE, cranesBande } from "./data/seuils";
+import { PEUR_VICTOIRE_CRANE, cranesBande, INFLUENCE_DECLIN } from "./data/seuils";
 /**
  * Point d'entrée de la démo : logo du studio au démarrage, puis la carte animée (prototype visuel) avec le zoom,
  * la sélection d'une zone, le temps qui passe (saisons, frise des mois et des pleines lunes) et, hors version
@@ -386,7 +386,8 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
   // comprendre que c'est une question d'âge » ; pas de briques avant l'âge II). Les réserves ne suivent que leur prix.
   const px = prixBatiment(bat, n);
   const ageRes = Math.max(1, ...(["argile", "pierre", "fer"] as const).filter((k) => (px[k] ?? 0) > 0).map((k) => CASES_DE[k].age));
-  const ageRequis = Math.min(5, Math.max(bat.id.startsWith("depot_") ? 1 : bat.id === "maisons" ? n - 1 : n, ageRes));
+  // audit D42 (Thomas, carte du 2026-12-24 8 h 57 : « Oui, on peut loger tout le monde ») : Maisons III dès l'âge I
+  const ageRequis = Math.min(5, Math.max(bat.id.startsWith("depot_") ? 1 : bat.id === "maisons" ? (n === 3 ? 1 : n - 1) : n, ageRes));
   if (!jeu.infini && jeu.age < ageRequis) {
     age = ageRequis;
     bloque = tr("Âge {a} requis").replace("{a}", ROMAIN[ageRequis]);
@@ -2386,6 +2387,15 @@ function draw(): void {
         if (!b.plein) jeu.pleinSignale = false;
         if (b.departs) journal.ajouter("alerte", tr("Des familles fuient la citadelle"), tr("La Terreur fait fuir des habitants."));
         if (b.froid) journal.ajouter("alerte", tr("Morts de froid"), tr("{n} sans-abri morts de froid.").replace("{n}", String(b.froid)));
+        // audit D42 (Thomas, 2026-12-24) : une alerte nette quand une faction atteint 75 % (à 100 %, elle prend le pouvoir)
+        if (dev.actif("influence")) for (const f of ["aristocrates", "miliciens", "clerge"] as const) {
+          const v = jeu.influence[f], deja = (jeu.factionsAlertees ??= []).includes(f);
+          if (v >= INFLUENCE_DECLIN.alerte && !deja) {
+            jeu.factionsAlertees.push(f);
+            son.jouer("alerte");
+            journal.ajouter("alerte", tr(f === "aristocrates" ? "Les Aristocrates à 75 %" : f === "miliciens" ? "Les Miliciens à 75 %" : "Le Clergé à 75 %"), tr("À 100 %, la faction prend le pouvoir et la partie est perdue. Favorisez les deux autres pour la calmer."));
+          } else if (v < INFLUENCE_DECLIN.alerte - 5 && deja) jeu.factionsAlertees = jeu.factionsAlertees.filter((x) => x !== f);
+        }
       }
     }
     for (const c of jeu.chantiers) {
