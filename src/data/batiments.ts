@@ -140,7 +140,8 @@ export function prixBatiment(b: Batiment, n: number): Prix {
   if (b.id === "carriere" && n <= 1) return { or: 20, bois: 5, argile: 4 };
   if (b.id === "mine" && n <= 1) return { or: 25, bois: 5, pierre: 3 };
   // Maisons III = 30 or + 15 bois, dès l'âge I (audit D42, Thomas, 2026-12-24) : on peut loger tout le monde avant l'hiver du chapitre 2
-  if (b.id === "maisons") return [{ or: 10, bois: 5 }, { or: 10, bois: 5 }, { or: 10, bois: 5 }, { or: 30, bois: 15 }, { or: 55, pierre: 6 }, { or: 85, fer: 3 }][Math.min(5, n)];
+  // Maisons IV = 55 or + 4 pierre + 8 briques (Thomas, carte du 2026-12-24 10 h 00) : les briques servent au chapitre 5
+  if (b.id === "maisons") return [{ or: 10, bois: 5 }, { or: 10, bois: 5 }, { or: 10, bois: 5 }, { or: 30, bois: 15 }, { or: 55, pierre: 4, argile: 8 }, { or: 85, fer: 3 }][Math.min(5, n)];
   // C203 (Thomas, 2026-12-19 10 h 34) : coûts décalés d'une ressource. Le niveau I reste en bois ; pour stocker davantage
   // d'une ressource, il faut la suivante (nourriture et bois → briques, briques → pierre, pierre → fer).
   if (b.id.startsWith("depot_")) {

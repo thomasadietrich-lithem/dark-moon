@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.436 (2026-12-24)
+- Maisons IV : 55 or + 4 pierre + 8 briques (au lieu de 55 or + 6 pierre), pour donner un usage aux briques au chapitre 5.
+
 ## 0.0.434 (2026-12-24)
 - Influence (audit D42) : au-dessus de 50 %, chaque faction redescend de 1 par mois, et une alerte prévient quand l'une d'elles atteint 75 %.
 - Maisons III dès l'âge I, pour 30 or + 15 bois : on peut loger tout le monde avant le premier hiver du chapitre 2.
