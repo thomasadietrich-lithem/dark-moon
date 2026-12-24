@@ -239,7 +239,9 @@ function rappelHiver(): void {
   if (!r?.titre || !r.texte || rappelHiverAn === an || j < 270 || j >= DEBUT_SAISON.hiver) return;
   if (jeu.stocks.population <= jeu.logement()) return;
   rappelHiverAn = an;
-  astuces.ajouterNotions([{ titre: tr(r.titre), texte: tr(r.texte), cibles: ["arbre"] }]);
+  // les Maisons se bâtissent à la citadelle, sans recherche : rien ne gigote, le toucher montre la citadelle (audit D42)
+  const f = map.fiches[map.citadelle];
+  astuces.ajouterNotions([{ titre: tr(r.titre), texte: tr(r.texte), cibles: [], viser: f ? () => cam.focus(f.x, f.y, Math.max(cam.zoom, 2.2)) : undefined }]);
 }
 /** Bulles d'astuces (Thomas, 2026-12-17). Textes au vouvoiement, deux phrases au plus. */
 const astuces = new Astuces([
