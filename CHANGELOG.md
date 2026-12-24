@@ -1,7 +1,10 @@
 # Journal des versions
 
-## 0.0.438 (2026-12-24)
+## 0.0.439 (2026-12-24)
 - Briques utiles au chapitre 5 : Maisons IV = 55 or + 4 pierre + 8 briques, et dès l'âge III, si l'on a une Briqueterie, un brasero coûte 5 bois + 5 or + 4 briques (au lieu de 10 bois + 5 or).
+
+## 0.0.438 (2026-12-24)
+- D50 (Thomas) : sur téléphone, dans la roue de Stockage, le nom de chaque réserve se place à côté de sa pastille et ne touche plus « Stockage » ; l'anneau des réserves tourne pour rester entre le bandeau et la barre d'objectif.
 
 ## 0.0.437 (2026-12-24)
 - Audit D42 : le rappel d'octobre (chapitre 2) ne fait plus gigoter le bouton Recherche ; le toucher montre la citadelle, où se bâtissent les Maisons.
