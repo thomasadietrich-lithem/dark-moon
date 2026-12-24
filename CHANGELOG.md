@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.438 (2026-12-24)
+- D50 (Thomas) : sur téléphone, dans la roue de Stockage, le nom de chaque réserve se place à côté de sa pastille et ne touche plus « Stockage » ; l'anneau des réserves tourne pour rester entre le bandeau et la barre d'objectif.
+
 ## 0.0.437 (2026-12-24)
 - Audit D42 : le rappel d'octobre (chapitre 2) ne fait plus gigoter le bouton Recherche ; le toucher montre la citadelle, où se bâtissent les Maisons.
 - Trois anciennes traductions anglaises du chapitre 5 (côte, pêcheurs) retirées.
