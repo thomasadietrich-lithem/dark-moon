@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 67,
+ "revision": 69,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -14,10 +14,10 @@ export const S05: Scenario = {
   "or": 60,
   "bois": 25,
   "nourriture": 30,
-  "argile": 0,
+  "argile": 20,
   "pierre": 0,
   "note": "Âge III, citadelle III (fin de la mission 4). Pierre 0 au départ (Thomas, 9 h 30). Prix des âges de Thomas (2026-12-20 10 h 32, démo 0.0.257) : II 15 or + 15 bois ; III 40 or + 10 briques ; IV 70 or + 10 pierre ; V 110 or + 5 fer. Cases par défaut 4/6/8/10.",
-  "note_briques": "Thomas, 2026-12-20 9 h 28 et 9 h 30 : briques, pierre et fer partent de 0 et se produisent ; les prix baissent un peu.",
+  "note_briques": "Thomas, 2026-12-24 16 h 55 (D86) : « Donne de la brique au début du scénario 5. Sinon on peut pas faire le premier objectif depuis le changement de coût. » 20 briques = 5 braseros à 4 briques. Remplace pour ce chapitre la règle du 2026-12-20 9 h 28 (briques à 0) ; pierre et fer partent toujours de 0.",
   "note_depart": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger. Or 80→60, bois 40→25, nourriture 40→30."
  },
  "base_depart": {

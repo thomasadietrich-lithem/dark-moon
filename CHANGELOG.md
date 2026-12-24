@@ -1,5 +1,28 @@
 # Journal des versions
 
+## 0.0.446
+
+Export groupé (D65), revue de la campagne 1 par Thomas (24/12, 16 h 33 à 16 h 55) :
+- D68 : objectifs des parties libres plus longs et modulés (fil des intrigues).
+- D69 : chapitre 1, objectifs « 7 régions », « second champ » et « rive » retirés (s01 rév. 67) ; les parties commencées gardent leur avancée.
+- D70 : relais de chasse à 60 % de sa taille, tour de Malbuisson à 75 %.
+- D71 : un gain de quête ou d'événement peut dépasser la réserve ; la production s'arrête tant qu'on est au-dessus.
+- D72 : or et population sur deux graphes séparés ; picto devant les onglets Or et Population (oublié lors de la refonte des onglets en 0.0.394).
+- D73 : chapitre 2, le village abandonné de la région 20 est dessiné en ruine, l'événement « Le village barré » réécrit (s02 rév. 82).
+- D74 : 5 nouvelles fiches pour les morts à la suite (vêtements, orphelins, tombe, dette, gel), à tour de rôle avec « corps ».
+- D75 : recherche Urbanisme (onglet Société, âges II et IV) : +3 puis +6 habitants logés par niveau de Maisons.
+- D76 : patrouille des escouades retirée (loupe, soldats, remise sur l'exploration).
+- D77 : une escouade ne regagne aucune vie hors de nos frontières (ni « + » verts, ni en montant en grade).
+- D78 : braseros deux fois plus petits, posés au bord de leur région, hors du bâtiment et du picto.
+- D79 : tas d'os du foyer plus petit que la citadelle, sol moins sombre, énergie qui court dans les racines, frontière plus marquée.
+- D80 : roue, les noms de l'anneau extérieur toujours sur le côté des pastilles (« Taxe d'urgence » passait dessous).
+- D81 : le mot « Âge » au-dessus du chiffre romain dans la lune.
+- D82 : la corne de « Provoquer » en couleur, pavillon vers le haut.
+- D83 : 2e escouade 30 j de recrutement, 3e 45 j (la 1re reste à 15 j).
+- D84 : « Provoquer » marche à chaque fois : la bande part en 1 j et marche deux fois plus vite, et les bandes à but écrit se laissent aussi attirer.
+- D85 : gardiens de la purification moitié moins forts ; ils gardent leur région 30 j, puis rôdent ou attaquent.
+- D86 : chapitre 5, 20 briques au départ pour les braseros du premier objectif (s05 rév. 69).
+
 ## 0.0.445
 
 - Textes, règle de Thomas « Clarté avant le style » (24/12 12 h 24, STANDARD_ECRITURE.md) : 13 suites de choix des chapitres réécrites (s02 rév. 80, s03 rév. 54, s05 rév. 67, événements d'influence rév. 5) et une cinquantaine de textes des parties libres (deux_moities rév. 8, regence 8, pays_perdu 9, cordeau 9, bouches 11, porte 7, communs 5). Seuls des textes changent.

@@ -239,7 +239,7 @@ export function dessinerFoyer(g: CanvasRenderingContext2D, C: Calques, k: number
     g.restore();
     g.save();
     // les vrilles respirent
-    g.globalAlpha = k * (0.62 + 0.1 * ph);
+    g.globalAlpha = k * (0.75 + 0.1 * ph);
     g.drawImage(C.vrilles, C.x0, C.y0);
     // D79 : l'énergie voyage dans les racines, du tas vers la frontière : 3 impulsions par vrille, avec une traînée
     C.chemins.forEach((v, i) => {
@@ -251,17 +251,17 @@ export function dessinerFoyer(g: CanvasRenderingContext2D, C: Calques, k: number
         for (let tr = 4; tr >= 1; tr--) {
           const qq = q - tr * 2;
           if (qq < 0) continue;
-          g.globalAlpha = k * 0.5 * (1 - tr / 5);
+          g.globalAlpha = k * 0.45 * (1 - tr / 5);
           g.fillStyle = "rgb(200,110,250)";
-          g.beginPath(); g.arc(C.x0 + v[qq][0], C.y0 + v[qq][1], 2.2 - tr * 0.3, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.arc(C.x0 + v[qq][0], C.y0 + v[qq][1], 1.4 - tr * 0.2, 0, Math.PI * 2); g.fill();
         }
         const [x, y] = v[q];
-        g.globalAlpha = k * 0.55;
+        g.globalAlpha = k * 0.28;
         g.fillStyle = "rgb(200,110,250)";
-        g.beginPath(); g.arc(C.x0 + x, C.y0 + y, 6, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(C.x0 + x, C.y0 + y, 3.6, 0, Math.PI * 2); g.fill();
         g.globalAlpha = k;
         g.fillStyle = "rgb(255,225,255)";
-        g.beginPath(); g.arc(C.x0 + x, C.y0 + y, 2.4, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(C.x0 + x, C.y0 + y, 1.5, 0, Math.PI * 2); g.fill();
       }
     });
     // rideau : fondu entre ses deux calques, qui monte et descend un peu

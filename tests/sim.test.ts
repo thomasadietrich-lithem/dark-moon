@@ -1547,3 +1547,12 @@ test("D84 : une bande provoquée vient vite combattre l'escouade, même endormie
     assert.ok(j <= 15, `en moins de deux semaines (${j} j)`);
   }
 });
+
+test("D86 : chapitre 5, le départ paie assez de braseros pour le premier objectif (Peur sous le seuil)", async () => {
+  const { S05: S5 } = await import("../src/data/scenarios/s05");
+  const sc = S5 as unknown as { depart: Record<string, number>; peur_depart: number; objectifs: { mesure?: { type?: string; seuil?: number } }[] };
+  const m = sc.objectifs[0].mesure!;
+  assert.equal(m.type, "peur_sous");
+  const braseros = Math.ceil((sc.peur_depart - m.seuil! + 1) / 3);
+  assert.ok((sc.depart.argile ?? 0) >= braseros * 4, `${braseros} braseros à 4 briques : il en faut ${braseros * 4}, le départ en donne ${sc.depart.argile ?? 0}`);
+});
