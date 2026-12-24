@@ -1,6 +1,6 @@
 {
  "id": "bouches",
- "revision": 11,
+ "revision": 12,
  "famille": "survivre",
  "titre": "Le pain des autres",
  "synopsis": "Le pays voisin a brûlé, et tout le monde est venu dîner chez vous. La marmite est petite, et ce qui les suivait arrive aussi.",
@@ -96,7 +96,8 @@
     "type": "possede",
     "region": "@ble"
    },
-   "action_attendue": "revendication"
+   "action_attendue": "revendication",
+   "ampleur": "geste"
   },
   {
    "id": "tb_camp",
@@ -107,62 +108,21 @@
     "type": "possede",
     "region": "@camp"
    },
-   "action_attendue": "revendication"
+   "action_attendue": "revendication",
+   "ampleur": "geste"
   },
   {
-   "id": "tb_v1",
-   "texte": "Détruire la bande qui a suivi les réfugiés",
-   "categorie": "mil",
-   "difficulte": 2,
-   "mesure": {
-    "type": "attaque_detruite",
-    "attaque": "tb_v1"
-   },
-   "action_attendue": "combat"
-  },
-  {
-   "id": "tb_foret",
-   "texte": "Revendiquer le Bois-aux-Fagots, pour se chauffer",
+   "id": "tb_pop",
+   "texte": "Atteindre 30 habitants : chaque région revendiquée en amène 2",
    "categorie": "ter",
-   "difficulte": 1,
+   "difficulte": 3,
    "mesure": {
-    "type": "possede",
-    "region": "@foret"
+    "type": "population",
+    "but": 30,
+    "par_region": 2
    },
-   "action_attendue": "revendication"
-  },
-  {
-   "id": "tb_feux",
-   "texte": "Construire deux braseros sur vos terres",
-   "categorie": "def",
-   "difficulte": 1,
-   "mesure": {
-    "type": "construit",
-    "id": "brasero",
-    "but": 2
-   },
-   "action_attendue": "construction"
-  },
-  {
-   "id": "tb_garde",
-   "texte": "Recruter une escouade et la poster sur une région à ressource",
-   "categorie": "def",
-   "difficulte": 1,
-   "mesure": {
-    "type": "escouade_postee"
-   },
-   "action_attendue": "deplacement"
-  },
-  {
-   "id": "tb_v2",
-   "texte": "Détruire la bande qui marche sur la citadelle",
-   "categorie": "mil",
-   "difficulte": 2,
-   "mesure": {
-    "type": "attaque_detruite",
-    "attaque": "tb_v2"
-   },
-   "action_attendue": "combat"
+   "action_attendue": "revendication",
+   "ampleur": "projet"
   }
  ],
  "objectif_final": "Détruire la bande qui a brûlé le pays voisin",
@@ -175,8 +135,8 @@
   {
    "id": "tb_v1",
    "quand": "objectif",
-   "objectif": "tb_v1",
-   "delai_jours": 4,
+   "objectif": "tb_pop",
+   "delai_jours": 45,
    "famille": "morts",
    "cranes": 1,
    "tuile": "@piste",
@@ -185,8 +145,8 @@
   {
    "id": "tb_v2",
    "quand": "objectif",
-   "objectif": "tb_v2",
-   "delai_jours": 4,
+   "objectif": "tb_pop",
+   "delai_jours": 130,
    "famille": "morts",
    "cranes": 2,
    "tuile": "@piste",
@@ -753,12 +713,12 @@
    {
     "id": "tb_part",
     "reserve": "ouverture",
-    "objectif": "tb_foret"
+    "objectif": "tb_pop"
    },
    {
     "id": "tb_voleur",
     "reserve": "ouverture",
-    "objectif": "tb_feux",
+    "objectif": "tb_pop",
     "rattrape": true
    },
    {
@@ -846,11 +806,6 @@
   "Détruire la bande qui a brûlé le pays voisin": "Destroy the band that burned the land next door",
   "Revendiquer les Terres-Grasses, pour nourrir tout le monde": "Claim Rich Acres, to feed everyone",
   "Revendiquer le Pré-aux-Bols, pour loger les réfugiés": "Claim Bowl Meadow, to house the refugees",
-  "Détruire la bande qui a suivi les réfugiés": "Destroy the band that followed the refugees",
-  "Revendiquer le Bois-aux-Fagots, pour se chauffer": "Claim Kindling Wood, for warmth",
-  "Construire deux braseros sur vos terres": "Build two braziers on your lands",
-  "Recruter une escouade et la poster sur une région à ressource": "Recruit a squad and post it on a resource region",
-  "Détruire la bande qui marche sur la citadelle": "Destroy the band marching on the citadel",
   "Les Terres-Grasses": "Rich Acres",
   "Le Pré-aux-Bols": "Bowl Meadow",
   "Le Bois-aux-Fagots": "Kindling Wood",
@@ -861,8 +816,10 @@
   "L'aîné est revenu des carrières pour un jour. Il a mangé debout, puis il est reparti.": "The eldest came back from the quarry for a day. He ate standing, then left again.",
   "Le voleur compte les pains du fournil, chaque soir. Il n'en manque plus.": "The thief counts the loaves at the ovens every evening. None are missing now.",
   "La file a jugé vite. Les cinq enfants font maintenant la queue seuls.": "The queue was quick to judge. The five children now stand in line alone.",
+  "Atteindre 30 habitants : chaque région revendiquée en amène 2": "Reach 30 inhabitants: each region you claim brings 2 more",
   "Vous avez mis les vieux dehors la nuit, pour libérer des lits. Deux d'entre eux sont morts de froid.": "You put the old outside at night, to free up beds. Two of them have died of cold.",
   "Grâce aux lits superposés, chaque réfugié a sa place. Ils dorment enfin des nuits entières.": "Thanks to the bunk beds, every refugee has a place. At last they sleep whole nights.",
   "Les réfugiés dorment toujours à tour de rôle, au sifflet. L'un d'eux a volé le sifflet pour dormir plus longtemps.": "The refugees still sleep in shifts, by whistle. One of them stole the whistle to sleep longer."
- }
+ },
+ "rythme": "grand_projet"
 }

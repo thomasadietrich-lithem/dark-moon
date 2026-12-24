@@ -3,7 +3,7 @@
  "lunes_calendrier": {
   "continuer": true
  },
- "revision": 9,
+ "revision": 10,
  "famille": "reprendre",
  "titre": "Le pays perdu",
  "synopsis": "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. On ne bâtira rien avant d'avoir repris.",
@@ -83,17 +83,8 @@
     "type": "possede",
     "region": "@ferme"
    },
-   "action_attendue": "combat"
-  },
-  {
-   "id": "pp_garde",
-   "texte": "Poster une escouade sur une de vos régions à ressource",
-   "categorie": "def",
-   "difficulte": 1,
-   "mesure": {
-    "type": "escouade_postee"
-   },
-   "action_attendue": "deplacement"
+   "action_attendue": "combat",
+   "ampleur": "etape"
   },
   {
    "id": "pp_village",
@@ -104,22 +95,8 @@
     "type": "possede",
     "region": "@village"
    },
-   "action_attendue": "combat"
-  },
-  {
-   "id": "pp_peur",
-   "texte": "Ramener la Peur à 35 ou moins : explorer, construire des braseros",
-   "categorie": "soc",
-   "difficulte": 2,
-   "mesure": {
-    "type": "peur_sous",
-    "seuil": 35
-   },
-   "action_attendue": [
-    "exploration",
-    "construction",
-    "combat"
-   ]
+   "action_attendue": "combat",
+   "ampleur": "etape"
   }
  ],
  "objectif_final": "Chasser les morts du bourg de Mahaut, puis le revendiquer",
@@ -145,9 +122,6 @@
   },
   {
    "id": "pp_occ_bourg",
-   "quand": "objectif",
-   "objectif": "pp_village",
-   "delai_jours": 0,
    "famille": "morts",
    "cranes": 2,
    "tuile": "@bourg",
@@ -594,13 +568,13 @@
    {
     "id": "pp_table",
     "reserve": "ouverture",
-    "objectif": "pp_garde",
+    "objectif": "pp_village",
     "rattrape": true
    },
    {
     "id": "pp_os",
     "reserve": "ouverture",
-    "objectif": "pp_peur"
+    "objectif": "final"
    },
    {
     "id": "pp_part",
@@ -652,6 +626,13 @@
     ]
    },
    {
+    "id": "pp_occ_bourg",
+    "entre_jours": [
+     3,
+     8
+    ]
+   },
+   {
     "id": "pp_riposte",
     "entre_jours": [
      230,
@@ -689,9 +670,7 @@
   "Lui rebâtir un toit": "Rebuild a roof for him",
   "Chasser les morts du bourg de Mahaut, puis le revendiquer": "Drive the dead from Mahaut's Town, then claim it",
   "Chasser les morts de la ferme aux six couverts, puis la revendiquer": "Drive the dead from Six Plates Farm, then claim it",
-  "Poster une escouade sur une de vos régions à ressource": "Post a squad on one of your resource regions",
   "Chasser les morts du village du puits, puis le revendiquer": "Drive the dead from Well Village, then claim it",
-  "Ramener la Peur à 35 ou moins : explorer, construire des braseros": "Bring Fear to 35 or less: explore, build braziers",
   "La ferme aux six couverts": "Six Plates Farm",
   "Le village du puits": "Well Village",
   "Le bourg de Mahaut": "Mahaut's Town",
@@ -717,5 +696,6 @@
   "Le livrer à la foule": "Hand him to the crowd",
   "On a repêché l'aubergiste dans la rivière, attaché à son enseigne avec ses deux filles. Lui seul respire encore.": "The innkeeper was pulled from the river, tied to his inn sign with his two daughters. He alone is still breathing.",
   "Le laisser sur la rive": "Leave him on the bank"
- }
+ },
+ "rythme": "court"
 }

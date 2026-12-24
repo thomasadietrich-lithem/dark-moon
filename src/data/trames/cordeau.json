@@ -1,6 +1,6 @@
 {
  "id": "cordeau",
- "revision": 9,
+ "revision": 10,
  "famille": "tenir",
  "titre": "Pas une terre de plus",
  "synopsis": "Au-delà de la corde, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.",
@@ -82,25 +82,16 @@
  "objectifs": [
   {
    "id": "ct_feux",
-   "texte": "Construire trois braseros sur vos terres",
+   "texte": "Construire huit braseros sur vos terres",
    "categorie": "def",
-   "difficulte": 1,
+   "difficulte": 2,
    "mesure": {
     "type": "construit",
     "id": "brasero",
-    "but": 3
+    "but": 8
    },
-   "action_attendue": "construction"
-  },
-  {
-   "id": "ct_poste",
-   "texte": "Poster une escouade sur une de vos régions à ressource",
-   "categorie": "def",
-   "difficulte": 1,
-   "mesure": {
-    "type": "escouade_postee"
-   },
-   "action_attendue": "deplacement"
+   "action_attendue": "construction",
+   "ampleur": "projet"
   },
   {
    "id": "ct_reprendre",
@@ -110,7 +101,20 @@
    "mesure": {
     "type": "reprendre"
    },
-   "action_attendue": "combat"
+   "action_attendue": "combat",
+   "ampleur": "etape"
+  },
+  {
+   "id": "ct_vague",
+   "texte": "Détruire la bande qui marche sur la citadelle",
+   "categorie": "mil",
+   "difficulte": 3,
+   "mesure": {
+    "type": "attaque_detruite",
+    "attaque": "ct_f2"
+   },
+   "action_attendue": "combat",
+   "ampleur": "etape"
   }
  ],
  "objectif_final": "Détruire la dernière bande qui marche sur la citadelle",
@@ -157,7 +161,7 @@
   {
    "id": "ct_f1",
    "quand": "objectif",
-   "objectif": "final",
+   "objectif": "ct_vague",
    "delai_jours": 5,
    "famille": "morts",
    "cranes": 2,
@@ -167,18 +171,18 @@
   {
    "id": "ct_f2",
    "quand": "objectif",
-   "objectif": "final",
+   "objectif": "ct_vague",
    "delai_jours": 25,
    "famille": "morts",
    "cranes": 2,
    "tuile": "@cote2",
-   "but": "case_ressource"
+   "but": "citadelle"
   },
   {
    "id": "ct_f3",
    "quand": "objectif",
    "objectif": "final",
-   "delai_jours": 45,
+   "delai_jours": 5,
    "famille": "morts",
    "cranes": 2,
    "tuile": "@cote3",
@@ -188,7 +192,7 @@
    "id": "ct_f4",
    "quand": "objectif",
    "objectif": "final",
-   "delai_jours": 70,
+   "delai_jours": 30,
    "famille": "morts",
    "cranes": 3,
    "tuile": "@cote1",
@@ -626,7 +630,7 @@
    {
     "id": "ct_releve",
     "reserve": "ouverture",
-    "objectif": "ct_poste"
+    "objectif": "ct_reprendre"
    },
    {
     "id": "ct_moulin",
@@ -705,14 +709,14 @@
   "Le loger une nuit": "Lodge him for one night",
   "Lui parler à travers la porte": "Talk to him through the gate",
   "Détruire la dernière bande qui marche sur la citadelle": "Destroy the last band marching on the citadel",
-  "Construire trois braseros sur vos terres": "Build three braziers on your lands",
-  "Poster une escouade sur une de vos régions à ressource": "Post a squad on one of your resource regions",
   "Chasser les incendiaires et éteindre la région en feu": "Drive off the fire-raisers and put out the burning region",
   "Sept des neuf ont trouvé un autre passage. Deux manteaux sont restés au pied du mur.": "Seven of the nine found another way in. Two coats were left at the foot of the wall.",
   "Les neuf ont rendu l'échelle. Il manque un barreau, brûlé pour se chauffer.": "The nine gave the ladder back. One rung is missing, burned for warmth.",
   "L'échelle est toujours contre le mur. Elle a deux barreaux de plus.": "The ladder still leans on the wall. It has two more rungs.",
   "La mère du domestique le cherche encore. Les nobles lui ont donné une cuillère.": "The servant's mother is still looking for him. The nobles gave her a spoon.",
   "Le domestique dort dehors, maintenant. Il ne supporte plus les plafonds.": "The servant sleeps outdoors now. He can no longer bear ceilings.",
+  "Construire huit braseros sur vos terres": "Build eight braziers on your lands",
+  "Détruire la bande qui marche sur la citadelle": "Destroy the band marching on the citadel",
   "Au-delà de la corde, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.": "Beyond the rope all is lost, and no one will go looking for it. What lies inside remains, and they are coming from three sides.",
   "Les ennemis sont battus, et la corde n'a pas reculé d'un pas. Vous pouvez enfin la faire retirer.": "The enemy is beaten, and the rope has not moved back one step. At last you can have it taken down.",
   "La corde": "The Rope",
@@ -726,5 +730,6 @@
   "La chemise du domestique": "The Servant's Shirt",
   "Deux nobles partis déterrer l'argenterie ne sont pas rentrés. Ce matin, votre pelle est plantée devant la porte, avec l'argenterie nouée dans la chemise du domestique.": "Two nobles who went to dig up the silver have not come back. This morning your shovel stands at the gate, with the silver knotted in the servant's shirt.",
   "Les enfants jouent au siège : une corde autour du puits, une pomme pour entrer. Une fille de six ans n'avait pas de pomme, elle a passé la nuit dehors.": "The children are playing siege: a rope around the well, one apple to get in. A six-year-old girl had no apple, so she spent the night outside."
- }
+ },
+ "rythme": "crescendo"
 }

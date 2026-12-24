@@ -1,6 +1,6 @@
 {
  "id": "regence",
- "revision": 8,
+ "revision": 9,
  "famille": "gouverner",
  "titre": "La régence",
  "synopsis": "Le vieux seigneur est mort sans héritier, et trois camps se partagent déjà ses meubles. Vous tenez les clés, pour l'instant.",
@@ -8,7 +8,7 @@
  "depart": {
   "age": [
    1,
-   3
+   2
   ],
   "stocks": {
    "or": 60,
@@ -42,21 +42,12 @@
   {
    "id": "borne",
    "anneau": [
-    2,
-    4
+    3,
+    5
    ],
    "pas_lac": true,
    "possede": false,
    "nom": "La Garenne"
-  },
-  {
-   "id": "lisiere",
-   "anneau": [
-    3,
-    6
-   ],
-   "pas_lac": true,
-   "possede": false
   }
  ],
  "objectifs": [
@@ -89,32 +80,23 @@
      }
     ]
    },
-   "action_attendue": "choix"
+   "action_attendue": "choix",
+   "ampleur": "projet"
   },
   {
-   "id": "rg_impot",
-   "texte": "Lever une taxe d'urgence pour payer les dettes du mort",
+   "id": "rg_age",
+   "texte": "Passer à l'âge III, pour asseoir votre pouvoir",
    "categorie": "soc",
-   "difficulte": 2,
+   "difficulte": 3,
    "mesure": {
-    "type": "impots_leves",
-    "but": 1
+    "type": "age",
+    "but": 3
    },
-   "action_attendue": "impot"
-  },
-  {
-   "id": "rg_borne",
-   "texte": "Revendiquer la Garenne, en votre nom",
-   "categorie": "ter",
-   "difficulte": 2,
-   "mesure": {
-    "type": "possede",
-    "region": "@borne"
-   },
-   "action_attendue": "revendication"
+   "action_attendue": "recherche",
+   "ampleur": "projet"
   }
  ],
- "objectif_final": "Détruire la bande de pillards qui marche sur la citadelle",
+ "objectif_final": "Détruire la bande sortie de la Garenne, en marche sur la citadelle",
  "objectif_final_mesure": {
   "type": "attaque_detruite",
   "attaque": "rg_pillards2"
@@ -128,7 +110,7 @@
    "delai_jours": 5,
    "famille": "morts",
    "cranes": 1,
-   "tuile": "@lisiere",
+   "tuile": "@borne",
    "but": "case_ressource"
   },
   {
@@ -138,14 +120,14 @@
    "delai_jours": 30,
    "famille": "morts",
    "cranes": 2,
-   "tuile": "@lisiere",
+   "tuile": "@borne",
    "but": "citadelle"
   },
   {
    "id": "rg_alerte",
    "famille": "morts",
    "cranes": 1,
-   "tuile": "@lisiere",
+   "tuile": "@borne",
    "but": "case_ressource"
   }
  ],
@@ -816,13 +798,13 @@
    {
     "id": "rg_solde",
     "reserve": "ouverture",
-    "objectif": "rg_impot",
+    "objectif": "rg_age",
     "rattrape": true
    },
    {
     "id": "rg_testament",
     "reserve": "ouverture",
-    "objectif": "rg_borne",
+    "objectif": "rg_age",
     "rattrape": true
    },
    {
@@ -905,11 +887,10 @@
   "Le portrait du vieux": "The Old Man's Portrait",
   "Rendre le salut obligatoire": "Make the bow compulsory",
   "Regarder ailleurs": "Look the other way",
-  "Détruire la bande de pillards qui marche sur la citadelle": "Destroy the looters marching on the citadel",
   "Ramener les trois factions sous 55 % en réglant leurs audiences": "Bring all three factions below 55% by settling their audiences",
-  "Lever une taxe d'urgence pour payer les dettes du mort": "Raise an emergency tax to pay the dead man's debts",
-  "Revendiquer la Garenne, en votre nom": "Claim the Warren, in your own name",
   "La Garenne": "The Warren",
+  "Passer à l'âge III, pour asseoir votre pouvoir": "Reach Age III, to secure your rule",
+  "Détruire la bande sortie de la Garenne, en marche sur la citadelle": "Destroy the band from the Warren, marching on the citadel",
   "Les pillards sont battus, et le pays vous demande de gouverner pour de bon. Plus personne ne conteste vos ordres.": "The looters are beaten, and the land asks you to rule for good. No one disputes your orders any more.",
   "Le vieux seigneur a été enterré avec son sceau, et sans sceau, vos ordres ne valent rien. Pour le reprendre, il faudrait lui couper le doigt.": "The old lord was buried with his seal, and without a seal your orders are worthless. To get it back, his finger would have to be cut off.",
   "Les nobles ont trouvé un héritier de neuf ans, et quatre tuteurs pour gouverner à sa place. L'enfant fait goûter ses plats au chien, de peur du poison.": "The nobles have found a nine-year-old heir, and four guardians to rule in his place. The child has the dog taste his food, for fear of poison.",
@@ -942,5 +923,6 @@
   "Lui livrer six habitants": "Hand her six villagers",
   "Au donjon, on s'incline encore devant le portrait du vieux seigneur. Un valet a oublié de le faire, et les nobles lui ont brisé les mains.": "In the keep, people still bow to the old lord's portrait. A valet forgot to, and the nobles broke his hands.",
   "Descendre le portrait à la cave": "Move the portrait to the cellar"
- }
+ },
+ "rythme": "deux_projets"
 }

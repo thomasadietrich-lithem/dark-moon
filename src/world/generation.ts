@@ -12,7 +12,7 @@ import {
 } from "../data/generation";
 import { RESERVE } from "../data/scenarios/reserve";
 import { S01, type Scenario } from "../data/scenarios/s01";
-import { COMMUNS, FAMILLES, TRAMES, type Trame } from "../data/trames";
+import { COMMUNS, FAMILLES, TRAMES, type RoleTrame, type Trame } from "../data/trames";
 import { poserVariateurs } from "./variateurs";
 import { agesTrame, casesPrenables, objectifsTrame, placerRoles, remplacer, rolesVises } from "./trames";
 
@@ -314,6 +314,14 @@ function poserTrame(sc: Scenario, tr: Trame, rng: Rng, roles: Record<string, num
     }
     x.regions_fermees = an.map((v, i) => ({ v, i })).filter(({ v, i }) => v > fermer && !garde.has(i)).map(({ i }) => i);
   }
+  // un lieu fermé en attendant son objectif ne coupe jamais la route vers une case de départ isolée (Hautecombe)
+  const jusqua: RoleTrame[] = [];
+  const departs = (tr.roles ?? []).filter((r) => r.possede).map((r) => roles[r.id]);
+  for (const r of (tr.roles ?? []).filter((y) => y.ferme_jusqu_a)) {
+    const ouvertes = casesPrenables(t, [an.indexOf(0)], new Set([...jusqua, r].map((y) => roles[y.id])), true);
+    if (departs.every((i) => ouvertes.has(i))) jusqua.push(r);
+  }
+  if (jusqua.length) x.fermees_jusqu_a = jusqua.map((r) => ({ regions: [roles[r.id]], objectif: r.ferme_jusqu_a! }));
   // nom des lieux visés, écrit sous le chevron
   x.noms_lieux = Object.fromEntries((tr.roles ?? []).filter((r) => r.nom).map((r) => [roles[r.id], r.nom!]));
   // les cases des rôles se voient dès le départ (le joueur sait où aller)
@@ -350,7 +358,7 @@ export function problemes(p: PartieGeneree, terrains: Terrain[] = TERRAINS): str
   const ok = (i: number) => an[i] >= 0;
   const out: string[] = controler(t, p.citadelle, p.age).filter((c) => !c.ok).map((c) => `règle ${c.regle} ${c.ressources.join("/")}`);
   if (fermees.size && !p.trame) out.push(`cases fermées : ${[...fermees].join(", ")}`);
-  for (const f of sc.fermees_jusqu_a ?? []) if (!p.scenario.objectifs.some((o) => o.id === f.objectif)) out.push(`cases ${f.regions.join(", ")} fermées jusqu'à un objectif absent (${f.objectif})`);
+  for (const f of sc.fermees_jusqu_a ?? []) if (f.objectif !== "final" && !p.scenario.objectifs.some((o) => o.id === f.objectif)) out.push(`cases ${f.regions.join(", ")} fermées jusqu'à un objectif absent (${f.objectif})`);
   // une case de départ peut être isolée exprès (deux_moities : Hautecombe coupée de la citadelle) : seulement sans trame
   if (!p.trame) for (const c of p.cases) if (!ok(c.region)) out.push(`case de départ ${c.region} hors d'atteinte`);
   for (const o of p.scenario.objectifs) {

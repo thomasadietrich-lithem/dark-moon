@@ -1655,6 +1655,7 @@ function finirChantiers(): void {
       map.setStatut(c.tuile, "possede");
       jeu.casesPossedees++; // compté tout de suite : « Dix terres » ne laisse pas passer une terre de plus dans la même image
       son.jouer("revendication");
+      accueillir(c.tuile);
       // s05 : une case perdue revendiquée à nouveau compte comme reprise
       if (jeu.perdues?.includes(c.tuile)) { jeu.perdues = jeu.perdues.filter((x) => x !== c.tuile); (jeu.reprises ??= []).push(horloge.jour); caseReprise(c.tuile); }
     }
@@ -1662,6 +1663,15 @@ function finirChantiers(): void {
       map.batiments.set(c.tuile, { picto: map.fiches[c.tuile].ressource ?? "maison", niveau: c.niveau ?? 1 });
     }
   }
+}
+
+/** D68 : objectif « population » en cours : la région revendiquée amène ses habitants à la citadelle. */
+function accueillir(tuile: number): void {
+  const g = OBJECTIFS[jeu.objectif]?.guide, f = map.fiches[tuile];
+  if (g?.type !== "population" || !g.par_region) return;
+  jeu.stocks.population += g.par_region;
+  jeu.noter("Réfugiés", { population: g.par_region });
+  map.gains.push({ picto: PICTO_STOCK.population, quantite: g.par_region, t0: performance.now() / 1000, x: f.x, y: f.y });
 }
 
 /**

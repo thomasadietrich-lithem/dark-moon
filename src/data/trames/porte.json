@@ -1,6 +1,6 @@
 {
  "id": "porte",
- "revision": 7,
+ "revision": 8,
  "famille": "enqueter",
  "titre": "Qui a ouvert la porte ?",
  "synopsis": "Cette nuit, quelqu'un a ouvert la porte de l'intérieur, et rien n'a été volé. Trois personnes avaient la clé, dont une qui est morte.",
@@ -52,14 +52,15 @@
   {
    "id": "tombe",
    "anneau": [
-    2,
-    4
+    3,
+    5
    ],
    "pas_lac": true,
    "possede": false,
    "visible": false,
    "loin_de": "@loge",
-   "nom": "La tombe d'Anselme"
+   "nom": "La tombe d'Anselme",
+   "ferme_jusqu_a": "qp_tombe"
   },
   {
    "id": "eau",
@@ -69,7 +70,9 @@
    ],
    "pas_lac": true,
    "possede": false,
-   "nom": "La Mare-Gelée"
+   "nom": "La Mare-Gelée",
+   "ferme_jusqu_a": "qp_cle",
+   "visible": false
   },
   {
    "id": "brume",
@@ -92,19 +95,8 @@
     "type": "lieu",
     "region": "@loge"
    },
-   "action_attendue": "exploration"
-  },
-  {
-   "id": "qp_feux",
-   "texte": "Construire deux braseros sur vos terres",
-   "categorie": "def",
-   "difficulte": 1,
-   "mesure": {
-    "type": "construit",
-    "id": "brasero",
-    "but": 2
-   },
-   "action_attendue": "construction"
+   "action_attendue": "exploration",
+   "ampleur": "geste"
   },
   {
    "id": "qp_n1",
@@ -115,7 +107,8 @@
     "type": "attaque_detruite",
     "attaque": "qp_n1"
    },
-   "action_attendue": "combat"
+   "action_attendue": "combat",
+   "ampleur": "etape"
   },
   {
    "id": "qp_tombe",
@@ -126,7 +119,8 @@
     "type": "lieu",
     "region": "@tombe"
    },
-   "action_attendue": "exploration"
+   "action_attendue": "exploration",
+   "ampleur": "etape"
   },
   {
    "id": "qp_cle",
@@ -137,7 +131,8 @@
     "type": "possede",
     "region": "@eau"
    },
-   "action_attendue": "revendication"
+   "action_attendue": "revendication",
+   "ampleur": "etape"
   },
   {
    "id": "qp_n2",
@@ -148,17 +143,8 @@
     "type": "attaque_detruite",
     "attaque": "qp_n2"
    },
-   "action_attendue": "combat"
-  },
-  {
-   "id": "qp_poste",
-   "texte": "Poster une escouade sur une de vos régions à ressource",
-   "categorie": "def",
-   "difficulte": 1,
-   "mesure": {
-    "type": "escouade_postee"
-   },
-   "action_attendue": "deplacement"
+   "action_attendue": "combat",
+   "ampleur": "etape"
   }
  ],
  "objectif_final": "Détruire la dernière bande qui marche sur la porte",
@@ -756,7 +742,7 @@
    {
     "id": "qp_cuisine",
     "reserve": "ouverture",
-    "objectif": "qp_feux",
+    "objectif": "qp_n1",
     "rattrape": true
    },
    {
@@ -772,7 +758,7 @@
    {
     "id": "qp_accuse",
     "reserve": "ouverture",
-    "objectif": "qp_poste",
+    "objectif": "qp_n2",
     "rattrape": true
    },
    {
@@ -847,12 +833,10 @@
   "Loger la nourrice au chaud": "Give the nurse a warm bed",
   "Détruire la dernière bande qui marche sur la porte": "Destroy the last band marching on the gate",
   "Explorer la loge d'Anselme, au bout des traces de boue": "Explore Anselme's Lodge, where the muddy tracks end",
-  "Construire deux braseros sur vos terres": "Build two braziers on your lands",
   "Détruire la bande entrée par la porte": "Destroy the band that came through the gate",
   "Explorer la tombe d'Anselme, le portier mort au printemps": "Explore the grave of Anselme, the gatekeeper who died in spring",
   "Revendiquer la Mare-Gelée, où brille la clé": "Claim Frozen Pool, where the key gleams",
   "Détruire la bande de la deuxième nuit": "Destroy the band of the second night",
-  "Poster une escouade sur une de vos régions à ressource": "Post a squad on one of your resource regions",
   "La loge d'Anselme": "Anselme's Lodge",
   "La tombe d'Anselme": "Anselme's Grave",
   "La Mare-Gelée": "Frozen Pool",
@@ -883,5 +867,6 @@
   "Ne plus en parler": "Say no more about it",
   "Les nobles ont posé onze verrous sur leur maison, et laissé leur vieille nourrice dehors. Elle a perdu la raison, et dort contre leur porte.": "The nobles have put eleven bolts on their house, and left their old nurse outside. She has lost her mind, and sleeps against their door.",
   "La laisser dehors": "Leave her outside"
- }
+ },
+ "rythme": "etapes"
 }

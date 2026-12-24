@@ -1,6 +1,6 @@
 {
  "id": "deux_moities",
- "revision": 8,
+ "revision": 9,
  "famille": "etendre",
  "titre": "La route d'Hautecombe",
  "synopsis": "Vos terres sont coupées en deux, et la route qui les reliait n'est plus à vous. Hautecombe tient encore, de l'autre côté.",
@@ -41,8 +41,8 @@
   {
    "id": "hautecombe",
    "anneau": [
-    3,
-    4
+    6,
+    7
    ],
    "biomes": [
     "argile",
@@ -56,8 +56,8 @@
   {
    "id": "relais",
    "anneau": [
-    1,
-    3
+    2,
+    4
    ],
    "pas_lac": true,
    "entre": [
@@ -71,20 +71,22 @@
   {
    "id": "bout",
    "anneau": [
-    4,
-    6
+    5,
+    9
    ],
    "pas_lac": true,
    "possede": false,
    "voisine_de": "@hautecombe",
    "note": "la terre au-delà d'Hautecombe",
-   "nom": "La Dernière-Borne"
+   "nom": "La Dernière-Borne",
+   "ferme_jusqu_a": "final",
+   "visible": false
   },
   {
    "id": "champ",
    "anneau": [
-    2,
-    6
+    5,
+    9
    ],
    "biomes": [
     "pre",
@@ -111,37 +113,15 @@
  ],
  "objectifs": [
   {
-   "id": "dm_relais",
-   "texte": "Revendiquer la Croisée, à mi-chemin d'Hautecombe",
-   "categorie": "ter",
-   "difficulte": 1,
-   "mesure": {
-    "type": "possede",
-    "region": "@relais"
-   },
-   "action_attendue": "revendication"
-  },
-  {
    "id": "dm_route",
-   "texte": "Chasser les morts, puis revendiquer toutes les régions jusqu'à Hautecombe",
-   "categorie": "mil",
+   "texte": "Relier Hautecombe à la citadelle, par le chemin de votre choix",
+   "categorie": "ter",
    "difficulte": 3,
    "mesure": {
     "type": "aucune_case_isolee"
    },
-   "action_attendue": "combat"
-  },
-  {
-   "id": "dm_feux",
-   "texte": "Construire deux braseros sur vos terres",
-   "categorie": "def",
-   "difficulte": 1,
-   "mesure": {
-    "type": "construit",
-    "id": "brasero",
-    "but": 2
-   },
-   "action_attendue": "construction"
+   "action_attendue": "combat",
+   "ampleur": "projet"
   },
   {
    "id": "dm_champ",
@@ -152,7 +132,8 @@
     "type": "possede",
     "region": "@champ"
    },
-   "action_attendue": "revendication"
+   "action_attendue": "revendication",
+   "ampleur": "geste"
   }
  ],
  "objectif_final": "Revendiquer la Dernière-Borne, au-delà d'Hautecombe",
@@ -166,7 +147,7 @@
    "id": "coupe_route",
    "quand": "objectif",
    "objectif": "dm_route",
-   "delai_jours": 3,
+   "delai_jours": 10,
    "famille": "morts",
    "cranes": 1,
    "but": "annexer",
@@ -615,13 +596,13 @@
    {
     "id": "dm_pigeon",
     "reserve": "ouverture",
-    "objectif": "dm_relais",
+    "objectif": "dm_route",
     "rattrape": true
    },
    {
     "id": "dm_peage",
     "reserve": "ouverture",
-    "objectif": "dm_feux",
+    "objectif": "dm_route",
     "rattrape": true
    },
    {
@@ -710,14 +691,12 @@
   "Attendre le dégel de l'ornière": "Wait for the rut to dry",
   "La route d'Hautecombe": "The Road to Hautecombe",
   "Revendiquer la Dernière-Borne, au-delà d'Hautecombe": "Claim Last Milestone, beyond Hautecombe",
-  "Revendiquer la Croisée, à mi-chemin d'Hautecombe": "Claim the Crossways, halfway to Hautecombe",
-  "Chasser les morts, puis revendiquer toutes les régions jusqu'à Hautecombe": "Drive off the dead, then claim every region to Hautecombe",
-  "Construire deux braseros sur vos terres": "Build two braziers on your lands",
   "Revendiquer le Clos-Neuf, à côté d'Hautecombe": "Claim New Close, next to Hautecombe",
   "Hautecombe": "Hautecombe",
   "La Croisée": "The Crossways",
   "La Dernière-Borne": "Last Milestone",
   "Le Clos-Neuf": "New Close",
+  "Relier Hautecombe à la citadelle, par le chemin de votre choix": "Link Hautecombe to the citadel, by the path you choose",
   "Le dernier pigeon d'Hautecombe apporte un billet : « Nous sommes treize, et il reste du pain pour onze. Dites-nous qui doit partir. »": "Hautecombe's last pigeon brings a note: \"There are thirteen of us and bread for eleven. Tell us who must leave.\"",
   "Sans réponse de vous, Hautecombe a tiré au sort. L'habitant désigné est parti, et il est mort sur la route.": "With no answer from you, Hautecombe drew lots. The villager chosen left, and died on the road.",
   "Vous avez désigné les deux plus vieux d'Hautecombe. On les a mis dehors, et ils sont morts sur la route.": "You named the two oldest in Hautecombe. They were turned out, and they died on the road.",
@@ -728,5 +707,6 @@
   "La fille d'Hautecombe est mariée, et vous avez gardé les douze sacs. Elle dit partout que vous l'avez vendue.": "The woman from Hautecombe is married, and you kept the twelve sacks. She tells everyone that you sold her.",
   "Vous avez payé les douze sacs, et la fille d'Hautecombe est rentrée libre. Elle vous a envoyé un pain.": "You paid the twelve sacks, and the woman from Hautecombe went home free. She has sent you a loaf.",
   "La noce n'a pas eu lieu. Le père de la fille d'Hautecombe l'a promise à un autre homme, pour quinze sacs.": "The wedding never took place. The woman's father, in Hautecombe, has promised her to another man for fifteen sacks."
- }
+ },
+ "rythme": "grand_projet"
 }

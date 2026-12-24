@@ -32,16 +32,14 @@ export const TEMPS_CAMPAGNE: Record<string, Temps> = {
 // 0.0.411 (2026-12-23, robot moyen, 8 parties M3 et 7 M5) : m5:final a son sablier, bois_noir, meute et reprendre revus
 export const SANS_SABLIER = new Set(["m5:tenir", "m5:peur30"]);
 
-/** Parties libres : par objectif de trame (« <trame>:final » pour la fin). Mesures du robot habile, 0.0.362. */
+/** Parties libres : par objectif de trame (« <trame>:final » pour la fin). Mesurés au robot (habile et moyen, 96 parties, D68, 2026-12-24). */
 export const TEMPS_LIBRE: Record<string, Temps> = {
-  rg_audiences: [170, 245, 360], rg_impot: [35, 50, 75], rg_borne: [25, 45, 75], "regence:final": [135, 190, 280],
-  dm_relais: [25, 45, 75], dm_route: [60, 90, 130], dm_feux: [70, 100, 150], dm_champ: [35, 50, 75], "deux_moities:final": [25, 45, 75],
-  tb_ble: [25, 45, 75], tb_camp: [130, 185, 275], tb_v1: [135, 190, 280], tb_foret: [25, 45, 75], tb_feux: [25, 45, 75],
-  tb_garde: [25, 45, 75], tb_v2: [130, 185, 270], "bouches:final": [125, 180, 265],
-  pp_ferme: [85, 120, 180], pp_garde: [25, 45, 75], pp_village: [25, 45, 75], pp_peur: [30, 45, 75], "pays_perdu:final": [35, 50, 75],
-  qp_loge: [25, 45, 75], qp_feux: [25, 45, 75], qp_n1: [135, 195, 285], qp_tombe: [25, 45, 75], qp_cle: [40, 55, 85],
-  qp_n2: [95, 135, 195], qp_poste: [30, 45, 75], "porte:final": [145, 205, 300],
-  ct_feux: [25, 45, 75], ct_poste: [30, 45, 75], ct_reprendre: [40, 55, 80], "cordeau:final": [200, 285, 420],
+  rg_audiences: [135, 190, 280], rg_age: [165, 235, 340], "regence:final": [100, 140, 205],
+  dm_route: [255, 360, 530], dm_champ: [35, 50, 75], "deux_moities:final": [90, 130, 190],
+  tb_ble: [25, 45, 75], tb_camp: [25, 45, 75], tb_pop: [210, 295, 435], "bouches:final": [160, 225, 330],
+  pp_ferme: [85, 120, 175], pp_village: [30, 45, 75], "pays_perdu:final": [25, 45, 75],
+  ct_feux: [120, 170, 250], ct_reprendre: [35, 50, 75], ct_vague: [70, 100, 150], "cordeau:final": [75, 105, 150],
+  qp_loge: [30, 45, 75], qp_n1: [100, 145, 210], qp_tombe: [60, 85, 120], qp_cle: [60, 85, 125], qp_n2: [85, 120, 180], "porte:final": [90, 130, 190],
 };
 /** Trames pas encore mesurées par le robot : pas de sablier tant qu'EQUILIBRAGE n'a pas donné leurs temps. */
 export const TRAMES_A_MESURER = new Set<string>([]);
@@ -52,7 +50,8 @@ export const TRAMES_A_MESURER = new Set<string>([]);
  * (campagne 0.0.379 / 0.0.392, parties libres 0.0.363). Au-delà, −1 étoile par tranche de PAS_ETOILE × la référence.
  */
 export const JOURS_REFERENCE_CAMPAGNE: Record<number, number> = { 1: 370, 2: 420, 3: 385, 4: 740, 5: 1230 };
-export const JOURS_REFERENCE_LIBRE: Record<string, number> = { pays_perdu: 210, bouches: 365, deux_moities: 175, regence: 590, porte: 400, cordeau: 240 };
+// D68 (2026-12-24) : remesurées après les nouveaux objectifs ; pays_perdu garde 210 (sa règle donnerait 140, et la Peur s'emballerait trop tôt)
+export const JOURS_REFERENCE_LIBRE: Record<string, number> = { pays_perdu: 210, bouches: 445, deux_moities: 365, regence: 395, porte: 455, cordeau: 300 };
 export const JOURS_REFERENCE_DEFAUT = 540;
 export const PAS_ETOILE = 0.2;
 /**

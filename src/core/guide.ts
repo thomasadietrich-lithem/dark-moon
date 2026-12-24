@@ -6,12 +6,12 @@
  * Code pur : le jeu passe ce qu'il sait, les tests aussi. Contrôle dans les deux sens : tests/guide.test.ts et les règles
  * « rien_anime » / « anime_hors_sujet » du robot (scripts/robot/regles.ts).
  */
-import { BATIMENT_RESSOURCE } from "../data/batiments";
+import { BATIMENT_RESSOURCE, LOGEMENT_PAR_MAISON } from "../data/batiments";
 import { LIGNE_BATIMENT, TECHNOS, type Techno } from "../data/technologies";
 
 export interface MesureGuide {
   type?: string; id?: string; niveau?: number; but?: number; region?: number; ressource?: string;
-  ressources?: Record<string, number>; attaque?: string; seuil?: number;
+  ressources?: Record<string, number>; attaque?: string; seuil?: number; par_region?: number;
 }
 
 /** Ce que le jeu sait de la partie. */
@@ -223,6 +223,12 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
     return { ...rien(), cases: p === undefined ? [] : [p] };
   },
   regions: (_, e) => etendre(e),
+  // chaque région revendiquée amène des habitants ; quand les Maisons sont pleines, il faut aussi les loger
+  population: (m, e) => {
+    if (e.stock("population") >= (m.but ?? 1)) return rien();
+    const pleines = e.stock("population") >= e.base("maisons") * LOGEMENT_PAR_MAISON;
+    return plus({ ...rien(), ui: ["res_population"] }, m.par_region ? etendre(e) : rien(), pleines && e.base("maisons") < 5 ? batirBase("maisons", e.base("maisons") + 1, e) : rien());
+  },
   explore_ressource: (m, e) => {
     const vues = e.cases.filter((c) => c.ressource === m.ressource && !e.cachee(c.id) && !e.fermee(c.id)).map((c) => c.id);
     if (vues.length) return { ...rien(), cases: vues };
@@ -282,6 +288,7 @@ export function pictosMesure(m: MesureGuide | undefined): string[] {
     case "construit": return m.id === "brasero" ? ["braseros"] : bat ? [bat] : [];
     case "batiment": return m.id === "maisons" ? ["maison"] : m.id?.startsWith("depot_") ? [m.id.slice(6)] : [];
     case "stock": return m.ressources ? Object.keys(m.ressources) : m.ressource ? [m.ressource] : [];
+    case "population": return ["population"];
     case "age": return [`t_age${m.but ?? 1}`];
     case "recherche": { const t = technoDe(m); return t ? [t.picto] : []; }
     case "impots_leves": return ["or"];

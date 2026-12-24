@@ -9,12 +9,13 @@ import { Rng } from "../core/rng";
 import { POPULATION_DEPART } from "../data/batiments";
 import type { Terrain } from "../data/generation";
 import type { Scenario } from "../data/scenarios/s01";
+import { BRASEROS_MIN } from "../data/rythme_trames";
 import { JOURS_REFERENCE_DEFAUT, JOURS_REFERENCE_LIBRE } from "../data/temps";
 import {
   DEPART_HIVER, EXODE_PART, TERRES_MAX, VARIATEURS, VARIATEURS_ENNEMIS, VARIATEURS_PAR_NIVEAU, type IdVariateur,
 } from "../data/variateurs";
 
-type Mesure = { type?: string; region?: number; id?: string };
+type Mesure = { type?: string; region?: number; id?: string; but?: number };
 const mesures = (sc: Scenario): Mesure[] => [...sc.objectifs.map((o) => o.mesure), sc.objectif_final_mesure].filter(Boolean) as Mesure[];
 
 /**
@@ -48,8 +49,10 @@ export function convient(id: IdVariateur, sc: Scenario, t: Terrain, citadelle: n
   switch (id) {
     // sans escouade possible (âge I), les squelettes ne se chassent pas
     case "morts_relevent": return age >= 2;
-    case "dix_terres": return terresNecessaires(t, citadelle, sc) <= TERRES_MAX;
-    case "feu_faim": return ms.some((m) => m.type === "construit" && m.id === "brasero");
+    // un objectif d'habitants, ou une longue route à relier, demande de s'étendre
+    case "dix_terres": return !ms.some((m) => m.type === "population" || m.type === "aucune_case_isolee") && terresNecessaires(t, citadelle, sc) <= TERRES_MAX;
+    // tous les braseros d'un grand projet (D68) brûleraient trop de bois : robot, partie bloquée 300 jours
+    case "feu_faim": return age >= 2 && !ms.some((m) => m.type === "construit" && m.id === "brasero" && (m.but ?? 1) >= BRASEROS_MIN);
     // le mois ajouté (mars) doit tomber pendant la partie, sur au moins 15 jours
     case "hiver_long": return [0, 1].some((a) => Math.min(fin, a * JOURS_AN + FIN_HIVER + 30) - Math.max(debut, a * JOURS_AN + FIN_HIVER) >= 15);
     // il faut le temps qu'une saison de pluie passe
@@ -57,6 +60,7 @@ export function convient(id: IdVariateur, sc: Scenario, t: Terrain, citadelle: n
     // la lune ajoutée doit tomber pendant la partie, pas trop tôt ; les lunes écrites par une intrigue la chasseraient
     case "lunes_rapprochees": return !(sc as { metteur?: { lunes?: unknown[] } }).metteur?.lunes?.length && lunesEnPlus().some((d) => d >= debut + 45 && d <= fin);
     case "pas_impot": return !ms.some((m) => m.type === "impots_leves");
+    case "exode": return !ms.some((m) => m.type === "population");
     // la deuxième escouade s'ouvre à l'âge IV : la règle ne se sent que dans une partie déjà avancée
     case "une_escouade": return age >= 3;
     default: return true;
@@ -85,8 +89,9 @@ export function poserVariateurs(sc: Scenario, graine: number, niveau: number, t:
 /** Ce qu'une règle change dans l'état de départ (le reste agit pendant la partie). */
 export function appliquerAuDepart(sc: Scenario, id: IdVariateur): void {
   if (id === "partir_hiver") {
+    // la nourriture reste entière : rien ne pousse avant mars, et le robot mourait de faim au jour 75 en partie rude
     sc.saisons = { ...(sc.saisons ?? { mode: "normal" }), debut_jour: DEPART_HIVER.jour };
-    sc.depart = Object.fromEntries(Object.entries(sc.depart ?? {}).map(([k, v]) => [k, typeof v === "number" ? Math.round(v * DEPART_HIVER.stocks) : v])) as Scenario["depart"];
+    sc.depart = Object.fromEntries(Object.entries(sc.depart ?? {}).map(([k, v]) => [k, typeof v === "number" && k !== "nourriture" ? Math.round(v * DEPART_HIVER.stocks) : v])) as Scenario["depart"];
   }
   if (id === "exode") sc.depart = { ...(sc.depart ?? {}), population: Math.round(POPULATION_DEPART * EXODE_PART) } as Scenario["depart"];
 }

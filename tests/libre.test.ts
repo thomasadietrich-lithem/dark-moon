@@ -114,7 +114,9 @@ test("partie libre : aucune case fermée héritée de la mission 1 (audit du 21 
     // seule une trame qui le demande (cordeau : « fermer_au_dela ») ferme des cases
     const tr = TRAMES.find((x) => x.id === p.trame);
     if (tr?.depart?.fermer_au_dela === undefined) assert.deepEqual(sc.regions_fermees ?? [], [], `graine ${g}`);
-    assert.equal(sc.fermees_jusqu_a, undefined, `graine ${g}`);
+    // rien de la mission 1 : seulement les lieux que la trame garde pour plus tard (« ferme_jusqu_a »)
+    const tard = (tr?.roles ?? []).filter((r) => r.ferme_jusqu_a).map((r) => p.roles![r.id]);
+    for (const f of (sc.fermees_jusqu_a ?? []) as { regions: number[] }[]) assert.ok(f.regions.every((r) => tard.includes(r)), `graine ${g}`);
     assert.notEqual(sc.objectif_final_action, "exploration", `graine ${g}`);
   }
 });

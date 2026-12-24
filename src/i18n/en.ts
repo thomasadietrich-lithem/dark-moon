@@ -560,6 +560,7 @@ export const EN: Record<string, string> = {
   "Expéditions": "Expeditions",
   "Pillages": "Raids",
   "Événements": "Events",
+  "Réfugiés": "Refugees",
   "Recherches": "Research",
   "Où elle part": "Where it goes",
   "Chaque mois": "Each month",

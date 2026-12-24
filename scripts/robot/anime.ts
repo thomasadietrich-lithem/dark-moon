@@ -32,7 +32,7 @@ export function recherchesUtiles(m: MesureGuide): Set<string> {
   if (m.type === "recherche") suivre(TECHNOS.some((t) => t.id === m.id) ? m.id! : `${m.id}${m.niveau ?? 1}`);
   if (m.id === "brasero" || m.type === "peur_sous") suivre("lumiere1");
   for (const b of batimentsDe(m)) if (LIGNE_BATIMENT[b]) suivre(`${LIGNE_BATIMENT[b]}1`);
-  if (m.type === "batiment") ages(5);
+  if (m.type === "batiment" || m.type === "population") ages(5); // les Maisons demandent un âge
   if (COMBAT.includes(m.type ?? "") || m.type === "escouades" || m.type === "escouade_postee" || m.type === "possede") ages(2);
   return out;
 }
@@ -43,6 +43,7 @@ export function elementUtile(n: string, m: MesureGuide): boolean {
   if (n === "lune") return ["tenir_lune", "lune", "attaque_detruite"].includes(m.type ?? "");
   if (n === "peur") return m.type === "peur_sous";
   if (n === "factions") return m.type === "factions_sous";
+  if (n === "res_population") return m.type === "population";
   if (n === "res_or") return m.type === "impots_leves";
   if (n.startsWith("res_")) return ressourcesDe(m).includes(n.slice(4)) && m.type === "stock" || batimentsDe(m).some((b) => BATIMENT_RESSOURCE[terrain(b) ?? ""]?.produit === n.slice(4));
   return false;
@@ -58,7 +59,7 @@ export function boutonUtile(b: { onglet?: string; recherche?: string; picto?: st
   if (b.picto === "longuevue" || b.de === "longuevue") return m.type === "explore_ressource" && (!b.de || b.picto === m.ressource);
   if (b.picto === "loupe" || b.de === "loupe") return m.type === "impots_leves" && (!b.de || b.picto === "or");
   if (b.picto === "epees") return COMBAT.includes(m.type ?? "") || ["escouades", "escouade_postee", "possede"].includes(m.type ?? "");
-  if (b.picto === "maison") return m.type === "batiment" && m.id === "maisons";
+  if (b.picto === "maison") return m.type === "batiment" && m.id === "maisons" || m.type === "population";
   if (b.picto === "braseros") return m.id === "brasero" || m.type === "peur_sous";
   if (b.picto === "tour") return m.type === "renover_lieu";
   return batimentsDe(m).some((x) => BATIMENT_RESSOURCE[terrain(x) ?? ""]?.picto === b.picto);
@@ -68,14 +69,14 @@ export function boutonUtile(b: { onglet?: string; recherche?: string; picto?: st
 export function caseInutile(c: Case, m: MesureGuide, ageManquant = false): string | null {
   const t = m.type ?? "";
   if (c.citadelle && !c.escouade) {
-    if (["batiment", "impots_leves", "explore_ressource", "escouades"].includes(t)) return null;
+    if (["batiment", "population", "impots_leves", "explore_ressource", "escouades"].includes(t)) return null;
     if (!["escouade_postee", "possede", ...COMBAT].includes(t)) return "la citadelle ne sert pas cet objectif";
     return c.escouadesLevees ? "la citadelle sert à recruter, et l'escouade existe déjà" : null;
   }
   // cases à prendre pour passer un âge que l'objectif demande
   if (ageManquant && !c.aNous && recherchesUtiles(m).size) return null;
   if (t === "explorations" || t === "lieu") return c.cachee ? null : "case déjà explorée";
-  if (t === "regions") return c.aNous ? "case déjà à vous" : null;
+  if (t === "regions" || t === "population") return c.aNous ? "case déjà à vous" : null;
   if (t === "peur_sous") return c.cachee || (c.aNous && !c.brasero) ? null : "ni case à explorer, ni case sans brasero";
   if (t === "explore_ressource") return c.ressource === m.ressource ? null : `case sans ${m.ressource}`;
   if (m.id === "brasero") return c.aNous && !c.brasero ? null : "case où l'on ne peut pas poser de brasero";

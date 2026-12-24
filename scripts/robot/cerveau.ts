@@ -227,6 +227,10 @@ class Cerveau {
       return [r === null ? d.explorerUne(true) : d.versCase(r, false, true) ?? d.explorerUne(true)];
     }
     if (/^reg\d/.test(id)) return [d.annexerUne(true) ?? d.explorerUne(true)];
+    if (t === "population") {
+      const pleines = jeu.stocks.population >= jeu.logement() - 2;
+      return [pleines ? d.maisons(true) : null, d.annexerUne(true) ?? d.explorerUne(true)];
+    }
     if (/^age\d/.test(id) || t === "age") return [d.recherche(`age${jeu.age + 1}`, true)];
     if (t === "recherche" && m.id) return [d.recherche(m.id, true)];
     if (t === "explore_ressource" && m.ressource) return [d.reperer(m.ressource as Stock, true)];

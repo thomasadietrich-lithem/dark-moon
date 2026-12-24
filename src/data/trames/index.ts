@@ -6,6 +6,7 @@
  * changent rien.
  */
 import type { Evenement, Scenario } from "../scenarios/s01";
+import type { Ampleur } from "../rythme_trames";
 import type { MetteurScenario } from "../../sim/metteur";
 
 /** Une case que le générateur choisit sur la carte tirée ; les objectifs et attaques la citent par « @id ». */
@@ -28,11 +29,15 @@ export interface RoleTrame {
   nom?: string;
   /** Visible dès le départ (oui par défaut) ; non pour un lieu à chercher. */
   visible?: boolean;
+  /** Dans la brume et hors d'atteinte jusqu'à cet objectif : le joueur ne le remplit pas d'avance. */
+  ferme_jusqu_a?: string;
 }
 
 export interface Trame {
   id: string;
   famille: string;
+  /** Rythme des objectifs (src/data/rythme_trames.ts). */
+  rythme?: string;
   titre: string;
   synopsis: string;
   regle?: string;
@@ -49,7 +54,7 @@ export interface Trame {
   roles?: RoleTrame[];
   /** Familles d'ennemis possibles : la graine en choisit une, citée par « @menace ». */
   menaces?: string[];
-  objectifs: Scenario["objectifs"];
+  objectifs: (Scenario["objectifs"][number] & { ampleur?: Ampleur })[];
   objectif_final: string;
   objectif_final_action?: string;
   objectif_final_mesure?: Scenario["objectif_final_mesure"];
