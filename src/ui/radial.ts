@@ -183,6 +183,9 @@ export class MenuCirculaire {
       .rad .fi.rb.rq .pil{background:rgba(127,180,255,.18);border-color:#7fb4ff;color:#dce9ff}
       .rad .fi.rb .pil:disabled{background:none;border-color:rgba(200,190,170,.3);color:rgba(242,236,220,.45);cursor:default;opacity:1}
       .rad .it.sel{z-index:2}
+      .rad .it.ndr>span,.rad .it.nga>span{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap}
+      .rad .it.ndr>span{left:calc(100% + 5px);text-align:left}
+      .rad .it.nga>span{right:calc(100% + 5px);text-align:right}
       .rad .it.dessous{opacity:.22;transition:opacity .15s}
       .rad .fi.court::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:rgba(255,214,120,.45)}`;
     document.head.appendChild(css);
@@ -379,8 +382,18 @@ export class MenuCirculaire {
           // C120 : un tronçon d'anneau sous les seuls choix, pas un cercle entier qui recouvre la carte
           // C213 (Thomas, 2026-12-19 11 h 03) : le tronçon a le même liseré doré que la roue, bords droits compris
           const ep2 = Math.round(58 * k);
+          // D50 : l'anneau tourne au plus court pour que chaque dépôt reste au-dessus de la barre d'objectif et sous le bandeau
+          const dans = (t: number) => c.sous!.every((_, j) => {
+            const y = sy + Math.sin(t + (j - (c.sous!.length - 1) / 2) * pas2) * R2;
+            return y > ry + 70 && y < ry + rh - 62;
+          });
+          let ac = a;
+          for (let e = 1; e <= 24 && !dans(ac); e++) {
+            const d = Math.ceil(e / 2) * 0.05 * (e % 2 ? -1 : 1);
+            if (dans(a + d)) { ac = a + d; break; }
+          }
           const demi = ((c.sous.length - 1) / 2) * pas2 + 0.42;
-          const ri = R2 - ep2 / 2, re = R2 + ep2 / 2, a0 = a - demi, a1 = a + demi, gr = demi * 2 > Math.PI ? 1 : 0;
+          const ri = R2 - ep2 / 2, re = R2 + ep2 / 2, a0 = ac - demi, a1 = ac + demi, gr = demi * 2 > Math.PI ? 1 : 0;
           const P = (r: number, t: number) => `${(re + 2 + Math.cos(t) * r).toFixed(1)} ${(re + 2 + Math.sin(t) * r).toFixed(1)}`;
           const dd = `M${P(re, a0)} A${re} ${re} 0 ${gr} 1 ${P(re, a1)} L${P(ri, a1)} A${ri} ${ri} 0 ${gr} 0 ${P(ri, a0)} Z`;
           const o2 = document.createElement("div");
@@ -393,9 +406,14 @@ export class MenuCirculaire {
           const sousItems: HTMLButtonElement[] = [];
           c.sous.forEach((s, j) => {
             // j (et non k, l'échelle) : l'indice écrasait l'échelle et grossissait les pictos (C119)
-            const a2 = a + (j - (c.sous!.length - 1) / 2) * pas2;
+            const a2 = ac + (j - (c.sous!.length - 1) / 2) * pas2;
             const b2 = document.createElement("button");
             b2.className = "it sous";
+            // D50 (Thomas, 2026-12-24 : « collision » sur la Réserve de nourriture, téléphone) : sur les côtés de l'anneau,
+            // le nom passe à l'extérieur de la pastille au lieu d'en dessous, pour ne plus toucher le nom du choix parent
+            const cx2 = Math.cos(a2);
+            if (cx2 > 0.35) b2.classList.add("ndr");
+            else if (cx2 < -0.35) b2.classList.add("nga");
             b2.dataset.picto = s.picto;   // C212 : la Réserve de nourriture peut gigoter
             b2.dataset.de = c.picto;   // et pas la nourriture de Prospecter ou de l'Éclaireur (guide de l'objectif)
             b2.style.left = `${sx + Math.cos(a2) * R2}px`;
