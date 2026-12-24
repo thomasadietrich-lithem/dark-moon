@@ -1,7 +1,14 @@
 # Journal des versions
 
-## 0.0.436 (2026-12-24)
+## 0.0.438 (2026-12-24)
 - Briques utiles au chapitre 5 : Maisons IV = 55 or + 4 pierre + 8 briques, et dès l'âge III, si l'on a une Briqueterie, un brasero coûte 5 bois + 5 or + 4 briques (au lieu de 10 bois + 5 or).
+
+## 0.0.437 (2026-12-24)
+- Audit D42 : le rappel d'octobre (chapitre 2) ne fait plus gigoter le bouton Recherche ; le toucher montre la citadelle, où se bâtissent les Maisons.
+- Trois anciennes traductions anglaises du chapitre 5 (côte, pêcheurs) retirées.
+
+## 0.0.436 (2026-12-24)
+- D49 (Thomas) : la jauge de Peur est revenue en haut de l'écran, grisée tant qu'elle n'est pas allumée. Elle avait disparu depuis la 0.0.432 : le style de « En savoir plus » (classe .sp) s'appliquait aussi au bandeau du jeu. Ce style est maintenant limité aux menus.
 
 ## 0.0.435 (2026-12-24)
 - Audit D42 (accord de Thomas, « Oui, tout avec tes conseils », et « Oui, mettre en ligne » à 9 h 50) :

@@ -484,21 +484,21 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .pz .mis.prim .txt b{font-size:18px}
 .m5 .pz .bugp{font-size:12.5px;opacity:.7}
 /* en savoir plus */
-.sp{position:absolute;left:60px;right:60px;top:70px;bottom:24px;display:flex;gap:16px}
-.sp .g{flex:1;border:1px solid rgba(255,214,120,.45);border-radius:10px;background:radial-gradient(110% 70% at 50% 24%,rgba(120,150,215,.26),transparent 62%),rgba(8,11,26,.84);display:flex;flex-direction:column;align-items:center;padding:14px 16px 14px;text-align:center}
-.sp .g img{width:124px;height:124px;margin-top:4px;filter:drop-shadow(0 0 18px rgba(170,195,255,.35))}
-.sp .g b{font:600 25px 'Cormorant Garamond',Georgia,serif;letter-spacing:.2em;padding-left:.2em;margin-top:4px;white-space:nowrap}
-.sp .g .vadmin{font-size:13px;opacity:.7;margin-top:0;padding:10px 26px}
-.sp .g .btn{margin-top:auto;width:100%;font-size:17px;padding:8px}
-.sp .d{flex:1.35;display:flex;flex-direction:column;gap:9px}
-.sp .l{flex:1;display:flex;align-items:center;gap:16px;padding:0 16px;border:1px solid rgba(255,214,120,.45);border-radius:10px;background:rgba(8,11,26,.84);color:inherit;text-align:left}
-.sp .l .num{width:46px;height:46px}.sp .l .num svg{width:26px;height:26px}
-.sp .l div.t{flex:1}.sp .l b{display:block;font-weight:normal;font-size:18px}.sp .l small{font-size:13px;opacity:.7}
-.sp .l u{text-decoration:none;font-size:14px;padding:6px 14px;border-radius:7px;border:1px solid #ffd678;color:#ffd678;background:rgba(255,214,120,.08)}
-.sp .l.off{border-color:rgba(255,214,120,.25)}.sp .l.off .num,.sp .l.off b{opacity:.6}.sp .l.off u{border-color:rgba(232,220,196,.35);color:#d8cfbb;background:none;font-style:italic}
-.cr{position:absolute;left:60px;right:60px;top:70px;bottom:24px;padding:6px 26px;display:flex;flex-direction:column}
-.cr div{flex:1 1 auto;display:flex;align-items:center;gap:18px;border-bottom:1px solid rgba(255,214,120,.13);font-size:14px;line-height:1.35}
-.cr div:last-child{border:0}.cr em{font-style:normal;flex:0 0 116px;color:#ffd678;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+.m5 .sp{position:absolute;left:60px;right:60px;top:70px;bottom:24px;display:flex;gap:16px}
+.m5 .sp .g{flex:1;border:1px solid rgba(255,214,120,.45);border-radius:10px;background:radial-gradient(110% 70% at 50% 24%,rgba(120,150,215,.26),transparent 62%),rgba(8,11,26,.84);display:flex;flex-direction:column;align-items:center;padding:14px 16px 14px;text-align:center}
+.m5 .sp .g img{width:124px;height:124px;margin-top:4px;filter:drop-shadow(0 0 18px rgba(170,195,255,.35))}
+.m5 .sp .g b{font:600 25px 'Cormorant Garamond',Georgia,serif;letter-spacing:.2em;padding-left:.2em;margin-top:4px;white-space:nowrap}
+.m5 .sp .g .vadmin{font-size:13px;opacity:.7;margin-top:0;padding:10px 26px}
+.m5 .sp .g .btn{margin-top:auto;width:100%;font-size:17px;padding:8px}
+.m5 .sp .d{flex:1.35;display:flex;flex-direction:column;gap:9px}
+.m5 .sp .l{flex:1;display:flex;align-items:center;gap:16px;padding:0 16px;border:1px solid rgba(255,214,120,.45);border-radius:10px;background:rgba(8,11,26,.84);color:inherit;text-align:left}
+.m5 .sp .l .num{width:46px;height:46px}.m5 .sp .l .num svg{width:26px;height:26px}
+.m5 .sp .l div.t{flex:1}.m5 .sp .l b{display:block;font-weight:normal;font-size:18px}.m5 .sp .l small{font-size:13px;opacity:.7}
+.m5 .sp .l u{text-decoration:none;font-size:14px;padding:6px 14px;border-radius:7px;border:1px solid #ffd678;color:#ffd678;background:rgba(255,214,120,.08)}
+.m5 .sp .l.off{border-color:rgba(255,214,120,.25)}.m5 .sp .l.off .num,.m5 .sp .l.off b{opacity:.6}.m5 .sp .l.off u{border-color:rgba(232,220,196,.35);color:#d8cfbb;background:none;font-style:italic}
+.m5 .cr{position:absolute;left:60px;right:60px;top:70px;bottom:24px;padding:6px 26px;display:flex;flex-direction:column}
+.m5 .cr div{flex:1 1 auto;display:flex;align-items:center;gap:18px;border-bottom:1px solid rgba(255,214,120,.13);font-size:14px;line-height:1.35}
+.m5 .cr div:last-child{border:0}.m5 .cr em{font-style:normal;flex:0 0 116px;color:#ffd678;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
 /* fin : parchemin valide inchange, seuls les boutons changent */
 .m5 .fin.parch .act{gap:9px}
 .m5 .fin.parch .act .btn{font-family:inherit;border-radius:7px;background:linear-gradient(180deg,#ffe9aa,#dcae4a);color:#2a1e08;border-color:#8c6a25;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 5px rgba(60,40,10,.4)}
