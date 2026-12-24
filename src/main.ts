@@ -1209,9 +1209,15 @@ function choixRenover(id: number): Choix | null {
   };
 }
 
-/** Prix et durée d'un brasero (proposés par le fil ÉVÉNEMENTS, s03 rév. 14 : 10 bois et 5 or). */
+/** Prix et durée d'un brasero (proposés par le fil ÉVÉNEMENTS, s03 rév. 14 : 10 bois et 5 or ; en briques dès l'âge III, voir plus bas). */
 const PRIX_BRASERO = { bois: 10, or: 5 };
 const DUREE_BRASERO = 6;
+/** Thomas, carte du 2026-12-24 10 h 10 : dès l'âge III, le brasero se paie aussi en briques (5 bois + 5 or + 4 briques). */
+// … seulement si le joueur a une Briqueterie : sans elle (partie libre « Les bouches »), aucun brasero n'était possible
+function prixBrasero(): { bois: number; or: number; argile?: number } {
+  const briques = (jeu.age ?? 1) >= 3 && [...jeu.batiments.values()].some((b) => b.id === "briqueterie");
+  return briques ? { bois: 5, or: 5, argile: 4 } : PRIX_BRASERO;
+}
 
 /** C421 : prix et durée d'une tour de guet (âge III, ligne Défenses niveau 2). */
 // C444 (Thomas, 2026-12-21 10 h 29) : la tour de guet coûte 1 pierre et de l'or, dans toutes les missions
@@ -1249,10 +1255,10 @@ function choixBrasero(id: number): Choix | null {
   if (!acquis && (!dev.actif("arbre") || (arbre?.bloquees?.onglets ?? []).includes("militaire"))) return null;
   return {
     picto: "braseros", style: "couleur", nom: tr("Brasero"), detail: tr("Fait baisser la Peur, une seule fois."),
-    duree: DUREE_BRASERO, prix: PRIX_BRASERO,
+    duree: DUREE_BRASERO, prix: prixBrasero(),
     bloque: acquis ? undefined : tr("À débloquer dans les recherches"),
     gris: !acquis,
-    valider: () => jeu.lancer({ tuile: id, type: "brasero", debut: horloge.jour, duree: DUREE_BRASERO }, PRIX_BRASERO),
+    valider: () => jeu.lancer({ tuile: id, type: "brasero", debut: horloge.jour, duree: DUREE_BRASERO }, prixBrasero()),
   };
 }
 

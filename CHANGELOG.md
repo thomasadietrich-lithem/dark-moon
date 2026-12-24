@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.440 (2026-12-24)
+- Briques utiles au chapitre 5 : Maisons IV = 55 or + 4 pierre + 8 briques, et dès l'âge III, si l'on a une Briqueterie, un brasero coûte 5 bois + 5 or + 4 briques (au lieu de 10 bois + 5 or).
+
 ## 0.0.439 (2026-12-24)
 - Éclaircies de la brume (D48, Thomas, 24/12 : « une petite partie » de la case, plus opaque) : rayon 36 à 56 points au lieu de 105 à 165, transparence au cœur 15 à 22 % au lieu de 30 à 46 %. On distingue d'un coup d'œil l'exploré de l'inexploré.
 
