@@ -15,9 +15,11 @@ const NOMBRE = 3;
 const VIE = 21, OUVERTURE = 6, FERMETURE = 7;
 /** Attente avant la suivante, à la même place dans la liste. */
 const PAUSE: [number, number] = [3, 10];
-const RAYON: [number, number] = [105, 165];
+// D48 (Thomas, 2026-12-24 : « une petite partie » de la case, jamais toute la case ; plus opaque, pour qu'on distingue
+// d'un coup d'œil l'exploré de l'inexploré) : avant, 105 à 165 points et 30 à 46 % de transparence
+const RAYON: [number, number] = [36, 56];
 /** Transparence au cœur d'une éclaircie : vue entière, puis de près. */
-const FORCE: [number, number] = [0.3, 0.46];
+const FORCE: [number, number] = [0.15, 0.22];
 
 const doux = (v: number): number => { const c = Math.max(0, Math.min(1, v)); return c * c * (3 - 2 * c); };
 const entre = ([a, b]: [number, number], v: number): number => a + (b - a) * v;

@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.439 (2026-12-24)
+- Éclaircies de la brume (D48, Thomas, 24/12 : « une petite partie » de la case, plus opaque) : rayon 36 à 56 points au lieu de 105 à 165, transparence au cœur 15 à 22 % au lieu de 30 à 46 %. On distingue d'un coup d'œil l'exploré de l'inexploré.
+
 ## 0.0.438 (2026-12-24)
 - D50 (Thomas) : sur téléphone, dans la roue de Stockage, le nom de chaque réserve se place à côté de sa pastille et ne touche plus « Stockage » ; l'anneau des réserves tourne pour rester entre le bandeau et la barre d'objectif.
 
