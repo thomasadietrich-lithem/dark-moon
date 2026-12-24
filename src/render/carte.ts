@@ -3037,7 +3037,7 @@ export class AnimatedMap {
       g.strokeStyle = "rgba(16,10,20,.9)";
       // C378 : un recul (Peur qui baisse) s'écrit « −N » en vert
       const txt = G.quantite < 0 ? `\u2212${-G.quantite}` : `+${G.quantite}`;
-      g.fillStyle = G.quantite < 0 ? "#9fe39a" : "#ffe6a0";
+      g.fillStyle = G.quantite < 0 ? "#9fe39a" : G.picto === "crane" ? "#ff8a7a" : "#ffe6a0"; // D87 : Peur qui monte en rouge
       g.strokeText(txt, f.x + 4 * px * gros, y);
       g.fillText(txt, f.x + 4 * px * gros, y);
       g.restore();

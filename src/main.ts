@@ -3697,6 +3697,22 @@ function combats(): void {
     if (horloge.jour - sonMortRavage >= 5) { sonMortRavage = horloge.jour; son.jouer("mort_villageois"); }
   }
   jeu.effrayer(r.peur * dj, "Morts-vivants sur vos terres");
+  // D87 (Thomas, 2026-12-24 16 h 59 : « Quand des troupes ennemies apparaissent +1 peur avec picto ») : +1 par bande
+  // nouvelle, avec un crâne « +1 » sur sa case si on la voit ; seulement là où la Peur existe
+  {
+    const maxId = B.bandes.reduce((m, b) => Math.max(m, b.id), jeu.derniereBande ?? -1);
+    if (jeu.derniereBande === undefined) jeu.derniereBande = maxId; // partie commencée avant : rien de rétroactif
+    else if (maxId > jeu.derniereBande) {
+      for (const b of B.bandes) {
+        if (b.id <= jeu.derniereBande || b.pv <= 0) continue;
+        if (!dev.actif("peur")) continue;
+        jeu.effrayer(1, "Bandes apparues");
+        const f = map.fiches[b.tuile];
+        if (f && !map.hidden.has(b.tuile)) map.gains.push({ picto: "crane", quantite: 1, t0: performance.now() / 1000, x: f.x, y: f.y });
+      }
+      jeu.derniereBande = maxId;
+    }
+  }
   // siège : les assiégeants frappent les murs, la garnison tire des flèches ; hors siège, les murs se réparent
   const ass = B.assiegeants(map.citadelle);
   const pvMax = jeu.citadellePvMax();

@@ -22,6 +22,7 @@ Export groupé (D65), revue de la campagne 1 par Thomas (24/12, 16 h 33 à 16 h 
 - D84 : « Provoquer » marche à chaque fois : la bande part en 1 j et marche deux fois plus vite, et les bandes à but écrit se laissent aussi attirer.
 - D85 : gardiens de la purification moitié moins forts ; ils gardent leur région 30 j, puis rôdent ou attaquent.
 - D86 : chapitre 5, 20 briques au départ pour les braseros du premier objectif (s05 rév. 69).
+- D87 : chaque bande ennemie qui apparaît fait monter la Peur de 1, avec un crâne « +1 » rouge sur sa case (là où la Peur existe).
 
 ## 0.0.445
 
