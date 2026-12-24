@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.437 (2026-12-24)
+- Éclaircies de la brume (D48, Thomas, 24/12 : « une petite partie » de la case, plus opaque) : rayon 36 à 56 points au lieu de 105 à 165, transparence au cœur 15 à 22 % au lieu de 30 à 46 %. On distingue d'un coup d'œil l'exploré de l'inexploré.
+
 ## 0.0.435 (2026-12-24)
 - Audit D42 (accord de Thomas, « Oui, tout avec tes conseils », et « Oui, mettre en ligne » à 9 h 50) :
   - Armes I à III agissent vraiment : vos escouades frappent ×1,15 / ×1,3 / ×1,5 (textes sans chiffres).
