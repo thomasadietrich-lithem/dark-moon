@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 78,
+ "revision": 79,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -266,7 +266,7 @@ export const S02: Scenario = {
          "effets": {
           "c": 1
          },
-         "texte": "Les dieux n'ont rien envoyé. Le temple, lui, s'est rempli de gens venus attendre."
+         "texte": "Les dieux n'ont pas répondu et vos réserves n'ont pas bougé. Les habitants sont plus nombreux à venir prier au temple."
         }
        ],
        "note": "Thomas, 2026-12-21 18 h 45 : « on avait prévu de mettre quelques ? en impact ». Option à effet caché : la fenêtre montre « ? » à la place des effets ; au choix, le jeu tire l'une des issues (chance égale), puis une notification dit ce qui s'est passé."

@@ -2018,4 +2018,5 @@ export const EN: Record<string, string> = {
   "Nouveau : les régions en feu": "New: burning regions",
   "Une bande qui prend une région y met le feu, et la région ne produit plus. Envoyez une escouade la chasser : l'incendie s'éteint et la région vous revient.": "A band that takes a region sets it on fire, and the region stops producing. Send a squad to drive it out: the fire goes out and the region is yours again.",
   "Passer la première lune de sang sans perdre de région": "Survive the first blood moon without losing a region",
+  "Les dieux n'ont pas répondu et vos réserves n'ont pas bougé. Les habitants sont plus nombreux à venir prier au temple.": "The gods did not answer, and your stores have not changed. More people now come to pray at the temple.",
 };

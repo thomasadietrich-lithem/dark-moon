@@ -7,6 +7,7 @@
   - Nouveau mot refusé dans scripts/i18n-check.cjs.
   - « Bénir chaque tombe » remplace « Consacrer chaque tombe ».
   - « Barrer la route de pieux » remplace « Brûler les ponts » : aucun choix ne détruit un pont.
+  - Chapitre 2 (s02 rév. 79), premier hiver : texte de l'issue reformulé.
   - Libellés corrigés dans les 7 trames libres : deux_moities rév. 7, regence 7, pays_perdu 8, cordeau 8, bouches 10, porte 6, communs 4. Seuls des textes changent.
 
 ## 0.0.441 (2026-12-24)
