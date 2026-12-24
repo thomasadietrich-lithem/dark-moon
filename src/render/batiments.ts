@@ -224,9 +224,19 @@ export function dessinerLumieres(g: CanvasRenderingContext2D, noms: Iterable<str
  * Pose un groupe peint centré sur (cx, cy) en coordonnées de carte (C176, Thomas, 2026-12-18 22 h 32) : la tour de
  * Malbuisson suit le lieu final du scénario, où qu'on l'ait déplacée dans l'atelier.
  */
-export function centrerGroupe(nom: string, cx: number, cy: number): void {
+export function centrerGroupe(nom: string, cx: number, cy: number, echelle = 1): void {
   const m = META.images[nom];
   if (!m) return;
+  // D70 : groupe réduit autour de son pied (le bas reste où il était), lumières comprises ; idempotent
+  if (echelle !== 1) {
+    const mm = m as typeof m & { w0?: number; h0?: number; l0?: [number, number, string][] };
+    const ls = (m as { lumieres?: [number, number, string][] }).lumieres ?? [];
+    if (mm.w0 === undefined) { mm.w0 = m.w; mm.h0 = m.h; mm.l0 = ls.map(([x, y, k]) => [x - (m.x + m.w / 2), y - (m.y + m.h / 2), k]); }
+    const w = mm.w0 * echelle, h = mm.h0! * echelle, yc = cy + (mm.h0! - h) / 2;
+    m.w = w; m.h = h; m.x = cx - w / 2; m.y = yc - h / 2;
+    mm.l0!.forEach(([x, y], i) => { if (ls[i]) { ls[i][0] = cx + x * echelle; ls[i][1] = yc + y * echelle; } });
+    return;
+  }
   const dx = cx - (m.x + m.w / 2), dy = cy - (m.y + m.h / 2);
   if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) return;
   m.x += dx;

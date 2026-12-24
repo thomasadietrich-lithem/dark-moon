@@ -142,6 +142,8 @@ test("chantiers : découverte en 15 jours, revendiquer en 5 jours, construction 
   assert.ok(j.lancer({ tuile: 5, type: "construction", debut: 90, duree: 30, batiment: "bucherons", niveau: 1 }, prixNiveau(1)));
   j.avance(120);
   assert.equal(j.batiments.get(5)?.niveau, 1);
+  // D71 : au-dessus de la place, la production s'arrête ; on mesure donc sous la place
+  j.stocks.bois = Math.min(j.stocks.bois, j.capacite("bois") - 10);
   const b0 = j.stocks.bois;
   j.avance(150);
   assert.ok(j.stocks.bois > b0);
@@ -584,7 +586,7 @@ test("C1 : la nourriture se gâte quand la réserve est pleine, ou après une fo
   j.avance(1);
   j.avance(31);
   assert.ok(j.gateeMois > 0 && j.gateeTotal === j.gateeMois);
-  assert.ok(j.stocks.nourriture <= cap);
+  assert.ok(j.stocks.nourriture < 9999, "D71 : au-dessus de la place, la réserve redescend (gâtée et mangée), sans production");
   assert.equal(j.bilans.at(-1)?.gatee, j.gateeMois);
 });
 
@@ -602,7 +604,7 @@ test("le bois pourrit aussi, plus lentement que la nourriture", async () => {
   j.stocks.bois = 9999;
   j.avance(31);
   assert.ok((j.bilans.at(-1)?.pourri ?? 0) > 0, "un mois avec la réserve pleine : du bois pourrit");
-  assert.ok(j.stocks.bois <= capB);
+  assert.ok(j.stocks.bois < 9999, "D71 : au-dessus de la place, le bois redescend sans production");
 });
 
 import { S01 } from "../src/data/scenarios/s01";
@@ -1492,4 +1494,19 @@ test("D11 : la patrouille rentre sur un ordre de marche ou au début d'un combat
   avancerPatrouilles(P, R, [e], 1, m);
   assert.equal(P[1], undefined);
   assert.equal(R[2] ?? 0, 0);
+});
+
+test("D71 : une caisse peut remplir la nourriture au-delà de sa place ; la production s'arrête tant qu'on est au-dessus", async () => {
+  const { Jeu } = await import("../src/core/jeu");
+  const j = new Jeu();
+  const cap = j.capacite("nourriture");
+  j.stocks.nourriture = cap;
+  j.caisses.push({ tuile: 0, stock: "nourriture", gain: 8 } as never);
+  const r = j.ramasser(j.caisses.length - 1);
+  assert.equal(r?.gain, 8, "le gain entier est reçu");
+  assert.equal(j.stocks.nourriture, cap + 8);
+  const prod = j.production().nourriture, conso = j.consommation().nourriture;
+  (j as unknown as { unMois(): void }).unMois();
+  assert.ok(j.stocks.nourriture <= cap + 8 - conso + 1e-9, "pas de production au-dessus de la place");
+  assert.ok(j.stocks.nourriture >= Math.min(cap, cap + 8 + prod - conso) - 1e-9, "rien n'est rogné d'un coup");
 });

@@ -486,8 +486,11 @@ export class Jeu {
   }
 
   /** Habitants que la citadelle peut loger : 20 au départ, plus 30 par niveau de Maisons. */
+  /** Niveau de la recherche Urbanisme (D75) : +3 places par niveau de Maisons et par niveau d'Urbanisme. */
+  urbanisme = 0;
+
   logement(): number {
-    return LOGEMENT_BASE + LOGEMENT_PAR_MAISON * (this.base.maisons ?? 0);
+    return LOGEMENT_BASE + (LOGEMENT_PAR_MAISON + 3 * this.urbanisme) * (this.base.maisons ?? 0);
   }
 
   /** Consommation demandée par mois de chaque ressource. */
@@ -553,7 +556,11 @@ export class Jeu {
     for (const k of STOCKS) {
       const dispo = this.stocks[k] + prod[k];
       const manque = Math.max(0, conso[k] - dispo);
-      this.stocks[k] = Math.min(this.capacite(k), dispo - conso[k] + manque);
+      // D71 (Thomas, 2026-12-24 16 h 33) : une réserve remplie au-delà de sa place par un gain (quête, événement, caisse)
+      // le garde ; la production, elle, s'arrête tant qu'on est au-dessus : seul le mois consommé fait redescendre
+      const cap = this.capacite(k), avantMois = this.stocks[k];
+      const plafonne = Math.min(cap, dispo - conso[k] + manque);
+      this.stocks[k] = avantMois > cap ? Math.max(plafonne, avantMois - conso[k]) : plafonne;
       mois[k] = { stock: this.stocks[k], prod: prod[k], conso: conso[k], manque };
     }
     // C1 (fil santé, Thomas 2026-12-20) : une réserve trop pleine, ou une forte pluie, gâte une part de la nourriture
@@ -876,7 +883,8 @@ export class Jeu {
     if (!c) return null;
     this.caisses.splice(i, 1);
     const avant = this.stocks[c.stock];
-    this.stocks[c.stock] = Math.min(this.capacite(c.stock), avant + c.gain);
+    // D71 : un gain trouvé peut dépasser la place de la réserve
+    this.stocks[c.stock] = avant + c.gain;
     return { stock: c.stock, gain: Math.round(this.stocks[c.stock] - avant) };
   }
 

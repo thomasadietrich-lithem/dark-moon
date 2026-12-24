@@ -1621,6 +1621,7 @@ function finirChantiers(): void {
   jeu.tuileCitadelle = map.citadelle;
   jeu.artisans = 1 + (arbre ? niveauLigne(arbre.acquis, "artisans") : 0);
   jeu.pisteurs = 1 + (arbre ? niveauLigne(arbre.acquis, "pisteurs") : 0);
+  jeu.urbanisme = arbre ? niveauLigne(arbre.acquis, "urbanisme") : 0;
   if (jeu.feuxChanges) {
     const { eteints, rallumes } = jeu.feuxChanges;
     jeu.feuxChanges = null;
@@ -2094,7 +2095,8 @@ function draw(): void {
       const [tx, ty] = map.terreProche(fT.x, fT.y + W * Math.max(0, dy), idTour);
       // s04 rév. 26 (C350) : une fois rénovée, la tour neuve remplace l'ancienne
       const gT = (jeu.renoves ?? []).includes("malbuisson") ? "lieu_malbuisson_renovee" : "lieu_malbuisson";
-      centrerGroupe(gT, tx, ty);
+      // D70 (Thomas, 2026-12-24 16 h 33 : « rétrécis la taille de la tour de Malbuisson ») : trois quarts de sa taille
+      centrerGroupe(gT, tx, ty, 0.75);
       tourPeinte = { x: tx, y: ty, region: idTour };
       if (!map.hidden.has(idTour)) peintures.push(gT);
     }
@@ -3736,7 +3738,8 @@ function combats(): void {
     if (e.recolte >= 1) {
       const n = Math.floor(e.recolte);
       e.recolte -= n;
-      jeu.stocks[stock] = Math.min(jeu.capacite(stock), jeu.stocks[stock] + n);
+      // D71 : la récolte est une production : rien au-delà de la place (et une réserve déjà au-dessus n'est pas rognée)
+      jeu.stocks[stock] = Math.max(jeu.stocks[stock], Math.min(jeu.capacite(stock), jeu.stocks[stock] + n));
       // C293 (Thomas, 2026-12-19 17 h 59) : plus de pictos de gain au-dessus des soldats ; on doit sentir ce qu'ils coûtent
     }
   }
@@ -4046,7 +4049,8 @@ function appliquerOption(e: Evenement, i: number): void {
       } else if (typeof v === "number") {
         const st = STOCK[g] ?? (g as Stock);
         const avant = jeu.stocks[st];
-        jeu.stocks[st] = Math.max(0, Math.min(jeu.capacite(st), avant + v));
+        // D71 (Thomas, 2026-12-24 16 h 33 : « on peut dépasser l'excédent ») : un gain de quête ou d'événement passe la place
+        jeu.stocks[st] = Math.max(0, avant + v);
         if (jeu.stocks[st] > avant) { recus.push(`+${Math.round(jeu.stocks[st] - avant)} ${tr(NOM_STOCK[st])}`); }
         // s02 rév. 33 : un gain négatif est une perte (les rats du grenier)
         else if (jeu.stocks[st] < avant) { recus.push(`−${Math.round(avant - jeu.stocks[st])} ${tr(NOM_STOCK[st])}`); jeu.noter("Événements", { [st]: avant - jeu.stocks[st] }); }
@@ -4059,7 +4063,7 @@ function appliquerOption(e: Evenement, i: number): void {
         const st = STOCK[g] ?? (g as Stock);
         if (!(st in jeu.stocks)) continue;
         const avant = jeu.stocks[st];
-        jeu.stocks[st] = Math.min(jeu.capacite(st), avant + v);
+        jeu.stocks[st] = avant + v; // D71
         if (jeu.stocks[st] > avant) { recus.push(`+${Math.round(jeu.stocks[st] - avant)} ${tr(NOM_STOCK[st])}`); }
       }
     }

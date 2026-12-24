@@ -55,6 +55,9 @@ export const LIGNES: Ligne[] = [
   { id: "artisans", nom: "Artisans", picto: "artisan", onglet: "societe", groupe: "Chantiers", noms: ["Deuxième artisan"], ages: [3], effets: ["Deux chantiers en même temps à la citadelle."] },
   // Pisteurs (Thomas, 2026-12-22 10 h 47 : « Ok pour une lanterne ») : deux explorations en même temps
   { id: "pisteurs", nom: "Pisteurs", picto: "pisteur", onglet: "societe", groupe: "Chantiers", noms: ["Deuxième pisteur"], ages: [3], effets: ["Deux explorations à la fois."] },
+  // D75 (Thomas, 2026-12-24 16 h 33 : « ajoute une recherche en lien avec l'urbanisme qui permet d'augmenter la taille des
+  // maisons », aux âges II et IV) : chaque niveau de Maisons loge davantage d'habitants
+  { id: "urbanisme", nom: "Urbanisme", picto: "maison", onglet: "societe", groupe: "Chantiers", ages: [2, 4], effets: ["Chaque niveau de Maisons loge 3 habitants de plus.", "Chaque niveau de Maisons loge 6 habitants de plus."] },
   // Économie : nourriture
   { id: "champs", nom: "Champs de blé", picto: "t_champs", onglet: "economie", groupe: "Nourriture", ages: [1, 3, 5], effets: ["Champs I sur les prés.", "Champs II.", "Champs III."] },
   { id: "moulin", nom: "Moulin", picto: "t_moulin", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 4], effets: ["+1 nourriture par mois et par champ.", "+2 nourriture par mois et par champ."] },
