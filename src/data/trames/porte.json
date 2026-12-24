@@ -1,6 +1,6 @@
 {
  "id": "porte",
- "revision": 6,
+ "revision": 7,
  "famille": "enqueter",
  "titre": "Qui a ouvert la porte ?",
  "synopsis": "Cette nuit, quelqu'un a ouvert la porte de l'intérieur, et rien n'a été volé. Trois personnes avaient la clé, dont une qui est morte.",
@@ -235,7 +235,7 @@
         30,
         45
        ],
-       "texte": "Le veilleur se souvient enfin d'un nom : Anselme. Ce n'est pas le sien."
+       "texte": "Vous avez questionné le veilleur jusqu'au soir. Il répète un seul nom : Anselme, le portier mort au printemps."
       }
      }
     ],
@@ -254,7 +254,7 @@
         30,
         45
        ],
-       "texte": "La cire montre un pied nu, et la marque d'une canne."
+       "texte": "Le moulage des traces montre un pied nu et une canne. Anselme, le portier mort, marchait avec une canne."
       }
      }
     ],
@@ -271,7 +271,7 @@
         30,
         45
        ],
-       "texte": "Le veilleur n'a pas bougé. On balaie autour de lui, et il lève les pieds."
+       "texte": "Vous avez laissé le jeune veilleur dans la boue. Il y est encore, et il ne sait toujours pas son nom."
       }
      }
     ]
@@ -307,7 +307,7 @@
         30,
         45
        ],
-       "texte": "La veuve d'Anselme était encore dans la loge. On a retrouvé deux assiettes."
+       "texte": "Vous avez fait brûler la loge d'Anselme, le portier mort. Sa veuve était à l'intérieur, et elle est morte."
       }
      }
     ],
@@ -326,7 +326,7 @@
         30,
         45
        ],
-       "texte": "Le garde a vu qui mangeait dans l'assiette. Il ne veut plus garder la loge."
+       "texte": "Le garde de la loge a vu Anselme, le portier mort, manger dans son assiette. Il refuse d'y retourner."
       }
      }
     ],
@@ -343,7 +343,7 @@
         30,
         45
        ],
-       "texte": "La veuve d'Anselme sert deux assiettes de plus. Il ramène des amis."
+       "texte": "La veuve du portier Anselme sert deux assiettes de plus. Elle dit que son mari mort amène des amis."
       }
      }
     ]
@@ -544,7 +544,7 @@
         30,
         45
        ],
-       "texte": "La foule a choisi un boiteux. Il n'a pas couru assez vite."
+       "texte": "La foule a choisi un coupable sans vous. Elle a tué un boiteux, qui n'avait pas pu s'enfuir."
       }
      }
     ]
@@ -656,7 +656,7 @@
     1,
     5
    ],
-   "tx": "Cette nuit, on a graissé tous les gonds du pays, jusqu'à ceux des maisons. Le boucher jure que la graisse ne vient d'aucune de ses bêtes.",
+   "tx": "Cette nuit, on a graissé tous les gonds du pays, jusqu'à ceux des maisons. Le boucher a reconnu de la graisse humaine.",
    "o": [
     [
      "Vendre la graisse retrouvée",
@@ -705,7 +705,7 @@
     1,
     5
    ],
-   "tx": "Les nobles ont posé onze verrous sur leur maison, et laissé leur vieille nourrice dehors. Elle berce un paquet de linge devant leur porte.",
+   "tx": "Les nobles ont posé onze verrous sur leur maison, et laissé leur vieille nourrice dehors. Elle a perdu la raison, et dort contre leur porte.",
    "o": [
     [
      "Saisir les verrous pour la porte",
@@ -856,16 +856,16 @@
   "La loge d'Anselme": "Anselme's Lodge",
   "La tombe d'Anselme": "Anselme's Grave",
   "La Mare-Gelée": "Frozen Pool",
-  "La cire montre un pied nu, et la marque d'une canne.": "The wax shows a bare foot, and the mark of a cane.",
   "La porte est restée fermée toute la nuit. Au matin, des traces de boue repartaient vers la tombe d'Anselme.": "The gate stayed shut all night. In the morning, muddy tracks led back to Anselme's grave.",
   "Le laisser dans la boue": "Leave him in the mud",
-  "Le veilleur se souvient enfin d'un nom : Anselme. Ce n'est pas le sien.": "The watchman remembers a name at last: Anselme. It is not his own.",
-  "Le veilleur n'a pas bougé. On balaie autour de lui, et il lève les pieds.": "The watchman has not moved. They sweep around him, and he lifts his feet.",
+  "Vous avez questionné le veilleur jusqu'au soir. Il répète un seul nom : Anselme, le portier mort au printemps.": "You questioned the watchman until evening. He repeats a single name: Anselme, the gatekeeper who died in spring.",
+  "Vous avez laissé le jeune veilleur dans la boue. Il y est encore, et il ne sait toujours pas son nom.": "You left the young watchman in the mud. He is still there, and he still does not know his name.",
+  "Le moulage des traces montre un pied nu et une canne. Anselme, le portier mort, marchait avec une canne.": "The cast of the tracks shows a bare foot and a cane. Anselme, the dead gatekeeper, walked with a cane.",
   "Les traces mènent à la loge d'Anselme, le portier mort au printemps. Sa veuve lui sert encore une assiette chaque soir, et le matin, elle est vide.": "The tracks lead to the lodge of Anselme, the gatekeeper who died in spring. His widow still serves him a plate each evening, and by morning it is empty.",
   "La laisser continuer": "Let her carry on",
-  "La veuve d'Anselme était encore dans la loge. On a retrouvé deux assiettes.": "Anselme's widow was still in the lodge. Two plates were found.",
-  "Le garde a vu qui mangeait dans l'assiette. Il ne veut plus garder la loge.": "The guard saw who was eating from the plate. He no longer wants to guard the lodge.",
-  "La veuve d'Anselme sert deux assiettes de plus. Il ramène des amis.": "Anselme's widow serves two more plates. He is bringing friends.",
+  "Vous avez fait brûler la loge d'Anselme, le portier mort. Sa veuve était à l'intérieur, et elle est morte.": "You had the lodge of Anselme, the dead gatekeeper, burned down. His widow was inside, and she died.",
+  "Le garde de la loge a vu Anselme, le portier mort, manger dans son assiette. Il refuse d'y retourner.": "The guard at the lodge saw Anselme, the dead gatekeeper, eating from his plate. He refuses to go back.",
+  "La veuve du portier Anselme sert deux assiettes de plus. Elle dit que son mari mort amène des amis.": "The widow of Anselme the gatekeeper serves two more plates. She says her dead husband brings friends.",
   "Le sergent Bastien avait la deuxième clé, et il refuse de la rendre. Il l'a cousue dans sa chemise, et il ne dort plus.": "Sergeant Bastien had the second key, and he refuses to give it back. He has sewn it into his shirt, and he no longer sleeps.",
   "Lui laisser la clé": "Let him keep the key",
   "La tombe d'Anselme a été ouverte de l'intérieur. Juste à côté, on a creusé une tombe d'enfant, encore vide.": "Anselme's grave was opened from the inside. Right beside it, a child's grave has been dug, still empty.",
@@ -875,13 +875,13 @@
   "Prendre la clé, laisser l'enfant": "Take the key, leave the child",
   "La foule veut un coupable avant ce soir, et soupçonne Perrette, la cuisinière. Elle est venue se défendre avec ses deux filles.": "The crowd wants a culprit before tonight, and suspects Perrette, the cook. She has come to defend herself with her two daughters.",
   "Accuser Perrette": "Accuse Perrette",
-  "La foule a choisi un boiteux. Il n'a pas couru assez vite.": "The crowd chose a lame man. He did not run fast enough.",
+  "La foule a choisi un coupable sans vous. Elle a tué un boiteux, qui n'avait pas pu s'enfuir.": "The crowd chose a culprit without you. It killed a lame man, who had not been able to run away.",
   "À minuit, Anselme, le portier mort, ouvre la porte devant vous. D'autres morts attendent derrière lui, et il vous salue par votre nom.": "At midnight Anselme, the dead gatekeeper, opens the gate in front of you. More of the dead wait behind him, and he greets you by name.",
   "Le laisser ouvrir": "Let him open it",
   "Perrette est aux fers depuis dix jours, et la porte s'est encore ouverte cette nuit. Elle est donc innocente, et ses filles demandent à la voir.": "Perrette has been in irons for ten days, and the gate opened again last night. So she is innocent, and her daughters ask to see her.",
-  "Cette nuit, on a graissé tous les gonds du pays, jusqu'à ceux des maisons. Le boucher jure que la graisse ne vient d'aucune de ses bêtes.": "Last night every hinge in the land was greased, even those of the houses. The butcher swears the grease came from none of his animals.",
+  "Cette nuit, on a graissé tous les gonds du pays, jusqu'à ceux des maisons. Le boucher a reconnu de la graisse humaine.": "Last night every hinge in the land was greased, even those of the houses. The butcher recognised human fat.",
   "Ne plus en parler": "Say no more about it",
-  "Les nobles ont posé onze verrous sur leur maison, et laissé leur vieille nourrice dehors. Elle berce un paquet de linge devant leur porte.": "The nobles have put eleven bolts on their house, and left their old nurse outside. She is rocking a bundle of linen at their door.",
+  "Les nobles ont posé onze verrous sur leur maison, et laissé leur vieille nourrice dehors. Elle a perdu la raison, et dort contre leur porte.": "The nobles have put eleven bolts on their house, and left their old nurse outside. She has lost her mind, and sleeps against their door.",
   "La laisser dehors": "Leave her outside"
  }
 }

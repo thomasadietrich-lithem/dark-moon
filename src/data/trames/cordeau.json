@@ -1,6 +1,6 @@
 {
  "id": "cordeau",
- "revision": 8,
+ "revision": 9,
  "famille": "tenir",
  "titre": "Pas une terre de plus",
  "synopsis": "Au-delà de la corde, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.",
@@ -301,7 +301,7 @@
         30,
         45
        ],
-       "texte": "Josse parle au mur, le soir. Depuis quatre jours, sa femme ne répond plus."
+       "texte": "Vous avez fait murer la maison de Josse, avec sa femme malade du mauvais côté. Elle est morte."
       }
      }
     ],
@@ -320,7 +320,7 @@
         30,
         45
        ],
-       "texte": "La femme de Josse s'est levée ce matin. Elle trouve que la cloison penche."
+       "texte": "Le lit de la femme de Josse est maintenant du bon côté de la corde. Elle est guérie."
       }
      }
     ],
@@ -674,7 +674,7 @@
    }
   ]
  },
- "fin_texte": "La corde est usée jusqu'à la fibre, mais elle n'a pas bougé d'un pas. Josse demande s'il peut récupérer sa cuisine.",
+ "fin_texte": "Les ennemis sont battus, et la corde n'a pas reculé d'un pas. Vous pouvez enfin la faire retirer.",
  "en": {
   "Pas une terre de plus": "Not One Land More",
   "Leur prendre l'échelle": "Take their ladder",
@@ -711,17 +711,17 @@
   "Sept des neuf ont trouvé un autre passage. Deux manteaux sont restés au pied du mur.": "Seven of the nine found another way in. Two coats were left at the foot of the wall.",
   "Les neuf ont rendu l'échelle. Il manque un barreau, brûlé pour se chauffer.": "The nine gave the ladder back. One rung is missing, burned for warmth.",
   "L'échelle est toujours contre le mur. Elle a deux barreaux de plus.": "The ladder still leans on the wall. It has two more rungs.",
-  "Josse parle au mur, le soir. Depuis quatre jours, sa femme ne répond plus.": "Josse talks to the wall in the evening. For four days, his wife has not answered.",
-  "La femme de Josse s'est levée ce matin. Elle trouve que la cloison penche.": "Josse's wife got up this morning. She says the partition leans.",
   "La mère du domestique le cherche encore. Les nobles lui ont donné une cuillère.": "The servant's mother is still looking for him. The nobles gave her a spoon.",
   "Le domestique dort dehors, maintenant. Il ne supporte plus les plafonds.": "The servant sleeps outdoors now. He can no longer bear ceilings.",
   "Au-delà de la corde, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.": "Beyond the rope all is lost, and no one will go looking for it. What lies inside remains, and they are coming from three sides.",
-  "La corde est usée jusqu'à la fibre, mais elle n'a pas bougé d'un pas. Josse demande s'il peut récupérer sa cuisine.": "The rope is worn to the thread, but it has not moved a step. Josse asks if he can have his kitchen back.",
+  "Les ennemis sont battus, et la corde n'a pas reculé d'un pas. Vous pouvez enfin la faire retirer.": "The enemy is beaten, and the rope has not moved back one step. At last you can have it taken down.",
   "La corde": "The Rope",
   "La capitaine Aldith a tendu une corde autour de vos terres : au-delà, on ne défend plus rien. Neuf habitants sont restés dehors et dressent une échelle contre le mur.": "Captain Aldith has run a rope around your lands: nothing beyond it will be defended. Nine villagers are still outside, raising a ladder against the wall.",
   "La corde coupe la maison du vieux Josse en deux. Le lit de sa femme malade est du mauvais côté.": "The rope cuts old Josse's house in two. His sick wife's bed is on the wrong side.",
   "Murer le long de la corde": "Wall it off along the rope",
   "Josse a rejoint sa femme, de l'autre côté de la corde. Sa chaise est vide.": "Josse has joined his wife on the far side of the rope. His chair is empty.",
+  "Vous avez fait murer la maison de Josse, avec sa femme malade du mauvais côté. Elle est morte.": "You had Josse's house walled up, with his sick wife on the wrong side. She has died.",
+  "Le lit de la femme de Josse est maintenant du bon côté de la corde. Elle est guérie.": "The bed of Josse's wife is now on the right side of the rope. She has recovered.",
   "Les nobles ont enterré leur argenterie dehors, avec le domestique qui creusait, encore vivant. Ils veulent dix hommes pour récupérer l'argenterie, pas le domestique.": "The nobles buried their silver outside, along with the servant who dug the hole, still alive. They want ten men to recover the silver, not the servant.",
   "La chemise du domestique": "The Servant's Shirt",
   "Deux nobles partis déterrer l'argenterie ne sont pas rentrés. Ce matin, votre pelle est plantée devant la porte, avec l'argenterie nouée dans la chemise du domestique.": "Two nobles who went to dig up the silver have not come back. This morning your shovel stands at the gate, with the silver knotted in the servant's shirt.",

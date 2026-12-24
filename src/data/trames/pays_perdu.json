@@ -3,7 +3,7 @@
  "lunes_calendrier": {
   "continuer": true
  },
- "revision": 8,
+ "revision": 9,
  "famille": "reprendre",
  "titre": "Le pays perdu",
  "synopsis": "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. On ne bâtira rien avant d'avoir repris.",
@@ -190,7 +190,7 @@
         30,
         45
        ],
-       "texte": "Une des sept familles est rentrée. Un soldat lui a ouvert, en chemise, puis a refermé."
+       "texte": "Une des sept familles disparues est rentrée. Des soldats occupent sa maison, et elle dort dehors."
       }
      }
     ],
@@ -209,7 +209,7 @@
         30,
         45
        ],
-       "texte": "Mahaut n'attend plus que six familles. La septième a répondu hier soir."
+       "texte": "Une des sept familles disparues est rentrée. Mahaut lui a rendu les clés de sa maison."
       }
      }
     ],
@@ -226,7 +226,7 @@
         30,
         45
        ],
-       "texte": "Mahaut appelle toujours les familles, le soir. Elle imite le bruit des clés."
+       "texte": "Vous avez pris les clés de Mahaut. Chaque soir, elle appelle encore les familles disparues."
       }
      }
     ]
@@ -260,7 +260,7 @@
         30,
         45
        ],
-       "texte": "La fille de la ferme parle, maintenant. Surtout la nuit, et toujours du coffre."
+       "texte": "Vous avez forcé la fille de la ferme à dire où était le coffre. Depuis, elle crie toutes les nuits."
       }
      }
     ],
@@ -282,7 +282,7 @@
         30,
         45
        ],
-       "texte": "La fille met six assiettes dans sa nouvelle maison. On la laisse faire."
+       "texte": "La fille de la ferme vit dans une nouvelle famille. Elle met encore la table pour ses parents morts."
       }
      }
     ],
@@ -299,7 +299,7 @@
         30,
         45
        ],
-       "texte": "La fille est sortie seule de la ferme, une nuit. Il reste cinq assiettes."
+       "texte": "Vous avez laissé la fille de la ferme sous son plancher. Elle s'est enfuie seule, une nuit."
       }
      }
     ]
@@ -333,7 +333,7 @@
         30,
         45
        ],
-       "texte": "On a vu le frère manchot sur la route. Il labourait un champ qui n'est à personne."
+       "texte": "Vous avez chassé le frère de Garin. Il mendie sur la route, avec son seul bras."
       }
      }
     ],
@@ -355,7 +355,7 @@
         30,
         45
        ],
-       "texte": "Les deux fermes fument à midi. Leur femme mange tantôt ici, tantôt là."
+       "texte": "Garin et son frère ont chacun leur ferme. Leur femme vit une semaine chez l'un, une semaine chez l'autre."
       }
      }
     ],
@@ -373,7 +373,7 @@
         30,
         45
        ],
-       "texte": "Les deux frères se sont battus. Chez Garin, il n'y a plus qu'une chaise à table."
+       "texte": "Garin et son frère se sont battus pour leur femme. Garin a tué son frère."
       }
      }
     ]
@@ -389,7 +389,7 @@
     1,
     5
    ],
-   "tx": "Le puits du village est plein d'os, et certains ont encore leurs alliances. Les veuves sont venues avec des seaux.",
+   "tx": "Le puits du village est plein d'os humains, et certains portent encore une alliance. Les veuves viennent chercher les restes de leurs maris.",
    "o": [
     [
      "Garder l'or, combler le puits",
@@ -406,7 +406,7 @@
      }
     ],
     [
-     "Payer le curage et l'office",
+     "Payer des tombes et un office",
      {
       "or": 7
      },
@@ -660,11 +660,10 @@
    }
   ]
  },
- "fin_texte": "Mahaut a ouvert la onzième porte et posé le trousseau sur la table. Elle dit que la soupe est à refaire.",
+ "fin_texte": "Le bourg est repris, et Mahaut a ouvert la dernière maison avec ses clés. Les familles qui restent peuvent rentrer chez elles.",
  "en": {
   "Le pays perdu": "The Lost Land",
   "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. On ne bâtira rien avant d'avoir repris.": "You have a citadel left, and the keys to houses others have moved into. Nothing gets built until it is won back.",
-  "Mahaut a ouvert la onzième porte et posé le trousseau sur la table. Elle dit que la soupe est à refaire.": "Mahaut has opened the eleventh door and laid the ring of keys on the table. She says the soup needs making again.",
   "Le trousseau de Mahaut": "Mahaut's Keys",
   "Mahaut porte les clés de onze maisons perdues. Chaque soir, elle appelle les familles par leur nom, et sept ne répondent plus.": "Mahaut carries the keys to eleven lost houses. Each evening she calls the families by name, and seven no longer answer.",
   "Donner les sept maisons aux soldats": "Give soldiers the seven houses",
@@ -677,9 +676,7 @@
   "La part du frère": "The Brother's Share",
   "Leur payer une seconde ferme": "Pay for a second farm",
   "Les os dans le puits": "Bones in the Well",
-  "Le puits du village est plein d'os, et certains ont encore leurs alliances. Les veuves sont venues avec des seaux.": "The village well is full of bones, and some still wear their wedding rings. The widows have come with buckets.",
   "Garder l'or, combler le puits": "Keep the gold, fill the well",
-  "Payer le curage et l'office": "Pay for dredging and rites",
   "Tirer l'eau quand même": "Draw the water anyway",
   "Ceux qui rentrent": "Those Coming Home",
   "Loger les familles sous des bâches": "House them under canvas",
@@ -698,19 +695,22 @@
   "La ferme aux six couverts": "Six Plates Farm",
   "Le village du puits": "Well Village",
   "Le bourg de Mahaut": "Mahaut's Town",
-  "Une des sept familles est rentrée. Un soldat lui a ouvert, en chemise, puis a refermé.": "One of the seven families came home. A soldier opened in his shirt, then shut the door.",
-  "Mahaut n'attend plus que six familles. La septième a répondu hier soir.": "Mahaut now waits for only six families. The seventh answered last night.",
-  "Mahaut appelle toujours les familles, le soir. Elle imite le bruit des clés.": "Mahaut still calls the families at night. She imitates the sound of the keys.",
   "Lui faire dire où est le coffre": "Make her say where the chest is",
-  "La fille de la ferme parle, maintenant. Surtout la nuit, et toujours du coffre.": "The girl from the farm talks now. Mostly at night, and always about the chest.",
-  "La fille met six assiettes dans sa nouvelle maison. On la laisse faire.": "The girl lays six plates in her new home. They let her.",
-  "La fille est sortie seule de la ferme, une nuit. Il reste cinq assiettes.": "The girl left the farm alone one night. Five plates remain.",
-  "On a vu le frère manchot sur la route. Il labourait un champ qui n'est à personne.": "The one-armed brother was seen on the road, ploughing a field that belongs to no one.",
-  "Les deux fermes fument à midi. Leur femme mange tantôt ici, tantôt là.": "Both farms have smoke at noon. The wife eats now at one, now at the other.",
+  "Le bourg est repris, et Mahaut a ouvert la dernière maison avec ses clés. Les familles qui restent peuvent rentrer chez elles.": "The town is won back, and Mahaut has opened the last house with her keys. The families who remain can go home.",
+  "Une des sept familles disparues est rentrée. Des soldats occupent sa maison, et elle dort dehors.": "One of the seven missing families has come home. Soldiers are living in its house, and it sleeps outside.",
+  "Une des sept familles disparues est rentrée. Mahaut lui a rendu les clés de sa maison.": "One of the seven missing families has come home. Mahaut gave it back the keys to its house.",
+  "Vous avez pris les clés de Mahaut. Chaque soir, elle appelle encore les familles disparues.": "You took Mahaut's keys. Every evening, she still calls out to the missing families.",
+  "Vous avez forcé la fille de la ferme à dire où était le coffre. Depuis, elle crie toutes les nuits.": "You forced the girl from the farm to say where the chest was. Since then, she has screamed every night.",
+  "La fille de la ferme vit dans une nouvelle famille. Elle met encore la table pour ses parents morts.": "The girl from the farm lives with a new family. She still lays the table for her dead parents.",
+  "Vous avez laissé la fille de la ferme sous son plancher. Elle s'est enfuie seule, une nuit.": "You left the girl from the farm under her floor. One night, she ran away alone.",
   "Garin croyait son frère mort, et il a épousé sa veuve. Le frère vient de rentrer, avec un seul bras, et il réclame sa femme et sa ferme.": "Garin thought his brother dead and married his widow. The brother has just come home, with one arm, and wants his wife and his farm back.",
   "Chasser le frère manchot": "Banish the one-armed brother",
   "Les laisser vivre ensemble": "Let them live together",
-  "Les deux frères se sont battus. Chez Garin, il n'y a plus qu'une chaise à table.": "The two brothers fought. At Garin's, only one chair is left at the table.",
+  "Garin et son frère se sont battus pour leur femme. Garin a tué son frère.": "Garin and his brother fought over their wife. Garin killed his brother.",
+  "Vous avez chassé le frère de Garin. Il mendie sur la route, avec son seul bras.": "You banished Garin's brother. He begs on the road, with his one arm.",
+  "Garin et son frère ont chacun leur ferme. Leur femme vit une semaine chez l'un, une semaine chez l'autre.": "Garin and his brother each have a farm. Their wife lives one week with one, one week with the other.",
+  "Le puits du village est plein d'os humains, et certains portent encore une alliance. Les veuves viennent chercher les restes de leurs maris.": "The village well is full of human bones, and some still wear a wedding ring. The widows have come for the remains of their husbands.",
+  "Payer des tombes et un office": "Pay for graves and rites",
   "Quatre familles rentrent au pays, leurs lits sur le dos, et demandent un toit. Un des lits est vide : l'enfant est mort en route.": "Four families are coming home, beds on their backs, and ask for a roof. One of the beds is empty: the child died on the way.",
   "Ne garder que les travailleurs": "Keep only the workers",
   "Raoul a déserté le jour où le pays est tombé. Il revient vendre ce qu'il sait des ennemis, et demande si sa sœur est vivante.": "Raoul deserted the day the land fell. He has come back to sell what he knows of the enemy, and asks whether his sister is alive.",

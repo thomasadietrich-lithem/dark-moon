@@ -927,7 +927,7 @@ ${l(I.etoile, "Laisser un avis", "", "Bientôt", "", true)}</div></div>`;
         [t("Jeu"), `Moon Crown, LTH Studio. ${t("Conception : Thomas. Code, cartes et textes : Thomas avec Claude.")}`],
         [t("Illustrations"), corps("Illustrations des événements : gravures produites pour le jeu.", true)],
         [t("Polices"), corps("Polices : IM Fell English (Igino Marini) et Cormorant Garamond, licence SIL OFL.")],
-        [t("Musiques"), corps("Musiques : emmama (Haunting Piano), cynicmusic (Dark Forest) et cinameng (Dark Heart), CC0, OpenGameArt ; OB-LIX (Island of the Lost), Pixabay.")],
+        [t("Musiques"), corps("Musiques : emmama (Haunting Piano), CC0, OpenGameArt ; OB-LIX (Island of the Lost) et KonstantinPazuzuStudio (Horror Piano), Pixabay.")],
         [t("Sons"), corps("Sons : enregistrements libres CC0 (OpenGameArt, Kenney, BigSoundBank).", true)],
       ];
       return `${retour}<div class="haut kick">${t("Crédits")}</div><div class="cr panel">${lignes.map(([a, b]) => `<div><em>${a}</em><span>${b}</span></div>`).join("")}</div>`;

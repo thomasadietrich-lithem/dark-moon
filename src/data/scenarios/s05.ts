@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 66,
+ "revision": 67,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -343,7 +343,7 @@ export const S05: Scenario = {
         30,
         45
        ],
-       "texte": "Le feu a pris à l'heure. Le poisson volé était pour sa fille."
+       "texte": "Le voleur a allumé le feu d'alerte et n'est pas revenu. Il volait du poisson pour nourrir sa fille."
       },
       "role": "dur"
      }
@@ -415,7 +415,7 @@ export const S05: Scenario = {
         30,
         45
        ],
-       "texte": "La mère de dame Ysolde est partie la première. Sa chaise est restée à table."
+       "texte": "Rayés de la liste, trois vieux sont morts de faim. La mère de dame Ysolde est morte la première."
       },
       "role": "dur"
      }
@@ -709,7 +709,7 @@ export const S05: Scenario = {
         30,
         45
        ],
-       "texte": "Les petits passent là où les hommes ne passent pas. Un boyau s'est refermé hier."
+       "texte": "À la carrière, les enfants travaillent dans les passages trop étroits pour les adultes. Hier, l'un d'eux s'est effondré juste derrière eux."
       },
       "role": "dur"
      }

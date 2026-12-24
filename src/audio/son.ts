@@ -7,7 +7,7 @@
 
 export type Effet =
   | "ui_clic" | "ui_ouvrir" | "ui_fermer" | "or_depense" | "chantier_lance" | "batiment_termine" | "chantier_annule" | "recherche_acquise"
-  | "case_exploree" | "action_impossible" | "alerte" | "peur_monte" | "peur_descend" | "influence" | "victoire" | "evt_pleine_lune" | "evt_lune_de_sang" | "notification" | "revendication" | "ressource_trouvee" | "signature" | "mort_villageois" | "alarme" | "defaite";
+  | "case_exploree" | "action_impossible" | "alerte" | "peur_monte" | "peur_descend" | "influence" | "victoire" | "evt_pleine_lune" | "evt_lune_de_sang" | "notification" | "revendication" | "ressource_trouvee" | "signature" | "mort_villageois" | "alarme" | "defaite" | "provocation";
 
 type Ciel = "jour" | "nuit" | "lune";
 
@@ -17,9 +17,9 @@ const PONCTUELS = ["ev_oiseau1", "ev_oiseau2", "ev_oiseau_nuit"];
  * Musique en deux banques (Thomas, 2026-12-19 13 h 18) : calme par défaut, angoissante quand la Peur ou une faction
  * atteint 70 ; jamais de silence ; ordre au hasard, pas deux fois le même de suite.
  */
-const BANQUES: Record<"calme" | "tension", string[]> = { calme: ["calme_v2_2"] /* Thomas, 2026-12-20 18 h 39 : Island of the Lost (OB-LIX) seul, en boucle */, tension: ["tension_1", "tension_2"] };
+const BANQUES: Record<"calme" | "tension", string[]> = { calme: ["calme_v2_2"] /* Thomas, 2026-12-20 18 h 39 : Island of the Lost (OB-LIX) seul, en boucle */, tension: ["tension_3"] /* D63, Thomas, 2026-12-24 13 h 26 : Horror Piano (KonstantinPazuzuStudio) seul ; Dark Forest et Dark Heart retirés */ };
 const MUSIQUES = [...BANQUES.calme, ...BANQUES.tension];
-const EFFETS: Effet[] = ["ui_clic", "ui_ouvrir", "ui_fermer", "or_depense", "chantier_lance", "batiment_termine", "chantier_annule", "recherche_acquise", "case_exploree", "action_impossible", "alerte", "peur_monte", "peur_descend", "influence", "victoire", "evt_pleine_lune", "evt_lune_de_sang", "notification", "revendication", "ressource_trouvee", "signature", "mort_villageois", "alarme", "defaite"];
+const EFFETS: Effet[] = ["ui_clic", "ui_ouvrir", "ui_fermer", "or_depense", "chantier_lance", "batiment_termine", "chantier_annule", "recherche_acquise", "case_exploree", "action_impossible", "alerte", "peur_monte", "peur_descend", "influence", "victoire", "evt_pleine_lune", "evt_lune_de_sang", "notification", "revendication", "ressource_trouvee", "signature", "mort_villageois", "alarme", "defaite", "provocation"];
 
 /** Hasard propre au son (affichage seulement, jamais la logique du jeu). */
 let graine = 0x2f6b1d;

@@ -1,6 +1,6 @@
 {
  "id": "bouches",
- "revision": 10,
+ "revision": 11,
  "famille": "survivre",
  "titre": "Le pain des autres",
  "synopsis": "Le pays voisin a brûlé, et tout le monde est venu dîner chez vous. La marmite est petite, et ce qui les suivait arrive aussi.",
@@ -419,7 +419,7 @@
         30,
         45
        ],
-       "texte": "Deux vieux avaient trouvé un banc contre le four. Le four s'est éteint avant l'aube."
+       "texte": "Vous avez mis les vieux dehors la nuit, pour libérer des lits. Deux d'entre eux sont morts de froid."
       }
      }
     ],
@@ -438,7 +438,7 @@
         30,
         45
        ],
-       "texte": "Un lit du haut a cédé. Celui du dessous dit qu'il a enfin eu chaud."
+       "texte": "Grâce aux lits superposés, chaque réfugié a sa place. Ils dorment enfin des nuits entières."
       }
      }
     ],
@@ -455,7 +455,7 @@
         30,
         45
        ],
-       "texte": "Le sifflet a disparu. Toute la file le cherche, sans se presser."
+       "texte": "Les réfugiés dorment toujours à tour de rôle, au sifflet. L'un d'eux a volé le sifflet pour dormir plus longtemps."
       }
      }
     ]
@@ -857,12 +857,12 @@
   "Les enfants attendent encore devant la porte. Ils ont gardé l'ordre de la file.": "The children are still waiting at the gate. They have kept their places in line.",
   "Un bol chacun, chaque jour. Le soir, on les retrouve lavés et rangés.": "One bowl each, every day. In the evening they are found washed and stacked.",
   "Les gens du pays brûlé sont repartis. Ils ont laissé leurs bols, empilés par taille.": "The people of the burned land have gone. They left their bowls, stacked by size.",
-  "Deux vieux avaient trouvé un banc contre le four. Le four s'est éteint avant l'aube.": "Two old men had found a bench against the oven. The oven went out before dawn.",
-  "Un lit du haut a cédé. Celui du dessous dit qu'il a enfin eu chaud.": "An upper bunk gave way. The man below says he was warm at last.",
-  "Le sifflet a disparu. Toute la file le cherche, sans se presser.": "The whistle has vanished. The whole queue is looking for it, in no great hurry.",
   "Envoyer l'aîné aux carrières": "Send the eldest to the quarry",
   "L'aîné est revenu des carrières pour un jour. Il a mangé debout, puis il est reparti.": "The eldest came back from the quarry for a day. He ate standing, then left again.",
   "Le voleur compte les pains du fournil, chaque soir. Il n'en manque plus.": "The thief counts the loaves at the ovens every evening. None are missing now.",
-  "La file a jugé vite. Les cinq enfants font maintenant la queue seuls.": "The queue was quick to judge. The five children now stand in line alone."
+  "La file a jugé vite. Les cinq enfants font maintenant la queue seuls.": "The queue was quick to judge. The five children now stand in line alone.",
+  "Vous avez mis les vieux dehors la nuit, pour libérer des lits. Deux d'entre eux sont morts de froid.": "You put the old outside at night, to free up beds. Two of them have died of cold.",
+  "Grâce aux lits superposés, chaque réfugié a sa place. Ils dorment enfin des nuits entières.": "Thanks to the bunk beds, every refugee has a place. At last they sleep whole nights.",
+  "Les réfugiés dorment toujours à tour de rôle, au sifflet. L'un d'eux a volé le sifflet pour dormir plus longtemps.": "The refugees still sleep in shifts, by whistle. One of them stole the whistle to sleep longer."
  }
 }

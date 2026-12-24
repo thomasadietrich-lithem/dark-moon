@@ -1,6 +1,6 @@
 {
  "id": "communs",
- "revision": 4,
+ "revision": 5,
  "note": "lunes_sang : lunes propres aux parties libres, dans l'ordre. fond : tirer 6 événements avec la graine et les ajouter à la réserve « fond » de la trame.",
  "lunes_sang": [
   "ll_compte",
@@ -46,7 +46,6 @@
   "Payer l'enclume et ses soins": "Pay for anvil and care",
   "Donner la forge à son fils": "Give his son the forge",
   "La botte du pêcheur": "The Fisherman's Boot",
-  "Un pêcheur remonte la même botte depuis trois jours. Ce matin, il y avait un pied dedans, et sa femme a reconnu la chaussette.": "A fisherman has hauled up the same boot for three days. This morning there was a foot in it, and his wife knew the sock.",
   "Vendre la pêche quand même": "Sell the catch anyway",
   "Payer une veillée sur la rive": "Pay for a waterside vigil",
   "Rejeter la botte": "Throw the boot back",
@@ -75,9 +74,10 @@
   "Faire payer les pèlerins": "Charge the pilgrims",
   "Ne rien dire aux pèlerins": "Tell the pilgrims nothing",
   "Chaque année, le temple fait porter les fautes du pays à un bouc. Le bouc est mort, et les prêtres veulent Colas, trente ans, à sa place.": "Every year the temple loads the land's sins onto a goat. The goat has died, and the priests want Colas, thirty, in its place.",
-  "Le boulanger met de la sciure dans son pain pour qu'il pèse le bon poids. Les plus pauvres en achètent le double, parce qu'il cale mieux.": "The baker puts sawdust in his bread to make the weight. The poorest buy twice as much, because it fills them better.",
+  "Le boulanger met de la sciure dans son pain pour qu'il pèse le bon poids. Les plus pauvres en achètent le double, car il remplit le ventre.": "The baker puts sawdust in his bread to make the weight. The poorest buy twice as much, because it fills the belly.",
   "Ne rien dire": "Say nothing",
   "Laisser l'arbre tranquille": "Leave the tree alone",
+  "Un pêcheur a remonté dans son filet la botte d'un noyé, avec le pied dedans. Sa femme a reconnu la botte de son frère disparu.": "A fisherman has hauled up a drowned man's boot in his net, with the foot inside. His wife knew it as her missing brother's boot.",
   "Les corbeaux de la veuve": "The Widow's Crows",
   "Deux cents corbeaux dorment sur le toit de la veuve Aubrée : mauvais présage. Elle va très bien, mais ses voisins se partagent déjà ses meubles.": "Two hundred crows sleep on the widow Aubrée's roof: a bad omen. She is in fine health, but her neighbours are already sharing out her furniture.",
   "Laisser faire les voisins": "Let the neighbours be",
@@ -440,7 +440,7 @@
     1,
     5
    ],
-   "tx": "Le boulanger met de la sciure dans son pain pour qu'il pèse le bon poids. Les plus pauvres en achètent le double, parce qu'il cale mieux.",
+   "tx": "Le boulanger met de la sciure dans son pain pour qu'il pèse le bon poids. Les plus pauvres en achètent le double, car il remplit le ventre.",
    "o": [
     [
      "Prendre sa recette pour l'armée",
@@ -638,7 +638,7 @@
     1,
     5
    ],
-   "tx": "Un pêcheur remonte la même botte depuis trois jours. Ce matin, il y avait un pied dedans, et sa femme a reconnu la chaussette.",
+   "tx": "Un pêcheur a remonté dans son filet la botte d'un noyé, avec le pied dedans. Sa femme a reconnu la botte de son frère disparu.",
    "o": [
     [
      "Vendre la pêche quand même",

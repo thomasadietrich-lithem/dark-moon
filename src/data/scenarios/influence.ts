@@ -303,7 +303,7 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
        30,
        45
       ],
-      "texte": "Les patrouilles ne battent plus personne. Elles ne sortent plus."
+      "texte": "Depuis la pendaison, les autres patrouilles refusent de sortir la nuit. Plus personne ne surveille les rues."
      },
      "role": "dur"
     }

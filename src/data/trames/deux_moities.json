@@ -1,6 +1,6 @@
 {
  "id": "deux_moities",
- "revision": 7,
+ "revision": 8,
  "famille": "etendre",
  "titre": "La route d'Hautecombe",
  "synopsis": "Vos terres sont coupées en deux, et la route qui les reliait n'est plus à vous. Hautecombe tient encore, de l'autre côté.",
@@ -219,7 +219,7 @@
         30,
         45
        ],
-       "texte": "Les deux vieux d'Hautecombe sont sortis à pied, main dans la main. Il reste onze bouches."
+       "texte": "Vous avez désigné les deux plus vieux d'Hautecombe. On les a mis dehors, et ils sont morts sur la route."
       }
      }
     ],
@@ -238,7 +238,7 @@
         30,
         45
        ],
-       "texte": "Le grain est arrivé mouillé. Hautecombe en a fait treize parts quand même."
+       "texte": "Votre grain est arrivé à Hautecombe. Les treize habitants ont pu manger et rester."
       }
      }
     ],
@@ -257,7 +257,7 @@
         30,
         45
        ],
-       "texte": "Hautecombe a tiré à la courte paille. Le billet ne dit pas qui est parti."
+       "texte": "Sans réponse de vous, Hautecombe a tiré au sort. L'habitant désigné est parti, et il est mort sur la route."
       }
      }
     ]
@@ -341,7 +341,7 @@
         30,
         45
        ],
-       "texte": "La veuve du meunier passe pieds nus devant la corde. Elle vous a reconnu."
+       "texte": "Bérenger dépouille toujours les passants, et il vous verse la moitié. La veuve du meunier marche pieds nus."
       }
      }
     ],
@@ -360,7 +360,7 @@
         30,
         45
        ],
-       "texte": "La veuve a fait ressemeler ses chaussures. Elle les garde pour son enterrement."
+       "texte": "La veuve du meunier a retrouvé ses chaussures. Bérenger est parti, et la route est libre."
       }
      }
     ],
@@ -378,7 +378,7 @@
         30,
         45
        ],
-       "texte": "Bérenger a acheté une seconde corde, et un quatrième chien."
+       "texte": "Bérenger tient toujours la route. Il prend maintenant leurs chaussures à tous les passants."
       }
      }
     ]
@@ -463,7 +463,7 @@
         30,
         45
        ],
-       "texte": "La mariée a recompté les sacs. Elle dit qu'il en manque un, et qu'elle attendra."
+       "texte": "La fille d'Hautecombe est mariée, et vous avez gardé les douze sacs. Elle dit partout que vous l'avez vendue."
       }
      }
     ],
@@ -482,7 +482,7 @@
         30,
         45
        ],
-       "texte": "Elle est rentrée à pied à Hautecombe. Elle a laissé un pain sur la borne."
+       "texte": "Vous avez payé les douze sacs, et la fille d'Hautecombe est rentrée libre. Elle vous a envoyé un pain."
       }
      }
     ],
@@ -500,7 +500,7 @@
         30,
         45
        ],
-       "texte": "Son père l'a promise ailleurs, pour quinze sacs."
+       "texte": "La noce n'a pas eu lieu. Le père de la fille d'Hautecombe l'a promise à un autre homme, pour quinze sacs."
       }
      }
     ]
@@ -718,15 +718,15 @@
   "La Croisée": "The Crossways",
   "La Dernière-Borne": "Last Milestone",
   "Le Clos-Neuf": "New Close",
-  "Les deux vieux d'Hautecombe sont sortis à pied, main dans la main. Il reste onze bouches.": "The two old ones of Hautecombe walked out, hand in hand. Eleven mouths remain.",
-  "Le grain est arrivé mouillé. Hautecombe en a fait treize parts quand même.": "The grain arrived wet. Hautecombe made thirteen shares of it all the same.",
-  "La veuve du meunier passe pieds nus devant la corde. Elle vous a reconnu.": "The miller's widow walks barefoot past the rope. She recognised you.",
-  "La veuve a fait ressemeler ses chaussures. Elle les garde pour son enterrement.": "The widow had her shoes resoled. She is saving them for her funeral.",
-  "Bérenger a acheté une seconde corde, et un quatrième chien.": "Bérenger has bought a second rope, and a fourth dog.",
-  "La mariée a recompté les sacs. Elle dit qu'il en manque un, et qu'elle attendra.": "The bride counted the sacks again. She says one is missing, and that she will wait.",
-  "Elle est rentrée à pied à Hautecombe. Elle a laissé un pain sur la borne.": "She walked home to Hautecombe. She left a loaf on the milestone.",
-  "Son père l'a promise ailleurs, pour quinze sacs.": "Her father has promised her elsewhere, for fifteen sacks.",
   "Le dernier pigeon d'Hautecombe apporte un billet : « Nous sommes treize, et il reste du pain pour onze. Dites-nous qui doit partir. »": "Hautecombe's last pigeon brings a note: \"There are thirteen of us and bread for eleven. Tell us who must leave.\"",
-  "Hautecombe a tiré à la courte paille. Le billet ne dit pas qui est parti.": "Hautecombe drew straws. The note does not say who left."
+  "Sans réponse de vous, Hautecombe a tiré au sort. L'habitant désigné est parti, et il est mort sur la route.": "With no answer from you, Hautecombe drew lots. The villager chosen left, and died on the road.",
+  "Vous avez désigné les deux plus vieux d'Hautecombe. On les a mis dehors, et ils sont morts sur la route.": "You named the two oldest in Hautecombe. They were turned out, and they died on the road.",
+  "Votre grain est arrivé à Hautecombe. Les treize habitants ont pu manger et rester.": "Your grain reached Hautecombe. All thirteen villagers were able to eat and stay.",
+  "Bérenger dépouille toujours les passants, et il vous verse la moitié. La veuve du meunier marche pieds nus.": "Bérenger still robs travellers and pays you half. The miller's widow walks barefoot.",
+  "La veuve du meunier a retrouvé ses chaussures. Bérenger est parti, et la route est libre.": "The miller's widow has her shoes back. Bérenger has left, and the road is free.",
+  "Bérenger tient toujours la route. Il prend maintenant leurs chaussures à tous les passants.": "Bérenger still holds the road. He now takes the shoes of everyone who passes.",
+  "La fille d'Hautecombe est mariée, et vous avez gardé les douze sacs. Elle dit partout que vous l'avez vendue.": "The woman from Hautecombe is married, and you kept the twelve sacks. She tells everyone that you sold her.",
+  "Vous avez payé les douze sacs, et la fille d'Hautecombe est rentrée libre. Elle vous a envoyé un pain.": "You paid the twelve sacks, and the woman from Hautecombe went home free. She has sent you a loaf.",
+  "La noce n'a pas eu lieu. Le père de la fille d'Hautecombe l'a promise à un autre homme, pour quinze sacs.": "The wedding never took place. The woman's father, in Hautecombe, has promised her to another man for fifteen sacks."
  }
 }

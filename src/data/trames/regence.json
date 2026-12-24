@@ -1,6 +1,6 @@
 {
  "id": "regence",
- "revision": 7,
+ "revision": 8,
  "famille": "gouverner",
  "titre": "La régence",
  "synopsis": "Le vieux seigneur est mort sans héritier, et trois camps se partagent déjà ses meubles. Vous tenez les clés, pour l'instant.",
@@ -223,7 +223,7 @@
         30,
         45
        ],
-       "texte": "L'héritier a gravé les jours sur le mur du donjon. Il s'est arrêté à trente."
+       "texte": "L'héritier de neuf ans est toujours votre otage au donjon. Il ne parle plus à personne."
       }
      }
     ],
@@ -242,7 +242,7 @@
         30,
         45
        ],
-       "texte": "L'héritier a reçu un autre chien. Il lui a donné votre nom."
+       "texte": "L'héritier de neuf ans vit sous la protection de vos gardes. Il dort enfin sans avoir peur."
       }
      }
     ],
@@ -260,7 +260,7 @@
         30,
         45
        ],
-       "texte": "L'héritier n'a plus que trois tuteurs. Il ne dit pas où est le quatrième."
+       "texte": "Les tuteurs de l'héritier se disputent le pouvoir. L'un des quatre a fait chasser les autres."
       }
      }
     ]
@@ -342,7 +342,7 @@
         30,
         45
        ],
-       "texte": "Les faubourgs ont réparé leurs portes. Dans deux maisons, il n'y a plus personne pour le faire."
+       "texte": "Les miliciens ont pillé les faubourgs, avec votre accord. Deux habitants sont morts en défendant leur maison."
       }
      }
     ],
@@ -361,7 +361,7 @@
         30,
         45
        ],
-       "texte": "Le milicien a racheté le lit de sa mère. Elle y a dormi deux jours."
+       "texte": "Avec sa solde, un milicien a racheté le lit de sa mère malade. Elle va mieux."
       }
      }
     ],
@@ -379,7 +379,7 @@
         30,
         45
        ],
-       "texte": "On a revu la hallebarde vendue. Un brigand la tenait."
+       "texte": "Les miliciens attendent toujours leur solde. L'un d'eux a déserté, et il vole les passants sur la route."
       }
      }
     ]
@@ -470,7 +470,7 @@
         30,
         45
        ],
-       "texte": "On a trouvé la nourrice assise devant sa ferme vendue. Elle avait gardé la clé."
+       "texte": "Vous avez vendu la ferme de la vieille nourrice. Elle est morte de froid devant sa porte."
       }
      }
     ],
@@ -490,7 +490,7 @@
         30,
         45
        ],
-       "texte": "La nourrice envoie six œufs par semaine. Le sixième est pour le mort."
+       "texte": "Vous avez racheté la dette, et la vieille nourrice a gardé sa ferme. Elle vous envoie des œufs chaque semaine."
       }
      }
     ],
@@ -508,7 +508,7 @@
         30,
         45
        ],
-       "texte": "Le gagnant a gardé la nourrice comme servante."
+       "texte": "Le gagnant aux dés a pris la ferme de la vieille nourrice. Elle y travaille maintenant comme servante."
       }
      }
     ]
@@ -766,7 +766,7 @@
      }
     ],
     [
-     "Le descendre à la cave",
+     "Descendre le portrait à la cave",
      {
       "or": 4
      },
@@ -865,14 +865,13 @@
    }
   ]
  },
- "fin_texte": "Le pays vous a rendu les clés, cette fois en public. Le portrait du vieux seigneur penche un peu, et tout le monde fait semblant de ne pas le voir.",
+ "fin_texte": "Les pillards sont battus, et le pays vous demande de gouverner pour de bon. Plus personne ne conteste vos ordres.",
  "en": {
   "La régence": "The Regency",
   "Le vieux seigneur est mort sans héritier, et trois camps se partagent déjà ses meubles. Vous tenez les clés, pour l'instant.": "The old lord died without an heir, and three camps are already dividing his furniture. You hold the keys, for now.",
   "Calmer les nobles : Aristocrates sous 55 %": "Calm the nobles: Aristocrats below 55%",
   "Calmer la garnison : Miliciens sous 55 %": "Calm the garrison: Militia below 55%",
   "Calmer le temple : Clergé sous 55 %": "Calm the temple: Clergy below 55%",
-  "Le pays vous a rendu les clés, cette fois en public. Le portrait du vieux seigneur penche un peu, et tout le monde fait semblant de ne pas le voir.": "The land has handed you the keys, in public this time. The old lord's portrait hangs a little crooked, and everyone pretends not to notice.",
   "Le sceau du mort": "The Dead Man's Seal",
   "Prendre le sceau, et le doigt": "Take the seal, and the finger",
   "En faire graver un autre": "Have another one cut",
@@ -905,33 +904,33 @@
   "La raccompagner à la porte": "Show her the door",
   "Le portrait du vieux": "The Old Man's Portrait",
   "Rendre le salut obligatoire": "Make the bow compulsory",
-  "Le descendre à la cave": "Move it to the cellar",
   "Regarder ailleurs": "Look the other way",
   "Détruire la bande de pillards qui marche sur la citadelle": "Destroy the looters marching on the citadel",
   "Ramener les trois factions sous 55 % en réglant leurs audiences": "Bring all three factions below 55% by settling their audiences",
   "Lever une taxe d'urgence pour payer les dettes du mort": "Raise an emergency tax to pay the dead man's debts",
   "Revendiquer la Garenne, en votre nom": "Claim the Warren, in your own name",
   "La Garenne": "The Warren",
-  "L'héritier a gravé les jours sur le mur du donjon. Il s'est arrêté à trente.": "The heir scratched the days into the keep wall. He stopped at thirty.",
-  "L'héritier a reçu un autre chien. Il lui a donné votre nom.": "The heir was given another dog. He named it after you.",
-  "L'héritier n'a plus que trois tuteurs. Il ne dit pas où est le quatrième.": "The heir has only three guardians left. He will not say where the fourth is.",
-  "On a trouvé la nourrice assise devant sa ferme vendue. Elle avait gardé la clé.": "The nurse was found sitting outside the farm you sold. She had kept the key.",
-  "La nourrice envoie six œufs par semaine. Le sixième est pour le mort.": "The nurse sends six eggs a week. The sixth is for the dead man.",
+  "Les pillards sont battus, et le pays vous demande de gouverner pour de bon. Plus personne ne conteste vos ordres.": "The looters are beaten, and the land asks you to rule for good. No one disputes your orders any more.",
   "Le vieux seigneur a été enterré avec son sceau, et sans sceau, vos ordres ne valent rien. Pour le reprendre, il faudrait lui couper le doigt.": "The old lord was buried with his seal, and without a seal your orders are worthless. To get it back, his finger would have to be cut off.",
   "Les nobles ont trouvé un héritier de neuf ans, et quatre tuteurs pour gouverner à sa place. L'enfant fait goûter ses plats au chien, de peur du poison.": "The nobles have found a nine-year-old heir, and four guardians to rule in his place. The child has the dog taste his food, for fear of poison.",
+  "L'héritier de neuf ans est toujours votre otage au donjon. Il ne parle plus à personne.": "The nine-year-old heir is still your hostage in the keep. He no longer speaks to anyone.",
+  "L'héritier de neuf ans vit sous la protection de vos gardes. Il dort enfin sans avoir peur.": "The nine-year-old heir lives under your guards' protection. At last he sleeps without fear.",
+  "Les tuteurs de l'héritier se disputent le pouvoir. L'un des quatre a fait chasser les autres.": "The heir's guardians are fighting over power. One of the four has had the others driven out.",
   "Le chien qui goûtait les plats de l'héritier est mort empoisonné. On soupçonne la fille de cuisine, quatorze ans, la seule à avoir pleuré.": "The dog that tasted the heir's food has died of poison. Suspicion falls on the kitchen girl, fourteen, the only one who wept.",
   "Ne pas chercher de coupable": "Look for no culprit",
   "Les miliciens ne sont plus payés depuis l'enterrement. L'un d'eux a vendu sa hallebarde, un autre a vendu le lit de sa mère malade.": "The militia have not been paid since the funeral. One has sold his halberd, another has sold his sick mother's bed.",
-  "Les faubourgs ont réparé leurs portes. Dans deux maisons, il n'y a plus personne pour le faire.": "The outskirts have mended their doors. In two houses, no one is left to do it.",
-  "Le milicien a racheté le lit de sa mère. Elle y a dormi deux jours.": "The militiaman bought back his mother's bed. She slept in it for two days.",
-  "On a revu la hallebarde vendue. Un brigand la tenait.": "The halberd that was sold has been seen again. A brigand was holding it.",
+  "Les miliciens ont pillé les faubourgs, avec votre accord. Deux habitants sont morts en défendant leur maison.": "The militia looted the outskirts, with your consent. Two villagers died defending their homes.",
+  "Avec sa solde, un milicien a racheté le lit de sa mère malade. Elle va mieux.": "With his pay, a militiaman bought back his sick mother's bed. She is feeling better.",
+  "Les miliciens attendent toujours leur solde. L'un d'eux a déserté, et il vole les passants sur la route.": "The militia are still waiting for their pay. One of them has deserted, and robs travellers on the road.",
   "Le temple veille le mort depuis quarante jours, et les veilleurs n'ont pas le droit de manger. Le plus jeune a douze ans et ne tient plus debout.": "The temple has watched over the dead man for forty days, and the watchers may not eat. The youngest is twelve and can no longer stand.",
   "Prolonger la veillée, garder leurs repas": "Extend the watch, keep their meals",
   "Payer le temple pour arrêter": "Pay the temple to stop",
   "Les laisser veiller": "Let them keep watch",
   "Le vieux seigneur a joué aux dés la ferme de sa nourrice, et il a perdu. Elle a quatre-vingts ans, et le gagnant vient prendre la ferme.": "The old lord gambled away his nurse's farm at dice. She is eighty, and the winner has come to take the farm.",
   "Laisser le gagnant la prendre": "Let the winner take it",
-  "Le gagnant a gardé la nourrice comme servante.": "The winner has kept the nurse on as a servant.",
+  "Le gagnant aux dés a pris la ferme de la vieille nourrice. Elle y travaille maintenant comme servante.": "The winner at dice took the old nurse's farm. She now works there as a servant.",
+  "Vous avez vendu la ferme de la vieille nourrice. Elle est morte de froid devant sa porte.": "You sold the old nurse's farm. She died of cold outside its door.",
+  "Vous avez racheté la dette, et la vieille nourrice a gardé sa ferme. Elle vous envoie des œufs chaque semaine.": "You paid off the debt, and the old nurse kept her farm. She sends you eggs every week.",
   "Les nobles réclament les meubles du vieux seigneur, et leurs charrettes sont déjà chargées. Sur la première, il y a le berceau de ses enfants morts.": "The nobles claim the old lord's furniture, and their carts are already loaded. On the first one is the cradle of his dead children.",
   "Prendre leurs fils en otage": "Take their sons hostage",
   "Les laisser tout emporter": "Let them take everything",
@@ -941,6 +940,7 @@
   "Faire attendre le temple": "Keep the temple waiting",
   "Mahaut prête de l'or aux régents, et prend des habitants en gage. Ils travaillent chez elle jusqu'à ce que la dette soit payée.": "Mahaut lends gold to regents and takes villagers as security. They work in her house until the debt is paid.",
   "Lui livrer six habitants": "Hand her six villagers",
-  "Au donjon, on s'incline encore devant le portrait du vieux seigneur. Un valet a oublié de le faire, et les nobles lui ont brisé les mains.": "In the keep, people still bow to the old lord's portrait. A valet forgot to, and the nobles broke his hands."
+  "Au donjon, on s'incline encore devant le portrait du vieux seigneur. Un valet a oublié de le faire, et les nobles lui ont brisé les mains.": "In the keep, people still bow to the old lord's portrait. A valet forgot to, and the nobles broke his hands.",
+  "Descendre le portrait à la cave": "Move the portrait to the cellar"
  }
 }

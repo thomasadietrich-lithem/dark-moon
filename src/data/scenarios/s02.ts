@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 79,
+ "revision": 80,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -497,7 +497,7 @@ export const S02: Scenario = {
         30,
         45
        ],
-       "texte": "Le vieil homme a parlé. Ce sont ses fils qui avaient barré la porte."
+       "texte": "Le vieil homme du village barré a fini par parler. Ses propres fils l'avaient enfermé chez lui."
       }
      }
     ],

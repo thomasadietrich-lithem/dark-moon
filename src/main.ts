@@ -912,12 +912,15 @@ function choixProvoquer(id: number): Choix | null {
     valider: () => provoquer(id),
   };
 }
+/** D14 : instant de la dernière provocation (l'alarme d'invasion se tait 10 s après). */
+let provocationA = -1e9;
 function provoquer(id: number): boolean {
   const b = bandeProvocable(id);
   const e = escouadeVoisine(id);
   if (!b || !e || !jeu.bataille.provoquer(b, e.tuile, horloge.jour, graphe)) { son.jouer("action_impossible"); return false; }
-  // le cor : la corne d'alarme (C375) en attendant un son dédié
-  son.jouer("alarme");
+  // D14 : le cor de la provocation (choisi par Thomas le 24/12 à 13 h 16, fil SONS) ; pas d'alarme d'invasion juste après
+  son.jouer("provocation", 0.8);
+  provocationA = performance.now();
   map.select(null);
   return true;
 }
@@ -3472,7 +3475,7 @@ function combats(): void {
     astuces.ajouterNotions([{ titre: tr("Alerte"), texte: tr("Des monstres entrent sur vos terres."), cibles: [], viser: () => cam.focus(vx, vy, Math.max(cam.zoom, 2)) }]);
     horloge.vitesse = VITESSES[0];
     // C375 (Thomas, 2026-12-20 15 h 52) : une corne d'alarme au loin, une fois par bande qui entre sur nos terres
-    son.jouer("alarme");
+    if (performance.now() - provocationA > 10000) son.jouer("alarme");
   }
   map.invasions = [...envahies];
   B.plafondCranes = plafondCranes();

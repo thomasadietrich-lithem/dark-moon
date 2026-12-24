@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 53,
+ "revision": 54,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -226,7 +226,7 @@ export const S03: Scenario = {
         30,
         45
        ],
-       "texte": "La veuve n'est pas rentrée. À la lisière, ils sont deux."
+       "texte": "La veuve est allée parler au squelette et n'est pas rentrée. Ce soir, deux squelettes se tiennent à la lisière."
       },
       "role": "pire"
      }
@@ -261,7 +261,7 @@ export const S03: Scenario = {
         30,
         45
        ],
-       "texte": "Un chien du chenil a mordu un valet. C'est la morsure des bergers."
+       "texte": "Les trois bergers sont morts pour rien. Leurs morsures venaient d'un chien du chenil, qui a aussi mordu un valet."
       },
       "role": "dur"
      }
@@ -283,7 +283,7 @@ export const S03: Scenario = {
         30,
         45
        ],
-       "texte": "Les bergers n'avaient que la fièvre. L'un d'eux ne dort plus que debout."
+       "texte": "Les trois bergers n'avaient que la fièvre. Ils sont guéris et travaillent de nouveau pour vous."
       },
       "role": "neutre"
      }
@@ -300,7 +300,7 @@ export const S03: Scenario = {
         30,
         45
        ],
-       "texte": "La garde a compté les coups à la porte. Il y en a eu pendant deux nuits."
+       "texte": "Les bergers laissés dehors ont frappé à la porte pendant deux nuits. La troisième nuit, la garde n'a plus rien entendu."
       },
       "role": "pire"
      }
@@ -379,7 +379,7 @@ export const S03: Scenario = {
         30,
         45
        ],
-       "texte": "Le berger a ramené toutes les bêtes. Il compte encore son fils avec elles."
+       "texte": "Le berger est revenu de la lande avec toutes ses bêtes, mais sans son fils."
       },
       "role": "dur"
      }
@@ -439,7 +439,7 @@ export const S03: Scenario = {
         30,
         45
        ],
-       "texte": "On a retrouvé leur charrette. Le cocher dit qu'ils sont descendus d'eux-mêmes."
+       "texte": "La charrette qui emmenait les enfants est arrivée vide. Le cocher dit qu'ils sont descendus seuls, près de la pierre levée."
       },
       "role": "dur"
      }
@@ -458,7 +458,7 @@ export const S03: Scenario = {
         30,
         45
        ],
-       "texte": "L'enfant dormait contre la pierre. Il demande qui a barré son nom."
+       "texte": "Vos hommes ont retrouvé l'enfant, endormi contre la pierre levée. Il ne sait pas qui a barré son nom."
       },
       "role": "neutre"
      }
@@ -475,7 +475,7 @@ export const S03: Scenario = {
         30,
         45
        ],
-       "texte": "Un deuxième nom est barré."
+       "texte": "Ce matin, un deuxième nom est barré sur la pierre levée. Un deuxième enfant a disparu."
       },
       "role": "pire"
      }

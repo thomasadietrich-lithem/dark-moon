@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.0.445
+
+- Textes, règle de Thomas « Clarté avant le style » (24/12 12 h 24, STANDARD_ECRITURE.md) : 13 suites de choix des chapitres réécrites (s02 rév. 80, s03 rév. 54, s05 rév. 67, événements d'influence rév. 5) et une cinquantaine de textes des parties libres (deux_moities rév. 8, regence 8, pays_perdu 9, cordeau 9, bouches 11, porte 7, communs 5). Seuls des textes changent.
+- D14 : son du cor de « Provoquer » (sons/provocation.mp3, choisi par Thomas le 24/12 à 13 h 16, fil SONS ; cor « Horn 2 », Pixabay), gain 0,8 ; l'alarme d'invasion se tait 10 s après une provocation.
+- D63 : nouvelle musique de Peur, « Horror Piano » (KonstantinPazuzuStudio, Pixabay ; choisie par Thomas le 24/12 à 13 h 26, fil SONS), seule dans la banque « tension » ; Dark Forest et Dark Heart ne jouent plus. Crédits mis à jour.
+
 ## 0.0.444
 
 - D14 (Thomas, 24/12 10 h 37 ; mise en ligne sans le son à 12 h 59) : « Provoquer ». On touche la région d'une bande ennemie visible : la roue s'ouvre avec un secteur « Provoquer » (picto porte-voix, fil PICTOS). Il est actif seulement si une de nos escouades se tient sur une région voisine ; sinon il est grisé (« Aucune escouade à côté », bande en marche, au combat, à but écrit ou gardienne). Choisi : la corne d'alarme sonne (son dédié à venir, fil SONS), la bande s'éveille, la flèche rouge habituelle se remplit sur la frontière et la bande vient combattre sur la région de l'escouade. Une même bande ne se provoque qu'une fois tous les 10 jours (PROVOCATION_ATTENTE). Essai automatique dans tests/sim.test.ts.
