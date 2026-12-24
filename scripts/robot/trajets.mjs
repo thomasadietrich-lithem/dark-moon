@@ -43,7 +43,9 @@ export async function controlerTrajets(nav, adresse) {
             const surPont = m.ponts.some(([px, py]) => (px - x) ** 2 + (py - y) ** 2 < 60 * 60);
             if (r !== null && r >= 0 && m.hidden.has(r) && !(surPont && m.caseDEau(r))) { faute("brume", x, y); break; }
             if (m.enBarque(x, y)) { faute("barque", x, y); break; }
-            if (m.surEau(x, y) && surPont && Math.min(...m.axesPonts.map(([A, C, B]) => Math.min(dSeg(x, y, A, C), dSeg(x, y, C, B)))) > 4) { faute("hors de l'axe du pont", x, y); break; }
+            // l'hiver, un lac gelé se traverse à pied (C471) : l'axe du pont ne compte pas sur la glace
+            const glace = m.gele && r !== null && r >= 0 && m.caseDEau(r);
+            if (m.surEau(x, y) && surPont && !glace && Math.min(...m.axesPonts.map(([A, C, B]) => Math.min(dSeg(x, y, A, C), dSeg(x, y, C, B)))) > 4) { faute("hors de l'axe du pont", x, y); break; }
             if (m.surEau(x, y) && !m.gele && !m.ponts.some(([px, py]) => (px - x) ** 2 + (py - y) ** 2 < 22 * 22)) { faute("eau", x, y); break; }
           }
         }
