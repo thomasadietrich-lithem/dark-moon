@@ -49,7 +49,7 @@ function place(c: CarteDessin, id: number): [number, number] {
 }
 
 /** D70 (Thomas, 2026-12-24 16 h 33 : « le relais de chasse, il est physiquement beaucoup trop grand ») : taille par dessin. */
-const ECHELLE_LIEU: Record<string, number> = { loge: 0.6 };
+const ECHELLE_LIEU: Record<string, number> = { loge: 0.6, village_puits: 0.7 };
 
 function poser(g: CanvasRenderingContext2D, im: HTMLImageElement, c: CarteDessin, id: number, lieu = ""): void {
   const k = (0.5 / DONNEES.px_par_px_sol_2560) * (ECHELLE_LIEU[lieu] ?? 1); // px d'image → unités de carte

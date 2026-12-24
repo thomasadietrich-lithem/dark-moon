@@ -412,8 +412,9 @@ export class MenuCirculaire {
             // D50 (Thomas, 2026-12-24 : « collision » sur la Réserve de nourriture, téléphone) : sur les côtés de l'anneau,
             // le nom passe à l'extérieur de la pastille au lieu d'en dessous, pour ne plus toucher le nom du choix parent
             const cx2 = Math.cos(a2);
-            if (cx2 > 0.35) b2.classList.add("ndr");
-            else if (cx2 < -0.35) b2.classList.add("nga");
+            // D80 (Thomas, 2026-12-24 16 h 44 : « Taxe d'urgence » avait son nom sous la pastille) : toujours sur le côté,
+            // du côté extérieur de l'anneau, même en haut ou en bas
+            b2.classList.add(cx2 >= 0 ? "ndr" : "nga");
             b2.dataset.picto = s.picto;   // C212 : la Réserve de nourriture peut gigoter
             b2.dataset.de = c.picto;   // et pas la nourriture de Prospecter ou de l'Éclaireur (guide de l'objectif)
             b2.style.left = `${sx + Math.cos(a2) * R2}px`;

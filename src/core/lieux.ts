@@ -45,7 +45,9 @@ export interface LieuMission { region: number; dessin?: string; etats?: { explor
 
 /** Lieux dessinés d'une mission : le relais de chasse de la mission 1, et toute entrée de « lieux » qui porte un dessin. */
 export function lieuxMission(sc: { lieux_m1_relais?: LieuMission; lieux?: unknown }, c: Pick<CarteLieux, "cachee" | "possede">): LieuPose[] {
-  const tous = [sc.lieux_m1_relais, ...(Array.isArray(sc.lieux) ? (sc.lieux as LieuMission[]) : [])];
+  // D73 : toute clé « lieux_m<N>_… » du scénario pose un lieu (le relais du chapitre 1, le village du chapitre 2…)
+  const cles = Object.keys(sc).filter((k) => /^lieux_m\d+_/.test(k)).map((k) => (sc as Record<string, unknown>)[k] as LieuMission);
+  const tous = [...cles, ...(Array.isArray(sc.lieux) ? (sc.lieux as LieuMission[]) : [])];
   const out: LieuPose[] = [];
   for (const l of tous) {
     if (!l?.dessin || !l.etats || !(l.dessin in LIEUX) || c.cachee(l.region)) continue;

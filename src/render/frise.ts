@@ -108,9 +108,15 @@ function chiffreAge(g: CanvasRenderingContext2D, cx: number, cy: number, r: numb
   const encreClair = sang > 0.4 ? [255, 248, 236] : melange(clair, sombre, sm(0.3, 0.6, L(fond)));
   const rgb = (c: number[]) => `rgb(${c.map(Math.round).join(",")})`;
   const ox = cx + (phase < 0.5 ? 1 : -1) * 2 * r * lum;
-  const ty = cy + r * 0.06;
+  // D81 (Thomas, 2026-12-24 16 h 48) : le mot « Âge » au-dessus du chiffre romain, les deux dans la lune
+  const mot = tr("Âge").toUpperCase();
+  const ecrire = () => {
+    g.font = `bold ${Math.max(7, Math.round(r * 0.3))}px Georgia, serif`;
+    g.fillText(mot, cx, cy - r * 0.4);
+    g.font = `bold ${Math.round(r * (num.length >= 3 ? 0.62 : 0.72))}px Georgia, serif`;
+    g.fillText(num, cx, cy + r * 0.2);
+  };
   g.save();
-  g.font = `bold ${Math.round(r * 0.95)}px Georgia, serif`;
   g.textAlign = "center";
   g.textBaseline = "middle";
   g.save();
@@ -124,7 +130,7 @@ function chiffreAge(g: CanvasRenderingContext2D, cx: number, cy: number, r: numb
     g.clip("evenodd");
   }
   g.fillStyle = rgb(encreClair);
-  g.fillText(num, cx, ty);
+  ecrire();
   g.restore();
   if (lum < 0.98) {
     g.save();
@@ -135,7 +141,7 @@ function chiffreAge(g: CanvasRenderingContext2D, cx: number, cy: number, r: numb
     g.arc(ox, cy, r * 1.02, 0, Math.PI * 2);
     g.clip();
     g.fillStyle = sang > 0.4 ? rgb([255, 248, 236]) : rgb(clair);
-    g.fillText(num, cx, ty);
+    ecrire();
     g.restore();
   }
   g.restore();

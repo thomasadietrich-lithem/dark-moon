@@ -6,7 +6,8 @@
 type Ctx = CanvasRenderingContext2D;
 
 /** Rayons au sol, en unités de carte, et taille du feu (D54, Thomas, 2026-12-24 : première taille de « Foyer »). */
-export const BRASERO_FX = { fonte: 30, halo: 62, aplati: 0.68, feu: 0.58 };
+// D78 (Thomas, 2026-12-24) : braseros deux fois plus petits, halo et neige fondue compris
+export const BRASERO_FX = { fonte: 15, halo: 31, aplati: 0.68, feu: 0.29 };
 
 const T = 64;
 let sprites: { corps: HTMLCanvasElement; coeur: HTMLCanvasElement; orange: HTMLCanvasElement; rouge: HTMLCanvasElement; braise: HTMLCanvasElement; fumee: HTMLCanvasElement } | null = null;

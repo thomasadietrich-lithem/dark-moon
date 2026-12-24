@@ -77,7 +77,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 66,
+ "revision": 67,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -121,17 +121,6 @@ export const S01: Scenario = {
    "action_attendue": "construction"
   },
   {
-   "id": "reg12",
-   "texte": "Revendiquer 7 régions",
-   "categorie": "ter",
-   "difficulte": 1,
-   "action_attendue": "revendication",
-   "mesure": {
-    "type": "regions",
-    "but": 7
-   }
-  },
-  {
    "id": "stock30",
    "texte": "Remplir vos réserves avec 20 /f et 20 /w",
    "categorie": "eco",
@@ -148,19 +137,6 @@ export const S01: Scenario = {
    "action_attendue": "construction"
   },
   {
-   "id": "champs2",
-   "texte": "Cultiver un second champ pour les nouveaux venus",
-   "categorie": "ter",
-   "difficulte": 1,
-   "mesure": {
-    "type": "construit",
-    "id": "champs",
-    "but": 2
-   },
-   "action_attendue": "construction",
-   "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen)."
-  },
-  {
    "id": "relais",
    "texte": "Explorer le relais de chasse de messire Aymeric",
    "categorie": "ter",
@@ -172,19 +148,6 @@ export const S01: Scenario = {
    },
    "action_attendue": "exploration",
    "note": "Audit du 2026-12-20, feu vert de Thomas (22 h 40) : pas d'événement comme objectif. Remplace « Régler votre première affaire à la citadelle ». L'événement arrivee s'ouvre toujours au début de cet objectif."
-  },
-  {
-   "id": "rive",
-   "texte": "Explorer la rive où mènent les pas de messire Aymeric",
-   "categorie": "ter",
-   "difficulte": 1,
-   "mesure": {
-    "type": "lieu",
-    "region": 38
-   },
-   "action_attendue": "exploration",
-   "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen).",
-   "cible_region": 38
   },
   {
    "id": "camp",
@@ -607,20 +570,10 @@ export const S01: Scenario = {
    "citadelle",
    "res_or"
   ],
-  "reg12": [
-   "c_vois"
-  ],
   "_fin": [
    "direction"
   ],
   "relais": [
-   "direction"
-  ],
-  "champs2": [
-   "c_vois",
-   "res_nou"
-  ],
-  "rive": [
    "direction"
   ],
   "camp": [

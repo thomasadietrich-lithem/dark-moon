@@ -26,6 +26,7 @@ function evInfluence(id: string) {
 }
 import { EV_GATEE, GATEE_DES_MISSION, GATEE_EVENEMENT } from "./data/nourriture_gatee";
 import { EV_GENERIQUES } from "./data/scenarios/generiques";
+import { ficheDesMorts } from "./sim/morts";
 import { newGame, type Game } from "./core/game";
 import { setLang } from "./i18n/i18n";
 import { AnimatedMap } from "./render/carte";
@@ -455,9 +456,11 @@ function choixEscouade(id: number): Choix | null {
     // C255 (Thomas, 2026-12-19 14 h 13) : l'entretien en pictos (or, nourriture, flèche rouge), le prix d'achat en pictos sur la 1re ligne
     detail: `${tr(RANGS[Math.min(2, jeu.rangMilitaire)])} · ${tr("{o} et {n} par mois").replace("{o}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].or)).replace("{n}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].nourriture))}`,
     fleches: [{ picto: "or", haut: false }, { picto: "nourriture", haut: false }],
-    duree: DUREE_ESCOUADE,
+    // D83 (Thomas, 2026-12-24 16 h 50 : « La deuxième escouade doit prendre plus de temps à se construire que la
+    // première ») : 15 j pour la 1re, 30 j pour la 2e, 45 j pour la 3e
+    duree: DUREE_ESCOUADE * (n + 1),
     prix: PRIX_ESCOUADE,
-    valider: () => jeu.lancer({ tuile: id, type: "escouade", debut: horloge.jour, duree: DUREE_ESCOUADE }, PRIX_ESCOUADE),
+    valider: () => jeu.lancer({ tuile: id, type: "escouade", debut: horloge.jour, duree: DUREE_ESCOUADE * (n + 1) }, PRIX_ESCOUADE),
   };
 }
 
@@ -818,9 +821,14 @@ function prixDecouverteBase(id: number): number {
   return Math.round((PRIX_DECOUVERTE.or ?? 0) * coefDistance(id));
 }
 function prixDecouverte(id: number): typeof PRIX_DECOUVERTE {
-  // D11 : remise des patrouilles (−20 % par remise, 3 au plus)
-  return { ...PRIX_DECOUVERTE, or: prixRemise(prixDecouverteBase(id), jeu.remises?.[id] ?? 0) };
+  // D11 : remise des patrouilles (−20 % par remise, 3 au plus) ; D76 : patrouille retirée, plus de remise
+  return { ...PRIX_DECOUVERTE, or: PATROUILLE_ACTIVE ? prixRemise(prixDecouverteBase(id), jeu.remises?.[id] ?? 0) : prixDecouverteBase(id) };
 }
+/**
+ * D76 (Thomas, 2026-12-24 16 h 41 : « On va retirer la loupe et les soldats pour l'instant […] Faut vraiment arracher tout
+ * ça ») : la patrouille D11 est coupée, loupe, soldats, étiquette et remise compris. Le code reste pour plus tard.
+ */
+const PATROUILLE_ACTIVE = false;
 const pointsPatrouille = new Map<string, [number, number, number, number]>();
 /** D11 : où se tient la patrouille (à 30 % de la frontière vers le centre de la case voisine) et où va l'étiquette. */
 function pointPatrouille(de: number, cible: number): [number, number, number, number] {
@@ -907,7 +915,7 @@ function choixProvoquer(id: number): Choix | null {
   const refus = !e ? "Aucune escouade à côté" : jeu.bataille.refusProvocation(b, e.tuile, horloge.jour, graphe);
   const reste = Math.max(1, Math.ceil((b.provoqueA ?? 0) + PROVOCATION_ATTENTE - horloge.jour));
   return {
-    picto: "porte_voix", nom: tr("Provoquer"), detail: "", sansDuree: true, duree: 0, prix: {}, action: tr("Provoquer"),
+    picto: "porte_voix", style: "couleur", nom: tr("Provoquer"), detail: "", sansDuree: true, duree: 0, prix: {}, action: tr("Provoquer"),
     bloque: refus ? tr(refus).replace("{n}", String(reste)) : undefined, gris: !!refus,
     valider: () => provoquer(id),
   };
@@ -2200,10 +2208,12 @@ function draw(): void {
     map.soins = jeu.escouades.flatMap((e) => {
       const p = pos.get(e.id);
       if (!p || e.vers !== undefined || jeu.bataille.combatSur(e.tuile) || e.pv === undefined || e.pvMax === undefined || e.pv >= e.pvMax || e.pv <= 0) return [];
+      // D77 (Thomas, 2026-12-24 16 h 41, déjà demandé C477) : pas de « + » hors de nos frontières, où l'on ne se soigne pas
+      if (map.statuts.get(e.tuile) !== "possede" || (jeu.contestees ?? []).includes(e.tuile) || (jeu.isolees ?? []).includes(e.tuile)) return [];
       return [{ id: e.id, x: p.x, y: p.y }];
     });
     // D11 : patrouilles dans le tiers de la case voisine le plus proche, étiquette « Explorer » plus loin dans la case
-    map.patrouilles = Object.entries(jeu.patrouilles ?? {}).flatMap(([k, P]) => {
+    map.patrouilles = !PATROUILLE_ACTIVE ? [] : Object.entries(jeu.patrouilles ?? {}).flatMap(([k, P]) => {
       const e = jeu.escouades.find((x) => x.id === Number(k));
       if (!e || !map.hidden.has(P.cible)) return [];
       const q = pointPatrouille(e.tuile, P.cible);
@@ -3715,7 +3725,8 @@ function combats(): void {
   // D11 : patrouilles des escouades au repos ; chaque remise fait clignoter la case et voler une pièce
   jeu.remises ??= {};
   jeu.patrouilles ??= {};
-  for (const c of avancerPatrouilles(jeu.patrouilles, jeu.remises, jeu.escouades, dj, mondePatrouille)) map.remisesFx.set(c, performance.now() / 1000);
+  if (PATROUILLE_ACTIVE) for (const c of avancerPatrouilles(jeu.patrouilles, jeu.remises, jeu.escouades, dj, mondePatrouille)) map.remisesFx.set(c, performance.now() / 1000);
+  else { jeu.patrouilles = {}; jeu.remises = {}; }
   // escouade au repos sur une case : elle y ramasse doucement la ressource (Thomas, 2026-12-17)
   for (const e of jeu.escouades) {
     // C552 (Thomas, 2026-12-22 10 h 10) : une escouade qui combat ou soutient un combat voisin ne fait rien produire
@@ -3950,6 +3961,7 @@ function appliquerOption(e: Evenement, i: number): void {
   if (gen?.declencheur?.une_fois_par_vague) {
     jeu.corpsBase = jeu.mortsMission;
     jeu.corpsDepuis = undefined;
+    (jeu.corpsVues ??= []).push(e.id);
     setTimeout(() => { jeu.evenementsFaits = jeu.evenementsFaits.filter((x) => x !== e.id); }, 0);
   }
   // C258 (Thomas, 2026-12-19 15 h 12) : ce qu'un choix rapporte (ou fait perdre) va aussi dans les notifications
@@ -4417,14 +4429,19 @@ function scenario(): void {
   }
   // C493 (Thomas, 2026-12-21 18 h 45 : « quand il y a des corps : événement > 15 jours ») : après des morts, l'événement
   // « corps » se lève N jours plus tard, une fois par vague (une vague = les morts depuis la dernière fois qu'il a été réglé)
-  for (const g of EV_GENERIQUES) {
-    const dc = g.declencheur;
-    // audit 23/12 (constat 17) : « Les morts de la citadelle » ne revient pas avant CORPS_REPOS jours, même après de nouveaux morts
-    if (!dc || jeu.mission === 1) continue;
-    const base = (jeu.corpsBase ??= 0);
-    if (jeu.mortsMission - base >= (dc.morts_min ?? 1) && jeu.corpsDepuis === undefined) jeu.corpsDepuis = jour;
-    if (jeu.corpsDepuis !== undefined && jour >= jeu.corpsDepuis + (dc.apres_jours ?? 15) && !fenetreAttend() && jour >= ((jeu.jourFait ?? {})[g.id] ?? -1e9) + (SC.metteur?.reglages?.corpsRepos ?? CORPS_REPOS) && !jeu.alerteEvt && !jeu.evenementsFaits.includes(g.id)) {
-      return alerterEvenement(g.id, `${tr("Événement")} · ${dateTexte(jour)}`);
+  // D74 (Thomas, 2026-12-24) : six fiches à tour de rôle au lieu d'une ; le repos CORPS_REPOS (audit 23/12, constat 17) vaut pour toutes
+  if (jeu.mission !== 1) {
+    const vues = (jeu.corpsVues ??= []);
+    const fiches = EV_GENERIQUES.filter((g) => g.declencheur);
+    const g = ficheDesMorts(fiches, vues, jeu.graine ? jeu.graine : jeu.mission - 2, saisonDu(jour));
+    const dc = g?.declencheur;
+    if (g && dc) {
+      const base = (jeu.corpsBase ??= 0);
+      if (jeu.mortsMission - base >= (dc.morts_min ?? 1) && jeu.corpsDepuis === undefined) jeu.corpsDepuis = jour;
+      const dernier = Math.max(-1e9, ...fiches.map((f) => (jeu.jourFait ?? {})[f.id] ?? -1e9));
+      if (jeu.corpsDepuis !== undefined && jour >= jeu.corpsDepuis + (dc.apres_jours ?? 15) && !fenetreAttend() && jour >= dernier + (SC.metteur?.reglages?.corpsRepos ?? CORPS_REPOS) && !jeu.alerteEvt && !fiches.some((f) => jeu.evenementsFaits.includes(f.id))) {
+        return alerterEvenement(g.id, `${tr("Événement")} · ${dateTexte(jour)}`);
+      }
     }
   }
   // C2 (fil santé) : assez de nourriture gâtée, « Le grain des réserves » se lève, une fois par partie

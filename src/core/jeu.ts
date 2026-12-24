@@ -91,6 +91,8 @@ export class Jeu {
   /** C493 : morts déjà « réglés » par l'événement des corps, et jour du premier mort de la vague en cours. */
   corpsBase?: number;
   corpsDepuis?: number;
+  /** D74 : événements liés aux morts déjà réglés, dans l'ordre (tour de rôle). */
+  corpsVues?: string[];
   /** Morts des ravages, en fractions, jusqu'à faire un habitant entier. */
   mortsFrac = 0;
   /** Option prise à chaque événement réglé (index), pour les gains conditionnels (s01 rév. 44). */

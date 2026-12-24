@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import "./libre.test";
+import "./morts.test";
 import "./tirages.test";
 import "./releves.test";
 import "./succes.test";
@@ -1509,4 +1510,20 @@ test("D71 : une caisse peut remplir la nourriture au-delà de sa place ; la prod
   (j as unknown as { unMois(): void }).unMois();
   assert.ok(j.stocks.nourriture <= cap + 8 - conso + 1e-9, "pas de production au-dessus de la place");
   assert.ok(j.stocks.nourriture >= Math.min(cap, cap + 8 + prod - conso) - 1e-9, "rien n'est rogné d'un coup");
+});
+
+test("D77 : une escouade ne regagne de la vie que dans nos frontières (ni par les soins, ni en montant en grade)", async () => {
+  const { Bataille, pvMaxEscouade } = await import("../src/core/combat");
+  const B = new Bataille();
+  const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 10), possede: (id: number) => id === 2, distance: () => 1, citadelle: 0 };
+  const max = pvMaxEscouade(0, 0);
+  const dehors = { id: 1, tuile: 6, pv: max / 2, pvMax: max, xp: 0 };
+  const dedans = { id: 2, tuile: 2, pv: max / 2, pvMax: max, xp: 0 };
+  for (let j = 1; j <= 20; j++) B.avance(j, [dehors, dedans], 0, carte);
+  assert.equal(dehors.pv, max / 2, "hors des frontières : aucun soin");
+  assert.equal(dedans.pv, max, "dans nos frontières : soignée");
+  dehors.xp = 999;
+  B.avance(21, [dehors], 0, carte);
+  assert.ok(dehors.pvMax > max, "le grade allonge la jauge");
+  assert.equal(dehors.pv, max / 2, "mais ne rend pas de vie hors des frontières");
 });

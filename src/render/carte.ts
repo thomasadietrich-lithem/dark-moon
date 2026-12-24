@@ -31,7 +31,7 @@ const imgPoste = (s: string): HTMLImageElement | undefined => BRASERO.poste?.[s]
 import { dessinerEscouade } from "./escouades";
 import { barque, dessinerColonne, typeAllie } from "./troupes";
 import { PATROUILLE } from "../sim/patrouille";
-import { cadreRuine, dessinerBatiments, dessinerChantiers, dessinerLumieres } from "./batiments";
+import { boiteCase, cadreRuine, dessinerBatiments, dessinerChantiers, dessinerLumieres, peintureCase } from "./batiments";
 import { dessinerLieux, dessinerLumieresLieux } from "./lieux";
 import type { LieuPose } from "../core/lieux";
 import { Rng } from "../core/rng";
@@ -271,9 +271,38 @@ export class AnimatedMap {
   braserosEteints: number[] = [];
   /** Sol d'avant la neige, qui reparaît sous la neige fondue des braseros (D29). */
   private solAvantNeige: Saison = "automne";
+  /**
+   * D78 (Thomas, 2026-12-24 16 h 41 : les braseros « tombent vraiment au milieu des zones de production, donc on a
+   * l'impression que ça crame ») : le brasero se pose au bord de sa case, hors du bâtiment peint et du picto du centre,
+   * sur la première place qui convient (toujours la même pour une case). Sinon, l'ancien emplacement fixe.
+   */
+  private placesBraseros = new Map<number, [number, number]>();
+  private placesDe: unknown = null;
   private placeBrasero(id: number): [number, number] {
+    if (this.placesDe !== this.fiches) { this.placesBraseros.clear(); this.placesDe = this.fiches; } // autre carte
+    const deja = this.placesBraseros.get(id);
+    if (deja) return deja;
     const e = (EMPLACEMENTS as unknown as Record<string, [number, number]>)[String(id)];
-    return e ? [e[0] * 0.5, e[1] * 0.5] : [this.fiches[id].x, this.fiches[id].y];
+    const f = this.fiches[id], ancien: [number, number] = e ? [e[0] * 0.5, e[1] * 0.5] : [f.x, f.y];
+    const nom = peintureCase(id, 1);
+    const cadre = nom ? cadreRuine(nom) : undefined;
+    if (nom && !cadre) return ancien; // dessin du bâtiment pas encore chargé : on recalculera
+    const b = cadre ?? boiteCase(id) ?? null, M = 4;
+    const dedans = (x: number, y: number) => this.regionAt(x, y) === id;
+    let mieux: [number, number] | null = null, note = -Infinity;
+    for (const r of [34, 44, 26, 54]) for (let a = 0; a < 16; a++) {
+      const ang = (a / 16) * Math.PI * 2 + 0.3, x = f.x + Math.cos(ang) * r, y = f.y + Math.sin(ang) * r * 0.8;
+      if (!dedans(x, y)) continue;
+      let n = 0;
+      for (let q = 0; q < 8; q++) if (dedans(x + Math.cos((q * Math.PI) / 4) * 12, y + Math.sin((q * Math.PI) / 4) * 12)) n++;
+      if (n < 8) continue; // trop près du bord : le feu déborderait sur la voisine
+      const sous = b && x > b.x - M && x < b.x + b.w + M && y > b.y - M && y < b.y + b.h + M;
+      const s = (sous ? -100 : 0) - Math.abs(r - 36) * 0.2 + (y > f.y ? 2 : 0); // plutôt en bas, devant la case
+      if (s > note) { note = s; mieux = [x, y]; }
+    }
+    const p = mieux && note > -50 ? mieux : ancien;
+    this.placesBraseros.set(id, p);
+    return p;
   }
   /** Parties libres : lieux de l'intrigue dessinés sur leur case. */
   lieux: LieuPose[] = [];
@@ -2793,7 +2822,8 @@ export class AnimatedMap {
     if (feux.length || froids.length) {
       const sais = (Object.entries(this.poids) as [Saison, number][]).sort((a, b) => b[1] - a[1])[0][0];
       const im = imgBrasero(sais === "hiver" ? "automne" : sais), ip = imgPoste(sais); // D29 : pas de neige au pied du feu
-      const k = 0.5 / BRASERO.meta.px_par_px_sol_2560; // px d'image → unités de carte
+      // D78 (Thomas, 2026-12-24 16 h 41 : « en diviser la taille par 2 ») : vasque, tour et feu à moitié taille
+      const k = (0.5 / BRASERO.meta.px_par_px_sol_2560) * 0.5; // px d'image → unités de carte
       const [ax, ay] = BRASERO.meta.ancrage_px, [lx, ly] = BRASERO.meta.lumiere.ancrage_px;
       const halo = gl ? gl.dessinerHalo(t) : haloFixe();
       for (const { id, x, y } of feux) poserHalo(g, halo, x, y, BRASERO_FX.halo, this.nuit, vacille(t, id));

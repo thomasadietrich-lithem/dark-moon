@@ -304,7 +304,8 @@ export class Bataille {
       if (e.pvMax === undefined || e.pv === undefined) {
         e.pv = e.pvMax = max;
       } else if (max !== e.pvMax) {
-        e.pv = Math.round((e.pv / e.pvMax) * max);
+        // D77 : une escouade qui gagne en expérience hors de nos frontières ne regagne pas de vie : seule la jauge s'allonge
+        e.pv = max > e.pvMax && !carte.possede(e.tuile) ? Math.min(max, e.pv) : Math.round((e.pv / e.pvMax) * max);
         e.pvMax = max;
       }
     }

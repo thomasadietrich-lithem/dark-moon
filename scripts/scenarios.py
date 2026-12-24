@@ -50,7 +50,7 @@ open(os.path.join(dst, 'reserve.ts'), 'w').write(
 g = lit('evenements_generiques.json')
 open(os.path.join(dst, 'generiques.ts'), 'w').write(
   '/** Événements communs à toutes les missions (C493). Généré par scripts/scenarios.py depuis claude/scenarios/evenements_generiques.json. */\n'
-  'import type { Evenement } from "./s01";\n\nexport const EV_GENERIQUES: (Evenement & { declencheur?: { morts_min?: number; apres_jours?: number; une_fois_par_vague?: boolean } })[] = ' + corps(g['evenements']) + ';\n'
+  'import type { Evenement } from "./s01";\n\nexport const EV_GENERIQUES: (Evenement & { saisons?: string[]; declencheur?: { morts_min?: number; apres_jours?: number; une_fois_par_vague?: boolean } })[] = ' + corps(g['evenements']) + ';\n'
   'export const REVISION_GENERIQUES = ' + str(g.get('revision', 0)) + ';\n')
 print('s01', d1.get('revision'), 's02', d2.get('revision'), 'generiques', g.get('revision'))
 # anglais des scénarios (fil ÉVÉNEMENTS, en.json « fr_en ») : il suit toujours le français (Thomas, 2026-12-18 17 h 14)

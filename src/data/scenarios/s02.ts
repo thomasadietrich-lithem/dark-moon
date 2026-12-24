@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 80,
+ "revision": 82,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -158,11 +158,6 @@ export const S02: Scenario = {
     ]
    },
    "note": "Seulement s'il l'a laissé traiter avec les nobles."
-  },
-  {
-   "id": "village_barre",
-   "objectif": "argiliere",
-   "moment": "debut"
   },
   {
    "id": "part_meunier",
@@ -476,10 +471,10 @@ export const S02: Scenario = {
     1,
     1
    ],
-   "tx": "Les portes du village sont barrées de l'extérieur. Dans une maison, un vieil homme respire encore.",
+   "tx": "Messire Aymeric a fait clouer les portes de l'extérieur, avec les habitants dedans. Le seul survivant dit que les morts du village marchaient la nuit.",
    "o": [
     [
-     "Le ramener parmi les vôtres",
+     "Le ramener à la citadelle",
      {
       "nou": 3
      },
@@ -489,35 +484,53 @@ export const S02: Scenario = {
        "or": 8
       },
       "notification": {
-       "titre": "Le vieil homme",
-       "texte": "Il vous a montré la cave où le village cachait son or. Il n'a rien voulu garder pour lui."
+       "titre": "Le survivant du village",
+       "texte": "Le survivant vous a montré l'or du village. Il ne veut rien garder, et demande seulement à dormir loin d'un cimetière."
       },
       "retour": {
        "jours": [
         30,
         45
        ],
-       "texte": "Le vieil homme du village barré a fini par parler. Ses propres fils l'avaient enfermé chez lui."
+       "texte": "Le survivant du village a enfin tout raconté. Une nuit, les morts sont sortis de leurs tombes et sont partis vers la lande."
       }
      }
     ],
     [
-     "Lui laisser du pain",
+     "Lui laisser du pain et partir",
      {
       "nou": 1
      },
-     {}
+     {},
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vos hommes ont rapporté du pain au survivant du village. Il était parti, et des traces de pas menaient à la lande."
+      }
+     }
     ],
     [
-     "Refermer la porte",
+     "Refermer la porte sur lui",
      {},
      {
       "c": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez refermé la porte sur le survivant du village. Vos hommes sont repassés : la porte est cassée de l'intérieur, et la maison est vide."
+      }
      }
     ]
    ],
    "usure": 0,
-   "note": "Thomas, 2026-12-23 11 h 11, carte « Ajouter 7 objectifs et 4 scènes aux missions 1 à 3, liste corrigée ? » : « Oui, tout ajouter »."
+   "note": "Thomas, 2026-12-23 11 h 11, carte « Ajouter 7 objectifs et 4 scènes aux missions 1 à 3, liste corrigée ? » : « Oui, tout ajouter ». Réécrit le 2026-12-24 (D73, Thomas 16 h 33 : « ça n'apporte rien, l'objectif. Pas d'éléments nouveaux scénaristiques ») : relie la liste des villages barrés (fin du chapitre 1) aux traces vers la lande (fin du chapitre 2)."
   },
   {
    "id": "part_meunier",
@@ -564,6 +577,14 @@ export const S02: Scenario = {
    "x": 489,
    "y": 520,
    "region": 27
+  },
+  {
+   "el": "village",
+   "x": 909,
+   "y": 575,
+   "region": 20,
+   "l": "e:village_barre",
+   "d": "explo"
   }
  ],
  "widgets": {
@@ -913,5 +934,16 @@ export const S02: Scenario = {
    "objectif": "village",
    "note": "Fermée jusqu'à cet objectif, comme le relais (Thomas, 2026-12-21 21 h 53), pour qu'il ne soit pas rempli d'avance."
   }
- ]
+ ],
+ "lieux_m2_village": {
+  "id": "village",
+  "nom": "le village abandonné",
+  "region": 20,
+  "picto": "ruine",
+  "dessin": "village_puits",
+  "etats": {
+   "explore": "souille",
+   "possede": "repris"
+  }
+ }
 };

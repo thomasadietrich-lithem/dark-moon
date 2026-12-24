@@ -23,7 +23,8 @@ type Calques = {
 /** Fondu de la purification, en millisecondes. */
 export const FONDU_PURIFIE = 2000;
 /** Taille du tas selon la force 1 à 3. */
-export const TAILLE_TAS = [0.8, 1, 1.2];
+// D79 (Thomas, 2026-12-24 16 h 43 : « Le tas d'ossements ne devrait pas être plus grand que la citadelle ») : réglages du fil TROUPES
+export const TAILLE_TAS = [0.45, 0.55, 0.65];
 
 function toile(w: number, h: number): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -168,7 +169,7 @@ export function calquesFoyer(id: number, x0: number, y0: number, x1: number, y1:
   const peindre = (g: CanvasRenderingContext2D) => {
     for (const v of chemins) {
       for (let j = 0; j < v.length - 1; j++) {
-        const f = 1 - j / v.length, lw = Math.max(1, 5.5 * f * 0.9), al = 0.82 * Math.pow(f, 0.6);
+        const f = 1 - j / v.length, lw = Math.max(1, 4 * f * 0.9), al = 0.82 * Math.pow(f, 0.6);
         g.strokeStyle = `rgba(14,3,16,${al.toFixed(3)})`;
         g.lineWidth = lw + 1.5;
         g.beginPath(); g.moveTo(v[j][0], v[j][1]); g.lineTo(v[j + 1][0], v[j + 1][1]); g.stroke();
@@ -213,15 +214,15 @@ export function calquesFoyer(id: number, x0: number, y0: number, x1: number, y1:
       g.fillStyle = gr;
       g.fillRect(x - 0.6, y - hh, 1.2, hh);
     });
-    // la frontière elle-même, qui luit
-    g.fillStyle = "rgba(200,120,255,0.55)";
-    for (const [x, y] of bord) g.fillRect(x - 0.8, y - 0.8, 1.6, 1.6);
+    // la frontière elle-même, qui luit (D79 : liseré net de 2 px)
+    g.fillStyle = "rgb(210,130,255)";
+    for (const [x, y] of bord) g.fillRect(x - 1, y - 1, 2, 2);
     const b = toile(w, h), bg = b.getContext("2d")!;
     bg.filter = "blur(0.8px)";
     bg.drawImage(c, 0, 0);
     return b;
   };
-  return { x0, y0, cx, cy, sol, vrilles, rideauA: rideau(10, 0), rideauB: rideau(16, 1), chemins, bord: pris };
+  return { x0, y0, cx, cy, sol, vrilles, rideauA: rideau(15, 0), rideauB: rideau(24, 1), chemins, bord: pris };
 }
 
 /**
@@ -232,40 +233,50 @@ export function dessinerFoyer(g: CanvasRenderingContext2D, C: Calques, k: number
   if (k > 0.001) {
     const ph = Math.sin(2 * Math.PI * t / 4.3);
     g.save();
-    g.globalAlpha = 0.55 * k;
+    g.globalAlpha = 0.3 * k; // D79 : sol moins sombre, la case reste lisible
     g.globalCompositeOperation = "multiply";
     g.drawImage(C.sol, C.x0, C.y0);
     g.restore();
     g.save();
     // les vrilles respirent
-    g.globalAlpha = k * (0.82 + 0.18 * ph);
+    g.globalAlpha = k * (0.62 + 0.1 * ph);
     g.drawImage(C.vrilles, C.x0, C.y0);
-    // impulsion violette qui court le long de chaque vrille
+    // D79 : l'énergie voyage dans les racines, du tas vers la frontière : 3 impulsions par vrille, avec une traînée
     C.chemins.forEach((v, i) => {
       if (v.length < 3) return;
-      const n = Math.max(2, Math.floor(v.length * (0.8 + 0.2 * Math.sin(2 * Math.PI * t / 4.3 + i))));
-      const q = Math.floor((((t / 2.9 + i * 0.07) % 1) + 1) % 1 * (n - 1));
-      const [x, y] = v[q];
-      g.globalAlpha = k * 0.35;
-      g.fillStyle = "rgb(200,110,250)";
-      g.beginPath(); g.arc(C.x0 + x, C.y0 + y, 3, 0, Math.PI * 2); g.fill();
-      g.globalAlpha = k * 0.86;
-      g.fillStyle = "rgb(225,140,255)";
-      g.beginPath(); g.arc(C.x0 + x, C.y0 + y, 1.6, 0, Math.PI * 2); g.fill();
+      const n = v.length;
+      for (let m = 0; m < 3; m++) {
+        const f = ((((t / 1.8 + i * 0.07 + m / 3) % 1) + 1) % 1);
+        const q = Math.floor(f * (n - 1));
+        for (let tr = 4; tr >= 1; tr--) {
+          const qq = q - tr * 2;
+          if (qq < 0) continue;
+          g.globalAlpha = k * 0.5 * (1 - tr / 5);
+          g.fillStyle = "rgb(200,110,250)";
+          g.beginPath(); g.arc(C.x0 + v[qq][0], C.y0 + v[qq][1], 2.2 - tr * 0.3, 0, Math.PI * 2); g.fill();
+        }
+        const [x, y] = v[q];
+        g.globalAlpha = k * 0.55;
+        g.fillStyle = "rgb(200,110,250)";
+        g.beginPath(); g.arc(C.x0 + x, C.y0 + y, 6, 0, Math.PI * 2); g.fill();
+        g.globalAlpha = k;
+        g.fillStyle = "rgb(255,225,255)";
+        g.beginPath(); g.arc(C.x0 + x, C.y0 + y, 2.4, 0, Math.PI * 2); g.fill();
+      }
     });
     // rideau : fondu entre ses deux calques, qui monte et descend un peu
     const a = 0.5 + 0.5 * Math.sin(2 * Math.PI * t / 2.15);
-    g.globalAlpha = k * (0.45 + 0.55 * a);
+    g.globalAlpha = k * (0.7 + 0.3 * a);
     g.drawImage(C.rideauA, C.x0, C.y0 - 1.5 * a);
-    g.globalAlpha = k * (0.45 + 0.55 * (1 - a));
+    g.globalAlpha = k * (0.7 + 0.3 * (1 - a));
     g.drawImage(C.rideauB, C.x0, C.y0 - 1.5 * (1 - a));
     // étincelles qui montent du mur
-    for (let i = 0; i < 12 && C.bord.length; i++) {
+    for (let i = 0; i < 24 && C.bord.length; i++) {
       const j = (i * 7919 + Math.floor(t / 1.4 + i * 0.37) * 104729) % C.bord.length;
       const f = ((t / 1.4 + i * 0.37) % 1 + 1) % 1, [x, y] = C.bord[j];
       g.globalAlpha = k * 0.78 * (1 - f);
       g.fillStyle = "rgb(225,170,255)";
-      g.beginPath(); g.arc(C.x0 + x, C.y0 + y - f * 15, 0.9, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(C.x0 + x, C.y0 + y - f * 22, 1.4, 0, Math.PI * 2); g.fill();
     }
     // lueur violette sous le tas, qui pulse
     const gl = (110 + 60 * ph) / 255;

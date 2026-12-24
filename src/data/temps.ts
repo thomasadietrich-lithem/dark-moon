@@ -11,8 +11,8 @@ export type Temps = [bon: number, moyen: number, mauvais: number];
 export const TEMPS_CAMPAGNE: Record<string, Temps> = {
   // 0.0.421 (2026-12-23) : M1 à M3 remesurées au robot moyen (8 parties chacune, graines 51+) après le retrait des objectifs de remplissage
   "m1:explore2": [43, 61, 90], "m1:champs1": [31, 45, 75], "m1:scierie": [25, 45, 75], "m1:stock30": [46, 65, 95],
-  "m1:maisons2": [25, 45, 75], "m1:champs2": [25, 45, 75], "m1:relais": [31, 45, 75], "m1:rive": [25, 45, 75],
-  "m1:reg12": [94, 133, 196], "m1:camp": [25, 45, 75], "m1:final": [46, 65, 95],
+  "m1:maisons2": [25, 45, 75], "m1:relais": [31, 45, 75],
+  "m1:camp": [25, 45, 75], "m1:final": [46, 65, 95],
   "m2:depot_vivres": [25, 45, 75], "m2:grenier50": [183, 259, 381], "m2:age2": [49, 70, 102],
   "m2:village": [50, 71, 104], "m2:argiliere": [25, 45, 75], "m2:briqueterie": [77, 110, 161], "m2:final": [25, 45, 75],
   "m3:escouade": [25, 45, 75], "m3:traces": [139, 197, 290], "m3:bande1": [28, 45, 75], "m3:bois_noir": [50, 71, 105],
