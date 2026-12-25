@@ -1944,29 +1944,52 @@ export class AnimatedMap {
   }
 
   private etiquetteIsolee(g: CanvasRenderingContext2D, x: number, y: number, px: number): void {
+    // D129 (Thomas, 2026-12-25 20 h 03 : « C. ») : pastille nuit et or, icône « lien rompu » (assets/isolee_C.png)
     const txt = tr("Isolée");
-    g.font = `600 ${11 * px}px Georgia, serif`;
-    const w = g.measureText(txt).width + 30 * px, h = 18 * px;
-    g.fillStyle = "rgba(28,36,50,0.82)";
-    g.strokeStyle = "rgba(150,175,205,0.9)";
-    g.lineWidth = 1 * px;
+    g.font = `700 ${15 * px}px Georgia, serif`;
+    const w = g.measureText(txt).width + 50 * px, h = 26 * px, x0 = x - w / 2;
+    g.save();
+    g.shadowColor = "rgba(0,0,0,0.45)";
+    g.shadowBlur = 6 * px;
+    g.shadowOffsetY = 2 * px;
+    g.fillStyle = "rgba(24,30,44,0.92)";
     g.beginPath();
-    g.roundRect(x - w / 2, y - h / 2, w, h, h / 2);
+    g.roundRect(x0, y - h / 2, w, h, h / 2);
     g.fill();
+    g.restore();
+    g.strokeStyle = "#f0c450";
+    g.lineWidth = 2 * px;
     g.stroke();
-    // chaîne brisée : deux maillons écartés
-    const cx = x - w / 2 + 11 * px;
-    g.strokeStyle = "rgba(190,210,230,0.95)";
-    g.lineWidth = 1.6 * px;
-    for (const [dx, a] of [[-3, -0.5], [3, -0.5]] as [number, number][]) {
+    // lien rompu : deux maillons en diagonale, coupés au centre, et deux éclats de part et d'autre de la cassure
+    const cx = x0 + 19 * px, cy = y;
+    g.save();
+    g.beginPath();
+    g.rect(x0, y - h / 2, cx - 2.2 * px - x0, h);
+    g.rect(cx + 2.2 * px, y - h / 2, 30 * px, h);
+    g.clip();
+    g.translate(cx, cy);
+    g.rotate((40 * Math.PI) / 180);
+    g.lineWidth = 2.1 * px;
+    for (const dx of [-1, 1]) {
       g.beginPath();
-      g.ellipse(cx + dx * px, y + (dx < 0 ? 1.5 : -1.5) * px, 3.2 * px, 2 * px, a, 0, Math.PI * 2);
+      g.roundRect(dx * 4.6 * px - 5.2 * px, -2.8 * px, 10.4 * px, 5.6 * px, 2.8 * px);
       g.stroke();
     }
-    g.fillStyle = "rgba(220,230,242,0.95)";
+    g.restore();
+    g.strokeStyle = "#f0c450";
+    g.lineWidth = 1.7 * px;
+    g.lineCap = "round";
+    for (const [a1, a2, b1, b2] of [[-3.2, -6.5, -1.6, -4.0], [3.2, 6.5, 1.6, 4.0]]) {
+      g.beginPath();
+      g.moveTo(cx + a1 * px, cy + a2 * px);
+      g.lineTo(cx + b1 * px, cy + b2 * px);
+      g.stroke();
+    }
+    g.lineCap = "butt";
+    g.fillStyle = "#faf4e6";
     g.textAlign = "left";
     g.textBaseline = "middle";
-    g.fillText(txt, cx + 8 * px, y + 0.5 * px);
+    g.fillText(txt, cx + 14 * px, y + 0.5 * px);
   }
 
   contourCase(id: number): [number, number][] {
