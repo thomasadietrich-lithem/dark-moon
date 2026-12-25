@@ -90,7 +90,7 @@
   },
   {
    "id": "to_etages",
-   "texte": "Élever la tour de cinq étages, un choix à la fois",
+   "texte": "Élever la tour de cinq étages",
    "categorie": "bat",
    "difficulte": 3,
    "mesure": {
@@ -786,7 +786,7 @@
   "Au milieu des champs, une tour attend son toit depuis vingt ans. Tout le monde la réclame, pour voir venir les morts. Chaque étage vous coûtera plus que du bois.": "In the middle of the fields, a tower has waited twenty years for its roof. Everyone wants it, to see the dead coming. Every floor will cost you more than wood.",
   "La tour sans toit": "The Roofless Tower",
   "Revendiquer la tour sans toit, abandonnée depuis vingt ans": "Claim the roofless tower, abandoned for twenty years",
-  "Élever la tour de cinq étages, un choix à la fois": "Raise the tower by five floors, one choice at a time",
+  "Élever la tour de cinq étages": "Raise the tower by five floors",
   "Détruire la bande que la lumière de la tour a attirée": "Destroy the band drawn by the light of the tower",
   "Fouiller sa maison, prendre les plans": "Search his house, take the plans",
   "Lui acheter les plans": "Buy the plans from him",
