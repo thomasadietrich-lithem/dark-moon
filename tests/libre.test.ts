@@ -269,8 +269,8 @@ test("une partie libre commencée reprend les textes corrigés sans changer de c
 });
 
 test("lieux dessinés : chaque lieu nommé des trames a son dessin, dans le bon état", () => {
-  const D = DESSINS.lieux as Record<string, { role: string; etats: Record<string, boolean> }>;
-  for (const tr of TRAMES) for (const r of tr.roles ?? []) if (r.nom) assert.ok(Object.values(D).some((l) => l.role === `${tr.id}.${r.id}`), `${tr.id}.${r.id} sans dessin`);
+  const D = DESSINS.lieux as Record<string, { role: string; aussi?: string[]; etats: Record<string, boolean> }>;
+  for (const tr of TRAMES) for (const r of tr.roles ?? []) if (r.nom) assert.ok(Object.values(D).some((l) => l.role === `${tr.id}.${r.id}` || l.aussi?.includes(`${tr.id}.${r.id}`)), `${tr.id}.${r.id} sans dessin`);
   for (const [k, l] of Object.entries(D)) for (const [e, lum] of Object.entries(l.etats)) {
     assert.ok(existsSync(`art/export/lieux_libres/${k}_${e}.webp`), `${k}_${e}`);
     assert.ok(existsSync(`art/export/lieux_libres/${k}_${e}_hiver.webp`), `${k}_${e}_hiver`);

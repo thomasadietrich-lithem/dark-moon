@@ -16,7 +16,7 @@ export interface CarteLieux {
   tenue: (id: number) => boolean;
 }
 
-const LIEUX = DONNEES.lieux as Record<string, { role: string; etats: Partial<Record<EtatLieu, boolean>> }>;
+const LIEUX = DONNEES.lieux as Record<string, { role: string; aussi?: string[]; etats: Partial<Record<EtatLieu, boolean>> }>;
 
 /** État d'un lieu selon la case : ses états possibles changent d'un lieu à l'autre (libres.json du fil BÂTIMENTS). */
 function etatLieu(etats: Partial<Record<EtatLieu, boolean>>, id: number, c: CarteLieux): EtatLieu {
@@ -32,7 +32,7 @@ export function lieuxPoses(sc: { trame?: string; noms_lieux?: Record<number, str
   for (const [reg, nom] of Object.entries(sc.noms_lieux)) {
     const region = Number(reg);
     const role = tr.roles?.find((r) => r.nom === nom)?.id;
-    const l = role && Object.entries(LIEUX).find(([, x]) => x.role === `${tr.id}.${role}`);
+    const l = role && Object.entries(LIEUX).find(([, x]) => x.role === `${tr.id}.${role}` || x.aussi?.includes(`${tr.id}.${role}`));
     if (!l || c.cachee(region)) continue;
     const etat = etatLieu(l[1].etats, region, c);
     out.push({ region, lieu: l[0], etat, lumieres: !!l[1].etats[etat] });

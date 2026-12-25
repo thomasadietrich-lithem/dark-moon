@@ -42,7 +42,7 @@ export const TEMPS_LIBRE: Record<string, Temps> = {
   qp_loge: [30, 45, 75], qp_n1: [100, 145, 210], qp_tombe: [60, 85, 120], qp_cle: [60, 85, 125], qp_n2: [85, 120, 180], "porte:final": [90, 130, 190],
 };
 /** Trames pas encore mesurées par le robot : pas de sablier tant qu'EQUILIBRAGE n'a pas donné leurs temps. */
-export const TRAMES_A_MESURER = new Set<string>([]);
+export const TRAMES_A_MESURER = new Set<string>(["insomnie", "course", "partage", "pays_perdu"]);
 
 /**
  * Étoiles de fin (audit du 2026-12-23, choix de Thomas « Tout, avec tes conseils ») : chaque mission a sa durée de

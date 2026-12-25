@@ -3435,6 +3435,8 @@ function combats(): void {
       continue;
     }
     if (horloge.jour < etat + (a.delai_jours ?? 0)) continue;
+    // D97 (« Avant eux ») : le joueur est arrivé le premier, la bande renonce
+    if ((a as { si_libre?: boolean }).si_libre && map.statuts.get(a.tuile) === "possede") { jeu.attaquesEcrites[a.id] = -1; continue; }
     // C560 (s05) : après l'objectif 3, 3 bandes en vie au plus, écrites comprises (gardiens exclus) : l'attaque attend
     if (a.but !== "incendier" && plafondAtteint()) continue;
     jeu.attaquesEcrites[a.id] = -1;

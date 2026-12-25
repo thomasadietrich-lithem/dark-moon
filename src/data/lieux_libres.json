@@ -7,6 +7,9 @@
  "lieux": {
   "ferme": {
    "role": "pays_perdu.ferme",
+   "aussi": [
+    "course.ferme"
+   ],
    "etats": {
     "occupe": false,
     "souille": false,
@@ -15,6 +18,9 @@
   },
   "village_puits": {
    "role": "pays_perdu.village",
+   "aussi": [
+    "course.puits"
+   ],
    "etats": {
     "occupe": false,
     "souille": false,
@@ -23,6 +29,9 @@
   },
   "bourg": {
    "role": "pays_perdu.bourg",
+   "aussi": [
+    "course.bourg"
+   ],
    "etats": {
     "occupe": false,
     "souille": false,
@@ -31,6 +40,9 @@
   },
   "loge": {
    "role": "porte.loge",
+   "aussi": [
+    "insomnie.cabane"
+   ],
    "etats": {
     "trouve": false,
     "repris": true
@@ -80,6 +92,9 @@
   },
   "croisee": {
    "role": "deux_moities.relais",
+   "aussi": [
+    "course.croisee"
+   ],
    "etats": {
     "abandon": false,
     "repris": true
@@ -94,6 +109,9 @@
   },
   "derniere_borne": {
    "role": "deux_moities.bout",
+   "aussi": [
+    "partage.borne"
+   ],
    "etats": {
     "abandon": false,
     "repris": true

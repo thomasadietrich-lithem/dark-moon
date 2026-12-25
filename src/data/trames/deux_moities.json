@@ -1,6 +1,6 @@
 {
  "id": "deux_moities",
- "revision": 9,
+ "revision": 10,
  "famille": "etendre",
  "titre": "La route d'Hautecombe",
  "synopsis": "Vos terres sont coupées en deux, et la route qui les reliait n'est plus à vous. Hautecombe tient encore, de l'autre côté.",
@@ -165,8 +165,8 @@
   {
    "id": "dm_raid2",
    "famille": "morts",
-   "cranes": 2,
-   "tuile": "@bout",
+   "cranes": 1,
+   "tuile": "@embuscade",
    "but": "case_ressource"
   }
  ],

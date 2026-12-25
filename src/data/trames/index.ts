@@ -94,10 +94,13 @@ import PAYS_PERDU from "./pays_perdu.json";
 import CORDEAU from "./cordeau.json";
 import BOUCHES from "./bouches.json";
 import PORTE from "./porte.json";
+import INSOMNIE from "./insomnie.json";
+import COURSE from "./course.json";
+import PARTAGE from "./partage.json";
 import COMMUNS_JSON from "./communs.json";
 
 /** Trames jouables, dans l'ordre d'ajout. */
-export const TRAMES: Trame[] = [DEUX_MOITIES, REGENCE, PAYS_PERDU, CORDEAU, BOUCHES, PORTE] as unknown as Trame[];
+export const TRAMES: Trame[] = [DEUX_MOITIES, REGENCE, PAYS_PERDU, CORDEAU, BOUCHES, PORTE, INSOMNIE, COURSE, PARTAGE] as unknown as Trame[];
 
 export const COMMUNS = COMMUNS_JSON as unknown as Communs;
 
