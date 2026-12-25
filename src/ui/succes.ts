@@ -87,16 +87,16 @@ function couronne(palier: Palier): string {
 }
 
 /**
- * Bandeau courbe de la campagne, en haut du jeton. En petit (écran de fin), la couleur seule ; dans le menu, un bandeau plus
- * large pour que le nom se lise ; en grand (lecture), le nom sur le bandeau fin.
+ * Bandeau courbe de la campagne, en haut du jeton. En petit (écran de fin), la couleur seule ; dans le menu, un nom plus
+ * gros sur le même bandeau, pour qu'il se lise ; en grand (lecture), le nom sur le bandeau fin.
  */
 function bandeau(campagne: Campagne | undefined, taille: number): string {
   if (!campagne) return "";
   const c = CAMPAGNES[campagne], id = `sb${uid++}`, menu = taille >= 80 && taille < 120;
-  const r = 40, angle = ((menu ? 72 : 60) * Math.PI) / 180, epais = menu ? 12.5 : 8.8;
+  const r = 40, angle = Math.PI / 3, epais = menu ? 9.6 : 8.8;
   const x = r * Math.sin(angle), y = (50 - r * Math.cos(angle)).toFixed(1);
   const d = `M${(50 - x).toFixed(1)},${y} A${r},${r} 0 0 1 ${(50 + x).toFixed(1)},${y}`;
-  const nom = taille < 80 ? "" : `<text font-size="${menu ? (1100 / taille).toFixed(1) : 6}" letter-spacing="${menu ? 0.2 : 0.8}" fill="#f3e6c4" font-family="'IM Fell English SC',Georgia,serif" text-anchor="middle" dominant-baseline="central"><textPath href="#${id}p" startOffset="50%">${tr(c.nom)}</textPath></text>`;
+  const nom = taille < 80 ? "" : `<text font-size="${menu ? (900 / taille).toFixed(1) : 6}" letter-spacing="${menu ? 0.3 : 0.8}" fill="#f3e6c4" font-family="'IM Fell English SC',Georgia,serif" text-anchor="middle" dominant-baseline="central"><textPath href="#${id}p" startOffset="50%">${tr(c.nom)}</textPath></text>`;
   return `<svg viewBox="0 0 100 100" style="overflow:visible"><defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.haut}"/><stop offset="1" stop-color="${c.bas}"/></linearGradient><path id="${id}p" d="${d}"/></defs><path d="${d}" fill="none" stroke="#2a1f16" stroke-width="${epais + 1.6}"/><path d="${d}" fill="none" stroke="url(#${id}g)" stroke-width="${epais}"/>${nom}</svg>`;
 }
 
