@@ -1312,7 +1312,7 @@ export const EN: Record<string, string> = {
   "Chapitre 5 : Peur toujours sous 50 %": "Chapter 5: Fear always below 50%",
   "Encore une fois": "Once More",
   "Chapitres gagnés à nouveau": "Chapters won again",
-  "Parties libres gagnées": "Free play wins",
+  "Parties libres gagnées": "Free play games won",
   "Main légère": "Light Hand",
   "Partie libre gagnée sans taxe d'urgence": "Win in free play with no emergency tax",
   "Longue régence": "Long Regency",

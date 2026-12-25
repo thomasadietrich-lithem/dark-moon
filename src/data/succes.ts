@@ -66,7 +66,7 @@ export interface Succes {
 }
 
 // « moissons », « trésorier » et « peuplement » : seuils ramenés à ce que donnent de vraies parties (robot, 2026-12-25 : 20 à 90 or,
-// 40 à 340 nourriture, 14 à 29 habitants) ; accord de Thomas attendu
+// 40 à 340 nourriture, 14 à 29 habitants) ; accord de Thomas le même jour
 export const LISTE: Succes[] = [
   { id: "premieres_terres", famille: "campagne", nom: "Les premières terres", cond: "Finir le chapitre 1", mission: 1, campagne: "lune" },
   { id: "premier_hiver", famille: "campagne", nom: "Le premier hiver", cond: "Finir le chapitre 2", mission: 2, campagne: "lune" },
