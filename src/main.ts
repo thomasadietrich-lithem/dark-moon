@@ -2489,6 +2489,7 @@ function draw(): void {
           gravure: SC.fin_gravure ? gravureUrl(SC.fin_gravure) || undefined : undefined,
           suivante: suivante ? () => nouvellePartie("campagne", suivante) : undefined,
           morts: jeu.mortsMission,
+          reference: joursReference(jeu.mode ?? "campagne", jeu.mission ?? 1, OBJECTIFS.map((o) => o.id)),
         });
       }
       if (!finDePartie) relever(jeu.releves, jeu, horloge.jour - jeu.debutPartie, dt);
