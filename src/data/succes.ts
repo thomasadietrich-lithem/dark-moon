@@ -92,7 +92,7 @@ export const LISTE: Succes[] = [
   { id: "autre_rive", famille: "exploration", nom: "L'autre rive", cond: "Traversées en barque", compteur: "traversees", seuils: [1, 10, 50, 200] },
   { id: "lieux_oublies", famille: "exploration", nom: "Lieux oubliés", cond: "Lieux découverts", compteur: "lieux", seuils: [1, 10, 50, 150] },
   { id: "sur_glace", famille: "exploration", nom: "Sur la glace", cond: "Traverser un lac gelé" },
-  { id: "gueule_pierre", famille: "exploration", nom: "La gueule de pierre", cond: "Découvrir la caverne" },
+  { id: "gueule_pierre", famille: "exploration", nom: "La gueule de pierre", cond: "Explorer une région de montagne" },
   { id: "terres_maudites", famille: "exploration", nom: "Terres maudites", cond: "Explorer des landes maudites" },
   { id: "tous_biomes", famille: "exploration", nom: "Tous les horizons", cond: "Explorer chaque biome dans une partie" },
   { id: "carte_entiere", famille: "exploration", nom: "La carte entière", cond: "Partie libre : toute la carte explorée", campagne: "libre" },
@@ -121,7 +121,7 @@ export const LISTE: Succes[] = [
   { id: "choix_passeur", famille: "secrets", nom: "Le choix du passeur", cond: "Un choix rare dans le chapitre 1 ou 2", campagne: "lune", cache: true },
 ];
 
-/** Images que Thomas n'a pas encore vues ; « gueule_pierre » attend aussi une caverne : aucune carte n'en a aujourd'hui. */
+/** Images que Thomas n'a pas encore validées. */
 export const EN_ATTENTE: string[] = [
   "etoiles", "pain", "greniers", "garde_nuit", "juste_milieu", "nuit_sans_lune", "rejouer", "terres_sauvages",
   "main_legere", "longue_regence", "ysolde", "gautier", "odon", "premier_pas", "oeil_eclaireur", "autre_rive",

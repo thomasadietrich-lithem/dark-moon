@@ -6143,7 +6143,6 @@ function compterSucces(victoire: boolean, cause: string | null, dejaGagne = fals
     explorations: jeu.explorations, batiments: jeu.construits, evenements: jeu.evenementsFaits,
     options: jeu.mode === "campagne" ? jeu.optionsChoisies ?? {} : {},
     regions: map.fiches.filter((f) => !f.cachee && !map.grises.has(f.id)).map((f) => ({ biome: f.biome, exploree: !map.hidden.has(f.id) })),
-    caverne: (SC.carte ?? []).some((el) => { const c = el.el === "caverne" ? caseElement(el) : null; return c !== null && !map.hidden.has(c); }),
     etoiles: MISSIONS.map((m) => etoiles[m.id] ?? 0),
   }));
   PREFS.ecrire("succes", profil);

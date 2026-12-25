@@ -1334,7 +1334,7 @@ export const EN: Record<string, string> = {
   "Sur la glace": "On the Ice",
   "Traverser un lac gelé": "Cross a frozen lake",
   "La gueule de pierre": "The Stone Maw",
-  "Découvrir la caverne": "Discover the cave",
+  "Explorer une région de montagne": "Explore a mountain region",
   "Terres maudites": "Cursed Lands",
   "Explorer des landes maudites": "Explore the cursed moors",
   "Tous les horizons": "Every Horizon",

@@ -77,7 +77,6 @@ export interface EtatFinal {
   options: Record<string, number>;
   /** Régions de la carte de la partie. */
   regions: { biome: string; exploree: boolean }[];
-  caverne: boolean;
   /** Étoiles du joueur par chapitre, cette partie comprise ; et ce chapitre était-il déjà gagné ? */
   etoiles: number[];
   dejaGagne: boolean;
@@ -102,7 +101,7 @@ export function bilanDesFaits(e: EtatFinal): PartieFinie {
     nuit_sans_lune: gagne(5) && e.peurMax < S.peur,
     main_legere: e.victoire && libre && e.taxes === 0,
     sur_glace: f.glace > 0,
-    gueule_pierre: e.caverne,
+    gueule_pierre: vus.has("montagne"),
     terres_maudites: vus.has("landes"),
     tous_biomes: Object.keys(BIOME_NOM).every((b) => vus.has(b)),
     carte_entiere: libre && e.regions.length > 0 && explorees.length === e.regions.length,

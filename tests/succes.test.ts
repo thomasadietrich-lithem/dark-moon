@@ -42,7 +42,7 @@ test("menu Succès : catégories, couronnes gagnées et compte vers le seuil sui
 const fin = (x: Partial<EtatFinal> = {}): EtatFinal => ({
   victoire: true, cause: null, mode: "libre", mission: 1, faits: faitsNeufs(), debut: 0, jour: 400, lunes: [], influence: [60, 20, 20],
   peurMax: 70, popMax: 0, nourriture: 0, morts: 3, taxes: 1, combats: 0, monstres: 0, explorations: 0, batiments: 0, evenements: [], options: {},
-  regions: [{ biome: "pre", exploree: true }, { biome: "bois", exploree: false }], caverne: false, etoiles: [0, 0, 0, 0, 0], dejaGagne: false, ...x,
+  regions: [{ biome: "pre", exploree: true }, { biome: "bois", exploree: false }], etoiles: [0, 0, 0, 0, 0], dejaGagne: false, ...x,
 });
 const faits = (x: Partial<EtatFinal>) => bilanDesFaits(fin(x)).faits;
 const chapitre = (mission: number, x: Partial<EtatFinal> = {}) => faits({ mode: "campagne", mission, ...x });
@@ -62,6 +62,7 @@ test("succès simples : la condition écrite, et elle seule", () => {
   assert.deepEqual(chapitre(5, { peurMax: 50 }), []);
   assert.deepEqual(faits({ taxes: 0 }), ["main_legere"]);
   assert.deepEqual(faits({ regions: [{ biome: "landes", exploree: true }] }), ["terres_maudites", "carte_entiere"]);
+  assert.deepEqual(faits({ regions: [{ biome: "montagne", exploree: true }, { biome: "pre", exploree: false }] }), ["gueule_pierre"]);
   assert.ok(faits({ regions: Object.keys(BIOME_NOM).map((biome) => ({ biome, exploree: true })) }).includes("tous_biomes"));
   assert.deepEqual(chapitre(2, { etoiles: [5, 5, 5, 5, 5] }), ["couronne_lune"]);
   assert.deepEqual(chapitre(2, { options: { journal: 0, passeur: 1 } }), ["nom_dalle"]);
@@ -94,7 +95,7 @@ test("comptes : la meilleure partie pour les maximums, la somme pour les autres"
 
 test("chaque succès de la liste peut se gagner, jusqu'à la Collection", () => {
   const p = neuf(), tout = { influence: [85, 85, 85], monstres: 5000, combats: 5000, explorations: 5000, popMax: 5000, nourriture: 1e6, batiments: 5000,
-    jour: 40000, morts: 0, taxes: 0, peurMax: 10, etoiles: [5, 5, 5, 5, 5], dejaGagne: true, caverne: true,
+    jour: 40000, morts: 0, taxes: 0, peurMax: 10, etoiles: [5, 5, 5, 5, 5], dejaGagne: true,
     options: { journal: 0, passeur: 0 }, evenements: Array.from({ length: 200 }, (_, i) => `sec_${i}`), lunes: [100, 800, 890, 980, 1070, ...Array.from({ length: 200 }, (_, i) => 2000 + i)],
     regions: Object.keys(BIOME_NOM).map((biome) => ({ biome, exploree: true })) };
   const f = { ...faitsNeufs(), escouades: 500, niveau3: 500, trouvees: 500, impots: 1e6, barques: 500, glace: 1, terresMax: 50, decembre: 100 };
