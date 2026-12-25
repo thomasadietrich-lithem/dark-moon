@@ -11,7 +11,9 @@ import { TRAMES, textesTrame, type Trame } from "../src/data/trames";
 import { EN } from "../src/i18n/en";
 import { TERRAINS } from "../src/data/generation";
 import DESSINS from "../src/data/lieux_libres.json";
-import { lieuxMission, lieuxPoses, type CarteLieux } from "../src/core/lieux";
+import SECRETS from "../src/data/lieux_secrets.json";
+import { dessinsDeTrame, LIEUX_SECRETS, secretDe } from "../src/world/secrets";
+import { lieuxMission, lieuxPoses, lieuxSecrets, type CarteLieux } from "../src/core/lieux";
 import { existsSync } from "node:fs";
 import { Jeu } from "../src/core/jeu";
 import { jourMeteo } from "../src/core/meteo";
@@ -341,5 +343,36 @@ test("parties libres : chaque événement qui tue garde une option sans mort (D9
   for (const a of arrivees) {
     assert.equal(a.but, "annexer");
     assert.ok(course.objectifs.some((o) => o.mesure?.region === (a.tuile as unknown)), `${a.id} : village sans objectif`);
+  }
+});
+
+test("lieux secrets (D108) : une friche sur deux environ, un ou deux rares, jamais sur un lieu de l'intrigue, tirés par la graine", () => {
+  let vides = 0;
+  for (let g = 1; g <= 300; g++) {
+    const p = genererPartie(g), t = TERRAINS.find((x) => x.cle === p.terrain)!, s = p.scenario.secrets!;
+    assert.deepEqual(s, genererPartie(g).scenario.secrets, "même graine, mêmes lieux");
+    if (!s.length) { vides++; continue; }
+    const visibles = new Set(p.scenario.regions_visibles), roles = new Set(Object.values(p.roles ?? {}));
+    for (const x of s) {
+      assert.equal(t.cases[x.region].b, "friche");
+      assert.ok(!visibles.has(x.region) && !roles.has(x.region) && p.anneaux[x.region] > 0, `graine ${g} : ${x.id} mal placé`);
+    }
+    assert.equal(new Set(s.map((x) => x.region)).size, s.length);
+    const dessins = s.map((x) => secretDe(x.id)!.dessin), pris = dessinsDeTrame(p.trame ?? "");
+    assert.equal(new Set(dessins).size, dessins.length, "deux lieux du même dessin");
+    assert.ok(dessins.every((d) => !pris.has(d)), `graine ${g} : dessin de l'intrigue`);
+    const rares = s.filter((x) => secretDe(x.id)!.rare).length;
+    assert.ok(rares >= 1 && rares <= 2, `graine ${g} : ${rares} rares`);
+  }
+  // une trame qui ferme presque toute la carte (« Pas une terre de plus ») peut n'avoir aucune friche libre
+  assert.ok(vides < 45, `${vides} parties sans lieu secret`);
+  for (const l of LIEUX_SECRETS) {
+    assert.ok(l.dessin in DESSINS.lieux && l.evenement.o.length === 2 && l.evenement.id === l.id, l.id);
+    for (const x of [l.evenement.t, l.evenement.tx, ...l.evenement.o.map((o) => o[0])]) assert.ok((SECRETS.en as Record<string, string>)[x], `sans anglais : ${x}`);
+    // caché, puis trouvé, puis soigné ou vidé
+    const pose = (cachee: boolean, choix: Record<string, number>) => lieuxSecrets([{ region: 3, id: l.id }], (id) => secretDe(id)?.dessin, choix, { cachee: () => cachee });
+    assert.deepEqual(pose(true, {}), []);
+    assert.equal(pose(false, { [l.id]: 0 })[0].etat, "repris");
+    assert.notEqual(pose(false, { [l.id]: 1 })[0].etat, "repris");
   }
 });

@@ -51,8 +51,23 @@ function place(c: CarteDessin, id: number): [number, number] {
 /** D70 (Thomas, 2026-12-24 16 h 33 : « le relais de chasse, il est physiquement beaucoup trop grand ») : taille par dessin. */
 const ECHELLE_LIEU: Record<string, number> = { loge: 0.6, village_puits: 0.7 };
 
-function poser(g: CanvasRenderingContext2D, im: HTMLImageElement, c: CarteDessin, id: number, lieu = ""): void {
-  const k = (0.5 / DONNEES.px_par_px_sol_2560) * (ECHELLE_LIEU[lieu] ?? 1); // px d'image → unités de carte
+/**
+ * D108 (Thomas, 2026-12-25 : « l'échelle vis à vis de la citadelle. Les lieux secrets doivent être visibles, mais pas non
+ * plus énormes ») : taille des lieux secrets, par dessin.
+ */
+const ECHELLE_SECRET = 0.7;
+const ECHELLE_SECRETS: Record<string, number> = { terres_grasses: 0.5, camp: 0.6, village_puits: 0.5, ferme: 0.55, hautecombe: 0.55, croisee: 0.5 };
+/** Sol assombri sous un lieu secret : la friche est terne, un camp ou une tombe s'y perdait. */
+function assombrir(g: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  const d = g.createRadialGradient(x, y, r * 0.2, x, y, r);
+  d.addColorStop(0, "rgba(28,24,16,.38)");
+  d.addColorStop(1, "rgba(28,24,16,0)");
+  g.fillStyle = d;
+  g.fillRect(x - r, y - r, 2 * r, 2 * r);
+}
+
+function poser(g: CanvasRenderingContext2D, im: HTMLImageElement, c: CarteDessin, id: number, lieu = "", secret = false): void {
+  const k = (0.5 / DONNEES.px_par_px_sol_2560) * (secret ? ECHELLE_SECRETS[lieu] ?? ECHELLE_SECRET : ECHELLE_LIEU[lieu] ?? 1); // px d'image → unités de carte
   const w = im.naturalWidth * k, h = im.naturalHeight * k;
   const [dx, dy] = place(c, id), f = c.fiches[id];
   g.drawImage(im, f.x + dx - w / 2, f.y + dy - h / 2, w, h);
@@ -61,12 +76,16 @@ function poser(g: CanvasRenderingContext2D, im: HTMLImageElement, c: CarteDessin
 export function dessinerLieux(g: CanvasRenderingContext2D, lieux: LieuPose[], carte: CarteDessin, hiver: number): void {
   for (const l of lieux) {
     const im = image(`${l.lieu}_${l.etat}`);
-    if (im && hiver < 0.999) poser(g, im, carte, l.region, l.lieu);
+    if (im && l.secret) {
+      const [dx, dy] = place(carte, l.region), f = carte.fiches[l.region];
+      assombrir(g, f.x + dx, f.y + dy, im.naturalWidth * 0.5 * (0.5 / DONNEES.px_par_px_sol_2560) * (ECHELLE_SECRETS[l.lieu] ?? ECHELLE_SECRET));
+    }
+    if (im && hiver < 0.999) poser(g, im, carte, l.region, l.lieu, l.secret);
     // la version enneigée arrive et repart avec la neige du sol
     const nei = hiver > 0.01 ? image(`${l.lieu}_${l.etat}_hiver`) : null;
     if (nei) {
       g.globalAlpha = Math.min(1, hiver);
-      poser(g, nei, carte, l.region, l.lieu);
+      poser(g, nei, carte, l.region, l.lieu, l.secret);
       g.globalAlpha = 1;
     }
   }
@@ -79,7 +98,7 @@ export function dessinerLumieresLieux(g: CanvasRenderingContext2D, lieux: LieuPo
   g.globalAlpha = Math.min(1, n);
   for (const l of lieux) {
     const im = l.lumieres ? image(`${l.lieu}_${l.etat}_lumieres`) : null;
-    if (im) poser(g, im, carte, l.region, l.lieu);
+    if (im) poser(g, im, carte, l.region, l.lieu, l.secret);
   }
   g.restore();
 }

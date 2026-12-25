@@ -13,6 +13,7 @@ import {
 import { RESERVE } from "../data/scenarios/reserve";
 import { S01, type Scenario } from "../data/scenarios/s01";
 import { COMMUNS, FAMILLES, TRAMES, type RoleTrame, type Trame } from "../data/trames";
+import { dessinsDeTrame, tirerSecrets } from "./secrets";
 import { poserVariateurs } from "./variateurs";
 import { agesTrame, casesPrenables, objectifsTrame, placerRoles, remplacer, rolesVises } from "./trames";
 
@@ -248,6 +249,12 @@ function genererBase(graine: number, terrains: Terrain[], trame?: Trame): Partie
   if (trame) poserTrame(scenario, trame, rng, roles, age, niveauDe(graine), visibles, an, t);
   // une ou deux règles en plus, tirées à part (D12, Thomas, 2026-12-23)
   poserVariateurs(scenario, graine, niveauDe(graine), t, citadelle);
+  // lieux secrets cachés dans les friches, tirés à part (D108, Thomas, 2026-12-25)
+  const fermees = scenario as { regions_fermees?: number[]; fermees_jusqu_a?: { regions: number[] }[] };
+  scenario.secrets = tirerSecrets(graine, t, an, new Set([
+    citadelle, ...(scenario.regions_visibles ?? []), ...cases.map((c) => c.region), ...Object.values(roles ?? {}),
+    ...(fermees.regions_fermees ?? []), ...(fermees.fermees_jusqu_a ?? []).flatMap((f) => f.regions),
+  ]), dessinsDeTrame(trame?.id ?? ""));
   return { graine, terrain: t.cle, citadelle, age, niveau: niveauDe(graine), anneaux: an, cases, recherches, controle: controler(t, citadelle, age), scenario, trame: trame?.id, roles };
 }
 

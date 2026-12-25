@@ -4,9 +4,10 @@
  */
 import { EN } from "./en";
 import { COMMUNS, TRAMES } from "../data/trames";
+import SECRETS from "../data/lieux_secrets.json";
 
 /** Anglais des trames des parties libres : chaque fichier de trame porte le sien (champ « en »). */
-const EN_TRAMES: Record<string, string> = Object.assign({}, ...TRAMES.map((t) => t.en ?? {}), COMMUNS.en ?? {});
+const EN_TRAMES: Record<string, string> = Object.assign({}, ...TRAMES.map((t) => t.en ?? {}), COMMUNS.en ?? {}, SECRETS.en);
 
 export type Lang = "fr" | "en";
 let lang: Lang = "fr";

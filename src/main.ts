@@ -63,7 +63,8 @@ import { niveauDe } from "./world/generation";
 import { PLUIES_MULT, VARIATEURS } from "./data/variateurs";
 import { variateursHtml } from "./ui/variateurs";
 import { rafraichirTrame } from "./world/trames";
-import { lieuxMission, lieuxPoses, type CarteLieux } from "./core/lieux";
+import { ALERTE_SECRET, secretDe } from "./world/secrets";
+import { lieuxMission, lieuxPoses, lieuxSecrets, type CarteLieux } from "./core/lieux";
 import { caseCible, maillonManquant, type CarteCible, type MesureCible } from "./core/cible";
 import { guider, mesureDe, type EtatGuide, type Guide, type MesureGuide } from "./core/guide";
 import { variationDe } from "./data/cartes";
@@ -2207,7 +2208,7 @@ function draw(): void {
       possede: (id) => map.statuts.get(id) === "possede" && !(jeu.contestees ?? []).includes(id),
       tenue: (id) => jeu.bataille.bandes.some((b) => b.pv > 0 && b.tuile === id) || jeu.bataille.combats.some((c) => c.tuile === id),
     };
-    map.lieux = jeu.mode === "libre" ? lieuxPoses(SC as Parameters<typeof lieuxPoses>[0], TRAMES, carteLieux) : lieuxMission(SC as Parameters<typeof lieuxMission>[0], carteLieux);
+    map.lieux = jeu.mode === "libre" ? [...lieuxSecrets(SC.secrets ?? [], (id) => secretDe(id)?.dessin, jeu.optionsChoisies ?? {}, carteLieux), ...lieuxPoses(SC as Parameters<typeof lieuxPoses>[0], TRAMES, carteLieux)] : lieuxMission(SC as Parameters<typeof lieuxMission>[0], carteLieux);
     map.tours = jeu.tours ?? [];
     // C338 (Thomas, 2026-12-20 9 h 55) : une escouade au repos qui récolte sa case le montre : halo au sol sous les soldats
     // et « + » de la couleur de la production qui montent un peu partout sur la case
@@ -3972,9 +3973,9 @@ const evtOuverts = new Set<string>();
 const fenetresOuvertes: { jour: number; id: string; lune: boolean }[] = [];
 /** Lance un événement du scénario : pause, fenêtre, puis coûts, effets et suite de l'option choisie. */
 function lancerEvenement(id: string, sur: string, alerte?: { debut: number; duree: number }, force = false): void {
-  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? EV_GENERIQUES.find((x) => x.id === id);
+  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? EV_GENERIQUES.find((x) => x.id === id) ?? secretDe(id)?.evenement;
   if (!e || jeu.evenementsFaits.includes(id) || !evenement) return;
-  if (e.ty !== "L" || SC.metteur?.reglages) jeu.derniereFenetre = horloge.jour;
+  if ((e.ty !== "L" || SC.metteur?.reglages) && !secretDe(id)) jeu.derniereFenetre = horloge.jour;
   // C507 : journal des fenêtres ouvertes (essais du robot : jour depuis le début de la partie, id)
   if (!evtOuverts.has(id)) fenetresOuvertes.push({ jour: Math.round(horloge.jour - jeu.debutPartie), id, lune: e.ty === "L" });
   // la fenêtre d'événement passe devant tout : on referme les panneaux ouverts (économie, arbre, cercle, influence)
@@ -4234,16 +4235,16 @@ function agitation(): boolean {
   agiteDepuis ??= horloge.jour;
   return horloge.jour < agiteDepuis + CALME_ATTENTE_MAX;
 }
-function alerterEvenement(id: string, sur: string): void {
+function alerterEvenement(id: string, sur: string, duree = ALERTE_DUREE): void {
   if (jeu.evenementsFaits.includes(id) || jeu.alerteEvt || fenetreAttend() || agitation()) return;
-  jeu.alerteEvt = { id, sur, debut: horloge.jour, duree: ALERTE_DUREE };
+  jeu.alerteEvt = { id, sur, debut: horloge.jour, duree };
   son.jouer("alerte");
-  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? EV_GENERIQUES.find((x) => x.id === id);
+  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? EV_GENERIQUES.find((x) => x.id === id) ?? secretDe(id)?.evenement;
   journal.ajouter("alerte", e ? tr(e.t) : tr("Événement"), tr("Touchez le losange rouge."));
 }
 /** C222 (Thomas, 2026-12-19 11 h 23) : l'événement est touché, la notification qui disait de le toucher s'en va. */
 function retirerNotifAlerte(id: string): void {
-  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? EV_GENERIQUES.find((x) => x.id === id);
+  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? EV_GENERIQUES.find((x) => x.id === id) ?? secretDe(id)?.evenement;
   journal.retirer(e ? tr(e.t) : tr("Événement"), tr("Touchez le losange rouge."));
 }
 function ouvrirAlerte(): void {
@@ -4421,6 +4422,11 @@ function scenario(): void {
     // la règle reste lisible dans la cloche pendant toute la partie
     for (const v of VARIATEURS) if (jeu.regle(v.id)) journal.ajouter("objectif", tr(v.nom), tr(v.effet));
     return;
+  }
+  // D108 : un lieu secret vient d'être découvert ; son petit choix ne compte pas dans la cadence de l'histoire
+  if (jeu.mode === "libre" && !jeu.alerteEvt) {
+    const s = (SC.secrets ?? []).find((x) => !map.hidden.has(x.region) && !jeu.evenementsFaits.includes(x.id));
+    if (s) { alerterEvenement(s.id, `${tr("Lieu secret")} · ${dateTexte(jour)}`, ALERTE_SECRET); if (jeu.alerteEvt) return; }
   }
   // événements clés : le mois N de la partie (le mois 1 commence à l'arrivée)
   // ou au début / à la fin d'un objectif, avec un délai (prise en main, fil événements révision 16)

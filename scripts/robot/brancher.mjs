@@ -7,6 +7,7 @@ const AVANT = `import { installerRobot } from "../scripts/robot/cerveau";
 import { ecran as ecranRobot } from "../scripts/robot/espion";
 import { SELECTEURS as SELECTEURS_ROBOT } from "./ui/cibles";
 import { genererPartie as genererRobot } from "./world/generation";
+import { LIEUX_SECRETS } from "./world/secrets";
 `;
 const APRES = `
 const annonceVraie = dessinerAnnonce;
@@ -21,7 +22,7 @@ installerRobot({
   purifier: (id: number) => (typeof choixPurifier === "function" ? choixPurifier(id) : null),
   toucher: jeuTap, prendreEscouade: (id: number) => { escouadeChoisie = id; }, vitesse: (n: number) => { horloge.vitesse = VITESSES[n - 1]; },
   regionDe: (x: number, y: number) => map.regionAt(x * 0.8, y * 0.8),
-  evenements: () => [...SC.evenements, ...(SC.lunes_sang ?? []), ...EV_INFLUENCE, EV_GATEE, ...EV_GENERIQUES],
+  evenements: () => [...SC.evenements, ...(SC.lunes_sang ?? []), ...EV_INFLUENCE, EV_GATEE, ...EV_GENERIQUES, ...LIEUX_SECRETS.map((l) => l.evenement)],
   // le chevron (ou la flèche au bord) peint depuis la dernière lecture : ce qu'il montre à l'écran, sinon rien
   chevron: () => { const [x, y] = flecheDbg; flecheDbg = [NaN, NaN]; return Number.isFinite(x) ? [x, y] : null; },
   // éléments animés à cet instant : cases éclairées par l'objectif, et tout ce qui gigote dans la page

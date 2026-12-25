@@ -57,6 +57,8 @@ export interface Scenario {
   /** Alertes retenues jusqu'à un objectif (fil événements, s01 rév. 41) : sans ce champ, comportement habituel. */
   alertes?: Record<string, { des?: { objectif: string; moment: "debut" | "fin" }; titre?: string; texte?: string; note?: string }>;
   /** Attaques écrites dans l'atelier (révision 10) : une bande qui arrive à un moment donné du scénario. */
+  /** D108 : lieux secrets de la partie libre (région → lieu), tirés par la graine (src/world/secrets.ts). */
+  secrets?: { region: number; id: string }[];
   attaques?: { id: string; quand: string; objectif?: string; delai_jours?: number; famille: string; cranes: number; tuile: number; but?: string; surprise?: boolean; /** D97 : l'attaque n'a pas lieu si le joueur tient déjà la case (« Avant eux »). */ si_libre?: boolean; note?: string }[];
   /** Réactions (fil événements, 2026-12-18) : courte fiche sans décision, juste après une option ; effets à la fermeture. */
   reactions?: { id: string; t: string; th: string; tx: string; effets?: Effets; bouton: string; usure?: number; gravure?: string }[];

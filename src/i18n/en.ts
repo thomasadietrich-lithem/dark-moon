@@ -396,6 +396,7 @@ export const EN: Record<string, string> = {
   "Lui laisser une offrande": "Leave it an offering",
   "Abandonner les champs": "Abandon the fields",
   "Événement": "Event",
+  "Lieu secret": "Secret place",
   "Suite": "Follow-up",
   "Découverte": "Discovery",
   "GRATUIT": "FREE",

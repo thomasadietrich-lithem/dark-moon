@@ -6,7 +6,7 @@ import DONNEES from "../data/lieux_libres.json";
 import type { Trame } from "../data/trames";
 
 export type EtatLieu = "occupe" | "souille" | "abandon" | "trouve" | "coupe" | "repris";
-export interface LieuPose { region: number; lieu: string; etat: EtatLieu; lumieres: boolean }
+export interface LieuPose { region: number; lieu: string; etat: EtatLieu; lumieres: boolean; /** D108 : lieu secret, dessiné plus petit. */ secret?: boolean }
 export interface CarteLieux {
   cachee: (id: number) => boolean;
   /** À vous et pas disputée. */
@@ -38,6 +38,20 @@ export function lieuxPoses(sc: { trame?: string; noms_lieux?: Record<number, str
     out.push({ region, lieu: l[0], etat, lumieres: !!l[1].etats[etat] });
   }
   return out;
+}
+
+/**
+ * D108 : lieux secrets déjà trouvés. Avant le choix, le lieu est tel qu'on l'a découvert ; soigné (première option), il
+ * reprend vie et s'éclaire la nuit ; vidé, il reste à l'abandon.
+ */
+export function lieuxSecrets(secrets: { region: number; id: string }[], dessinDe: (id: string) => string | undefined, choix: Record<string, number>, c: Pick<CarteLieux, "cachee">): LieuPose[] {
+  const libre: CarteLieux = { ...c, possede: () => false, isolee: () => false, tenue: () => false };
+  return secrets.flatMap(({ region, id }) => {
+    const lieu = dessinDe(id);
+    if (!lieu || !(lieu in LIEUX) || c.cachee(region)) return [];
+    const etat: EtatLieu = choix[id] === 0 ? "repris" : etatLieu(LIEUX[lieu].etats, region, libre);
+    return [{ region, lieu, etat, lumieres: !!LIEUX[lieu].etats[etat], secret: true }];
+  });
 }
 
 /** Lieu dessiné d'une mission de campagne (FORMAT_SCENARIO.md, « Lieu dessiné sur sa case ») : l'état une fois la case explorée, puis à nous. */
