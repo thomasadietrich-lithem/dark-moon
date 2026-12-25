@@ -36,7 +36,14 @@ export const EV_GENERIQUES: (Evenement & { saisons?: string[]; declencheur?: { m
     },
     {},
     {
-     "role": "neutre"
+     "role": "neutre",
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vos morts sont enterrés hors les murs. La fièvre a quitté la rue des Tanneurs."
+     }
     }
    ],
    [
@@ -105,7 +112,14 @@ export const EV_GENERIQUES: (Evenement & { saisons?: string[]; declencheur?: { m
      "p": -1
     },
     {
-     "role": "neutre"
+     "role": "neutre",
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez rendu les habits des morts aux familles. La veuve a enterré le manteau avec son mari."
+     }
     }
    ],
    [
@@ -121,7 +135,8 @@ export const EV_GENERIQUES: (Evenement & { saisons?: string[]; declencheur?: { m
        30,
        45
       ],
-      "texte": "Vous avez laissé le fossoyeur vendre les habits des morts. La veuve l'a tué devant son étal."
+      "texte": "Vous avez laissé le fossoyeur vendre les habits des morts. La veuve l'a tué devant son étal.",
+      "ecran": true
      },
      "morts": 1,
      "role": "pire"
@@ -172,7 +187,17 @@ export const EV_GENERIQUES: (Evenement & { saisons?: string[]; declencheur?: { m
      "p": -1
     },
     {
-     "role": "neutre"
+     "role": "neutre",
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez payé une famille pour garder les trois orphelins. Elle ne veut plus de votre argent, et les élève comme les siens.",
+      "gain": {
+       "or": 2
+      }
+     }
     }
    ],
    [
@@ -234,7 +259,14 @@ export const EV_GENERIQUES: (Evenement & { saisons?: string[]; declencheur?: { m
     },
     {},
     {
-     "role": "neutre"
+     "role": "neutre",
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez fait clouer tous les cercueils. Depuis, aucune tombe ne s'est rouverte."
+     }
     }
    ],
    [
@@ -249,7 +281,8 @@ export const EV_GENERIQUES: (Evenement & { saisons?: string[]; declencheur?: { m
        30,
        45
       ],
-      "texte": "Vous avez caché qu'une tombe s'était ouverte. Le fossoyeur a tout raconté, et plus personne ne sort après le coucher du soleil."
+      "texte": "Vous avez caché qu'une tombe s'était ouverte. Le fossoyeur a tout raconté, et plus personne ne sort après le coucher du soleil.",
+      "ecran": true
      },
      "role": "pire"
     }
@@ -297,7 +330,17 @@ export const EV_GENERIQUES: (Evenement & { saisons?: string[]; declencheur?: { m
      "p": -1
     },
     {
-     "role": "neutre"
+     "role": "neutre",
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez payé la dette du père. Son fils de huit ans vous a apporté les premières pièces qu'il a gagnées.",
+      "gain": {
+       "or": 2
+      }
+     }
     }
    ],
    [
@@ -361,7 +404,14 @@ export const EV_GENERIQUES: (Evenement & { saisons?: string[]; declencheur?: { m
      "c": -1
     },
     {
-     "role": "neutre"
+     "role": "neutre",
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vos feux ont dégelé la terre, et chaque mort a sa tombe. Les familles peuvent enfin faire leur deuil."
+     }
     }
    ],
    [
@@ -395,4 +445,4 @@ export const EV_GENERIQUES: (Evenement & { saisons?: string[]; declencheur?: { m
   ]
  }
 ];
-export const REVISION_GENERIQUES = 3;
+export const REVISION_GENERIQUES = 5;

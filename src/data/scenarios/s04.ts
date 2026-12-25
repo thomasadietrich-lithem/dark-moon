@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 46,
+ "revision": 48,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -280,6 +280,13 @@ export const S04: Scenario = {
      {
       "gain": {
        "or": 6
+      },
+      "retour": {
+       "jours": [
+        10,
+        20
+       ],
+       "texte": "Dame Ysolde a ouvert la chambre de messire Aymeric. Elle en est sortie sans un mot, puis a fait murer la porte."
       }
      }
     ],
@@ -289,6 +296,15 @@ export const S04: Scenario = {
      {
       "m": 2,
       "p": -1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Les gardes du capitaine Gautier dorment dans la tour. Ils entendent marcher dans la chambre vide."
+      }
      }
     ],
     [
@@ -298,6 +314,15 @@ export const S04: Scenario = {
       "a": 1,
       "m": 1,
       "c": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez gardé la clé de la chambre. Chaque matin, la serrure porte de nouvelles rayures."
+      }
      }
     ]
    ]
@@ -318,6 +343,16 @@ export const S04: Scenario = {
      {},
      {
       "a": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez rétabli l'impôt. Pour le payer, trois familles ont vendu leurs lits.",
+       "ecran": true
+      }
      }
     ],
     [
@@ -326,6 +361,18 @@ export const S04: Scenario = {
      {
       "a": -1,
       "p": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez gardé le registre secret. Un clerc l'a recopié, et la liste des morts circule au marché.",
+       "effets": {
+        "p": 1
+       }
+      }
      }
     ]
    ],
@@ -348,6 +395,15 @@ export const S04: Scenario = {
      {},
      {
       "a": 2
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Dame Ysolde parle la première au conseil. Elle a fait changer les chaises, et la vôtre est la plus basse."
+      }
      }
     ],
     [
@@ -355,6 +411,15 @@ export const S04: Scenario = {
      {},
      {
       "m": 2
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le capitaine Gautier parle le premier au conseil. Deux soldats se tiennent maintenant derrière votre chaise."
+      }
      }
     ],
     [
@@ -362,6 +427,15 @@ export const S04: Scenario = {
      {},
      {
       "c": 2
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le prêtre Odon parle le premier au conseil. Chaque séance commence par une longue prière, et vous attendez votre tour."
+      }
      }
     ]
    ],
@@ -613,7 +687,8 @@ export const S04: Scenario = {
         30,
         45
        ],
-       "texte": "Une acheteuse a rapporté le sien. Il réclamait l'autre."
+       "texte": "Une acheteuse a rapporté le sien. Il réclamait l'autre.",
+       "ecran": true
       },
       "role": "dur"
      }
@@ -719,7 +794,8 @@ export const S04: Scenario = {
         30,
         45
        ],
-       "texte": "Trois autres ont quitté leur poste. La porte est restée ouverte jusqu'à l'aube."
+       "texte": "Trois autres ont quitté leur poste. La porte est restée ouverte jusqu'à l'aube.",
+       "ecran": true
       },
       "role": "pire"
      }
@@ -797,6 +873,15 @@ export const S04: Scenario = {
      },
      {
       "p": -1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Les feux ont brûlé toute la nuit au bord de l'étang. Au matin, des traces de pas s'arrêtaient juste avant la lumière."
+      }
      }
     ],
     [
@@ -807,6 +892,15 @@ export const S04: Scenario = {
      {
       "m": 2,
       "p": -1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La milice a gardé l'étang toute la nuit. Un soldat dit avoir reconnu son frère mort parmi les ombres."
+      }
      }
     ],
     [
@@ -815,6 +909,15 @@ export const S04: Scenario = {
      {
       "p": 2,
       "a": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez gardé les portes fermées. Les ombres de l'étang ont gratté au mur jusqu'à l'aube."
+      }
      }
     ]
    ],
@@ -1096,5 +1199,9 @@ export const S04: Scenario = {
    3
   ]
  ],
+ "cadence": {
+  "corps_max": 1,
+  "influence_des": 2
+ },
  "carte_variation": "avalune_4"
 } as unknown as Scenario;

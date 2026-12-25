@@ -4683,7 +4683,8 @@ function scenario(): void {
   // C493 (Thomas, 2026-12-21 18 h 45 : « quand il y a des corps : événement > 15 jours ») : après des morts, l'événement
   // « corps » se lève N jours plus tard, une fois par vague (une vague = les morts depuis la dernière fois qu'il a été réglé)
   // D74 (Thomas, 2026-12-24) : six fiches à tour de rôle au lieu d'une ; le repos CORPS_REPOS (audit 23/12, constat 17) vaut pour toutes
-  if (jeu.mission !== 1) {
+  // D114 : `cadence.corps_max` borne le nombre de ces fiches dans la partie
+  if (jeu.mission !== 1 && (jeu.corpsVues?.length ?? 0) < (SC.cadence?.corps_max ?? Infinity)) {
     const vues = (jeu.corpsVues ??= []);
     const fiches = EV_GENERIQUES.filter((g) => g.declencheur);
     const g = ficheDesMorts(fiches, vues, jeu.graine ? jeu.graine : jeu.mission - 2, saisonDu(jour));
@@ -4708,7 +4709,8 @@ function scenario(): void {
     const FAC: ["a" | "m" | "c", "aristocrates" | "miliciens" | "clerge"][] = [["a", "aristocrates"], ["m", "miliciens"], ["c", "clerge"]];
     for (const [c, f] of FAC) {
       const niv = niveauInfluence(jeu.influence[f]);
-      if (niv === null || jeu.alea() >= CHANCE_NIVEAU[niv]) continue;
+      // D114 : `cadence.influence_des` tait les premiers paliers ; l'abandon (niveau 0) reste raconté
+      if (niv === null || (niv > 0 && niv < (SC.cadence?.influence_des ?? 1)) || jeu.alea() >= CHANCE_NIVEAU[niv]) continue;
       // C448 (Thomas, 2026-12-21 10 h 39 : « La question de Gautier ne doit arriver qu'en hiver ») : une fiche à saisons n'est
       // tirée que pendant ses saisons ; hors saison elle reste pour plus tard (en été figé, mission 1, jamais)
       const saison = saisonDu(jour);

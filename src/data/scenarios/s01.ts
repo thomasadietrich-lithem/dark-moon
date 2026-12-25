@@ -5,7 +5,7 @@
  * Coûts : or, nou (nourriture), bois. Carte en coordonnées 1600 × 900 (×0,8 pour la carte du jeu).
  */
 export type Effets = Partial<Record<"a" | "m" | "c" | "p", number>>;
-export type Option = [string, Record<string, number>, Effets, { suite?: [string, number]; gain?: Record<string, number | string>; reaction?: string; objectif_ajoute?: string; /** C485 : perte fixe ou en pourcentage du stock. */ perte?: Record<string, number>; perte_pct?: Record<string, number>; /** C493 : option « ? » : une issue tirée au hasard. */ mystere?: { issues: { effets?: Record<string, number>; gain?: Record<string, number>; perte_pct?: Record<string, number>; texte?: string }[]; note?: string }; notification?: { titre: string; texte: string }; /** s01 rév. 44 : gain de plus si une option précise a été prise à un autre événement. */ bonus_si_choix?: { evenement: string; option: number; gain: Record<string, number>; note?: string }; /** Choix durs (2026-12-22) : habitants tués, ligne de cloche plus tard, rôle pour les essais. */ morts?: number; retour?: { jours?: [number, number]; texte: string }; role?: string }?];
+export type Option = [string, Record<string, number>, Effets, { suite?: [string, number]; gain?: Record<string, number | string>; reaction?: string; objectif_ajoute?: string; /** C485 : perte fixe ou en pourcentage du stock. */ perte?: Record<string, number>; perte_pct?: Record<string, number>; /** C493 : option « ? » : une issue tirée au hasard. */ mystere?: { issues: { effets?: Record<string, number>; gain?: Record<string, number>; perte_pct?: Record<string, number>; texte?: string }[]; note?: string }; notification?: { titre: string; texte: string }; /** s01 rév. 44 : gain de plus si une option précise a été prise à un autre événement. */ bonus_si_choix?: { evenement: string; option: number; gain: Record<string, number>; note?: string }; /** Choix durs (2026-12-22) : habitants tués, ligne de cloche plus tard, rôle pour les essais. */ morts?: number; retour?: { jours?: [number, number]; texte: string; /** D114 : fenêtre « Conséquence », avec ses effets réels. */ ecran?: boolean; effets?: Effets; gain?: Record<string, number> }; role?: string }?];
 export interface Evenement { id: string; t: string; th: string; ty: string; an?: number[]; tx: string; o: Option[]; rang?: number; /** Gravure à l'encre (claude/maquettes_menus/parchemins_s01/g_<id>.png, fil événements, révision 9) ; null = à faire. */ gravure?: string | null; /** Usure du parchemin, 0 à 3 (taches, bords brûlés, sang). */ usure?: number; /** Notes libres de l'atelier, ignorées par le jeu. */ [note: `note${string}`]: unknown }
 export interface ElementCarte { el: string; x: number; y: number; l?: string; d?: string; region?: number }
 export type EtatDevoilement = "cache" | "grise" | "allume";
@@ -25,6 +25,8 @@ export interface LuneSangDate { rang?: number; objectif: string; moment?: string
 
 export interface Scenario {
   /** C507 : étiquettes du metteur en scène (réserves d'événements, attaques et lunes à jour tiré par la graine). */
+  /** D114 (Thomas, 2026-12-25, « Oui, réduire ») : vagues de morts racontées au plus, et premier palier d'influence raconté (1 = 50 %, 2 = 70 %). */
+  cadence?: { corps_max?: number; influence_des?: number; note?: string };
   metteur?: import("../../sim/metteur").MetteurScenario;
   id: string; revision?: number; themes?: string[]; campagne: string; mission: number; titre: string; recit: string;
   /** Ressources de départ de la mission, fixes (Thomas, 2026-12-18 : en campagne, « un montant fixe », choisi mission par mission). */
@@ -79,7 +81,7 @@ export interface Scenario {
 
 export const S01: Scenario = {
  "id": "s01",
- "revision": 67,
+ "revision": 68,
  "campagne": "La Lune Noire",
  "mission": 1,
  "depart": {
@@ -227,12 +229,30 @@ export const S01: Scenario = {
     [
      "Conserver la lettre et en prendre connaissance plus tard",
      {},
-     {}
+     {},
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez gardé la lettre du duc. Une nuit, quelqu'un a ouvert votre armoire, l'a lue, puis l'a remise à sa place."
+      }
+     }
     ],
     [
      "La brûler sans l'ouvrir. C'est vous l'autorité dans la région désormais.",
      {},
-     {}
+     {},
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez brûlé la lettre du duc. Un garde a raconté la scène, et plus personne ne discute vos ordres."
+      }
+     }
     ]
    ],
    "usure": 0,
@@ -274,7 +294,16 @@ export const S01: Scenario = {
     [
      "Le ranger avec ses affaires",
      {},
-     {}
+     {},
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez rangé le carnet de messire Aymeric. Cette nuit, quelqu'un en a arraché la dernière page."
+      }
+     }
     ]
    ],
    "usure": 0,
@@ -301,13 +330,29 @@ export const S01: Scenario = {
      {
       "gain": {
        "explore": 17
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le passeur Thibaut a bu tout votre or à la taverne. Il répète que messire Aymeric pleurait pendant la traversée."
       }
      }
     ],
     [
      "Chercher un autre passage",
      {},
-     {}
+     {},
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous n'avez pas payé le passeur Thibaut. Il est parti de nuit avec le cheval de messire Aymeric."
+      }
+     }
     ]
    ],
    "usure": 0,
@@ -345,7 +390,16 @@ export const S01: Scenario = {
     [
      "Le laisser attendre",
      {},
-     {}
+     {},
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez laissé le chien de messire Aymeric sur la rive. Il est mort là, face à l'eau."
+      }
+     }
     ]
    ],
    "usure": 0,
@@ -370,6 +424,14 @@ export const S01: Scenario = {
       "gain": {
        "bois": 5,
        "nou": 3
+      },
+      "retour": {
+       "jours": [
+        0,
+        0
+       ],
+       "texte": "Dans une botte du camp, vos hommes ont trouvé un billet. Il dit : « Ne dormez pas ici. »",
+       "ecran": true
       }
      }
     ],

@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 71,
+ "revision": 73,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -271,6 +271,15 @@ export const S05: Scenario = {
      {},
      {
       "a": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez caché la page de messire Aymeric. Les pêcheurs ont peint la même lune noire sur leurs portes."
+      }
      }
     ]
    ],
@@ -296,6 +305,15 @@ export const S05: Scenario = {
      {
       "c": 1,
       "p": -2
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Depuis la procession, les familles laissent une lanterne allumée à leur fenêtre toute la nuit."
+      }
      }
     ],
     [
@@ -305,6 +323,15 @@ export const S05: Scenario = {
      },
      {
       "p": -1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vos torches ont éclairé la procession jusqu'à la dernière ferme. Tout le monde est rentré."
+      }
      }
     ],
     [
@@ -313,6 +340,15 @@ export const S05: Scenario = {
      {
       "c": -1,
       "p": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez interdit la procession. Une ferme isolée n'allume plus sa lampe le soir, et personne n'ose aller voir."
+      }
      }
     ]
    ],
@@ -343,7 +379,8 @@ export const S05: Scenario = {
         30,
         45
        ],
-       "texte": "Le voleur a allumé le feu d'alerte et n'est pas revenu. Il volait du poisson pour nourrir sa fille."
+       "texte": "Le voleur a allumé le feu d'alerte et n'est pas revenu. Il volait du poisson pour nourrir sa fille.",
+       "ecran": true
       },
       "role": "dur"
      }
@@ -415,7 +452,8 @@ export const S05: Scenario = {
         30,
         45
        ],
-       "texte": "Rayés de la liste, trois vieux sont morts de faim. La mère de dame Ysolde est morte la première."
+       "texte": "Rayés de la liste, trois vieux sont morts de faim. La mère de dame Ysolde est morte la première.",
+       "ecran": true
       },
       "role": "dur"
      }
@@ -432,7 +470,17 @@ export const S05: Scenario = {
       "gain": {
        "nou": 10
       },
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez acheté la réserve de dame Ysolde, et les vieux mangent à leur faim. Sa mère vous offre une bague.",
+       "gain": {
+        "or": 4
+       }
+      }
      }
     ],
     [
@@ -500,7 +548,14 @@ export const S05: Scenario = {
       "gain": {
        "fer": 2
       },
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        10,
+        20
+       ],
+       "texte": "Le plan du vieux forgeron est juste. Il y a marqué l'endroit où ses onze camarades sont morts."
+      }
      }
     ],
     [
@@ -510,7 +565,14 @@ export const S05: Scenario = {
       "p": 1
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez renvoyé le vieux forgeron. Il est redescendu seul dans la mine, et n'est pas remonté."
+      }
      }
     ]
    ],
@@ -536,6 +598,15 @@ export const S05: Scenario = {
      {
       "c": 1,
       "p": -2
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Les veilleurs du prêtre Odon ont mangé à leur faim. Ils gardent le feu du temple allumé chaque nuit."
+      }
      }
     ],
     [
@@ -543,6 +614,15 @@ export const S05: Scenario = {
      {},
      {
       "c": -1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez renvoyé les veilleurs chez eux. Le prêtre Odon veille seul, et n'ouvre plus la porte du temple."
+      }
      }
     ]
    ],
@@ -587,7 +667,14 @@ export const S05: Scenario = {
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez promis des murs aux familles, et elles sont restées. Chaque matin, elles viennent voir si le chantier avance."
+      }
      }
     ],
     [
@@ -634,7 +721,17 @@ export const S05: Scenario = {
       "gain": {
        "population": 4
       },
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez accueilli les quatre familles de pêcheurs. Elles vous donnent une part de leur poisson.",
+       "gain": {
+        "nourriture": 4
+       }
+      }
      }
     ],
     [
@@ -709,7 +806,8 @@ export const S05: Scenario = {
         30,
         45
        ],
-       "texte": "À la carrière, les enfants travaillent dans les passages trop étroits pour les adultes. Hier, l'un d'eux s'est effondré juste derrière eux."
+       "texte": "À la carrière, les enfants travaillent dans les passages trop étroits pour les adultes. Hier, l'un d'eux s'est effondré juste derrière eux.",
+       "ecran": true
       },
       "role": "dur"
      }
@@ -726,7 +824,17 @@ export const S05: Scenario = {
       "gain": {
        "population": 5
       },
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous n'avez employé que les adultes à la carrière. Pour vous remercier, ils ont taillé de la pierre en plus.",
+       "gain": {
+        "pierre": 2
+       }
+      }
      }
     ],
     [
@@ -794,7 +902,14 @@ export const S05: Scenario = {
       "gain": {
        "nourriture": 6
       },
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le sel acheté plus loin a sauvé le poisson. Le colporteur a pu repartir avec sa famille malade."
+      }
      }
     ],
     [
@@ -807,7 +922,14 @@ export const S05: Scenario = {
       "perte_pct": {
        "nourriture": 25
       },
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez laissé le poisson se perdre. Des familles l'ont mangé quand même, et elles sont malades."
+      }
      }
     ]
    ],
@@ -833,6 +955,15 @@ export const S05: Scenario = {
      },
      {
       "m": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vos rondes ont trouvé des traces de pas autour des murs. Les chiens ont arrêté de hurler la nuit suivante."
+      }
      }
     ],
     [
@@ -842,6 +973,15 @@ export const S05: Scenario = {
      },
      {
       "c": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le prêtre Odon a béni les chenils. Les chiens ne hurlent plus, mais ils refusent de sortir la nuit."
+      }
      }
     ],
     [
@@ -849,6 +989,18 @@ export const S05: Scenario = {
      {},
      {
       "p": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez fait taire les chiens. Un voleur en a profité, et aucun d'eux n'a aboyé.",
+       "gain": {
+        "or": -3
+       }
+      }
      }
     ]
    ],
@@ -925,18 +1077,48 @@ export const S05: Scenario = {
      },
      {
       "p": -1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le grand feu des pêcheurs s'est vu de tout le lac. Une barque perdue a retrouvé la rive, avec deux survivants.",
+       "gain": {
+        "population": 2
+       }
+      }
      }
     ],
     [
      "Leur laisser la soirée, sans /w",
      {},
-     {}
+     {},
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Les pêcheurs ont brûlé leurs vieilles barques pour faire leur feu. Ils ont chanté jusqu'à l'aube."
+      }
+     }
     ],
     [
      "Interdire le feu au bord du lac",
      {},
      {
       "m": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez interdit le feu des pêcheurs. Ils ont veillé dans le noir, et l'un d'eux a disparu avant l'aube."
+      }
      }
     ]
    ],
@@ -960,6 +1142,15 @@ export const S05: Scenario = {
      },
      {
       "p": -1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le vieux conteur est resté. Les enfants connaissent maintenant par cœur l'histoire de la nuit sans lune."
+      }
      }
     ],
     [
@@ -967,12 +1158,30 @@ export const S05: Scenario = {
      {},
      {
       "a": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le vieux conteur a mangé à la table du conseil. En voyant le sceau de messire Aymeric, il s'est tu."
+      }
      }
     ],
     [
      "Le laisser repartir",
      {},
-     {}
+     {},
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez laissé partir le vieux conteur. Vos gardes ont retrouvé son bâton sur la route, mais pas lui."
+      }
+     }
     ]
    ],
    "gravure": "obj_plume"
@@ -1059,6 +1268,15 @@ export const S05: Scenario = {
      },
      {
       "p": -2
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Les feux ont brûlé toute la nuit au bord du lac. Depuis, les traces de pas s'arrêtent au bord de l'eau."
+      }
      }
     ],
     [
@@ -1069,6 +1287,15 @@ export const S05: Scenario = {
      {
       "m": 1,
       "p": -1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La garnison a gardé le bord du lac. En retournant les barques, les soldats en ont trouvé une pleine de terre."
+      }
      }
     ],
     [
@@ -1077,6 +1304,15 @@ export const S05: Scenario = {
      {
       "c": 1,
       "p": 2
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez fermé les portes pendant la lune rouge. Un pêcheur est resté dehors, et il a frappé jusqu'à minuit."
+      }
      }
     ]
    ],
@@ -1123,7 +1359,14 @@ export const S05: Scenario = {
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vos veilleurs ont gardé les tombes chaque nuit. On ne gratte plus, et le fossoyeur a repris son travail."
+      }
      }
     ],
     [
@@ -1167,6 +1410,15 @@ export const S05: Scenario = {
      },
      {
       "p": -2
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez allumé tous les feux sous la Lune Noire. Des voyageurs perdus les ont vus, et ont trouvé vos portes."
+      }
      }
     ],
     [
@@ -1177,15 +1429,33 @@ export const S05: Scenario = {
      {
       "c": 2,
       "p": -2
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez tout donné au temple. Le prêtre Odon y fait dormir les enfants, autour du seul feu qui reste."
+      }
      }
     ],
     [
      "Attendre",
      {},
      {
-      "p": 3,
+      "p": 2,
       "a": 1,
       "m": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez attendu sans rien faire. Des familles brûlent leurs portes pour garder un peu de lumière."
+      }
      }
     ]
    ],
@@ -1624,7 +1894,7 @@ export const S05: Scenario = {
     65
    ],
    "fondApres": 120,
-   "fondMax": 2,
+   "fondMax": 1,
    "corpsRepos": 120
   },
   "note_reglages": "Thomas, 2026-12-22 10 h 52 : « la cadence d'événements est quand même assez élevée sur le scénario 5 ». Robot, 12 parties : 11 victoires avant et après ; fenêtres des 6 premiers mois de 7,5 à 5. Validé par Thomas à 11 h 13 (carte « Oui, les deux »). Champ à coder par le fil DÉMO."
@@ -1658,6 +1928,10 @@ export const S05: Scenario = {
   "cotes_differents": true,
   "note": "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. » Une bande sort dès l'ouverture de la fin, puis une autre 15 jours après la mort de la précédente, jusqu'à ce que le but soit atteint.",
   "note_flux": "Thomas, 2026-12-24 17 h 11 (D93) : « légèrement augmenter le flux de squelettes sur l'objectif 9 ». 15 → 10 jours, toujours une bande à la fois et 2 crânes."
+ },
+ "cadence": {
+  "corps_max": 2,
+  "influence_des": 2
  },
  "carte_variation": "avalune_5"
 } as unknown as Scenario;

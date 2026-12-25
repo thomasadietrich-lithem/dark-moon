@@ -51,6 +51,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     },
     {
      "a": -1
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Dame Ysolde ne paie plus d'impôt. Deux autres familles nobles demandent la même faveur."
+     }
     }
    ],
    [
@@ -60,6 +69,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     },
     {
      "a": -1
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez donné du bois à dame Ysolde. Elle l'a revendu au marché, deux fois plus cher."
+     }
     }
    ],
    [
@@ -67,6 +85,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     {},
     {
      "a": 2
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous aviez promis de réfléchir aux doléances de dame Ysolde. Elle répète votre promesse à chaque dîner, et les nobles en rient."
+     }
     }
    ]
   ],
@@ -98,6 +125,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     {
      "a": -2,
      "m": 1
+    },
+    {
+     "retour": {
+      "jours": [
+       10,
+       20
+      ],
+      "texte": "Les gardes que vous avez payés vous ont ouvert la porte du conseil. Les nobles y parlaient déjà de votre remplaçant."
+     }
     }
    ],
    [
@@ -108,6 +144,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     {
      "a": -1,
      "p": 1
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Les nobles vous ont laissé une place à leur conseil. Depuis, ils se réunissent ailleurs, sans vous dire où."
+     }
     }
    ],
    [
@@ -115,6 +160,18 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     {},
     {
      "a": 3
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez attendu devant la porte du conseil. Les nobles ont voté sans vous, et ont baissé leur propre impôt.",
+      "gain": {
+       "or": -4
+      }
+     }
     }
    ]
   ],
@@ -143,6 +200,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
      "a": -3,
      "m": 2,
      "p": 1
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez fait arrêter dame Ysolde, puis vous avez dû la libérer. Les nobles baissent les yeux quand vous passez."
+     }
     }
    ],
    [
@@ -152,6 +218,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     },
     {
      "a": -2
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez donné la moitié du trésor aux nobles. Ils ont brûlé l'épouvantail, mais ils ont gardé la couronne."
+     }
     }
    ],
    [
@@ -159,6 +234,16 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     {},
     {
      "a": 4
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez ri de l'épouvantail avec les nobles. Le lendemain, il portait une corde autour du cou.",
+      "ecran": true
+     }
     }
    ]
   ],
@@ -193,6 +278,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     },
     {
      "a": 1
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez promis une rente aux trois familles nobles. Elles sont revenues, avec la moitié des chevaux."
+     }
     }
    ],
    [
@@ -204,6 +298,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     {
      "a": 1,
      "m": 1
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Le capitaine Gautier a ramené les trois familles nobles. Elles sont rentrées à pied, derrière leurs chevaux."
+     }
     }
    ],
    [
@@ -212,6 +315,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     {
      "p": 2,
      "c": 1
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez laissé partir trois familles nobles. Des sans-abri dorment maintenant dans leurs salles vides."
+     }
     }
    ]
   ],
@@ -245,6 +357,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     },
     {
      "m": -1
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez doublé la solde de la garde. Aucun soldat ne manque plus à la relève."
+     }
     }
    ],
    [
@@ -255,6 +376,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     {
      "m": -1,
      "a": 1
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "La garde a mangé la part des nobles. Dame Ysolde a fait compter les couverts d'argent, et il en manque six."
+     }
     }
    ],
    [
@@ -262,6 +392,18 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     {},
     {
      "m": 2
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous n'avez pas répondu au capitaine Gautier. Deux gardes ont quitté leur poste, et on a volé dans le trésor.",
+      "gain": {
+       "or": -4
+      }
+     }
     }
    ]
   ],
@@ -303,7 +445,8 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
        30,
        45
       ],
-      "texte": "Depuis la pendaison, les autres patrouilles refusent de sortir la nuit. Plus personne ne surveille les rues."
+      "texte": "Depuis la pendaison, les autres patrouilles refusent de sortir la nuit. Plus personne ne surveille les rues.",
+      "ecran": true
      },
      "role": "dur"
     }
@@ -317,7 +460,14 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
      "m": -1
     },
     {
-     "role": "neutre"
+     "role": "neutre",
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Le second capitaine a levé le couvre-feu. Le boulanger a rouvert son four la nuit même."
+     }
     }
    ],
    [
@@ -366,6 +516,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     },
     {
      "m": -3
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez payé la troupe un an d'avance. Le capitaine Gautier vous a rendu les clés de la ville, sauf une."
+     }
     }
    ],
    [
@@ -377,6 +536,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     {
      "m": -2,
      "a": 2
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Les hommes du duc gardent la ville avec les vôtres. Ils posent beaucoup de questions sur messire Aymeric."
+     }
     }
    ],
    [
@@ -385,6 +553,16 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     {
      "m": 4,
      "p": 1
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez donné votre sceau au capitaine Gautier. Il a signé en votre nom la condamnation de deux hommes.",
+      "ecran": true
+     }
     }
    ]
   ],
@@ -435,7 +613,14 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
      "m": 1
     },
     {
-     "role": "neutre"
+     "role": "neutre",
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Les soldats recrutés au marché gardent les remparts. Les fils des paysans sont rentrés chez eux."
+     }
     }
    ],
    [
@@ -446,7 +631,17 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
      "a": 1
     },
     {
-     "role": "pire"
+     "role": "pire",
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez gardé la porte sans aide. Des voleurs sont passés par le mur que personne ne surveillait.",
+      "gain": {
+       "nourriture": -4
+      }
+     }
     }
    ]
   ],
@@ -474,6 +669,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     },
     {
      "c": -1
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez payé la nouvelle cloche du temple. Le prêtre Odon ne cite plus votre nom dans ses sermons."
+     }
     }
    ],
    [
@@ -484,6 +688,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     {
      "c": -1,
      "a": 1
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Le prêtre Odon a mangé à votre table. Son sermon suivant parlait du pain, et plus de l'impôt."
+     }
     }
    ],
    [
@@ -491,6 +704,18 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     {},
     {
      "c": 2
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez laissé le prêtre Odon prêcher contre l'impôt. Des familles cachent maintenant leur or au collecteur.",
+      "gain": {
+       "or": -3
+      }
+     }
     }
    ]
   ],
@@ -526,6 +751,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     {
      "c": -2,
      "p": 1
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez fermé le temple pour travaux. Les fidèles prient dans la rue, devant la porte clouée."
+     }
     }
    ],
    [
@@ -536,6 +770,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     {
      "c": -1,
      "m": 1
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez interdit les processions. Le prêtre Odon garde les ossements sacrés chez lui, et ses fidèles viennent en secret."
+     }
     }
    ],
    [
@@ -543,6 +786,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     {},
     {
      "c": 3
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez suivi la procession du prêtre Odon. Les fidèles racontent que vous lui obéissez."
+     }
     }
    ]
   ],
@@ -595,7 +847,14 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
      "c": -2
     },
     {
-     "role": "neutre"
+     "role": "neutre",
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Le juge du temple est parti avec votre or. Le prêtre Odon a gardé la plaque à votre nom."
+     }
     }
    ],
    [
@@ -606,7 +865,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
      "p": 2
     },
     {
-     "role": "pire"
+     "role": "pire",
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Le tribunal du temple vous a jugé responsable de tous les malheurs du pays. Personne ne vous salue plus dans la rue.",
+      "ecran": true
+     }
     }
    ]
   ],
@@ -637,6 +904,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     },
     {
      "c": 1
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez fait repeindre le temple. Quelques familles sont revenues écouter le prêtre Odon."
+     }
     }
    ],
    [
@@ -647,6 +923,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     {
      "c": 1,
      "m": 1
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez rendu les offices obligatoires. Le temple est plein, et personne n'écoute le prêtre Odon."
+     }
     }
    ],
    [
@@ -655,6 +940,15 @@ export const EV_INFLUENCE: EvenementInfluence[] = [
     {
      "p": 2,
      "a": 1
+    },
+    {
+     "retour": {
+      "jours": [
+       30,
+       45
+      ],
+      "texte": "Vous avez laissé le temple fermer. Le prêtre Odon prêche maintenant sur la place, sous la pluie."
+     }
     }
    ]
   ],
