@@ -932,5 +932,8 @@
   "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. » Quatre mois après le début de reprendre, pour la frise qui noircit (Thomas, 21/12 : « 4-5 mois »), mais jamais moins d'un mois après l'ouverture de tenir. 2026-12-24 (D92) : deux mois au moins après l'ouverture de tenir, pour laisser le temps de faire des réserves.",
   "Thomas, 2026-12-24 17 h 10 (D92) : « On avait dit qu'on ferait durer la lune noire plusieurs mois. Le temps d'abattre les bandes de squelettes. » puis « On va la faire durer tant que l'objectif n'a pas été réalisé. Production de blé devient impossible. » De la nuit où elle se lève jusqu'à la victoire : ciel et frise noirs, Champs à 0. L'élevage et la pêche continuent.",
   "Thomas, 2026-12-24 17 h 11 (D93) : « légèrement augmenter le flux de squelettes sur l'objectif 9 ». 15 → 10 jours, toujours une bande à la fois et 2 crânes.",
-  "<div class=\"dureefin\">{0} min · {1} {2}{3}</div>"
+  "<div class=\"dureefin\">{0} min · {1} {2}{3}</div>",
+  "<button class=\"s{0}\" data-succes=\"{1}\">{2}<div><div class=\"n\">{3}</div><div class=\"c\">{4}</div>{5}</div></button>",
+  "M{0},{1} A{2},{3} 0 0 1 {4},{5}",
+  "<text font-size=\"{0}\" letter-spacing=\"{1}\" fill=\"#f3e6c4\" font-family=\"'IM Fell English SC',Georgia,serif\" text-anchor=\"middle\" dominant-baseline=\"central\"><textPath href=\"#{2}p\" startOffset=\"50%\">{3}</textPath></text>"
 ]
