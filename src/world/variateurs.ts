@@ -59,7 +59,8 @@ export function convient(id: IdVariateur, sc: Scenario, t: Terrain, citadelle: n
     // il faut le temps qu'une saison de pluie passe
     case "pluies": return fin - debut >= 180;
     // la lune ajoutée doit tomber pendant la partie, pas trop tôt ; les lunes écrites par une intrigue la chasseraient
-    case "lunes_rapprochees": return !(sc as { metteur?: { lunes?: unknown[] } }).metteur?.lunes?.length && lunesEnPlus().some((d) => d >= debut + 45 && d <= fin);
+    // ni sur une longue route à relier : une seule escouade ne tient pas la route contre quatre bandes de plus (D131, robot)
+    case "lunes_rapprochees": return !ms.some((m) => m.type === "aucune_case_isolee") && !(sc as { metteur?: { lunes?: unknown[] } }).metteur?.lunes?.length && lunesEnPlus().some((d) => d >= debut + 45 && d <= fin);
     case "pas_impot": return !ms.some((m) => m.type === "impots_leves");
     case "exode": return !ms.some((m) => m.type === "population");
     // la deuxième escouade s'ouvre à l'âge IV : la règle ne se sent que dans une partie déjà avancée
