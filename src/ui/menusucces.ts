@@ -11,19 +11,19 @@ import { de, FILTRE_JETON, jeton, lireSucces, nb } from "./succes";
 export const CSS_MENU_SUCCES = `
 .m5 .jgs{height:5px;border-radius:3px;background:rgba(240,230,207,.18);overflow:hidden}
 .m5 .jgs i{display:block;height:100%;border-radius:3px;background:#ffd678}
-.m5 .cptsuc{position:absolute;right:26px;top:18px;font:15px 'IM Fell English',Georgia,serif;color:#ffd678}
+.m5 .cptsuc{position:absolute;right:26px;top:17px;font:17px 'IM Fell English',Georgia,serif;color:#ffd678}
 .m5 .catsuc{position:absolute;left:20px;width:222px;top:62px;bottom:0;box-sizing:border-box;padding-bottom:14px;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:4px}
-.m5 .catsuc button{flex:none;height:44px;box-sizing:border-box;padding:5px 12px 7px;border-radius:7px;border:1px solid transparent;background:none;color:#f0e6cf;font:14.5px/1.1 'IM Fell English',Georgia,serif;text-align:left;display:grid;grid-template-columns:1fr auto;align-content:center;gap:5px 8px;cursor:pointer}
+.m5 .catsuc button{flex:none;height:44px;box-sizing:border-box;padding:5px 12px 7px;border-radius:7px;border:1px solid transparent;background:none;color:#f0e6cf;font:16px/1.1 'IM Fell English',Georgia,serif;text-align:left;display:grid;grid-template-columns:1fr auto;align-content:center;gap:5px 8px;cursor:pointer}
 .m5 .catsuc button.on{background:rgba(8,12,30,.55);border-color:rgba(255,214,120,.6)}
-.m5 .catsuc small{font-size:12.5px;opacity:.75}
+.m5 .catsuc small{font-size:14px;opacity:.75}
 .m5 .catsuc .jgs{grid-column:1/3}
 .m5 .grsuc{position:absolute;left:262px;right:20px;top:62px;bottom:0;overflow-y:auto;scrollbar-width:none;display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;padding:0 0 6px;align-content:start}
 .m5 .catsuc::-webkit-scrollbar,.m5 .grsuc::-webkit-scrollbar{display:none}
-.m5 .grsuc .s{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:9px;background:rgba(8,12,30,.55);border:1px solid rgba(255,214,120,.42);border-radius:9px;padding:2px 10px 2px 3px;font:15px/1.1 'IM Fell English',Georgia,serif;color:#f0e6cf;text-align:left;cursor:pointer}
-.m5 .grsuc .c{margin-top:4px;font-size:13px;opacity:.8}
+.m5 .grsuc .s{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:9px;background:rgba(8,12,30,.55);border:1px solid rgba(255,214,120,.42);border-radius:9px;padding:2px 10px 2px 3px;font:17px/1.1 'IM Fell English',Georgia,serif;color:#f0e6cf;text-align:left;cursor:pointer}
+.m5 .grsuc .c{margin-top:4px;font-size:15px;opacity:.8}
 .m5 .grsuc .gris .sj{filter:grayscale(1) brightness(.78) contrast(.9);opacity:.62}
 .m5 .grsuc .gris .n{opacity:.75}
-.m5 .grsuc .p{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;margin-top:8px;font-size:12.5px}.m5 .grsuc .p span{opacity:.8}
+.m5 .grsuc .p{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;margin-top:8px;font-size:14px}.m5 .grsuc .p span{opacity:.8}
 .m5 .voilesuc{position:absolute;inset:0;z-index:10}
 .m5 .voilesuc::before{content:"";position:absolute;inset:-100vmax;background:rgba(5,8,20,.72)}
 `;
