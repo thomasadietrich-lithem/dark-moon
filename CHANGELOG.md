@@ -2,6 +2,8 @@
 
 
 ## Prochain export
+- D116 (Thomas) : le champ de la région 18 était invisible sur une des cartes des parties libres (image sans position) ; position ajoutée et test sur toutes les cartes.
+- D115 (Thomas) : écran « Conséquence · date », choix sous le titre, petit bouton en bas à droite ; sur téléphone la fenêtre laisse voir les réserves, les influences et la Peur.
 - D117 : le bouton « Revenir au bilan » n'existe que sur la carte d'une partie finie ; il disparaît dès qu'un écran du menu s'ouvre ou qu'une partie commence.
 - D118 : une nouvelle partie oublie la fin de la précédente (écran de fin, options de victoire, bouton du bilan). Nouveau contrôle bloquant `scripts/robot/cycle.mjs`, lancé par `npm run controle` : une partie salie puis recommencée par trois chemins (nouvelle partie, « Rejouer », reprise après rechargement) doit repartir propre (recherches, bâtiments, morts, objectif, victoire, fin, bouton, temps qui passe). Sur la 0.0.446, il trouve 4 écarts.
 - D111 : une marge avant la première étoile perdue pour la durée : jusqu'à 20 % au-delà de la durée visée sans perte, puis une étoile de moins par tranche de 20 %.

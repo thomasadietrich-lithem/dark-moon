@@ -1772,6 +1772,7 @@ export const EN: Record<string, string> = {
   "L'escouade a été vaincue.": "The squad was defeated.",
   "L'escouade a quitté la région.": "The squad left the region.",
   "Vous avez choisi : {o}": "You chose: {o}",
+  "Conséquence": "Consequence",
   "Le peuple s'impatiente": "The people grow restless",
   "La Peur s'emballe": "Fear runs wild",
   "Vous tardez trop : la Peur ne s'arrête plus de monter.": "You are taking too long: Fear will not stop rising.",
