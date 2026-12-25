@@ -2,6 +2,9 @@
 
 
 ## Prochain export
+- D107 (Thomas, 25/12 18 h 00), lot 2 de l'audit joueur : un objectif atteint est fêté (sceau, étincelles) et rapporte un peu d'or selon l'âge (3, 4, 6, 8, 10 ; rien pour le dernier ; champ « gain » possible dans un scénario ; réglages src/data/recompenses.ts).
+- D107 : fin de chantier visible sur la carte : poussière, reflet, puis ce que le bâtiment ajoute (« +6 / mois », places des Maisons).
+- D107 : cloche triée : dangers dans leur colonne, nouvelles par mois, messages répétés regroupés ; la pastille rouge ne compte que les dangers.
 - D116 (Thomas) : le champ de la région 18 était invisible sur une des cartes des parties libres (image sans position) ; position ajoutée et test sur toutes les cartes.
 - D115 (Thomas) : écran « Conséquence · date », choix sous le titre, petit bouton en bas à droite ; sur téléphone la fenêtre laisse voir les réserves, les influences et la Peur.
 - D117 : le bouton « Revenir au bilan » n'existe que sur la carte d'une partie finie ; il disparaît dès qu'un écran du menu s'ouvre ou qu'une partie commence.
