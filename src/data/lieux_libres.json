@@ -87,9 +87,6 @@
   },
   "hautecombe": {
    "role": "deux_moities.hautecombe",
-   "aussi": [
-    "tour.tour"
-   ],
    "etats": {
     "coupe": false,
     "repris": true
@@ -130,6 +127,21 @@
     "abandon": false,
     "repris": true
    }
+  },
+  "tour_de_trop": {
+   "role": "tour.tour",
+   "etats": {
+    "abandon": false,
+    "e0": false,
+    "e1": true,
+    "e2": true,
+    "e3": true,
+    "e4": true,
+    "repris": true
+   },
+   "ressemble": [
+    "hautecombe"
+   ]
   }
  }
 }

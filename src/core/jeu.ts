@@ -243,6 +243,8 @@ export class Jeu {
   /** s04 rév. 25 (C350) : lignes d'objectif cochées (« conseil:a »…) et jour où chaque événement a été réglé. */
   partiesCochees: string[] = [];
   jourFait: Record<string, number> = {};
+  /** D119 : lieux secrets déjà annoncés dans la cloche. */
+  secretsAnnonces?: string[];
   /** s04 rév. 26 : lieux rénovés (« malbuisson »). */
   renoves: string[] = [];
   /** D97, « La tour de trop » : étages finis. */

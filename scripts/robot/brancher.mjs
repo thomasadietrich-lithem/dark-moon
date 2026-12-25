@@ -15,7 +15,7 @@ dessinerAnnonce = (g, b, ch, jour) => { ecranRobot.annonces.push({ id: b.id, de:
 installerRobot({
   jeu: () => jeu, map: () => map, horloge: () => horloge, arbre: () => arbre, sc: () => SC, menu: () => menu,
   dev: () => dev, evenement: () => evenement, objectif: () => objectif, objectifs: () => OBJECTIFS,
-  etat: etatObjectifs, choixPour, choixExplorer, choixRevendiquer, ouvrirAlerte, atteignable, ennemiSur, envoyerEclaireur,
+  etat: etatObjectifs, choixPour, choixExplorer, choixRevendiquer, ouvrirAlerte, secrets: secretsATrouver, ouvrirSecret, atteignable, ennemiSur, envoyerEclaireur,
   // ce que dit le bouton gris d'une case (0.0.363 : la raison exacte ; avant : « Ennemis sur la case » dans tous les cas)
   raison: (id: number) => { const c = choixRevendiquer(id); return ennemiSur(id) ? (c.nom !== tr("Revendiquer") ? c.nom : c.bloque) : c.bloque; },
   // « Purifier » de la roue d'un foyer (absent des versions d'avant la 0.0.360)

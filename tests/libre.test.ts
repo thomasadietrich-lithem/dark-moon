@@ -407,3 +407,12 @@ test("lieux secrets (D108) : une friche sur deux environ, un ou deux rares, jama
     assert.notEqual(pose(false, { [l.id]: 1 })[0].etat, "repris");
   }
 });
+
+test("parties libres : peu d'événements ordinaires (D121), la tour monte étage par étage", () => {
+  for (let g = 5001; g < 5060; g++) {
+    const m = (genererPartie(g) as unknown as { scenario?: { metteur?: { reglages?: { fondMax?: number; fondApres?: number } } } }).scenario?.metteur;
+    if (m) assert.ok((m.reglages?.fondMax ?? 9) <= 1 && (m.reglages?.fondApres ?? 0) >= 90, `graine ${g}`);
+  }
+  const tour = (etages: number, aNous: boolean): string => lieuxPoses({ trame: "tour", noms_lieux: { 3: "La tour sans toit" } }, TRAMES, { cachee: () => false, possede: () => aNous, isolee: () => false, tenue: () => false, etages })[0].etat;
+  assert.deepEqual([tour(0, false), tour(0, true), tour(2, true), tour(2, false), tour(5, true)], ["abandon", "e0", "e2", "e2", "repris"]);
+});

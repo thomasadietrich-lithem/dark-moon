@@ -63,7 +63,8 @@ import { niveauDe } from "./world/generation";
 import { PLUIES_MULT, VARIATEURS } from "./data/variateurs";
 import { variateursHtml } from "./ui/variateurs";
 import { rafraichirTrame } from "./world/trames";
-import { ALERTE_SECRET, secretDe } from "./world/secrets";
+import { secretDe } from "./world/secrets";
+import { TOUCHER_SECRET, dessinerSecret, posSecret } from "./ui/pastille_secret";
 import { lieuxMission, lieuxPoses, lieuxSecrets, type CarteLieux } from "./core/lieux";
 import { caseCible, maillonManquant, type CarteCible, type MesureCible } from "./core/cible";
 import { guider, mesureDe, type EtatGuide, type Guide, type MesureGuide } from "./core/guide";
@@ -1450,6 +1451,11 @@ function jeuTap(mx: number, my: number): void {
     const [ax, ay] = cam.toMap(...posAlerte());
     if (Math.hypot(mx - ax, my - ay) < 30 / cam.k) return ouvrirAlerte();
   }
+  // D119 : la pastille violette d'un lieu secret ouvre son choix
+  for (const s of secretsATrouver()) {
+    const [ax, ay] = cam.toMap(...posSecret(map.centreEcran(s.region, cam), cam.zoom));
+    if (Math.hypot(mx - ax, my - ay) < TOUCHER_SECRET / cam.k) return ouvrirSecret(s.id);
+  }
   // petite croix sur la jauge : annule l'exploration, la revendication (Thomas, 2026-12-16), et aussi une construction
   // ou une escouade en cours, à la citadelle comme sur les cases (Thomas, 2026-12-17 20 h 09)
   for (const c of [...jeu.chantiers]) {
@@ -2236,6 +2242,7 @@ function draw(): void {
       cachee: (id) => map.hidden.has(id), isolee: (id) => (jeu.isolees ?? []).includes(id),
       possede: (id) => map.statuts.get(id) === "possede" && !(jeu.contestees ?? []).includes(id),
       tenue: (id) => jeu.bataille.bandes.some((b) => b.pv > 0 && b.tuile === id) || jeu.bataille.combats.some((c) => c.tuile === id),
+      etages: jeu.etages ?? 0,
     };
     map.lieux = jeu.mode === "libre" ? [...lieuxSecrets(SC.secrets ?? [], (id) => secretDe(id)?.dessin, jeu.optionsChoisies ?? {}, carteLieux), ...lieuxPoses(SC as Parameters<typeof lieuxPoses>[0], TRAMES, carteLieux)] : lieuxMission(SC as Parameters<typeof lieuxMission>[0], carteLieux);
     map.tours = jeu.tours ?? [];
@@ -2609,6 +2616,7 @@ function draw(): void {
       dessinerJauge(ctx, { type: "ennemi" } as unknown as Chantier, "epees", sx, sy, v / 100, horloge.jour, t, horloge.enPause);
     }
     dessinerLieux(ctx);
+    for (const s of secretsATrouver()) dessinerSecret(ctx, posSecret(map.centreEcran(s.region, cam), cam.zoom), t);
     dessinerAlerte(ctx, t);
     dessinerDeuil(ctx, t);
   }
@@ -4015,7 +4023,7 @@ function lancerEvenement(id: string, sur: string, alerte?: { debut: number; dure
   document.querySelectorAll(".facg.on").forEach((el) => el.classList.remove("on"));
   // lune de sang : obligatoire, le temps s'arrête et on ne peut pas refermer la fenêtre
   // et aussi un événement dont le losange est arrivé au bout : il force sa propre ouverture, jamais réglé seul (Thomas, 2026-12-17)
-  if (e.ty === "L" || force || jeu.alerteEvt) {
+  if (e.ty === "L" || force || (jeu.alerteEvt && !secretDe(id))) {
     jeu.evenementsFaits.push(id);
     // audit 23/12 (constat 8) : gardé dans la sauvegarde tant que le choix n'est pas fait ; au chargement, la fenêtre revient
     jeu.evtEnCours = { id, sur };
@@ -4046,7 +4054,8 @@ function lancerEvenement(id: string, sur: string, alerte?: { debut: number; dure
       reagir(e, i, sur);
     },
     () => {
-      jeu.alerteEvt = { id, sur, debut: a.debut, duree: a.duree };
+      // un lieu secret refermé garde sa pastille sur la carte (D119)
+      if (!secretDe(id)) jeu.alerteEvt = { id, sur, debut: a.debut, duree: a.duree };
       horloge.bloquer("evt:" + id, false);
     },
   );
@@ -4260,7 +4269,9 @@ const CONSEQUENCE_ATTENTE_MAX = 30;
 function majConsequences(): void {
   const dus = (jeu.echos ?? []).filter((x) => horloge.jour >= x.jour);
   for (const r of dus) {
-    const e = r.ecran && r.ev !== undefined ? evenementParId(r.ev) : undefined;
+    const origine = r.ev !== undefined ? evenementParId(r.ev) : undefined;
+    // D121 : en partie libre, la fenêtre est réservée aux trois choix critiques ; les autres suites vont dans la cloche
+    const e = r.ecran && (jeu.mode !== "libre" || (origine as { critique?: boolean } | undefined)?.critique) ? origine : undefined;
     if (e && r.o !== undefined && horloge.jour < r.jour + CONSEQUENCE_ATTENTE_MAX) {
       if (evenement?.ouvert || jeu.alerteEvt || fenetreAttend() || agitation()) continue;
       jeu.echos = jeu.echos!.filter((x) => x !== r);
@@ -4271,9 +4282,20 @@ function majConsequences(): void {
       return;
     }
     jeu.echos = jeu.echos!.filter((x) => x !== r);
-    appliquerRetour(r);
-    journal.ajouter("info", tr(r.titre), tr(r.texte));
+    const effets = texteEffets(r.effets ?? {}, appliquerRetour(r));
+    journal.ajouter("info", tr(r.titre), effets ? `${tr(r.texte)} ${effets}` : tr(r.texte));
   }
+}
+/** Effets d'une suite écrits dans la cloche : stocks avec leur picto, puis le sens des jauges. */
+function texteEffets(effets: Effets, stocks: Record<string, number>): string {
+  const CODE: Record<string, string> = { nourriture: "/f", bois: "/w", or: "/g", pierre: "/s", argile: "/b", fer: "/i", population: "/p" };
+  const l = Object.entries(stocks).map(([k, v]) => `${v > 0 ? "+" : "−"}${Math.abs(v)} ${CODE[k] ?? tr(k)}`);
+  const sens = (v: number | undefined, plus: string, moins: string): void => { if (v) l.push(v > 0 ? plus : moins); };
+  sens(effets.p, tr("Peur en hausse"), tr("Peur en baisse"));
+  sens(effets.a, tr("Aristocrates en hausse"), tr("Aristocrates en baisse"));
+  sens(effets.m, tr("Miliciens en hausse"), tr("Miliciens en baisse"));
+  sens(effets.c, tr("Clergé en hausse"), tr("Clergé en baisse"));
+  return l.length ? `(${l.join(", ")})` : "";
 }
 /** Effets réels d'une suite ; rend les stocks vraiment changés (une perte ne dépasse jamais le stock). */
 function appliquerRetour(r: { effets?: Effets; gain?: Record<string, number> }): Record<string, number> {
@@ -4338,6 +4360,17 @@ function majAlerte(): void {
   // au bout du temps, l'événement ne se règle jamais seul : sa fenêtre s'ouvre, temps arrêté, et il faut choisir (Thomas, 2026-12-17)
   jeu.alerteEvt = null;
   lancerEvenement(a.id, a.sur, undefined, true);
+}
+
+/** D119 : lieux secrets découverts dont le choix reste à faire. */
+function secretsATrouver(): { region: number; id: string }[] {
+  if (jeu.mode !== "libre") return [];
+  return (SC.secrets ?? []).filter((x) => !map.hidden.has(x.region) && !jeu.evenementsFaits.includes(x.id) && jeu.alerteEvt?.id !== x.id);
+}
+function ouvrirSecret(id: string): void {
+  if (evenement?.ouvert) return;
+  journal.retirer(tr("Lieu secret"), tr("Touchez la pastille violette, sur la carte."));
+  lancerEvenement(id, `${tr("Lieu secret")} · ${dateTexte(horloge.jour)}`);
 }
 
 /** Position du losange à l'écran : au-dessus de la citadelle. */
@@ -4499,10 +4532,12 @@ function scenario(): void {
     for (const v of VARIATEURS) if (jeu.regle(v.id)) journal.ajouter("objectif", tr(v.nom), tr(v.effet));
     return;
   }
-  // D108 : un lieu secret vient d'être découvert ; son petit choix ne compte pas dans la cadence de l'histoire
-  if (jeu.mode === "libre" && !jeu.alerteEvt) {
-    const s = (SC.secrets ?? []).find((x) => !map.hidden.has(x.region) && !jeu.evenementsFaits.includes(x.id));
-    if (s) { alerterEvenement(s.id, `${tr("Lieu secret")} · ${dateTexte(jour)}`, ALERTE_SECRET); if (jeu.alerteEvt) return; }
+  // D108, D119 : un lieu secret vient d'être découvert ; sa pastille violette attend sur la région, sans arrêter l'histoire
+  for (const s of secretsATrouver()) {
+    if (jeu.secretsAnnonces?.includes(s.id)) continue;
+    (jeu.secretsAnnonces ??= []).push(s.id);
+    son.jouer("alerte");
+    journal.ajouter("alerte", tr("Lieu secret"), tr("Touchez la pastille violette, sur la carte."));
   }
   // événements clés : le mois N de la partie (le mois 1 commence à l'arrivée)
   // ou au début / à la fin d'un objectif, avec un délai (prise en main, fil événements révision 16)
@@ -4622,7 +4657,8 @@ function scenario(): void {
     }
   }
   // C2 (fil santé) : assez de nourriture gâtée, « Le grain des réserves » se lève, une fois par partie
-  if (jeu.gateeActive && !jeu.alerteEvt && jeu.gateeTotal >= GATEE_EVENEMENT && !jeu.evenementsFaits.includes(EV_GATEE.id)) return alerterEvenement(EV_GATEE.id, `${tr("Événement")} · ${dateTexte(jour)}`);
+  // D121 : pas dans les parties libres, où elle revenait presque à chaque fois
+  if (jeu.mode !== "libre" && jeu.gateeActive && !jeu.alerteEvt && jeu.gateeTotal >= GATEE_EVENEMENT && !jeu.evenementsFaits.includes(EV_GATEE.id)) return alerterEvenement(EV_GATEE.id, `${tr("Événement")} · ${dateTexte(jour)}`);
   // événements d'influence : une fois par mois, chaque faction critique peut en déclencher un (fil événements)
   const moisJ = Math.floor(jour / 30);
   if (moisInfluence < 0) moisInfluence = moisJ;

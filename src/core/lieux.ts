@@ -5,7 +5,7 @@
 import DONNEES from "../data/lieux_libres.json";
 import type { Trame } from "../data/trames";
 
-export type EtatLieu = "occupe" | "souille" | "abandon" | "trouve" | "coupe" | "repris";
+export type EtatLieu = "occupe" | "souille" | "abandon" | "trouve" | "coupe" | "repris" | "e0" | "e1" | "e2" | "e3" | "e4";
 export interface LieuPose { region: number; lieu: string; etat: EtatLieu; lumieres: boolean; /** D108 : lieu secret, dessiné plus petit. */ secret?: boolean }
 export interface CarteLieux {
   cachee: (id: number) => boolean;
@@ -14,12 +14,16 @@ export interface CarteLieux {
   isolee: (id: number) => boolean;
   /** Une bande ennemie tient la case ou s'y bat. */
   tenue: (id: number) => boolean;
+  /** Étages déjà bâtis de « La tour de trop ». */
+  etages?: number;
 }
 
 const LIEUX = DONNEES.lieux as Record<string, { role: string; aussi?: string[]; etats: Partial<Record<EtatLieu, boolean>> }>;
 
 /** État d'un lieu selon la case : ses états possibles changent d'un lieu à l'autre (libres.json du fil BÂTIMENTS). */
 function etatLieu(etats: Partial<Record<EtatLieu, boolean>>, id: number, c: CarteLieux): EtatLieu {
+  // la tour monte étage par étage ; ce qui est bâti reste debout même si la région est disputée
+  if ("e0" in etats) { const n = c.etages ?? 0; return n >= 5 ? "repris" : n > 0 || c.possede(id) ? (`e${n}` as EtatLieu) : "abandon"; }
   if (c.possede(id)) return "coupe" in etats && c.isolee(id) ? "coupe" : "repris";
   if ("occupe" in etats) return c.tenue(id) ? "occupe" : "souille";
   return (["trouve", "abandon", "coupe"] as const).find((e) => e in etats) ?? "repris";

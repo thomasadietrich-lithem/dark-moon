@@ -306,6 +306,11 @@ class Cerveau {
       const o = ev.o[this.fen.meilleure(ev, false)];
       mettre(POIDS.affaire, this.fen.payable(o) ? { nom: "ouvrir l'affaire", prix: coutDe(o) as Prix, faire: () => { this.p.ouvrirAlerte(); return true; } } : this.epargner(coutDe(o) as Prix));
     }
+    // D119 : la pastille violette d'un lieu secret, dès que la bonne réponse est payable
+    for (const x of this.p.secrets()) {
+      const e = this.p.evenements().find((y) => y.id === x.id), o = e?.o[this.fen.meilleure(e, false)];
+      if (o && this.fen.payable(o)) mettre(POIDS.affaire, { nom: "ouvrir un lieu secret", prix: coutDe(o) as Prix, faire: () => { this.p.ouvrirSecret(x.id); return true; } });
+    }
     // une lune de sang est annoncée sur la frise : on n'y répond bien qu'en payant
     const lune = dev.actif("peur") ? prochaineLuneDeSang(jour) : null;
     if (lune !== null && lune - jour < 25) mettre(POIDS.lune, this.epargner({ bois: 8, or: 6 }));

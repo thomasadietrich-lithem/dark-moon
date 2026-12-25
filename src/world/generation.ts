@@ -4,6 +4,7 @@
  * de niveau I, recherches faites, stocks, influence, objectifs. Tout le hasard passe par src/core/rng.ts.
  * Les réglages sont dans src/data/generation.ts ; le jeu l'appelle par src/data/missions.ts (scenarioDe).
  */
+import { METTEUR_LIBRE } from "../data/metteur";
 import { Rng } from "../core/rng";
 import { BATIMENT_RESSOURCE } from "../data/batiments";
 import {
@@ -282,7 +283,7 @@ function poserTrame(sc: Scenario, tr: Trame, rng: Rng, roles: Record<string, num
   x.evenements = [...remplacer(tr.evenements, roles, menace), ...COMMUNS.evenements.filter((e) => tires.has(e.id))];
   x.lunes_sang = tr.lunes_sang ? remplacer(tr.lunes_sang, roles, menace) : COMMUNS.lunes_sang.map((id) => parId.get(id)!).filter(Boolean);
   const met = remplacer(tr.metteur, roles, menace);
-  x.metteur = { ...met, evenements: [...met.evenements, ...[...tires].map((id) => ({ id, reserve: "fond" as const }))] };
+  x.metteur = { ...met, reglages: { ...METTEUR_LIBRE, ...met.reglages }, evenements: [...met.evenements, ...[...tires].map((id) => ({ id, reserve: "fond" as const }))] };
   const brutes = remplacer(tr.attaques ?? [], roles, menace);
   x.attaques = brutes.map((a) => ({ ...a, cranes: Math.max(1, a.cranes + niveau - 2) }));
   // une fin « crânes abattus » suit les crânes que ses vagues amènent vraiment à ce niveau (robot, cordeau en douce :

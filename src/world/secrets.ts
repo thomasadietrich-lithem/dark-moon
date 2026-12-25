@@ -16,16 +16,15 @@ export const LIEUX_SECRETS = DONNEES.lieux as unknown as LieuSecret[];
 /** Part des friches libres qui cachent un lieu, et nombre de lieux rares par partie. */
 export const PART_SECRETS = 0.5;
 export const RARES_PAR_PARTIE: [min: number, max: number] = [1, 2];
-/** Un secret laisse à son losange moins de jours qu'un événement : l'histoire n'attend pas longtemps derrière lui. */
-export const ALERTE_SECRET = 10;
 
 const parId = new Map(LIEUX_SECRETS.map((l) => [l.id, l]));
 export const secretDe = (id: string): LieuSecret | undefined => parId.get(id);
 
 /** Dessins déjà pris par les lieux de l'intrigue : le joueur ne doit pas les confondre avec un secret. */
 export function dessinsDeTrame(trame: string): Set<string> {
-  const l = Object.entries(DESSINS.lieux as Record<string, { role: string; aussi?: string[] }>);
-  return new Set(l.filter(([, x]) => [x.role, ...(x.aussi ?? [])].some((r) => r.startsWith(`${trame}.`))).map(([k]) => k));
+  const l = Object.entries(DESSINS.lieux as Record<string, { role: string; aussi?: string[]; ressemble?: string[] }>);
+  // « ressemble » : un autre dessin que le joueur confondrait avec celui de l'intrigue (deux tours en ruine)
+  return new Set(l.filter(([, x]) => [x.role, ...(x.aussi ?? [])].some((r) => r.startsWith(`${trame}.`))).flatMap(([k, x]) => [k, ...(x.ressemble ?? [])]));
 }
 
 /** `exclues` : cases visibles au départ, fermées, ou visées par l'intrigue. `an` : pas à pied depuis la citadelle (−1 : hors d'atteinte). */
