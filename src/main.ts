@@ -5994,6 +5994,8 @@ function compterSucces(victoire: boolean, cause: string | null): void {
 
 function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: number): void {
   son.muette = false;
+  // D118 (Thomas, 2026-12-25 13 h 46 : « cimenter le démarrage et fin de game ») : rien de la fin d'avant ne reste
+  menu?.oublierFin();
   localStorage.removeItem("dm_suite");
   fenetresEnAttente.length = 0;
   evtOuverts.clear();
