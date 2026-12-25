@@ -1,6 +1,6 @@
 {
  "id": "bouches",
- "revision": 12,
+ "revision": 13,
  "famille": "survivre",
  "titre": "Le pain des autres",
  "synopsis": "Le pays voisin a brûlé, et tout le monde est venu dîner chez vous. La marmite est petite, et ce qui les suivait arrive aussi.",
@@ -113,13 +113,13 @@
   },
   {
    "id": "tb_pop",
-   "texte": "Atteindre 30 habitants : chaque région revendiquée en amène 2",
+   "texte": "Atteindre 25 habitants : chaque région revendiquée en amène 3",
    "categorie": "ter",
    "difficulte": 3,
    "mesure": {
     "type": "population",
-    "but": 30,
-    "par_region": 2
+    "but": 25,
+    "par_region": 3
    },
    "action_attendue": "revendication",
    "ampleur": "projet"
@@ -136,7 +136,7 @@
    "id": "tb_v1",
    "quand": "objectif",
    "objectif": "tb_pop",
-   "delai_jours": 45,
+   "delai_jours": 30,
    "famille": "morts",
    "cranes": 1,
    "tuile": "@piste",
@@ -146,7 +146,7 @@
    "id": "tb_v2",
    "quand": "objectif",
    "objectif": "tb_pop",
-   "delai_jours": 130,
+   "delai_jours": 75,
    "famille": "morts",
    "cranes": 2,
    "tuile": "@piste",
@@ -816,7 +816,7 @@
   "L'aîné est revenu des carrières pour un jour. Il a mangé debout, puis il est reparti.": "The eldest came back from the quarry for a day. He ate standing, then left again.",
   "Le voleur compte les pains du fournil, chaque soir. Il n'en manque plus.": "The thief counts the loaves at the ovens every evening. None are missing now.",
   "La file a jugé vite. Les cinq enfants font maintenant la queue seuls.": "The queue was quick to judge. The five children now stand in line alone.",
-  "Atteindre 30 habitants : chaque région revendiquée en amène 2": "Reach 30 inhabitants: each region you claim brings 2 more",
+  "Atteindre 25 habitants : chaque région revendiquée en amène 3": "Reach 25 inhabitants: each region you claim brings 3 more",
   "Vous avez mis les vieux dehors la nuit, pour libérer des lits. Deux d'entre eux sont morts de froid.": "You put the old outside at night, to free up beds. Two of them have died of cold.",
   "Grâce aux lits superposés, chaque réfugié a sa place. Ils dorment enfin des nuits entières.": "Thanks to the bunk beds, every refugee has a place. At last they sleep whole nights.",
   "Les réfugiés dorment toujours à tour de rôle, au sifflet. L'un d'eux a volé le sifflet pour dormir plus longtemps.": "The refugees still sleep in shifts, by whistle. One of them stole the whistle to sleep longer."
