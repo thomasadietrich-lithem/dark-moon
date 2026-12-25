@@ -1,7 +1,7 @@
 # Journal des versions
 
 
-## Prochain export
+## 0.0.449
 - D131 (audit des parties libres) : « Le feu a faim » n'est plus tiré avec une route à relier, « Exode » plus avec « Les morts se relèvent » ; « Le cordeau » vise 370 jours au lieu de 300 ; quatre suites ne donnent plus des habitants deux fois.
 - D131 (audit) : « Terres maudites », « Tous les horizons » et « La carte entière » comptent les landes cachées au départ et écartent seulement les régions fermées ou grisées ; « Trop tard » se gagne aussi par l'objectif manqué avant l'hiver ; au chapitre 5, le mort du feu de l'attaque écrite est imposé (5 étoiles et « Aucune tombe » redeviennent possibles).
 - D101 (Thomas, « Deploie cette nuit tout ce qui reste a envoyé », 25/12) : les 39 autres succès, avec leurs images (51 en tout, 11 catégories dans le menu). Règles dans `src/core/faits.ts`. Paliers de Trésorier, Moissons et Peuplement baissés ; « La gueule de pierre » se gagne en explorant une région de montagne ; les deux succès secrets restent masqués jusqu'à ce qu'on les gagne.
