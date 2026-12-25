@@ -252,12 +252,26 @@ test("parties libres : chaque objectif de lieu se réalise (600 graines) et le c
     };
     for (const m of [...p.scenario.objectifs.map((o) => o.mesure), p.scenario.objectif_final_mesure] as (MesureCible | undefined)[]) {
       if (!["possede", "lieu", "aucune_case_isolee", "attaque_detruite"].includes(m?.type ?? "")) continue;
-      const c = caseCible(m, carte);
+      const c = caseCible(m, { ...carte, aRelier: m!.relier });
       assert.ok(c !== undefined && c >= 0 && c < t.cases.length, `graine ${g} (${p.trame}) : pas de chevron pour ${JSON.stringify(m)}`);
       if (m!.type === "aucune_case_isolee") assert.ok(!miennes.has(c), "le chevron montre une case qui manque à la route");
       if (m!.type === "possede" || m!.type === "lieu") assert.ok((p.scenario as { noms_lieux?: Record<number, string> }).noms_lieux?.[c], `${p.trame} : lieu ${c} sans nom`);
     }
   }
+});
+
+test("D131 : relier une région, le chevron suit le chemin même si elle est tombée, et la bande n'y change rien", () => {
+  // 0 (citadelle) - 1 - 2 - 3 (à relier)
+  const carte = (miennes: number[], isolees: number[], aRelier?: number): CarteCible => ({
+    citadelle: 0, possede: (i) => miennes.includes(i), fermee: () => false, biome: () => "pre", voisins: (i) => [i - 1, i + 1].filter((j) => j >= 0 && j <= 3),
+    isolees, aRelier, bande: () => 9,
+  });
+  const m: MesureCible = { type: "aucune_case_isolee", relier: 3 };
+  assert.equal(caseCible(m, carte([0, 3], [3], 3)), 1);
+  assert.equal(caseCible(m, carte([0, 1], [], 3)), 2, "tombée : la route se poursuit vers elle");
+  assert.equal(caseCible(m, carte([0, 1, 2], [], 3)), 3, "tombée : elle se reprend");
+  assert.equal(caseCible(m, carte([0, 1, 2, 3], [])), undefined, "reliée : plus rien à montrer, pas même la bande");
+  assert.equal(caseCible({ type: "aucune_case_isolee" }, carte([0, 1], [])), 9, "campagne : la bande qui coupe la route");
 });
 
 test("une partie libre commencée reprend les textes corrigés sans changer de cases", () => {

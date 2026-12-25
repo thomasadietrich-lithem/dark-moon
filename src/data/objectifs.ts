@@ -38,6 +38,8 @@ export interface EtatObjectif {
   impotsLeves?: number;
   /** C494 : la route est rouverte (plus aucune case isolée et la bande qui la coupait est détruite). */
   routeRouverte?: boolean;
+  /** D131 : cette région est à vous, libre d'ennemis et reliée à la citadelle. */
+  reliee?: (region: number) => boolean;
   /** s04 : influence la plus haute des trois factions (%). */
   influenceMax?: number;
   /** s02 rév. 33 : une case de cette ressource est-elle explorée ? */
@@ -166,7 +168,9 @@ export function chargerObjectifs(sc: Scenario): void {
     const pos = mo?.type === "possede" && mx?.region !== undefined ? { but: 1, mesure: (e: EtatObjectif) => (e.possede?.(mx.region!) ? 1 : 0) } : undefined;
     const imp = mo?.type === "impots_leves" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.impotsLeves ?? 0) } : undefined;
     // C494 (s04 rév. 37) : aucune_case_isolee = plus aucune case isolée et la bande coupe_route détruite
-    const iso = mo?.type === "aucune_case_isolee" ? { but: 1, mesure: (e: EtatObjectif) => (e.routeRouverte ? 1 : 0) } : undefined;
+    // D131 : avec « relier », c'est la région nommée qui compte ; le chemin est libre, la bande peut rester ailleurs
+    const relier = (m as { relier?: number } | undefined)?.relier;
+    const iso = mo?.type === "aucune_case_isolee" ? { but: 1, mesure: (e: EtatObjectif) => ((relier === undefined ? e.routeRouverte : e.reliee?.(relier)) ? 1 : 0) } : undefined;
     const ag = mo?.type === "age" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.age) } : undefined;
     // factions_sous : validé quand les trois sont sous le seuil en même temps ; la jauge montre l'écart de la plus haute
     // s04 rév. 25 (C350) : avec parties, chaque ligne se coche à l'audience de sa faction ; validé quand toutes le sont

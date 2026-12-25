@@ -14,16 +14,18 @@ export interface CarteCible {
   voisins: (id: number) => number[];
   /** Cases à vous coupées de la citadelle. */
   isolees: number[];
+  /** Région que l'objectif demande de relier, tant qu'elle ne l'est pas (à vous ou perdue). */
+  aRelier?: number;
   /** Case de la bande d'une attaque écrite, si le joueur peut la voir. */
   bande: (attaque: string) => number | undefined;
 }
 
-export interface MesureCible { type?: string; region?: number; attaque?: string }
+export interface MesureCible { type?: string; region?: number; attaque?: string; relier?: number }
 
 export function caseCible(m: MesureCible | undefined, c: CarteCible): number | undefined {
   if (!m) return undefined;
   if (typeof m.region === "number") return m.region;
-  if (m.type === "aucune_case_isolee") return maillonManquant(c) ?? c.bande("coupe_route");
+  if (m.type === "aucune_case_isolee") return maillonManquant(c) ?? (m.relier === undefined ? c.bande("coupe_route") : undefined);
   if (m.type === "attaque_detruite" && m.attaque) return c.bande(m.attaque);
   return undefined;
 }
@@ -38,7 +40,7 @@ export function maillonManquant(c: CarteCible): number | undefined {
     for (const [i, v] of cout) if (!faits.has(i) && (a === undefined || v < cout.get(a)!)) a = i;
     if (a === undefined) return undefined;
     faits.add(a);
-    if (c.isolees.includes(a)) {
+    if (c.aRelier === undefined ? c.isolees.includes(a) : a === c.aRelier) {
       let premier: number | undefined;
       for (let i: number | undefined = a; i !== undefined; i = venu.get(i)) if (i !== c.citadelle && !c.possede(i)) premier = i;
       return premier;

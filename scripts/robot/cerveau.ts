@@ -255,6 +255,11 @@ class Cerveau {
       return [d.financer(prix, true), c && !c.bloque ? { nom: "rénover la tour", prix, garder: true, faire: () => { c.valider(); return true; } } : null];
     }
     if (t === "peur_sous") return [d.brasero(true), d.explorerUne(true), d.annexerUne(true)];
+    // une région coupée : le chevron montre au joueur la prochaine région à prendre sur la route, le robot la vise aussi
+    if (t === "aucune_case_isolee") {
+      const maillon = this.p.animes().etat.maillon;
+      return [jeu.escouades.length ? null : d.escouade(true), maillon === undefined ? null : d.versCase(maillon, true, true)];
+    }
     if (this.armee.chasser || this.armee.poster) return [jeu.escouades.length ? null : d.escouade(true)];
     return [];
   }

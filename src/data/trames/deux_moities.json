@@ -1,6 +1,6 @@
 {
  "id": "deux_moities",
- "revision": 10,
+ "revision": 11,
  "famille": "etendre",
  "titre": "La route d'Hautecombe",
  "synopsis": "Vos terres sont coupées en deux, et la route qui les reliait n'est plus à vous. Hautecombe tient encore, de l'autre côté.",
@@ -124,9 +124,10 @@
    "categorie": "ter",
    "difficulte": 3,
    "mesure": {
-    "type": "aucune_case_isolee"
+    "type": "aucune_case_isolee",
+    "relier": "@hautecombe"
    },
-   "action_attendue": "combat",
+   "action_attendue": "revendication",
    "ampleur": "projet"
   },
   {

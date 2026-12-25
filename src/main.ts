@@ -3475,6 +3475,20 @@ function lancerCoupeRoute(a: NonNullable<typeof SC.attaques>[number]): void {
   const prefere = (a as { tuile?: number }).tuile ?? 29;
   const pass = casesPassage(prefere)[0];
   const ax = a as { annonce?: { titre?: string; texte?: string } };
+  // D131 (« La route d'Hautecombe ») : rien à couper parce que la région est isolée dès le départ ; la bande barre alors
+  // la case du chemin (« @relais ») au lieu d'aller prendre la région isolée, que le joueur ne peut pas encore défendre
+  const barre = pass === undefined && casesIsolees().length > 0 && map.statuts.get(prefere) !== "possede" && !map.fermees.has(prefere);
+  if (barre) {
+    const g = B.ajouterBande(a.famille as Famille, cranesEcrits(a.cranes), prefere, horloge.jour);
+    (jeu.bandesEcrites ??= {})[a.id] = g.id;
+    g.butFixe = true;
+    g.corrompt = false;
+    g.but = "annexer";
+    g.cible = prefere;
+    if (ax.annonce?.titre) journal.ajouter("alerte", tr(ax.annonce.titre), tr(ax.annonce.texte ?? ""));
+    son.jouer("alarme");
+    return;
+  }
   // sans point de passage : la bande sort quand même ; l'objectif se valide dès qu'elle est détruite
   const vise = pass ?? caseRessourceProche(a.tuile ?? map.citadelle);
   const dehors = vise !== null && vise !== undefined ? map.voisinsAPied(vise, false).filter((v) => map.statuts.get(v) !== "possede" && !map.fermees.has(v) && !map.caseDEau(v)) : [];
@@ -5205,8 +5219,10 @@ function etiquetteCible(g: CanvasRenderingContext2D, id: number, sx: number, sy:
 
 /** Ce que le chevron a besoin de savoir de la carte (parties libres). */
 function carteCible(): CarteCible {
+  const relier = (mesureEnCours() as MesureCible | undefined)?.relier;
   return {
     citadelle: map.citadelle, isolees: jeu.isolees ?? [],
+    aRelier: relier !== undefined && !((jeu.contestees ?? []).includes(relier) || !relieesCitadelle().has(relier)) ? undefined : relier,
     possede: (id) => map.statuts.get(id) === "possede" && !(jeu.contestees ?? []).includes(id),
     fermee: (id) => map.fermees.has(id), biome: (id) => map.fiches[id]?.biome ?? "", voisins: (id) => map.voisinsTerre(id),
     // C550 : une bande ne se montre que sur une case découverte ou qui touche le territoire
@@ -5356,6 +5372,7 @@ function etatObjectifs(): EtatObjectif {
     possede: (r: number) => map.statuts.get(r) === "possede",
     impotsLeves: jeu.impotsLeves ?? 0,
     // C494 : la bande de l'attaque coupe_route est sortie puis détruite, et plus aucune case n'est isolée
+    reliee: (r) => map.statuts.get(r) === "possede" && !(jeu.contestees ?? []).includes(r) && relieesCitadelle().has(r),
     routeRouverte: !(jeu.isolees ?? []).length && Object.entries(jeu.bandesEcrites ?? {}).some(([k, bid]) => k === "coupe_route" && !jeu.bataille.bandes.some((b) => b.id === bid)),
     influenceMax: Math.max(jeu.influence.aristocrates, jeu.influence.miliciens, jeu.influence.clerge),
     construit: (id: string) => id === "brasero" ? jeu.braseros.length + jeu.braserosEteints.length : [...jeu.batiments.values()].filter((b) => b.id === id).length,

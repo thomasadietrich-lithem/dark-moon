@@ -11,7 +11,7 @@ import { LIGNE_BATIMENT, TECHNOS, type Techno } from "../data/technologies";
 
 export interface MesureGuide {
   type?: string; id?: string; niveau?: number; but?: number; region?: number; ressource?: string;
-  ressources?: Record<string, number>; attaque?: string; seuil?: number; par_region?: number;
+  ressources?: Record<string, number>; attaque?: string; seuil?: number; par_region?: number; relier?: number;
 }
 
 /** Ce que le jeu sait de la partie. */
@@ -259,9 +259,10 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
   bandes_detruites: (_, e) => mener(e.bandes, e),
   ennemis_elimines: (_, e) => mener(e.bandes, e),
   reprendre: (_, e) => mener(e.incendie === undefined ? e.bandes : [e.incendie], e),
-  aucune_case_isolee: (_, e) => {
+  aucune_case_isolee: (m, e) => {
     const b = e.bande("coupe_route");
-    if (b !== undefined) return mener([b], e);
+    // une région à relier (partie libre) : la bande ne compte que si elle tient la prochaine région du chemin
+    if (b !== undefined && (m.relier === undefined || b === e.maillon)) return mener([b], e);
     return e.maillon !== undefined && (e.prenable(e.maillon) || e.explorable(e.maillon)) ? { ...rien(), cases: [e.maillon] } : mener([], e);
   },
   tenir_lune: (_, e) => plus({ ...rien(), ui: ["lune"] }, mener(e.bandes, e)),
