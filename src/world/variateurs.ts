@@ -52,7 +52,8 @@ export function convient(id: IdVariateur, sc: Scenario, t: Terrain, citadelle: n
     // un objectif d'habitants, ou une longue route à relier, demande de s'étendre ; comme un nombre de régions à tenir (D97)
     case "dix_terres": return !ms.some((m) => m.type === "population" || m.type === "aucune_case_isolee" || m.type === "regions") && terresNecessaires(t, citadelle, sc) <= TERRES_MAX;
     // tous les braseros d'un grand projet (D68) brûleraient trop de bois : robot, partie bloquée 300 jours
-    case "feu_faim": return age >= 2 && !ms.some((m) => m.type === "construit" && m.id === "brasero" && (m.but ?? 1) >= BRASEROS_MIN);
+    // ni sur une longue route à relier (D131, audit : braseros le long de la route, Peur à 100)
+    case "feu_faim": return age >= 2 && !ms.some((m) => m.type === "aucune_case_isolee" || (m.type === "construit" && m.id === "brasero" && (m.but ?? 1) >= BRASEROS_MIN));
     // le mois ajouté (mars) doit tomber pendant la partie, sur au moins 15 jours
     case "hiver_long": return [0, 1].some((a) => Math.min(fin, a * JOURS_AN + FIN_HIVER + 30) - Math.max(debut, a * JOURS_AN + FIN_HIVER) >= 15);
     // il faut le temps qu'une saison de pluie passe

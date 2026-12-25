@@ -60,7 +60,7 @@ export const TRAMES_A_MESURER = new Set<string>([]);
 export const JOURS_REFERENCE_CAMPAGNE: Record<number, number> = { 1: 370, 2: 420, 3: 385, 4: 740, 5: 1230 };
 // D68 (2026-12-24) : remesurées après les nouveaux objectifs 
 // D96 (Thomas, 2026-12-25 : « l'objectif 30 pop est extrêmement long ») : 25 habitants, 3 par région ; bouches remesurée
-export const JOURS_REFERENCE_LIBRE: Record<string, number> = { tour: 350, dette: 330, village: 365, pays_perdu: 295, insomnie: 275, course: 350, partage: 300, bouches: 330, deux_moities: 365, regence: 395, porte: 455, cordeau: 300 };
+export const JOURS_REFERENCE_LIBRE: Record<string, number> = { tour: 350, dette: 330, village: 365, pays_perdu: 295, insomnie: 275, course: 350, partage: 300, bouches: 330, deux_moities: 365, regence: 395, porte: 455, cordeau: 370 };
 export const JOURS_REFERENCE_DEFAUT = 540;
 export const PAS_ETOILE = 0.2;
 /**

@@ -39,6 +39,8 @@ export const VARIATEURS_ENNEMIS: [IdVariateur, IdVariateur][] = [
   ["partir_hiver", "exode"],
   ["partir_hiver", "feu_faim"],
   ["portes_ouvertes", "exode"],
+  // D131 (audit) : peu d'habitants, et chaque mort revient en ennemi
+  ["exode", "morts_relevent"],
   // robot, graine 50 : trop de bouches pour dix terres, la nourriture ne suit jamais
   ["portes_ouvertes", "dix_terres"],
 ];
