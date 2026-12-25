@@ -41,7 +41,7 @@ function merite(s: Succes, profil: ProfilSucces, partie: PartieFinie, liste: Suc
   if (s.seuils) return s.seuils.filter((n) => (profil.compteurs[s.compteur!] ?? 0) >= n).length;
   const autres = (l: Succes[]) => l.every((x) => x.id === s.id || (profil.obtenus[x.id] ?? 0) > 0);
   const ok = s.mission !== undefined ? partie.victoire && s.mission === partie.mission
-    : s.cause !== undefined ? !partie.victoire && s.cause === partie.cause
+    : s.cause !== undefined ? !partie.victoire && (s.cause === partie.cause || (s.cause === "echeance" && partie.cause === "hiver"))
     : s.id === "aucune_tombe" ? (profil.sansMort ?? []).length >= SEUILS_SUCCES.chapitres
     : s.id === "chapitre_complet" ? autres(liste.filter((x) => x.campagne === "lune"))
     : s.id === "toutes_couronnes" ? autres(liste)

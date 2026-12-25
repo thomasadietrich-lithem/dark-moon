@@ -3754,7 +3754,10 @@ function combats(): void {
       jeu.chantiers = jeu.chantiers.filter((c) => c.tuile !== id);
       jeu.feux[id] = { debut: horloge.jour, duree: FEU_DUREE + 5 * niv };
       jeu.effrayer(4, "Régions perdues");
+      const avant = jeu.mortsMission;
       caseTombee();
+      // D131 : le feu d'une attaque écrite (feu_limite) prend même sous garde ; son mort est imposé, il ne coûte ni étoile ni succès
+      if (jeu.feuLimite !== undefined) jeu.mortsImposes = (jeu.mortsImposes ?? 0) + Math.max(0, jeu.mortsMission - avant);
       jeu.contestees = jeu.contestees.filter((x) => x !== id);
       journal.ajouter("alerte", tr("Incendie"), tr("Une région brûle, un habitant est mort."));
       son.jouer("alarme");
@@ -6142,7 +6145,8 @@ function compterSucces(victoire: boolean, cause: string | null, dejaGagne = fals
     morts: jeu.mortsMission - (jeu.mortsImposes ?? 0), taxes: jeu.impotsLeves ?? 0, combats: jeu.bataille.bandesDetruites, monstres: jeu.bataille.monstresTues ?? 0,
     explorations: jeu.explorations, batiments: jeu.construits, evenements: jeu.evenementsFaits,
     options: jeu.mode === "campagne" ? jeu.optionsChoisies ?? {} : {},
-    regions: map.fiches.filter((f) => !f.cachee && !map.grises.has(f.id)).map((f) => ({ biome: f.biome, exploree: !map.hidden.has(f.id) })),
+    // D131 : seules les régions fermées ou grisées du chapitre sont hors de portée (les landes cachées au départ comptent)
+    regions: map.fiches.filter((f) => !map.fermees.has(f.id) && !map.grises.has(f.id)).map((f) => ({ biome: f.biome, exploree: !map.hidden.has(f.id) })),
     etoiles: MISSIONS.map((m) => etoiles[m.id] ?? 0),
   }));
   PREFS.ecrire("succes", profil);

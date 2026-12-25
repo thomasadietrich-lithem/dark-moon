@@ -18,7 +18,7 @@ test("succès : une mission gagnée, une seule fois ; jamais en partie libre ni 
   assert.deepEqual(decrocher(p, partie), [{ id: "premieres_terres" }]);
   assert.deepEqual(decrocher(p, partie), []);
   assert.deepEqual(decrocher(p, { ...partie, mission: 0 }), []);
-  assert.deepEqual(decrocher(p, { ...partie, mission: 2, victoire: false, cause: "hiver" }), []);
+  assert.deepEqual(decrocher(p, { ...partie, mission: 2, victoire: false, cause: "hiver" }).map((s) => s.id), ["def_echeance"]);
   assert.deepEqual(decrocher(p, { ...partie, mission: 2, victoire: false, cause: "peur" }).map((s) => s.id), ["def_peur"]);
 });
 
@@ -104,4 +104,10 @@ test("chaque succès de la liste peut se gagner, jusqu'à la Collection", () => 
   decrocher(p, bilanDesFaits(fin({ ...tout, faits: f, mode: "campagne", mission: 4, influence: [40, 40, 40] })), LISTE);
   for (const cause of ["peur", "citadelle", "faction", "echeance"]) for (let i = 0; i < 13; i++) decrocher(p, bilanDesFaits(fin({ victoire: false, cause })), LISTE);
   assert.deepEqual(LISTE.filter((s) => (p.obtenus[s.id] ?? 0) < (s.seuils ? 4 : 1)).map((s) => s.id), []);
+});
+
+test("D131 : « Trop tard » se gagne aussi par l'objectif manqué avant l'hiver (seule échéance des chapitres)", () => {
+  const p = neuf();
+  const g = decrocher(p, { ...partie, victoire: false, cause: "hiver" });
+  assert.ok(g.some((x) => x.id === "def_echeance"));
 });
