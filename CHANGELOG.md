@@ -2,6 +2,9 @@
 
 
 ## Prochain export
+- D129 (Thomas, « C. ») : étiquette « Isolée » en nuit et or, icône de lien rompu, texte plus grand.
+
+## 0.0.448
 - D107 (Thomas, 25/12 18 h 00), lot 2 de l'audit joueur : un objectif atteint est fêté (sceau, étincelles) et rapporte un peu d'or selon l'âge (3, 4, 6, 8, 10 ; rien pour le dernier ; champ « gain » possible dans un scénario ; réglages src/data/recompenses.ts).
 - D107 : fin de chantier visible sur la carte : poussière, reflet, puis ce que le bâtiment ajoute (« +6 / mois », places des Maisons).
 - D107 : cloche triée : dangers dans leur colonne, nouvelles par mois, messages répétés regroupés ; la pastille rouge ne compte que les dangers.
