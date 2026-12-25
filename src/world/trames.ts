@@ -36,7 +36,9 @@ export function placerRoles(rng: Rng, t: Terrain, an: number[], citadelle: numbe
     if (!cand.length) return null;
     // une case déjà à vous d'abord, pour un rôle « possede »
     const deja = r.possede ? cand.filter(({ i }) => possedees.has(i)) : [];
-    const l = deja.length ? deja : cand;
+    // sinon, un biome préféré quand il y en a un (une friche se revendique à moitié prix)
+    const mieux = r.prefere ? cand.filter(({ c }) => r.prefere!.includes(c.b)) : [];
+    const l = deja.length ? deja : mieux.length ? mieux : cand;
     const { i } = l[rng.int(0, l.length - 1)];
     pris.add(i);
     out[r.id] = i;
