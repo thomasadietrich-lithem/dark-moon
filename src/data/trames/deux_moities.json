@@ -80,7 +80,10 @@
    "note": "la terre au-delà d'Hautecombe",
    "nom": "La Dernière-Borne",
    "ferme_jusqu_a": "final",
-   "visible": false
+   "visible": false,
+   "prefere": [
+    "friche"
+   ]
   },
   {
    "id": "champ",
@@ -93,6 +96,9 @@
     "friche",
     "bois",
     "argile"
+   ],
+   "prefere": [
+    "friche"
    ],
    "pas_lac": true,
    "possede": false,
