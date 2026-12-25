@@ -2523,7 +2523,7 @@ function draw(): void {
       }
       for (const b of jeu.bilans.splice(0)) {
         ressources.morts(b.morts);
-        if (b.morts > 0) { jeu.mortsAlerte += b.morts; jeu.mortsMission += b.morts; son.jouer("mort_villageois"); }
+        if (b.morts > 0) { jeu.mortsAlerte += b.morts; jeu.mortsMission += b.morts; jeu.compterMorts(b.froid ? "froid" : "faim", b.morts); son.jouer("mort_villageois"); }
         if (b.froid) { jeu.froidMorts = b.froid; jeu.froidJusqua = horloge.jour + 30; }
         // C363 (Thomas, 2026-12-20 10 h 45) : une notification à chaque arrivée d'habitants ; une seule quand les Maisons sont pleines
         // C370 (Thomas, 2026-12-20 15 h 35) : un petit pion, comme celui du widget, monte au-dessus de la citadelle
@@ -3610,6 +3610,7 @@ function combats(): void {
     if (tombes > 0) {
       jeu.mortsAlerte += tombes;
       jeu.mortsMission += tombes;
+      jeu.compterMorts("escouade", tombes);
       ressources?.morts(tombes);
       son.jouer("mort_villageois");
     }
@@ -3623,6 +3624,7 @@ function combats(): void {
     if (jeu.stocks.population > 0) jeu.stocks.population -= 1;
     jeu.mortsAlerte += 1;
     jeu.mortsMission += 1;
+    jeu.compterMorts("region_tombee", 1);
     ressources?.morts(1);
     son.jouer("mort_villageois");
   };
@@ -3763,6 +3765,7 @@ function combats(): void {
     jeu.mortsFrac -= n;
     jeu.mortsAlerte += n;
     jeu.mortsMission += n;
+    jeu.compterMorts("ravages", n);
     ressources?.morts(n);
     if (horloge.jour - sonMortRavage >= 5) { sonMortRavage = horloge.jour; son.jouer("mort_villageois"); }
   }
@@ -4113,6 +4116,7 @@ function appliquerOption(e: Evenement, i: number): void {
         jeu.stocks.population -= n;
         jeu.mortsMission += n;
         jeu.mortsImposes = (jeu.mortsImposes ?? 0) + mortsInevitables(e.o, i, n);
+        jeu.compterMorts("evenement:" + e.id, n);
         jeu.noter("Événements", { population: n });
         // l'événement des corps ne se relance pas sur ses propres morts (« Murer la rue »)
         if (gen?.declencheur?.une_fois_par_vague) jeu.corpsBase = jeu.mortsMission;

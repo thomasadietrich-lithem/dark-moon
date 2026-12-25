@@ -11,6 +11,8 @@ import { lire } from "./lecture";
 import { Balance, POIDS, RARES, type Pesee } from "./choix";
 import { Chrono, type Durees } from "./chrono";
 import { Controle } from "./regles";
+import { etoilesFin } from "../../src/core/jeu";
+import { joursReference } from "../../src/core/sablier";
 import type { Evenement } from "../../src/data/scenarios/s01";
 import { prochaineLuneDeSang } from "../../src/core/calendrier";
 import { STOCKS, type Prix, type Stock } from "../../src/data/batiments";
@@ -18,6 +20,8 @@ import { STOCKS, type Prix, type Stock } from "../../src/data/batiments";
 type Mesure = { type?: string; id?: string; region?: number; ressource?: string; ressources?: Record<string, number>; but?: number; niveau?: number; prix?: Prix };
 
 export interface Bilan {
+  /** D99 : étoiles de fin et ce qui en retire (durée, Peur, morts comptés, sabliers). */
+  etoiles?: { n: number; jours: number; reference: number; peur: number; morts: number; imposes: number; sabliers: number; causes?: Record<string, number> };
   scenario: string; graine: number; profil: string; issue: "victoire" | "défaite" | "pas fini"; cause: string | null;
   jours: number; objectif: number; objectifs: number; bloque: string | null; peur: number; peurMax: number; population: number; morts: number;
   /** Terres tenues à la fin, et règles en plus de la partie libre. */
@@ -408,8 +412,18 @@ class Cerveau {
       causesPeur: Object.fromEntries(jeu.causesPeur().map((x) => [x.cause, Math.round(x.v)])),
       avantObj3: this.resume(0), apresObj3: this.resume(1), clergeMax: Math.round(this.clergeMax), contact: { premier: this.premierContact, calmeMax: this.calmeMax, marcheMaxAvant3: this.marcheMax },
       premierContact: this.controle.rythme.premier, calmeMax: this.controle.rythme.calmeMax,
+      etoiles: this.etoiles(),
       minutes: this.chrono.bilan(), factions: Object.fromEntries(Object.entries(jeu.influence).map(([k, v]) => [k, Math.round(v)])),
     };
+  }
+
+  private etoiles(): NonNullable<Bilan["etoiles"]> {
+    const jeu = this.p.jeu();
+    const jours = this.p.horloge().jour - jeu.debutPartie;
+    const reference = joursReference(jeu.mode ?? "campagne", jeu.mission ?? 1, this.p.objectifs().map((o) => o.id));
+    const imposes = jeu.mortsImposes ?? 0, morts = Math.max(0, jeu.mortsMission - imposes);
+    const sabliers = Object.keys(jeu.impatience ?? {}).length;
+    return { n: etoilesFin(jours, jeu.peur, morts, sabliers, reference), jours: Math.round(jours), reference: Math.round(reference), peur: Math.round(jeu.peur), morts, imposes, sabliers, causes: { ...(jeu.causesMorts ?? {}) } };
   }
 
   private resume(i: number): { bandesMax: number; cranesMax: number; cranesMoy: number } {

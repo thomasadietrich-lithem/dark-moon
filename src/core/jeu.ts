@@ -105,6 +105,11 @@ export class Jeu {
   mortsMission = 0;
   /** D99 : morts qu'aucun choix n'évitait, retirés du compte des étoiles. */
   mortsImposes = 0;
+  /** D99 : morts par cause (faim et froid, escouade, région tombée, ravages, événement), pour le robot. */
+  causesMorts: Record<string, number> = {};
+  compterMorts(cause: string, n: number): void {
+    if (n > 0) (this.causesMorts ??= {})[cause] = ((this.causesMorts ??= {})[cause] ?? 0) + n;
+  }
   /** C493 : morts déjà « réglés » par l'événement des corps, et jour du premier mort de la vague en cours. */
   corpsBase?: number;
   corpsDepuis?: number;
