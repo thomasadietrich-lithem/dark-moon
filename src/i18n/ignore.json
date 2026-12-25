@@ -941,5 +941,6 @@
   "<em>×{0}</em>",
   "<li class=\"ms\">{0}</li>",
   "<section class=\"{0}\"><h4>{1}</h4>{2}</section>",
-  "<h3>{0}</h3><button class=\"x\" aria-label=\"{1}\">{2}</button><div class=\"cols\">{3}{4}</div>"
+  "<h3>{0}</h3><button class=\"x\" aria-label=\"{1}\">{2}</button><div class=\"cols\">{3}{4}</div>",
+  ".catsuc .on"
 ]
