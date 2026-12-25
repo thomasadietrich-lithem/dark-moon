@@ -488,6 +488,7 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .sp .g{flex:1;border:1px solid rgba(255,214,120,.45);border-radius:10px;background:radial-gradient(110% 70% at 50% 24%,rgba(120,150,215,.26),transparent 62%),rgba(8,11,26,.84);display:flex;flex-direction:column;align-items:center;padding:14px 16px 14px;text-align:center}
 .m5 .sp .g img{width:124px;height:124px;margin-top:4px;filter:drop-shadow(0 0 18px rgba(170,195,255,.35))}
 .m5 .sp .g b{font:600 25px 'Cormorant Garamond',Georgia,serif;letter-spacing:.2em;padding-left:.2em;margin-top:4px;white-space:nowrap}
+.m5 .fin .dureefin{text-align:center;font-size:13px;opacity:.75;margin:2px 0 6px}
 .m5 .sp .g .vadmin{font-size:13px;opacity:.7;margin-top:0;padding:10px 26px}
 .m5 .sp .g .btn{margin-top:auto;width:100%;font-size:17px;padding:8px}
 .m5 .sp .d{flex:1.35;display:flex;flex-direction:column;gap:9px}
@@ -533,7 +534,7 @@ export class Menu {
   private minuteurJour = 0;
   /** Intrigue montrée dans le mode admin (« » : calendrier des prochains jours). */
   private vueAdmin = "";
-  private fin: { cause: string; jour: number; victoire: boolean; etoiles: number; texte?: string; gravure?: string; suivante?: () => void; morts?: number } | null = null;
+  private fin: { cause: string; jour: number; victoire: boolean; etoiles: number; texte?: string; gravure?: string; suivante?: () => void; morts?: number; reference?: number } | null = null;
   private victoireOpts: { texte?: string; gravure?: string; suivante?: () => void; morts?: number } = {};
 
   constructor(private horloge: Horloge, private map: AnimatedMap, private actions: ActionsMenu) {
@@ -750,7 +751,7 @@ export class Menu {
   }
 
   /** Victoire : texte propre à la mission, et bouton « Mission suivante » quand la campagne continue. */
-  ouvrirVictoire(jour: number, etoiles = 0, o: { texte?: string; gravure?: string; suivante?: () => void; morts?: number } = {}): void {
+  ouvrirVictoire(jour: number, etoiles = 0, o: { texte?: string; gravure?: string; suivante?: () => void; morts?: number; reference?: number } = {}): void {
     this.victoireOpts = o;
     this.ouvrirDefaite("temps", jour, true, etoiles);
   }
@@ -999,7 +1000,7 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
       et += "</div>";
       // C283 : des villageois morts coûtent une étoile ; C306 (Thomas, 2026-12-19 19 h 24) : sans phrase d'explication
     }
-    return `<div class="fin parch${f.victoire ? "" : " def"}">${ongletsHtml()}<h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>`}
+    return `<div class="fin parch${f.victoire ? "" : " def"}">${ongletsHtml()}<h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}${dureeFinHtml(s.partie.secondes, s.partie.jours, f.reference, t)}${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>`}
 <div class="fb"><div class="fbh"><span class="lab">${t("Votre avis sur ce scénario")}</span><span class="note">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span></div><textarea class="com" maxlength="500" placeholder="${t("Écrire ici")}"></textarea><div class="fbb"><button class="btn sec" data-fbretour>${t("Retour")}</button><button class="btn" data-fbenvoi>${t("Envoyer mon avis")}</button></div></div>
 ${placesHtml(s.succes, s.mieuxQue)}
 <div class="avis"><span class="lab">${t("Votre avis")}</span><span class="note n1">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span><span class="sepv"></span><button class="plume" data-plume>${PLUME}<span>${t("Écrire un commentaire")}</span></button></div>
@@ -1289,4 +1290,11 @@ function confirmerDeuxFois(el: HTMLElement | null, msg: string): boolean {
 
 function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/** D113 (Thomas, 2026-12-25 13 h 40, « provisoirement ») : durée de la partie sous le titre de l'écran de fin. */
+function dureeFinHtml(secondes: number, jours: number, reference: number | undefined, t: (s: string) => string): string {
+  const min = Math.max(1, Math.round(secondes / 60));
+  const ref = reference ? ` · ${t("visé")} ${Math.round(reference)}` : "";
+  return `<div class="dureefin">${min} min · ${Math.round(jours)} ${t("jours")}${ref}</div>`;
 }

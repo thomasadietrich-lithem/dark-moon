@@ -1813,6 +1813,7 @@ export const EN: Record<string, string> = {
   "combat": "battle",
   "combats": "battles",
   "jours": "days",
+  "visé": "target",
   "sur": "of",
   "Cultiver un second champ pour les nouveaux venus": "Farm a second field for the newcomers",
   "Suivre les pas de messire Aymeric jusqu'à la rive": "Follow Sir Aymeric's footsteps to the shore",

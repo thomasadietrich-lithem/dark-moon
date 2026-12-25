@@ -60,7 +60,9 @@ export function etoilesFin(joursJoues: number, peur: number, morts = 0, impatien
   if (morts > 0) n -= 1;
   n -= [30, 50, 70].filter((s) => peur >= s).length;
   // audit 2026-12-23 : durée de référence propre à chaque mission (data/temps), −1 étoile par tranche de 20 % au-delà
-  n -= Math.max(0, Math.ceil((joursJoues - reference) / (reference * PAS_ETOILE)));
+  // D111 (Thomas, 2026-12-25 13 h 40 : « Faut donner un peu plus de temps non ? ») : une marge d'une tranche avant la
+  // première étoile perdue (jusqu'à +20 % sans perte, puis −1 par tranche de 20 %)
+  n -= Math.max(0, Math.floor((joursJoues - reference) / (reference * PAS_ETOILE)));
   return Math.max(1, Math.min(5, n));
 }
 

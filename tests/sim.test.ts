@@ -192,7 +192,10 @@ test("étoiles de fin : 5 pour une victoire rapide et calme, au moins 1", async 
   const { joursReference } = await import("../src/core/sablier");
   const ref5 = joursReference("campagne", 5, []);
   assert.equal(etoilesFin(1100, 10, 0, 0, ref5), 5);
-  assert.equal(etoilesFin(ref5 * 1.3, 10, 0, 0, ref5), 3);
+  // D111 : jusqu'à +20 % sans perte, puis −1 étoile par tranche de 20 %
+  assert.equal(etoilesFin(ref5 * 1.19, 10, 0, 0, ref5), 5);
+  assert.equal(etoilesFin(ref5 * 1.3, 10, 0, 0, ref5), 4);
+  assert.equal(etoilesFin(ref5 * 1.5, 10, 0, 0, ref5), 3);
   assert.equal(joursReference("libre", 1, ["pp_ferme"]), 295);
   // Peur qui s'emballe (Thomas, 2026-12-23) : pas en missions 1 et 2, +3 / +6 / +9 par mois après 1,5 × la référence
   const { seuilEmballement, peurEmballement, pasEmballement } = await import("../src/core/sablier");

@@ -186,7 +186,17 @@ if (controle) {
   // par le robot honnête est un défaut bloquant, et une partie que la limite de jours coupe avant sa fin est à relire
   for (const b of bilans) {
     if (b.issue === "défaite") b.defauts.push({ regle: "defaite", titre: "Le robot a perdu la partie", bloque: true, detail: `perdue par « ${b.cause ?? "?"} » à l'objectif ${b.objectif}/${b.objectifs} (« ${b.bloque ?? "?"} »).`, jour: b.jours, objectif: b.bloque ?? "", case: null, fois: 1, capture: null });
-    else if (b.issue === "pas fini") b.defauts.push({ regle: "pas_fini", titre: "La partie n'est pas allée au bout", bloque: false, detail: `arrêtée au jour ${b.jours}, objectif ${b.objectif}/${b.objectifs} (« ${b.bloque ?? "?"} »).`, jour: b.jours, objectif: b.bloque ?? "", case: null, fois: 1, capture: null });
+    // D112 (Thomas, 2026-12-25 13 h 40 : « Le robot doit vérifier la durée et les étoiles ») : une partie gagnée sans
+    // ses 5 étoiles est à relire, avec ce qui les a retirées
+    if (b.issue === "victoire" && b.etoiles && b.etoiles.n < 5) {
+      const e = b.etoiles, pourquoi = [];
+      if (e.jours > e.reference * 1.2) pourquoi.push(`durée ${e.jours} jours pour ${e.reference} visés`);
+      if (e.peur >= 30) pourquoi.push(`Peur ${e.peur} à la fin`);
+      if (e.morts > 0) pourquoi.push(`${e.morts} morts (${Object.entries(e.causes ?? {}).map(([k, v]) => `${k} ${v}`).join(", ")})`);
+      if (e.sabliers > 0) pourquoi.push(`${e.sabliers} sablier(s) écoulé(s)`);
+      b.defauts.push({ regle: "etoiles", titre: "Gagnée sans toutes les étoiles", bloque: false, detail: `${e.n} étoiles : ${pourquoi.join(" ; ")}.`, jour: b.jours, objectif: "", case: null, fois: 1, capture: null });
+    }
+    if (b.issue === "pas fini") b.defauts.push({ regle: "pas_fini", titre: "La partie n'est pas allée au bout", bloque: false, detail: `arrêtée au jour ${b.jours}, objectif ${b.objectif}/${b.objectifs} (« ${b.bloque ?? "?"} »).`, jour: b.jours, objectif: b.bloque ?? "", case: null, fois: 1, capture: null });
   }
   const tous = bilans.flatMap((b) => b.defauts.map((d) => ({ partie: b.mission, intrigue: b.intrigue, graine: b.graine, ...d })))
     .map((d) => ({ ...d, etat: !d.bloque ? "à voir" : connu(d) ? "connu" : "nouveau", rejouer: `npm run robot -- ${d.partie} --premiere ${d.graine} --profil ${profil} --controle` }));
@@ -195,14 +205,20 @@ if (controle) {
   console.log(`Croisements contrôlés : ${croisements?.cas ?? 0} cas, ${croisements?.contacts ?? 0} contacts, ${croisements?.defauts.length ?? 0} défauts`);
   console.log(`Trajets contrôlés : ${trajets?.paires ?? 0} paires de cases, ${trajets?.defauts.length ?? 0} défauts`);
   writeFileSync(`${CAPTURES}/defauts.json`, JSON.stringify(tous, null, 1));
-  writeFileSync(`${CAPTURES}/rapport.md`, rapport(tous, bilans.length));
-  console.log(`\n${rapport(tous, bilans.length)}`);
+  writeFileSync(`${CAPTURES}/rapport.md`, rapport(tous, bilans.length, bilans));
+  console.log(`\n${rapport(tous, bilans.length, bilans)}`);
   if (tous.some((d) => d.etat === "nouveau") || bilans.length < attendues) process.exitCode = 1;
 }
 
 /** Le rapport court : par sorte de défaut, où, quand, et comment le revoir. */
-function rapport(tous, parties) {
+function rapport(tous, parties, bilans = []) {
   const lignes = [`# Contrôle du robot : ${parties} parties sur ${attendues}, ${tous.length} défauts`];
+  // D112 : la durée et les étoiles de chaque partie, en tête du rapport
+  const avecEt = bilans.filter((b) => b.etoiles);
+  if (avecEt.length) {
+    lignes.push("", "## Durée et étoiles", "", "| Partie | Graine | Issue | Étoiles | Jours / visés | Minutes | Peur | Morts | Sabliers |", "|---|---|---|---|---|---|---|---|---|");
+    for (const b of avecEt) lignes.push(`| ${b.intrigue ?? `Mission ${b.mission}`} | ${b.graine} | ${b.issue} | ${b.etoiles.n} | ${b.etoiles.jours} / ${b.etoiles.reference} | ${b.minutes?.total?.toFixed?.(1) ?? "?"} | ${b.etoiles.peur} | ${b.etoiles.morts} | ${b.etoiles.sabliers} |`);
+  }
   for (const [etat, titre] of [["nouveau", "Nouveaux défauts, ils bloquent la mise en ligne"], ["connu", "Défauts déjà connus"], ["à voir", "À relire, sans bloquer"]]) {
     const l = tous.filter((d) => d.etat === etat);
     if (!l.length) continue;
