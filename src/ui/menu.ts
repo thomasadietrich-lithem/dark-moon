@@ -535,7 +535,7 @@ export class Menu {
   /** Intrigue montrée dans le mode admin (« » : calendrier des prochains jours). */
   private vueAdmin = "";
   private fin: { cause: string; jour: number; victoire: boolean; etoiles: number; texte?: string; gravure?: string; suivante?: () => void; morts?: number; reference?: number } | null = null;
-  private victoireOpts: { texte?: string; gravure?: string; suivante?: () => void; morts?: number } = {};
+  private victoireOpts: { texte?: string; gravure?: string; suivante?: () => void; morts?: number; reference?: number } = {};
 
   constructor(private horloge: Horloge, private map: AnimatedMap, private actions: ActionsMenu) {
     enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
@@ -713,7 +713,34 @@ export class Menu {
 
   get affiche(): boolean { return this.root.classList.contains("on"); }
 
+  /**
+   * D117 (Thomas, 2026-12-25 13 h 46 : le bouton « Revenir au bilan » restait affiché en retournant dans une partie) :
+   * un seul bouton, montré seulement sur la carte d'une partie finie ; caché dès qu'un écran du menu s'ouvre.
+   */
+  private bilanBtn: HTMLButtonElement | null = null;
+  private boutonBilan(voir: boolean): void {
+    document.querySelectorAll(".bilanfin").forEach((x) => { if (x !== this.bilanBtn) x.remove(); });
+    if (!voir || !this.fin) { this.bilanBtn?.remove(); this.bilanBtn = null; return; }
+    if (!this.bilanBtn) {
+      const b = document.createElement("button");
+      b.className = "bilanfin";
+      b.textContent = tr("Revenir au bilan");
+      b.onclick = () => { this.boutonBilan(false); this.root.classList.add("on"); this.montrer("fin"); };
+      this.bilanBtn = b;
+    }
+    if (!this.bilanBtn.isConnected) document.body.appendChild(this.bilanBtn);
+  }
+
+  /** D118 : une nouvelle partie oublie tout de la fin de la précédente (bilan, bouton, options de victoire). */
+  oublierFin(): void {
+    this.fin = null;
+    this.victoireOpts = {};
+    this.boutonBilan(false);
+  }
+
   fermer(): void {
+    // D117 : de retour sur la carte d'une partie finie, le bouton du bilan revient ; sinon il n'existe pas
+    this.boutonBilan(!!this.fin);
     this.ouvert = false;
     this.root.classList.remove("on");
     this.decor.montrer(false);
@@ -770,6 +797,7 @@ export class Menu {
   }
 
   private montrer(e: Ecran): void {
+    this.boutonBilan(false);
     const avant = this.root.classList.contains("on") && !this.root.classList.contains("jeu") ? this.ecran : null;
     this.ecran = e;
     const jeu = e === "pause" || e === "fin" || ((e === "prm" || e === "conf") && this.retourPrm === "pause") || (e === "bug" && this.retourBug === "pause");
@@ -1102,11 +1130,7 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
       // C517 (Thomas, 2026-12-21 21 h 56) : « Voir la carte » cache le bilan, le temps reste arrêté ; un bouton le rouvre
       voircarte: () => {
         this.root.classList.remove("on");
-        const b = document.createElement("button");
-        b.className = "bilanfin";
-        b.textContent = tr("Revenir au bilan");
-        b.onclick = () => { b.remove(); this.root.classList.add("on"); this.montrer("fin"); };
-        document.body.appendChild(b);
+        this.boutonBilan(true);
       },
       principal: () => {
         this.fin = null;
