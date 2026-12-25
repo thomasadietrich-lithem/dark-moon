@@ -1,0 +1,979 @@
+{
+ "id": "village",
+ "revision": 1,
+ "famille": "enqueter",
+ "rythme": "etapes",
+ "titre": "Le village rayé des cartes",
+ "synopsis": "Sur toutes vos cartes, le même nom a été gratté au couteau. Les anciens baissent les yeux quand vous le demandez. Quelque chose attend là-bas, dans la brume.",
+ "regle": "Remonter une route effacée. La citadelle a muré ce village il y a dix ans, pendant une fièvre, et l'a rayé des cartes. Le joueur découvre que la faute vient de chez lui, puis choisit quoi en faire.",
+ "depart": {
+  "age": [
+   2,
+   3
+  ],
+  "stocks": {
+   "or": 60,
+   "bois": 32,
+   "nourriture": 40
+  },
+  "influence": {
+   "a": 28,
+   "m": 26,
+   "c": 28
+  },
+  "peur": 28,
+  "cases": [
+   {
+    "min": 1,
+    "ressources": [
+     "bois"
+    ]
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "nourriture",
+     "elevage"
+    ]
+   }
+  ]
+ },
+ "roles": [
+  {
+   "id": "borne",
+   "anneau": [
+    2,
+    3
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "visible": false,
+   "nom": "La borne au nom gratté"
+  },
+  {
+   "id": "orsange",
+   "anneau": [
+    3,
+    5
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "visible": false,
+   "loin_de": "@borne",
+   "ferme_jusqu_a": "vi_orsange",
+   "nom": "Orsange"
+  },
+  {
+   "id": "relais",
+   "anneau": [
+    2,
+    4
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "visible": false,
+   "loin_de": "@borne",
+   "ferme_jusqu_a": "vi_relais",
+   "nom": "Le relais muré"
+  },
+  {
+   "id": "chemin",
+   "anneau": [
+    2,
+    3
+   ],
+   "pas_lac": true,
+   "possede": false
+  },
+  {
+   "id": "brume",
+   "anneau": [
+    3,
+    6
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "loin_de": "@borne"
+  }
+ ],
+ "objectifs": [
+  {
+   "id": "vi_borne",
+   "texte": "Explorer la borne au nom gratté, sur la vieille route",
+   "categorie": "exp",
+   "difficulte": 1,
+   "mesure": {
+    "type": "lieu",
+    "region": "@borne"
+   },
+   "action_attendue": "exploration",
+   "ampleur": "geste"
+  },
+  {
+   "id": "vi_suiveurs",
+   "texte": "Détruire la bande qui descend la vieille route",
+   "categorie": "mil",
+   "difficulte": 2,
+   "mesure": {
+    "type": "attaque_detruite",
+    "attaque": "vi_a1"
+   },
+   "action_attendue": "combat",
+   "ampleur": "etape"
+  },
+  {
+   "id": "vi_relais",
+   "texte": "Revendiquer le relais muré, dernier arrêt avant le village",
+   "categorie": "ter",
+   "difficulte": 2,
+   "mesure": {
+    "type": "possede",
+    "region": "@relais"
+   },
+   "action_attendue": "revendication",
+   "ampleur": "etape"
+  },
+  {
+   "id": "vi_orsange",
+   "texte": "Explorer Orsange, le village rayé des cartes",
+   "categorie": "exp",
+   "difficulte": 2,
+   "mesure": {
+    "type": "lieu",
+    "region": "@orsange"
+   },
+   "action_attendue": "exploration",
+   "ampleur": "geste"
+  },
+  {
+   "id": "vi_retour",
+   "texte": "Revendiquer Orsange, pour le remettre sur les cartes",
+   "categorie": "ter",
+   "difficulte": 3,
+   "mesure": {
+    "type": "possede",
+    "region": "@orsange"
+   },
+   "action_attendue": "revendication",
+   "ampleur": "etape"
+  }
+ ],
+ "objectif_final": "Détruire les morts d'Orsange, qui marchent sur la citadelle",
+ "objectif_final_mesure": {
+  "type": "attaque_detruite",
+  "attaque": "vi_fin"
+ },
+ "objectif_final_action": "combat",
+ "attaques": [
+  {
+   "id": "vi_a1",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@chemin",
+   "but": "citadelle",
+   "quand": "objectif",
+   "objectif": "vi_suiveurs",
+   "delai_jours": 5
+  },
+  {
+   "id": "vi_a2",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@chemin",
+   "but": "case_ressource",
+   "quand": "objectif",
+   "objectif": "vi_relais",
+   "delai_jours": 25
+  },
+  {
+   "id": "vi_a3",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@brume",
+   "but": "case_ressource",
+   "quand": "objectif",
+   "objectif": "vi_retour",
+   "delai_jours": 12
+  },
+  {
+   "id": "vi_f0",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@brume",
+   "but": "case_ressource",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 5
+  },
+  {
+   "id": "vi_fin",
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@orsange",
+   "but": "citadelle",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 25
+  }
+ ],
+ "metteur": {
+  "evenements": [
+   {
+    "id": "vi_fulbert",
+    "reserve": "ouverture",
+    "objectif": "vi_borne",
+    "rattrape": true
+   },
+   {
+    "id": "vi_registre",
+    "reserve": "ouverture",
+    "objectif": "vi_suiveurs",
+    "rattrape": true
+   },
+   {
+    "id": "vi_pains",
+    "reserve": "ouverture",
+    "objectif": "vi_relais",
+    "rattrape": true
+   },
+   {
+    "id": "vi_hersende",
+    "reserve": "ouverture",
+    "objectif": "vi_orsange",
+    "rattrape": true
+   },
+   {
+    "id": "vi_toux",
+    "reserve": "ouverture",
+    "objectif": "vi_retour",
+    "rattrape": true
+   },
+   {
+    "id": "vi_orphelins",
+    "reserve": "suite",
+    "apres": "vi_hersende",
+    "options": [
+     0
+    ]
+   },
+   {
+    "id": "vi_noms",
+    "reserve": "aide",
+    "seuil": {
+     "peur_au_dessus": 45,
+     "mois_min": 3
+    }
+   },
+   {
+    "id": "vi_cartographe",
+    "reserve": "fond"
+   }
+  ]
+ },
+ "evenements": [
+  {
+   "id": "vi_fulbert",
+   "t": "Celui qui sait",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Le vieux Fulbert connaît le nom gratté, et il refuse de le dire. Il se met à trembler quand vous regardez sa petite-fille.",
+   "o": [
+    [
+     "Menacer sa petite-fille",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 16
+      },
+      "morts": 1,
+      "retour": {
+       "texte": "Vous avez menacé la petite-fille de Fulbert. Il a tout dit et tout donné, puis il s'est pendu.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
+      }
+     }
+    ],
+    [
+     "Le chauffer, et attendre qu'il parle",
+     {
+      "bois": 6
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Vous avez laissé du temps à Fulbert. Il a parlé d'Orsange toute une nuit, et il a pleuré.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
+      }
+     }
+    ],
+    [
+     "Interdire qu'on en parle",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez interdit de parler du village. Le nom d'Orsange apparaît chaque matin sur une porte différente.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ]
+   ],
+   "gravure": "g_peu_bucheron.png",
+   "critique": true
+  },
+  {
+   "id": "vi_registre",
+   "t": "La page collée",
+   "th": "eco",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Dans le vieux registre, deux pages sont collées. Dessous, on lit : « Orsange, quatre-vingt-trois habitants. Ne plus livrer de pain. »",
+   "o": [
+    [
+     "Vendre la page à ceux qu'elle accuse",
+     {},
+     {
+      "p": 2,
+      "a": -2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 15
+      },
+      "retour": {
+       "texte": "Vous avez vendu la page à ceux qu'elle accusait. Ils l'ont mangée devant vous.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "La faire lire sur la place",
+     {
+      "or": 4
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Vous avez fait lire la page d'Orsange sur la place. Honteuses, des familles rendent le pain qu'on n'avait pas livré.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "nourriture": 9
+       }
+      }
+     }
+    ],
+    [
+     "Recoller la page",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez recollé la page sur Orsange. Une troisième page s'est décollée, et elle porte un autre nom de village.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_cle_bibliotheque.png"
+  },
+  {
+   "id": "vi_pains",
+   "t": "Les lettres du relais",
+   "th": "com",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Au relais muré, on a trouvé quarante lettres d'Orsange. Elles demandent toutes du pain. Aucune n'a été ouverte.",
+   "o": [
+    [
+     "Prendre l'argent glissé dans les lettres",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 14
+      },
+      "retour": {
+       "texte": "Vous avez pris l'argent des lettres d'Orsange. C'étaient des pièces d'enfants, trouées pour en faire des colliers.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Porter du pain sur la vieille route",
+     {
+      "nou": 6
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Vous aviez fait porter du pain sur la vieille route. Il a disparu, et on a laissé du bois coupé à la place.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "bois": 9
+       }
+      }
+     }
+    ],
+    [
+     "Brûler les lettres",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez brûlé les lettres d'Orsange. Un habitant avait reconnu l'écriture de sa sœur.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_lie_ruine.png"
+  },
+  {
+   "id": "vi_hersende",
+   "t": "La signature d'Hersende",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Il y a dix ans, Hersende a signé l'ordre de murer Orsange, à cause d'une fièvre. Depuis, elle nourrit vos orphelins. La foule veut la pendre.",
+   "o": [
+    [
+     "Pendre Hersende et saisir ses biens",
+     {},
+     {
+      "p": -1
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 20
+      },
+      "morts": 1,
+      "retour": {
+       "texte": "Vous avez fait pendre Hersende. Le lendemain, onze orphelins attendaient leur repas devant sa porte.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ],
+    [
+     "La faire parler devant tous",
+     {
+      "or": 6
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Hersende a parlé devant tous. Elle récite chaque matin les noms d'Orsange, et elle nourrit encore les orphelins.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
+      }
+     }
+    ],
+    [
+     "Cacher qui a signé",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "morts": 1,
+      "retour": {
+       "texte": "Vous avez caché la signature d'Hersende. La foule a accusé un autre homme, et elle l'a battu à mort.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ]
+   ],
+   "gravure": "g_mil_pendu.png",
+   "critique": true
+  },
+  {
+   "id": "vi_toux",
+   "t": "Trois personnes à Orsange",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Trois personnes vivent encore à Orsange. Elles toussent, comme ceux qu'on avait murés. Elles vous demandent si le pain est arrivé.",
+   "o": [
+    [
+     "Les murer, prendre leurs réserves",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "nou": 18,
+       "or": 12
+      },
+      "retour": {
+       "texte": "Vous avez muré les trois derniers habitants d'Orsange. On les a entendus frapper pendant quatre jours.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
+      }
+     }
+    ],
+    [
+     "Leur bâtir une maison à l'écart",
+     {
+      "bois": 9
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "gain": {
+       "population": 3
+      },
+      "retour": {
+       "texte": "Vous avez logé les trois habitants d'Orsange à l'écart. Ils ne toussent plus, et ils vivent avec vous.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "gain": {
+        "population": 1
+       }
+      }
+     }
+    ],
+    [
+     "Les ramener tout de suite",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "pire",
+      "morts": 2,
+      "retour": {
+       "texte": "Vous avez ramené les trois malades d'Orsange sans attendre. La fièvre a tué deux de vos habitants.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ]
+   ],
+   "gravure": "g_lie_puits.png",
+   "critique": true
+  },
+  {
+   "id": "vi_orphelins",
+   "t": "Onze bols vides",
+   "th": "com",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Vous avez fait pendre Hersende. Les onze orphelins qu'elle nourrissait posent leurs bols vides devant votre porte, sans un mot.",
+   "o": [
+    [
+     "Les faire travailler contre un repas",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "bois": 14
+      },
+      "retour": {
+       "texte": "Vous faites travailler les onze orphelins contre un repas. L'un d'eux est mort, et dix bols attendent devant votre porte.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
+      }
+     }
+    ],
+    [
+     "Les nourrir à votre table",
+     {
+      "nou": 7
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Les onze orphelins mangent à votre table. Ils laissent toujours une place vide, pour Hersende.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Faire enlever les bols",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez fait enlever les bols des orphelins. Ils tendent maintenant leurs mains, sans un mot.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_peu_sanslogis.png"
+  },
+  {
+   "id": "vi_noms",
+   "t": "Quatre-vingt-trois noms",
+   "th": "com",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Des habitants veulent graver les noms d'Orsange sur le mur de la citadelle. Certains portent encore ces noms-là.",
+   "o": [
+    [
+     "Faire payer chaque nom gravé",
+     {},
+     {
+      "p": -1
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 7
+      },
+      "retour": {
+       "texte": "Vous avez fait payer chaque nom gravé. Le mur porte dix noms, et les autres attendent d'être payés.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Payer le graveur",
+     {
+      "or": 6
+     },
+     {
+      "p": -2
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Le graveur a écrit les quatre-vingt-trois noms. Un homme a posé la main sur le sien, et il a souri.",
+       "jours": [
+        0,
+        0
+       ],
+       "ecran": true
+      }
+     }
+    ],
+    [
+     "Interdire de graver",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez interdit de graver les noms d'Orsange. Les habitants les donnent à leurs enfants.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_lie_cimetiere.png"
+  },
+  {
+   "id": "vi_cartographe",
+   "t": "L'homme aux cartes",
+   "th": "eco",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Un marchand vend de vieilles cartes où le village existe encore. Il demande cher, et il veut savoir pourquoi elles vous intéressent.",
+   "o": [
+    [
+     "Lui prendre ses cartes de force",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 9
+      },
+      "retour": {
+       "texte": "Le marchand de cartes a raconté que vous l'avez volé. Les autres marchands demandent d'être payés d'avance.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "or": -4
+       }
+      }
+     }
+    ],
+    [
+     "Lui acheter une carte",
+     {
+      "or": 5
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "La vieille carte montre un puits, un four et une école à Orsange. Quelqu'un y a dessiné un cœur.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Le laisser partir",
+     {},
+     {
+      "p": 1
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez laissé partir le marchand de cartes. On a retrouvé ses cartes brûlées, mais pas lui.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_obj_carte.png"
+  }
+ ],
+ "fin_texte": "Le nom d'Orsange est revenu sur les cartes. Quelqu'un l'a écrit en grand, pour qu'aucun couteau ne suffise.",
+ "en": {
+  "Le village rayé des cartes": "The Village Struck from the Maps",
+  "Sur toutes vos cartes, le même nom a été gratté au couteau. Les anciens baissent les yeux quand vous le demandez. Quelque chose attend là-bas, dans la brume.": "On all your maps, the same name has been scratched out with a knife. The elders look away when you ask. Something is waiting out there, in the mist.",
+  "La borne au nom gratté": "The Marker with the Scratched Name",
+  "Orsange": "Orsange",
+  "Le relais muré": "The Walled-Up Post",
+  "Explorer la borne au nom gratté, sur la vieille route": "Explore the marker with the scratched name, on the old road",
+  "Détruire la bande qui descend la vieille route": "Destroy the band coming down the old road",
+  "Revendiquer le relais muré, dernier arrêt avant le village": "Claim the walled-up post, the last stop before the village",
+  "Explorer Orsange, le village rayé des cartes": "Explore Orsange, the village struck from the maps",
+  "Revendiquer Orsange, pour le remettre sur les cartes": "Claim Orsange, to put it back on the maps",
+  "Détruire les morts d'Orsange, qui marchent sur la citadelle": "Destroy the dead of Orsange, marching on the citadel",
+  "Vous avez menacé la petite-fille de Fulbert. Il a tout dit et tout donné, puis il s'est pendu.": "You threatened Fulbert's granddaughter. He told all and gave all, then hanged himself.",
+  "Menacer sa petite-fille": "Threaten his granddaughter",
+  "Vous avez laissé du temps à Fulbert. Il a parlé d'Orsange toute une nuit, et il a pleuré.": "You gave Fulbert time. He talked about Orsange for a whole night, and he wept.",
+  "Le chauffer, et attendre qu'il parle": "Keep him warm, and wait until he talks",
+  "Vous avez interdit de parler du village. Le nom d'Orsange apparaît chaque matin sur une porte différente.": "You forbade all talk of the village. Every morning, the name Orsange appears on a different door.",
+  "Interdire qu'on en parle": "Forbid all talk of it",
+  "Celui qui sait": "The One Who Knows",
+  "Le vieux Fulbert connaît le nom gratté, et il refuse de le dire. Il se met à trembler quand vous regardez sa petite-fille.": "Old Fulbert knows the scratched-out name, and he refuses to say it. He starts to tremble when you look at his granddaughter.",
+  "Vendre la page à ceux qu'elle accuse": "Sell the page to those it accuses",
+  "La faire lire sur la place": "Have it read out in the square",
+  "Recoller la page": "Glue the page back",
+  "La page collée": "The Glued Page",
+  "Dans le vieux registre, deux pages sont collées. Dessous, on lit : « Orsange, quatre-vingt-trois habitants. Ne plus livrer de pain. »": "In the old register, two pages are glued together. Beneath, it reads: “Orsange, eighty-three inhabitants. Deliver no more bread.”",
+  "Prendre l'argent glissé dans les lettres": "Take the money tucked in the letters",
+  "Porter du pain sur la vieille route": "Carry bread along the old road",
+  "Brûler les lettres": "Burn the letters",
+  "Les lettres du relais": "The Letters at the Post",
+  "Au relais muré, on a trouvé quarante lettres d'Orsange. Elles demandent toutes du pain. Aucune n'a été ouverte.": "At the walled-up post, forty letters from Orsange were found. All of them ask for bread. Not one was ever opened.",
+  "Vous avez fait pendre Hersende. Le lendemain, onze orphelins attendaient leur repas devant sa porte.": "You had Hersende hanged. The next day, eleven orphans were waiting for their meal at her door.",
+  "Pendre Hersende et saisir ses biens": "Hang Hersende and seize her goods",
+  "Hersende a parlé devant tous. Elle récite chaque matin les noms d'Orsange, et elle nourrit encore les orphelins.": "Hersende spoke before everyone. Every morning she recites the names of Orsange, and she still feeds the orphans.",
+  "La faire parler devant tous": "Have her speak before everyone",
+  "Vous avez caché la signature d'Hersende. La foule a accusé un autre homme, et elle l'a battu à mort.": "You hid Hersende's signature. The crowd blamed another man and beat him to death.",
+  "Cacher qui a signé": "Hide who signed",
+  "La signature d'Hersende": "Hersende's Signature",
+  "Il y a dix ans, Hersende a signé l'ordre de murer Orsange, à cause d'une fièvre. Depuis, elle nourrit vos orphelins. La foule veut la pendre.": "Ten years ago, because of a fever, Hersende signed the order to wall off Orsange. Since then, she has fed your orphans. The crowd wants to hang her.",
+  "Vous avez muré les trois derniers habitants d'Orsange. On les a entendus frapper pendant quatre jours.": "You walled in the last three people of Orsange. They were heard knocking for four days.",
+  "Les murer, prendre leurs réserves": "Wall them in, take their stores",
+  "Vous avez logé les trois habitants d'Orsange à l'écart. Ils ne toussent plus, et ils vivent avec vous.": "You housed the three people of Orsange apart. They no longer cough, and they live among you.",
+  "Leur bâtir une maison à l'écart": "Build them a house set apart",
+  "Vous avez ramené les trois malades d'Orsange sans attendre. La fièvre a tué deux de vos habitants.": "You brought back the three sick people of Orsange at once. The fever killed two of your people.",
+  "Les ramener tout de suite": "Bring them back at once",
+  "Trois personnes à Orsange": "Three People in Orsange",
+  "Trois personnes vivent encore à Orsange. Elles toussent, comme ceux qu'on avait murés. Elles vous demandent si le pain est arrivé.": "Three people still live in Orsange. They cough, like those who were walled in. They ask you whether the bread has come.",
+  "Les faire travailler contre un repas": "Make them work for their meals",
+  "Les nourrir à votre table": "Feed them at your own table",
+  "Faire enlever les bols": "Have the bowls removed",
+  "Onze bols vides": "Eleven Empty Bowls",
+  "Vous avez fait pendre Hersende. Les onze orphelins qu'elle nourrissait posent leurs bols vides devant votre porte, sans un mot.": "You had Hersende hanged. The eleven orphans she used to feed set their empty bowls at your door, without a word.",
+  "Faire payer chaque nom gravé": "Charge for every name carved",
+  "Payer le graveur": "Pay the engraver",
+  "Interdire de graver": "Forbid the carving",
+  "Quatre-vingt-trois noms": "Eighty-Three Names",
+  "Des habitants veulent graver les noms d'Orsange sur le mur de la citadelle. Certains portent encore ces noms-là.": "Some townsfolk want to carve the names of Orsange on the citadel wall. Some of them still bear those names.",
+  "Lui prendre ses cartes de force": "Take his maps by force",
+  "Lui acheter une carte": "Buy a map from him",
+  "Le laisser partir": "Let him go",
+  "L'homme aux cartes": "The Man with the Maps",
+  "Un marchand vend de vieilles cartes où le village existe encore. Il demande cher, et il veut savoir pourquoi elles vous intéressent.": "A merchant sells old maps on which the village still exists. He asks a high price, and he wants to know why they interest you.",
+  "Le nom d'Orsange est revenu sur les cartes. Quelqu'un l'a écrit en grand, pour qu'aucun couteau ne suffise.": "The name of Orsange is back on the maps. Someone wrote it large, so that no knife could ever be enough.",
+  "Vous avez vendu la page à ceux qu'elle accusait. Ils l'ont mangée devant vous.": "You sold the page to those it accused. They ate it in front of you.",
+  "Vous avez fait lire la page d'Orsange sur la place. Honteuses, des familles rendent le pain qu'on n'avait pas livré.": "You had the Orsange page read in the square. Ashamed, families are giving back the bread that was never delivered.",
+  "Vous avez recollé la page sur Orsange. Une troisième page s'est décollée, et elle porte un autre nom de village.": "You glued the Orsange page back down. A third page has come loose, and it bears another village's name.",
+  "Vous avez pris l'argent des lettres d'Orsange. C'étaient des pièces d'enfants, trouées pour en faire des colliers.": "You took the money from the Orsange letters. They were children's coins, pierced to make necklaces.",
+  "Vous aviez fait porter du pain sur la vieille route. Il a disparu, et on a laissé du bois coupé à la place.": "You had bread left on the old road. It is gone, and cut wood was left in its place.",
+  "Vous avez brûlé les lettres d'Orsange. Un habitant avait reconnu l'écriture de sa sœur.": "You burned the Orsange letters. One of your people had recognised his sister's handwriting.",
+  "Vous faites travailler les onze orphelins contre un repas. L'un d'eux est mort, et dix bols attendent devant votre porte.": "You make the eleven orphans work for a meal. One of them died, and ten bowls wait at your door.",
+  "Les onze orphelins mangent à votre table. Ils laissent toujours une place vide, pour Hersende.": "The eleven orphans eat at your table. They always leave one seat empty, for Hersende.",
+  "Vous avez fait enlever les bols des orphelins. Ils tendent maintenant leurs mains, sans un mot.": "You had the orphans' bowls removed. They now hold out their hands, without a word.",
+  "Vous avez fait payer chaque nom gravé. Le mur porte dix noms, et les autres attendent d'être payés.": "You charged for every name carved. The wall bears ten names, and the others are waiting to be paid for.",
+  "Le graveur a écrit les quatre-vingt-trois noms. Un homme a posé la main sur le sien, et il a souri.": "The engraver carved all eighty-three names. A man laid his hand on his own, and smiled.",
+  "Vous avez interdit de graver les noms d'Orsange. Les habitants les donnent à leurs enfants.": "You forbade carving the names of Orsange. People are giving them to their children.",
+  "Le marchand de cartes a raconté que vous l'avez volé. Les autres marchands demandent d'être payés d'avance.": "The map seller told everyone you robbed him. The other merchants now ask to be paid in advance.",
+  "La vieille carte montre un puits, un four et une école à Orsange. Quelqu'un y a dessiné un cœur.": "The old map shows a well, an oven and a school in Orsange. Someone drew a heart on it.",
+  "Vous avez laissé partir le marchand de cartes. On a retrouvé ses cartes brûlées, mais pas lui.": "You let the map seller go. His maps were found burnt, but he was not."
+ }
+}

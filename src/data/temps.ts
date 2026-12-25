@@ -36,8 +36,16 @@ export const SANS_SABLIER = new Set(["m5:tenir", "m5:peur30"]);
 export const TEMPS_LIBRE: Record<string, Temps> = {
   rg_audiences: [135, 190, 280], rg_age: [165, 235, 340], "regence:final": [100, 140, 205],
   dm_route: [255, 360, 530], dm_champ: [35, 50, 75], "deux_moities:final": [90, 130, 190],
-  tb_ble: [25, 45, 75], tb_camp: [25, 45, 75], tb_pop: [210, 295, 435], "bouches:final": [160, 225, 330],
-  pp_ferme: [85, 120, 175], pp_village: [30, 45, 75], "pays_perdu:final": [25, 45, 75],
+  tb_ble: [25, 45, 75], tb_camp: [25, 45, 75], tb_pop: [135, 190, 280], "bouches:final": [140, 195, 290],
+  // D97 et D94 (2026-12-25) : mesurés au robot, habile et moyen, 13 parties par trame
+  pp_ferme: [85, 120, 180], pp_village: [35, 50, 75], pp_bourg: [40, 55, 80], "pays_perdu:final": [160, 230, 340],
+  in_cabane: [30, 45, 75], in_peur: [110, 155, 225], in_frappeurs: [65, 95, 140], "insomnie:final": [95, 135, 200],
+  av_ferme: [35, 50, 75], av_puits: [40, 60, 85], av_croisee: [50, 70, 100], av_bourg: [70, 100, 150], "course:final": [80, 115, 170],
+  pa_borne: [25, 45, 75], pa_regions: [95, 135, 195], pa_pillards: [80, 115, 170], "partage:final": [100, 145, 210],
+  // D97, trois dernières trames : robot habile et moyen, 13 parties par trame
+  to_prise: [45, 65, 95], to_etages: [210, 300, 440], "tour:final": [115, 160, 240],
+  de_sacs: [145, 205, 300], de_moulin: [35, 50, 75], "dette:final": [135, 195, 285],
+  vi_borne: [30, 45, 75], vi_suiveurs: [50, 75, 110], vi_relais: [80, 110, 165], vi_orsange: [50, 70, 100], vi_retour: [35, 50, 75], "village:final": [110, 155, 230],
   ct_feux: [120, 170, 250], ct_reprendre: [35, 50, 75], ct_vague: [70, 100, 150], "cordeau:final": [75, 105, 150],
   qp_loge: [30, 45, 75], qp_n1: [100, 145, 210], qp_tombe: [60, 85, 120], qp_cle: [60, 85, 125], qp_n2: [85, 120, 180], "porte:final": [90, 130, 190],
 };
@@ -50,8 +58,9 @@ export const TRAMES_A_MESURER = new Set<string>([]);
  * (campagne 0.0.379 / 0.0.392, parties libres 0.0.363). Au-delà, −1 étoile par tranche de PAS_ETOILE × la référence.
  */
 export const JOURS_REFERENCE_CAMPAGNE: Record<number, number> = { 1: 370, 2: 420, 3: 385, 4: 740, 5: 1230 };
-// D68 (2026-12-24) : remesurées après les nouveaux objectifs ; pays_perdu garde 210 (sa règle donnerait 140, et la Peur s'emballerait trop tôt)
-export const JOURS_REFERENCE_LIBRE: Record<string, number> = { pays_perdu: 210, bouches: 445, deux_moities: 365, regence: 395, porte: 455, cordeau: 300 };
+// D68 (2026-12-24) : remesurées après les nouveaux objectifs 
+// D96 (Thomas, 2026-12-25 : « l'objectif 30 pop est extrêmement long ») : 25 habitants, 3 par région ; bouches remesurée
+export const JOURS_REFERENCE_LIBRE: Record<string, number> = { tour: 350, dette: 330, village: 365, pays_perdu: 295, insomnie: 275, course: 350, partage: 300, bouches: 330, deux_moities: 365, regence: 395, porte: 455, cordeau: 300 };
 export const JOURS_REFERENCE_DEFAUT = 540;
 export const PAS_ETOILE = 0.2;
 /**

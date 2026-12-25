@@ -20,3 +20,9 @@ export const METTEUR = {
 /** Difficulté : déplace seulement les seuils d'aide, une fois pour toute la partie. */
 export const DIFFICULTE_SEUIL = { douce: -5, normale: 0, rude: 5 } as const;
 export type Difficulte = keyof typeof DIFFICULTE_SEUIL;
+
+/**
+ * D121 (Thomas, 2026-12-25 17 h 58 : « 4 / 6 écran par partie c'est bcp. Dans ce cas faut réduire les autre événements ») :
+ * dans les parties libres, les fenêtres « Conséquence » prennent la place d'événements ordinaires au lieu de s'y ajouter.
+ */
+export const METTEUR_LIBRE = { ecartMin: 20, ecart: [35, 50] as [number, number], fondApres: 90, fondMax: 1 };

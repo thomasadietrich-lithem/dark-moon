@@ -1,0 +1,906 @@
+{
+ "id": "course",
+ "revision": 1,
+ "famille": "courir",
+ "rythme": "etapes",
+ "titre": "Avant eux",
+ "synopsis": "Quatre villages vides gardent les graines du printemps, et les morts marchent vers les mêmes. Là où vous arrivez le premier, vous n'aurez pas à vous battre.",
+ "regle": "Une course. Chaque village est occupé par une bande à une date fixe, sauf si le joueur le tient déjà. Aller vite évite un combat, mais étire les frontières.",
+ "depart": {
+  "age": [
+   2,
+   3
+  ],
+  "stocks": {
+   "or": 70,
+   "bois": 30,
+   "nourriture": 40
+  },
+  "influence": {
+   "a": 25,
+   "m": 25,
+   "c": 25
+  },
+  "peur": 30,
+  "cases": [
+   {
+    "min": 1,
+    "ressources": [
+     "nourriture",
+     "elevage"
+    ]
+   }
+  ]
+ },
+ "roles": [
+  {
+   "id": "ferme",
+   "anneau": [
+    2,
+    2
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "nom": "La ferme des Aulnes"
+  },
+  {
+   "id": "puits",
+   "anneau": [
+    2,
+    3
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "loin_de": "@ferme",
+   "nom": "Le village de Basse-Rive"
+  },
+  {
+   "id": "croisee",
+   "anneau": [
+    3,
+    4
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "loin_de": [
+    "@puits",
+    "@ferme"
+   ],
+   "nom": "Le relais des Trois-Routes"
+  },
+  {
+   "id": "bourg",
+   "anneau": [
+    3,
+    5
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "loin_de": [
+    "@puits",
+    "@croisee"
+   ],
+   "nom": "Le bourg de Vaudreuil"
+  }
+ ],
+ "objectifs": [
+  {
+   "id": "av_ferme",
+   "texte": "Revendiquer la ferme des Aulnes avant les morts",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "possede",
+    "region": "@ferme"
+   },
+   "action_attendue": "revendication",
+   "ampleur": "geste"
+  },
+  {
+   "id": "av_puits",
+   "texte": "Revendiquer le village de Basse-Rive avant les morts",
+   "categorie": "ter",
+   "difficulte": 2,
+   "mesure": {
+    "type": "possede",
+    "region": "@puits"
+   },
+   "action_attendue": "revendication",
+   "ampleur": "geste"
+  },
+  {
+   "id": "av_croisee",
+   "texte": "Revendiquer le relais des Trois-Routes avant les morts",
+   "categorie": "ter",
+   "difficulte": 2,
+   "mesure": {
+    "type": "possede",
+    "region": "@croisee"
+   },
+   "action_attendue": "revendication",
+   "ampleur": "etape"
+  },
+  {
+   "id": "av_bourg",
+   "texte": "Revendiquer le bourg de Vaudreuil avant les morts",
+   "categorie": "ter",
+   "difficulte": 3,
+   "mesure": {
+    "type": "possede",
+    "region": "@bourg"
+   },
+   "action_attendue": "revendication",
+   "ampleur": "etape"
+  }
+ ],
+ "objectif_final": "Détruire la bande qui vient reprendre les graines",
+ "objectif_final_mesure": {
+  "type": "attaque_detruite",
+  "attaque": "av_fin"
+ },
+ "objectif_final_action": "combat",
+ "attaques": [
+  {
+   "id": "av_o1",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@ferme",
+   "but": "annexer",
+   "si_libre": true
+  },
+  {
+   "id": "av_o2",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@puits",
+   "but": "annexer",
+   "si_libre": true
+  },
+  {
+   "id": "av_o3",
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@croisee",
+   "but": "annexer",
+   "si_libre": true
+  },
+  {
+   "id": "av_o4",
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@bourg",
+   "but": "annexer",
+   "si_libre": true
+  },
+  {
+   "id": "av_f0",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@bourg",
+   "but": "case_ressource",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 5
+  },
+  {
+   "id": "av_fin",
+   "famille": "morts",
+   "cranes": 3,
+   "tuile": "@bourg",
+   "but": "citadelle",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 25
+  }
+ ],
+ "metteur": {
+  "evenements": [
+   {
+    "id": "av_lents",
+    "reserve": "ouverture",
+    "objectif": "av_ferme",
+    "rattrape": true
+   },
+   {
+    "id": "av_grenier",
+    "reserve": "ouverture",
+    "objectif": "av_puits",
+    "rattrape": true
+   },
+   {
+    "id": "av_marais",
+    "reserve": "ouverture",
+    "objectif": "av_croisee",
+    "rattrape": true
+   },
+   {
+    "id": "av_semer",
+    "reserve": "histoire"
+   },
+   {
+    "id": "av_panier",
+    "reserve": "suite",
+    "apres": "av_lents",
+    "options": [
+     0
+    ]
+   },
+   {
+    "id": "av_tambour",
+    "reserve": "aide",
+    "seuil": {
+     "peur_au_dessus": 50,
+     "mois_min": 3
+    }
+   },
+   {
+    "id": "av_rats",
+    "reserve": "fond"
+   }
+  ],
+  "attaques": [
+   {
+    "id": "av_o1",
+    "entre_jours": [
+     45,
+     60
+    ]
+   },
+   {
+    "id": "av_o2",
+    "entre_jours": [
+     85,
+     105
+    ]
+   },
+   {
+    "id": "av_o3",
+    "entre_jours": [
+     130,
+     150
+    ]
+   },
+   {
+    "id": "av_o4",
+    "entre_jours": [
+     175,
+     200
+    ]
+   }
+  ]
+ },
+ "evenements": [
+  {
+   "id": "av_lents",
+   "t": "Ceux qui marchent trop lentement",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Pour arriver avant les morts, il faut marcher vite. Quatre vieillards ralentissent la colonne, et ils le savent.",
+   "o": [
+    [
+     "Les laisser au bord du chemin",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "nou": 14
+      },
+      "morts": 2,
+      "retour": {
+       "texte": "Vous avez laissé quatre vieillards au bord du chemin. Deux sont morts, et personne n'a revu les autres.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
+      }
+     }
+    ],
+    [
+     "Louer une charrette pour eux",
+     {
+      "or": 7
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Les quatre vieillards ont voyagé dans votre charrette. Ils trient maintenant les graines.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "gain": {
+        "nourriture": 7
+       }
+      }
+     }
+    ],
+    [
+     "Marcher à leur vitesse",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "morts": 1,
+      "retour": {
+       "texte": "La colonne a marché au pas des vieillards, et elle a dormi dehors. Un enfant est mort de fièvre.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ]
+   ],
+   "gravure": "g_lie_route.png",
+   "critique": true
+  },
+  {
+   "id": "av_grenier",
+   "t": "La famille du grenier",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "À Basse-Rive, une famille s'est enfermée dans le grenier avec les graines. Elle a faim, et elle refuse d'ouvrir.",
+   "o": [
+    [
+     "Enfumer le grenier",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "nou": 20
+      },
+      "morts": 1,
+      "retour": {
+       "texte": "Vous avez fait enfumer le grenier de Basse-Rive. La famille est sortie, mais le père est mort étouffé.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
+      }
+     }
+    ],
+    [
+     "Leur offrir un repas et un toit",
+     {
+      "nou": 6
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "gain": {
+       "population": 2
+      },
+      "retour": {
+       "texte": "La famille du grenier a mangé, puis elle a ouvert. Elle vit maintenant à la citadelle.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "gain": {
+        "population": 1
+       }
+      }
+     }
+    ],
+    [
+     "Repartir sans les graines",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez laissé la famille dans son grenier. Les morts l'ont trouvée.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ]
+   ],
+   "gravure": "g_bat_champs.png",
+   "critique": true
+  },
+  {
+   "id": "av_marais",
+   "t": "Le raccourci de Colin",
+   "th": "mil",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Colin a douze ans, et il connaît un raccourci par les marais. Son frère s'y est noyé le mois dernier.",
+   "o": [
+    [
+     "L'envoyer seul en éclaireur",
+     {},
+     {
+      "p": 1
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 14
+      },
+      "morts": 1,
+      "retour": {
+       "texte": "Vous avez envoyé Colin seul dans les marais. Il a planté les repères, puis il s'est noyé.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
+      }
+     }
+    ],
+    [
+     "Payer deux hommes pour l'escorter",
+     {
+      "or": 7
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Vos deux hommes ont ramené Colin des marais. Ils ont aussi retrouvé le corps de son frère.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
+      }
+     }
+    ],
+    [
+     "Lui interdire les marais",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez interdit les marais à Colin. Il y est allé seul, une nuit, chercher son frère.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ]
+   ],
+   "gravure": "g_lie_gue.png",
+   "critique": true
+  },
+  {
+   "id": "av_semer",
+   "t": "Manger ou semer",
+   "th": "eco",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les graines trouvées nourriraient la citadelle pendant un mois. Mais si on les mange, il ne restera rien à semer.",
+   "o": [
+    [
+     "Les vendre au plus riche",
+     {},
+     {
+      "p": 2,
+      "a": -3
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 15
+      },
+      "retour": {
+       "texte": "Vous avez vendu les graines au plus riche. Il les revend une par une, et les champs restent nus.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ],
+    [
+     "Rationner, garder de quoi semer",
+     {
+      "nou": 6
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Les graines que vous avez gardées ont poussé. Les champs donnent plus que le mois de nourriture espéré.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "nourriture": 12
+       }
+      }
+     }
+    ],
+    [
+     "Laisser chacun se servir",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Chacun s'est servi dans les graines. Il n'en reste plus une, et les champs sont vides.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_obj_grain.png"
+  },
+  {
+   "id": "av_panier",
+   "t": "Le panier au bord du chemin",
+   "th": "com",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "On a retrouvé le panier d'un des vieillards que vous aviez laissés au bord du chemin. Il y gardait des graines pour vous.",
+   "o": [
+    [
+     "Prendre les graines, se taire",
+     {},
+     {
+      "p": 1
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "nou": 8
+      },
+      "retour": {
+       "texte": "Vous avez pris les graines du panier sans rien dire. Son petit-fils a reconnu le panier dans vos réserves.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Chercher les corps, les enterrer",
+     {
+      "or": 5
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Vos hommes ont enterré les vieillards laissés au bord du chemin. On a semé leurs graines sur la tombe.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Laisser le panier sur place",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez laissé le panier au bord du chemin. Les graines ont germé dedans, et personne n'ose y toucher.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_evt_voyageurs.png"
+  },
+  {
+   "id": "av_tambour",
+   "t": "Le tambour du forgeron",
+   "th": "com",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Des habitants ont trop peur pour quitter les murs. Le forgeron propose de fabriquer un grand tambour, pour guider les colonnes au retour.",
+   "o": [
+    [
+     "Forcer les peureux à sortir",
+     {},
+     {
+      "p": 1,
+      "m": -2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "bois": 8
+      },
+      "retour": {
+       "texte": "Vous avez forcé les peureux à sortir. L'un d'eux s'est perdu dans la brume, à cent pas des murs.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Payer le tambour",
+     {
+      "or": 6
+     },
+     {
+      "p": -2
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Une colonne perdue a suivi le tambour du forgeron jusqu'aux portes. Tout le monde est rentré.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
+      }
+     }
+    ],
+    [
+     "Les laisser enfermés",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Les peureux restent enfermés. Ils ont cloué leurs volets, et leurs enfants ne sortent plus.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_peu_forgeron.png"
+  },
+  {
+   "id": "av_rats",
+   "t": "Les rats dans les sacs",
+   "th": "eco",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les rats mangent les graines. On propose d'empoisonner les sacs, mais les enfants y mettent les mains.",
+   "o": [
+    [
+     "Empoisonner les sacs",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "nou": 10
+      },
+      "retour": {
+       "texte": "Vous avez fait empoisonner les sacs de graines. Les rats sont morts, et une petite fille a perdu la vue.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
+      }
+     }
+    ],
+    [
+     "Payer un chasseur de rats",
+     {
+      "or": 5
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "gain": {
+       "nou": 3
+      },
+      "retour": {
+       "texte": "Le chasseur de rats a vidé les réserves de leurs rats. Il apprend maintenant son métier aux enfants.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Laisser faire les chats",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez compté sur les chats contre les rats. Les chats ont disparu, et des sacs entiers sont vides.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "nourriture": -5
+       }
+      }
+     }
+    ]
+   ],
+   "gravure": "g_rats.png"
+  }
+ ],
+ "fin_texte": "Les graines sont à l'abri, et on a commencé à semer. Dans les quatre villages, des familles rouvrent les volets.",
+ "en": {
+  "Avant eux": "Before They Do",
+  "Quatre villages vides gardent les graines du printemps, et les morts marchent vers les mêmes. Là où vous arrivez le premier, vous n'aurez pas à vous battre.": "Four empty villages hold the seeds for spring, and the dead are marching on the same ones. Wherever you arrive first, you will not have to fight.",
+  "La ferme des Aulnes": "Alder Farm",
+  "Le village de Basse-Rive": "Lowbank Village",
+  "Le relais des Trois-Routes": "Three Roads Post",
+  "Le bourg de Vaudreuil": "The Town of Vaudreuil",
+  "Revendiquer la ferme des Aulnes avant les morts": "Claim Alder Farm before the dead do",
+  "Revendiquer le village de Basse-Rive avant les morts": "Claim Lowbank Village before the dead do",
+  "Revendiquer le relais des Trois-Routes avant les morts": "Claim Three Roads Post before the dead do",
+  "Revendiquer le bourg de Vaudreuil avant les morts": "Claim the town of Vaudreuil before the dead do",
+  "Détruire la bande qui vient reprendre les graines": "Destroy the band coming to take the seeds back",
+  "Vous avez laissé quatre vieillards au bord du chemin. Deux sont morts, et personne n'a revu les autres.": "You left four old people by the roadside. Two died, and nobody has seen the others again.",
+  "Les laisser au bord du chemin": "Leave them by the roadside",
+  "Les quatre vieillards ont voyagé dans votre charrette. Ils trient maintenant les graines.": "The four old people travelled in your cart. They now sort the seeds.",
+  "Louer une charrette pour eux": "Hire a cart for them",
+  "La colonne a marché au pas des vieillards, et elle a dormi dehors. Un enfant est mort de fièvre.": "The column marched at the old people's pace and slept in the open. A child died of fever.",
+  "Marcher à leur vitesse": "March at their pace",
+  "Ceux qui marchent trop lentement": "Those Who Walk Too Slowly",
+  "Pour arriver avant les morts, il faut marcher vite. Quatre vieillards ralentissent la colonne, et ils le savent.": "To arrive before the dead, you must march fast. Four old people are slowing the column down, and they know it.",
+  "Vous avez fait enfumer le grenier de Basse-Rive. La famille est sortie, mais le père est mort étouffé.": "You had the loft in Lowbank smoked out. The family came out, but the father had choked to death.",
+  "Enfumer le grenier": "Smoke out the loft",
+  "La famille du grenier a mangé, puis elle a ouvert. Elle vit maintenant à la citadelle.": "The family in the loft ate, then opened the door. They now live in the citadel.",
+  "Leur offrir un repas et un toit": "Offer them a meal and a home",
+  "Vous avez laissé la famille dans son grenier. Les morts l'ont trouvée.": "You left the family in the loft. The dead found them.",
+  "Repartir sans les graines": "Leave without the seeds",
+  "La famille du grenier": "The Family in the Loft",
+  "À Basse-Rive, une famille s'est enfermée dans le grenier avec les graines. Elle a faim, et elle refuse d'ouvrir.": "In Lowbank, a family has locked itself in the loft with the seeds. They are hungry, and they refuse to open.",
+  "Vous avez envoyé Colin seul dans les marais. Il a planté les repères, puis il s'est noyé.": "You sent Colin into the marsh alone. He set the markers, then drowned.",
+  "L'envoyer seul en éclaireur": "Send him ahead alone",
+  "Vos deux hommes ont ramené Colin des marais. Ils ont aussi retrouvé le corps de son frère.": "Your two men brought Colin back from the marsh. They also found his brother's body.",
+  "Payer deux hommes pour l'escorter": "Pay two men to escort him",
+  "Vous avez interdit les marais à Colin. Il y est allé seul, une nuit, chercher son frère.": "You forbade Colin the marsh. He went alone one night to look for his brother.",
+  "Lui interdire les marais": "Forbid him the marsh",
+  "Le raccourci de Colin": "Colin's Shortcut",
+  "Colin a douze ans, et il connaît un raccourci par les marais. Son frère s'y est noyé le mois dernier.": "Colin is twelve, and he knows a shortcut through the marsh. His brother drowned there last month.",
+  "Les vendre au plus riche": "Sell them to the richest buyer",
+  "Rationner, garder de quoi semer": "Ration, and keep enough to sow",
+  "Laisser chacun se servir": "Let everyone help themselves",
+  "Manger ou semer": "Eat or Sow",
+  "Les graines trouvées nourriraient la citadelle pendant un mois. Mais si on les mange, il ne restera rien à semer.": "The seeds you found would feed the citadel for a month. But if they are eaten, nothing will be left to sow.",
+  "Prendre les graines, se taire": "Take the seeds, say nothing",
+  "Chercher les corps, les enterrer": "Find the bodies and bury them",
+  "Laisser le panier sur place": "Leave the basket there",
+  "Le panier au bord du chemin": "The Basket by the Roadside",
+  "On a retrouvé le panier d'un des vieillards que vous aviez laissés au bord du chemin. Il y gardait des graines pour vous.": "The basket of one of the old people you left by the roadside has been found. He was keeping seeds in it for you.",
+  "Forcer les peureux à sortir": "Force the fearful to go out",
+  "Payer le tambour": "Pay for the drum",
+  "Les laisser enfermés": "Let them stay inside",
+  "Le tambour du forgeron": "The Blacksmith's Drum",
+  "Des habitants ont trop peur pour quitter les murs. Le forgeron propose de fabriquer un grand tambour, pour guider les colonnes au retour.": "Some townsfolk are too afraid to leave the walls. The blacksmith offers to make a great drum to guide the columns home.",
+  "Empoisonner les sacs": "Poison the sacks",
+  "Payer un chasseur de rats": "Pay a rat-catcher",
+  "Laisser faire les chats": "Leave it to the cats",
+  "Les rats dans les sacs": "Rats in the Sacks",
+  "Les rats mangent les graines. On propose d'empoisonner les sacs, mais les enfants y mettent les mains.": "Rats are eating the seeds. Someone suggests poisoning the sacks, but children put their hands in them.",
+  "Les graines sont à l'abri, et on a commencé à semer. Dans les quatre villages, des familles rouvrent les volets.": "The seeds are safe, and sowing has begun. In the four villages, families are opening their shutters again.",
+  "Vous avez vendu les graines au plus riche. Il les revend une par une, et les champs restent nus.": "You sold the seeds to the richest man. He resells them one by one, and the fields stay bare.",
+  "Les graines que vous avez gardées ont poussé. Les champs donnent plus que le mois de nourriture espéré.": "The seeds you kept have grown. The fields give more than the month of food you hoped for.",
+  "Chacun s'est servi dans les graines. Il n'en reste plus une, et les champs sont vides.": "Everyone helped themselves to the seeds. Not one is left, and the fields are empty.",
+  "Vous avez pris les graines du panier sans rien dire. Son petit-fils a reconnu le panier dans vos réserves.": "You took the seeds from the basket and said nothing. The old man's grandson recognised the basket in your stores.",
+  "Vos hommes ont enterré les vieillards laissés au bord du chemin. On a semé leurs graines sur la tombe.": "Your men buried the old people left by the road. Their seeds were sown on the grave.",
+  "Vous avez laissé le panier au bord du chemin. Les graines ont germé dedans, et personne n'ose y toucher.": "You left the basket by the road. The seeds sprouted inside, and no one dares touch it.",
+  "Vous avez forcé les peureux à sortir. L'un d'eux s'est perdu dans la brume, à cent pas des murs.": "You forced the frightened to go out. One of them got lost in the mist, a hundred paces from the walls.",
+  "Une colonne perdue a suivi le tambour du forgeron jusqu'aux portes. Tout le monde est rentré.": "A lost column followed the blacksmith's drum to the gates. Everyone came home.",
+  "Les peureux restent enfermés. Ils ont cloué leurs volets, et leurs enfants ne sortent plus.": "The frightened stay locked in. They nailed their shutters closed, and their children no longer go out.",
+  "Vous avez fait empoisonner les sacs de graines. Les rats sont morts, et une petite fille a perdu la vue.": "You had the seed sacks poisoned. The rats are dead, and a little girl has lost her sight.",
+  "Le chasseur de rats a vidé les réserves de leurs rats. Il apprend maintenant son métier aux enfants.": "The rat catcher has rid the stores of rats. He is now teaching the children his trade.",
+  "Vous avez compté sur les chats contre les rats. Les chats ont disparu, et des sacs entiers sont vides.": "You counted on the cats against the rats. The cats are gone, and whole sacks are empty."
+ }
+}

@@ -7,6 +7,10 @@
  "lieux": {
   "ferme": {
    "role": "pays_perdu.ferme",
+   "aussi": [
+    "course.ferme",
+    "dette.moulin"
+   ],
    "etats": {
     "occupe": false,
     "souille": false,
@@ -15,6 +19,10 @@
   },
   "village_puits": {
    "role": "pays_perdu.village",
+   "aussi": [
+    "course.puits",
+    "village.orsange"
+   ],
    "etats": {
     "occupe": false,
     "souille": false,
@@ -23,6 +31,9 @@
   },
   "bourg": {
    "role": "pays_perdu.bourg",
+   "aussi": [
+    "course.bourg"
+   ],
    "etats": {
     "occupe": false,
     "souille": false,
@@ -31,6 +42,9 @@
   },
   "loge": {
    "role": "porte.loge",
+   "aussi": [
+    "insomnie.cabane"
+   ],
    "etats": {
     "trouve": false,
     "repris": true
@@ -80,6 +94,10 @@
   },
   "croisee": {
    "role": "deux_moities.relais",
+   "aussi": [
+    "course.croisee",
+    "village.relais"
+   ],
    "etats": {
     "abandon": false,
     "repris": true
@@ -94,6 +112,10 @@
   },
   "derniere_borne": {
    "role": "deux_moities.bout",
+   "aussi": [
+    "partage.borne",
+    "village.borne"
+   ],
    "etats": {
     "abandon": false,
     "repris": true
@@ -105,6 +127,21 @@
     "abandon": false,
     "repris": true
    }
+  },
+  "tour_de_trop": {
+   "role": "tour.tour",
+   "etats": {
+    "abandon": false,
+    "e0": false,
+    "e1": true,
+    "e2": true,
+    "e3": true,
+    "e4": true,
+    "repris": true
+   },
+   "ressemble": [
+    "hautecombe"
+   ]
   }
  }
 }

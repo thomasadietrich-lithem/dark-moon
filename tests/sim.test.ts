@@ -192,13 +192,16 @@ test("étoiles de fin : 5 pour une victoire rapide et calme, au moins 1", async 
   const { joursReference } = await import("../src/core/sablier");
   const ref5 = joursReference("campagne", 5, []);
   assert.equal(etoilesFin(1100, 10, 0, 0, ref5), 5);
-  assert.equal(etoilesFin(ref5 * 1.3, 10, 0, 0, ref5), 3);
-  assert.equal(joursReference("libre", 1, ["pp_ferme"]), 210);
+  // D111 : jusqu'à +20 % sans perte, puis −1 étoile par tranche de 20 %
+  assert.equal(etoilesFin(ref5 * 1.19, 10, 0, 0, ref5), 5);
+  assert.equal(etoilesFin(ref5 * 1.3, 10, 0, 0, ref5), 4);
+  assert.equal(etoilesFin(ref5 * 1.5, 10, 0, 0, ref5), 3);
+  assert.equal(joursReference("libre", 1, ["pp_ferme"]), 295);
   // Peur qui s'emballe (Thomas, 2026-12-23) : pas en missions 1 et 2, +3 / +6 / +9 par mois après 1,5 × la référence
   const { seuilEmballement, peurEmballement, pasEmballement } = await import("../src/core/sablier");
   assert.equal(seuilEmballement("campagne", 2, []), null);
   assert.equal(seuilEmballement("campagne", 5, []), Math.round(ref5 * 1.5));
-  assert.equal(seuilEmballement("libre", 1, ["pp_ferme"]), 315);
+  assert.equal(seuilEmballement("libre", 1, ["pp_ferme"]), 443);
   assert.equal(pasEmballement(100, 315), 0);
   assert.equal(pasEmballement(315, 315), 1);
   assert.equal(peurEmballement(3), 3);
@@ -1574,4 +1577,63 @@ test("D85 / D90 : un gardien de foyer reste sur sa région, puis rôde et ne gar
   const actif = (id: number) => B.bandes.some((x) => x.id === id && x.pv > 0 && !!x.gardien);
   const res = majFoyers([f], { vivante: actif, possede: () => false, touche: () => false, sources: [] } as never, 40);
   assert.equal(res[0].eteint, true, "le foyer s'éteint quand ses gardiens sont partis");
+});
+
+test("D99 : un mort qu'aucun choix n'évite ne coûte pas d'étoile, et les données ne tuent que par un choix", async () => {
+  const { mortsInevitables: mi } = await import("../src/core/jeu");
+  const { EV_GENERIQUES } = await import("../src/data/scenarios/generiques");
+  const { EV_INFLUENCE } = await import("../src/data/scenarios/influence");
+  const { TRAMES } = await import("../src/data/trames/index");
+  const sc = [S01s, S02s, S03s, S04s, S05s] as unknown as Record<string, unknown>[];
+  // règle : le plus petit nombre de morts parmi les options est imposé ; une option sans mort rend tout évitable
+  assert.equal(mi([["a", {}, {}, { morts: 2 }], ["b", {}, {}, {}]], 0, 2), 0);
+  assert.equal(mi([["a", {}, {}, { morts: 3 }], ["b", {}, {}, { morts: 1 }]], 0, 3), 1);
+  assert.equal(mi([["a", {}, {}, { morts: 2, morts_imposes: true }], ["b", {}, {}, {}]], 0, 2), 2);
+  // contrôle des données (campagne, parties libres, banques communes) : un « morts » ne se trouve que dans la suite
+  // d'une option d'événement (o[i][3]) ; un mort écrit ailleurs échapperait à la règle et ferait perdre une étoile
+  const fautes: string[] = [];
+  const fouiller = (x: unknown, chemin: string): void => {
+    if (Array.isArray(x)) { x.forEach((v, i) => fouiller(v, `${chemin}/${i}`)); return; }
+    if (!x || typeof x !== "object") return;
+    for (const [k, v] of Object.entries(x)) {
+      if (k === "morts" && !/\/o\/\d+\/3$/.test(chemin)) fautes.push(`${chemin}/${k}`);
+      fouiller(v, `${chemin}/${k}`);
+    }
+  };
+  sc.forEach((s, i) => fouiller(s, `s0${i + 1}`));
+  fouiller(EV_GENERIQUES, "generiques");
+  fouiller(EV_INFLUENCE, "influence");
+  for (const t of TRAMES) fouiller(t, (t as { id?: string }).id ?? "trame");
+  assert.deepEqual(fautes, []);
+  // et le choix le moins meurtrier de chaque événement ne coûte jamais d'étoile
+  const evs: { id: string; o: unknown[][] }[] = [];
+  const ramasser = (x: unknown): void => {
+    if (Array.isArray(x)) { x.forEach(ramasser); return; }
+    if (!x || typeof x !== "object") return;
+    const e = x as { id?: string; o?: unknown };
+    if (typeof e.id === "string" && Array.isArray(e.o) && e.o.every(Array.isArray)) evs.push(e as { id: string; o: unknown[][] });
+    Object.values(x).forEach(ramasser);
+  };
+  [...sc, EV_GENERIQUES, EV_INFLUENCE, ...TRAMES].forEach(ramasser);
+  let tueurs = 0;
+  for (const e of evs) {
+    const m = e.o.map((o) => (o[3] as { morts?: number } | undefined)?.morts ?? 0);
+    if (!m.some((x) => x > 0)) continue;
+    tueurs++;
+    const i = m.indexOf(Math.min(...m));
+    assert.equal(m[i] - mi(e.o, i, m[i]), 0, e.id);
+  }
+  assert.ok(tueurs >= 20, `événements qui peuvent tuer : ${tueurs}`);
+});
+
+test("D116 : chaque bâtiment peint d'une carte a sa position, sinon il est invisible en jeu", () => {
+  const fs = require("node:fs") as typeof import("node:fs");
+  const dossiers = ["art/export/batiments", ...fs.readdirSync("art/export/cartes").map((c: string) => `art/export/cartes/${c}/batiments`)];
+  for (const d of dossiers) {
+    if (!fs.existsSync(`${d}/batiments.json`)) continue;
+    const images = (JSON.parse(fs.readFileSync(`${d}/batiments.json`, "utf8")) as { images: Record<string, unknown> }).images;
+    const peintes = fs.readdirSync(d).filter((f: string) => /^case\d+_\d\.webp$/.test(f)).map((f: string) => f.slice(0, -5));
+    const sans = peintes.filter((n: string) => !(n in images));
+    assert.deepEqual(sans, [], `${d} : image sans position`);
+  }
 });

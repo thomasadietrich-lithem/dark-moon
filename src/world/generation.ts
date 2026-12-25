@@ -4,6 +4,7 @@
  * de niveau I, recherches faites, stocks, influence, objectifs. Tout le hasard passe par src/core/rng.ts.
  * Les réglages sont dans src/data/generation.ts ; le jeu l'appelle par src/data/missions.ts (scenarioDe).
  */
+import { METTEUR_LIBRE } from "../data/metteur";
 import { Rng } from "../core/rng";
 import { BATIMENT_RESSOURCE } from "../data/batiments";
 import {
@@ -13,8 +14,9 @@ import {
 import { RESERVE } from "../data/scenarios/reserve";
 import { S01, type Scenario } from "../data/scenarios/s01";
 import { COMMUNS, FAMILLES, TRAMES, type RoleTrame, type Trame } from "../data/trames";
+import { dessinsDeTrame, tirerSecrets } from "./secrets";
 import { poserVariateurs } from "./variateurs";
-import { agesTrame, casesPrenables, objectifsTrame, placerRoles, remplacer, rolesVises } from "./trames";
+import { agesTrame, casesPrenables, objectifsTrame, placerRoles, remplacer, rolesAccessibles, rolesVises } from "./trames";
 
 /** Résultat d'un point de la règle, pour l'atelier et les tests. */
 export interface Controle {
@@ -165,7 +167,7 @@ function genererBase(graine: number, terrains: Terrain[], trame?: Trame): Partie
     ({ cases, prises } = casesDepart(rng, t, an, citadelle, trame?.depart?.cases ? trame.depart.cases.flatMap((c) => Array.from({ length: c.min ?? 1 }, () => ({ ressources: c.ressources ?? [] }))) : dep.cases));
     if (!trame) break;
     const r = placerRoles(rng, t, an, citadelle, prises, trame.roles, rolesVises(trame));
-    if (r) { roles = r; trouve = true; break; }
+    if (r && rolesAccessibles(t, citadelle, trame, r)) { roles = r; trouve = true; break; }
   }
   if (!trouve) return null;
   // rôles « possede » : la case est à vous au départ (avec son bâtiment si l'âge le permet)
@@ -248,6 +250,12 @@ function genererBase(graine: number, terrains: Terrain[], trame?: Trame): Partie
   if (trame) poserTrame(scenario, trame, rng, roles, age, niveauDe(graine), visibles, an, t);
   // une ou deux règles en plus, tirées à part (D12, Thomas, 2026-12-23)
   poserVariateurs(scenario, graine, niveauDe(graine), t, citadelle);
+  // lieux secrets cachés dans les friches, tirés à part (D108, Thomas, 2026-12-25)
+  const fermees = scenario as { regions_fermees?: number[]; fermees_jusqu_a?: { regions: number[] }[] };
+  scenario.secrets = tirerSecrets(graine, t, an, new Set([
+    citadelle, ...(scenario.regions_visibles ?? []), ...cases.map((c) => c.region), ...Object.values(roles ?? {}),
+    ...(fermees.regions_fermees ?? []), ...(fermees.fermees_jusqu_a ?? []).flatMap((f) => f.regions),
+  ]), dessinsDeTrame(trame?.id ?? ""));
   return { graine, terrain: t.cle, citadelle, age, niveau: niveauDe(graine), anneaux: an, cases, recherches, controle: controler(t, citadelle, age), scenario, trame: trame?.id, roles };
 }
 
@@ -275,7 +283,7 @@ function poserTrame(sc: Scenario, tr: Trame, rng: Rng, roles: Record<string, num
   x.evenements = [...remplacer(tr.evenements, roles, menace), ...COMMUNS.evenements.filter((e) => tires.has(e.id))];
   x.lunes_sang = tr.lunes_sang ? remplacer(tr.lunes_sang, roles, menace) : COMMUNS.lunes_sang.map((id) => parId.get(id)!).filter(Boolean);
   const met = remplacer(tr.metteur, roles, menace);
-  x.metteur = { ...met, evenements: [...met.evenements, ...[...tires].map((id) => ({ id, reserve: "fond" as const }))] };
+  x.metteur = { ...met, reglages: { ...METTEUR_LIBRE, ...met.reglages }, evenements: [...met.evenements, ...[...tires].map((id) => ({ id, reserve: "fond" as const }))] };
   const brutes = remplacer(tr.attaques ?? [], roles, menace);
   x.attaques = brutes.map((a) => ({ ...a, cranes: Math.max(1, a.cranes + niveau - 2) }));
   // une fin « crânes abattus » suit les crânes que ses vagues amènent vraiment à ce niveau (robot, cordeau en douce :

@@ -1,0 +1,825 @@
+{
+ "id": "partage",
+ "revision": 1,
+ "famille": "etendre",
+ "rythme": "crescendo",
+ "titre": "Le partage",
+ "synopsis": "Le vieux seigneur est mort sans enfant. Son domaine ira à celui qui en tiendra assez de régions le jour du partage. Vous avez peu d'hommes, et beaucoup de frontières.",
+ "regle": "S'étendre vite, partout, avec trop peu de soldats. Chaque région prise compte pour le partage et ouvre une frontière de plus à défendre.",
+ "depart": {
+  "age": [
+   2,
+   3
+  ],
+  "stocks": {
+   "or": 80,
+   "bois": 35,
+   "nourriture": 45
+  },
+  "influence": {
+   "a": 30,
+   "m": 25,
+   "c": 25
+  },
+  "peur": 25,
+  "cases": [
+   {
+    "min": 1,
+    "ressources": [
+     "bois"
+    ]
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "nourriture",
+     "elevage"
+    ]
+   }
+  ]
+ },
+ "roles": [
+  {
+   "id": "borne",
+   "anneau": [
+    2,
+    2
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "nom": "La borne du vieux seigneur"
+  },
+  {
+   "id": "est",
+   "anneau": [
+    3,
+    6
+   ],
+   "pas_lac": true,
+   "possede": false
+  },
+  {
+   "id": "ouest",
+   "anneau": [
+    3,
+    6
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "loin_de": "@est"
+  }
+ ],
+ "objectifs": [
+  {
+   "id": "pa_borne",
+   "texte": "Revendiquer la borne du vieux seigneur",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "possede",
+    "region": "@borne"
+   },
+   "action_attendue": "revendication",
+   "ampleur": "geste"
+  },
+  {
+   "id": "pa_regions",
+   "texte": "Tenir onze régions pour le partage, citadelle comprise",
+   "categorie": "ter",
+   "difficulte": 3,
+   "mesure": {
+    "type": "regions",
+    "but": 11
+   },
+   "action_attendue": "revendication",
+   "ampleur": "projet"
+  },
+  {
+   "id": "pa_pillards",
+   "texte": "Détruire la bande qui attaque vos frontières",
+   "categorie": "mil",
+   "difficulte": 3,
+   "mesure": {
+    "type": "attaque_detruite",
+    "attaque": "pa_a3"
+   },
+   "action_attendue": "combat",
+   "ampleur": "etape"
+  }
+ ],
+ "objectif_final": "Détruire la bande qui marche sur la citadelle avant le partage",
+ "objectif_final_mesure": {
+  "type": "attaque_detruite",
+  "attaque": "pa_fin"
+ },
+ "objectif_final_action": "combat",
+ "attaques": [
+  {
+   "id": "pa_a1",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@est",
+   "but": "case_ressource",
+   "quand": "objectif",
+   "objectif": "pa_regions",
+   "delai_jours": 30
+  },
+  {
+   "id": "pa_a2",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@ouest",
+   "but": "case_ressource",
+   "quand": "objectif",
+   "objectif": "pa_regions",
+   "delai_jours": 80
+  },
+  {
+   "id": "pa_a3",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@est",
+   "but": "citadelle",
+   "quand": "objectif",
+   "objectif": "pa_pillards",
+   "delai_jours": 10
+  },
+  {
+   "id": "pa_fin",
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@ouest",
+   "but": "citadelle",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 20
+  }
+ ],
+ "metteur": {
+  "evenements": [
+   {
+    "id": "pa_main",
+    "reserve": "ouverture",
+    "objectif": "pa_borne",
+    "rattrape": true
+   },
+   {
+    "id": "pa_odile",
+    "reserve": "ouverture",
+    "objectif": "pa_regions",
+    "rattrape": true
+   },
+   {
+    "id": "pa_orphelins",
+    "reserve": "histoire"
+   },
+   {
+    "id": "pa_copiste",
+    "reserve": "histoire"
+   },
+   {
+    "id": "pa_enfants",
+    "reserve": "suite",
+    "apres": "pa_main",
+    "options": [
+     0
+    ]
+   },
+   {
+    "id": "pa_lanternes",
+    "reserve": "aide",
+    "seuil": {
+     "peur_au_dessus": 45,
+     "mois_min": 3
+    }
+   },
+   {
+    "id": "pa_pas",
+    "reserve": "fond"
+   }
+  ]
+ },
+ "evenements": [
+  {
+   "id": "pa_main",
+   "t": "La borne déplacée",
+   "th": "eco",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Anselin a déplacé une borne de trente pas, pour nourrir ses quatre enfants. La loi du vieux seigneur lui fait couper la main.",
+   "o": [
+    [
+     "Appliquer la loi et saisir son champ",
+     {},
+     {
+      "p": 2,
+      "a": -3
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "nou": 16
+      },
+      "retour": {
+       "texte": "Vous avez fait couper la main d'Anselin. Il ne peut plus labourer, et ses enfants mendient.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ],
+    [
+     "Payer le terrain à sa place",
+     {
+      "or": 7
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Vous avez payé le terrain d'Anselin. Il a remis la borne à sa place, et ses enfants mangent.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "gain": {
+        "nourriture": 6
+       }
+      }
+     }
+    ],
+    [
+     "Fermer les yeux",
+     {},
+     {
+      "p": 3,
+      "a": 2
+     },
+     {
+      "role": "pire",
+      "morts": 1,
+      "retour": {
+       "texte": "Vous n'avez rien dit pour la borne d'Anselin. D'autres fermiers ont déplacé la leur, et l'un d'eux a été tué.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ]
+   ],
+   "gravure": "g_lie_landes.png",
+   "critique": true
+  },
+  {
+   "id": "pa_odile",
+   "t": "La maison d'Odile",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Odile refuse de céder sa maison, au milieu des terres du partage. Son mari et ses deux fils sont enterrés dans le jardin.",
+   "o": [
+    [
+     "Brûler la maison d'Odile",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 18
+      },
+      "morts": 1,
+      "retour": {
+       "texte": "Vous avez fait brûler la maison d'Odile. Elle est morte de froid, couchée sur la tombe de ses fils.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
+      }
+     }
+    ],
+    [
+     "Lui laisser la maison à vie",
+     {
+      "or": 6
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Vous avez laissé sa maison à Odile. Elle a signé, et elle fleurit les trois tombes.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
+      }
+     }
+    ],
+    [
+     "Attendre qu'elle meure",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous attendiez la mort d'Odile, et elle l'a appris. Elle ne sort plus, et ses voisins vous insultent.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ]
+   ],
+   "gravure": "g_bat_maisons.png",
+   "critique": true
+  },
+  {
+   "id": "pa_orphelins",
+   "t": "Six orphelins pour une région",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Une région ne compte pour le partage que si quelqu'un y vit. Il ne reste que six orphelins à y envoyer, et l'aîné a treize ans.",
+   "o": [
+    [
+     "Envoyer les orphelins seuls",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 18
+      },
+      "morts": 2,
+      "retour": {
+       "texte": "Vous avez envoyé six orphelins vivre seuls. Quatre sont revenus, et deux sont morts.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
+      }
+     }
+    ],
+    [
+     "Payer une famille pour les garder",
+     {
+      "or": 8
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Une famille vit avec les six orphelins, grâce à votre or. L'aîné apprend à labourer.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "gain": {
+        "nourriture": 6
+       }
+      }
+     }
+    ],
+    [
+     "Laisser la région vide",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "morts": 1,
+      "retour": {
+       "texte": "Vous avez laissé la région vide. Des voleurs s'y sont installés, et ils ont tué un berger.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ]
+   ],
+   "gravure": "g_peu_sanslogis.png",
+   "critique": true
+  },
+  {
+   "id": "pa_copiste",
+   "t": "Le faux testament",
+   "th": "eco",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Un copiste propose d'écrire un faux testament à votre nom. Si quelqu'un l'apprend, c'est lui qui sera pendu.",
+   "o": [
+    [
+     "Faire écrire le faux testament",
+     {},
+     {
+      "a": 4,
+      "p": 1
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 14
+      },
+      "retour": {
+       "texte": "Un notaire a reconnu l'écriture de votre faux testament. Le copiste a été pendu, et il n'a pas donné votre nom.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1,
+        "a": 2
+       }
+      }
+     }
+    ],
+    [
+     "Refuser, lui donner du travail",
+     {
+      "or": 5
+     },
+     {
+      "a": -3,
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Le copiste tient maintenant vos registres. Il a trouvé deux erreurs, et il vous les a montrées.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Le livrer au bourreau",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez livré le copiste au bourreau. Il a écrit une lettre avant de mourir, et elle parle de vous.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_registre.png"
+  },
+  {
+   "id": "pa_enfants",
+   "t": "Les enfants d'Anselin",
+   "th": "com",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Depuis que vous avez fait couper la main d'Anselin, ses quatre enfants cherchent du travail. Le plus petit a cinq ans.",
+   "o": [
+    [
+     "Les envoyer porter du bois",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "bois": 12
+      },
+      "retour": {
+       "texte": "Le plus petit des enfants d'Anselin est tombé sous son fagot. Il a cinq ans, et il ne se relève plus.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
+      }
+     }
+    ],
+    [
+     "Les nourrir sans travail",
+     {
+      "nou": 6
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Vous nourrissez les enfants d'Anselin. L'aînée apprend à son père à écrire de l'autre main.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Les renvoyer chez leur père",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez renvoyé les enfants d'Anselin chez leur père. Ils mendient à quatre, et ils partagent un seul manteau.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_peu_paysanne.png"
+  },
+  {
+   "id": "pa_lanternes",
+   "t": "Trop de frontières",
+   "th": "mil",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Vos gardes ne suffisent plus pour toutes les frontières. Des paysans veulent bien veiller la nuit, si vous payez les lanternes.",
+   "o": [
+    [
+     "Les obliger à veiller sans lumière",
+     {},
+     {
+      "p": 1,
+      "m": -3
+     },
+     {
+      "role": "dur",
+      "retour": {
+       "texte": "Les paysans veillent sans lumière sur vos frontières. L'un d'eux a blessé son propre frère, dans le noir.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Payer les lanternes",
+     {
+      "or": 6
+     },
+     {
+      "p": -2
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Les lanternes des paysans brillent sur toutes vos frontières. Des voyageurs les ont suivies, et ils veulent rester.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "population": 2
+       }
+      }
+     }
+    ],
+    [
+     "Refuser leur aide",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez refusé l'aide des paysans. Une borne a été déplacée cette nuit, et personne n'a rien vu.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_obj_lanterne.png"
+  },
+  {
+   "id": "pa_pas",
+   "t": "Les pas de l'arpenteur",
+   "th": "eco",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "L'arpenteur mesure les champs avec ses pas. Il propose de faire de grands pas chez vous : un voisin perdrait la moitié de son pré.",
+   "o": [
+    [
+     "Prendre la moitié du pré",
+     {},
+     {
+      "p": 2,
+      "a": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "nou": 14
+      },
+      "retour": {
+       "texte": "Votre voisin a remesuré son pré, et il sait qu'on l'a trompé. Il a brûlé la récolte plutôt que de vous la laisser.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "nourriture": -6
+       }
+      }
+     }
+    ],
+    [
+     "Faire mesurer devant témoins",
+     {
+      "or": 4
+     },
+     {
+      "p": -1,
+      "a": -2
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "L'arpenteur a mesuré les champs devant témoins. Votre voisin vous salue de nouveau, par-dessus la haie.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Laisser l'arpenteur décider",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez laissé faire l'arpenteur. Il a vendu ses grands pas à votre voisin, et vous avez perdu un chemin.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_lie_pre.png"
+  }
+ ],
+ "fin_texte": "L'arpenteur a compté vos régions deux fois, puis il a signé. Le domaine du vieux seigneur est à vous.",
+ "en": {
+  "Le partage": "The Sharing",
+  "Le vieux seigneur est mort sans enfant. Son domaine ira à celui qui en tiendra assez de régions le jour du partage. Vous avez peu d'hommes, et beaucoup de frontières.": "The old lord died childless. His domain will go to whoever holds enough of its regions on the day of the sharing. You have few men, and many borders.",
+  "La borne du vieux seigneur": "The Old Lord's Marker",
+  "Revendiquer la borne du vieux seigneur": "Claim the old lord's marker",
+  "Tenir onze régions pour le partage, citadelle comprise": "Hold eleven regions for the sharing, citadel included",
+  "Détruire la bande qui attaque vos frontières": "Destroy the band attacking your borders",
+  "Détruire la bande qui marche sur la citadelle avant le partage": "Destroy the band marching on the citadel before the sharing",
+  "Vous avez fait couper la main d'Anselin. Il ne peut plus labourer, et ses enfants mendient.": "You had Anselin's hand cut off. He can no longer plough, and his children beg.",
+  "Appliquer la loi et saisir son champ": "Apply the law and seize his field",
+  "Vous avez payé le terrain d'Anselin. Il a remis la borne à sa place, et ses enfants mangent.": "You paid for Anselin's land. He put the marker back, and his children eat.",
+  "Payer le terrain à sa place": "Pay for the land yourself",
+  "Vous n'avez rien dit pour la borne d'Anselin. D'autres fermiers ont déplacé la leur, et l'un d'eux a été tué.": "You said nothing about Anselin's marker. Other farmers moved theirs, and one of them was killed.",
+  "Fermer les yeux": "Look the other way",
+  "La borne déplacée": "The Moved Marker",
+  "Anselin a déplacé une borne de trente pas, pour nourrir ses quatre enfants. La loi du vieux seigneur lui fait couper la main.": "Anselin moved a marker by thirty paces to feed his four children. The old lord's law says his hand must be cut off.",
+  "Vous avez fait brûler la maison d'Odile. Elle est morte de froid, couchée sur la tombe de ses fils.": "You had Odile's house burned down. She died of cold, lying on her sons' grave.",
+  "Brûler la maison d'Odile": "Burn down Odile's house",
+  "Vous avez laissé sa maison à Odile. Elle a signé, et elle fleurit les trois tombes.": "You let Odile keep her house. She signed, and she puts flowers on the three graves.",
+  "Lui laisser la maison à vie": "Let her keep it for life",
+  "Vous attendiez la mort d'Odile, et elle l'a appris. Elle ne sort plus, et ses voisins vous insultent.": "You were waiting for Odile to die, and she found out. She no longer goes out, and her neighbours insult you.",
+  "Attendre qu'elle meure": "Wait for her to die",
+  "La maison d'Odile": "Odile's House",
+  "Odile refuse de céder sa maison, au milieu des terres du partage. Son mari et ses deux fils sont enterrés dans le jardin.": "Odile refuses to give up her house, in the middle of the land to be shared. Her husband and two sons are buried in the garden.",
+  "Vous avez envoyé six orphelins vivre seuls. Quatre sont revenus, et deux sont morts.": "You sent six orphans to live alone. Four came back, and two died.",
+  "Envoyer les orphelins seuls": "Send the orphans alone",
+  "Une famille vit avec les six orphelins, grâce à votre or. L'aîné apprend à labourer.": "A family lives with the six orphans, thanks to your gold. The eldest is learning to plough.",
+  "Payer une famille pour les garder": "Pay a family to look after them",
+  "Vous avez laissé la région vide. Des voleurs s'y sont installés, et ils ont tué un berger.": "You left the region empty. Thieves moved in, and they killed a shepherd.",
+  "Laisser la région vide": "Leave the region empty",
+  "Six orphelins pour une région": "Six Orphans for One Region",
+  "Une région ne compte pour le partage que si quelqu'un y vit. Il ne reste que six orphelins à y envoyer, et l'aîné a treize ans.": "A region only counts for the sharing if someone lives there. Only six orphans are left to send, and the eldest is thirteen.",
+  "Faire écrire le faux testament": "Have the will forged",
+  "Refuser, lui donner du travail": "Refuse, and give him honest work",
+  "Le livrer au bourreau": "Hand him to the executioner",
+  "Le faux testament": "The Forged Will",
+  "Un copiste propose d'écrire un faux testament à votre nom. Si quelqu'un l'apprend, c'est lui qui sera pendu.": "A scribe offers to forge a will in your name. If anyone finds out, he is the one who will hang.",
+  "Les envoyer porter du bois": "Send them to carry wood",
+  "Les nourrir sans travail": "Feed them without work",
+  "Les renvoyer chez leur père": "Send them back to their father",
+  "Les enfants d'Anselin": "Anselin's Children",
+  "Depuis que vous avez fait couper la main d'Anselin, ses quatre enfants cherchent du travail. Le plus petit a cinq ans.": "Since you had Anselin's hand cut off, his four children have been looking for work. The youngest is five.",
+  "Les obliger à veiller sans lumière": "Make them watch without light",
+  "Payer les lanternes": "Pay for the lanterns",
+  "Refuser leur aide": "Refuse their help",
+  "Trop de frontières": "Too Many Borders",
+  "Vos gardes ne suffisent plus pour toutes les frontières. Des paysans veulent bien veiller la nuit, si vous payez les lanternes.": "Your guards can no longer cover every border. Some peasants are willing to keep watch at night, if you pay for the lanterns.",
+  "Prendre la moitié du pré": "Take half the meadow",
+  "Faire mesurer devant témoins": "Measure in front of witnesses",
+  "Laisser l'arpenteur décider": "Let the surveyor decide",
+  "Les pas de l'arpenteur": "The Surveyor's Paces",
+  "L'arpenteur mesure les champs avec ses pas. Il propose de faire de grands pas chez vous : un voisin perdrait la moitié de son pré.": "The surveyor measures the fields in paces. He offers to stretch his stride on your side: a neighbour would lose half his meadow.",
+  "L'arpenteur a compté vos régions deux fois, puis il a signé. Le domaine du vieux seigneur est à vous.": "The surveyor counted your regions twice, then signed. The old lord's domain is yours.",
+  "Un notaire a reconnu l'écriture de votre faux testament. Le copiste a été pendu, et il n'a pas donné votre nom.": "A notary recognised the hand in your forged will. The copyist was hanged, and he did not give your name.",
+  "Le copiste tient maintenant vos registres. Il a trouvé deux erreurs, et il vous les a montrées.": "The copyist now keeps your registers. He found two mistakes, and he showed them to you.",
+  "Vous avez livré le copiste au bourreau. Il a écrit une lettre avant de mourir, et elle parle de vous.": "You handed the copyist to the hangman. He wrote a letter before he died, and it speaks of you.",
+  "Le plus petit des enfants d'Anselin est tombé sous son fagot. Il a cinq ans, et il ne se relève plus.": "The youngest of Anselin's children fell under his bundle of wood. He is five, and he cannot get up.",
+  "Vous nourrissez les enfants d'Anselin. L'aînée apprend à son père à écrire de l'autre main.": "You feed Anselin's children. The eldest is teaching her father to write with his other hand.",
+  "Vous avez renvoyé les enfants d'Anselin chez leur père. Ils mendient à quatre, et ils partagent un seul manteau.": "You sent Anselin's children back to their father. The four of them beg, and share a single coat.",
+  "Les paysans veillent sans lumière sur vos frontières. L'un d'eux a blessé son propre frère, dans le noir.": "The farmers watch your borders without light. One of them wounded his own brother in the dark.",
+  "Les lanternes des paysans brillent sur toutes vos frontières. Des voyageurs les ont suivies, et ils veulent rester.": "The farmers' lanterns shine along all your borders. Travellers followed them, and they want to stay.",
+  "Vous avez refusé l'aide des paysans. Une borne a été déplacée cette nuit, et personne n'a rien vu.": "You refused the farmers' help. A marker was moved last night, and no one saw a thing.",
+  "Votre voisin a remesuré son pré, et il sait qu'on l'a trompé. Il a brûlé la récolte plutôt que de vous la laisser.": "Your neighbour measured his meadow again, and knows he was cheated. He burned the crop rather than leave it to you.",
+  "L'arpenteur a mesuré les champs devant témoins. Votre voisin vous salue de nouveau, par-dessus la haie.": "The surveyor measured the fields before witnesses. Your neighbour greets you again over the hedge.",
+  "Vous avez laissé faire l'arpenteur. Il a vendu ses grands pas à votre voisin, et vous avez perdu un chemin.": "You let the surveyor decide. He sold his long strides to your neighbour, and you lost a path."
+ }
+}

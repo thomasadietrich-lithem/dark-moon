@@ -3,7 +3,7 @@
  "lunes_calendrier": {
   "continuer": true
  },
- "revision": 10,
+ "revision": 11,
  "famille": "reprendre",
  "titre": "Le pays perdu",
  "synopsis": "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. On ne bâtira rien avant d'avoir repris.",
@@ -71,6 +71,16 @@
    "possede": false,
    "voisine_de": "@village",
    "nom": "Le bourg de Mahaut"
+  },
+  {
+   "id": "retour",
+   "anneau": [
+    3,
+    6
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "loin_de": "@bourg"
   }
  ],
  "objectifs": [
@@ -97,12 +107,24 @@
    },
    "action_attendue": "combat",
    "ampleur": "etape"
+  },
+  {
+   "id": "pp_bourg",
+   "texte": "Chasser les morts du bourg de Mahaut, puis le revendiquer",
+   "categorie": "mil",
+   "difficulte": 3,
+   "mesure": {
+    "type": "possede",
+    "region": "@bourg"
+   },
+   "action_attendue": "combat",
+   "ampleur": "etape"
   }
  ],
- "objectif_final": "Chasser les morts du bourg de Mahaut, puis le revendiquer",
+ "objectif_final": "Défendre le bourg : détruire la bande qui revient",
  "objectif_final_mesure": {
-  "type": "possede",
-  "region": "@bourg"
+  "type": "attaque_detruite",
+  "attaque": "pp_revanche"
  },
  "objectif_final_action": "combat",
  "attaques": [
@@ -133,6 +155,26 @@
    "cranes": 2,
    "tuile": "@bourg",
    "but": "case_ressource"
+  },
+  {
+   "id": "pp_retour1",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@retour",
+   "but": "case_ressource",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 15
+  },
+  {
+   "id": "pp_revanche",
+   "famille": "morts",
+   "cranes": 3,
+   "tuile": "@retour",
+   "but": "citadelle",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 50
   }
  ],
  "evenements": [
@@ -160,11 +202,15 @@
        "or": 14
       },
       "retour": {
+       "texte": "Une des sept familles disparues est rentrée. Des soldats occupent sa maison, et elle dort dehors.",
        "jours": [
         30,
         45
        ],
-       "texte": "Une des sept familles disparues est rentrée. Des soldats occupent sa maison, et elle dort dehors."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ],
@@ -179,11 +225,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Une des sept familles disparues est rentrée. Mahaut lui a rendu les clés de sa maison.",
        "jours": [
         30,
         45
        ],
-       "texte": "Une des sept familles disparues est rentrée. Mahaut lui a rendu les clés de sa maison."
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
       }
      }
     ],
@@ -196,16 +246,21 @@
      {
       "role": "pire",
       "retour": {
+       "texte": "Vous avez pris les clés de Mahaut. Chaque soir, elle appelle encore les familles disparues.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez pris les clés de Mahaut. Chaque soir, elle appelle encore les familles disparues."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_obj_cles.png"
+   "gravure": "g_obj_cles.png",
+   "critique": true
   },
   {
    "id": "pp_table",
@@ -230,11 +285,15 @@
        "or": 20
       },
       "retour": {
+       "texte": "Vous avez forcé la fille de la ferme à dire où était le coffre. Depuis, elle crie toutes les nuits.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez forcé la fille de la ferme à dire où était le coffre. Depuis, elle crie toutes les nuits."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ],
@@ -252,11 +311,15 @@
       },
       "role": "neutre",
       "retour": {
+       "texte": "La fille de la ferme vit dans une nouvelle famille. Elle met encore la table pour ses parents morts.",
        "jours": [
         30,
         45
        ],
-       "texte": "La fille de la ferme vit dans une nouvelle famille. Elle met encore la table pour ses parents morts."
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
       }
      }
     ],
@@ -269,16 +332,21 @@
      {
       "role": "pire",
       "retour": {
+       "texte": "Vous avez laissé la fille de la ferme sous son plancher. Elle s'est enfuie seule, une nuit.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez laissé la fille de la ferme sous son plancher. Elle s'est enfuie seule, une nuit."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_bat_elevage.png"
+   "gravure": "g_bat_elevage.png",
+   "critique": true
   },
   {
    "id": "pp_part",
@@ -303,11 +371,15 @@
       },
       "role": "dur",
       "retour": {
+       "texte": "Vous avez chassé le frère de Garin. Il mendie sur la route, avec son seul bras.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez chassé le frère de Garin. Il mendie sur la route, avec son seul bras."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ],
@@ -325,11 +397,15 @@
       },
       "role": "neutre",
       "retour": {
+       "texte": "Garin et son frère ont chacun leur ferme. Leur femme vit une semaine chez l'un, une semaine chez l'autre.",
        "jours": [
         30,
         45
        ],
-       "texte": "Garin et son frère ont chacun leur ferme. Leur femme vit une semaine chez l'un, une semaine chez l'autre."
+       "ecran": true,
+       "gain": {
+        "nourriture": 6
+       }
       }
      }
     ],
@@ -343,16 +419,21 @@
       "role": "pire",
       "morts": 1,
       "retour": {
+       "texte": "Garin et son frère se sont battus pour leur femme. Garin a tué son frère.",
        "jours": [
         30,
         45
        ],
-       "texte": "Garin et son frère se sont battus pour leur femme. Garin a tué son frère."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_bat_champs.png"
+   "gravure": "g_bat_champs.png",
+   "critique": true
   },
   {
    "id": "pp_os",
@@ -376,7 +457,14 @@
       "gain": {
        "or": 12
       },
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez comblé le puits sur les os. Les veuves y jettent des fleurs, et elles crachent devant votre porte.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -389,7 +477,14 @@
       "c": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Les hommes du puits ont chacun une tombe. Les veuves ont reconnu les alliances, et elles ont mis les noms.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -400,7 +495,21 @@
       "c": 1
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez fait tirer l'eau du puits aux os. La fièvre est dans le village, et il faut nourrir les malades.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       },
+       "gain": {
+        "nourriture": -4
+       }
+      }
      }
     ]
    ],
@@ -428,7 +537,14 @@
       "gain": {
        "population": 3
       },
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez gardé les travailleurs et renvoyé les autres. Une mère a dormi trois nuits contre la porte, puis elle est partie.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -443,7 +559,14 @@
       "gain": {
        "population": 3
       },
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Les familles vivent sous vos bâches. Elles ont donné le lit vide à un enfant du pays.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -453,7 +576,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez fait attendre les familles dehors. Le deuxième lit est vide, maintenant.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -478,7 +608,14 @@
       "p": -1
      },
      {
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez envoyé Raoul en tête, sans arme. Il a marché jusqu'au bout, et il n'est pas revenu.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -490,7 +627,19 @@
       "p": -3
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Raoul a dit vrai sur les ennemis. Il a aussi montré une cachette pleine, et il a retrouvé sa sœur.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "or": 6,
+        "nourriture": 5
+       }
+      }
      }
     ],
     [
@@ -501,7 +650,14 @@
       "p": 2
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "La foule a tué Raoul sur la place. Sa sœur vivait encore : elle regardait depuis sa fenêtre.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -528,7 +684,14 @@
       "gain": {
        "or": 7
       },
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "L'aubergiste a repris le travail le lendemain. Il met deux couverts de trop, chaque soir.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -540,7 +703,18 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "L'aubergiste a rouvert sous son nouveau toit. Il a peint ses filles sur l'enseigne, et les voyageurs s'arrêtent.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "or": 7
+       }
+      }
      }
     ],
     [
@@ -550,11 +724,90 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez laissé l'aubergiste sur la rive. Il est retourné dans la rivière, tout seul.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
    "gravure": "g_lie_gue.png"
+  },
+  {
+   "id": "pp_veille",
+   "t": "Avant la bataille",
+   "th": "mil",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les morts reviennent vers le bourg. Les familles rentrées chez elles demandent si elles doivent se battre, se cacher ou repartir.",
+   "o": [
+    [
+     "Armer tout le monde, enfants compris",
+     {},
+     {
+      "p": 3,
+      "m": -3
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "bois": 10
+      },
+      "retour": {
+       "texte": "Vous avez donné des lances aux enfants. Elles sont plus grandes qu'eux, et leurs mères ne vous regardent plus.",
+       "jours": [
+        0,
+        0
+       ],
+       "ecran": true
+      }
+     }
+    ],
+    [
+     "Les abriter dans les caves",
+     {
+      "bois": 6
+     },
+     {
+      "p": -4
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Les familles sont à l'abri dans les caves. On les entend chanter sous les planchers.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Les laisser repartir",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez laissé repartir les familles. Des lits sont abandonnés tout le long de la route.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_evt_guetteur.png"
   }
  ],
  "metteur": {
@@ -573,6 +826,12 @@
    },
    {
     "id": "pp_os",
+    "reserve": "ouverture",
+    "objectif": "pp_bourg",
+    "rattrape": true
+   },
+   {
+    "id": "pp_veille",
     "reserve": "ouverture",
     "objectif": "final"
    },
@@ -641,7 +900,7 @@
    }
   ]
  },
- "fin_texte": "Le bourg est repris, et Mahaut a ouvert la dernière maison avec ses clés. Les familles qui restent peuvent rentrer chez elles.",
+ "fin_texte": "Le bourg a tenu, et Mahaut a ouvert la dernière maison avec ses clés. Cette fois, personne ne repart.",
  "en": {
   "Le pays perdu": "The Lost Land",
   "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. On ne bâtira rien avant d'avoir repris.": "You have a citadel left, and the keys to houses others have moved into. Nothing gets built until it is won back.",
@@ -695,7 +954,29 @@
   "Raoul a déserté le jour où le pays est tombé. Il revient vendre ce qu'il sait des ennemis, et demande si sa sœur est vivante.": "Raoul deserted the day the land fell. He has come back to sell what he knows of the enemy, and asks whether his sister is alive.",
   "Le livrer à la foule": "Hand him to the crowd",
   "On a repêché l'aubergiste dans la rivière, attaché à son enseigne avec ses deux filles. Lui seul respire encore.": "The innkeeper was pulled from the river, tied to his inn sign with his two daughters. He alone is still breathing.",
-  "Le laisser sur la rive": "Leave him on the bank"
+  "Le laisser sur la rive": "Leave him on the bank",
+  "Défendre le bourg : détruire la bande qui revient": "Defend the town: destroy the band that comes back",
+  "Armer tout le monde, enfants compris": "Arm everyone, children included",
+  "Les abriter dans les caves": "Shelter them in the cellars",
+  "Les laisser repartir": "Let them leave",
+  "Avant la bataille": "Before the Battle",
+  "Les morts reviennent vers le bourg. Les familles rentrées chez elles demandent si elles doivent se battre, se cacher ou repartir.": "The dead are coming back towards the town. The families who returned ask whether they should fight, hide or leave again.",
+  "Le bourg a tenu, et Mahaut a ouvert la dernière maison avec ses clés. Cette fois, personne ne repart.": "The town held, and Mahaut opened the last house with her keys. This time, nobody is leaving.",
+  "Vous avez comblé le puits sur les os. Les veuves y jettent des fleurs, et elles crachent devant votre porte.": "You filled in the well over the bones. The widows throw flowers on it, and spit at your door.",
+  "Les hommes du puits ont chacun une tombe. Les veuves ont reconnu les alliances, et elles ont mis les noms.": "The men from the well each have a grave. The widows recognised the rings, and put up the names.",
+  "Vous avez fait tirer l'eau du puits aux os. La fièvre est dans le village, et il faut nourrir les malades.": "You had water drawn from the well of bones. Fever has reached the village, and the sick must be fed.",
+  "Vous avez gardé les travailleurs et renvoyé les autres. Une mère a dormi trois nuits contre la porte, puis elle est partie.": "You kept the workers and sent the others away. A mother slept against the gate for three nights, then she left.",
+  "Les familles vivent sous vos bâches. Elles ont donné le lit vide à un enfant du pays.": "The families live under your canvas. They gave the empty bed to a local child.",
+  "Vous avez fait attendre les familles dehors. Le deuxième lit est vide, maintenant.": "You made the families wait outside. The second bed is empty now.",
+  "Vous avez envoyé Raoul en tête, sans arme. Il a marché jusqu'au bout, et il n'est pas revenu.": "You sent Raoul to the front, unarmed. He walked to the end, and he did not come back.",
+  "Raoul a dit vrai sur les ennemis. Il a aussi montré une cachette pleine, et il a retrouvé sa sœur.": "Raoul told the truth about the enemy. He also showed a full cache, and he found his sister.",
+  "La foule a tué Raoul sur la place. Sa sœur vivait encore : elle regardait depuis sa fenêtre.": "The crowd killed Raoul in the square. His sister was still alive: she was watching from her window.",
+  "L'aubergiste a repris le travail le lendemain. Il met deux couverts de trop, chaque soir.": "The innkeeper went back to work the next day. He lays two places too many every evening.",
+  "L'aubergiste a rouvert sous son nouveau toit. Il a peint ses filles sur l'enseigne, et les voyageurs s'arrêtent.": "The innkeeper has reopened under his new roof. He painted his daughters on the sign, and travellers stop.",
+  "Vous avez laissé l'aubergiste sur la rive. Il est retourné dans la rivière, tout seul.": "You left the innkeeper on the shore. He walked back into the river, alone.",
+  "Vous avez donné des lances aux enfants. Elles sont plus grandes qu'eux, et leurs mères ne vous regardent plus.": "You gave the children spears. They are taller than the children, and the mothers no longer look at you.",
+  "Les familles sont à l'abri dans les caves. On les entend chanter sous les planchers.": "The families are safe in the cellars. They can be heard singing under the floorboards.",
+  "Vous avez laissé repartir les familles. Des lits sont abandonnés tout le long de la route.": "You let the families leave again. Beds lie abandoned all along the road."
  },
  "rythme": "court"
 }

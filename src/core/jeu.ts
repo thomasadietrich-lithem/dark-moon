@@ -29,16 +29,29 @@ export interface Bilan { morts: number; peur: number; /** C1 : nourriture gâté
 export type Faction = "aristocrates" | "miliciens" | "clerge";
 export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
 
-export type TypeChantier = "decouverte" | "prise" | "construction" | "escouade" | "brasero" | "tour";
+export type TypeChantier = "decouverte" | "prise" | "construction" | "escouade" | "brasero" | "tour" | "etage";
 /** Une escouade sur la carte : sur sa case, ou en marche de « de » vers « vers » entre deux jours. */
 export interface Escouade { /** Bandes combattues sur la case qu'elle quitte : elle peut se replier devant elles. */ fuit?: number[]; id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number; /** Place choisie sur la case st (rive accessible d'une case d'eau). */ sx?: number; sy?: number; st?: number; pv?: number; pvMax?: number; xp?: number; recolte?: number; /** C502 : case d'où vient l'escouade (bouton « Reculer »). */ precedente?: number; /** C590 : croisée par une bande, elle revient sur sa case. */ demiTour?: boolean }
-export interface Chantier { tuile: number; type: TypeChantier; debut: number; duree: number; batiment?: string; niveau?: number; /** ce qui a été payé, rendu si on annule */ prix?: Prix }
+export interface Chantier { tuile: number; type: TypeChantier; debut: number; duree: number; batiment?: string; niveau?: number; /** ce qui a été payé, rendu si on annule */ prix?: Prix; /** événement que la fin du chantier appelle (étage de « La tour de trop ») */ appelle?: string }
 
 /**
  * Étoiles de fin de partie (Thomas, 2026-12-17 : « entre 1 et 5 étoiles, argent à or, en fonction du temps et du niveau
  * de peur »). Chiffres d'exemple : on part de 5, on perd une étoile par palier de Peur (30, 50, 70) et par demi-année
  * passée au-delà de la première année et demie. Jamais moins d'une étoile pour une victoire.
  */
+/**
+ * D99 (Thomas, 2026-12-25 12 h 38 : « étoiles de réussite impossible à avoir si il y a des morts scénarisés ») :
+ * les morts qu'aucun choix n'évite ne coûtent pas d'étoile. Pour un événement, c'est le plus petit nombre de morts
+ * parmi ses options (0 dès qu'une option ne tue personne) ; une option marquée « morts_imposes » compte en entier.
+ */
+export function mortsInevitables(options: readonly (readonly unknown[])[], choisie: number, morts: number): number {
+  const suite = options[choisie]?.[3] as { morts_imposes?: boolean } | undefined;
+  if (suite?.morts_imposes) return morts;
+  let min = Infinity;
+  for (const o of options) min = Math.min(min, (o?.[3] as { morts?: number } | undefined)?.morts ?? 0);
+  return Math.max(0, Math.min(morts, Number.isFinite(min) ? min : 0));
+}
+
 export function etoilesFin(joursJoues: number, peur: number, morts = 0, impatiences = 0, reference = JOURS_REFERENCE_DEFAUT): number {
   let n = 5;
   // sablier d'objectif (Thomas, 2026-12-22) : −1 étoile par objectif dont le sable s'est écoulé
@@ -47,7 +60,9 @@ export function etoilesFin(joursJoues: number, peur: number, morts = 0, impatien
   if (morts > 0) n -= 1;
   n -= [30, 50, 70].filter((s) => peur >= s).length;
   // audit 2026-12-23 : durée de référence propre à chaque mission (data/temps), −1 étoile par tranche de 20 % au-delà
-  n -= Math.max(0, Math.ceil((joursJoues - reference) / (reference * PAS_ETOILE)));
+  // D111 (Thomas, 2026-12-25 13 h 40 : « Faut donner un peu plus de temps non ? ») : une marge d'une tranche avant la
+  // première étoile perdue (jusqu'à +20 % sans perte, puis −1 par tranche de 20 %)
+  n -= Math.max(0, Math.floor((joursJoues - reference) / (reference * PAS_ETOILE)));
   return Math.max(1, Math.min(5, n));
 }
 
@@ -90,6 +105,13 @@ export class Jeu {
   mortsAlerte = 0;
   /** Villageois morts depuis le début de la mission (C283 : une étoile en moins). */
   mortsMission = 0;
+  /** D99 : morts qu'aucun choix n'évitait, retirés du compte des étoiles. */
+  mortsImposes = 0;
+  /** D99 : morts par cause (faim et froid, escouade, région tombée, ravages, événement), pour le robot. */
+  causesMorts: Record<string, number> = {};
+  compterMorts(cause: string, n: number): void {
+    if (n > 0) (this.causesMorts ??= {})[cause] = ((this.causesMorts ??= {})[cause] ?? 0) + n;
+  }
   /** C493 : morts déjà « réglés » par l'événement des corps, et jour du premier mort de la vague en cours. */
   corpsBase?: number;
   corpsDepuis?: number;
@@ -221,8 +243,14 @@ export class Jeu {
   /** s04 rév. 25 (C350) : lignes d'objectif cochées (« conseil:a »…) et jour où chaque événement a été réglé. */
   partiesCochees: string[] = [];
   jourFait: Record<string, number> = {};
+  /** D119 : lieux secrets déjà annoncés dans la cloche. */
+  secretsAnnonces?: string[];
   /** s04 rév. 26 : lieux rénovés (« malbuisson »). */
   renoves: string[] = [];
+  /** D97, « La tour de trop » : étages finis. */
+  etages = 0;
+  /** D97, « La dette » : sacs déjà rendus. */
+  dettePayee = 0;
   /** C360 : cases annexées, paliers de terres déjà comptés, et paliers à annoncer. */
   annexions = 0;
   paliersTerres = 0;
@@ -866,7 +894,7 @@ export class Jeu {
   /** C463 : crânes abattus au début de l'objectif en cours (mesure « ennemis_elimines »). */
   cranesAuDebut?: number;
   /** Choix durs (2026-12-22) : lignes de la cloche à venir, jour tiré à la graine ; gardées dans la sauvegarde. */
-  echos?: { jour: number; titre: string; texte: string }[];
+  echos?: { jour: number; titre: string; texte: string; /** D114 : événement et option d'origine, pour la fenêtre « Conséquence ». */ ev?: string; o?: number; ecran?: boolean; effets?: { a?: number; m?: number; c?: number; p?: number }; gain?: Record<string, number> }[];
   /** s05 rév. 54 : bandes détruites (toutes, par famille) à l'ouverture de l'objectif en cours. */
   detruitesAuDebut?: { total: number; fam: Partial<Record<string, number>> };
   /** s05 rév. 54 : vagues finales (une bande à la fois) : bande en vie, jour de la mort de la précédente, cases de sortie. */
@@ -920,6 +948,10 @@ export class Jeu {
       if (c.type === "tour" && !(this.tours ??= []).includes(c.tuile)) {
         this.tours.push(c.tuile);
         this.influence.miliciens = Math.min(100, this.influence.miliciens + 1);
+      }
+      if (c.type === "etage") {
+        this.etages = (this.etages ?? 0) + 1;
+        if (c.appelle) this.suites.push({ id: c.appelle, jour });
       }
       if (c.type === "brasero" && !this.braseros.includes(c.tuile)) {
         this.braseros.push(c.tuile);

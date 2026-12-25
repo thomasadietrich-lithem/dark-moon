@@ -151,7 +151,18 @@
       "a": -3
      },
      {
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous signez avec le sceau du vieux seigneur. Un noble a ouvert le cercueil, et il a compté les doigts.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
      }
     ],
     [
@@ -163,7 +174,14 @@
       "a": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Votre nouveau sceau est sur tous les ordres. Le graveur y a caché une petite lune.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -174,7 +192,14 @@
       "p": 1
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous gouvernez sans sceau. Un sergent a refusé un ordre, et les nobles l'ont félicité.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -201,11 +226,15 @@
      {
       "role": "dur",
       "retour": {
+       "texte": "L'héritier de neuf ans est toujours votre otage au donjon. Il ne parle plus à personne.",
        "jours": [
         30,
         45
        ],
-       "texte": "L'héritier de neuf ans est toujours votre otage au donjon. Il ne parle plus à personne."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ],
@@ -220,11 +249,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "L'héritier de neuf ans vit sous la protection de vos gardes. Il dort enfin sans avoir peur.",
        "jours": [
         30,
         45
        ],
-       "texte": "L'héritier de neuf ans vit sous la protection de vos gardes. Il dort enfin sans avoir peur."
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
       }
      }
     ],
@@ -238,16 +271,21 @@
      {
       "role": "pire",
       "retour": {
+       "texte": "Les tuteurs de l'héritier se disputent le pouvoir. L'un des quatre a fait chasser les autres.",
        "jours": [
         30,
         45
        ],
-       "texte": "Les tuteurs de l'héritier se disputent le pouvoir. L'un des quatre a fait chasser les autres."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_ari_carrosse.png"
+   "gravure": "g_ari_carrosse.png",
+   "critique": true
   },
   {
    "id": "rg_chien",
@@ -268,7 +306,18 @@
       "p": 2
      },
      {
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez accusé la fille de cuisine. Elle est morte en prison, et un deuxième plat était empoisonné ce matin.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
+      }
      }
     ],
     [
@@ -281,7 +330,14 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Les cuisines ont changé, et l'héritier mange de nouveau. La fille de cuisine lui a trouvé un autre chien.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -292,7 +348,14 @@
       "p": 2
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous n'avez pas cherché qui a tué le chien. L'héritier ne mange plus que des œufs, qu'il casse lui-même.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -320,11 +383,15 @@
       "role": "dur",
       "morts": 2,
       "retour": {
+       "texte": "Les miliciens ont pillé les faubourgs, avec votre accord. Deux habitants sont morts en défendant leur maison.",
        "jours": [
         30,
         45
        ],
-       "texte": "Les miliciens ont pillé les faubourgs, avec votre accord. Deux habitants sont morts en défendant leur maison."
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
       }
      }
     ],
@@ -339,11 +406,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Avec sa solde, un milicien a racheté le lit de sa mère malade. Elle va mieux.",
        "jours": [
         30,
         45
        ],
-       "texte": "Avec sa solde, un milicien a racheté le lit de sa mère malade. Elle va mieux."
+       "ecran": true,
+       "effets": {
+        "m": -1
+       }
       }
      }
     ],
@@ -357,16 +428,21 @@
      {
       "role": "pire",
       "retour": {
+       "texte": "Les miliciens attendent toujours leur solde. L'un d'eux a déserté, et il vole les passants sur la route.",
        "jours": [
         30,
         45
        ],
-       "texte": "Les miliciens attendent toujours leur solde. L'un d'eux a déserté, et il vole les passants sur la route."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_mil_greve.png"
+   "gravure": "g_mil_greve.png",
+   "critique": true
   },
   {
    "id": "rg_office",
@@ -390,7 +466,14 @@
       "gain": {
        "nou": 10
       },
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez fait prolonger la veillée du mort. Le plus jeune veilleur est tombé, et il ne s'est pas réveillé.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -403,7 +486,18 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "La veillée du mort est finie. Les veilleurs mangent, et le temple a partagé les offrandes avec vous.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "nourriture": 6
+       }
+      }
      }
     ],
     [
@@ -417,7 +511,14 @@
       "perte_pct": {
        "nourriture": 15
       },
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Le temple veille toujours le vieux seigneur. Les veilleurs mâchent la cire des bougies.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -448,11 +549,15 @@
       "role": "dur",
       "morts": 1,
       "retour": {
+       "texte": "Vous avez vendu la ferme de la vieille nourrice. Elle est morte de froid devant sa porte.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez vendu la ferme de la vieille nourrice. Elle est morte de froid devant sa porte."
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
       }
      }
     ],
@@ -468,11 +573,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Vous avez racheté la dette, et la vieille nourrice a gardé sa ferme. Elle vous envoie des œufs chaque semaine.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez racheté la dette, et la vieille nourrice a gardé sa ferme. Elle vous envoie des œufs chaque semaine."
+       "ecran": true,
+       "gain": {
+        "nourriture": 6
+       }
       }
      }
     ],
@@ -486,16 +595,21 @@
      {
       "role": "pire",
       "retour": {
+       "texte": "Le gagnant aux dés a pris la ferme de la vieille nourrice. Elle y travaille maintenant comme servante.",
        "jours": [
         30,
         45
        ],
-       "texte": "Le gagnant aux dés a pris la ferme de la vieille nourrice. Elle y travaille maintenant comme servante."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_obj_coffre.png"
+   "gravure": "g_obj_coffre.png",
+   "critique": true
   },
   {
    "id": "rg_aud_a",
@@ -517,7 +631,14 @@
       "p": 2
      },
      {
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Les fils des nobles sont vos otages. Le plus petit vous a demandé quand il pourrait rentrer.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -529,7 +650,14 @@
       "a": -3
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Vous avez racheté les meubles du vieux seigneur. Un nouveau-né dort dans son berceau.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -540,7 +668,14 @@
       "p": 1
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Les nobles ont tout emporté du donjon. Ils brûlent les meubles pour se chauffer.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -575,7 +710,14 @@
       "p": 2
      },
      {
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez fait descendre un sergent au fond du puits. Le capitaine lui jette du pain, un jour sur deux.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -587,7 +729,14 @@
       "m": -3
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Vos sergents ont touché leur prime, et ils ont remonté leur capitaine. Il ne boit plus que du vin.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -598,7 +747,14 @@
       "p": 1
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez laissé le capitaine au fond du puits. Il donne encore ses ordres, et l'écho répond.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -633,7 +789,14 @@
       "p": 2
      },
      {
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez livré les trois servantes au temple. Elles lavent maintenant les morts, les yeux bandés.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -645,7 +808,14 @@
       "c": -3
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Le temple a un toit neuf, et il a oublié les trois servantes. L'une d'elles va se marier.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -656,7 +826,14 @@
       "p": 1
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Le temple attend toujours les trois servantes. Un prêtre dort devant leur porte.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -694,7 +871,18 @@
       "gain": {
        "or": 14
       },
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Mahaut a rendu quatre des six habitants que vous lui avez livrés. Elle dit que les deux autres ont payé.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
      }
     ],
     [
@@ -709,7 +897,14 @@
       "gain": {
        "or": 7
       },
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Mahaut a reçu votre bois, et la dette est effacée. Elle a paru déçue.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -719,7 +914,14 @@
       "p": 2
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez refusé l'or de Mahaut. Les nobles l'ont accepté, et trois de leurs domestiques ont disparu.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -744,7 +946,14 @@
       "p": 2
      },
      {
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Tout le monde s'incline devant le portrait. Le valet aux mains brisées doit le dépoussiérer.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -756,7 +965,14 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Le portrait du vieux seigneur est à la cave. Le valet va mieux, et il siffle dans les couloirs.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -767,7 +983,14 @@
       "p": 1
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez regardé ailleurs quand on a frappé le valet. Les nobles ont fait peindre un deuxième portrait.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -922,7 +1145,31 @@
   "Mahaut prête de l'or aux régents, et prend des habitants en gage. Ils travaillent chez elle jusqu'à ce que la dette soit payée.": "Mahaut lends gold to regents and takes villagers as security. They work in her house until the debt is paid.",
   "Lui livrer six habitants": "Hand her six villagers",
   "Au donjon, on s'incline encore devant le portrait du vieux seigneur. Un valet a oublié de le faire, et les nobles lui ont brisé les mains.": "In the keep, people still bow to the old lord's portrait. A valet forgot to, and the nobles broke his hands.",
-  "Descendre le portrait à la cave": "Move the portrait to the cellar"
+  "Descendre le portrait à la cave": "Move the portrait to the cellar",
+  "Vous signez avec le sceau du vieux seigneur. Un noble a ouvert le cercueil, et il a compté les doigts.": "You sign with the old lord's seal. A nobleman opened the coffin, and counted the fingers.",
+  "Votre nouveau sceau est sur tous les ordres. Le graveur y a caché une petite lune.": "Your new seal is on every order. The engraver hid a small moon in it.",
+  "Vous gouvernez sans sceau. Un sergent a refusé un ordre, et les nobles l'ont félicité.": "You govern without a seal. A sergeant refused an order, and the nobles congratulated him.",
+  "Vous avez accusé la fille de cuisine. Elle est morte en prison, et un deuxième plat était empoisonné ce matin.": "You accused the kitchen girl. She died in prison, and a second dish was poisoned this morning.",
+  "Les cuisines ont changé, et l'héritier mange de nouveau. La fille de cuisine lui a trouvé un autre chien.": "The kitchens have changed, and the heir is eating again. The kitchen girl found him another dog.",
+  "Vous n'avez pas cherché qui a tué le chien. L'héritier ne mange plus que des œufs, qu'il casse lui-même.": "You did not look for who killed the dog. The heir now eats only eggs, which he cracks himself.",
+  "Vous avez fait prolonger la veillée du mort. Le plus jeune veilleur est tombé, et il ne s'est pas réveillé.": "You had the dead man's vigil prolonged. The youngest watcher collapsed, and did not wake up.",
+  "La veillée du mort est finie. Les veilleurs mangent, et le temple a partagé les offrandes avec vous.": "The dead man's vigil is over. The watchers are eating, and the temple shared the offerings with you.",
+  "Le temple veille toujours le vieux seigneur. Les veilleurs mâchent la cire des bougies.": "The temple still keeps vigil over the old lord. The watchers chew candle wax.",
+  "Les fils des nobles sont vos otages. Le plus petit vous a demandé quand il pourrait rentrer.": "The nobles' sons are your hostages. The smallest one asked you when he could go home.",
+  "Vous avez racheté les meubles du vieux seigneur. Un nouveau-né dort dans son berceau.": "You bought back the old lord's furniture. A newborn sleeps in his cradle.",
+  "Les nobles ont tout emporté du donjon. Ils brûlent les meubles pour se chauffer.": "The nobles took everything from the keep. They are burning the furniture for warmth.",
+  "Vous avez fait descendre un sergent au fond du puits. Le capitaine lui jette du pain, un jour sur deux.": "You had a sergeant lowered into the well. The captain throws him bread every other day.",
+  "Vos sergents ont touché leur prime, et ils ont remonté leur capitaine. Il ne boit plus que du vin.": "Your sergeants got their bonus, and they pulled their captain out. He now drinks only wine.",
+  "Vous avez laissé le capitaine au fond du puits. Il donne encore ses ordres, et l'écho répond.": "You left the captain at the bottom of the well. He still gives orders, and the echo answers.",
+  "Vous avez livré les trois servantes au temple. Elles lavent maintenant les morts, les yeux bandés.": "You handed the three maids to the temple. They now wash the dead, blindfolded.",
+  "Le temple a un toit neuf, et il a oublié les trois servantes. L'une d'elles va se marier.": "The temple has a new roof, and has forgotten the three maids. One of them is getting married.",
+  "Le temple attend toujours les trois servantes. Un prêtre dort devant leur porte.": "The temple is still waiting for the three maids. A priest sleeps outside their door.",
+  "Mahaut a rendu quatre des six habitants que vous lui avez livrés. Elle dit que les deux autres ont payé.": "Mahaut returned four of the six people you gave her. She says the other two have paid.",
+  "Mahaut a reçu votre bois, et la dette est effacée. Elle a paru déçue.": "Mahaut received your wood, and the debt is cleared. She seemed disappointed.",
+  "Vous avez refusé l'or de Mahaut. Les nobles l'ont accepté, et trois de leurs domestiques ont disparu.": "You refused Mahaut's gold. The nobles accepted it, and three of their servants have disappeared.",
+  "Tout le monde s'incline devant le portrait. Le valet aux mains brisées doit le dépoussiérer.": "Everyone bows to the portrait. The valet with the broken hands has to dust it.",
+  "Le portrait du vieux seigneur est à la cave. Le valet va mieux, et il siffle dans les couloirs.": "The old lord's portrait is in the cellar. The valet is better, and he whistles in the corridors.",
+  "Vous avez regardé ailleurs quand on a frappé le valet. Les nobles ont fait peindre un deuxième portrait.": "You looked away when the valet was beaten. The nobles have had a second portrait painted."
  },
  "rythme": "deux_projets"
 }

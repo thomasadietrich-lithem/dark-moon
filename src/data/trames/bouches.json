@@ -1,6 +1,6 @@
 {
  "id": "bouches",
- "revision": 12,
+ "revision": 13,
  "famille": "survivre",
  "titre": "Le pain des autres",
  "synopsis": "Le pays voisin a brûlé, et tout le monde est venu dîner chez vous. La marmite est petite, et ce qui les suivait arrive aussi.",
@@ -113,13 +113,13 @@
   },
   {
    "id": "tb_pop",
-   "texte": "Atteindre 30 habitants : chaque région revendiquée en amène 2",
+   "texte": "Atteindre 25 habitants : chaque région revendiquée en amène 3",
    "categorie": "ter",
    "difficulte": 3,
    "mesure": {
     "type": "population",
-    "but": 30,
-    "par_region": 2
+    "but": 25,
+    "par_region": 3
    },
    "action_attendue": "revendication",
    "ampleur": "projet"
@@ -136,7 +136,7 @@
    "id": "tb_v1",
    "quand": "objectif",
    "objectif": "tb_pop",
-   "delai_jours": 45,
+   "delai_jours": 30,
    "famille": "morts",
    "cranes": 1,
    "tuile": "@piste",
@@ -146,7 +146,7 @@
    "id": "tb_v2",
    "quand": "objectif",
    "objectif": "tb_pop",
-   "delai_jours": 130,
+   "delai_jours": 75,
    "famille": "morts",
    "cranes": 2,
    "tuile": "@piste",
@@ -197,11 +197,15 @@
       },
       "role": "dur",
       "retour": {
+       "texte": "Les enfants attendent encore devant la porte. Ils ont gardé l'ordre de la file.",
        "jours": [
         30,
         45
        ],
-       "texte": "Les enfants attendent encore devant la porte. Ils ont gardé l'ordre de la file."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ],
@@ -219,11 +223,15 @@
       },
       "role": "neutre",
       "retour": {
+       "texte": "Un bol chacun, chaque jour. Le soir, on les retrouve lavés et rangés.",
        "jours": [
         30,
         45
        ],
-       "texte": "Un bol chacun, chaque jour. Le soir, on les retrouve lavés et rangés."
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
       }
      }
     ],
@@ -237,16 +245,21 @@
      {
       "role": "pire",
       "retour": {
+       "texte": "Les gens du pays brûlé sont repartis. Ils ont laissé leurs bols, empilés par taille.",
        "jours": [
         30,
         45
        ],
-       "texte": "Les gens du pays brûlé sont repartis. Ils ont laissé leurs bols, empilés par taille."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_evt_voyageurs.png"
+   "gravure": "g_evt_voyageurs.png",
+   "critique": true
   },
   {
    "id": "tb_soupe",
@@ -269,7 +282,14 @@
       "gain": {
        "nou": 14
       },
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez donné la troisième louche aux malades. C'était la trouée, et deux d'entre eux n'ont rien mangé.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -284,7 +304,18 @@
       "gain": {
        "nou": 8
       },
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Perrine a gardé une partie de vos fèves pour les semer. La première récolte est arrivée ce matin.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "nourriture": 7
+       }
+      }
      }
     ],
     [
@@ -294,7 +325,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Perrine a choisi seule. Elle sert ses voisins d'abord, et on se bat devant la marmite.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -322,7 +360,18 @@
       "gain": {
        "nou": 14
       },
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez servi la viande des réfugiés. Un chasseur a reconnu un os, et plus personne ne veut manger à la marmite.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
+      }
      }
     ],
     [
@@ -335,7 +384,14 @@
       "c": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Vous avez fait enterrer la viande des réfugiés. L'un d'eux vient chaque soir prier à cet endroit.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -345,7 +401,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous n'avez pas posé la question sur la viande. Vos habitants ferment maintenant leur porte aux réfugiés.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -375,11 +438,15 @@
       "role": "dur",
       "morts": 2,
       "retour": {
+       "texte": "Vous avez mis les vieux dehors la nuit, pour libérer des lits. Deux d'entre eux sont morts de froid.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez mis les vieux dehors la nuit, pour libérer des lits. Deux d'entre eux sont morts de froid."
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
       }
      }
     ],
@@ -394,11 +461,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Grâce aux lits superposés, chaque réfugié a sa place. Ils dorment enfin des nuits entières.",
        "jours": [
         30,
         45
        ],
-       "texte": "Grâce aux lits superposés, chaque réfugié a sa place. Ils dorment enfin des nuits entières."
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
       }
      }
     ],
@@ -411,16 +482,21 @@
      {
       "role": "pire",
       "retour": {
+       "texte": "Les réfugiés dorment toujours à tour de rôle, au sifflet. L'un d'eux a volé le sifflet pour dormir plus longtemps.",
        "jours": [
         30,
         45
        ],
-       "texte": "Les réfugiés dorment toujours à tour de rôle, au sifflet. L'un d'eux a volé le sifflet pour dormir plus longtemps."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_lie_villageneige.png"
+   "gravure": "g_lie_villageneige.png",
+   "critique": true
   },
   {
    "id": "tb_voleur",
@@ -446,11 +522,15 @@
        "or": 12
       },
       "retour": {
+       "texte": "L'aîné est revenu des carrières pour un jour. Il a mangé debout, puis il est reparti.",
        "jours": [
         30,
         45
        ],
-       "texte": "L'aîné est revenu des carrières pour un jour. Il a mangé debout, puis il est reparti."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ],
@@ -465,11 +545,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Le voleur compte les pains du fournil, chaque soir. Il n'en manque plus.",
        "jours": [
         30,
         45
        ],
-       "texte": "Le voleur compte les pains du fournil, chaque soir. Il n'en manque plus."
+       "ecran": true,
+       "gain": {
+        "nourriture": 6
+       }
       }
      }
     ],
@@ -484,16 +568,21 @@
       "role": "pire",
       "morts": 1,
       "retour": {
+       "texte": "La file a jugé vite. Les cinq enfants font maintenant la queue seuls.",
        "jours": [
         30,
         45
        ],
-       "texte": "La file a jugé vite. Les cinq enfants font maintenant la queue seuls."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_mil_pendu.png"
+   "gravure": "g_mil_pendu.png",
+   "critique": true
   },
   {
    "id": "tb_part",
@@ -517,7 +606,14 @@
       "gain": {
        "nou": 6
       },
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez donné au temple le garçon aux mains brûlées. Il allume maintenant le feu où il s'est brûlé.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -530,7 +626,18 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Le temple brûle votre encens et ne brûle plus de pain. Les prêtres ont rendu les parts gardées de côté.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "nourriture": 8
+       }
+      }
      }
     ],
     [
@@ -544,7 +651,14 @@
       "perte_pct": {
        "nourriture": 20
       },
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "La première part de chaque repas brûle toujours. Trois autres enfants ont les mains bandées.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -571,7 +685,14 @@
       "gain": {
        "or": 14
       },
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez vendu la liste au cavalier. Une mère cherche ses deux enfants, qui étaient dessus.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -583,7 +704,14 @@
       "p": -2
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Les volontaires sont revenus du pays brûlé. Ils ont enterré tout le monde, et ils ont rapporté des graines.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -593,7 +721,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Le cavalier a fait l'appel devant la porte. Ceux qui ont répondu sont partis sans dire au revoir.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -620,7 +755,15 @@
       "gain": {
        "nou": 12
       },
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez servi de l'eau et un caillou à toute la file. Les enfants ont compris les premiers, et ils ont jeté leurs bols.",
+       "jours": [
+        0,
+        0
+       ],
+       "ecran": true
+      }
      }
     ],
     [
@@ -632,7 +775,14 @@
       "p": -2
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Le vieil homme a trouvé vos carottes dans sa soupe. Il croit que son caillou les a faites, et il chante.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -642,7 +792,14 @@
       "p": 2
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Le vieil homme au caillou est mort de faim. La foule attendait encore sa soupe.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -667,7 +824,14 @@
       "m": 2
      },
      {
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez interdit la chanson des morts de la file. Les gens la sifflent, bouche fermée, sur votre passage.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -679,7 +843,18 @@
       "p": -3
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Il y a une deuxième marmite, et la chanson de la file n'a plus de nouveau couplet. Les gens recommencent à parler.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
+      }
      }
     ],
     [
@@ -689,7 +864,14 @@
       "p": 2
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "La chanson de la file en est au quarante-quatrième couplet. Le dernier porte votre nom.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -816,10 +998,28 @@
   "L'aîné est revenu des carrières pour un jour. Il a mangé debout, puis il est reparti.": "The eldest came back from the quarry for a day. He ate standing, then left again.",
   "Le voleur compte les pains du fournil, chaque soir. Il n'en manque plus.": "The thief counts the loaves at the ovens every evening. None are missing now.",
   "La file a jugé vite. Les cinq enfants font maintenant la queue seuls.": "The queue was quick to judge. The five children now stand in line alone.",
-  "Atteindre 30 habitants : chaque région revendiquée en amène 2": "Reach 30 inhabitants: each region you claim brings 2 more",
+  "Atteindre 25 habitants : chaque région revendiquée en amène 3": "Reach 25 inhabitants: each region you claim brings 3 more",
   "Vous avez mis les vieux dehors la nuit, pour libérer des lits. Deux d'entre eux sont morts de froid.": "You put the old outside at night, to free up beds. Two of them have died of cold.",
   "Grâce aux lits superposés, chaque réfugié a sa place. Ils dorment enfin des nuits entières.": "Thanks to the bunk beds, every refugee has a place. At last they sleep whole nights.",
-  "Les réfugiés dorment toujours à tour de rôle, au sifflet. L'un d'eux a volé le sifflet pour dormir plus longtemps.": "The refugees still sleep in shifts, by whistle. One of them stole the whistle to sleep longer."
+  "Les réfugiés dorment toujours à tour de rôle, au sifflet. L'un d'eux a volé le sifflet pour dormir plus longtemps.": "The refugees still sleep in shifts, by whistle. One of them stole the whistle to sleep longer.",
+  "Vous avez donné la troisième louche aux malades. C'était la trouée, et deux d'entre eux n'ont rien mangé.": "You gave the third ladle to the sick. It was the one with holes, and two of them ate nothing.",
+  "Perrine a gardé une partie de vos fèves pour les semer. La première récolte est arrivée ce matin.": "Perrine kept some of your beans for planting. The first harvest came in this morning.",
+  "Perrine a choisi seule. Elle sert ses voisins d'abord, et on se bat devant la marmite.": "Perrine chose alone. She serves her neighbours first, and people fight in front of the pot.",
+  "Vous avez servi la viande des réfugiés. Un chasseur a reconnu un os, et plus personne ne veut manger à la marmite.": "You served the refugees' meat. A hunter recognised a bone, and no one wants to eat from the pot any more.",
+  "Vous avez fait enterrer la viande des réfugiés. L'un d'eux vient chaque soir prier à cet endroit.": "You had the refugees' meat buried. One of them comes to pray there every evening.",
+  "Vous n'avez pas posé la question sur la viande. Vos habitants ferment maintenant leur porte aux réfugiés.": "You did not ask about the meat. Your people now shut their doors to the refugees.",
+  "Vous avez donné au temple le garçon aux mains brûlées. Il allume maintenant le feu où il s'est brûlé.": "You gave the temple the boy with burnt hands. He now lights the fire that burned him.",
+  "Le temple brûle votre encens et ne brûle plus de pain. Les prêtres ont rendu les parts gardées de côté.": "The temple burns your incense and no longer burns bread. The priests gave back the shares they had set aside.",
+  "La première part de chaque repas brûle toujours. Trois autres enfants ont les mains bandées.": "The first share of each meal still burns. Three more children have bandaged hands.",
+  "Vous avez vendu la liste au cavalier. Une mère cherche ses deux enfants, qui étaient dessus.": "You sold the rider the list. A mother is looking for her two children, who were on it.",
+  "Les volontaires sont revenus du pays brûlé. Ils ont enterré tout le monde, et ils ont rapporté des graines.": "The volunteers are back from the burnt country. They buried everyone, and they brought back seeds.",
+  "Le cavalier a fait l'appel devant la porte. Ceux qui ont répondu sont partis sans dire au revoir.": "The rider called the names at the gate. Those who answered left without saying goodbye.",
+  "Vous avez servi de l'eau et un caillou à toute la file. Les enfants ont compris les premiers, et ils ont jeté leurs bols.": "You served the whole line water and a stone. The children understood first, and they threw down their bowls.",
+  "Le vieil homme a trouvé vos carottes dans sa soupe. Il croit que son caillou les a faites, et il chante.": "The old man found your carrots in his soup. He thinks his stone made them, and he sings.",
+  "Le vieil homme au caillou est mort de faim. La foule attendait encore sa soupe.": "The old man with the stone starved to death. The crowd was still waiting for his soup.",
+  "Vous avez interdit la chanson des morts de la file. Les gens la sifflent, bouche fermée, sur votre passage.": "You banned the song of those who died in line. People hum it, mouths shut, as you walk by.",
+  "Il y a une deuxième marmite, et la chanson de la file n'a plus de nouveau couplet. Les gens recommencent à parler.": "There is a second pot, and the song of the line has no new verse. People are talking again.",
+  "La chanson de la file en est au quarante-quatrième couplet. Le dernier porte votre nom.": "The song of the line has reached its forty-fourth verse. The last one bears your name."
  },
  "rythme": "grand_projet"
 }

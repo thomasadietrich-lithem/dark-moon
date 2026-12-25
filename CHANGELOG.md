@@ -1,5 +1,21 @@
 # Journal des versions
 
+
+## Prochain export
+- D107 (Thomas, 25/12 18 h 00), lot 2 de l'audit joueur : un objectif atteint est fêté (sceau, étincelles) et rapporte un peu d'or selon l'âge (3, 4, 6, 8, 10 ; rien pour le dernier ; champ « gain » possible dans un scénario ; réglages src/data/recompenses.ts).
+- D107 : fin de chantier visible sur la carte : poussière, reflet, puis ce que le bâtiment ajoute (« +6 / mois », places des Maisons).
+- D107 : cloche triée : dangers dans leur colonne, nouvelles par mois, messages répétés regroupés ; la pastille rouge ne compte que les dangers.
+- D116 (Thomas) : le champ de la région 18 était invisible sur une des cartes des parties libres (image sans position) ; position ajoutée et test sur toutes les cartes.
+- D115 (Thomas) : écran « Conséquence · date », choix sous le titre, petit bouton en bas à droite ; sur téléphone la fenêtre laisse voir les réserves, les influences et la Peur.
+
+## 0.0.447
+- D117 : le bouton « Revenir au bilan » n'existe que sur la carte d'une partie finie ; il disparaît dès qu'un écran du menu s'ouvre ou qu'une partie commence.
+- D118 : une nouvelle partie oublie la fin de la précédente (écran de fin, options de victoire, bouton du bilan). Nouveau contrôle bloquant `scripts/robot/cycle.mjs`, lancé par `npm run controle` : une partie salie puis recommencée par trois chemins (nouvelle partie, « Rejouer », reprise après rechargement) doit repartir propre (recherches, bâtiments, morts, objectif, victoire, fin, bouton, temps qui passe). Sur la 0.0.446, il trouve 4 écarts.
+- D111 : une marge avant la première étoile perdue pour la durée : jusqu'à 20 % au-delà de la durée visée sans perte, puis une étoile de moins par tranche de 20 %.
+- D112 : le contrôle du robot donne la durée et les étoiles de chaque partie, et signale (sans bloquer) une partie gagnée sans ses 5 étoiles, avec ce qui les a retirées.
+- D113 (provisoire) : l'écran de fin montre la durée de la partie : minutes, jours et jours visés.
+- D99 : un mort qu'aucun choix n'évite ne coûte plus d'étoile (le plus petit nombre de morts parmi les options d'un événement ; une option marquée « morts_imposes » compte en entier). Test : dans la campagne et les parties libres, un mort ne vient que d'un choix d'événement, et le choix le moins meurtrier ne coûte jamais d'étoile.
+- D95 : les bandes non écrites (au hasard, lune de sang sans attaque écrite, petite bande de contact) ne sortent plus que d'une région corrompue : foyer allumé, lande maudite ou région gagnée par la corruption (ou juste à côté si elle est déjà tenue). Sans région corrompue, aucune bande au hasard. La petite bande de contact part plus tôt quand sa source est loin, et marche vers nos terres.
 ## 0.0.446
 
 Export groupé (D65), revue de la campagne 1 par Thomas (24/12, 16 h 33 à 16 h 55) :

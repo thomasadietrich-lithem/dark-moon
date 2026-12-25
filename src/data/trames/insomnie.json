@@ -1,0 +1,913 @@
+{
+ "id": "insomnie",
+ "revision": 1,
+ "famille": "tenir",
+ "rythme": "crescendo",
+ "titre": "Personne ne dort",
+ "synopsis": "Depuis neuf nuits, on frappe aux portes de la citadelle. Personne ne dort, et des familles préparent leur départ. Ramenez le calme avant qu'elles s'en aillent.",
+ "regle": "La Peur est très haute dès le premier jour : c'est elle, l'adversaire. Les choix cruels la font baisser vite, les braseros la font baisser proprement.",
+ "depart": {
+  "age": [
+   2,
+   3
+  ],
+  "stocks": {
+   "or": 55,
+   "bois": 40,
+   "nourriture": 40
+  },
+  "influence": {
+   "a": 25,
+   "m": 30,
+   "c": 30
+  },
+  "peur": 72,
+  "cases": [
+   {
+    "min": 1,
+    "ressources": [
+     "bois"
+    ]
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "nourriture",
+     "elevage"
+    ]
+   }
+  ]
+ },
+ "roles": [
+  {
+   "id": "cabane",
+   "anneau": [
+    2,
+    3
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "biomes": [
+    "bois",
+    "pre",
+    "friche",
+    "argile"
+   ],
+   "visible": false,
+   "nom": "La cabane du veilleur"
+  },
+  {
+   "id": "nord",
+   "anneau": [
+    3,
+    5
+   ],
+   "pas_lac": true,
+   "possede": false
+  },
+  {
+   "id": "sud",
+   "anneau": [
+    3,
+    5
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "loin_de": "@nord"
+  }
+ ],
+ "objectifs": [
+  {
+   "id": "in_cabane",
+   "texte": "Explorer la cabane du veilleur, d'où viennent les coups",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "lieu",
+    "region": "@cabane"
+   },
+   "action_attendue": "exploration",
+   "ampleur": "geste"
+  },
+  {
+   "id": "in_peur",
+   "texte": "Faire descendre la Peur à 30, avec des braseros et des victoires",
+   "categorie": "def",
+   "difficulte": 3,
+   "mesure": {
+    "type": "peur_sous",
+    "seuil": 30
+   },
+   "action_attendue": "construction",
+   "ampleur": "projet"
+  },
+  {
+   "id": "in_frappeurs",
+   "texte": "Détruire les morts qui frappent aux portes",
+   "categorie": "mil",
+   "difficulte": 2,
+   "mesure": {
+    "type": "attaque_detruite",
+    "attaque": "in_a3"
+   },
+   "action_attendue": "combat",
+   "ampleur": "etape"
+  }
+ ],
+ "objectif_final": "Détruire la grande bande qui marche sur la citadelle",
+ "objectif_final_mesure": {
+  "type": "attaque_detruite",
+  "attaque": "in_fin"
+ },
+ "objectif_final_action": "combat",
+ "attaques": [
+  {
+   "id": "in_a1",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@nord",
+   "but": "case_ressource",
+   "quand": "objectif",
+   "objectif": "in_peur",
+   "delai_jours": 20
+  },
+  {
+   "id": "in_a2",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@sud",
+   "but": "citadelle",
+   "quand": "objectif",
+   "objectif": "in_peur",
+   "delai_jours": 60
+  },
+  {
+   "id": "in_a3",
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@nord",
+   "but": "citadelle",
+   "quand": "objectif",
+   "objectif": "in_frappeurs",
+   "delai_jours": 10
+  },
+  {
+   "id": "in_f0",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@nord",
+   "but": "case_ressource",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 5
+  },
+  {
+   "id": "in_fin",
+   "famille": "morts",
+   "cranes": 3,
+   "tuile": "@sud",
+   "but": "citadelle",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 25
+  }
+ ],
+ "metteur": {
+  "evenements": [
+   {
+    "id": "in_josselin",
+    "reserve": "ouverture",
+    "objectif": "in_cabane",
+    "rattrape": true
+   },
+   {
+    "id": "in_perrine",
+    "reserve": "ouverture",
+    "objectif": "in_peur",
+    "rattrape": true
+   },
+   {
+    "id": "in_pavot",
+    "reserve": "histoire"
+   },
+   {
+    "id": "in_verrous",
+    "reserve": "histoire"
+   },
+   {
+    "id": "in_meubles",
+    "reserve": "histoire"
+   },
+   {
+    "id": "in_liste",
+    "reserve": "suite",
+    "apres": "in_perrine",
+    "options": [
+     0
+    ]
+   },
+   {
+    "id": "in_veillee",
+    "reserve": "aide",
+    "seuil": {
+     "peur_au_dessus": 60,
+     "mois_min": 3
+    }
+   },
+   {
+    "id": "in_chien",
+    "reserve": "fond"
+   }
+  ]
+ },
+ "evenements": [
+  {
+   "id": "in_josselin",
+   "t": "Neuf nuits de garde",
+   "th": "mil",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Josselin garde la porte depuis neuf nuits, sans dormir. Hier, il a pris sa fille pour une morte et l'a blessée avec sa lance.",
+   "o": [
+    [
+     "Le remettre de garde ce soir",
+     {},
+     {
+      "m": -3,
+      "p": -2
+     },
+     {
+      "role": "dur",
+      "morts": 1,
+      "retour": {
+       "texte": "Vous avez remis Josselin de garde sans qu'il dorme. Il est tombé du rempart, et il est mort.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 0.7
+       }
+      }
+     }
+    ],
+    [
+     "Payer un remplaçant, le faire dormir",
+     {
+      "or": 6
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Vous avez laissé dormir Josselin. Sa fille guérit, et il a repris la garde.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
+      }
+     }
+    ],
+    [
+     "Le renvoyer chez lui sans aide",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez renvoyé Josselin chez lui. Il ne dort toujours pas, et sa fille se cache quand il rentre.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 0.5
+       }
+      }
+     }
+    ]
+   ],
+   "gravure": "g_mil_garde.png",
+   "critique": true
+  },
+  {
+   "id": "in_perrine",
+   "t": "Celle qui parle la nuit",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "La foule accuse Perrine d'attirer les morts, parce qu'elle parle seule la nuit. Elle parle à son fils, mort cet hiver.",
+   "o": [
+    [
+     "Chasser Perrine devant tout le monde",
+     {},
+     {
+      "p": -3
+     },
+     {
+      "role": "dur",
+      "morts": 1,
+      "retour": {
+       "texte": "Vous avez chassé Perrine pour calmer la foule. On a retrouvé son corps sur la route.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 0.7
+       }
+      }
+     }
+    ],
+    [
+     "Loger Perrine près des gardes",
+     {
+      "or": 7
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Vous avez logé Perrine près des gardes. Elle dort enfin, et la foule ne l'accuse plus.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
+      }
+     }
+    ],
+    [
+     "Laisser la foule décider",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "morts": 1,
+      "retour": {
+       "texte": "Vous avez laissé la foule décider pour Perrine. Elle a été battue à mort.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 0.5
+       }
+      }
+     }
+    ]
+   ],
+   "gravure": "g_chambre.png",
+   "critique": true
+  },
+  {
+   "id": "in_pavot",
+   "t": "Le sirop de pavot",
+   "th": "eco",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Un guérisseur a un sirop qui fait dormir toute une nuit. Il prévient : parmi les plus petits enfants, un ou deux ne se réveilleront pas.",
+   "o": [
+    [
+     "En donner à tous, enfants compris",
+     {},
+     {
+      "p": -4
+     },
+     {
+      "role": "dur",
+      "morts": 1,
+      "retour": {
+       "texte": "Vous avez donné le sirop à tout le monde. Un enfant de deux ans ne s'est pas réveillé.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 0.7
+       }
+      }
+     }
+    ],
+    [
+     "Payer des doses pour les adultes",
+     {
+      "or": 6
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Vous avez gardé le sirop pour les adultes. Ils ont dormi à tour de rôle, près des enfants.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
+      }
+     }
+    ],
+    [
+     "Jeter le sirop",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez fait jeter le sirop. Une mère épuisée s'est endormie près du feu, et sa maison a brûlé.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 0.5
+       }
+      }
+     }
+    ]
+   ],
+   "gravure": "g_cle_offrande.png",
+   "critique": true
+  },
+  {
+   "id": "in_verrous",
+   "t": "Le marchand de verrous",
+   "th": "eco",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Un marchand vend des verrous très cher. Les plus pauvres ne peuvent pas payer, et leurs portes ne ferment pas.",
+   "o": [
+    [
+     "Prendre une taxe sur chaque verrou",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 11
+      },
+      "retour": {
+       "texte": "Les pauvres n'ont pas pu payer votre taxe sur les verrous. On a frappé à leurs portes, et l'une d'elles s'est ouverte.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 0.5
+       }
+      }
+     }
+    ],
+    [
+     "Offrir des verrous aux pauvres",
+     {
+      "or": 8
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Chaque porte ferme, même chez les pauvres. Une vieille femme garde sa clé dans la main pour dormir.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Renvoyer le marchand",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez renvoyé le marchand de verrous. Des familles poussent leurs lits contre la porte, chaque soir.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_obj_cles.png"
+  },
+  {
+   "id": "in_meubles",
+   "t": "Les meubles au feu",
+   "th": "com",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Pour éclairer la nuit, des familles brûlent leurs meubles. Ce soir, un père casse le berceau de son enfant.",
+   "o": [
+    [
+     "Prendre leur bois pour les remparts",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "bois": 12
+      },
+      "retour": {
+       "texte": "Vous avez pris le bois des familles pour les remparts. Le père qui cassait le berceau y veille, sans feu.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Donner du bois à chaque famille",
+     {
+      "bois": 7
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Avec votre bois, les familles se sont éclairées toute la nuit. Le père a réparé le berceau.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
+      }
+     }
+    ],
+    [
+     "Les laisser tout brûler",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Des familles ont tout brûlé pour s'éclairer. Elles dorment maintenant à même le sol, dans le noir.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_bat_maisons.png"
+  },
+  {
+   "id": "in_liste",
+   "t": "La liste de Perrine",
+   "th": "com",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Dans la maison de Perrine, on a trouvé une liste : les portes frappées et les heures. Avant que vous la chassiez, elle montait la garde pour tous.",
+   "o": [
+    [
+     "Brûler la liste en secret",
+     {},
+     {
+      "p": -1,
+      "c": 3
+     },
+     {
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez brûlé la liste de Perrine. Quelqu'un en avait fait une copie, et elle est clouée sur votre porte.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Dire la vérité, lui payer une tombe",
+     {
+      "or": 5
+     },
+     {
+      "p": -1,
+      "c": -2
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Perrine a sa tombe, et tout le monde sait qu'elle montait la garde. Des voisins ont repris sa ronde.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Rendre la liste aux voisins",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez rendu la liste de Perrine aux voisins. Ils se cherchent maintenant un autre coupable.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_registre.png"
+  },
+  {
+   "id": "in_veillee",
+   "t": "Une nuit tous ensemble",
+   "th": "com",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Des habitants veulent passer la nuit ensemble dans la cour, autour d'un grand feu. Il leur manque du bois et un repas.",
+   "o": [
+    [
+     "Faire payer l'entrée",
+     {},
+     {
+      "p": -1,
+      "m": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 6
+      },
+      "retour": {
+       "texte": "Ceux qui n'ont pas pu payer l'entrée de la veillée ont écouté les chansons derrière la porte.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Offrir le bois et le repas",
+     {
+      "bois": 4,
+      "nou": 4
+     },
+     {
+      "p": -2
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Autour du grand feu, tout le monde s'est endormi en même temps. C'est la première fois depuis des semaines.",
+       "jours": [
+        0,
+        0
+       ],
+       "ecran": true
+      }
+     }
+    ],
+    [
+     "Interdire de sortir la nuit",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez interdit de sortir la nuit. Les gens se parlent d'une maison à l'autre, en tapant sur les murs.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_ari_banquet.png"
+  },
+  {
+   "id": "in_chien",
+   "t": "Le chien qui aboie",
+   "th": "com",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Un chien aboie chaque nuit, juste avant les coups. Il prévient toute la rue, et il empêche les enfants de dormir.",
+   "o": [
+    [
+     "Faire abattre le chien",
+     {},
+     {
+      "p": 1
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "nou": 6
+      },
+      "retour": {
+       "texte": "Vous avez fait abattre le chien. Cette nuit, on a frappé à une porte, et personne n'avait été prévenu.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 0.5
+       }
+      }
+     }
+    ],
+    [
+     "Le donner aux gardes de la porte",
+     {
+      "nou": 3
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Le chien vit à la porte, avec les gardes. Il a aboyé, et les gardes ont eu le temps de prendre leurs lances.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
+      }
+     }
+    ],
+    [
+     "Laisser les voisins s'arranger",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Les voisins se sont battus à cause du chien. Son maître a la mâchoire cassée, et le chien aboie toujours.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_lie_villageneige.png"
+  }
+ ],
+ "fin_texte": "Cette nuit, personne n'a frappé. Au matin, il a fallu réveiller les gardes, et vous n'avez puni personne.",
+ "en": {
+  "Personne ne dort": "Nobody Sleeps",
+  "Depuis neuf nuits, on frappe aux portes de la citadelle. Personne ne dort, et des familles préparent leur départ. Ramenez le calme avant qu'elles s'en aillent.": "For nine nights, something has been knocking at the citadel gates. Nobody sleeps, and families are packing. Bring back calm before they leave.",
+  "La cabane du veilleur": "The Watchman's Hut",
+  "Explorer la cabane du veilleur, d'où viennent les coups": "Explore the watchman's hut, where the knocking comes from",
+  "Faire descendre la Peur à 30, avec des braseros et des victoires": "Bring Fear down to 30, with braziers and victories",
+  "Détruire les morts qui frappent aux portes": "Destroy the dead who knock at the gates",
+  "Détruire la grande bande qui marche sur la citadelle": "Destroy the great band marching on the citadel",
+  "Vous avez remis Josselin de garde sans qu'il dorme. Il est tombé du rempart, et il est mort.": "You put Josselin back on watch without sleep. He fell from the wall and died.",
+  "Le remettre de garde ce soir": "Put him back on watch tonight",
+  "Vous avez laissé dormir Josselin. Sa fille guérit, et il a repris la garde.": "You let Josselin sleep. His daughter is healing, and he is back on watch.",
+  "Payer un remplaçant, le faire dormir": "Pay a replacement, let him sleep",
+  "Vous avez renvoyé Josselin chez lui. Il ne dort toujours pas, et sa fille se cache quand il rentre.": "You sent Josselin home. He still does not sleep, and his daughter hides when he comes in.",
+  "Le renvoyer chez lui sans aide": "Send him home without help",
+  "Neuf nuits de garde": "Nine Nights on Watch",
+  "Josselin garde la porte depuis neuf nuits, sans dormir. Hier, il a pris sa fille pour une morte et l'a blessée avec sa lance.": "Josselin has guarded the gate for nine nights without sleep. Yesterday he took his daughter for one of the dead and wounded her with his spear.",
+  "Vous avez chassé Perrine pour calmer la foule. On a retrouvé son corps sur la route.": "You banished Perrine to calm the crowd. Her body was found on the road.",
+  "Chasser Perrine devant tout le monde": "Banish Perrine in front of everyone",
+  "Vous avez logé Perrine près des gardes. Elle dort enfin, et la foule ne l'accuse plus.": "You housed Perrine near the guards. She sleeps at last, and the crowd no longer blames her.",
+  "Loger Perrine près des gardes": "House Perrine near the guards",
+  "Vous avez laissé la foule décider pour Perrine. Elle a été battue à mort.": "You let the crowd decide Perrine's fate. She was beaten to death.",
+  "Laisser la foule décider": "Let the crowd decide",
+  "Celle qui parle la nuit": "The Woman Who Talks at Night",
+  "La foule accuse Perrine d'attirer les morts, parce qu'elle parle seule la nuit. Elle parle à son fils, mort cet hiver.": "The crowd blames Perrine for drawing the dead, because she talks alone at night. She is talking to her son, who died this winter.",
+  "Vous avez donné le sirop à tout le monde. Un enfant de deux ans ne s'est pas réveillé.": "You gave everyone the syrup. A two-year-old child did not wake up.",
+  "En donner à tous, enfants compris": "Give it to all, children included",
+  "Vous avez gardé le sirop pour les adultes. Ils ont dormi à tour de rôle, près des enfants.": "You kept the syrup for the adults. They slept in turns, beside the children.",
+  "Payer des doses pour les adultes": "Pay for doses for adults only",
+  "Vous avez fait jeter le sirop. Une mère épuisée s'est endormie près du feu, et sa maison a brûlé.": "You had the syrup poured away. An exhausted mother fell asleep by the fire, and her house burned down.",
+  "Jeter le sirop": "Pour the syrup away",
+  "Le sirop de pavot": "The Poppy Syrup",
+  "Un guérisseur a un sirop qui fait dormir toute une nuit. Il prévient : parmi les plus petits enfants, un ou deux ne se réveilleront pas.": "A healer has a syrup that brings a full night's sleep. He warns you: among the smallest children, one or two will not wake up.",
+  "Prendre une taxe sur chaque verrou": "Tax every lock he sells",
+  "Offrir des verrous aux pauvres": "Give locks to the poor",
+  "Renvoyer le marchand": "Send the merchant away",
+  "Le marchand de verrous": "The Lock Seller",
+  "Un marchand vend des verrous très cher. Les plus pauvres ne peuvent pas payer, et leurs portes ne ferment pas.": "A merchant sells locks at a high price. The poorest cannot pay, and their doors do not close.",
+  "Prendre leur bois pour les remparts": "Take their wood for the walls",
+  "Donner du bois à chaque famille": "Give wood to every family",
+  "Les laisser tout brûler": "Let them burn everything",
+  "Les meubles au feu": "Furniture on the Fire",
+  "Pour éclairer la nuit, des familles brûlent leurs meubles. Ce soir, un père casse le berceau de son enfant.": "To light the night, families are burning their furniture. Tonight, a father is breaking up his child's cradle.",
+  "Brûler la liste en secret": "Burn the list in secret",
+  "Dire la vérité, lui payer une tombe": "Tell the truth, pay for her grave",
+  "Rendre la liste aux voisins": "Give the list to the neighbours",
+  "La liste de Perrine": "Perrine's List",
+  "Dans la maison de Perrine, on a trouvé une liste : les portes frappées et les heures. Avant que vous la chassiez, elle montait la garde pour tous.": "In Perrine's house, a list was found: the doors knocked on, and the hours. Before you banished her, she was keeping watch for everyone.",
+  "Faire payer l'entrée": "Charge for entry",
+  "Offrir le bois et le repas": "Provide the wood and the meal",
+  "Interdire de sortir la nuit": "Forbid going out at night",
+  "Une nuit tous ensemble": "One Night Together",
+  "Des habitants veulent passer la nuit ensemble dans la cour, autour d'un grand feu. Il leur manque du bois et un repas.": "Some townsfolk want to spend the night together in the courtyard, around a great fire. They lack wood and a meal.",
+  "Faire abattre le chien": "Have the dog put down",
+  "Le donner aux gardes de la porte": "Give it to the gate guards",
+  "Laisser les voisins s'arranger": "Let the neighbours sort it out",
+  "Le chien qui aboie": "The Barking Dog",
+  "Un chien aboie chaque nuit, juste avant les coups. Il prévient toute la rue, et il empêche les enfants de dormir.": "A dog barks every night, just before the knocking. It warns the whole street, and it keeps the children awake.",
+  "Cette nuit, personne n'a frappé. Au matin, il a fallu réveiller les gardes, et vous n'avez puni personne.": "Tonight, nobody knocked. In the morning the guards had to be woken, and you punished no one.",
+  "Les pauvres n'ont pas pu payer votre taxe sur les verrous. On a frappé à leurs portes, et l'une d'elles s'est ouverte.": "The poor could not pay your tax on locks. Something knocked on their doors, and one of them opened.",
+  "Chaque porte ferme, même chez les pauvres. Une vieille femme garde sa clé dans la main pour dormir.": "Every door locks, even among the poor. An old woman sleeps with her key in her hand.",
+  "Vous avez renvoyé le marchand de verrous. Des familles poussent leurs lits contre la porte, chaque soir.": "You sent the lock seller away. Families push their beds against the door every evening.",
+  "Vous avez pris le bois des familles pour les remparts. Le père qui cassait le berceau y veille, sans feu.": "You took the families' wood for the ramparts. The father who was breaking the cradle stands watch there, without a fire.",
+  "Avec votre bois, les familles se sont éclairées toute la nuit. Le père a réparé le berceau.": "With your wood, the families had light all night long. The father has mended the cradle.",
+  "Des familles ont tout brûlé pour s'éclairer. Elles dorment maintenant à même le sol, dans le noir.": "Families burned everything they had for light. They now sleep on the bare floor, in the dark.",
+  "Vous avez brûlé la liste de Perrine. Quelqu'un en avait fait une copie, et elle est clouée sur votre porte.": "You burned Perrine's list. Someone had copied it, and it is nailed to your door.",
+  "Perrine a sa tombe, et tout le monde sait qu'elle montait la garde. Des voisins ont repris sa ronde.": "Perrine has her grave, and everyone knows she was keeping watch. Neighbours have taken over her rounds.",
+  "Vous avez rendu la liste de Perrine aux voisins. Ils se cherchent maintenant un autre coupable.": "You gave Perrine's list to the neighbours. They are now looking for someone else to blame.",
+  "Ceux qui n'ont pas pu payer l'entrée de la veillée ont écouté les chansons derrière la porte.": "Those who could not pay to join the vigil listened to the songs from behind the door.",
+  "Autour du grand feu, tout le monde s'est endormi en même temps. C'est la première fois depuis des semaines.": "Around the great fire, everyone fell asleep at the same time. It is the first time in weeks.",
+  "Vous avez interdit de sortir la nuit. Les gens se parlent d'une maison à l'autre, en tapant sur les murs.": "You forbade going out at night. People talk from house to house by tapping on the walls.",
+  "Vous avez fait abattre le chien. Cette nuit, on a frappé à une porte, et personne n'avait été prévenu.": "You had the dog killed. Last night something knocked on a door, and no one had been warned.",
+  "Le chien vit à la porte, avec les gardes. Il a aboyé, et les gardes ont eu le temps de prendre leurs lances.": "The dog lives at the gate with the guards. It barked, and the guards had time to grab their spears.",
+  "Les voisins se sont battus à cause du chien. Son maître a la mâchoire cassée, et le chien aboie toujours.": "The neighbours fought over the dog. Its owner has a broken jaw, and the dog still barks."
+ }
+}

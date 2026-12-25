@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S02: Scenario = {
  "id": "s02",
- "revision": 82,
+ "revision": 83,
  "campagne": "La Lune Noire",
  "mission": 2,
  "depart": {
@@ -199,6 +199,16 @@ export const S02: Scenario = {
      {},
      {
       "c": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez renvoyé les quatre familles du gué. Au matin, vos gardes ont trouvé un berceau vide sur la rive.",
+       "ecran": true
+      }
      }
     ]
    ],
@@ -229,6 +239,13 @@ export const S02: Scenario = {
      {
       "gain": {
        "nou": 10
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Dame Ysolde vous a livré son grain. Les sacs portent la marque de votre propre grenier."
       }
      }
     ],
@@ -239,6 +256,15 @@ export const S02: Scenario = {
      },
      {
       "m": -1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez donné la viande fumée à la garnison. Les soldats en ont porté la moitié aux familles les plus pauvres."
+      }
      }
     ],
     [
@@ -292,6 +318,15 @@ export const S02: Scenario = {
      },
      {
       "a": -1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le bois acheté aux nobles a brûlé toute la nuit au temple. Personne d'autre n'est mort de froid."
+      }
      }
     ],
     [
@@ -301,6 +336,19 @@ export const S02: Scenario = {
      },
      {
       "c": -1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez porté vos bûches au temple, et les familles y ont dormi ensemble. Une petite fille y est née.",
+       "ecran": true,
+       "gain": {
+        "population": 1
+       }
+      }
      }
     ],
     [
@@ -308,6 +356,15 @@ export const S02: Scenario = {
      {},
      {
       "a": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez laissé chacun se chauffer chez soi. Les plus pauvres ont brûlé leurs meubles, puis leur porte."
+      }
      }
     ]
    ],
@@ -370,13 +427,31 @@ export const S02: Scenario = {
      {
       "bois": 4
      },
-     {}
+     {},
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vos pièges ont pris trente rats dans le grenier. Le capitaine Gautier ne compte plus les sacs la nuit."
+      }
+     }
     ],
     [
      "Demander les chats du prêtre Odon",
      {},
      {
       "c": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Les chats du prêtre Odon ont tué tous les rats du grenier. Ils refusent maintenant de rentrer au temple."
+      }
      }
     ],
     [
@@ -386,6 +461,14 @@ export const S02: Scenario = {
      {
       "perte_pct": {
        "nourriture": 50
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez laissé les rats dans le grenier. Ils sont entrés dans les Maisons, et mordent les enfants la nuit.",
+       "ecran": true
       }
      }
     ]
@@ -411,6 +494,13 @@ export const S02: Scenario = {
      {
       "gain": {
        "bri": 3
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Les briques du briquetier sont solides. Il en a gravé une à votre nom."
       }
      }
     ],
@@ -421,6 +511,13 @@ export const S02: Scenario = {
      {
       "gain": {
        "or": 4
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le briquetier a tout vendu au marché. Il a embauché deux apprentis avec l'argent."
       }
      }
     ]
@@ -449,6 +546,13 @@ export const S02: Scenario = {
      {
       "gain": {
        "bri": 3
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez acheté les briques de dame Ysolde. Le lendemain, elle a doublé ses prix."
       }
      }
     ],
@@ -457,6 +561,15 @@ export const S02: Scenario = {
      {},
      {
       "a": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous n'avez pas acheté les briques de dame Ysolde. Elle en a bâti un mur autour de ses terres."
+      }
      }
     ]
    ],
@@ -492,7 +605,8 @@ export const S02: Scenario = {
         30,
         45
        ],
-       "texte": "Le survivant du village a enfin tout raconté. Une nuit, les morts sont sortis de leurs tombes et sont partis vers la lande."
+       "texte": "Le survivant du village a enfin tout raconté. Une nuit, les morts sont sortis de leurs tombes et sont partis vers la lande.",
+       "ecran": true
       }
      }
     ],
@@ -524,7 +638,8 @@ export const S02: Scenario = {
         30,
         45
        ],
-       "texte": "Vous avez refermé la porte sur le survivant du village. Vos hommes sont repassés : la porte est cassée de l'intérieur, et la maison est vide."
+       "texte": "Vous avez refermé la porte sur le survivant du village. Vos hommes sont repassés : la porte est cassée de l'intérieur, et la maison est vide.",
+       "ecran": true
       }
      }
     ]
@@ -550,6 +665,15 @@ export const S02: Scenario = {
      },
      {
       "a": -1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le meunier garde un sac de grain sur dix, comme vous l'avez permis. Il a déjà agrandi son moulin."
+      }
      }
     ],
     [
@@ -557,13 +681,39 @@ export const S02: Scenario = {
      {
       "nou": 2
      },
-     {}
+     {},
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez coupé en deux la part du meunier. Les paysans, soulagés, vous ont apporté du grain.",
+       "ecran": true,
+       "gain": {
+        "nourriture": 3
+       }
+      }
+     }
     ],
     [
      "Le faire moudre sans salaire",
      {},
      {
       "a": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez fait travailler le meunier sans salaire. Il a mis du sable dans la farine, et il faut en jeter.",
+       "ecran": true,
+       "gain": {
+        "nourriture": -3
+       }
+      }
      }
     ]
    ],

@@ -190,9 +190,11 @@ export class Controle {
       if (!boutonUtile({ onglet: d.ong, recherche: d.id, picto: d.picto, de: d.de, roueRecherche: el.classList.contains("rch") }, m)) tort(`bouton ${d.ong ?? d.id ?? d.picto}`, `le bouton « ${d.ong ?? d.id ?? d.picto} » gigote sans rapport.`);
     }
     for (const k of [...this.horsSujet.keys()]) if (!vus.has(k)) this.horsSujet.delete(k);
-    // rien ne bouge : normal quand le geste est fait (recherche, chantier, escouade en route, ennemi pas encore là)
-    const attente = !!this.p.arbre()?.enCours || jeu.chantiers.length > 0 || jeu.escouades.some((x) => x.vers !== undefined) || e.eclaireurEnRoute || !e.taxePrete || (jeu.escouades.length > 0 && !e.bandes.length) || a.bloque;
-    if (attente || a.cases.length || a.boutons.length || this.montree !== null) { this.muet = null; return; }
+    // rien ne bouge : normal quand le geste est fait (recherche, chantier, escouade en route ou déjà au combat, ennemi pas encore là)
+    const attente = !!this.p.arbre()?.enCours || jeu.chantiers.length > 0 || jeu.escouades.some((x) => x.vers !== undefined) || e.eclaireurEnRoute || !e.taxePrete || (jeu.escouades.length > 0 && !e.bandes.length) || jeu.escouades.some((x) => e.bandes.includes(x.tuile)) || a.bloque;
+    // la bande que vise l'objectif n'est pas encore arrivée : d'autres bandes rôdent, mais il n'y a qu'à l'attendre
+    const aVenir = m.type === "attaque_detruite" && !!m.attaque && e.bande(m.attaque) === undefined;
+    if (aVenir || attente || a.cases.length || a.boutons.length || this.montree !== null) { this.muet = null; return; }
     this.muet ??= jour;
     if (jour - this.muet > DELAI_ANIME) this.signaler("rien_anime", o.id, `« ${o.titre} » : rien ne s'anime depuis ${DELAI_ANIME} jours, et rien n'est en cours.`);
   }

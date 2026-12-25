@@ -266,6 +266,13 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
   },
   tenir_lune: (_, e) => plus({ ...rien(), ui: ["lune"] }, mener(e.bandes, e)),
   lune: (_, e) => plus({ ...rien(), ui: ["lune"] }, mener(e.bandes, e)),
+  // une tour qu'on élève étage par étage : la case, puis son bouton ; rien pendant le chantier
+  etages: (m, e) => {
+    if (m.region === undefined || e.batis("etage") > 0) return rien();
+    return e.possede(m.region) ? { ui: [], chemin: [`${ROUE}[data-picto="tour"]`], cases: [m.region] } : REGLES.possede(m, e);
+  },
+  // la dette se paie en or, aux visites
+  dette: () => ({ ...rien(), ui: ["res_or"] }),
   renover_lieu: (m, e) => {
     if (m.region === undefined) return rien();
     return e.possede(m.region) ? { ui: [], chemin: [`${ROUE}[data-picto="tour"]`], cases: [m.region] } : REGLES.possede(m, e);
@@ -291,14 +298,14 @@ export function pictosMesure(m: MesureGuide | undefined): string[] {
     case "population": return ["population"];
     case "age": return [`t_age${m.but ?? 1}`];
     case "recherche": { const t = technoDe(m); return t ? [t.picto] : []; }
-    case "impots_leves": return ["or"];
+    case "impots_leves": case "dette": return ["or"];
     case "escouades": return ["milice"];
     case "escouade_postee": return ["revendiquee"];
     case "factions_sous": return ["#fioles"];
     case "peur_sous": return ["braseros"];
     case "attaque_detruite": case "bandes_detruites": case "ennemis_elimines": case "reprendre": case "aucune_case_isolee": case "tenir_lune": return ["#crane"];
     case "lune": return ["#lune"];
-    case "renover_lieu": return ["tour"];
+    case "renover_lieu": case "etages": return ["tour"];
     default: return [];
   }
 }

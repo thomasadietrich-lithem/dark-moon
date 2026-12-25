@@ -225,11 +225,15 @@
       "role": "dur",
       "morts": 2,
       "retour": {
+       "texte": "Sept des neuf ont trouvé un autre passage. Deux manteaux sont restés au pied du mur.",
        "jours": [
         30,
         45
        ],
-       "texte": "Sept des neuf ont trouvé un autre passage. Deux manteaux sont restés au pied du mur."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ],
@@ -247,11 +251,15 @@
       },
       "role": "neutre",
       "retour": {
+       "texte": "Les neuf ont rendu l'échelle. Il manque un barreau, brûlé pour se chauffer.",
        "jours": [
         30,
         45
        ],
-       "texte": "Les neuf ont rendu l'échelle. Il manque un barreau, brûlé pour se chauffer."
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
       }
      }
     ],
@@ -265,16 +273,21 @@
      {
       "role": "pire",
       "retour": {
+       "texte": "L'échelle est toujours contre le mur. Elle a deux barreaux de plus.",
        "jours": [
         30,
         45
        ],
-       "texte": "L'échelle est toujours contre le mur. Elle a deux barreaux de plus."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_bat_donjon.png"
+   "gravure": "g_bat_donjon.png",
+   "critique": true
   },
   {
    "id": "ct_moulin",
@@ -301,11 +314,15 @@
       "role": "dur",
       "morts": 1,
       "retour": {
+       "texte": "Vous avez fait murer la maison de Josse, avec sa femme malade du mauvais côté. Elle est morte.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez fait murer la maison de Josse, avec sa femme malade du mauvais côté. Elle est morte."
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
       }
      }
     ],
@@ -320,11 +337,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Le lit de la femme de Josse est maintenant du bon côté de la corde. Elle est guérie.",
        "jours": [
         30,
         45
        ],
-       "texte": "Le lit de la femme de Josse est maintenant du bon côté de la corde. Elle est guérie."
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
       }
      }
     ],
@@ -337,16 +358,21 @@
      {
       "role": "pire",
       "retour": {
+       "texte": "Josse a rejoint sa femme, de l'autre côté de la corde. Sa chaise est vide.",
        "jours": [
         30,
         45
        ],
-       "texte": "Josse a rejoint sa femme, de l'autre côté de la corde. Sa chaise est vide."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_bat_maisons.png"
+   "gravure": "g_bat_maisons.png",
+   "critique": true
   },
   {
    "id": "ct_or",
@@ -373,11 +399,15 @@
       "role": "dur",
       "morts": 1,
       "retour": {
+       "texte": "La mère du domestique le cherche encore. Les nobles lui ont donné une cuillère.",
        "jours": [
         30,
         45
        ],
-       "texte": "La mère du domestique le cherche encore. Les nobles lui ont donné une cuillère."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ],
@@ -393,11 +423,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Le domestique dort dehors, maintenant. Il ne supporte plus les plafonds.",
        "jours": [
         30,
         45
        ],
-       "texte": "Le domestique dort dehors, maintenant. Il ne supporte plus les plafonds."
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
       }
      }
     ],
@@ -413,7 +447,8 @@
      }
     ]
    ],
-   "gravure": "g_ari_tresor.png"
+   "gravure": "g_ari_tresor.png",
+   "critique": true
   },
   {
    "id": "ct_pelle",
@@ -436,7 +471,18 @@
       "gain": {
        "or": 14
       },
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez brûlé la chemise du domestique. Une deuxième pelle est plantée devant votre porte, avec un bouton de nacre dessus.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
      }
     ],
     [
@@ -449,7 +495,14 @@
       "a": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "La mère du domestique a enterré la chemise de son fils. La pelle n'est jamais revenue devant votre porte.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -459,7 +512,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous n'avez pas touché à la pelle. Chaque matin, elle est plantée un pas plus près de votre porte.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -485,7 +545,14 @@
       "c": 2
      },
      {
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Les guetteurs veillent toujours attachés au parapet. L'un d'eux a brûlé, parce qu'on ne pouvait pas le détacher.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -498,7 +565,18 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Grâce à la seconde relève, un guetteur bien réveillé a vu une bande de loin. Les paysans ont pu rentrer.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
+      }
      }
     ],
     [
@@ -509,7 +587,14 @@
       "p": 2
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez laissé le parapet vide. Au matin, on y a trouvé des traces de mains, du côté extérieur.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -537,7 +622,15 @@
       "gain": {
        "nou": 8
       },
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez confié la nourriture aux enfants. Leur première décision : les vieux ne mangent plus que le matin.",
+       "jours": [
+        0,
+        0
+       ],
+       "ecran": true
+      }
      }
     ],
     [
@@ -549,7 +642,14 @@
       "p": -3
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Chaque enfant a eu sa pomme, et la corde a disparu autour du puits. Ils jouent maintenant à vous.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -559,7 +659,14 @@
       "p": 2
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Les enfants jouent toujours au siège autour du puits. Cette nuit, ils ont laissé dehors un petit de trois ans.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -587,7 +694,14 @@
        "bois": 8,
        "or": 5
       },
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez gardé le sac du colporteur, et fermé la porte. Il reste onze paires de lunettes, et maintenant la sienne.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -602,7 +716,18 @@
       "gain": {
        "bois": 3
       },
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Le colporteur que vous avez logé est repassé. Il a laissé un sac de clous et de planches devant la porte.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "bois": 6
+       }
+      }
      }
     ],
     [
@@ -612,7 +737,14 @@
       "p": 2
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez parlé au colporteur à travers la porte. Il a répondu toute la nuit, puis sa voix a changé.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -729,7 +861,19 @@
   "Les nobles ont enterré leur argenterie dehors, avec le domestique qui creusait, encore vivant. Ils veulent dix hommes pour récupérer l'argenterie, pas le domestique.": "The nobles buried their silver outside, along with the servant who dug the hole, still alive. They want ten men to recover the silver, not the servant.",
   "La chemise du domestique": "The Servant's Shirt",
   "Deux nobles partis déterrer l'argenterie ne sont pas rentrés. Ce matin, votre pelle est plantée devant la porte, avec l'argenterie nouée dans la chemise du domestique.": "Two nobles who went to dig up the silver have not come back. This morning your shovel stands at the gate, with the silver knotted in the servant's shirt.",
-  "Les enfants jouent au siège : une corde autour du puits, une pomme pour entrer. Une fille de six ans n'avait pas de pomme, elle a passé la nuit dehors.": "The children are playing siege: a rope around the well, one apple to get in. A six-year-old girl had no apple, so she spent the night outside."
+  "Les enfants jouent au siège : une corde autour du puits, une pomme pour entrer. Une fille de six ans n'avait pas de pomme, elle a passé la nuit dehors.": "The children are playing siege: a rope around the well, one apple to get in. A six-year-old girl had no apple, so she spent the night outside.",
+  "Vous avez brûlé la chemise du domestique. Une deuxième pelle est plantée devant votre porte, avec un bouton de nacre dessus.": "You burned the servant's shirt. A second shovel stands before your door, with a pearl button on it.",
+  "La mère du domestique a enterré la chemise de son fils. La pelle n'est jamais revenue devant votre porte.": "The servant's mother buried her son's shirt. The shovel never came back to your door.",
+  "Vous n'avez pas touché à la pelle. Chaque matin, elle est plantée un pas plus près de votre porte.": "You did not touch the shovel. Every morning it stands one step closer to your door.",
+  "Les guetteurs veillent toujours attachés au parapet. L'un d'eux a brûlé, parce qu'on ne pouvait pas le détacher.": "The lookouts still keep watch tied to the parapet. One of them burned, because he could not be untied.",
+  "Grâce à la seconde relève, un guetteur bien réveillé a vu une bande de loin. Les paysans ont pu rentrer.": "Thanks to the second shift, a wide-awake lookout saw a band from afar. The farmers had time to get home.",
+  "Vous avez laissé le parapet vide. Au matin, on y a trouvé des traces de mains, du côté extérieur.": "You left the parapet empty. In the morning, handprints were found on it, on the outer side.",
+  "Vous avez confié la nourriture aux enfants. Leur première décision : les vieux ne mangent plus que le matin.": "You put the children in charge of the food. Their first decision: the old eat only in the morning.",
+  "Chaque enfant a eu sa pomme, et la corde a disparu autour du puits. Ils jouent maintenant à vous.": "Every child got an apple, and the rope around the well is gone. Now they play at being you.",
+  "Les enfants jouent toujours au siège autour du puits. Cette nuit, ils ont laissé dehors un petit de trois ans.": "The children still play siege around the well. Last night they left a three-year-old outside.",
+  "Vous avez gardé le sac du colporteur, et fermé la porte. Il reste onze paires de lunettes, et maintenant la sienne.": "You kept the pedlar's bag, and shut the door. There are eleven pairs of glasses left, and now his.",
+  "Le colporteur que vous avez logé est repassé. Il a laissé un sac de clous et de planches devant la porte.": "The pedlar you took in came by again. He left a bag of nails and some planks at the gate.",
+  "Vous avez parlé au colporteur à travers la porte. Il a répondu toute la nuit, puis sa voix a changé.": "You spoke to the pedlar through the door. He answered all night, then his voice changed."
  },
  "rythme": "crescendo"
 }

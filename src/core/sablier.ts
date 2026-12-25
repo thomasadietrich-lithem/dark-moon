@@ -1,7 +1,7 @@
 /** Sablier d'objectif : quels temps s'appliquent, et l'état du sable (fil EQUILIBRAGE, Thomas 2026-12-22). */
 import { EMBALLEMENT_COEF, EMBALLEMENT_MISSION_MIN, EMBALLEMENT_PAS, JOURS_REFERENCE_CAMPAGNE, JOURS_REFERENCE_DEFAUT, JOURS_REFERENCE_LIBRE, SANS_SABLIER, TEMPS_CAMPAGNE, TEMPS_LIBRE, TRAMES_A_MESURER, type Temps } from "../data/temps";
 
-const PREFIXE_TRAME: Record<string, string> = { rg: "regence", dm: "deux_moities", tb: "bouches", pp: "pays_perdu", ct: "cordeau", qp: "porte" };
+const PREFIXE_TRAME: Record<string, string> = { rg: "regence", dm: "deux_moities", tb: "bouches", pp: "pays_perdu", ct: "cordeau", qp: "porte", in: "insomnie", av: "course", pa: "partage", to: "tour", de: "dette", vi: "village" };
 
 /** Trame d'une partie libre, lue sur les ids de ses objectifs (« rg_… » = régence). */
 export function trameDe(ids: string[]): string | null {

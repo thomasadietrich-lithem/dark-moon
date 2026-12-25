@@ -8,6 +8,8 @@ import { OBJECTIFS, type EtatObjectif } from "../data/objectifs";
 import { poserRegistre } from "./registre";
 import { pictosMesure } from "../core/guide";
 import { picto, quandPicto } from "../render/pictos";
+import { FETE } from "../data/recompenses";
+import { feter, type GainFete } from "./fete";
 
 /** C152 (Thomas, 2026-12-18) : les pictos de ce qu'il faut faire, dans l'encadré de l'objectif */
 export const PICTOS_OBJ: Record<string, string[]> = {
@@ -266,7 +268,18 @@ export class WidgetObjectif {
       this.enCours = null;
     }
     this.attente = null;
+    this.fete?.();
     this.root.style.visibility = "";
+  }
+
+  /** Objectif atteint, appelé juste avant de passer au suivant : la fête se joue sur une copie de l'encadré (lot 2, 2026-12-25). */
+  private fete: (() => void) | null = null;
+  celebrer(gains: GainFete[]): void {
+    this.fete?.();
+    const a = this.root.cloneNode(true) as HTMLElement;
+    const src = this.root.querySelectorAll("canvas"), dst = a.querySelectorAll("canvas");
+    src.forEach((c, k) => dst[k]?.getContext("2d")?.drawImage(c, 0, 0));
+    this.fete = feter(a, gains, () => { this.fete = null; });
   }
 
   /** Partie rechargée : l'objectif en cours est déjà connu, on ne rejoue pas son annonce (Thomas, 2026-12-17). */
@@ -420,7 +433,7 @@ export class WidgetObjectif {
    * à son arrivée (Thomas, 2026-12-17 : le pré déjà possédé faisait sauter l'objectif sans rien montrer).
    */
   peutPasser(): boolean {
-    return this.pleinDepuis !== null && performance.now() / 1000 - this.pleinDepuis > 1.6;
+    return this.pleinDepuis !== null && performance.now() / 1000 - this.pleinDepuis > FETE.avant;
   }
   private attente: { titre: string; texte: string; libre: number } | null = null;
 
@@ -503,6 +516,7 @@ export class WidgetObjectif {
     if (this.attente) {
       const t = performance.now() / 1000;
       if (this.bloque()) this.attente.libre = t + 0.7;
+      else if (this.fete) this.attente.libre = t + 0.1; // la fête d'abord, puis l'objectif suivant
       else if (t >= this.attente.libre) {
         const a = this.attente;
         this.attente = null;

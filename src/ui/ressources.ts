@@ -118,6 +118,9 @@ export class BarreRessources {
       .res .part{position:absolute;top:6px;transform:translateX(-50%);pointer-events:none;opacity:0;animation:part 1.1s ease-out forwards}
       .res .tombe{position:absolute;top:8px;transform:translateX(-50%);pointer-events:none;opacity:0;filter:drop-shadow(0 0 4px #e2483a) sepia(1) saturate(4) hue-rotate(-40deg);animation:tombe 1.2s cubic-bezier(.5,0,.9,.6) forwards}
       .res .moins.paye{color:#f2dca0}
+      .res .gagne .moins{color:#ffe08a;font-size:16px}
+      .res .gagne{animation:gagne .6s ease-out}
+      @keyframes gagne{0%{box-shadow:0 0 0 rgba(255,214,120,0)}25%{box-shadow:0 0 18px 3px rgba(255,214,120,.85);background-color:rgba(255,205,100,.35)}100%{box-shadow:0 0 0 rgba(255,214,120,0)}}
       @keyframes part{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-46px) scale(.5)}}
       @keyframes tombe{0%{opacity:1;transform:translate(-50%,0) rotate(0)}100%{opacity:0;transform:translate(-50%,90px) rotate(var(--r))}}
       .res button.baisse .jg div{background:#e2483a}
@@ -344,11 +347,11 @@ export class BarreRessources {
 
   maj(): void {
     const e = this.etat();
-    const k = JSON.stringify([STOCKS.map((s) => Math.round(e.stocks[s])), [...e.debloque], [...(e.absentes ?? [])], STOCKS.map((s) => e.capacite[s]), STOCKS.map((s) => Math.sign(Math.round(10 * (e.production[s] - e.consommation[s])))), e.logement, [...(e.hiver ?? [])]]);
+    const k = JSON.stringify([[...this.enVol], STOCKS.map((s) => Math.round(e.stocks[s])), [...e.debloque], [...(e.absentes ?? [])], STOCKS.map((s) => e.capacite[s]), STOCKS.map((s) => Math.sign(Math.round(10 * (e.production[s] - e.consommation[s])))), e.logement, [...(e.hiver ?? [])]]);
     if (k === this.last) return;
     this.last = k;
     for (const [s, c] of this.cases) {
-      const v = Math.floor(e.stocks[s]);
+      const v = Math.max(0, Math.floor(e.stocks[s] - (this.enVol.get(s) ?? 0)));
       const ok = e.debloque.has(s);
       c.el.classList.toggle("non", !ok);
       c.el.style.display = e.absentes?.has(s) ? "none" : "";
@@ -419,6 +422,23 @@ export class BarreRessources {
       this.avant.set(s, v);
     }
     if (this.ouvert) this.dessinerVue();
+  }
+
+  /** Gains déjà acquis mais encore en vol à l'écran (fête d'un objectif) : le compteur monte quand ils se posent. */
+  private enVol = new Map<Stock, number>();
+  arrivee(s: Stock, n: number, ms: number): void {
+    this.enVol.set(s, (this.enVol.get(s) ?? 0) + n);
+    setTimeout(() => {
+      const r = (this.enVol.get(s) ?? 0) - n;
+      if (r > 0) this.enVol.set(s, r);
+      else this.enVol.delete(s);
+      const c = this.cases.get(s);
+      if (c) this.signal(c.el, "gagne", `+${n}`, 900);
+    }, ms);
+  }
+  /** Case d'une réserve à l'écran (le gain y vole). */
+  caseDe(s: Stock): HTMLElement | null {
+    return this.cases.get(s)?.el ?? null;
   }
 
   private depenses = new Map<Stock, number>();

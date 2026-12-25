@@ -25,6 +25,8 @@ export interface RoleTrame {
   entre?: [string, string];
   /** Voisine de cette case (« citadelle » ou « @role »). */
   voisine_de?: string;
+  /** Biomes à choisir d'abord, quand une case qui convient en a un. */
+  prefere?: string[];
   /** Nom du lieu, écrit sous le chevron de l'objectif. */
   nom?: string;
   /** Visible dès le départ (oui par défaut) ; non pour un lieu à chercher. */
@@ -94,10 +96,16 @@ import PAYS_PERDU from "./pays_perdu.json";
 import CORDEAU from "./cordeau.json";
 import BOUCHES from "./bouches.json";
 import PORTE from "./porte.json";
+import INSOMNIE from "./insomnie.json";
+import COURSE from "./course.json";
+import PARTAGE from "./partage.json";
+import TOUR from "./tour.json";
+import DETTE from "./dette.json";
+import VILLAGE from "./village.json";
 import COMMUNS_JSON from "./communs.json";
 
 /** Trames jouables, dans l'ordre d'ajout. */
-export const TRAMES: Trame[] = [DEUX_MOITIES, REGENCE, PAYS_PERDU, CORDEAU, BOUCHES, PORTE] as unknown as Trame[];
+export const TRAMES: Trame[] = [DEUX_MOITIES, REGENCE, PAYS_PERDU, CORDEAU, BOUCHES, PORTE, INSOMNIE, COURSE, PARTAGE, TOUR, DETTE, VILLAGE] as unknown as Trame[];
 
 export const COMMUNS = COMMUNS_JSON as unknown as Communs;
 

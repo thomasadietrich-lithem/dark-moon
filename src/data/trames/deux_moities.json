@@ -1,6 +1,6 @@
 {
  "id": "deux_moities",
- "revision": 9,
+ "revision": 10,
  "famille": "etendre",
  "titre": "La route d'Hautecombe",
  "synopsis": "Vos terres sont coupées en deux, et la route qui les reliait n'est plus à vous. Hautecombe tient encore, de l'autre côté.",
@@ -80,7 +80,10 @@
    "note": "la terre au-delà d'Hautecombe",
    "nom": "La Dernière-Borne",
    "ferme_jusqu_a": "final",
-   "visible": false
+   "visible": false,
+   "prefere": [
+    "friche"
+   ]
   },
   {
    "id": "champ",
@@ -93,6 +96,9 @@
     "friche",
     "bois",
     "argile"
+   ],
+   "prefere": [
+    "friche"
    ],
    "pas_lac": true,
    "possede": false,
@@ -165,8 +171,8 @@
   {
    "id": "dm_raid2",
    "famille": "morts",
-   "cranes": 2,
-   "tuile": "@bout",
+   "cranes": 1,
+   "tuile": "@embuscade",
    "but": "case_ressource"
   }
  ],
@@ -196,11 +202,15 @@
       "role": "dur",
       "morts": 2,
       "retour": {
+       "texte": "Vous avez désigné les deux plus vieux d'Hautecombe. On les a mis dehors, et ils sont morts sur la route.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez désigné les deux plus vieux d'Hautecombe. On les a mis dehors, et ils sont morts sur la route."
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
       }
      }
     ],
@@ -215,11 +225,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Votre grain est arrivé à Hautecombe. Les treize habitants ont pu manger et rester.",
        "jours": [
         30,
         45
        ],
-       "texte": "Votre grain est arrivé à Hautecombe. Les treize habitants ont pu manger et rester."
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
       }
      }
     ],
@@ -234,16 +248,21 @@
       "role": "pire",
       "morts": 1,
       "retour": {
+       "texte": "Sans réponse de vous, Hautecombe a tiré au sort. L'habitant désigné est parti, et il est mort sur la route.",
        "jours": [
         30,
         45
        ],
-       "texte": "Sans réponse de vous, Hautecombe a tiré au sort. L'habitant désigné est parti, et il est mort sur la route."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_lie_route.png"
+   "gravure": "g_lie_route.png",
+   "critique": true
   },
   {
    "id": "dm_bornes",
@@ -266,7 +285,14 @@
       "gain": {
        "bois": 8
       },
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Le fils du charretier conduit à la place de son père. Au ravin, il ferme les yeux, et les chevaux passent seuls.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -278,7 +304,18 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Vos bornes scellées tiennent bon. Une charrette de bois perdue dans la brume les a suivies jusqu'à vos portes.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "bois": 9
+       }
+      }
      }
     ],
     [
@@ -288,7 +325,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Les bornes de la route étaient toujours déplacées. Une deuxième charrette est tombée dans le ravin.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -318,11 +362,15 @@
       },
       "role": "dur",
       "retour": {
+       "texte": "Bérenger dépouille toujours les passants, et il vous verse la moitié. La veuve du meunier marche pieds nus.",
        "jours": [
         30,
         45
        ],
-       "texte": "Bérenger dépouille toujours les passants, et il vous verse la moitié. La veuve du meunier marche pieds nus."
+       "ecran": true,
+       "gain": {
+        "or": 6
+       }
       }
      }
     ],
@@ -337,11 +385,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "La veuve du meunier a retrouvé ses chaussures. Bérenger est parti, et la route est libre.",
        "jours": [
         30,
         45
        ],
-       "texte": "La veuve du meunier a retrouvé ses chaussures. Bérenger est parti, et la route est libre."
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
       }
      }
     ],
@@ -355,16 +407,21 @@
      {
       "role": "pire",
       "retour": {
+       "texte": "Bérenger tient toujours la route. Il prend maintenant leurs chaussures à tous les passants.",
        "jours": [
         30,
         45
        ],
-       "texte": "Bérenger tient toujours la route. Il prend maintenant leurs chaussures à tous les passants."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_lie_riviere.png"
+   "gravure": "g_lie_riviere.png",
+   "critique": true
   },
   {
    "id": "dm_recettes",
@@ -387,7 +444,14 @@
       "gain": {
        "or": 10
       },
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez fondu l'or de Bérenger sans le trier. Une femme cherche son alliance de maison en maison.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -399,7 +463,14 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "L'alliance et les boutons ont été rendus. Un père a recousu les quatre boutons sur un manteau trop petit.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -410,7 +481,14 @@
       "p": 2
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous n'avez pas ouvert le sac de Bérenger. Il en a apporté un deuxième, et celui-là est mouillé.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -440,11 +518,15 @@
       },
       "role": "dur",
       "retour": {
+       "texte": "La fille d'Hautecombe est mariée, et vous avez gardé les douze sacs. Elle dit partout que vous l'avez vendue.",
        "jours": [
         30,
         45
        ],
-       "texte": "La fille d'Hautecombe est mariée, et vous avez gardé les douze sacs. Elle dit partout que vous l'avez vendue."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ],
@@ -459,11 +541,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Vous avez payé les douze sacs, et la fille d'Hautecombe est rentrée libre. Elle vous a envoyé un pain.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez payé les douze sacs, et la fille d'Hautecombe est rentrée libre. Elle vous a envoyé un pain."
+       "ecran": true,
+       "gain": {
+        "nourriture": 5
+       }
       }
      }
     ],
@@ -477,16 +563,21 @@
      {
       "role": "pire",
       "retour": {
+       "texte": "La noce n'a pas eu lieu. Le père de la fille d'Hautecombe l'a promise à un autre homme, pour quinze sacs.",
        "jours": [
         30,
         45
        ],
-       "texte": "La noce n'a pas eu lieu. Le père de la fille d'Hautecombe l'a promise à un autre homme, pour quinze sacs."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_amb_moisson.png"
+   "gravure": "g_amb_moisson.png",
+   "critique": true
   },
   {
    "id": "dm_guide",
@@ -510,7 +601,18 @@
       "gain": {
        "or": 6
       },
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez livré Tiphaine avec sa carte. Ceux qui fuyaient grâce à elle sont pris au piège, et ils vous accusent.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
      }
     ],
     [
@@ -522,7 +624,18 @@
       "p": -3
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Tiphaine vous guide par les fossés. Cette nuit, elle a ramené deux habitants d'Hautecombe.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "population": 2
+       }
+      }
      }
     ],
     [
@@ -532,7 +645,14 @@
       "p": 2
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez renvoyé Tiphaine dans ses fossés. On l'a pendue près de la route, avec sa lanterne.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -559,7 +679,15 @@
       "gain": {
        "nou": 12
       },
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez fait sauver le sel d'abord. Quand on a soulevé la charrette, le charretier ne parlait plus.",
+       "jours": [
+        0,
+        0
+       ],
+       "ecran": true
+      }
      }
     ],
     [
@@ -574,7 +702,14 @@
       "gain": {
        "nou": 4
       },
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Vos planches ont sauvé le charretier. Il marche avec une canne, et il compte encore son sel.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -584,7 +719,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez attendu le dégel pour le charretier. Il est mort sous sa charrette, avant la fin de la semaine.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -706,7 +848,19 @@
   "Bérenger tient toujours la route. Il prend maintenant leurs chaussures à tous les passants.": "Bérenger still holds the road. He now takes the shoes of everyone who passes.",
   "La fille d'Hautecombe est mariée, et vous avez gardé les douze sacs. Elle dit partout que vous l'avez vendue.": "The woman from Hautecombe is married, and you kept the twelve sacks. She tells everyone that you sold her.",
   "Vous avez payé les douze sacs, et la fille d'Hautecombe est rentrée libre. Elle vous a envoyé un pain.": "You paid the twelve sacks, and the woman from Hautecombe went home free. She has sent you a loaf.",
-  "La noce n'a pas eu lieu. Le père de la fille d'Hautecombe l'a promise à un autre homme, pour quinze sacs.": "The wedding never took place. The woman's father, in Hautecombe, has promised her to another man for fifteen sacks."
+  "La noce n'a pas eu lieu. Le père de la fille d'Hautecombe l'a promise à un autre homme, pour quinze sacs.": "The wedding never took place. The woman's father, in Hautecombe, has promised her to another man for fifteen sacks.",
+  "Le fils du charretier conduit à la place de son père. Au ravin, il ferme les yeux, et les chevaux passent seuls.": "The carter's son drives in his father's place. At the ravine he closes his eyes, and the horses find the way.",
+  "Vos bornes scellées tiennent bon. Une charrette de bois perdue dans la brume les a suivies jusqu'à vos portes.": "Your mortared markers hold. A cart of wood lost in the mist followed them to your gates.",
+  "Les bornes de la route étaient toujours déplacées. Une deuxième charrette est tombée dans le ravin.": "The road markers were still out of place. A second cart has fallen into the ravine.",
+  "Vous avez fondu l'or de Bérenger sans le trier. Une femme cherche son alliance de maison en maison.": "You melted down Bérenger's gold without sorting it. A woman is looking for her ring from house to house.",
+  "L'alliance et les boutons ont été rendus. Un père a recousu les quatre boutons sur un manteau trop petit.": "The ring and the buttons were returned. A father sewed the four buttons back on a coat that is too small.",
+  "Vous n'avez pas ouvert le sac de Bérenger. Il en a apporté un deuxième, et celui-là est mouillé.": "You did not open Bérenger's sack. He brought a second one, and this one is wet.",
+  "Vous avez livré Tiphaine avec sa carte. Ceux qui fuyaient grâce à elle sont pris au piège, et ils vous accusent.": "You handed over Tiphaine along with her map. Those who fled with her help are trapped, and they blame you.",
+  "Tiphaine vous guide par les fossés. Cette nuit, elle a ramené deux habitants d'Hautecombe.": "Tiphaine guides you through the ditches. Last night she brought back two people from Hautecombe.",
+  "Vous avez renvoyé Tiphaine dans ses fossés. On l'a pendue près de la route, avec sa lanterne.": "You sent Tiphaine back to her ditches. She was hanged by the road, with her lantern.",
+  "Vous avez fait sauver le sel d'abord. Quand on a soulevé la charrette, le charretier ne parlait plus.": "You had the salt saved first. When the cart was lifted, the carter was no longer speaking.",
+  "Vos planches ont sauvé le charretier. Il marche avec une canne, et il compte encore son sel.": "Your planks saved the carter. He walks with a cane, and still counts his salt.",
+  "Vous avez attendu le dégel pour le charretier. Il est mort sous sa charrette, avant la fin de la semaine.": "You waited for the thaw to free the carter. He died under his cart before the week was out."
  },
  "rythme": "grand_projet"
 }

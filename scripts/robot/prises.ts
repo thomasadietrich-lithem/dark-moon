@@ -26,6 +26,9 @@ export interface Prises {
   choixExplorer(id: number): Choix;
   choixRevendiquer(id: number): Choix;
   ouvrirAlerte(): void;
+  /** D119 : lieux secrets découverts (pastille violette), et toucher de la pastille. */
+  secrets(): { region: number; id: string }[];
+  ouvrirSecret(id: string): void;
   atteignable(de: number, vers: number): boolean;
   ennemiSur(id: number): boolean;
   /** Raison écrite sur le bouton « Revendiquer » quand il est gris. */

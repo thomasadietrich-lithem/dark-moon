@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 54,
+ "revision": 55,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -160,6 +160,16 @@ export const S03: Scenario = {
      },
      {
       "c": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        0,
+        0
+       ],
+       "texte": "Le cairn est vide. Les pierres sont noires de suie à l'intérieur, comme si on y avait gardé un feu.",
+       "ecran": true
+      }
      }
     ],
     [
@@ -169,6 +179,15 @@ export const S03: Scenario = {
      },
      {
       "c": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le prêtre Odon garde la dague de messire Aymeric au temple. Il dit qu'elle reste froide, même près du feu."
+      }
      }
     ],
     [
@@ -176,6 +195,15 @@ export const S03: Scenario = {
      {},
      {
       "m": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez laissé la dague de messire Aymeric dans le cairn. Une patrouille est repassée : la dague n'y est plus."
+      }
      }
     ]
    ],
@@ -202,6 +230,19 @@ export const S03: Scenario = {
      },
      {
       "m": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vos hommes ont abattu le squelette de la lisière. La veuve a pu enterrer le manteau de son mari.",
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
+      }
      }
     ],
     [
@@ -211,6 +252,15 @@ export const S03: Scenario = {
      },
      {
       "c": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le prêtre Odon a purifié la lisière, et le squelette n'est pas revenu. La veuve l'attend encore chaque soir."
+      }
      }
     ],
     [
@@ -226,7 +276,8 @@ export const S03: Scenario = {
         30,
         45
        ],
-       "texte": "La veuve est allée parler au squelette et n'est pas rentrée. Ce soir, deux squelettes se tiennent à la lisière."
+       "texte": "La veuve est allée parler au squelette et n'est pas rentrée. Ce soir, deux squelettes se tiennent à la lisière.",
+       "ecran": true
       },
       "role": "pire"
      }
@@ -261,7 +312,8 @@ export const S03: Scenario = {
         30,
         45
        ],
-       "texte": "Les trois bergers sont morts pour rien. Leurs morsures venaient d'un chien du chenil, qui a aussi mordu un valet."
+       "texte": "Les trois bergers sont morts pour rien. Leurs morsures venaient d'un chien du chenil, qui a aussi mordu un valet.",
+       "ecran": true
       },
       "role": "dur"
      }
@@ -327,6 +379,15 @@ export const S03: Scenario = {
      {
       "m": 1,
       "p": -2
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La garnison a lu la note de messire Aymeric. Les soldats gardent maintenant un feu allumé à chaque porte."
+      }
      }
     ],
     [
@@ -334,6 +395,19 @@ export const S03: Scenario = {
      {},
      {
       "c": 1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez caché la note de messire Aymeric. Les soldats l'ont appris, et ils se demandent ce que vous cachez d'autre.",
+       "ecran": true,
+       "effets": {
+        "m": 1
+       }
+      }
      }
     ],
     [
@@ -347,6 +421,13 @@ export const S03: Scenario = {
      {
       "gain": {
        "bois": 5
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le prêtre Odon a lu tout le registre. Messire Aymeric y a noté chaque lune rouge, avec le nombre de morts."
       }
      }
     ]
@@ -396,7 +477,18 @@ export const S03: Scenario = {
       "gain": {
        "nourriture": 6
       },
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vos deux soldats ont ramené le berger et son fils sains et saufs. Le berger vous a apporté du fromage.",
+       "ecran": true,
+       "gain": {
+        "nourriture": 3
+       }
+      }
      }
     ],
     [
@@ -406,7 +498,14 @@ export const S03: Scenario = {
       "p": 1
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez abandonné les bêtes du berger dans la lande. Elles sont revenues une nuit, et refusent de manger."
+      }
      }
     ]
    ],
@@ -439,7 +538,8 @@ export const S03: Scenario = {
         30,
         45
        ],
-       "texte": "La charrette qui emmenait les enfants est arrivée vide. Le cocher dit qu'ils sont descendus seuls, près de la pierre levée."
+       "texte": "La charrette qui emmenait les enfants est arrivée vide. Le cocher dit qu'ils sont descendus seuls, près de la pierre levée.",
+       "ecran": true
       },
       "role": "dur"
      }
@@ -625,6 +725,15 @@ export const S03: Scenario = {
      {
       "c": 1,
       "p": -1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "La veillée au temple a duré jusqu'à l'aube. Ceux qui étaient restés chez eux ont trouvé leur porte griffée."
+      }
      }
     ],
     [
@@ -636,6 +745,15 @@ export const S03: Scenario = {
      {
       "m": 1,
       "p": -1
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le couvre-feu a tenu toute la nuit. Au matin, vos soldats ont compté trois marques sur chaque porte."
+      }
      }
     ],
     [
@@ -643,6 +761,15 @@ export const S03: Scenario = {
      {},
      {
       "p": 2
+     },
+     {
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez attendu l'aube sans rien faire. Un homme a ouvert sa porte cette nuit-là, et personne ne l'a revu."
+      }
      }
     ]
    ],

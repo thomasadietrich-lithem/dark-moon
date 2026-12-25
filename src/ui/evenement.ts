@@ -115,6 +115,10 @@ ${CSS_VARIATEURS}
 .evt .csq{width:720px;grid-template-columns:150px 1fr}
 .evt .csq .side img,.evt .csq .side canvas.grav{width:190px;height:190px;margin:-18px}
 .evt .csq h1{font-size:30px}
+.evt .csq{width:600px}
+.evt .csq .choix{font-variant:small-caps;letter-spacing:.04em;color:#7a6146;font-size:16px;margin:2px 0 8px}
+.evt .csq .lst{display:flex;justify-content:flex-end}
+.evt .csq .bil{width:auto;min-width:170px;min-height:0;margin:12px 0 0;padding:8px 26px;font-size:18px}
 .evt .main>.eff{grid-column:2;display:flex;gap:26px;align-items:center;margin-top:14px;font-size:22px}
 .evt .eff .cc{font-size:22px;gap:4px}
 .evt .csq.etroit .main>.eff{grid-column:1/-1}
@@ -429,7 +433,8 @@ export class FenetreEvenement {
     const enColonne = !!res && res.width > 0 && res.height > res.width;
     // téléphone (Thomas, 2026-12-17 22 h 07 : « beaucoup trop petits ») : le jeu est en pause et les coûts sont sur la
     // feuille ; elle passe par-dessus la colonne des ressources pour gagner la largeur qui lui manque
-    const gauche = enColonne ? Math.max(8, res!.left) : 12;
+    // D115 (Thomas, 2026-12-25 17 h 29) : la conséquence laisse voir les réserves, les influences et la Peur
+    const gauche = enColonne ? (L.classList.contains("csq") ? res!.right + 8 : Math.max(8, res!.left)) : 12;
     r.style.paddingLeft = `${gauche}px`;
     const haut = Math.max(12, (document.querySelector<HTMLElement>(".bdo")?.getBoundingClientRect().bottom ?? 0) + (enColonne ? 6 : 10));
     const bas = enColonne ? 6 : !res || res.width === 0 ? 12 : Math.max(12, window.innerHeight - res.top + 10);
@@ -524,9 +529,11 @@ export class FenetreEvenement {
    * Suite d'un choix « ? » (Thomas, 2026-12-22 10 h 52) : une petite fenêtre dit ce qui est arrivé, puis les effets réels.
    * Un seul bouton ; le temps reste arrêté.
    */
-  consequence(e: Evenement, i: number, texte: string, r: { effets: Effets; stocks: Record<string, number> }, fin: () => void): void {
+  consequence(e: Evenement, i: number, texte: string, r: { effets: Effets; stocks: Record<string, number>; sansLigne?: boolean }, fin: () => void): void {
     this.direct = true;
-    this.ouvrir({ ...e, ty: "B", tx: texte, o: [[tr("Continuer"), {}, {}]] }, "", () => fin());
+    // D115 (Thomas, 2026-12-25) : « Conséquence · date » en haut, le choix fait sous le titre
+    const d = dateRegistre(this.jour());
+    this.ouvrir({ ...e, ty: "B", tx: texte, o: [[tr("Continuer"), {}, {}]] }, `${tr("Conséquence")} · ${d.charAt(0).toLowerCase()}${d.slice(1)}`, () => fin());
     const L = this.let;
     if (!L) return;
     L.classList.add("bref", "csq");
@@ -538,8 +545,10 @@ export class FenetreEvenement {
       if (t) b.appendChild(t);
       b.classList.remove("grd", "free");
     });
-    const s = L.querySelector(".sur");
-    if (s) poserTexte(s as HTMLElement, tr("Vous avez choisi : {o}").replace("{o}", tr(e.o[i][0])));
+    const ch = document.createElement("div");
+    ch.className = "choix";
+    poserTexte(ch, tr("Vous avez choisi : {o}").replace("{o}", tr(e.o[i][0])));
+    L.querySelector("h1")?.after(ch);
     const rg = document.createElement("div");
     rg.className = "eff";
     for (const [k, v] of Object.entries(r.stocks)) {
@@ -550,8 +559,9 @@ export class FenetreEvenement {
       rg.appendChild(sp);
     }
     for (const k of ["a", "m", "c", "p"] as const) if (r.effets[k]) rg.insertAdjacentHTML("beforeend", fx(k, r.effets));
-    if (!rg.childElementCount) rg.innerHTML = `<span class="fr">${tr("Rien ne change.")}</span>`;
-    L.querySelector("p")?.after(rg);
+    // D114 : une suite sans effet n'affiche aucune ligne d'effets
+    if (!rg.childElementCount && !r.sansLigne) rg.innerHTML = `<span class="fr">${tr("Rien ne change.")}</span>`;
+    if (rg.childElementCount) L.querySelector("p")?.after(rg);
     this.ajuster();
   }
 

@@ -11,12 +11,14 @@ import { TRAMES, textesTrame, type Trame } from "../src/data/trames";
 import { EN } from "../src/i18n/en";
 import { TERRAINS } from "../src/data/generation";
 import DESSINS from "../src/data/lieux_libres.json";
-import { lieuxMission, lieuxPoses, type CarteLieux } from "../src/core/lieux";
+import SECRETS from "../src/data/lieux_secrets.json";
+import { dessinsDeTrame, LIEUX_SECRETS, secretDe } from "../src/world/secrets";
+import { lieuxMission, lieuxPoses, lieuxSecrets, type CarteLieux } from "../src/core/lieux";
 import { existsSync } from "node:fs";
 import { Jeu } from "../src/core/jeu";
 import { jourMeteo } from "../src/core/meteo";
 import { caseCible, type CarteCible, type MesureCible } from "../src/core/cible";
-import { casesPrenables, rafraichirTrame } from "../src/world/trames";
+import { casesPrenables, rafraichirTrame, rolesAccessibles } from "../src/world/trames";
 import { ESCOUADES_PAR_AGE } from "../src/data/batiments";
 import { OBJECTIFS, chargerObjectifs, type EtatObjectif } from "../src/data/objectifs";
 import { prochaine, batirCalendrier } from "../src/sim/metteur";
@@ -269,8 +271,8 @@ test("une partie libre commencée reprend les textes corrigés sans changer de c
 });
 
 test("lieux dessinés : chaque lieu nommé des trames a son dessin, dans le bon état", () => {
-  const D = DESSINS.lieux as Record<string, { role: string; etats: Record<string, boolean> }>;
-  for (const tr of TRAMES) for (const r of tr.roles ?? []) if (r.nom) assert.ok(Object.values(D).some((l) => l.role === `${tr.id}.${r.id}`), `${tr.id}.${r.id} sans dessin`);
+  const D = DESSINS.lieux as Record<string, { role: string; aussi?: string[]; etats: Record<string, boolean> }>;
+  for (const tr of TRAMES) for (const r of tr.roles ?? []) if (r.nom) assert.ok(Object.values(D).some((l) => l.role === `${tr.id}.${r.id}` || l.aussi?.includes(`${tr.id}.${r.id}`)), `${tr.id}.${r.id} sans dessin`);
   for (const [k, l] of Object.entries(D)) for (const [e, lum] of Object.entries(l.etats)) {
     assert.ok(existsSync(`art/export/lieux_libres/${k}_${e}.webp`), `${k}_${e}`);
     assert.ok(existsSync(`art/export/lieux_libres/${k}_${e}_hiver.webp`), `${k}_${e}_hiver`);
@@ -312,12 +314,14 @@ test("partie du jour : même graine, même météo et mêmes tirages, quelle que
 test("choix moraux des parties libres : trois par intrigue, sortie neutre, conséquence, jamais sautés", () => {
   type Suite = { role?: string; retour?: { texte?: string } } | undefined;
   for (const t of TRAMES) {
-    const choix = t.evenements.filter((e) => e.o.some((o) => (o[3] as Suite)?.retour));
+    const choix = t.evenements.filter((e) => (e as { critique?: boolean }).critique);
     if (!choix.length) continue; // trame d'essai
     assert.equal(choix.length, 3, `${t.id} : ${choix.map((e) => e.id)}`);
     for (const e of choix) {
       const roles = e.o.map((o) => (o[3] as Suite)?.role);
       assert.ok(roles.includes("dur") && roles.includes("neutre"), `${e.id} : ${roles}`);
+      // appelé par la fin d'un chantier (« La tour de trop ») : il vient toujours
+      if (t.objectifs.some((o) => (o.mesure as { appelle?: string[] } | undefined)?.appelle?.includes(e.id))) continue;
       const piece = t.metteur.evenements.find((x) => x.id === e.id)!;
       assert.ok(piece.reserve === "histoire" || (piece.reserve === "ouverture" && piece.rattrape), `${e.id} peut être sauté`);
     }
@@ -328,4 +332,87 @@ test("choix moraux des parties libres : trois par intrigue, sortie neutre, cons�
   const cal = batirCalendrier(7, m);
   assert.equal(prochaine(cal, m, etat)?.id, "a");
   assert.equal(prochaine(cal, m, { ...etat, faits: new Set(["a"]) }), null, "sans rattrape, l'ouverture passée ne revient pas");
+});
+
+test("conséquences des parties libres (D114) : une option neutre n'est jamais punie, un écran a toujours un effet, tout est traduit", () => {
+  type Retour = { texte: string; jours?: [number, number]; ecran?: boolean; effets?: Record<string, number>; gain?: Record<string, number> };
+  const lots = [...TRAMES.map((t) => t.evenements), LIEUX_SECRETS.map((l) => l.evenement)];
+  for (const evs of lots) for (const e of evs) {
+    for (const o of e.o) {
+      const s = o[3] as { role?: string; retour?: Retour } | undefined, r = s?.retour;
+      if (!r) continue;
+      assert.ok(r.texte.split(/\s+/).length <= 30, `${e.id} : suite trop longue`);
+      const immediat = r.jours?.[1] === 0;
+      if (r.ecran && !immediat) assert.ok(Object.keys({ ...r.effets, ...r.gain }).length, `${e.id} : écran sans effet`);
+      if (r.effets || r.gain) assert.ok(r.ecran && !immediat, `${e.id} : effet jamais montré au joueur`);
+      if (s!.role === "neutre") {
+        assert.ok(Object.values(r.effets ?? {}).every((v) => v < 0), `${e.id} : sortie neutre punie (Peur ou faction)`);
+        assert.ok(Object.values(r.gain ?? {}).every((v) => v > 0), `${e.id} : sortie neutre punie (perte)`);
+      }
+    }
+  }
+  // presque tout événement a une suite : c'est la demande de Thomas (2026-12-25)
+  const tous = lots.flat(), avec = tous.filter((e) => e.o.some((o) => (o[3] as { retour?: Retour } | undefined)?.retour));
+  assert.ok(avec.length / tous.length > 0.95, `${avec.length} sur ${tous.length}`);
+});
+
+test("parties libres : chaque événement qui tue garde une option sans mort (D99), et la course a ses quatre arrivées", () => {
+  for (const t of TRAMES) for (const e of t.evenements) {
+    const morts = e.o.map((o) => (o[3] as { morts?: number } | undefined)?.morts ?? 0);
+    assert.ok(Math.min(...morts) === 0, `${t.id} ${e.id} : toutes les options tuent`);
+  }
+  const course = TRAMES.find((t) => t.id === "course")!;
+  const arrivees = (course.attaques ?? []).filter((a) => a.si_libre);
+  assert.equal(arrivees.length, 4);
+  for (const a of arrivees) {
+    assert.equal(a.but, "annexer");
+    assert.ok(course.objectifs.some((o) => o.mesure?.region === (a.tuile as unknown)), `${a.id} : village sans objectif`);
+  }
+});
+
+test("lieux des objectifs : jamais barrés par un lieu encore fermé", () => {
+  for (let g = 5001; g < 8000; g++) {
+    const p = genererPartie(g), tr = TRAMES.find((x) => x.id === p.trame);
+    if (tr) assert.ok(rolesAccessibles(TERRAINS.find((x) => x.cle === p.terrain)!, p.anneaux.indexOf(0), tr, p.roles ?? {}), `graine ${g}, ${tr.id}`);
+  }
+});
+
+test("lieux secrets (D108) : une friche sur deux environ, un ou deux rares, jamais sur un lieu de l'intrigue, tirés par la graine", () => {
+  let vides = 0;
+  for (let g = 1; g <= 300; g++) {
+    const p = genererPartie(g), t = TERRAINS.find((x) => x.cle === p.terrain)!, s = p.scenario.secrets!;
+    assert.deepEqual(s, genererPartie(g).scenario.secrets, "même graine, mêmes lieux");
+    if (!s.length) { vides++; continue; }
+    const visibles = new Set(p.scenario.regions_visibles), roles = new Set(Object.values(p.roles ?? {}));
+    for (const x of s) {
+      assert.equal(t.cases[x.region].b, "friche");
+      assert.ok(!visibles.has(x.region) && !roles.has(x.region) && p.anneaux[x.region] > 0, `graine ${g} : ${x.id} mal placé`);
+    }
+    assert.equal(new Set(s.map((x) => x.region)).size, s.length);
+    const dessins = s.map((x) => secretDe(x.id)!.dessin), pris = dessinsDeTrame(p.trame ?? "");
+    assert.equal(new Set(dessins).size, dessins.length, "deux lieux du même dessin");
+    assert.ok(dessins.every((d) => !pris.has(d)), `graine ${g} : dessin de l'intrigue`);
+    const rares = s.filter((x) => secretDe(x.id)!.rare).length;
+    assert.ok(rares >= 1 && rares <= 2, `graine ${g} : ${rares} rares`);
+  }
+  // une trame qui ferme presque toute la carte (« Pas une terre de plus ») peut n'avoir aucune friche libre
+  assert.ok(vides < 45, `${vides} parties sans lieu secret`);
+  for (const l of LIEUX_SECRETS) {
+    assert.ok(l.dessin in DESSINS.lieux && l.evenement.o.length === 2 && l.evenement.id === l.id, l.id);
+    for (const x of [l.evenement.t, l.evenement.tx, ...l.evenement.o.map((o) => o[0])]) assert.ok((SECRETS.en as Record<string, string>)[x], `sans anglais : ${x}`);
+    // caché, puis trouvé, puis soigné ou vidé
+    const pose = (cachee: boolean, choix: Record<string, number>) => lieuxSecrets([{ region: 3, id: l.id }], (id) => secretDe(id)?.dessin, choix, { cachee: () => cachee });
+    assert.deepEqual(pose(true, {}), []);
+    assert.equal(pose(false, { [l.id]: 0 })[0].etat, "repris");
+    assert.notEqual(pose(false, { [l.id]: 1 })[0].etat, "repris");
+  }
+});
+
+test("parties libres : peu d'événements ordinaires (D121), la tour monte étage par étage", () => {
+  for (let g = 5001; g < 5060; g++) {
+    const m = (genererPartie(g) as unknown as { scenario?: { metteur?: { reglages?: { fondMax?: number; fondApres?: number } } } }).scenario?.metteur;
+    if (m) assert.ok((m.reglages?.fondMax ?? 9) <= 1 && (m.reglages?.fondApres ?? 0) >= 90, `graine ${g}`);
+  }
+  const tour = (etages: number, aNous: boolean): string => lieuxPoses({ trame: "tour", noms_lieux: { 3: "La tour sans toit" } }, TRAMES, { cachee: () => false, possede: () => aNous, isolee: () => false, tenue: () => false, etages })[0].etat;
+  assert.deepEqual([tour(0, false), tour(0, true), tour(2, true), tour(2, false), tour(5, true)], ["abandon", "e0", "e2", "e2", "repris"]);
 });

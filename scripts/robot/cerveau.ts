@@ -11,6 +11,8 @@ import { lire } from "./lecture";
 import { Balance, POIDS, RARES, type Pesee } from "./choix";
 import { Chrono, type Durees } from "./chrono";
 import { Controle } from "./regles";
+import { etoilesFin } from "../../src/core/jeu";
+import { joursReference } from "../../src/core/sablier";
 import type { Evenement } from "../../src/data/scenarios/s01";
 import { prochaineLuneDeSang } from "../../src/core/calendrier";
 import { STOCKS, type Prix, type Stock } from "../../src/data/batiments";
@@ -18,6 +20,8 @@ import { STOCKS, type Prix, type Stock } from "../../src/data/batiments";
 type Mesure = { type?: string; id?: string; region?: number; ressource?: string; ressources?: Record<string, number>; but?: number; niveau?: number; prix?: Prix };
 
 export interface Bilan {
+  /** D99 : étoiles de fin et ce qui en retire (durée, Peur, morts comptés, sabliers). */
+  etoiles?: { n: number; jours: number; reference: number; peur: number; morts: number; imposes: number; sabliers: number; causes?: Record<string, number> };
   scenario: string; graine: number; profil: string; issue: "victoire" | "défaite" | "pas fini"; cause: string | null;
   jours: number; objectif: number; objectifs: number; bloque: string | null; peur: number; peurMax: number; population: number; morts: number;
   /** Terres tenues à la fin, et règles en plus de la partie libre. */
@@ -238,6 +242,12 @@ class Cerveau {
     if (t === "batiment" && m.id === "maisons") return [d.maisons(true)];
     if (id === "escouade") return [d.escouade(true)];
     if (t === "impots_leves") return [d.taxe()];
+    if (t === "etages" && m.region !== undefined) {
+      if (!d.possede(m.region)) return [d.versCase(m.region, true, true)];
+      const c = d.roue(m.region).find((x) => x.nom === "Élever un étage");
+      return c && !c.bloque ? [d.financer(c.prix, true), { nom: "élever un étage", prix: c.prix, garder: true, faire: () => { c.valider(); return true; } }] : [];
+    }
+    if (t === "dette") return [d.annexerUne(false), this.epargner({ or: 14 })];
     if (t === "renover_lieu" && m.region !== undefined) {
       if (!d.possede(m.region)) return [d.versCase(m.region, true, true)];
       const prix = m.prix ?? {};
@@ -295,6 +305,11 @@ class Cerveau {
     if (ev) {
       const o = ev.o[this.fen.meilleure(ev, false)];
       mettre(POIDS.affaire, this.fen.payable(o) ? { nom: "ouvrir l'affaire", prix: coutDe(o) as Prix, faire: () => { this.p.ouvrirAlerte(); return true; } } : this.epargner(coutDe(o) as Prix));
+    }
+    // D119 : la pastille violette d'un lieu secret, dès que la bonne réponse est payable
+    for (const x of this.p.secrets()) {
+      const e = this.p.evenements().find((y) => y.id === x.id), o = e?.o[this.fen.meilleure(e, false)];
+      if (o && this.fen.payable(o)) mettre(POIDS.affaire, { nom: "ouvrir un lieu secret", prix: coutDe(o) as Prix, faire: () => { this.p.ouvrirSecret(x.id); return true; } });
     }
     // une lune de sang est annoncée sur la frise : on n'y répond bien qu'en payant
     const lune = dev.actif("peur") ? prochaineLuneDeSang(jour) : null;
@@ -408,8 +423,18 @@ class Cerveau {
       causesPeur: Object.fromEntries(jeu.causesPeur().map((x) => [x.cause, Math.round(x.v)])),
       avantObj3: this.resume(0), apresObj3: this.resume(1), clergeMax: Math.round(this.clergeMax), contact: { premier: this.premierContact, calmeMax: this.calmeMax, marcheMaxAvant3: this.marcheMax },
       premierContact: this.controle.rythme.premier, calmeMax: this.controle.rythme.calmeMax,
+      etoiles: this.etoiles(),
       minutes: this.chrono.bilan(), factions: Object.fromEntries(Object.entries(jeu.influence).map(([k, v]) => [k, Math.round(v)])),
     };
+  }
+
+  private etoiles(): NonNullable<Bilan["etoiles"]> {
+    const jeu = this.p.jeu();
+    const jours = this.p.horloge().jour - jeu.debutPartie;
+    const reference = joursReference(jeu.mode ?? "campagne", jeu.mission ?? 1, this.p.objectifs().map((o) => o.id));
+    const imposes = jeu.mortsImposes ?? 0, morts = Math.max(0, jeu.mortsMission - imposes);
+    const sabliers = Object.keys(jeu.impatience ?? {}).length;
+    return { n: etoilesFin(jours, jeu.peur, morts, sabliers, reference), jours: Math.round(jours), reference: Math.round(reference), peur: Math.round(jeu.peur), morts, imposes, sabliers, causes: { ...(jeu.causesMorts ?? {}) } };
   }
 
   private resume(i: number): { bandesMax: number; cranesMax: number; cranesMoy: number } {
