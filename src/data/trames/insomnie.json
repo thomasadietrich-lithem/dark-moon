@@ -91,12 +91,12 @@
   },
   {
    "id": "in_peur",
-   "texte": "Faire descendre la Peur à 20, avec des braseros et des victoires",
+   "texte": "Faire descendre la Peur à 25, avec des braseros et des victoires",
    "categorie": "def",
    "difficulte": 3,
    "mesure": {
     "type": "peur_sous",
-    "seuil": 20
+    "seuil": 25
    },
    "action_attendue": "construction",
    "ampleur": "projet"
@@ -680,7 +680,7 @@
   "Depuis neuf nuits, on frappe aux portes de la citadelle. Personne ne dort, et des familles préparent leur départ. Ramenez le calme avant qu'elles s'en aillent.": "For nine nights, something has been knocking at the citadel gates. Nobody sleeps, and families are packing. Bring back calm before they leave.",
   "La cabane du veilleur": "The Watchman's Hut",
   "Explorer la cabane du veilleur, d'où viennent les coups": "Explore the watchman's hut, where the knocking comes from",
-  "Faire descendre la Peur à 20, avec des braseros et des victoires": "Bring Fear down to 20, with braziers and victories",
+  "Faire descendre la Peur à 25, avec des braseros et des victoires": "Bring Fear down to 25, with braziers and victories",
   "Détruire les morts qui frappent aux portes": "Destroy the dead who knock at the gates",
   "Détruire la grande bande qui marche sur la citadelle": "Destroy the great band marching on the citadel",
   "Vous avez remis Josselin de garde sans qu'il dorme. Il est tombé du rempart, et il est mort.": "You put Josselin back on watch without sleep. He fell from the wall and died.",
