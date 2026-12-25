@@ -1625,3 +1625,15 @@ test("D99 : un mort qu'aucun choix n'évite ne coûte pas d'étoile, et les donn
   }
   assert.ok(tueurs >= 20, `événements qui peuvent tuer : ${tueurs}`);
 });
+
+test("D116 : chaque bâtiment peint d'une carte a sa position, sinon il est invisible en jeu", () => {
+  const fs = require("node:fs") as typeof import("node:fs");
+  const dossiers = ["art/export/batiments", ...fs.readdirSync("art/export/cartes").map((c: string) => `art/export/cartes/${c}/batiments`)];
+  for (const d of dossiers) {
+    if (!fs.existsSync(`${d}/batiments.json`)) continue;
+    const images = (JSON.parse(fs.readFileSync(`${d}/batiments.json`, "utf8")) as { images: Record<string, unknown> }).images;
+    const peintes = fs.readdirSync(d).filter((f: string) => /^case\d+_\d\.webp$/.test(f)).map((f: string) => f.slice(0, -5));
+    const sans = peintes.filter((n: string) => !(n in images));
+    assert.deepEqual(sans, [], `${d} : image sans position`);
+  }
+});
