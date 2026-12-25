@@ -1,5 +1,8 @@
 # Journal des versions
 
+
+## Prochain export
+- D95 : les bandes non écrites (au hasard, lune de sang sans attaque écrite, petite bande de contact) ne sortent plus que d'une région corrompue : foyer allumé, lande maudite ou région gagnée par la corruption (ou juste à côté si elle est déjà tenue). Sans région corrompue, aucune bande au hasard. La petite bande de contact part plus tôt quand sa source est loin, et marche vers nos terres.
 ## 0.0.446
 
 Export groupé (D65), revue de la campagne 1 par Thomas (24/12, 16 h 33 à 16 h 55) :

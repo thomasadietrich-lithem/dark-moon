@@ -2804,14 +2804,20 @@ function garantirContact(paix: boolean): void {
   const contact = B.bandes.some((b) => b.pv > 0 && !b.gardien && (d.get(b.tuile) ?? 99) <= 1);
   if (contact || paix) { jeu.dernierContact = horloge.jour; return; }
   jeu.dernierContact ??= horloge.jour;
-  if (!dev.actif("attaques") || silenceFinal() || horloge.jour - jeu.dernierContact < CONTACT_MAX) return;
+  const ecoule = horloge.jour - jeu.dernierContact;
+  if (!dev.actif("attaques") || silenceFinal() || ecoule < CONTACT_MAX / 2) return;
   if (jeu.mode === "campagne" && (jeu.mission ?? 1) <= 2) return;
   { const n = plafondBandes(); if (n !== null && B.bandes.filter((b) => b.pv > 0 && !b.gardien && bandeMenace(b)).length >= n) return; }
-  const choix = [...d].filter(([id, k]) => k === 1 && !map.fermees.has(id) && !B.bandes.some((b) => b.tuile === id)).map(([id]) => id);
-  if (!choix.length) return;
-  const tuile = choix[Math.floor(B.hasard() * choix.length)];
+  // D95 : la petite bande sort d'une région corrompue, la plus proche de nos terres ; plus elle est loin, plus elle part
+  // tôt (6 jours de marche par région), pour arriver vers CONTACT_MAX jours sans contact
+  const avant = derniereApparition;
+  const tuile = caseApparition();
+  if (tuile === null) return;
+  if (ecoule < CONTACT_MAX - 6 * Math.max(0, (d.get(tuile) ?? 1) - 1)) { derniereApparition = avant; return; }
   const nb = B.ajouterBande("morts", plafonner(1 + (B.hasard() < 0.5 ? 1 : 0)), tuile, horloge.jour);
   nb.dort = false;
+  // D95 : elle part d'une région corrompue parfois loin : elle marche vers nos terres
+  nb.but = "territoire";
   jeu.dernierContact = horloge.jour;
   jeu.attaques = (jeu.attaques ?? 0) + 1;
   jeu.premiereAttaque = true;
@@ -2842,6 +2848,18 @@ function releverMorts(): void {
   cam.focus(f.x, f.y, Math.max(cam.zoom, 1.6));
   son.jouer("alarme");
 }
+/**
+ * D95 (Thomas, 2026-12-25 11 h 40 : « Retire la possibilité des monstres d'apparaître hors carte sauf si scénarisé. Ils
+ * apparaissent dans les tuiles corrompues. ») : régions d'où une bande non écrite peut sortir : un foyer allumé, une
+ * lande maudite, ou une région que la corruption a gagnée ; jamais une région à nous, fermée, d'eau ou déjà occupée.
+ */
+function casesCorrompues(): number[] {
+  const B = jeu.bataille;
+  const occupees = new Set(B.bandes.filter((b) => b.pv > 0).map((b) => b.tuile));
+  const foyers = new Set(((jeu.foyers ?? []) as Foyer[]).filter((f) => !f.eteint).map((f) => f.tuile));
+  return map.fiches.map((f) => f.id).filter((id) => id !== map.citadelle && map.statuts.get(id) !== "possede" && !map.fermees.has(id)
+    && !map.caseDEau(id) && !occupees.has(id) && (foyers.has(id) || map.fiches[id].biome === "landes" || (B.corruption[id] ?? 0) > 0));
+}
 function caseApparition(): number | null {
   const dist = new Map<number, number>();
   const file: number[] = [];
@@ -2851,16 +2869,24 @@ function caseApparition(): number | null {
     // les ennemis ne traversent pas l'eau : on compte la distance par la terre et les ponts
     for (const v of map.voisinsTerre(a)) if (!dist.has(v) && map.fiches[v]?.biome !== "lac") { dist.set(v, dist.get(a)! + 1); file.push(v); }
   }
-  const occupees = new Set(jeu.bataille.bandes.map((b) => b.tuile));
-  // C415 (Thomas, 2026-12-20 21 h 28 : « les monstres pop systématiquement sur la même tuile ») : jamais deux fois de suite au même endroit
-  if (derniereApparition !== null) occupees.add(derniereApparition);
-  // C365 (Thomas, 2026-12-20 10 h 47) : un ennemi ne naît jamais sur une contrée fermée
-  let choix = [...dist].filter(([id, d]) => d >= 2 && d <= 3 && !occupees.has(id) && !map.fermees.has(id)).map(([id]) => id);
-  if (!choix.length) choix = [...dist].filter(([id, d]) => d >= 1 && !occupees.has(id) && !map.fermees.has(id)).map(([id]) => id);
+  // D95 : seulement depuis une région corrompue, la plus proche de nos terres d'abord ; aucune : pas de bande
+  // C415 (Thomas, 2026-12-20 21 h 28 : « les monstres pop systématiquement sur la même tuile ») : jamais deux fois de suite au
+  // même endroit quand il y a le choix
+  let choix = casesCorrompues().filter((id) => dist.has(id));
+  // une région corrompue déjà tenue par une bande : la nouvelle sort juste à côté, sur une région libre qui n'est pas à nous
+  if (!choix.length) {
+    const occupees = new Set(jeu.bataille.bandes.filter((x) => x.pv > 0).map((x) => x.tuile));
+    const foyers = new Set(((jeu.foyers ?? []) as Foyer[]).filter((f) => !f.eteint).map((f) => f.tuile));
+    const sources = map.fiches.map((f) => f.id).filter((id) => map.statuts.get(id) !== "possede" && !map.fermees.has(id)
+      && (foyers.has(id) || map.fiches[id].biome === "landes" || (jeu.bataille.corruption[id] ?? 0) > 0));
+    choix = [...new Set(sources.flatMap((id) => map.voisinsTerre(id)))].filter((id) => dist.has(id) && id !== map.citadelle
+      && map.statuts.get(id) !== "possede" && !map.fermees.has(id) && !map.caseDEau(id) && !occupees.has(id));
+  }
+  if (choix.length > 1 && derniereApparition !== null) choix = choix.filter((id) => id !== derniereApparition);
   if (!choix.length) return null;
-  const caches = choix.filter((id) => map.hidden.has(id));
-  const liste = caches.length ? caches : choix;
-  derniereApparition = liste[Math.floor(jeu.bataille.hasard() * liste.length)];
+  const dMin = Math.min(...choix.map((id) => dist.get(id)!));
+  const proches = choix.filter((id) => dist.get(id)! <= Math.max(3, dMin));
+  derniereApparition = proches[Math.floor(jeu.bataille.hasard() * proches.length)];
   return derniereApparition;
 }
 let derniereApparition: number | null = null;
