@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 0.0.449 (2026-12-25)
+- Étoiles de l'intrigue libre « Le cordeau » : durée de référence 370 jours au lieu de 300 (audit D131 : 3 parties moyennes sur 4 perdaient des étoiles).
+
 
 ## 0.0.448
 - D107 (Thomas, 25/12 18 h 00), lot 2 de l'audit joueur : un objectif atteint est fêté (sceau, étincelles) et rapporte un peu d'or selon l'âge (3, 4, 6, 8, 10 ; rien pour le dernier ; champ « gain » possible dans un scénario ; réglages src/data/recompenses.ts).
