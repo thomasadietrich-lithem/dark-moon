@@ -16,6 +16,7 @@ export const coutDe = (o: Option): Record<string, number> =>
   Object.fromEntries(Object.entries(o[1] as Record<string, number>).map(([k, v]) => [STOCK_DE[k] ?? k, v]));
 
 export class Fenetres {
+  private derniereSuite = "";
   constructor(private p: Prises, private noter: (s: string) => void, private neutre = false) {}
 
   /** Note d'une option : ce qu'elle rapporte moins ce qu'elle coûte, Peur et factions comprises. */
@@ -107,6 +108,9 @@ export class Fenetres {
     if (!f?.ouvert) return false;
     const bs = Array.from(document.querySelectorAll<HTMLButtonElement>(".evt .bil"));
     if (!bs.length) return true;
+    const suite = document.querySelector(".evt .csq p")?.textContent ?? "";
+    if (suite && suite !== this.derniereSuite) this.noter(`conséquence : ${suite}`);
+    if (suite) this.derniereSuite = suite;
     if (!courant || courant.o.length === 1 || bs.length === 1) {
       bs[0].click();
       return true;

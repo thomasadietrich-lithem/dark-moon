@@ -224,11 +224,15 @@
        "nou": 16
       },
       "retour": {
+       "texte": "Vous avez fait couper la main d'Anselin. Il ne peut plus labourer, et ses enfants mendient.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez fait couper la main d'Anselin. Il ne peut plus labourer, et ses enfants mendient."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ],
@@ -243,11 +247,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Vous avez payé le terrain d'Anselin. Il a remis la borne à sa place, et ses enfants mangent.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez payé le terrain d'Anselin. Il a remis la borne à sa place, et ses enfants mangent."
+       "ecran": true,
+       "gain": {
+        "nourriture": 6
+       }
       }
      }
     ],
@@ -262,16 +270,21 @@
       "role": "pire",
       "morts": 1,
       "retour": {
+       "texte": "Vous n'avez rien dit pour la borne d'Anselin. D'autres fermiers ont déplacé la leur, et l'un d'eux a été tué.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous n'avez rien dit pour la borne d'Anselin. D'autres fermiers ont déplacé la leur, et l'un d'eux a été tué."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_lie_landes.png"
+   "gravure": "g_lie_landes.png",
+   "critique": true
   },
   {
    "id": "pa_odile",
@@ -297,11 +310,15 @@
       },
       "morts": 1,
       "retour": {
+       "texte": "Vous avez fait brûler la maison d'Odile. Elle est morte de froid, couchée sur la tombe de ses fils.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez fait brûler la maison d'Odile. Elle est morte de froid, couchée sur la tombe de ses fils."
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
       }
      }
     ],
@@ -316,11 +333,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Vous avez laissé sa maison à Odile. Elle a signé, et elle fleurit les trois tombes.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez laissé sa maison à Odile. Elle a signé, et elle fleurit les trois tombes."
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
       }
      }
     ],
@@ -333,16 +354,21 @@
      {
       "role": "pire",
       "retour": {
+       "texte": "Vous attendiez la mort d'Odile, et elle l'a appris. Elle ne sort plus, et ses voisins vous insultent.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous attendiez la mort d'Odile, et elle l'a appris. Elle ne sort plus, et ses voisins vous insultent."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_bat_maisons.png"
+   "gravure": "g_bat_maisons.png",
+   "critique": true
   },
   {
    "id": "pa_orphelins",
@@ -368,11 +394,15 @@
       },
       "morts": 2,
       "retour": {
+       "texte": "Vous avez envoyé six orphelins vivre seuls. Quatre sont revenus, et deux sont morts.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez envoyé six orphelins vivre seuls. Quatre sont revenus, et deux sont morts."
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
       }
      }
     ],
@@ -387,11 +417,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Une famille vit avec les six orphelins, grâce à votre or. L'aîné apprend à labourer.",
        "jours": [
         30,
         45
        ],
-       "texte": "Une famille vit avec les six orphelins, grâce à votre or. L'aîné apprend à labourer."
+       "ecran": true,
+       "gain": {
+        "nourriture": 6
+       }
       }
      }
     ],
@@ -405,16 +439,21 @@
       "role": "pire",
       "morts": 1,
       "retour": {
+       "texte": "Vous avez laissé la région vide. Des voleurs s'y sont installés, et ils ont tué un berger.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez laissé la région vide. Des voleurs s'y sont installés, et ils ont tué un berger."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_peu_sanslogis.png"
+   "gravure": "g_peu_sanslogis.png",
+   "critique": true
   },
   {
    "id": "pa_copiste",
@@ -438,6 +477,18 @@
       "role": "dur",
       "gain": {
        "or": 14
+      },
+      "retour": {
+       "texte": "Un notaire a reconnu l'écriture de votre faux testament. Le copiste a été pendu, et il n'a pas donné votre nom.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1,
+        "a": 2
+       }
       }
      }
     ],
@@ -451,7 +502,14 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Le copiste tient maintenant vos registres. Il a trouvé deux erreurs, et il vous les a montrées.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -461,7 +519,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez livré le copiste au bourreau. Il a écrit une lettre avant de mourir, et elle parle de vous.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -488,6 +553,17 @@
       "role": "dur",
       "gain": {
        "bois": 12
+      },
+      "retour": {
+       "texte": "Le plus petit des enfants d'Anselin est tombé sous son fagot. Il a cinq ans, et il ne se relève plus.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
       }
      }
     ],
@@ -500,7 +576,14 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Vous nourrissez les enfants d'Anselin. L'aînée apprend à son père à écrire de l'autre main.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -510,7 +593,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez renvoyé les enfants d'Anselin chez leur père. Ils mendient à quatre, et ils partagent un seul manteau.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -535,7 +625,14 @@
       "m": -3
      },
      {
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Les paysans veillent sans lumière sur vos frontières. L'un d'eux a blessé son propre frère, dans le noir.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -547,7 +644,18 @@
       "p": -2
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Les lanternes des paysans brillent sur toutes vos frontières. Des voyageurs les ont suivies, et ils veulent rester.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "population": 2
+       }
+      }
      }
     ],
     [
@@ -557,7 +665,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez refusé l'aide des paysans. Une borne a été déplacée cette nuit, et personne n'a rien vu.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -585,6 +700,17 @@
       "role": "dur",
       "gain": {
        "nou": 14
+      },
+      "retour": {
+       "texte": "Votre voisin a remesuré son pré, et il sait qu'on l'a trompé. Il a brûlé la récolte plutôt que de vous la laisser.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "nourriture": -6
+       }
       }
      }
     ],
@@ -598,7 +724,14 @@
       "a": -2
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "L'arpenteur a mesuré les champs devant témoins. Votre voisin vous salue de nouveau, par-dessus la haie.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -608,7 +741,14 @@
       "p": 2
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez laissé faire l'arpenteur. Il a vendu ses grands pas à votre voisin, et vous avez perdu un chemin.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -668,6 +808,18 @@
   "Laisser l'arpenteur décider": "Let the surveyor decide",
   "Les pas de l'arpenteur": "The Surveyor's Paces",
   "L'arpenteur mesure les champs avec ses pas. Il propose de faire de grands pas chez vous : un voisin perdrait la moitié de son pré.": "The surveyor measures the fields in paces. He offers to stretch his stride on your side: a neighbour would lose half his meadow.",
-  "L'arpenteur a compté vos régions deux fois, puis il a signé. Le domaine du vieux seigneur est à vous.": "The surveyor counted your regions twice, then signed. The old lord's domain is yours."
+  "L'arpenteur a compté vos régions deux fois, puis il a signé. Le domaine du vieux seigneur est à vous.": "The surveyor counted your regions twice, then signed. The old lord's domain is yours.",
+  "Un notaire a reconnu l'écriture de votre faux testament. Le copiste a été pendu, et il n'a pas donné votre nom.": "A notary recognised the hand in your forged will. The copyist was hanged, and he did not give your name.",
+  "Le copiste tient maintenant vos registres. Il a trouvé deux erreurs, et il vous les a montrées.": "The copyist now keeps your registers. He found two mistakes, and he showed them to you.",
+  "Vous avez livré le copiste au bourreau. Il a écrit une lettre avant de mourir, et elle parle de vous.": "You handed the copyist to the hangman. He wrote a letter before he died, and it speaks of you.",
+  "Le plus petit des enfants d'Anselin est tombé sous son fagot. Il a cinq ans, et il ne se relève plus.": "The youngest of Anselin's children fell under his bundle of wood. He is five, and he cannot get up.",
+  "Vous nourrissez les enfants d'Anselin. L'aînée apprend à son père à écrire de l'autre main.": "You feed Anselin's children. The eldest is teaching her father to write with his other hand.",
+  "Vous avez renvoyé les enfants d'Anselin chez leur père. Ils mendient à quatre, et ils partagent un seul manteau.": "You sent Anselin's children back to their father. The four of them beg, and share a single coat.",
+  "Les paysans veillent sans lumière sur vos frontières. L'un d'eux a blessé son propre frère, dans le noir.": "The farmers watch your borders without light. One of them wounded his own brother in the dark.",
+  "Les lanternes des paysans brillent sur toutes vos frontières. Des voyageurs les ont suivies, et ils veulent rester.": "The farmers' lanterns shine along all your borders. Travellers followed them, and they want to stay.",
+  "Vous avez refusé l'aide des paysans. Une borne a été déplacée cette nuit, et personne n'a rien vu.": "You refused the farmers' help. A marker was moved last night, and no one saw a thing.",
+  "Votre voisin a remesuré son pré, et il sait qu'on l'a trompé. Il a brûlé la récolte plutôt que de vous la laisser.": "Your neighbour measured his meadow again, and knows he was cheated. He burned the crop rather than leave it to you.",
+  "L'arpenteur a mesuré les champs devant témoins. Votre voisin vous salue de nouveau, par-dessus la haie.": "The surveyor measured the fields before witnesses. Your neighbour greets you again over the hedge.",
+  "Vous avez laissé faire l'arpenteur. Il a vendu ses grands pas à votre voisin, et vous avez perdu un chemin.": "You let the surveyor decide. He sold his long strides to your neighbour, and you lost a path."
  }
 }

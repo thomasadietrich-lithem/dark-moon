@@ -3547,11 +3547,8 @@ function combats(): void {
     if (a.but === "incendier") { b.incendie = true; if (vise !== null) jeu.incendieVise = vise; }
     if (vise !== null) { b.but = "cible"; b.cible = vise; } else b.but = "territoire";
   }
-  // choix durs : un « retour » arrive une seule fois dans la cloche, à son jour
-  if (jeu.echos?.length) {
-    for (const r of jeu.echos.filter((x) => horloge.jour >= x.jour)) journal.ajouter("info", tr(r.titre), tr(r.texte));
-    jeu.echos = jeu.echos.filter((x) => horloge.jour < x.jour);
-  }
+  // choix durs : un « retour » arrive une seule fois, à son jour, dans la cloche ou dans la fenêtre « Conséquence » (D114)
+  if (jeu.echos?.length) majConsequences();
   // s05 rév. 54 (Thomas, 2026-12-22 10 h 21) : vagues finales : pendant la fin, une bande à la fois, la première dès
   // l'ouverture, puis une autre `ecart_jours` après la mort de la précédente, chaque fois d'un autre côté
   {
@@ -3907,7 +3904,9 @@ function combats(): void {
     const ec = horloge.jour - debS;
     const st = etatSable(tS, ec);
     objectif?.sablier({ ...st, delai: null });
-    if (st.etat === 4) {
+    // un objectif qui demande de faire baisser la Peur ne la fait jamais monter lui-même : le retard le rendrait impossible
+    const contrePeur = jeu.mode === "libre" && (SC.objectifs.find((x) => x.id === oEnCours.id)?.mesure as { type?: string } | undefined)?.type === "peur_sous";
+    if (st.etat === 4 && !contrePeur) {
       jeu.impatience ??= {};
       if (jeu.impatience[oEnCours.id] === undefined) {
         jeu.impatience[oEnCours.id] = 0;
@@ -4140,7 +4139,7 @@ function appliquerOption(e: Evenement, i: number): void {
     }
     // choix durs (FORMAT_SCENARIO, 2026-12-22) : « morts » : n habitants meurent (jamais le dernier), comptés parmi les
     // morts de la mission ; « retour » : une ligne dans la cloche plus tard, sans effet
-    const dur = suite as { morts?: number; retour?: { jours?: [number, number]; texte?: string } } | undefined;
+    const dur = suite as { morts?: number; retour?: RetourChoix } | undefined;
     if (dur?.morts) {
       const n = Math.max(0, Math.min(dur.morts, Math.floor(jeu.stocks.population) - 1));
       if (n > 0) {
@@ -4158,8 +4157,11 @@ function appliquerOption(e: Evenement, i: number): void {
     if (dette?.paie) jeu.dettePayee = (jeu.dettePayee ?? 0) + dette.paie;
     if (dette?.cede_region) cederRegion();
     if (dur?.retour?.texte) {
-      const [a, b] = dur.retour.jours ?? [30, 45];
-      (jeu.echos ??= []).push({ jour: horloge.jour + a + Math.floor(jeu.alea() * (b - a + 1)), titre: e.t, texte: dur.retour.texte });
+      const { jours, texte, ecran, effets, gain } = dur.retour;
+      const [a, b] = jours ?? [30, 45];
+      // D114 : [0, 0] avec « ecran » = la fenêtre « Conséquence » s'ouvre juste après le choix
+      if (ecran && b === 0) issueTiree = { texte: tr(texte), effets: eff };
+      else (jeu.echos ??= []).push({ jour: horloge.jour + a + Math.floor(jeu.alea() * (b - a + 1)), titre: e.t, texte, ev: e.id, o: i, ecran, effets, gain });
     }
     for (const [g, v] of Object.entries({ ...(suite?.gain ?? {}), ...pertes })) {
       // gain « explore » = numéro de région (s01 rév. 34, le gué) : on la découvre ; si elle l'est déjà, une voisine
@@ -4251,6 +4253,46 @@ const ALERTE_DUREE = 30;
  * entre deux fenêtres d'événement, dans toutes les missions ; les suivants attendent leur tour. Seules les lunes de sang,
  * les fiches « Nouveau » et l'annonce d'objectif passent devant.
  */
+/** D114 : suite d'un choix, dans la cloche ou dans la fenêtre « Conséquence » (« ecran »), avec ou sans effet réel. */
+interface RetourChoix { jours?: [number, number]; texte: string; ecran?: boolean; effets?: Effets; gain?: Record<string, number> }
+/** Une fenêtre « Conséquence » qui ne trouve pas sa place en 30 jours finit dans la cloche ; son effet vaut quand même. */
+const CONSEQUENCE_ATTENTE_MAX = 30;
+function majConsequences(): void {
+  const dus = (jeu.echos ?? []).filter((x) => horloge.jour >= x.jour);
+  for (const r of dus) {
+    const e = r.ecran && r.ev !== undefined ? evenementParId(r.ev) : undefined;
+    if (e && r.o !== undefined && horloge.jour < r.jour + CONSEQUENCE_ATTENTE_MAX) {
+      if (evenement?.ouvert || jeu.alerteEvt || fenetreAttend() || agitation()) continue;
+      jeu.echos = jeu.echos!.filter((x) => x !== r);
+      const stocks = appliquerRetour(r);
+      jeu.derniereFenetre = horloge.jour;
+      horloge.bloquer("suite_choix", true);
+      evenement?.consequence(e, r.o, tr(r.texte), { effets: r.effets ?? {}, stocks, sansLigne: true }, () => horloge.bloquer("suite_choix", false));
+      return;
+    }
+    jeu.echos = jeu.echos!.filter((x) => x !== r);
+    appliquerRetour(r);
+    journal.ajouter("info", tr(r.titre), tr(r.texte));
+  }
+}
+/** Effets réels d'une suite ; rend les stocks vraiment changés (une perte ne dépasse jamais le stock). */
+function appliquerRetour(r: { effets?: Effets; gain?: Record<string, number> }): Record<string, number> {
+  const k = 3.5 * multAnnee(horloge.jour), delta: Record<string, number> = {};
+  const F: ["a" | "m" | "c", "aristocrates" | "miliciens" | "clerge"][] = [["a", "aristocrates"], ["m", "miliciens"], ["c", "clerge"]];
+  for (const [c, f] of F) if (r.effets?.[c]) jeu.influence[f] = Math.max(0, Math.min(100, jeu.influence[f] + r.effets[c]! * k));
+  if (r.effets?.p) jeu.effrayer(r.effets.p * k, "Événements");
+  for (const [g, v] of Object.entries(r.gain ?? {})) {
+    const s = g as Stock, avant = jeu.stocks[s];
+    jeu.stocks[s] = Math.max(0, avant + v);
+    const d = Math.round(jeu.stocks[s] - avant);
+    if (d) delta[s] = d;
+    if (d < 0) jeu.noter("Événements", { [s]: -d });
+  }
+  return delta;
+}
+function evenementParId(id: string): Evenement | undefined {
+  return SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? EV_GENERIQUES.find((x) => x.id === id) ?? (secretDe(id)?.evenement as Evenement | undefined);
+}
 const ESPACE_FENETRES = 15;
 function fenetreAttend(): boolean {
   return horloge.jour < (jeu.derniereFenetre ?? -1e9) + (SC.metteur?.reglages?.ecartMin ?? ESPACE_FENETRES);

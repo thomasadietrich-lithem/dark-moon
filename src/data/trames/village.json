@@ -295,11 +295,15 @@
       },
       "morts": 1,
       "retour": {
+       "texte": "Vous avez menacé la petite-fille de Fulbert. Il a tout dit et tout donné, puis il s'est pendu.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez menacé la petite-fille de Fulbert. Il a tout dit et tout donné, puis il s'est pendu."
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
       }
      }
     ],
@@ -314,11 +318,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Vous avez laissé du temps à Fulbert. Il a parlé d'Orsange toute une nuit, et il a pleuré.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez laissé du temps à Fulbert. Il a parlé d'Orsange toute une nuit, et il a pleuré."
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
       }
      }
     ],
@@ -331,16 +339,21 @@
      {
       "role": "pire",
       "retour": {
+       "texte": "Vous avez interdit de parler du village. Le nom d'Orsange apparaît chaque matin sur une porte différente.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez interdit de parler du village. Le nom d'Orsange apparaît chaque matin sur une porte différente."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_peu_bucheron.png"
+   "gravure": "g_peu_bucheron.png",
+   "critique": true
   },
   {
    "id": "vi_registre",
@@ -364,6 +377,13 @@
       "role": "dur",
       "gain": {
        "or": 15
+      },
+      "retour": {
+       "texte": "Vous avez vendu la page à ceux qu'elle accusait. Ils l'ont mangée devant vous.",
+       "jours": [
+        15,
+        30
+       ]
       }
      }
     ],
@@ -376,7 +396,18 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Vous avez fait lire la page d'Orsange sur la place. Honteuses, des familles rendent le pain qu'on n'avait pas livré.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "nourriture": 9
+       }
+      }
      }
     ],
     [
@@ -386,7 +417,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez recollé la page sur Orsange. Une troisième page s'est décollée, et elle porte un autre nom de village.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -413,6 +451,13 @@
       "role": "dur",
       "gain": {
        "or": 14
+      },
+      "retour": {
+       "texte": "Vous avez pris l'argent des lettres d'Orsange. C'étaient des pièces d'enfants, trouées pour en faire des colliers.",
+       "jours": [
+        15,
+        30
+       ]
       }
      }
     ],
@@ -425,7 +470,18 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Vous aviez fait porter du pain sur la vieille route. Il a disparu, et on a laissé du bois coupé à la place.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "bois": 9
+       }
+      }
      }
     ],
     [
@@ -435,7 +491,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez brûlé les lettres d'Orsange. Un habitant avait reconnu l'écriture de sa sœur.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -465,11 +528,15 @@
       },
       "morts": 1,
       "retour": {
+       "texte": "Vous avez fait pendre Hersende. Le lendemain, onze orphelins attendaient leur repas devant sa porte.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez fait pendre Hersende. Le lendemain, onze orphelins attendaient leur repas devant sa porte."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ],
@@ -484,11 +551,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Hersende a parlé devant tous. Elle récite chaque matin les noms d'Orsange, et elle nourrit encore les orphelins.",
        "jours": [
         30,
         45
        ],
-       "texte": "Hersende a parlé devant tous. Elle récite chaque matin les noms d'Orsange, et elle nourrit encore les orphelins."
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
       }
      }
     ],
@@ -502,16 +573,21 @@
       "role": "pire",
       "morts": 1,
       "retour": {
+       "texte": "Vous avez caché la signature d'Hersende. La foule a accusé un autre homme, et elle l'a battu à mort.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez caché la signature d'Hersende. La foule a accusé un autre homme, et elle l'a battu à mort."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_mil_pendu.png"
+   "gravure": "g_mil_pendu.png",
+   "critique": true
   },
   {
    "id": "vi_toux",
@@ -537,11 +613,15 @@
        "or": 12
       },
       "retour": {
+       "texte": "Vous avez muré les trois derniers habitants d'Orsange. On les a entendus frapper pendant quatre jours.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez muré les trois derniers habitants d'Orsange. On les a entendus frapper pendant quatre jours."
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
       }
      }
     ],
@@ -559,11 +639,15 @@
        "population": 3
       },
       "retour": {
+       "texte": "Vous avez logé les trois habitants d'Orsange à l'écart. Ils ne toussent plus, et ils vivent avec vous.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez logé les trois habitants d'Orsange à l'écart. Ils ne toussent plus, et ils vivent avec vous."
+       "ecran": true,
+       "gain": {
+        "population": 1
+       }
       }
      }
     ],
@@ -577,16 +661,21 @@
       "role": "pire",
       "morts": 2,
       "retour": {
+       "texte": "Vous avez ramené les trois malades d'Orsange sans attendre. La fièvre a tué deux de vos habitants.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez ramené les trois malades d'Orsange sans attendre. La fièvre a tué deux de vos habitants."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_lie_puits.png"
+   "gravure": "g_lie_puits.png",
+   "critique": true
   },
   {
    "id": "vi_orphelins",
@@ -609,6 +698,17 @@
       "role": "dur",
       "gain": {
        "bois": 14
+      },
+      "retour": {
+       "texte": "Vous faites travailler les onze orphelins contre un repas. L'un d'eux est mort, et dix bols attendent devant votre porte.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
       }
      }
     ],
@@ -621,7 +721,14 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Les onze orphelins mangent à votre table. Ils laissent toujours une place vide, pour Hersende.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -631,7 +738,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez fait enlever les bols des orphelins. Ils tendent maintenant leurs mains, sans un mot.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -658,6 +772,13 @@
       "role": "dur",
       "gain": {
        "or": 7
+      },
+      "retour": {
+       "texte": "Vous avez fait payer chaque nom gravé. Le mur porte dix noms, et les autres attendent d'être payés.",
+       "jours": [
+        15,
+        30
+       ]
       }
      }
     ],
@@ -670,7 +791,15 @@
       "p": -2
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Le graveur a écrit les quatre-vingt-trois noms. Un homme a posé la main sur le sien, et il a souri.",
+       "jours": [
+        0,
+        0
+       ],
+       "ecran": true
+      }
      }
     ],
     [
@@ -680,7 +809,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez interdit de graver les noms d'Orsange. Les habitants les donnent à leurs enfants.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -707,6 +843,17 @@
       "role": "dur",
       "gain": {
        "or": 9
+      },
+      "retour": {
+       "texte": "Le marchand de cartes a raconté que vous l'avez volé. Les autres marchands demandent d'être payés d'avance.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "or": -4
+       }
       }
      }
     ],
@@ -719,7 +866,14 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "La vieille carte montre un puits, un four et une école à Orsange. Quelqu'un y a dessiné un cœur.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -729,7 +883,14 @@
       "p": 1
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez laissé partir le marchand de cartes. On a retrouvé ses cartes brûlées, mais pas lui.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -798,6 +959,21 @@
   "Le laisser partir": "Let him go",
   "L'homme aux cartes": "The Man with the Maps",
   "Un marchand vend de vieilles cartes où le village existe encore. Il demande cher, et il veut savoir pourquoi elles vous intéressent.": "A merchant sells old maps on which the village still exists. He asks a high price, and he wants to know why they interest you.",
-  "Le nom d'Orsange est revenu sur les cartes. Quelqu'un l'a écrit en grand, pour qu'aucun couteau ne suffise.": "The name of Orsange is back on the maps. Someone wrote it large, so that no knife could ever be enough."
+  "Le nom d'Orsange est revenu sur les cartes. Quelqu'un l'a écrit en grand, pour qu'aucun couteau ne suffise.": "The name of Orsange is back on the maps. Someone wrote it large, so that no knife could ever be enough.",
+  "Vous avez vendu la page à ceux qu'elle accusait. Ils l'ont mangée devant vous.": "You sold the page to those it accused. They ate it in front of you.",
+  "Vous avez fait lire la page d'Orsange sur la place. Honteuses, des familles rendent le pain qu'on n'avait pas livré.": "You had the Orsange page read in the square. Ashamed, families are giving back the bread that was never delivered.",
+  "Vous avez recollé la page sur Orsange. Une troisième page s'est décollée, et elle porte un autre nom de village.": "You glued the Orsange page back down. A third page has come loose, and it bears another village's name.",
+  "Vous avez pris l'argent des lettres d'Orsange. C'étaient des pièces d'enfants, trouées pour en faire des colliers.": "You took the money from the Orsange letters. They were children's coins, pierced to make necklaces.",
+  "Vous aviez fait porter du pain sur la vieille route. Il a disparu, et on a laissé du bois coupé à la place.": "You had bread left on the old road. It is gone, and cut wood was left in its place.",
+  "Vous avez brûlé les lettres d'Orsange. Un habitant avait reconnu l'écriture de sa sœur.": "You burned the Orsange letters. One of your people had recognised his sister's handwriting.",
+  "Vous faites travailler les onze orphelins contre un repas. L'un d'eux est mort, et dix bols attendent devant votre porte.": "You make the eleven orphans work for a meal. One of them died, and ten bowls wait at your door.",
+  "Les onze orphelins mangent à votre table. Ils laissent toujours une place vide, pour Hersende.": "The eleven orphans eat at your table. They always leave one seat empty, for Hersende.",
+  "Vous avez fait enlever les bols des orphelins. Ils tendent maintenant leurs mains, sans un mot.": "You had the orphans' bowls removed. They now hold out their hands, without a word.",
+  "Vous avez fait payer chaque nom gravé. Le mur porte dix noms, et les autres attendent d'être payés.": "You charged for every name carved. The wall bears ten names, and the others are waiting to be paid for.",
+  "Le graveur a écrit les quatre-vingt-trois noms. Un homme a posé la main sur le sien, et il a souri.": "The engraver carved all eighty-three names. A man laid his hand on his own, and smiled.",
+  "Vous avez interdit de graver les noms d'Orsange. Les habitants les donnent à leurs enfants.": "You forbade carving the names of Orsange. People are giving them to their children.",
+  "Le marchand de cartes a raconté que vous l'avez volé. Les autres marchands demandent d'être payés d'avance.": "The map seller told everyone you robbed him. The other merchants now ask to be paid in advance.",
+  "La vieille carte montre un puits, un four et une école à Orsange. Quelqu'un y a dessiné un cœur.": "The old map shows a well, an oven and a school in Orsange. Someone drew a heart on it.",
+  "Vous avez laissé partir le marchand de cartes. On a retrouvé ses cartes brûlées, mais pas lui.": "You let the map seller go. His maps were found burnt, but he was not."
  }
 }

@@ -91,12 +91,12 @@
   },
   {
    "id": "in_peur",
-   "texte": "Faire descendre la Peur à 25, avec des braseros et des victoires",
+   "texte": "Faire descendre la Peur à 30, avec des braseros et des victoires",
    "categorie": "def",
    "difficulte": 3,
    "mesure": {
     "type": "peur_sous",
-    "seuil": 25
+    "seuil": 30
    },
    "action_attendue": "construction",
    "ampleur": "projet"
@@ -243,11 +243,15 @@
       "role": "dur",
       "morts": 1,
       "retour": {
+       "texte": "Vous avez remis Josselin de garde sans qu'il dorme. Il est tombé du rempart, et il est mort.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez remis Josselin de garde sans qu'il dorme. Il est tombé du rempart, et il est mort."
+       "ecran": true,
+       "effets": {
+        "p": 0.7
+       }
       }
      }
     ],
@@ -262,11 +266,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Vous avez laissé dormir Josselin. Sa fille guérit, et il a repris la garde.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez laissé dormir Josselin. Sa fille guérit, et il a repris la garde."
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
       }
      }
     ],
@@ -279,16 +287,21 @@
      {
       "role": "pire",
       "retour": {
+       "texte": "Vous avez renvoyé Josselin chez lui. Il ne dort toujours pas, et sa fille se cache quand il rentre.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez renvoyé Josselin chez lui. Il ne dort toujours pas, et sa fille se cache quand il rentre."
+       "ecran": true,
+       "effets": {
+        "p": 0.5
+       }
       }
      }
     ]
    ],
-   "gravure": "g_mil_garde.png"
+   "gravure": "g_mil_garde.png",
+   "critique": true
   },
   {
    "id": "in_perrine",
@@ -311,11 +324,15 @@
       "role": "dur",
       "morts": 1,
       "retour": {
+       "texte": "Vous avez chassé Perrine pour calmer la foule. On a retrouvé son corps sur la route.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez chassé Perrine pour calmer la foule. On a retrouvé son corps sur la route."
+       "ecran": true,
+       "effets": {
+        "p": 0.7
+       }
       }
      }
     ],
@@ -330,11 +347,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Vous avez logé Perrine près des gardes. Elle dort enfin, et la foule ne l'accuse plus.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez logé Perrine près des gardes. Elle dort enfin, et la foule ne l'accuse plus."
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
       }
      }
     ],
@@ -348,16 +369,21 @@
       "role": "pire",
       "morts": 1,
       "retour": {
+       "texte": "Vous avez laissé la foule décider pour Perrine. Elle a été battue à mort.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez laissé la foule décider pour Perrine. Elle a été battue à mort."
+       "ecran": true,
+       "effets": {
+        "p": 0.5
+       }
       }
      }
     ]
    ],
-   "gravure": "g_chambre.png"
+   "gravure": "g_chambre.png",
+   "critique": true
   },
   {
    "id": "in_pavot",
@@ -380,11 +406,15 @@
       "role": "dur",
       "morts": 1,
       "retour": {
+       "texte": "Vous avez donné le sirop à tout le monde. Un enfant de deux ans ne s'est pas réveillé.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez donné le sirop à tout le monde. Un enfant de deux ans ne s'est pas réveillé."
+       "ecran": true,
+       "effets": {
+        "p": 0.7
+       }
       }
      }
     ],
@@ -399,11 +429,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Vous avez gardé le sirop pour les adultes. Ils ont dormi à tour de rôle, près des enfants.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez gardé le sirop pour les adultes. Ils ont dormi à tour de rôle, près des enfants."
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
       }
      }
     ],
@@ -416,16 +450,21 @@
      {
       "role": "pire",
       "retour": {
+       "texte": "Vous avez fait jeter le sirop. Une mère épuisée s'est endormie près du feu, et sa maison a brûlé.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez fait jeter le sirop. Une mère épuisée s'est endormie près du feu, et sa maison a brûlé."
+       "ecran": true,
+       "effets": {
+        "p": 0.5
+       }
       }
      }
     ]
    ],
-   "gravure": "g_cle_offrande.png"
+   "gravure": "g_cle_offrande.png",
+   "critique": true
   },
   {
    "id": "in_verrous",
@@ -448,6 +487,17 @@
       "role": "dur",
       "gain": {
        "or": 11
+      },
+      "retour": {
+       "texte": "Les pauvres n'ont pas pu payer votre taxe sur les verrous. On a frappé à leurs portes, et l'une d'elles s'est ouverte.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 0.5
+       }
       }
      }
     ],
@@ -460,7 +510,14 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Chaque porte ferme, même chez les pauvres. Une vieille femme garde sa clé dans la main pour dormir.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -470,7 +527,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez renvoyé le marchand de verrous. Des familles poussent leurs lits contre la porte, chaque soir.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -497,6 +561,13 @@
       "role": "dur",
       "gain": {
        "bois": 12
+      },
+      "retour": {
+       "texte": "Vous avez pris le bois des familles pour les remparts. Le père qui cassait le berceau y veille, sans feu.",
+       "jours": [
+        15,
+        30
+       ]
       }
      }
     ],
@@ -509,7 +580,18 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Avec votre bois, les familles se sont éclairées toute la nuit. Le père a réparé le berceau.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
+      }
      }
     ],
     [
@@ -519,7 +601,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Des familles ont tout brûlé pour s'éclairer. Elles dorment maintenant à même le sol, dans le noir.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -544,7 +633,14 @@
       "c": 3
      },
      {
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez brûlé la liste de Perrine. Quelqu'un en avait fait une copie, et elle est clouée sur votre porte.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -557,7 +653,14 @@
       "c": -2
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Perrine a sa tombe, et tout le monde sait qu'elle montait la garde. Des voisins ont repris sa ronde.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -567,7 +670,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez rendu la liste de Perrine aux voisins. Ils se cherchent maintenant un autre coupable.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -595,6 +705,13 @@
       "role": "dur",
       "gain": {
        "or": 6
+      },
+      "retour": {
+       "texte": "Ceux qui n'ont pas pu payer l'entrée de la veillée ont écouté les chansons derrière la porte.",
+       "jours": [
+        15,
+        30
+       ]
       }
      }
     ],
@@ -608,7 +725,15 @@
       "p": -2
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Autour du grand feu, tout le monde s'est endormi en même temps. C'est la première fois depuis des semaines.",
+       "jours": [
+        0,
+        0
+       ],
+       "ecran": true
+      }
      }
     ],
     [
@@ -618,7 +743,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez interdit de sortir la nuit. Les gens se parlent d'une maison à l'autre, en tapant sur les murs.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -645,6 +777,17 @@
       "role": "dur",
       "gain": {
        "nou": 6
+      },
+      "retour": {
+       "texte": "Vous avez fait abattre le chien. Cette nuit, on a frappé à une porte, et personne n'avait été prévenu.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 0.5
+       }
       }
      }
     ],
@@ -657,7 +800,18 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Le chien vit à la porte, avec les gardes. Il a aboyé, et les gardes ont eu le temps de prendre leurs lances.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
+      }
      }
     ],
     [
@@ -667,7 +821,14 @@
       "p": 2
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Les voisins se sont battus à cause du chien. Son maître a la mâchoire cassée, et le chien aboie toujours.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -680,7 +841,7 @@
   "Depuis neuf nuits, on frappe aux portes de la citadelle. Personne ne dort, et des familles préparent leur départ. Ramenez le calme avant qu'elles s'en aillent.": "For nine nights, something has been knocking at the citadel gates. Nobody sleeps, and families are packing. Bring back calm before they leave.",
   "La cabane du veilleur": "The Watchman's Hut",
   "Explorer la cabane du veilleur, d'où viennent les coups": "Explore the watchman's hut, where the knocking comes from",
-  "Faire descendre la Peur à 25, avec des braseros et des victoires": "Bring Fear down to 25, with braziers and victories",
+  "Faire descendre la Peur à 30, avec des braseros et des victoires": "Bring Fear down to 30, with braziers and victories",
   "Détruire les morts qui frappent aux portes": "Destroy the dead who knock at the gates",
   "Détruire la grande bande qui marche sur la citadelle": "Destroy the great band marching on the citadel",
   "Vous avez remis Josselin de garde sans qu'il dorme. Il est tombé du rempart, et il est mort.": "You put Josselin back on watch without sleep. He fell from the wall and died.",
@@ -732,6 +893,21 @@
   "Laisser les voisins s'arranger": "Let the neighbours sort it out",
   "Le chien qui aboie": "The Barking Dog",
   "Un chien aboie chaque nuit, juste avant les coups. Il prévient toute la rue, et il empêche les enfants de dormir.": "A dog barks every night, just before the knocking. It warns the whole street, and it keeps the children awake.",
-  "Cette nuit, personne n'a frappé. Au matin, il a fallu réveiller les gardes, et vous n'avez puni personne.": "Tonight, nobody knocked. In the morning the guards had to be woken, and you punished no one."
+  "Cette nuit, personne n'a frappé. Au matin, il a fallu réveiller les gardes, et vous n'avez puni personne.": "Tonight, nobody knocked. In the morning the guards had to be woken, and you punished no one.",
+  "Les pauvres n'ont pas pu payer votre taxe sur les verrous. On a frappé à leurs portes, et l'une d'elles s'est ouverte.": "The poor could not pay your tax on locks. Something knocked on their doors, and one of them opened.",
+  "Chaque porte ferme, même chez les pauvres. Une vieille femme garde sa clé dans la main pour dormir.": "Every door locks, even among the poor. An old woman sleeps with her key in her hand.",
+  "Vous avez renvoyé le marchand de verrous. Des familles poussent leurs lits contre la porte, chaque soir.": "You sent the lock seller away. Families push their beds against the door every evening.",
+  "Vous avez pris le bois des familles pour les remparts. Le père qui cassait le berceau y veille, sans feu.": "You took the families' wood for the ramparts. The father who was breaking the cradle stands watch there, without a fire.",
+  "Avec votre bois, les familles se sont éclairées toute la nuit. Le père a réparé le berceau.": "With your wood, the families had light all night long. The father has mended the cradle.",
+  "Des familles ont tout brûlé pour s'éclairer. Elles dorment maintenant à même le sol, dans le noir.": "Families burned everything they had for light. They now sleep on the bare floor, in the dark.",
+  "Vous avez brûlé la liste de Perrine. Quelqu'un en avait fait une copie, et elle est clouée sur votre porte.": "You burned Perrine's list. Someone had copied it, and it is nailed to your door.",
+  "Perrine a sa tombe, et tout le monde sait qu'elle montait la garde. Des voisins ont repris sa ronde.": "Perrine has her grave, and everyone knows she was keeping watch. Neighbours have taken over her rounds.",
+  "Vous avez rendu la liste de Perrine aux voisins. Ils se cherchent maintenant un autre coupable.": "You gave Perrine's list to the neighbours. They are now looking for someone else to blame.",
+  "Ceux qui n'ont pas pu payer l'entrée de la veillée ont écouté les chansons derrière la porte.": "Those who could not pay to join the vigil listened to the songs from behind the door.",
+  "Autour du grand feu, tout le monde s'est endormi en même temps. C'est la première fois depuis des semaines.": "Around the great fire, everyone fell asleep at the same time. It is the first time in weeks.",
+  "Vous avez interdit de sortir la nuit. Les gens se parlent d'une maison à l'autre, en tapant sur les murs.": "You forbade going out at night. People talk from house to house by tapping on the walls.",
+  "Vous avez fait abattre le chien. Cette nuit, on a frappé à une porte, et personne n'avait été prévenu.": "You had the dog killed. Last night something knocked on a door, and no one had been warned.",
+  "Le chien vit à la porte, avec les gardes. Il a aboyé, et les gardes ont eu le temps de prendre leurs lances.": "The dog lives at the gate with the guards. It barked, and the guards had time to grab their spears.",
+  "Les voisins se sont battus à cause du chien. Son maître a la mâchoire cassée, et le chien aboie toujours.": "The neighbours fought over the dog. Its owner has a broken jaw, and the dog still barks."
  }
 }

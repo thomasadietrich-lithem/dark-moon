@@ -314,7 +314,7 @@ test("partie du jour : même graine, même météo et mêmes tirages, quelle que
 test("choix moraux des parties libres : trois par intrigue, sortie neutre, conséquence, jamais sautés", () => {
   type Suite = { role?: string; retour?: { texte?: string } } | undefined;
   for (const t of TRAMES) {
-    const choix = t.evenements.filter((e) => e.o.some((o) => (o[3] as Suite)?.retour));
+    const choix = t.evenements.filter((e) => (e as { critique?: boolean }).critique);
     if (!choix.length) continue; // trame d'essai
     assert.equal(choix.length, 3, `${t.id} : ${choix.map((e) => e.id)}`);
     for (const e of choix) {
@@ -332,6 +332,28 @@ test("choix moraux des parties libres : trois par intrigue, sortie neutre, cons�
   const cal = batirCalendrier(7, m);
   assert.equal(prochaine(cal, m, etat)?.id, "a");
   assert.equal(prochaine(cal, m, { ...etat, faits: new Set(["a"]) }), null, "sans rattrape, l'ouverture passée ne revient pas");
+});
+
+test("conséquences des parties libres (D114) : une option neutre n'est jamais punie, un écran a toujours un effet, tout est traduit", () => {
+  type Retour = { texte: string; jours?: [number, number]; ecran?: boolean; effets?: Record<string, number>; gain?: Record<string, number> };
+  const lots = [...TRAMES.map((t) => t.evenements), LIEUX_SECRETS.map((l) => l.evenement)];
+  for (const evs of lots) for (const e of evs) {
+    for (const o of e.o) {
+      const s = o[3] as { role?: string; retour?: Retour } | undefined, r = s?.retour;
+      if (!r) continue;
+      assert.ok(r.texte.split(/\s+/).length <= 30, `${e.id} : suite trop longue`);
+      const immediat = r.jours?.[1] === 0;
+      if (r.ecran && !immediat) assert.ok(Object.keys({ ...r.effets, ...r.gain }).length, `${e.id} : écran sans effet`);
+      if (r.effets || r.gain) assert.ok(r.ecran && !immediat, `${e.id} : effet jamais montré au joueur`);
+      if (s!.role === "neutre") {
+        assert.ok(Object.values(r.effets ?? {}).every((v) => v < 0), `${e.id} : sortie neutre punie (Peur ou faction)`);
+        assert.ok(Object.values(r.gain ?? {}).every((v) => v > 0), `${e.id} : sortie neutre punie (perte)`);
+      }
+    }
+  }
+  // presque tout événement a une suite : c'est la demande de Thomas (2026-12-25)
+  const tous = lots.flat(), avec = tous.filter((e) => e.o.some((o) => (o[3] as { retour?: Retour } | undefined)?.retour));
+  assert.ok(avec.length / tous.length > 0.95, `${avec.length} sur ${tous.length}`);
 });
 
 test("parties libres : chaque événement qui tue garde une option sans mort (D99), et la course a ses quatre arrivées", () => {

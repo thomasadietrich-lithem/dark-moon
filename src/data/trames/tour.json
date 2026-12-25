@@ -235,6 +235,13 @@
       "role": "dur",
       "gain": {
        "bois": 12
+      },
+      "retour": {
+       "texte": "Vous avez pris les plans de la tour chez Gerbert. Il vient chaque jour dire aux maçons qu'il manque une page.",
+       "jours": [
+        15,
+        30
+       ]
       }
      }
     ],
@@ -247,7 +254,18 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Gerbert est venu vérifier vos murs avec ses plans. Il a évité une erreur, et du bois a été économisé.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "bois": 10
+       }
+      }
      }
     ],
     [
@@ -257,7 +275,18 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous bâtissez sans les plans de Gerbert. Un mur était de travers, et il a fallu le refaire.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "bois": -7
+       }
+      }
      }
     ]
    ],
@@ -288,11 +317,15 @@
       },
       "morts": 1,
       "retour": {
+       "texte": "Vous avez laissé emmurer Aliette dans la tour. Son mari a posé la dernière pierre, puis il a quitté le chantier.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez laissé emmurer Aliette dans la tour. Son mari a posé la dernière pierre, puis il a quitté le chantier."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ],
@@ -307,11 +340,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Vous avez payé de vraies fondations. La tour tient, et Aliette apporte le repas aux maçons.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez payé de vraies fondations. La tour tient, et Aliette apporte le repas aux maçons."
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
       }
      }
     ],
@@ -324,16 +361,21 @@
      {
       "role": "pire",
       "retour": {
+       "texte": "Vous n'avez rien dit aux maçons. Aliette s'est enfuie de nuit, et personne ne l'a revue.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous n'avez rien dit aux maçons. Aliette s'est enfuie de nuit, et personne ne l'a revue."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_bat_carriere.png"
+   "gravure": "g_bat_carriere.png",
+   "critique": true
   },
   {
    "id": "to_lits",
@@ -356,6 +398,17 @@
       "role": "dur",
       "gain": {
        "bois": 18
+      },
+      "retour": {
+       "texte": "Vous avez pris les lits des malades pour la tour. Ils ont dormi par terre, et la fièvre s'est étendue.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
       }
      }
     ],
@@ -371,6 +424,13 @@
       "role": "neutre",
       "gain": {
        "bois": 5
+      },
+      "retour": {
+       "texte": "Les malades ont gardé leurs lits. L'un d'eux est guéri, et il porte des pierres au chantier.",
+       "jours": [
+        15,
+        30
+       ]
       }
      }
     ],
@@ -381,7 +441,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Le bois humide du deuxième étage craque toute la nuit. Les maçons disent que la tour se plaint.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -412,11 +479,15 @@
       },
       "morts": 1,
       "retour": {
+       "texte": "Vous avez laissé grimper Aubin. Il est tombé du quatrième étage, et il est mort.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez laissé grimper Aubin. Il est tombé du quatrième étage, et il est mort."
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
       }
      }
     ],
@@ -431,11 +502,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Vous avez payé un charpentier à la place d'Aubin. L'enfant lui passe ses outils, depuis le sol.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez payé un charpentier à la place d'Aubin. L'enfant lui passe ses outils, depuis le sol."
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
       }
      }
     ],
@@ -448,16 +523,21 @@
      {
       "role": "pire",
       "retour": {
+       "texte": "Vous avez renvoyé Aubin. Il est revenu grimper la nuit, seul, et il s'est cassé les deux jambes.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez renvoyé Aubin. Il est revenu grimper la nuit, seul, et il s'est cassé les deux jambes."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_bat_scierie.png"
+   "gravure": "g_bat_scierie.png",
+   "critique": true
   },
   {
    "id": "to_soupe",
@@ -480,6 +560,13 @@
       "role": "dur",
       "gain": {
        "nou": 16
+      },
+      "retour": {
+       "texte": "Vous avez donné la part des vieux aux maçons. Une vieille femme demande du travail au chantier, pour manger.",
+       "jours": [
+        15,
+        30
+       ]
       }
      }
     ],
@@ -492,7 +579,14 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Tout le monde a mangé, et la tour monte. Les vieux préparent eux-mêmes la soupe des maçons.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -502,7 +596,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez refusé la double part aux maçons. L'un d'eux s'est évanoui sur l'échelle.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -532,11 +633,15 @@
        "nou": 10
       },
       "retour": {
+       "texte": "Vous avez fermé les portes devant douze personnes. Le guetteur les a regardées mourir, et il ne monte plus.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez fermé les portes devant douze personnes. Le guetteur les a regardées mourir, et il ne monte plus."
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
       }
      }
     ],
@@ -554,11 +659,15 @@
        "population": 4
       },
       "retour": {
+       "texte": "Vos volontaires ont ramené les gens que le guetteur avait vus. Quatre d'entre eux ont choisi de rester.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vos volontaires ont ramené les gens que le guetteur avait vus. Quatre d'entre eux ont choisi de rester."
+       "ecran": true,
+       "gain": {
+        "population": 2
+       }
       }
      }
     ],
@@ -571,16 +680,21 @@
      {
       "role": "pire",
       "retour": {
+       "texte": "Le guetteur a crié, et les morts l'ont entendu aussi. Trois personnes seulement ont atteint vos portes.",
        "jours": [
         30,
         45
        ],
-       "texte": "Le guetteur a crié, et les morts l'ont entendu aussi. Trois personnes seulement ont atteint vos portes."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_evt_guetteur.png"
+   "gravure": "g_evt_guetteur.png",
+   "critique": true
   },
   {
    "id": "to_ombre",
@@ -603,6 +717,13 @@
       "role": "dur",
       "gain": {
        "nou": 14
+      },
+      "retour": {
+       "texte": "Vous avez pris le champ de Guillemette. Elle s'assoit chaque jour à la limite de l'ombre.",
+       "jours": [
+        15,
+        30
+       ]
       }
      }
     ],
@@ -616,7 +737,18 @@
       "c": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Guillemette a son nouveau champ, en plein soleil. Elle vous apporte la première gerbe de blé.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "nourriture": 9
+       }
+      }
      }
     ],
     [
@@ -626,7 +758,14 @@
       "p": 2
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez dit à Guillemette d'attendre l'été. L'ombre de la tour a encore grandi.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -653,6 +792,13 @@
       "role": "dur",
       "gain": {
        "or": 6
+      },
+      "retour": {
+       "texte": "Les tambours couvrent la voix dans le mur. Quand ils s'arrêtent, elle chante au même rythme.",
+       "jours": [
+        15,
+        30
+       ]
       }
      }
     ],
@@ -665,7 +811,14 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Vous avez fait ouvrir le mur, et Aliette a une tombe. Son mari est revenu, et il a semé des fleurs.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -675,7 +828,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez dit que la voix d'Aliette était le vent. Les ouvriers répondent maintenant à ses chansons.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -702,6 +862,13 @@
       "role": "dur",
       "gain": {
        "or": 8
+      },
+      "retour": {
+       "texte": "Vous avez vendu les places autour du feu de la tour. Les pauvres l'ont regardé d'en bas.",
+       "jours": [
+        15,
+        30
+       ]
       }
      }
     ],
@@ -714,7 +881,18 @@
       "p": -2
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Des voyageurs ont vu votre feu en haut de la tour. Ils ont marché trois nuits, et ils demandent un toit.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "population": 2
+       }
+      }
      }
     ],
     [
@@ -724,7 +902,14 @@
       "p": 2
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez interdit le feu sur la tour. Quelqu'un y monte quand même une bougie, chaque soir.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -751,6 +936,17 @@
       "role": "dur",
       "gain": {
        "nou": 8
+      },
+      "retour": {
+       "texte": "Vous avez tué les corbeaux de la tour. Une bande est passée tout près, et rien ne vous a prévenu.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ],
@@ -763,7 +959,18 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Les corbeaux de la tour se sont envolés d'un coup. Une heure plus tard, une bande passait, et les portes étaient fermées.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
+      }
      }
     ],
     [
@@ -773,7 +980,14 @@
       "p": 2
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez chassé les corbeaux à coups de pierres. Ils se sont posés sur les toits du cimetière.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -847,6 +1061,27 @@
   "Les chasser à coups de pierres": "Drive them off with stones",
   "Les corbeaux du dernier étage": "The Crows on the Top Floor",
   "Des corbeaux nichent dans la tour. Ils s'envolent une heure avant chaque attaque, mais ils mangent les semences.": "Crows are nesting in the tower. They take flight an hour before every attack, but they eat the seed grain.",
-  "La tour a cinq étages, et un toit. Tout le pays la voit, et vous connaissez le prix de chaque marche.": "The tower has five floors and a roof. The whole land can see it, and you know the price of every step."
+  "La tour a cinq étages, et un toit. Tout le pays la voit, et vous connaissez le prix de chaque marche.": "The tower has five floors and a roof. The whole land can see it, and you know the price of every step.",
+  "Vous avez pris les plans de la tour chez Gerbert. Il vient chaque jour dire aux maçons qu'il manque une page.": "You took the tower plans from Gerbert's house. He comes every day to tell the masons a page is missing.",
+  "Gerbert est venu vérifier vos murs avec ses plans. Il a évité une erreur, et du bois a été économisé.": "Gerbert came to check your walls against his plans. He prevented a mistake, and wood was saved.",
+  "Vous bâtissez sans les plans de Gerbert. Un mur était de travers, et il a fallu le refaire.": "You are building without Gerbert's plans. A wall was crooked, and it had to be redone.",
+  "Vous avez pris les lits des malades pour la tour. Ils ont dormi par terre, et la fièvre s'est étendue.": "You took the beds of the sick for the tower. They slept on the ground, and the fever spread.",
+  "Les malades ont gardé leurs lits. L'un d'eux est guéri, et il porte des pierres au chantier.": "The sick kept their beds. One of them has recovered, and he carries stones to the site.",
+  "Le bois humide du deuxième étage craque toute la nuit. Les maçons disent que la tour se plaint.": "The damp wood of the second floor cracks all night long. The masons say the tower is complaining.",
+  "Vous avez donné la part des vieux aux maçons. Une vieille femme demande du travail au chantier, pour manger.": "You gave the old people's share to the masons. An old woman is asking for work on the site, so she can eat.",
+  "Tout le monde a mangé, et la tour monte. Les vieux préparent eux-mêmes la soupe des maçons.": "Everyone has eaten, and the tower is rising. The old people make the masons' soup themselves.",
+  "Vous avez refusé la double part aux maçons. L'un d'eux s'est évanoui sur l'échelle.": "You refused the masons a double share. One of them fainted on the ladder.",
+  "Vous avez pris le champ de Guillemette. Elle s'assoit chaque jour à la limite de l'ombre.": "You took Guillemette's field. Every day she sits at the edge of the shade.",
+  "Guillemette a son nouveau champ, en plein soleil. Elle vous apporte la première gerbe de blé.": "Guillemette has her new field, in full sun. She brings you the first sheaf of wheat.",
+  "Vous avez dit à Guillemette d'attendre l'été. L'ombre de la tour a encore grandi.": "You told Guillemette to wait for summer. The tower's shadow has grown even longer.",
+  "Les tambours couvrent la voix dans le mur. Quand ils s'arrêtent, elle chante au même rythme.": "The drums drown out the voice in the wall. When they stop, it sings to the same beat.",
+  "Vous avez fait ouvrir le mur, et Aliette a une tombe. Son mari est revenu, et il a semé des fleurs.": "You had the wall opened, and Aliette has a grave. Her husband came back, and he sowed flowers.",
+  "Vous avez dit que la voix d'Aliette était le vent. Les ouvriers répondent maintenant à ses chansons.": "You said Aliette's voice was the wind. The workers now sing back to her.",
+  "Vous avez vendu les places autour du feu de la tour. Les pauvres l'ont regardé d'en bas.": "You sold the places around the fire on the tower. The poor watched it from below.",
+  "Des voyageurs ont vu votre feu en haut de la tour. Ils ont marché trois nuits, et ils demandent un toit.": "Travellers saw your fire at the top of the tower. They walked for three nights, and they ask for a roof.",
+  "Vous avez interdit le feu sur la tour. Quelqu'un y monte quand même une bougie, chaque soir.": "You banned the fire on the tower. Someone still carries a candle up there every evening.",
+  "Vous avez tué les corbeaux de la tour. Une bande est passée tout près, et rien ne vous a prévenu.": "You killed the crows in the tower. A band passed very close, and nothing warned you.",
+  "Les corbeaux de la tour se sont envolés d'un coup. Une heure plus tard, une bande passait, et les portes étaient fermées.": "The crows in the tower all took flight at once. An hour later a band passed by, and the gates were shut.",
+  "Vous avez chassé les corbeaux à coups de pierres. Ils se sont posés sur les toits du cimetière.": "You drove off the crows with stones. They have settled on the roofs of the graveyard."
  }
 }

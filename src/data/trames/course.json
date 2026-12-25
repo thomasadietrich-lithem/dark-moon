@@ -294,11 +294,15 @@
       },
       "morts": 2,
       "retour": {
+       "texte": "Vous avez laissé quatre vieillards au bord du chemin. Deux sont morts, et personne n'a revu les autres.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez laissé quatre vieillards au bord du chemin. Deux sont morts, et personne n'a revu les autres."
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
       }
      }
     ],
@@ -313,11 +317,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Les quatre vieillards ont voyagé dans votre charrette. Ils trient maintenant les graines.",
        "jours": [
         30,
         45
        ],
-       "texte": "Les quatre vieillards ont voyagé dans votre charrette. Ils trient maintenant les graines."
+       "ecran": true,
+       "gain": {
+        "nourriture": 7
+       }
       }
      }
     ],
@@ -331,16 +339,21 @@
       "role": "pire",
       "morts": 1,
       "retour": {
+       "texte": "La colonne a marché au pas des vieillards, et elle a dormi dehors. Un enfant est mort de fièvre.",
        "jours": [
         30,
         45
        ],
-       "texte": "La colonne a marché au pas des vieillards, et elle a dormi dehors. Un enfant est mort de fièvre."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_lie_route.png"
+   "gravure": "g_lie_route.png",
+   "critique": true
   },
   {
    "id": "av_grenier",
@@ -366,11 +379,15 @@
       },
       "morts": 1,
       "retour": {
+       "texte": "Vous avez fait enfumer le grenier de Basse-Rive. La famille est sortie, mais le père est mort étouffé.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez fait enfumer le grenier de Basse-Rive. La famille est sortie, mais le père est mort étouffé."
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
       }
      }
     ],
@@ -388,11 +405,15 @@
        "population": 2
       },
       "retour": {
+       "texte": "La famille du grenier a mangé, puis elle a ouvert. Elle vit maintenant à la citadelle.",
        "jours": [
         30,
         45
        ],
-       "texte": "La famille du grenier a mangé, puis elle a ouvert. Elle vit maintenant à la citadelle."
+       "ecran": true,
+       "gain": {
+        "population": 1
+       }
       }
      }
     ],
@@ -405,16 +426,21 @@
      {
       "role": "pire",
       "retour": {
+       "texte": "Vous avez laissé la famille dans son grenier. Les morts l'ont trouvée.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez laissé la famille dans son grenier. Les morts l'ont trouvée."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_bat_champs.png"
+   "gravure": "g_bat_champs.png",
+   "critique": true
   },
   {
    "id": "av_marais",
@@ -440,11 +466,15 @@
       },
       "morts": 1,
       "retour": {
+       "texte": "Vous avez envoyé Colin seul dans les marais. Il a planté les repères, puis il s'est noyé.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez envoyé Colin seul dans les marais. Il a planté les repères, puis il s'est noyé."
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
       }
      }
     ],
@@ -459,11 +489,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Vos deux hommes ont ramené Colin des marais. Ils ont aussi retrouvé le corps de son frère.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vos deux hommes ont ramené Colin des marais. Ils ont aussi retrouvé le corps de son frère."
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
       }
      }
     ],
@@ -476,16 +510,21 @@
      {
       "role": "pire",
       "retour": {
+       "texte": "Vous avez interdit les marais à Colin. Il y est allé seul, une nuit, chercher son frère.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez interdit les marais à Colin. Il y est allé seul, une nuit, chercher son frère."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_lie_gue.png"
+   "gravure": "g_lie_gue.png",
+   "critique": true
   },
   {
    "id": "av_semer",
@@ -509,6 +548,17 @@
       "role": "dur",
       "gain": {
        "or": 15
+      },
+      "retour": {
+       "texte": "Vous avez vendu les graines au plus riche. Il les revend une par une, et les champs restent nus.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ],
@@ -521,7 +571,18 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Les graines que vous avez gardées ont poussé. Les champs donnent plus que le mois de nourriture espéré.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "nourriture": 12
+       }
+      }
      }
     ],
     [
@@ -531,7 +592,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Chacun s'est servi dans les graines. Il n'en reste plus une, et les champs sont vides.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -558,6 +626,13 @@
       "role": "dur",
       "gain": {
        "nou": 8
+      },
+      "retour": {
+       "texte": "Vous avez pris les graines du panier sans rien dire. Son petit-fils a reconnu le panier dans vos réserves.",
+       "jours": [
+        15,
+        30
+       ]
       }
      }
     ],
@@ -570,7 +645,14 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Vos hommes ont enterré les vieillards laissés au bord du chemin. On a semé leurs graines sur la tombe.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -580,7 +662,14 @@
       "p": 2
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez laissé le panier au bord du chemin. Les graines ont germé dedans, et personne n'ose y toucher.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -608,6 +697,13 @@
       "role": "dur",
       "gain": {
        "bois": 8
+      },
+      "retour": {
+       "texte": "Vous avez forcé les peureux à sortir. L'un d'eux s'est perdu dans la brume, à cent pas des murs.",
+       "jours": [
+        15,
+        30
+       ]
       }
      }
     ],
@@ -620,7 +716,18 @@
       "p": -2
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Une colonne perdue a suivi le tambour du forgeron jusqu'aux portes. Tout le monde est rentré.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
+      }
      }
     ],
     [
@@ -630,7 +737,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Les peureux restent enfermés. Ils ont cloué leurs volets, et leurs enfants ne sortent plus.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -657,6 +771,17 @@
       "role": "dur",
       "gain": {
        "nou": 10
+      },
+      "retour": {
+       "texte": "Vous avez fait empoisonner les sacs de graines. Les rats sont morts, et une petite fille a perdu la vue.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
       }
      }
     ],
@@ -672,6 +797,13 @@
       "role": "neutre",
       "gain": {
        "nou": 3
+      },
+      "retour": {
+       "texte": "Le chasseur de rats a vidé les réserves de leurs rats. Il apprend maintenant son métier aux enfants.",
+       "jours": [
+        15,
+        30
+       ]
       }
      }
     ],
@@ -682,7 +814,18 @@
       "p": 2
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez compté sur les chats contre les rats. Les chats ont disparu, et des sacs entiers sont vides.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "nourriture": -5
+       }
+      }
      }
     ]
    ],
@@ -746,6 +889,18 @@
   "Laisser faire les chats": "Leave it to the cats",
   "Les rats dans les sacs": "Rats in the Sacks",
   "Les rats mangent les graines. On propose d'empoisonner les sacs, mais les enfants y mettent les mains.": "Rats are eating the seeds. Someone suggests poisoning the sacks, but children put their hands in them.",
-  "Les graines sont à l'abri, et on a commencé à semer. Dans les quatre villages, des familles rouvrent les volets.": "The seeds are safe, and sowing has begun. In the four villages, families are opening their shutters again."
+  "Les graines sont à l'abri, et on a commencé à semer. Dans les quatre villages, des familles rouvrent les volets.": "The seeds are safe, and sowing has begun. In the four villages, families are opening their shutters again.",
+  "Vous avez vendu les graines au plus riche. Il les revend une par une, et les champs restent nus.": "You sold the seeds to the richest man. He resells them one by one, and the fields stay bare.",
+  "Les graines que vous avez gardées ont poussé. Les champs donnent plus que le mois de nourriture espéré.": "The seeds you kept have grown. The fields give more than the month of food you hoped for.",
+  "Chacun s'est servi dans les graines. Il n'en reste plus une, et les champs sont vides.": "Everyone helped themselves to the seeds. Not one is left, and the fields are empty.",
+  "Vous avez pris les graines du panier sans rien dire. Son petit-fils a reconnu le panier dans vos réserves.": "You took the seeds from the basket and said nothing. The old man's grandson recognised the basket in your stores.",
+  "Vos hommes ont enterré les vieillards laissés au bord du chemin. On a semé leurs graines sur la tombe.": "Your men buried the old people left by the road. Their seeds were sown on the grave.",
+  "Vous avez laissé le panier au bord du chemin. Les graines ont germé dedans, et personne n'ose y toucher.": "You left the basket by the road. The seeds sprouted inside, and no one dares touch it.",
+  "Vous avez forcé les peureux à sortir. L'un d'eux s'est perdu dans la brume, à cent pas des murs.": "You forced the frightened to go out. One of them got lost in the mist, a hundred paces from the walls.",
+  "Une colonne perdue a suivi le tambour du forgeron jusqu'aux portes. Tout le monde est rentré.": "A lost column followed the blacksmith's drum to the gates. Everyone came home.",
+  "Les peureux restent enfermés. Ils ont cloué leurs volets, et leurs enfants ne sortent plus.": "The frightened stay locked in. They nailed their shutters closed, and their children no longer go out.",
+  "Vous avez fait empoisonner les sacs de graines. Les rats sont morts, et une petite fille a perdu la vue.": "You had the seed sacks poisoned. The rats are dead, and a little girl has lost her sight.",
+  "Le chasseur de rats a vidé les réserves de leurs rats. Il apprend maintenant son métier aux enfants.": "The rat catcher has rid the stores of rats. He is now teaching the children his trade.",
+  "Vous avez compté sur les chats contre les rats. Les chats ont disparu, et des sacs entiers sont vides.": "You counted on the cats against the rats. The cats are gone, and whole sacks are empty."
  }
 }

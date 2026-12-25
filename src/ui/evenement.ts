@@ -524,7 +524,7 @@ export class FenetreEvenement {
    * Suite d'un choix « ? » (Thomas, 2026-12-22 10 h 52) : une petite fenêtre dit ce qui est arrivé, puis les effets réels.
    * Un seul bouton ; le temps reste arrêté.
    */
-  consequence(e: Evenement, i: number, texte: string, r: { effets: Effets; stocks: Record<string, number> }, fin: () => void): void {
+  consequence(e: Evenement, i: number, texte: string, r: { effets: Effets; stocks: Record<string, number>; sansLigne?: boolean }, fin: () => void): void {
     this.direct = true;
     this.ouvrir({ ...e, ty: "B", tx: texte, o: [[tr("Continuer"), {}, {}]] }, "", () => fin());
     const L = this.let;
@@ -550,8 +550,9 @@ export class FenetreEvenement {
       rg.appendChild(sp);
     }
     for (const k of ["a", "m", "c", "p"] as const) if (r.effets[k]) rg.insertAdjacentHTML("beforeend", fx(k, r.effets));
-    if (!rg.childElementCount) rg.innerHTML = `<span class="fr">${tr("Rien ne change.")}</span>`;
-    L.querySelector("p")?.after(rg);
+    // D114 : une suite sans effet n'affiche aucune ligne d'effets
+    if (!rg.childElementCount && !r.sansLigne) rg.innerHTML = `<span class="fr">${tr("Rien ne change.")}</span>`;
+    if (rg.childElementCount) L.querySelector("p")?.after(rg);
     this.ajuster();
   }
 

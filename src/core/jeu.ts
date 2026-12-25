@@ -892,7 +892,7 @@ export class Jeu {
   /** C463 : crânes abattus au début de l'objectif en cours (mesure « ennemis_elimines »). */
   cranesAuDebut?: number;
   /** Choix durs (2026-12-22) : lignes de la cloche à venir, jour tiré à la graine ; gardées dans la sauvegarde. */
-  echos?: { jour: number; titre: string; texte: string }[];
+  echos?: { jour: number; titre: string; texte: string; /** D114 : événement et option d'origine, pour la fenêtre « Conséquence ». */ ev?: string; o?: number; ecran?: boolean; effets?: { a?: number; m?: number; c?: number; p?: number }; gain?: Record<string, number> }[];
   /** s05 rév. 54 : bandes détruites (toutes, par famille) à l'ouverture de l'objectif en cours. */
   detruitesAuDebut?: { total: number; fam: Partial<Record<string, number>> };
   /** s05 rév. 54 : vagues finales (une bande à la fois) : bande en vie, jour de la mort de la précédente, cases de sortie. */

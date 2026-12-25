@@ -217,11 +217,15 @@
      {
       "role": "dur",
       "retour": {
+       "texte": "Vous avez questionné le veilleur jusqu'au soir. Il répète un seul nom : Anselme, le portier mort au printemps.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez questionné le veilleur jusqu'au soir. Il répète un seul nom : Anselme, le portier mort au printemps."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ],
@@ -236,11 +240,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Le moulage des traces montre un pied nu et une canne. Anselme, le portier mort, marchait avec une canne.",
        "jours": [
         30,
         45
        ],
-       "texte": "Le moulage des traces montre un pied nu et une canne. Anselme, le portier mort, marchait avec une canne."
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
       }
      }
     ],
@@ -253,16 +261,21 @@
      {
       "role": "pire",
       "retour": {
+       "texte": "Vous avez laissé le jeune veilleur dans la boue. Il y est encore, et il ne sait toujours pas son nom.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez laissé le jeune veilleur dans la boue. Il y est encore, et il ne sait toujours pas son nom."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_amb_hiver.png"
+   "gravure": "g_amb_hiver.png",
+   "critique": true
   },
   {
    "id": "qp_cuisine",
@@ -289,11 +302,15 @@
       "role": "dur",
       "morts": 1,
       "retour": {
+       "texte": "Vous avez fait brûler la loge d'Anselme, le portier mort. Sa veuve était à l'intérieur, et elle est morte.",
        "jours": [
         30,
         45
        ],
-       "texte": "Vous avez fait brûler la loge d'Anselme, le portier mort. Sa veuve était à l'intérieur, et elle est morte."
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
       }
      }
     ],
@@ -308,11 +325,15 @@
      {
       "role": "neutre",
       "retour": {
+       "texte": "Le garde de la loge a vu Anselme, le portier mort, manger dans son assiette. Il refuse d'y retourner.",
        "jours": [
         30,
         45
        ],
-       "texte": "Le garde de la loge a vu Anselme, le portier mort, manger dans son assiette. Il refuse d'y retourner."
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
       }
      }
     ],
@@ -325,16 +346,21 @@
      {
       "role": "pire",
       "retour": {
+       "texte": "La veuve du portier Anselme sert deux assiettes de plus. Elle dit que son mari mort amène des amis.",
        "jours": [
         30,
         45
        ],
-       "texte": "La veuve du portier Anselme sert deux assiettes de plus. Elle dit que son mari mort amène des amis."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_evt_guetteur.png"
+   "gravure": "g_evt_guetteur.png",
+   "critique": true
   },
   {
    "id": "qp_sergent",
@@ -355,7 +381,14 @@
       "p": -2
      },
      {
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez repris la clé à Bastien de force. Il a gardé le morceau de chemise, et il le serre la nuit.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -367,7 +400,19 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Le verrou est neuf, et la clé de Bastien n'ouvre plus rien. Il a dormi deux jours, puis il a repris son service.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": -1,
+        "m": -1
+       }
+      }
      }
     ],
     [
@@ -378,7 +423,14 @@
       "m": 1
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez laissé la clé au sergent Bastien. On l'a vu cette nuit, debout devant la porte, les yeux fermés.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -404,7 +456,14 @@
       "m": 1
      },
      {
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez enfermé le fossoyeur pour rien. Pendant ce temps, on a creusé une troisième tombe.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -416,7 +475,14 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Vous avez fait remplir de pierres la tombe d'Anselme. Une seule pierre a bougé depuis.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -427,7 +493,18 @@
       "c": 1
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez laissé les tombes ouvertes. Au matin, la petite tombe d'enfant était occupée.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 2
+       }
+      }
      }
     ]
    ],
@@ -452,7 +529,14 @@
       "m": -2
      },
      {
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez pris la clé, et laissé l'enfant sous la glace. Des habitants disent qu'il a refermé la main.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -465,7 +549,14 @@
       "c": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "L'enfant de la mare a une tombe. Une femme est venue le reconnaître, d'un pays où l'on a peur de parler.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -475,7 +566,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "La glace de la mare a fondu. La clé et l'enfant n'y sont plus, et des pas mouillés vont vers la porte.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -526,16 +624,21 @@
       "role": "pire",
       "morts": 1,
       "retour": {
+       "texte": "La foule a choisi un coupable sans vous. Elle a tué un boiteux, qui n'avait pas pu s'enfuir.",
        "jours": [
         30,
         45
        ],
-       "texte": "La foule a choisi un coupable sans vous. Elle a tué un boiteux, qui n'avait pas pu s'enfuir."
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
       }
      }
     ]
    ],
-   "gravure": "g_evt_fc90.png"
+   "gravure": "g_evt_fc90.png",
+   "critique": true
   },
   {
    "id": "qp_veille",
@@ -556,7 +659,18 @@
       "c": 3
      },
      {
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez donné sa veuve au portier mort. Ils ouvrent la porte ensemble, maintenant.",
+       "jours": [
+        6,
+        12
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
      }
     ],
     [
@@ -569,7 +683,14 @@
       "c": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Vous avez relevé Anselme de son service. Il a posé ses clés, et il s'est couché dans sa tombe.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -579,7 +700,14 @@
       "p": 3
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez laissé Anselme ouvrir la porte. Les morts sont entrés, et chacun a retrouvé sa maison.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -605,7 +733,14 @@
       "a": 1
      },
      {
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez enfermé les filles de Perrette avec elle. La plus jeune apprend à parler dans une cellule.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -617,7 +752,14 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Perrette est libre, avec ses filles. Elle a dépensé votre bourse pour une serrure à leur porte.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -627,7 +769,14 @@
       "p": 4
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Perrette est toujours aux fers, et tout le monde sait qu'elle est innocente. Ses filles dorment contre le mur.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -654,7 +803,15 @@
       "gain": {
        "or": 9
       },
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez vendu la graisse retrouvée sur les gonds. L'acheteur en a fait des bougies, et elles éclairent votre temple.",
+       "jours": [
+        0,
+        0
+       ],
+       "ecran": true
+      }
      }
     ],
     [
@@ -666,7 +823,14 @@
       "p": -1
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Les gonds sont propres, et les portes grincent de nouveau. Les habitants dorment mieux avec ce bruit.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -676,7 +840,14 @@
       "p": 2
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous n'avez rien dit sur la graisse des gonds. Cette nuit, la porte s'est ouverte sans un bruit.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -701,7 +872,14 @@
       "p": -3
      },
      {
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Les onze verrous des nobles ferment maintenant la porte. Ils ont mis leur vieille nourrice devant leur maison, pour garder.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
@@ -713,7 +891,18 @@
       "p": -2
      },
      {
-      "role": "neutre"
+      "role": "neutre",
+      "retour": {
+       "texte": "Au chaud, la vieille nourrice a retrouvé la raison. Elle a vu le portier mort, et elle sait à quelle heure il vient.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
+      }
      }
     ],
     [
@@ -724,7 +913,14 @@
       "p": 2
      },
      {
-      "role": "pire"
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez laissé la nourrice dehors. Au matin, elle n'y était plus, et les onze verrous étaient ouverts.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
@@ -866,7 +1062,28 @@
   "Cette nuit, on a graissé tous les gonds du pays, jusqu'à ceux des maisons. Le boucher a reconnu de la graisse humaine.": "Last night every hinge in the land was greased, even those of the houses. The butcher recognised human fat.",
   "Ne plus en parler": "Say no more about it",
   "Les nobles ont posé onze verrous sur leur maison, et laissé leur vieille nourrice dehors. Elle a perdu la raison, et dort contre leur porte.": "The nobles have put eleven bolts on their house, and left their old nurse outside. She has lost her mind, and sleeps against their door.",
-  "La laisser dehors": "Leave her outside"
+  "La laisser dehors": "Leave her outside",
+  "Vous avez repris la clé à Bastien de force. Il a gardé le morceau de chemise, et il le serre la nuit.": "You took the key from Bastien by force. He kept the scrap of shirt, and clutches it at night.",
+  "Le verrou est neuf, et la clé de Bastien n'ouvre plus rien. Il a dormi deux jours, puis il a repris son service.": "The lock is new, and Bastien's key opens nothing now. He slept for two days, then went back on duty.",
+  "Vous avez laissé la clé au sergent Bastien. On l'a vu cette nuit, debout devant la porte, les yeux fermés.": "You let Sergeant Bastien keep the key. He was seen last night, standing at the gate with his eyes shut.",
+  "Vous avez enfermé le fossoyeur pour rien. Pendant ce temps, on a creusé une troisième tombe.": "You locked up the gravedigger for nothing. Meanwhile, a third grave was dug.",
+  "Vous avez fait remplir de pierres la tombe d'Anselme. Une seule pierre a bougé depuis.": "You had Anselme's grave filled with stones. Only one stone has moved since.",
+  "Vous avez laissé les tombes ouvertes. Au matin, la petite tombe d'enfant était occupée.": "You left the graves open. In the morning, the small child's grave was occupied.",
+  "Vous avez pris la clé, et laissé l'enfant sous la glace. Des habitants disent qu'il a refermé la main.": "You took the key and left the child under the ice. People say he has closed his hand.",
+  "L'enfant de la mare a une tombe. Une femme est venue le reconnaître, d'un pays où l'on a peur de parler.": "The child from the pond has a grave. A woman came to identify him, from a country where people are afraid to talk.",
+  "La glace de la mare a fondu. La clé et l'enfant n'y sont plus, et des pas mouillés vont vers la porte.": "The ice on the pond has melted. The key and the child are gone, and wet footprints lead to the gate.",
+  "Vous avez donné sa veuve au portier mort. Ils ouvrent la porte ensemble, maintenant.": "You gave the dead gatekeeper his widow. They open the gate together now.",
+  "Vous avez relevé Anselme de son service. Il a posé ses clés, et il s'est couché dans sa tombe.": "You relieved Anselme of his duty. He put down his keys, and lay down in his grave.",
+  "Vous avez laissé Anselme ouvrir la porte. Les morts sont entrés, et chacun a retrouvé sa maison.": "You let Anselme open the gate. The dead came in, and each one found his own house.",
+  "Vous avez enfermé les filles de Perrette avec elle. La plus jeune apprend à parler dans une cellule.": "You locked up Perrette's daughters with her. The youngest is learning to talk in a cell.",
+  "Perrette est libre, avec ses filles. Elle a dépensé votre bourse pour une serrure à leur porte.": "Perrette is free, with her daughters. She spent your purse on a lock for their door.",
+  "Perrette est toujours aux fers, et tout le monde sait qu'elle est innocente. Ses filles dorment contre le mur.": "Perrette is still in irons, and everyone knows she is innocent. Her daughters sleep against the wall.",
+  "Vous avez vendu la graisse retrouvée sur les gonds. L'acheteur en a fait des bougies, et elles éclairent votre temple.": "You sold the grease found on the hinges. The buyer made candles from it, and they light your temple.",
+  "Les gonds sont propres, et les portes grincent de nouveau. Les habitants dorment mieux avec ce bruit.": "The hinges are clean, and the doors creak again. People sleep better with that noise.",
+  "Vous n'avez rien dit sur la graisse des gonds. Cette nuit, la porte s'est ouverte sans un bruit.": "You said nothing about the grease on the hinges. Last night the gate opened without a sound.",
+  "Les onze verrous des nobles ferment maintenant la porte. Ils ont mis leur vieille nourrice devant leur maison, pour garder.": "The nobles' eleven locks now secure the gate. They put their old nurse in front of their house, to keep watch.",
+  "Au chaud, la vieille nourrice a retrouvé la raison. Elle a vu le portier mort, et elle sait à quelle heure il vient.": "Now that she is warm, the old nurse has her wits back. She has seen the dead gatekeeper, and knows when he comes.",
+  "Vous avez laissé la nourrice dehors. Au matin, elle n'y était plus, et les onze verrous étaient ouverts.": "You left the nurse outside. In the morning she was gone, and the eleven locks were open."
  },
  "rythme": "etapes"
 }
