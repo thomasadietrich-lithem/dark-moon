@@ -48,6 +48,7 @@ import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu } from "./core/jeu";
 import { etatSable, joursReference, tempsObjectif, pasEmballement, peurEmballement, seuilEmballement } from "./core/sablier";
 import { IMPATIENCE_JOURS } from "./data/temps";
+import { FETE, FIN_CHANTIER, OR_OBJECTIF } from "./data/recompenses";
 import { etoilesFin, mortsInevitables } from "./core/jeu";
 import { cleComparaison, mieuxQue, score } from "./core/score";
 import { chargerReperes, type Reperes } from "./telemetry/reperes";
@@ -72,6 +73,7 @@ import { variationDe } from "./data/cartes";
 import { Devoilement } from "./ui/devoilement";
 import { FINAL, OBJECTIFS, chargerObjectifs, type EtatObjectif } from "./data/objectifs";
 import { WidgetObjectif } from "./ui/objectif";
+import type { GainFete } from "./ui/fete";
 import { AlerteFamine } from "./ui/alerte";
 import { ecrire, effacer, lire } from "./core/sauvegarde";
 import { ANNONCE_DEPART, ARMES_DEGATS, PROVOCATION_ATTENTE, PURIFICATION_JOUR, Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
@@ -194,7 +196,7 @@ window.addEventListener("contextmenu", (e) => {
 /** Dernier son de mort pendant une attaque (au plus un tous les 5 jours). */
 let sonMortRavage = -99;
 // fil d'actualité (Thomas, 2026-12-18) : alertes, objectifs, astuces et messages, à relire
-const journal = new Journal(() => dateTexte(horloge.jour));
+const journal = new Journal(() => horloge.jour, dateTexte, dateMois);
 const paysage = new Paysage(); // C123 : paysage obligatoire
 {
   // or dépensé : toute dépense voulue (payer) fait sonner la bourse
@@ -1701,7 +1703,11 @@ function finirChantiers(): void {
       jeu.caisses.push({ stock: or ? "or" : "nourriture", gain: or ? 3 + 2 * k : 5 + 3 * k, x: NaN, y: NaN, tuile: f.tuile, butin: true, pose: horloge.jour, clignote: false });
     }
   }
+  // ce que chaque région rapportait avant : le premier gain annoncé est ce que le chantier ajoute vraiment
+  const fini = jeu.chantiers.some((c) => horloge.jour >= c.debut + c.duree);
+  const avant = fini ? { prod: new Map(jeu.productionParCase().map((p) => [p.tuile, p.n])), logement: jeu.logement() } : null;
   for (const c of jeu.avance(horloge.jour)) {
+    if (avant && (c.type === "construction" || c.type === "brasero" || c.type === "tour")) finVisible(c, avant);
     // fil SONS (Thomas, 2026-12-20 18 h 20) : une escouade levée sonne comme une revendication
     if (c.type === "escouade") { son.jouer("revendication", 0.8); rejoindreCombat(); }
     else if (c.type !== "decouverte" && c.type !== "prise") son.jouer("batiment_termine");
@@ -1718,6 +1724,41 @@ function finirChantiers(): void {
       map.batiments.set(c.tuile, { picto: map.fiches[c.tuile].ressource ?? "maison", niveau: c.niveau ?? 1 });
     }
   }
+}
+
+/** Fin d'un chantier (lot 2 de l'audit joueur, Thomas, 2026-12-25) : poussière, reflet, puis ce qu'il rapporte. */
+function finVisible(c: Chantier, avant: { prod: Map<number, number>; logement: number }): void {
+  const f = map.fiches[c.tuile];
+  if (!f || map.hidden.has(c.tuile)) return;
+  const t = performance.now() / 1000;
+  const cit = c.tuile === map.citadelle;
+  const nom = c.type !== "construction" ? null
+    : cit ? peintureCitadelle(c.tuile, jeu.base.citadelle ?? 1, jeu.base.maisons ?? 0, centreCase(c.tuile)) : peintureCase(c.tuile, c.niveau ?? 1);
+  map.fins.push({ nom, x: f.x, y: f.y, l: c.type === "construction" ? 60 : 34, t0: t });
+  // après les autres nombres qui montent déjà de cette région, pour ne pas les recouvrir
+  const pris = map.gains.filter((g) => Math.hypot((g.x ?? f.x) - f.x, (g.y ?? f.y) - f.y) < 20).map((g) => g.t0 + 1.1);
+  const place = { t0: Math.max(t + FIN_CHANTIER * 0.55, ...pris), x: f.x, y: f.y };
+  const p = jeu.productionParCase().find((x) => x.tuile === c.tuile);
+  const plus = p ? p.n - (avant.prod.get(c.tuile) ?? 0) : 0;
+  if (p && plus > 0) map.gains.push({ picto: PICTO_STOCK[p.stock], quantite: plus, suffixe: ` / ${tr("mois")}`, ...place });
+  const lits = jeu.logement() - avant.logement;
+  if (cit && lits > 0) map.gains.push({ picto: "maison", quantite: lits, ...place, x: f.x + 34 }); // à côté des nombres du mois
+}
+
+/** Gain d'un objectif atteint : celui du scénario, sinon un peu d'or selon l'âge ; le dernier objectif donne la victoire. */
+function recompenserObjectif(): void {
+  const o = OBJECTIFS[jeu.objectif];
+  const ecrit = (SC.objectifs.find((x) => x.id === o.id) as { gain?: Partial<Record<Stock, number>> } | undefined)?.gain;
+  const gain: Partial<Record<Stock, number>> = jeu.objectif >= OBJECTIFS.length - 1 ? {} : ecrit ?? { or: OR_OBJECTIF[Math.min(5, Math.max(1, jeu.age)) - 1] };
+  const vus: GainFete[] = [];
+  for (const [k, n] of Object.entries(gain) as [Stock, number][]) {
+    jeu.stocks[k] += n; // D71 : un gain de quête passe la place de la réserve
+    vus.push({ picto: PICTO_STOCK[k], quantite: n, cible: ressources?.caseDe(k) ?? null });
+    ressources?.arrivee(k, n, FETE.arrivee * 1000);
+  }
+  if (vus.length) jeu.noter("Objectif atteint", gain);
+  objectif?.celebrer(vus);
+  son.jouer("recherche_acquise", 0.8);
 }
 
 /** D68 : objectif « population » en cours : la région revendiquée amène ses habitants à la citadelle. */
@@ -2400,8 +2441,7 @@ function draw(): void {
       if (oc && jeu.objDebut[oc.id] === undefined) {
         jeu.objDebut[oc.id] = horloge.jour;
         compteursObjectif();
-        // fil SONS (Thomas, 2026-12-20 18 h 20) : objectif atteint, on passe au suivant
-        if (jeu.objectif > 0) son.jouer("recherche_acquise", 0.8);
+        // fil SONS (Thomas, 2026-12-20 18 h 20) : le son de réussite accompagne la fête (recompenserObjectif)
         // la vitesse choisie reste quand l'objectif change (Thomas, 2026-12-23, lot 1 de l'audit joueur ; remplace C173) ;
         // seule une nouvelle partie démarre à ×1
         if (jeu.objectif === 0) horloge.vitesse = VITESSES[0];
@@ -2448,6 +2488,7 @@ function draw(): void {
       } else if (!attend && jeu.objectif < OBJECTIFS.length && OBJECTIFS[jeu.objectif].mesure(eo) >= OBJECTIFS[jeu.objectif].but && (!objectif || objectif.peutPasser())) {
         jeu.objFin[OBJECTIFS[jeu.objectif].id] ??= horloge.jour;
         stats.track("objectif", { mode: jeu.mode, mission: jeu.mission, id: OBJECTIFS[jeu.objectif].id, rang: jeu.objectif + 1, jour: Math.round(horloge.jour - jeu.debutPartie) });
+        recompenserObjectif();
         jeu.objectif++;
         if (jeu.mode === "libre") sauterRemplis();
         objectif?.maj(eo, jeu.objectif);
@@ -4338,7 +4379,7 @@ function alerterEvenement(id: string, sur: string, duree = ALERTE_DUREE): void {
   jeu.alerteEvt = { id, sur, debut: horloge.jour, duree };
   son.jouer("alerte");
   const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? EV_GENERIQUES.find((x) => x.id === id) ?? secretDe(id)?.evenement;
-  journal.ajouter("alerte", e ? tr(e.t) : tr("Événement"), tr("Touchez le losange rouge."));
+  journal.ajouter("evenement", e ? tr(e.t) : tr("Événement"), tr("Touchez le losange rouge."));
 }
 /** C222 (Thomas, 2026-12-19 11 h 23) : l'événement est touché, la notification qui disait de le toucher s'en va. */
 function retirerNotifAlerte(id: string): void {
@@ -4842,7 +4883,7 @@ astuces.quandSupprime = (titre, texte) => journal.retirer(titre, texte);
 // pigeon voyageur pour les notifications ordinaires ; la clochette reste aux alertes (Thomas, 2026-12-18 22 h 33)
 let dernierPigeon = 0;
 journal.quandAjoute = (g) => {
-  if (g === "alerte" || performance.now() - dernierPigeon < 1500) return;
+  if (g === "alerte" || g === "evenement" || performance.now() - dernierPigeon < 1500) return;
   dernierPigeon = performance.now();
   son.jouer("notification");
 };

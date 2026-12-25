@@ -86,12 +86,18 @@ function couronne(palier: Palier): string {
     + [27, 50, 73].map((x) => `<circle cx="${x}" cy="${arc(98, x)}" r="2.1" fill="${e}" opacity=".7"/>`).join("") + "</svg>";
 }
 
-/** Bandeau courbe de la campagne, en haut du jeton ; le nom ne s'écrit que si le jeton est assez grand pour le lire. */
+/**
+ * Bandeau courbe de la campagne, en haut du jeton. En petit (écran de fin), la couleur seule ; dans le menu, un nom plus
+ * gros sur le même bandeau, pour qu'il se lise ; en grand (lecture), le nom sur le bandeau fin.
+ */
 function bandeau(campagne: Campagne | undefined, taille: number): string {
   if (!campagne) return "";
-  const c = CAMPAGNES[campagne], id = `sb${uid++}`, d = "M15.3,30 A40,40 0 0 1 84.7,30";
-  const nom = taille < 120 ? "" : `<text font-size="6" letter-spacing=".8" fill="#f3e6c4" font-family="'IM Fell English SC',Georgia,serif" text-anchor="middle" dominant-baseline="central"><textPath href="#${id}p" startOffset="50%">${tr(c.nom)}</textPath></text>`;
-  return `<svg viewBox="0 0 100 100"><defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.haut}"/><stop offset="1" stop-color="${c.bas}"/></linearGradient><path id="${id}p" d="${d}"/></defs><path d="${d}" fill="none" stroke="#2a1f16" stroke-width="10.4"/><path d="${d}" fill="none" stroke="url(#${id}g)" stroke-width="8.8"/>${nom}</svg>`;
+  const c = CAMPAGNES[campagne], id = `sb${uid++}`, menu = taille >= 80 && taille < 120;
+  const r = 40, angle = Math.PI / 3, epais = menu ? 9.6 : 8.8;
+  const x = r * Math.sin(angle), y = (50 - r * Math.cos(angle)).toFixed(1);
+  const d = `M${(50 - x).toFixed(1)},${y} A${r},${r} 0 0 1 ${(50 + x).toFixed(1)},${y}`;
+  const nom = taille < 80 ? "" : `<text font-size="${menu ? (900 / taille).toFixed(1) : 6}" letter-spacing="${menu ? 0.3 : 0.8}" fill="#f3e6c4" font-family="'IM Fell English SC',Georgia,serif" text-anchor="middle" dominant-baseline="central"><textPath href="#${id}p" startOffset="50%">${tr(c.nom)}</textPath></text>`;
+  return `<svg viewBox="0 0 100 100" style="overflow:visible"><defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.haut}"/><stop offset="1" stop-color="${c.bas}"/></linearGradient><path id="${id}p" d="${d}"/></defs><path d="${d}" fill="none" stroke="#2a1f16" stroke-width="${epais + 1.6}"/><path d="${d}" fill="none" stroke="url(#${id}g)" stroke-width="${epais}"/>${nom}</svg>`;
 }
 
 export function jeton(g: SuccesGagne, taille: number): string {

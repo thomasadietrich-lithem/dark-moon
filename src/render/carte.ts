@@ -31,7 +31,8 @@ const imgPoste = (s: string): HTMLImageElement | undefined => BRASERO.poste?.[s]
 import { dessinerEscouade } from "./escouades";
 import { barque, dessinerColonne, typeAllie } from "./troupes";
 import { PATROUILLE } from "../sim/patrouille";
-import { boiteCase, cadreRuine, dessinerBatiments, dessinerChantiers, dessinerLumieres, peintureCase } from "./batiments";
+import { boiteCase, cadreRuine, dessinerBatiments, dessinerChantiers, dessinerLumieres, imagePeinte, peintureCase } from "./batiments";
+import { dessinerFins, type FinChantier } from "./fin_chantier";
 import { dessinerLieux, dessinerLumieresLieux } from "./lieux";
 import type { LieuPose } from "../core/lieux";
 import { Rng } from "../core/rng";
@@ -140,7 +141,9 @@ export class AnimatedMap {
   private dernierTrou = 0;
   private nuagesVent: HTMLCanvasElement | null = null;
   private eclairciesBrume = new EclairciesBrume();
-  gains: { picto: string; quantite: number; t0: number; x?: number; y?: number }[] = [];
+  gains: { picto: string; quantite: number; t0: number; x?: number; y?: number; /** Écrit après le nombre (« / mois »). */ suffixe?: string }[] = [];
+  /** Chantiers qui viennent de finir : poussière et reflet (lot 2 de l'audit de l'expérience du joueur). */
+  fins: FinChantier[] = [];
   /** Caisses de prospection à ramasser (C219), en coordonnées de carte. */
   caisses: { stock: string; x: number; y: number; clignote?: boolean }[] = [];
   /** Cases dont le bâtiment est peint sur la carte : leur picto n'est plus dessiné. */
@@ -3020,10 +3023,12 @@ export class AnimatedMap {
       picto(g, C.stock, C.x + W * 0.42, C.y + b - W * 0.4, T * 0.42, 1, "couleur");
       g.restore();
     }
+    if (this.fins.length) this.fins = dessinerFins(g, this.fins, t, imagePeinte);
     this.gains = this.gains.filter((G) => t - G.t0 < 2.6);
     for (const G of this.gains) {
       const f = G.x !== undefined && G.y !== undefined ? { x: G.x, y: G.y + 28 * px } : this.fiches[this.citadelle];
       const age = t - G.t0;
+      if (age < 0) continue; // gain qui attend la fin du reflet
       const a = Math.min(1, age * 4, (2.6 - age) * 2);
       const y = f.y - 40 * px - age * 22 * px;
       const gros = G.quantite < 0 ? 1.35 : 1;
@@ -3036,7 +3041,7 @@ export class AnimatedMap {
       g.lineWidth = 3 * px;
       g.strokeStyle = "rgba(16,10,20,.9)";
       // C378 : un recul (Peur qui baisse) s'écrit « −N » en vert
-      const txt = G.quantite < 0 ? `\u2212${-G.quantite}` : `+${G.quantite}`;
+      const txt = G.quantite < 0 ? `\u2212${-G.quantite}` : `+${G.quantite}${G.suffixe ?? ""}`;
       g.fillStyle = G.quantite < 0 ? "#9fe39a" : G.picto === "crane" ? "#ff8a7a" : "#ffe6a0"; // D87 : Peur qui monte en rouge
       g.strokeText(txt, f.x + 4 * px * gros, y);
       g.fillText(txt, f.x + 4 * px * gros, y);

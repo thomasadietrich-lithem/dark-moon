@@ -134,7 +134,7 @@ if __name__ == "__main__":
         pb = OUT + "batiments.json"
         bj = json.load(open(pb))
         for nom, m in res.items():
-            if nom in bj["images"]:
+            if nom in bj["images"] and "intact" in m:
                 bj["images"][nom] = m["intact"]
         json.dump(bj, open(pb, "w"), ensure_ascii=False, indent=0)
     json.dump({k: {c: v for c, v in m.items() if c != "intact"} for k, m in res.items()}, open(p, "w"), indent=1)

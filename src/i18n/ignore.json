@@ -932,5 +932,14 @@
   "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. » Quatre mois après le début de reprendre, pour la frise qui noircit (Thomas, 21/12 : « 4-5 mois »), mais jamais moins d'un mois après l'ouverture de tenir. 2026-12-24 (D92) : deux mois au moins après l'ouverture de tenir, pour laisser le temps de faire des réserves.",
   "Thomas, 2026-12-24 17 h 10 (D92) : « On avait dit qu'on ferait durer la lune noire plusieurs mois. Le temps d'abattre les bandes de squelettes. » puis « On va la faire durer tant que l'objectif n'a pas été réalisé. Production de blé devient impossible. » De la nuit où elle se lève jusqu'à la victoire : ciel et frise noirs, Champs à 0. L'élevage et la pêche continuent.",
   "Thomas, 2026-12-24 17 h 11 (D93) : « légèrement augmenter le flux de squelettes sur l'objectif 9 ». 15 → 10 jours, toujours une bande à la fois et 2 crânes.",
-  "<div class=\"dureefin\">{0} min · {1} {2}{3}</div>"
+  "<div class=\"dureefin\">{0} min · {1} {2}{3}</div>",
+  "<button class=\"s{0}\" data-succes=\"{1}\">{2}<div><div class=\"n\">{3}</div><div class=\"c\">{4}</div>{5}</div></button>",
+  "M{0},{1} A{2},{3} 0 0 1 {4},{5}",
+  "<text font-size=\"{0}\" letter-spacing=\"{1}\" fill=\"#f3e6c4\" font-family=\"'IM Fell English SC',Georgia,serif\" text-anchor=\"middle\" dominant-baseline=\"central\"><textPath href=\"#{2}p\" startOffset=\"50%\">{3}</textPath></text>",
+  "<svg viewBox=\"0 0 64 64\"><defs><radialGradient id=\"fcire\" cx=\"38%\" cy=\"32%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#e0584a\"/><stop offset=\".5\" stop-color=\"#ad2a22\"/><stop offset=\"1\" stop-color=\"#6d1412\"/></radialGradient></defs>\n<path d=\"M32 3c6 0 8 4 13 6s10 3 12 9-1 9 1 14 4 8 1 14-9 5-13 9-8 7-14 6-8-4-14-5-11-2-14-8 1-10 0-15-4-9-1-15 9-5 14-9 9-6 15-6z\" fill=\"url(#fcire)\"/>\n<circle cx=\"32\" cy=\"32\" r=\"20\" fill=\"none\" stroke=\"#5c100f\" stroke-width=\"1.6\" opacity=\".75\"/><circle cx=\"32\" cy=\"33\" r=\"20\" fill=\"none\" stroke=\"#f08a78\" stroke-width=\".7\" opacity=\".5\"/>\n<g fill=\"#ffdf9a\" stroke=\"#5c100f\" stroke-width=\"1\" stroke-linejoin=\"round\"><path d=\"M19.5 41.5 17.5 26l7.5 6.5L32 20.5l7 12 7.5-6.5-2 15.5z\"/><path d=\"M20.5 43.6h23v3h-23z\"/></g></svg>",
+  "<li{0}><i style=\"color:{1}\">{2}</i><div><b>{3}{4}</b>{5}{6}</div><button class=\"ef\" data-i=\"{7}\" aria-label=\"{8}\">{9}</button></li>",
+  "<em>×{0}</em>",
+  "<li class=\"ms\">{0}</li>",
+  "<section class=\"{0}\"><h4>{1}</h4>{2}</section>",
+  "<h3>{0}</h3><button class=\"x\" aria-label=\"{1}\">{2}</button><div class=\"cols\">{3}{4}</div>"
 ]

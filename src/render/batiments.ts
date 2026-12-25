@@ -60,6 +60,37 @@ function image(nom: string): HTMLImageElement | null {
   return im.complete && im.naturalWidth ? im : null;
 }
 
+/** Image peinte et sa place sur la carte (reflet de fin de chantier) ; null tant qu'elle n'est pas chargée. */
+export function imagePeinte(nom: string): { im: HTMLImageElement; x: number; y: number; w: number; h: number; murs: { x: number; y: number; w: number; h: number } } | null {
+  const m = META.images[nom], im = m && image(nom);
+  return im ? { im, x: m.x, y: m.y, w: m.w, h: m.h, murs: murs(nom, im, m) } : null;
+}
+/** Cœur du bâtiment peint : les pixels opaques sans les 10 % les plus écartés (un arbre ou un chemin isolé ne compte pas). */
+const MURS = new Map<string, { x: number; y: number; w: number; h: number }>();
+function murs(nom: string, im: HTMLImageElement, m: { x: number; y: number; w: number; h: number }): { x: number; y: number; w: number; h: number } {
+  const cle = `${variationActive()}:${nom}`;
+  const deja = MURS.get(cle);
+  if (deja) return deja;
+  const L = 48, H = 48;
+  const c = document.createElement("canvas");
+  c.width = L; c.height = H;
+  const x = c.getContext("2d", { willReadFrequently: true })!;
+  x.drawImage(im, 0, 0, L, H);
+  const d = x.getImageData(0, 0, L, H).data;
+  const col = new Array<number>(L).fill(0), lig = new Array<number>(H).fill(0);
+  let n = 0;
+  for (let i = 0; i < L * H; i++) if (d[i * 4 + 3] > 150) { col[i % L]++; lig[Math.floor(i / L)]++; n++; }
+  const bornes = (t: number[]): [number, number] => {
+    let s = 0, a = 0, b = t.length;
+    for (let i = 0; i < t.length; i++) { if (s <= n * 0.1) a = i; s += t[i]; if (s < n * 0.9) b = i + 2; }
+    return [a / t.length, Math.min(1, b / t.length)];
+  };
+  const [x0, x1] = bornes(col), [y0, y1] = bornes(lig);
+  const r = n ? { x: m.x + x0 * m.w, y: m.y + y0 * m.h, w: (x1 - x0) * m.w, h: (y1 - y0) * m.h } : m;
+  MURS.set(cle, r);
+  return r;
+}
+
 /** Nom de l'image d'une case à ressource construite (niveau 1 à 3). */
 export function peintureCase(tuile: number, niveau: number): string | null {
   const nom = `case${tuile}_${Math.min(3, Math.max(1, niveau))}`;
