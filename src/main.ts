@@ -54,6 +54,7 @@ import { cleComparaison, mieuxQue, score } from "./core/score";
 import { chargerReperes, type Reperes } from "./telemetry/reperes";
 import { courbe, relever } from "./core/releves";
 import { decrocher, type ProfilSucces } from "./core/succes";
+import { bilanDesFaits, noterFaits } from "./core/faits";
 import { TRAMES } from "./data/trames";
 import { FenetreEvenement, gravureUrl } from "./ui/evenement";
 import { poserEcheanceFrise, poserLuneNoire, poserNoireEnCours } from "./render/frise";
@@ -512,6 +513,19 @@ function distanceMarche(x0: number, y0: number, x1: number, y1: number, a?: numb
     if (d > 0) return d;
   }
   return distanceDroite(x0, y0, x1, y1);
+}
+/** Une marche qui passe en barque ou sur un lac gelé, pour les succès « L'autre rive » et « Sur la glace ». */
+function passageEau(x0: number, y0: number, x1: number, y1: number, a: number, b: number): Escouade["passage"] {
+  const { pts } = map.chemin(x0, y0, x1, y1, a, b, true);
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1], [bx, by] = pts[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 6));
+    for (let k = 0; k < n; k++) {
+      const x = ax + ((bx - ax) * (k + 0.5)) / n, y = ay + ((by - ay) * (k + 0.5)) / n, r = map.regionAt(x, y);
+      if (r === null || r === undefined || !map.caseDEau(r)) continue;
+      if (map.gele ? map.surEau(x, y) : map.enBarque(x, y)) return map.gele ? "glace" : "barques";
+    }
+  }
+  return undefined;
 }
 function distanceDroite(x0: number, y0: number, x1: number, y1: number): number {
   const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(L / 6));
@@ -1172,6 +1186,7 @@ function choixPour(id: number): Choix[] {
           if (horloge.jour < jeu.impotExceptionnel + X.attente || jeu.regle("pas_impot")) return;
           jeu.impotExceptionnel = horloge.jour;
           jeu.stocks.or += gain;
+          jeu.faits.impots += gain;
           jeu.influence.aristocrates = Math.min(100, jeu.influence.aristocrates + X.aristocrates + X.aristocratesEnPlus * (jeu.impotsLeves ?? 0));
           jeu.impotsLeves = (jeu.impotsLeves ?? 0) + 1;
           jeu.effrayer(X.peur, "Impôts");
@@ -1485,6 +1500,7 @@ function jeuTap(mx: number, my: number): void {
         if (q && e.vers !== undefined) e.tuile = map.regionAt(q.x, q.y) ?? e.tuile;
         e.ox = x0; e.oy = y0; e.sx = undefined; e.sy = undefined; e.st = undefined;
         e.precedente = e.tuile;
+        e.passage = dest === e.tuile ? undefined : passageEau(x0, y0, f.x, f.y, e.tuile, dest);
         if (dest === e.tuile) { e.vers = dest; e.depart = horloge.jour; e.arrivee = horloge.jour + Math.max(0.6, Math.hypot(f.x - x0, f.y - y0) / 40); }
         else jeu.envoyer(e.id, dest, horloge.jour, distanceMarche(x0, y0, f.x, f.y, e.tuile, dest));
         escouadeChoisie = null;
@@ -1543,6 +1559,7 @@ function jeuTap(mx: number, my: number): void {
       }
       const [dx, dy] = e.sx !== undefined && e.sy !== undefined ? [e.sx, e.sy] : [b.x, b.y];
       jeu.marches = (jeu.marches ?? 0) + 1;
+      e.passage = id === e.tuile ? undefined : passageEau(x0, y0, dx, dy, e.tuile, id);
       if (id === e.tuile) {
         // déplacement sur sa propre case : une petite marche jusqu'au point touché
         e.vers = id; e.depart = horloge.jour; e.arrivee = horloge.jour + Math.max(0.6, Math.hypot(dx - x0, dy - y0) / 40);
@@ -2547,7 +2564,6 @@ function draw(): void {
         victoireA = 0;
         jeu.victoire = true;
         finDePartie = true;
-        compterSucces(true, null);
         const suivante = jeu.mode === "campagne" && jeu.mission < MISSIONS.length ? jeu.mission + 1 : 0;
         // C242 (Thomas, 2026-12-19 13 h 44) : après une victoire, « Continuer » mène à la mission suivante, même après avoir quitté
         if (suivante) localStorage.setItem("dm_suite", String(suivante));
@@ -2558,8 +2574,10 @@ function draw(): void {
         stats.track("partie_fin", { ...etatStats(), ...noterPartie(true), issue: "victoire", etoiles: et });
         void stats.flush();
         const meilleures = (PREFS.lire("etoiles", {}) as Record<string, number>);
+        const dejaGagne = SC.id in meilleures;
         meilleures[SC.id] = Math.max(meilleures[SC.id] ?? 0, et);
         PREFS.ecrire("etoiles", meilleures);
+        compterSucces(true, null, dejaGagne);
         menu?.ouvrirVictoire(horloge.jour, et, {
           // fin en accroche, écrite par mission (champ fin_texte, Thomas, 2026-12-19 12 h 22)
           texte: SC.fin_texte ? tr(SC.fin_texte) : undefined,
@@ -2570,7 +2588,14 @@ function draw(): void {
           reference: joursReference(jeu.mode ?? "campagne", jeu.mission ?? 1, OBJECTIFS.map((o) => o.id)),
         });
       }
-      if (!finDePartie) relever(jeu.releves, jeu, horloge.jour - jeu.debutPartie, dt);
+      if (!finDePartie) {
+        relever(jeu.releves, jeu, horloge.jour - jeu.debutPartie, dt);
+        noterFaits(jeu.faits, horloge.jour - jeu.debutPartie, horloge.jour, () => ({
+          terres: [...map.statuts.values()].filter((x) => x === "possede").length,
+          tombees: (jeu.perdues ?? []).length + (jeu.reprises ?? []).length,
+          nourriture: jeu.stocks.nourriture, production: jeu.production().nourriture, consommation: jeu.consommation().nourriture,
+        }));
+      }
       // sons des changements d'état : chantier lancé, famine, paliers de Peur, influence
       {
         const n = jeu.chantiers.length;
@@ -3664,6 +3689,7 @@ function combats(): void {
     for (const e of jeu.escouades) {
       if (!e.demiTour) continue;
       e.demiTour = undefined;
+      e.passage = undefined;
       const p = pos.get(e.id);
       const fait = e.depart !== undefined ? Math.max(0.15, horloge.jour - e.depart) : 0.15;
       if (p) { e.ox = p.x; e.oy = p.y; }
@@ -6101,14 +6127,25 @@ if (typeof location !== "undefined" && /[?&]mesure=1\b/.test(location.search)) {
 }
 
 /** Fin de partie : l'ajoute aux comptes du joueur et retient les succès gagnés. La sauvegarde est effacée aussitôt : recharger la page ne la recompte pas. */
-function compterSucces(victoire: boolean, cause: string | null): void {
+function compterSucces(victoire: boolean, cause: string | null, dejaGagne = false): void {
   if (jeu.succesGagnes) return;
   const profil = PREFS.lire<ProfilSucces>("succes", { compteurs: {}, obtenus: {} });
-  jeu.succesGagnes = decrocher(profil, {
-    victoire, cause, mission: jeu.mode === "campagne" ? jeu.mission : 0,
+  const etoiles = PREFS.lire<Record<string, number>>("etoiles", {}), { lunes } = jeu.releves;
+  jeu.succesGagnes = decrocher(profil, bilanDesFaits({
+    victoire, cause, dejaGagne, mode: jeu.mode ?? "campagne", mission: jeu.mission ?? 1, faits: jeu.faits,
+    debut: jeu.debutPartie, jour: horloge.jour - jeu.debutPartie,
     // une lune de sang encore levée à la défaite n'est pas traversée
-    comptes: { combats: jeu.bataille.bandesDetruites, regions: jeu.explorations, lunes: jeu.releves.lunes.length - (!victoire && luneSangEnCours ? 1 : 0), batiments: jeu.construits },
-  });
+    lunes: !victoire && luneSangEnCours ? lunes.slice(0, -1) : lunes,
+    influence: [jeu.influence.aristocrates, jeu.influence.miliciens, jeu.influence.clerge],
+    peurMax: jeu.releves.peurMax, popMax: jeu.releves.popMax, nourriture: jeu.releves.produit.nourriture ?? 0,
+    // les morts imposées par un événement ne comptent pas, comme pour les étoiles
+    morts: jeu.mortsMission - (jeu.mortsImposes ?? 0), taxes: jeu.impotsLeves ?? 0, combats: jeu.bataille.bandesDetruites, monstres: jeu.bataille.monstresTues ?? 0,
+    explorations: jeu.explorations, batiments: jeu.construits, evenements: jeu.evenementsFaits,
+    options: jeu.mode === "campagne" ? jeu.optionsChoisies ?? {} : {},
+    regions: map.fiches.filter((f) => !f.cachee && !map.grises.has(f.id)).map((f) => ({ biome: f.biome, exploree: !map.hidden.has(f.id) })),
+    caverne: (SC.carte ?? []).some((el) => { const c = el.el === "caverne" ? caseElement(el) : null; return c !== null && !map.hidden.has(c); }),
+    etoiles: MISSIONS.map((m) => etoiles[m.id] ?? 0),
+  }));
   PREFS.ecrire("succes", profil);
   sauver();
 }

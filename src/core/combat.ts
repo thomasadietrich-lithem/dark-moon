@@ -196,6 +196,7 @@ export class Bataille {
   bandesDetruites = 0;
   /** C466 (s05 rév. 37) : bandes entièrement détruites, par famille. */
   detruitesFamille: Partial<Record<Famille, number>> = {};
+  monstresTues = 0;
   /** C463 (s05 rév. 35) : crânes abattus depuis le début de la partie (« Abattre 5 morts »). */
   cranesTues = 0;
   /** Défense restante des cases colonisées assiégées (absente = pleine). */
@@ -218,6 +219,8 @@ export class Bataille {
   /** Fait apparaître une bande sur une case. */
   private compterDetruite(b: Bande): void {
     this.detruitesFamille = this.detruitesFamille ?? {};
+    // succès « Chasseur de la nuit » : des monstres, donc pas les brigands
+    if (b.famille !== "brigands") this.monstresTues = (this.monstresTues ?? 0) + b.cranes;
     this.detruitesFamille[b.famille] = (this.detruitesFamille[b.famille] ?? 0) + 1;
   }
 

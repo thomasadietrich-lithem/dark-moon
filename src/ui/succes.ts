@@ -59,6 +59,7 @@ export const CSS_SUCCES = `
 .m5 .sj>svg{position:absolute;inset:0;width:100%;height:100%}
 .m5 .sj .im{position:absolute;left:13%;top:13%;width:74%;height:74%;border-radius:50%;background-size:cover;background-position:center;mix-blend-mode:multiply;filter:sepia(.75) saturate(1.1) contrast(1.05);-webkit-mask-image:radial-gradient(circle,#000 58%,transparent 71%);mask-image:radial-gradient(circle,#000 58%,transparent 71%)}
 .m5 .sj .im.sang{filter:sepia(.35) saturate(1.4) contrast(1.05)}
+.m5 .sj .im.cache{display:grid;place-items:center;font:calc(var(--s)*.46)/1 'IM Fell English',Georgia,serif;color:#4a3420}.m5 .sj .im.cache::before{content:"?"}
 .m5 .sj .im.def{filter:grayscale(1) sepia(.35) contrast(1.15) brightness(.95)}
 .m5 .sj .co{position:absolute;left:50%;top:66.5%;width:46%;transform:translateX(-50%);filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
 .m5 .sj .co svg{display:block;width:100%}
@@ -102,10 +103,14 @@ function bandeau(campagne: Campagne | undefined, taille: number): string {
 
 export function jeton(g: SuccesGagne, taille: number): string {
   const teinte = g.id.startsWith("def_") ? " def" : g.id === "veilleur" ? " sang" : "";
-  return `<div class="sj" style="--s:${taille}px"><div class="pap"></div><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40.5" fill="none" stroke="#5a3e26" stroke-width=".9" opacity=".75"/><circle cx="50" cy="50" r="38.6" fill="none" stroke="#5a3e26" stroke-width=".35" opacity=".6"/></svg><div class="im${teinte}" style="background-image:url(${IMAGES[g.id] ?? ""})"></div>${bandeau(de(g).campagne, taille)}${de(g).seuils && g.palier ? `<div class="co">${couronne(g.palier)}</div>` : ""}</div>`;
+  return `<div class="sj" style="--s:${taille}px"><div class="pap"></div><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40.5" fill="none" stroke="#5a3e26" stroke-width=".9" opacity=".75"/><circle cx="50" cy="50" r="38.6" fill="none" stroke="#5a3e26" stroke-width=".35" opacity=".6"/></svg><div class="im${secret(g) ? " cache" : teinte}" style="background-image:url(${secret(g) ? "" : IMAGES[g.id] ?? ""})"></div>${bandeau(de(g).campagne, taille)}${de(g).seuils && g.palier ? `<div class="co">${couronne(g.palier)}</div>` : ""}</div>`;
 }
 
 export const de = (g: SuccesGagne) => SUCCES.find((s) => s.id === g.id)!;
+/** Succès caché, encore à gagner : ni son nom, ni sa condition, ni son image ne se montrent. */
+const secret = (g: SuccesGagne | SuccesVu): boolean => !!de(g).cache && "couronnes" in g && g.couronnes === 0;
+export const nomDe = (g: SuccesGagne | SuccesVu): string => tr(secret(g) ? "Succès secret" : de(g).nom);
+export const condDe = (g: SuccesGagne | SuccesVu): string => tr(secret(g) ? "À vous de le découvrir" : de(g).cond);
 
 /** La rangée de l'écran de fin : au moins trois places, vides s'il le faut ; à sa gauche, « Mieux que X % des joueurs » s'il est connu. */
 export function placesHtml(gagnes: SuccesGagne[], mieux: number | null = null): string {
@@ -129,7 +134,7 @@ function lectureHtml(gagnes: (SuccesGagne | SuccesVu)[], i: number, taille: numb
     suite = `<div class="crs">${s.seuils.map((n, j) => `<div${j > rang ? ' class="no"' : ""}>${couronne(PALIERS[j])}${nb(n)}</div>`).join("")}</div><div class="av">${nb(fait)} / ${nb(but)}<div><i style="width:${(100 * fait) / but}%"></i></div></div>`;
   }
   const points = gagnes.length > 1 ? `<div class="pts">${gagnes.map((_, j) => `<i${j === i ? ' class="on"' : ""}></i>`).join("")}</div>` : "";
-  return `${points}<div class="g${aGagner ? " gris" : ""}">${jeton(g, taille)}</div><div><h3>${tr(s.nom)}</h3><p>${tr(s.cond)}</p>${suite}</div>`
+  return `${points}<div class="g${aGagner ? " gris" : ""}">${jeton(g, taille)}</div><div><h3>${nomDe(g)}</h3><p>${condDe(g)}</p>${suite}</div>`
     + `<button class="fl p" aria-label="${tr("Précédent")}"${i > 0 ? "" : " hidden"}>${FLECHE}</button><button class="fl n" aria-label="${tr("Suivant")}"${i < gagnes.length - 1 ? "" : " hidden"}>${FLECHE}</button>`
     + `<div class="bas"><button class="btn" data-ferme>${tr("Retour")}</button></div>`;
 }

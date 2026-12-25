@@ -1,3 +1,4 @@
+import { reserveRouge } from "../core/faits";
 import { MOIS } from "../core/calendrier";
 /**
  * Ressources (v0.0.14). En bas de l'écran : l'or et la population à part (un nombre), puis une case par ressource,
@@ -384,7 +385,7 @@ export class BarreRessources {
       // C153 (Thomas, 2026-12-18) : la jauge prend la couleur du bilan du mois : vert si on produit plus qu'on ne consomme,
       // orange si on consomme un peu plus, rouge si la réserve s'épuise en moins de deux mois
       if (c.fill) {
-        const rouge = manque > 0 && e.stocks[s] < 2 * manque;
+        const rouge = reserveRouge(e.stocks[s], e.production[s], e.consommation[s]);
         const coul = rouge ? ["#b3301f", "#ff6a4e"] : manque > 0.05 ? ["#b8741c", "#f3a84a"] : manque < -0.05 ? ["#3f8a32", "#8fdc6a"] : null;
         c.fill.style.background = coul ? `linear-gradient(90deg,${coul[0]},${coul[1]})` : "";
       }

@@ -6,13 +6,13 @@
 import { etatSucces, type ProfilSucces, type SuccesVu } from "../core/succes";
 import { SUCCES, type Famille } from "../data/succes";
 import { tr } from "../i18n/i18n";
-import { de, FILTRE_JETON, jeton, lireSucces, nb } from "./succes";
+import { condDe, de, FILTRE_JETON, jeton, lireSucces, nb, nomDe } from "./succes";
 
 export const CSS_MENU_SUCCES = `
 .m5 .jgs{height:5px;border-radius:3px;background:rgba(240,230,207,.18);overflow:hidden}
 .m5 .jgs i{display:block;height:100%;border-radius:3px;background:#ffd678}
 .m5 .cptsuc{position:absolute;right:26px;top:17px;font:17px 'IM Fell English',Georgia,serif;color:#ffd678}
-.m5 .catsuc{position:absolute;left:20px;width:222px;top:62px;bottom:0;box-sizing:border-box;padding-bottom:14px;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:4px}
+.m5 .catsuc{position:absolute;left:20px;width:222px;top:62px;bottom:0;box-sizing:border-box;padding-bottom:26px;scroll-padding-bottom:26px;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent);overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:4px}
 .m5 .catsuc button{flex:none;height:44px;box-sizing:border-box;padding:5px 12px 7px;border-radius:7px;border:1px solid transparent;background:none;color:#f0e6cf;font:16px/1.1 'IM Fell English',Georgia,serif;text-align:left;display:grid;grid-template-columns:1fr auto;align-content:center;gap:5px 8px;cursor:pointer}
 .m5 .catsuc button.on{background:rgba(8,12,30,.55);border-color:rgba(255,214,120,.6)}
 .m5 .catsuc small{font-size:14px;opacity:.75}
@@ -37,7 +37,7 @@ function succesHtml(s: SuccesVu, i: number): string {
     const but = seuils[Math.min(s.couronnes, seuils.length - 1)];
     progres = `<div class="p">${jauge(s.fait, but)}<span>${nb(Math.min(s.fait, but))} / ${nb(but)}</span></div>`;
   }
-  return `<button class="s${s.couronnes ? "" : " gris"}" data-succes="${i}">${jeton(s, 96)}<div><div class="n">${tr(de(s).nom)}</div><div class="c">${tr(de(s).cond)}</div>${progres}</div></button>`;
+  return `<button class="s${s.couronnes ? "" : " gris"}" data-succes="${i}">${jeton(s, 96)}<div><div class="n">${nomDe(s)}</div><div class="c">${condDe(s)}</div>${progres}</div></button>`;
 }
 
 const ouverte = (profil: ProfilSucces, vue: Famille) => { const l = etatSucces(profil); return l.find((f) => f.id === vue) ?? l[0]; };
@@ -52,6 +52,8 @@ export function menuSuccesHtml(profil: ProfilSucces, vue: Famille): string {
 
 export function brancherMenuSucces(ecran: HTMLElement, profil: ProfilSucces, vue: Famille, choisir: (f: Famille) => void): void {
   ecran.querySelectorAll<HTMLElement>("[data-famille]").forEach((b) => (b.onclick = () => choisir(b.dataset.famille as Famille)));
+  // l'écran est refait à chaque choix : la catégorie ouverte reste visible dans la colonne
+  ecran.querySelector<HTMLElement>(".catsuc .on")?.scrollIntoView({ block: "nearest" });
   const { succes } = ouverte(profil, vue);
   ecran.querySelectorAll<HTMLElement>("[data-succes]").forEach((b) => (b.onclick = () => {
     const voile = document.createElement("div");

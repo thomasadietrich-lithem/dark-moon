@@ -6,6 +6,7 @@
 import type { SuccesGagne } from "./succes";
 import { JOURS_REFERENCE_DEFAUT, PAS_ETOILE } from "../data/temps";
 import { relevesNeufs, type Releves } from "./releves";
+import { faitsNeufs, type Faits } from "./faits";
 import { etatMeteoNeuf, type EtatMeteo } from "./meteo";
 import { moisHiver } from "./calendrier";
 import { BOIS_PAR_BRASERO, PORTES_OUVERTES, TERRES_MAX, type IdVariateur } from "../data/variateurs";
@@ -31,7 +32,7 @@ export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
 
 export type TypeChantier = "decouverte" | "prise" | "construction" | "escouade" | "brasero" | "tour" | "etage";
 /** Une escouade sur la carte : sur sa case, ou en marche de « de » vers « vers » entre deux jours. */
-export interface Escouade { /** Bandes combattues sur la case qu'elle quitte : elle peut se replier devant elles. */ fuit?: number[]; id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number; /** Place choisie sur la case st (rive accessible d'une case d'eau). */ sx?: number; sy?: number; st?: number; pv?: number; pvMax?: number; xp?: number; recolte?: number; /** C502 : case d'où vient l'escouade (bouton « Reculer »). */ precedente?: number; /** C590 : croisée par une bande, elle revient sur sa case. */ demiTour?: boolean }
+export interface Escouade { /** Bandes combattues sur la case qu'elle quitte : elle peut se replier devant elles. */ fuit?: number[]; id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number; /** Place choisie sur la case st (rive accessible d'une case d'eau). */ sx?: number; sy?: number; st?: number; pv?: number; pvMax?: number; xp?: number; recolte?: number; /** C502 : case d'où vient l'escouade (bouton « Reculer »). */ precedente?: number; /** C590 : croisée par une bande, elle revient sur sa case. */ demiTour?: boolean; /** Marche en cours sur l'eau, comptée à l'arrivée (succès). */ passage?: "barques" | "glace" }
 export interface Chantier { tuile: number; type: TypeChantier; debut: number; duree: number; batiment?: string; niveau?: number; /** ce qui a été payé, rendu si on annule */ prix?: Prix; /** événement que la fin du chantier appelle (étage de « La tour de trop ») */ appelle?: string }
 
 /**
@@ -213,6 +214,8 @@ export class Jeu {
   influence: Record<Faction, number> = { aristocrates: 30, miliciens: 22, clerge: 38 };
   /** Relevés pour l'onglet Statistiques de l'écran de fin. */
   releves: Releves = relevesNeufs();
+  /** Ce que la partie retient pour les succès. */
+  faits: Faits = faitsNeufs();
   /** Peur (0 à 100) : elle dépend des événements (Thomas, 2026-12-16), pas du temps qui passe. */
   peur = 8;
   /** C459 : il y a eu famine le mois dernier (pas d'arrivées ce mois-ci). */
@@ -581,6 +584,7 @@ export class Jeu {
   /** Un mois passe : production, consommation, manques (la faim tue et fait peur), stocks plafonnés. */
   private unMois(): void {
     const prod = this.production();
+    const impot = Math.floor((Math.min(this.stocks.population, this.logement()) / 5) * IMPOTS[this.impot].or);
     this.nourrirBraseros(prod.bois);
     const conso = this.consommation();
     const mois = {} as Record<Stock, Mois>;
@@ -668,6 +672,7 @@ export class Jeu {
     // C234 (Thomas, 2026-12-19 10 h 53) : la mort des villageois (faim ou froid) fait monter le Clergé, +1 par mort
     if (bilan.morts > 0) this.influence.clerge = Math.min(100, this.influence.clerge + bilan.morts);
     // impôts : l'Aristocratie et la Peur montent avec le cran
+    this.faits.impots += impot;
     const im = IMPOTS[this.impot];
     this.influence.aristocrates = Math.min(100, this.influence.aristocrates + im.aristocrates);
     // audit D42 (2026-12-24) : au-dessus de 50, chaque faction se calme de 1 par mois
@@ -919,6 +924,7 @@ export class Jeu {
     const avant = this.stocks[c.stock];
     // D71 : un gain trouvé peut dépasser la place de la réserve
     this.stocks[c.stock] = avant + c.gain;
+    if (!c.butin) this.faits.trouvees++;
     return { stock: c.stock, gain: Math.round(this.stocks[c.stock] - avant) };
   }
 
@@ -937,6 +943,7 @@ export class Jeu {
     this.chantiers = this.chantiers.filter((c) => jour < c.debut + c.duree);
     for (const c of finis) {
       if (c.type === "tour" || (c.type === "construction" && (c.niveau ?? 1) === 1)) this.construits++;
+      if (c.type === "construction" && c.niveau === 3) this.faits.niveau3++;
       if (c.type === "construction" && c.batiment && c.batiment in this.base) {
         this.base[c.batiment] = c.niveau ?? 1;
         this.influence.aristocrates = Math.min(100, this.influence.aristocrates + 2);
@@ -960,6 +967,7 @@ export class Jeu {
         (this.peurRecul ??= []).push({ tuile: c.tuile, v: PEUR_BRASERO });
       }
       if (c.type === "escouade") {
+        this.faits.escouades++;
         this.escouades.push({ id: this.prochaineEscouade++, tuile: c.tuile });
         this.influence.miliciens = Math.min(100, this.influence.miliciens + 2);
       }
@@ -983,6 +991,8 @@ export class Jeu {
     for (const e of this.escouades) {
       if (e.vers !== undefined && e.arrivee !== undefined && jour >= e.arrivee) {
         e.tuile = e.vers;
+        if (e.passage) this.faits[e.passage]++;
+        e.passage = undefined;
         e.vers = e.depart = e.arrivee = e.ox = e.oy = undefined;
       }
     }
