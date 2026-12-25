@@ -21,7 +21,7 @@
    "m": 30,
    "c": 30
   },
-  "peur": 60,
+  "peur": 72,
   "cases": [
    {
     "min": 1,
@@ -53,6 +53,7 @@
     "friche",
     "argile"
    ],
+   "visible": false,
    "nom": "La cabane du veilleur"
   },
   {
@@ -90,12 +91,12 @@
   },
   {
    "id": "in_peur",
-   "texte": "Faire descendre la Peur à 35, avec des braseros et des victoires",
+   "texte": "Faire descendre la Peur à 20, avec des braseros et des victoires",
    "categorie": "def",
    "difficulte": 3,
    "mesure": {
     "type": "peur_sous",
-    "seuil": 35
+    "seuil": 20
    },
    "action_attendue": "construction",
    "ampleur": "projet"
@@ -128,7 +129,7 @@
    "but": "case_ressource",
    "quand": "objectif",
    "objectif": "in_peur",
-   "delai_jours": 35
+   "delai_jours": 20
   },
   {
    "id": "in_a2",
@@ -138,7 +139,7 @@
    "but": "citadelle",
    "quand": "objectif",
    "objectif": "in_peur",
-   "delai_jours": 80
+   "delai_jours": 60
   },
   {
    "id": "in_a3",
@@ -236,7 +237,7 @@
      {},
      {
       "m": -3,
-      "p": -4
+      "p": -2
      },
      {
       "role": "dur",
@@ -256,7 +257,7 @@
       "or": 6
      },
      {
-      "p": -2
+      "p": -1
      },
      {
       "role": "neutre",
@@ -304,7 +305,7 @@
      "Chasser Perrine devant tout le monde",
      {},
      {
-      "p": -7
+      "p": -3
      },
      {
       "role": "dur",
@@ -324,7 +325,7 @@
       "or": 7
      },
      {
-      "p": -3
+      "p": -1
      },
      {
       "role": "neutre",
@@ -373,7 +374,7 @@
      "En donner à tous, enfants compris",
      {},
      {
-      "p": -9
+      "p": -4
      },
      {
       "role": "dur",
@@ -393,7 +394,7 @@
       "or": 6
      },
      {
-      "p": -4
+      "p": -1
      },
      {
       "role": "neutre",
@@ -441,7 +442,7 @@
      "Prendre une taxe sur chaque verrou",
      {},
      {
-      "p": 3
+      "p": 2
      },
      {
       "role": "dur",
@@ -456,7 +457,7 @@
       "or": 8
      },
      {
-      "p": -4
+      "p": -1
      },
      {
       "role": "neutre"
@@ -490,7 +491,7 @@
      "Prendre leur bois pour les remparts",
      {},
      {
-      "p": 3
+      "p": 2
      },
      {
       "role": "dur",
@@ -505,7 +506,7 @@
       "bois": 7
      },
      {
-      "p": -4
+      "p": -1
      },
      {
       "role": "neutre"
@@ -552,7 +553,7 @@
       "or": 5
      },
      {
-      "p": -3,
+      "p": -1,
       "c": -2
      },
      {
@@ -604,7 +605,7 @@
       "nou": 4
      },
      {
-      "p": -7
+      "p": -2
      },
      {
       "role": "neutre"
@@ -653,7 +654,7 @@
       "nou": 3
      },
      {
-      "p": -3
+      "p": -1
      },
      {
       "role": "neutre"
@@ -679,7 +680,7 @@
   "Depuis neuf nuits, on frappe aux portes de la citadelle. Personne ne dort, et des familles préparent leur départ. Ramenez le calme avant qu'elles s'en aillent.": "For nine nights, something has been knocking at the citadel gates. Nobody sleeps, and families are packing. Bring back calm before they leave.",
   "La cabane du veilleur": "The Watchman's Hut",
   "Explorer la cabane du veilleur, d'où viennent les coups": "Explore the watchman's hut, where the knocking comes from",
-  "Faire descendre la Peur à 35, avec des braseros et des victoires": "Bring Fear down to 35, with braziers and victories",
+  "Faire descendre la Peur à 20, avec des braseros et des victoires": "Bring Fear down to 20, with braziers and victories",
   "Détruire les morts qui frappent aux portes": "Destroy the dead who knock at the gates",
   "Détruire la grande bande qui marche sur la citadelle": "Destroy the great band marching on the citadel",
   "Vous avez remis Josselin de garde sans qu'il dorme. Il est tombé du rempart, et il est mort.": "You put Josselin back on watch without sleep. He fell from the wall and died.",

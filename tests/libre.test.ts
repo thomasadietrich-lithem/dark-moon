@@ -329,3 +329,17 @@ test("choix moraux des parties libres : trois par intrigue, sortie neutre, cons�
   assert.equal(prochaine(cal, m, etat)?.id, "a");
   assert.equal(prochaine(cal, m, { ...etat, faits: new Set(["a"]) }), null, "sans rattrape, l'ouverture passée ne revient pas");
 });
+
+test("parties libres : chaque événement qui tue garde une option sans mort (D99), et la course a ses quatre arrivées", () => {
+  for (const t of TRAMES) for (const e of t.evenements) {
+    const morts = e.o.map((o) => (o[3] as { morts?: number } | undefined)?.morts ?? 0);
+    assert.ok(Math.min(...morts) === 0, `${t.id} ${e.id} : toutes les options tuent`);
+  }
+  const course = TRAMES.find((t) => t.id === "course")!;
+  const arrivees = (course.attaques ?? []).filter((a) => a.si_libre);
+  assert.equal(arrivees.length, 4);
+  for (const a of arrivees) {
+    assert.equal(a.but, "annexer");
+    assert.ok(course.objectifs.some((o) => o.mesure?.region === (a.tuile as unknown)), `${a.id} : village sans objectif`);
+  }
+});

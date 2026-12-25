@@ -77,7 +77,8 @@ export function caseInutile(c: Case, m: MesureGuide, ageManquant = false): strin
   if (ageManquant && !c.aNous && recherchesUtiles(m).size) return null;
   if (t === "explorations" || t === "lieu") return c.cachee ? null : "case déjà explorée";
   if (t === "regions" || t === "population") return c.aNous ? "case déjà à vous" : null;
-  if (t === "peur_sous") return c.cachee || (c.aNous && !c.brasero) ? null : "ni case à explorer, ni case sans brasero";
+  // une fois toutes ses cases éclairées, en revendiquer une autre donne la place d'un brasero de plus (D97)
+  if (t === "peur_sous") return c.cachee || !c.aNous || !c.brasero ? null : "ni case à explorer, ni case sans brasero";
   if (t === "explore_ressource") return c.ressource === m.ressource ? null : `case sans ${m.ressource}`;
   if (m.id === "brasero") return c.aNous && !c.brasero ? null : "case où l'on ne peut pas poser de brasero";
   if (batimentsDe(m).length) {
