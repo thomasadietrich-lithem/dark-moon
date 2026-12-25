@@ -50,7 +50,7 @@ export class Fenetres {
     n += issue({ effets: o[2] as Effets, gain: suite.gain, perte_pct: suite.perte_pct });
     const iss = suite.mystere?.issues ?? [];
     if (iss.length) n += iss.reduce((s, x) => s + issue(x), 0) / iss.length;
-    return n + this.audience(e, i);
+    return n + this.audience(e, i) + this.dette(o);
   }
 
   /** Une audience d'objectif se coche seulement avec une option qui calme la faction et la ramène sous le seuil. */
@@ -61,6 +61,13 @@ export class Fenetres {
     if (!pa || !ob || jeu.partiesCochees.includes(`${ob.id}:${pa.faction}`)) return 0;
     const v = (e.o[i][2] as Effets)[pa.faction] ?? 0;
     return v < 0 ? 60 : 0;
+  }
+
+  /** « La dette » : chaque sac rendu fait avancer l'objectif. */
+  private dette(o: Option): number {
+    const m = this.p.sc().objectifs.find((x) => (x.mesure as { type?: string } | undefined)?.type === "dette")?.mesure as { but?: number } | undefined;
+    if (!m || (this.p.jeu().dettePayee ?? 0) >= (m.but ?? 1)) return 0;
+    return 15 * ((o[3] as { paie?: number } | undefined)?.paie ?? 0);
   }
 
   payable(o: Option): boolean {

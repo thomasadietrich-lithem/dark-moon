@@ -1,0 +1,852 @@
+{
+ "id": "tour",
+ "revision": 1,
+ "famille": "batir",
+ "rythme": "grand_projet",
+ "titre": "La tour de trop",
+ "synopsis": "Au milieu des champs, une tour attend son toit depuis vingt ans. Tout le monde la réclame, pour voir venir les morts. Chaque étage vous coûtera plus que du bois.",
+ "regle": "Bâtir. Le joueur élève la tour lui-même, étage par étage, à son rythme. Chaque étage fini appelle un choix où quelqu'un paie. Le choix cruel donne de quoi bâtir le suivant plus vite.",
+ "depart": {
+  "age": [
+   2,
+   3
+  ],
+  "stocks": {
+   "or": 70,
+   "bois": 45,
+   "nourriture": 50
+  },
+  "influence": {
+   "a": 25,
+   "m": 25,
+   "c": 25
+  },
+  "peur": 30,
+  "cases": [
+   {
+    "min": 1,
+    "ressources": [
+     "bois"
+    ]
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "nourriture",
+     "elevage"
+    ]
+   }
+  ]
+ },
+ "roles": [
+  {
+   "id": "tour",
+   "anneau": [
+    2,
+    3
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "biomes": [
+    "pre",
+    "bois",
+    "friche",
+    "argile"
+   ],
+   "nom": "La tour sans toit"
+  },
+  {
+   "id": "nord",
+   "anneau": [
+    3,
+    6
+   ],
+   "pas_lac": true,
+   "possede": false
+  },
+  {
+   "id": "sud",
+   "anneau": [
+    3,
+    6
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "loin_de": "@nord"
+  }
+ ],
+ "objectifs": [
+  {
+   "id": "to_prise",
+   "texte": "Revendiquer la tour sans toit, abandonnée depuis vingt ans",
+   "categorie": "ter",
+   "difficulte": 1,
+   "mesure": {
+    "type": "possede",
+    "region": "@tour"
+   },
+   "action_attendue": "revendication",
+   "ampleur": "geste"
+  },
+  {
+   "id": "to_etages",
+   "texte": "Élever la tour de cinq étages, un choix à la fois",
+   "categorie": "bat",
+   "difficulte": 3,
+   "mesure": {
+    "type": "etages",
+    "region": "@tour",
+    "but": 5,
+    "appelle": [
+     "to_mur",
+     "to_lits",
+     "to_enfant",
+     "to_soupe",
+     "to_guetteur"
+    ],
+    "prix": [
+     {
+      "or": 10,
+      "bois": 10
+     },
+     {
+      "or": 12,
+      "bois": 12
+     },
+     {
+      "or": 15,
+      "bois": 14
+     },
+     {
+      "or": 18,
+      "bois": 15
+     },
+     {
+      "or": 20,
+      "bois": 16
+     }
+    ]
+   },
+   "action_attendue": "construction",
+   "ampleur": "projet"
+  }
+ ],
+ "objectif_final": "Détruire la bande que la lumière de la tour a attirée",
+ "objectif_final_mesure": {
+  "type": "attaque_detruite",
+  "attaque": "to_fin"
+ },
+ "objectif_final_action": "combat",
+ "attaques": [
+  {
+   "id": "to_a1",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@nord",
+   "but": "case_ressource",
+   "quand": "objectif",
+   "objectif": "to_etages",
+   "delai_jours": 40
+  },
+  {
+   "id": "to_a2",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@sud",
+   "but": "citadelle",
+   "quand": "objectif",
+   "objectif": "to_etages",
+   "delai_jours": 75
+  },
+  {
+   "id": "to_f0",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@sud",
+   "but": "case_ressource",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 5
+  },
+  {
+   "id": "to_fin",
+   "famille": "morts",
+   "cranes": 3,
+   "tuile": "@nord",
+   "but": "citadelle",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 28
+  }
+ ],
+ "metteur": {
+  "evenements": [
+   {
+    "id": "to_plans",
+    "reserve": "ouverture",
+    "objectif": "to_prise",
+    "rattrape": true
+   },
+   {
+    "id": "to_ombre",
+    "reserve": "histoire"
+   },
+   {
+    "id": "to_voix",
+    "reserve": "suite",
+    "apres": "to_mur",
+    "options": [
+     0
+    ]
+   },
+   {
+    "id": "to_fete",
+    "reserve": "aide",
+    "seuil": {
+     "peur_au_dessus": 50,
+     "mois_min": 3
+    }
+   },
+   {
+    "id": "to_corbeaux",
+    "reserve": "fond"
+   }
+  ]
+ },
+ "evenements": [
+  {
+   "id": "to_plans",
+   "t": "Vingt ans sans toit",
+   "th": "eco",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Le vieux Gerbert a commencé cette tour il y a vingt ans. Son fils y est tombé, et il n'a jamais rendu les plans.",
+   "o": [
+    [
+     "Fouiller sa maison, prendre les plans",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "bois": 12
+      }
+     }
+    ],
+    [
+     "Lui acheter les plans",
+     {
+      "or": 6
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre"
+     }
+    ],
+    [
+     "Bâtir sans les plans",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire"
+     }
+    ]
+   ],
+   "gravure": "g_obj_carte.png"
+  },
+  {
+   "id": "to_mur",
+   "t": "Quelqu'un dans le mur",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les maçons croient qu'une tour tient seulement si on y emmure quelqu'un. Ils ont choisi Aliette, la femme du plus jeune d'entre eux.",
+   "o": [
+    [
+     "Laisser emmurer Aliette",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "bois": 16,
+       "or": 8
+      },
+      "morts": 1,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez laissé emmurer Aliette dans la tour. Son mari a posé la dernière pierre, puis il a quitté le chantier."
+      }
+     }
+    ],
+    [
+     "Payer de vraies fondations",
+     {
+      "or": 8
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez payé de vraies fondations. La tour tient, et Aliette apporte le repas aux maçons."
+      }
+     }
+    ],
+    [
+     "Ne pas vous en mêler",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous n'avez rien dit aux maçons. Aliette s'est enfuie de nuit, et personne ne l'a revue."
+      }
+     }
+    ]
+   ],
+   "gravure": "g_bat_carriere.png"
+  },
+  {
+   "id": "to_lits",
+   "t": "Les lits des malades",
+   "th": "eco",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Le bois sec manque pour le deuxième étage. Les charpentiers proposent de prendre les lits des malades, qui dormiraient par terre.",
+   "o": [
+    [
+     "Prendre les lits",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "bois": 18
+      }
+     }
+    ],
+    [
+     "Acheter du bois sec",
+     {
+      "or": 8
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "gain": {
+       "bois": 5
+      }
+     }
+    ],
+    [
+     "Bâtir avec du bois humide",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire"
+     }
+    ]
+   ],
+   "gravure": "g_chambre.png"
+  },
+  {
+   "id": "to_enfant",
+   "t": "L'enfant sur les poutres",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Aubin a neuf ans, et il grimpe là où aucun homme ne passe. Grâce à lui, le chantier irait deux fois plus vite. Il a déjà glissé une fois.",
+   "o": [
+    [
+     "Laisser Aubin grimper",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 14,
+       "bois": 10
+      },
+      "morts": 1,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez laissé grimper Aubin. Il est tombé du quatrième étage, et il est mort."
+      }
+     }
+    ],
+    [
+     "Payer des cordes et un vrai charpentier",
+     {
+      "or": 9
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez payé un charpentier à la place d'Aubin. L'enfant lui passe ses outils, depuis le sol."
+      }
+     }
+    ],
+    [
+     "Le renvoyer sans rien dire",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez renvoyé Aubin. Il est revenu grimper la nuit, seul, et il s'est cassé les deux jambes."
+      }
+     }
+    ]
+   ],
+   "gravure": "g_bat_scierie.png"
+  },
+  {
+   "id": "to_soupe",
+   "t": "La soupe des maçons",
+   "th": "eco",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les maçons travaillent jour et nuit, et ils réclament double part. Il faudrait la prendre à ceux qui ne travaillent plus.",
+   "o": [
+    [
+     "Prendre la part des vieux",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "nou": 16
+      }
+     }
+    ],
+    [
+     "Nourrir tout le monde",
+     {
+      "nou": 8
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre"
+     }
+    ],
+    [
+     "Refuser aux maçons",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire"
+     }
+    ]
+   ],
+   "gravure": "g_peu_meunier.png"
+  },
+  {
+   "id": "to_guetteur",
+   "t": "Ce que voit le guetteur",
+   "th": "mil",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Du haut de la tour, le guetteur voit douze personnes courir vers vos portes. Les morts sont juste derrière elles.",
+   "o": [
+    [
+     "Fermer les portes, piller leurs charrettes",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 18,
+       "nou": 10
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez fermé les portes devant douze personnes. Le guetteur les a regardées mourir, et il ne monte plus."
+      }
+     }
+    ],
+    [
+     "Payer des volontaires pour les ramener",
+     {
+      "or": 9
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "gain": {
+       "population": 4
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vos volontaires ont ramené les gens que le guetteur avait vus. Quatre d'entre eux ont choisi de rester."
+      }
+     }
+    ],
+    [
+     "Crier du haut de la tour",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Le guetteur a crié, et les morts l'ont entendu aussi. Trois personnes seulement ont atteint vos portes."
+      }
+     }
+    ]
+   ],
+   "gravure": "g_evt_guetteur.png"
+  },
+  {
+   "id": "to_ombre",
+   "t": "L'ombre sur le champ",
+   "th": "eco",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "La tour fait de l'ombre au champ de Guillemette, et son blé ne pousse plus. Elle ne vous demande pas d'or, mais du soleil.",
+   "o": [
+    [
+     "Couper son blé et prendre le champ",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "nou": 14
+      }
+     }
+    ],
+    [
+     "Lui donner un autre champ",
+     {
+      "or": 6
+     },
+     {
+      "p": -1,
+      "c": -1
+     },
+     {
+      "role": "neutre"
+     }
+    ],
+    [
+     "Lui dire d'attendre l'été",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "pire"
+     }
+    ]
+   ],
+   "gravure": "g_bat_champs.png"
+  },
+  {
+   "id": "to_voix",
+   "t": "La voix dans le mur",
+   "th": "com",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Vous avez laissé emmurer Aliette. Depuis, les ouvriers entendent chanter dans le mur, et plus personne ne veut dormir dans la tour.",
+   "o": [
+    [
+     "Couvrir le chant avec des tambours",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 6
+      }
+     }
+    ],
+    [
+     "Ouvrir le mur, enterrer Aliette",
+     {
+      "or": 6
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre"
+     }
+    ],
+    [
+     "Dire que c'est le vent",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire"
+     }
+    ]
+   ],
+   "gravure": "g_mon_revenant.png"
+  },
+  {
+   "id": "to_fete",
+   "t": "Un feu en haut de la tour",
+   "th": "com",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Des habitants veulent allumer un feu en haut de la tour, pour que tout le pays sache qu'on vit encore ici.",
+   "o": [
+    [
+     "Vendre les places autour du feu",
+     {},
+     {
+      "p": -1
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 8
+      }
+     }
+    ],
+    [
+     "Offrir le bois du feu",
+     {
+      "bois": 7
+     },
+     {
+      "p": -2
+     },
+     {
+      "role": "neutre"
+     }
+    ],
+    [
+     "Interdire le feu",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "pire"
+     }
+    ]
+   ],
+   "gravure": "g_obj_lanterne.png"
+  },
+  {
+   "id": "to_corbeaux",
+   "t": "Les corbeaux du dernier étage",
+   "th": "com",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Des corbeaux nichent dans la tour. Ils s'envolent une heure avant chaque attaque, mais ils mangent les semences.",
+   "o": [
+    [
+     "Les tuer pour la soupe",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "nou": 8
+      }
+     }
+    ],
+    [
+     "Leur laisser un sac de grain",
+     {
+      "nou": 4
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre"
+     }
+    ],
+    [
+     "Les chasser à coups de pierres",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "pire"
+     }
+    ]
+   ],
+   "gravure": "g_mon_corbeaux.png"
+  }
+ ],
+ "fin_texte": "La tour a cinq étages, et un toit. Tout le pays la voit, et vous connaissez le prix de chaque marche.",
+ "en": {
+  "La tour de trop": "One Tower Too Many",
+  "Au milieu des champs, une tour attend son toit depuis vingt ans. Tout le monde la réclame, pour voir venir les morts. Chaque étage vous coûtera plus que du bois.": "In the middle of the fields, a tower has waited twenty years for its roof. Everyone wants it, to see the dead coming. Every floor will cost you more than wood.",
+  "La tour sans toit": "The Roofless Tower",
+  "Revendiquer la tour sans toit, abandonnée depuis vingt ans": "Claim the roofless tower, abandoned for twenty years",
+  "Élever la tour de cinq étages, un choix à la fois": "Raise the tower by five floors, one choice at a time",
+  "Détruire la bande que la lumière de la tour a attirée": "Destroy the band drawn by the light of the tower",
+  "Fouiller sa maison, prendre les plans": "Search his house, take the plans",
+  "Lui acheter les plans": "Buy the plans from him",
+  "Bâtir sans les plans": "Build without the plans",
+  "Vingt ans sans toit": "Twenty Years Without a Roof",
+  "Le vieux Gerbert a commencé cette tour il y a vingt ans. Son fils y est tombé, et il n'a jamais rendu les plans.": "Old Gerbert began this tower twenty years ago. His son fell from it, and he never gave back the plans.",
+  "Vous avez laissé emmurer Aliette dans la tour. Son mari a posé la dernière pierre, puis il a quitté le chantier.": "You let Aliette be walled up in the tower. Her husband laid the last stone, then left the site.",
+  "Laisser emmurer Aliette": "Let them wall up Aliette",
+  "Vous avez payé de vraies fondations. La tour tient, et Aliette apporte le repas aux maçons.": "You paid for proper foundations. The tower stands, and Aliette brings the masons their meals.",
+  "Payer de vraies fondations": "Pay for proper foundations",
+  "Vous n'avez rien dit aux maçons. Aliette s'est enfuie de nuit, et personne ne l'a revue.": "You said nothing to the masons. Aliette fled in the night, and nobody has seen her since.",
+  "Ne pas vous en mêler": "Stay out of it",
+  "Quelqu'un dans le mur": "Someone in the Wall",
+  "Les maçons croient qu'une tour tient seulement si on y emmure quelqu'un. Ils ont choisi Aliette, la femme du plus jeune d'entre eux.": "The masons believe a tower only stands if someone is walled up inside. They have chosen Aliette, the wife of the youngest mason.",
+  "Prendre les lits": "Take the beds",
+  "Acheter du bois sec": "Buy dry timber",
+  "Bâtir avec du bois humide": "Build with damp timber",
+  "Les lits des malades": "The Sickbeds",
+  "Le bois sec manque pour le deuxième étage. Les charpentiers proposent de prendre les lits des malades, qui dormiraient par terre.": "There is no dry timber for the second floor. The carpenters suggest taking the beds of the sick, who would sleep on the ground.",
+  "Vous avez laissé grimper Aubin. Il est tombé du quatrième étage, et il est mort.": "You let Aubin climb. He fell from the fourth floor and died.",
+  "Laisser Aubin grimper": "Let Aubin climb",
+  "Vous avez payé un charpentier à la place d'Aubin. L'enfant lui passe ses outils, depuis le sol.": "You paid a carpenter instead of Aubin. The boy hands him his tools, from the ground.",
+  "Payer des cordes et un vrai charpentier": "Pay for ropes and a real carpenter",
+  "Vous avez renvoyé Aubin. Il est revenu grimper la nuit, seul, et il s'est cassé les deux jambes.": "You sent Aubin away. He came back to climb at night, alone, and broke both his legs.",
+  "Le renvoyer sans rien dire": "Send him away without a word",
+  "L'enfant sur les poutres": "The Child on the Beams",
+  "Aubin a neuf ans, et il grimpe là où aucun homme ne passe. Grâce à lui, le chantier irait deux fois plus vite. Il a déjà glissé une fois.": "Aubin is nine, and he climbs where no man can go. With him, the work would go twice as fast. He has already slipped once.",
+  "Prendre la part des vieux": "Take the old people's share",
+  "Nourrir tout le monde": "Feed everyone",
+  "Refuser aux maçons": "Refuse the masons",
+  "La soupe des maçons": "The Masons' Soup",
+  "Les maçons travaillent jour et nuit, et ils réclament double part. Il faudrait la prendre à ceux qui ne travaillent plus.": "The masons work day and night, and they demand double rations. The food would have to come from those who can no longer work.",
+  "Vous avez fermé les portes devant douze personnes. Le guetteur les a regardées mourir, et il ne monte plus.": "You shut the gates on twelve people. The watchman saw them die, and he no longer climbs the tower.",
+  "Fermer les portes, piller leurs charrettes": "Shut the gates, then loot their carts",
+  "Vos volontaires ont ramené les gens que le guetteur avait vus. Quatre d'entre eux ont choisi de rester.": "Your volunteers brought in the people the watchman had seen. Four of them chose to stay.",
+  "Payer des volontaires pour les ramener": "Pay volunteers to bring them in",
+  "Le guetteur a crié, et les morts l'ont entendu aussi. Trois personnes seulement ont atteint vos portes.": "The watchman shouted, and the dead heard him too. Only three people reached your gates.",
+  "Crier du haut de la tour": "Shout from the top of the tower",
+  "Ce que voit le guetteur": "What the Watchman Sees",
+  "Du haut de la tour, le guetteur voit douze personnes courir vers vos portes. Les morts sont juste derrière elles.": "From the top of the tower, the watchman sees twelve people running for your gates. The dead are right behind them.",
+  "Couper son blé et prendre le champ": "Cut her wheat and take the field",
+  "Lui donner un autre champ": "Give her another field",
+  "Lui dire d'attendre l'été": "Tell her to wait for summer",
+  "L'ombre sur le champ": "The Shadow on the Field",
+  "La tour fait de l'ombre au champ de Guillemette, et son blé ne pousse plus. Elle ne vous demande pas d'or, mais du soleil.": "The tower casts its shadow over Guillemette's field, and her wheat no longer grows. She does not ask you for gold, only for sunlight.",
+  "Couvrir le chant avec des tambours": "Drown the singing with drums",
+  "Ouvrir le mur, enterrer Aliette": "Open the wall and bury Aliette",
+  "Dire que c'est le vent": "Say it is the wind",
+  "La voix dans le mur": "The Voice in the Wall",
+  "Vous avez laissé emmurer Aliette. Depuis, les ouvriers entendent chanter dans le mur, et plus personne ne veut dormir dans la tour.": "You let Aliette be walled up. Since then, the workers have heard singing in the wall, and nobody will sleep in the tower.",
+  "Vendre les places autour du feu": "Sell places around the fire",
+  "Offrir le bois du feu": "Provide the wood for the fire",
+  "Interdire le feu": "Forbid the fire",
+  "Un feu en haut de la tour": "A Fire Atop the Tower",
+  "Des habitants veulent allumer un feu en haut de la tour, pour que tout le pays sache qu'on vit encore ici.": "Some townsfolk want to light a fire at the top of the tower, so the whole land knows people still live here.",
+  "Les tuer pour la soupe": "Kill them for the soup",
+  "Leur laisser un sac de grain": "Leave them a sack of grain",
+  "Les chasser à coups de pierres": "Drive them off with stones",
+  "Les corbeaux du dernier étage": "The Crows on the Top Floor",
+  "Des corbeaux nichent dans la tour. Ils s'envolent une heure avant chaque attaque, mais ils mangent les semences.": "Crows are nesting in the tower. They take flight an hour before every attack, but they eat the seed grain.",
+  "La tour a cinq étages, et un toit. Tout le pays la voit, et vous connaissez le prix de chaque marche.": "The tower has five floors and a roof. The whole land can see it, and you know the price of every step."
+ }
+}

@@ -29,10 +29,10 @@ export interface Bilan { morts: number; peur: number; /** C1 : nourriture gâté
 export type Faction = "aristocrates" | "miliciens" | "clerge";
 export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
 
-export type TypeChantier = "decouverte" | "prise" | "construction" | "escouade" | "brasero" | "tour";
+export type TypeChantier = "decouverte" | "prise" | "construction" | "escouade" | "brasero" | "tour" | "etage";
 /** Une escouade sur la carte : sur sa case, ou en marche de « de » vers « vers » entre deux jours. */
 export interface Escouade { /** Bandes combattues sur la case qu'elle quitte : elle peut se replier devant elles. */ fuit?: number[]; id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number; /** Place choisie sur la case st (rive accessible d'une case d'eau). */ sx?: number; sy?: number; st?: number; pv?: number; pvMax?: number; xp?: number; recolte?: number; /** C502 : case d'où vient l'escouade (bouton « Reculer »). */ precedente?: number; /** C590 : croisée par une bande, elle revient sur sa case. */ demiTour?: boolean }
-export interface Chantier { tuile: number; type: TypeChantier; debut: number; duree: number; batiment?: string; niveau?: number; /** ce qui a été payé, rendu si on annule */ prix?: Prix }
+export interface Chantier { tuile: number; type: TypeChantier; debut: number; duree: number; batiment?: string; niveau?: number; /** ce qui a été payé, rendu si on annule */ prix?: Prix; /** événement que la fin du chantier appelle (étage de « La tour de trop ») */ appelle?: string }
 
 /**
  * Étoiles de fin de partie (Thomas, 2026-12-17 : « entre 1 et 5 étoiles, argent à or, en fonction du temps et du niveau
@@ -243,6 +243,10 @@ export class Jeu {
   jourFait: Record<string, number> = {};
   /** s04 rév. 26 : lieux rénovés (« malbuisson »). */
   renoves: string[] = [];
+  /** D97, « La tour de trop » : étages finis. */
+  etages = 0;
+  /** D97, « La dette » : sacs déjà rendus. */
+  dettePayee = 0;
   /** C360 : cases annexées, paliers de terres déjà comptés, et paliers à annoncer. */
   annexions = 0;
   paliersTerres = 0;
@@ -940,6 +944,10 @@ export class Jeu {
       if (c.type === "tour" && !(this.tours ??= []).includes(c.tuile)) {
         this.tours.push(c.tuile);
         this.influence.miliciens = Math.min(100, this.influence.miliciens + 1);
+      }
+      if (c.type === "etage") {
+        this.etages = (this.etages ?? 0) + 1;
+        if (c.appelle) this.suites.push({ id: c.appelle, jour });
       }
       if (c.type === "brasero" && !this.braseros.includes(c.tuile)) {
         this.braseros.push(c.tuile);

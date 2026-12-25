@@ -17,6 +17,9 @@ export interface EtatObjectif {
   partiesCochees?: (id: string) => boolean[];
   /** s04 rév. 26 : lieu rénové (bouton « Rénover »). */
   renove?: (lieu: string) => boolean;
+  /** D97 : étages finis (« La tour de trop »), sacs rendus (« La dette »). */
+  etages?: number;
+  dettePayee?: number;
   /** C263 : stock actuel d'une ressource (mesure { type: "stock", ressource, but }). */
   stock?: (r: string) => number;
   /** s03 rév. 14 / s04 : nombre de bâtiments de ce type sur la carte (« brasero » = braseros des cases). */
@@ -176,6 +179,9 @@ export function chargerObjectifs(sc: Scenario): void {
     const regs = mo?.type === "regions" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.possedees) } : undefined;
     // D68 (Thomas, 2026-12-24) : { type: "population", but, par_region } = nombre d'habitants ; chaque région revendiquée en amène
     const pop = mo?.type === "population" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.population) } : undefined;
+    // D97 : { type: "etages", region, but, prix, appelle } et { type: "dette", but }
+    const eta = mo?.type === "etages" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.etages ?? 0) } : undefined;
+    const det = mo?.type === "dette" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.dettePayee ?? 0) } : undefined;
     const ps = mo?.type === "peur_sous" ? { but: 1, mesure: (e: EtatObjectif) => (Math.round(e.peur ?? 100) <= (mx?.seuil ?? 30) ? 1 : 0) } : undefined;
     const rep = mo?.type === "reprendre" ? { but: 1, mesure: (e: EtatObjectif) => Math.min(1, e.reprisesObjectif ?? 0) } : undefined;
     const cons = mo?.type === "construit" && mo.id ? { but: butS, mesure: (e: EtatObjectif) => e.construit?.(mo.id!) ?? 0 } : undefined;
@@ -186,7 +192,7 @@ export function chargerObjectifs(sc: Scenario): void {
     // levée ET au moins `bandes` bandes détruites depuis l'ouverture de l'objectif ; jamais par le temps seul
     const tl = mo?.type === "tenir_lune" ? (() => { const t = m as { rang?: number; bandes?: number }; const nb = t.bandes ?? 1;
       return { but: nb + 1, mesure: (e: EtatObjectif) => Math.min(nb, e.detruitesObjectif ?? 0) + (e.luneEcriteLevee?.(t.rang ?? 1) && (e.detruitesObjectif ?? 0) >= nb ? 1 : 0) }; })() : undefined;
-    OBJECTIFS.push({ id: o.id, titre: o.texte, guide: mesureDe(o), ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? cons ?? pos ?? imp ?? iso ?? ag ?? fsp ?? fs ?? pop ?? ps ?? regs ?? rep ?? att ?? batO ?? tl ?? { but: 1, mesure: () => 0 }) });
+    OBJECTIFS.push({ id: o.id, titre: o.texte, guide: mesureDe(o), ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? cons ?? pos ?? imp ?? iso ?? ag ?? fsp ?? fs ?? eta ?? det ?? pop ?? ps ?? regs ?? rep ?? att ?? batO ?? tl ?? { but: 1, mesure: () => 0 }) });
   }
   // s02 rév. 20 (Thomas, 2026-12-19 10 h 34) : { type: "batiment", id, niveau } = atteindre ce niveau (construction finie)
   const fm = sc.objectif_final_mesure;

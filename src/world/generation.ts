@@ -15,7 +15,7 @@ import { S01, type Scenario } from "../data/scenarios/s01";
 import { COMMUNS, FAMILLES, TRAMES, type RoleTrame, type Trame } from "../data/trames";
 import { dessinsDeTrame, tirerSecrets } from "./secrets";
 import { poserVariateurs } from "./variateurs";
-import { agesTrame, casesPrenables, objectifsTrame, placerRoles, remplacer, rolesVises } from "./trames";
+import { agesTrame, casesPrenables, objectifsTrame, placerRoles, remplacer, rolesAccessibles, rolesVises } from "./trames";
 
 /** Résultat d'un point de la règle, pour l'atelier et les tests. */
 export interface Controle {
@@ -166,7 +166,7 @@ function genererBase(graine: number, terrains: Terrain[], trame?: Trame): Partie
     ({ cases, prises } = casesDepart(rng, t, an, citadelle, trame?.depart?.cases ? trame.depart.cases.flatMap((c) => Array.from({ length: c.min ?? 1 }, () => ({ ressources: c.ressources ?? [] }))) : dep.cases));
     if (!trame) break;
     const r = placerRoles(rng, t, an, citadelle, prises, trame.roles, rolesVises(trame));
-    if (r) { roles = r; trouve = true; break; }
+    if (r && rolesAccessibles(t, citadelle, trame, r)) { roles = r; trouve = true; break; }
   }
   if (!trouve) return null;
   // rôles « possede » : la case est à vous au départ (avec son bâtiment si l'âge le permet)

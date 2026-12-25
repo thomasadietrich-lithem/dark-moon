@@ -63,6 +63,22 @@ export function casesPrenables(t: Terrain, depuis: number[], fermees: Set<number
   return vu;
 }
 
+/**
+ * Chaque lieu d'un objectif s'atteint-il pendant que les lieux des objectifs suivants sont encore fermés ? (« Le village
+ * rayé des cartes », 2026-12-25 : Orsange, encore fermé, barrait la seule route du relais.)
+ */
+export function rolesAccessibles(t: Terrain, citadelle: number, tr: Trame, roles: Record<string, number>): boolean {
+  const rang = (id: string) => { const i = tr.objectifs.findIndex((o) => o.id === id); return i < 0 ? tr.objectifs.length : i; };
+  return tr.objectifs.every((o, i) => {
+    const m = o.mesure as { type?: string; region?: unknown } | undefined;
+    if ((m?.type !== "possede" && m?.type !== "lieu") || typeof m.region !== "string") return true;
+    const fermees = new Set((tr.roles ?? []).filter((r) => r.ferme_jusqu_a && rang(r.ferme_jusqu_a) > i).map((r) => roles[r.id]));
+    const vus = m.type === "possede" ? casesPrenables(t, [citadelle], fermees) : new Set([citadelle]);
+    if (m.type === "lieu") for (const a of vus) for (const b of t.voisins[a] ?? []) if (!fermees.has(b)) vus.add(b);
+    return vus.has(roles[m.region.replace(/^@/, "")]);
+  });
+}
+
 /** Rôles que le joueur doit revendiquer ou relier (objectifs et fin) : leur case doit pouvoir être prise. */
 export function rolesVises(tr: Trame): Set<string> {
   const out = new Set<string>();

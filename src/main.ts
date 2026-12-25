@@ -378,7 +378,7 @@ function pictoChantier(id: number, ch?: Chantier): string {
   if (c.type === "prise") return "drapeau";
   if (c.type === "escouade") return "epees";
   if (c.type === "brasero") return "braseros";
-  if (c.type === "tour") return "tour";
+  if (c.type === "tour" || c.type === "etage") return "tour";
   if (c.batiment === MAISONS.id) return MAISONS.picto;
   if (c.batiment === CITADELLE.id) return CITADELLE.picto;
   // C265 (Thomas, 2026-12-19 15 h 43, rappel de C207) : chantier d'un stockage = le picto du Stockage (pastille de la roue),
@@ -1226,7 +1226,7 @@ function choixPour(id: number): Choix[] {
   if (caseTourMalbuisson(id)) return [c, br, choixRenover(id)].filter((x): x is Choix => !!x);
   const tg = choixTour(id);
   const rt = tg?.gris ? choixRecherche("lumiere", 2, tr("Tour de guet")) : null;
-  return [rc, c, rb, br, rt, tg, choixRenover(id), choixAbandonner(id)].filter((x): x is Choix => !!x);
+  return [choixEtage(id), rc, c, rb, br, rt, tg, choixRenover(id), choixAbandonner(id)].filter((x): x is Choix => !!x);
 }
 
 /** C526 : case qui porte la tour de Malbuisson (objectif « tour » ou lieu à rénover du scénario). */
@@ -1292,6 +1292,35 @@ function choixRenover(id: number): Choix | null {
       son.jouer("chantier_lance");
     },
   };
+}
+
+/** D97, « La tour de trop » : sur la case de la tour, un étage de plus, un à la fois ; chaque étage fini appelle son événement. */
+const DUREE_ETAGE = 12;
+function choixEtage(id: number): Choix | null {
+  const o = SC.objectifs.find((x) => x.id === OBJECTIFS[jeu.objectif]?.id);
+  const m = o?.mesure as { type?: string; region?: number; but?: number; prix?: typeof PRIX_PRISE[]; appelle?: string[] } | undefined;
+  const n = jeu.etages ?? 0;
+  if (m?.type !== "etages" || m.region !== id || n >= (m.but ?? 1)) return null;
+  const prix = m.prix?.[Math.min(n, m.prix.length - 1)] ?? {};
+  const enCours = jeu.chantiers.some((c) => c.type === "etage");
+  return {
+    picto: "tour", style: "couleur", nom: tr("Élever un étage"), detail: tr("Chaque étage fini demande un choix."),
+    duree: DUREE_ETAGE, prix, bloque: enCours ? tr("Étage en construction") : undefined,
+    valider: () => { if (!enCours) jeu.lancer({ tuile: id, type: "etage", debut: horloge.jour, duree: DUREE_ETAGE, appelle: m.appelle?.[n] }, prix); },
+  };
+}
+
+/** D97, « La dette » : cède la région la plus éloignée de la citadelle, jamais un lieu de l'histoire ni la dernière. */
+function cederRegion(): void {
+  const c = map.fiches[map.citadelle], loin = (id: number) => Math.hypot(map.fiches[id].x - c.x, map.fiches[id].y - c.y);
+  const id = [...map.statuts].filter(([k, s]) => s === "possede" && k !== map.citadelle && !(SC as { noms_lieux?: Record<number, string> }).noms_lieux?.[k] && !jeu.escouades.some((e) => e.tuile === k))
+    .map(([k]) => k).sort((a, b) => loin(b) - loin(a))[0];
+  if (id === undefined) return;
+  jeu.abandonner(id);
+  map.setStatut(id, null);
+  map.batiments.delete(id);
+  journal.ajouter("info", tr("Région cédée"), tr("Une de vos régions a changé de mains."));
+  cam.focus(map.fiches[id].x, map.fiches[id].y, 2.5);
 }
 
 /** Prix et durée d'un brasero (proposés par le fil ÉVÉNEMENTS, s03 rév. 14 : 10 bois et 5 or ; en briques dès l'âge III, voir plus bas). */
@@ -4123,6 +4152,10 @@ function appliquerOption(e: Evenement, i: number): void {
         if (gen?.declencheur?.une_fois_par_vague) jeu.corpsBase = jeu.mortsMission;
       }
     }
+    // D97, « La dette » : l'option rend des sacs, ou cède une région
+    const dette = suite as { paie?: number; cede_region?: boolean } | undefined;
+    if (dette?.paie) jeu.dettePayee = (jeu.dettePayee ?? 0) + dette.paie;
+    if (dette?.cede_region) cederRegion();
     if (dur?.retour?.texte) {
       const [a, b] = dur.retour.jours ?? [30, 45];
       (jeu.echos ??= []).push({ jour: horloge.jour + a + Math.floor(jeu.alea() * (b - a + 1)), titre: e.t, texte: dur.retour.texte });
@@ -4855,7 +4888,7 @@ function etatGuide(): EtatGuide {
     prenable: (id) => !map.hidden.has(id) && !map.fermees.has(id) && !map.statuts.get(id) && map.fiches[id].biome !== "landes" && map.toucheTerritoire(id) && !enCours(id) && !ennemiSur(id),
     acces: (id) => map.accesVers(id),
     occupee: (id) => jeu.batiments.has(id) || enCours(id),
-    batis: (id) => id === "brasero" ? jeu.braseros.length + jeu.braserosEteints.length + jeu.chantiers.filter((c) => c.type === "brasero").length
+    batis: (id) => id === "etage" ? jeu.chantiers.filter((c) => c.type === "etage").length : id === "brasero" ? jeu.braseros.length + jeu.braserosEteints.length + jeu.chantiers.filter((c) => c.type === "brasero").length
       : [...jeu.batiments.values()].filter((b) => b.id === id).length + jeu.chantiers.filter((c) => c.type === "construction" && c.batiment === id && !jeu.batiments.has(c.tuile)).length,
     brasero: (id) => jeu.braseros.includes(id) || jeu.braserosEteints.includes(id) || enCours(id),
     base: (id) => jeu.base[id] ?? 0, enChantier: (id) => jeu.chantiers.some((c) => c.tuile === map.citadelle && c.batiment === id),
@@ -5166,6 +5199,8 @@ function etatObjectifs(): EtatObjectif {
       const pa = (SC.objectifs.find((o) => o.id === id)?.mesure as { parties?: { faction: string }[] } | undefined)?.parties ?? [];
       return pa.map((x) => (jeu.partiesCochees ?? []).includes(`${id}:${x.faction}`));
     },
+    etages: jeu.etages ?? 0,
+    dettePayee: jeu.dettePayee ?? 0,
     renove: (l: string) => (jeu.renoves ?? []).includes(l),
     possede: (r: number) => map.statuts.get(r) === "possede",
     impotsLeves: jeu.impotsLeves ?? 0,

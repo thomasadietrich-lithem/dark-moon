@@ -242,6 +242,12 @@ class Cerveau {
     if (t === "batiment" && m.id === "maisons") return [d.maisons(true)];
     if (id === "escouade") return [d.escouade(true)];
     if (t === "impots_leves") return [d.taxe()];
+    if (t === "etages" && m.region !== undefined) {
+      if (!d.possede(m.region)) return [d.versCase(m.region, true, true)];
+      const c = d.roue(m.region).find((x) => x.nom === "Élever un étage");
+      return c && !c.bloque ? [d.financer(c.prix, true), { nom: "élever un étage", prix: c.prix, garder: true, faire: () => { c.valider(); return true; } }] : [];
+    }
+    if (t === "dette") return [d.annexerUne(false), this.epargner({ or: 14 })];
     if (t === "renover_lieu" && m.region !== undefined) {
       if (!d.possede(m.region)) return [d.versCase(m.region, true, true)];
       const prix = m.prix ?? {};

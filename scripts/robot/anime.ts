@@ -44,7 +44,7 @@ export function elementUtile(n: string, m: MesureGuide): boolean {
   if (n === "peur") return m.type === "peur_sous";
   if (n === "factions") return m.type === "factions_sous";
   if (n === "res_population") return m.type === "population";
-  if (n === "res_or") return m.type === "impots_leves";
+  if (n === "res_or") return m.type === "impots_leves" || m.type === "dette";
   if (n.startsWith("res_")) return ressourcesDe(m).includes(n.slice(4)) && m.type === "stock" || batimentsDe(m).some((b) => BATIMENT_RESSOURCE[terrain(b) ?? ""]?.produit === n.slice(4));
   return false;
 }
@@ -61,7 +61,7 @@ export function boutonUtile(b: { onglet?: string; recherche?: string; picto?: st
   if (b.picto === "epees") return COMBAT.includes(m.type ?? "") || ["escouades", "escouade_postee", "possede"].includes(m.type ?? "");
   if (b.picto === "maison") return m.type === "batiment" && m.id === "maisons" || m.type === "population";
   if (b.picto === "braseros") return m.id === "brasero" || m.type === "peur_sous";
-  if (b.picto === "tour") return m.type === "renover_lieu";
+  if (b.picto === "tour") return m.type === "renover_lieu" || m.type === "etages";
   return batimentsDe(m).some((x) => BATIMENT_RESSOURCE[terrain(x) ?? ""]?.picto === b.picto);
 }
 
@@ -89,6 +89,6 @@ export function caseInutile(c: Case, m: MesureGuide, ageManquant = false): strin
   if (t === "escouade_postee") return c.escouade || (c.aNous && !!c.ressource && c.ressource !== "friche") ? null : "ni escouade, ni case à ressource";
   if (COMBAT.includes(t)) return c.escouade || c.ennemi || c.feu || (t === "aucune_case_isolee" && !c.aNous) ? null : "ni escouade, ni ennemi, ni feu";
   if (t === "possede") return !c.aNous || c.escouade ? null : "case déjà à vous";
-  if (t === "renover_lieu") return null;
+  if (t === "renover_lieu" || t === "etages") return null;
   return "aucune case ne sert cet objectif";
 }

@@ -1,0 +1,880 @@
+{
+ "id": "dette",
+ "revision": 1,
+ "famille": "gouverner",
+ "rythme": "court",
+ "titre": "La dette",
+ "synopsis": "L'hiver dernier, Isaut a nourri toute la citadelle, et vous avez signé. Elle revient se faire payer, en or, en hommes ou en terres. À vous de choisir qui paiera.",
+ "regle": "Payer. Isaut passe tous les vingt jours tant qu'il reste des sacs à rendre. L'or paie deux sacs ; les hommes et les terres en paient trois, mais on ne les revoit pas.",
+ "depart": {
+  "age": [
+   2,
+   3
+  ],
+  "stocks": {
+   "or": 40,
+   "bois": 35,
+   "nourriture": 50
+  },
+  "influence": {
+   "a": 30,
+   "m": 25,
+   "c": 25
+  },
+  "peur": 30,
+  "cases": [
+   {
+    "min": 1,
+    "ressources": [
+     "bois"
+    ]
+   },
+   {
+    "min": 2,
+    "ressources": [
+     "nourriture",
+     "elevage"
+    ]
+   }
+  ]
+ },
+ "roles": [
+  {
+   "id": "moulin",
+   "anneau": [
+    2,
+    3
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "biomes": [
+    "pre",
+    "bois",
+    "friche",
+    "argile"
+   ],
+   "ferme_jusqu_a": "de_moulin",
+   "nom": "Le moulin mis en gage"
+  },
+  {
+   "id": "route",
+   "anneau": [
+    3,
+    6
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "loin_de": "@moulin"
+  },
+  {
+   "id": "ravin",
+   "anneau": [
+    3,
+    6
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "loin_de": "@route"
+  }
+ ],
+ "objectifs": [
+  {
+   "id": "de_sacs",
+   "texte": "Rembourser douze sacs à Isaut, qui passe tous les vingt jours",
+   "categorie": "soc",
+   "difficulte": 2,
+   "mesure": {
+    "type": "dette",
+    "but": 12
+   },
+   "action_attendue": "choix",
+   "ampleur": "etape"
+  },
+  {
+   "id": "de_moulin",
+   "texte": "Revendiquer le moulin mis en gage, tombé aux mains des morts",
+   "categorie": "ter",
+   "difficulte": 2,
+   "mesure": {
+    "type": "possede",
+    "region": "@moulin"
+   },
+   "action_attendue": "revendication",
+   "ampleur": "etape"
+  }
+ ],
+ "objectif_final": "Détruire la bande qui a suivi les charrettes d'Isaut",
+ "objectif_final_mesure": {
+  "type": "attaque_detruite",
+  "attaque": "de_fin"
+ },
+ "objectif_final_action": "combat",
+ "attaques": [
+  {
+   "id": "de_a1",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@route",
+   "but": "case_ressource",
+   "quand": "objectif",
+   "objectif": "de_sacs",
+   "delai_jours": 35
+  },
+  {
+   "id": "de_a2",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@ravin",
+   "but": "citadelle",
+   "quand": "objectif",
+   "objectif": "de_sacs",
+   "delai_jours": 80
+  },
+  {
+   "id": "de_occ",
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@moulin",
+   "but": "annexer",
+   "quand": "objectif",
+   "objectif": "de_moulin",
+   "delai_jours": 0
+  },
+  {
+   "id": "de_f0",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@route",
+   "but": "case_ressource",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 5
+  },
+  {
+   "id": "de_fin",
+   "famille": "morts",
+   "cranes": 3,
+   "tuile": "@route",
+   "but": "citadelle",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 28
+  }
+ ],
+ "metteur": {
+  "evenements": [
+   {
+    "id": "de_bras",
+    "reserve": "ouverture",
+    "objectif": "de_sacs",
+    "rattrape": true
+   },
+   {
+    "id": "de_terre",
+    "reserve": "ouverture",
+    "objectif": "de_sacs",
+    "rattrape": true
+   },
+   {
+    "id": "de_pain",
+    "reserve": "ouverture",
+    "objectif": "de_sacs",
+    "rattrape": true
+   },
+   {
+    "id": "de_colette",
+    "reserve": "ouverture",
+    "objectif": "de_moulin",
+    "rattrape": true
+   },
+   {
+    "id": "de_livre",
+    "reserve": "histoire"
+   },
+   {
+    "id": "de_lit",
+    "reserve": "histoire"
+   },
+   {
+    "id": "de_scribe",
+    "reserve": "histoire"
+   },
+   {
+    "id": "de_lettre",
+    "reserve": "suite",
+    "apres": "de_colette",
+    "options": [
+     0
+    ]
+   },
+   {
+    "id": "de_marche",
+    "reserve": "aide",
+    "seuil": {
+     "peur_au_dessus": 45,
+     "mois_min": 3
+    }
+   },
+   {
+    "id": "de_mulet",
+    "reserve": "fond"
+   }
+  ]
+ },
+ "evenements": [
+  {
+   "id": "de_bras",
+   "t": "Isaut veut des bras",
+   "th": "eco",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Isaut ouvre son livre de comptes. Si l'or manque, elle prendra deux hommes pour ses mines. Personne n'en est jamais revenu.",
+   "o": [
+    [
+     "Donner deux hommes : trois sacs",
+     {
+      "pop": 2
+     },
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "paie": 3
+     }
+    ],
+    [
+     "Payer en or : deux sacs",
+     {
+      "or": 14
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "paie": 2
+     }
+    ],
+    [
+     "Ne rien payer cette fois",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire"
+     }
+    ]
+   ],
+   "gravure": "g_bat_mine.png",
+   "repetable": {
+    "tant_que_objectif": "de_sacs",
+    "tous_les_jours": 20,
+    "tour_de_role": [
+     "de_bras",
+     "de_terre",
+     "de_pain"
+    ]
+   }
+  },
+  {
+   "id": "de_terre",
+   "t": "Isaut veut une terre",
+   "th": "eco",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Isaut montre du doigt votre région la plus lointaine. Les familles qui y vivent travailleraient pour elle, ou partiraient.",
+   "o": [
+    [
+     "Céder la région : trois sacs",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "paie": 3,
+      "cede_region": true
+     }
+    ],
+    [
+     "Payer en or : deux sacs",
+     {
+      "or": 14
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "paie": 2
+     }
+    ],
+    [
+     "Ne rien payer cette fois",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire"
+     }
+    ]
+   ],
+   "gravure": "g_lie_plateau.png",
+   "repetable": {
+    "tant_que_objectif": "de_sacs",
+    "tous_les_jours": 20,
+    "tour_de_role": [
+     "de_bras",
+     "de_terre",
+     "de_pain"
+    ]
+   }
+  },
+  {
+   "id": "de_pain",
+   "t": "Isaut veut du pain",
+   "th": "eco",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Isaut accepte aussi la nourriture. Il faudrait vider les réserves des familles, maison par maison, devant les enfants.",
+   "o": [
+    [
+     "Vider leurs réserves : deux sacs",
+     {
+      "nou": 12
+     },
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "paie": 2
+     }
+    ],
+    [
+     "Payer en or : deux sacs",
+     {
+      "or": 14
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "paie": 2
+     }
+    ],
+    [
+     "Ne rien payer cette fois",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire"
+     }
+    ]
+   ],
+   "gravure": "g_obj_grain.png",
+   "repetable": {
+    "tant_que_objectif": "de_sacs",
+    "tous_les_jours": 20,
+    "tour_de_role": [
+     "de_bras",
+     "de_terre",
+     "de_pain"
+    ]
+   }
+  },
+  {
+   "id": "de_livre",
+   "t": "Le livre de comptes",
+   "th": "eco",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Un valet d'Isaut vous vend un secret : il peut effacer une page du livre. Si elle le découvre, elle lui coupera la langue.",
+   "o": [
+    [
+     "Faire effacer la page",
+     {},
+     {
+      "p": 1
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 18
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez fait effacer une page du livre d'Isaut. Elle a compris, et le valet est revenu sans sa langue."
+      }
+     }
+    ],
+    [
+     "Refuser, et l'aider à s'enfuir",
+     {
+      "or": 6
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "gain": {
+       "population": 1
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez aidé le valet d'Isaut à s'enfuir. Il travaille maintenant à vos écuries."
+      }
+     }
+    ],
+    [
+     "Le dénoncer à Isaut",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez dénoncé le valet à Isaut. Elle l'a pendu à l'avant de sa charrette."
+      }
+     }
+    ]
+   ],
+   "gravure": "g_registre.png"
+  },
+  {
+   "id": "de_lit",
+   "t": "La veuve et le lit",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Renaude possède un lit sculpté qui vaut beaucoup d'or. Son mari y est mort, et leur fille malade y dort.",
+   "o": [
+    [
+     "Saisir le lit et le vendre",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 20
+      },
+      "morts": 1,
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez vendu le lit de Renaude. Sa fille a dormi sur la terre froide, et elle est morte."
+      }
+     }
+    ],
+    [
+     "Lui laisser le lit, payer un remède",
+     {
+      "or": 7
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez laissé son lit à Renaude. Sa fille est guérie, et elle aide aux champs."
+      }
+     }
+    ],
+    [
+     "Demander aux voisins de donner",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez demandé aux voisins de Renaude de payer. Ils n'avaient rien, et ils ne lui parlent plus."
+      }
+     }
+    ]
+   ],
+   "gravure": "g_chambre.png"
+  },
+  {
+   "id": "de_colette",
+   "t": "Colette, sept ans",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "La dette est payée, mais Isaut veut une preuve d'amitié : que Colette, une orpheline de sept ans, vienne servir chez elle.",
+   "o": [
+    [
+     "Envoyer Colette chez Isaut",
+     {},
+     {
+      "p": 2,
+      "a": -2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 20
+      },
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez envoyé Colette chez Isaut. Elle lave les sols, et elle ne répond plus à son prénom."
+      }
+     }
+    ],
+    [
+     "Refuser, et offrir un cadeau",
+     {
+      "or": 8
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Isaut a accepté votre cadeau. Colette vit toujours à la citadelle, chez le boulanger."
+      }
+     }
+    ],
+    [
+     "Laisser Colette décider",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "jours": [
+        30,
+        45
+       ],
+       "texte": "Vous avez laissé Colette décider. Elle est montée dans la charrette, parce qu'on y donnait du pain."
+      }
+     }
+    ]
+   ],
+   "gravure": "g_ari_carrosse.png"
+  },
+  {
+   "id": "de_scribe",
+   "t": "Ce que vous aviez signé",
+   "th": "eco",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Un scribe a relu le contrat. L'hiver dernier, Isaut a vendu du grain volé à vos propres paysans. Elle ne sait pas que vous le savez.",
+   "o": [
+    [
+     "Se taire contre un peu d'or",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 16
+      }
+     }
+    ],
+    [
+     "Le dire aux paysans et les aider",
+     {
+      "nou": 6
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre"
+     }
+    ],
+    [
+     "Brûler le contrat",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "pire"
+     }
+    ]
+   ],
+   "gravure": "g_obj_sceau.png"
+  },
+  {
+   "id": "de_lettre",
+   "t": "La poupée de Colette",
+   "th": "com",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Vous avez envoyé Colette servir chez Isaut. Une marchande rapporte sa poupée : il y a un mot dedans, « Venez me chercher ».",
+   "o": [
+    [
+     "Brûler le mot",
+     {},
+     {
+      "p": 1,
+      "m": 2
+     },
+     {
+      "role": "dur"
+     }
+    ],
+    [
+     "Racheter Colette",
+     {
+      "or": 9
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "gain": {
+       "population": 1
+      }
+     }
+    ],
+    [
+     "Garder la poupée",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire"
+     }
+    ]
+   ],
+   "gravure": "g_evt_voyageurs.png"
+  },
+  {
+   "id": "de_marche",
+   "t": "La fête sans argent",
+   "th": "com",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les habitants n'ont plus une pièce, mais ils veulent danser. Ils vous demandent un tonneau et une soirée sans parler de la dette.",
+   "o": [
+    [
+     "Leur vendre le tonneau",
+     {},
+     {
+      "p": -1
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 5
+      }
+     }
+    ],
+    [
+     "Offrir le tonneau",
+     {
+      "nou": 6
+     },
+     {
+      "p": -2
+     },
+     {
+      "role": "neutre"
+     }
+    ],
+    [
+     "Refuser la fête",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire"
+     }
+    ]
+   ],
+   "gravure": "g_ari_banquet.png"
+  },
+  {
+   "id": "de_mulet",
+   "t": "Le mulet d'Isaut",
+   "th": "eco",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Le mulet d'Isaut s'est échappé, et il porte encore ses sacs. Un enfant l'a trouvé et le nourrit en cachette.",
+   "o": [
+    [
+     "Vider les sacs, abattre le mulet",
+     {},
+     {
+      "p": 1
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 5,
+       "nou": 8
+      }
+     }
+    ],
+    [
+     "Payer le mulet, le laisser à l'enfant",
+     {
+      "or": 5
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre"
+     }
+    ],
+    [
+     "Faire comme si de rien n'était",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "pire"
+     }
+    ]
+   ],
+   "gravure": "g_bat_elevage.png"
+  }
+ ],
+ "fin_texte": "Isaut a refermé son livre. Votre page est vide, et vous savez qui a payé pour vous.",
+ "en": {
+  "La dette": "The Debt",
+  "L'hiver dernier, Isaut a nourri toute la citadelle, et vous avez signé. Elle revient se faire payer, en or, en hommes ou en terres. À vous de choisir qui paiera.": "Last winter, Isaut fed the whole citadel, and you signed. She is coming back for payment, in gold, in people or in land. You choose who will pay.",
+  "Le moulin mis en gage": "The Pledged Mill",
+  "Rembourser douze sacs à Isaut, qui passe tous les vingt jours": "Repay Isaut twelve sacks; she calls every twenty days",
+  "Revendiquer le moulin mis en gage, tombé aux mains des morts": "Claim the pledged mill, now held by the dead",
+  "Détruire la bande qui a suivi les charrettes d'Isaut": "Destroy the band that followed Isaut's carts",
+  "Donner deux hommes : trois sacs": "Give two men: three sacks",
+  "Payer en or : deux sacs": "Pay in gold: two sacks",
+  "Ne rien payer cette fois": "Pay nothing this time",
+  "Isaut veut des bras": "Isaut Wants Hands",
+  "Isaut ouvre son livre de comptes. Si l'or manque, elle prendra deux hommes pour ses mines. Personne n'en est jamais revenu.": "Isaut opens her ledger. If you lack the gold, she will take two men for her mines. Nobody has ever come back from them.",
+  "Céder la région : trois sacs": "Give up the region: three sacks",
+  "Isaut veut une terre": "Isaut Wants Land",
+  "Isaut montre du doigt votre région la plus lointaine. Les familles qui y vivent travailleraient pour elle, ou partiraient.": "Isaut points at your most distant region. The families living there would work for her, or leave.",
+  "Vider leurs réserves : deux sacs": "Empty their stores: two sacks",
+  "Isaut veut du pain": "Isaut Wants Bread",
+  "Isaut accepte aussi la nourriture. Il faudrait vider les réserves des familles, maison par maison, devant les enfants.": "Isaut will also take food. You would have to empty the families' stores, house by house, in front of the children.",
+  "Vous avez fait effacer une page du livre d'Isaut. Elle a compris, et le valet est revenu sans sa langue.": "You had a page of Isaut's ledger erased. She found out, and the servant came back without his tongue.",
+  "Faire effacer la page": "Have the page erased",
+  "Vous avez aidé le valet d'Isaut à s'enfuir. Il travaille maintenant à vos écuries.": "You helped Isaut's servant escape. He now works in your stables.",
+  "Refuser, et l'aider à s'enfuir": "Refuse, and help him escape",
+  "Vous avez dénoncé le valet à Isaut. Elle l'a pendu à l'avant de sa charrette.": "You reported the servant to Isaut. She hanged him from the front of her cart.",
+  "Le dénoncer à Isaut": "Report him to Isaut",
+  "Le livre de comptes": "The Ledger",
+  "Un valet d'Isaut vous vend un secret : il peut effacer une page du livre. Si elle le découvre, elle lui coupera la langue.": "One of Isaut's servants offers you a secret: he can erase a page from the ledger. If she finds out, she will cut out his tongue.",
+  "Vous avez vendu le lit de Renaude. Sa fille a dormi sur la terre froide, et elle est morte.": "You sold Renaude's bed. Her daughter slept on the cold ground, and she died.",
+  "Saisir le lit et le vendre": "Seize the bed and sell it",
+  "Vous avez laissé son lit à Renaude. Sa fille est guérie, et elle aide aux champs.": "You left Renaude her bed. Her daughter is cured, and helps in the fields.",
+  "Lui laisser le lit, payer un remède": "Leave her the bed, pay for medicine",
+  "Vous avez demandé aux voisins de Renaude de payer. Ils n'avaient rien, et ils ne lui parlent plus.": "You asked Renaude's neighbours to pay. They had nothing, and they no longer speak to her.",
+  "Demander aux voisins de donner": "Ask the neighbours to give",
+  "La veuve et le lit": "The Widow's Bed",
+  "Renaude possède un lit sculpté qui vaut beaucoup d'or. Son mari y est mort, et leur fille malade y dort.": "Renaude owns a carved bed worth a great deal of gold. Her husband died in it, and their sick daughter sleeps there.",
+  "Vous avez envoyé Colette chez Isaut. Elle lave les sols, et elle ne répond plus à son prénom.": "You sent Colette to Isaut. She scrubs the floors, and no longer answers to her name.",
+  "Envoyer Colette chez Isaut": "Send Colette to Isaut",
+  "Isaut a accepté votre cadeau. Colette vit toujours à la citadelle, chez le boulanger.": "Isaut accepted your gift. Colette still lives in the citadel, with the baker.",
+  "Refuser, et offrir un cadeau": "Refuse, and offer a gift",
+  "Vous avez laissé Colette décider. Elle est montée dans la charrette, parce qu'on y donnait du pain.": "You let Colette decide. She climbed into the cart, because there was bread in it.",
+  "Laisser Colette décider": "Let Colette decide",
+  "Colette, sept ans": "Colette, Aged Seven",
+  "La dette est payée, mais Isaut veut une preuve d'amitié : que Colette, une orpheline de sept ans, vienne servir chez elle.": "The debt is paid, but Isaut wants a proof of friendship: Colette, a seven-year-old orphan, must come and serve in her house.",
+  "Se taire contre un peu d'or": "Keep quiet for a little gold",
+  "Le dire aux paysans et les aider": "Tell the peasants and help them",
+  "Brûler le contrat": "Burn the contract",
+  "Ce que vous aviez signé": "What You Had Signed",
+  "Un scribe a relu le contrat. L'hiver dernier, Isaut a vendu du grain volé à vos propres paysans. Elle ne sait pas que vous le savez.": "A scribe has reread the contract. Last winter, Isaut sold you grain stolen from your own peasants. She does not know that you know.",
+  "Brûler le mot": "Burn the note",
+  "Racheter Colette": "Buy Colette back",
+  "Garder la poupée": "Keep the doll",
+  "La poupée de Colette": "Colette's Doll",
+  "Vous avez envoyé Colette servir chez Isaut. Une marchande rapporte sa poupée : il y a un mot dedans, « Venez me chercher ».": "You sent Colette to serve in Isaut's house. A pedlar brings back her doll: there is a note inside, “Come and fetch me.”",
+  "Leur vendre le tonneau": "Sell them the barrel",
+  "Offrir le tonneau": "Give them the barrel",
+  "Refuser la fête": "Refuse the feast",
+  "La fête sans argent": "The Moneyless Feast",
+  "Les habitants n'ont plus une pièce, mais ils veulent danser. Ils vous demandent un tonneau et une soirée sans parler de la dette.": "The townsfolk have not a coin left, but they want to dance. They ask you for a barrel and one evening without a word about the debt.",
+  "Vider les sacs, abattre le mulet": "Empty the bags, slaughter the mule",
+  "Payer le mulet, le laisser à l'enfant": "Pay for the mule, let the child keep it",
+  "Faire comme si de rien n'était": "Pretend nothing happened",
+  "Le mulet d'Isaut": "Isaut's Mule",
+  "Le mulet d'Isaut s'est échappé, et il porte encore ses sacs. Un enfant l'a trouvé et le nourrit en cachette.": "Isaut's mule has escaped, still carrying its bags. A child found it and is feeding it in secret.",
+  "Isaut a refermé son livre. Votre page est vide, et vous savez qui a payé pour vous.": "Isaut has closed her ledger. Your page is blank, and you know who paid for you."
+ }
+}

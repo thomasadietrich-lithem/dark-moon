@@ -18,7 +18,7 @@ import { existsSync } from "node:fs";
 import { Jeu } from "../src/core/jeu";
 import { jourMeteo } from "../src/core/meteo";
 import { caseCible, type CarteCible, type MesureCible } from "../src/core/cible";
-import { casesPrenables, rafraichirTrame } from "../src/world/trames";
+import { casesPrenables, rafraichirTrame, rolesAccessibles } from "../src/world/trames";
 import { ESCOUADES_PAR_AGE } from "../src/data/batiments";
 import { OBJECTIFS, chargerObjectifs, type EtatObjectif } from "../src/data/objectifs";
 import { prochaine, batirCalendrier } from "../src/sim/metteur";
@@ -320,6 +320,8 @@ test("choix moraux des parties libres : trois par intrigue, sortie neutre, cons�
     for (const e of choix) {
       const roles = e.o.map((o) => (o[3] as Suite)?.role);
       assert.ok(roles.includes("dur") && roles.includes("neutre"), `${e.id} : ${roles}`);
+      // appelé par la fin d'un chantier (« La tour de trop ») : il vient toujours
+      if (t.objectifs.some((o) => (o.mesure as { appelle?: string[] } | undefined)?.appelle?.includes(e.id))) continue;
       const piece = t.metteur.evenements.find((x) => x.id === e.id)!;
       assert.ok(piece.reserve === "histoire" || (piece.reserve === "ouverture" && piece.rattrape), `${e.id} peut être sauté`);
     }
@@ -343,6 +345,13 @@ test("parties libres : chaque événement qui tue garde une option sans mort (D9
   for (const a of arrivees) {
     assert.equal(a.but, "annexer");
     assert.ok(course.objectifs.some((o) => o.mesure?.region === (a.tuile as unknown)), `${a.id} : village sans objectif`);
+  }
+});
+
+test("lieux des objectifs : jamais barrés par un lieu encore fermé", () => {
+  for (let g = 5001; g < 8000; g++) {
+    const p = genererPartie(g), tr = TRAMES.find((x) => x.id === p.trame);
+    if (tr) assert.ok(rolesAccessibles(TERRAINS.find((x) => x.cle === p.terrain)!, p.anneaux.indexOf(0), tr, p.roles ?? {}), `graine ${g}, ${tr.id}`);
   }
 });
 
