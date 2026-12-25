@@ -39,6 +39,19 @@ export interface Chantier { tuile: number; type: TypeChantier; debut: number; du
  * de peur »). Chiffres d'exemple : on part de 5, on perd une étoile par palier de Peur (30, 50, 70) et par demi-année
  * passée au-delà de la première année et demie. Jamais moins d'une étoile pour une victoire.
  */
+/**
+ * D99 (Thomas, 2026-12-25 12 h 38 : « étoiles de réussite impossible à avoir si il y a des morts scénarisés ») :
+ * les morts qu'aucun choix n'évite ne coûtent pas d'étoile. Pour un événement, c'est le plus petit nombre de morts
+ * parmi ses options (0 dès qu'une option ne tue personne) ; une option marquée « morts_imposes » compte en entier.
+ */
+export function mortsInevitables(options: readonly (readonly unknown[])[], choisie: number, morts: number): number {
+  const suite = options[choisie]?.[3] as { morts_imposes?: boolean } | undefined;
+  if (suite?.morts_imposes) return morts;
+  let min = Infinity;
+  for (const o of options) min = Math.min(min, (o?.[3] as { morts?: number } | undefined)?.morts ?? 0);
+  return Math.max(0, Math.min(morts, Number.isFinite(min) ? min : 0));
+}
+
 export function etoilesFin(joursJoues: number, peur: number, morts = 0, impatiences = 0, reference = JOURS_REFERENCE_DEFAUT): number {
   let n = 5;
   // sablier d'objectif (Thomas, 2026-12-22) : −1 étoile par objectif dont le sable s'est écoulé
@@ -90,6 +103,8 @@ export class Jeu {
   mortsAlerte = 0;
   /** Villageois morts depuis le début de la mission (C283 : une étoile en moins). */
   mortsMission = 0;
+  /** D99 : morts qu'aucun choix n'évitait, retirés du compte des étoiles. */
+  mortsImposes = 0;
   /** C493 : morts déjà « réglés » par l'événement des corps, et jour du premier mort de la vague en cours. */
   corpsBase?: number;
   corpsDepuis?: number;

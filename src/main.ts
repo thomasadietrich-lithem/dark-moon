@@ -48,7 +48,7 @@ import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu } from "./core/jeu";
 import { etatSable, joursReference, tempsObjectif, pasEmballement, peurEmballement, seuilEmballement } from "./core/sablier";
 import { IMPATIENCE_JOURS } from "./data/temps";
-import { etoilesFin } from "./core/jeu";
+import { etoilesFin, mortsInevitables } from "./core/jeu";
 import { cleComparaison, mieuxQue, score } from "./core/score";
 import { chargerReperes, type Reperes } from "./telemetry/reperes";
 import { courbe, relever } from "./core/releves";
@@ -2476,7 +2476,7 @@ function draw(): void {
         if (jeu.mode === "campagne") localStorage.setItem("dm_campagne", String(Math.max(Number(localStorage.getItem("dm_campagne") ?? 0), jeu.mission)));
         son.muette = true;
         son.jouer("victoire", 0.5);
-        const et = etoilesFin(horloge.jour - jeu.debutPartie, jeu.peur, jeu.mortsMission, Object.keys(jeu.impatience ?? {}).length, joursReference(jeu.mode ?? "campagne", jeu.mission ?? 1, OBJECTIFS.map((o) => o.id)));
+        const et = etoilesFin(horloge.jour - jeu.debutPartie, jeu.peur, Math.max(0, jeu.mortsMission - (jeu.mortsImposes ?? 0)), Object.keys(jeu.impatience ?? {}).length, joursReference(jeu.mode ?? "campagne", jeu.mission ?? 1, OBJECTIFS.map((o) => o.id)));
         stats.track("partie_fin", { ...etatStats(), ...noterPartie(true), issue: "victoire", etoiles: et });
         void stats.flush();
         const meilleures = (PREFS.lire("etoiles", {}) as Record<string, number>);
@@ -4110,6 +4110,7 @@ function appliquerOption(e: Evenement, i: number): void {
       if (n > 0) {
         jeu.stocks.population -= n;
         jeu.mortsMission += n;
+        jeu.mortsImposes = (jeu.mortsImposes ?? 0) + mortsInevitables(e.o, i, n);
         jeu.noter("Événements", { population: n });
         // l'événement des corps ne se relance pas sur ses propres morts (« Murer la rue »)
         if (gen?.declencheur?.une_fois_par_vague) jeu.corpsBase = jeu.mortsMission;

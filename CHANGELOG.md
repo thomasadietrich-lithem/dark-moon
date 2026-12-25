@@ -2,6 +2,7 @@
 
 
 ## Prochain export
+- D99 : un mort qu'aucun choix n'évite ne coûte plus d'étoile (le plus petit nombre de morts parmi les options d'un événement ; une option marquée « morts_imposes » compte en entier). Test : dans la campagne et les parties libres, un mort ne vient que d'un choix d'événement, et le choix le moins meurtrier ne coûte jamais d'étoile.
 - D95 : les bandes non écrites (au hasard, lune de sang sans attaque écrite, petite bande de contact) ne sortent plus que d'une région corrompue : foyer allumé, lande maudite ou région gagnée par la corruption (ou juste à côté si elle est déjà tenue). Sans région corrompue, aucune bande au hasard. La petite bande de contact part plus tôt quand sa source est loin, et marche vers nos terres.
 ## 0.0.446
 
