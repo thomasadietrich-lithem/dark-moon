@@ -411,8 +411,8 @@
         45
        ],
        "ecran": true,
-       "gain": {
-        "population": 1
+       "effets": {
+        "p": -1
        }
       }
      }
