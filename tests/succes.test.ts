@@ -34,7 +34,7 @@ test("menu Succès : catégories, couronnes gagnées et compte vers le seuil sui
   assert.equal(vide.reduce((n, f) => n + f.succes.length, 0), SUCCES.length); // aucun succès hors catégorie
   assert.ok(vide.every((f) => f.couronnes === 0 && f.total > 0));
   const guerre = etatSucces({ compteurs: { combats: 42 }, obtenus: { veteran: 2 } }).find((f) => f.id === "guerre")!;
-  assert.deepEqual([guerre.couronnes, guerre.total], [2, 8]);
+  assert.deepEqual([guerre.couronnes, guerre.total], [2, 16]);
   assert.deepEqual(guerre.succes[0], { id: "veteran", palier: "argent", fait: 42, couronnes: 2, total: 4 });
 });
 

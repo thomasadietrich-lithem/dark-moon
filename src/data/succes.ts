@@ -121,14 +121,7 @@ export const LISTE: Succes[] = [
   { id: "choix_passeur", famille: "secrets", nom: "Le choix du passeur", cond: "Un choix rare dans le chapitre 1 ou 2", campagne: "lune", cache: true },
 ];
 
-/** Images que Thomas n'a pas encore validées. */
-export const EN_ATTENTE: string[] = [
-  "etoiles", "pain", "greniers", "garde_nuit", "juste_milieu", "nuit_sans_lune", "rejouer", "terres_sauvages",
-  "main_legere", "longue_regence", "ysolde", "gautier", "odon", "premier_pas", "oeil_eclaireur", "autre_rive",
-  "lieux_oublies", "sur_glace", "gueule_pierre", "terres_maudites", "tous_biomes", "carte_entiere", "chasseur",
-  "capitaine", "pionnier", "moissons", "tresorier", "peuplement", "maitre_oeuvre", "aucune_tombe", "couronne_lune",
-  "pas_un_pas", "def_echeance", "toujours_debout", "collectionneur", "chapitre_complet", "toutes_couronnes",
-  "nom_dalle", "choix_passeur",
-];
+/** Succès gardés cachés : image refusée ou pas encore prête. */
+export const EN_ATTENTE: string[] = [];
 
 export const SUCCES: Succes[] = LISTE.filter((s) => !EN_ATTENTE.includes(s.id));

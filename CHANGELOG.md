@@ -2,6 +2,7 @@
 
 
 ## Prochain export
+- D101 (Thomas, « Deploie cette nuit tout ce qui reste a envoyé », 25/12) : les 39 autres succès, avec leurs images (51 en tout, 11 catégories dans le menu). Règles dans `src/core/faits.ts`. Paliers de Trésorier, Moissons et Peuplement baissés ; « La gueule de pierre » se gagne en explorant une région de montagne ; les deux succès secrets restent masqués jusqu'à ce qu'on les gagne.
 - D129 (Thomas, « C. ») : étiquette « Isolée » en nuit et or, icône de lien rompu, texte plus grand.
 
 ## 0.0.448
