@@ -69,6 +69,8 @@ export interface Bande {
   gardienJusqu?: number;
   /** C549 : jour où la bande a trouvé sa prochaine case occupée par une autre bande. */
   bloqueDepuis?: number;
+  /** D145 : jour d'arrivée sur une case du joueur (pour lâcher une annexion qui piétine et chasser l'escouade voisine). */
+  surTerreDepuis?: number;
   /** Attaque surprise jusqu'à ce jour : la bande sort d'une case non explorée (Thomas, 2026-12-17). */
   surprise?: number;
   /** Surprise déjà annoncée (et comptée) à l'entrée sur la case. */
@@ -107,6 +109,8 @@ export interface Bande {
  */
 /** C329 : rythme d'attaque d'une case du joueur par une bande qui ne corrompt pas d'habitude (bêtes, brigands). */
 export const ATTAQUE_TERRES = { chance: 1, parJour: 0.6 };
+/** D145 : une bande qui piétine sur vos terres poursuit l'escouade la plus proche après quelques jours. */
+export const CHASSE = { jours: 5, portee: 2, tantQueSous: 25 };
 export const CORRUPTION: Partial<Record<Famille, { chance: number; parJour: number }>> = {
   morts: { chance: 0.4, parJour: 0.8 },
   engeance: { chance: 0.75, parJour: 1.5 },
@@ -429,8 +433,28 @@ export class Bataille {
       // rencontre ; elle ne se promène jamais sur ses terres et ne passe plus son chemin.
       if (!eau(b.tuile) && (carte.possede(b.tuile) || (b.corrompt && !b.butFixe && CORRUPTION[b.famille])) && (this.corruption[b.tuile] ?? 0) < 100) {
         b.corrompt = true;
+        // D145 (Thomas, 2026-12-26 : « Un ennemi qui reste sur une tuile annexée tente de la soumettre, ou sinon il poursuit
+        // les troupes après quelques instants ») : sur une de vos régions, une bande libre qui n'avance pas dans son
+        // annexion (défense encore debout, ou prise à peine entamée) part après CHASSE.jours attaquer l'escouade la plus
+        // proche, à CHASSE.portee pas au plus ; sans escouade à portée, elle continue de soumettre la région
+        if (carte.possede(b.tuile) && !b.butFixe && !b.gardien && !b.dort && !b.incendie && !this.combatSur(b.tuile)) {
+          b.surTerreDepuis ??= jour;
+          if (jour - b.surTerreDepuis >= CHASSE.jours && (this.corruption[b.tuile] ?? 0) < CHASSE.tantQueSous) {
+            const cibles = allies.filter((e) => (e.pv ?? 1) > 0).map((e) => e.vers ?? e.tuile).filter((t) => t !== b.tuile && !eau(t));
+            const proche = cibles.sort((u, v) => carte.distance(b.tuile, u) - carte.distance(b.tuile, v))[0];
+            if (proche !== undefined && carte.distance(b.tuile, proche) <= CHASSE.portee) {
+              const pas = this.versCible(b.tuile, carte, (x) => x === proche);
+              if (pas !== null && !occupee(pas, b) && pas !== carte.citadelle) {
+                b.corrompt = false;
+                b.surTerreDepuis = undefined;
+                this.lancerPas(b, pas, jour, carte);
+              }
+            }
+          }
+        } else b.surTerreDepuis = undefined;
         continue;
       }
+      b.surTerreDepuis = undefined;
       // corruption v3 : la bande reste tant que la case n'est pas prise, puis gagne une case voisine
       const cor = CORRUPTION[b.famille];
       if (cor && !b.butFixe) {

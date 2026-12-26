@@ -723,15 +723,8 @@ function ecuEcran(e: Escouade): [number, number, boolean] | null {
   return [sx, sy, dessous];
 }
 
-/** C502 : bouton « Reculer » sous l'écu de l'escouade prise (seulement si elle a une case d'avant). */
-function boutonReculer(e: Escouade): { x: number; y: number; w: number; h: number } | null {
-  if (e.precedente === undefined || (e.precedente === e.tuile && e.vers === undefined) || map.hidden.has(e.precedente)) return null;
-  const c = ecuEcran(e);
-  if (!c) return null;
-  const w = 84, droite = c[0] + ECU_R + 8 + w <= cam.rx + cam.rw - 6;
-  return { x: droite ? c[0] + ECU_R + 6 + w / 2 : c[0] - ECU_R - 6 - w / 2, y: c[1], w, h: 26 };
-}
-
+// D144 (Thomas, 2026-12-26 : « Enlève le bouton reculer pour les troupes. Elles doivent pouvoir être dirigées pour reculer
+// manuellement ») : plus de bouton ; on touche l'escouade puis la région où elle doit reculer, même en plein combat
 function dessinerEcus(g: CanvasRenderingContext2D): void {
   for (const e of jeu.escouades) {
     const c = ecuEcran(e);
@@ -763,19 +756,6 @@ function dessinerEcus(g: CanvasRenderingContext2D): void {
       g.beginPath(); g.moveTo(x - 6, cy); g.lineTo(x, cy + s0 * 3); g.lineTo(x + 6, cy); g.stroke();
     }
     g.restore();
-    const bt = choisie ? boutonReculer(e) : null;
-    if (bt) {
-      g.save();
-      g.fillStyle = "rgba(20,24,48,0.92)";
-      g.strokeStyle = "rgba(222,184,92,0.95)";
-      g.lineWidth = 1.5;
-      g.beginPath(); g.roundRect(bt.x - bt.w / 2, bt.y - bt.h / 2, bt.w, bt.h, bt.h / 2); g.fill(); g.stroke();
-      g.fillStyle = "rgba(240,226,190,1)";
-      g.font = "600 12px Georgia, serif";
-      g.textAlign = "center"; g.textBaseline = "middle";
-      g.fillText(`↶ ${tr("Reculer")}`, bt.x, bt.y + 0.5);
-      g.restore();
-    }
   }
 }
 
@@ -1494,28 +1474,6 @@ function jeuTap(mx: number, my: number): void {
       // C292 (Thomas, 2026-12-19 17 h 56) : une revendication annulée rend la case revendicable
       if (c.type === "prise" && map.statuts.get(c.tuile) === "conquete") map.setStatut(c.tuile, null);
       return map.select(null);
-    }
-  }
-  // C502 : bouton « Reculer » sous l'écu de l'escouade prise : elle retourne sur la case d'où elle vient
-  if (escouadeChoisie !== null) {
-    const e = jeu.escouades.find((x) => x.id === escouadeChoisie);
-    const bt = e ? boutonReculer(e) : null;
-    if (e && bt) {
-      const [sx, sy] = versEcran(mx, my);
-      if (Math.abs(sx - bt.x) <= bt.w / 2 + 4 && Math.abs(sy - bt.y) <= bt.h / 2 + 4) {
-        const dest = e.precedente!;
-        const f = map.fiches[dest];
-        const q = positions().get(e.id);
-        const x0 = q?.x ?? map.fiches[e.tuile].x, y0 = q?.y ?? map.fiches[e.tuile].y;
-        if (q && e.vers !== undefined) e.tuile = map.regionAt(q.x, q.y) ?? e.tuile;
-        e.ox = x0; e.oy = y0; e.sx = undefined; e.sy = undefined; e.st = undefined;
-        e.precedente = e.tuile;
-        e.passage = dest === e.tuile ? undefined : passageEau(x0, y0, f.x, f.y, e.tuile, dest);
-        if (dest === e.tuile) { e.vers = dest; e.depart = horloge.jour; e.arrivee = horloge.jour + Math.max(0.6, Math.hypot(f.x - x0, f.y - y0) / 40); }
-        else jeu.envoyer(e.id, dest, horloge.jour, distanceMarche(x0, y0, f.x, f.y, e.tuile, dest));
-        escouadeChoisie = null;
-        return map.select(null);
-      }
     }
   }
   // escouades (Thomas, 2026-12-16) : on touche l'escouade, puis une case découverte ; elle y marche

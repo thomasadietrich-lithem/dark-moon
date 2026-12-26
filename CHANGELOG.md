@@ -2,6 +2,8 @@
 
 
 ## Prochain export
+- D144 (Thomas, 26/12) : plus de bouton « Reculer » ; on touche l'escouade puis la région où elle doit aller, même en plein combat.
+- D145 (Thomas, 26/12) : une bande posée sur une de vos régions la soumet ; si elle n'y avance pas (défense debout, prise sous 25 %) après 5 jours, elle part attaquer l'escouade la plus proche, à 2 pas au plus. Robot : chapitres 3 à 5 gagnés 9 fois sur 9.
 - D146 (Thomas, 26/12, redite de D80) : dans un second anneau de la roue, le nom d'une pastille passe du côté où il ne touche aucune pastille voisine (« Taxe d'urgence » ne recouvre plus « Fer ») ; vérifié sur téléphone en français et en anglais pour toute la roue de la citadelle.
 - D143 (Thomas, 26/12) : quand le passage à l'âge suivant peut se lancer (régions, recherches, réserves et or réunis), un médaillon doré avec le chiffre romain de l'âge brille au-dessus de la citadelle ; le toucher ouvre la roue de la citadelle.
 - D140 (Thomas, 26/12, essai C) : réserve pleine = bord et caisse orange qui pulsent ; réserve dépassée = bord et caisse rouges qui pulsent, chiffre en rouge. La caisse orange reste dès 80 %.
