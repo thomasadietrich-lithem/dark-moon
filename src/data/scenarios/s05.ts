@@ -1933,7 +1933,8 @@ export const S05: Scenario = {
   "duree_min_jours": 120,
   "butin": {
    "nourriture": 12
-  }
+  },
+  "reveil_jours": 20
  },
  "cadence": {
   "corps_max": 2,

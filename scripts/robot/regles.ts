@@ -152,13 +152,23 @@ export class Controle {
     }
   }
   private noire: { debut: number; assaut: number } | null = null;
+  private presses = new Map<number, number>();
   private luneNoire(jour: number): void {
     const jeu = this.p.jeu(), map = this.p.map();
     if (jeu.sansBle) {
       this.noire ??= { debut: jour, assaut: jour };
-      const nous = (id: number) => map.statuts.get(id) === "possede";
-      if ((jeu.bataille.bandes as Bande[]).some((b) => b.pv > 0 && !b.dort && (nous(b.tuile) || map.voisinsTerre(b.tuile).some(nous)))) this.noire.assaut = jour;
-      if (jour - this.noire.assaut > 60) this.signaler("lune_noire_sans_assaut", "", "Aucune bande sur vos terres depuis 60 jours de Lune Noire.");
+      // D172 : il faut une vraie attaque (bande arrêtée sur une de nos régions, ou combat), pas une bande qui passe à côté
+      const B = jeu.bataille, bandes = B.bandes as Bande[];
+      if (B.combats.length || bandes.some((b) => b.pv > 0 && !b.dort && b.vers === undefined && map.statuts.get(b.tuile) === "possede")) this.noire.assaut = jour;
+      const attente = this.noire.assaut === this.noire.debut ? 12 : 60;
+      if (jour - this.noire.assaut > attente) this.signaler("lune_noire_sans_assaut", "", `Aucune région attaquée depuis ${attente} jours de Lune Noire.`);
+      // une bande d'assaut qui n'atteint pas nos terres bloque toutes les suivantes
+      for (const b of bandes) {
+        if (!b.presse || b.pv <= 0) { this.presses.delete(b.id); continue; }
+        const d = this.presses.get(b.id) ?? jour;
+        this.presses.set(b.id, d);
+        if (jour - d > 40) this.signaler("lune_noire_sans_assaut", String(b.id), "Une bande d'assaut n'atteint aucune de nos régions en 40 jours.");
+      }
     } else if (this.noire) {
       if (jour - this.noire.debut < 115) this.signaler("lune_noire_trop_courte", "", `Elle a duré ${Math.round(jour - this.noire.debut)} jours.`);
       this.noire = null;

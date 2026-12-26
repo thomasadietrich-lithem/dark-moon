@@ -3749,13 +3749,20 @@ function combats(): void {
   // s05 rév. 54 (Thomas, 2026-12-22 10 h 21) : vagues finales : pendant la fin, une bande à la fois, la première dès
   // l'ouverture, puis une autre `ecart_jours` après la mort de la précédente, chaque fois d'un autre côté
   {
-    const vf = (SC as { vagues_finales?: { famille?: string; cranes?: number; ecart_jours?: number; ecart_sorties?: number; butin?: Record<string, number> } }).vagues_finales;
+    const vf = (SC as { vagues_finales?: { famille?: string; cranes?: number; ecart_jours?: number; ecart_sorties?: number; reveil_jours?: number; butin?: Record<string, number> } }).vagues_finales;
     // D148 (Thomas, 2026-12-26 14 h 48 : « il n'y a aucun assaut, aucune attaque ») : les assauts commencent dès que la
     // Lune Noire se lève, même si l'objectif d'avant n'est pas rempli
     // audit 23/12 (constat 13) : partie gagnée = plus de vagues ni de Peur rendue (recharger rejouait le −4)
     if (vf && jeu.mode === "campagne" && !jeu.victoire && (OBJECTIFS[jeu.objectif]?.id === "final" || noireEnCours()) && dev.actif("attaques")) {
       const v = (jeu.vagueFin ??= { sorties: [] });
-      const vivante = v.bande !== undefined && B.bandes.some((x) => x.id === v.bande && x.pv > 0);
+      const enCours = B.bandes.find((x) => x.id === v.bande && x.pv > 0);
+      const vivante = !!enCours;
+      // D172 : une partie commencée avant la correction garde sa bande en cours : elle passe elle aussi à l'assaut
+      if (enCours && !enCours.assaut) {
+        enCours.assaut = true;
+        enCours.dort = false;
+        if (enCours.vers === undefined) enCours.presse = true;
+      }
       if (!vivante && v.bande !== undefined) {
         // C559 : chaque bande finale abattue fait redescendre la Peur de 4 de plus que le barème des victoires
         jeu.effrayer(-4, "Victoires");
@@ -3771,7 +3778,8 @@ function combats(): void {
       }
       if (!vivante && (v.mort === undefined || horloge.jour >= Math.max(v.mort + (vf.ecart_jours ?? 15), (v.sortie ?? -Infinity) + (vf.ecart_sorties ?? 0)))) {
         // C559 : à 1 case du territoire, du côté le moins défendu, et loin des sorties d'avant
-        const nos = new Set([...map.statuts].filter(([, st]) => st === "possede").map(([id]) => id));
+        // D172 : jamais un lac, où aucune bande n'attaque : la bande partait alors pour un long détour
+        const nos = new Set([...map.statuts].filter(([id, st]) => st === "possede" && !map.caseDEau(id)).map(([id]) => id));
         const libre = (id: number) => !map.fermees.has(id) && !map.caseDEau(id) && !B.bandes.some((x) => x.tuile === id);
         let cands = map.fiches.map((f) => f.id).filter((id) => !map.statuts.get(id) && libre(id) && map.voisinsTerre(id).some((u) => nos.has(u)));
         // D148 : plus aucune région libre autour de nos terres : la bande surgit sur l'une d'elles, sans escouade, jamais
@@ -3787,10 +3795,28 @@ function combats(): void {
           b.butFixe = true;
           b.corrompt = false;
           b.but = "territoire";
+          b.assaut = b.presse = true;
           v.bande = b.id;
           v.sortie = horloge.jour;
           v.sorties.push(t);
           jeu.premiereAttaque = true;
+        }
+      }
+      // D172 : sous la Lune Noire, les bandes endormies se relèvent une à une et marchent sur nos terres, la plus proche
+      // d'abord ; jamais plus de deux bandes d'assaut à la fois
+      if (vf.reveil_jours && noireEnCours() && horloge.jour >= (v.reveil ??= horloge.jour + vf.reveil_jours) && B.bandes.filter((x) => x.assaut && x.pv > 0).length < 2) {
+        const terres = [...map.statuts].filter(([id, st]) => st === "possede" && !map.caseDEau(id)).map(([id]) => map.fiches[id]);
+        const loinDe = (t: number) => Math.min(...terres.map((f) => Math.hypot(f.x - map.fiches[t].x, f.y - map.fiches[t].y)));
+        const b = B.bandes.filter((x) => x.dort && !x.gardien && x.pv > 0 && x.vers === undefined && !map.fermees.has(x.tuile)).sort((p, q) => loinDe(p.tuile) - loinDe(q.tuile))[0];
+        if (b) {
+          b.dort = false;
+          b.eveilA = horloge.jour;
+          b.dortSur = undefined;
+          b.butFixe = b.assaut = b.presse = true;
+          b.corrompt = false;
+          b.but = "territoire";
+          b.cible = undefined;
+          v.reveil = horloge.jour + vf.reveil_jours;
         }
       }
     }

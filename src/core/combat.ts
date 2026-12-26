@@ -65,6 +65,10 @@ export interface Bande {
   hasard?: boolean;
   /** C547 : gardien d'un foyer qu'on purifie (reste sur sa case). */
   gardien?: boolean;
+  /** D172 : bande d'assaut de la Lune Noire. Elle passe par les cases que tiennent d'autres bandes : rien ne la coince. */
+  assaut?: boolean;
+  /** D172 : elle n'a encore attaqué aucune région : annonce et marche plus courtes. */
+  presse?: boolean;
   /** D85 : jour où le gardien quitte sa garde et devient une bande ordinaire (qui rôde ou attaque). */
   gardienJusqu?: number;
   /** C549 : jour où la bande a trouvé sa prochaine case occupée par une autre bande. */
@@ -154,6 +158,9 @@ export interface Combat {
  * quelques jours (flèche rouge à cheval sur la frontière qui se remplit, case visée teintée) avant de se mettre en marche.
  */
 export const ANNONCE_DEPART = 4;
+/** D172 : premier pas d'une bande d'assaut de la Lune Noire : annonce (jours) et part de la marche ordinaire. */
+export const ASSAUT_ANNONCE = 2;
+export const ASSAUT_MARCHE = 0.35;
 
 export const SURPRISE = { jours: 3, ennemi: 1.5, allie: 0.7 };
 /** Points de corruption retirés par jour par une escouade présente (100 → 0 en 25 jours). */
@@ -325,7 +332,7 @@ export class Bataille {
     // C453 : provocation. Une escouade arrivée sur une case ennemie (annexée, tenue par une bande, ou qu'elle reprend)
     // réveille les bandes de cette case et des cases voisines ; si la case n'a pas de bande, la plus proche vient
     // C474 : les bandes à torches d'une même attaque convergent sur leur case visée (exception à la règle d'une par case)
-    const occupee = (x: number, sauf: Bande) => x !== carte.citadelle && !(sauf.incendie && sauf.cible === x) && this.bandes.some((o) => o !== sauf && o.pv > 0 && (o.vers ?? o.tuile) === x);
+    const occupee = (x: number, sauf: Bande) => x !== carte.citadelle && !(sauf.incendie && sauf.cible === x) && this.bandes.some((o) => o !== sauf && o.pv > 0 && (!sauf.assaut || o.assaut) && (o.vers ?? o.tuile) === x);
     for (const e of allies) {
       if (e.vers !== undefined || (e.pv ?? 0) <= 0) continue;
       const T = e.tuile;
@@ -434,6 +441,7 @@ export class Bataille {
       // rencontre ; elle ne se promène jamais sur ses terres et ne passe plus son chemin.
       if (!eau(b.tuile) && (carte.possede(b.tuile) || (b.corrompt && !b.butFixe && CORRUPTION[b.famille])) && (this.corruption[b.tuile] ?? 0) < 100) {
         b.corrompt = true;
+        b.presse = undefined;
         // D145 (Thomas, 2026-12-26 : « Un ennemi qui reste sur une tuile annexée tente de la soumettre, ou sinon il poursuit
         // les troupes après quelques instants ») : sur une de vos régions, une bande libre qui n'avance pas dans son
         // annexion (défense encore debout, ou prise à peine entamée) part après CHASSE.jours attaquer l'escouade la plus
@@ -771,8 +779,9 @@ export class Bataille {
     if (b.vers !== undefined || pas === b.tuile || !carte.voisins(b.tuile).includes(pas)) return false;
     b.vers = pas;
     // D84 : une bande provoquée part vite (1 j d'annonce) et marche plus vite : avant, elle mettait près d'un mois
-    b.depart = jour + (provoquee ? PROVOCATION_ANNONCE : ANNONCE_DEPART);
-    b.arrivee = b.depart + STATS_FAMILLE[b.famille].marche * (provoquee ? PROVOCATION_MARCHE : 1);
+    // D172 (Thomas, 2026-12-26 : « Les 5 bandes n'attaquent pas ») : 15 jours s'écoulaient avant la première attaque
+    b.depart = jour + (provoquee ? PROVOCATION_ANNONCE : b.presse ? ASSAUT_ANNONCE : ANNONCE_DEPART);
+    b.arrivee = b.depart + STATS_FAMILLE[b.famille].marche * (provoquee ? PROVOCATION_MARCHE : b.presse ? ASSAUT_MARCHE : 1);
     return true;
   }
   /**
