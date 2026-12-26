@@ -100,6 +100,8 @@ export class Jeu {
   hiverRate = false;
   /** D92 (Thomas, 2026-12-24 17 h 10) : pendant la Lune Noire, les champs ne donnent plus de blé. Posé par main.ts. */
   sansBle = false;
+  /** D150 (Thomas, 2026-12-26 : « toutes les productions devraient s'arrêter avec des ZZZZ ») : Lune Noire qui dure, posé par main.ts. */
+  sansProduction = false;
   /** Météo dynamique (fil MÉTÉO, 2026-12-19) : épisode en cours et tirage, sauvegardés avec la partie. */
   meteo: EtatMeteo = etatMeteoNeuf(20261220);
   /** C234 : derniers morts de froid et jusqu'à quel jour l'alerte bleue les montre sur la citadelle */
@@ -412,7 +414,7 @@ export class Jeu {
     const b = this.batiments.get(tuile);
     if (!b || b.niveau <= 0) return true;
     const hiver = moisHiver(this.moisEnCours) && !this.sansHiver;
-    return (hiver && (b.id === "champs" || b.id === "pecheurs")) || (this.sansBle && b.id === "champs") || this.enPause(tuile);
+    return (hiver && (b.id === "champs" || b.id === "pecheurs")) || (this.sansBle && b.id === "champs") || this.sansProduction || this.enPause(tuile);
   }
   recoltesCases: { tuile: number; batiment: string; stock: Stock; n: number }[] = [];
   /** C151 : ce que la citadelle a consommé ce mois, pour l'afficher au-dessus d'elle */
@@ -421,7 +423,7 @@ export class Jeu {
     const hiver = moisHiver(this.moisEnCours);
     const out: { tuile: number; batiment: string; stock: Stock; n: number }[] = [];
     for (const [tuile, b] of this.batiments) {
-      if (!b.produit || b.niveau <= 0 || (hiver && !this.sansHiver && (b.id === "champs" || b.id === "pecheurs")) || (this.sansBle && b.id === "champs") || this.enPause(tuile)) continue;
+      if (!b.produit || b.niveau <= 0 || (hiver && !this.sansHiver && (b.id === "champs" || b.id === "pecheurs")) || (this.sansBle && b.id === "champs") || this.sansProduction || this.enPause(tuile)) continue;
       let n = Math.round(productionNiveau(b, b.niveau) * ((this.bataille.corruption[tuile] ?? 0) >= 50 ? 0.5 : 1));
       if (b.id === "champs") n += this.moulin;
       if (n > 0) out.push({ tuile, batiment: b.id, stock: b.produit, n });
@@ -434,7 +436,7 @@ export class Jeu {
     // hiver (décembre à février) : les champs de blé ne produisent rien (Thomas, 2026-12-16) ; C317 : la pêche non plus (lacs gelés), l'élevage continue
     const hiver = hiverForce ?? moisHiver(this.moisEnCours);
     for (const [tuile, b] of this.batiments) {
-      if (!b.produit || b.niveau <= 0 || (hiver && !this.sansHiver && (b.id === "champs" || b.id === "pecheurs")) || (this.sansBle && b.id === "champs") || this.enPause(tuile)) continue;
+      if (!b.produit || b.niveau <= 0 || (hiver && !this.sansHiver && (b.id === "champs" || b.id === "pecheurs")) || (this.sansBle && b.id === "champs") || this.sansProduction || this.enPause(tuile)) continue;
       // case corrompue à 50 ou plus : production divisée par deux (note troupes §1)
       p[b.produit] += Math.round(productionNiveau(b, b.niveau) * ((this.bataille.corruption[tuile] ?? 0) >= 50 ? 0.5 : 1));
       if (b.id === "champs") p.nourriture += this.moulin;
@@ -457,7 +459,7 @@ export class Jeu {
       let x = r[b.produit].find((y) => y.id === b.id);
       if (!x) r[b.produit].push((x = { id: b.id, n: 0, v: 0 }));
       x.n++;
-      if ((hiver && !this.sansHiver && (b.id === "champs" || b.id === "pecheurs")) || (this.sansBle && b.id === "champs") || this.enPause(tuile)) continue;
+      if ((hiver && !this.sansHiver && (b.id === "champs" || b.id === "pecheurs")) || (this.sansBle && b.id === "champs") || this.sansProduction || this.enPause(tuile)) continue;
       x.v += Math.round(productionNiveau(b, b.niveau) * ((this.bataille.corruption[tuile] ?? 0) >= 50 ? 0.5 : 1));
       if (b.id === "champs") x.v += this.moulin;
     }
@@ -477,7 +479,7 @@ export class Jeu {
     const hiver = moisHiver(this.moisEnCours);
     const parBat = new Map<string, { k: "or" | "population"; v: number }>();
     for (const [tuile, bt] of this.batiments) {
-      if ((bt.produit !== "or" && bt.produit !== "population") || bt.niveau <= 0 || (hiver && !this.sansHiver && (bt.id === "champs" || bt.id === "pecheurs")) || this.enPause(tuile)) continue;
+      if ((bt.produit !== "or" && bt.produit !== "population") || bt.niveau <= 0 || (hiver && !this.sansHiver && (bt.id === "champs" || bt.id === "pecheurs")) || this.sansProduction || this.enPause(tuile)) continue;
       const v = Math.round(productionNiveau(bt, bt.niveau) * ((this.bataille.corruption[tuile] ?? 0) >= 50 ? 0.5 : 1));
       const x = parBat.get(bt.id) ?? { k: bt.produit, v: 0 };
       x.v += v;

@@ -2,6 +2,8 @@
 
 
 ## Prochain export
+- D149 (Thomas, 26/12) : pendant toute la Lune Noire, le soleil reste couché (plus d'alternance jour et nuit) ; l'ambiance de pleine lune passe en violet très sombre avec des confettis noirs qui tombent.
+- D150 (Thomas, 26/12) : pendant la Lune Noire, tous les bâtiments de production s'arrêtent (l'impôt continue) et quatre grands « Z » violets montent au-dessus de chacun ; les bandes endormies gardent leurs petits « z » blancs.
 - D144 (Thomas, 26/12) : plus de bouton « Reculer » ; on touche l'escouade puis la région où elle doit aller, même en plein combat.
 - D145 (Thomas, 26/12) : une bande posée sur une de vos régions la soumet ; si elle n'y avance pas (défense debout, prise sous 25 %) après 5 jours, elle part attaquer l'escouade la plus proche, à 2 pas au plus. Robot : chapitres 3 à 5 gagnés 9 fois sur 9.
 - D146 (Thomas, 26/12, redite de D80) : dans un second anneau de la roue, le nom d'une pastille passe du côté où il ne touche aucune pastille voisine (« Taxe d'urgence » ne recouvre plus « Fer ») ; vérifié sur téléphone en français et en anglais pour toute la roue de la citadelle.

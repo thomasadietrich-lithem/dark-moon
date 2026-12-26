@@ -2052,7 +2052,8 @@ function draw(): void {
     // C471 : la barque revient avec la recherche « Barques » (âge V)
     map.barques = jeu.infini || (!!arbre && niveauLigne(arbre.acquis, "barques") >= 1);
     map.poids = dev.etat("saisons") === "cache" ? { printemps: 0, ete: 1, automne: 0, hiver: 0 } : poids(horloge.jour);
-    map.nuit = nuitDeLune(horloge.jour);
+    // D149 (Thomas, 2026-12-26 : « le soleil devrait rester couché le temps de la Lune Noire ») : plus d'alternance jour et nuit
+    map.nuit = noireEnCours() ? 1 : nuitDeLune(horloge.jour);
     map.pause = horloge.enPause;
     fixerAgeCitadelle(jeu.age);
     // s03 rév. 18 (Thomas, 2026-12-19 17 h 49) : la lune de sang tombe N mois après la fin d'un objectif, pas au calendrier
@@ -2102,6 +2103,7 @@ function draw(): void {
     const noireLongue = noireEnCours();
     if (noireLongue && !jeu.sansBle) journal.ajouter("alerte", tr("La Lune Noire"), tr("La lune ne se lève plus : tant que la Lune Noire dure, les Champs ne donnent plus de nourriture. Abattez les bandes de squelettes."));
     jeu.sansBle = noireLongue;
+    jeu.sansProduction = noireLongue;
     poserNoireEnCours(noireLongue);
     map.sang = estLuneDeSang(horloge.jour) || noireLongue;
     // la nuit d'une lune de sang fait monter la peur, une fois ; une Lune Noire qui dure ne le refait pas chaque nuit
@@ -2333,7 +2335,7 @@ function draw(): void {
       imageSousMenu = t;
     } else menuDepuis = 0;
     map.draw(ctx, cam, t, dt);
-    ambiance.draw(ctx, cam.rx, cam.ry, cam.rw, cam.rh, map.nuit, map.sang, t, Math.min(dt, 0.1), horloge.enPause);
+    ambiance.draw(ctx, cam.rx, cam.ry, cam.rw, cam.rh, map.nuit, map.sang, t, Math.min(dt, 0.1), horloge.enPause, jeu.sansProduction);
     // cercle de sélection ouvert : la carte se voile pour ne pas surcharger (Thomas, 2026-12-16)
     voileRoue += ((radial?.ouvert ? 1 : 0) - voileRoue) * Math.min(1, dt * 8);
     if (voileRoue > 0.01) {
@@ -3104,7 +3106,10 @@ let noireCourante: { jour: number; annonce: number } | null = null;
  * devient impossible. ») : passée sa nuit, la Lune Noire reste levée jusqu'à ce que le dernier objectif du chapitre
  * (« Abattre 5 bandes de squelettes pour faire revenir la lune ») soit rempli.
  */
+/** Essais (window.darkmoon.noireEssai) : force la Lune Noire qui dure, pour la voir sans jouer jusqu'au chapitre 5. */
+let noireEssai = false;
 function noireEnCours(): boolean {
+  if (noireEssai) return true;
   if (!noireCourante || jeu.mode !== "campagne" || !(SC as { vagues_finales?: unknown }).vagues_finales) return false;
   const fin = OBJECTIFS[OBJECTIFS.length - 1]?.id;
   return !!fin && horloge.jour >= noireCourante.jour - 0.5 && jeu.objFin[fin] === undefined;
@@ -5758,8 +5763,31 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   const centre = (id: number): [number, number] => map.terreProche(map.fiches[id].x, map.fiches[id].y + 6, id);
   // cases qui se battent : poussière et fumée (et le feu d'un siège sur la citadelle)
   const assieges = B.assiegeants(map.citadelle);
+  // D150 (Thomas, 2026-12-26 : « toutes les productions devraient s'arrêter avec des ZZZZ ») : Lune Noire, chaque bâtiment
+  // de production dort : quatre grands « Z » violets (les bandes endormies gardent leurs petits « z » blancs)
+  if (couche === "brume" && jeu.sansProduction) {
+    for (const [tid, b] of jeu.batiments) {
+      if (!b.produit || b.niveau <= 0 || map.hidden.has(tid)) continue;
+      const [cx, cy] = centre(tid);
+      g.save();
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      for (let k = 0; k < 4; k++) {
+        const ph = (t * 0.3 + k / 4 + tid * 0.13) % 1;
+        g.globalAlpha = Math.sin(ph * Math.PI) * 0.95;
+        g.font = `italic bold ${(14 + 12 * ph) * px}px Georgia, serif`;
+        g.fillStyle = "#d9c6ff";
+        g.strokeStyle = "rgba(14,8,26,.85)";
+        g.lineWidth = 3 * px;
+        const x = cx + (6 + 18 * ph + 5 * Math.sin(ph * 6)) * px;
+        const y = cy - (12 + 44 * ph) * px;
+        g.strokeText("Z", x, y);
+        g.fillText("Z", x, y);
+      }
+      g.restore();
+    }
+  } else if (couche === "brume" && !jeu.sansHiver && moisHiver(jeu.moisEnCours)) {
   // hiver : les champs dorment (Thomas, 2026-12-16 soir) : des « z » montent doucement au-dessus de chaque champ
-  if (couche === "brume" && !jeu.sansHiver && moisHiver(jeu.moisEnCours)) {
     for (const [tid, b] of jeu.batiments) {
       if (b.id !== "champs" || map.hidden.has(tid)) continue;
       const [cx, cy] = centre(tid);
@@ -6587,6 +6615,7 @@ requestAnimationFrame(draw);
   cam: () => cam,
   menu: () => menu,
   arbre: () => arbre,
+  noireEssai: (v: boolean) => { noireEssai = v; },
   fleche: () => [flecheDbg, cartesDbg],
   centrer,
   jeu: () => jeu,

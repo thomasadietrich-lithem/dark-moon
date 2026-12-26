@@ -13,9 +13,15 @@ export class Ambiance {
   private acc = 0;
   private rng = new Rng(1313);
 
-  draw(g: CanvasRenderingContext2D, rx: number, ry: number, rw: number, rh: number, n: number, sang: boolean, t: number, dt: number, pause = false): void {
+  /** D149 : confettis noirs de la Lune Noire, qui tombent en tournoyant. */
+  private confettis: { x: number; y: number; vy: number; vx: number; a: number; va: number; w: number; h: number; life: number }[] = [];
+  private accN = 0;
+
+  draw(g: CanvasRenderingContext2D, rx: number, ry: number, rw: number, rh: number, n: number, sang: boolean, t: number, dt: number, pause = false, noir = false): void {
     // en pause, les feux follets se figent sur place et la lueur ne fait que respirer doucement (Thomas, 2026-12-17)
     if (pause) dt = 0;
+    if (noir || this.confettis.length) this.noir(g, rx, ry, rw, rh, t, dt, noir, pause);
+    if (noir) return;
     if (n < 0.01 && !this.wisps.length) return;
     g.save();
     g.beginPath();
@@ -59,6 +65,54 @@ export class Ambiance {
       g.fill();
     }
     this.wisps = this.wisps.filter((w) => w.life < w.max);
+    g.restore();
+  }
+
+  /**
+   * D149 (Thomas, 2026-12-26 : « animation de pleine lune mais confettis noirs ») : la Lune Noire reprend la lueur du
+   * bas en violet très sombre, et des confettis noirs bordés de violet tombent lentement en tournoyant.
+   */
+  private noir(g: CanvasRenderingContext2D, rx: number, ry: number, rw: number, rh: number, t: number, dt: number, actif: boolean, pause: boolean): void {
+    const k = rw / 1280;
+    g.save();
+    g.beginPath();
+    g.rect(rx, ry, rw, rh);
+    g.clip();
+    if (actif) {
+      const breath = pause ? 0.88 + 0.12 * Math.sin(t * 1.6) : 0.85 + 0.15 * Math.sin(t * 0.9);
+      const hh = rh * 0.55;
+      const grad = g.createLinearGradient(0, ry + rh, 0, ry + rh - hh);
+      grad.addColorStop(0, `rgba(36,10,58,${(0.55 * breath).toFixed(3)})`);
+      grad.addColorStop(1, "rgba(20,6,34,0)");
+      g.fillStyle = grad;
+      g.fillRect(rx, ry + rh - hh, rw, hh);
+      this.accN += 9 * dt;
+      while (this.accN >= 1 && this.confettis.length < 70) {
+        this.accN -= 1;
+        this.confettis.push({ x: rx + this.rng.next() * rw, y: ry - 10, vy: (22 + this.rng.next() * 26) * k, vx: (this.rng.next() - 0.5) * 14 * k, a: this.rng.next() * 6.28, va: (this.rng.next() - 0.5) * 5, w: (8 + this.rng.next() * 7) * k, h: (4 + this.rng.next() * 3) * k, life: 0 });
+      }
+      if (this.accN > 1) this.accN = 0;
+    }
+    for (const c of this.confettis) {
+      c.life += dt;
+      c.y += c.vy * dt;
+      c.x += (c.vx + Math.sin(c.life * 1.3 + c.a) * 10 * k) * dt;
+      c.a += c.va * dt;
+      const vis = Math.min(1, c.life / 0.6) * (actif ? 1 : Math.max(0, 1 - c.life / 8));
+      g.save();
+      g.translate(c.x, c.y);
+      g.rotate(c.a);
+      g.scale(1, Math.abs(Math.cos(c.a * 1.7)) * 0.8 + 0.2);
+      g.globalAlpha = 0.92 * vis;
+      g.fillStyle = "#0b0712";
+      g.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+      g.globalAlpha = 0.6 * vis;
+      g.strokeStyle = "#8a5cd6";
+      g.lineWidth = 0.8 * k + 0.4;
+      g.strokeRect(-c.w / 2, -c.h / 2, c.w, c.h);
+      g.restore();
+    }
+    this.confettis = this.confettis.filter((c) => c.y < ry + rh + 20 && (actif || c.life < 8));
     g.restore();
   }
 }
