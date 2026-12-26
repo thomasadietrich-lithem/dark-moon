@@ -19,6 +19,8 @@
 - D138 (Thomas, 26/12) : en hiver, une escouade hors de nos frontières coûte chaque mois 2 nourriture et 3 bois de plus ; une pastille bois + nourriture le montre au-dessus d'elle.
 - D139 : « Attaque surprise » ne dit plus « ×1,5 » (l'effet reste), en français et en anglais.
 - D137 (Thomas, 26/12) : aux chapitres 1 à 3, la corruption ne gagne plus aucune région libre ; les régions corrompues du départ le restent, et les bandes peuvent toujours prendre une de nos régions.
+
+## 0.0.450
 - D136 (Thomas, 26/12) : la purification marche avec une seule escouade : un seul gardien au lieu d'un par niveau du foyer (une escouade seule perdait contre 3), et le foyer s'éteint le jour où tombe le gardien, avec une ligne dans la cloche (avant : au changement de mois, jusqu'à 30 jours plus tard, avec « Purifiez d'abord » entre-temps).
 - D134 : un combat gagné par notre escouade sur la région d'un foyer vaut la purification, sans second combat.
 - D133 : pulsations des nids à squelettes deux fois plus lentes.
