@@ -1,6 +1,6 @@
 # Journal des versions
 
-## Prochain export
+## 0.0.453
 - D173 (Thomas, 26/12) : la nuit de lune de sang, le temps reste ralenti mais les troupes marchent à leur vitesse normale à l'écran (elles arrivent donc plus tôt dans le calendrier).
 - D169 (Thomas, 26/12 : « Braseros au milieu du lac ») : brasero et tour de guet jamais dans l'eau ni au ras de la rive ; plus de brasero ni de tour sur une région de lac.
 - D171 (Thomas, 26/12) : Lune Noire, les confettis sont remplacés par les perles de la pleine lune, en noir, avec un fin liseré violet.
