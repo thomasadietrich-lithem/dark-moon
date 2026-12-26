@@ -1376,7 +1376,7 @@ const DUREE_TOUR = 12;
  */
 function choixTour(id: number): Choix | null {
   // D167 (Thomas, 2026-12-26 18 h 04 : « Non, retire la condition braseros ») : la tour se bâtit sur toute région à nous
-  if (map.statuts.get(id) !== "possede" || (jeu.tours ?? []).includes(id) || id === map.citadelle) return null;
+  if (map.statuts.get(id) !== "possede" || (jeu.tours ?? []).includes(id) || id === map.citadelle || map.caseDEau(id)) return null;
   const acquis = jeu.infini || !arbre || niveauLigne(arbre.acquis, "lumiere") >= 2;
   if (!acquis && (!dev.actif("arbre") || (arbre?.bloquees?.onglets ?? []).includes("militaire"))) return null;
   return {
@@ -1393,7 +1393,8 @@ function choixTour(id: number): Choix | null {
  * Il se débloque avec la recherche Brasero (ligne Défenses de l'arbre militaire). Un seul par case.
  */
 function choixBrasero(id: number): Choix | null {
-  if (jeu.braseros.includes(id) || jeu.braserosEteints.includes(id) || id === map.citadelle) return null;
+  // D169 : jamais de brasero sur une région d'eau (lac, étang)
+  if (jeu.braseros.includes(id) || jeu.braserosEteints.includes(id) || id === map.citadelle || map.caseDEau(id)) return null;
   const acquis = jeu.infini || !arbre || niveauLigne(arbre.acquis, "lumiere") >= 1;
   // C278 (Thomas, 2026-12-19 17 h 17) : pas de brasero tant qu'on ne peut pas le chercher (missions 1 et 2 :
   // arbre caché ou onglet militaire fermé) ; il n'apparaît dans la roue qu'une fois cherchable ou acquis
@@ -2025,6 +2026,14 @@ function draw(): void {
     cam.rh = h;
     cam.update(Math.min(dt, 0.1));
     horloge.avance(Math.min(dt, 0.1));
+    // D173 (Thomas, 2026-12-26 18 h 55 : même vitesse des troupes le jour, à la pleine lune et à la lune de sang ;
+    // 19 h 03 : « Garder le ralenti, sauf les troupes ») : pendant le ralenti de la nuit de sang, les marches avancent
+    // au rythme de l'écran, donc arrivent plus tôt dans le calendrier
+    if (horloge.rattrape > 0) {
+      const r = horloge.rattrape, j = horloge.jour;
+      for (const e of jeu.escouades) if (e.arrivee !== undefined && e.arrivee > j) { e.arrivee -= r; if (e.depart !== undefined) e.depart -= r; }
+      for (const b of jeu.bataille.bandes) if (b.arrivee !== undefined && b.arrivee > j) { b.arrivee -= r; if (b.depart !== undefined) b.depart -= r; }
+    }
     // C427 (audit G2, 2026-12-20) : plus de nouvelle partie silencieuse quand le jour recule ; la campagne n'a pas de
     // fin de temps, la partie libre a sa défaite « temps » (fin de la 3e année, plus bas)
     if (horloge.jour < dernierJour - 1) dernierJour = horloge.jour;
@@ -2084,7 +2093,8 @@ function draw(): void {
     map.barques = jeu.infini || (!!arbre && niveauLigne(arbre.acquis, "barques") >= 1);
     map.poids = dev.etat("saisons") === "cache" ? { printemps: 0, ete: 1, automne: 0, hiver: 0 } : poids(horloge.jour);
     // D149 (Thomas, 2026-12-26 : « le soleil devrait rester couché le temps de la Lune Noire ») : plus d'alternance jour et nuit
-    map.nuit = noireEnCours() ? 1 : nuitDeLune(horloge.jour);
+    // D174 (Thomas, 2026-12-26 19 h 03 : « La fin de la lune noire doit être progressive ») : le jour revient en fondu
+    map.nuit = Math.max(fondNoire, noireEnCours() ? 1 : nuitDeLune(horloge.jour));
     map.pause = horloge.enPause;
     fixerAgeCitadelle(jeu.age);
     // s03 rév. 18 (Thomas, 2026-12-19 17 h 49) : la lune de sang tombe N mois après la fin d'un objectif, pas au calendrier
@@ -2136,6 +2146,8 @@ function draw(): void {
     jeu.sansBle = noireLongue;
     jeu.sansProduction = noireLongue;
     poserNoireEnCours(noireLongue);
+    // D174 : la Lune Noire se lève en 1,5 s et se couche en 3,5 s (avant l'écran de fin, qui attend 4 s)
+    fondNoire = noireLongue ? Math.min(1, fondNoire + Math.min(dt, 0.1) / 1.5) : Math.max(0, fondNoire - Math.min(dt, 0.1) / 3.5);
     map.sang = estLuneDeSang(horloge.jour) || noireLongue;
     // la nuit d'une lune de sang fait monter la peur, une fois ; une Lune Noire qui dure ne le refait pas chaque nuit
     const nuitSang = map.sang && map.nuit > 0.5 && !(noireLongue && noireCourante && horloge.jour > noireCourante.jour + 3);
@@ -2366,7 +2378,7 @@ function draw(): void {
       imageSousMenu = t;
     } else menuDepuis = 0;
     map.draw(ctx, cam, t, dt);
-    ambiance.draw(ctx, cam.rx, cam.ry, cam.rw, cam.rh, map.nuit, map.sang, t, Math.min(dt, 0.1), horloge.enPause, jeu.sansProduction);
+    ambiance.draw(ctx, cam.rx, cam.ry, cam.rw, cam.rh, map.nuit, map.sang, t, Math.min(dt, 0.1), horloge.enPause, fondNoire);
     // cercle de sélection ouvert : la carte se voile pour ne pas surcharger (Thomas, 2026-12-16)
     voileRoue += ((radial?.ouvert ? 1 : 0) - voileRoue) * Math.min(1, dt * 8);
     if (voileRoue > 0.01) {
@@ -3155,6 +3167,8 @@ let noireCourante: { jour: number; annonce: number } | null = null;
  */
 /** Essais (window.darkmoon.noireEssai) : force la Lune Noire qui dure, pour la voir sans jouer jusqu'au chapitre 5. */
 let noireEssai = false;
+/** D174 : 0 à 1, l'ambiance de la Lune Noire à l'écran (fondu à son lever et à son coucher). */
+let fondNoire = 0;
 function noireEnCours(): boolean {
   if (noireEssai) return true;
   if (!noireCourante || jeu.mode !== "campagne" || !(SC as { vagues_finales?: unknown }).vagues_finales) return false;
@@ -5888,7 +5902,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   const assieges = B.assiegeants(map.citadelle);
   // D150 (Thomas, 2026-12-26 : « toutes les productions devraient s'arrêter avec des ZZZZ ») : Lune Noire, chaque bâtiment
   // de production dort : quatre grands « Z » violets (les bandes endormies gardent leurs petits « z » blancs)
-  if (couche === "brume" && jeu.sansProduction) {
+  if (couche === "brume" && fondNoire > 0.01) {
     for (const [tid, b] of jeu.batiments) {
       if (!b.produit || b.niveau <= 0 || map.hidden.has(tid)) continue;
       const [cx, cy] = centre(tid);
@@ -5897,7 +5911,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       g.textBaseline = "middle";
       for (let k = 0; k < 4; k++) {
         const ph = (t * 0.3 + k / 4 + tid * 0.13) % 1;
-        g.globalAlpha = Math.sin(ph * Math.PI) * 0.95;
+        g.globalAlpha = Math.sin(ph * Math.PI) * 0.95 * fondNoire; // D174 : les « Z » s'effacent avec la Lune Noire
         g.font = `italic bold ${(14 + 12 * ph) * px}px Georgia, serif`;
         g.fillStyle = "#d9c6ff";
         g.strokeStyle = "rgba(14,8,26,.85)";

@@ -235,6 +235,8 @@ export class Horloge {
   pauseJoueur = false;
   /** C366 : ralenti de la nuit de lune de sang (1 = normal). */
   ralenti = 1;
+  /** D173 : jours que le ralenti a retenus à la dernière image (les troupes, elles, ne ralentissent pas). */
+  rattrape = 0;
   private bloqueurs = new Set<string>();
   get enPause(): boolean {
     return this.pauseJoueur || this.bloqueurs.size > 0;
@@ -253,6 +255,7 @@ export class Horloge {
   private cible: number | null = null;
 
   avance(dt: number): void {
+    this.rattrape = 0;
     if (this.cible !== null) {
       const reste = this.cible - this.jour;
       const pas = Math.min(reste, Math.max(8, reste * 1.5) * dt);
@@ -262,7 +265,10 @@ export class Horloge {
     }
     // après 4 années, la démo recommence à la première (la fin de partie viendra plus tard)
     // C299 (Thomas, 2026-12-19 18 h 14) : plus de ralenti à la pleine lune, rien ne doit sembler freiné sans raison
-    if (!this.enPause) this.jour = this.jour + this.vitesse * this.ralenti * dt;
+    if (!this.enPause) {
+      this.jour = this.jour + this.vitesse * this.ralenti * dt;
+      this.rattrape = this.vitesse * (1 - this.ralenti) * dt;
+    }
   }
 
   /** Aller (en avance rapide, donc avec les transitions) au milieu d'une saison. */

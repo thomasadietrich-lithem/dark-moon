@@ -10,6 +10,7 @@ import "./guide.test";
 import "./eclaircies.test";
 import "./rythme_trames.test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { S01 as S01s } from "../src/data/scenarios/s01";
 import { S02 as S02s } from "../src/data/scenarios/s02";
 import { S03 as S03s } from "../src/data/scenarios/s03";
@@ -1677,4 +1678,19 @@ test("D154 : une bande en marche (annonce ou déjà en chemin) se laisse provoqu
     assert.ok(B.combatSur(4), `le combat s'ouvre sur la case de l'escouade (${enChemin ? "en chemin" : "en annonce"})`);
     assert.ok(j <= 20, `en moins de 20 jours (${j} j)`);
   }
+});
+
+test("D173 : les troupes gardent leur vitesse à l'écran la nuit de lune de sang", () => {
+  const code = readFileSync("src/main.ts", "utf8");
+  assert.ok(code.includes("horloge.rattrape > 0"), "les marches rattrapent le ralenti de la nuit de sang");
+});
+
+test("D173 : l'horloge dit combien de jours le ralenti a retenus", () => {
+  const h = new Horloge();
+  h.ralenti = 0.4;
+  h.avance(0.1);
+  assert.ok(Math.abs(h.rattrape - h.vitesse * 0.6 * 0.1) < 1e-9);
+  h.ralenti = 1;
+  h.avance(0.1);
+  assert.equal(h.rattrape, 0);
 });

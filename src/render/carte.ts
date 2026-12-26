@@ -293,6 +293,7 @@ export class AnimatedMap {
     // maintenant les pixels peints des trois niveaux autour du feu
     const noms = [1, 2, 3].map((n) => peintureCase(id, n)).filter((n): n is string => !!n);
     if (noms.some((n) => peintEn(n, f.x, f.y) === undefined)) return ancien; // dessin pas encore chargé : on recalculera
+    if (!this.eau) return ancien; // D169 : masque de l'eau pas encore prêt, on recalculera
     const peint = (x: number, y: number) => noms.reduce((n, nom, k) => n + (peintEn(nom, x, y) ? (k === 0 ? 3 : 1) : 0), 0);
     const dedans = (x: number, y: number) => this.regionAt(x, y) === id;
     let mieux: [number, number] | null = null, note = -Infinity;
@@ -302,13 +303,20 @@ export class AnimatedMap {
       let n = 0;
       for (let q = 0; q < 8; q++) if (dedans(x + Math.cos((q * Math.PI) / 4) * 12, y + Math.sin((q * Math.PI) / 4) * 12)) n++;
       if (n < 8) continue; // trop près du bord : le feu déborderait sur la voisine
+      // D169 (Thomas, 2026-12-26 18 h 47 : « Braseros au milieu du lac ») : jamais dans l'eau, ni au ras de la rive
+      if (this.mouille(x, y)) continue;
       // sous le niveau 1, bien pire que sous les niveaux 2 et 3, qu'on ne bâtit pas toujours ; le feu et son halo
       let sous = 0;
       for (const [dx, dy] of [[0, 0], [7, 0], [-7, 0], [0, 6], [0, -6], [5, 4], [-5, 4], [5, -4], [-5, -4]]) sous += 10 * peint(x + dx, y + dy);
       const s = -sous - Math.abs(r - 36) * 0.2 + (y > f.y ? 2 : 0); // plutôt en bas, devant la case
       if (s > note) { note = s; mieux = [x, y]; }
     }
-    const p = mieux ?? ancien;
+    // D169 : aucune place sèche près du centre : la terre la plus proche de la case, plus loin s'il le faut
+    if (!mieux) for (const r of [74, 86, 100, 116, 134]) for (let a = 0; a < 24 && !mieux; a++) {
+      const ang = (a / 24) * Math.PI * 2, x = f.x + Math.cos(ang) * r, y = f.y + Math.sin(ang) * r * 0.8;
+      if (dedans(x, y) && !this.mouille(x, y)) mieux = [x, y];
+    }
+    const p = mieux ?? this.terreProche(ancien[0], ancien[1], id);
     this.placesBraseros.set(id, p);
     return p;
   }
@@ -501,6 +509,12 @@ export class AnimatedMap {
   enBarque(mx: number, my: number): boolean {
     if (this.gele || !this.barques || !this.surEau(mx, my)) return false;
     return !this.ponts.some(([px, py]) => (px - mx) ** 2 + (py - my) ** 2 < 60 * 60);
+  }
+  /** D169 : de l'eau sous le point ou à moins de 10 unités (le feu et sa vasque débordent un peu). */
+  mouille(x: number, y: number): boolean {
+    if (this.surEau(x, y)) return true;
+    for (let q = 0; q < 8; q++) if (this.surEau(x + Math.cos((q * Math.PI) / 4) * 10, y + Math.sin((q * Math.PI) / 4) * 8)) return true;
+    return false;
   }
   surEau(mx: number, my: number): boolean {
     const x = Math.round(mx), y = Math.round(my);

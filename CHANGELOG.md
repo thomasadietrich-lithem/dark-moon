@@ -1,5 +1,11 @@
 # Journal des versions
 
+## Prochain export
+- D173 (Thomas, 26/12) : la nuit de lune de sang, le temps reste ralenti mais les troupes marchent à leur vitesse normale à l'écran (elles arrivent donc plus tôt dans le calendrier).
+- D169 (Thomas, 26/12 : « Braseros au milieu du lac ») : brasero et tour de guet jamais dans l'eau ni au ras de la rive ; plus de brasero ni de tour sur une région de lac.
+- D171 (Thomas, 26/12) : Lune Noire, les confettis sont remplacés par les perles de la pleine lune, en noir, avec un fin liseré violet.
+- D174 (Thomas, 26/12 : « La fin de la lune noire doit être progressive ») : la Lune Noire se couche en fondu (3,5 s) ; les « Z » s'effacent et la nuit habituelle revient, avant l'écran de fin.
+
 
 ## 0.0.452
 - D166 (Thomas, 26/12 : « le combat s'est téléporté sur la case du dessous ») : un combat de rencontre s'ouvre dans la région où l'on voit les troupes se toucher (région de l'escouade ou de la bande), jamais ailleurs ; le contrôle des croisements le vérifie.
