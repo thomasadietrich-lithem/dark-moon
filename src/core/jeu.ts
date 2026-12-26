@@ -67,6 +67,9 @@ export function etoilesFin(joursJoues: number, peur: number, morts = 0, impatien
   return Math.max(1, Math.min(5, n));
 }
 
+/** D138 : surcoût par mois d'une escouade hors de nos frontières en hiver (base Milice : 4 nourriture). */
+export const HIVER_DEHORS = { nourriture: 2, bois: 3 };
+
 export class Jeu {
   /** Bandes ennemies et combats (fil troupes, 2026-12-16). */
   bataille = new Bataille();
@@ -537,15 +540,27 @@ export class Jeu {
     const ent = this.entretien();
     c.or += ent.or ?? 0;
     c.nourriture += ent.nourriture ?? 0;
+    c.bois += ent.bois ?? 0;
     return c;
   }
 
   /** Entretien mensuel de toutes les escouades (solde et vivres), selon leur rang. */
   entretien(): Prix {
     const u = ENTRETIEN_ESCOUADE[Math.min(2, Math.max(0, this.rangMilitaire))];
-    const n = this.escouades.length;
-    return { or: (u.or ?? 0) * n, nourriture: (u.nourriture ?? 0) * n };
+    const n = this.escouades.length, d = this.escouadesDehorsHiver();
+    const p: Prix = { or: (u.or ?? 0) * n, nourriture: (u.nourriture ?? 0) * n + HIVER_DEHORS.nourriture * d };
+    if (d) p.bois = HIVER_DEHORS.bois * d;
+    return p;
   }
+  /**
+   * D138 (Thomas, 2026-12-26 : « les soldats hors frontières en hiver consomment plus de bois et de nourriture, avec
+   * picto ») : escouades hors de nos régions pendant un mois d'hiver. Jeu.horsFrontieres est posé par main.ts.
+   */
+  escouadesDehorsHiver(): number {
+    if (this.sansHiver || !moisHiver(this.moisEnCours) || !Jeu.horsFrontieres) return 0;
+    return this.escouades.filter((e) => Jeu.horsFrontieres!(e.vers ?? e.tuile)).length;
+  }
+  static horsFrontieres: ((tuile: number) => boolean) | null = null;
 
   /** C1 : la nourriture se gâte-t-elle dans cette partie (mission 3 et plus, partie libre) ? Réglé au chargement. */
   gateeActive = false;
@@ -626,10 +641,10 @@ export class Jeu {
     // consommation du mois, par poste
     const ent = this.entretien();
     if (conso.nourriture) this.noter("Repas des habitants", { nourriture: Math.max(0, conso.nourriture - (ent.nourriture ?? 0) - mois.nourriture.manque) });
-    if (ent.or || ent.nourriture) this.noter("Entretien des escouades", { or: Math.max(0, (ent.or ?? 0) - mois.or.manque), nourriture: ent.nourriture ?? 0 });
+    if (ent.or || ent.nourriture) this.noter("Entretien des escouades", { or: Math.max(0, (ent.or ?? 0) - mois.or.manque), nourriture: ent.nourriture ?? 0, ...(ent.bois ? { bois: ent.bois } : {}) });
     // solde impayée : la milice gronde
     if (mois.or.manque > 0 && ent.or) this.influence.miliciens = Math.min(100, this.influence.miliciens + 3);
-    const chauffe = conso.bois - mois.bois.manque;
+    const chauffe = conso.bois - (ent.bois ?? 0) - mois.bois.manque;
     if (chauffe > 0) {
       const cit = Math.min(chauffe, BOIS_CITADELLE);
       this.noter("Feux de la citadelle", { bois: cit });

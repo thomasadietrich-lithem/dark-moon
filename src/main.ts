@@ -2349,7 +2349,7 @@ function draw(): void {
           const tour = ch.cum[ch.cum.length - 1] / 3;
           colonne = { ch, L: tour + ((horloge.jour * 3 + e.id * 17) % tour), hommes: h };
         }
-        return { x: p.x, y: p.y, vers: p.vers, trace: p.trace, colonne, rang: rg, choisie: e.id === escouadeChoisie, decalage: e.id * 1.7, pv: e.pvMax ? (e.pv ?? e.pvMax) / e.pvMax : undefined };
+        return { x: p.x, y: p.y, vers: p.vers, trace: p.trace, colonne, rang: rg, choisie: e.id === escouadeChoisie, decalage: e.id * 1.7, pv: e.pvMax ? (e.pv ?? e.pvMax) / e.pvMax : undefined, froid: froidDehors(e) };
       });
     // menu principal opaque par-dessus : la carte n'est pas redessinée (audit de fluidité, validé par Thomas le
     // 2026-12-17 20 h 31) ; la dernière image reste dessous
@@ -2776,6 +2776,10 @@ function hordeIntrouvable(): void {
   b.tuile = bord.sort((x, y) => d(x) - d(y))[0];
   b.vers = undefined; b.depart = undefined; b.arrivee = undefined; b.dort = false;
   jeu.hordeCachee = undefined;
+}
+/** D138 : escouade hors de nos frontières pendant un mois d'hiver (elle coûte du bois et plus de nourriture). */
+function froidDehors(e: { tuile: number; vers?: number }): boolean {
+  return !jeu.sansHiver && moisHiver(jeu.moisEnCours) && map.statuts.get(e.vers ?? e.tuile) !== "possede";
 }
 /** D91 : hors gel, aucune bande sur un lac ni en marche vers un lac. */
 function horsDuLac(bandes: Bande[]): void {
@@ -3913,7 +3917,7 @@ function combats(): void {
   for (const id of B.surprises.splice(0)) {
     if (surprisesVues.some((s) => s.tuile === id && performance.now() - s.t0 < 4000)) continue;
     surprisesVues.push({ tuile: id, t0: performance.now() });
-    journal.ajouter("alerte", tr("Attaque surprise !"), tr("Sortis de la brume : ×1,5 à leurs coups pendant 3 jours."));
+    journal.ajouter("alerte", tr("Attaque surprise !"), tr("Sortis de la brume, ils frappent plus fort pendant 3 jours."));
     son.jouer("alarme");
   }
   for (const id of B.tombees.splice(0)) {
@@ -4870,11 +4874,12 @@ function dessinerSurprises(g: CanvasRenderingContext2D, px: number): void {
     g.save();
     g.globalAlpha = a;
     g.font = `bold ${Math.round(17 * px)}px Georgia, serif`;
-    const t1 = tr("Attaque surprise !"), t2 = "×1,5";
+    // D139 (Thomas, 2026-12-26 : « enlève le x1.5 dans le texte (pas l'effet) »)
+    const t1 = tr("Attaque surprise !"), t2 = "";
     const w1 = g.measureText(t1).width;
     g.font = `bold ${Math.round(15 * px)}px Georgia, serif`;
     const w2 = g.measureText(t2).width;
-    const W = w1 + w2 + 30 * px, H = 30 * px;
+    const W = w1 + w2 + 20 * px, H = 30 * px;
     g.fillStyle = "rgba(110,16,14,0.92)";
     g.strokeStyle = "rgba(255,190,150,0.9)";
     g.lineWidth = 1.5 * px;
@@ -6410,6 +6415,7 @@ function startMap(): void {
   factions.impots = { cran: () => jeu.impot, changer: (n) => { jeu.impot = n; }, or: (n) => Math.floor((jeu.stocks.population / 5) * IMPOTS[n].or) };
   ressources = new BarreRessources(horloge, etatEco);
   Jeu.quandDepense = (p) => ressources?.depense(p);
+  Jeu.horsFrontieres = (t) => map.statuts.get(t) !== "possede";
   suivreAppuis();
   objectif = new WidgetObjectif();
   objectif.titreMission = SC.titre;

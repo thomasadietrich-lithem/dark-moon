@@ -210,7 +210,7 @@ export class AnimatedMap {
     return [...(this.relies[id] ?? [])];
   }
   /** Escouades à dessiner (posées par le jeu à chaque image) : pied du porte-étendard, rang, marche en cours. */
-  troupes: { x: number; y: number; rang: number; choisie: boolean; pv?: number; vers?: [number, number]; trace?: [number, number][]; decalage: number; hommes?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number; hommes: number } }[] = [];
+  troupes: { x: number; y: number; rang: number; choisie: boolean; pv?: number; /** D138 : hors frontières en hiver */ froid?: boolean; vers?: [number, number]; trace?: [number, number][]; decalage: number; hommes?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number; hommes: number } }[] = [];
   private now = 0;
   options: Options = { numeros: false, pictos: true, oiseaux: true, voiles: true, eclaircies: true, meteo: true, profondeur: true, brouillardVivant: true, webgl: true };
   /** C464 : calques pleine carte en WebGL (null : pas de WebGL sur cet appareil, dessin 2D). */
@@ -3053,6 +3053,27 @@ export class AnimatedMap {
     }
     if (this.fins.length) this.fins = dessinerFins(g, this.fins, t, imagePeinte);
     this.gains = this.gains.filter((G) => t - G.t0 < 2.6);
+    // D138 : hors de nos frontières en hiver, l'escouade brûle du bois et mange davantage : pastille bois + nourriture
+    // dessinée au-dessus du brouillard, sinon la brume la cachait au-dessus d'une région qui n'est pas à nous
+    for (const e of this.troupes) if (e.froid) {
+      const s = 6.5 * px, w = 50 * px, h = 21 * px, x0 = e.x + 4 - w / 2, y0 = e.y - 88 * px;
+      g.save();
+      g.fillStyle = "rgba(20,28,44,.9)";
+      g.strokeStyle = "#9ec8ff";
+      g.lineWidth = 1.5 * px;
+      g.beginPath();
+      g.roundRect(x0, y0, w, h, h / 2);
+      g.fill();
+      g.stroke();
+      g.font = `bold ${11 * px}px Georgia, serif`;
+      g.fillStyle = "#ff8a7a";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText("+", x0 + 9 * px, y0 + h / 2);
+      g.restore();
+      picto(g, "bois", x0 + 23 * px, y0 + h / 2, s, 1, "couleur");
+      picto(g, "nourriture", x0 + 39 * px, y0 + h / 2, s, 1, "couleur");
+    }
     for (const G of this.gains) {
       const f = G.x !== undefined && G.y !== undefined ? { x: G.x, y: G.y + 28 * px } : this.fiches[this.citadelle];
       const age = t - G.t0;

@@ -1751,7 +1751,7 @@ export const EN: Record<string, string> = {
   "Revendication en cours": "Claim in progress",
   "Revendiquez cette région": "Claim this region",
   "Revendiquez d'abord une région voisine": "Claim a neighbouring region first",
-  "Sortis de la brume : ×1,5 à leurs coups pendant 3 jours.": "Out of the fog: ×1.5 to their blows for 3 days.",
+  "Sortis de la brume, ils frappent plus fort pendant 3 jours.": "Out of the fog, they strike harder for 3 days.",
   "Tenir jusqu'à la Lune Noire": "Hold until the Black Moon",
   "Deux bandes à torches marchent sur la même case.": "Two torch-bearing bands march on the same tile.",
   "Premier gel blanc sur les prés. Gautier a compté les sacs, puis les bouches, et il a recompté les bouches.": "First white frost on the meadows. Gautier counted the sacks, then the mouths, then the mouths again.",
