@@ -1,6 +1,13 @@
 # Journal des versions
 
 
+## Prochain export
+- D136 (Thomas, 26/12) : la purification marche avec une seule escouade : un seul gardien au lieu d'un par niveau du foyer (une escouade seule perdait contre 3), et le foyer s'éteint le jour où tombe le gardien, avec une ligne dans la cloche (avant : au changement de mois, jusqu'à 30 jours plus tard, avec « Purifiez d'abord » entre-temps).
+- D134 : un combat gagné par notre escouade sur la région d'un foyer vaut la purification, sans second combat.
+- D133 : pulsations des nids à squelettes deux fois plus lentes.
+- D132 : le brasero évite les pixels peints de la région (maisons, champs) des niveaux 1 à 3 ; avant, seul le rectangle du niveau 1 était évité.
+- D135 : la bande à abattre d'un objectif, restée 12 jours immobile hors de vue, sort sur une région libre qui touche nos terres ; la lande d'où sort une horde se rejoint à pied.
+
 ## 0.0.449
 - D131 (audit des parties libres) : « Le feu a faim » n'est plus tiré avec une route à relier, « Exode » plus avec « Les morts se relèvent » ; « Le cordeau » vise 370 jours au lieu de 300 ; quatre suites ne donnent plus des habitants deux fois.
 - D131 (audit) : « Terres maudites », « Tous les horizons » et « La carte entière » comptent les landes cachées au départ et écartent seulement les régions fermées ou grisées ; « Trop tard » se gagne aussi par l'objectif manqué avant l'hiver ; au chapitre 5, le mort du feu de l'attaque écrite est imposé (5 étoiles et « Aucune tombe » redeviennent possibles).

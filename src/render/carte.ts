@@ -31,7 +31,7 @@ const imgPoste = (s: string): HTMLImageElement | undefined => BRASERO.poste?.[s]
 import { dessinerEscouade } from "./escouades";
 import { barque, dessinerColonne, typeAllie } from "./troupes";
 import { PATROUILLE } from "../sim/patrouille";
-import { boiteCase, cadreRuine, dessinerBatiments, dessinerChantiers, dessinerLumieres, imagePeinte, peintureCase } from "./batiments";
+import { cadreRuine, dessinerBatiments, dessinerChantiers, dessinerLumieres, imagePeinte, peintEn, peintureCase } from "./batiments";
 import { dessinerFins, type FinChantier } from "./fin_chantier";
 import { dessinerLieux, dessinerLumieresLieux } from "./lieux";
 import type { LieuPose } from "../core/lieux";
@@ -287,23 +287,28 @@ export class AnimatedMap {
     if (deja) return deja;
     const e = (EMPLACEMENTS as unknown as Record<string, [number, number]>)[String(id)];
     const f = this.fiches[id], ancien: [number, number] = e ? [e[0] * 0.5, e[1] * 0.5] : [f.x, f.y];
-    const nom = peintureCase(id, 1);
-    const cadre = nom ? cadreRuine(nom) : undefined;
-    if (nom && !cadre) return ancien; // dessin du bâtiment pas encore chargé : on recalculera
-    const b = cadre ?? boiteCase(id) ?? null, M = 4;
+    // D132 (Thomas, 2026-12-26 : « toujours au milieu de la tuile, donc ils tombent dans les champs ») : seul le dessin
+    // du niveau 1 était évité, et les champs des niveaux 2 et 3 sont bien plus grands ; on évite les trois niveaux
+    // du niveau 1 (son rectangle) était évité, et les champs des niveaux 2 et 3 sont bien plus grands ; on regarde
+    // maintenant les pixels peints des trois niveaux autour du feu
+    const noms = [1, 2, 3].map((n) => peintureCase(id, n)).filter((n): n is string => !!n);
+    if (noms.some((n) => peintEn(n, f.x, f.y) === undefined)) return ancien; // dessin pas encore chargé : on recalculera
+    const peint = (x: number, y: number) => noms.reduce((n, nom, k) => n + (peintEn(nom, x, y) ? (k === 0 ? 3 : 1) : 0), 0);
     const dedans = (x: number, y: number) => this.regionAt(x, y) === id;
     let mieux: [number, number] | null = null, note = -Infinity;
-    for (const r of [34, 44, 26, 54]) for (let a = 0; a < 16; a++) {
+    for (const r of [34, 44, 26, 54, 64, 18]) for (let a = 0; a < 16; a++) {
       const ang = (a / 16) * Math.PI * 2 + 0.3, x = f.x + Math.cos(ang) * r, y = f.y + Math.sin(ang) * r * 0.8;
       if (!dedans(x, y)) continue;
       let n = 0;
       for (let q = 0; q < 8; q++) if (dedans(x + Math.cos((q * Math.PI) / 4) * 12, y + Math.sin((q * Math.PI) / 4) * 12)) n++;
       if (n < 8) continue; // trop près du bord : le feu déborderait sur la voisine
-      const sous = b && x > b.x - M && x < b.x + b.w + M && y > b.y - M && y < b.y + b.h + M;
-      const s = (sous ? -100 : 0) - Math.abs(r - 36) * 0.2 + (y > f.y ? 2 : 0); // plutôt en bas, devant la case
+      // sous le niveau 1, bien pire que sous les niveaux 2 et 3, qu'on ne bâtit pas toujours ; le feu et son halo
+      let sous = 0;
+      for (const [dx, dy] of [[0, 0], [7, 0], [-7, 0], [0, 6], [0, -6], [5, 4], [-5, 4], [5, -4], [-5, -4]]) sous += 10 * peint(x + dx, y + dy);
+      const s = -sous - Math.abs(r - 36) * 0.2 + (y > f.y ? 2 : 0); // plutôt en bas, devant la case
       if (s > note) { note = s; mieux = [x, y]; }
     }
-    const p = mieux && note > -50 ? mieux : ancien;
+    const p = mieux ?? ancien;
     this.placesBraseros.set(id, p);
     return p;
   }

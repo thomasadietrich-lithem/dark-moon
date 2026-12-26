@@ -12,6 +12,9 @@
  * Unités : celles de la carte (1280 × 720), soit la moitié du script de la maquette.
  */
 
+/** D133 (Thomas, 2026-12-26 : « ralentir les pulsations des nids à squelettes ») : tous les rythmes deux fois plus lents. */
+const LENTEUR = 2;
+
 export type FoyerVu = { force: number; eteint: boolean };
 
 type Calques = {
@@ -231,7 +234,7 @@ export function calquesFoyer(id: number, x0: number, y0: number, x1: number, y1:
 export function dessinerFoyer(g: CanvasRenderingContext2D, C: Calques, k: number, t: number, force: number): void {
   const s = TAILLE_TAS[Math.max(0, Math.min(2, force - 1))];
   if (k > 0.001) {
-    const ph = Math.sin(2 * Math.PI * t / 4.3);
+    const ph = Math.sin(2 * Math.PI * t / (4.3 * LENTEUR));
     g.save();
     g.globalAlpha = 0.3 * k; // D79 : sol moins sombre, la case reste lisible
     g.globalCompositeOperation = "multiply";
@@ -246,7 +249,7 @@ export function dessinerFoyer(g: CanvasRenderingContext2D, C: Calques, k: number
       if (v.length < 3) return;
       const n = v.length;
       for (let m = 0; m < 3; m++) {
-        const f = ((((t / 1.8 + i * 0.07 + m / 3) % 1) + 1) % 1);
+        const f = ((((t / (1.8 * LENTEUR) + i * 0.07 + m / 3) % 1) + 1) % 1);
         const q = Math.floor(f * (n - 1));
         for (let tr = 4; tr >= 1; tr--) {
           const qq = q - tr * 2;
@@ -265,15 +268,15 @@ export function dessinerFoyer(g: CanvasRenderingContext2D, C: Calques, k: number
       }
     });
     // rideau : fondu entre ses deux calques, qui monte et descend un peu
-    const a = 0.5 + 0.5 * Math.sin(2 * Math.PI * t / 2.15);
+    const a = 0.5 + 0.5 * Math.sin(2 * Math.PI * t / (2.15 * LENTEUR));
     g.globalAlpha = k * (0.7 + 0.3 * a);
     g.drawImage(C.rideauA, C.x0, C.y0 - 1.5 * a);
     g.globalAlpha = k * (0.7 + 0.3 * (1 - a));
     g.drawImage(C.rideauB, C.x0, C.y0 - 1.5 * (1 - a));
     // étincelles qui montent du mur
     for (let i = 0; i < 24 && C.bord.length; i++) {
-      const j = (i * 7919 + Math.floor(t / 1.4 + i * 0.37) * 104729) % C.bord.length;
-      const f = ((t / 1.4 + i * 0.37) % 1 + 1) % 1, [x, y] = C.bord[j];
+      const j = (i * 7919 + Math.floor(t / (1.4 * LENTEUR) + i * 0.37) * 104729) % C.bord.length;
+      const f = ((t / (1.4 * LENTEUR) + i * 0.37) % 1 + 1) % 1, [x, y] = C.bord[j];
       g.globalAlpha = k * 0.78 * (1 - f);
       g.fillStyle = "rgb(225,170,255)";
       g.beginPath(); g.arc(C.x0 + x, C.y0 + y - f * 22, 1.4, 0, Math.PI * 2); g.fill();

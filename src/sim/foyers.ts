@@ -12,7 +12,7 @@
  * Aucun hasard ici : l'appelant passe son tirage (rng de la bataille, fixé par la graine).
  */
 
-export type Foyer = { tuile: number; force: number; depuis: number; eteint?: boolean; /** C547 : bandes gardiennes d'une purification en cours */ gardiens?: number[] };
+export type Foyer = { tuile: number; force: number; depuis: number; eteint?: boolean; /** C547 : bandes gardiennes d'une purification en cours */ gardiens?: number[]; /** D134 : une de nos escouades s'est battue sur la région du foyer */ bataille?: boolean };
 
 /** Nombre de secteurs autour de la citadelle. */
 export const SECTEURS = 4;

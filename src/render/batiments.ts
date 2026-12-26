@@ -129,6 +129,33 @@ export function cadreRuine(nom: string): { x: number; y: number; w: number; h: n
   BOITES.set(nom, b);
   return b ?? undefined;
 }
+/**
+ * D132 : masque d'opacité d'un dessin (1/4 de sa taille), pour savoir si un point de la carte tombe sur ce qui est peint
+ * (maison, champ) et pas seulement dans son rectangle. undefined tant que l'image n'est pas chargée.
+ */
+const MASQUES = new Map<string, { l: number; h: number; a: Uint8Array } | null>();
+export function peintEn(nom: string, x: number, y: number): boolean | undefined {
+  let mq = MASQUES.get(nom);
+  const m = META.images[nom];
+  if (!m) return false;
+  if (mq === undefined) {
+    const im = image(nom);
+    if (!im) return undefined;
+    const l = Math.max(1, Math.round(im.naturalWidth / 4)), h = Math.max(1, Math.round(im.naturalHeight / 4));
+    const c = document.createElement("canvas");
+    c.width = l; c.height = h;
+    const cx = c.getContext("2d", { willReadFrequently: true });
+    if (!cx) return undefined;
+    cx.drawImage(im, 0, 0, l, h);
+    const d = cx.getImageData(0, 0, l, h).data, a = new Uint8Array(l * h);
+    for (let i = 0; i < l * h; i++) a[i] = d[i * 4 + 3] > 90 ? 1 : 0;
+    mq = { l, h, a };
+    MASQUES.set(nom, mq);
+  }
+  if (!mq) return false;
+  const u = Math.floor(((x - m.x) / m.w) * mq.l), v = Math.floor(((y - m.y) / m.h) * mq.h);
+  return u >= 0 && v >= 0 && u < mq.l && v < mq.h && mq.a[v * mq.l + u] === 1;
+}
 /** C571 : foyers de fumée d'une ruine (3 au plus), en coordonnées de carte. */
 export function fumeesRuine(nom: string): [number, number][] {
   return ((META.images[nom] as { fumees?: [number, number][] } | undefined)?.fumees) ?? [];

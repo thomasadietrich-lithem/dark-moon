@@ -908,6 +908,8 @@ export class Jeu {
   idsObjectifs?: string;
   /** D87 : plus grand numéro de bande déjà compté (chaque nouvelle bande ennemie fait monter la Peur de 1). */
   derniereBande?: number;
+  /** D135 : bande à abattre de l'objectif en cours, restée cachée et immobile : [id, région, depuis le jour]. */
+  hordeCachee?: [number, number, number];
   /** C462 : lunes de sang écrites par le scénario déjà passées (quand le calendrier continue à côté). */
   lunesEcrites?: number;
   expeditions: { stock: Stock; gain: number; debut: number; fin: number; /** C326 : case où la caisse sera trouvée, choisie au départ. */ tuile?: number; leurres?: number[] }[] = [];

@@ -962,8 +962,10 @@ function purifier(id: number): boolean {
   const B = jeu.bataille;
   const an = anneeDu(horloge.jour) + 1;
   f.gardiens = [];
-  for (let k = 0; k < Math.max(1, f.force); k++) {
-    // D85 (Thomas, 2026-12-24 16 h 53 : « très puissantes ») : chaque gardien a moitié moins de crânes qu'une sortie
+  // D136 (Thomas, 2026-12-26 : « La purification ne marche toujours pas ») : un foyer de force 3 sortait 3 gardiens,
+  // qu'une escouade seule ne battait jamais (la purification échouait). Une seule bande gardienne maintenant.
+  {
+    // D85 (Thomas, 2026-12-24 16 h 53 : « très puissantes ») : le gardien a moitié moins de crânes qu'une sortie
     const b = B.ajouterBande("morts", plafonner(Math.ceil(cranesBande(an, f.force, false, B.hasard()) * GARDIEN_FORCE)), id, horloge.jour);
     b.gardienJusqu = horloge.jour + GARDIEN_JOURS;
     b.butFixe = true;
@@ -2751,6 +2753,30 @@ function envoyerEclaireur(k: string): void {
   cam.focus((cit.x + f.x) / 2, (cit.y + f.y) / 2, Math.min(cam.zoom, 1.1));
 }
 
+/**
+ * D135 (Thomas, 2026-12-26 : chapitre 3, « je n'arrive pas à retrouver la horde à tuer pour l'étape 7. Elle a
+ * disparu ») : la bande qu'un objectif demande d'abattre, restée 12 jours immobile hors de vue, sort sur une région libre
+ * qui touche nos terres, où le chevron la suit. Elle garde son but.
+ */
+const HORDE_CACHEE_JOURS = 12;
+function hordeIntrouvable(): void {
+  const m = mesureEnCours() as { type?: string; attaque?: string } | undefined;
+  const att = m?.type === "attaque_detruite" ? m.attaque : undefined;
+  const b = att ? jeu.bataille.bandes.find((x) => x.pv > 0 && x.id === jeu.bandesEcrites?.[att]) : undefined;
+  if (!b || carteCible().bande(att!) !== undefined || (b.vers !== undefined && b.vers !== b.tuile)) { jeu.hordeCachee = undefined; return; }
+  const h = jeu.hordeCachee;
+  if (!h || h[0] !== b.id || h[1] !== b.tuile) { jeu.hordeCachee = [b.id, b.tuile, horloge.jour]; return; }
+  if (horloge.jour - h[2] < HORDE_CACHEE_JOURS) return;
+  const occupees = new Set(jeu.bataille.bandes.filter((x) => x.pv > 0 && x !== b).map((x) => x.tuile));
+  const bord = [...map.statuts].filter(([, s]) => s === "possede").flatMap(([id]) => map.voisinsTerre(id))
+    .filter((id) => map.statuts.get(id) !== "possede" && !map.fermees.has(id) && !map.caseDEau(id) && !occupees.has(id) && id !== map.citadelle);
+  if (!bord.length) return;
+  const f = map.fiches[b.tuile];
+  const d = (id: number) => Math.hypot(map.fiches[id].x - f.x, map.fiches[id].y - f.y);
+  b.tuile = bord.sort((x, y) => d(x) - d(y))[0];
+  b.vers = undefined; b.depart = undefined; b.arrivee = undefined; b.dort = false;
+  jeu.hordeCachee = undefined;
+}
 /** D91 : hors gel, aucune bande sur un lac ni en marche vers un lac. */
 function horsDuLac(bandes: Bande[]): void {
   for (const b of bandes) {
@@ -3021,7 +3047,16 @@ function horsTerritoire(t: number, interieur?: boolean): number {
 
 function landeProche(): number | null {
   const cit = map.fiches[map.citadelle];
-  const l = map.fiches.filter((f) => f.biome === "landes" && f.id !== map.citadelle && !map.fermees.has(f.id) && map.statuts.get(f.id) !== "possede").sort((p, q) => Math.hypot(p.x - cit.x, p.y - cit.y) - Math.hypot(q.x - cit.x, q.y - cit.y));
+  // D135 (Thomas, 2026-12-26 : chapitre 3, « la horde à tuer […] a disparu ») : la lande la plus proche à vol d'oiseau
+  // pouvait être de l'autre côté de l'eau : la horde n'atteignait jamais la citadelle et restait dans la brume. Seules
+  // les landes qu'on rejoint à pied depuis la citadelle (terre et ponts).
+  const aPied = new Set([map.citadelle]);
+  const file = [map.citadelle];
+  while (file.length) {
+    const a = file.shift()!;
+    for (const v of map.voisinsTerre(a)) if (!aPied.has(v) && map.fiches[v]?.biome !== "lac" && !map.fermees.has(v)) { aPied.add(v); file.push(v); }
+  }
+  const l = map.fiches.filter((f) => f.biome === "landes" && f.id !== map.citadelle && aPied.has(f.id) && map.statuts.get(f.id) !== "possede").sort((p, q) => Math.hypot(p.x - cit.x, p.y - cit.y) - Math.hypot(q.x - cit.x, q.y - cit.y));
   return l[0]?.id ?? null;
 }
 
@@ -3162,6 +3197,32 @@ function verifierPurifications(): void {
     f.gardiens = [];
     f.par = undefined;
     journal.ajouter("alerte", tr("La purification a échoué"), tr(vaincue ? "L'escouade a été vaincue." : "L'escouade a quitté la région."));
+  }
+}
+/**
+ * D136 (Thomas, 2026-12-26 : « La purification ne marche toujours pas ») : le foyer ne s'éteignait qu'au changement de
+ * mois (majFoyersJeu), jusqu'à 30 jours après le dernier gardien tombé, avec « Purifiez d'abord » entre-temps. Réglé
+ * chaque jour maintenant.
+ */
+function purificationsDuJour(): void {
+  if (!foyersEnJeu()) return;
+  const B = jeu.bataille;
+  // D134 (Thomas, 2026-12-26 : « arriver sur une tuile corrompue déclenche un combat. Et purifier déclenche un second
+  // combat ») : un combat gagné par notre escouade sur la région du foyer vaut purification, sans second combat
+  for (const f of (jeu.foyers ?? []) as Foyer[]) {
+    if (f.eteint || f.gardiens?.length) continue;
+    const ici = jeu.escouades.some((e) => e.tuile === f.tuile && e.vers === undefined && (e.pv ?? 1) > 0);
+    if (ici && B.combats.some((c) => c.tuile === f.tuile)) f.bataille = true;
+    else if (!ici) f.bataille = undefined;
+    else if (f.bataille && !B.bandes.some((b) => b.pv > 0 && (b.tuile === f.tuile || b.vers === f.tuile))) f.gardiens = [-1];
+  }
+  for (const f of (jeu.foyers ?? []) as Foyer[]) {
+    if (f.eteint || !f.gardiens?.length || f.gardiens.some((g) => gardienActif(g))) continue;
+    f.eteint = true;
+    f.gardiens = undefined;
+    f.bataille = undefined;
+    jeu.influence.clerge = Math.min(100, jeu.influence.clerge + CLERGE_PURIFIER);
+    journal.ajouter("info", tr("Foyer purifié"), tr("Plus aucun mort ne sortira de cette région."));
   }
 }
 function majFoyersJeu(): void {
@@ -3520,6 +3581,7 @@ function combats(): void {
   dejaPleine = pleine;
   garantirContact(paix);
   verifierPurifications();
+  purificationsDuJour();
   const mois = Math.floor(horloge.jour / 30);
   if (mois !== moisApparition) {
     // C540 : des foyers forts font sortir des bandes plus souvent
@@ -3696,6 +3758,7 @@ function combats(): void {
   // D91 (Thomas, 2026-12-24 17 h 08 : « Il ne devrait pas y avoir la possibilité pour un ennemi d'aller sur un lac en
   // été ») : hors gel, une bande restée sur un lac regagne tout de suite la rive la plus proche, et aucune ne marche vers un lac
   if (!map.gele) horsDuLac(B.bandes);
+  hordeIntrouvable();
   const morts = B.avance(horloge.jour, jeu.escouades, jeu.rangMilitaire, graphe);
   // C590 : une escouade croisée par une bande revient sur sa case en marchant, depuis l'endroit où elle est
   if (jeu.escouades.some((e) => e.demiTour)) {
