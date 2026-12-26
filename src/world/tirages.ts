@@ -4,11 +4,11 @@
  * Rien n'est écrit à la main : une trame ajoutée à la bibliothèque apparaît seule. Même résultat à chaque ouverture.
  */
 import { saisonDu, type Saison } from "../core/calendrier";
-import { ESSAIS_TIRAGE, EXEMPLES_TIRAGE } from "../data/libre";
+import { ESSAIS_HASARD, ESSAIS_TIRAGE, EXEMPLES_TIRAGE } from "../data/libre";
 import { GRAINE_MAX } from "../data/generation";
 import { FAMILLES, type Trame } from "../data/trames";
 import type { IdVariateur } from "../data/variateurs";
-import { genererPartie, niveauDe, type PartieGeneree } from "./generation";
+import { genererPartie, graineDe, niveauDe, type PartieGeneree } from "./generation";
 import { partiesDuJour, type PartieDuJour } from "./jour";
 
 export interface Tirage { graine: number; titre: string; terrain: string; age: number; niveau: number; saison: Saison; trame?: string; variateurs: IdVariateur[] }
@@ -49,6 +49,19 @@ export function exemplesTrame(t: Trame, n = EXEMPLES_TIRAGE): Tirage[] {
     if (p.trame === t.id) candidats.push(tirageDe(p));
   }
   return varier(candidats, n);
+}
+
+/**
+ * Graine tirée à partir d'un nombre quelconque (l'heure). Avec une trame, une graine de cette trame-là ; « autre » est
+ * la graine à ne pas redonner. D190 (Thomas, 2026-12-26) : le bouton Jouer du mode admin repartait toujours avec la
+ * graine 1, donc avec la même intrigue, quelle que soit celle choisie dans la liste.
+ */
+export function graineAuHasard(depart: number, trame?: Trame, autre = 0): number {
+  for (let k = 0; k < ESSAIS_HASARD; k++) {
+    const g = graineDe(depart + Math.imul(k, 7919));
+    if (g !== autre && (!trame || (niveauDe(g) === niveauTrame(trame) && genererPartie(g).trame === trame.id))) return g;
+  }
+  return trame ? exemplesTrame(trame, 1)[0].graine : graineDe(depart + 1);
 }
 
 /**

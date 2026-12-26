@@ -9,7 +9,7 @@ import { JOURS_CALENDRIER } from "../data/libre";
 import { TRAMES } from "../data/trames";
 import { vignetteVariation } from "../render/variation";
 import { variateursPictos } from "./variateurs";
-import { calendrier, exemplesTrame, niveauTrame, tirageDe, type Tirage } from "../world/tirages";
+import { calendrier, exemplesTrame, graineAuHasard, niveauTrame, tirageDe, type Tirage } from "../world/tirages";
 import { partieDe } from "./libre";
 
 const CLE = "dm_admin";
@@ -62,10 +62,21 @@ export const CSS_ADMIN = `
 .m5 .adp{flex:none;display:flex;align-items:center;gap:8px;font-size:13px;border-top:1px solid rgba(225,210,175,.2);padding-top:7px}
 .m5 .adp input{width:84px;font:inherit;text-align:center;background:rgba(0,0,0,.25);color:inherit;border:1px solid rgba(225,210,175,.35);border-radius:4px;padding:4px}
 .m5 .adp .btn{font-size:13px;padding:4px 12px}
+.m5 .adp .adn{flex:1;min-width:0;color:#ffd678;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 `;
 
 const exemples = new Map<string, Tirage[]>();
 const lunes = (n: number) => `<span class="lunes">${"<i></i>".repeat(n)}</span>`;
+
+/** Nom de l'intrigue qu'ouvrira une graine, écrit à côté du bouton Jouer. */
+export function titreGraine(graine: number, t: (s: string) => string): string {
+  return t(partieDe(graine).scenario.titre);
+}
+
+/** Bouton « Au hasard » : une autre graine de l'intrigue affichée (de toutes, sur le calendrier). */
+export function autreGraine(vue: string, maintenant: number, actuelle: number): number {
+  return graineAuHasard(maintenant, TRAMES.find((x) => x.id === vue), actuelle);
+}
 
 /** Écran du mode admin. `vue` : id d'une trame, ou « » pour le calendrier des prochains jours. */
 export function adminHtml(vue: string, maintenant: number, t: (s: string) => string, langue: string): string {
@@ -76,6 +87,8 @@ export function adminHtml(vue: string, maintenant: number, t: (s: string) => str
       + `<span class="l"><span>${lieu}</span>${lunes(x.niveau)}</span><span class="l"><span>${t("âge")} ${ROMAIN[x.age] ?? x.age} · ${t(SAISON_NOM[x.saison])}</span><span>n° ${x.graine}</span></span><span class="va">${variateursPictos(x.variateurs, t)}</span>${debut ? `<span class="l"><span>${debut}</span></span>` : ""}</button>`;
   };
   const trame = TRAMES.find((x) => x.id === vue);
+  // D190 : la graine proposée appartient à l'intrigue choisie, et change à chaque ouverture
+  const graine = graineAuHasard(maintenant, trame);
   let syn: string, grille: string;
   if (trame) {
     let l = exemples.get(trame.id);
@@ -93,5 +106,5 @@ export function adminHtml(vue: string, maintenant: number, t: (s: string) => str
 <button class="btn sec adq" data-a="adminquitter">${t("Quitter le mode admin")}</button>
 <div class="adl panel">${ligne("", t("Prochains jours"))}${TRAMES.map((x) => ligne(x.id, t(x.titre), niveauTrame(x))).join("")}</div>
 <div class="add panel"><div class="syn">${syn}</div><div class="adg">${grille}</div>
-<div class="adp"><span>${t("Graine")}</span><input id="m5graine" inputmode="numeric" maxlength="6" value="1"><button class="btn sec" data-a="graine">${t("Au hasard")}</button><button class="btn" data-a="libre">${t("Jouer")}</button></div></div>`;
+<div class="adp"><span>${t("Graine")}</span><input id="m5graine" inputmode="numeric" maxlength="6" value="${graine}"><button class="btn sec" data-a="graine">${t("Au hasard")}</button><button class="btn" data-a="libre">${t("Jouer")}</button><span class="adn">${titreGraine(graine, t)}</span></div></div>`;
 }

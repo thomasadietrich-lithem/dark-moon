@@ -34,3 +34,5 @@ export const GRAVURES_LIBRE = ["rats", "horde", "conseil", "guetteur", "lac", "v
 export const EXEMPLES_TIRAGE = 6;
 export const ESSAIS_TIRAGE = 80;
 export const JOURS_CALENDRIER = 7;
+/** Mode admin : nombre de graines essayées pour en trouver une de l'intrigue choisie (une sur douze environ). */
+export const ESSAIS_HASARD = 400;

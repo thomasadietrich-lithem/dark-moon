@@ -17,7 +17,7 @@ import { srcPicto } from "../render/pictos";
 import { vignetteVariation } from "../render/variation";
 import { illustrationGoutte } from "./evenement";
 import { CSS_BUG, ICONE_BUG, bugHtml, brancherBug } from "./bug";
-import { graineDe, normaliserGraine } from "../world/generation";
+import { normaliserGraine } from "../world/generation";
 import { partiesDuJour } from "../world/jour";
 import { CSS_LIBRE, libreHtml, rafraichirRestes } from "./libre";
 import { brancherStats, CSS_FIN_STATS, ongletsHtml, statsFinHtml, type StatsPartie } from "./statistiques";
@@ -27,7 +27,7 @@ import type { ProfilSucces } from "../core/succes";
 import type { SuccesGagne } from "../core/succes";
 import { hydrater } from "./pictostexte";
 import { DecorMenu } from "./decor";
-import { adminActif, adminHtml, brancherEntreeAdmin, CSS_ADMIN, reglerAdmin } from "./admin";
+import { adminActif, adminHtml, autreGraine, brancherEntreeAdmin, CSS_ADMIN, reglerAdmin, titreGraine } from "./admin";
 
 declare const __VERSION__: string;
 declare const __CAMPAGNE__: string[];
@@ -1079,7 +1079,9 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
       },
       graine: () => {
         const i = this.sc.querySelector<HTMLInputElement>("#m5graine");
-        if (i) i.value = String(graineDe(Date.now() ^ Number(i.value)));
+        if (!i) return;
+        i.value = String(autreGraine(this.vueAdmin, Date.now(), Number(i.value)));
+        i.dispatchEvent(new Event("input"));
       },
       mission: () => {
         this.actions.nouvellePartie("campagne", this.missionVue + 1);
@@ -1199,6 +1201,9 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
         const l = sc.querySelector(".adl");
         if (l) l.scrollTop = haut;
       }));
+      // le nom de l'intrigue suit la graine écrite
+      const champ = sc.querySelector<HTMLInputElement>("#m5graine"), nom = sc.querySelector<HTMLElement>(".adn");
+      if (champ && nom) champ.oninput = () => { nom.textContent = titreGraine(normaliserGraine(Number(champ.value)), tr); };
       sc.querySelectorAll<HTMLElement>("[data-graine]").forEach((b) => (b.onclick = () => {
         this.actions.nouvellePartie("libre", 1, Number(b.dataset.graine));
         this.fermer();

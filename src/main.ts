@@ -6621,6 +6621,8 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   son.muette = false;
   // D118 (Thomas, 2026-12-25 13 h 46 : « cimenter le démarrage et fin de game ») : rien de la fin d'avant ne reste
   menu?.oublierFin();
+  // D190 : ni la fenêtre de la partie d'avant (parchemin de lancement, événement), qui cachait la nouvelle
+  if (evenement?.ouvert) evenement.fermer();
   localStorage.removeItem("dm_suite");
   fenetresEnAttente.length = 0;
   evtOuverts.clear();
