@@ -2,6 +2,8 @@
 
 
 ## Prochain export
+- D146 (Thomas, 26/12, redite de D80) : dans un second anneau de la roue, le nom d'une pastille passe du côté où il ne touche aucune pastille voisine (« Taxe d'urgence » ne recouvre plus « Fer ») ; vérifié sur téléphone en français et en anglais pour toute la roue de la citadelle.
+- D143 (Thomas, 26/12) : quand le passage à l'âge suivant peut se lancer (régions, recherches, réserves et or réunis), un médaillon doré avec le chiffre romain de l'âge brille au-dessus de la citadelle ; le toucher ouvre la roue de la citadelle.
 - D140 (Thomas, 26/12, essai C) : réserve pleine = bord et caisse orange qui pulsent ; réserve dépassée = bord et caisse rouges qui pulsent, chiffre en rouge. La caisse orange reste dès 80 %.
 - D141 (Thomas, 26/12) : les « + » d'une escouade au repos ne montent plus sur une région qui ne produit pas (champs et pêcheurs en hiver, Lune Noire, région en pause, réserve pleine) ; l'escouade n'y récolte plus non plus.
 - D138 (Thomas, 26/12) : en hiver, une escouade hors de nos frontières coûte chaque mois 2 nourriture et 3 bois de plus ; une pastille bois + nourriture le montre au-dessus d'elle.

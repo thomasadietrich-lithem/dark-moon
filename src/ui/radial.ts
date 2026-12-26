@@ -416,7 +416,24 @@ export class MenuCirculaire {
             const cx2 = Math.cos(a2);
             // D80 (Thomas, 2026-12-24 16 h 44 : « Taxe d'urgence » avait son nom sous la pastille) : toujours sur le côté,
             // du côté extérieur de l'anneau, même en haut ou en bas
-            b2.classList.add(cx2 >= 0 ? "ndr" : "nga");
+            // D146 (Thomas, 2026-12-26 : « Collision taxe », redite de D80) : près du haut ou du bas de l'anneau, le côté
+            // extérieur peut tomber sur la pastille voisine ; on prend le côté où le nom ne touche aucune pastille voisine
+            const cote = (() => {
+              const d0 = cx2 >= 0 ? 1 : -1;
+              const r = Math.round(44 * Math.max(0.88, k)) / 2 + 4;
+              const larg = s.nom.length * 7.2 + 8, haut = 16;
+              const px = Math.cos(a2) * R2, py = Math.sin(a2) * R2;
+              const touche = (d: number) => c.sous!.some((_, i) => {
+                if (i === j) return false;
+                const ai = ac + (i - (c.sous!.length - 1) / 2) * pas2;
+                const qx = Math.cos(ai) * R2, qy = Math.sin(ai) * R2;
+                const x0 = d > 0 ? px + r : px - r - larg, x1 = x0 + larg, y0 = py - haut / 2, y1 = py + haut / 2;
+                const nx = Math.max(x0, Math.min(qx, x1)), ny = Math.max(y0, Math.min(qy, y1));
+                return Math.hypot(qx - nx, qy - ny) < r + 2;
+              });
+              return touche(d0) && !touche(-d0) ? -d0 : d0;
+            })();
+            b2.classList.add(cote > 0 ? "ndr" : "nga");
             b2.dataset.picto = s.picto;   // C212 : la Réserve de nourriture peut gigoter
             b2.dataset.de = c.picto;   // et pas la nourriture de Prospecter ou de l'Éclaireur (guide de l'objectif)
             b2.style.left = `${sx + Math.cos(a2) * R2}px`;

@@ -1465,6 +1465,14 @@ function jeuTap(mx: number, my: number): void {
     const [dx, dy] = cam.toMap(...posDeuil());
     if (Math.hypot(mx - dx, my - dy) < 30 / cam.k) { jeu.mortsAlerte = 0; son.jouer("ui_clic"); return; }
   }
+  // D143 : le médaillon de l'âge ouvre la roue de la citadelle, où se lance le passage
+  if (agePret()) {
+    const [ax, ay] = cam.toMap(...posAgePret());
+    if (Math.hypot(mx - ax, my - ay) < 28 / cam.k) {
+      const f = map.fiches[map.citadelle];
+      if (f) return jeuTap(f.x, f.y);
+    }
+  }
   // losange de l'événement critique au-dessus de la citadelle : le toucher ouvre l'événement
   if (jeu.alerteEvt) {
     const [ax, ay] = cam.toMap(...posAlerte());
@@ -2690,6 +2698,7 @@ function draw(): void {
     for (const s of secretsATrouver()) dessinerSecret(ctx, posSecret(map.centreEcran(s.region, cam), cam.zoom), t);
     dessinerAlerte(ctx, t);
     dessinerDeuil(ctx, t);
+    dessinerAgePret(ctx, t);
   }
   if (imageMesuree) mesurePerf.dessin(performance.now() - t * 1000);
   requestAnimationFrame(draw);
@@ -4535,6 +4544,56 @@ function posAlerte(): [number, number] {
   const [x, y] = map.centreEcran(map.citadelle, cam);
   // décalé à droite quand l'alerte de famine (bleue) est à côté
   return [x + (jeu.famine() || (horloge.jour < jeu.froidJusqua && jeu.stocks.population > jeu.logement()) ? 22 : 0), y - 58 * Math.min(1.6, Math.max(0.8, cam.zoom))];
+}
+
+/**
+ * D143 (Thomas, 2026-12-26 : « Quand toutes les conditions sont réunies / stocks or et tuiles, fait apparaître un picto
+ * age sur la citadelle avec les chiffres romains ») : le passage à l'âge suivant peut se lancer (régions, recherches,
+ * réserves et or réunis, aucune recherche en cours) : médaillon doré rond, à gauche des losanges.
+ */
+function agePret(): number {
+  if (!dev.actif("arbre") || !arbre || map.citadelle < 0) return 0;
+  const as = arbre.ageSuivant();
+  return as && !as.raison && jeu.peutPayer(as.t.prix) ? as.t.age : 0;
+}
+function posAgePret(): [number, number] {
+  const [x, y] = posAlerte();
+  return [x - (jeu.alerteEvt || jeu.famine() ? 62 : 0), y];
+}
+function dessinerAgePret(g: CanvasRenderingContext2D, t: number): void {
+  const a = agePret();
+  if (!a) return;
+  const [x0, y0] = posAgePret();
+  const y = y0 + 3 * Math.sin(t * 1.6);
+  const R = 23, k = 0.5 + 0.5 * Math.sin(t * 3.2);
+  g.save();
+  g.translate(x0, y);
+  g.shadowColor = `rgba(255,205,90,${0.45 + 0.4 * k})`;
+  g.shadowBlur = 10 + 10 * k;
+  g.beginPath();
+  g.arc(0, 0, R, 0, Math.PI * 2);
+  g.fillStyle = "#1c1826";
+  g.fill();
+  g.shadowBlur = 0;
+  g.lineWidth = 3;
+  g.strokeStyle = "#e8c164";
+  g.stroke();
+  g.beginPath();
+  g.arc(0, 0, R - 5, 0, Math.PI * 2);
+  g.lineWidth = 1;
+  g.strokeStyle = "rgba(232,193,100,.55)";
+  g.stroke();
+  // petite couronne au-dessus du chiffre
+  g.fillStyle = "#e8c164";
+  g.beginPath();
+  g.moveTo(-8, -9); g.lineTo(-8, -14); g.lineTo(-4, -11); g.lineTo(0, -16); g.lineTo(4, -11); g.lineTo(8, -14); g.lineTo(8, -9); g.closePath();
+  g.fill();
+  g.font = `bold ${a >= 4 ? 15 : 17}px Georgia, serif`;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillStyle = "#f6e7b8";
+  g.fillText(ROMAIN[a], 0, 4);
+  g.restore();
 }
 
 /** C249 : losange des morts, à droite du losange de l'événement quand les deux sont là. */
