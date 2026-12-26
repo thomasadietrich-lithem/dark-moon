@@ -16,6 +16,7 @@ declare const __BRASERO__: {
     taille_px: [number, number]; px_par_px_sol_2560: number; ancrage_px: [number, number];
     lumiere: { ancrage_px: [number, number] };
     poste_ancrage_px?: [number, number]; lanterne_poste?: { ancrage_px: [number, number]; rayon_px_sol: number };
+    halo_nuit_poste?: { ancrage_px: [number, number]; rayon_px_sol: number; force: number; couleur: [number, number, number] }[];
   };
   saisons: Record<string, string>; poste?: Record<string, string>;
 };
@@ -281,10 +282,26 @@ export class AnimatedMap {
    */
   private placesBraseros = new Map<number, [number, number]>();
   private placesDe: unknown = null;
+  private placesTours = new Map<number, [number, number]>();
   private placeBrasero(id: number): [number, number] {
-    if (this.placesDe !== this.fiches) { this.placesBraseros.clear(); this.placesDe = this.fiches; } // autre carte
+    if (this.placesDe !== this.fiches) { this.placesBraseros.clear(); this.placesTours.clear(); this.placesDe = this.fiches; } // autre carte
     const deja = this.placesBraseros.get(id);
     if (deja) return deja;
+    return this.placer(id, this.placesBraseros);
+  }
+  /**
+   * D170 (Thomas, 2026-12-26 18 h 09 : tour en pierre, variante D) : le brasero n'est plus au pied de la tour ; la tour a
+   * sa propre place, au sec et hors des champs (D169), à 26 unités au moins du brasero.
+   */
+  placeTour(id: number): [number, number] {
+    if (this.placesDe !== this.fiches) { this.placesBraseros.clear(); this.placesTours.clear(); this.placesDe = this.fiches; }
+    const deja = this.placesTours.get(id);
+    if (deja) return deja;
+    const br = this.placeBrasero(id);
+    if (!this.placesBraseros.has(id)) return [br[0] - 26, br[1] - 8]; // pas encore calculé : on recalculera
+    return this.placer(id, this.placesTours, br);
+  }
+  private placer(id: number, cache: Map<number, [number, number]>, eviter?: [number, number]): [number, number] {
     const e = (EMPLACEMENTS as unknown as Record<string, [number, number]>)[String(id)];
     const f = this.fiches[id], ancien: [number, number] = e ? [e[0] * 0.5, e[1] * 0.5] : [f.x, f.y];
     // D132 (Thomas, 2026-12-26 : « toujours au milieu de la tuile, donc ils tombent dans les champs ») : seul le dessin
@@ -300,6 +317,7 @@ export class AnimatedMap {
     for (const r of [34, 44, 26, 54, 64, 18]) for (let a = 0; a < 16; a++) {
       const ang = (a / 16) * Math.PI * 2 + 0.3, x = f.x + Math.cos(ang) * r, y = f.y + Math.sin(ang) * r * 0.8;
       if (!dedans(x, y)) continue;
+      if (eviter && (x - eviter[0]) ** 2 + ((y - eviter[1]) / 0.8) ** 2 < 26 * 26) continue;
       let n = 0;
       for (let q = 0; q < 8; q++) if (dedans(x + Math.cos((q * Math.PI) / 4) * 12, y + Math.sin((q * Math.PI) / 4) * 12)) n++;
       if (n < 8) continue; // trop près du bord : le feu déborderait sur la voisine
@@ -314,10 +332,10 @@ export class AnimatedMap {
     // D169 : aucune place sèche près du centre : la terre la plus proche de la case, plus loin s'il le faut
     if (!mieux) for (const r of [74, 86, 100, 116, 134]) for (let a = 0; a < 24 && !mieux; a++) {
       const ang = (a / 24) * Math.PI * 2, x = f.x + Math.cos(ang) * r, y = f.y + Math.sin(ang) * r * 0.8;
-      if (dedans(x, y) && !this.mouille(x, y)) mieux = [x, y];
+      if (dedans(x, y) && !this.mouille(x, y) && (!eviter || (x - eviter[0]) ** 2 + (y - eviter[1]) ** 2 > 400)) mieux = [x, y];
     }
-    const p = mieux ?? this.terreProche(ancien[0], ancien[1], id);
-    this.placesBraseros.set(id, p);
+    const p = mieux ?? this.terreProche(ancien[0] - (eviter ? 24 : 0), ancien[1], id);
+    cache.set(id, p);
     return p;
   }
   /** Parties libres : lieux de l'intrigue dessinés sur leur case. */
@@ -2864,9 +2882,9 @@ export class AnimatedMap {
     // braseros des cases (s03 rév. 14) : dessin Brasero I du fil BÂTIMENTS, à son emplacement fixe (px sol 2560 → ×0,5),
     // la saison la plus forte ; feu et halo : brasero_fx.ts (D28, Thomas, 2026-12-23 : « Foyer »)
     const froids = this.braserosEteints.filter((id) => !this.hidden.has(id));
-    // D167 : une tour de guet sans brasero allumé (jamais construit, ou éteint) : le poste seul, sans feu ni halo
-    const toursSeules = this.tours.filter((id) => !this.hidden.has(id) && !feux.some((f) => f.id === id))
-      .map((id) => { const [x, y] = this.placeBrasero(id); return { id, x, y }; });
+    // D170 : la tour de guet en pierre a sa propre place ; le brasero garde la sienne
+    const toursSeules = this.tours.filter((id) => !this.hidden.has(id))
+      .map((id) => { const [x, y] = this.placeTour(id); return { id, x, y }; });
     if (feux.length || froids.length || toursSeules.length) {
       const sais = (Object.entries(this.poids) as [Saison, number][]).sort((a, b) => b[1] - a[1])[0][0];
       const im = imgBrasero(sais === "hiver" ? "automne" : sais), ip = imgPoste(sais); // D29 : pas de neige au pied du feu
@@ -2876,26 +2894,40 @@ export class AnimatedMap {
       const halo = gl ? gl.dessinerHalo(t) : haloFixe();
       for (const { id, x, y } of feux) poserHalo(g, halo, x, y, BRASERO_FX.halo, this.nuit, vacille(t, id));
       // sans bois : la même vasque, sans feu ni halo
-      if (ip?.complete && BRASERO.meta.poste_ancrage_px) {
-        const [px0, py0] = BRASERO.meta.poste_ancrage_px;
-        for (const { x, y } of toursSeules) g.drawImage(ip, x - px0 * k, y - py0 * k, ip.naturalWidth * k, ip.naturalHeight * k);
-      }
       for (const id of froids) {
-        if (this.tours.includes(id)) continue;
         const [x, y] = this.placeBrasero(id);
         if (im?.complete) g.drawImage(im, x - ax * k, y - ay * k, BRASERO.meta.taille_px[0] * k, BRASERO.meta.taille_px[1] * k);
       }
       for (const { id, x, y } of feux) {
         const gx = x + (lx - ax) * k, gy = y + (ly - ay) * k;
         const w = BRASERO.meta.taille_px[0] * k, h = BRASERO.meta.taille_px[1] * k;
-        // Tour de guet (lumiere2) : le poste remplace le brasero, son foyer posé au même endroit
-        const tour = this.tours.includes(id) && !!ip?.complete && !!BRASERO.meta.poste_ancrage_px;
-        if (tour) {
-          const [px0, py0] = BRASERO.meta.poste_ancrage_px!;
-          g.drawImage(ip!, x - px0 * k, y - py0 * k, ip!.naturalWidth * k, ip!.naturalHeight * k);
-        } else if (im?.complete) g.drawImage(im, x - ax * k, y - ay * k, w, h);
+        if (im?.complete) g.drawImage(im, x - ax * k, y - ay * k, w, h);
         else picto(g, "braseros", x, y, sp * 0.8 * px, 1, "couleur");
         dessinerFeuBrasero(g, gx, gy + 1, t, id, this.nuit);
+      }
+      // D170 : tours de guet en pierre (pignon d'ardoise), ouvertures et halos jaune-blanc allumés la nuit, lanterne et faisceau
+      const ifen = imgPoste("fenetres");
+      for (const { id, x, y } of toursSeules) {
+        if (!ip?.complete || !BRASERO.meta.poste_ancrage_px) continue;
+        const [px0, py0] = BRASERO.meta.poste_ancrage_px;
+        const w = ip.naturalWidth * k, h = ip.naturalHeight * k;
+        g.drawImage(ip, x - px0 * k, y - py0 * k, w, h);
+        if (this.nuit > 0.02) {
+          g.save();
+          g.globalCompositeOperation = "lighter";
+          if (ifen?.complete) { g.globalAlpha = this.nuit; g.drawImage(ifen, x - px0 * k, y - py0 * k, w, h); g.globalAlpha = 1; }
+          for (const hn of BRASERO.meta.halo_nuit_poste ?? []) {
+            const hx = x + (hn.ancrage_px[0] - px0) * k, hy = y + (hn.ancrage_px[1] - py0) * k, r = hn.rayon_px_sol * 0.5;
+            const [cr, cg, cb] = hn.couleur, a = hn.force * this.nuit;
+            const hg = g.createRadialGradient(hx, hy, 0, hx, hy, r);
+            hg.addColorStop(0, `rgba(${cr},${cg},${cb},${a.toFixed(3)})`);
+            hg.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
+            g.fillStyle = hg;
+            g.beginPath(); g.arc(hx, hy, r, 0, Math.PI * 2); g.fill();
+          }
+          g.restore();
+        }
+        const tour = true;
         if (tour && BRASERO.meta.lanterne_poste) {
           // lanterne du poste, et la nuit un faisceau pâle qui tourne lentement (un tour en 20 s)
           const [px0, py0] = BRASERO.meta.poste_ancrage_px!, la = BRASERO.meta.lanterne_poste;

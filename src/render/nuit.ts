@@ -91,7 +91,8 @@ export class Ambiance {
       g.fillStyle = grad;
       g.fillRect(rx, ry + rh - hh, rw, hh);
     }
-    this.accN += force * 7 * dt;
+    // D174 : les perles se raréfient avant que la lumière revienne
+    this.accN += force * force * force * 7 * dt;
     while (this.accN >= 1 && this.noirs.length < 60) {
       this.accN -= 1;
       const max = 4 + this.rng.next() * 4;

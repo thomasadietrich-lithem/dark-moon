@@ -15,10 +15,10 @@
   "printemps": "poste_printemps.png"
  },
  "poste_ancrage_px": [
-  105.0,
-  120.0
+  120.0,
+  183.8
  ],
- "note_poste": "Tour de guet (lumiere2) : remplace brasero_<saison>.png ; poser poste_ancrage_px (= centre du foyer) sur l'emplacement ; flamme et lumière du foyer inchangées (mêmes coordonnées que sur le brasero, rapportées à l'ancrage).",
+ "note_poste": "D170 tour de guet en pierre (haut D, pignon d'ardoise, étendard au-dessus du faîte). Plus de brasero au pied. Poser poste_ancrage_px (pied de la façade sud) sur l'emplacement. Image de nuit à part (ouvertures allumées) : la superposer ou l'échanger la nuit.",
  "ancrage_px": [
   60.0,
   60.0
@@ -44,8 +44,8 @@
  },
  "lanterne_poste": {
   "ancrage_px": [
-   85.5,
-   74.7
+   120.0,
+   144.8
   ],
   "repere": "dans poste_<saison>.png",
   "rayon_px_sol": 8,
@@ -74,5 +74,34 @@
    55
   ],
   "fumee": "colonne claire (236,232,224) le jour, (120,118,130) la nuit, ~16 bouffées qui grossissent, opacité 0,6 → 0"
- }
+ },
+ "halo_nuit_poste": [
+  {
+   "ancrage_px": [
+    120.0,
+    134.6
+   ],
+   "rayon_px_sol": 15,
+   "force": 0.45,
+   "couleur": [
+    255,
+    235,
+    185
+   ]
+  },
+  {
+   "ancrage_px": [
+    120.0,
+    191.1
+   ],
+   "rayon_px_sol": 19,
+   "force": 0.55,
+   "couleur": [
+    255,
+    230,
+    180
+   ],
+   "note": "flaque au pied, jaune-blanc, distincte du brasero orange"
+  }
+ ]
 }

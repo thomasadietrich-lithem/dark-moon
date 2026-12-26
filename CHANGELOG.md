@@ -4,7 +4,9 @@
 - D173 (Thomas, 26/12) : la nuit de lune de sang, le temps reste ralenti mais les troupes marchent à leur vitesse normale à l'écran (elles arrivent donc plus tôt dans le calendrier).
 - D169 (Thomas, 26/12 : « Braseros au milieu du lac ») : brasero et tour de guet jamais dans l'eau ni au ras de la rive ; plus de brasero ni de tour sur une région de lac.
 - D171 (Thomas, 26/12) : Lune Noire, les confettis sont remplacés par les perles de la pleine lune, en noir, avec un fin liseré violet.
-- D174 (Thomas, 26/12 : « La fin de la lune noire doit être progressive ») : la Lune Noire se couche en fondu (3,5 s) ; les « Z » s'effacent et la nuit habituelle revient, avant l'écran de fin.
+- D174 (Thomas, 26/12 : « La fin de la lune noire doit être progressive », puis « Passage semble abrupt ») : vraie aube de 9 s, douce au départ et à l'arrivée ; les perles se raréfient avant la lumière, les « Z » s'effacent région par région ; l'écran de fin attend la fin de l'aube. La Lune Noire se lève aussi en fondu (4 s).
+- D170 (Thomas, 26/12 : « D mais attention au drapeau », puis « Tour ok ») : tour de guet en pierre à pignon d'ardoise (fil BÂTIMENTS), à sa propre place, plus de brasero à son pied ; la nuit, ouvertures allumées et halos jaune-blanc.
+- D172 (fil ÉVÉNEMENTS) : les cinq bandes de la Lune Noire attaquent vraiment (elles traversent les régions tenues par d'autres bandes, premier pas court, bande endormie relevée tous les 20 jours) ; contrôle lune_noire_sans_assaut ; s05 rév. 76.
 
 
 ## 0.0.452

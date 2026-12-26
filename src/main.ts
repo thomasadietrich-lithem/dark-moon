@@ -2094,7 +2094,7 @@ function draw(): void {
     map.poids = dev.etat("saisons") === "cache" ? { printemps: 0, ete: 1, automne: 0, hiver: 0 } : poids(horloge.jour);
     // D149 (Thomas, 2026-12-26 : « le soleil devrait rester couché le temps de la Lune Noire ») : plus d'alternance jour et nuit
     // D174 (Thomas, 2026-12-26 19 h 03 : « La fin de la lune noire doit être progressive ») : le jour revient en fondu
-    map.nuit = Math.max(fondNoire, noireEnCours() ? 1 : nuitDeLune(horloge.jour));
+    map.nuit = Math.max(lisse(fondNoire), noireEnCours() ? lisse(fondNoire) : nuitDeLune(horloge.jour));
     map.pause = horloge.enPause;
     fixerAgeCitadelle(jeu.age);
     // s03 rév. 18 (Thomas, 2026-12-19 17 h 49) : la lune de sang tombe N mois après la fin d'un objectif, pas au calendrier
@@ -2146,8 +2146,9 @@ function draw(): void {
     jeu.sansBle = noireLongue;
     jeu.sansProduction = noireLongue;
     poserNoireEnCours(noireLongue);
-    // D174 : la Lune Noire se lève en 1,5 s et se couche en 3,5 s (avant l'écran de fin, qui attend 4 s)
-    fondNoire = noireLongue ? Math.min(1, fondNoire + Math.min(dt, 0.1) / 1.5) : Math.max(0, fondNoire - Math.min(dt, 0.1) / 3.5);
+    // D174 (Thomas, 19 h 11 : « Passage semble abrupt ») : vraie aube de 9 s et crépuscule de 4 s, adoucis au départ et à
+    // l'arrivée (lisse) ; l'écran de fin attend que l'aube soit finie
+    fondNoire = noireLongue ? Math.min(1, fondNoire + Math.min(dt, 0.1) / 4) : Math.max(0, fondNoire - Math.min(dt, 0.1) / 9);
     map.sang = estLuneDeSang(horloge.jour) || noireLongue;
     // la nuit d'une lune de sang fait monter la peur, une fois ; une Lune Noire qui dure ne le refait pas chaque nuit
     const nuitSang = map.sang && map.nuit > 0.5 && !(noireLongue && noireCourante && horloge.jour > noireCourante.jour + 3);
@@ -2378,7 +2379,7 @@ function draw(): void {
       imageSousMenu = t;
     } else menuDepuis = 0;
     map.draw(ctx, cam, t, dt);
-    ambiance.draw(ctx, cam.rx, cam.ry, cam.rw, cam.rh, map.nuit, map.sang, t, Math.min(dt, 0.1), horloge.enPause, fondNoire);
+    ambiance.draw(ctx, cam.rx, cam.ry, cam.rw, cam.rh, map.nuit, map.sang, t, Math.min(dt, 0.1), horloge.enPause, lisse(fondNoire));
     // cercle de sélection ouvert : la carte se voile pour ne pas surcharger (Thomas, 2026-12-16)
     voileRoue += ((radial?.ouvert ? 1 : 0) - voileRoue) * Math.min(1, dt * 8);
     if (voileRoue > 0.01) {
@@ -2576,7 +2577,7 @@ function draw(): void {
           cam.focus(f.x, f.y, 3);
         }
       }
-      if (jeu.objectif >= OBJECTIFS.length && !jeu.victoire && !finDePartie && victoireA > 0 && performance.now() >= victoireA) {
+      if (jeu.objectif >= OBJECTIFS.length && !jeu.victoire && !finDePartie && victoireA > 0 && performance.now() >= victoireA && fondNoire <= 0) {
         victoireA = 0;
         jeu.victoire = true;
         finDePartie = true;
@@ -3169,6 +3170,11 @@ let noireCourante: { jour: number; annonce: number } | null = null;
 let noireEssai = false;
 /** D174 : 0 à 1, l'ambiance de la Lune Noire à l'écran (fondu à son lever et à son coucher). */
 let fondNoire = 0;
+/** D174 : départ et arrivée doux (0 → 1). */
+function lisse(x: number): number {
+  const v = Math.max(0, Math.min(1, x));
+  return v * v * (3 - 2 * v);
+}
 function noireEnCours(): boolean {
   if (noireEssai) return true;
   if (!noireCourante || jeu.mode !== "campagne" || !(SC as { vagues_finales?: unknown }).vagues_finales) return false;
@@ -5937,7 +5943,9 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       g.textBaseline = "middle";
       for (let k = 0; k < 4; k++) {
         const ph = (t * 0.3 + k / 4 + tid * 0.13) % 1;
-        g.globalAlpha = Math.sin(ph * Math.PI) * 0.95 * fondNoire; // D174 : les « Z » s'effacent avec la Lune Noire
+        // D174 : les « Z » s'effacent région par région pendant l'aube (chacune à son tour, d'ouest en est)
+        const reveil = lisse(Math.min(1, fondNoire * 1.6 - (cx / MW) * 0.6));
+        g.globalAlpha = Math.sin(ph * Math.PI) * 0.95 * reveil;
         g.font = `italic bold ${(14 + 12 * ph) * px}px Georgia, serif`;
         g.fillStyle = "#d9c6ff";
         g.strokeStyle = "rgba(14,8,26,.85)";
