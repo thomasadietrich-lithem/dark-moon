@@ -1,6 +1,13 @@
 # Journal des versions
 
 ## Prochain export
+- D180 (Thomas, 26/12) : l'étiquette du lieu visé (Ferme aux six couverts, Basse-Rive…) se montre une seule fois, 6 s, puis revient seulement quand on touche la région ; le chevron reste.
+- D181, D186 : la roue ne montre plus deux recherches de Brasero ; la tour de guet n'apparaît qu'à l'âge de la pierre (âge III), avec son picto.
+- D182 : nouvelle corne de « Provoquer », en couleur.
+- D184 : sur téléphone, en qualité Maximale, le jeu suit la densité de l'écran jusqu'à 3 et ne baisse que s'il saccade.
+- D187 : l'illustration ronde des fenêtres reste dans sa colonne (plus coupée, plus collée au texte) ; contrôle scripts/controle_fenetres/illustrations.cjs (FR et EN, 667×375, 844×390, 915×412).
+- D178 (retouche ÉVÉNEMENTS) : « Chassez les dernières bandes de vos terres » après les 120 jours ; « 1 jour » au singulier ; robot « immobile » qui doit perdre.
+- D185 (Thomas, 26/12) : purifier une région souillée prend 10 jours avec la jauge ; des morts se relèvent pour la défendre et la jauge attend la fin du combat ; si l'escouade part, la purification s'arrête.
 - D178 (Thomas, 26/12, « Ok ») : chapitre 5, l'objectif 8 devient « Armer les Soldats pour la Lune Noire » (Armes II) ; la fin devient « Survivre à la Lune Noire » (120 jours, aucune bande arrêtée sur nos terres) ; assauts tous les 20 jours une fois la lune levée ; le compteur bloqué à 4 sur 5 disparaît.
 
 ## 0.0.454

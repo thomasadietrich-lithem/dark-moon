@@ -116,7 +116,9 @@ export class Armee {
       if (map.hidden.has(id) || map.fermees.has(id) || out.some((c) => c.tuile === id)) continue;
       if (this.possede(id) || map.voisinsTerre(id).some((v) => this.possede(v))) out.push({ tuile: id, bandes: [], poids: id === this.passage ? 7 : 4, quoi: "éteindre le foyer" });
     }
-    return out.sort((a, b) => b.poids - a.poids);
+    // D178 : le casanier ne quitte jamais ses terres, même pour purifier ou éteindre un foyer (avant : mêmes parties que « honnete »)
+    const chezLui = out.filter((c) => !this.casanier || this.possede(c.tuile) || c.quoi === "reprendre");
+    return chezLui.sort((a, b) => b.poids - a.poids);
   }
 
   /** Fait marcher une escouade, en touchant l'escouade puis la case, comme le joueur. */
@@ -187,7 +189,7 @@ export class Armee {
         continue;
       }
       // D154 : une escouade en forme, au repos sur nos terres, provoque une bande voisine qu'elle bat
-      if (e.vers === undefined && !ici.length && vie >= 0.8 && this.possede(e.tuile)) {
+      if (!this.casanier && e.vers === undefined && !ici.length && vie >= 0.8 && this.possede(e.tuile)) {
         const pres = new Set(this.p.map().voisinsTerre(e.tuile));
         const cible = this.visibles().find((b) => pres.has(b.tuile) && !prises.has(b.tuile)
           && this.pronostic(e, [b], e.tuile, this.soutiens(e.tuile, e)) >= this.profil.prudence);

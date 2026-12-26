@@ -99,6 +99,8 @@ export interface Objectif {
   mesure: (e: EtatObjectif) => number;
   /** D178 : l'avancée compte des jours ; l'interface montre ceux qui restent. */
   reste?: boolean;
+  /** D178 : les jours sont passés mais il reste une chose à faire : ce texte remplace le titre et le compteur. */
+  encore?: (e: EtatObjectif) => string | null;
   /** Mesure écrite, pour les éléments animés et les pictos (src/core/guide.ts). */
   guide?: MesureGuide;
 }
@@ -227,7 +229,7 @@ export function chargerObjectifs(sc: Scenario): void {
           : (f.famille ? (e.detruitesFamille?.[f.famille] ?? 0) : (e.bandesDetruites ?? 0))) }; })()
     // D178 (Thomas, 2026-12-26 : « fixer l'objectif tenir le temps de la lune noir ») : { type: "survivre_lune", jours } =
     // `jours` de Lune Noire passés ET plus aucune bande sur les terres du joueur : attendre sans se battre ne suffit pas
-    : fm?.type === "survivre_lune" ? (() => { const but = (fm as { jours?: number }).jours ?? 120; return { but, reste: true, mesure: (e: EtatObjectif) => Math.min(but - (e.terresOccupees ? 1 : 0), Math.floor(e.joursNoire ?? 0)) }; })()
+    : fm?.type === "survivre_lune" ? (() => { const but = (fm as { jours?: number }).jours ?? 120; return { but, reste: true, encore: (e: EtatObjectif) => (e.terresOccupees && (e.joursNoire ?? 0) >= but ? "Chassez les dernières bandes de vos terres" : null), mesure: (e: EtatObjectif) => Math.min(but - (e.terresOccupees ? 1 : 0), Math.floor(e.joursNoire ?? 0)) }; })()
     : fm?.type === "lune" ? { but: 1, mesure: (e: EtatObjectif) => ((e.lunesSangPassees ?? 0) >= ((fm as { rang?: number }).rang ?? 1) ? 1 : 0) }
     : undefined;
   OBJECTIFS.push({ id: "final", titre: sc.objectif_final, guide: fm?.type === "objectif" ? mesureDe({ id: fm.id ?? "" }) : (fm as MesureGuide | undefined), ...(parScenario ?? FINAL[sc.id] ?? { but: 1, mesure: (e: EtatObjectif) => e.tour }) });

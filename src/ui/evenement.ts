@@ -43,7 +43,9 @@ const CSS = `
 .evt .dgb{mix-blend-mode:multiply;z-index:0;clip-path:var(--coin)}.evt .dgf{z-index:3}
 .evt .main,.evt .side{z-index:1;min-width:0}
 .evt .side{display:flex;align-items:center;justify-content:center;grid-column:1;grid-row:1/4;align-self:start}
-.evt .side img,.evt .side canvas.grav{width:250px;height:250px;margin:-24px;mix-blend-mode:multiply;object-fit:contain}
+.evt .side img,.evt .side canvas.grav{width:200px;height:200px;margin:0;mix-blend-mode:multiply;object-fit:contain}
+/* D187 (Thomas, 2026-12-26 : « collision et crop entre les zones de texte et les illustrations sur mobile ») : l'illustration
+   ne déborde plus de sa colonne (les marges négatives la faisaient sortir de la feuille et toucher le texte) */
 /* gravure en haut à gauche face au titre et au texte, tuiles de décision sur toute la largeur (Thomas, 2026-12-18 10 h 06) */
 .evt .main{display:contents}
 .evt .main>*{position:relative;z-index:1}
@@ -113,7 +115,7 @@ ${CSS_VARIATEURS}
 .evt .let>.x{position:absolute;z-index:4;top:-14px;right:-14px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,214,120,.6);background:#1c1830;color:#f2ecdc;font-size:20px;line-height:30px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.6)}
 .evt .let>.x:hover{background:#2c2648}
 .evt .csq{width:720px;grid-template-columns:150px 1fr}
-.evt .csq .side img,.evt .csq .side canvas.grav{width:190px;height:190px;margin:-18px}
+.evt .csq .side img,.evt .csq .side canvas.grav{width:150px;height:150px;margin:0}
 .evt .csq h1{font-size:30px}
 .evt .csq{width:600px}
 .evt .csq .choix{font-variant:small-caps;letter-spacing:.04em;color:#7a6146;font-size:16px;margin:2px 0 8px}
@@ -127,7 +129,7 @@ ${CSS_VARIATEURS}
 .evt .etroit .side{display:none}
 .evt .expl .rang{grid-column:1/-1;display:flex;gap:26px;align-items:center}
 .evt .expl .rang .side{flex:none;width:140px;height:140px}
-.evt .expl .rang .side img,.evt .expl .rang .side canvas.grav{width:170px;height:170px;margin:-15px}
+.evt .expl .rang .side img,.evt .expl .rang .side canvas.grav{width:140px;height:140px;margin:0}
 .evt .expl .txt{flex:1 1 0;min-width:240px}
 .evt .expl .lst{grid-column:1/-1;margin-top:16px}
 .evt .expl .lst .bil{text-align:center}
@@ -145,8 +147,8 @@ ${CSS_VARIATEURS}
 .evt .expl .tube .emb{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;color:#2a1f16}
 .evt .expl .tube .emb svg{width:20px;height:20px}
 .evt .expl .nom{font-size:14px}
-.evt .compact{width:780px;grid-template-columns:120px 1fr;column-gap:14px;padding:22px 26px 20px 18px}
-.evt .compact .side img,.evt .compact .side canvas.grav{width:170px;height:170px;margin:-16px}
+.evt .compact{width:780px;grid-template-columns:136px 1fr;column-gap:18px;padding:22px 26px 20px 22px}
+.evt .compact .side img,.evt .compact .side canvas.grav{width:136px;height:136px;margin:0}
 `;
 
 const STOCK_DE: Record<string, string> = { or: "or", nou: "nourriture", bois: "bois", pop: "population", argile: "argile", pierre: "pierre", pie: "pierre", fer: "fer", bri: "argile" };

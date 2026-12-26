@@ -80,6 +80,8 @@ export interface Profil {
   imprudent?: boolean;
   /** D148 : dès que le chapitre 5 dit de tenir, ne va plus chercher les bandes au loin : il défend ses terres. */
   casanier?: boolean;
+  /** D178 : dès que le chapitre 5 demande de se préparer, ne déplace plus ses troupes. Il doit perdre : attendre ne suffit pas. */
+  immobile?: boolean;
 }
 
 export const PROFILS: Record<string, Profil> = {
@@ -88,6 +90,7 @@ export const PROFILS: Record<string, Profil> = {
   habile: { nom: "habile", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 2, prudence: 0.25, calcul: true, bruit: 0, honnete: true },
   neutre: { nom: "neutre", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 2, prudence: 0.25, calcul: true, bruit: 0, neutre: true },
   casanier: { nom: "casanier", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 2, prudence: 0.25, calcul: true, bruit: 0, honnete: true, casanier: true },
+  immobile: { nom: "immobile", attention: 3, gestes: 2, prevoyance: 5, urgence: 2, avance: 1, prudence: 0.1, calcul: false, bruit: 0.15, honnete: true, immobile: true },
   imprudent: { nom: "imprudent", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 2, prudence: 0.25, calcul: true, bruit: 0, honnete: true, imprudent: true },
   honnete: { nom: "honnete", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 2, prudence: 0.25, calcul: true, bruit: 0, honnete: true },
 };

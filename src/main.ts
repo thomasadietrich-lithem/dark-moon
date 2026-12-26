@@ -382,6 +382,7 @@ function pictoChantier(id: number, ch?: Chantier): string {
   if (c.type === "prise") return "drapeau";
   if (c.type === "escouade") return "epees";
   if (c.type === "brasero") return "braseros";
+  if (c.type === "purification") return "purifier";
   if (c.type === "tour" || c.type === "etage") return "tour";
   if (c.batiment === MAISONS.id) return MAISONS.picto;
   if (c.batiment === CITADELLE.id) return CITADELLE.picto;
@@ -951,16 +952,45 @@ function provoquer(id: number): boolean {
 function solCorrompu(id: number): boolean {
   return (jeu.bataille.corruption[id] ?? 0) >= 100 || map.statuts.get(id) === "corrompu";
 }
+/**
+ * D185 (Thomas, 2026-12-26 21 h 55 : « Quand je lance la purification, ça devrait pas être immédiat, on devrait avoir
+ * une jauge, éventuellement un combat ») : purifier une région souillée prend PURIF_JOURS jours, avec la jauge des
+ * chantiers ; des morts se relèvent aussitôt pour la défendre (une petite bande), et la jauge s'arrête tant qu'ils
+ * tiennent la région. L'escouade doit rester : si elle part, la purification s'interrompt.
+ */
+const PURIF_JOURS = 10;
 function purifierSol(id: number): boolean {
   const B = jeu.bataille;
   if (!solCorrompu(id) || B.bandes.some((b) => b.pv > 0 && (b.tuile === id || b.vers === id))) return false;
+  if (jeu.chantiers.some((c) => c.type === "purification" && c.tuile === id)) return false;
+  jeu.chantiers.push({ tuile: id, type: "purification", debut: horloge.jour, duree: PURIF_JOURS, prix: {} });
+  const b = B.ajouterBande("morts", 1, id, horloge.jour);
+  b.butFixe = true; b.corrompt = false; b.but = "cible"; b.cible = id; b.dort = false; b.gardien = true;
+  b.gardienJusqu = horloge.jour + GARDIEN_JOURS;
+  son.jouer("alarme");
+  map.select(null);
+  return true;
+}
+/** D185 : la jauge de purification attend la fin du combat ; elle s'arrête si l'escouade quitte la région. */
+function suivrePurifications(dj: number): void {
+  const B = jeu.bataille;
+  for (const c of jeu.chantiers.filter((x) => x.type === "purification")) {
+    const ici = jeu.escouades.some((e) => e.tuile === c.tuile && (e.pv ?? 1) > 0 && (e.vers === undefined || e.vers === c.tuile));
+    if (!ici) {
+      jeu.chantiers = jeu.chantiers.filter((x) => x !== c);
+      journal.ajouter("alerte", tr("Purification interrompue"), tr("L'escouade a quitté la région."));
+      continue;
+    }
+    if (B.combats.some((k) => k.tuile === c.tuile) || B.bandes.some((b) => b.pv > 0 && b.tuile === c.tuile)) c.debut += dj;
+  }
+}
+function finirPurification(id: number): void {
+  const B = jeu.bataille;
   delete B.corruption[id];
   if (map.statuts.get(id) === "corrompu") map.setStatut(id, null);
   jeu.influence.clerge = Math.min(100, jeu.influence.clerge + 1);
   journal.ajouter("info", tr("Région purifiée"), tr("Vous pouvez la revendiquer."));
   son.jouer("case_exploree");
-  map.select(null);
-  return true;
 }
 /** D85 : force des gardiens (fraction d'une sortie ordinaire) et durée de leur garde avant de rôder (jours). */
 const GARDIEN_FORCE = 0.5, GARDIEN_JOURS = 30;
@@ -1253,8 +1283,14 @@ function choixPour(id: number): Choix[] {
   // C526 (Thomas, 2026-12-21 22 h 09 : « ça prête à confusion ») : sur la case de la tour de Malbuisson, ni recherche
   // ni tour de guet dans la roue
   if (caseTourMalbuisson(id)) return [c, br, choixRenover(id)].filter((x): x is Choix => !!x);
-  const tg = choixTour(id);
-  const rt = tg?.gris ? choixRecherche("lumiere", 2, tr("Tour de guet")) : null;
+  // D186 (Thomas, 2026-12-26 21 h 57 : la tour « devrait s'ouvrir et apparaître dans les roues de construction qu'à
+  // partir de l'âge associé à la production de pierre, pas avant ») : rien de la tour avant l'âge de Défenses II
+  const ageTour = TECHNOS.find((x) => x.ligne === "lumiere" && x.niveau === 2)?.age ?? 3;
+  const tourAcquise = !arbre || jeu.infini || niveauLigne(arbre.acquis, "lumiere") >= 2;
+  const tg = tourAcquise || jeu.age >= ageTour ? choixTour(id) : null;
+  // D181 (Thomas, 21 h 47 : « J'ai deux recherches de braseros, plutôt qu'une de brasero et une tour ») : sans le
+  // Brasero, la recherche de la tour remontait à celle qui manque, le Brasero, et la roue le proposait deux fois
+  const rt = tg?.gris && niveauLigne(arbre?.acquis ?? new Set<string>(), "lumiere") >= 1 ? choixRecherche("lumiere", 2, tr("Tour de guet")) : null;
   return [choixEtage(id), rc, c, rb, br, rt, tg, choixRenover(id), choixAbandonner(id)].filter((x): x is Choix => !!x);
 }
 
@@ -1663,7 +1699,11 @@ function ouvrirRoue(id: number, sx: number, sy: number, ch: Choix[]): void {
 }
 
 /** Fin des chantiers : découverte, prise d'une case, bâtiment construit. */
+let purifJour = -1;
 function finirChantiers(): void {
+  // D185 : la jauge de purification s'arrête pendant le combat
+  if (purifJour >= 0 && horloge.jour > purifJour) suivrePurifications(horloge.jour - purifJour);
+  purifJour = horloge.jour;
   // recherches : elles prennent du temps (Thomas, 2026-12-17)
   const rFinie = arbre?.avancer(horloge.jour);
   if (rFinie) {
@@ -1728,6 +1768,7 @@ function finirChantiers(): void {
     // fil SONS (Thomas, 2026-12-20 18 h 20) : une escouade levée sonne comme une revendication
     if (c.type === "escouade") { son.jouer("revendication", 0.8); rejoindreCombat(); }
     else if (c.type !== "decouverte" && c.type !== "prise") son.jouer("batiment_termine");
+    if (c.type === "purification") { finirPurification(c.tuile); continue; }
     if (c.type === "decouverte") { map.setHidden(c.tuile, false); son.jouer("case_exploree"); }
     else if (c.type === "prise") {
       map.setStatut(c.tuile, "possede");
@@ -1893,7 +1934,23 @@ let lastT = performance.now() / 1000;
  */
 // téléphones (écran dense et tactile) : on démarre à une densité de 1,6 et on monte si ça tient, plutôt que de partir de 2
 // et de descendre après des saccades (audit de fluidité, 2026-12-17)
-let qualite = typeof window !== "undefined" && (window.devicePixelRatio || 1) >= 2 && window.matchMedia?.("(pointer: coarse)").matches ? 1 : 0;
+// D184 (Thomas, 2026-12-26 21 h 54 : « sur mobile, on perd un peu de la finesse du dessin, malgré que je sois en qualité
+// haute ») : en qualité Maximale, on part de la pleine densité de l'écran, même sur téléphone
+let qualite = 0;
+/**
+ * D184 : densité la plus haute rendue. Elle était plafonnée à 2 pixels par point : sur un téléphone récent (3 pixels par
+ * point), l'image était agrandie de moitié, donc floue. En Maximale, on suit l'écran jusqu'à 3.
+ */
+function dprMax(): number {
+  return Math.min(window.devicePixelRatio || 1, econome ? 2 : 3);
+}
+/** D184 : densité imposée pour les essais (localStorage dm_densite), sinon null. */
+function densiteImposee(): number | null {
+  try {
+    const v = Number(localStorage.getItem("dm_densite"));
+    return v > 0 ? v : null;
+  } catch { return null; }
+}
 let dernierPrix = 0;
 let moisInfluence = -1;
 let voileRoue = 0;
@@ -1908,7 +1965,7 @@ let bancFait = false;
 function bancGpu(): void {
   bancFait = true;
   try {
-    const max = Math.min(window.devicePixelRatio || 1, 2);
+    const max = dprMax();
     if (max <= 1) return;
     const c = document.createElement("canvas");
     c.width = canvas.width; c.height = canvas.height;
@@ -1926,7 +1983,8 @@ function bancGpu(): void {
     g.getImageData(0, 0, 1, 1);
     const passe = (performance.now() - t0) / 20;
     bancMs = Math.round(passe * 100) / 100;
-    if (passe > 1.2) {
+    // D184 : en Maximale, plus de baisse d'office au premier passage ; seule une vraie lenteur mesurée la fait baisser
+    if (econome && passe > 1.2) {
       qualite = Math.ceil(Math.log(1 / max) / Math.log(0.8));
       perfBaisse = true;
       resize();
@@ -1943,7 +2001,7 @@ function suivrePerf(dt: number): void {
   if (dt > 1 / 40) perfLent++;
   if (perfT < 2) return;
   const lent = perfLent / perfN;
-  const max = Math.min(window.devicePixelRatio || 1, 2);
+  const max = dprMax();
   if (lent > 0.3 && max * Math.pow(0.8, qualite) > 1) { qualite++; perfBaisse = true; resize(); }
   else if (lent < 0.03 && qualite > 0 && perfT > 6 && !perfBaisse) { qualite--; resize(); }
   else if (lent >= 0.03 && perfT < 6) return;
@@ -1952,7 +2010,7 @@ function suivrePerf(dt: number): void {
 
 function resize(): void {
   menuDepuis = 0; // redessiner la carte figée sous le menu après un changement de taille
-  const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2) * Math.pow(0.8, qualite));
+  const dpr = densiteImposee() ?? Math.max(1, dprMax() * Math.pow(0.8, qualite));
   const r = canvas.getBoundingClientRect();
   canvas.width = Math.round(r.width * dpr);
   canvas.height = Math.round(r.height * dpr);
@@ -5444,11 +5502,28 @@ function etapeCible(id: number): string {
   if (map.statuts.get(id) === "conquete") return tr("Revendication en cours");
   return empechement(id) ?? (map.toucheTerritoire(id) && relieeSiAnnexee(id) ? tr("Revendiquez cette région") : tr("Revendiquez d'abord une région voisine"));
 }
+/**
+ * D180 (Thomas, 2026-12-26 21 h 46 : « La persistance des messages "la ferme aux six couverts, chassez…" est pénible sur
+ * mobile ») : l'étiquette du lieu visé restait affichée tout le temps. Elle se montre maintenant ETIQUETTE_CIBLE_S
+ * secondes quand l'objectif ou ce qu'il demande change, puis s'efface ; le chevron, lui, reste.
+ */
+const ETIQUETTE_CIBLE_S = 6;
+// suite de D180 (Thomas, 21 h 04 : « de manière générale, les pop-up persistants sur l'écran sont très pénibles ») :
+// chaque étiquette ne se montre qu'UNE fois (même si plusieurs lieux visés se relaient, comme les villages de « Avant
+// eux ») ; elle revient seulement quand le joueur touche la région.
+const etiquettesVues = new Map<string, number>();
+let etiquetteSel: number | null = null;
 function etiquetteCible(g: CanvasRenderingContext2D, id: number, sx: number, sy: number): void {
   const nom = (SC as { noms_lieux?: Record<number, string> }).noms_lieux?.[id];
   const lignes = [nom ? tr(nom) : "", etapeCible(id)].filter(Boolean);
   if (!lignes.length) return;
+  const cle = `${jeu.objectif}:${id}:${lignes.join("|")}`, t = performance.now() / 1000;
+  if (map.selected !== etiquetteSel) { etiquetteSel = map.selected; if (map.selected === id) etiquettesVues.set(cle, t); }
+  if (!etiquettesVues.has(cle)) etiquettesVues.set(cle, t);
+  const age = t - (etiquettesVues.get(cle) ?? t);
+  if (age > ETIQUETTE_CIBLE_S) return;
   g.save();
+  g.globalAlpha = Math.min(1, age / 0.3, (ETIQUETTE_CIBLE_S - age) / 0.8);
   g.textAlign = "center";
   g.textBaseline = "middle";
   const polices = lignes.map((_, i) => (nom && i === 0 ? "bold 15px Georgia, serif" : "14px Georgia, serif"));
@@ -6755,6 +6830,7 @@ requestAnimationFrame(draw);
   }),
   peutPurifier: (id: number) => !!choixPurifier(id),
   purifier: (id: number) => purifier(id),
+  purifierSol: (id: number) => purifierSol(id),
   foyers: () => jeu.foyers,
   /** C540 : cases du bord qu'une bande née sur `depart` peut atteindre à pied (essai des foyers candidats). */
   frontsDepuis: (depart: number) => casesFront(depart).filter((c) => Number.isFinite(c.pas)).map((c) => [c.id, c.secteur, c.pas]),
@@ -6865,6 +6941,7 @@ requestAnimationFrame(draw);
   mission: (mode: "campagne" | "libre", n: number, graine?: number) => nouvellePartie(mode, n, graine),
   dev: (el: string) => dev.etat(el),
   sc: () => SC.id,
+  scenarioComplet: () => SC,
   evenement: () => evenement,
 };
 

@@ -188,7 +188,10 @@ if (controle) {
   // audit D42 (2026-12-23) : le contrôle annonçait 0 défaut pendant que le chapitre 2 était perdu ; une partie perdue
   // par le robot honnête est un défaut bloquant, et une partie que la limite de jours coupe avant sa fin est à relire
   for (const b of bilans) {
-    if (b.issue === "défaite") b.defauts.push({ regle: "defaite", titre: "Le robot a perdu la partie", bloque: true, detail: `perdue par « ${b.cause ?? "?"} » à l'objectif ${b.objectif}/${b.objectifs} (« ${b.bloque ?? "?"} »).`, jour: b.jours, objectif: b.bloque ?? "", case: null, fois: 1, capture: null });
+    // D178 : le joueur « immobile » doit perdre ; s'il gagne, le chapitre se gagne en attendant
+    if (profil === "immobile") {
+      if (b.issue === "victoire") b.defauts.push({ regle: "gagne_en_attendant", titre: "La partie se gagne sans rien faire", bloque: true, detail: "victoire sans déplacer une troupe pendant la Lune Noire", jour: b.jours, objectif: "final", case: null, fois: 1, capture: null });
+    } else if (b.issue === "défaite") b.defauts.push({ regle: "defaite", titre: "Le robot a perdu la partie", bloque: true, detail: `perdue par « ${b.cause ?? "?"} » à l'objectif ${b.objectif}/${b.objectifs} (« ${b.bloque ?? "?"} »).`, jour: b.jours, objectif: b.bloque ?? "", case: null, fois: 1, capture: null });
     // D112 (Thomas, 2026-12-25 13 h 40 : « Le robot doit vérifier la durée et les étoiles ») : une partie gagnée sans
     // ses 5 étoiles est à relire, avec ce qui les a retirées
     if (b.issue === "victoire" && b.etoiles && b.etoiles.n < 5) {

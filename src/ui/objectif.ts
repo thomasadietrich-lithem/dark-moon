@@ -50,7 +50,7 @@ function icone(p: string, d: number): HTMLCanvasElement {
 }
 
 /** Avancée affichée d'un objectif : « 2 / 5 », ou les jours restants d'un objectif à tenir (D178). */
-const compte = (o: Objectif, v: number): string => (o.reste ? tr("{n} jours").replace("{n}", String(o.but - v)) : `${v} / ${o.but}`);
+const compte = (o: Objectif, v: number): string => (o.reste ? tr(o.but - v === 1 ? "{n} jour" : "{n} jours").replace("{n}", String(o.but - v)) : `${v} / ${o.but}`);
 
 export class WidgetObjectif {
   readonly root = document.createElement("div");
@@ -495,7 +495,7 @@ export class WidgetObjectif {
     const { etat, delai } = this.sabInfo;
     const d = document.createElement("div");
     d.className = "sabb";
-    if (delai !== null) d.textContent = tr("{n} jours").replace("{n}", String(Math.max(0, Math.ceil(delai))));
+    if (delai !== null) d.textContent = tr(Math.ceil(delai) === 1 ? "{n} jour" : "{n} jours").replace("{n}", String(Math.max(0, Math.ceil(delai))));
     else if (etat === 4) d.innerHTML = `<b>${tr("Le peuple s'impatiente")}</b><br>${tr("Objectif en retard : la Peur monte.")}`;
     else d.textContent = tr(etat === 1 ? "Dans les temps" : etat === 2 ? "Ça traîne" : "Le temps presse");
     document.body.append(d);
@@ -535,7 +535,8 @@ export class WidgetObjectif {
     if (i >= 0 && v >= o.but && visible) this.pleinDepuis ??= performance.now() / 1000;
     else this.pleinDepuis = null;
     const coches = o.parties ? e.partiesCochees?.(o.id) ?? [] : [];
-    const key = `${i}|${v}|${coches.join()}`;
+    const encore = i >= 0 ? o.encore?.(e) ?? null : null;
+    const key = `${i}|${v}|${coches.join()}|${encore ?? ""}`;
     if (key === this.last) return;
     if (i >= 0 && i !== this.indexAnnonce) {
       this.indexAnnonce = i;
@@ -557,7 +558,7 @@ export class WidgetObjectif {
       }
       if (pi.childNodes.length) this.titre.appendChild(pi);
     }
-    poserTexte(this.texte, tr(o.titre));
+    poserTexte(this.texte, tr(encore ?? o.titre));
     this.defiler();
     this.prt.innerHTML = "";
     // C354 (Thomas, 2026-12-20 10 h 32) : pas de lignes écrites, la jauge se coupe en autant de parts (une par faction)
@@ -572,7 +573,7 @@ export class WidgetObjectif {
       this.prt.appendChild(l);
     }
     this.barre.style.width = `${(v / o.but) * 100}%`;
-    this.val.textContent = compte(o, v);
+    this.val.textContent = encore ? "" : compte(o, v);
     this.root.classList.toggle("fait", i < 0);
   }
 }

@@ -136,7 +136,7 @@ class Cerveau {
     this.dernier = h.jour;
     this.ramasser();
     this.viser();
-    this.armee.jouer();
+    if (!this.attendre) this.armee.jouer();
     this.depenser();
   }
 
@@ -158,9 +158,12 @@ class Cerveau {
     return { id: o.id, m: s?.mesure && typeof s.mesure === "object" ? (s.mesure as Mesure) : {} };
   }
 
+  /** D178 : le profil « immobile » ne déplace plus ses troupes. */
+  private attendre = false;
   private viser(): void {
     const { id, m } = this.mesure();
     this.armee.chasser = id === "bande1" || ["attaque_detruite", "bandes_detruites", "survivre_lune", "aucune_case_isolee", "reprendre", "ennemis_elimines"].includes(m.type ?? "");
+    this.attendre = !!this.profil.immobile && (id === "tenir" || m.type === "survivre_lune");
     this.armee.casanier = !!this.profil.casanier && (id === "tenir" || m.type === "tenir_lune" || m.type === "bandes_detruites" || m.type === "survivre_lune");
     this.armee.passage = this.dom.passage();
     this.armee.poster = m.type === "escouade_postee";
