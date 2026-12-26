@@ -77,7 +77,7 @@ import { WidgetObjectif } from "./ui/objectif";
 import type { GainFete } from "./ui/fete";
 import { AlerteFamine } from "./ui/alerte";
 import { ecrire, effacer, lire } from "./core/sauvegarde";
-import { ANNONCE_DEPART, ARMES_DEGATS, PROVOCATION_ATTENTE, PURIFICATION_JOUR, Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
+import { ANNONCE_DEPART, ARMES_DEGATS, PROVOCATION_ATTENTE, Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
 import { avancerPatrouilles, prixRemise, type MondePatrouille } from "./sim/patrouille";
 import { chiffre, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
@@ -869,7 +869,9 @@ function prixPrise(id: number): typeof PRIX_PRISE {
 /** Activité ennemie sur une case : une bande qui s'y tient ou y passe, un combat, ou de la corruption. */
 function ennemiSur(id: number): boolean {
   const B = jeu.bataille;
-  return B.bandes.some((b) => b.tuile === id || b.vers === id) || B.combats.some((c) => c.tuile === id) || (B.corruption[id] ?? 0) > 0 || map.statuts.get(id) === "corrompu";
+  // D151 (Thomas, 2026-12-26 : la ferme aux six couverts demandait de purifier) : un sol seulement souillé (prise ennemie
+  // interrompue) ne bloque plus rien ; la revendication le nettoie. Seule une région corrompue en entier se purifie.
+  return B.bandes.some((b) => b.tuile === id || b.vers === id) || B.combats.some((c) => c.tuile === id) || (B.corruption[id] ?? 0) >= 100 || map.statuts.get(id) === "corrompu";
 }
 
 /** C547 : le foyer actif d'une case, s'il y en a un. */
@@ -887,8 +889,18 @@ function foyerSur(id: number): Foyer | undefined {
  */
 function choixPurifier(id: number): Choix | null {
   const f = foyerSur(id);
-  if (!f || !foyersEnJeu()) return null;
   if (!jeu.escouades.some((e) => e.tuile === id && e.vers === undefined && (e.pv ?? 1) > 0)) return null;
+  // D152 : une région corrompue sans foyer se purifie par le même bouton, sans gardiens (l'ennemi en est déjà chassé)
+  if (!f && solCorrompu(id)) {
+    const B = jeu.bataille, bande = B.bandes.some((b) => b.pv > 0 && (b.tuile === id || b.vers === id)) || B.combats.some((c) => c.tuile === id);
+    return {
+      picto: "purifier", nom: tr("Purifier"), detail: "", sansDuree: true, duree: 0, prix: {}, action: tr("Purifier"),
+      bloque: bande ? tr("Ennemis sur la région") : undefined, gris: bande,
+      detailHtml: `<span style="color:${COUL.clerge};display:inline-flex;align-items:center;gap:4px"><span style="width:18px;height:18px;display:inline-block">${EMBLEME.clerge}</span>↗</span>`,
+      valider: () => purifierSol(id),
+    };
+  }
+  if (!f || !foyersEnJeu()) return null;
   const enCours = !!f.gardiens?.some((g) => gardienActif(g));
   return {
     picto: "purifier", nom: tr("Purifier"), detail: "", sansDuree: true, duree: 0, prix: {}, action: tr("Purifier"),
@@ -934,6 +946,21 @@ function provoquer(id: number): boolean {
   map.select(null);
   return true;
 }
+/** D152 : région corrompue en entier (prise par l'ennemi), sans foyer. */
+function solCorrompu(id: number): boolean {
+  return (jeu.bataille.corruption[id] ?? 0) >= 100 || map.statuts.get(id) === "corrompu";
+}
+function purifierSol(id: number): boolean {
+  const B = jeu.bataille;
+  if (!solCorrompu(id) || B.bandes.some((b) => b.pv > 0 && (b.tuile === id || b.vers === id))) return false;
+  delete B.corruption[id];
+  if (map.statuts.get(id) === "corrompu") map.setStatut(id, null);
+  jeu.influence.clerge = Math.min(100, jeu.influence.clerge + 1);
+  journal.ajouter("info", tr("Région purifiée"), tr("Vous pouvez la revendiquer."));
+  son.jouer("case_exploree");
+  map.select(null);
+  return true;
+}
 /** D85 : force des gardiens (fraction d'une sortie ordinaire) et durée de leur garde avant de rôder (jours). */
 const GARDIEN_FORCE = 0.5, GARDIEN_JOURS = 30;
 function purifier(id: number): boolean {
@@ -971,11 +998,11 @@ function empechement(id: number): string | undefined {
   if (!lacLibre && (B.bandes.some((b) => b.tuile === id || b.vers === id) || B.combats.some((c) => c.tuile === id))) return tr(sansTroupe ? "Passez à l'âge II pour recruter une escouade" : "Chassez l'ennemi d'abord");
   if (foyerSur(id)) return tr(sansTroupe ? "Passez à l'âge II pour recruter une escouade" : "Purifiez d'abord");
   const c = B.corruption[id] ?? 0;
-  if (c <= 0) return undefined;
-  if (jeu.escouades.some((e) => e.tuile === id && e.vers === undefined)) return tr("Purification : {n} j").replace("{n}", String(Math.max(1, Math.ceil(c / PURIFICATION_JOUR))));
-  // sous 100, la case se nettoie seule, d'un point par jour
-  if (sansTroupe) return c < 100 ? tr("Purification : {n} j").replace("{n}", String(Math.max(1, Math.ceil(c)))) : tr("Passez à l'âge II pour recruter une escouade");
-  return tr("Postez une escouade pour purifier");
+  // D152 (Thomas, 2026-12-26 : « la purification est toujours la même action. On doit cliquer sur la tuile, puis sur le
+  // bouton ») : plus de nettoyage par simple présence ; un sol souillé ne bloque pas, une région corrompue se purifie au bouton
+  if (c < 100 && map.statuts.get(id) !== "corrompu") return undefined;
+  if (sansTroupe) return tr("Passez à l'âge II pour recruter une escouade");
+  return tr(jeu.escouades.some((e) => e.tuile === id && e.vers === undefined) ? "Purifiez d'abord" : "Postez une escouade pour purifier");
 }
 /**
  * Variateur « Dix terres, pas une de plus » : abandonner une terre pour pouvoir en revendiquer une autre. Ce qui y est
@@ -1008,7 +1035,8 @@ function choixRevendiquer(id: number): Choix {
     isole: !ennemiSur(id) && !foyerSur(id) && !relieeSiAnnexee(id),
     valider: () => {
       if (ennemiSur(id) || foyerSur(id) || !relieeSiAnnexee(id) || jeu.terresPleines()) return;
-      if (jeu.lancer({ tuile: id, type: "prise", debut: horloge.jour, duree: DUREE_PRISE }, prix)) map.setStatut(id, "conquete");
+      // D151 : revendiquer un sol souillé le nettoie
+      if (jeu.lancer({ tuile: id, type: "prise", debut: horloge.jour, duree: DUREE_PRISE }, prix)) { delete jeu.bataille.corruption[id]; map.setStatut(id, "conquete"); }
     },
   };
 }

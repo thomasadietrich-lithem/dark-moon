@@ -102,10 +102,11 @@ export class Armee {
       if (out.some((c) => c.tuile === id) || map.hidden.has(id)) continue;
       out.push({ tuile: id, bandes: [], poids: jeu.feux?.[id] ? 9 : 7, quoi: "reprendre" });
     }
-    // une escouade à l'arrêt purifie une case corrompue ; on ne s'en occupe que si elle touche nos terres
+    // une escouade à l'arrêt purifie (bouton) une case corrompue ; on ne s'en occupe que si elle touche nos terres
     for (const k of Object.keys(jeu.bataille.corruption)) {
       const id = Number(k);
-      if (map.hidden.has(id) || map.fermees.has(id) || out.some((c) => c.tuile === id)) continue;
+      // D152 : seule une région corrompue en entier se purifie (au bouton) ; un sol souillé se revendique directement
+      if (map.hidden.has(id) || map.fermees.has(id) || out.some((c) => c.tuile === id) || (jeu.bataille.corruption[id] ?? 0) < 100) continue;
       if (this.possede(id) || id === this.passage || map.voisinsTerre(id).some((v) => this.possede(v))) out.push({ tuile: id, bandes: [], poids: id === this.passage ? 7 : 2, quoi: "purifier" });
     }
     // un foyer s'éteint avec une escouade dessus : la roue propose alors « Purifier », et ses gardiens sortent

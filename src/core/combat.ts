@@ -570,16 +570,15 @@ export class Bataille {
       if (n >= m || !carte.possede(id)) delete this.defenses[id];
       else this.defenses[id] = n;
     }
-    // une escouade au repos sur une case souillée ou corrompue la purifie peu à peu (Thomas, 2026-12-17)
-    const gardees = new Set(allies.filter((e) => e.vers === undefined && (e.pv ?? 0) > 0 && !this.combatSur(e.tuile)).map((e) => e.tuile));
     for (const k of Object.keys(this.corruption)) {
       const id = Number(k);
       const v = this.corruption[id];
       if (sous.has(id)) continue;
-      const garde = gardees.has(id);
       // C445 : une annexion interrompue redescend seule sur TOUTES les cases, pas seulement celles du joueur
-      if (!garde && v >= 100) continue;
-      const n = v - (garde ? PURIFICATION_JOUR : 1) * dj;
+      // D152 (Thomas, 2026-12-26) : une escouade ne purifie plus par sa seule présence ; une région corrompue se purifie au
+      // bouton « Purifier » (main.ts) ; une prise interrompue redescend seule, d'un point par jour
+      if (v >= 100) continue;
+      const n = v - dj;
       if (n <= 0) delete this.corruption[id];
       else this.corruption[id] = n;
     }

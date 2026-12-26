@@ -225,7 +225,7 @@ test("l'escouade de niveau I bat aisément une bande de squelettes (2 crânes, m
   }
 });
 
-test("une escouade présente purifie une case corrompue, et les bandes voisines soutiennent (C460)", async () => {
+test("D152 : une escouade présente ne purifie plus seule une case corrompue (bouton « Purifier »), et les bandes voisines soutiennent (C460)", async () => {
   const { Bataille, pvMaxEscouade } = await import("../src/core/combat");
   const B = new Bataille();
   const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 10), possede: () => false, distance: () => 1, citadelle: 0 };
@@ -233,7 +233,7 @@ test("une escouade présente purifie une case corrompue, et les bandes voisines 
   const pv = pvMaxEscouade(0, 0);
   const A = [{ id: 1, tuile: 5, pv, pvMax: pv, xp: 0 }];
   for (let j = 401; j <= 411; j++) B.avance(j, A, 0, carte);
-  assert.ok((B.corruption[5] ?? 0) < 100 - 30, `corruption ${B.corruption[5]}`);
+  assert.equal(B.corruption[5], 100, "la présence seule ne purifie plus (D152)");
   // combat sur la case 5 : la bande au repos en 6 ne vient plus (une bande par case, C460) : elle soutient d'à côté
   const b1 = B.ajouterBande("morts", 1, 5, 412);
   b1.repos = 9999;

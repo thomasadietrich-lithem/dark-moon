@@ -1740,6 +1740,8 @@ export const EN: Record<string, string> = {
   "Cette bande ne se laisse pas attirer": "This band will not be lured",
   "Pas de passage jusqu'à votre escouade": "No way through to your squad",
   "Une autre bande vient déjà": "Another band is already coming",
+  "Région purifiée": "Region purified",
+  "Vous pouvez la revendiquer.": "You can claim it.",
   "Purifiez d'abord": "Purify it first",
   "Chassez l'ennemi d'abord": "Drive off the enemy first",
   "Purification : {n} j": "Purifying: {n} d",

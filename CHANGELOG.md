@@ -2,6 +2,7 @@
 
 
 ## Prochain export
+- D151 et D152 (Thomas, 26/12) : purifier est une seule action, partout : toucher la région, puis « Purifier » avec une escouade dessus. Une escouade ne purifie plus par sa seule présence. Un sol seulement souillé (prise ennemie interrompue, comme la ferme aux six couverts) ne bloque plus : on le revendique directement, et cela le nettoie. Une région corrompue en entier se purifie au bouton, sans gardiens.
 - D149 (Thomas, 26/12) : pendant toute la Lune Noire, le soleil reste couché (plus d'alternance jour et nuit) ; l'ambiance de pleine lune passe en violet très sombre avec des confettis noirs qui tombent.
 - D150 (Thomas, 26/12) : pendant la Lune Noire, tous les bâtiments de production s'arrêtent (l'impôt continue) et quatre grands « Z » violets montent au-dessus de chacun ; les bandes endormies gardent leurs petits « z » blancs.
 - D144 (Thomas, 26/12) : plus de bouton « Reculer » ; on touche l'escouade puis la région où elle doit aller, même en plein combat.
