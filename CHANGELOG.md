@@ -1,6 +1,6 @@
 # Journal des versions
 
-## Prochain export
+## 0.0.454
 - Audit D175 (26/12) : le combat ne s'ouvre plus dans la région de départ quand l'escouade traverse une autre région (D166 bis) ; une bande qui passe sur une escouade à l'arrêt se bat avec elle ; une escouade qui attend son trajet ne revient plus à sa place de départ ; braseros et tours jamais sur la frontière ni dans un trou d'argile (les fosses peintes dans le sol des régions d'argile comptent comme de l'eau, ainsi que les dessins des régions voisines) ; contrôle des croisements avec marches lointaines.
 - D176 (Thomas, 26/12 19 h 00 : « Ok implémente 25 % ») : tous les bâtiments 25 % plus grands (fil BÂTIMENTS ; archive : branche claude/archive-batiments-taille-0-0-453). Braseros et tours de guet essaient plus de places pour rester hors des bâtiments agrandis (14 places gênées, plus que 2, légèrement).
 
