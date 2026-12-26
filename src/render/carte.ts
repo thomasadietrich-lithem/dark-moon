@@ -314,20 +314,23 @@ export class AnimatedMap {
     const peint = (x: number, y: number) => noms.reduce((n, nom, k) => n + (peintEn(nom, x, y) ? (k === 0 ? 3 : 1) : 0), 0);
     const dedans = (x: number, y: number) => this.regionAt(x, y) === id;
     let mieux: [number, number] | null = null, note = -Infinity;
-    for (const r of [34, 44, 26, 54, 64, 18]) for (let a = 0; a < 16; a++) {
-      const ang = (a / 16) * Math.PI * 2 + 0.3, x = f.x + Math.cos(ang) * r, y = f.y + Math.sin(ang) * r * 0.8;
+    // D176 (bâtiments +25 %, fil BÂTIMENTS 26/12) : plus de places essayées, plus loin du centre, pour rester hors du peint
+    let meilleurSous = Infinity;
+    for (const passe of [0, 1]) for (const r of passe ? [12, 22, 30, 40, 50, 60, 70, 80, 92, 104, 118] : [34, 44, 26, 54, 64, 18, 74, 84, 96, 108]) for (let a = 0; a < (passe ? 36 : 24); a++) {
+      if (passe && meilleurSous === 0) break; // 2e passe seulement si tout touche encore un bâtiment
+      const ang = (a / (passe ? 36 : 24)) * Math.PI * 2 + 0.3, x = f.x + Math.cos(ang) * r, y = f.y + Math.sin(ang) * r * 0.8;
       if (!dedans(x, y)) continue;
       if (eviter && (x - eviter[0]) ** 2 + ((y - eviter[1]) / 0.8) ** 2 < 26 * 26) continue;
       let n = 0;
       for (let q = 0; q < 8; q++) if (dedans(x + Math.cos((q * Math.PI) / 4) * 12, y + Math.sin((q * Math.PI) / 4) * 12)) n++;
-      if (n < 8) continue; // trop près du bord : le feu déborderait sur la voisine
+      if (n < (passe ? 6 : 7)) continue; // trop près du bord : le feu déborderait sur la voisine (un coin peut toucher)
       // D169 (Thomas, 2026-12-26 18 h 47 : « Braseros au milieu du lac ») : jamais dans l'eau, ni au ras de la rive
       if (this.mouille(x, y)) continue;
       // sous le niveau 1, bien pire que sous les niveaux 2 et 3, qu'on ne bâtit pas toujours ; le feu et son halo
       let sous = 0;
       for (const [dx, dy] of [[0, 0], [7, 0], [-7, 0], [0, 6], [0, -6], [5, 4], [-5, 4], [5, -4], [-5, -4]]) sous += 10 * peint(x + dx, y + dy);
       const s = -sous - Math.abs(r - 36) * 0.2 + (y > f.y ? 2 : 0); // plutôt en bas, devant la case
-      if (s > note) { note = s; mieux = [x, y]; }
+      if (s > note) { note = s; mieux = [x, y]; meilleurSous = sous; }
     }
     // D169 : aucune place sèche près du centre : la terre la plus proche de la case, plus loin s'il le faut
     if (!mieux) for (const r of [74, 86, 100, 116, 134]) for (let a = 0; a < 24 && !mieux; a++) {
@@ -527,6 +530,16 @@ export class AnimatedMap {
   enBarque(mx: number, my: number): boolean {
     if (this.gele || !this.barques || !this.surEau(mx, my)) return false;
     return !this.ponts.some(([px, py]) => (px - mx) ** 2 + (py - my) ** 2 < 60 * 60);
+  }
+  /** D176 : contrôle des essais, peinture des bâtiments (niveaux 1 à 3) sous un point et autour de lui. */
+  peintSous(id: number, x: number, y: number): number[] {
+    return [1, 2, 3].map((n) => {
+      const nom = peintureCase(id, n);
+      if (!nom) return 0;
+      let k = 0;
+      for (const [dx, dy] of [[0, 0], [7, 0], [-7, 0], [0, 6], [0, -6], [5, 4], [-5, 4], [5, -4], [-5, -4]]) if (peintEn(nom, x + dx, y + dy)) k++;
+      return k;
+    });
   }
   /** D169 : de l'eau sous le point ou à moins de 10 unités (le feu et sa vasque débordent un peu). */
   mouille(x: number, y: number): boolean {

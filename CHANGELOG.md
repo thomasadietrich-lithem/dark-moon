@@ -1,5 +1,8 @@
 # Journal des versions
 
+## Prochain export
+- D176 (Thomas, 26/12 19 h 00 : « Ok implémente 25 % ») : tous les bâtiments 25 % plus grands (fil BÂTIMENTS ; archive : branche claude/archive-batiments-taille-0-0-453). Braseros et tours de guet essaient plus de places pour rester hors des bâtiments agrandis (14 places gênées, plus que 2, légèrement).
+
 ## 0.0.453
 - D173 (Thomas, 26/12) : la nuit de lune de sang, le temps reste ralenti mais les troupes marchent à leur vitesse normale à l'écran (elles arrivent donc plus tôt dans le calendrier).
 - D169 (Thomas, 26/12 : « Braseros au milieu du lac ») : brasero et tour de guet jamais dans l'eau ni au ras de la rive ; plus de brasero ni de tour sur une région de lac.
