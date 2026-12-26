@@ -2,6 +2,11 @@
 
 
 ## Prochain export
+- D147, D148, D150 (fil ÉVÉNEMENTS) : la Lune Noire du chapitre 5 lance vraiment ses assauts et dure jusqu'au dernier objectif ; contrôle du robot (Lune Noire sans assaut, trop courte, profil casanier).
+- D153 (Thomas, 26/12 : « le village de Mao, il a l'air énorme ») : les lieux des parties libres ont tous la même taille visible (environ 140 px), le Bourg de Mahaut perd 38 %.
+- D154 (Thomas, 26/12 : « La provocation semble ne pas marcher dans les parties libres ») : une bande en marche se provoque aussi (en annonce elle change de route, en chemin elle fait demi-tour) ; le robot provoque, et le contrôle signale une bande provoquée qui ne vient pas combattre en 20 jours.
+- D155 (Thomas, 26/12) : la pastille d'âge a la taille du losange d'événement et de la pastille « ? » (rayon 26, toucher 30).
+- D157 (Thomas, 26/12) : bouton « Mode admin » dans « En savoir plus » (à retirer avant Google Play).
 - D151 et D152 (Thomas, 26/12) : purifier est une seule action, partout : toucher la région, puis « Purifier » avec une escouade dessus. Une escouade ne purifie plus par sa seule présence. Un sol seulement souillé (prise ennemie interrompue, comme la ferme aux six couverts) ne bloque plus : on le revendique directement, et cela le nettoie. Une région corrompue en entier se purifie au bouton, sans gardiens.
 - D149 (Thomas, 26/12) : pendant toute la Lune Noire, le soleil reste couché (plus d'alternance jour et nuit) ; l'ambiance de pleine lune passe en violet très sombre avec des confettis noirs qui tombent.
 - D150 (Thomas, 26/12) : pendant la Lune Noire, tous les bâtiments de production s'arrêtent (l'impôt continue) et quatre grands « Z » violets montent au-dessus de chacun ; les bandes endormies gardent leurs petits « z » blancs.

@@ -35,6 +35,8 @@ export interface Prises {
   raison(id: number): string | undefined;
   /** Bouton « Purifier » de la roue, si une escouade se tient sur le foyer de cette case. */
   purifier(id: number): Choix | null;
+  /** D154 : bouton « Provoquer » de la roue d'une case où se tient une bande. */
+  provoquer(id: number): Choix | null;
   envoyerEclaireur(k: string): void;
   toucher(x: number, y: number): void;
   prendreEscouade(id: number): void;
@@ -76,6 +78,8 @@ export interface Profil {
   honnete?: boolean;
   /** Revendique sans surveiller les Miliciens (audit D42 : le robot habituel s'arrêtait avant le danger). */
   imprudent?: boolean;
+  /** D148 : dès que le chapitre 5 dit de tenir, ne va plus chercher les bandes au loin : il défend ses terres. */
+  casanier?: boolean;
 }
 
 export const PROFILS: Record<string, Profil> = {
@@ -83,6 +87,7 @@ export const PROFILS: Record<string, Profil> = {
   moyen: { nom: "moyen", attention: 3, gestes: 2, prevoyance: 5, urgence: 2, avance: 1, prudence: 0.1, calcul: false, bruit: 0.15, honnete: true },
   habile: { nom: "habile", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 2, prudence: 0.25, calcul: true, bruit: 0, honnete: true },
   neutre: { nom: "neutre", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 2, prudence: 0.25, calcul: true, bruit: 0, neutre: true },
+  casanier: { nom: "casanier", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 2, prudence: 0.25, calcul: true, bruit: 0, honnete: true, casanier: true },
   imprudent: { nom: "imprudent", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 2, prudence: 0.25, calcul: true, bruit: 0, honnete: true, imprudent: true },
   honnete: { nom: "honnete", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 2, prudence: 0.25, calcul: true, bruit: 0, honnete: true },
 };

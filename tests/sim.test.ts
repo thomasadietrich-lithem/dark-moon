@@ -1651,7 +1651,30 @@ test("D141 : un champ en hiver, une région en pause ou la Lune Noire ne produis
   assert.equal(j.caseArretee(4), false, "chapitre sans saisons");
   j.sansBle = true;
   assert.equal(j.caseArretee(4), true, "Lune Noire");
+  j.sansProduction = true;
+  assert.equal(j.caseArretee(5), true, "D150 : le bois aussi");
+  assert.equal(j.production().bois, 0, "D150 : plus aucune production");
+  j.sansBle = j.sansProduction = false;
   j.contestees = [5];
   assert.equal(j.caseArretee(5), true, "région tenue par une bande");
   assert.equal(j.caseArretee(9), true, "aucun bâtiment");
+});
+
+test("D154 : une bande en marche (annonce ou déjà en chemin) se laisse provoquer et vient combattre l'escouade", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  for (const enChemin of [false, true]) {
+    const B = new Bataille();
+    const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 12), possede: (id: number) => id <= 3, distance: (a: number, b: number) => Math.abs(a - b), citadelle: 0 };
+    const b = B.ajouterBande("morts", 1, 5, 0);
+    b.butFixe = true;
+    // la bande marche de 5 vers 6, loin de l'escouade postée en 4
+    b.vers = 6; b.depart = enChemin ? 0 : 3; b.arrivee = b.depart + 4;
+    const e = { id: 1, tuile: 4, pv: 50, pvMax: 50, xp: 0 };
+    assert.equal(B.refusProvocation(b, 4, 1, carte), null, "une bande en marche n'est pas refusée");
+    assert.ok(B.provoquer(b, 4, 1, carte));
+    let j = 1;
+    while (j < 40 && !B.combatSur(4)) { j += 0.25; B.avance(j, [e], 0, carte); }
+    assert.ok(B.combatSur(4), `le combat s'ouvre sur la case de l'escouade (${enChemin ? "en chemin" : "en annonce"})`);
+    assert.ok(j <= 20, `en moins de 20 jours (${j} j)`);
+  }
 });

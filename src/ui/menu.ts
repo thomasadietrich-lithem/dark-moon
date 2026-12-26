@@ -490,7 +490,7 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .sp .g b{font:600 25px 'Cormorant Garamond',Georgia,serif;letter-spacing:.2em;padding-left:.2em;margin-top:4px;white-space:nowrap}
 .m5 .fin .dureefin{text-align:center;font-size:13px;opacity:.75;margin:2px 0 6px}
 .m5 .sp .g .vadmin{font-size:13px;opacity:.7;margin-top:0;padding:10px 26px}
-.m5 .sp .g .btn{margin-top:auto;width:100%;font-size:17px;padding:8px}
+.m5 .sp .g .btn{margin-top:auto;width:100%;font-size:17px;padding:8px}.m5 .sp .g .btn+.btn{margin-top:8px}
 .m5 .sp .d{flex:1.35;display:flex;flex-direction:column;gap:9px}
 .m5 .sp .l{flex:1;display:flex;align-items:center;gap:16px;padding:0 16px;border:1px solid rgba(255,214,120,.45);border-radius:10px;background:rgba(8,11,26,.84);color:inherit;text-align:left}
 .m5 .sp .l .num{width:46px;height:46px}.m5 .sp .l .num svg{width:26px;height:26px}
@@ -941,10 +941,10 @@ ${carte("Campagne", "guetteur", t("Campagne 2"), "5 chapitres", "1,99 €")}${ca
 <div class="fiche panel"><div class="illu"><img src="${gravure(m.grav)}" alt=""></div><div class="fc"><div class="kick">${t("Chapitre")} ${v + 1}</div><b>${t(m.nom)}</b><div class="desc">${t(m.txt)}</div>${ficheCarte(v + 1, t)}<div class="mres">${t("Votre meilleur résultat :")} ${res}</div>${ouverte ? `<button class="btn" data-a="mission">${t("Jouer")}</button>` : `<div class="verrou"><svg width="18" height="20" viewBox="-6 -6 12 14">${CAD}</svg><span>${v < ECRITES ? t("Terminez d'abord le chapitre {n}").replace("{n}", String(v)) : t("Bientôt disponible")}</span></div>`}</div></div>`;
     }
     if (e === "savoir") {
-      // D34 : grande carte du jeu à gauche, liens à droite ; la ligne de version garde l'entrée du mode admin (7 touchers)
+      // D34 : grande carte du jeu à gauche, liens à droite ; D157 (Thomas, 26/12) : bouton « Mode admin » ; À RETIRER avant Google Play (visible par tous sur la page publique)
       const l = (ic: string, b: string, sous: string, u: string, act: string, off = false) =>
         `<button class="l${off ? " off" : ""}"${act ? ` data-a="${act}"` : " disabled"}><div class="num">${ic}</div><div class="t"><b>${t(b)}</b>${sous ? `<small>${sous}</small>` : ""}</div><u>${t(u)}</u></button>`;
-      return `${retour}<div class="haut kick">${t("En savoir plus")}</div><div class="sp"><div class="g"><img src="${__LUNE_COURONNE__}" alt=""><b>MOON CROWN</b><div class="vadmin">LTH Studio · ${t("version")} ${esc(__VERSION__)}</div><button class="btn" data-a="partager">${t("Partager le jeu")}</button></div><div class="d">
+      return `${retour}<div class="haut kick">${t("En savoir plus")}</div><div class="sp"><div class="g"><img src="${__LUNE_COURONNE__}" alt=""><b>MOON CROWN</b><div class="vadmin">LTH Studio · ${t("version")} ${esc(__VERSION__)}</div><button class="btn" data-a="partager">${t("Partager le jeu")}</button><button class="btn" data-a="adminon">${t("Mode admin")}</button></div><div class="d">
 ${l(I.livre, "Crédits", t("équipe, polices, sons et musiques libres"), "Voir", "credits")}
 ${l(I.coeur, "Devenir mécène", "", "Bientôt", "", true)}
 ${l(I.etoile, "Laisser un avis", "", "Bientôt", "", true)}</div></div>`;
@@ -1059,6 +1059,7 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
       succes: () => this.montrer("succes"),
       credits: () => this.montrer("credits"),
       admin: () => ((this.vueAdmin = ""), this.montrer("admin")),
+      adminon: () => (reglerAdmin(true), (this.vueAdmin = ""), this.montrer("admin")),
       adminquitter: () => (reglerAdmin(false), this.montrer("menu")),
       prm: () => this.ouvrirParametres(),
       campagne: () => ((this.missionVue = -1), this.montrer("campagne")),

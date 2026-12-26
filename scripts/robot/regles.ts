@@ -33,6 +33,9 @@ export const REGLES = {
   geste_sans_effet: "Un bouton actif de la roue ne fait rien",
   contact_tardif: "Les ennemis arrivent trop tard",
   calme_trop_long: "Trop longtemps sans ennemi",
+  lune_noire_sans_assaut: "La Lune Noire dure, mais aucune bande n'attaque",
+  lune_noire_trop_courte: "La Lune Noire s'arrête trop tôt",
+  provocation_sans_combat: "Une bande provoquée ne vient pas combattre",
 } as const;
 export type Regle = keyof typeof REGLES;
 
@@ -112,6 +115,8 @@ export class Controle {
       this.troupes(jour);
       this.carte();
       this.rythme.jour();
+      this.luneNoire(jour);
+      this.provocations(jour);
       if (Math.floor(jour) !== this.releve) { this.releve = Math.floor(jour); this.invisibles(jour); }
     }
     ecran.vider();
@@ -124,6 +129,40 @@ export class Controle {
       if (e < d) [best, d] = [f.id, e];
     }
     this.montree = best;
+  }
+
+  /**
+   * D148 (Thomas, 2026-12-26 14 h 48 : « la lune noire ne dure que 2 mois […] il n'y a aucun assaut, aucune attaque ») :
+   * tant qu'elle dure, une bande doit toucher nos terres ou leur bord au moins tous les 60 jours ; elle dure 4 mois au moins.
+   */
+  /** D154 (Thomas, 2026-12-26 : « La provocation semble ne pas marcher dans les parties libres ») : une bande provoquée
+   *  doit entrer en combat dans les 20 jours (ou mourir). */
+  private provoquees = new Map<number, { jour: number; combat: boolean }>();
+  private provocations(jour: number): void {
+    const B = this.p.jeu().bataille;
+    for (const b of B.bandes as Bande[]) {
+      if (b.provoqueA === undefined) continue;
+      let s = this.provoquees.get(b.id);
+      if (!s || s.jour !== b.provoqueA) this.provoquees.set(b.id, (s = { jour: b.provoqueA, combat: false }));
+      if (B.combatSur(b.tuile)) s.combat = true;
+      if (!s.combat && b.pv > 0 && jour - s.jour > 20) {
+        s.combat = true;
+        this.signaler("provocation_sans_combat", String(b.id), `Bande ${b.id} provoquée le jour ${Math.round(s.jour)}, toujours sans combat (case ${b.tuile}).`, b.tuile);
+      }
+    }
+  }
+  private noire: { debut: number; assaut: number } | null = null;
+  private luneNoire(jour: number): void {
+    const jeu = this.p.jeu(), map = this.p.map();
+    if (jeu.sansBle) {
+      this.noire ??= { debut: jour, assaut: jour };
+      const nous = (id: number) => map.statuts.get(id) === "possede";
+      if ((jeu.bataille.bandes as Bande[]).some((b) => b.pv > 0 && !b.dort && (nous(b.tuile) || map.voisinsTerre(b.tuile).some(nous)))) this.noire.assaut = jour;
+      if (jour - this.noire.assaut > 60) this.signaler("lune_noire_sans_assaut", "", "Aucune bande sur vos terres depuis 60 jours de Lune Noire.");
+    } else if (this.noire) {
+      if (jour - this.noire.debut < 115) this.signaler("lune_noire_trop_courte", "", `Elle a duré ${Math.round(jour - this.noire.debut)} jours.`);
+      this.noire = null;
+    }
   }
 
   /* ---------- objectifs ---------- */

@@ -395,7 +395,8 @@ export class Bataille {
           if (b.surprise !== undefined && carte.possede(b.vers) && !this.surprises.includes(b.vers)) { this.surprises.push(b.vers); this.surprisesFaites++; b.surpriseDite = true; }
           b.tuile = b.vers;
           b.vers = b.depart = b.arrivee = undefined;
-          this.choisir(b, jour, rng);
+          // D154 : une bande provoquée en chemin va d'abord à l'escouade
+          if (b.ordre === undefined) this.choisir(b, jour, rng);
         }
         continue;
       }
@@ -408,7 +409,7 @@ export class Bataille {
           if (pas === null || carte.distance(b.tuile, o) > 2) b.ordre = undefined;
           else if (!occupee(pas, b)) {
             b.corrompt = false;
-            this.lancerPas(b, pas, jour, carte);
+            this.lancerPas(b, pas, jour, carte, b.provoqueA !== undefined && jour - b.provoqueA < 20);
             if (pas === o) b.ordre = undefined;
             continue;
           }
@@ -781,12 +782,15 @@ export class Bataille {
   refusProvocation(b: Bande, vers: number, jour: number, carte: { voisins(id: number): number[] }): string | null {
     if (b.pv <= 0) return "Bande vaincue";
     if (b.provoqueA !== undefined && jour < b.provoqueA + PROVOCATION_ATTENTE) return "Provocation possible dans {n} j";
-    if (b.vers !== undefined) return "Bande déjà en marche";
+    // D154 (Thomas, 2026-12-26 : « La provocation semble ne pas marcher dans les parties libres ») : les bandes des
+    // parties libres marchent presque toujours vers un but ; une bande en marche se laisse aussi attirer
+    if (b.vers !== undefined && b.vers === vers) return "Cette bande vient déjà vers vous";
     if (this.combatSur(b.tuile)) return "Bande déjà au combat";
+    if (b.vers !== undefined && carte.voisins(b.vers).concat(b.vers).every((x) => x !== vers) && !carte.voisins(b.tuile).includes(vers)) return "Pas de passage jusqu'à votre escouade";
     // D84 (Thomas, 2026-12-24 16 h 51 : « La provocation marche pas systématiquement ») : une bande qui suit un but du
     // scénario se laisse attirer aussi ; après le combat elle reprend son but. Seuls gardiens et torches refusent.
     if (b.incendie || b.gardien) return "Cette bande ne se laisse pas attirer";
-    if (!carte.voisins(b.tuile).includes(vers)) return "Pas de passage jusqu'à votre escouade";
+    if (b.vers === undefined && !carte.voisins(b.tuile).includes(vers)) return "Pas de passage jusqu'à votre escouade";
     if (this.bandes.some((o) => o !== b && o.pv > 0 && (o.vers ?? o.tuile) === vers)) return "Une autre bande vient déjà";
     return null;
   }
@@ -798,6 +802,22 @@ export class Bataille {
     b.eveilJusqu = jour + EVEIL_JOURS;
     b.corrompt = false;
     b.provoqueA = jour;
+    if (b.vers !== undefined) {
+      // D154 : pas encore partie (annonce), elle change de route tout de suite ; déjà en chemin, elle finit son pas
+      // puis vient (ordre appliqué à l'arrivée, sans repasser par son but)
+      if (b.depart === undefined || jour < b.depart) b.vers = b.depart = b.arrivee = undefined;
+      else {
+        // en chemin vers une case d'où l'escouade n'est pas à un pas : elle fait demi-tour sur place (même avancée)
+        if (b.vers !== vers && !carte.voisins(b.vers).includes(vers) && carte.voisins(b.tuile).includes(vers) && b.arrivee !== undefined) {
+          const D = Math.max(0.01, b.arrivee - b.depart), fait = Math.min(D, Math.max(0, jour - b.depart));
+          [b.tuile, b.vers] = [b.vers, b.tuile];
+          b.depart = jour - (D - fait);
+          b.arrivee = b.depart + D;
+        }
+        b.ordre = vers;
+        return true;
+      }
+    }
     return this.lancerPas(b, vers, jour, carte, true);
   }
   /** C543 : cases d'eau (lacs), posées à chaque avance ; jamais un but de marche. */

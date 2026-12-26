@@ -11,6 +11,8 @@ const VIE_PURIFIER = 0.8;
 export class Armee {
   /** Les objectifs du moment qui demandent d'aller au combat, ou de poster une escouade. */
   chasser = false;
+  /** Ne sort plus de ses terres (profil casanier, D148). */
+  casanier = false;
   poster = false;
   /** Case à nettoyer en priorité : elle coupe la route d'une de nos cases. */
   passage: number | null = null;
@@ -95,7 +97,7 @@ export class Armee {
     for (const [tuile, bandes] of parCase) {
       if (map.hidden.has(tuile) || map.fermees.has(tuile)) continue;
       const pres = map.voisins(tuile).some((v) => this.possede(v));
-      const poids = tuile === map.citadelle ? 10 : this.possede(tuile) ? 8 : bandes.some((b) => b.butFixe) ? 6 : this.chasser ? 5 : pres ? 3 : 0;
+      const poids = tuile === map.citadelle ? 10 : this.possede(tuile) ? 8 : this.casanier ? 0 : bandes.some((b) => b.butFixe) ? 6 : this.chasser ? 5 : pres ? 3 : 0;
       if (poids) out.push({ tuile, bandes, poids, quoi: tuile === map.citadelle ? "défendre la citadelle" : this.possede(tuile) ? "défendre" : "chasser" });
     }
     for (const id of [...Object.keys(jeu.feux ?? {}).map(Number), ...(jeu.perdues ?? [])]) {
@@ -183,6 +185,20 @@ export class Armee {
         foyer.valider();
         prises.add(e.tuile);
         continue;
+      }
+      // D154 : une escouade en forme, au repos sur nos terres, provoque une bande voisine qu'elle bat
+      if (e.vers === undefined && !ici.length && vie >= 0.8 && this.possede(e.tuile)) {
+        const pres = new Set(this.p.map().voisinsTerre(e.tuile));
+        const cible = this.visibles().find((b) => pres.has(b.tuile) && !prises.has(b.tuile)
+          && this.pronostic(e, [b], e.tuile, this.soutiens(e.tuile, e)) >= this.profil.prudence);
+        const prov = cible ? this.p.provoquer(cible.tuile) : null;
+        if (cible && prov && !prov.bloque) {
+          this.noter(`provoquer la bande de ${cible.tuile}`);
+          prov.valider();
+          prises.add(cible.tuile);
+          prises.add(e.tuile);
+          continue;
+        }
       }
       let ordre: Cible | undefined;
       for (const c of cibles) {

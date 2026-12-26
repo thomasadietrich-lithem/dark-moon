@@ -927,7 +927,7 @@ export class Jeu {
   /** s05 rév. 54 : bandes détruites (toutes, par famille) à l'ouverture de l'objectif en cours. */
   detruitesAuDebut?: { total: number; fam: Partial<Record<string, number>> };
   /** s05 rév. 54 : vagues finales (une bande à la fois) : bande en vie, jour de la mort de la précédente, cases de sortie. */
-  vagueFin?: { bande?: number; mort?: number; sorties: number[] };
+  vagueFin?: { bande?: number; mort?: number; sortie?: number; sorties: number[] };
   /** C467 : liste des objectifs de la mission au début de la partie ; si le scénario l'a changée, la sauvegarde repart de zéro. */
   idsObjectifs?: string;
   /** D87 : plus grand numéro de bande déjà compté (chaque nouvelle bande ennemie fait monter la Peur de 1). */

@@ -20,6 +20,7 @@ installerRobot({
   raison: (id: number) => { const c = choixRevendiquer(id); return ennemiSur(id) ? (c.nom !== tr("Revendiquer") ? c.nom : c.bloque) : c.bloque; },
   // « Purifier » de la roue d'un foyer (absent des versions d'avant la 0.0.360)
   purifier: (id: number) => (typeof choixPurifier === "function" ? choixPurifier(id) : null),
+  provoquer: (id: number) => (typeof choixProvoquer === "function" ? choixProvoquer(id) : null),
   toucher: jeuTap, prendreEscouade: (id: number) => { escouadeChoisie = id; }, vitesse: (n: number) => { horloge.vitesse = VITESSES[n - 1]; },
   regionDe: (x: number, y: number) => map.regionAt(x * 0.8, y * 0.8),
   evenements: () => [...SC.evenements, ...(SC.lunes_sang ?? []), ...EV_INFLUENCE, EV_GATEE, ...EV_GENERIQUES, ...LIEUX_SECRETS.map((l) => l.evenement)],

@@ -49,7 +49,12 @@ function place(c: CarteDessin, id: number): [number, number] {
 }
 
 /** D70 (Thomas, 2026-12-24 16 h 33 : « le relais de chasse, il est physiquement beaucoup trop grand ») : taille par dessin. */
-const ECHELLE_LIEU: Record<string, number> = { loge: 0.6, village_puits: 0.7 };
+// D153 (Thomas, 2026-12-26 : « le village de Mahaut, il a l'air énorme ») : chaque dessin ramené à la même taille visible
+// (environ 140 px de son image de 256), à côté de la citadelle ; le relais (loge) garde sa réduction de D70
+const ECHELLE_LIEU: Record<string, number> = {
+  ferme: 0.7, village_puits: 0.64, bourg: 0.62, loge: 0.6, tombe: 0.71, mare_gelee: 0.71, terres_grasses: 0.62, camp: 0.71,
+  bois_fagots: 0.8, hautecombe: 0.69, croisee: 0.72, clos_neuf: 0.65, derniere_borne: 0.76, garenne: 0.74, tour_de_trop: 0.76,
+};
 
 /**
  * D108 (Thomas, 2026-12-25 : « l'échelle vis à vis de la citadelle. Les lieux secrets doivent être visibles, mais pas non

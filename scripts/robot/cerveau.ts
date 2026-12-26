@@ -161,6 +161,7 @@ class Cerveau {
   private viser(): void {
     const { id, m } = this.mesure();
     this.armee.chasser = id === "bande1" || ["attaque_detruite", "bandes_detruites", "aucune_case_isolee", "reprendre", "ennemis_elimines"].includes(m.type ?? "");
+    this.armee.casanier = !!this.profil.casanier && (m.type === "tenir_lune" || m.type === "bandes_detruites");
     this.armee.passage = this.dom.passage();
     this.armee.poster = m.type === "escouade_postee";
   }

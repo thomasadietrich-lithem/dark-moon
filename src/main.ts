@@ -916,7 +916,8 @@ function choixPurifier(id: number): Choix | null {
  */
 function bandeProvocable(id: number): Bande | undefined {
   if (map.hidden.has(id) || map.statuts.get(id) === "possede") return undefined;
-  return jeu.bataille.bandes.find((b) => b.tuile === id && b.pv > 0 && !b.gardien && (b.vers === undefined || b.vers === id));
+  // D154 : une bande en marche se provoque aussi (la case touchée est celle où elle se tient)
+  return jeu.bataille.bandes.find((b) => b.tuile === id && b.pv > 0 && !b.gardien);
 }
 function escouadeVoisine(id: number) {
   const v = graphe.voisins(id);
@@ -1476,7 +1477,7 @@ function jeuTap(mx: number, my: number): void {
   // D143 : le médaillon de l'âge ouvre la roue de la citadelle, où se lance le passage
   if (agePret()) {
     const [ax, ay] = cam.toMap(...posAgePret());
-    if (Math.hypot(mx - ax, my - ay) < 28 / cam.k) {
+    if (Math.hypot(mx - ax, my - ay) < 30 / cam.k) {
       const f = map.fiches[map.citadelle];
       if (f) return jeuTap(f.x, f.y);
     }
@@ -2129,7 +2130,7 @@ function draw(): void {
     }
     // D92 : la Lune Noire reste levée (ciel, champs sans blé) tant que l'objectif « tenir » n'est pas rempli
     const noireLongue = noireEnCours();
-    if (noireLongue && !jeu.sansBle) journal.ajouter("alerte", tr("La Lune Noire"), tr("La lune ne se lève plus : tant que la Lune Noire dure, les Champs ne donnent plus de nourriture. Abattez les bandes de squelettes."));
+    if (noireLongue && !jeu.sansBle) journal.ajouter("alerte", tr("La Lune Noire"), tr("La lune ne se lève plus : tant que la Lune Noire dure, vos terres ne produisent plus rien. Abattez les bandes de squelettes."));
     jeu.sansBle = noireLongue;
     jeu.sansProduction = noireLongue;
     poserNoireEnCours(noireLongue);
@@ -2934,13 +2935,22 @@ function bandeMenace(b: Bande): boolean {
 }
 /** C564 : jours sans contact au-delà desquels une petite bande sort près de nos terres (hors paix et « tenir »). */
 const CONTACT_MAX = 45;
+/**
+ * D147 (Thomas, 2026-12-26 14 h 43 : « un peu plus de troupes ennemis avant la lune noir dans le scénario 5 ») : champ
+ * de scénario « contact_jours ». La petite bande de garantirContact annexait des régions en chemin et n'arrivait
+ * presque jamais. Avec ce champ, elle marche droit sur nos terres, après ce nombre de jours sans ennemi.
+ */
+function contactJours(): number | null {
+  const n = (SC as { contact_jours?: number }).contact_jours;
+  return jeu.mode === "campagne" && typeof n === "number" ? n : null;
+}
 function garantirContact(paix: boolean): void {
   const B = jeu.bataille, d = distanceANous();
   const contact = B.bandes.some((b) => b.pv > 0 && !b.gardien && (d.get(b.tuile) ?? 99) <= 1);
   if (contact || paix) { jeu.dernierContact = horloge.jour; return; }
   jeu.dernierContact ??= horloge.jour;
-  const ecoule = horloge.jour - jeu.dernierContact;
-  if (!dev.actif("attaques") || silenceFinal() || ecoule < CONTACT_MAX / 2) return;
+  const ecoule = horloge.jour - jeu.dernierContact, direct = contactJours(), max = direct ?? CONTACT_MAX;
+  if (!dev.actif("attaques") || silenceFinal() || ecoule < max / 2) return;
   if (jeu.mode === "campagne" && (jeu.mission ?? 1) <= 2) return;
   { const n = plafondBandes(); if (n !== null && B.bandes.filter((b) => b.pv > 0 && !b.gardien && bandeMenace(b)).length >= n) return; }
   // D95 : la petite bande sort d'une région corrompue, la plus proche de nos terres ; plus elle est loin, plus elle part
@@ -2948,11 +2958,12 @@ function garantirContact(paix: boolean): void {
   const avant = derniereApparition;
   const tuile = caseApparition();
   if (tuile === null) return;
-  if (ecoule < CONTACT_MAX - 6 * Math.max(0, (d.get(tuile) ?? 1) - 1)) { derniereApparition = avant; return; }
+  if (ecoule < max - 6 * Math.max(0, (d.get(tuile) ?? 1) - 1)) { derniereApparition = avant; return; }
   const nb = B.ajouterBande("morts", plafonner(1 + (B.hasard() < 0.5 ? 1 : 0)), tuile, horloge.jour);
   nb.dort = false;
   // D95 : elle part d'une région corrompue parfois loin : elle marche vers nos terres
   nb.but = "territoire";
+  if (direct !== null) { nb.butFixe = true; nb.hasard = true; nb.corrompt = false; }
   jeu.dernierContact = horloge.jour;
   jeu.attaques = (jeu.attaques ?? 0) + 1;
   jeu.premiereAttaque = true;
@@ -3141,6 +3152,11 @@ function noireEnCours(): boolean {
   if (!noireCourante || jeu.mode !== "campagne" || !(SC as { vagues_finales?: unknown }).vagues_finales) return false;
   const fin = OBJECTIFS[OBJECTIFS.length - 1]?.id;
   return !!fin && horloge.jour >= noireCourante.jour - 0.5 && jeu.objFin[fin] === undefined;
+}
+/** D148 (Thomas : « la lune noire ne dure que 2 mois, plutôt 4 ») : jours pendant lesquels la dernière bande de la fin ne compte pas encore. */
+function noireTropCourte(): boolean {
+  const min = (SC as { vagues_finales?: { duree_min_jours?: number } }).vagues_finales?.duree_min_jours;
+  return min !== undefined && !!noireCourante && horloge.jour < noireCourante.jour + min;
 }
 function majFermees(ecrit = jeu.mode === "campagne" || !!jeu.graine): void {
   const base = ecrit ? (SC as { regions_fermees?: number[] }).regions_fermees ?? [] : [];
@@ -3626,7 +3642,9 @@ function combats(): void {
     // D97 (« Avant eux ») : le joueur est arrivé le premier, la bande renonce
     if ((a as { si_libre?: boolean }).si_libre && map.statuts.get(a.tuile) === "possede") { jeu.attaquesEcrites[a.id] = -1; continue; }
     // C560 (s05) : après l'objectif 3, 3 bandes en vie au plus, écrites comprises (gardiens exclus) : l'attaque attend
-    if (a.but !== "incendier" && plafondAtteint()) continue;
+    // D148 : une attaque « prioritaire » n'attend pas sa place. Des bandes endormies au loin tenaient les 3 places :
+    // « garde_cote » ne sortait jamais, et « tenir » restait bloqué sous une Lune Noire sans un seul assaut.
+    if (a.but !== "incendier" && !(a as { prioritaire?: boolean }).prioritaire && plafondAtteint()) continue;
     jeu.attaquesEcrites[a.id] = -1;
     jeu.attaques = (jeu.attaques ?? 0) + 1;
     jeu.premiereAttaque = true;
@@ -3709,21 +3727,34 @@ function combats(): void {
   // s05 rév. 54 (Thomas, 2026-12-22 10 h 21) : vagues finales : pendant la fin, une bande à la fois, la première dès
   // l'ouverture, puis une autre `ecart_jours` après la mort de la précédente, chaque fois d'un autre côté
   {
-    const vf = (SC as { vagues_finales?: { famille?: string; cranes?: number; ecart_jours?: number } }).vagues_finales;
+    const vf = (SC as { vagues_finales?: { famille?: string; cranes?: number; ecart_jours?: number; ecart_sorties?: number; butin?: Record<string, number> } }).vagues_finales;
+    // D148 (Thomas, 2026-12-26 14 h 48 : « il n'y a aucun assaut, aucune attaque ») : les assauts commencent dès que la
+    // Lune Noire se lève, même si l'objectif d'avant n'est pas rempli
     // audit 23/12 (constat 13) : partie gagnée = plus de vagues ni de Peur rendue (recharger rejouait le −4)
-    if (vf && jeu.mode === "campagne" && !jeu.victoire && OBJECTIFS[jeu.objectif]?.id === "final" && dev.actif("attaques")) {
+    if (vf && jeu.mode === "campagne" && !jeu.victoire && (OBJECTIFS[jeu.objectif]?.id === "final" || noireEnCours()) && dev.actif("attaques")) {
       const v = (jeu.vagueFin ??= { sorties: [] });
       const vivante = v.bande !== undefined && B.bandes.some((x) => x.id === v.bande && x.pv > 0);
       if (!vivante && v.bande !== undefined) {
         // C559 : chaque bande finale abattue fait redescendre la Peur de 4 de plus que le barème des victoires
         jeu.effrayer(-4, "Victoires");
         v.bande = undefined; v.mort = horloge.jour;
+        // D150 : plus rien ne pousse sous la Lune Noire : chaque bande abattue rend le grain qu'elle avait volé
+        if (vf.butin && noireEnCours()) {
+          for (const [k, n] of Object.entries(vf.butin)) {
+            const s = k as Stock;
+            jeu.stocks[s] = Math.max(jeu.stocks[s], Math.min(jeu.capacite(s), jeu.stocks[s] + n));
+          }
+          journal.ajouter("alerte", tr("Grain repris"), tr("La bande abattue traînait des sacs volés : {n} /f reviennent dans vos réserves.").replace("{n}", String(vf.butin.nourriture ?? 0)));
+        }
       }
-      if (!vivante && (v.mort === undefined || horloge.jour >= v.mort + (vf.ecart_jours ?? 15))) {
+      if (!vivante && (v.mort === undefined || horloge.jour >= Math.max(v.mort + (vf.ecart_jours ?? 15), (v.sortie ?? -Infinity) + (vf.ecart_sorties ?? 0)))) {
         // C559 : à 1 case du territoire, du côté le moins défendu, et loin des sorties d'avant
         const nos = new Set([...map.statuts].filter(([, st]) => st === "possede").map(([id]) => id));
-        const cands = map.fiches.map((f) => f.id).filter((id) => !map.statuts.get(id) && !map.fermees.has(id) && !map.caseDEau(id)
-          && !B.bandes.some((x) => x.tuile === id) && map.voisinsTerre(id).some((u) => nos.has(u)));
+        const libre = (id: number) => !map.fermees.has(id) && !map.caseDEau(id) && !B.bandes.some((x) => x.tuile === id);
+        let cands = map.fiches.map((f) => f.id).filter((id) => !map.statuts.get(id) && libre(id) && map.voisinsTerre(id).some((u) => nos.has(u)));
+        // D148 : plus aucune région libre autour de nos terres : la bande surgit sur l'une d'elles, sans escouade, jamais
+        // sur la citadelle ; l'assaut a donc lieu même si tout est revendiqué et purifié
+        if (!cands.length) cands = [...nos].filter((id) => id !== map.citadelle && libre(id) && !jeu.escouades.some((e) => e.tuile === id));
         const dist = (a: number, b: number) => Math.hypot(map.fiches[a].x - map.fiches[b].x, map.fiches[a].y - map.fiches[b].y);
         const loin = (t: number) => v.sorties.length ? Math.min(...v.sorties.map((u) => dist(t, u))) : 0;
         const gardes = (t: number) => jeu.escouades.filter((e) => e.tuile === t || map.voisinsTerre(t).includes(e.tuile)).length;
@@ -3735,6 +3766,7 @@ function combats(): void {
           b.corrompt = false;
           b.but = "territoire";
           v.bande = b.id;
+          v.sortie = horloge.jour;
           v.sorties.push(t);
           jeu.premiereAttaque = true;
         }
@@ -4556,7 +4588,7 @@ function dessinerAgePret(g: CanvasRenderingContext2D, t: number): void {
   if (!a) return;
   const [x0, y0] = posAgePret();
   const y = y0 + 3 * Math.sin(t * 1.6);
-  const R = 23, k = 0.5 + 0.5 * Math.sin(t * 3.2);
+  const R = 26, k = 0.5 + 0.5 * Math.sin(t * 3.2);
   g.save();
   g.translate(x0, y);
   g.shadowColor = `rgba(255,205,90,${0.45 + 0.4 * k})`;
@@ -4579,7 +4611,7 @@ function dessinerAgePret(g: CanvasRenderingContext2D, t: number): void {
   g.beginPath();
   g.moveTo(-8, -9); g.lineTo(-8, -14); g.lineTo(-4, -11); g.lineTo(0, -16); g.lineTo(4, -11); g.lineTo(8, -14); g.lineTo(8, -9); g.closePath();
   g.fill();
-  g.font = `bold ${a >= 4 ? 15 : 17}px Georgia, serif`;
+  g.font = `bold ${a >= 4 ? 17 : 19}px Georgia, serif`;
   g.textAlign = "center";
   g.textBaseline = "middle";
   g.fillStyle = "#f6e7b8";
@@ -5482,7 +5514,7 @@ function etatObjectifs(): EtatObjectif {
     reprisesObjectif: (jeu.reprises ?? []).filter((d) => d >= debutOc).length,
     cranesTuesObjectif: jeu.bataille.cranesTues - (jeu.cranesAuDebut ?? 0),
     detruitesObjectif: (jeu.bataille.bandesDetruites ?? 0) - (jeu.detruitesAuDebut?.total ?? jeu.bataille.bandesDetruites ?? 0),
-    detruitesFamilleObjectif: Object.fromEntries(Object.entries(jeu.bataille.detruitesFamille ?? {}).map(([k, v]) => [k, (v ?? 0) - (jeu.detruitesAuDebut?.fam[k] ?? (jeu.detruitesAuDebut ? 0 : v ?? 0))])),
+    detruitesFamilleObjectif: Object.fromEntries(Object.entries(jeu.bataille.detruitesFamille ?? {}).map(([k, v]) => [k, Math.min(OBJECTIFS[jeu.objectif]?.id === "final" && noireTropCourte() ? ((SC.objectif_final_mesure as { but?: number } | undefined)?.but ?? 5) - 1 : Infinity, (v ?? 0) - (jeu.detruitesAuDebut?.fam[k] ?? (jeu.detruitesAuDebut ? 0 : v ?? 0)))])),
     luneEcriteLevee: (rang: number) => lunesEcrites[rang - 1] !== undefined && horloge.jour >= lunesEcrites[rang - 1],
     attaquesDetruites: Object.entries(jeu.bandesEcrites ?? {}).filter(([, bid]) => !jeu.bataille.bandes.some((b) => b.id === bid)).map(([k]) => k),
     lunesSangPassees: jeu.lunesSang - (map.sang ? 1 : 0),
