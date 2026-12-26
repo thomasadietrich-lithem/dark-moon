@@ -1,7 +1,7 @@
 # Journal des versions
 
 
-## Prochain export
+## 0.0.451
 - D147, D148, D150 (fil ÉVÉNEMENTS) : la Lune Noire du chapitre 5 lance vraiment ses assauts et dure jusqu'au dernier objectif ; contrôle du robot (Lune Noire sans assaut, trop courte, profil casanier).
 - D153 (Thomas, 26/12 : « le village de Mao, il a l'air énorme ») : les lieux des parties libres ont tous la même taille visible (environ 140 px), le Bourg de Mahaut perd 38 %.
 - D154 (Thomas, 26/12 : « La provocation semble ne pas marcher dans les parties libres ») : une bande en marche se provoque aussi (en annonce elle change de route, en chemin elle fait demi-tour) ; le robot provoque, et le contrôle signale une bande provoquée qui ne vient pas combattre en 20 jours.
