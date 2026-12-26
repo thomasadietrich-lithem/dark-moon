@@ -36,6 +36,9 @@ def rendre(tache):
     case = _carte.case(rid, TAILLE)
     g = 1000 + rid
     S = GENERATEURS[typ](case, N, g, caserne=0) if typ == "citadelle" else GENERATEURS[typ](case, N, g)
+    import scene
+    if scene.GROW != 1:          # D176 : essais de bâtiments agrandis
+        scene.desserrer(S)
     im = rendu.Rendu(S, "peinte", 0.0).rendre().convert("RGB")
     D = rendu.D
     a = np.asarray(im).astype(float)

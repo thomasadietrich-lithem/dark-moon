@@ -4,6 +4,7 @@ Un bâtiment du jeu (Champs, Scierie…) est en réalité un groupe : bâtiment 
 tas, habitants et lumières, posés librement selon la forme de la case et son point d'intérêt.
 Même graine = même groupe ; le niveau (I à III) ajoute des éléments sans déplacer ceux déjà posés.
 """
+import os
 import math
 import random
 
@@ -13,7 +14,8 @@ from scipy import ndimage
 from geo import tache, voronoi
 
 
-ECH = 1.35      # taille des bâtiments par rapport au sol (lisibilité au zoom de jeu)
+GROW = float(os.environ.get("DM_GROW", "1"))
+ECH = 1.35 * GROW      # taille des bâtiments par rapport au sol (lisibilité au zoom de jeu) ; DM_GROW = essais D176
 
 
 def serpenter(pts, rng, amp=2.4, onde=70.0):
@@ -55,7 +57,8 @@ class Scene:
         o = dict(type="bat", x=x, y=y, w=w, l=l, ang=ang, h=h, toit=toit, mat=mat, niveau=self.N)
         o.update(kw)
         self.objets.append(o)
-        self.case.prendre(x, y, reserve if reserve is not None else max(w, l) * 0.62 + 2)
+        # D176 : la réservation garde la taille d'origine (même nombre de bâtiments) ; desserrer() écarte ensuite
+        self.case.prendre(x, y, reserve if reserve is not None else max(w, l) / GROW * 0.62 + 2)
         return o
 
     def obj(self, type_, x, y, **kw):
@@ -82,7 +85,7 @@ class Scene:
                 a = rng.uniform(0, 6.28)
                 r = rng.uniform(rmin, rmax)
                 x, y = centre[0] + r * math.cos(a), centre[1] + r * math.sin(a)
-                if self.case.libre(x, y, max(w, l) * 0.62 * ECH + 1.5, masque=masque):
+                if self.case.libre(x, y, max(w, l) * 0.62 * ECH / GROW + 1.5, masque=masque):
                     an = ang + rng.choice([0, math.pi / 2]) + rng.uniform(-0.12, 0.12)
                     posees.append(self.bat(x, y, w, l, an, h, toit=toit, mat=mat))
                     break
@@ -701,3 +704,75 @@ GENERATEURS = {
     "mine": lambda c, n, g: carriere(c, n, g, fer=True),
     "citadelle": citadelle,
 }
+
+
+
+def desserrer(S, iters=120):
+    """D176 : écarte les bâtiments qui se chevauchent (ou mordent l'eau, une route, le bord de la région) après
+    l'agrandissement. Petits pas, jamais plus de ~6 px de sol par bâtiment ; les objets proches suivent."""
+    from scipy import ndimage
+    case = S.case
+    bats = [o for o in S.objets if o["type"] == "bat"]
+    if not bats:
+        return
+    interdit = case.eau | case.masque_routes(4, avec_ajouts=False) | ~ndimage.binary_dilation(case.M, iterations=2)
+    dist = ndimage.distance_transform_edt(~interdit)
+    gy, gx = np.gradient(dist)
+    orig = [(o["x"], o["y"]) for o in bats]
+    T = case.T
+    for _ in range(iters):
+        bouge = False
+        for i, a in enumerate(bats):
+            fx = fy = 0.0
+            ra = max(a["w"], a["l"]) * 0.5
+            for j, b in enumerate(bats):
+                if i == j:
+                    continue
+                rb = max(b["w"], b["l"]) * 0.5
+                dx, dy = a["x"] - b["x"], a["y"] - b["y"]
+                d = math.hypot(dx, dy) or 0.01
+                pen = (ra + rb) * 0.86 + 0.8 - d
+                if pen > 0:
+                    fx += dx / d * pen * 0.5
+                    fy += dy / d * pen * 0.5
+            xi, yi = int(min(T - 1, max(0, a["x"]))), int(min(T - 1, max(0, a["y"])))
+            if dist[yi, xi] < ra * 0.8:
+                pen = ra * 0.8 - dist[yi, xi]
+                n = math.hypot(gx[yi, xi], gy[yi, xi]) or 1
+                fx += gx[yi, xi] / n * pen * 0.5
+                fy += gy[yi, xi] / n * pen * 0.5
+            if abs(fx) + abs(fy) > 0.05:
+                ox, oy = orig[i]
+                nx, ny = a["x"] + max(-1, min(1, fx)), a["y"] + max(-1, min(1, fy))
+                k = math.hypot(nx - ox, ny - oy)
+                if k > 9:
+                    nx, ny = ox + (nx - ox) * 9 / k, oy + (ny - oy) * 9 / k
+                a["x"], a["y"] = nx, ny
+                bouge = True
+        if not bouge:
+            break
+    # les champs reculent autour des bâtiments agrandis (jamais un toit posé sur les sillons)
+    from PIL import Image as _I, ImageDraw as _D
+    pied = _I.new("L", (T, T), 0); dr = _D.Draw(pied)
+    for o in bats:
+        ca_, sa_ = math.cos(o["ang"]), math.sin(o["ang"])
+        w_, l_ = o["w"] / 2 + 1.5, o["l"] / 2 + 1.5
+        dr.polygon([(o["x"] + u * ca_ - v * sa_, o["y"] + u * sa_ + v * ca_) for u, v in ((-w_, -l_), (w_, -l_), (w_, l_), (-w_, l_))], fill=1)
+    pied = np.asarray(pied).astype(bool)
+    for k, (sorte, msk, opt) in enumerate(S.sols):
+        if sorte == "champ" and isinstance(msk, np.ndarray):
+            if msk.dtype == bool:
+                S.sols[k] = (sorte, msk & ~pied, opt)
+            else:
+                m2 = msk.copy(); m2[pied] = 0; S.sols[k] = (sorte, m2, opt)
+    # les petits objets posés contre un bâtiment le suivent ; les lumières des fenêtres aussi
+    for o0, a in zip(orig, bats):
+        dx, dy = a["x"] - o0[0], a["y"] - o0[1]
+        if abs(dx) + abs(dy) < 0.01:
+            continue
+        rr = max(a["w"], a["l"]) * 0.75
+        for o in S.objets:
+            if o["type"] != "bat" and math.hypot(o["x"] - o0[0], o["y"] - o0[1]) < rr:
+                o["x"] += dx; o["y"] += dy
+        S.lumieres = [(x + dx, y + dy, z, s) if math.hypot(x - o0[0], y - o0[1]) < rr else (x, y, z, s) for x, y, z, s in S.lumieres]
+        S.fumees = [(x + dx, y + dy, z) if math.hypot(x - o0[0], y - o0[1]) < rr else (x, y, z) for x, y, z in S.fumees]

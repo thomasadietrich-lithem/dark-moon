@@ -9,7 +9,7 @@ import numpy as np
 from scipy import ndimage
 
 from geo import tache
-from scene import ECH, GENERATEURS, Scene, _lumieres_communes, point_ancre
+from scene import ECH, GROW, GENERATEURS, Scene, _lumieres_communes, point_ancre
 
 
 # ======================= pêcheurs =======================
@@ -429,12 +429,12 @@ def citadelle(case, N, g, caserne=1):
     rng = S.r("ancre")
     rm = case.masque_routes(9, avec_ajouts=False)
     proche = ndimage.distance_transform_edt(~rm)
-    zone = case.terre & (proche > 30) & (proche < 40)
+    zone = case.terre & (proche > 30 * GROW) & (proche < 40 * GROW)
     if zone.sum() < 50:
         zone = case.terre
     ax, ay = point_ancre(case, rng, masque=zone, prefer=(case.cx, case.cy), marge=2)
-    PAS = 30                                   # largeur d'une couche (mur + cour de maisons)
-    murs = [12 + PAS * k for k in range(C)]    # rayons des enceintes
+    PAS = 30 * GROW                            # largeur d'une couche (mur + cour de maisons) ; D176 : suit la taille
+    murs = [12 * GROW + PAS * k for k in range(C)]    # rayons des enceintes
     h_mur = 4 + 1.4 * C + 0.9 * renfort
     portes = [0.2 + math.pi * 0.5, 0.2 + math.pi * 1.25, 0.2 + math.pi * 1.85]
     S.sols.append(("cour", tache(T, ax, ay, murs[0] + 1, rng, amp=0.03) & case.terre, {"sorte": "pave"}))
@@ -450,14 +450,14 @@ def citadelle(case, N, g, caserne=1):
     case.prendre(ax, ay, murs[0] + 3)
     S.bat(ax, ay - 1, 9 + 0.8 * C + 0.4 * renfort, 9 + 0.8 * C + 0.4 * renfort, 0, 20 + 4 * C + 2 * renfort, toit="cone", mat="donjon")
     # rues : une rue en anneau au milieu de chaque cour, puis hors les murs
-    anneaux = [R + PAS / 2 for R in murs] + [murs[-1] + 14 + 16 * j for j in range(3)]
+    anneaux = [R + PAS / 2 for R in murs] + [murs[-1] + (14 + 16 * j) * GROW for j in range(3)]
     # combien d'anneaux faut-il pour loger les maisons de ce niveau ?
     # M = 0 : pas encore de Maisons, les cours sont vides (Thomas, 2026-12-18 : bâtir les Maisons doit se voir)
     # M = 1 : le camp de départ, quelques maisons éparses (Thomas, 2026-12-18 13 h 46 : « on comprend que c'est le camp »)
     n_maisons = [0, 5, 26, 40, 58, 80][M]
     cap, n_ann = 0, 0
     for i, rr in enumerate(anneaux):
-        cap += int(2 * 2 * math.pi * rr / 13 * 0.7)
+        cap += int(2 * 2 * math.pi * rr / (13 * GROW) * 0.7)
         n_ann = i + 1
         if cap >= n_maisons and i >= C - 1:
             break
@@ -594,18 +594,18 @@ def elevage(case, N, g):
     case.prendre_masque(cour)
     case.occupe &= ~cour
     # ferme + grange (toujours) + bergerie (II) + étable (III)
-    S.bat(ax - sa * 15, ay + ca * 15, 9, 15, ang, 6, mat="ferme")
-    S.bat(ax + sa * 13, ay - ca * 13, 13, 24, ang, 9, mat="grange", toit="pignon")
+    S.bat(ax - sa * 15 * GROW, ay + ca * 15 * GROW, 9, 15, ang, 6, mat="ferme")
+    S.bat(ax + sa * 13 * GROW, ay - ca * 13 * GROW, 13, 24, ang, 9, mat="grange", toit="pignon")
     if N >= 2:
-        S.bat(ax + ca * 28 + sa * 6, ay + sa * 28 - ca * 6, 8, 20, ang + math.pi / 2, 5, mat="grange", toit="appentis")
+        S.bat(ax + ca * 28 * GROW + sa * 6 * GROW, ay + sa * 28 * GROW - ca * 6 * GROW, 8, 20, ang + math.pi / 2, 5, mat="grange", toit="appentis")
     if N >= 3:
-        S.bat(ax - ca * 28 + sa * 6, ay - sa * 28 - ca * 6, 9, 18, ang + math.pi / 2, 6, mat="grange", toit="croupe")
+        S.bat(ax - ca * 28 * GROW + sa * 6 * GROW, ay - sa * 28 * GROW - ca * 6 * GROW, 9, 18, ang + math.pi / 2, 6, mat="grange", toit="croupe")
     case.prendre(ax, ay, 34)
     rd = S.r("details")
     for j in range(2 + N):
         S.obj("meule_foin", ax + sa * 8 + ca * (15 + 3 * j) + rd.uniform(-1, 1), ay - ca * 8 + sa * (15 + 3 * j))
     S.obj("puits_eau", ax + ca * 9 - sa * 2, ay + sa * 9 + ca * 2)
-    S.obj("charrette", ax - ca * 10 + sa * 3, ay - sa * 10 - ca * 3, ang=ang, plein="foin")
+    S.obj("charrette", ax - ca * 10 * GROW + sa * 3 * GROW, ay - sa * 10 * GROW - ca * 3 * GROW, ang=ang, plein="foin")
     sortie = S.chemin_vers_sortie((ax, ay), S.r("chemin"))
     # enclos : 3, 6, puis 10 autour de la ferme
     lab = np.zeros((T, T), int)
@@ -645,7 +645,7 @@ def elevage(case, N, g):
     S.gens([2, 4, 7][N - 1], (ax, ay), S.r("gens"), rayon=40)
     S.marcheurs(N, S.r("marche"))
     _lumieres_communes(S, S.r("lum"), (ax, ay), sortie)
-    S.fumees.append((ax - sa * 15, ay + ca * 15, 8))
+    S.fumees.append((ax - sa * 15 * GROW, ay + ca * 15 * GROW, 8))
     return S
 
 
