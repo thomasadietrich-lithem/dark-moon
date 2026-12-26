@@ -148,6 +148,14 @@ export class BarreRessources {
       .res .flk svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
       @keyframes flk{0%,100%{opacity:1}50%{opacity:.35}}
       .res .zero .nb,.res .zero .nb b{color:#ff5a46!important}
+      .res .trop .nb,.res .trop .nb b{color:#ff5a46!important}
+      .res button.trop,.res button.pleine{border-radius:8px}
+      .res button.trop{animation:d140r 1.3s ease-in-out infinite}
+      .res button.pleine{animation:d140o 1.3s ease-in-out infinite}
+      .res button.trop .cai,.res button.pleine .cai{animation:d140c 1.3s ease-in-out infinite!important;width:28px;height:28px;top:-17px}
+      @keyframes d140r{0%,100%{box-shadow:inset 0 0 0 2px rgba(255,90,70,.95),0 0 10px 1px rgba(255,70,50,.75)}50%{box-shadow:inset 0 0 0 2px rgba(255,90,70,.25),0 0 2px 0 rgba(255,70,50,0)}}
+      @keyframes d140o{0%,100%{box-shadow:inset 0 0 0 2px rgba(255,170,60,.95),0 0 10px 1px rgba(255,150,40,.75)}50%{box-shadow:inset 0 0 0 2px rgba(255,170,60,.25),0 0 2px 0 rgba(255,150,40,0)}}
+      @keyframes d140c{0%,100%{transform:scale(1.15)}50%{transform:scale(.9)}}
       @keyframes baisse{0%{transform:translateX(0)}15%{transform:translateX(-3px)}30%{transform:translateX(3px)}45%{transform:translateX(-2px)}60%{transform:translateX(2px)}100%{transform:translateX(0)}}
       @keyframes morts{0%,60%{background:rgba(170,30,30,.85);border-color:#ff5a46;box-shadow:0 0 16px rgba(255,60,40,.7)}100%{}}
       @keyframes moins{0%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-24px}}
@@ -368,16 +376,21 @@ export class BarreRessources {
       // elle remplace l'ancien clignotement doré de la case pleine, et se place à gauche du flocon
       let ca = c.el.querySelector<HTMLElement>(".cai");
       const taux = ok && !!c.fill && s !== "or" && s !== "population" && Number.isFinite(e.capacite[s]) && e.capacite[s] > 0 ? e.stocks[s] / e.capacite[s] : 0;
-      const niv = taux >= 0.95 ? "r" : taux >= 0.8 ? "o" : "";
+      // D140 (Thomas, 2026-12-26 : « C, orange et rouge en fonction de la criticité ») : orange quand la réserve
+      // approche ou atteint sa place, rouge quand elle la dépasse ; pleine ou dépassée, le bord et la caisse pulsent
+      const niv = taux > 1.001 ? "r" : taux >= 0.8 ? "o" : "";
       if (niv) {
         if (!ca) { ca = document.createElement("i"); c.el.appendChild(ca); }
         if (ca.dataset.n !== niv) {
           ca.dataset.n = niv;
           ca.innerHTML = CAISSE(niv === "r" ? "#ffb3a3" : "#ffc27a");
-          ca.title = tr(niv === "r" ? "Réserve pleine" : "Réserve presque pleine");
+          ca.title = tr(niv === "r" ? "Réserve dépassée" : "Réserve presque pleine");
         }
         ca.className = `cai ${niv}${froid ? " avec" : ""}`;
       } else if (ca) ca.remove();
+      // D140 (Thomas, 2026-12-26 : « Quand les quantité dépassent les stocks le texte doit être en rouge ») : réserve au-dessus de sa place
+      c.el.classList.toggle("trop", taux > 1.001);
+      c.el.classList.toggle("pleine", taux >= 0.995 && taux <= 1.001);
       c.nb.textContent = ok ? (c.fill && !this.tel ? `${v}/${fmt(e.capacite[s])}` : String(v)) : "";
       // ressource en danger (elle s'épuise en moins de deux mois) : la ligne s'allume en rouge (interface téléphone)
       const manque = e.consommation[s] - e.production[s];

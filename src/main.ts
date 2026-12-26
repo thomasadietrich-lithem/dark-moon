@@ -2314,6 +2314,9 @@ function draw(): void {
       const stock = r ? (Object.keys(CASES_DE) as Stock[]).find((k) => CASES_DE[k].cases.includes(r)) : undefined;
       const p = pos.get(e.id);
       if (!r || !stock || AGE_STOCK[stock] > jeu.age || !p || !((jeu.batiments.get(e.tuile)?.niveau ?? 0) > 0)) return [];
+      // D141 (Thomas, 2026-12-26 : « L'animation + ne doit pas s'afficher sur les tuiles qui ne peuvent pas produire (hiver) ») :
+      // ni en hiver pour les champs et les pêcheurs, ni à la Lune Noire, ni sur une case en pause, ni quand la réserve est pleine
+      if (jeu.caseArretee(e.tuile) || jeu.stocks[stock] >= jeu.capacite(stock)) return [];
       if (e.pv !== undefined && e.pvMax !== undefined && e.pv < e.pvMax) return [];
       return [{ tuile: e.tuile, x: p.x, y: p.y, ressource: r }];
     });
@@ -4024,6 +4027,8 @@ function combats(): void {
     const stock = r ? (Object.keys(CASES_DE) as Stock[]).find((k) => CASES_DE[k].cases.includes(r)) : undefined;
     // C343 (Thomas, 2026-12-20 10 h 01) : l'escouade ne fait produire sa case que si un bâtiment de production y est construit
     if (!stock || AGE_STOCK[stock] > jeu.age || !((jeu.batiments.get(e.tuile)?.niveau ?? 0) > 0)) continue;
+    // D141 : une case qui ne produit pas (hiver, Lune Noire, pause) ne récolte pas non plus avec l'escouade
+    if (jeu.caseArretee(e.tuile)) continue;
     // C398 (Thomas, 2026-12-20 18 h 53) : une escouade blessée se soigne et ne fait pas produire sa case
     if (e.pv !== undefined && e.pvMax !== undefined && e.pv < e.pvMax) continue;
     e.recolte = (e.recolte ?? 0) + RECOLTE_JOUR * dj;

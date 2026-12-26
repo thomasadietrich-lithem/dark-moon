@@ -2,6 +2,8 @@
 
 
 ## Prochain export
+- D140 (Thomas, 26/12, essai C) : réserve pleine = bord et caisse orange qui pulsent ; réserve dépassée = bord et caisse rouges qui pulsent, chiffre en rouge. La caisse orange reste dès 80 %.
+- D141 (Thomas, 26/12) : les « + » d'une escouade au repos ne montent plus sur une région qui ne produit pas (champs et pêcheurs en hiver, Lune Noire, région en pause, réserve pleine) ; l'escouade n'y récolte plus non plus.
 - D138 (Thomas, 26/12) : en hiver, une escouade hors de nos frontières coûte chaque mois 2 nourriture et 3 bois de plus ; une pastille bois + nourriture le montre au-dessus d'elle.
 - D139 : « Attaque surprise » ne dit plus « ×1,5 » (l'effet reste), en français et en anglais.
 - D137 (Thomas, 26/12) : aux chapitres 1 à 3, la corruption ne gagne plus aucune région libre ; les régions corrompues du départ le restent, et les bandes peuvent toujours prendre une de nos régions.

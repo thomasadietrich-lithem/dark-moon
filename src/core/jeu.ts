@@ -407,6 +407,13 @@ export class Jeu {
   enPause(tuile: number): boolean {
     return (this.contestees ?? []).includes(tuile) || !!this.feux?.[tuile] || (this.isolees ?? []).includes(tuile);
   }
+  /** D141 : le bâtiment de cette case ne produit pas en ce moment (hiver pour champs et pêcheurs, Lune Noire, pause). */
+  caseArretee(tuile: number): boolean {
+    const b = this.batiments.get(tuile);
+    if (!b || b.niveau <= 0) return true;
+    const hiver = moisHiver(this.moisEnCours) && !this.sansHiver;
+    return (hiver && (b.id === "champs" || b.id === "pecheurs")) || (this.sansBle && b.id === "champs") || this.enPause(tuile);
+  }
   recoltesCases: { tuile: number; batiment: string; stock: Stock; n: number }[] = [];
   /** C151 : ce que la citadelle a consommé ce mois, pour l'afficher au-dessus d'elle */
   consoCitadelle: { stock: Stock; n: number }[] = [];

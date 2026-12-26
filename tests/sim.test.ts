@@ -1637,3 +1637,21 @@ test("D116 : chaque bâtiment peint d'une carte a sa position, sinon il est invi
     assert.deepEqual(sans, [], `${d} : image sans position`);
   }
 });
+
+test("D141 : un champ en hiver, une région en pause ou la Lune Noire ne produisent pas : pas de « + » d'escouade", () => {
+  const j = new Jeu();
+  j.batiments.set(4, { id: "champs", niveau: 1, produit: "nourriture" });
+  j.batiments.set(5, { id: "scierie", niveau: 1, produit: "bois" });
+  j.moisEnCours = 6;
+  assert.equal(j.caseArretee(4), false);
+  j.moisEnCours = 0;
+  assert.equal(j.caseArretee(4), true, "champ en hiver");
+  assert.equal(j.caseArretee(5), false, "le bois se coupe l'hiver");
+  j.sansHiver = true;
+  assert.equal(j.caseArretee(4), false, "chapitre sans saisons");
+  j.sansBle = true;
+  assert.equal(j.caseArretee(4), true, "Lune Noire");
+  j.contestees = [5];
+  assert.equal(j.caseArretee(5), true, "région tenue par une bande");
+  assert.equal(j.caseArretee(9), true, "aucun bâtiment");
+});
