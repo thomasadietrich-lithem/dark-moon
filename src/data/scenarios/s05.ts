@@ -3,12 +3,12 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 76,
+ "revision": 77,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
  "recit": "La date de la page de messire Aymeric tombe cette année : la lune cessera de se lever, et le blé ne poussera plus. Le duc vous envoie dans les terres de l'ouest, près de la vieille mine de fer, la seule qui forge de quoi tenir.",
- "fin_texte": "La dernière bande est tombée, et la lune se lève enfin, pâle, au-dessus des Champs. Le lendemain, un cavalier vous porte une lettre du duc, scellée de la main de messire Aymeric.",
+ "fin_texte": "Vos terres ont tenu, et la lune se lève enfin, pâle, au-dessus des Champs. Le lendemain, un cavalier vous porte une lettre du duc, scellée de la main de messire Aymeric.",
  "tuile": "La date de messire Aymeric approche : la lune cessera de se lever, et vos terres ne donneront plus rien. Il vous faudra du fer et des réserves.",
  "depart": {
   "or": 60,
@@ -192,26 +192,26 @@ export const S05: Scenario = {
   },
   {
    "id": "tenir",
-   "texte": "Tenir jusqu'à la Lune Noire",
+   "texte": "Armer les Soldats pour la Lune Noire : recherche Armes II",
    "categorie": "mil",
    "difficulte": 2,
    "mesure": {
-    "type": "tenir_lune",
-    "rang": 3,
-    "bandes": 1,
-    "note": "Validé quand la Lune Noire (rang 3) est levée ET qu'au moins 1 bande a été détruite depuis l'ouverture de l'objectif. Jamais par le temps seul."
+    "type": "recherche",
+    "id": "armes2"
    },
-   "action_attendue": "combat",
-   "note": "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. »"
+   "delai_lune": 3,
+   "si_manque": {
+    "peur": 5,
+    "titre": "Des lances émoussées",
+    "texte": "La Lune Noire se lève et vos escouades n'ont pas d'épées : la Peur monte."
+   },
+   "action_attendue": "recherche"
   }
  ],
- "objectif_final": "Abattre 5 bandes de squelettes pour faire revenir la lune",
+ "objectif_final": "Survivre à la Lune Noire",
  "objectif_final_mesure": {
-  "type": "bandes_detruites",
-  "but": 5,
-  "depuis": "debut_objectif",
-  "famille": "morts",
-  "note": "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. » Le compteur part de 0 à l'ouverture de la fin."
+  "type": "survivre_lune",
+  "jours": 120
  },
  "evenements_cles": [
   {
@@ -1400,7 +1400,7 @@ export const S05: Scenario = {
    "t": "La Lune Noire",
    "th": "lune",
    "ty": "L",
-   "tx": "Les cloches sonnent minuit et la lune ne se lève pas. Elle ne reviendra, et le blé ne poussera, qu'une fois les bandes de squelettes abattues.",
+   "tx": "Les cloches sonnent minuit et la lune ne se lève pas. Elle ne reviendra pas avant quatre mois, et le blé ne poussera plus d'ici là.",
    "o": [
     [
      "Allumer tous les feux",
@@ -1501,8 +1501,8 @@ export const S05: Scenario = {
    "arbre_militaire"
   ],
   "tenir": [
-   "defense",
-   "lune"
+   "arbre",
+   "arbre_militaire"
   ]
  },
  "eclaireur_seul": {
@@ -1659,7 +1659,7 @@ export const S05: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : la Lune Noire",
-     "texte": "La Lune Noire durera des mois, tant que vous n'aurez pas abattu les bandes de squelettes. Pendant ce temps, vos terres ne produiront plus rien : remplissez toutes vos réserves avant."
+     "texte": "Pendant quatre mois, la lune ne se lèvera plus et des bandes de squelettes attaqueront vos terres. Vos terres ne produiront plus rien : remplissez toutes vos réserves avant."
     }
    ],
    "note": "Thomas, 2026-12-24 17 h 10 (D92) : « On avait dit qu'on ferait durer la lune noire plusieurs mois. Le temps d'abattre les bandes de squelettes. » puis « On va la faire durer tant que l'objectif n'a pas été réalisé. Production de blé devient impossible. »"
@@ -1929,8 +1929,7 @@ export const S05: Scenario = {
   "cotes_differents": true,
   "note": "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. » Une bande sort dès l'ouverture de la fin, puis une autre 15 jours après la mort de la précédente, jusqu'à ce que le but soit atteint.",
   "note_flux": "Thomas, 2026-12-24 17 h 11 (D93) : « légèrement augmenter le flux de squelettes sur l'objectif 9 ». 15 → 10 jours, toujours une bande à la fois et 2 crânes.",
-  "ecart_sorties": 28,
-  "duree_min_jours": 120,
+  "ecart_sorties": 20,
   "butin": {
    "nourriture": 12
   },

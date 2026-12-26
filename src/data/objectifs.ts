@@ -13,6 +13,10 @@ export interface EtatObjectif {
   detruitesFamilleObjectif?: Partial<Record<string, number>>;
   /** s05 rév. 54 : la lune de sang écrite de ce rang est levée (son jour est atteint). */
   luneEcriteLevee?: (rang: number) => boolean;
+  /** D178 : jours passés sous la Lune Noire (0 avant son lever). */
+  joursNoire?: number;
+  /** D178 : des bandes occupent encore des régions du joueur (ou qu'il vient de perdre). */
+  terresOccupees?: boolean;
   /** s04 rév. 25 : lignes cochées de l'objectif (parties). */
   partiesCochees?: (id: string) => boolean[];
   /** s04 rév. 26 : lieu rénové (bouton « Rénover »). */
@@ -93,6 +97,8 @@ export interface Objectif {
   parties?: string[];
   but: number;
   mesure: (e: EtatObjectif) => number;
+  /** D178 : l'avancée compte des jours ; l'interface montre ceux qui restent. */
+  reste?: boolean;
   /** Mesure écrite, pour les éléments animés et les pictos (src/core/guide.ts). */
   guide?: MesureGuide;
 }
@@ -219,6 +225,9 @@ export function chargerObjectifs(sc: Scenario): void {
         return { but, mesure: (e: EtatObjectif) => Math.min(but, obj
           ? (f.famille ? (e.detruitesFamilleObjectif?.[f.famille] ?? 0) : (e.detruitesObjectif ?? 0))
           : (f.famille ? (e.detruitesFamille?.[f.famille] ?? 0) : (e.bandesDetruites ?? 0))) }; })()
+    // D178 (Thomas, 2026-12-26 : « fixer l'objectif tenir le temps de la lune noir ») : { type: "survivre_lune", jours } =
+    // `jours` de Lune Noire passés ET plus aucune bande sur les terres du joueur : attendre sans se battre ne suffit pas
+    : fm?.type === "survivre_lune" ? (() => { const but = (fm as { jours?: number }).jours ?? 120; return { but, reste: true, mesure: (e: EtatObjectif) => Math.min(but - (e.terresOccupees ? 1 : 0), Math.floor(e.joursNoire ?? 0)) }; })()
     : fm?.type === "lune" ? { but: 1, mesure: (e: EtatObjectif) => ((e.lunesSangPassees ?? 0) >= ((fm as { rang?: number }).rang ?? 1) ? 1 : 0) }
     : undefined;
   OBJECTIFS.push({ id: "final", titre: sc.objectif_final, guide: fm?.type === "objectif" ? mesureDe({ id: fm.id ?? "" }) : (fm as MesureGuide | undefined), ...(parScenario ?? FINAL[sc.id] ?? { but: 1, mesure: (e: EtatObjectif) => e.tour }) });

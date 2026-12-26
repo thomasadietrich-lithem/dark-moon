@@ -2143,7 +2143,7 @@ function draw(): void {
     }
     // D92 : la Lune Noire reste levée (ciel, champs sans blé) tant que l'objectif « tenir » n'est pas rempli
     const noireLongue = noireEnCours();
-    if (noireLongue && !jeu.sansBle) journal.ajouter("alerte", tr("La Lune Noire"), tr("La lune ne se lève plus : tant que la Lune Noire dure, vos terres ne produisent plus rien. Abattez les bandes de squelettes."));
+    if (noireLongue && !jeu.sansBle) journal.ajouter("alerte", tr("La Lune Noire"), tr("La lune ne se lève plus : tant que la Lune Noire dure, vos terres ne produisent plus rien. Repoussez les bandes de squelettes."));
     jeu.sansBle = noireLongue;
     jeu.sansProduction = noireLongue;
     poserNoireEnCours(noireLongue);
@@ -2518,9 +2518,9 @@ function draw(): void {
       if (attend && oc && jeu.objFin[oc.id] === undefined && oc.mesure(eo) >= oc.but) jeu.objFin[oc.id] = horloge.jour;
       // C435 (Thomas, 2026-12-21 9 h 07) : un objectif à délai (« delai_jours » depuis son début) qui n'est pas atteint à temps
       // est MANQUÉ, sans défaite : la Peur monte (« si_manque.peur »), une notification l'annonce, et l'objectif suivant commence
-      const oDelai = jeu.objectif < OBJECTIFS.length ? (SC.objectifs.find((o) => o.id === OBJECTIFS[jeu.objectif].id) as { delai_jours?: number; si_manque?: { peur?: number; titre?: string; texte?: string } } | undefined) : undefined;
-      const debutDelai = oDelai?.delai_jours ? jeu.objDebut[OBJECTIFS[jeu.objectif].id] : undefined;
-      if (!attend && oDelai?.delai_jours && debutDelai !== undefined && horloge.jour >= debutDelai + oDelai.delai_jours && OBJECTIFS[jeu.objectif].mesure(eo) < OBJECTIFS[jeu.objectif].but) {
+      const oDelai = jeu.objectif < OBJECTIFS.length ? (SC.objectifs.find((o) => o.id === OBJECTIFS[jeu.objectif].id) as { delai_jours?: number; delai_lune?: number; si_manque?: { peur?: number; titre?: string; texte?: string } } | undefined) : undefined;
+      const limite = oDelai ? limiteObjectif(oDelai, OBJECTIFS[jeu.objectif].id) : null;
+      if (!attend && oDelai && limite !== null && horloge.jour >= limite && OBJECTIFS[jeu.objectif].mesure(eo) < OBJECTIFS[jeu.objectif].but) {
         const id = OBJECTIFS[jeu.objectif].id;
         jeu.objFin[id] ??= horloge.jour;
         (jeu.objManques ??= []).push(id);
@@ -3199,10 +3199,20 @@ function noireEnCours(): boolean {
   const fin = OBJECTIFS[OBJECTIFS.length - 1]?.id;
   return !!fin && horloge.jour >= noireCourante.jour - 0.5 && jeu.objFin[fin] === undefined;
 }
-/** D148 (Thomas : « la lune noire ne dure que 2 mois, plutôt 4 ») : jours pendant lesquels la dernière bande de la fin ne compte pas encore. */
-function noireTropCourte(): boolean {
-  const min = (SC as { vagues_finales?: { duree_min_jours?: number } }).vagues_finales?.duree_min_jours;
-  return min !== undefined && !!noireCourante && horloge.jour < noireCourante.jour + min;
+/** D178 : jour où la Lune Noire a assez duré (mesure « survivre_lune » de la fin), ou null. */
+function finNoire(): number | null {
+  const m = SC.objectif_final_mesure as { type?: string; jours?: number } | undefined;
+  return m?.type === "survivre_lune" && noireCourante ? noireCourante.jour + (m.jours ?? 120) : null;
+}
+/** Bandes arrêtées sur une région du joueur, ou sur une région qu'elles lui ont prise. */
+function bandesSurNosTerres(): Bande[] {
+  return jeu.bataille.bandes.filter((b) => b.pv > 0 && !b.gardien && b.vers === undefined && ["possede", "corruption", "corrompu", "isolee"].includes(map.statuts.get(b.tuile) as string));
+}
+/** Jour où l'objectif est manqué : « delai_jours » depuis son début, ou lever de la lune écrite de rang « delai_lune » (D178). */
+function limiteObjectif(o: { delai_jours?: number; delai_lune?: number }, id: string): number | null {
+  if (o.delai_lune !== undefined) return lunesEcrites[o.delai_lune - 1] ?? null;
+  const d = jeu.objDebut[id];
+  return o.delai_jours && d !== undefined ? d + o.delai_jours : null;
 }
 function majFermees(ecrit = jeu.mode === "campagne" || !!jeu.graine): void {
   const base = ecrit ? (SC as { regions_fermees?: number[] }).regions_fermees ?? [] : [];
@@ -3445,7 +3455,8 @@ function silenceFinal(): boolean {
   const o = OBJECTIFS[jeu.objectif];
   if (!o) return false;
   if (o.id === "final") return true;
-  return (SC.objectifs.find((x) => x.id === o.id)?.mesure as { type?: string } | undefined)?.type === "tenir_lune";
+  const sc = SC.objectifs.find((x) => x.id === o.id) as { mesure?: { type?: string }; delai_lune?: number } | undefined;
+  return sc?.mesure?.type === "tenir_lune" || sc?.delai_lune !== undefined;
 }
 
 function apparition(famille: Famille): void {
@@ -3777,7 +3788,7 @@ function combats(): void {
     // D148 (Thomas, 2026-12-26 14 h 48 : « il n'y a aucun assaut, aucune attaque ») : les assauts commencent dès que la
     // Lune Noire se lève, même si l'objectif d'avant n'est pas rempli
     // audit 23/12 (constat 13) : partie gagnée = plus de vagues ni de Peur rendue (recharger rejouait le −4)
-    if (vf && jeu.mode === "campagne" && !jeu.victoire && (OBJECTIFS[jeu.objectif]?.id === "final" || noireEnCours()) && dev.actif("attaques")) {
+    if (vf && jeu.mode === "campagne" && !jeu.victoire && noireEnCours() && dev.actif("attaques")) {
       const v = (jeu.vagueFin ??= { sorties: [] });
       const enCours = B.bandes.find((x) => x.id === v.bande && x.pv > 0);
       const vivante = !!enCours;
@@ -3800,7 +3811,14 @@ function combats(): void {
           journal.ajouter("alerte", tr("Grain repris"), tr("La bande abattue traînait des sacs volés : {n} /f reviennent dans vos réserves.").replace("{n}", String(vf.butin.nourriture ?? 0)));
         }
       }
-      if (!vivante && (v.mort === undefined || horloge.jour >= Math.max(v.mort + (vf.ecart_jours ?? 15), (v.sortie ?? -Infinity) + (vf.ecart_sorties ?? 0)))) {
+      const finN = finNoire();
+      // D178 : les quatre mois passés, plus aucun nouvel assaut : il reste à chasser les bandes encore sur nos terres
+      const assezDure = finN !== null && horloge.jour >= finN;
+      if (assezDure && !v.dite && bandesSurNosTerres().length) {
+        v.dite = true;
+        journal.ajouter("alerte", tr("La Lune Noire faiblit"), tr("Chassez les dernières bandes de vos terres, et la lune reviendra."));
+      }
+      if (!vivante && !assezDure && (v.mort === undefined || horloge.jour >= Math.max(v.mort + (vf.ecart_jours ?? 15), (v.sortie ?? -Infinity) + (vf.ecart_sorties ?? 0)))) {
         // C559 : à 1 case du territoire, du côté le moins défendu, et loin des sorties d'avant
         // D172 : jamais un lac, où aucune bande n'attaque : la bande partait alors pour un long détour
         const nos = new Set([...map.statuts].filter(([id, st]) => st === "possede" && !map.caseDEau(id)).map(([id]) => id));
@@ -3828,7 +3846,7 @@ function combats(): void {
       }
       // D172 : sous la Lune Noire, les bandes endormies se relèvent une à une et marchent sur nos terres, la plus proche
       // d'abord ; jamais plus de deux bandes d'assaut à la fois
-      if (vf.reveil_jours && noireEnCours() && horloge.jour >= (v.reveil ??= horloge.jour + vf.reveil_jours) && B.bandes.filter((x) => x.assaut && x.pv > 0).length < 2) {
+      if (vf.reveil_jours && !assezDure && horloge.jour >= (v.reveil ??= horloge.jour + vf.reveil_jours) && B.bandes.filter((x) => x.assaut && x.pv > 0).length < 2) {
         const terres = [...map.statuts].filter(([id, st]) => st === "possede" && !map.caseDEau(id)).map(([id]) => map.fiches[id]);
         const loinDe = (t: number) => Math.min(...terres.map((f) => Math.hypot(f.x - map.fiches[t].x, f.y - map.fiches[t].y)));
         const b = B.bandes.filter((x) => x.dort && !x.gardien && x.pv > 0 && x.vers === undefined && !map.fermees.has(x.tuile)).sort((p, q) => loinDe(p.tuile) - loinDe(q.tuile))[0];
@@ -4154,17 +4172,22 @@ function combats(): void {
   // C263 (Thomas, 2026-12-19 15 h 23) : objectif à atteindre avant le 1er d'un mois ; marqué sur la frise, défaite s'il est encore en cours
   const ech = oEnCours?.echeance ? (oEnCours.echeance.mois - 1) * 30 : oEnCours?.echoue_si === "hiver" && dev.etat("hiver") !== "cache" ? 330 : null;
   // C437 (Thomas, 2026-12-21 9 h 11) : un objectif à délai pose aussi son « ! » sur la frise, au jour où le délai tombe
-  const delaiF = (oEnCours as { delai_jours?: number } | undefined)?.delai_jours;
-  const debutF = delaiF && oEnCours ? jeu.objDebut[oEnCours.id] : undefined;
-  poserEcheanceFrise(delaiF && debutF !== undefined ? ((Math.floor(debutF + delaiF) % 360) + 360) % 360 : ech);
+  const debutO = oEnCours ? jeu.objDebut[oEnCours.id] : undefined;
+  const limO = oEnCours ? limiteObjectif(oEnCours as { delai_jours?: number; delai_lune?: number }, oEnCours.id) : null;
+  const delaiO = limO !== null && debutO !== undefined ? limO - debutO : undefined;
+  poserEcheanceFrise(limO !== null ? ((Math.floor(limO) % 360) + 360) % 360 : ech);
   // C323 : jours restants sur la barre d'objectif
-  const delaiO = (oEnCours as { delai_jours?: number } | undefined)?.delai_jours;
-  const debutO = delaiO && oEnCours ? jeu.objDebut[oEnCours.id] : undefined;
   // sablier d'objectif (Thomas, 2026-12-22, fiche EQUILIBRAGE « Temps attendu par objectif ») : il remplace les jours
   // restants ; sur un objectif à délai, le sable compte ce délai (jours restants dans la bulle)
   const tS = oEnCours && !finDePartie ? tempsObjectif(jeu.mode ?? "campagne", jeu.mission ?? 1, oEnCours.id, OBJECTIFS.map((o) => o.id)) : null;
   const debS = oEnCours ? jeu.objDebut[oEnCours.id] : undefined;
-  if (delaiO && debutO !== undefined && !finDePartie) {
+  const finN = OBJECTIFS[jeu.objectif]?.id === "final" && !finDePartie ? finNoire() : null;
+  if (finN !== null && noireCourante) {
+    // D178 : temps restant de la Lune Noire, dans le sablier de l'objectif
+    const r = Math.max(0, Math.min(1, (finN - horloge.jour) / (finN - noireCourante.jour)));
+    objectif?.reste(null);
+    objectif?.sablier({ etat: r > 0.5 ? 1 : r > 0.2 ? 2 : 3, r, delai: Math.max(0, finN - horloge.jour) });
+  } else if (delaiO && debutO !== undefined && !finDePartie) {
     const f = Math.max(0, Math.min(1, (horloge.jour - debutO) / delaiO));
     objectif?.reste(null);
     objectif?.sablier({ etat: f < 0.5 ? 1 : f < 0.8 ? 2 : 3, r: 1 - f, delai: debutO + delaiO - horloge.jour });
@@ -4204,7 +4227,7 @@ function combats(): void {
       }
     }
   }
-  if (delaiO && debutO !== undefined && !finDePartie) { /* le sablier montre le délai */ }
+  if (finN !== null || (delaiO && debutO !== undefined && !finDePartie)) { /* le sablier montre le délai */ }
   else if (tS && debS !== undefined && ech === null) { /* le sablier remplace les jours restants */ }
   else if (ech !== null && !finDePartie) {
     const d = ((horloge.jour % 360) + 360) % 360;
@@ -5588,7 +5611,9 @@ function etatObjectifs(): EtatObjectif {
     reprisesObjectif: (jeu.reprises ?? []).filter((d) => d >= debutOc).length,
     cranesTuesObjectif: jeu.bataille.cranesTues - (jeu.cranesAuDebut ?? 0),
     detruitesObjectif: (jeu.bataille.bandesDetruites ?? 0) - (jeu.detruitesAuDebut?.total ?? jeu.bataille.bandesDetruites ?? 0),
-    detruitesFamilleObjectif: Object.fromEntries(Object.entries(jeu.bataille.detruitesFamille ?? {}).map(([k, v]) => [k, Math.min(OBJECTIFS[jeu.objectif]?.id === "final" && noireTropCourte() ? ((SC.objectif_final_mesure as { but?: number } | undefined)?.but ?? 5) - 1 : Infinity, (v ?? 0) - (jeu.detruitesAuDebut?.fam[k] ?? (jeu.detruitesAuDebut ? 0 : v ?? 0)))])),
+    detruitesFamilleObjectif: Object.fromEntries(Object.entries(jeu.bataille.detruitesFamille ?? {}).map(([k, v]) => [k, (v ?? 0) - (jeu.detruitesAuDebut?.fam[k] ?? (jeu.detruitesAuDebut ? 0 : v ?? 0))])),
+    terresOccupees: noireEnCours() && bandesSurNosTerres().length > 0,
+    joursNoire: noireCourante ? Math.max(0, horloge.jour - noireCourante.jour) : 0,
     luneEcriteLevee: (rang: number) => lunesEcrites[rang - 1] !== undefined && horloge.jour >= lunesEcrites[rang - 1],
     attaquesDetruites: Object.entries(jeu.bandesEcrites ?? {}).filter(([, bid]) => !jeu.bataille.bandes.some((b) => b.id === bid)).map(([k]) => k),
     lunesSangPassees: jeu.lunesSang - (map.sang ? 1 : 0),
@@ -5832,6 +5857,9 @@ function bandesSurBrume(g: CanvasRenderingContext2D, liste: DispoBande[], annonc
  * rouge qui pulse ; cachées dans la brume, une lueur ronde pulse sur leur région (la bande reste invisible).
  */
 function bandesVisees(): Set<number> {
+  // D178 : à la fin de la Lune Noire, les bandes à chasser pour que la lune revienne
+  const finN = OBJECTIFS[jeu.objectif]?.id === "final" ? finNoire() : null;
+  if (finN !== null && horloge.jour >= finN) return new Set(bandesSurNosTerres().map((b) => b.id));
   const m = mesureEnCours() as { type?: string; attaque?: string } | undefined;
   const id = m?.type === "attaque_detruite" && m.attaque ? jeu.bandesEcrites?.[m.attaque] : undefined;
   return new Set(id !== undefined && jeu.bataille.bandes.some((b) => b.id === id && b.pv > 0) ? [id] : []);

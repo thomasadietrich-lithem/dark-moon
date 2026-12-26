@@ -4,7 +4,7 @@
  */
 import { tr } from "../i18n/i18n";
 import { poserTexte } from "./pictostexte";
-import { OBJECTIFS, type EtatObjectif } from "../data/objectifs";
+import { OBJECTIFS, type EtatObjectif, type Objectif } from "../data/objectifs";
 import { poserRegistre } from "./registre";
 import { pictosMesure } from "../core/guide";
 import { picto, quandPicto } from "../render/pictos";
@@ -48,6 +48,9 @@ function icone(p: string, d: number): HTMLCanvasElement {
   quandPicto(p, "couleur", trace);
   return c;
 }
+
+/** Avancée affichée d'un objectif : « 2 / 5 », ou les jours restants d'un objectif à tenir (D178). */
+const compte = (o: Objectif, v: number): string => (o.reste ? tr("{n} jours").replace("{n}", String(o.but - v)) : `${v} / ${o.but}`);
 
 export class WidgetObjectif {
   readonly root = document.createElement("div");
@@ -226,7 +229,7 @@ export class WidgetObjectif {
       const t = document.createElement("span");
       poserTexte(t, tr(o.titre));
       const em = document.createElement("em");
-      em.textContent = i === cours && !tenu ? `${v} / ${o.but}` : tenu ? "✓" : "";
+      em.textContent = i === cours && !tenu ? compte(o, v) : tenu ? "✓" : "";
       if (tenu) em.className = "ok";
       it.append(m, t, em);
       defile.appendChild(it);
@@ -569,7 +572,7 @@ export class WidgetObjectif {
       this.prt.appendChild(l);
     }
     this.barre.style.width = `${(v / o.but) * 100}%`;
-    this.val.textContent = `${v} / ${o.but}`;
+    this.val.textContent = compte(o, v);
     this.root.classList.toggle("fait", i < 0);
   }
 }

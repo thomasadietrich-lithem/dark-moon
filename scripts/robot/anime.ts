@@ -10,7 +10,7 @@ import type { MesureGuide } from "../../src/core/guide";
 
 export interface Case { ressource?: string | null; aNous: boolean; cachee: boolean; citadelle: boolean; batie: boolean; brasero: boolean; escouade: boolean; ennemi: boolean; feu: boolean; /** Le joueur a déjà une escouade. */ escouadesLevees: boolean }
 
-const COMBAT = ["attaque_detruite", "bandes_detruites", "ennemis_elimines", "reprendre", "aucune_case_isolee", "tenir_lune", "lune"];
+const COMBAT = ["attaque_detruite", "bandes_detruites", "ennemis_elimines", "reprendre", "aucune_case_isolee", "tenir_lune", "survivre_lune", "lune"];
 const SOURCES: Record<string, string[]> = { nourriture: ["champs", "elevage", "pecheurs"], bois: ["scierie"], argile: ["briqueterie"], pierre: ["carriere"], fer: ["mine"] };
 
 const ressourcesDe = (m: MesureGuide): string[] => Object.keys(m.ressources ?? {}).concat(m.ressource ? [m.ressource] : []);
@@ -40,7 +40,7 @@ export function recherchesUtiles(m: MesureGuide): Set<string> {
 /** Cet élément de l'écran (nom de SELECTEURS) sert-il l'objectif ? */
 export function elementUtile(n: string, m: MesureGuide): boolean {
   if (n === "arbre") return recherchesUtiles(m).size > 0;
-  if (n === "lune") return ["tenir_lune", "lune", "attaque_detruite"].includes(m.type ?? "");
+  if (n === "lune") return ["tenir_lune", "survivre_lune", "lune", "attaque_detruite"].includes(m.type ?? "");
   if (n === "peur") return m.type === "peur_sous";
   if (n === "factions") return m.type === "factions_sous";
   if (n === "res_population") return m.type === "population";

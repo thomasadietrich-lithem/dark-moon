@@ -265,6 +265,7 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
     if (b !== undefined && (m.relier === undefined || b === e.maillon)) return mener([b], e);
     return e.maillon !== undefined && (e.prenable(e.maillon) || e.explorable(e.maillon)) ? { ...rien(), cases: [e.maillon] } : mener([], e);
   },
+  survivre_lune: (_, e) => plus({ ...rien(), ui: ["lune"] }, mener(e.bandes, e)),
   tenir_lune: (_, e) => plus({ ...rien(), ui: ["lune"] }, mener(e.bandes, e)),
   lune: (_, e) => plus({ ...rien(), ui: ["lune"] }, mener(e.bandes, e)),
   // une tour qu'on élève étage par étage : la case, puis son bouton ; rien pendant le chantier
@@ -304,7 +305,7 @@ export function pictosMesure(m: MesureGuide | undefined): string[] {
     case "escouade_postee": return ["revendiquee"];
     case "factions_sous": return ["#fioles"];
     case "peur_sous": return ["braseros"];
-    case "attaque_detruite": case "bandes_detruites": case "ennemis_elimines": case "reprendre": case "aucune_case_isolee": case "tenir_lune": return ["#crane"];
+    case "attaque_detruite": case "bandes_detruites": case "ennemis_elimines": case "reprendre": case "aucune_case_isolee": case "tenir_lune": case "survivre_lune": return ["#crane"];
     case "lune": return ["#lune"];
     case "renover_lieu": case "etages": return ["tour"];
     default: return [];
