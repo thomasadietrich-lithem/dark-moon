@@ -316,9 +316,15 @@ export class AnimatedMap {
     // du niveau 1 (son rectangle) était évité, et les champs des niveaux 2 et 3 sont bien plus grands ; on regarde
     // maintenant les pixels peints des trois niveaux autour du feu
     const noms = [1, 2, 3].map((n) => peintureCase(id, n)).filter((n): n is string => !!n);
+    // audit D175 (26/12, trous d'argile) : les fosses d'une briqueterie voisine débordent sur la région ; on évite aussi
+    // les dessins des régions voisines
+    const autres = this.voisinsTerre(id).flatMap((v) => [1, 2, 3].map((n) => peintureCase(v, n))).filter((n): n is string => !!n && !noms.includes(n));
     if (noms.some((n) => peintEn(n, f.x, f.y) === undefined)) return ancien; // dessin pas encore chargé : on recalculera
     if (!this.eau) return ancien; // D169 : masque de l'eau pas encore prêt, on recalculera
-    const peint = (x: number, y: number) => noms.reduce((n, nom, k) => n + (peintEn(nom, x, y) ? (k === 0 ? 3 : 1) : 0), 0);
+    const sol = this.sols.get("ete");
+    if (!sol || !sol.complete || !sol.naturalWidth) return ancien; // audit D175 : fosses pas encore lisibles
+    const peint = (x: number, y: number) =>
+      noms.reduce((n, nom, k) => n + (peintEn(nom, x, y) ? (k === 0 ? 3 : 1) : 0), 0) + autres.reduce((n, nom) => n + (peintEn(nom, x, y) ? 2 : 0), 0);
     const dedans = (x: number, y: number) => this.regionAt(x, y) === id;
     let mieux: [number, number] | null = null, note = -Infinity;
     // D176 (bâtiments +25 %, fil BÂTIMENTS 26/12) : plus de places essayées, plus loin du centre, pour rester hors du peint
@@ -552,9 +558,37 @@ export class AnimatedMap {
   }
   /** D169 : de l'eau sous le point ou à moins de 10 unités (le feu et sa vasque débordent un peu). */
   mouille(x: number, y: number): boolean {
-    if (this.surEau(x, y)) return true;
-    for (let q = 0; q < 8; q++) if (this.surEau(x + Math.cos((q * Math.PI) / 4) * 10, y + Math.sin((q * Math.PI) / 4) * 8)) return true;
+    if (this.surEau(x, y) || this.fosseEn(x, y)) return true;
+    for (let q = 0; q < 8; q++) {
+      const px = x + Math.cos((q * Math.PI) / 4) * 10, py = y + Math.sin((q * Math.PI) / 4) * 8;
+      if (this.surEau(px, py) || this.fosseEn(px, py)) return true;
+      // les fosses ont un bord d'argile rouge : on reste un peu plus loin de leur eau
+      if (this.fosseEn(x + Math.cos((q * Math.PI) / 4) * 17, y + Math.sin((q * Math.PI) / 4) * 13)) return true;
+    }
     return false;
+  }
+  /**
+   * Audit D175 (26/12, trous d'argile) : les fosses pleines d'eau des terres d'argile sont peintes dans le sol, pas dans
+   * le masque de l'eau. On les reconnaît à leur fond sombre gris-bleu (bleu au-dessus du rouge et du vert).
+   */
+  private fosses: Uint8Array | null = null;
+  private fossesDe: HTMLImageElement | null = null;
+  private fosseEn(mx: number, my: number): boolean {
+    const sol = this.sols.get("ete");
+    if (!sol || !sol.complete || !sol.naturalWidth) return false;
+    if (this.fossesDe !== sol) {
+      const c = canvas(MW, MH), g = c.getContext("2d", { willReadFrequently: true })!;
+      g.drawImage(sol, 0, 0, MW, MH);
+      const d = g.getImageData(0, 0, MW, MH).data, f = new Uint8Array(MW * MH);
+      for (let i = 0; i < MW * MH; i++) {
+        const r = d[i * 4], v = d[i * 4 + 1], b = d[i * 4 + 2];
+        if (r < 62 && v < 72 && b >= v && b - r >= 8 && this.eau?.[i] !== 1 && this.fiches[this.ids[i] - 1]?.biome === "argile") f[i] = 1;
+      }
+      this.fosses = f;
+      this.fossesDe = sol;
+    }
+    const x = Math.round(mx), y = Math.round(my);
+    return x >= 0 && y >= 0 && x < MW && y < MH && this.fosses![y * MW + x] === 1;
   }
   surEau(mx: number, my: number): boolean {
     const x = Math.round(mx), y = Math.round(my);
