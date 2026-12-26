@@ -2094,7 +2094,8 @@ function draw(): void {
     map.poids = dev.etat("saisons") === "cache" ? { printemps: 0, ete: 1, automne: 0, hiver: 0 } : poids(horloge.jour);
     // D149 (Thomas, 2026-12-26 : « le soleil devrait rester couché le temps de la Lune Noire ») : plus d'alternance jour et nuit
     // D174 (Thomas, 2026-12-26 19 h 03 : « La fin de la lune noire doit être progressive ») : le jour revient en fondu
-    map.nuit = Math.max(lisse(fondNoire), noireEnCours() ? lisse(fondNoire) : nuitDeLune(horloge.jour));
+    // (les règles gardent la vraie nuit ; le fondu ne sert qu'au dessin, plus bas)
+    map.nuit = noireEnCours() ? 1 : nuitDeLune(horloge.jour);
     map.pause = horloge.enPause;
     fixerAgeCitadelle(jeu.age);
     // s03 rév. 18 (Thomas, 2026-12-19 17 h 49) : la lune de sang tombe N mois après la fin d'un objectif, pas au calendrier
@@ -2156,7 +2157,8 @@ function draw(): void {
     {
       const f = map.sang ? map.nuit : 0;
       horloge.ralenti = 1 - 0.6 * f;
-      vignetteSang.style.opacity = (0.5 * f).toFixed(3);
+      // D174 : les bords rouges de la Lune Noire s'effacent avec l'aube (avant : coupés net, vu image par image)
+      vignetteSang.style.opacity = (0.5 * Math.max(f, map.sang ? 0 : lisse(fondNoire))).toFixed(3);
     }
     if (nuitSang && !dejaSang) {
       jeu.subir("luneDeSang", anneeDu(horloge.jour));
@@ -2378,8 +2380,18 @@ function draw(): void {
       if (t - menuDepuis > 1 || t - imageSousMenu < 0.25) { requestAnimationFrame(draw); return; }
       imageSousMenu = t;
     } else menuDepuis = 0;
+    // D174 : la teinte de sang de la carte s'efface aussi avec l'aube ; seulement pour le dessin, pas pour les règles
+    const sangVrai = map.sang, nuitVraie = map.nuit;
+    if (!sangVrai && fondNoire > 0.01) map.sang = true;
+    // la nuit de la carte ne s'éclaircit vraiment qu'en dessous de 0,7 : courbe au carré pour une aube régulière à l'œil
+    const aube = lisse(fondNoire) ** 2;
+    map.nuit = noireEnCours() ? Math.min(nuitVraie, Math.max(aube, nuitDeLune(horloge.jour))) : Math.max(nuitVraie, aube);
+    if (nuitEssai !== null) map.nuit = nuitEssai;
+    const nuitVue = map.nuit;
     map.draw(ctx, cam, t, dt);
-    ambiance.draw(ctx, cam.rx, cam.ry, cam.rw, cam.rh, map.nuit, map.sang, t, Math.min(dt, 0.1), horloge.enPause, lisse(fondNoire));
+    map.sang = sangVrai;
+    map.nuit = nuitVraie;
+    ambiance.draw(ctx, cam.rx, cam.ry, cam.rw, cam.rh, nuitVue, map.sang, t, Math.min(dt, 0.1), horloge.enPause, lisse(fondNoire));
     // cercle de sélection ouvert : la carte se voile pour ne pas surcharger (Thomas, 2026-12-16)
     voileRoue += ((radial?.ouvert ? 1 : 0) - voileRoue) * Math.min(1, dt * 8);
     if (voileRoue > 0.01) {
@@ -3170,6 +3182,8 @@ let noireCourante: { jour: number; annonce: number } | null = null;
 let noireEssai = false;
 /** D174 : 0 à 1, l'ambiance de la Lune Noire à l'écran (fondu à son lever et à son coucher). */
 let fondNoire = 0;
+/** Essais (window.darkmoon.nuitEssai) : force la nuit dessinée, pour mesurer l'aube image par image. */
+let nuitEssai: number | null = null;
 /** D174 : départ et arrivée doux (0 → 1). */
 function lisse(x: number): number {
   const v = Math.max(0, Math.min(1, x));
@@ -6790,6 +6804,7 @@ requestAnimationFrame(draw);
   menu: () => menu,
   arbre: () => arbre,
   noireEssai: (v: boolean) => { noireEssai = v; },
+  nuitEssai: (v: number | null) => { nuitEssai = v; },
   fleche: () => [flecheDbg, cartesDbg],
   centrer,
   jeu: () => jeu,
