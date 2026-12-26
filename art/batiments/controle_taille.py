@@ -39,9 +39,6 @@ def controler(tache):
     g = 1000 + rid
     routes = case.masque_routes(4, avec_ajouts=False)
     S = GENERATEURS[typ](case, N, g, caserne=0) if typ == "citadelle" else GENERATEURS[typ](case, N, g)
-    import scene
-    if scene.GROW != 1 and os.environ.get("DM_DESSERRER", "1") == "1":
-        scene.desserrer(S)
     T = case.T
     bats = [o for o in S.objets if o["type"] == "bat"]
     tot = np.zeros((T, T), np.int16)
@@ -57,7 +54,16 @@ def controler(tache):
     fx, fy = case.carte.info[rid]["x"] * 2 - case.x0, case.carte.info[rid]["y"] * 2 - case.y0
     e = ((xx - fx) / (PICTO_DX * 2)) ** 2 + ((yy - (fy - (PICTO_HAUT - PICTO_BAS))) / (PICTO_HAUT + PICTO_BAS)) ** 2
     picto = e < 1
-    r = {"nom": nom, "n_bat": len(bats), "surface": int(occ.sum()),
+    # enceintes de la citadelle : points du mur hors de la région (dilatée de 3 px)
+    mur = 0
+    for o in S.objets:
+        if o["type"] == "enceinte":
+            for k in range(360):
+                a = k / 360 * 2 * math.pi
+                X, Y = int(o["x"] + o["r"] * math.cos(a)), int(o["y"] + o["r"] * math.sin(a))
+                if not (0 <= X < T and 0 <= Y < T) or not reg[Y, X]:
+                    mur += 1
+    r = {"nom": nom, "mur_hors": mur, "n_bat": len(bats), "surface": int(occ.sum()),
          "bat_bat": int((tot > 1).sum()), "eau": int((occ & case.eau).sum()), "route": int((occ & routes).sum()),
          "hors_region": int((occ & ~reg).sum()), "picto": int((occ & picto).sum()), "champ": int((occ & champs).sum())}
     return r
@@ -69,9 +75,16 @@ if __name__ == "__main__":
     info = json.load(open((var or os.path.join(ICI, "..", "export") + "/") + "regions.json"))
     taches = [(r["id"], TYPE[r["ressource"]], N, f"case{r['id']}_{N}") for r in info if r["ressource"] in TYPE and r["id"] != cit for N in (1, 2, 3)]
     if not var:
-        taches += [(cit, "citadelle", (C, M, 5), f"citadelle_{C}_{M}") for C in (1, 3, 5) for M in (0, 3, 5)]
+        taches += [(cit, "citadelle", (C, M, 5), f"citadelle_{C}_{M}") for C in (1, 2, 3, 4, 5) for M in (0, 1, 2, 3, 4, 5)]
         for autre in [int(x) for x in os.environ.get("CITADELLES_EN_PLUS", "").split(",") if x.strip()]:
-            taches += [(autre, "citadelle", (C, M), f"cit{autre}_{C}_{M}") for C in (1, 3) for M in (0, 5)]
+            taches += [(autre, "citadelle", (C, M), f"cit{autre}_{C}_{M}") for C in (1, 2, 3) for M in (0, 1, 2, 3, 4, 5)]
     with ProcessPoolExecutor(max_workers=int(os.environ.get("JOBS", "4"))) as ex:
         res = list(ex.map(controler, taches))
     json.dump(res, sys.stdout, ensure_ascii=False)
+    # D176 : contrôle BLOQUANT (seuils absolus, px de sol 2560) : sortie 1 si une scène dépasse
+    SEUILS = {"bat_bat": 30, "eau": 30, "route": 40, "hors_region": 12, "mur_hors": 0}
+    mauvais = [(x["nom"], k, x[k]) for x in res for k, s_ in SEUILS.items() if x[k] > s_]
+    print(f"\n{len(res)} scènes, {len(mauvais)} dépassements", file=sys.stderr)
+    for m in mauvais[:40]:
+        print("  ", *m, file=sys.stderr)
+    sys.exit(1 if mauvais else 0)

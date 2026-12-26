@@ -434,6 +434,10 @@ def citadelle(case, N, g, caserne=1):
         zone = case.terre
     ax, ay = point_ancre(case, rng, masque=zone, prefer=(case.cx, case.cy), marge=2)
     PAS = 30 * GROW                            # largeur d'une couche (mur + cour de maisons) ; D176 : suit la taille
+    # D176 : l'enceinte extérieure reste dans la case (jamais sur la case voisine) : on resserre les couches s'il le faut
+    lim = min(case.dbord[int(ay), int(ax)], 999) - 4
+    if C > 1 and 12 * GROW + PAS * (C - 1) > lim:
+        PAS = max(18.0, (lim - 12 * GROW) / (C - 1))
     murs = [12 * GROW + PAS * k for k in range(C)]    # rayons des enceintes
     h_mur = 4 + 1.4 * C + 0.9 * renfort
     portes = [0.2 + math.pi * 0.5, 0.2 + math.pi * 1.25, 0.2 + math.pi * 1.85]
@@ -699,3 +703,19 @@ def _avec_maisons(gen):
 
 for _k in ("champs", "elevage", "peche", "scierie", "briqueterie", "carriere", "mine"):
     GENERATEURS[_k] = _avec_maisons(GENERATEURS[_k])
+
+
+
+# D176 : bâtiments agrandis (DM_GROW ≠ 1) : chaque scène est desserrée à la sortie du générateur
+# (exporter.py, exporter_ruines.py et controle_taille.py voient donc exactement la même scène)
+if GROW != 1:
+    from scene import desserrer as _desserrer
+
+    def _desserre(gen):
+        def f(*a, **k):
+            S = gen(*a, **k)
+            _desserrer(S)
+            return S
+        return f
+    for _k in list(GENERATEURS):
+        GENERATEURS[_k] = _desserre(GENERATEURS[_k])

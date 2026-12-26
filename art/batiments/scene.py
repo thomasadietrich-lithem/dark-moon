@@ -724,20 +724,20 @@ def desserrer(S, iters=120):
         bouge = False
         for i, a in enumerate(bats):
             fx = fy = 0.0
-            ra = max(a["w"], a["l"]) * 0.5
+            ra = math.hypot(a["w"], a["l"]) * 0.5        # demi-diagonale : les coins tournés comptent aussi
             for j, b in enumerate(bats):
                 if i == j:
                     continue
-                rb = max(b["w"], b["l"]) * 0.5
+                rb = math.hypot(b["w"], b["l"]) * 0.5
                 dx, dy = a["x"] - b["x"], a["y"] - b["y"]
                 d = math.hypot(dx, dy) or 0.01
-                pen = (ra + rb) * 0.86 + 0.8 - d
+                pen = (ra + rb) * 0.9 + 0.8 - d
                 if pen > 0:
                     fx += dx / d * pen * 0.5
                     fy += dy / d * pen * 0.5
             xi, yi = int(min(T - 1, max(0, a["x"]))), int(min(T - 1, max(0, a["y"])))
-            if dist[yi, xi] < ra * 0.8:
-                pen = ra * 0.8 - dist[yi, xi]
+            if dist[yi, xi] < ra + 0.5:
+                pen = ra + 0.5 - dist[yi, xi]
                 n = math.hypot(gx[yi, xi], gy[yi, xi]) or 1
                 fx += gx[yi, xi] / n * pen * 0.5
                 fy += gy[yi, xi] / n * pen * 0.5
@@ -745,12 +745,52 @@ def desserrer(S, iters=120):
                 ox, oy = orig[i]
                 nx, ny = a["x"] + max(-1, min(1, fx)), a["y"] + max(-1, min(1, fy))
                 k = math.hypot(nx - ox, ny - oy)
-                if k > 9:
-                    nx, ny = ox + (nx - ox) * 9 / k, oy + (ny - oy) * 9 / k
+                if k > 12:
+                    nx, ny = ox + (nx - ox) * 12 / k, oy + (ny - oy) * 12 / k
                 a["x"], a["y"] = nx, ny
                 bouge = True
         if not bouge:
             break
+    # dernière passe : un bâtiment encore en conflit cherche la place libre la plus proche (anneaux jusqu'à 20 px)
+    from PIL import Image as _I0, ImageDraw as _D0
+
+    def _pied(o, x, y, marge=0.0):
+        im = _I0.new("L", (T, T), 0)
+        ca_, sa_ = math.cos(o["ang"]), math.sin(o["ang"])
+        w_, l_ = o["w"] / 2 + marge, o["l"] / 2 + marge
+        _D0.Draw(im).polygon([(x + u * ca_ - v * sa_, y + u * sa_ + v * ca_) for u, v in ((-w_, -l_), (w_, -l_), (w_, l_), (-w_, l_))], fill=1)
+        return np.asarray(im).astype(bool)
+    interdit2 = ndimage.binary_dilation(interdit, iterations=1)
+    for i, a in enumerate(bats):
+        autres = np.zeros((T, T), bool)
+        for j, b in enumerate(bats):
+            if j != i:
+                autres |= _pied(b, b["x"], b["y"])
+        bloque = interdit2 | autres
+        if not (_pied(a, a["x"], a["y"]) & bloque).any():
+            continue
+        trouve = None
+        for rr in range(1, 21):
+            for k in range(max(8, rr * 4)):
+                t = k / max(8, rr * 4) * 2 * math.pi
+                x, y = a["x"] + rr * math.cos(t), a["y"] + rr * math.sin(t)
+                if (_pied(a, x, y, 0.5) & bloque).sum() == 0:
+                    trouve = (x, y)
+                    break
+            if trouve:
+                break
+        if trouve:
+            a["x"], a["y"] = trouve
+        elif (_pied(a, a["x"], a["y"]) & bloque).sum() > 20:
+            a["_retire"] = True          # aucune place propre : une cabane de moins plutôt qu'un toit dans l'eau
+    for o0, b in zip(orig, bats):
+        b["_o"] = o0
+    for a in [b for b in bats if b.get("_retire")]:
+        S.objets.remove(a)
+        rr = max(a["w"], a["l"]) * 0.75
+        S.lumieres = [L for L in S.lumieres if math.hypot(L[0] - a["x"], L[1] - a["y"]) > rr]
+        S.fumees = [F for F in S.fumees if math.hypot(F[0] - a["x"], F[1] - a["y"]) > rr]
+    bats = [b for b in bats if not b.get("_retire")]
     # les champs reculent autour des bâtiments agrandis (jamais un toit posé sur les sillons)
     from PIL import Image as _I, ImageDraw as _D
     pied = _I.new("L", (T, T), 0); dr = _D.Draw(pied)
@@ -766,7 +806,8 @@ def desserrer(S, iters=120):
             else:
                 m2 = msk.copy(); m2[pied] = 0; S.sols[k] = (sorte, m2, opt)
     # les petits objets posés contre un bâtiment le suivent ; les lumières des fenêtres aussi
-    for o0, a in zip(orig, bats):
+    for a in bats:
+        o0 = a.pop("_o")
         dx, dy = a["x"] - o0[0], a["y"] - o0[1]
         if abs(dx) + abs(dy) < 0.01:
             continue
@@ -775,4 +816,4 @@ def desserrer(S, iters=120):
             if o["type"] != "bat" and math.hypot(o["x"] - o0[0], o["y"] - o0[1]) < rr:
                 o["x"] += dx; o["y"] += dy
         S.lumieres = [(x + dx, y + dy, z, s) if math.hypot(x - o0[0], y - o0[1]) < rr else (x, y, z, s) for x, y, z, s in S.lumieres]
-        S.fumees = [(x + dx, y + dy, z) if math.hypot(x - o0[0], y - o0[1]) < rr else (x, y, z) for x, y, z in S.fumees]
+        S.fumees = [(F[0] + dx, F[1] + dy) + tuple(F[2:]) if math.hypot(F[0] - o0[0], F[1] - o0[1]) < rr else F for F in S.fumees]
