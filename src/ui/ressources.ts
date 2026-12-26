@@ -148,13 +148,13 @@ export class BarreRessources {
       .res .flk svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
       @keyframes flk{0%,100%{opacity:1}50%{opacity:.35}}
       .res .zero .nb,.res .zero .nb b{color:#ff5a46!important}
-      .res .trop .nb,.res .trop .nb b{color:#ff5a46!important}
+      .res button:not(.pop).trop .nb,.res button:not(.pop).trop .nb b{color:#ff5a46!important}
       .res button.trop,.res button.pleine{border-radius:8px}
       .res button.trop{animation:d140r 1.3s ease-in-out infinite}
       .res button.pleine{animation:d140o 1.3s ease-in-out infinite}
       .res button.trop .cai,.res button.pleine .cai{animation:d140c 1.3s ease-in-out infinite!important;width:28px;height:28px;top:-17px}
-      @keyframes d140r{0%,100%{box-shadow:inset 0 0 0 2px rgba(255,90,70,.95),0 0 10px 1px rgba(255,70,50,.75)}50%{box-shadow:inset 0 0 0 2px rgba(255,90,70,.25),0 0 2px 0 rgba(255,70,50,0)}}
-      @keyframes d140o{0%,100%{box-shadow:inset 0 0 0 2px rgba(255,170,60,.95),0 0 10px 1px rgba(255,150,40,.75)}50%{box-shadow:inset 0 0 0 2px rgba(255,170,60,.25),0 0 2px 0 rgba(255,150,40,0)}}
+      @keyframes d140r{0%,100%{box-shadow:inset 0 0 0 3px rgba(255,90,70,1),0 0 14px 3px rgba(255,70,50,.85)}50%{box-shadow:inset 0 0 0 2px rgba(255,90,70,.25),0 0 2px 0 rgba(255,70,50,0)}}
+      @keyframes d140o{0%,100%{box-shadow:inset 0 0 0 3px rgba(255,170,60,1),0 0 14px 3px rgba(255,150,40,.85)}50%{box-shadow:inset 0 0 0 2px rgba(255,170,60,.25),0 0 2px 0 rgba(255,150,40,0)}}
       @keyframes d140c{0%,100%{transform:scale(1.15)}50%{transform:scale(.9)}}
       @keyframes baisse{0%{transform:translateX(0)}15%{transform:translateX(-3px)}30%{transform:translateX(3px)}45%{transform:translateX(-2px)}60%{transform:translateX(2px)}100%{transform:translateX(0)}}
       @keyframes morts{0%,60%{background:rgba(170,30,30,.85);border-color:#ff5a46;box-shadow:0 0 16px rgba(255,60,40,.7)}100%{}}
@@ -390,7 +390,9 @@ export class BarreRessources {
       } else if (ca) ca.remove();
       // D140 (Thomas, 2026-12-26 : « Quand les quantité dépassent les stocks le texte doit être en rouge ») : réserve au-dessus de sa place
       c.el.classList.toggle("trop", taux > 1.001);
-      c.el.classList.toggle("pleine", taux >= 0.995 && taux <= 1.001);
+      // D140 bis (Thomas, 26/12 17 h 36 : « Non je ne la vois pas ») : à 100 % pile, l'alerte ne durait que quelques
+      // secondes par partie (la consommation fait vite redescendre) ; elle s'allume maintenant dès 90 % de la place
+      c.el.classList.toggle("pleine", taux >= 0.9 && taux <= 1.001);
       c.nb.textContent = ok ? (c.fill && !this.tel ? `${v}/${fmt(e.capacite[s])}` : String(v)) : "";
       // ressource en danger (elle s'épuise en moins de deux mois) : la ligne s'allume en rouge (interface téléphone)
       const manque = e.consommation[s] - e.production[s];
@@ -407,6 +409,10 @@ export class BarreRessources {
         const trop = v - e.logement;
         c.el.classList.toggle("logis1", trop > 0 && trop <= Math.max(3, e.logement * 0.25));
         c.el.classList.toggle("logis2", trop > Math.max(3, e.logement * 0.25));
+        // D161 (Thomas, 26/12 17 h 35 : « Faudrait les étendre à la population aussi ») : même bord que les réserves,
+        // orange quand tous les logements sont pris, rouge dès qu'il y a des sans-logis
+        c.el.classList.toggle("trop", trop > 0);
+        c.el.classList.toggle("pleine", trop === 0 && e.logement > 0);
         // C223 (Thomas, 2026-12-19 11 h 27) : deux chiffres, les logés puis ceux qui dorment dehors
         // C233 : jauge en 3 segments (logés | places libres | sans-logis) et « population/places »
         if (c.fill) {

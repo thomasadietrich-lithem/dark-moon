@@ -5753,15 +5753,66 @@ function bandesSurBrume(g: CanvasRenderingContext2D, liste: DispoBande[], annonc
   for (const d of liste) if (d.b.dort && d.b.vers === undefined && !d.colonne && (d.a ?? 1) >= 1) dessinerZzz(g, d.x, d.y, t, px);
 }
 
+/**
+ * D156 (Thomas, 2026-12-26, choix E) : la ou les bandes que l'objectif en cours demande d'abattre portent une aura
+ * rouge qui pulse ; cachées dans la brume, une lueur ronde pulse sur leur région (la bande reste invisible).
+ */
+function bandesVisees(): Set<number> {
+  const m = mesureEnCours() as { type?: string; attaque?: string } | undefined;
+  const id = m?.type === "attaque_detruite" && m.attaque ? jeu.bandesEcrites?.[m.attaque] : undefined;
+  return new Set(id !== undefined && jeu.bataille.bandes.some((b) => b.id === id && b.pv > 0) ? [id] : []);
+}
+const pulseVisee = (t: number): number => 0.6 + 0.4 * (0.5 + 0.5 * Math.sin((t * 2 * Math.PI) / 1.3));
+let auraToile: HTMLCanvasElement | null = null;
+function auraVisee(g: CanvasRenderingContext2D, d: DispoBande, t: number, px: number): void {
+  const T = Math.ceil(170 * px), c = (auraToile ??= document.createElement("canvas"));
+  if (c.width !== T) { c.width = T; c.height = T; }
+  const a = c.getContext("2d")!;
+  a.setTransform(1, 0, 0, 1, 0, 0);
+  a.clearRect(0, 0, T, T);
+  a.save();
+  a.translate(T / 2 - d.x, T * 0.6 - d.y);
+  dessinerBande(a, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined, d.dir, { dort: !!d.b.dort, px, sansOeil: true });
+  a.restore();
+  a.globalCompositeOperation = "source-in";
+  a.fillStyle = "#dc2828";
+  a.fillRect(0, 0, T, T);
+  a.globalCompositeOperation = "source-over";
+  g.save();
+  g.globalAlpha = pulseVisee(t);
+  g.filter = `blur(${9 * px}px)`;
+  for (let k = 0; k < 2; k++) g.drawImage(c, d.x - T / 2, d.y - T * 0.6);
+  g.restore();
+}
+function lueurVisee(g: CanvasRenderingContext2D, id: number, t: number, px: number): void {
+  const f = map.fiches[id];
+  if (!f) return;
+  const R = 46 * px, gr = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, R);
+  const a = 0.47 * pulseVisee(t);
+  gr.addColorStop(0, `rgba(220,40,40,${a})`);
+  gr.addColorStop(0.55, `rgba(220,40,40,${a * 0.55})`);
+  gr.addColorStop(1, "rgba(220,40,40,0)");
+  g.fillStyle = gr;
+  g.beginPath();
+  g.arc(f.x, f.y, R, 0, Math.PI * 2);
+  g.fill();
+}
+
 /** Une bande visible (au repos ou en colonne). */
 function dessinerUneBande(g: CanvasRenderingContext2D, d: DispoBande, t: number, px: number, jour: number): void {
   if (d.colonne) {
     // en marche : en colonne lâche sur son chemin, jamais sur l'eau (Thomas, 2026-12-17)
     const c = d.colonne;
+    if (bandesVisees().has(d.b.id)) {
+      const R = 34 * px, a = pulseVisee(t), gr = g.createRadialGradient(d.x, d.y, 0, d.x, d.y, R);
+      gr.addColorStop(0, `rgba(220,40,40,${0.55 * a})`); gr.addColorStop(1, "rgba(220,40,40,0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(d.x, d.y, R, 0, Math.PI * 2); g.fill();
+    }
     dessinerColonne(g, d.b.famille, MEMBRES_CRANES[Math.min(5, d.b.cranes)], (r) => map.pointRecul(c.ch, c.L, r), t, d.b.id, (x, y) => !map.surEau(x, y));
     cranesSous(g, d.b.cranes, d.x, d.y + 14, px);
     return;
   }
+  if (bandesVisees().has(d.b.id)) auraVisee(g, d, t, px);
   g.globalAlpha = d.a ?? 1;
   // C453 : endormie (bannière couchée, brume bleue, z z z), réveil (anneaux rouges et « ! »), active (œil rouge)
   const depuisEveil = d.b.eveilA !== undefined ? jour - d.b.eveilA : 99;
@@ -5782,6 +5833,8 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   const guet = new Set<number>();
   for (const tr0 of jeu.tours ?? []) for (const v of map.voisins(tr0)) { guet.add(v); for (const w of map.voisins(v)) guet.add(w); }
   const vu = (id: number) => !map.hidden.has(id) || guet.has(id);
+  // D156 : bande visée cachée dans la brume : lueur ronde sur sa région, au-dessus de la brume
+  if (couche === "brume") for (const id of bandesVisees()) { const b = B.bandes.find((x) => x.id === id); if (b && !vu(b.tuile) && (b.vers === undefined || !vu(b.vers))) lueurVisee(g, b.tuile, t, px); }
   // récolte des escouades au repos : un petit « +1 » et le picto de la ressource qui montent doucement
   if (couche === "brume" && recoltes.length) {
     const now = performance.now() / 1000;
@@ -6626,6 +6679,9 @@ requestAnimationFrame(draw);
   calendrier: () => jeu.calendrier,
   fenetres: () => fenetresOuvertes.slice(),
   /** C504 : état de chaque bande pour le débogage (atelier, essais) : repos, annonce, marche, combat, sommeil. */
+  /** D156 : bandes que l'objectif en cours demande d'abattre. */
+  visees: () => [...bandesVisees()],
+  mesureEnCours: () => mesureEnCours(),
   dispoBandes: () => dispoBandes.liste.map((d) => ({ id: d.b.id, x: Math.round(d.x), y: Math.round(d.y), ombre: d.ombre, nuage: d.nuage })),
   /** C550 : bandes dont la flèche d'annonce est dessinée. */
   annoncesBandes: () => dispoBandes.annonces.map((a) => ({ id: a.b.id, de: a.b.tuile, vers: a.b.vers })),

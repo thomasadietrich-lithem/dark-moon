@@ -1,6 +1,12 @@
 # Journal des versions
 
 
+## Prochain export
+- D156 (Thomas, 26/12, choix E) : la bande à abattre pour l'objectif en cours porte une aura rouge qui pulse ; cachée dans la brume, une lueur rouge ronde pulse sur sa région.
+- D140 bis (Thomas, 26/12 : « Non je ne la vois pas ») : le bord orange des réserves s'allume dès 90 % de la place (à 100 % pile il ne durait que quelques secondes), bords plus épais.
+- D161 (Thomas, 26/12) : même bord pour la population, orange quand tous les logements sont pris, rouge dès qu'il y a des sans-logis.
+- D159 (Thomas, 26/12, sceau A) : le sceau d'objectif accompli porte une coche gravée au lieu de la couronne.
+
 ## 0.0.451
 - D147, D148, D150 (fil ÉVÉNEMENTS) : la Lune Noire du chapitre 5 lance vraiment ses assauts et dure jusqu'au dernier objectif ; contrôle du robot (Lune Noire sans assaut, trop courte, profil casanier).
 - D153 (Thomas, 26/12 : « le village de Mao, il a l'air énorme ») : les lieux des parties libres ont tous la même taille visible (environ 140 px), le Bourg de Mahaut perd 38 %.

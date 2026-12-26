@@ -26,11 +26,11 @@ const CSS = `
 body.menuon .objfete,body.menuon .fsceau,body.menuon .fmot,body.menuon .fetin,body.menuon .fvol{display:none}
 @media (prefers-reduced-motion:reduce){.fetin,.fvol{display:none}}`;
 
-/** Cire rouge au bord irrégulier, couronne et croissant du jeu. */
+/** Cire rouge au bord irrégulier, coche gravée (D159 : la couronne est l'emblème des Aristocrates). */
 const SCEAU = `<svg viewBox="0 0 64 64"><defs><radialGradient id="fcire" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#e0584a"/><stop offset=".5" stop-color="#ad2a22"/><stop offset="1" stop-color="#6d1412"/></radialGradient></defs>
 <path d="M32 3c6 0 8 4 13 6s10 3 12 9-1 9 1 14 4 8 1 14-9 5-13 9-8 7-14 6-8-4-14-5-11-2-14-8 1-10 0-15-4-9-1-15 9-5 14-9 9-6 15-6z" fill="url(#fcire)"/>
 <circle cx="32" cy="32" r="20" fill="none" stroke="#5c100f" stroke-width="1.6" opacity=".75"/><circle cx="32" cy="33" r="20" fill="none" stroke="#f08a78" stroke-width=".7" opacity=".5"/>
-<g fill="#ffdf9a" stroke="#5c100f" stroke-width="1" stroke-linejoin="round"><path d="M19.5 41.5 17.5 26l7.5 6.5L32 20.5l7 12 7.5-6.5-2 15.5z"/><path d="M20.5 43.6h23v3h-23z"/></g></svg>`;
+<path d="M21 33.5l7.5 7.5L44 24.5" fill="none" stroke="#5c100f" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 33.5l7.5 7.5L44 24.5" fill="none" stroke="#ffdf9a" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 let pose = false;
 export interface GainFete { picto: string; quantite: number; cible: Element | null }
