@@ -1,6 +1,8 @@
 # Journal des versions
 
 ## Prochain export
+- D188 (Thomas, 26/12) : tant qu'une réserve est pleine, chaque région qui la produit montre une petite pastille (jauge rouge à gauche, picto à droite) ; elle s'efface dès qu'il y a de la place.
+- D189 (Thomas, 26/12) : une région découverte au loin (quête, éclaireur) reste visible mais n'ouvre plus l'exploration de ses voisines ; seule la zone reliée à la citadelle le fait.
 - D180 (Thomas, 26/12) : l'étiquette du lieu visé (Ferme aux six couverts, Basse-Rive…) se montre une seule fois, 6 s, puis revient seulement quand on touche la région ; le chevron reste.
 - D181, D186 : la roue ne montre plus deux recherches de Brasero ; la tour de guet n'apparaît qu'à l'âge de la pierre (âge III), avec son picto.
 - D182 : nouvelle corne de « Provoquer », en couleur.

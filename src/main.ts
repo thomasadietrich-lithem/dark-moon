@@ -5100,6 +5100,41 @@ function escouadeEngagee(e: { tuile: number; vers?: number }): boolean {
   return !!B.combatSur(e.tuile) || B.soutiens.some((s) => s.camp === "allie" && !s.citadelle && s.de === e.tuile);
 }
 
+/**
+ * D188 (Thomas, 2026-12-26 21 h 07 : « Le C, mais alors sur mobile, il faut que la jauge soit sur le côté gauche ») : tant
+ * qu'une réserve est pleine, chaque région qui la produit montre une petite pastille sombre, jauge rouge pleine à gauche
+ * et picto de la ressource à droite. Elle disparaît d'elle-même dès qu'il y a de la place ; ni fenêtre ni son (D180).
+ */
+function dessinerStockPlein(g: CanvasRenderingContext2D, px: number, vu: (id: number) => boolean): void {
+  const pleins = new Set(STOCKS.filter((k) => k !== "population" && Number.isFinite(jeu.capacite(k)) && jeu.stocks[k] >= jeu.capacite(k)));
+  if (!pleins.size) return;
+  for (const p of jeu.productionParCase()) {
+    if (!pleins.has(p.stock) || !vu(p.tuile)) continue;
+    const f = map.fiches[p.tuile];
+    if (!f) continue;
+    const W = 40 * px, H = 28 * px, x = f.x + 14 * px, y = f.y - 46 * px;
+    g.save();
+    g.fillStyle = "rgba(16,13,22,.86)";
+    g.strokeStyle = "rgba(255,255,255,.18)";
+    g.lineWidth = 1 * px;
+    g.beginPath();
+    g.roundRect(x, y, W, H, 7 * px);
+    g.fill();
+    g.stroke();
+    // jauge verticale pleine, à gauche
+    g.fillStyle = "rgba(255,255,255,.12)";
+    g.beginPath();
+    g.roundRect(x + 5 * px, y + 4 * px, 6 * px, H - 8 * px, 3 * px);
+    g.fill();
+    g.fillStyle = "#d8402e";
+    g.beginPath();
+    g.roundRect(x + 5 * px, y + 4 * px, 6 * px, H - 8 * px, 3 * px);
+    g.fill();
+    picto(g, PICTO_STOCK[p.stock], x + 26 * px, y + H / 2, 10 * px, 1, "couleur");
+    g.restore();
+  }
+}
+
 /** C551 : bannières « Attaque surprise » posées sur la carte (4 s). */
 const surprisesVues: { tuile: number; t0: number }[] = [];
 function dessinerSurprises(g: CanvasRenderingContext2D, px: number): void {
@@ -6012,6 +6047,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   const vu = (id: number) => !map.hidden.has(id) || guet.has(id);
   // D156 : bande visée cachée dans la brume : lueur ronde sur sa région, au-dessus de la brume
   if (couche === "brume") for (const id of bandesVisees()) { const b = B.bandes.find((x) => x.id === id); if (b && !vu(b.tuile) && (b.vers === undefined || !vu(b.vers))) lueurVisee(g, b.tuile, t, px); }
+  if (couche === "brume") dessinerStockPlein(g, px, vu);
   // récolte des escouades au repos : un petit « +1 » et le picto de la ressource qui montent doucement
   if (couche === "brume" && recoltes.length) {
     const now = performance.now() / 1000;

@@ -1754,7 +1754,26 @@ export class AnimatedMap {
     if (this.hidden.size === this.fiches.length) return true;
     // frontière terrestre commune (ou un pont) avec une case déjà explorée, possédée ou non (Thomas, 2026-12-17)
     // un lac exploré se traverse en barque (Thomas, 2026-12-17 20 h 23) : on explore aussi l'autre rive
-    return this.accesVers(id).some((j) => !this.hidden.has(j));
+    // D189 (Thomas, 2026-12-26 21 h 06 : « Quand je suis la découverte à l'autre bout de la carte pour un objectif de quête,
+    // je ne devrais pas pouvoir explorer ce qu'il y a autour ») : seule la zone découverte reliée à la citadelle ouvre
+    // l'exploration ; une région dévoilée au loin reste visible, mais n'ouvre pas ses voisines.
+    const zone = this.zoneCitadelle();
+    return this.accesVers(id).some((j) => !this.hidden.has(j) && (!zone || zone.has(j)));
+  }
+
+  private zoneCache: { cle: string; ens: Set<number>; hidden: Set<number> } | null = null;
+  /** Régions découvertes reliées à la citadelle (par terre, pont ou barque) ; null sans citadelle. */
+  zoneCitadelle(): Set<number> | null {
+    if (this.citadelle < 0 || this.hidden.has(this.citadelle)) return null;
+    const cle = `${this.hidden.size}:${this.citadelle}`;
+    if (this.zoneCache && this.zoneCache.cle === cle && this.zoneCache.hidden === this.hidden) return this.zoneCache.ens;
+    const ens = new Set<number>([this.citadelle]), file = [this.citadelle];
+    while (file.length) {
+      const i = file.pop()!;
+      for (const j of this.accesVers(i)) if (!this.hidden.has(j) && !ens.has(j)) { ens.add(j); file.push(j); }
+    }
+    this.zoneCache = { cle, ens, hidden: this.hidden };
+    return ens;
   }
 
   /** Ouvre une contrée fermée que le scénario dévoile (la tour de la mission 1, un gain « explore »). */
