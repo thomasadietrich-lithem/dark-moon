@@ -44,8 +44,7 @@ const CSS = `
 .evt .main,.evt .side{z-index:1;min-width:0}
 .evt .side{display:flex;align-items:center;justify-content:center;grid-column:1;grid-row:1/4;align-self:start}
 .evt .side img,.evt .side canvas.grav{width:200px;height:200px;margin:0;mix-blend-mode:multiply;object-fit:contain}
-/* D187 (Thomas, 2026-12-26 : « collision et crop entre les zones de texte et les illustrations sur mobile ») : l'illustration
-   ne déborde plus de sa colonne (les marges négatives la faisaient sortir de la feuille et toucher le texte) */
+/* D187: illustration kept inside its column (no negative margins) */
 /* gravure en haut à gauche face au titre et au texte, tuiles de décision sur toute la largeur (Thomas, 2026-12-18 10 h 06) */
 .evt .main{display:contents}
 .evt .main>*{position:relative;z-index:1}
