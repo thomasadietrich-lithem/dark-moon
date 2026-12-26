@@ -519,6 +519,8 @@ export class Bataille {
       // C329 : toute bande attaque une case du joueur où elle se tient, même celles qui ne corrompent pas ailleurs
       const cor = CORRUPTION[b.famille] ?? (carte.possede(b.tuile) ? ATTAQUE_TERRES : undefined);
       if (!cor || !b.corrompt || b.vers !== undefined || this.combatSur(b.tuile) || this.eau(b.tuile)) continue;
+      // D137 : chapitres 1 à 3, la corruption ne gagne aucune région libre (la bande y reste, sans la souiller)
+      if (this.sansExtension && !carte.possede(b.tuile)) continue;
       sous.add(b.tuile);
       const avant = this.corruption[b.tuile] ?? 0;
       if (avant >= 100) continue;
@@ -777,6 +779,11 @@ export class Bataille {
   }
   /** C543 : cases d'eau (lacs), posées à chaque avance ; jamais un but de marche. */
   private eau: (id: number) => boolean = () => false;
+  /**
+   * D137 (Thomas, 2026-12-26 : « Chapitre 1,2,3 on devrait pas voir la corruption s'étendre ») : aucune région libre ne
+   * se corrompt ; les régions corrompues du départ le restent, et une bande peut toujours prendre une de nos régions.
+   */
+  sansExtension = false;
   /** C549 : la bande bloquée `b` rejoint `o` ; `o` garde le but le plus important (citadelle, puis but écrit). */
   private fusionner(b: Bande, o: Bande, jour: number): void {
     const pv = o.pv + Math.max(0, b.pv);

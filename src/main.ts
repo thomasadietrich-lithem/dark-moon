@@ -3758,6 +3758,7 @@ function combats(): void {
   // D91 (Thomas, 2026-12-24 17 h 08 : « Il ne devrait pas y avoir la possibilité pour un ennemi d'aller sur un lac en
   // été ») : hors gel, une bande restée sur un lac regagne tout de suite la rive la plus proche, et aucune ne marche vers un lac
   if (!map.gele) horsDuLac(B.bandes);
+  B.sansExtension = jeu.mode === "campagne" && (jeu.mission ?? 1) <= 3;
   hordeIntrouvable();
   const morts = B.avance(horloge.jour, jeu.escouades, jeu.rangMilitaire, graphe);
   // C590 : une escouade croisée par une bande revient sur sa case en marchant, depuis l'endroit où elle est
