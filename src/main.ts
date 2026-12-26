@@ -2906,7 +2906,13 @@ const graphe = {
     const p = positions().get(e.id);
     if (!p || Math.hypot(p.x - q[0], p.y - q[1]) > CONTACT_TROUPES) return null;
     const ici = map.regionAt(p.x, p.y);
-    return ici !== null && ici !== undefined && !map.caseDEau(ici) && (ici === b.tuile || ici === b.vers) ? ici : b.tuile;
+    // D166 (Thomas, 2026-12-26 17 h 54 : « nos troupes se sont croisées et pourtant le combat s'est téléporté sur la case
+    // du dessous ») : la mêlée se fait là où l'on voit les deux troupes se toucher, dans une région de l'une ou de l'autre ;
+    // avant, un contact dans la région de l'escouade renvoyait le combat sur la case de la bande, même dessinée ailleurs
+    const es = jeu.escouades.find((x) => x.id === e.id);
+    const siennes = [b.tuile, b.vers, es?.tuile, es?.vers];
+    if (ici !== null && ici !== undefined && !map.caseDEau(ici) && siennes.includes(ici)) return ici;
+    return es && !map.caseDEau(es.tuile) ? es.tuile : b.tuile;
   },
 };
 /** Distance (unités de carte) sous laquelle une escouade en marche et une bande se battent. */

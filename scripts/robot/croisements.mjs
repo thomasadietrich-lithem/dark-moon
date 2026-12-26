@@ -65,7 +65,7 @@ async function unePartie(nav, adresse, qui) {
         if (suite !== undefined) { bd.cible = suite; bd.vers = suite; bd.depart = jour + dec; bd.arrivee = bd.depart + 4; }
         const part = type === 3 ? jour + dec + 1.6 + hasard() * 1.6 : jour + hasard() * 4;
         const [x0, y0] = place(a), [x1, y1] = place(vers);
-        let parti = false, touche = null, combat = false, repli = false, min = Infinity;
+        let parti = false, touche = null, combat = false, repli = false, min = Infinity, vuP = null, vuQ = null;
         for (let k = 0; k < 170; k++) {
           h.vitesse = 2; h.enPause = false;
           if (!parti && h.jour >= part) {
@@ -74,8 +74,17 @@ async function unePartie(nav, adresse, qui) {
             else { const p = d.positionsEscouades().find(([id]) => id === 77)?.[1]; e.ox = p?.x ?? x0; e.oy = p?.y ?? y0; j.envoyer(77, vers, h.jour, Math.hypot(x1 - e.ox, y1 - e.oy) / (m.longueur ?? 1)); }
           }
           H.avancer(50);
-          if (B.combats.length) { combat = true; break; }
+          if (B.combats.length) {
+            combat = true;
+            // D166 (Thomas, 26/12 : « le combat s'est téléporté sur la case du dessous ») : la mêlée s'ouvre dans la
+            // région où l'on voyait l'une des deux troupes juste avant, jamais dans une troisième
+            const t = B.combats[0].tuile, ou = [vuP, vuQ].filter((v) => v).map((v) => m.regionAt(v.x, v.y));
+            if (ou.length && !ou.includes(t)) out.defauts.push({ qui: partie, quoi: `${TYPES[type]} : escouade ${a} vers ${vers}, bande ${de}${suite === undefined ? "" : ` vers ${suite}`}, vues sur ${ou.join(" et ")}, combat ouvert sur ${t}` });
+            break;
+          }
           const p = d.positionsEscouades().find(([id]) => id === 77)?.[1], q = d.dispoBandes().find((x) => x.id === bd.id);
+          if (p) vuP = { x: p.x, y: p.y };
+          if (q) vuQ = { x: q.x, y: q.y };
           if (p && q) { const l = Math.hypot(p.x - q.x, p.y - q.y); min = Math.min(min, l); if (l < 26 && touche === null) touche = h.jour; }
           if (touche !== null && h.jour - touche > 1) break;
           if (h.jour - jour > 16) break;
