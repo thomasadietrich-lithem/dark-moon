@@ -608,7 +608,10 @@ export class Bataille {
         // Thomas, 2026-12-23 18 h 06 (« 2 équipes qui viennent de se croiser sans s'engager ») : deux troupes qui se
         // touchent en marche se battent toujours, là où se trouve l'escouade : case traversée en route vers plus loin,
         // case qu'elle quitte pendant que la bande y entre, bande à l'arrêt ou en marche. `contact` rend la case du combat.
-        const T = e.vers !== undefined && !(u.fuit?.includes(b.id) && b.vers !== e.vers) && !this.combatSur(b.tuile) ? carte.contact?.(e, b) ?? null : null;
+        // audit D175 (26/12) : une bande en marche qui passe sur une escouade à l'arrêt (revenue chez elle après un face à
+        // face) la traversait sans combat jusqu'au centre de la région ; le contact vaut aussi dans ce sens
+        const enMarche = e.vers !== undefined || (b.vers !== undefined && b.vers !== b.tuile);
+        const T = enMarche && !(u.fuit?.includes(b.id) && b.vers !== e.vers) && !this.combatSur(b.tuile) ? carte.contact?.(e, b) ?? null : null;
         if (T !== null) {
           b.tuile = e.tuile = T;
           b.vers = b.depart = b.arrivee = b.ordre = undefined;

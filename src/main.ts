@@ -2939,6 +2939,10 @@ const graphe = {
     const es = jeu.escouades.find((x) => x.id === e.id);
     const siennes = [b.tuile, b.vers, es?.tuile, es?.vers];
     if (ici !== null && ici !== undefined && !map.caseDEau(ici) && siennes.includes(ici)) return ici;
+    // région traversée qui n'est ni un départ ni une arrivée : la mêlée se fait quand même là où ils se touchent
+    if (ici !== null && ici !== undefined && !map.caseDEau(ici) && !map.fermees.has(ici)) return ici;
+    const sienne = map.regionAt(q[0], q[1]);
+    if (sienne !== null && sienne !== undefined && !map.caseDEau(sienne)) return sienne;
     return es && !map.caseDEau(es.tuile) ? es.tuile : b.tuile;
   },
 };

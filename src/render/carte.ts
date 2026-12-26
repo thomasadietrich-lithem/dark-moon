@@ -91,6 +91,9 @@ interface Light { x: number; y: number; vx: number; vy: number; r: number }
 
 export interface Options { numeros: boolean; pictos: boolean; oiseaux: boolean; voiles: boolean; eclaircies: boolean; meteo: boolean; profondeur: boolean; brouillardVivant: boolean; webgl: boolean }
 
+/** D176 : places fixes des tours de guet, par carte peinte (unités de carte 1280×720). */
+const TOURS_FIXES: Record<string, Record<number, [number, number]>> = { avalune_5: { 2: [440.5, 584.5] } };
+
 export class AnimatedMap {
   readonly fiches: Fiche[] = __FICHES__;
   /** Biomes et ressources de la carte de base, pour revenir en arrière après une variation (fil CARTE). */
@@ -283,8 +286,9 @@ export class AnimatedMap {
   private placesBraseros = new Map<number, [number, number]>();
   private placesDe: unknown = null;
   private placesTours = new Map<number, [number, number]>();
+  private placesVar = "";
   private placeBrasero(id: number): [number, number] {
-    if (this.placesDe !== this.fiches) { this.placesBraseros.clear(); this.placesTours.clear(); this.placesDe = this.fiches; } // autre carte
+    if (this.placesDe !== this.fiches || this.placesVar !== variationActive()) { this.placesBraseros.clear(); this.placesTours.clear(); this.placesDe = this.fiches; this.placesVar = variationActive(); } // autre carte
     const deja = this.placesBraseros.get(id);
     if (deja) return deja;
     return this.placer(id, this.placesBraseros);
@@ -294,11 +298,14 @@ export class AnimatedMap {
    * sa propre place, au sec et hors des champs (D169), à 26 unités au moins du brasero.
    */
   placeTour(id: number): [number, number] {
-    if (this.placesDe !== this.fiches) { this.placesBraseros.clear(); this.placesTours.clear(); this.placesDe = this.fiches; }
+    if (this.placesDe !== this.fiches || this.placesVar !== variationActive()) { this.placesBraseros.clear(); this.placesTours.clear(); this.placesDe = this.fiches; this.placesVar = variationActive(); }
     const deja = this.placesTours.get(id);
     if (deja) return deja;
     const br = this.placeBrasero(id);
     if (!this.placesBraseros.has(id)) return [br[0] - 26, br[1] - 8]; // pas encore calculé : on recalculera
+    // D176 (fil BÂTIMENTS, 26/12) : places fixes là où la région est trop pleine (fosses de la briqueterie)
+    const fixe = TOURS_FIXES[variationActive()]?.[id];
+    if (fixe && Math.hypot(fixe[0] - br[0], (fixe[1] - br[1]) / 0.8) >= 26) { this.placesTours.set(id, fixe); return fixe; }
     return this.placer(id, this.placesTours, br);
   }
   private placer(id: number, cache: Map<number, [number, number]>, eviter?: [number, number]): [number, number] {
@@ -323,7 +330,9 @@ export class AnimatedMap {
       if (eviter && (x - eviter[0]) ** 2 + ((y - eviter[1]) / 0.8) ** 2 < 26 * 26) continue;
       let n = 0;
       for (let q = 0; q < 8; q++) if (dedans(x + Math.cos((q * Math.PI) / 4) * 12, y + Math.sin((q * Math.PI) / 4) * 12)) n++;
-      if (n < (passe ? 6 : 7)) continue; // trop près du bord : le feu déborderait sur la voisine (un coin peut toucher)
+      if (n < 8) continue; // trop près du bord : le feu déborderait sur la voisine (audit D175 : jamais moins de 8 sur 8)
+      // audit D175 : jamais au centre d'un dessin de bâtiment (trous d'argile, fosses) à la 1re passe
+      if (!passe && peint(x, y) > 0) continue;
       // D169 (Thomas, 2026-12-26 18 h 47 : « Braseros au milieu du lac ») : jamais dans l'eau, ni au ras de la rive
       if (this.mouille(x, y)) continue;
       // sous le niveau 1, bien pire que sous les niveaux 2 et 3, qu'on ne bâtit pas toujours ; le feu et son halo
@@ -562,6 +571,8 @@ export class AnimatedMap {
   /** Recherches de chemin permises pour cette image (audit perf 2026-12-17 : pas de rafale au lancement d'une attaque). */
   budgetChemin = 1;
   private cheminsCases = new Map<string, { pts: [number, number][]; cum: number[] }>();
+  /** Audit D175 : dernier trajet rendu pour les mêmes extrémités, servi quand le budget de recherche est épuisé. */
+  private derniersChemins = new Map<string, { pts: [number, number][]; cum: number[] }>();
   /** Cellules (grille de 4) que traverse une route peinte : les pistes les suivent (C175). */
   private routesGrille: Uint8Array | null = null;
   private routesCle = "";
@@ -924,8 +935,11 @@ export class AnimatedMap {
     const key = `${Math.round(x0)},${Math.round(y0)},${Math.round(x1)},${Math.round(y1)},${a},${b},${this.hidden.size}${bateau ? ",B" : ""}${this.barques ? "+" : ""}${this.gele ? ",G" : ""}`;
     // C471 : « bateau » = trajet d'une de nos escouades (à travers plusieurs cases) ; la barque elle-même attend la recherche
     const barque = bateau && this.barques;
+    // audit D175 (26/12) : quand une région se découvre, la clé change ; tant que le budget de l'image est épuisé, on garde
+    // l'ancien trajet au lieu de ramener la troupe à son point de départ une ou deux images
+    const cleDernier = `${Math.round(x0)},${Math.round(y0)},${Math.round(x1)},${Math.round(y1)},${a},${b}${bateau ? ",B" : ""}`;
     const deja = this.chemins.get(key);
-    if (deja) return deja;
+    if (deja) { this.derniersChemins.set(cleDernier, deja); return deja; }
     // case d'eau (lac) au départ ou à l'arrivée : le chemin de fond part ou arrive au vrai point, sur la bonne rive
     const lacA = this.fiches[a].biome === "lac", lacB = this.fiches[b].biome === "lac";
     const kc = `${a},${b},${this.hidden.size}${bateau ? `,B${Math.round(x0 / 6)},${Math.round(y0 / 6)},${Math.round(x1 / 6)},${Math.round(y1 / 6)}` : ""}${barque ? "+" : ""}${this.gele ? ",G" : ""}${lacA ? `,${Math.round(x0 / 8)},${Math.round(y0 / 8)}` : ""}${lacB ? `,${Math.round(x1 / 8)},${Math.round(y1 / 8)}` : ""}`;
@@ -933,7 +947,7 @@ export class AnimatedMap {
     if (!fond) {
       // C557 (Thomas, 2026-12-22 10 h 18 : « des troupes ennemies qui traversent l'océan ») : jamais de ligne droite de
       // secours (elle passait sur l'eau) : la troupe attend l'image suivante sur place
-      if (this.budgetChemin <= 0) return { pts: [[x0, y0], [x0, y0]], cum: [0, 0] };
+      if (this.budgetChemin <= 0) return this.derniersChemins.get(cleDernier) ?? { pts: [[x0, y0], [x0, y0]], cum: [0, 0] };
       this.budgetChemin--;
       const fa = this.fiches[a], fb = this.fiches[b];
       // C497 (Thomas, 2026-12-21 19 h 13 : « ils rebondissent encore par le centre de la case », « ont fait le tour sans
@@ -964,7 +978,7 @@ export class AnimatedMap {
       return false;
     };
     if (!barque && (eauEntre(pts[0], pts[1]) || eauEntre(pts[pts.length - 2], pts[pts.length - 1]))) {
-      if (this.budgetChemin <= 0) return { pts: [[x0, y0], [x0, y0]], cum: [0, 0] };
+      if (this.budgetChemin <= 0) return this.derniersChemins.get(cleDernier) ?? { pts: [[x0, y0], [x0, y0]], cum: [0, 0] };
       this.budgetChemin--;
       pts = this.cheminBrut(x0, y0, x1, y1, a, b, bateau, barque, false, bateau).pts;
       if (pts.length < 2) pts = [[x0, y0], [x1, y1]];
@@ -979,6 +993,8 @@ export class AnimatedMap {
     const res = { pts, cum };
     if (this.chemins.size > 400) this.chemins.clear();
     this.chemins.set(key, res);
+    if (this.derniersChemins.size > 400) this.derniersChemins.clear();
+    this.derniersChemins.set(cleDernier, res);
     return res;
   }
 

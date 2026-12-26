@@ -4,7 +4,7 @@
 // pendant que l'escouade traverse ou quitte la case. Dès que les deux troupes dessinées se touchent, un combat doit
 // s'ouvrir. Seule exception : une escouade qui se replie d'un combat déjà engagé (C532).
 export const PARTIES_CROISEMENTS = ["1", "3", "5", "L2"];
-const CAS = 90;
+const CAS = 110;
 
 export async function controlerCroisements(nav, adresse) {
   const lots = await Promise.all(PARTIES_CROISEMENTS.map((q) => unePartie(nav, adresse, q)));
@@ -42,20 +42,36 @@ async function unePartie(nav, adresse, qui) {
       const vois = (a) => m.voisinsAPied(a, false).filter((v) => terre.includes(v));
       const place = (id) => m.terreProche(m.fiches[id].x, m.fiches[id].y + 6, id);
       const out = { cas: 0, contacts: 0, defauts: [] };
-      const TYPES = ["face à face", "traverse une case tenue", "bande qui vient en sens inverse", "bande qui entre pendant le départ"];
+      const TYPES = ["face à face", "traverse une case tenue", "bande qui vient en sens inverse", "bande qui entre pendant le départ", "marche lointaine, bande arrêtée sur le trajet"];
+      // audit D175 (26/12) : marche de 3 régions ; la bande attend sur la région du milieu du trajet
+      const loin = (a0) => {
+        const prec = new Map([[a0, null]]), f = [a0];
+        while (f.length) { const x = f.shift(); for (const v of vois(x)) if (!prec.has(v)) { prec.set(v, x); f.push(v); } }
+        const bouts = [...prec.keys()].filter((x) => { let k = 0, y = x; while (prec.get(y) !== null) { y = prec.get(y); k++; } return k === 3; });
+        if (!bouts.length) return null;
+        const fin = un(bouts), che = [fin]; let y = fin;
+        while (prec.get(y) !== null) { y = prec.get(y); che.unshift(y); }
+        return che;
+      };
       for (let n = 0; n < CAS; n++) {
         const type = n % TYPES.length;
         // un événement du scénario s'est ouvert : le robot le ferme entre deux cas
         // la partie d'essai ne se gagne ni ne se perd
         j.peur = 5; j.stocks.population = 12; j.stocks.nourriture = 20; j.objectif = objectif; j.citadellePv = j.citadellePvMax();
         for (let i = 0, j0 = h.jour; i < 600 && h.jour < j0 + 0.3; i++) { H.avancer(100); window.robot.image(); }
-        const b = un(terre.filter((x) => vois(x).length >= 2)), a = un(vois(b)), c = un(vois(b).filter((x) => x !== a));
+        let b = un(terre.filter((x) => vois(x).length >= 2)), a = un(vois(b)), c = un(vois(b).filter((x) => x !== a));
+        if (type === 4) {
+          let che = null;
+          for (let t = 0; t < 12 && !che; t++) { a = un(terre); che = loin(a); }
+          if (!che) continue;
+          b = che[1 + Math.floor(hasard() * 2)]; c = che[3];
+        }
         const B = j.bataille;
         j.attaquesEcrites = Object.fromEntries(Object.keys(j.attaquesEcrites ?? {}).map((k) => [k, -1]));
         j.escouades.length = 0; B.bandes.length = 0; B.combats.length = 0; B.corruption = {};
         for (const id of [a, b, c]) if (hasard() < 0.5) m.setStatut(id, "possede");
         const jour = h.jour, dec = hasard() * 4;
-        const [vers, de, but] = [[b, b, a], [c, b, undefined], [c, un([b, c]), undefined], [un([b, c]), b, a]][type];
+        const [vers, de, but] = [[b, b, a], [c, b, undefined], [c, un([b, c]), undefined], [un([b, c]), b, a], [c, b, undefined]][type];
         const e = { id: 77, tuile: a, pv: 9e5, pvMax: 9e5 };
         j.escouades.push(e);
         const bd = B.ajouterBande("morts", 1, de, jour - 30);
