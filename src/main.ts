@@ -1365,7 +1365,8 @@ function prixBrasero(): { bois: number; or: number; argile?: number } {
 /** C421 : prix et durée d'une tour de guet (âge III, ligne Défenses niveau 2). */
 // C444 (Thomas, 2026-12-21 10 h 29) : la tour de guet coûte 1 pierre et de l'or, dans toutes les missions
 // C481 (Thomas, 2026-12-21 18 h 32) : 2 pierres
-const PRIX_TOUR = { or: 15, pierre: 2 };
+// D168 (Thomas, 2026-12-26 18 h 04 : « Passe la tour à 4 pierres »)
+const PRIX_TOUR = { or: 15, pierre: 4 };
 const DUREE_TOUR = 12;
 
 /**
@@ -1374,7 +1375,8 @@ const DUREE_TOUR = 12;
  * Elle montre les bandes jusqu'à deux cases de distance, même dans la brume.
  */
 function choixTour(id: number): Choix | null {
-  if (!jeu.braseros.includes(id) || (jeu.tours ?? []).includes(id) || id === map.citadelle) return null;
+  // D167 (Thomas, 2026-12-26 18 h 04 : « Non, retire la condition braseros ») : la tour se bâtit sur toute région à nous
+  if (map.statuts.get(id) !== "possede" || (jeu.tours ?? []).includes(id) || id === map.citadelle) return null;
   const acquis = jeu.infini || !arbre || niveauLigne(arbre.acquis, "lumiere") >= 2;
   if (!acquis && (!dev.actif("arbre") || (arbre?.bloquees?.onglets ?? []).includes("militaire"))) return null;
   return {
@@ -5160,8 +5162,10 @@ function schemaPeur(sc?: SchemaPeur): string {
   const PIC: Record<string, string> = { brasero: "braseros", loupe: "loupe", revendiquee: "revendiquee", nourriture: "nourriture", tombe: "tombe" };
   const icone = (k: string): string =>
     k.split("+").map((x) => {
-      if (x === "coche") return `<span style="display:inline-block;width:34px;text-align:center;font-size:24px;color:#2a1f16">✓</span>`;
-      if (x === "lune") return `<span style="display:inline-block;width:34px;text-align:center;font-size:26px;color:#2a1f16">☾</span>`;
+      // D164 (Thomas, 2026-12-26 17 h 52 : « Non le losange ») : le losange rouge des événements, comme sur la citadelle
+      if (x === "coche") return `<svg viewBox="0 0 36 36" width="36" height="36"><path d="M18 3 33 18 18 33 3 18z" fill="#c8281e" stroke="#4a0d08" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 7.5 28.5 18 18 28.5 7.5 18z" fill="none" stroke="#ff8a70" stroke-width="1.2" opacity=".7"/><rect x="16.4" y="10" width="3.2" height="10.5" rx="1.6" fill="#fff4e0"/><circle cx="18" cy="24.6" r="1.9" fill="#fff4e0"/></svg>`;
+      // D165 (Thomas, 2026-12-26 17 h 45 : « Met plutôt une petite lune pleine ») : pleine lune pâle au léger halo rouge
+      if (x === "lune") return `<svg viewBox="0 0 36 36" width="36" height="36"><defs><radialGradient id="lpH" r=".5"><stop offset=".55" stop-color="#d23a2a" stop-opacity=".55"/><stop offset="1" stop-color="#d23a2a" stop-opacity="0"/></radialGradient><radialGradient id="lpL" cx=".4" cy=".38" r=".65"><stop offset="0" stop-color="#fbf1dc"/><stop offset="1" stop-color="#c9b48e"/></radialGradient></defs><circle cx="18" cy="18" r="17" fill="url(#lpH)"/><circle cx="18" cy="18" r="10" fill="url(#lpL)" stroke="#5a4630" stroke-width="1.2"/><circle cx="14.5" cy="15.5" r="2" fill="#b39c76" opacity=".6"/><circle cx="21" cy="21" r="1.4" fill="#b39c76" opacity=".55"/></svg>`;
       const src = pictoSrc(PIC[x] ?? x);
       return src ? `<img src="${src}" alt="" style="width:36px;height:36px;object-fit:contain">` : "";
     }).join("");

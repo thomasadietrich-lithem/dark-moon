@@ -2850,7 +2850,10 @@ export class AnimatedMap {
     // braseros des cases (s03 rév. 14) : dessin Brasero I du fil BÂTIMENTS, à son emplacement fixe (px sol 2560 → ×0,5),
     // la saison la plus forte ; feu et halo : brasero_fx.ts (D28, Thomas, 2026-12-23 : « Foyer »)
     const froids = this.braserosEteints.filter((id) => !this.hidden.has(id));
-    if (feux.length || froids.length) {
+    // D167 : une tour de guet sans brasero allumé (jamais construit, ou éteint) : le poste seul, sans feu ni halo
+    const toursSeules = this.tours.filter((id) => !this.hidden.has(id) && !feux.some((f) => f.id === id))
+      .map((id) => { const [x, y] = this.placeBrasero(id); return { id, x, y }; });
+    if (feux.length || froids.length || toursSeules.length) {
       const sais = (Object.entries(this.poids) as [Saison, number][]).sort((a, b) => b[1] - a[1])[0][0];
       const im = imgBrasero(sais === "hiver" ? "automne" : sais), ip = imgPoste(sais); // D29 : pas de neige au pied du feu
       // D78 (Thomas, 2026-12-24 16 h 41 : « en diviser la taille par 2 ») : vasque, tour et feu à moitié taille
@@ -2859,7 +2862,12 @@ export class AnimatedMap {
       const halo = gl ? gl.dessinerHalo(t) : haloFixe();
       for (const { id, x, y } of feux) poserHalo(g, halo, x, y, BRASERO_FX.halo, this.nuit, vacille(t, id));
       // sans bois : la même vasque, sans feu ni halo
+      if (ip?.complete && BRASERO.meta.poste_ancrage_px) {
+        const [px0, py0] = BRASERO.meta.poste_ancrage_px;
+        for (const { x, y } of toursSeules) g.drawImage(ip, x - px0 * k, y - py0 * k, ip.naturalWidth * k, ip.naturalHeight * k);
+      }
       for (const id of froids) {
+        if (this.tours.includes(id)) continue;
         const [x, y] = this.placeBrasero(id);
         if (im?.complete) g.drawImage(im, x - ax * k, y - ay * k, BRASERO.meta.taille_px[0] * k, BRASERO.meta.taille_px[1] * k);
       }

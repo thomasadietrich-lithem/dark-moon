@@ -31,6 +31,8 @@ const PICTO_BATIMENT: Record<string, string> = {
 };
 
 /** Caisse « réserve presque pleine » (Thomas, 2026-12-22 ; maquette ui_mobile/caisse_stock). */
+/** D162 (Thomas, 2026-12-26 17 h 45 : « Pour la population, faudrait peut être un picto de maison aussi ») : maison au trait. */
+const MAISON = (c: string): string => `<svg viewBox="-12 -12 24 24" width="16" height="16" style="display:block"><g stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M-9 -0.5 0 -8.5 9 -0.5"/><path d="M-6.5 -2.5v10h13v-10"/><path d="M-2 7.5v-5h4v5"/></g></svg>`;
 const CAISSE = (c: string): string => `<svg viewBox="-12 -12 24 24" width="16" height="16" style="display:block"><g stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><rect x="-8.5" y="-8.5" width="17" height="17" rx="1.5"/><line x1="-8.5" y1="-2.8" x2="8.5" y2="-2.8"/><line x1="-8.5" y1="2.8" x2="8.5" y2="2.8"/><line x1="-8" y1="8" x2="8" y2="-8"/></g></svg>`;
 /** C357 : flocon de neige (six branches). */
 const FLOCON = `<svg viewBox="-12 -12 24 24" width="18" height="18" style="display:block"><g stroke="#bfe4ff" stroke-width="2.2" stroke-linecap="round" fill="none">${[0, 60, 120].map((a) => `<g transform="rotate(${a})"><line x1="0" y1="-10" x2="0" y2="10"/><polyline points="-3,-7 0,-4 3,-7"/><polyline points="-3,7 0,4 3,7"/></g>`).join("")}</g></svg>`;
@@ -153,6 +155,7 @@ export class BarreRessources {
       .res button.trop{animation:d140r 1.3s ease-in-out infinite}
       .res button.pleine{animation:d140o 1.3s ease-in-out infinite}
       .res button.trop .cai,.res button.pleine .cai{animation:d140c 1.3s ease-in-out infinite!important;width:28px;height:28px;top:-17px}
+      .res button.pop .cai,.res button.pop.trop .cai,.res button.pop.pleine .cai{top:calc(50% - 14px);right:-34px}
       @keyframes d140r{0%,100%{box-shadow:inset 0 0 0 3px rgba(255,90,70,1),0 0 14px 3px rgba(255,70,50,.85)}50%{box-shadow:inset 0 0 0 2px rgba(255,90,70,.25),0 0 2px 0 rgba(255,70,50,0)}}
       @keyframes d140o{0%,100%{box-shadow:inset 0 0 0 3px rgba(255,170,60,1),0 0 14px 3px rgba(255,150,40,.85)}50%{box-shadow:inset 0 0 0 2px rgba(255,170,60,.25),0 0 2px 0 rgba(255,150,40,0)}}
       @keyframes d140c{0%,100%{transform:scale(1.15)}50%{transform:scale(.9)}}
@@ -413,6 +416,17 @@ export class BarreRessources {
         // orange quand tous les logements sont pris, rouge dès qu'il y a des sans-logis
         c.el.classList.toggle("trop", trop > 0);
         c.el.classList.toggle("pleine", trop === 0 && e.logement > 0);
+        const nivP = trop > 0 ? "r" : trop === 0 && e.logement > 0 ? "o" : "";
+        let mai = c.el.querySelector<HTMLElement>(".cai");
+        if (nivP) {
+          if (!mai) { mai = document.createElement("i"); c.el.appendChild(mai); }
+          if (mai.dataset.n !== nivP) {
+            mai.dataset.n = nivP;
+            mai.innerHTML = MAISON(nivP === "r" ? "#ffb3a3" : "#ffc27a");
+            mai.title = tr(nivP === "r" ? "Des habitants sans logis" : "Tous les logements sont pris");
+          }
+          mai.className = `cai ${nivP}`;
+        } else if (mai) mai.remove();
         // C223 (Thomas, 2026-12-19 11 h 27) : deux chiffres, les logés puis ceux qui dorment dehors
         // C233 : jauge en 3 segments (logés | places libres | sans-logis) et « population/places »
         if (c.fill) {

@@ -1886,6 +1886,8 @@ export const EN: Record<string, string> = {
   "Impatience": "Impatience",
   "Emballement": "Runaway fear",
   "Non reliée à la citadelle": "Not linked to the citadel",
+  "Des habitants sans logis": "Some villagers have no home",
+  "Tous les logements sont pris": "Every home is taken",
   "Réserve dépassée": "Storage exceeded",
   "Réserve presque pleine": "Storage almost full",
   "Réserve pleine": "Storage full",

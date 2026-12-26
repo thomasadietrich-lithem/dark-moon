@@ -2,6 +2,12 @@
 
 
 ## Prochain export
+- D166 (Thomas, 26/12 : « le combat s'est téléporté sur la case du dessous ») : un combat de rencontre s'ouvre dans la région où l'on voit les troupes se toucher (région de l'escouade ou de la bande), jamais ailleurs ; le contrôle des croisements le vérifie.
+- D160 (fil BÂTIMENTS) : pistes et chemins des villages suivent les routes peintes actuelles.
+- D162 : picto de maison sur l'alerte de population.
+- D163 : ligne « min · jours · visé » retirée de l'écran de fin.
+- D164, D165 : fiche La Peur, losange d'événement et petite pleine lune.
+- D167 : la tour de guet se construit sur toute région à nous, sans brasero. D168 : elle coûte 4 pierres (15 or).
 - D156 (Thomas, 26/12, choix E) : la bande à abattre pour l'objectif en cours porte une aura rouge qui pulse ; cachée dans la brume, une lueur rouge ronde pulse sur sa région.
 - D140 bis (Thomas, 26/12 : « Non je ne la vois pas ») : le bord orange des réserves s'allume dès 90 % de la place (à 100 % pile il ne durait que quelques secondes), bords plus épais.
 - D161 (Thomas, 26/12) : même bord pour la population, orange quand tous les logements sont pris, rouge dès qu'il y a des sans-logis.
