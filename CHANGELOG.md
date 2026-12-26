@@ -1,7 +1,7 @@
 # Journal des versions
 
 
-## Prochain export
+## 0.0.452
 - D166 (Thomas, 26/12 : « le combat s'est téléporté sur la case du dessous ») : un combat de rencontre s'ouvre dans la région où l'on voit les troupes se toucher (région de l'escouade ou de la bande), jamais ailleurs ; le contrôle des croisements le vérifie.
 - D160 (fil BÂTIMENTS) : pistes et chemins des villages suivent les routes peintes actuelles.
 - D162 : picto de maison sur l'alerte de population.
