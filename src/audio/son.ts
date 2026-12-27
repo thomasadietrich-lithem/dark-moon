@@ -40,6 +40,21 @@ function lireReglage(cle: string, def: number): number {
 }
 
 const SECOURS = "https://thomasadietrich-lithem.github.io/dark-moon/sons/";
+/**
+ * D183 : les morceaux Pixabay (licence : pas de distribution à part) sont rangés brouillés en .dmz par
+ * scripts/sons/emballer.mjs ; le jeu les remet en clair en mémoire avant de les jouer.
+ */
+const PAQUET = new Set(["calme_v2_2", "tension_3", "provocation"]);
+const CLE_PAQUET = "MoonCrown-LTH-paquet-sons-2026";
+function debrouiller(ab: ArrayBuffer): ArrayBuffer {
+  const out = new Uint8Array(ab.slice(0));
+  let s = 0x9e3779b9;
+  for (let i = 0; i < out.length; i++) {
+    s = (Math.imul(s ^ (s >>> 15), 0x2c1b3c6d) + CLE_PAQUET.charCodeAt(i % CLE_PAQUET.length)) >>> 0;
+    out[i] ^= s & 0xff;
+  }
+  return out.buffer;
+}
 
 interface Boucle { src: AudioBufferSourceNode; g: GainNode }
 
@@ -112,10 +127,12 @@ export class Son {
       if (this.tampons.has(n)) return;
       try {
         // à côté de la page (appli web), sinon depuis l'appli publiée (démo ouverte ailleurs)
-        let r = await fetch(this.base + n + ".mp3", init).catch(() => null);
-        if (!r?.ok) r = await fetch(SECOURS + n + ".mp3", init).catch(() => null);
+        const ext = PAQUET.has(n) ? ".dmz" : ".mp3";
+        let r = await fetch(this.base + n + ext, init).catch(() => null);
+        if (!r?.ok) r = await fetch(SECOURS + n + ext, init).catch(() => null);
         if (!r?.ok) return;
-        const buf = await ac.decodeAudioData(await r.arrayBuffer());
+        const brut = await r.arrayBuffer();
+        const buf = await ac.decodeAudioData(PAQUET.has(n) ? debrouiller(brut) : brut);
         this.tampons.set(n, buf);
       } catch {
         /* son absent : le jeu continue en silence */

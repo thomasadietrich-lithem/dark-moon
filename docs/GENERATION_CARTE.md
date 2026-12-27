@@ -16,7 +16,7 @@
 ## 2. Régions
 | Règle | Statut | Détail |
 |---|---|---|
-| Nombre de régions | DÉCIDÉ | « Garde le même nombre environ de tuiles que sur la carte d'After » : environ 45. |
+| Nombre de régions | DÉCIDÉ | environ 45 régions, comme sur la carte d'exemple de Thomas. |
 | Découpage | DÉCIDÉ | Cellules réparties uniformément (distance minimale), frontières ondulées. |
 | Une région = un biome | DÉCIDÉ | « Chaque zone doit présenter son biome. » |
 | Frontières | DÉCIDÉ | Trait clair et fin, interrompu par l'eau. |
@@ -66,7 +66,7 @@
 | Crépuscule | DÉCIDÉ (2026-12-16, « La première PJ assez sombre est pas mal ») | La lumière de la lune noire : verts froids, ombres violettes, brume pâle. |
 | Cendre | PROPOSÉ | Automne sombre : prés ocre, bois roux, montagnes bleu-gris. |
 
-## 8. Pistes tirées de l'exemple After Inc. (PROPOSÉ, rien n'est repris tel quel)
+## 8. Pistes tirées de la carte d'exemple (PROPOSÉ, rien n'est repris tel quel)
 - Brouillard sur les régions pas encore explorées (nuages ronds posés sur la carte).
 - Contour coloré et léger voile sur une région selon son état (colonie, danger).
 - Fleuve plus large et plus lumineux, qui structure la carte.
@@ -93,7 +93,7 @@
 ## 10. Contenu des cases (PROPOSÉ)
 | Règle | Statut | Détail |
 |---|---|---|
-| Cases vides | DÉCIDÉ à 40 % | Thomas : « Case vide, 40 % ». v10 : ce sont les friches (environ 34 %) et les landes maudites (environ 4 %). Avant : environ la moitié des cases ne contient rien d'utile (paysage seulement). Thomas : « Il faut des tuiles très fréquentes qui ne servent à rien. » Repère : sur la capture d'After Inc. fournie, environ la moitié des cases n'a ni marque ni contour (estimation à l'œil sur une seule image). |
+| Cases vides | DÉCIDÉ à 40 % | Thomas : « Case vide, 40 % ». v10 : ce sont les friches (environ 34 %) et les landes maudites (environ 4 %). Avant : environ la moitié des cases ne contient rien d'utile (paysage seulement). Thomas : « Il faut des tuiles très fréquentes qui ne servent à rien. » Repère : sur la carte d'exemple fournie, environ la moitié des cases n'a ni marque ni contour (estimation à l'œil sur une seule image). |
 | Cases à ressource | PROPOSÉ | Une seule ressource par case, toujours présente : pré → nourriture, bois → bois, lac → pêche, argilière → argile, plateau → pierre (70 %) ou fer (30 %). **Pas de poisson dans les rivières** (Thomas). |
 | Cases spéciales | PROPOSÉ | Environ 15 % : danger, ruines, reliques (surtout dans les landes maudites). |
 | Argilière | DÉCIDÉ | « Implémente argile. » Biome à part (au plus 3), toujours un pré voisin d'un lac ; v11 : **à l'état sauvage**, seulement des trous d'eau boueuse aux berges d'argile rouge (« elle a juste les trous de flotte avant aménagement »). **Une fois la carrière construite** : gradins, strates, déblais, chemin (dessin de la v10 gardé pour plus tard). |

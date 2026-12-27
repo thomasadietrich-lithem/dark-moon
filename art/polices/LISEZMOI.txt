@@ -2,3 +2,7 @@ Polices libres (SIL Open Font License 1.1), téléchargées depuis Google Fonts 
 - IM Fell English, IM Fell English SC (Igino Marini)
 - Cormorant Garamond 600 (Christian Thalmann)
 Embarquées dans la démo (pas de chargement en ligne).
+Texte complet de la licence et mentions d'auteur de chaque police (D183, 2026-12-27) :
+- OFL_IM_Fell_English.txt (fell.woff2, fell_it.woff2)
+- OFL_IM_Fell_English_SC.txt (fell_sc.woff2)
+- OFL_Cormorant_Garamond.txt (cormorant_600.woff2)

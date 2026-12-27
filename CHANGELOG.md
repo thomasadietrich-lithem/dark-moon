@@ -1,5 +1,8 @@
 # Journal des versions
 
+## Prochain export
+- D183 (Thomas, 27/12 : « Oui, tout corriger ») : crédits complétés en FR et EN (illustrations créées avec une IA, Gemini ; cor « Horn 2 », Pixabay ; Haunting Piano retiré, plus joué) ; les morceaux Pixabay ne sont plus des MP3 lisibles dans le dépôt et sur la page (fichiers .dmz que seul le jeu relit, scripts/sons/emballer.mjs) ; tension_1 et tension_2 retirés ; licence OFL complète de chaque police dans art/polices ; plus aucune mention d'After Inc. dans le code et les documents (sauf la consigne de CLAUDE.md) ; en.ts.orig retiré.
+
 ## 0.0.455
 - D190 : en mode admin, « Jouer » lance l'intrigue choisie (fil des intrigues).
 - D188 (Thomas, 26/12) : tant qu'une réserve est pleine, chaque région qui la produit montre une petite pastille (jauge rouge à gauche, picto à droite) ; elle s'efface dès qu'il y a de la place.

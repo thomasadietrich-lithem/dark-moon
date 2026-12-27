@@ -93,7 +93,7 @@ export const BATIMENTS_CITADELLE: Batiment[] = [MAISONS];
 // C320 (Thomas, 2026-12-20) : citadelle en 5 niveaux, un par âge
 export const CITADELLE_PAR_AGE = [1, 1, 2, 3, 4, 5];
 /**
- * Escouades (Thomas, 2026-12-16, modèle d'After Inc.) : 1 à l'âge I, 2 à l'âge II, 3 à l'âge III ; elles s'améliorent
+ * Escouades (Thomas, 2026-12-16) : 1 à l'âge I, 2 à l'âge II, 3 à l'âge III ; elles s'améliorent
  * avec la recherche Militaire. Rang lu dans l'arbre : Milice, Soldats, Chevaliers.
  */
 // C253 (Thomas, 2026-12-19 14 h 11) : la première escouade à l'âge II, la deuxième à l'âge IV, la troisième à l'âge V
