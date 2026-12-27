@@ -1,6 +1,6 @@
 # Journal des versions
 
-## Prochain export
+## 0.0.461
 - D27 : les morts de la Fossoyeuse sont des squelettes sous notre étendard bleu (fil TROUPES, « TB » de Thomas) ; une escouade de morts ne se dissout pas. D199 (figurines 3D) retiré de cet export, à refaire plus lisible.
 - D223, D231 (Thomas, 27/12 19 h 25) : décors de la Boutique dézoomés, fiche d'un régent plus lumineuse, bleu nuit et or pour tous (« Intègre sans le piano de couleur »).
 - D27 (Thomas, 27/12 18 h 18 à 18 h 32) : atouts des cinq régents dans le jeu. Vieux Maréchal : une seule escouade, expérience ×3. Fossoyeuse : après un combat gagné, 1 chance sur 2 qu'une petite escouade de morts se relève (tiers de la vie, jamais soignée, 3 au plus à la fois, sans entretien ni Peur). Pisteuse : une exploration de plus. Arpenteuse : 1 or de moins par région voisine à soi, 3 or au moins. Chasseur de primes : 3 or par crâne vaincu. Comparaison des scores à régent égal. Conditions de déblocage pas encore codées.
