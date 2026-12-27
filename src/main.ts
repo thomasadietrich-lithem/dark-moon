@@ -67,6 +67,7 @@ import { variateursHtml } from "./ui/variateurs";
 import { rafraichirTrame } from "./world/trames";
 import { secretDe } from "./world/secrets";
 import { TOUCHER_SECRET, dessinerSecret, posSecret } from "./ui/pastille_secret";
+import { regionEvenement, type RegionTenue } from "./core/lieu_evenement";
 import { lieuxMission, lieuxPoses, lieuxSecrets, type CarteLieux } from "./core/lieux";
 import { caseCible, maillonManquant, type CarteCible, type MesureCible } from "./core/cible";
 import { guider, mesureDe, type EtatGuide, type Guide, type MesureGuide } from "./core/guide";
@@ -1523,8 +1524,12 @@ function jeuTap(mx: number, my: number): void {
   }
   // losange de l'événement critique au-dessus de la citadelle : le toucher ouvre l'événement
   if (jeu.alerteEvt) {
-    const [ax, ay] = cam.toMap(...posAlerte());
-    if (Math.hypot(mx - ax, my - ay) < 30 / cam.k) return ouvrirAlerte();
+    const p = posAlerte(), [ax, ay] = cam.toMap(p[0], p[1]);
+    if (Math.hypot(mx - ax, my - ay) < 30 / cam.k) {
+      // D201 : hors de l'écran, le losange attend au bord ; le toucher mène à sa région
+      const f = p[2] ? map.fiches[regionAlerte()!] : undefined;
+      return f ? cam.focus(f.x, f.y, cam.zoom) : ouvrirAlerte();
+    }
   }
   // D119 : la pastille violette d'un lieu secret ouvre son choix
   for (const s of secretsATrouver()) {
@@ -2506,7 +2511,7 @@ function draw(): void {
       // C281 (Thomas, 2026-12-19 17 h 28) : quand la stèle des morts est là, pas de rond bleu en plus ;
       // il revient (famine, froid) une fois la stèle touchée, s'il y a toujours lieu
       if (jeu.mortsAlerte > 0) alerte.maj(false, ax, ay, false, 0, 0, 0);
-      else if (jeu.alerteEvt) {
+      else if (jeu.alerteEvt && regionAlerte() === undefined) {
         const [lx, ly] = posAlerte();
         alerte.maj(jeu.famine() || froidAlerte, lx - 52, ly + 14, !menu?.ouvert, jeu.stocks.nourriture, jeu.consommation().nourriture, jeu.famine() ? 0 : froidN);
       } else alerte.maj(jeu.famine() || froidAlerte, ax, ay - 34 * Math.min(2, cam.zoom), !menu?.ouvert, jeu.stocks.nourriture, jeu.consommation().nourriture, jeu.famine() ? 0 : froidN);
@@ -4383,7 +4388,7 @@ function lancerEvenement(id: string, sur: string, alerte?: { debut: number; dure
   }
   // les autres : le temps s'arrête tant que la fenêtre est ouverte, et l'on peut revenir à la carte (attendre une ressource
   // pour payer, par exemple) ; le temps reprend, et l'événement reste dans le losange avec le temps qu'il lui restait (Thomas, 2026-12-17)
-  const a = alerte ?? { debut: horloge.jour, duree: ALERTE_DUREE };
+  const a: { debut: number; duree: number; region?: number } = alerte ?? { debut: horloge.jour, duree: ALERTE_DUREE };
   horloge.bloquer("evt:" + id, true);
   evenement.ouvrir(
     e,
@@ -4397,7 +4402,7 @@ function lancerEvenement(id: string, sur: string, alerte?: { debut: number; dure
     },
     () => {
       // un lieu secret refermé garde sa pastille sur la carte (D119)
-      if (!secretDe(id)) jeu.alerteEvt = { id, sur, debut: a.debut, duree: a.duree };
+      if (!secretDe(id)) jeu.alerteEvt = { id, sur, debut: a.debut, duree: a.duree, region: a.region };
       horloge.bloquer("evt:" + id, false);
     },
   );
@@ -4677,7 +4682,9 @@ function agitation(): boolean {
 }
 function alerterEvenement(id: string, sur: string, duree = ALERTE_DUREE): void {
   if (jeu.evenementsFaits.includes(id) || jeu.alerteEvt || fenetreAttend() || agitation()) return;
-  jeu.alerteEvt = { id, sur, debut: horloge.jour, duree };
+  const region = regionEvenement(id, regionsTenues(), jeu.graine ?? Math.round(jeu.debutPartie * 7919) + jeu.mission, jeu.derniereRegionEvt);
+  if (region !== undefined) jeu.derniereRegionEvt = region;
+  jeu.alerteEvt = { id, sur, debut: horloge.jour, duree, region };
   son.jouer("alerte");
   const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? EV_GENERIQUES.find((x) => x.id === id) ?? secretDe(id)?.evenement;
   journal.ajouter("evenement", e ? tr(e.t) : tr("Événement"), tr("Touchez le losange rouge."));
@@ -4715,8 +4722,35 @@ function ouvrirSecret(id: string): void {
   lancerEvenement(id, `${tr("Lieu secret")} · ${dateTexte(horloge.jour)}`);
 }
 
-/** Position du losange à l'écran : au-dessus de la citadelle. */
-function posAlerte(): [number, number] {
+/** D201 : régions à vous, reliées et sans ennemi, où un événement peut se poser (jamais la citadelle). */
+function tenue(id: number): boolean {
+  return map.statuts.get(id) === "possede" && id !== map.citadelle && !map.hidden.has(id) && !(jeu.contestees ?? []).includes(id) && !(jeu.isolees ?? []).includes(id);
+}
+function regionsTenues(): RegionTenue[] {
+  const cible = cibleDirection(), secrets = secretsATrouver();
+  const viseeObj = cible ? map.regionAt(cible.x * 0.8, cible.y * 0.8) : null;
+  return map.fiches.filter((f) => tenue(f.id)).map((f) => ({
+    id: f.id, biome: f.biome, batiment: jeu.batiments.get(f.id)?.id,
+    occupee: f.id === viseeObj || !!jeu.chantierSur(f.id) || jeu.escouades.some((e) => e.tuile === f.id) || secrets.some((s) => s.region === f.id),
+  }));
+}
+/** Région du losange, tant qu'elle est à vous ; perdue ou coupée, le losange revient sur la citadelle. */
+function regionAlerte(): number | undefined {
+  const r = jeu.alerteEvt?.region;
+  return r !== undefined && tenue(r) ? r : undefined;
+}
+
+/** Position du losange à l'écran : sur sa région, au bord du cadre si elle est hors de vue (3e valeur vraie), sinon au-dessus de la citadelle. */
+function posAlerte(): [number, number, boolean] {
+  const r = regionAlerte();
+  if (r === undefined) return [...posCitadelle(), false];
+  const [x, y] = posSecret(map.centreEcran(r, cam), cam.zoom);
+  // mêmes marges que le repère de l'objectif : à l'écart des jauges de droite et des bandeaux
+  const px = Math.max(cam.rx + 70, Math.min(cam.rx + cam.rw - 170, x)), py = Math.max(cam.ry + 120, Math.min(cam.ry + cam.rh - 110, y));
+  const dehors = x < cam.rx + 26 || y < cam.ry + 60 || x > cam.rx + cam.rw - 100 || y > cam.ry + cam.rh - 60;
+  return dehors ? [px, py, true] : [x, y, false];
+}
+function posCitadelle(): [number, number] {
   const [x, y] = map.centreEcran(map.citadelle, cam);
   // décalé à droite quand l'alerte de famine (bleue) est à côté
   return [x + (jeu.famine() || (horloge.jour < jeu.froidJusqua && jeu.stocks.population > jeu.logement()) ? 22 : 0), y - 58 * Math.min(1.6, Math.max(0.8, cam.zoom))];
@@ -4733,8 +4767,8 @@ function agePret(): number {
   return as && !as.raison && jeu.peutPayer(as.t.prix) ? as.t.age : 0;
 }
 function posAgePret(): [number, number] {
-  const [x, y] = posAlerte();
-  return [x - (jeu.alerteEvt || jeu.famine() ? 62 : 0), y];
+  const [x, y] = posCitadelle();
+  return [x - ((jeu.alerteEvt && regionAlerte() === undefined) || jeu.famine() ? 62 : 0), y];
 }
 function dessinerAgePret(g: CanvasRenderingContext2D, t: number): void {
   const a = agePret();
@@ -4774,8 +4808,8 @@ function dessinerAgePret(g: CanvasRenderingContext2D, t: number): void {
 
 /** C249 : losange des morts, à droite du losange de l'événement quand les deux sont là. */
 function posDeuil(): [number, number] {
-  const [x, y] = posAlerte();
-  return [x + (jeu.alerteEvt ? 62 : 0), y];
+  const [x, y] = posCitadelle();
+  return [x + (jeu.alerteEvt && regionAlerte() === undefined ? 62 : 0), y];
 }
 /**
  * C249 (M3 validé par Thomas, 2026-12-19, fil PICTOS) : même losange rouge que l'événement, la stèle ronde à la place
@@ -4835,7 +4869,19 @@ function dessinerAlerte(g: CanvasRenderingContext2D, t: number): void {
   if (!a) return;
   const reste = Math.max(0, 1 - (horloge.jour - a.debut) / a.duree);
   const dernier = (a.debut + a.duree - horloge.jour) <= 1;
-  const [x0, y0] = posAlerte();
+  const [x0, y0, dehors] = posAlerte();
+  // D201 : sa région est hors de vue, une petite pointe dit de quel côté
+  if (dehors) {
+    const [cx, cy] = map.centreEcran(regionAlerte()!, cam);
+    g.save();
+    g.translate(x0, y0);
+    g.rotate(Math.atan2(cy - y0, cx - x0));
+    g.beginPath();
+    g.moveTo(46, 0); g.lineTo(33, -9); g.lineTo(33, 9); g.closePath();
+    g.fillStyle = "#F05A46"; g.strokeStyle = "#16141E"; g.lineWidth = 2;
+    g.fill(); g.stroke();
+    g.restore();
+  }
   const v = dernier ? 9 : 3.2;
   const ang = (6 * Math.PI / 180) * Math.sin(t * v);
   const y = y0 + 4 * Math.sin(t * v * 0.7);

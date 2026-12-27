@@ -53,6 +53,10 @@ open(os.path.join(dst, 'generiques.ts'), 'w').write(
   'import type { Evenement } from "./s01";\n\nexport const EV_GENERIQUES: (Evenement & { saisons?: string[]; declencheur?: { morts_min?: number; apres_jours?: number; une_fois_par_vague?: boolean } })[] = ' + corps(g['evenements']) + ';\n'
   'export const REVISION_GENERIQUES = ' + str(g.get('revision', 0)) + ';\n')
 print('s01', d1.get('revision'), 's02', d2.get('revision'), 'generiques', g.get('revision'))
+# D201 : terrain où chaque événement essaie de se déclencher (lieux_evenements.json), copié tel quel
+pl = os.path.join(src, 'lieux_evenements.json')
+if os.path.exists(pl):
+    open(os.path.join(dst, '..', 'lieux_evenements.json'), 'w', encoding='utf-8').write(open(pl, encoding='utf-8').read())
 # anglais des scénarios (fil ÉVÉNEMENTS, en.json « fr_en ») : il suit toujours le français (Thomas, 2026-12-18 17 h 14)
 pe = os.path.join(src, 'en.json')
 if os.path.exists(pe):

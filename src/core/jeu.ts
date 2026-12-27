@@ -876,7 +876,9 @@ export class Jeu {
   /** Scénario (s01) : événements déjà joués, suites programmées, objectif en cours, compteurs. */
   evenementsFaits: string[] = [];
   /** Événement critique en attente au-dessus de la citadelle (losange rouge, choix C de Thomas, 2026-12-17). */
-  alerteEvt: { id: string; sur: string; debut: number; duree: number } | null = null;
+  alerteEvt: { id: string; sur: string; debut: number; duree: number; /** D201 : région où il est posé ; absente = la citadelle. */ region?: number } | null = null;
+  /** D201 : dernière région qui a porté un événement, pour en changer. */
+  derniereRegionEvt?: number;
   /** Audit 23/12 : événement obligatoire ouvert, pas encore choisi (rouvert au chargement). */
   evtEnCours?: { id: string; sur: string };
   suites: { id: string; jour: number }[] = [];

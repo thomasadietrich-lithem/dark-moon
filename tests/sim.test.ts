@@ -6,6 +6,7 @@ import "./releves.test";
 import "./succes.test";
 import "./comparaison.test";
 import "./toucher.test";
+import "./lieu_evenement.test";
 import "./guide.test";
 import "./eclaircies.test";
 import "./rythme_trames.test";

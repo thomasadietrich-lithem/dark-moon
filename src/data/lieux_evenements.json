@@ -1,0 +1,319 @@
+{
+ "note": "D201 (Thomas, 2026-12-27) : terrain où chaque événement essaie de se déclencher, à l'intérieur des frontières ; essayés dans l'ordre (bâtiment, biome ou numéro de région) ; aucun trouvé, ou événement absent de la table : la citadelle.",
+ "lieux": {
+  "cendres_camp": [
+   "36",
+   "friche"
+  ],
+  "village_barre": [
+   "20",
+   "friche"
+  ],
+  "registre": [
+   "6"
+  ],
+  "chambre": [
+   "6"
+  ],
+  "passeur": [
+   "lac"
+  ],
+  "chien_rive": [
+   "lac"
+  ],
+  "voyageurs": [
+   "lac"
+  ],
+  "noye": [
+   "lac"
+  ],
+  "veillee": [
+   "lac"
+  ],
+  "guet": [
+   "lac"
+  ],
+  "refugies_cote": [
+   "lac"
+  ],
+  "sel": [
+   "pecheurs",
+   "lac"
+  ],
+  "page": [
+   "pecheurs",
+   "lac"
+  ],
+  "refugies_lac": [
+   "pecheurs",
+   "lac"
+  ],
+  "four": [
+   "briqueterie",
+   "argile"
+  ],
+  "briquetier": [
+   "briqueterie",
+   "argile"
+  ],
+  "briques_ysolde": [
+   "briqueterie",
+   "argile"
+  ],
+  "rats": [
+   "champs",
+   "pre"
+  ],
+  "part_meunier": [
+   "champs",
+   "pre"
+  ],
+  "greniers": [
+   "champs",
+   "pre"
+  ],
+  "guetteur": [
+   "bois"
+  ],
+  "chiens": [
+   "bois"
+  ],
+  "bergers": [
+   "elevage",
+   "pre"
+  ],
+  "brebis": [
+   "elevage",
+   "pre"
+  ],
+  "cairn": [
+   "friche"
+  ],
+  "pierre_levee": [
+   "friche"
+  ],
+  "corbeaux": [
+   "bois"
+  ],
+  "conteur": [
+   "friche"
+  ],
+  "exode": [
+   "friche"
+  ],
+  "foire": [
+   "pre"
+  ],
+  "procession": [
+   "pre"
+  ],
+  "forgeron": [
+   "mine",
+   "montagne"
+  ],
+  "puits": [
+   "maisons",
+   "pre"
+  ],
+  "prod_sauterelles": [
+   "champs"
+  ],
+  "prod_sel": [
+   "champs"
+  ],
+  "prod_grele": [
+   "champs"
+  ],
+  "prod_loups": [
+   "elevage"
+  ],
+  "prod_abreuvoir": [
+   "elevage"
+  ],
+  "prod_lac": [
+   "pecheurs"
+  ],
+  "prod_tempete": [
+   "scierie"
+  ],
+  "prod_vers": [
+   "scierie"
+  ],
+  "prod_lame": [
+   "scierie"
+  ],
+  "prod_fosse": [
+   "briqueterie"
+  ],
+  "prod_noyee": [
+   "briqueterie"
+  ],
+  "prod_four": [
+   "briqueterie"
+  ],
+  "prod_falaise": [
+   "carriere"
+  ],
+  "prod_veine": [
+   "carriere"
+  ],
+  "prod_carriers": [
+   "carriere"
+  ],
+  "prod_feu_mine": [
+   "mine"
+  ],
+  "prod_eau_mine": [
+   "mine"
+  ],
+  "prod_tombe_mine": [
+   "mine"
+  ],
+  "fd_poids": [
+   "champs",
+   "pre"
+  ],
+  "av_semer": [
+   "champs",
+   "pre"
+  ],
+  "pa_pas": [
+   "champs",
+   "pre"
+  ],
+  "to_ombre": [
+   "champs",
+   "pre"
+  ],
+  "tb_retour": [
+   "champs",
+   "pre"
+  ],
+  "fd_puce": [
+   "pre"
+  ],
+  "ct_moulin": [
+   "pre"
+  ],
+  "pa_odile": [
+   "pre"
+  ],
+  "de_terre": [
+   "pre"
+  ],
+  "pp_part": [
+   "pre"
+  ],
+  "de_mulet": [
+   "pre"
+  ],
+  "fd_carte": [
+   "pre"
+  ],
+  "ct_colporteur": [
+   "pre"
+  ],
+  "dm_mariage": [
+   "pre"
+  ],
+  "fd_hache": [
+   "bois"
+  ],
+  "fd_corbeaux": [
+   "bois"
+  ],
+  "av_lents": [
+   "bois"
+  ],
+  "ct_or": [
+   "bois"
+  ],
+  "fd_scie": [
+   "scierie",
+   "bois"
+  ],
+  "to_lits": [
+   "scierie",
+   "bois"
+  ],
+  "fd_filet": [
+   "lac"
+  ],
+  "av_marais": [
+   "lac"
+  ],
+  "qp_cle": [
+   "lac"
+  ],
+  "pp_enseigne": [
+   "lac"
+  ],
+  "fd_pont": [
+   "montagne"
+  ],
+  "dm_bornes": [
+   "montagne",
+   "friche"
+  ],
+  "de_bras": [
+   "mine",
+   "montagne"
+  ],
+  "to_soupe": [
+   "carriere",
+   "montagne"
+  ],
+  "fd_sablier": [
+   "friche"
+  ],
+  "pa_main": [
+   "friche"
+  ],
+  "pa_orphelins": [
+   "friche"
+  ],
+  "pa_lanternes": [
+   "friche"
+  ],
+  "av_grenier": [
+   "friche"
+  ],
+  "av_panier": [
+   "friche"
+  ],
+  "dm_peage": [
+   "friche"
+  ],
+  "dm_guide": [
+   "friche"
+  ],
+  "dm_boue": [
+   "friche"
+  ],
+  "pp_clefs": [
+   "friche"
+  ],
+  "pp_table": [
+   "friche"
+  ],
+  "pp_os": [
+   "friche"
+  ],
+  "pp_retour": [
+   "friche"
+  ],
+  "vi_pains": [
+   "friche"
+  ],
+  "vi_toux": [
+   "friche"
+  ],
+  "vi_cartographe": [
+   "friche"
+  ],
+  "fd_bouc": [
+   "elevage",
+   "pre"
+  ]
+ }
+}

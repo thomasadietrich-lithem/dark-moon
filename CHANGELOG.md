@@ -1,6 +1,7 @@
 # Journal des versions
 
 ## Prochain export
+- D201 (Thomas, 27/12 11 h 19) : chaque événement vise un terrain dans nos frontières (bâtiment, biome ou région), et sinon la citadelle ; région perdue ou isolée : retour sur la citadelle ; hors de l'écran : le losange attend au bord avec une pointe.
 - D197 (Thomas, 27/12) : le picto maison du widget de population se place en haut à droite, comme la caisse des réserves.
 - D198 (Thomas, 27/12 : « Les alertes ne doivent commencer qu'au scénario 2 et 3 ») : aucune alerte de réserve au chapitre 1 (bord, caisse, pastille « stock plein » des régions) ; réserves dès le chapitre 2, logements dès le chapitre 3 ; les parties libres gardent les deux.
 - Grand contrôle du 27/12 (3 parties sur 102) : une bande provoquée qui annonçait un pas vers une région voisine de l'escouade restait sur place ; elle garde ce pas et vient combattre. Le robot laisse 30 jours à une bande à deux pas.
