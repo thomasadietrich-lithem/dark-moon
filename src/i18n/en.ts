@@ -1,7 +1,7 @@
 /** Traductions anglaises : clé = texte français du code, valeur = texte anglais. */
 export const EN: Record<string, string> = {
   "Le mal des ardents": "The Burning Sickness",
-  "L'armée du duc": "The Duke’s Army",
+  "L’armée du duc": "The Duke’s Army",
   "10 chapitres": "10 chapters",
   "2 cartes": "2 maps",
   "8 variantes": "8 variants",
