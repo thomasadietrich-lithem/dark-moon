@@ -2822,11 +2822,12 @@ export class AnimatedMap {
         const cm = this.calqueMeteo.getContext("2d")!;
         cm.setTransform(1, 0, 0, 1, 0, 0);
         cm.clearRect(0, 0, MW, MH);
-        this.meteo.draw(cm);
+        this.meteo.drawEpisodes(cm);
         cm.globalCompositeOperation = "destination-out";
         cm.drawImage(this.fog.layer, fx, fy);
         cm.globalCompositeOperation = "source-over";
         g.drawImage(this.calqueMeteo, 0, 0);
+        this.meteo.particules(g);
       } else this.meteo.draw(g);
     }
 

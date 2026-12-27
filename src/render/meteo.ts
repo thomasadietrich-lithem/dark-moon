@@ -9,7 +9,7 @@ import type { Saison } from "../core/calendrier";
 const MW = 1280;
 const MH = 720;
 
-interface Particle { kind: "feuille" | "neige" | "petale" | "aigrette" | "verte"; x: number; y: number; vx: number; vy: number; rot: number; spin: number; size: number; color: string; phase: number }
+interface Particle { kind: "feuille" | "neige" | "petale" | "aigrette" | "verte"; x: number; y: number; vx: number; vy: number; rot: number; spin: number; size: number; color: string; phase: number; a: number }
 
 const FEUILLES = ["#e0602a", "#f09a2a", "#c8302a", "#f2c040", "#b8461c", "#e8782a"];
 const PETALES = ["#f0d4e4", "#ffffff", "#f4e2a0", "#e8b8d0"];
@@ -87,7 +87,10 @@ export class Meteo {
     }
     // une particule d'une saison finie s'efface peu à peu (pas de neige qui traîne en été)
     const w = (q: Particle) => (q.kind === "neige" ? p.hiver : q.kind === "feuille" ? p.automne : q.kind === "petale" ? p.printemps : p.ete);
-    this.parts = this.parts.filter((q) => q.y < MH + 20 && q.x > -40 && q.x < MW + 40 && (w(q) > 0.02 || this.rng.next() > dt * 2.5));
+    // D212 (Thomas, 2026-12-27 13 h 56 : « Les flocons […] semblent apparaître et disparaître brutalement ») : une particule
+    // d'une saison finie ne disparaît plus d'un coup ; elle pâlit en un peu plus d'une seconde
+    for (const q of this.parts) if (w(q) <= 0.02) q.a -= dt * 0.8;
+    this.parts = this.parts.filter((q) => q.y < MH + 20 && q.x > -40 && q.x < MW + 40 && q.a > 0);
     // pluie : une seule couche (la forte pluie = plus dense, plus longue, plus penchée)
     const chaud = 1 - p.hiver;
     const pluie = (0.27 * pl + 0.73 * fo) * chaud;
@@ -185,6 +188,7 @@ export class Meteo {
       size: neige ? 0.8 + g.next() * 1.4 : kind === "aigrette" ? 1.3 + g.next() * 0.9 : 2 + g.next() * 1.6,
       color: kind === "feuille" ? FEUILLES[g.int(0, FEUILLES.length - 1)] : kind === "verte" ? VERTES[g.int(0, VERTES.length - 1)] : kind === "petale" ? PETALES[g.int(0, PETALES.length - 1)] : "#ffffff",
       phase: g.next() * 6,
+      a: 1,
     };
   }
 
@@ -229,8 +233,20 @@ export class Meteo {
     this.episodes(g, false);
   }
 
-  private particules(g: CanvasRenderingContext2D): void {
+  /** Voile, brouillard et pluie seuls (calque masqué par le brouillard de guerre). */
+  drawEpisodes(g: CanvasRenderingContext2D): void {
+    this.episodes(g, true);
+    this.episodes(g, false);
+  }
+
+  /**
+   * D212 : flocons, feuilles et pétales, toujours dessinés de la même façon. Ils passaient sur le calque masqué par le
+   * brouillard de guerre seulement pendant une averse : au début et à la fin de chaque épisode, tous ceux qui volaient
+   * au-dessus de la brume disparaissaient ou surgissaient d'un coup.
+   */
+  particules(g: CanvasRenderingContext2D): void {
     for (const q of this.parts) {
+      g.globalAlpha = Math.max(0, Math.min(1, q.a));
       if (q.kind === "aigrette") {
         // aigrette de pissenlit : un point clair et ses fines soies
         g.strokeStyle = "rgba(255,252,236,0.55)";
@@ -283,5 +299,6 @@ export class Meteo {
       }
       g.restore();
     }
+    g.globalAlpha = 1;
   }
 }
