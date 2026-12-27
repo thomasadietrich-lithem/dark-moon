@@ -1311,17 +1311,17 @@ test("C553 : une escouade recrutée à la citadelle soutient aussitôt le combat
   assert.ok(B.soutiens.some((x) => x.combat === 1 && x.de === 0 && x.camp === "allie" && !x.citadelle), "l'escouade de la citadelle soutient aussi");
 });
 
-test("s05 rév. 77 (D178) : survivre à la Lune Noire demande les 120 jours ET des terres libres", async () => {
+test("s05 rév. 78 (D178, D219) : survivre à la Lune Noire demande les 90 jours ET des terres libres", async () => {
   const { chargerObjectifs, OBJECTIFS } = await import("../src/data/objectifs");
   const { S05 } = await import("../src/data/scenarios/s05");
   chargerObjectifs(S05 as never);
   const fin = OBJECTIFS.find((o) => o.id === "final")!, prep = OBJECTIFS.find((o) => o.id === "tenir")!;
   const m = (e: object): number => fin.mesure(e as never);
   assert.equal(m({}), 0);
-  assert.ok(m({ joursNoire: 119.5 }) < fin.but);
+  assert.ok(m({ joursNoire: 89.5 }) < fin.but);
   // joueur passif : le temps seul ne suffit pas, une bande tient encore une région
   assert.ok(m({ joursNoire: 300, terresOccupees: true }) < fin.but);
-  assert.equal(m({ joursNoire: 121, terresOccupees: false }), fin.but);
+  assert.equal(m({ joursNoire: 91, terresOccupees: false }), fin.but);
   // la préparation : les épées, jamais l'attente
   assert.ok(prep.mesure({ niveauRecherche: () => 1 } as never) < prep.but);
   assert.equal(prep.mesure({ niveauRecherche: () => 2 } as never), prep.but);
