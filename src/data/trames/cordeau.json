@@ -1,6 +1,6 @@
 {
  "id": "cordeau",
- "revision": 10,
+ "revision": 11,
  "famille": "tenir",
  "titre": "Pas une terre de plus",
  "synopsis": "Au-delà de la corde, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.",
@@ -314,7 +314,7 @@
       "role": "dur",
       "morts": 1,
       "retour": {
-       "texte": "Vous avez fait murer la maison de Josse, avec sa femme malade du mauvais côté. Elle est morte.",
+       "texte": "Vous avez fait murer la maison du vieux Josse, avec sa femme malade du mauvais côté. Elle est morte.",
        "jours": [
         30,
         45
@@ -337,7 +337,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Le lit de la femme de Josse est maintenant du bon côté de la corde. Elle est guérie.",
+       "texte": "Le lit de la femme du vieux Josse est maintenant du bon côté de la corde. Elle est guérie.",
        "jours": [
         30,
         45
@@ -350,7 +350,7 @@
      }
     ],
     [
-     "Laisser Josse choisir son côté",
+     "Laisser le vieux Josse choisir son côté",
      {},
      {
       "p": 3
@@ -358,7 +358,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Josse a rejoint sa femme, de l'autre côté de la corde. Sa chaise est vide.",
+       "texte": "Le vieux Josse a rejoint sa femme, de l'autre côté de la corde. Sa chaise est vide.",
        "jours": [
         30,
         45
@@ -818,7 +818,7 @@
   "Tendre la corde plus haut": "Raise the line higher",
   "La maison de trop": "One House Too Many",
   "Déplacer le lit et la cloison": "Move the bed and partition",
-  "Laisser Josse choisir son côté": "Let Josse choose his side",
+  "Laisser le vieux Josse choisir son côté": "Let old Josse choose his side",
   "L'or enterré dehors": "Gold Buried Outside",
   "Garder l'argent, taire le domestique": "Keep silver, hush up the servant",
   "Déterrer d'abord le domestique": "Dig up the servant first",
@@ -855,9 +855,9 @@
   "La capitaine Aldith a tendu une corde autour de vos terres : au-delà, on ne défend plus rien. Neuf habitants sont restés dehors et dressent une échelle contre le mur.": "Captain Aldith has run a rope around your lands: nothing beyond it will be defended. Nine villagers are still outside, raising a ladder against the wall.",
   "La corde coupe la maison du vieux Josse en deux. Le lit de sa femme malade est du mauvais côté.": "The rope cuts old Josse's house in two. His sick wife's bed is on the wrong side.",
   "Murer le long de la corde": "Wall it off along the rope",
-  "Josse a rejoint sa femme, de l'autre côté de la corde. Sa chaise est vide.": "Josse has joined his wife on the far side of the rope. His chair is empty.",
-  "Vous avez fait murer la maison de Josse, avec sa femme malade du mauvais côté. Elle est morte.": "You had Josse's house walled up, with his sick wife on the wrong side. She has died.",
-  "Le lit de la femme de Josse est maintenant du bon côté de la corde. Elle est guérie.": "The bed of Josse's wife is now on the right side of the rope. She has recovered.",
+  "Le vieux Josse a rejoint sa femme, de l'autre côté de la corde. Sa chaise est vide.": "Old Josse has joined his wife on the far side of the rope. His chair is empty.",
+  "Vous avez fait murer la maison du vieux Josse, avec sa femme malade du mauvais côté. Elle est morte.": "You had old Josse's house walled up, with his sick wife on the wrong side. She has died.",
+  "Le lit de la femme du vieux Josse est maintenant du bon côté de la corde. Elle est guérie.": "The bed of old Josse's wife is now on the right side of the rope. She has recovered.",
   "Les nobles ont enterré leur argenterie dehors. Le domestique qui creusait est enterré avec elle, vivant. Ils demandent dix hommes pour sortir l'argenterie.": "The nobles buried their silver outside. The servant who dug the hole is buried with it, alive. They ask for ten men to dig up the silver.",
   "La chemise du domestique": "The Servant's Shirt",
   "Deux nobles partis déterrer l'argenterie ne sont pas rentrés. Ce matin, votre pelle est plantée devant la porte, avec l'argenterie nouée dans la chemise du domestique.": "Two nobles who went to dig up the silver have not come back. This morning your shovel stands at the gate, with the silver knotted in the servant's shirt.",

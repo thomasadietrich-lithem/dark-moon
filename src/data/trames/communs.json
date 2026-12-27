@@ -1,6 +1,6 @@
 {
  "id": "communs",
- "revision": 5,
+ "revision": 6,
  "note": "lunes_sang : lunes propres aux parties libres, dans l'ordre. fond : tirer 6 événements avec la graine et les ajouter à la réserve « fond » de la trame.",
  "lunes_sang": [
   "ll_compte",
@@ -25,7 +25,7 @@
   "L'ermite du rocher": "The Hermit on the Rock",
   "L'enterrer et nourrir les pèlerins": "Bury him, feed the pilgrims",
   "Le bouc du temple": "The Temple Goat",
-  "Leur laisser Colas": "Let them have Colas",
+  "Leur laisser le berger Colas": "Let them have Shepherd Colas",
   "Acheter un autre bouc": "Buy another goat",
   "Laisser les fautes s'accumuler": "Let the sins pile up",
   "Le pain du boulanger": "The Baker's Bread",
@@ -73,7 +73,7 @@
   "Trente pèlerins attendent que l'ermite leur parle. Il est mort depuis une semaine, et son disciple bouge le rideau pour le cacher.": "Thirty pilgrims are waiting for the hermit to speak. He has been dead a week, and his disciple moves the curtain to hide it.",
   "Faire payer les pèlerins": "Charge the pilgrims",
   "Ne rien dire aux pèlerins": "Tell the pilgrims nothing",
-  "Chaque année, le temple fait porter les fautes du pays à un bouc. Le bouc est mort, et les prêtres veulent Colas, trente ans, à sa place.": "Every year the temple loads the land's sins onto a goat. The goat has died, and the priests want Colas, thirty, in its place.",
+  "Chaque année, le temple fait porter les fautes du pays à un bouc. Le bouc est mort, et les prêtres veulent le berger Colas, trente ans, à sa place.": "Every year the temple loads the land's sins onto a goat. The goat has died, and the priests want Shepherd Colas, thirty, in its place.",
   "Le boulanger met de la sciure dans son pain pour qu'il pèse le bon poids. Les plus pauvres en achètent le double, car il remplit le ventre.": "The baker puts sawdust in his bread to make the weight. The poorest buy twice as much, because it fills the belly.",
   "Ne rien dire": "Say nothing",
   "Laisser l'arbre tranquille": "Leave the tree alone",
@@ -101,8 +101,8 @@
   "Les pèlerins ont compris que l'ermite était mort quand ils ont payé. Ils racontent partout que vous vendez un cadavre.": "The pilgrims realised the hermit was dead when they paid. They tell everyone that you are selling a corpse.",
   "L'ermite est enterré sous son rocher. Les pèlerins que vous avez nourris ont laissé une bougie pour vous.": "The hermit is buried under his rock. The pilgrims you fed left a candle for you.",
   "Le disciple bouge toujours le rideau de l'ermite mort. Les pèlerins sont cent, et l'odeur les fait pleurer.": "The disciple still moves the dead hermit's curtain. There are a hundred pilgrims, and the smell makes them weep.",
-  "Vous avez laissé Colas aux prêtres. On l'a chassé dans la brume, et il portait les fautes de tout le monde.": "You left Colas to the priests. He was driven into the mist, carrying everyone's sins.",
-  "Le nouveau bouc du temple porte les fautes du pays. Colas lui apporte du foin chaque matin.": "The temple's new goat carries the country's sins. Colas brings it hay every morning.",
+  "Vous avez laissé le berger Colas aux prêtres. On l'a chassé dans la brume, et il portait les fautes de tout le monde.": "You left Shepherd Colas to the priests. He was driven into the mist, carrying everyone's sins.",
+  "Le nouveau bouc du temple porte les fautes du pays. Le berger Colas lui apporte du foin chaque matin.": "The temple's new goat carries the country's sins. Shepherd Colas brings it hay every morning.",
   "Le temple n'a plus de bouc pour les fautes. Les prêtres les lisent à voix haute, avec les noms.": "The temple has no goat left for the sins. The priests read them aloud, with the names.",
   "Vos soldats ont mangé le pain à la sciure. La moitié est malade, et il a fallu ouvrir les réserves pour eux.": "Your soldiers ate the sawdust bread. Half of them are sick, and the stores had to be opened for them.",
   "Le boulanger cuit du vrai pain avec votre farine. Les pauvres en achètent moitié moins, et ils n'ont plus faim.": "The baker makes real bread with your flour. The poor buy half as much, and they are no longer hungry.",
@@ -587,10 +587,10 @@
     1,
     5
    ],
-   "tx": "Chaque année, le temple fait porter les fautes du pays à un bouc. Le bouc est mort, et les prêtres veulent Colas, trente ans, à sa place.",
+   "tx": "Chaque année, le temple fait porter les fautes du pays à un bouc. Le bouc est mort, et les prêtres veulent le berger Colas, trente ans, à sa place.",
    "o": [
     [
-     "Leur laisser Colas",
+     "Leur laisser le berger Colas",
      {},
      {
       "c": -3,
@@ -599,7 +599,7 @@
      {
       "role": "dur",
       "retour": {
-       "texte": "Vous avez laissé Colas aux prêtres. On l'a chassé dans la brume, et il portait les fautes de tout le monde.",
+       "texte": "Vous avez laissé le berger Colas aux prêtres. On l'a chassé dans la brume, et il portait les fautes de tout le monde.",
        "jours": [
         15,
         30
@@ -618,7 +618,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Le nouveau bouc du temple porte les fautes du pays. Colas lui apporte du foin chaque matin.",
+       "texte": "Le nouveau bouc du temple porte les fautes du pays. Le berger Colas lui apporte du foin chaque matin.",
        "jours": [
         15,
         30

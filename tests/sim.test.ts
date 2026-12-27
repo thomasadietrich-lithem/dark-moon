@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import "./libre.test";
+import "./personnages_libres.test";
 import "./morts.test";
 import "./tirages.test";
 import "./releves.test";

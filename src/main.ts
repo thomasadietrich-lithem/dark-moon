@@ -19,7 +19,8 @@ import { Cibles, PERIODE } from "./ui/cibles";
 import { fixerAgeCitadelle, picto, pictoSrc } from "./render/pictos";
 import { rafraichirPrix } from "./ui/prixvivants";
 import { BIOME_NOM, type Statut } from "./data/carte";
-import { CHANCE_NIVEAU, EV_INFLUENCE, niveauInfluence, versionLibre } from "./data/scenarios/influence";
+import { CHANCE_NIVEAU, EV_INFLUENCE, niveauInfluence } from "./data/scenarios/influence";
+import { versionLibre } from "./data/scenarios/influence_libre";
 /** Fiche d'influence à afficher : sans personnage de la campagne en partie libre (fil ÉVÉNEMENTS, 2026-12-22). */
 function evInfluence(id: string) {
   const e = EV_INFLUENCE.find((x) => x.id === id);

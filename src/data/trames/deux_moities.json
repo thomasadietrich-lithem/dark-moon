@@ -1,6 +1,6 @@
 {
  "id": "deux_moities",
- "revision": 11,
+ "revision": 12,
  "famille": "etendre",
  "titre": "La route d'Hautecombe",
  "synopsis": "Vos terres sont coupées en deux, et la route qui les reliait n'est plus à vous. Hautecombe tient encore, de l'autre côté.",
@@ -341,14 +341,14 @@
   },
   {
    "id": "dm_peage",
-   "t": "Le péage de Bérenger",
+   "t": "Le péage du brigand Bérenger",
    "th": "eco",
    "ty": "K",
    "an": [
     1,
     5
    ],
-   "tx": "Bérenger tient la route avec une corde et trois chiens. À la veuve du meunier, faute d'or, il a pris les chaussures.",
+   "tx": "Le brigand Bérenger tient la route avec une corde et trois chiens. À la veuve du meunier, faute d'or, il a pris les chaussures.",
    "o": [
     [
      "Prendre la moitié des recettes",
@@ -363,7 +363,7 @@
       },
       "role": "dur",
       "retour": {
-       "texte": "Bérenger dépouille toujours les passants, et il vous verse la moitié. La veuve du meunier marche pieds nus.",
+       "texte": "Le brigand Bérenger dépouille toujours les passants, et il vous verse la moitié. La veuve du meunier marche pieds nus.",
        "jours": [
         30,
         45
@@ -386,7 +386,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "La veuve du meunier a retrouvé ses chaussures. Bérenger est parti, et la route est libre.",
+       "texte": "La veuve du meunier a retrouvé ses chaussures. Le brigand Bérenger est parti, et la route est libre.",
        "jours": [
         30,
         45
@@ -408,7 +408,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Bérenger tient toujours la route. Il prend maintenant leurs chaussures à tous les passants.",
+       "texte": "Le brigand Bérenger tient toujours la route. Il prend maintenant leurs chaussures à tous les passants.",
        "jours": [
         30,
         45
@@ -433,7 +433,7 @@
     1,
     5
    ],
-   "tx": "Bérenger apporte votre moitié dans un sac. Entre les pièces, il y a une alliance et quatre boutons d'enfant.",
+   "tx": "Le brigand Bérenger apporte votre moitié dans un sac. Entre les pièces, il y a une alliance et quatre boutons d'enfant.",
    "o": [
     [
      "Tout fondre sans trier",
@@ -447,7 +447,7 @@
       },
       "role": "dur",
       "retour": {
-       "texte": "Vous avez fondu l'or de Bérenger sans le trier. Une femme cherche son alliance de maison en maison.",
+       "texte": "Vous avez fondu l'or du brigand Bérenger sans le trier. Une femme cherche son alliance de maison en maison.",
        "jours": [
         15,
         30
@@ -484,7 +484,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Vous n'avez pas ouvert le sac de Bérenger. Il en a apporté un deuxième, et celui-là est mouillé.",
+       "texte": "Vous n'avez pas ouvert le sac du brigand Bérenger. Il en a apporté un deuxième, et celui-là est mouillé.",
        "jours": [
         15,
         30
@@ -582,14 +582,14 @@
   },
   {
    "id": "dm_guide",
-   "t": "Le raccourci de Tiphaine",
+   "t": "Le raccourci de la passeuse Tiphaine",
    "th": "com",
    "ty": "F",
    "an": [
     1,
     5
    ],
-   "tx": "Tiphaine passe des gens par les fossés, la nuit, contre tout ce qu'ils ont. Elle offre son chemin en échange de la corde qui l'attend.",
+   "tx": "La passeuse Tiphaine guide des gens par les fossés, la nuit, contre tout ce qu'ils ont. Elle offre son chemin en échange de la corde qui l'attend.",
    "o": [
     [
      "Prendre sa carte et la livrer",
@@ -604,7 +604,7 @@
       },
       "role": "dur",
       "retour": {
-       "texte": "Vous avez livré Tiphaine avec sa carte. Ceux qui fuyaient grâce à elle sont pris au piège, et ils vous accusent.",
+       "texte": "Vous avez livré la passeuse Tiphaine avec sa carte. Ceux qui fuyaient grâce à elle sont pris au piège, et ils vous accusent.",
        "jours": [
         15,
         30
@@ -627,7 +627,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Tiphaine vous guide par les fossés. Cette nuit, elle a ramené deux habitants d'Hautecombe.",
+       "texte": "La passeuse Tiphaine vous guide par les fossés. Cette nuit, elle a ramené deux habitants d'Hautecombe.",
        "jours": [
         15,
         30
@@ -648,7 +648,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Vous avez renvoyé Tiphaine dans ses fossés. On l'a pendue près de la route, avec sa lanterne.",
+       "texte": "Vous avez renvoyé la passeuse Tiphaine dans ses fossés. On l'a pendue près de la route, avec sa lanterne.",
        "jours": [
         15,
         30
@@ -807,13 +807,13 @@
   "Donner les rênes au fils": "Give the boy the reins",
   "Replanter les bornes au mortier": "Set the milestones in mortar",
   "Attendre la prochaine charrette": "Wait for the next cart",
-  "Le péage de Bérenger": "Bérenger's Toll",
-  "Bérenger tient la route avec une corde et trois chiens. À la veuve du meunier, faute d'or, il a pris les chaussures.": "Bérenger holds the road with a rope and three dogs. The miller's widow had no gold, so he took her shoes.",
+  "Le péage du brigand Bérenger": "The Brigand Bérenger's Toll",
+  "Le brigand Bérenger tient la route avec une corde et trois chiens. À la veuve du meunier, faute d'or, il a pris les chaussures.": "The brigand Bérenger holds the road with a rope and three dogs. The miller's widow had no gold, so he took her shoes.",
   "Prendre la moitié des recettes": "Take half his takings",
   "Racheter la corde et les chaussures": "Buy back rope and shoes",
   "Le laisser tenir la route": "Let him hold the road",
   "La part du gouverneur": "The Governor's Share",
-  "Bérenger apporte votre moitié dans un sac. Entre les pièces, il y a une alliance et quatre boutons d'enfant.": "Bérenger brings your half in a sack. Among the coins are a wedding ring and four buttons from a child's coat.",
+  "Le brigand Bérenger apporte votre moitié dans un sac. Entre les pièces, il y a une alliance et quatre boutons d'enfant.": "The brigand Bérenger brings your half in a sack. Among the coins are a wedding ring and four buttons from a child's coat.",
   "Tout fondre sans trier": "Melt it all, unsorted",
   "Rendre l'alliance et les boutons": "Return the ring and buttons",
   "Laisser le sac fermé": "Leave the sack closed",
@@ -822,8 +822,8 @@
   "Célébrer et garder les sacs": "Hold it and keep the sacks",
   "Payer les sacs, annuler la noce": "Pay the sacks, cancel the wedding",
   "Laisser les familles s'arranger": "Let the families settle it",
-  "Le raccourci de Tiphaine": "Tiphaine's Shortcut",
-  "Tiphaine passe des gens par les fossés, la nuit, contre tout ce qu'ils ont. Elle offre son chemin en échange de la corde qui l'attend.": "Tiphaine takes people through the ditches at night for all they own. She offers her route in exchange for the rope awaiting her.",
+  "Le raccourci de la passeuse Tiphaine": "The Smuggler Tiphaine's Shortcut",
+  "La passeuse Tiphaine guide des gens par les fossés, la nuit, contre tout ce qu'ils ont. Elle offre son chemin en échange de la corde qui l'attend.": "The smuggler Tiphaine takes people through the ditches at night for all they own. She offers her route in exchange for the rope awaiting her.",
   "Prendre sa carte et la livrer": "Take her map, hand her over",
   "Échanger sa grâce contre le chemin": "Trade a pardon for the route",
   "La renvoyer à ses fossés": "Send her back to her ditches",
@@ -844,21 +844,21 @@
   "Sans réponse de vous, Hautecombe a tiré au sort. L'habitant désigné est parti, et il est mort sur la route.": "With no answer from you, Hautecombe drew lots. The villager chosen left, and died on the road.",
   "Vous avez désigné les deux plus vieux d'Hautecombe. On les a mis dehors, et ils sont morts sur la route.": "You named the two oldest in Hautecombe. They were turned out, and they died on the road.",
   "Votre grain est arrivé à Hautecombe. Les treize habitants ont pu manger et rester.": "Your grain reached Hautecombe. All thirteen villagers were able to eat and stay.",
-  "Bérenger dépouille toujours les passants, et il vous verse la moitié. La veuve du meunier marche pieds nus.": "Bérenger still robs travellers and pays you half. The miller's widow walks barefoot.",
-  "La veuve du meunier a retrouvé ses chaussures. Bérenger est parti, et la route est libre.": "The miller's widow has her shoes back. Bérenger has left, and the road is free.",
-  "Bérenger tient toujours la route. Il prend maintenant leurs chaussures à tous les passants.": "Bérenger still holds the road. He now takes the shoes of everyone who passes.",
+  "Le brigand Bérenger dépouille toujours les passants, et il vous verse la moitié. La veuve du meunier marche pieds nus.": "The brigand Bérenger still robs travellers and pays you half. The miller's widow walks barefoot.",
+  "La veuve du meunier a retrouvé ses chaussures. Le brigand Bérenger est parti, et la route est libre.": "The miller's widow has her shoes back. The brigand Bérenger has left, and the road is free.",
+  "Le brigand Bérenger tient toujours la route. Il prend maintenant leurs chaussures à tous les passants.": "The brigand Bérenger still holds the road. He now takes the shoes of everyone who passes.",
   "La fille d'Hautecombe est mariée, et vous avez gardé les douze sacs. Elle dit partout que vous l'avez vendue.": "The woman from Hautecombe is married, and you kept the twelve sacks. She tells everyone that you sold her.",
   "Vous avez payé les douze sacs, et la fille d'Hautecombe est rentrée libre. Elle vous a envoyé un pain.": "You paid the twelve sacks, and the woman from Hautecombe went home free. She has sent you a loaf.",
   "La noce n'a pas eu lieu. Le père de la fille d'Hautecombe l'a promise à un autre homme, pour quinze sacs.": "The wedding never took place. The woman's father, in Hautecombe, has promised her to another man for fifteen sacks.",
   "Le fils du charretier conduit à la place de son père. Au ravin, il ferme les yeux, et les chevaux passent seuls.": "The carter's son drives in his father's place. At the ravine he closes his eyes, and the horses find the way.",
   "Vos bornes scellées tiennent bon. Une charrette de bois perdue dans la brume les a suivies jusqu'à vos portes.": "Your mortared markers hold. A cart of wood lost in the mist followed them to your gates.",
   "Les bornes de la route étaient toujours déplacées. Une deuxième charrette est tombée dans le ravin.": "The road markers were still out of place. A second cart has fallen into the ravine.",
-  "Vous avez fondu l'or de Bérenger sans le trier. Une femme cherche son alliance de maison en maison.": "You melted down Bérenger's gold without sorting it. A woman is looking for her ring from house to house.",
+  "Vous avez fondu l'or du brigand Bérenger sans le trier. Une femme cherche son alliance de maison en maison.": "You melted down the brigand Bérenger's gold without sorting it. A woman is looking for her ring from house to house.",
   "L'alliance et les boutons ont été rendus. Un père a recousu les quatre boutons sur un manteau trop petit.": "The ring and the buttons were returned. A father sewed the four buttons back on a coat that is too small.",
-  "Vous n'avez pas ouvert le sac de Bérenger. Il en a apporté un deuxième, et celui-là est mouillé.": "You did not open Bérenger's sack. He brought a second one, and this one is wet.",
-  "Vous avez livré Tiphaine avec sa carte. Ceux qui fuyaient grâce à elle sont pris au piège, et ils vous accusent.": "You handed over Tiphaine along with her map. Those who fled with her help are trapped, and they blame you.",
-  "Tiphaine vous guide par les fossés. Cette nuit, elle a ramené deux habitants d'Hautecombe.": "Tiphaine guides you through the ditches. Last night she brought back two people from Hautecombe.",
-  "Vous avez renvoyé Tiphaine dans ses fossés. On l'a pendue près de la route, avec sa lanterne.": "You sent Tiphaine back to her ditches. She was hanged by the road, with her lantern.",
+  "Vous n'avez pas ouvert le sac du brigand Bérenger. Il en a apporté un deuxième, et celui-là est mouillé.": "You did not open the brigand Bérenger's sack. He brought a second one, and this one is wet.",
+  "Vous avez livré la passeuse Tiphaine avec sa carte. Ceux qui fuyaient grâce à elle sont pris au piège, et ils vous accusent.": "You handed over the smuggler Tiphaine along with her map. Those who fled with her help are trapped, and they blame you.",
+  "La passeuse Tiphaine vous guide par les fossés. Cette nuit, elle a ramené deux habitants d'Hautecombe.": "The smuggler Tiphaine guides you through the ditches. Last night she brought back two people from Hautecombe.",
+  "Vous avez renvoyé la passeuse Tiphaine dans ses fossés. On l'a pendue près de la route, avec sa lanterne.": "You sent the smuggler Tiphaine back to her ditches. She was hanged by the road, with her lantern.",
   "Vous avez fait sauver le sel d'abord. Quand on a soulevé la charrette, le charretier ne parlait plus.": "You had the salt saved first. When the cart was lifted, the carter was no longer speaking.",
   "Vos planches ont sauvé le charretier. Il marche avec une canne, et il compte encore son sel.": "Your planks saved the carter. He walks with a cane, and still counts his salt.",
   "Vous avez attendu le dégel pour le charretier. Il est mort sous sa charrette, avant la fin de la semaine.": "You waited for the thaw to free the carter. He died under his cart before the week was out."

@@ -1,6 +1,6 @@
 {
  "id": "bouches",
- "revision": 13,
+ "revision": 14,
  "famille": "survivre",
  "titre": "Le pain des autres",
  "synopsis": "Le pays voisin a brûlé, et tout le monde est venu dîner chez vous. La marmite est petite, et ce qui les suivait arrive aussi.",
@@ -270,7 +270,7 @@
     1,
     5
    ],
-   "tx": "Perrine, à la marmite, a trois louches : une pour ceux d'ici, une pour les réfugiés, une trouée. Elle demande qui aura la troisième.",
+   "tx": "La cuisinière Berthe, à la marmite, a trois louches : une pour ceux d'ici, une pour les réfugiés, une trouée. Elle demande qui aura la troisième.",
    "o": [
     [
      "La donner aux malades",
@@ -306,7 +306,7 @@
       },
       "role": "neutre",
       "retour": {
-       "texte": "Perrine a gardé une partie de vos fèves pour les semer. La première récolte est arrivée ce matin.",
+       "texte": "La cuisinière Berthe a gardé une partie de vos fèves pour les semer. La première récolte est arrivée ce matin.",
        "jours": [
         15,
         30
@@ -327,7 +327,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Perrine a choisi seule. Elle sert ses voisins d'abord, et on se bat devant la marmite.",
+       "texte": "La cuisinière Berthe a choisi seule. Elle sert ses voisins d'abord, et on se bat devant la marmite.",
        "jours": [
         15,
         30
@@ -946,7 +946,7 @@
   "Ouvrir à tous, ration maigre": "Let everyone in, thin rations",
   "Garder la porte fermée": "Keep the gate shut",
   "La soupe allongée": "The Watered Soup",
-  "Perrine, à la marmite, a trois louches : une pour ceux d'ici, une pour les réfugiés, une trouée. Elle demande qui aura la troisième.": "Perrine, at the cauldron, has three ladles: one for locals, one for refugees, one with holes. She asks who gets the third.",
+  "La cuisinière Berthe, à la marmite, a trois louches : une pour ceux d'ici, une pour les réfugiés, une trouée. Elle demande qui aura la troisième.": "Cook Berthe, at the cauldron, has three ladles: one for locals, one for refugees, one with holes. She asks who gets the third.",
   "La donner aux malades": "Use it for the sick",
   "Acheter des fèves": "Buy beans",
   "La laisser choisir": "Let her decide",
@@ -1003,8 +1003,8 @@
   "Grâce aux lits superposés, chaque réfugié a sa place. Ils dorment enfin des nuits entières.": "Thanks to the bunk beds, every refugee has a place. At last they sleep whole nights.",
   "Les réfugiés dorment toujours à tour de rôle, au sifflet. L'un d'eux a volé le sifflet pour dormir plus longtemps.": "The refugees still sleep in shifts, by whistle. One of them stole the whistle to sleep longer.",
   "Vous avez donné la troisième louche aux malades. C'était la trouée, et deux d'entre eux n'ont rien mangé.": "You gave the third ladle to the sick. It was the one with holes, and two of them ate nothing.",
-  "Perrine a gardé une partie de vos fèves pour les semer. La première récolte est arrivée ce matin.": "Perrine kept some of your beans for planting. The first harvest came in this morning.",
-  "Perrine a choisi seule. Elle sert ses voisins d'abord, et on se bat devant la marmite.": "Perrine chose alone. She serves her neighbours first, and people fight in front of the pot.",
+  "La cuisinière Berthe a gardé une partie de vos fèves pour les semer. La première récolte est arrivée ce matin.": "Cook Berthe kept some of your beans for planting. The first harvest came in this morning.",
+  "La cuisinière Berthe a choisi seule. Elle sert ses voisins d'abord, et on se bat devant la marmite.": "Cook Berthe chose alone. She serves her neighbours first, and people fight in front of the pot.",
   "Vous avez servi la viande des réfugiés. Un chasseur a reconnu un os, et plus personne ne veut manger à la marmite.": "You served the refugees' meat. A hunter recognised a bone, and no one wants to eat from the pot any more.",
   "Vous avez fait enterrer la viande des réfugiés. L'un d'eux vient chaque soir prier à cet endroit.": "You had the refugees' meat buried. One of them comes to pray there every evening.",
   "Vous n'avez pas posé la question sur la viande. Vos habitants ferment maintenant leur porte aux réfugiés.": "You did not ask about the meat. Your people now shut their doors to the refugees.",

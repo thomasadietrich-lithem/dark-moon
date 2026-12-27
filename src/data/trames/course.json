@@ -1,6 +1,6 @@
 {
  "id": "course",
- "revision": 1,
+ "revision": 2,
  "famille": "courir",
  "rythme": "etapes",
  "titre": "Avant eux",
@@ -444,14 +444,14 @@
   },
   {
    "id": "av_marais",
-   "t": "Le raccourci de Colin",
+   "t": "Le raccourci du petit Mahieu",
    "th": "mil",
    "ty": "K",
    "an": [
     1,
     5
    ],
-   "tx": "Colin a douze ans, et il connaît un raccourci par les marais. Son frère s'y est noyé le mois dernier.",
+   "tx": "Le petit Mahieu a douze ans, et il connaît un raccourci par les marais. Son frère s'y est noyé le mois dernier.",
    "o": [
     [
      "L'envoyer seul en éclaireur",
@@ -466,7 +466,7 @@
       },
       "morts": 1,
       "retour": {
-       "texte": "Vous avez envoyé Colin seul dans les marais. Il a planté les repères, puis il s'est noyé.",
+       "texte": "Vous avez envoyé le petit Mahieu seul dans les marais. Il a planté les repères, puis il s'est noyé.",
        "jours": [
         30,
         45
@@ -489,7 +489,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Vos deux hommes ont ramené Colin des marais. Ils ont aussi retrouvé le corps de son frère.",
+       "texte": "Vos deux hommes ont ramené le petit Mahieu des marais. Ils ont aussi retrouvé le corps de son frère.",
        "jours": [
         30,
         45
@@ -510,7 +510,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Vous avez interdit les marais à Colin. Il y est allé seul, une nuit, chercher son frère.",
+       "texte": "Vous avez interdit les marais au petit Mahieu. Il y est allé seul, une nuit, chercher son frère.",
        "jours": [
         30,
         45
@@ -861,14 +861,14 @@
   "Repartir sans les graines": "Leave without the seeds",
   "La famille du grenier": "The Family in the Loft",
   "À Basse-Rive, une famille s'est enfermée dans le grenier avec les graines. Elle a faim, et elle refuse d'ouvrir.": "In Lowbank, a family has locked itself in the loft with the seeds. They are hungry, and they refuse to open.",
-  "Vous avez envoyé Colin seul dans les marais. Il a planté les repères, puis il s'est noyé.": "You sent Colin into the marsh alone. He set the markers, then drowned.",
+  "Vous avez envoyé le petit Mahieu seul dans les marais. Il a planté les repères, puis il s'est noyé.": "You sent young Mahieu into the marsh alone. He set the markers, then drowned.",
   "L'envoyer seul en éclaireur": "Send him ahead alone",
-  "Vos deux hommes ont ramené Colin des marais. Ils ont aussi retrouvé le corps de son frère.": "Your two men brought Colin back from the marsh. They also found his brother's body.",
+  "Vos deux hommes ont ramené le petit Mahieu des marais. Ils ont aussi retrouvé le corps de son frère.": "Your two men brought young Mahieu back from the marsh. They also found his brother's body.",
   "Payer deux hommes pour l'escorter": "Pay two men to escort him",
-  "Vous avez interdit les marais à Colin. Il y est allé seul, une nuit, chercher son frère.": "You forbade Colin the marsh. He went alone one night to look for his brother.",
+  "Vous avez interdit les marais au petit Mahieu. Il y est allé seul, une nuit, chercher son frère.": "You forbade young Mahieu the marsh. He went alone one night to look for his brother.",
   "Lui interdire les marais": "Forbid him the marsh",
-  "Le raccourci de Colin": "Colin's Shortcut",
-  "Colin a douze ans, et il connaît un raccourci par les marais. Son frère s'y est noyé le mois dernier.": "Colin is twelve, and he knows a shortcut through the marsh. His brother drowned there last month.",
+  "Le raccourci du petit Mahieu": "Young Mahieu's Shortcut",
+  "Le petit Mahieu a douze ans, et il connaît un raccourci par les marais. Son frère s'y est noyé le mois dernier.": "Young Mahieu is twelve, and he knows a shortcut through the marsh. His brother drowned there last month.",
   "Les vendre au plus riche": "Sell them to the richest buyer",
   "Rationner, garder de quoi semer": "Ration, and keep enough to sow",
   "Laisser chacun se servir": "Let everyone help themselves",

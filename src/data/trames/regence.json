@@ -1,6 +1,6 @@
 {
  "id": "regence",
- "revision": 9,
+ "revision": 10,
  "famille": "gouverner",
  "titre": "La régence",
  "synopsis": "Le vieux seigneur est mort sans héritier, et trois camps se partagent déjà ses meubles. Vous tenez les clés, pour l'instant.",
@@ -858,7 +858,7 @@
     1,
     5
    ],
-   "tx": "Mahaut prête de l'or aux régents, et prend des habitants en gage. Ils travaillent chez elle jusqu'à ce que la dette soit payée.",
+   "tx": "Une prêteuse offre de l'or aux régents, et prend des habitants en gage. Ils travaillent chez elle jusqu'à ce que la dette soit payée.",
    "o": [
     [
      "Lui livrer six habitants",
@@ -873,7 +873,7 @@
       },
       "role": "dur",
       "retour": {
-       "texte": "Mahaut a rendu quatre des six habitants que vous lui avez livrés. Elle dit que les deux autres ont payé.",
+       "texte": "La prêteuse a rendu quatre des six habitants que vous lui avez livrés. Elle dit que les deux autres ont payé.",
        "jours": [
         15,
         30
@@ -899,7 +899,7 @@
       },
       "role": "neutre",
       "retour": {
-       "texte": "Mahaut a reçu votre bois, et la dette est effacée. Elle a paru déçue.",
+       "texte": "La prêteuse a reçu votre bois, et la dette est effacée. Elle a paru déçue.",
        "jours": [
         15,
         30
@@ -916,7 +916,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Vous avez refusé l'or de Mahaut. Les nobles l'ont accepté, et trois de leurs domestiques ont disparu.",
+       "texte": "Vous avez refusé l'or de la prêteuse. Les nobles l'ont accepté, et trois de leurs domestiques ont disparu.",
        "jours": [
         15,
         30
@@ -1142,7 +1142,7 @@
   "Laisser le capitaine au puits": "Leave the captain in the well",
   "Le temple réclame les trois servantes qui ont lavé le mort. Il les accuse d'avoir touché un corps qui appartient à la lune.": "The temple demands the three maids who washed the dead man. It accuses them of touching a body that belongs to the moon.",
   "Faire attendre le temple": "Keep the temple waiting",
-  "Mahaut prête de l'or aux régents, et prend des habitants en gage. Ils travaillent chez elle jusqu'à ce que la dette soit payée.": "Mahaut lends gold to regents and takes villagers as security. They work in her house until the debt is paid.",
+  "Une prêteuse offre de l'or aux régents, et prend des habitants en gage. Ils travaillent chez elle jusqu'à ce que la dette soit payée.": "A moneylender lends gold to regents and takes villagers as security. They work in her house until the debt is paid.",
   "Lui livrer six habitants": "Hand her six villagers",
   "Au donjon, on s'incline encore devant le portrait du vieux seigneur. Un valet a oublié de le faire, et les nobles lui ont brisé les mains.": "In the keep, people still bow to the old lord's portrait. A valet forgot to, and the nobles broke his hands.",
   "Descendre le portrait à la cave": "Move the portrait to the cellar",
@@ -1164,9 +1164,9 @@
   "Vous avez livré les trois servantes au temple. Elles lavent maintenant les morts, les yeux bandés.": "You handed the three maids to the temple. They now wash the dead, blindfolded.",
   "Le temple a un toit neuf, et il a oublié les trois servantes. L'une d'elles va se marier.": "The temple has a new roof, and has forgotten the three maids. One of them is getting married.",
   "Le temple attend toujours les trois servantes. Un prêtre dort devant leur porte.": "The temple is still waiting for the three maids. A priest sleeps outside their door.",
-  "Mahaut a rendu quatre des six habitants que vous lui avez livrés. Elle dit que les deux autres ont payé.": "Mahaut returned four of the six people you gave her. She says the other two have paid.",
-  "Mahaut a reçu votre bois, et la dette est effacée. Elle a paru déçue.": "Mahaut received your wood, and the debt is cleared. She seemed disappointed.",
-  "Vous avez refusé l'or de Mahaut. Les nobles l'ont accepté, et trois de leurs domestiques ont disparu.": "You refused Mahaut's gold. The nobles accepted it, and three of their servants have disappeared.",
+  "La prêteuse a rendu quatre des six habitants que vous lui avez livrés. Elle dit que les deux autres ont payé.": "The moneylender returned four of the six people you gave her. She says the other two have paid.",
+  "La prêteuse a reçu votre bois, et la dette est effacée. Elle a paru déçue.": "The moneylender received your wood, and the debt is cleared. She seemed disappointed.",
+  "Vous avez refusé l'or de la prêteuse. Les nobles l'ont accepté, et trois de leurs domestiques ont disparu.": "You refused the moneylender's gold. The nobles accepted it, and three of their servants have disappeared.",
   "Tout le monde s'incline devant le portrait. Le valet aux mains brisées doit le dépoussiérer.": "Everyone bows to the portrait. The valet with the broken hands has to dust it.",
   "Le portrait du vieux seigneur est à la cave. Le valet va mieux, et il siffle dans les couloirs.": "The old lord's portrait is in the cellar. The valet is better, and he whistles in the corridors.",
   "Vous avez regardé ailleurs quand on a frappé le valet. Les nobles ont fait peindre un deuxième portrait.": "You looked away when the valet was beaten. The nobles have had a second portrait painted."

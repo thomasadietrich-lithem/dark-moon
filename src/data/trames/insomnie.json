@@ -1,6 +1,6 @@
 {
  "id": "insomnie",
- "revision": 1,
+ "revision": 2,
  "famille": "tenir",
  "rythme": "crescendo",
  "titre": "Personne ne dort",
@@ -230,7 +230,7 @@
     1,
     5
    ],
-   "tx": "Josselin garde la porte depuis neuf nuits, sans dormir. Hier, il a pris sa fille pour une morte et l'a blessée avec sa lance.",
+   "tx": "Le garde Josselin surveille la porte depuis neuf nuits, sans dormir. Hier, il a pris sa fille pour une morte et l'a blessée avec sa lance.",
    "o": [
     [
      "Le remettre de garde ce soir",
@@ -243,7 +243,7 @@
       "role": "dur",
       "morts": 1,
       "retour": {
-       "texte": "Vous avez remis Josselin de garde sans qu'il dorme. Il est tombé du rempart, et il est mort.",
+       "texte": "Vous avez renvoyé le garde Josselin à son poste sans qu'il dorme. Il est tombé du rempart, et il est mort.",
        "jours": [
         30,
         45
@@ -266,7 +266,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Vous avez laissé dormir Josselin. Sa fille guérit, et il a repris la garde.",
+       "texte": "Vous avez laissé dormir le garde Josselin. Sa fille guérit, et il a repris son poste.",
        "jours": [
         30,
         45
@@ -287,7 +287,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Vous avez renvoyé Josselin chez lui. Il ne dort toujours pas, et sa fille se cache quand il rentre.",
+       "texte": "Vous avez renvoyé le garde Josselin chez lui. Il ne dort toujours pas, et sa fille se cache quand il rentre.",
        "jours": [
         30,
         45
@@ -312,10 +312,10 @@
     1,
     5
    ],
-   "tx": "La foule accuse Perrine d'attirer les morts, parce qu'elle parle seule la nuit. Elle parle à son fils, mort cet hiver.",
+   "tx": "La foule accuse la vieille Perrine d'attirer les morts, parce qu'elle parle seule la nuit. Elle parle à son fils, mort cet hiver.",
    "o": [
     [
-     "Chasser Perrine devant tout le monde",
+     "Chasser la vieille Perrine en public",
      {},
      {
       "p": -3
@@ -324,7 +324,7 @@
       "role": "dur",
       "morts": 1,
       "retour": {
-       "texte": "Vous avez chassé Perrine pour calmer la foule. On a retrouvé son corps sur la route.",
+       "texte": "Vous avez chassé la vieille Perrine pour calmer la foule. On a retrouvé son corps sur la route.",
        "jours": [
         30,
         45
@@ -337,7 +337,7 @@
      }
     ],
     [
-     "Loger Perrine près des gardes",
+     "Loger la vieille Perrine près des gardes",
      {
       "or": 7
      },
@@ -347,7 +347,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Vous avez logé Perrine près des gardes. Elle dort enfin, et la foule ne l'accuse plus.",
+       "texte": "Vous avez logé la vieille Perrine près des gardes. Elle dort enfin, et la foule ne l'accuse plus.",
        "jours": [
         30,
         45
@@ -369,7 +369,7 @@
       "role": "pire",
       "morts": 1,
       "retour": {
-       "texte": "Vous avez laissé la foule décider pour Perrine. Elle a été battue à mort.",
+       "texte": "Vous avez laissé la foule décider pour la vieille Perrine. Elle a été battue à mort.",
        "jours": [
         30,
         45
@@ -616,14 +616,14 @@
   },
   {
    "id": "in_liste",
-   "t": "La liste de Perrine",
+   "t": "La liste de la vieille Perrine",
    "th": "com",
    "ty": "C",
    "an": [
     1,
     5
    ],
-   "tx": "Dans la maison de Perrine, on a trouvé une liste : les portes frappées et les heures. Avant que vous la chassiez, elle montait la garde pour tous.",
+   "tx": "Dans la maison de la vieille Perrine, on a trouvé une liste : les portes frappées et les heures. Avant que vous la chassiez, elle montait la garde pour tous.",
    "o": [
     [
      "Brûler la liste en secret",
@@ -635,7 +635,7 @@
      {
       "role": "dur",
       "retour": {
-       "texte": "Vous avez brûlé la liste de Perrine. Quelqu'un en avait fait une copie, et elle est clouée sur votre porte.",
+       "texte": "Vous avez brûlé la liste de la vieille Perrine. Quelqu'un en avait fait une copie, et elle est clouée sur votre porte.",
        "jours": [
         15,
         30
@@ -655,7 +655,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Perrine a sa tombe, et tout le monde sait qu'elle montait la garde. Des voisins ont repris sa ronde.",
+       "texte": "La vieille Perrine a sa tombe, et tout le monde sait qu'elle montait la garde. Des voisins ont repris sa ronde.",
        "jours": [
         15,
         30
@@ -672,7 +672,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Vous avez rendu la liste de Perrine aux voisins. Ils se cherchent maintenant un autre coupable.",
+       "texte": "Vous avez rendu la liste de la vieille Perrine aux voisins. Ils se cherchent maintenant un autre coupable.",
        "jours": [
         15,
         30
@@ -844,22 +844,22 @@
   "Faire descendre la Peur à 30, avec des braseros et des victoires": "Bring Fear down to 30, with braziers and victories",
   "Détruire les morts qui frappent aux portes": "Destroy the dead who knock at the gates",
   "Détruire la grande bande qui marche sur la citadelle": "Destroy the great band marching on the citadel",
-  "Vous avez remis Josselin de garde sans qu'il dorme. Il est tombé du rempart, et il est mort.": "You put Josselin back on watch without sleep. He fell from the wall and died.",
+  "Vous avez renvoyé le garde Josselin à son poste sans qu'il dorme. Il est tombé du rempart, et il est mort.": "You sent Guard Josselin back to his post without sleep. He fell from the wall and died.",
   "Le remettre de garde ce soir": "Put him back on watch tonight",
-  "Vous avez laissé dormir Josselin. Sa fille guérit, et il a repris la garde.": "You let Josselin sleep. His daughter is healing, and he is back on watch.",
+  "Vous avez laissé dormir le garde Josselin. Sa fille guérit, et il a repris son poste.": "You let Guard Josselin sleep. His daughter is healing, and he is back at his post.",
   "Payer un remplaçant, le faire dormir": "Pay a replacement, let him sleep",
-  "Vous avez renvoyé Josselin chez lui. Il ne dort toujours pas, et sa fille se cache quand il rentre.": "You sent Josselin home. He still does not sleep, and his daughter hides when he comes in.",
+  "Vous avez renvoyé le garde Josselin chez lui. Il ne dort toujours pas, et sa fille se cache quand il rentre.": "You sent Guard Josselin home. He still does not sleep, and his daughter hides when he comes in.",
   "Le renvoyer chez lui sans aide": "Send him home without help",
   "Neuf nuits de garde": "Nine Nights on Watch",
-  "Josselin garde la porte depuis neuf nuits, sans dormir. Hier, il a pris sa fille pour une morte et l'a blessée avec sa lance.": "Josselin has guarded the gate for nine nights without sleep. Yesterday he took his daughter for one of the dead and wounded her with his spear.",
-  "Vous avez chassé Perrine pour calmer la foule. On a retrouvé son corps sur la route.": "You banished Perrine to calm the crowd. Her body was found on the road.",
-  "Chasser Perrine devant tout le monde": "Banish Perrine in front of everyone",
-  "Vous avez logé Perrine près des gardes. Elle dort enfin, et la foule ne l'accuse plus.": "You housed Perrine near the guards. She sleeps at last, and the crowd no longer blames her.",
-  "Loger Perrine près des gardes": "House Perrine near the guards",
-  "Vous avez laissé la foule décider pour Perrine. Elle a été battue à mort.": "You let the crowd decide Perrine's fate. She was beaten to death.",
+  "Le garde Josselin surveille la porte depuis neuf nuits, sans dormir. Hier, il a pris sa fille pour une morte et l'a blessée avec sa lance.": "Guard Josselin has watched the gate for nine nights without sleep. Yesterday he took his daughter for one of the dead and wounded her with his spear.",
+  "Vous avez chassé la vieille Perrine pour calmer la foule. On a retrouvé son corps sur la route.": "You banished old Perrine to calm the crowd. Her body was found on the road.",
+  "Chasser la vieille Perrine en public": "Banish old Perrine in public",
+  "Vous avez logé la vieille Perrine près des gardes. Elle dort enfin, et la foule ne l'accuse plus.": "You housed old Perrine near the guards. She sleeps at last, and the crowd no longer blames her.",
+  "Loger la vieille Perrine près des gardes": "House old Perrine near the guards",
+  "Vous avez laissé la foule décider pour la vieille Perrine. Elle a été battue à mort.": "You let the crowd decide old Perrine's fate. She was beaten to death.",
   "Laisser la foule décider": "Let the crowd decide",
   "Celle qui parle la nuit": "The Woman Who Talks at Night",
-  "La foule accuse Perrine d'attirer les morts, parce qu'elle parle seule la nuit. Elle parle à son fils, mort cet hiver.": "The crowd blames Perrine for drawing the dead, because she talks alone at night. She is talking to her son, who died this winter.",
+  "La foule accuse la vieille Perrine d'attirer les morts, parce qu'elle parle seule la nuit. Elle parle à son fils, mort cet hiver.": "The crowd blames old Perrine for drawing the dead, because she talks alone at night. She is talking to her son, who died this winter.",
   "Vous avez donné le sirop à tout le monde. Un enfant de deux ans ne s'est pas réveillé.": "You gave everyone the syrup. A two-year-old child did not wake up.",
   "En donner à tous, enfants compris": "Give it to all, children included",
   "Vous avez gardé le sirop pour les adultes. Ils ont dormi à tour de rôle, près des enfants.": "You kept the syrup for the adults. They slept in turns, beside the children.",
@@ -881,8 +881,8 @@
   "Brûler la liste en secret": "Burn the list in secret",
   "Dire la vérité, lui payer une tombe": "Tell the truth, pay for her grave",
   "Rendre la liste aux voisins": "Give the list to the neighbours",
-  "La liste de Perrine": "Perrine's List",
-  "Dans la maison de Perrine, on a trouvé une liste : les portes frappées et les heures. Avant que vous la chassiez, elle montait la garde pour tous.": "In Perrine's house, a list was found: the doors knocked on, and the hours. Before you banished her, she was keeping watch for everyone.",
+  "La liste de la vieille Perrine": "Old Perrine's List",
+  "Dans la maison de la vieille Perrine, on a trouvé une liste : les portes frappées et les heures. Avant que vous la chassiez, elle montait la garde pour tous.": "In old Perrine's house, a list was found: the doors knocked on, and the hours. Before you banished her, she was keeping watch for everyone.",
   "Faire payer l'entrée": "Charge for entry",
   "Offrir le bois et le repas": "Provide the wood and the meal",
   "Interdire de sortir la nuit": "Forbid going out at night",
@@ -900,9 +900,9 @@
   "Vous avez pris le bois des familles pour les remparts. Le père qui cassait le berceau y veille, sans feu.": "You took the families' wood for the ramparts. The father who was breaking the cradle stands watch there, without a fire.",
   "Avec votre bois, les familles se sont éclairées toute la nuit. Le père a réparé le berceau.": "With your wood, the families had light all night long. The father has mended the cradle.",
   "Des familles ont tout brûlé pour s'éclairer. Elles dorment maintenant à même le sol, dans le noir.": "Families burned everything they had for light. They now sleep on the bare floor, in the dark.",
-  "Vous avez brûlé la liste de Perrine. Quelqu'un en avait fait une copie, et elle est clouée sur votre porte.": "You burned Perrine's list. Someone had copied it, and it is nailed to your door.",
-  "Perrine a sa tombe, et tout le monde sait qu'elle montait la garde. Des voisins ont repris sa ronde.": "Perrine has her grave, and everyone knows she was keeping watch. Neighbours have taken over her rounds.",
-  "Vous avez rendu la liste de Perrine aux voisins. Ils se cherchent maintenant un autre coupable.": "You gave Perrine's list to the neighbours. They are now looking for someone else to blame.",
+  "Vous avez brûlé la liste de la vieille Perrine. Quelqu'un en avait fait une copie, et elle est clouée sur votre porte.": "You burned old Perrine's list. Someone had copied it, and it is nailed to your door.",
+  "La vieille Perrine a sa tombe, et tout le monde sait qu'elle montait la garde. Des voisins ont repris sa ronde.": "Old Perrine has her grave, and everyone knows she was keeping watch. Neighbours have taken over her rounds.",
+  "Vous avez rendu la liste de la vieille Perrine aux voisins. Ils se cherchent maintenant un autre coupable.": "You gave old Perrine's list to the neighbours. They are now looking for someone else to blame.",
   "Ceux qui n'ont pas pu payer l'entrée de la veillée ont écouté les chansons derrière la porte.": "Those who could not pay to join the vigil listened to the songs from behind the door.",
   "Autour du grand feu, tout le monde s'est endormi en même temps. C'est la première fois depuis des semaines.": "Around the great fire, everyone fell asleep at the same time. It is the first time in weeks.",
   "Vous avez interdit de sortir la nuit. Les gens se parlent d'une maison à l'autre, en tapant sur les murs.": "You forbade going out at night. People talk from house to house by tapping on the walls.",
