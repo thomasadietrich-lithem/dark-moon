@@ -56,6 +56,9 @@ class Case:
         m = carte.regions == rid + 1
         ys, xs = np.nonzero(m)
         cx, cy = (centre if centre else (int(xs.mean()), int(ys.mean())))
+        # cartes qui touchent le bord de l'image (campagne 2) : le recadrage reste dans l'image
+        H, W = carte.regions.shape
+        cx = min(max(cx, taille // 2), W - (taille - taille // 2)); cy = min(max(cy, taille // 2), H - (taille - taille // 2))
         self.x0, self.y0 = cx - taille // 2, cy - taille // 2
         sl = (slice(self.y0, self.y0 + taille), slice(self.x0, self.x0 + taille))
         self.M = m[sl].copy()

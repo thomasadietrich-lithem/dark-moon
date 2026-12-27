@@ -440,7 +440,11 @@ def citadelle(case, N, g, caserne=1):
         if (large & zone).sum() >= 4:
             zone = large & zone
         elif large.sum() >= 1:
-            zone = large
+            # D233 (cartes de la campagne 2) : pas de place large à la bonne distance des routes : le meilleur
+            # compromis entre la place pour les enceintes et l'écart aux routes (jamais le donjon sur une route)
+            sc = 4 * np.minimum(case.dbord / besoin, 1) + np.minimum(proche / (8 * GROW), 1)
+            sc[~case.terre] = -1
+            zone = sc >= sc.max() - 0.03
     ax, ay = point_ancre(case, rng, masque=zone, prefer=(case.cx, case.cy), marge=0 if GROW != 1 else 2)
     PAS = 30 * GROW                            # largeur d'une couche (mur + cour de maisons) ; D176 : suit la taille
     # D176 : l'enceinte extérieure reste dans la case (jamais sur la case voisine) : on resserre les couches s'il le faut
