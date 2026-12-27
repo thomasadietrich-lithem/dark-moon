@@ -10,6 +10,7 @@ import { calquesFoyer, dessinerFoyer, FONDU_PURIFIE, type FoyerVu } from "./foye
  */
 import { CarteGL } from "./carte_gl";
 import { BRASERO_FX, dessinerFeuBrasero, haloFixe, poserFonte, poserHalo, vacille } from "./brasero_fx";
+import { TOUR_FX } from "../data/tour_guet";
 import EMPLACEMENTS from "../../art/export/defense_emplacements.json";
 declare const __BRASERO__: {
   meta: {
@@ -2990,18 +2991,20 @@ export class AnimatedMap {
       }
       // D170 : tours de guet en pierre (pignon d'ardoise), ouvertures et halos jaune-blanc allumés la nuit, lanterne et faisceau
       const ifen = imgPoste("fenetres");
+      // D217 (Thomas, 2026-12-27 : « trop petite, et trop brillante la nuit, et le faisceau est trop court »)
+      const kt = k * TOUR_FX.taille;
       for (const { id, x, y } of toursSeules) {
         if (!ip?.complete || !BRASERO.meta.poste_ancrage_px) continue;
         const [px0, py0] = BRASERO.meta.poste_ancrage_px;
-        const w = ip.naturalWidth * k, h = ip.naturalHeight * k;
-        g.drawImage(ip, x - px0 * k, y - py0 * k, w, h);
+        const w = ip.naturalWidth * kt, h = ip.naturalHeight * kt;
+        g.drawImage(ip, x - px0 * kt, y - py0 * kt, w, h);
         if (this.nuit > 0.02) {
           g.save();
           g.globalCompositeOperation = "lighter";
-          if (ifen?.complete) { g.globalAlpha = this.nuit; g.drawImage(ifen, x - px0 * k, y - py0 * k, w, h); g.globalAlpha = 1; }
+          if (ifen?.complete) { g.globalAlpha = this.nuit * TOUR_FX.fenetres; g.drawImage(ifen, x - px0 * kt, y - py0 * kt, w, h); g.globalAlpha = 1; }
           for (const hn of BRASERO.meta.halo_nuit_poste ?? []) {
-            const hx = x + (hn.ancrage_px[0] - px0) * k, hy = y + (hn.ancrage_px[1] - py0) * k, r = hn.rayon_px_sol * 0.5;
-            const [cr, cg, cb] = hn.couleur, a = hn.force * this.nuit;
+            const hx = x + (hn.ancrage_px[0] - px0) * kt, hy = y + (hn.ancrage_px[1] - py0) * kt, r = hn.rayon_px_sol * 0.5 * TOUR_FX.taille;
+            const [cr, cg, cb] = hn.couleur, a = hn.force * this.nuit * TOUR_FX.halo;
             const hg = g.createRadialGradient(hx, hy, 0, hx, hy, r);
             hg.addColorStop(0, `rgba(${cr},${cg},${cb},${a.toFixed(3)})`);
             hg.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
@@ -3014,17 +3017,18 @@ export class AnimatedMap {
         if (tour && BRASERO.meta.lanterne_poste) {
           // lanterne du poste, et la nuit un faisceau pâle qui tourne lentement (un tour en 20 s)
           const [px0, py0] = BRASERO.meta.poste_ancrage_px!, la = BRASERO.meta.lanterne_poste;
-          const lxp = x + (la.ancrage_px[0] - px0) * k, lyp = y + (la.ancrage_px[1] - py0) * k;
+          const lxp = x + (la.ancrage_px[0] - px0) * kt, lyp = y + (la.ancrage_px[1] - py0) * kt;
           const rl = la.rayon_px_sol * 0.5 * (1.4 + this.nuit);
           const lg = g.createRadialGradient(lxp, lyp, 0, lxp, lyp, rl);
-          lg.addColorStop(0, `rgba(255,220,150,${0.55 + 0.35 * this.nuit})`);
+          lg.addColorStop(0, `rgba(255,220,150,${(0.55 + 0.35 * this.nuit) * TOUR_FX.lanterne})`);
           lg.addColorStop(1, "rgba(255,220,150,0)");
           g.fillStyle = lg;
           g.beginPath(); g.arc(lxp, lyp, rl, 0, Math.PI * 2); g.fill();
           if (this.nuit > 0.05) {
-            const ang = (t / 20) * Math.PI * 2 + id, L = 70 * 0.5, da = (9 * Math.PI) / 180;
+            const ang = (t / 20) * Math.PI * 2 + id, L = TOUR_FX.faisceau, da = (9 * Math.PI) / 180;
             const fg = g.createRadialGradient(lxp, lyp, 0, lxp, lyp, L);
-            fg.addColorStop(0, `rgba(255,235,190,${0.35 * this.nuit})`);
+            fg.addColorStop(0, `rgba(255,235,190,${TOUR_FX.faisceau_force * this.nuit})`);
+            fg.addColorStop(0.55, `rgba(255,235,190,${0.6 * TOUR_FX.faisceau_force * this.nuit})`);
             fg.addColorStop(1, "rgba(255,235,190,0)");
             g.fillStyle = fg;
             g.beginPath(); g.moveTo(lxp, lyp); g.arc(lxp, lyp, L, ang - da, ang + da); g.closePath(); g.fill();
