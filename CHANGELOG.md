@@ -1,6 +1,6 @@
 # Journal des versions
 
-## Prochain export
+## 0.0.459
 - D212 (Thomas, 27/12 13 h 56 : « Les flocons semblent apparaître et disparaître brutalement ») : pendant une averse ou une brume, les flocons passaient sur le calque masqué par le brouillard de guerre, et ceux qui volaient au-dessus de la brume disparaissaient ou surgissaient d'un coup au début et à la fin de l'épisode ; ils sont maintenant toujours dessinés de la même façon. À la fin de l'hiver, chaque flocon pâlit en un peu plus d'une seconde au lieu de s'éteindre net.
 - D210 (Thomas, 27/12 13 h 53 : « Retire le picto de stock sur la tuile biome ») : la pastille « stock plein » des régions (D188) est retirée ; les alertes de réserve restent sur la barre des ressources.
 
