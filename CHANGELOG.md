@@ -1,5 +1,8 @@
 # Journal des versions
 
+## Prochain export
+- D210 (Thomas, 27/12 13 h 53 : « Retire le picto de stock sur la tuile biome ») : la pastille « stock plein » des régions (D188) est retirée ; les alertes de réserve restent sur la barre des ressources.
+
 ## 0.0.458
 - D201 (Thomas, 27/12 11 h 19) : chaque événement vise un terrain dans nos frontières (bâtiment, biome ou région), et sinon la citadelle ; région perdue ou isolée : retour sur la citadelle ; hors de l'écran : le losange attend au bord avec une pointe.
 - Textes corrigés par Thomas dans l'atelier : chapitre 3 (fil_aymeric, suite du choix 1 de cairn) et « Pas une terre de plus » (ct_or, ct_pelle).
