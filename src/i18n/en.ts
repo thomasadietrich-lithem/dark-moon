@@ -2360,7 +2360,7 @@ export const EN: Record<string, string> = {
   "La lettre du duc vous envoie dans la vallée de Corvaux, où la récolte a manqué, et promet du seigle pour ses habitants. Rien n'y explique pourquoi elle porte le sceau de messire Aymeric.": "The duke's letter sends you to the valley of Corvaux, where the harvest failed, and promises rye for its people. Nothing in it explains why it bears Sir Aymeric's seal.",
   "Le garde de Corvaux tient un registre : en un an, aucun voyageur n'est entré, seulement des charrettes de grain. Alors, qui a apporté le mal ?": "The guard of Corvaux keeps a register: in one year, no traveller came in, only carts of grain. So who brought the sickness?",
   "Corvaux": "Corvaux",
-  "Tenir cinq régions": "Hold five regions",
+  "Tenir six régions": "Hold six regions",
   "Bâtir une Herboristerie": "Build an Apothecary",
   "Installer une Cueillette sur une lande à mandragore": "Set up a Gathering camp on a moor where mandrake grows",
   "Atteindre 16 habitants en bonne santé": "Reach 16 healthy townsfolk",

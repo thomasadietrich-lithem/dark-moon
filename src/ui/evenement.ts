@@ -317,7 +317,9 @@ export class FenetreEvenement {
         sp.append(icone("population"), `−${nMorts} †`);
         gn.appendChild(sp);
       }
-      // campagne 2 (D233) : effets connus sur le mal des ardents (remèdes, régions infectées ou guéries)
+      // campagne 2 (D233) : une issue cachée peut donner ou coûter des remèdes, des habitants, une région : « ? »
+      if (((o as unknown[])[3] as { mystere?: { issues: { maladie?: unknown }[] } } | undefined)?.mystere?.issues.some((x) => x.maladie)) gn.insertAdjacentHTML("beforeend", `<span class="mys">?</span>`);
+      // effets connus sur le mal des ardents (remèdes, régions infectées ou guéries)
       const mal = ((o as unknown[])[3] as { maladie?: EffetMaladie } | undefined)?.maladie;
       for (const [cle, v] of [["remede", mal?.remedes ?? 0], ["main_tachee", (mal?.infecter ?? 0) - (mal?.guerir ?? 0)], ["mandragore", mal?.cueillette !== undefined ? 1 : mal?.lande_perdue !== undefined ? -1 : 0]] as const) {
         if (!v) continue;
