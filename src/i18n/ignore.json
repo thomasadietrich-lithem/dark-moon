@@ -946,5 +946,10 @@
   "<li class=\"ms\">{0}</li>",
   "<section class=\"{0}\"><h4>{1}</h4>{2}</section>",
   "<h3>{0}</h3><button class=\"x\" aria-label=\"{1}\">{2}</button><div class=\"cols\">{3}{4}</div>",
-  ".catsuc .on"
+  ".catsuc .on",
+  ".res button[data-k=\"remede\"]",
+  "<b class=\"rem\">{0}</b> · {1}",
+  "<div class=\"ligne\"><div class=\"im\"><img src=\"{0}\" alt=\"\"></div><div class=\"t\"><small>{1} 2</small><b>{2}</b><i>{3} / {4} {5}</i></div><button class=\"go\" data-a=\"campagne2\">{6}</button></div>",
+  "<div class=\"titrecamp\"><button class=\"dos\" data-a=\"retour\" aria-label=\"{0}\">‹</button></div><div class=\"haut kick\">{1} 2 · {2}</div>\n<div class=\"c2\">{3}</div>",
+  "<div class=\"ch panel\"><img src=\"{0}\" alt=\"\"><div class=\"fc2\"><div class=\"kick\">{1} {2}{3}</div><b>{4}</b><span>{5}</span><button class=\"btn\" data-a=\"c2_{6}\">{7}</button></div></div>"
 ]

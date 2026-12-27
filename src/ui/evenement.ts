@@ -6,6 +6,7 @@
  * paint ») : sans image, la colonne disparaît ; le code les reprendra dès qu'un define __GRAVURES__ existe. Le parchemin s'use selon la fiche (usure 0 à 3) :
  * bords plus déchirés, coins arrachés, taches, brûlure, sang.
  */
+import type { EffetMaladie } from "../core/maladie";
 import { CSS_VARIATEURS } from "./variateurs";
 import { tr } from "../i18n/i18n";
 import { poserTexte } from "./pictostexte";
@@ -314,6 +315,16 @@ export class FenetreEvenement {
         const sp = document.createElement("span");
         sp.className = "cc perte";
         sp.append(icone("population"), `−${nMorts} †`);
+        gn.appendChild(sp);
+      }
+      // campagne 2 (D233) : effets connus sur le mal des ardents (remèdes, régions infectées ou guéries)
+      const mal = ((o as unknown[])[3] as { maladie?: EffetMaladie } | undefined)?.maladie;
+      for (const [cle, v] of [["remede", mal?.remedes ?? 0], ["main_tachee", (mal?.infecter ?? 0) - (mal?.guerir ?? 0)], ["mandragore", mal?.cueillette !== undefined ? 1 : mal?.lande_perdue !== undefined ? -1 : 0]] as const) {
+        if (!v) continue;
+        const sp = document.createElement("span");
+        // une région infectée de plus est une perte, une région guérie un gain
+        sp.className = (cle === "main_tachee" ? v < 0 : v > 0) ? "cc gain" : "cc perte";
+        sp.append(icone(cle), v > 0 ? `+${v}` : `−${-v}`);
         gn.appendChild(sp);
       }
       if (!gn.childElementCount) gn.innerHTML = `<span class="fr">—</span>`;

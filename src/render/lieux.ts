@@ -1,5 +1,5 @@
 /** Dessins des lieux des parties libres (fil BÂTIMENTS), au sol : sous les bâtiments, la nuit et la brume. */
-import EMPLACEMENTS from "../../art/export/defense_emplacements.json";
+import { EMPLACEMENTS } from "./ile";
 import DONNEES from "../data/lieux_libres.json";
 import type { LieuPose } from "../core/lieux";
 import { boiteCase } from "./batiments";
@@ -31,7 +31,7 @@ function place(c: CarteDessin, id: number): [number, number] {
   if (!p) {
     const f = c.fiches[id], b = boiteCase(id);
     // le brasero et la tour de guet de la case ont leur emplacement fixe (px sol 2560 → ×0,5)
-    const e = (EMPLACEMENTS as unknown as Record<string, [number, number]>)[String(id)];
+    const e = EMPLACEMENTS[String(id)];
     let mieux = -Infinity;
     for (const [dx, dy] of PLACES) {
       let note = 0;
