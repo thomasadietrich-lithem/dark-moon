@@ -164,7 +164,7 @@ export const SURPRISE = { jours: 3, ennemi: 1.5, allie: 0.7 };
 /** Points de corruption retirés par jour par une escouade présente (100 → 0 en 25 jours). */
 export const PURIFICATION_JOUR = 4;
 
-export interface UniteAlliee { id: number; tuile: number; pv?: number; pvMax?: number; xp?: number; vers?: number }
+export interface UniteAlliee { id: number; tuile: number; pv?: number; pvMax?: number; xp?: number; vers?: number; mort?: boolean }
 
 /** PV maximum d'une escouade selon le rang et le grade. */
 export function pvMaxEscouade(rang: number, xp: number): number {
@@ -186,6 +186,8 @@ export function multAnnee(jour: number): number {
 export const ARMES_DEGATS = [1, 1.15, 1.3, 1.5];
 
 export class Bataille {
+  /** D27 : régent de la partie (réglé par main.ts au départ et au chargement). */
+  static regent = "gouverneur";
   /** Multiplicateur des dégâts alliés, posé avant chaque pas selon la recherche Armes (ARMES_DEGATS). */
   armes = 1;
   combats: Combat[] = [];
@@ -317,7 +319,8 @@ export class Bataille {
     this.dernier = jour;
     // escouades : PV pleins à la construction, soins hors combat (+10 % par jour sur une case à soi, +5 % ailleurs)
     for (const e of allies) {
-      const max = pvMaxEscouade(rang, e.xp ?? 0);
+      // D27 : une escouade de morts relevée par la Fossoyeuse n'a qu'un tiers de la vie (2, 3 ou 5 hommes selon le rang)
+      const max = Math.max(1, Math.round(pvMaxEscouade(rang, e.xp ?? 0) / (e.mort ? 3 : 1)));
       if (e.pvMax === undefined || e.pv === undefined) {
         e.pv = e.pvMax = max;
       } else if (max !== e.pvMax) {
@@ -729,7 +732,7 @@ export class Bataille {
         let monte: number | undefined;
         for (const e of aVivants) {
           const g0 = gradeDe(e.xp ?? 0);
-          e.xp = (e.xp ?? 0) + xp;
+          e.xp = (e.xp ?? 0) + xp * (Bataille.regent === "marechal" ? 3 : 1); // D27 : expérience ×3 avec le Vieux Maréchal
           if (gradeDe(e.xp) > g0) monte = gradeDe(e.xp);
         }
         this.fins.push({ tuile: c.tuile, vainqueur: "allie", jour, grade: monte, famille: fam, rang, cranes });
@@ -745,7 +748,7 @@ export class Bataille {
     }
     // soins hors combat
     for (const e of allies) {
-      if (this.combatSur(e.tuile) || e.pv === undefined || e.pvMax === undefined || e.pv <= 0) continue;
+      if (e.mort || this.combatSur(e.tuile) || e.pv === undefined || e.pvMax === undefined || e.pv <= 0) continue; // D27 : les morts ne se soignent jamais
       // C477 (Thomas, 2026-12-21 18 h 22) : une escouade ne se soigne que dans nos frontières
       if (!carte.possede(e.tuile)) continue;
       // C491 : ni sur une case isolée de la citadelle

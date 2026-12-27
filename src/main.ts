@@ -1,3 +1,4 @@
+import type { RegentId } from "./data/regents";
 import { volerPieces } from "./ui/pieces_or";
 import { PEUR_VICTOIRE_CRANE, cranesBande, INFLUENCE_DECLIN } from "./data/seuils";
 /**
@@ -134,7 +135,7 @@ function actualiserReperes(): void {
 /** Note la partie qui finit ; rend les champs à envoyer, rien sans accord ou sans point de comparaison. */
 function noterPartie(victoire: boolean): Record<string, unknown> {
   const mission = jeu.mode === "campagne" ? jeu.mission : 0;
-  const cle = cleComparaison(mission, jeu.graine);
+  const cle = cleComparaison(mission, jeu.graine, jeu.regent);
   if (!cle) return {};
   const peurMax = Math.max(jeu.releves.peurMax, jeu.peur);
   jeu.note = { cle, score: score({
@@ -870,7 +871,9 @@ const mondePatrouille: MondePatrouille = {
 function prixPrise(id: number): typeof PRIX_PRISE {
   const friche = map.fiches[id]?.biome === "friche" ? COEF_PRISE_FRICHE : 1;
   const base = Math.max(friche < 1 ? 2 : 0, Math.round((PRIX_PRISE.or ?? 0) * coefDistance(id) * friche));
-  const or = Math.max(Math.min(3, base), base - Math.floor((jeu.presence?.[id] ?? 0) / 3));
+  // D27 : avec l'Arpenteuse, 1 or de moins par région voisine déjà à soi, jamais moins de 3 or
+  const vois = jeu.regent === "arpenteuse" ? map.voisins(id).filter((v) => map.statuts.get(v) === "possede").length : 0;
+  const or = Math.max(Math.min(3, base), base - vois - Math.floor((jeu.presence?.[id] ?? 0) / 3));
   // C346 (Thomas, 2026-12-20 10 h 09) : reprendre une case perdue coûte 50 % de plus
   return { ...PRIX_PRISE, or: jeu.perdues?.includes(id) ? Math.round(or * 1.5) : or };
 }
@@ -1747,6 +1750,22 @@ function ouvrirRoue(id: number, sx: number, sy: number, ch: Choix[]): void {
 
 /** Fin des chantiers : découverte, prise d'une case, bâtiment construit. */
 let purifJour = -1;
+/**
+ * D27 (Thomas, 2026-12-27 18 h 18 et 18 h 31) : ce que gagne le régent après un combat gagné.
+ * Chasseur de primes : 3 or par crâne. Fossoyeuse : 1 chance sur 2 qu'une petite escouade de morts se relève à la
+ * citadelle, ou sur une région voisine à soi si elle est occupée ; trois au plus en même temps, sans limite par partie.
+ */
+function regentApresVictoire(cranes: number): void {
+  if (jeu.regent === "chasseur" && cranes > 0) jeu.stocks.or += 3 * cranes;
+  if (jeu.regent !== "fossoyeuse" || jeu.escouades.filter((e) => e.mort).length >= 3) return;
+  if (jeu.alea() >= 0.5) return;
+  const occupee = (t: number) => jeu.escouades.some((e) => (e.vers ?? e.tuile) === t);
+  const ou = [map.citadelle, ...map.voisinsTerre(map.citadelle).filter((v) => map.statuts.get(v) === "possede")].find((t) => !occupee(t));
+  if (ou === undefined) return;
+  jeu.escouades.push({ id: jeu.prochaineEscouade++, tuile: ou, mort: true });
+  journal.ajouter("info", tr("Des morts se relèvent"), tr("Une petite escouade de morts attend vos ordres."));
+}
+
 function finirChantiers(): void {
   // D185 : la jauge de purification s'arrête pendant le combat
   if (purifJour >= 0 && horloge.jour > purifJour) suivrePurifications(horloge.jour - purifJour);
@@ -1780,7 +1799,7 @@ function finirChantiers(): void {
   // Deuxième artisan (âge III) : la citadelle mène deux chantiers en même temps
   jeu.tuileCitadelle = map.citadelle;
   jeu.artisans = 1 + (arbre ? niveauLigne(arbre.acquis, "artisans") : 0);
-  jeu.pisteurs = 1 + (arbre ? niveauLigne(arbre.acquis, "pisteurs") : 0);
+  jeu.pisteurs = 1 + (jeu.regent === "pisteuse" ? 1 : 0) + (arbre ? niveauLigne(arbre.acquis, "pisteurs") : 0); // D27 : la Pisteuse
   jeu.urbanisme = arbre ? niveauLigne(arbre.acquis, "urbanisme") : 0;
   if (jeu.feuxChanges) {
     const { eteints, rallumes } = jeu.feuxChanges;
@@ -1799,6 +1818,7 @@ function finirChantiers(): void {
     (f as { traitee?: boolean }).traitee = true;
     if (horloge.jour - f.jour < 2) son.jouer(f.vainqueur === "allie" ? "batiment_termine" : "chantier_annule", 0.7);
     // C476 : une victoire fait baisser la Peur (−1 par crâne de la bande vaincue)
+    if (horloge.jour - f.jour < 2 && f.vainqueur === "allie") regentApresVictoire(f.cranes ?? 0);
     if (horloge.jour - f.jour < 2 && f.vainqueur === "allie" && f.cranes) jeu.effrayer(-PEUR_VICTOIRE_CRANE * f.cranes, "Victoires");
     // C539 (Thomas, 2026-12-21 22 h 29-31 : « certaines troupes ennemies lâchent des ressources », « des caisses de drop
     // normales ») : une bande vaincue laisse parfois une caisse sur sa case, plus souvent si elle était grosse
@@ -4038,12 +4058,14 @@ function combats(): void {
     for (const k of Object.keys(jeu.bandesEcrites ?? {})) if (jeu.bandesEcrites[k] === de) jeu.bandesEcrites[k] = vers;
   }
   if (morts.length) {
+    // D27 : des morts relevés par la Fossoyeuse qui retombent ne comptent ni comme morts ni pour la Peur
+    const vivants = morts.filter((m) => !jeu.escouades.some((e) => e.id === m && e.mort)).length;
     jeu.escouades = jeu.escouades.filter((e) => !morts.includes(e.id));
     // C364 (Thomas, 2026-12-20 10 h 48) : une escouade tombée fait monter la Peur, et une notification le dit
-    jeu.effrayer(5 * morts.length, "Escouade perdue");
+    if (vivants) jeu.effrayer(5 * vivants, "Escouade perdue");
     // C408 (Thomas, 2026-12-20 21 h 11) : les hommes d'une escouade tombée comptent parmi les villageois morts
     // (fantôme et stèle sur la citadelle) ; la place se libère, on peut recruter de nouveau (compteur n/max)
-    const tombes = morts.length * (PRIX_ESCOUADE.population ?? 0);
+    const tombes = vivants * (PRIX_ESCOUADE.population ?? 0);
     if (tombes > 0) {
       jeu.mortsAlerte += tombes;
       jeu.mortsMission += tombes;
@@ -6543,6 +6565,7 @@ function charger(): void {
   try {
     jeu = Object.assign(new Jeu(), s.jeu);
     jeu.bataille = Object.assign(new Bataille(), s.jeu.bataille ?? {});
+    Bataille.regent = jeu.regent ?? "gouverneur"; // D27
     appliquerMission();
     // C467 (2026-12-21) : objectifs du scénario changés depuis le début de la partie (ex. M5 rév. 35-37) :
     // la mission repart proprement au lieu de rester bloquée sur un objectif qui n'existe plus
@@ -6710,7 +6733,7 @@ function compterSucces(victoire: boolean, cause: string | null, dejaGagne = fals
   sauver();
 }
 
-function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: number): void {
+function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: number, regent?: RegentId): void {
   son.muette = false;
   // D118 (Thomas, 2026-12-25 13 h 46 : « cimenter le démarrage et fin de game ») : rien de la fin d'avant ne reste
   menu?.oublierFin();
@@ -6724,8 +6747,12 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   const mis = mission ?? jeu.mission ?? 1;
   // fil MODE LIBRE (2026-12-20) : « Recommencer » rejoue la même graine
   const gr = m === "libre" ? (graine ?? (mode ? undefined : jeu.graine)) : undefined;
+  // D232 : le régent choisi au départ ; « Recommencer » garde celui de la partie d'avant
+  const reg: RegentId = regent ?? (mode ? "gouverneur" : jeu.regent ?? "gouverneur");
   jeu = new Jeu();
   jeu.graine = gr;
+  jeu.regent = reg;
+  Bataille.regent = reg;
   actionsDebut = {}; actionsFin = {};
   journal.vider();
   jeu.mode = m;
@@ -7075,7 +7102,7 @@ requestAnimationFrame(draw);
     radial?.ouvrir(cam.rx + cam.rw / 2, cam.ry + cam.rh / 2, choixPour(id), cam.rx, cam.ry, cam.rw, cam.rh);
   },
   /** Prise en main (tests) : lancer une mission, lire l'état d'un élément. */
-  mission: (mode: "campagne" | "libre", n: number, graine?: number) => nouvellePartie(mode, n, graine),
+  mission: (mode: "campagne" | "libre", n: number, graine?: number, regent?: RegentId) => nouvellePartie(mode, n, graine, regent),
   dev: (el: string) => dev.etat(el),
   sc: () => SC.id,
   scenarioComplet: () => SC,

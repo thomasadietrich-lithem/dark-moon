@@ -22,6 +22,8 @@ const missions = (process.argv[2]?.startsWith("--") ? undefined : process.argv[2
 const graine0 = Number(arg("premiere", 1)), graines = Number(arg("graines", 1)), profil = arg("profil", "habile");
 const JOURS = Number(arg("jours", 1500)), EN_MEME_TEMPS = Number(arg("paralleles", 3));
 const journal = process.argv.includes("--journal");
+// D27 : --regent marechal|fossoyeuse|pisteuse|arpenteuse|chasseur (le Gouverneur par défaut)
+const regent = arg("regent", undefined);
 const controle = process.argv.includes("--controle");
 const CAPTURES = "dist/controle";
 if (controle) mkdirSync(CAPTURES, { recursive: true });
@@ -64,15 +66,15 @@ async function jouer(quoi, graine) {
     }, [libre, Number(quoi), graine]);
     await page.waitForTimeout(1500);
     await page.waitForFunction(() => window.darkmoon.map().ready, null, { polling: 200, timeout: 60000 });
-    await page.evaluate(([l, m, g, pr, ct]) => {
+    await page.evaluate(([l, m, g, pr, ct, rg]) => {
       window.horlogeRobot.prendreLaMain();
       window.horlogeRobot.mettreALHeure();
       window.horlogeRobot.semer(g);
-      window.darkmoon.mission(l === null ? "campagne" : "libre", l === null ? m : 1, l ?? undefined);
+      window.darkmoon.mission(l === null ? "campagne" : "libre", l === null ? m : 1, l ?? undefined, rg);
       window.darkmoon.menu().fermer();
       window.horlogeRobot.sansDessin(ct);
       window.robot.preparer(pr, g);
-    }, [libre, Number(quoi), graine, profil, controle]);
+    }, [libre, Number(quoi), graine, profil, controle, regent]);
     const defauts = [];
     const lignes = [];
     for (;;) {
@@ -106,6 +108,7 @@ async function jouer(quoi, graine) {
       const j = (l) => Number(/j(\d+)/.exec(l)?.[1] ?? 0);
       console.log([...b.journal, ...lignes].map((l, i) => ({ l, i })).sort((x, y) => j(x.l) - j(y.l) || x.i - y.i).map((x) => x.l).join("\n"));
     }
+    if (regent) b.bilan.regent = await page.evaluate(() => { const j = window.darkmoon.jeu(); return { regent: j.regent, morts: j.escouades.filter((e) => e.mort).length, escouades: j.escouades.length, pisteurs: j.pisteurs, or: Math.round(j.stocks.or) }; }).catch(() => null);
     console.log(`TABLEAU ${JSON.stringify(b.bilan)}`);
     return b.bilan;
   } finally {

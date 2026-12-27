@@ -1,6 +1,8 @@
 # Journal des versions
 
 ## Prochain export
+- D27 (Thomas, 27/12 18 h 18 à 18 h 32) : atouts des cinq régents dans le jeu. Vieux Maréchal : une seule escouade, expérience ×3. Fossoyeuse : après un combat gagné, 1 chance sur 2 qu'une petite escouade de morts se relève (tiers de la vie, jamais soignée, 3 au plus à la fois, sans entretien ni Peur). Pisteuse : une exploration de plus. Arpenteuse : 1 or de moins par région voisine à soi, 3 or au moins. Chasseur de primes : 3 or par crâne vaincu. Comparaison des scores à régent égal. Conditions de déblocage pas encore codées.
+- D232 : page « Choisir son régent » au départ d'une partie libre, et d'un chapitre dès le deuxième essai ; réservée au mode admin tant que les conditions ne sont pas validées. Robot : option --regent.
 - D223 (Thomas, 27/12 17 h 48 : « L'armée du duc », « 5 nouveaux régents. ») : Boutique v8. Le Pass devient « Season Pass » (Campagne 2, Campagne 3, Régents, Mode Infini) ; packs « Le mal des ardents » et « L'armée du duc » avec chapitres, cartes, nouveau décor et nouveauté. La Boutique reste fermée aux joueurs (admin seulement).
 - D231 (Thomas, 27/12 18 h 18) : toucher une tête du pack de régents ouvre leur fiche (qui il est, son atout).
 - D199 (Thomas, 27/12 16 h 34 : « OK je valide les soldats », « Oui 100% ») : figurines 3D pour les escouades et les ennemis (fil TROUPES), milice éclaircie, étendards qui flottent ; petites flammes au bout des torches des brigands ; deux chouettes portent l'étendard des bêtes. L'Engeance garde ses images.

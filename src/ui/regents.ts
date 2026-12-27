@@ -3,7 +3,7 @@
  * 2026-12-27 18 h 18) et styles du pack de la Boutique v8 (D223). CSS toujours préfixé par .m5 (D49).
  */
 import { tr } from "../i18n/i18n";
-import { PACK_REGENTS } from "../data/regents";
+import { PACK_REGENTS, REGENTS } from "../data/regents";
 import { PICTO_REGENT } from "../render/sprites/regents_pictos";
 
 export const CSS_REGENTS = `
@@ -29,6 +29,19 @@ export const CSS_REGENTS = `
 .m5 .rgf h2{margin:14px 0 3px;font-weight:normal;font-size:21px;color:#ffd678}
 .m5 .rgf p{margin:0 0 5px;font-size:15px;line-height:1.3;color:#f6eedb}.m5 .rgf p.q{font-size:14px;font-style:italic;opacity:.8}
 .m5 .rgf .pr{margin-top:auto;width:240px;height:38px;border-radius:7px;border:1px solid rgba(232,220,196,.35);color:#d8cfbb;background:none;font-family:inherit;font-style:italic;font-size:14px}
+/* D232: page de choix du regent (maquette menus/regents_v1/choix_regent_gagne_fr.png) */
+.m5 .rc{position:absolute;left:-11.07px;top:0;transform:scale(.94661);transform-origin:0 0;width:915px;height:412px;z-index:9;color:#f2ecdc}
+.m5 .rc button{font-family:inherit;color:inherit;margin:0}
+.m5 .rc .dos{position:absolute;left:29px;top:11px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(232,220,196,.5);background:rgba(120,115,130,.45);font-size:24px;line-height:28px;padding:0}
+.m5 .rc h1{position:absolute;top:18px;left:0;right:0;margin:0;text-align:center;font-weight:400;font-size:16px;letter-spacing:.18em;text-transform:uppercase;color:#d8cfb8}
+.m5 .rc .g{position:absolute;left:35px;top:62px;width:548px;height:322px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:10px}
+.m5 .rc .r{position:relative;border:1px solid rgba(225,210,175,.35);border-radius:9px;background:rgba(8,11,26,.8);padding:14px 6px 0;display:flex;flex-direction:column;align-items:center;gap:9px;font-size:15px;line-height:1.1}
+.m5 .rc .r>svg:first-child{width:84px;height:84px}
+.m5 .rc .r.s{border:2px solid #ffd678;background:rgba(45,38,44,.9);box-shadow:0 0 16px rgba(255,214,120,.35);padding-top:13px}
+.m5 .rc .f{position:absolute;left:599px;top:62px;width:281px;height:322px;box-sizing:border-box;border:1px solid rgba(255,214,120,.55);border-radius:11px;background:rgba(8,11,26,.9);padding:11px 16px 14px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.m5 .rc .f>svg{width:64px;height:64px;flex:none}.m5 .rc .f h2{margin:6px 0 4px;font-weight:400;font-size:21px;line-height:1.1;color:#ffd678}
+.m5 .rc .f p{margin:0;font-size:15px;line-height:1.25;color:#f6eedb}.m5 .rc .f p.q{font-size:13.5px;font-style:italic;opacity:.8;margin-bottom:7px}
+.m5 .rc .f .or{margin-top:auto;width:100%;height:42px;border-radius:8px;font-size:17px;flex:none;border:0;background:linear-gradient(#ffe9aa,#dcae4a);color:#2a1e08}
 `;
 
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/'/g, "’");
@@ -59,4 +72,20 @@ export function ouvrirFicheRegent(sc: HTMLElement, id: string, acheter: () => vo
   voile.onclick = fermer;
   peindre(id);
   sc.append(voile, f);
+}
+
+/**
+ * D232 (Thomas, 2026-12-27 18 h 10 et 18 h 18) : page « Choisir son régent » au départ d'une partie.
+ * Le Gouverneur garde les règles habituelles. Les conditions de déblocage ne sont pas encore validées :
+ * la page n'est montrée qu'en mode admin (menu.ts), tous les régents y sont ouverts.
+ */
+export function choixRegentHtml(sel: string, t: (s: string) => string = tr): string {
+  const r = REGENTS.find((x) => x.id === sel) ?? REGENTS[0];
+  const nom = (s: string) => esc(t(s));
+  return (
+    `<div class="rc"><button class="dos" data-a="retour" aria-label="${nom("Retour")}">‹</button><h1>${nom("Choisir son régent")}</h1>` +
+    `<div class="g">${REGENTS.map((x) => `<button class="r${x.id === r.id ? " s" : ""}" data-r="${x.id}">${PICTO_REGENT[x.id]}<span>${nom(x.nom)}</span></button>`).join("")}</div>` +
+    `<div class="f">${PICTO_REGENT[r.id]}<h2>${nom(r.nom)}</h2><p class="q">${nom(r.qui)}</p><p>${nom(r.atout)}</p>` +
+    `<button class="or" data-a="regentjouer">${nom("Jouer")}</button></div></div>`
+  );
 }
