@@ -76,8 +76,8 @@ export function ouvrirFicheRegent(sc: HTMLElement, id: string, acheter: () => vo
 
 /**
  * D232 (Thomas, 2026-12-27 18 h 10 et 18 h 18) : page « Choisir son régent » au départ d'une partie.
- * Le Gouverneur garde les règles habituelles. Les conditions de déblocage ne sont pas encore validées :
- * la page n'est montrée qu'en mode admin (menu.ts), tous les régents y sont ouverts.
+ * Le Gouverneur garde les règles habituelles. Tous les régents sont ouverts à tous (Thomas, 18 h 23) ;
+ * comment les gagner sera décidé plus tard.
  */
 export function choixRegentHtml(sel: string, t: (s: string) => string = tr): string {
   const r = REGENTS.find((x) => x.id === sel) ?? REGENTS[0];

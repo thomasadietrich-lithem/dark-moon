@@ -491,8 +491,9 @@ function escouadesCompletes(): Choix | null {
  * citadelle propose alors « Dissoudre » : les soldats redeviennent habitants et l'entretien s'arrête.
  */
 function choixDissoudre(id: number): Choix | null {
-  if (!dev.actif("escouade") || jeu.escouades.length === 0) return null;
-  const ici = jeu.escouades.filter((x) => x.tuile === id && x.vers === undefined);
+  // D27 : une escouade de morts relevée par la Fossoyeuse ne se dissout pas (sinon +4 habitants sans limite)
+  if (!dev.actif("escouade") || !jeu.escouades.some((x) => !x.mort)) return null;
+  const ici = jeu.escouades.filter((x) => !x.mort && x.tuile === id && x.vers === undefined);
   const n = PRIX_ESCOUADE.population ?? 0;
   const base = { picto: "epees", nom: tr("Dissoudre l'escouade"), duree: 0, sansDuree: true, prix: {}, action: tr("Dissoudre"),
     fleches: [{ picto: "population", haut: true }, { picto: "or", haut: true }, { picto: "nourriture", haut: true }] };

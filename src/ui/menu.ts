@@ -854,13 +854,14 @@ export class Menu {
 
   /**
    * D232 (Thomas, 2026-12-27 18 h 18) : choix du régent au départ d'une partie libre, et d'un chapitre dès le deuxième
-   * essai. Réservé au mode admin tant que les conditions de déblocage ne sont pas validées : sinon, partie directe.
+   * essai. Thomas, 18 h 23 : « Pour l'instant mets les régents en jeu, on verra comment les gagner plus tard. » :
+   * page ouverte à tous, les cinq régents ouverts, sans condition.
    */
   private lancer(mode: "campagne" | "libre", mission: number, graine?: number): void {
     const essais = PREFS.lire<number[]>("essais_chapitres", []);
     const deja = mode === "campagne" && essais.includes(mission);
     if (mode === "campagne" && !deja) PREFS.ecrire("essais_chapitres", [...essais, mission]);
-    if (this.boutiqueOuverte() && (mode === "libre" || deja)) {
+    if (mode === "libre" || deja) {
       this.depart = { mode, mission, graine, retour: this.ecran };
       this.regentVu = "gouverneur";
       this.montrer("regent");
