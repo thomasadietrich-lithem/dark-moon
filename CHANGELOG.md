@@ -1,6 +1,6 @@
 # Journal des versions
 
-## Prochain export
+## 0.0.458
 - D201 (Thomas, 27/12 11 h 19) : chaque événement vise un terrain dans nos frontières (bâtiment, biome ou région), et sinon la citadelle ; région perdue ou isolée : retour sur la citadelle ; hors de l'écran : le losange attend au bord avec une pointe.
 - Textes corrigés par Thomas dans l'atelier : chapitre 3 (fil_aymeric, suite du choix 1 de cairn) et « Pas une terre de plus » (ct_or, ct_pelle).
 
