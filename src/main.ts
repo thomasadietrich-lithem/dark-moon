@@ -1,3 +1,4 @@
+import { volerPieces } from "./ui/pieces_or";
 import { PEUR_VICTOIRE_CRANE, cranesBande, INFLUENCE_DECLIN } from "./data/seuils";
 /**
  * Point d'entrée de la démo : logo du studio au démarrage, puis la carte animée (prototype visuel) avec le zoom,
@@ -33,7 +34,7 @@ import { AnimatedMap } from "./render/carte";
 import { Camera, GLISSE_VIVE } from "./ui/camera";
 import { Atelier } from "./ui/atelier";
 import { adminActif } from "./ui/admin";
-import { Horloge, VITESSES, poids, nuitDeLune, ecartPleineLune, estLuneDeSang, moisDu, MOIS, REGLAGES, saisonDu, prochaineLuneDeSang, SANG_DATE, pleineLuneDes, anneeDu, moisHiver, JOURS_AN, DEBUT_SAISON } from "./core/calendrier";
+import { Horloge, VITESSES, poids, nuitDeLune, ecartPleineLune, estLuneDeSang, CYCLE_LUNE, moisDu, MOIS, REGLAGES, saisonDu, prochaineLuneDeSang, SANG_DATE, pleineLuneDes, anneeDu, moisHiver, JOURS_AN, DEBUT_SAISON } from "./core/calendrier";
 import { Ambiance } from "./render/nuit";
 import { Bandeau, SVG } from "./ui/bandeau";
 import { ArbreTechno, dureeRecherche } from "./ui/arbre";
@@ -867,6 +868,51 @@ function prixPrise(id: number): typeof PRIX_PRISE {
   return { ...PRIX_PRISE, or: jeu.perdues?.includes(id) ? Math.round(or * 1.5) : or };
 }
 
+/** D218 : décalage d'entrée d'une bande qui arrive, sans eau entre son point d'entrée et sa place (gardé par bande). */
+const entrees = new Map<number, [number, number]>();
+/** Essais du robot (D218) : dernière façon dont chaque bande a été placée à l'écran. */
+const traceBandes = new Map<number, { x: number; y: number; visible: boolean; f1: number; ne?: number; annonce: boolean }>();
+function entreeSurTerre(id: number, x: number, y: number, ux: number, uy: number): [number, number] {
+  const deja = entrees.get(id);
+  if (deja) return deja;
+  if (entrees.size > 200) entrees.clear();
+  const base = Math.atan2(uy, ux);
+  let choix: [number, number] = [0, 0];
+  essais: for (const L of [140, 100, 60]) {
+    for (const da of [0, 20, -20, 40, -40, 60, -60, 90, -90, 120, -120, 150, -150, 180]) {
+      const a = base + (da * Math.PI) / 180, ox = Math.cos(a) * L, oy = Math.sin(a) * L;
+      let sec = true;
+      for (let k = 0; k <= 20 && sec; k++) if (map.surEau(x + (ox * k) / 20, y + (oy * k) / 20)) sec = false;
+      if (sec) { choix = [ox, oy]; break essais; }
+    }
+  }
+  entrees.set(id, choix);
+  return choix;
+}
+
+/**
+ * D215 (Thomas, 2026-12-27 14 h 58 : « afficher le prix en fondu, une seconde avant la baisse puis faire
+ * disparaître ») : pour chaque région où une escouade au repos fait baisser le prix, temps réel (s) avant la
+ * prochaine baisse ; la carte affiche le prix en fondu une seconde avant. Même règle qu'avant : −1 or tous les
+ * 3 jours de présence, jamais sous 3 or, rien pendant un combat.
+ */
+function majAnnoncesPrix(): void {
+  map.prixAnnonce.clear();
+  const jps = horloge.enPause ? 0 : horloge.vitesse * horloge.ralenti;
+  for (const e of jeu.escouades) {
+    if (e.vers !== undefined || e.tuile === map.citadelle || escouadeEngagee(e) || map.statuts.get(e.tuile)) continue;
+    if (map.prixAnnonce.has(e.tuile)) continue;
+    const p = jeu.presence?.[e.tuile] ?? 0;
+    const or = prixPrise(e.tuile).or ?? 0;
+    const pres = jeu.presence ?? (jeu.presence = {});
+    pres[e.tuile] = p + 3 - (p % 3);
+    const apres = prixPrise(e.tuile).or ?? 0;
+    pres[e.tuile] = p;
+    if (apres >= or) continue;
+    map.prixAnnonce.set(e.tuile, { or, dans: jps > 0 ? (3 - (p % 3)) / jps : Infinity });
+  }
+}
+
 /** Revendiquer une case voisine du territoire. */
 /** Activité ennemie sur une case : une bande qui s'y tient ou y passe, un combat, ou de la corruption. */
 function ennemiSur(id: number): boolean {
@@ -1112,37 +1158,21 @@ function animerTaxe(gain: number): void {
   };
   pulse(document.querySelector(".fac .col:nth-child(1)"));
   pulse(document.querySelector(".wid.peur"));
-  for (let i = 0; i < n; i++) {
-    const p = document.createElement("div");
-    p.className = "piece-taxe";
-    document.body.appendChild(p);
-    const x0 = sx + (Math.random() - 0.5) * 50, y0 = sy + (Math.random() - 0.5) * 24;
-    const mx = (x0 + tx) / 2 + (Math.random() - 0.5) * 60, my = Math.min(y0, ty) - 60 - Math.random() * 40;
-    const a = p.animate(
-      [
-        { left: `${x0}px`, top: `${y0}px`, opacity: 0, transform: "scale(.6)" },
-        { left: `${x0}px`, top: `${y0 - 26}px`, opacity: 1, transform: "scale(1)", offset: 0.22 },
-        { left: `${mx}px`, top: `${my}px`, opacity: 1, transform: "scale(1)", offset: 0.6 },
-        { left: `${tx}px`, top: `${ty}px`, opacity: 0.9, transform: "scale(.7)" },
-      ],
-      { duration: 1000, delay: i * 70, easing: "ease-in-out", fill: "both" },
-    );
-    a.onfinish = () => {
-      p.remove();
-      if (i === n - 1) {
-        cible.classList.remove("tinte-taxe");
-        void cible.offsetWidth;
-        cible.classList.add("tinte-taxe");
-        const plus = document.createElement("div");
-        plus.className = "plus-taxe";
-        plus.textContent = `+${gain}`;
-        plus.style.left = `${rc.left + rc.width / 2}px`;
-        plus.style.top = `${rc.top - 8}px`;
-        document.body.appendChild(plus);
-        setTimeout(() => plus.remove(), 1300);
-      }
-    };
-  }
+  // D211 : vraies pièces d'or qui tournent (sprite du fil PICTOS) au lieu de ronds qui glissent
+  volerPieces(sx, sy, tx, ty, n, {
+    fin: () => {
+      cible.classList.remove("tinte-taxe");
+      void cible.offsetWidth;
+      cible.classList.add("tinte-taxe");
+      const plus = document.createElement("div");
+      plus.className = "plus-taxe";
+      plus.textContent = `+${gain}`;
+      plus.style.left = `${rc.left + rc.width / 2}px`;
+      plus.style.top = `${rc.top - 8}px`;
+      document.body.appendChild(plus);
+      setTimeout(() => plus.remove(), 1300);
+    },
+  });
   son.jouer("or_depense");
 }
 
@@ -2089,6 +2119,7 @@ function draw(): void {
     cam.rh = h;
     cam.update(Math.min(dt, 0.1));
     horloge.avance(Math.min(dt, 0.1));
+    majAnnoncesPrix();
     // D173 (Thomas, 2026-12-26 18 h 55 : même vitesse des troupes le jour, à la pleine lune et à la lune de sang ;
     // 19 h 03 : « Garder le ralenti, sauf les troupes ») : pendant le ralenti de la nuit de sang, les marches avancent
     // au rythme de l'écran, donc arrivent plus tôt dans le calendrier
@@ -2189,12 +2220,17 @@ function draw(): void {
           const pa = (e as { pas_avant?: { objectif: string; moment?: string; delai_mois?: number } }).pas_avant;
           const fpa = pa ? (pa.moment === "debut" ? jeu.objDebut : jeu.objFin)[pa.objectif] : undefined;
           if (pa && fpa === undefined) break;
-          const d = pleineLuneDes(Math.max(f + e.delai_mois * 30, fpa !== undefined ? fpa + (pa!.delai_mois ?? 0) * 30 : 0)), avant = jours[jours.length - 1];
-          jours.push(avant !== undefined && d <= avant ? pleineLuneDes(avant + 1) : d);
+          const vise = Math.max(f + e.delai_mois * 30, fpa !== undefined ? fpa + (pa!.delai_mois ?? 0) * 30 : 0);
+          // D219 : « proche » = la pleine lune la plus proche de la date visée, au lieu de la suivante
+          let d = pleineLuneDes((e as { proche?: boolean }).proche ? vise - CYCLE_LUNE / 2 : vise);
+          const avant = jours[jours.length - 1];
+          if (rangNoire !== undefined && jours.length + 1 === rangNoire) d = jourNoire(d);
+          jours.push(avant !== undefined && d <= avant && d !== jeu.noireLevee ? pleineLuneDes(avant + 1) : d);
           if (rangNoire !== undefined && jours.length === rangNoire) noire = { jour: jours[jours.length - 1], annonce: f };
         }
         SANG_DATE.force = jours;
         lunesEcrites = jours;
+        if (noire && horloge.jour >= noire.jour - 0.5) jeu.noireLevee ??= noire.jour;
         poserLuneNoire(noire);
         noireCourante = noire;
         // C462 (s03 rév. 32, s05 rév. 34) : les lunes écrites s'ajoutent au calendrier, qui continue (écart minimal en mois)
@@ -3256,6 +3292,15 @@ function lisse(x: number): number {
   const v = Math.max(0, Math.min(1, x));
   return v * v * (3 - 2 * v);
 }
+/**
+ * D219 (Thomas, 2026-12-27 15 h 11) : la Lune Noire se lève un mois après l'objectif d'avant. Une fois levée, sa date est
+ * gardée dans la partie ; une partie commencée avant ce réglage garde la sienne, ou la voit à la pleine lune suivante.
+ */
+function jourNoire(d: number): number {
+  if (jeu.noireLevee === undefined && jeu.vagueFin) jeu.noireLevee = pleineLuneDes(Math.max((jeu.objDebut.reprendre ?? 0) + 120, (jeu.objDebut.tenir ?? 0) + 60));
+  if (jeu.noireLevee !== undefined) return jeu.noireLevee;
+  return d < horloge.jour ? pleineLuneDes(horloge.jour) : d;
+}
 function noireEnCours(): boolean {
   if (noireEssai) return true;
   if (!noireCourante || jeu.mode !== "campagne" || !(SC as { vagues_finales?: unknown }).vagues_finales) return false;
@@ -3519,7 +3564,9 @@ function silenceFinal(): boolean {
   if (!o) return false;
   if (o.id === "final") return true;
   const sc = SC.objectifs.find((x) => x.id === o.id) as { mesure?: { type?: string }; delai_lune?: number } | undefined;
-  return sc?.mesure?.type === "tenir_lune" || sc?.delai_lune !== undefined;
+  // D219 : l'objectif dont la fin appelle la Lune Noire se prépare au calme
+  const ld = SC.lune_sang_date as { objectif: string; noire?: boolean }[] | undefined;
+  return sc?.mesure?.type === "tenir_lune" || sc?.delai_lune !== undefined || (Array.isArray(ld) && ld.some((l) => l.noire && l.objectif === o.id));
 }
 
 function apparition(famille: Famille): void {
@@ -3875,7 +3922,7 @@ function combats(): void {
         }
       }
       const finN = finNoire();
-      // D178 : les quatre mois passés, plus aucun nouvel assaut : il reste à chasser les bandes encore sur nos terres
+      // D178 : la durée passée, plus aucun nouvel assaut : il reste à chasser les bandes encore sur nos terres
       const assezDure = finN !== null && horloge.jour >= finN;
       if (assezDure && !v.dite && bandesSurNosTerres().length) {
         v.dite = true;
@@ -4205,8 +4252,8 @@ function combats(): void {
       const avant = prixPrise(e.tuile).or ?? 0;
       jeu.presence[e.tuile] = (jeu.presence[e.tuile] ?? 0) + dj;
       const apres = prixPrise(e.tuile).or ?? 0;
-      // le prix de revendication baisse : la frontière de la case pulse en doré et « −1 or » monte (Thomas, 2026-12-17)
-      if (apres < avant) map.baisses.set(e.tuile, [performance.now() / 1000, avant - apres]);
+      // D215 : le prix baisse, une pièce saute par or perdu (dessin dans la carte)
+      if (apres < avant) map.baisses.set(e.tuile, [performance.now() / 1000, avant - apres, apres]);
     }
     const r = map.fiches[e.tuile]?.ressource;
     const stock = r ? (Object.keys(CASES_DE) as Stock[]).find((k) => CASES_DE[k].cases.includes(r)) : undefined;
@@ -6275,8 +6322,12 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       const e = 1 - (1 - k) * (1 - k);
       const [cx0, cy0] = centre(map.citadelle);
       const dx = x - cx0, dy = y - cy0, n = Math.hypot(dx, dy) || 1;
-      x += (dx / n) * 140 * (1 - e);
-      y += (dy / n) * 140 * (1 - e);
+      // D218 (Thomas, 2026-12-27 15 h 09 : « J'ai encore des troupes qui sont passées à travers l'eau ») : la bande
+      // qui arrive glissait en ligne droite sur 140 px, à travers un lac ou une rivière ; la direction et la longueur
+      // de cette entrée sont maintenant choisies pour rester sur la terre (sinon elle apparaît sur place en fondu)
+      const [ux, uy] = entreeSurTerre(b.id, x, y, dx / n, dy / n);
+      x += ux * (1 - e);
+      y += uy * (1 - e);
       dir ??= [-dx / n, -dy / n];
       a = Math.min(1, k * 1.4);
     }
@@ -6292,6 +6343,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       dir = undefined;
     }
     const peint = visible || (f1 > 0.01 && vueEn.has(b.id));
+    traceBandes.set(b.id, { x: Math.round(x), y: Math.round(y), visible, f1: Math.round(f1 * 100) / 100, ne: b.ne, annonce });
     a *= f1;
     if (peint) positionsBandes.set(b.id, [x, y]);
     derniereE.set(b.id, [x, y]);
@@ -6875,6 +6927,12 @@ requestAnimationFrame(draw);
 (window as unknown as { darkmoon: object }).darkmoon = {
   /** Fil MODE LIBRE : voisines de chaque case pour le joueur, sans barque (contrôle de src/data/terrains.json). */
   voisinsJoueur: () => map.fiches.map((_, i) => map.voisins(i).sort((x, y) => x - y)),
+  /** D211 : rejouer l'animation de l'impôt (essais à l'écran). */
+  animerTaxe: (gain: number) => animerTaxe(gain),
+  /** D218 : dernière place dessinée d'une bande (essais du robot). */
+  traceBande: (id: number) => traceBandes.get(id),
+  /** D211 : rejouer la fête d'un objectif avec un gain d'or (essais à l'écran). */
+  feteOr: (n: number) => objectif?.celebrer([{ picto: "or", quantite: n, cible: ressources?.caseDe("or") ?? null }]),
   /**
    * C540 : essai des fronts sans faire tourner le temps : `n` attaques espacées de `pas` jours (foyers mis à jour à
    * chaque fois) ; rend, pour chacune, les foyers de sortie et les secteurs visés. Les bandes créées sont retirées.

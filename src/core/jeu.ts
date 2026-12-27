@@ -938,6 +938,8 @@ export class Jeu {
   hordeCachee?: [number, number, number];
   /** C462 : lunes de sang écrites par le scénario déjà passées (quand le calendrier continue à côté). */
   lunesEcrites?: number;
+  /** D219 : jour où la Lune Noire s'est levée ; il ne bouge plus ensuite. */
+  noireLevee?: number;
   expeditions: { stock: Stock; gain: number; debut: number; fin: number; /** C326 : case où la caisse sera trouvée, choisie au départ. */ tuile?: number; leurres?: number[] }[] = [];
   /** C219 (Thomas, 2026-12-19 11 h 20) : caisses rapportées par la prospection, posées sur la carte, à ramasser. */
   caisses: { stock: Stock; gain: number; x: number; y: number; /** C312 : posée sur cette case (trouvaille d'exploration). */ tuile?: number; explo?: boolean; /** C539 : butin d'une bande vaincue */ butin?: boolean; /** C335 : jour de pose */ pose?: number; clignote?: boolean }[] = [];

@@ -1,3 +1,4 @@
+declare const __PIECE_OR__: string;
 import { modeTelephone } from "../ui/ecran";
 import { calquesFoyer, dessinerFoyer, FONDU_PURIFIE, type FoyerVu } from "./foyer_os";
 /**
@@ -1515,7 +1516,11 @@ export class AnimatedMap {
    * Cases dont le prix de revendication vient de baisser (Thomas, 2026-12-17 20 h 19 : « il faut que visuellement on
    * s'en rende compte ») : id → [instant, baisse en or]. Frontière dorée qui pulse trois fois et « −1 » qui monte.
    */
-  baisses = new Map<number, [number, number]>();
+  /** Baisse du prix d'une région : [instant, or perdu, nouveau prix] (D215). */
+  baisses = new Map<number, [number, number, number]>();
+  /** D215 : prix et secondes avant la prochaine baisse, par région (rempli à chaque image par main.ts). */
+  prixAnnonce = new Map<number, { or: number; dans: number }>();
+  private pieceOr = (() => { const i = new Image(); i.src = __PIECE_OR__; return i; })();
   /** D11 : patrouilles (2 soldats sous la loupe dans la case voisine) et leur étiquette « Explorer ». */
   patrouilles: { id: number; cible: number; x: number; y: number; lx: number; ly: number; rang: number; n: number; avant: number; prix: number }[] = [];
   /** D11 : instant (s) de la dernière remise gagnée sur une case : clignotement, pièce qui vole, prix qui rebondit. */
@@ -1525,8 +1530,6 @@ export class AnimatedMap {
   /** C398 : escouades blessées qui se soignent (petits « + » verts autour des soldats). */
   soins: { id: number; x: number; y: number }[] = [];
   private pointsBoost = new Map<number, [number, number][]>();
-  private baisse = canvas(MW, MH);
-  private baisseCle = "";
   /** Cases à vous attaquées (une bande s'y tient) : leur frontière clignote en rouge. */
   contestees: number[] = [];
   /** C491 : cases isolées de la citadelle (frontière gris-bleu qui clignote, chaîne brisée, « Isolée »). */
@@ -1618,6 +1621,68 @@ export class AnimatedMap {
   }
 
   /** C475 : filtre de cendre (désaturé, sombre, froid) qui s'efface, souches noires, pousses vertes, picto « en cendres ». */
+  /**
+   * D215 (Thomas, 2026-12-27 14 h 58 et 15 h 00) : le prix d'une région n'est pas affiché hors baisse. Une seconde
+   * avant chaque baisse, l'étiquette (pièce + nombre) apparaît en fondu (0,4 s) ; à la baisse, une pièce par or perdu
+   * saute de l'étiquette vers le haut, tourne, retombe un peu et s'efface seule (0,9 s) ; le prix perd 1 avec une
+   * légère pulsation, puis l'étiquette s'efface 0,8 s après. Remplace la frontière dorée et le « −1 or » qui montait.
+   */
+  private dessinerBaissesPrix(g: CanvasRenderingContext2D, px: number): void {
+    const t = performance.now() / 1000; // même horloge que main.ts quand il note une baisse
+    for (const [id, [t0]] of this.baisses) if (t - t0 > 2.2 || t < t0) this.baisses.delete(id);
+    const ids = new Set<number>([...this.prixAnnonce.keys(), ...this.baisses.keys()]);
+    const img = this.pieceOr, ok = img.complete && img.naturalWidth > 0, fw = ok ? img.naturalWidth / 16 : 0;
+    for (const id of ids) {
+      if (this.hidden.has(id)) continue;
+      const f = this.fiches[id];
+      if (!f) continue;
+      const an = this.prixAnnonce.get(id), b = this.baisses.get(id);
+      const aAvant = an && an.dans <= 1 ? Math.min(1, (1 - an.dans) / 0.4) : 0;
+      const depuis = b ? t - b[0] : Infinity;
+      const aApres = depuis < 0.8 ? 1 : depuis < 1.2 ? 1 - (depuis - 0.8) / 0.4 : 0;
+      const a = Math.max(aAvant, aApres);
+      const prix = b && depuis < 1.2 ? b[2] : an?.or;
+      const lx = f.x, ly = f.y - 30 * px;
+      if (a > 0.01 && prix !== undefined) {
+        const pulse = depuis < 0.35 ? 1 + 0.18 * Math.sin((depuis / 0.35) * Math.PI) : 1;
+        g.save();
+        g.globalAlpha = a;
+        g.translate(lx, ly);
+        g.scale(pulse, pulse);
+        const r = 9 * px;
+        if (ok) g.drawImage(img, 0, 0, fw, img.naturalHeight, -r * 2.2 - r, -r, r * 2, r * 2);
+        g.font = `bold ${Math.round(17 * px)}px Georgia, serif`;
+        g.textAlign = "left";
+        g.textBaseline = "middle";
+        g.lineWidth = 3 * px;
+        g.strokeStyle = "rgba(14,12,24,.85)";
+        g.fillStyle = "#ffd678";
+        g.strokeText(String(prix), -r * 0.9, 0);
+        g.fillText(String(prix), -r * 0.9, 0);
+        g.restore();
+      }
+      // pièces qui sautent, une par or perdu
+      if (b && ok && depuis < 0.9) {
+        const n = b[1];
+        for (let k = 0; k < n; k++) {
+          const hk = (q: number): number => { const s2 = Math.sin((id * 7 + k) * 12.9898 + q * 78.233) * 43758.5453; return s2 - Math.floor(s2); };
+          const ang = ((70 + hk(1) * 40) * Math.PI) / 180, v = (150 + hk(2) * 50) * px, u = depuis;
+          const x = lx - 20 * px + Math.cos(ang) * v * u;
+          const y = ly - Math.sin(ang) * v * u + 0.5 * 420 * px * u * u;
+          const fr = Math.floor((u * (2.2 + hk(3)) * 16) % 16);
+          const al = u < 0.5 ? 1 : 1 - (u - 0.5) / 0.4;
+          const r = 9 * px;
+          g.save();
+          g.globalAlpha = Math.max(0, al);
+          g.translate(x, y);
+          g.rotate(Math.sin(u * 9 + k) * 0.35);
+          g.drawImage(img, fr * fw, 0, fw, img.naturalHeight, -r, -r, r * 2, r * 2);
+          g.restore();
+        }
+      }
+    }
+  }
+
   private dessinerCendres(g: CanvasRenderingContext2D, px: number, picto = false): void {
     for (const [id, { k, jours }] of this.cendres) {
       const m = this.masqueCendre(id);
@@ -2862,38 +2927,7 @@ export class AnimatedMap {
       g.globalAlpha = 0.7 + 0.3 * Math.sin(t * 2.6);
       g.drawImage(this.ennemi, 0, 0);
     }
-    // prix de revendication en baisse : frontière dorée qui pulse, puis s'efface (2,4 s)
-    for (const [id, [t0]] of this.baisses) if (t - t0 > 2.4 || t < t0) this.baisses.delete(id);
-    const bs = [...this.baisses.keys()].filter((id) => !this.hidden.has(id)).sort((a, b) => a - b);
-    const cb = bs.join(",");
-    if (cb !== this.baisseCle) {
-      this.baisseCle = cb;
-      this.calqueUni(bs, [255, 214, 120], this.baisse);
-    }
-    if (bs.length) {
-      const t0 = Math.min(...bs.map((id) => this.baisses.get(id)![0]));
-      const k = (t - t0) / 2.4;
-      g.globalAlpha = Math.max(0, Math.sin(k * Math.PI * 3)) * (1 - k * 0.6);
-      g.drawImage(this.baisse, 0, 0);
-      g.globalAlpha = 1;
-      for (const id of bs) {
-        const [t1, d] = this.baisses.get(id)!;
-        const q = Math.min(1, (t - t1) / 2.4);
-        const f = this.fiches[id];
-        g.save();
-        g.globalAlpha = q < 0.15 ? q / 0.15 : 1 - Math.max(0, (q - 0.6) / 0.4);
-        g.font = `bold ${Math.round(17 * px)}px Georgia, serif`;
-        g.textAlign = "center";
-        g.lineWidth = 3 * px;
-        g.strokeStyle = "rgba(14,12,24,.85)";
-        g.fillStyle = "#ffd678";
-        const ty = f.y - 26 * px - 22 * px * q;
-        const txt = tr("−{n} or").replace("{n}", String(d));
-        g.strokeText(txt, f.x, ty);
-        g.fillText(txt, f.x, ty);
-        g.restore();
-      }
-    }
+    this.dessinerBaissesPrix(g, px);
     // cases à vous attaquées : frontière rouge qui clignote franchement
     const att = [...this.contestees].sort((a, b) => a - b);
     const ca = att.join(",");

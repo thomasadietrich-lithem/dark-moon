@@ -3,6 +3,7 @@
  * l'objectif reste à sa place : un sceau de cire s'y pose, des étincelles partent, puis le gain vole vers sa réserve.
  * Rien ne bloque : la copie laisse passer tous les touchers, et l'objectif suivant s'annonce après elle.
  */
+import { volerPieces } from "./pieces_or";
 import { tr } from "../i18n/i18n";
 import { FETE } from "../data/recompenses";
 import { picto } from "../render/pictos";
@@ -71,6 +72,13 @@ export function feter(cadre: HTMLElement, gains: GainFete[], fini: () => void): 
     const c = g.cible?.getBoundingClientRect();
     if (!c || !c.width) continue;
     const n = Math.min(6, g.quantite);
+    if (g.picto === "or") {
+      // D211 bis (Thomas, 2026-12-27 15 h 03) : les pièces d'or sautent vers le haut avant de rejoindre le widget de l'or
+      const ar = FETE.arrivee;
+      volerPieces(sx, sy, c.left + Math.min(c.width / 2, 24), c.top + c.height / 2, Math.min(8, Math.max(3, g.quantite)), {
+        saut: true, duree: 1.1, decalage: 0.06, delai: Math.max(0, ar - 1.1 - 0.06 * 3) });
+      continue;
+    }
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     for (let i = 0; i < n; i++) {
       const v = el("fvol", sx, sy);

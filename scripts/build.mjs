@@ -82,6 +82,8 @@ if (process.argv.includes("--tests")) {
       // lune couronnée du menu principal (icône D1, fil REFONTE DES MENUS, 2026-12-18)
       __PIERRE_VEINES__: JSON.stringify(`data:image/webp;base64,${readFileSync("art/export/habillage/pierre_veines.webp").toString("base64")}`),
       __LUNE_COURONNE__: JSON.stringify(uri("art/export/menu/lune_couronne.webp", "image/webp")),
+      // D211 : pièce d'or qui tourne (16 images d'un tour, fil PICTOS)
+      __PIECE_OR__: JSON.stringify(uri("art/export/outils/piece_or_tour.webp", "image/webp")),
       __VERSION__: JSON.stringify(JSON.parse(readFileSync("package.json", "utf8")).version),
       // Calques de la carte (art/carte_v15.py) : un sol par saison, eau, glace, régions, nuages, fiches des régions.
       __SOLS__: JSON.stringify(Object.fromEntries(["printemps", "ete", "automne", "hiver"].map((k) => [k, uri(`art/export/carte_sol_${k}.webp`, "image/webp")]))),

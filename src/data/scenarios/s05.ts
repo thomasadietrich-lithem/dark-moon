@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 77,
+ "revision": 78,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -199,19 +199,19 @@ export const S05: Scenario = {
     "type": "recherche",
     "id": "armes2"
    },
-   "delai_lune": 3,
    "si_manque": {
     "peur": 5,
     "titre": "Des lances émoussées",
-    "texte": "La Lune Noire se lève et vos escouades n'ont pas d'épées : la Peur monte."
+    "texte": "La Lune Noire approche et vos escouades n'ont pas d'épées : la Peur monte."
    },
-   "action_attendue": "recherche"
+   "action_attendue": "recherche",
+   "delai_jours": 120
   }
  ],
  "objectif_final": "Survivre à la Lune Noire",
  "objectif_final_mesure": {
   "type": "survivre_lune",
-  "jours": 120
+  "jours": 90
  },
  "evenements_cles": [
   {
@@ -1400,7 +1400,7 @@ export const S05: Scenario = {
    "t": "La Lune Noire",
    "th": "lune",
    "ty": "L",
-   "tx": "Les cloches sonnent minuit et la lune ne se lève pas. Elle ne reviendra pas avant quatre mois, et le blé ne poussera plus d'ici là.",
+   "tx": "Les cloches sonnent minuit et la lune ne se lève pas. Elle ne reviendra pas avant trois mois, et le blé ne poussera plus d'ici là.",
    "o": [
     [
      "Allumer tous les feux",
@@ -1659,7 +1659,7 @@ export const S05: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : la Lune Noire",
-     "texte": "Pendant quatre mois, la lune ne se lèvera plus et des bandes de squelettes attaqueront vos terres. Vos terres ne produiront plus rien : remplissez toutes vos réserves avant."
+     "texte": "Un mois après la recherche Armes II, la Lune Noire se lèvera pour trois mois. Vos terres ne produiront plus rien et des squelettes attaqueront : remplissez vos réserves avant."
     }
    ],
    "note": "Thomas, 2026-12-24 17 h 10 (D92) : « On avait dit qu'on ferait durer la lune noire plusieurs mois. Le temps d'abattre les bandes de squelettes. » puis « On va la faire durer tant que l'objectif n'a pas été réalisé. Production de blé devient impossible. »"
@@ -1750,16 +1750,11 @@ export const S05: Scenario = {
   },
   {
    "rang": 3,
-   "objectif": "reprendre",
-   "moment": "debut",
-   "delai_mois": 4,
+   "objectif": "tenir",
+   "moment": "fin",
+   "delai_mois": 1,
    "note": "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. » Quatre mois après le début de reprendre, pour la frise qui noircit (Thomas, 21/12 : « 4-5 mois »), mais jamais moins d'un mois après l'ouverture de tenir. 2026-12-24 (D92) : deux mois au moins après l'ouverture de tenir, pour laisser le temps de faire des réserves.",
    "noire": true,
-   "pas_avant": {
-    "objectif": "tenir",
-    "moment": "debut",
-    "delai_mois": 2
-   },
    "dure": {
     "jusqu_a": "fin_objectif",
     "objectif": "_fin",
@@ -1767,7 +1762,8 @@ export const S05: Scenario = {
      "tout"
     ],
     "note": "Thomas, 2026-12-24 17 h 10 (D92) : « On avait dit qu'on ferait durer la lune noire plusieurs mois. Le temps d'abattre les bandes de squelettes. » puis « On va la faire durer tant que l'objectif n'a pas été réalisé. Production de blé devient impossible. » De la nuit où elle se lève jusqu'à la victoire : ciel et frise noirs, Champs à 0. L'élevage et la pêche continuent."
-   }
+   },
+   "proche": true
   }
  ],
  "lune_sang_date_note": "Comme en M3 : aucune lune de sang du calendrier dans cette mission ; seules ces deux dates comptent (1re pleine lune après l'objectif + délai). Raison : départ j528, la lune de sang 514 est passée et il n'en reste qu'une en an 2 (j691, 5,4 mois), trop tôt pour 6 objectifs (fil DÉMO, 0.0.213).",

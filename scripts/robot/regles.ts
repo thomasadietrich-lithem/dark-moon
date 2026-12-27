@@ -76,6 +76,7 @@ export class Controle {
   private prises = new Map<number, { jour: number; p: number }>();
   private seules = new Map<number, number>();
   private mouille = new Map<string, number>();
+  private places = new Map<string, [number, number]>();
   private avant = 0;
   private releve = -1;
   private hantees = new Map<number, number>();
@@ -109,6 +110,7 @@ export class Controle {
     this.avant = jour;
     const c = this.p.chevron();
     if (c) this.lireChevron(c);
+    this.eauImage();
     if (passe) {
       this.objectifs();
       this.animes();
@@ -171,7 +173,7 @@ export class Controle {
         if (jour - d > 40) this.signaler("lune_noire_sans_assaut", String(b.id), "Une bande d'assaut n'atteint aucune de nos régions en 40 jours.");
       }
     } else if (this.noire) {
-      if (jour - this.noire.debut < 115) this.signaler("lune_noire_trop_courte", "", `Elle a duré ${Math.round(jour - this.noire.debut)} jours.`);
+      if (jour - this.noire.debut < 85) this.signaler("lune_noire_trop_courte", "", `Elle a duré ${Math.round(jour - this.noire.debut)} jours.`);
       this.noire = null;
     }
   }
@@ -339,11 +341,38 @@ export class Controle {
       if (jour - depuis >= DELAI_LOIN) this.signaler("troupe_loin", "", `Troupe ${b.id} à l'arrêt sur la case ${b.tuile}, dessinée à ${Math.round(Math.hypot(e.x - f.x, e.y - f.y))} px de là.`, b.tuile);
     }
     for (const id of [...this.ecarts.keys()]) if (!B.bandes.some((b) => b.id === id)) this.ecarts.delete(id);
-    // personne ne marche sur l'eau, sauf sur un pont ou un lac gelé
-    if (!map.gele) {
-      for (const [id, e] of ecran.bandes) if (e.marche) this.eau(`bande ${id}`, e.x, e.y);
-      if (!map.barques) for (const [id, e] of this.p.escouades()) if (e.vers) this.eau(`escouade ${id}`, e.x, e.y);
+  }
+
+  /**
+   * D218 (Thomas, 2026-12-27 15 h 09 : « J'ai encore des troupes qui sont passées à travers l'eau ») : la règle ne
+   * regardait qu'une fois par jour, et seulement les troupes en marche : une marche rapide (assaut de la Lune Noire,
+   * bande provoquée) ou un saut d'une image à l'autre passait entre deux relevés. Elle regarde maintenant chaque image,
+   * les troupes arrêtées comme en marche, et le trait entre deux places successives d'une même troupe.
+   */
+  private eauImage(): void {
+    const map = this.p.map();
+    if (map.gele) { this.places.clear(); return; }
+    const vues = new Map<string, [number, number]>();
+    for (const [id, e] of ecran.bandes) if (!e.ombre && e.a >= 0.05) vues.set(`bande ${id}`, [e.x, e.y]);
+    if (!map.barques) for (const [id, e] of this.p.escouades()) vues.set(`escouade ${id}`, [e.x, e.y]);
+    for (const [qui, [x, y]] of vues) {
+      this.eau(qui, x, y);
+      const p = this.places.get(qui);
+      if (p) {
+        const d = Math.hypot(x - p[0], y - p[1]), n = Math.ceil(d / 3);
+        let mouille = 0;
+        for (let i = 1; i < n; i++) if (this.mouillePoint(p[0] + ((x - p[0]) * i) / n, p[1] + ((y - p[1]) * i) / n)) mouille++;
+        // un saut au-dessus de l'eau : plus de 12 px d'eau entre deux images
+        if (mouille * 3 > 12) this.signaler("troupe_sur_eau", qui.split(" ")[0], `Une ${qui.split(" ")[0]} saute au-dessus de l'eau d'une image à l'autre (${Math.round(d)} px) près de la case ${map.regionAt(x, y)}.`, map.regionAt(x, y));
+      }
+      this.places.set(qui, [x, y]);
     }
+    for (const k of [...this.places.keys()]) if (!vues.has(k)) this.places.delete(k);
+  }
+
+  private mouillePoint(x: number, y: number): boolean {
+    const map = this.p.map(), ponts = (map as unknown as { ponts: [number, number][] }).ponts;
+    return map.surEau(x, y) && !ponts.some(([a, b]) => Math.hypot(a - x, b - y) < 34);
   }
 
   /** Une fois par jour : une case refusée « Ennemis sur la case » doit montrer ses ennemis (là, ou en route vers elle). */
@@ -372,12 +401,18 @@ export class Controle {
   }
 
   private eau(qui: string, x: number, y: number): void {
-    const map = this.p.map(), ponts = (map as unknown as { ponts: [number, number][] }).ponts;
-    if (!map.surEau(x, y) || ponts.some(([a, b]) => Math.hypot(a - x, b - y) < 34)) { this.mouille.delete(qui); return; }
+    const map = this.p.map();
+    if (!this.mouillePoint(x, y)) { this.mouille.delete(qui); return; }
     const n = (this.mouille.get(qui) ?? 0) + 1;
     this.mouille.set(qui, n);
-    // une image seule peut frôler la rive ; trois de suite, c'est un trajet
-    if (n >= 3) this.signaler("troupe_sur_eau", qui.split(" ")[0], `Une ${qui.split(" ")[0]} marche sur l'eau près de la case ${map.regionAt(x, y)}.`, map.regionAt(x, y));
+    // une image seule peut frôler la rive ; trois images de suite, c'est un trajet
+    if (n >= 3) {
+      // état de la troupe pour trouver la cause (D218)
+      const [genre, id] = qui.split(" ");
+      const b = genre === "bande" ? (this.p.jeu().bataille.bandes as Bande[]).find((k) => String(k.id) === id) : undefined;
+      const etat = b ? ` [bande ${b.id} tuile ${b.tuile} vers ${b.vers ?? "-"} ordre ${(b as { ordre?: number }).ordre ?? "-"} depart ${Math.round((b.depart ?? -1) * 10) / 10} arrivee ${Math.round((b.arrivee ?? -1) * 10) / 10} jour ${Math.round(this.p.horloge().jour * 10) / 10} xy ${Math.round(x)},${Math.round(y)} ${b.assaut ? "assaut" : ""} ${b.provoqueA !== undefined ? "provoquee" : ""} trace ${JSON.stringify((window as unknown as { darkmoon: { traceBande(i: number): unknown } }).darkmoon.traceBande(b.id))}]` : "";
+      this.signaler("troupe_sur_eau", genre, `Une ${genre} marche sur l'eau près de la case ${map.regionAt(x, y)}.${etat}`, map.regionAt(x, y));
+    }
   }
 
   /* ---------- carte ---------- */
