@@ -741,6 +741,8 @@ def desserrer(S, iters=120):
                 n = math.hypot(gx[yi, xi], gy[yi, xi]) or 1
                 fx += gx[yi, xi] / n * pen * 0.5
                 fy += gy[yi, xi] / n * pen * 0.5
+            if a.get("mat") == "donjon":          # le donjon tient le centre de la citadelle : il ne bouge jamais
+                continue
             if abs(fx) + abs(fy) > 0.05:
                 ox, oy = orig[i]
                 nx, ny = a["x"] + max(-1, min(1, fx)), a["y"] + max(-1, min(1, fy))
@@ -767,7 +769,7 @@ def desserrer(S, iters=120):
             if j != i:
                 autres |= _pied(b, b["x"], b["y"])
         bloque = interdit2 | autres
-        if not (_pied(a, a["x"], a["y"]) & bloque).any():
+        if a.get("mat") == "donjon" or not (_pied(a, a["x"], a["y"]) & bloque).any():
             continue
         trouve = None
         for rr in range(1, 21):
@@ -813,7 +815,7 @@ def desserrer(S, iters=120):
             continue
         rr = max(a["w"], a["l"]) * 0.75
         for o in S.objets:
-            if o["type"] != "bat" and math.hypot(o["x"] - o0[0], o["y"] - o0[1]) < rr:
+            if o["type"] not in ("bat", "enceinte") and math.hypot(o["x"] - o0[0], o["y"] - o0[1]) < rr:
                 o["x"] += dx; o["y"] += dy
         S.lumieres = [(x + dx, y + dy, z, s) if math.hypot(x - o0[0], y - o0[1]) < rr else (x, y, z, s) for x, y, z, s in S.lumieres]
         S.fumees = [(F[0] + dx, F[1] + dy) + tuple(F[2:]) if math.hypot(F[0] - o0[0], F[1] - o0[1]) < rr else F for F in S.fumees]
