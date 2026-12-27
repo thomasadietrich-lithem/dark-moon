@@ -363,7 +363,12 @@ export class Controle {
         let mouille = 0;
         for (let i = 1; i < n; i++) if (this.mouillePoint(p[0] + ((x - p[0]) * i) / n, p[1] + ((y - p[1]) * i) / n)) mouille++;
         // un saut au-dessus de l'eau : plus de 12 px d'eau entre deux images
-        if (mouille * 3 > 12) this.signaler("troupe_sur_eau", qui.split(" ")[0], `Une ${qui.split(" ")[0]} saute au-dessus de l'eau d'une image à l'autre (${Math.round(d)} px) près de la case ${map.regionAt(x, y)}.`, map.regionAt(x, y));
+        if (mouille * 3 > 12) {
+          const [genre, id] = qui.split(" ");
+          const e = genre === "escouade" ? (this.p.jeu().escouades as { id: number; tuile: number; vers?: number; depart?: number; arrivee?: number }[]).find((k) => String(k.id) === id) : undefined;
+          const etat = e ? ` [escouade ${e.id} tuile ${e.tuile} vers ${e.vers ?? "-"} depart ${Math.round((e.depart ?? -1) * 10) / 10} arrivee ${Math.round((e.arrivee ?? -1) * 10) / 10} jour ${Math.round(this.p.horloge().jour * 10) / 10} de ${Math.round(p[0])},${Math.round(p[1])} a ${Math.round(x)},${Math.round(y)}]` : ` [de ${Math.round(p[0])},${Math.round(p[1])} a ${Math.round(x)},${Math.round(y)}]`;
+          this.signaler("troupe_sur_eau", genre, `Une ${genre} saute au-dessus de l'eau d'une image à l'autre (${Math.round(d)} px) près de la case ${map.regionAt(x, y)}.${etat}`, map.regionAt(x, y));
+        }
       }
       this.places.set(qui, [x, y]);
     }

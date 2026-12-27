@@ -237,6 +237,15 @@ export class AnimatedMap {
   get gele(): boolean {
     return this.poids.hiver > 0.6;
   }
+  /**
+   * D218 (Thomas, 2026-12-27 15 h 09) : une marche garde le même état du lac de bout en bout. main.ts le pose le temps
+   * d'un calcul de trajet : gelé seulement si le lac l'est au départ ET à l'arrivée ; sinon la troupe qui traversait la
+   * glace sautait d'un coup sur la rive au dégel (ou coupait par la glace au gel, en pleine marche).
+   */
+  geleTrajet: boolean | null = null;
+  private get glace(): boolean {
+    return this.geleTrajet ?? this.gele;
+  }
   nuit = 0;
   /** La pleine lune du moment est une lune de sang. */
   sang = false;
@@ -982,7 +991,7 @@ export class AnimatedMap {
    * au-delà, ligne droite le temps d'une image (audit perf du 2026-12-17).
    */
   chemin(x0: number, y0: number, x1: number, y1: number, a: number, b: number, bateau = false): { pts: [number, number][]; cum: number[] } {
-    const key = `${Math.round(x0)},${Math.round(y0)},${Math.round(x1)},${Math.round(y1)},${a},${b},${this.hidden.size}${bateau ? ",B" : ""}${this.barques ? "+" : ""}${this.gele ? ",G" : ""}`;
+    const key = `${Math.round(x0)},${Math.round(y0)},${Math.round(x1)},${Math.round(y1)},${a},${b},${this.hidden.size}${bateau ? ",B" : ""}${this.barques ? "+" : ""}${this.glace ? ",G" : ""}`;
     // C471 : « bateau » = trajet d'une de nos escouades (à travers plusieurs cases) ; la barque elle-même attend la recherche
     const barque = bateau && this.barques;
     // audit D175 (26/12) : quand une région se découvre, la clé change ; tant que le budget de l'image est épuisé, on garde
@@ -992,7 +1001,7 @@ export class AnimatedMap {
     if (deja) { this.derniersChemins.set(cleDernier, deja); return deja; }
     // case d'eau (lac) au départ ou à l'arrivée : le chemin de fond part ou arrive au vrai point, sur la bonne rive
     const lacA = this.fiches[a].biome === "lac", lacB = this.fiches[b].biome === "lac";
-    const kc = `${a},${b},${this.hidden.size}${bateau ? `,B${Math.round(x0 / 6)},${Math.round(y0 / 6)},${Math.round(x1 / 6)},${Math.round(y1 / 6)}` : ""}${barque ? "+" : ""}${this.gele ? ",G" : ""}${lacA ? `,${Math.round(x0 / 8)},${Math.round(y0 / 8)}` : ""}${lacB ? `,${Math.round(x1 / 8)},${Math.round(y1 / 8)}` : ""}`;
+    const kc = `${a},${b},${this.hidden.size}${bateau ? `,B${Math.round(x0 / 6)},${Math.round(y0 / 6)},${Math.round(x1 / 6)},${Math.round(y1 / 6)}` : ""}${barque ? "+" : ""}${this.glace ? ",G" : ""}${lacA ? `,${Math.round(x0 / 8)},${Math.round(y0 / 8)}` : ""}${lacB ? `,${Math.round(x1 / 8)},${Math.round(y1 / 8)}` : ""}`;
     let fond = this.cheminsCases.get(kc);
     if (!fond) {
       // C557 (Thomas, 2026-12-22 10 h 18 : « des troupes ennemies qui traversent l'océan ») : jamais de ligne droite de
@@ -1006,7 +1015,7 @@ export class AnimatedMap {
       const [ax, ay] = bateau || lacA ? [x0, y0] : this.terreProche(fa.x, fa.y + 6, a), [bx, by] = bateau || lacB ? [x1, y1] : this.terreProche(fb.x, fb.y + 6, b);
       // escouades : toutes les cases déjà découvertes, jamais à travers les nuages (Thomas, 2026-12-17 20 h 49)
       // C557 : la brume n'arrête que nos escouades ; les bandes la traversent (jamais l'eau hors pont)
-      fond = this.cheminBrut(ax, ay, bx, by, a, b, bateau, barque, false, bateau);
+      fond = this.cheminSansImpasse(ax, ay, bx, by, a, b, bateau, barque);
       this.cheminsCases.set(kc, fond);
     }
     // raccord : on remplace les bouts du chemin de fond par les vrais points (en sautant les points trop proches)
@@ -1030,7 +1039,7 @@ export class AnimatedMap {
     if (!barque && (eauEntre(pts[0], pts[1]) || eauEntre(pts[pts.length - 2], pts[pts.length - 1]))) {
       if (this.budgetChemin <= 0) return this.derniersChemins.get(cleDernier) ?? { pts: [[x0, y0], [x0, y0]], cum: [0, 0] };
       this.budgetChemin--;
-      pts = this.cheminBrut(x0, y0, x1, y1, a, b, bateau, barque, false, bateau).pts;
+      pts = this.cheminSansImpasse(x0, y0, x1, y1, a, b, bateau, barque).pts;
       if (pts.length < 2) pts = [[x0, y0], [x1, y1]];
     }
     // en barque, l'eau compte 2,5 fois : la troupe y avance plus lentement (Thomas, 2026-12-17 20 h 23)
@@ -1038,7 +1047,7 @@ export class AnimatedMap {
     for (let i = 1; i < pts.length; i++) {
       const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
       const eau = barque && this.surEau((pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2);
-      cum.push(cum[i - 1] + l * (eau && !this.gele ? 2.5 : 1));
+      cum.push(cum[i - 1] + l * (eau && !this.glace ? 2.5 : 1));
     }
     const res = { pts, cum };
     if (this.chemins.size > 400) this.chemins.clear();
@@ -1046,6 +1055,18 @@ export class AnimatedMap {
     if (this.derniersChemins.size > 400) this.derniersChemins.clear();
     this.derniersChemins.set(cleDernier, res);
     return res;
+  }
+
+  /**
+   * D218 (Thomas, 2026-12-27 15 h 09) : nos escouades évitent les régions encore dans la brume ; quand le seul passage
+   * en traverse une, la recherche ne trouvait rien et l'escouade restait plantée à son point de départ toute la marche,
+   * puis sautait d'un coup à l'arrivée (parfois par-dessus un lac). On cherche alors le passage à travers la brume.
+   */
+  private cheminSansImpasse(x0: number, y0: number, x1: number, y1: number, a: number, b: number, bateau: boolean, barque: boolean): { pts: [number, number][]; cum: number[] } {
+    const r = this.cheminBrut(x0, y0, x1, y1, a, b, bateau, barque, false, bateau);
+    const fin = r.pts[r.pts.length - 1];
+    if (!bateau || !fin || Math.hypot(fin[0] - x1, fin[1] - y1) < 20 || Math.hypot(x1 - x0, y1 - y0) < 20) return r;
+    return this.cheminBrut(x0, y0, x1, y1, a, b, bateau, barque, false, false);
   }
 
   private cheminBrut(x0: number, y0: number, x1: number, y1: number, a: number, b: number, libre = false, bateau = false, piste = false, brume = true): { pts: [number, number][]; cum: number[] } {
@@ -1059,7 +1080,7 @@ export class AnimatedMap {
       const r = G.rid[m];
       // C471 : la barque n'existe qu'avec la recherche ; l'hiver, un lac gelé se traverse à pied (pas un fleuve)
       // C484 : jamais de piste peinte sur un lac gelé (elle resterait en été)
-      const lac = (bateau || (this.gele && !piste)) && r > 0 && this.caseDEau(r - 1);
+      const lac = (bateau || (this.glace && !piste)) && r > 0 && this.caseDEau(r - 1);
       // barques : nos escouades traversent les lacs explorés, plus lentement ; jamais les rivières
       // C404 : en barque, nos escouades passent aussi un fleuve (plus lentement), là où il n'y a pas de pont
       // C574 (Thomas, 2026-12-22 19 h 13 : « une barque là où il y a clairement un pont ») : le tablier d'un pont
@@ -1175,7 +1196,7 @@ export class AnimatedMap {
         const m = Math.round(y / S2 - 0.5) * GW + Math.round(x / S2 - 0.5);
         const r = this.regionAt(x, y);
         if (r !== null && r !== a && r !== b && cache(r)) return true;
-        return !bateau && !this.gele && this.surEau(x, y) && !G.pont[m] && !G.pont[m + 1] && !G.pont[m + GW];
+        return !bateau && !this.glace && this.surEau(x, y) && !G.pont[m] && !G.pont[m + 1] && !G.pont[m + GW];
       };
       let mauvais = false;
       for (let i = 1; i < pts.length && !mauvais; i++) {
@@ -1201,7 +1222,7 @@ export class AnimatedMap {
         const r = this.regionAt(x, y);
         if (r !== null && r !== a && r !== b && cache(r) && !this.caseDEau(r)) return true;
         const m = Math.round(y / 4 - 0.5) * W2 + Math.round(x / 4 - 0.5);
-        return !bateau && !this.gele && this.surEau(x, y) && !G2.pont[m] && !G2.pont[m + 1] && !G2.pont[m + W2];
+        return !bateau && !this.glace && this.surEau(x, y) && !G2.pont[m] && !G2.pont[m + 1] && !G2.pont[m + W2];
       });
     }
     const cum = [0];

@@ -624,12 +624,18 @@ function positions(): Map<number, PosEscouade> {
       out.set(e.id, { x: x0, y: y0 });
       continue;
     }
-    const [x1, y1] = e.st === e.vers && e.sx !== undefined && e.sy !== undefined ? [e.sx, e.sy] : placeSur(e.vers, 0);
+    // D218 : la marche finit là où l'escouade se posera ; si d'autres escouades se tiennent déjà sur la case, elles se
+    // groupent autour de la place de la première (C425) : avant, celle qui arrivait finissait sur sa propre place puis
+    // sautait d'un coup, parfois à travers un lac, jusqu'au groupe
+    const c0 = e.st === e.vers && e.sx !== undefined ? jeu.escouades.find((x) => x !== e && x.tuile === e.vers && x.vers === undefined && x.st === x.tuile && x.sx !== undefined && x.sy !== undefined) : undefined;
+    const [x1, y1] = c0 ? [c0.sx!, c0.sy!] : e.st === e.vers && e.sx !== undefined && e.sy !== undefined ? [e.sx, e.sy] : placeSur(e.vers, 0);
     const p = Math.min(1, Math.max(0, (horloge.jour - e.depart) / (e.arrivee - e.depart)));
     // part tout de suite, ralentit à l'arrivée
     const q = 1 - (1 - p) * (1 - p);
     // le long d'un vrai chemin : par les ponts, jamais à travers l'eau
+    map.geleTrajet = geleMarche(e.depart, e.arrivee);
     const ch = map.chemin(x0, y0, x1, y1, e.tuile, e.vers, true);
+    map.geleTrajet = null;
     const [x, y] = map.pointSur(ch, q);
     const L = ch.cum[ch.cum.length - 1] * q;
     out.set(e.id, { x, y, vers: [x1, y1], trace: ch.pts.filter((_, i) => ch.cum[i] > L), ch, L });
@@ -868,6 +874,11 @@ function prixPrise(id: number): typeof PRIX_PRISE {
   return { ...PRIX_PRISE, or: jeu.perdues?.includes(id) ? Math.round(or * 1.5) : or };
 }
 
+/** D218 : le lac est-il gelé du départ à l'arrivée d'une marche ? (même règle que map.gele, au jour de chaque bout) */
+function geleMarche(depart: number, arrivee: number): boolean {
+  if (dev.etat("saisons") === "cache") return false;
+  return poids(depart).hiver > 0.6 && poids(arrivee).hiver > 0.6;
+}
 /** D218 : décalage d'entrée d'une bande qui arrive, sans eau entre son point d'entrée et sa place (gardé par bande). */
 const entrees = new Map<number, [number, number]>();
 /** Essais du robot (D218) : dernière façon dont chaque bande a été placée à l'écran. */
@@ -6305,7 +6316,9 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     if (b.vers !== undefined && b.depart !== undefined && b.arrivee !== undefined) {
       const [x1, y1] = place(b, b.vers);
       const p = Math.min(1, Math.max(0, (jour - b.depart) / (b.arrivee - b.depart)));
+      map.geleTrajet = geleMarche(b.depart, b.arrivee);
       const ch = map.chemin(x, y, x1, y1, b.tuile, b.vers);
+      map.geleTrajet = null;
       const [nx, ny] = map.pointSur(ch, Math.min(1, p + 0.03));
       [x, y] = map.pointSur(ch, p);
       dir = [nx - x, ny - y];
