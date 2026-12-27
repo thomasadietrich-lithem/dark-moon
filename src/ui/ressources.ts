@@ -50,6 +50,8 @@ export interface EtatEco {
   logement?: number;
   /** C357 : ressources qui ne tiendront pas l'hiver (flocon clignotant). */
   hiver?: Set<Stock>;
+  /** D198 (Thomas, 27/12 : « Les alertes ne doivent commencer qu'au scénario 2 et 3 ») : alertes de réserve et de logement. */
+  alertes?: { reserves: boolean; logis: boolean };
   /** C218 : sources d'or et d'habitants, chaque mois. */
   sources?: { or: { poste: string; v: number }[]; population: { poste: string; v: number }[] };
   /** Bâtiments qui produisent chaque ressource : nom et nombre par niveau (index 1 à 5). */
@@ -155,7 +157,6 @@ export class BarreRessources {
       .res button.trop{animation:d140r 1.3s ease-in-out infinite}
       .res button.pleine{animation:d140o 1.3s ease-in-out infinite}
       .res button.trop .cai,.res button.pleine .cai{animation:d140c 1.3s ease-in-out infinite!important;width:28px;height:28px;top:-17px}
-      .res button.pop .cai,.res button.pop.trop .cai,.res button.pop.pleine .cai{top:calc(50% - 14px);right:-34px}
       @keyframes d140r{0%,100%{box-shadow:inset 0 0 0 3px rgba(255,90,70,1),0 0 14px 3px rgba(255,70,50,.85)}50%{box-shadow:inset 0 0 0 2px rgba(255,90,70,.25),0 0 2px 0 rgba(255,70,50,0)}}
       @keyframes d140o{0%,100%{box-shadow:inset 0 0 0 3px rgba(255,170,60,1),0 0 14px 3px rgba(255,150,40,.85)}50%{box-shadow:inset 0 0 0 2px rgba(255,170,60,.25),0 0 2px 0 rgba(255,150,40,0)}}
       @keyframes d140c{0%,100%{transform:scale(1.15)}50%{transform:scale(.9)}}
@@ -381,7 +382,8 @@ export class BarreRessources {
       const taux = ok && !!c.fill && s !== "or" && s !== "population" && Number.isFinite(e.capacite[s]) && e.capacite[s] > 0 ? e.stocks[s] / e.capacite[s] : 0;
       // D140 (Thomas, 2026-12-26 : « C, orange et rouge en fonction de la criticité ») : orange quand la réserve
       // approche ou atteint sa place, rouge quand elle la dépasse ; pleine ou dépassée, le bord et la caisse pulsent
-      const niv = taux > 1.001 ? "r" : taux >= 0.8 ? "o" : "";
+      const alR = e.alertes?.reserves ?? true;
+      const niv = !alR ? "" : taux > 1.001 ? "r" : taux >= 0.8 ? "o" : "";
       if (niv) {
         if (!ca) { ca = document.createElement("i"); c.el.appendChild(ca); }
         if (ca.dataset.n !== niv) {
@@ -392,10 +394,10 @@ export class BarreRessources {
         ca.className = `cai ${niv}${froid ? " avec" : ""}`;
       } else if (ca) ca.remove();
       // D140 (Thomas, 2026-12-26 : « Quand les quantité dépassent les stocks le texte doit être en rouge ») : réserve au-dessus de sa place
-      c.el.classList.toggle("trop", taux > 1.001);
+      c.el.classList.toggle("trop", alR && taux > 1.001);
       // D140 bis (Thomas, 26/12 17 h 36 : « Non je ne la vois pas ») : à 100 % pile, l'alerte ne durait que quelques
       // secondes par partie (la consommation fait vite redescendre) ; elle s'allume maintenant dès 90 % de la place
-      c.el.classList.toggle("pleine", taux >= 0.9 && taux <= 1.001);
+      c.el.classList.toggle("pleine", alR && taux >= 0.9 && taux <= 1.001);
       c.nb.textContent = ok ? (c.fill && !this.tel ? `${v}/${fmt(e.capacite[s])}` : String(v)) : "";
       // ressource en danger (elle s'épuise en moins de deux mois) : la ligne s'allume en rouge (interface téléphone)
       const manque = e.consommation[s] - e.production[s];
@@ -409,7 +411,8 @@ export class BarreRessources {
       }
       c.el.title = `${tr(NOM_STOCK[s])} : ${v}`;
       if (s === "population" && e.logement !== undefined) {
-        const trop = v - e.logement;
+        const alL = e.alertes?.logis ?? true;
+        const trop = alL ? v - e.logement : Math.min(0, v - e.logement) - 1;
         c.el.classList.toggle("logis1", trop > 0 && trop <= Math.max(3, e.logement * 0.25));
         c.el.classList.toggle("logis2", trop > Math.max(3, e.logement * 0.25));
         // D161 (Thomas, 26/12 17 h 35 : « Faudrait les étendre à la population aussi ») : même bord que les réserves,

@@ -2932,7 +2932,7 @@ function etatEco(): EtatEco {
   // Thomas (2026-12-23, mission 3 : « trop de ressources en bas à droite », après C512) : en campagne, une ressource
   // absente de la carte et sans stock ne prend pas de place dans la barre
   const absentes = new Set(STOCKS.filter((k) => !surLaCarte(k) && !debloque.has(k) && (jeu.stocks[k] ?? 0) < 1));
-  return { absentes, stocks: jeu.stocks, hiver: dev.etat("hiver") === "cache" ? new Set() : jeu.manqueHiver(), logement: jeu.logement(), sources: jeu.sources(), capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: conso, batiments, moisActuel: moisDu(horloge.jour), chaqueMois, depenses: jeu.depensesAn(), maisons: jeu.base.maisons, sante, parBatiment };
+  return { alertes: alertesReserves(), absentes, stocks: jeu.stocks, hiver: dev.etat("hiver") === "cache" ? new Set() : jeu.manqueHiver(), logement: jeu.logement(), sources: jeu.sources(), capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: conso, batiments, moisActuel: moisDu(horloge.jour), chaqueMois, depenses: jeu.depensesAn(), maisons: jeu.base.maisons, sante, parBatiment };
 }
 
 /** La citadelle est posée dès le début de la partie (niveau 1, elle rapporte de l'or). */
@@ -5105,7 +5105,17 @@ function escouadeEngagee(e: { tuile: number; vers?: number }): boolean {
  * qu'une réserve est pleine, chaque région qui la produit montre une petite pastille sombre, jauge rouge pleine à gauche
  * et picto de la ressource à droite. Elle disparaît d'elle-même dès qu'il y a de la place ; ni fenêtre ni son (D180).
  */
+/**
+ * D198 (Thomas, 2026-12-27 : « Les alertes ne doivent commencer qu'au scénario 2 et 3. Là, c'est trop tôt, scénario 1 ») :
+ * alertes de réserve (bord, caisse, pastille des régions) dès le chapitre 2, de logement dès le chapitre 3 (les sans-logis
+ * comptent à partir de là) ; les parties libres gardent les deux.
+ */
+function alertesReserves(): { reserves: boolean; logis: boolean } {
+  const n = SC.mission;
+  return { reserves: !n || n >= 2, logis: !n || n >= 3 };
+}
 function dessinerStockPlein(g: CanvasRenderingContext2D, px: number, vu: (id: number) => boolean): void {
+  if (!alertesReserves().reserves) return;
   const pleins = new Set(STOCKS.filter((k) => k !== "population" && Number.isFinite(jeu.capacite(k)) && jeu.stocks[k] >= jeu.capacite(k)));
   if (!pleins.size) return;
   for (const p of jeu.productionParCase()) {
