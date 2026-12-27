@@ -946,5 +946,18 @@
   "<li class=\"ms\">{0}</li>",
   "<section class=\"{0}\"><h4>{1}</h4>{2}</section>",
   "<h3>{0}</h3><button class=\"x\" aria-label=\"{1}\">{2}</button><div class=\"cols\">{3}{4}</div>",
-  ".catsuc .on"
+  ".catsuc .on",
+  "<i data-r=\"{0}\" role=\"button\"><svg viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"15\" r=\"7\" fill=\"#2a2433\"/><path d=\"M6 40c1-10 7-15 14-15s13 5 14 15z\" fill=\"#2a2433\"/></svg></i>",
+  "<div class=\"nv\">{0}<div>{1}</div></div>",
+  "<div class=\"c\"><div class=\"ill pk\"><div class=\"cat\">{0}</div><img src=\"{1}\" alt=\"\"></div><div class=\"txt\"><b>{2}</b>",
+  "<div class=\"pal\">{0}</div>",
+  "<i style=\"background-image:url({0})\"></i>",
+  "</div><button class=\"px\" data-a=\"acheter\">1,99 €</button></div>",
+  ".regs [data-r]",
+  "<button class=\"x\" aria-label=\"{0}\">×</button><div class=\"t\">{1}</div>",
+  "<div class=\"ts\">{0}</div>",
+  "<button data-r=\"{0}\" class=\"{1}\">{2}{3}</button>",
+  "<h2>{0}</h2><p class=\"q\">{1}</p><p>{2}</p>",
+  "<button class=\"pr\">{0} · 1,99 €</button>",
+  ".ts button"
 ]

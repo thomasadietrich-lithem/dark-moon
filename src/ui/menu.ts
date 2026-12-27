@@ -27,6 +27,9 @@ import type { ProfilSucces } from "../core/succes";
 import type { SuccesGagne } from "../core/succes";
 import { hydrater } from "./pictostexte";
 import { DecorMenu } from "./decor";
+import { CSS_REGENTS, ouvrirFicheRegent } from "./regents";
+import { PACK_REGENTS } from "../data/regents";
+import { PICTO_ARCHERS, PICTO_CARTES, PICTO_CHAPITRES, PICTO_DECOR, PICTO_MANDRAGORE } from "../render/sprites/boutique_pictos";
 import { adminActif, adminHtml, autreGraine, brancherEntreeAdmin, CSS_ADMIN, reglerAdmin, titreGraine } from "./admin";
 
 declare const __VERSION__: string;
@@ -509,6 +512,7 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 type Ecran = "menu" | "jouer" | "boutique" | "campagne" | "savoir" | "credits" | "pause" | "prm" | "conf" | "fin" | "accord" | "bug" | "libre" | "succes" | "admin";
 
 declare const __LUNE_COURONNE__: string;
+declare const __DECORS_PACKS__: Record<string, string>;
 
 const profilSucces = (): ProfilSucces => PREFS.lire<ProfilSucces>("succes", { compteurs: {}, obtenus: {} });
 
@@ -540,7 +544,7 @@ export class Menu {
     enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
     poserRegistre();
     const css = document.createElement("style");
-    css.textContent = CSS + CSS_STATS + CSS_FIN_STATS + CSS_SUCCES + CSS_MENU_SUCCES + CSS_BUG + CSS_LIBRE + CSS_ADMIN;
+    css.textContent = CSS + CSS_STATS + CSS_FIN_STATS + CSS_SUCCES + CSS_MENU_SUCCES + CSS_BUG + CSS_LIBRE + CSS_ADMIN + CSS_REGENTS;
     document.head.appendChild(css);
     this.root.className = "m5";
     const fond = document.createElement("div");
@@ -900,15 +904,25 @@ ${fermee(2, "guetteur")}${fermee(3, "ecarlate")}
       // D26/D32 (Thomas, 2026-12-23 20 h 57) : Pass à 5 puces ; campagnes 2 et 3 sans titre de campagne ni description pour l'instant ;
       // régents « Bientôt » ; le mode Infini ne se vend plus seul. Aucun achat réel.
       // D38 : en attendant les portraits, 5 pastilles de parchemin avec une tête en silhouette (3 puis 2).
-      const tete = `<i><svg viewBox="0 0 40 40"><circle cx="20" cy="15" r="7" fill="#2a2433"/><path d="M6 40c1-10 7-15 14-15s13 5 14 15z" fill="#2a2433"/></svg></i>`;
-      const carte = (cat: string, g: string, nom: string, inc: string, px: string, txt = "", bientot = false) =>
-        `<div class="c${bientot ? " bientot" : ""}"><div class="ill"><div class="cat">${t(cat)}</div><img src="${gravure(g)}" alt=""></div><div class="txt"><b>${nom}</b><div class="orn"></div>${txt ? `<span>${t(txt)}</span>` : ""}</div><div class="inc">${t(inc)}</div><button class="px" data-a="acheter">${px}</button></div>`;
+      const tete = (id: string) => `<i data-r="${id}" role="button"><svg viewBox="0 0 40 40"><circle cx="20" cy="15" r="7" fill="#2a2433"/><path d="M6 40c1-10 7-15 14-15s13 5 14 15z" fill="#2a2433"/></svg></i>`;
+      // D223 (Thomas, 2026-12-27 17 h 48, maquette menus/packs_v1/packs_v8.cjs) : Season Pass de cette saison, packs à
+      // titre court et quatre lignes à picto (jamais « nouveau biome » : ce n'est que du décor), « 5 nouveaux régents. »
+      // D231 : toucher une tête du pack de régents ouvre leur fiche (ouvrirFicheRegent).
+      const ligne = (picto: string, haut: string, bas = "") =>
+        `<div class="nv">${picto}<div>${bas ? `<em>${t(haut)}</em>${bas}` : t(haut)}</div></div>`;
+      const pack = (cat: string, g: string, titre: string, decors: string[], nouveau: string, quoi: string, picto: string) =>
+        `<div class="c"><div class="ill pk"><div class="cat">${t(cat)}</div><img src="${gravure(g)}" alt=""></div><div class="txt"><b>${t(titre)}</b>` +
+        ligne(PICTO_CHAPITRES, "10 chapitres") +
+        ligne(PICTO_CARTES, `${t("2 cartes")} · ${t("8 variantes")}`) +
+        ligne(PICTO_DECOR, "Nouveau décor", `<div class="pal">${decors.map((d) => `<i style="background-image:url(${__DECORS_PACKS__[d]})"></i>`).join("")}</div>`) +
+        ligne(picto, nouveau, t(quoi)) +
+        `</div><button class="px" data-a="acheter">1,99 €</button></div>`;
       return `${retour}<div class="haut kick">${t("Boutique")}</div><button class="restaurer" data-a="restaurer">${t("Restaurer mes achats")}</button>
-<div class="bq"><div class="pass"><div class="tag">${t("Meilleure offre")}</div><img class="lune" alt="" src="${__LUNE_COURONNE__}"><b>${t("Pass Moon Crown")}</b>
-<ul><li>${t("Campagne 2")}</li><li>${t("Campagne 3")}</li><li>${t("Régents, dès leur sortie")}</li><li>${t("Campagnes futures")}</li><li>${t("Mode Infini")}</li></ul>
+<div class="bq"><div class="pass"><div class="tag">${t("Meilleure offre")}</div><img class="lune" alt="" src="${__LUNE_COURONNE__}"><b>Season Pass</b>
+<ul><li>${t("Campagne 2")}</li><li>${t("Campagne 3")}</li><li>${t("Régents, dès leur sortie")}</li><li>${t("Mode Infini")}</li></ul>
 <button class="btnor" data-a="acheter">4,99 €</button><div class="note">${t("Achat unique · sans abonnement")}</div></div>
-${carte("Campagne", "guetteur", t("Campagne 2"), "5 chapitres", "1,99 €")}${carte("Campagne", "ecarlate", t("Campagne 3"), "5 chapitres", "1,99 €")}<div class="c bientot"><div class="ill regs">${tete.repeat(3)}<span style="flex-basis:100%;height:0"></span>${tete.repeat(2)}<div class="cat">${t("Régents")}</div></div><div class="txt"><b>${t("Pack de régents")}</b><div class="orn"></div><span>${t("5 régents qui changent les règles.")}</span></div><div class="inc">${t("à essayer dans les parties du jour")}</div><button class="px" data-a="acheter">${t("Bientôt")} · 1,99 €</button></div>
-<div class="bqpied">${t("Tout est compris dans le Pass · le mode Infini n'existe que dans le Pass · sans publicité")}</div></div>`;
+${pack("Campagne 2", "guetteur", "Le mal des ardents", ["cendre", "tourbe"], "Nouvelle ressource", "Mandragore", PICTO_MANDRAGORE)}${pack("Campagne 3", "ecarlate", "L'armée du duc", ["bruyere", "marais"], "Nouvelle unité", "Archers", PICTO_ARCHERS)}<div class="c bientot"><div class="ill regs">${PACK_REGENTS.slice(0, 3).map((r) => tete(r.id)).join("")}<span style="flex-basis:100%;height:0"></span>${PACK_REGENTS.slice(3).map((r) => tete(r.id)).join("")}<div class="cat">${t("Régents")}</div></div><div class="txt"><b>${t("Pack de régents")}</b><span>${t("5 nouveaux régents.")}</span></div><div class="inc">${t("à essayer dans les parties du jour")}</div><button class="px" data-a="acheter">${t("Bientôt")} · 1,99 €</button></div>
+<div class="bqpied">${t("Tout est compris dans le Season Pass · le mode Infini n'existe que dans le Season Pass · sans publicité")}</div></div>`;
     }
     if (e === "succes") return menuSuccesHtml(profilSucces(), this.familleVue);
     if (e === "libre") return libreHtml(partiesDuJour(Date.now()), this.jourVue, Date.now(), t, gravure, PREFS.lire<Record<string, number>>("etoiles", {}), __ATELIER__);
@@ -1145,6 +1159,8 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
       const f = A[b.dataset.a ?? ""];
       if (f) b.onclick = f;
     });
+    if (e === "boutique")
+      sc.querySelectorAll<HTMLElement>(".regs [data-r]").forEach((b) => (b.onclick = () => ouvrirFicheRegent(sc, b.dataset.r ?? "", A.acheter)));
     if (e === "bug")
       brancherBug(sc, (texte) => {
         this.actions.signaler?.bug(texte, this.retourBug === "pause" ? "partie" : "menu");

@@ -1,6 +1,8 @@
 # Journal des versions
 
 ## Prochain export
+- D223 (Thomas, 27/12 17 h 48 : « L'armée du duc », « 5 nouveaux régents. ») : Boutique v8. Le Pass devient « Season Pass » (Campagne 2, Campagne 3, Régents, Mode Infini) ; packs « Le mal des ardents » et « L'armée du duc » avec chapitres, cartes, nouveau décor et nouveauté. La Boutique reste fermée aux joueurs (admin seulement).
+- D231 (Thomas, 27/12 18 h 18) : toucher une tête du pack de régents ouvre leur fiche (qui il est, son atout).
 - D199 (Thomas, 27/12 16 h 34 : « OK je valide les soldats », « Oui 100% ») : figurines 3D pour les escouades et les ennemis (fil TROUPES), milice éclaircie, étendards qui flottent ; petites flammes au bout des torches des brigands ; deux chouettes portent l'étendard des bêtes. L'Engeance garde ses images.
 - D230 et D235 (Thomas, 27/12 17 h 32 et 18 h 25) : textes des parties libres relus ; chaque personnage nommé a son titre ou son métier, aucun personnage de la campagne en partie libre ; Isaut devient « la marchande » ; douze prénoms trop proches remplacés ; un test bloque les noms de campagne, les personnages sans titre et les prénoms trop proches.
 - Prix de l'Âge IV (Thomas, 27/12 18 h 30) : 40 or, 30 bois, 15 briques et 10 pierres, au lieu de 70 or et 10 pierres.
