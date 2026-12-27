@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 55,
+ "revision": 56,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -167,7 +167,7 @@ export const S03: Scenario = {
         0,
         0
        ],
-       "texte": "Le cairn est vide. Les pierres sont noires de suie à l'intérieur, comme si on y avait gardé un feu.",
+       "texte": "Vous ouvrez le cairn. Il est vide, et l'intérieur des pierres est noir de suie.",
        "ecran": true
       }
      }
@@ -371,7 +371,7 @@ export const S03: Scenario = {
     3,
     3
    ],
-   "tx": "Le prêtre Odon a trouvé dans le registre du temple une note de la main de messire Aymeric : « Ils reviennent à chaque lune rouge. Le feu les retient, pas les murs. »",
+   "tx": "Le prêtre Odon a trouvé dans le registre du temple une note de messire Aymeric : « Ils reviennent à chaque lune rouge. Le feu les arrête, pas les murs. »",
    "o": [
     [
      "Faire lire la note à la garnison",
