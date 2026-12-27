@@ -13,6 +13,8 @@ export async function controlerTirages(nav, adresse) {
     const titres = new Set();
     const verifier = async (quoi, attendu) => {
       lancements++;
+      // D232 : la page « Choisir son régent » s'ouvre avant la partie libre ; on garde le Gouverneur
+      await page.locator('.rc [data-a="regentjouer"]').click({ timeout: 3000 }).catch(() => {});
       const vu = () => page.evaluate(() => ({ partie: window.darkmoon.jeu().scenarioLibre?.titre, parchemin: document.querySelector(".evt.on .let h1")?.textContent }));
       await page.waitForFunction((x) => document.querySelector(".evt.on .let h1")?.textContent === x, attendu, { polling: 100, timeout: 8000 }).catch(() => {});
       const v = await vu();
