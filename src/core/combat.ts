@@ -133,11 +133,9 @@ export const SOUTIEN = { bonus: 0.25, max: 2 };
 export const SOUTIEN_ENNEMI = { bonus: 0.15, max: 1 };
 /** C453 : une bande réveillée se rendort après 10 jours sans provocation. */
 export const EVEIL_JOURS = 10;
-/** D14 (Thomas, 2026-12-24 10 h 37) : attente entre deux provocations d'une même bande. */
-export const PROVOCATION_ATTENTE = 10;
-/** D84 : départ d'une bande provoquée (jours) et durée de sa marche (fraction de la marche ordinaire). */
-export const PROVOCATION_ANNONCE = 1;
-export const PROVOCATION_MARCHE = 0.5;
+/** D14, D84, D214 : réglages de la provocation, dans src/data/provocation.ts. */
+import { PROVOCATION_ANNONCE, PROVOCATION_ATTENTE, PROVOCATION_MARCHE } from "../data/provocation";
+export { PROVOCATION_ANNONCE, PROVOCATION_ATTENTE, PROVOCATION_MARCHE };
 
 export interface Combat {
   tuile: number;
