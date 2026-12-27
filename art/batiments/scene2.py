@@ -432,7 +432,16 @@ def citadelle(case, N, g, caserne=1):
     zone = case.terre & (proche > 30 * GROW) & (proche < 40 * GROW)
     if zone.sum() < 50:
         zone = case.terre
-    ax, ay = point_ancre(case, rng, masque=zone, prefer=(case.cx, case.cy), marge=2)
+    # D176 bis (Thomas 2026-12-27 : « la citadelle, l'âge 5, on a perdu les maisons ») : le centre est choisi pour que
+    # la plus grande citadelle (3 enceintes) tienne dans la case sans resserrer ses cours ; même centre à tous les âges
+    besoin = 12 * GROW + 30 * GROW * 2 + 5
+    if GROW != 1:
+        large = case.terre & (case.dbord >= besoin)
+        if (large & zone).sum() >= 4:
+            zone = large & zone
+        elif large.sum() >= 1:
+            zone = large
+    ax, ay = point_ancre(case, rng, masque=zone, prefer=(case.cx, case.cy), marge=0 if GROW != 1 else 2)
     PAS = 30 * GROW                            # largeur d'une couche (mur + cour de maisons) ; D176 : suit la taille
     # D176 : l'enceinte extérieure reste dans la case (jamais sur la case voisine) : on resserre les couches s'il le faut
     lim = min(case.dbord[int(ay), int(ax)], 999) - 4
