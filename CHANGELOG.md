@@ -1,5 +1,9 @@
 # Journal des versions
 
+## Prochain export
+- D230 et D235 (Thomas, 27/12 17 h 32 et 18 h 25) : textes des parties libres relus ; chaque personnage nommé a son titre ou son métier, aucun personnage de la campagne en partie libre ; Isaut devient « la marchande » ; douze prénoms trop proches remplacés ; un test bloque les noms de campagne, les personnages sans titre et les prénoms trop proches.
+- Prix de l'Âge IV (Thomas, 27/12 18 h 30) : 40 or, 30 bois, 15 briques et 10 pierres, au lieu de 70 or et 10 pierres.
+
 ## 0.0.460
 - D218 (Thomas, 27/12 15 h 09 : « J'ai encore des troupes qui sont passées à travers l'eau ») : une bande qui arrive sur la carte (assauts de la Lune Noire surtout) glissait en ligne droite sur 140 px depuis le bord, à travers un lac ou une rivière ; son entrée est maintenant choisie pour rester sur la terre. Deux autres sauts corrigés : une escouade qui traversait un lac gelé sautait sur la rive au dégel (une marche garde maintenant le même état du lac de bout en bout) ; quand le seul passage d'une escouade traversait une région encore dans la brume, elle restait plantée à son départ puis sautait à l'arrivée (elle passe maintenant par là). Le contrôle du robot regarde la place dessinée de chaque troupe à chaque image, et chaque saut d'une image à l'autre, au lieu d'une fois par jour.
 - D214 (Thomas, 27/12 14 h 50 : « On doit pouvoir provoquer plus souvent ») : une même bande se provoque tous les 3 jours au lieu de 10 (réglages dans src/data/provocation.ts).
