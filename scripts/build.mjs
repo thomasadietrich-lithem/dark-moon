@@ -121,7 +121,7 @@ if (process.argv.includes("--tests")) {
       // C571 : ruines des bâtiments détruits (fil BÂTIMENTS, validées par Thomas le 2026-12-22 11 h 53) : caseR_N_ruine
       __BATIMENTS__: JSON.stringify((() => { const meta = metaBatiments("art/export/batiments/"); return { meta, images: Object.fromEntries(Object.keys(meta.images).map((k) => [k, uri(`art/export/batiments/${k}.webp`, "image/webp")])) }; })()),
       // escouades sur la carte (art/escouades/escouades.py, dessin validé par Thomas le 2026-12-16) : 3 rangs × 6 images
-      __ESCOUADES__: JSON.stringify({ meta: JSON.parse(readFileSync("art/export/escouades/escouades.json", "utf8")), images: Object.fromEntries([1, 2, 3].map((r) => [r, [0, 1, 2, 3, 4, 5].map((k) => uri(`art/export/escouades/rang${r}_${k}.webp`, "image/webp"))])) }),
+      __ESCOUADES__: JSON.stringify({ meta: JSON.parse(readFileSync("art/export/escouades/escouades.json", "utf8")), images: Object.fromEntries([1, 2, 3].map((r) => [r, [0, 1, 2, 3, 4, 5].map((k) => uri(`art/export/escouades/rang${r}_${k}.webp`, "image/webp"))])), morts: Object.fromEntries([1, 2, 3].map((r) => [r, [0, 1, 2, 3, 4, 5].map((k) => uri(`art/export/escouades/morts_${r}_${k}.webp`, "image/webp"))])) }),
       // combat : un homme par type et les porteurs (fil troupes, art/troupes/exporter.py)
       __TROUPES__: (() => { const meta = JSON.parse(readFileSync("art/export/troupes/troupes.json", "utf8")); return JSON.stringify({ meta, images: Object.fromEntries(Object.keys(meta.images).map((n) => [n, uri(`art/export/troupes/${n}.webp`, "image/webp")])) }); })(),
       // brasero des cases (fil BÂTIMENTS, s03 rév. 14) : 4 saisons + flamme en 12 images

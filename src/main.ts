@@ -2492,13 +2492,13 @@ function draw(): void {
         // au repos : pas de rang serré figé, les hommes se promènent lentement sur la case (Thomas, 2026-12-17 20 h 21)
         let colonne = p.ch && p.L !== undefined ? { ch: p.ch, L: p.L, hommes: h } : undefined;
         // C285 : au repos sur un lac, pas de promenade : la barque reste posée (dessinée par la carte)
-        if (!colonne && !map.gele && map.surEau(p.x, p.y)) return { x: p.x, y: p.y, vers: p.vers, trace: p.trace, colonne: undefined, rang: rg, choisie: e.id === escouadeChoisie, decalage: e.id * 1.7, hommes: h, pv: e.pvMax ? (e.pv ?? e.pvMax) / e.pvMax : undefined };
+        if (!colonne && !map.gele && map.surEau(p.x, p.y)) return { x: p.x, y: p.y, vers: p.vers, trace: p.trace, colonne: undefined, rang: rg, mort: e.mort, choisie: e.id === escouadeChoisie, decalage: e.id * 1.7, hommes: h, pv: e.pvMax ? (e.pv ?? e.pvMax) / e.pvMax : undefined };
         if (!colonne) {
           const ch = boucleRepos(e.id, e.tuile, p.x, p.y);
           const tour = ch.cum[ch.cum.length - 1] / 3;
           colonne = { ch, L: tour + ((horloge.jour * 3 + e.id * 17) % tour), hommes: h };
         }
-        return { x: p.x, y: p.y, vers: p.vers, trace: p.trace, colonne, rang: rg, choisie: e.id === escouadeChoisie, decalage: e.id * 1.7, pv: e.pvMax ? (e.pv ?? e.pvMax) / e.pvMax : undefined, froid: froidDehors(e) };
+        return { x: p.x, y: p.y, vers: p.vers, trace: p.trace, colonne, rang: rg, mort: e.mort, choisie: e.id === escouadeChoisie, decalage: e.id * 1.7, pv: e.pvMax ? (e.pv ?? e.pvMax) / e.pvMax : undefined, froid: froidDehors(e) };
       });
     // menu principal opaque par-dessus : la carte n'est pas redessinée (audit de fluidité, validé par Thomas le
     // 2026-12-17 20 h 31) ; la dernière image reste dessous
