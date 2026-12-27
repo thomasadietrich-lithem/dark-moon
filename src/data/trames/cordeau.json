@@ -383,7 +383,7 @@
     1,
     5
    ],
-   "tx": "Les nobles ont enterré leur argenterie dehors, avec le domestique qui creusait, encore vivant. Ils veulent dix hommes pour récupérer l'argenterie, pas le domestique.",
+   "tx": "Les nobles ont enterré leur argenterie dehors. Le domestique qui creusait est enterré avec elle, vivant. Ils demandent dix hommes pour sortir l'argenterie.",
    "o": [
     [
      "Garder l'argent, taire le domestique",
@@ -497,7 +497,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "La mère du domestique a enterré la chemise de son fils. La pelle n'est jamais revenue devant votre porte.",
+       "texte": "Vous avez rendu la chemise à la mère du domestique. Elle l'a enterrée, et la pelle n'a plus reparu devant votre porte.",
        "jours": [
         15,
         30
@@ -858,12 +858,12 @@
   "Josse a rejoint sa femme, de l'autre côté de la corde. Sa chaise est vide.": "Josse has joined his wife on the far side of the rope. His chair is empty.",
   "Vous avez fait murer la maison de Josse, avec sa femme malade du mauvais côté. Elle est morte.": "You had Josse's house walled up, with his sick wife on the wrong side. She has died.",
   "Le lit de la femme de Josse est maintenant du bon côté de la corde. Elle est guérie.": "The bed of Josse's wife is now on the right side of the rope. She has recovered.",
-  "Les nobles ont enterré leur argenterie dehors, avec le domestique qui creusait, encore vivant. Ils veulent dix hommes pour récupérer l'argenterie, pas le domestique.": "The nobles buried their silver outside, along with the servant who dug the hole, still alive. They want ten men to recover the silver, not the servant.",
+  "Les nobles ont enterré leur argenterie dehors. Le domestique qui creusait est enterré avec elle, vivant. Ils demandent dix hommes pour sortir l'argenterie.": "The nobles buried their silver outside. The servant who dug the hole is buried with it, alive. They ask for ten men to dig up the silver.",
   "La chemise du domestique": "The Servant's Shirt",
   "Deux nobles partis déterrer l'argenterie ne sont pas rentrés. Ce matin, votre pelle est plantée devant la porte, avec l'argenterie nouée dans la chemise du domestique.": "Two nobles who went to dig up the silver have not come back. This morning your shovel stands at the gate, with the silver knotted in the servant's shirt.",
   "Les enfants jouent au siège : une corde autour du puits, une pomme pour entrer. Une fille de six ans n'avait pas de pomme, elle a passé la nuit dehors.": "The children are playing siege: a rope around the well, one apple to get in. A six-year-old girl had no apple, so she spent the night outside.",
   "Vous avez brûlé la chemise du domestique. Une deuxième pelle est plantée devant votre porte, avec un bouton de nacre dessus.": "You burned the servant's shirt. A second shovel stands before your door, with a pearl button on it.",
-  "La mère du domestique a enterré la chemise de son fils. La pelle n'est jamais revenue devant votre porte.": "The servant's mother buried her son's shirt. The shovel never came back to your door.",
+  "Vous avez rendu la chemise à la mère du domestique. Elle l'a enterrée, et la pelle n'a plus reparu devant votre porte.": "You gave the shirt back to the servant's mother. She buried it, and the shovel did not appear at your door again.",
   "Vous n'avez pas touché à la pelle. Chaque matin, elle est plantée un pas plus près de votre porte.": "You did not touch the shovel. Every morning it stands one step closer to your door.",
   "Les guetteurs veillent toujours attachés au parapet. L'un d'eux a brûlé, parce qu'on ne pouvait pas le détacher.": "The lookouts still keep watch tied to the parapet. One of them burned, because he could not be untied.",
   "Grâce à la seconde relève, un guetteur bien réveillé a vu une bande de loin. Les paysans ont pu rentrer.": "Thanks to the second shift, a wide-awake lookout saw a band from afar. The farmers had time to get home.",
