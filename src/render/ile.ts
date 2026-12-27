@@ -13,7 +13,7 @@ type Batiments = { meta: { citadelle: number; images: Record<string, MetaImage> 
 type Chemins = Record<string, [number, number][][]>;
 interface DonneesIle {
   fiches: Fiche[]; regions: string; eau: string; glace: string; sols: Record<string, string>; canopee: string;
-  ponts: [number, number][]; routes: [number, number][][]; routesGroupes: Chemins; batiments?: { images: Record<string, MetaImage>; src: Record<string, string> };
+  ponts: [number, number][]; routes: [number, number][][]; routesGroupes: Chemins; batiments?: { citadelle: number; images: Record<string, MetaImage>; src: Record<string, string> };
 }
 
 declare const __ILES__: Record<string, DonneesIle>;
@@ -71,7 +71,7 @@ function batimentsDe(ile: DonneesIle): Batiments {
   const donneuses = new Map<string, number[]>();
   for (const f of __FICHES__) if (f.ressource && base.meta.images[`case${f.id}_1`]) donneuses.set(f.ressource, [...(donneuses.get(f.ressource) ?? []), f.id]);
   for (const nom of Object.keys(base.meta.images)) if (!nom.startsWith("case") && !/^cit\d/.test(nom)) { images[nom] = base.meta.images[nom]; src[nom] = base.images[nom]; }
-  for (const f of ile.fiches) {
+  if (!ile.batiments) for (const f of ile.fiches) {
     const liste = f.ressource ? donneuses.get(f.ressource) : undefined;
     if (!liste) continue;
     const d = __FICHES__[liste[f.id % liste.length]], dx = f.x - d.x, dy = f.y - d.y;
@@ -83,5 +83,5 @@ function batimentsDe(ile: DonneesIle): Batiments {
       src[nom] = s;
     }
   }
-  return { meta: { citadelle: -1, images: { ...images, ...ile.batiments?.images } }, images: { ...src, ...ile.batiments?.src } };
+  return { meta: { citadelle: ile.batiments?.citadelle ?? -1, images: { ...images, ...ile.batiments?.images } }, images: { ...src, ...ile.batiments?.src } };
 }
