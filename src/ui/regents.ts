@@ -29,6 +29,21 @@ export const CSS_REGENTS = `
 .m5 .rgf h2{margin:14px 0 3px;font-weight:normal;font-size:21px;color:#ffd678}
 .m5 .rgf p{margin:0 0 5px;font-size:15px;line-height:1.3;color:#f6eedb}.m5 .rgf p.q{font-size:14px;font-style:italic;opacity:.8}
 .m5 .rgf .pr{margin-top:auto;width:240px;height:38px;border-radius:7px;border:1px solid rgba(232,220,196,.35);color:#d8cfbb;background:none;font-family:inherit;font-style:italic;font-size:14px}
+/* D231 v3: fiche plus vive, une teinte par regent (Thomas 27/12 : "C'est assez ternes") */
+.m5 .rgf [data-r="marechal"],.m5 .rgf[data-r="marechal"]{--t1:#5b9bf0;--t2:#1f3f86}
+.m5 .rgf [data-r="fossoyeuse"],.m5 .rgf[data-r="fossoyeuse"]{--t1:#a67be8;--t2:#4a2b86}
+.m5 .rgf [data-r="pisteuse"],.m5 .rgf[data-r="pisteuse"]{--t1:#5fc285;--t2:#1c6043}
+.m5 .rgf [data-r="arpenteuse"],.m5 .rgf[data-r="arpenteuse"]{--t1:#46bfcb;--t2:#14586b}
+.m5 .rgf [data-r="chasseur"],.m5 .rgf[data-r="chasseur"]{--t1:#eda04a;--t2:#7f4714}
+.m5 .rgf{border-color:#ffd678;background:radial-gradient(ellipse 75% 60% at 50% 72%,color-mix(in srgb,var(--t2) 60%,transparent),transparent),linear-gradient(#1d2a5c,#111a40);box-shadow:0 8px 30px rgba(0,0,0,.6),0 0 26px rgba(255,214,120,.18)}
+.m5 .rgf .t{color:#ffe9aa}
+.m5 .rgf .ts button{opacity:1;color:#fff6e0;border-color:color-mix(in srgb,var(--t1) 60%,transparent);background:linear-gradient(color-mix(in srgb,var(--t2) 75%,transparent),rgba(12,18,46,.75))}
+.m5 .rgf .ts button.s{border-color:#ffd678;background:linear-gradient(color-mix(in srgb,var(--t1) 70%,#101a40),var(--t2));box-shadow:0 0 18px rgba(255,214,120,.55)}
+.m5 .rgf .ts svg>circle:first-child{fill:var(--t2);stroke:#ffd23f}
+.m5 .rgf .ts svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.45)) brightness(1.06)}
+.m5 .rgf h2{color:#ffdf8c}
+.m5 .rgf p{color:#fffaf0}.m5 .rgf p.q{opacity:1;color:#dfe3f5}
+.m5 .rgf .pr{border-color:rgba(255,214,120,.7);color:#ffe9aa}
 /* D232: page de choix du regent (maquette menus/regents_v1/choix_regent_gagne_fr.png) */
 .m5 .rc{position:absolute;left:-11.07px;top:0;transform:scale(.94661);transform-origin:0 0;width:915px;height:412px;z-index:9;color:#f2ecdc}
 .m5 .rc button{font-family:inherit;color:inherit;margin:0}
@@ -56,6 +71,7 @@ export function ouvrirFicheRegent(sc: HTMLElement, id: string, acheter: () => vo
   f.className = "rgf";
   const peindre = (sel: string) => {
     const r = PACK_REGENTS.find((x) => x.id === sel) ?? PACK_REGENTS[0];
+    f.dataset.r = r.id;
     f.innerHTML =
       `<button class="x" aria-label="${esc(tr("Fermer"))}">×</button><div class="t">${esc(tr("Pack de régents"))}</div>` +
       `<div class="ts">${PACK_REGENTS.map((x) => `<button data-r="${x.id}" class="${x.id === r.id ? "s" : ""}">${PICTO_REGENT[x.id]}${esc(tr(x.nom))}</button>`).join("")}</div>` +

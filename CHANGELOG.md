@@ -1,6 +1,8 @@
 # Journal des versions
 
 ## Prochain export
+- D27 : les morts de la Fossoyeuse sont des squelettes sous notre étendard bleu (fil TROUPES, « TB » de Thomas) ; une escouade de morts ne se dissout pas. D199 (figurines 3D) retiré de cet export, à refaire plus lisible.
+- D223, D231 (Thomas, 27/12 19 h 25) : décors de la Boutique dézoomés, fiche d'un régent plus vive (une teinte par régent).
 - D27 (Thomas, 27/12 18 h 18 à 18 h 32) : atouts des cinq régents dans le jeu. Vieux Maréchal : une seule escouade, expérience ×3. Fossoyeuse : après un combat gagné, 1 chance sur 2 qu'une petite escouade de morts se relève (tiers de la vie, jamais soignée, 3 au plus à la fois, sans entretien ni Peur). Pisteuse : une exploration de plus. Arpenteuse : 1 or de moins par région voisine à soi, 3 or au moins. Chasseur de primes : 3 or par crâne vaincu. Comparaison des scores à régent égal. Conditions de déblocage pas encore codées.
 - D232 : page « Choisir son régent » au départ d'une partie libre, et d'un chapitre dès le deuxième essai ; ouverte à tous, les cinq régents ouverts sans condition (Thomas, 18 h 23 : « on verra comment les gagner plus tard »). La Boutique reste réservée au mode admin. Robot : option --regent.
 - D223 (Thomas, 27/12 17 h 48 : « L'armée du duc », « 5 nouveaux régents. ») : Boutique v8. Le Pass devient « Season Pass » (Campagne 2, Campagne 3, Régents, Mode Infini) ; packs « Le mal des ardents » et « L'armée du duc » avec chapitres, cartes, nouveau décor et nouveauté. La Boutique reste fermée aux joueurs (admin seulement).
