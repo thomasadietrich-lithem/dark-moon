@@ -1681,6 +1681,23 @@ test("D154 : une bande en marche (annonce ou déjà en chemin) se laisse provoqu
   }
 });
 
+test("grand contrôle du 27/12 : une bande qui annonce un pas vers la voisine de l'escouade garde ce pas et vient combattre", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  const B = new Bataille();
+  const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 12), possede: (id: number) => id <= 3, distance: (a: number, b: number) => Math.abs(a - b), citadelle: 0 };
+  const b = B.ajouterBande("morts", 1, 6, 0);
+  b.butFixe = true;
+  // la bande, en 6, annonce un pas vers 5 ; l'escouade est en 4 : voisine de 5, pas de 6
+  b.vers = 5; b.depart = 3; b.arrivee = 7;
+  const e = { id: 1, tuile: 4, pv: 50, pvMax: 50, xp: 0 };
+  assert.equal(B.refusProvocation(b, 4, 1, carte), null);
+  assert.ok(B.provoquer(b, 4, 1, carte));
+  let j = 1;
+  while (j < 40 && !B.combatSur(4)) { j += 0.25; B.avance(j, [e], 0, carte); }
+  assert.ok(B.combatSur(4), "le combat s'ouvre sur la case de l'escouade");
+  assert.ok(j <= 30, `en moins de 30 jours, deux pas de marche (${j} j)`);
+});
+
 test("D173 : les troupes gardent leur vitesse à l'écran la nuit de lune de sang", () => {
   const code = readFileSync("src/main.ts", "utf8");
   assert.ok(code.includes("horloge.rattrape > 0"), "les marches rattrapent le ralenti de la nuit de sang");

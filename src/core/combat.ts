@@ -817,6 +817,15 @@ export class Bataille {
     if (b.vers !== undefined) {
       // D154 : pas encore partie (annonce), elle change de route tout de suite ; déjà en chemin, elle finit son pas
       // puis vient (ordre appliqué à l'arrivée, sans repasser par son but)
+      // grand contrôle du 27/12 (3 parties sur 102) : une bande qui n'était pas encore partie vers une case voisine de
+      // l'escouade, mais pas voisine elle-même, perdait son pas et restait sur place, marquée provoquée : elle garde
+      // alors son pas, part tout de suite et vient à l'escouade à l'arrivée
+      if ((b.depart === undefined || jour < b.depart) && !carte.voisins(b.tuile).includes(vers) && b.vers !== undefined) {
+        b.depart = jour + PROVOCATION_ANNONCE;
+        b.arrivee = b.depart + STATS_FAMILLE[b.famille].marche * PROVOCATION_MARCHE;
+        b.ordre = vers;
+        return true;
+      }
       if (b.depart === undefined || jour < b.depart) b.vers = b.depart = b.arrivee = undefined;
       else {
         // en chemin vers une case d'où l'escouade n'est pas à un pas : elle fait demi-tour sur place (même avancée)

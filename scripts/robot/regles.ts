@@ -145,7 +145,8 @@ export class Controle {
       let s = this.provoquees.get(b.id);
       if (!s || s.jour !== b.provoqueA) this.provoquees.set(b.id, (s = { jour: b.provoqueA, combat: false }));
       if (B.combatSur(b.tuile)) s.combat = true;
-      if (!s.combat && b.pv > 0 && jour - s.jour > 20) {
+      // 27/12 : une bande à deux pas de l'escouade (pas annoncé ailleurs) met environ 25 jours (morts-vivants) : 30 jours
+      if (!s.combat && b.pv > 0 && jour - s.jour > 30) {
         s.combat = true;
         this.signaler("provocation_sans_combat", String(b.id), `Bande ${b.id} provoquée le jour ${Math.round(s.jour)}, toujours sans combat (case ${b.tuile}).`, b.tuile);
       }
