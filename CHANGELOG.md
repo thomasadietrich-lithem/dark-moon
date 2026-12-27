@@ -1,10 +1,11 @@
 # Journal des versions
 
-## Prochain export
+## 0.0.460
 - D218 (Thomas, 27/12 15 h 09 : « J'ai encore des troupes qui sont passées à travers l'eau ») : une bande qui arrive sur la carte (assauts de la Lune Noire surtout) glissait en ligne droite sur 140 px depuis le bord, à travers un lac ou une rivière ; son entrée est maintenant choisie pour rester sur la terre. Deux autres sauts corrigés : une escouade qui traversait un lac gelé sautait sur la rive au dégel (une marche garde maintenant le même état du lac de bout en bout) ; quand le seul passage d'une escouade traversait une région encore dans la brume, elle restait plantée à son départ puis sautait à l'arrivée (elle passe maintenant par là). Le contrôle du robot regarde la place dessinée de chaque troupe à chaque image, et chaque saut d'une image à l'autre, au lieu d'une fois par jour.
 - D214 (Thomas, 27/12 14 h 50 : « On doit pouvoir provoquer plus souvent ») : une même bande se provoque tous les 3 jours au lieu de 10 (réglages dans src/data/provocation.ts).
 - D211 (Thomas, 27/12 14 h 50 : « Parfait les pièces ») : vraies pièces d'or qui tournent sur elles-mêmes pour l'impôt et les gains d'objectif ; pour un objectif, elles sautent d'abord vers le haut puis rejoignent la réserve d'or.
 - D215 (Thomas, 27/12 14 h 58 et 15 h 00) : le prix d'une région n'est plus affiché hors baisse ; une seconde avant chaque baisse (escouade au repos, −1 or tous les 3 jours, jamais sous 3 or), il apparaît en fondu, une pièce par or perdu saute toute seule, puis le prix s'efface. Remplace la frontière dorée et le « −1 or » qui montait.
+- D219 (Thomas, 27/12 15 h 11) : la Lune Noire du chapitre 5 dure 90 jours au lieu de 120 et se lève à la pleine lune la plus proche d'un mois après la fin de l'objectif d'avant ; sa date s'affiche sur la frise dès cette fin. Pour qu'elle reste dangereuse : assauts tous les 15 jours au lieu de 20, une région perdue sous la Lune Noire coûte 9 de Peur (s05 rév. 79, fil ÉVÉNEMENTS).
 - D213 (Thomas, 27/12 14 h 47) : nouveau picto de la tour de guet (B, le hourd).
 - D216 (Thomas, 27/12 14 h 59 : « Route double ») : une piste rejoint celle qui existe au lieu d'en tracer une seconde jusqu'à la citadelle (fil BÂTIMENTS).
 - D217 (Thomas, 27/12 14 h 08) : tour de guet 1,6 fois plus grande, moins brillante la nuit, faisceau plus long (fil BÂTIMENTS).
