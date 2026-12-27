@@ -9,8 +9,9 @@
  *   Pas de bandeau « Victoire » ni « Défaite » (Thomas).
  */
 import type { Ctx } from "./pictos";
+import { dessinerFeuBrasero } from "./brasero_fx";
 
-declare const __TROUPES__: { meta: { u: number; images: Record<string, { w: number; h: number; ax: number; ay: number }> }; images: Record<string, string> };
+declare const __TROUPES__: { meta: { u: number; images: Record<string, { w: number; h: number; ax: number; ay: number; torches?: [number, number][] }> }; images: Record<string, string> };
 
 const U_CARTE = 6;
 const META = __TROUPES__.meta;
@@ -72,8 +73,21 @@ function sprite(g: Ctx, nom: string, x: number, y: number, flip = false, alpha =
   const h = avecHalo(im);
   const p = h === im ? 0 : (HALO_PAD * m.w) / im.naturalWidth;
   g.drawImage(h, (-m.ax - p) * K, (-m.ay - p) * K, (m.w + 2 * p) * K, (m.h + 2 * p) * K);
+  // D199 (fil TROUPES, 2026-12-27) : le feu des braseros, en tout petit, au bout de chaque torche des brigands
+  if (m.torches && !nom.endsWith("_mort")) {
+    const t = performance.now() / 1000;
+    for (const [tx, ty] of m.torches) {
+      g.save();
+      g.translate((tx - m.ax) * K, (ty - m.ay) * K);
+      g.scale(TORCHE, TORCHE);
+      dessinerFeuBrasero(g, 0, 0, t, Math.round(x * 7 + y * 13 + tx), 0);
+      g.restore();
+    }
+  }
   g.restore();
 }
+/** Taille du feu d'une torche, par rapport à celui d'un brasero (fil TROUPES : « environ 0,16 »). */
+const TORCHE = 0.16;
 
 function porteur(g: Ctx, type: string, x: number, y: number, t: number, alpha = 1, rot = 0): void {
   // 16 images par tour de 1,5 s, fondues l'une dans l'autre

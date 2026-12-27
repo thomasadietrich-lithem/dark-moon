@@ -1,6 +1,7 @@
 # Journal des versions
 
 ## Prochain export
+- D199 (Thomas, 27/12 16 h 34 : « OK je valide les soldats », « Oui 100% ») : figurines 3D pour les escouades et les ennemis (fil TROUPES), milice éclaircie, étendards qui flottent ; petites flammes au bout des torches des brigands ; deux chouettes portent l'étendard des bêtes. L'Engeance garde ses images.
 - D230 et D235 (Thomas, 27/12 17 h 32 et 18 h 25) : textes des parties libres relus ; chaque personnage nommé a son titre ou son métier, aucun personnage de la campagne en partie libre ; Isaut devient « la marchande » ; douze prénoms trop proches remplacés ; un test bloque les noms de campagne, les personnages sans titre et les prénoms trop proches.
 - Prix de l'Âge IV (Thomas, 27/12 18 h 30) : 40 or, 30 bois, 15 briques et 10 pierres, au lieu de 70 or et 10 pierres.
 
