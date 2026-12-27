@@ -173,7 +173,7 @@ export class Controle {
         if (jour - d > 40) this.signaler("lune_noire_sans_assaut", String(b.id), "Une bande d'assaut n'atteint aucune de nos régions en 40 jours.");
       }
     } else if (this.noire) {
-      if (jour - this.noire.debut < 85) this.signaler("lune_noire_trop_courte", "", `Elle a duré ${Math.round(jour - this.noire.debut)} jours.`);
+      if (jour - this.noire.debut < 115) this.signaler("lune_noire_trop_courte", "", `Elle a duré ${Math.round(jour - this.noire.debut)} jours.`);
       this.noire = null;
     }
   }

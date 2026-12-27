@@ -242,7 +242,7 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
     const avantN = ln && !noire ? ln.jour - dAbs : -1;
     const sombre = avantN > 0 && avantN <= NOIRE_MOIS ? 0.92 * (1 - avantN / NOIRE_MOIS) + 0.08 : 0;
     if (noire) {
-      const venu = ln!.jour - jour <= 45; // D219 : noire dès que sa date est connue
+      const venu = ln!.jour - jour <= 30;
       if (venu) {
         // auréole sombre qui pulse
         const pu = 0.5 + 0.5 * Math.sin(tReel * 2.4);

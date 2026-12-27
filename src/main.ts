@@ -34,7 +34,7 @@ import { AnimatedMap } from "./render/carte";
 import { Camera, GLISSE_VIVE } from "./ui/camera";
 import { Atelier } from "./ui/atelier";
 import { adminActif } from "./ui/admin";
-import { Horloge, VITESSES, poids, nuitDeLune, ecartPleineLune, estLuneDeSang, CYCLE_LUNE, moisDu, MOIS, REGLAGES, saisonDu, prochaineLuneDeSang, SANG_DATE, pleineLuneDes, anneeDu, moisHiver, JOURS_AN, DEBUT_SAISON } from "./core/calendrier";
+import { Horloge, VITESSES, poids, nuitDeLune, ecartPleineLune, estLuneDeSang, moisDu, MOIS, REGLAGES, saisonDu, prochaineLuneDeSang, SANG_DATE, pleineLuneDes, anneeDu, moisHiver, JOURS_AN, DEBUT_SAISON } from "./core/calendrier";
 import { Ambiance } from "./render/nuit";
 import { Bandeau, SVG } from "./ui/bandeau";
 import { ArbreTechno, dureeRecherche } from "./ui/arbre";
@@ -2231,17 +2231,12 @@ function draw(): void {
           const pa = (e as { pas_avant?: { objectif: string; moment?: string; delai_mois?: number } }).pas_avant;
           const fpa = pa ? (pa.moment === "debut" ? jeu.objDebut : jeu.objFin)[pa.objectif] : undefined;
           if (pa && fpa === undefined) break;
-          const vise = Math.max(f + e.delai_mois * 30, fpa !== undefined ? fpa + (pa!.delai_mois ?? 0) * 30 : 0);
-          // D219 : « proche » = la pleine lune la plus proche de la date visée, au lieu de la suivante
-          let d = pleineLuneDes((e as { proche?: boolean }).proche ? vise - CYCLE_LUNE / 2 : vise);
-          const avant = jours[jours.length - 1];
-          if (rangNoire !== undefined && jours.length + 1 === rangNoire) d = jourNoire(d);
-          jours.push(avant !== undefined && d <= avant && d !== jeu.noireLevee ? pleineLuneDes(avant + 1) : d);
+          const d = pleineLuneDes(Math.max(f + e.delai_mois * 30, fpa !== undefined ? fpa + (pa!.delai_mois ?? 0) * 30 : 0)), avant = jours[jours.length - 1];
+          jours.push(avant !== undefined && d <= avant ? pleineLuneDes(avant + 1) : d);
           if (rangNoire !== undefined && jours.length === rangNoire) noire = { jour: jours[jours.length - 1], annonce: f };
         }
         SANG_DATE.force = jours;
         lunesEcrites = jours;
-        if (noire && horloge.jour >= noire.jour - 0.5) jeu.noireLevee ??= noire.jour;
         poserLuneNoire(noire);
         noireCourante = noire;
         // C462 (s03 rév. 32, s05 rév. 34) : les lunes écrites s'ajoutent au calendrier, qui continue (écart minimal en mois)
@@ -3303,15 +3298,6 @@ function lisse(x: number): number {
   const v = Math.max(0, Math.min(1, x));
   return v * v * (3 - 2 * v);
 }
-/**
- * D219 (Thomas, 2026-12-27 15 h 11) : la Lune Noire se lève un mois après l'objectif d'avant. Une fois levée, sa date est
- * gardée dans la partie ; une partie commencée avant ce réglage garde la sienne, ou la voit à la pleine lune suivante.
- */
-function jourNoire(d: number): number {
-  if (jeu.noireLevee === undefined && jeu.vagueFin) jeu.noireLevee = pleineLuneDes(Math.max((jeu.objDebut.reprendre ?? 0) + 120, (jeu.objDebut.tenir ?? 0) + 60));
-  if (jeu.noireLevee !== undefined) return jeu.noireLevee;
-  return d < horloge.jour ? pleineLuneDes(horloge.jour) : d;
-}
 function noireEnCours(): boolean {
   if (noireEssai) return true;
   if (!noireCourante || jeu.mode !== "campagne" || !(SC as { vagues_finales?: unknown }).vagues_finales) return false;
@@ -3575,9 +3561,7 @@ function silenceFinal(): boolean {
   if (!o) return false;
   if (o.id === "final") return true;
   const sc = SC.objectifs.find((x) => x.id === o.id) as { mesure?: { type?: string }; delai_lune?: number } | undefined;
-  // D219 : l'objectif dont la fin appelle la Lune Noire se prépare au calme
-  const ld = SC.lune_sang_date as { objectif: string; noire?: boolean }[] | undefined;
-  return sc?.mesure?.type === "tenir_lune" || sc?.delai_lune !== undefined || (Array.isArray(ld) && ld.some((l) => l.noire && l.objectif === o.id));
+  return sc?.mesure?.type === "tenir_lune" || sc?.delai_lune !== undefined;
 }
 
 function apparition(famille: Famille): void {
@@ -3933,7 +3917,7 @@ function combats(): void {
         }
       }
       const finN = finNoire();
-      // D178 : la durée passée, plus aucun nouvel assaut : il reste à chasser les bandes encore sur nos terres
+      // D178 : les quatre mois passés, plus aucun nouvel assaut : il reste à chasser les bandes encore sur nos terres
       const assezDure = finN !== null && horloge.jour >= finN;
       if (assezDure && !v.dite && bandesSurNosTerres().length) {
         v.dite = true;

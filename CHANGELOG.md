@@ -8,7 +8,6 @@
 - D213 (Thomas, 27/12 14 h 47) : nouveau picto de la tour de guet (B, le hourd).
 - D216 (Thomas, 27/12 14 h 59 : « Route double ») : une piste rejoint celle qui existe au lieu d'en tracer une seconde jusqu'à la citadelle (fil BÂTIMENTS).
 - D217 (Thomas, 27/12 14 h 08) : tour de guet 1,6 fois plus grande, moins brillante la nuit, faisceau plus long (fil BÂTIMENTS).
-- D219 (Thomas, 27/12 15 h 11) : la Lune Noire du chapitre 5 dure 90 jours au lieu de 120 et se lève à la pleine lune la plus proche d'un mois après la fin de l'objectif d'avant ; sa date s'affiche sur la frise dès cette fin (s05 rév. 78, fil ÉVÉNEMENTS).
 
 ## 0.0.459
 - D212 (Thomas, 27/12 13 h 56 : « Les flocons semblent apparaître et disparaître brutalement ») : pendant une averse ou une brume, les flocons passaient sur le calque masqué par le brouillard de guerre, et ceux qui volaient au-dessus de la brume disparaissaient ou surgissaient d'un coup au début et à la fin de l'épisode ; ils sont maintenant toujours dessinés de la même façon. À la fin de l'hiver, chaque flocon pâlit en un peu plus d'une seconde au lieu de s'éteindre net.
