@@ -654,7 +654,11 @@ export class AnimatedMap {
     const c = this.fiches[this.citadelle];
     const S = 4, GW = Math.ceil(MW / S);
     const traits: [number, number][][] = [];
-    for (const id of this.pistesDe) {
+    // D216 (Thomas, 2026-12-27 : « Route double ») : deux cases dans la même direction traçaient chacune sa piste, côte
+    // à côte. Les cases proches de la citadelle d'abord ; chaque piste tracée devient une route pour les suivantes,
+    // qui la rejoignent au lieu de la longer (et ne redessinent pas le tronçon commun)
+    const ordre = [...this.pistesDe].sort((a, b) => Math.hypot(this.fiches[a].x - c.x, this.fiches[a].y - c.y) - Math.hypot(this.fiches[b].x - c.x, this.fiches[b].y - c.y));
+    for (const id of ordre) {
       if (id === this.citadelle) continue;
       const k = `${id}>${this.citadelle}`;
       let p = this.pistes.get(k);
@@ -671,6 +675,15 @@ export class AnimatedMap {
         // pas de chemin à pied (case non reliée) : pas de piste, jamais une ligne droite à travers l'eau
         if (pts.length <= 2) { this.pistes.set(k, []); continue; }
         const R = this.grilleRoutes();
+        const marquer = () => {
+          for (const q of pts) {
+            const gx = Math.round(q[0] / S), gy = Math.round(q[1] / S);
+            for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) {
+              const x = gx + ox, y = gy + oy;
+              if (x >= 0 && y >= 0 && x < GW && y * GW + x < R.length && ox * ox + oy * oy <= 5) R[y * GW + x] = 1;
+            }
+          }
+        };
         p = [];
         let cur: [number, number][] = [];
         pts.forEach((q, i) => {
@@ -697,6 +710,7 @@ export class AnimatedMap {
           return t;
         };
         p = p.filter((t) => t.length > 1 && lg(t) > 8).map(doux);
+        marquer();
         this.pistes.set(k, p);
         this.pistesAnciennes.delete(k);
       }
