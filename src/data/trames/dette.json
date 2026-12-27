@@ -1,11 +1,11 @@
 {
  "id": "dette",
- "revision": 2,
+ "revision": 3,
  "famille": "gouverner",
  "rythme": "court",
  "titre": "La dette",
  "synopsis": "L'hiver dernier, une marchande a nourri toute la citadelle, et vous avez signé. Elle revient se faire payer, en or, en hommes ou en terres. À vous de choisir qui paiera.",
- "regle": "Payer. Isaut passe tous les vingt jours tant qu'il reste des sacs à rendre. L'or paie deux sacs ; les hommes et les terres en paient trois, mais on ne les revoit pas.",
+ "regle": "Payer. La marchande passe tous les vingt jours tant qu'il reste des sacs à rendre. L'or paie deux sacs ; les hommes et les terres en paient trois, mais on ne les revoit pas.",
  "depart": {
   "age": [
    2,
@@ -633,17 +633,17 @@
   },
   {
    "id": "de_colette",
-   "t": "La petite Colette, sept ans",
+   "t": "La petite Lucie, sept ans",
    "th": "com",
    "ty": "K",
    "an": [
     1,
     5
    ],
-   "tx": "La dette est payée, mais la marchande veut une preuve d'amitié : que la petite Colette, orpheline de sept ans, vienne servir chez elle.",
+   "tx": "La dette est payée, mais la marchande veut une preuve d'amitié : que la petite Lucie, orpheline de sept ans, vienne servir chez elle.",
    "o": [
     [
-     "Envoyer la petite Colette chez la marchande",
+     "Envoyer la petite Lucie chez la marchande",
      {},
      {
       "p": 2,
@@ -655,7 +655,7 @@
        "or": 20
       },
       "retour": {
-       "texte": "Vous avez envoyé la petite Colette chez la marchande. Elle lave les sols, et elle ne répond plus à son prénom.",
+       "texte": "Vous avez envoyé la petite Lucie chez la marchande. Elle lave les sols, et elle ne répond plus à son prénom.",
        "jours": [
         30,
         45
@@ -678,7 +678,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "La marchande a accepté votre cadeau. La petite Colette vit toujours à la citadelle, chez le boulanger.",
+       "texte": "La marchande a accepté votre cadeau. La petite Lucie vit toujours à la citadelle, chez le boulanger.",
        "jours": [
         30,
         45
@@ -691,7 +691,7 @@
      }
     ],
     [
-     "Laisser la petite Colette décider",
+     "Laisser la petite Lucie décider",
      {},
      {
       "p": 3
@@ -699,7 +699,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Vous avez laissé la petite Colette décider. Elle est montée dans la charrette, parce qu'on y donnait du pain.",
+       "texte": "Vous avez laissé la petite Lucie décider. Elle est montée dans la charrette, parce qu'on y donnait du pain.",
        "jours": [
         30,
         45
@@ -795,14 +795,14 @@
   },
   {
    "id": "de_lettre",
-   "t": "La poupée de la petite Colette",
+   "t": "La poupée de la petite Lucie",
    "th": "com",
    "ty": "C",
    "an": [
     1,
     5
    ],
-   "tx": "Vous avez envoyé la petite Colette servir chez la marchande. Un colporteur rapporte sa poupée : il y a un mot dedans, « Venez me chercher ».",
+   "tx": "Vous avez envoyé la petite Lucie servir chez la marchande. Un colporteur rapporte sa poupée : il y a un mot dedans, « Venez me chercher ».",
    "o": [
     [
      "Brûler le mot",
@@ -814,7 +814,7 @@
      {
       "role": "dur",
       "retour": {
-       "texte": "Vous avez brûlé le mot de la petite Colette. Le colporteur a rapporté une deuxième poupée, et elle est vide.",
+       "texte": "Vous avez brûlé le mot de la petite Lucie. Le colporteur a rapporté une deuxième poupée, et elle est vide.",
        "jours": [
         15,
         30
@@ -823,7 +823,7 @@
      }
     ],
     [
-     "Racheter la petite Colette",
+     "Racheter la petite Lucie",
      {
       "or": 9
      },
@@ -836,7 +836,7 @@
        "population": 1
       },
       "retour": {
-       "texte": "Vous avez racheté la petite Colette à la marchande. Elle dort chez le boulanger, et elle a retrouvé son prénom.",
+       "texte": "Vous avez racheté la petite Lucie à la marchande. Elle dort chez le boulanger, et elle a retrouvé son prénom.",
        "jours": [
         15,
         30
@@ -853,7 +853,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Vous avez gardé la poupée de la petite Colette sur votre table. Le mot est toujours dedans.",
+       "texte": "Vous avez gardé la poupée de la petite Lucie sur votre table. Le mot est toujours dedans.",
        "jours": [
         15,
         30
@@ -1049,24 +1049,24 @@
   "Demander aux voisins de donner": "Ask the neighbours to give",
   "La veuve et le lit": "The Widow's Bed",
   "La veuve Renaude possède un lit sculpté qui vaut beaucoup d'or. Son mari y est mort, et leur fille malade y dort.": "Widow Renaude owns a carved bed worth a great deal of gold. Her husband died in it, and their sick daughter sleeps there.",
-  "Vous avez envoyé la petite Colette chez la marchande. Elle lave les sols, et elle ne répond plus à son prénom.": "You sent little Colette to the merchant. She scrubs the floors, and no longer answers to her name.",
-  "Envoyer la petite Colette chez la marchande": "Send little Colette to the merchant",
-  "La marchande a accepté votre cadeau. La petite Colette vit toujours à la citadelle, chez le boulanger.": "The merchant accepted your gift. Little Colette still lives in the citadel, with the baker.",
+  "Vous avez envoyé la petite Lucie chez la marchande. Elle lave les sols, et elle ne répond plus à son prénom.": "You sent little Lucie to the merchant. She scrubs the floors, and no longer answers to her name.",
+  "Envoyer la petite Lucie chez la marchande": "Send little Lucie to the merchant",
+  "La marchande a accepté votre cadeau. La petite Lucie vit toujours à la citadelle, chez le boulanger.": "The merchant accepted your gift. Little Lucie still lives in the citadel, with the baker.",
   "Refuser, et offrir un cadeau": "Refuse, and offer a gift",
-  "Vous avez laissé la petite Colette décider. Elle est montée dans la charrette, parce qu'on y donnait du pain.": "You let little Colette decide. She climbed into the cart, because there was bread in it.",
-  "Laisser la petite Colette décider": "Let little Colette decide",
-  "La petite Colette, sept ans": "Little Colette, Aged Seven",
-  "La dette est payée, mais la marchande veut une preuve d'amitié : que la petite Colette, orpheline de sept ans, vienne servir chez elle.": "The debt is paid, but the merchant wants a proof of friendship: little Colette, a seven-year-old orphan, must come and serve in her house.",
+  "Vous avez laissé la petite Lucie décider. Elle est montée dans la charrette, parce qu'on y donnait du pain.": "You let little Lucie decide. She climbed into the cart, because there was bread in it.",
+  "Laisser la petite Lucie décider": "Let little Lucie decide",
+  "La petite Lucie, sept ans": "Little Lucie, Aged Seven",
+  "La dette est payée, mais la marchande veut une preuve d'amitié : que la petite Lucie, orpheline de sept ans, vienne servir chez elle.": "The debt is paid, but the merchant wants a proof of friendship: little Lucie, a seven-year-old orphan, must come and serve in her house.",
   "Se taire contre un peu d'or": "Keep quiet for a little gold",
   "Le dire aux paysans et les aider": "Tell the peasants and help them",
   "Brûler le contrat": "Burn the contract",
   "Ce que vous aviez signé": "What You Had Signed",
   "Un scribe a relu le contrat. L'hiver dernier, la marchande a vendu du grain volé à vos propres paysans. Elle ne sait pas que vous le savez.": "A scribe has reread the contract. Last winter, the merchant sold you grain stolen from your own peasants. She does not know that you know.",
   "Brûler le mot": "Burn the note",
-  "Racheter la petite Colette": "Buy little Colette back",
+  "Racheter la petite Lucie": "Buy little Lucie back",
   "Garder la poupée": "Keep the doll",
-  "La poupée de la petite Colette": "Little Colette's Doll",
-  "Vous avez envoyé la petite Colette servir chez la marchande. Un colporteur rapporte sa poupée : il y a un mot dedans, « Venez me chercher ».": "You sent little Colette to serve in the merchant's house. A pedlar brings back her doll: there is a note inside, “Come and fetch me.”",
+  "La poupée de la petite Lucie": "Little Lucie's Doll",
+  "Vous avez envoyé la petite Lucie servir chez la marchande. Un colporteur rapporte sa poupée : il y a un mot dedans, « Venez me chercher ».": "You sent little Lucie to serve in the merchant's house. A pedlar brings back her doll: there is a note inside, “Come and fetch me.”",
   "Leur vendre le tonneau": "Sell them the barrel",
   "Offrir le tonneau": "Give them the barrel",
   "Refuser la fête": "Refuse the feast",
@@ -1090,9 +1090,9 @@
   "Le scribe a parlé quand même. Les paysans savent que la marchande leur a volé leur grain, et que vous étiez payé pour vous taire.": "The scribe talked anyway. The farmers know that the merchant stole their grain, and that you were paid to keep quiet.",
   "Les paysans volés par la marchande n'ont pas oublié votre aide. Ils ont déposé une part de leur récolte à la citadelle.": "The farmers the merchant robbed have not forgotten your help. They brought a share of their harvest to the citadel.",
   "Vous avez brûlé le contrat de la marchande. Elle en avait un deuxième, et elle l'a lu à voix haute sur la place.": "You burned the merchant's contract. She had a second one, and she read it aloud in the square.",
-  "Vous avez brûlé le mot de la petite Colette. Le colporteur a rapporté une deuxième poupée, et elle est vide.": "You burned little Colette's note. The pedlar brought back a second doll, and it is empty.",
-  "Vous avez racheté la petite Colette à la marchande. Elle dort chez le boulanger, et elle a retrouvé son prénom.": "You bought little Colette back from the merchant. She sleeps at the baker's, and answers to her name again.",
-  "Vous avez gardé la poupée de la petite Colette sur votre table. Le mot est toujours dedans.": "You kept little Colette's doll on your table. The note is still inside.",
+  "Vous avez brûlé le mot de la petite Lucie. Le colporteur a rapporté une deuxième poupée, et elle est vide.": "You burned little Lucie's note. The pedlar brought back a second doll, and it is empty.",
+  "Vous avez racheté la petite Lucie à la marchande. Elle dort chez le boulanger, et elle a retrouvé son prénom.": "You bought little Lucie back from the merchant. She sleeps at the baker's, and answers to her name again.",
+  "Vous avez gardé la poupée de la petite Lucie sur votre table. Le mot est toujours dedans.": "You kept little Lucie's doll on your table. The note is still inside.",
   "Vous avez vendu le tonneau de la fête. Les habitants l'ont payé avec leurs dernières pièces, et la fête a été courte.": "You sold the barrel for the feast. People paid with their last coins, and the feast was short.",
   "Depuis la fête que vous avez offerte, les habitants travaillent en chantant. Ils ont réuni quelques pièces pour la dette.": "Since the feast you offered, people sing as they work. They have gathered a few coins for the debt.",
   "Vous avez refusé la fête. Les habitants ont dansé quand même, dans le noir et sans musique.": "You refused the feast. The people danced anyway, in the dark and without music.",

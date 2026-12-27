@@ -1,6 +1,6 @@
 {
  "id": "cordeau",
- "revision": 11,
+ "revision": 12,
  "famille": "tenir",
  "titre": "Pas une terre de plus",
  "synopsis": "Au-delà de la corde, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.",
@@ -209,7 +209,7 @@
     1,
     5
    ],
-   "tx": "La capitaine Aldith a tendu une corde autour de vos terres : au-delà, on ne défend plus rien. Neuf habitants sont restés dehors et dressent une échelle contre le mur.",
+   "tx": "La capitaine Rosemonde a tendu une corde autour de vos terres : au-delà, on ne défend plus rien. Neuf habitants sont restés dehors et dressent une échelle contre le mur.",
    "o": [
     [
      "Leur prendre l'échelle",
@@ -852,7 +852,7 @@
   "Au-delà de la corde, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.": "Beyond the rope all is lost, and no one will go looking for it. What lies inside remains, and they are coming from three sides.",
   "Les ennemis sont battus, et la corde n'a pas reculé d'un pas. Vous pouvez enfin la faire retirer.": "The enemy is beaten, and the rope has not moved back one step. At last you can have it taken down.",
   "La corde": "The Rope",
-  "La capitaine Aldith a tendu une corde autour de vos terres : au-delà, on ne défend plus rien. Neuf habitants sont restés dehors et dressent une échelle contre le mur.": "Captain Aldith has run a rope around your lands: nothing beyond it will be defended. Nine villagers are still outside, raising a ladder against the wall.",
+  "La capitaine Rosemonde a tendu une corde autour de vos terres : au-delà, on ne défend plus rien. Neuf habitants sont restés dehors et dressent une échelle contre le mur.": "Captain Rosemonde has run a rope around your lands: nothing beyond it will be defended. Nine villagers are still outside, raising a ladder against the wall.",
   "La corde coupe la maison du vieux Josse en deux. Le lit de sa femme malade est du mauvais côté.": "The rope cuts old Josse's house in two. His sick wife's bed is on the wrong side.",
   "Murer le long de la corde": "Wall it off along the rope",
   "Le vieux Josse a rejoint sa femme, de l'autre côté de la corde. Sa chaise est vide.": "Old Josse has joined his wife on the far side of the rope. His chair is empty.",

@@ -1,6 +1,6 @@
 {
  "id": "insomnie",
- "revision": 2,
+ "revision": 3,
  "famille": "tenir",
  "rythme": "crescendo",
  "titre": "Personne ne dort",
@@ -230,7 +230,7 @@
     1,
     5
    ],
-   "tx": "Le garde Josselin surveille la porte depuis neuf nuits, sans dormir. Hier, il a pris sa fille pour une morte et l'a blessée avec sa lance.",
+   "tx": "Le garde Landry surveille la porte depuis neuf nuits, sans dormir. Hier, il a pris sa fille pour une morte et l'a blessée avec sa lance.",
    "o": [
     [
      "Le remettre de garde ce soir",
@@ -243,7 +243,7 @@
       "role": "dur",
       "morts": 1,
       "retour": {
-       "texte": "Vous avez renvoyé le garde Josselin à son poste sans qu'il dorme. Il est tombé du rempart, et il est mort.",
+       "texte": "Vous avez renvoyé le garde Landry à son poste sans qu'il dorme. Il est tombé du rempart, et il est mort.",
        "jours": [
         30,
         45
@@ -266,7 +266,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Vous avez laissé dormir le garde Josselin. Sa fille guérit, et il a repris son poste.",
+       "texte": "Vous avez laissé dormir le garde Landry. Sa fille guérit, et il a repris son poste.",
        "jours": [
         30,
         45
@@ -287,7 +287,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Vous avez renvoyé le garde Josselin chez lui. Il ne dort toujours pas, et sa fille se cache quand il rentre.",
+       "texte": "Vous avez renvoyé le garde Landry chez lui. Il ne dort toujours pas, et sa fille se cache quand il rentre.",
        "jours": [
         30,
         45
@@ -844,14 +844,14 @@
   "Faire descendre la Peur à 30, avec des braseros et des victoires": "Bring Fear down to 30, with braziers and victories",
   "Détruire les morts qui frappent aux portes": "Destroy the dead who knock at the gates",
   "Détruire la grande bande qui marche sur la citadelle": "Destroy the great band marching on the citadel",
-  "Vous avez renvoyé le garde Josselin à son poste sans qu'il dorme. Il est tombé du rempart, et il est mort.": "You sent Guard Josselin back to his post without sleep. He fell from the wall and died.",
+  "Vous avez renvoyé le garde Landry à son poste sans qu'il dorme. Il est tombé du rempart, et il est mort.": "You sent Guard Landry back to his post without sleep. He fell from the wall and died.",
   "Le remettre de garde ce soir": "Put him back on watch tonight",
-  "Vous avez laissé dormir le garde Josselin. Sa fille guérit, et il a repris son poste.": "You let Guard Josselin sleep. His daughter is healing, and he is back at his post.",
+  "Vous avez laissé dormir le garde Landry. Sa fille guérit, et il a repris son poste.": "You let Guard Landry sleep. His daughter is healing, and he is back at his post.",
   "Payer un remplaçant, le faire dormir": "Pay a replacement, let him sleep",
-  "Vous avez renvoyé le garde Josselin chez lui. Il ne dort toujours pas, et sa fille se cache quand il rentre.": "You sent Guard Josselin home. He still does not sleep, and his daughter hides when he comes in.",
+  "Vous avez renvoyé le garde Landry chez lui. Il ne dort toujours pas, et sa fille se cache quand il rentre.": "You sent Guard Landry home. He still does not sleep, and his daughter hides when he comes in.",
   "Le renvoyer chez lui sans aide": "Send him home without help",
   "Neuf nuits de garde": "Nine Nights on Watch",
-  "Le garde Josselin surveille la porte depuis neuf nuits, sans dormir. Hier, il a pris sa fille pour une morte et l'a blessée avec sa lance.": "Guard Josselin has watched the gate for nine nights without sleep. Yesterday he took his daughter for one of the dead and wounded her with his spear.",
+  "Le garde Landry surveille la porte depuis neuf nuits, sans dormir. Hier, il a pris sa fille pour une morte et l'a blessée avec sa lance.": "Guard Landry has watched the gate for nine nights without sleep. Yesterday he took his daughter for one of the dead and wounded her with his spear.",
   "Vous avez chassé la vieille Perrine pour calmer la foule. On a retrouvé son corps sur la route.": "You banished old Perrine to calm the crowd. Her body was found on the road.",
   "Chasser la vieille Perrine en public": "Banish old Perrine in public",
   "Vous avez logé la vieille Perrine près des gardes. Elle dort enfin, et la foule ne l'accuse plus.": "You housed old Perrine near the guards. She sleeps at last, and the crowd no longer blames her.",

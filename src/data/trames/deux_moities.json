@@ -1,6 +1,6 @@
 {
  "id": "deux_moities",
- "revision": 12,
+ "revision": 13,
  "famille": "etendre",
  "titre": "La route d'Hautecombe",
  "synopsis": "Vos terres sont coupées en deux, et la route qui les reliait n'est plus à vous. Hautecombe tient encore, de l'autre côté.",
@@ -582,14 +582,14 @@
   },
   {
    "id": "dm_guide",
-   "t": "Le raccourci de la passeuse Tiphaine",
+   "t": "Le raccourci de la passeuse Judith",
    "th": "com",
    "ty": "F",
    "an": [
     1,
     5
    ],
-   "tx": "La passeuse Tiphaine guide des gens par les fossés, la nuit, contre tout ce qu'ils ont. Elle offre son chemin en échange de la corde qui l'attend.",
+   "tx": "La passeuse Judith guide des gens par les fossés, la nuit, contre tout ce qu'ils ont. Elle offre son chemin en échange de la corde qui l'attend.",
    "o": [
     [
      "Prendre sa carte et la livrer",
@@ -604,7 +604,7 @@
       },
       "role": "dur",
       "retour": {
-       "texte": "Vous avez livré la passeuse Tiphaine avec sa carte. Ceux qui fuyaient grâce à elle sont pris au piège, et ils vous accusent.",
+       "texte": "Vous avez livré la passeuse Judith avec sa carte. Ceux qui fuyaient grâce à elle sont pris au piège, et ils vous accusent.",
        "jours": [
         15,
         30
@@ -627,7 +627,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "La passeuse Tiphaine vous guide par les fossés. Cette nuit, elle a ramené deux habitants d'Hautecombe.",
+       "texte": "La passeuse Judith vous guide par les fossés. Cette nuit, elle a ramené deux habitants d'Hautecombe.",
        "jours": [
         15,
         30
@@ -648,7 +648,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Vous avez renvoyé la passeuse Tiphaine dans ses fossés. On l'a pendue près de la route, avec sa lanterne.",
+       "texte": "Vous avez renvoyé la passeuse Judith dans ses fossés. On l'a pendue près de la route, avec sa lanterne.",
        "jours": [
         15,
         30
@@ -822,8 +822,8 @@
   "Célébrer et garder les sacs": "Hold it and keep the sacks",
   "Payer les sacs, annuler la noce": "Pay the sacks, cancel the wedding",
   "Laisser les familles s'arranger": "Let the families settle it",
-  "Le raccourci de la passeuse Tiphaine": "The Smuggler Tiphaine's Shortcut",
-  "La passeuse Tiphaine guide des gens par les fossés, la nuit, contre tout ce qu'ils ont. Elle offre son chemin en échange de la corde qui l'attend.": "The smuggler Tiphaine takes people through the ditches at night for all they own. She offers her route in exchange for the rope awaiting her.",
+  "Le raccourci de la passeuse Judith": "The Smuggler Judith's Shortcut",
+  "La passeuse Judith guide des gens par les fossés, la nuit, contre tout ce qu'ils ont. Elle offre son chemin en échange de la corde qui l'attend.": "The smuggler Judith takes people through the ditches at night for all they own. She offers her route in exchange for the rope awaiting her.",
   "Prendre sa carte et la livrer": "Take her map, hand her over",
   "Échanger sa grâce contre le chemin": "Trade a pardon for the route",
   "La renvoyer à ses fossés": "Send her back to her ditches",
@@ -856,9 +856,9 @@
   "Vous avez fondu l'or du brigand Bérenger sans le trier. Une femme cherche son alliance de maison en maison.": "You melted down the brigand Bérenger's gold without sorting it. A woman is looking for her ring from house to house.",
   "L'alliance et les boutons ont été rendus. Un père a recousu les quatre boutons sur un manteau trop petit.": "The ring and the buttons were returned. A father sewed the four buttons back on a coat that is too small.",
   "Vous n'avez pas ouvert le sac du brigand Bérenger. Il en a apporté un deuxième, et celui-là est mouillé.": "You did not open the brigand Bérenger's sack. He brought a second one, and this one is wet.",
-  "Vous avez livré la passeuse Tiphaine avec sa carte. Ceux qui fuyaient grâce à elle sont pris au piège, et ils vous accusent.": "You handed over the smuggler Tiphaine along with her map. Those who fled with her help are trapped, and they blame you.",
-  "La passeuse Tiphaine vous guide par les fossés. Cette nuit, elle a ramené deux habitants d'Hautecombe.": "The smuggler Tiphaine guides you through the ditches. Last night she brought back two people from Hautecombe.",
-  "Vous avez renvoyé la passeuse Tiphaine dans ses fossés. On l'a pendue près de la route, avec sa lanterne.": "You sent the smuggler Tiphaine back to her ditches. She was hanged by the road, with her lantern.",
+  "Vous avez livré la passeuse Judith avec sa carte. Ceux qui fuyaient grâce à elle sont pris au piège, et ils vous accusent.": "You handed over the smuggler Judith along with her map. Those who fled with her help are trapped, and they blame you.",
+  "La passeuse Judith vous guide par les fossés. Cette nuit, elle a ramené deux habitants d'Hautecombe.": "The smuggler Judith guides you through the ditches. Last night she brought back two people from Hautecombe.",
+  "Vous avez renvoyé la passeuse Judith dans ses fossés. On l'a pendue près de la route, avec sa lanterne.": "You sent the smuggler Judith back to her ditches. She was hanged by the road, with her lantern.",
   "Vous avez fait sauver le sel d'abord. Quand on a soulevé la charrette, le charretier ne parlait plus.": "You had the salt saved first. When the cart was lifted, the carter was no longer speaking.",
   "Vos planches ont sauvé le charretier. Il marche avec une canne, et il compte encore son sel.": "Your planks saved the carter. He walks with a cane, and still counts his salt.",
   "Vous avez attendu le dégel pour le charretier. Il est mort sous sa charrette, avant la fin de la semaine.": "You waited for the thaw to free the carter. He died under his cart before the week was out."

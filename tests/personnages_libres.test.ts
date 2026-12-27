@@ -8,7 +8,7 @@ import SECRETS from "../src/data/lieux_secrets.json";
 import { EV_INFLUENCE } from "../src/data/scenarios/influence";
 import { SUITES_LIBRES, versionLibre } from "../src/data/scenarios/influence_libre";
 import { EV_GENERIQUES } from "../src/data/scenarios/generiques";
-import { NOMS_CAMPAGNE, NOMS_LIEUX_LIBRES, TITRES_LIBRES } from "./noms_libres";
+import { NOMS_CAMPAGNE, NOMS_DE_FAMILLE, NOMS_LIEUX_LIBRES, NOMS_RETIRES, TITRES_LIBRES, tropProches } from "./noms_libres";
 
 /** Tous les textes d'un objet, sans les notes de travail ni la table anglaise. */
 function textes(v: unknown, out: string[] = []): string[] {
@@ -34,7 +34,7 @@ test("les suites d'influence remplacées existent toujours dans la campagne", ()
 test("partie libre : chaque personnage nommé a son titre ou son métier dès la première mention", () => {
   for (const t of LIBRES) for (const [n, titres] of Object.entries(TITRES_LIBRES)) {
     const i = t.search(mot(n));
-    if (i < 0 || t.slice(0, i).endsWith("bourg d'")) continue;
+    if (i < 0 || t.slice(0, i).endsWith("bourg de ")) continue;
     assert.ok(titres.some((x) => t.slice(0, i).toLowerCase().endsWith(`${x} `)), `${n} sans titre : ${t}`);
   }
 });
@@ -45,4 +45,17 @@ test("partie libre : tout nom propre est déclaré (personnage avec son titre, o
   // au milieu d'une phrase, une majuscule signale un nom propre
   for (const t of LIBRES) for (const m of t.matchAll(/(?<=[\p{L},;’'] ?)(?<![\p{L}-])\p{Lu}\p{Ll}+(?:-\p{L}+)*/gu)) if (!connus.has(m[0])) inconnus.add(`${m[0]} (${t})`);
   assert.deepEqual([...inconnus], []);
+});
+
+test("partie libre : aucun prénom retiré, même dans une note ou en anglais", () => {
+  const brut = JSON.stringify([TRAMES, COMMUNS, SECRETS]);
+  for (const n of NOMS_RETIRES) assert.ok(!mot(n).test(brut), `${n} : ${brut.slice(Math.max(0, brut.search(mot(n)) - 60)).slice(0, 160)}`);
+});
+
+test("prénoms : deux personnages n'ont jamais des prénoms trop proches, campagnes comprises (D235)", () => {
+  assert.ok(tropProches("Isaut", "Ysolde") && tropProches("Ysault", "Ysolde"), "le cas signalé par Thomas doit être refusé");
+  const noms = [...NOMS_CAMPAGNE.filter((n) => !NOMS_DE_FAMILLE.includes(n)), ...Object.keys(TITRES_LIBRES)];
+  const refus: string[] = [];
+  noms.forEach((a, i) => noms.slice(i + 1).forEach((b) => { const r = tropProches(a, b); if (r) refus.push(`${a} et ${b} : ${r}`); }));
+  assert.deepEqual(refus, []);
 });

@@ -1,6 +1,6 @@
 {
  "id": "porte",
- "revision": 9,
+ "revision": 10,
  "famille": "enqueter",
  "titre": "Qui a ouvert la porte ?",
  "synopsis": "Cette nuit, quelqu'un a ouvert la porte de l'intérieur, et rien n'a été volé. Trois personnes avaient la clé, dont une qui est morte.",
@@ -588,10 +588,10 @@
     1,
     5
    ],
-   "tx": "La foule veut un coupable avant ce soir, et soupçonne la cuisinière Perrette. Elle est venue se défendre avec ses deux filles.",
+   "tx": "La foule veut un coupable avant ce soir, et soupçonne la cuisinière Denise. Elle est venue se défendre avec ses deux filles.",
    "o": [
     [
-     "Accuser la cuisinière Perrette",
+     "Accuser la cuisinière Denise",
      {},
      {
       "p": -3,
@@ -722,7 +722,7 @@
     1,
     5
    ],
-   "tx": "La cuisinière Perrette est aux fers depuis dix jours, et la porte s'est encore ouverte cette nuit. Elle est donc innocente, et ses filles demandent à la voir.",
+   "tx": "La cuisinière Denise est aux fers depuis dix jours, et la porte s'est encore ouverte cette nuit. Elle est donc innocente, et ses filles demandent à la voir.",
    "o": [
     [
      "Enfermer aussi les filles",
@@ -735,7 +735,7 @@
      {
       "role": "dur",
       "retour": {
-       "texte": "Vous avez enfermé les filles de la cuisinière Perrette avec elle. La plus jeune apprend à parler dans une cellule.",
+       "texte": "Vous avez enfermé les filles de la cuisinière Denise avec elle. La plus jeune apprend à parler dans une cellule.",
        "jours": [
         15,
         30
@@ -754,7 +754,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "La cuisinière Perrette est libre, avec ses filles. Elle a dépensé votre bourse pour une serrure à leur porte.",
+       "texte": "La cuisinière Denise est libre, avec ses filles. Elle a dépensé votre bourse pour une serrure à leur porte.",
        "jours": [
         15,
         30
@@ -771,7 +771,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "La cuisinière Perrette est toujours aux fers, et tout le monde sait qu'elle est innocente. Ses filles dorment contre le mur.",
+       "texte": "La cuisinière Denise est toujours aux fers, et tout le monde sait qu'elle est innocente. Ses filles dorment contre le mur.",
        "jours": [
         15,
         30
@@ -1053,12 +1053,12 @@
   "Laisser les tombes ouvertes": "Leave the graves open",
   "La clé du portier Anselme est sous la glace de la mare, dans la main d'un enfant noyé. Au pays, on n'a signalé aucune disparition.": "Gatekeeper Anselme's key lies under the ice of the pond, in the hand of a drowned child. No one in the land has been reported missing.",
   "Prendre la clé, laisser l'enfant": "Take the key, leave the child",
-  "La foule veut un coupable avant ce soir, et soupçonne la cuisinière Perrette. Elle est venue se défendre avec ses deux filles.": "The crowd wants a culprit before tonight, and suspects Cook Perrette. She has come to defend herself with her two daughters.",
-  "Accuser la cuisinière Perrette": "Accuse Cook Perrette",
+  "La foule veut un coupable avant ce soir, et soupçonne la cuisinière Denise. Elle est venue se défendre avec ses deux filles.": "The crowd wants a culprit before tonight, and suspects Cook Denise. She has come to defend herself with her two daughters.",
+  "Accuser la cuisinière Denise": "Accuse Cook Denise",
   "La foule a choisi un coupable sans vous. Elle a tué un boiteux, qui n'avait pas pu s'enfuir.": "The crowd chose a culprit without you. It killed a lame man, who had not been able to run away.",
   "À minuit, le portier Anselme, pourtant mort, ouvre la porte devant vous. D'autres morts attendent derrière lui, et il vous salue par votre nom.": "At midnight Gatekeeper Anselme, though he is dead, opens the gate in front of you. More of the dead wait behind him, and he greets you by name.",
   "Le laisser ouvrir": "Let him open it",
-  "La cuisinière Perrette est aux fers depuis dix jours, et la porte s'est encore ouverte cette nuit. Elle est donc innocente, et ses filles demandent à la voir.": "Cook Perrette has been in irons for ten days, and the gate opened again last night. So she is innocent, and her daughters ask to see her.",
+  "La cuisinière Denise est aux fers depuis dix jours, et la porte s'est encore ouverte cette nuit. Elle est donc innocente, et ses filles demandent à la voir.": "Cook Denise has been in irons for ten days, and the gate opened again last night. So she is innocent, and her daughters ask to see her.",
   "Cette nuit, on a graissé tous les gonds du pays, jusqu'à ceux des maisons. Le boucher a reconnu de la graisse humaine.": "Last night every hinge in the land was greased, even those of the houses. The butcher recognised human fat.",
   "Ne plus en parler": "Say no more about it",
   "Les nobles ont posé onze verrous sur leur maison, et laissé leur vieille nourrice dehors. Elle a perdu la raison, et dort contre leur porte.": "The nobles have put eleven bolts on their house, and left their old nurse outside. She has lost her mind, and sleeps against their door.",
@@ -1075,9 +1075,9 @@
   "Vous avez donné sa veuve au portier mort. Ils ouvrent la porte ensemble, maintenant.": "You gave the dead gatekeeper his widow. They open the gate together now.",
   "Vous avez relevé le portier Anselme de son service. Il a posé ses clés, et il s'est couché dans sa tombe.": "You relieved Gatekeeper Anselme of his duty. He put down his keys, and lay down in his grave.",
   "Vous avez laissé le portier Anselme ouvrir la porte. Les morts sont entrés, et chacun a retrouvé sa maison.": "You let Gatekeeper Anselme open the gate. The dead came in, and each one found his own house.",
-  "Vous avez enfermé les filles de la cuisinière Perrette avec elle. La plus jeune apprend à parler dans une cellule.": "You locked up Cook Perrette's daughters with her. The youngest is learning to talk in a cell.",
-  "La cuisinière Perrette est libre, avec ses filles. Elle a dépensé votre bourse pour une serrure à leur porte.": "Cook Perrette is free, with her daughters. She spent your purse on a lock for their door.",
-  "La cuisinière Perrette est toujours aux fers, et tout le monde sait qu'elle est innocente. Ses filles dorment contre le mur.": "Cook Perrette is still in irons, and everyone knows she is innocent. Her daughters sleep against the wall.",
+  "Vous avez enfermé les filles de la cuisinière Denise avec elle. La plus jeune apprend à parler dans une cellule.": "You locked up Cook Denise's daughters with her. The youngest is learning to talk in a cell.",
+  "La cuisinière Denise est libre, avec ses filles. Elle a dépensé votre bourse pour une serrure à leur porte.": "Cook Denise is free, with her daughters. She spent your purse on a lock for their door.",
+  "La cuisinière Denise est toujours aux fers, et tout le monde sait qu'elle est innocente. Ses filles dorment contre le mur.": "Cook Denise is still in irons, and everyone knows she is innocent. Her daughters sleep against the wall.",
   "Vous avez vendu la graisse retrouvée sur les gonds. L'acheteur en a fait des bougies, et elles éclairent votre temple.": "You sold the grease found on the hinges. The buyer made candles from it, and they light your temple.",
   "Les gonds sont propres, et les portes grincent de nouveau. Les habitants dorment mieux avec ce bruit.": "The hinges are clean, and the doors creak again. People sleep better with that noise.",
   "Vous n'avez rien dit sur la graisse des gonds. Cette nuit, la porte s'est ouverte sans un bruit.": "You said nothing about the grease on the hinges. Last night the gate opened without a sound.",

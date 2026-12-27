@@ -1,6 +1,6 @@
 {
  "id": "village",
- "revision": 2,
+ "revision": 3,
  "famille": "enqueter",
  "rythme": "etapes",
  "titre": "Le village rayé des cartes",
@@ -280,7 +280,7 @@
     1,
     5
    ],
-   "tx": "Le vieux Fulbert connaît le nom gratté, et il refuse de le dire. Il se met à trembler quand vous regardez sa petite-fille.",
+   "tx": "Le vieux Léonard connaît le nom gratté, et il refuse de le dire. Il se met à trembler quand vous regardez sa petite-fille.",
    "o": [
     [
      "Menacer sa petite-fille",
@@ -295,7 +295,7 @@
       },
       "morts": 1,
       "retour": {
-       "texte": "Vous avez menacé la petite-fille du vieux Fulbert. Il a tout dit et tout donné, puis il s'est pendu.",
+       "texte": "Vous avez menacé la petite-fille du vieux Léonard. Il a tout dit et tout donné, puis il s'est pendu.",
        "jours": [
         30,
         45
@@ -318,7 +318,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Vous avez laissé du temps au vieux Fulbert. Il a parlé d'Orsange toute une nuit, et il a pleuré.",
+       "texte": "Vous avez laissé du temps au vieux Léonard. Il a parlé d'Orsange toute une nuit, et il a pleuré.",
        "jours": [
         30,
         45
@@ -910,14 +910,14 @@
   "Explorer Orsange, le village rayé des cartes": "Explore Orsange, the village struck from the maps",
   "Revendiquer Orsange, pour le remettre sur les cartes": "Claim Orsange, to put it back on the maps",
   "Détruire les morts d'Orsange, qui marchent sur la citadelle": "Destroy the dead of Orsange, marching on the citadel",
-  "Vous avez menacé la petite-fille du vieux Fulbert. Il a tout dit et tout donné, puis il s'est pendu.": "You threatened old Fulbert's granddaughter. He told all and gave all, then hanged himself.",
+  "Vous avez menacé la petite-fille du vieux Léonard. Il a tout dit et tout donné, puis il s'est pendu.": "You threatened old Léonard's granddaughter. He told all and gave all, then hanged himself.",
   "Menacer sa petite-fille": "Threaten his granddaughter",
-  "Vous avez laissé du temps au vieux Fulbert. Il a parlé d'Orsange toute une nuit, et il a pleuré.": "You gave old Fulbert time. He talked about Orsange for a whole night, and he wept.",
+  "Vous avez laissé du temps au vieux Léonard. Il a parlé d'Orsange toute une nuit, et il a pleuré.": "You gave old Léonard time. He talked about Orsange for a whole night, and he wept.",
   "Le chauffer, et attendre qu'il parle": "Keep him warm, and wait until he talks",
   "Vous avez interdit de parler du village. Le nom d'Orsange apparaît chaque matin sur une porte différente.": "You forbade all talk of the village. Every morning, the name Orsange appears on a different door.",
   "Interdire qu'on en parle": "Forbid all talk of it",
   "Celui qui sait": "The One Who Knows",
-  "Le vieux Fulbert connaît le nom gratté, et il refuse de le dire. Il se met à trembler quand vous regardez sa petite-fille.": "Old Fulbert knows the scratched-out name, and he refuses to say it. He starts to tremble when you look at his granddaughter.",
+  "Le vieux Léonard connaît le nom gratté, et il refuse de le dire. Il se met à trembler quand vous regardez sa petite-fille.": "Old Léonard knows the scratched-out name, and he refuses to say it. He starts to tremble when you look at his granddaughter.",
   "Vendre la page à ceux qu'elle accuse": "Sell the page to those it accuses",
   "La faire lire sur la place": "Have it read out in the square",
   "Recoller la page": "Glue the page back",

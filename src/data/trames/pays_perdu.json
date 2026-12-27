@@ -3,7 +3,7 @@
  "lunes_calendrier": {
   "continuer": true
  },
- "revision": 12,
+ "revision": 13,
  "famille": "reprendre",
  "titre": "Le pays perdu",
  "synopsis": "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. On ne bâtira rien avant d'avoir repris.",
@@ -70,7 +70,7 @@
    "pas_lac": true,
    "possede": false,
    "voisine_de": "@village",
-   "nom": "Le bourg d'Ermeline"
+   "nom": "Le bourg de Clémence"
   },
   {
    "id": "retour",
@@ -110,7 +110,7 @@
   },
   {
    "id": "pp_bourg",
-   "texte": "Chasser les morts du bourg d'Ermeline, puis le revendiquer",
+   "texte": "Chasser les morts du bourg de Clémence, puis le revendiquer",
    "categorie": "mil",
    "difficulte": 3,
    "mesure": {
@@ -180,14 +180,14 @@
  "evenements": [
   {
    "id": "pp_clefs",
-   "t": "Le trousseau de la vieille Ermeline",
+   "t": "Le trousseau de la vieille Clémence",
    "th": "com",
    "ty": "K",
    "an": [
     1,
     5
    ],
-   "tx": "La vieille Ermeline porte les clés de onze maisons perdues. Chaque soir, elle appelle les familles par leur nom, et sept ne répondent plus.",
+   "tx": "La vieille Clémence porte les clés de onze maisons perdues. Chaque soir, elle appelle les familles par leur nom, et sept ne répondent plus.",
    "o": [
     [
      "Donner les sept maisons aux soldats",
@@ -225,7 +225,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Une des sept familles disparues est rentrée. La vieille Ermeline lui a rendu les clés de sa maison.",
+       "texte": "Une des sept familles disparues est rentrée. La vieille Clémence lui a rendu les clés de sa maison.",
        "jours": [
         30,
         45
@@ -246,7 +246,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Vous avez pris les clés de la vieille Ermeline. Chaque soir, elle appelle encore les familles disparues.",
+       "texte": "Vous avez pris les clés de la vieille Clémence. Chaque soir, elle appelle encore les familles disparues.",
        "jours": [
         30,
         45
@@ -598,7 +598,7 @@
     1,
     5
    ],
-   "tx": "Le soldat Raoul a déserté le jour où le pays est tombé. Il revient vendre ce qu'il sait des ennemis, et demande si sa sœur est vivante.",
+   "tx": "Le soldat le déserteur Raoul a déserté le jour où le pays est tombé. Il revient vendre ce qu'il sait des ennemis, et demande si sa sœur est vivante.",
    "o": [
     [
      "L'envoyer en tête, sans arme",
@@ -900,12 +900,12 @@
    }
   ]
  },
- "fin_texte": "Le bourg a tenu, et la vieille Ermeline a ouvert la dernière maison avec ses clés. Cette fois, personne ne repart.",
+ "fin_texte": "Le bourg a tenu, et la vieille Clémence a ouvert la dernière maison avec ses clés. Cette fois, personne ne repart.",
  "en": {
   "Le pays perdu": "The Lost Land",
   "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. On ne bâtira rien avant d'avoir repris.": "You have a citadel left, and the keys to houses others have moved into. Nothing gets built until it is won back.",
-  "Le trousseau de la vieille Ermeline": "Old Ermeline's Keys",
-  "La vieille Ermeline porte les clés de onze maisons perdues. Chaque soir, elle appelle les familles par leur nom, et sept ne répondent plus.": "Old Ermeline carries the keys to eleven lost houses. Each evening she calls the families by name, and seven no longer answer.",
+  "Le trousseau de la vieille Clémence": "Old Clémence's Keys",
+  "La vieille Clémence porte les clés de onze maisons perdues. Chaque soir, elle appelle les familles par leur nom, et sept ne répondent plus.": "Old Clémence carries the keys to eleven lost houses. Each evening she calls the families by name, and seven no longer answer.",
   "Donner les sept maisons aux soldats": "Give soldiers the seven houses",
   "Lui promettre la première maison": "Promise her the first house",
   "Lui prendre le trousseau": "Take the keys from her",
@@ -927,17 +927,17 @@
   "L'enseigne de l'auberge": "The Inn Sign",
   "Le remettre au travail demain": "Put him to work tomorrow",
   "Lui rebâtir un toit": "Rebuild a roof for him",
-  "Chasser les morts du bourg d'Ermeline, puis le revendiquer": "Drive the dead from Ermeline's Town, then claim it",
+  "Chasser les morts du bourg de Clémence, puis le revendiquer": "Drive the dead from Clémence's Town, then claim it",
   "Chasser les morts de la ferme aux six couverts, puis la revendiquer": "Drive the dead from Six Plates Farm, then claim it",
   "Chasser les morts du village du puits, puis le revendiquer": "Drive the dead from Well Village, then claim it",
   "La ferme aux six couverts": "Six Plates Farm",
   "Le village du puits": "Well Village",
-  "Le bourg d'Ermeline": "Ermeline's Town",
+  "Le bourg de Clémence": "Clémence's Town",
   "Lui faire dire où est le coffre": "Make her say where the chest is",
-  "Le bourg est repris, et la vieille Ermeline a ouvert la dernière maison avec ses clés. Les familles qui restent peuvent rentrer chez elles.": "The town is won back, and old Ermeline has opened the last house with her keys. The families who remain can go home.",
+  "Le bourg est repris, et la vieille Clémence a ouvert la dernière maison avec ses clés. Les familles qui restent peuvent rentrer chez elles.": "The town is won back, and old Clémence has opened the last house with her keys. The families who remain can go home.",
   "Une des sept familles disparues est rentrée. Des soldats occupent sa maison, et elle dort dehors.": "One of the seven missing families has come home. Soldiers are living in its house, and it sleeps outside.",
-  "Une des sept familles disparues est rentrée. La vieille Ermeline lui a rendu les clés de sa maison.": "One of the seven missing families has come home. Old Ermeline gave it back the keys to its house.",
-  "Vous avez pris les clés de la vieille Ermeline. Chaque soir, elle appelle encore les familles disparues.": "You took old Ermeline's keys. Every evening, she still calls out to the missing families.",
+  "Une des sept familles disparues est rentrée. La vieille Clémence lui a rendu les clés de sa maison.": "One of the seven missing families has come home. Old Clémence gave it back the keys to its house.",
+  "Vous avez pris les clés de la vieille Clémence. Chaque soir, elle appelle encore les familles disparues.": "You took old Clémence's keys. Every evening, she still calls out to the missing families.",
   "Vous avez forcé la fille de la ferme à dire où était le coffre. Depuis, elle crie toutes les nuits.": "You forced the girl from the farm to say where the chest was. Since then, she has screamed every night.",
   "La fille de la ferme vit dans une nouvelle famille. Elle met encore la table pour ses parents morts.": "The girl from the farm lives with a new family. She still lays the table for her dead parents.",
   "Vous avez laissé la fille de la ferme sous son plancher. Elle s'est enfuie seule, une nuit.": "You left the girl from the farm under her floor. One night, she ran away alone.",
@@ -951,7 +951,7 @@
   "Payer des tombes et un office": "Pay for graves and rites",
   "Quatre familles rentrent au pays, leurs lits sur le dos, et demandent un toit. Un des lits est vide : l'enfant est mort en route.": "Four families are coming home, beds on their backs, and ask for a roof. One of the beds is empty: the child died on the way.",
   "Ne garder que les travailleurs": "Keep only the workers",
-  "Le soldat Raoul a déserté le jour où le pays est tombé. Il revient vendre ce qu'il sait des ennemis, et demande si sa sœur est vivante.": "The soldier Raoul deserted the day the land fell. He has come back to sell what he knows of the enemy, and asks whether his sister is alive.",
+  "Le soldat le déserteur Raoul a déserté le jour où le pays est tombé. Il revient vendre ce qu'il sait des ennemis, et demande si sa sœur est vivante.": "The soldier the deserter Raoul deserted the day the land fell. He has come back to sell what he knows of the enemy, and asks whether his sister is alive.",
   "Le livrer à la foule": "Hand him to the crowd",
   "On a repêché l'aubergiste dans la rivière, attaché à son enseigne avec ses deux filles. Lui seul respire encore.": "The innkeeper was pulled from the river, tied to his inn sign with his two daughters. He alone is still breathing.",
   "Le laisser sur la rive": "Leave him on the bank",
@@ -961,7 +961,7 @@
   "Les laisser repartir": "Let them leave",
   "Avant la bataille": "Before the Battle",
   "Les morts reviennent vers le bourg. Les familles rentrées chez elles demandent si elles doivent se battre, se cacher ou repartir.": "The dead are coming back towards the town. The families who returned ask whether they should fight, hide or leave again.",
-  "Le bourg a tenu, et la vieille Ermeline a ouvert la dernière maison avec ses clés. Cette fois, personne ne repart.": "The town held, and old Ermeline opened the last house with her keys. This time, nobody is leaving.",
+  "Le bourg a tenu, et la vieille Clémence a ouvert la dernière maison avec ses clés. Cette fois, personne ne repart.": "The town held, and old Clémence opened the last house with her keys. This time, nobody is leaving.",
   "Vous avez comblé le puits sur les os. Les veuves y jettent des fleurs, et elles crachent devant votre porte.": "You filled in the well over the bones. The widows throw flowers on it, and spit at your door.",
   "Les hommes du puits ont chacun une tombe. Les veuves ont reconnu les alliances, et elles ont mis les noms.": "The men from the well each have a grave. The widows recognised the rings, and put up the names.",
   "Vous avez fait tirer l'eau du puits aux os. La fièvre est dans le village, et il faut nourrir les malades.": "You had water drawn from the well of bones. Fever has reached the village, and the sick must be fed.",
