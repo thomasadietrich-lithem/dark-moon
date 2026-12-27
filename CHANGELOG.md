@@ -1,6 +1,6 @@
 # Journal des versions
 
-## Prochain export
+## 0.0.456
 - D176 bis (Thomas, 27/12 : « la citadelle, l'âge 5, on a perdu les maisons ») : la citadelle de l'âge V garde ses maisons ; même centre à tous les âges (fil BÂTIMENTS).
 - D183 (Thomas, 27/12 : « Oui, tout corriger ») : crédits complétés en FR et EN (illustrations créées avec une IA, Gemini ; cor « Horn 2 », Pixabay ; Haunting Piano retiré, plus joué) ; les morceaux Pixabay ne sont plus des MP3 lisibles dans le dépôt et sur la page (fichiers .dmz que seul le jeu relit, scripts/sons/emballer.mjs) ; tension_1 et tension_2 retirés ; licence OFL complète de chaque police dans art/polices ; plus aucune mention d'After Inc. dans le code et les documents (sauf la consigne de CLAUDE.md) ; en.ts.orig retiré.
 
