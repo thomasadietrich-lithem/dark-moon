@@ -1,7 +1,7 @@
 # Journal des versions
 
 ## Prochain export
-- D242 suite (Thomas, 28/12) : figurines v5, à peu près à la surface de la 0.0.461 ; hommes en quinconce sur deux files et duels sur un cercle qui tourne lentement : ils ne se cognent plus
+- D242 suite (Thomas, 28/12) : figurines v5, à peu près à la surface de la 0.0.461 ; hommes en quinconce sur deux files et duels semés dans toute la mêlée, chacun à sa place : ils ne se cognent plus
 - D257 (Thomas, 28/12) : la jauge de la Peur ne clignote plus sans fin à 70 et 90 ; elle pulse quelques fois, puis garde une lueur fixe
 - D242 (Thomas, 28/12 13 h 10, « ils gigotent les uns sur les autres ») : figurines v4 de TROUPES, à peu près à la taille d'avant la 0.0.462 (hommes ×0,8, porteurs ×0,88, escouades ×0,85) ; ombre réduite d'autant.
 - D247 (Thomas, 28/12 13 h 14 et 13 h 18, « au moment du combat, mes troupes retombe au precedent design », « Mes soldats sont niveau 2 par défaut ») : la carte dessinait les escouades avec les figurines du rang au-dessus de leur vrai rang (soldats au lieu de la milice sans Armes II), le combat avec le vrai rang. Le vrai rang (force, hommes, prix) était juste. Un seul calcul du rang désormais (src/core/rangs.ts), avec un test.

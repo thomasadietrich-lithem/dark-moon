@@ -467,6 +467,27 @@ export interface Melee {
 }
 
 /** Mêlée éclatée au centre d'une case. */
+/** D242 « duels semés » (fil TROUPES, 28/12) : places fixes des duels, semées dans toute la mêlée, centre compris, assez
+ * loin les unes des autres pour que les paires ne se cognent pas ; calculées une fois par mêlée. */
+const PLACES_DUELS = new Map<string, [number, number][]>();
+function placesDuels(tuile: number, duels: number, R: number, larg: number): [number, number][] {
+  const cle = `${tuile}:${duels}:${Math.round(R)}:${Math.round(larg * 10)}`;
+  const deja = PLACES_DUELS.get(cle);
+  if (deja) return deja;
+  let Rx = Math.max(R, 1.6 * larg * Math.sqrt(duels));
+  const out: [number, number][] = [];
+  for (let k = 1; out.length < duels && k < 2000; k++) {
+    const a = hash(tuile * 7 + k * 13) * Math.PI * 2, r = Math.sqrt(hash(tuile * 11 + k * 29)) * Rx;
+    const x = Math.cos(a) * r, y = Math.sin(a) * r * 0.65;
+    if (out.every(([u, v]) => ((x - u) / (2.5 * larg)) ** 2 + ((y - v) / (1.15 * larg)) ** 2 >= 1)) out.push([x, y]);
+    if (k % 40 === 0) Rx *= 1.08;
+  }
+  while (out.length < duels) out.push([0, 0]);
+  if (PLACES_DUELS.size > 200) PLACES_DUELS.clear();
+  PLACES_DUELS.set(cle, out);
+  return out;
+}
+
 export function dessinerMelee(g: Ctx, m: Melee, t: number, px: number, fantomes: Map<string, number>, dansCase: (x: number, y: number) => boolean): void {
   const chaos = Math.max(2, m.groupes);
   const R = 10 + 6 * chaos;
@@ -484,14 +505,13 @@ export function dessinerMelee(g: Ctx, m: Melee, t: number, px: number, fantomes:
     return [x, y];
   };
   const duels = Math.max(m.hommesA, m.hommesE);
-  // D242 (fil TROUPES, 28/12) : les duels gardent leur place sur un cercle qui tourne lentement, espacés d'après la
-  // largeur réelle des figures (plus de saut d'un point à l'autre, qui faisait se cogner les paires)
+  // D242 (fil TROUPES, 28/12) : chaque duel garde sa place, semée dans la mêlée et espacée d'après la largeur réelle des
+  // figures (plus de saut d'un point à l'autre, qui faisait se cogner les paires) ; il ne fait que bouger un peu sur place
   const largM = Math.max(META.images[`${m.typeA}_homme0`]?.w ?? 0, META.images[`${m.typeE}_homme0`]?.w ?? 0) * K * 0.55 || 4;
-  const rr = duels <= 1 ? 0 : Math.max(R * 0.55, (largM * 2.4 * duels) / (2 * Math.PI));
   void periode;
+  const places = placesDuels(m.tuile, duels, R, largM);
   for (let i = 0; i < duels; i++) {
-    const ang = (i / duels) * Math.PI * 2 + t * 0.15;
-    let cx = m.x + Math.cos(ang) * rr, cy = m.y + Math.sin(ang) * rr * 0.65;
+    let cx = m.x + places[i][0] + Math.sin(t * 0.7 + i * 2.1) * 0.5, cy = m.y + places[i][1] + Math.cos(t * 0.6 + i * 1.3) * 0.3;
     for (let k = 0; k < 4 && !dansCase(cx, cy); k++) { cx = m.x + (cx - m.x) * 0.55; cy = m.y + (cy - m.y) * 0.55; }
     const ecart = largM * 0.58 + Math.sin(t * 6 + i) * 0.4;
     // entrée en mêlée (Thomas, 2026-12-17) : chaque homme part de la place de son camp et court vers son duel,
