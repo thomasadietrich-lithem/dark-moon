@@ -1,10 +1,13 @@
 # Journal des versions
 
-## Prochain export
+## 0.0.464
+- Contrôle du 28/12 (parties libres 28 et 36) : une escouade sautait au-dessus de l'eau. Le tracé d'une marche est maintenant figé tant que ses deux bouts ne bougent pas, et une marche dont le chemin n'est pas encore calculé ne fige rien.
+- D259 (Thomas, 28/12 17 h 37 : « Essaie de ne rendre transparente que celle qui serait en collision ») : sur la roue, une petite pastille de recherche ou de construction qui couvre un mot s'efface à moitié ; les autres ne changent pas.
 - D253 (Thomas, 28/12) : une bande qui naît sur une région qu'on voit apparaît sur place (brume noire, puis fondu et taille de 60 à 100 %) au lieu d'arriver d'une région voisine
 - D254 (Thomas, 28/12) : une bande endormie contre nos terres se réveille (œil rouge) et attaque après son annonce, une seule tous les 6 jours ; revendiquer à côté d'une bande la réveille et elle attaque aussitôt, et le bouton « Revendiquer » le dit avant (« Réveille la bande voisine »)
 - D256 (Thomas, 28/12) : dès l'Âge III, la roue propose la recherche de la Tour de guet même sans le Brasero (le Brasero d'abord, la tour à la suite)
 - D242 suite (Thomas, 28/12) : figurines v5, à peu près à la surface de la 0.0.461 ; hommes en quinconce sur deux files et duels sur un cercle qui tourne lentement : ils ne se cognent plus
+## 0.0.463
 - D242 suite (Thomas, 28/12) : figurines v5, à peu près à la surface de la 0.0.461 ; hommes en quinconce sur deux files et duels semés dans toute la mêlée, chacun à sa place : ils ne se cognent plus
 - D257 (Thomas, 28/12) : la jauge de la Peur ne clignote plus sans fin à 70 et 90 ; elle pulse quelques fois, puis garde une lueur fixe
 - D242 (Thomas, 28/12 13 h 10, « ils gigotent les uns sur les autres ») : figurines v4 de TROUPES, à peu près à la taille d'avant la 0.0.462 (hommes ×0,8, porteurs ×0,88, escouades ×0,85) ; ombre réduite d'autant.

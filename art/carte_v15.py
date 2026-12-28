@@ -222,7 +222,8 @@ for i in _pres[: max(2, round(len(_pres) * 0.4))]:
 # retouches de Thomas, case par case (numéro affiché = id + 1), posées après les tirages pour ne rien changer ailleurs
 RETOUCHES = {26: ("pre", "nourriture"),   # 2026-12-17 : « transforme la 27 en champ de blé »
              0: ("argile", "argile"),   # 2026-12-19 (atelier, région 0) : « Transforme la 0 en argilière. »
-             7: ("argile", "argile")}   # 2026-12-19 : « et transforme la 7 en argilière aussi. »
+             7: ("argile", "argile"),   # 2026-12-19 : « et transforme la 7 en argilière aussi. »
+             29: ("bois", "bois")}   # 2026-12-27 (atelier, Avalune complète) : région 29 en bois ; les chapitres 1, 2, 3 et 5 la gardent en friche (cartes.json)
 # variations d'une même île (fil CARTE, Thomas 2026-12-19) : VARIATION=avalune:1 repeint les régions listées dans
 # src/data/cartes.json, garde côtes, fleuves, lacs, régions ET routes (tracé figé de art/export/routes_peintes.json),
 # et écrit seulement le sol des saisons et regions.json dans art/export/cartes/avalune_1/.

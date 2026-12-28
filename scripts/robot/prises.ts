@@ -86,6 +86,9 @@ export interface Profil {
 
 export const PROFILS: Record<string, Profil> = {
   debutant: { nom: "debutant", attention: 6, gestes: 1, prevoyance: 3, urgence: 1, avance: 0, prudence: 0, calcul: false, bruit: 0.35, honnete: true },
+  /** D249 : joueurs qui prennent leur temps, pour étaler les parties de référence (`references.mjs`). */
+  lent: { nom: "lent", attention: 14, gestes: 1, prevoyance: 3, urgence: 1, avance: 0, prudence: 0, calcul: false, bruit: 0.4, honnete: true },
+  distrait: { nom: "distrait", attention: 25, gestes: 1, prevoyance: 2, urgence: 1, avance: 0, prudence: 0, calcul: false, bruit: 0.5, honnete: true },
   moyen: { nom: "moyen", attention: 3, gestes: 2, prevoyance: 5, urgence: 2, avance: 1, prudence: 0.1, calcul: false, bruit: 0.15, honnete: true },
   habile: { nom: "habile", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 2, prudence: 0.25, calcul: true, bruit: 0, honnete: true },
   neutre: { nom: "neutre", attention: 1, gestes: 3, prevoyance: 8, urgence: 4, avance: 2, prudence: 0.25, calcul: true, bruit: 0, neutre: true },

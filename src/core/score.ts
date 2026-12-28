@@ -1,5 +1,6 @@
 /** Score caché d'une partie finie et place par rapport aux autres joueurs (réglages : src/data/comparaison.ts). */
 import { BAREME, DEFAITE_MAX, MORTS_MOITIE, POIDS, VICTOIRE_BASE } from "../data/comparaison";
+import { REFERENCES } from "../data/references";
 
 export interface PartieNotee {
   victoire: boolean;
@@ -35,8 +36,27 @@ export function cleComparaison(mission: number, graine?: number, regent = "gouve
   return graine ? `l${graine}b${BAREME}${r}` : null;
 }
 
-/** Part des joueurs battus, de 1 à 99 ; null s'il n'y a pas de repère, ou personne derrière. `seuils` : 99 scores, du 1er au 99e centile. */
-export function mieuxQue(seuils: number[] | undefined, points: number): number | null {
-  if (!seuils || seuils.length !== 99) return null;
-  return seuils.filter((s) => s < points).length || null;
+/** « Top X % », parmi les joueurs, ou parmi les parties de référence tant qu'il n'y a pas 50 joueurs. */
+export interface Place {
+  top: number;
+  joueurs: boolean;
+}
+
+/** Part des parties faites au moins aussi bien, de 1 à 99 ; null si personne n'est derrière. `seuils` : 99 scores, du 1er au 99e centile. */
+function placer(seuils: number[], points: number, joueurs: boolean): Place | null {
+  const derriere = seuils.filter((s) => s < points).length;
+  return derriere ? { top: 100 - derriere, joueurs } : null;
+}
+
+/**
+ * Place d'une partie finie (D249, Thomas, 2026-12-28). Les joueurs d'abord, s'ils sont assez nombreux pour un repère ; sinon,
+ * pour une victoire seulement, les parties de référence du même chapitre, ou de toutes les parties libres.
+ */
+export function place(note: { cle: string; score: number } | undefined, victoire: boolean, joueurs: Record<string, number[]>): Place | null {
+  if (!note) return null;
+  const s = joueurs[note.cle];
+  if (s?.length === 99) return placer(s, note.score, true);
+  // même référence pour tous les régents et toutes les graines de partie libre
+  const ref = REFERENCES[note.cle.replace(/^l\d+/, "l").replace(/r[a-z]+$/, "")];
+  return victoire && ref ? placer(ref, note.score, false) : null;
 }
