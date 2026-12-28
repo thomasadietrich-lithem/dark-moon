@@ -6,6 +6,10 @@ import type { Scenario } from "./scenarios/s01";
 import { mesureDe, type MesureGuide } from "../core/guide";
 
 export interface EtatObjectif {
+  /** Campagne 2 (D233) : le mal des ardents (src/ui/maladie.ts, mesures). */
+  mal?: { sains: number; produits: number; cueillettes: number; maison: boolean; soignee(region: number): boolean; sort(region: number): string | undefined; rechutes: number; rechutesSoignees: number };
+  /** Objectif déjà tenu une fois, même s'il attend encore un événement. */
+  tenu?: (id: string) => boolean;
   /** C463 : crânes abattus depuis le début de l'objectif en cours. */
   cranesTuesObjectif?: number;
   /** s05 rév. 54 : bandes détruites depuis l'ouverture de l'objectif en cours (toutes, puis par famille). */
@@ -15,6 +19,8 @@ export interface EtatObjectif {
   luneEcriteLevee?: (rang: number) => boolean;
   /** D178 : jours passés sous la Lune Noire (0 avant son lever). */
   joursNoire?: number;
+  /** D239 : jours où la réserve demandée a tenu, par objectif « garder » (jamais remis à zéro). */
+  joursGardes?: Record<string, number>;
   /** D178 : des bandes occupent encore des régions du joueur (ou qu'il vient de perdre). */
   terresOccupees?: boolean;
   /** s04 rév. 25 : lignes cochées de l'objectif (parties). */
@@ -40,6 +46,8 @@ export interface EtatObjectif {
   attaquesDetruites?: string[];
   /** s04 : impôts exceptionnels levés dans la mission. */
   impotsLeves?: number;
+  /** D243 : taxes levées depuis l'ouverture de l'objectif en cours. */
+  impotsObjectif?: number;
   /** C494 : la route est rouverte (plus aucune case isolée et la bande qui la coupait est détruite). */
   routeRouverte?: boolean;
   /** D131 : cette région est à vous, libre d'ennemis et reliée à la citadelle. */
@@ -137,6 +145,22 @@ export const MESURES: Record<string, { but: number; mesure: (e: EtatObjectif) =>
 export const FINAL: Record<string, { but: number; mesure: (e: EtatObjectif) => number }> = {
 };
 
+/** Mesures de la campagne 2, pour les objectifs et la fin. */
+function mesureMal(m: { type?: string; but?: number; region?: number; regions?: number[] } | undefined): { but: number; mesure: (e: EtatObjectif) => number } | undefined {
+  const but = m?.but ?? 1, l = m?.regions ?? [], jusqu = (n: number, f: (e: NonNullable<EtatObjectif["mal"]>) => number) => ({ but: n, mesure: (e: EtatObjectif) => (e.mal ? Math.min(n, f(e.mal)) : 0) });
+  switch (m?.type) {
+    case "sains": return jusqu(but, (x) => x.sains);
+    case "remedes": return jusqu(but, (x) => x.produits);
+    case "cueillettes": return jusqu(but, (x) => x.cueillettes);
+    case "soigner_villages": return jusqu(l.length, (x) => l.filter((r) => x.soignee(r)).length);
+    // une région rechutée que le joueur a brûlée ne compte plus parmi les malades
+    case "soigner_rechutes": return jusqu(but, (x) => (x.rechutes ? but - (x.rechutes - x.rechutesSoignees) : 0));
+    case "maison_soins": return jusqu(1, (x) => (x.maison ? 1 : 0));
+    case "sort_village": return jusqu(1, (x) => (x.sort(m.region ?? -1) ? 1 : 0));
+    default: return undefined;
+  }
+}
+
 /** Objectifs de la mission en cours ; le tableau est rempli par chargerObjectifs (même objet, pour les écrans). */
 export const OBJECTIFS: Objectif[] = [];
 
@@ -172,9 +196,14 @@ export function chargerObjectifs(sc: Scenario): void {
       if (v >= butS) atteint = true;
       return atteint ? butS : v;
     } } : undefined);
+    // D239 (Thomas, 2026-12-28 : « Maintenir un certain stock aussi ») : { type: "garder", ressource, but, jours } = le compte
+    // avance tant que la réserve tient, s'arrête en dessous et reprend sans repartir de zéro (compté dans main.ts, sauvegardé)
+    const gm = m as { ressource?: string; but?: number; jours?: number } | undefined;
+    const gar = mo?.type === "garder" ? { but: gm!.jours ?? 60, reste: true, mesure: (e: EtatObjectif) => Math.floor(e.joursGardes?.[o.id] ?? 0),
+      encore: (e: EtatObjectif) => ((e.joursGardes?.[o.id] ?? 0) > 0 && (e.stock?.(gm!.ressource!) ?? 0) < gm!.but! ? "Réserve trop basse : le compte est arrêté" : null) } : undefined;
     const mx = m as { region?: number; seuil?: number } | undefined;
     const pos = mo?.type === "possede" && mx?.region !== undefined ? { but: 1, mesure: (e: EtatObjectif) => (e.possede?.(mx.region!) ? 1 : 0) } : undefined;
-    const imp = mo?.type === "impots_leves" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.impotsLeves ?? 0) } : undefined;
+    const imp = mo?.type === "impots_leves" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, ((m as { depuis?: string }).depuis === "debut_objectif" ? e.impotsObjectif : e.impotsLeves) ?? 0) } : undefined;
     // C494 (s04 rév. 37) : aucune_case_isolee = plus aucune case isolée et la bande coupe_route détruite
     // D131 : avec « relier », c'est la région nommée qui compte ; le chemin est libre, la bande peut rester ailleurs
     const relier = (m as { relier?: number } | undefined)?.relier;
@@ -204,7 +233,9 @@ export function chargerObjectifs(sc: Scenario): void {
     // levée ET au moins `bandes` bandes détruites depuis l'ouverture de l'objectif ; jamais par le temps seul
     const tl = mo?.type === "tenir_lune" ? (() => { const t = m as { rang?: number; bandes?: number }; const nb = t.bandes ?? 1;
       return { but: nb + 1, mesure: (e: EtatObjectif) => Math.min(nb, e.detruitesObjectif ?? 0) + (e.luneEcriteLevee?.(t.rang ?? 1) && (e.detruitesObjectif ?? 0) >= nb ? 1 : 0) }; })() : undefined;
-    OBJECTIFS.push({ id: o.id, titre: o.texte, guide: mesureDe(o), ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? cons ?? pos ?? imp ?? iso ?? ag ?? fsp ?? fs ?? eta ?? det ?? pop ?? ps ?? regs ?? rep ?? att ?? batO ?? tl ?? { but: 1, mesure: () => 0 }) });
+    OBJECTIFS.push({ id: o.id, titre: o.texte, guide: mesureDe(o), ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? gar ?? stk ?? cons ?? pos ?? imp ?? iso ?? ag ?? fsp ?? fs ?? eta ?? det ?? pop ?? mesureMal(m as never) ?? ps ?? regs ?? rep ?? att ?? batO ?? tl ?? { but: 1, mesure: () => 0 }) });
+    // un objectif tenu qui attend un événement reste acquis : l'événement fait souvent retomber la Peur ou les habitants en bonne santé
+    if (mo?.type === "sains" || mo?.type === "peur_sous") { const x = OBJECTIFS[OBJECTIFS.length - 1], lire = x.mesure; x.mesure = (e) => (e.tenu?.(o.id) ? x.but : lire(e)); }
   }
   // s02 rév. 20 (Thomas, 2026-12-19 10 h 34) : { type: "batiment", id, niveau } = atteindre ce niveau (construction finie)
   const fm = sc.objectif_final_mesure;
@@ -230,6 +261,7 @@ export function chargerObjectifs(sc: Scenario): void {
     // D178 (Thomas, 2026-12-26 : « fixer l'objectif tenir le temps de la lune noir ») : { type: "survivre_lune", jours } =
     // `jours` de Lune Noire passés ET plus aucune bande sur les terres du joueur : attendre sans se battre ne suffit pas
     : fm?.type === "survivre_lune" ? (() => { const but = (fm as { jours?: number }).jours ?? 120; return { but, reste: true, encore: (e: EtatObjectif) => (e.terresOccupees && (e.joursNoire ?? 0) >= but ? "Chassez les dernières bandes de vos terres" : null), mesure: (e: EtatObjectif) => Math.min(but - (e.terresOccupees ? 1 : 0), Math.floor(e.joursNoire ?? 0)) }; })()
+    : mesureMal(fm as never) ? mesureMal(fm as never)
     : fm?.type === "lune" ? { but: 1, mesure: (e: EtatObjectif) => ((e.lunesSangPassees ?? 0) >= ((fm as { rang?: number }).rang ?? 1) ? 1 : 0) }
     : undefined;
   OBJECTIFS.push({ id: "final", titre: sc.objectif_final, guide: fm?.type === "objectif" ? mesureDe({ id: fm.id ?? "" }) : (fm as MesureGuide | undefined), ...(parScenario ?? FINAL[sc.id] ?? { but: 1, mesure: (e: EtatObjectif) => e.tour }) });

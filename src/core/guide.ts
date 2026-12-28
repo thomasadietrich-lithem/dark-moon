@@ -12,6 +12,8 @@ import { LIGNE_BATIMENT, TECHNOS, type Techno } from "../data/technologies";
 export interface MesureGuide {
   type?: string; id?: string; niveau?: number; but?: number; region?: number; ressource?: string;
   ressources?: Record<string, number>; attaque?: string; seuil?: number; par_region?: number; relier?: number;
+  /** Villages à soigner (campagne 2). */
+  regions?: number[];
 }
 
 /** Ce que le jeu sait de la partie. */
@@ -50,6 +52,8 @@ export interface EtatGuide {
   choisie: number | null;
   /** Case de la bande de cette attaque, ou de toutes les bandes, si le joueur peut les voir. */
   bande(attaque: string): number | undefined;
+  /** Lieu nommé d'où sort cette attaque (parties libres) : le texte le cite, on peut donc y mener le joueur avant de voir la bande. */
+  lieuAttaque?(attaque: string): number | undefined;
   bandes: number[];
   /** L'attaque sort à la lune de sang. */
   attaqueDeLune(attaque: string): boolean;
@@ -57,6 +61,19 @@ export interface EtatGuide {
   incendie?: number;
   /** Case à reprendre sur la route coupée. */
   maillon?: number;
+  /** Le mal des ardents (campagne 2, D233). */
+  mal?: {
+    infectees: number[]; rechutees: number[];
+    /** La maison de soins (chapitres 4 et 5) : à bâtir, en chantier, abîmée, debout. */
+    maison?: string;
+    /** À vous, ou voisine de vos terres : la région se soigne. */
+    aPortee(id: number): boolean;
+    /** Assez de remèdes pour elle. */
+    assez(id: number): boolean;
+    soignee(id: number): boolean;
+    /** Landes qui ont encore des fruits ; `prete` : une Cueillette peut s'y poser. */
+    landes: { id: number; cueillette: boolean; prete: boolean }[];
+  };
   eclaireurEnRoute: boolean;
   taxePrete: boolean;
 }
@@ -203,7 +220,33 @@ function mener(buts: number[], e: EtatGuide): Guide {
 function batirBase(id: string, niveau: number, e: EtatGuide): Guide {
   if (e.base(id) >= niveau || e.enChantier(id)) return rien();
   if (e.ageBase(id) > e.age) return passerAge(e.ageBase(id), e);
-  return { ui: [], chemin: id.startsWith("depot_") ? sous("caisse", id.slice(6)) : [`${ROUE}[data-picto="maison"]`], cases: [e.citadelle] };
+  return { ui: [], chemin: id.startsWith("depot_") ? sous("caisse", id.slice(6)) : [`${ROUE}[data-picto="${id === "maisons" ? "maison" : id}"]`], cases: [e.citadelle] };
+}
+
+/** Herboristerie, puis une Cueillette de plus sur la lande la plus facile à atteindre (campagne 2). */
+function cueillir(n: number, e: EtatGuide): Guide {
+  const l = e.mal?.landes ?? [];
+  if (l.filter((x) => x.cueillette).length >= Math.min(n, l.length)) return rien();
+  if (e.base("herboristerie") < 1) return batirBase("herboristerie", 1, e);
+  const g: Guide = { ui: [], chemin: [`${ROUE}[data-picto="mandragore"]`], cases: [] };
+  const libres = l.filter((x) => !x.cueillette), pretes = libres.filter((x) => x.prete && !e.cachee(x.id));
+  if (pretes.length) return { ...g, cases: pretes.map((x) => x.id) };
+  for (const x of libres) {
+    if (e.bandes.includes(x.id)) return mener([x.id], e);
+    const pas = premierPas(x.id, e, true);
+    if (pas !== undefined) return { ...g, cases: [pas], fleche: x.id };
+  }
+  return g;
+}
+/** Régions à soigner : s'en approcher, trouver des remèdes, puis la région elle-même. */
+function soigner(regions: number[], e: EtatGuide, remedes = true): Guide {
+  const m = e.mal;
+  if (!m || !regions.length) return rien();
+  const proches = regions.filter((r) => m.aPortee(r)), prets = remedes ? proches.filter((r) => m.assez(r)) : proches;
+  if (prets.length) return { ui: remedes ? ["res_remede"] : [], chemin: (remedes ? ["remede"] : ["remede", "fermer", "incendie"]).map((p) => `${ROUE}[data-picto="${p}"]`), cases: prets };
+  const loin = regions.find((r) => !m.aPortee(r)), pas = loin === undefined ? undefined : premierPas(loin, e, true);
+  if (pas !== undefined) return { ...rien(), cases: [pas], fleche: loin };
+  return plus({ ...rien(), ui: ["res_remede"] }, cueillir(1, e));
 }
 
 /** Bâtiments qui donnent une ressource. */
@@ -229,6 +272,17 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
     const pleines = e.stock("population") >= e.base("maisons") * LOGEMENT_PAR_MAISON;
     return plus({ ...rien(), ui: ["res_population"] }, m.par_region ? etendre(e) : rien(), pleines && e.base("maisons") < 5 ? batirBase("maisons", e.base("maisons") + 1, e) : rien());
   },
+  // campagne 2 : habitants en bonne santé, remèdes, Cueillettes, régions à soigner, sort d'un village
+  sains: (m, e) => plus(REGLES.population({ but: m.but }, e), soigner((e.mal?.infectees ?? []).filter((r) => e.possede(r) && e.mal!.assez(r)), e), etendre(e)),
+  remedes: (_, e) => plus({ ...rien(), ui: ["res_remede"] }, cueillir(1, e)),
+  cueillettes: (m, e) => cueillir(m.but ?? 1, e),
+  soigner_villages: (m, e) => soigner((m.regions ?? []).filter((r) => !e.mal?.soignee(r)), e),
+  soigner_rechutes: (_, e) => soigner((e.mal?.rechutees ?? []).filter((r) => e.mal!.infectees.includes(r) && !e.mal!.soignee(r)), e),
+  maison_soins: (m, e) => {
+    if (m.region === undefined || (e.mal?.maison ?? "rien") !== "rien") return rien();
+    return e.possede(m.region) ? { ui: [], chemin: [`${ROUE}[data-picto="maison_soins"]`], cases: [m.region] } : REGLES.possede(m, e);
+  },
+  sort_village: (m, e) => soigner(m.region === undefined ? [] : [m.region], e, false),
   explore_ressource: (m, e) => {
     const vues = e.cases.filter((c) => c.ressource === m.ressource && !e.cachee(c.id) && !e.fermee(c.id)).map((c) => c.id);
     if (vues.length) return { ...rien(), cases: vues };
@@ -242,6 +296,8 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
     const sansSource = manque.find((r) => PRODUIT[r] && !PRODUIT[r].some((b) => e.batis(b) > 0));
     return plus({ ...rien(), ui: manque.map((r) => `res_${r}`) }, sansSource ? batir(PRODUIT[sansSource][0], 1, e) : rien());
   },
+  // la réserve à surveiller, même quand elle est assez haute ; un bâtiment qui la remplit s'il n'y en a aucun
+  garder: (m, e) => { const g = REGLES.stock(m, e); return g.ui.length ? g : { ...rien(), ui: [`res_${m.ressource}`] }; },
   age: (m, e) => passerAge(m.but ?? 1, e),
   recherche: (m, e) => recherche(technoDe(m), e),
   impots_leves: (_, e) => (e.taxePrete ? { ui: ["res_or"], chemin: sous("loupe", "or"), cases: [e.citadelle] } : rien()),
@@ -254,6 +310,10 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
   escouade_postee: (_, e) => mener(e.cases.filter((c) => c.id !== e.citadelle && e.possede(c.id) && !!c.ressource && c.ressource !== "friche" && !e.bandes.includes(c.id)).map((c) => c.id), e),
   attaque_detruite: (m, e) => {
     const b = m.attaque ? e.bande(m.attaque) : undefined;
+    // D243 : la bande tient un lieu encore dans la brume, il faut d'abord l'explorer
+    const lieu = b === undefined && m.attaque ? e.lieuAttaque?.(m.attaque) : undefined;
+    const pas = lieu !== undefined && e.cachee(lieu) ? premierPas(lieu, e, false) : undefined;
+    if (pas !== undefined) return { ...rien(), cases: [pas] };
     return plus(m.attaque && b === undefined && e.attaqueDeLune(m.attaque) ? { ...rien(), ui: ["lune"] } : rien(), mener(b === undefined ? [] : [b], e));
   },
   bandes_detruites: (_, e) => mener(e.bandes, e),
@@ -261,8 +321,10 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
   reprendre: (_, e) => mener(e.incendie === undefined ? e.bandes : [e.incendie], e),
   aucune_case_isolee: (m, e) => {
     const b = e.bande("coupe_route");
-    // une région à relier (partie libre) : la bande ne compte que si elle tient la prochaine région du chemin
-    if (b !== undefined && (m.relier === undefined || b === e.maillon)) return mener([b], e);
+    // D251 (Thomas, 2026-12-28 : « on nous dit chemin de notre choix, mais on trace quand même des zones ») : avec
+    // « relier », le tracé est libre ; seule la région à rejoindre s'éclaire, jamais une région du chemin
+    if (m.relier !== undefined) return { ...rien(), cases: [m.relier], fleche: m.relier };
+    if (b !== undefined) return mener([b], e);
     return e.maillon !== undefined && (e.prenable(e.maillon) || e.explorable(e.maillon)) ? { ...rien(), cases: [e.maillon] } : mener([], e);
   },
   survivre_lune: (_, e) => plus({ ...rien(), ui: ["lune"] }, mener(e.bandes, e)),
@@ -295,9 +357,13 @@ export function pictosMesure(m: MesureGuide | undefined): string[] {
     case "possede": case "regions": return ["drapeau"];
     case "explore_ressource": return ["longuevue", m.ressource ?? ""].filter(Boolean);
     case "construit": return m.id === "brasero" ? ["braseros"] : bat ? [bat] : [];
-    case "batiment": return m.id === "maisons" ? ["maison"] : m.id?.startsWith("depot_") ? [m.id.slice(6)] : [];
-    case "stock": return m.ressources ? Object.keys(m.ressources) : m.ressource ? [m.ressource] : [];
-    case "population": return ["population"];
+    case "batiment": return m.id === "herboristerie" ? ["herboristerie"] : m.id === "maisons" ? ["maison"] : m.id?.startsWith("depot_") ? [m.id.slice(6)] : [];
+    case "garder": case "stock": return m.ressources ? Object.keys(m.ressources) : m.ressource ? [m.ressource] : [];
+    case "population": case "sains": return ["population"];
+    case "remedes": return ["remede"];
+    case "cueillettes": return ["mandragore"];
+    case "maison_soins": return ["maison_soins"];
+    case "soigner_villages": case "soigner_rechutes": case "sort_village": return ["main_tachee"];
     case "age": return [`t_age${m.but ?? 1}`];
     case "recherche": { const t = technoDe(m); return t ? [t.picto] : []; }
     case "impots_leves": case "dette": return ["or"];

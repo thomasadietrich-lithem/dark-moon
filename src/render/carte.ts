@@ -12,7 +12,7 @@ import { calquesFoyer, dessinerFoyer, FONDU_PURIFIE, type FoyerVu } from "./foye
 import { CarteGL } from "./carte_gl";
 import { BRASERO_FX, dessinerFeuBrasero, haloFixe, poserFonte, poserHalo, vacille } from "./brasero_fx";
 import { TOUR_FX } from "../data/tour_guet";
-import EMPLACEMENTS from "../../art/export/defense_emplacements.json";
+import { CANOPEE, EAU, EMPLACEMENTS, FICHES, GLACE, PONTS, REGIONS, ROUTES, ROUTES_GROUPES, SOLS } from "./ile";
 declare const __BRASERO__: {
   meta: {
     taille_px: [number, number]; px_par_px_sol_2560: number; ancrage_px: [number, number];
@@ -33,6 +33,7 @@ const imgBrasero = (s: string): HTMLImageElement | undefined => BRASERO.saisons[
 const imgPoste = (s: string): HTMLImageElement | undefined => BRASERO.poste?.[s] ? chargeImg(`p_${s}`, BRASERO.poste[s]) : undefined;
 import { dessinerEscouade } from "./escouades";
 import { barque, dessinerColonne, dessinerReleve, typeAllie } from "./troupes";
+import { rangRecherche } from "../core/rangs";
 import { PATROUILLE } from "../sim/patrouille";
 import { cadreRuine, dessinerBatiments, dessinerChantiers, dessinerLumieres, imagePeinte, peintEn, peintureCase } from "./batiments";
 import { dessinerFins, type FinChantier } from "./fin_chantier";
@@ -52,24 +53,15 @@ import "./pictos_extra";
 import { Meteo } from "./meteo";
 import { CENDRES_JOURS as CENDRES_JOURS_RUINE } from "../data/batiments";
 
-declare const __SOLS__: Record<Saison, string>;
-declare const __GLACE__: string;
-declare const __EAU__: string;
 /** Ponts des routes (art/export/ponts.json), en coordonnées 1280 × 720. */
-declare const __PONTS__: [number, number][];
 /** Routes peintes de la carte (art/batiments/routes_carte.json ÷ 2), en coordonnées 1280 × 720. */
-declare const __ROUTES__: [number, number][][];
 /** Chemins que chaque groupe peint trace jusqu'au réseau (art/batiments/routes_groupes.py), par nom d'image. */
 import { activerVariation, routesGroupeVariation, variationActive } from "./variation";
-declare const __ROUTES_GROUPES__: Record<string, [number, number][][]>;
 /** Masque des houppiers (art/carte/canopee.py), opacité = arbre (C188). */
-declare const __CANOPEE__: string;
 /** Trait des pistes, calé sur les routes peintes de la carte (C194). */
 const ROUTE_PEINTE = [[3.2, "rgba(44,30,24,.2)"], [2.2, "rgba(150,108,78,.6)"]] as const;
-declare const __REGIONS__: string;
 declare const __NUAGES_TEX__: string;
 declare const __NUAGES_BRUIT__: string;
-declare const __FICHES__: Fiche[];
 
 function load(src: string): Promise<HTMLImageElement> {
   return new Promise((ok) => {
@@ -97,9 +89,9 @@ export interface Options { numeros: boolean; pictos: boolean; oiseaux: boolean; 
 const TOURS_FIXES: Record<string, Record<number, [number, number]>> = { avalune_5: { 2: [440.5, 584.5] } };
 
 export class AnimatedMap {
-  readonly fiches: Fiche[] = __FICHES__;
+  readonly fiches: Fiche[] = FICHES;
   /** Biomes et ressources de la carte de base, pour revenir en arrière après une variation (fil CARTE). */
-  private fichesBase: Fiche[] = __FICHES__.map((f) => ({ ...f }));
+  private fichesBase: Fiche[] = FICHES.map((f) => ({ ...f }));
   private solsBase = new Map<Saison, HTMLImageElement>();
   private variationVoulue = "";
   hidden = new Set<number>(this.fiches.filter((f) => f.cachee).map((f) => f.id));
@@ -155,6 +147,8 @@ export class AnimatedMap {
   /** Cases dont le bâtiment est peint sur la carte : leur picto n'est plus dessiné. */
   tuilesPeintes = new Set<number>();
   /** Bandes ennemies et mêlées : dessinées par le jeu (coordonnées de carte), avant les escouades. */
+  /** Campagne 2 : le mal des ardents, au sol (taches, plants) puis par-dessus (pastilles). */
+  dessinerMaladie: ((g: CanvasRenderingContext2D, px: number, couche: "sol" | "dessus") => void) | null = null;
   dessinerTroupes: ((g: CanvasRenderingContext2D, px: number, t: number, couche: "sol" | "brume") => void) | null = null;
   /** Cases reliées à une case (terre ou pont). */
   private anneaux: number[] = [];
@@ -322,7 +316,7 @@ export class AnimatedMap {
     return this.placer(id, this.placesTours, br);
   }
   private placer(id: number, cache: Map<number, [number, number]>, eviter?: [number, number]): [number, number] {
-    const e = (EMPLACEMENTS as unknown as Record<string, [number, number]>)[String(id)];
+    const e = EMPLACEMENTS[String(id)];
     const f = this.fiches[id], ancien: [number, number] = e ? [e[0] * 0.5, e[1] * 0.5] : [f.x, f.y];
     // D132 (Thomas, 2026-12-26 : « toujours au milieu de la tuile, donc ils tombent dans les champs ») : seul le dessin
     // du niveau 1 était évité, et les champs des niveaux 2 et 3 sont bien plus grands ; on évite les trois niveaux
@@ -394,7 +388,7 @@ export class AnimatedMap {
   private async init(): Promise<void> {
     // fil AUDIT DE PERFORMANCE (2026-12-23) : les sols des saisons (4 × 270-440 Ko) ne partent plus au lancement ; ceux
     // de la carte de la mission se chargent quand elle est choisie (la carte de base n'est plus téléchargée pour rien)
-    const [eau, regions, tex, bruit, glace] = await Promise.all([load(__EAU__), load(__REGIONS__), load(__NUAGES_TEX__), load(__NUAGES_BRUIT__), load(__GLACE__)]);
+    const [eau, regions, tex, bruit, glace] = await Promise.all([load(EAU), load(REGIONS), load(__NUAGES_TEX__), load(__NUAGES_BRUIT__), load(GLACE)]);
     const c = canvas(MW, MH);
     const g = c.getContext("2d", { willReadFrequently: true })!;
     g.drawImage(regions, 0, 0);
@@ -435,7 +429,7 @@ export class AnimatedMap {
     }
     this.eauBase = eau;
     this.glaceBase = glace;
-    this.appliquerEau(eau, glace, __PONTS__);
+    this.appliquerEau(eau, glace, PONTS);
     if (this.variationVoulue) await this.chargerEau(this.variationVoulue);
     g.clearRect(0, 0, MW, MH);
     g.drawImage(bruit, 0, 0, 320, 180);
@@ -467,7 +461,7 @@ export class AnimatedMap {
    */
   private eauBase?: HTMLImageElement;
   private glaceBase?: HTMLImageElement;
-  private ponts: [number, number][] = __PONTS__;
+  private ponts: [number, number][] = PONTS;
   private appliquerEau(eau: HTMLImageElement, glace: HTMLImageElement, ponts: [number, number][]): void {
     this.ponts = ponts;
     const c = canvas(MW, MH);
@@ -541,10 +535,10 @@ export class AnimatedMap {
   private async chargerEau(cle: string): Promise<void> {
     if (!this.eauBase || !this.glaceBase) return;
     const v = cle ? activerVariation(cle) : null;
-    if (!v?.eau) { if (this.ponts !== __PONTS__) this.appliquerEau(this.eauBase, this.glaceBase, __PONTS__); return; }
-    const [eau, glace] = await Promise.all([load(v.eau), load(v.glace ?? __GLACE__)]);
+    if (!v?.eau) { if (this.ponts !== PONTS) this.appliquerEau(this.eauBase, this.glaceBase, PONTS); return; }
+    const [eau, glace] = await Promise.all([load(v.eau), load(v.glace ?? GLACE)]);
     if (this.variationVoulue !== cle) return;
-    this.appliquerEau(eau, glace, v.ponts ?? __PONTS__);
+    this.appliquerEau(eau, glace, v.ponts ?? PONTS);
   }
 
   /** Région sous un point de la carte (null hors de l'île). */
@@ -625,7 +619,7 @@ export class AnimatedMap {
   private routesCle = "";
   private grilleRoutes(): Uint8Array {
     // routes de la carte + chemins des groupes peints (C180 : la piste suit le chemin déjà peint par le bâtiment)
-    const groupes = this.peintures.filter((n) => routesGroupeVariation(n, __ROUTES_GROUPES__)?.length);
+    const groupes = this.peintures.filter((n) => routesGroupeVariation(n, ROUTES_GROUPES)?.length);
     const cle = variationActive() + "|" + groupes.join(",");
     if (this.routesGrille && cle === this.routesCle) return this.routesGrille;
     this.routesCle = cle;
@@ -636,7 +630,7 @@ export class AnimatedMap {
     this.pistes.clear();
     const S = 4, GW = Math.ceil(MW / S), GH = Math.ceil(MH / S);
     const R = new Uint8Array(GW * GH);
-    for (const r of [...__ROUTES__, ...groupes.flatMap((n) => routesGroupeVariation(n, __ROUTES_GROUPES__) ?? [])]) {
+    for (const r of [...ROUTES, ...groupes.flatMap((n) => routesGroupeVariation(n, ROUTES_GROUPES) ?? [])]) {
       for (let i = 1; i < r.length; i++) {
         const [ax, ay] = r[i - 1], [bx, by] = r[i];
         const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 2));
@@ -789,7 +783,7 @@ export class AnimatedMap {
   private pistesCle = "";
   private pistesCalque: HTMLCanvasElement | null = null;
   /** Masque des houppiers (C188), et ses pixels pour savoir si un point est sous un arbre. */
-  private canopee = (() => { const im = new Image(); im.src = __CANOPEE__; return im; })();
+  private canopee = (() => { const im = new Image(); im.src = CANOPEE; return im; })();
   /**
    * Variation de la carte pour la mission (fil CARTE, Thomas 2026-12-19) : mêmes régions, routes, fleuves et lacs ;
    * biomes, ressources, sol des saisons, houppiers et bâtiments des cases repeintes changent. Clé inconnue = carte de base.
@@ -800,7 +794,7 @@ export class AnimatedMap {
     this.variationVoulue = v ? cle : "";
     (v?.fiches ?? this.fichesBase).forEach((f, i) => { this.fiches[i].biome = f.biome; this.fiches[i].ressource = f.ressource; });
     const im = new Image();
-    im.src = v?.canopee ?? __CANOPEE__;
+    im.src = v?.canopee ?? CANOPEE;
     this.canopee = im;
     this.canopeeLu = null;
     this.routesGrille = null;
@@ -817,7 +811,7 @@ export class AnimatedMap {
       if (!v) {
         // carte de base : téléchargée au premier besoin, puis gardée
         if (!this.solsBase.size) {
-          const ims = await Promise.all(SAISONS.map((k) => load(__SOLS__[k])));
+          const ims = await Promise.all(SAISONS.map((k) => load(SOLS[k])));
           SAISONS.forEach((k, i) => this.solsBase.set(k, ims[i]));
         }
         if (this.variationVoulue !== cle) return;
@@ -1555,6 +1549,8 @@ export class AnimatedMap {
   private pointsBoost = new Map<number, [number, number][]>();
   /** Cases à vous attaquées (une bande s'y tient) : leur frontière clignote en rouge. */
   contestees: number[] = [];
+  /** D255 : régions isolées qui ont un chantier (sa jauge dit déjà la pause). */
+  isoleesEnChantier = new Set<number>();
   /** C491 : cases isolées de la citadelle (frontière gris-bleu qui clignote, chaîne brisée, « Isolée »). */
   isolees: number[] = [];
   /** Bâtiments en feu : case → avancement de la destruction (0 à 1). */
@@ -2083,7 +2079,7 @@ export class AnimatedMap {
       g.arc(vx, vy, vr, 0, Math.PI * 2);
       g.clip();
       if (sol) g.drawImage(sol, 0, 0, MW, MH);
-      dessinerColonne(g, typeAllie(P.rang), PATROUILLE.soldats, (r) => [vx + 6 - r * 0.9, vy + 6, -1, 0], performance.now() / 1000, P.id, () => true, false);
+      dessinerColonne(g, typeAllie(rangRecherche(P.rang)), PATROUILLE.soldats, (r) => [vx + 6 - r * 0.9, vy + 6, -1, 0], performance.now() / 1000, P.id, () => true, false);
       g.restore();
       picto(g, "loupe", lx, ly, D / 2.7, 1, "couleur");
       // pièce qui vole de la loupe à l'étiquette
@@ -2668,6 +2664,7 @@ export class AnimatedMap {
     dessinerChantiers(g, this.chantiersPeints);
     // C475 : cendres sous la brume (le filtre ne déborde pas sur les cases cachées)
     this.dessinerCendres(g, px);
+    this.dessinerMaladie?.(g, px, "sol");
     // D58 : cases foyers (vrilles, mur magique, tas d'os), sous la brume et sous les troupes
     this.dessinerFoyersOs(g);
     // C571 : la ruine par-dessus le filtre de cendre, pour rester lisible (le picto et les jours restent au-dessus) :
@@ -2804,7 +2801,7 @@ export class AnimatedMap {
         // l'étendard monte dans la barque : plus de porteur (ni d'ombre) sur l'eau ou juste devant
         const porteurAPied = !enBarque && aPied(...(pos(0).slice(0, 2) as [number, number]));
         // C576 : sur un pont, file serrée dans l'axe (un homme poussé de côté sur l'eau reprend sa place)
-        dessinerColonne(g, e.mort ? "fideles" : typeAllie(e.rang), c.hommes, pos, t, Math.round(e.decalage * 10), (x, y) => !this.surEau(x, y) || this.gele, porteurAPied, aPied);
+        dessinerColonne(g, e.mort ? "fideles" : typeAllie(rangRecherche(e.rang)), c.hommes, pos, t, Math.round(e.decalage * 10), (x, y) => !this.surEau(x, y) || this.gele, porteurAPied, aPied);
       } else if (this.enBarque(e.x, e.y)) barque(g, e.x, e.y, -1, 0.15, t, e.decalage * 10, Math.min(8, Math.max(4, e.hommes ?? 6)));
       else dessinerEscouade(g, e.rang, e.x, e.y, t, e.decalage, e.mort);
       // C374 (Thomas, 2026-12-20 15 h 50) : une escouade blessée garde sa barre de vie entre deux combats,
@@ -3001,16 +2998,23 @@ export class AnimatedMap {
       // pointillés verts tout autour de la case, y compris sur la frontière qui la sépare du reste de vos terres
       const L = this.statutLayer(id, "isolee");
       const ph = (t * 2.4) % 4, k = Math.floor(ph);
-      const cl = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(t * 3));
+      // D255 (essai sur image) : contour fixe quand window.essaiIsoleeFixe est vrai
+      const cl = (window as unknown as { essaiIsoleeFixe?: boolean }).essaiIsoleeFixe ? 1 : 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(t * 3));
       g.globalAlpha = cl * (1 - (ph - k));
       g.drawImage(L.c[k], L.x0, L.y0);
       g.globalAlpha = cl * (ph - k);
       g.drawImage(L.c[(k + 1) % 4], L.x0, L.y0);
       g.globalAlpha = 1;
-      g.save();
-      this.etiquetteIsolee(g, f.x, f.y + 26 * px, px);
-      g.restore();
+      // D255 : un chantier sur la région porte déjà « En pause : région isolée » : pas de seconde étiquette dessous
+      if (!this.isoleesEnChantier.has(id)) {
+        g.save();
+        this.etiquetteIsolee(g, f.x, f.y + 26 * px, px);
+        g.restore();
+      }
     }
+    g.save();
+    this.dessinerMaladie?.(g, px, "dessus");
+    g.restore();
     g.globalAlpha = 1;
     for (const [id, st] of this.statuts) {
       if (this.hidden.has(id) || st === "possede" || st === "corrompu") continue;

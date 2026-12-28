@@ -3,7 +3,7 @@
  "lunes_calendrier": {
   "continuer": true
  },
- "revision": 13,
+ "revision": 15,
  "famille": "reprendre",
  "titre": "Le pays perdu",
  "synopsis": "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. On ne bâtira rien avant d'avoir repris.",
@@ -14,9 +14,9 @@
    3
   ],
   "stocks": {
-   "or": 45,
-   "bois": 25,
-   "nourriture": 40
+   "or": 35,
+   "bois": 20,
+   "nourriture": 30
   },
   "influence": {
    "a": 20,
@@ -59,7 +59,8 @@
    "pas_lac": true,
    "possede": false,
    "voisine_de": "@ferme",
-   "nom": "Le village du puits"
+   "nom": "Le village du puits",
+   "ferme_jusqu_a": "pp_village"
   },
   {
    "id": "bourg",
@@ -70,7 +71,8 @@
    "pas_lac": true,
    "possede": false,
    "voisine_de": "@village",
-   "nom": "Le bourg de Clémence"
+   "nom": "Le bourg de Clémence",
+   "ferme_jusqu_a": "pp_bourg"
   },
   {
    "id": "retour",
@@ -85,6 +87,18 @@
  ],
  "objectifs": [
   {
+   "id": "pp_armes",
+   "texte": "Rechercher Armes I, avant de reprendre la première terre",
+   "categorie": "mil",
+   "difficulte": 2,
+   "mesure": {
+    "type": "recherche",
+    "id": "armes1"
+   },
+   "action_attendue": "recherche",
+   "ampleur": "etape"
+  },
+  {
    "id": "pp_ferme",
    "texte": "Chasser les morts de la ferme aux six couverts, puis la revendiquer",
    "categorie": "mil",
@@ -98,14 +112,27 @@
   },
   {
    "id": "pp_village",
-   "texte": "Chasser les morts du village du puits, puis le revendiquer",
+   "texte": "Détruire les morts qui tiennent le village du puits",
    "categorie": "mil",
    "difficulte": 3,
    "mesure": {
-    "type": "possede",
-    "region": "@village"
+    "type": "attaque_detruite",
+    "attaque": "pp_occ_village"
    },
    "action_attendue": "combat",
+   "ampleur": "etape"
+  },
+  {
+   "id": "pp_feux",
+   "texte": "Construire quatre braseros sur les terres reprises",
+   "categorie": "def",
+   "difficulte": 2,
+   "mesure": {
+    "type": "construit",
+    "id": "brasero",
+    "but": 4
+   },
+   "action_attendue": "construction",
    "ampleur": "etape"
   },
   {
@@ -138,22 +165,29 @@
   {
    "id": "pp_occ_village",
    "famille": "morts",
-   "cranes": 2,
+   "cranes": 1,
    "tuile": "@village",
-   "but": "annexer"
+   "but": "annexer",
+   "quand": "objectif",
+   "objectif": "pp_village",
+   "delai_jours": 3,
+   "prioritaire": true
   },
   {
    "id": "pp_occ_bourg",
    "famille": "morts",
    "cranes": 2,
    "tuile": "@bourg",
-   "but": "annexer"
+   "but": "annexer",
+   "quand": "objectif",
+   "objectif": "pp_bourg",
+   "delai_jours": 3
   },
   {
    "id": "pp_riposte",
    "famille": "morts",
    "cranes": 2,
-   "tuile": "@bourg",
+   "tuile": "@retour",
    "but": "case_ressource"
   },
   {
@@ -174,7 +208,8 @@
    "but": "citadelle",
    "quand": "objectif",
    "objectif": "final",
-   "delai_jours": 50
+   "delai_jours": 50,
+   "prioritaire": true
   }
  ],
  "evenements": [
@@ -598,7 +633,7 @@
     1,
     5
    ],
-   "tx": "Le soldat le déserteur Raoul a déserté le jour où le pays est tombé. Il revient vendre ce qu'il sait des ennemis, et demande si sa sœur est vivante.",
+   "tx": "Le soldat Raoul a déserté le jour où le pays est tombé. Il revient vendre ce qu'il sait des ennemis, et demande si sa sœur est vivante.",
    "o": [
     [
      "L'envoyer en tête, sans arme",
@@ -878,20 +913,6 @@
     ]
    },
    {
-    "id": "pp_occ_village",
-    "entre_jours": [
-     2,
-     6
-    ]
-   },
-   {
-    "id": "pp_occ_bourg",
-    "entre_jours": [
-     3,
-     8
-    ]
-   },
-   {
     "id": "pp_riposte",
     "entre_jours": [
      230,
@@ -901,6 +922,7 @@
   ]
  },
  "fin_texte": "Le bourg a tenu, et la vieille Clémence a ouvert la dernière maison avec ses clés. Cette fois, personne ne repart.",
+ "rythme": "court",
  "en": {
   "Le pays perdu": "The Lost Land",
   "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. On ne bâtira rien avant d'avoir repris.": "You have a citadel left, and the keys to houses others have moved into. Nothing gets built until it is won back.",
@@ -929,7 +951,6 @@
   "Lui rebâtir un toit": "Rebuild a roof for him",
   "Chasser les morts du bourg de Clémence, puis le revendiquer": "Drive the dead from Clémence's Town, then claim it",
   "Chasser les morts de la ferme aux six couverts, puis la revendiquer": "Drive the dead from Six Plates Farm, then claim it",
-  "Chasser les morts du village du puits, puis le revendiquer": "Drive the dead from Well Village, then claim it",
   "La ferme aux six couverts": "Six Plates Farm",
   "Le village du puits": "Well Village",
   "Le bourg de Clémence": "Clémence's Town",
@@ -951,7 +972,7 @@
   "Payer des tombes et un office": "Pay for graves and rites",
   "Quatre familles rentrent au pays, leurs lits sur le dos, et demandent un toit. Un des lits est vide : l'enfant est mort en route.": "Four families are coming home, beds on their backs, and ask for a roof. One of the beds is empty: the child died on the way.",
   "Ne garder que les travailleurs": "Keep only the workers",
-  "Le soldat le déserteur Raoul a déserté le jour où le pays est tombé. Il revient vendre ce qu'il sait des ennemis, et demande si sa sœur est vivante.": "The soldier the deserter Raoul deserted the day the land fell. He has come back to sell what he knows of the enemy, and asks whether his sister is alive.",
+  "Le soldat Raoul a déserté le jour où le pays est tombé. Il revient vendre ce qu'il sait des ennemis, et demande si sa sœur est vivante.": "The soldier Raoul deserted the day the land fell. He has come back to sell what he knows of the enemy, and asks whether his sister is alive.",
   "Le livrer à la foule": "Hand him to the crowd",
   "On a repêché l'aubergiste dans la rivière, attaché à son enseigne avec ses deux filles. Lui seul respire encore.": "The innkeeper was pulled from the river, tied to his inn sign with his two daughters. He alone is still breathing.",
   "Le laisser sur la rive": "Leave him on the bank",
@@ -976,7 +997,9 @@
   "Vous avez laissé l'aubergiste sur la rive. Il est retourné dans la rivière, tout seul.": "You left the innkeeper on the shore. He walked back into the river, alone.",
   "Vous avez donné des lances aux enfants. Elles sont plus grandes qu'eux, et leurs mères ne vous regardent plus.": "You gave the children spears. They are taller than the children, and the mothers no longer look at you.",
   "Les familles sont à l'abri dans les caves. On les entend chanter sous les planchers.": "The families are safe in the cellars. They can be heard singing under the floorboards.",
-  "Vous avez laissé repartir les familles. Des lits sont abandonnés tout le long de la route.": "You let the families leave again. Beds lie abandoned all along the road."
- },
- "rythme": "court"
+  "Vous avez laissé repartir les familles. Des lits sont abandonnés tout le long de la route.": "You let the families leave again. Beds lie abandoned all along the road.",
+  "Rechercher Armes I, avant de reprendre la première terre": "Research Weapons I, before you win back the first land",
+  "Détruire les morts qui tiennent le village du puits": "Destroy the dead holding Well Village",
+  "Construire quatre braseros sur les terres reprises": "Build four braziers on the lands you took back"
+ }
 }

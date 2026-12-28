@@ -3,6 +3,7 @@
  * repeintes. Sans variation active (partie libre, missions sans variation) : la carte de base d'art/export.
  */
 import type { Fiche } from "../data/carte";
+import { SOLS } from "./ile";
 
 type MetaImage = { x: number; y: number; w: number; h: number; lumieres: [number, number, string][] };
 export interface DonneesVariation {
@@ -52,8 +53,7 @@ export function routesGroupeVariation(nom: string, base: Record<string, [number,
   return repeinte(nom) ? undefined : base[nom];
 }
 
-declare const __SOLS__: Record<string, string>;
 /** Sol d'été d'une variation, pour la vignette de la fiche de mission (carte de base si la variation n'est pas embarquée). */
 export function vignetteVariation(cle: string): string {
-  return __CARTES__[cle]?.sols.ete ?? __SOLS__.ete;
+  return __CARTES__[cle]?.sols.ete ?? SOLS.ete;
 }

@@ -26,6 +26,7 @@ const journal = process.argv.includes("--journal");
 // D27 : --regent marechal|fossoyeuse|pisteuse|arpenteuse|chasseur (le Gouverneur par défaut)
 const regent = arg("regent", undefined);
 const controle = process.argv.includes("--controle");
+const ILES = { 6: "ardents_1", 7: "ardents_2", 8: "plaine_3", 9: "ardents_4", 10: "ardents_4" };
 const CAPTURES = "dist/controle";
 if (controle) mkdirSync(CAPTURES, { recursive: true });
 const RACINE = "dist/robot";
@@ -55,16 +56,19 @@ async function jouer(quoi, graine) {
   // rien ne sort de la machine : une partie de robot ne doit pas compter dans les statistiques des joueurs
   await page.route((u) => !u.href.startsWith(adresse), (x) => x.abort());
   await page.addInitScript({ path: "scripts/robot/horloge.js" });
+  // campagne 2 (D233) : la page s'ouvre directement sur l'île du chapitre, une partie de robot ne recharge jamais la page
+  const ile = ILES[quoi];
+  if (ile) await page.addInitScript((i) => localStorage.setItem("dm_ile", i), ile);
   try {
     await page.goto(adresse);
     await page.waitForFunction(() => window.darkmoon?.map()?.ready && window.darkmoon.menu(), null, { polling: 200, timeout: 60000 });
     if (quoi === "intrigues") return await page.evaluate(([d, n]) => window.robot.intrigues(d, n), [graine0, graines]);
     const libre = quoi.startsWith("libre:") ? Number(quoi.slice(6)) : null;
-    await page.evaluate(([l, m, g]) => {
+    await page.evaluate(([l, m, g, i]) => {
       window.horlogeRobot.semer(g);
       // une autre mission d'abord, comme un joueur qui sort de la campagne : rien d'elle ne doit rester (cadenas fantôme)
-      window.darkmoon.mission("campagne", l === null && m === 1 ? 2 : 1);
-    }, [libre, Number(quoi), graine]);
+      window.darkmoon.mission("campagne", i ? m : l === null && m === 1 ? 2 : 1);
+    }, [libre, Number(quoi), graine, ile]);
     await page.waitForTimeout(1500);
     await page.waitForFunction(() => window.darkmoon.map().ready, null, { polling: 200, timeout: 60000 });
     await page.evaluate(([l, m, g, pr, ct, rg]) => {

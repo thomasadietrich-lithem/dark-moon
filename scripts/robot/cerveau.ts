@@ -8,6 +8,7 @@ import { Armee } from "./armee";
 import { BATIMENT_DE, Domaine, type Envie } from "./domaine";
 import { Fenetres, coutDe } from "./fenetres";
 import { lire } from "./lecture";
+import { Mal } from "./mal";
 import { Balance, POIDS, RARES, type Pesee } from "./choix";
 import { Chrono, type Durees } from "./chrono";
 import { Controle } from "./regles";
@@ -17,7 +18,7 @@ import type { Evenement } from "../../src/data/scenarios/s01";
 import { prochaineLuneDeSang } from "../../src/core/calendrier";
 import { STOCKS, type Prix, type Stock } from "../../src/data/batiments";
 
-type Mesure = { type?: string; id?: string; region?: number; ressource?: string; ressources?: Record<string, number>; but?: number; niveau?: number; prix?: Prix };
+type Mesure = { type?: string; id?: string; region?: number; ressource?: string; ressources?: Record<string, number>; but?: number; niveau?: number; attaque?: string; prix?: Prix; regions?: number[] };
 
 export interface Bilan {
   /** D99 : étoiles de fin et ce qui en retire (durée, Peur, morts comptés, sabliers). */
@@ -48,6 +49,7 @@ class Cerveau {
   private fen: Fenetres;
   private dom: Domaine;
   private armee: Armee;
+  private mal: Mal;
   readonly controle: Controle;
   /** Joueur honnête : la case qu'il essaie d'après le seul texte de l'objectif, et ce qu'il en a appris. */
   private essai: { objectif: number; debut: number; case: number | null; prise: number | null; fini: boolean } | null = null;
@@ -74,6 +76,7 @@ class Cerveau {
     const noter = (s: string): void => this.noter(s);
     this.fen = new Fenetres(p, noter, profil.neutre);
     this.dom = new Domaine(p, profil);
+    this.mal = new Mal(p, this.dom);
     this.balance = new Balance(p, this.dom, profil, graine);
     this.armee = new Armee(p, profil, noter);
     this.controle = new Controle(p);
@@ -197,6 +200,8 @@ class Cerveau {
       const e = this.essayerLeTexte(i, m.region, t === "possede");
       if (e) return e;
     }
+    const mal = this.mal.versObjectif(m);
+    if (mal) return mal;
     if (/^explore\d/.test(id)) return [d.explorerUne(true)];
     if (id === "champs1") return [d.produire("nourriture", true, ["nourriture"])];
     if (id === "scierie" || id === "briqueterie" || (t === "construit" && m.id && m.id in BATIMENT_DE)) {
@@ -205,24 +210,24 @@ class Cerveau {
     }
     if (t === "construit" && m.id === "brasero") return [d.brasero(true) ?? d.annexerUne(true) ?? d.explorerUne(true)];
     if (/^maisons\d/.test(id)) return [d.maisons(true)];
-    if (id === "depot_vivres" || t === "batiment") {
+    if (id === "depot_vivres" || (t === "batiment" && m.id !== "maisons")) {
       const k = (m.id ?? "depot_nourriture").replace("depot_", "");
       const e = d.reserve(k, true);
       return [e && d.financer(e.prix, true), e];
     }
-    if (t === "stock" || id === "stock30") {
+    if (t === "stock" || t === "garder" || id === "stock30") {
       const but = m.ressources ?? (m.ressource ? { [m.ressource]: m.but ?? 1 } : { nourriture: 25, bois: 25 });
       const out: (Envie | null)[] = [];
       for (const [r, v] of Object.entries(but)) {
         const k = r as Stock, cle = `${id}:${r}`;
         if (jeu.stocks[k] >= v) this.acquis.add(cle);
         // le 25 et 25 de la première mission doit être tenu en même temps, les autres stocks restent acquis
-        if (this.acquis.has(cle) && id !== "stock30") continue;
+        if (this.acquis.has(cle) && id !== "stock30" && t !== "garder") continue;
         if (k === "nourriture" || k === "bois") {
           if (jeu.capacite(k) < v) out.push(d.reserve(k, true));
           const solde = jeu.production()[k] - jeu.consommation()[k];
           if (jeu.stocks[k] < v && !d.enChantier(k) && (solde <= 0 || (v - jeu.stocks[k]) / solde > (this.profil.calcul ? 2 : 5))) out.push(d.produire(k, true));
-        } else out.push(d.reunir(k, v, true));
+        } else if (r !== "or") out.push(d.reunir(k, v, true)); // l'or ne se bâtit pas : il s'épargne
         out.push(this.epargner({ [k]: v }));
       }
       return out;
@@ -264,6 +269,9 @@ class Cerveau {
       const maillon = this.p.animes().etat.maillon;
       return [jeu.escouades.length ? null : d.escouade(true), maillon === undefined ? null : d.versCase(maillon, true, true)];
     }
+    // la bande tient un lieu nommé encore dans la brume : l'explorer d'abord, comme le montre le chevron
+    const repaire = t === "attaque_detruite" && m.attaque ? this.p.animes().etat.lieuAttaque?.(m.attaque) : undefined;
+    if (repaire !== undefined && this.p.map().hidden.has(repaire)) return [jeu.escouades.length ? null : d.escouade(true), d.versCase(repaire, false, true)];
     if (this.armee.chasser || this.armee.poster) return [jeu.escouades.length ? null : d.escouade(true)];
     return [];
   }
@@ -336,6 +344,10 @@ class Cerveau {
     if (bois.solde < 3 && !d.enChantier("bois") && !jeu.sansHiver) mettre(POIDS.objectif + 1, d.produire("bois", true));
     // la Peur
     if (peur >= 20) mettre(this.balance.peur(peur), d.brasero(peur >= 45));
+    // campagne 2 : une région infectée se soigne avant tout le reste
+    mettre(POIDS.survie, ...this.mal.soins(jour));
+    if (jeu.maladie?.maisonAbimee) mettre(POIDS.objectif, ...this.mal.maison());
+    if (Object.keys(jeu.maladie?.infectees ?? {}).some((k) => d.possede(Number(k)))) mettre(POIDS.survie - 3, ...this.mal.cueillir(1));
     // la défense : les troupes qui approchent, contre celles qu'on a
     const menace = this.armee.menace();
     if (dev.actif("escouade") && jeu.escouadesPrevues() < jeu.maxEscouades()) {

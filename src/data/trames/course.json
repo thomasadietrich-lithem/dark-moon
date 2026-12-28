@@ -1,6 +1,6 @@
 {
  "id": "course",
- "revision": 3,
+ "revision": 4,
  "famille": "courir",
  "rythme": "etapes",
  "titre": "Avant eux",
@@ -12,9 +12,9 @@
    3
   ],
   "stocks": {
-   "or": 70,
-   "bois": 30,
-   "nourriture": 40
+   "or": 40,
+   "bois": 20,
+   "nourriture": 30
   },
   "influence": {
    "a": 25,
@@ -52,10 +52,27 @@
    "pas_lac": true,
    "possede": false,
    "loin_de": "@ferme",
-   "nom": "Le village de Basse-Rive"
+   "nom": "Le village de Basse-Rive",
+   "visible": false,
+   "ferme_jusqu_a": "av_puits"
   },
   {
    "id": "croisee",
+   "anneau": [
+    2,
+    3
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "loin_de": [
+    "@puits",
+    "@ferme"
+   ],
+   "nom": "Le relais des Trois-Routes",
+   "ferme_jusqu_a": "av_croisee"
+  },
+  {
+   "id": "bourg",
    "anneau": [
     3,
     4
@@ -64,23 +81,10 @@
    "possede": false,
    "loin_de": [
     "@puits",
-    "@ferme"
-   ],
-   "nom": "Le relais des Trois-Routes"
-  },
-  {
-   "id": "bourg",
-   "anneau": [
-    3,
-    5
-   ],
-   "pas_lac": true,
-   "possede": false,
-   "loin_de": [
-    "@puits",
     "@croisee"
    ],
-   "nom": "Le bourg de Vaudreuil"
+   "nom": "Le bourg de Vaudreuil",
+   "ferme_jusqu_a": "av_bourg"
   }
  ],
  "objectifs": [
@@ -98,26 +102,39 @@
   },
   {
    "id": "av_puits",
-   "texte": "Revendiquer le village de Basse-Rive avant les morts",
-   "categorie": "ter",
-   "difficulte": 2,
+   "texte": "Explorer le village de Basse-Rive avant les morts",
+   "categorie": "exp",
+   "difficulte": 1,
    "mesure": {
-    "type": "possede",
+    "type": "lieu",
     "region": "@puits"
    },
-   "action_attendue": "revendication",
-   "ampleur": "geste"
+   "action_attendue": "exploration",
+   "ampleur": "etape"
+  },
+  {
+   "id": "av_feux",
+   "texte": "Construire quatre braseros, pour protéger les graines",
+   "categorie": "def",
+   "difficulte": 2,
+   "mesure": {
+    "type": "construit",
+    "id": "brasero",
+    "but": 4
+   },
+   "action_attendue": "construction",
+   "ampleur": "etape"
   },
   {
    "id": "av_croisee",
-   "texte": "Revendiquer le relais des Trois-Routes avant les morts",
-   "categorie": "ter",
-   "difficulte": 2,
+   "texte": "Détruire la bande arrivée la première aux Trois-Routes",
+   "categorie": "mil",
+   "difficulte": 3,
    "mesure": {
-    "type": "possede",
-    "region": "@croisee"
+    "type": "attaque_detruite",
+    "attaque": "av_o3"
    },
-   "action_attendue": "revendication",
+   "action_attendue": "combat",
    "ampleur": "etape"
   },
   {
@@ -154,15 +171,21 @@
    "cranes": 1,
    "tuile": "@puits",
    "but": "annexer",
-   "si_libre": true
+   "si_libre": true,
+   "quand": "objectif",
+   "objectif": "av_puits",
+   "delai_jours": 30
   },
   {
    "id": "av_o3",
    "famille": "morts",
-   "cranes": 2,
+   "cranes": 1,
    "tuile": "@croisee",
    "but": "annexer",
-   "si_libre": true
+   "quand": "objectif",
+   "objectif": "av_croisee",
+   "delai_jours": 3,
+   "prioritaire": true
   },
   {
    "id": "av_o4",
@@ -170,7 +193,10 @@
    "cranes": 2,
    "tuile": "@bourg",
    "but": "annexer",
-   "si_libre": true
+   "si_libre": true,
+   "quand": "objectif",
+   "objectif": "av_bourg",
+   "delai_jours": 40
   },
   {
    "id": "av_f0",
@@ -190,7 +216,8 @@
    "but": "citadelle",
    "quand": "objectif",
    "objectif": "final",
-   "delai_jours": 25
+   "delai_jours": 25,
+   "prioritaire": true
   }
  ],
  "metteur": {
@@ -244,27 +271,6 @@
     "entre_jours": [
      45,
      60
-    ]
-   },
-   {
-    "id": "av_o2",
-    "entre_jours": [
-     85,
-     105
-    ]
-   },
-   {
-    "id": "av_o3",
-    "entre_jours": [
-     130,
-     150
-    ]
-   },
-   {
-    "id": "av_o4",
-    "entre_jours": [
-     175,
-     200
     ]
    }
   ]
@@ -841,8 +847,6 @@
   "Le relais des Trois-Routes": "Three Roads Post",
   "Le bourg de Vaudreuil": "The Town of Vaudreuil",
   "Revendiquer la ferme des Aulnes avant les morts": "Claim Alder Farm before the dead do",
-  "Revendiquer le village de Basse-Rive avant les morts": "Claim Lowbank Village before the dead do",
-  "Revendiquer le relais des Trois-Routes avant les morts": "Claim Three Roads Post before the dead do",
   "Revendiquer le bourg de Vaudreuil avant les morts": "Claim the town of Vaudreuil before the dead do",
   "Détruire la bande qui vient reprendre les graines": "Destroy the band coming to take the seeds back",
   "Vous avez laissé quatre vieillards au bord du chemin. Deux sont morts, et personne n'a revu les autres.": "You left four old people by the roadside. Two died, and nobody has seen the others again.",
@@ -901,6 +905,9 @@
   "Les peureux restent enfermés. Ils ont cloué leurs volets, et leurs enfants ne sortent plus.": "The frightened stay locked in. They nailed their shutters closed, and their children no longer go out.",
   "Vous avez fait empoisonner les sacs de graines. Les rats sont morts, et une petite fille a perdu la vue.": "You had the seed sacks poisoned. The rats are dead, and a little girl has lost her sight.",
   "Le chasseur de rats a vidé les réserves de leurs rats. Il apprend maintenant son métier aux enfants.": "The rat catcher has rid the stores of rats. He is now teaching the children his trade.",
-  "Vous avez compté sur les chats contre les rats. Les chats ont disparu, et des sacs entiers sont vides.": "You counted on the cats against the rats. The cats are gone, and whole sacks are empty."
+  "Vous avez compté sur les chats contre les rats. Les chats ont disparu, et des sacs entiers sont vides.": "You counted on the cats against the rats. The cats are gone, and whole sacks are empty.",
+  "Explorer le village de Basse-Rive avant les morts": "Explore Lowbank Village before the dead do",
+  "Construire quatre braseros, pour protéger les graines": "Build four braziers, to protect the seeds",
+  "Détruire la bande arrivée la première aux Trois-Routes": "Destroy the band that reached Three Roads Post first"
  }
 }

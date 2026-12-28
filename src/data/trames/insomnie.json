@@ -1,6 +1,6 @@
 {
  "id": "insomnie",
- "revision": 3,
+ "revision": 4,
  "famille": "tenir",
  "rythme": "crescendo",
  "titre": "Personne ne dort",
@@ -12,9 +12,9 @@
    3
   ],
   "stocks": {
-   "or": 55,
-   "bois": 40,
-   "nourriture": 40
+   "or": 30,
+   "bois": 20,
+   "nourriture": 30
   },
   "influence": {
    "a": 25,
@@ -36,7 +36,8 @@
      "elevage"
     ]
    }
-  ]
+  ],
+  "maisons": 2
  },
  "roles": [
   {
@@ -102,15 +103,43 @@
    "ampleur": "projet"
   },
   {
-   "id": "in_frappeurs",
-   "texte": "Détruire les morts qui frappent aux portes",
-   "categorie": "mil",
+   "id": "in_maisons",
+   "texte": "Agrandir les Maisons au niveau III, pour retenir les familles",
+   "categorie": "bat",
    "difficulte": 2,
    "mesure": {
-    "type": "attaque_detruite",
-    "attaque": "in_a3"
+    "type": "batiment",
+    "id": "maisons",
+    "niveau": 3
    },
-   "action_attendue": "combat",
+   "action_attendue": "construction",
+   "ampleur": "etape"
+  },
+  {
+   "id": "in_taxe",
+   "texte": "Lever une taxe d'urgence, pour payer les veilleurs de nuit",
+   "categorie": "soc",
+   "difficulte": 2,
+   "mesure": {
+    "type": "impots_leves",
+    "but": 1,
+    "depuis": "debut_objectif"
+   },
+   "action_attendue": "choix",
+   "ampleur": "etape"
+  },
+  {
+   "id": "in_bois",
+   "texte": "Garder 15 /w ou plus pendant deux mois, pour les feux de nuit",
+   "categorie": "eco",
+   "difficulte": 2,
+   "mesure": {
+    "type": "garder",
+    "ressource": "bois",
+    "but": 15,
+    "jours": 60
+   },
+   "action_attendue": "construction",
    "ampleur": "etape"
   }
  ],
@@ -148,8 +177,8 @@
    "tuile": "@nord",
    "but": "citadelle",
    "quand": "objectif",
-   "objectif": "in_frappeurs",
-   "delai_jours": 10
+   "objectif": "in_bois",
+   "delai_jours": 15
   },
   {
    "id": "in_f0",
@@ -169,7 +198,8 @@
    "but": "citadelle",
    "quand": "objectif",
    "objectif": "final",
-   "delai_jours": 25
+   "delai_jours": 25,
+   "prioritaire": true
   }
  ],
  "metteur": {
@@ -842,7 +872,6 @@
   "La cabane du veilleur": "The Watchman's Hut",
   "Explorer la cabane du veilleur, d'où viennent les coups": "Explore the watchman's hut, where the knocking comes from",
   "Faire descendre la Peur à 30, avec des braseros et des victoires": "Bring Fear down to 30, with braziers and victories",
-  "Détruire les morts qui frappent aux portes": "Destroy the dead who knock at the gates",
   "Détruire la grande bande qui marche sur la citadelle": "Destroy the great band marching on the citadel",
   "Vous avez renvoyé le garde Landry à son poste sans qu'il dorme. Il est tombé du rempart, et il est mort.": "You sent Guard Landry back to his post without sleep. He fell from the wall and died.",
   "Le remettre de garde ce soir": "Put him back on watch tonight",
@@ -908,6 +937,9 @@
   "Vous avez interdit de sortir la nuit. Les gens se parlent d'une maison à l'autre, en tapant sur les murs.": "You forbade going out at night. People talk from house to house by tapping on the walls.",
   "Vous avez fait abattre le chien. Cette nuit, on a frappé à une porte, et personne n'avait été prévenu.": "You had the dog killed. Last night something knocked on a door, and no one had been warned.",
   "Le chien vit à la porte, avec les gardes. Il a aboyé, et les gardes ont eu le temps de prendre leurs lances.": "The dog lives at the gate with the guards. It barked, and the guards had time to grab their spears.",
-  "Les voisins se sont battus à cause du chien. Son maître a la mâchoire cassée, et le chien aboie toujours.": "The neighbours fought over the dog. Its owner has a broken jaw, and the dog still barks."
+  "Les voisins se sont battus à cause du chien. Son maître a la mâchoire cassée, et le chien aboie toujours.": "The neighbours fought over the dog. Its owner has a broken jaw, and the dog still barks.",
+  "Agrandir les Maisons au niveau III, pour retenir les familles": "Enlarge the Houses to level III, so the families stay",
+  "Lever une taxe d'urgence, pour payer les veilleurs de nuit": "Raise an emergency tax, to pay the night watchmen",
+  "Garder 15 /w ou plus pendant deux mois, pour les feux de nuit": "Keep 15 /w or more for two months, for the night fires"
  }
 }

@@ -8,7 +8,7 @@ import SECRETS from "../src/data/lieux_secrets.json";
 import { EV_INFLUENCE } from "../src/data/scenarios/influence";
 import { SUITES_LIBRES, versionLibre } from "../src/data/scenarios/influence_libre";
 import { EV_GENERIQUES } from "../src/data/scenarios/generiques";
-import { NOMS_CAMPAGNE, NOMS_DE_FAMILLE, NOMS_LIEUX_LIBRES, NOMS_RETIRES, TITRES_LIBRES, tropProches } from "./noms_libres";
+import { NOMS_CAMPAGNE, NOMS_DE_FAMILLE, NOMS_LIEUX_LIBRES, NOMS_RETIRES, MOTS_RETIRES, TITRES_LIBRES, tropProches } from "./noms_libres";
 
 /** Tous les textes d'un objet, sans les notes de travail ni la table anglaise. */
 function textes(v: unknown, out: string[] = []): string[] {
@@ -39,6 +39,13 @@ test("partie libre : chaque personnage nommé a son titre ou son métier dès la
   }
 });
 
+test("partie libre : un personnage n'a jamais deux titres à la suite (« le soldat le déserteur Raoul »)", () => {
+  const mots = [...new Set(Object.values(TITRES_LIBRES).flat())].join("|");
+  const double = new RegExp(`(?<!\\p{L})(${mots}) (le |la |l')?(${mots}) \\p{Lu}`, "u");
+  assert.ok(double.test("Le soldat le déserteur Raoul"));
+  for (const t of LIBRES) assert.ok(!double.test(t), t);
+});
+
 test("partie libre : tout nom propre est déclaré (personnage avec son titre, ou lieu)", () => {
   const connus = new Set([...Object.keys(TITRES_LIBRES), ...NOMS_LIEUX_LIBRES]);
   const inconnus = new Set<string>();
@@ -49,6 +56,7 @@ test("partie libre : tout nom propre est déclaré (personnage avec son titre, o
 
 test("partie libre : aucun prénom retiré, même dans une note ou en anglais", () => {
   const brut = JSON.stringify([TRAMES, COMMUNS, SECRETS]);
+  for (const n of MOTS_RETIRES) for (const t of LIBRES) assert.ok(/^@?[a-z_]+$/.test(t) || !mot(n).test(t), `${n} : ${t}`); // un seul mot en minuscules = identifiant
   for (const n of NOMS_RETIRES) assert.ok(!mot(n).test(brut), `${n} : ${brut.slice(Math.max(0, brut.search(mot(n)) - 60)).slice(0, 160)}`);
 });
 

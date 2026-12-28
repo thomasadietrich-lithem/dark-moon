@@ -133,6 +133,8 @@ export const SOUTIEN = { bonus: 0.25, max: 2 };
 export const SOUTIEN_ENNEMI = { bonus: 0.15, max: 1 };
 /** C453 : une bande réveillée se rendort après 10 jours sans provocation. */
 export const EVEIL_JOURS = 10;
+/** D254 : jours entre deux réveils de bandes endormies contre nos terres (une seule à la fois). */
+export const REVEIL_ECART = 6;
 /** D14, D84, D214 : réglages de la provocation, dans src/data/provocation.ts. */
 import { PROVOCATION_ANNONCE, PROVOCATION_ATTENTE, PROVOCATION_MARCHE } from "../data/provocation";
 export { PROVOCATION_ANNONCE, PROVOCATION_ATTENTE, PROVOCATION_MARCHE };
@@ -384,6 +386,18 @@ export class Bataille {
         if (dormait) { b.dort = false; b.eveilA = jour; }
         b.eveilJusqu = Math.max(b.eveilJusqu ?? 0, jour + EVEIL_JOURS);
         if (dormait && carte.cachee?.(b.tuile) && !this.surprises.includes(c.tuile) && this.surprisePossible()) { this.surprises.push(c.tuile); this.surprisesFaites++; }
+      }
+    }
+    // D254 (Thomas 28/12 13 h 28 : « je suis sur une cellule à côté d'une escouade qui dort et elle ne m'attaque pas ») :
+    // une bande endormie voisine de nos terres se réveille et attaque ; une seule tous les REVEIL_ECART jours, pour qu'un long front ne parte pas d'un coup
+    if (jour >= this.reveilProchain) {
+      for (const b of this.bandes) {
+        if (!b.dort || b.pv <= 0 || b.gardien || b.incendie || b.vers !== undefined || this.combatSur(b.tuile)) continue;
+        const cible = carte.voisins(b.tuile).find((v) => carte.possede(v) && !this.combatSur(v));
+        if (cible === undefined) continue;
+        b.dort = false; b.eveilA = jour; b.eveilJusqu = jour + EVEIL_JOURS; b.corrompt = false;
+        // annonce complète (flèche rouge) avant de partir, comme toute bande qui se met en marche (C504)
+        if (this.lancerPas(b, cible, jour, carte)) { this.reveilProchain = jour + REVEIL_ECART; break; }
       }
     }
     for (const b of this.bandes) {
@@ -806,6 +820,27 @@ export class Bataille {
     if (b.vers === undefined && !carte.voisins(b.tuile).includes(vers)) return "Pas de passage jusqu'à votre escouade";
     if (this.bandes.some((o) => o !== b && o.pv > 0 && (o.vers ?? o.tuile) === vers)) return "Une autre bande vient déjà";
     return null;
+  }
+  /** D254 : jour à partir duquel une autre bande endormie contre nos terres peut se réveiller (sauvegardé avec la bataille). */
+  reveilProchain = 0;
+  private reveillable(b: Bande, tuile: number, carte: { voisins(id: number): number[] }): boolean {
+    return b.pv > 0 && !b.gardien && !b.incendie && b.vers === undefined && !this.combatSur(b.tuile) && carte.voisins(tuile).includes(b.tuile);
+  }
+  /** D254 : revendiquer cette région réveillerait-il une bande voisine ? (signe sur le bouton « Revendiquer »). */
+  reveilleraPourPrise(tuile: number, carte: { voisins(id: number): number[] }): boolean {
+    return this.bandes.some((b) => this.reveillable(b, tuile, carte));
+  }
+  /** D254 (Thomas, 2026-12-28 13 h 25 : « ça devrait provoquer une attaque immédiate. Les réveiller le cas échéant ») :
+   * revendiquer à côté d'une bande, endormie ou non, la réveille et elle attaque la région revendiquée. */
+  reveillerPourPrise(tuile: number, jour: number, carte: { voisins(id: number): number[] }): number {
+    let n = 0;
+    for (const b of this.bandes) {
+      if (!this.reveillable(b, tuile, carte)) continue;
+      if (b.dort) b.eveilA = jour;
+      b.dort = false; b.eveilJusqu = jour + EVEIL_JOURS; b.corrompt = false;
+      if (this.lancerPas(b, tuile, jour, carte, true)) n++;
+    }
+    return n;
   }
   /** D14 : la bande s'éveille, annonce son départ (flèche rouge) et vient combattre sur la case `vers`. */
   provoquer(b: Bande, vers: number, jour: number, carte: { voisins(id: number): number[] }): boolean {

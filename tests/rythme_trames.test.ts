@@ -20,6 +20,13 @@ test("les règles refusent bien une trame qui retombe dans les petites tâches",
   assert.ok(defautsRythme({ ...t, objectifs: [{ ...o, mesure: { type: "construit", id: "brasero", but: 2 } }, ...t.objectifs.slice(1)] }).length);
   assert.ok(defautsRythme({ ...t, objectifs: [{ ...o, mesure: { type: "population", but: 30 } }, ...t.objectifs.slice(1)] }).length);
   assert.ok(defautsRythme({ ...t, objectifs: [...t.objectifs, { ...o, id: "x", ampleur: "geste", mesure: { type: "escouade_postee" } }] }).length);
+  // D243 : deux combats ou deux terres de suite, trois fois la même tâche, trop peu d'objectifs, un départ trop riche
+  const f = structuredClone(TRAMES.find((x) => x.id === "insomnie")!) as Trame;
+  assert.deepEqual(defautsRythme(f), []);
+  const combat = { ...f.objectifs[4], id: "x", mesure: { type: "attaque_detruite", attaque: "in_a3" } } as Trame["objectifs"][number];
+  assert.ok(defautsRythme({ ...f, objectifs: [...f.objectifs, combat] }).some((d) => d.startsWith("final : même tâche")));
+  assert.ok(defautsRythme({ ...f, objectifs: f.objectifs.slice(0, 3) }).length);
+  assert.ok(defautsRythme({ ...f, depart: { ...f.depart, stocks: { or: 55, bois: 40, nourriture: 40 } } }).length >= 3);
   assert.ok(defautsBibliotheque([t, { ...t, id: "copie" }]).length);
 });
 

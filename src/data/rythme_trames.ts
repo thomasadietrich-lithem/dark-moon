@@ -11,22 +11,33 @@ export interface Rythme {
   /** Nombre d'objectifs « projet », et nombre d'objectifs en tout (sans la fin). */
   projets: number;
   objectifs: [min: number, max: number];
-  /** Après le projet, il ne reste que des combats, fin comprise. */
-  combatsApresProjet?: boolean;
+  /** Après le projet, la menace monte : au moins deux objectifs, puis un combat pour finir. */
+  finEnCombat?: boolean;
 }
 
+/**
+ * D243 (Thomas, 2026-12-28, « Personne ne dort » : « Pas assez d'objectifs », « objectif 3 et 4 identiques », puis « applique
+ * les reco sur toutes les parties libres ») : au moins cinq objectifs avant la fin, quel que soit le rythme.
+ */
 export const RYTHMES: Record<string, Rythme> = {
-  // un seul grand but, qui tient presque toute la partie
-  grand_projet: { projets: 1, objectifs: [1, 3] },
+  // un seul grand but, entouré d'étapes
+  grand_projet: { projets: 1, objectifs: [5, 7] },
   // deux buts de longue haleine, l'un après l'autre
-  deux_projets: { projets: 2, objectifs: [2, 3] },
-  // une longue préparation, puis des combats de plus en plus durs
-  crescendo: { projets: 1, objectifs: [2, 4], combatsApresProjet: true },
-  // court et nerveux
-  court: { projets: 0, objectifs: [1, 3] },
+  deux_projets: { projets: 2, objectifs: [5, 7] },
+  // une longue préparation, puis une menace de plus en plus dure
+  crescendo: { projets: 1, objectifs: [5, 7], finEnCombat: true },
+  // pas de grand but : des étapes nerveuses
+  court: { projets: 0, objectifs: [5, 6] },
   // une enquête ou un voyage, d'étape en étape
-  etapes: { projets: 0, objectifs: [4, 6] },
+  etapes: { projets: 0, objectifs: [5, 7] },
 };
+/** D243 : une même tâche (revendiquer, se battre, explorer…) au plus tant de fois par partie, fin comprise, jamais deux de suite. */
+export const MEME_TACHE_MAX = 2;
+/** D243 : une même tâche dans au plus cette part des trames, sauf explorer, revendiquer et se battre. */
+export const PART_MAX_TACHE = 0.5;
+export const TACHES_DE_BASE = ["lieu", "possede", "attaque_detruite"];
+/** D243 (« J'ai démarré avec trop de ressources ») : stocks de départ au plus, au niveau normal ; aucune autre ressource. */
+export const DEPART_STOCKS_MAX: Record<string, number> = { or: 40, bois: 25, nourriture: 30 };
 
 /** Remplissage : on attend, on amasse, ou on fait un petit geste sans rapport avec l'histoire. */
 export const REMPLISSAGE = ["stock", "explorations", "escouade_postee", "lune", "tenir_lune"];

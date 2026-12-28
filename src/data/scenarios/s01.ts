@@ -1,3 +1,4 @@
+import type { EffetMaladie, ReglageMaladie } from "../../core/maladie";
 /**
  * Scénario 1 de la campagne « La Lune Noire » (fil gestionnaire de partie, 2026-12-16 ; Thomas : « implémente le s01 »).
  * Copie de /mnt/project-files/claude/scenarios/s01.json (source : src/data/scenarios/s01.json). Durées non calibrées.
@@ -5,7 +6,7 @@
  * Coûts : or, nou (nourriture), bois. Carte en coordonnées 1600 × 900 (×0,8 pour la carte du jeu).
  */
 export type Effets = Partial<Record<"a" | "m" | "c" | "p", number>>;
-export type Option = [string, Record<string, number>, Effets, { suite?: [string, number]; gain?: Record<string, number | string>; reaction?: string; objectif_ajoute?: string; /** C485 : perte fixe ou en pourcentage du stock. */ perte?: Record<string, number>; perte_pct?: Record<string, number>; /** C493 : option « ? » : une issue tirée au hasard. */ mystere?: { issues: { effets?: Record<string, number>; gain?: Record<string, number>; perte_pct?: Record<string, number>; texte?: string }[]; note?: string }; notification?: { titre: string; texte: string }; /** s01 rév. 44 : gain de plus si une option précise a été prise à un autre événement. */ bonus_si_choix?: { evenement: string; option: number; gain: Record<string, number>; note?: string }; /** Choix durs (2026-12-22) : habitants tués, ligne de cloche plus tard, rôle pour les essais. */ morts?: number; retour?: { jours?: [number, number]; texte: string; /** D114 : fenêtre « Conséquence », avec ses effets réels. */ ecran?: boolean; effets?: Effets; gain?: Record<string, number> }; role?: string }?];
+export type Option = [string, Record<string, number>, Effets, { suite?: [string, number]; gain?: Record<string, number | string>; reaction?: string; objectif_ajoute?: string; /** C485 : perte fixe ou en pourcentage du stock. */ perte?: Record<string, number>; perte_pct?: Record<string, number>; /** C493 : option « ? » : une issue tirée au hasard. */ mystere?: { issues: { effets?: Record<string, number>; gain?: Record<string, number>; perte_pct?: Record<string, number>; texte?: string; morts?: number; maladie?: EffetMaladie }[]; note?: string }; notification?: { titre: string; texte: string }; /** s01 rév. 44 : gain de plus si une option précise a été prise à un autre événement. */ bonus_si_choix?: { evenement: string; option: number; gain: Record<string, number>; note?: string }; /** Choix durs (2026-12-22) : habitants tués, ligne de cloche plus tard, rôle pour les essais. */ morts?: number; retour?: { jours?: [number, number]; texte: string; /** D114 : fenêtre « Conséquence », avec ses effets réels. */ ecran?: boolean; effets?: Effets; gain?: Record<string, number>; morts?: number; maladie?: EffetMaladie }; /** Campagne 2 : effet sur le mal des ardents. */ maladie?: EffetMaladie; role?: string }?];
 export interface Evenement { id: string; t: string; th: string; ty: string; an?: number[]; tx: string; o: Option[]; rang?: number; /** Gravure à l'encre (claude/maquettes_menus/parchemins_s01/g_<id>.png, fil événements, révision 9) ; null = à faire. */ gravure?: string | null; /** Usure du parchemin, 0 à 3 (taches, bords brûlés, sang). */ usure?: number; /** Notes libres de l'atelier, ignorées par le jeu. */ [note: `note${string}`]: unknown }
 export interface ElementCarte { el: string; x: number; y: number; l?: string; d?: string; region?: number }
 export type EtatDevoilement = "cache" | "grise" | "allume";
@@ -40,11 +41,11 @@ export interface Scenario {
   saisons?: { mode: string; debut_jour?: number; [k: string]: unknown };
   /** Dévoilement (claude/PRISE_EN_MAIN.md) : état de départ de chaque élément et ce qui l'allume. */
   devoilement?: RegleDevoilement[];
-  objectifs: { id: string; texte: string; categorie?: string; difficulte?: number; note_niveaux?: string; echoue_si?: string; echec?: string; risque_defaite?: boolean; defaite_si_echec?: boolean; /** C302 : action que le joueur doit faire pendant l objectif (garde-fou). */ action_attendue?: string; /** C263 : à atteindre avant le 1er de ce mois (1 à 12), sinon défaite avec le texte « echec ». */ echeance?: { mois: number; note?: string }; /** C351 : la flèche vise cette région, ou la case de cette ressource. */ cible_region?: number; cible?: { type?: string; ressource?: string; defaut_region?: number; [k: string]: unknown }; /** s03 rév. 6 : { type: "lieu", x, y } = atteindre ce lieu (sa case explorée). */ mesure?: { type: string; region?: number; x?: number; y?: number; id?: string; niveau?: number; ressource?: string; ressources?: Record<string, number>; but?: number; /** population : habitants accueillis par région revendiquée pendant l objectif. */ par_region?: number; note?: string }; [note: `note${string}`]: unknown }[]; objectif_final: string;
+  objectifs: { id: string; texte: string; categorie?: string; difficulte?: number; note_niveaux?: string; echoue_si?: string; echec?: string; risque_defaite?: boolean; defaite_si_echec?: boolean; /** C302 : action que le joueur doit faire pendant l objectif (garde-fou). */ action_attendue?: string; /** C263 : à atteindre avant le 1er de ce mois (1 à 12), sinon défaite avec le texte « echec ». */ echeance?: { mois: number; note?: string }; /** C351 : la flèche vise cette région, ou la case de cette ressource. */ cible_region?: number; cible?: { type?: string; ressource?: string; defaut_region?: number; [k: string]: unknown }; /** s03 rév. 6 : { type: "lieu", x, y } = atteindre ce lieu (sa case explorée). */ mesure?: { type: string; region?: number; regions?: number[]; attaque?: string; x?: number; y?: number; id?: string; niveau?: number; ressource?: string; ressources?: Record<string, number>; but?: number; /** population : habitants accueillis par région revendiquée pendant l objectif. */ par_region?: number; note?: string }; [note: `note${string}`]: unknown }[]; objectif_final: string;
   /** N'est plus lu par le jeu (2026-12-23) : ce qui s'anime se déduit de la mesure (src/core/guide.ts). */
   widgets?: Record<string, string[]>;
   /** Événements clés : au mois N, ou au début / à la fin d'un objectif (« _fin » = objectif final), avec un délai. */
-  evenements_cles: { id: string; mois?: number; objectif?: string; moment?: string; delai_jours?: number; si_explore?: number; sauf_si_explore?: number; obligatoire_avant?: string; /** s02 rév. 33 : seulement si l'une de ces options a été prise à cet événement. */ si_choix?: { evenement: string; options: number[] }; note?: string }[]; evenements: Evenement[]; carte: ElementCarte[];
+  evenements_cles: { id: string; mois?: number; objectif?: string; moment?: string; delai_jours?: number; si_explore?: number; sauf_si_explore?: number; priorite?: number; obligatoire_avant?: string; /** s02 rév. 33 : seulement si l'une de ces options a été prise à cet événement. */ si_choix?: { evenement: string; options: number[] };  evenement?: string; note?: string }[]; evenements: Evenement[]; carte: ElementCarte[];
   /** Événement obligatoire de chaque lune de sang, dans l'ordre des lunes, de pire en pire (Thomas, 2026-12-17). */
   lunes_sang?: Evenement[];
   /** s03 rév. 18 : première lune de sang = première pleine lune après la fin d'un objectif + N mois. */
@@ -61,12 +62,16 @@ export interface Scenario {
   /** Attaques écrites dans l'atelier (révision 10) : une bande qui arrive à un moment donné du scénario. */
   /** D108 : lieux secrets de la partie libre (région → lieu), tirés par la graine (src/world/secrets.ts). */
   secrets?: { region: number; id: string }[];
-  attaques?: { id: string; quand: string; objectif?: string; delai_jours?: number; famille: string; cranes: number; tuile: number; but?: string; surprise?: boolean; /** D97 : l'attaque n'a pas lieu si le joueur tient déjà la case (« Avant eux »). */ si_libre?: boolean; note?: string }[];
+  attaques?: { id: string; quand: string; objectif?: string; evenement?: string; prioritaire?: boolean; delai_jours?: number; famille: string; cranes: number; tuile: number; but?: string; surprise?: boolean; /** D97 : l'attaque n'a pas lieu si le joueur tient déjà la case (« Avant eux »). */ si_libre?: boolean; note?: string }[];
   /** Réactions (fil événements, 2026-12-18) : courte fiche sans décision, juste après une option ; effets à la fermeture. */
   reactions?: { id: string; t: string; th: string; tx: string; effets?: Effets; bouton: string; usure?: number; gravure?: string }[];
   /** Recherches impossibles dans la mission (s02 rév. 18) : onglets entiers et recherches précises, gardées visibles sous cadenas. */
   /** Mesure de l'objectif final (s02 rév. 20) : un bâtiment à amener à un niveau. */
-  objectif_final_mesure?: { type: string; id?: string; niveau?: number };
+  /** Campagne 2 (D233) : île peinte de ce chapitre, réglages du mal des ardents, jours de paix au départ. */
+  ile?: string;
+  maladie?: ReglageMaladie;
+  paix_jours?: number;
+  objectif_final_mesure?: { type: string; id?: string; niveau?: number; attaque?: string; region?: number; but?: number };
   /** Objectifs ajoutés par un choix d'événement (s02 rév. 24, les voyageurs du gué). */
   objectifs_conditionnels?: { id: string; texte: string; categorie?: string; difficulte?: number; ajoute_par?: { evenement: string; option: number }; place?: string; mesure?: string; defaite?: boolean; note?: string }[];
   recherches_bloquees?: { onglets?: string[]; ids?: string[]; note?: string };

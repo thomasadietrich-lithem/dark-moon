@@ -1,5 +1,19 @@
 # Journal des versions
 
+## Prochain export
+- D253 (Thomas, 28/12) : une bande qui naît sur une région qu'on voit apparaît sur place (brume noire, puis fondu et taille de 60 à 100 %) au lieu d'arriver d'une région voisine
+- D254 (Thomas, 28/12) : une bande endormie contre nos terres se réveille (œil rouge) et attaque après son annonce, une seule tous les 6 jours ; revendiquer à côté d'une bande la réveille et elle attaque aussitôt, et le bouton « Revendiquer » le dit avant (« Réveille la bande voisine »)
+- D256 (Thomas, 28/12) : dès l'Âge III, la roue propose la recherche de la Tour de guet même sans le Brasero (le Brasero d'abord, la tour à la suite)
+- D242 suite (Thomas, 28/12) : figurines v5, à peu près à la surface de la 0.0.461 ; hommes en quinconce sur deux files et duels sur un cercle qui tourne lentement : ils ne se cognent plus
+- D242 suite (Thomas, 28/12) : figurines v5, à peu près à la surface de la 0.0.461 ; hommes en quinconce sur deux files et duels semés dans toute la mêlée, chacun à sa place : ils ne se cognent plus
+- D257 (Thomas, 28/12) : la jauge de la Peur ne clignote plus sans fin à 70 et 90 ; elle pulse quelques fois, puis garde une lueur fixe
+- D242 (Thomas, 28/12 13 h 10, « ils gigotent les uns sur les autres ») : figurines v4 de TROUPES, à peu près à la taille d'avant la 0.0.462 (hommes ×0,8, porteurs ×0,88, escouades ×0,85) ; ombre réduite d'autant.
+- D247 (Thomas, 28/12 13 h 14 et 13 h 18, « au moment du combat, mes troupes retombe au precedent design », « Mes soldats sont niveau 2 par défaut ») : la carte dessinait les escouades avec les figurines du rang au-dessus de leur vrai rang (soldats au lieu de la milice sans Armes II), le combat avec le vrai rang. Le vrai rang (force, hommes, prix) était juste. Un seul calcul du rang désormais (src/core/rangs.ts), avec un test.
+- D225 (Thomas, 28/12 11 h 35, « Braseros et Chevaliers ») : dès l'Âge III avec une Briqueterie, un brasero coûte 8 briques et 5 bois sans or ; une escouade de rang III demande aussi 3 fers si une Mine existe (EQUILIBRAGE, 9608b67).
+- D239 (Thomas, 28/12 11 h 13, « Oui, aux deux endroits ») : objectif « Garder 15 de nourriture ou plus pendant deux mois », au chapitre 4 après l'Âge III et dans la partie libre des réfugiés (correctif d'ÉVÉNEMENTS, s04 rév. 49).
+- Une partie du chapitre 4 sauvegardée avant cet ajout reprend au premier objectif pas encore rempli, au lieu de recommencer le chapitre.
+- Partie libre « Le pays perdu » : « Le soldat Raoul » au lieu de « Le soldat le déserteur Raoul » (STORY TELLING, ab0f7ec).
+
 ## 0.0.462
 - D199 v3 (fil TROUPES, « Ok » de Thomas le 28/12) : figurines des troupes plus grandes et plus lisibles, un chevron par rang, torches des brigands ; les morts de la Fossoyeuse marchent en squelettes bleus.
 - D237 : relève des morts de la Fossoyeuse, environ 4 s (corps qui pâlissent, lueur bleue, squelettes qui sortent de terre, étendard qui se dresse) ; contrôle bloquant qui vérifie qu'elle rend l'escouade.

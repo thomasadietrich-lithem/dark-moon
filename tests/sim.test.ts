@@ -10,7 +10,11 @@ import "./toucher.test";
 import "./lieu_evenement.test";
 import "./guide.test";
 import "./eclaircies.test";
+import "./maladie.test";
+import "./variateurs.test";
 import "./rythme_trames.test";
+import "./rangs.test";
+import "./reveil.test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { S01 as S01s } from "../src/data/scenarios/s01";
@@ -199,12 +203,12 @@ test("étoiles de fin : 5 pour une victoire rapide et calme, au moins 1", async 
   assert.equal(etoilesFin(ref5 * 1.19, 10, 0, 0, ref5), 5);
   assert.equal(etoilesFin(ref5 * 1.3, 10, 0, 0, ref5), 4);
   assert.equal(etoilesFin(ref5 * 1.5, 10, 0, 0, ref5), 3);
-  assert.equal(joursReference("libre", 1, ["pp_ferme"]), 295);
+  assert.equal(joursReference("libre", 1, ["pp_ferme"]), 440);
   // Peur qui s'emballe (Thomas, 2026-12-23) : pas en missions 1 et 2, +3 / +6 / +9 par mois après 1,5 × la référence
   const { seuilEmballement, peurEmballement, pasEmballement } = await import("../src/core/sablier");
   assert.equal(seuilEmballement("campagne", 2, []), null);
   assert.equal(seuilEmballement("campagne", 5, []), Math.round(ref5 * 1.5));
-  assert.equal(seuilEmballement("libre", 1, ["pp_ferme"]), 443);
+  assert.equal(seuilEmballement("libre", 1, ["pp_ferme"]), 440 * 1.5);
   assert.equal(pasEmballement(100, 315), 0);
   assert.equal(pasEmballement(315, 315), 1);
   assert.equal(peurEmballement(3), 3);
@@ -1541,6 +1545,7 @@ test("D84 : une bande provoquée vient vite combattre l'escouade, même endormie
     const B = new Bataille();
     const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 10), possede: (id: number) => (possede ? id <= 4 : id === 0), distance: () => 1, citadelle: 0 };
     const b = B.ajouterBande("morts", 1, 5, 0);
+    B.reveilProchain = Infinity; // D254 : ici on mesure la provocation seule, sans le réveil des bandes contre nos terres
     b.dort = true;
     b.repos = 999;
     if (fixe) b.butFixe = true;
@@ -1713,4 +1718,15 @@ test("D173 : l'horloge dit combien de jours le ralenti a retenus", () => {
   h.ralenti = 1;
   h.avance(0.1);
   assert.equal(h.rattrape, 0);
+});
+
+test("D239 : garder une réserve, le compte attend sous le seuil et ne repart jamais de zéro", async () => {
+  const { chargerObjectifs, OBJECTIFS } = await import("../src/data/objectifs");
+  chargerObjectifs(S04 as never);
+  const o = OBJECTIFS.find((x) => x.id === "garder")!;
+  const e = (jours: number, nourriture: number): never => ({ joursGardes: { garder: jours }, stock: () => nourriture }) as never;
+  assert.equal(o.but, 60);
+  assert.equal(o.mesure(e(12.7, 3)), 12);
+  assert.ok(o.encore!(e(12.7, 3)) && !o.encore!(e(12.7, 15)) && !o.encore!(e(0, 3)));
+  assert.ok(o.mesure(e(59.9, 30)) < o.but && o.mesure(e(60, 15)) >= o.but);
 });

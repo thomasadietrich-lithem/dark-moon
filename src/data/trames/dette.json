@@ -1,6 +1,6 @@
 {
  "id": "dette",
- "revision": 3,
+ "revision": 4,
  "famille": "gouverner",
  "rythme": "court",
  "titre": "La dette",
@@ -12,9 +12,9 @@
    3
   ],
   "stocks": {
-   "or": 40,
-   "bois": 35,
-   "nourriture": 50
+   "or": 35,
+   "bois": 25,
+   "nourriture": 30
   },
   "influence": {
    "a": 30,
@@ -79,6 +79,32 @@
  ],
  "objectifs": [
   {
+   "id": "de_reserve",
+   "texte": "Agrandir la réserve de nourriture à 80 places, pour ne plus emprunter",
+   "categorie": "eco",
+   "difficulte": 1,
+   "mesure": {
+    "type": "batiment",
+    "id": "depot_nourriture",
+    "niveau": 2
+   },
+   "action_attendue": "construction",
+   "ampleur": "etape"
+  },
+  {
+   "id": "de_taxe",
+   "texte": "Lever deux taxes d'urgence, pour payer la marchande",
+   "categorie": "soc",
+   "difficulte": 2,
+   "mesure": {
+    "type": "impots_leves",
+    "but": 2,
+    "depuis": "debut_objectif"
+   },
+   "action_attendue": "choix",
+   "ampleur": "etape"
+  },
+  {
    "id": "de_sacs",
    "texte": "Rembourser douze sacs à la marchande, qui passe tous les vingt jours",
    "categorie": "soc",
@@ -100,6 +126,20 @@
     "region": "@moulin"
    },
    "action_attendue": "revendication",
+   "ampleur": "etape"
+  },
+  {
+   "id": "de_garder",
+   "texte": "Garder 20 /f ou plus pendant deux mois, sans rien demander",
+   "categorie": "eco",
+   "difficulte": 2,
+   "mesure": {
+    "type": "garder",
+    "ressource": "nourriture",
+    "but": 20,
+    "jours": 60
+   },
+   "action_attendue": "construction",
    "ampleur": "etape"
   }
  ],
@@ -138,7 +178,7 @@
    "but": "annexer",
    "quand": "objectif",
    "objectif": "de_moulin",
-   "delai_jours": 0
+   "delai_jours": 3
   },
   {
    "id": "de_f0",
@@ -158,7 +198,8 @@
    "but": "citadelle",
    "quand": "objectif",
    "objectif": "final",
-   "delai_jours": 28
+   "delai_jours": 28,
+   "prioritaire": true
   }
  ],
  "metteur": {
@@ -1098,6 +1139,9 @@
   "Vous avez refusé la fête. Les habitants ont dansé quand même, dans le noir et sans musique.": "You refused the feast. The people danced anyway, in the dark and without music.",
   "La marchande a retrouvé la selle de son mulet dans vos écuries. Elle exige d'être payée pour la bête.": "The merchant found her mule's saddle in your stables. She demands to be paid for the animal.",
   "L'enfant et le mulet de la marchande portent maintenant l'eau de tout le quartier. Il dort contre lui.": "The child and the merchant's mule now carry water for the whole quarter. The boy sleeps against it.",
-  "La marchande a retrouvé son mulet chez l'enfant. Elle a repris la bête, et elle a écrit le nom de l'enfant dans son livre.": "The merchant found her mule with the child. She took it back, and wrote the child's name in her book."
+  "La marchande a retrouvé son mulet chez l'enfant. Elle a repris la bête, et elle a écrit le nom de l'enfant dans son livre.": "The merchant found her mule with the child. She took it back, and wrote the child's name in her book.",
+  "Agrandir la réserve de nourriture à 80 places, pour ne plus emprunter": "Enlarge the food store to 80 places, so you never borrow again",
+  "Lever deux taxes d'urgence, pour payer la marchande": "Raise two emergency taxes, to pay the merchant",
+  "Garder 20 /f ou plus pendant deux mois, sans rien demander": "Keep 20 /f or more for two months, asking no one for help"
  }
 }

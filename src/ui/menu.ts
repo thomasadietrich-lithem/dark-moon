@@ -27,6 +27,9 @@ import type { ProfilSucces } from "../core/succes";
 import type { Place } from "../core/score";
 import type { SuccesGagne } from "../core/succes";
 import { hydrater } from "./pictostexte";
+import { actionsCampagne2, campagne2Html, CSS_C2, ligneCampagne2 } from "./menu_c2";
+import { chapitreDe } from "../data/missions";
+import { ILES_PRESENTES } from "../render/ile";
 import { DecorMenu } from "./decor";
 import { CSS_REGENTS, choixRegentHtml, ouvrirFicheRegent } from "./regents";
 import { PACK_REGENTS, type RegentId } from "../data/regents";
@@ -512,7 +515,7 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .fin.parch .act .btn.sec.verrou{opacity:.6;color:#d8cfbb}
 `;
 
-type Ecran = "menu" | "jouer" | "boutique" | "campagne" | "savoir" | "credits" | "pause" | "prm" | "conf" | "fin" | "accord" | "bug" | "libre" | "succes" | "admin" | "regent";
+type Ecran = "menu" | "jouer" | "boutique" | "campagne2" | "campagne" | "savoir" | "credits" | "pause" | "prm" | "conf" | "fin" | "accord" | "bug" | "libre" | "succes" | "admin" | "regent";
 
 declare const __LUNE_COURONNE__: string;
 declare const __DECORS_PACKS__: Record<string, string>;
@@ -550,7 +553,7 @@ export class Menu {
     enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
     poserRegistre();
     const css = document.createElement("style");
-    css.textContent = CSS + CSS_STATS + CSS_FIN_STATS + CSS_SUCCES + CSS_MENU_SUCCES + CSS_BUG + CSS_LIBRE + CSS_ADMIN + CSS_REGENTS;
+    css.textContent = CSS + CSS_STATS + CSS_FIN_STATS + CSS_SUCCES + CSS_MENU_SUCCES + CSS_BUG + CSS_LIBRE + CSS_ADMIN + CSS_REGENTS + CSS_C2;
     document.head.appendChild(css);
     this.root.className = "m5";
     const fond = document.createElement("div");
@@ -581,7 +584,7 @@ export class Menu {
   private retour(): void {
     const e = this.ecran;
     if (e === "jouer" || e === "boutique" || e === "savoir" || e === "succes" || e === "admin") this.montrer("menu");
-    else if (e === "campagne" || e === "libre") this.montrer("jouer");
+    else if (e === "campagne" || e === "campagne2" || e === "libre") this.montrer("jouer");
     else if (e === "regent") this.montrer(this.depart?.retour ?? "menu");
     else if (e === "credits") this.montrer("savoir");
     else if (e === "prm") this.montrer(this.retourPrm);
@@ -692,12 +695,13 @@ export class Menu {
   private continuerHtml(): string {
     const t = tr;
     const r = this.actions.resume();
+    const chap = (m: number): string => { const c = chapitreDe(m); return `${t("Campagne")} ${c.campagne} · ${t("Chapitre")} ${c.chapitre}`; };
     const mis = (titre: string, sous: string, act: string, cls = "", chev = true) =>
       `<button class="mis ${cls}" data-a="${act}"><div class="num">${I.lune}</div><div class="txt"><b>${t(titre)}</b>${sous ? `<span>${sous}</span>` : ""}</div>${chev ? '<div class="chev">›</div>' : ""}</button>`;
     // C401 (Thomas, 2026-12-20 19 h 05) : une campagne contient des chapitres : « Campagne 1 · Chapitre 4 »
-    if (r.finie && r.suivante) return mis("Continuer", `${t("Campagne")} 1 · ${t("Chapitre")} ${r.suivante}`, "suite");
+    if (r.finie && r.suivante) return mis("Continuer", chap(r.suivante), "suite");
     if (r.finie) return mis("Continuer", t("Partie terminée"), "", "ferme", false);
-    return mis("Continuer", `${t(r.mode === "libre" ? "Partie libre" : "Campagne")}${r.mode === "campagne" ? ` 1 · ${t("Chapitre")} ${r.mission}` : ""} · ${esc(r.date)}`, "continuer");
+    return mis("Continuer", `${r.mode === "campagne" ? chap(r.mission) : t("Partie libre")} · ${esc(r.date)}`, "continuer");
   }
 
   /** Remet à jour « Continuer » quand la partie change derrière le menu (sauvegarde chargée après coup). */
@@ -923,7 +927,7 @@ export class Menu {
       return `${retour}<div class="haut kick">${t("Nouvelle partie")}</div>
 <div class="bq jj"><div class="col s"><h4>${t("Campagne")}</h4><div class="split">
 <div class="ligne"><div class="im"><img src="${gravure("amb_pleinelune")}" alt=""></div><div class="t"><small>${t("Campagne")} 1</small><b>${t("La Lune Noire")}</b><i>${Math.min(5, gagnees)} / 5 ${t("chapitres")}</i></div><button class="go" data-a="campagne">${t("Jouer")}</button></div>
-${fermee(2, "guetteur")}${fermee(3, "ecarlate")}
+${ILES_PRESENTES && (__ATELIER__ || adminActif()) ? ligneCampagne2(gravure) : fermee(2, "guetteur")}${fermee(3, "ecarlate")}
 </div></div><div class="col l"><h4>${t("Partie libre")}</h4>${libre}</div></div>`;
     }
     if (e === "regent") return choixRegentHtml(this.regentVu, tr);
@@ -953,6 +957,7 @@ ${pack("Campagne 2", "guetteur", "Le mal des ardents", ["cendre", "tourbe"], "No
     }
     if (e === "succes") return menuSuccesHtml(profilSucces(), this.familleVue);
     if (e === "libre") return libreHtml(partiesDuJour(Date.now()), this.jourVue, Date.now(), t, gravure, PREFS.lire<Record<string, number>>("etoiles", {}), __ATELIER__);
+    if (e === "campagne2") return campagne2Html(gravure);
     if (e === "campagne") {
       const cours = Math.min(gagnees, MISSIONS.length - 1);
       if (this.missionVue < 0) this.missionVue = Math.min(cours, ECRITES - 1);
@@ -1103,6 +1108,8 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause, s.place)}
       adminon: () => (reglerAdmin(true), (this.vueAdmin = ""), this.montrer("admin")),
       adminquitter: () => (reglerAdmin(false), this.montrer("menu")),
       prm: () => this.ouvrirParametres(),
+      campagne2: () => this.montrer("campagne2"),
+      ...actionsCampagne2((m) => this.lancer("campagne", m)),
       campagne: () => ((this.missionVue = -1), this.montrer("campagne")),
       // fil MODE LIBRE (Thomas, 2026-12-20) : la partie libre se lance par sa graine (même graine, même partie)
       libre: () => {
@@ -1156,7 +1163,7 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause, s.place)}
       accordoui: () => (this.actions.statistiques?.choisir("yes", true), this.montrer("menu")),
       accordnon: () => (this.actions.statistiques?.choisir("no", true), this.montrer("menu")),
       effacerok: () => {
-        for (const k of ["dm_campagne", "dm_campagne_gagnees", "dm_etoiles"]) localStorage.removeItem(k);
+        for (const k of ["dm_campagne", "dm_campagne2", "dm_campagne_gagnees", "dm_etoiles"]) localStorage.removeItem(k);
         this.actions.toast(tr("Progression effacée."));
         this.montrer("prm");
       },

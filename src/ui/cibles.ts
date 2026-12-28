@@ -33,6 +33,7 @@ export const SELECTEURS: Record<string, string> = {
   res_bri: '.res button[data-k="argile"]',
   res_pierre: '.res button[data-k="pierre"]',
   res_pie: '.res button[data-k="pierre"]',
+  res_remede: '.res button[data-k="remede"]',
   res_fer: '.res button[data-k="fer"]',
 };
 

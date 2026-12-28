@@ -116,6 +116,11 @@ export class Armee {
       if (map.hidden.has(id) || map.fermees.has(id) || out.some((c) => c.tuile === id)) continue;
       if (this.possede(id) || map.voisinsTerre(id).some((v) => this.possede(v))) out.push({ tuile: id, bandes: [], poids: id === this.passage ? 7 : 4, quoi: "éteindre le foyer" });
     }
+    // campagne 2, chapitre 5 : une escouade trouve les malades cachés de la région où elle va
+    for (const [k, inf] of Object.entries(jeu.maladie?.infectees ?? {})) {
+      const id = Number(k);
+      if (inf.cachee && !out.some((c) => c.tuile === id)) out.push({ tuile: id, bandes: [], poids: 4, quoi: "chercher les malades" });
+    }
     // D178 : le casanier ne quitte jamais ses terres, même pour purifier ou éteindre un foyer (avant : mêmes parties que « honnete »)
     const chezLui = out.filter((c) => !this.casanier || this.possede(c.tuile) || c.quoi === "reprendre");
     return chezLui.sort((a, b) => b.poids - a.poids);
