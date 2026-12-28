@@ -1,6 +1,6 @@
 {
  "id": "regence",
- "revision": 10,
+ "revision": 11,
  "famille": "gouverner",
  "titre": "La régence",
  "synopsis": "Le vieux seigneur est mort sans héritier, et trois camps se partagent déjà ses meubles. Vous tenez les clés, pour l'instant.",
@@ -11,8 +11,8 @@
    2
   ],
   "stocks": {
-   "or": 60,
-   "bois": 30,
+   "or": 35,
+   "bois": 20,
    "nourriture": 30
   },
   "influence": {
@@ -47,7 +47,9 @@
    ],
    "pas_lac": true,
    "possede": false,
-   "nom": "La Garenne"
+   "nom": "La Garenne",
+   "visible": false,
+   "ferme_jusqu_a": "rg_garenne"
   }
  ],
  "objectifs": [
@@ -84,6 +86,19 @@
    "ampleur": "projet"
   },
   {
+   "id": "rg_taxe",
+   "texte": "Lever une taxe d'urgence, pour verser les soldes en retard",
+   "categorie": "soc",
+   "difficulte": 2,
+   "mesure": {
+    "type": "impots_leves",
+    "but": 1,
+    "depuis": "debut_objectif"
+   },
+   "action_attendue": "choix",
+   "ampleur": "etape"
+  },
+  {
    "id": "rg_age",
    "texte": "Passer à l'âge III, pour asseoir votre pouvoir",
    "categorie": "soc",
@@ -94,6 +109,32 @@
    },
    "action_attendue": "recherche",
    "ampleur": "projet"
+  },
+  {
+   "id": "rg_coffre",
+   "texte": "Garder 40 /g ou plus pendant deux mois, pour payer la garnison",
+   "categorie": "eco",
+   "difficulte": 2,
+   "mesure": {
+    "type": "garder",
+    "ressource": "or",
+    "but": 40,
+    "jours": 60
+   },
+   "action_attendue": "construction",
+   "ampleur": "etape"
+  },
+  {
+   "id": "rg_garenne",
+   "texte": "Explorer la Garenne, où des feux brûlent la nuit",
+   "categorie": "exp",
+   "difficulte": 1,
+   "mesure": {
+    "type": "lieu",
+    "region": "@borne"
+   },
+   "action_attendue": "exploration",
+   "ampleur": "etape"
   }
  ],
  "objectif_final": "Détruire la bande sortie de la Garenne, en marche sur la citadelle",
@@ -121,14 +162,18 @@
    "famille": "morts",
    "cranes": 2,
    "tuile": "@borne",
-   "but": "citadelle"
+   "but": "citadelle",
+   "prioritaire": true
   },
   {
    "id": "rg_alerte",
    "famille": "morts",
    "cranes": 1,
    "tuile": "@borne",
-   "but": "case_ressource"
+   "but": "case_ressource",
+   "quand": "objectif",
+   "objectif": "rg_garenne",
+   "delai_jours": 5
   }
  ],
  "evenements": [
@@ -1060,17 +1105,10 @@
     "reserve": "fond"
    }
   ],
-  "attaques": [
-   {
-    "id": "rg_alerte",
-    "entre_jours": [
-     160,
-     210
-    ]
-   }
-  ]
+  "attaques": []
  },
  "fin_texte": "Les pillards sont battus, et le pays vous demande de gouverner pour de bon. Plus personne ne conteste vos ordres.",
+ "rythme": "deux_projets",
  "en": {
   "La régence": "The Regency",
   "Le vieux seigneur est mort sans héritier, et trois camps se partagent déjà ses meubles. Vous tenez les clés, pour l'instant.": "The old lord died without an heir, and three camps are already dividing his furniture. You hold the keys, for now.",
@@ -1169,7 +1207,9 @@
   "Vous avez refusé l'or de la prêteuse. Les nobles l'ont accepté, et trois de leurs domestiques ont disparu.": "You refused the moneylender's gold. The nobles accepted it, and three of their servants have disappeared.",
   "Tout le monde s'incline devant le portrait. Le valet aux mains brisées doit le dépoussiérer.": "Everyone bows to the portrait. The valet with the broken hands has to dust it.",
   "Le portrait du vieux seigneur est à la cave. Le valet va mieux, et il siffle dans les couloirs.": "The old lord's portrait is in the cellar. The valet is better, and he whistles in the corridors.",
-  "Vous avez regardé ailleurs quand on a frappé le valet. Les nobles ont fait peindre un deuxième portrait.": "You looked away when the valet was beaten. The nobles have had a second portrait painted."
- },
- "rythme": "deux_projets"
+  "Vous avez regardé ailleurs quand on a frappé le valet. Les nobles ont fait peindre un deuxième portrait.": "You looked away when the valet was beaten. The nobles have had a second portrait painted.",
+  "Lever une taxe d'urgence, pour verser les soldes en retard": "Raise an emergency tax, to settle the overdue pay",
+  "Garder 40 /g ou plus pendant deux mois, pour payer la garnison": "Keep 40 /g or more for two months, to pay the garrison",
+  "Explorer la Garenne, où des feux brûlent la nuit": "Explore the Warren, where fires burn at night"
+ }
 }

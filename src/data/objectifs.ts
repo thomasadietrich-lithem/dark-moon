@@ -42,6 +42,8 @@ export interface EtatObjectif {
   attaquesDetruites?: string[];
   /** s04 : impôts exceptionnels levés dans la mission. */
   impotsLeves?: number;
+  /** D243 : taxes levées depuis l'ouverture de l'objectif en cours. */
+  impotsObjectif?: number;
   /** C494 : la route est rouverte (plus aucune case isolée et la bande qui la coupait est détruite). */
   routeRouverte?: boolean;
   /** D131 : cette région est à vous, libre d'ennemis et reliée à la citadelle. */
@@ -181,7 +183,7 @@ export function chargerObjectifs(sc: Scenario): void {
       encore: (e: EtatObjectif) => ((e.joursGardes?.[o.id] ?? 0) > 0 && (e.stock?.(gm!.ressource!) ?? 0) < gm!.but! ? "Réserve trop basse : le compte est arrêté" : null) } : undefined;
     const mx = m as { region?: number; seuil?: number } | undefined;
     const pos = mo?.type === "possede" && mx?.region !== undefined ? { but: 1, mesure: (e: EtatObjectif) => (e.possede?.(mx.region!) ? 1 : 0) } : undefined;
-    const imp = mo?.type === "impots_leves" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.impotsLeves ?? 0) } : undefined;
+    const imp = mo?.type === "impots_leves" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, ((m as { depuis?: string }).depuis === "debut_objectif" ? e.impotsObjectif : e.impotsLeves) ?? 0) } : undefined;
     // C494 (s04 rév. 37) : aucune_case_isolee = plus aucune case isolée et la bande coupe_route détruite
     // D131 : avec « relier », c'est la région nommée qui compte ; le chemin est libre, la bande peut rester ailleurs
     const relier = (m as { relier?: number } | undefined)?.relier;

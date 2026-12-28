@@ -1,6 +1,6 @@
 {
  "id": "cordeau",
- "revision": 12,
+ "revision": 13,
  "famille": "tenir",
  "titre": "Pas une terre de plus",
  "synopsis": "Au-delà de la corde, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.",
@@ -11,10 +11,9 @@
    3
   ],
   "stocks": {
-   "or": 70,
-   "bois": 35,
-   "nourriture": 35,
-   "argile": 6
+   "or": 40,
+   "bois": 25,
+   "nourriture": 30
   },
   "influence": {
    "a": 30,
@@ -81,14 +80,39 @@
  ],
  "objectifs": [
   {
+   "id": "ct_armes",
+   "texte": "Rechercher Armes I, pour que vos escouades frappent plus fort",
+   "categorie": "mil",
+   "difficulte": 2,
+   "mesure": {
+    "type": "recherche",
+    "id": "armes1"
+   },
+   "action_attendue": "recherche",
+   "ampleur": "etape"
+  },
+  {
+   "id": "ct_reserve",
+   "texte": "Agrandir la réserve de bois à 80 places, avant le siège",
+   "categorie": "eco",
+   "difficulte": 1,
+   "mesure": {
+    "type": "batiment",
+    "id": "depot_bois",
+    "niveau": 2
+   },
+   "action_attendue": "construction",
+   "ampleur": "etape"
+  },
+  {
    "id": "ct_feux",
-   "texte": "Construire huit braseros sur vos terres",
+   "texte": "Construire six braseros sur vos terres",
    "categorie": "def",
    "difficulte": 2,
    "mesure": {
     "type": "construit",
     "id": "brasero",
-    "but": 8
+    "but": 6
    },
    "action_attendue": "construction",
    "ampleur": "projet"
@@ -105,15 +129,17 @@
    "ampleur": "etape"
   },
   {
-   "id": "ct_vague",
-   "texte": "Détruire la bande qui marche sur la citadelle",
-   "categorie": "mil",
-   "difficulte": 3,
+   "id": "ct_siege",
+   "texte": "Garder 15 /f ou plus pendant deux mois de siège",
+   "categorie": "eco",
+   "difficulte": 2,
    "mesure": {
-    "type": "attaque_detruite",
-    "attaque": "ct_f2"
+    "type": "garder",
+    "ressource": "nourriture",
+    "but": 15,
+    "jours": 60
    },
-   "action_attendue": "combat",
+   "action_attendue": "construction",
    "ampleur": "etape"
   }
  ],
@@ -147,7 +173,7 @@
    "cranes": 1,
    "tuile": "@cote3",
    "but": "incendier",
-   "bandes": 3,
+   "bandes": 2,
    "cible": "frontiere",
    "apparition": "sur_cible",
    "feu_limite": {
@@ -161,7 +187,7 @@
   {
    "id": "ct_f1",
    "quand": "objectif",
-   "objectif": "ct_vague",
+   "objectif": "ct_siege",
    "delai_jours": 5,
    "famille": "morts",
    "cranes": 2,
@@ -171,8 +197,8 @@
   {
    "id": "ct_f2",
    "quand": "objectif",
-   "objectif": "ct_vague",
-   "delai_jours": 25,
+   "objectif": "ct_siege",
+   "delai_jours": 30,
    "famille": "morts",
    "cranes": 2,
    "tuile": "@cote2",
@@ -196,7 +222,8 @@
    "famille": "morts",
    "cranes": 3,
    "tuile": "@cote1",
-   "but": "citadelle"
+   "but": "citadelle",
+   "prioritaire": true
   }
  ],
  "evenements": [
@@ -811,6 +838,7 @@
   ]
  },
  "fin_texte": "Les ennemis sont battus, et la corde n'a pas reculé d'un pas. Vous pouvez enfin la faire retirer.",
+ "rythme": "crescendo",
  "en": {
   "Pas une terre de plus": "Not One Land More",
   "Leur prendre l'échelle": "Take their ladder",
@@ -847,8 +875,6 @@
   "L'échelle est toujours contre le mur. Elle a deux barreaux de plus.": "The ladder still leans on the wall. It has two more rungs.",
   "La mère du domestique le cherche encore. Les nobles lui ont donné une cuillère.": "The servant's mother is still looking for him. The nobles gave her a spoon.",
   "Le domestique dort dehors, maintenant. Il ne supporte plus les plafonds.": "The servant sleeps outdoors now. He can no longer bear ceilings.",
-  "Construire huit braseros sur vos terres": "Build eight braziers on your lands",
-  "Détruire la bande qui marche sur la citadelle": "Destroy the band marching on the citadel",
   "Au-delà de la corde, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.": "Beyond the rope all is lost, and no one will go looking for it. What lies inside remains, and they are coming from three sides.",
   "Les ennemis sont battus, et la corde n'a pas reculé d'un pas. Vous pouvez enfin la faire retirer.": "The enemy is beaten, and the rope has not moved back one step. At last you can have it taken down.",
   "La corde": "The Rope",
@@ -873,7 +899,10 @@
   "Les enfants jouent toujours au siège autour du puits. Cette nuit, ils ont laissé dehors un petit de trois ans.": "The children still play siege around the well. Last night they left a three-year-old outside.",
   "Vous avez gardé le sac du colporteur, et fermé la porte. Il reste onze paires de lunettes, et maintenant la sienne.": "You kept the pedlar's bag, and shut the door. There are eleven pairs of glasses left, and now his.",
   "Le colporteur que vous avez logé est repassé. Il a laissé un sac de clous et de planches devant la porte.": "The pedlar you took in came by again. He left a bag of nails and some planks at the gate.",
-  "Vous avez parlé au colporteur à travers la porte. Il a répondu toute la nuit, puis sa voix a changé.": "You spoke to the pedlar through the door. He answered all night, then his voice changed."
- },
- "rythme": "crescendo"
+  "Vous avez parlé au colporteur à travers la porte. Il a répondu toute la nuit, puis sa voix a changé.": "You spoke to the pedlar through the door. He answered all night, then his voice changed.",
+  "Rechercher Armes I, pour que vos escouades frappent plus fort": "Research Weapons I, so your squads strike harder",
+  "Agrandir la réserve de bois à 80 places, avant le siège": "Enlarge the wood store to 80 places, before the siege",
+  "Garder 15 /f ou plus pendant deux mois de siège": "Keep 15 /f or more through two months of siege",
+  "Construire six braseros sur vos terres": "Build six braziers on your lands"
+ }
 }

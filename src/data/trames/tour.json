@@ -1,6 +1,6 @@
 {
  "id": "tour",
- "revision": 2,
+ "revision": 3,
  "famille": "batir",
  "rythme": "grand_projet",
  "titre": "La tour de trop",
@@ -12,9 +12,9 @@
    3
   ],
   "stocks": {
-   "or": 70,
-   "bois": 45,
-   "nourriture": 50
+   "or": 40,
+   "bois": 25,
+   "nourriture": 30
   },
   "influence": {
    "a": 25,
@@ -36,7 +36,8 @@
      "elevage"
     ]
    }
-  ]
+  ],
+  "maisons": 2
  },
  "roles": [
   {
@@ -89,6 +90,32 @@
    "ampleur": "geste"
   },
   {
+   "id": "to_reserve",
+   "texte": "Agrandir la réserve de bois à 80 places, pour le chantier",
+   "categorie": "eco",
+   "difficulte": 1,
+   "mesure": {
+    "type": "batiment",
+    "id": "depot_bois",
+    "niveau": 2
+   },
+   "action_attendue": "construction",
+   "ampleur": "etape"
+  },
+  {
+   "id": "to_maisons",
+   "texte": "Agrandir les Maisons au niveau III, pour loger les charpentiers",
+   "categorie": "bat",
+   "difficulte": 2,
+   "mesure": {
+    "type": "batiment",
+    "id": "maisons",
+    "niveau": 3
+   },
+   "action_attendue": "construction",
+   "ampleur": "etape"
+  },
+  {
    "id": "to_etages",
    "texte": "Élever la tour de cinq étages",
    "categorie": "bat",
@@ -129,6 +156,20 @@
    },
    "action_attendue": "construction",
    "ampleur": "projet"
+  },
+  {
+   "id": "to_feu",
+   "texte": "Garder 15 /w ou plus pendant deux mois, pour le feu de la tour",
+   "categorie": "eco",
+   "difficulte": 2,
+   "mesure": {
+    "type": "garder",
+    "ressource": "bois",
+    "but": 15,
+    "jours": 60
+   },
+   "action_attendue": "construction",
+   "ampleur": "etape"
   }
  ],
  "objectif_final": "Détruire la bande que la lumière de la tour a attirée",
@@ -176,7 +217,8 @@
    "but": "citadelle",
    "quand": "objectif",
    "objectif": "final",
-   "delai_jours": 28
+   "delai_jours": 28,
+   "prioritaire": true
   }
  ],
  "metteur": {
@@ -1082,6 +1124,9 @@
   "Vous avez interdit le feu sur la tour. Quelqu'un y monte quand même une bougie, chaque soir.": "You banned the fire on the tower. Someone still carries a candle up there every evening.",
   "Vous avez tué les corbeaux de la tour. Une bande est passée tout près, et rien ne vous a prévenu.": "You killed the crows in the tower. A band passed very close, and nothing warned you.",
   "Les corbeaux de la tour se sont envolés d'un coup. Une heure plus tard, une bande passait, et les portes étaient fermées.": "The crows in the tower all took flight at once. An hour later a band passed by, and the gates were shut.",
-  "Vous avez chassé les corbeaux à coups de pierres. Ils se sont posés sur les toits du cimetière.": "You drove off the crows with stones. They have settled on the roofs of the graveyard."
+  "Vous avez chassé les corbeaux à coups de pierres. Ils se sont posés sur les toits du cimetière.": "You drove off the crows with stones. They have settled on the roofs of the graveyard.",
+  "Agrandir la réserve de bois à 80 places, pour le chantier": "Enlarge the wood store to 80 places, for the works",
+  "Agrandir les Maisons au niveau III, pour loger les charpentiers": "Enlarge the Houses to level III, to house the carpenters",
+  "Garder 15 /w ou plus pendant deux mois, pour le feu de la tour": "Keep 15 /w or more for two months, for the fire on the tower"
  }
 }

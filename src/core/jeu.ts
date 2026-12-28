@@ -934,6 +934,8 @@ export class Jeu {
   /** Choix durs (2026-12-22) : lignes de la cloche à venir, jour tiré à la graine ; gardées dans la sauvegarde. */
   echos?: { jour: number; titre: string; texte: string; /** D114 : événement et option d'origine, pour la fenêtre « Conséquence ». */ ev?: string; o?: number; ecran?: boolean; effets?: { a?: number; m?: number; c?: number; p?: number }; gain?: Record<string, number> }[];
   /** s05 rév. 54 : bandes détruites (toutes, par famille) à l'ouverture de l'objectif en cours. */
+  /** D243 : taxes déjà levées quand l'objectif en cours s'est ouvert. */
+  impotsAuDebut?: number;
   detruitesAuDebut?: { total: number; fam: Partial<Record<string, number>> };
   /** s05 rév. 54 : vagues finales (une bande à la fois) : bande en vie, jour de la mort de la précédente, cases de sortie. */
   vagueFin?: { bande?: number; mort?: number; sortie?: number; sorties: number[]; /** D172 : jour du prochain réveil d'une bande endormie. */ reveil?: number; /** D178 : l'alerte « chassez les dernières bandes » est passée. */ dite?: boolean };

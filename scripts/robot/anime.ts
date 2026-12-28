@@ -8,7 +8,7 @@ import { BATIMENT_RESSOURCE } from "../../src/data/batiments";
 import { LIGNE_BATIMENT, TECHNOS } from "../../src/data/technologies";
 import type { MesureGuide } from "../../src/core/guide";
 
-export interface Case { ressource?: string | null; aNous: boolean; cachee: boolean; citadelle: boolean; batie: boolean; brasero: boolean; escouade: boolean; ennemi: boolean; feu: boolean; /** Le joueur a déjà une escouade. */ escouadesLevees: boolean }
+export interface Case { id: number; ressource?: string | null; aNous: boolean; cachee: boolean; citadelle: boolean; batie: boolean; brasero: boolean; escouade: boolean; ennemi: boolean; feu: boolean; /** Le joueur a déjà une escouade. */ escouadesLevees: boolean }
 
 const COMBAT = ["attaque_detruite", "bandes_detruites", "ennemis_elimines", "reprendre", "aucune_case_isolee", "tenir_lune", "survivre_lune", "lune"];
 const SOURCES: Record<string, string[]> = { nourriture: ["champs", "elevage", "pecheurs"], bois: ["scierie"], argile: ["briqueterie"], pierre: ["carriere"], fer: ["mine"] };
@@ -44,7 +44,7 @@ export function elementUtile(n: string, m: MesureGuide): boolean {
   if (n === "peur") return m.type === "peur_sous";
   if (n === "factions") return m.type === "factions_sous";
   if (n === "res_population") return m.type === "population";
-  if (n === "res_or") return m.type === "impots_leves" || m.type === "dette";
+  if (n === "res_or") return m.type === "impots_leves" || m.type === "dette" || (m.type === "garder" && m.ressource === "or");
   if (n.startsWith("res_")) return ressourcesDe(m).includes(n.slice(4)) && (m.type === "stock" || m.type === "garder") || batimentsDe(m).some((b) => BATIMENT_RESSOURCE[terrain(b) ?? ""]?.produit === n.slice(4));
   return false;
 }
@@ -68,8 +68,9 @@ export function boutonUtile(b: { onglet?: string; recherche?: string; picto?: st
 /** Cette case éclairée sert-elle l'objectif ? Rend la raison du refus, sinon rien. */
 export function caseInutile(c: Case, m: MesureGuide, ageManquant = false): string | null {
   const t = m.type ?? "";
-  if (c.citadelle && !c.escouade) {
-    if (["batiment", "population", "impots_leves", "explore_ressource", "escouades"].includes(t)) return null;
+  // le bâtiment ou la taxe se choisit à la citadelle, qu'une escouade s'y trouve ou non
+  if (c.citadelle && ["batiment", "population", "impots_leves", "explore_ressource", "escouades"].includes(t)) return null;
+  if (c.citadelle && !c.escouade && m.relier === undefined) {
     if (!["escouade_postee", "possede", ...COMBAT].includes(t)) return "la citadelle ne sert pas cet objectif";
     return c.escouadesLevees ? "la citadelle sert à recruter, et l'escouade existe déjà" : null;
   }
@@ -86,6 +87,7 @@ export function caseInutile(c: Case, m: MesureGuide, ageManquant = false): strin
     return batimentsDe(m).some((b) => terrain(b) === c.ressource) ? null : `case « ${c.ressource} », l'objectif demande ${batimentsDe(m).join(" ou ")}`;
   }
   if (t === "escouade_postee") return c.escouade || (c.aNous && !!c.ressource && c.ressource !== "friche") ? null : "ni escouade, ni case à ressource";
+  if (m.relier !== undefined) return c.id === m.relier ? null : "le chemin est au choix du joueur";
   if (COMBAT.includes(t)) return c.escouade || c.ennemi || c.feu || (t === "aucune_case_isolee" && !c.aNous) ? null : "ni escouade, ni ennemi, ni feu";
   if (t === "possede") return !c.aNous || c.escouade ? null : "case déjà à vous";
   if (t === "renover_lieu" || t === "etages") return null;

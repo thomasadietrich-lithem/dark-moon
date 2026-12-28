@@ -50,6 +50,8 @@ export interface EtatGuide {
   choisie: number | null;
   /** Case de la bande de cette attaque, ou de toutes les bandes, si le joueur peut les voir. */
   bande(attaque: string): number | undefined;
+  /** Lieu nommé d'où sort cette attaque (parties libres) : le texte le cite, on peut donc y mener le joueur avant de voir la bande. */
+  lieuAttaque?(attaque: string): number | undefined;
   bandes: number[];
   /** L'attaque sort à la lune de sang. */
   attaqueDeLune(attaque: string): boolean;
@@ -256,6 +258,10 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
   escouade_postee: (_, e) => mener(e.cases.filter((c) => c.id !== e.citadelle && e.possede(c.id) && !!c.ressource && c.ressource !== "friche" && !e.bandes.includes(c.id)).map((c) => c.id), e),
   attaque_detruite: (m, e) => {
     const b = m.attaque ? e.bande(m.attaque) : undefined;
+    // D243 : la bande tient un lieu encore dans la brume, il faut d'abord l'explorer
+    const lieu = b === undefined && m.attaque ? e.lieuAttaque?.(m.attaque) : undefined;
+    const pas = lieu !== undefined && e.cachee(lieu) ? premierPas(lieu, e, false) : undefined;
+    if (pas !== undefined) return { ...rien(), cases: [pas] };
     return plus(m.attaque && b === undefined && e.attaqueDeLune(m.attaque) ? { ...rien(), ui: ["lune"] } : rien(), mener(b === undefined ? [] : [b], e));
   },
   bandes_detruites: (_, e) => mener(e.bandes, e),
@@ -263,8 +269,10 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
   reprendre: (_, e) => mener(e.incendie === undefined ? e.bandes : [e.incendie], e),
   aucune_case_isolee: (m, e) => {
     const b = e.bande("coupe_route");
-    // une région à relier (partie libre) : la bande ne compte que si elle tient la prochaine région du chemin
-    if (b !== undefined && (m.relier === undefined || b === e.maillon)) return mener([b], e);
+    // D251 (Thomas, 2026-12-28 : « on nous dit chemin de notre choix, mais on trace quand même des zones ») : avec
+    // « relier », le tracé est libre ; seule la région à rejoindre s'éclaire, jamais une région du chemin
+    if (m.relier !== undefined) return { ...rien(), cases: [m.relier], fleche: m.relier };
+    if (b !== undefined) return mener([b], e);
     return e.maillon !== undefined && (e.prenable(e.maillon) || e.explorable(e.maillon)) ? { ...rien(), cases: [e.maillon] } : mener([], e);
   },
   survivre_lune: (_, e) => plus({ ...rien(), ui: ["lune"] }, mener(e.bandes, e)),

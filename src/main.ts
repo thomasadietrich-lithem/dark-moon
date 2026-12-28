@@ -5523,6 +5523,12 @@ function regionLieuFinal(): number | undefined {
   return l ? l.region ?? map.regionAt(l.x * 0.8, l.y * 0.8) ?? undefined : undefined;
 }
 
+/** Partie libre : région nommée d'où sort une attaque (« la bande arrivée la première aux Trois-Routes »). */
+function lieuDAttaque(a: string): number | undefined {
+  const t = jeu.mode === "libre" ? (SC.attaques ?? []).find((x) => x.id === a)?.tuile : undefined;
+  return typeof t === "number" && (SC as { noms_lieux?: Record<number, string> }).noms_lieux?.[t] ? t : undefined;
+}
+
 /** Ce que le guide de l'objectif a besoin de savoir (src/core/guide.ts). */
 function etatGuide(): EtatGuide {
   const cc = carteCible();
@@ -5546,7 +5552,7 @@ function etatGuide(): EtatGuide {
     stock: (r) => (jeu.stocks as Record<string, number>)[r] ?? 0,
     escouades: jeu.escouades.map((x) => ({ id: x.id, tuile: x.tuile, enMarche: x.vers !== undefined })),
     escouadesPrevues: jeu.escouadesPrevues(), escouadesMax: jeu.maxEscouades(), choisie: escouadeChoisie,
-    bande: cc.bande, bandes: vues, attaqueDeLune: (a) => (SC.attaques ?? []).find((x) => x.id === a)?.quand === "lune_sang",
+    bande: cc.bande, lieuAttaque: lieuDAttaque, bandes: vues, attaqueDeLune: (a) => (SC.attaques ?? []).find((x) => x.id === a)?.quand === "lune_sang",
     incendie: ii !== undefined && (jeu.feux?.[ii] || (jeu.perdues ?? []).includes(ii)) ? ii : undefined,
     maillon: maillonManquant(cc), eclaireurEnRoute: map.longueVueActive(),
     taxePrete: dev.actif("impot_exceptionnel") && !jeu.regle("pas_impot") && horloge.jour >= jeu.impotExceptionnel + IMPOT_EXCEPTIONNEL.attente,
@@ -5749,7 +5755,8 @@ function cibleDirection(fleche?: number): { x: number; y: number } | undefined {
   if (jeu.mode === "libre") {
     const r = caseCible(m as MesureCible | undefined, carteCible());
     const inc = m?.type === "reprendre" && jeu.incendieVise !== undefined && (jeu.feux?.[jeu.incendieVise] || (jeu.perdues ?? []).includes(jeu.incendieVise)) ? jeu.incendieVise : undefined;
-    return surCase(r ?? inc ?? bandeProche() ?? fleche);
+    const lieu = m?.type === "attaque_detruite" && m.attaque ? lieuDAttaque(m.attaque) : undefined;
+    return surCase(r ?? inc ?? bandeProche() ?? (lieu !== undefined && map.hidden.has(lieu) ? lieu : undefined) ?? fleche);
   }
   // M4 rév. 9 : toute mesure qui nomme une région (lieu, possede, explore…) donne la direction vers son centre
   // C309 : la tour de Malbuisson est à côté du picto de sa case : le chevron pointe sur son toit
@@ -5823,6 +5830,7 @@ function sauterRemplis(): void {
 /** Ce qui se compte depuis le début de l'objectif repart de zéro. */
 function compteursObjectif(): void {
   jeu.cranesAuDebut = jeu.bataille.cranesTues;
+  jeu.impotsAuDebut = jeu.impotsLeves ?? 0;
   jeu.detruitesAuDebut = { total: jeu.bataille.bandesDetruites ?? 0, fam: { ...(jeu.bataille.detruitesFamille ?? {}) } };
 }
 
@@ -5873,6 +5881,7 @@ function etatObjectifs(): EtatObjectif {
     renove: (l: string) => (jeu.renoves ?? []).includes(l),
     possede: (r: number) => map.statuts.get(r) === "possede",
     impotsLeves: jeu.impotsLeves ?? 0,
+    impotsObjectif: (jeu.impotsLeves ?? 0) - (jeu.impotsAuDebut ?? 0),
     // C494 : la bande de l'attaque coupe_route est sortie puis détruite, et plus aucune case n'est isolée
     reliee: (r) => map.statuts.get(r) === "possede" && !(jeu.contestees ?? []).includes(r) && relieesCitadelle().has(r),
     routeRouverte: !(jeu.isolees ?? []).length && Object.entries(jeu.bandesEcrites ?? {}).some(([k, bid]) => k === "coupe_route" && !jeu.bataille.bandes.some((b) => b.id === bid)),

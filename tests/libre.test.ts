@@ -17,7 +17,7 @@ import { lieuxMission, lieuxPoses, lieuxSecrets, type CarteLieux } from "../src/
 import { existsSync } from "node:fs";
 import { Jeu } from "../src/core/jeu";
 import { jourMeteo } from "../src/core/meteo";
-import { caseCible, type CarteCible, type MesureCible } from "../src/core/cible";
+import { caseCible, maillonManquant, type CarteCible, type MesureCible } from "../src/core/cible";
 import { casesPrenables, rafraichirTrame, rolesAccessibles } from "../src/world/trames";
 import { ESCOUADES_PAR_AGE } from "../src/data/batiments";
 import { OBJECTIFS, chargerObjectifs, type EtatObjectif } from "../src/data/objectifs";
@@ -254,23 +254,24 @@ test("parties libres : chaque objectif de lieu se réalise (600 graines) et le c
       if (!["possede", "lieu", "aucune_case_isolee", "attaque_detruite"].includes(m?.type ?? "")) continue;
       const c = caseCible(m, { ...carte, aRelier: m!.relier });
       assert.ok(c !== undefined && c >= 0 && c < t.cases.length, `graine ${g} (${p.trame}) : pas de chevron pour ${JSON.stringify(m)}`);
-      if (m!.type === "aucune_case_isolee") assert.ok(!miennes.has(c), "le chevron montre une case qui manque à la route");
+      if (m!.type === "aucune_case_isolee") assert.equal(c, m!.relier, "D251 : le chemin est au choix, le chevron montre où aller");
       if (m!.type === "possede" || m!.type === "lieu") assert.ok((p.scenario as { noms_lieux?: Record<number, string> }).noms_lieux?.[c], `${p.trame} : lieu ${c} sans nom`);
     }
   }
 });
 
-test("D131 : relier une région, le chevron suit le chemin même si elle est tombée, et la bande n'y change rien", () => {
+test("D131 : relier une région, le chevron la montre sans imposer de chemin (D251), et la bande n'y change rien", () => {
   // 0 (citadelle) - 1 - 2 - 3 (à relier)
   const carte = (miennes: number[], isolees: number[], aRelier?: number): CarteCible => ({
     citadelle: 0, possede: (i) => miennes.includes(i), fermee: () => false, biome: () => "pre", voisins: (i) => [i - 1, i + 1].filter((j) => j >= 0 && j <= 3),
     isolees, aRelier, bande: () => 9,
   });
   const m: MesureCible = { type: "aucune_case_isolee", relier: 3 };
-  assert.equal(caseCible(m, carte([0, 3], [3], 3)), 1);
-  assert.equal(caseCible(m, carte([0, 1], [], 3)), 2, "tombée : la route se poursuit vers elle");
+  assert.equal(caseCible(m, carte([0, 3], [3], 3)), 3);
+  assert.equal(caseCible(m, carte([0, 1], [], 3)), 3, "tombée : on va toujours vers elle");
   assert.equal(caseCible(m, carte([0, 1, 2], [], 3)), 3, "tombée : elle se reprend");
   assert.equal(caseCible(m, carte([0, 1, 2, 3], [])), undefined, "reliée : plus rien à montrer, pas même la bande");
+  assert.equal(maillonManquant(carte([0, 3], [3], 3)), 1, "le robot, lui, suit le chemin le plus court");
   assert.equal(caseCible({ type: "aucune_case_isolee" }, carte([0, 1], [])), 9, "campagne : la bande qui coupe la route");
 });
 
@@ -281,7 +282,9 @@ test("une partie libre commencée reprend les textes corrigés sans changer de c
   vieux.objectifs[0].texte = "Reprendre la ferme";
   assert.ok(rafraichirTrame(vieux as unknown as Parameters<typeof rafraichirTrame>[0], TRAMES));
   assert.deepEqual(vieux.objectifs, p.scenario.objectifs);
-  assert.deepEqual(vieux.noms_lieux, (p.scenario as { noms_lieux?: unknown }).noms_lieux);
+  // seuls les lieux que visent un objectif ou la fin se retrouvent dans une vieille sauvegarde
+  const vises = new Set([...p.scenario.objectifs.map((o) => o.mesure), p.scenario.objectif_final_mesure].map((m) => (m as { region?: number } | undefined)?.region).filter((r) => r !== undefined));
+  assert.deepEqual(vieux.noms_lieux, Object.fromEntries(Object.entries((p.scenario as { noms_lieux?: Record<number, string> }).noms_lieux ?? {}).filter(([r]) => vises.has(Number(r)))));
 });
 
 test("lieux dessinés : chaque lieu nommé des trames a son dessin, dans le bon état", () => {
@@ -377,7 +380,8 @@ test("parties libres : chaque événement qui tue garde une option sans mort (D9
   }
   const course = TRAMES.find((t) => t.id === "course")!;
   const arrivees = (course.attaques ?? []).filter((a) => a.si_libre);
-  assert.equal(arrivees.length, 4);
+  // D243 : la bande des Trois-Routes arrive toujours la première, son objectif est de la battre
+  assert.equal(arrivees.length, 3);
   for (const a of arrivees) {
     assert.equal(a.but, "annexer");
     assert.ok(course.objectifs.some((o) => o.mesure?.region === (a.tuile as unknown)), `${a.id} : village sans objectif`);

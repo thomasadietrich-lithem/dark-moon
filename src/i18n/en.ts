@@ -28,7 +28,7 @@ export const EN: Record<string, string> = {
   "Elle a grandi dans la brume et n'en a plus peur.": "She grew up in the mist and no longer fears it.",
   "Deux explorations à la fois, dès le premier jour.": "Two explorations at once, from the very first day.",
   "L'Arpenteuse": "The Surveyor",
-  "Elle a mesuré le royaume à pied, borne après borne.": "She measured the kingdom on foot, one boundary stone at a time.",
+  "Elle a mesuré le royaume à pied, pas après pas.": "She measured the kingdom on foot, step by step.",
   "Une région coûte moins cher pour chaque région voisine déjà à vous.": "A region costs less for each neighbouring region you already hold.",
   "Le Chasseur de primes": "The Bounty Hunter",
   "Il ne demande pas qui était le mort, seulement combien il vaut.": "He never asks who the dead man was, only what he is worth.",

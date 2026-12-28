@@ -72,7 +72,12 @@ export function casesPrenables(t: Terrain, depuis: number[], fermees: Set<number
 export function rolesAccessibles(t: Terrain, citadelle: number, tr: Trame, roles: Record<string, number>): boolean {
   const rang = (id: string) => { const i = tr.objectifs.findIndex((o) => o.id === id); return i < 0 ? tr.objectifs.length : i; };
   return tr.objectifs.every((o, i) => {
-    const m = o.mesure as { type?: string; region?: unknown } | undefined;
+    const m = o.mesure as { type?: string; region?: unknown; id?: string; but?: number } | undefined;
+    // des braseros à poser : assez de régions à prendre sans celles qui restent fermées (D243, « Le pays perdu » bloqué)
+    if (m?.type === "construit" && m.id === "brasero") {
+      const fermees = new Set((tr.roles ?? []).filter((r) => r.ferme_jusqu_a && rang(r.ferme_jusqu_a) > i).map((r) => roles[r.id]));
+      return casesPrenables(t, [citadelle], fermees).size > (m.but ?? 1) + 3;
+    }
     if ((m?.type !== "possede" && m?.type !== "lieu") || typeof m.region !== "string") return true;
     const fermees = new Set((tr.roles ?? []).filter((r) => r.ferme_jusqu_a && rang(r.ferme_jusqu_a) > i).map((r) => roles[r.id]));
     const vus = m.type === "possede" ? casesPrenables(t, [citadelle], fermees) : new Set([citadelle]);

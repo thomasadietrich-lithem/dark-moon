@@ -25,7 +25,8 @@ export interface MesureCible { type?: string; region?: number; attaque?: string;
 export function caseCible(m: MesureCible | undefined, c: CarteCible): number | undefined {
   if (!m) return undefined;
   if (typeof m.region === "number") return m.region;
-  if (m.type === "aucune_case_isolee") return maillonManquant(c) ?? (m.relier === undefined ? c.bande("coupe_route") : undefined);
+  // D251 : chemin au choix du joueur, le chevron montre la région à rejoindre, pas la prochaine région d'un tracé
+  if (m.type === "aucune_case_isolee") return m.relier !== undefined ? c.aRelier : maillonManquant(c) ?? c.bande("coupe_route");
   if (m.type === "attaque_detruite" && m.attaque) return c.bande(m.attaque);
   return undefined;
 }

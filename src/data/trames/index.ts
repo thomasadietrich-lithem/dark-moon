@@ -48,6 +48,8 @@ export interface Trame {
     stocks?: Record<string, number>;
     influence?: { a?: number; m?: number; c?: number };
     peur?: number;
+    /** Niveau des Maisons au départ (sinon celui de l'âge tiré). */
+    maisons?: number;
     cases?: { min?: number; ressources?: string[] }[];
     /** Cases fermées au-delà de N pas de la citadelle (sauf celles des rôles). */
     fermer_au_dela?: number;
