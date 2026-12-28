@@ -150,6 +150,8 @@ export interface Combat {
   groupes: number;
   /** Attaque surprise : l'ennemi frappe le premier et plus fort jusqu'à ce jour. */
   surprise?: number;
+  /** D261 : armes prises dans la réserve au début du combat (0 = force normale). */
+  armes?: number;
 }
 
 /** Attaque surprise (Thomas, 2026-12-17 : « une attaque qui vient d'une tuile qu'on n'a pas explorée … dispose de l'avantage »). */
@@ -192,6 +194,10 @@ export class Bataille {
   static regent = "gouverneur";
   /** Multiplicateur des dégâts alliés, posé avant chaque pas selon la recherche Armes (ARMES_DEGATS). */
   armes = 1;
+  /** D261 : prend jusqu'à n armes dans la réserve et rend combien ont été prises (posé par le jeu). */
+  prendreArmes?: (n: number) => number;
+  /** D261 : renfort des escouades armées pour tout un combat. */
+  renfortArmes = 1;
   combats: Combat[] = [];
   bandes: Bande[] = [];
   coups: Coup[] = [];
@@ -669,6 +675,9 @@ export class Bataille {
           // déjà annoncée à l'entrée sur la case : une seule bannière par surprise
           if (!b.surpriseDite) { this.surprises.push(c.tuile); this.surprisesFaites++; }
         }
+        // D261 : chaque escouade engagée prend une arme, s'il y en a
+        const prises = this.prendreArmes?.(ici.length) ?? 0;
+        if (prises > 0) c.armes = prises;
         this.combats.push(c);
         this.combatsOuverts++;
       }
@@ -707,7 +716,7 @@ export class Bataille {
       let garde = 0;
       while (jour >= c.prochainA && garde++ < 20) {
         const de = rng.int(1, 6);
-        const dpj = A.reduce((s, e) => s + hommesDebout(e.pv!, sR.pvHomme) * sR.degats * GRADES[gradeDe(e.xp ?? 0)].degats, 0) * this.armes;
+        const dpj = A.reduce((s, e) => s + hommesDebout(e.pv!, sR.pvHomme) * sR.degats * GRADES[gradeDe(e.xp ?? 0)].degats, 0) * this.armes * (c.armes ? 1 + (this.renfortArmes - 1) * Math.min(1, c.armes / A.length) : 1);
         const pas = 0.6 + rng.next() * 0.4;
         const deg = dpj * pas * (de / 3.5) * c.sortA * ((c.surprise ?? -1) > jour ? SURPRISE.allie : 1) * bonus(c.tuile, "allie");
         this.repartir(E, deg);

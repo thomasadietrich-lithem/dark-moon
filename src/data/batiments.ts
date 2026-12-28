@@ -110,6 +110,12 @@ export const RANGS = ["Milice", "Soldats", "Chevaliers"];
 export const PRIX_ESCOUADE: Prix = { nourriture: 15, population: 4 };
 /** D225 (Thomas, carte du 2026-12-28 11 h 35 : « Braseros et Chevaliers ») : une escouade de Chevaliers (rang III) s'arme de fer. */
 export const FER_CHEVALIERS = 3;
+/**
+ * D261 (Thomas, 2026-12-28 18 h 01 : « Pendant le combat, on doit voir le pictogramme d'armes […] être consommé ») :
+ * au début d'un combat, chaque escouade engagée prend une arme dans la réserve s'il y en a ; tout le combat, elle frappe
+ * plus fort. Sans arme, force normale.
+ */
+export const ARMES_COMBAT = { parEscouade: 1, renfort: 1.2 };
 export const DUREE_ESCOUADE = 15;
 /** Marche : unités de carte par jour (une case voisine à 150 unités prend une dizaine de jours). */
 // troupes plus vives (Thomas, 2026-12-17 : « les personnages ne se sont pas engagés immédiatement ») : 15 → 50
@@ -143,15 +149,16 @@ export function prixBatiment(b: Batiment, n: number): Prix {
   if (b.id === "mine" && n <= 1) return { or: 25, bois: 5, pierre: 3 };
   // Maisons III = 30 or + 15 bois, dès l'âge I (audit D42, Thomas, 2026-12-24) : on peut loger tout le monde avant l'hiver du chapitre 2
   // Maisons IV = 55 or + 4 pierre + 8 briques (Thomas, carte du 2026-12-24 10 h 00) : les briques servent au chapitre 5
-  if (b.id === "maisons") return [{ or: 10, bois: 5 }, { or: 10, bois: 5 }, { or: 10, bois: 5 }, { or: 30, bois: 15 }, { or: 55, pierre: 4, argile: 8 }, { or: 85, fer: 3 }][Math.min(5, n)];
+  if (b.id === "maisons") return [{ or: 10, bois: 5 }, { or: 10, bois: 5 }, { or: 10, bois: 5 }, { or: 30, bois: 15 }, { or: 55, pierre: 4, argile: 8 }, { or: 85, pierre: 4 }][Math.min(5, n)];
   // C203 (Thomas, 2026-12-19 10 h 34) : coûts décalés d'une ressource. Le niveau I reste en bois ; pour stocker davantage
   // d'une ressource, il faut la suivante (nourriture et bois → briques, briques → pierre, pierre → fer).
+  // D261 : les armes ne paient plus de réserve : briques III en pierre, pierre II et III en briques
   if (b.id.startsWith("depot_")) {
     const DEPOTS: Record<string, Prix[]> = {
       depot_nourriture: [{ bois: 12 }, { bois: 12 }, { bois: 15, argile: 5 }, { bois: 25, pierre: 5 }],
       depot_bois: [{ bois: 12 }, { bois: 12 }, { bois: 15, argile: 5 }, { bois: 25, pierre: 5 }],
-      depot_argile: [{ bois: 12 }, { bois: 12 }, { bois: 20, pierre: 5 }, { bois: 30, fer: 3 }],
-      depot_pierre: [{ bois: 12 }, { bois: 12 }, { bois: 20, fer: 3 }, { bois: 30, fer: 6 }],
+      depot_argile: [{ bois: 12 }, { bois: 12 }, { bois: 20, pierre: 5 }, { bois: 30, pierre: 8 }],
+      depot_pierre: [{ bois: 12 }, { bois: 12 }, { bois: 20, argile: 6 }, { bois: 30, argile: 10 }],
       depot_fer: [{ bois: 12 }, { bois: 12 }, { bois: 20, pierre: 10 }, { bois: 30, pierre: 15 }],
     };
     return (DEPOTS[b.id] ?? DEPOTS.depot_nourriture)[Math.min(3, n)];
@@ -164,8 +171,9 @@ export function prixNiveau(n: number): Prix {
   // C334 (Thomas, 2026-12-20 9 h 30) : matières chères à produire, prix réduits d'environ un quart
   if (n === 2) return { or: 45, bois: 25, argile: 8 };
   if (n === 3) return { or: 90, argile: 10, pierre: 5 };
-  if (n === 4) return { or: 140, pierre: 10, fer: 3 };
-  return { or: 200, pierre: 15, fer: 5 };
+  // D261 (Thomas, 2026-12-28 : le fer devient des armes) : les bâtiments ne se paient plus en armes
+  if (n === 4) return { or: 140, pierre: 10, argile: 5 };
+  return { or: 200, pierre: 15, argile: 10 };
 }
 /** Production par mois d'un bâtiment de niveau n. */
 // scierie : 4 de bois par niveau au lieu de 6 (Thomas, 2026-12-17 : « réduis la production de bois d'une scierie »)
@@ -203,6 +211,11 @@ export const MANGE_PAR_HABITANT = 0.25;
 // C256 (Thomas, 2026-12-19 14 h 13) : 4 or et 4 nourriture par mois pour la Milice ; les rangs suivants gardent l'écart
 // C269 (Thomas, 2026-12-19 16 h 04) : l'entretien coûtait trop cher, la Milice repasse à 2 or (la nourriture reste à 4)
 export const ENTRETIEN_ESCOUADE: Prix[] = [{ or: 2, nourriture: 4 }, { or: 6, nourriture: 5 }, { or: 9, nourriture: 6 }];
+/**
+ * D262 (Thomas, 2026-12-28 18 h 30 : « Augmente la conso dehors. ») : nourriture de plus, chaque mois et toute l'année,
+ * par escouade hors de nos frontières (s'ajoute à celle de l'hiver).
+ */
+export const DEHORS_ESCOUADE = { nourriture: 1 };
 // chauffage divisé par deux (Thomas, 2026-12-18) : sinon la première scierie ne suffit qu'à chauffer
 export const BOIS_PAR_MAISON = 1;
 /** Logement (Thomas, 2026-12-18 13 h 46) : 10 habitants par niveau de Maisons ; le camp de départ = Maisons I. */

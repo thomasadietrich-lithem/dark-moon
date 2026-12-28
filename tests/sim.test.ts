@@ -1731,3 +1731,32 @@ test("D239 : garder une réserve, le compte attend sous le seuil et ne repart ja
   assert.ok(o.encore!(e(12.7, 3)) && !o.encore!(e(12.7, 15)) && !o.encore!(e(0, 3)));
   assert.ok(o.mesure(e(59.9, 30)) < o.but && o.mesure(e(60, 15)) >= o.but);
 });
+
+test("D261 : au début d'un combat, chaque escouade prend une arme et frappe plus fort", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 10), possede: () => true, distance: () => 1, citadelle: 0 };
+  let reserve = 3;
+  const B = new Bataille();
+  B.prendreArmes = (n) => { const k = Math.min(reserve, n); reserve -= k; return k; };
+  B.renfortArmes = 1.2;
+  B.ajouterBande("morts", 1, 4, 0);
+  const e = { id: 1, tuile: 4, pv: 100, pvMax: 100 };
+  let j = 1;
+  while (j < 10 && !B.combatSur(4)) { j += 0.25; B.avance(j, [e], 0, carte); }
+  assert.ok(B.combatSur(4), "le combat s'ouvre");
+  assert.equal(B.combatSur(4)!.armes, 1, "une arme prise");
+  assert.equal(reserve, 2);
+});
+
+test("D262 : une escouade hors des frontières mange 1 nourriture de plus chaque mois, en toute saison", async () => {
+  const { Jeu } = await import("../src/core/jeu");
+  const j = new Jeu();
+  j.escouades.push({ id: 1, tuile: 0 });
+  const dedans = j.entretien().nourriture ?? 0;
+  const avant = Jeu.horsFrontieres;
+  Jeu.horsFrontieres = () => true;
+  try {
+    j.sansHiver = true;
+    assert.equal((j.entretien().nourriture ?? 0) - dedans, 1);
+  } finally { Jeu.horsFrontieres = avant; }
+});

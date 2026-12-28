@@ -789,6 +789,7 @@ export const EN: Record<string, string> = {
   "Pause": "Pause",
   "−{n} or": "−{n} gold",
   "Entretien des escouades": "Squad upkeep",
+  "Armes des escouades": "Squad weapons",
   "Entretien : {o} or et {n} de nourriture par mois": "Upkeep: {o} gold and {n} food per month",
   "Rentrer avant la nuit tombée": "Be home before nightfall",
   "Barricader les portes jusqu'à l'aube": "Bar the doors until dawn",
