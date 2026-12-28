@@ -211,6 +211,11 @@ export const MANGE_PAR_HABITANT = 0.25;
 // C256 (Thomas, 2026-12-19 14 h 13) : 4 or et 4 nourriture par mois pour la Milice ; les rangs suivants gardent l'écart
 // C269 (Thomas, 2026-12-19 16 h 04) : l'entretien coûtait trop cher, la Milice repasse à 2 or (la nourriture reste à 4)
 export const ENTRETIEN_ESCOUADE: Prix[] = [{ or: 2, nourriture: 4 }, { or: 6, nourriture: 5 }, { or: 9, nourriture: 6 }];
+/**
+ * D262 (Thomas, 2026-12-28 18 h 30 : « Augmente la conso dehors. ») : nourriture de plus, chaque mois et toute l'année,
+ * par escouade hors de nos frontières (s'ajoute à celle de l'hiver).
+ */
+export const DEHORS_ESCOUADE = { nourriture: 1 };
 // chauffage divisé par deux (Thomas, 2026-12-18) : sinon la première scierie ne suffit qu'à chauffer
 export const BOIS_PAR_MAISON = 1;
 /** Logement (Thomas, 2026-12-18 13 h 46) : 10 habitants par niveau de Maisons ; le camp de départ = Maisons I. */

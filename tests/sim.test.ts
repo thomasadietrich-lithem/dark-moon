@@ -1730,3 +1730,16 @@ test("D261 : au début d'un combat, chaque escouade prend une arme et frappe plu
   assert.equal(B.combatSur(4)!.armes, 1, "une arme prise");
   assert.equal(reserve, 2);
 });
+
+test("D262 : une escouade hors des frontières mange 1 nourriture de plus chaque mois, en toute saison", async () => {
+  const { Jeu } = await import("../src/core/jeu");
+  const j = new Jeu();
+  j.escouades.push({ id: 1, tuile: 0 });
+  const dedans = j.entretien().nourriture ?? 0;
+  const avant = Jeu.horsFrontieres;
+  Jeu.horsFrontieres = () => true;
+  try {
+    j.sansHiver = true;
+    assert.equal((j.entretien().nourriture ?? 0) - dedans, 1);
+  } finally { Jeu.horsFrontieres = avant; }
+});

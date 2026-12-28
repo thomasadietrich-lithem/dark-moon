@@ -15,7 +15,7 @@ import { PALIER_TERRES, PEUR_PALIER_TERRES, PEUR_LUNE_SANG, MULT_LUNE_SANG, PEUR
 import { GATEE_SEUIL, GATEE_PART, GATEE_PLUIE, POURRI_BOIS_PART, POURRI_BOIS_PLUIE } from "../data/nourriture_gatee";
 import { Bataille } from "./combat";
 import { Rng } from "./rng";
-import { ARRIVEES_HIVER_SANS_PLACE, ARRIVEES_SANS_PLACE, MISSIONS_PLAFONNEES, CROISSANCE, CITADELLE_PAR_AGE, BATIMENT_RESSOURCE, ARRIVEES_PAR_MOIS, POPULATION_DEPART, LOGEMENT_BASE, LOGEMENT_PAR_MAISON, DEPART_CAMPAGNE, DEPART_LIBRE, TRIBUT_BATIMENT, TRIBUT_CASE, CAISSES, CASES_DE, IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
+import { ARRIVEES_HIVER_SANS_PLACE, ARRIVEES_SANS_PLACE, MISSIONS_PLAFONNEES, CROISSANCE, CITADELLE_PAR_AGE, BATIMENT_RESSOURCE, ARRIVEES_PAR_MOIS, POPULATION_DEPART, LOGEMENT_BASE, LOGEMENT_PAR_MAISON, DEPART_CAMPAGNE, DEPART_LIBRE, TRIBUT_BATIMENT, TRIBUT_CASE, CAISSES, CASES_DE, IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, DEHORS_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
 
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
 export interface Mois { stock: number; prod: number; conso: number; manque: number }
@@ -562,7 +562,7 @@ export class Jeu {
   entretien(): Prix {
     const u = ENTRETIEN_ESCOUADE[Math.min(2, Math.max(0, this.rangMilitaire))];
     const n = this.escouades.filter((e) => !e.mort).length, d = this.escouadesDehorsHiver(); // D27 : les morts relevés sont sans entretien
-    const p: Prix = { or: (u.or ?? 0) * n, nourriture: (u.nourriture ?? 0) * n + HIVER_DEHORS.nourriture * d };
+    const p: Prix = { or: (u.or ?? 0) * n, nourriture: (u.nourriture ?? 0) * n + HIVER_DEHORS.nourriture * d + DEHORS_ESCOUADE.nourriture * this.escouadesDehors() };
     if (d) p.bois = HIVER_DEHORS.bois * d;
     return p;
   }
@@ -572,6 +572,11 @@ export class Jeu {
    */
   escouadesDehorsHiver(): number {
     if (this.sansHiver || !moisHiver(this.moisEnCours) || !Jeu.horsFrontieres) return 0;
+    return this.escouades.filter((e) => !e.mort && Jeu.horsFrontieres!(e.vers ?? e.tuile)).length;
+  }
+  /** D262 : escouades hors de nos régions, en toute saison. */
+  escouadesDehors(): number {
+    if (!Jeu.horsFrontieres) return 0;
     return this.escouades.filter((e) => !e.mort && Jeu.horsFrontieres!(e.vers ?? e.tuile)).length;
   }
   static horsFrontieres: ((tuile: number) => boolean) | null = null;
