@@ -108,6 +108,8 @@ export const RANGS = ["Milice", "Soldats", "Chevaliers"];
 // recruter, c'est des hommes et des vivres, pas de l'or (Thomas, 2026-12-18 : « dépenser plutôt de la nourriture […] pour
 // le recrutement de soldats », logique narrative) : 6 habitants (la milice de rang I) et 20 nourriture
 export const PRIX_ESCOUADE: Prix = { nourriture: 15, population: 4 };
+/** D225 (Thomas, carte du 2026-12-28 11 h 35 : « Braseros et Chevaliers ») : une escouade de Chevaliers (rang III) s'arme de fer. */
+export const FER_CHEVALIERS = 3;
 export const DUREE_ESCOUADE = 15;
 /** Marche : unités de carte par jour (une case voisine à 150 unités prend une dizaine de jours). */
 // troupes plus vives (Thomas, 2026-12-17 : « les personnages ne se sont pas engagés immédiatement ») : 15 → 50

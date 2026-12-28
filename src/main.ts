@@ -85,7 +85,7 @@ import { ANNONCE_DEPART, ARMES_DEGATS, PROVOCATION_ATTENTE, Bataille, STATS_FAMI
 import { avancerPatrouilles, prixRemise, type MondePatrouille } from "./sim/patrouille";
 import { chiffre, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
-import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE } from "./data/batiments";
+import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { dureeReleve } from "./render/troupes";
 import { centrerGroupe, fumeesRuine, peintureCase, peintureCitadelle, peintureRuine } from "./render/batiments";
@@ -453,6 +453,12 @@ function construire(id: number, bat: Batiment, niv: number): Choix | null {
  * Construire une escouade depuis la citadelle (Thomas, 2026-12-16) : une par une, toutes au même prix ; l'âge fixe le
  * nombre maximum (aucune à l'âge I, 1 à l'âge II, 2 à l'âge IV, 3 à l'âge V : C253). Le rang vient de la recherche Militaire et vaut pour toutes.
  */
+/** D225 : prix d'une escouade au rang actuel (les Chevaliers demandent du fer, si une Mine en donne). */
+function prixEscouade(): typeof PRIX_ESCOUADE {
+  const mine = [...jeu.batiments.values()].some((b) => b.id === "mine");
+  return jeu.rangMilitaire >= 2 && mine ? { ...PRIX_ESCOUADE, fer: FER_CHEVALIERS } : PRIX_ESCOUADE;
+}
+
 function choixEscouade(id: number): Choix | null {
   if (!dev.actif("escouade")) return null;
   const n = jeu.escouadesPrevues();
@@ -470,8 +476,8 @@ function choixEscouade(id: number): Choix | null {
     // D83 (Thomas, 2026-12-24 16 h 50 : « La deuxième escouade doit prendre plus de temps à se construire que la
     // première ») : 15 j pour la 1re, 30 j pour la 2e, 45 j pour la 3e
     duree: DUREE_ESCOUADE * (n + 1),
-    prix: PRIX_ESCOUADE,
-    valider: () => jeu.lancer({ tuile: id, type: "escouade", debut: horloge.jour, duree: DUREE_ESCOUADE * (n + 1) }, PRIX_ESCOUADE),
+    prix: prixEscouade(),
+    valider: () => jeu.lancer({ tuile: id, type: "escouade", debut: horloge.jour, duree: DUREE_ESCOUADE * (n + 1) }, prixEscouade()),
   };
 }
 
@@ -1441,9 +1447,11 @@ const PRIX_BRASERO = { bois: 10, or: 5 };
 const DUREE_BRASERO = 6;
 /** Thomas, carte du 2026-12-24 10 h 10 : dès l'âge III, le brasero se paie aussi en briques (5 bois + 5 or + 4 briques). */
 // … seulement si le joueur a une Briqueterie : sans elle (partie libre « Les bouches »), aucun brasero n'était possible
-function prixBrasero(): { bois: number; or: number; argile?: number } {
+// D225 (Thomas, carte du 2026-12-28 11 h 35 : « Braseros et Chevaliers ») : le foyer se bâtit en briques, 8 briques
+// et 5 bois, sans or (briques pleines 43 % → 1 % du temps au chapitre 5 sur le robot)
+function prixBrasero(): { bois: number; or?: number; argile?: number } {
   const briques = (jeu.age ?? 1) >= 3 && [...jeu.batiments.values()].some((b) => b.id === "briqueterie");
-  return briques ? { bois: 5, or: 5, argile: 4 } : PRIX_BRASERO;
+  return briques ? { bois: 5, argile: 8 } : PRIX_BRASERO;
 }
 
 /** C421 : prix et durée d'une tour de guet (âge III, ligne Défenses niveau 2). */
