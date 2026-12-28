@@ -317,12 +317,36 @@ export function dessinerColonne(
     const rot = type === "betes" ? Math.atan2(dy, dx) - ANGLE_LOUP : 0;
     items.push({ x: hx, y: hy + Math.abs(Math.sin(t * 9 + i)) * -0.6, flip: type === "betes" ? false : dx < 0, rot, nom: `${type}_homme0` });
   }
-  if (avecPorteur) {
-    const [x, y] = pos(0);
-    if (!visible || visible(x, y)) porteur(g, type, x, y, t + graine);
+  // D199 v3 (fil TROUPES, 28/12) : les figurines v3 n'ont plus d'ombre peinte aux pieds ; une ombre ovale douce sous
+  // chaque homme garde le contraste au sol d'avant (jamais rectangulaire)
+  const [px0, py0] = pos(0);
+  const porteurVu = avecPorteur && (!visible || visible(px0, py0));
+  // une seule ombre pour le groupe : sous les pieds du rang de devant, aussi large que le groupe
+  const pieds = porteurVu ? [...items, { x: px0, y: py0 }] : items;
+  if (pieds.length) {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const m of pieds) { x0 = Math.min(x0, m.x); x1 = Math.max(x1, m.x); y0 = Math.min(y0, m.y); y1 = Math.max(y1, m.y); }
+    ombreGroupe(g, (x0 + x1) / 2, y1 - (y1 - y0) * 0.25 + 1.5, (x1 - x0) / 2 + 10, (y1 - y0) / 2 + 7);
   }
+  if (porteurVu) porteur(g, type, px0, py0, t + graine);
   // ordre par paliers de 4 px (tri stable) : deux hommes proches ne se doublent plus en clignotant (Thomas, 2026-12-17 20 h 35)
   for (const m of items.sort((a, b) => Math.round(a.y / 4) - Math.round(b.y / 4))) sprite(g, m.nom, m.x, m.y, m.flip, 1, m.rot);
+}
+
+/** Ombre ovale douce sous un groupe d'hommes (D199 v3), demi-axes rx et ry en unités de carte. */
+function ombreGroupe(g: Ctx, x: number, y: number, rx: number, ry: number): void {
+  g.save();
+  g.translate(x, y);
+  g.scale(1, Math.max(0.3, Math.min(1, ry / rx)));
+  const o = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+  o.addColorStop(0, "rgba(8,5,12,0.66)");
+  o.addColorStop(0.7, "rgba(8,5,12,0.5)");
+  o.addColorStop(1, "rgba(8,5,12,0)");
+  g.fillStyle = o;
+  g.beginPath();
+  g.arc(0, 0, rx, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
 }
 
 /** Crânes de force sous la bande. */
