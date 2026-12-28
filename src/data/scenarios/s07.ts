@@ -10,7 +10,7 @@ export const S07: Scenario = {
   tuile: "Trouvez assez de mandragore pour soigner la vallée.",
   recit: "Aucun voyageur n'est entré à Corvaux, et le mal y est quand même. La guérisseuse Hersende ne cherche pas d'où il vient : les malades font la queue à sa porte, et elle n'a presque plus de racine.",
   fin_texte: "Un berger a vu des hommes payés emporter la racine par sacs entiers, il y a deux ans. La vallée n'avait alors aucun malade : qui achetait déjà le remède ?",
-  depart: { or: 50, bois: 25, nourriture: 20, population: 14, argile: 0 },
+  depart: { or: 50, bois: 25, nourriture: 28, population: 18, argile: 0 },
   age_depart: 2, base_depart: { maisons: 2, herboristerie: 1 }, recherches_depart: ["argiliere1"], peur_depart: 25, influence_depart: { a: 25, m: 30, c: 35 },
   defaites: ["citadelle", "famine_totale", "peur", "faction"],
   saisons: { mode: "normal", debut_jour: 168 },
