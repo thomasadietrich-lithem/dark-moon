@@ -1,6 +1,7 @@
 # Journal des versions
 
 ## Prochain export
+- D253 (Thomas, 28/12) : une bande qui naît sur une région qu'on voit apparaît sur place (brume noire, puis fondu et taille de 60 à 100 %) au lieu d'arriver d'une région voisine
 - D254 (Thomas, 28/12) : une bande endormie contre nos terres se réveille (œil rouge) et attaque après son annonce, une seule tous les 6 jours ; revendiquer à côté d'une bande la réveille et elle attaque aussitôt, et le bouton « Revendiquer » le dit avant (« Réveille la bande voisine »)
 - D256 (Thomas, 28/12) : dès l'Âge III, la roue propose la recherche de la Tour de guet même sans le Brasero (le Brasero d'abord, la tour à la suite)
 - D242 suite (Thomas, 28/12) : figurines v5, à peu près à la surface de la 0.0.461 ; hommes en quinconce sur deux files et duels sur un cercle qui tourne lentement : ils ne se cognent plus

@@ -6031,6 +6031,10 @@ let habitantsAlpha = 1;
 
 /** Jours de jeu pendant lesquels une nouvelle bande approche de loin. */
 const ARRIVEE_BANDE = 3;
+/** D253 : apparition sur place d'une bande née sur une région visible (secondes réelles), et les bandes déjà classées. */
+const NAIT_BRUME = 0.4, NAIT_FONDU = 1;
+const naitSurPlace = new Map<number, number>();
+const naitLoin = new Set<number>();
 
 /**
  * C414 (Thomas, 2026-12-20, flèche v3 validée « mais 50 % plus grande ») : une seule flèche rouge par bande ennemie,
@@ -6143,7 +6147,7 @@ function dessinerAnnonce(g: CanvasRenderingContext2D, b: Bande, ch: { pts: [numb
   g.stroke();
   g.restore();
 }
-type DispoBande = { b: Bande; x: number; y: number; dir?: [number, number]; ombre: boolean; nuage?: boolean; a?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number } };
+type DispoBande = { b: Bande; x: number; y: number; dir?: [number, number]; ombre: boolean; nuage?: boolean; a?: number; /** D253 : taille (apparition sur place) */ s?: number; /** D253 : brume noire d'apparition (0 à 1) */ brumeNoire?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number } };
 type AnnonceBande = { b: Bande; ch: { pts: [number, number][]; cum: number[] } };
 let dispoBandes: { t: number; liste: DispoBande[]; annonces: AnnonceBande[] } = { t: -1, liste: [], annonces: [] };
 const tampOmbre = document.createElement("canvas");
@@ -6279,6 +6283,10 @@ function dessinerUneBande(g: CanvasRenderingContext2D, d: DispoBande, t: number,
     return;
   }
   if (bandesVisees().has(d.b.id)) auraVisee(g, d, t, px);
+  if (d.brumeNoire) brumeApparition(g, d.x, d.y - 6, px, d.brumeNoire);
+  if ((d.a ?? 1) <= 0.01) return;
+  const sT = d.s ?? 1;
+  if (sT !== 1) { g.save(); g.translate(d.x, d.y); g.scale(sT, sT); g.translate(-d.x, -d.y); }
   g.globalAlpha = d.a ?? 1;
   // C453 : endormie (bannière couchée, brume bleue, z z z), réveil (anneaux rouges et « ! »), active (œil rouge)
   const depuisEveil = d.b.eveilA !== undefined ? jour - d.b.eveilA : 99;
@@ -6286,6 +6294,21 @@ function dessinerUneBande(g: CanvasRenderingContext2D, d: DispoBande, t: number,
     { dort: !!d.b.dort, eveil: depuisEveil < 2.5 ? depuisEveil / 2.5 : undefined, actif: !d.b.dort && (d.b.eveilJusqu ?? -1) > jour, px, sansOeil: true });
   cranesSous(g, d.b.cranes, d.x, d.y + 30, px);
   g.globalAlpha = 1;
+  if (sT !== 1) g.restore();
+}
+
+/** D253 : petite brume noire où une bande apparaît (force 0 à 1). */
+function brumeApparition(g: CanvasRenderingContext2D, x: number, y: number, px: number, f: number): void {
+  const R = 30 * px, gr = g.createRadialGradient(x, y, 0, x, y, R);
+  gr.addColorStop(0, `rgba(10,6,14,${0.75 * f})`);
+  gr.addColorStop(0.6, `rgba(20,10,24,${0.4 * f})`);
+  gr.addColorStop(1, "rgba(20,10,24,0)");
+  g.save();
+  g.fillStyle = gr;
+  g.beginPath();
+  g.ellipse(x, y, R, R * 0.62, 0, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
 }
 
 function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, couche: "sol" | "brume"): void {
@@ -6504,8 +6527,21 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     }
     // arrivée : la bande vient de loin, à l'opposé de la citadelle, et sort peu à peu de la brume (3 jours de jeu)
     glisseE.set(b.id, [x, y]);
-    let a = 1;
-    if (b.ne !== undefined && jour - b.ne < ARRIVEE_BANDE) {
+    let a = 1, sTaille = 1, brumeNoire = 0;
+    // D253 (Thomas, 2026-12-28 13 h 25 : « les faire apparaître sur la tuile … elles viennent d'une zone que j'ai déjà
+    // explorée ») : une bande qui naît sur une région qu'on voit apparaît sur place : brume noire 0,4 s, puis fondu et
+    // taille de 60 à 100 % en 1 s ; elle ne glisse plus depuis une région voisine
+    if (b.ne !== undefined && jour - b.ne < ARRIVEE_BANDE && b.vers === undefined && (naitSurPlace.has(b.id) || (!naitLoin.has(b.id) && vu(b.tuile)))) {
+      if (!naitSurPlace.has(b.id)) naitSurPlace.set(b.id, t);
+    } else if (b.ne !== undefined && jour - b.ne < ARRIVEE_BANDE) naitLoin.add(b.id);
+    const t0Nait = naitSurPlace.get(b.id);
+    if (t0Nait !== undefined && t - t0Nait < NAIT_BRUME + NAIT_FONDU) {
+      const u = t - t0Nait;
+      brumeNoire = u < NAIT_BRUME ? u / NAIT_BRUME : Math.max(0, 1 - (u - NAIT_BRUME) / NAIT_FONDU);
+      const k = Math.max(0, Math.min(1, (u - NAIT_BRUME) / NAIT_FONDU)), e = k * k * (3 - 2 * k);
+      a = e;
+      sTaille = 0.6 + 0.4 * e;
+    } else if (t0Nait === undefined && b.ne !== undefined && jour - b.ne < ARRIVEE_BANDE) {
       const k = Math.max(0, (jour - b.ne) / ARRIVEE_BANDE);
       const e = 1 - (1 - k) * (1 - k);
       const [cx0, cy0] = centre(map.citadelle);
@@ -6544,7 +6580,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     // sont que des ombres grises SOUS le brouillard, avec le vrai étendard visible à travers ; jamais en couleur dessus
     const rg = map.regionAt(x, y);
     const dansBrume = rg !== null && rg !== undefined ? map.hidden.has(rg) : sousNuages;
-    if (peint && a > 0.01) aDessiner.push({ b, x, y, dir, ombre: dansBrume || !visible, nuage: sousNuages, colonne: a < 1 || dansBrume ? undefined : colonne, a });
+    if (peint && (a > 0.01 || brumeNoire > 0.01)) aDessiner.push({ b, x, y, dir, ombre: dansBrume || !visible, nuage: sousNuages, colonne: a < 1 || dansBrume ? undefined : colonne, a, s: sTaille, brumeNoire });
   }
   aDessiner.sort((u, v) => u.y - v.y);
   dispoBandes = { t, liste: aDessiner, annonces };
