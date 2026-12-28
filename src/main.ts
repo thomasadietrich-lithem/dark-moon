@@ -38,7 +38,7 @@ import { AnimatedMap } from "./render/carte";
 import { Camera, GLISSE_VIVE } from "./ui/camera";
 import { Atelier } from "./ui/atelier";
 import { adminActif } from "./ui/admin";
-import { Horloge, VITESSES, poids, nuitDeLune, ecartPleineLune, estLuneDeSang, CYCLE_LUNE, moisDu, MOIS, REGLAGES, saisonDu, prochaineLuneDeSang, SANG_DATE, pleineLuneDes, anneeDu, moisHiver, JOURS_AN, DEBUT_SAISON } from "./core/calendrier";
+import { Horloge, VITESSES, poids, nuitDeLune, ecartPleineLune, estLuneDeSang, CYCLE_LUNE, moisDu, MOIS, REGLAGES, saisonDu, prochaineLuneDeSang, SANG_DATE, pleineLuneDes, anneeDu, moisHiver, JOURS_AN, JOURS_MOIS, DEBUT_SAISON } from "./core/calendrier";
 import { Ambiance } from "./render/nuit";
 import { Bandeau, SVG } from "./ui/bandeau";
 import { ArbreTechno, dureeRecherche } from "./ui/arbre";
@@ -50,7 +50,7 @@ import { suivreAppuis, vibrer } from "./ui/appui";
 import { MenuCirculaire, type Choix } from "./ui/radial";
 import { WidgetFactions, fiolesInfluence, EMBLEME, COUL } from "./ui/factions";
 import { BarreRessources, type EtatEco } from "./ui/ressources";
-import { Jeu } from "./core/jeu";
+import { Jeu, HIVER_DEHORS } from "./core/jeu";
 import { etatSable, joursReference, tempsObjectif, pasEmballement, peurEmballement, seuilEmballement } from "./core/sablier";
 import { IMPATIENCE_JOURS } from "./data/temps";
 import { FETE, FIN_CHANTIER, OR_OBJECTIF } from "./data/recompenses";
@@ -91,7 +91,7 @@ import { ANNONCE_DEPART, ARMES_DEGATS, PROVOCATION_ATTENTE, Bataille, STATS_FAMI
 import { avancerPatrouilles, prixRemise, type MondePatrouille } from "./sim/patrouille";
 import { chiffre, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie, typeBande } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
-import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, ARMES_COMBAT, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR } from "./data/batiments";
+import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, ARMES_COMBAT, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, DEHORS_ESCOUADE } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { rangRecherche } from "./core/rangs";
 import { dureeReleve } from "./render/troupes";
@@ -2705,6 +2705,7 @@ function draw(): void {
       const p = pos.get(e.id);
       if (p) map.releves.push({ x: p.x, y: p.y, n, age: maintenant - t0, graine: e.id });
     }
+    consoEscouades(maintenant);
     map.troupes = jeu.escouades
       .filter((e) => !releves.has(e.id))
       .filter((e) => !(e.vers === undefined && jeu.bataille.combatSur(e.tuile)))
@@ -2722,7 +2723,7 @@ function draw(): void {
           const tour = ch.cum[ch.cum.length - 1] / 3;
           colonne = { ch, L: tour + ((horloge.jour * 3 + e.id * 17) % tour), hommes: h };
         }
-        return { x: p.x, y: p.y, vers: p.vers, trace: p.trace, colonne, rang: rg, mort: e.mort, choisie: e.id === escouadeChoisie, decalage: e.id * 1.7, pv: e.pvMax ? (e.pv ?? e.pvMax) / e.pvMax : undefined, froid: froidDehors(e) };
+        return { x: p.x, y: p.y, vers: p.vers, trace: p.trace, colonne, rang: rg, mort: e.mort, choisie: e.id === escouadeChoisie, decalage: e.id * 1.7, pv: e.pvMax ? (e.pv ?? e.pvMax) / e.pvMax : undefined, froid: froidDehors(e), conso: consoVue(e.id, maintenant) };
       });
     // menu principal opaque par-dessus : la carte n'est pas redessinée (audit de fluidité, validé par Thomas le
     // 2026-12-17 20 h 31) ; la dernière image reste dessous
@@ -3170,6 +3171,50 @@ function hordeIntrouvable(): void {
   jeu.hordeCachee = undefined;
 }
 /** D138 : escouade hors de nos frontières pendant un mois d'hiver (elle coûte du bois et plus de nourriture). */
+/**
+ * D262 (Thomas, 28/12 : voir ce que consomment les troupes, un rythme par ressource, pile fixe à côté de l'étendard) :
+ * le prélèvement reste fait le 1er du mois ; l'écran l'étale sur le mois, chaque escouade avec ses propres chiffres : or
+ * le 1er, nourriture les 5, 15 et 25, bois les 10 et 20 (dehors l'hiver). Chiffre en rouge hors de nos frontières. Une
+ * arme s'affiche à côté de la mêlée quand un combat en prend.
+ */
+const consoEsc = new Map<number, { r: string; n: number; rouge: boolean; t0: number }[]>();
+let consoJour = -1;
+const armesVues = new WeakSet<object>();
+const consoMelee: { tuile: number; n: number; t0: number }[] = [];
+function consoEscouades(maintenant: number): void {
+  const j = Math.floor(horloge.jour);
+  if (consoJour < 0 || j < consoJour || j - consoJour > 2) consoJour = j - 1;
+  while (consoJour < j) {
+    consoJour++;
+    const d = (((consoJour % JOURS_MOIS) + JOURS_MOIS) % JOURS_MOIS) + 1;
+    const u = ENTRETIEN_ESCOUADE[Math.min(2, Math.max(0, jeu.rangMilitaire))];
+    for (const e of jeu.escouades) {
+      if (e.mort) continue;
+      const dehors = !!Jeu.horsFrontieres?.(e.vers ?? e.tuile);
+      const hiver = dehors && !jeu.sansHiver && moisHiver(jeu.moisEnCours);
+      const nour = (u.nourriture ?? 0) + (dehors ? DEHORS_ESCOUADE.nourriture : 0) + (hiver ? HIVER_DEHORS.nourriture : 0);
+      const bois = hiver ? HIVER_DEHORS.bois : 0;
+      const ev: [string, number][] = [];
+      if (d === 1 && u.or) ev.push(["or", u.or]);
+      const k = [5, 15, 25].indexOf(d);
+      if (k >= 0) { const n = Math.floor(nour / 3) + (k < nour % 3 ? 1 : 0); if (n) ev.push(["nourriture", n]); }
+      const m = [10, 20].indexOf(d);
+      if (m >= 0) { const n = Math.floor(bois / 2) + (m < bois % 2 ? 1 : 0); if (n) ev.push(["bois", n]); }
+      if (!ev.length) continue;
+      const l = (consoEsc.get(e.id) ?? []).filter((c) => maintenant - c.t0 < 1.5);
+      for (const [r, n] of ev) l.push({ r, n, rouge: dehors && r !== "or", t0: maintenant });
+      consoEsc.set(e.id, l);
+    }
+  }
+  for (const c of jeu.bataille.combats) if (c.armes && !armesVues.has(c)) { armesVues.add(c); consoMelee.push({ tuile: c.tuile, n: c.armes, t0: maintenant }); }
+  while (consoMelee.length && maintenant - consoMelee[0].t0 > 1.5) consoMelee.shift();
+  map.consoCombats = consoMelee.filter((c) => map.fiches[c.tuile]).map((c) => ({ x: map.fiches[c.tuile].x, y: map.fiches[c.tuile].y, n: c.n, age: maintenant - c.t0 }));
+}
+function consoVue(id: number, maintenant: number): { r: string; n: number; rouge: boolean; age: number }[] | undefined {
+  const l = consoEsc.get(id);
+  return l?.filter((c) => maintenant - c.t0 < 1.5).map((c) => ({ r: c.r, n: c.n, rouge: c.rouge, age: maintenant - c.t0 }));
+}
+
 function froidDehors(e: { tuile: number; vers?: number }): boolean {
   return !jeu.sansHiver && moisHiver(jeu.moisEnCours) && map.statuts.get(e.vers ?? e.tuile) !== "possede";
 }

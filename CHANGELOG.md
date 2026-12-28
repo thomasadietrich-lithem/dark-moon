@@ -1,5 +1,14 @@
 # Journal des versions
 
+## Prochain export
+
+- D246, D248, D258 (accord de Thomas, 28/12 17 h 32) : figurines v6, 16 orientations pour toutes les troupes et les ennemis, élan, coup et garde en mêlée, squelettes équipés selon le niveau de la bande (mains nues au niveau 1, armure au niveau 5). Fluidité mesurée sur téléphone simulé : pas d'écart.
+- D225, D261 : les armes remplacent le fer. Une arme prise par escouade au début d'un combat (+20 %), bâtiments payés en pierre ou en briques ; Forge, « Armement », textes du jeu, du chapitre 5 et des parties libres.
+- D262 : +1 nourriture par mois et par escouade hors des frontières ; ce que mange chaque escouade s'affiche à côté de son étendard (or le 1er, nourriture les 5, 15 et 25, bois les 10 et 20 dehors l'hiver), en rouge hors des frontières ; l'arme prise s'affiche à côté de la mêlée.
+- D263 : objectif « Purifier les régions infestées » au chapitre 3, dans « Personne ne dort » et « Le pays perdu ».
+- D200 : accidents graves sur la production (un par partie, chapitres 3 à 5 et parties libres), bouton « Réparer ».
+- Contrôle du 28/12 : une marche sur la glace qui finirait après le dégel est refusée (« La glace fondra avant l'arrivée. ») ; le robot attend la bande qu'il a provoquée.
+
 ## 0.0.464
 - Contrôle du 28/12 (parties libres 28 et 36) : une escouade sautait au-dessus de l'eau. Le tracé d'une marche est maintenant figé tant que ses deux bouts ne bougent pas, et une marche dont le chemin n'est pas encore calculé ne fige rien.
 - D259 (Thomas, 28/12 17 h 37 : « Essaie de ne rendre transparente que celle qui serait en collision ») : sur la roue, une petite pastille de recherche ou de construction qui couvre un mot s'efface à moitié ; les autres ne changent pas.

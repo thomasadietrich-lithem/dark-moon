@@ -88,6 +88,9 @@ export interface Options { numeros: boolean; pictos: boolean; oiseaux: boolean; 
 /** D176 : places fixes des tours de guet, par carte peinte (unités de carte 1280×720). */
 const TOURS_FIXES: Record<string, Record<number, [number, number]>> = { avalune_5: { 2: [440.5, 584.5] } };
 
+/** D262 : une consommation montrée sur une escouade (ressource, quantité, hors des frontières, âge en s). */
+export type Conso = { r: string; n: number; rouge: boolean; age: number };
+
 export class AnimatedMap {
   readonly fiches: Fiche[] = FICHES;
   /** Biomes et ressources de la carte de base, pour revenir en arrière après une variation (fil CARTE). */
@@ -212,7 +215,42 @@ export class AnimatedMap {
   /** Escouades à dessiner (posées par le jeu à chaque image) : pied du porte-étendard, rang, marche en cours. */
   /** D237 : relèves des morts de la Fossoyeuse en cours (âge en secondes). */
   releves: { x: number; y: number; n: number; age: number; graine: number }[] = [];
-  troupes: { x: number; y: number; rang: number; /** D27 : morts relevés par la Fossoyeuse */ mort?: boolean; choisie: boolean; pv?: number; /** D138 : hors frontières en hiver */ froid?: boolean; vers?: [number, number]; trace?: [number, number][]; decalage: number; hommes?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number; hommes: number } }[] = [];
+  troupes: { x: number; y: number; rang: number; /** D27 : morts relevés par la Fossoyeuse */ mort?: boolean; choisie: boolean; pv?: number; /** D138 : hors frontières en hiver */ froid?: boolean; vers?: [number, number]; trace?: [number, number][]; decalage: number; hommes?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number; hommes: number }; /** D262 : ce qu'elle consomme en ce moment */ conso?: Conso[] }[] = [];
+  /** D262 : armes prises au début d'un combat, à côté de la mêlée. */
+  consoCombats: { x: number; y: number; n: number; age: number }[] = [];
+  /**
+   * D262 (Thomas, 28/12 : pile fixe à côté de l'étendard, choix D ; « dehors » = hors des frontières, chiffre en rouge,
+   * sans triangle) : une place par ressource (or, nourriture, bois), le chiffre en négatif, 1,5 s puis il s'efface.
+   */
+  private dessinerConso(g: CanvasRenderingContext2D, px: number): void {
+    const VIE = 1.5;
+    const un = (x: number, y: number, r: string, n: number, rouge: boolean, age: number): void => {
+      if (age > VIE) return;
+      const a = Math.min(1, age * 5, (VIE - age) * 2.5), T = 14 * px, txt = `\u2212${n}`;
+      g.save();
+      g.font = `bold ${17 * px}px Georgia, serif`;
+      const lw = g.measureText(txt).width, x0 = x - 12 * px - T - 5 * px, x1 = x + 3 * px + lw + 6 * px, rr = 11 * px;
+      g.globalAlpha = a * 0.82;
+      g.beginPath(); g.roundRect(x0, y - rr, x1 - x0, 2 * rr, rr);
+      g.fillStyle = "rgba(22,14,26,.78)"; g.fill();
+      g.lineWidth = 1.5 * px; g.strokeStyle = rouge ? "rgba(255,110,95,.75)" : "rgba(240,225,200,.45)"; g.stroke();
+      g.restore();
+      picto(g, r, x - 12 * px, y, T, a, "couleur");
+      g.save();
+      g.globalAlpha = a;
+      g.font = `bold ${17 * px}px Georgia, serif`;
+      g.textAlign = "left"; g.textBaseline = "middle";
+      g.lineWidth = 3 * px; g.strokeStyle = "rgba(16,10,20,.9)";
+      g.fillStyle = rouge ? "#ff5b4d" : "#f4e8dc";
+      g.strokeText(txt, x + 3 * px, y); g.fillText(txt, x + 3 * px, y);
+      g.restore();
+    };
+    for (const e of this.troupes) for (const c of e.conso ?? []) {
+      const rang = c.r === "or" ? 0 : c.r === "bois" ? 2 : 1;
+      un(e.x + 112 * px, e.y + (-112 + rang * 25) * px, c.r, c.n, c.rouge, c.age);
+    }
+    for (const c of this.consoCombats) un(c.x - 150 * px, c.y + 45 * px, "armes2", c.n, false, c.age);
+  }
   private now = 0;
   options: Options = { numeros: false, pictos: true, oiseaux: true, voiles: true, eclaircies: true, meteo: true, profondeur: true, brouillardVivant: true, webgl: true };
   /** C464 : calques pleine carte en WebGL (null : pas de WebGL sur cet appareil, dessin 2D). */
@@ -3270,27 +3308,7 @@ export class AnimatedMap {
     }
     if (this.fins.length) this.fins = dessinerFins(g, this.fins, t, imagePeinte);
     this.gains = this.gains.filter((G) => t - G.t0 < 2.6);
-    // D138 : hors de nos frontières en hiver, l'escouade brûle du bois et mange davantage : pastille bois + nourriture
-    // dessinée au-dessus du brouillard, sinon la brume la cachait au-dessus d'une région qui n'est pas à nous
-    for (const e of this.troupes) if (e.froid) {
-      const s = 6.5 * px, w = 50 * px, h = 21 * px, x0 = e.x + 4 - w / 2, y0 = e.y - 88 * px;
-      g.save();
-      g.fillStyle = "rgba(20,28,44,.9)";
-      g.strokeStyle = "#9ec8ff";
-      g.lineWidth = 1.5 * px;
-      g.beginPath();
-      g.roundRect(x0, y0, w, h, h / 2);
-      g.fill();
-      g.stroke();
-      g.font = `bold ${11 * px}px Georgia, serif`;
-      g.fillStyle = "#ff8a7a";
-      g.textAlign = "center";
-      g.textBaseline = "middle";
-      g.fillText("+", x0 + 9 * px, y0 + h / 2);
-      g.restore();
-      picto(g, "bois", x0 + 23 * px, y0 + h / 2, s, 1, "couleur");
-      picto(g, "nourriture", x0 + 39 * px, y0 + h / 2, s, 1, "couleur");
-    }
+    // D262 : la pile de consommation (dessinerConso) remplace la pastille d'hiver de D138, même information en chiffres
     for (const G of this.gains) {
       const f = G.x !== undefined && G.y !== undefined ? { x: G.x, y: G.y + 28 * px } : this.fiches[this.citadelle];
       const age = t - G.t0;
@@ -3315,6 +3333,7 @@ export class AnimatedMap {
     }
     // dans la brume, seulement des ombres d'ennemis qui rôdent (dessinées par-dessus le brouillard)
     this.dessinerTroupes?.(g, px, t, "brume");
+    this.dessinerConso(g, px);
     if (this.selected !== null) {
       const f = this.fiches[this.selected];
       const r = 22 * px;
