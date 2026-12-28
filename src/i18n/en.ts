@@ -1325,6 +1325,7 @@ export const EN: Record<string, string> = {
   "File d'attente": "Queue",
   "{n} jour": "{n} day",
   "{n} jours": "{n} days",
+  "Réserve trop basse : le compte est arrêté": "Reserve too low: the count is paused",
   "Chassez les dernières bandes de vos terres": "Drive the last bands from your lands",
   "Recherche": "Research",
   "Construction": "Building",
@@ -2401,4 +2402,5 @@ export const EN: Record<string, string> = {
   "Les cloches sonnent minuit et la lune ne se lève pas. Elle ne reviendra pas avant trois mois, et le blé ne poussera plus d'ici là.": "The bells strike midnight and the moon does not rise. It will not return for three months, and until then no wheat will grow.",
   "Un mois après la recherche Armes II, la Lune Noire se lèvera pour trois mois. Vos terres ne produiront plus rien et des squelettes attaqueront : remplissez vos réserves avant.": "One month after the Weapons II research, the Black Moon will rise for three months. Your lands will produce nothing and skeletons will attack: fill your stores first.",
   "La Lune Noire approche et vos escouades n'ont pas d'épées : la Peur monte.": "The Black Moon is coming and your squads have no swords: Fear grows.",
+  "Garder 15 /f ou plus pendant deux mois": "Keep 15 /f or more for two months",
 };

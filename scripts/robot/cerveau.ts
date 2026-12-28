@@ -210,14 +210,14 @@ class Cerveau {
       const e = d.reserve(k, true);
       return [e && d.financer(e.prix, true), e];
     }
-    if (t === "stock" || id === "stock30") {
+    if (t === "stock" || t === "garder" || id === "stock30") {
       const but = m.ressources ?? (m.ressource ? { [m.ressource]: m.but ?? 1 } : { nourriture: 25, bois: 25 });
       const out: (Envie | null)[] = [];
       for (const [r, v] of Object.entries(but)) {
         const k = r as Stock, cle = `${id}:${r}`;
         if (jeu.stocks[k] >= v) this.acquis.add(cle);
         // le 25 et 25 de la première mission doit être tenu en même temps, les autres stocks restent acquis
-        if (this.acquis.has(cle) && id !== "stock30") continue;
+        if (this.acquis.has(cle) && id !== "stock30" && t !== "garder") continue;
         if (k === "nourriture" || k === "bois") {
           if (jeu.capacite(k) < v) out.push(d.reserve(k, true));
           const solde = jeu.production()[k] - jeu.consommation()[k];

@@ -15,6 +15,8 @@ export interface EtatObjectif {
   luneEcriteLevee?: (rang: number) => boolean;
   /** D178 : jours passés sous la Lune Noire (0 avant son lever). */
   joursNoire?: number;
+  /** D239 : jours où la réserve demandée a tenu, par objectif « garder » (jamais remis à zéro). */
+  joursGardes?: Record<string, number>;
   /** D178 : des bandes occupent encore des régions du joueur (ou qu'il vient de perdre). */
   terresOccupees?: boolean;
   /** s04 rév. 25 : lignes cochées de l'objectif (parties). */
@@ -172,6 +174,11 @@ export function chargerObjectifs(sc: Scenario): void {
       if (v >= butS) atteint = true;
       return atteint ? butS : v;
     } } : undefined);
+    // D239 (Thomas, 2026-12-28 : « Maintenir un certain stock aussi ») : { type: "garder", ressource, but, jours } = le compte
+    // avance tant que la réserve tient, s'arrête en dessous et reprend sans repartir de zéro (compté dans main.ts, sauvegardé)
+    const gm = m as { ressource?: string; but?: number; jours?: number } | undefined;
+    const gar = mo?.type === "garder" ? { but: gm!.jours ?? 60, reste: true, mesure: (e: EtatObjectif) => Math.floor(e.joursGardes?.[o.id] ?? 0),
+      encore: (e: EtatObjectif) => ((e.joursGardes?.[o.id] ?? 0) > 0 && (e.stock?.(gm!.ressource!) ?? 0) < gm!.but! ? "Réserve trop basse : le compte est arrêté" : null) } : undefined;
     const mx = m as { region?: number; seuil?: number } | undefined;
     const pos = mo?.type === "possede" && mx?.region !== undefined ? { but: 1, mesure: (e: EtatObjectif) => (e.possede?.(mx.region!) ? 1 : 0) } : undefined;
     const imp = mo?.type === "impots_leves" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, e.impotsLeves ?? 0) } : undefined;
@@ -204,7 +211,7 @@ export function chargerObjectifs(sc: Scenario): void {
     // levée ET au moins `bandes` bandes détruites depuis l'ouverture de l'objectif ; jamais par le temps seul
     const tl = mo?.type === "tenir_lune" ? (() => { const t = m as { rang?: number; bandes?: number }; const nb = t.bandes ?? 1;
       return { but: nb + 1, mesure: (e: EtatObjectif) => Math.min(nb, e.detruitesObjectif ?? 0) + (e.luneEcriteLevee?.(t.rang ?? 1) && (e.detruitesObjectif ?? 0) >= nb ? 1 : 0) }; })() : undefined;
-    OBJECTIFS.push({ id: o.id, titre: o.texte, guide: mesureDe(o), ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? stk ?? cons ?? pos ?? imp ?? iso ?? ag ?? fsp ?? fs ?? eta ?? det ?? pop ?? ps ?? regs ?? rep ?? att ?? batO ?? tl ?? { but: 1, mesure: () => 0 }) });
+    OBJECTIFS.push({ id: o.id, titre: o.texte, guide: mesureDe(o), ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? gar ?? stk ?? cons ?? pos ?? imp ?? iso ?? ag ?? fsp ?? fs ?? eta ?? det ?? pop ?? ps ?? regs ?? rep ?? att ?? batO ?? tl ?? { but: 1, mesure: () => 0 }) });
   }
   // s02 rév. 20 (Thomas, 2026-12-19 10 h 34) : { type: "batiment", id, niveau } = atteindre ce niveau (construction finie)
   const fm = sc.objectif_final_mesure;

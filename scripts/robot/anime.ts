@@ -14,7 +14,7 @@ const COMBAT = ["attaque_detruite", "bandes_detruites", "ennemis_elimines", "rep
 const SOURCES: Record<string, string[]> = { nourriture: ["champs", "elevage", "pecheurs"], bois: ["scierie"], argile: ["briqueterie"], pierre: ["carriere"], fer: ["mine"] };
 
 const ressourcesDe = (m: MesureGuide): string[] => Object.keys(m.ressources ?? {}).concat(m.ressource ? [m.ressource] : []);
-const batimentsDe = (m: MesureGuide): string[] => (m.type === "construit" && m.id ? [m.id] : m.type === "stock" ? ressourcesDe(m).flatMap((r) => SOURCES[r] ?? []) : []);
+const batimentsDe = (m: MesureGuide): string[] => (m.type === "construit" && m.id ? [m.id] : m.type === "stock" || m.type === "garder" ? ressourcesDe(m).flatMap((r) => SOURCES[r] ?? []) : []);
 const terrain = (b: string): string | undefined => Object.keys(BATIMENT_RESSOURCE).find((k) => BATIMENT_RESSOURCE[k].id === b);
 
 /** Recherches qui servent l'objectif : la sienne, celles qu'elle demande, et les âges jusque-là. */
@@ -45,7 +45,7 @@ export function elementUtile(n: string, m: MesureGuide): boolean {
   if (n === "factions") return m.type === "factions_sous";
   if (n === "res_population") return m.type === "population";
   if (n === "res_or") return m.type === "impots_leves" || m.type === "dette";
-  if (n.startsWith("res_")) return ressourcesDe(m).includes(n.slice(4)) && m.type === "stock" || batimentsDe(m).some((b) => BATIMENT_RESSOURCE[terrain(b) ?? ""]?.produit === n.slice(4));
+  if (n.startsWith("res_")) return ressourcesDe(m).includes(n.slice(4)) && (m.type === "stock" || m.type === "garder") || batimentsDe(m).some((b) => BATIMENT_RESSOURCE[terrain(b) ?? ""]?.produit === n.slice(4));
   return false;
 }
 

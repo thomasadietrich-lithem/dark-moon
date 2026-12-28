@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 48,
+ "revision": 49,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -139,6 +139,19 @@ export const S04: Scenario = {
     "note": "Âge III = 40 or + 10 briques. Il faut une Briqueterie sur l'argilière 0. cases_age garde 4 (au lieu de 6 par défaut) : chiffres bas exprès en M4."
    },
    "note": "Débloque la pierre.",
+   "action_attendue": "construction"
+  },
+  {
+   "id": "garder",
+   "texte": "Garder 15 /f ou plus pendant deux mois",
+   "categorie": "eco",
+   "difficulte": 2,
+   "mesure": {
+    "type": "garder",
+    "ressource": "nourriture",
+    "but": 15,
+    "jours": 60
+   },
    "action_attendue": "construction"
   },
   {

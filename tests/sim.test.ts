@@ -1714,3 +1714,14 @@ test("D173 : l'horloge dit combien de jours le ralenti a retenus", () => {
   h.avance(0.1);
   assert.equal(h.rattrape, 0);
 });
+
+test("D239 : garder une réserve, le compte attend sous le seuil et ne repart jamais de zéro", async () => {
+  const { chargerObjectifs, OBJECTIFS } = await import("../src/data/objectifs");
+  chargerObjectifs(S04 as never);
+  const o = OBJECTIFS.find((x) => x.id === "garder")!;
+  const e = (jours: number, nourriture: number): never => ({ joursGardes: { garder: jours }, stock: () => nourriture }) as never;
+  assert.equal(o.but, 60);
+  assert.equal(o.mesure(e(12.7, 3)), 12);
+  assert.ok(o.encore!(e(12.7, 3)) && !o.encore!(e(12.7, 15)) && !o.encore!(e(0, 3)));
+  assert.ok(o.mesure(e(59.9, 30)) < o.but && o.mesure(e(60, 15)) >= o.but);
+});

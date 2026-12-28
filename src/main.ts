@@ -2170,6 +2170,10 @@ function draw(): void {
     // C427 (audit G2, 2026-12-20) : plus de nouvelle partie silencieuse quand le jour recule ; la campagne n'a pas de
     // fin de temps, la partie libre a sa défaite « temps » (fin de la 3e année, plus bas)
     if (horloge.jour < dernierJour - 1) dernierJour = horloge.jour;
+    // D239 : la réserve demandée tient, le compte avance ; en dessous il attend
+    const garde = OBJECTIFS[jeu.objectif];
+    if (garde?.guide?.type === "garder" && horloge.jour > dernierJour && jeu.stocks[garde.guide.ressource as Stock] >= (garde.guide.but ?? 1))
+      jeu.joursGardes = { ...jeu.joursGardes, [garde.id]: (jeu.joursGardes?.[garde.id] ?? 0) + horloge.jour - dernierJour };
     // jours d'hiver vécus (objectif « Passer l'hiver sans famine », mission 2)
     // une famine en hiver remet le compte à zéro (Thomas, 2026-12-18 : l'objectif échoue dès la première famine)
     // s02 rév. 28 : le compte tourne tout l'hiver, même si l'objectif n'est pas encore actif ; une famine le
@@ -5890,6 +5894,7 @@ function etatObjectifs(): EtatObjectif {
     base: { ...jeu.base },
     vivres: Math.floor(jeu.stocks.nourriture),
     bois: Math.floor(jeu.stocks.bois),
+    joursGardes: jeu.joursGardes,
     joursHiver: Math.min(90, Math.floor(jeu.joursHiver ?? 0)),
     recherches: (arbre ? [...arbre.acquis].filter((x) => !ACQUIS_DEPART.includes(x)).length : 0) + (arbre?.enCours ? 1 : 0),
     briqueteries: bati("briqueterie"),
@@ -6591,7 +6596,9 @@ function charger(): void {
     // s01 rév. 64 (Thomas, 23/12) : mêmes objectifs dans un autre ordre, ou certains retirés = on reprend la partie au premier objectif
     // pas encore fini, sans repartir du début (un objectif déjà rempli se valide aussitôt)
     if (jeu.mode === "campagne" && jeu.idsObjectifs && jeu.idsObjectifs !== idsNeufs
-      && OBJECTIFS.every((o) => jeu.idsObjectifs!.split(",").includes(o.id))) {
+      && (OBJECTIFS.every((o) => jeu.idsObjectifs!.split(",").includes(o.id))
+        // D239 : objectif AJOUTÉ (ch. 4, « Garder 15 de nourriture ») = même reprise au premier objectif pas encore fini
+        || jeu.idsObjectifs.split(",").every((id) => OBJECTIFS.some((o) => o.id === id)))) {
       // D21 (Thomas, 23/12) : objectifs retirés (chapitres 2 et 3) = même reprise, les objectifs restants gardent leur état
       const i = OBJECTIFS.findIndex((o) => jeu.objFin[o.id] === undefined);
       jeu.objectif = i < 0 ? OBJECTIFS.length - 1 : i;

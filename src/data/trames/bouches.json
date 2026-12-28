@@ -123,6 +123,20 @@
    },
    "action_attendue": "revendication",
    "ampleur": "projet"
+  },
+  {
+   "id": "tb_garder",
+   "texte": "Garder 15 /f ou plus pendant deux mois",
+   "categorie": "eco",
+   "difficulte": 2,
+   "mesure": {
+    "type": "garder",
+    "ressource": "nourriture",
+    "but": 15,
+    "jours": 60
+   },
+   "action_attendue": "construction",
+   "ampleur": "projet"
   }
  ],
  "objectif_final": "Détruire la bande qui a brûlé le pays voisin",
@@ -1019,7 +1033,8 @@
   "Le vieil homme au caillou est mort de faim. La foule attendait encore sa soupe.": "The old man with the stone starved to death. The crowd was still waiting for his soup.",
   "Vous avez interdit la chanson des morts de la file. Les gens la sifflent, bouche fermée, sur votre passage.": "You banned the song of those who died in line. People hum it, mouths shut, as you walk by.",
   "Il y a une deuxième marmite, et la chanson de la file n'a plus de nouveau couplet. Les gens recommencent à parler.": "There is a second pot, and the song of the line has no new verse. People are talking again.",
-  "La chanson de la file en est au quarante-quatrième couplet. Le dernier porte votre nom.": "The song of the line has reached its forty-fourth verse. The last one bears your name."
+  "La chanson de la file en est au quarante-quatrième couplet. Le dernier porte votre nom.": "The song of the line has reached its forty-fourth verse. The last one bears your name.",
+  "Garder 15 /f ou plus pendant deux mois": "Keep 15 /f or more for two months"
  },
- "rythme": "grand_projet"
+ "rythme": "deux_projets"
 }

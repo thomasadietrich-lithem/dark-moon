@@ -1,5 +1,10 @@
 # Journal des versions
 
+## Prochain export
+- D239 (Thomas, 28/12 11 h 13, « Oui, aux deux endroits ») : objectif « Garder 15 de nourriture ou plus pendant deux mois », au chapitre 4 après l'Âge III et dans la partie libre des réfugiés (correctif d'ÉVÉNEMENTS, s04 rév. 49).
+- Une partie du chapitre 4 sauvegardée avant cet ajout reprend au premier objectif pas encore rempli, au lieu de recommencer le chapitre.
+- Partie libre « Le pays perdu » : « Le soldat Raoul » au lieu de « Le soldat le déserteur Raoul » (STORY TELLING, ab0f7ec).
+
 ## 0.0.462
 - D199 v3 (fil TROUPES, « Ok » de Thomas le 28/12) : figurines des troupes plus grandes et plus lisibles, un chevron par rang, torches des brigands ; les morts de la Fossoyeuse marchent en squelettes bleus.
 - D237 : relève des morts de la Fossoyeuse, environ 4 s (corps qui pâlissent, lueur bleue, squelettes qui sortent de terre, étendard qui se dresse) ; contrôle bloquant qui vérifie qu'elle rend l'escouade.
