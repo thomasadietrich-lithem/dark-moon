@@ -39,6 +39,13 @@ test("partie libre : chaque personnage nommé a son titre ou son métier dès la
   }
 });
 
+test("partie libre : un personnage n'a jamais deux titres à la suite (« le soldat le déserteur Raoul »)", () => {
+  const mots = [...new Set(Object.values(TITRES_LIBRES).flat())].join("|");
+  const double = new RegExp(`(?<!\\p{L})(${mots}) (le |la |l')?(${mots}) \\p{Lu}`, "u");
+  assert.ok(double.test("Le soldat le déserteur Raoul"));
+  for (const t of LIBRES) assert.ok(!double.test(t), t);
+});
+
 test("partie libre : tout nom propre est déclaré (personnage avec son titre, ou lieu)", () => {
   const connus = new Set([...Object.keys(TITRES_LIBRES), ...NOMS_LIEUX_LIBRES]);
   const inconnus = new Set<string>();

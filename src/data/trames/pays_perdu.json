@@ -3,7 +3,7 @@
  "lunes_calendrier": {
   "continuer": true
  },
- "revision": 13,
+ "revision": 14,
  "famille": "reprendre",
  "titre": "Le pays perdu",
  "synopsis": "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. On ne bâtira rien avant d'avoir repris.",
@@ -598,7 +598,7 @@
     1,
     5
    ],
-   "tx": "Le soldat le déserteur Raoul a déserté le jour où le pays est tombé. Il revient vendre ce qu'il sait des ennemis, et demande si sa sœur est vivante.",
+   "tx": "Le soldat Raoul a déserté le jour où le pays est tombé. Il revient vendre ce qu'il sait des ennemis, et demande si sa sœur est vivante.",
    "o": [
     [
      "L'envoyer en tête, sans arme",
@@ -951,7 +951,7 @@
   "Payer des tombes et un office": "Pay for graves and rites",
   "Quatre familles rentrent au pays, leurs lits sur le dos, et demandent un toit. Un des lits est vide : l'enfant est mort en route.": "Four families are coming home, beds on their backs, and ask for a roof. One of the beds is empty: the child died on the way.",
   "Ne garder que les travailleurs": "Keep only the workers",
-  "Le soldat le déserteur Raoul a déserté le jour où le pays est tombé. Il revient vendre ce qu'il sait des ennemis, et demande si sa sœur est vivante.": "The soldier the deserter Raoul deserted the day the land fell. He has come back to sell what he knows of the enemy, and asks whether his sister is alive.",
+  "Le soldat Raoul a déserté le jour où le pays est tombé. Il revient vendre ce qu'il sait des ennemis, et demande si sa sœur est vivante.": "The soldier Raoul deserted the day the land fell. He has come back to sell what he knows of the enemy, and asks whether his sister is alive.",
   "Le livrer à la foule": "Hand him to the crowd",
   "On a repêché l'aubergiste dans la rivière, attaché à son enseigne avec ses deux filles. Lui seul respire encore.": "The innkeeper was pulled from the river, tied to his inn sign with his two daughters. He alone is still breathing.",
   "Le laisser sur la rive": "Leave him on the bank",
