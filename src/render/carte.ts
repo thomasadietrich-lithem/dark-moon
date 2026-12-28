@@ -222,9 +222,10 @@ export class AnimatedMap {
   troupes: { x: number; y: number; rang: number; /** D27 : morts relevés par la Fossoyeuse */ mort?: boolean; choisie: boolean; pv?: number; /** D138 : hors frontières en hiver */ froid?: boolean; vers?: [number, number]; trace?: [number, number][]; decalage: number; hommes?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number; hommes: number } }[] = [];
   private now = 0;
   /** D262 (essai vidéo) : mode de chaque escouade, par rang dans troupes ; image provisoire de l'arme. */
-  consoEssai: { modes: string[]; arme?: HTMLImageElement; t0: number[]; combat?: number; combatXY?: [number, number]; place?: string } | null = null;
+  consoEssai: { modes: string[]; arme?: HTMLImageElement; t0: number[]; combat?: number; combatXY?: [number, number]; place?: string; tFig?: number } | null = null;
   private dessinerConsoEssai(g: CanvasRenderingContext2D, px: number, t: number) {
     const E = this.consoEssai!;
+    if (E.tFig !== undefined) t = E.tFig; // image fixe pour les planches
     // rythmes proposés par EQUILIBRAGE (28/12, non validés) : un mois = 6 s dans la vidéo ; or le jour 1, nourriture
     // les jours 5, 15 et 25, bois (dehors l'hiver) les jours 10 et 20 ; arme au premier coup d'un combat.
     // f = flèche (1 : on consomme plus, rouge ; -1 : on consomme moins, verte)
@@ -255,7 +256,7 @@ export class AnimatedMap {
         const age = L.une ? t - t0 - L.at : (t - t0 - L.at) % MOIS;
         if (age > VIE) continue;
         // retour en ville : la flèche verte seulement le premier mois
-        const fl = mode === "retour" && t - t0 > MOIS ? 0 : L.f;
+        const fl = mode === "retour" ? 0 : L.f;
         const a = Math.min(1, age * 5, (VIE - age) * 2.5);
         // emplacements à l'essai : « cote » à droite de l'étendard, « dessus » au-dessus de la pastille, « pied » sous l'escouade
         // « pile » : une place fixe par ressource à droite de l'étendard (or, nourriture, bois), sans montée.
@@ -270,11 +271,11 @@ export class AnimatedMap {
           g.save();
           g.globalAlpha = a * 0.82;
           g.font = `bold ${17 * px}px Georgia, serif`;
-          const lw = g.measureText(`\u2212${L.n}`).width + (fl ? 18 * px : 0);
+          const lw = g.measureText(`\u2212${L.n}`).width;
           const x0 = x - 12 * px - T - 5 * px, x1 = x + 3 * px + lw + 6 * px, r = 11 * px;
           g.beginPath(); g.roundRect(x0, y - r, x1 - x0, 2 * r, r);
           g.fillStyle = "rgba(22,14,26,.78)"; g.fill();
-          g.lineWidth = 1.5 * px; g.strokeStyle = "rgba(255,170,150,.55)"; g.stroke();
+          g.lineWidth = 1.5 * px; g.strokeStyle = fl > 0 ? "rgba(255,110,95,.75)" : "rgba(240,225,200,.45)"; g.stroke();
           g.restore();
         }
         if (L.r === "arme") {
@@ -288,20 +289,10 @@ export class AnimatedMap {
         g.lineWidth = 3 * px;
         g.strokeStyle = "rgba(16,10,20,.9)";
         const txt = `\u2212${L.n}`;
-        g.fillStyle = "#ffc4b8";
+        // Thomas (28/12 19 h 12) : pas de triangle ; chiffre en rouge quand on consomme plus (hors des frontières), clair sinon
+        g.fillStyle = fl > 0 ? "#ff5b4d" : "#f4e8dc";
         g.strokeText(txt, x + 3 * px, y);
         g.fillText(txt, x + 3 * px, y);
-        if (fl) {
-          // flèche : rouge vers le haut (on consomme plus), verte vers le bas (on consomme moins)
-          const w = g.measureText(txt).width, ax = x + 3 * px + w + 7 * px, h = 6 * px;
-          g.beginPath();
-          if (fl > 0) { g.moveTo(ax - h, y + h * 0.7); g.lineTo(ax + h, y + h * 0.7); g.lineTo(ax, y - h); }
-          else { g.moveTo(ax - h, y - h * 0.7); g.lineTo(ax + h, y - h * 0.7); g.lineTo(ax, y + h); }
-          g.closePath();
-          g.fillStyle = fl > 0 ? "#ff5a4a" : "#7fdc7a";
-          g.lineWidth = 2 * px;
-          g.stroke(); g.fill();
-        }
         g.restore();
       }
     });
