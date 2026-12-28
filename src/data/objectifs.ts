@@ -7,7 +7,9 @@ import { mesureDe, type MesureGuide } from "../core/guide";
 
 export interface EtatObjectif {
   /** Campagne 2 (D233) : le mal des ardents (src/ui/maladie.ts, mesures). */
-  mal?: { sains: number; produits: number; cueillettes: number; soignee(region: number): boolean; sort(region: number): string | undefined; rechutes: number; rechutesSoignees: number };
+  mal?: { sains: number; produits: number; cueillettes: number; maison: boolean; soignee(region: number): boolean; sort(region: number): string | undefined; rechutes: number; rechutesSoignees: number };
+  /** Objectif déjà tenu une fois, même s'il attend encore un événement. */
+  tenu?: (id: string) => boolean;
   /** C463 : crânes abattus depuis le début de l'objectif en cours. */
   cranesTuesObjectif?: number;
   /** s05 rév. 54 : bandes détruites depuis l'ouverture de l'objectif en cours (toutes, puis par famille). */
@@ -151,6 +153,7 @@ function mesureMal(m: { type?: string; but?: number; region?: number; regions?: 
     case "soigner_villages": return jusqu(l.length, (x) => l.filter((r) => x.soignee(r)).length);
     // une région rechutée que le joueur a brûlée ne compte plus parmi les malades
     case "soigner_rechutes": return jusqu(but, (x) => (x.rechutes ? but - (x.rechutes - x.rechutesSoignees) : 0));
+    case "maison_soins": return jusqu(1, (x) => (x.maison ? 1 : 0));
     case "sort_village": return jusqu(1, (x) => (x.sort(m.region ?? -1) ? 1 : 0));
     default: return undefined;
   }
@@ -229,6 +232,8 @@ export function chargerObjectifs(sc: Scenario): void {
     const tl = mo?.type === "tenir_lune" ? (() => { const t = m as { rang?: number; bandes?: number }; const nb = t.bandes ?? 1;
       return { but: nb + 1, mesure: (e: EtatObjectif) => Math.min(nb, e.detruitesObjectif ?? 0) + (e.luneEcriteLevee?.(t.rang ?? 1) && (e.detruitesObjectif ?? 0) >= nb ? 1 : 0) }; })() : undefined;
     OBJECTIFS.push({ id: o.id, titre: o.texte, guide: mesureDe(o), ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? gar ?? stk ?? cons ?? pos ?? imp ?? iso ?? ag ?? fsp ?? fs ?? eta ?? det ?? pop ?? mesureMal(m as never) ?? ps ?? regs ?? rep ?? att ?? batO ?? tl ?? { but: 1, mesure: () => 0 }) });
+    // un objectif tenu qui attend un événement reste acquis : l'événement fait souvent retomber la Peur ou les habitants en bonne santé
+    if (mo?.type === "sains" || mo?.type === "peur_sous") { const x = OBJECTIFS[OBJECTIFS.length - 1], lire = x.mesure; x.mesure = (e) => (e.tenu?.(o.id) ? x.but : lire(e)); }
   }
   // s02 rév. 20 (Thomas, 2026-12-19 10 h 34) : { type: "batiment", id, niveau } = atteindre ce niveau (construction finie)
   const fm = sc.objectif_final_mesure;

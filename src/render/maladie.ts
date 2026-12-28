@@ -67,7 +67,25 @@ function fermer(g: Ctx): void {
   g.strokeStyle = CREME; g.lineWidth = 0.24;
   g.beginPath(); g.moveTo(-0.8, -0.35); g.lineTo(0.8, 0.05); g.moveTo(-0.8, 0.55); g.lineTo(0.8, 0.2); g.stroke();
 }
-ajouterPictos({ main_tachee: main, mandragore, remede, herboristerie, fermer });
+/** Maison de soins : une maison au toit bas, une main posée sur la porte. */
+function maisonSoins(g: Ctx): void {
+  g.fillStyle = "rgb(150,104,62)";
+  g.beginPath(); g.moveTo(-0.98, -0.1); g.lineTo(0, -0.95); g.lineTo(0.98, -0.1); g.closePath(); g.fill();
+  g.fillStyle = CREME;
+  g.beginPath(); g.moveTo(-0.72, -0.12); g.lineTo(0, -0.72); g.lineTo(0.72, -0.12); g.lineTo(0.72, 0.9); g.lineTo(-0.72, 0.9); g.closePath(); g.fill();
+  feuille(g, 0, 0.72, -2.35, 0.78, "rgb(112,170,96)"); feuille(g, 0, 0.72, -0.8, 0.78, "rgb(112,170,96)"); feuille(g, 0, 0.72, -Math.PI / 2, 0.95, "rgb(136,190,110)");
+}
+/** Volets fermés : les malades sont cachés. */
+function volets(g: Ctx): void {
+  g.fillStyle = CREME;
+  g.beginPath(); g.roundRect(-0.86, -0.9, 1.72, 1.8, 0.12); g.fill();
+  for (const x of [-0.72, 0.05]) {
+    g.fillStyle = "rgb(150,104,62)"; g.fillRect(x, -0.76, 0.67, 1.52);
+    g.fillStyle = "rgb(96,64,38)";
+    for (let i = 0; i < 4; i++) g.fillRect(x + 0.1, -0.62 + i * 0.36, 0.47, 0.13);
+  }
+}
+ajouterPictos({ main_tachee: main, mandragore, remede, herboristerie, fermer, maison_soins: maisonSoins, volets });
 
 /** Ce que le dessin demande à la carte. */
 export interface CarteMaladie { fiches: { x: number; y: number }[]; hidden: Set<number>; contourCase(id: number): [number, number][]; regionAt(x: number, y: number): number | null }
@@ -149,7 +167,7 @@ export class RenduMaladie {
   sol(g: Ctx, m: EtatMaladie): void {
     for (const [k, inf] of Object.entries(m.infectees)) {
       const id = Number(k);
-      if (this.carte.hidden.has(id)) continue;
+      if (this.carte.hidden.has(id) || inf.cachee) continue;
       const t = this.tache(id);
       if (!t) continue;
       g.globalAlpha = inf.fermee ? 0.55 : 1;
@@ -165,10 +183,11 @@ export class RenduMaladie {
   }
 
   /** Par-dessus la carte : pastilles et médaillons. */
-  dessus(g: Ctx, px: number, m: EtatMaladie, jour: number, enChantier: Set<number>): void {
+  dessus(g: Ctx, px: number, m: EtatMaladie, jour: number, enChantier: Set<number>, maisonAbimee?: number): void {
+    if (maisonAbimee !== undefined && !enChantier.has(maisonAbimee)) { const f = this.carte.fiches[maisonAbimee]; this.pastille(g, f.x, f.y + 26 * px, px, tr("Abîmée"), "maison_soins"); }
     for (const [k, inf] of Object.entries(m.infectees)) {
       const id = Number(k), f = this.carte.fiches[id];
-      if (!this.carte.hidden.has(id)) this.pastille(g, f.x, f.y + 26 * px, px, tr(inf.fermee ? "Fermée" : "Infectée"), inf.fermee ? "fermer" : "main_tachee");
+      if (!this.carte.hidden.has(id)) this.pastille(g, f.x, f.y + 26 * px, px, tr(inf.fermee ? "Fermée" : inf.cachee ? "Volets fermés" : "Infectée"), inf.fermee ? "fermer" : inf.cachee ? "volets" : "main_tachee");
     }
     for (const [k, fin] of Object.entries(m.protegees)) {
       const id = Number(k), f = this.carte.fiches[id];

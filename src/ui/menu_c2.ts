@@ -7,14 +7,14 @@ import { tr } from "../i18n/i18n";
 import { CAMPAGNE_2, MISSIONS } from "../data/missions";
 
 const t = (s: unknown): string => tr(String(s ?? ""));
-const GRAVURES = ["peu_sanslogis", "lie_landes", "lie_cimetiere"];
+const GRAVURES = ["peu_sanslogis", "lie_landes", "lie_cimetiere", "lie_riviere", "horde"];
 const gagnes = (): number => Math.min(CAMPAGNE_2.length, Number(localStorage.getItem("dm_campagne2") ?? 0) || 0);
 
-export const CSS_C2 = `.c2{position:absolute;left:0;right:0;top:64px;bottom:20px;display:flex;gap:16px;justify-content:center;padding:0 40px}
-.c2 .ch{width:236px;display:flex;flex-direction:column;overflow:hidden;padding:0}
-.c2 .ch img{width:100%;height:112px;object-fit:cover}
-.c2 .ch .fc2{flex:1;display:flex;flex-direction:column;gap:6px;padding:10px 14px 14px}
-.c2 .ch .fc2 span{flex:1;font-size:14px;line-height:1.3}`;
+export const CSS_C2 = `.c2{position:absolute;left:0;right:0;top:64px;bottom:20px;display:flex;gap:14px;justify-content:center;padding:0 24px}
+.c2 .ch{width:236px;min-width:0;display:flex;flex-direction:column;overflow:hidden;padding:0}
+.c2 .ch img{width:100%;height:96px;object-fit:cover}
+.c2 .ch .fc2{flex:1;display:flex;flex-direction:column;gap:4px;padding:8px 12px 12px}
+.c2 .ch .fc2 span{flex:1;font-size:13px;line-height:1.25}`;
 
 export function ligneCampagne2(gravure: (n: string) => string): string {
   return `<div class="ligne"><div class="im"><img src="${gravure("peu_sanslogis")}" alt=""></div><div class="t"><small>${t("Campagne")} 2</small><b>${t("Le mal des ardents")}</b><i>${gagnes()} / ${CAMPAGNE_2.length} ${t("chapitres")}</i></div><button class="go" data-a="campagne2">${t("Jouer")}</button></div>`;

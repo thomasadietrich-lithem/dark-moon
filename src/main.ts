@@ -430,7 +430,7 @@ function pictoChantier(id: number, ch?: Chantier): string {
   if (c.type === "purification") return "purifier";
   if (c.type === "tour" || c.type === "etage") return "tour";
   if (c.batiment === "cueillette") return "mandragore";
-  if (c.batiment === "herboristerie") return "herboristerie";
+  if (c.batiment === "herboristerie" || c.batiment === "maison_soins") return c.batiment;
   if (c.batiment === MAISONS.id) return MAISONS.picto;
   if (c.batiment === CITADELLE.id) return CITADELLE.picto;
   // C265 (Thomas, 2026-12-19 15 h 43, rappel de C207) : chantier d'un stockage = le picto du Stockage (pastille de la roue),
@@ -1274,6 +1274,7 @@ function choixPour(id: number): Choix[] {
   const mal = maladie.choixRegion(id);
   if (mal.length && maladie.infectee(id)) return mal;
   if (maladie.estLande(id)) return maladie.choixLande(id);
+  if (maladie.estMaison(id) && map.statuts.get(id) === "possede" && jeu.placesLibres(id) > 0) return [...maladie.choixMaison(id), ...choixRegion(id), ...mal];
   return [...choixRegion(id), ...mal];
 }
 function choixRegion(id: number): Choix[] {
@@ -1955,7 +1956,7 @@ function finirChantiers(): void {
       if (jeu.perdues?.includes(c.tuile)) { jeu.perdues = jeu.perdues.filter((x) => x !== c.tuile); (jeu.reprises ??= []).push(horloge.jour); caseReprise(c.tuile); }
     }
     else if (c.type === "construction" && c.tuile !== map.citadelle && c.batiment !== "cueillette") {
-      map.batiments.set(c.tuile, { picto: map.fiches[c.tuile].ressource ?? "maison", niveau: c.niveau ?? 1 });
+      map.batiments.set(c.tuile, { picto: c.batiment === "maison_soins" ? c.batiment : map.fiches[c.tuile].ressource ?? "maison", niveau: c.niveau ?? 1 });
     }
   }
 }
@@ -3112,6 +3113,8 @@ function etatEco(): EtatEco {
     debloque.add(b.produit);
     ajoute(b.produit, tr(b.nom), jeu.batiments.get(id)?.niveau ?? 0);
   }
+  // Campagne 2 : une réserve reçue au départ se voit, même sans son bâtiment (les briques de la maison de soins)
+  if (jeu.mission > MISSIONS.length) for (const k of STOCKS) if ((jeu.stocks[k] ?? 0) >= 1 && AGE_STOCK[k] <= jeu.age) debloque.add(k);
   if (jeu.base.maisons) {
     ajoute("population", tr(MAISONS.nom), jeu.base.maisons);
     // les maisons rapportent aussi de l'or (loyers et impôt des habitants)
@@ -4026,6 +4029,11 @@ function combats(): void {
       if (a.but === "case_ressource") {
         const vise = caseRessourceProche(a.tuile);
         if (vise !== null) { b.but = "cible"; b.cible = vise; } else b.but = "territoire";
+      }
+      // campagne 2, chapitre 4 : la maison de soins, si elle est à nous
+      if (a.but === "maison_soins") {
+        const vise = SC.maladie?.maison_soins?.region;
+        if (vise !== undefined && map.statuts.get(vise) === "possede") { b.but = "cible"; b.cible = vise; } else b.but = "territoire";
       }
     }
     // C252 (Thomas, 2026-12-19 14 h 07) : comme pour les quêtes, la caméra zoome sur la bande qui sort, puis dézoome
@@ -6018,7 +6026,7 @@ function etatObjectifs(): EtatObjectif {
     base: { ...jeu.base },
     vivres: Math.floor(jeu.stocks.nourriture),
     bois: Math.floor(jeu.stocks.bois),
-    joursGardes: jeu.joursGardes,
+    joursGardes: jeu.joursGardes, tenu: (id) => jeu.objFin[id] !== undefined,
     joursHiver: Math.min(90, Math.floor(jeu.joursHiver ?? 0)),
     recherches: (arbre ? [...arbre.acquis].filter((x) => !ACQUIS_DEPART.includes(x)).length : 0) + (arbre?.enCours ? 1 : 0),
     briqueteries: bati("briqueterie"),
@@ -6846,6 +6854,7 @@ function poserCasesDepart(): void {
     const ligne = LIGNE_BATIMENT[c.batiment ?? bat.id];
     if (ligne) arbre?.acquis.add(`${ligne}1`);
   }
+  maladie.poserMaison();
 }
 
 /** Centre d'une case (carte 1280 × 720), pour peindre la citadelle d'une partie tirée par une graine. */

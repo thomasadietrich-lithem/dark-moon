@@ -26,7 +26,7 @@ const journal = process.argv.includes("--journal");
 // D27 : --regent marechal|fossoyeuse|pisteuse|arpenteuse|chasseur (le Gouverneur par défaut)
 const regent = arg("regent", undefined);
 const controle = process.argv.includes("--controle");
-const ILES = { 6: "ardents_1", 7: "ardents_2", 8: "plaine_3" };
+const ILES = { 6: "ardents_1", 7: "ardents_2", 8: "plaine_3", 9: "ardents_4", 10: "ardents_4" };
 const CAPTURES = "dist/controle";
 if (controle) mkdirSync(CAPTURES, { recursive: true });
 const RACINE = "dist/robot";

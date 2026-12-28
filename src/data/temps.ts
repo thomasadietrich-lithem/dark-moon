@@ -28,6 +28,8 @@ export const TEMPS_CAMPAGNE: Record<string, Temps> = {
   "m6:terres": [32, 45, 67], "m6:herboristerie": [32, 45, 67], "m6:cueillette": [79, 110, 163], "m6:sains": [288, 400, 592], "m6:final": [32, 45, 67],
   "m7:cueillettes": [86, 120, 178], "m7:remedes": [173, 240, 355], "m7:final": [43, 60, 89],
   "m8:villages": [72, 100, 148], "m8:cueillettes": [151, 210, 311], "m8:age3": [101, 140, 207], "m8:final": [79, 110, 163],
+  "m9:maison": [48, 68, 100], "m9:remedes10": [145, 205, 300], "m9:braseros5": [42, 60, 88], "m9:final": [100, 145, 210],
+  "m10:peur30": [85, 120, 175], "m10:sains20": [460, 655, 960], "m10:final": [180, 255, 375],
 };
 
 /**
