@@ -87,6 +87,7 @@ import { chiffre, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessiner
 import { croixJauge, dessinerJauge } from "./render/jauges";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
+import { rangRecherche } from "./core/rangs";
 import { dureeReleve } from "./render/troupes";
 import { centrerGroupe, fumeesRuine, peintureCase, peintureCitadelle, peintureRuine } from "./render/batiments";
 import type { Chantier, Escouade } from "./core/jeu";
@@ -2505,7 +2506,7 @@ function draw(): void {
     map.releves = [];
     for (const [id, t0] of releves) {
       const e = jeu.escouades.find((x) => x.id === id);
-      const n = Math.max(1, Math.round(STATS_RANG[Math.min(2, rg)].hommes / 3));
+      const n = Math.max(1, Math.round(STATS_RANG[rangRecherche(rg)].hommes / 3));
       if (!e || maintenant - t0 >= dureeReleve(n)) { releves.delete(id); continue; }
       const p = pos.get(e.id);
       if (p) map.releves.push({ x: p.x, y: p.y, n, age: maintenant - t0, graine: e.id });
@@ -2516,8 +2517,8 @@ function draw(): void {
       .map((e) => {
         const p = pos.get(e.id)!;
         // en marche : une colonne lâche qui suit le chemin, homme par homme (Thomas, 2026-12-17)
-        const hommes = hommesDebout(e.pv ?? e.pvMax ?? 1, STATS_RANG[Math.min(2, rg)].pvHomme) || STATS_RANG[Math.min(2, rg)].hommes;
-        const h = Math.min(STATS_RANG[Math.min(2, rg)].hommes, hommes);
+        const hommes = hommesDebout(e.pv ?? e.pvMax ?? 1, STATS_RANG[rangRecherche(rg)].pvHomme) || STATS_RANG[rangRecherche(rg)].hommes;
+        const h = Math.min(STATS_RANG[rangRecherche(rg)].hommes, hommes);
         // au repos : pas de rang serré figé, les hommes se promènent lentement sur la case (Thomas, 2026-12-17 20 h 21)
         let colonne = p.ch && p.L !== undefined ? { ch: p.ch, L: p.L, hommes: h } : undefined;
         // C285 : au repos sur un lac, pas de promenade : la barque reste posée (dessinée par la carte)

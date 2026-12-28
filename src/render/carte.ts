@@ -33,6 +33,7 @@ const imgBrasero = (s: string): HTMLImageElement | undefined => BRASERO.saisons[
 const imgPoste = (s: string): HTMLImageElement | undefined => BRASERO.poste?.[s] ? chargeImg(`p_${s}`, BRASERO.poste[s]) : undefined;
 import { dessinerEscouade } from "./escouades";
 import { barque, dessinerColonne, dessinerReleve, typeAllie } from "./troupes";
+import { rangRecherche } from "../core/rangs";
 import { PATROUILLE } from "../sim/patrouille";
 import { cadreRuine, dessinerBatiments, dessinerChantiers, dessinerLumieres, imagePeinte, peintEn, peintureCase } from "./batiments";
 import { dessinerFins, type FinChantier } from "./fin_chantier";
@@ -2083,7 +2084,7 @@ export class AnimatedMap {
       g.arc(vx, vy, vr, 0, Math.PI * 2);
       g.clip();
       if (sol) g.drawImage(sol, 0, 0, MW, MH);
-      dessinerColonne(g, typeAllie(P.rang), PATROUILLE.soldats, (r) => [vx + 6 - r * 0.9, vy + 6, -1, 0], performance.now() / 1000, P.id, () => true, false);
+      dessinerColonne(g, typeAllie(rangRecherche(P.rang)), PATROUILLE.soldats, (r) => [vx + 6 - r * 0.9, vy + 6, -1, 0], performance.now() / 1000, P.id, () => true, false);
       g.restore();
       picto(g, "loupe", lx, ly, D / 2.7, 1, "couleur");
       // pièce qui vole de la loupe à l'étiquette
@@ -2804,7 +2805,7 @@ export class AnimatedMap {
         // l'étendard monte dans la barque : plus de porteur (ni d'ombre) sur l'eau ou juste devant
         const porteurAPied = !enBarque && aPied(...(pos(0).slice(0, 2) as [number, number]));
         // C576 : sur un pont, file serrée dans l'axe (un homme poussé de côté sur l'eau reprend sa place)
-        dessinerColonne(g, e.mort ? "fideles" : typeAllie(e.rang), c.hommes, pos, t, Math.round(e.decalage * 10), (x, y) => !this.surEau(x, y) || this.gele, porteurAPied, aPied);
+        dessinerColonne(g, e.mort ? "fideles" : typeAllie(rangRecherche(e.rang)), c.hommes, pos, t, Math.round(e.decalage * 10), (x, y) => !this.surEau(x, y) || this.gele, porteurAPied, aPied);
       } else if (this.enBarque(e.x, e.y)) barque(g, e.x, e.y, -1, 0.15, t, e.decalage * 10, Math.min(8, Math.max(4, e.hommes ?? 6)));
       else dessinerEscouade(g, e.rang, e.x, e.y, t, e.decalage, e.mort);
       // C374 (Thomas, 2026-12-20 15 h 50) : une escouade blessée garde sa barre de vie entre deux combats,
