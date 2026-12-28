@@ -198,6 +198,7 @@ const ENV = { BUCKET: "b", OUT: "o", ORIGINES: "https://thomasadietrich-lithem.g
   assert.deepEqual(Object.keys(r), ["c5b1"]);
   assert.deepEqual([r.c5b1.length, r.c5b1[0], r.c5b1[49], r.c5b1[98]], [99, 1001, 1050, 1099], "première partie seulement ; essais et scores impossibles écartés");
   assert.ok(!JSON.stringify(r).includes("appareil"), "aucun appareil dans le fichier public");
+  assert.deepEqual(Object.keys(reperes(cent.map((e) => ({ ...e, cle: "c5b1rmarechal" })))), ["c5b1rmarechal"], "chaque régent a ses repères");
   console.log("Repères : tous les essais passent.");
 }
 

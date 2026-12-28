@@ -2,6 +2,7 @@
  * Succès de l'écran de fin (maquettes ecran_fin/classement_v3 et lecture_succes_v1, Thomas, 2026-12-23) : trois places,
  * la rangée glisse au-delà ; toucher un succès l'ouvre en grand sur le même parchemin, avec le moins de texte possible.
  */
+import type { Place } from "../core/score";
 import type { SuccesGagne, SuccesVu } from "../core/succes";
 import { CAMPAGNES, PALIERS, SUCCES, type Campagne, type Palier } from "../data/succes";
 import { getLang, tr } from "../i18n/i18n";
@@ -112,11 +113,11 @@ const secret = (g: SuccesGagne | SuccesVu): boolean => !!de(g).cache && "couronn
 export const nomDe = (g: SuccesGagne | SuccesVu): string => tr(secret(g) ? "Succès secret" : de(g).nom);
 export const condDe = (g: SuccesGagne | SuccesVu): string => tr(secret(g) ? "À vous de le découvrir" : de(g).cond);
 
-/** La rangée de l'écran de fin : au moins trois places, vides s'il le faut ; à sa gauche, « Mieux que X % des joueurs » s'il est connu. */
-export function placesHtml(gagnes: SuccesGagne[], mieux: number | null = null): string {
+/** La rangée de l'écran de fin : au moins trois places, vides s'il le faut ; à sa gauche, la place de la partie, « Top X % », si elle est connue. */
+export function placesHtml(gagnes: SuccesGagne[], place: Place | null = null): string {
   const rangee = rangeeHtml(gagnes);
-  if (mieux === null) return rangee;
-  return `<div class="nv"><div class="mqx"><div>${tr("Mieux que")} <em>${pourcent(mieux)}</em></div><div>${tr("des joueurs")}</div><div class="r"><i style="width:${mieux}%"></i><u style="left:${mieux}%"></u></div></div>${rangee}</div>`;
+  if (!place) return rangee;
+  return `<div class="nv"><div class="mqx"><div>${tr("Top")} <em>${pourcent(place.top)}</em></div><div>${tr(place.joueurs ? "des joueurs" : "des parties de référence")}</div><div class="r"><i style="width:${100 - place.top}%"></i><u style="left:${100 - place.top}%"></u></div></div>${rangee}</div>`;
 }
 
 function rangeeHtml(gagnes: SuccesGagne[]): string {

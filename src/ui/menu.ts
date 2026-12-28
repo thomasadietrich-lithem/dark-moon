@@ -20,10 +20,11 @@ import { CSS_BUG, ICONE_BUG, bugHtml, brancherBug } from "./bug";
 import { normaliserGraine } from "../world/generation";
 import { partiesDuJour } from "../world/jour";
 import { CSS_LIBRE, libreHtml, rafraichirRestes } from "./libre";
-import { brancherStats, CSS_FIN_STATS, ongletsHtml, statsFinHtml, type StatsPartie } from "./statistiques";
+import { brancherStats, CSS_FIN_STATS, chiffresHtml, ongletsHtml, statsFinHtml, type StatsPartie } from "./statistiques";
 import { brancherSucces, CSS_SUCCES, placesHtml } from "./succes";
 import { brancherMenuSucces, CSS_MENU_SUCCES, FAMILLE_DEPART, menuSuccesHtml } from "./menusucces";
 import type { ProfilSucces } from "../core/succes";
+import type { Place } from "../core/score";
 import type { SuccesGagne } from "../core/succes";
 import { hydrater } from "./pictostexte";
 import { DecorMenu } from "./decor";
@@ -46,8 +47,8 @@ const gravure = (id: string): string => GRAV.im[GRAV.ix[id] ?? ""] ?? "";
 export interface StatsFin {
   /** Succès décrochés pendant la partie. */
   succes: SuccesGagne[];
-  /** Part des joueurs battus (1 à 99), ou null tant que rien ne permet de le dire. */
-  mieuxQue: number | null;
+  /** Place de la partie, « Top X % », ou null tant que rien ne permet de la dire. */
+  place: Place | null;
   /** Onglet Statistiques. */
   partie: StatsPartie;
 }
@@ -1065,9 +1066,10 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
       et += "</div>";
       // C283 : des villageois morts coûtent une étoile ; C306 (Thomas, 2026-12-19 19 h 24) : sans phrase d'explication
     }
-    return `<div class="fin parch${f.victoire ? "" : " def"}">${ongletsHtml()}<h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>`}
+    return `<div class="fin parch${f.victoire ? (f.gravure ? " grv" : "") : " def"}">${ongletsHtml()}<h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>`}
 <div class="fb"><div class="fbh"><span class="lab">${t("Votre avis sur ce scénario")}</span><span class="note">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span></div><textarea class="com" maxlength="500" placeholder="${t("Écrire ici")}"></textarea><div class="fbb"><button class="btn sec" data-fbretour>${t("Retour")}</button><button class="btn" data-fbenvoi>${t("Envoyer mon avis")}</button></div></div>
-${placesHtml(s.succes, s.mieuxQue)}
+${chiffresHtml(s.partie)}
+${placesHtml(s.succes, s.place)}
 <div class="avis"><span class="lab">${t("Votre avis")}</span><span class="note n1">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span><span class="sepv"></span><button class="plume" data-plume>${PLUME}<span>${t("Écrire un commentaire")}</span></button></div>
 ${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
 <div class="act">${f.suivante ? `<button class="btn" data-a="suivante">${t("Chapitre suivant")}</button>` : ""}<button class="btn${f.suivante ? " sec" : ""}" data-a="rejouer">${t("Rejouer")}</button><button class="btn sec" data-a="voircarte">${t("Voir la carte")}</button><button class="btn sec verrou" disabled title="${t("Bientôt")}">${CADENAS}${t("Mode sans fin")}</button><button class="btn sec" data-a="principal">${t("Menu principal")}</button></div></div>`;
