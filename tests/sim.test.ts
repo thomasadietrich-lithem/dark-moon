@@ -12,6 +12,7 @@ import "./guide.test";
 import "./eclaircies.test";
 import "./rythme_trames.test";
 import "./rangs.test";
+import "./reveil.test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { S01 as S01s } from "../src/data/scenarios/s01";
@@ -1542,6 +1543,7 @@ test("D84 : une bande provoquée vient vite combattre l'escouade, même endormie
     const B = new Bataille();
     const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 10), possede: (id: number) => (possede ? id <= 4 : id === 0), distance: () => 1, citadelle: 0 };
     const b = B.ajouterBande("morts", 1, 5, 0);
+    B.reveilProchain = Infinity; // D254 : ici on mesure la provocation seule, sans le réveil des bandes contre nos terres
     b.dort = true;
     b.repos = 999;
     if (fixe) b.butFixe = true;

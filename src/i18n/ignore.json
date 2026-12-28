@@ -970,5 +970,6 @@
   "<div class=\"g\">{0}</div>",
   "<button class=\"r{0}\" data-r=\"{1}\">{2}<span>{3}</span></button>",
   "<div class=\"f\">{0}<h2>{1}</h2><p class=\"q\">{2}</p><p>{3}</p>",
-  "<button class=\"or\" data-a=\"regentjouer\">{0}</button></div></div>"
+  "<button class=\"or\" data-a=\"regentjouer\">{0}</button></div></div>",
+  "<svg viewBox=\"0 0 20 12\" width=\"20\" height=\"12\"><path d=\"M1,6Q10,-2,19,6Q10,14,1,6Z\" fill=\"#2a0606\" stroke=\"#ff5a46\" stroke-width=\"1.4\"/><circle cx=\"10\" cy=\"6\" r=\"2.6\" fill=\"#ff3a2a\"/></svg>"
 ]
