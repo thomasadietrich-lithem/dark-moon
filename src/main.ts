@@ -1345,8 +1345,37 @@ function choixPour(id: number): Choix[] {
   const tg = tourAcquise || jeu.age >= ageTour ? choixTour(id) : null;
   // D181 (Thomas, 21 h 47 : « J'ai deux recherches de braseros, plutôt qu'une de brasero et une tour ») : sans le
   // Brasero, la recherche de la tour remontait à celle qui manque, le Brasero, et la roue le proposait deux fois
-  const rt = tg?.gris && niveauLigne(arbre?.acquis ?? new Set<string>(), "lumiere") >= 1 ? choixRecherche("lumiere", 2, tr("Tour de guet")) : null;
+  const rt = tg?.gris && niveauLigne(arbre?.acquis ?? new Set<string>(), "lumiere") >= 1 ? choixRecherche("lumiere", 2, tr("Tour de guet"))
+    // D256 (Thomas, 2026-12-28 13 h 29 : « la recherche pour la tour devrait être accessible directement dans la roue ») :
+    // dès l'âge de la tour, sans le Brasero, la roue propose aussi la Tour de guet : le Brasero d'abord, la tour à la suite
+    : tg?.gris && jeu.age >= ageTour ? choixTourApresBrasero() : null;
   return [choixEtage(id), rc, c, rb, br, rt, tg, choixRenover(id), choixAbandonner(id)].filter((x): x is Choix => !!x);
+}
+
+/** D256 : recherche de la Tour de guet quand le Brasero n'est pas encore trouvé : lance le Brasero (ou le garde s'il
+ * tourne déjà) et met la tour en file derrière lui. */
+function choixTourApresBrasero(): Choix | null {
+  if (!RECHERCHE_ROUE || !arbre || !dev.actif("arbre")) return null;
+  const tb = TECHNOS.find((x) => x.ligne === "lumiere" && x.niveau === 1);
+  const tt = TECHNOS.find((x) => x.ligne === "lumiere" && x.niveau === 2);
+  if (!tb || !tt || arbre.acquis.has(tt.id)) return null;
+  const prevue = arbre.prevue(tt);
+  const braseroLance = arbre.prevue(tb);
+  if (!prevue && !braseroLance && !arbre.disponible(tb)) return null;
+  if (!prevue && braseroLance && !arbre.apresFile(tt)) return null;
+  return {
+    picto: tt.picto, style: "couleur", recherche: true,
+    nom: tr("Tour de guet"),
+    detail: prevue ? tr("Déjà lancée.") : tr("Après le Brasero, qui se lance d'abord."),
+    duree: dureeRecherche(tb) + dureeRecherche(tt), prix: tt.prix, prixPlusTard: true,
+    bloque: prevue ? tr("Déjà lancée.") : undefined,
+    action: tr("Rechercher"),
+    valider: () => {
+      if (!braseroLance && !(arbre!.enCours ? arbre!.mettreEnFile(tb) : arbre!.lancer(tb))) return;
+      arbre!.mettreEnFile(tt);
+    },
+    progres: () => (arbre?.file.includes(tt.id) ? 0 : arbre?.enCours?.id === tt.id ? (horloge.jour - arbre.enCours.debut) / Math.max(1e-6, arbre.enCours.fin - arbre.enCours.debut) : null),
+  };
 }
 
 /** C526 : case qui porte la tour de Malbuisson (objectif « tour » ou lieu à rénover du scénario). */

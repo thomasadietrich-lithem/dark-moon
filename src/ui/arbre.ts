@@ -272,7 +272,7 @@ export class ArbreTechno {
 
   /** C331 : mettre une recherche en file d'attente (3 en tout avec celle en cours). */
   mettreEnFile(t: Techno): boolean {
-    if (!this.enCours || this.enCours.id === t.id || this.file.includes(t.id) || this.file.length >= 2 || this.etat(t) !== "dis") return false;
+    if (!this.enCours || this.enCours.id === t.id || this.file.includes(t.id) || this.file.length >= 2 || (this.etat(t) !== "dis" && !this.apresFile(t))) return false;
     this.file.push(t.id);
     if (this.ouvert) this.render();
     return true;
@@ -426,6 +426,13 @@ export class ArbreTechno {
   /** C379 : la recherche peut-elle partir (ou entrer en file) maintenant ? */
   disponible(t: Techno): boolean {
     return this.etat(t) === "dis" && this.enCours?.id !== t.id && !this.file.includes(t.id) && (!this.enCours || this.file.length < 2);
+  }
+  /** D256 : recherche qui sera possible dès que celles déjà lancées ou en file seront finies (Tour de guet derrière le
+   * Brasero). */
+  apresFile(t: Techno): boolean {
+    if (this.acquis.has(t.id) || this.bloquee(t) || t.age > this.age || !this.assezDeCases(t)) return false;
+    const vient = (r: string) => this.acquis.has(r) || this.enCours?.id === r || this.file.includes(r);
+    return t.requis.every(vient) && !t.requis.every((r) => this.acquis.has(r));
   }
   /** C379 : déjà lancée ou en file. */
   prevue(t: Techno): boolean {
