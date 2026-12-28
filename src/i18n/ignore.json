@@ -828,7 +828,6 @@
   "<svg viewBox=\"0 0 638 76\">{0}</svg>",
   "<span><i style=\"background:{0}\"></i>{1}</span>",
   "<div><span data-pt=\"{0}\"></span>{1}</div>",
-  "<div class=\"stf\"><div class=\"bl crb\"><div class=\"pil\">{0}<span class=\"leg\">{1}</span></div><div class=\"gr\">{2}</div></div>\n<div class=\"bl chf\">{3}</div>\n<div class=\"bl prd\"><div class=\"tit\">{4}</div><div class=\"rec\">{5}</div></div></div>",
   "<button data-serie=\"{0}\"{1}>{2}</button>",
   "bold 15px Georgia, serif",
   "objectif {0} : la case {1} ne peut pas être revendiquée",
@@ -860,7 +859,6 @@
   "<text font-size=\"6\" letter-spacing=\".8\" fill=\"#f3e6c4\" font-family=\"'IM Fell English SC',Georgia,serif\" text-anchor=\"middle\" dominant-baseline=\"central\"><textPath href=\"#{0}p\" startOffset=\"50%\">{1}</textPath></text>",
   "<svg viewBox=\"0 0 100 100\"><defs><linearGradient id=\"{0}g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"{1}\"/><stop offset=\"1\" stop-color=\"{2}\"/></linearGradient><path id=\"{3}p\" d=\"{4}\"/></defs><path d=\"{5}\" fill=\"none\" stroke=\"#2a1f16\" stroke-width=\"10.4\"/><path d=\"{6}\" fill=\"none\" stroke=\"url(#{7}g)\" stroke-width=\"8.8\"/>{8}</svg>",
   "<div class=\"conf panel accord\"><h2>{0}</h2>\n<p>{1} {2}</p>\n<p>{3}</p>\n<p class=\"peu\">{4}</p>\n<div class=\"rang\"><button class=\"btn sec\" data-a=\"accordnon\">{5}</button><button class=\"btn\" data-a=\"accordoui\">{6}</button></div></div>",
-  "<div class=\"nv\"><div class=\"mqx\"><div>{0} <em>{1}</em></div><div>{2}</div><div class=\"r\"><i style=\"width:{3}%\"></i><u style=\"left:{4}%\"></u></div></div>{5}</div>",
   "<div class=\"scs{0}\"><svg width=\"0\" height=\"0\" style=\"position:absolute\"><filter id=\"sjdech\"><feTurbulence type=\"fractalNoise\" baseFrequency=\"0.035\" numOctaves=\"3\" seed=\"7\"/><feDisplacementMap in=\"SourceGraphic\" scale=\"5\"/></filter></svg><div class=\"t\">{1}</div><div class=\"ran\">{2}</div><button class=\"fl p\" aria-label=\"{3}\" hidden>{4}</button><button class=\"fl n\" aria-label=\"{5}\" hidden>{6}</button></div>",
   "<div class=\"jgs\"><i style=\"width:{0}%\"></i></div>",
   "<div class=\"p\">{0}<span>{1} / {2}</span></div>",
@@ -971,5 +969,8 @@
   "<div class=\"gris\"><span class=\"l\">{0}</span><small>{1}</small></div>",
   "<div class=\"chb\"><div><span class=\"l\">{0}</span><span class=\"v\">{1} {2}</span></div>\n{3}\n{4}</div>",
   "<div><span class=\"l\">{0}</span><span class=\"v\">{1}{2} % <small>{3} {4} %</small></span></div>",
-  "<div class=\"f\">{0}</div>"
+  "<div class=\"f\">{0}</div>",
+  "<div class=\"stf\"><div class=\"bl crb\"><div class=\"pil\">{0}<span class=\"leg\">{1}</span></div><div class=\"gr\">{2}</div></div>\n<div class=\"bl chf\">{3}</div>\n<div class=\"bl prd\"><div class=\"tit\">{4}{5}</div><div class=\"rec\">{6}</div></div></div>",
+  "<span>{0} {1} % · {2}</span>",
+  "<div class=\"nv\"><div class=\"mqx\"><div>{0} <em>{1}</em></div></div>{2}</div>"
 ]

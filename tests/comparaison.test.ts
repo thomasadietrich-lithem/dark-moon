@@ -16,14 +16,14 @@ test("comparaison : une meilleure partie a un meilleur score, une défaite reste
   assert.ok(pire >= 1000 && score({ ...P, jours: 0, peur: 0, peurMax: 0, morts: 0, factions: [5, 5, 5] }) <= 2000, "bornes vérifiées par le serveur");
 });
 
-test("comparaison : même mission ou même graine, place de 1 à 100 parmi les joueurs", () => {
+test("comparaison : même mission ou même graine, place de 1 à 99 parmi les joueurs", () => {
   assert.equal(cleComparaison(5), "c5b1");
   assert.equal(cleComparaison(0, 12345), "l12345b1");
   assert.equal(cleComparaison(0), null);
   const seuils = Array.from({ length: 99 }, (_, i) => 1001 + i);
   const lus = { c5b1: seuils }, top = (points: number, joueurs: Record<string, number[]> = lus, victoire = true, cle = "c5b1") => place({ cle, score: points }, victoire, joueurs);
   assert.deepEqual(top(1073), { top: 28, joueurs: true });
-  assert.deepEqual([top(5000)?.top, top(0)?.top], [1, 100]);
+  assert.deepEqual([top(5000)?.top, top(0)], [1, null], "personne derrière : rien ne s'affiche");
   assert.equal(place(undefined, true, lus), null);
   assert.deepEqual(lireReperes({ c5b1: seuils, c4b1: [1, 2], "<b>": seuils, c3b1: seuils.map(String), c5b1rmarechal: seuils }), { c5b1: seuils, c5b1rmarechal: seuils });
   assert.equal(adresseReperes("https://exemple.invalid/api/events"), "https://exemple.invalid/api/reperes.json");
@@ -46,9 +46,9 @@ test("comparaison : un accord donné sur l'ancien texte est redemandé et ne suf
 test("comparaison : sans repère de joueurs, une victoire se place parmi les parties de référence, sans le dire « joueurs » (D249)", () => {
   for (const cle of ["c1b1", "c2b1", "c3b1", "c4b1", "c5b1", "c5b1rmarechal", "l123456b1", "l7b1rpisteuse"]) {
     const p = place({ cle, score: 1700 }, true, {});
-    assert.ok(p && !p.joueurs && p.top >= 1 && p.top <= 100, cle);
+    assert.ok(p && !p.joueurs && p.top >= 1 && p.top <= 99, cle);
   }
-  assert.equal(place({ cle: "c1b1", score: 500 }, false, {}), null, "une défaite ne se compare pas aux victoires de référence");
+  assert.equal(place({ cle: "c1b1", score: 500 }, false, {}), null, "une défaite n'affiche pas de place de référence");
   assert.equal(place({ cle: "c99b1", score: 1700 }, true, {}), null, "chapitre sans référence : rien d'inventé");
-  for (const [cle, l] of Object.entries(REFERENCES)) assert.ok(l.length === 99 && l.every((v, i) => v >= 1000 && v <= 2000 && (!i || v >= l[i - 1])), cle);
+  for (const [cle, l] of Object.entries(REFERENCES)) assert.ok(l.length === 99 && l.every((v, i) => v >= 0 && v <= 2000 && (!i || v >= l[i - 1])), cle);
 });

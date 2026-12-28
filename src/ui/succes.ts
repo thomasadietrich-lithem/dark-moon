@@ -19,14 +19,11 @@ export const nb = (n: number): string => n.toLocaleString(getLang() === "fr" ? "
 export const CSS_SUCCES = `
 .m5 .fin .scs{position:relative;box-sizing:border-box;height:104px;background:rgba(255,248,230,.35);border:1px solid rgba(90,60,30,.35);border-radius:8px}
 .m5 .fin.ecrit .scs,.m5 .fin.ecrit .nv{display:none}
-.m5 .nv{display:grid;grid-template-columns:292px 1fr;gap:8px}
+.m5 .nv{display:grid;grid-template-columns:170px 1fr;gap:8px}
 .m5 .nv .scs .ran{left:8px;right:8px;width:auto;margin:0}.m5 .nv .scs.plus .ran{left:26px;right:26px}
 .m5 .nv .scs .fl{width:26px}.m5 .nv .scs .fl.p{left:0}.m5 .nv .scs .fl.n{right:0}
 .m5 .mqx{height:104px;box-sizing:border-box;padding:0 20px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:rgba(255,248,230,.35);border:1px solid rgba(90,60,30,.35);border-radius:8px;color:#2a1f16;font:18px/1.1 'IM Fell English',Georgia,serif}
 .m5 .mqx em{font-style:normal;color:#8e2219;font-size:35px;line-height:1}
-.m5 .mqx .r{position:relative;align-self:stretch;height:6px;border-radius:3px;background:rgba(90,60,30,.25);margin-top:12px}
-.m5 .mqx .r i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#8e2219}
-.m5 .mqx .r u{position:absolute;top:-4px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#8e2219;box-shadow:0 0 0 2px #f0e5ca}
 .m5 .scs .t{position:absolute;left:0;right:0;top:2px;text-align:center;font:14px 'IM Fell English SC',Georgia,serif;color:#5a4128;letter-spacing:.03em}
 .m5 .scs .ran{position:absolute;left:50%;width:480px;margin-left:-240px;top:15px;bottom:1px;padding-top:4px;display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory}
 .m5 .scs .ran::-webkit-scrollbar{display:none}
@@ -117,7 +114,7 @@ export const condDe = (g: SuccesGagne | SuccesVu): string => tr(secret(g) ? "À 
 export function placesHtml(gagnes: SuccesGagne[], place: Place | null = null): string {
   const rangee = rangeeHtml(gagnes);
   if (!place) return rangee;
-  return `<div class="nv"><div class="mqx"><div>${tr("Top")} <em>${pourcent(place.top)}</em></div><div>${tr(place.joueurs ? "des joueurs" : "des parties de référence")}</div><div class="r"><i style="width:${100 - place.top}%"></i><u style="left:${100 - place.top}%"></u></div></div>${rangee}</div>`;
+  return `<div class="nv"><div class="mqx"><div>${tr("Top")} <em>${pourcent(place.top)}</em></div></div>${rangee}</div>`;
 }
 
 function rangeeHtml(gagnes: SuccesGagne[]): string {

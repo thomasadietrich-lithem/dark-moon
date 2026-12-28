@@ -3,6 +3,7 @@
  * la partie, production totale. Jamais de nombre de joueurs, de classement ni de mention du robot (Thomas, 2026-12-23).
  */
 import { type Point } from "../core/releves";
+import type { Place } from "../core/score";
 import { getLang, tr } from "../i18n/i18n";
 
 export interface StatsPartie {
@@ -85,7 +86,8 @@ export const CSS_FIN_STATS = `
 .m5 .stf .chf b{display:block;font-weight:normal;font-size:21px}
 .m5 .stf .chf span{font-size:12.5px;color:#5a4128}
 .m5 .stf .prd{padding:5px 10px 6px}
-.m5 .stf .tit{font:14px 'IM Fell English SC',Georgia,serif;color:#5a4128;margin-bottom:2px}
+.m5 .stf .tit{font:14px 'IM Fell English SC',Georgia,serif;color:#5a4128;margin-bottom:2px;display:flex;justify-content:space-between}
+.m5 .stf .tit span{font-family:'IM Fell English',Georgia,serif}
 .m5 .stf .rec{display:grid;grid-template-columns:repeat(6,1fr);gap:0 4px}
 .m5 .stf .rec div{display:flex;align-items:center;gap:4px;font-size:16px}
 .m5 .stf .rec canvas.pt{width:23px!important;height:23px!important}
@@ -157,7 +159,7 @@ function legende(s: StatsPartie, quoi: Serie): string {
   return l.map(([c, n]) => `<span><i style="background:${c}"></i>${n}</span>`).join("");
 }
 
-export function statsFinHtml(s: StatsPartie, cause: string | null): string {
+export function statsFinHtml(s: StatsPartie, cause: string | null, place: Place | null): string {
   const l = series(s, cause);
   const chf: [string, string][] = [
     [`${Math.max(1, Math.round(s.secondes / 60))} min`, "de jeu"], [nb(s.jours), "jours"], [nb(s.terres), "terres tenues"],
@@ -167,7 +169,7 @@ export function statsFinHtml(s: StatsPartie, cause: string | null): string {
   const rec = Object.keys(PICTO).filter((k) => (s.produit[k] ?? 0) > 0).map((k) => `<div><span data-pt="${PICTO[k]}"></span>${nb(s.produit[k])}</div>`);
   return `<div class="stf"><div class="bl crb"><div class="pil">${l.map((k, i) => `<button data-serie="${k}"${i ? "" : ' class="on"'}>${tr(NOM[k])}</button>`).join("")}<span class="leg">${legende(s, l[0])}</span></div><div class="gr">${graphe(s, l[0], cause === "faction")}</div></div>
 <div class="bl chf">${chf.map(([a, b]) => `<div><b>${a}</b><span>${tr(b)}</span></div>`).join("")}</div>
-<div class="bl prd"><div class="tit">${tr("Production totale")}</div><div class="rec">${rec.join("")}</div></div></div>`;
+<div class="bl prd"><div class="tit">${tr("Production totale")}${place ? `<span>${tr("Top")} ${place.top} % · ${tr(place.joueurs ? "Comparé aux autres joueurs" : "Comparé à nos parties de référence")}</span>` : ""}</div><div class="rec">${rec.join("")}</div></div></div>`;
 }
 
 export function brancherStats(fin: HTMLElement, s: StatsPartie, cause: string | null): void {

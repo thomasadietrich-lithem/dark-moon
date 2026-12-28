@@ -13,7 +13,7 @@ const arg = (nom, defaut) => {
 };
 const SORTIE = "dist/references.jsonl", RACINE = "dist/robot", JOURS = 1500;
 // « honnete » joue comme « habile » partie pour partie : il compterait double
-const PROFILS = ["debutant", "moyen", "habile"], CHAPITRES = 5, LIBRES = 4;
+const PROFILS = ["distrait", "lent", "debutant", "moyen", "habile"], CHAPITRES = 5, LIBRES = 4;
 const lire = () => (existsSync(SORTIE) ? readFileSync(SORTIE, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []);
 
 async function jouer(nav, adresse, [quoi, g, p]) {
@@ -82,9 +82,9 @@ if (!process.argv.includes("--ecrire")) {
   const faites = new Set(lire().map((o) => [o.quoi, o.g, o.p].join()));
   const file = [];
   for (let g = 1; g <= arg("graines", 5); g++)
-    PROFILS.forEach((p, i) => {
+    PROFILS.forEach((p) => {
       for (let m = 1; m <= CHAPITRES; m++) file.push([String(m), g, p]);
-      for (let k = 0; k < LIBRES; k++) file.push([`libre:${1000 + ((g - 1) * PROFILS.length * LIBRES + i * LIBRES + k) * 37}`, 1, p]);
+      for (let k = 0; k < LIBRES; k++) file.push([`libre:${1000 + ((g - 1) * LIBRES + k) * 37}`, 1, p]);
     });
   const reste = file.filter((f) => !faites.has(f.join()));
   await Promise.all(Array.from({ length: arg("paralleles", 3) }, async () => {
@@ -95,17 +95,17 @@ if (!process.argv.includes("--ecrire")) {
 }
 
 const parCle = {};
-for (const o of lire()) if (o.issue === "victoire" && o.note) (parCle[o.note.cle.replace(/^l\d+/, "l")] ??= []).push(o.note.score);
+for (const o of lire()) if (o.note) (parCle[o.note.cle.replace(/^l\d+/, "l")] ??= []).push(o.note.score);
 let texte = `/**
  * Références de « Top X % des parties de référence » (D249, Thomas, 2026-12-28) : 99 centiles des scores (src/core/score.ts)
- * de vraies victoires jouées par le robot, de débutant à habile, sur chaque chapitre, et sur les parties libres réunies.
+ * de vraies parties du robot, défaites comprises, de distrait à habile, sur chaque chapitre, et sur les parties libres réunies.
  * Fichier écrit par \`node scripts/robot/references.mjs\`, jamais à la main ; à refaire si les règles changent beaucoup.
  */
 export const REFERENCES: Record<string, number[]> = {
 `;
 for (const cle of Object.keys(parCle).sort()) {
   const l = parCle[cle].sort((a, b) => a - b);
-  console.log(`${cle} : ${l.length} victoires, scores ${l[0]} à ${l.at(-1)}`);
-  texte += `  // ${l.length} victoires\n  ${cle}: [${Array.from({ length: 99 }, (_, i) => l[Math.floor(((i + 1) * l.length) / 100)]).join(", ")}],\n`;
+  console.log(`${cle} : ${l.length} parties, scores ${l[0]} à ${l.at(-1)}`);
+  texte += `  // ${l.length} parties\n  ${cle}: [${Array.from({ length: 99 }, (_, i) => l[Math.floor(((i + 1) * l.length) / 100)]).join(", ")}],\n`;
 }
 writeFileSync("src/data/references.ts", `${texte}};\n`);

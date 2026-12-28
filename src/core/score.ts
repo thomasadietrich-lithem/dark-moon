@@ -42,8 +42,11 @@ export interface Place {
   joueurs: boolean;
 }
 
-/** Part des parties faites au moins aussi bien, de 1 à 100. `seuils` : 99 scores, du 1er au 99e centile. */
-const top = (seuils: number[], points: number): number => Math.max(1, 100 - seuils.filter((s) => s < points).length);
+/** Part des parties faites au moins aussi bien, de 1 à 99 ; null si personne n'est derrière. `seuils` : 99 scores, du 1er au 99e centile. */
+function placer(seuils: number[], points: number, joueurs: boolean): Place | null {
+  const derriere = seuils.filter((s) => s < points).length;
+  return derriere ? { top: 100 - derriere, joueurs } : null;
+}
 
 /**
  * Place d'une partie finie (D249, Thomas, 2026-12-28). Les joueurs d'abord, s'ils sont assez nombreux pour un repère ; sinon,
@@ -52,8 +55,8 @@ const top = (seuils: number[], points: number): number => Math.max(1, 100 - seui
 export function place(note: { cle: string; score: number } | undefined, victoire: boolean, joueurs: Record<string, number[]>): Place | null {
   if (!note) return null;
   const s = joueurs[note.cle];
-  if (s?.length === 99) return { top: top(s, note.score), joueurs: true };
+  if (s?.length === 99) return placer(s, note.score, true);
   // même référence pour tous les régents et toutes les graines de partie libre
   const ref = REFERENCES[note.cle.replace(/^l\d+/, "l").replace(/r[a-z]+$/, "")];
-  return victoire && ref ? { top: top(ref, note.score), joueurs: false } : null;
+  return victoire && ref ? placer(ref, note.score, false) : null;
 }
