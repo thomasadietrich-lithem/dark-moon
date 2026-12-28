@@ -1,6 +1,6 @@
 # Journal des versions
 
-## Prochain export
+## 0.0.462
 - D199 v3 (fil TROUPES, « Ok » de Thomas le 28/12) : figurines des troupes plus grandes et plus lisibles, un chevron par rang, torches des brigands ; les morts de la Fossoyeuse marchent en squelettes bleus.
 - D237 : relève des morts de la Fossoyeuse, environ 4 s (corps qui pâlissent, lueur bleue, squelettes qui sortent de terre, étendard qui se dresse) ; contrôle bloquant qui vérifie qu'elle rend l'escouade.
 
