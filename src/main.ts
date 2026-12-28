@@ -2010,9 +2010,17 @@ function recompenserObjectif(): void {
   son.jouer("recherche_acquise", 0.8);
 }
 
+interface MesureTous { type?: string; regions?: number[]; gain?: Partial<Record<Stock, number>> }
 /** D68 : objectif « population » en cours : la région revendiquée amène ses habitants à la citadelle. */
 function accueillir(tuile: number): void {
   const g = OBJECTIFS[jeu.objectif]?.guide, f = map.fiches[tuile];
+  // D241 : un lieu de « possede_tous » rapporte son fer, une seule fois (jamais pour une région perdue puis reprise)
+  const m = (SC.objectifs.find((x) => (x.mesure as MesureTous | undefined)?.type === "possede_tous")?.mesure) as MesureTous | undefined;
+  if (m?.gain && m.regions?.includes(tuile) && !jeu.perdues?.includes(tuile)) for (const [k, n] of Object.entries(m.gain) as [Stock, number][]) {
+    jeu.stocks[k] += n;
+    jeu.noter("Événements", { [k]: n });
+    map.gains.push({ picto: PICTO_STOCK[k], quantite: n, t0: performance.now() / 1000, x: f.x, y: f.y });
+  }
   if (g?.type !== "population" || !g.par_region) return;
   jeu.stocks.population += g.par_region;
   jeu.noter("Réfugiés", { population: g.par_region });
@@ -3128,7 +3136,9 @@ function etatEco(): EtatEco {
     ajoute(b.produit, tr(b.nom), jeu.batiments.get(id)?.niveau ?? 0);
   }
   // Campagne 2 : une réserve reçue au départ se voit, même sans son bâtiment (les briques de la maison de soins)
-  if (jeu.mission > MISSIONS.length) for (const k of STOCKS) if ((jeu.stocks[k] ?? 0) >= 1 && AGE_STOCK[k] <= jeu.age) debloque.add(k);
+  // D241 : une partie libre qui commence à l'Âge IV montre toutes ses réserves, même vides (le fer vient des champs de bataille)
+  const avancee = jeu.mode === "libre" && ((SC as { age_depart?: number }).age_depart ?? 1) >= 4;
+  if (jeu.mission > MISSIONS.length || jeu.mode === "libre") for (const k of STOCKS) if ((avancee || (jeu.stocks[k] ?? 0) >= 1) && AGE_STOCK[k] <= jeu.age) debloque.add(k);
   if (jeu.base.maisons) {
     ajoute("population", tr(MAISONS.nom), jeu.base.maisons);
     // les maisons rapportent aussi de l'or (loyers et impôt des habitants)
@@ -5244,6 +5254,7 @@ function scenario(): void {
       jourFait: Object.fromEntries(Object.entries(jeu.jourFait ?? {}).map(([k, v]) => [k, v - d0])),
       options: jeu.optionsChoisies ?? {},
       objectif: obj?.id, objectifsPasses: new Set(OBJECTIFS.slice(0, jeu.objectif).map((o) => o.id)), objectifFinal: jeu.objectif >= OBJECTIFS.length - 1,
+      possede: (id) => map.statuts.get(id) === "possede",
       peur: jeu.peur, aides: jeu.aidesRecues ?? [], classee: !!jeu.classee, difficulte: jeu.difficulte ?? "normale",
     }, reglagesDe(SC.metteur));
     if (p) {

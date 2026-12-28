@@ -530,15 +530,15 @@ test("mode libre : 300 graines respectent la règle des anneaux", () => {
   for (let g = 1; g <= 300; g++) {
     const p = genererPartie(g * 7919);
     const t = TERRAINS.find((x) => x.cle === p.terrain)!;
-    assert.ok(controler(t, p.citadelle, p.age).every((c) => c.ok), `graine ${p.graine} : règle non tenue`);
+    assert.ok(controler(t, p.citadelle, p.exigences).every((c) => c.ok), `graine ${p.graine} : règle non tenue`);
     const an = anneauxDepuis(t, p.citadelle);
     // une case de rôle d'une trame peut être plus loin (deux_moities : Hautecombe à 3 ou 4 pas)
     const roles = new Set(Object.values(p.roles ?? {}));
     for (const c of p.cases) {
       if (roles.has(c.region)) continue;
       assert.ok(an[c.region] >= 1 && an[c.region] <= 2, `graine ${p.graine} : case de départ ${c.region} trop loin`);
-      assert.equal(t.cases[c.region].r, c.ressource);
-      assert.equal(BAT_GEN[c.ressource].id, c.batiment);
+      assert.equal(t.cases[c.region].r ?? "", c.ressource);
+      if (c.niveau !== 0) assert.equal(BAT_GEN[c.ressource].id, c.batiment); // D241 : une région de liaison n'a pas de bâtiment
     }
     assert.ok(p.scenario.objectifs.length >= 2, `graine ${p.graine} : trop peu d'objectifs`);
     assert.equal(new Set(p.scenario.objectifs.map((o) => o.id)).size, p.scenario.objectifs.length);

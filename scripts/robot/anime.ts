@@ -35,7 +35,7 @@ export function recherchesUtiles(m: MesureGuide): Set<string> {
   if (m.id === "brasero" || m.type === "peur_sous") suivre("lumiere1");
   for (const b of batimentsDe(m)) if (LIGNE_BATIMENT[b]) suivre(`${LIGNE_BATIMENT[b]}1`);
   if (m.type === "batiment" || m.type === "population" || m.type === "sains") ages(5); // les Maisons demandent un âge
-  if (COMBAT.includes(m.type ?? "") || m.type === "escouades" || m.type === "escouade_postee" || m.type === "possede") ages(2);
+  if (COMBAT.includes(m.type ?? "") || m.type === "escouades" || m.type === "escouade_postee" || m.type === "possede" || m.type === "possede_tous") ages(2);
   return out;
 }
 
@@ -61,7 +61,7 @@ export function boutonUtile(b: { onglet?: string; recherche?: string; picto?: st
   if (b.picto === "caisse" || b.de === "caisse") return m.type === "batiment" && !!m.id?.startsWith("depot_") && (!b.de || b.picto === m.id.slice(6));
   if (b.picto === "longuevue" || b.de === "longuevue") return m.type === "explore_ressource" && (!b.de || b.picto === m.ressource);
   if (b.picto === "loupe" || b.de === "loupe") return m.type === "impots_leves" && (!b.de || b.picto === "or");
-  if (b.picto === "epees") return COMBAT.includes(m.type ?? "") || ["escouades", "escouade_postee", "possede", ...MAL].includes(m.type ?? "");
+  if (b.picto === "epees") return COMBAT.includes(m.type ?? "") || ["escouades", "escouade_postee", "possede", "possede_tous", ...MAL].includes(m.type ?? "");
   if (b.picto === "maison") return m.type === "batiment" && m.id === "maisons" || m.type === "population" || m.type === "sains";
   if (b.picto === "maison_soins") return m.type === "maison_soins";
   if (b.picto === "herboristerie") return m.id === "herboristerie" || MAL.includes(m.type ?? "");
@@ -78,7 +78,7 @@ export function caseInutile(c: Case, m: MesureGuide, ageManquant = false): strin
   // le bâtiment ou la taxe se choisit à la citadelle, qu'une escouade s'y trouve ou non
   if (c.citadelle && ["batiment", "population", "impots_leves", "explore_ressource", "escouades", ...MAL].includes(t)) return null;
   if (c.citadelle && !c.escouade && m.relier === undefined) {
-    if (!["escouade_postee", "possede", ...COMBAT].includes(t)) return "la citadelle ne sert pas cet objectif";
+    if (!["escouade_postee", "possede", "possede_tous", ...COMBAT].includes(t)) return "la citadelle ne sert pas cet objectif";
     return c.escouadesLevees ? "la citadelle sert à recruter, et l'escouade existe déjà" : null;
   }
   // cases à prendre pour passer un âge que l'objectif demande
@@ -96,6 +96,7 @@ export function caseInutile(c: Case, m: MesureGuide, ageManquant = false): strin
   if (t === "escouade_postee") return c.escouade || (c.aNous && !!c.ressource && c.ressource !== "friche") ? null : "ni escouade, ni case à ressource";
   if (m.relier !== undefined) return c.id === m.relier ? null : "le chemin est au choix du joueur";
   if (COMBAT.includes(t)) return c.escouade || c.ennemi || c.feu || (t === "aucune_case_isolee" && !c.aNous) ? null : "ni escouade, ni ennemi, ni feu";
+  if (t === "possede_tous") return c.escouade || (m.regions?.includes(c.id) && !c.aNous) ? null : "ni lieu à revendiquer, ni escouade";
   if (t === "possede") return !c.aNous || c.escouade ? null : "case déjà à vous";
   if (MAL.includes(t)) return null; // régions malades, landes et chemin vers elles : vérifiés dans tests/maladie.test.ts
   if (t === "renover_lieu" || t === "etages") return null;

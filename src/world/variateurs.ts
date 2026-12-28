@@ -32,7 +32,8 @@ export function terresNecessaires(t: Terrain, citadelle: number, sc: Scenario): 
     for (const b of t.voisins[a] ?? []) if (!prec.has(b) && !fermees.has(b) && t.cases[b].b !== "landes") { prec.set(b, a); file.push(b); }
   }
   const cases = ((sc.cases_depart ?? []) as { region: number }[]).map((c) => c.region);
-  const visees = mesures(sc).filter((m) => m.type === "possede" && typeof m.region === "number").map((m) => m.region!);
+  const visees = mesures(sc).filter((m) => m.type === "possede" && typeof m.region === "number").map((m) => m.region!)
+    .concat(mesures(sc).flatMap((m) => (m.type === "possede_tous" ? (m as { regions?: number[] }).regions ?? [] : [])));
   const tenues = new Set<number>();
   for (const v of [...cases, ...visees]) for (let i: number | undefined = v; i !== undefined && i !== -1 && i !== citadelle; i = prec.get(i)) tenues.add(i);
   return tenues.size;
@@ -64,7 +65,8 @@ export function convient(id: IdVariateur, sc: Scenario, t: Terrain, citadelle: n
     case "pas_impot": return !ms.some((m) => m.type === "impots_leves");
     case "exode": return !ms.some((m) => m.type === "population");
     // la deuxième escouade s'ouvre à l'âge IV : la règle ne se sent que dans une partie déjà avancée
-    case "une_escouade": return age >= 3;
+    // ni quand l'histoire demande de meilleures troupes (D241, « Le fer des morts »)
+    case "une_escouade": return age >= 3 && !ms.some((m) => m.type === "recherche" && !!m.id?.startsWith("troupes"));
     default: return true;
   }
 }

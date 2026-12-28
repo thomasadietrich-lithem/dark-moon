@@ -91,6 +91,7 @@ export function rolesVises(tr: Trame): Set<string> {
   const out = new Set<string>();
   for (const m of [...tr.objectifs.map((o) => o.mesure), tr.objectif_final_mesure] as ({ type?: string; region?: unknown } | undefined)[]) {
     if (m?.type === "possede" && typeof m.region === "string") out.add(m.region.replace(/^@/, ""));
+    if (m?.type === "possede_tous") for (const r of (m as { regions?: string[] }).regions ?? []) out.add(r.replace(/^@/, ""));
     if (m?.type === "aucune_case_isolee") for (const r of tr.roles ?? []) if (r.possede) out.add(r.id);
   }
   return out;
