@@ -118,7 +118,8 @@ export class MenuCirculaire {
       .rad .it.rch i.dm svg{width:14px;height:14px}
       .rad .it.cst i.mt{position:absolute;top:-4px;right:-6px;width:22px;height:22px;border-radius:50%;background:#3a2e18;border:1px solid #ffd678;display:flex;align-items:center;justify-content:center;color:#ffe7ad}
       .rad .it.cst i.mt svg{width:14px;height:14px}
-      .rad .it i.dm.voile,.rad .it i.mt.voile{opacity:.42;transition:opacity .2s}
+      .rad .it.gris i.dm,.rad .it.gris i.mt{filter:grayscale(1) brightness(.85);opacity:.45}
+      .rad .it i.dm.voile,.rad .it i.mt.voile{opacity:.22;transition:opacity .2s}
       .rad .rbt .l1 i.gn{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px 2px 5px;border-radius:9px}
       .rad .rbt .l1 i.gn svg{width:12px;height:12px}
       .rad .rbt .l1 i.gn.r{color:#cfe0ff;background:rgba(40,62,110,.7);border:1px solid #7fb4ff}
@@ -238,6 +239,18 @@ export class MenuCirculaire {
       const ferme = b.classList.contains("gris") || b.classList.contains("verr");
       if (avant.size && !ferme && avant.get(k) !== false) b.classList.add("neuf");
     });
+  }
+
+  /**
+   * D259 (Thomas, 2026-12-28 17 h 41 : « on n'a pas les cercles, les pastilles des différents bâtiments qui sont centrés
+   * sur leur orbite ») : le bouton entier (pastille + nom dessous) était centré sur l'orbite, donc la pastille montait
+   * de la moitié de la hauteur du nom. On descend le bouton pour que le centre de la pastille tombe sur l'orbite.
+   */
+  static centrerSurOrbite(b: HTMLElement): void {
+    const p = b.querySelector("canvas");
+    if (!p || !b.offsetHeight) return;
+    const ecart = p.offsetTop + p.offsetHeight / 2 - b.offsetHeight / 2;
+    if (Math.abs(ecart) >= 1) b.style.top = `${parseFloat(b.style.top) - ecart}px`;
   }
 
   /** D259 : rend à moitié transparente chaque petite pastille (i.dm, i.mt) posée sur un mot de la roue. */
@@ -483,6 +496,7 @@ export class MenuCirculaire {
             };
             sousItems.push(b2);
             this.root.appendChild(b2);
+            MenuCirculaire.centrerSurOrbite(b2);
           });
           return;
         }
@@ -498,11 +512,14 @@ export class MenuCirculaire {
     setTimeout(() => MenuCirculaire.voilerPastilles(racine), 380);
     if (surPlace) {
       this.root.querySelectorAll(".roue").forEach((x) => x.classList.add("on"));
+      items.forEach((x) => MenuCirculaire.centrerSurOrbite(x));
       return;
     }
     this.root.classList.remove("on");
     void this.root.offsetWidth;
     this.root.classList.add("on");
+    // la roue est affichée : les tailles se lisent, chaque pastille se pose sur son orbite
+    items.forEach((x) => MenuCirculaire.centrerSurOrbite(x));
     if (choix.length === 1) items[0].click();
   }
 
