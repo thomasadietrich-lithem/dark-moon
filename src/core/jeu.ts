@@ -3,6 +3,7 @@
  * niveaux des bâtiments, influence des trois factions. Logique pure, sans dessin ni hasard.
  * Le temps est celui de l'horloge (jours de jeu) : un chantier se termine quand le jour atteint sa fin.
  */
+import type { RegentId } from "../data/regents";
 import type { SuccesGagne } from "./succes";
 import { JOURS_REFERENCE_DEFAUT, PAS_ETOILE } from "../data/temps";
 import { relevesNeufs, type Releves } from "./releves";
@@ -33,7 +34,7 @@ export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
 
 export type TypeChantier = "decouverte" | "prise" | "construction" | "escouade" | "brasero" | "tour" | "etage" | "purification";
 /** Une escouade sur la carte : sur sa case, ou en marche de « de » vers « vers » entre deux jours. */
-export interface Escouade { /** Bandes combattues sur la case qu'elle quitte : elle peut se replier devant elles. */ fuit?: number[]; id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number; /** Place choisie sur la case st (rive accessible d'une case d'eau). */ sx?: number; sy?: number; st?: number; pv?: number; pvMax?: number; xp?: number; recolte?: number; /** C502 : case d'où vient l'escouade (bouton « Reculer »). */ precedente?: number; /** C590 : croisée par une bande, elle revient sur sa case. */ demiTour?: boolean; /** Marche en cours sur l'eau, comptée à l'arrivée (succès). */ passage?: "barques" | "glace" }
+export interface Escouade { /** D27 : escouade de morts relevée par la Fossoyeuse (fragile, sans entretien, hors du maximum). */ mort?: boolean; /** Bandes combattues sur la case qu'elle quitte : elle peut se replier devant elles. */ fuit?: number[]; id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number; /** Place choisie sur la case st (rive accessible d'une case d'eau). */ sx?: number; sy?: number; st?: number; pv?: number; pvMax?: number; xp?: number; recolte?: number; /** C502 : case d'où vient l'escouade (bouton « Reculer »). */ precedente?: number; /** C590 : croisée par une bande, elle revient sur sa case. */ demiTour?: boolean; /** Marche en cours sur l'eau, comptée à l'arrivée (succès). */ passage?: "barques" | "glace" }
 export interface Chantier { tuile: number; type: TypeChantier; debut: number; duree: number; batiment?: string; niveau?: number; /** ce qui a été payé, rendu si on annule */ prix?: Prix; /** événement que la fin du chantier appelle (étage de « La tour de trop ») */ appelle?: string }
 
 /**
@@ -80,6 +81,8 @@ export class Jeu {
   stocks: Record<Stock, number> = { or: DEPART_CAMPAGNE.or, population: POPULATION_DEPART, nourriture: 20, bois: DEPART_CAMPAGNE.bois, argile: 0, pierre: 0, fer: 0 };
   /** Mode de la partie : campagne (départ fixe) ou partie libre (départ variable). */
   mode: "campagne" | "libre" = "campagne";
+  /** D27, D232 : régent choisi au départ (le Gouverneur = règles habituelles). Gardé dans la sauvegarde. */
+  regent: RegentId = "gouverneur";
   /** Mission de la campagne (1, 2…) ; prise en main validée par Thomas le 2026-12-18. */
   mission = 1;
   /** Éléments de l'écran allumés pendant la mission (dévoilement) : leur astuce « Nouveau : … » est déjà passée. */
@@ -95,6 +98,8 @@ export class Jeu {
   impatience?: Record<string, number>;
   /** Peur qui s'emballe : pas déjà comptés (undefined = pas encore commencé). */
   emballement?: number;
+  /** D239 : jours où la réserve d'un objectif « garder » a tenu, par objectif. */
+  joursGardes?: Record<string, number>;
   /** Jours d'hiver passés depuis le début de la partie (objectif « Passer l'hiver sans famine »). */
   joursHiver = 0;
   /** une famine a eu lieu cet hiver (objectif « Passer l'hiver sans famine » raté jusqu'à l'hiver suivant) */
@@ -330,12 +335,14 @@ export class Jeu {
   /** Nombre maximum d'escouades à l'âge atteint. */
   maxEscouades(): number {
     const n = ESCOUADES_PAR_AGE[this.age] ?? 3;
-    return this.regle("une_escouade") ? Math.min(1, n) : n;
+    // D27 : le Vieux Maréchal n'a qu'une escouade
+    return this.regle("une_escouade") || this.regent === "marechal" ? Math.min(1, n) : n;
   }
 
   /** Escouades construites ou en construction. */
   escouadesPrevues(): number {
-    return this.escouades.length + this.chantiers.filter((c) => c.type === "escouade").length;
+    // D27 : les morts relevés par la Fossoyeuse sont en plus des escouades permises
+    return this.escouades.filter((e) => !e.mort).length + this.chantiers.filter((c) => c.type === "escouade").length;
   }
 
   /** Envoie une escouade vers une case ; la marche dure selon la distance (unités de carte). */
@@ -559,7 +566,7 @@ export class Jeu {
   /** Entretien mensuel de toutes les escouades (solde et vivres), selon leur rang. */
   entretien(): Prix {
     const u = ENTRETIEN_ESCOUADE[Math.min(2, Math.max(0, this.rangMilitaire))];
-    const n = this.escouades.length, d = this.escouadesDehorsHiver();
+    const n = this.escouades.filter((e) => !e.mort).length, d = this.escouadesDehorsHiver(); // D27 : les morts relevés sont sans entretien
     const p: Prix = { or: (u.or ?? 0) * n, nourriture: (u.nourriture ?? 0) * n + HIVER_DEHORS.nourriture * d };
     if (d) p.bois = HIVER_DEHORS.bois * d;
     return p;
@@ -570,7 +577,7 @@ export class Jeu {
    */
   escouadesDehorsHiver(): number {
     if (this.sansHiver || !moisHiver(this.moisEnCours) || !Jeu.horsFrontieres) return 0;
-    return this.escouades.filter((e) => Jeu.horsFrontieres!(e.vers ?? e.tuile)).length;
+    return this.escouades.filter((e) => !e.mort && Jeu.horsFrontieres!(e.vers ?? e.tuile)).length;
   }
   static horsFrontieres: ((tuile: number) => boolean) | null = null;
 

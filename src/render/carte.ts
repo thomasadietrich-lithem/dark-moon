@@ -32,7 +32,8 @@ function chargeImg(cle: string, src: string): HTMLImageElement {
 const imgBrasero = (s: string): HTMLImageElement | undefined => BRASERO.saisons[s] ? chargeImg(s, BRASERO.saisons[s]) : undefined;
 const imgPoste = (s: string): HTMLImageElement | undefined => BRASERO.poste?.[s] ? chargeImg(`p_${s}`, BRASERO.poste[s]) : undefined;
 import { dessinerEscouade } from "./escouades";
-import { barque, dessinerColonne, typeAllie } from "./troupes";
+import { barque, dessinerColonne, dessinerReleve, typeAllie } from "./troupes";
+import { rangRecherche } from "../core/rangs";
 import { PATROUILLE } from "../sim/patrouille";
 import { cadreRuine, dessinerBatiments, dessinerChantiers, dessinerLumieres, imagePeinte, peintEn, peintureCase } from "./batiments";
 import { dessinerFins, type FinChantier } from "./fin_chantier";
@@ -209,7 +210,9 @@ export class AnimatedMap {
     return [...(this.relies[id] ?? [])];
   }
   /** Escouades à dessiner (posées par le jeu à chaque image) : pied du porte-étendard, rang, marche en cours. */
-  troupes: { x: number; y: number; rang: number; choisie: boolean; pv?: number; /** D138 : hors frontières en hiver */ froid?: boolean; vers?: [number, number]; trace?: [number, number][]; decalage: number; hommes?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number; hommes: number } }[] = [];
+  /** D237 : relèves des morts de la Fossoyeuse en cours (âge en secondes). */
+  releves: { x: number; y: number; n: number; age: number; graine: number }[] = [];
+  troupes: { x: number; y: number; rang: number; /** D27 : morts relevés par la Fossoyeuse */ mort?: boolean; choisie: boolean; pv?: number; /** D138 : hors frontières en hiver */ froid?: boolean; vers?: [number, number]; trace?: [number, number][]; decalage: number; hommes?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number; hommes: number } }[] = [];
   private now = 0;
   options: Options = { numeros: false, pictos: true, oiseaux: true, voiles: true, eclaircies: true, meteo: true, profondeur: true, brouillardVivant: true, webgl: true };
   /** C464 : calques pleine carte en WebGL (null : pas de WebGL sur cet appareil, dessin 2D). */
@@ -1546,6 +1549,8 @@ export class AnimatedMap {
   private pointsBoost = new Map<number, [number, number][]>();
   /** Cases à vous attaquées (une bande s'y tient) : leur frontière clignote en rouge. */
   contestees: number[] = [];
+  /** D255 : régions isolées qui ont un chantier (sa jauge dit déjà la pause). */
+  isoleesEnChantier = new Set<number>();
   /** C491 : cases isolées de la citadelle (frontière gris-bleu qui clignote, chaîne brisée, « Isolée »). */
   isolees: number[] = [];
   /** Bâtiments en feu : case → avancement de la destruction (0 à 1). */
@@ -2074,7 +2079,7 @@ export class AnimatedMap {
       g.arc(vx, vy, vr, 0, Math.PI * 2);
       g.clip();
       if (sol) g.drawImage(sol, 0, 0, MW, MH);
-      dessinerColonne(g, typeAllie(P.rang), PATROUILLE.soldats, (r) => [vx + 6 - r * 0.9, vy + 6, -1, 0], performance.now() / 1000, P.id, () => true, false);
+      dessinerColonne(g, typeAllie(rangRecherche(P.rang)), PATROUILLE.soldats, (r) => [vx + 6 - r * 0.9, vy + 6, -1, 0], performance.now() / 1000, P.id, () => true, false);
       g.restore();
       picto(g, "loupe", lx, ly, D / 2.7, 1, "couleur");
       // pièce qui vole de la loupe à l'étiquette
@@ -2754,6 +2759,7 @@ export class AnimatedMap {
     // troupes SOUS le brouillard (Thomas, 2026-12-16 : « les troupes sont visibles au-dessus des nuages »)
     this.dessinerTroupes?.(g, px, t, "sol");
     // escouades : le chemin de la marche en pointillés, un halo sous l'escouade choisie, puis les soldats (du nord au sud)
+    for (const r of this.releves) dessinerReleve(g, r.x, r.y, r.n, r.age, r.graine);
     for (const e of this.troupes) {
       if (!e.vers) continue;
       g.setLineDash([6 * px, 6 * px]);
@@ -2795,9 +2801,9 @@ export class AnimatedMap {
         // l'étendard monte dans la barque : plus de porteur (ni d'ombre) sur l'eau ou juste devant
         const porteurAPied = !enBarque && aPied(...(pos(0).slice(0, 2) as [number, number]));
         // C576 : sur un pont, file serrée dans l'axe (un homme poussé de côté sur l'eau reprend sa place)
-        dessinerColonne(g, typeAllie(e.rang), c.hommes, pos, t, Math.round(e.decalage * 10), (x, y) => !this.surEau(x, y) || this.gele, porteurAPied, aPied);
+        dessinerColonne(g, e.mort ? "fideles" : typeAllie(rangRecherche(e.rang)), c.hommes, pos, t, Math.round(e.decalage * 10), (x, y) => !this.surEau(x, y) || this.gele, porteurAPied, aPied);
       } else if (this.enBarque(e.x, e.y)) barque(g, e.x, e.y, -1, 0.15, t, e.decalage * 10, Math.min(8, Math.max(4, e.hommes ?? 6)));
-      else dessinerEscouade(g, e.rang, e.x, e.y, t, e.decalage);
+      else dessinerEscouade(g, e.rang, e.x, e.y, t, e.decalage, e.mort);
       // C374 (Thomas, 2026-12-20 15 h 50) : une escouade blessée garde sa barre de vie entre deux combats,
       // jusqu'à ce qu'elle soit soignée
       if (e.pv !== undefined && e.pv < 0.995) {
@@ -2992,15 +2998,19 @@ export class AnimatedMap {
       // pointillés verts tout autour de la case, y compris sur la frontière qui la sépare du reste de vos terres
       const L = this.statutLayer(id, "isolee");
       const ph = (t * 2.4) % 4, k = Math.floor(ph);
-      const cl = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(t * 3));
+      // D255 (essai sur image) : contour fixe quand window.essaiIsoleeFixe est vrai
+      const cl = (window as unknown as { essaiIsoleeFixe?: boolean }).essaiIsoleeFixe ? 1 : 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(t * 3));
       g.globalAlpha = cl * (1 - (ph - k));
       g.drawImage(L.c[k], L.x0, L.y0);
       g.globalAlpha = cl * (ph - k);
       g.drawImage(L.c[(k + 1) % 4], L.x0, L.y0);
       g.globalAlpha = 1;
-      g.save();
-      this.etiquetteIsolee(g, f.x, f.y + 26 * px, px);
-      g.restore();
+      // D255 : un chantier sur la région porte déjà « En pause : région isolée » : pas de seconde étiquette dessous
+      if (!this.isoleesEnChantier.has(id)) {
+        g.save();
+        this.etiquetteIsolee(g, f.x, f.y + 26 * px, px);
+        g.restore();
+      }
     }
     g.save();
     this.dessinerMaladie?.(g, px, "dessus");

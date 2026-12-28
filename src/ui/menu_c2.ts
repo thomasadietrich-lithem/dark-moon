@@ -1,6 +1,6 @@
 /**
- * Campagne 2 dans le menu (D233) : la ligne de « Nouvelle partie » et la liste de ses chapitres. Écran d'essai, montré
- * seulement quand ses îles sont embarquées ; tous les chapitres écrits y sont ouverts. L'écran définitif se dessinera avec
+ * Campagne 2 dans le menu (D233) : la ligne de « Nouvelle partie » et la liste de ses chapitres. Écran provisoire, montré
+ * seulement en mode admin (Thomas, 2026-12-28 : « Tu peux les mettre dans le jeu ») ; tous les chapitres écrits y sont ouverts. L'écran définitif se dessinera avec
  * Thomas, sur image (D236).
  */
 import { tr } from "../i18n/i18n";

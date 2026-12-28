@@ -19,7 +19,8 @@ export const RYTHMES: Record<string, Rythme> = {
   // un seul grand but, qui tient presque toute la partie
   grand_projet: { projets: 1, objectifs: [1, 3] },
   // deux buts de longue haleine, l'un après l'autre
-  deux_projets: { projets: 2, objectifs: [2, 3] },
+  // jusqu'à 4 depuis « Garder 15 de nourriture » dans bouches (D239, accord de Thomas, 2026-12-28)
+  deux_projets: { projets: 2, objectifs: [2, 4] },
   // une longue préparation, puis des combats de plus en plus durs
   crescendo: { projets: 1, objectifs: [2, 4], combatsApresProjet: true },
   // court et nerveux

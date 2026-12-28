@@ -66,11 +66,11 @@ if (process.argv.includes("--tests")) {
     }
     return out;
   };
-  // îles de la campagne 2 (D233) : embarquées seulement avec --c2 (ou pour le robot), jamais dans l'export courant.
+  // îles de la campagne 2 (D233) : embarquées partout, sauf dans la démo Claude en paquets (DM_PAQUETS), où il faut --c2.
   // Ce que l'île n'a pas encore reprend ce qu'elle a : sol d'été pour les autres saisons, eau pour la glace.
   const iles = () => {
     const racine = "art/export/iles/";
-    if (!(ROBOT || process.argv.includes("--c2")) || !existsSync(racine)) return {};
+    if ((process.env.DM_PAQUETS && !process.argv.includes("--c2")) || !existsSync(racine)) return {};
     const lire = (f, defaut) => (existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : defaut);
     const vide = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
     return Object.fromEntries(readdirSync(racine).filter((k) => existsSync(`${racine}${k}/regions.json`)).map((k) => {
@@ -102,6 +102,7 @@ if (process.argv.includes("--tests")) {
       // lune couronnée du menu principal (icône D1, fil REFONTE DES MENUS, 2026-12-18)
       __PIERRE_VEINES__: JSON.stringify(`data:image/webp;base64,${readFileSync("art/export/habillage/pierre_veines.webp").toString("base64")}`),
       __LUNE_COURONNE__: JSON.stringify(uri("art/export/menu/lune_couronne.webp", "image/webp")),
+      __DECORS_PACKS__: JSON.stringify(Object.fromEntries(["cendre", "tourbe", "bruyere", "marais"].map((n) => [n, uri(`art/export/menu/boutique/decor_${n}.jpg`, "image/jpeg")]))),
       // D211 : pièce d'or qui tourne (16 images d'un tour, fil PICTOS)
       __PIECE_OR__: JSON.stringify(uri("art/export/outils/piece_or_tour.webp", "image/webp")),
       __VERSION__: JSON.stringify(JSON.parse(readFileSync("package.json", "utf8")).version),
@@ -141,7 +142,7 @@ if (process.argv.includes("--tests")) {
       // C571 : ruines des bâtiments détruits (fil BÂTIMENTS, validées par Thomas le 2026-12-22 11 h 53) : caseR_N_ruine
       __BATIMENTS__: JSON.stringify((() => { const meta = metaBatiments("art/export/batiments/"); return { meta, images: Object.fromEntries(Object.keys(meta.images).map((k) => [k, uri(`art/export/batiments/${k}.webp`, "image/webp")])) }; })()),
       // escouades sur la carte (art/escouades/escouades.py, dessin validé par Thomas le 2026-12-16) : 3 rangs × 6 images
-      __ESCOUADES__: JSON.stringify({ meta: JSON.parse(readFileSync("art/export/escouades/escouades.json", "utf8")), images: Object.fromEntries([1, 2, 3].map((r) => [r, [0, 1, 2, 3, 4, 5].map((k) => uri(`art/export/escouades/rang${r}_${k}.webp`, "image/webp"))])) }),
+      __ESCOUADES__: JSON.stringify({ meta: JSON.parse(readFileSync("art/export/escouades/escouades.json", "utf8")), images: Object.fromEntries([1, 2, 3].map((r) => [r, [0, 1, 2, 3, 4, 5].map((k) => uri(`art/export/escouades/rang${r}_${k}.webp`, "image/webp"))])), morts: Object.fromEntries([1, 2, 3].map((r) => [r, [0, 1, 2, 3, 4, 5].map((k) => uri(`art/export/escouades/morts_${r}_${k}.webp`, "image/webp"))])) }),
       // combat : un homme par type et les porteurs (fil troupes, art/troupes/exporter.py)
       __TROUPES__: (() => { const meta = JSON.parse(readFileSync("art/export/troupes/troupes.json", "utf8")); return JSON.stringify({ meta, images: Object.fromEntries(Object.keys(meta.images).map((n) => [n, uri(`art/export/troupes/${n}.webp`, "image/webp")])) }); })(),
       // brasero des cases (fil BÂTIMENTS, s03 rév. 14) : 4 saisons + flamme en 12 images

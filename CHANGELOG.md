@@ -1,5 +1,27 @@
 # Journal des versions
 
+## Prochain export
+- D242 (Thomas, 28/12 13 h 10, « ils gigotent les uns sur les autres ») : figurines v4 de TROUPES, à peu près à la taille d'avant la 0.0.462 (hommes ×0,8, porteurs ×0,88, escouades ×0,85) ; ombre réduite d'autant.
+- D247 (Thomas, 28/12 13 h 14 et 13 h 18, « au moment du combat, mes troupes retombe au precedent design », « Mes soldats sont niveau 2 par défaut ») : la carte dessinait les escouades avec les figurines du rang au-dessus de leur vrai rang (soldats au lieu de la milice sans Armes II), le combat avec le vrai rang. Le vrai rang (force, hommes, prix) était juste. Un seul calcul du rang désormais (src/core/rangs.ts), avec un test.
+- D225 (Thomas, 28/12 11 h 35, « Braseros et Chevaliers ») : dès l'Âge III avec une Briqueterie, un brasero coûte 8 briques et 5 bois sans or ; une escouade de rang III demande aussi 3 fers si une Mine existe (EQUILIBRAGE, 9608b67).
+- D239 (Thomas, 28/12 11 h 13, « Oui, aux deux endroits ») : objectif « Garder 15 de nourriture ou plus pendant deux mois », au chapitre 4 après l'Âge III et dans la partie libre des réfugiés (correctif d'ÉVÉNEMENTS, s04 rév. 49).
+- Une partie du chapitre 4 sauvegardée avant cet ajout reprend au premier objectif pas encore rempli, au lieu de recommencer le chapitre.
+- Partie libre « Le pays perdu » : « Le soldat Raoul » au lieu de « Le soldat le déserteur Raoul » (STORY TELLING, ab0f7ec).
+
+## 0.0.462
+- D199 v3 (fil TROUPES, « Ok » de Thomas le 28/12) : figurines des troupes plus grandes et plus lisibles, un chevron par rang, torches des brigands ; les morts de la Fossoyeuse marchent en squelettes bleus.
+- D237 : relève des morts de la Fossoyeuse, environ 4 s (corps qui pâlissent, lueur bleue, squelettes qui sortent de terre, étendard qui se dresse) ; contrôle bloquant qui vérifie qu'elle rend l'escouade.
+
+## 0.0.461
+- D27 : les morts de la Fossoyeuse sont des squelettes sous notre étendard bleu (fil TROUPES, « TB » de Thomas) ; une escouade de morts ne se dissout pas. D199 (figurines 3D) retiré de cet export, à refaire plus lisible.
+- D223, D231 (Thomas, 27/12 19 h 25) : décors de la Boutique dézoomés, fiche d'un régent plus lumineuse, bleu nuit et or pour tous (« Intègre sans le piano de couleur »).
+- D27 (Thomas, 27/12 18 h 18 à 18 h 32) : atouts des cinq régents dans le jeu. Vieux Maréchal : une seule escouade, expérience ×3. Fossoyeuse : après un combat gagné, 1 chance sur 2 qu'une petite escouade de morts se relève (tiers de la vie, jamais soignée, 3 au plus à la fois, sans entretien ni Peur). Pisteuse : une exploration de plus. Arpenteuse : 1 or de moins par région voisine à soi, 3 or au moins. Chasseur de primes : 3 or par crâne vaincu. Comparaison des scores à régent égal. Conditions de déblocage pas encore codées.
+- D232 : page « Choisir son régent » au départ d'une partie libre, et d'un chapitre dès le deuxième essai ; ouverte à tous, les cinq régents ouverts sans condition (Thomas, 18 h 23 : « on verra comment les gagner plus tard »). La Boutique reste réservée au mode admin. Robot : option --regent.
+- D223 (Thomas, 27/12 17 h 48 : « L'armée du duc », « 5 nouveaux régents. ») : Boutique v8. Le Pass devient « Season Pass » (Campagne 2, Campagne 3, Régents, Mode Infini) ; packs « Le mal des ardents » et « L'armée du duc » avec chapitres, cartes, nouveau décor et nouveauté. La Boutique reste fermée aux joueurs (admin seulement).
+- D231 (Thomas, 27/12 18 h 18) : toucher une tête du pack de régents ouvre leur fiche (qui il est, son atout).
+- D230 et D235 (Thomas, 27/12 17 h 32 et 18 h 25) : textes des parties libres relus ; chaque personnage nommé a son titre ou son métier, aucun personnage de la campagne en partie libre ; Isaut devient « la marchande » ; douze prénoms trop proches remplacés ; un test bloque les noms de campagne, les personnages sans titre et les prénoms trop proches.
+- Prix de l'Âge IV (Thomas, 27/12 18 h 30) : 40 or, 30 bois, 15 briques et 10 pierres, au lieu de 70 or et 10 pierres.
+
 ## 0.0.460
 - D218 (Thomas, 27/12 15 h 09 : « J'ai encore des troupes qui sont passées à travers l'eau ») : une bande qui arrive sur la carte (assauts de la Lune Noire surtout) glissait en ligne droite sur 140 px depuis le bord, à travers un lac ou une rivière ; son entrée est maintenant choisie pour rester sur la terre. Deux autres sauts corrigés : une escouade qui traversait un lac gelé sautait sur la rive au dégel (une marche garde maintenant le même état du lac de bout en bout) ; quand le seul passage d'une escouade traversait une région encore dans la brume, elle restait plantée à son départ puis sautait à l'arrivée (elle passe maintenant par là). Le contrôle du robot regarde la place dessinée de chaque troupe à chaque image, et chaque saut d'une image à l'autre, au lieu d'une fois par jour.
 - D214 (Thomas, 27/12 14 h 50 : « On doit pouvoir provoquer plus souvent ») : une même bande se provoque tous les 3 jours au lieu de 10 (réglages dans src/data/provocation.ts).

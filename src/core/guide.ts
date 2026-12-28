@@ -288,6 +288,8 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
     const sansSource = manque.find((r) => PRODUIT[r] && !PRODUIT[r].some((b) => e.batis(b) > 0));
     return plus({ ...rien(), ui: manque.map((r) => `res_${r}`) }, sansSource ? batir(PRODUIT[sansSource][0], 1, e) : rien());
   },
+  // la réserve à surveiller, même quand elle est assez haute ; un bâtiment qui la remplit s'il n'y en a aucun
+  garder: (m, e) => { const g = REGLES.stock(m, e); return g.ui.length ? g : { ...rien(), ui: [`res_${m.ressource}`] }; },
   age: (m, e) => passerAge(m.but ?? 1, e),
   recherche: (m, e) => recherche(technoDe(m), e),
   impots_leves: (_, e) => (e.taxePrete ? { ui: ["res_or"], chemin: sous("loupe", "or"), cases: [e.citadelle] } : rien()),
@@ -342,7 +344,7 @@ export function pictosMesure(m: MesureGuide | undefined): string[] {
     case "explore_ressource": return ["longuevue", m.ressource ?? ""].filter(Boolean);
     case "construit": return m.id === "brasero" ? ["braseros"] : bat ? [bat] : [];
     case "batiment": return m.id === "herboristerie" ? ["herboristerie"] : m.id === "maisons" ? ["maison"] : m.id?.startsWith("depot_") ? [m.id.slice(6)] : [];
-    case "stock": return m.ressources ? Object.keys(m.ressources) : m.ressource ? [m.ressource] : [];
+    case "garder": case "stock": return m.ressources ? Object.keys(m.ressources) : m.ressource ? [m.ressource] : [];
     case "population": case "sains": return ["population"];
     case "remedes": return ["remede"];
     case "cueillettes": return ["mandragore"];

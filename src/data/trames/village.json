@@ -1,6 +1,6 @@
 {
  "id": "village",
- "revision": 1,
+ "revision": 3,
  "famille": "enqueter",
  "rythme": "etapes",
  "titre": "Le village rayé des cartes",
@@ -280,7 +280,7 @@
     1,
     5
    ],
-   "tx": "Le vieux Fulbert connaît le nom gratté, et il refuse de le dire. Il se met à trembler quand vous regardez sa petite-fille.",
+   "tx": "Le vieux Léonard connaît le nom gratté, et il refuse de le dire. Il se met à trembler quand vous regardez sa petite-fille.",
    "o": [
     [
      "Menacer sa petite-fille",
@@ -295,7 +295,7 @@
       },
       "morts": 1,
       "retour": {
-       "texte": "Vous avez menacé la petite-fille de Fulbert. Il a tout dit et tout donné, puis il s'est pendu.",
+       "texte": "Vous avez menacé la petite-fille du vieux Léonard. Il a tout dit et tout donné, puis il s'est pendu.",
        "jours": [
         30,
         45
@@ -318,7 +318,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Vous avez laissé du temps à Fulbert. Il a parlé d'Orsange toute une nuit, et il a pleuré.",
+       "texte": "Vous avez laissé du temps au vieux Léonard. Il a parlé d'Orsange toute une nuit, et il a pleuré.",
        "jours": [
         30,
         45
@@ -506,17 +506,17 @@
   },
   {
    "id": "vi_hersende",
-   "t": "La signature d'Hersende",
+   "t": "La signature de la vieille Aveline",
    "th": "com",
    "ty": "K",
    "an": [
     1,
     5
    ],
-   "tx": "Il y a dix ans, Hersende a signé l'ordre de murer Orsange, à cause d'une fièvre. Depuis, elle nourrit vos orphelins. La foule veut la pendre.",
+   "tx": "Il y a dix ans, la vieille Aveline a signé l'ordre de murer Orsange, à cause d'une fièvre. Depuis, elle nourrit vos orphelins. La foule veut la pendre.",
    "o": [
     [
-     "Pendre Hersende et saisir ses biens",
+     "Pendre la vieille Aveline et saisir ses biens",
      {},
      {
       "p": -1
@@ -528,7 +528,7 @@
       },
       "morts": 1,
       "retour": {
-       "texte": "Vous avez fait pendre Hersende. Le lendemain, onze orphelins attendaient leur repas devant sa porte.",
+       "texte": "Vous avez fait pendre la vieille Aveline. Le lendemain, onze orphelins attendaient leur repas devant sa porte.",
        "jours": [
         30,
         45
@@ -551,7 +551,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Hersende a parlé devant tous. Elle récite chaque matin les noms d'Orsange, et elle nourrit encore les orphelins.",
+       "texte": "La vieille Aveline a parlé devant tous. Elle récite chaque matin les noms d'Orsange, et elle nourrit encore les orphelins.",
        "jours": [
         30,
         45
@@ -573,7 +573,7 @@
       "role": "pire",
       "morts": 1,
       "retour": {
-       "texte": "Vous avez caché la signature d'Hersende. La foule a accusé un autre homme, et elle l'a battu à mort.",
+       "texte": "Vous avez caché la signature de la vieille Aveline. La foule a accusé un autre homme, et elle l'a battu à mort.",
        "jours": [
         30,
         45
@@ -686,7 +686,7 @@
     1,
     5
    ],
-   "tx": "Vous avez fait pendre Hersende. Les onze orphelins qu'elle nourrissait posent leurs bols vides devant votre porte, sans un mot.",
+   "tx": "Vous avez fait pendre la vieille Aveline. Les onze orphelins qu'elle nourrissait posent leurs bols vides devant votre porte, sans un mot.",
    "o": [
     [
      "Les faire travailler contre un repas",
@@ -723,7 +723,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Les onze orphelins mangent à votre table. Ils laissent toujours une place vide, pour Hersende.",
+       "texte": "Les onze orphelins mangent à votre table. Ils laissent toujours une place vide, pour la vieille Aveline.",
        "jours": [
         15,
         30
@@ -910,14 +910,14 @@
   "Explorer Orsange, le village rayé des cartes": "Explore Orsange, the village struck from the maps",
   "Revendiquer Orsange, pour le remettre sur les cartes": "Claim Orsange, to put it back on the maps",
   "Détruire les morts d'Orsange, qui marchent sur la citadelle": "Destroy the dead of Orsange, marching on the citadel",
-  "Vous avez menacé la petite-fille de Fulbert. Il a tout dit et tout donné, puis il s'est pendu.": "You threatened Fulbert's granddaughter. He told all and gave all, then hanged himself.",
+  "Vous avez menacé la petite-fille du vieux Léonard. Il a tout dit et tout donné, puis il s'est pendu.": "You threatened old Léonard's granddaughter. He told all and gave all, then hanged himself.",
   "Menacer sa petite-fille": "Threaten his granddaughter",
-  "Vous avez laissé du temps à Fulbert. Il a parlé d'Orsange toute une nuit, et il a pleuré.": "You gave Fulbert time. He talked about Orsange for a whole night, and he wept.",
+  "Vous avez laissé du temps au vieux Léonard. Il a parlé d'Orsange toute une nuit, et il a pleuré.": "You gave old Léonard time. He talked about Orsange for a whole night, and he wept.",
   "Le chauffer, et attendre qu'il parle": "Keep him warm, and wait until he talks",
   "Vous avez interdit de parler du village. Le nom d'Orsange apparaît chaque matin sur une porte différente.": "You forbade all talk of the village. Every morning, the name Orsange appears on a different door.",
   "Interdire qu'on en parle": "Forbid all talk of it",
   "Celui qui sait": "The One Who Knows",
-  "Le vieux Fulbert connaît le nom gratté, et il refuse de le dire. Il se met à trembler quand vous regardez sa petite-fille.": "Old Fulbert knows the scratched-out name, and he refuses to say it. He starts to tremble when you look at his granddaughter.",
+  "Le vieux Léonard connaît le nom gratté, et il refuse de le dire. Il se met à trembler quand vous regardez sa petite-fille.": "Old Léonard knows the scratched-out name, and he refuses to say it. He starts to tremble when you look at his granddaughter.",
   "Vendre la page à ceux qu'elle accuse": "Sell the page to those it accuses",
   "La faire lire sur la place": "Have it read out in the square",
   "Recoller la page": "Glue the page back",
@@ -928,14 +928,14 @@
   "Brûler les lettres": "Burn the letters",
   "Les lettres du relais": "The Letters at the Post",
   "Au relais muré, on a trouvé quarante lettres d'Orsange. Elles demandent toutes du pain. Aucune n'a été ouverte.": "At the walled-up post, forty letters from Orsange were found. All of them ask for bread. Not one was ever opened.",
-  "Vous avez fait pendre Hersende. Le lendemain, onze orphelins attendaient leur repas devant sa porte.": "You had Hersende hanged. The next day, eleven orphans were waiting for their meal at her door.",
-  "Pendre Hersende et saisir ses biens": "Hang Hersende and seize her goods",
-  "Hersende a parlé devant tous. Elle récite chaque matin les noms d'Orsange, et elle nourrit encore les orphelins.": "Hersende spoke before everyone. Every morning she recites the names of Orsange, and she still feeds the orphans.",
+  "Vous avez fait pendre la vieille Aveline. Le lendemain, onze orphelins attendaient leur repas devant sa porte.": "You had old Aveline hanged. The next day, eleven orphans were waiting for their meal at her door.",
+  "Pendre la vieille Aveline et saisir ses biens": "Hang old Aveline and seize her goods",
+  "La vieille Aveline a parlé devant tous. Elle récite chaque matin les noms d'Orsange, et elle nourrit encore les orphelins.": "Old Aveline spoke before everyone. Every morning she recites the names of Orsange, and she still feeds the orphans.",
   "La faire parler devant tous": "Have her speak before everyone",
-  "Vous avez caché la signature d'Hersende. La foule a accusé un autre homme, et elle l'a battu à mort.": "You hid Hersende's signature. The crowd blamed another man and beat him to death.",
+  "Vous avez caché la signature de la vieille Aveline. La foule a accusé un autre homme, et elle l'a battu à mort.": "You hid old Aveline's signature. The crowd blamed another man and beat him to death.",
   "Cacher qui a signé": "Hide who signed",
-  "La signature d'Hersende": "Hersende's Signature",
-  "Il y a dix ans, Hersende a signé l'ordre de murer Orsange, à cause d'une fièvre. Depuis, elle nourrit vos orphelins. La foule veut la pendre.": "Ten years ago, because of a fever, Hersende signed the order to wall off Orsange. Since then, she has fed your orphans. The crowd wants to hang her.",
+  "La signature de la vieille Aveline": "Old Aveline's Signature",
+  "Il y a dix ans, la vieille Aveline a signé l'ordre de murer Orsange, à cause d'une fièvre. Depuis, elle nourrit vos orphelins. La foule veut la pendre.": "Ten years ago, because of a fever, old Aveline signed the order to wall off Orsange. Since then, she has fed your orphans. The crowd wants to hang her.",
   "Vous avez muré les trois derniers habitants d'Orsange. On les a entendus frapper pendant quatre jours.": "You walled in the last three people of Orsange. They were heard knocking for four days.",
   "Les murer, prendre leurs réserves": "Wall them in, take their stores",
   "Vous avez logé les trois habitants d'Orsange à l'écart. Ils ne toussent plus, et ils vivent avec vous.": "You housed the three people of Orsange apart. They no longer cough, and they live among you.",
@@ -948,7 +948,7 @@
   "Les nourrir à votre table": "Feed them at your own table",
   "Faire enlever les bols": "Have the bowls removed",
   "Onze bols vides": "Eleven Empty Bowls",
-  "Vous avez fait pendre Hersende. Les onze orphelins qu'elle nourrissait posent leurs bols vides devant votre porte, sans un mot.": "You had Hersende hanged. The eleven orphans she used to feed set their empty bowls at your door, without a word.",
+  "Vous avez fait pendre la vieille Aveline. Les onze orphelins qu'elle nourrissait posent leurs bols vides devant votre porte, sans un mot.": "You had old Aveline hanged. The eleven orphans she used to feed set their empty bowls at your door, without a word.",
   "Faire payer chaque nom gravé": "Charge for every name carved",
   "Payer le graveur": "Pay the engraver",
   "Interdire de graver": "Forbid the carving",
@@ -967,7 +967,7 @@
   "Vous aviez fait porter du pain sur la vieille route. Il a disparu, et on a laissé du bois coupé à la place.": "You had bread left on the old road. It is gone, and cut wood was left in its place.",
   "Vous avez brûlé les lettres d'Orsange. Un habitant avait reconnu l'écriture de sa sœur.": "You burned the Orsange letters. One of your people had recognised his sister's handwriting.",
   "Vous faites travailler les onze orphelins contre un repas. L'un d'eux est mort, et dix bols attendent devant votre porte.": "You make the eleven orphans work for a meal. One of them died, and ten bowls wait at your door.",
-  "Les onze orphelins mangent à votre table. Ils laissent toujours une place vide, pour Hersende.": "The eleven orphans eat at your table. They always leave one seat empty, for Hersende.",
+  "Les onze orphelins mangent à votre table. Ils laissent toujours une place vide, pour la vieille Aveline.": "The eleven orphans eat at your table. They always leave one seat empty, for old Aveline.",
   "Vous avez fait enlever les bols des orphelins. Ils tendent maintenant leurs mains, sans un mot.": "You had the orphans' bowls removed. They now hold out their hands, without a word.",
   "Vous avez fait payer chaque nom gravé. Le mur porte dix noms, et les autres attendent d'être payés.": "You charged for every name carved. The wall bears ten names, and the others are waiting to be paid for.",
   "Le graveur a écrit les quatre-vingt-trois noms. Un homme a posé la main sur le sien, et il a souri.": "The engraver carved all eighty-three names. A man laid his hand on his own, and smiled.",

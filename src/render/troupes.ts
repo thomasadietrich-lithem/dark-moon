@@ -9,8 +9,9 @@
  *   Pas de bandeau « Victoire » ni « Défaite » (Thomas).
  */
 import type { Ctx } from "./pictos";
+import { dessinerFeuBrasero } from "./brasero_fx";
 
-declare const __TROUPES__: { meta: { u: number; images: Record<string, { w: number; h: number; ax: number; ay: number }> }; images: Record<string, string> };
+declare const __TROUPES__: { meta: { u: number; images: Record<string, { w: number; h: number; ax: number; ay: number; torches?: [number, number][] }> }; images: Record<string, string> };
 
 const U_CARTE = 6;
 const META = __TROUPES__.meta;
@@ -23,10 +24,7 @@ for (const [n, src] of Object.entries(__TROUPES__.images)) {
   im.decode?.().catch(() => {});
   IM[n] = im;
 }
-const TYPE_RANG = ["milice", "soldats", "chevaliers"];
-export function typeAllie(rang: number): string {
-  return TYPE_RANG[Math.min(2, Math.max(0, rang))];
-}
+export { typeAllie } from "../core/rangs";
 
 function hash(n: number): number {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -72,8 +70,21 @@ function sprite(g: Ctx, nom: string, x: number, y: number, flip = false, alpha =
   const h = avecHalo(im);
   const p = h === im ? 0 : (HALO_PAD * m.w) / im.naturalWidth;
   g.drawImage(h, (-m.ax - p) * K, (-m.ay - p) * K, (m.w + 2 * p) * K, (m.h + 2 * p) * K);
+  // D199 (fil TROUPES, 2026-12-27) : le feu des braseros, en tout petit, au bout de chaque torche des brigands
+  if (m.torches && !nom.endsWith("_mort")) {
+    const t = performance.now() / 1000;
+    for (const [tx, ty] of m.torches) {
+      g.save();
+      g.translate((tx - m.ax) * K, (ty - m.ay) * K);
+      g.scale(TORCHE, TORCHE);
+      dessinerFeuBrasero(g, 0, 0, t, Math.round(x * 7 + y * 13 + tx), 0);
+      g.restore();
+    }
+  }
   g.restore();
 }
+/** Taille du feu d'une torche, par rapport à celui d'un brasero (fil TROUPES : « environ 0,16 »). */
+const TORCHE = 0.16;
 
 function porteur(g: Ctx, type: string, x: number, y: number, t: number, alpha = 1, rot = 0): void {
   // 16 images par tour de 1,5 s, fondues l'une dans l'autre
@@ -303,12 +314,37 @@ export function dessinerColonne(
     const rot = type === "betes" ? Math.atan2(dy, dx) - ANGLE_LOUP : 0;
     items.push({ x: hx, y: hy + Math.abs(Math.sin(t * 9 + i)) * -0.6, flip: type === "betes" ? false : dx < 0, rot, nom: `${type}_homme0` });
   }
-  if (avecPorteur) {
-    const [x, y] = pos(0);
-    if (!visible || visible(x, y)) porteur(g, type, x, y, t + graine);
+  // D199 v3 (fil TROUPES, 28/12) : les figurines v3 n'ont plus d'ombre peinte aux pieds ; une ombre ovale douce sous
+  // chaque homme garde le contraste au sol d'avant (jamais rectangulaire)
+  const [px0, py0] = pos(0);
+  const porteurVu = avecPorteur && (!visible || visible(px0, py0));
+  // une seule ombre pour le groupe : sous les pieds du rang de devant, aussi large que le groupe
+  const pieds = porteurVu ? [...items, { x: px0, y: py0 }] : items;
+  if (pieds.length) {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const m of pieds) { x0 = Math.min(x0, m.x); x1 = Math.max(x1, m.x); y0 = Math.min(y0, m.y); y1 = Math.max(y1, m.y); }
+    // D242 (figurines v4 réduites) : marge de l'ombre réduite d'autant
+    ombreGroupe(g, (x0 + x1) / 2, y1 - (y1 - y0) * 0.25 + 1.2, (x1 - x0) / 2 + 8, (y1 - y0) / 2 + 6);
   }
+  if (porteurVu) porteur(g, type, px0, py0, t + graine);
   // ordre par paliers de 4 px (tri stable) : deux hommes proches ne se doublent plus en clignotant (Thomas, 2026-12-17 20 h 35)
   for (const m of items.sort((a, b) => Math.round(a.y / 4) - Math.round(b.y / 4))) sprite(g, m.nom, m.x, m.y, m.flip, 1, m.rot);
+}
+
+/** Ombre ovale douce sous un groupe d'hommes (D199 v3), demi-axes rx et ry en unités de carte. */
+function ombreGroupe(g: Ctx, x: number, y: number, rx: number, ry: number): void {
+  g.save();
+  g.translate(x, y);
+  g.scale(1, Math.max(0.3, Math.min(1, ry / rx)));
+  const o = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+  o.addColorStop(0, "rgba(8,5,12,0.86)");
+  o.addColorStop(0.7, "rgba(8,5,12,0.65)");
+  o.addColorStop(1, "rgba(8,5,12,0)");
+  g.fillStyle = o;
+  g.beginPath();
+  g.arc(0, 0, rx, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
 }
 
 /** Crânes de force sous la bande. */
@@ -812,4 +848,88 @@ export function barque(g: Ctx, x: number, y: number, dx: number, dy: number, t: 
   g.fillStyle = "#e2b64a";
   g.beginPath(); g.arc(mx + 4.6, my - 17.5, 2.2, Math.PI * 0.3, Math.PI * 1.7); g.arc(mx + 5.6, my - 17.5, 1.7, Math.PI * 1.6, Math.PI * 0.4, true); g.fill();
   g.restore();
+}
+
+/**
+ * D237 (fil TROUPES, accord de Thomas le 2026-12-28 : « Ok ») : relève des morts de la Fossoyeuse, environ 4 s.
+ * Les corps pâlissent et une lueur bleu pâle s'allume au sol ; chaque squelette sort de terre à la place d'un corps,
+ * toutes les 0,22 s, avec quelques mottes ; puis l'étendard se dresse et flotte ; la lueur s'éteint et l'escouade
+ * reprend sa place. `age` en secondes depuis le début ; x, y = pied du porte-étendard.
+ */
+export const RELEVE = { lueur: 0.5, pas: 0.22, sortie: 0.55, etendard: 0.6, flotte: 1.2, extinction: 0.5 };
+
+/** Durée totale de la relève pour n hommes. */
+export function dureeReleve(n: number): number {
+  const R = RELEVE;
+  return R.lueur + R.pas * Math.max(0, n - 1) + R.sortie + R.etendard + R.flotte + R.extinction;
+}
+
+/** Place du i-ème homme autour du porte-étendard (petit groupe serré, toujours le même pour une graine). */
+function placeReleve(i: number, graine: number): [number, number] {
+  const a = i * 2.39996 + graine;
+  const r = 5 + 3.2 * Math.sqrt(i + 1);
+  return [Math.cos(a) * r * 1.4, Math.sin(a) * r * 0.55 + 1.5];
+}
+
+/** Dessine `nom` qui sort de terre : seul le haut de l'image, qui grandit (p de 0 à 1), coupé au niveau du sol. */
+function sortDeTerre(g: Ctx, nom: string, x: number, y: number, p: number, flip = false): void {
+  const m = META.images[nom];
+  if (!m) return;
+  const h = m.ay * K;
+  g.save();
+  g.beginPath();
+  g.rect(x - 60, y - h - 60, 120, h + 60 + 0.5);
+  g.clip();
+  sprite(g, nom, x, y + (1 - p) * h, flip);
+  g.restore();
+}
+
+export function dessinerReleve(g: Ctx, x: number, y: number, n: number, age: number, graine: number): void {
+  const R = RELEVE;
+  const fin = dureeReleve(n);
+  if (age < 0 || age >= fin) return;
+  // lueur ovale au sol : s'allume en 0,5 s, s'éteint sur la fin
+  const on = Math.min(1, age / R.lueur) * Math.min(1, Math.max(0, (fin - age) / R.extinction));
+  if (on > 0) {
+    g.save();
+    g.translate(x, y + 1);
+    g.scale(1, 0.38);
+    const r = 34 + 4 * Math.sin(age * 5);
+    const lu = g.createRadialGradient(0, 0, 0, 0, 0, r);
+    lu.addColorStop(0, `rgba(170,215,255,${(0.55 * on).toFixed(3)})`);
+    lu.addColorStop(1, "rgba(120,170,255,0)");
+    g.fillStyle = lu;
+    g.fillRect(-r, -r, 2 * r, 2 * r);
+    g.restore();
+  }
+  const pale = 1 - 0.5 * Math.min(1, age / R.lueur);
+  for (let i = 0; i < n; i++) {
+    const [dx, dy] = placeReleve(i, graine);
+    const t0 = R.lueur + R.pas * i;
+    const flip = hash(graine * 31 + i) < 0.5;
+    if (age < t0) { sprite(g, "soldats_mort", x + dx, y + dy, flip, pale); continue; }
+    const p = Math.min(1, (age - t0) / R.sortie);
+    if (p < 1) {
+      // mottes brunes projetées pendant la sortie (7 au plus)
+      g.save();
+      g.fillStyle = "#5a3f26";
+      for (let k = 0; k < 7; k++) {
+        const s = hash(graine * 97 + i * 13 + k);
+        const vx = (s - 0.5) * 18, vy = -10 - 12 * hash(s * 71 + k);
+        const q = p * 1.2;
+        g.globalAlpha = (1 - p) * 0.9;
+        g.beginPath();
+        g.arc(x + dx + vx * q, y + dy + vy * q + 22 * q * q, 0.9 + hash(k + s) * 0.8, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.restore();
+    }
+    sortDeTerre(g, "fideles_homme0", x + dx, y + dy, p, flip);
+  }
+  const tb = R.lueur + R.pas * Math.max(0, n - 1) + R.sortie;
+  if (age >= tb) {
+    const p = Math.min(1, (age - tb) / R.etendard);
+    if (p < 1) sortDeTerre(g, "fideles_porteur0", x, y, p);
+    else porteur(g, "fideles", x, y, age);
+  }
 }

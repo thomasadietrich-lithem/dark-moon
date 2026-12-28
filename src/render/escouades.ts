@@ -6,26 +6,28 @@
 import { ajouterPictos, type Ctx } from "./pictos";
 import { avecHalo, socleTroupe } from "./troupes";
 
-declare const __ESCOUADES__: { meta: { u: number; phases: number; rangs: Record<string, { w: number; h: number; ax: number; ay: number; hommes: number }> }; images: Record<string, string[]> };
+type MetaRang = { w: number; h: number; ax: number; ay: number; hommes: number };
+declare const __ESCOUADES__: { meta: { u: number; phases: number; rangs: Record<string, MetaRang>; morts: Record<string, MetaRang> }; images: Record<string, string[]>; morts: Record<string, string[]> };
 
 /** Un pas de soldat vaut 6 unités de carte : la bannière se voit bien, même en vue d'ensemble. */
 const U_CARTE = 6;
 const META = __ESCOUADES__.meta;
 const K = U_CARTE / META.u; // unités de carte par pixel d'image
+const charger = (src: string): HTMLImageElement => {
+  const im = new Image();
+  im.src = src;
+  im.decode?.().catch(() => {});
+  return im;
+};
 const IMAGES: Record<number, HTMLImageElement[]> = {};
+// D27 (Thomas, 2026-12-27 18 h 25 : « TB ») : morts relevés par la Fossoyeuse, squelettes sous notre étendard bleu (fil TROUPES)
+const IMAGES_MORTS: Record<number, HTMLImageElement[]> = {};
 for (const r of [1, 2, 3]) {
-  IMAGES[r] = __ESCOUADES__.images[r].map((src) => {
-    const im = new Image();
-    im.src = src;
-    im.decode?.().catch(() => {});
-    return im;
-  });
+  IMAGES[r] = __ESCOUADES__.images[r].map(charger);
+  IMAGES_MORTS[r] = __ESCOUADES__.morts[r].map(charger);
 }
 
-/** Rang affiché (1 à 3) à partir du rang de recherche (0 à 2). */
-export function rangDe(rangMilitaire: number): number {
-  return Math.min(3, Math.max(1, rangMilitaire + 1));
-}
+export { rangDe } from "../core/rangs";
 
 /** Rectangle de l'escouade sur la carte (pour toucher) ; x, y = pied du porte-étendard. */
 export function boiteEscouade(rang: number, x: number, y: number): { x0: number; y0: number; x1: number; y1: number } {
@@ -34,9 +36,9 @@ export function boiteEscouade(rang: number, x: number, y: number): { x0: number;
 }
 
 /** Dessine une escouade, coordonnées de carte. */
-export function dessinerEscouade(g: Ctx, rang: number, x: number, y: number, t: number, decalage: number): void {
-  const m = META.rangs[rang];
-  const ims = IMAGES[rang];
+export function dessinerEscouade(g: Ctx, rang: number, x: number, y: number, t: number, decalage: number, mort = false): void {
+  const m = mort ? META.morts[rang] : META.rangs[rang];
+  const ims = mort ? IMAGES_MORTS[rang] : IMAGES[rang];
   const ph = (t * 4 + decalage) % META.phases;
   const k = Math.floor(ph);
   const a = ims[k];

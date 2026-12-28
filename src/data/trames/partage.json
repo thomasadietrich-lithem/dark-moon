@@ -1,6 +1,6 @@
 {
  "id": "partage",
- "revision": 1,
+ "revision": 3,
  "famille": "etendre",
  "rythme": "crescendo",
  "titre": "Le partage",
@@ -209,7 +209,7 @@
     1,
     5
    ],
-   "tx": "Anselin a déplacé une borne de trente pas, pour nourrir ses quatre enfants. La loi du vieux seigneur lui fait couper la main.",
+   "tx": "Le fermier Baudouin a déplacé une borne de trente pas, pour nourrir ses quatre enfants. La loi du vieux seigneur lui fait couper la main.",
    "o": [
     [
      "Appliquer la loi et saisir son champ",
@@ -224,7 +224,7 @@
        "nou": 16
       },
       "retour": {
-       "texte": "Vous avez fait couper la main d'Anselin. Il ne peut plus labourer, et ses enfants mendient.",
+       "texte": "Vous avez fait couper la main du fermier Baudouin. Il ne peut plus labourer, et ses enfants mendient.",
        "jours": [
         30,
         45
@@ -247,7 +247,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Vous avez payé le terrain d'Anselin. Il a remis la borne à sa place, et ses enfants mangent.",
+       "texte": "Vous avez payé le terrain du fermier Baudouin. Il a remis la borne à sa place, et ses enfants mangent.",
        "jours": [
         30,
         45
@@ -270,7 +270,7 @@
       "role": "pire",
       "morts": 1,
       "retour": {
-       "texte": "Vous n'avez rien dit pour la borne d'Anselin. D'autres fermiers ont déplacé la leur, et l'un d'eux a été tué.",
+       "texte": "Vous n'avez rien dit pour la borne du fermier Baudouin. D'autres fermiers ont déplacé la leur, et l'un d'eux a été tué.",
        "jours": [
         30,
         45
@@ -288,17 +288,17 @@
   },
   {
    "id": "pa_odile",
-   "t": "La maison d'Odile",
+   "t": "La maison de la veuve Flore",
    "th": "com",
    "ty": "K",
    "an": [
     1,
     5
    ],
-   "tx": "Odile refuse de céder sa maison, au milieu des terres du partage. Son mari et ses deux fils sont enterrés dans le jardin.",
+   "tx": "La veuve Flore refuse de céder sa maison, au milieu des terres du partage. Son mari et ses deux fils sont enterrés dans le jardin.",
    "o": [
     [
-     "Brûler la maison d'Odile",
+     "Brûler la maison de la veuve Flore",
      {},
      {
       "p": 2
@@ -310,7 +310,7 @@
       },
       "morts": 1,
       "retour": {
-       "texte": "Vous avez fait brûler la maison d'Odile. Elle est morte de froid, couchée sur la tombe de ses fils.",
+       "texte": "Vous avez fait brûler la maison de la veuve Flore. Elle est morte de froid, couchée sur la tombe de ses fils.",
        "jours": [
         30,
         45
@@ -333,7 +333,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Vous avez laissé sa maison à Odile. Elle a signé, et elle fleurit les trois tombes.",
+       "texte": "Vous avez laissé sa maison à la veuve Flore. Elle a signé, et elle fleurit les trois tombes.",
        "jours": [
         30,
         45
@@ -354,7 +354,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Vous attendiez la mort d'Odile, et elle l'a appris. Elle ne sort plus, et ses voisins vous insultent.",
+       "texte": "Vous attendiez la mort de la veuve Flore, et elle l'a appris. Elle ne sort plus, et ses voisins vous insultent.",
        "jours": [
         30,
         45
@@ -534,14 +534,14 @@
   },
   {
    "id": "pa_enfants",
-   "t": "Les enfants d'Anselin",
+   "t": "Les enfants du fermier Baudouin",
    "th": "com",
    "ty": "C",
    "an": [
     1,
     5
    ],
-   "tx": "Depuis que vous avez fait couper la main d'Anselin, ses quatre enfants cherchent du travail. Le plus petit a cinq ans.",
+   "tx": "Depuis que vous avez fait couper la main du fermier Baudouin, ses quatre enfants cherchent du travail. Le plus petit a cinq ans.",
    "o": [
     [
      "Les envoyer porter du bois",
@@ -555,7 +555,7 @@
        "bois": 12
       },
       "retour": {
-       "texte": "Le plus petit des enfants d'Anselin est tombé sous son fagot. Il a cinq ans, et il ne se relève plus.",
+       "texte": "Le plus petit des enfants du fermier Baudouin est tombé sous son fagot. Il a cinq ans, et il ne se relève plus.",
        "jours": [
         15,
         30
@@ -578,7 +578,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Vous nourrissez les enfants d'Anselin. L'aînée apprend à son père à écrire de l'autre main.",
+       "texte": "Vous nourrissez les enfants du fermier Baudouin. L'aînée apprend à son père à écrire de l'autre main.",
        "jours": [
         15,
         30
@@ -595,7 +595,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Vous avez renvoyé les enfants d'Anselin chez leur père. Ils mendient à quatre, et ils partagent un seul manteau.",
+       "texte": "Vous avez renvoyé les enfants du fermier Baudouin chez leur père. Ils mendient à quatre, et ils partagent un seul manteau.",
        "jours": [
         15,
         30
@@ -764,22 +764,22 @@
   "Tenir onze régions pour le partage, citadelle comprise": "Hold eleven regions for the sharing, citadel included",
   "Détruire la bande qui attaque vos frontières": "Destroy the band attacking your borders",
   "Détruire la bande qui marche sur la citadelle avant le partage": "Destroy the band marching on the citadel before the sharing",
-  "Vous avez fait couper la main d'Anselin. Il ne peut plus labourer, et ses enfants mendient.": "You had Anselin's hand cut off. He can no longer plough, and his children beg.",
+  "Vous avez fait couper la main du fermier Baudouin. Il ne peut plus labourer, et ses enfants mendient.": "You had Farmer Baudouin's hand cut off. He can no longer plough, and his children beg.",
   "Appliquer la loi et saisir son champ": "Apply the law and seize his field",
-  "Vous avez payé le terrain d'Anselin. Il a remis la borne à sa place, et ses enfants mangent.": "You paid for Anselin's land. He put the marker back, and his children eat.",
+  "Vous avez payé le terrain du fermier Baudouin. Il a remis la borne à sa place, et ses enfants mangent.": "You paid for Farmer Baudouin's land. He put the marker back, and his children eat.",
   "Payer le terrain à sa place": "Pay for the land yourself",
-  "Vous n'avez rien dit pour la borne d'Anselin. D'autres fermiers ont déplacé la leur, et l'un d'eux a été tué.": "You said nothing about Anselin's marker. Other farmers moved theirs, and one of them was killed.",
+  "Vous n'avez rien dit pour la borne du fermier Baudouin. D'autres fermiers ont déplacé la leur, et l'un d'eux a été tué.": "You said nothing about Farmer Baudouin's marker. Other farmers moved theirs, and one of them was killed.",
   "Fermer les yeux": "Look the other way",
   "La borne déplacée": "The Moved Marker",
-  "Anselin a déplacé une borne de trente pas, pour nourrir ses quatre enfants. La loi du vieux seigneur lui fait couper la main.": "Anselin moved a marker by thirty paces to feed his four children. The old lord's law says his hand must be cut off.",
-  "Vous avez fait brûler la maison d'Odile. Elle est morte de froid, couchée sur la tombe de ses fils.": "You had Odile's house burned down. She died of cold, lying on her sons' grave.",
-  "Brûler la maison d'Odile": "Burn down Odile's house",
-  "Vous avez laissé sa maison à Odile. Elle a signé, et elle fleurit les trois tombes.": "You let Odile keep her house. She signed, and she puts flowers on the three graves.",
+  "Le fermier Baudouin a déplacé une borne de trente pas, pour nourrir ses quatre enfants. La loi du vieux seigneur lui fait couper la main.": "Farmer Baudouin moved a marker by thirty paces to feed his four children. The old lord's law says his hand must be cut off.",
+  "Vous avez fait brûler la maison de la veuve Flore. Elle est morte de froid, couchée sur la tombe de ses fils.": "You had Widow Flore's house burned down. She died of cold, lying on her sons' grave.",
+  "Brûler la maison de la veuve Flore": "Burn down Widow Flore's house",
+  "Vous avez laissé sa maison à la veuve Flore. Elle a signé, et elle fleurit les trois tombes.": "You let Widow Flore keep her house. She signed, and she puts flowers on the three graves.",
   "Lui laisser la maison à vie": "Let her keep it for life",
-  "Vous attendiez la mort d'Odile, et elle l'a appris. Elle ne sort plus, et ses voisins vous insultent.": "You were waiting for Odile to die, and she found out. She no longer goes out, and her neighbours insult you.",
+  "Vous attendiez la mort de la veuve Flore, et elle l'a appris. Elle ne sort plus, et ses voisins vous insultent.": "You were waiting for Widow Flore to die, and she found out. She no longer goes out, and her neighbours insult you.",
   "Attendre qu'elle meure": "Wait for her to die",
-  "La maison d'Odile": "Odile's House",
-  "Odile refuse de céder sa maison, au milieu des terres du partage. Son mari et ses deux fils sont enterrés dans le jardin.": "Odile refuses to give up her house, in the middle of the land to be shared. Her husband and two sons are buried in the garden.",
+  "La maison de la veuve Flore": "Widow Flore's House",
+  "La veuve Flore refuse de céder sa maison, au milieu des terres du partage. Son mari et ses deux fils sont enterrés dans le jardin.": "Widow Flore refuses to give up her house, in the middle of the land to be shared. Her husband and two sons are buried in the garden.",
   "Vous avez envoyé six orphelins vivre seuls. Quatre sont revenus, et deux sont morts.": "You sent six orphans to live alone. Four came back, and two died.",
   "Envoyer les orphelins seuls": "Send the orphans alone",
   "Une famille vit avec les six orphelins, grâce à votre or. L'aîné apprend à labourer.": "A family lives with the six orphans, thanks to your gold. The eldest is learning to plough.",
@@ -796,8 +796,8 @@
   "Les envoyer porter du bois": "Send them to carry wood",
   "Les nourrir sans travail": "Feed them without work",
   "Les renvoyer chez leur père": "Send them back to their father",
-  "Les enfants d'Anselin": "Anselin's Children",
-  "Depuis que vous avez fait couper la main d'Anselin, ses quatre enfants cherchent du travail. Le plus petit a cinq ans.": "Since you had Anselin's hand cut off, his four children have been looking for work. The youngest is five.",
+  "Les enfants du fermier Baudouin": "Farmer Baudouin's Children",
+  "Depuis que vous avez fait couper la main du fermier Baudouin, ses quatre enfants cherchent du travail. Le plus petit a cinq ans.": "Since you had Farmer Baudouin's hand cut off, his four children have been looking for work. The youngest is five.",
   "Les obliger à veiller sans lumière": "Make them watch without light",
   "Payer les lanternes": "Pay for the lanterns",
   "Refuser leur aide": "Refuse their help",
@@ -812,9 +812,9 @@
   "Un notaire a reconnu l'écriture de votre faux testament. Le copiste a été pendu, et il n'a pas donné votre nom.": "A notary recognised the hand in your forged will. The copyist was hanged, and he did not give your name.",
   "Le copiste tient maintenant vos registres. Il a trouvé deux erreurs, et il vous les a montrées.": "The copyist now keeps your registers. He found two mistakes, and he showed them to you.",
   "Vous avez livré le copiste au bourreau. Il a écrit une lettre avant de mourir, et elle parle de vous.": "You handed the copyist to the hangman. He wrote a letter before he died, and it speaks of you.",
-  "Le plus petit des enfants d'Anselin est tombé sous son fagot. Il a cinq ans, et il ne se relève plus.": "The youngest of Anselin's children fell under his bundle of wood. He is five, and he cannot get up.",
-  "Vous nourrissez les enfants d'Anselin. L'aînée apprend à son père à écrire de l'autre main.": "You feed Anselin's children. The eldest is teaching her father to write with his other hand.",
-  "Vous avez renvoyé les enfants d'Anselin chez leur père. Ils mendient à quatre, et ils partagent un seul manteau.": "You sent Anselin's children back to their father. The four of them beg, and share a single coat.",
+  "Le plus petit des enfants du fermier Baudouin est tombé sous son fagot. Il a cinq ans, et il ne se relève plus.": "The youngest of Farmer Baudouin's children fell under his bundle of wood. He is five, and he cannot get up.",
+  "Vous nourrissez les enfants du fermier Baudouin. L'aînée apprend à son père à écrire de l'autre main.": "You feed Farmer Baudouin's children. The eldest is teaching her father to write with his other hand.",
+  "Vous avez renvoyé les enfants du fermier Baudouin chez leur père. Ils mendient à quatre, et ils partagent un seul manteau.": "You sent Farmer Baudouin's children back to their father. The four of them beg, and share a single coat.",
   "Les paysans veillent sans lumière sur vos frontières. L'un d'eux a blessé son propre frère, dans le noir.": "The farmers watch your borders without light. One of them wounded his own brother in the dark.",
   "Les lanternes des paysans brillent sur toutes vos frontières. Des voyageurs les ont suivies, et ils veulent rester.": "The farmers' lanterns shine along all your borders. Travellers followed them, and they want to stay.",
   "Vous avez refusé l'aide des paysans. Une borne a été déplacée cette nuit, et personne n'a rien vu.": "You refused the farmers' help. A marker was moved last night, and no one saw a thing.",

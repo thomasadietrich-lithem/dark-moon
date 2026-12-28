@@ -88,6 +88,8 @@ function prixDe(l: Ligne, n: number, age: number): Prix {
     // passer à l'âge N : la ressource de l'âge N-1 et de l'or, en crescendo
     // coûts divisés par deux (Thomas, 2026-12-17), puis à la taille des réserves (fiche rythme, 2026-12-18 : avant,
     // l'âge IV demandait 50 pierre pour 40 de place au plus, et l'âge V 60 fer pour 20)
+    // Prix de l'Âge IV (Thomas, 2026-12-27 18 h 30 : « ok pour les prix d'age », fil EQUILIBRAGE) : remplace 70 or + 10 pierres
+    if (age === 4) return { or: 40, bois: 30, argile: 15, pierre: 10 };
     return { or: [0, 0, 15, 40, 70, 110][age], [RESSOURCE_AGE[age - 1]]: [0, 0, 15, 10, 10, 5][age] }; // C355 (Thomas, 2026-12-20 10 h 32) : Âge III = 10 briques, IV = 10 pierre, V = 5 fer, un peu moins d'or // C334 : Âge III = 50 or + 15 briques, Âge IV = 90 or + 15 pierre
   }
   // C273 (Thomas, 2026-12-19) : la recherche Élevage I coûte 10 or

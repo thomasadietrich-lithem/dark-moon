@@ -1,6 +1,6 @@
 {
  "id": "tour",
- "revision": 1,
+ "revision": 2,
  "famille": "batir",
  "rythme": "grand_projet",
  "titre": "La tour de trop",
@@ -237,7 +237,7 @@
        "bois": 12
       },
       "retour": {
-       "texte": "Vous avez pris les plans de la tour chez Gerbert. Il vient chaque jour dire aux maçons qu'il manque une page.",
+       "texte": "Vous avez pris les plans de la tour chez le vieux Gerbert. Il vient chaque jour dire aux maçons qu'il manque une page.",
        "jours": [
         15,
         30
@@ -256,7 +256,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Gerbert est venu vérifier vos murs avec ses plans. Il a évité une erreur, et du bois a été économisé.",
+       "texte": "Le vieux Gerbert est venu vérifier vos murs avec ses plans. Il a évité une erreur, et du bois a été économisé.",
        "jours": [
         15,
         30
@@ -277,7 +277,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Vous bâtissez sans les plans de Gerbert. Un mur était de travers, et il a fallu le refaire.",
+       "texte": "Vous bâtissez sans les plans du vieux Gerbert. Un mur était de travers, et il a fallu le refaire.",
        "jours": [
         15,
         30
@@ -301,10 +301,10 @@
     1,
     5
    ],
-   "tx": "Les maçons croient qu'une tour tient seulement si on y emmure quelqu'un. Ils ont choisi Aliette, la femme du plus jeune d'entre eux.",
+   "tx": "Les maçons croient qu'une tour tient seulement si on y emmure quelqu'un. Ils ont choisi la jeune Aliette, la femme du plus jeune d'entre eux.",
    "o": [
     [
-     "Laisser emmurer Aliette",
+     "Laisser emmurer la jeune Aliette",
      {},
      {
       "p": 2
@@ -317,7 +317,7 @@
       },
       "morts": 1,
       "retour": {
-       "texte": "Vous avez laissé emmurer Aliette dans la tour. Son mari a posé la dernière pierre, puis il a quitté le chantier.",
+       "texte": "Vous avez laissé emmurer la jeune Aliette dans la tour. Son mari a posé la dernière pierre, puis il a quitté le chantier.",
        "jours": [
         30,
         45
@@ -340,7 +340,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Vous avez payé de vraies fondations. La tour tient, et Aliette apporte le repas aux maçons.",
+       "texte": "Vous avez payé de vraies fondations. La tour tient, et la jeune Aliette apporte le repas aux maçons.",
        "jours": [
         30,
         45
@@ -361,7 +361,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Vous n'avez rien dit aux maçons. Aliette s'est enfuie de nuit, et personne ne l'a revue.",
+       "texte": "Vous n'avez rien dit aux maçons. La jeune Aliette s'est enfuie de nuit, et personne ne l'a revue.",
        "jours": [
         30,
         45
@@ -463,10 +463,10 @@
     1,
     5
    ],
-   "tx": "Aubin a neuf ans, et il grimpe là où aucun homme ne passe. Grâce à lui, le chantier irait deux fois plus vite. Il a déjà glissé une fois.",
+   "tx": "Le petit Aubin, neuf ans, grimpe là où aucun homme ne passe. Grâce à lui, le chantier irait deux fois plus vite. Il a déjà glissé une fois.",
    "o": [
     [
-     "Laisser Aubin grimper",
+     "Laisser le petit Aubin grimper",
      {},
      {
       "p": 2
@@ -479,7 +479,7 @@
       },
       "morts": 1,
       "retour": {
-       "texte": "Vous avez laissé grimper Aubin. Il est tombé du quatrième étage, et il est mort.",
+       "texte": "Vous avez laissé grimper le petit Aubin. Il est tombé du quatrième étage, et il est mort.",
        "jours": [
         30,
         45
@@ -502,7 +502,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Vous avez payé un charpentier à la place d'Aubin. L'enfant lui passe ses outils, depuis le sol.",
+       "texte": "Vous avez payé un charpentier à la place du petit Aubin. L'enfant lui passe ses outils, depuis le sol.",
        "jours": [
         30,
         45
@@ -523,7 +523,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Vous avez renvoyé Aubin. Il est revenu grimper la nuit, seul, et il s'est cassé les deux jambes.",
+       "texte": "Vous avez renvoyé le petit Aubin. Il est revenu grimper la nuit, seul, et il s'est cassé les deux jambes.",
        "jours": [
         30,
         45
@@ -705,7 +705,7 @@
     1,
     5
    ],
-   "tx": "La tour fait de l'ombre au champ de Guillemette, et son blé ne pousse plus. Elle ne vous demande pas d'or, mais du soleil.",
+   "tx": "La tour fait de l'ombre au champ de la fermière Guillemette, et son blé ne pousse plus. Elle ne vous demande pas d'or, mais du soleil.",
    "o": [
     [
      "Couper son blé et prendre le champ",
@@ -719,7 +719,7 @@
        "nou": 14
       },
       "retour": {
-       "texte": "Vous avez pris le champ de Guillemette. Elle s'assoit chaque jour à la limite de l'ombre.",
+       "texte": "Vous avez pris le champ de la fermière Guillemette. Elle s'assoit chaque jour à la limite de l'ombre.",
        "jours": [
         15,
         30
@@ -739,7 +739,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Guillemette a son nouveau champ, en plein soleil. Elle vous apporte la première gerbe de blé.",
+       "texte": "La fermière Guillemette a son nouveau champ, en plein soleil. Elle vous apporte la première gerbe de blé.",
        "jours": [
         15,
         30
@@ -760,7 +760,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Vous avez dit à Guillemette d'attendre l'été. L'ombre de la tour a encore grandi.",
+       "texte": "Vous avez dit à la fermière Guillemette d'attendre l'été. L'ombre de la tour a encore grandi.",
        "jours": [
         15,
         30
@@ -780,7 +780,7 @@
     1,
     5
    ],
-   "tx": "Vous avez laissé emmurer Aliette. Depuis, les ouvriers entendent chanter dans le mur, et plus personne ne veut dormir dans la tour.",
+   "tx": "Vous avez laissé emmurer la jeune Aliette. Depuis, les ouvriers entendent chanter dans le mur, et plus personne ne veut dormir dans la tour.",
    "o": [
     [
      "Couvrir le chant avec des tambours",
@@ -803,7 +803,7 @@
      }
     ],
     [
-     "Ouvrir le mur, enterrer Aliette",
+     "Ouvrir le mur, enterrer la jeune Aliette",
      {
       "or": 6
      },
@@ -813,7 +813,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Vous avez fait ouvrir le mur, et Aliette a une tombe. Son mari est revenu, et il a semé des fleurs.",
+       "texte": "Vous avez fait ouvrir le mur, et la jeune Aliette a une tombe. Son mari est revenu, et il a semé des fleurs.",
        "jours": [
         15,
         30
@@ -830,7 +830,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Vous avez dit que la voix d'Aliette était le vent. Les ouvriers répondent maintenant à ses chansons.",
+       "texte": "Vous avez dit que la voix de la jeune Aliette était le vent. Les ouvriers répondent maintenant à ses chansons.",
        "jours": [
         15,
         30
@@ -1007,27 +1007,27 @@
   "Bâtir sans les plans": "Build without the plans",
   "Vingt ans sans toit": "Twenty Years Without a Roof",
   "Le vieux Gerbert a commencé cette tour il y a vingt ans. Son fils y est tombé, et il n'a jamais rendu les plans.": "Old Gerbert began this tower twenty years ago. His son fell from it, and he never gave back the plans.",
-  "Vous avez laissé emmurer Aliette dans la tour. Son mari a posé la dernière pierre, puis il a quitté le chantier.": "You let Aliette be walled up in the tower. Her husband laid the last stone, then left the site.",
-  "Laisser emmurer Aliette": "Let them wall up Aliette",
-  "Vous avez payé de vraies fondations. La tour tient, et Aliette apporte le repas aux maçons.": "You paid for proper foundations. The tower stands, and Aliette brings the masons their meals.",
+  "Vous avez laissé emmurer la jeune Aliette dans la tour. Son mari a posé la dernière pierre, puis il a quitté le chantier.": "You let young Aliette be walled up in the tower. Her husband laid the last stone, then left the site.",
+  "Laisser emmurer la jeune Aliette": "Let them wall up young Aliette",
+  "Vous avez payé de vraies fondations. La tour tient, et la jeune Aliette apporte le repas aux maçons.": "You paid for proper foundations. The tower stands, and young Aliette brings the masons their meals.",
   "Payer de vraies fondations": "Pay for proper foundations",
-  "Vous n'avez rien dit aux maçons. Aliette s'est enfuie de nuit, et personne ne l'a revue.": "You said nothing to the masons. Aliette fled in the night, and nobody has seen her since.",
+  "Vous n'avez rien dit aux maçons. La jeune Aliette s'est enfuie de nuit, et personne ne l'a revue.": "You said nothing to the masons. Young Aliette fled in the night, and nobody has seen her since.",
   "Ne pas vous en mêler": "Stay out of it",
   "Quelqu'un dans le mur": "Someone in the Wall",
-  "Les maçons croient qu'une tour tient seulement si on y emmure quelqu'un. Ils ont choisi Aliette, la femme du plus jeune d'entre eux.": "The masons believe a tower only stands if someone is walled up inside. They have chosen Aliette, the wife of the youngest mason.",
+  "Les maçons croient qu'une tour tient seulement si on y emmure quelqu'un. Ils ont choisi la jeune Aliette, la femme du plus jeune d'entre eux.": "The masons believe a tower only stands if someone is walled up inside. They have chosen young Aliette, the wife of the youngest mason.",
   "Prendre les lits": "Take the beds",
   "Acheter du bois sec": "Buy dry timber",
   "Bâtir avec du bois humide": "Build with damp timber",
   "Les lits des malades": "The Sickbeds",
   "Le bois sec manque pour le deuxième étage. Les charpentiers proposent de prendre les lits des malades, qui dormiraient par terre.": "There is no dry timber for the second floor. The carpenters suggest taking the beds of the sick, who would sleep on the ground.",
-  "Vous avez laissé grimper Aubin. Il est tombé du quatrième étage, et il est mort.": "You let Aubin climb. He fell from the fourth floor and died.",
-  "Laisser Aubin grimper": "Let Aubin climb",
-  "Vous avez payé un charpentier à la place d'Aubin. L'enfant lui passe ses outils, depuis le sol.": "You paid a carpenter instead of Aubin. The boy hands him his tools, from the ground.",
+  "Vous avez laissé grimper le petit Aubin. Il est tombé du quatrième étage, et il est mort.": "You let young Aubin climb. He fell from the fourth floor and died.",
+  "Laisser le petit Aubin grimper": "Let young Aubin climb",
+  "Vous avez payé un charpentier à la place du petit Aubin. L'enfant lui passe ses outils, depuis le sol.": "You paid a carpenter instead of young Aubin. The boy hands him his tools, from the ground.",
   "Payer des cordes et un vrai charpentier": "Pay for ropes and a real carpenter",
-  "Vous avez renvoyé Aubin. Il est revenu grimper la nuit, seul, et il s'est cassé les deux jambes.": "You sent Aubin away. He came back to climb at night, alone, and broke both his legs.",
+  "Vous avez renvoyé le petit Aubin. Il est revenu grimper la nuit, seul, et il s'est cassé les deux jambes.": "You sent young Aubin away. He came back to climb at night, alone, and broke both his legs.",
   "Le renvoyer sans rien dire": "Send him away without a word",
   "L'enfant sur les poutres": "The Child on the Beams",
-  "Aubin a neuf ans, et il grimpe là où aucun homme ne passe. Grâce à lui, le chantier irait deux fois plus vite. Il a déjà glissé une fois.": "Aubin is nine, and he climbs where no man can go. With him, the work would go twice as fast. He has already slipped once.",
+  "Le petit Aubin, neuf ans, grimpe là où aucun homme ne passe. Grâce à lui, le chantier irait deux fois plus vite. Il a déjà glissé une fois.": "Young Aubin, aged nine, climbs where no man can go. With him, the work would go twice as fast. He has already slipped once.",
   "Prendre la part des vieux": "Take the old people's share",
   "Nourrir tout le monde": "Feed everyone",
   "Refuser aux maçons": "Refuse the masons",
@@ -1045,12 +1045,12 @@
   "Lui donner un autre champ": "Give her another field",
   "Lui dire d'attendre l'été": "Tell her to wait for summer",
   "L'ombre sur le champ": "The Shadow on the Field",
-  "La tour fait de l'ombre au champ de Guillemette, et son blé ne pousse plus. Elle ne vous demande pas d'or, mais du soleil.": "The tower casts its shadow over Guillemette's field, and her wheat no longer grows. She does not ask you for gold, only for sunlight.",
+  "La tour fait de l'ombre au champ de la fermière Guillemette, et son blé ne pousse plus. Elle ne vous demande pas d'or, mais du soleil.": "The tower casts its shadow over Farmer Guillemette's field, and her wheat no longer grows. She does not ask you for gold, only for sunlight.",
   "Couvrir le chant avec des tambours": "Drown the singing with drums",
-  "Ouvrir le mur, enterrer Aliette": "Open the wall and bury Aliette",
+  "Ouvrir le mur, enterrer la jeune Aliette": "Open the wall and bury young Aliette",
   "Dire que c'est le vent": "Say it is the wind",
   "La voix dans le mur": "The Voice in the Wall",
-  "Vous avez laissé emmurer Aliette. Depuis, les ouvriers entendent chanter dans le mur, et plus personne ne veut dormir dans la tour.": "You let Aliette be walled up. Since then, the workers have heard singing in the wall, and nobody will sleep in the tower.",
+  "Vous avez laissé emmurer la jeune Aliette. Depuis, les ouvriers entendent chanter dans le mur, et plus personne ne veut dormir dans la tour.": "You let young Aliette be walled up. Since then, the workers have heard singing in the wall, and nobody will sleep in the tower.",
   "Vendre les places autour du feu": "Sell places around the fire",
   "Offrir le bois du feu": "Provide the wood for the fire",
   "Interdire le feu": "Forbid the fire",
@@ -1062,21 +1062,21 @@
   "Les corbeaux du dernier étage": "The Crows on the Top Floor",
   "Des corbeaux nichent dans la tour. Ils s'envolent une heure avant chaque attaque, mais ils mangent les semences.": "Crows are nesting in the tower. They take flight an hour before every attack, but they eat the seed grain.",
   "La tour a cinq étages, et un toit. Tout le pays la voit, et vous connaissez le prix de chaque marche.": "The tower has five floors and a roof. The whole land can see it, and you know the price of every step.",
-  "Vous avez pris les plans de la tour chez Gerbert. Il vient chaque jour dire aux maçons qu'il manque une page.": "You took the tower plans from Gerbert's house. He comes every day to tell the masons a page is missing.",
-  "Gerbert est venu vérifier vos murs avec ses plans. Il a évité une erreur, et du bois a été économisé.": "Gerbert came to check your walls against his plans. He prevented a mistake, and wood was saved.",
-  "Vous bâtissez sans les plans de Gerbert. Un mur était de travers, et il a fallu le refaire.": "You are building without Gerbert's plans. A wall was crooked, and it had to be redone.",
+  "Vous avez pris les plans de la tour chez le vieux Gerbert. Il vient chaque jour dire aux maçons qu'il manque une page.": "You took the tower plans from old Gerbert's house. He comes every day to tell the masons a page is missing.",
+  "Le vieux Gerbert est venu vérifier vos murs avec ses plans. Il a évité une erreur, et du bois a été économisé.": "Old Gerbert came to check your walls against his plans. He prevented a mistake, and wood was saved.",
+  "Vous bâtissez sans les plans du vieux Gerbert. Un mur était de travers, et il a fallu le refaire.": "You are building without old Gerbert's plans. A wall was crooked, and it had to be redone.",
   "Vous avez pris les lits des malades pour la tour. Ils ont dormi par terre, et la fièvre s'est étendue.": "You took the beds of the sick for the tower. They slept on the ground, and the fever spread.",
   "Les malades ont gardé leurs lits. L'un d'eux est guéri, et il porte des pierres au chantier.": "The sick kept their beds. One of them has recovered, and he carries stones to the site.",
   "Le bois humide du deuxième étage craque toute la nuit. Les maçons disent que la tour se plaint.": "The damp wood of the second floor cracks all night long. The masons say the tower is complaining.",
   "Vous avez donné la part des vieux aux maçons. Une vieille femme demande du travail au chantier, pour manger.": "You gave the old people's share to the masons. An old woman is asking for work on the site, so she can eat.",
   "Tout le monde a mangé, et la tour monte. Les vieux préparent eux-mêmes la soupe des maçons.": "Everyone has eaten, and the tower is rising. The old people make the masons' soup themselves.",
   "Vous avez refusé la double part aux maçons. L'un d'eux s'est évanoui sur l'échelle.": "You refused the masons a double share. One of them fainted on the ladder.",
-  "Vous avez pris le champ de Guillemette. Elle s'assoit chaque jour à la limite de l'ombre.": "You took Guillemette's field. Every day she sits at the edge of the shade.",
-  "Guillemette a son nouveau champ, en plein soleil. Elle vous apporte la première gerbe de blé.": "Guillemette has her new field, in full sun. She brings you the first sheaf of wheat.",
-  "Vous avez dit à Guillemette d'attendre l'été. L'ombre de la tour a encore grandi.": "You told Guillemette to wait for summer. The tower's shadow has grown even longer.",
+  "Vous avez pris le champ de la fermière Guillemette. Elle s'assoit chaque jour à la limite de l'ombre.": "You took Farmer Guillemette's field. Every day she sits at the edge of the shade.",
+  "La fermière Guillemette a son nouveau champ, en plein soleil. Elle vous apporte la première gerbe de blé.": "Farmer Guillemette has her new field, in full sun. She brings you the first sheaf of wheat.",
+  "Vous avez dit à la fermière Guillemette d'attendre l'été. L'ombre de la tour a encore grandi.": "You told Farmer Guillemette to wait for summer. The tower's shadow has grown even longer.",
   "Les tambours couvrent la voix dans le mur. Quand ils s'arrêtent, elle chante au même rythme.": "The drums drown out the voice in the wall. When they stop, it sings to the same beat.",
-  "Vous avez fait ouvrir le mur, et Aliette a une tombe. Son mari est revenu, et il a semé des fleurs.": "You had the wall opened, and Aliette has a grave. Her husband came back, and he sowed flowers.",
-  "Vous avez dit que la voix d'Aliette était le vent. Les ouvriers répondent maintenant à ses chansons.": "You said Aliette's voice was the wind. The workers now sing back to her.",
+  "Vous avez fait ouvrir le mur, et la jeune Aliette a une tombe. Son mari est revenu, et il a semé des fleurs.": "You had the wall opened, and young Aliette has a grave. Her husband came back, and he sowed flowers.",
+  "Vous avez dit que la voix de la jeune Aliette était le vent. Les ouvriers répondent maintenant à ses chansons.": "You said young Aliette's voice was the wind. The workers now sing back to her.",
   "Vous avez vendu les places autour du feu de la tour. Les pauvres l'ont regardé d'en bas.": "You sold the places around the fire on the tower. The poor watched it from below.",
   "Des voyageurs ont vu votre feu en haut de la tour. Ils ont marché trois nuits, et ils demandent un toit.": "Travellers saw your fire at the top of the tower. They walked for three nights, and they ask for a roof.",
   "Vous avez interdit le feu sur la tour. Quelqu'un y monte quand même une bougie, chaque soir.": "You banned the fire on the tower. Someone still carries a candle up there every evening.",

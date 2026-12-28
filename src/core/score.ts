@@ -28,9 +28,11 @@ export function score(p: PartieNotee): number {
 }
 
 /** Ce qui se compare : la même mission, ou la même partie libre (même graine), sous les mêmes règles. */
-export function cleComparaison(mission: number, graine?: number): string | null {
-  if (mission > 0) return `c${mission}b${BAREME}`;
-  return graine ? `l${graine}b${BAREME}` : null;
+export function cleComparaison(mission: number, graine?: number, regent = "gouverneur"): string | null {
+  // D27 : on se compare à régent égal ; le Gouverneur garde les clés d'avant
+  const r = regent && regent !== "gouverneur" ? `r${regent}` : "";
+  if (mission > 0) return `c${mission}b${BAREME}${r}`;
+  return graine ? `l${graine}b${BAREME}${r}` : null;
 }
 
 /** Part des joueurs battus, de 1 à 99 ; null s'il n'y a pas de repère, ou personne derrière. `seuils` : 99 scores, du 1er au 99e centile. */

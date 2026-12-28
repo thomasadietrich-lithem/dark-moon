@@ -111,10 +111,11 @@ export class Bandeau {
       .bdo .peur .pb i,.grand .gp .pb i{position:absolute;top:0;bottom:0;border-left:1px dashed rgba(255,255,255,.55)}
       .bdo .peur .pb i.c,.grand .gp .pb i.c{border-left-color:rgba(255,90,70,.95)}
       .bdo.p1 .wid.peur{box-shadow:0 0 10px rgba(240,170,80,.45)}
-      .bdo.p2 .wid{animation:pulseP 2.4s ease-in-out infinite}
+      /* D257: palier 70 and 90 pulse a few times when reached, then a steady glow (no endless blinking) */
+      .bdo.p2 .wid{animation:pulseP 2.4s ease-in-out 3;box-shadow:0 0 8px rgba(230,110,60,.45);border-color:rgba(230,120,70,.6)}
       .bdo.p2 .wid.peur svg{color:#f0a070}
-      .bdo.p3 .wid{animation:pulseC 1.1s ease-in-out infinite}
-      .bdo.p3 .wid.peur svg{color:#ff6a50;animation:trem .35s linear infinite}
+      .bdo.p3 .wid{animation:pulseC 1.1s ease-in-out 4;box-shadow:0 0 12px rgba(255,50,40,.6);border-color:rgba(255,70,50,.8)}
+      .bdo.p3 .wid.peur svg{color:#ff6a50;animation:trem .35s linear 12}
       @keyframes pulseP{50%{box-shadow:0 0 12px rgba(230,110,60,.6);border-color:rgba(230,120,70,.7)}}
       @keyframes pulseC{50%{box-shadow:0 0 18px rgba(255,50,40,.85);border-color:rgba(255,70,50,.95)}}
       @keyframes trem{25%{transform:translate(1px,-1px)}75%{transform:translate(-1px,1px)}}

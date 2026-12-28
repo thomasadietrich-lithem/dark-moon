@@ -1,6 +1,6 @@
 {
  "id": "porte",
- "revision": 8,
+ "revision": 10,
  "famille": "enqueter",
  "titre": "Qui a ouvert la porte ?",
  "synopsis": "Cette nuit, quelqu'un a ouvert la porte de l'intérieur, et rien n'a été volé. Trois personnes avaient la clé, dont une qui est morte.",
@@ -47,7 +47,7 @@
    "pas_lac": true,
    "possede": false,
    "visible": false,
-   "nom": "La loge d'Anselme"
+   "nom": "La loge du portier"
   },
   {
    "id": "tombe",
@@ -59,7 +59,7 @@
    "possede": false,
    "visible": false,
    "loin_de": "@loge",
-   "nom": "La tombe d'Anselme",
+   "nom": "La tombe du portier",
    "ferme_jusqu_a": "qp_tombe"
   },
   {
@@ -88,7 +88,7 @@
  "objectifs": [
   {
    "id": "qp_loge",
-   "texte": "Explorer la loge d'Anselme, au bout des traces de boue",
+   "texte": "Explorer la loge du portier, au bout des traces de boue",
    "categorie": "exp",
    "difficulte": 1,
    "mesure": {
@@ -112,7 +112,7 @@
   },
   {
    "id": "qp_tombe",
-   "texte": "Explorer la tombe d'Anselme, le portier mort au printemps",
+   "texte": "Explorer la tombe du portier Anselme, mort au printemps",
    "categorie": "exp",
    "difficulte": 2,
    "mesure": {
@@ -217,7 +217,7 @@
      {
       "role": "dur",
       "retour": {
-       "texte": "Vous avez questionné le veilleur jusqu'au soir. Il répète un seul nom : Anselme, le portier mort au printemps.",
+       "texte": "Vous avez questionné le veilleur jusqu'au soir. Il répète un seul nom : celui du portier Anselme, mort au printemps.",
        "jours": [
         30,
         45
@@ -240,7 +240,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Le moulage des traces montre un pied nu et une canne. Anselme, le portier mort, marchait avec une canne.",
+       "texte": "Le moulage des traces montre un pied nu et une canne. Le portier Anselme, mort au printemps, marchait avec une canne.",
        "jours": [
         30,
         45
@@ -286,7 +286,7 @@
     1,
     5
    ],
-   "tx": "Les traces mènent à la loge d'Anselme, le portier mort au printemps. Sa veuve lui sert encore une assiette chaque soir, et le matin, elle est vide.",
+   "tx": "Les traces mènent à la loge du portier Anselme, mort au printemps. Sa veuve lui sert encore une assiette chaque soir, et le matin, elle est vide.",
    "o": [
     [
      "Brûler la loge de la veuve",
@@ -302,7 +302,7 @@
       "role": "dur",
       "morts": 1,
       "retour": {
-       "texte": "Vous avez fait brûler la loge d'Anselme, le portier mort. Sa veuve était à l'intérieur, et elle est morte.",
+       "texte": "Vous avez fait brûler la loge du portier Anselme. Sa veuve était à l'intérieur, et elle est morte.",
        "jours": [
         30,
         45
@@ -325,7 +325,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Le garde de la loge a vu Anselme, le portier mort, manger dans son assiette. Il refuse d'y retourner.",
+       "texte": "Le garde de la loge a vu le portier Anselme, pourtant mort, manger dans son assiette. Il refuse d'y retourner.",
        "jours": [
         30,
         45
@@ -383,7 +383,7 @@
      {
       "role": "dur",
       "retour": {
-       "texte": "Vous avez repris la clé à Bastien de force. Il a gardé le morceau de chemise, et il le serre la nuit.",
+       "texte": "Vous avez repris la clé au sergent Bastien de force. Il a gardé le morceau de chemise, et il le serre la nuit.",
        "jours": [
         15,
         30
@@ -402,7 +402,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Le verrou est neuf, et la clé de Bastien n'ouvre plus rien. Il a dormi deux jours, puis il a repris son service.",
+       "texte": "Le verrou est neuf, et la clé du sergent Bastien n'ouvre plus rien. Il a dormi deux jours, puis il a repris son service.",
        "jours": [
         15,
         30
@@ -445,7 +445,7 @@
     1,
     5
    ],
-   "tx": "La tombe d'Anselme a été ouverte de l'intérieur. Juste à côté, on a creusé une tombe d'enfant, encore vide.",
+   "tx": "La tombe du portier Anselme a été ouverte de l'intérieur. Juste à côté, on a creusé une tombe d'enfant, encore vide.",
    "o": [
     [
      "Enfermer le fossoyeur pour la nuit",
@@ -477,7 +477,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Vous avez fait remplir de pierres la tombe d'Anselme. Une seule pierre a bougé depuis.",
+       "texte": "Vous avez fait remplir de pierres la tombe du portier Anselme. Une seule pierre a bougé depuis.",
        "jours": [
         15,
         30
@@ -519,7 +519,7 @@
     1,
     5
    ],
-   "tx": "La clé d'Anselme est sous la glace de la mare, dans la main d'un enfant noyé. Au pays, on n'a signalé aucune disparition.",
+   "tx": "La clé du portier Anselme est sous la glace de la mare, dans la main d'un enfant noyé. Au pays, on n'a signalé aucune disparition.",
    "o": [
     [
      "Prendre la clé, laisser l'enfant",
@@ -588,10 +588,10 @@
     1,
     5
    ],
-   "tx": "La foule veut un coupable avant ce soir, et soupçonne Perrette, la cuisinière. Elle est venue se défendre avec ses deux filles.",
+   "tx": "La foule veut un coupable avant ce soir, et soupçonne la cuisinière Denise. Elle est venue se défendre avec ses deux filles.",
    "o": [
     [
-     "Accuser Perrette",
+     "Accuser la cuisinière Denise",
      {},
      {
       "p": -3,
@@ -649,7 +649,7 @@
     1,
     5
    ],
-   "tx": "À minuit, Anselme, le portier mort, ouvre la porte devant vous. D'autres morts attendent derrière lui, et il vous salue par votre nom.",
+   "tx": "À minuit, le portier Anselme, pourtant mort, ouvre la porte devant vous. D'autres morts attendent derrière lui, et il vous salue par votre nom.",
    "o": [
     [
      "Lui donner sa veuve pour l'arrêter",
@@ -685,7 +685,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Vous avez relevé Anselme de son service. Il a posé ses clés, et il s'est couché dans sa tombe.",
+       "texte": "Vous avez relevé le portier Anselme de son service. Il a posé ses clés, et il s'est couché dans sa tombe.",
        "jours": [
         15,
         30
@@ -702,7 +702,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Vous avez laissé Anselme ouvrir la porte. Les morts sont entrés, et chacun a retrouvé sa maison.",
+       "texte": "Vous avez laissé le portier Anselme ouvrir la porte. Les morts sont entrés, et chacun a retrouvé sa maison.",
        "jours": [
         15,
         30
@@ -722,7 +722,7 @@
     1,
     5
    ],
-   "tx": "Perrette est aux fers depuis dix jours, et la porte s'est encore ouverte cette nuit. Elle est donc innocente, et ses filles demandent à la voir.",
+   "tx": "La cuisinière Denise est aux fers depuis dix jours, et la porte s'est encore ouverte cette nuit. Elle est donc innocente, et ses filles demandent à la voir.",
    "o": [
     [
      "Enfermer aussi les filles",
@@ -735,7 +735,7 @@
      {
       "role": "dur",
       "retour": {
-       "texte": "Vous avez enfermé les filles de Perrette avec elle. La plus jeune apprend à parler dans une cellule.",
+       "texte": "Vous avez enfermé les filles de la cuisinière Denise avec elle. La plus jeune apprend à parler dans une cellule.",
        "jours": [
         15,
         30
@@ -754,7 +754,7 @@
      {
       "role": "neutre",
       "retour": {
-       "texte": "Perrette est libre, avec ses filles. Elle a dépensé votre bourse pour une serrure à leur porte.",
+       "texte": "La cuisinière Denise est libre, avec ses filles. Elle a dépensé votre bourse pour une serrure à leur porte.",
        "jours": [
         15,
         30
@@ -771,7 +771,7 @@
      {
       "role": "pire",
       "retour": {
-       "texte": "Perrette est toujours aux fers, et tout le monde sait qu'elle est innocente. Ses filles dorment contre le mur.",
+       "texte": "La cuisinière Denise est toujours aux fers, et tout le monde sait qu'elle est innocente. Ses filles dorment contre le mur.",
        "jours": [
         15,
         30
@@ -992,7 +992,7 @@
   ],
   "attaques": []
  },
- "fin_texte": "La porte est restée fermée toute la nuit. Au matin, des traces de boue repartaient vers la tombe d'Anselme.",
+ "fin_texte": "La porte est restée fermée toute la nuit. Au matin, des traces de boue repartaient vers la tombe du portier Anselme.",
  "en": {
   "Qui a ouvert la porte ?": "Who Opened the Gate?",
   "Cette nuit, quelqu'un a ouvert la porte de l'intérieur, et rien n'a été volé. Trois personnes avaient la clé, dont une qui est morte.": "Last night someone opened the gate from the inside, and nothing was stolen. Three people had the key, and one of them is dead.",
@@ -1028,56 +1028,56 @@
   "Saisir les verrous pour la porte": "Seize the bolts for the gate",
   "Loger la nourrice au chaud": "Give the nurse a warm bed",
   "Détruire la dernière bande qui marche sur la porte": "Destroy the last band marching on the gate",
-  "Explorer la loge d'Anselme, au bout des traces de boue": "Explore Anselme's Lodge, where the muddy tracks end",
+  "Explorer la loge du portier, au bout des traces de boue": "Explore the Gatekeeper's Lodge, where the muddy tracks end",
   "Détruire la bande entrée par la porte": "Destroy the band that came through the gate",
-  "Explorer la tombe d'Anselme, le portier mort au printemps": "Explore the grave of Anselme, the gatekeeper who died in spring",
+  "Explorer la tombe du portier Anselme, mort au printemps": "Explore the grave of Gatekeeper Anselme, who died in spring",
   "Revendiquer la Mare-Gelée, où brille la clé": "Claim Frozen Pool, where the key gleams",
   "Détruire la bande de la deuxième nuit": "Destroy the band of the second night",
-  "La loge d'Anselme": "Anselme's Lodge",
-  "La tombe d'Anselme": "Anselme's Grave",
+  "La loge du portier": "The Gatekeeper's Lodge",
+  "La tombe du portier": "The Gatekeeper's Grave",
   "La Mare-Gelée": "Frozen Pool",
-  "La porte est restée fermée toute la nuit. Au matin, des traces de boue repartaient vers la tombe d'Anselme.": "The gate stayed shut all night. In the morning, muddy tracks led back to Anselme's grave.",
+  "La porte est restée fermée toute la nuit. Au matin, des traces de boue repartaient vers la tombe du portier Anselme.": "The gate stayed shut all night. In the morning, muddy tracks led back to Gatekeeper Anselme's grave.",
   "Le laisser dans la boue": "Leave him in the mud",
-  "Vous avez questionné le veilleur jusqu'au soir. Il répète un seul nom : Anselme, le portier mort au printemps.": "You questioned the watchman until evening. He repeats a single name: Anselme, the gatekeeper who died in spring.",
+  "Vous avez questionné le veilleur jusqu'au soir. Il répète un seul nom : celui du portier Anselme, mort au printemps.": "You questioned the watchman until evening. He repeats a single name: that of Gatekeeper Anselme, who died in spring.",
   "Vous avez laissé le jeune veilleur dans la boue. Il y est encore, et il ne sait toujours pas son nom.": "You left the young watchman in the mud. He is still there, and he still does not know his name.",
-  "Le moulage des traces montre un pied nu et une canne. Anselme, le portier mort, marchait avec une canne.": "The cast of the tracks shows a bare foot and a cane. Anselme, the dead gatekeeper, walked with a cane.",
-  "Les traces mènent à la loge d'Anselme, le portier mort au printemps. Sa veuve lui sert encore une assiette chaque soir, et le matin, elle est vide.": "The tracks lead to the lodge of Anselme, the gatekeeper who died in spring. His widow still serves him a plate each evening, and by morning it is empty.",
+  "Le moulage des traces montre un pied nu et une canne. Le portier Anselme, mort au printemps, marchait avec une canne.": "The cast of the tracks shows a bare foot and a cane. Gatekeeper Anselme, who died in spring, walked with a cane.",
+  "Les traces mènent à la loge du portier Anselme, mort au printemps. Sa veuve lui sert encore une assiette chaque soir, et le matin, elle est vide.": "The tracks lead to the lodge of Gatekeeper Anselme, who died in spring. His widow still serves him a plate each evening, and by morning it is empty.",
   "La laisser continuer": "Let her carry on",
-  "Vous avez fait brûler la loge d'Anselme, le portier mort. Sa veuve était à l'intérieur, et elle est morte.": "You had the lodge of Anselme, the dead gatekeeper, burned down. His widow was inside, and she died.",
-  "Le garde de la loge a vu Anselme, le portier mort, manger dans son assiette. Il refuse d'y retourner.": "The guard at the lodge saw Anselme, the dead gatekeeper, eating from his plate. He refuses to go back.",
-  "La veuve du portier Anselme sert deux assiettes de plus. Elle dit que son mari mort amène des amis.": "The widow of Anselme the gatekeeper serves two more plates. She says her dead husband brings friends.",
+  "Vous avez fait brûler la loge du portier Anselme. Sa veuve était à l'intérieur, et elle est morte.": "You had Gatekeeper Anselme's lodge burned down. His widow was inside, and she died.",
+  "Le garde de la loge a vu le portier Anselme, pourtant mort, manger dans son assiette. Il refuse d'y retourner.": "The guard at the lodge saw Gatekeeper Anselme, though he is dead, eating from his plate. He refuses to go back.",
+  "La veuve du portier Anselme sert deux assiettes de plus. Elle dit que son mari mort amène des amis.": "Gatekeeper Anselme's widow serves two more plates. She says her dead husband brings friends.",
   "Le sergent Bastien avait la deuxième clé, et il refuse de la rendre. Il l'a cousue dans sa chemise, et il ne dort plus.": "Sergeant Bastien had the second key, and he refuses to give it back. He has sewn it into his shirt, and he no longer sleeps.",
   "Lui laisser la clé": "Let him keep the key",
-  "La tombe d'Anselme a été ouverte de l'intérieur. Juste à côté, on a creusé une tombe d'enfant, encore vide.": "Anselme's grave was opened from the inside. Right beside it, a child's grave has been dug, still empty.",
+  "La tombe du portier Anselme a été ouverte de l'intérieur. Juste à côté, on a creusé une tombe d'enfant, encore vide.": "Gatekeeper Anselme's grave was opened from the inside. Right beside it, a child's grave has been dug, still empty.",
   "Enfermer le fossoyeur pour la nuit": "Lock up the gravedigger overnight",
   "Laisser les tombes ouvertes": "Leave the graves open",
-  "La clé d'Anselme est sous la glace de la mare, dans la main d'un enfant noyé. Au pays, on n'a signalé aucune disparition.": "Anselme's key lies under the ice of the pond, in the hand of a drowned child. No one in the land has been reported missing.",
+  "La clé du portier Anselme est sous la glace de la mare, dans la main d'un enfant noyé. Au pays, on n'a signalé aucune disparition.": "Gatekeeper Anselme's key lies under the ice of the pond, in the hand of a drowned child. No one in the land has been reported missing.",
   "Prendre la clé, laisser l'enfant": "Take the key, leave the child",
-  "La foule veut un coupable avant ce soir, et soupçonne Perrette, la cuisinière. Elle est venue se défendre avec ses deux filles.": "The crowd wants a culprit before tonight, and suspects Perrette, the cook. She has come to defend herself with her two daughters.",
-  "Accuser Perrette": "Accuse Perrette",
+  "La foule veut un coupable avant ce soir, et soupçonne la cuisinière Denise. Elle est venue se défendre avec ses deux filles.": "The crowd wants a culprit before tonight, and suspects Cook Denise. She has come to defend herself with her two daughters.",
+  "Accuser la cuisinière Denise": "Accuse Cook Denise",
   "La foule a choisi un coupable sans vous. Elle a tué un boiteux, qui n'avait pas pu s'enfuir.": "The crowd chose a culprit without you. It killed a lame man, who had not been able to run away.",
-  "À minuit, Anselme, le portier mort, ouvre la porte devant vous. D'autres morts attendent derrière lui, et il vous salue par votre nom.": "At midnight Anselme, the dead gatekeeper, opens the gate in front of you. More of the dead wait behind him, and he greets you by name.",
+  "À minuit, le portier Anselme, pourtant mort, ouvre la porte devant vous. D'autres morts attendent derrière lui, et il vous salue par votre nom.": "At midnight Gatekeeper Anselme, though he is dead, opens the gate in front of you. More of the dead wait behind him, and he greets you by name.",
   "Le laisser ouvrir": "Let him open it",
-  "Perrette est aux fers depuis dix jours, et la porte s'est encore ouverte cette nuit. Elle est donc innocente, et ses filles demandent à la voir.": "Perrette has been in irons for ten days, and the gate opened again last night. So she is innocent, and her daughters ask to see her.",
+  "La cuisinière Denise est aux fers depuis dix jours, et la porte s'est encore ouverte cette nuit. Elle est donc innocente, et ses filles demandent à la voir.": "Cook Denise has been in irons for ten days, and the gate opened again last night. So she is innocent, and her daughters ask to see her.",
   "Cette nuit, on a graissé tous les gonds du pays, jusqu'à ceux des maisons. Le boucher a reconnu de la graisse humaine.": "Last night every hinge in the land was greased, even those of the houses. The butcher recognised human fat.",
   "Ne plus en parler": "Say no more about it",
   "Les nobles ont posé onze verrous sur leur maison, et laissé leur vieille nourrice dehors. Elle a perdu la raison, et dort contre leur porte.": "The nobles have put eleven bolts on their house, and left their old nurse outside. She has lost her mind, and sleeps against their door.",
   "La laisser dehors": "Leave her outside",
-  "Vous avez repris la clé à Bastien de force. Il a gardé le morceau de chemise, et il le serre la nuit.": "You took the key from Bastien by force. He kept the scrap of shirt, and clutches it at night.",
-  "Le verrou est neuf, et la clé de Bastien n'ouvre plus rien. Il a dormi deux jours, puis il a repris son service.": "The lock is new, and Bastien's key opens nothing now. He slept for two days, then went back on duty.",
+  "Vous avez repris la clé au sergent Bastien de force. Il a gardé le morceau de chemise, et il le serre la nuit.": "You took the key from Sergeant Bastien by force. He kept the scrap of shirt, and clutches it at night.",
+  "Le verrou est neuf, et la clé du sergent Bastien n'ouvre plus rien. Il a dormi deux jours, puis il a repris son service.": "The lock is new, and Sergeant Bastien's key opens nothing now. He slept for two days, then went back on duty.",
   "Vous avez laissé la clé au sergent Bastien. On l'a vu cette nuit, debout devant la porte, les yeux fermés.": "You let Sergeant Bastien keep the key. He was seen last night, standing at the gate with his eyes shut.",
   "Vous avez enfermé le fossoyeur pour rien. Pendant ce temps, on a creusé une troisième tombe.": "You locked up the gravedigger for nothing. Meanwhile, a third grave was dug.",
-  "Vous avez fait remplir de pierres la tombe d'Anselme. Une seule pierre a bougé depuis.": "You had Anselme's grave filled with stones. Only one stone has moved since.",
+  "Vous avez fait remplir de pierres la tombe du portier Anselme. Une seule pierre a bougé depuis.": "You had Gatekeeper Anselme's grave filled with stones. Only one stone has moved since.",
   "Vous avez laissé les tombes ouvertes. Au matin, la petite tombe d'enfant était occupée.": "You left the graves open. In the morning, the small child's grave was occupied.",
   "Vous avez pris la clé, et laissé l'enfant sous la glace. Des habitants disent qu'il a refermé la main.": "You took the key and left the child under the ice. People say he has closed his hand.",
   "L'enfant de la mare a une tombe. Une femme est venue le reconnaître, d'un pays où l'on a peur de parler.": "The child from the pond has a grave. A woman came to identify him, from a country where people are afraid to talk.",
   "La glace de la mare a fondu. La clé et l'enfant n'y sont plus, et des pas mouillés vont vers la porte.": "The ice on the pond has melted. The key and the child are gone, and wet footprints lead to the gate.",
   "Vous avez donné sa veuve au portier mort. Ils ouvrent la porte ensemble, maintenant.": "You gave the dead gatekeeper his widow. They open the gate together now.",
-  "Vous avez relevé Anselme de son service. Il a posé ses clés, et il s'est couché dans sa tombe.": "You relieved Anselme of his duty. He put down his keys, and lay down in his grave.",
-  "Vous avez laissé Anselme ouvrir la porte. Les morts sont entrés, et chacun a retrouvé sa maison.": "You let Anselme open the gate. The dead came in, and each one found his own house.",
-  "Vous avez enfermé les filles de Perrette avec elle. La plus jeune apprend à parler dans une cellule.": "You locked up Perrette's daughters with her. The youngest is learning to talk in a cell.",
-  "Perrette est libre, avec ses filles. Elle a dépensé votre bourse pour une serrure à leur porte.": "Perrette is free, with her daughters. She spent your purse on a lock for their door.",
-  "Perrette est toujours aux fers, et tout le monde sait qu'elle est innocente. Ses filles dorment contre le mur.": "Perrette is still in irons, and everyone knows she is innocent. Her daughters sleep against the wall.",
+  "Vous avez relevé le portier Anselme de son service. Il a posé ses clés, et il s'est couché dans sa tombe.": "You relieved Gatekeeper Anselme of his duty. He put down his keys, and lay down in his grave.",
+  "Vous avez laissé le portier Anselme ouvrir la porte. Les morts sont entrés, et chacun a retrouvé sa maison.": "You let Gatekeeper Anselme open the gate. The dead came in, and each one found his own house.",
+  "Vous avez enfermé les filles de la cuisinière Denise avec elle. La plus jeune apprend à parler dans une cellule.": "You locked up Cook Denise's daughters with her. The youngest is learning to talk in a cell.",
+  "La cuisinière Denise est libre, avec ses filles. Elle a dépensé votre bourse pour une serrure à leur porte.": "Cook Denise is free, with her daughters. She spent your purse on a lock for their door.",
+  "La cuisinière Denise est toujours aux fers, et tout le monde sait qu'elle est innocente. Ses filles dorment contre le mur.": "Cook Denise is still in irons, and everyone knows she is innocent. Her daughters sleep against the wall.",
   "Vous avez vendu la graisse retrouvée sur les gonds. L'acheteur en a fait des bougies, et elles éclairent votre temple.": "You sold the grease found on the hinges. The buyer made candles from it, and they light your temple.",
   "Les gonds sont propres, et les portes grincent de nouveau. Les habitants dorment mieux avec ce bruit.": "The hinges are clean, and the doors creak again. People sleep better with that noise.",
   "Vous n'avez rien dit sur la graisse des gonds. Cette nuit, la porte s'est ouverte sans un bruit.": "You said nothing about the grease on the hinges. Last night the gate opened without a sound.",

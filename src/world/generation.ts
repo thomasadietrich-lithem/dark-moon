@@ -218,6 +218,10 @@ function genererBase(graine: number, terrains: Terrain[], trame?: Trame): Partie
     evenements: [...S01.evenements, ...RESERVE.evenements],
     lunes_sang: RESERVE.lunes_sang,
     evenements_cles: [],
+    // D230 : ni les réactions ni les personnages de la mission 1
+    reactions: [],
+    personnages: undefined,
+    intrigue: undefined,
     attaques: [],
     alertes: undefined,
     widgets: {},

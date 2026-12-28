@@ -6,7 +6,7 @@
 import type { Chantier } from "../core/jeu";
 import { picto } from "./pictos";
 
-export function dessinerJauge(g: CanvasRenderingContext2D, c: Chantier, kind: string, x: number, y: number, p: number, _jour: number, t: number, pause = false): void {
+export function dessinerJauge(g: CanvasRenderingContext2D, c: Chantier, kind: string, x: number, y: number, p: number, _jour: number, t: number, pause = false, arret?: string): void {
   const r = 20;
   g.save();
   // en pause, la roue clignote doucement (Thomas, 2026-12-16)
@@ -69,6 +69,36 @@ export function dessinerJauge(g: CanvasRenderingContext2D, c: Chantier, kind: st
   picto(g, kind, x, y, 11, 1, kind === "caisse" ? "couleur" : undefined);
   // jamais de durée sous la jauge (Thomas, 2026-12-16)
   g.restore();
+  // D255 (Thomas, 2026-12-28 : « Construction en pause car isolé clignote. Il faudrait un… ») : chantier arrêté pour une
+  // raison du jeu (région isolée) : signe de pause fixe sur la jauge et la raison en quelques mots dessous
+  if (arret) {
+    const bx = x - r * 0.78, by = y - r * 0.78; // en haut à gauche : la croix d'annulation est en haut à droite
+    g.save();
+    g.beginPath();
+    g.arc(bx, by, 9, 0, Math.PI * 2);
+    g.fillStyle = "rgba(14,12,24,0.95)";
+    g.fill();
+    g.lineWidth = 1.2;
+    g.strokeStyle = "rgba(255,214,120,0.9)";
+    g.stroke();
+    g.fillStyle = "#ffd678";
+    g.fillRect(bx - 3.6, by - 4, 2.6, 8);
+    g.fillRect(bx + 1, by - 4, 2.6, 8);
+    g.font = `700 ${11}px Georgia, serif`;
+    const w = g.measureText(arret).width + 16, h = 18, ly = y + r + 14;
+    g.fillStyle = "rgba(14,12,24,0.9)";
+    g.beginPath();
+    g.roundRect(x - w / 2, ly - h / 2, w, h, h / 2);
+    g.fill();
+    g.strokeStyle = "rgba(255,214,120,0.55)";
+    g.lineWidth = 1;
+    g.stroke();
+    g.fillStyle = "#f2ecdc";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(arret, x, ly + 0.5);
+    g.restore();
+  }
   // petite croix d'annulation : exploration, revendication, et aussi construction et escouade (Thomas, 2026-12-17)
   if (c.type === "decouverte" || c.type === "prise" || c.type === "construction" || c.type === "escouade") {
     const [cx, cy] = croixJauge(x, y);

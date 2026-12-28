@@ -30,6 +30,9 @@ import { actionsCampagne2, campagne2Html, CSS_C2, ligneCampagne2 } from "./menu_
 import { chapitreDe } from "../data/missions";
 import { ILES_PRESENTES } from "../render/ile";
 import { DecorMenu } from "./decor";
+import { CSS_REGENTS, choixRegentHtml, ouvrirFicheRegent } from "./regents";
+import { PACK_REGENTS, type RegentId } from "../data/regents";
+import { PICTO_ARCHERS, PICTO_CARTES, PICTO_CHAPITRES, PICTO_DECOR, PICTO_MANDRAGORE } from "../render/sprites/boutique_pictos";
 import { adminActif, adminHtml, autreGraine, brancherEntreeAdmin, CSS_ADMIN, reglerAdmin, titreGraine } from "./admin";
 
 declare const __VERSION__: string;
@@ -53,7 +56,7 @@ export interface StatsFin {
 }
 
 export interface ActionsMenu {
-  nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: number): void;
+  nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: number, regent?: RegentId): void;
   /** Partie en cours, pour « Continuer » et la date de la Pause. */
   resume(): { mode: "campagne" | "libre"; mission: number; date: string; finie?: boolean; suivante?: number };
   sauver(): void;
@@ -509,9 +512,10 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .fin.parch .act .btn.sec.verrou{opacity:.6;color:#d8cfbb}
 `;
 
-type Ecran = "menu" | "jouer" | "campagne2" | "boutique" | "campagne" | "savoir" | "credits" | "pause" | "prm" | "conf" | "fin" | "accord" | "bug" | "libre" | "succes" | "admin";
+type Ecran = "menu" | "jouer" | "boutique" | "campagne2" | "campagne" | "savoir" | "credits" | "pause" | "prm" | "conf" | "fin" | "accord" | "bug" | "libre" | "succes" | "admin" | "regent";
 
 declare const __LUNE_COURONNE__: string;
+declare const __DECORS_PACKS__: Record<string, string>;
 
 const profilSucces = (): ProfilSucces => PREFS.lire<ProfilSucces>("succes", { compteurs: {}, obtenus: {} });
 
@@ -531,6 +535,9 @@ export class Menu {
   private decor!: DecorMenu;
   private ongletPrm = 0;
   private missionVue = -1;
+  /** D232 : partie à lancer une fois le régent choisi, écran d'où l'on vient, régent montré. */
+  private depart: { mode: "campagne" | "libre"; mission: number; graine?: number; retour: Ecran } | null = null;
+  private regentVu: RegentId = "gouverneur";
   /** Partie du jour choisie sur l'écran « Terres sauvages » (0 à 2). */
   private jourVue = -1;
   private minuteurJour = 0;
@@ -543,7 +550,7 @@ export class Menu {
     enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
     poserRegistre();
     const css = document.createElement("style");
-    css.textContent = CSS + CSS_STATS + CSS_FIN_STATS + CSS_SUCCES + CSS_MENU_SUCCES + CSS_BUG + CSS_LIBRE + CSS_ADMIN + CSS_C2;
+    css.textContent = CSS + CSS_STATS + CSS_FIN_STATS + CSS_SUCCES + CSS_MENU_SUCCES + CSS_BUG + CSS_LIBRE + CSS_ADMIN + CSS_REGENTS + CSS_C2;
     document.head.appendChild(css);
     this.root.className = "m5";
     const fond = document.createElement("div");
@@ -575,6 +582,7 @@ export class Menu {
     const e = this.ecran;
     if (e === "jouer" || e === "boutique" || e === "savoir" || e === "succes" || e === "admin") this.montrer("menu");
     else if (e === "campagne" || e === "campagne2" || e === "libre") this.montrer("jouer");
+    else if (e === "regent") this.montrer(this.depart?.retour ?? "menu");
     else if (e === "credits") this.montrer("savoir");
     else if (e === "prm") this.montrer(this.retourPrm);
     else if (e === "conf") this.montrer("prm");
@@ -848,6 +856,25 @@ export class Menu {
     return __ATELIER__ || adminActif() || this.gagnees() >= MISSIONS.length;
   }
 
+  /**
+   * D232 (Thomas, 2026-12-27 18 h 18) : choix du régent au départ d'une partie libre, et d'un chapitre dès le deuxième
+   * essai. Thomas, 18 h 23 : « Pour l'instant mets les régents en jeu, on verra comment les gagner plus tard. » :
+   * page ouverte à tous, les cinq régents ouverts, sans condition.
+   */
+  private lancer(mode: "campagne" | "libre", mission: number, graine?: number): void {
+    const essais = PREFS.lire<number[]>("essais_chapitres", []);
+    const deja = mode === "campagne" && essais.includes(mission);
+    if (mode === "campagne" && !deja) PREFS.ecrire("essais_chapitres", [...essais, mission]);
+    if (mode === "libre" || deja) {
+      this.depart = { mode, mission, graine, retour: this.ecran };
+      this.regentVu = "gouverneur";
+      this.montrer("regent");
+      return;
+    }
+    this.actions.nouvellePartie(mode, mission, graine);
+    this.fermer();
+  }
+
   /** Boutique fermée aux joueurs tant qu'elle ne vend rien (D40). */
   private boutiqueOuverte(): boolean {
     return __ATELIER__ || adminActif();
@@ -897,22 +924,33 @@ export class Menu {
       return `${retour}<div class="haut kick">${t("Nouvelle partie")}</div>
 <div class="bq jj"><div class="col s"><h4>${t("Campagne")}</h4><div class="split">
 <div class="ligne"><div class="im"><img src="${gravure("amb_pleinelune")}" alt=""></div><div class="t"><small>${t("Campagne")} 1</small><b>${t("La Lune Noire")}</b><i>${Math.min(5, gagnees)} / 5 ${t("chapitres")}</i></div><button class="go" data-a="campagne">${t("Jouer")}</button></div>
-${ILES_PRESENTES ? ligneCampagne2(gravure) : fermee(2, "guetteur")}${fermee(3, "ecarlate")}
+${ILES_PRESENTES && (__ATELIER__ || adminActif()) ? ligneCampagne2(gravure) : fermee(2, "guetteur")}${fermee(3, "ecarlate")}
 </div></div><div class="col l"><h4>${t("Partie libre")}</h4>${libre}</div></div>`;
     }
+    if (e === "regent") return choixRegentHtml(this.regentVu, tr);
     if (e === "boutique") {
       // D26/D32 (Thomas, 2026-12-23 20 h 57) : Pass à 5 puces ; campagnes 2 et 3 sans titre de campagne ni description pour l'instant ;
       // régents « Bientôt » ; le mode Infini ne se vend plus seul. Aucun achat réel.
       // D38 : en attendant les portraits, 5 pastilles de parchemin avec une tête en silhouette (3 puis 2).
-      const tete = `<i><svg viewBox="0 0 40 40"><circle cx="20" cy="15" r="7" fill="#2a2433"/><path d="M6 40c1-10 7-15 14-15s13 5 14 15z" fill="#2a2433"/></svg></i>`;
-      const carte = (cat: string, g: string, nom: string, inc: string, px: string, txt = "", bientot = false) =>
-        `<div class="c${bientot ? " bientot" : ""}"><div class="ill"><div class="cat">${t(cat)}</div><img src="${gravure(g)}" alt=""></div><div class="txt"><b>${nom}</b><div class="orn"></div>${txt ? `<span>${t(txt)}</span>` : ""}</div><div class="inc">${t(inc)}</div><button class="px" data-a="acheter">${px}</button></div>`;
+      const tete = (id: string) => `<i data-r="${id}" role="button"><svg viewBox="0 0 40 40"><circle cx="20" cy="15" r="7" fill="#2a2433"/><path d="M6 40c1-10 7-15 14-15s13 5 14 15z" fill="#2a2433"/></svg></i>`;
+      // D223 (Thomas, 2026-12-27 17 h 48, maquette menus/packs_v1/packs_v8.cjs) : Season Pass de cette saison, packs à
+      // titre court et quatre lignes à picto (jamais « nouveau biome » : ce n'est que du décor), « 5 nouveaux régents. »
+      // D231 : toucher une tête du pack de régents ouvre leur fiche (ouvrirFicheRegent).
+      const ligne = (picto: string, haut: string, bas = "") =>
+        `<div class="nv">${picto}<div>${bas ? `<em>${t(haut)}</em>${bas}` : t(haut)}</div></div>`;
+      const pack = (cat: string, g: string, titre: string, decors: string[], nouveau: string, quoi: string, picto: string) =>
+        `<div class="c"><div class="ill pk"><div class="cat">${t(cat)}</div><img src="${gravure(g)}" alt=""></div><div class="txt"><b>${t(titre)}</b>` +
+        ligne(PICTO_CHAPITRES, "10 chapitres") +
+        ligne(PICTO_CARTES, `${t("2 cartes")} · ${t("8 variantes")}`) +
+        ligne(PICTO_DECOR, "Nouveau décor", `<div class="pal">${decors.map((d) => `<i style="background-image:url(${__DECORS_PACKS__[d]})"></i>`).join("")}</div>`) +
+        ligne(picto, nouveau, t(quoi)) +
+        `</div><button class="px" data-a="acheter">1,99 €</button></div>`;
       return `${retour}<div class="haut kick">${t("Boutique")}</div><button class="restaurer" data-a="restaurer">${t("Restaurer mes achats")}</button>
-<div class="bq"><div class="pass"><div class="tag">${t("Meilleure offre")}</div><img class="lune" alt="" src="${__LUNE_COURONNE__}"><b>${t("Pass Moon Crown")}</b>
-<ul><li>${t("Campagne 2")}</li><li>${t("Campagne 3")}</li><li>${t("Régents, dès leur sortie")}</li><li>${t("Campagnes futures")}</li><li>${t("Mode Infini")}</li></ul>
+<div class="bq"><div class="pass"><div class="tag">${t("Meilleure offre")}</div><img class="lune" alt="" src="${__LUNE_COURONNE__}"><b>Season Pass</b>
+<ul><li>${t("Campagne 2")}</li><li>${t("Campagne 3")}</li><li>${t("Régents, dès leur sortie")}</li><li>${t("Mode Infini")}</li></ul>
 <button class="btnor" data-a="acheter">4,99 €</button><div class="note">${t("Achat unique · sans abonnement")}</div></div>
-${carte("Campagne", "guetteur", t("Campagne 2"), "5 chapitres", "1,99 €")}${carte("Campagne", "ecarlate", t("Campagne 3"), "5 chapitres", "1,99 €")}<div class="c bientot"><div class="ill regs">${tete.repeat(3)}<span style="flex-basis:100%;height:0"></span>${tete.repeat(2)}<div class="cat">${t("Régents")}</div></div><div class="txt"><b>${t("Pack de régents")}</b><div class="orn"></div><span>${t("5 régents qui changent les règles.")}</span></div><div class="inc">${t("à essayer dans les parties du jour")}</div><button class="px" data-a="acheter">${t("Bientôt")} · 1,99 €</button></div>
-<div class="bqpied">${t("Tout est compris dans le Pass · le mode Infini n'existe que dans le Pass · sans publicité")}</div></div>`;
+${pack("Campagne 2", "guetteur", "Le mal des ardents", ["cendre", "tourbe"], "Nouvelle ressource", "Mandragore", PICTO_MANDRAGORE)}${pack("Campagne 3", "ecarlate", "L’armée du duc", ["bruyere", "marais"], "Nouvelle unité", "Archers", PICTO_ARCHERS)}<div class="c bientot"><div class="ill regs">${PACK_REGENTS.slice(0, 3).map((r) => tete(r.id)).join("")}<span style="flex-basis:100%;height:0"></span>${PACK_REGENTS.slice(3).map((r) => tete(r.id)).join("")}<div class="cat">${t("Régents")}</div></div><div class="txt"><b>${t("Pack de régents")}</b><span>${t("5 nouveaux régents.")}</span></div><div class="inc">${t("à essayer dans les parties du jour")}</div><button class="px" data-a="acheter">${t("Bientôt")} · 1,99 €</button></div>
+<div class="bqpied">${t("Tout est compris dans le Season Pass · le mode Infini n'existe que dans le Season Pass · sans publicité")}</div></div>`;
     }
     if (e === "succes") return menuSuccesHtml(profilSucces(), this.familleVue);
     if (e === "libre") return libreHtml(partiesDuJour(Date.now()), this.jourVue, Date.now(), t, gravure, PREFS.lire<Record<string, number>>("etoiles", {}), __ATELIER__);
@@ -1067,22 +1105,20 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
       adminquitter: () => (reglerAdmin(false), this.montrer("menu")),
       prm: () => this.ouvrirParametres(),
       campagne2: () => this.montrer("campagne2"),
-      ...actionsCampagne2((m) => { this.actions.nouvellePartie("campagne", m); this.fermer(); }),
+      ...actionsCampagne2((m) => this.lancer("campagne", m)),
       campagne: () => ((this.missionVue = -1), this.montrer("campagne")),
       // fil MODE LIBRE (Thomas, 2026-12-20) : la partie libre se lance par sa graine (même graine, même partie)
       libre: () => {
         const g = normaliserGraine(Number(this.sc.querySelector<HTMLInputElement>("#m5graine")?.value));
         PREFS.ecrire("graine", g);
-        this.actions.nouvellePartie("libre", 1, g);
-        this.fermer();
+        this.lancer("libre", 1, g);
       },
       // parties du jour (Thomas, 2026-12-21) : l'écran « Terres sauvages », puis la partie choisie
       jour: () => ((this.jourVue = -1), this.montrer("libre")),
       jourjouer: () => {
         const p = partiesDuJour(Date.now())[this.jourVue];
         if (!p) return;
-        this.actions.nouvellePartie("libre", 1, p.graine);
-        this.fermer();
+        this.lancer("libre", 1, p.graine);
       },
       graine: () => {
         const i = this.sc.querySelector<HTMLInputElement>("#m5graine");
@@ -1090,8 +1126,12 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
         i.value = String(autreGraine(this.vueAdmin, Date.now(), Number(i.value)));
         i.dispatchEvent(new Event("input"));
       },
-      mission: () => {
-        this.actions.nouvellePartie("campagne", this.missionVue + 1);
+      mission: () => this.lancer("campagne", this.missionVue + 1),
+      regentjouer: () => {
+        const d = this.depart;
+        if (!d) return;
+        this.depart = null;
+        this.actions.nouvellePartie(d.mode, d.mission, d.graine, this.regentVu);
         this.fermer();
       },
       acheter: () => this.actions.toast(tr("La boutique ouvrira bientôt : aucun achat pour l'instant.")),
@@ -1152,6 +1192,10 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
       const f = A[b.dataset.a ?? ""];
       if (f) b.onclick = f;
     });
+    if (e === "regent")
+      sc.querySelectorAll<HTMLElement>(".rc [data-r]").forEach((b) => (b.onclick = () => { this.regentVu = (b.dataset.r ?? "gouverneur") as RegentId; this.montrer("regent"); }));
+    if (e === "boutique")
+      sc.querySelectorAll<HTMLElement>(".regs [data-r]").forEach((b) => (b.onclick = () => ouvrirFicheRegent(sc, b.dataset.r ?? "", A.acheter)));
     if (e === "bug")
       brancherBug(sc, (texte) => {
         this.actions.signaler?.bug(texte, this.retourBug === "pause" ? "partie" : "menu");
@@ -1211,10 +1255,7 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
       // le nom de l'intrigue suit la graine écrite
       const champ = sc.querySelector<HTMLInputElement>("#m5graine"), nom = sc.querySelector<HTMLElement>(".adn");
       if (champ && nom) champ.oninput = () => { nom.textContent = titreGraine(normaliserGraine(Number(champ.value)), tr); };
-      sc.querySelectorAll<HTMLElement>("[data-graine]").forEach((b) => (b.onclick = () => {
-        this.actions.nouvellePartie("libre", 1, Number(b.dataset.graine));
-        this.fermer();
-      }));
+      sc.querySelectorAll<HTMLElement>("[data-graine]").forEach((b) => (b.onclick = () => this.lancer("libre", 1, Number(b.dataset.graine))));
     }
     if (e === "succes") brancherMenuSucces(sc, profilSucces(), this.familleVue, (f) => { this.familleVue = f; this.montrer("succes"); });
     window.clearInterval(this.minuteurJour);

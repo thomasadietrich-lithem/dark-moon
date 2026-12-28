@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import "./libre.test";
+import "./personnages_libres.test";
 import "./morts.test";
 import "./tirages.test";
 import "./releves.test";
@@ -10,6 +11,7 @@ import "./lieu_evenement.test";
 import "./guide.test";
 import "./eclaircies.test";
 import "./rythme_trames.test";
+import "./rangs.test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { S01 as S01s } from "../src/data/scenarios/s01";
@@ -1712,4 +1714,15 @@ test("D173 : l'horloge dit combien de jours le ralenti a retenus", () => {
   h.ralenti = 1;
   h.avance(0.1);
   assert.equal(h.rattrape, 0);
+});
+
+test("D239 : garder une réserve, le compte attend sous le seuil et ne repart jamais de zéro", async () => {
+  const { chargerObjectifs, OBJECTIFS } = await import("../src/data/objectifs");
+  chargerObjectifs(S04 as never);
+  const o = OBJECTIFS.find((x) => x.id === "garder")!;
+  const e = (jours: number, nourriture: number): never => ({ joursGardes: { garder: jours }, stock: () => nourriture }) as never;
+  assert.equal(o.but, 60);
+  assert.equal(o.mesure(e(12.7, 3)), 12);
+  assert.ok(o.encore!(e(12.7, 3)) && !o.encore!(e(12.7, 15)) && !o.encore!(e(0, 3)));
+  assert.ok(o.mesure(e(59.9, 30)) < o.but && o.mesure(e(60, 15)) >= o.but);
 });

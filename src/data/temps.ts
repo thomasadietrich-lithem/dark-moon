@@ -20,6 +20,7 @@ export const TEMPS_CAMPAGNE: Record<string, Temps> = {
   // M4 et M5 remesurés en 0.0.379 (fil EQUILIBRAGE, 2026-12-22 13 h 09)
   "m4:tour": [65, 90, 130], "m4:impot": [30, 45, 75], "m4:route": [40, 55, 80], "m4:age3": [130, 185, 275],
   "m4:carriere": [280, 400, 590], "m4:conseil": [125, 175, 260], "m4:final": [25, 45, 75],
+  "m4:garder": [115, 165, 240], // D239 : essai du robot, 64 à 160 jours
   "m4:garde_carriere": [45, 65, 90],
   "m5:pierre30": [125, 175, 260], "m5:age4": [340, 485, 710], "m5:mine_fer": [25, 45, 75], "m5:mine": [250, 350, 520],
   "m5:soldats2": [40, 60, 110], "m5:reprendre": [47, 66, 98], "m5:final": [200, 285, 420],
@@ -40,7 +41,7 @@ export const SANS_SABLIER = new Set(["m5:tenir", "m5:peur30"]);
 export const TEMPS_LIBRE: Record<string, Temps> = {
   rg_audiences: [135, 190, 280], rg_age: [165, 235, 340], "regence:final": [100, 140, 205],
   dm_route: [255, 360, 530], dm_champ: [35, 50, 75], "deux_moities:final": [90, 130, 190],
-  tb_ble: [25, 45, 75], tb_camp: [25, 45, 75], tb_pop: [135, 190, 280], "bouches:final": [140, 195, 290],
+  tb_ble: [25, 45, 75], tb_camp: [25, 45, 75], tb_pop: [135, 190, 280], tb_garder: [100, 140, 205], "bouches:final": [140, 195, 290],
   // D97 et D94 (2026-12-25) : mesurés au robot, habile et moyen, 13 parties par trame
   pp_ferme: [85, 120, 180], pp_village: [35, 50, 75], pp_bourg: [40, 55, 80], "pays_perdu:final": [160, 230, 340],
   in_cabane: [30, 45, 75], in_peur: [110, 155, 225], in_frappeurs: [65, 95, 140], "insomnie:final": [95, 135, 200],
