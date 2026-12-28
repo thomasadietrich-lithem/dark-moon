@@ -685,15 +685,29 @@ function positions(): Map<number, PosEscouade> {
     // part tout de suite, ralentit à l'arrivée
     const q = 1 - (1 - p) * (1 - p);
     // le long d'un vrai chemin : par les ponts, jamais à travers l'eau
-    map.geleTrajet = geleMarche(e.depart, e.arrivee);
-    const ch = map.chemin(x0, y0, x1, y1, e.tuile, e.vers, true);
-    map.geleTrajet = null;
+    // le chemin est figé pour toute la marche tant que ses deux bouts ne bougent pas : une région découverte ou prise
+    // en route changeait le tracé, et l'escouade sautait d'un coup sur le nouveau, parfois au-dessus de l'eau
+    // (contrôle du 28/12, parties libres)
+    const cleCh = `${e.id},${e.depart},${e.vers},${Math.round(x0)},${Math.round(y0)},${Math.round(x1)},${Math.round(y1)}`;
+    let ch = CHEMINS_MARCHE.get(cleCh);
+    if (!ch) {
+      map.geleTrajet = geleMarche(e.depart, e.arrivee);
+      ch = map.chemin(x0, y0, x1, y1, e.tuile, e.vers, true);
+      map.geleTrajet = null;
+      // pas de chemin calculé à cette image (budget épuisé : la troupe attend sur place) : rien à figer
+      const bout = ch.pts[ch.pts.length - 1];
+      if (Math.hypot(bout[0] - x1, bout[1] - y1) < 2 && ch.cum[ch.cum.length - 1] > 0) CHEMINS_MARCHE.set(cleCh, ch);
+      if (CHEMINS_MARCHE.size > 400) CHEMINS_MARCHE.delete(CHEMINS_MARCHE.keys().next().value!);
+    }
     const [x, y] = map.pointSur(ch, q);
     const L = ch.cum[ch.cum.length - 1] * q;
     out.set(e.id, { x, y, vers: [x1, y1], trace: ch.pts.filter((_, i) => ch.cum[i] > L), ch, L });
   }
   return out;
 }
+
+/** Chemin de chaque marche en cours, figé à son premier calcul (clé : escouade, départ, case visée, deux bouts). */
+const CHEMINS_MARCHE = new Map<string, ReturnType<typeof map.chemin>>();
 
 /** C471 : une escouade peut-elle marcher de « de » à « vers » (terre, ponts, lac gelé l'hiver, barque avec la recherche) ? */
 export function atteignable(de: number, vers: number): boolean {
