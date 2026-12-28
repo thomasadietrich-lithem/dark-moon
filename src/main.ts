@@ -89,7 +89,7 @@ import { ANNONCE_DEPART, ARMES_DEGATS, PROVOCATION_ATTENTE, Bataille, STATS_FAMI
 import { avancerPatrouilles, prixRemise, type MondePatrouille } from "./sim/patrouille";
 import { chiffre, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie, typeBande } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
-import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE } from "./data/batiments";
+import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { rangRecherche } from "./core/rangs";
 import { dureeReleve } from "./render/troupes";
@@ -1734,6 +1734,18 @@ function jeuTap(mx: number, my: number): void {
       toast(tr(map.caseDEau(id) ? "Lac infranchissable hors gel." : "Pas de passage : il faut un pont."), id);
       son.jouer("action_impossible");
       return map.select(null);
+    }
+    // contrôle du 28/12 (libre:5224 et 5245, « Hiver long ») : une marche partie sur la glace arrivait après le dégel, et
+    // l'escouade finissait sur l'eau. La glace doit tenir jusqu'à l'arrivée, sinon on refuse avant le départ.
+    if (e && id !== null && !map.hidden.has(id) && id !== e.tuile && map.gele) {
+      const b = map.fiches[id], q = positions().get(e.id);
+      const x0 = q?.x ?? map.fiches[e.tuile].x, y0 = q?.y ?? map.fiches[e.tuile].y;
+      const arrivee = horloge.jour + Math.max(2, distanceMarche(x0, y0, b.x, b.y, e.tuile, id) / MARCHE_PAR_JOUR);
+      if ((map.caseDEau(id) || passageEau(x0, y0, b.x, b.y, e.tuile, id) === "glace") && !geleMarche(horloge.jour, arrivee)) {
+        toast(tr("La glace fondra avant l'arrivée."), id);
+        son.jouer("action_impossible");
+        return map.select(null);
+      }
     }
     if (e && id !== null && !map.hidden.has(id)) {
       const b = map.fiches[id];

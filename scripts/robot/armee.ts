@@ -186,6 +186,12 @@ export class Armee {
           continue;
         }
       }
+      // contrôle du 28/12 (libre:5266) : une escouade qui a provoqué une bande l'attend sur place ; avant, le robot
+      // l'envoyait ailleurs pendant que la bande arrivait, et le combat n'avait jamais lieu
+      if (e.vers === undefined && B.bandes.some((b) => b.pv > 0 && b.provoqueA !== undefined && this.p.horloge().jour - b.provoqueA < 20 && (b.vers === e.tuile || b.ordre === e.tuile))) {
+        prises.add(e.tuile);
+        continue;
+      }
       const foyer = e.vers === undefined && !ici.length ? this.p.purifier(e.tuile) : null;
       if (foyer && !foyer.bloque && vie >= VIE_PURIFIER) {
         this.noter(`purifier le foyer de ${e.tuile}`);

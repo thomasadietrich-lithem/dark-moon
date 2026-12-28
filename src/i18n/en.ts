@@ -1709,6 +1709,7 @@ export const EN: Record<string, string> = {
   "Pas encore accessible.": "Not reachable yet.",
   "Région déjà tenue : placez-la sur une voisine.": "Region already held: place it next door.",
   "Lac infranchissable hors gel.": "Lake impassable unless frozen.",
+  "La glace fondra avant l'arrivée.": "The ice will melt before they arrive.",
   "Pas de passage : il faut un pont.": "No way through: a bridge is needed.",
   "Trop loin : explorez une voisine d'abord.": "Too far: explore a neighbour first.",
   "Région en cendres : attendez qu'elle repousse.": "Region in ashes: wait for it to regrow.",
