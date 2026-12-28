@@ -85,7 +85,7 @@ import { ANNONCE_DEPART, ARMES_DEGATS, PROVOCATION_ATTENTE, Bataille, STATS_FAMI
 import { avancerPatrouilles, prixRemise, type MondePatrouille } from "./sim/patrouille";
 import { chiffre, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
-import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE } from "./data/batiments";
+import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, ARMES_COMBAT, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { dureeReleve } from "./render/troupes";
 import { centrerGroupe, fumeesRuine, peintureCase, peintureCitadelle, peintureRuine } from "./render/batiments";
@@ -4057,6 +4057,13 @@ function combats(): void {
   B.plafondCranes = plafondCranes();
   B.surprisesMax = jeu.mode === "campagne" ? (SC as { surprises_max?: number }).surprises_max : undefined;
   B.armes = ARMES_DEGATS[Math.min(3, arbre ? niveauLigne(arbre.acquis, "armes") : 0)];
+  // D261 : au début d'un combat, les escouades prennent leurs armes dans la réserve
+  B.renfortArmes = ARMES_COMBAT.renfort;
+  B.prendreArmes ??= (n: number) => {
+    const k = Math.min(Math.floor(jeu.stocks.fer), n * ARMES_COMBAT.parEscouade);
+    if (k > 0) jeu.payer({ fer: k }, "Armes des escouades");
+    return k;
+  };
   // D91 (Thomas, 2026-12-24 17 h 08 : « Il ne devrait pas y avoir la possibilité pour un ennemi d'aller sur un lac en
   // été ») : hors gel, une bande restée sur un lac regagne tout de suite la rive la plus proche, et aucune ne marche vers un lac
   if (!map.gele) horsDuLac(B.bandes);
