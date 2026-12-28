@@ -300,19 +300,21 @@ export function dessinerColonne(
   terre: (x: number, y: number) => boolean, avecPorteur = true, visible?: (x: number, y: number) => boolean,
 ): void {
   const items: { x: number; y: number; flip: boolean; rot: number; nom: string }[] = [];
-  const pas = type === "betes" ? 5.5 : 4.6;
+  // D242 (fil TROUPES, 28/12 : « elles se tapent un peu les uns contre les autres ») : places fixes en quinconce sur deux
+  // files, espacées d'après la largeur réelle de la figure ; peu de désordre et plus de balancement d'avant en arrière
+  const larg = (META.images[`${type}_homme0`]?.w ?? 8 / K) * K * 0.55;
+  const pas = type === "betes" ? 5.5 : Math.max(4.6, larg * 0.95) * 0.62;
   for (let i = 0; i < n; i++) {
-    const recul = 7 + i * pas + (hash(graine * 13 + i) - 0.5) * 3.5 + Math.sin(t * 1.7 + i * 1.3) * 0.8;
+    const recul = 7 + i * pas + (hash(graine * 13 + i) - 0.5) * 0.6;
     const [x, y, dx, dy] = pos(recul);
     const l = Math.hypot(dx, dy) || 1;
-    // un peu de côté, à gauche ou à droite de la file, en vrac
-    const cote = (hash(graine * 29 + i) - 0.5) * 14;
+    const cote = (i % 2 ? -1 : 1) * larg * 0.62 + (hash(graine * 29 + i) - 0.5) * 0.8;
     let hx = x - (dy / l) * cote, hy = y + (dx / l) * cote * 0.6;
     if (!terre(hx, hy)) [hx, hy] = [x, y];
     // en barque : l'homme est dans le bateau, pas debout sur l'eau
     if (visible && !visible(hx, hy)) continue;
     const rot = type === "betes" ? Math.atan2(dy, dx) - ANGLE_LOUP : 0;
-    items.push({ x: hx, y: hy + Math.abs(Math.sin(t * 9 + i)) * -0.6, flip: type === "betes" ? false : dx < 0, rot, nom: `${type}_homme0` });
+    items.push({ x: hx, y: hy + Math.abs(Math.sin(t * 9 + i * 1.9)) * -0.3, flip: type === "betes" ? false : dx < 0, rot, nom: `${type}_homme0` });
   }
   // D199 v3 (fil TROUPES, 28/12) : les figurines v3 n'ont plus d'ombre peinte aux pieds ; une ombre ovale douce sous
   // chaque homme garde le contraste au sol d'avant (jamais rectangulaire)
@@ -482,17 +484,16 @@ export function dessinerMelee(g: Ctx, m: Melee, t: number, px: number, fantomes:
     return [x, y];
   };
   const duels = Math.max(m.hommesA, m.hommesE);
+  // D242 (fil TROUPES, 28/12) : les duels gardent leur place sur un cercle qui tourne lentement, espacés d'après la
+  // largeur réelle des figures (plus de saut d'un point à l'autre, qui faisait se cogner les paires)
+  const largM = Math.max(META.images[`${m.typeA}_homme0`]?.w ?? 0, META.images[`${m.typeE}_homme0`]?.w ?? 0) * K * 0.55 || 4;
+  const rr = duels <= 1 ? 0 : Math.max(R * 0.55, (largM * 2.4 * duels) / (2 * Math.PI));
+  void periode;
   for (let i = 0; i < duels; i++) {
-    // chaque duel se déplace d'un point à l'autre de la mêlée ; plus de groupes = changements plus rapides
-    const tt = t / periode + hash(i) * 3;
-    const ep = Math.floor(tt);
-    const e = tt - ep;
-    const s = Math.min(1, e * 3);
-    const [x0, y0] = point(i, ep);
-    const [x1, y1] = point(i, ep + 1);
-    const cx = x0 + (x1 - x0) * (s * s * (3 - 2 * s));
-    const cy = y0 + (y1 - y0) * (s * s * (3 - 2 * s));
-    const ecart = 3.2 + Math.sin(t * 6 + i) * 0.8;
+    const ang = (i / duels) * Math.PI * 2 + t * 0.15;
+    let cx = m.x + Math.cos(ang) * rr, cy = m.y + Math.sin(ang) * rr * 0.65;
+    for (let k = 0; k < 4 && !dansCase(cx, cy); k++) { cx = m.x + (cx - m.x) * 0.55; cy = m.y + (cy - m.y) * 0.55; }
+    const ecart = largM * 0.58 + Math.sin(t * 6 + i) * 0.4;
     // entrée en mêlée (Thomas, 2026-12-17) : chaque homme part de la place de son camp et court vers son duel,
     // en vrac (départ et trajet propres à chacun), au lieu d'apparaître d'un coup au centre
     const venue = (o: [number, number] | undefined, k: number, gx: number, gy: number): [number, number, number] => {
