@@ -263,7 +263,7 @@ export class AnimatedMap {
         // Au combat, toujours à côté de la mêlée, du côté de l'escouade.
         const pl = mode === "combat" ? "cote" : (E.place ?? "pile");
         const rang = L.r === "or" ? 0 : L.r === "bois" ? 2 : 1;
-        const [dx, dy] = pl === "dessus" ? [-8, -150] : pl === "pied" ? [-8, 38] : pl === "pile" ? [62, -112 + rang * 25] : [72, -78];
+        const [dx, dy] = pl === "dessus" ? [-8, -150] : pl === "pied" ? [-8, 38] : pl === "pile" ? [112, -112 + rang * 25] : [72, -78];
         const monte = pl === "pile" ? 0 : pl === "pied" ? 10 : 20;
         const x = e.x + dx * px, y = e.y + dy * px - age * monte * px, T = 14 * px;
         {
