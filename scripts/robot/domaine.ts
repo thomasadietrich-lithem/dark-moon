@@ -393,6 +393,16 @@ export class Domaine {
     return this.geste(this.roue(this.p.map().citadelle).find((c) => c.nom === "Taxe d'urgence"), "taxe d'urgence");
   }
 
+  /** D200 : réparer une région abîmée ou en ruine, comme le propose sa roue. */
+  reparer(): Envie | null {
+    for (const id of Object.keys(this.p.jeu().abimees ?? {}).map(Number)) {
+      if (this.occupee(id) || this.p.ennemiSur(id)) continue;
+      const e = this.geste(this.roue(id).find((x) => x.picto === "reparer"), `réparer ${id}`, true);
+      if (e) return e;
+    }
+    return null;
+  }
+
   brasero(garder = false): Envie | null {
     const map = this.p.map();
     let recherche: Envie | null = null;

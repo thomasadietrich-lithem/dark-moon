@@ -295,3 +295,6 @@ export const IMPOTS = [
   { nom: "Normal", or: 2, aristocrates: 1, peur: 1 },
   { nom: "Lourd", or: 3, aristocrates: 2.5, peur: 2.5 },
 ];
+
+/** D200 : picto de ressource de chaque bâtiment de production (images « abimee_… » et « ruine_… »). */
+export const PICTO_SOURCE: Record<string, string> = { champs: "nourriture", elevage: "elevage", pecheurs: "peche", scierie: "bois", briqueterie: "briques", carriere: "pierre", mine: "fer" };

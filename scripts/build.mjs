@@ -161,6 +161,7 @@ if (process.argv.includes("--tests")) {
         pisteur: { 64: uri("art/export/outils/pisteur_verre_64.webp", "image/webp"), 128: uri("art/export/outils/pisteur_verre_128.webp", "image/webp") },
         // feu de broussailles (I3) et mains jointes de Purifier (Thomas, 2026-12-22 10 h 23 et 10 h 35, fil PICTOS)
         incendie: { 64: uri("art/export/outils/incendie_verre_64.webp", "image/webp"), 128: uri("art/export/outils/incendie_verre_128.webp", "image/webp") },
+        reparer: { 64: uri("art/export/outils/reparer_verre_64.webp", "image/webp"), 128: uri("art/export/outils/reparer_verre_128.webp", "image/webp") },
         purifier: { 64: uri("art/export/outils/purifier_verre_64.webp", "image/webp"), 128: uri("art/export/outils/purifier_verre_128.webp", "image/webp") },
         // D14 : porte-voix de « Provoquer » (Thomas, 2026-12-24 12 h 02, fil PICTOS)
         porte_voix: { 64: uri("art/export/outils/porte_voix_verre_64.webp", "image/webp"), 128: uri("art/export/outils/porte_voix_verre_128.webp", "image/webp") },
@@ -179,6 +180,9 @@ if (process.argv.includes("--tests")) {
         caisses3: { 64: uri("art/export/outils/caisses3_64.webp", "image/webp"), 128: uri("art/export/outils/caisses3_128.webp", "image/webp") },
         // stèle ronde M3 dans le losange des morts (Thomas, 2026-12-19 14 h, fil PICTOS)
         tombe: { 64: uri("art/export/outils/tombe_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/tombe_couleur_128.webp", "image/webp") },
+        // D200 : marteau de « Réparer », et ressources abîmées (une flèche) ou en ruine (deux flèches), choisis par Thomas le 2026-12-27
+        reparer: { 64: uri("art/export/outils/reparer_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/reparer_couleur_128.webp", "image/webp") },
+        ...Object.fromEntries(["abimee", "ruine"].flatMap((e) => ["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer"].map((r) => [`${e}_${r}`, { 64: uri(`art/export/production/${e}_${r}_64.webp`, "image/webp"), 128: uri(`art/export/production/${e}_${r}_128.webp`, "image/webp") }]))),
         artisan: { 64: uri("art/export/outils/artisan_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/artisan_couleur_128.webp", "image/webp") },
         pisteur: { 64: uri("art/export/outils/pisteur_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/pisteur_couleur_128.webp", "image/webp") },
       }),

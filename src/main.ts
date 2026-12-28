@@ -29,6 +29,8 @@ function evInfluence(id: string) {
 }
 import { EV_GATEE, GATEE_DES_MISSION, GATEE_EVENEMENT } from "./data/nourriture_gatee";
 import { EV_GENERIQUES } from "./data/scenarios/generiques";
+import { EV_PRODUCTION } from "./data/scenarios/production";
+import { ACCIDENT_DEBUT, REPARATION, choisirAccident, type EffetProduction } from "./core/production_abimee";
 import { ficheDesMorts } from "./sim/morts";
 import { newGame, type Game } from "./core/game";
 import { setLang } from "./i18n/i18n";
@@ -96,7 +98,7 @@ import { dureeReleve } from "./render/troupes";
 import { centrerGroupe, fumeesRuine, peintureCase, peintureCitadelle, peintureRuine } from "./render/batiments";
 import type { Chantier, Escouade } from "./core/jeu";
 import { ACQUIS_DEPART, LIGNE_BATIMENT, TECHNOS, niveauLigne } from "./data/technologies";
-import { IMPOT_EXCEPTIONNEL, FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, COEF_PRISE_FRICHE, CENDRES_JOURS, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, gainExpedition, gainExpeditionMin, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
+import { PICTO_SOURCE, IMPOT_EXCEPTIONNEL, FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, COEF_PRISE_FRICHE, CENDRES_JOURS, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, gainExpedition, gainExpeditionMin, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr, getLang } from "./i18n/i18n";
 import { TELEMETRY } from "./data/telemetry";
 import { detectPlatform, Telemetry } from "./telemetry/telemetry";
@@ -428,6 +430,7 @@ function pictoChantier(id: number, ch?: Chantier): string {
   if (c.type === "escouade") return "epees";
   if (c.type === "brasero") return "braseros";
   if (c.type === "purification") return "purifier";
+  if (c.type === "reparation") return "reparer";
   if (c.type === "tour" || c.type === "etage") return "tour";
   if (c.batiment === "cueillette") return "mandragore";
   if (c.batiment === "herboristerie" || c.batiment === "maison_soins") return c.batiment;
@@ -1415,7 +1418,9 @@ function choixRegion(id: number): Choix[] {
     // D256 (Thomas, 2026-12-28 13 h 29 : « la recherche pour la tour devrait être accessible directement dans la roue ») :
     // dès l'âge de la tour, sans le Brasero, la roue propose aussi la Tour de guet : le Brasero d'abord, la tour à la suite
     : tg?.gris && jeu.age >= ageTour ? choixTourApresBrasero() : null;
-  return [choixEtage(id), rc, c, rb, br, rt, tg, choixRenover(id), choixAbandonner(id)].filter((x): x is Choix => !!x);
+  // D200 : une région en ruine se répare avant de s'améliorer
+  const ruine = jeu.abimees?.[id]?.etat === "ruine";
+  return [choixReparer(id), choixEtage(id), ruine ? null : rc, ruine ? null : c, rb, br, rt, tg, choixRenover(id), choixAbandonner(id)].filter((x): x is Choix => !!x);
 }
 
 /** D256 : recherche de la Tour de guet quand le Brasero n'est pas encore trouvé : lance le Brasero (ou le garde s'il
@@ -1562,6 +1567,63 @@ const DUREE_TOUR = 12;
  * disponible sur les tuiles comme le brasero ») : sur une case qui a son brasero, la roue propose la Tour de guet.
  * Elle montre les bandes jusqu'à deux cases de distance, même dans la brume.
  */
+/** D200 : réparer une région abîmée ou en ruine. */
+function choixReparer(id: number): Choix | null {
+  const x = jeu.abimees?.[id];
+  if (!x || map.statuts.get(id) !== "possede") return null;
+  const { prix, jours } = REPARATION;
+  return {
+    picto: "reparer", style: "couleur", nom: tr("Réparer"), detail: x.etat === "ruine" ? tr("La région ne produit plus rien jusqu'à sa réparation.") : tr("La région produit moitié moins."),
+    duree: jours, prix, action: tr("Réparer"),
+    valider: () => jeu.lancer({ tuile: id, type: "reparation", debut: horloge.jour, duree: jours }, prix),
+  };
+}
+/** D200 : l'accident peut-il venir maintenant ? Un seul par partie, dès le chapitre 3, jamais pendant le dernier objectif (Lune Noire comprise). */
+function accidentPossible(): { id: string; region: number } | null {
+  if (jeu.accident || jeu.sansProduction || noireEnCours() || horloge.jour < jeu.debutPartie + ACCIDENT_DEBUT) return null;
+  if (jeu.mode === "campagne" && (jeu.mission < 3 || jeu.mission > 5)) return null;
+  if (jeu.objectif >= OBJECTIFS.length - 1) return null;
+  const mesure = (SC.objectifs.find((o) => o.id === OBJECTIFS[jeu.objectif]?.id)?.mesure ?? {}) as { region?: number; regions?: number[] };
+  const cible = cibleDirection(), visee = cible ? map.regionAt(cible.x * 0.8, cible.y * 0.8) : null;
+  const l = map.fiches.filter((f) => tenue(f.id) && f.id !== visee && f.id !== mesure.region && !mesure.regions?.includes(f.id)
+    && !jeu.enPause(f.id) && !jeu.chantierSur(f.id) && (jeu.batiments.get(f.id)?.niveau ?? 0) > 0).map((f) => ({ id: f.id, batiment: jeu.batiments.get(f.id)?.id }));
+  return choisirAccident(EV_PRODUCTION, l, saisonDu(horloge.jour), jeu.graineMetteur ?? jeu.graine ?? Math.round(jeu.debutPartie * 7919) + jeu.mission);
+}
+/** Événement ordinaire, celui dont l'accident prend la place : le nombre de fenêtres de la partie ne change pas. */
+function ordinaire(id: string): boolean {
+  const fond = (SC as { evenements_fond?: { ids: string[] } }).evenements_fond?.ids;
+  return !!fond?.includes(id) || !!evInfluence(id) || !!SC.metteur?.evenements.some((p) => p.id === id && p.reserve === "fond");
+}
+/** Effet de l'option choisie sur la région de l'accident. */
+function abimerProduction(p: EffetProduction): void {
+  const id = jeu.accident?.region;
+  if (id === undefined || p.etat === "intacte" || map.statuts.get(id) !== "possede" || !(jeu.batiments.get(id)?.niveau ?? 0)) return;
+  (jeu.abimees ??= {})[id] = { etat: p.etat, ...(p.mois ? { fin: horloge.jour + p.mois * 30 } : {}) };
+  journal.ajouter("alerte", tr(p.etat === "ruine" ? "Région en ruine" : "Production abîmée"),
+    p.etat === "ruine" ? tr("La région ne produit plus rien. Touchez-la, puis « Réparer ».") : tr("La région produit moitié moins. Touchez-la, puis « Réparer »."));
+}
+/** Chaque jour : une région guérit au bout de ses mois ; perdue ou sans bâtiment, elle n'est plus abîmée. */
+function majAbimees(): void {
+  for (const [k, x] of Object.entries(jeu.abimees ?? {})) {
+    const id = Number(k), perdue = map.statuts.get(id) !== "possede" || !(jeu.batiments.get(id)?.niveau ?? 0);
+    const guerie = x.fin !== undefined && horloge.jour >= x.fin;
+    if (!perdue && !guerie) continue;
+    delete jeu.abimees![id];
+    const c = jeu.chantiers.find((y) => y.type === "reparation" && y.tuile === id);
+    if (c) jeu.annuler(c, horloge.jour);
+    if (guerie && !perdue) journal.ajouter("info", tr("Région rétablie"), tr("Elle produit de nouveau normalement."));
+  }
+}
+/** Ressource abîmée (une flèche) ou en ruine (deux flèches), au-dessus de la région, tant que rien d'autre ne s'y passe. */
+function dessinerAbimees(g: CanvasRenderingContext2D): void {
+  for (const [k, x] of Object.entries(jeu.abimees ?? {})) {
+    const id = Number(k), b = jeu.batiments.get(id);
+    if (!b || map.hidden.has(id) || jeu.chantierSur(id) || jeu.enPause(id)) continue;
+    const [sx, sy] = map.centreEcran(id, cam);
+    picto(g, `${x.etat}_${PICTO_SOURCE[b.id] ?? "nourriture"}`, sx, sy - 34 * Math.min(1.6, Math.max(0.8, cam.zoom)), 15, 1, "couleur");
+  }
+}
+
 function choixTour(id: number): Choix | null {
   // D167 (Thomas, 2026-12-26 18 h 04 : « Non, retire la condition braseros ») : la tour se bâtit sur toute région à nous
   if (map.statuts.get(id) !== "possede" || (jeu.tours ?? []).includes(id) || id === map.citadelle || map.caseDEau(id)) return null;
@@ -1905,6 +1967,7 @@ function regentApresVictoire(cranes: number): void {
 function finirChantiers(): void {
   // D185 : la jauge de purification s'arrête pendant le combat
   if (purifJour >= 0 && horloge.jour > purifJour) suivrePurifications(horloge.jour - purifJour);
+  if (jeu.abimees) majAbimees();
   purifJour = horloge.jour;
   // recherches : elles prennent du temps (Thomas, 2026-12-17)
   const rFinie = arbre?.avancer(horloge.jour);
@@ -1967,7 +2030,7 @@ function finirChantiers(): void {
   const fini = jeu.chantiers.some((c) => horloge.jour >= c.debut + c.duree);
   const avant = fini ? { prod: new Map(jeu.productionParCase().map((p) => [p.tuile, p.n])), logement: jeu.logement() } : null;
   for (const c of jeu.avance(horloge.jour)) {
-    if (avant && (c.type === "construction" || c.type === "brasero" || c.type === "tour")) finVisible(c, avant);
+    if (avant && (c.type === "construction" || c.type === "brasero" || c.type === "tour" || c.type === "reparation")) finVisible(c, avant);
     // fil SONS (Thomas, 2026-12-20 18 h 20) : une escouade levée sonne comme une revendication
     if (c.type === "escouade") { son.jouer("revendication", 0.8); rejoindreCombat(); }
     else if (c.type !== "decouverte" && c.type !== "prise") son.jouer("batiment_termine");
@@ -3009,6 +3072,7 @@ function draw(): void {
       if ((jeu.contestees ?? []).includes(id)) continue;
       dessinerJauge(ctx, { type: "ennemi" } as unknown as Chantier, "epees", sx, sy, v / 100, horloge.jour, t, horloge.enPause);
     }
+    dessinerAbimees(ctx);
     dessinerLieux(ctx);
     for (const s of secretsATrouver()) dessinerSecret(ctx, posSecret(map.centreEcran(s.region, cam), cam.zoom), t);
     dessinerAlerte(ctx, t);
@@ -4658,7 +4722,7 @@ const evtOuverts = new Set<string>();
 const fenetresOuvertes: { jour: number; id: string; lune: boolean }[] = [];
 /** Lance un événement du scénario : pause, fenêtre, puis coûts, effets et suite de l'option choisie. */
 function lancerEvenement(id: string, sur: string, alerte?: { debut: number; duree: number }, force = false): void {
-  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? EV_GENERIQUES.find((x) => x.id === id) ?? secretDe(id)?.evenement;
+  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? evCommun(id) ?? secretDe(id)?.evenement;
   if (!e || jeu.evenementsFaits.includes(id) || !evenement) return;
   if ((e.ty !== "L" || SC.metteur?.reglages) && !secretDe(id)) jeu.derniereFenetre = horloge.jour;
   // C507 : journal des fenêtres ouvertes (essais du robot : jour depuis le début de la partie, id)
@@ -4809,6 +4873,7 @@ function appliquerOption(e: Evenement, i: number): void {
         if (gen?.declencheur?.une_fois_par_vague) jeu.corpsBase = jeu.mortsMission;
       }
     }
+    if (suite?.production) abimerProduction(suite.production);
     const mal = (suite as { maladie?: EffetMaladie } | undefined)?.maladie;
     if (mal) recus.push(...maladie.appliquer(mal));
     // D97, « La dette » : l'option rend des sacs, ou cède une région
@@ -4970,8 +5035,11 @@ function appliquerRetour(r: { effets?: Effets; gain?: Record<string, number>; mo
   }
   return delta;
 }
+function evCommun(id: string): Evenement | undefined {
+  return EV_GENERIQUES.find((x) => x.id === id) ?? EV_PRODUCTION.find((x) => x.id === id);
+}
 function evenementParId(id: string): Evenement | undefined {
-  return SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? EV_GENERIQUES.find((x) => x.id === id) ?? (secretDe(id)?.evenement as Evenement | undefined);
+  return SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? evCommun(id) ?? (secretDe(id)?.evenement as Evenement | undefined);
 }
 const ESPACE_FENETRES = 15;
 function fenetreAttend(): boolean {
@@ -4993,16 +5061,19 @@ function agitation(): boolean {
 }
 function alerterEvenement(id: string, sur: string, duree = ALERTE_DUREE): void {
   if (jeu.evenementsFaits.includes(id) || jeu.alerteEvt || fenetreAttend() || agitation()) return;
-  const region = regionEvenement(id, regionsTenues(), jeu.graine ?? Math.round(jeu.debutPartie * 7919) + jeu.mission, jeu.derniereRegionEvt);
+  // D200 : l'accident grave prend la place d'un événement ordinaire, qui viendra plus tard
+  const acc = ordinaire(id) ? accidentPossible() : null;
+  if (acc) { jeu.accident = acc; id = acc.id; sur = `${tr("Événement")} · ${dateTexte(horloge.jour)}`; }
+  const region = acc ? acc.region : regionEvenement(id, regionsTenues(), jeu.graine ?? Math.round(jeu.debutPartie * 7919) + jeu.mission, jeu.derniereRegionEvt);
   if (region !== undefined) jeu.derniereRegionEvt = region;
   jeu.alerteEvt = { id, sur, debut: horloge.jour, duree, region };
   son.jouer("alerte");
-  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? EV_GENERIQUES.find((x) => x.id === id) ?? secretDe(id)?.evenement;
+  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? evCommun(id) ?? secretDe(id)?.evenement;
   journal.ajouter("evenement", e ? tr(e.t) : tr("Événement"), tr("Touchez le losange rouge."));
 }
 /** C222 (Thomas, 2026-12-19 11 h 23) : l'événement est touché, la notification qui disait de le toucher s'en va. */
 function retirerNotifAlerte(id: string): void {
-  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? EV_GENERIQUES.find((x) => x.id === id) ?? secretDe(id)?.evenement;
+  const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? evCommun(id) ?? secretDe(id)?.evenement;
   journal.retirer(e ? tr(e.t) : tr("Événement"), tr("Touchez le losange rouge."));
 }
 function ouvrirAlerte(): void {
@@ -5308,7 +5379,8 @@ function scenario(): void {
     }, reglagesDe(SC.metteur));
     if (p) {
       alerterEvenement(p.id, `${tr(p.reserve === "suite" ? "Suite" : "Événement")} · ${dateTexte(jour)}`);
-      if ((jeu.alerteEvt as unknown as { id: string } | null)?.id === p.id) {
+      const posee = (jeu.alerteEvt as unknown as { id: string } | null)?.id;
+      if (posee === p.id || (posee !== undefined && posee === jeu.accident?.id)) {
         jeu.metteurReserve = p.reserve;
         if (p.reserve === "aide") (jeu.aidesRecues ??= []).push(p.id);
       }

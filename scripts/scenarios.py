@@ -52,6 +52,11 @@ open(os.path.join(dst, 'generiques.ts'), 'w').write(
   '/** Événements communs à toutes les missions (C493). Généré par scripts/scenarios.py depuis claude/scenarios/evenements_generiques.json. */\n'
   'import type { Evenement } from "./s01";\n\nexport const EV_GENERIQUES: (Evenement & { saisons?: string[]; declencheur?: { morts_min?: number; apres_jours?: number; une_fois_par_vague?: boolean } })[] = ' + corps(g['evenements']) + ';\n'
   'export const REVISION_GENERIQUES = ' + str(g.get('revision', 0)) + ';\n')
+# D200 : accidents graves qui abîment la production (evenements_production.json)
+pa = lit('evenements_production.json')
+open(os.path.join(dst, 'production.ts'), 'w').write(
+  '/** Accidents graves sur la production (D200). Généré par scripts/scenarios.py depuis claude/scenarios/evenements_production.json. */\n'
+  'import type { EvProduction } from "../../core/production_abimee";\n\nexport const EV_PRODUCTION: EvProduction[] = ' + corps(pa['evenements']) + ';\n')
 print('s01', d1.get('revision'), 's02', d2.get('revision'), 'generiques', g.get('revision'))
 # D201 : terrain où chaque événement essaie de se déclencher (lieux_evenements.json), copié tel quel
 pl = os.path.join(src, 'lieux_evenements.json')

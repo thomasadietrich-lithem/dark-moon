@@ -16,6 +16,7 @@ import { GATEE_SEUIL, GATEE_PART, GATEE_PLUIE, POURRI_BOIS_PART, POURRI_BOIS_PLU
 import { Bataille } from "./combat";
 import { Rng } from "./rng";
 import type { EffetMaladie, EtatMaladie } from "./maladie";
+import { produitAbime, type RegionAbimee } from "./production_abimee";
 import { ARRIVEES_HIVER_SANS_PLACE, ARRIVEES_SANS_PLACE, MISSIONS_PLAFONNEES, CROISSANCE, CITADELLE_PAR_AGE, BATIMENT_RESSOURCE, ARRIVEES_PAR_MOIS, POPULATION_DEPART, LOGEMENT_BASE, LOGEMENT_PAR_MAISON, DEPART_CAMPAGNE, DEPART_LIBRE, TRIBUT_BATIMENT, TRIBUT_CASE, CAISSES, CASES_DE, IMPOT_EXCEPTIONNEL, IMPOTS, OR_PAR_MAISON, BOIS_CITADELLE, BOIS_PAR_MAISON, CAPACITE_BASE, CAPACITE_PAR_DEPOT, ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, CAPACITE_PAR_NIVEAU, ENTRETIEN_ESCOUADE, DEHORS_ESCOUADE, MANGE_PAR_HABITANT, RESSOURCES, STOCKS, productionNiveau, type Prix, type Stock } from "../data/batiments";
 
 /** Un mois de comptes pour une ressource : réserve en fin de mois, produit, consommé, et ce qui a manqué. */
@@ -32,7 +33,7 @@ export interface Bilan { morts: number; peur: number; /** C1 : nourriture gâté
 export type Faction = "aristocrates" | "miliciens" | "clerge";
 export const FACTIONS: Faction[] = ["aristocrates", "miliciens", "clerge"];
 
-export type TypeChantier = "decouverte" | "prise" | "construction" | "escouade" | "brasero" | "tour" | "etage" | "purification";
+export type TypeChantier = "decouverte" | "prise" | "construction" | "escouade" | "brasero" | "tour" | "etage" | "purification" | "reparation";
 /** Une escouade sur la carte : sur sa case, ou en marche de « de » vers « vers » entre deux jours. */
 export interface Escouade { /** D27 : escouade de morts relevée par la Fossoyeuse (fragile, sans entretien, hors du maximum). */ mort?: boolean; /** Bandes combattues sur la case qu'elle quitte : elle peut se replier devant elles. */ fuit?: number[]; id: number; tuile: number; vers?: number; depart?: number; arrivee?: number; ox?: number; oy?: number; /** Place choisie sur la case st (rive accessible d'une case d'eau). */ sx?: number; sy?: number; st?: number; pv?: number; pvMax?: number; xp?: number; recolte?: number; /** C502 : case d'où vient l'escouade (bouton « Reculer »). */ precedente?: number; /** C590 : croisée par une bande, elle revient sur sa case. */ demiTour?: boolean; /** Marche en cours sur l'eau, comptée à l'arrivée (succès). */ passage?: "barques" | "glace" }
 export interface Chantier { tuile: number; type: TypeChantier; debut: number; duree: number; batiment?: string; niveau?: number; /** ce qui a été payé, rendu si on annule */ prix?: Prix; /** événement que la fin du chantier appelle (étage de « La tour de trop ») */ appelle?: string }
@@ -413,6 +414,9 @@ export class Jeu {
    */
   isolees: number[] = [];
   siege: Record<number, number> = {};
+  /** D200 : régions abîmées ou en ruine après un accident, et celui de la partie (un seul). */
+  abimees?: Record<number, RegionAbimee>;
+  accident?: { id: string; region: number };
   /** Campagne 2 : le mal des ardents (src/core/maladie.ts) ; absent ailleurs. */
   maladie?: EtatMaladie;
   /** Bâtiments en feu après la perte d'une case : détruits à la fin, sauvés si une escouade chasse l'ennemi avant. */
@@ -426,7 +430,7 @@ export class Jeu {
     const b = this.batiments.get(tuile);
     if (!b || b.niveau <= 0) return true;
     const hiver = moisHiver(this.moisEnCours) && !this.sansHiver;
-    return (hiver && (b.id === "champs" || b.id === "pecheurs")) || (this.sansBle && b.id === "champs") || this.sansProduction || this.enPause(tuile);
+    return (hiver && (b.id === "champs" || b.id === "pecheurs")) || (this.sansBle && b.id === "champs") || this.sansProduction || this.enPause(tuile) || this.abimees?.[tuile]?.etat === "ruine";
   }
   recoltesCases: { tuile: number; batiment: string; stock: Stock; n: number }[] = [];
   /** C151 : ce que la citadelle a consommé ce mois, pour l'afficher au-dessus d'elle */
@@ -438,6 +442,7 @@ export class Jeu {
       if (!b.produit || b.niveau <= 0 || (hiver && !this.sansHiver && (b.id === "champs" || b.id === "pecheurs")) || (this.sansBle && b.id === "champs") || this.sansProduction || this.enPause(tuile)) continue;
       let n = Math.round(productionNiveau(b, b.niveau) * ((this.bataille.corruption[tuile] ?? 0) >= 50 ? 0.5 : 1));
       if (b.id === "champs") n += this.moulin;
+      n = produitAbime(n, this.abimees?.[tuile], this.moisEnCours);
       if (n > 0) out.push({ tuile, batiment: b.id, stock: b.produit, n });
     }
     return out;
@@ -450,8 +455,7 @@ export class Jeu {
     for (const [tuile, b] of this.batiments) {
       if (!b.produit || b.niveau <= 0 || (hiver && !this.sansHiver && (b.id === "champs" || b.id === "pecheurs")) || (this.sansBle && b.id === "champs") || this.sansProduction || this.enPause(tuile)) continue;
       // case corrompue à 50 ou plus : production divisée par deux (note troupes §1)
-      p[b.produit] += Math.round(productionNiveau(b, b.niveau) * ((this.bataille.corruption[tuile] ?? 0) >= 50 ? 0.5 : 1));
-      if (b.id === "champs") p.nourriture += this.moulin;
+      p[b.produit] += produitAbime(Math.round(productionNiveau(b, b.niveau) * ((this.bataille.corruption[tuile] ?? 0) >= 50 ? 0.5 : 1)) + (b.id === "champs" ? this.moulin : 0), this.abimees?.[tuile], this.moisEnCours);
     }
     // logement (Thomas, 2026-12-18) : la population ne dépasse pas la place des Maisons ; au-delà, plus de nouveaux venus
     p.population += this.arrivees();
@@ -472,8 +476,7 @@ export class Jeu {
       if (!x) r[b.produit].push((x = { id: b.id, n: 0, v: 0 }));
       x.n++;
       if ((hiver && !this.sansHiver && (b.id === "champs" || b.id === "pecheurs")) || (this.sansBle && b.id === "champs") || this.sansProduction || this.enPause(tuile)) continue;
-      x.v += Math.round(productionNiveau(b, b.niveau) * ((this.bataille.corruption[tuile] ?? 0) >= 50 ? 0.5 : 1));
-      if (b.id === "champs") x.v += this.moulin;
+      x.v += produitAbime(Math.round(productionNiveau(b, b.niveau) * ((this.bataille.corruption[tuile] ?? 0) >= 50 ? 0.5 : 1)) + (b.id === "champs" ? this.moulin : 0), this.abimees?.[tuile], this.moisEnCours);
     }
     return r;
   }
@@ -1001,6 +1004,7 @@ export class Jeu {
         this.batiments.set(c.tuile, { id: c.batiment, niveau: c.niveau ?? 1, produit: prod });
         this.influence.aristocrates = Math.min(100, this.influence.aristocrates + 2);
       }
+      if (c.type === "reparation") delete this.abimees?.[c.tuile];
       if (c.type === "tour" && !(this.tours ??= []).includes(c.tuile)) {
         this.tours.push(c.tuile);
         this.influence.miliciens = Math.min(100, this.influence.miliciens + 1);

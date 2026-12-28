@@ -16,6 +16,7 @@ import "./variateurs.test";
 import "./rythme_trames.test";
 import "./rangs.test";
 import "./reveil.test";
+import "./production.test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { S01 as S01s } from "../src/data/scenarios/s01";
@@ -1592,6 +1593,7 @@ test("D85 / D90 : un gardien de foyer reste sur sa région, puis rôde et ne gar
 test("D99 : un mort qu'aucun choix n'évite ne coûte pas d'étoile, et les données ne tuent que par un choix", async () => {
   const { mortsInevitables: mi } = await import("../src/core/jeu");
   const { EV_GENERIQUES } = await import("../src/data/scenarios/generiques");
+  const { EV_PRODUCTION } = await import("../src/data/scenarios/production");
   const { EV_INFLUENCE } = await import("../src/data/scenarios/influence");
   const { TRAMES } = await import("../src/data/trames/index");
   const sc = [S01s, S02s, S03s, S04s, S05s] as unknown as Record<string, unknown>[];
@@ -1612,6 +1614,7 @@ test("D99 : un mort qu'aucun choix n'évite ne coûte pas d'étoile, et les donn
   };
   sc.forEach((s, i) => fouiller(s, `s0${i + 1}`));
   fouiller(EV_GENERIQUES, "generiques");
+  fouiller(EV_PRODUCTION, "production");
   fouiller(EV_INFLUENCE, "influence");
   for (const t of TRAMES) fouiller(t, (t as { id?: string }).id ?? "trame");
   assert.deepEqual(fautes, []);
@@ -1624,7 +1627,7 @@ test("D99 : un mort qu'aucun choix n'évite ne coûte pas d'étoile, et les donn
     if (typeof e.id === "string" && Array.isArray(e.o) && e.o.every(Array.isArray)) evs.push(e as { id: string; o: unknown[][] });
     Object.values(x).forEach(ramasser);
   };
-  [...sc, EV_GENERIQUES, EV_INFLUENCE, ...TRAMES].forEach(ramasser);
+  [...sc, EV_GENERIQUES, EV_PRODUCTION, EV_INFLUENCE, ...TRAMES].forEach(ramasser);
   let tueurs = 0;
   for (const e of evs) {
     const m = e.o.map((o) => (o[3] as { morts?: number } | undefined)?.morts ?? 0);

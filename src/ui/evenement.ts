@@ -6,6 +6,8 @@
  * paint ») : sans image, la colonne disparaît ; le code les reprendra dès qu'un define __GRAVURES__ existe. Le parchemin s'use selon la fiche (usure 0 à 3) :
  * bords plus déchirés, coins arrachés, taches, brûlure, sang.
  */
+import { PICTO_SOURCE } from "../data/batiments";
+import type { EffetProduction } from "../core/production_abimee";
 import type { EffetMaladie } from "../core/maladie";
 import { CSS_VARIATEURS } from "./variateurs";
 import { tr } from "../i18n/i18n";
@@ -315,6 +317,19 @@ export class FenetreEvenement {
         const sp = document.createElement("span");
         sp.className = "cc perte";
         sp.append(icone("population"), `−${nMorts} †`);
+        gn.appendChild(sp);
+      }
+      // D200 : ce que devient la région touchée, avant de valider
+      const pr = ((o as unknown[])[3] as { production?: EffetProduction } | undefined)?.production;
+      if (pr && pr.etat !== "intacte") {
+        const sp = document.createElement("span");
+        sp.className = "cc perte";
+        sp.title = pr.etat === "ruine" ? tr("La région ne produit plus rien jusqu'à sa réparation.") : tr("La région produit moitié moins.");
+        // même langage que sur la carte : une flèche rouge = la moitié, deux = plus rien (le picto entier est illisible à cette taille)
+        sp.style.whiteSpace = "nowrap";
+        if (pr.mois) sp.style.fontSize = ".86em";
+        const fl = pr.etat === "ruine" ? "↓↓" : "↓";
+        sp.append(icone(PICTO_SOURCE[(e as { source?: string }).source ?? ""] ?? "nourriture"), pr.mois ? `${fl} ${pr.mois} ${tr("mois")}` : fl);
         gn.appendChild(sp);
       }
       // campagne 2 (D233) : une issue cachée peut donner ou coûter des remèdes, des habitants, une région : « ? »

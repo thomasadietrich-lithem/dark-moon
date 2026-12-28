@@ -353,6 +353,9 @@ class Cerveau {
     mettre(POIDS.survie, ...this.mal.soins(jour));
     if (jeu.maladie?.maisonAbimee) mettre(POIDS.objectif, ...this.mal.maison());
     if (Object.keys(jeu.maladie?.infectees ?? {}).some((k) => d.possede(Number(k)))) mettre(POIDS.survie - 3, ...this.mal.cueillir(1));
+    // une région en ruine se répare vite, une région abîmée quand on en a les moyens
+    const ruine = Object.values(jeu.abimees ?? {}).some((x) => x.etat === "ruine");
+    if (jeu.abimees) mettre(ruine ? POIDS.objectif + 2 : POIDS.fonds + 1, d.reparer());
     // la défense : les troupes qui approchent, contre celles qu'on a
     const menace = this.armee.menace();
     if (dev.actif("escouade") && jeu.escouadesPrevues() < jeu.maxEscouades()) {
