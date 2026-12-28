@@ -1,6 +1,7 @@
 # Journal des versions
 
 ## Prochain export
+- D225 (Thomas, 28/12 11 h 35, « Braseros et Chevaliers ») : dès l'Âge III avec une Briqueterie, un brasero coûte 8 briques et 5 bois sans or ; une escouade de rang III demande aussi 3 fers si une Mine existe (EQUILIBRAGE, 9608b67).
 - D239 (Thomas, 28/12 11 h 13, « Oui, aux deux endroits ») : objectif « Garder 15 de nourriture ou plus pendant deux mois », au chapitre 4 après l'Âge III et dans la partie libre des réfugiés (correctif d'ÉVÉNEMENTS, s04 rév. 49).
 - Une partie du chapitre 4 sauvegardée avant cet ajout reprend au premier objectif pas encore rempli, au lieu de recommencer le chapitre.
 - Partie libre « Le pays perdu » : « Le soldat Raoul » au lieu de « Le soldat le déserteur Raoul » (STORY TELLING, ab0f7ec).
