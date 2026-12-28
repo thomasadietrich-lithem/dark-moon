@@ -1709,6 +1709,16 @@ function jeuTap(mx: number, my: number): void {
   const pur = choixPurifier(id);
   // C547 (Thomas, 2026-12-22 9 h 05 : « comme s'il y avait une roue de construction ») : vraie roue, un seul secteur
   if (pur) { radial.source = null; return ouvrirRoue(id, sx, sy, [fin(pur)]); }
+  // C491 : une case isolée (D255 : avant le test des places, une région dont la place est prise par le chantier en pause
+  // doit aussi dire pourquoi) de la citadelle est en stase : on n'y lance rien
+  if ((jeu.isolees ?? []).includes(id)) {
+    const ab = choixAbandonner(id);
+    if (ab) { radial.source = null; return ouvrirRoue(id, sx, sy, [fin(ab)]); }
+    // D255 : au toucher, ce qui la débloque
+    toast(tr(jeu.chantiers.some((c) => c.tuile === id) ? "En pause : reliez cette région à la citadelle par vos terres pour reprendre le chantier." : "Région isolée : reliez-la à la citadelle par vos terres."), id);
+    son.jouer("action_impossible");
+    return map.select(null);
+  }
   if (jeu.placesLibres(id) <= 0 && id !== map.citadelle) return;
   const f = map.fiches[id];
   if (map.hidden.has(id)) return radial.proposer(sx, sy, fin(choixExplorer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
@@ -1721,13 +1731,6 @@ function jeuTap(mx: number, my: number): void {
   if (cd !== undefined && horloge.jour < cd + CENDRES_JOURS && map.statuts.get(id) === "possede") {
     if (ab) { radial.source = null; return ouvrirRoue(id, sx, sy, [fin(ab)]); }
     toast(tr("Région en cendres : attendez qu'elle repousse.").replace("{n}", String(Math.ceil(cd + CENDRES_JOURS - horloge.jour))), id);
-    son.jouer("action_impossible");
-    return map.select(null);
-  }
-  // C491 : une case isolée de la citadelle est en stase : on n'y lance rien
-  if ((jeu.isolees ?? []).includes(id)) {
-    if (ab) { radial.source = null; return ouvrirRoue(id, sx, sy, [fin(ab)]); }
-    toast(tr("Région isolée : rouvrez la route."), id);
     son.jouer("action_impossible");
     return map.select(null);
   }
@@ -1965,6 +1968,7 @@ function majIsolees(pasJ: number): void {
   const iso = new Set(jeu.isolees);
   if (pasJ > 0) for (const c of jeu.chantiers) if (iso.has(c.tuile)) c.debut += pasJ;
   map.isolees = jeu.isolees;
+  map.isoleesEnChantier = new Set(jeu.chantiers.filter((c) => iso.has(c.tuile)).map((c) => c.tuile));
 }
 
 /**
@@ -2845,7 +2849,9 @@ function draw(): void {
     for (const c of jeu.chantiers) {
       if (c.type === "escouade") rangDuPicto(rangDe(jeu.rangMilitaire));
       const [sx, sy] = posJauge(c);
-      dessinerJauge(ctx, c, pictoChantier(c.tuile, c), sx, sy, jeu.progres(c, horloge.jour), horloge.jour, t, horloge.enPause || jeu.enAttente(c, horloge.jour));
+      // D255 : un chantier d'une région isolée n'avance plus (C491) : signe de pause fixe et la raison
+      const isole = (jeu.isolees ?? []).includes(c.tuile);
+      dessinerJauge(ctx, c, pictoChantier(c.tuile, c), sx, sy, jeu.progres(c, horloge.jour), horloge.jour, t, !isole && (horloge.enPause || jeu.enAttente(c, horloge.jour)), isole ? tr("En pause : région isolée") : undefined);
     }
     // cases attaquées : pause de production et compte à rebours avant la perte ; bâtiments en feu : jours avant destruction
     for (const id of jeu.contestees ?? []) {

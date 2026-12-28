@@ -1556,6 +1556,8 @@ export class AnimatedMap {
   private pointsBoost = new Map<number, [number, number][]>();
   /** Cases à vous attaquées (une bande s'y tient) : leur frontière clignote en rouge. */
   contestees: number[] = [];
+  /** D255 : régions isolées qui ont un chantier (sa jauge dit déjà la pause). */
+  isoleesEnChantier = new Set<number>();
   /** C491 : cases isolées de la citadelle (frontière gris-bleu qui clignote, chaîne brisée, « Isolée »). */
   isolees: number[] = [];
   /** Bâtiments en feu : case → avancement de la destruction (0 à 1). */
@@ -3002,15 +3004,19 @@ export class AnimatedMap {
       // pointillés verts tout autour de la case, y compris sur la frontière qui la sépare du reste de vos terres
       const L = this.statutLayer(id, "isolee");
       const ph = (t * 2.4) % 4, k = Math.floor(ph);
-      const cl = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(t * 3));
+      // D255 (essai sur image) : contour fixe quand window.essaiIsoleeFixe est vrai
+      const cl = (window as unknown as { essaiIsoleeFixe?: boolean }).essaiIsoleeFixe ? 1 : 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(t * 3));
       g.globalAlpha = cl * (1 - (ph - k));
       g.drawImage(L.c[k], L.x0, L.y0);
       g.globalAlpha = cl * (ph - k);
       g.drawImage(L.c[(k + 1) % 4], L.x0, L.y0);
       g.globalAlpha = 1;
-      g.save();
-      this.etiquetteIsolee(g, f.x, f.y + 26 * px, px);
-      g.restore();
+      // D255 : un chantier sur la région porte déjà « En pause : région isolée » : pas de seconde étiquette dessous
+      if (!this.isoleesEnChantier.has(id)) {
+        g.save();
+        this.etiquetteIsolee(g, f.x, f.y + 26 * px, px);
+        g.restore();
+      }
     }
     g.globalAlpha = 1;
     for (const [id, st] of this.statuts) {
