@@ -87,6 +87,9 @@ export function duree(j: number): string {
 /** Cadenas de fer forgé (C141) : anse et corps, à la place de l'emoji. */
 const CADENAS = `<svg viewBox="0 0 10 12"><path d="M2.6 5.2V3.6a2.4 2.4 0 0 1 4.8 0v1.6" fill="none" stroke="#c9b37a" stroke-width="1.4"/><rect x="1" y="5" width="8" height="6.4" rx="1.2" fill="#c9a24e" stroke="#5a4320" stroke-width=".8"/><circle cx="5" cy="7.6" r=".9" fill="#3a2a14"/><path d="M5 8.2v1.6" stroke="#3a2a14" stroke-width=".8"/></svg>`;
 
+/** Petites pastilles de recherche (Domaine) et de construction (marteau) posées sur un choix de la roue. */
+const PASTILLES_PETITES = ["i.dm", "i.mt"].join(",");
+
 export class MenuCirculaire {
   private root = document.createElement("div");
   ouvert = false;
@@ -115,6 +118,7 @@ export class MenuCirculaire {
       .rad .it.rch i.dm svg{width:14px;height:14px}
       .rad .it.cst i.mt{position:absolute;top:-4px;right:-6px;width:22px;height:22px;border-radius:50%;background:#3a2e18;border:1px solid #ffd678;display:flex;align-items:center;justify-content:center;color:#ffe7ad}
       .rad .it.cst i.mt svg{width:14px;height:14px}
+      .rad .it i.dm.voile,.rad .it i.mt.voile{opacity:.42;transition:opacity .2s}
       .rad .rbt .l1 i.gn{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px 2px 5px;border-radius:9px}
       .rad .rbt .l1 i.gn svg{width:12px;height:12px}
       .rad .rbt .l1 i.gn.r{color:#cfe0ff;background:rgba(40,62,110,.7);border:1px solid #7fb4ff}
@@ -234,6 +238,27 @@ export class MenuCirculaire {
       const ferme = b.classList.contains("gris") || b.classList.contains("verr");
       if (avant.size && !ferme && avant.get(k) !== false) b.classList.add("neuf");
     });
+  }
+
+  /** D259 : rend à moitié transparente chaque petite pastille (i.dm, i.mt) posée sur un mot de la roue. */
+  static voilerPastilles(racine: HTMLElement): void {
+    const mots: DOMRect[] = [];
+    const parcours = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
+    for (let n = parcours.nextNode(); n; n = parcours.nextNode()) {
+      if (!n.textContent?.trim() || n.parentElement?.closest(PASTILLES_PETITES)) continue;
+      const r = document.createRange();
+      r.selectNodeContents(n);
+      for (const q of Array.from(r.getClientRects())) if (q.width > 0 && q.height > 0) mots.push(q);
+    }
+    for (const t of Array.from(racine.querySelectorAll("text"))) {
+      const q = t.getBoundingClientRect();
+      if (q.width > 0) mots.push(q);
+    }
+    for (const m of Array.from(racine.querySelectorAll<HTMLElement>(PASTILLES_PETITES))) {
+      const q = m.getBoundingClientRect();
+      const touche = mots.some((w) => q.left < w.right - 1 && q.right > w.left + 1 && q.top < w.bottom - 1 && q.bottom > w.top + 1);
+      m.classList.toggle("voile", touche);
+    }
   }
 
   ouvrir(sx: number, sy: number, choix: Choix[], rx: number, ry: number, rw: number, rh: number, surPlace = false): void {
@@ -467,6 +492,10 @@ export class MenuCirculaire {
       this.root.appendChild(b);
     });
     this.ouvert = true;
+    // D259 (Thomas, 2026-12-28 17 h 37 : « Essaie de ne rendre transparente que celle qui serait en collision ») :
+    // une pastille de recherche ou de construction qui couvre un mot (titre de la moitié, nom d'un choix) s'efface à moitié
+    const racine = this.root;
+    setTimeout(() => MenuCirculaire.voilerPastilles(racine), 380);
     if (surPlace) {
       this.root.querySelectorAll(".roue").forEach((x) => x.classList.add("on"));
       return;
