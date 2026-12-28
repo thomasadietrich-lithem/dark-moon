@@ -20,10 +20,11 @@ import { CSS_BUG, ICONE_BUG, bugHtml, brancherBug } from "./bug";
 import { normaliserGraine } from "../world/generation";
 import { partiesDuJour } from "../world/jour";
 import { CSS_LIBRE, libreHtml, rafraichirRestes } from "./libre";
-import { brancherStats, CSS_FIN_STATS, ongletsHtml, statsFinHtml, type StatsPartie } from "./statistiques";
+import { brancherStats, CSS_FIN_STATS, chiffresHtml, ongletsHtml, statsFinHtml, type StatsPartie } from "./statistiques";
 import { brancherSucces, CSS_SUCCES, placesHtml } from "./succes";
 import { brancherMenuSucces, CSS_MENU_SUCCES, FAMILLE_DEPART, menuSuccesHtml } from "./menusucces";
 import type { ProfilSucces } from "../core/succes";
+import type { Place } from "../core/score";
 import type { SuccesGagne } from "../core/succes";
 import { hydrater } from "./pictostexte";
 import { actionsCampagne2, campagne2Html, CSS_C2, ligneCampagne2 } from "./menu_c2";
@@ -49,8 +50,8 @@ const gravure = (id: string): string => GRAV.im[GRAV.ix[id] ?? ""] ?? "";
 export interface StatsFin {
   /** Succès décrochés pendant la partie. */
   succes: SuccesGagne[];
-  /** Part des joueurs battus (1 à 99), ou null tant que rien ne permet de le dire. */
-  mieuxQue: number | null;
+  /** Place de la partie, « Top X % », ou null tant que rien ne permet de la dire. */
+  place: Place | null;
   /** Onglet Statistiques. */
   partie: StatsPartie;
 }
@@ -314,13 +315,13 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .fin.parch .etoiles span.on{color:#c8962c;text-shadow:0 1px 0 #6a4a18}
 .m5 .fin.parch .etoiles.arg span.on{color:#8f8a80;text-shadow:0 1px 0 #4a463e}
 .m5 .fin.parch .cause{opacity:1;font-size:15px;line-height:1.3}
-.m5 .fin.parch .recit div.grav{flex:0 0 150px;height:96px;background:none;box-shadow:none;border-radius:0}
+.m5 .fin.parch .recit div.grav{flex:0 0 130px;height:112px;background:none;box-shadow:none;border-radius:0}
 /* C511 (Thomas, 2026-12-21 21 h 53 : « illustration écrasée ») : la gravure garde sa forme carrée dans le cadre */
-.m5 .fin.parch .recit .grav canvas.grav{flex:none;width:118px;height:118px}
+.m5 .fin.parch .recit .grav canvas.grav{flex:none;width:112px;height:112px}
 .m5 .fin.parch .recit .grav img{-webkit-mask-image:radial-gradient(ellipse at center,#000 55%,transparent 78%);mask-image:radial-gradient(ellipse at center,#000 55%,transparent 78%)}
 .m5 .avis .sepv{width:1px;height:22px;background:rgba(90,60,30,.35)}
 .m5 .avis{display:flex;align-items:center;justify-content:center;gap:10px;border-top:1px solid rgba(90,60,30,.3);padding-top:5px;font-size:13px}
-.m5 .avis .lab{font-family:'IM Fell English SC',Georgia,serif;letter-spacing:.05em;color:#5a4128;text-transform:none;opacity:1;font-size:13px}
+.m5 .avis .lab{font-family:'IM Fell English SC',Georgia,serif;letter-spacing:.05em;color:#5a4128;text-transform:none;opacity:1;font-size:14px}
 .m5 .avis .note{display:flex;gap:2px}
 .m5 .avis .note button{background:none;border:0;padding:0 2px;font-size:22px;line-height:1;color:rgba(90,60,30,.3);cursor:pointer}
 .m5 .avis .note button.on{color:#3f6fb0;text-shadow:0 1px 0 #1f3a66}
@@ -507,6 +508,8 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .cr div:last-child{border:0}.m5 .cr em{font-style:normal;flex:0 0 116px;color:#ffd678;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
 /* fin : parchemin valide inchange, seuls les boutons changent */
 .m5 .fin.parch .act{gap:9px}
+.m5 .fin.parch .act .btn,.m5 .avis .plume,.m5 .avis .note button{position:relative}
+.m5 .fin.parch .act .btn::after,.m5 .avis .plume::after,.m5 .avis .note button::after{content:'';position:absolute;inset:-8px -4px}
 .m5 .fin.parch .act .btn{font-family:inherit;border-radius:7px;background:linear-gradient(180deg,#ffe9aa,#dcae4a);color:#2a1e08;border-color:#8c6a25;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 5px rgba(60,40,10,.4)}
 .m5 .fin.parch .act .btn.sec{background:linear-gradient(180deg,#1b2140,#0c1024);color:#ffd678;border-color:#b08a3c;box-shadow:0 2px 5px rgba(60,40,10,.4)}
 .m5 .fin.parch .act .btn.sec.verrou{opacity:.6;color:#d8cfbb}
@@ -1070,11 +1073,12 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
       et += "</div>";
       // C283 : des villageois morts coûtent une étoile ; C306 (Thomas, 2026-12-19 19 h 24) : sans phrase d'explication
     }
-    return `<div class="fin parch${f.victoire ? "" : " def"}">${ongletsHtml()}<h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>`}
+    return `<div class="fin parch${f.victoire ? "" : " def"}">${ongletsHtml()}<div class="tet"><h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}</div>${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>`}
 <div class="fb"><div class="fbh"><span class="lab">${t("Votre avis sur ce scénario")}</span><span class="note">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span></div><textarea class="com" maxlength="500" placeholder="${t("Écrire ici")}"></textarea><div class="fbb"><button class="btn sec" data-fbretour>${t("Retour")}</button><button class="btn" data-fbenvoi>${t("Envoyer mon avis")}</button></div></div>
-${placesHtml(s.succes, s.mieuxQue)}
+${chiffresHtml(s.partie)}
+${placesHtml(s.succes, s.place)}
 <div class="avis"><span class="lab">${t("Votre avis")}</span><span class="note n1">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span><span class="sepv"></span><button class="plume" data-plume>${PLUME}<span>${t("Écrire un commentaire")}</span></button></div>
-${statsFinHtml(s.partie, f.victoire ? null : f.cause)}
+${statsFinHtml(s.partie, f.victoire ? null : f.cause, s.place)}
 <div class="act">${f.suivante ? `<button class="btn" data-a="suivante">${t("Chapitre suivant")}</button>` : ""}<button class="btn${f.suivante ? " sec" : ""}" data-a="rejouer">${t("Rejouer")}</button><button class="btn sec" data-a="voircarte">${t("Voir la carte")}</button><button class="btn sec verrou" disabled title="${t("Bientôt")}">${CADENAS}${t("Mode sans fin")}</button><button class="btn sec" data-a="principal">${t("Menu principal")}</button></div></div>`;
   }
 

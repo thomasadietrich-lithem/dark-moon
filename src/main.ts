@@ -53,7 +53,7 @@ import { etatSable, joursReference, tempsObjectif, pasEmballement, peurEmballeme
 import { IMPATIENCE_JOURS } from "./data/temps";
 import { FETE, FIN_CHANTIER, OR_OBJECTIF } from "./data/recompenses";
 import { etoilesFin, mortsInevitables } from "./core/jeu";
-import { cleComparaison, mieuxQue, score } from "./core/score";
+import { cleComparaison, place, score } from "./core/score";
 import { chargerReperes, type Reperes } from "./telemetry/reperes";
 import { courbe, relever } from "./core/releves";
 import { decrocher, type ProfilSucces } from "./core/succes";
@@ -7130,13 +7130,14 @@ function startMap(): void {
     },
     stats: () => ({
       succes: jeu.succesGagnes ?? [],
-      mieuxQue: jeu.note && stats.compare() ? mieuxQue(reperes[jeu.note.cle], jeu.note.score) : null,
+      place: place(jeu.note, !!jeu.victoire, stats.compare() ? reperes : {}),
       partie: {
         points: courbe(jeu.releves, jeu, horloge.jour - jeu.debutPartie), lunes: jeu.releves.lunes, secondes: jeu.releves.secondes,
         produit: jeu.releves.produit, jours: Math.round(horloge.jour - jeu.debutPartie), terres: jeu.casesPossedees,
         combats: jeu.bataille.combatsOuverts, bandes: jeu.bataille.bandesDetruites, morts: jeu.mortsMission,
         peurMax: Math.max(jeu.releves.peurMax, jeu.peur),
         peurActive: dev.actif("peur"), influenceActive: dev.actif("influence"),
+        peur: jeu.peur, factions: [jeu.influence.aristocrates, jeu.influence.miliciens, jeu.influence.clerge],
       },
     }),
     qualite: (e) => {

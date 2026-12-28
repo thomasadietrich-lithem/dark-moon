@@ -3,6 +3,7 @@
  * la partie, production totale. Jamais de nombre de joueurs, de classement ni de mention du robot (Thomas, 2026-12-23).
  */
 import { type Point } from "../core/releves";
+import type { Place } from "../core/score";
 import { getLang, tr } from "../i18n/i18n";
 
 export interface StatsPartie {
@@ -18,6 +19,9 @@ export interface StatsPartie {
   produit: Record<string, number>;
   peurActive: boolean;
   influenceActive: boolean;
+  /** À la fin de la partie : Peur, et influence des trois factions (aristocrates, miliciens, clergé). */
+  peur: number;
+  factions: [number, number, number];
 }
 
 type Serie = "peur" | "pop" | "or" | "factions" | "a" | "m" | "c";
@@ -30,7 +34,8 @@ const PICTO: Record<string, string> = { or: "g", nourriture: "f", bois: "w", arg
 
 const nb = (n: number): string => Math.round(n).toLocaleString(getLang() === "fr" ? "fr-FR" : "en-US");
 
-const LIVRE = '<svg viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg>';
+const FLECHE = '<svg viewBox="0 0 24 24"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>';
+const CRANE = '<svg viewBox="0 0 24 24"><path d="M12 3a7.5 7.5 0 0 0-7.5 7.5c0 2.5 1.2 4.2 3 5.3V19h9v-3.2c1.8-1.1 3-2.8 3-5.3A7.5 7.5 0 0 0 12 3z" fill="currentColor" fill-opacity=".25"/><circle cx="9" cy="11" r="1.6" fill="currentColor"/><circle cx="15" cy="11" r="1.6" fill="currentColor"/></svg>';
 const GRAPHE = '<svg viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-7"/></svg>';
 
 export const CSS_FIN_STATS = `
@@ -39,12 +44,37 @@ export const CSS_FIN_STATS = `
 .m5 .fin .st-og svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .m5 .fin .st-og.g{left:30px}.m5 .fin .st-og.d{right:30px}
 .m5 .fin .st-og.on{color:#3a2a1a;border-bottom-color:#8e2219;opacity:1}
-.m5 .fin:not(.stat)>.stf{display:none}
-.m5 .fin.stat>*:not(.st-og):not(h2):not(.stf):not(.act){display:none!important}
+.m5 .fin:not(.stat)>.stf,.m5 .fin:not(.stat)>.st-og.g{display:none}
+.m5 .fin.stat>*:not(.st-og):not(.tet):not(.stf):not(.act),.m5 .fin.stat .etoiles{display:none!important}
 .m5 .fin.parch.stat{padding:6px 30px 9px;gap:6px}
 .m5 .fin.stat .st-og{top:1px}
 .m5 .fin.parch.stat h2{font-size:25px}
 .m5 .fin.stat .act .btn{padding-top:4px;padding-bottom:4px}
+.m5 .fin .tet{display:flex;flex-direction:column;align-items:center;gap:6px}
+.m5 .fin.parch:not(.stat){gap:9px}
+/* écran allongé (téléphone) : les étoiles passent à côté du titre, l'image rétrécit ; rien ne se touche en 390 de haut */
+@media (min-aspect-ratio:9/5){
+.m5 .fin.parch:not(.stat){padding:10px 30px;gap:7px}
+.m5 .fin.parch:not(.stat) .st-og{top:8px}
+.m5 .fin .tet{flex-direction:row;justify-content:center;gap:16px}
+.m5 .fin.parch .etoiles{font-size:22px;gap:6px}
+.m5 .fin.parch .recit div.grav{flex-basis:104px;height:84px}
+.m5 .fin.parch .recit .grav canvas.grav{width:84px;height:84px}
+}
+.m5 .chb{display:grid;grid-template-columns:108px 176px 1fr;height:42px;box-sizing:border-box;background:rgba(255,248,230,.35);border:1px solid rgba(90,60,30,.35);border-radius:8px;color:#2a1f16}
+.m5 .fin.ecrit .chb{display:none}
+.m5 .chb>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-left:1px solid rgba(90,60,30,.22);line-height:1;white-space:nowrap}
+.m5 .chb>div:first-child{border:0}
+.m5 .chb .l{font:14px/1 'IM Fell English SC',Georgia,serif;color:#5a4128}
+.m5 .chb .v{font-size:17px;display:flex;align-items:center;gap:5px}
+.m5 .chb .v svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;color:#8e2219}
+.m5 .chb small{font-size:14px;color:#5a4128}
+.m5 .chb .gris{opacity:.55}
+.m5 .chb .f{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:0 10px;gap:12px}
+.m5 .chb .f>div{text-align:center;font-size:14px}
+.m5 .chb .f b{font-weight:normal;font-size:16px}
+.m5 .chb .f i{display:block;height:5px;margin-top:4px;border-radius:3px;background:rgba(90,60,30,.2);overflow:hidden}
+.m5 .chb .f i u{display:block;height:100%;border-radius:3px}
 .m5 .stf{display:flex;flex-direction:column;gap:6px;color:#3a2a1a}
 .m5 .stf .bl{background:rgba(255,248,230,.35);border:1px solid rgba(90,60,30,.35);border-radius:8px}
 .m5 .stf .crb{padding:6px 10px 3px}
@@ -63,15 +93,28 @@ export const CSS_FIN_STATS = `
 .m5 .stf .chf b{display:block;font-weight:normal;font-size:21px}
 .m5 .stf .chf span{font-size:12.5px;color:#5a4128}
 .m5 .stf .prd{padding:5px 10px 6px}
-.m5 .stf .tit{font:14px 'IM Fell English SC',Georgia,serif;color:#5a4128;margin-bottom:2px}
+.m5 .stf .tit{font:14px 'IM Fell English SC',Georgia,serif;color:#5a4128;margin-bottom:2px;display:flex;justify-content:space-between}
+.m5 .stf .tit span{font-family:'IM Fell English',Georgia,serif}
 .m5 .stf .rec{display:grid;grid-template-columns:repeat(6,1fr);gap:0 4px}
 .m5 .stf .rec div{display:flex;align-items:center;gap:4px;font-size:16px}
 .m5 .stf .rec canvas.pt{width:23px!important;height:23px!important}
 `;
 
-/** Les deux onglets, de part et d'autre du titre. */
+/** « Statistiques » à droite du titre ; dans cet onglet, « Retour » à gauche (D250, Thomas, 2026-12-28). */
 export function ongletsHtml(): string {
-  return `<button class="st-og g on" data-st="recit">${LIVRE}${tr("Le récit")}</button><button class="st-og d" data-st="stat">${GRAPHE}${tr("Statistiques")}</button>`;
+  return `<button class="st-og g" data-st="">${FLECHE}${tr("Retour")}</button><button class="st-og d" data-st="stat">${GRAPHE}${tr("Statistiques")}</button>`;
+}
+
+/** Les chiffres de base sous le récit : durée, Peur et influences (D250 ; grisé si pas encore en jeu dans le chapitre, C154). */
+export function chiffresHtml(s: StatsPartie): string {
+  const absent = (nom: string) => `<div class="gris"><span class="l">${tr(nom)}</span><small>${tr("pas encore en jeu")}</small></div>`;
+  const fac = (["a", "m", "c"] as const).map((k, i) => {
+    const v = Math.min(100, Math.round(s.factions[i]));
+    return `<div>${tr(NOM[k])} <b>${v} %</b><i><u style="width:${v}%;background:${TRAIT[k]}"></u></i></div>`;
+  });
+  return `<div class="chb"><div><span class="l">${tr("Durée")}</span><span class="v">${nb(s.jours)} ${tr("jours")}</span></div>
+${s.peurActive ? `<div><span class="l">${tr("Peur")}</span><span class="v">${CRANE}${Math.round(s.peur)} % <small>${tr("au pire :")} ${Math.round(s.peurMax)} %</small></span></div>` : absent("Peur")}
+${s.influenceActive ? `<div class="f">${fac.join("")}</div>` : absent("Influence des factions")}</div>`;
 }
 
 /** Courbe montrée d'abord : ce qui a fait perdre, sinon la Peur, sinon les habitants. */
@@ -123,7 +166,7 @@ function legende(s: StatsPartie, quoi: Serie): string {
   return l.map(([c, n]) => `<span><i style="background:${c}"></i>${n}</span>`).join("");
 }
 
-export function statsFinHtml(s: StatsPartie, cause: string | null): string {
+export function statsFinHtml(s: StatsPartie, cause: string | null, place: Place | null): string {
   const l = series(s, cause);
   const chf: [string, string][] = [
     [`${Math.max(1, Math.round(s.secondes / 60))} min`, "de jeu"], [nb(s.jours), "jours"], [nb(s.terres), "terres tenues"],
@@ -133,7 +176,7 @@ export function statsFinHtml(s: StatsPartie, cause: string | null): string {
   const rec = Object.keys(PICTO).filter((k) => (s.produit[k] ?? 0) > 0).map((k) => `<div><span data-pt="${PICTO[k]}"></span>${nb(s.produit[k])}</div>`);
   return `<div class="stf"><div class="bl crb"><div class="pil">${l.map((k, i) => `<button data-serie="${k}"${i ? "" : ' class="on"'}>${tr(NOM[k])}</button>`).join("")}<span class="leg">${legende(s, l[0])}</span></div><div class="gr">${graphe(s, l[0], cause === "faction")}</div></div>
 <div class="bl chf">${chf.map(([a, b]) => `<div><b>${a}</b><span>${tr(b)}</span></div>`).join("")}</div>
-<div class="bl prd"><div class="tit">${tr("Production totale")}</div><div class="rec">${rec.join("")}</div></div></div>`;
+<div class="bl prd"><div class="tit">${tr("Production totale")}${place ? `<span>${tr("Top")} ${place.top} % · ${tr(place.joueurs ? "Comparé aux autres joueurs" : "Comparé à nos parties de référence")}</span>` : ""}</div><div class="rec">${rec.join("")}</div></div></div>`;
 }
 
 export function brancherStats(fin: HTMLElement, s: StatsPartie, cause: string | null): void {
@@ -141,7 +184,7 @@ export function brancherStats(fin: HTMLElement, s: StatsPartie, cause: string | 
   og.forEach((b) => (b.onclick = () => {
     fin.classList.remove("ecrit");
     fin.classList.toggle("stat", b.dataset.st === "stat");
-    og.forEach((x) => x.classList.toggle("on", x === b));
+    og.forEach((x) => x.classList.toggle("on", !!b.dataset.st && x === b));
   }));
   const pil = fin.querySelectorAll<HTMLElement>("[data-serie]");
   pil.forEach((b) => (b.onclick = () => {
