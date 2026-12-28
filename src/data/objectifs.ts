@@ -21,6 +21,8 @@ export interface EtatObjectif {
   joursNoire?: number;
   /** D239 : jours où la réserve demandée a tenu, par objectif « garder » (jamais remis à zéro). */
   joursGardes?: Record<string, number>;
+  /** D263 : région purifiée, une fois pour toutes. */
+  purifiee?: (r: number) => boolean;
   /** D178 : des bandes occupent encore des régions du joueur (ou qu'il vient de perdre). */
   terresOccupees?: boolean;
   /** s04 rév. 25 : lignes cochées de l'objectif (parties). */
@@ -206,6 +208,10 @@ export function chargerObjectifs(sc: Scenario): void {
     // D241 : { type: "possede_tous", regions, gain } = tous ces lieux à vous, dans l'ordre du joueur ; chacun rapporte `gain`
     const lieux = mo?.type === "possede_tous" ? (m as { regions?: number[] }).regions ?? [] : undefined;
     const tous = lieux ? { but: lieux.length, mesure: (e: EtatObjectif) => lieux.filter((r) => e.possede?.(r)).length } : undefined;
+    // D263 (Thomas, 2026-12-28 : « Éliminer tous les enemies et ou infestation peut être un objectif ») : { type: "purifier",
+    // regions } = ces régions, infestées à l'ouverture (main.ts, infesterObjectif) ; les bandes d'après ne comptent pas
+    const nids = mo?.type === "purifier" ? (m as { regions?: number[] }).regions ?? [] : undefined;
+    const pur = nids ? { but: nids.length, mesure: (e: EtatObjectif) => nids.filter((r) => e.purifiee?.(r)).length } : undefined;
     const imp = mo?.type === "impots_leves" ? { but: butS, mesure: (e: EtatObjectif) => Math.min(butS, ((m as { depuis?: string }).depuis === "debut_objectif" ? e.impotsObjectif : e.impotsLeves) ?? 0) } : undefined;
     // C494 (s04 rév. 37) : aucune_case_isolee = plus aucune case isolée et la bande coupe_route détruite
     // D131 : avec « relier », c'est la région nommée qui compte ; le chemin est libre, la bande peut rester ailleurs
@@ -236,7 +242,7 @@ export function chargerObjectifs(sc: Scenario): void {
     // levée ET au moins `bandes` bandes détruites depuis l'ouverture de l'objectif ; jamais par le temps seul
     const tl = mo?.type === "tenir_lune" ? (() => { const t = m as { rang?: number; bandes?: number }; const nb = t.bandes ?? 1;
       return { but: nb + 1, mesure: (e: EtatObjectif) => Math.min(nb, e.detruitesObjectif ?? 0) + (e.luneEcriteLevee?.(t.rang ?? 1) && (e.detruitesObjectif ?? 0) >= nb ? 1 : 0) }; })() : undefined;
-    OBJECTIFS.push({ id: o.id, titre: o.texte, guide: mesureDe(o), ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? gar ?? stk ?? cons ?? pos ?? tous ?? imp ?? iso ?? ag ?? fsp ?? fs ?? eta ?? det ?? pop ?? mesureMal(m as never) ?? ps ?? regs ?? rep ?? att ?? batO ?? tl ?? { but: 1, mesure: () => 0 }) });
+    OBJECTIFS.push({ id: o.id, titre: o.texte, guide: mesureDe(o), ...(MESURES[o.id] ?? lieu ?? resV ?? poste ?? rech ?? gar ?? stk ?? cons ?? pos ?? tous ?? pur ?? imp ?? iso ?? ag ?? fsp ?? fs ?? eta ?? det ?? pop ?? mesureMal(m as never) ?? ps ?? regs ?? rep ?? att ?? batO ?? tl ?? { but: 1, mesure: () => 0 }) });
     // un objectif tenu qui attend un événement reste acquis : l'événement fait souvent retomber la Peur ou les habitants en bonne santé
     if (mo?.type === "sains" || mo?.type === "peur_sous") { const x = OBJECTIFS[OBJECTIFS.length - 1], lire = x.mesure; x.mesure = (e) => (e.tenu?.(o.id) ? x.but : lire(e)); }
   }

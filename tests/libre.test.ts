@@ -18,7 +18,7 @@ import { existsSync } from "node:fs";
 import { Jeu } from "../src/core/jeu";
 import { jourMeteo } from "../src/core/meteo";
 import { caseCible, maillonManquant, type CarteCible, type MesureCible } from "../src/core/cible";
-import { casesPrenables, rafraichirTrame, rolesAccessibles } from "../src/world/trames";
+import { casesPrenables, rafraichirTrame, auNiveau, rolesAccessibles } from "../src/world/trames";
 import { ESCOUADES_PAR_AGE } from "../src/data/batiments";
 import { OBJECTIFS, chargerObjectifs, type EtatObjectif } from "../src/data/objectifs";
 import { prochaine, batirCalendrier } from "../src/sim/metteur";
@@ -391,7 +391,7 @@ test("parties libres : chaque événement qui tue garde une option sans mort (D9
 test("lieux des objectifs : jamais barrés par un lieu encore fermé", () => {
   for (let g = 5001; g < 8000; g++) {
     const p = genererPartie(g), tr = TRAMES.find((x) => x.id === p.trame);
-    if (tr) assert.ok(rolesAccessibles(TERRAINS.find((x) => x.cle === p.terrain)!, p.anneaux.indexOf(0), tr, p.roles ?? {}), `graine ${g}, ${tr.id}`);
+    if (tr) assert.ok(rolesAccessibles(TERRAINS.find((x) => x.cle === p.terrain)!, p.anneaux.indexOf(0), auNiveau(tr, p.niveau), p.roles ?? {}), `graine ${g}, ${tr.id}`);
   }
 });
 

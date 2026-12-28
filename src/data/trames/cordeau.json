@@ -1,6 +1,6 @@
 {
  "id": "cordeau",
- "revision": 13,
+ "revision": 14,
  "famille": "tenir",
  "titre": "Pas une terre de plus",
  "synopsis": "Au-delà de la corde, tout est perdu, et personne n'ira le chercher. Il reste ce qu'il y a dedans, et ils arrivent de trois côtés.",
@@ -81,7 +81,7 @@
  "objectifs": [
   {
    "id": "ct_armes",
-   "texte": "Rechercher Armes I, pour que vos escouades frappent plus fort",
+   "texte": "Rechercher Armement I, pour que vos escouades frappent plus fort",
    "categorie": "mil",
    "difficulte": 2,
    "mesure": {
@@ -900,7 +900,7 @@
   "Vous avez gardé le sac du colporteur, et fermé la porte. Il reste onze paires de lunettes, et maintenant la sienne.": "You kept the pedlar's bag, and shut the door. There are eleven pairs of glasses left, and now his.",
   "Le colporteur que vous avez logé est repassé. Il a laissé un sac de clous et de planches devant la porte.": "The pedlar you took in came by again. He left a bag of nails and some planks at the gate.",
   "Vous avez parlé au colporteur à travers la porte. Il a répondu toute la nuit, puis sa voix a changé.": "You spoke to the pedlar through the door. He answered all night, then his voice changed.",
-  "Rechercher Armes I, pour que vos escouades frappent plus fort": "Research Weapons I, so your squads strike harder",
+  "Rechercher Armement I, pour que vos escouades frappent plus fort": "Research Armament I, so your squads strike harder",
   "Agrandir la réserve de bois à 80 places, avant le siège": "Enlarge the wood store to 80 places, before the siege",
   "Garder 15 /f ou plus pendant deux mois de siège": "Keep 15 /f or more through two months of siege",
   "Construire six braseros sur vos terres": "Build six braziers on your lands"

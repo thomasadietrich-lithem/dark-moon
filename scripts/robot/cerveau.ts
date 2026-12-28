@@ -168,6 +168,7 @@ class Cerveau {
     this.armee.chasser = id === "bande1" || ["attaque_detruite", "bandes_detruites", "survivre_lune", "aucune_case_isolee", "reprendre", "ennemis_elimines"].includes(m.type ?? "");
     this.attendre = !!this.profil.immobile && (id === "tenir" || m.type === "survivre_lune");
     this.armee.casanier = !!this.profil.casanier && (id === "tenir" || m.type === "tenir_lune" || m.type === "bandes_detruites" || m.type === "survivre_lune");
+    this.armee.nids = m.type === "purifier" ? m.regions ?? [] : [];
     this.armee.passage = this.dom.passage();
     this.armee.poster = m.type === "escouade_postee";
   }
@@ -345,7 +346,7 @@ class Cerveau {
       mettre(poids, x.sansLimite >= 3 ? d.reserve(k, true) : null, d.enChantier(k) ? null : d.produire(k, true));
     }
     // le bois sert à tout : il en faut un peu plus que les feux n'en brûlent
-    if (bois.solde < 3 && !d.enChantier("bois") && !jeu.sansHiver) mettre(POIDS.objectif + 1, d.produire("bois", true));
+    if (bois.solde < 3 && !d.enChantier("bois") && !jeu.sansHiver) mettre(POIDS.objectif - 1, d.produire("bois", true));
     // la Peur
     if (peur >= 20) mettre(this.balance.peur(peur), d.brasero(peur >= 45));
     // campagne 2 : une région infectée se soigne avant tout le reste

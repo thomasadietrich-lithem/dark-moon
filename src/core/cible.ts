@@ -18,6 +18,8 @@ export interface CarteCible {
   aRelier?: number;
   /** Case de la bande d'une attaque écrite, si le joueur peut la voir. */
   bande: (attaque: string) => number | undefined;
+  /** D263 : région déjà purifiée. */
+  purifiee?: (id: number) => boolean;
 }
 
 export interface MesureCible { type?: string; region?: number; attaque?: string; relier?: number; regions?: number[] }
@@ -27,6 +29,8 @@ export function caseCible(m: MesureCible | undefined, c: CarteCible): number | u
   if (typeof m.region === "number") return m.region;
   // D241 : plusieurs lieux, dans l'ordre du joueur : tous s'éclairent (guide.ts), le chevron en montre un qui reste
   if (m.type === "possede_tous") return m.regions?.find((r) => !c.possede(r));
+  // D263 : pareil pour les régions infestées
+  if (m.type === "purifier") return m.regions?.find((r) => !c.purifiee?.(r));
   // D251 : chemin au choix du joueur, le chevron montre la région à rejoindre, pas la prochaine région d'un tracé
   if (m.type === "aucune_case_isolee") return m.relier !== undefined ? c.aRelier : maillonManquant(c) ?? c.bande("coupe_route");
   if (m.type === "attaque_detruite" && m.attaque) return c.bande(m.attaque);

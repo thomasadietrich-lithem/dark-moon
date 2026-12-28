@@ -23,6 +23,8 @@ export class Armee {
     return this.p.map().statuts.get(id) === "possede";
   }
 
+  /** D263 : régions de l'objectif « purifier », même loin de nos terres. */
+  nids: number[] = [];
   /** Cases qui portent un foyer allumé. */
   private foyers(): number[] {
     return ((this.p.jeu().foyers ?? []) as { tuile: number; eteint?: boolean }[]).filter((f) => !f.eteint).map((f) => f.tuile);
@@ -114,7 +116,8 @@ export class Armee {
     // un foyer s'éteint avec une escouade dessus : la roue propose alors « Purifier », et ses gardiens sortent
     for (const id of this.foyers()) {
       if (map.hidden.has(id) || map.fermees.has(id) || out.some((c) => c.tuile === id)) continue;
-      if (this.possede(id) || map.voisinsTerre(id).some((v) => this.possede(v))) out.push({ tuile: id, bandes: [], poids: id === this.passage ? 7 : 4, quoi: "éteindre le foyer" });
+      const vise = this.nids.includes(id);
+      if (vise || this.possede(id) || map.voisinsTerre(id).some((v) => this.possede(v))) out.push({ tuile: id, bandes: [], poids: vise || id === this.passage ? 7 : 4, quoi: "éteindre le foyer" });
     }
     // campagne 2, chapitre 5 : une escouade trouve les malades cachés de la région où elle va
     for (const [k, inf] of Object.entries(jeu.maladie?.infectees ?? {})) {
@@ -216,7 +219,8 @@ export class Armee {
       let ordre: Cible | undefined;
       for (const c of cibles) {
         // les gardiens d'un foyer se réveillent avec une escouade en forme, sinon elle va d'abord se soigner
-        if (vie < VIE_PURIFIER && !c.bandes.length && this.foyers().includes(c.tuile)) continue;
+        // (D263 : pareil pour un sol corrompu, sinon une escouade blessée y restait des mois sans se soigner)
+        if (vie < VIE_PURIFIER && !c.bandes.length && (c.quoi === "purifier" || this.foyers().includes(c.tuile))) continue;
         if (prises.has(c.tuile) || (c.tuile !== e.tuile && !this.p.atteignable(e.tuile, c.tuile))) continue;
         const reste = c.bandes.length ? this.pronostic(e, c.bandes, c.tuile, this.soutiens(c.tuile, e)) : vie;
         if (reste >= this.profil.prudence * (c.poids >= 9 ? 0.5 : c.poids <= 3 ? 1.6 : 1)) { ordre = c; break; }

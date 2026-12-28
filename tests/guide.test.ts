@@ -140,6 +140,17 @@ test("D243 : la bande tient un lieu nommé dans la brume, on éclaire le chemin 
   assert.deepEqual(guider(m, { ...monde({ tout: true, escouade: true, bandes: [9] }), lieuAttaque: () => 16 }).cases, [3]);
 });
 
+test("D263 : purifier : l'escouade et toutes les régions qui restent, puis le bouton, puis plus rien", () => {
+  const m = { type: "purifier", regions: [9, 10] }, e = monde({ tout: true, escouade: true });
+  assert.deepEqual(guider(m, monde({ tout: true })).cases, [0]);
+  assert.deepEqual(guider(m, e).cases, [3, 9, 10]);
+  assert.deepEqual(guider(m, { ...monde({ tout: true, escouade: true, choisie: true }), purifiee: (id) => id === 9 }).cases, [10]);
+  const sur = { ...e, escouades: [{ id: 1, tuile: 9, enMarche: false }] }, g = guider(m, sur);
+  assert.ok(g.chemin[0].includes('data-picto="purifier"') && g.cases[0] === 9 && g.cases.length === 1);
+  assert.deepEqual(guider(m, { ...sur, enPurification: () => true }).cases, []);
+  assert.deepEqual(guider(m, { ...e, purifiee: () => true }).cases, []);
+});
+
 test("le texte de l'objectif nomme ce que sa mesure demande", () => {
   const NOMS: [RegExp, (m: MesureGuide) => boolean][] = [
     [/[ÂâAa]ge (II|III|IV|V)\b/, () => true],

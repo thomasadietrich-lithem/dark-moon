@@ -1,6 +1,6 @@
 {
  "id": "insomnie",
- "revision": 4,
+ "revision": 5,
  "famille": "tenir",
  "rythme": "crescendo",
  "titre": "Personne ne dort",
@@ -75,6 +75,62 @@
    "pas_lac": true,
    "possede": false,
    "loin_de": "@nord"
+  },
+  {
+   "id": "nid1",
+   "pas_lac": true,
+   "possede": false,
+   "visible": false,
+   "prefere": [
+    "landes"
+   ],
+   "ferme_jusqu_a": "in_nids",
+   "anneau": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "nid2",
+   "pas_lac": true,
+   "possede": false,
+   "visible": false,
+   "prefere": [
+    "landes"
+   ],
+   "ferme_jusqu_a": "in_nids",
+   "anneau": [
+    2,
+    4
+   ]
+  },
+  {
+   "id": "nid3",
+   "pas_lac": true,
+   "possede": false,
+   "visible": false,
+   "prefere": [
+    "landes"
+   ],
+   "ferme_jusqu_a": "in_nids",
+   "anneau": [
+    3,
+    4
+   ]
+  },
+  {
+   "id": "nid4",
+   "pas_lac": true,
+   "possede": false,
+   "visible": false,
+   "prefere": [
+    "landes"
+   ],
+   "ferme_jusqu_a": "in_nids",
+   "anneau": [
+    3,
+    5
+   ]
   }
  ],
  "objectifs": [
@@ -103,16 +159,20 @@
    "ampleur": "projet"
   },
   {
-   "id": "in_maisons",
-   "texte": "Agrandir les Maisons au niveau III, pour retenir les familles",
-   "categorie": "bat",
-   "difficulte": 2,
+   "id": "in_nids",
+   "texte": "Purifier toutes les régions infestées, pour que les nuits redeviennent calmes",
+   "categorie": "mil",
+   "difficulte": 3,
    "mesure": {
-    "type": "batiment",
-    "id": "maisons",
-    "niveau": 3
+    "type": "purifier",
+    "regions": [
+     "@nid1",
+     "@nid2",
+     "@nid3",
+     "@nid4"
+    ]
    },
-   "action_attendue": "construction",
+   "action_attendue": "combat",
    "ampleur": "etape"
   },
   {
@@ -938,8 +998,8 @@
   "Vous avez fait abattre le chien. Cette nuit, on a frappé à une porte, et personne n'avait été prévenu.": "You had the dog killed. Last night something knocked on a door, and no one had been warned.",
   "Le chien vit à la porte, avec les gardes. Il a aboyé, et les gardes ont eu le temps de prendre leurs lances.": "The dog lives at the gate with the guards. It barked, and the guards had time to grab their spears.",
   "Les voisins se sont battus à cause du chien. Son maître a la mâchoire cassée, et le chien aboie toujours.": "The neighbours fought over the dog. Its owner has a broken jaw, and the dog still barks.",
-  "Agrandir les Maisons au niveau III, pour retenir les familles": "Enlarge the Houses to level III, so the families stay",
   "Lever une taxe d'urgence, pour payer les veilleurs de nuit": "Raise an emergency tax, to pay the night watchmen",
-  "Garder 15 /w ou plus pendant deux mois, pour les feux de nuit": "Keep 15 /w or more for two months, for the night fires"
+  "Garder 15 /w ou plus pendant deux mois, pour les feux de nuit": "Keep 15 /w or more for two months, for the night fires",
+  "Purifier toutes les régions infestées, pour que les nuits redeviennent calmes": "Purify every infested region, so the nights grow quiet again"
  }
 }

@@ -12,7 +12,7 @@ import { LIGNE_BATIMENT, TECHNOS, type Techno } from "../data/technologies";
 export interface MesureGuide {
   type?: string; id?: string; niveau?: number; but?: number; region?: number; ressource?: string;
   ressources?: Record<string, number>; attaque?: string; seuil?: number; par_region?: number; relier?: number;
-  /** Villages à soigner (campagne 2), ou lieux à revendiquer (« possede_tous »). */
+  /** Villages à soigner (campagne 2), lieux à revendiquer (« possede_tous ») ou régions infestées (« purifier »). */
   regions?: number[];
 }
 
@@ -74,6 +74,10 @@ export interface EtatGuide {
     /** Landes qui ont encore des fruits ; `prete` : une Cueillette peut s'y poser. */
     landes: { id: number; cueillette: boolean; prete: boolean }[];
   };
+  /** D263 : région purifiée depuis le début de la partie (objectif « purifier »). */
+  purifiee?(id: number): boolean;
+  /** D263 : ses gardiens sont relevés ou sa jauge avance, il n'y a plus qu'à attendre. */
+  enPurification?(id: number): boolean;
   eclaireurEnRoute: boolean;
   taxePrete: boolean;
 }
@@ -271,6 +275,17 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
     if (reste.length && tenus.length === reste.length) return mener(tenus, e);
     return { ...rien(), cases: reste.filter((r) => !tenus.includes(r)) };
   },
+  // D263 : toutes les régions infestées qui restent s'éclairent, dans l'ordre du joueur, avec l'escouade à y mener ; une
+  // fois sur place, le bouton « Purifier » de la roue
+  purifier: (m, e) => {
+    const reste = (m.regions ?? []).filter((r) => !e.purifiee?.(r));
+    if (!reste.length) return rien();
+    if (!e.escouades.length) return recruter(1, e);
+    const sur = reste.filter((r) => e.escouades.some((x) => !x.enMarche && x.tuile === r));
+    if (sur.some((r) => e.enPurification?.(r) || e.bandes.includes(r)) || e.escouades.some((x) => x.enMarche)) return rien();
+    if (sur.length) return { ui: [], chemin: [`${ROUE}[data-picto="purifier"]`], cases: sur };
+    return { ...rien(), cases: e.choisie !== null ? reste : [...e.escouades.map((x) => x.tuile), ...reste] };
+  },
   regions: (_, e) => etendre(e),
   // chaque région revendiquée amène des habitants ; quand les Maisons sont pleines, il faut aussi les loger
   population: (m, e) => {
@@ -376,6 +391,7 @@ export function pictosMesure(m: MesureGuide | undefined): string[] {
     case "escouades": return ["milice"];
     case "escouade_postee": return ["revendiquee"];
     case "factions_sous": return ["#fioles"];
+    case "purifier": return ["purifier"];
     case "peur_sous": return ["braseros"];
     case "attaque_detruite": case "bandes_detruites": case "ennemis_elimines": case "reprendre": case "aucune_case_isolee": case "tenir_lune": case "survivre_lune": return ["#crane"];
     case "lune": return ["#lune"];

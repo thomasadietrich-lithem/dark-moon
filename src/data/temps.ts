@@ -16,7 +16,7 @@ export const TEMPS_CAMPAGNE: Record<string, Temps> = {
   "m2:depot_vivres": [25, 45, 75], "m2:grenier50": [183, 259, 381], "m2:age2": [49, 70, 102],
   "m2:village": [50, 71, 104], "m2:argiliere": [25, 45, 75], "m2:briqueterie": [77, 110, 161], "m2:final": [25, 45, 75],
   "m3:escouade": [25, 45, 75], "m3:traces": [139, 197, 290], "m3:bande1": [28, 45, 75], "m3:bois_noir": [50, 71, 105],
-  "m3:retour": [44, 63, 92], "m3:braseros": [28, 45, 75], "m3:final": [77, 110, 161],
+  "m3:retour": [44, 63, 92], "m3:purifier": [150, 215, 315], "m3:braseros": [28, 45, 75], "m3:final": [77, 110, 161],
   // M4 et M5 remesurés en 0.0.379 (fil EQUILIBRAGE, 2026-12-22 13 h 09)
   "m4:tour": [65, 90, 130], "m4:impot": [30, 45, 75], "m4:route": [40, 55, 80], "m4:age3": [130, 185, 275],
   "m4:carriere": [280, 400, 590], "m4:conseil": [125, 175, 260], "m4:final": [25, 45, 75],
@@ -45,8 +45,8 @@ export const TEMPS_LIBRE: Record<string, Temps> = {
   rg_audiences: [195, 275, 405], rg_taxe: [25, 35, 50], rg_age: [145, 205, 300], rg_coffre: [105, 150, 220], rg_garenne: [70, 100, 150], "regence:final": [80, 110, 165],
   dm_route: [210, 300, 440], dm_embuscade: [65, 95, 140], dm_feux: [65, 95, 135], dm_champ: [40, 55, 80], dm_maisons: [35, 50, 75], "deux_moities:final": [65, 95, 140],
   tb_ble: [25, 35, 50], tb_reserve: [120, 175, 255], tb_camp: [30, 40, 60], tb_pop: [60, 90, 130], tb_garder: [80, 115, 170], "bouches:final": [110, 155, 230],
-  pp_armes: [25, 35, 50], pp_ferme: [25, 35, 55], pp_village: [30, 45, 70], pp_feux: [175, 245, 360], pp_bourg: [45, 60, 90], "pays_perdu:final": [140, 200, 295],
-  in_cabane: [30, 40, 60], in_peur: [120, 170, 250], in_maisons: [70, 100, 150], in_taxe: [35, 45, 70], in_bois: [75, 105, 160], "insomnie:final": [125, 175, 260],
+  pp_armes: [25, 35, 50], pp_ferme: [30, 40, 60], pp_village: [70, 100, 150], pp_feux: [195, 280, 410], pp_bourg: [65, 95, 135], "pays_perdu:final": [145, 205, 300],
+  in_cabane: [25, 35, 55], in_peur: [140, 200, 290], in_nids: [90, 130, 190], in_taxe: [25, 35, 50], in_bois: [75, 110, 160], "insomnie:final": [95, 135, 195],
   av_ferme: [35, 55, 80], av_puits: [50, 70, 105], av_feux: [145, 210, 305], av_croisee: [35, 50, 70], av_bourg: [40, 55, 80], "course:final": [110, 160, 235],
   pa_borne: [25, 35, 50], pa_reserve: [85, 120, 175], pa_regions: [120, 175, 255], pa_pillards: [105, 150, 220], pa_taxe: [25, 35, 50], "partage:final": [115, 160, 240],
   to_prise: [50, 75, 110], to_reserve: [50, 70, 100], to_maisons: [65, 90, 135], to_etages: [165, 235, 350], to_feu: [75, 110, 160], "tour:final": [120, 170, 250],
@@ -68,7 +68,7 @@ export const TRAMES_A_MESURER = new Set<string>([]);
 export const JOURS_REFERENCE_CAMPAGNE: Record<number, number> = { 1: 370, 2: 420, 3: 385, 4: 740, 5: 1230, 6: 650, 7: 380, 8: 480 };
 // D68 (2026-12-24) : remesurées après les nouveaux objectifs 
 // D96 (Thomas, 2026-12-25 : « l'objectif 30 pop est extrêmement long ») : 25 habitants, 3 par région ; bouches remesurée
-export const JOURS_REFERENCE_LIBRE: Record<string, number> = { regence: 580, deux_moities: 435, bouches: 440, pays_perdu: 440, insomnie: 425, course: 470, partage: 425, tour: 500, dette: 530, village: 340, cordeau: 510, porte: 455, fer_morts: 635 };
+export const JOURS_REFERENCE_LIBRE: Record<string, number> = { regence: 580, deux_moities: 435, bouches: 440, pays_perdu: 495, insomnie: 430, course: 470, partage: 425, tour: 500, dette: 530, village: 340, cordeau: 510, porte: 455, fer_morts: 635 };
 export const JOURS_REFERENCE_DEFAUT = 540;
 export const PAS_ETOILE = 0.2;
 /**

@@ -1,11 +1,11 @@
 {
  "id": "fer_morts",
- "revision": 1,
+ "revision": 2,
  "famille": "reprendre",
  "rythme": "deux_projets",
- "titre": "Le fer des morts",
- "synopsis": "Une armée entière est morte ici il y a dix ans. Votre forge n'a plus de fer, et ses armures rouillent dans les champs. Pour devenir une capitale, il faudra les prendre aux morts.",
- "regle": "Le fer vient des trois champs de bataille : 1 par région revendiquée, puis 2 si l'on dépouille les morts, 1 si on les respecte. Tout respecter suffit pour l'Âge V.",
+ "titre": "Les armes des morts",
+ "synopsis": "Une armée entière est morte ici il y a dix ans. Vous n'avez plus d'armes, et les siennes rouillent dans les champs. Pour devenir une capitale, il faudra les prendre aux morts.",
+ "regle": "Les armes viennent des trois champs de bataille : 1 par région revendiquée, puis 2 si l'on dépouille les morts, 1 si on les respecte. Tout respecter suffit pour l'Âge V.",
  "depart": {
   "age": [
    4,
@@ -1244,8 +1244,8 @@
   "Le laisser errer": "Let it wander",
   "Le cheval gris": "The Grey Horse",
   "Un cheval de guerre erre dans les champs depuis dix ans. Chaque soir, il se couche au même endroit.": "A warhorse has wandered the fields for ten years. Every evening, it lies down in the same place.",
-  "Le fer des morts": "The Iron of the Dead",
-  "Une armée entière est morte ici il y a dix ans. Votre forge n'a plus de fer, et ses armures rouillent dans les champs. Pour devenir une capitale, il faudra les prendre aux morts.": "A whole army died here ten years ago. Your forge has no iron left, and its armour is rusting in the fields. To become a capital, you will have to take it from the dead.",
+  "Les armes des morts": "The Weapons of the Dead",
+  "Une armée entière est morte ici il y a dix ans. Vous n'avez plus d'armes, et les siennes rouillent dans les champs. Pour devenir une capitale, il faudra les prendre aux morts.": "A whole army died here ten years ago. You have no weapons left, and theirs are rusting in the fields. To become a capital, you will have to take them from the dead.",
   "Le camp aux tentes vides": "The Camp of Empty Tents",
   "La tombe des officiers": "The Officers' Tomb",
   "Revendiquer les trois champs de bataille, dans l'ordre de votre choix": "Claim the three battlefields, in any order you like",

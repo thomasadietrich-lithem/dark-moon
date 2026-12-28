@@ -2312,6 +2312,7 @@ function draw(): void {
     const garde = OBJECTIFS[jeu.objectif];
     if (garde?.guide?.type === "garder" && horloge.jour > dernierJour && jeu.stocks[garde.guide.ressource as Stock] >= (garde.guide.but ?? 1))
       jeu.joursGardes = { ...jeu.joursGardes, [garde.id]: (jeu.joursGardes?.[garde.id] ?? 0) + horloge.jour - dernierJour };
+    infesterObjectif();
     // jours d'hiver vécus (objectif « Passer l'hiver sans famine », mission 2)
     // une famine en hiver remet le compte à zéro (Thomas, 2026-12-18 : l'objectif échoue dès la première famine)
     // s02 rév. 28 : le compte tourne tout l'hiver, même si l'objectif n'est pas encore actif ; une famine le
@@ -3400,6 +3401,7 @@ function horsTerritoire(t: number, interieur?: boolean): number {
   return caseApparition() ?? t;
 }
 
+/** Jamais une lande purifiée (D263) : on vient de dire au joueur que plus aucun mort n'en sortira. */
 function landeProche(): number | null {
   const cit = map.fiches[map.citadelle];
   // D135 (Thomas, 2026-12-26 : chapitre 3, « la horde à tuer […] a disparu ») : la lande la plus proche à vol d'oiseau
@@ -3411,7 +3413,7 @@ function landeProche(): number | null {
     const a = file.shift()!;
     for (const v of map.voisinsTerre(a)) if (!aPied.has(v) && map.fiches[v]?.biome !== "lac" && !map.fermees.has(v)) { aPied.add(v); file.push(v); }
   }
-  const l = map.fiches.filter((f) => f.biome === "landes" && f.id !== map.citadelle && aPied.has(f.id) && map.statuts.get(f.id) !== "possede").sort((p, q) => Math.hypot(p.x - cit.x, p.y - cit.y) - Math.hypot(q.x - cit.x, q.y - cit.y));
+  const l = map.fiches.filter((f) => f.biome === "landes" && f.id !== map.citadelle && aPied.has(f.id) && map.statuts.get(f.id) !== "possede" && !(jeu.purifiees ?? []).includes(f.id)).sort((p, q) => Math.hypot(p.x - cit.x, p.y - cit.y) - Math.hypot(q.x - cit.x, q.y - cit.y));
   return l[0]?.id ?? null;
 }
 
@@ -3620,6 +3622,33 @@ function purificationsDuJour(): void {
     jeu.influence.clerge = Math.min(100, jeu.influence.clerge + CLERGE_PURIFIER);
     journal.ajouter("info", tr("Foyer purifié"), tr("Plus aucun mort ne sortira de cette région."));
   }
+}
+/** D263 : une escouade ne traverse pas la brume : elle se lève aussi sur le chemin le plus court vers la région, sans l'éclairer. */
+function ouvrirChemin(r: number): void {
+  const avant = new Map<number, number>([[map.citadelle, -1]]), file = [map.citadelle];
+  while (file.length && !avant.has(r)) {
+    const a = file.shift()!;
+    for (const v of map.voisinsAPied(a, false)) if (!avant.has(v) && !map.fermees.has(v)) { avant.set(v, a); file.push(v); }
+  }
+  for (let i = avant.get(r); i !== undefined && i >= 0; i = avant.get(i)) if (map.hidden.has(i)) map.setHidden(i, false);
+}
+/**
+ * D263 : objectif « purifier ». À son ouverture, ses régions sortent de la brume et sont infestées si elles ne le sont pas
+ * déjà. Une région à nous à ce moment, ou déjà purifiée, compte comme faite ; une région encore fermée attend de s'ouvrir.
+ */
+function infesterObjectif(): void {
+  const faites = new Set(jeu.purifiees ?? []), foyers = (jeu.foyers ??= []) as Foyer[], avant = faites.size;
+  for (const f of foyers) if (f.eteint) faites.add(f.tuile);
+  const m = OBJECTIFS[jeu.objectif]?.guide;
+  if (m?.type === "purifier" && foyersEnJeu()) for (const r of m.regions ?? []) {
+    if (map.fermees.has(r)) continue;
+    if (!faites.has(r) && !foyerSur(r)) ouvrirChemin(r);
+    if (map.hidden.has(r)) map.setHidden(r, false);
+    if (faites.has(r) || foyerSur(r)) continue;
+    if (map.statuts.get(r) === "possede") faites.add(r);
+    else foyers.push({ tuile: r, force: 1, depuis: horloge.jour });
+  }
+  if (faites.size !== avant) jeu.purifiees = [...faites];
 }
 function majFoyersJeu(): void {
   if (!foyersEnJeu() || !map.fiches[map.citadelle]) return;
@@ -5722,6 +5751,8 @@ function etatGuide(): EtatGuide {
     bande: cc.bande, lieuAttaque: lieuDAttaque, bandes: vues, attaqueDeLune: (a) => (SC.attaques ?? []).find((x) => x.id === a)?.quand === "lune_sang",
     incendie: ii !== undefined && (jeu.feux?.[ii] || (jeu.perdues ?? []).includes(ii)) ? ii : undefined,
     mal: jeu.maladie && maladie.pourGuide(),
+    purifiee: cc.purifiee,
+    enPurification: (id) => jeu.chantiers.some((c) => c.type === "purification" && c.tuile === id) || !!foyerSur(id)?.gardiens?.length,
     maillon: maillonManquant(cc), eclaireurEnRoute: map.longueVueActive(),
     taxePrete: dev.actif("impot_exceptionnel") && !jeu.regle("pas_impot") && horloge.jour >= jeu.impotExceptionnel + IMPOT_EXCEPTIONNEL.attente,
   };
@@ -5898,6 +5929,7 @@ function carteCible(): CarteCible {
     citadelle: map.citadelle, isolees: jeu.isolees ?? [],
     aRelier: relier !== undefined && !((jeu.contestees ?? []).includes(relier) || !relieesCitadelle().has(relier)) ? undefined : relier,
     possede: (id) => map.statuts.get(id) === "possede" && !(jeu.contestees ?? []).includes(id),
+    purifiee: (id) => (jeu.purifiees ?? []).includes(id),
     fermee: (id) => map.fermees.has(id), biome: (id) => map.fiches[id]?.biome ?? "", voisins: (id) => map.voisinsTerre(id),
     // C550 : une bande ne se montre que sur une case découverte ou qui touche le territoire
     bande: (a) => {
@@ -5959,7 +5991,7 @@ function cibleDirection(fleche?: number): { x: number; y: number } | undefined {
   // C449 : l'objectif « reprendre » montre la case qui brûle (flèche et chevron)
   if (rc === undefined && m?.type === "reprendre" && jeu.incendieVise !== undefined && (jeu.feux?.[jeu.incendieVise] || (jeu.perdues ?? []).includes(jeu.incendieVise))) rc = jeu.incendieVise;
   // s04 « Rouvrir la route » : la bande qui la coupe, sinon la case à reprendre (jamais montrée avant le 2026-12-23)
-  if (rc === undefined && m?.type === "aucune_case_isolee") rc = caseCible(m as MesureCible, carteCible());
+  if (rc === undefined && (m?.type === "aucune_case_isolee" || m?.type === "purifier")) rc = caseCible(m as MesureCible, carteCible());
   rc ??= bandeProche();
   if (rc !== undefined && map.fiches[rc]) return { x: map.fiches[rc].x / 0.8, y: map.fiches[rc].y / 0.8, case: true } as { x: number; y: number };
   if (m?.region !== undefined && surTour(m.region)) return surTour(m.region);
@@ -6080,6 +6112,7 @@ function etatObjectifs(): EtatObjectif {
     base: { ...jeu.base },
     vivres: Math.floor(jeu.stocks.nourriture),
     bois: Math.floor(jeu.stocks.bois),
+    purifiee: (r) => (jeu.purifiees ?? []).includes(r),
     joursGardes: jeu.joursGardes, tenu: (id) => jeu.objFin[id] !== undefined,
     joursHiver: Math.min(90, Math.floor(jeu.joursHiver ?? 0)),
     recherches: (arbre ? [...arbre.acquis].filter((x) => !ACQUIS_DEPART.includes(x)).length : 0) + (arbre?.enCours ? 1 : 0),
