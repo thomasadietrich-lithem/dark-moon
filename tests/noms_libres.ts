@@ -38,6 +38,9 @@ export const NOMS_CAMPAGNE = ["Ysolde", "Gautier", "Odon", "Enguerrand", "Aymeri
 /** Prénoms retirés (D230, D235) : ils ne doivent plus apparaître nulle part dans les parties libres, notes comprises. */
 export const NOMS_RETIRES = ["Isaut", "Ysault", "Colette", "Josselin", "Anselin", "Odile", "Ermeline", "Perrette", "Colas", "Aubrée", "Aldith", "Fulbert", "Mahieu", "Tiphaine"];
 
+/** D252 (Thomas, 28/12 : « les événements avec des bornes, c'est pas très clair ») : mot remplacé par pierre ou poteau, expliqués. */
+export const MOTS_RETIRES = ["borne", "bornes", "Borne"];
+
 /** Pas des prénoms, donc pas comparés : un nom de famille (Malbuisson). */
 export const NOMS_DE_FAMILLE = ["Malbuisson"];
 
@@ -74,6 +77,8 @@ export function tropProches(a: string, b: string): string | undefined {
 
 /** Lieux, factions et mots du jeu qui prennent une majuscule. */
 export const NOMS_LIEUX_LIBRES: string[] = [
-  "Peur", "Hautecombe", "Croisée", "Dernière-Borne", "Clos-Neuf", "Garenne", "Terres-Grasses", "Pré-aux-Bols", "Bois-aux-Fagots",
+  "Peur", "Hautecombe", "Croisée", "Pierre-Levée", "Clos-Neuf", "Garenne", "Terres-Grasses", "Pré-aux-Bols", "Bois-aux-Fagots",
   "Mare-Gelée", "Aulnes", "Basse-Rive", "Trois-Routes", "Vaudreuil", "Orsange",
+  // mots du jeu écrits avec une majuscule (bâtiment, recherche)
+  "Maisons", "Armes",
 ];

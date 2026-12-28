@@ -18,7 +18,7 @@ import type { Evenement } from "../../src/data/scenarios/s01";
 import { prochaineLuneDeSang } from "../../src/core/calendrier";
 import { STOCKS, type Prix, type Stock } from "../../src/data/batiments";
 
-type Mesure = { type?: string; id?: string; region?: number; ressource?: string; ressources?: Record<string, number>; but?: number; niveau?: number; prix?: Prix; regions?: number[] };
+type Mesure = { type?: string; id?: string; region?: number; ressource?: string; ressources?: Record<string, number>; but?: number; niveau?: number; attaque?: string; prix?: Prix; regions?: number[] };
 
 export interface Bilan {
   /** D99 : étoiles de fin et ce qui en retire (durée, Peur, morts comptés, sabliers). */
@@ -210,7 +210,7 @@ class Cerveau {
     }
     if (t === "construit" && m.id === "brasero") return [d.brasero(true) ?? d.annexerUne(true) ?? d.explorerUne(true)];
     if (/^maisons\d/.test(id)) return [d.maisons(true)];
-    if (id === "depot_vivres" || t === "batiment") {
+    if (id === "depot_vivres" || (t === "batiment" && m.id !== "maisons")) {
       const k = (m.id ?? "depot_nourriture").replace("depot_", "");
       const e = d.reserve(k, true);
       return [e && d.financer(e.prix, true), e];
@@ -227,7 +227,7 @@ class Cerveau {
           if (jeu.capacite(k) < v) out.push(d.reserve(k, true));
           const solde = jeu.production()[k] - jeu.consommation()[k];
           if (jeu.stocks[k] < v && !d.enChantier(k) && (solde <= 0 || (v - jeu.stocks[k]) / solde > (this.profil.calcul ? 2 : 5))) out.push(d.produire(k, true));
-        } else out.push(d.reunir(k, v, true));
+        } else if (r !== "or") out.push(d.reunir(k, v, true)); // l'or ne se bâtit pas : il s'épargne
         out.push(this.epargner({ [k]: v }));
       }
       return out;
@@ -269,6 +269,9 @@ class Cerveau {
       const maillon = this.p.animes().etat.maillon;
       return [jeu.escouades.length ? null : d.escouade(true), maillon === undefined ? null : d.versCase(maillon, true, true)];
     }
+    // la bande tient un lieu nommé encore dans la brume : l'explorer d'abord, comme le montre le chevron
+    const repaire = t === "attaque_detruite" && m.attaque ? this.p.animes().etat.lieuAttaque?.(m.attaque) : undefined;
+    if (repaire !== undefined && this.p.map().hidden.has(repaire)) return [jeu.escouades.length ? null : d.escouade(true), d.versCase(repaire, false, true)];
     if (this.armee.chasser || this.armee.poster) return [jeu.escouades.length ? null : d.escouade(true)];
     return [];
   }

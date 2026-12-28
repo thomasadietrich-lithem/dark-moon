@@ -41,7 +41,7 @@ export const REGENTS: Regent[] = [
   {
     id: "arpenteuse",
     nom: "L'Arpenteuse",
-    qui: "Elle a mesuré le royaume à pied, borne après borne.",
+    qui: "Elle a mesuré le royaume à pied, pas après pas.",
     atout: "Une région coûte moins cher pour chaque région voisine déjà à vous.",
   },
   {

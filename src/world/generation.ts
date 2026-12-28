@@ -308,6 +308,8 @@ function poserTrame(sc: Scenario, tr: Trame, rng: Rng, roles: Record<string, num
     for (const k of ["a", "m", "c"] as const) if (d.influence[k] !== undefined) inf[k] = Math.max(0, d.influence[k]! + niv.influence);
   }
   if (d?.peur !== undefined) x.peur_depart = d.peur;
+  // D243 : un objectif « Maisons III » doit rester à faire, quel que soit l'âge tiré
+  if (d?.maisons !== undefined) x.base_depart = { ...(x.base_depart as Record<string, number>), maisons: d.maisons };
   // cordeau : tout ce qui est à plus de N pas de la citadelle reste fermé (sauf les cases des rôles)
   const fermer = d?.fermer_au_dela;
   if (fermer !== undefined) {

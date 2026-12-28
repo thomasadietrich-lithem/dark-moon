@@ -1,6 +1,6 @@
 {
  "id": "village",
- "revision": 3,
+ "revision": 4,
  "famille": "enqueter",
  "rythme": "etapes",
  "titre": "Le village rayé des cartes",
@@ -12,9 +12,9 @@
    3
   ],
   "stocks": {
-   "or": 60,
-   "bois": 32,
-   "nourriture": 40
+   "or": 35,
+   "bois": 20,
+   "nourriture": 30
   },
   "influence": {
    "a": 28,
@@ -48,7 +48,7 @@
    "pas_lac": true,
    "possede": false,
    "visible": false,
-   "nom": "La borne au nom gratté"
+   "nom": "La pierre au nom gratté"
   },
   {
    "id": "orsange",
@@ -99,7 +99,7 @@
  "objectifs": [
   {
    "id": "vi_borne",
-   "texte": "Explorer la borne au nom gratté, sur la vieille route",
+   "texte": "Explorer la pierre au nom gratté, qui indiquait un village",
    "categorie": "exp",
    "difficulte": 1,
    "mesure": {
@@ -173,7 +173,8 @@
    "but": "citadelle",
    "quand": "objectif",
    "objectif": "vi_suiveurs",
-   "delai_jours": 5
+   "delai_jours": 5,
+   "prioritaire": true
   },
   {
    "id": "vi_a2",
@@ -213,7 +214,8 @@
    "but": "citadelle",
    "quand": "objectif",
    "objectif": "final",
-   "delai_jours": 25
+   "delai_jours": 25,
+   "prioritaire": true
   }
  ],
  "metteur": {
@@ -901,10 +903,10 @@
  "en": {
   "Le village rayé des cartes": "The Village Struck from the Maps",
   "Sur toutes vos cartes, le même nom a été gratté au couteau. Les anciens baissent les yeux quand vous le demandez. Quelque chose attend là-bas, dans la brume.": "On all your maps, the same name has been scratched out with a knife. The elders look away when you ask. Something is waiting out there, in the mist.",
-  "La borne au nom gratté": "The Marker with the Scratched Name",
+  "La pierre au nom gratté": "The Stone with the Scratched Name",
   "Orsange": "Orsange",
   "Le relais muré": "The Walled-Up Post",
-  "Explorer la borne au nom gratté, sur la vieille route": "Explore the marker with the scratched name, on the old road",
+  "Explorer la pierre au nom gratté, qui indiquait un village": "Explore the stone with the scratched name, which once pointed to a village",
   "Détruire la bande qui descend la vieille route": "Destroy the band coming down the old road",
   "Revendiquer le relais muré, dernier arrêt avant le village": "Claim the walled-up post, the last stop before the village",
   "Explorer Orsange, le village rayé des cartes": "Explore Orsange, the village struck from the maps",

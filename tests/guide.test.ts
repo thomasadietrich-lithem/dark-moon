@@ -21,7 +21,7 @@ function objectifs(ou: string, sc: Pick<Scenario, "objectifs" | "objectif_final"
 /** Régions malades de la petite carte (campagne 2). */
 const MALADES = [8, 10];
 /** Les cases des missions, ramenées sur la petite carte des essais (16 : sous la brume ; 9 : à prendre). */
-const ramener = (o: Obj): Obj => (o.m?.regions ? { ...o, m: { ...o.m, regions: MALADES } } : o.m?.type === "sort_village" ? { ...o, m: { ...o.m, region: MALADES[0] } } : { ...o, m: o.m?.region === undefined ? o.m : { ...o.m, region: o.m.type === "lieu" ? 16 : o.m.type === "renover_lieu" ? 3 : 9 } });
+const ramener = (o: Obj): Obj => (o.m?.regions ? { ...o, m: { ...o.m, regions: MALADES } } : o.m?.type === "sort_village" ? { ...o, m: { ...o.m, region: MALADES[0] } } : o.m?.relier !== undefined ? { ...o, m: { ...o.m, relier: 3 } } : { ...o, m: o.m?.region === undefined ? o.m : { ...o.m, region: o.m.type === "lieu" ? 16 : o.m.type === "renover_lieu" ? 3 : 9 } });
 const CAMPAGNE = [...MISSIONS, ...CAMPAGNE_2].flatMap((s) => objectifs(`mission ${s.mission}`, s));
 const LIBRES = TRAMES.flatMap((t) => objectifs(`partie libre ${t.id}`, t as never));
 const TIREES = Array.from({ length: 60 }, (_, g) => g + 1).flatMap((g) => objectifs(`graine ${g}`, genererPartie(g).scenario));
@@ -102,7 +102,7 @@ test("animations → objectifs : rien ne s'anime sans servir l'objectif", () => 
     for (const n of g.ui) assert.ok(elementUtile(n, o.m!), `${ici} : ${n} s'anime sans rapport`);
     for (const q of g.chemin) assert.ok(boutonUtile(lireChemin(q), o.m!), `${ici} : le bouton ${q} s'anime sans rapport`);
     for (const id of g.cases) {
-      const non = caseInutile({ ressource: e.cases[id].ressource, aNous: e.possede(id), cachee: e.cachee(id), citadelle: id === 0, batie: false, brasero: false, escouade: e.escouades.some((x) => x.tuile === id), ennemi: e.bandes.includes(id), feu: e.incendie === id, escouadesLevees: e.escouades.length > 0 }, o.m!, !e.assezDeCases(e.age + 1));
+      const non = caseInutile({ id, ressource: e.cases[id].ressource, aNous: e.possede(id), cachee: e.cachee(id), citadelle: id === 0, batie: false, brasero: false, escouade: e.escouades.some((x) => x.tuile === id), ennemi: e.bandes.includes(id), feu: e.incendie === id, escouadesLevees: e.escouades.length > 0 }, o.m!, !e.assezDeCases(e.age + 1));
       assert.equal(non, null, `${ici} : la case ${id} s'éclaire, mais ${non}`);
     }
   }
@@ -132,6 +132,12 @@ test("combat : recruter seulement sans escouade ; ensuite l'escouade, puis sa ci
   assert.deepEqual(guider(m, monde({ tout: true, bandes: [9] })).cases, [0]);
   assert.deepEqual(guider(m, monde({ tout: true, bandes: [9], escouade: true })).cases, [3]);
   assert.deepEqual(guider(m, monde({ tout: true, bandes: [9], escouade: true, choisie: true })).cases, [9]);
+});
+
+test("D243 : la bande tient un lieu nommé dans la brume, on éclaire le chemin pour l'explorer, puis la bande", () => {
+  const m = { type: "attaque_detruite", attaque: "x" }, e = monde({ tout: true, escouade: true });
+  assert.deepEqual(guider(m, { ...e, lieuAttaque: () => 16 }).cases, [16]);
+  assert.deepEqual(guider(m, { ...monde({ tout: true, escouade: true, bandes: [9] }), lieuAttaque: () => 16 }).cases, [3]);
 });
 
 test("le texte de l'objectif nomme ce que sa mesure demande", () => {
