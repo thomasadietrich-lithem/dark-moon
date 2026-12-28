@@ -1379,7 +1379,7 @@ function choixRegion(id: number): Choix[] {
     if (m1) ch.push(verrouM1("loupe", "Prospecter"));
     else ch.push({ picto: "loupe", nom: tr("Prospecter"), detail: "", duree: 0, prix: {}, valider: () => undefined, sous: cherche });
     // C405 (Thomas, 2026-12-20 19 h 19) : l'éclaireur cherche un type de terrain, pas une ressource
-    const NOM_ECLAIREUR: Record<string, string> = { nourriture: "Terres fertiles", bois: "Forêt", argile: "Argilière", pierre: "Montagne", fer: "Filon de fer" };
+    const NOM_ECLAIREUR: Record<string, string> = { nourriture: "Terres fertiles", bois: "Forêt", argile: "Argilière", pierre: "Montagne", fer: "Gisement de fer" };
     // C137 (Thomas, 2026-12-18 14 h 47) : l'éclaireur va repérer la case la plus proche qui porte une ressource, et la
     // montre ; il refuse si la plus proche est déjà visible
     const reperer = Object.keys(CASES_DE)
@@ -3052,7 +3052,8 @@ function envoyerEclaireur(k: string): void {
     const d = Math.hypot(f.x - cit.x, f.y - cit.y);
     if (d < dMin) { dMin = d; meilleure = f.id; }
   }
-  const nom = tr(NOM_STOCK[k as Stock]).toLowerCase();
+  // D261 : la ressource s'appelle « armes », mais la région cherchée est un gisement de fer
+  const nom = tr(k === "fer" ? "Fer" : NOM_STOCK[k as Stock]).toLowerCase();
   if (meilleure === null) { toast(tr("Aucune région de {r} connue.").replace("{r}", nom)); return; }
   const f = map.fiches[meilleure];
   if (!map.hidden.has(meilleure) || enRoute.has(meilleure)) {

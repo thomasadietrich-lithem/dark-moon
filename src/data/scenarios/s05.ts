@@ -3,13 +3,13 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 79,
+ "revision": 81,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
- "recit": "La date de la page de messire Aymeric tombe cette année : la lune cessera de se lever, et le blé ne poussera plus. Le duc vous envoie dans les terres de l'ouest, près de la vieille mine de fer, la seule qui forge de quoi tenir.",
+ "recit": "La date de la page de messire Aymeric tombe cette année : la lune cessera de se lever, et le blé ne poussera plus. Le duc vous envoie dans les terres de l'ouest, près de la vieille forge, la seule qui peut encore armer vos hommes.",
  "fin_texte": "Vos terres ont tenu, et la lune se lève enfin, pâle, au-dessus des Champs. Le lendemain, un cavalier vous porte une lettre du duc, scellée de la main de messire Aymeric.",
- "tuile": "La date de messire Aymeric approche : la lune cessera de se lever, et vos terres ne donneront plus rien. Il vous faudra du fer et des réserves.",
+ "tuile": "La date de messire Aymeric approche : la lune cessera de se lever, et vos terres ne donneront plus rien. Il vous faudra des armes et des réserves.",
  "depart": {
   "or": 60,
   "bois": 25,
@@ -68,7 +68,7 @@ export const S05: Scenario = {
  "lieux": [
   {
    "id": "mine",
-   "nom": "la vieille mine de fer",
+   "nom": "la vieille forge",
    "region": 30,
    "picto": "mine_ruine",
    "note": "À dessiner par le fil BÂTIMENTS : une entrée de galerie étayée, effondrée, sur la montagne 30. Visible dès qu'on la découvre."
@@ -141,7 +141,7 @@ export const S05: Scenario = {
   },
   {
    "id": "mine_fer",
-   "texte": "Trouver la vieille mine de fer avec l'éclaireur",
+   "texte": "Trouver le gisement de fer avec l'éclaireur",
    "categorie": "ter",
    "difficulte": 2,
    "mesure": {
@@ -153,7 +153,7 @@ export const S05: Scenario = {
   },
   {
    "id": "mine",
-   "texte": "Ouvrir une Mine sur le gisement de fer",
+   "texte": "Bâtir une Forge sur le gisement de fer",
    "categorie": "eco",
    "difficulte": 2,
    "mesure": {
@@ -192,7 +192,7 @@ export const S05: Scenario = {
   },
   {
    "id": "tenir",
-   "texte": "Armer les Soldats pour la Lune Noire : recherche Armes II",
+   "texte": "Armer les Soldats pour la Lune Noire : recherche Armement II",
    "categorie": "mil",
    "difficulte": 2,
    "mesure": {
@@ -507,14 +507,14 @@ export const S05: Scenario = {
   },
   {
    "id": "forgeron",
-   "t": "Le forgeron de la mine",
+   "t": "Le vieux forgeron",
    "th": "com",
    "ty": "K",
    "an": [
     5,
     5
    ],
-   "tx": "Un vieux forgeron connaît les galeries de la mine. Il refuse d'y redescendre : ses onze camarades y sont encore.",
+   "tx": "Un vieux forgeron sait où des armes sont restées, dans les galeries sous la forge. Il refuse d'y redescendre : ses onze camarades y sont encore.",
    "o": [
     [
      "Le descendre de force",
@@ -571,7 +571,7 @@ export const S05: Scenario = {
         30,
         45
        ],
-       "texte": "Vous avez renvoyé le vieux forgeron. Il est redescendu seul dans la mine, et n'est pas remonté."
+       "texte": "Vous avez renvoyé le vieux forgeron. Il est redescendu seul dans les galeries, et n'est pas remonté."
       }
      }
     ]
@@ -1624,8 +1624,8 @@ export const S05: Scenario = {
    ],
    "astuces": [
     {
-     "titre": "Nouveau : le fer",
-     "texte": "Une Mine sur un filon donne du /i, très lentement. C'est la dernière ressource, et la plus rare."
+     "titre": "Nouveau : les armes",
+     "texte": "Une Forge sur un gisement de fer fabrique des /i, très lentement. C'est la dernière ressource, et la plus rare."
     }
    ]
   },
@@ -1659,7 +1659,7 @@ export const S05: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : la Lune Noire",
-     "texte": "Un mois après la recherche Armes II, la Lune Noire se lèvera pour trois mois. Vos terres ne produiront plus rien et des squelettes attaqueront : remplissez vos réserves avant."
+     "texte": "Un mois après la recherche Armement II, la Lune Noire se lèvera pour trois mois. Vos terres ne produiront plus rien et des squelettes attaqueront : remplissez vos réserves avant."
     }
    ],
    "note": "Thomas, 2026-12-24 17 h 10 (D92) : « On avait dit qu'on ferait durer la lune noire plusieurs mois. Le temps d'abattre les bandes de squelettes. » puis « On va la faire durer tant que l'objectif n'a pas été réalisé. Production de blé devient impossible. »"
@@ -1699,8 +1699,8 @@ export const S05: Scenario = {
    ],
    "astuces": [
     {
-     "titre": "Le fer arme vos escouades",
-     "texte": "Avec la Mine, le fer arrive. Dans l'arbre militaire, poursuivez la recherche Armes jusqu'au niveau II : vos escouades frapperont plus fort pour la Lune Noire."
+     "titre": "Les armes renforcent vos escouades",
+     "texte": "Au début d'un combat, chaque escouade prend une arme dans la réserve et frappe plus fort jusqu'à la fin. Sans /i, elle garde sa force normale. La recherche Armement renforce vos escouades pour toujours."
     }
    ],
    "note": "Audit 2026-12-20, feu vert de Thomas 22 h 40."

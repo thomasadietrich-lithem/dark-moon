@@ -145,7 +145,7 @@ test("le texte de l'objectif nomme ce que sa mesure demande", () => {
     [/[ÂâAa]ge (II|III|IV|V)\b/, () => true],
     [/\bChamps?\b(?! de bataille)/i, (m) => m.id === "champs"], [/Scierie/i, (m) => m.id === "scierie"], [/Briqueterie/i, (m) => m.id === "briqueterie"],
     [/Pêcheurs/i, (m) => m.id === "pecheurs"], [/Élevage/i, (m) => m.id === "elevage"], [/Ouvrir une Carrière|construire une carrière/i, (m) => m.id === "carriere"],
-    [/Ouvrir une Mine|construire une mine/i, (m) => m.id === "mine"], [/Maisons/i, (m) => m.id === "maisons"], [/Réserve de nourriture/i, (m) => m.id === "depot_nourriture"],
+    [/Bâtir une Forge|construire une forge/i, (m) => m.id === "mine"], [/Maisons/i, (m) => m.id === "maisons"], [/Réserve de nourriture/i, (m) => m.id === "depot_nourriture"],
     [/braseros/i, (m) => m.id === "brasero" || m.type === "peur_sous"], [/taxe/i, (m) => m.type === "impots_leves"],
     [/recherche /i, (m) => m.type === "recherche"], [/poster/i, (m) => m.type === "escouade_postee"], [/éclaireur/i, (m) => m.type === "explore_ressource"],
   ];

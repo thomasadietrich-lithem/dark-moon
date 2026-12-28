@@ -8,7 +8,7 @@
 export type Stock = "or" | "population" | "nourriture" | "bois" | "argile" | "pierre" | "fer";
 export const STOCKS: Stock[] = ["or", "population", "nourriture", "bois", "argile", "pierre", "fer"];
 export type Prix = Partial<Record<Stock, number>>;
-export const NOM_STOCK: Record<Stock, string> = { or: "Or", population: "Population", nourriture: "Nourriture", bois: "Bois", argile: "Briques", pierre: "Pierre", fer: "Fer" };
+export const NOM_STOCK: Record<Stock, string> = { or: "Or", population: "Population", nourriture: "Nourriture", bois: "Bois", argile: "Briques", pierre: "Pierre", fer: "Armes" };
 /** Picto de chaque ressource (les mêmes que sur la carte). */
 export const PICTO_STOCK: Record<Stock, string> = { or: "or", population: "population", nourriture: "nourriture", bois: "bois", argile: "argile", pierre: "pierre", fer: "fer" };
 /** Âge où la ressource se débloque (âges des ressources du directeur). */
@@ -42,7 +42,7 @@ export const BATIMENT_RESSOURCE: Record<string, Batiment> = {
   bois: { id: "scierie", nom: "Scierie", picto: "bois", produit: "bois", niveaux: 3, detail: "Bois" },
   argile: { id: "briqueterie", nom: "Briqueterie", picto: "argile", produit: "argile", niveaux: 3, detail: "Briques" },
   pierre: { id: "carriere", nom: "Carrière", picto: "pierre", produit: "pierre", niveaux: 3, detail: "Pierre" },
-  fer: { id: "mine", nom: "Mine", picto: "fer", produit: "fer", niveaux: 3, detail: "Fer" },
+  fer: { id: "mine", nom: "Forge", picto: "fer", produit: "fer", niveaux: 3, detail: "Armes" },
 };
 export const MAISONS: Batiment = { id: "maisons", nom: "Maisons", picto: "maison", produit: "population", niveaux: 5, detail: "Habitants et or" };
 /**
@@ -195,7 +195,7 @@ export const DEPOTS: Record<string, Batiment> = {
   bois: { id: "depot_bois", nom: "Réserve de bois", picto: "bois", produit: null, niveaux: 3, detail: "Place pour le bois" },
   argile: { id: "depot_argile", nom: "Réserve de briques", picto: "argile", produit: null, niveaux: 3, detail: "Place pour les briques" },
   pierre: { id: "depot_pierre", nom: "Réserve de pierre", picto: "pierre", produit: null, niveaux: 3, detail: "Place pour la pierre" },
-  fer: { id: "depot_fer", nom: "Réserve de fer", picto: "fer", produit: null, niveaux: 3, detail: "Place pour le fer" },
+  fer: { id: "depot_fer", nom: "Réserve d'armes", picto: "fer", produit: null, niveaux: 3, detail: "Place pour les armes" },
 };
 /** Consommation par mois (exemple) : la population mange, les maisons et la citadelle se chauffent au bois. */
 export const MANGE_PAR_HABITANT = 0.25;
