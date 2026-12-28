@@ -1,0 +1,1259 @@
+{
+ "id": "fer_morts",
+ "revision": 1,
+ "famille": "reprendre",
+ "rythme": "deux_projets",
+ "titre": "Le fer des morts",
+ "synopsis": "Une armée entière est morte ici il y a dix ans. Votre forge n'a plus de fer, et ses armures rouillent dans les champs. Pour devenir une capitale, il faudra les prendre aux morts.",
+ "regle": "Le fer vient des trois champs de bataille : 1 par région revendiquée, puis 2 si l'on dépouille les morts, 1 si on les respecte. Tout respecter suffit pour l'Âge V.",
+ "depart": {
+  "age": [
+   4,
+   4
+  ],
+  "exigences": 2,
+  "stocks": {
+   "or": 60,
+   "bois": 25,
+   "nourriture": 30,
+   "argile": 10,
+   "pierre": 5
+  },
+  "habitants": 25,
+  "influence": {
+   "a": 30,
+   "m": 30,
+   "c": 25
+  },
+  "peur": 25,
+  "recherches": [
+   "troupes2"
+  ],
+  "cases": [
+   {
+    "min": 1,
+    "ressources": [
+     "bois"
+    ],
+    "niveau": 2
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "nourriture"
+    ],
+    "niveau": 2
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "argile"
+    ],
+    "niveau": 2
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "elevage"
+    ]
+   },
+   {
+    "min": 1,
+    "ressources": [
+     "pierre"
+    ]
+   }
+  ]
+ },
+ "roles": [
+  {
+   "id": "camp",
+   "anneau": [
+    2,
+    4
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "nom": "Le camp aux tentes vides"
+  },
+  {
+   "id": "tombe",
+   "anneau": [
+    2,
+    5
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "loin_de": "@camp",
+   "nom": "La tombe des officiers"
+  },
+  {
+   "id": "village",
+   "anneau": [
+    2,
+    5
+   ],
+   "pas_lac": true,
+   "possede": false,
+   "loin_de": [
+    "@camp",
+    "@tombe"
+   ],
+   "nom": "Le village des blessés"
+  },
+  {
+   "id": "nuit",
+   "anneau": [
+    3,
+    7
+   ],
+   "pas_lac": true,
+   "possede": false
+  }
+ ],
+ "objectifs": [
+  {
+   "id": "fm_champs",
+   "texte": "Revendiquer les trois champs de bataille, dans l'ordre de votre choix",
+   "categorie": "ter",
+   "difficulte": 2,
+   "mesure": {
+    "type": "possede_tous",
+    "regions": [
+     "@camp",
+     "@tombe",
+     "@village"
+    ],
+    "gain": {
+     "fer": 1
+    }
+   },
+   "action_attendue": "revendication",
+   "ampleur": "etape"
+  },
+  {
+   "id": "fm_feux",
+   "texte": "Construire quatre braseros, car les morts se relèvent",
+   "categorie": "def",
+   "difficulte": 2,
+   "mesure": {
+    "type": "construit",
+    "id": "brasero",
+    "but": 4
+   },
+   "action_attendue": "construction",
+   "ampleur": "etape"
+  },
+  {
+   "id": "fm_pop",
+   "texte": "Atteindre 30 habitants : chaque région revendiquée en amène 2",
+   "categorie": "ter",
+   "difficulte": 2,
+   "mesure": {
+    "type": "population",
+    "but": 30,
+    "par_region": 2
+   },
+   "action_attendue": "revendication",
+   "ampleur": "etape"
+  },
+  {
+   "id": "fm_age",
+   "texte": "Passer à l'Âge V, pour devenir la capitale",
+   "categorie": "soc",
+   "difficulte": 3,
+   "mesure": {
+    "type": "age",
+    "but": 5
+   },
+   "action_attendue": "recherche",
+   "ampleur": "projet"
+  },
+  {
+   "id": "fm_chevaliers",
+   "texte": "Rechercher les Chevaliers, pour porter les armures des morts",
+   "categorie": "arm",
+   "difficulte": 3,
+   "mesure": {
+    "type": "recherche",
+    "id": "troupes3"
+   },
+   "action_attendue": "recherche",
+   "ampleur": "projet"
+  }
+ ],
+ "objectif_final": "Détruire l'armée des morts, en marche sur la citadelle",
+ "objectif_final_mesure": {
+  "type": "attaque_detruite",
+  "attaque": "fm_fin"
+ },
+ "objectif_final_action": "combat",
+ "attaques": [
+  {
+   "id": "fm_a1",
+   "famille": "morts",
+   "cranes": 1,
+   "tuile": "@nuit",
+   "but": "case_ressource",
+   "quand": "objectif",
+   "objectif": "fm_champs",
+   "delai_jours": 60
+  },
+  {
+   "id": "fm_a2",
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@nuit",
+   "but": "case_ressource",
+   "quand": "objectif",
+   "objectif": "fm_feux",
+   "delai_jours": 40
+  },
+  {
+   "id": "fm_a3",
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@nuit",
+   "but": "case_ressource",
+   "quand": "objectif",
+   "objectif": "fm_age",
+   "delai_jours": 35
+  },
+  {
+   "id": "fm_a4",
+   "famille": "morts",
+   "cranes": 3,
+   "tuile": "@nuit",
+   "but": "citadelle",
+   "quand": "objectif",
+   "objectif": "fm_age",
+   "delai_jours": 110
+  },
+  {
+   "id": "fm_f0",
+   "famille": "morts",
+   "cranes": 2,
+   "tuile": "@nuit",
+   "but": "case_ressource",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 5
+  },
+  {
+   "id": "fm_fin",
+   "famille": "morts",
+   "cranes": 4,
+   "tuile": "@nuit",
+   "but": "citadelle",
+   "quand": "objectif",
+   "objectif": "final",
+   "delai_jours": 28,
+   "prioritaire": true
+  }
+ ],
+ "metteur": {
+  "evenements": [
+   {
+    "id": "fm_camp",
+    "reserve": "ouverture",
+    "objectif": "fm_champs",
+    "rattrape": true,
+    "region": "@camp"
+   },
+   {
+    "id": "fm_tombe",
+    "reserve": "ouverture",
+    "objectif": "fm_champs",
+    "rattrape": true,
+    "region": "@tombe"
+   },
+   {
+    "id": "fm_village",
+    "reserve": "ouverture",
+    "objectif": "fm_champs",
+    "rattrape": true,
+    "region": "@village"
+   },
+   {
+    "id": "fm_paix",
+    "reserve": "ouverture",
+    "objectif": "fm_age",
+    "rattrape": true
+   },
+   {
+    "id": "fm_chariots",
+    "reserve": "ouverture",
+    "objectif": "fm_chevaliers",
+    "rattrape": true
+   },
+   {
+    "id": "fm_forge",
+    "reserve": "histoire"
+   },
+   {
+    "id": "fm_fils",
+    "reserve": "histoire"
+   },
+   {
+    "id": "fm_anneaux",
+    "reserve": "histoire"
+   },
+   {
+    "id": "fm_veuve",
+    "reserve": "suite",
+    "apres": "fm_village",
+    "options": [
+     0
+    ]
+   },
+   {
+    "id": "fm_veillee",
+    "reserve": "aide",
+    "seuil": {
+     "peur_au_dessus": 45,
+     "mois_min": 3
+    }
+   },
+   {
+    "id": "fm_cheval",
+    "reserve": "fond"
+   }
+  ]
+ },
+ "evenements": [
+  {
+   "id": "fm_camp",
+   "t": "Les tentes vides",
+   "th": "morts",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les soldats du camp sont morts dans leur lit, l'armure encore sur le dos. Autour du cou, chacun porte une lettre pour sa famille.",
+   "o": [
+    [
+     "Prendre les armures, brûler les lettres",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "fer": 2
+      },
+      "retour": {
+       "texte": "Vous avez brûlé les lettres des soldats du camp. Une mère a marché six jours pour venir chercher celle de son fils.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ],
+    [
+     "Envoyer les lettres, garder les épées",
+     {
+      "or": 6
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "gain": {
+       "fer": 1
+      },
+      "retour": {
+       "texte": "Les lettres des soldats du camp sont arrivées. Une famille vous envoie du grain, et demande où son fils est enterré.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "gain": {
+        "nourriture": 6
+       }
+      }
+     }
+    ],
+    [
+     "Ne toucher à rien",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous n'avez touché à rien dans le camp. Des pillards y sont passés, et les soldats sont restés nus sous la pluie.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ]
+   ],
+   "gravure": "g_morts.png",
+   "critique": true
+  },
+  {
+   "id": "fm_tombe",
+   "t": "Le gardien des officiers",
+   "th": "morts",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "On a enterré les officiers avec leurs belles armures, et laissé leurs soldats dans l'herbe. Un vieil homme garde encore leur tombe.",
+   "o": [
+    [
+     "Chasser le gardien, ouvrir la tombe",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "fer": 2
+      },
+      "retour": {
+       "texte": "Vous avez chassé le gardien de la tombe des officiers. On l'a retrouvé mort de froid, couché devant la porte ouverte.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ],
+    [
+     "Enterrer aussi les soldats",
+     {
+      "bois": 8
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "gain": {
+       "fer": 1
+      },
+      "retour": {
+       "texte": "Vous avez enterré les soldats à côté de leurs officiers. Le gardien de la tombe est rentré chez lui, après dix ans.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": -1
+       }
+      }
+     }
+    ],
+    [
+     "Le laisser seul avec sa tombe",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez laissé le gardien seul devant la tombe des officiers. Des voleurs l'ont tué pour une ceinture.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ]
+   ],
+   "gravure": "g_fc50.png",
+   "critique": true
+  },
+  {
+   "id": "fm_village",
+   "t": "Le village des blessés",
+   "th": "com",
+   "ty": "K",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "L'armée avait confié ses blessés à ce village. Les habitants les ont tués pour garder leur pain. Ils offrent les armures contre votre silence.",
+   "o": [
+    [
+     "Prendre les armures et se taire",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "fer": 2
+      },
+      "retour": {
+       "texte": "Vous avez gardé le secret du village des blessés. Un enfant l'a répété au marché, et tout le monde sait que vous saviez.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ],
+    [
+     "Dire la vérité, nourrir les veuves",
+     {
+      "nou": 8
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "gain": {
+       "fer": 1
+      },
+      "retour": {
+       "texte": "Les veuves des blessés savent la vérité. Elles sont venues chercher les noms, et elles sont restées pour les champs.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "gain": {
+        "nourriture": 10
+       }
+      }
+     }
+    ],
+    [
+     "Partir sans répondre",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous êtes parti du village des blessés sans répondre. La nuit suivante, ses habitants ont jeté les armures dans le puits.",
+       "jours": [
+        30,
+        45
+       ],
+       "ecran": true,
+       "effets": {
+        "p": 1
+       }
+      }
+     }
+    ]
+   ],
+   "gravure": "g_evt_disparus.png",
+   "critique": true
+  },
+  {
+   "id": "fm_forge",
+   "t": "Une mèche de cheveux",
+   "th": "eco",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Dans un casque à fondre, le forgeron a trouvé une mèche de cheveux d'enfant. Depuis ce matin, il refuse d'allumer la forge.",
+   "o": [
+    [
+     "Menacer de prendre sa maison",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 16
+      },
+      "retour": {
+       "texte": "Le forgeron a rallumé la forge pour garder sa maison. Il cache maintenant chaque mèche de cheveux sous son lit.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Lui payer deux jours de repos",
+     {
+      "or": 6
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Le forgeron a enterré la mèche de cheveux sous un arbre. Il a rallumé la forge, et il travaille plus vite qu'avant.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "or": 10
+       }
+      }
+     }
+    ],
+    [
+     "Laisser la forge éteinte",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez laissé la forge éteinte. Des soldats sont partis à la garde avec des couteaux de cuisine.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_peu_forgeron.png"
+  },
+  {
+   "id": "fm_fils",
+   "t": "L'armure de son père",
+   "th": "com",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Un garçon de douze ans a reconnu l'armure de son père sur un de vos soldats. Il veut la porter, et se battre avec vous.",
+   "o": [
+    [
+     "Le prendre comme soldat",
+     {},
+     {
+      "p": 2,
+      "m": -2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "population": 1
+      },
+      "retour": {
+       "texte": "Le garçon que vous avez pris comme soldat monte la garde toutes les nuits. L'armure de son père lui tombe sur les genoux.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Lui acheter une place de berger",
+     {
+      "or": 7
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Le garçon à l'armure garde maintenant les moutons. Il a accroché le casque de son père au-dessus de la bergerie.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Lui dire qu'il se trompe",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez dit au garçon qu'il se trompait d'armure. Il a montré le nom de son père, gravé à l'intérieur.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_mil_garde.png"
+  },
+  {
+   "id": "fm_anneaux",
+   "t": "Les femmes aux lanternes",
+   "th": "com",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "La nuit, des femmes fouillent les champs de bataille avec des lanternes. Elles cherchent l'anneau de leur mari, et vendent ceux des autres.",
+   "o": [
+    [
+     "Saisir tous les anneaux",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 18
+      },
+      "retour": {
+       "texte": "Vous avez saisi les anneaux des soldats morts. Une femme a reconnu le sien au doigt du marchand.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Payer un scribe pour les rendre",
+     {
+      "or": 7
+     },
+     {
+      "p": -2
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Le scribe a rendu quarante anneaux aux femmes des soldats. Elles ne vont plus dans les champs la nuit.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Fermer les champs la nuit",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez fermé les champs de bataille la nuit. Les femmes y vont sans lanterne, et l'une d'elles n'est pas revenue.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_obj_lanterne.png"
+  },
+  {
+   "id": "fm_paix",
+   "t": "La paix de la veille",
+   "th": "sec",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Un messager retrouve un vieux parchemin. Les deux rois avaient signé la paix la veille de la bataille. Personne ne l'a dit aux soldats.",
+   "o": [
+    [
+     "Vendre le parchemin aux nobles",
+     {},
+     {
+      "p": 2,
+      "a": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 24
+      },
+      "retour": {
+       "texte": "Vous avez vendu le parchemin de la paix aux nobles. Ils l'ont brûlé, et ils ont levé leur verre aux soldats morts.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Le lire à tous, sur la place",
+     {
+      "nou": 5
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Vous avez lu le parchemin de la paix sur la place. Les veuves ont réuni de l'or, pour que votre ville devienne la capitale.",
+       "jours": [
+        15,
+        30
+       ],
+       "ecran": true,
+       "gain": {
+        "or": 14
+       }
+      }
+     }
+    ],
+    [
+     "Le remettre où il était",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez caché le parchemin de la paix. Le messager en a parlé à l'auberge, et on vous compare aux deux rois.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_obj_sceau.png"
+  },
+  {
+   "id": "fm_chariots",
+   "t": "Les chariots de l'armée",
+   "th": "com",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les chariots de l'armée morte donneraient le bois des écuries. Mais les familles des soldats y dorment depuis dix ans, en attendant leur retour.",
+   "o": [
+    [
+     "Chasser les familles, tout démonter",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "bois": 38
+      },
+      "retour": {
+       "texte": "Vous avez chassé les familles des chariots. Elles dorment maintenant contre vos murs, et on les entend tousser.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Leur dire que personne ne reviendra",
+     {
+      "nou": 6
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "gain": {
+       "bois": 28
+      },
+      "retour": {
+       "texte": "Les familles des chariots ont pleuré toute une nuit. Au matin, elles ont démonté les roues elles-mêmes.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Promettre que les soldats reviendront",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez promis aux familles des chariots que les soldats reviendraient. Une nuit, ils sont revenus.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_lie_ruine.png"
+  },
+  {
+   "id": "fm_veuve",
+   "t": "La veuve au marché",
+   "th": "com",
+   "ty": "C",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Vous avez caché le crime du village des blessés. La veuve d'un soldat monte sur une caisse, au marché, et réclame justice.",
+   "o": [
+    [
+     "La faire taire",
+     {},
+     {
+      "p": 2,
+      "m": -2
+     },
+     {
+      "role": "dur",
+      "retour": {
+       "texte": "Vous avez fait taire la veuve du marché. Le lendemain, dix femmes sont montées sur la même caisse.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Reconnaître la faute, la loger",
+     {
+      "bois": 8
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "gain": {
+       "population": 1
+      },
+      "retour": {
+       "texte": "Vous avez reconnu votre faute devant la veuve du marché. Elle vit à la citadelle, et elle vous salue sans sourire.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Dire qu'elle ment",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez dit que la veuve du marché mentait. Un habitant du village des blessés est venu avouer.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_peu_marche.png"
+  },
+  {
+   "id": "fm_veillee",
+   "t": "Mille bougies",
+   "th": "com",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Les habitants ont peur que les morts se relèvent. Ils veulent allumer une bougie pour chaque soldat, et il y en a mille.",
+   "o": [
+    [
+     "Leur vendre les bougies",
+     {},
+     {
+      "p": -1
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "or": 5
+      },
+      "retour": {
+       "texte": "Vous avez vendu les bougies des soldats morts. Il en manquait deux cents, pour ceux que personne n'a payés.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Offrir la cire",
+     {
+      "nou": 6
+     },
+     {
+      "p": -2
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Mille bougies ont brûlé pour les soldats morts. Cette nuit-là, les habitants ont dormi.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Interdire les bougies",
+     {},
+     {
+      "p": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez interdit les bougies. Chacun en cache une chez soi, et compte les pas dans la rue.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_fc15.png"
+  },
+  {
+   "id": "fm_cheval",
+   "t": "Le cheval gris",
+   "th": "eco",
+   "ty": "F",
+   "an": [
+    1,
+    5
+   ],
+   "tx": "Un cheval de guerre erre dans les champs depuis dix ans. Chaque soir, il se couche au même endroit.",
+   "o": [
+    [
+     "L'abattre pour sa viande",
+     {},
+     {
+      "p": 1
+     },
+     {
+      "role": "dur",
+      "gain": {
+       "nou": 10
+      },
+      "retour": {
+       "texte": "Vous avez abattu le cheval gris. En creusant pour le feu, on a trouvé son cavalier, juste dessous.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Creuser là où il se couche",
+     {
+      "or": 4
+     },
+     {
+      "p": -1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Sous la place du cheval gris, vous avez trouvé et enterré son cavalier. Le cheval vous a suivi jusqu'aux écuries.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Le laisser errer",
+     {},
+     {
+      "p": 2
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Vous avez laissé errer le cheval gris. Au matin, on l'a trouvé couché au même endroit, et il ne s'est pas relevé.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "gravure": "g_lie_friche.png"
+  }
+ ],
+ "fin_texte": "Vos Chevaliers portent les armures des morts. Le soir, ils lisent les noms gravés à l'intérieur.",
+ "en": {
+  "Vous avez brûlé les lettres des soldats du camp. Une mère a marché six jours pour venir chercher celle de son fils.": "You burned the letters of the soldiers from the camp. A mother walked for six days to fetch her son's.",
+  "Prendre les armures, brûler les lettres": "Take the armour, burn the letters",
+  "Les lettres des soldats du camp sont arrivées. Une famille vous envoie du grain, et demande où son fils est enterré.": "The letters of the soldiers from the camp have arrived. One family sends you grain, and asks where their son is buried.",
+  "Envoyer les lettres, garder les épées": "Send the letters, keep the swords",
+  "Vous n'avez touché à rien dans le camp. Des pillards y sont passés, et les soldats sont restés nus sous la pluie.": "You touched nothing in the camp. Looters came through, and left the soldiers naked in the rain.",
+  "Ne toucher à rien": "Touch nothing",
+  "Les tentes vides": "The Empty Tents",
+  "Les soldats du camp sont morts dans leur lit, l'armure encore sur le dos. Autour du cou, chacun porte une lettre pour sa famille.": "The soldiers of the camp died in their beds, still in their armour. Around his neck, each one carries a letter for his family.",
+  "Vous avez chassé le gardien de la tombe des officiers. On l'a retrouvé mort de froid, couché devant la porte ouverte.": "You drove the keeper away from the officers' tomb. He was found frozen to death, lying before the open door.",
+  "Chasser le gardien, ouvrir la tombe": "Drive him off, open the tomb",
+  "Vous avez enterré les soldats à côté de leurs officiers. Le gardien de la tombe est rentré chez lui, après dix ans.": "You buried the soldiers beside their officers. After ten years, the keeper of the tomb has gone home.",
+  "Enterrer aussi les soldats": "Bury the soldiers too",
+  "Vous avez laissé le gardien seul devant la tombe des officiers. Des voleurs l'ont tué pour une ceinture.": "You left the keeper alone at the officers' tomb. Thieves killed him for a belt.",
+  "Le laisser seul avec sa tombe": "Leave him alone with his tomb",
+  "Le gardien des officiers": "The Officers' Keeper",
+  "On a enterré les officiers avec leurs belles armures, et laissé leurs soldats dans l'herbe. Un vieil homme garde encore leur tombe.": "The officers were buried in their fine armour, and their soldiers were left in the grass. An old man still guards the tomb.",
+  "Vous avez gardé le secret du village des blessés. Un enfant l'a répété au marché, et tout le monde sait que vous saviez.": "You kept the secret of the village of the wounded. A child repeated it at the market, and everyone knows that you knew.",
+  "Prendre les armures et se taire": "Take the armour and keep quiet",
+  "Les veuves des blessés savent la vérité. Elles sont venues chercher les noms, et elles sont restées pour les champs.": "The widows of the wounded know the truth. They came for the names, and they stayed for the fields.",
+  "Dire la vérité, nourrir les veuves": "Tell the truth, feed the widows",
+  "Vous êtes parti du village des blessés sans répondre. La nuit suivante, ses habitants ont jeté les armures dans le puits.": "You left the village of the wounded without answering. The next night, its people threw the armour down the well.",
+  "Partir sans répondre": "Leave without answering",
+  "Le village des blessés": "The Village of the Wounded",
+  "L'armée avait confié ses blessés à ce village. Les habitants les ont tués pour garder leur pain. Ils offrent les armures contre votre silence.": "The army left its wounded in this village. The villagers killed them to save their bread. They offer you the armour for your silence.",
+  "Le forgeron a rallumé la forge pour garder sa maison. Il cache maintenant chaque mèche de cheveux sous son lit.": "The blacksmith relit the forge to keep his house. He now hides every lock of hair under his bed.",
+  "Menacer de prendre sa maison": "Threaten to take his house",
+  "Le forgeron a enterré la mèche de cheveux sous un arbre. Il a rallumé la forge, et il travaille plus vite qu'avant.": "The blacksmith buried the lock of hair under a tree. He relit the forge, and works faster than before.",
+  "Lui payer deux jours de repos": "Pay him two days of rest",
+  "Vous avez laissé la forge éteinte. Des soldats sont partis à la garde avec des couteaux de cuisine.": "You left the forge cold. Soldiers went on watch with kitchen knives.",
+  "Laisser la forge éteinte": "Leave the forge cold",
+  "Une mèche de cheveux": "A Lock of Hair",
+  "Dans un casque à fondre, le forgeron a trouvé une mèche de cheveux d'enfant. Depuis ce matin, il refuse d'allumer la forge.": "In a helmet meant for melting, the blacksmith found a lock of a child's hair. Since this morning, he refuses to light the forge.",
+  "Le garçon que vous avez pris comme soldat monte la garde toutes les nuits. L'armure de son père lui tombe sur les genoux.": "The boy you took as a soldier stands guard every night. His father's armour hangs down to his knees.",
+  "Le prendre comme soldat": "Take him as a soldier",
+  "Le garçon à l'armure garde maintenant les moutons. Il a accroché le casque de son père au-dessus de la bergerie.": "The boy with the armour now tends the sheep. He hung his father's helmet above the fold.",
+  "Lui acheter une place de berger": "Buy him a place as a shepherd",
+  "Vous avez dit au garçon qu'il se trompait d'armure. Il a montré le nom de son père, gravé à l'intérieur.": "You told the boy he had the wrong armour. He showed everyone his father's name, engraved inside.",
+  "Lui dire qu'il se trompe": "Tell him he is mistaken",
+  "L'armure de son père": "His Father's Armour",
+  "Un garçon de douze ans a reconnu l'armure de son père sur un de vos soldats. Il veut la porter, et se battre avec vous.": "A twelve-year-old boy has recognised his father's armour on one of your soldiers. He wants to wear it, and fight for you.",
+  "Vous avez saisi les anneaux des soldats morts. Une femme a reconnu le sien au doigt du marchand.": "You seized the dead soldiers' rings. A woman recognised hers on the merchant's finger.",
+  "Saisir tous les anneaux": "Seize all the rings",
+  "Le scribe a rendu quarante anneaux aux femmes des soldats. Elles ne vont plus dans les champs la nuit.": "The scribe returned forty rings to the soldiers' wives. They no longer go into the fields at night.",
+  "Payer un scribe pour les rendre": "Pay a scribe to return them",
+  "Vous avez fermé les champs de bataille la nuit. Les femmes y vont sans lanterne, et l'une d'elles n'est pas revenue.": "You closed the battlefields at night. The women go without lanterns, and one of them did not come back.",
+  "Fermer les champs la nuit": "Close the fields at night",
+  "Les femmes aux lanternes": "The Women with Lanterns",
+  "La nuit, des femmes fouillent les champs de bataille avec des lanternes. Elles cherchent l'anneau de leur mari, et vendent ceux des autres.": "At night, women search the battlefields with lanterns. They look for their husband's ring, and sell the others.",
+  "Vous avez vendu le parchemin de la paix aux nobles. Ils l'ont brûlé, et ils ont levé leur verre aux soldats morts.": "You sold the peace parchment to the nobles. They burned it, and raised their glasses to the dead soldiers.",
+  "Vendre le parchemin aux nobles": "Sell the parchment to the nobles",
+  "Vous avez lu le parchemin de la paix sur la place. Les veuves ont réuni de l'or, pour que votre ville devienne la capitale.": "You read the peace parchment in the square. The widows gathered gold, so that your town may become the capital.",
+  "Le lire à tous, sur la place": "Read it to all, in the square",
+  "Vous avez caché le parchemin de la paix. Le messager en a parlé à l'auberge, et on vous compare aux deux rois.": "You hid the peace parchment. The messenger spoke of it at the inn, and people compare you to the two kings.",
+  "Le remettre où il était": "Put it back where it was",
+  "La paix de la veille": "The Peace Signed the Day Before",
+  "Un messager retrouve un vieux parchemin. Les deux rois avaient signé la paix la veille de la bataille. Personne ne l'a dit aux soldats.": "A messenger finds an old parchment. The two kings had signed the peace the day before the battle. Nobody told the soldiers.",
+  "Vous avez chassé les familles des chariots. Elles dorment maintenant contre vos murs, et on les entend tousser.": "You drove the families from the wagons. They now sleep against your walls, and people hear them coughing.",
+  "Chasser les familles, tout démonter": "Drive them out, take it all apart",
+  "Les familles des chariots ont pleuré toute une nuit. Au matin, elles ont démonté les roues elles-mêmes.": "The families in the wagons wept all night. In the morning, they took the wheels off themselves.",
+  "Leur dire que personne ne reviendra": "Tell them no one is coming back",
+  "Vous avez promis aux familles des chariots que les soldats reviendraient. Une nuit, ils sont revenus.": "You promised the families in the wagons that the soldiers would return. One night, they did.",
+  "Promettre que les soldats reviendront": "Promise the soldiers will return",
+  "Les chariots de l'armée": "The Army's Wagons",
+  "Les chariots de l'armée morte donneraient le bois des écuries. Mais les familles des soldats y dorment depuis dix ans, en attendant leur retour.": "The dead army's wagons would give you wood for the stables. But the soldiers' families have slept in them for ten years, awaiting their return.",
+  "Vous avez fait taire la veuve du marché. Le lendemain, dix femmes sont montées sur la même caisse.": "You silenced the widow at the market. The next day, ten women climbed onto the same crate.",
+  "La faire taire": "Silence her",
+  "Vous avez reconnu votre faute devant la veuve du marché. Elle vit à la citadelle, et elle vous salue sans sourire.": "You admitted your wrong to the widow at the market. She lives in the citadel, and greets you without a smile.",
+  "Reconnaître la faute, la loger": "Admit the wrong, house her",
+  "Vous avez dit que la veuve du marché mentait. Un habitant du village des blessés est venu avouer.": "You said the widow at the market was lying. A man from the village of the wounded came and confessed.",
+  "Dire qu'elle ment": "Say she is lying",
+  "La veuve au marché": "The Widow at the Market",
+  "Vous avez caché le crime du village des blessés. La veuve d'un soldat monte sur une caisse, au marché, et réclame justice.": "You hid the crime of the village of the wounded. A soldier's widow climbs onto a crate at the market and demands justice.",
+  "Vous avez vendu les bougies des soldats morts. Il en manquait deux cents, pour ceux que personne n'a payés.": "You sold the candles for the dead soldiers. Two hundred were missing, for those nobody paid for.",
+  "Leur vendre les bougies": "Sell them the candles",
+  "Mille bougies ont brûlé pour les soldats morts. Cette nuit-là, les habitants ont dormi.": "A thousand candles burned for the dead soldiers. That night, the townsfolk slept.",
+  "Offrir la cire": "Give them the wax",
+  "Vous avez interdit les bougies. Chacun en cache une chez soi, et compte les pas dans la rue.": "You forbade the candles. Everyone hides one at home, and counts the footsteps in the street.",
+  "Interdire les bougies": "Forbid the candles",
+  "Mille bougies": "A Thousand Candles",
+  "Les habitants ont peur que les morts se relèvent. Ils veulent allumer une bougie pour chaque soldat, et il y en a mille.": "The townsfolk fear the dead will rise again. They want to light a candle for every soldier, and there are a thousand.",
+  "Vous avez abattu le cheval gris. En creusant pour le feu, on a trouvé son cavalier, juste dessous.": "You slaughtered the grey horse. Digging the fire pit, people found its rider, just beneath.",
+  "L'abattre pour sa viande": "Slaughter it for its meat",
+  "Sous la place du cheval gris, vous avez trouvé et enterré son cavalier. Le cheval vous a suivi jusqu'aux écuries.": "Beneath the grey horse's resting place, you found and buried its rider. The horse followed you back to the stables.",
+  "Creuser là où il se couche": "Dig where it lies down",
+  "Vous avez laissé errer le cheval gris. Au matin, on l'a trouvé couché au même endroit, et il ne s'est pas relevé.": "You let the grey horse wander. One morning it was found lying in the same place, and it did not get up.",
+  "Le laisser errer": "Let it wander",
+  "Le cheval gris": "The Grey Horse",
+  "Un cheval de guerre erre dans les champs depuis dix ans. Chaque soir, il se couche au même endroit.": "A warhorse has wandered the fields for ten years. Every evening, it lies down in the same place.",
+  "Le fer des morts": "The Iron of the Dead",
+  "Une armée entière est morte ici il y a dix ans. Votre forge n'a plus de fer, et ses armures rouillent dans les champs. Pour devenir une capitale, il faudra les prendre aux morts.": "A whole army died here ten years ago. Your forge has no iron left, and its armour is rusting in the fields. To become a capital, you will have to take it from the dead.",
+  "Le camp aux tentes vides": "The Camp of Empty Tents",
+  "La tombe des officiers": "The Officers' Tomb",
+  "Revendiquer les trois champs de bataille, dans l'ordre de votre choix": "Claim the three battlefields, in any order you like",
+  "Construire quatre braseros, car les morts se relèvent": "Build four braziers, for the dead are rising",
+  "Atteindre 30 habitants : chaque région revendiquée en amène 2": "Reach 30 inhabitants: each region claimed brings 2",
+  "Passer à l'Âge V, pour devenir la capitale": "Reach Age V, to become the capital",
+  "Rechercher les Chevaliers, pour porter les armures des morts": "Research the Knights, to wear the armour of the dead",
+  "Détruire l'armée des morts, en marche sur la citadelle": "Destroy the army of the dead, marching on the citadel",
+  "Vos Chevaliers portent les armures des morts. Le soir, ils lisent les noms gravés à l'intérieur.": "Your Knights wear the armour of the dead. In the evening, they read the names engraved inside."
+ }
+}

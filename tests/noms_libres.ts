@@ -80,5 +80,5 @@ export const NOMS_LIEUX_LIBRES: string[] = [
   "Peur", "Hautecombe", "Croisée", "Pierre-Levée", "Clos-Neuf", "Garenne", "Terres-Grasses", "Pré-aux-Bols", "Bois-aux-Fagots",
   "Mare-Gelée", "Aulnes", "Basse-Rive", "Trois-Routes", "Vaudreuil", "Orsange",
   // mots du jeu écrits avec une majuscule (bâtiment, recherche)
-  "Maisons", "Armes",
+  "Maisons", "Armes", "Chevaliers", "Âge",
 ];

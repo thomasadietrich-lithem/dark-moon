@@ -12,7 +12,7 @@ import { LIGNE_BATIMENT, TECHNOS, type Techno } from "../data/technologies";
 export interface MesureGuide {
   type?: string; id?: string; niveau?: number; but?: number; region?: number; ressource?: string;
   ressources?: Record<string, number>; attaque?: string; seuil?: number; par_region?: number; relier?: number;
-  /** Villages à soigner (campagne 2). */
+  /** Villages à soigner (campagne 2), ou lieux à revendiquer (« possede_tous »). */
   regions?: number[];
 }
 
@@ -265,6 +265,12 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
     const p = premierPas(m.region, e, true);
     return { ...rien(), cases: p === undefined ? [] : [p] };
   },
+  // D241 : plusieurs lieux à prendre dans l'ordre du joueur : tous ceux qui restent s'éclairent, aucun chemin n'est tracé
+  possede_tous: (m, e) => {
+    const reste = (m.regions ?? []).filter((r) => !e.possede(r)), tenus = reste.filter((r) => e.bandes.includes(r));
+    if (reste.length && tenus.length === reste.length) return mener(tenus, e);
+    return { ...rien(), cases: reste.filter((r) => !tenus.includes(r)) };
+  },
   regions: (_, e) => etendre(e),
   // chaque région revendiquée amène des habitants ; quand les Maisons sont pleines, il faut aussi les loger
   population: (m, e) => {
@@ -354,7 +360,7 @@ export function pictosMesure(m: MesureGuide | undefined): string[] {
   const bat = m?.id ? terrainDe(m.id)?.picto : undefined;
   switch (m?.type) {
     case "explorations": case "lieu": return ["boussole"];
-    case "possede": case "regions": return ["drapeau"];
+    case "possede": case "possede_tous": case "regions": return ["drapeau"];
     case "explore_ressource": return ["longuevue", m.ressource ?? ""].filter(Boolean);
     case "construit": return m.id === "brasero" ? ["braseros"] : bat ? [bat] : [];
     case "batiment": return m.id === "herboristerie" ? ["herboristerie"] : m.id === "maisons" ? ["maison"] : m.id?.startsWith("depot_") ? [m.id.slice(6)] : [];

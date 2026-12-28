@@ -1,11 +1,11 @@
 /** Contrôle du rythme des objectifs d'une trame, d'après les réglages de src/data/rythme_trames.ts (D68). */
 import type { Trame } from "../src/data/trames";
-import { BRASEROS_MIN, DEPART_STOCKS_MAX, MEME_TACHE_MAX, PART_MAX_RYTHME, PART_MAX_TACHE, REMPLISSAGE, RYTHMES, TACHES_DE_BASE } from "../src/data/rythme_trames";
+import { BRASEROS_MIN, DEPART_STOCKS_MAX, DEPART_STOCKS_MAX_AGE4, MEME_TACHE_MAX, PART_MAX_RYTHME, PART_MAX_TACHE, REMPLISSAGE, RYTHMES, TACHES_DE_BASE } from "../src/data/rythme_trames";
 
 type Mesure = { type?: string; id?: string; but?: number | string; par_region?: number } | undefined;
 const mesure = (o: Trame["objectifs"][number]): Mesure => o.mesure as Mesure;
 /** Ce que le joueur fait : deux trames ne partagent jamais le même projet. */
-const genre = (m: Mesure): string => [m?.type, ["construit", "batiment"].includes(m?.type ?? "") ? m!.id : ""].filter(Boolean).join(":");
+const genre = (m: Mesure): string => [m?.type, ["construit", "batiment"].includes(m?.type ?? "") ? m!.id : m?.type === "age" ? m.but : ""].filter(Boolean).join(":");
 
 /** Écarts d'une trame aux règles du rythme (vide : tout va bien). */
 export function defautsRythme(tr: Trame): string[] {
@@ -30,7 +30,8 @@ export function defautsRythme(tr: Trame): string[] {
     const n = taches.filter((x) => x.g === g).length;
     if (n > MEME_TACHE_MAX) out.push(`${n} fois la même tâche (${g})`);
   }
-  for (const [k, v] of Object.entries(tr.depart?.stocks ?? {})) if (v > (DEPART_STOCKS_MAX[k] ?? 0)) out.push(`départ : ${v} de ${k}, au plus ${DEPART_STOCKS_MAX[k] ?? 0}`);
+  const max = (tr.depart?.age?.[0] ?? 1) >= 4 ? DEPART_STOCKS_MAX_AGE4 : DEPART_STOCKS_MAX;
+  for (const [k, v] of Object.entries(tr.depart?.stocks ?? {})) if (v > (max[k] ?? 0)) out.push(`départ : ${v} de ${k}, au plus ${max[k] ?? 0}`);
   if (!tr.depart?.stocks) out.push("départ : stocks non écrits");
   const visees = [...l.map(mesure), tr.objectif_final_mesure as Mesure].map((m) => (m as { attaque?: string } | undefined)?.attaque).filter(Boolean);
   const fermes = new Set((tr.roles ?? []).filter((x) => x.ferme_jusqu_a).map((x) => `@${x.id}`));

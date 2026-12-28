@@ -21,6 +21,8 @@ export interface PieceMetteur {
   /** suite : l'événement réglé qui l'appelle ; options : seulement si le joueur a pris l'une d'elles. */
   apres?: string;
   options?: number[];
+  /** Seulement une fois cette région à vous (« @role » dans une trame). */
+  region?: number;
   /** N'arrive que pendant cette saison. */
   saison?: Saison;
   /** aide : seuil fixe et connu (Peur au-dessus de N, à partir du mois M de la partie). */
@@ -72,6 +74,7 @@ export interface EtatMetteur {
   /** Objectifs déjà terminés : une histoire liée à l'un d'eux est passée, elle ne retient plus les suivantes. */
   objectifsPasses?: Set<string>;
   objectifFinal: boolean;
+  possede?: (region: number) => boolean;
   peur: number;
   aides: string[];
   classee: boolean;
@@ -110,7 +113,7 @@ export function batirCalendrier(graine: number, m: MetteurScenario, reglages: Re
  */
 export function prochaine(cal: Calendrier, m: MetteurScenario, e: EtatMetteur, reglages: ReglagesMetteur = METTEUR): { id: string; reserve: Reserve } | null {
   if (e.derniere !== undefined && e.jour < e.derniere + reglages.ecartMin) return null;
-  const libre = (p: PieceMetteur) => !e.faits.has(p.id) && (!p.saison || p.saison === e.saison);
+  const libre = (p: PieceMetteur) => !e.faits.has(p.id) && (!p.saison || p.saison === e.saison) && (p.region === undefined || !!e.possede?.(p.region));
   // 1. ouverture de l'objectif en cours, dès que l'écart le permet
   const ouv = m.evenements.find((p) => p.reserve === "ouverture" && p.objectif === e.objectif && libre(p));
   if (ouv) return { id: ouv.id, reserve: "ouverture" };

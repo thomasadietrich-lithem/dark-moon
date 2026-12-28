@@ -54,6 +54,8 @@ export const TEMPS_LIBRE: Record<string, Temps> = {
   vi_borne: [25, 35, 55], vi_suiveurs: [40, 60, 85], vi_relais: [55, 80, 115], vi_orsange: [30, 40, 60], vi_retour: [30, 45, 65], "village:final": [90, 125, 185],
   ct_armes: [25, 35, 50], ct_reserve: [65, 95, 140], ct_feux: [210, 300, 440], ct_reprendre: [30, 45, 65], ct_siege: [120, 175, 255], "cordeau:final": [80, 115, 170],
   qp_loge: [35, 50, 75], qp_n1: [160, 230, 335], qp_tombe: [80, 115, 165], qp_cle: [50, 75, 110], qp_n2: [45, 60, 90], "porte:final": [150, 210, 310],
+  // D241 (2026-12-28) : robot moyen, 8 parties
+  fm_champs: [115, 165, 245], fm_feux: [40, 60, 90], fm_pop: [65, 90, 135], fm_age: [125, 180, 265], fm_chevaliers: [230, 330, 485], "fer_morts:final": [95, 135, 195],
 };
 /** Trames pas encore mesurées par le robot : pas de sablier tant qu'EQUILIBRAGE n'a pas donné leurs temps. */
 export const TRAMES_A_MESURER = new Set<string>([]);
@@ -66,7 +68,7 @@ export const TRAMES_A_MESURER = new Set<string>([]);
 export const JOURS_REFERENCE_CAMPAGNE: Record<number, number> = { 1: 370, 2: 420, 3: 385, 4: 740, 5: 1230, 6: 650, 7: 380, 8: 480 };
 // D68 (2026-12-24) : remesurées après les nouveaux objectifs 
 // D96 (Thomas, 2026-12-25 : « l'objectif 30 pop est extrêmement long ») : 25 habitants, 3 par région ; bouches remesurée
-export const JOURS_REFERENCE_LIBRE: Record<string, number> = { regence: 580, deux_moities: 435, bouches: 440, pays_perdu: 440, insomnie: 425, course: 470, partage: 425, tour: 500, dette: 530, village: 340, cordeau: 510, porte: 455 };
+export const JOURS_REFERENCE_LIBRE: Record<string, number> = { regence: 580, deux_moities: 435, bouches: 440, pays_perdu: 440, insomnie: 425, course: 470, partage: 425, tour: 500, dette: 530, village: 340, cordeau: 510, porte: 455, fer_morts: 635 };
 export const JOURS_REFERENCE_DEFAUT = 540;
 export const PAS_ETOILE = 0.2;
 /**

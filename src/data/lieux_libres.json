@@ -21,7 +21,8 @@
    "role": "pays_perdu.village",
    "aussi": [
     "course.puits",
-    "village.orsange"
+    "village.orsange",
+    "fer_morts.village"
    ],
    "etats": {
     "occupe": false,
@@ -55,7 +56,10 @@
    "etats": {
     "trouve": false,
     "repris": true
-   }
+   },
+   "aussi": [
+    "fer_morts.tombe"
+   ]
   },
   "mare_gelee": {
    "role": "porte.eau",
@@ -76,7 +80,10 @@
    "etats": {
     "abandon": false,
     "repris": true
-   }
+   },
+   "aussi": [
+    "fer_morts.camp"
+   ]
   },
   "bois_fagots": {
    "role": "bouches.foret",

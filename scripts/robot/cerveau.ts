@@ -234,6 +234,10 @@ class Cerveau {
     }
     if (t === "lieu" && m.region !== undefined) return [d.versCase(m.region, false, true)];
     if (t === "possede" && m.region !== undefined) return [this.pouvoirPurifier(m.region), d.versCase(m.region, true, true)];
+    if (t === "possede_tous") {
+      const map = this.p.map(), l = (m.regions ?? []).filter((r) => !d.possede(r)).sort((a, b) => map.anneau(a) - map.anneau(b));
+      return l.map((r) => d.versCase(r, true, true));
+    }
     if (t === "tour") {
       const l = (sc as { lieu_final?: { x: number; y: number } }).lieu_final;
       const r = l ? this.p.regionDe(l.x, l.y) : null;

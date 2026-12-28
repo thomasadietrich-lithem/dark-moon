@@ -38,6 +38,8 @@ export const PART_MAX_TACHE = 0.5;
 export const TACHES_DE_BASE = ["lieu", "possede", "attaque_detruite"];
 /** D243 (« J'ai démarré avec trop de ressources ») : stocks de départ au plus, au niveau normal ; aucune autre ressource. */
 export const DEPART_STOCKS_MAX: Record<string, number> = { or: 40, bois: 25, nourriture: 30 };
+/** D241 (carte de Thomas, 2026-12-28) : départ à l'Âge IV, où tout coûte plus cher. */
+export const DEPART_STOCKS_MAX_AGE4: Record<string, number> = { or: 60, bois: 25, nourriture: 30, argile: 10, pierre: 5 };
 
 /** Remplissage : on attend, on amasse, ou on fait un petit geste sans rapport avec l'histoire. */
 export const REMPLISSAGE = ["stock", "explorations", "escouade_postee", "lune", "tenir_lune"];

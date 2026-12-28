@@ -50,9 +50,14 @@ export interface Trame {
     peur?: number;
     /** Niveau des Maisons au départ (sinon celui de l'âge tiré). */
     maisons?: number;
-    cases?: { min?: number; ressources?: string[] }[];
+    cases?: { min?: number; ressources?: string[]; /** Niveau du bâtiment (I sinon) ; sa recherche est alors faite. */ niveau?: number }[];
     /** Cases fermées au-delà de N pas de la citadelle (sauf celles des rôles). */
     fermer_au_dela?: number;
+    /** D241 : distances des ressources exigées comme pour cet âge (EXIGENCES), quand l'intrigue n'a pas besoin de fer sur la carte. */
+    exigences?: number;
+    /** Habitants au départ (10 sinon), et recherches déjà faites en plus de celles de l'âge. */
+    habitants?: number;
+    recherches?: string[];
     escouades?: number;
   };
   roles?: RoleTrame[];
@@ -104,10 +109,11 @@ import PARTAGE from "./partage.json";
 import TOUR from "./tour.json";
 import DETTE from "./dette.json";
 import VILLAGE from "./village.json";
+import FER_MORTS from "./fer_morts.json";
 import COMMUNS_JSON from "./communs.json";
 
 /** Trames jouables, dans l'ordre d'ajout. */
-export const TRAMES: Trame[] = [DEUX_MOITIES, REGENCE, PAYS_PERDU, CORDEAU, BOUCHES, PORTE, INSOMNIE, COURSE, PARTAGE, TOUR, DETTE, VILLAGE] as unknown as Trame[];
+export const TRAMES: Trame[] = [DEUX_MOITIES, REGENCE, PAYS_PERDU, CORDEAU, BOUCHES, PORTE, INSOMNIE, COURSE, PARTAGE, TOUR, DETTE, VILLAGE, FER_MORTS] as unknown as Trame[];
 
 export const COMMUNS = COMMUNS_JSON as unknown as Communs;
 

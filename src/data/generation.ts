@@ -40,7 +40,7 @@ export const BIOMES_CITADELLE = ["friche", "pre"];
 export const POIDS_AGE: Record<number, number> = { 1: 50, 2: 35, 3: 10, 4: 5 };
 
 /** Bâtiment posé sur une case déjà à vous au départ : une ressource (ou l'une de plusieurs), niveau I. */
-export interface CaseDepart { ressources: string[] }
+export interface CaseDepart { ressources: string[]; niveau?: number }
 
 /** Départ déjà développé selon l'âge (règle, section 3). */
 export interface DepartAge {
