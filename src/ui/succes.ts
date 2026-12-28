@@ -27,9 +27,9 @@ export const CSS_SUCCES = `
 .m5 .scs .t{position:absolute;left:0;right:0;top:2px;text-align:center;font:14px 'IM Fell English SC',Georgia,serif;color:#5a4128;letter-spacing:.03em}
 .m5 .scs .ran{position:absolute;left:50%;width:480px;margin-left:-240px;top:15px;bottom:1px;padding-top:4px;display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory}
 .m5 .scs .ran::-webkit-scrollbar{display:none}
-.m5 .scs .s{flex:0 0 33.333%;display:flex;flex-direction:column;align-items:center;gap:1px;scroll-snap-align:start;background:none;border:0;padding:0 2px;font:14px/.95 'IM Fell English',Georgia,serif;color:#3a2a1a;text-align:center}
+.m5 .scs .s{flex:0 0 33.333%;display:flex;flex-direction:column;align-items:center;gap:3px;scroll-snap-align:start;background:none;border:0;padding:0 2px;font:14px/.95 'IM Fell English',Georgia,serif;color:#3a2a1a;text-align:center}
 .m5 .scs button.s{cursor:pointer}
-.m5 .scs .v{width:48px;height:48px;margin:3px;border-radius:50%;border:1.5px dashed rgba(90,60,30,.4);box-sizing:border-box}
+.m5 .scs .v{width:44px;height:44px;margin:3px;border-radius:50%;border:1.5px dashed rgba(90,60,30,.4);box-sizing:border-box}
 .m5 .fin .fl{position:absolute;display:flex;align-items:center;justify-content:center;width:56px;background:none;border:0;padding:0;cursor:pointer}
 .m5 .fin .fl[hidden]{display:none}
 .m5 .fin .fl svg{width:16px;height:26px;fill:none;stroke:#8e2219;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -118,7 +118,7 @@ export function placesHtml(gagnes: SuccesGagne[], place: Place | null = null): s
 }
 
 function rangeeHtml(gagnes: SuccesGagne[]): string {
-  const l = gagnes.map((g, i) => `<button class="s" data-succes="${i}">${jeton(g, 54)}<span>${tr(de(g).nom)}</span></button>`);
+  const l = gagnes.map((g, i) => `<button class="s" data-succes="${i}">${jeton(g, 50)}<span>${tr(de(g).nom)}</span></button>`);
   while (l.length < 3) l.push('<div class="s"><div class="v"></div></div>');
   return `<div class="scs${gagnes.length > 3 ? " plus" : ""}">${FILTRE_JETON}<div class="t">${tr(gagnes.length ? "Succès décrochés" : "Succès")}</div><div class="ran">${l.join("")}</div><button class="fl p" aria-label="${tr("Précédent")}" hidden>${FLECHE}</button><button class="fl n" aria-label="${tr("Suivant")}" hidden>${FLECHE}</button></div>`;
 }

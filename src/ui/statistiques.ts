@@ -45,17 +45,24 @@ export const CSS_FIN_STATS = `
 .m5 .fin .st-og.g{left:30px}.m5 .fin .st-og.d{right:30px}
 .m5 .fin .st-og.on{color:#3a2a1a;border-bottom-color:#8e2219;opacity:1}
 .m5 .fin:not(.stat)>.stf,.m5 .fin:not(.stat)>.st-og.g{display:none}
-.m5 .fin.stat>*:not(.st-og):not(h2):not(.stf):not(.act){display:none!important}
+.m5 .fin.stat>*:not(.st-og):not(.tet):not(.stf):not(.act),.m5 .fin.stat .etoiles{display:none!important}
 .m5 .fin.parch.stat{padding:6px 30px 9px;gap:6px}
 .m5 .fin.stat .st-og{top:1px}
 .m5 .fin.parch.stat h2{font-size:25px}
 .m5 .fin.stat .act .btn{padding-top:4px;padding-bottom:4px}
-.m5 .chb{display:grid;grid-template-columns:104px 168px 1fr;height:40px;box-sizing:border-box;background:rgba(255,248,230,.35);border:1px solid rgba(90,60,30,.35);border-radius:8px;color:#2a1f16}
+.m5 .fin .tet{display:flex;flex-direction:column;align-items:center;gap:6px}
+.m5 .fin.parch:not(.stat){gap:9px}
+/* écran allongé (téléphone) : les étoiles passent à côté du titre, l'image rétrécit ; rien ne se touche en 390 de haut */
+@media (min-aspect-ratio:9/5){
+.m5 .fin.parch:not(.stat){padding:10px 30px;gap:7px}
+.m5 .fin.parch:not(.stat) .st-og{top:8px}
+.m5 .fin .tet{flex-direction:row;justify-content:center;gap:16px}
+.m5 .fin.parch .etoiles{font-size:22px;gap:6px}
+.m5 .fin.parch .recit div.grav{flex-basis:104px;height:84px}
+.m5 .fin.parch .recit .grav canvas.grav{width:84px;height:84px}
+}
+.m5 .chb{display:grid;grid-template-columns:108px 176px 1fr;height:42px;box-sizing:border-box;background:rgba(255,248,230,.35);border:1px solid rgba(90,60,30,.35);border-radius:8px;color:#2a1f16}
 .m5 .fin.ecrit .chb{display:none}
-.m5 .fin.parch.grv:not(.stat){padding:6px 30px 9px;gap:5px}
-.m5 .fin.parch.grv:not(.stat) .st-og{top:7px}
-.m5 .fin.parch.grv .recit div.grav{height:72px}
-.m5 .fin.parch.grv .recit .grav canvas.grav{width:104px;height:104px}
 .m5 .chb>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-left:1px solid rgba(90,60,30,.22);line-height:1;white-space:nowrap}
 .m5 .chb>div:first-child{border:0}
 .m5 .chb .l{font:14px/1 'IM Fell English SC',Georgia,serif;color:#5a4128}
