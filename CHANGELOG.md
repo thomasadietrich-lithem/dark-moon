@@ -1,6 +1,6 @@
 # Journal des versions
 
-## Prochain export
+## 0.0.464
 - Contrôle du 28/12 (parties libres 28 et 36) : une escouade sautait au-dessus de l'eau. Le tracé d'une marche est maintenant figé tant que ses deux bouts ne bougent pas, et une marche dont le chemin n'est pas encore calculé ne fige rien.
 - D259 (Thomas, 28/12 17 h 37 : « Essaie de ne rendre transparente que celle qui serait en collision ») : sur la roue, une petite pastille de recherche ou de construction qui couvre un mot s'efface à moitié ; les autres ne changent pas.
 - D253 (Thomas, 28/12) : une bande qui naît sur une région qu'on voit apparaît sur place (brume noire, puis fondu et taille de 60 à 100 %) au lieu d'arriver d'une région voisine
