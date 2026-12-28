@@ -7,19 +7,19 @@
     "missions": [1],
     "ressources": "Âge I : bois et nourriture",
     "particularites": ["bois", "nourriture", "peche"],
-    "retouches": {"30": ["bois", "bois"], "21": ["bois", "bois"], "23": ["bois", "bois"], "32": ["friche", null], "9": ["bois", "bois"], "45": ["bois", "bois"], "15": ["pre", "nourriture"], "38": ["friche", null], "7": ["friche", null], "0": ["pre", "elevage"]}
+    "retouches": {"29": ["friche", null], "30": ["bois", "bois"], "21": ["bois", "bois"], "23": ["bois", "bois"], "32": ["friche", null], "9": ["bois", "bois"], "45": ["bois", "bois"], "15": ["pre", "nourriture"], "38": ["friche", null], "7": ["friche", null], "0": ["pre", "elevage"]}
    },
    "2": {
     "missions": [2],
     "ressources": "+ argile (briques, Âge II)",
     "particularites": ["argile", "nourriture", "bois"],
-    "retouches": {"30": ["pre", "nourriture"], "21": ["pre", "elevage"], "23": ["pre", "nourriture"], "32": ["pre", "nourriture"], "9": ["friche", null], "45": ["pre", "nourriture"], "2": ["pre", "nourriture"], "38": ["pre", "nourriture"], "7": ["friche", null], "25": ["argile", "argile"], "15": ["friche", null]}
+    "retouches": {"29": ["friche", null], "30": ["pre", "nourriture"], "21": ["pre", "elevage"], "23": ["pre", "nourriture"], "32": ["pre", "nourriture"], "9": ["friche", null], "45": ["pre", "nourriture"], "2": ["pre", "nourriture"], "38": ["pre", "nourriture"], "7": ["friche", null], "25": ["argile", "argile"], "15": ["friche", null]}
    },
    "3": {
     "missions": [3],
     "ressources": "comme la variation 2 ; départ calme (région 5 : élevage 40, champs 13 et 45)",
     "particularites": ["nourriture", "elevage", "argile"],
-    "retouches": {"30": ["bois", "bois"], "21": ["friche", null], "23": ["pre", "nourriture"], "32": ["argile", "argile"], "9": ["friche", null], "45": ["pre", "nourriture"], "13": ["pre", "nourriture"], "4": ["friche", null]}
+    "retouches": {"29": ["friche", null], "30": ["bois", "bois"], "21": ["friche", null], "23": ["pre", "nourriture"], "32": ["argile", "argile"], "9": ["friche", null], "45": ["pre", "nourriture"], "13": ["pre", "nourriture"], "4": ["friche", null]}
    },
    "4": {
     "missions": [4],
@@ -31,11 +31,11 @@
     "missions": [5],
     "ressources": "carte complète (pierre et fer) + argilière 2 à côté de la citadelle 12 (Thomas, 2026-12-20)",
     "particularites": ["fer", "bois", "pierre"],
-    "retouches": {"2": ["argile", "argile"]}
+    "retouches": {"29": ["friche", null], "2": ["argile", "argile"]}
    },
    "0": {
     "missions": [],
-    "ressources": "carte complète : pierre et fer (missions 4 et 5, partie libre)",
+    "ressources": "carte complète : pierre et fer (missions 4 et 5, partie libre) ; région 29 en bois (Thomas, atelier, 2026-12-27), gardée en friche aux variations 1, 2, 3 et 5",
     "particularites": ["fer", "bois", "pierre"],
     "retouches": {}
    }
