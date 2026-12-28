@@ -222,7 +222,7 @@ export class AnimatedMap {
   troupes: { x: number; y: number; rang: number; /** D27 : morts relevés par la Fossoyeuse */ mort?: boolean; choisie: boolean; pv?: number; /** D138 : hors frontières en hiver */ froid?: boolean; vers?: [number, number]; trace?: [number, number][]; decalage: number; hommes?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number; hommes: number } }[] = [];
   private now = 0;
   /** D262 (essai vidéo) : mode de chaque escouade, par rang dans troupes ; image provisoire de l'arme. */
-  consoEssai: { modes: string[]; arme?: HTMLImageElement; t0: number[]; combat?: number; combatXY?: [number, number] } | null = null;
+  consoEssai: { modes: string[]; arme?: HTMLImageElement; t0: number[]; combat?: number; combatXY?: [number, number]; place?: string } | null = null;
   private dessinerConsoEssai(g: CanvasRenderingContext2D, px: number, t: number) {
     const E = this.consoEssai!;
     // rythmes proposés par EQUILIBRAGE (28/12, non validés) : un mois = 6 s dans la vidéo ; or le jour 1, nourriture
@@ -232,10 +232,14 @@ export class AnimatedMap {
     const base = (f: number): Ev[] => [{ r: "or", n: 2, at: 0.2, f: 0 }, { r: "nourriture", n: 1, at: 1.0, f }, { r: "nourriture", n: 1, at: 3.0, f }, { r: "nourriture", n: 2, at: 5.0, f }];
     const PLAN: Record<string, Ev[]> = {
       ville: base(0),
-      ete: base(0),
-      hiver: [{ r: "or", n: 2, at: 0.2, f: 0 }, { r: "nourriture", n: 2, at: 1.0, f: 1 }, { r: "bois", n: 2, at: 2.0, f: 1 }, { r: "nourriture", n: 2, at: 3.0, f: 1 }, { r: "bois", n: 1, at: 4.0, f: 1 }, { r: "nourriture", n: 2, at: 5.0, f: 1 }],
+      // dehors toute l'année : plus de nourriture (Thomas, 28/12 : « Augmente la conso dehors »), flèche rouge
+      // rythmes définitifs d'EQUILIBRAGE (28/12, rang I) : ville 2 or + 4 nourriture ; dehors +1 nourriture ;
+      // dehors l'hiver +2 nourriture et +3 bois en plus. Flèche rouge dès qu'on est dehors.
+      ete: [{ r: "or", n: 2, at: 0.2, f: 0 }, { r: "nourriture", n: 2, at: 1.0, f: 1 }, { r: "nourriture", n: 1, at: 3.0, f: 1 }, { r: "nourriture", n: 2, at: 5.0, f: 1 }],
+      hiver: [{ r: "or", n: 2, at: 0.2, f: 0 }, { r: "nourriture", n: 2, at: 1.0, f: 1 }, { r: "bois", n: 2, at: 2.0, f: 1 }, { r: "nourriture", n: 2, at: 3.0, f: 1 }, { r: "bois", n: 1, at: 4.0, f: 1 }, { r: "nourriture", n: 3, at: 5.0, f: 1 }],
       retour: base(-1),
-      combat: [{ r: "arme", n: 1, at: 0.4, f: 0 }, { r: "arme", n: 1, at: 2.6, f: 0 }, { r: "arme", n: 1, at: 4.8, f: 0 }],
+      // une seule arme par escouade et par combat
+      combat: [{ r: "arme", n: 1, at: 0.4, f: 0, une: true }],
     };
     const MOIS = 6;
     const VIE = 1.5;
@@ -253,7 +257,26 @@ export class AnimatedMap {
         // retour en ville : la flèche verte seulement le premier mois
         const fl = mode === "retour" && t - t0 > MOIS ? 0 : L.f;
         const a = Math.min(1, age * 5, (VIE - age) * 2.5);
-        const x = e.x + 72 * px, y = e.y - 78 * px - age * 20 * px, T = 14 * px;
+        // emplacements à l'essai : « cote » à droite de l'étendard, « dessus » au-dessus de la pastille, « pied » sous l'escouade
+        // « pile » : une place fixe par ressource à droite de l'étendard (or, nourriture, bois), sans montée.
+        // Au combat, toujours à côté de la mêlée, du côté de l'escouade.
+        const pl = mode === "combat" ? "cote" : (E.place ?? "pile");
+        const rang = L.r === "or" ? 0 : L.r === "bois" ? 2 : 1;
+        const [dx, dy] = pl === "dessus" ? [-8, -150] : pl === "pied" ? [-8, 38] : pl === "pile" ? [62, -112 + rang * 25] : [72, -78];
+        const monte = pl === "pile" ? 0 : pl === "pied" ? 10 : 20;
+        const x = e.x + dx * px, y = e.y + dy * px - age * monte * px, T = 14 * px;
+        {
+          // cartouche sombre cerné : le chiffre rouge ressort sur la carte sombre
+          g.save();
+          g.globalAlpha = a * 0.82;
+          g.font = `bold ${17 * px}px Georgia, serif`;
+          const lw = g.measureText(`\u2212${L.n}`).width + (fl ? 18 * px : 0);
+          const x0 = x - 12 * px - T - 5 * px, x1 = x + 3 * px + lw + 6 * px, r = 11 * px;
+          g.beginPath(); g.roundRect(x0, y - r, x1 - x0, 2 * r, r);
+          g.fillStyle = "rgba(22,14,26,.78)"; g.fill();
+          g.lineWidth = 1.5 * px; g.strokeStyle = "rgba(255,170,150,.55)"; g.stroke();
+          g.restore();
+        }
         if (L.r === "arme") {
           if (E.arme?.complete) { g.save(); g.globalAlpha = a; g.drawImage(E.arme, x - 12 * px - T * 1.3, y - T * 1.3, 2.6 * T, 2.6 * T); g.restore(); }
         } else picto(g, L.r, x - 12 * px, y, T, a, "couleur");
@@ -265,7 +288,7 @@ export class AnimatedMap {
         g.lineWidth = 3 * px;
         g.strokeStyle = "rgba(16,10,20,.9)";
         const txt = `\u2212${L.n}`;
-        g.fillStyle = "#ff8a7a";
+        g.fillStyle = "#ffc4b8";
         g.strokeText(txt, x + 3 * px, y);
         g.fillText(txt, x + 3 * px, y);
         if (fl) {
