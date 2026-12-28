@@ -63,7 +63,11 @@ import { FenetreEvenement, gravureUrl } from "./ui/evenement";
 import { poserEcheanceFrise, poserLuneNoire, poserNoireEnCours } from "./render/frise";
 import type { Effets, Evenement } from "./data/scenarios/s01";
 import { S01, type ElementCarte, type Scenario } from "./data/scenarios/s01";
-import { scenarioDe, MISSIONS, DEF, ageDepart, recherchesDepart } from "./data/missions";
+import { scenarioDe, MISSIONS, DEF, ageDepart, chapitreDe, missionSuivante, recherchesDepart } from "./data/missions";
+import { Maladie } from "./ui/maladie";
+import type { EffetMaladie } from "./core/maladie";
+import type { ReglageMaladie } from "./core/maladie";
+import { ILE_ACTIVE, choisirIle, ileDe } from "./render/ile";
 import { niveauDe } from "./world/generation";
 import { PLUIES_MULT, VARIATEURS } from "./data/variateurs";
 import { variateursHtml } from "./ui/variateurs";
@@ -379,6 +383,41 @@ function majFactions(): void {
   factions.gele = gele;
   factions.maj(jeu.influence);
 }
+/** D233 : le mal des ardents (campagne 2) ; sans champ « maladie » dans le scénario, rien ne se passe. */
+const maladie = new Maladie({
+  jeu: () => jeu, reglage: () => SC.maladie as ReglageMaladie | undefined, carte: map, jour: () => horloge.jour, ennemi: (id) => ennemiSur(id),
+  notifier: (genre, titre, texte) => journal.ajouter(genre, titre, texte),
+  sonner: (nom) => son.jouer(nom),
+  reveiller: (lande) => {
+    if (plafondAtteint()) return;
+    const b = jeu.bataille.ajouterBande("morts", plafonner(1), lande, horloge.jour);
+    b.dort = false;
+    b.but = "territoire";
+  },
+  mourir: (n) => {
+    const m = Math.min(n, Math.max(0, Math.floor(jeu.stocks.population) - 1));
+    if (m <= 0) return;
+    jeu.stocks.population -= m;
+    jeu.mortsAlerte += m;
+    jeu.mortsMission += m;
+    jeu.compterMorts("maladie", m);
+    jeu.noter("Le mal des ardents", { population: m });
+    ressources?.morts(m);
+    son.jouer("mort_villageois");
+  },
+  rallier: (id, habitants) => {
+    const f = map.fiches[id], bat = f.ressource ? BATIMENT_RESSOURCE[f.ressource] : undefined;
+    map.setStatut(id, "possede");
+    jeu.casesPossedees++;
+    if (bat && f.ressource) {
+      jeu.batiments.set(id, { id: bat.id, niveau: 1, produit: bat.produit as Stock | null });
+      map.batiments.set(id, { picto: f.ressource, niveau: 1 });
+    }
+    jeu.stocks.population += habitants;
+    if (habitants) map.gains.push({ picto: PICTO_STOCK.population, quantite: habitants, t0: performance.now() / 1000, x: f.x, y: f.y });
+    son.jouer("revendication");
+  },
+});
 const recoltes: { tuile: number; id?: number; picto: string; n: number; t: number; bas?: boolean }[] = [];
 
 function pictoChantier(id: number, ch?: Chantier): string {
@@ -390,6 +429,8 @@ function pictoChantier(id: number, ch?: Chantier): string {
   if (c.type === "brasero") return "braseros";
   if (c.type === "purification") return "purifier";
   if (c.type === "tour" || c.type === "etage") return "tour";
+  if (c.batiment === "cueillette") return "mandragore";
+  if (c.batiment === "herboristerie") return "herboristerie";
   if (c.batiment === MAISONS.id) return MAISONS.picto;
   if (c.batiment === CITADELLE.id) return CITADELLE.picto;
   // C265 (Thomas, 2026-12-19 15 h 43, rappel de C207) : chantier d'un stockage = le picto du Stockage (pastille de la roue),
@@ -1228,6 +1269,13 @@ function choixEscouades(id: number): Choix[] {
 }
 
 function choixPour(id: number): Choix[] {
+  // D233 : une région infectée ne propose que ses remèdes ; une lande à mandragore, sa Cueillette
+  const mal = maladie.choixRegion(id);
+  if (mal.length && maladie.infectee(id)) return mal;
+  if (maladie.estLande(id)) return maladie.choixLande(id);
+  return [...choixRegion(id), ...mal];
+}
+function choixRegion(id: number): Choix[] {
   if (map.statuts.get(id) !== "possede") return [];
   // audit D42 (Thomas, 24/12 8 h 51 : « Oui, tout avec tes conseils ») : pendant un chantier, la citadelle propose
   // encore les escouades ; une levée d'escouade n'occupe pas la place du chantier
@@ -1238,6 +1286,8 @@ function choixPour(id: number): Choix[] {
     const enChantier = new Set(jeu.chantiers.filter((c) => c.tuile === id).map((c) => c.batiment));
     const libre = (b: Batiment): boolean => !enChantier.has(b.id);
     const ch = BATIMENTS_CITADELLE.filter(libre).map((b) => construire(id, b, jeu.base[b.id] ?? 0)).filter((c): c is Choix => !!c);
+    const herbo = maladie.choixHerboristerie();
+    if (herbo) ch.push(herbo);
     // stockage : un bouton « caisse » qui ouvre un deuxième cercle, un dépôt par ressource débloquée
     const depots = Object.entries(DEPOTS)
       .filter(([k, b]) => AGE_STOCK[k as Stock] <= jeu.age && libre(b) && surLaCarte(k))
@@ -1751,6 +1801,16 @@ function jeuTap(mx: number, my: number): void {
   if (jeu.placesLibres(id) <= 0 && id !== map.citadelle) return;
   const f = map.fiches[id];
   if (map.hidden.has(id)) return radial.proposer(sx, sy, fin(choixExplorer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
+  // D233 : lande à mandragore, et village infecté qui n'est pas encore à vous
+  if (maladie.estLande(id) || (maladie.infectee(id) && map.statuts.get(id) !== "possede")) {
+    const l = maladie.infectee(id) && !map.toucheTerritoire(id) ? [] : choixPour(id).map(fin);
+    if (!l.length) {
+      if (maladie.infectee(id)) toast(tr("Revendiquez une région voisine pour agir ici."), id);
+      return map.select(null);
+    }
+    radial.source = () => (map.selected === id ? choixPour(id).map(fin) : []);
+    return ouvrirRoue(id, sx, sy, l);
+  }
   // une case souillée se touche aussi : son bouton gris dit comment la purifier
   // annexer derrière un fleuve (Thomas, 2026-12-22 10 h 28) : la bulle s'ouvre quand même, grisée, avec la chaîne brisée
   if ([undefined, "corruption", "corrompu"].includes(map.statuts.get(id) as string | undefined) && f.biome !== "landes" && (map.toucheTerritoire(id) || (!map.caseDEau(id) && map.toucheParEau(id)))) return radial.proposer(sx, sy, fin(choixRevendiquer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
@@ -1893,7 +1953,7 @@ function finirChantiers(): void {
       // s05 : une case perdue revendiquée à nouveau compte comme reprise
       if (jeu.perdues?.includes(c.tuile)) { jeu.perdues = jeu.perdues.filter((x) => x !== c.tuile); (jeu.reprises ??= []).push(horloge.jour); caseReprise(c.tuile); }
     }
-    else if (c.type === "construction" && c.tuile !== map.citadelle) {
+    else if (c.type === "construction" && c.tuile !== map.citadelle && c.batiment !== "cueillette") {
       map.batiments.set(c.tuile, { picto: map.fiches[c.tuile].ressource ?? "maison", niveau: c.niveau ?? 1 });
     }
   }
@@ -1902,7 +1962,7 @@ function finirChantiers(): void {
 /** Fin d'un chantier (lot 2 de l'audit joueur, Thomas, 2026-12-25) : poussière, reflet, puis ce qu'il rapporte. */
 function finVisible(c: Chantier, avant: { prod: Map<number, number>; logement: number }): void {
   const f = map.fiches[c.tuile];
-  if (!f || map.hidden.has(c.tuile)) return;
+  if (!f || map.hidden.has(c.tuile) || c.batiment === "cueillette") return;
   const t = performance.now() / 1000;
   const cit = c.tuile === map.citadelle;
   const nom = c.type !== "construction" ? null
@@ -2191,7 +2251,7 @@ function draw(): void {
     if (studio.complete) ctx.drawImage(studio, (w - 80 * scale) / 2, (h - 64 * scale) / 2, 80 * scale, 64 * scale);
     // logo au moins 1 s, puis le menu dès que les polices sont là ; 2,5 s au plus (Thomas, 2026-12-23 21 h 09)
     const ecoule = performance.now() - startedAt;
-    if (ecoule > 2500 || (ecoule > 1000 && document.fonts.status === "loaded")) startMap();
+    if (localStorage.getItem("dm_lancer") || ecoule > 2500 || (ecoule > 1000 && document.fonts.status === "loaded")) startMap();
   } else {
     // la carte remplit tout l'écran, quel que soit son format : plus de bandes noires (Thomas, 2026-12-16)
     cam.rx = 0;
@@ -2250,6 +2310,7 @@ function draw(): void {
     }
     dernierJour = horloge.jour;
     finirChantiers();
+    if (map.ready && centreAuDepart && !finDePartie) maladie.maj();
     if (map.ready && !centreAuDepart) {
       centreAuDepart = true;
       poserCitadelle();
@@ -2788,10 +2849,14 @@ function draw(): void {
         victoireA = 0;
         jeu.victoire = true;
         finDePartie = true;
-        const suivante = jeu.mode === "campagne" && jeu.mission < MISSIONS.length ? jeu.mission + 1 : 0;
+        const suivante = jeu.mode === "campagne" ? missionSuivante(jeu.mission) : 0;
         // C242 (Thomas, 2026-12-19 13 h 44) : après une victoire, « Continuer » mène à la mission suivante, même après avoir quitté
         if (suivante) localStorage.setItem("dm_suite", String(suivante));
-        if (jeu.mode === "campagne") localStorage.setItem("dm_campagne", String(Math.max(Number(localStorage.getItem("dm_campagne") ?? 0), jeu.mission)));
+        if (jeu.mode === "campagne") {
+          // la campagne 2 garde sa propre avancée : « dm_campagne » ouvre les chapitres de la première et les parties libres
+          const { campagne, chapitre } = chapitreDe(jeu.mission), cle = campagne === 1 ? "dm_campagne" : `dm_campagne${campagne}`;
+          localStorage.setItem(cle, String(Math.max(Number(localStorage.getItem(cle) ?? 0), chapitre)));
+        }
         son.muette = true;
         son.jouer("victoire", 0.5);
         const et = etoilesFin(horloge.jour - jeu.debutPartie, jeu.peur, Math.max(0, jeu.mortsMission - (jeu.mortsImposes ?? 0)), Object.keys(jeu.impatience ?? {}).length, joursReference(jeu.mode ?? "campagne", jeu.mission ?? 1, OBJECTIFS.map((o) => o.id)));
@@ -3864,7 +3929,9 @@ function combats(): void {
   // pleine lune : les morts se lèvent (l'engeance de la brume les nuits de lune de sang) ; chaque mois, brigands ou bêtes
   const pleine = map.nuit > 0.5;
   // la première année, on laisse le joueur en paix (Thomas, 2026-12-16) : rien n'apparaît avant l'an 2
-  const paix = horloge.jour < 360;
+  // D233 : un scénario peut raccourcir cette paix (jours depuis le début du chapitre)
+  const pj = (SC as { paix_jours?: number }).paix_jours;
+  const paix = pj === undefined ? horloge.jour < 360 : horloge.jour < jeu.debutPartie + pj;
   // corruption v3 : bandes de morts rares, vers les mois 1-2, 3-4 et 9 de chaque année ; l'engeance aux lunes de sang
   const moisAn = Math.floor((((horloge.jour - jeu.debutPartie) % 360) + 360) % 360 / 30);
   // audit 0.0.345 : dès la mission 3 de campagne, la lune de sang a sa propre vague (banderLuneDeSang ou l'attaque
@@ -4606,13 +4673,13 @@ function appliquerOption(e: Evenement, i: number): void {
     let eff = eff0, suite = suite0;
     // C493 (Thomas, 2026-12-21 18 h 45 : « on avait prévu de mettre quelques ? en impact ») : option « ? » = une des
     // issues tirée au hasard (chance égale), puis une notification dit ce qui s'est passé
-    type Issue = { effets?: typeof eff0; gain?: Record<string, number>; perte_pct?: Record<string, number>; texte?: string };
+    type Issue = { effets?: typeof eff0; gain?: Record<string, number>; perte_pct?: Record<string, number>; texte?: string; morts?: number; maladie?: EffetMaladie; retour?: RetourChoix };
     const mys = (suite0 as { mystere?: { issues?: Issue[] } } | undefined)?.mystere;
     if (mys?.issues?.length) {
       // tirée par l'aléa de la partie : une même graine redonne la même issue
       const iss = mys.issues[Math.floor(jeu.alea() * mys.issues.length)];
       eff = { ...eff0, ...(iss.effets ?? {}) };
-      suite = { ...(suite0 ?? {}), gain: iss.gain, perte_pct: iss.perte_pct } as typeof suite0;
+      suite = { ...(suite0 ?? {}), gain: iss.gain, perte_pct: iss.perte_pct, morts: iss.morts, ...(iss.maladie ? { maladie: iss.maladie } : {}), ...(iss.retour ? { retour: iss.retour } : {}) } as typeof suite0;
       issueTiree = { texte: iss.texte ? tr(iss.texte) : "", effets: eff };
     }
     const STOCK: Record<string, Stock> = { or: "or", nou: "nourriture", bois: "bois", pop: "population", pie: "pierre", bri: "argile" };
@@ -4660,16 +4727,18 @@ function appliquerOption(e: Evenement, i: number): void {
         if (gen?.declencheur?.une_fois_par_vague) jeu.corpsBase = jeu.mortsMission;
       }
     }
+    const mal = (suite as { maladie?: EffetMaladie } | undefined)?.maladie;
+    if (mal) recus.push(...maladie.appliquer(mal));
     // D97, « La dette » : l'option rend des sacs, ou cède une région
     const dette = suite as { paie?: number; cede_region?: boolean } | undefined;
     if (dette?.paie) jeu.dettePayee = (jeu.dettePayee ?? 0) + dette.paie;
     if (dette?.cede_region) cederRegion();
     if (dur?.retour?.texte) {
-      const { jours, texte, ecran, effets, gain } = dur.retour;
+      const { jours, texte, ecran, effets, gain, morts, maladie: malR } = dur.retour;
       const [a, b] = jours ?? [30, 45];
       // D114 : [0, 0] avec « ecran » = la fenêtre « Conséquence » s'ouvre juste après le choix
       if (ecran && b === 0) issueTiree = { texte: tr(texte), effets: eff };
-      else (jeu.echos ??= []).push({ jour: horloge.jour + a + Math.floor(jeu.alea() * (b - a + 1)), titre: e.t, texte, ev: e.id, o: i, ecran, effets, gain });
+      else (jeu.echos ??= []).push({ jour: horloge.jour + a + Math.floor(jeu.alea() * (b - a + 1)), titre: e.t, texte, ev: e.id, o: i, ecran, effets, gain, morts, maladie: malR });
     }
     for (const [g, v] of Object.entries({ ...(suite?.gain ?? {}), ...pertes })) {
       // gain « explore » = numéro de région (s01 rév. 34, le gué) : on la découvre ; si elle l'est déjà, une voisine
@@ -4762,7 +4831,7 @@ const ALERTE_DUREE = 30;
  * les fiches « Nouveau » et l'annonce d'objectif passent devant.
  */
 /** D114 : suite d'un choix, dans la cloche ou dans la fenêtre « Conséquence » (« ecran »), avec ou sans effet réel. */
-interface RetourChoix { jours?: [number, number]; texte: string; ecran?: boolean; effets?: Effets; gain?: Record<string, number> }
+interface RetourChoix { jours?: [number, number]; texte: string; ecran?: boolean; effets?: Effets; gain?: Record<string, number>; morts?: number; maladie?: EffetMaladie }
 /** Une fenêtre « Conséquence » qui ne trouve pas sa place en 30 jours finit dans la cloche ; son effet vaut quand même. */
 const CONSEQUENCE_ATTENTE_MAX = 30;
 function majConsequences(): void {
@@ -4797,8 +4866,16 @@ function texteEffets(effets: Effets, stocks: Record<string, number>): string {
   return l.length ? `(${l.join(", ")})` : "";
 }
 /** Effets réels d'une suite ; rend les stocks vraiment changés (une perte ne dépasse jamais le stock). */
-function appliquerRetour(r: { effets?: Effets; gain?: Record<string, number> }): Record<string, number> {
+function appliquerRetour(r: { effets?: Effets; gain?: Record<string, number>; morts?: number; maladie?: EffetMaladie }): Record<string, number> {
   const k = 3.5 * multAnnee(horloge.jour), delta: Record<string, number> = {};
+  if (r.maladie) maladie.appliquer(r.maladie);
+  if (r.morts) {
+    const n = Math.max(0, Math.min(r.morts, Math.floor(jeu.stocks.population) - 1));
+    jeu.stocks.population -= n;
+    jeu.mortsMission += n;
+    jeu.compterMorts("evenement", n);
+    if (n) delta.population = -n;
+  }
   const F: ["a" | "m" | "c", "aristocrates" | "miliciens" | "clerge"][] = [["a", "aristocrates"], ["m", "miliciens"], ["c", "clerge"]];
   for (const [c, f] of F) if (r.effets?.[c]) jeu.influence[f] = Math.max(0, Math.min(100, jeu.influence[f] + r.effets[c]! * k));
   if (r.effets?.p) jeu.effrayer(r.effets.p * k, "Événements");
@@ -5117,7 +5194,7 @@ function scenario(): void {
     briefingFait = true;
     briefingsVus.add(SC.id);
     horloge.bloquer("briefing", true);
-    evenement.briefing(SC.mission ? `${tr("Campagne")} 1 · ${tr("Chapitre")} ${SC.mission}` : tr(SC.campagne), tr(SC.titre), tr(SC.recit), () => horloge.bloquer("briefing", false), undefined, variateursHtml(jeu.variateurs, tr)); // plus d'annonce « Ne tardez pas… » au départ (Thomas, 24/12 8 h 52)
+    evenement.briefing(SC.mission ? `${tr("Campagne")} ${chapitreDe(SC.mission).campagne} · ${tr("Chapitre")} ${chapitreDe(SC.mission).chapitre}` : tr(SC.campagne), tr(SC.titre), tr(SC.recit), () => horloge.bloquer("briefing", false), undefined, variateursHtml(jeu.variateurs, tr)); // plus d'annonce « Ne tardez pas… » au départ (Thomas, 24/12 8 h 52)
     // la règle reste lisible dans la cloche pendant toute la partie
     for (const v of VARIATEURS) if (jeu.regle(v.id)) journal.ajouter("objectif", tr(v.nom), tr(v.effet));
     return;
@@ -5569,7 +5646,7 @@ function etatGuide(): EtatGuide {
     citadelle: map.citadelle, cases: map.fiches,
     possede: (id) => map.statuts.get(id) === "possede", cachee: (id) => map.hidden.has(id), fermee: (id) => map.fermees.has(id),
     explorable: (id) => map.explorable(id) && !enCours(id),
-    prenable: (id) => !map.hidden.has(id) && !map.fermees.has(id) && !map.statuts.get(id) && map.fiches[id].biome !== "landes" && map.toucheTerritoire(id) && !enCours(id) && !ennemiSur(id),
+    prenable: (id) => !map.hidden.has(id) && !map.fermees.has(id) && !map.statuts.get(id) && map.fiches[id].biome !== "landes" && map.toucheTerritoire(id) && !enCours(id) && !ennemiSur(id) && !maladie.infectee(id),
     acces: (id) => map.accesVers(id),
     occupee: (id) => jeu.batiments.has(id) || enCours(id),
     batis: (id) => id === "etage" ? jeu.chantiers.filter((c) => c.type === "etage").length : id === "brasero" ? jeu.braseros.length + jeu.braserosEteints.length + jeu.chantiers.filter((c) => c.type === "brasero").length
@@ -5584,6 +5661,7 @@ function etatGuide(): EtatGuide {
     escouadesPrevues: jeu.escouadesPrevues(), escouadesMax: jeu.maxEscouades(), choisie: escouadeChoisie,
     bande: cc.bande, bandes: vues, attaqueDeLune: (a) => (SC.attaques ?? []).find((x) => x.id === a)?.quand === "lune_sang",
     incendie: ii !== undefined && (jeu.feux?.[ii] || (jeu.perdues ?? []).includes(ii)) ? ii : undefined,
+    mal: jeu.maladie && maladie.pourGuide(),
     maillon: maillonManquant(cc), eclaireurEnRoute: map.longueVueActive(),
     taxePrete: dev.actif("impot_exceptionnel") && !jeu.regle("pas_impot") && horloge.jour >= jeu.impotExceptionnel + IMPOT_EXCEPTIONNEL.attente,
   };
@@ -5904,6 +5982,7 @@ function etatObjectifs(): EtatObjectif {
       const pa = (SC.objectifs.find((o) => o.id === id)?.mesure as { parties?: { faction: string }[] } | undefined)?.parties ?? [];
       return pa.map((x) => (jeu.partiesCochees ?? []).includes(`${id}:${x.faction}`));
     },
+    mal: jeu.maladie && maladie.mesures(),
     etages: jeu.etages ?? 0,
     dettePayee: jeu.dettePayee ?? 0,
     renove: (l: string) => (jeu.renoves ?? []).includes(l),
@@ -6613,7 +6692,7 @@ interface Sauvegarde {
 
 /** Écrit la partie en cours (toutes les quelques secondes et quand la page se ferme). */
 function sauver(): void {
-  if (phase !== "carte" || !map.ready || !centreAuDepart) return;
+  if (phase !== "carte" || !map.ready || !centreAuDepart || rechargement) return;
   // C186 (Thomas, 2026-12-18 22 h 55) : partie finie = plus de sauvegarde à reprendre
   if (finDePartie || jeu.victoire) { effacer(); return; }
   ecrire({ v: SAVE_VERSION, jour: horloge.jour, jeu: { ...jeu }, cachees: map.hidden, statuts: map.statuts, batiments: map.batiments, acquis: arbre?.acquis ?? new Set(), recherche: arbre?.enCours ?? null, file: arbre?.file ?? [] } as Sauvegarde);
@@ -6622,6 +6701,16 @@ function sauver(): void {
 /** Reprend la partie sauvegardée, s'il y en a une (après une mise à jour de la démo, Thomas 2026-12-16). */
 function charger(): void {
   const s = lire<Sauvegarde>();
+  // D233 : partie demandée juste avant de changer d'île (la page vient de se recharger)
+  const demande = localStorage.getItem("dm_lancer");
+  if (demande) {
+    localStorage.removeItem("dm_lancer");
+    const d = JSON.parse(demande) as { mode: "campagne" | "libre"; mission: number; graine?: number; regent?: RegentId };
+    effacer();
+    nouvellePartie(d.mode, d.mission, d.graine, d.regent);
+    menu?.fermer();
+    return;
+  }
   const suite = Number(localStorage.getItem("dm_suite") ?? 0) || 0;
   const lisible = !!s && SAVE_VERSIONS_LUES.includes(s.v);
   if (suite && (!lisible || s!.jeu?.victoire)) { effacer(); nouvellePartie("campagne", suite); return; }
@@ -6629,6 +6718,7 @@ function charger(): void {
   // C431 (audit M6) : une sauvegarde d'une version inconnue est effacée avec un mot, jamais lue à moitié
   if (!lisible) { effacer(); toast(tr("Votre partie vient d'une ancienne version du jeu : une nouvelle partie commence.")); return; }
   if (s.jeu?.victoire) { effacer(); return; }
+  if (changerIle((s.jeu.mode as Jeu["mode"] | undefined) ?? "campagne", (s.jeu.mission as number | undefined) ?? 1)) return;
   try {
     jeu = Object.assign(new Jeu(), s.jeu);
     jeu.bataille = Object.assign(new Bataille(), s.jeu.bataille ?? {});
@@ -6802,6 +6892,21 @@ function compterSucces(victoire: boolean, cause: string | null, dejaGagne = fals
   sauver();
 }
 
+/** Île d'une partie (campagne 2) : si ce n'est pas celle de la page, on la choisit et la page se recharge. */
+function changerIle(mode: "campagne" | "libre", mission: number, lancer = false, graine?: number, regent?: RegentId): boolean {
+  const ile = ileDe(mode === "campagne" ? (scenarioDe(mode, mission) as { ile?: string }).ile : undefined);
+  if (ile === ILE_ACTIVE) return false;
+  if (lancer) {
+    effacer();
+    localStorage.setItem("dm_lancer", JSON.stringify({ mode, mission, graine, regent }));
+  }
+  choisirIle(ile);
+  rechargement = true;
+  location.reload();
+  return true;
+}
+let rechargement = false;
+
 function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: number, regent?: RegentId): void {
   son.muette = false;
   // D118 (Thomas, 2026-12-25 13 h 46 : « cimenter le démarrage et fin de game ») : rien de la fin d'avant ne reste
@@ -6816,6 +6921,7 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   const mis = mission ?? jeu.mission ?? 1;
   // fil MODE LIBRE (2026-12-20) : « Recommencer » rejoue la même graine
   const gr = m === "libre" ? (graine ?? (mode ? undefined : jeu.graine)) : undefined;
+  if (changerIle(m, mis, true, gr, regent)) return;
   // D232 : le régent choisi au départ ; « Recommencer » garde celui de la partie d'avant
   const reg: RegentId = regent ?? (mode ? "gouverneur" : jeu.regent ?? "gouverneur");
   jeu = new Jeu();
@@ -6887,6 +6993,8 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   horloge.jour = SC.saisons?.debut_jour ?? 165;
   jeu.debutPartie = horloge.jour;
   dernierJour = horloge.jour;
+  maladie.commencer();
+  if (jeu.maladie) jeu.base.herboristerie = bd?.herboristerie ?? 0;
   map.reinitialiser(ecrit ? SC.regions_visibles : undefined);
   cleFermees = "\u0000"; // C528 : forcer le premier setFermees, même vide (sinon les verrous de la mission d'avant restent)
   entreesCache.clear();
@@ -6920,7 +7028,7 @@ function startMap(): void {
   menu = new Menu(horloge, map, {
     nouvellePartie,
     // C186 : une partie gagnée ou perdue ne se continue pas
-    resume: () => ({ mode: jeu.mode, mission: jeu.mission, date: dateMois(horloge.jour), finie: finDePartie || !!jeu.victoire, suivante: jeu.victoire && jeu.mode === "campagne" && jeu.mission < MISSIONS.length ? jeu.mission + 1 : 0 }),
+    resume: () => ({ mode: jeu.mode, mission: jeu.mission, date: dateMois(horloge.jour), finie: finDePartie || !!jeu.victoire, suivante: jeu.victoire && jeu.mode === "campagne" ? missionSuivante(jeu.mission) : 0 }),
     sauver,
     statistiques: {
       configure: () => stats.configured(),
@@ -6994,6 +7102,7 @@ function startMap(): void {
     [".evt", ".mnu", ".prm", ".facg", ".arb", ".eco", ".grand", ".objg"].some((q) =>
       Array.from(document.querySelectorAll<HTMLElement>(q)).some((el) => getComputedStyle(el).display !== "none"));
   map.dessinerTroupes = dessinerTroupes;
+  map.dessinerMaladie = (g, px, couche) => maladie.dessiner(g, px, couche);
   alerte = new AlerteFamine();
   evenement = new FenetreEvenement(() => jeu.stocks, () => horloge.jour, () => jeu.evenementsFaits.length + 1);
   bandeau = new Bandeau(horloge, {
@@ -7028,7 +7137,7 @@ function startMap(): void {
   };
   if (__ATELIER__) atelier = new Atelier(map, cam, horloge, () => jeu, (svg) => bandeau?.choisirPeur(svg));
   menu.ouvrir();
-  menu.introOuverture(); // C205 : animation d'ouverture, seulement au lancement
+  if (!localStorage.getItem("dm_lancer")) menu.introOuverture(); // C205 : animation d'ouverture, seulement au lancement
 }
 
 canvas.addEventListener("pointerdown", () => {
@@ -7182,6 +7291,8 @@ requestAnimationFrame(draw);
   relevesMorts: () => [...releves.keys()],
   dev: (el: string) => dev.etat(el),
   sc: () => SC.id,
+  /** D233 : le mal des ardents (essais et robot). */
+  maladie: () => maladie,
   scenarioComplet: () => SC,
   evenement: () => evenement,
 };

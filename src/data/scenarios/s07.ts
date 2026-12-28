@@ -1,0 +1,99 @@
+/** Campagne 2, chapitre 2, « La racine » (D233). Textes : narration/c2/c2_ch2.json (fil NARRATION). */
+import type { Scenario } from "./s01";
+import { CAMPAGNE, TOUT_OUVERT, citadelle, fiche } from "./c2";
+
+const LANDE_FAMILLE = 38;
+
+export const S07: Scenario = {
+  id: "s07", revision: 1, campagne: CAMPAGNE, mission: 7, ile: "ardents_2",
+  titre: "La racine",
+  tuile: "Trouvez assez de mandragore pour soigner la vallée.",
+  recit: "Aucun voyageur n'est entré à Corvaux, et le mal y est quand même. La guérisseuse Hersende ne cherche pas d'où il vient : les malades font la queue à sa porte, et elle n'a presque plus de racine.",
+  fin_texte: "Un berger a vu des hommes payés emporter la racine par sacs entiers, il y a deux ans. La vallée n'avait alors aucun malade : qui achetait déjà le remède ?",
+  depart: { or: 50, bois: 25, nourriture: 20, population: 14, argile: 0 },
+  age_depart: 2, base_depart: { maisons: 2, herboristerie: 1 }, recherches_depart: ["argiliere1"], peur_depart: 25, influence_depart: { a: 25, m: 30, c: 35 },
+  defaites: ["citadelle", "famine_totale", "peur", "faction"],
+  saisons: { mode: "normal", debut_jour: 168 },
+  carte: citadelle("ardents_2", 10),
+  regions_visibles: [10, 4, 9, 15, 16, 33, 42],
+  cases_depart: [{ region: 15, niveau: 1 }, { region: 4, niveau: 1 }],
+  paix_jours: 60, contact_jours: 45, bandes_max: [[0, 2], [1, 3]], plafond_cranes: [[0, 2], [1, 3]], surprises_max: 2, foyers: [50, 46],
+  recherches_bloquees: { ids: ["age3"] },
+  // le chapitre s'ouvre sur un choix : deux remèdes en réserve, et deux régions malades, le blé et le bois
+  maladie: { infectees: [{ region: 15, age: 10 }, { region: 4 }], landes: [22, LANDE_FAMILLE], remedes: 2, apparitions: { premier: 50, tousLes: [40, 60], max: 4 } },
+  objectifs: [
+    { id: "cueillettes", texte: "Installer deux Cueillettes sur les landes du nord", categorie: "ter", mesure: { type: "cueillettes", but: 2 }, action_attendue: "construction" },
+    { id: "remedes", texte: "Produire 10 remèdes à l'Herboristerie", categorie: "eco", mesure: { type: "remedes", but: 10 }, action_attendue: "construction" },
+  ],
+  objectif_final: "Éliminer les squelettes qui marchent sur l'Herboristerie",
+  objectif_final_mesure: { type: "attaque_detruite", attaque: "nuit_recolte" },
+  objectif_final_action: "combat",
+  attaques: [
+    { id: "gardiens_lande", quand: "objectif", objectif: "cueillettes", delai_jours: 45, famille: "morts", cranes: 1, tuile: 22, but: "territoire" },
+    { id: "lande_rouverte", quand: "objectif", objectif: "remedes", delai_jours: 35, famille: "morts", cranes: 2, tuile: 38, but: "territoire" },
+    { id: "nuit_recolte_2", quand: "apres_evenement", evenement: "c2_nuit_recolte", delai_jours: 6, famille: "morts", cranes: 2, tuile: 38, but: "territoire" },
+    { id: "nuit_recolte", quand: "apres_evenement", evenement: "c2_nuit_recolte", delai_jours: 2, famille: "morts", cranes: 3, tuile: 22, but: "citadelle", prioritaire: true },
+  ],
+  evenements_cles: [
+    { id: "c2_flacons", mois: 1 },
+    { id: "c2_maison_lande", objectif: "cueillettes", moment: "debut", delai_jours: 30 },
+    { id: "c2_racines_marche", objectif: "cueillettes", moment: "debut", delai_jours: 65 },
+    { id: "c2_trous", objectif: "remedes", moment: "debut", delai_jours: 20 },
+    { id: "c2_nuit_recolte", objectif: "remedes", moment: "fin", obligatoire_avant: "_fin" },
+  ],
+  evenements: [
+    {
+      id: "c2_flacons", t: "Les premiers flacons", th: "peuple", ty: "K", gravure: "cle_offrande",
+      tx: "La guérisseuse Hersende a préparé des remèdes pour six malades, et onze attendent devant sa porte. Deux d'entre eux sont vos meilleurs bûcherons.",
+      o: [
+        ["Soigner d'abord les deux bûcherons", {}, {}, { gain: { bois: 10 }, morts: 1, retour: { jours: [0, 0], ecran: true, texte: "Vous avez soigné les deux bûcherons avant les autres. Une lavandière qui attendait dehors est morte dans la nuit." } }],
+        ["Partager les doses et les repas", { nou: 8 }, {}, { retour: { jours: [20, 30], texte: "Les onze malades ont reçu une demi-dose et une soupe, car le pain manquait ce jour-là. Tous ont passé le mois." } }],
+        ["Laisser les flacons sur la table", {}, {}, { mystere: { issues: [
+          { effets: { p: 1 }, morts: 1, texte: "Vous avez laissé les flacons sur la table, et les plus forts se sont servis. Un vieil homme est mort devant la porte." },
+          { effets: { p: 1, c: 1 }, maladie: { infecter: 1 }, texte: "Vous avez laissé les flacons sur la table. Les malades les ont partagés seuls, trop peu pour chacun, et le mal a gagné une autre région." },
+        ] } }],
+      ],
+    },
+    {
+      id: "c2_maison_lande", t: "La maison de la lande", th: "peuple", ty: "K", gravure: "lie_landes",
+      tx: "Une famille vit au bord de la lande depuis trois générations et refuse qu'on y cueille. La guérisseuse Hersende ne connaît pas d'autre racine.",
+      o: [
+        ["Chasser la famille de la lande", {}, { p: 1, m: 1 }, { maladie: { cueillette: LANDE_FAMILLE }, retour: { jours: [25, 35], ecran: true, effets: { p: 1 }, texte: "Vous avez chassé la famille de la lande. Elle dort maintenant dans une grange, et ses trois enfants mendient à votre marché." } }],
+        ["Acheter la maison de la famille", { or: 8 }, {}, { gain: { pop: 2 }, retour: { jours: [25, 35], texte: "Vous avez acheté la maison de la lande, et la famille vit à la citadelle. La grand-mère montre aux cueilleurs où creuser.", maladie: { remedes: 1 } } }],
+        ["Renoncer à cette lande", {}, { p: -1 }, { maladie: { lande_perdue: LANDE_FAMILLE }, retour: { jours: [25, 35], ecran: true, texte: "Vous avez renoncé à la lande, et la guérisseuse Hersende a manqué de racine. Une région de plus est infectée.", maladie: { infecter: 1 } } }],
+      ],
+    },
+    {
+      id: "c2_racines_marche", t: "Les racines du marché", th: "peuple", ty: "K", gravure: "peu_paysanne",
+      tx: "Des enfants vendent au marché un panier de racines ramassées sur la lande. La guérisseuse Hersende en reconnaît la moitié, mais pas les autres.",
+      o: [
+        ["Acheter tout le panier", { or: 5 }, {}, { mystere: { issues: [
+          { maladie: { remedes: 3 }, texte: "Vous avez acheté tout le panier. Les racines étaient bonnes, et la guérisseuse Hersende en a tiré trois remèdes." },
+          { effets: { p: 1 }, morts: 2, maladie: { remedes: 1 }, texte: "Vous avez acheté tout le panier. La moitié des racines étaient du poison, et deux malades en sont morts." },
+        ] } }],
+        ["Trier les racines une par une", { nou: 7 }, {}, { maladie: { remedes: 1 }, retour: { jours: [15, 25], texte: "La guérisseuse Hersende a trié le panier pendant deux jours. Elle a gardé une racine sur deux et brûlé les autres." } }],
+        ["Renvoyer les enfants", {}, { p: 1 }, { retour: { jours: [15, 25], texte: "Vous avez renvoyé les enfants. Ils ont vendu leur panier dans la rue, et trois familles s'en sont rendues malades.", effets: { p: 1 } } }],
+      ],
+    },
+    {
+      id: "c2_trous", t: "Les trous dans la lande", th: "peuple", ty: "K", gravure: "lie_friche",
+      tx: "Vos cueilleurs trouvent des dizaines de trous rebouchés. Quelqu'un a déjà récolté la racine ici, bien avant eux.",
+      o: [
+        ["Creuser sous les anciens trous", { bois: 5 }, {}, { mystere: { issues: [
+          { maladie: { remedes: 2 }, texte: "Vos cueilleurs ont creusé plus profond. Les premiers venus avaient laissé des racines, assez pour deux remèdes." },
+          { effets: { p: 1 }, morts: 1, texte: "Vos cueilleurs ont creusé plus profond. La terre s'est effondrée sur l'un d'eux, et des os sont remontés avec les pierres." },
+        ] } }],
+        ["Interroger les bergers", {}, {}, { retour: { jours: [20, 30], texte: "Vous avez interrogé les bergers. L'un d'eux se souvient d'hommes payés, il y a deux ans, et de sacs pleins de racines." } }],
+      ],
+    },
+    {
+      id: "c2_nuit_recolte", t: "La nuit de la récolte", th: "morts", ty: "K", gravure: "horde",
+      tx: "Les cueilleurs ont arraché trop de racines en un jour. Des squelettes sortent de la lande et marchent vers l'Herboristerie.",
+      o: [["Défendre l'Herboristerie", {}, {}]],
+    },
+  ],
+  devoilement: [
+    ...TOUT_OUVERT,
+    fiche("lande_epuisee", "Une lande s'épuise", "Chaque récolte use la lande, et ses fruits jaunes disparaissent un à un sur la carte. Une lande sans fruits ne donne plus rien. Touchez la Cueillette pour ralentir la récolte, ou laissez-la vider la lande pour produire plus vite.", { objectif: "remedes", moment: "debut" }, "lie_landes"),
+  ],
+};

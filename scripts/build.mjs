@@ -66,6 +66,26 @@ if (process.argv.includes("--tests")) {
     }
     return out;
   };
+  // îles de la campagne 2 (D233) : embarquées partout, sauf dans la démo Claude en paquets (DM_PAQUETS), où il faut --c2.
+  // Ce que l'île n'a pas encore reprend ce qu'elle a : sol d'été pour les autres saisons, eau pour la glace.
+  const iles = () => {
+    const racine = "art/export/iles/";
+    if ((process.env.DM_PAQUETS && !process.argv.includes("--c2")) || !existsSync(racine)) return {};
+    const lire = (f, defaut) => (existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : defaut);
+    const vide = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+    return Object.fromEntries(readdirSync(racine).filter((k) => existsSync(`${racine}${k}/regions.json`)).map((k) => {
+      const d = `${racine}${k}/`;
+      const meta = existsSync(d + "batiments/batiments.json") ? metaBatiments(d + "batiments/") : null, bat = meta?.images;
+      return [k, {
+        fiches: lire(d + "regions.json"), regions: uri(d + "regions.png", "image/png"), eau: uri(d + "carte_eau.png", "image/png"),
+        glace: uri(existsSync(d + "carte_glace.png") ? d + "carte_glace.png" : d + "carte_eau.png", "image/png"),
+        sols: Object.fromEntries(["printemps", "ete", "automne", "hiver"].map((s) => [s, uri(existsSync(`${d}carte_sol_${s}.webp`) ? `${d}carte_sol_${s}.webp` : `${d}carte_sol_ete.webp`, "image/webp")])),
+        canopee: existsSync(d + "canopee.png") ? uri(d + "canopee.png", "image/png") : vide,
+        ponts: lire(d + "ponts.json", []), routes: ((r) => r.routes ?? r)(lire(d + "routes.json", [])), routesGroupes: lire(d + "routes_groupes.json", {}),
+        ...(bat ? { batiments: { citadelle: meta.citadelle, images: bat, src: Object.fromEntries(Object.keys(bat).map((n) => [n, uri(`${d}batiments/${n}.webp`, "image/webp")])) } } : {}),
+      }];
+    }));
+  };
   const result = await build({
     entryPoints: ["src/main.ts"],
     plugins: ROBOT ? [brancherRobot] : [],
@@ -100,6 +120,7 @@ if (process.argv.includes("--tests")) {
       __CANOPEE__: JSON.stringify(uri("art/export/canopee.png", "image/png")),
       // variations de carte (fil CARTE) : seulement celles d'une mission qui existe dans le jeu (src/data/scenarios/s0N.ts)
       __CARTES__: JSON.stringify(variationsCarte()),
+      __ILES__: JSON.stringify(iles()),
       // menus « Registre du greffier » (choix de Thomas, 2026-12-17) : polices embarquées (OFL, art/polices) et vignette sépia
       // carte des missions de la campagne (refonte des menus, maquettes v5 validées par Thomas le 2026-12-18) : une image
       // par avancement (k missions gagnées), art/menus/carte_camp.py
@@ -213,18 +234,32 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.ready.then((reg) => {
   if (process.env.DM_PAQUETS) {
     rmSync("demo-claude", { recursive: true, force: true });
     mkdirSync("demo-claude/paquets", { recursive: true });
-    const paquets = [];
-    let cur = {}, taille = 0;
-    for (const [f, nom] of images) {
-      const mime = f.endsWith(".png") ? "image/png" : f.endsWith(".jpg") ? "image/jpeg" : "image/webp";
-      const d = `data:${mime};base64,${readFileSync(f).toString("base64")}`;
-      if (taille + d.length > 9e6 && taille > 0) { paquets.push(cur); cur = {}; taille = 0; }
-      cur[nom] = d; taille += d.length;
+    // les images d'une île de la campagne 2 vont dans ses propres paquets, chargés seulement quand on y joue
+    const parIle = {};
+    const ranger = (liste) => {
+      const paquets = [];
+      let cur = {}, taille = 0;
+      for (const [f, nom] of liste) {
+        const mime = f.endsWith(".png") ? "image/png" : f.endsWith(".jpg") ? "image/jpeg" : "image/webp";
+        const d = `data:${mime};base64,${readFileSync(f).toString("base64")}`;
+        if (taille + d.length > 9e6 && taille > 0) { paquets.push(cur); cur = {}; taille = 0; }
+        cur[nom] = d; taille += d.length;
+      }
+      if (taille) paquets.push(cur);
+      return paquets;
+    };
+    const ileDe = (f) => /^art\/export\/iles\/([^/]+)\//.exec(f)?.[1];
+    const paquets = ranger([...images].filter(([f]) => !ileDe(f)));
+    for (const k of new Set([...images.keys()].map(ileDe).filter(Boolean))) {
+      parIle[k] = ranger([...images].filter(([f]) => ileDe(f) === k)).map((p, i) => {
+        writeFileSync(`demo-claude/paquets/${k}_${i + 1}.js`, `Object.assign(window.__DMIMG,${JSON.stringify(p)});\n`);
+        return `paquets/${k}_${i + 1}.js`;
+      });
     }
-    if (taille) paquets.push(cur);
     paquets.forEach((p, i) => writeFileSync(`demo-claude/paquets/p${i + 1}.js`, `Object.assign(window.__DMIMG,${JSON.stringify(p)});\n`));
     const tete = `<script>window.__DMIMG={};(function(){const P=HTMLImageElement.prototype,d=Object.getOwnPropertyDescriptor(P,"src");Object.defineProperty(P,"src",{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,(typeof v==="string"&&window.__DMIMG[v])||v)}});})();</script>\n` +
-      paquets.map((_, i) => `<script src="paquets/p${i + 1}.js"></script>`).join("\n") + "\n";
+      paquets.map((_, i) => `<script src="paquets/p${i + 1}.js"></script>`).join("\n") + "\n" +
+      (Object.keys(parIle).length ? `<script>(${JSON.stringify(parIle)}[localStorage.getItem("dm_ile")]||[]).forEach(function(f){document.write('<script src="'+f+'"><\\/script>')});</script>\n` : "");
     const i0 = html.indexOf("<script");
     writeFileSync("demo-claude/index.html", html.slice(0, i0) + tete + html.slice(i0));
     console.log(`demo-claude/ : ${paquets.length} paquets d'images`);

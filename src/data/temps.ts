@@ -24,6 +24,10 @@ export const TEMPS_CAMPAGNE: Record<string, Temps> = {
   "m4:garde_carriere": [45, 65, 90],
   "m5:pierre30": [125, 175, 260], "m5:age4": [340, 485, 710], "m5:mine_fer": [25, 45, 75], "m5:mine": [250, 350, 520],
   "m5:soldats2": [40, 60, 110], "m5:reprendre": [47, 66, 98], "m5:final": [200, 285, 420],
+  // campagne 2 (D233, 2026-12-27) : première mesure, robot moyen, 4 parties par chapitre
+  "m6:terres": [32, 45, 67], "m6:herboristerie": [32, 45, 67], "m6:cueillette": [79, 110, 163], "m6:sains": [288, 400, 592], "m6:final": [32, 45, 67],
+  "m7:cueillettes": [86, 120, 178], "m7:remedes": [173, 240, 355], "m7:final": [43, 60, 89],
+  "m8:villages": [72, 100, 148], "m8:cueillettes": [151, 210, 311], "m8:age3": [101, 140, 207], "m8:final": [79, 110, 163],
 };
 
 /**
@@ -58,7 +62,7 @@ export const TRAMES_A_MESURER = new Set<string>([]);
  * référence en jours de jeu, au lieu de 540 pour toutes. Référence = 1,1 × la médiane des victoires du robot moyen
  * (campagne 0.0.379 / 0.0.392, parties libres 0.0.363). Au-delà, −1 étoile par tranche de PAS_ETOILE × la référence.
  */
-export const JOURS_REFERENCE_CAMPAGNE: Record<number, number> = { 1: 370, 2: 420, 3: 385, 4: 740, 5: 1230 };
+export const JOURS_REFERENCE_CAMPAGNE: Record<number, number> = { 1: 370, 2: 420, 3: 385, 4: 740, 5: 1230, 6: 650, 7: 380, 8: 480 };
 // D68 (2026-12-24) : remesurées après les nouveaux objectifs 
 // D96 (Thomas, 2026-12-25 : « l'objectif 30 pop est extrêmement long ») : 25 habitants, 3 par région ; bouches remesurée
 export const JOURS_REFERENCE_LIBRE: Record<string, number> = { tour: 350, dette: 330, village: 365, pays_perdu: 295, insomnie: 275, course: 350, partage: 300, bouches: 330, deux_moities: 365, regence: 395, porte: 455, cordeau: 370 };

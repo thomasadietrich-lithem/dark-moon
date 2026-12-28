@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { guider, MESURE_ID, mesureDe, MESURES_GUIDEES, pictosMesure, technoDe, terrainDe, type EtatGuide, type MesureGuide } from "../src/core/guide";
 import { boutonUtile, caseInutile, elementUtile, recherchesUtiles } from "../scripts/robot/anime";
 import { MESURES } from "../src/data/objectifs";
-import { MISSIONS } from "../src/data/missions";
+import { CAMPAGNE_2, MISSIONS } from "../src/data/missions";
 import { TRAMES } from "../src/data/trames";
 import { genererPartie } from "../src/world/generation";
 import { TECHNOS } from "../src/data/technologies";
@@ -18,9 +18,11 @@ function objectifs(ou: string, sc: Pick<Scenario, "objectifs" | "objectif_final"
   const fin = f?.type === "objectif" ? mesureDe({ id: f.id! }) : f ?? (sc.lieu_final ? { type: "lieu", region: 5 } : undefined);
   return [...sc.objectifs.map((o) => ({ ou, id: o.id, texte: o.texte, m: mesureDe(o) })), { ou, id: "final", texte: sc.objectif_final, m: fin }];
 }
+/** Régions malades de la petite carte (campagne 2). */
+const MALADES = [8, 10];
 /** Les cases des missions, ramenées sur la petite carte des essais (16 : sous la brume ; 9 : à prendre). */
-const ramener = (o: Obj): Obj => ({ ...o, m: o.m?.region === undefined ? o.m : { ...o.m, region: o.m.type === "lieu" ? 16 : o.m.type === "renover_lieu" ? 3 : 9 } });
-const CAMPAGNE = Object.values(MISSIONS).flatMap((s) => objectifs(`mission ${s.mission}`, s));
+const ramener = (o: Obj): Obj => (o.m?.regions ? { ...o, m: { ...o.m, regions: MALADES } } : o.m?.type === "sort_village" ? { ...o, m: { ...o.m, region: MALADES[0] } } : { ...o, m: o.m?.region === undefined ? o.m : { ...o.m, region: o.m.type === "lieu" ? 16 : o.m.type === "renover_lieu" ? 3 : 9 } });
+const CAMPAGNE = [...MISSIONS, ...CAMPAGNE_2].flatMap((s) => objectifs(`mission ${s.mission}`, s));
 const LIBRES = TRAMES.flatMap((t) => objectifs(`partie libre ${t.id}`, t as never));
 const TIREES = Array.from({ length: 60 }, (_, g) => g + 1).flatMap((g) => objectifs(`graine ${g}`, genererPartie(g).scenario));
 const TOUS = [...CAMPAGNE, ...LIBRES, ...TIREES].map(ramener);
@@ -45,6 +47,8 @@ function monde(o: { age?: number; tout?: boolean; terres?: boolean; escouade?: b
     escouades: o.escouade ? [{ id: 1, tuile: 3, enMarche: false }] : [], escouadesPrevues: o.escouade ? 1 : 0, escouadesMax: age >= 2 ? 1 : 0,
     choisie: o.choisie ? 1 : null, bande: () => o.bandes?.[0], bandes: o.bandes ?? [], attaqueDeLune: () => false, incendie: o.incendie, maillon: 9,
     eclaireurEnRoute: false, taxePrete: true,
+    // campagne 2 : 9 est la lande à mandragore
+    mal: { infectees: MALADES, aPortee: () => true, assez: () => !!o.tout, rechutees: [8], soignee: () => false, landes: [{ id: 9, cueillette: false, prete: true }] },
   };
 }
 const MONDES: [string, EtatGuide][] = [
@@ -152,7 +156,7 @@ test("pictos de l'encadré : chaque objectif a le sien, et il existe", () => {
   const code = readFileSync("src/ui/objectif.ts", "utf8");
   const main = /const PICTOS_OBJ[^=]*= (\{[\s\S]*?\n\});/.exec(code.replace(/^\s*\/\/.*$/gm, ""))![1];
   const choisis = new Function(`return ${main}`)() as Record<string, string[]>;
-  const dessins = ["src/render/pictos.ts", "src/render/pictos_extra.ts", "scripts/build.mjs"].map((f) => readFileSync(f, "utf8")).join("\n");
+  const dessins = ["src/render/pictos.ts", "src/render/pictos_extra.ts", "src/render/maladie.ts", "scripts/build.mjs"].map((f) => readFileSync(f, "utf8")).join("\n");
   for (const o of TOUS) {
     const l = choisis[o.id] ?? pictosMesure(o.m);
     assert.ok(l.length, `${o.ou}, ${o.id} : pas de picto`);

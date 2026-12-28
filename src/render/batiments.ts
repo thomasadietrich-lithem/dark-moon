@@ -5,14 +5,10 @@
  * Citadelle I à III × Maisons I à V (les deux niveaux sont indépendants). Un niveau ajoute sans déplacer.
  * Les lumières s'allument une à une quand la nuit tombe (seuil propre à chaque lumière), avec un léger vacillement.
  */
+import { BATIMENTS } from "./ile";
 import { imageVariation, metaVariation, variationActive } from "./variation";
 
-declare const __BATIMENTS__: {
-  meta: { citadelle: number; images: Record<string, { x: number; y: number; w: number; h: number; lumieres: [number, number, string][] }> };
-  images: Record<string, string>;
-};
-
-const META_BASE = __BATIMENTS__.meta;
+const META_BASE = BATIMENTS.meta;
 /** Bâtiments de la variation de carte active d'abord (fil CARTE), sinon ceux de la carte de base. */
 /**
  * C314 (Thomas, 2026-12-19 19 h 43 : « Reprends les layouts sur lesquels on s'est positionné ») : la citadelle d'une
@@ -28,7 +24,7 @@ function metaAlias(nom: string): MetaImage | undefined {
   // C320 : les niveaux 4 et 5 n'ont pas d'export propre aux autres missions ; on se cale sur le centre du niveau 1
   const r = REF_CIT.exec(nom), propre = metaVariation(nom, META_BASE.images) ?? (r ? metaVariation(`cit${r[1]}_1_${r[3]}`, META_BASE.images) : undefined);
   const ref = r && META_BASE.images[`citadelle_${r[2]}_${r[3]}`];
-  if (!r || !propre || !ref || !__BATIMENTS__.images[`citadelle_${r[2]}_${r[3]}`]) return propre;
+  if (!r || !propre || !ref || !BATIMENTS.images[`citadelle_${r[2]}_${r[3]}`]) return propre;
   // centre des exports : boîte de 170 calée sur le point de la citadelle, rognée en bas ou à droite au besoin
   const cx = propre.x + 85, cy = propre.y + 85, rx = ref.x + ref.w / 2, ry = ref.y + ref.h / 2;
   const dx = cx - rx, dy = cy - ry;
@@ -49,7 +45,7 @@ const CACHE = new Map<string, HTMLImageElement>();
 function image(nom: string): HTMLImageElement | null {
   const r = REF_CIT.exec(nom);
   if (r && ALIAS.has(nom)) nom = `citadelle_${r[2]}_${r[3]}`;
-  const v = imageVariation(nom, __BATIMENTS__.images);
+  const v = imageVariation(nom, BATIMENTS.images);
   if (!v) return null;
   let im = CACHE.get(v.cle);
   if (!im) {
