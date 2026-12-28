@@ -10,7 +10,7 @@ import type { MesureGuide } from "../../src/core/guide";
 
 export interface Case { id: number; ressource?: string | null; aNous: boolean; cachee: boolean; citadelle: boolean; batie: boolean; brasero: boolean; escouade: boolean; ennemi: boolean; feu: boolean; /** Le joueur a déjà une escouade. */ escouadesLevees: boolean }
 
-const COMBAT = ["attaque_detruite", "bandes_detruites", "ennemis_elimines", "reprendre", "aucune_case_isolee", "tenir_lune", "survivre_lune", "lune"];
+const COMBAT = ["purifier", "attaque_detruite", "bandes_detruites", "ennemis_elimines", "reprendre", "aucune_case_isolee", "tenir_lune", "survivre_lune", "lune"];
 /** Objectifs de la campagne 2 : ils passent par l'Herboristerie, les landes et les remèdes. */
 const MAL = ["sains", "remedes", "cueillettes", "soigner_villages", "soigner_rechutes", "sort_village"];
 const SOURCES: Record<string, string[]> = { nourriture: ["champs", "elevage", "pecheurs"], bois: ["scierie"], argile: ["briqueterie"], pierre: ["carriere"], fer: ["mine"] };
@@ -63,6 +63,7 @@ export function boutonUtile(b: { onglet?: string; recherche?: string; picto?: st
   if (b.picto === "loupe" || b.de === "loupe") return m.type === "impots_leves" && (!b.de || b.picto === "or");
   if (b.picto === "epees") return COMBAT.includes(m.type ?? "") || ["escouades", "escouade_postee", "possede", "possede_tous", ...MAL].includes(m.type ?? "");
   if (b.picto === "maison") return m.type === "batiment" && m.id === "maisons" || m.type === "population" || m.type === "sains";
+  if (b.picto === "purifier") return m.type === "purifier";
   if (b.picto === "maison_soins") return m.type === "maison_soins";
   if (b.picto === "herboristerie") return m.id === "herboristerie" || MAL.includes(m.type ?? "");
   if (b.picto === "mandragore" || b.picto === "remede") return MAL.includes(m.type ?? "");
@@ -95,6 +96,7 @@ export function caseInutile(c: Case, m: MesureGuide, ageManquant = false): strin
   }
   if (t === "escouade_postee") return c.escouade || (c.aNous && !!c.ressource && c.ressource !== "friche") ? null : "ni escouade, ni case à ressource";
   if (m.relier !== undefined) return c.id === m.relier ? null : "le chemin est au choix du joueur";
+  if (t === "purifier") return c.escouade || m.regions?.includes(c.id) ? null : "ni région infestée, ni escouade";
   if (COMBAT.includes(t)) return c.escouade || c.ennemi || c.feu || (t === "aucune_case_isolee" && !c.aNous) ? null : "ni escouade, ni ennemi, ni feu";
   if (t === "possede_tous") return c.escouade || (m.regions?.includes(c.id) && !c.aNous) ? null : "ni lieu à revendiquer, ni escouade";
   if (t === "possede") return !c.aNous || c.escouade ? null : "case déjà à vous";

@@ -3,7 +3,7 @@
  "lunes_calendrier": {
   "continuer": true
  },
- "revision": 16,
+ "revision": 17,
  "famille": "reprendre",
  "titre": "Le pays perdu",
  "synopsis": "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. On ne bâtira rien avant d'avoir repris.",
@@ -83,6 +83,51 @@
    "pas_lac": true,
    "possede": false,
    "loin_de": "@bourg"
+  },
+  {
+   "id": "nid1",
+   "pas_lac": true,
+   "possede": false,
+   "visible": false,
+   "prefere": [
+    "landes"
+   ],
+   "ferme_jusqu_a": "pp_village",
+   "anneau": [
+    1,
+    5
+   ],
+   "voisine_de": "@village"
+  },
+  {
+   "id": "nid2",
+   "pas_lac": true,
+   "possede": false,
+   "visible": false,
+   "prefere": [
+    "landes"
+   ],
+   "ferme_jusqu_a": "pp_village",
+   "anneau": [
+    1,
+    5
+   ],
+   "voisine_de": "@village"
+  },
+  {
+   "id": "nid3",
+   "pas_lac": true,
+   "possede": false,
+   "visible": false,
+   "prefere": [
+    "landes"
+   ],
+   "ferme_jusqu_a": "pp_village",
+   "anneau": [
+    1,
+    5
+   ],
+   "voisine_de": "@village"
   }
  ],
  "objectifs": [
@@ -112,12 +157,22 @@
   },
   {
    "id": "pp_village",
-   "texte": "Détruire les morts qui tiennent le village du puits",
+   "texte": "Purifier le village du puits et les régions infestées autour",
    "categorie": "mil",
    "difficulte": 3,
    "mesure": {
-    "type": "attaque_detruite",
-    "attaque": "pp_occ_village"
+    "type": "purifier",
+    "regions": [
+     "@village",
+     "@nid1",
+     "@nid2",
+     "@nid3"
+    ],
+    "nombre": [
+     3,
+     3,
+     4
+    ]
    },
    "action_attendue": "combat",
    "ampleur": "etape"
@@ -161,17 +216,6 @@
    "cranes": 1,
    "tuile": "@ferme",
    "but": "annexer"
-  },
-  {
-   "id": "pp_occ_village",
-   "famille": "morts",
-   "cranes": 1,
-   "tuile": "@village",
-   "but": "annexer",
-   "quand": "objectif",
-   "objectif": "pp_village",
-   "delai_jours": 3,
-   "prioritaire": true
   },
   {
    "id": "pp_occ_bourg",
@@ -999,7 +1043,7 @@
   "Les familles sont à l'abri dans les caves. On les entend chanter sous les planchers.": "The families are safe in the cellars. They can be heard singing under the floorboards.",
   "Vous avez laissé repartir les familles. Des lits sont abandonnés tout le long de la route.": "You let the families leave again. Beds lie abandoned all along the road.",
   "Rechercher Armement I, avant de reprendre la première terre": "Research Armament I, before you win back the first land",
-  "Détruire les morts qui tiennent le village du puits": "Destroy the dead holding Well Village",
-  "Construire quatre braseros sur les terres reprises": "Build four braziers on the lands you took back"
+  "Construire quatre braseros sur les terres reprises": "Build four braziers on the lands you took back",
+  "Purifier le village du puits et les régions infestées autour": "Purify Well Village and the infested regions around it"
  }
 }

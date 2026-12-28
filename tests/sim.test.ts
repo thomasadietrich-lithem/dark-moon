@@ -203,12 +203,12 @@ test("étoiles de fin : 5 pour une victoire rapide et calme, au moins 1", async 
   assert.equal(etoilesFin(ref5 * 1.19, 10, 0, 0, ref5), 5);
   assert.equal(etoilesFin(ref5 * 1.3, 10, 0, 0, ref5), 4);
   assert.equal(etoilesFin(ref5 * 1.5, 10, 0, 0, ref5), 3);
-  assert.equal(joursReference("libre", 1, ["pp_ferme"]), 440);
+  assert.equal(joursReference("libre", 1, ["pp_ferme"]), 495);
   // Peur qui s'emballe (Thomas, 2026-12-23) : pas en missions 1 et 2, +3 / +6 / +9 par mois après 1,5 × la référence
   const { seuilEmballement, peurEmballement, pasEmballement } = await import("../src/core/sablier");
   assert.equal(seuilEmballement("campagne", 2, []), null);
   assert.equal(seuilEmballement("campagne", 5, []), Math.round(ref5 * 1.5));
-  assert.equal(seuilEmballement("libre", 1, ["pp_ferme"]), 440 * 1.5);
+  assert.equal(seuilEmballement("libre", 1, ["pp_ferme"]), Math.round(495 * 1.5));
   assert.equal(pasEmballement(100, 315), 0);
   assert.equal(pasEmballement(315, 315), 1);
   assert.equal(peurEmballement(3), 3);
@@ -1729,4 +1729,14 @@ test("D239 : garder une réserve, le compte attend sous le seuil et ne repart ja
   assert.equal(o.mesure(e(12.7, 3)), 12);
   assert.ok(o.encore!(e(12.7, 3)) && !o.encore!(e(12.7, 15)) && !o.encore!(e(0, 3)));
   assert.ok(o.mesure(e(59.9, 30)) < o.but && o.mesure(e(60, 15)) >= o.but);
+});
+
+test("D263 : purifier les régions infestées, une région faite reste comptée", async () => {
+  const { chargerObjectifs, OBJECTIFS } = await import("../src/data/objectifs");
+  const { S03 } = await import("../src/data/scenarios/s03");
+  chargerObjectifs(S03 as never);
+  const o = OBJECTIFS.find((x) => x.id === "purifier")!;
+  const e = (l: number[]): never => ({ purifiee: (r: number) => l.includes(r) }) as never;
+  assert.equal(o.but, 3);
+  assert.deepEqual([o.mesure(e([])), o.mesure(e([24, 99])), o.mesure(e([42, 7, 24]))], [0, 1, 3]);
 });

@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S03: Scenario = {
  "id": "s03",
- "revision": 56,
+ "revision": 57,
  "campagne": "La Lune Noire",
  "mission": 3,
  "titre": "Les os de la lande",
@@ -91,6 +91,21 @@ export const S03: Scenario = {
    },
    "action_attendue": "combat",
    "note": "Thomas, 2026-12-22 12 h 54, objectif ajouté, carte « Ajouter ces 9 objectifs aux missions 1 à 4 ? » : « Oui, tous ». Durées visées 6 / 9 / 12 / 15 / 18 min (joueur moyen)."
+  },
+  {
+   "id": "purifier",
+   "texte": "Purifier les trois régions infestées",
+   "categorie": "ter",
+   "difficulte": 2,
+   "mesure": {
+    "type": "purifier",
+    "regions": [
+     42,
+     24,
+     7
+    ]
+   },
+   "action_attendue": "combat"
   },
   {
    "id": "braseros",
@@ -684,7 +699,7 @@ export const S03: Scenario = {
    "rang": 1,
    "famille": "morts",
    "cranes": 2,
-   "tuile": 42,
+   "tuile": 35,
    "but": "citadelle",
    "surprise": false,
    "note": "NOUVEAU déclencheur : la nuit de la lune de sang n° 1, même pendant la paix de l'an 1. Rend l'objectif final réel. Thomas, 2026-12-19 14 h 46 : « OK implémente » (analyse des missions 1 à 3).",
@@ -908,6 +923,21 @@ export const S03: Scenario = {
    ],
    "ouvrir": true,
    "note": " L'astuce s'allume quand la bande sort de la région 10 (et non plus au début de bande1), et s'ouvre d'elle-même. Thomas, 2026-12-19 17 h 48 : « au moment de l'objectif 4, j'aurais dû avoir une notification qui saute toute seule à propos des squelettes qui marchent vers la citadelle »."
+  },
+  {
+   "el": "purifier",
+   "depart": "cache",
+   "allume": {
+    "objectif": "purifier",
+    "moment": "debut"
+   },
+   "cibles": [],
+   "astuces": [
+    {
+     "titre": "Nouveau : purifier une région",
+     "texte": "Postez une escouade sur un tas d'os, puis touchez « Purifier ». Des squelettes se relèvent : battez-les, et plus aucun mort ne sortira de cette région."
+    }
+   ]
   },
   {
    "el": "lune_sang",

@@ -100,6 +100,8 @@ export class Jeu {
   emballement?: number;
   /** D239 : jours où la réserve d'un objectif « garder » a tenu, par objectif. */
   joursGardes?: Record<string, number>;
+  /** D263 : régions purifiées, comptées pour de bon même si une bande y revient. */
+  purifiees?: number[];
   /** Jours d'hiver passés depuis le début de la partie (objectif « Passer l'hiver sans famine »). */
   joursHiver = 0;
   /** une famine a eu lieu cet hiver (objectif « Passer l'hiver sans famine » raté jusqu'à l'hiver suivant) */

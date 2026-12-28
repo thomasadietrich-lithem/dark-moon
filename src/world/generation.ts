@@ -17,7 +17,7 @@ import { S01, type Scenario } from "../data/scenarios/s01";
 import { COMMUNS, FAMILLES, TRAMES, type RoleTrame, type Trame } from "../data/trames";
 import { dessinsDeTrame, tirerSecrets } from "./secrets";
 import { poserVariateurs } from "./variateurs";
-import { agesTrame, casesPrenables, objectifsTrame, placerRoles, remplacer, rolesAccessibles, rolesVises } from "./trames";
+import { agesTrame, aPied, auNiveau, casesPrenables, objectifsTrame, placerRoles, remplacer, rolesAccessibles, rolesVises } from "./trames";
 
 /** Résultat d'un point de la règle, pour l'atelier et les tests. */
 export interface Controle {
@@ -137,7 +137,8 @@ export function genererAvecTrame(graine: number, terrains: Terrain[] = TERRAINS,
  * trame : ses objectifs, ses événements, son metteur en scène et ses attaques, posés sur les cases de ses rôles
  * (null si la carte tirée n'a pas de place qui convienne).
  */
-function genererBase(graine: number, terrains: Terrain[], trame?: Trame): PartieGeneree | null {
+function genererBase(graine: number, terrains: Terrain[], brute?: Trame): PartieGeneree | null {
+  const trame = brute && auNiveau(brute, niveauDe(graine));
   const rng = new Rng(Math.imul(graine, 2654435761) >>> 0);
   // 1. âge de départ, parmi ceux qu'au moins une carte peinte permet
   const possibles = new Map<number, { t: Terrain; d: number }[]>();
@@ -279,6 +280,8 @@ function poserTrame(sc: Scenario, tr: Trame, rng: Rng, roles: Record<string, num
   x.recit = tr.synopsis;
   x.trame = tr.id;
   x.objectifs = objectifsTrame(tr, age, roles, menace);
+  // D263 : de la plus proche à la plus lointaine, le chevron suit cet ordre
+  for (const o of x.objectifs as { mesure?: { type?: string; regions?: number[] } }[]) if (o.mesure?.type === "purifier") o.mesure.regions?.sort((a, b) => an[a] - an[b] || a - b);
   x.objectif_final = tr.objectif_final;
   if (tr.objectif_final_action) x.objectif_final_action = tr.objectif_final_action;
   if (tr.objectif_final_mesure) x.objectif_final_mesure = remplacer(tr.objectif_final_mesure, roles, menace);
@@ -399,6 +402,7 @@ export function problemes(p: PartieGeneree, terrains: Terrain[] = TERRAINS): str
   for (const { id, m: me } of mesures) {
     if (me?.type === "possede" && !prenables.has(me.region!)) out.push(`objectif ${id} : la case ${me.region} ne peut pas être revendiquée`);
     if (me?.type === "possede_tous") for (const r of (me as { regions?: number[] }).regions ?? []) if (!prenables.has(r)) out.push(`objectif ${id} : la case ${r} ne peut pas être revendiquée`);
+    if (me?.type === "purifier") for (const r of (me as { regions?: number[] }).regions ?? []) if (!aPied(t, p.citadelle, fermees).has(r)) out.push(`objectif ${id} : la région ${r} ne s'atteint pas à pied`);
     if (me?.type === "aucune_case_isolee") for (const i of depart) if (t.cases[i].b !== "lac" && !reliables.has(i)) out.push(`objectif ${id} : la case ${i} ne peut pas être reliée`);
   }
   const terres = t.cases.filter((c, i) => ok(i) && c.b !== "lac").length;

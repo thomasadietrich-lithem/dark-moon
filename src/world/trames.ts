@@ -78,12 +78,39 @@ export function rolesAccessibles(t: Terrain, citadelle: number, tr: Trame, roles
       const fermees = new Set((tr.roles ?? []).filter((r) => r.ferme_jusqu_a && rang(r.ferme_jusqu_a) > i).map((r) => roles[r.id]));
       return casesPrenables(t, [citadelle], fermees).size > (m.but ?? 1) + 3;
     }
+    if (m?.type === "purifier") {
+      const vus = aPied(t, citadelle, new Set((tr.roles ?? []).filter((r) => r.ferme_jusqu_a && rang(r.ferme_jusqu_a) > i).map((r) => roles[r.id])));
+      return ((m as { regions?: string[] }).regions ?? []).every((r) => vus.has(roles[r.replace(/^@/, "")]));
+    }
     if ((m?.type !== "possede" && m?.type !== "lieu") || typeof m.region !== "string") return true;
     const fermees = new Set((tr.roles ?? []).filter((r) => r.ferme_jusqu_a && rang(r.ferme_jusqu_a) > i).map((r) => roles[r.id]));
     const vus = m.type === "possede" ? casesPrenables(t, [citadelle], fermees) : new Set([citadelle]);
     if (m.type === "lieu") for (const a of vus) for (const b of t.voisins[a] ?? []) if (!fermees.has(b)) vus.add(b);
     return vus.has(roles[m.region.replace(/^@/, "")]);
   });
+}
+
+/**
+ * D263 : objectif « purifier » d'une trame, 2 régions infestées en douce, 3 en normale, 4 en rude (ou `nombre`, par niveau).
+ * La trame en liste quatre ; les lieux en trop ne sont pas posés.
+ */
+export function auNiveau(tr: Trame, niveau: number): Trame {
+  const otes = new Set<string>();
+  const objectifs = tr.objectifs.map((o) => {
+    const m = o.mesure as { type?: string; regions?: string[]; nombre?: number[] } | undefined;
+    if (m?.type !== "purifier" || !m.regions) return o;
+    const { nombre, ...reste } = m, n = nombre?.[niveau - 1] ?? niveau + 1;
+    for (const r of m.regions.slice(n)) otes.add(r.replace(/^@/, ""));
+    return { ...o, mesure: { ...reste, regions: m.regions.slice(0, n) } };
+  });
+  return otes.size ? { ...tr, objectifs: objectifs as Trame["objectifs"], roles: (tr.roles ?? []).filter((r) => !otes.has(r.id)) } : { ...tr, objectifs: objectifs as Trame["objectifs"] };
+}
+
+/** Régions où une escouade peut aller à pied depuis la citadelle : ni lac, ni région encore fermée ; une lande se traverse. */
+export function aPied(t: Terrain, citadelle: number, fermees: Set<number> = new Set()): Set<number> {
+  const vu = new Set([citadelle]);
+  for (const a of vu) for (const b of t.voisins[a] ?? []) if (!fermees.has(b) && t.cases[b].b !== "lac") vu.add(b);
+  return vu;
 }
 
 /** Rôles que le joueur doit revendiquer ou relier (objectifs et fin) : leur case doit pouvoir être prise. */
