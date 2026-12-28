@@ -339,8 +339,8 @@ function ombreGroupe(g: Ctx, x: number, y: number, rx: number, ry: number): void
   g.translate(x, y);
   g.scale(1, Math.max(0.3, Math.min(1, ry / rx)));
   const o = g.createRadialGradient(0, 0, 0, 0, 0, rx);
-  o.addColorStop(0, "rgba(8,5,12,0.66)");
-  o.addColorStop(0.7, "rgba(8,5,12,0.5)");
+  o.addColorStop(0, "rgba(8,5,12,0.86)");
+  o.addColorStop(0.7, "rgba(8,5,12,0.65)");
   o.addColorStop(1, "rgba(8,5,12,0)");
   g.fillStyle = o;
   g.beginPath();
