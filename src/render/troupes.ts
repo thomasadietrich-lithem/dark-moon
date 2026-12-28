@@ -24,10 +24,7 @@ for (const [n, src] of Object.entries(__TROUPES__.images)) {
   im.decode?.().catch(() => {});
   IM[n] = im;
 }
-const TYPE_RANG = ["milice", "soldats", "chevaliers"];
-export function typeAllie(rang: number): string {
-  return TYPE_RANG[Math.min(2, Math.max(0, rang))];
-}
+export { typeAllie } from "../core/rangs";
 
 function hash(n: number): number {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -326,7 +323,8 @@ export function dessinerColonne(
   if (pieds.length) {
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const m of pieds) { x0 = Math.min(x0, m.x); x1 = Math.max(x1, m.x); y0 = Math.min(y0, m.y); y1 = Math.max(y1, m.y); }
-    ombreGroupe(g, (x0 + x1) / 2, y1 - (y1 - y0) * 0.25 + 1.5, (x1 - x0) / 2 + 10, (y1 - y0) / 2 + 7);
+    // D242 (figurines v4 réduites) : marge de l'ombre réduite d'autant
+    ombreGroupe(g, (x0 + x1) / 2, y1 - (y1 - y0) * 0.25 + 1.2, (x1 - x0) / 2 + 8, (y1 - y0) / 2 + 6);
   }
   if (porteurVu) porteur(g, type, px0, py0, t + graine);
   // ordre par paliers de 4 px (tri stable) : deux hommes proches ne se doublent plus en clignotant (Thomas, 2026-12-17 20 h 35)

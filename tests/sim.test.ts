@@ -11,6 +11,7 @@ import "./lieu_evenement.test";
 import "./guide.test";
 import "./eclaircies.test";
 import "./rythme_trames.test";
+import "./rangs.test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { S01 as S01s } from "../src/data/scenarios/s01";

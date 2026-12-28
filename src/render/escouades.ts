@@ -27,10 +27,7 @@ for (const r of [1, 2, 3]) {
   IMAGES_MORTS[r] = __ESCOUADES__.morts[r].map(charger);
 }
 
-/** Rang affiché (1 à 3) à partir du rang de recherche (0 à 2). */
-export function rangDe(rangMilitaire: number): number {
-  return Math.min(3, Math.max(1, rangMilitaire + 1));
-}
+export { rangDe } from "../core/rangs";
 
 /** Rectangle de l'escouade sur la carte (pour toucher) ; x, y = pied du porte-étendard. */
 export function boiteEscouade(rang: number, x: number, y: number): { x0: number; y0: number; x1: number; y1: number } {
