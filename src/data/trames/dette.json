@@ -1,6 +1,6 @@
 {
  "id": "dette",
- "revision": 4,
+ "revision": 5,
  "famille": "gouverner",
  "rythme": "court",
  "titre": "La dette",
@@ -286,7 +286,7 @@
       "role": "dur",
       "paie": 3,
       "retour": {
-       "texte": "Vous avez donné deux hommes à la marchande pour ses mines. Leurs femmes viennent lire son livre, à chaque visite.",
+       "texte": "Vous avez donné deux hommes à la marchande, qui les a pris pour ses mines. Leurs femmes viennent chercher leurs noms dans son livre de comptes, à chaque visite.",
        "jours": [
         15,
         30
@@ -1119,7 +1119,7 @@
   "Le mulet de la marchande": "The Merchant's Mule",
   "Le mulet de la marchande s'est échappé, et il porte encore ses sacs. Un enfant l'a trouvé et le nourrit en cachette.": "The merchant's mule has escaped, still carrying its bags. A child found it and is feeding it in secret.",
   "La marchande a refermé son livre. Votre page est vide, et vous savez qui a payé pour vous.": "The merchant has closed her ledger. Your page is blank, and you know who paid for you.",
-  "Vous avez donné deux hommes à la marchande pour ses mines. Leurs femmes viennent lire son livre, à chaque visite.": "You gave the merchant two men for her mines. Their wives come to read her book at every visit.",
+  "Vous avez donné deux hommes à la marchande, qui les a pris pour ses mines. Leurs femmes viennent chercher leurs noms dans son livre de comptes, à chaque visite.": "You gave the merchant two men, and she took them for her mines. Their wives look for their husbands' names in her ledger at every visit.",
   "Vous avez payé la marchande en or, et gardé vos deux hommes. Ils ont réparé votre toit sans rien demander.": "You paid the merchant in gold and kept your two men. They repaired your roof and asked for nothing.",
   "La marchande est repartie sans ses sacs ni ses hommes. Elle a écrit une ligne de plus dans son livre.": "The merchant left without her sacks or her men. She wrote one more line in her book.",
   "Vous avez cédé une région à la marchande. Les familles qui y vivaient dorment dans les fossés, de votre côté.": "You gave the merchant a region. The families who lived there sleep in the ditches, on your side.",

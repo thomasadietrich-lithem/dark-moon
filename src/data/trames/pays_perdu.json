@@ -3,7 +3,7 @@
  "lunes_calendrier": {
   "continuer": true
  },
- "revision": 15,
+ "revision": 16,
  "famille": "reprendre",
  "titre": "Le pays perdu",
  "synopsis": "Il vous reste une citadelle, et les clés de maisons où d'autres se sont installés. On ne bâtira rien avant d'avoir repris.",
@@ -88,7 +88,7 @@
  "objectifs": [
   {
    "id": "pp_armes",
-   "texte": "Rechercher Armes I, avant de reprendre la première terre",
+   "texte": "Rechercher Armement I, avant de reprendre la première terre",
    "categorie": "mil",
    "difficulte": 2,
    "mesure": {
@@ -998,7 +998,7 @@
   "Vous avez donné des lances aux enfants. Elles sont plus grandes qu'eux, et leurs mères ne vous regardent plus.": "You gave the children spears. They are taller than the children, and the mothers no longer look at you.",
   "Les familles sont à l'abri dans les caves. On les entend chanter sous les planchers.": "The families are safe in the cellars. They can be heard singing under the floorboards.",
   "Vous avez laissé repartir les familles. Des lits sont abandonnés tout le long de la route.": "You let the families leave again. Beds lie abandoned all along the road.",
-  "Rechercher Armes I, avant de reprendre la première terre": "Research Weapons I, before you win back the first land",
+  "Rechercher Armement I, avant de reprendre la première terre": "Research Armament I, before you win back the first land",
   "Détruire les morts qui tiennent le village du puits": "Destroy the dead holding Well Village",
   "Construire quatre braseros sur les terres reprises": "Build four braziers on the lands you took back"
  }
