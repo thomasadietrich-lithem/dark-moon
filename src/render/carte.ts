@@ -32,7 +32,7 @@ function chargeImg(cle: string, src: string): HTMLImageElement {
 const imgBrasero = (s: string): HTMLImageElement | undefined => BRASERO.saisons[s] ? chargeImg(s, BRASERO.saisons[s]) : undefined;
 const imgPoste = (s: string): HTMLImageElement | undefined => BRASERO.poste?.[s] ? chargeImg(`p_${s}`, BRASERO.poste[s]) : undefined;
 import { dessinerEscouade } from "./escouades";
-import { barque, dessinerColonne, typeAllie } from "./troupes";
+import { barque, dessinerColonne, dessinerReleve, typeAllie } from "./troupes";
 import { PATROUILLE } from "../sim/patrouille";
 import { cadreRuine, dessinerBatiments, dessinerChantiers, dessinerLumieres, imagePeinte, peintEn, peintureCase } from "./batiments";
 import { dessinerFins, type FinChantier } from "./fin_chantier";
@@ -216,6 +216,8 @@ export class AnimatedMap {
     return [...(this.relies[id] ?? [])];
   }
   /** Escouades à dessiner (posées par le jeu à chaque image) : pied du porte-étendard, rang, marche en cours. */
+  /** D237 : relèves des morts de la Fossoyeuse en cours (âge en secondes). */
+  releves: { x: number; y: number; n: number; age: number; graine: number }[] = [];
   troupes: { x: number; y: number; rang: number; /** D27 : morts relevés par la Fossoyeuse */ mort?: boolean; choisie: boolean; pv?: number; /** D138 : hors frontières en hiver */ froid?: boolean; vers?: [number, number]; trace?: [number, number][]; decalage: number; hommes?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number; hommes: number } }[] = [];
   private now = 0;
   options: Options = { numeros: false, pictos: true, oiseaux: true, voiles: true, eclaircies: true, meteo: true, profondeur: true, brouillardVivant: true, webgl: true };
@@ -2760,6 +2762,7 @@ export class AnimatedMap {
     // troupes SOUS le brouillard (Thomas, 2026-12-16 : « les troupes sont visibles au-dessus des nuages »)
     this.dessinerTroupes?.(g, px, t, "sol");
     // escouades : le chemin de la marche en pointillés, un halo sous l'escouade choisie, puis les soldats (du nord au sud)
+    for (const r of this.releves) dessinerReleve(g, r.x, r.y, r.n, r.age, r.graine);
     for (const e of this.troupes) {
       if (!e.vers) continue;
       g.setLineDash([6 * px, 6 * px]);
@@ -2801,7 +2804,7 @@ export class AnimatedMap {
         // l'étendard monte dans la barque : plus de porteur (ni d'ombre) sur l'eau ou juste devant
         const porteurAPied = !enBarque && aPied(...(pos(0).slice(0, 2) as [number, number]));
         // C576 : sur un pont, file serrée dans l'axe (un homme poussé de côté sur l'eau reprend sa place)
-        dessinerColonne(g, typeAllie(e.rang), c.hommes, pos, t, Math.round(e.decalage * 10), (x, y) => !this.surEau(x, y) || this.gele, porteurAPied, aPied);
+        dessinerColonne(g, e.mort ? "fideles" : typeAllie(e.rang), c.hommes, pos, t, Math.round(e.decalage * 10), (x, y) => !this.surEau(x, y) || this.gele, porteurAPied, aPied);
       } else if (this.enBarque(e.x, e.y)) barque(g, e.x, e.y, -1, 0.15, t, e.decalage * 10, Math.min(8, Math.max(4, e.hommes ?? 6)));
       else dessinerEscouade(g, e.rang, e.x, e.y, t, e.decalage, e.mort);
       // C374 (Thomas, 2026-12-20 15 h 50) : une escouade blessée garde sa barre de vie entre deux combats,

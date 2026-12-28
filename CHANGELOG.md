@@ -1,5 +1,9 @@
 # Journal des versions
 
+## Prochain export
+- D199 v3 (fil TROUPES, « Ok » de Thomas le 28/12) : figurines des troupes plus grandes et plus lisibles, un chevron par rang, torches des brigands ; les morts de la Fossoyeuse marchent en squelettes bleus.
+- D237 : relève des morts de la Fossoyeuse, environ 4 s (corps qui pâlissent, lueur bleue, squelettes qui sortent de terre, étendard qui se dresse) ; contrôle bloquant qui vérifie qu'elle rend l'escouade.
+
 ## 0.0.461
 - D27 : les morts de la Fossoyeuse sont des squelettes sous notre étendard bleu (fil TROUPES, « TB » de Thomas) ; une escouade de morts ne se dissout pas. D199 (figurines 3D) retiré de cet export, à refaire plus lisible.
 - D223, D231 (Thomas, 27/12 19 h 25) : décors de la Boutique dézoomés, fiche d'un régent plus lumineuse, bleu nuit et or pour tous (« Intègre sans le piano de couleur »).

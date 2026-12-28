@@ -87,6 +87,7 @@ import { chiffre, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessiner
 import { croixJauge, dessinerJauge } from "./render/jauges";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
+import { dureeReleve } from "./render/troupes";
 import { centrerGroupe, fumeesRuine, peintureCase, peintureCitadelle, peintureRuine } from "./render/batiments";
 import type { Chantier, Escouade } from "./core/jeu";
 import { ACQUIS_DEPART, LIGNE_BATIMENT, TECHNOS, niveauLigne } from "./data/technologies";
@@ -1756,6 +1757,9 @@ let purifJour = -1;
  * Chasseur de primes : 3 or par crâne. Fossoyeuse : 1 chance sur 2 qu'une petite escouade de morts se relève à la
  * citadelle, ou sur une région voisine à soi si elle est occupée ; trois au plus en même temps, sans limite par partie.
  */
+/** D237 : début (secondes, horloge de l'écran) de la relève de chaque escouade de morts encore en train de sortir de terre. */
+const releves = new Map<number, number>();
+
 function regentApresVictoire(cranes: number): void {
   if (jeu.regent === "chasseur" && cranes > 0) jeu.stocks.or += 3 * cranes;
   if (jeu.regent !== "fossoyeuse" || jeu.escouades.filter((e) => e.mort).length >= 3) return;
@@ -1763,7 +1767,9 @@ function regentApresVictoire(cranes: number): void {
   const occupee = (t: number) => jeu.escouades.some((e) => (e.vers ?? e.tuile) === t);
   const ou = [map.citadelle, ...map.voisinsTerre(map.citadelle).filter((v) => map.statuts.get(v) === "possede")].find((t) => !occupee(t));
   if (ou === undefined) return;
-  jeu.escouades.push({ id: jeu.prochaineEscouade++, tuile: ou, mort: true });
+  const id = jeu.prochaineEscouade++;
+  jeu.escouades.push({ id, tuile: ou, mort: true });
+  releves.set(id, performance.now() / 1000); // D237 : les morts sortent de terre avant de rejoindre la carte
   journal.ajouter("info", tr("Des morts se relèvent"), tr("Une petite escouade de morts attend vos ordres."));
 }
 
@@ -2482,7 +2488,18 @@ function draw(): void {
       const n = jeu.remises?.[P.cible] ?? 0;
       return [{ id: e.id, cible: P.cible, x: q[0], y: q[1], lx: q[2], ly: q[3], rang: rg, n, avant: prixDecouverteBase(P.cible), prix: prixDecouverte(P.cible).or ?? 0 }];
     });
+    // D237 : une escouade de morts qui sort de terre est dessinée par la relève, pas encore comme escouade
+    const maintenant = performance.now() / 1000;
+    map.releves = [];
+    for (const [id, t0] of releves) {
+      const e = jeu.escouades.find((x) => x.id === id);
+      const n = Math.max(1, Math.round(STATS_RANG[Math.min(2, rg)].hommes / 3));
+      if (!e || maintenant - t0 >= dureeReleve(n)) { releves.delete(id); continue; }
+      const p = pos.get(e.id);
+      if (p) map.releves.push({ x: p.x, y: p.y, n, age: maintenant - t0, graine: e.id });
+    }
     map.troupes = jeu.escouades
+      .filter((e) => !releves.has(e.id))
       .filter((e) => !(e.vers === undefined && jeu.bataille.combatSur(e.tuile)))
       .map((e) => {
         const p = pos.get(e.id)!;
@@ -7104,6 +7121,14 @@ requestAnimationFrame(draw);
   },
   /** Prise en main (tests) : lancer une mission, lire l'état d'un élément. */
   mission: (mode: "campagne" | "libre", n: number, graine?: number, regent?: RegentId) => nouvellePartie(mode, n, graine, regent),
+  /** D237 (essai) : la Fossoyeuse relève une escouade de morts tout de suite ; rend son id, ou null. */
+  releverMorts: (): number | null => {
+    jeu.regent = "fossoyeuse";
+    const avant = jeu.escouades.length;
+    for (let i = 0; i < 60 && jeu.escouades.length === avant; i++) regentApresVictoire(0);
+    return jeu.escouades.length > avant ? jeu.escouades[jeu.escouades.length - 1].id : null;
+  },
+  relevesMorts: () => [...releves.keys()],
   dev: (el: string) => dev.etat(el),
   sc: () => SC.id,
   scenarioComplet: () => SC,

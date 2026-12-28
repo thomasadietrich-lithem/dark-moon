@@ -12,6 +12,7 @@ import { extname, join, normalize } from "node:path";
 import { controlerTrajets } from "./trajets.mjs";
 import { controlerCroisements } from "./croisements.mjs";
 import { controlerTirages } from "./tirages.mjs";
+import { controlerReleve } from "./releve.mjs";
 import { controlerCycle } from "./cycle.mjs";
 
 const arg = (nom, defaut) => {
@@ -151,6 +152,8 @@ const trajets = controle ? await controlerTrajets(nav, adresse) : null;
 const croisements = controle ? await controlerCroisements(nav, adresse) : null;
 // D190 : chaque partie libre lancée ouvre bien l'intrigue choisie, bloquant aussi
 const tirages = controle ? await controlerTirages(nav, adresse) : null;
+// D237 : la relève des morts de la Fossoyeuse rend bien l'escouade, bloquant aussi
+const releve = controle && missions.includes("3") ? await controlerReleve(nav, adresse) : null;
 // D118 (Thomas, 25/12 13 h 46 : « cimenter le démarrage et fin de game ») : rien d'une partie ne passe dans la suivante
 const cycle = controle && missions.includes("1") ? await controlerCycle(`${adresse}/`) : [];
 await nav.close();
@@ -213,6 +216,7 @@ if (controle) {
   const tous = bilans.flatMap((b) => b.defauts.map((d) => ({ partie: b.mission, intrigue: b.intrigue, graine: b.graine, ...d })))
     .map((d) => ({ ...d, etat: !d.bloque ? "à voir" : connu(d) ? "connu" : "nouveau", rejouer: `npm run robot -- ${d.partie} --premiere ${d.graine} --profil ${profil} --controle` }));
   for (const f of trajets?.defauts ?? []) tous.push({ partie: f.partie, graine: 0, regle: "trajet", titre: "Trajet d'escouade sur l'eau, en barque ou sous la brume", detail: `de la case ${f.a} à la case ${f.b} : ${f.quoi} vers (${f.x}, ${f.y}).`, etat: "nouveau", rejouer: "node scripts/robot/jouer.mjs 1 --premiere 1 --controle" });
+  for (const f of releve?.defauts ?? []) tous.push({ partie: "3", graine: 0, regle: "releve", titre: "La relève des morts de la Fossoyeuse ne rend pas l'escouade", detail: `${f.quoi}.`, etat: "nouveau", rejouer: "npm run controle" });
   for (const f of tirages?.defauts ?? []) tous.push({ partie: "libre", graine: 0, regle: "tirage", titre: "Une partie libre lancée n'ouvre pas l'intrigue choisie", detail: `${f.quoi}.`, etat: "nouveau", rejouer: "npm run controle" });
   for (const f of croisements?.defauts ?? []) tous.push({ partie: f.qui, graine: 0, regle: "croisement", titre: "Une escouade et une bande se croisent sans se battre", detail: `${f.quoi}.`, etat: "nouveau", rejouer: "node scripts/robot/jouer.mjs 1 --premiere 1 --controle" });
   for (const e of cycle) tous.push({ partie: "1", graine: 0, regle: "cycle", titre: "Une partie garde un reste de la précédente", detail: `${e}.`, etat: "nouveau", rejouer: "node scripts/robot/cycle.mjs" });
