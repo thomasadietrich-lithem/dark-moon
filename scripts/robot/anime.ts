@@ -63,6 +63,7 @@ export function boutonUtile(b: { onglet?: string; recherche?: string; picto?: st
   if (b.picto === "loupe" || b.de === "loupe") return m.type === "impots_leves" && (!b.de || b.picto === "or");
   if (b.picto === "epees") return COMBAT.includes(m.type ?? "") || ["escouades", "escouade_postee", "possede", ...MAL].includes(m.type ?? "");
   if (b.picto === "maison") return m.type === "batiment" && m.id === "maisons" || m.type === "population" || m.type === "sains";
+  if (b.picto === "maison_soins") return m.type === "maison_soins";
   if (b.picto === "herboristerie") return m.id === "herboristerie" || MAL.includes(m.type ?? "");
   if (b.picto === "mandragore" || b.picto === "remede") return MAL.includes(m.type ?? "");
   if (b.picto === "fermer" || b.picto === "incendie") return m.type === "sort_village";
@@ -96,5 +97,6 @@ export function caseInutile(c: Case, m: MesureGuide, ageManquant = false): strin
   if (t === "possede") return !c.aNous || c.escouade ? null : "case déjà à vous";
   if (MAL.includes(t)) return null; // régions malades, landes et chemin vers elles : vérifiés dans tests/maladie.test.ts
   if (t === "renover_lieu" || t === "etages") return null;
+  if (t === "maison_soins") return c.batie ? "maison de soins déjà bâtie" : null;
   return "aucune case ne sert cet objectif";
 }

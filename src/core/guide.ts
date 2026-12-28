@@ -62,6 +62,8 @@ export interface EtatGuide {
   /** Le mal des ardents (campagne 2, D233). */
   mal?: {
     infectees: number[]; rechutees: number[];
+    /** La maison de soins (chapitres 4 et 5) : à bâtir, en chantier, abîmée, debout. */
+    maison?: string;
     /** À vous, ou voisine de vos terres : la région se soigne. */
     aPortee(id: number): boolean;
     /** Assez de remèdes pour elle. */
@@ -274,6 +276,10 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
   cueillettes: (m, e) => cueillir(m.but ?? 1, e),
   soigner_villages: (m, e) => soigner((m.regions ?? []).filter((r) => !e.mal?.soignee(r)), e),
   soigner_rechutes: (_, e) => soigner((e.mal?.rechutees ?? []).filter((r) => e.mal!.infectees.includes(r) && !e.mal!.soignee(r)), e),
+  maison_soins: (m, e) => {
+    if (m.region === undefined || (e.mal?.maison ?? "rien") !== "rien") return rien();
+    return e.possede(m.region) ? { ui: [], chemin: [`${ROUE}[data-picto="maison_soins"]`], cases: [m.region] } : REGLES.possede(m, e);
+  },
   sort_village: (m, e) => soigner(m.region === undefined ? [] : [m.region], e, false),
   explore_ressource: (m, e) => {
     const vues = e.cases.filter((c) => c.ressource === m.ressource && !e.cachee(c.id) && !e.fermee(c.id)).map((c) => c.id);
@@ -348,6 +354,7 @@ export function pictosMesure(m: MesureGuide | undefined): string[] {
     case "population": case "sains": return ["population"];
     case "remedes": return ["remede"];
     case "cueillettes": return ["mandragore"];
+    case "maison_soins": return ["maison_soins"];
     case "soigner_villages": case "soigner_rechutes": case "sort_village": return ["main_tachee"];
     case "age": return [`t_age${m.but ?? 1}`];
     case "recherche": { const t = technoDe(m); return t ? [t.picto] : []; }

@@ -1,0 +1,53 @@
+{
+ "carte": "vallée (campagne 2)",
+ "chapitre": [
+  4,
+  5
+ ],
+ "citadelle": 47,
+ "landes": [
+  4,
+  42
+ ],
+ "regions_fermees": [],
+ "lieux": {
+  "Corvaux": 45,
+  "Maison de soins": 8,
+  "Grain du duc": 44,
+  "Grenier": 35,
+  "Grenier 2": 15
+ },
+ "ponts": [
+  [
+   3,
+   54
+  ],
+  [
+   16,
+   55
+  ],
+  [
+   31,
+   56
+  ],
+  [
+   18,
+   57
+  ],
+  [
+   11,
+   58
+  ]
+ ],
+ "note": "Numéros de région = valeur du pixel de regions.png moins 1. ponts = paires de régions reliées par un pont (les deux rives). Toute la carte est jouable dans ce chapitre.",
+ "retouches_depuis_ardents_2": {
+  "22": "friche",
+  "38": "friche",
+  "4": "landes",
+  "42": "landes",
+  "25": "argile",
+  "58": "bois",
+  "11": "montagne (pierre)",
+  "8": "pre"
+ }
+}

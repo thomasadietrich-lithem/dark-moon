@@ -10,13 +10,15 @@ import { S05 } from "./scenarios/s05";
 import { S06 } from "./scenarios/s06";
 import { S07 } from "./scenarios/s07";
 import { S08 } from "./scenarios/s08";
+import { S09 } from "./scenarios/s09";
+import { S10 } from "./scenarios/s10";
 import { RESERVE } from "./scenarios/reserve";
 import { genererPartie, type PartieGeneree } from "../world/generation";
 import { ACQUIS_DEPART } from "./technologies";
 
 export const MISSIONS: Scenario[] = [S01, S02, S03, S04, S05];
 /** Campagne 2, « Le mal des ardents » (D233) : missions 6 et suivantes. Les menus ne la montrent que si ses îles sont embarquées. */
-export const CAMPAGNE_2: Scenario[] = [S06, S07, S08];
+export const CAMPAGNE_2: Scenario[] = [S06, S07, S08, S09, S10];
 const CAMPAGNES = [MISSIONS, CAMPAGNE_2];
 
 /** Campagne et chapitre d'une mission : la mission 6 est le chapitre 1 de la campagne 2. */

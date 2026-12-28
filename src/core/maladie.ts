@@ -5,7 +5,18 @@
  */
 import { CUEILLETTE, MALADIE } from "../data/maladie";
 
-export interface Infection { depuis: number; morts: number; /** Voisines déjà touchées par cette région. */ contagions: number; fermee?: boolean }
+export interface Infection {
+  depuis: number; morts: number;
+  /** Voisines déjà touchées par cette région. */
+  contagions: number;
+  fermee?: boolean;
+  /** Jour de la fermeture : le mal s'éteint au bout de MALADIE.finFermee jours. */
+  fermeeLe?: number;
+  /** Chapitre 5 : la Peur est haute, les familles cachent leurs malades ; on ne soigne pas ce qu'on ne trouve pas. */
+  cachee?: boolean;
+  /** Malades trouvés (escouade, enquête, plaie connue de tous) : la région ne se cache plus. */
+  trouvee?: boolean;
+}
 export interface Cueillette { prochaine: number; lente?: boolean }
 export interface EtatMaladie {
   infectees: Record<number, Infection>;
@@ -29,6 +40,8 @@ export interface EtatMaladie {
   rechutees: number[];
   /** Prochaine apparition spontanée du mal. */
   prochaine?: number;
+  /** Maison de soins brûlée à moitié (chapitre 5) : elle ne sert plus avant sa réparation. */
+  maisonAbimee?: boolean;
 }
 export const JAMAIS = 1e9;
 
@@ -41,6 +54,14 @@ export interface ReglageMaladie {
   remedes?: number;
   /** Le mal apparaît de lui-même dans une de vos régions, entre a et b jours après la fois d'avant. */
   apparitions?: { premier: number; tousLes: [number, number]; max: number };
+  /** Landes où une Cueillette travaille déjà au départ. */
+  cueillettes?: number[];
+  /** Durée du remède dès le début du chapitre (après le jour des rechutes) ; absente : tout le chapitre. */
+  duree_remede?: number;
+  /** Région où se bâtit la maison de soins (chapitres 4 et 5) ; `batie` : elle est là dès le départ. */
+  maison_soins?: { region: number; batie?: boolean };
+  /** Peur à partir de laquelle les familles cachent leurs malades (chapitre 5). */
+  cachettes?: number;
 }
 
 /** Champ « maladie » d'une option d'événement, d'une issue « ? » ou d'un retour. */
@@ -58,15 +79,20 @@ export interface EffetMaladie {
   reveil?: number;
   /** Jour des rechutes : le remède ne tient plus que N jours et N régions retombent malades. */
   rechute?: { duree: number; regions: number };
+  /** Régions cachées que l'enquête trouve, les plus anciennes d'abord. */
+  trouver?: number;
+  /** La maison de soins est abîmée. */
+  maison_abimee?: boolean;
 }
 
 export function maladieNeuve(r: ReglageMaladie, jour: number): EtatMaladie {
   return {
     infectees: Object.fromEntries((r.infectees ?? []).map((x) => [x.region, { depuis: jour - (x.age ?? 0), morts: 0, contagions: 0 }])),
     protegees: {}, remedes: r.remedes ?? 0, produits: 0, soignees: {},
-    landes: Object.fromEntries(r.landes.map((l) => [l, CUEILLETTE.fruits])), cueillettes: {},
+    landes: Object.fromEntries(r.landes.map((l) => [l, CUEILLETTE.fruits])),
+    cueillettes: Object.fromEntries((r.cueillettes ?? []).map((l) => [l, { prochaine: jour + CUEILLETTE.rapide.jours }])),
     villages: Object.fromEntries((r.villages ?? []).map((v) => [v.region, v.remedes])),
-    sorts: {}, dureeRemede: 0, rechutees: [], prochaine: r.apparitions ? jour + r.apparitions.premier : undefined,
+    sorts: {}, dureeRemede: r.duree_remede ?? 0, rechutees: [], prochaine: r.apparitions ? jour + r.apparitions.premier : undefined,
   };
 }
 
@@ -84,9 +110,15 @@ export interface ContexteMaladie {
   apparitions?: ReglageMaladie["apparitions"];
   /** Régions où le mal peut apparaître de lui-même. */
   candidates: () => number[];
+  /** La maison de soins, debout, touche cette région : ses malades y sont soignés, plus personne n'y meurt. */
+  accueillie?: (id: number) => boolean;
+  /** Chapitre 5 : la Peur est assez haute pour que les familles se cachent ; absent : personne ne se cache. */
+  onSeCache?: boolean;
+  /** Une escouade est dans la région. */
+  gardee?: (id: number) => boolean;
 }
 export type FaitMaladie =
-  | { type: "mort" | "rechute" | "reveil" | "epuisee"; region: number }
+  | { type: "mort" | "rechute" | "reveil" | "epuisee" | "cachee" | "trouvee" | "eteinte"; region: number }
   | { type: "infection"; region: number; de?: number }
   | { type: "recolte"; region: number; n: number };
 
@@ -113,12 +145,22 @@ export function avancerMaladie(m: EtatMaladie, jour: number, c: ContexteMaladie)
     const id = Number(k);
     // une seule plaie à la fois : une région tombée aux morts ou en feu n'est plus infectée (un village du chapitre le reste)
     if (c.exclue(id) && !(id in m.villages)) { delete m.infectees[id]; continue; }
-    if (inf.fermee) continue;
+    if (c.onSeCache !== undefined) {
+      if (!inf.trouvee && c.gardee?.(id)) { inf.trouvee = true; if (inf.cachee) faits.push({ type: "trouvee", region: id }); }
+      const cachee = c.onSeCache && !inf.trouvee && !inf.fermee && c.aNous(id);
+      if (cachee && !inf.cachee) faits.push({ type: "cachee", region: id });
+      inf.cachee = cachee || undefined;
+    }
+    if (inf.fermee) {
+      // une région fermée finit par guérir seule ; les villages du chapitre, eux, attendent un choix du joueur
+      if (!(id in m.villages) && jour >= (inf.fermeeLe ??= jour) + MALADIE.finFermee) { delete m.infectees[id]; faits.push({ type: "eteinte", region: id }); }
+      continue;
+    }
     const age = jour - inf.depuis;
     // les morts d'un village qui n'est pas à vous ne se comptent pas parmi vos habitants
     while (age >= MALADIE.mortTousLes * (inf.morts + 1)) {
       inf.morts++;
-      if (c.aNous(id)) faits.push({ type: "mort", region: id });
+      if (c.aNous(id) && !c.accueillie?.(id)) faits.push({ type: "mort", region: id });
     }
     while (age >= MALADIE.contagion * (inf.contagions + 1)) {
       inf.contagions++;
@@ -171,7 +213,7 @@ export function malades(m: EtatMaladie | undefined, aNous: (id: number) => boole
 /** Soigne une région infectée, ou prolonge le remède d'une région encore protégée. */
 export function soigner(m: EtatMaladie, id: number, jour: number): boolean {
   const n = prixSoin(m, id);
-  if (m.remedes < n || (!m.infectees[id] && !(m.dureeRemede > 0 && protegee(m, id, jour)))) return false;
+  if (m.remedes < n || m.infectees[id]?.cachee || (!m.infectees[id] && !(m.dureeRemede > 0 && protegee(m, id, jour)))) return false;
   m.remedes -= n;
   guerir(m, id, jour);
   return true;
@@ -183,20 +225,27 @@ export function guerir(m: EtatMaladie, id: number, jour: number): void {
   m.soignees[id] = jour;
   m.sorts[id] = "soignee";
 }
-export function fermer(m: EtatMaladie, id: number): boolean {
+export function fermer(m: EtatMaladie, id: number, jour: number): boolean {
   const i = m.infectees[id];
-  if (!i || i.fermee) return false;
+  if (!i || i.fermee || i.cachee) return false;
   i.fermee = true;
+  i.fermeeLe = jour;
   m.sorts[id] = "fermee";
   return true;
 }
 /** La région brûle : plus de malades ; les cendres sont celles du jeu (jeu.cendres). */
 export function bruler(m: EtatMaladie, id: number): boolean {
-  if (!m.infectees[id]) return false;
+  if (!m.infectees[id] || m.infectees[id].cachee) return false;
   delete m.infectees[id];
   delete m.protegees[id];
   m.sorts[id] = "brulee";
   return true;
+}
+/** Trouve n régions cachées, les plus anciennes d'abord ; renvoie leurs numéros. */
+export function trouver(m: EtatMaladie, n: number): number[] {
+  const l = Object.entries(m.infectees).filter(([, i]) => i.cachee).sort((a, b) => a[1].depuis - b[1].depuis).slice(0, n);
+  for (const [, i] of l) { i.trouvee = true; i.cachee = undefined; }
+  return l.map(([k]) => Number(k));
 }
 /** Le jour des rechutes : à partir de là un remède ne protège que « duree » jours, et ces régions retombent malades. */
 export function rechuter(m: EtatMaladie, regions: number[], jour: number, duree: number): void {
@@ -206,7 +255,7 @@ export function rechuter(m: EtatMaladie, regions: number[], jour: number, duree:
   for (const [k, fin] of Object.entries(m.protegees)) if (fin >= JAMAIS) m.protegees[Number(k)] = jour + duree;
   for (const id of regions) {
     delete m.protegees[id];
-    m.infectees[id] = { depuis: jour, morts: 0, contagions: 0 };
+    m.infectees[id] = { depuis: jour, morts: 0, contagions: 0, trouvee: true };
     delete m.soignees[id];
     delete m.sorts[id];
   }

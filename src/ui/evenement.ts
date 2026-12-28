@@ -321,12 +321,12 @@ export class FenetreEvenement {
       if (((o as unknown[])[3] as { mystere?: { issues: { maladie?: unknown }[] } } | undefined)?.mystere?.issues.some((x) => x.maladie)) gn.insertAdjacentHTML("beforeend", `<span class="mys">?</span>`);
       // effets connus sur le mal des ardents (remèdes, régions infectées ou guéries)
       const mal = ((o as unknown[])[3] as { maladie?: EffetMaladie } | undefined)?.maladie;
-      for (const [cle, v] of [["remede", mal?.remedes ?? 0], ["main_tachee", (mal?.infecter ?? 0) - (mal?.guerir ?? 0)], ["mandragore", mal?.cueillette !== undefined ? 1 : mal?.lande_perdue !== undefined ? -1 : 0]] as const) {
+      for (const [cle, v] of [["remede", mal?.remedes ?? 0], ["main_tachee", (mal?.infecter ?? 0) - (mal?.guerir ?? 0)], ["mandragore", mal?.cueillette !== undefined ? 1 : mal?.lande_perdue !== undefined ? -1 : 0], ["volets", mal?.trouver ?? 0], ["maison_soins", mal?.maison_abimee ? -1 : 0]] as const) {
         if (!v) continue;
         const sp = document.createElement("span");
         // une région infectée de plus est une perte, une région guérie un gain
         sp.className = (cle === "main_tachee" ? v < 0 : v > 0) ? "cc gain" : "cc perte";
-        sp.append(icone(cle), v > 0 ? `+${v}` : `−${-v}`);
+        sp.append(icone(cle), cle === "volets" ? (v >= 9 ? tr("tous trouvés") : tr("{n} trouvés").replace("{n}", String(v))) : cle === "maison_soins" ? tr("abîmée") : v > 0 ? `+${v}` : `−${-v}`);
         gn.appendChild(sp);
       }
       if (!gn.childElementCount) gn.innerHTML = `<span class="fr">—</span>`;

@@ -343,6 +343,7 @@ class Cerveau {
     if (peur >= 20) mettre(this.balance.peur(peur), d.brasero(peur >= 45));
     // campagne 2 : une région infectée se soigne avant tout le reste
     mettre(POIDS.survie, ...this.mal.soins(jour));
+    if (jeu.maladie?.maisonAbimee) mettre(POIDS.objectif, ...this.mal.maison());
     if (Object.keys(jeu.maladie?.infectees ?? {}).some((k) => d.possede(Number(k)))) mettre(POIDS.survie - 3, ...this.mal.cueillir(1));
     // la défense : les troupes qui approchent, contre celles qu'on a
     const menace = this.armee.menace();

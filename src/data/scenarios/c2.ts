@@ -2,10 +2,11 @@
 import FICHES_1 from "../../../art/export/iles/ardents_1/regions.json";
 import FICHES_2 from "../../../art/export/iles/ardents_2/regions.json";
 import FICHES_3 from "../../../art/export/iles/plaine_3/regions.json";
+import FICHES_4 from "../../../art/export/iles/ardents_4/regions.json";
 import type { RegleDevoilement } from "./s01";
 
 export const CAMPAGNE = "Le mal des ardents";
-const ILES: Record<string, { id: number; x: number; y: number }[]> = { ardents_1: FICHES_1, ardents_2: FICHES_2, plaine_3: FICHES_3 };
+const ILES: Record<string, { id: number; x: number; y: number }[]> = { ardents_1: FICHES_1, ardents_2: FICHES_2, plaine_3: FICHES_3, ardents_4: FICHES_4 };
 
 /** Place de la citadelle : le centre de sa région, en coordonnées de l'atelier (1600 × 900). */
 export function citadelle(ile: string, region: number): { el: string; x: number; y: number; region: number }[] {

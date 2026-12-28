@@ -45,7 +45,7 @@ export interface Scenario {
   /** N'est plus lu par le jeu (2026-12-23) : ce qui s'anime se déduit de la mesure (src/core/guide.ts). */
   widgets?: Record<string, string[]>;
   /** Événements clés : au mois N, ou au début / à la fin d'un objectif (« _fin » = objectif final), avec un délai. */
-  evenements_cles: { id: string; mois?: number; objectif?: string; moment?: string; delai_jours?: number; si_explore?: number; sauf_si_explore?: number; priorite?: number; obligatoire_avant?: string; /** s02 rév. 33 : seulement si l'une de ces options a été prise à cet événement. */ si_choix?: { evenement: string; options: number[] }; note?: string }[]; evenements: Evenement[]; carte: ElementCarte[];
+  evenements_cles: { id: string; mois?: number; objectif?: string; moment?: string; delai_jours?: number; si_explore?: number; sauf_si_explore?: number; priorite?: number; obligatoire_avant?: string; /** s02 rév. 33 : seulement si l'une de ces options a été prise à cet événement. */ si_choix?: { evenement: string; options: number[] };  evenement?: string; note?: string }[]; evenements: Evenement[]; carte: ElementCarte[];
   /** Événement obligatoire de chaque lune de sang, dans l'ordre des lunes, de pire en pire (Thomas, 2026-12-17). */
   lunes_sang?: Evenement[];
   /** s03 rév. 18 : première lune de sang = première pleine lune après la fin d'un objectif + N mois. */

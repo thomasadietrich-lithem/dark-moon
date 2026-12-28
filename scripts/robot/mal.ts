@@ -50,6 +50,12 @@ export class Mal {
     return [map.hidden.has(id) ? this.d.versCase(id, false, true) : null, v, ...this.cueillir(2)];
   }
 
+  /** Bâtir la maison de soins (ou la réparer), en revendiquant d'abord sa région. */
+  maison(): (Envie | null)[] {
+    const r = this.p.map().fiches.findIndex((f) => this.p.choixPour(f.id).some((c) => c.nom === "Maison de soins" || c.nom === "Réparer la maison de soins"));
+    return r < 0 ? [] : [this.geste(this.bouton(r, "Maison de soins") ?? this.bouton(r, "Réparer la maison de soins"), "bâtir la maison de soins")];
+  }
+
   versObjectif(m: Mesure): (Envie | null)[] | null {
     const e = this.p.jeu().maladie;
     if (!e) return null;
@@ -59,6 +65,7 @@ export class Mal {
     if (m.type === "sains") return [this.d.maisons(true), this.d.annexerUne(true) ?? this.d.explorerUne(true), ...this.cueillir(2)];
     if (m.type === "soigner_villages") return (m.regions ?? []).flatMap((r) => this.soigner(r));
     if (m.type === "soigner_rechutes") return e.rechutees.flatMap((r) => this.soigner(r));
+    if (m.type === "maison_soins") return [this.d.possede(m.region!) ? this.maison()[0] ?? null : this.d.versCase(m.region!, true, true)];
     if (m.type === "sort_village") return this.soigner(m.region!);
     return null;
   }

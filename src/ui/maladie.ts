@@ -4,11 +4,11 @@
  */
 import { tr } from "../i18n/i18n";
 import { BIOME_NOM } from "../data/carte";
-import { CUEILLETTE, HERBORISTERIE, MALADIE } from "../data/maladie";
+import { CUEILLETTE, HERBORISTERIE, MAISON_SOINS, MALADIE } from "../data/maladie";
 import type { Prix } from "../data/batiments";
 import type { Jeu } from "../core/jeu";
 import {
-  avancerMaladie, bruler, fermer, guerir, infectee, infecter, JAMAIS, malades, maladieNeuve, prixSoin, protegee, rechuter, soigner,
+  avancerMaladie, bruler, fermer, guerir, infectee, infecter, JAMAIS, malades, maladieNeuve, prixSoin, protegee, rechuter, soigner, trouver,
   type ContexteMaladie, type EffetMaladie, type ReglageMaladie,
 } from "../core/maladie";
 import { RenduMaladie, type CarteMaladie } from "../render/maladie";
@@ -35,6 +35,8 @@ export class Maladie {
   private rendu: RenduMaladie;
   private compteur: HTMLButtonElement | null = null;
   private vu = -1;
+  /** La réparation de la maison de soins est en cours. */
+  private reparation = false;
   constructor(private o: Outils) {
     this.rendu = new RenduMaladie(o.carte);
   }
@@ -52,12 +54,45 @@ export class Maladie {
 
   private contexte(): ContexteMaladie {
     const j = this.o.jeu(), c = this.o.carte;
+    const seuil = this.o.reglage()?.cachettes, refuge = this.maisonActive();
     return {
+      accueillie: () => refuge, onSeCache: seuil === undefined ? undefined : j.peur >= seuil,
+      gardee: (id) => j.escouades.some((e) => e.tuile === id && e.vers === undefined),
       aNous: this.aNous, voisins: (id) => c.voisinsTerre(id), citadelle: c.citadelle,
-      exclue: (id) => c.caseDEau(id) || c.statuts.get(id) === "corrompu" || c.statuts.get(id) === "corruption" || !!j.feux?.[id] || j.cendres?.[id] !== undefined,
+      exclue: (id) => c.caseDEau(id) || this.estMaison(id) || c.statuts.get(id) === "corrompu" || c.statuts.get(id) === "corruption" || !!j.feux?.[id] || j.cendres?.[id] !== undefined,
       occupee: this.o.ennemi, herboristerie: (j.base.herboristerie ?? 0) > 0, alea: () => j.alea(),
       apparitions: this.o.reglage()?.apparitions, candidates: this.peuplees,
     };
+  }
+
+  // --- maison de soins (chapitres 4 et 5) ---------------------------------------------------------------------------
+
+  estMaison(id: number): boolean { return this.o.reglage()?.maison_soins?.region === id; }
+  /** Où en est la maison de soins : à bâtir, en chantier, abîmée ou debout. */
+  maison(): "rien" | "chantier" | "abimee" | "batie" {
+    const r = this.o.reglage()?.maison_soins?.region, j = this.o.jeu();
+    if (r === undefined || !this.etat) return "rien";
+    if (j.chantiers.some((c) => c.tuile === r && c.batiment === MAISON_SOINS.id)) return "chantier";
+    if (!this.aNous(r) || j.batiments.get(r)?.id !== MAISON_SOINS.id) return "rien";
+    return this.etat.maisonAbimee ? "abimee" : "batie";
+  }
+  private maisonActive(): boolean { return this.maison() === "batie"; }
+  /** Chapitre 5 : la maison de soins est là dès le départ. */
+  poserMaison(): void {
+    const m = this.o.reglage()?.maison_soins;
+    if (!m?.batie) return;
+    this.o.jeu().batiments.set(m.region, { id: MAISON_SOINS.id, niveau: 1, produit: null });
+    this.o.carte.batiments.set(m.region, { picto: "maison_soins", niveau: 1 });
+  }
+  /** Bouton de sa région : la bâtir, ou la réparer. */
+  choixMaison(id: number): Choix[] {
+    const e = this.maison(), j = this.o.jeu();
+    if (!this.estMaison(id) || e === "chantier" || e === "batie") return [];
+    const reparer = e === "abimee", prix: Prix = reparer ? { ...MAISON_SOINS.reparer } : { ...MAISON_SOINS.prix }, duree = reparer ? MAISON_SOINS.dureeReparer : MAISON_SOINS.duree;
+    return [{
+      picto: "maison_soins", nom: tr(reparer ? "Réparer la maison de soins" : "Maison de soins"), detail: tr("Les régions infectées y envoient leurs malades : plus personne n'y meurt du mal."), duree, prix,
+      valider: () => { j.lancer({ tuile: id, type: "construction", debut: this.o.jour(), duree, batiment: MAISON_SOINS.id, niveau: 1 }, prix); },
+    }];
   }
 
   /** À chaque image : la maladie avance, et le joueur l'apprend. */
@@ -70,7 +105,18 @@ export class Maladie {
       else if (f.type === "infection") this.annoncerInfection(f.region, f.de);
       else if (f.type === "rechute") { this.o.notifier("alerte", tr("Rechute"), tr("{case} : le remède ne protège plus, le mal est revenu.").replace("{case}", this.nom(f.region))); this.o.sonner("alarme"); }
       else if (f.type === "reveil") { this.o.notifier("alerte", tr("Des squelettes se réveillent"), tr("La récolte a réveillé des squelettes dans la lande.")); this.o.reveiller(f.region); }
+      else if (f.type === "cachee") this.o.notifier("alerte", tr("Malades cachés"), tr("{case} : la Peur est trop haute, les familles ferment leurs volets.").replace("{case}", this.nom(f.region)));
+      else if (f.type === "trouvee") { this.o.notifier("info", tr("Malades trouvés"), tr("{case} : votre escouade a trouvé les malades, vous pouvez les soigner.").replace("{case}", this.nom(f.region))); this.o.sonner("batiment_termine"); }
+      else if (f.type === "eteinte") this.o.notifier("info", tr("Région rouverte"), tr("{case} : le mal s'est éteint, la région reprend le travail.").replace("{case}", this.nom(f.region)));
       else if (f.type === "epuisee") this.o.notifier("info", tr("Lande épuisée"), tr("Cette lande n'a plus de mandragore."));
+    }
+    // maison de soins finie d'être bâtie ou réparée ; détruite, elle n'est plus abîmée mais à rebâtir
+    const soins = this.o.reglage()?.maison_soins?.region;
+    if (soins !== undefined) {
+      const bat = j.batiments.get(soins), chantier = j.chantiers.some((c) => c.tuile === soins && c.batiment === MAISON_SOINS.id);
+      if (!bat) m.maisonAbimee = undefined;
+      else if (m.maisonAbimee && this.reparation && !chantier) m.maisonAbimee = undefined;
+      this.reparation = !!m.maisonAbimee && chantier;
     }
     // Cueillette finie d'être bâtie
     for (const l of Object.keys(m.landes).map(Number)) if (j.batiments.get(l)?.id === "cueillette") { j.batiments.delete(l); m.cueillettes[l] = { prochaine: this.o.jour() + CUEILLETTE.rapide.jours }; }
@@ -97,6 +143,9 @@ export class Maladie {
     const inf = m.infectees[id];
     const prolonge = !inf && m.dureeRemede > 0 && protegee(m, id, jour) && m.protegees[id] < JAMAIS;
     if (!inf && !prolonge) return [];
+    if (inf?.cachee) return [{
+      picto: "volets", nom: tr("Malades cachés"), detail: tr("Faites baisser la Peur, ou envoyez une escouade ici pour trouver les malades."), duree: 0, sansDuree: true, prix: {}, bloque: tr("Volets fermés"), gris: true, valider: () => undefined,
+    }];
     const n = prixSoin(m, id), manque = m.remedes < n;
     const l: Choix[] = [{
       picto: "remede", nom: tr(prolonge ? "Redonner un remède" : "Soigner la région"), detail: tr(prolonge ? "Le remède protège de nouveau la région pendant deux mois." : m.dureeRemede > 0 ? "La région guérit. Le remède la protège deux mois." : "La région guérit et ne retombe plus malade."),
@@ -108,18 +157,18 @@ export class Maladie {
           delete j.bataille.corruption[id];
           this.o.rallier(id, this.o.reglage()?.villages?.find((v) => v.region === id)?.habitants ?? 0);
         }
-        if (inf) j.effrayer(-2, "Le mal des ardents");
+        if (inf) j.effrayer(-MALADIE.peurSoin, "Le mal des ardents");
         this.o.sonner("batiment_termine");
         this.o.notifier("info", tr("Région soignée"), tr("{case} est guérie.").replace("{case}", this.nom(id)));
       },
     }];
     if (!inf) return l;
     if (!inf.fermee) l.push({
-      picto: "fermer", nom: tr("Fermer la région"), detail: tr("Le mal n'en sort plus, mais ses malades restent dedans : un habitant meurt et rien n'y est produit."),
+      picto: "fermer", nom: tr("Fermer la région"), detail: tr(this.maisonActive() ? "Le mal n'en sort plus et s'éteint en trois mois. D'ici là, rien n'y est produit. La maison de soins accueille ses malades." : "Le mal n'en sort plus et s'éteint en trois mois. D'ici là, rien n'y est produit, et un habitant meurt tout de suite."),
       duree: 0, sansDuree: true, prix: {}, action: tr("Fermer"),
       valider: () => {
-        if (!fermer(m, id)) return;
-        if (this.aNous(id)) this.o.mourir(MALADIE.mortsFermer);
+        if (!fermer(m, id, this.o.jour())) return;
+        if (this.aNous(id) && !this.maisonActive()) this.o.mourir(MALADIE.mortsFermer);
         j.effrayer(MALADIE.peurFermer, "Le mal des ardents");
       },
     });
@@ -150,7 +199,7 @@ export class Maladie {
   mesures() {
     const m = this.etat;
     return {
-      sains: this.sains(), produits: m?.produits ?? 0, cueillettes: Object.keys(m?.landes ?? {}).map(Number).filter((l) => m!.cueillettes[l] || m!.landes[l] <= 0).length,
+      maison: this.maison() === "batie" || this.maison() === "abimee", sains: this.sains(), produits: m?.produits ?? 0, cueillettes: Object.keys(m?.landes ?? {}).map(Number).filter((l) => m!.cueillettes[l] || m!.landes[l] <= 0).length,
       soignee: (r: number): boolean => !!m && r in m.soignees, sort: (r: number): string | undefined => m?.sorts[r],
       rechutes: m?.rechutees.length ?? 0, rechutesSoignees: (m?.rechutees ?? []).filter((r) => r in m!.soignees || !m!.infectees[r]).length,
     };
@@ -159,7 +208,7 @@ export class Maladie {
   pourGuide() {
     const m = this.etat!, j = this.o.jeu(), c = this.o.carte;
     return {
-      infectees: Object.keys(m.infectees).map(Number), aPortee: (id: number): boolean => !c.explorable(id) && this.aPortee(id),
+      infectees: Object.keys(m.infectees).map(Number).filter((id) => !m.infectees[id].cachee), maison: this.maison(), aPortee: (id: number): boolean => !c.explorable(id) && this.aPortee(id),
       assez: (id: number): boolean => m.remedes >= prixSoin(m, id), rechutees: m.rechutees, soignee: (r: number): boolean => r in m.soignees,
       // landes qui ont encore des fruits
       landes: Object.keys(m.landes).map(Number).filter((l) => m.landes[l] > 0).map((id) => ({
@@ -222,6 +271,8 @@ export class Maladie {
     }
     if (e.lande_perdue !== undefined && e.lande_perdue in m.landes) { m.landes[e.lande_perdue] = 0; delete m.cueillettes[e.lande_perdue]; }
     if (e.cueillette !== undefined && e.cueillette in m.landes) { this.o.carte.setHidden(e.cueillette, false); m.cueillettes[e.cueillette] ??= { prochaine: jour + CUEILLETTE.rapide.jours }; }
+    if (e.trouver) for (const id of trouver(m, e.trouver)) dit.push(tr("{case} : malades trouvés").replace("{case}", this.nom(id)));
+    if (e.maison_abimee && this.maison() === "batie") { m.maisonAbimee = true; dit.push(tr("la maison de soins est abîmée")); }
     if (e.reveil !== undefined) this.o.reveiller(e.reveil);
     if (e.rechute) {
       // les régions soignées d'abord (elles étaient à la même table), puis des régions bâties
@@ -239,7 +290,7 @@ export class Maladie {
     const m = this.etat;
     if (!m) return;
     if (couche === "sol") this.rendu.sol(g, m);
-    else this.rendu.dessus(g, px, m, this.o.jour(), new Set(this.o.jeu().chantiers.map((c) => c.tuile)));
+    else this.rendu.dessus(g, px, m, this.o.jour(), new Set(this.o.jeu().chantiers.map((c) => c.tuile)), this.maison() === "abimee" ? this.o.reglage()?.maison_soins?.region : undefined);
   }
 
   /** Compteur de remèdes, à gauche des réserves ; il paraît avec l'Herboristerie. */

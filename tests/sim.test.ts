@@ -10,6 +10,8 @@ import "./toucher.test";
 import "./lieu_evenement.test";
 import "./guide.test";
 import "./eclaircies.test";
+import "./maladie.test";
+import "./variateurs.test";
 import "./rythme_trames.test";
 import "./rangs.test";
 import assert from "node:assert/strict";
