@@ -4,6 +4,7 @@ import "./personnages_libres.test";
 import "./morts.test";
 import "./tirages.test";
 import "./releves.test";
+import "./orientation.test";
 import "./succes.test";
 import "./comparaison.test";
 import "./toucher.test";

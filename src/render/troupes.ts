@@ -11,7 +11,12 @@
 import type { Ctx } from "./pictos";
 import { dessinerFeuBrasero } from "./brasero_fx";
 
-declare const __TROUPES__: { meta: { u: number; images: Record<string, { w: number; h: number; ax: number; ay: number; torches?: [number, number][] }> }; images: Record<string, string> };
+declare const __TROUPES__: {
+  meta: { u: number; images: Record<string, { w: number; h: number; ax: number; ay: number; torches?: [number, number][] }> };
+  images: Record<string, string>;
+  /** D246 (fil TROUPES, 28/12) : une planche par type, 16 orientations × 3 poses (garde, coup, élan). */
+  orient?: { meta: { u: number; orientations: number; poses: string[]; types: Record<string, { w: number; h: number; cases: (number | [number, number][])[][] }> }; images: Record<string, string> };
+};
 
 const U_CARTE = 6;
 const META = __TROUPES__.meta;
@@ -25,6 +30,58 @@ for (const [n, src] of Object.entries(__TROUPES__.images)) {
   IM[n] = im;
 }
 export { typeAllie } from "../core/rangs";
+import { cranDe, cranLisse, poseMelee } from "../core/orientation";
+export { cranDe, cranLisse, poseMelee };
+
+/** Planches d'orientation (D246), décodées au chargement comme les autres images. */
+const PL: Record<string, HTMLImageElement> = {};
+for (const [n, src] of Object.entries(__TROUPES__.orient?.images ?? {})) {
+  const im = new Image();
+  im.src = src;
+  im.decode?.().catch(() => {});
+  PL[n] = im;
+}
+const ORIENT = __TROUPES__.orient?.meta;
+
+/**
+ * D248 (Thomas, 28/12 17 h 32) : un squelette est équipé selon le niveau de sa bande, de mains nues au niveau 1 jusqu'à
+ * l'armure au niveau 5 ; niveau = nombre de crânes. Les autres familles ne changent pas.
+ */
+export function typeBande(famille: string, cranes: number): string {
+  const n = Math.min(5, Math.max(1, Math.round(cranes)));
+  return famille === "morts" && META.images[`morts_n${n}_homme0`] ? `morts_n${n}` : famille;
+}
+/** Famille de l'étendard d'un type (les squelettes par niveau gardent l'étendard des morts). */
+const familleEtendard = (type: string): string => type.replace(/_n\d$/, "");
+
+/**
+ * Une figure, pieds en (x, y) : la case de sa planche (pose, cran) s'il y en a une, sinon l'ancienne image en miroir.
+ * Un seul drawImage ; le contour sombre est fait une fois par planche, pas par case.
+ */
+function figure(g: Ctx, type: string, pose: number, cran: number, x: number, y: number, alpha = 1, flip = false): void {
+  const o = ORIENT?.types[type], im = PL[type];
+  const c = o?.cases[pose * 16 + cran];
+  if (!c || !im || !im.complete || !im.naturalWidth) { sprite(g, `${type}_homme${pose}`, x, y, flip, alpha); return; }
+  const [cx, cy, cw, ch, ax, ay, torches] = c as [number, number, number, number, number, number, [number, number][]?];
+  const h = avecHalo(im);
+  const p = h === im ? 0 : HALO_PAD, M = 2;
+  g.save();
+  g.globalAlpha *= alpha;
+  g.drawImage(h, cx + p - M, cy + p - M, cw + 2 * M, ch + 2 * M, x + (-ax - M) * K, y + (-ay - M) * K, (cw + 2 * M) * K, (ch + 2 * M) * K);
+  if (torches) {
+    const t = performance.now() / 1000;
+    for (const [tx, ty] of torches) {
+      g.save();
+      g.translate(x + (tx - ax) * K, y + (ty - ay) * K);
+      g.scale(TORCHE, TORCHE);
+      dessinerFeuBrasero(g, 0, 0, t, Math.round(x * 7 + y * 13 + tx), 0);
+      g.restore();
+    }
+  }
+  g.restore();
+}
+/** Le type a-t-il une planche d'orientation (alors plus de rotation ni de miroir) ? */
+const oriente = (type: string): boolean => !!ORIENT?.types[type] && !!PL[type];
 
 function hash(n: number): number {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -91,8 +148,9 @@ function porteur(g: Ctx, type: string, x: number, y: number, t: number, alpha = 
   const NP = 16;
   const ph = ((t / 1.5) * NP) % NP;
   const k = Math.floor(ph);
-  sprite(g, `${type}_porteur${k}`, x, y, false, alpha, rot);
-  sprite(g, `${type}_porteur${(k + 1) % NP}`, x, y, false, alpha * (ph - k), rot);
+  const f = familleEtendard(type);
+  sprite(g, `${f}_porteur${k}`, x, y, false, alpha, rot);
+  sprite(g, `${f}_porteur${(k + 1) % NP}`, x, y, false, alpha * (ph - k), rot);
 }
 
 /**
@@ -241,12 +299,21 @@ export function dessinerBande(g: Ctx, famille: string, cranes: number, x: number
       const cap = dir && marche ? Math.atan2(dir[1], dir[0]) + (hash(i * 5 + graine) - 0.5) * 0.35 : hash(graine * 11 + i) * Math.PI * 2 + Math.sin(t * 0.3 + i) * 0.4;
       rot = cap - ANGLE_LOUP;
     }
-    return { x: x + (px + dx) * U_CARTE, y: y + (py + dy) * U_CARTE, flip: famille === "betes" ? false : marche ? versGauche : hash(graine * 7 + i) < 0.5, rot, i };
+    // D246 : avec une planche d'orientation, chacun se tourne vers où il marche (un cran par image au plus) ; au repos,
+    // chacun regarde de son côté, à gauche ou à droite, un peu de biais
+    const repos = (hash(graine * 7 + i) < 0.5 ? 4 : 12) + Math.round((hash(graine * 19 + i) - 0.5) * 4);
+    const cran = cranLisse(`b${graine},${i}`, dir && marche ? cranDe(dir[0], dir[1]) : (repos + 16) % 16);
+    return { x: x + (px + dx) * U_CARTE, y: y + (py + dy) * U_CARTE, flip: famille === "betes" ? false : marche ? versGauche : hash(graine * 7 + i) < 0.5, rot, i, cran };
   });
+  const type = typeBande(famille, cranes);
+  const planche = oriente(type);
   // C499 (Thomas, 2026-12-21 19 h 13 : « l'étendard ne devrait pas être couché, sauf si mort ») : la bannière reste
   // debout ; le sommeil se voit aux « z » et à la brume bleue au sol
   porteur(g, famille, x, y, dort ? 0 : t + graine);
-  for (const m of items.sort((a, b) => Math.round(a.y / 4) - Math.round(b.y / 4))) sprite(g, `${famille}_homme0`, m.x, m.y, m.flip, dort ? 0.85 : 1, m.rot);
+  for (const m of items.sort((a, b) => Math.round(a.y / 4) - Math.round(b.y / 4))) {
+    if (planche) figure(g, type, 0, m.cran, m.x, m.y, dort ? 0.85 : 1);
+    else sprite(g, `${type}_homme0`, m.x, m.y, m.flip, dort ? 0.85 : 1, m.rot);
+  }
   // C498 : les « z z z » se dessinent à part, au-dessus des nuages (dessinerZzz)
   if (dort) {
     // rien ici
@@ -299,7 +366,8 @@ export function dessinerColonne(
   g: Ctx, type: string, n: number, pos: (recul: number) => [number, number, number, number], t: number, graine: number,
   terre: (x: number, y: number) => boolean, avecPorteur = true, visible?: (x: number, y: number) => boolean,
 ): void {
-  const items: { x: number; y: number; flip: boolean; rot: number; nom: string }[] = [];
+  const items: { x: number; y: number; flip: boolean; rot: number; nom: string; cran: number }[] = [];
+  const planche = oriente(type);
   // D242 (fil TROUPES, 28/12 : « elles se tapent un peu les uns contre les autres ») : places fixes en quinconce sur deux
   // files, espacées d'après la largeur réelle de la figure ; peu de désordre et plus de balancement d'avant en arrière
   const larg = (META.images[`${type}_homme0`]?.w ?? 8 / K) * K * 0.55;
@@ -314,7 +382,8 @@ export function dessinerColonne(
     // en barque : l'homme est dans le bateau, pas debout sur l'eau
     if (visible && !visible(hx, hy)) continue;
     const rot = type === "betes" ? Math.atan2(dy, dx) - ANGLE_LOUP : 0;
-    items.push({ x: hx, y: hy + Math.abs(Math.sin(t * 9 + i * 1.9)) * -0.3, flip: type === "betes" ? false : dx < 0, rot, nom: `${type}_homme0` });
+    const cran = cranLisse(`c${graine},${i}`, cranDe(dx, dy));
+    items.push({ x: hx, y: hy + Math.abs(Math.sin(t * 9 + i * 1.9)) * -0.3, flip: type === "betes" ? false : dx < 0, rot, nom: `${type}_homme0`, cran });
   }
   // D199 v3 (fil TROUPES, 28/12) : les figurines v3 n'ont plus d'ombre peinte aux pieds ; une ombre ovale douce sous
   // chaque homme garde le contraste au sol d'avant (jamais rectangulaire)
@@ -330,7 +399,10 @@ export function dessinerColonne(
   }
   if (porteurVu) porteur(g, type, px0, py0, t + graine);
   // ordre par paliers de 4 px (tri stable) : deux hommes proches ne se doublent plus en clignotant (Thomas, 2026-12-17 20 h 35)
-  for (const m of items.sort((a, b) => Math.round(a.y / 4) - Math.round(b.y / 4))) sprite(g, m.nom, m.x, m.y, m.flip, 1, m.rot);
+  for (const m of items.sort((a, b) => Math.round(a.y / 4) - Math.round(b.y / 4))) {
+    if (planche) figure(g, type, 0, m.cran, m.x, m.y);
+    else sprite(g, m.nom, m.x, m.y, m.flip, 1, m.rot);
+  }
 }
 
 /** Ombre ovale douce sous un groupe d'hommes (D199 v3), demi-axes rx et ry en unités de carte. */
@@ -492,7 +564,8 @@ export function dessinerMelee(g: Ctx, m: Melee, t: number, px: number, fantomes:
   const chaos = Math.max(2, m.groupes);
   const R = 10 + 6 * chaos;
   const periode = 4.5 / chaos;
-  const items: { x: number; y: number; nom: string; flip: boolean; a: number; rot?: number }[] = [];
+  const items: { x: number; y: number; nom: string; flip: boolean; a: number; rot?: number; type?: string; pose?: number; cran?: number }[] = [];
+  const plA = oriente(m.typeA), plE = oriente(m.typeE);
   const point = (i: number, ep: number): [number, number] => {
     const a = hash(i * 13 + ep * 7 + m.tuile) * Math.PI * 2;
     const r = Math.sqrt(hash(i * 29 + ep * 3 + m.tuile)) * R;
@@ -532,15 +605,20 @@ export function dessinerMelee(g: Ctx, m: Melee, t: number, px: number, fantomes:
     const frappeA = Math.sin(t * 7 + i * 1.7) > 0.55;
     const frappeE = Math.sin(t * 6.3 + i * 2.3 + 1) > 0.55;
     if (i < m.hommesA) {
-      const [ax, ay, ua] = venue(m.origA, 1, cx - ecart, cy + Math.sin(t * 3 + i) * 0.8);
-      items.push({ x: ax, y: ay, nom: `${m.typeA}_homme${ua >= 1 ? (frappeA ? 1 : 0) : Math.floor(t * 6 + i) % 2}`, flip: ua < 1 && !!m.origA && m.origA[0] > cx, a: 1 });
+      const gx = cx - ecart, gy = cy + Math.sin(t * 3 + i) * 0.8;
+      const [ax, ay, ua] = venue(m.origA, 1, gx, gy);
+      // D246, D258 : face à son adversaire (à droite), ou vers son duel tant qu'il y court ; élan, coup, garde
+      const crA = cranLisse(`m${m.tuile},${i},a`, ua < 1 && Math.hypot(gx - ax, gy - ay) > 0.5 ? cranDe(gx - ax, gy - ay) : 12);
+      items.push({ x: ax, y: ay, nom: `${m.typeA}_homme${ua >= 1 ? (frappeA ? 1 : 0) : Math.floor(t * 6 + i) % 2}`, flip: ua < 1 && !!m.origA && m.origA[0] > cx, a: 1, type: plA ? m.typeA : undefined, pose: ua >= 1 ? poseMelee(t, hash(i * 41 + m.tuile) * 1.1) : 0, cran: crA });
     }
     // un loup ne se retourne pas en miroir : il tourne la tête vers son adversaire, à gauche
     const loup = m.typeE === "betes";
     if (i < m.hommesE) {
-      const [ex, ey, ue] = venue(m.origE, 2, cx + ecart, cy + Math.cos(t * 3 + i) * 0.8);
+      const gx = cx + ecart, gy = cy + Math.cos(t * 3 + i) * 0.8;
+      const [ex, ey, ue] = venue(m.origE, 2, gx, gy);
       const flipE = ue < 1 && m.origE ? m.origE[0] > cx : true;
-      items.push({ x: ex, y: ey, nom: `${m.typeE}_homme${frappeE ? 1 : 0}`, flip: loup ? false : flipE, a: 1, rot: loup ? Math.PI + Math.sin(t * 2 + i) * 0.25 - ANGLE_LOUP : 0 });
+      const crE = cranLisse(`m${m.tuile},${i},e`, ue < 1 && Math.hypot(gx - ex, gy - ey) > 0.5 ? cranDe(gx - ex, gy - ey) : 4);
+      items.push({ x: ex, y: ey, nom: `${m.typeE}_homme${frappeE ? 1 : 0}`, flip: loup ? false : flipE, a: 1, rot: loup ? Math.PI + Math.sin(t * 2 + i) * 0.25 - ANGLE_LOUP : 0, type: plE ? m.typeE : undefined, pose: ue >= 1 ? poseMelee(t, hash(i * 43 + m.tuile + 7) * 1.1) : 0, cran: crE });
     }
     // un homme seul (l'autre camp a moins d'hommes) rejoint un duel voisin
   }
@@ -559,7 +637,11 @@ export function dessinerMelee(g: Ctx, m: Melee, t: number, px: number, fantomes:
   const pE: [number, number] = m.origE && en < 1 ? [m.origE[0] + (bxE - m.origE[0]) * ue, m.origE[1] + (m.y - m.origE[1]) * ue] : [bxE, m.y];
   porteur(g, m.typeA, pA[0], pA[1], t);
   porteur(g, m.typeE, pE[0], pE[1], t + 1.3);
-  for (const it of items.sort((a, b) => Math.round(a.y / 4) - Math.round(b.y / 4))) sprite(g, it.nom, it.x, it.y, it.flip, it.a, it.rot ?? 0);
+  for (const it of items.sort((a, b) => Math.round(a.y / 4) - Math.round(b.y / 4))) {
+    // D258 : la figure ne penche plus, c'est l'arme qui frappe
+    if (it.type) figure(g, it.type, it.pose ?? 0, it.cran ?? 0, it.x, it.y, it.a);
+    else sprite(g, it.nom, it.x, it.y, it.flip, it.a, it.rot ?? 0);
+  }
   // jauges : la partie blanche (dégâts récents) rattrape doucement
   const top = (type: string) => (META.images[`${type}_porteur0`]?.ay ?? 60) * K + 6 * px;
   const fa = Math.max(m.pvA, (fantomes.get(`${m.tuile}a`) ?? m.pvA) - 0.012);

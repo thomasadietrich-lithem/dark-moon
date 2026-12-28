@@ -87,7 +87,7 @@ import { AlerteFamine } from "./ui/alerte";
 import { ecrire, effacer, lire } from "./core/sauvegarde";
 import { ANNONCE_DEPART, ARMES_DEGATS, PROVOCATION_ATTENTE, Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
 import { avancerPatrouilles, prixRemise, type MondePatrouille } from "./sim/patrouille";
-import { chiffre, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie } from "./render/troupes";
+import { chiffre, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie, typeBande } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
 import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
@@ -6736,7 +6736,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     dessinerMelee(g, {
       origA, origE,
       entree: Math.min(1, Math.max(0, (jour - c.debut) / dureeEntree)),
-      tuile: c.tuile, x, y, typeA: typeAllie(rang), typeE: E[0].famille,
+      tuile: c.tuile, x, y, typeA: typeAllie(rang), typeE: typeBande(E[0].famille, Math.max(...E.map((b) => b.cranes))),
       hommesA: A.reduce((s, e) => s + hommesDebout(e.pv ?? 0, sR.pvHomme), 0),
       hommesE: E.reduce((s, b) => s + hommesDebout(b.pv, STATS_FAMILLE[b.famille].pvMembre * mult), 0),
       totalA: A.length * sR.hommes, totalE: E.reduce((s, b) => s + Math.round(b.pvMax / (STATS_FAMILLE[b.famille].pvMembre * mult)), 0),
@@ -6754,7 +6754,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     const age = (jour - f.jour) * 0.9;
     if (age < 0 || age > 3.2) continue;
     const [x, y] = centre(f.tuile);
-    dessinerFin(g, x, y, f.vainqueur === "allie", typeAllie(f.rang), f.famille, age, f.grade !== undefined, t, px);
+    dessinerFin(g, x, y, f.vainqueur === "allie", typeAllie(f.rang), typeBande(f.famille, f.cranes ?? 2), age, f.grade !== undefined, t, px);
   }
 }
 
