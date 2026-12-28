@@ -221,6 +221,68 @@ export class AnimatedMap {
   releves: { x: number; y: number; n: number; age: number; graine: number }[] = [];
   troupes: { x: number; y: number; rang: number; /** D27 : morts relevés par la Fossoyeuse */ mort?: boolean; choisie: boolean; pv?: number; /** D138 : hors frontières en hiver */ froid?: boolean; vers?: [number, number]; trace?: [number, number][]; decalage: number; hommes?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number; hommes: number } }[] = [];
   private now = 0;
+  /** D262 (essai vidéo) : mode de chaque escouade, par rang dans troupes ; image provisoire de l'arme. */
+  consoEssai: { modes: string[]; arme?: HTMLImageElement; t0: number[]; combat?: number; combatXY?: [number, number] } | null = null;
+  private dessinerConsoEssai(g: CanvasRenderingContext2D, px: number, t: number) {
+    const E = this.consoEssai!;
+    // rythmes proposés par EQUILIBRAGE (28/12, non validés) : un mois = 6 s dans la vidéo ; or le jour 1, nourriture
+    // les jours 5, 15 et 25, bois (dehors l'hiver) les jours 10 et 20 ; arme au premier coup d'un combat.
+    // f = flèche (1 : on consomme plus, rouge ; -1 : on consomme moins, verte)
+    type Ev = { r: string; n: number; at: number; f: number; une?: boolean };
+    const base = (f: number): Ev[] => [{ r: "or", n: 2, at: 0.2, f: 0 }, { r: "nourriture", n: 1, at: 1.0, f }, { r: "nourriture", n: 1, at: 3.0, f }, { r: "nourriture", n: 2, at: 5.0, f }];
+    const PLAN: Record<string, Ev[]> = {
+      ville: base(0),
+      ete: base(0),
+      hiver: [{ r: "or", n: 2, at: 0.2, f: 0 }, { r: "nourriture", n: 2, at: 1.0, f: 1 }, { r: "bois", n: 2, at: 2.0, f: 1 }, { r: "nourriture", n: 2, at: 3.0, f: 1 }, { r: "bois", n: 1, at: 4.0, f: 1 }, { r: "nourriture", n: 2, at: 5.0, f: 1 }],
+      retour: base(-1),
+      combat: [{ r: "arme", n: 1, at: 0.4, f: 0 }, { r: "arme", n: 1, at: 2.6, f: 0 }, { r: "arme", n: 1, at: 4.8, f: 0 }],
+    };
+    const MOIS = 6;
+    const VIE = 1.5;
+    const pts: { x: number; y: number; mode: string; t0: number }[] = [];
+    this.troupes.forEach((e, i) => { if (E.modes[i] && !e.mort) pts.push({ x: e.x, y: e.y, mode: E.modes[i], t0: E.t0[i] ?? 0 }); });
+    // au combat, l'escouade n'est plus dans troupes : les pictos partent du centre de la mêlée
+    if (E.combat !== undefined && E.combatXY) pts.push({ x: E.combatXY[0] - 150 * px, y: E.combatXY[1] + 45 * px, mode: "combat", t0: E.combat });
+    pts.forEach((e) => {
+      const mode = e.mode;
+      const t0 = e.t0;
+      for (const L of PLAN[mode] ?? []) {
+        if (t - t0 < L.at) continue;
+        const age = L.une ? t - t0 - L.at : (t - t0 - L.at) % MOIS;
+        if (age > VIE) continue;
+        // retour en ville : la flèche verte seulement le premier mois
+        const fl = mode === "retour" && t - t0 > MOIS ? 0 : L.f;
+        const a = Math.min(1, age * 5, (VIE - age) * 2.5);
+        const x = e.x + 72 * px, y = e.y - 78 * px - age * 20 * px, T = 14 * px;
+        if (L.r === "arme") {
+          if (E.arme?.complete) { g.save(); g.globalAlpha = a; g.drawImage(E.arme, x - 12 * px - T * 1.3, y - T * 1.3, 2.6 * T, 2.6 * T); g.restore(); }
+        } else picto(g, L.r, x - 12 * px, y, T, a, "couleur");
+        g.save();
+        g.globalAlpha = a;
+        g.font = `bold ${17 * px}px Georgia, serif`;
+        g.textAlign = "left";
+        g.textBaseline = "middle";
+        g.lineWidth = 3 * px;
+        g.strokeStyle = "rgba(16,10,20,.9)";
+        const txt = `\u2212${L.n}`;
+        g.fillStyle = "#ff8a7a";
+        g.strokeText(txt, x + 3 * px, y);
+        g.fillText(txt, x + 3 * px, y);
+        if (fl) {
+          // flèche : rouge vers le haut (on consomme plus), verte vers le bas (on consomme moins)
+          const w = g.measureText(txt).width, ax = x + 3 * px + w + 7 * px, h = 6 * px;
+          g.beginPath();
+          if (fl > 0) { g.moveTo(ax - h, y + h * 0.7); g.lineTo(ax + h, y + h * 0.7); g.lineTo(ax, y - h); }
+          else { g.moveTo(ax - h, y - h * 0.7); g.lineTo(ax + h, y - h * 0.7); g.lineTo(ax, y + h); }
+          g.closePath();
+          g.fillStyle = fl > 0 ? "#ff5a4a" : "#7fdc7a";
+          g.lineWidth = 2 * px;
+          g.stroke(); g.fill();
+        }
+        g.restore();
+      }
+    });
+  }
   options: Options = { numeros: false, pictos: true, oiseaux: true, voiles: true, eclaircies: true, meteo: true, profondeur: true, brouillardVivant: true, webgl: true };
   /** C464 : calques pleine carte en WebGL (null : pas de WebGL sur cet appareil, dessin 2D). */
   private gl: CarteGL | null | undefined;
@@ -3269,7 +3331,9 @@ export class AnimatedMap {
     this.gains = this.gains.filter((G) => t - G.t0 < 2.6);
     // D138 : hors de nos frontières en hiver, l'escouade brûle du bois et mange davantage : pastille bois + nourriture
     // dessinée au-dessus du brouillard, sinon la brume la cachait au-dessus d'une région qui n'est pas à nous
-    for (const e of this.troupes) if (e.froid) {
+    // D262 (essai vidéo, rien dans le jeu) : consommation des escouades en pictos négatifs qui montent, chaque
+    // ressource à son rythme ; flèche rouge quand la consommation augmente, verte quand elle baisse
+    for (const e of this.troupes) if (e.froid && !this.consoEssai) {
       const s = 6.5 * px, w = 50 * px, h = 21 * px, x0 = e.x + 4 - w / 2, y0 = e.y - 88 * px;
       g.save();
       g.fillStyle = "rgba(20,28,44,.9)";
@@ -3312,6 +3376,7 @@ export class AnimatedMap {
     }
     // dans la brume, seulement des ombres d'ennemis qui rôdent (dessinées par-dessus le brouillard)
     this.dessinerTroupes?.(g, px, t, "brume");
+    if (this.consoEssai) this.dessinerConsoEssai(g, px, t);
     if (this.selected !== null) {
       const f = this.fiches[this.selected];
       const r = 22 * px;
