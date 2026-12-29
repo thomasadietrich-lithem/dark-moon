@@ -165,6 +165,6 @@ export const DEBLOQUE_AGE: Record<number, { picto: string; nom: string }[]> = {
   1: [{ picto: "nourriture", nom: "Prés" }, { picto: "bois", nom: "Forêts" }],
   2: [{ picto: "argile", nom: "Argile" }, { picto: "epees", nom: "1re escouade" }],
   3: [{ picto: "pierre", nom: "Pierre" }, { picto: "epees", nom: "2e escouade" }],
-  4: [{ picto: "fer", nom: "Fer" }],
+  4: [{ picto: "fer", nom: "Armes" }],
   5: [{ picto: "epees", nom: "3e escouade" }],
 };
