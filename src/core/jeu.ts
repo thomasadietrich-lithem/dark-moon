@@ -103,6 +103,12 @@ export class Jeu {
   joursGardes?: Record<string, number>;
   /** D263 : régions purifiées, comptées pour de bon même si une bande y revient. */
   purifiees?: number[];
+  /** D279 : jours passés par une escouade postée sur chaque terre maudite ; au bout de quelques jours, les morts se relèvent. */
+  campe?: Record<string, number>;
+  /** D279 : dernier jour compté. */
+  campeJour?: number;
+  /** D279 : l'astuce des terres maudites a été montrée. */
+  campeVu?: boolean;
   /** Jours d'hiver passés depuis le début de la partie (objectif « Passer l'hiver sans famine »). */
   joursHiver = 0;
   /** une famine a eu lieu cet hiver (objectif « Passer l'hiver sans famine » raté jusqu'à l'hiver suivant) */

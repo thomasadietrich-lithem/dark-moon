@@ -119,7 +119,7 @@ class Cerveau {
       const pres = (id: number) => nous(id) || map.voisinsTerre(id).some(nous);
       const vivantes = (jeu.bataille.bandes as { pv: number; tuile: number; vers?: number; gardien?: boolean }[]).filter((b) => b.pv > 0 && !b.gardien);
       const oid = this.p.objectifs()[jeu.objectif]?.id;
-      const attente = oid === "tenir" || oid === "final";
+      const attente = oid === "tenir" || oid === "reserve80" || oid === "final";
       if (vivantes.some((b) => pres(b.tuile))) {
         this.premierContact ??= Math.round(j0);
         this.dernierContact = j0;
@@ -166,8 +166,8 @@ class Cerveau {
   private viser(): void {
     const { id, m } = this.mesure();
     this.armee.chasser = id === "bande1" || ["attaque_detruite", "bandes_detruites", "survivre_lune", "aucune_case_isolee", "reprendre", "ennemis_elimines"].includes(m.type ?? "");
-    this.attendre = !!this.profil.immobile && (id === "tenir" || m.type === "survivre_lune");
-    this.armee.casanier = !!this.profil.casanier && (id === "tenir" || m.type === "tenir_lune" || m.type === "bandes_detruites" || m.type === "survivre_lune");
+    this.attendre = !!this.profil.immobile && (id === "tenir" || id === "reserve80" || m.type === "survivre_lune");
+    this.armee.casanier = !!this.profil.casanier && (id === "tenir" || id === "reserve80" || m.type === "tenir_lune" || m.type === "bandes_detruites" || m.type === "survivre_lune");
     this.armee.nids = m.type === "purifier" ? m.regions ?? [] : [];
     this.armee.passage = this.dom.passage();
     this.armee.poster = m.type === "escouade_postee";
@@ -229,6 +229,8 @@ class Cerveau {
           const solde = jeu.production()[k] - jeu.consommation()[k];
           if (jeu.stocks[k] < v && !d.enChantier(k) && (solde <= 0 || (v - jeu.stocks[k]) / solde > (this.profil.calcul ? 2 : 5))) out.push(d.produire(k, true));
         } else if (r !== "or") out.push(d.reunir(k, v, true)); // l'or ne se bâtit pas : il s'épargne
+        // D295 : une échéance courte (remplir la réserve avant la Lune Noire) : on prospecte, comme le ferait un joueur
+        if (id === "reserve80" && jeu.stocks[k] < v) out.push(d.prospecter(k, true), d.produire(k, true));
         out.push(this.epargner({ [k]: v }));
       }
       return out;

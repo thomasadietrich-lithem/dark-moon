@@ -30,6 +30,7 @@ installerRobot({
   animes: () => ({ cases: cartesDbg?.ids ?? [], mesure: mesureEnCours(), bloque: !!cartesDbg?.bloque, notions: cibles.pousseesEnCours(), etat: etatGuide(),
     boutons: [...document.querySelectorAll(".gigote")].map((el) => ({ el, noms: Object.entries(SELECTEURS_ROBOT).filter(([, q]) => el.matches(q)).map(([n]) => n) })) }),
   centreEcran: (id: number) => map.centreEcran(id, cam),
+  noire: () => noireCourante,
   escouades: positions, trameDe: (g: number) => genererRobot(g).trame ?? "sans trame",
 });
 `;

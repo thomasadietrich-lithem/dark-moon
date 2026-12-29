@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { produitAbime, choisirAccident } from "../src/core/production_abimee";
+import { produitAbime, choisirAccident, reparation, REPARATION } from "../src/core/production_abimee";
 import { EV_PRODUCTION } from "../src/data/scenarios/production";
 import { PICTO_SOURCE } from "../src/data/batiments";
 import { Jeu } from "../src/core/jeu";
@@ -50,4 +50,25 @@ test("D200 : l'accident tombe sur un bâtiment tenu, dans sa saison, et chaque �
     // une sortie neutre, sans mort
     assert.ok(e.o.some((o) => o[3]?.role === "neutre" && !o[3]?.morts), e.id);
   }
+});
+
+test("D295 : au chapitre 5, la réserve de nourriture demandée avant la Lune Noire tient dans les réserves du départ", async () => {
+  const { S05 } = await import("../src/data/scenarios/s05");
+  const { CAPACITE_BASE, CAPACITE_PAR_DEPOT } = await import("../src/data/batiments");
+  const s = S05 as unknown as { objectifs: { id: string; delai_lune?: number; mesure: { ressources?: Record<string, number> } }[]; base_depart: Record<string, number>; lune_sang_date: { objectif: string; noire?: boolean; delai_mois: number }[] };
+  const o = s.objectifs[s.objectifs.length - 1];
+  assert.equal(o.id, "reserve80");
+  assert.ok(o.mesure.ressources!.nourriture <= CAPACITE_BASE.nourriture + CAPACITE_PAR_DEPOT.nourriture * s.base_depart.depot_nourriture);
+  // l'objectif se joue avec la date de la Lune Noire connue : elle est posée par l'objectif d'avant
+  const l = s.lune_sang_date.findIndex((x) => x.noire);
+  assert.equal(o.delai_lune, l + 1);
+  assert.equal(s.lune_sang_date[l].objectif, s.objectifs[s.objectifs.length - 2].id);
+});
+
+test("D284 : réparer est un vrai chantier, cher, et jamais payé avec ce que la région ne produit plus", () => {
+  assert.ok(REPARATION.abimee.jours >= 30 && REPARATION.ruine.jours > REPARATION.abimee.jours);
+  assert.deepEqual(reparation("ruine", "nourriture", true).prix, REPARATION.ruine.prix);
+  assert.equal(reparation("ruine", "bois", true).prix.bois, undefined);
+  assert.equal(reparation("ruine", "argile", true).prix.argile, undefined);
+  assert.equal(reparation("ruine", "nourriture", false).prix.argile, undefined);
 });

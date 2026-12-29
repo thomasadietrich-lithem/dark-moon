@@ -157,9 +157,9 @@ let echeanceFrise: number | null = null;
  * noir ; les pleines lunes des 5 mois d'avant s'assombrissent dans l'ordre jusqu'à elle ; le mois venu, elle est noire
  * et son auréole sombre pulse.
  */
-let luneNoire: { jour: number; annonce: number } | null = null;
+let luneNoire: { jour: number; annonce: number; fin?: number } | null = null;
 const NOIRE_MOIS = 150;
-export function poserLuneNoire(v: { jour: number; annonce: number } | null): void {
+export function poserLuneNoire(v: { jour: number; annonce: number; fin?: number } | null): void {
   luneNoire = v;
 }
 /** Vrai si la pleine lune de ce jour (absolu) est la Lune Noire. */
@@ -233,37 +233,55 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
     for (const d0 of pleinesLunes(a)) lunesAbs.push({ d: a * JOURS_AN + d0, sang: sangsA.some((x) => Math.abs(x - d0) < 0.5) });
   }
   const tReel = performance.now() / 1000;
+  // D294 (Thomas, 2026-12-29 12 h 50 : « La lune noire n'apparaît pas sur le calendrier, c'est pénible ») : un disque noir
+  // sur le cadre noir ne se voyait pas, et seule sa première lune était noire. Toute sa durée est maintenant une bande
+  // violette sous les mois, et chacune de ses lunes est cerclée de clair.
+  const lnB = luneNoire && jour >= luneNoire.annonce ? luneNoire : null;
+  if (lnB) {
+    const f0 = Math.max(lnB.jour, base), f1 = Math.min(lnB.fin ?? lnB.jour + 8, base + JOURS_AN);
+    if (f1 > f0) {
+      const r = 7.5 * scale, a0 = Math.max(bx, xa(f0) - r), a1 = Math.min(bx + bw, xa(f1) + r * 0.4);
+      g.save();
+      g.fillStyle = "rgba(104,72,190,0.55)";
+      g.strokeStyle = "rgba(205,188,255,0.95)";
+      g.lineWidth = 1.2 * scale;
+      g.beginPath();
+      g.roundRect(a0, ly - r, a1 - a0, r * 2, r);
+      g.fill();
+      g.stroke();
+      g.restore();
+    }
+  }
   for (const { d: dAbs, sang } of lunesAbs) {
     if (dAbs < base || dAbs >= base + JOURS_AN) continue;
     const xl = xa(dAbs);
     // C465 : Lune Noire et chaîne qui s'assombrit avant elle
     const ln = luneNoire && jour >= luneNoire.annonce ? luneNoire : null;
-    const noire = !!ln && Math.abs(dAbs - ln.jour) < 4;
+    const noire = !!ln && (Math.abs(dAbs - ln.jour) < 4 || (ln.fin !== undefined && dAbs > ln.jour && dAbs < ln.fin));
     const avantN = ln && !noire ? ln.jour - dAbs : -1;
     const sombre = avantN > 0 && avantN <= NOIRE_MOIS ? 0.92 * (1 - avantN / NOIRE_MOIS) + 0.08 : 0;
     if (noire) {
-      const venu = ln!.jour - jour <= 45; // D219 : noire dès que sa date est connue
+      const venu = Math.abs(dAbs - ln!.jour) < 4; // D219 : noire dès que sa date est connue ; la première pulse
       if (venu) {
         // auréole sombre qui pulse
         const pu = 0.5 + 0.5 * Math.sin(tReel * 2.4);
         const R = (10 + 3 * pu) * scale;
         const hg = g.createRadialGradient(xl, ly, 0, xl, ly, R);
-        hg.addColorStop(0, `rgba(4,3,10,${(0.75 + 0.2 * pu).toFixed(2)})`);
-        hg.addColorStop(0.6, `rgba(30,22,60,${(0.35 + 0.2 * pu).toFixed(2)})`);
-        hg.addColorStop(1, "rgba(30,22,60,0)");
+        hg.addColorStop(0, `rgba(190,165,255,${(0.6 + 0.35 * pu).toFixed(2)})`);
+        hg.addColorStop(0.6, `rgba(150,115,255,${(0.3 + 0.3 * pu).toFixed(2)})`);
+        hg.addColorStop(1, "rgba(150,115,255,0)");
         g.fillStyle = hg;
         g.beginPath();
         g.arc(xl, ly, R, 0, Math.PI * 2);
         g.fill();
       }
-      lune(g, xl, ly, 4.6 * scale, 0.5, false, venu ? 1 : 0);
-      if (!venu) {
-        g.strokeStyle = "rgba(8,6,14,0.95)";
-        g.lineWidth = 1.8 * scale;
-        g.beginPath();
-        g.arc(xl, ly, 5.6 * scale, 0, Math.PI * 2);
-        g.stroke();
-      }
+      const rn = (venu ? 5.6 : 4.4) * scale;
+      lune(g, xl, ly, rn, 0.5, false, 1);
+      g.strokeStyle = "#efe8ff";
+      g.lineWidth = (venu ? 1.6 : 1.1) * scale;
+      g.beginPath();
+      g.arc(xl, ly, rn, 0, Math.PI * 2);
+      g.stroke();
       continue;
     }
     if (sombre > 0) {

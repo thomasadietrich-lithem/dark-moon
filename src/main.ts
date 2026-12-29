@@ -30,7 +30,7 @@ function evInfluence(id: string) {
 import { EV_GATEE, GATEE_DES_MISSION, GATEE_EVENEMENT } from "./data/nourriture_gatee";
 import { EV_GENERIQUES } from "./data/scenarios/generiques";
 import { EV_PRODUCTION } from "./data/scenarios/production";
-import { ACCIDENT_DEBUT, REPARATION, choisirAccident, type EffetProduction } from "./core/production_abimee";
+import { ACCIDENT_DEBUT, reparation, choisirAccident, type EffetProduction } from "./core/production_abimee";
 import { ficheDesMorts } from "./sim/morts";
 import { newGame, type Game } from "./core/game";
 import { setLang } from "./i18n/i18n";
@@ -1586,13 +1586,16 @@ const DUREE_TOUR = 12;
  * disponible sur les tuiles comme le brasero ») : sur une case qui a son brasero, la roue propose la Tour de guet.
  * Elle montre les bandes jusqu'à deux cases de distance, même dans la brume.
  */
+/** D284 : mois restants avant qu'une région abîmée guérisse seule. */
+const moisAbimee = (fin: number): number => Math.max(1, Math.ceil((fin - horloge.jour) / 30));
 /** D200 : réparer une région abîmée ou en ruine. */
 function choixReparer(id: number): Choix | null {
   const x = jeu.abimees?.[id];
   if (!x || map.statuts.get(id) !== "possede") return null;
-  const { prix, jours } = REPARATION;
+  const briques = jeu.stocks.argile >= 10 || [...jeu.batiments].some(([t, b]) => t !== id && b.produit === "argile" && b.niveau > 0 && map.statuts.get(t) === "possede");
+  const { prix, jours } = reparation(x.etat, jeu.batiments.get(id)?.produit, briques);
   return {
-    picto: "reparer", style: "couleur", nom: tr("Réparer"), detail: x.etat === "ruine" ? tr("La région ne produit plus rien jusqu'à sa réparation.") : tr("La région produit moitié moins."),
+    picto: "reparer", style: "couleur", nom: tr("Réparer"), detail: x.etat === "ruine" ? tr("La région ne produit plus rien jusqu'à sa réparation.") : x.fin === undefined ? tr("La région produit moitié moins.") : tr("La région produit moitié moins. Sans réparation, elle guérit dans {n} mois.").replace("{n}", String(moisAbimee(x.fin))),
     duree: jours, prix, action: tr("Réparer"),
     valider: () => jeu.lancer({ tuile: id, type: "reparation", debut: horloge.jour, duree: jours }, prix),
   };
@@ -2510,8 +2513,8 @@ function draw(): void {
         SANG_DATE.force = jours;
         lunesEcrites = jours;
         if (noire && horloge.jour >= noire.jour - 0.5) jeu.noireLevee ??= noire.jour;
-        poserLuneNoire(noire);
         noireCourante = noire;
+        poserLuneNoire(noire ? { ...noire, fin: finNoire() ?? undefined } : null);
         // C462 (s03 rév. 32, s05 rév. 34) : les lunes écrites s'ajoutent au calendrier, qui continue (écart minimal en mois)
         const lc = (SC as { lunes_calendrier?: { continuer?: boolean; ecart_min_mois?: number } }).lunes_calendrier;
         // C559 (fil TROUPES, M5 2026-12-22) : pendant « tenir » et la fin, plus de lune du calendrier : la Lune Noire seule
@@ -3766,6 +3769,37 @@ function purificationsDuJour(): void {
     journal.ajouter("info", tr("Foyer purifié"), tr("Plus aucun mort ne sortira de cette région."));
   }
 }
+/**
+ * D279 (Thomas, 2026-12-29 13 h 07 : « Comme règle ») : une escouade qui reste sur une lande maudite ou une région infestée
+ * fait se relever les morts, même sans « Purifier ». Ce sont les mêmes gardiens : les battre purifie la région.
+ * Une escouade blessée ne réveille rien : elle garde le temps de partir. Les régions fermées ou à nous ne comptent pas.
+ */
+const CAMPE_JOURS = 10;
+function reveillerTerresMaudites(): void {
+  // une fois par jour de jeu (combats() tourne plus souvent)
+  const auj = Math.floor(horloge.jour);
+  if (!foyersEnJeu() || jeu.campeJour === auj) return;
+  jeu.campeJour = auj;
+  const B = jeu.bataille, campe: Record<string, number> = {};
+  for (const e of jeu.escouades) {
+    const id = e.tuile, f = foyerSur(id);
+    if (e.vers !== undefined || (e.pv ?? 1) < (e.pvMax ?? 1) * 0.5 || id === map.citadelle || map.fermees.has(id) || map.statuts.get(id)) continue;
+    if (!f && (map.fiches[id]?.biome !== "landes" || (jeu.purifiees ?? []).includes(id) || ((jeu.foyers ?? []) as Foyer[]).some((x) => x.tuile === id))) continue;
+    if (f?.gardiens?.length || B.combats.some((c) => c.tuile === id) || B.bandes.some((b) => b.pv > 0 && (b.tuile === id || b.vers === id))) continue;
+    campe[id] = Math.max(campe[id] ?? 0, (jeu.campe?.[id] ?? 0) + 1);
+    if (campe[id] < CAMPE_JOURS) continue;
+    delete campe[id];
+    if (!f) (jeu.foyers ??= []).push({ tuile: id, force: 1, depuis: horloge.jour });
+    if (!purifier(id)) continue;
+    const c = map.fiches[id], viser = () => cam.focus(c.x, c.y, Math.max(cam.zoom, 2));
+    journal.ajouter("alerte", tr("Les morts se relèvent"), tr("Votre escouade est restée sur une terre maudite."));
+    if (!jeu.campeVu) {
+      jeu.campeVu = true;
+      astuces.ajouterNotions([{ titre: tr("Les morts se relèvent"), texte: tr("Une escouade qui reste sur une lande maudite ou une région infestée réveille des squelettes. Battez-les pour purifier la région."), cibles: [], viser }]);
+    }
+  }
+  jeu.campe = campe;
+}
 /** D263 : une escouade ne traverse pas la brume : elle se lève aussi sur le chemin le plus court vers la région, sans l'éclairer. */
 function ouvrirChemin(r: number): void {
   const avant = new Map<number, number>([[map.citadelle, -1]]), file = [map.citadelle];
@@ -4154,6 +4188,7 @@ function combats(): void {
   dejaPleine = pleine;
   garantirContact(paix);
   verifierPurifications();
+  reveillerTerresMaudites();
   purificationsDuJour();
   const mois = Math.floor(horloge.jour / 30);
   if (mois !== moisApparition) {

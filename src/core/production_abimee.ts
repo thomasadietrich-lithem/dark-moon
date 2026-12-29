@@ -11,7 +11,16 @@ export interface EffetProduction { etat: EtatProduction; mois?: number }
 export interface RegionAbimee { etat: "abimee" | "ruine"; fin?: number }
 export type EvProduction = Evenement & { source: string; saisons?: string[] };
 
-export const REPARATION = { prix: { or: 10, bois: 5 }, jours: 15 };
+/** D284 (Thomas, 2026-12-29 12 h 50 : « la réparation ne devrait pas pouvoir être immédiate », « Faut que le prix de réparation soit très élevé ») ; chiffres du fil EQUILIBRAGE. */
+export const REPARATION: Record<RegionAbimee["etat"], { prix: Record<string, number>; jours: number }> = {
+  abimee: { prix: { or: 40, bois: 15 }, jours: 30 },
+  ruine: { prix: { or: 90, bois: 30, argile: 10 }, jours: 60 },
+};
+/** Jamais payée avec ce que la région produit, ni en briques sans briqueterie en marche : la réparation resterait hors de portée. */
+export function reparation(etat: RegionAbimee["etat"], produit: string | null | undefined, briques: boolean): { prix: Record<string, number>; jours: number } {
+  const { prix, jours } = REPARATION[etat];
+  return { jours, prix: Object.fromEntries(Object.entries(prix).filter(([k]) => k !== produit && (k !== "argile" || briques))) };
+}
 /** Pas d'accident pendant les premiers jours d'une partie : il faut une économie à abîmer. */
 export const ACCIDENT_DEBUT = 90;
 

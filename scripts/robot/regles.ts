@@ -8,6 +8,7 @@ import { ecran } from "./espion";
 import { lire } from "./lecture";
 import { Rythme } from "./rythme";
 import type { Prises } from "./prises";
+import { drawFrise } from "../../src/render/frise";
 
 export const REGLES = {
   fleche_sans_bande: "Une flèche ennemie est dessinée sans sa troupe",
@@ -35,6 +36,7 @@ export const REGLES = {
   calme_trop_long: "Trop longtemps sans ennemi",
   lune_noire_sans_assaut: "La Lune Noire dure, mais aucune bande n'attaque",
   lune_noire_trop_courte: "La Lune Noire s'arrête trop tôt",
+  lune_noire_invisible: "La Lune Noire ne se voit pas sur le calendrier",
   provocation_sans_combat: "Une bande provoquée ne vient pas combattre",
 } as const;
 export type Regle = keyof typeof REGLES;
@@ -159,7 +161,29 @@ export class Controle {
   }
   private noire: { debut: number; assaut: number } | null = null;
   private presses = new Map<number, number>();
+  /**
+   * D294 (Thomas, 2026-12-29 12 h 50 : « La lune noire n'apparaît pas sur le calendrier ») : dès que sa date est connue, on
+   * dessine le calendrier du jeu et on lit ses points : la bande violette de la Lune Noire doit s'y trouver.
+   */
+  private friseVue = -1;
+  private friseNoire(jour: number): void {
+    const n = this.p.noire?.();
+    if (!n || jour < n.annonce + 1 || n.jour - jour > 300 || jour > n.jour + 60 || Math.floor(jour / 5) === this.friseVue) return;
+    const vue = document.querySelector<HTMLCanvasElement>("canvas.frise");
+    if (!vue || !vue.width || !vue.offsetParent) return;
+    this.friseVue = Math.floor(jour / 5);
+    // le robot joue sans dessiner chaque image : on redessine le calendrier avec le code du jeu, sur le même fond sombre
+    const c = document.createElement("canvas"), g = c.getContext("2d")!;
+    c.width = 600; c.height = 120;
+    g.fillStyle = "#2b2a30"; g.fillRect(0, 0, c.width, c.height);
+    drawFrise(g, jour, 600, 0, 2);
+    const px = g.getImageData(0, 0, c.width, c.height).data;
+    let violet = 0;
+    for (let k = 0; k < px.length; k += 4) if (px[k + 2] > 140 && px[k + 2] - px[k + 1] > 60 && px[k + 2] - px[k] > 30) violet++;
+    if (violet < 200) this.signaler("lune_noire_invisible", "", `${violet} points violets sur le calendrier, ${Math.round(n.jour - jour)} jours avant la Lune Noire.`);
+  }
   private luneNoire(jour: number): void {
+    this.friseNoire(jour);
     const jeu = this.p.jeu(), map = this.p.map();
     if (jeu.sansBle) {
       this.noire ??= { debut: jour, assaut: jour };

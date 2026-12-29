@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 81,
+ "revision": 82,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -206,6 +206,25 @@ export const S05: Scenario = {
    },
    "action_attendue": "recherche",
    "delai_jours": 120
+  },
+  {
+   "id": "reserve80",
+   "texte": "Remplir la réserve avant la Lune Noire : 80 /f",
+   "categorie": "eco",
+   "difficulte": 2,
+   "mesure": {
+    "type": "stock",
+    "ressources": {
+     "nourriture": 80
+    }
+   },
+   "si_manque": {
+    "peur": 5,
+    "titre": "La réserve n'est pas pleine",
+    "texte": "La Lune Noire se lève, et la réserve ne contient pas assez de nourriture : la Peur monte."
+   },
+   "action_attendue": "construction",
+   "delai_lune": 3
   }
  ],
  "objectif_final": "Survivre à la Lune Noire",
@@ -1503,6 +1522,9 @@ export const S05: Scenario = {
   "tenir": [
    "arbre",
    "arbre_militaire"
+  ],
+  "reserve80": [
+   "res_nou"
   ]
  },
  "eclaireur_seul": {
@@ -1659,7 +1681,7 @@ export const S05: Scenario = {
    "astuces": [
     {
      "titre": "Nouveau : la Lune Noire",
-     "texte": "Un mois après la recherche Armement II, la Lune Noire se lèvera pour trois mois. Vos terres ne produiront plus rien et des squelettes attaqueront : remplissez vos réserves avant."
+     "texte": "Quatre mois après la recherche Armement II, la Lune Noire se lèvera pour trois mois. Vos terres ne produiront plus rien et des squelettes attaqueront : remplissez vos réserves avant. Le calendrier la montre en violet."
     }
    ],
    "note": "Thomas, 2026-12-24 17 h 10 (D92) : « On avait dit qu'on ferait durer la lune noire plusieurs mois. Le temps d'abattre les bandes de squelettes. » puis « On va la faire durer tant que l'objectif n'a pas été réalisé. Production de blé devient impossible. »"
@@ -1752,7 +1774,7 @@ export const S05: Scenario = {
    "rang": 3,
    "objectif": "tenir",
    "moment": "fin",
-   "delai_mois": 1,
+   "delai_mois": 4,
    "note": "Thomas, 2026-12-22 10 h 21 : la fin se validait dès l'affichage, avant la Lune Noire. « Ajouter tenir jusqu'à la lune noire et à la lune noire abattre 5 squelettes. Mais il faut baisser la pression… Ça reste la campagne tutoriel. » Quatre mois après le début de reprendre, pour la frise qui noircit (Thomas, 21/12 : « 4-5 mois »), mais jamais moins d'un mois après l'ouverture de tenir. 2026-12-24 (D92) : deux mois au moins après l'ouverture de tenir, pour laisser le temps de faire des réserves.",
    "noire": true,
    "dure": {
