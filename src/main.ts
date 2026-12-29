@@ -420,7 +420,7 @@ const maladie = new Maladie({
     son.jouer("revendication");
   },
 });
-const recoltes: { tuile: number; id?: number; picto: string; n: number; t: number; bas?: boolean }[] = [];
+const recoltes: { tuile: number; id?: number; picto: string; n: number; t: number; bas?: boolean; plein?: boolean }[] = [];
 
 function pictoChantier(id: number, ch?: Chantier): string {
   const c = ch ?? jeu.chantierSur(id);
@@ -514,7 +514,8 @@ function choixEscouade(id: number): Choix | null {
   rangDuPicto(rangDe(jeu.rangMilitaire));
   return {
     picto: "epees",
-    nom: `${tr("Escouade")} ${n + 1} / ${max}`,
+    // D277 (Thomas, 29/12) : le compte dit les escouades qu'on a (1 / 2), pas celle qu'on va lever
+    nom: `${tr("Escouades")} ${n} / ${max}`,
     // C255 (Thomas, 2026-12-19 14 h 13) : l'entretien en pictos (or, nourriture, flèche rouge), le prix d'achat en pictos sur la 1re ligne
     detail: `${tr(RANGS[Math.min(2, jeu.rangMilitaire)])} · ${tr("{o} et {n} par mois").replace("{o}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].or)).replace("{n}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].nourriture))}`,
     fleches: [{ picto: "or", haut: false }, { picto: "nourriture", haut: false }],
@@ -982,7 +983,7 @@ function majAnnoncesPrix(): void {
   map.prixAnnonce.clear();
   const jps = horloge.enPause ? 0 : horloge.vitesse * horloge.ralenti;
   for (const e of jeu.escouades) {
-    if (e.vers !== undefined || e.tuile === map.citadelle || escouadeEngagee(e) || map.statuts.get(e.tuile)) continue;
+    if (e.vers !== undefined || e.tuile === map.citadelle || escouadeEngagee(e) || map.statuts.get(e.tuile) || map.fiches[e.tuile]?.biome === "landes") continue;
     if (map.prixAnnonce.has(e.tuile)) continue;
     const p = jeu.presence?.[e.tuile] ?? 0;
     const or = prixPrise(e.tuile).or ?? 0;
@@ -1112,6 +1113,13 @@ function suivrePurifications(dj: number): void {
     }
     if (B.combats.some((k) => k.tuile === c.tuile) || B.bandes.some((b) => b.pv > 0 && b.tuile === c.tuile)) c.debut += dj;
   }
+}
+/** D286 : chantiers qu'une attaque arrête (la purification a sa règle, l'exploration et la revendication ne sont pas des chantiers bâtis). */
+const CHANTIER_ARRETABLE = new Set(["construction", "tour", "brasero", "reparation", "etage"]);
+/** D286 : régions où se tient un combat ou une bande vivante. */
+function regionsAttaquees(): Set<number> {
+  const B = jeu.bataille;
+  return new Set<number>([...B.combats.map((k) => k.tuile), ...B.bandes.filter((b) => b.pv > 0 && b.vers === undefined).map((b) => b.tuile)]);
 }
 function finirPurification(id: number): void {
   const B = jeu.bataille;
@@ -1615,12 +1623,23 @@ function majAbimees(): void {
   }
 }
 /** Ressource abîmée (une flèche) ou en ruine (deux flèches), au-dessus de la région, tant que rien d'autre ne s'y passe. */
-function dessinerAbimees(g: CanvasRenderingContext2D): void {
+function dessinerAbimees(g: CanvasRenderingContext2D, t: number): void {
   for (const [k, x] of Object.entries(jeu.abimees ?? {})) {
     const id = Number(k), b = jeu.batiments.get(id);
     if (!b || map.hidden.has(id) || jeu.chantierSur(id) || jeu.enPause(id)) continue;
     const [sx, sy] = map.centreEcran(id, cam);
-    picto(g, `${x.etat}_${PICTO_SOURCE[b.id] ?? "nourriture"}`, sx, sy - 34 * Math.min(1.6, Math.max(0.8, cam.zoom)), 15, 1, "couleur");
+    // D281 (Thomas, 29/12 : « faire doucement clignoter les malus ») : une respiration lente, jamais éteinte
+    // (déjà refusés : clignotements vifs, D255 et D257) ; chaque région à son rythme pour ne pas battre ensemble
+    const s = 0.5 + 0.5 * Math.sin((t * Math.PI * 2) / 2.6 + id * 1.3);
+    const y = sy - 34 * Math.min(1.6, Math.max(0.8, cam.zoom));
+    g.save();
+    const halo = g.createRadialGradient(sx, y, 0, sx, y, 24);
+    halo.addColorStop(0, `rgba(255,96,70,${(0.32 * s).toFixed(3)})`);
+    halo.addColorStop(1, "rgba(255,96,70,0)");
+    g.fillStyle = halo;
+    g.fillRect(sx - 24, y - 24, 48, 48);
+    g.restore();
+    picto(g, `${x.etat}_${PICTO_SOURCE[b.id] ?? "nourriture"}`, sx, y, 15 * (1 + 0.05 * s), 0.72 + 0.28 * s, "couleur");
   }
 }
 
@@ -2155,6 +2174,9 @@ function majIsolees(pasJ: number): void {
   // stase : les chantiers d'une case isolée n'avancent plus (leur début recule d'autant)
   const iso = new Set(jeu.isolees);
   if (pasJ > 0) for (const c of jeu.chantiers) if (iso.has(c.tuile)) c.debut += pasJ;
+  // D286 : un chantier s'arrête tant que sa région est attaquée, puis reprend où il en était
+  const att = regionsAttaquees();
+  if (pasJ > 0) for (const c of jeu.chantiers) if (!iso.has(c.tuile) && att.has(c.tuile) && CHANTIER_ARRETABLE.has(c.type)) c.debut += pasJ;
   map.isolees = jeu.isolees;
   map.isoleesEnChantier = new Set(jeu.chantiers.filter((c) => iso.has(c.tuile)).map((c) => c.tuile));
 }
@@ -3046,7 +3068,8 @@ function draw(): void {
       const [sx, sy] = posJauge(c);
       // D255 : un chantier d'une région isolée n'avance plus (C491) : signe de pause fixe et la raison
       const isole = (jeu.isolees ?? []).includes(c.tuile);
-      dessinerJauge(ctx, c, pictoChantier(c.tuile, c), sx, sy, jeu.progres(c, horloge.jour), horloge.jour, t, !isole && (horloge.enPause || jeu.enAttente(c, horloge.jour)), isole ? tr("En pause : région isolée") : undefined);
+      const attaque = !isole && CHANTIER_ARRETABLE.has(c.type) && regionsAttaquees().has(c.tuile);
+      dessinerJauge(ctx, c, pictoChantier(c.tuile, c), sx, sy, jeu.progres(c, horloge.jour), horloge.jour, t, !isole && !attaque && (horloge.enPause || jeu.enAttente(c, horloge.jour)), isole ? tr("En pause : région isolée") : attaque ? tr("En pause : région attaquée") : undefined);
     }
     // cases attaquées : pause de production et compte à rebours avant la perte ; bâtiments en feu : jours avant destruction
     for (const id of jeu.contestees ?? []) {
@@ -3073,7 +3096,7 @@ function draw(): void {
       if ((jeu.contestees ?? []).includes(id)) continue;
       dessinerJauge(ctx, { type: "ennemi" } as unknown as Chantier, "epees", sx, sy, v / 100, horloge.jour, t, horloge.enPause);
     }
-    dessinerAbimees(ctx);
+    dessinerAbimees(ctx, t);
     dessinerLieux(ctx);
     for (const s of secretsATrouver()) dessinerSecret(ctx, posSecret(map.centreEcran(s.region, cam), cam.zoom), t);
     dessinerAlerte(ctx, t);
@@ -3287,7 +3310,7 @@ function etatEco(): EtatEco {
   // Thomas (2026-12-23, mission 3 : « trop de ressources en bas à droite », après C512) : en campagne, une ressource
   // absente de la carte et sans stock ne prend pas de place dans la barre
   const absentes = new Set(STOCKS.filter((k) => !surLaCarte(k) && !debloque.has(k) && (jeu.stocks[k] ?? 0) < 1));
-  return { alertes: alertesReserves(), absentes, stocks: jeu.stocks, hiver: dev.etat("hiver") === "cache" ? new Set() : jeu.manqueHiver(), logement: jeu.logement(), sources: jeu.sources(), capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: conso, batiments, moisActuel: moisDu(horloge.jour), chaqueMois, depenses: jeu.depensesAn(), maisons: jeu.base.maisons, sante, parBatiment };
+  return { malus: jeu.malusProduction(), alertes: alertesReserves(), absentes, stocks: jeu.stocks, hiver: dev.etat("hiver") === "cache" ? new Set() : jeu.manqueHiver(), logement: jeu.logement(), sources: jeu.sources(), capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: conso, batiments, moisActuel: moisDu(horloge.jour), chaqueMois, depenses: jeu.depensesAn(), maisons: jeu.base.maisons, sante, parBatiment };
 }
 
 /** La citadelle est posée dès le début de la partie (niveau 1, elle rapporte de l'or). */
@@ -4590,8 +4613,10 @@ function combats(): void {
   if (jeu.recoltesCases.length) {
     const t0 = performance.now() / 1000;
     jeu.recoltesCases.splice(0).forEach((r, i) => {
-      const picto = Object.values(BATIMENT_RESSOURCE).find((x) => x.id === r.batiment)?.picto ?? PICTO_STOCK[r.stock];
-      recoltes.push({ tuile: r.tuile, picto, n: r.n, t: t0 + i * 0.55 }); // C156 : plus espacés (Thomas, 2026-12-18 17 h 29)
+      // D290 : la Forge a l'enclume pour picto, mais ce qu'elle produit vole avec le picto des armes
+      const pb = Object.values(BATIMENT_RESSOURCE).find((x) => x.id === r.batiment)?.picto;
+      const picto = pb && pb !== "forge" ? pb : PICTO_STOCK[r.stock];
+      recoltes.push({ tuile: r.tuile, picto, n: r.n, t: t0 + i * 0.55, plein: r.plein }); // D288 : sur la citadelle, tout l'or du mois (jeu.ts) // C156 : plus espacés (Thomas, 2026-12-18 17 h 29)
       finGains = t0 + i * 0.55;
     });
   }
@@ -4610,7 +4635,8 @@ function combats(): void {
   for (const e of jeu.escouades) {
     // C552 (Thomas, 2026-12-22 10 h 10) : une escouade qui combat ou soutient un combat voisin ne fait rien produire
     if (e.vers !== undefined || e.tuile === map.citadelle || escouadeEngagee(e)) continue;
-    if (!map.statuts.get(e.tuile)) {
+    // D276 (Thomas, 29/12) : pas de baisse du prix sur une lande maudite, qui ne se revendique jamais
+    if (!map.statuts.get(e.tuile) && map.fiches[e.tuile]?.biome !== "landes") {
       jeu.presence ??= {};
       const avant = prixPrise(e.tuile).or ?? 0;
       jeu.presence[e.tuile] = (jeu.presence[e.tuile] ?? 0) + dj;
@@ -5582,7 +5608,8 @@ function escouadeEngagee(e: { tuile: number; vers?: number }): boolean {
  */
 function alertesReserves(): { reserves: boolean; logis: boolean } {
   const n = SC.mission;
-  return { reserves: !n || n >= 2, logis: !n || n >= 3 };
+  // D269 (Thomas, 29/12 : 19 habitants pour 10 places au chapitre 2, sans alerte) : logement dès le chapitre 2 aussi
+  return { reserves: !n || n >= 2, logis: !n || n >= 2 };
 }
 
 /** C551 : bannières « Attaque surprise » posées sur la carte (4 s). */
@@ -5924,8 +5951,9 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
     // une case seule = son centre, et le chevron monte au-dessus de la jauge de chantier s'il y en a une
     const surCase = (lf as { case?: boolean }).case === true && ctf !== null;
     let [sx, sy] = surCase ? map.centreEcran(ctf!, cam) : [cam.rx + cam.rw / 2 + (lf.x * 0.8 - cam.cx) * cam.k, cam.ry + cam.rh / 2 + (lf.y * 0.8 - cam.cy) * cam.k];
-    if (ctf !== null && jeu.chantierSur(ctf)) sy -= 44;
+    // D267 : le robot lit la case visée, avant que le chevron monte au-dessus d'une jauge (sinon il lit la case du dessus)
     flecheDbg = [sx, sy];
+    if (ctf !== null && jeu.chantierSur(ctf)) sy -= 44;
     const m = 70;
     // à l'écart de la colonne Royaume / Influence à droite et des bandeaux du haut et du bas
     const x0 = cam.rx + m, x1 = cam.rx + cam.rw - 170, y0 = cam.ry + 120, y1 = cam.ry + cam.rh - 110;
@@ -6562,6 +6590,31 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       g.fillRect(hx - 26 * px, y - 26 * px, 52 * px, 52 * px);
       g.restore();
       picto(g, r.picto, p.x - 11 * px, y, 15 * px, al, "couleur");
+      // D292 : réserve pleine, la récolte est perdue : croix rouge sur le picto et « Réserve pleine » au lieu du « +N »
+      if (r.plein) {
+        g.save();
+        g.globalAlpha = al;
+        g.lineCap = "round";
+        for (const [w, c] of [[6.5, "rgba(10,8,16,.9)"], [3.2, "#ff5b4d"]] as const) {
+          g.lineWidth = w * px;
+          g.strokeStyle = c;
+          g.beginPath();
+          g.moveTo(p.x - 21 * px, y - 10 * px); g.lineTo(p.x - 1 * px, y + 10 * px);
+          g.moveTo(p.x - 1 * px, y - 10 * px); g.lineTo(p.x - 21 * px, y + 10 * px);
+          g.stroke();
+        }
+        g.font = `bold ${Math.round(14 * px)}px Georgia, serif`;
+        g.textAlign = "left";
+        g.textBaseline = "middle";
+        g.lineWidth = 4 * px;
+        g.strokeStyle = "rgba(10,8,16,.9)";
+        const pl = tr("Réserve pleine");
+        g.strokeText(pl, p.x + 6 * px, y);
+        g.fillStyle = "#ffb4a0";
+        g.fillText(pl, p.x + 6 * px, y);
+        g.restore();
+        continue;
+      }
       g.save();
       g.globalAlpha = al;
       g.font = `bold ${Math.round(17 * px)}px Georgia, serif`;
@@ -7032,6 +7085,10 @@ setInterval(sauver, 4000);
 window.addEventListener("pagehide", sauver);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
+    // D296 (Thomas, 29/12 : « La mise en veille devrait mettre le jeu sur pause ») : veille ou appli en arrière-plan =
+    // pause du joueur ; elle reste au retour, jusqu'à ce qu'il relance (le son se coupe dans son.ts, et une image ne
+    // fait jamais avancer le temps de plus de 0,1 s : rien n'est rattrapé)
+    horloge.enPause = true;
     sauver();
     void stats.flush();
   }

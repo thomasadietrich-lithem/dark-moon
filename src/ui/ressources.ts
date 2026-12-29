@@ -64,6 +64,8 @@ export interface EtatEco {
   depenses: Record<Stock, { poste: string; v: number }[]>;
   /** C591 : ce que produit chaque type de bâtiment ce mois-ci (nombre, total sur tous les niveaux). */
   parBatiment?: Record<Stock, { id: string; nom: string; n: number; v: number }[]>;
+  /** D275 : ce que chaque cause retire à la production du mois. */
+  malus?: Record<Stock, { poste: string; v: number }[]>;
   /** C591 : nombre de Maisons. */
   maisons?: number;
   /** C591 : santé du mois dernier (malades et maladies : pas encore dans le jeu, 0). */
@@ -266,7 +268,8 @@ export class BarreRessources {
         jg.appendChild(fill);
         b.append(dessin(PICTO_STOCK[k], 30, 1), jg, nb);
       }
-      b.onclick = () => this.ouvrir(apart ? null : k);
+      // D287 (Thomas, 29/12) : la population ouvre l'onglet Population, pas l'économie générale
+      b.onclick = () => this.ouvrir(apart && k !== "population" ? null : k);
       this.root.appendChild(b);
       if (k === "population") {
         const sep = document.createElement("span");
@@ -741,6 +744,9 @@ export class BarreRessources {
       this.tableau([tr("Ce qui produit"), tr("Nombre"), tr("Chaque mois")], prod.map((b) => ({ p: PICTO_BATIMENT[b.id] ?? PICTO_STOCK[s], nom: tr(b.nom), v: [String(b.n), `+${fmt(b.v)}`], cls: "gain" })), tr("Aucun bâtiment")),
       this.tableau([tr("Où elle part"), tr("Chaque mois")], (e.chaqueMois[s] ?? []).map((x) => ({ p: PICTO_POSTE[x.poste] ?? PICTO_STOCK[s], nom: tr(x.poste), v: [`−${fmt(x.v)}`], cls: "perte" }))),
     );
+    // D275 : les malus de production, sous les deux tableaux, seulement s'il y en a
+    const ml = e.malus?.[s] ?? [];
+    if (ml.length) this.corps.appendChild(this.tableau([tr("Production perdue"), tr("Chaque mois")], ml.map((x) => ({ p: PICTO_STOCK[s], nom: tr(x.poste), v: [`−${fmt(x.v)}`], cls: "perte" }))));
   }
 
   /** D22 (Thomas, 2026-12-23 18 h 13) : les courbes reviennent sous le tableau validé. */

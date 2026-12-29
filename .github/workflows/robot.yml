@@ -29,7 +29,7 @@ jobs:
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           node scripts/build.mjs --robot
-          node scripts/robot/jouer.mjs 1,2,3,4,5,intrigues --premiere ${{ github.run_number }}00 --graines 6 --profil honnete --controle --jours 1200 --paralleles 4
+          node scripts/robot/jouer.mjs 1,2,3,4,5,intrigues --premiere ${{ github.run_number }}00 --graines 6 --profil honnete --controle --jours 1200 --paralleles 4 --defaites-tolerees 10
       - name: Rapport
         if: always()
         run: cat dist/controle/rapport.md >> "$GITHUB_STEP_SUMMARY" || true

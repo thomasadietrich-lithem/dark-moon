@@ -42,7 +42,7 @@ export const BATIMENT_RESSOURCE: Record<string, Batiment> = {
   bois: { id: "scierie", nom: "Scierie", picto: "bois", produit: "bois", niveaux: 3, detail: "Bois" },
   argile: { id: "briqueterie", nom: "Briqueterie", picto: "argile", produit: "argile", niveaux: 3, detail: "Briques" },
   pierre: { id: "carriere", nom: "Carrière", picto: "pierre", produit: "pierre", niveaux: 3, detail: "Pierre" },
-  fer: { id: "mine", nom: "Forge", picto: "fer", produit: "fer", niveaux: 3, detail: "Armes" },
+  fer: { id: "mine", nom: "Forge", picto: "forge", produit: "fer", niveaux: 3, detail: "Armes" },
 };
 export const MAISONS: Batiment = { id: "maisons", nom: "Maisons", picto: "maison", produit: "population", niveaux: 5, detail: "Habitants et or" };
 /**
@@ -159,7 +159,7 @@ export function prixBatiment(b: Batiment, n: number): Prix {
       depot_bois: [{ bois: 12 }, { bois: 12 }, { bois: 15, argile: 5 }, { bois: 25, pierre: 5 }],
       depot_argile: [{ bois: 12 }, { bois: 12 }, { bois: 20, pierre: 5 }, { bois: 30, pierre: 8 }],
       depot_pierre: [{ bois: 12 }, { bois: 12 }, { bois: 20, argile: 6 }, { bois: 30, argile: 10 }],
-      depot_fer: [{ bois: 12 }, { bois: 12 }, { bois: 20, pierre: 10 }, { bois: 30, pierre: 15 }],
+      depot_fer: [{ bois: 12 }, { bois: 12 }, { bois: 20, argile: 10 }, { bois: 30, argile: 15 }], // D291 : la réserve d'armes en briques
     };
     return (DEPOTS[b.id] ?? DEPOTS.depot_nourriture)[Math.min(3, n)];
   }
@@ -177,8 +177,13 @@ export function prixNiveau(n: number): Prix {
 }
 /** Production par mois d'un bâtiment de niveau n. */
 // scierie : 4 de bois par niveau au lieu de 6 (Thomas, 2026-12-17 : « réduis la production de bois d'une scierie »)
-export const productionNiveau = (b: Batiment | { produit: Stock | null }, n: number): number =>
-  b.produit === "population" ? 10 * n : b.produit === "or" ? 5 : (PROD_PAR_NIVEAU[b.produit ?? ""] ?? 6) * n;
+export const productionNiveau = (b: Batiment | { produit: Stock | null; id?: string }, n: number): number =>
+  b.produit === "population" ? 10 * n : b.produit === "or" ? 5 : ("id" in b && b.id === "elevage" ? PROD_ELEVAGE : PROD_PAR_NIVEAU[b.produit ?? ""] ?? 6) * n;
+/**
+ * D273 (Thomas, 2026-12-29 : « baisser la production de viande par élevage pour la rendre moins compétitive, vu qu'elle
+ * produit toute l'année. Il faut la mettre à 4. voire 3. ») : nourriture par niveau d'Élevage (Champs : 6, mais rien en hiver).
+ */
+export const PROD_ELEVAGE = 4;
 // briques, pierre, fer : bien plus lents et en plus petite quantité (Thomas, 2026-12-17 20 h 24)
 const PROD_PAR_NIVEAU: Record<string, number> = { nourriture: 6, bois: 4, argile: 3, pierre: 2, fer: 1 };
 /**

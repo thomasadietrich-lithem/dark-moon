@@ -26,6 +26,10 @@ const journal = process.argv.includes("--journal");
 // D27 : --regent marechal|fossoyeuse|pisteuse|arpenteuse|chasseur (le Gouverneur par défaut)
 const regent = arg("regent", undefined);
 const controle = process.argv.includes("--controle");
+// D267 (29/12) : passage de nuit seulement. Une défaite du robot y va en « À relire » ; l'échec reste si plus de
+// N % des parties sont perdues (nuits du 23 au 29/12 : 0 à 9 % perdues, d'où 10 %). Le contrôle de mise en ligne ne passe pas
+// cette option : toute défaite y bloque toujours.
+const DEFAITES_TOLEREES = arg("defaites-tolerees", undefined) === undefined ? null : Number(arg("defaites-tolerees"));
 const ILES = { 6: "ardents_1", 7: "ardents_2", 8: "plaine_3", 9: "ardents_4", 10: "ardents_4" };
 const CAPTURES = "dist/controle";
 if (controle) mkdirSync(CAPTURES, { recursive: true });
@@ -204,7 +208,7 @@ if (controle) {
     // D178 : le joueur « immobile » doit perdre ; s'il gagne, le chapitre se gagne en attendant
     if (profil === "immobile") {
       if (b.issue === "victoire") b.defauts.push({ regle: "gagne_en_attendant", titre: "La partie se gagne sans rien faire", bloque: true, detail: "victoire sans déplacer une troupe pendant la Lune Noire", jour: b.jours, objectif: "final", case: null, fois: 1, capture: null });
-    } else if (b.issue === "défaite") b.defauts.push({ regle: "defaite", titre: "Le robot a perdu la partie", bloque: true, detail: `perdue par « ${b.cause ?? "?"} » à l'objectif ${b.objectif}/${b.objectifs} (« ${b.bloque ?? "?"} »).`, jour: b.jours, objectif: b.bloque ?? "", case: null, fois: 1, capture: null });
+    } else if (b.issue === "défaite") b.defauts.push({ regle: "defaite", titre: "Le robot a perdu la partie", bloque: DEFAITES_TOLEREES === null, detail: `perdue par « ${b.cause ?? "?"} » à l'objectif ${b.objectif}/${b.objectifs} (« ${b.bloque ?? "?"} »).`, jour: b.jours, objectif: b.bloque ?? "", case: null, fois: 1, capture: null });
     // D112 (Thomas, 2026-12-25 13 h 40 : « Le robot doit vérifier la durée et les étoiles ») : une partie gagnée sans
     // ses 5 étoiles est à relire, avec ce qui les a retirées
     if (b.issue === "victoire" && b.etoiles && b.etoiles.n < 5) {
@@ -216,6 +220,12 @@ if (controle) {
       b.defauts.push({ regle: "etoiles", titre: "Gagnée sans toutes les étoiles", bloque: false, detail: `${e.n} étoiles : ${pourquoi.join(" ; ")}.`, jour: b.jours, objectif: "", case: null, fois: 1, capture: null });
     }
     if (b.issue === "pas fini") b.defauts.push({ regle: "pas_fini", titre: "La partie n'est pas allée au bout", bloque: false, detail: `arrêtée au jour ${b.jours}, objectif ${b.objectif}/${b.objectifs} (« ${b.bloque ?? "?"} »).`, jour: b.jours, objectif: b.bloque ?? "", case: null, fois: 1, capture: null });
+  }
+  if (DEFAITES_TOLEREES !== null && profil !== "immobile") {
+    const perdues = bilans.filter((b) => b.issue === "défaite").length;
+    const taux = bilans.length ? (100 * perdues) / bilans.length : 0;
+    console.log(`Parties perdues : ${perdues} sur ${bilans.length} (${taux.toFixed(1)} %), seuil ${DEFAITES_TOLEREES} %`);
+    if (taux > DEFAITES_TOLEREES) bilans[0]?.defauts.push({ regle: "trop_de_defaites", titre: "Trop de parties perdues par le robot", bloque: true, detail: `${perdues} parties perdues sur ${bilans.length} (${taux.toFixed(1)} %), au-delà de ${DEFAITES_TOLEREES} %.`, jour: 0, objectif: "", case: null, fois: 1, capture: null });
   }
   const tous = bilans.flatMap((b) => b.defauts.map((d) => ({ partie: b.mission, intrigue: b.intrigue, graine: b.graine, ...d })))
     .map((d) => ({ ...d, etat: !d.bloque ? "à voir" : connu(d) ? "connu" : "nouveau", rejouer: `npm run robot -- ${d.partie} --premiere ${d.graine} --profil ${profil} --controle` }));

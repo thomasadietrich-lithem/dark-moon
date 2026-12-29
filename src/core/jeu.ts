@@ -432,7 +432,7 @@ export class Jeu {
     const hiver = moisHiver(this.moisEnCours) && !this.sansHiver;
     return (hiver && (b.id === "champs" || b.id === "pecheurs")) || (this.sansBle && b.id === "champs") || this.sansProduction || this.enPause(tuile) || this.abimees?.[tuile]?.etat === "ruine";
   }
-  recoltesCases: { tuile: number; batiment: string; stock: Stock; n: number }[] = [];
+  recoltesCases: { tuile: number; batiment: string; stock: Stock; n: number; plein?: boolean }[] = [];
   /** C151 : ce que la citadelle a consommé ce mois, pour l'afficher au-dessus d'elle */
   consoCitadelle: { stock: Stock; n: number }[] = [];
   productionParCase(): { tuile: number; batiment: string; stock: Stock; n: number }[] {
@@ -446,6 +446,34 @@ export class Jeu {
       if (n > 0) out.push({ tuile, batiment: b.id, stock: b.produit, n });
     }
     return out;
+  }
+
+  /**
+   * D275 (Thomas, 29/12 : « faire apparaître dans les menus d'économie les malus de production ») : ce que chaque cause
+   * retire au mois, par ressource. Même calcul que production(), cause par cause, dans cet ordre.
+   */
+  malusProduction(): Record<Stock, { poste: string; v: number }[]> {
+    const r = Object.fromEntries(STOCKS.map((k) => [k, [] as { poste: string; v: number }[]])) as Record<Stock, { poste: string; v: number }[]>;
+    const ajoute = (k: Stock, poste: string, v: number) => {
+      if (v <= 0) return;
+      const x = r[k].find((y) => y.poste === poste);
+      if (x) x.v += v; else r[k].push({ poste, v });
+    };
+    const hiver = moisHiver(this.moisEnCours);
+    for (const [tuile, b] of this.batiments) {
+      if (!b.produit || b.niveau <= 0) continue;
+      const base = Math.round(productionNiveau(b, b.niveau)) + (b.id === "champs" ? this.moulin : 0);
+      if ((hiver && !this.sansHiver && (b.id === "champs" || b.id === "pecheurs")) || (this.sansBle && b.id === "champs") || this.sansProduction) { ajoute(b.produit, "Saison sans récolte", base); continue; }
+      if (this.enPause(tuile)) { ajoute(b.produit, "Régions isolées ou attaquées", base); continue; }
+      const corr = (this.bataille.corruption[tuile] ?? 0) >= 50;
+      const apresCorr = Math.round(productionNiveau(b, b.niveau) * (corr ? 0.5 : 1)) + (b.id === "champs" ? this.moulin : 0);
+      ajoute(b.produit, "Régions corrompues", base - apresCorr);
+      const ab = this.abimees?.[tuile];
+      ajoute(b.produit, ab?.etat === "ruine" ? "Régions en ruine" : "Régions abîmées", apresCorr - produitAbime(apresCorr, ab, this.moisEnCours));
+    }
+    const p = this.production();
+    for (const k of STOCKS) if (k !== "or" && k !== "population") ajoute(k, "Réserve pleine", Math.min(p[k], this.stocks[k] + p[k] - this.capacite(k)));
+    return r;
   }
 
   production(hiverForce?: boolean): Record<Stock, number> {
@@ -1055,7 +1083,11 @@ export class Jeu {
     if (mois > this.dernierMois) {
       for (let m = this.dernierMois; m < mois; m++) {
         this.moisEnCours = m;
-        this.recoltesCases.push(...this.productionParCase());
+        // D288 : la citadelle montre tout l'or du mois (impôt, maisons, tribut compris), calculé comme unMois()
+        const orMois = Math.round(this.production().or);
+        // D292 (Thomas, 29/12 : « +1 de fer alors que mon stock était plein ») : réserve déjà pleine = production bloquée
+        this.recoltesCases.push(...this.productionParCase().map((r) => r.batiment === "citadelle" && r.stock === "or" ? { ...r, n: Math.max(r.n, orMois) } :
+          r.stock !== "or" && r.stock !== "population" && this.stocks[r.stock] >= this.capacite(r.stock) ? { ...r, plein: true } : r));
         this.unMois();
       }
       this.moisEnCours = mois;

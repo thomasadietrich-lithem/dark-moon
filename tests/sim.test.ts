@@ -1773,3 +1773,11 @@ test("D263 : purifier les régions infestées, une région faite reste comptée"
   assert.equal(o.but, 3);
   assert.deepEqual([o.mesure(e([])), o.mesure(e([24, 99])), o.mesure(e([42, 7, 24]))], [0, 1, 3]);
 });
+
+test("D273 : l'Élevage donne 4 nourriture par niveau, les Champs 6", async () => {
+  const { productionNiveau, BATIMENT_RESSOURCE } = await import("../src/data/batiments");
+  const el = Object.values(BATIMENT_RESSOURCE).find((b) => b.id === "elevage")!;
+  const ch = Object.values(BATIMENT_RESSOURCE).find((b) => b.id === "champs")!;
+  assert.equal(productionNiveau(el, 2), 8);
+  assert.equal(productionNiveau(ch, 2), 12);
+});

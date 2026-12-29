@@ -1,5 +1,9 @@
 # Journal des versions
 
+## Prochain export
+- D286 : un chantier s'arrête tant que sa région est attaquée (combat ou bande sur place) et reprend là où il en était ; « En pause : région attaquée » sur sa jauge.
+
+- D267 (29/12) : contrôle de nuit du robot, une partie perdue va en « À relire » ; il n'échoue plus que si plus de 10 % des parties sont perdues. Le contrôle de mise en ligne ne change pas.
 ## 0.0.465
 
 - D246, D248, D258 (accord de Thomas, 28/12 17 h 32) : figurines v6, 16 orientations pour toutes les troupes et les ennemis, élan, coup et garde en mêlée, squelettes équipés selon le niveau de la bande (mains nues au niveau 1, armure au niveau 5). Fluidité mesurée sur téléphone simulé : pas d'écart.
