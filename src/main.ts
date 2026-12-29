@@ -779,6 +779,8 @@ function versEcran(mx: number, my: number): [number, number] {
   return [cam.rx + cam.rw / 2 + (mx - cam.cx) * cam.k, cam.ry + cam.rh / 2 + (my - cam.cy) * cam.k];
 }
 
+/** D293 : hauteur dont l'écu de chaque escouade est monté au-dessus de la pile de consommation (px d'écran). */
+const ecuLeve = new Map<number, number>();
 /** Rayon de l'écu, en pixels d'écran (≈ 48 px de diamètre, quel que soit le zoom). */
 const ECU_R = 24;
 
@@ -793,6 +795,15 @@ function ecuEcran(e: Escouade): [number, number, boolean] | null {
   const b = boiteEscouade(rangDe(jeu.rangMilitaire), p.x, p.y);
   let [sx, sy] = versEcran(p.x, b.y0);
   sy -= ECU_R + 8;
+  // D293 : quand des pictos de consommation s'empilent au-dessus du tissu, l'écu monte au-dessus d'eux, en douceur
+  // (seulement si la pile touche l'écu : au zoom proche, elle est assez à droite pour qu'il reste en place)
+  const n = map.consoEssai?.length ?? consoVue(e.id, performance.now() / 1000)?.length ?? 0;
+  const [pxs, pys] = versEcran(p.x + 23.5, p.y - 41);
+  const gene = Math.abs(pxs - sx) < ECU_R + 34;
+  const vise = n && gene ? Math.max(0, sy + ECU_R + 4 - (pys - 15 - 25 * (n - 1) - 11)) : 0;
+  const h = (ecuLeve.get(e.id) ?? 0) + (vise - (ecuLeve.get(e.id) ?? 0)) * 0.18;
+  ecuLeve.set(e.id, Math.abs(h - vise) < 0.3 ? vise : h);
+  sy -= h;
   const haut = cam.ry + ECU_R + 70, bas = cam.ry + cam.rh - ECU_R - 70;
   const dessous = sy < haut;
   if (dessous) sy = versEcran(p.x, b.y1)[1] + ECU_R + 10;
