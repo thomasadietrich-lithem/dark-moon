@@ -5924,8 +5924,9 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
     // une case seule = son centre, et le chevron monte au-dessus de la jauge de chantier s'il y en a une
     const surCase = (lf as { case?: boolean }).case === true && ctf !== null;
     let [sx, sy] = surCase ? map.centreEcran(ctf!, cam) : [cam.rx + cam.rw / 2 + (lf.x * 0.8 - cam.cx) * cam.k, cam.ry + cam.rh / 2 + (lf.y * 0.8 - cam.cy) * cam.k];
-    if (ctf !== null && jeu.chantierSur(ctf)) sy -= 44;
+    // D267 : le robot lit la case visée, avant que le chevron monte au-dessus d'une jauge (sinon il lit la case du dessus)
     flecheDbg = [sx, sy];
+    if (ctf !== null && jeu.chantierSur(ctf)) sy -= 44;
     const m = 70;
     // à l'écart de la colonne Royaume / Influence à droite et des bandeaux du haut et du bas
     const x0 = cam.rx + m, x1 = cam.rx + cam.rw - 170, y0 = cam.ry + 120, y1 = cam.ry + cam.rh - 110;
@@ -7032,6 +7033,10 @@ setInterval(sauver, 4000);
 window.addEventListener("pagehide", sauver);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
+    // D296 (Thomas, 29/12 : « La mise en veille devrait mettre le jeu sur pause ») : veille ou appli en arrière-plan =
+    // pause du joueur ; elle reste au retour, jusqu'à ce qu'il relance (le son se coupe dans son.ts, et une image ne
+    // fait jamais avancer le temps de plus de 0,1 s : rien n'est rattrapé)
+    horloge.enPause = true;
     sauver();
     void stats.flush();
   }
