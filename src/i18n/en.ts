@@ -1463,7 +1463,6 @@ export const EN: Record<string, string> = {
   "Ils servent aussi à situer votre niveau parmi les joueurs, sans dire qui vous êtes.": "They also help show how you compare with other players, without saying who you are.",
   "Top": "Top",
   "Comparé aux autres joueurs": "Compared with other players",
-  "Comparé à nos parties de référence": "Compared with our reference games",
   "pas encore en jeu": "not in play yet",
   "Un numéro tiré au hasard remplace votre nom. Aucune adresse, aucun contact, aucune publicité.": "A random number replaces your name. No address, no contact details, no advertising.",
   "Vous pourrez changer d'avis à tout moment dans Paramètres > Jeu.": "You can change your mind at any time in Settings > Game.",

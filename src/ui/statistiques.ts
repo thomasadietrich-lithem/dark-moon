@@ -176,7 +176,7 @@ export function statsFinHtml(s: StatsPartie, cause: string | null, place: Place 
   const rec = Object.keys(PICTO).filter((k) => (s.produit[k] ?? 0) > 0).map((k) => `<div><span data-pt="${PICTO[k]}"></span>${nb(s.produit[k])}</div>`);
   return `<div class="stf"><div class="bl crb"><div class="pil">${l.map((k, i) => `<button data-serie="${k}"${i ? "" : ' class="on"'}>${tr(NOM[k])}</button>`).join("")}<span class="leg">${legende(s, l[0])}</span></div><div class="gr">${graphe(s, l[0], cause === "faction")}</div></div>
 <div class="bl chf">${chf.map(([a, b]) => `<div><b>${a}</b><span>${tr(b)}</span></div>`).join("")}</div>
-<div class="bl prd"><div class="tit">${tr("Production totale")}${place ? `<span>${tr("Top")} ${place.top} % · ${tr(place.joueurs ? "Comparé aux autres joueurs" : "Comparé à nos parties de référence")}</span>` : ""}</div><div class="rec">${rec.join("")}</div></div></div>`;
+<div class="bl prd"><div class="tit">${tr("Production totale")}${place ? `<span>${tr("Top")} ${place.top} %${place.joueurs ? ` · ${tr("Comparé aux autres joueurs")}` : ""}</span>` : ""}</div><div class="rec">${rec.join("")}</div></div></div>`;
 }
 
 export function brancherStats(fin: HTMLElement, s: StatsPartie, cause: string | null): void {
