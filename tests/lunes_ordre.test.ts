@@ -45,7 +45,9 @@ for (const sc of [S01, S02, S03, S04, S05] as unknown as Sc[]) {
   test(`lunes ${sc.id} : un objectif qui cite une lune de sang ou la Lune Noire a sa lune écrite`, () => {
     for (const o of sc.objectifs) {
       if (!/lune (de sang|noire)/i.test(o.texte)) continue;
-      assert.ok(lunes.some((l) => l.objectif === o.id || l.pas_avant?.objectif === o.id), `« ${o.texte} » : aucune lune ne l'attend`);
+      // D295 : ou bien l'objectif s'arrête au lever de cette lune (« delai_lune »)
+      const dl = (o as { delai_lune?: number }).delai_lune;
+      assert.ok(lunes.some((l) => l.objectif === o.id || l.pas_avant?.objectif === o.id || (dl !== undefined && l.rang === dl)), `« ${o.texte} » : aucune lune ne l'attend`);
     }
   });
 }

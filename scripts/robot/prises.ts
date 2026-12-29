@@ -48,6 +48,8 @@ export interface Prises {
   /** Ce que l'objectif anime en ce moment, tel que la page le montre. */
   animes(): { cases: number[]; mesure: MesureGuide | undefined; bloque: boolean; notions: string[]; etat: EtatGuide; boutons: { el: Element; noms: string[] }[] };
   centreEcran(id: number): [number, number];
+  /** D294 : la Lune Noire posée au calendrier, quand sa date est connue. */
+  noire?(): { jour: number; annonce: number } | null;
   escouades(): Map<number, { x: number; y: number; vers?: [number, number] }>;
   /** Intrigue tirée par une graine de partie libre. */
   trameDe(graine: number): string;

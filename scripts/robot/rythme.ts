@@ -8,7 +8,7 @@ import type { Prises } from "./prises";
 export const CONTACT_MAX = 90, CALME_MAX = 75;
 const FIN_PAIX = 360;
 /** Objectifs d'attente voulue : le calme n'y compte pas. */
-const ATTENTE = new Set(["tenir"]);
+const ATTENTE = new Set(["tenir", "reserve80"]);
 
 export class Rythme {
   premier: number | null = null;

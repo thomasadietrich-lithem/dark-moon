@@ -249,15 +249,18 @@ export class AnimatedMap {
       g.strokeText(txt, x + 3 * px, y); g.fillText(txt, x + 3 * px, y);
       g.restore();
     };
-    // D293 (Thomas, 29/12 : « précisément au-dessus ou en dessous en cas d'inversion du drapeau ») : la pile se pose
-    // juste au-dessus du tissu de l'étendard, à côté de la pastille de lune (qui coiffe la hampe), une place fixe par
-    // ressource (de haut en bas : or, nourriture, bois). Étendard tourné (tissu à gauche) : la pile passe sous les pieds.
-    // Repères de l'image d'escouade (rangs 1 à 3, art/export/escouades) : hampe à +4,5, haut du tissu à −34 unités.
-    for (const e of this.troupes) for (const c of this.consoEssai ?? e.conso ?? []) {
-      const rang = c.r === "or" ? 0 : c.r === "bois" ? 2 : 1;
-      if (this.consoAncien) un(e.x + 112 * px, e.y + (-112 + rang * 25) * px, c.r, c.n, c.rouge, c.age);
-      else if (e.etendardGauche) un(e.x + 18 * px, e.y + (30 + rang * 25) * px, c.r, c.n, c.rouge, c.age);
-      else un(e.x + 4.5 + 53 * px, e.y - 34 + (-28 - (2 - rang) * 25) * px, c.r, c.n, c.rouge, c.age);
+    // D293 (Thomas, 29/12 : « précisément au-dessus ou en dessous en cas d'inversion du drapeau ») : la pile est
+    // centrée sur l'axe du tissu de l'étendard et collée à lui, à tous les zooms (repères en unités de carte, tirés de
+    // l'escouade dessinée, mesurés à l'écran : axe du tissu à +23,5, haut du tissu à −41, point de l'escouade à 0). Les pictos s'empilent dans l'ordre
+    // où ils sont arrivés, le plus ancien contre le tissu. L'écu (main.ts) monte d'autant pour laisser la place.
+    // Étendard tourné (tissu à gauche de la hampe) : même centrage, la pile passe sous les pieds.
+    for (const e of this.troupes) {
+      const l = [...(this.consoEssai ?? e.conso ?? [])].sort((a, b) => b.age - a.age);
+      l.forEach((c, i) => {
+        if (this.consoAncien) { const rang = c.r === "or" ? 0 : c.r === "bois" ? 2 : 1; un(e.x + 112 * px, e.y + (-112 + rang * 25) * px, c.r, c.n, c.rouge, c.age); return; }
+        if (e.etendardGauche) un(e.x - 23.5, e.y + (26 + i * 25) * px, c.r, c.n, c.rouge, c.age);
+        else un(e.x + 23.5, e.y - 41 - (15 + i * 25) * px, c.r, c.n, c.rouge, c.age);
+      });
     }
     for (const c of this.consoCombats) un(c.x - 150 * px, c.y + 45 * px, "armes2", c.n, false, c.age);
   }

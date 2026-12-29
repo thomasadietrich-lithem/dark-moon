@@ -37,7 +37,7 @@ export const TEMPS_CAMPAGNE: Record<string, Temps> = {
  * longs à raccourcir d'abord (fiche EQUILIBRAGE).
  */
 // 0.0.411 (2026-12-23, robot moyen, 8 parties M3 et 7 M5) : m5:final a son sablier, bois_noir, meute et reprendre revus
-export const SANS_SABLIER = new Set(["m5:tenir", "m5:peur30"]);
+export const SANS_SABLIER = new Set(["m5:tenir", "m5:reserve80", "m5:peur30"]);
 
 /** Parties libres : par objectif de trame (« <trame>:final » pour la fin). Mesurés au robot (habile et moyen, 96 parties, D68, 2026-12-24). */
 export const TEMPS_LIBRE: Record<string, Temps> = {

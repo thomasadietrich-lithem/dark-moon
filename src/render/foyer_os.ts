@@ -5,7 +5,7 @@
  *
  * Case foyer découverte : sol assombri et violacé vers l'intérieur, vrilles noires à cœur violet qui partent du centre,
  * rideau violet qui ondule sur la frontière avec des étincelles, grand tas d'os peint au centre (taille selon la force).
- * Purifiée : tout s'efface en 2 s, il reste un petit tas d'os gris, sans lueur.
+ * Purifiée : tout s'efface en 2 s, il reste un tas brisé (D280) : os éparpillés et crâne fendu, sous le picto de la région.
  *
  * Pour le téléphone, tout ce qui est fixe est peint une seule fois par case (sol, vrilles, tas, rideau en deux calques) ;
  * à chaque image ne bougent que les lueurs, le rideau (fondu entre ses deux calques), les impulsions et les étincelles.
@@ -52,7 +52,7 @@ function normal(r: () => number): number {
 }
 
 let tasCache: HTMLCanvasElement | null = null;
-let tasGrisCache: HTMLCanvasElement | null = null;
+let briseCache: HTMLCanvasElement | null = null;
 
 /** Le tas d'os peint (ombre ronde, os empilés en monticule, quatre crânes), 85 × 60 unités, dessiné en double. */
 export function tasDOs(): HTMLCanvasElement {
@@ -101,19 +101,48 @@ export function tasDOs(): HTMLCanvasElement {
   return c;
 }
 
-/** Le petit tas gris d'un foyer purifié : désaturé, plus sombre, sans lueur. */
-export function tasGris(): HTMLCanvasElement {
-  if (tasGrisCache) return tasGrisCache;
-  const T = tasDOs(), c = toile(T.width, T.height), d = c.getContext("2d")!;
-  d.drawImage(T, 0, 0);
-  // gris et plus sombre (× 0,62)
-  const im = d.getImageData(0, 0, c.width, c.height), p = im.data;
-  for (let i = 0; i < p.length; i += 4) {
-    const v = (0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2]) * 0.62;
-    p[i] = p[i + 1] = p[i + 2] = v;
+/**
+ * D280 (Thomas, 2026-12-29 13 h 07 : « après purification ») : le tas détruit d'un foyer purifié. Plus de monticule :
+ * des os cassés épars au sol, un crâne fendu couché et des éclats. Dessiné en double, traits nets, sans flou.
+ */
+export function tasBrise(): HTMLCanvasElement {
+  if (briseCache) return briseCache;
+  const c = toile(200, 80), d = c.getContext("2d")!, r = alea(11);
+  d.lineCap = "round";
+  d.lineJoin = "round";
+  const TRAIT = "rgb(46,38,36)";
+  // os cassés : un bout rond, l'autre en biseau
+  const os = (x: number, y: number, a: number, L: number, lum: number) => {
+    const ux = Math.cos(a), uy = Math.sin(a) * 0.55, col = `rgb(${lum},${lum - 8},${lum - 26})`;
+    const x2 = x + ux * L, y2 = y + uy * L;
+    for (const [coul, lw, e] of [[TRAIT, 9, 5.4], [col, 5, 3.4]] as [string, number, number][]) {
+      d.strokeStyle = d.fillStyle = coul;
+      d.lineWidth = lw;
+      d.beginPath(); d.moveTo(x, y); d.lineTo(x2, y2); d.stroke();
+      for (const s of [-1, 1]) { d.beginPath(); d.arc(x - uy * 4 * s, y + ux * 3 * s, e, 0, Math.PI * 2); d.fill(); }
+    }
+    // la cassure : une encoche sombre au bout
+    d.fillStyle = TRAIT;
+    d.beginPath(); d.moveTo(x2 + ux * 4, y2 - 5); d.lineTo(x2 - ux * 4, y2); d.lineTo(x2 + ux * 4, y2 + 5); d.fill();
+  };
+  for (const [x, y, a, L] of [[28, 30, 0.5, 20], [62, 60, 2.7, 24], [150, 26, 2.4, 19], [172, 52, 3.5, 22], [128, 66, 0.2, 20], [84, 22, 0.1, 17], [40, 50, 5.7, 15]] as [number, number, number, number][]) os(x, y, a, L, 176 + Math.round(r() * 22));
+  // éclats
+  for (let k = 0; k < 14; k++) {
+    const x = 14 + r() * 172, y = 18 + r() * 52, s = 2.5 + r() * 2.5, a = r() * 6.3;
+    d.fillStyle = "rgb(188,180,160)"; d.strokeStyle = TRAIT; d.lineWidth = 1.6;
+    d.beginPath(); d.moveTo(x + Math.cos(a) * s, y + Math.sin(a) * s); d.lineTo(x + Math.cos(a + 2) * s, y + Math.sin(a + 2) * s); d.lineTo(x + Math.cos(a + 4) * s, y + Math.sin(a + 4) * s); d.closePath(); d.fill(); d.stroke();
   }
-  d.putImageData(im, 0, 0);
-  tasGrisCache = c;
+  // le crâne couché, fendu, sa calotte tombée à côté
+  d.save();
+  d.translate(98, 46); d.rotate(-0.45);
+  d.fillStyle = "rgb(212,203,180)"; d.strokeStyle = TRAIT; d.lineWidth = 3;
+  d.beginPath(); d.arc(0, 0, 15, 0.1, Math.PI * 1.25); d.lineTo(-4, -5); d.lineTo(1, -10); d.lineTo(5, -3); d.lineTo(11, -7); d.closePath(); d.fill(); d.stroke();
+  d.fillStyle = "rgb(30,22,26)";
+  for (const e of [-6, 5]) { d.beginPath(); d.ellipse(e, 4, 3.6, 3.2, 0, 0, Math.PI * 2); d.fill(); }
+  d.restore();
+  d.fillStyle = "rgb(196,187,164)"; d.strokeStyle = TRAIT; d.lineWidth = 2.6;
+  d.beginPath(); d.arc(122, 40, 10, Math.PI * 1.05, Math.PI * 1.95); d.lineTo(127, 36); d.lineTo(122, 41); d.lineTo(117, 36); d.closePath(); d.fill(); d.stroke();
+  briseCache = c;
   return c;
 }
 
@@ -293,20 +322,18 @@ export function dessinerFoyer(g: CanvasRenderingContext2D, C: Calques, k: number
     g.beginPath(); g.arc(0, 0, 48 * s, 0, Math.PI * 2); g.fill();
     g.restore();
   }
-  // le tas : grand et clair tant que le foyer vit, petit et gris une fois purifié
-  const T = tasDOs(), G = tasGris();
-  const w = (T.width / 2) * 0.9;
   g.save();
+  // le tas : grand et clair tant que le foyer vit
   if (k > 0.001) {
-    const ws = w * s, hs = ((T.height / 2) * 0.9) * s;
+    const T = tasDOs(), ws = (T.width / 2) * 0.9 * s, hs = (T.height / 2) * 0.9 * s;
     g.globalAlpha = k;
     g.drawImage(T, C.cx - ws / 2, C.cy - hs * 0.78, ws, hs);
   }
+  // D280 : purifié, le tas est détruit ; il reste au sol, plus bas que le picto de la région, sans le toucher
   if (k < 0.999) {
-    const ws = w * 0.6, hs = ((T.height / 2) * 0.9) * 0.6;
-    // sous le picto de la case, qui revient une fois le foyer purifié
+    const B = tasBrise(), ws = B.width * 0.3, hs = B.height * 0.3;
     g.globalAlpha = 1 - k;
-    g.drawImage(G, C.cx - ws / 2, C.cy + 26 - hs * 0.78, ws, hs);
+    g.drawImage(B, C.cx - ws / 2, C.cy + 20, ws, hs);
   }
   g.restore();
 }
