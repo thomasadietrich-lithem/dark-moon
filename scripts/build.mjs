@@ -158,6 +158,8 @@ if (process.argv.includes("--tests")) {
         caisses3: { 64: uri("art/export/outils/caisses3_64.webp", "image/webp"), 128: uri("art/export/outils/caisses3_128.webp", "image/webp") },
         // marteau et ciseau croisés, techno Deuxième artisan (Thomas, 2026-12-19 17 h 22, fil PICTOS)
         artisan: { 64: uri("art/export/outils/artisan_verre_64.webp", "image/webp"), 128: uri("art/export/outils/artisan_verre_128.webp", "image/webp") },
+        // D283 : Maîtres artisans, picto M2 choisi par Thomas (2026-12-29 15 h 40, fil PICTOS)
+        maitres_artisans: { 64: uri("art/export/outils/maitres_artisans_verre_64.webp", "image/webp"), 128: uri("art/export/outils/maitres_artisans_verre_128.webp", "image/webp") },
         pisteur: { 64: uri("art/export/outils/pisteur_verre_64.webp", "image/webp"), 128: uri("art/export/outils/pisteur_verre_128.webp", "image/webp") },
         // feu de broussailles (I3) et mains jointes de Purifier (Thomas, 2026-12-22 10 h 23 et 10 h 35, fil PICTOS)
         incendie: { 64: uri("art/export/outils/incendie_verre_64.webp", "image/webp"), 128: uri("art/export/outils/incendie_verre_128.webp", "image/webp") },
@@ -184,6 +186,7 @@ if (process.argv.includes("--tests")) {
         reparer: { 64: uri("art/export/outils/reparer_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/reparer_couleur_128.webp", "image/webp") },
         ...Object.fromEntries(["abimee", "ruine"].flatMap((e) => ["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer"].map((r) => [`${e}_${r}`, { 64: uri(`art/export/production/${e}_${r}_64.webp`, "image/webp"), 128: uri(`art/export/production/${e}_${r}_128.webp`, "image/webp") }]))),
         artisan: { 64: uri("art/export/outils/artisan_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/artisan_couleur_128.webp", "image/webp") },
+        maitres_artisans: { 64: uri("art/export/outils/maitres_artisans_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/maitres_artisans_couleur_128.webp", "image/webp") },
         pisteur: { 64: uri("art/export/outils/pisteur_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/pisteur_couleur_128.webp", "image/webp") },
       }),
       __PICTOS_CONTOUR__: JSON.stringify(Object.fromEntries(["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer", "forge"].map((k) => [k, { 64: uri(`art/export/pictos/${k}_64.webp`, "image/webp"), 128: uri(`art/export/pictos/${k}_128.webp`, "image/webp") }]))),

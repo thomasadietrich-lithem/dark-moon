@@ -53,7 +53,7 @@ export const LIGNES: Ligne[] = [
   // temps ». Habitat, stockage et enceintes restent hors de l'arbre (16 h 42 : « ce sont les mêmes bâtiments, multipliés,
   // il n'y a pas de logique technologique ») : ils attendent seulement leur âge.
   // D283 (Thomas, 2026-12-29 15 h 13, « Ok ») : à l'âge IV, les Maîtres artisans relèvent seuls les régions en ruine, à moitié prix
-  { id: "artisans", nom: "Artisans", picto: "artisan", onglet: "societe", groupe: "Chantiers", noms: ["Deuxième artisan", "Maîtres artisans"], ages: [3, 4], effets: ["Deux chantiers en même temps à la citadelle.", "Vos artisans réparent seuls les régions en ruine, à moitié prix."] },
+  { id: "artisans", nom: "Artisans", picto: "artisan", pictos: ["artisan", "maitres_artisans"], onglet: "societe", groupe: "Chantiers", noms: ["Deuxième artisan", "Maîtres artisans"], ages: [3, 4], effets: ["Deux chantiers en même temps à la citadelle.", "Vos artisans réparent seuls les régions en ruine, à moitié prix."] },
   // Pisteurs (Thomas, 2026-12-22 10 h 47 : « Ok pour une lanterne ») : deux explorations en même temps
   { id: "pisteurs", nom: "Pisteurs", picto: "pisteur", onglet: "societe", groupe: "Chantiers", noms: ["Deuxième pisteur"], ages: [3], effets: ["Deux explorations à la fois."] },
   // D75 (Thomas, 2026-12-24 16 h 33 : « ajoute une recherche en lien avec l'urbanisme qui permet d'augmenter la taille des
