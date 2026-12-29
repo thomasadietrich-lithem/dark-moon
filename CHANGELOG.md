@@ -1,6 +1,6 @@
 # Journal des versions
 
-## Prochain export
+## 0.0.465
 
 - D246, D248, D258 (accord de Thomas, 28/12 17 h 32) : figurines v6, 16 orientations pour toutes les troupes et les ennemis, élan, coup et garde en mêlée, squelettes équipés selon le niveau de la bande (mains nues au niveau 1, armure au niveau 5). Fluidité mesurée sur téléphone simulé : pas d'écart.
 - D225, D261 : les armes remplacent le fer. Une arme prise par escouade au début d'un combat (+20 %), bâtiments payés en pierre ou en briques ; Forge, « Armement », textes du jeu, du chapitre 5 et des parties libres.
