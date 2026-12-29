@@ -4658,7 +4658,9 @@ function combats(): void {
   // récolte du mois : chaque case qui produit montre ce qu'elle ramasse, l'une après l'autre (Thomas, 2026-12-17)
   if (jeu.recoltesCases.length) {
     const t0 = performance.now() / 1000;
-    jeu.recoltesCases.splice(0).forEach((r, i) => {
+    // D292 : un seul « Réserve pleine » par région (deux récoltes perdues sur la même région se superposaient)
+    const pleines = new Set<number>();
+    jeu.recoltesCases.splice(0).filter((r) => !r.plein || (!pleines.has(r.tuile) && !!pleines.add(r.tuile))).forEach((r, i) => {
       // D290 : la Forge a l'enclume pour picto, mais ce qu'elle produit vole avec le picto des armes
       const pb = Object.values(BATIMENT_RESSOURCE).find((x) => x.id === r.batiment)?.picto;
       const picto = pb && pb !== "forge" ? pb : PICTO_STOCK[r.stock];
