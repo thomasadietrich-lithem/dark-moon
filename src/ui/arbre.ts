@@ -130,7 +130,8 @@ export class ArbreTechno {
       @keyframes rchp{50%{box-shadow:0 0 4px rgba(143,208,255,.2)}}
       .arb small.enc{color:#8fd0ff}
       .arb .nd.sel .rd{box-shadow:0 0 0 2px #ffd678}
-      .arb .pz{display:flex;gap:6px;justify-content:center;font-size:13px;font-weight:bold}
+      .arb .pz{display:flex;gap:6px;justify-content:center;font-size:13px;font-weight:bold;flex-wrap:wrap;row-gap:2px}
+      .arb .pz i.br{flex-basis:100%;height:0}
       .arb .pz span{display:inline-flex;align-items:center;gap:1px}
       .arb .pz span.non{filter:grayscale(1);opacity:.55}
       .arb .nd.acq .pz{visibility:hidden}
@@ -469,9 +470,15 @@ export class ArbreTechno {
     const d = document.createElement("div");
     d.className = "pz";
     const st = this.lien.stocks();
-    for (const k of STOCKS) {
+    // D282 (Thomas, 29/12 : château de l'Âge IV décentré par ses coûts) : plus de 3 prix, deux lignes, les ressources
+    // en haut, l'or et les régions en dessous
+    const nb = STOCKS.filter((k) => p[k]).length + (cases > 0 ? 1 : 0);
+    const deuxLignes = nb > 3 && !!p.or && STOCKS.some((k) => k !== "or" && p[k]);
+    const ordre = deuxLignes ? [...STOCKS.filter((k) => k !== "or"), "or" as Stock] : STOCKS;
+    for (const k of ordre) {
       const v = p[k];
       if (!v) continue;
+      if (deuxLignes && k === "or") { const br = document.createElement("i"); br.className = "br"; d.appendChild(br); }
       const s = document.createElement("span");
       if (st[k] < v) s.className = "non";
       marquerPrix(s, k, v);

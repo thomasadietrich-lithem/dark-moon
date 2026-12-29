@@ -42,7 +42,7 @@ export const BATIMENT_RESSOURCE: Record<string, Batiment> = {
   bois: { id: "scierie", nom: "Scierie", picto: "bois", produit: "bois", niveaux: 3, detail: "Bois" },
   argile: { id: "briqueterie", nom: "Briqueterie", picto: "argile", produit: "argile", niveaux: 3, detail: "Briques" },
   pierre: { id: "carriere", nom: "Carrière", picto: "pierre", produit: "pierre", niveaux: 3, detail: "Pierre" },
-  fer: { id: "mine", nom: "Forge", picto: "fer", produit: "fer", niveaux: 3, detail: "Armes" },
+  fer: { id: "mine", nom: "Forge", picto: "forge", produit: "fer", niveaux: 3, detail: "Armes" },
 };
 export const MAISONS: Batiment = { id: "maisons", nom: "Maisons", picto: "maison", produit: "population", niveaux: 5, detail: "Habitants et or" };
 /**

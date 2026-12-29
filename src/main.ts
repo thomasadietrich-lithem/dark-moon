@@ -420,7 +420,7 @@ const maladie = new Maladie({
     son.jouer("revendication");
   },
 });
-const recoltes: { tuile: number; id?: number; picto: string; n: number; t: number; bas?: boolean }[] = [];
+const recoltes: { tuile: number; id?: number; picto: string; n: number; t: number; bas?: boolean; plein?: boolean }[] = [];
 
 function pictoChantier(id: number, ch?: Chantier): string {
   const c = ch ?? jeu.chantierSur(id);
@@ -514,7 +514,8 @@ function choixEscouade(id: number): Choix | null {
   rangDuPicto(rangDe(jeu.rangMilitaire));
   return {
     picto: "epees",
-    nom: `${tr("Escouade")} ${n + 1} / ${max}`,
+    // D277 (Thomas, 29/12) : le compte dit les escouades qu'on a (1 / 2), pas celle qu'on va lever
+    nom: `${tr("Escouades")} ${n} / ${max}`,
     // C255 (Thomas, 2026-12-19 14 h 13) : l'entretien en pictos (or, nourriture, flèche rouge), le prix d'achat en pictos sur la 1re ligne
     detail: `${tr(RANGS[Math.min(2, jeu.rangMilitaire)])} · ${tr("{o} et {n} par mois").replace("{o}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].or)).replace("{n}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].nourriture))}`,
     fleches: [{ picto: "or", haut: false }, { picto: "nourriture", haut: false }],
@@ -982,7 +983,7 @@ function majAnnoncesPrix(): void {
   map.prixAnnonce.clear();
   const jps = horloge.enPause ? 0 : horloge.vitesse * horloge.ralenti;
   for (const e of jeu.escouades) {
-    if (e.vers !== undefined || e.tuile === map.citadelle || escouadeEngagee(e) || map.statuts.get(e.tuile)) continue;
+    if (e.vers !== undefined || e.tuile === map.citadelle || escouadeEngagee(e) || map.statuts.get(e.tuile) || map.fiches[e.tuile]?.biome === "landes") continue;
     if (map.prixAnnonce.has(e.tuile)) continue;
     const p = jeu.presence?.[e.tuile] ?? 0;
     const or = prixPrise(e.tuile).or ?? 0;
@@ -3298,7 +3299,7 @@ function etatEco(): EtatEco {
   // Thomas (2026-12-23, mission 3 : « trop de ressources en bas à droite », après C512) : en campagne, une ressource
   // absente de la carte et sans stock ne prend pas de place dans la barre
   const absentes = new Set(STOCKS.filter((k) => !surLaCarte(k) && !debloque.has(k) && (jeu.stocks[k] ?? 0) < 1));
-  return { alertes: alertesReserves(), absentes, stocks: jeu.stocks, hiver: dev.etat("hiver") === "cache" ? new Set() : jeu.manqueHiver(), logement: jeu.logement(), sources: jeu.sources(), capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: conso, batiments, moisActuel: moisDu(horloge.jour), chaqueMois, depenses: jeu.depensesAn(), maisons: jeu.base.maisons, sante, parBatiment };
+  return { malus: jeu.malusProduction(), alertes: alertesReserves(), absentes, stocks: jeu.stocks, hiver: dev.etat("hiver") === "cache" ? new Set() : jeu.manqueHiver(), logement: jeu.logement(), sources: jeu.sources(), capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: conso, batiments, moisActuel: moisDu(horloge.jour), chaqueMois, depenses: jeu.depensesAn(), maisons: jeu.base.maisons, sante, parBatiment };
 }
 
 /** La citadelle est posée dès le début de la partie (niveau 1, elle rapporte de l'or). */
@@ -4601,8 +4602,10 @@ function combats(): void {
   if (jeu.recoltesCases.length) {
     const t0 = performance.now() / 1000;
     jeu.recoltesCases.splice(0).forEach((r, i) => {
-      const picto = Object.values(BATIMENT_RESSOURCE).find((x) => x.id === r.batiment)?.picto ?? PICTO_STOCK[r.stock];
-      recoltes.push({ tuile: r.tuile, picto, n: r.n, t: t0 + i * 0.55 }); // C156 : plus espacés (Thomas, 2026-12-18 17 h 29)
+      // D290 : la Forge a l'enclume pour picto, mais ce qu'elle produit vole avec le picto des armes
+      const pb = Object.values(BATIMENT_RESSOURCE).find((x) => x.id === r.batiment)?.picto;
+      const picto = pb && pb !== "forge" ? pb : PICTO_STOCK[r.stock];
+      recoltes.push({ tuile: r.tuile, picto, n: r.n, t: t0 + i * 0.55, plein: r.plein }); // D288 : sur la citadelle, tout l'or du mois (jeu.ts) // C156 : plus espacés (Thomas, 2026-12-18 17 h 29)
       finGains = t0 + i * 0.55;
     });
   }
@@ -4621,7 +4624,8 @@ function combats(): void {
   for (const e of jeu.escouades) {
     // C552 (Thomas, 2026-12-22 10 h 10) : une escouade qui combat ou soutient un combat voisin ne fait rien produire
     if (e.vers !== undefined || e.tuile === map.citadelle || escouadeEngagee(e)) continue;
-    if (!map.statuts.get(e.tuile)) {
+    // D276 (Thomas, 29/12) : pas de baisse du prix sur une lande maudite, qui ne se revendique jamais
+    if (!map.statuts.get(e.tuile) && map.fiches[e.tuile]?.biome !== "landes") {
       jeu.presence ??= {};
       const avant = prixPrise(e.tuile).or ?? 0;
       jeu.presence[e.tuile] = (jeu.presence[e.tuile] ?? 0) + dj;
@@ -5593,7 +5597,8 @@ function escouadeEngagee(e: { tuile: number; vers?: number }): boolean {
  */
 function alertesReserves(): { reserves: boolean; logis: boolean } {
   const n = SC.mission;
-  return { reserves: !n || n >= 2, logis: !n || n >= 3 };
+  // D269 (Thomas, 29/12 : 19 habitants pour 10 places au chapitre 2, sans alerte) : logement dès le chapitre 2 aussi
+  return { reserves: !n || n >= 2, logis: !n || n >= 2 };
 }
 
 /** C551 : bannières « Attaque surprise » posées sur la carte (4 s). */
@@ -6574,6 +6579,31 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       g.fillRect(hx - 26 * px, y - 26 * px, 52 * px, 52 * px);
       g.restore();
       picto(g, r.picto, p.x - 11 * px, y, 15 * px, al, "couleur");
+      // D292 : réserve pleine, la récolte est perdue : croix rouge sur le picto et « Réserve pleine » au lieu du « +N »
+      if (r.plein) {
+        g.save();
+        g.globalAlpha = al;
+        g.lineCap = "round";
+        for (const [w, c] of [[6.5, "rgba(10,8,16,.9)"], [3.2, "#ff5b4d"]] as const) {
+          g.lineWidth = w * px;
+          g.strokeStyle = c;
+          g.beginPath();
+          g.moveTo(p.x - 21 * px, y - 10 * px); g.lineTo(p.x - 1 * px, y + 10 * px);
+          g.moveTo(p.x - 1 * px, y - 10 * px); g.lineTo(p.x - 21 * px, y + 10 * px);
+          g.stroke();
+        }
+        g.font = `bold ${Math.round(14 * px)}px Georgia, serif`;
+        g.textAlign = "left";
+        g.textBaseline = "middle";
+        g.lineWidth = 4 * px;
+        g.strokeStyle = "rgba(10,8,16,.9)";
+        const pl = tr("Réserve pleine");
+        g.strokeText(pl, p.x + 6 * px, y);
+        g.fillStyle = "#ffb4a0";
+        g.fillText(pl, p.x + 6 * px, y);
+        g.restore();
+        continue;
+      }
       g.save();
       g.globalAlpha = al;
       g.font = `bold ${Math.round(17 * px)}px Georgia, serif`;
