@@ -1790,3 +1790,36 @@ test("D283 : Maîtres artisans, âge IV, 60 or + 20 briques, 45 jours", async ()
   assert.deepEqual(t.prix, { or: 60, argile: 20 });
   assert.equal(dureeRecherche(t), 45);
 });
+
+test("D285 : une bande attirée en marche, dans le premier tiers, tourne aussitôt vers l'escouade ; plus loin, depuis la région où elle entre", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 12), possede: (id: number) => id <= 2, distance: (a: number, b: number) => Math.abs(a - b), citadelle: 0 };
+  // premier tiers : elle quitte 6 vers 7, l'escouade est en 5 (voisine de 6) : elle repart de 6 vers 5 tout de suite
+  const B = new Bataille();
+  const b = B.ajouterBande("morts", 1, 6, 0);
+  b.dort = false; b.vers = 7; b.depart = 0; b.arrivee = 6;
+  assert.ok(B.provoquer(b, 5, 1, carte));
+  assert.equal(b.tuile, 6); assert.equal(b.vers, 5); assert.equal(b.depart, 1, "sans annonce"); assert.ok(b.attiree, "œil rouge");
+  // plus loin : elle quitte 6 vers 5, déjà à mi-chemin, l'escouade est en 4 (voisine de 5) : elle va de 5 à 4 tout de suite
+  const B2 = new Bataille();
+  const c = B2.ajouterBande("morts", 1, 6, 0);
+  c.dort = false; c.vers = 5; c.depart = 0; c.arrivee = 6;
+  assert.ok(B2.provoquer(c, 4, 3, carte));
+  assert.equal(c.tuile, 5); assert.equal(c.vers, 4); assert.equal(c.depart, 3);
+  const e = { id: 1, tuile: 4, pv: 50, pvMax: 50, xp: 0 };
+  let j = 3;
+  while (j < 30 && !B2.combatSur(4)) { j += 0.25; B2.avance(j, [e], 0, carte); }
+  assert.ok(B2.combatSur(4), "le combat s'ouvre sur la case de l'escouade");
+  assert.equal(c.attiree, undefined, "l'œil s'éteint au combat");
+});
+
+test("D285 : on peut attirer une deuxième bande vers la même escouade", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 12), possede: (id: number) => id <= 2, distance: (a: number, b: number) => Math.abs(a - b), citadelle: 0 };
+  const B = new Bataille();
+  const a = B.ajouterBande("morts", 1, 5, 0), b = B.ajouterBande("brigands", 1, 7, 0);
+  a.dort = b.dort = false;
+  assert.ok(B.provoquer(a, 6, 1, carte));
+  assert.equal(B.refusProvocation(b, 6, 1, carte), null, "pas de refus « Une autre bande vient déjà »");
+  assert.ok(B.provoquer(b, 6, 1, carte));
+});

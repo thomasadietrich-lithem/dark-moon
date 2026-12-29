@@ -6498,9 +6498,11 @@ const derniereE = new Map<number, [number, number]>();
  * (Thomas, 2026-12-22 et 23 : « les squelettes n'apparaissent pas »).
  */
 const glisseE = new Map<number, [number, number]>();
+/** D285 : dernière route vue de chaque bande (case, destination, départ), pour repartir d'où elle était. */
+const routeVue = new Map<number, string | undefined>();
 /** Les numéros de bande repartent de 1 à chaque partie : rien de l'affichage d'une partie ne doit rester pour la suivante. */
 function oublierBandesVues(): void {
-  for (const m of [reposBandes, fonduBandes, fonduT, vueEn, derniereA, derniereE, glisseE, annonceFront]) m.clear();
+  for (const m of [reposBandes, fonduBandes, fonduT, vueEn, derniereA, derniereE, glisseE, annonceFront, routeVue]) m.clear();
   bandesVues.clear();
 }
 let tGlisse = 0, jGlisse = 0;
@@ -6513,10 +6515,13 @@ function bandesSurBrume(g: CanvasRenderingContext2D, liste: DispoBande[], annonc
   // C562 bis : une bande en marche dont le porteur est déjà sur une case découverte reste en couleur
   for (const d of liste) if (!d.ombre && d.nuage) dessinerUneBande(g, d, t, px, jour);
   // C534 : l'œil d'agression (et le « ! » du réveil) des bandes visibles, au-dessus de la brume
+  // D285 (Thomas, 29/12 : « Une bande qui est attirée garde son œil jusqu'au moment où elle est en combat ») : aussi en
+  // marche, au-dessus de son porte-étendard
   for (const d of liste) {
-    if (d.colonne || d.b.dort || (d.a ?? 1) < 1) continue;
+    if (d.b.dort || (d.a ?? 1) < 1) continue;
+    if (d.colonne && !d.b.attiree) continue;
     const ev = d.b.eveilA !== undefined ? jour - d.b.eveilA : 99;
-    if ((d.b.eveilJusqu ?? -1) > jour || ev < 2.5) dessinerOeil(g, d.x, d.y, ev < 2.5 ? ev / 2.5 : undefined);
+    if ((d.b.eveilJusqu ?? -1) > jour || ev < 2.5 || d.b.attiree) dessinerOeil(g, d.x, d.y, ev < 2.5 ? ev / 2.5 : undefined);
   }
   // C498 : les « z z z » des bandes endormies visibles, au-dessus des nuages
   for (const d of liste) if (d.b.dort && d.b.vers === undefined && !d.colonne && (d.a ?? 1) >= 1) dessinerZzz(g, d.x, d.y, t, px);
@@ -6570,6 +6575,26 @@ function lueurVisee(g: CanvasRenderingContext2D, id: number, t: number, px: numb
   g.fill();
 }
 
+/** D289 : hauteur du milieu des hommes au-dessus de leurs pieds (unités de carte), pour viser le centre des troupes. */
+const MILIEU_HOMMES = 7;
+/** D289 : milieu des troupes qui soutiennent : l'escouade (ou la bande) posée sur la région, sinon le centre de la région. */
+function milieuSoutien(so: { de: number; camp: "allie" | "ennemi" }, posE: Map<number, { x: number; y: number }>): [number, number] {
+  if (so.camp === "allie") {
+    const e = jeu.escouades.find((x) => x.tuile === so.de && x.vers === undefined && (x.pv ?? 1) > 0);
+    const p = e && posE.get(e.id);
+    if (p) return [p.x + MILIEU_ESCOUADE[0], p.y + MILIEU_ESCOUADE[1]];
+  } else {
+    const b = jeu.bataille.bandes.find((x) => x.tuile === so.de && x.vers === undefined && x.pv > 0);
+    const p = b && derniereE.get(b.id);
+    // les hommes d'une bande se tiennent devant et à droite de leur porteur (dessinerBande)
+    if (p) return [p[0] + 6, p[1] + 10 - MILIEU_HOMMES];
+  }
+  const [x, y] = map.terreProche(map.fiches[so.de].x, map.fiches[so.de].y + 6, so.de);
+  return [x, y - MILIEU_HOMMES];
+}
+/** D289 : milieu d'une escouade au repos par rapport à son point d'ancrage (porte-étendard), en unités de carte. */
+const MILIEU_ESCOUADE: [number, number] = [5, 2];
+
 /** Une bande visible (au repos ou en colonne). */
 function dessinerUneBande(g: CanvasRenderingContext2D, d: DispoBande, t: number, px: number, jour: number): void {
   if (d.colonne) {
@@ -6580,7 +6605,8 @@ function dessinerUneBande(g: CanvasRenderingContext2D, d: DispoBande, t: number,
       gr.addColorStop(0, `rgba(220,40,40,${0.55 * a})`); gr.addColorStop(1, "rgba(220,40,40,0)");
       g.fillStyle = gr; g.beginPath(); g.arc(d.x, d.y, R, 0, Math.PI * 2); g.fill();
     }
-    dessinerColonne(g, d.b.famille, MEMBRES_CRANES[Math.min(5, d.b.cranes)], (r) => map.pointRecul(c.ch, c.L, r), t, d.b.id, (x, y) => !map.surEau(x, y));
+    // D248 : en marche aussi, les squelettes sont équipés selon leur niveau (avant : l'ancienne image, sans orientation)
+    dessinerColonne(g, typeBande(d.b.famille, d.b.cranes), MEMBRES_CRANES[Math.min(5, d.b.cranes)], (r) => map.pointRecul(c.ch, c.L, r), t, d.b.id, (x, y) => !map.surEau(x, y));
     cranesSous(g, d.b.cranes, d.x, d.y + 14, px);
     return;
   }
@@ -6807,6 +6833,12 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   for (const b of libres) {
     // C296 (Thomas, 2026-12-19 18 h 07 : « les ennemis, c'est pareil ») : une bande qui se met en marche part de
     // l'endroit où elle se tenait, pas d'une autre place de sa case
+    // D285, D272 : une bande qui change de route en marche (provoquée, ou pas suivant enchaîné) repart de là où on la
+    // voyait, sans revenir d'un coup à sa place de départ
+    const route = b.vers === undefined ? undefined : `${b.tuile},${b.vers},${b.depart}`;
+    const avantRoute = routeVue.get(b.id);
+    if (route !== undefined && avantRoute !== undefined && avantRoute !== route && derniereE.has(b.id)) reposBandes.set(b.id, derniereE.get(b.id)!);
+    routeVue.set(b.id, route);
     let [x, y] = b.vers !== undefined ? reposBandes.get(b.id) ?? place(b, b.tuile) : place(b, b.tuile);
     // C504 (Thomas : « ils pop ailleurs ») : une bande qui s'arrête (arrivée, marche interrompue, place changée sur
     // sa case) glisse jusqu'à sa place au lieu d'y sauter
@@ -6923,10 +6955,14 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   }
   for (const an of annonces) if (aDessiner.some((d) => d.b === an.b && !d.ombre && !d.nuage)) dessinerAnnonce(g, an.b, an.ch, jour);
   // C460 : liens de soutien, en pointillé courbe qui défile, doré pour vous (citadelle comprise), rouge pour l'ennemi
+  // D289 (Thomas, 29/12 : « Les pointillés de soutien ne vont pas du centre des troupes jusqu'aux troupes soutenues ») :
+  // du milieu de l'escouade (ou de la bande) qui soutient jusqu'au milieu de la mêlée, plus du centre des régions
+  const posE = B.soutiens.length ? positions() : null;
   for (const so of B.soutiens) {
     if (!vu(so.combat) || !vu(so.de)) continue;
-    const [x0, y0] = so.citadelle ? [cxC, cyC - 30] : centre(so.de);
-    const [x1, y1] = centre(so.combat);
+    const [x0, y0] = so.citadelle ? [cxC, cyC - 30] : milieuSoutien(so, posE!);
+    const [mx1, my1] = centre(so.combat);
+    const [x1, y1] = [mx1, my1 - MILIEU_HOMMES];
     const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 - Math.hypot(x1 - x0, y1 - y0) * 0.22;
     g.save();
     g.setLineDash([5 * px, 6 * px]);

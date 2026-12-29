@@ -104,6 +104,8 @@ export interface Bande {
   dortSur?: number;
   /** D14 : jour de la dernière provocation par le joueur (attente de PROVOCATION_ATTENTE jours). */
   provoqueA?: number;
+  /** D285 : attirée par le joueur ; garde son œil rouge jusqu'au combat. */
+  attiree?: boolean;
 }
 
 /**
@@ -675,6 +677,8 @@ export class Bataille {
           // déjà annoncée à l'entrée sur la case : une seule bannière par surprise
           if (!b.surpriseDite) { this.surprises.push(c.tuile); this.surprisesFaites++; }
         }
+        // D285 : l'œil de la bande attirée s'éteint au combat
+        for (const o of this.bandes) if (o.tuile === b.tuile && o.vers === undefined) o.attiree = undefined;
         // D261 : chaque escouade engagée prend une arme, s'il y en a
         const prises = this.prendreArmes?.(ici.length) ?? 0;
         if (prises > 0) c.armes = prises;
@@ -827,7 +831,8 @@ export class Bataille {
     // scénario se laisse attirer aussi ; après le combat elle reprend son but. Seuls gardiens et torches refusent.
     if (b.incendie || b.gardien) return "Cette bande ne se laisse pas attirer";
     if (b.vers === undefined && !carte.voisins(b.tuile).includes(vers)) return "Pas de passage jusqu'à votre escouade";
-    if (this.bandes.some((o) => o !== b && o.pv > 0 && (o.vers ?? o.tuile) === vers)) return "Une autre bande vient déjà";
+    // D285 (Thomas, 29/12 : « On devrait pouvoir attirer une autre bande, même si on en a déjà une en route ») : plus de
+    // refus « Une autre bande vient déjà »
     return null;
   }
   /** D254 : jour à partir duquel une autre bande endormie contre nos terres peut se réveiller (sauvegardé avec la bataille). */
@@ -859,6 +864,23 @@ export class Bataille {
     b.eveilJusqu = jour + EVEIL_JOURS;
     b.corrompt = false;
     b.provoqueA = jour;
+    b.attiree = true;
+    // D285 (Thomas, 29/12 : « on ne devrait pas avoir à attendre qu'elle ait fini le chemin au centre de la tuile […] dès
+    // qu'elle est au premier tiers de son chemin, on devrait pouvoir la tirer immédiatement pour la réorienter ») : en
+    // marche, dans le premier tiers, elle tourne aussitôt vers l'escouade depuis sa région de départ ; plus loin, depuis
+    // celle où elle entre ; elle part sans annonce, au pas de la provocation
+    if (b.vers !== undefined && b.depart !== undefined && b.arrivee !== undefined && jour >= b.depart) {
+      const p = (jour - b.depart) / Math.max(0.01, b.arrivee - b.depart);
+      const de = p < 1 / 3 ? b.tuile : b.vers;
+      if (de !== vers && carte.voisins(de).includes(vers)) {
+        b.tuile = de;
+        b.vers = vers;
+        b.depart = jour;
+        b.arrivee = jour + STATS_FAMILLE[b.famille].marche * PROVOCATION_MARCHE;
+        b.ordre = undefined;
+        return true;
+      }
+    }
     if (b.vers !== undefined) {
       // D154 : pas encore partie (annonce), elle change de route tout de suite ; déjà en chemin, elle finit son pas
       // puis vient (ordre appliqué à l'arrivée, sans repasser par son but)
