@@ -1,6 +1,7 @@
 # Journal des versions
 
 ## Prochain export
+- D218 : une escouade ne traverse plus un lac à pied en été en reprenant un trajet de l'hiver, quand le lac était gelé (contrôle du robot, chapitre 5).
 - D294 : la Lune Noire se voit sur le calendrier (bande violette) ; D295 : objectif « 80 de nourriture » avant la Lune Noire, qui se lève 4 mois après Armement II.
 - D284 : réparer une région abîmée coûte 40 or + 15 bois (30 jours), une ruine 90 or + 30 bois + 10 briques (60 jours) ; D279 : une escouade postée 10 jours sur une lande maudite réveille ses gardiens ; D280 : tas d'os brisé après purification.
 - D286 : un chantier s'arrête tant que sa région est attaquée (combat ou bande sur place) et reprend là où il en était ; « En pause : région attaquée » sur sa jauge.

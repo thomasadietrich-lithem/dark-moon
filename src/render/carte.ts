@@ -1043,7 +1043,9 @@ export class AnimatedMap {
     const barque = bateau && this.barques;
     // audit D175 (26/12) : quand une région se découvre, la clé change ; tant que le budget de l'image est épuisé, on garde
     // l'ancien trajet au lieu de ramener la troupe à son point de départ une ou deux images
-    const cleDernier = `${Math.round(x0)},${Math.round(y0)},${Math.round(x1)},${Math.round(y1)},${a},${b}${bateau ? ",B" : ""}`;
+    // D218 (contrôle du 29/12, chapitre 5, graine 21) : la glace et la barque manquaient dans la clé : un trajet de l'hiver, sur le lac
+    // gelé, revenait en été quand le budget de l'image était épuisé, et l'escouade traversait le lac à pied
+    const cleDernier = `${Math.round(x0)},${Math.round(y0)},${Math.round(x1)},${Math.round(y1)},${a},${b}${bateau ? ",B" : ""}${barque ? "+" : ""}${this.glace ? ",G" : ""}`;
     const deja = this.chemins.get(key);
     if (deja) { this.derniersChemins.set(cleDernier, deja); return deja; }
     // case d'eau (lac) au départ ou à l'arrivée : le chemin de fond part ou arrive au vrai point, sur la bonne rive
