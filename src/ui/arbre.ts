@@ -11,7 +11,7 @@ import type { Horloge } from "../core/calendrier";
 import { tr } from "../i18n/i18n";
 import { picto, quandPicto } from "../render/pictos";
 import { NOM_STOCK, PICTO_STOCK, STOCKS, type Prix, type Stock } from "../data/batiments";
-import { ACQUIS_DEPART, AGE_NOM, CASES_AGE, RECHERCHE_RAPIDE, DEBLOQUE_AGE, LIGNES, ONGLETS, ONGLET_NOM, TECHNOS, niveauLigne, type Ligne, type Onglet, type Techno } from "../data/technologies";
+import { ACQUIS_DEPART, AGE_NOM, CASES_AGE, MAITRES_ARTISANS, RECHERCHE_RAPIDE, DEBLOQUE_AGE, LIGNES, ONGLETS, ONGLET_NOM, TECHNOS, niveauLigne, type Ligne, type Onglet, type Techno } from "../data/technologies";
 
 const ROMAIN = ["", "I", "II", "III", "IV", "V"];
 // une ligne d'un seul niveau qui porte son propre nom (Deuxième artisan) le garde, sans chiffre romain
@@ -54,6 +54,8 @@ export function dureeRecherche(t: Techno): number {
   if (t.ligne === "mine" && t.age === 4) d = Math.round(d / 2);
   // audit D42 (2026-12-24) : Taille de pierre I (Carrière, âge III) prend aussi deux fois moins de temps
   if (t.ligne === "taille" && t.niveau === 1) d = Math.round(d / 2);
+  // D283 : Maîtres artisans, 45 jours
+  if (t.ligne === "artisans" && t.niveau === 2) d = MAITRES_ARTISANS.jours;
   return t.age <= RECHERCHE_RAPIDE.jusquAge ? Math.max(3, Math.round(d / RECHERCHE_RAPIDE.diviseur)) : d;
 }
 

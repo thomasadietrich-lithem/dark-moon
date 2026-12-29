@@ -52,7 +52,8 @@ export const LIGNES: Ligne[] = [
   // Thomas, 2026-12-19 16 h 35 : « à partir de l'âge 3, créer un artisan supplémentaire pour avoir 2 chantiers en même
   // temps ». Habitat, stockage et enceintes restent hors de l'arbre (16 h 42 : « ce sont les mêmes bâtiments, multipliés,
   // il n'y a pas de logique technologique ») : ils attendent seulement leur âge.
-  { id: "artisans", nom: "Artisans", picto: "artisan", onglet: "societe", groupe: "Chantiers", noms: ["Deuxième artisan"], ages: [3], effets: ["Deux chantiers en même temps à la citadelle."] },
+  // D283 (Thomas, 2026-12-29 15 h 13, « Ok ») : à l'âge IV, les Maîtres artisans relèvent seuls les régions en ruine, à moitié prix
+  { id: "artisans", nom: "Artisans", picto: "artisan", onglet: "societe", groupe: "Chantiers", noms: ["Deuxième artisan", "Maîtres artisans"], ages: [3, 4], effets: ["Deux chantiers en même temps à la citadelle.", "Vos artisans réparent seuls les régions en ruine, à moitié prix."] },
   // Pisteurs (Thomas, 2026-12-22 10 h 47 : « Ok pour une lanterne ») : deux explorations en même temps
   { id: "pisteurs", nom: "Pisteurs", picto: "pisteur", onglet: "societe", groupe: "Chantiers", noms: ["Deuxième pisteur"], ages: [3], effets: ["Deux explorations à la fois."] },
   // D75 (Thomas, 2026-12-24 16 h 33 : « ajoute une recherche en lien avec l'urbanisme qui permet d'augmenter la taille des
@@ -79,6 +80,12 @@ export const LIGNES: Ligne[] = [
   // palissade et rempart retirés (C271, Thomas 2026-12-19 16 h 10 : trop compliqués à montrer sur la carte pour l'instant)
 ];
 
+/**
+ * D283 (fil EQUILIBRAGE, accord de Thomas le 2026-12-29) : recherche Maîtres artisans (âge IV) et réparation qu'elle lance
+ * d'elle-même sur une région en ruine : `part` du prix de la réparation, en `joursReparation` jours, sans le constructeur.
+ */
+export const MAITRES_ARTISANS = { prix: { or: 60, argile: 20 } as Prix, jours: 45, part: 0.5, joursReparation: 30 };
+
 /** Ressource propre à chaque âge, payée pour passer à l'âge suivant (Thomas, 2026-12-16 soir). */
 const RESSOURCE_AGE: Record<number, Stock> = { 1: "bois", 2: "argile", 3: "pierre", 4: "fer" };
 
@@ -103,6 +110,7 @@ function prixDe(l: Ligne, n: number, age: number): Prix {
   // audit D42 (Thomas, carte « Oui, tout avec tes conseils », 2026-12-24) : la Carrière du chapitre 4 faisait attendre
   // 5 à 6 minutes ; Taille de pierre I = 20 or, comme Briqueterie I
   if (l.id === "taille" && n === 1) return { or: 20 };
+  if (l.id === "artisans" && n === 2) return { ...MAITRES_ARTISANS.prix };
   // Pisteurs (fil PICTOS, 2026-12-22) : 40 or seulement
   if (l.id === "pisteurs") return { or: 40 };
   const p: Prix = { or: 10 + 15 * (age - 1) };

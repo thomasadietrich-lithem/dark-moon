@@ -97,7 +97,7 @@ import { rangRecherche } from "./core/rangs";
 import { dureeReleve } from "./render/troupes";
 import { centrerGroupe, fumeesRuine, peintureCase, peintureCitadelle, peintureRuine } from "./render/batiments";
 import type { Chantier, Escouade } from "./core/jeu";
-import { ACQUIS_DEPART, LIGNE_BATIMENT, TECHNOS, niveauLigne } from "./data/technologies";
+import { ACQUIS_DEPART, LIGNE_BATIMENT, MAITRES_ARTISANS, TECHNOS, niveauLigne } from "./data/technologies";
 import { PICTO_SOURCE, IMPOT_EXCEPTIONNEL, FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, COEF_PRISE_FRICHE, CENDRES_JOURS, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, gainExpedition, gainExpeditionMin, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr, getLang } from "./i18n/i18n";
 import { TELEMETRY } from "./data/telemetry";
@@ -1600,6 +1600,19 @@ function choixReparer(id: number): Choix | null {
     valider: () => jeu.lancer({ tuile: id, type: "reparation", debut: horloge.jour, duree: jours }, prix),
   };
 }
+/** D283 : avec les Maîtres artisans, une région en ruine se relève seule, à moitié prix, dès que la réserve le permet. */
+function reparerSeules(): void {
+  for (const [k, x] of Object.entries(jeu.abimees ?? {})) {
+    const id = Number(k);
+    if (x.etat !== "ruine" || map.statuts.get(id) !== "possede" || jeu.chantiers.some((c) => c.tuile === id)) continue;
+    const briques = jeu.stocks.argile >= 10 || [...jeu.batiments].some(([t, b]) => t !== id && b.produit === "argile" && b.niveau > 0 && map.statuts.get(t) === "possede");
+    const { prix } = reparation("ruine", jeu.batiments.get(id)?.produit, briques);
+    const moitie = Object.fromEntries(Object.entries(prix).map(([r, v]) => [r, Math.ceil(v * MAITRES_ARTISANS.part)])) as Record<string, number>;
+    if (jeu.peutPayer(moitie) && jeu.lancer({ tuile: id, type: "reparation", debut: horloge.jour, duree: MAITRES_ARTISANS.joursReparation }, moitie)) {
+      journal.ajouter("info", tr("Maîtres artisans"), tr("Vos maîtres artisans réparent une région en ruine."));
+    }
+  }
+}
 /** D200 : l'accident peut-il venir maintenant ? Un seul par partie, dès le chapitre 3, jamais pendant le dernier objectif (Lune Noire comprise). */
 function accidentPossible(): { id: string; region: number } | null {
   if (jeu.accident || jeu.sansProduction || noireEnCours() || horloge.jour < jeu.debutPartie + ACCIDENT_DEBUT) return null;
@@ -2030,7 +2043,8 @@ function finirChantiers(): void {
   }
   // Deuxième artisan (âge III) : la citadelle mène deux chantiers en même temps
   jeu.tuileCitadelle = map.citadelle;
-  jeu.artisans = 1 + (arbre ? niveauLigne(arbre.acquis, "artisans") : 0);
+  jeu.artisans = 1 + (arbre ? Math.min(1, niveauLigne(arbre.acquis, "artisans")) : 0);
+  if (arbre && niveauLigne(arbre.acquis, "artisans") >= 2) reparerSeules();
   jeu.pisteurs = 1 + (jeu.regent === "pisteuse" ? 1 : 0) + (arbre ? niveauLigne(arbre.acquis, "pisteurs") : 0); // D27 : la Pisteuse
   jeu.urbanisme = arbre ? niveauLigne(arbre.acquis, "urbanisme") : 0;
   if (jeu.feuxChanges) {

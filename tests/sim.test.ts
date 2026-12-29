@@ -1781,3 +1781,12 @@ test("D273 : l'Élevage donne 4 nourriture par niveau, les Champs 6", async () =
   assert.equal(productionNiveau(el, 2), 8);
   assert.equal(productionNiveau(ch, 2), 12);
 });
+
+test("D283 : Maîtres artisans, âge IV, 60 or + 20 briques, 45 jours", async () => {
+  const { TECHNOS } = await import("../src/data/technologies");
+  const { dureeRecherche } = await import("../src/ui/arbre");
+  const t = TECHNOS.find((x) => x.id === "artisans2")!;
+  assert.equal(t.age, 4);
+  assert.deepEqual(t.prix, { or: 60, argile: 20 });
+  assert.equal(dureeRecherche(t), 45);
+});
