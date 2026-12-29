@@ -3,18 +3,45 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { cranDe, cranLisse, poseMelee } from "../src/core/orientation";
+import { cranActuel, cranDe, cranLisse, poseMarche, poseMelee, POSE } from "../src/core/orientation";
 
 const ORIENT = JSON.parse(readFileSync("art/export/troupes/orient/orient.json", "utf8")) as { orientations: number; poses: string[]; types: Record<string, { w: number; h: number; cases: number[][] }> };
 const META = JSON.parse(readFileSync("art/export/troupes/troupes.json", "utf8")) as { images: Record<string, unknown> };
 
-test("chaque planche a 48 cases dans ses bornes", () => {
+test("chaque planche a 16 crans × 5 poses (garde, coup, élan, deux pas) dans ses bornes", () => {
   for (const t of ["milice", "soldats", "chevaliers", "brigands", "betes", "fideles", "morts_n1", "morts_n2", "morts_n3", "morts_n4", "morts_n5"]) {
     const o = ORIENT.types[t];
     assert.ok(o, `planche ${t}`);
-    assert.equal(o.cases.length, ORIENT.orientations * ORIENT.poses.length, `${t} : 16 × 3 cases`);
+    assert.equal(o.cases.length, ORIENT.orientations * ORIENT.poses.length, `${t} : 16 × 5 cases`);
     for (const [x, y, w, h] of o.cases) assert.ok(x >= 0 && y >= 0 && x + w <= o.w && y + h <= o.h, `${t} : case dans la planche`);
   }
+});
+
+test("D270 : un porte-étendard orienté par famille (16 crans × 3 temps du drap) et un étendard planté pour la mêlée", () => {
+  assert.equal(ORIENT.poses.length, 5);
+  for (const f of ["milice", "soldats", "chevaliers", "morts", "brigands", "betes", "fideles"]) {
+    const o = ORIENT.types[`${f}_porteur`];
+    assert.ok(o, `planche ${f}_porteur`);
+    assert.equal(o.cases.length, 16 * 3, `${f}_porteur : 48 cases`);
+    for (let i = 0; i < 6; i++) assert.ok(META.images[`${f}_plante${i}`], `${f}_plante${i}`);
+  }
+});
+
+test("D270 : la marche alterne deux pas et la garde", () => {
+  const vus = new Set(Array.from({ length: 128 }, (_, i) => poseMarche(i / 100, 0)));
+  assert.deepEqual([...vus].sort(), [POSE.garde, POSE.pas1, POSE.pas2].sort());
+  assert.equal(poseMarche(0.5, 0, 3), POSE.garde, "sans images de pas : garde");
+});
+
+test("D272 : la rotation suit le temps, pas le nombre de dessins, et garde son cap sans cible", () => {
+  cranLisse("d272", 0, 0);
+  for (let i = 0; i < 6; i++) cranLisse("d272", 8, 0);          // même instant, dessiné 6 fois : ne tourne pas
+  assert.equal(cranActuel("d272"), 0);
+  cranLisse("d272", 8, 1 / 12);
+  assert.equal(cranActuel("d272"), 1, "un cran en 1/12 s");
+  cranLisse("d272", 8, 1);
+  assert.equal(cranActuel("d272"), 8, "arrivé en moins d'une seconde");
+  assert.equal(cranLisse("d272", undefined, 2), 8, "à l'arrêt, garde le cap");
 });
 
 test("un squelette par niveau de bande, avec ses trois poses et son mort", () => {
