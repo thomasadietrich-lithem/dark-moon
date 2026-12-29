@@ -215,7 +215,11 @@ export class AnimatedMap {
   /** Escouades à dessiner (posées par le jeu à chaque image) : pied du porte-étendard, rang, marche en cours. */
   /** D237 : relèves des morts de la Fossoyeuse en cours (âge en secondes). */
   releves: { x: number; y: number; n: number; age: number; graine: number }[] = [];
-  troupes: { x: number; y: number; rang: number; /** D27 : morts relevés par la Fossoyeuse */ mort?: boolean; choisie: boolean; pv?: number; /** D138 : hors frontières en hiver */ froid?: boolean; vers?: [number, number]; trace?: [number, number][]; decalage: number; hommes?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number; hommes: number }; /** D262 : ce qu'elle consomme en ce moment */ conso?: Conso[] }[] = [];
+  troupes: { x: number; y: number; rang: number; /** D27 : morts relevés par la Fossoyeuse */ mort?: boolean; choisie: boolean; pv?: number; /** D138 : hors frontières en hiver */ froid?: boolean; vers?: [number, number]; trace?: [number, number][]; decalage: number; hommes?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number; hommes: number }; /** D262 : ce qu'elle consomme en ce moment */ conso?: Conso[]; /** D293 : tissu de l'étendard à gauche de la hampe (porte-étendard tourné) */ etendardGauche?: boolean }[] = [];
+  /** D293 : consommation imposée à toutes les escouades (planches et essais seulement). */
+  consoEssai: Conso[] | null = null;
+  /** D293 : ancienne place (0.0.465), pour les planches avant/après. */
+  consoAncien = false;
   /** D262 : armes prises au début d'un combat, à côté de la mêlée. */
   consoCombats: { x: number; y: number; n: number; age: number }[] = [];
   /**
@@ -245,9 +249,15 @@ export class AnimatedMap {
       g.strokeText(txt, x + 3 * px, y); g.fillText(txt, x + 3 * px, y);
       g.restore();
     };
-    for (const e of this.troupes) for (const c of e.conso ?? []) {
+    // D293 (Thomas, 29/12 : « précisément au-dessus ou en dessous en cas d'inversion du drapeau ») : la pile se pose
+    // juste au-dessus du tissu de l'étendard, à côté de la pastille de lune (qui coiffe la hampe), une place fixe par
+    // ressource (de haut en bas : or, nourriture, bois). Étendard tourné (tissu à gauche) : la pile passe sous les pieds.
+    // Repères de l'image d'escouade (rangs 1 à 3, art/export/escouades) : hampe à +4,5, haut du tissu à −34 unités.
+    for (const e of this.troupes) for (const c of this.consoEssai ?? e.conso ?? []) {
       const rang = c.r === "or" ? 0 : c.r === "bois" ? 2 : 1;
-      un(e.x + 112 * px, e.y + (-112 + rang * 25) * px, c.r, c.n, c.rouge, c.age);
+      if (this.consoAncien) un(e.x + 112 * px, e.y + (-112 + rang * 25) * px, c.r, c.n, c.rouge, c.age);
+      else if (e.etendardGauche) un(e.x + 18 * px, e.y + (30 + rang * 25) * px, c.r, c.n, c.rouge, c.age);
+      else un(e.x + 4.5 + 53 * px, e.y - 34 + (-28 - (2 - rang) * 25) * px, c.r, c.n, c.rouge, c.age);
     }
     for (const c of this.consoCombats) un(c.x - 150 * px, c.y + 45 * px, "armes2", c.n, false, c.age);
   }

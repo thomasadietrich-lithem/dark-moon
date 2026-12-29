@@ -1615,12 +1615,23 @@ function majAbimees(): void {
   }
 }
 /** Ressource abîmée (une flèche) ou en ruine (deux flèches), au-dessus de la région, tant que rien d'autre ne s'y passe. */
-function dessinerAbimees(g: CanvasRenderingContext2D): void {
+function dessinerAbimees(g: CanvasRenderingContext2D, t: number): void {
   for (const [k, x] of Object.entries(jeu.abimees ?? {})) {
     const id = Number(k), b = jeu.batiments.get(id);
     if (!b || map.hidden.has(id) || jeu.chantierSur(id) || jeu.enPause(id)) continue;
     const [sx, sy] = map.centreEcran(id, cam);
-    picto(g, `${x.etat}_${PICTO_SOURCE[b.id] ?? "nourriture"}`, sx, sy - 34 * Math.min(1.6, Math.max(0.8, cam.zoom)), 15, 1, "couleur");
+    // D281 (Thomas, 29/12 : « faire doucement clignoter les malus ») : une respiration lente, jamais éteinte
+    // (déjà refusés : clignotements vifs, D255 et D257) ; chaque région à son rythme pour ne pas battre ensemble
+    const s = 0.5 + 0.5 * Math.sin((t * Math.PI * 2) / 2.6 + id * 1.3);
+    const y = sy - 34 * Math.min(1.6, Math.max(0.8, cam.zoom));
+    g.save();
+    const halo = g.createRadialGradient(sx, y, 0, sx, y, 24);
+    halo.addColorStop(0, `rgba(255,96,70,${(0.32 * s).toFixed(3)})`);
+    halo.addColorStop(1, "rgba(255,96,70,0)");
+    g.fillStyle = halo;
+    g.fillRect(sx - 24, y - 24, 48, 48);
+    g.restore();
+    picto(g, `${x.etat}_${PICTO_SOURCE[b.id] ?? "nourriture"}`, sx, y, 15 * (1 + 0.05 * s), 0.72 + 0.28 * s, "couleur");
   }
 }
 
@@ -3073,7 +3084,7 @@ function draw(): void {
       if ((jeu.contestees ?? []).includes(id)) continue;
       dessinerJauge(ctx, { type: "ennemi" } as unknown as Chantier, "epees", sx, sy, v / 100, horloge.jour, t, horloge.enPause);
     }
-    dessinerAbimees(ctx);
+    dessinerAbimees(ctx, t);
     dessinerLieux(ctx);
     for (const s of secretsATrouver()) dessinerSecret(ctx, posSecret(map.centreEcran(s.region, cam), cam.zoom), t);
     dessinerAlerte(ctx, t);
