@@ -1866,6 +1866,7 @@ export const EN: Record<string, string> = {
   "Trop loin : explorez une voisine d'abord.": "Too far: explore a neighbour first.",
   "Région en cendres : attendez qu'elle repousse.": "Region in ashes: wait for it to regrow.",
   "En pause : région isolée": "Paused: region cut off",
+  "En pause : région attaquée": "Paused: region under attack",
   "En pause : reliez cette région à la citadelle par vos terres pour reprendre le chantier.": "Paused: link this region to the citadel through your lands to resume the work.",
   "Région isolée : reliez-la à la citadelle par vos terres.": "Region cut off: link it to the citadel through your lands.",
   "Après le Brasero, qui se lance d'abord.": "After the Brazier, which starts first.",

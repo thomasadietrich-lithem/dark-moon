@@ -1,6 +1,7 @@
 # Journal des versions
 
 ## Prochain export
+- D286 : un chantier s'arrête tant que sa région est attaquée (combat ou bande sur place) et reprend là où il en était ; « En pause : région attaquée » sur sa jauge.
 
 - D267 (29/12) : contrôle de nuit du robot, une partie perdue va en « À relire » ; il n'échoue plus que si plus de 10 % des parties sont perdues. Le contrôle de mise en ligne ne change pas.
 ## 0.0.465

@@ -1114,6 +1114,13 @@ function suivrePurifications(dj: number): void {
     if (B.combats.some((k) => k.tuile === c.tuile) || B.bandes.some((b) => b.pv > 0 && b.tuile === c.tuile)) c.debut += dj;
   }
 }
+/** D286 : chantiers qu'une attaque arrête (la purification a sa règle, l'exploration et la revendication ne sont pas des chantiers bâtis). */
+const CHANTIER_ARRETABLE = new Set(["construction", "tour", "brasero", "reparation", "etage"]);
+/** D286 : régions où se tient un combat ou une bande vivante. */
+function regionsAttaquees(): Set<number> {
+  const B = jeu.bataille;
+  return new Set<number>([...B.combats.map((k) => k.tuile), ...B.bandes.filter((b) => b.pv > 0 && b.vers === undefined).map((b) => b.tuile)]);
+}
 function finirPurification(id: number): void {
   const B = jeu.bataille;
   delete B.corruption[id];
@@ -2167,6 +2174,9 @@ function majIsolees(pasJ: number): void {
   // stase : les chantiers d'une case isolée n'avancent plus (leur début recule d'autant)
   const iso = new Set(jeu.isolees);
   if (pasJ > 0) for (const c of jeu.chantiers) if (iso.has(c.tuile)) c.debut += pasJ;
+  // D286 : un chantier s'arrête tant que sa région est attaquée, puis reprend où il en était
+  const att = regionsAttaquees();
+  if (pasJ > 0) for (const c of jeu.chantiers) if (!iso.has(c.tuile) && att.has(c.tuile) && CHANTIER_ARRETABLE.has(c.type)) c.debut += pasJ;
   map.isolees = jeu.isolees;
   map.isoleesEnChantier = new Set(jeu.chantiers.filter((c) => iso.has(c.tuile)).map((c) => c.tuile));
 }
@@ -3058,7 +3068,8 @@ function draw(): void {
       const [sx, sy] = posJauge(c);
       // D255 : un chantier d'une région isolée n'avance plus (C491) : signe de pause fixe et la raison
       const isole = (jeu.isolees ?? []).includes(c.tuile);
-      dessinerJauge(ctx, c, pictoChantier(c.tuile, c), sx, sy, jeu.progres(c, horloge.jour), horloge.jour, t, !isole && (horloge.enPause || jeu.enAttente(c, horloge.jour)), isole ? tr("En pause : région isolée") : undefined);
+      const attaque = !isole && CHANTIER_ARRETABLE.has(c.type) && regionsAttaquees().has(c.tuile);
+      dessinerJauge(ctx, c, pictoChantier(c.tuile, c), sx, sy, jeu.progres(c, horloge.jour), horloge.jour, t, !isole && !attaque && (horloge.enPause || jeu.enAttente(c, horloge.jour)), isole ? tr("En pause : région isolée") : attaque ? tr("En pause : région attaquée") : undefined);
     }
     // cases attaquées : pause de production et compte à rebours avant la perte ; bâtiments en feu : jours avant destruction
     for (const id of jeu.contestees ?? []) {
