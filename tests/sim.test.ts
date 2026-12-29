@@ -1774,7 +1774,7 @@ test("D263 : purifier les régions infestées, une région faite reste comptée"
   assert.deepEqual([o.mesure(e([])), o.mesure(e([24, 99])), o.mesure(e([42, 7, 24]))], [0, 1, 3]);
 });
 
-test("D285 : une bande attirée en marche, dans le premier tiers, tourne aussitôt vers l'escouade ; plus loin, depuis la région où elle entre", async () => {
+test("D285 : une bande attirée en marche tourne aussitôt vers l'escouade, à tout moment de son pas", async () => {
   const { Bataille } = await import("../src/core/combat");
   const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 12), possede: (id: number) => id <= 2, distance: (a: number, b: number) => Math.abs(a - b), citadelle: 0 };
   // premier tiers : elle quitte 6 vers 7, l'escouade est en 5 (voisine de 6) : elle repart de 6 vers 5 tout de suite
@@ -1794,6 +1794,19 @@ test("D285 : une bande attirée en marche, dans le premier tiers, tourne aussit�
   while (j < 30 && !B2.combatSur(4)) { j += 0.25; B2.avance(j, [e], 0, carte); }
   assert.ok(B2.combatSur(4), "le combat s'ouvre sur la case de l'escouade");
   assert.equal(c.attiree, undefined, "l'œil s'éteint au combat");
+  // aux deux tiers : elle quitte 6 vers 5, l'escouade est en 4 : elle va de 5 à 4 tout de suite
+  const B3 = new Bataille();
+  const d = B3.ajouterBande("morts", 1, 6, 0);
+  d.dort = false; d.vers = 5; d.depart = 0; d.arrivee = 6;
+  assert.ok(B3.provoquer(d, 4, 4, carte));
+  assert.equal(d.tuile, 5); assert.equal(d.vers, 4); assert.equal(d.depart, 4, "aussitôt, sans attendre l'arrivée");
+  // aux deux tiers, mais l'escouade n'est voisine que du départ (de l'eau entre l'arrivée et elle) : elle repart du départ
+  const eauCarte = { ...carte, voisins: (id: number) => ({ 5: [6], 6: [5, 7, 9], 7: [6], 9: [6] } as Record<number, number[]>)[id] ?? [] };
+  const B4 = new Bataille();
+  const f = B4.ajouterBande("morts", 1, 6, 0);
+  f.dort = false; f.vers = 7; f.depart = 0; f.arrivee = 6;
+  assert.ok(B4.provoquer(f, 9, 4, eauCarte));
+  assert.equal(f.tuile, 6); assert.equal(f.vers, 9, "pas de raccourci par l'eau");
 });
 
 test("D285 : on peut attirer une deuxième bande vers la même escouade", async () => {

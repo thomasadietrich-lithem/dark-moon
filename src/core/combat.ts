@@ -867,12 +867,14 @@ export class Bataille {
     b.attiree = true;
     // D285 (Thomas, 29/12 : « on ne devrait pas avoir à attendre qu'elle ait fini le chemin au centre de la tuile […] dès
     // qu'elle est au premier tiers de son chemin, on devrait pouvoir la tirer immédiatement pour la réorienter ») : en
-    // marche, dans le premier tiers, elle tourne aussitôt vers l'escouade depuis sa région de départ ; plus loin, depuis
-    // celle où elle entre ; elle part sans annonce, au pas de la provocation
+    // marche, à tout moment, elle tourne aussitôt vers l'escouade, depuis la plus proche des deux régions de son pas
+    // (départ avant la mi-chemin, arrivée après) ; si l'escouade n'est voisine que de l'autre, depuis celle-là (jamais à
+    // travers l'eau : seules les régions voisines par la terre ou un pont comptent) ; elle part sans annonce
     if (b.vers !== undefined && b.depart !== undefined && b.arrivee !== undefined && jour >= b.depart) {
       const p = (jour - b.depart) / Math.max(0.01, b.arrivee - b.depart);
-      const de = p < 1 / 3 ? b.tuile : b.vers;
-      if (de !== vers && carte.voisins(de).includes(vers)) {
+      const ordre = p < 0.5 ? [b.tuile, b.vers] : [b.vers, b.tuile];
+      const de = ordre.find((x) => x !== vers && carte.voisins(x).includes(vers));
+      if (de !== undefined) {
         b.tuile = de;
         b.vers = vers;
         b.depart = jour;
