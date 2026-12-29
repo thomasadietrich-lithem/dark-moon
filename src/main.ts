@@ -1082,7 +1082,7 @@ let provocationA = -1e9;
 function provoquer(id: number): boolean {
   const b = bandeProvocable(id);
   const e = escouadeVoisine(id);
-  if (!b || !e || !jeu.bataille.provoquer(b, e.tuile, horloge.jour, graphe)) { son.jouer("action_impossible"); return false; }
+  if (!b || !e || !jeu.bataille.provoquer(b, e.tuile, horloge.jour, graphe, jeu.escouades)) { son.jouer("action_impossible"); return false; }
   // D14 : le cor de la provocation (choisi par Thomas le 24/12 à 13 h 16, fil SONS) ; pas d'alarme d'invasion juste après
   son.jouer("provocation", 0.8);
   provocationA = performance.now();

@@ -857,7 +857,7 @@ export class Bataille {
     return n;
   }
   /** D14 : la bande s'éveille, annonce son départ (flèche rouge) et vient combattre sur la case `vers`. */
-  provoquer(b: Bande, vers: number, jour: number, carte: { voisins(id: number): number[] }): boolean {
+  provoquer(b: Bande, vers: number, jour: number, carte: { voisins(id: number): number[]; possede?: (id: number) => boolean }, allies: UniteAlliee[] = []): boolean {
     if (this.refusProvocation(b, vers, jour, carte)) return false;
     if (b.dort) b.eveilA = jour;
     b.dort = false;
@@ -872,7 +872,12 @@ export class Bataille {
     // travers l'eau : seules les régions voisines par la terre ou un pont comptent) ; elle part sans annonce
     if (b.vers !== undefined && b.depart !== undefined && b.arrivee !== undefined && jour >= b.depart) {
       const p = (jour - b.depart) / Math.max(0.01, b.arrivee - b.depart);
-      const ordre = p < 0.5 ? [b.tuile, b.vers] : [b.vers, b.tuile];
+      // fil DÉMO, contrôle de la 0.0.466 (« traverse une case tenue », 1 sur 428) : repartir de la région d'arrivée sautait
+      // l'arrivée normale ; si c'est une de nos régions, ou si une escouade y est, y va ou en vient, la rencontre prévue là
+      // n'avait jamais lieu. On ne repart donc de l'arrivée que si elle est libre ; sinon du départ, sinon elle finit son pas.
+      const pas = b.vers;
+      const arriveeLibre = !carte.possede?.(pas) && !allies.some((e) => !e.mort && (e.pv ?? 1) > 0 && (e.tuile === pas || e.vers === pas));
+      const ordre = (p < 0.5 ? [b.tuile, pas] : [pas, b.tuile]).filter((x) => x !== pas || arriveeLibre);
       const de = ordre.find((x) => x !== vers && carte.voisins(x).includes(vers));
       if (de !== undefined) {
         b.tuile = de;
