@@ -43,6 +43,8 @@ export const ILE_ACTIVE = lue();
 export function choisirIle(ile: string): void {
   if (ile) localStorage.setItem(CLE, ile); else localStorage.removeItem(CLE);
 }
+/** Vignette d'une île (fiche du chapitre, menu de la campagne 2). */
+export const vignetteIle = (ile: string | undefined): string => ILES[ile ?? ""]?.sols.ete ?? "";
 /** Île à charger pour un scénario : la sienne si elle est embarquée, sinon Avalune. */
 export function ileDe(ile: string | undefined): string {
   return ile && ile in ILES ? ile : "";

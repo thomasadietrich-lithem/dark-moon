@@ -125,6 +125,8 @@ if (process.argv.includes("--tests")) {
       // carte des missions de la campagne (refonte des menus, maquettes v5 validées par Thomas le 2026-12-18) : une image
       // par avancement (k missions gagnées), art/menus/carte_camp.py
       __CAMPAGNE__: JSON.stringify([0, 1, 2, 3, 4, 5].map((k) => uri(`art/menus/camp_${k}.webp`, "image/webp"))),
+      // campagne 2 (D297) : carte dessinée et zones des dix chapitres, art/menus/carte_menu_c2.py
+      __CAMPAGNE2__: JSON.stringify({ image: uri("art/menus/camp2.webp", "image/webp"), zones: JSON.parse(readFileSync("art/menus/camp2_zones.json", "utf8")) }),
       // contours des régions de mission (fil CARTE) : le liseré doré suit la mission choisie
       __CAMPAGNE_ZONES__: readFileSync("art/menus/camp_zones.json", "utf8"),
       // carte de la région des parties du jour du mode libre (maquette v8, Thomas, 2026-12-21 ; art/menus/libre_region.py)
