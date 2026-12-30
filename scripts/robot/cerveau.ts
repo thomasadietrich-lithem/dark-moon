@@ -12,6 +12,7 @@ import { Mal } from "./mal";
 import { Balance, POIDS, RARES, type Pesee } from "./choix";
 import { Chrono, type Durees } from "./chrono";
 import { Controle } from "./regles";
+import { Mesures, type Frustration } from "./frustration";
 import { etoilesFin } from "../../src/core/jeu";
 import { joursReference } from "../../src/core/sablier";
 import type { Evenement } from "../../src/data/scenarios/s01";
@@ -42,6 +43,8 @@ export interface Bilan {
   /** Minutes réelles estimées pour un joueur (chrono.ts), en tout, par poste et par objectif. */
   minutes: Durees;
   factions: Record<string, number>;
+  /** D321 : ce qu'un joueur trouverait frustrant. */
+  frustration: Frustration;
 }
 
 class Cerveau {
@@ -64,6 +67,7 @@ class Cerveau {
   private stats = [{ bandesMax: 0, cranes: new Map<number, number>() }, { bandesMax: 0, cranes: new Map<number, number>() }];
   private balance: Balance;
   private chrono: Chrono;
+  private mesures: Mesures;
   private moisExplique = -1;
   private escVues = 0;
   private escPerdues = 0;
@@ -81,12 +85,14 @@ class Cerveau {
     this.armee = new Armee(p, profil, noter);
     this.controle = new Controle(p);
     this.chrono = new Chrono(p, profil.nom);
+    this.mesures = new Mesures(p);
     // le robot lit la fiche au moment où elle s'ouvre
     const f = p.evenement();
     if (f) {
       const ouvrir = f.ouvrir.bind(f);
       f.ouvrir = (e, sur, choisir, refermer) => {
         this.courant = e;
+        this.mesures.fenetreOuverte(e as unknown as Parameters<Mesures["fenetreOuverte"]>[0]);
         ouvrir(e, sur, choisir, refermer);
       };
     }
@@ -95,6 +101,7 @@ class Cerveau {
   private noter(s: string): void {
     this.gestes++;
     this.chrono?.geste(s);
+    this.mesures?.agir();
     this.journal.push(`j${Math.round(this.p.horloge().jour - this.p.jeu().debutPartie)} ${s}`);
   }
 
@@ -106,6 +113,7 @@ class Cerveau {
   image(): void {
     const jeu = this.p.jeu(), h = this.p.horloge();
     if (!this.fini) this.controle.image();
+    if (!this.fini) this.mesures.image();
     this.peurMax = Math.max(this.peurMax, jeu.peur);
     this.clergeMax = Math.max(this.clergeMax, jeu.influence.clerge);
     {
@@ -455,7 +463,7 @@ class Cerveau {
       avantObj3: this.resume(0), apresObj3: this.resume(1), clergeMax: Math.round(this.clergeMax), contact: { premier: this.premierContact, calmeMax: this.calmeMax, marcheMaxAvant3: this.marcheMax },
       premierContact: this.controle.rythme.premier, calmeMax: this.controle.rythme.calmeMax,
       etoiles: this.etoiles(),
-      minutes: this.chrono.bilan(), factions: Object.fromEntries(Object.entries(jeu.influence).map(([k, v]) => [k, Math.round(v)])),
+      frustration: this.mesures.bilan(), minutes: this.chrono.bilan(), factions: Object.fromEntries(Object.entries(jeu.influence).map(([k, v]) => [k, Math.round(v)])),
     };
   }
 
