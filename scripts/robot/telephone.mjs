@@ -20,15 +20,16 @@ async function un(m) {
   let n = 0; const photo = async nom => { await page.evaluate(() => { const h = horlogeRobot; h.peindre(true); for (let i = 0; i < 4; i++) h.avancer(30); h.peindre(false); }); await page.waitForTimeout(250);
     const f = `c${m - 5}_${String(n++).padStart(2, "0")}_${nom}.png`; await page.screenshot({ path: `${OUT}/${f}` }); console.log(f, JSON.stringify(await page.evaluate(debord))); };
   await page.evaluate(() => { for (let i = 0; i < 30; i++) horlogeRobot.avancer(30); }); await photo("depart");
-  let vus = [], roue = false, jalon = 60;
+  let vus = [], roue = false, jalon = 60, morts = 0;
   for (let t = 0; t < 4000; t++) {
-    const r = await page.evaluate(([vus, roue, jalon]) => { const p = robot.prises; for (let i = 0; i < 400; i++) { horlogeRobot.avancer(100); const e = p.evenement(); if (e?.ouvert) { const c = window.evq; if (!vus.includes(c)) return { ev: c, j: robot.jour() }; } 
+    const r = await page.evaluate(([vus, roue, jalon, morts]) => { const p = robot.prises; for (let i = 0; i < 400; i++) { horlogeRobot.avancer(100); const e = p.evenement(); if (e?.ouvert) { const c = window.evq; if (!vus.includes(c)) return { ev: c, j: robot.jour() }; } 
       const mal = p.jeu().maladie, inf = Object.keys(mal?.infectees ?? {}).map(Number).find(x => !p.map().hidden.has(x) && p.choixPour(x).some(c => /Soigner/.test(c.nom))); if (!roue && inf !== undefined && !e?.ouvert && robot.jour() > 2) return { inf, j: robot.jour() };
-      robot.image(); if (robot.fini()) return { fin: 1, j: robot.jour() }; if (robot.jour() > jalon) return { jalon: 1, j: robot.jour() }; } return { j: robot.jour() }; }, [vus, roue, jalon]);
+      robot.image(); const mm = (p.jeu().causesMorts?.maladie ?? 0) + (p.jeu().causesMorts?.region_tombee ?? 0); if (mm > morts) { for (let q = 0; q < 6; q++) horlogeRobot.avancer(100); return { mort: mm, j: robot.jour() }; } if (robot.fini()) return { fin: 1, j: robot.jour() }; if (robot.jour() > jalon) return { jalon: 1, j: robot.jour() }; } return { j: robot.jour() }; }, [vus, roue, jalon, morts]);
     if (r.ev) { vus.push(r.ev); if (!SANS) await photo(`j${Math.round(r.j)}_${r.ev}`); await page.evaluate(() => robot.image()); }
     else if (r.inf !== undefined) { roue = true; await photo(`j${Math.round(r.j)}_infection`); const ok = await page.evaluate(i => { const h = horlogeRobot, t = n => { for (let k = 0; k < n; k++) h.avancer(30); }; const c = darkmoon.cam(); for (let e = 0; e < 4; e++) { c.reset?.(); t(40); const q = robot.prises.centreEcran(i); darkmoon.tap(...c.toMap(q[0], q[1])); t(20); if (/Soigner|Brûler/.test(document.querySelector(".rad.on")?.innerText ?? "")) return e + 1; } return 0; }, r.inf); console.log("roue ouverte", ok); await photo("roue_infectee");
       const k = await page.evaluate(() => document.querySelectorAll(".rad .it").length); for (let i = 0; i < Math.min(k, 4); i++) { await page.evaluate(i => { document.querySelectorAll(".rad .it")[i]?.click(); for (let q = 0; q < 15; q++) horlogeRobot.avancer(30); }, i); await photo("roue_choix" + i); }
       await page.evaluate(() => { darkmoon.tap(5, 200); for (let i = 0; i < 10; i++) horlogeRobot.avancer(30); }); }
+    else if (r.mort) { morts = r.mort; await photo(`j${Math.round(r.j)}_mort`); }
     else if (r.jalon) { jalon += 90; await photo(`j${Math.round(r.j)}_carte`); }
     if (r.fin || r.j > +JMAX) { await page.evaluate(() => { for (let i = 0; i < 60; i++) horlogeRobot.avancer(100); }); await photo("fin"); break; }
   }

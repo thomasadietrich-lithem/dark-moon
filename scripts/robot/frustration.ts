@@ -39,6 +39,8 @@ export class Mesures {
   private f: Frustration = { premierMort: null, morts: [], mortsMuettes: 0, mortsSansParade: 0, courbe: [], pirePart: 0, infections: [], choix: [], nouveautes: [], objectifsCaches: [], attente: { max: 0, jour: 0 }, fenetres: [], inutiles: [], points: [] };
   private causes: Record<string, number> = {};
   private objectif: number;
+  /** Heure de la dernière réussite : sa fête dure environ trois secondes. */
+  private reussi = { a: -1e9, titre: "" };
   private mois = -1;
   private geste = 0;
   private lus = "";
@@ -69,6 +71,7 @@ export class Mesures {
     const cle = `${e.id ?? e.t}`;
     if (this.fenetre === cle) return;
     this.fenetre = cle;
+    if (performance.now() - this.reussi.a < 3000 && !this.f.objectifsCaches.includes(this.reussi.titre)) this.f.objectifsCaches.push(this.reussi.titre);
     const texte = [e.t, e.tx, ...(e.o ?? []).map((o) => String(o[0]))].join(" ");
     this.lus += " " + texte;
     this.f.fenetres.push({ jour: this.jour(), id: cle, mots: mots(texte), options: e.o?.length ?? 0 });
@@ -81,6 +84,7 @@ export class Mesures {
     if (jeu.objectif !== this.objectif) {
       const o = this.p.objectifs()[this.objectif];
       if (ouverte && o) this.f.objectifsCaches.push(o.titre);
+      if (o) this.reussi = { a: performance.now(), titre: o.titre };
       this.objectif = jeu.objectif;
     }
     for (const [cause, n] of Object.entries(jeu.causesMorts ?? {})) {
@@ -98,7 +102,7 @@ export class Mesures {
     const mal = this.p.jeu().maladie;
     // une parade : le joueur a eu, avant la mort, de quoi soigner la région qui tue
     const parade = cause !== "maladie" || !mal ? true : this.f.infections.filter((x) => x.fin === null).some((x) => x.soin !== null);
-    const m: Mort = { jour, cause, n, dite: cause.startsWith("evenement"), parade };
+    const m: Mort = { jour, cause, n, dite: cause.startsWith("evenement") || (this.p.map().gains as { mort?: boolean }[]).some((g) => g.mort), parade };
     this.f.premierMort ??= jour;
     this.f.morts.push(m);
     if (cause === "maladie") for (const x of this.f.infections) if (x.fin === null) x.mort ??= jour - x.jour;
