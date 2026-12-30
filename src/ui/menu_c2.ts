@@ -33,8 +33,6 @@ const FICHES: { carte: string; atouts: string[] }[] = [
 ];
 /** Chapitres pas encore écrits, par mission : titres et phrases provisoires (NARRATION, D326). */
 const A_VENIR: Record<number, { titre: string; tuile: string; ile: string }> = {
-  11: { titre: "La récolte du duc", tuile: "Remplissez les greniers du duc avant que l'hiver n'arrive.", ile: "plaine_3" },
-  12: { titre: "La route du seigle", tuile: "Escortez le seigle du duc à travers une plaine infestée.", ile: "plaine_3" },
   13: { titre: "Le miel", tuile: "Soignez deux villages voisins, et cherchez lequel guérit vraiment.", ile: "plaine_3" },
   14: { titre: "L'hiver des demi-rations", tuile: "Nourrissez le bourg tout l'hiver, sans marchand ni secours.", ile: "ardents_4" },
   15: { titre: "Les greniers", tuile: "Videz les greniers du duc et tenez jusqu'au printemps.", ile: "plaine_3" },

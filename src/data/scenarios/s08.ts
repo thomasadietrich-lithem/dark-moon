@@ -9,7 +9,7 @@ export const S08: Scenario = {
   id: "s08", revision: 5, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
   titre: "Le jour des rechutes",
   tuile: "Cueillez la racine dans la plaine et empêchez les malades de retomber.",
-  recit: "Des hommes payés ont vidé les landes de la vallée avant vous. La guérisseuse Hersende vous emmène dans la plaine voisine, où deux landes sont intactes et où le duc garde ses greniers.",
+  recit: "Des hommes payés ont vidé les landes de la vallée avant vous. La guérisseuse Hersende vous ramène dans la plaine du duc, où deux landes sont intactes.",
   fin_texte: "Trois villages qui ne se parlent pas ont rechuté le même jour. Un mal passe d'un voisin à l'autre : comment celui-ci a-t-il pu frapper partout à la fois ?",
   depart: { or: 55, bois: 26, nourriture: 45, population: 16, argile: 0 },
   age_depart: 2, base_depart: { maisons: 2, depot_nourriture: 1 }, recherches_depart: ["herboristerie1", "argiliere1"], peur_depart: 25, influence_depart: { a: 35, m: 30, c: 30 },

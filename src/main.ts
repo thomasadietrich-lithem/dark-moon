@@ -4255,7 +4255,8 @@ function combats(): void {
       if (a.quand === "objectif" && OBJECTIFS[jeu.objectif + 1]?.id === a.objectif && oc0 && jeu.objFin[oc0.id] !== undefined) jeu.attaquesEcrites[a.id] = horloge.jour;
       // s03 rév. 9 : la bande sort dès que l'événement nommé est réglé (le cairn de la lande), quelle que soit l'option
       const ev = (a as { evenement?: string }).evenement;
-      if (a.quand === "apres_evenement" && ev && jeu.evenementsFaits.includes(ev)) jeu.attaquesEcrites[a.id] = horloge.jour;
+      // D326 : `si_choix`, l'attaque ne vient que si l'une de ces options a été prise (la charrette dans la neige)
+      if (a.quand === "apres_evenement" && ev && jeu.evenementsFaits.includes(ev)) jeu.attaquesEcrites[a.id] = a.si_choix && !a.si_choix.options.includes((jeu.optionsChoisies ?? {})[a.si_choix.evenement] ?? -1) ? -1 : horloge.jour;
       // s03 rév. 10 (Thomas, 2026-12-19 14 h 46) : la nuit de la lune de sang n° rang, même pendant la paix de l'an 1
       const rang = (a as { rang?: number }).rang ?? 1;
       if (a.quand === "lune_sang" && (SANG_DATE.ajout ? jeu.lunesEcrites ?? 0 : jeu.lunesSang) >= rang && map.sang && map.nuit > 0.5) jeu.attaquesEcrites[a.id] = horloge.jour;

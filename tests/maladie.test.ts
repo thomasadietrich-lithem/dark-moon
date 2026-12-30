@@ -37,7 +37,8 @@ test("sans soin le mal finit par s'éteindre, sauf dans un village du chapitre ;
 test("D314 : le mal épargne la dernière source de nourriture ou de bois, au départ de chaque chapitre aussi", () => {
   const m = maladieNeuve({ landes: [5] }, 0);
   assert.equal(infecter(m, 3, 0, ctx({ vitale: (id) => id === 3 })), false);
-  for (const sc of CAMPAGNE_2) {
+  // D326 : les deux premiers chapitres se jouent sans maladie
+  for (const sc of CAMPAGNE_2.filter((x) => x.maladie)) {
     const r = sc.maladie as ReglageMaladie, malades = new Set((r.infectees ?? []).map((x) => x.region));
     const fiches = JSON.parse(readFileSync(`art/export/iles/${sc.ile}/regions.json`, "utf8")) as { id: number; ressource?: string }[];
     const res = (id: number) => fiches.find((f) => f.id === id)?.ressource;
@@ -121,7 +122,7 @@ test("les chapitres de la campagne 2 suivent la campagne 1 sans s'y mêler", () 
 
 test("campagne 2 : un choix gratuit reste possible, et chaque événement prévu existe", () => {
   for (const sc of CAMPAGNE_2) {
-    const ids = new Set(sc.evenements.map((e) => e.id));
+    const ids = new Set([...sc.evenements, ...(sc.lunes_sang ?? [])].map((e) => e.id));
     for (const k of sc.evenements_cles) assert.ok(ids.has(k.id), `${sc.id} : ${k.id}`);
     for (const a of sc.attaques ?? []) if (a.evenement) assert.ok(ids.has(a.evenement), `${sc.id} : ${a.id}`);
     for (const e of sc.evenements) assert.ok(e.o.some((o) => !Object.keys(o[1]).length), `${sc.id} : ${e.id} n'a pas de choix gratuit`);

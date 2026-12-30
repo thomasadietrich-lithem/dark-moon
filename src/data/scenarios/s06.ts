@@ -8,7 +8,7 @@ export const S06: Scenario = {
   id: "s06", revision: 5, campagne: CAMPAGNE, mission: 6, ile: "ardents_1",
   titre: "Le dernier village",
   tuile: "Arrêtez le mal des ardents avant qu'il ne vide la vallée de Corvaux.",
-  recit: "La lettre du duc vous envoie dans la vallée de Corvaux, où la récolte a manqué, et promet du seigle pour ses habitants. Rien n'y explique pourquoi elle porte le sceau de messire Aymeric.",
+  recit: "Vos charrettes de seigle vous ont précédé dans la vallée de Corvaux, où la récolte a manqué. Le duc vous y envoie à votre tour, et personne ne sort du village pour vous accueillir.",
   fin_texte: "Le garde de Corvaux tient un registre : en un an, aucun voyageur n'est entré, seulement des charrettes de grain. Alors, qui a apporté le mal ?",
   depart: { or: 45, bois: 25, nourriture: 20, population: 14, argile: 0 },
   age_depart: 2, base_depart: { maisons: 2 }, recherches_depart: ["elevage1"], peur_depart: 20, influence_depart: { a: 30, m: 25, c: 30 },

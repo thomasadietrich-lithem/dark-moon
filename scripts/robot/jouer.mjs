@@ -30,7 +30,7 @@ const controle = process.argv.includes("--controle");
 // N % des parties sont perdues (nuits du 23 au 29/12 : 0 à 9 % perdues, d'où 10 %). Le contrôle de mise en ligne ne passe pas
 // cette option : toute défaite y bloque toujours.
 const DEFAITES_TOLEREES = arg("defaites-tolerees", undefined) === undefined ? null : Number(arg("defaites-tolerees"));
-const ILES = { 6: "ardents_1", 7: "ardents_2", 8: "plaine_3", 9: "ardents_4", 10: "ardents_4" };
+const ILES = { 6: "ardents_1", 7: "ardents_2", 8: "plaine_3", 9: "ardents_4", 10: "ardents_4", 11: "plaine_3", 12: "plaine_3" };
 const CAPTURES = "dist/controle";
 if (controle) mkdirSync(CAPTURES, { recursive: true });
 const RACINE = "dist/robot";
