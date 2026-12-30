@@ -337,8 +337,8 @@
       "retour": {
        "texte": "La cuisinière Berthe a gardé une partie de vos fèves pour les semer. La première récolte est arrivée ce matin.",
        "jours": [
-        15,
-        30
+        60,
+        90
        ],
        "ecran": true,
        "gain": {
