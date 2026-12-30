@@ -317,7 +317,7 @@ export class Maladie {
   dessiner(g: CanvasRenderingContext2D, px: number, couche: "sol" | "dessus"): void {
     const m = this.etat;
     if (!m) return;
-    if (couche === "sol") this.rendu.sol(g, m);
+    if (couche === "sol") this.rendu.sol(g, m, this.o.jour());
     else this.rendu.dessus(g, px, m, this.o.jour(), new Set(this.o.jeu().chantiers.map((c) => c.tuile)), this.maison() === "abimee" ? this.o.reglage()?.maison_soins?.region : undefined);
   }
 
