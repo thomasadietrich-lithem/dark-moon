@@ -6,7 +6,7 @@ import { SEUILS } from "../seuils";
 const MAISON = 8;
 
 export const S10: Scenario = {
-  id: "s10", revision: 3, campagne: CAMPAGNE, mission: 10, ile: "ardents_4",
+  id: "s10", revision: 4, campagne: CAMPAGNE, mission: 10, ile: "ardents_4",
   titre: "La cloche de Colin",
   tuile: "Trouvez les malades que la peur fait cacher.",
   recit: "La guérisseuse Hersende l'a dit sur la place : aucun lépreux n'a le mal. La foule en conclut que les lépreux l'ont donné aux autres.",

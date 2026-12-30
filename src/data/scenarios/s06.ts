@@ -5,7 +5,7 @@ import { CAMPAGNE, TOUT_OUVERT, citadelle, fiche } from "./c2";
 const CORVAUX = 45;
 
 export const S06: Scenario = {
-  id: "s06", revision: 3, campagne: CAMPAGNE, mission: 6, ile: "ardents_1",
+  id: "s06", revision: 4, campagne: CAMPAGNE, mission: 6, ile: "ardents_1",
   titre: "Le dernier village",
   tuile: "Arrêtez le mal des ardents avant qu'il ne vide la vallée de Corvaux.",
   recit: "La lettre du duc vous envoie dans la vallée de Corvaux, où la récolte a manqué, et promet du seigle pour ses habitants. Rien n'y explique pourquoi elle porte le sceau de messire Aymeric.",
@@ -21,6 +21,8 @@ export const S06: Scenario = {
   // plus dur que la campagne 1 : trois mois de paix au lieu d'un an, plus de bandes à la fois
   paix_jours: 90, contact_jours: 55, bandes_max: [[0, 2], [3, 3]], plafond_cranes: [[0, 1], [3, 2]], surprises_max: 1, foyers: [53, 0],
   recherches_bloquees: { ids: ["age3"] },
+  // D321 : chapitre d'introduction, pas de fiche sur les morts : elle s'ouvrait le même jour que « La mandragore »
+  cadence: { corps_max: 0 },
   maladie: {
     // D306, D312 (Thomas, 30/12) : une seule région infectée, Corvaux, une seule lande à mandragore ; le mal ne bouge pas encore
     infectees: [{ region: CORVAUX }], landes: [42], villages: [{ region: CORVAUX, remedes: 4, habitants: 3, barriere: true }], rythme: { mort: 0, contagion: 0 },

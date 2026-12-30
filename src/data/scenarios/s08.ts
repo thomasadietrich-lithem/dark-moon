@@ -6,7 +6,7 @@ import PLAINE from "../../../art/export/iles/plaine_3/chapitre.json";
 const VILLAGES = [22, 24];
 
 export const S08: Scenario = {
-  id: "s08", revision: 3, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
+  id: "s08", revision: 4, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
   titre: "Le jour des rechutes",
   tuile: "Cueillez la racine dans la plaine et empêchez les malades de retomber.",
   recit: "Des hommes payés ont vidé les landes de la vallée avant vous. La guérisseuse Hersende vous emmène dans la plaine voisine, où deux landes sont intactes et où le duc garde ses greniers.",

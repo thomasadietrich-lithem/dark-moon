@@ -6,7 +6,7 @@ import { CAMPAGNE, TOUT_OUVERT, citadelle, fiche } from "./c2";
 const MAISON = 8;
 
 export const S09: Scenario = {
-  id: "s09", revision: 3, campagne: CAMPAGNE, mission: 9, ile: "ardents_4",
+  id: "s09", revision: 4, campagne: CAMPAGNE, mission: 9, ile: "ardents_4",
   titre: "La maison à l'écart",
   tuile: "Protégez les lépreux que toute la vallée accuse.",
   recit: "Le mal a frappé trois villages le même jour, et la vallée veut un coupable. Elle a choisi les lépreux, qui vivent à l'écart et que personne ne défend.",
@@ -19,8 +19,8 @@ export const S09: Scenario = {
   regions_visibles: [47, 58, MAISON, 11, 55, 16, 10, 15, 24, 29, 9],
   regions_fermees: [],
   // la citadelle est au bout de la vallée : le chemin des landes est déjà à vous
-  cases_depart: [{ region: 58, niveau: 1 }, { region: 11, niveau: 0 }, { region: 55, niveau: 0 }, { region: 16, niveau: 1 }, { region: 10, niveau: 2 }, { region: 15, niveau: 1 }],
-  paix_jours: 40, contact_jours: 40, bandes_max: [[0, 2], [1, 3]], plafond_cranes: [[0, 2], [1, 3]], surprises_max: 2, foyers: [50, 46],
+  cases_depart: [{ region: 58, niveau: 1 }, { region: 11, niveau: 0 }, { region: 55, niveau: 0 }, { region: 16, niveau: 1 }, { region: 10, niveau: 2 }, { region: 15, niveau: 2 }],
+  paix_jours: 40, contact_jours: 40, bandes_max: [[0, 2], [8, 3]], plafond_cranes: [[0, 2], [5, 3]], surprises_max: 2, foyers: [50, 46],
   recherches_bloquees: { ids: ["age4"] },
   maladie: {
     infectees: [{ region: 16 }], landes: [4, 42], remedes: 3, duree_remede: 60,
