@@ -327,6 +327,8 @@ export class AnimatedMap {
   /** Couleur du ciel au-delà de la carte (lue sur la texture des nuages). */
   ciel = "#8e8aa8";
   private sols = new Map<Saison, HTMLImageElement>();
+  /** D328 : les sols de la carte sont là (sinon elle se dessine en noir) ; le voile du passage attend ce moment. */
+  get solsCharges(): boolean { return SAISONS.every((k) => this.sols.has(k)); }
   ready = false;
   private neighbors: Set<number>[] = [];
   /**

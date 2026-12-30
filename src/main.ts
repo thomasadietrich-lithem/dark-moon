@@ -176,17 +176,49 @@ studio.src = __STUDIO__;
 let game: Game = newGame(Date.now());
 let phase: "studio" | "carte" = "studio";
 // D328 (30/12) : changer d'ile recharge la page ; un voile couvre le rechargement pour que le menu n'apparaisse pas entre les deux
-function voileChargement(): HTMLElement {
+/**
+ * D328 : passage d'une carte à l'autre. Thomas (30/12) trouvait l'écran de chargement peu élégant : fondu vers la nuit,
+ * croissant de lune qui respire, puis fondu vers la nouvelle carte.
+ */
+function voileChargement(fondu = false): HTMLElement {
   let v = document.getElementById("dm-voile");
   if (v) return v;
+  if (!document.getElementById("dm-voile-css")) {
+    const st = document.createElement("style");
+    st.id = "dm-voile-css";
+    st.textContent = `.dm-voile{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 45%,#1a1622 0%,#0c0b10 55%,#060509 100%);color:#d8c8a0;transition:opacity .35s ease}
+.dm-voile.entre{opacity:0}.dm-voile.sort{opacity:0;transition-duration:.5s;pointer-events:none}
+.dm-voile svg{width:46px;height:46px;animation:dmVoileLune 2.4s ease-in-out infinite;filter:drop-shadow(0 0 10px rgba(216,200,160,.35))}
+.dm-voile p{margin:0;font:15px 'IM Fell English SC',Georgia,serif;letter-spacing:.22em;padding-left:.22em;opacity:.75}
+@keyframes dmVoileLune{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1)}}`;
+    document.head.appendChild(st);
+  }
   v = document.createElement("div");
   v.id = "dm-voile";
-  v.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:#0c0b10;display:flex;align-items:center;justify-content:center;color:#d8c8a0;font:italic 20px Georgia,serif;letter-spacing:.04em";
-  v.textContent = tr("Chargement de la carte…");
+  v.className = "dm-voile";
+  const NS = "http://www.w3.org/2000/svg", lune = document.createElementNS(NS, "svg"), trace = document.createElementNS(NS, "path");
+  lune.setAttribute("viewBox", "0 0 48 48");
+  trace.setAttribute("d", "M30 6a18 18 0 1 0 12 30A15 15 0 0 1 30 6z");
+  trace.setAttribute("fill", "#d8c8a0");
+  lune.appendChild(trace);
+  v.appendChild(lune);
+  const t = document.createElement("p");
+  t.textContent = tr("Chargement de la carte");
+  v.appendChild(t);
+  if (fondu) { v.classList.add("entre"); requestAnimationFrame(() => requestAnimationFrame(() => v!.classList.remove("entre"))); }
   document.body.appendChild(v);
   return v;
 }
-function retirerVoile(): void { document.getElementById("dm-voile")?.remove(); }
+function retirerVoile(): void {
+  const v = document.getElementById("dm-voile");
+  if (!v || v.classList.contains("sort")) return;
+  // D328 : on attend que la nouvelle carte ait ses sols (8 s au plus), sinon elle apparaît en noir
+  const depuis = Number(v.dataset.attente ?? (v.dataset.attente = String(performance.now())));
+  if (!map.solsCharges && performance.now() - depuis < 8000) { requestAnimationFrame(retirerVoile); return; }
+  v.id = ""; // un nouveau voile peut déjà se poser
+  v.classList.add("sort");
+  setTimeout(() => v.remove(), 550);
+}
 if (localStorage.getItem("dm_lancer")) { voileChargement(); setTimeout(retirerVoile, 30000); }
 const startedAt = performance.now();
 if (navigator.language && !navigator.language.startsWith("fr")) setLang("en");
@@ -7462,7 +7494,7 @@ function changerIle(mode: "campagne" | "libre", mission: number, lancer = false,
     localStorage.setItem("dm_lancer", JSON.stringify({ mode, mission, graine, regent }));
   }
   rechargement = true;
-  voileChargement();
+  voileChargement(true);
   activerIle(ile);
   viderCachesBatiments();
   const ancienne = map;
