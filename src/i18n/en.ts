@@ -2925,6 +2925,7 @@ export const EN: Record<string, string> = {
   "La guérisseuse Hersende l'a dit sur la place : aucun lépreux n'a le mal. La foule en conclut que les lépreux l'ont donné aux autres.": "Hersende the healer said it in the square: no leper has the sickness. The crowd concludes that the lepers gave it to the others.",
   "Les trois maisons malades n'avaient jamais vu un lépreux, et la foule n'a plus de coupable. Les vallées voisines vous accusent à votre tour : cette nuit, elles ont décidé de barrer les ponts.": "The three sick houses had never seen a leper, and the crowd has no one left to blame. Now the neighbouring valleys accuse you: tonight, they decided to bar the bridges.",
   "Atteindre 20 habitants en bonne santé": "Reach 20 healthy townsfolk",
+  "Agrandir la Réserve de nourriture au niveau III": "Upgrade the Food Store to level III",
   "Soigner les trois régions malades du bourg": "Heal the town's three sick regions",
   "La récompense": "The Reward",
   "Le capitaine Gautier propose de payer ceux qui dénoncent un malade caché. Il promet une liste complète en trois jours.": "Captain Gautier suggests paying those who report a hidden sick person. He promises a full list in three days.",
