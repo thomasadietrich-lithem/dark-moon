@@ -1203,6 +1203,22 @@ function choixAbandonner(id: number): Choix | null {
     },
   };
 }
+/**
+ * D315 (Thomas, 2026-12-30 : « On ne devrait pas pouvoir posséder un plateau rocheux et avoir la ressource débloquée
+ * alors qu'on ne peut pas l'exploiter ») : âge à partir duquel la ressource d'une région s'exploite, ou 0 si elle
+ * s'exploite déjà (règle commune à toutes les parties).
+ */
+function ageManquant(id: number): number {
+  const r = map.fiches[id]?.ressource, k = r ? BATIMENT_RESSOURCE[r]?.produit : undefined;
+  const a = k ? AGE_STOCK[k as Stock] ?? 1 : 1;
+  return a > jeu.age ? a : 0;
+}
+function tropTot(id: number): string | undefined {
+  const a = ageManquant(id);
+  return a ? tr("Exploitable à l'âge {n}").replace("{n}", ROMAIN_AGE[a]) : undefined;
+}
+const ROMAIN_AGE = ["", "I", "II", "III", "IV", "V"];
+
 function choixRevendiquer(id: number): Choix {
   const prix = prixPrise(id);
   return {
@@ -1210,11 +1226,11 @@ function choixRevendiquer(id: number): Choix {
     picto: "drapeau", nom: empechement(id) ?? (jeu.terresPleines() ? tr("Dix terres : abandonnez-en une") : tr("Revendiquer")), detail: "", sansDuree: true, duree: DUREE_PRISE, prix, prixOrange: !!jeu.perdues?.includes(id),
     // jamais sur une case où l'ennemi est actif (Thomas, 2026-12-17 18 h 48)
     // C554 (Thomas, 2026-12-22 10 h 11) : une case qui porte un foyer actif ne se revendique pas avant d'être purifiée
-    bloque: ennemiSur(id) ? tr("Ennemis sur la région") : foyerSur(id) ? tr("Purifiez d'abord") : !relieeSiAnnexee(id) ? tr("Non reliée à la citadelle") : jeu.terresPleines() ? tr("Dix terres : abandonnez-en une") : undefined,
+    bloque: ennemiSur(id) ? tr("Ennemis sur la région") : foyerSur(id) ? tr("Purifiez d'abord") : tropTot(id) ? tropTot(id) : !relieeSiAnnexee(id) ? tr("Non reliée à la citadelle") : jeu.terresPleines() ? tr("Dix terres : abandonnez-en une") : undefined,
     isole: !ennemiSur(id) && !foyerSur(id) && !relieeSiAnnexee(id),
     reveil: jeu.bataille.reveilleraPourPrise(id, graphe) ? tr("Réveille la bande voisine") : undefined,
     valider: () => {
-      if (ennemiSur(id) || foyerSur(id) || !relieeSiAnnexee(id) || jeu.terresPleines()) return;
+      if (ennemiSur(id) || foyerSur(id) || tropTot(id) || !relieeSiAnnexee(id) || jeu.terresPleines()) return;
       // D151 : revendiquer un sol souillé le nettoie
       if (jeu.lancer({ tuile: id, type: "prise", debut: horloge.jour, duree: DUREE_PRISE }, prix)) { delete jeu.bataille.corruption[id]; map.setStatut(id, "conquete"); jeu.bataille.reveillerPourPrise(id, horloge.jour, graphe); }
     },
@@ -3337,7 +3353,8 @@ function etatEco(): EtatEco {
   const sante = { malades: 0, maladie: 0, froid: bl?.froid ?? 0, faim: Math.max(0, (bl?.morts ?? 0) - (bl?.froid ?? 0)) };
   // Thomas (2026-12-23, mission 3 : « trop de ressources en bas à droite », après C512) : en campagne, une ressource
   // absente de la carte et sans stock ne prend pas de place dans la barre
-  const absentes = new Set(STOCKS.filter((k) => !surLaCarte(k) && !debloque.has(k) && (jeu.stocks[k] ?? 0) < 1));
+  // D315 : une ressource que l'âge ne permet pas encore d'exploiter reste masquée tant qu'on n'en a aucune
+  const absentes = new Set(STOCKS.filter((k) => (jeu.stocks[k] ?? 0) < 1 && (AGE_STOCK[k] > jeu.age || (!surLaCarte(k) && !debloque.has(k)))));
   return { malus: jeu.malusProduction(), alertes: alertesReserves(), absentes, stocks: jeu.stocks, hiver: dev.etat("hiver") === "cache" ? new Set() : jeu.manqueHiver(), logement: jeu.logement(), sources: jeu.sources(), capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: conso, batiments, moisActuel: moisDu(horloge.jour), chaqueMois, depenses: jeu.depensesAn(), maisons: jeu.base.maisons, sante, parBatiment };
 }
 

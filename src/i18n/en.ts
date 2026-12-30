@@ -1949,6 +1949,7 @@ export const EN: Record<string, string> = {
   "Chassez l'ennemi d'abord": "Drive off the enemy first",
   "Purification : {n} j": "Purifying: {n} d",
   "Passez à l'âge II pour recruter une escouade": "Reach Age II to recruit a squad",
+  "Exploitable à l'âge {n}": "Usable from Age {n}",
   "Postez une escouade pour purifier": "Post a squad to purify",
   "Chassez l'ennemi": "Drive off the enemy",
   "Explorez cette région": "Explore this region",
