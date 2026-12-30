@@ -949,8 +949,14 @@ function cibleRegard(e: { tuile: number; vers?: number }): number | null {
   if (!c.length) return null;
   const d = (v: number) => Math.hypot(map.fiches[v].x - f.x, map.fiches[v].y - f.y);
   const baisse = (v: number) => (prixDecouverte(v).or ?? 0) > Math.min(prixDecouverteBase(v), REGARD.plancherOr);
-  return c.sort((a, b) => Number(baisse(b)) - Number(baisse(a)) || d(a) - d(b))[0];
+  // la même région tant que son prix baisse encore (la lentille ne saute pas d'une région à l'autre)
+  const avant = regardPrec.get(e.tuile);
+  if (avant !== undefined && c.includes(avant) && baisse(avant)) return avant;
+  const v = c.sort((a, b) => Number(baisse(b)) - Number(baisse(a)) || d(a) - d(b))[0];
+  regardPrec.set(e.tuile, v);
+  return v;
 }
+const regardPrec = new Map<number, number>();
 /**
  * D76 (Thomas, 2026-12-24 16 h 41 : « On va retirer la loupe et les soldats pour l'instant […] Faut vraiment arracher tout
  * ça ») : la patrouille D11 est coupée, loupe, soldats, étiquette et remise compris. Le code reste pour plus tard.

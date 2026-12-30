@@ -1476,29 +1476,36 @@ export class AnimatedMap {
         g.filter = "none";
         g.restore();
       }
-      // vignette sombre au bord
-      const v = g.createRadialGradient(x, y, r * 0.6, x, y, r);
-      v.addColorStop(0, "rgba(10,8,16,0)");
-      v.addColorStop(1, "rgba(10,8,16,.5)");
-      g.fillStyle = v;
-      g.beginPath();
-      g.arc(x, y, r, 0, Math.PI * 2);
-      g.fill();
-      if (net >= 0.8) {
-        g.strokeStyle = "rgba(255,214,120,.35)";
-        g.lineWidth = 9 * px;
-        g.stroke();
-      }
-      g.strokeStyle = "rgba(16,12,24,.85)";
-      g.lineWidth = 4 * px;
-      g.stroke();
-      g.strokeStyle = "#ffd678";
-      g.lineWidth = 1.3 * px;
-      g.stroke();
+      this.lentille(g, x, y, r, px, net >= 0.8);
       // D89 (Thomas, 2026-12-24 17 h 03 : « une impression de la longue vue sur la citadelle ») : plus de petite longue-vue
       // posée sur la citadelle ; seule la lentille qui fouille la brume se voit
       g.restore();
     }
+  }
+
+  /**
+   * La lentille de la longue-vue des éclaireurs : verre vide, vignette sombre au bord, cerclage sombre et filet d'or.
+   * D329 : la même sert, en plus petit, à l'escouade qui regarde une région cachée.
+   */
+  private lentille(g: CanvasRenderingContext2D, x: number, y: number, r: number, px: number, halo = false): void {
+    const v = g.createRadialGradient(x, y, r * 0.6, x, y, r);
+    v.addColorStop(0, "rgba(10,8,16,0)");
+    v.addColorStop(1, "rgba(10,8,16,.5)");
+    g.fillStyle = v;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+    if (halo) {
+      g.strokeStyle = "rgba(255,214,120,.35)";
+      g.lineWidth = 9 * px;
+      g.stroke();
+    }
+    g.strokeStyle = "rgba(16,12,24,.85)";
+    g.lineWidth = 4 * px;
+    g.stroke();
+    g.strokeStyle = "#ffd678";
+    g.lineWidth = 1.3 * px;
+    g.stroke();
   }
 
   private lc = 0;
@@ -1777,29 +1784,14 @@ export class AnimatedMap {
       const pts = this.cheminLentille(id), n = pts.length;
       const u = (((t + id * 1.7) / REGARD.tour) % 1) * n, i = Math.floor(u), q = u - i;
       const [ax, ay] = pts[i % n], [bx, by] = pts[(i + 1) % n];
-      const x = ax + (bx - ax) * q, y = ay + (by - ay) * q, r = REGARD.rayon * px;
+      const x = ax + (bx - ax) * q, y = ay + (by - ay) * q;
+      // Thomas (30/12 16 h 04 : « Fait passer la lentille en transparence à travers les nuages, et vérifie que c'est la
+      // même lentille en plus petite ») : la lentille des éclaireurs, plus petite, à demi fondue dans la brume ; le
+      // verre reste vide (rien de la région ne se dévoile)
+      const r = this.largeurCase() * 0.2 * REGARD.taille;
       g.save();
-      // ombre douce sous le verre
-      g.fillStyle = "rgba(20,16,30,.22)";
-      g.beginPath(); g.ellipse(x + 2 * px, y + 3 * px, r * 1.05, r * 0.9, 0, 0, Math.PI * 2); g.fill();
-      // verre : un peu plus clair que la brume, bleuté
-      const gr = g.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r);
-      gr.addColorStop(0, "rgba(255,255,255,.55)"); gr.addColorStop(0.55, "rgba(214,226,240,.30)"); gr.addColorStop(1, "rgba(150,170,200,.38)");
-      g.fillStyle = gr;
-      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
-      // reflet en croissant
-      g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 1.6 * px; g.lineCap = "round";
-      g.beginPath(); g.arc(x, y, r * 0.68, Math.PI * 1.08, Math.PI * 1.45); g.stroke();
-      // cerclage de laiton, liseré sombre dehors
-      g.strokeStyle = "rgba(24,18,28,.9)"; g.lineWidth = 6 * px;
-      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
-      g.strokeStyle = "#d9b25a"; g.lineWidth = 3.6 * px;
-      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
-      // second anneau, plus fin, comme la bague d'une lunette
-      g.strokeStyle = "rgba(122,86,34,.95)"; g.lineWidth = 1.4 * px;
-      g.beginPath(); g.arc(x, y, r * 0.8, 0, Math.PI * 2); g.stroke();
-      g.strokeStyle = "rgba(255,240,190,.7)"; g.lineWidth = 1 * px;
-      g.beginPath(); g.arc(x, y, r + 0.9 * px, Math.PI * 1.1, Math.PI * 1.6); g.stroke();
+      g.globalAlpha = REGARD.opacite;
+      this.lentille(g, x, y, r, px);
       g.restore();
     }
   }

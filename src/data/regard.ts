@@ -8,7 +8,8 @@ export const REGARD = {
   joursParOr: 3,
   /** Jamais moins que ce prix (D76 : la patrouille allait jusqu'à la gratuité, l'Éclaireur ne servait plus). */
   plancherOr: 2,
-  /** Lentille : rayon (px de carte), tour complet de sa promenade (s). */
-  rayon: 15,
+  /** Lentille : celle des éclaireurs (20 % d'une case) à cette taille, cette opacité sur la brume ; tour complet (s). */
+  taille: 0.6,
+  opacite: 0.6,
   tour: 9,
 };
