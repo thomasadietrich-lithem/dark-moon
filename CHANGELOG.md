@@ -7,6 +7,7 @@
 - D344 : une bande réveillée par un combat voisin reste et le soutient, puis entre dans la région du combat
 - D340 : la longue-vue ne vise plus une région déjà en exploration
 - D352 : les pêcheurs se bâtissent sur pilotis quand le lac couvre la région (nouvelles cartes de la Campagne 2)
+- D361 : le trait de soutien de la citadelle part du centre de son dessin, à chaque niveau
 - D336 : l'ombre qui bat au bord de l'écran quand la Peur passe 70, plus forte à 90
 
 ## 0.0.467
