@@ -1,4 +1,4 @@
-import { TRONC } from "./data/campagne2";
+import { noterGagneeC2 } from "./ui/menu_c2";
 import type { RegentId } from "./data/regents";
 import { volerPieces } from "./ui/pieces_or";
 import { PEUR_VICTOIRE_CRANE, cranesBande, INFLUENCE_DECLIN } from "./data/seuils";
@@ -3027,13 +3027,9 @@ function draw(): void {
         // C242 (Thomas, 2026-12-19 13 h 44) : après une victoire, « Continuer » mène à la mission suivante, même après avoir quitté
         if (suivante) localStorage.setItem("dm_suite", String(suivante));
         if (jeu.mode === "campagne") {
-          // la campagne 2 garde sa propre avancée : « dm_campagne » ouvre les chapitres de la première et les parties libres
-          const { campagne, chapitre } = chapitreDe(jeu.mission), cle = campagne === 1 ? "dm_campagne" : `dm_campagne${campagne}`;
-          // D325 : passé le tronc commun, les deux branches de la campagne 2 se gagnent chapitre par chapitre, dans l'ordre choisi
-          if (campagne === 2 && chapitre > TRONC) {
-            const br = JSON.parse(localStorage.getItem("dm_campagne2_branches") ?? "[]") as number[];
-            if (!br.includes(chapitre - 1)) localStorage.setItem("dm_campagne2_branches", JSON.stringify([...br, chapitre - 1]));
-          } else localStorage.setItem(cle, String(Math.max(Number(localStorage.getItem(cle) ?? 0), chapitre)));
+          // la campagne 2 garde sa propre avancée, mission par mission (D326) : « dm_campagne » ouvre la première et les parties libres
+          if (chapitreDe(jeu.mission).campagne === 2) noterGagneeC2(jeu.mission);
+          else localStorage.setItem("dm_campagne", String(Math.max(Number(localStorage.getItem("dm_campagne") ?? 0), jeu.mission)));
         }
         son.muette = true;
         son.jouer("victoire", 0.5);
