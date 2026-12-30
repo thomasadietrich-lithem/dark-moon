@@ -2752,8 +2752,6 @@ export const EN: Record<string, string> = {
   "Région infectée": "Region infected",
   "Soigner la région": "Heal the region",
   "Soigner": "Heal",
-  "{n} remèdes": "{n} remedies",
-  "vous en avez {n}": "you have {n}",
   "Pas assez de remèdes": "Not enough remedies",
   "Région soignée": "Region healed",
   "{case} est guérie.": "{case}: healed.",

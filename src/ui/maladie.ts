@@ -171,7 +171,7 @@ export class Maladie {
     const n = prixSoin(m, id), manque = m.remedes < n;
     const l: Choix[] = [{
       picto: "remede", nom: tr("Soigner la région"), detail: tr(m.dureeRemede > 0 ? "Protégée deux mois." : "Guérie pour de bon."),
-      duree: 0, sansDuree: true, prix: {}, action: tr("Soigner"), detailHtml: `<b class="rem">${tr("{n} remèdes").replace("{n}", String(n))}</b> · ${tr("vous en avez {n}").replace("{n}", String(m.remedes))}`,
+      duree: 0, sansDuree: true, prix: {}, action: tr("Soigner"), remedes: { n, a: m.remedes },
       bloque: manque ? tr("Pas assez de remèdes") : undefined, gris: manque,
       valider: () => {
         if (!soigner(m, id, this.o.jour())) return;

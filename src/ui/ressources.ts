@@ -142,7 +142,7 @@ export class BarreRessources {
       .res .j3 div.tr{left:auto;border-radius:0 4px 4px 0;background:repeating-linear-gradient(135deg,#f3a84a 0 4px,#b8741c 4px 8px);width:0}
       .res .logis2 .j3 div.tr{background:repeating-linear-gradient(135deg,#ff6a4e 0 4px,#b3301f 4px 8px)}
       .res .j3 div.ma{border-radius:0 4px 4px 0;background:linear-gradient(90deg,#7d9a1e,#b9d23c);width:0;box-shadow:-1px 0 0 #1a1a10}
-      .res .nma{position:absolute;top:-13px;left:-9px;min-width:20px;height:20px;box-sizing:border-box;padding:0 5px;border-radius:10px;display:none;align-items:center;justify-content:center;gap:2px;background:rgba(40,52,10,.95);border:1px solid #b9d23c;color:#dff07a;font:bold 13px Georgia,serif;pointer-events:none}
+      .res .nma{position:absolute;top:-13px;left:2px;min-width:20px;height:20px;box-sizing:border-box;padding:0 5px;border-radius:10px;display:none;align-items:center;justify-content:center;gap:2px;background:rgba(40,52,10,.95);border:1px solid #b9d23c;color:#dff07a;font:bold 13px Georgia,serif;pointer-events:none}
       .res .nma.on{display:flex}
       .res .j3 i{position:absolute;top:-1px;bottom:-1px;width:2px;background:#f2ecdc;box-shadow:0 0 2px #000;display:none}
       .res .pop .nb b{font-weight:normal}
