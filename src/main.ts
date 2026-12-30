@@ -3195,6 +3195,9 @@ function draw(): void {
         if (b.plein && !jeu.pleinSignale) { jeu.pleinSignale = true; journal.ajouter("info", tr("Maisons pleines"), tr(jeu.mode === "libre" || (jeu.mission ?? 1) > 1 ? "Les nouveaux venus dormiront dehors : bâtissez des Maisons." : "Bâtissez des Maisons pour accueillir du monde.")); }
         if (!b.plein) jeu.pleinSignale = false;
         if (b.departs) journal.ajouter("alerte", tr("Des familles fuient la citadelle"), tr("La Terreur fait fuir des habitants."));
+        // AUDIT (30/12) : les morts de faim s'écrivent aussi, comme celles du froid
+        const faim = b.morts - (b.froid ?? 0);
+        if (faim > 0) journal.ajouter("alerte", tr("Morts de faim"), tr(faim > 1 ? "{n} habitants morts de faim ce mois-ci." : "Un habitant est mort de faim ce mois-ci.").replace("{n}", String(faim)));
         if (b.froid) journal.ajouter("alerte", tr("Morts de froid"), tr("{n} sans-abri morts de froid.").replace("{n}", String(b.froid)));
         // audit D42 (Thomas, 2026-12-24) : une alerte nette quand une faction atteint 75 % (à 100 %, elle prend le pouvoir)
         if (dev.actif("influence")) for (const f of ["aristocrates", "miliciens", "clerge"] as const) {

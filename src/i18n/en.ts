@@ -2216,6 +2216,8 @@ export const EN: Record<string, string> = {
   "Santé": "Health",
   "Ce mois": "This month",
   "Morts de faim": "Died of hunger",
+  "Un habitant est mort de faim ce mois-ci.": "One of the townsfolk died of hunger this month.",
+  "{n} habitants morts de faim ce mois-ci.": "{n} townsfolk died of hunger this month.",
   "Morts de maladie": "Died of disease",
   "Ce qui produit": "What produces it",
   "Nombre": "Count",
