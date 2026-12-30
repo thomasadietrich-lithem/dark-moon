@@ -814,7 +814,6 @@ export const EN: Record<string, string> = {
   "Rien pour l'instant.": "Nothing yet.",
   "Accompli !": "Done!",
   "Dangers": "Dangers",
-  "Aucun danger.": "No danger.",
   "Nouvelles": "News",
   "Objectif atteint": "Objective met",
   "Attaque surprise ! L'ennemi sort de la brume et frappe le premier.": "Surprise attack! The enemy comes out of the mist and strikes first.",

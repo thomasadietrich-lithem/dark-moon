@@ -180,8 +180,8 @@ export class Journal {
       reste.push(ligne(e, i));
     });
     const colonne = (cls: string, titre: string, l: string[], vide: string): string =>
-      `<section class="${cls}"><h4>${titre}</h4>${l.length ? `<ul>${l.join("")}</ul>` : `<div class="vide">${vide}</div>`}</section>`;
-    this.panneau.innerHTML = `<h3>${tr("Notifications")}</h3><button class="x" aria-label="${tr("Fermer")}">${CROIX}</button><div class="cols">${colonne("dg", tr("Dangers"), danger, tr("Aucun danger."))}${colonne("rs", tr("Nouvelles"), reste, tr("Rien pour l'instant."))}</div>`;
+      `<section class="${cls}"><h4>${titre}</h4>${l.length ? `<ul>${l.join("")}</ul>` : (vide ? `<div class="vide">${vide}</div>` : "")}</section>`;
+    this.panneau.innerHTML = `<h3>${tr("Notifications")}</h3><button class="x" aria-label="${tr("Fermer")}">${CROIX}</button><div class="cols">${colonne("dg", tr("Dangers"), danger, "") /* D337 (Thomas, 30/12) : plus de « Aucun danger. », rien à la place */}${colonne("rs", tr("Nouvelles"), reste, tr("Rien pour l'instant."))}</div>`;
     hydrater(this.panneau);
     for (const b of Array.from(this.panneau.querySelectorAll<HTMLButtonElement>(".ef"))) {
       b.onclick = (e: MouseEvent) => {
