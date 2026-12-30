@@ -2,7 +2,7 @@
 
 import type { Prix } from "./batiments";
 export const MALADIE = {
-  /** Remèdes pour soigner une région, sauf prix propre au village (Corvaux en demande 4). */
+  /** Remèdes pour soigner une région, le même partout (D347, Thomas, 30/12 : « 4 fioles ça coûte trop cher »). */
   soin: 2,
   /** Une région infectée perd un habitant tous les N jours (réglable par chapitre : `rythme`, D306). */
   mortTousLes: 60,

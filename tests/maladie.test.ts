@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { avancerMaladie, bruler, infecter, maladieNeuve, rechuter, soigner, trouver, type ContexteMaladie, type ReglageMaladie } from "../src/core/maladie";
 import { CUEILLETTE, MALADIE } from "../src/data/maladie";
 import { CAMPAGNE_2, chapitreDe, MISSIONS, missionSuivante, scenarioDe } from "../src/data/missions";
+import { etatSeul } from "../src/ui/etat_roue";
 
 /** Une rangée de six régions à nous, 0 = citadelle ; la 5 est une lande. */
 const ctx = (o: Partial<ContexteMaladie> = {}): ContexteMaladie => ({
@@ -128,5 +129,19 @@ test("campagne 2 : un choix gratuit reste possible, et chaque événement prévu
     for (const e of sc.evenements) assert.ok(e.o.some((o) => !Object.keys(o[1]).length), `${sc.id} : ${e.id} n'a pas de choix gratuit`);
     // D233 : au moins deux événements par chapitre cachent leurs conséquences
     assert.ok(sc.evenements.filter((e) => e.o.some((o) => o[3]?.mystere)).length >= 2, `${sc.id} : conséquences cachées`);
+  }
+});
+
+test("roue : une pastille qui dit seulement pourquoi rien n'est possible n'a ni prix ni bouton (D334)", () => {
+  assert.ok(etatSeul({ bloque: "Volets fermés", prix: {}, sansDuree: true }));
+  assert.ok(!etatSeul({ bloque: "Le village n'ouvre pas encore", action: "Soigner", prix: {}, sansDuree: true }));
+  assert.ok(!etatSeul({ prix: {}, sansDuree: true }));
+});
+
+test("campagne 2 : soigner coûte 2 remèdes partout (D347), et l'Âge III n'est jamais fermé (D338)", () => {
+  for (const sc of CAMPAGNE_2) {
+    const m = (sc as { maladie?: ReglageMaladie }).maladie;
+    for (const v of m?.villages ?? []) assert.equal(v.remedes, MALADIE.soin, sc.id);
+    assert.ok(!(sc.recherches_bloquees?.ids ?? []).includes("age3"), sc.id);
   }
 });

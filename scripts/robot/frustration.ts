@@ -24,6 +24,8 @@ export interface Frustration {
   nouveautes: { nom: string; jour: number; dite: boolean }[];
   /** Objectifs réussis pendant qu'une fenêtre était ouverte. */
   objectifsCaches: string[];
+  /** D342 (Thomas, 30/12) : objectifs déjà remplis, ou presque, au moment où ils s'ouvrent. */
+  objectifsRemplis: string[];
   /** Plus longue attente sans geste possible ni fenêtre, et part des jours sans aucun achat possible. */
   attente: { max: number; jour: number };
   fenetres: { jour: number; id: string; mots: number; options: number }[];
@@ -36,9 +38,10 @@ const mots = (s: string): number => s.replace(/<[^>]+>/g, " ").split(/\s+/).filt
 const DIT: Record<string, RegExp> = { maladie: /mal des ardents|maladie|malade/i, faim: /faim|famine|nourriture/i, froid: /froid|bois/i };
 
 export class Mesures {
-  private f: Frustration = { premierMort: null, morts: [], mortsMuettes: 0, mortsSansParade: 0, courbe: [], pirePart: 0, infections: [], choix: [], nouveautes: [], objectifsCaches: [], attente: { max: 0, jour: 0 }, fenetres: [], inutiles: [], points: [] };
+  private f: Frustration = { premierMort: null, morts: [], mortsMuettes: 0, mortsSansParade: 0, courbe: [], pirePart: 0, infections: [], choix: [], nouveautes: [], objectifsCaches: [], objectifsRemplis: [], attente: { max: 0, jour: 0 }, fenetres: [], inutiles: [], points: [] };
   private causes: Record<string, number> = {};
   private objectif: number;
+  private ouvertLe = -1e9;
   /** Heure de la dernière réussite : sa fête dure environ trois secondes. */
   private reussi = { a: -1e9, titre: "" };
   private feteVue = false;
@@ -86,6 +89,8 @@ export class Mesures {
       const o = this.p.objectifs()[this.objectif];
       if (ouverte && o) this.f.objectifsCaches.push(o.titre);
       if (o) this.reussi = { a: performance.now(), titre: o.titre };
+      if (o && jour - this.ouvertLe < 3) this.f.objectifsRemplis.push(o.titre);
+      this.ouvertLe = jour;
       this.objectif = jeu.objectif;
       this.feteVue = false;
     }
@@ -201,6 +206,7 @@ export class Mesures {
     if (debut.length > S.nouveautes) P.push(`${debut.length} nouveautés dans les 10 premiers jours : ${debut.map((n) => n.nom).join(", ")}`);
     const muettes = f.nouveautes.filter((n) => !n.dite);
     if (muettes.length) P.push(`jamais expliqué avant d'apparaître : ${muettes.map((n) => n.nom).join(", ")}`);
+    for (const o of f.objectifsRemplis) P.push(`objectif « ${o} » déjà rempli en s'ouvrant`);
     for (const o of f.objectifsCaches) P.push(`objectif « ${o} » réussi derrière une fenêtre`);
     if (f.attente.max > S.attente) P.push(`${f.attente.max} jours sans rien à faire à partir du jour ${f.attente.jour}`);
     P.push(...f.inutiles);

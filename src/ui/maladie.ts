@@ -173,16 +173,14 @@ export class Maladie {
     if (inf.cachee) return [{
       picto: "volets", nom: tr("Malades cachés"), detail: tr("Faites baisser la Peur, ou envoyez une escouade ici pour trouver les malades."), duree: 0, sansDuree: true, prix: {}, bloque: tr("Volets fermés"), gris: true, valider: () => undefined,
     }];
-    if (this.ferme(id)) return [{
-      picto: "volets", nom: tr("Barrière fermée"), detail: tr("Ce village infecté n'ouvre à personne pour l'instant."), duree: 0, sansDuree: true, prix: {}, bloque: tr("Barrière fermée"), gris: true, valider: () => undefined,
-    }];
-    const n = prixSoin(m, id), manque = m.remedes < n;
+    // D335 (Thomas, 30/12) : les deux gestes se montrent dès le début, grisés avec la raison tant que le village est fermé
+    const n = prixSoin(m, id), manque = m.remedes < n, attente = this.ferme(id) ? tr("Le village n'ouvre pas encore") : undefined;
     const l: Choix[] = [{
       picto: "remede", nom: tr("Soigner"), detail: tr(m.dureeRemede > 0 ? "Protégée deux mois." : "Guérie pour de bon."),
       duree: 0, sansDuree: true, prix: {}, action: tr("Soigner"), remedes: { n, a: m.remedes },
-      bloque: manque ? tr("Pas assez de remèdes") : undefined, gris: manque,
+      bloque: attente ?? (manque ? tr("Pas assez de remèdes") : undefined), gris: manque || !!attente,
       valider: () => {
-        if (!soigner(m, id, this.o.jour())) return;
+        if (this.ferme(id) || !soigner(m, id, this.o.jour())) return;
         if (!this.aNous(id)) {
           delete j.bataille.corruption[id];
           this.o.rallier(id, this.village(id)?.habitants ?? 0);
@@ -195,9 +193,9 @@ export class Maladie {
     if (this.village(id)?.brulable === false) return l;
     l.push({
       picto: "incendie", nom: tr("Brûler"), detail: tr("Tout y est détruit. La Peur monte fortement."),
-      duree: 0, sansDuree: true, prix: {}, action: tr("Brûler"),
+      duree: 0, sansDuree: true, prix: {}, sansPrix: true, action: tr("Brûler"), bloque: attente, gris: !!attente,
       valider: () => {
-        if (!bruler(m, id)) return;
+        if (this.ferme(id) || !bruler(m, id)) return;
         const b = j.batiments.get(id);
         if (b && b.niveau > 0) (j.ruines ??= {})[id] = b.niveau;
         j.batiments.delete(id);

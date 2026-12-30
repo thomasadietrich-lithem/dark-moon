@@ -20,12 +20,13 @@ export const S06: Scenario = {
   cases_depart: [{ region: 21, niveau: 1 }, { region: 24, niveau: 1 }],
   // plus dur que la campagne 1 : trois mois de paix au lieu d'un an, plus de bandes à la fois
   paix_jours: 90, contact_jours: 55, bandes_max: [[0, 2], [3, 3]], plafond_cranes: [[0, 1], [3, 2]], surprises_max: 1, foyers: [33, 3],
-  recherches_bloquees: { ids: ["age3"] },
+  // D338 (Thomas, 30/12) : l'Âge III est accessible dès ce chapitre
+  recherches_bloquees: { ids: ["age4"] },
   // D321 : chapitre d'introduction, pas de fiche sur les morts : elle s'ouvrait le même jour que « La mandragore »
   cadence: { corps_max: 0 },
   maladie: {
     // D306, D312 (Thomas, 30/12) : une seule région infectée, Corvaux, une seule lande à mandragore ; le mal ne bouge pas encore
-    infectees: [{ region: CORVAUX }], landes: [8], villages: [{ region: CORVAUX, remedes: 4, habitants: 3, barriere: true }], rythme: { mort: 0, contagion: 0 },
+    infectees: [{ region: CORVAUX }], landes: [8], villages: [{ region: CORVAUX, remedes: 2, habitants: 3, barriere: true }], rythme: { mort: 0, contagion: 0 },
   },
   objectifs: [
     { id: "terres", texte: "Tenir cinq régions", categorie: "ter", mesure: { type: "regions", but: 5 }, action_attendue: "construction" },
@@ -34,8 +35,9 @@ export const S06: Scenario = {
     { id: "recherche", texte: "Rechercher l'Herboristerie", categorie: "eco", mesure: { type: "recherche", id: "herboristerie1" }, action_attendue: "construction" },
     { id: "herboristerie", texte: "Bâtir l'Herboristerie sur la lande à mandragore", categorie: "ter", mesure: { type: "cueillettes", but: 1 }, action_attendue: "construction" },
     // D319 (Thomas, 30/12) : un objectif d'économie par chapitre, « parce que sinon, on n'y pense pas forcément »
-    { id: "champs", texte: "Bâtir un Champ de blé", categorie: "eco", mesure: { type: "construit", id: "champs", but: 1 }, action_attendue: "construction" },
-    { id: "remedes", texte: "Produire 4 remèdes à l'Herboristerie", categorie: "eco", mesure: { type: "remedes", but: 4 }, action_attendue: "construction" },
+    { id: "remedes", texte: "Produire 2 remèdes à l'Herboristerie", categorie: "eco", mesure: { type: "remedes", but: 2 }, action_attendue: "construction" },
+    // D342 : à ce stade on a déjà deux ou trois champs, on les améliore
+    { id: "moulin", texte: "Rechercher le Moulin pour améliorer vos Champs de blé", categorie: "eco", mesure: { type: "recherche", id: "moulin1" }, action_attendue: "construction" },
     { id: "maisons", texte: "Agrandir les Maisons au niveau III", categorie: "eco", mesure: { type: "batiment", id: "maisons", niveau: 3 }, action_attendue: "construction" },
   ],
   objectif_final: "Arrêter le mal à Corvaux : soigner ou brûler le village",
@@ -113,7 +115,7 @@ export const S06: Scenario = {
   ],
   devoilement: [
     ...TOUT_OUVERT,
-    fiche("mal_ardents", "Le mal des ardents", "Des taches vert-jaune couvrent une région infectée : elle ne produit plus rien, et ses habitants finissent par mourir. Touchez-la pour la soigner avec des remèdes, ou pour la brûler.", { evenement: "c2_hersende" }, "peu_sanslogis"),
+    fiche("mal_ardents", "Le mal des ardents", "Des taches vert-jaune couvrent une région infectée : elle ne produit plus rien, et ses habitants finissent par mourir. Des remèdes la soignent, le feu la détruit. Corvaux est infecté, et le village n'ouvre pas encore.", { evenement: "c2_hersende" }, "peu_sanslogis"),
     fiche("mandragore", "La mandragore", "La mandragore pousse sur une lande maudite et se reconnaît à ses fruits jaunes. Bâtissez l'Herboristerie sur cette lande pour préparer des remèdes. Postez une escouade à côté : la récolte peut réveiller des squelettes.", { objectif: "herboristerie", moment: "debut" }, "lie_landes"),
     fiche("malades", "Les habitants malades", "Corvaux est à vous, avec ses malades. La partie verte de la jauge de population montre combien d'habitants sont malades. Touchez Corvaux pour soigner le village ou pour le brûler.", { evenement: "c2_barriere" }, "peu_sanslogis"),
   ],

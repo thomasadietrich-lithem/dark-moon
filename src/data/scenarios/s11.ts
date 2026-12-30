@@ -20,7 +20,7 @@ export const S11: Scenario = {
   lieux: [{ id: "grenier_nord", nom: "Grenier du duc", region: GRENIER }],
   cases_depart: [{ region: 2, niveau: 1 }, { region: 1 }, { region: 9 }, { region: 0, niveau: 1 }],
   paix_jours: 90, contact_jours: 50, bandes_max: [[0, 2], [2, 3]], plafond_cranes: [[0, 1], [2, 2], [4, 3]], surprises_max: 2, foyers: [33],
-  recherches_bloquees: { ids: ["age3"] },
+  recherches_bloquees: { ids: ["age4"] },
   cadence: { corps_max: 1 },
   objectifs: [
     { id: "moulin_duc", texte: "Rechercher le Moulin pour moudre plus de grain", categorie: "eco", mesure: { type: "recherche", id: "moulin1" }, action_attendue: "construction" },

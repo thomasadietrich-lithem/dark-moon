@@ -21,7 +21,7 @@ export const S12: Scenario = {
   lieux: [{ id: "grenier_sud", nom: "Grenier du duc", region: 42 }],
   cases_depart: [{ region: 31, niveau: 1 }, { region: 28, niveau: 1 }, { region: 30 }, { region: 18, niveau: 1 }],
   paix_jours: 60, contact_jours: 35, bandes_max: [[0, 2], [3, 3]], plafond_cranes: [[0, 1], [2, 2], [5, 3]], surprises_max: 2, foyers: [16, 33],
-  recherches_bloquees: { ids: ["age3"] },
+  recherches_bloquees: { ids: ["age4"] },
   cadence: { corps_max: 1 },
   lune_sang_date: { objectif: "route", moment: "fin", delai_mois: 0.34 },
   objectifs: [

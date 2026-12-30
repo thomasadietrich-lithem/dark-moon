@@ -1275,7 +1275,7 @@ function ageManquant(id: number): number {
 }
 function tropTot(id: number): string | undefined {
   // C2 ch. 1 : Corvaux rejoint le royaume par son événement, on ne le revendique pas avant
-  if (maladie.ferme(id)) return tr("Barrière fermée");
+  if (maladie.ferme(id)) return tr("Le village n'ouvre pas encore");
   const a = ageManquant(id);
   return a ? tr("Exploitable à l'âge {n}").replace("{n}", ROMAIN_AGE[a]) : undefined;
 }
@@ -7641,6 +7641,7 @@ function startMap(): void {
       Array.from(document.querySelectorAll<HTMLElement>(q)).some((el) => getComputedStyle(el).display !== "none"));
   map.dessinerTroupes = dessinerTroupes;
   map.dessinerMaladie = (g, px, couche) => maladie.dessiner(g, px, couche);
+  map.sansNom = (id) => maladie.infectee(id);
   alerte = new AlerteFamine();
   evenement = new FenetreEvenement(() => jeu.stocks, () => horloge.jour, () => jeu.evenementsFaits.length + 1);
   bandeau = new Bandeau(horloge, {
