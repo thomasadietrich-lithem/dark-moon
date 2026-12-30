@@ -3,41 +3,43 @@ import type { Scenario } from "./s01";
 import { CAMPAGNE, TOUT_OUVERT, citadelle, fiche } from "./c2";
 import { SEUILS } from "../seuils";
 
-const MAISON = 8;
+const MAISON = 20;
 
 export const S10: Scenario = {
-  id: "s10", revision: 1, campagne: CAMPAGNE, mission: 10, ile: "ardents_4",
+  id: "s10", revision: 5, campagne: CAMPAGNE, mission: 10, ile: "ardents_4",
   titre: "La cloche de Colin",
   tuile: "Trouvez les malades que la peur fait cacher.",
   recit: "La guérisseuse Hersende l'a dit sur la place : aucun lépreux n'a le mal. La foule en conclut que les lépreux l'ont donné aux autres.",
   fin_texte: "Les trois maisons malades n'avaient jamais vu un lépreux, et la foule n'a plus de coupable. Les vallées voisines vous accusent à votre tour : cette nuit, elles ont décidé de barrer les ponts.",
   depart: { or: 60, bois: 35, nourriture: 50, population: 28, argile: 34 },
-  age_depart: 3, base_depart: { maisons: 3, herboristerie: 1, depot_nourriture: 2, depot_bois: 1, depot_argile: 1 }, recherches_depart: ["argiliere1", "lumiere1", "elevage1", "champs2"], peur_depart: 52, influence_depart: { a: 35, m: 35, c: 30 },
+  age_depart: 3, base_depart: { maisons: 3, depot_nourriture: 2, depot_bois: 1, depot_argile: 1 }, recherches_depart: ["herboristerie1", "argiliere1", "lumiere1", "elevage1", "champs2"], peur_depart: 52, influence_depart: { a: 35, m: 35, c: 30 },
   defaites: ["citadelle", "famine_totale", "peur", "faction"],
   saisons: { mode: "normal", debut_jour: 578 },
-  carte: citadelle("ardents_4", 47),
-  regions_visibles: [47, 58, MAISON, 11, 55, 16, 10, 9, 15, 4, 24, 29, 21],
+  carte: citadelle("ardents_4", 32),
+  regions_visibles: [32, 21, MAISON, 22, 23, 31, 24, 9, 33, 12, 18],
   regions_fermees: [],
-  cases_depart: [{ region: 58, niveau: 1 }, { region: MAISON, niveau: 0 }, { region: 11, niveau: 0 }, { region: 55, niveau: 0 }, { region: 16, niveau: 1 }, { region: 10, niveau: 2 }, { region: 15, niveau: 2 }, { region: 9, niveau: 1 }],
-  paix_jours: 35, contact_jours: 40, bandes_max: [[0, 2], [1, 3]], plafond_cranes: [[0, 2], [1, 3]], surprises_max: 2, foyers: [50, 46],
+  cases_depart: [{ region: 21, niveau: 1 }, { region: MAISON, niveau: 0 }, { region: 22, niveau: 0 }, { region: 31, niveau: 1 }, { region: 24, niveau: 2 }, { region: 23, niveau: 2 }, { region: 12, niveau: 1 }, { region: 9, niveau: 0 }],
+  paix_jours: 35, contact_jours: 40, bandes_max: [[0, 2], [1, 3]], plafond_cranes: [[0, 2], [1, 3]], surprises_max: 2, foyers: [46, 4],
   recherches_bloquees: { ids: ["age4"] },
   maladie: {
-    // la Peur est haute dès le départ : ces deux régions se cachent
-    infectees: [{ region: 9 }, { region: 58 }], landes: [4, 42], cueillettes: [4], remedes: 4, duree_remede: 60,
+    // la Peur est haute dès le départ : cette région se cache ; la fiche « Les malades cachés » l'explique d'abord
+    infectees: [{ region: 31 }], landes: [9, 45], cueillettes: [9], remedes: 4, duree_remede: 60,
     maison_soins: { region: MAISON, batie: true }, cachettes: SEUILS[0],
-    apparitions: { premier: 75, tousLes: [75, 110], max: 2 },
+    recolte_lente: true, rythme: { mort: 60, contagion: 75, max: 5 }, apparitions: { premier: 45, tousLes: [45, 70], max: 5 },
   },
   objectifs: [
     { id: "peur30", texte: "Ramener la Peur à 30 ou moins", categorie: "mil", mesure: { type: "peur_sous" }, action_attendue: "construction" },
+    // D319 (Thomas, 30/12) : un objectif d'économie par chapitre, « parce que sinon, on n'y pense pas forcément »
+    { id: "moulin", texte: "Rechercher le Moulin pour nourrir le bourg", categorie: "eco", mesure: { type: "recherche", id: "moulin1" }, action_attendue: "construction" },
     { id: "sains20", texte: "Atteindre 20 habitants en bonne santé", categorie: "eco", mesure: { type: "sains", but: 20 }, action_attendue: "construction" },
   ],
   objectif_final: "Soigner les trois régions malades du bourg",
   objectif_final_mesure: { type: "soigner_rechutes", but: 3 },
   objectif_final_action: "construction",
   attaques: [
-    { id: "lande_ouest", quand: "objectif", objectif: "peur30", delai_jours: 50, famille: "morts", cranes: 2, tuile: 42, but: "territoire" },
-    { id: "pillards", quand: "objectif", objectif: "sains20", delai_jours: 40, famille: "brigands", cranes: 2, tuile: 29, but: "maison_soins" },
-    { id: "nuit_maisons", quand: "apres_evenement", evenement: "c2_trois_maisons", delai_jours: 12, famille: "morts", cranes: 3, tuile: 4, but: "case_ressource" },
+    { id: "lande_ouest", quand: "objectif", objectif: "peur30", delai_jours: 50, famille: "morts", cranes: 2, tuile: 45, but: "territoire" },
+    { id: "pillards", quand: "objectif", objectif: "sains20", delai_jours: 40, famille: "brigands", cranes: 2, tuile: 19, but: "maison_soins" },
+    { id: "nuit_maisons", quand: "apres_evenement", evenement: "c2_trois_maisons", delai_jours: 12, famille: "morts", cranes: 3, tuile: 9, but: "case_ressource" },
   ],
   evenements_cles: [
     { id: "c2_recompense", mois: 1 },
@@ -53,7 +55,7 @@ export const S10: Scenario = {
         ["Payer chaque dénonciation", { or: 5 }, { m: 1, p: 1 }, { maladie: { trouver: 9 }, retour: { jours: [3, 6], ecran: true, texte: "Vous avez payé vingt-deux dénonciations. Neuf personnes étaient malades. Les treize autres allaient bien, mais s'étaient fâchées avec un voisin." } }],
         ["Envoyer la guérisseuse frapper aux portes", {}, { c: 1 }, { maladie: { trouver: 2, remedes: -2 }, retour: { jours: [5, 10], texte: "La guérisseuse Hersende a frappé à toutes les portes, un remède à la main. Sept familles lui ont montré leur malade." } }],
         ["Refuser la liste", {}, { m: -1 }, { mystere: { issues: [
-          { effets: { p: 1 }, morts: 1, texte: "Vous avez refusé la liste. Une famille a caché son malade jusqu'à sa mort, et toute la rue a peur." },
+          { effets: { p: 2 }, texte: "Vous avez refusé la liste. Une famille cloue ses volets pour cacher un malade, et toute la rue a peur." },
           { effets: { p: -2 }, maladie: { trouver: 1 }, texte: "Vous avez refusé la liste. Une famille est venue vous montrer son malade, parce que vous ne payez pas ceux qui dénoncent." },
         ] } }],
       ],

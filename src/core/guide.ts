@@ -71,7 +71,7 @@ export interface EtatGuide {
     /** Assez de remèdes pour elle. */
     assez(id: number): boolean;
     soignee(id: number): boolean;
-    /** Landes qui ont encore des fruits ; `prete` : une Cueillette peut s'y poser. */
+    /** Landes qui ont encore des fruits ; `prete` : une Herboristerie peut s'y bâtir. */
     landes: { id: number; cueillette: boolean; prete: boolean }[];
   };
   /** D263 : région purifiée depuis le début de la partie (objectif « purifier »). */
@@ -227,12 +227,12 @@ function batirBase(id: string, niveau: number, e: EtatGuide): Guide {
   return { ui: [], chemin: id.startsWith("depot_") ? sous("caisse", id.slice(6)) : [`${ROUE}[data-picto="${id === "maisons" ? "maison" : id}"]`], cases: [e.citadelle] };
 }
 
-/** Herboristerie, puis une Cueillette de plus sur la lande la plus facile à atteindre (campagne 2). */
+/** Recherche de l'Herboristerie, puis une Herboristerie de plus sur la lande la plus facile à atteindre (campagne 2). */
 function cueillir(n: number, e: EtatGuide): Guide {
   const l = e.mal?.landes ?? [];
   if (l.filter((x) => x.cueillette).length >= Math.min(n, l.length)) return rien();
-  if (e.base("herboristerie") < 1) return batirBase("herboristerie", 1, e);
-  const g: Guide = { ui: [], chemin: [`${ROUE}[data-picto="mandragore"]`], cases: [] };
+  if (!e.acquis("herboristerie1")) return recherche(TECHNOS.find((t) => t.id === "herboristerie1"), e);
+  const g: Guide = { ui: [], chemin: [`${ROUE}[data-picto="herboristerie"]`], cases: [] };
   const libres = l.filter((x) => !x.cueillette), pretes = libres.filter((x) => x.prete && !e.cachee(x.id));
   if (pretes.length) return { ...g, cases: pretes.map((x) => x.id) };
   for (const x of libres) {
@@ -247,7 +247,7 @@ function soigner(regions: number[], e: EtatGuide, remedes = true): Guide {
   const m = e.mal;
   if (!m || !regions.length) return rien();
   const proches = regions.filter((r) => m.aPortee(r)), prets = remedes ? proches.filter((r) => m.assez(r)) : proches;
-  if (prets.length) return { ui: remedes ? ["res_remede"] : [], chemin: (remedes ? ["remede"] : ["remede", "fermer", "incendie"]).map((p) => `${ROUE}[data-picto="${p}"]`), cases: prets };
+  if (prets.length) return { ui: remedes ? ["res_remede"] : [], chemin: (remedes ? ["remede"] : ["remede", "incendie"]).map((p) => `${ROUE}[data-picto="${p}"]`), cases: prets };
   const loin = regions.find((r) => !m.aPortee(r)), pas = loin === undefined ? undefined : premierPas(loin, e, true);
   if (pas !== undefined) return { ...rien(), cases: [pas], fleche: loin };
   return plus({ ...rien(), ui: ["res_remede"] }, cueillir(1, e));
@@ -293,7 +293,7 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
     const pleines = e.stock("population") >= e.base("maisons") * LOGEMENT_PAR_MAISON;
     return plus({ ...rien(), ui: ["res_population"] }, m.par_region ? etendre(e) : rien(), pleines && e.base("maisons") < 5 ? batirBase("maisons", e.base("maisons") + 1, e) : rien());
   },
-  // campagne 2 : habitants en bonne santé, remèdes, Cueillettes, régions à soigner, sort d'un village
+  // campagne 2 : habitants en bonne santé, remèdes, Herboristeries, régions à soigner, sort d'un village
   sains: (m, e) => plus(REGLES.population({ but: m.but }, e), soigner((e.mal?.infectees ?? []).filter((r) => e.possede(r) && e.mal!.assez(r)), e), etendre(e)),
   remedes: (_, e) => plus({ ...rien(), ui: ["res_remede"] }, cueillir(1, e)),
   cueillettes: (m, e) => cueillir(m.but ?? 1, e),
@@ -378,11 +378,11 @@ export function pictosMesure(m: MesureGuide | undefined): string[] {
     case "possede": case "possede_tous": case "regions": return ["drapeau"];
     case "explore_ressource": return ["longuevue", m.ressource ?? ""].filter(Boolean);
     case "construit": return m.id === "brasero" ? ["braseros"] : bat ? [bat] : [];
-    case "batiment": return m.id === "herboristerie" ? ["herboristerie"] : m.id === "maisons" ? ["maison"] : m.id?.startsWith("depot_") ? [m.id.slice(6)] : [];
+    case "batiment": return m.id === "maisons" ? ["maison"] : m.id?.startsWith("depot_") ? [m.id.slice(6)] : [];
     case "garder": case "stock": return m.ressources ? Object.keys(m.ressources) : m.ressource ? [m.ressource] : [];
     case "population": case "sains": return ["population"];
     case "remedes": return ["remede"];
-    case "cueillettes": return ["mandragore"];
+    case "cueillettes": return ["herboristerie"];
     case "maison_soins": return ["maison_soins"];
     case "soigner_villages": case "soigner_rechutes": case "sort_village": return ["main_tachee"];
     case "age": return [`t_age${m.but ?? 1}`];

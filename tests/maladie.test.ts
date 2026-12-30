@@ -1,36 +1,56 @@
 // Règles du mal des ardents (campagne 2, D233) : src/core/maladie.ts, et chapitres 6 à 8.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { avancerMaladie, bruler, fermer, infecter, maladieNeuve, prixSoin, rechuter, soigner, trouver, type ContexteMaladie } from "../src/core/maladie";
+import { readFileSync } from "node:fs";
+import { avancerMaladie, bruler, infecter, maladieNeuve, rechuter, soigner, trouver, type ContexteMaladie, type ReglageMaladie } from "../src/core/maladie";
 import { CUEILLETTE, MALADIE } from "../src/data/maladie";
 import { CAMPAGNE_2, chapitreDe, MISSIONS, missionSuivante, scenarioDe } from "../src/data/missions";
 
 /** Une rangée de six régions à nous, 0 = citadelle ; la 5 est une lande. */
 const ctx = (o: Partial<ContexteMaladie> = {}): ContexteMaladie => ({
   aNous: (id) => id < 5, voisins: (id) => [id - 1, id + 1].filter((x) => x >= 0 && x < 6), citadelle: 0, exclue: () => false, occupee: () => false,
-  herboristerie: true, alea: () => 0.5, candidates: () => [1, 2, 3, 4], ...o,
+  alea: () => 0.5, candidates: () => [1, 2, 3, 4], ...o,
 });
 
-test("une région infectée perd un habitant par mois et gagne sa voisine en deux mois, jamais la citadelle", () => {
+test("une région infectée laisse un délai avant son premier mort, puis gagne sa voisine, jamais la citadelle", () => {
   const m = maladieNeuve({ landes: [5], infectees: [{ region: 1 }] }, 0);
+  assert.equal(avancerMaladie(m, MALADIE.mortTousLes - 1, ctx()).length, 0);
   const f = avancerMaladie(m, MALADIE.contagion, ctx());
-  assert.equal(f.filter((x) => x.type === "mort").length, 2);
+  assert.equal(f.filter((x) => x.type === "mort").length, Math.floor(MALADIE.contagion / MALADIE.mortTousLes));
   assert.deepEqual(Object.keys(m.infectees), ["1", "2"]);
   assert.equal(infecter(m, 0, 60, ctx()), false);
 });
 
-test("fermer arrête le mal et ses morts, puis il s'éteint seul, sauf dans un village du chapitre ; brûler l'efface", () => {
+test("sans soin le mal finit par s'éteindre, sauf dans un village du chapitre ; brûler l'efface ; un rythme à 0 ne tue ni ne bouge", () => {
+  const seul = ctx({ rythme: { mort: 0, contagion: 0 } });
   const m = maladieNeuve({ landes: [5], infectees: [{ region: 2 }] }, 0);
-  assert.ok(fermer(m, 2, 0));
-  assert.equal(avancerMaladie(m, MALADIE.finFermee - 1, ctx()).length, 0);
-  assert.deepEqual(avancerMaladie(m, MALADIE.finFermee, ctx()), [{ type: "eteinte", region: 2 }]);
+  assert.equal(avancerMaladie(m, MALADIE.finSeule - 1, seul).length, 0);
+  assert.deepEqual(avancerMaladie(m, MALADIE.finSeule, seul), [{ type: "eteinte", region: 2 }]);
   const v = maladieNeuve({ landes: [5], infectees: [{ region: 2 }], villages: [{ region: 2, remedes: 3 }] }, 0);
-  fermer(v, 2, 0);
-  assert.equal(avancerMaladie(v, 400, ctx()).length, 0);
-  infecter(m, 2, 100, ctx());
+  assert.equal(avancerMaladie(v, 400, seul).length, 0);
+  assert.ok(infecter(m, 2, 200, seul));
   assert.ok(bruler(m, 2));
   assert.equal(m.sorts[2], "brulee");
   assert.deepEqual(m.infectees, {});
+});
+
+test("D314 : le mal épargne la dernière source de nourriture ou de bois, au départ de chaque chapitre aussi", () => {
+  const m = maladieNeuve({ landes: [5] }, 0);
+  assert.equal(infecter(m, 3, 0, ctx({ vitale: (id) => id === 3 })), false);
+  for (const sc of CAMPAGNE_2) {
+    const r = sc.maladie as ReglageMaladie, malades = new Set((r.infectees ?? []).map((x) => x.region));
+    const fiches = JSON.parse(readFileSync(`art/export/iles/${sc.ile}/regions.json`, "utf8")) as { id: number; ressource?: string }[];
+    const res = (id: number) => fiches.find((f) => f.id === id)?.ressource;
+    const saines = (sc.cases_depart ?? []).filter((c) => (c.niveau ?? 0) > 0 && !malades.has(c.region)).map((c) => res(c.region));
+    assert.ok(saines.some((x) => x === "nourriture" || x === "elevage"), `${sc.id} : nourriture malade au départ`);
+    assert.ok(saines.includes("bois"), `${sc.id} : bois malade au départ`);
+    // D306 : le mal va de plus en plus vite d'un chapitre à l'autre, et laisse au moins 50 jours avant un mort
+    assert.ok(!r.rythme!.mort || r.rythme!.mort >= 50, `${sc.id} : premier mort trop tôt`);
+    // D315 : rien au départ que l'âge ne permette d'exploiter
+    const age: Record<string, number> = { argile: 2, pierre: 3, fer: 4 };
+    for (const c of sc.cases_depart ?? []) assert.ok((age[res(c.region) ?? ""] ?? 1) <= Number(sc.age_depart ?? 1), `${sc.id} : région ${c.region} (${res(c.region)}) avant son âge`);
+    for (const [k, a] of Object.entries(age)) if ((sc.depart as Record<string, number>)[k]) assert.ok(a <= Number(sc.age_depart ?? 1), `${sc.id} : ${k} au départ avant son âge`);
+  }
 });
 
 test("soigner coûte des remèdes ; avant les rechutes la région ne retombe jamais malade", () => {
@@ -42,23 +62,27 @@ test("soigner coûte des remèdes ; avant les rechutes la région ne retombe jam
   assert.equal(infecter(m, 2, 5000, ctx()), false);
 });
 
-test("après le jour des rechutes, un remède tient sa durée, puis le mal revient ; le prolonger coûte moins cher", () => {
+test("après le jour des rechutes, un remède protège sa durée ; ensuite la région peut retomber malade, mais pas d'elle-même (D321)", () => {
   const m = maladieNeuve({ landes: [5], remedes: 9 }, 0);
   rechuter(m, [1, 2, 3], 10, 60);
   assert.ok(soigner(m, 1, 10));
-  assert.equal(prixSoin(m, 1), MALADIE.prolonger);
-  assert.ok(soigner(m, 1, 60), "prolongé avant la fin");
-  assert.ok(!avancerMaladie(m, 100, ctx({ voisins: () => [] })).some((x) => x.type === "rechute"));
-  assert.ok(avancerMaladie(m, 120, ctx({ voisins: () => [] })).some((x) => x.type === "rechute" && x.region === 1));
+  assert.equal(soigner(m, 1, 20), false, "rien à redonner");
+  assert.equal(infecter(m, 1, 69, ctx()), false);
+  avancerMaladie(m, 70, ctx({ rythme: { mort: 0, contagion: 0 } }));
+  assert.ok(!m.infectees[1]);
+  assert.ok(infecter(m, 1, 71, ctx()));
 });
 
-test("une lande vidée ne donne plus rien ; une seule suffit aux 10 remèdes du chapitre 2", () => {
+test("une lande vidée ne donne presque plus rien ; une seule suffit aux 10 remèdes du chapitre 2", () => {
   const m = maladieNeuve({ landes: [5] }, 0);
   m.cueillettes[5] = { prochaine: 0 };
-  for (let j = 0; j < 1000; j++) avancerMaladie(m, j, ctx());
+  for (let j = 0; m.landes[5] > 0; j++) avancerMaladie(m, j, ctx());
   assert.equal(m.landes[5], 0);
   assert.equal(m.produits, CUEILLETTE.fruits / CUEILLETTE.rapide.use);
   assert.ok(m.produits >= 10);
+  const avant = m.produits;
+  avancerMaladie(m, 1000, ctx());
+  assert.equal(m.produits, avant + 1, "une lande vidée donne encore un remède de temps en temps");
   const s = maladieNeuve({ landes: [5] }, 0);
   s.cueillettes[5] = { prochaine: 0 };
   avancerMaladie(s, 100, ctx({ occupee: () => true }));

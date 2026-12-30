@@ -1,5 +1,5 @@
 /**
- * Le mal des ardents, côté joueur (campagne 2, D233) : boutons de la roue (région infectée, lande, Herboristerie), compteur
+ * Le mal des ardents, côté joueur (campagne 2, D233) : boutons de la roue (région infectée, Herboristerie sur la lande), compteur
  * de remèdes, notifications et dessin sur la carte. Les règles sont dans src/core/maladie.ts.
  */
 import { tr } from "../i18n/i18n";
@@ -8,11 +8,12 @@ import { CUEILLETTE, HERBORISTERIE, MAISON_SOINS, MALADIE } from "../data/maladi
 import type { Prix } from "../data/batiments";
 import type { Jeu } from "../core/jeu";
 import {
-  avancerMaladie, bruler, fermer, guerir, infectee, infecter, JAMAIS, malades, maladieNeuve, prixSoin, protegee, rechuter, soigner, trouver,
+  avancerMaladie, bruler, guerir, infectee, infecter, malades, maladieNeuve, prixSoin, protegee, rechuter, soigner, trouver,
   type ContexteMaladie, type EffetMaladie, type ReglageMaladie,
 } from "../core/maladie";
 import { RenduMaladie, type CarteMaladie } from "../render/maladie";
 import { picto } from "../render/pictos";
+import { incendierRegion } from "../render/brulage";
 import type { Choix } from "./radial";
 
 export interface Outils {
@@ -21,6 +22,11 @@ export interface Outils {
   carte: CarteMaladie & { citadelle: number; statuts: Map<number, string>; voisinsTerre(id: number): number[]; explorable(id: number): boolean; toucheTerritoire(id: number): boolean; caseDEau(id: number): boolean; batiments: Map<number, unknown>; setHidden(id: number, v: boolean): void; fiches: { x: number; y: number; biome: string; ressource: string | null }[] };
   jour: () => number;
   ennemi: (id: number) => boolean;
+  recherche: (id: string) => boolean;
+  /** Une bande est là (un sol souillé ne compte pas : la lande est maudite de toute façon). */
+  bande: (id: number) => boolean;
+  /** La carte s'arrête un instant sur cette région (D301). */
+  regarder: (id: number) => void;
   notifier: (genre: "alerte" | "info", titre: string, texte: string) => void;
   sonner: (nom: "alarme" | "mort_villageois" | "batiment_termine" | "action_impossible") => void;
   /** Des squelettes sortent de cette lande. */
@@ -28,7 +34,7 @@ export interface Outils {
   /** Un village soigné rejoint le joueur, avec ses habitants. */
   rallier: (id: number, habitants: number) => void;
   /** Un habitant meurt du mal (compteurs, fantôme sur la citadelle). */
-  mourir: (n: number) => void;
+  mourir: (n: number, region: number) => void;
 }
 
 export class Maladie {
@@ -46,6 +52,20 @@ export class Maladie {
   /** Régions à vous qui portent un bâtiment : c'est là que le mal apparaît. */
   private peuplees = (): number[] => [...this.o.jeu().batiments].filter(([id, b]) => id !== this.o.carte.citadelle && b.niveau > 0 && this.aNous(id)).map(([id]) => id);
 
+  /** Où le mal apparaît : d'abord une région bâtie qui n'est pas vitale, sinon n'importe quelle région à nous. */
+  private exposees = (): number[] => {
+    const c = this.contexte(), m = this.etat, jour = this.o.jour(), libre = (id: number): boolean => !!m && !m.infectees[id] && !protegee(m, id, jour) && !c.exclue(id) && !this.vitale(id);
+    const l = this.peuplees().filter(libre);
+    return l.length ? l : [...this.o.carte.statuts.keys()].filter((id) => id !== c.citadelle && this.aNous(id) && !(id in (m?.landes ?? {})) && libre(id));
+  };
+
+  /** D314 : la dernière région saine qui donne de la nourriture (ou du bois) ; le mal l'épargne, le royaume peut toujours réagir. */
+  private vitale = (id: number, aussi?: Set<number>): boolean => {
+    const j = this.o.jeu(), b = j.batiments.get(id)?.produit;
+    if (b !== "nourriture" && b !== "bois") return false;
+    return ![...j.batiments].some(([k, x]) => k !== id && x.produit === b && x.niveau > 0 && this.aNous(k) && !this.etat?.infectees[k] && !aussi?.has(k));
+  };
+
   /** Début de chapitre. */
   commencer(): void {
     const r = this.o.reglage();
@@ -60,8 +80,8 @@ export class Maladie {
       gardee: (id) => j.escouades.some((e) => e.tuile === id && e.vers === undefined),
       aNous: this.aNous, voisins: (id) => c.voisinsTerre(id), citadelle: c.citadelle,
       exclue: (id) => c.caseDEau(id) || this.estMaison(id) || c.statuts.get(id) === "corrompu" || c.statuts.get(id) === "corruption" || !!j.feux?.[id] || j.cendres?.[id] !== undefined,
-      occupee: this.o.ennemi, herboristerie: (j.base.herboristerie ?? 0) > 0, alea: () => j.alea(),
-      apparitions: this.o.reglage()?.apparitions, candidates: this.peuplees,
+      vitale: (id) => this.vitale(id), occupee: this.o.bande, rythme: this.o.reglage()?.rythme, alea: () => j.alea(),
+      apparitions: this.o.reglage()?.apparitions, candidates: this.exposees,
     };
   }
 
@@ -100,15 +120,21 @@ export class Maladie {
     const m = this.etat, j = this.o.jeu();
     this.majCompteur();
     if (!m) return;
+    const mois = Math.floor(this.o.jour() / 30);
+    if (m.mortsMois?.mois !== mois) m.mortsMois = { mois, n: 0 };
     for (const f of avancerMaladie(m, this.o.jour(), this.contexte())) {
-      if (f.type === "mort") this.o.mourir(1);
+      if (f.type === "mort") {
+        // D309 (Thomas, 30/12 : « des gens qui meurent, on ne sait pas pourquoi ») : la cause et la région
+        this.o.mourir(1, f.region);
+        m.mortsMois!.n++;
+        this.o.notifier("alerte", tr("Un malade est mort"), tr("{case} : le mal des ardents y a tué un habitant. Soignez la région pour arrêter les morts.").replace("{case}", this.nom(f.region)));
+      }
       else if (f.type === "infection") this.annoncerInfection(f.region, f.de);
-      else if (f.type === "rechute") { this.o.notifier("alerte", tr("Rechute"), tr("{case} : le remède ne protège plus, le mal est revenu.").replace("{case}", this.nom(f.region))); this.o.sonner("alarme"); }
       else if (f.type === "reveil") { this.o.notifier("alerte", tr("Des squelettes se réveillent"), tr("La récolte a réveillé des squelettes dans la lande.")); this.o.reveiller(f.region); }
       else if (f.type === "cachee") this.o.notifier("alerte", tr("Malades cachés"), tr("{case} : la Peur est trop haute, les familles ferment leurs volets.").replace("{case}", this.nom(f.region)));
       else if (f.type === "trouvee") { this.o.notifier("info", tr("Malades trouvés"), tr("{case} : votre escouade a trouvé les malades, vous pouvez les soigner.").replace("{case}", this.nom(f.region))); this.o.sonner("batiment_termine"); }
-      else if (f.type === "eteinte") this.o.notifier("info", tr("Région rouverte"), tr("{case} : le mal s'est éteint, la région reprend le travail.").replace("{case}", this.nom(f.region)));
-      else if (f.type === "epuisee") this.o.notifier("info", tr("Lande épuisée"), tr("Cette lande n'a plus de mandragore."));
+      else if (f.type === "eteinte") this.o.notifier("info", tr("Le mal s'est éteint"), tr("{case} : plus aucun malade, la région reprend le travail.").replace("{case}", this.nom(f.region)));
+      else if (f.type === "epuisee") this.o.notifier("info", tr("Lande épuisée"), tr("L'Herboristerie n'y prépare plus qu'un remède tous les 30 jours."));
     }
     // maison de soins finie d'être bâtie ou réparée ; détruite, elle n'est plus abîmée mais à rebâtir
     const soins = this.o.reglage()?.maison_soins?.region;
@@ -118,15 +144,17 @@ export class Maladie {
       else if (m.maisonAbimee && this.reparation && !chantier) m.maisonAbimee = undefined;
       this.reparation = !!m.maisonAbimee && chantier;
     }
-    // Cueillette finie d'être bâtie
-    for (const l of Object.keys(m.landes).map(Number)) if (j.batiments.get(l)?.id === "cueillette") { j.batiments.delete(l); m.cueillettes[l] = { prochaine: this.o.jour() + CUEILLETTE.rapide.jours }; }
+    // Herboristerie finie d'être bâtie
+    for (const l of Object.keys(m.landes).map(Number)) if (j.batiments.get(l)?.id === HERBORISTERIE.id) { j.batiments.delete(l); m.cueillettes[l] = { prochaine: this.o.jour() + CUEILLETTE.rapide.jours }; }
   }
   private annoncerInfection(id: number, de?: number): void {
     const j = this.o.jeu();
     j.effrayer(MALADIE.peurInfection, "Le mal des ardents");
-    this.o.notifier("alerte", tr("Région infectée"), de === undefined
+    // D309 : le délai avant le premier mort est dit tout de suite
+    const mort = this.o.reglage()?.rythme?.mort ?? MALADIE.mortTousLes;
+    this.o.notifier("alerte", tr("Région infectée"), (de === undefined
       ? tr("Le mal des ardents est apparu : {case}.").replace("{case}", this.nom(id))
-      : tr("Le mal a gagné une région voisine : {case}.").replace("{case}", this.nom(id)));
+      : tr("Le mal a gagné une région voisine : {case}.").replace("{case}", this.nom(id))) + (mort > 0 ? ` ${tr("Soignez-la avant {n} jours pour éviter des morts.").replace("{n}", String(mort))}` : ""));
     this.o.sonner("alarme");
   }
 
@@ -136,45 +164,37 @@ export class Maladie {
 
   // --- roue ---------------------------------------------------------------------------------------------------------
 
-  /** Boutons d'une région infectée (ou encore protégée) ; vide si le mal n'y est pas. */
+  /** Boutons d'une région infectée ; vide si le mal n'y est pas. */
   choixRegion(id: number): Choix[] {
-    const m = this.etat, j = this.o.jeu(), jour = this.o.jour();
+    const m = this.etat, j = this.o.jeu();
     if (!m) return [];
     const inf = m.infectees[id];
-    const prolonge = !inf && m.dureeRemede > 0 && protegee(m, id, jour) && m.protegees[id] < JAMAIS;
-    if (!inf && !prolonge) return [];
-    if (inf?.cachee) return [{
+    if (!inf) return [];
+    if (inf.cachee) return [{
       picto: "volets", nom: tr("Malades cachés"), detail: tr("Faites baisser la Peur, ou envoyez une escouade ici pour trouver les malades."), duree: 0, sansDuree: true, prix: {}, bloque: tr("Volets fermés"), gris: true, valider: () => undefined,
+    }];
+    if (this.ferme(id)) return [{
+      picto: "volets", nom: tr("Barrière fermée"), detail: tr("Ce village infecté n'ouvre à personne pour l'instant."), duree: 0, sansDuree: true, prix: {}, bloque: tr("Barrière fermée"), gris: true, valider: () => undefined,
     }];
     const n = prixSoin(m, id), manque = m.remedes < n;
     const l: Choix[] = [{
-      picto: "remede", nom: tr(prolonge ? "Redonner un remède" : "Soigner la région"), detail: tr(prolonge ? "Le remède protège de nouveau la région pendant deux mois." : m.dureeRemede > 0 ? "La région guérit. Le remède la protège deux mois." : "La région guérit et ne retombe plus malade."),
-      duree: 0, sansDuree: true, prix: {}, action: tr("Soigner"), detailHtml: `<b class="rem">${tr("{n} remèdes").replace("{n}", String(n))}</b> · ${tr("vous en avez {n}").replace("{n}", String(m.remedes))}`,
+      picto: "remede", nom: tr("Soigner"), detail: tr(m.dureeRemede > 0 ? "Protégée deux mois." : "Guérie pour de bon."),
+      duree: 0, sansDuree: true, prix: {}, action: tr("Soigner"), remedes: { n, a: m.remedes },
       bloque: manque ? tr("Pas assez de remèdes") : undefined, gris: manque,
       valider: () => {
         if (!soigner(m, id, this.o.jour())) return;
         if (!this.aNous(id)) {
           delete j.bataille.corruption[id];
-          this.o.rallier(id, this.o.reglage()?.villages?.find((v) => v.region === id)?.habitants ?? 0);
+          this.o.rallier(id, this.village(id)?.habitants ?? 0);
         }
-        if (inf) j.effrayer(-MALADIE.peurSoin, "Le mal des ardents");
+        j.effrayer(-MALADIE.peurSoin, "Le mal des ardents");
         this.o.sonner("batiment_termine");
         this.o.notifier("info", tr("Région soignée"), tr("{case} est guérie.").replace("{case}", this.nom(id)));
       },
     }];
-    if (!inf) return l;
-    if (!inf.fermee) l.push({
-      picto: "fermer", nom: tr("Fermer la région"), detail: tr(this.maisonActive() ? "Le mal n'en sort plus et s'éteint en trois mois. D'ici là, rien n'y est produit. La maison de soins accueille ses malades." : "Le mal n'en sort plus et s'éteint en trois mois. D'ici là, rien n'y est produit, et un habitant meurt tout de suite."),
-      duree: 0, sansDuree: true, prix: {}, action: tr("Fermer"),
-      valider: () => {
-        if (!fermer(m, id, this.o.jour())) return;
-        if (this.aNous(id) && !this.maisonActive()) this.o.mourir(MALADIE.mortsFermer);
-        j.effrayer(MALADIE.peurFermer, "Le mal des ardents");
-      },
-    });
-    if (this.o.reglage()?.villages?.some((v) => v.region === id && v.brulable === false)) return l;
+    if (this.village(id)?.brulable === false) return l;
     l.push({
-      picto: "incendie", nom: tr("Brûler la région"), detail: tr("Le mal disparaît avec tout ce qui est bâti. La région reste en cendres trois mois et la Peur monte fortement."),
+      picto: "incendie", nom: tr("Brûler"), detail: tr("Tout y est détruit. La Peur monte fortement."),
       duree: 0, sansDuree: true, prix: {}, action: tr("Brûler"),
       valider: () => {
         if (!bruler(m, id)) return;
@@ -186,11 +206,15 @@ export class Maladie {
         (j.cendres ??= {})[id] = this.o.jour();
         j.effrayer(MALADIE.peurBruler, "Le mal des ardents");
         this.o.sonner("alarme");
+        incendierRegion(id); // D308
       },
     });
     return l;
   }
 
+  private village(id: number) { return this.o.reglage()?.villages?.find((v) => v.region === id); }
+  /** Village dont la barrière est encore fermée : ni soigné, ni brûlé, ni revendiqué. */
+  ferme(id: number): boolean { return !!this.village(id)?.barriere && !this.aNous(id) && !this.etat?.ouverts?.includes(id); }
   infectee(id: number): boolean { return infectee(this.etat, id); }
   /** Une région malade se soigne si elle est à vous, ou si elle touche vos terres. */
   aPortee(id: number): boolean { return this.aNous(id) || this.o.carte.toucheTerritoire(id); }
@@ -218,37 +242,28 @@ export class Maladie {
   }
 
   estLande(id: number): boolean { return !!this.etat && id in this.etat.landes; }
-  /** La Cueillette doit toucher une de vos régions, ou une autre Cueillette. */
+  /** L'Herboristerie doit toucher une de vos régions, ou une autre Herboristerie. */
   atteinte(id: number): boolean { return this.o.carte.voisinsTerre(id).some((v) => this.aNous(v) || !!this.etat?.cueillettes[v]); }
   choixLande(id: number): Choix[] {
     const m = this.etat, j = this.o.jeu();
     if (!m || !(id in m.landes)) return [];
     const q = m.cueillettes[id];
     if (q) {
-      if (m.landes[id] <= 0) return [];
+      // D321 : le chapitre d'introduction n'a pas ce réglage
+      if (m.landes[id] <= 0 || !this.o.reglage()?.recolte_lente) return [];
       return [{
-        picto: "mandragore", nom: tr(q.lente ? "Récolte rapide" : "Récolte lente"), detail: tr(q.lente ? "Un remède tous les 15 jours. La lande s'épuise vite et des squelettes peuvent se réveiller." : "Un remède tous les 25 jours. La lande dure plus longtemps et les squelettes dorment."),
+        picto: "mandragore", nom: tr(q.lente ? "Récolte rapide" : "Récolte lente"), detail: tr(q.lente ? "Un remède tous les 15 jours, mais des squelettes peuvent se réveiller." : "Un remède tous les 25 jours. Les squelettes dorment."),
         duree: 0, sansDuree: true, prix: {}, action: tr("Choisir"),
         valider: () => { q.lente = !q.lente; const r = q.lente ? CUEILLETTE.lente : CUEILLETTE.rapide; q.prochaine = this.o.jour() + r.jours; },
       }];
     }
     if (m.landes[id] <= 0 || j.chantiers.some((c) => c.tuile === id)) return [];
-    const bloque = !(j.base.herboristerie > 0) ? tr("Bâtissez d'abord une Herboristerie") : !this.atteinte(id) ? tr("Revendiquez une région voisine") : this.o.ennemi(id) ? tr("Ennemis sur la région") : undefined;
-    return [{
-      picto: "mandragore", nom: tr("Cueillette"), detail: tr("Récolte la mandragore pour l'Herboristerie : un remède tous les 15 jours."), duree: CUEILLETTE.duree, prix: { ...CUEILLETTE.prix }, bloque, gris: !!bloque,
-      valider: () => { if (!bloque) j.lancer({ tuile: id, type: "construction", debut: this.o.jour(), duree: CUEILLETTE.duree, batiment: "cueillette", niveau: 1 }, { ...CUEILLETTE.prix }); },
-    }];
-  }
-
-  /** Herboristerie, dans la roue de la citadelle. */
-  choixHerboristerie(): Choix | null {
-    const j = this.o.jeu();
-    if (!this.etat || (j.base.herboristerie ?? 0) > 0 || j.chantiers.some((c) => c.batiment === HERBORISTERIE.id)) return null;
+    const bloque = !this.o.recherche(HERBORISTERIE.recherche) ? tr("Recherchez d'abord l'Herboristerie") : !this.atteinte(id) ? tr("Revendiquez une région voisine") : this.o.ennemi(id) ? tr("Ennemis sur la région") : undefined;
     const prix: Prix = { ...HERBORISTERIE.prix };
-    return {
-      picto: "herboristerie", nom: tr("Herboristerie"), detail: tr("Prépare les remèdes avec la mandragore des landes."), duree: HERBORISTERIE.duree, prix,
-      valider: () => { j.base.herboristerie ??= 0; j.lancer({ tuile: this.o.carte.citadelle, type: "construction", debut: this.o.jour(), duree: HERBORISTERIE.duree, batiment: HERBORISTERIE.id, niveau: 1 }, prix); },
-    };
+    return [{
+      picto: "herboristerie", nom: tr("Herboristerie"), detail: tr("Prépare un remède tous les 15 jours."), duree: HERBORISTERIE.duree, prix, bloque, gris: !!bloque,
+      valider: () => { if (!bloque) j.lancer({ tuile: id, type: "construction", debut: this.o.jour(), duree: HERBORISTERIE.duree, batiment: HERBORISTERIE.id, niveau: 1 }, prix); },
+    }];
   }
 
   // --- événements ---------------------------------------------------------------------------------------------------
@@ -265,19 +280,32 @@ export class Maladie {
     if (e.guerir) for (const id of Object.entries(m.infectees).sort((a, b) => a[1].depuis - b[1].depuis).slice(0, e.guerir).map(([k]) => Number(k))) { guerir(m, id, jour); dit.push(tr("une région guérie")); }
     for (const id of e.regions ?? []) if (infecter(m, id, jour, this.contexte())) { this.annoncerInfection(id); dit.push(tr("une région infectée")); }
     for (let k = 0; k < (e.infecter ?? 0); k++) {
-      const c = this.contexte(), l = this.peuplees().filter((id) => !m.infectees[id] && !protegee(m, id, jour) && !c.exclue(id));
+      const c = this.contexte(), l = this.peuplees().filter((id) => !m.infectees[id] && !protegee(m, id, jour) && !c.exclue(id) && !this.vitale(id));
       const id = l[Math.floor(j.alea() * l.length)];
       if (id !== undefined && infecter(m, id, jour, c)) { this.annoncerInfection(id); dit.push(tr("une région infectée")); }
     }
     if (e.lande_perdue !== undefined && e.lande_perdue in m.landes) { m.landes[e.lande_perdue] = 0; delete m.cueillettes[e.lande_perdue]; }
     if (e.cueillette !== undefined && e.cueillette in m.landes) { this.o.carte.setHidden(e.cueillette, false); m.cueillettes[e.cueillette] ??= { prochaine: jour + CUEILLETTE.rapide.jours }; }
+    if (e.montrer !== undefined) { this.o.carte.setHidden(e.montrer, false); this.o.regarder(e.montrer); }
+    if (e.rejoindre !== undefined && !this.aNous(e.rejoindre)) {
+      this.o.carte.setHidden(e.rejoindre, false);
+      (m.ouverts ??= []).push(e.rejoindre);
+      delete j.bataille.corruption[e.rejoindre];
+      this.o.rallier(e.rejoindre, this.village(e.rejoindre)?.habitants ?? 0);
+      this.o.regarder(e.rejoindre);
+    }
     if (e.trouver) for (const id of trouver(m, e.trouver)) dit.push(tr("{case} : malades trouvés").replace("{case}", this.nom(id)));
     if (e.maison_abimee && this.maison() === "batie") { m.maisonAbimee = true; dit.push(tr("la maison de soins est abîmée")); }
     if (e.reveil !== undefined) this.o.reveiller(e.reveil);
     if (e.rechute) {
       // les régions soignées d'abord (elles étaient à la même table), puis des régions bâties
       const soignees = Object.keys(m.soignees).map(Number).filter((id) => this.aNous(id));
-      const l = [...new Set([...soignees, ...this.peuplees()])].filter((id) => !m.infectees[id] && !this.contexte().exclue(id)).slice(0, e.rechute.regions);
+      const tri = [...new Set([...soignees, ...this.peuplees()])].filter((id) => !m.infectees[id] && !this.contexte().exclue(id));
+      // D314 : la dernière région de nourriture ou de bois ne retombe que s'il n'y en a pas d'autre
+      const choisies = new Set<number>();
+      for (const id of tri) if (choisies.size < e.rechute.regions && !this.vitale(id, choisies)) choisies.add(id);
+      for (const id of tri) if (choisies.size < e.rechute.regions) choisies.add(id);
+      const l = [...choisies];
       rechuter(m, l, jour, e.rechute.duree);
       this.o.sonner("alarme");
     }
@@ -293,10 +321,10 @@ export class Maladie {
     else this.rendu.dessus(g, px, m, this.o.jour(), new Set(this.o.jeu().chantiers.map((c) => c.tuile)), this.maison() === "abimee" ? this.o.reglage()?.maison_soins?.region : undefined);
   }
 
-  /** Compteur de remèdes, à gauche des réserves ; il paraît avec l'Herboristerie. */
+  /** Compteur de remèdes, juste avant la nourriture (D313) ; il paraît avec la recherche de l'Herboristerie. */
   private majCompteur(): void {
     const m = this.etat, barre = document.querySelector<HTMLElement>(".res");
-    const montre = !!m && ((this.o.jeu().base.herboristerie ?? 0) > 0 || m.remedes > 0);
+    const montre = !!m && (this.o.recherche(HERBORISTERIE.recherche) || m.remedes > 0);
     if (!montre || !barre) { this.compteur?.remove(); this.compteur = null; this.vu = -1; return; }
     if (!this.compteur || this.compteur.parentElement !== barre) {
       this.compteur?.remove();
@@ -307,11 +335,11 @@ export class Maladie {
       c.width = c.height = 80; c.style.cssText = "width:40px;height:40px";
       const g = c.getContext("2d")!;
       g.scale(2, 2);
-      picto(g, "remede", 20, 20, 17, 1);
+      picto(g, "remede", 20, 20, 17, 1, "couleur");
       const nb = document.createElement("span");
       nb.className = "nb"; nb.style.cssText = "font-size:17px;line-height:20px";
       b.append(c, nb);
-      barre.prepend(b);
+      barre.insertBefore(b, barre.querySelector('[data-k="nourriture"]'));
       this.compteur = b; this.vu = -1;
     }
     if (m!.remedes !== this.vu) {

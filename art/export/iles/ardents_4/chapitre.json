@@ -1,53 +1,36 @@
 {
- "carte": "vallée (campagne 2)",
- "chapitre": [
-  4,
-  5
- ],
- "citadelle": 47,
+ "carte": "vallée v6 (campagne 2), VERSION DE TRAVAIL",
+ "chapitre": 4,
+ "citadelle": 32,
  "landes": [
-  4,
-  42
+  9,
+  45
  ],
  "regions_fermees": [],
  "lieux": {
-  "Corvaux": 45,
-  "Maison de soins": 8,
-  "Grain du duc": 44,
-  "Grenier": 35,
-  "Grenier 2": 15
+  "Maison de soins": 20
  },
  "ponts": [
   [
-   3,
-   54
-  ],
-  [
-   16,
-   55
+   17,
+   28
   ],
   [
    31,
-   56
+   32
   ],
   [
-   18,
-   57
+   24,
+   35
   ],
   [
-   11,
-   58
+   40,
+   41
+  ],
+  [
+   12,
+   14
   ]
  ],
- "note": "Numéros de région = valeur du pixel de regions.png moins 1. ponts = paires de régions reliées par un pont (les deux rives). Toute la carte est jouable dans ce chapitre.",
- "retouches_depuis_ardents_2": {
-  "22": "friche",
-  "38": "friche",
-  "4": "landes",
-  "42": "landes",
-  "25": "argile",
-  "58": "bois",
-  "11": "montagne (pierre)",
-  "8": "pre"
- }
+ "note": "Version de travail du 30/12 (D322-D324), pas validée par Thomas : sols d'été seulement (recopiés pour les 4 saisons), sans routes peintes (le jeu trace toutes les routes, D317/D318). Numéros de région = pixel de regions.png moins 1. Plaine : régions à plus de 3 pas de la citadelle fermées, proposition à régler par NARRATION."
 }

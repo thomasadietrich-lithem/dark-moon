@@ -170,9 +170,7 @@ export class RenduMaladie {
       if (this.carte.hidden.has(id) || inf.cachee) continue;
       const t = this.tache(id);
       if (!t) continue;
-      g.globalAlpha = inf.fermee ? 0.55 : 1;
       g.drawImage(t.c, t.x, t.y, t.c.width / FIN, t.c.height / FIN);
-      g.globalAlpha = 1;
     }
     for (const [k, reste] of Object.entries(m.landes)) {
       const id = Number(k);
@@ -184,10 +182,11 @@ export class RenduMaladie {
 
   /** Par-dessus la carte : pastilles et médaillons. */
   dessus(g: Ctx, px: number, m: EtatMaladie, jour: number, enChantier: Set<number>, maisonAbimee?: number): void {
-    if (maisonAbimee !== undefined && !enChantier.has(maisonAbimee)) { const f = this.carte.fiches[maisonAbimee]; this.pastille(g, f.x, f.y + 26 * px, px, tr("Abîmée"), "maison_soins"); }
+    this.posees = [];
+    if (maisonAbimee !== undefined && !enChantier.has(maisonAbimee)) { const f = this.carte.fiches[maisonAbimee]; this.pastille(g, f.x, f.y + 34 * px, px, tr("Abîmée"), "maison_soins"); }
     for (const [k, inf] of Object.entries(m.infectees)) {
       const id = Number(k), f = this.carte.fiches[id];
-      if (!this.carte.hidden.has(id)) this.pastille(g, f.x, f.y + 26 * px, px, tr(inf.fermee ? "Fermée" : inf.cachee ? "Volets fermés" : "Infectée"), inf.fermee ? "fermer" : inf.cachee ? "volets" : "main_tachee");
+      if (!this.carte.hidden.has(id)) this.pastille(g, f.x, f.y + 34 * px, px, inf.cachee ? tr("Volets fermés") : inf.tues ? `${tr("Infectée")} · ${tr(inf.tues > 1 ? "{n} morts" : "{n} mort").replace("{n}", String(inf.tues))}` : tr("Infectée"), inf.cachee ? "volets" : "main_tachee");
     }
     for (const [k, fin] of Object.entries(m.protegees)) {
       const id = Number(k), f = this.carte.fiches[id];
@@ -204,18 +203,26 @@ export class RenduMaladie {
       g.strokeStyle = q ? "rgba(250,196,44,0.35)" : FRUIT;
       g.beginPath(); g.arc(f.x, f.y, R, 0, Math.PI * 2); g.stroke();
       if (q) {
-        // Cueillette ouverte : l'anneau se remplit jusqu'à la prochaine récolte
+        // Herboristerie bâtie : l'anneau se remplit jusqu'à la prochaine récolte
         const r = q.lente ? CUEILLETTE.lente : CUEILLETTE.rapide, p = Math.max(0, Math.min(1, 1 - (q.prochaine - jour) / r.jours));
         g.strokeStyle = FRUIT;
         g.beginPath(); g.arc(f.x, f.y, R, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); g.stroke();
       }
-      picto(g, "mandragore", f.x, f.y, 11.5 * px, 1);
+      picto(g, q ? "herboristerie" : "mandragore", f.x, f.y, 11.5 * px, 1);
     }
   }
 
+  /** Pastilles déjà posées sur cette image : la suivante descend plutôt que d'en couvrir une (D321). */
+  private posees: { x: number; y: number; w: number }[] = [];
   private pastille(g: Ctx, x: number, y: number, px: number, txt: string, icone: string): void {
     g.font = `700 ${15 * px}px Georgia, serif`;
     const w = g.measureText(txt).width + 46 * px, h = 26 * px, x0 = x - w / 2;
+    for (let k = 0; k < 4; k++) {
+      const p = this.posees.find((q) => Math.abs(q.x - x) < (q.w + w) / 2 + 4 * px && Math.abs(q.y - y) < h + 4 * px);
+      if (!p) break;
+      y = p.y + h + 5 * px;
+    }
+    this.posees.push({ x, y, w });
     g.save();
     g.shadowColor = "rgba(0,0,0,0.45)"; g.shadowBlur = 6 * px; g.shadowOffsetY = 2 * px;
     g.fillStyle = NUIT;

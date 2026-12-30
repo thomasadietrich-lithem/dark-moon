@@ -403,6 +403,9 @@ function majFactions(): void {
 /** D233 : le mal des ardents (campagne 2) ; sans champ « maladie » dans le scénario, rien ne se passe. */
 const maladie = new Maladie({
   jeu: () => jeu, reglage: () => SC.maladie as ReglageMaladie | undefined, carte: map, jour: () => horloge.jour, ennemi: (id) => ennemiSur(id),
+  recherche: (id) => !!arbre?.acquis.has(id),
+  bande: (id) => jeu.bataille.bandes.some((b) => b.tuile === id || b.vers === id) || jeu.bataille.combats.some((c) => c.tuile === id),
+  regarder: (id) => cam.focus(map.fiches[id].x, map.fiches[id].y, Math.max(cam.zoom, 2)),
   notifier: (genre, titre, texte) => journal.ajouter(genre, titre, texte),
   sonner: (nom) => son.jouer(nom),
   reveiller: (lande) => {
@@ -411,7 +414,7 @@ const maladie = new Maladie({
     b.dort = false;
     b.but = "territoire";
   },
-  mourir: (n) => {
+  mourir: (n, region) => {
     const m = Math.min(n, Math.max(0, Math.floor(jeu.stocks.population) - 1));
     if (m <= 0) return;
     jeu.stocks.population -= m;
@@ -420,6 +423,9 @@ const maladie = new Maladie({
     jeu.compterMorts("maladie", m);
     jeu.noter("Le mal des ardents", { population: m });
     ressources?.morts(m);
+    // D309 : la perte se voit sur la région qui tue, pas seulement dans la cloche
+    const f = map.fiches[region];
+    map.gains.push({ picto: "tombe", quantite: -m, mort: true, t0: performance.now() / 1000, x: f.x, y: f.y });
     son.jouer("mort_villageois");
   },
   rallier: (id, habitants) => {
@@ -447,7 +453,6 @@ function pictoChantier(id: number, ch?: Chantier): string {
   if (c.type === "purification") return "purifier";
   if (c.type === "reparation") return "reparer";
   if (c.type === "tour" || c.type === "etage") return "tour";
-  if (c.batiment === "cueillette") return "mandragore";
   if (c.batiment === "herboristerie" || c.batiment === "maison_soins") return c.batiment;
   if (c.batiment === MAISONS.id) return MAISONS.picto;
   if (c.batiment === CITADELLE.id) return CITADELLE.picto;
@@ -1229,6 +1234,8 @@ function ageManquant(id: number): number {
   return a > jeu.age ? a : 0;
 }
 function tropTot(id: number): string | undefined {
+  // C2 ch. 1 : Corvaux rejoint le royaume par son événement, on ne le revendique pas avant
+  if (maladie.ferme(id)) return tr("Barrière fermée");
   const a = ageManquant(id);
   return a ? tr("Exploitable à l'âge {n}").replace("{n}", ROMAIN_AGE[a]) : undefined;
 }
@@ -1337,7 +1344,7 @@ function choixEscouades(id: number): Choix[] {
 }
 
 function choixPour(id: number): Choix[] {
-  // D233 : une région infectée ne propose que ses remèdes ; une lande à mandragore, sa Cueillette
+  // D233 : une région infectée ne propose que ses remèdes ; une lande à mandragore, son Herboristerie
   const mal = maladie.choixRegion(id);
   if (mal.length && maladie.infectee(id)) return mal;
   if (maladie.estLande(id)) return maladie.choixLande(id);
@@ -1355,8 +1362,6 @@ function choixRegion(id: number): Choix[] {
     const enChantier = new Set(jeu.chantiers.filter((c) => c.tuile === id).map((c) => c.batiment));
     const libre = (b: Batiment): boolean => !enChantier.has(b.id);
     const ch = BATIMENTS_CITADELLE.filter(libre).map((b) => construire(id, b, jeu.base[b.id] ?? 0)).filter((c): c is Choix => !!c);
-    const herbo = maladie.choixHerboristerie();
-    if (herbo) ch.push(herbo);
     // stockage : un bouton « caisse » qui ouvre un deuxième cercle, un dépôt par ressource débloquée
     const depots = Object.entries(DEPOTS)
       .filter(([k, b]) => AGE_STOCK[k as Stock] <= jeu.age && libre(b) && surLaCarte(k))
@@ -2122,7 +2127,7 @@ function finirChantiers(): void {
       // s05 : une case perdue revendiquée à nouveau compte comme reprise
       if (jeu.perdues?.includes(c.tuile)) { jeu.perdues = jeu.perdues.filter((x) => x !== c.tuile); (jeu.reprises ??= []).push(horloge.jour); caseReprise(c.tuile); }
     }
-    else if (c.type === "construction" && c.tuile !== map.citadelle && c.batiment !== "cueillette") {
+    else if (c.type === "construction" && c.tuile !== map.citadelle && c.batiment !== "herboristerie") {
       map.batiments.set(c.tuile, { picto: c.batiment === "maison_soins" ? c.batiment : map.fiches[c.tuile].ressource ?? "maison", niveau: c.niveau ?? 1 });
     }
   }
@@ -2131,7 +2136,7 @@ function finirChantiers(): void {
 /** Fin d'un chantier (lot 2 de l'audit joueur, Thomas, 2026-12-25) : poussière, reflet, puis ce qu'il rapporte. */
 function finVisible(c: Chantier, avant: { prod: Map<number, number>; logement: number }): void {
   const f = map.fiches[c.tuile];
-  if (!f || map.hidden.has(c.tuile) || c.batiment === "cueillette") return;
+  if (!f || map.hidden.has(c.tuile) || c.batiment === "herboristerie") return;
   const t = performance.now() / 1000;
   const cit = c.tuile === map.citadelle;
   const nom = c.type !== "construction" ? null
@@ -3369,7 +3374,7 @@ function etatEco(): EtatEco {
   const pb = jeu.productionParBatiment();
   const parBatiment = Object.fromEntries(STOCKS.map((k) => [k, pb[k].map((x) => ({ ...x, nom: nomBat(x.id) }))])) as NonNullable<EtatEco["parBatiment"]>;
   const bl = jeu.bilans[jeu.bilans.length - 1];
-  const sante = { malades: 0, maladie: 0, froid: bl?.froid ?? 0, faim: Math.max(0, (bl?.morts ?? 0) - (bl?.froid ?? 0)) };
+  const sante = { malades: jeu.maladie ? maladie.malades() : 0, maladie: jeu.maladie?.mortsMois?.n ?? 0, froid: bl?.froid ?? 0, faim: Math.max(0, (bl?.morts ?? 0) - (bl?.froid ?? 0)) };
   // Thomas (2026-12-23, mission 3 : « trop de ressources en bas à droite », après C512) : en campagne, une ressource
   // absente de la carte et sans stock ne prend pas de place dans la barre
   // D315 : une ressource que l'âge ne permet pas encore d'exploiter reste masquée tant qu'on n'en a aucune
@@ -4522,11 +4527,13 @@ function combats(): void {
   // cases à vous attaquées (Thomas, 2026-12-17) : une bande s'y tient → production en pause, frontière qui clignote ;
   // C505 (Thomas, 2026-12-21 19 h 25 : « si une case tombe on a un mort ») : chaque case qui tombe tue un habitant
   // (compté parmi les villageois morts : fantôme, stèle, étoiles de fin), avec une ligne dans la cloche
-  const caseTombee = (): void => {
+  const caseTombee = (t: number): void => {
     if (jeu.stocks.population > 0) jeu.stocks.population -= 1;
     jeu.mortsAlerte += 1;
     jeu.mortsMission += 1;
     jeu.compterMorts("region_tombee", 1);
+    // D321 : la mort se voit sur la région tombée
+    map.gains.push({ picto: "tombe", quantite: -1, mort: true, t0: performance.now() / 1000, x: map.fiches[t].x, y: map.fiches[t].y });
     ressources?.morts(1);
     son.jouer("mort_villageois");
   };
@@ -4554,7 +4561,7 @@ function combats(): void {
       jeu.feux[id] = { debut: horloge.jour, duree: FEU_DUREE + 5 * niv };
       jeu.effrayer(peurRegionPerdue(), "Régions perdues");
       const avant = jeu.mortsMission;
-      caseTombee();
+      caseTombee(id);
       // D131 : le feu d'une attaque écrite (feu_limite) prend même sous garde ; son mort est imposé, il ne coûte ni étoile ni succès
       if (jeu.feuLimite !== undefined) jeu.mortsImposes = (jeu.mortsImposes ?? 0) + Math.max(0, jeu.mortsMission - avant);
       jeu.contestees = jeu.contestees.filter((x) => x !== id);
@@ -4571,7 +4578,7 @@ function combats(): void {
         if (!(jeu.perdues ??= []).includes(id)) jeu.perdues.push(id);
         jeu.chantiers = jeu.chantiers.filter((c) => c.tuile !== id);
         jeu.effrayer(peurRegionPerdue(), "Régions perdues");
-        caseTombee();
+        caseTombee(id);
         if (jeu.batiments.has(id)) {
           jeu.feux[id] = { debut: horloge.jour, duree: FEU_DUREE + 5 * niv };
           journal.ajouter("alerte", tr("Région tombée"), tr("Un habitant est mort, les bâtiments brûlent."));
@@ -7465,7 +7472,6 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   jeu.debutPartie = horloge.jour;
   dernierJour = horloge.jour;
   maladie.commencer();
-  if (jeu.maladie) jeu.base.herboristerie = bd?.herboristerie ?? 0;
   map.reinitialiser(ecrit ? SC.regions_visibles : undefined);
   cleFermees = "\u0000"; // C528 : forcer le premier setFermees, même vide (sinon les verrous de la mission d'avant restent)
   entreesCache.clear();
@@ -7484,6 +7490,7 @@ function startMap(): void {
     stocks: () => (jeu.infini ? (Object.fromEntries(STOCKS.map((k) => [k, 9999])) as Record<Stock, number>) : jeu.stocks),
     payer: (p) => jeu.payer(p, "Recherches"),
     cases: () => (jeu.infini ? 999 : jeu.casesPossedees),
+    maladie: () => !!jeu.maladie,
   });
   arbre.bloquees = jeu.mode === "libre" ? {} : blocagesScenario();
   // l'arbre règle le jeu : passages d'âge (nombre d'escouades, ressources), rang des escouades (Troupes I à III), moulin
