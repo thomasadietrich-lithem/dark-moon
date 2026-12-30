@@ -173,6 +173,19 @@ studio.src = __STUDIO__;
 
 let game: Game = newGame(Date.now());
 let phase: "studio" | "carte" = "studio";
+// D328 (30/12) : changer d'ile recharge la page ; un voile couvre le rechargement pour que le menu n'apparaisse pas entre les deux
+function voileChargement(): HTMLElement {
+  let v = document.getElementById("dm-voile");
+  if (v) return v;
+  v = document.createElement("div");
+  v.id = "dm-voile";
+  v.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:#0c0b10;display:flex;align-items:center;justify-content:center;color:#d8c8a0;font:italic 20px Georgia,serif;letter-spacing:.04em";
+  v.textContent = tr("Chargement de la carte…");
+  document.body.appendChild(v);
+  return v;
+}
+function retirerVoile(): void { document.getElementById("dm-voile")?.remove(); }
+if (localStorage.getItem("dm_lancer")) { voileChargement(); setTimeout(retirerVoile, 30000); }
 const startedAt = performance.now();
 if (navigator.language && !navigator.language.startsWith("fr")) setLang("en");
 
@@ -7160,6 +7173,7 @@ function charger(): void {
     effacer();
     nouvellePartie(d.mode, d.mission, d.graine, d.regent);
     menu?.fermer();
+    retirerVoile();
     return;
   }
   const suite = Number(localStorage.getItem("dm_suite") ?? 0) || 0;
@@ -7358,6 +7372,7 @@ function changerIle(mode: "campagne" | "libre", mission: number, lancer = false,
   }
   choisirIle(ile);
   rechargement = true;
+  if (lancer) voileChargement();
   location.reload();
   return true;
 }
