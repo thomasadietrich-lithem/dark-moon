@@ -21,7 +21,7 @@ export const S07: Scenario = {
   recherches_bloquees: { ids: ["age4"] },
   // D314 (Thomas, 30/12 : « On a immédiatement des zones infectées sur la production de nourriture et de bois. Les gens meurent
   // immédiatement ») : au départ, seule l'argile est malade, avec de quoi la soigner ; premier mort trois mois après l'infection
-  maladie: { infectees: [{ region: 1 }], landes: [15, LANDE_FAMILLE], remedes: 2, recolte_lente: true, rythme: { mort: 120, contagion: 150, max: 2 }, apparitions: { premier: 80, tousLes: [70, 100], max: 2 } },
+  maladie: { infectees: [{ region: 1 }], landes: [15, LANDE_FAMILLE], remedes: 2, rythme: { mort: 120, contagion: 150, max: 2 }, apparitions: { premier: 80, tousLes: [70, 100], max: 2 } },
   objectifs: [
     { id: "cueillettes", texte: "Bâtir deux Herboristeries sur les landes du nord", categorie: "ter", mesure: { type: "cueillettes", but: 2 }, action_attendue: "construction" },
     // D342 : les remèdes avant les champs, sinon cet objectif était déjà rempli en s'ouvrant
@@ -98,6 +98,6 @@ export const S07: Scenario = {
   ],
   devoilement: [
     ...TOUT_OUVERT,
-    fiche("lande_epuisee", "Une lande s'épuise", "Chaque récolte use la lande, et ses fruits jaunes disparaissent un à un sur la carte. Une lande sans fruits ne donne presque plus rien. Touchez l'Herboristerie pour ralentir la récolte et faire durer la lande.", { objectif: "remedes", moment: "debut" }, "lie_landes"),
+    fiche("herboristerie_hiver", "L'Herboristerie en hiver", "La mandragore ne pousse pas en hiver : l'Herboristerie ne prépare alors aucun remède. Gardez-en quelques-uns avant la neige. La réserve en contient dix au plus.", { objectif: "remedes", moment: "debut" }, "lie_landes"),
   ],
 };

@@ -265,10 +265,10 @@ export class RenduMaladie {
   }
 
   /** Par-dessus la carte : pastilles et médaillons. */
-  dessus(g: Ctx, px: number, m: EtatMaladie, jour: number, enChantier: Set<number>, maisonAbimee?: number, occupee?: (id: number) => boolean): void {
+  dessus(g: Ctx, px: number, m: EtatMaladie, jour: number, enChantier: Set<number>, maisonAbimee?: number, arret?: (id: number) => string | undefined): void {
     this.posees = [];
-    // D358 (Thomas, 30/12) : des ennemis ou un combat sur la lande arrêtent la production, et cela se lit
-    for (const id of Object.keys(m.cueillettes).map(Number)) if (occupee?.(id) && !this.carte.hidden.has(id)) { const f = this.carte.fiches[id]; this.pastille(g, f.x, f.y + 34 * px, px, tr("Arrêtée : ennemis"), "herboristerie"); }
+    // D358, D359 (Thomas, 30/12) : ennemis, hiver ou réserve pleine arrêtent la production, et cela se lit
+    for (const id of Object.keys(m.cueillettes).map(Number)) { const raison = arret?.(id), f = this.carte.fiches[id]; if (raison && !this.carte.hidden.has(id)) this.pastille(g, f.x, f.y + 34 * px, px, raison, "herboristerie"); }
     if (maisonAbimee !== undefined && !enChantier.has(maisonAbimee)) { const f = this.carte.fiches[maisonAbimee]; this.pastille(g, f.x, f.y + 34 * px, px, tr("Abîmée"), "maison_soins"); }
     for (const [k, inf] of Object.entries(m.infectees)) {
       const id = Number(k), f = this.carte.fiches[id];

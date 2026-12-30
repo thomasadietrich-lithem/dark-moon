@@ -140,7 +140,6 @@ export class Maladie {
       else if (f.type === "trouvee") { this.o.notifier("info", tr("Malades trouvés"), tr("{case} : votre escouade a trouvé les malades, vous pouvez les soigner.").replace("{case}", this.nom(f.region))); this.o.sonner("batiment_termine"); }
       else if (f.type === "eteinte") this.o.notifier("info", tr("Le mal s'est éteint"), tr("{case} : plus aucun malade, la région reprend le travail.").replace("{case}", this.nom(f.region)));
       else if (f.type === "recolte") this.o.gagner?.("remede", f.n, f.region);
-      else if (f.type === "epuisee") this.o.notifier("info", tr("Lande épuisée"), tr("L'Herboristerie n'y prépare plus qu'un remède tous les 30 jours."));
     }
     // maison de soins finie d'être bâtie ou réparée ; détruite, elle n'est plus abîmée mais à rebâtir
     const soins = this.o.reglage()?.maison_soins?.region;
@@ -217,6 +216,10 @@ export class Maladie {
   }
 
   private village(id: number) { return this.o.reglage()?.villages?.find((v) => v.region === id); }
+  /** Pourquoi une Herboristerie ne prépare rien en ce moment. */
+  arret(id: number): string | undefined {
+    return this.o.bande(id) ? tr("Arrêtée : ennemis") : this.o.hiver() ? tr("Arrêtée : hiver") : (this.etat?.remedes ?? 0) >= CUEILLETTE.reserve ? tr("Réserve pleine") : undefined;
+  }
   /** Village dont la barrière est encore fermée : ni soigné, ni brûlé, ni revendiqué. */
   ferme(id: number): boolean { return !!this.village(id)?.barriere && !this.aNous(id) && !this.etat?.ouverts?.includes(id); }
   infectee(id: number): boolean { return infectee(this.etat, id); }
@@ -320,7 +323,7 @@ export class Maladie {
     const m = this.etat;
     if (!m) return;
     if (couche === "sol") this.rendu.sol(g, m, this.o.jour());
-    else this.rendu.dessus(g, px, m, this.o.jour(), new Set(this.o.jeu().chantiers.map((c) => c.tuile)), this.maison() === "abimee" ? this.o.reglage()?.maison_soins?.region : undefined, this.o.bande);
+    else this.rendu.dessus(g, px, m, this.o.jour(), new Set(this.o.jeu().chantiers.map((c) => c.tuile)), this.maison() === "abimee" ? this.o.reglage()?.maison_soins?.region : undefined, (id) => this.arret(id));
   }
 
   /** Compteur de remèdes, juste avant la nourriture (D313) ; il paraît avec la recherche de l'Herboristerie. */

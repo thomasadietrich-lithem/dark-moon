@@ -10,7 +10,7 @@ export type EvReserve = Evenement & { source: Haute };
 export interface SuiviHautes { depuis: Partial<Record<Haute, number>>; fait?: { id: string; jour: number } }
 
 /** Briques et pierre : la réserve pleine. Remèdes : pareil dès que leur réserve a une limite plus basse que ce seuil. */
-export const SEUIL_HAUT = { or: 120, remedes: 12 };
+export const SEUIL_HAUT = { or: 120, remedes: 8 };
 /** Jours de suite au-dessus du seuil. */
 export const DUREE_HAUTE = 30;
 /** Jours entre un accident sur la production (D200) et l'ennui d'une réserve, dans les deux sens. */

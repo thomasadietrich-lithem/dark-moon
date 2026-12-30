@@ -32,7 +32,7 @@ export const HERBORISTERIE = { id: "herboristerie", recherche: "herboristerie1",
 export const MAISON_SOINS: { id: string; prix: Prix; duree: number; reparer: Prix; dureeReparer: number } = { id: "maison_soins", prix: { bois: 20, argile: 10 }, duree: 25, reparer: { bois: 10, argile: 5 }, dureeReparer: 15 };
 
 /**
- * Récolte de l'Herboristerie (proposition D351, D359, D360, Thomas, 30/12) : comme un Champ de blé. Un remède tous les `jours`,
+ * Récolte de l'Herboristerie (D351, D359, D360, accord de Thomas le 30/12, « Ok pour la production ») : comme un Champ de blé. Un remède tous les `jours`,
  * rien en hiver, pas de vitesse à choisir, pas de lande qui s'épuise ; la réserve s'arrête à `reserve`.
  */
 export const CUEILLETTE = { jours: 20, reveil: 0.1, reserve: 10 };

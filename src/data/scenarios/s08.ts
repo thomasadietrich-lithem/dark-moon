@@ -25,7 +25,7 @@ export const S08: Scenario = {
   maladie: {
     infectees: VILLAGES.map((region) => ({ region })), landes: [16, 33], remedes: 3,
     villages: VILLAGES.map((region) => ({ region, remedes: 2, habitants: 2, brulable: false })),
-    recolte_lente: true, rythme: { mort: 105, contagion: 120, max: 3 }, apparitions: { premier: 100, tousLes: [80, 110], max: 2 },
+    rythme: { mort: 105, contagion: 120, max: 3 }, apparitions: { premier: 100, tousLes: [80, 110], max: 2 },
   },
   objectifs: [
     { id: "villages", texte: "Soigner les deux villages de la plaine", categorie: "eco", mesure: { type: "soigner_villages", regions: VILLAGES }, action_attendue: "construction" },
