@@ -2466,6 +2466,21 @@ function draw(): void {
     menu?.rafraichirContinuer();
     centrer();
   }
+  // D328 : la nouvelle carte se montre quand ses sols sont là (8 s au plus) ; le menu s'efface alors en fondu
+  if (passage) {
+    const attente = performance.now() - passage.depuis;
+    if (map.solsCharges || attente > 8000) {
+      passage = null;
+      signePassage(false);
+      // la carte figée sous le menu est d'abord redessinée (sinon le fondu montre l'ancienne île)
+      menuDepuis = 0;
+      if (menu?.garder) { const m = menu; setTimeout(() => m.fermerEnFondu(), 80); }
+    } else {
+      signePassage(attente > 1500);
+      // sans menu devant (Recommencer depuis la fin…), la dernière image reste figée plutôt qu'une carte sans sols
+      if (!menu?.garder) { requestAnimationFrame(draw); return; }
+    }
+  }
   const r = canvas.getBoundingClientRect();
   const w = r.width;
   const h = r.height;
@@ -7494,7 +7509,11 @@ function changerIle(mode: "campagne" | "libre", mission: number, lancer = false,
     localStorage.setItem("dm_lancer", JSON.stringify({ mode, mission, graine, regent }));
   }
   rechargement = true;
-  voileChargement(true);
+  // D328 (Thomas, 30/12 : « C'est absolument nécessaire l'écran de chargement ? ») : plus d'écran ; le menu (ou la
+  // dernière image) reste là pendant que la carte se prépare, puis s'efface en fondu ; un petit croissant seulement
+  // si l'attente dépasse 1,5 s
+  passage = { depuis: performance.now() };
+  if (menu?.affiche) menu.garder = true;
   activerIle(ile);
   viderCachesBatiments();
   const ancienne = map;
@@ -7512,6 +7531,18 @@ function changerIle(mode: "campagne" | "libre", mission: number, lancer = false,
   return true;
 }
 let rechargement = false;
+/** D328 : passage vers la carte d'une autre île en cours (depuis quand, en ms). */
+let passage: { depuis: number } | null = null;
+/** D328 : petit croissant dans un coin, seulement si la nouvelle carte tarde. */
+function signePassage(montrer: boolean): void {
+  let el = document.getElementById("dm-passage");
+  if (!montrer) { el?.remove(); return; }
+  if (el) return;
+  el = voileChargement();
+  el.id = "dm-passage";
+  el.style.cssText = "inset:auto 18px 16px auto;background:none;gap:0;pointer-events:none";
+  el.querySelector("p")?.remove();
+}
 
 function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: number, regent?: RegentId): void {
   son.muette = false;

@@ -754,7 +754,18 @@ export class Menu {
     this.boutonBilan(false);
   }
 
+  /** D328 : le menu reste à l'écran pendant que la carte d'une autre île se prépare (plus d'écran de chargement). */
+  garder = false;
+  /** D328 : la nouvelle carte est prête : le menu s'efface en fondu. */
+  fermerEnFondu(): void {
+    this.garder = false;
+    if (!this.affiche) return;
+    this.root.style.transition = "opacity .45s ease";
+    this.root.style.opacity = "0";
+    setTimeout(() => { this.fermer(); this.root.style.opacity = ""; this.root.style.transition = ""; }, 460);
+  }
   fermer(): void {
+    if (this.garder) return;
     // D117 : de retour sur la carte d'une partie finie, le bouton du bilan revient ; sinon il n'existe pas
     this.boutonBilan(!!this.fin);
     this.ouvert = false;
