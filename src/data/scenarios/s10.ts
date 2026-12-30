@@ -3,10 +3,10 @@ import type { Scenario } from "./s01";
 import { CAMPAGNE, TOUT_OUVERT, citadelle, fiche } from "./c2";
 import { SEUILS } from "../seuils";
 
-const MAISON = 8;
+const MAISON = 20;
 
 export const S10: Scenario = {
-  id: "s10", revision: 4, campagne: CAMPAGNE, mission: 10, ile: "ardents_4",
+  id: "s10", revision: 5, campagne: CAMPAGNE, mission: 10, ile: "ardents_4",
   titre: "La cloche de Colin",
   tuile: "Trouvez les malades que la peur fait cacher.",
   recit: "La guérisseuse Hersende l'a dit sur la place : aucun lépreux n'a le mal. La foule en conclut que les lépreux l'ont donné aux autres.",
@@ -15,15 +15,15 @@ export const S10: Scenario = {
   age_depart: 3, base_depart: { maisons: 3, depot_nourriture: 2, depot_bois: 1, depot_argile: 1 }, recherches_depart: ["herboristerie1", "argiliere1", "lumiere1", "elevage1", "champs2"], peur_depart: 52, influence_depart: { a: 35, m: 35, c: 30 },
   defaites: ["citadelle", "famine_totale", "peur", "faction"],
   saisons: { mode: "normal", debut_jour: 578 },
-  carte: citadelle("ardents_4", 47),
-  regions_visibles: [47, 58, MAISON, 11, 55, 16, 10, 9, 15, 4, 24, 29, 21],
+  carte: citadelle("ardents_4", 32),
+  regions_visibles: [32, 21, MAISON, 22, 23, 31, 24, 9, 33, 12, 18],
   regions_fermees: [],
-  cases_depart: [{ region: 58, niveau: 1 }, { region: MAISON, niveau: 0 }, { region: 11, niveau: 0 }, { region: 55, niveau: 0 }, { region: 16, niveau: 1 }, { region: 10, niveau: 2 }, { region: 15, niveau: 2 }, { region: 9, niveau: 1 }],
-  paix_jours: 35, contact_jours: 40, bandes_max: [[0, 2], [1, 3]], plafond_cranes: [[0, 2], [1, 3]], surprises_max: 2, foyers: [50, 46],
+  cases_depart: [{ region: 21, niveau: 1 }, { region: MAISON, niveau: 0 }, { region: 22, niveau: 0 }, { region: 31, niveau: 1 }, { region: 24, niveau: 2 }, { region: 23, niveau: 2 }, { region: 12, niveau: 1 }, { region: 9, niveau: 0 }],
+  paix_jours: 35, contact_jours: 40, bandes_max: [[0, 2], [1, 3]], plafond_cranes: [[0, 2], [1, 3]], surprises_max: 2, foyers: [46, 4],
   recherches_bloquees: { ids: ["age4"] },
   maladie: {
     // la Peur est haute dès le départ : cette région se cache ; la fiche « Les malades cachés » l'explique d'abord
-    infectees: [{ region: 16 }], landes: [4, 42], cueillettes: [4], remedes: 4, duree_remede: 60,
+    infectees: [{ region: 31 }], landes: [9, 45], cueillettes: [9], remedes: 4, duree_remede: 60,
     maison_soins: { region: MAISON, batie: true }, cachettes: SEUILS[0],
     recolte_lente: true, rythme: { mort: 60, contagion: 75, max: 5 }, apparitions: { premier: 45, tousLes: [45, 70], max: 5 },
   },
@@ -37,9 +37,9 @@ export const S10: Scenario = {
   objectif_final_mesure: { type: "soigner_rechutes", but: 3 },
   objectif_final_action: "construction",
   attaques: [
-    { id: "lande_ouest", quand: "objectif", objectif: "peur30", delai_jours: 50, famille: "morts", cranes: 2, tuile: 42, but: "territoire" },
-    { id: "pillards", quand: "objectif", objectif: "sains20", delai_jours: 40, famille: "brigands", cranes: 2, tuile: 29, but: "maison_soins" },
-    { id: "nuit_maisons", quand: "apres_evenement", evenement: "c2_trois_maisons", delai_jours: 12, famille: "morts", cranes: 3, tuile: 4, but: "case_ressource" },
+    { id: "lande_ouest", quand: "objectif", objectif: "peur30", delai_jours: 50, famille: "morts", cranes: 2, tuile: 45, but: "territoire" },
+    { id: "pillards", quand: "objectif", objectif: "sains20", delai_jours: 40, famille: "brigands", cranes: 2, tuile: 19, but: "maison_soins" },
+    { id: "nuit_maisons", quand: "apres_evenement", evenement: "c2_trois_maisons", delai_jours: 12, famille: "morts", cranes: 3, tuile: 9, but: "case_ressource" },
   ],
   evenements_cles: [
     { id: "c2_recompense", mois: 1 },

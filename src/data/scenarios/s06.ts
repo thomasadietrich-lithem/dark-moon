@@ -2,10 +2,10 @@
 import type { Scenario } from "./s01";
 import { CAMPAGNE, TOUT_OUVERT, citadelle, fiche } from "./c2";
 
-const CORVAUX = 45;
+const CORVAUX = 14;
 
 export const S06: Scenario = {
-  id: "s06", revision: 4, campagne: CAMPAGNE, mission: 6, ile: "ardents_1",
+  id: "s06", revision: 5, campagne: CAMPAGNE, mission: 6, ile: "ardents_1",
   titre: "Le dernier village",
   tuile: "Arrêtez le mal des ardents avant qu'il ne vide la vallée de Corvaux.",
   recit: "La lettre du duc vous envoie dans la vallée de Corvaux, où la récolte a manqué, et promet du seigle pour ses habitants. Rien n'y explique pourquoi elle porte le sceau de messire Aymeric.",
@@ -14,18 +14,18 @@ export const S06: Scenario = {
   age_depart: 2, base_depart: { maisons: 2 }, recherches_depart: ["elevage1"], peur_depart: 20, influence_depart: { a: 30, m: 25, c: 30 },
   defaites: ["citadelle", "famine_totale", "peur", "faction"],
   saisons: { mode: "normal", debut_jour: 108 },
-  carte: citadelle("ardents_1", 19),
-  regions_visibles: [19, 2, 18, 22, 33, 56],
+  carte: citadelle("ardents_1", 22),
+  regions_visibles: [22, 9, 21, 24, 12, 14],
   lieux: [{ id: "corvaux", nom: "Corvaux", region: CORVAUX }],
-  cases_depart: [{ region: 18, niveau: 1 }, { region: 22, niveau: 1 }],
+  cases_depart: [{ region: 21, niveau: 1 }, { region: 24, niveau: 1 }],
   // plus dur que la campagne 1 : trois mois de paix au lieu d'un an, plus de bandes à la fois
-  paix_jours: 90, contact_jours: 55, bandes_max: [[0, 2], [3, 3]], plafond_cranes: [[0, 1], [3, 2]], surprises_max: 1, foyers: [53, 0],
+  paix_jours: 90, contact_jours: 55, bandes_max: [[0, 2], [3, 3]], plafond_cranes: [[0, 1], [3, 2]], surprises_max: 1, foyers: [33, 3],
   recherches_bloquees: { ids: ["age3"] },
   // D321 : chapitre d'introduction, pas de fiche sur les morts : elle s'ouvrait le même jour que « La mandragore »
   cadence: { corps_max: 0 },
   maladie: {
     // D306, D312 (Thomas, 30/12) : une seule région infectée, Corvaux, une seule lande à mandragore ; le mal ne bouge pas encore
-    infectees: [{ region: CORVAUX }], landes: [42], villages: [{ region: CORVAUX, remedes: 4, habitants: 3, barriere: true }], rythme: { mort: 0, contagion: 0 },
+    infectees: [{ region: CORVAUX }], landes: [8], villages: [{ region: CORVAUX, remedes: 4, habitants: 3, barriere: true }], rythme: { mort: 0, contagion: 0 },
   },
   objectifs: [
     { id: "terres", texte: "Tenir cinq régions", categorie: "ter", mesure: { type: "regions", but: 5 }, action_attendue: "construction" },
@@ -42,8 +42,8 @@ export const S06: Scenario = {
   objectif_final_mesure: { type: "sort_village", region: CORVAUX },
   objectif_final_action: "choix",
   attaques: [
-    { id: "pillards_lande", quand: "objectif", objectif: "herboristerie", delai_jours: 12, famille: "morts", cranes: 1, tuile: 42, but: "territoire" },
-    { id: "reveil_lande", quand: "objectif", objectif: "remedes", delai_jours: 40, famille: "morts", cranes: 2, tuile: 4, but: "territoire" },
+    { id: "pillards_lande", quand: "objectif", objectif: "herboristerie", delai_jours: 12, famille: "morts", cranes: 1, tuile: 8, but: "territoire" },
+    { id: "reveil_lande", quand: "objectif", objectif: "remedes", delai_jours: 40, famille: "morts", cranes: 2, tuile: 6, but: "territoire" },
   ],
   evenements_cles: [
     { id: "c2_charrettes", mois: 1, priorite: 1 },

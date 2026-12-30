@@ -3,27 +3,27 @@ import type { Scenario } from "./s01";
 import { CAMPAGNE, TOUT_OUVERT, citadelle, fiche } from "./c2";
 import PLAINE from "../../../art/export/iles/plaine_3/chapitre.json";
 
-const VILLAGES = [22, 24];
+const VILLAGES = [17, 21];
 
 export const S08: Scenario = {
-  id: "s08", revision: 4, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
+  id: "s08", revision: 5, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
   titre: "Le jour des rechutes",
   tuile: "Cueillez la racine dans la plaine et empêchez les malades de retomber.",
   recit: "Des hommes payés ont vidé les landes de la vallée avant vous. La guérisseuse Hersende vous emmène dans la plaine voisine, où deux landes sont intactes et où le duc garde ses greniers.",
   fin_texte: "Trois villages qui ne se parlent pas ont rechuté le même jour. Un mal passe d'un voisin à l'autre : comment celui-ci a-t-il pu frapper partout à la fois ?",
-  depart: { or: 55, bois: 30, nourriture: 38, population: 16, argile: 0 },
-  age_depart: 2, base_depart: { maisons: 2 }, recherches_depart: ["herboristerie1", "argiliere1"], peur_depart: 25, influence_depart: { a: 35, m: 30, c: 30 },
+  depart: { or: 55, bois: 26, nourriture: 45, population: 16, argile: 0 },
+  age_depart: 2, base_depart: { maisons: 2, depot_nourriture: 1 }, recherches_depart: ["herboristerie1", "argiliere1"], peur_depart: 25, influence_depart: { a: 35, m: 30, c: 30 },
   defaites: ["citadelle", "famine_totale", "peur", "faction"],
   saisons: { mode: "normal", debut_jour: 257 },
-  carte: citadelle("plaine_3", 13),
-  regions_visibles: [13, 6, 7, 14, 20, 22],
+  carte: citadelle("plaine_3", 30),
+  regions_visibles: [30, 19, 31, 18, 20, 32, 17],
   regions_fermees: PLAINE.regions_fermees,
-  cases_depart: [{ region: 6, niveau: 1 }, { region: 7, niveau: 1 }],
+  cases_depart: [{ region: 31, niveau: 1 }, { region: 18, niveau: 1 }, { region: 28, niveau: 1 }],
   // D321 (AUDIT, 30/12) : un joueur lent perdait ses terres avant d'avoir une escouade
-  paix_jours: 90, contact_jours: 60, bandes_max: [[0, 2], [6, 3]], plafond_cranes: [[0, 1], [5, 2], [10, 3]], surprises_max: 2, foyers: [8, 17],
+  paix_jours: 90, contact_jours: 60, bandes_max: [[0, 2], [6, 3]], plafond_cranes: [[0, 1], [5, 2], [10, 3]], surprises_max: 2, foyers: [10, 43],
   recherches_bloquees: { ids: ["age4"] },
   maladie: {
-    infectees: VILLAGES.map((region) => ({ region })), landes: [23, 47], remedes: 3,
+    infectees: VILLAGES.map((region) => ({ region })), landes: [16, 33], remedes: 3,
     villages: VILLAGES.map((region) => ({ region, remedes: 3, habitants: 2, brulable: false })),
     recolte_lente: true, rythme: { mort: 105, contagion: 120, max: 3 }, apparitions: { premier: 100, tousLes: [80, 110], max: 2 },
   },
@@ -38,9 +38,9 @@ export const S08: Scenario = {
   objectif_final_mesure: { type: "soigner_rechutes", but: 3 },
   objectif_final_action: "construction",
   attaques: [
-    { id: "marche_plaine", quand: "objectif", objectif: "villages", delai_jours: 50, famille: "morts", cranes: 2, tuile: 17, but: "territoire" },
-    { id: "lande_est", quand: "objectif", objectif: "age3", delai_jours: 25, famille: "morts", cranes: 2, tuile: 47, but: "case_ressource" },
-    { id: "nuit_rechutes", quand: "apres_evenement", evenement: "c2_rechutes", delai_jours: 15, famille: "morts", cranes: 3, tuile: 23, but: "citadelle" },
+    { id: "marche_plaine", quand: "objectif", objectif: "villages", delai_jours: 50, famille: "morts", cranes: 2, tuile: 43, but: "territoire" },
+    { id: "lande_est", quand: "objectif", objectif: "age3", delai_jours: 25, famille: "morts", cranes: 2, tuile: 33, but: "case_ressource" },
+    { id: "nuit_rechutes", quand: "apres_evenement", evenement: "c2_rechutes", delai_jours: 15, famille: "morts", cranes: 3, tuile: 16, but: "citadelle" },
   ],
   evenements_cles: [
     { id: "c2_greniers", mois: 1 },
