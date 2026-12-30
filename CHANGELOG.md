@@ -1,5 +1,13 @@
 # Journal des versions
 
+## Prochain export
+- D329 v3 : longue-vue, le sol se voit à travers le verre ; le prix d'exploration baisse de 1 or tous les 6 jours
+- D337 : plus de « Aucun danger. » dans les notifications, la colonne reste vide
+- D346 : une récolte de remèdes fait monter un picto « +1 », comme les autres productions (plus de jauge)
+- D344 : une bande réveillée par un combat voisin reste et le soutient, puis entre dans la région du combat
+- D340 : la longue-vue ne vise plus une région déjà en exploration
+- D336 : l'ombre qui bat au bord de l'écran quand la Peur passe 70, plus forte à 90
+
 ## 0.0.467
 - D329 : longue-vue : une escouade au repos à côté d'une région cachée fait baisser son prix d'exploration (1 or tous les 3 jours, jamais sous 2), avec la lentille des éclaireurs en plus petit.
 - D300 (réglage) : une fenêtre attend la fête de l'objectif 4 s au plus ; les suites différées d'un choix n'attendent plus la fête (elles faisaient perdre « Insomnie »).
