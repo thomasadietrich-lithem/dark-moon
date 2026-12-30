@@ -2,33 +2,35 @@
 import type { Scenario } from "./s01";
 import { CAMPAGNE, TOUT_OUVERT, citadelle, fiche } from "./c2";
 
-/** La maison de soins se bâtit dans cette région, entre les deux bras de la rivière. */
-const MAISON = 8;
+/** La maison de soins se bâtit dans cette région, au bord de la rivière. */
+const MAISON = 20;
 
 export const S09: Scenario = {
-  id: "s09", revision: 1, campagne: CAMPAGNE, mission: 9, ile: "ardents_4",
+  id: "s09", revision: 5, campagne: CAMPAGNE, mission: 9, ile: "ardents_4",
   titre: "La maison à l'écart",
   tuile: "Protégez les lépreux que toute la vallée accuse.",
   recit: "Le mal a frappé trois villages le même jour, et la vallée veut un coupable. Elle a choisi les lépreux, qui vivent à l'écart et que personne ne défend.",
   fin_texte: "La guérisseuse Hersende a examiné les onze lépreux, et aucun n'a le mal des ardents. Ils vivent pourtant au milieu des malades : qu'est-ce qui les protège ?",
-  depart: { or: 60, bois: 35, nourriture: 35, population: 18, argile: 10 },
-  age_depart: 3, base_depart: { maisons: 2, herboristerie: 1, depot_nourriture: 1, depot_bois: 1 }, recherches_depart: ["argiliere1", "lumiere1", "elevage1"], peur_depart: 30, influence_depart: { a: 30, m: 30, c: 30 },
+  depart: { or: 60, bois: 35, nourriture: 45, population: 18, argile: 10 },
+  age_depart: 3, base_depart: { maisons: 2, depot_nourriture: 1, depot_bois: 1 }, recherches_depart: ["herboristerie1", "argiliere1", "lumiere1", "elevage1"], peur_depart: 30, influence_depart: { a: 30, m: 30, c: 30 },
   defaites: ["citadelle", "famine_totale", "peur", "faction"],
   saisons: { mode: "normal", debut_jour: 456 },
-  carte: citadelle("ardents_4", 47),
-  regions_visibles: [47, 58, MAISON, 11, 55, 16, 10, 15, 24, 29, 9],
+  carte: citadelle("ardents_4", 32),
+  regions_visibles: [32, 21, MAISON, 22, 23, 31, 24, 9, 33, 12],
   regions_fermees: [],
   // la citadelle est au bout de la vallée : le chemin des landes est déjà à vous
-  cases_depart: [{ region: 58, niveau: 1 }, { region: 11, niveau: 0 }, { region: 55, niveau: 0 }, { region: 16, niveau: 1 }, { region: 10, niveau: 1 }, { region: 15, niveau: 1 }],
-  paix_jours: 40, contact_jours: 40, bandes_max: [[0, 2], [1, 3]], plafond_cranes: [[0, 2], [1, 3]], surprises_max: 2, foyers: [50, 46],
+  cases_depart: [{ region: 21, niveau: 1 }, { region: 22, niveau: 0 }, { region: 31, niveau: 2 }, { region: 24, niveau: 1 }, { region: 23, niveau: 2 }],
+  paix_jours: 40, contact_jours: 40, bandes_max: [[0, 2], [8, 3]], plafond_cranes: [[0, 2], [5, 3]], surprises_max: 2, foyers: [46, 4],
   recherches_bloquees: { ids: ["age4"] },
   maladie: {
-    infectees: [{ region: 58 }], landes: [4, 42], remedes: 2, duree_remede: 60,
+    infectees: [{ region: 24 }], landes: [9, 45], remedes: 3, duree_remede: 60,
     maison_soins: { region: MAISON },
-    apparitions: { premier: 45, tousLes: [45, 70], max: 3 },
+    recolte_lente: true, rythme: { mort: 80, contagion: 90, max: 4 }, apparitions: { premier: 30, tousLes: [45, 70], max: 4 },
   },
   objectifs: [
-    { id: "maison", texte: "Bâtir la maison de soins entre les deux bras de la rivière", categorie: "eco", mesure: { type: "maison_soins", region: MAISON }, action_attendue: "construction" },
+    { id: "maison", texte: "Bâtir la maison de soins au bord de la rivière", categorie: "eco", mesure: { type: "maison_soins", region: MAISON }, action_attendue: "construction" },
+    // D319 (Thomas, 30/12) : un objectif d'économie par chapitre, « parce que sinon, on n'y pense pas forcément »
+    { id: "elevages", texte: "Rechercher l'Élevage II", categorie: "eco", mesure: { type: "recherche", id: "elevage2" }, action_attendue: "construction" },
     { id: "remedes10", texte: "Produire 10 remèdes à l'Herboristerie", categorie: "eco", mesure: { type: "remedes", but: 10 }, action_attendue: "construction" },
     { id: "braseros5", texte: "Allumer 5 braseros dans la vallée", categorie: "mil", mesure: { type: "construit", id: "brasero", but: 5 }, action_attendue: "construction" },
   ],
@@ -36,10 +38,10 @@ export const S09: Scenario = {
   objectif_final_mesure: { type: "attaque_detruite", attaque: "torches" },
   objectif_final_action: "combat",
   attaques: [
-    { id: "lande_ouest", quand: "objectif", objectif: "maison", delai_jours: 45, famille: "morts", cranes: 1, tuile: 42, but: "territoire" },
-    { id: "rodeurs", quand: "objectif", objectif: "braseros5", delai_jours: 35, famille: "brigands", cranes: 2, tuile: 29, but: "maison_soins" },
-    { id: "torches_2", quand: "apres_evenement", evenement: "c2_torches", delai_jours: 10, famille: "brigands", cranes: 2, tuile: 24, but: "territoire" },
-    { id: "torches", quand: "apres_evenement", evenement: "c2_torches", delai_jours: 2, famille: "brigands", cranes: 3, tuile: 29, but: "maison_soins", prioritaire: true },
+    { id: "lande_ouest", quand: "objectif", objectif: "maison", delai_jours: 45, famille: "morts", cranes: 1, tuile: 45, but: "territoire" },
+    { id: "rodeurs", quand: "objectif", objectif: "braseros5", delai_jours: 35, famille: "brigands", cranes: 2, tuile: 19, but: "maison_soins" },
+    { id: "torches_2", quand: "apres_evenement", evenement: "c2_torches", delai_jours: 10, famille: "brigands", cranes: 2, tuile: 18, but: "territoire" },
+    { id: "torches", quand: "apres_evenement", evenement: "c2_torches", delai_jours: 2, famille: "brigands", cranes: 3, tuile: 19, but: "maison_soins", prioritaire: true },
   ],
   evenements_cles: [
     { id: "c2_registre", mois: 1 },
@@ -98,6 +100,6 @@ export const S09: Scenario = {
   ],
   devoilement: [
     ...TOUT_OUVERT,
-    fiche("maison_soins", "La maison de soins", "Les régions infectées y envoient leurs malades, et plus personne n'y meurt du mal. Bâtissez-la entre les deux bras de la rivière, à côté de la citadelle. Gardez-la ensuite avec une escouade : les brigands la visent en premier.", { objectif: "maison", moment: "debut" }, "peu_sanslogis"),
+    fiche("maison_soins", "La maison de soins", "Les régions infectées y envoient leurs malades, et plus personne n'y meurt du mal. Bâtissez-la au bord de la rivière, à côté de la citadelle. Gardez-la ensuite avec une escouade : les brigands la visent en premier.", { objectif: "maison", moment: "debut" }, "peu_sanslogis"),
   ],
 };

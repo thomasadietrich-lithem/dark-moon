@@ -141,6 +141,9 @@ export class BarreRessources {
       .res button[data-k="population"]{position:relative}
       .res .j3 div.tr{left:auto;border-radius:0 4px 4px 0;background:repeating-linear-gradient(135deg,#f3a84a 0 4px,#b8741c 4px 8px);width:0}
       .res .logis2 .j3 div.tr{background:repeating-linear-gradient(135deg,#ff6a4e 0 4px,#b3301f 4px 8px)}
+      .res .j3 div.ma{border-radius:0 4px 4px 0;background:linear-gradient(90deg,#7d9a1e,#b9d23c);width:0;box-shadow:-1px 0 0 #1a1a10}
+      .res .nma{position:absolute;top:-13px;left:2px;min-width:20px;height:20px;box-sizing:border-box;padding:0 5px;border-radius:10px;display:none;align-items:center;justify-content:center;gap:2px;background:rgba(40,52,10,.95);border:1px solid #b9d23c;color:#dff07a;font:bold 13px Georgia,serif;pointer-events:none}
+      .res .nma.on{display:flex}
       .res .j3 i{position:absolute;top:-1px;bottom:-1px;width:2px;background:#f2ecdc;box-shadow:0 0 2px #000;display:none}
       .res .pop .nb b{font-weight:normal}
       .res .logis1 .nb b{color:#f3a84a}
@@ -232,6 +235,8 @@ export class BarreRessources {
       .res.tel canvas{width:calc(var(--lh) - 6px)!important;height:calc(var(--lh) - 6px)!important;flex:none}
       .res.tel .nb,.res.tel .apart .nb{font:600 16px Georgia,serif;min-height:0}
       .res.tel .jg{position:absolute;left:11px;bottom:5px;width:calc(var(--lh) - 10px);height:4px;border:0;transform-origin:0 100%;transform:rotate(-90deg)}
+      .res.tel .nma canvas{width:14px!important;height:14px!important}
+      .res.tel .nma{top:50%;left:calc(100% - 4px);transform:translateY(-50%)}
       .res.tel .sep,.res.tel button.non{display:none}
       .res.tel button.bas{background:rgba(80,14,14,.78);border-color:rgba(255,106,80,.8);box-shadow:0 0 10px rgba(255,90,70,.45)}
       .res.tel button.bas .nb{color:#ff8a70}
@@ -256,8 +261,13 @@ export class BarreRessources {
         const tr2 = document.createElement("div");
         tr2.className = "tr";
         const lim = document.createElement("i");
-        jg.append(fill, tr2, lim);
-        b.append(dessin(PICTO_STOCK[k], 30, 1), jg, nb);
+        // D309 (Thomas, 2026-12-30 : « une partie du curseur vert pour les gens malades ») : campagne 2 seulement
+        const ma = document.createElement("div");
+        ma.className = "ma";
+        const nm = document.createElement("span");
+        nm.className = "nma";
+        jg.append(fill, ma, tr2, lim);
+        b.append(dessin(PICTO_STOCK[k], 30, 1), jg, nb, nm);
       } else if (apart) {
         b.className = "apart";
         b.append(dessin(PICTO_STOCK[k], 34, 1), nb);
@@ -441,6 +451,17 @@ export class BarreRessources {
           c.fill.style.width = `${(100 * loges) / tot}%`;
           c.fill.style.background = "";
           const jg = c.fill.parentElement!;
+          const mal = Math.min(loges, e.sante?.malades ?? 0), ma = jg.querySelector<HTMLElement>(".ma")!, nm = c.el.querySelector<HTMLElement>(".nma")!;
+          // jamais trop mince pour se voir
+          const part = mal ? Math.min((100 * loges) / tot, Math.max(14, (100 * mal) / tot)) : 0;
+          ma.style.left = `${(100 * loges) / tot - part}%`;
+          ma.style.width = `${part}%`;
+          if (nm.dataset.n !== String(mal)) {
+            nm.dataset.n = String(mal);
+            nm.classList.toggle("on", mal > 0);
+            nm.replaceChildren(dessin("main_tachee", 14, 1), String(mal));
+            nm.title = tr("Malades");
+          }
           const trD = jg.querySelector(".tr") as HTMLDivElement, lim = jg.querySelector("i") as HTMLElement;
           trD.style.left = `${(100 * e.logement) / tot}%`;
           trD.style.width = `${(100 * Math.max(0, trop)) / tot}%`;

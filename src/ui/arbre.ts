@@ -42,6 +42,8 @@ export interface LienArbre {
   payer(p: Prix): boolean;
   /** Cases possédées (hors citadelle) : un passage d'âge en demande un certain nombre (fiche rythme, 2026-12-18). */
   cases?(): number;
+  /** Le chapitre a la maladie (campagne 2) : l'arbre montre l'Herboristerie. */
+  maladie?(): boolean;
 }
 
 /**
@@ -513,7 +515,7 @@ export class ArbreTechno {
       hr.appendChild(th);
     }
     tab.appendChild(hr);
-    const lignes = LIGNES.filter((l) => l.onglet === this.onglet);
+    const lignes = LIGNES.filter((l) => l.onglet === this.onglet && (!l.maladie || this.lien.maladie?.()));
     // ordre : chaque ligne suivie des lignes qui en dépendent
     const ordre: Ligne[] = [];
     const poser = (l: Ligne): void => {

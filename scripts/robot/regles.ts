@@ -38,8 +38,12 @@ export const REGLES = {
   lune_noire_sans_assaut: "La Lune Noire dure, mais aucune bande n'attaque",
   lune_noire_trop_courte: "La Lune Noire s'arrête trop tôt",
   lune_noire_invisible: "La Lune Noire ne se voit pas sur le calendrier",
+  mal_sans_delai: "Le mal tue avant que le joueur ait eu le temps de réagir",
+  mal_vital: "Toute la nourriture ou tout le bois du royaume est infecté",
   provocation_sans_combat: "Une bande provoquée ne vient pas combattre",
   ressource_trop_tot: "Ressource possédée ou montrée avant l'âge qui permet de l'exploiter",
+  fleches_mensongeres: "Un choix baisse une faction moins que ses flèches ne le promettent",
+  objectif_trop_tot: "Objectif qui demande de revendiquer une région pas encore revendicable à son âge",
 } as const;
 export type Regle = keyof typeof REGLES;
 
@@ -102,6 +106,34 @@ export class Controle {
     return this.p.horloge().jour - this.p.jeu().debutPartie;
   }
 
+  /**
+   * D314 (Thomas, 30/12 : « On a immédiatement des zones infectées sur la production de nourriture et de bois. Les gens meurent
+   * immédiatement ») : le robot gagnait quand même, parce qu'il ne comptait ni le jour du premier mort ni ce qui était malade.
+   */
+  readonly mal = { malades: 0, morts: 0, premierMort: null as number | null, sansRemede: 0 };
+  private malVu = -1;
+  private maladie(): void {
+    const j = this.p.jeu(), m = j.maladie, jour = this.jour(), map = this.p.map();
+    if (!m) return;
+    const morts = j.causesMorts?.maladie ?? 0;
+    if (morts > this.mal.morts) {
+      this.mal.premierMort ??= Math.round(jour);
+      this.mal.morts = morts;
+      if (jour < 45) this.signaler("mal_sans_delai", "", `Premier mort du mal au jour ${Math.round(jour)} du chapitre.`);
+    }
+    if (Math.floor(jour) === this.malVu) return;
+    this.malVu = Math.floor(jour);
+    const nous = [...j.batiments].filter(([id, b]) => b.niveau > 0 && map.statuts.get(id) === "possede");
+    const malades = Object.keys(m.infectees).map(Number).filter((id) => map.statuts.get(id) === "possede");
+    this.mal.malades = Math.max(this.mal.malades, malades.length);
+    if (malades.length && m.remedes < 2) this.mal.sansRemede++;
+    for (const r of ["nourriture", "bois"]) {
+      const l = nous.filter(([, b]) => b.produit === r);
+      // les rechutes du chapitre 3 sont écrites dans l'histoire
+      if (l.length && l.every(([id]) => m.infectees[id])) this.signaler("mal_vital", r, `Toutes les régions de ${r} sont infectées (${l.map(([id]) => id).join(", ")}).`, l[0][0]);
+    }
+  }
+
   mesure(i: number): Mesure {
     const sc = this.p.sc(), o = this.p.objectifs()[i];
     const m = !o ? {} : o.id === "final" ? (sc as { objectif_final_mesure?: Mesure }).objectif_final_mesure : sc.objectifs.find((x) => x.id === o.id)?.mesure;
@@ -110,6 +142,7 @@ export class Controle {
 
   /** Après chaque image du jeu. */
   image(): void {
+    this.maladie();
     const jour = this.p.horloge().jour, passe = jour > this.avant;
     this.avant = jour;
     const c = this.p.chevron();
@@ -196,7 +229,9 @@ export class Controle {
     }
     document.querySelectorAll<HTMLElement>('.res button[data-k]').forEach((b) => {
       const k = b.dataset.k ?? "", a = (AGE_STOCK as Record<string, number>)[k];
-      if (a && a > jeu.age && b.style.display !== "none" && ((jeu.stocks as Record<string, number>)[k] ?? 0) < 1) this.signaler("ressource_trop_tot", "barre:" + k, `${k} montré dans la barre à l'âge ${jeu.age}, exploitable à l'âge ${a}`);
+      const n = (jeu.stocks as Record<string, number>)[k] ?? 0;
+      if (a && a > jeu.age && n >= 1) this.signaler("ressource_trop_tot", "stock:" + k, `${Math.floor(n)} ${k} possédé à l'âge ${jeu.age}, exploitable à l'âge ${a} (gain trop tôt)`);
+      if (a && a > jeu.age && b.style.display !== "none") this.signaler("ressource_trop_tot", "barre:" + k, `${k} montré dans la barre à l'âge ${jeu.age}, exploitable à l'âge ${a}`);
     });
   }
   private luneNoire(jour: number): void {
@@ -238,6 +273,12 @@ export class Controle {
       const l = lire(o.titre, m.type ?? "");
       if (l.motManquant) this.signaler("mot_du_jeu", o.id, `« ${o.titre} » : il faut « ${l.motManquant} », le texte ne le dit pas.`, m.region ?? null);
       if (m.type === "possede" && m.region !== undefined) this.faisable(o.titre, o.id, m.region);
+      // D315 : la règle reste stricte, c'est l'objectif qui doit viser une région exploitable à l'âge où il tombe
+      if (m.type === "possede" && m.region !== undefined) {
+        const r = this.p.map().fiches[m.region]?.ressource, k = r ? (BATIMENT_RESSOURCE as Record<string, { produit?: string }>)[r]?.produit : undefined;
+        const a = k ? (AGE_STOCK as Record<string, number>)[k] ?? 1 : 1;
+        if (a > this.p.jeu().age) this.signaler("objectif_trop_tot", o.id, `« ${o.titre} » vise la région ${m.region} (${r}), exploitable à l'âge ${a}, alors que la partie est à l'âge ${this.p.jeu().age}.`, m.region);
+      }
       return;
     }
     if (v > this.progres.v) this.progres = { v, jour };

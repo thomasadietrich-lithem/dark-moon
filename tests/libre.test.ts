@@ -391,8 +391,22 @@ test("parties libres : chaque événement qui tue garde une option sans mort (D9
 test("lieux des objectifs : jamais barrés par un lieu encore fermé", () => {
   for (let g = 5001; g < 8000; g++) {
     const p = genererPartie(g), tr = TRAMES.find((x) => x.id === p.trame);
-    if (tr) assert.ok(rolesAccessibles(TERRAINS.find((x) => x.cle === p.terrain)!, p.anneaux.indexOf(0), auNiveau(tr, p.niveau), p.roles ?? {}), `graine ${g}, ${tr.id}`);
+    if (tr) assert.ok(rolesAccessibles(TERRAINS.find((x) => x.cle === p.terrain)!, p.anneaux.indexOf(0), auNiveau(tr, p.niveau), p.roles ?? {}, p.age), `graine ${g}, ${tr.id}`);
   }
+});
+
+test("D331 : « La route d'Hautecombe » se relie toujours sans passer par une région encore fermée (graines 5, 89, 488 bloquées en 0.0.466)", () => {
+  const tr = TRAMES.find((x) => x.id === "deux_moities")!;
+  let n = 0;
+  for (let g = 1; g < 3000; g++) {
+    const p = genererPartie(g);
+    if (p.trame !== "deux_moities" || !p.roles) continue;
+    n++;
+    const t = TERRAINS.find((x) => x.cle === p.terrain)!;
+    const fermees = new Set((tr.roles ?? []).filter((r) => r.ferme_jusqu_a).map((r) => p.roles![r.id]));
+    assert.ok(casesPrenables(t, [p.anneaux.indexOf(0)], fermees, true).has(p.roles.hautecombe), `graine ${g} : Hautecombe coupée par une région fermée`);
+  }
+  assert.ok(n > 100, `seulement ${n} parties « deux_moities »`);
 });
 
 test("lieux secrets (D108) : une friche sur deux environ, un ou deux rares, jamais sur un lieu de l'intrigue, tirés par la graine", () => {

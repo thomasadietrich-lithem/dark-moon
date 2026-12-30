@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import "./age_ressources.test";
 import "./libre.test";
 import "./personnages_libres.test";
 import "./morts.test";
@@ -18,6 +19,7 @@ import "./rythme_trames.test";
 import "./rangs.test";
 import "./reveil.test";
 import "./production.test";
+import "./fleches.test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { S01 as S01s } from "../src/data/scenarios/s01";

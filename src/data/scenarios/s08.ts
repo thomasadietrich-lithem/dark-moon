@@ -3,41 +3,44 @@ import type { Scenario } from "./s01";
 import { CAMPAGNE, TOUT_OUVERT, citadelle, fiche } from "./c2";
 import PLAINE from "../../../art/export/iles/plaine_3/chapitre.json";
 
-const VILLAGES = [22, 24];
+const VILLAGES = [17, 21];
 
 export const S08: Scenario = {
-  id: "s08", revision: 1, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
+  id: "s08", revision: 5, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
   titre: "Le jour des rechutes",
   tuile: "Cueillez la racine dans la plaine et empêchez les malades de retomber.",
   recit: "Des hommes payés ont vidé les landes de la vallée avant vous. La guérisseuse Hersende vous emmène dans la plaine voisine, où deux landes sont intactes et où le duc garde ses greniers.",
   fin_texte: "Trois villages qui ne se parlent pas ont rechuté le même jour. Un mal passe d'un voisin à l'autre : comment celui-ci a-t-il pu frapper partout à la fois ?",
-  depart: { or: 55, bois: 30, nourriture: 25, population: 16, argile: 0 },
-  age_depart: 2, base_depart: { maisons: 2, herboristerie: 1 }, recherches_depart: ["argiliere1"], peur_depart: 30, influence_depart: { a: 35, m: 30, c: 30 },
+  depart: { or: 55, bois: 26, nourriture: 45, population: 16, argile: 0 },
+  age_depart: 2, base_depart: { maisons: 2, depot_nourriture: 1 }, recherches_depart: ["herboristerie1", "argiliere1"], peur_depart: 25, influence_depart: { a: 35, m: 30, c: 30 },
   defaites: ["citadelle", "famine_totale", "peur", "faction"],
   saisons: { mode: "normal", debut_jour: 257 },
-  carte: citadelle("plaine_3", 13),
-  regions_visibles: [13, 6, 7, 14, 20, 22],
+  carte: citadelle("plaine_3", 30),
+  regions_visibles: [30, 19, 31, 18, 20, 32, 17],
   regions_fermees: PLAINE.regions_fermees,
-  cases_depart: [{ region: 6, niveau: 1 }, { region: 7, niveau: 1 }],
-  paix_jours: 45, contact_jours: 40, bandes_max: [[0, 3]], plafond_cranes: [[0, 2], [2, 3]], surprises_max: 2, foyers: [8, 17],
+  cases_depart: [{ region: 31, niveau: 1 }, { region: 18, niveau: 1 }, { region: 28, niveau: 1 }],
+  // D321 (AUDIT, 30/12) : un joueur lent perdait ses terres avant d'avoir une escouade
+  paix_jours: 90, contact_jours: 60, bandes_max: [[0, 2], [6, 3]], plafond_cranes: [[0, 1], [5, 2], [10, 3]], surprises_max: 2, foyers: [10, 43],
   recherches_bloquees: { ids: ["age4"] },
   maladie: {
-    infectees: VILLAGES.map((region) => ({ region })), landes: [23, 47], remedes: 3,
+    infectees: VILLAGES.map((region) => ({ region })), landes: [16, 33], remedes: 3,
     villages: VILLAGES.map((region) => ({ region, remedes: 3, habitants: 2, brulable: false })),
-    apparitions: { premier: 100, tousLes: [60, 90], max: 2 },
+    recolte_lente: true, rythme: { mort: 105, contagion: 120, max: 3 }, apparitions: { premier: 100, tousLes: [80, 110], max: 2 },
   },
   objectifs: [
     { id: "villages", texte: "Soigner les deux villages de la plaine", categorie: "eco", mesure: { type: "soigner_villages", regions: VILLAGES }, action_attendue: "construction" },
-    { id: "cueillettes", texte: "Installer deux Cueillettes dans la plaine", categorie: "ter", mesure: { type: "cueillettes", but: 2 }, action_attendue: "construction" },
+    // D319 (Thomas, 30/12) : un objectif d'économie par chapitre, « parce que sinon, on n'y pense pas forcément »
+    { id: "champs", texte: "Bâtir quatre Champs de blé dans la plaine", categorie: "eco", mesure: { type: "construit", id: "champs", but: 4 }, action_attendue: "construction" },
+    { id: "cueillettes", texte: "Bâtir deux Herboristeries dans la plaine", categorie: "ter", mesure: { type: "cueillettes", but: 2 }, action_attendue: "construction" },
     { id: "age3", texte: "Atteindre l'Âge III", categorie: "eco", mesure: { type: "age", but: 3 }, action_attendue: "construction" },
   ],
   objectif_final: "Soigner les trois régions retombées malades",
   objectif_final_mesure: { type: "soigner_rechutes", but: 3 },
   objectif_final_action: "construction",
   attaques: [
-    { id: "marche_plaine", quand: "objectif", objectif: "villages", delai_jours: 50, famille: "morts", cranes: 2, tuile: 17, but: "territoire" },
-    { id: "lande_est", quand: "objectif", objectif: "age3", delai_jours: 25, famille: "morts", cranes: 2, tuile: 47, but: "case_ressource" },
-    { id: "nuit_rechutes", quand: "apres_evenement", evenement: "c2_rechutes", delai_jours: 15, famille: "morts", cranes: 3, tuile: 23, but: "citadelle" },
+    { id: "marche_plaine", quand: "objectif", objectif: "villages", delai_jours: 50, famille: "morts", cranes: 2, tuile: 43, but: "territoire" },
+    { id: "lande_est", quand: "objectif", objectif: "age3", delai_jours: 25, famille: "morts", cranes: 2, tuile: 33, but: "case_ressource" },
+    { id: "nuit_rechutes", quand: "apres_evenement", evenement: "c2_rechutes", delai_jours: 15, famille: "morts", cranes: 3, tuile: 16, but: "citadelle" },
   ],
   evenements_cles: [
     { id: "c2_greniers", mois: 1 },
@@ -96,6 +99,6 @@ export const S08: Scenario = {
   ],
   devoilement: [
     ...TOUT_OUVERT,
-    fiche("remede_court", "Le remède ne dure pas", "Un remède protège une région pendant deux mois, puis le mal revient. Un sablier vert-jaune sur la région montre le temps qui reste. Donnez un nouveau remède avant que le sablier soit vide.", { evenement: "c2_rechutes" }, "obj_sablier"),
+    fiche("remede_court", "Le remède ne dure pas", "Un remède protège maintenant une région pendant deux mois : un sablier vert-jaune y montre le temps qui reste. Ensuite, la région peut retomber malade.", { evenement: "c2_rechutes" }, "obj_sablier"),
   ],
 };

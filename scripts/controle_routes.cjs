@@ -44,8 +44,9 @@ const TRONCON = 40, ETAPES = 9, ECART_COULEUR = 14, ECART_LARGEUR = 0.35;
         const out = { brutes: {}, hors: [], loin: [], miettes: [] };
         for (const [k, pts] of m.pistesBrutes) {
           out.brutes[k] = pts.length + ':' + pts[0].map(Math.round) + ':' + pts[pts.length - 1].map(Math.round);
-          const dehors = pts.find((q) => { const g = Math.round(q[1] / S) * GW + Math.round(q[0] / S), rid = G.rid[g]; return rid && !G.pont[g] && m.statuts.get(rid - 1) !== 'possede'; });
-          if (dehors) out.hors.push(`${k} passe par la région ${G.rid[Math.round(dehors[1] / S) * GW + Math.round(dehors[0] / S)] - 1}`);
+          // région exacte du point (la grille de 4 unités se trompe d'une case le long des frontières)
+          const dehors = pts.find((q) => { const g = Math.floor(q[1] / S) * GW + Math.floor(q[0] / S), r = m.regionAt(q[0], q[1]); return r !== null && !G.pont[g] && m.statuts.get(r) !== 'possede'; });
+          if (dehors) out.hors.push(`${k} passe par la région ${m.regionAt(dehors[0], dehors[1])} (${dehors.map(Math.round)})`);
           const fin = pts[pts.length - 1];
           if (Math.hypot(fin[0] - c.x, fin[1] - c.y) > 14) out.loin.push(`${k} finit à ${Math.round(Math.hypot(fin[0] - c.x, fin[1] - c.y))} unités de la citadelle`);
           (m.pistes.get(k) || []).forEach((t, i) => { if (i > 0 && lg(t) < TRONCON) out.miettes.push(`${k} tronçon de ${Math.round(lg(t))} unités`); });
