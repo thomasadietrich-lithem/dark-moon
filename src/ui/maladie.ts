@@ -33,6 +33,8 @@ export interface Outils {
   reveiller: (lande: number) => void;
   /** Un village soigné rejoint le joueur, avec ses habitants. */
   rallier: (id: number, habitants: number) => void;
+  /** Une production se voit sur la carte : picto qui monte avec « +n » (D346). */
+  gagner?: (picto: string, n: number, region: number) => void;
   /** Un habitant meurt du mal (compteurs, fantôme sur la citadelle). */
   mourir: (n: number, region: number) => void;
 }
@@ -134,6 +136,7 @@ export class Maladie {
       else if (f.type === "cachee") this.o.notifier("alerte", tr("Malades cachés"), tr("{case} : la Peur est trop haute, les familles ferment leurs volets.").replace("{case}", this.nom(f.region)));
       else if (f.type === "trouvee") { this.o.notifier("info", tr("Malades trouvés"), tr("{case} : votre escouade a trouvé les malades, vous pouvez les soigner.").replace("{case}", this.nom(f.region))); this.o.sonner("batiment_termine"); }
       else if (f.type === "eteinte") this.o.notifier("info", tr("Le mal s'est éteint"), tr("{case} : plus aucun malade, la région reprend le travail.").replace("{case}", this.nom(f.region)));
+      else if (f.type === "recolte") this.o.gagner?.("remede", f.n, f.region);
       else if (f.type === "epuisee") this.o.notifier("info", tr("Lande épuisée"), tr("L'Herboristerie n'y prépare plus qu'un remède tous les 30 jours."));
     }
     // maison de soins finie d'être bâtie ou réparée ; détruite, elle n'est plus abîmée mais à rebâtir

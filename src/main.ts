@@ -416,6 +416,11 @@ const maladie = new Maladie({
     b.dort = false;
     b.but = "territoire";
   },
+  // D346 (Thomas, 30/12) : une récolte de remèdes se voit comme les autres productions, un picto avec un « + »
+  gagner: (picto, n, region) => {
+    const f = map.fiches[region];
+    if (f && !map.hidden.has(region)) map.gains.push({ picto, quantite: n, t0: performance.now() / 1000, x: f.x, y: f.y });
+  },
   mourir: (n, region) => {
     const m = Math.min(n, Math.max(0, Math.floor(jeu.stocks.population) - 1));
     if (m <= 0) return;
