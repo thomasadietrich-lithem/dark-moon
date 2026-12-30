@@ -10,6 +10,8 @@ import * as C7 from "../src/data/scenarios/s07";
 import * as C8 from "../src/data/scenarios/s08";
 import * as C9 from "../src/data/scenarios/s09";
 import * as C10 from "../src/data/scenarios/s10";
+import * as C11 from "../src/data/scenarios/s11";
+import * as C12 from "../src/data/scenarios/s12";
 
 type Ev = { id: string; o: unknown[][] };
 const c = (v: number, jour: number, morts = 0): ChoixMoral => ({ ev: `e${jour}`, o: 0, jour, v, morts, titre: "", option: "" });
@@ -24,7 +26,7 @@ test("D339 : le score part de 50, monte avec les choix justes et baisse avec les
   assert.deepEqual([m.justes, m.durs, m.impitoyables], [1, 4, 3]);
 });
 test("D339 : chaque choix classé à la main existe, avec une valeur par option", () => {
-  const evs = [S01, S02, ...[C6, C7, C8, C9, C10].flatMap((x) => Object.values(x))].flatMap((s) => (s as { evenements?: Ev[] })?.evenements ?? []);
+  const evs = [S01, S02, ...[C6, C7, C8, C9, C10, C11, C12].flatMap((x) => Object.values(x))].flatMap((s) => { const x = s as { evenements?: Ev[]; lunes_sang?: Ev[] }; return [...(x?.evenements ?? []), ...(x?.lunes_sang ?? [])]; });
   for (const [id, v] of Object.entries(MORALE)) {
     const e = evs.find((x) => x.id === id);
     assert.ok(e, id);
