@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { avancerMaladie, bruler, infecter, maladieNeuve, rechuter, soigner, trouver, type ContexteMaladie, type ReglageMaladie } from "../src/core/maladie";
 import { CUEILLETTE, MALADIE } from "../src/data/maladie";
 import { CAMPAGNE_2, chapitreDe, MISSIONS, missionSuivante, scenarioDe } from "../src/data/missions";
+import { etatSeul } from "../src/ui/etat_roue";
 
 /** Une rangée de six régions à nous, 0 = citadelle ; la 5 est une lande. */
 const ctx = (o: Partial<ContexteMaladie> = {}): ContexteMaladie => ({
@@ -37,7 +38,8 @@ test("sans soin le mal finit par s'éteindre, sauf dans un village du chapitre ;
 test("D314 : le mal épargne la dernière source de nourriture ou de bois, au départ de chaque chapitre aussi", () => {
   const m = maladieNeuve({ landes: [5] }, 0);
   assert.equal(infecter(m, 3, 0, ctx({ vitale: (id) => id === 3 })), false);
-  for (const sc of CAMPAGNE_2) {
+  // D326 : les deux premiers chapitres se jouent sans maladie
+  for (const sc of CAMPAGNE_2.filter((x) => x.maladie)) {
     const r = sc.maladie as ReglageMaladie, malades = new Set((r.infectees ?? []).map((x) => x.region));
     const fiches = JSON.parse(readFileSync(`art/export/iles/${sc.ile}/regions.json`, "utf8")) as { id: number; ressource?: string }[];
     const res = (id: number) => fiches.find((f) => f.id === id)?.ressource;
@@ -112,20 +114,60 @@ test("chapitre 5 : la Peur cache les malades ; l'escouade ou l'enquête les trou
 
 test("les chapitres de la campagne 2 suivent la campagne 1 sans s'y mêler", () => {
   assert.deepEqual(chapitreDe(MISSIONS.length), { campagne: 1, chapitre: 5 });
-  assert.deepEqual(chapitreDe(6), { campagne: 2, chapitre: 1 });
+  assert.deepEqual(chapitreDe(6), { campagne: 2, chapitre: 3 });
   assert.equal(missionSuivante(MISSIONS.length), 0);
   assert.equal(missionSuivante(6), 7);
-  assert.equal(missionSuivante(5 + CAMPAGNE_2.length), 0);
+  assert.equal(missionSuivante(10), 0);
   assert.equal(scenarioDe("campagne", 8).id, "s08");
 });
 
 test("campagne 2 : un choix gratuit reste possible, et chaque événement prévu existe", () => {
   for (const sc of CAMPAGNE_2) {
-    const ids = new Set(sc.evenements.map((e) => e.id));
+    const ids = new Set([...sc.evenements, ...(sc.lunes_sang ?? [])].map((e) => e.id));
     for (const k of sc.evenements_cles) assert.ok(ids.has(k.id), `${sc.id} : ${k.id}`);
     for (const a of sc.attaques ?? []) if (a.evenement) assert.ok(ids.has(a.evenement), `${sc.id} : ${a.id}`);
     for (const e of sc.evenements) assert.ok(e.o.some((o) => !Object.keys(o[1]).length), `${sc.id} : ${e.id} n'a pas de choix gratuit`);
     // D233 : au moins deux événements par chapitre cachent leurs conséquences
     assert.ok(sc.evenements.filter((e) => e.o.some((o) => o[3]?.mystere)).length >= 2, `${sc.id} : conséquences cachées`);
   }
+});
+
+test("roue : une pastille qui dit seulement pourquoi rien n'est possible n'a ni prix ni bouton (D334)", () => {
+  assert.ok(etatSeul({ bloque: "Volets fermés", prix: {}, sansDuree: true }));
+  assert.ok(!etatSeul({ bloque: "Le village n'ouvre pas encore", action: "Soigner", prix: {}, sansDuree: true }));
+  assert.ok(!etatSeul({ prix: {}, sansDuree: true }));
+});
+
+test("campagne 2 : soigner coûte 2 remèdes partout (D347), et l'Âge III n'est jamais fermé (D338)", () => {
+  for (const sc of CAMPAGNE_2) {
+    const m = (sc as { maladie?: ReglageMaladie }).maladie;
+    for (const v of m?.villages ?? []) assert.equal(v.remedes, MALADIE.soin, sc.id);
+    assert.ok(!(sc.recherches_bloquees?.ids ?? []).includes("age3"), sc.id);
+  }
+});
+
+test("campagne 2 : aucun choix ne ferme la production de remèdes ni ne bloque un objectif (D350)", () => {
+  // effets qui se rattrapent toujours ; tout nouvel effet se pèse ici avant d'entrer dans un choix
+  const RATTRAPABLES = ["remedes", "infecter", "regions", "guerir", "lande_attente", "cueillette", "reveil", "rechute", "trouver", "maison_abimee", "montrer", "rejoindre"];
+  for (const sc of CAMPAGNE_2) {
+    const vus: Record<string, unknown>[] = [];
+    const lire = (x: unknown): void => {
+      if (!x || typeof x !== "object") return;
+      for (const [k, v] of Object.entries(x)) { if (k === "maladie") vus.push(v as Record<string, unknown>); lire(v); }
+    };
+    lire([sc.evenements, sc.lunes_sang]);
+    for (const e of vus) {
+      for (const k of Object.keys(e)) assert.ok(RATTRAPABLES.includes(k), `${sc.id} : l'effet « ${k} » n'est pas dans la liste des effets rattrapables`);
+      const a = e.lande_attente as { jours: number } | undefined;
+      if (a) assert.ok(a.jours <= 60, `${sc.id} : lande fermée plus de deux mois`);
+    }
+  }
+});
+
+test("une Herboristerie occupée par l'ennemi ne produit rien, puis reprend (D358)", () => {
+  const m = maladieNeuve({ landes: [5], cueillettes: [5] }, 0);
+  assert.equal(avancerMaladie(m, 100, ctx({ occupee: () => true })).length, 0);
+  assert.equal(m.produits, 0);
+  avancerMaladie(m, 102, ctx());
+  assert.equal(m.produits, 1);
 });

@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { guider, MESURE_ID, mesureDe, MESURES_GUIDEES, pictosMesure, technoDe, terrainDe, type EtatGuide, type MesureGuide } from "../src/core/guide";
+import { viserBande, guider, MESURE_ID, mesureDe, MESURES_GUIDEES, pictosMesure, technoDe, terrainDe, type EtatGuide, type MesureGuide } from "../src/core/guide";
 import { boutonUtile, caseInutile, elementUtile, recherchesUtiles } from "../scripts/robot/anime";
 import { MESURES } from "../src/data/objectifs";
 import { CAMPAGNE_2, MISSIONS } from "../src/data/missions";
@@ -154,7 +154,7 @@ test("D263 : purifier : l'escouade et toutes les régions qui restent, puis le b
 test("le texte de l'objectif nomme ce que sa mesure demande", () => {
   const NOMS: [RegExp, (m: MesureGuide) => boolean][] = [
     [/[ÂâAa]ge (II|III|IV|V)\b/, () => true],
-    [/\bChamps?\b(?! de bataille)/i, (m) => m.id === "champs"], [/Scierie/i, (m) => m.id === "scierie"], [/Briqueterie/i, (m) => m.id === "briqueterie"],
+    [/\bChamps?\b(?! de bataille)/i, (m) => m.id === "champs" || m.id === "moulin1" || m.id === "champs2"], [/Scierie/i, (m) => m.id === "scierie"], [/Briqueterie/i, (m) => m.id === "briqueterie"],
     [/Pêcheurs/i, (m) => m.id === "pecheurs"], [/Élevage/i, (m) => m.id === "elevage" || (m.type === "recherche" && /^elevage\d$/.test(m.id ?? ""))], [/Ouvrir une Carrière|construire une carrière/i, (m) => m.id === "carriere"],
     [/Bâtir une Forge|construire une forge/i, (m) => m.id === "mine"], [/Maisons/i, (m) => m.id === "maisons"], [/Réserve de nourriture/i, (m) => m.id === "depot_nourriture"],
     [/braseros/i, (m) => m.id === "brasero" || m.type === "peur_sous"], [/taxe/i, (m) => m.type === "impots_leves"],
@@ -191,4 +191,11 @@ test("chaque nom animé par le guide ou par une notion existe à l'écran", () =
   const CARTE = new Set(["c_inc", "c_vois", "c_bat", "c_argile", "defense", "citadelle", "stockage", "eclaireur", "direction"]); // la carte est au guide : ignorés
   for (const s of Object.values(MISSIONS)) for (const d of s.devoilement ?? []) for (const n of d.cibles ?? []) assert.ok(noms.has(n) || CARTE.has(n), `mission ${s.mission}, notion ${d.el} : « ${n} » n'existe pas`);
   assert.ok(recherchesUtiles({ type: "recherche", id: "mine1" }).has("age4"));
+});
+
+test("attaque à plusieurs bandes : la mesure suit la première qui n'est pas battue (D326)", () => {
+  const m = { type: "attaque_detruite", attaque: "a", attaques: ["a", "b"] };
+  assert.equal(viserBande(m, () => false)?.attaque, "a");
+  assert.equal(viserBande(m, (x) => x === "a")?.attaque, "b");
+  assert.equal(viserBande(m, () => true)?.attaque, "b");
 });

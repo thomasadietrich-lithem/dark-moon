@@ -153,6 +153,8 @@ export class AnimatedMap {
   /** Bandes ennemies et mêlées : dessinées par le jeu (coordonnées de carte), avant les escouades. */
   /** Campagne 2 : le mal des ardents, au sol (taches, plants) puis par-dessus (pastilles). */
   dessinerMaladie: ((g: CanvasRenderingContext2D, px: number, couche: "sol" | "dessus") => void) | null = null;
+  /** D334 : la pastille « Infectée » est au même endroit que le nom de la région touchée. */
+  sansNom?: (id: number) => boolean;
   dessinerTroupes: ((g: CanvasRenderingContext2D, px: number, t: number, couche: "sol" | "brume") => void) | null = null;
   /** Cases reliées à une case (terre ou pont). */
   private anneaux: number[] = [];
@@ -3468,7 +3470,7 @@ export class AnimatedMap {
       const bat = this.batiments.get(f.id);
       const res = f.ressource ?? null;
       picto(g, this.hidden.has(f.id) ? "boussole" : (bat?.picto ?? res ?? (f.ressource ? "aucune" : "friche")), f.x, f.y, r * 0.8, ALPHA_CHOISI);
-      const label = this.hidden.has(f.id) ? "" : bat?.picto === "citadelle" ? tr("Citadelle") : res ? `${tr(BIOME_NOM[f.biome])} · ${tr(RESSOURCE_NOM[res])}` : tr(BIOME_NOM[f.biome]);
+      const label = this.hidden.has(f.id) || this.sansNom?.(f.id) ? "" : bat?.picto === "citadelle" ? tr("Citadelle") : res ? `${tr(BIOME_NOM[f.biome])} · ${tr(RESSOURCE_NOM[res])}` : tr(BIOME_NOM[f.biome]);
       g.font = `${13 * px}px Georgia, serif`;
       g.textAlign = "center";
       g.textBaseline = "alphabetic";

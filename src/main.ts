@@ -1,4 +1,4 @@
-import { TRONC } from "./data/campagne2";
+import { noterGagneeC2 } from "./ui/menu_c2";
 import type { RegentId } from "./data/regents";
 import { volerPieces } from "./ui/pieces_or";
 import { PEUR_VICTOIRE_CRANE, cranesBande, INFLUENCE_DECLIN } from "./data/seuils";
@@ -85,7 +85,7 @@ import { TOUCHER_SECRET, dessinerSecret, posSecret } from "./ui/pastille_secret"
 import { regionEvenement, type RegionTenue } from "./core/lieu_evenement";
 import { lieuxMission, lieuxPoses, lieuxSecrets, type CarteLieux } from "./core/lieux";
 import { caseCible, maillonManquant, type CarteCible, type MesureCible } from "./core/cible";
-import { guider, mesureDe, type EtatGuide, type Guide, type MesureGuide } from "./core/guide";
+import { guider, mesureDe, viserBande, type EtatGuide, type Guide, type MesureGuide } from "./core/guide";
 import { variationDe } from "./data/cartes";
 import { Devoilement } from "./ui/devoilement";
 import { FINAL, OBJECTIFS, chargerObjectifs, type EtatObjectif } from "./data/objectifs";
@@ -1289,7 +1289,7 @@ function ageManquant(id: number): number {
 }
 function tropTot(id: number): string | undefined {
   // C2 ch. 1 : Corvaux rejoint le royaume par son événement, on ne le revendique pas avant
-  if (maladie.ferme(id)) return tr("Barrière fermée");
+  if (maladie.ferme(id)) return tr("Le village n'ouvre pas encore");
   const a = ageManquant(id);
   return a ? tr("Exploitable à l'âge {n}").replace("{n}", ROMAIN_AGE[a]) : undefined;
 }
@@ -2051,11 +2051,9 @@ function jeuTap(mx: number, my: number): void {
   if (map.hidden.has(id)) return radial.proposer(sx, sy, fin(choixExplorer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
   // D233 : lande à mandragore, et village infecté qui n'est pas encore à vous
   if (maladie.estLande(id) || (maladie.infectee(id) && map.statuts.get(id) !== "possede")) {
-    const l = maladie.infectee(id) && !map.toucheTerritoire(id) ? [] : choixPour(id).map(fin);
-    if (!l.length) {
-      if (maladie.infectee(id)) toast(tr("Revendiquez une région voisine pour agir ici."), id);
-      return map.select(null);
-    }
+    // D335 (Thomas, 30/12) : la roue s'ouvre dès le début, même loin de nos terres ; ses boutons gris disent pourquoi
+    const l = choixPour(id).map(fin);
+    if (!l.length) return map.select(null);
     radial.source = () => (map.selected === id ? choixPour(id).map(fin) : []);
     return ouvrirRoue(id, sx, sy, l);
   }
@@ -3118,13 +3116,9 @@ function draw(): void {
         // C242 (Thomas, 2026-12-19 13 h 44) : après une victoire, « Continuer » mène à la mission suivante, même après avoir quitté
         if (suivante) localStorage.setItem("dm_suite", String(suivante));
         if (jeu.mode === "campagne") {
-          // la campagne 2 garde sa propre avancée : « dm_campagne » ouvre les chapitres de la première et les parties libres
-          const { campagne, chapitre } = chapitreDe(jeu.mission), cle = campagne === 1 ? "dm_campagne" : `dm_campagne${campagne}`;
-          // D325 : passé le tronc commun, les deux branches de la campagne 2 se gagnent chapitre par chapitre, dans l'ordre choisi
-          if (campagne === 2 && chapitre > TRONC) {
-            const br = JSON.parse(localStorage.getItem("dm_campagne2_branches") ?? "[]") as number[];
-            if (!br.includes(chapitre - 1)) localStorage.setItem("dm_campagne2_branches", JSON.stringify([...br, chapitre - 1]));
-          } else localStorage.setItem(cle, String(Math.max(Number(localStorage.getItem(cle) ?? 0), chapitre)));
+          // la campagne 2 garde sa propre avancée, mission par mission (D326) : « dm_campagne » ouvre la première et les parties libres
+          if (chapitreDe(jeu.mission).campagne === 2) noterGagneeC2(jeu.mission);
+          else localStorage.setItem("dm_campagne", String(Math.max(Number(localStorage.getItem("dm_campagne") ?? 0), jeu.mission)));
         }
         son.muette = true;
         son.jouer("victoire", 0.5);
@@ -4356,7 +4350,8 @@ function combats(): void {
       if (a.quand === "objectif" && OBJECTIFS[jeu.objectif + 1]?.id === a.objectif && oc0 && jeu.objFin[oc0.id] !== undefined) jeu.attaquesEcrites[a.id] = horloge.jour;
       // s03 rév. 9 : la bande sort dès que l'événement nommé est réglé (le cairn de la lande), quelle que soit l'option
       const ev = (a as { evenement?: string }).evenement;
-      if (a.quand === "apres_evenement" && ev && jeu.evenementsFaits.includes(ev)) jeu.attaquesEcrites[a.id] = horloge.jour;
+      // D326 : `si_choix`, l'attaque ne vient que si l'une de ces options a été prise (la charrette dans la neige)
+      if (a.quand === "apres_evenement" && ev && jeu.evenementsFaits.includes(ev)) jeu.attaquesEcrites[a.id] = a.si_choix && !a.si_choix.options.includes((jeu.optionsChoisies ?? {})[a.si_choix.evenement] ?? -1) ? -1 : horloge.jour;
       // s03 rév. 10 (Thomas, 2026-12-19 14 h 46) : la nuit de la lune de sang n° rang, même pendant la paix de l'an 1
       const rang = (a as { rang?: number }).rang ?? 1;
       if (a.quand === "lune_sang" && (SANG_DATE.ajout ? jeu.lunesEcrites ?? 0 : jeu.lunesSang) >= rang && map.sang && map.nuit > 0.5) jeu.attaquesEcrites[a.id] = horloge.jour;
@@ -6109,6 +6104,12 @@ let cartesDbg: { cle: string; bloque: boolean; ids: number[]; guide: Guide } | n
 
 /** Mesure de l'objectif en cours, la fin comprise (la fin sans mesure : découvrir le lieu final). */
 function mesureEnCours(): MesureGuide | undefined {
+  return viserBande(mesureEcrite(), (a) => {
+    const id = jeu.bandesEcrites?.[a];
+    return id !== undefined && !jeu.bataille.bandes.some((b) => b.id === id);
+  });
+}
+function mesureEcrite(): MesureGuide | undefined {
   const o = OBJECTIFS[jeu.objectif];
   if (!o) return undefined;
   if (o.id === "final") {
@@ -7731,6 +7732,7 @@ function startMap(): void {
       Array.from(document.querySelectorAll<HTMLElement>(q)).some((el) => getComputedStyle(el).display !== "none"));
   map.dessinerTroupes = dessinerTroupes;
   map.dessinerMaladie = (g, px, couche) => maladie.dessiner(g, px, couche);
+  map.sansNom = (id) => maladie.infectee(id);
   alerte = new AlerteFamine();
   evenement = new FenetreEvenement(() => jeu.stocks, () => horloge.jour, () => jeu.evenementsFaits.length + 1);
   bandeau = new Bandeau(horloge, {

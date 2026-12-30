@@ -176,16 +176,14 @@ export class Maladie {
     if (inf.cachee) return [{
       picto: "volets", nom: tr("Malades cachés"), detail: tr("Faites baisser la Peur, ou envoyez une escouade ici pour trouver les malades."), duree: 0, sansDuree: true, prix: {}, bloque: tr("Volets fermés"), gris: true, valider: () => undefined,
     }];
-    if (this.ferme(id)) return [{
-      picto: "volets", nom: tr("Barrière fermée"), detail: tr("Ce village infecté n'ouvre à personne pour l'instant."), duree: 0, sansDuree: true, prix: {}, bloque: tr("Barrière fermée"), gris: true, valider: () => undefined,
-    }];
-    const n = prixSoin(m, id), manque = m.remedes < n;
+    // D335 (Thomas, 30/12) : les deux gestes se montrent dès le début, grisés avec la raison tant que le village est fermé
+    const n = prixSoin(m, id), manque = m.remedes < n, attente = this.ferme(id) ? tr("Le village n'ouvre pas encore") : !this.aPortee(id) ? tr("Revendiquez une région voisine") : undefined;
     const l: Choix[] = [{
       picto: "remede", nom: tr("Soigner"), detail: tr(m.dureeRemede > 0 ? "Protégée deux mois." : "Guérie pour de bon."),
       duree: 0, sansDuree: true, prix: {}, action: tr("Soigner"), remedes: { n, a: m.remedes },
-      bloque: manque ? tr("Pas assez de remèdes") : undefined, gris: manque,
+      bloque: attente ?? (manque ? tr("Pas assez de remèdes") : undefined), gris: manque || !!attente,
       valider: () => {
-        if (!soigner(m, id, this.o.jour())) return;
+        if (this.ferme(id) || !this.aPortee(id) || !soigner(m, id, this.o.jour())) return;
         if (!this.aNous(id)) {
           delete j.bataille.corruption[id];
           this.o.rallier(id, this.village(id)?.habitants ?? 0);
@@ -198,9 +196,9 @@ export class Maladie {
     if (this.village(id)?.brulable === false) return l;
     l.push({
       picto: "incendie", nom: tr("Brûler"), detail: tr("Tout y est détruit. La Peur monte fortement."),
-      duree: 0, sansDuree: true, prix: {}, action: tr("Brûler"),
+      duree: 0, sansDuree: true, prix: {}, sansPrix: true, action: tr("Brûler"), bloque: attente, gris: !!attente,
       valider: () => {
-        if (!bruler(m, id)) return;
+        if (this.ferme(id) || !this.aPortee(id) || !bruler(m, id)) return;
         const b = j.batiments.get(id);
         if (b && b.niveau > 0) (j.ruines ??= {})[id] = b.niveau;
         j.batiments.delete(id);
@@ -261,7 +259,8 @@ export class Maladie {
       }];
     }
     if (m.landes[id] <= 0 || j.chantiers.some((c) => c.tuile === id)) return [];
-    const bloque = !this.o.recherche(HERBORISTERIE.recherche) ? tr("Recherchez d'abord l'Herboristerie") : !this.atteinte(id) ? tr("Revendiquez une région voisine") : this.o.ennemi(id) ? tr("Ennemis sur la région") : undefined;
+    const attente = Math.ceil((m.attentes?.[id] ?? 0) - this.o.jour());
+    const bloque = attente > 0 ? tr("La famille accepte dans {n} jours").replace("{n}", String(attente)) : !this.o.recherche(HERBORISTERIE.recherche) ? tr("Recherchez d'abord l'Herboristerie") : !this.atteinte(id) ? tr("Revendiquez une région voisine") : this.o.ennemi(id) ? tr("Ennemis sur la région") : undefined;
     const prix: Prix = { ...HERBORISTERIE.prix };
     return [{
       picto: "herboristerie", nom: tr("Herboristerie"), detail: tr("Prépare un remède tous les 15 jours."), duree: HERBORISTERIE.duree, prix, bloque, gris: !!bloque,
@@ -287,7 +286,11 @@ export class Maladie {
       const id = l[Math.floor(j.alea() * l.length)];
       if (id !== undefined && infecter(m, id, jour, c)) { this.annoncerInfection(id); dit.push(tr("une région infectée")); }
     }
-    if (e.lande_perdue !== undefined && e.lande_perdue in m.landes) { m.landes[e.lande_perdue] = 0; delete m.cueillettes[e.lande_perdue]; }
+    if (e.lande_attente && e.lande_attente.region in m.landes) {
+      const { region, jours } = e.lande_attente, q = m.cueillettes[region];
+      (m.attentes ??= {})[region] = jour + jours;
+      if (q) q.prochaine = Math.max(q.prochaine, jour + jours);
+    }
     if (e.cueillette !== undefined && e.cueillette in m.landes) { this.o.carte.setHidden(e.cueillette, false); m.cueillettes[e.cueillette] ??= { prochaine: jour + CUEILLETTE.rapide.jours }; }
     if (e.montrer !== undefined) { this.o.carte.setHidden(e.montrer, false); this.o.regarder(e.montrer); }
     if (e.rejoindre !== undefined && !this.aNous(e.rejoindre)) {
@@ -321,7 +324,7 @@ export class Maladie {
     const m = this.etat;
     if (!m) return;
     if (couche === "sol") this.rendu.sol(g, m, this.o.jour());
-    else this.rendu.dessus(g, px, m, this.o.jour(), new Set(this.o.jeu().chantiers.map((c) => c.tuile)), this.maison() === "abimee" ? this.o.reglage()?.maison_soins?.region : undefined);
+    else this.rendu.dessus(g, px, m, this.o.jour(), new Set(this.o.jeu().chantiers.map((c) => c.tuile)), this.maison() === "abimee" ? this.o.reglage()?.maison_soins?.region : undefined, this.o.bande);
   }
 
   /** Compteur de remèdes, juste avant la nourriture (D313) ; il paraît avec la recherche de l'Herboristerie. */

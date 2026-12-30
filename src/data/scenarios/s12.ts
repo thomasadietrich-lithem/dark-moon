@@ -1,0 +1,98 @@
+/** Campagne 2, chapitre 2, « La route du seigle » (D326). Sans maladie. À l'Âge II, pour ne pas reculer d'un âge au chapitre 3. */
+import type { Scenario } from "./s01";
+import { CAMPAGNE, TOUT_OUVERT, citadelle } from "./c2";
+
+/** La route : le grenier du sud, puis les trois régions tenues par les squelettes. */
+const INFESTEES = [43, 44, 46], ROUTE = [42, ...INFESTEES];
+
+export const S12: Scenario = {
+  id: "s12", revision: 1, campagne: CAMPAGNE, mission: 12, ile: "plaine_3",
+  titre: "La route du seigle",
+  tuile: "Escortez le seigle du duc à travers une plaine infestée.",
+  recit: "Le duc envoie son seigle à Corvaux, où la récolte a manqué, et la neige arrive. La route traverse la plaine, et des squelettes en tiennent trois régions.",
+  fin_texte: "Les charrettes ont laissé le seigle devant la barrière de Corvaux, fermée depuis des mois. De l'autre côté, une femme a crié aux conducteurs de ne pas entrer.",
+  depart: { or: 50, bois: 28, nourriture: 38, population: 16, argile: 0 },
+  age_depart: 2, base_depart: { maisons: 2, depot_nourriture: 1 }, recherches_depart: ["elevage1", "argiliere1", "lumiere1"], peur_depart: 25, influence_depart: { a: 35, m: 30, c: 25 },
+  defaites: ["citadelle", "famine_totale", "peur", "faction"],
+  saisons: { mode: "normal", debut_jour: 318 },
+  carte: citadelle("plaine_3", 29),
+  regions_visibles: [29, 27, 28, 30, 31, 18, 41],
+  regions_fermees: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 24, 25, 35, 37],
+  lieux: [{ id: "grenier_sud", nom: "Grenier du duc", region: 42 }],
+  cases_depart: [{ region: 31, niveau: 1 }, { region: 28, niveau: 1 }, { region: 30 }, { region: 18, niveau: 1 }],
+  paix_jours: 60, contact_jours: 35, bandes_max: [[0, 2], [3, 3]], plafond_cranes: [[0, 1], [2, 2], [5, 3]], surprises_max: 2, foyers: [16, 33],
+  recherches_bloquees: { ids: ["age4"] },
+  cadence: { corps_max: 1 },
+  lune_sang_date: { objectif: "route", moment: "fin", delai_mois: 0.34 },
+  objectifs: [
+    { id: "escouade", texte: "Former une escouade pour garder la route", categorie: "mil", mesure: { type: "escouades", but: 1 }, action_attendue: "construction" },
+    { id: "briqueterie_route", texte: "Bâtir une Briqueterie", categorie: "eco", mesure: { type: "construit", id: "briqueterie", but: 1 }, action_attendue: "construction" },
+    { id: "purifier_route", texte: "Purifier les trois régions infestées de la route", categorie: "ter", mesure: { type: "purifier", regions: INFESTEES }, action_attendue: "combat" },
+    { id: "route", texte: "Tenir les quatre régions de la route", categorie: "ter", mesure: { type: "possede_tous", regions: ROUTE }, action_attendue: "construction" },
+  ],
+  objectif_final: "Repousser les squelettes venus du nord, puis de l'est",
+  objectif_final_mesure: { type: "attaque_detruite", attaque: "sang_nord", attaques: ["sang_nord", "sang_est"] },
+  objectif_final_action: "combat",
+  attaques: [
+    { id: "morts_neige", quand: "objectif", objectif: "briqueterie_route", delai_jours: 20, famille: "morts", cranes: 1, tuile: 16, but: "territoire" },
+    { id: "harceleurs", quand: "objectif", objectif: "purifier_route", delai_jours: 12, famille: "morts", cranes: 1, tuile: 16, but: "case_ressource" },
+    { id: "route_ouverte", quand: "apres_evenement", evenement: "c2_charrette_neige", si_choix: { evenement: "c2_charrette_neige", options: [0] }, delai_jours: 3, famille: "morts", cranes: 2, tuile: 33, but: "territoire" },
+    { id: "retour_route", quand: "objectif", objectif: "route", delai_jours: 25, famille: "morts", cranes: 2, tuile: 33, but: "case_ressource" },
+    { id: "sang_nord", quand: "lune_sang", rang: 1, famille: "morts", cranes: 3, tuile: 16, but: "citadelle", prioritaire: true },
+    // le second côté attaque quelques jours après le premier : une seule escouade doit pouvoir traverser la plaine
+    { id: "sang_est", quand: "apres_evenement", evenement: "c2_lune_route", delai_jours: 9, famille: "morts", cranes: 2, tuile: 47, but: "case_ressource", prioritaire: true },
+  ] as Scenario["attaques"],
+  evenements_cles: [
+    { id: "c2_pont_brule", objectif: "briqueterie_route", moment: "debut", delai_jours: 12 },
+    // à date fixe, en janvier : il y a toujours de la neige
+    { id: "c2_charrette_neige", mois: 3 },
+    { id: "c2_mains_charretier", objectif: "route", moment: "debut", delai_jours: 20 },
+  ],
+  lunes_sang: [
+    {
+      rang: 1, id: "c2_lune_route", t: "La lune sur la route", th: "lune", ty: "L", gravure: "ecarlate",
+      tx: "La lune se lève rouge, et les squelettes marchent vers la citadelle. Les conducteurs du duc refusent de passer la nuit sur la route.",
+      o: [
+        ["Abriter les conducteurs dans la citadelle", { nou: 5 }, { p: -1 }, { retour: { jours: [12, 18], texte: "Vous avez abrité les conducteurs dans la citadelle. Au matin, ils ont retrouvé leurs charrettes griffées, mais pas un sac ne manquait." } }],
+        ["Allumer des feux le long de la route", { bois: 8 }, { p: -2 }, { retour: { jours: [12, 18], texte: "Les feux ont brûlé toute la nuit le long de la route. Aucun squelette n'a touché les charrettes." } }],
+        ["Laisser les conducteurs sous leurs charrettes", {}, { p: 2 }, { retour: { jours: [12, 18], ecran: true, texte: "Vous avez laissé les conducteurs sous leurs charrettes. L'un d'eux a été tué, et les autres ont repris la route sans vous saluer." } }],
+      ],
+    },
+  ] as Scenario["lunes_sang"],
+  evenements: [
+    {
+      id: "c2_pont_brule", t: "Le bois du pont", th: "peuple", ty: "K", gravure: "lie_riviere",
+      tx: "Des familles sans bois arrachent les planches du pont pour se chauffer. Sans ce pont, les charrettes du duc ne passeront plus.",
+      o: [
+        ["Reprendre les planches aux familles", {}, { m: 1, p: 1 }, { gain: { bois: 5 }, retour: { jours: [10, 15], ecran: true, texte: "Vos soldats ont repris les planches aux familles. Deux enfants sont morts de froid la semaine suivante." } }],
+        ["Leur donner du bois de chauffage", { bois: 9 }, {}, { retour: { jours: [10, 15], texte: "Vous avez donné du bois aux familles. Elles ont remonté le pont elles-mêmes en une journée." } }],
+        ["Leur laisser les planches déjà prises", {}, {}, { mystere: { issues: [
+          { gain: { bois: -6 }, texte: "Vous avez laissé les planches aux familles. Vos charpentiers ont dû réparer le pont avec votre bois." },
+          { effets: { a: 2 }, texte: "Vous avez laissé les planches aux familles. Une charrette du duc est tombée dans la rivière, et l'intendant du duc vous accuse." },
+        ] } }],
+      ],
+    },
+    {
+      id: "c2_charrette_neige", t: "La charrette dans la neige", th: "peuple", ty: "K", gravure: "amb_hiver",
+      tx: "Une charrette est bloquée dans la neige, et son conducteur appelle à l'aide. Si l'escouade va le chercher, des squelettes passeront par la route.",
+      o: [
+        ["Envoyer l'escouade chercher le conducteur", {}, { p: -1 }, { gain: { pop: 1 }, retour: { jours: [2, 3], ecran: true, texte: "L'escouade a ramené le conducteur vivant, et il reste chez vous. Pendant ce temps, des squelettes sont sortis sur la route." } }],
+        ["Payer deux bûcherons pour y aller", { or: 9 }, {}, { retour: { jours: [3, 5], texte: "Les deux bûcherons ont ramené le conducteur sur une luge. Il a perdu deux doigts, gelés." } }],
+        ["Laisser le conducteur dans la neige", {}, { p: 2 }, { retour: { jours: [3, 5], ecran: true, texte: "Vous avez laissé le conducteur dans la neige. On l'a retrouvé mort de froid, couché sur ses sacs de seigle." } }],
+      ],
+    },
+    {
+      id: "c2_mains_charretier", t: "Les mains du charretier", th: "peuple", ty: "K", gravure: "lie_route",
+      tx: "Un charretier du duc lâche ses rênes : ses doigts le brûlent et ne se ferment plus. Il se croit seulement fatigué et veut finir le voyage.",
+      o: [
+        ["Le laisser conduire jusqu'à Corvaux", {}, {}, { mystere: { issues: [
+          { effets: { p: 1 }, texte: "Le charretier a repris la route. Ses mains ont lâché dans la descente, et sa charrette s'est renversée sur lui." },
+          { gain: { or: 5 }, texte: "Le charretier est allé jusqu'à Corvaux et vous a rapporté l'or du duc. Ses doigts sont devenus noirs." },
+        ] } }],
+        ["Le remplacer par un de vos paysans", {}, { p: 1 }, { gain: { pop: -1 }, retour: { jours: [15, 20], texte: "Un de vos paysans a pris les rênes. Il n'est pas revenu de Corvaux, et sa femme le cherche encore." } }],
+        ["Le laisser se reposer et le nourrir", { nou: 7 }, {}, { retour: { jours: [20, 30], texte: "Vous avez laissé le charretier se reposer et partagé votre blé avec lui. Ses mains ont guéri en trois semaines." } }],
+      ],
+    },
+  ],
+  devoilement: TOUT_OUVERT.map((r) => (r.el === "lune_sang" ? { ...r, depart: "allume" as const } : r)),
+};

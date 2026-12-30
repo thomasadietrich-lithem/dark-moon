@@ -31,6 +31,8 @@ export interface EtatMaladie {
   cueillettes: Record<number, Cueillette>;
   /** Villages : remèdes demandés pour soigner la région. */
   villages: Record<number, number>;
+  /** Landes qui attendent (choix d'événement) : jour où l'on peut y bâtir et y récolter. */
+  attentes?: Record<number, number>;
   /** Sort choisi pour une région : le chapitre 1 lit celui de Corvaux. */
   sorts: Record<number, "soignee" | "brulee">;
   /** Durée du remède en jours ; 0 = tout le chapitre (chapitres 1 et 2). */
@@ -79,8 +81,9 @@ export interface EffetMaladie {
   regions?: number[];
   /** Régions guéries sans remède, les plus anciennes d'abord. */
   guerir?: number;
-  /** Lande perdue (tous ses fruits), ou Herboristerie offerte sur cette lande. */
-  lande_perdue?: number;
+  /** D350 (Thomas, 30/12) : un choix ne ferme jamais une lande pour de bon, il la fait attendre ce nombre de jours. */
+  lande_attente?: { region: number; jours: number };
+  /** Herboristerie offerte sur cette lande. */
   cueillette?: number;
   /** Des squelettes sortent de cette lande. */
   reveil?: number;
