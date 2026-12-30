@@ -6573,6 +6573,8 @@ function oublierBandesVues(): void {
   bandesVues.clear();
 }
 let tGlisse = 0, jGlisse = 0;
+/** Distance (px de carte) au-delà de laquelle une bande ne glisse plus jusqu'à sa place : elle y apparaît. */
+const GLISSE_MAX = 120;
 /** Passe « brume » des bandes : ombres qui rôdent, bandes visibles sous les nuages (C521) et leurs flèches, « z z z ». */
 function bandesSurBrume(g: CanvasRenderingContext2D, liste: DispoBande[], annonces: AnnonceBande[], t: number, px: number, jour: number): void {
   dessinerElementsScenario(g, px, t);
@@ -6913,7 +6915,11 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     // sa case) glisse jusqu'à sa place au lieu d'y sauter
     if (b.vers === undefined) {
       const avant = glisseE.get(b.id);
-      if (avant && Math.hypot(avant[0] - x, avant[1] - y) > 0.5) {
+      // contrôle de la 0.0.467 (« troupe_loin », chapitre 4, graine 1) : une bande de lune née au bord de la carte marchait
+      // cachée jusqu'à une région visible ; à l'arrivée, elle glissait depuis sa dernière place vue, à 800 px, pendant plus
+      // d'un mois. Le glissement ne sert qu'à changer de place dans la région : au-delà, elle apparaît sur place en fondu.
+      if (avant && Math.hypot(avant[0] - x, avant[1] - y) > GLISSE_MAX) glisseE.delete(b.id);
+      else if (avant && Math.hypot(avant[0] - x, avant[1] - y) > 0.5) {
         // C535 : à allure de marche (25 px par jour de jeu), plus jamais un saut en 0,2 s
         const dist = Math.hypot(x - avant[0], y - avant[1]);
         const k = Math.min(1, (djGlisse * 25 + dtGlisse * 6) / dist);
