@@ -99,7 +99,7 @@ import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, ARMES_CO
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { rangRecherche } from "./core/rangs";
 import { dureeReleve } from "./render/troupes";
-import { centrerGroupe, fumeesRuine, peintureCase, peintureCitadelle, peintureRuine } from "./render/batiments";
+import { centrePeint, centrerGroupe, fumeesRuine, peintureCase, peintureCitadelle, peintureRuine } from "./render/batiments";
 import type { Chantier, Escouade } from "./core/jeu";
 import { ACQUIS_DEPART, LIGNE_BATIMENT, MAITRES_ARTISANS, TECHNOS, niveauLigne } from "./data/technologies";
 import { REGARD } from "./data/regard";
@@ -6725,6 +6725,16 @@ function milieuSoutien(so: { de: number; camp: "allie" | "ennemi" }, posE: Map<n
   const [x, y] = map.terreProche(map.fiches[so.de].x, map.fiches[so.de].y + 6, so.de);
   return [x, y - MILIEU_HOMMES];
 }
+/** D361 : point de départ du soutien de la citadelle : le donjon peint, un peu au-dessus de son pied. */
+function centreSoutienCitadelle(): [number, number] {
+  const nom = peintureCitadelle(map.citadelle, jeu.base.citadelle ?? 1, jeu.base.maisons ?? 0, centreCase(map.citadelle));
+  const c = nom ? centrePeint(nom) : null;
+  if (c) return [c[0], c[1] - DONJON_MILIEU];
+  const [x, y] = map.terreProche(map.fiches[map.citadelle].x, map.fiches[map.citadelle].y + 6, map.citadelle);
+  return [x, y - 30];
+}
+/** D361 : hauteur du milieu du donjon au-dessus du centre de ses braseros (unités de carte). */
+const DONJON_MILIEU = 10;
 /** D289 : milieu d'une escouade au repos par rapport à son point d'ancrage (porte-étendard), en unités de carte. */
 const MILIEU_ESCOUADE: [number, number] = [5, 2];
 
@@ -7099,7 +7109,9 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   const posE = B.soutiens.length ? positions() : null;
   for (const so of B.soutiens) {
     if (!vu(so.combat) || !vu(so.de)) continue;
-    const [x0, y0] = so.citadelle ? [cxC, cyC - 30] : milieuSoutien(so, posE!);
+    // D361 (Thomas, 30/12 : « Le trait de soutien de la citadelle n'est pas au centre de la citadelle ») : du donjon peint,
+    // à chaque niveau et sur chaque carte (D289 visait le centre de la région, décalé de 30 vers le haut, au jugé)
+    const [x0, y0] = so.citadelle ? centreSoutienCitadelle() : milieuSoutien(so, posE!);
     const [mx1, my1] = centre(so.combat);
     const [x1, y1] = [mx1, my1 - MILIEU_HOMMES];
     const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 - Math.hypot(x1 - x0, y1 - y0) * 0.22;
