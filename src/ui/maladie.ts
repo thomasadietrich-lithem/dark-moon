@@ -51,6 +51,13 @@ export class Maladie {
   /** Régions à vous qui portent un bâtiment : c'est là que le mal apparaît. */
   private peuplees = (): number[] => [...this.o.jeu().batiments].filter(([id, b]) => id !== this.o.carte.citadelle && b.niveau > 0 && this.aNous(id)).map(([id]) => id);
 
+  /** Où le mal apparaît : d'abord une région bâtie qui n'est pas vitale, sinon n'importe quelle région à nous. */
+  private exposees = (): number[] => {
+    const c = this.contexte(), m = this.etat, jour = this.o.jour(), libre = (id: number): boolean => !!m && !m.infectees[id] && !protegee(m, id, jour) && !c.exclue(id) && !this.vitale(id);
+    const l = this.peuplees().filter(libre);
+    return l.length ? l : [...this.o.carte.statuts.keys()].filter((id) => id !== c.citadelle && this.aNous(id) && !(id in (m?.landes ?? {})) && libre(id));
+  };
+
   /** D314 : la dernière région saine qui donne de la nourriture (ou du bois) ; le mal l'épargne, le royaume peut toujours réagir. */
   private vitale = (id: number, aussi?: Set<number>): boolean => {
     const j = this.o.jeu(), b = j.batiments.get(id)?.produit;
@@ -73,7 +80,7 @@ export class Maladie {
       aNous: this.aNous, voisins: (id) => c.voisinsTerre(id), citadelle: c.citadelle,
       exclue: (id) => c.caseDEau(id) || this.estMaison(id) || c.statuts.get(id) === "corrompu" || c.statuts.get(id) === "corruption" || !!j.feux?.[id] || j.cendres?.[id] !== undefined,
       vitale: (id) => this.vitale(id), occupee: this.o.bande, rythme: this.o.reglage()?.rythme, alea: () => j.alea(),
-      apparitions: this.o.reglage()?.apparitions, candidates: this.peuplees,
+      apparitions: this.o.reglage()?.apparitions, candidates: this.exposees,
     };
   }
 

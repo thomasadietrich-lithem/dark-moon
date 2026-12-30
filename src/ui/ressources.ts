@@ -235,6 +235,7 @@ export class BarreRessources {
       .res.tel canvas{width:calc(var(--lh) - 6px)!important;height:calc(var(--lh) - 6px)!important;flex:none}
       .res.tel .nb,.res.tel .apart .nb{font:600 16px Georgia,serif;min-height:0}
       .res.tel .jg{position:absolute;left:11px;bottom:5px;width:calc(var(--lh) - 10px);height:4px;border:0;transform-origin:0 100%;transform:rotate(-90deg)}
+      .res.tel .nma canvas{width:14px!important;height:14px!important}
       .res.tel .nma{top:50%;left:calc(100% - 4px);transform:translateY(-50%)}
       .res.tel .sep,.res.tel button.non{display:none}
       .res.tel button.bas{background:rgba(80,14,14,.78);border-color:rgba(255,106,80,.8);box-shadow:0 0 10px rgba(255,90,70,.45)}

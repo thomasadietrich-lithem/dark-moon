@@ -188,6 +188,8 @@ export function avancerMaladie(m: EtatMaladie, jour: number, c: ContexteMaladie)
       const l = c.candidates().filter((id) => peutTomber(m, id, jour, c));
       const id = l[Math.floor(c.alea() * l.length)];
       if (id !== undefined && infecter(m, id, jour, c)) faits.push({ type: "infection", region: id });
+      // personne à toucher aujourd'hui : on réessaie bientôt, sinon le mal disparaît du chapitre (AUDIT, D321)
+      else m.prochaine = jour + MALADIE.reessai;
     }
   }
   for (const [k, q] of Object.entries(m.cueillettes)) {

@@ -17,6 +17,8 @@ export const MALADIE = {
   peurBruler: 10,
   /** Sans soin, le mal finit par s'éteindre de lui-même au bout de N jours (sans quoi des landes vidées bloquent la partie). */
   finSeule: 180,
+  /** Personne ne pouvait tomber malade : on réessaie après ce nombre de jours. */
+  reessai: 12,
 } as const;
 
 /**
