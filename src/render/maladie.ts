@@ -271,7 +271,8 @@ export class RenduMaladie {
     if (maisonAbimee !== undefined && !enChantier.has(maisonAbimee)) { const f = this.carte.fiches[maisonAbimee]; this.pastille(g, f.x, f.y + 34 * px, px, tr("Abîmée"), "maison_soins"); }
     for (const [k, inf] of Object.entries(m.infectees)) {
       const id = Number(k), f = this.carte.fiches[id];
-      if (!this.carte.hidden.has(id)) this.pastille(g, f.x, f.y + 34 * px, px, inf.cachee ? tr("Volets fermés") : inf.tues ? `${tr("Infectée")} · ${tr(inf.tues > 1 ? "{n} morts" : "{n} mort").replace("{n}", String(inf.tues))}` : tr("Infectée"), inf.cachee ? "volets" : "main_tachee");
+      // D362 (Thomas, 30/12 : « retire le nombre de morts ») : l'étiquette dit seulement « Infectée » ; la tombe « −1 » reste (D309)
+      if (!this.carte.hidden.has(id)) this.pastille(g, f.x, f.y + 34 * px, px, inf.cachee ? tr("Volets fermés") : tr("Infectée"), inf.cachee ? "volets" : "main_tachee");
     }
     for (const [k, fin] of Object.entries(m.protegees)) {
       const id = Number(k), f = this.carte.fiches[id];
