@@ -945,7 +945,10 @@ function cibleRegard(e: { tuile: number; vers?: number }): number | null {
   if (e.vers !== undefined || e.tuile === map.citadelle || escouadeEngagee(e)) return null;
   const f = map.fiches[e.tuile];
   if (!f) return null;
-  const c = map.voisinsAPied(e.tuile, false).filter((v) => map.explorable(v) && !map.caseDEau(v));
+  // D340 (Thomas, 30/12 : « Quand une exploration est en cours, ça doit interrompre la lentille d'exploration automatique
+  // […] des soldats ») : jamais une région dont l'exploration est lancée (ou en attente) : son prix est déjà payé
+  const enCours = new Set(jeu.chantiers.filter((x) => x.type === "decouverte").map((x) => x.tuile));
+  const c = map.voisinsAPied(e.tuile, false).filter((v) => map.explorable(v) && !map.caseDEau(v) && !enCours.has(v));
   if (!c.length) return null;
   const d = (v: number) => Math.hypot(map.fiches[v].x - f.x, map.fiches[v].y - f.y);
   const baisse = (v: number) => (prixDecouverte(v).or ?? 0) > Math.min(prixDecouverteBase(v), REGARD.plancherOr);
