@@ -72,7 +72,7 @@ export class Mesures {
     const cle = `${e.id ?? e.t}`;
     if (this.fenetre === cle) return;
     this.fenetre = cle;
-    if (performance.now() - this.reussi.a < 3000 && !this.f.objectifsCaches.includes(this.reussi.titre)) this.f.objectifsCaches.push(this.reussi.titre);
+    if (document.querySelector(".objfete") && performance.now() - this.reussi.a < 3000 && !this.f.objectifsCaches.includes(this.reussi.titre)) this.f.objectifsCaches.push(this.reussi.titre);
     const texte = [e.t, e.tx, ...(e.o ?? []).map((o) => String(o[0]))].join(" ");
     this.lus += " " + texte;
     this.f.fenetres.push({ jour: this.jour(), id: cle, mots: mots(texte), options: e.o?.length ?? 0 });
