@@ -24,10 +24,12 @@ export const S08: Scenario = {
   maladie: {
     infectees: VILLAGES.map((region) => ({ region })), landes: [23, 47], remedes: 3,
     villages: VILLAGES.map((region) => ({ region, remedes: 3, habitants: 2, brulable: false })),
-    rythme: { mort: 75, contagion: 120, max: 3 }, apparitions: { premier: 100, tousLes: [80, 110], max: 2 },
+    recolte_lente: true, rythme: { mort: 75, contagion: 120, max: 3 }, apparitions: { premier: 100, tousLes: [80, 110], max: 2 },
   },
   objectifs: [
     { id: "villages", texte: "Soigner les deux villages de la plaine", categorie: "eco", mesure: { type: "soigner_villages", regions: VILLAGES }, action_attendue: "construction" },
+    // D319 (Thomas, 30/12) : un objectif d'économie par chapitre, « parce que sinon, on n'y pense pas forcément »
+    { id: "champs", texte: "Bâtir quatre Champs de blé dans la plaine", categorie: "eco", mesure: { type: "construit", id: "champs", but: 4 }, action_attendue: "construction" },
     { id: "cueillettes", texte: "Bâtir deux Herboristeries dans la plaine", categorie: "ter", mesure: { type: "cueillettes", but: 2 }, action_attendue: "construction" },
     { id: "age3", texte: "Atteindre l'Âge III", categorie: "eco", mesure: { type: "age", but: 3 }, action_attendue: "construction" },
   ],
@@ -96,6 +98,6 @@ export const S08: Scenario = {
   ],
   devoilement: [
     ...TOUT_OUVERT,
-    fiche("remede_court", "Le remède ne dure pas", "Un remède protège une région pendant deux mois, puis le mal revient. Un sablier vert-jaune sur la région montre le temps qui reste. Donnez un nouveau remède avant que le sablier soit vide.", { evenement: "c2_rechutes" }, "obj_sablier"),
+    fiche("remede_court", "Le remède ne dure pas", "Un remède protège maintenant une région pendant deux mois : un sablier vert-jaune y montre le temps qui reste. Ensuite, la région peut retomber malade.", { evenement: "c2_rechutes" }, "obj_sablier"),
   ],
 };

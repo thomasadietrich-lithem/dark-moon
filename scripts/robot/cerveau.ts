@@ -352,7 +352,7 @@ class Cerveau {
     // la Peur
     if (peur >= 20) mettre(this.balance.peur(peur), d.brasero(peur >= 45));
     // campagne 2 : une région infectée se soigne avant tout le reste
-    mettre(POIDS.survie, ...this.mal.soins(jour));
+    mettre(POIDS.survie, ...this.mal.soins());
     if (jeu.maladie?.maisonAbimee) mettre(POIDS.objectif, ...this.mal.maison());
     if (Object.keys(jeu.maladie?.infectees ?? {}).some((k) => d.possede(Number(k)))) mettre(POIDS.survie - 3, ...this.mal.cueillir(1));
     // une région en ruine se répare vite, une région abîmée quand on en a les moyens
@@ -475,7 +475,8 @@ class Cerveau {
 
   etat(): string {
     const j = this.p.jeu(), s = j.stocks, i = j.influence;
-    return `or ${Math.round(s.or)} pop ${Math.round(s.population)}/${j.logement()} nour ${Math.round(s.nourriture)} bois ${Math.round(s.bois)} bri ${s.argile} pie ${s.pierre} fer ${s.fer} | Peur ${Math.round(j.peur)} factions ${Math.round(i.aristocrates)}/${Math.round(i.miliciens)}/${Math.round(i.clerge)} | cases ${j.casesPossedees} esc ${j.escouades.length} bandes ${j.bataille.bandes.length} | ${this.p.objectifs()[j.objectif]?.id}`;
+    const m = j.maladie, mal = m ? ` | remèdes ${m.remedes} (${m.produits} faits) malades ${Object.keys(m.infectees).join(",") || "0"} landes ${Object.entries(m.landes).map(([l, n]) => `${l}:${n}${m.cueillettes[Number(l)] ? "H" : ""}${this.p.ennemiSur(Number(l)) ? "!" : ""}`).join(" ")}` : "";
+    return `or ${Math.round(s.or)} pop ${Math.round(s.population)}/${j.logement()} nour ${Math.round(s.nourriture)} bois ${Math.round(s.bois)} bri ${s.argile} pie ${s.pierre} fer ${s.fer} | Peur ${Math.round(j.peur)} factions ${Math.round(i.aristocrates)}/${Math.round(i.miliciens)}/${Math.round(i.clerge)} | cases ${j.casesPossedees} esc ${j.escouades.length} bandes ${j.bataille.bandes.length} | ${this.p.objectifs()[j.objectif]?.id}${mal}`;
   }
 }
 

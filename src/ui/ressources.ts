@@ -450,8 +450,10 @@ export class BarreRessources {
           c.fill.style.background = "";
           const jg = c.fill.parentElement!;
           const mal = Math.min(loges, e.sante?.malades ?? 0), ma = jg.querySelector<HTMLElement>(".ma")!, nm = c.el.querySelector<HTMLElement>(".nma")!;
-          ma.style.left = `${(100 * (loges - mal)) / tot}%`;
-          ma.style.width = `${(100 * mal) / tot}%`;
+          // jamais trop mince pour se voir
+          const part = mal ? Math.min((100 * loges) / tot, Math.max(14, (100 * mal) / tot)) : 0;
+          ma.style.left = `${(100 * loges) / tot - part}%`;
+          ma.style.width = `${part}%`;
           if (nm.dataset.n !== String(mal)) {
             nm.dataset.n = String(mal);
             nm.classList.toggle("on", mal > 0);

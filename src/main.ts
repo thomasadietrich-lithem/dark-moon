@@ -389,6 +389,7 @@ function majFactions(): void {
 const maladie = new Maladie({
   jeu: () => jeu, reglage: () => SC.maladie as ReglageMaladie | undefined, carte: map, jour: () => horloge.jour, ennemi: (id) => ennemiSur(id),
   recherche: (id) => !!arbre?.acquis.has(id),
+  bande: (id) => jeu.bataille.bandes.some((b) => b.tuile === id || b.vers === id) || jeu.bataille.combats.some((c) => c.tuile === id),
   regarder: (id) => cam.focus(map.fiches[id].x, map.fiches[id].y, Math.max(cam.zoom, 2)),
   notifier: (genre, titre, texte) => journal.ajouter(genre, titre, texte),
   sonner: (nom) => son.jouer(nom),

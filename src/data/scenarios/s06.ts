@@ -27,6 +27,8 @@ export const S06: Scenario = {
   },
   objectifs: [
     { id: "terres", texte: "Tenir six régions", categorie: "ter", mesure: { type: "regions", but: 6 }, action_attendue: "construction" },
+    // D319 (Thomas, 30/12) : un objectif d'économie par chapitre, « parce que sinon, on n'y pense pas forcément »
+    { id: "champs", texte: "Bâtir deux Champs de blé", categorie: "eco", mesure: { type: "construit", id: "champs", but: 2 }, action_attendue: "construction" },
     // D316 (Thomas, 30/12 : « le premier scénario doit vraiment être sur l'introduction des nouvelles mécaniques ») : une à la
     // fois, la recherche, l'Herboristerie, les remèdes, les Maisons (D305), les malades, puis soigner ou brûler
     { id: "recherche", texte: "Rechercher l'Herboristerie", categorie: "eco", mesure: { type: "recherche", id: "herboristerie1" }, action_attendue: "construction" },

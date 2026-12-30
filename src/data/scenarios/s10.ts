@@ -25,10 +25,12 @@ export const S10: Scenario = {
     // la Peur est haute dès le départ : ces deux régions se cachent
     infectees: [{ region: 9 }, { region: 16 }], landes: [4, 42], cueillettes: [4], remedes: 4, duree_remede: 60,
     maison_soins: { region: MAISON, batie: true }, cachettes: SEUILS[0],
-    rythme: { mort: 50, contagion: 80, max: 4 }, apparitions: { premier: 75, tousLes: [75, 110], max: 2 },
+    recolte_lente: true, rythme: { mort: 50, contagion: 80, max: 3 }, apparitions: { premier: 75, tousLes: [75, 110], max: 2 },
   },
   objectifs: [
     { id: "peur30", texte: "Ramener la Peur à 30 ou moins", categorie: "mil", mesure: { type: "peur_sous" }, action_attendue: "construction" },
+    // D319 (Thomas, 30/12) : un objectif d'économie par chapitre, « parce que sinon, on n'y pense pas forcément »
+    { id: "moulin", texte: "Rechercher le Moulin pour nourrir le bourg", categorie: "eco", mesure: { type: "recherche", id: "moulin1" }, action_attendue: "construction" },
     { id: "sains20", texte: "Atteindre 20 habitants en bonne santé", categorie: "eco", mesure: { type: "sains", but: 20 }, action_attendue: "construction" },
   ],
   objectif_final: "Soigner les trois régions malades du bourg",

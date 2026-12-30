@@ -57,6 +57,8 @@ export interface ReglageMaladie {
   rythme?: { mort: number; contagion: number; max?: number };
   /** Landes où une Herboristerie travaille déjà au départ. */
   cueillettes?: number[];
+  /** Le joueur peut ralentir la récolte (à partir du chapitre 2). */
+  recolte_lente?: boolean;
   /** Durée du remède dès le début du chapitre (après le jour des rechutes) ; absente : tout le chapitre. */
   duree_remede?: number;
   /** Région où se bâtit la maison de soins (chapitres 4 et 5) ; `batie` : elle est là dès le départ. */
@@ -125,11 +127,11 @@ export interface ContexteMaladie {
   gardee?: (id: number) => boolean;
 }
 export type FaitMaladie =
-  | { type: "mort" | "rechute" | "reveil" | "epuisee" | "cachee" | "trouvee" | "eteinte"; region: number }
+  | { type: "mort" | "reveil" | "epuisee" | "cachee" | "trouvee" | "eteinte"; region: number }
   | { type: "infection"; region: number; de?: number }
   | { type: "recolte"; region: number; n: number };
 
-export const prixSoin = (m: EtatMaladie, id: number): number => (!m.infectees[id] ? MALADIE.prolonger : m.villages[id] ?? MALADIE.soin);
+export const prixSoin = (m: EtatMaladie, id: number): number => m.villages[id] ?? MALADIE.soin;
 export const infectee = (m: EtatMaladie | undefined, id: number): boolean => !!m?.infectees[id];
 export const protegee = (m: EtatMaladie, id: number, jour: number): boolean => (m.protegees[id] ?? -1) > jour;
 
@@ -174,13 +176,9 @@ export function avancerMaladie(m: EtatMaladie, jour: number, c: ContexteMaladie)
       if (infecter(m, v, jour, c)) faits.push({ type: "infection", region: v, de: id });
     }
   }
-  // le remède ne protège plus : le mal revient (chapitre 3)
-  for (const [k, fin] of Object.entries(m.protegees)) {
-    const id = Number(k);
-    if (fin > jour) continue;
-    delete m.protegees[id];
-    if (m.dureeRemede > 0 && infecter(m, id, jour, c)) faits.push({ type: "rechute", region: id });
-  }
+  // le remède ne protège plus : la région peut retomber malade, mais ne retombe pas d'elle-même (D321, Thomas, 30/12 : « frustrant » ;
+  // redonner un remède à chaque région tous les deux mois était une corvée)
+  for (const [k, fin] of Object.entries(m.protegees)) if (fin <= jour) delete m.protegees[Number(k)];
   const ap = c.apparitions;
   if (ap && m.prochaine !== undefined && jour >= m.prochaine) {
     m.prochaine = jour + ap.tousLes[0] + Math.floor(c.alea() * (ap.tousLes[1] - ap.tousLes[0] + 1));
@@ -191,14 +189,15 @@ export function avancerMaladie(m: EtatMaladie, jour: number, c: ContexteMaladie)
     }
   }
   for (const [k, q] of Object.entries(m.cueillettes)) {
-    const id = Number(k), r = q.lente ? CUEILLETTE.lente : CUEILLETTE.rapide;
+    const id = Number(k), vide = (m.landes[id] ?? 0) <= 0, r = vide ? CUEILLETTE.epuisee : q.lente ? CUEILLETTE.lente : CUEILLETTE.rapide;
     if (c.occupee(id)) { q.prochaine = Math.max(q.prochaine, jour + 1); continue; }
-    if (jour < q.prochaine || (m.landes[id] ?? 0) <= 0) continue;
+    if (jour < q.prochaine) continue;
     q.prochaine = jour + r.jours;
     m.landes[id] = Math.max(0, m.landes[id] - r.use);
     m.remedes++;
     m.produits++;
     faits.push({ type: "recolte", region: id, n: 1 });
+    if (vide) continue;
     if (m.landes[id] <= 0) faits.push({ type: "epuisee", region: id });
     else if (r.reveil && c.alea() < r.reveil) faits.push({ type: "reveil", region: id });
   }
@@ -212,10 +211,10 @@ export function malades(m: EtatMaladie | undefined, aNous: (id: number) => boole
   return m ? nosMalades(m, aNous) * MALADIE.maladesParRegion : 0;
 }
 
-/** Soigne une région infectée, ou prolonge le remède d'une région encore protégée. */
+/** Soigne une région infectée. */
 export function soigner(m: EtatMaladie, id: number, jour: number): boolean {
   const n = prixSoin(m, id);
-  if (m.remedes < n || m.infectees[id]?.cachee || (!m.infectees[id] && !(m.dureeRemede > 0 && protegee(m, id, jour)))) return false;
+  if (m.remedes < n || !m.infectees[id] || m.infectees[id].cachee) return false;
   m.remedes -= n;
   guerir(m, id, jour);
   return true;

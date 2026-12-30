@@ -21,9 +21,11 @@ export const S07: Scenario = {
   recherches_bloquees: { ids: ["age3"] },
   // D314 (Thomas, 30/12 : « On a immédiatement des zones infectées sur la production de nourriture et de bois. Les gens meurent
   // immédiatement ») : au départ, seule l'argile est malade, avec de quoi la soigner ; premier mort trois mois après l'infection
-  maladie: { infectees: [{ region: 9 }], landes: [22, LANDE_FAMILLE], remedes: 2, rythme: { mort: 90, contagion: 150, max: 2 }, apparitions: { premier: 80, tousLes: [70, 100], max: 2 } },
+  maladie: { infectees: [{ region: 9 }], landes: [22, LANDE_FAMILLE], remedes: 2, recolte_lente: true, rythme: { mort: 90, contagion: 150, max: 2 }, apparitions: { premier: 80, tousLes: [70, 100], max: 2 } },
   objectifs: [
     { id: "cueillettes", texte: "Bâtir deux Herboristeries sur les landes du nord", categorie: "ter", mesure: { type: "cueillettes", but: 2 }, action_attendue: "construction" },
+    // D319 (Thomas, 30/12) : un objectif d'économie par chapitre, « parce que sinon, on n'y pense pas forcément »
+    { id: "moulin", texte: "Rechercher le Moulin pour moudre plus de grain", categorie: "eco", mesure: { type: "recherche", id: "moulin1" }, action_attendue: "construction" },
     { id: "remedes", texte: "Produire 10 remèdes à l'Herboristerie", categorie: "eco", mesure: { type: "remedes", but: 10 }, action_attendue: "construction" },
   ],
   objectif_final: "Éliminer les squelettes qui marchent sur la citadelle",
@@ -95,6 +97,6 @@ export const S07: Scenario = {
   ],
   devoilement: [
     ...TOUT_OUVERT,
-    fiche("lande_epuisee", "Une lande s'épuise", "Chaque récolte use la lande, et ses fruits jaunes disparaissent un à un sur la carte. Une lande sans fruits ne donne plus rien. Touchez l'Herboristerie pour ralentir la récolte et faire durer la lande.", { objectif: "remedes", moment: "debut" }, "lie_landes"),
+    fiche("lande_epuisee", "Une lande s'épuise", "Chaque récolte use la lande, et ses fruits jaunes disparaissent un à un sur la carte. Une lande sans fruits ne donne presque plus rien. Touchez l'Herboristerie pour ralentir la récolte et faire durer la lande.", { objectif: "remedes", moment: "debut" }, "lie_landes"),
   ],
 };

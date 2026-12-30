@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { avancerMaladie, bruler, infecter, maladieNeuve, prixSoin, rechuter, soigner, trouver, type ContexteMaladie, type ReglageMaladie } from "../src/core/maladie";
+import { avancerMaladie, bruler, infecter, maladieNeuve, rechuter, soigner, trouver, type ContexteMaladie, type ReglageMaladie } from "../src/core/maladie";
 import { CUEILLETTE, MALADIE } from "../src/data/maladie";
 import { CAMPAGNE_2, chapitreDe, MISSIONS, missionSuivante, scenarioDe } from "../src/data/missions";
 
@@ -62,23 +62,27 @@ test("soigner coûte des remèdes ; avant les rechutes la région ne retombe jam
   assert.equal(infecter(m, 2, 5000, ctx()), false);
 });
 
-test("après le jour des rechutes, un remède tient sa durée, puis le mal revient ; le prolonger coûte moins cher", () => {
+test("après le jour des rechutes, un remède protège sa durée ; ensuite la région peut retomber malade, mais pas d'elle-même (D321)", () => {
   const m = maladieNeuve({ landes: [5], remedes: 9 }, 0);
   rechuter(m, [1, 2, 3], 10, 60);
   assert.ok(soigner(m, 1, 10));
-  assert.equal(prixSoin(m, 1), MALADIE.prolonger);
-  assert.ok(soigner(m, 1, 60), "prolongé avant la fin");
-  assert.ok(!avancerMaladie(m, 100, ctx({ voisins: () => [] })).some((x) => x.type === "rechute"));
-  assert.ok(avancerMaladie(m, 120, ctx({ voisins: () => [] })).some((x) => x.type === "rechute" && x.region === 1));
+  assert.equal(soigner(m, 1, 20), false, "rien à redonner");
+  assert.equal(infecter(m, 1, 69, ctx()), false);
+  avancerMaladie(m, 70, ctx({ rythme: { mort: 0, contagion: 0 } }));
+  assert.ok(!m.infectees[1]);
+  assert.ok(infecter(m, 1, 71, ctx()));
 });
 
-test("une lande vidée ne donne plus rien ; une seule suffit aux 10 remèdes du chapitre 2", () => {
+test("une lande vidée ne donne presque plus rien ; une seule suffit aux 10 remèdes du chapitre 2", () => {
   const m = maladieNeuve({ landes: [5] }, 0);
   m.cueillettes[5] = { prochaine: 0 };
-  for (let j = 0; j < 1000; j++) avancerMaladie(m, j, ctx());
+  for (let j = 0; m.landes[5] > 0; j++) avancerMaladie(m, j, ctx());
   assert.equal(m.landes[5], 0);
   assert.equal(m.produits, CUEILLETTE.fruits / CUEILLETTE.rapide.use);
   assert.ok(m.produits >= 10);
+  const avant = m.produits;
+  avancerMaladie(m, 1000, ctx());
+  assert.equal(m.produits, avant + 1, "une lande vidée donne encore un remède de temps en temps");
   const s = maladieNeuve({ landes: [5] }, 0);
   s.cueillettes[5] = { prochaine: 0 };
   avancerMaladie(s, 100, ctx({ occupee: () => true }));

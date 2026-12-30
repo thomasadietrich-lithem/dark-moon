@@ -68,12 +68,13 @@ export class Mal {
   }
 
   /** Les soins du jour, hors objectif : les plus anciennes infections d'abord. */
-  soins(jour: number): (Envie | null)[] {
+  soins(): (Envie | null)[] {
     const e = this.p.jeu().maladie;
     if (!e) return [];
     const l = Object.entries(e.infectees).map(([k, i]) => ({ id: Number(k), i })).filter((x) => this.d.possede(x.id)).sort((a, b) => a.i.depuis - b.i.depuis);
     // un remède qui s'achève se renouvelle avant la rechute
-    const fin = Object.entries(e.protegees).filter(([k, f]) => this.d.possede(Number(k)) && f - jour < 12).map(([k]) => this.geste(this.bouton(Number(k), "Redonner un remède"), `redonner un remède à ${k}`));
-    return [...fin, ...l.map(({ id }) => this.geste(this.bouton(id, "Soigner la région"), `soigner ${id}`))];
+    // la fin du chapitre demande des soins précis : les remèdes y passent d'abord
+    const vise = l.filter(({ id }) => e.rechutees.includes(id));
+    return (vise.length ? vise : l).map(({ id }) => this.geste(this.bouton(id, "Soigner la région"), `soigner ${id}`));
   }
 }
