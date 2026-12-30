@@ -196,7 +196,9 @@ export class Controle {
     }
     document.querySelectorAll<HTMLElement>('.res button[data-k]').forEach((b) => {
       const k = b.dataset.k ?? "", a = (AGE_STOCK as Record<string, number>)[k];
-      if (a && a > jeu.age && b.style.display !== "none" && ((jeu.stocks as Record<string, number>)[k] ?? 0) < 1) this.signaler("ressource_trop_tot", "barre:" + k, `${k} montré dans la barre à l'âge ${jeu.age}, exploitable à l'âge ${a}`);
+      const n = (jeu.stocks as Record<string, number>)[k] ?? 0;
+      if (a && a > jeu.age && n >= 1) this.signaler("ressource_trop_tot", "stock:" + k, `${Math.floor(n)} ${k} possédé à l'âge ${jeu.age}, exploitable à l'âge ${a} (gain trop tôt)`);
+      if (a && a > jeu.age && b.style.display !== "none") this.signaler("ressource_trop_tot", "barre:" + k, `${k} montré dans la barre à l'âge ${jeu.age}, exploitable à l'âge ${a}`);
     });
   }
   private luneNoire(jour: number): void {

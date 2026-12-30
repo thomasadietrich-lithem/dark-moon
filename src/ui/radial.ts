@@ -611,6 +611,8 @@ export class MenuCirculaire {
   private prix(c: Choix): { el: HTMLDivElement; ok: boolean } {
     const px = document.createElement("div");
     px.className = "px";
+    // D315 (30/12) : rien de payé avant l'âge requis, donc pas de prix montré (il citerait une ressource encore masquée)
+    if (c.age) return { el: px, ok: false };
     const st = this.stocks();
     let ok = true;
     for (const k of STOCKS) {

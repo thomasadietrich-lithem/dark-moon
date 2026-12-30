@@ -1,6 +1,8 @@
 # Journal des versions
 
 ## Prochain export
+- D315 (suite) : le compteur d'une ressource n'apparaît jamais avant l'âge qui l'exploite, même avec du stock ; la roue ne montre plus de prix pour ce qui attend un âge ; essai sur les prix des recherches ; le robot signale tout gain reçu trop tôt.
+- D328 : voile « Chargement de la carte… » pendant le rechargement d'un changement d'île (le menu ne s'affiche plus entre les deux).
 - D300 : un objectif ne se réalise plus derrière une fenêtre ouverte (événement, menu, roue) ; sa jauge pleine se montre après la fermeture, puis « Accompli ! ».
 - D311 : sur une lande maudite qui est aussi un foyer, la pastille de la mandragore se pose au-dessus du tas d'os au lieu de le recouvrir.
 - D285 (suite) : une bande attirée après la mi-chemin ne saute plus sur une de nos régions (combat ouvert dans la mauvaise région, 1 fois sur 428).

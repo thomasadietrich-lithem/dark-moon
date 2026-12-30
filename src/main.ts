@@ -3373,7 +3373,7 @@ function etatEco(): EtatEco {
   // Thomas (2026-12-23, mission 3 : « trop de ressources en bas à droite », après C512) : en campagne, une ressource
   // absente de la carte et sans stock ne prend pas de place dans la barre
   // D315 : une ressource que l'âge ne permet pas encore d'exploiter reste masquée tant qu'on n'en a aucune
-  const absentes = new Set(STOCKS.filter((k) => (jeu.stocks[k] ?? 0) < 1 && (AGE_STOCK[k] > jeu.age || (!surLaCarte(k) && !debloque.has(k)))));
+  const absentes = new Set(STOCKS.filter((k) => AGE_STOCK[k] > jeu.age || ((jeu.stocks[k] ?? 0) < 1 && !surLaCarte(k) && !debloque.has(k))));
   return { malus: jeu.malusProduction(), alertes: alertesReserves(), absentes, stocks: jeu.stocks, hiver: dev.etat("hiver") === "cache" ? new Set() : jeu.manqueHiver(), logement: jeu.logement(), sources: jeu.sources(), capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: conso, batiments, moisActuel: moisDu(horloge.jour), chaqueMois, depenses: jeu.depensesAn(), maisons: jeu.base.maisons, sante, parBatiment };
 }
 
