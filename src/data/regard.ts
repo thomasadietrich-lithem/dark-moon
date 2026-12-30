@@ -5,7 +5,7 @@
  */
 export const REGARD = {
   /** Jours de présence pour 1 or de moins. */
-  joursParOr: 3,
+  joursParOr: 6,
   /** Jamais moins que ce prix (D76 : la patrouille allait jusqu'à la gratuité, l'Éclaireur ne servait plus). */
   plancherOr: 2,
   /** Lentille : celle des éclaireurs (20 % d'une case) à cette taille, cette opacité sur la brume ; tour complet (s). */
