@@ -137,7 +137,7 @@ export class Mesures {
       let x = this.f.infections.find((y) => y.region === r && y.fin === null);
       if (!x) this.f.infections.push(x = { region: r, ressource: this.p.map().fiches[r].ressource ?? null, jour, mort: null, soin: null, fin: null });
       const roue = this.p.choixPour(r).flatMap((c: Choix) => c.sous ?? [c]);
-      if (x.soin === null && roue.some((c) => c.nom === "Soigner la région" && !c.bloque)) x.soin = jour - x.jour;
+      if (x.soin === null && roue.some((c) => c.nom === "Soigner" && !c.bloque)) x.soin = jour - x.jour;
       this.noterChoix("région infectée", roue);
     }
     const bat = [...this.p.jeu().batiments.keys()].filter((r) => this.aNous(r) && r !== this.p.map().citadelle).length;

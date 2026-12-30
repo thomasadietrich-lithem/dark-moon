@@ -41,7 +41,7 @@ export class Mal {
   soigner(id: number): (Envie | null)[] {
     const m = this.p.jeu().maladie, map = this.p.map();
     if (!m || !m.infectees[id]) return [];
-    const c = this.geste(this.bouton(id, "Soigner la région"), `soigner ${id}`);
+    const c = this.geste(this.bouton(id, "Soigner"), `soigner ${id}`);
     if (c) return [c];
     const pres = this.d.possede(id) || map.voisinsTerre(id).some((v) => this.d.possede(v));
     const v = pres ? null : map.voisinsTerre(id).filter((x) => !(x in m.landes) && !m.infectees[x]).map((x) => this.d.versCase(x, true, true)).find((e) => e !== null) ?? null;
@@ -75,6 +75,6 @@ export class Mal {
     // un remède qui s'achève se renouvelle avant la rechute
     // la fin du chapitre demande des soins précis : les remèdes y passent d'abord
     const vise = l.filter(({ id }) => e.rechutees.includes(id));
-    return (vise.length ? vise : l).map(({ id }) => this.geste(this.bouton(id, "Soigner la région"), `soigner ${id}`));
+    return (vise.length ? vise : l).map(({ id }) => this.geste(this.bouton(id, "Soigner"), `soigner ${id}`));
   }
 }

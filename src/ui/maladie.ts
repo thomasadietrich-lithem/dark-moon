@@ -178,7 +178,7 @@ export class Maladie {
     }];
     const n = prixSoin(m, id), manque = m.remedes < n;
     const l: Choix[] = [{
-      picto: "remede", nom: tr("Soigner la région"), detail: tr(m.dureeRemede > 0 ? "Protégée deux mois." : "Guérie pour de bon."),
+      picto: "remede", nom: tr("Soigner"), detail: tr(m.dureeRemede > 0 ? "Protégée deux mois." : "Guérie pour de bon."),
       duree: 0, sansDuree: true, prix: {}, action: tr("Soigner"), remedes: { n, a: m.remedes },
       bloque: manque ? tr("Pas assez de remèdes") : undefined, gris: manque,
       valider: () => {
@@ -194,7 +194,7 @@ export class Maladie {
     }];
     if (this.village(id)?.brulable === false) return l;
     l.push({
-      picto: "incendie", nom: tr("Brûler la région"), detail: tr("Tout y est détruit. La Peur monte fortement."),
+      picto: "incendie", nom: tr("Brûler"), detail: tr("Tout y est détruit. La Peur monte fortement."),
       duree: 0, sansDuree: true, prix: {}, action: tr("Brûler"),
       valider: () => {
         if (!bruler(m, id)) return;
