@@ -11,6 +11,7 @@ import {
   BIOMES_CITADELLE, CAMPAGNE_LIBRE, DEPART_AGE, EXIGENCES, FINAUX, GRAINE_MAX, NIVEAUX, PLAFONDS, POIDS_AGE, RECHERCHE_RESSOURCE, HISTOIRES,
   RESSOURCE_AGE, TERRAINS, TEXTES_OBJECTIFS, type Terrain,
   type CaseDepart,
+  CONTACT_LIBRE,
 } from "../data/generation";
 import { RESERVE } from "../data/scenarios/reserve";
 import { S01, type Scenario } from "../data/scenarios/s01";
@@ -240,6 +241,8 @@ function genererBase(graine: number, terrains: Terrain[], brute?: Trame): Partie
     fermees_jusqu_a: undefined,
     regions_visibles: [...visibles].sort((a, b) => a - b),
     saisons: { mode: "normal", debut_jour: debut },
+    // D330 : la paix de la première année couvrait presque toute une partie libre : de petites bandes viennent, selon le niveau
+    ...CONTACT_LIBRE[niveauDe(graine)],
     carte: [{ el: "base", x: Math.round(t.cases[citadelle].x / 0.8), y: Math.round(t.cases[citadelle].y / 0.8), region: citadelle }],
     depart: stocks,
     base_depart: { citadelle: dep.citadelle, maisons: dep.maisons },
@@ -315,6 +318,7 @@ function poserTrame(sc: Scenario, tr: Trame, rng: Rng, roles: Record<string, num
     for (const k of ["a", "m", "c"] as const) if (d.influence[k] !== undefined) inf[k] = Math.max(0, d.influence[k]! + niv.influence);
   }
   if (d?.peur !== undefined) x.peur_depart = d.peur;
+  if (d?.contact_jours !== undefined) x.contact_jours = d.contact_jours;
   // D243 : un objectif « Maisons III » doit rester à faire, quel que soit l'âge tiré
   if (d?.maisons !== undefined) x.base_depart = { ...(x.base_depart as Record<string, number>), maisons: d.maisons };
   // cordeau : tout ce qui est à plus de N pas de la citadelle reste fermé (sauf les cases des rôles)

@@ -161,3 +161,12 @@ test("partir en hiver et exode : le départ change, et le premier mois est bien 
   j.avance(0.5);
   assert.equal(j.historique.length, 1, "décembre se paie au 1er janvier");
 });
+
+test("D330 : une partie libre a sa petite bande de contact, et une longue route ne part jamais en hiver", () => {
+  for (let g = 5001; g < 5600; g++) {
+    const p = genererPartie(g), sc = p.scenario as { contact_des?: number; contact_jours?: number; variateurs?: string[] };
+    assert.equal(sc.contact_des, 0, `graine ${g}`);
+    assert.ok(sc.contact_jours! >= 45 && sc.contact_jours! <= 120, `graine ${g}`);
+    if (p.trame === "deux_moities") { assert.equal(sc.contact_jours, 55); assert.ok(!sc.variateurs?.includes("partir_hiver"), `graine ${g}`); }
+  }
+});

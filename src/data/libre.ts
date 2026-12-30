@@ -32,7 +32,7 @@ export const GRAVURES_LIBRE = ["rats", "horde", "conseil", "guetteur", "lac", "v
 
 /** Mode admin (D40) : exemples montrés par intrigue, graines essayées pour les trouver, jours du calendrier. */
 export const EXEMPLES_TIRAGE = 6;
-export const ESSAIS_TIRAGE = 80;
+export const ESSAIS_TIRAGE = 100;
 export const JOURS_CALENDRIER = 7;
 /** Mode admin : nombre de graines essayées pour en trouver une de l'intrigue choisie (une sur douze environ). */
 export const ESSAIS_HASARD = 400;

@@ -43,7 +43,7 @@ export const SANS_SABLIER = new Set(["m5:tenir", "m5:reserve80", "m5:peur30"]);
 export const TEMPS_LIBRE: Record<string, Temps> = {
   // D243 (2026-12-28) : toutes les trames remesurées au robot moyen, 6 à 8 parties chacune
   rg_audiences: [195, 275, 405], rg_taxe: [25, 35, 50], rg_age: [145, 205, 300], rg_coffre: [105, 150, 220], rg_garenne: [70, 100, 150], "regence:final": [80, 110, 165],
-  dm_route: [210, 300, 440], dm_embuscade: [65, 95, 140], dm_feux: [65, 95, 135], dm_champ: [40, 55, 80], dm_maisons: [35, 50, 75], "deux_moities:final": [65, 95, 140],
+  dm_route: [160, 225, 330], dm_embuscade: [65, 95, 140], dm_feux: [65, 95, 135], dm_champ: [40, 55, 80], dm_maisons: [35, 50, 75], "deux_moities:final": [65, 95, 140],
   tb_ble: [25, 35, 50], tb_reserve: [120, 175, 255], tb_camp: [30, 40, 60], tb_pop: [60, 90, 130], tb_garder: [80, 115, 170], "bouches:final": [110, 155, 230],
   pp_armes: [25, 35, 50], pp_ferme: [30, 40, 60], pp_village: [70, 100, 150], pp_feux: [195, 280, 410], pp_bourg: [65, 95, 135], "pays_perdu:final": [145, 205, 300],
   in_cabane: [25, 35, 55], in_peur: [140, 200, 290], in_nids: [90, 130, 190], in_taxe: [25, 35, 50], in_bois: [75, 110, 160], "insomnie:final": [95, 135, 195],
@@ -68,7 +68,7 @@ export const TRAMES_A_MESURER = new Set<string>([]);
 export const JOURS_REFERENCE_CAMPAGNE: Record<number, number> = { 1: 370, 2: 420, 3: 385, 4: 740, 5: 1230, 6: 650, 7: 380, 8: 480 };
 // D68 (2026-12-24) : remesurées après les nouveaux objectifs 
 // D96 (Thomas, 2026-12-25 : « l'objectif 30 pop est extrêmement long ») : 25 habitants, 3 par région ; bouches remesurée
-export const JOURS_REFERENCE_LIBRE: Record<string, number> = { regence: 580, deux_moities: 435, bouches: 440, pays_perdu: 495, insomnie: 430, course: 470, partage: 425, tour: 500, dette: 530, village: 340, cordeau: 510, porte: 455, fer_morts: 635 };
+export const JOURS_REFERENCE_LIBRE: Record<string, number> = { regence: 580, deux_moities: 410, bouches: 440, pays_perdu: 495, insomnie: 430, course: 470, partage: 425, tour: 500, dette: 530, village: 340, cordeau: 510, porte: 455, fer_morts: 635 };
 export const JOURS_REFERENCE_DEFAUT = 540;
 export const PAS_ETOILE = 0.2;
 /**
