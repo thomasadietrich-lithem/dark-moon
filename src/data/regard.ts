@@ -11,5 +11,7 @@ export const REGARD = {
   /** Lentille : celle des éclaireurs (20 % d'une case) à cette taille, cette opacité sur la brume ; tour complet (s). */
   taille: 0.6,
   opacite: 0.6,
+  /** Terrain vu dans le verre (l'Éclaireur : 0,7 sur une fausse piste, 0,8 sur la bonne région). */
+  net: 0.75,
   tour: 9,
 };

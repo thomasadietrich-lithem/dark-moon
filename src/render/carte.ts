@@ -1786,9 +1786,21 @@ export class AnimatedMap {
       const [ax, ay] = pts[i % n], [bx, by] = pts[(i + 1) % n];
       const x = ax + (bx - ax) * q, y = ay + (by - ay) * q;
       // Thomas (30/12 16 h 04 : « Fait passer la lentille en transparence à travers les nuages, et vérifie que c'est la
-      // même lentille en plus petite ») : la lentille des éclaireurs, plus petite, à demi fondue dans la brume ; le
-      // verre reste vide (rien de la région ne se dévoile)
+      // même lentille en plus petite ») : la lentille des éclaireurs, plus petite, à demi fondue dans la brume
       const r = this.largeurCase() * 0.2 * REGARD.taille;
+      // Thomas (30/12 17 h 29 : « faut juste qu'on puisse voir à travers les nuages ») : dans le verre, la brume s'efface
+      // et le terrain de la région se voit, comme sous la lentille de l'Éclaireur ; seulement dans cette région (jamais
+      // une voisine grisée ou fermée), seulement le sol peint (ni troupes, ni lieux) ; rien ne reste après son passage
+      const sais = (Object.entries(this.poids) as [Saison, number][]).sort((a, b) => b[1] - a[1])[0][0];
+      const sol = this.sols.get(sais) ?? this.sols.get("ete"), bord = this.contourCase(id);
+      if (sol && bord.length > 3) {
+        g.save();
+        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip();
+        g.beginPath(); bord.forEach(([bx2, by2], k) => (k ? g.lineTo(bx2, by2) : g.moveTo(bx2, by2))); g.closePath(); g.clip();
+        g.globalAlpha = REGARD.net;
+        g.drawImage(sol, 0, 0, MW, MH);
+        g.restore();
+      }
       g.save();
       g.globalAlpha = REGARD.opacite;
       this.lentille(g, x, y, r, px);
