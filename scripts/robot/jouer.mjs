@@ -118,6 +118,7 @@ async function jouer(quoi, graine) {
       console.log([...b.journal, ...lignes].map((l, i) => ({ l, i })).sort((x, y) => j(x.l) - j(y.l) || x.i - y.i).map((x) => x.l).join("\n"));
     }
     if (regent) b.bilan.regent = await page.evaluate(() => { const j = window.darkmoon.jeu(); return { regent: j.regent, morts: j.escouades.filter((e) => e.mort).length, escouades: j.escouades.length, pisteurs: j.pisteurs, or: Math.round(j.stocks.or) }; }).catch(() => null);
+    for (const x of b.bilan.frustration?.points ?? []) console.log(`FRUSTRANT mission ${quoi}, graine ${graine} : ${x}`);
     console.log(`TABLEAU ${JSON.stringify(b.bilan)}`);
     return b.bilan;
   } finally {

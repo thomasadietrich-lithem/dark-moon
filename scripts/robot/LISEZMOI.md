@@ -41,3 +41,14 @@ Une défaite ne prouve pas qu'une mission est impossible. Une victoire prouve qu
 - **Trajets (C576)** : `npm run controle` vérifie aussi, sur les missions 1 à 5 et 6 parties libres, que les trajets d'escouade ne passent ni sur l'eau hors d'un pont, ni en barque sans la recherche, ni sous la brume, et suivent l'axe des ponts (4 px au plus). Un défaut bloque la mise en ligne. Code : scripts/robot/trajets.mjs.
 - **Tirages** (D190) : `npm run controle` lance 18 parties libres depuis le mode admin et l'écran des parties du jour ; la partie et le parchemin doivent être ceux de l'intrigue choisie.
 - **Croisements** (Thomas, 23/12 18 h 06) : `npm run controle` lance aussi des centaines de rencontres entre une escouade et une bande (face à face, case traversée, sens inverse, bande qui entre pendant le départ). Deux troupes qui se touchent sans combat bloquent la mise en ligne ; seul le repli d'un combat engagé est permis. Code : scripts/robot/croisements.mjs.
+
+## Ce qui est frustrant (D321)
+
+Gagner ne prouve pas qu'un chapitre est agréable. `frustration.ts` relève à chaque partie, sans rien changer au jeu : le premier
+mort, les morts dont la cause n'est pas écrite à l'écran, celles qui arrivent avant qu'on puisse soigner, la courbe du mal mois par
+mois, le nombre de choix et la longueur de leurs textes, les nouveautés des dix premiers jours et celles que rien n'explique, les
+objectifs réussis derrière une fenêtre, l'attente sans geste, les ressources montrées avant l'âge qui les exploite. Chaque point
+sort sur une ligne « FRUSTRANT ». Les seuils (`SEUILS_FRUSTRATION`) sont des hypothèses.
+
+Le robot ne voit ni la laideur ni les collisions peintes sur la carte (étiquettes, ponts, couleur des routes, vitesse d'une
+animation) : `telephone.mjs` photographie la partie au format téléphone, et quelqu'un doit regarder ces images.
