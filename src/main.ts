@@ -42,6 +42,7 @@ import { Atelier } from "./ui/atelier";
 import { adminActif } from "./ui/admin";
 import { Horloge, VITESSES, poids, nuitDeLune, ecartPleineLune, estLuneDeSang, CYCLE_LUNE, moisDu, MOIS, REGLAGES, saisonDu, prochaineLuneDeSang, SANG_DATE, pleineLuneDes, anneeDu, moisHiver, JOURS_AN, JOURS_MOIS, DEBUT_SAISON } from "./core/calendrier";
 import { Ambiance } from "./render/nuit";
+import { BordPeur } from "./ui/bord_peur";
 import { Bandeau, SVG } from "./ui/bandeau";
 import { ArbreTechno, dureeRecherche } from "./ui/arbre";
 import { Son } from "./audio/son";
@@ -210,6 +211,8 @@ const vignetteSang = document.createElement("div");
   vignetteSang.className = "vsang";
   document.body.appendChild(vignetteSang);
 }
+/** D336 : ombre qui bat au bord de l'écran quand la Peur est haute. */
+const bordPeur = new BordPeur();
 let bandeau: Bandeau | null = null;
 let arbre: ArbreTechno | null = null;
 let menu: Menu | null = null;
@@ -2439,6 +2442,7 @@ function draw(): void {
   if (imageMesuree) mesurePerf.image(dt);
   suivrePerf(dt);
   journal.visible(phase === "carte" && !menu?.affiche && !(atelier && atelier.mode !== "jeu"));
+  bordPeur.maj(dev.actif("peur") ? jeu.peur : 0, phase === "carte" && !menu?.affiche && !(atelier && atelier.mode !== "jeu"), horloge.enPause);
   // C177 (Thomas, 2026-12-18 22 h 33) : menu ouvert = aucune fenêtre de la partie par-dessus ou à côté
   document.body.classList.toggle("menuOn", !!menu?.affiche);
   document.body.classList.toggle("menuon", !!menu?.affiche);

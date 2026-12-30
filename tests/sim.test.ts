@@ -14,6 +14,7 @@ import "./guide.test";
 import "./eclaircies.test";
 import "./maladie.test";
 import "./campagne2.test";
+import "./bord_peur.test";
 import "./variateurs.test";
 import "./rythme_trames.test";
 import "./rangs.test";
