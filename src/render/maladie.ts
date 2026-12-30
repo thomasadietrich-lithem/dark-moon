@@ -88,7 +88,7 @@ function volets(g: Ctx): void {
 ajouterPictos({ main_tachee: main, mandragore, remede, herboristerie, fermer, maison_soins: maisonSoins, volets });
 
 /** Ce que le dessin demande à la carte. */
-export interface CarteMaladie { fiches: { x: number; y: number }[]; hidden: Set<number>; contourCase(id: number): [number, number][]; regionAt(x: number, y: number): number | null }
+export interface CarteMaladie { fiches: { x: number; y: number }[]; hidden: Set<number>; foyersOs?: Map<number, unknown>; contourCase(id: number): [number, number][]; regionAt(x: number, y: number): number | null }
 
 /** Bruit doux entre 0 et 1, le même à chaque partie (dessin seulement). */
 function bruit(x: number, y: number): number {
@@ -192,9 +192,11 @@ export class RenduMaladie {
       if (m.dureeRemede > 0 && fin < JAMAIS && !this.carte.hidden.has(id)) this.sablier(g, f.x + 26 * px, f.y - 24 * px, px, Math.max(0, Math.min(1, (fin - jour) / m.dureeRemede)));
     }
     for (const [k, reste] of Object.entries(m.landes)) {
-      const id = Number(k), f = this.carte.fiches[id];
+      const id = Number(k), f0 = this.carte.fiches[id];
       if (this.carte.hidden.has(id) || reste <= 0 || enChantier.has(id)) continue;
       const q = m.cueillettes[id], R = 17 * px;
+      // D311 (Thomas, 30/12) : sur une case foyer, le tas d'os occupe le centre ; la mandragore se pose au-dessus
+      const f = this.carte.foyersOs?.has(id) ? { x: f0.x, y: f0.y - 30 - R } : f0;
       rond(g, f.x, f.y, R + 1.5 * px, "rgba(10,8,16,0.55)"); rond(g, f.x, f.y, R, "rgba(26,22,36,0.95)");
       g.lineWidth = 2.4 * px;
       g.strokeStyle = q ? "rgba(250,196,44,0.35)" : FRUIT;
