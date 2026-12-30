@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import "./age_ressources.test";
 import "./libre.test";
 import "./personnages_libres.test";
 import "./morts.test";
@@ -12,6 +13,7 @@ import "./lieu_evenement.test";
 import "./guide.test";
 import "./eclaircies.test";
 import "./maladie.test";
+import "./campagne2.test";
 import "./variateurs.test";
 import "./rythme_trames.test";
 import "./rangs.test";
@@ -1824,6 +1826,31 @@ test("D285 : une bande attirée en marche tourne aussitôt vers l'escouade, à t
   f.dort = false; f.vers = 7; f.depart = 0; f.arrivee = 6;
   assert.ok(B4.provoquer(f, 9, 4, eauCarte));
   assert.equal(f.tuile, 6); assert.equal(f.vers, 9, "pas de raccourci par l'eau");
+});
+
+test("D285 : attirée après la mi-chemin vers une de nos régions, elle ne saute pas l'arrivée (pas de case tenue traversée)", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  // ligne 0-11, nos régions 0 à 5 ; la bande va de 6 vers 5 (à nous), aux deux tiers ; l'escouade est en 4
+  const carte = { voisins: (id: number) => [id - 1, id + 1].filter((x) => x >= 0 && x < 12), possede: (id: number) => id <= 5, distance: (a: number, b: number) => Math.abs(a - b), citadelle: 0 };
+  const B = new Bataille();
+  const b = B.ajouterBande("morts", 1, 6, 0);
+  b.dort = false; b.vers = 5; b.depart = 0; b.arrivee = 6;
+  const e = { id: 1, tuile: 4, pv: 50, pvMax: 50, xp: 0 };
+  B.provoquer(b, 4, 4, carte, [e]);
+  assert.notEqual(b.tuile, 5, "elle n'est pas posée d'un coup sur notre région 5");
+  // une escouade va vers la région d'arrivée (libre, pas à nous) : même chose
+  const carte2 = { ...carte, possede: (id: number) => id <= 3 };
+  const B2 = new Bataille();
+  const c = B2.ajouterBande("morts", 1, 6, 0);
+  c.dort = false; c.vers = 5; c.depart = 0; c.arrivee = 6;
+  B2.provoquer(c, 4, 4, carte2, [{ id: 1, tuile: 4, pv: 50, pvMax: 50, xp: 0 }, { id: 2, tuile: 3, vers: 5, pv: 50, pvMax: 50, xp: 0 }]);
+  assert.notEqual(c.tuile, 5, "la rencontre avec l'escouade qui va en 5 reste possible");
+  // arrivée libre : elle repart bien de l'arrivée, aussitôt
+  const B3 = new Bataille();
+  const d = B3.ajouterBande("morts", 1, 6, 0);
+  d.dort = false; d.vers = 5; d.depart = 0; d.arrivee = 6;
+  assert.ok(B3.provoquer(d, 4, 4, carte2, [{ id: 1, tuile: 4, pv: 50, pvMax: 50, xp: 0 }]));
+  assert.equal(d.tuile, 5); assert.equal(d.vers, 4); assert.equal(d.depart, 4);
 });
 
 test("D285 : on peut attirer une deuxième bande vers la même escouade", async () => {

@@ -12,6 +12,7 @@ import { Mal } from "./mal";
 import { Balance, POIDS, RARES, type Pesee } from "./choix";
 import { Chrono, type Durees } from "./chrono";
 import { Controle } from "./regles";
+import { Mesures, type Frustration } from "./frustration";
 import { etoilesFin } from "../../src/core/jeu";
 import { joursReference } from "../../src/core/sablier";
 import type { Evenement } from "../../src/data/scenarios/s01";
@@ -24,7 +25,7 @@ export interface Bilan {
   /** D99 : étoiles de fin et ce qui en retire (durée, Peur, morts comptés, sabliers). */
   etoiles?: { n: number; jours: number; reference: number; peur: number; morts: number; imposes: number; sabliers: number; causes?: Record<string, number> };
   scenario: string; graine: number; profil: string; issue: "victoire" | "défaite" | "pas fini"; cause: string | null;
-  jours: number; objectif: number; objectifs: number; bloque: string | null; peur: number; peurMax: number; population: number; morts: number;
+  jours: number; objectif: number; objectifs: number; bloque: string | null; peur: number; peurMax: number; population: number; morts: number; mal?: { malades: number; morts: number; premierMort: number | null; sansRemede: number };
   /** Terres tenues à la fin, et règles en plus de la partie libre. */
   terres: number; variateurs: string[];
   escouadesPerdues: number; gestes: number; etapes: Record<string, number>; causesPeur: Record<string, number>;
@@ -44,6 +45,8 @@ export interface Bilan {
   /** Minutes réelles estimées pour un joueur (chrono.ts), en tout, par poste et par objectif. */
   minutes: Durees;
   factions: Record<string, number>;
+  /** D321 : ce qu'un joueur trouverait frustrant. */
+  frustration: Frustration;
 }
 
 class Cerveau {
@@ -66,6 +69,7 @@ class Cerveau {
   private stats = [{ bandesMax: 0, cranes: new Map<number, number>() }, { bandesMax: 0, cranes: new Map<number, number>() }];
   private balance: Balance;
   private chrono: Chrono;
+  private mesures: Mesures;
   private moisExplique = -1;
   private escVues = 0;
   private escPerdues = 0;
@@ -86,12 +90,14 @@ class Cerveau {
     this.armee = new Armee(p, profil, noter);
     this.controle = new Controle(p);
     this.chrono = new Chrono(p, profil.nom);
+    this.mesures = new Mesures(p);
     // le robot lit la fiche au moment où elle s'ouvre
     const f = p.evenement();
     if (f) {
       const ouvrir = f.ouvrir.bind(f);
       f.ouvrir = (e, sur, choisir, refermer) => {
         this.courant = e;
+        this.mesures.fenetreOuverte(e as unknown as Parameters<Mesures["fenetreOuverte"]>[0]);
         ouvrir(e, sur, choisir, refermer);
       };
     }
@@ -100,6 +106,7 @@ class Cerveau {
   private noter(s: string): void {
     this.gestes++;
     this.chrono?.geste(s);
+    this.mesures?.agir();
     this.journal.push(`j${Math.round(this.p.horloge().jour - this.p.jeu().debutPartie)} ${s}`);
   }
 
@@ -111,6 +118,7 @@ class Cerveau {
   image(): void {
     const jeu = this.p.jeu(), h = this.p.horloge();
     if (!this.fini) this.controle.image();
+    if (!this.fini) this.mesures.image();
     this.peurMax = Math.max(this.peurMax, jeu.peur);
     this.clergeMax = Math.max(this.clergeMax, jeu.influence.clerge);
     {
@@ -363,7 +371,7 @@ class Cerveau {
     // la Peur
     if (peur >= 20) mettre(this.balance.peur(peur), d.brasero(peur >= 45));
     // campagne 2 : une région infectée se soigne avant tout le reste
-    mettre(POIDS.survie, ...this.mal.soins(jour));
+    mettre(POIDS.survie, ...this.mal.soins());
     if (jeu.maladie?.maisonAbimee) mettre(POIDS.objectif, ...this.mal.maison());
     if (Object.keys(jeu.maladie?.infectees ?? {}).some((k) => d.possede(Number(k)))) mettre(POIDS.survie - 3, ...this.mal.cueillir(1));
     // une région en ruine se répare vite, une région abîmée quand on en a les moyens
@@ -460,14 +468,14 @@ class Cerveau {
       issue: jeu.victoire ? "victoire" : fin ? "défaite" : "pas fini", cause: jeu.victoire ? null : fin?.cause ?? null,
       jours: Math.round(this.p.horloge().jour - jeu.debutPartie), objectif: Math.min(n, jeu.objectif), objectifs: n,
       bloque: jeu.victoire ? null : this.p.objectifs()[jeu.objectif]?.id ?? null,
-      peur: Math.round(jeu.peur), peurMax: Math.round(this.peurMax), population: Math.floor(jeu.stocks.population), morts: jeu.mortsMission,
+      peur: Math.round(jeu.peur), peurMax: Math.round(this.peurMax), population: Math.floor(jeu.stocks.population), morts: jeu.mortsMission, mal: jeu.maladie ? { ...this.controle.mal } : undefined,
       terres: jeu.casesPossedees, variateurs: jeu.variateurs, escouadesPerdues: this.escPerdues, gestes: this.gestes, etapes,
       causesPeur: Object.fromEntries(jeu.causesPeur().map((x) => [x.cause, Math.round(x.v)])),
       avantObj3: this.resume(0), apresObj3: this.resume(1), clergeMax: Math.round(this.clergeMax), contact: { premier: this.premierContact, calmeMax: this.calmeMax, marcheMaxAvant3: this.marcheMax },
       menace: Object.fromEntries(Object.entries(this.menace).map(([k, v]) => [k, { jours: v.jours, bandes: v.bandes.size, calme: v.calme }])),
       premierContact: this.controle.rythme.premier, calmeMax: this.controle.rythme.calmeMax,
       etoiles: this.etoiles(),
-      minutes: this.chrono.bilan(), factions: Object.fromEntries(Object.entries(jeu.influence).map(([k, v]) => [k, Math.round(v)])),
+      frustration: this.mesures.bilan(), minutes: this.chrono.bilan(), factions: Object.fromEntries(Object.entries(jeu.influence).map(([k, v]) => [k, Math.round(v)])),
     };
   }
 
@@ -487,7 +495,8 @@ class Cerveau {
 
   etat(): string {
     const j = this.p.jeu(), s = j.stocks, i = j.influence;
-    return `or ${Math.round(s.or)} pop ${Math.round(s.population)}/${j.logement()} nour ${Math.round(s.nourriture)} bois ${Math.round(s.bois)} bri ${s.argile} pie ${s.pierre} fer ${s.fer} | Peur ${Math.round(j.peur)} factions ${Math.round(i.aristocrates)}/${Math.round(i.miliciens)}/${Math.round(i.clerge)} | cases ${j.casesPossedees} esc ${j.escouades.length} bandes ${j.bataille.bandes.length} | ${this.p.objectifs()[j.objectif]?.id}`;
+    const m = j.maladie, mal = m ? ` | remèdes ${m.remedes} (${m.produits} faits) malades ${Object.keys(m.infectees).join(",") || "0"} landes ${Object.entries(m.landes).map(([l, n]) => `${l}:${n}${m.cueillettes[Number(l)] ? "H" : ""}${this.p.ennemiSur(Number(l)) ? "!" : ""}`).join(" ")}` : "";
+    return `or ${Math.round(s.or)} pop ${Math.round(s.population)}/${j.logement()} nour ${Math.round(s.nourriture)} bois ${Math.round(s.bois)} bri ${s.argile} pie ${s.pierre} fer ${s.fer} | Peur ${Math.round(j.peur)} factions ${Math.round(i.aristocrates)}/${Math.round(i.miliciens)}/${Math.round(i.clerge)} | cases ${j.casesPossedees} esc ${j.escouades.length} bandes ${j.bataille.bandes.length} | ${this.p.objectifs()[j.objectif]?.id}${mal}`;
   }
 }
 

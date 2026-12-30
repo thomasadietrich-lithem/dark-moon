@@ -2,37 +2,41 @@
 import type { Scenario } from "./s01";
 import { CAMPAGNE, TOUT_OUVERT, citadelle, fiche } from "./c2";
 
-const LANDE_FAMILLE = 38;
+const LANDE_FAMILLE = 6;
 
 export const S07: Scenario = {
-  id: "s07", revision: 1, campagne: CAMPAGNE, mission: 7, ile: "ardents_2",
+  id: "s07", revision: 5, campagne: CAMPAGNE, mission: 7, ile: "ardents_2",
   titre: "La racine",
   tuile: "Trouvez assez de mandragore pour soigner la vallée.",
   recit: "Aucun voyageur n'est entré à Corvaux, et le mal y est quand même. La guérisseuse Hersende ne cherche pas d'où il vient : les malades font la queue à sa porte, et elle n'a presque plus de racine.",
   fin_texte: "Un berger a vu des hommes payés emporter la racine par sacs entiers, il y a deux ans. La vallée n'avait alors aucun malade : qui achetait déjà le remède ?",
   depart: { or: 50, bois: 25, nourriture: 28, population: 18, argile: 0 },
-  age_depart: 2, base_depart: { maisons: 2, herboristerie: 1 }, recherches_depart: ["argiliere1"], peur_depart: 25, influence_depart: { a: 25, m: 30, c: 35 },
+  age_depart: 2, base_depart: { maisons: 2 }, recherches_depart: ["argiliere1", "herboristerie1"], peur_depart: 25, influence_depart: { a: 25, m: 30, c: 35 },
   defaites: ["citadelle", "famine_totale", "peur", "faction"],
   saisons: { mode: "normal", debut_jour: 168 },
-  carte: citadelle("ardents_2", 10),
-  regions_visibles: [10, 4, 9, 15, 16, 33, 42],
-  cases_depart: [{ region: 15, niveau: 1 }, { region: 4, niveau: 1 }],
-  paix_jours: 60, contact_jours: 45, bandes_max: [[0, 2], [1, 3]], plafond_cranes: [[0, 2], [1, 3]], surprises_max: 2, foyers: [50, 46],
+  carte: citadelle("ardents_2", 2),
+  regions_visibles: [2, 17, 18, 1, 0, 15, 3, 5],
+  cases_depart: [{ region: 17, niveau: 1 }, { region: 0, niveau: 1 }, { region: 18, niveau: 1 }, { region: 1, niveau: 1 }],
+  paix_jours: 60, contact_jours: 45, bandes_max: [[0, 2], [1, 3]], plafond_cranes: [[0, 2], [1, 3]], surprises_max: 2, foyers: [33, 45],
   recherches_bloquees: { ids: ["age3"] },
-  // le chapitre s'ouvre sur un choix : deux remèdes en réserve, et deux régions malades, le blé et le bois
-  maladie: { infectees: [{ region: 15, age: 10 }, { region: 4 }], landes: [22, LANDE_FAMILLE], remedes: 2, apparitions: { premier: 50, tousLes: [40, 60], max: 4 } },
+  // D314 (Thomas, 30/12 : « On a immédiatement des zones infectées sur la production de nourriture et de bois. Les gens meurent
+  // immédiatement ») : au départ, seule l'argile est malade, avec de quoi la soigner ; premier mort trois mois après l'infection
+  maladie: { infectees: [{ region: 1 }], landes: [15, LANDE_FAMILLE], remedes: 2, recolte_lente: true, rythme: { mort: 120, contagion: 150, max: 2 }, apparitions: { premier: 80, tousLes: [70, 100], max: 2 } },
   objectifs: [
-    { id: "cueillettes", texte: "Installer deux Cueillettes sur les landes du nord", categorie: "ter", mesure: { type: "cueillettes", but: 2 }, action_attendue: "construction" },
+    { id: "cueillettes", texte: "Bâtir deux Herboristeries sur les landes du nord", categorie: "ter", mesure: { type: "cueillettes", but: 2 }, action_attendue: "construction" },
+    // D319 (Thomas, 30/12) : un objectif d'économie par chapitre, « parce que sinon, on n'y pense pas forcément »
+    { id: "champs", texte: "Bâtir trois Champs de blé", categorie: "eco", mesure: { type: "construit", id: "champs", but: 3 }, action_attendue: "construction" },
+    { id: "moulin", texte: "Rechercher le Moulin pour moudre plus de grain", categorie: "eco", mesure: { type: "recherche", id: "moulin1" }, action_attendue: "construction" },
     { id: "remedes", texte: "Produire 10 remèdes à l'Herboristerie", categorie: "eco", mesure: { type: "remedes", but: 10 }, action_attendue: "construction" },
   ],
-  objectif_final: "Éliminer les squelettes qui marchent sur l'Herboristerie",
+  objectif_final: "Éliminer les squelettes qui marchent sur la citadelle",
   objectif_final_mesure: { type: "attaque_detruite", attaque: "nuit_recolte" },
   objectif_final_action: "combat",
   attaques: [
-    { id: "gardiens_lande", quand: "objectif", objectif: "cueillettes", delai_jours: 45, famille: "morts", cranes: 1, tuile: 22, but: "territoire" },
-    { id: "lande_rouverte", quand: "objectif", objectif: "remedes", delai_jours: 35, famille: "morts", cranes: 2, tuile: 38, but: "territoire" },
-    { id: "nuit_recolte_2", quand: "apres_evenement", evenement: "c2_nuit_recolte", delai_jours: 6, famille: "morts", cranes: 2, tuile: 38, but: "territoire" },
-    { id: "nuit_recolte", quand: "apres_evenement", evenement: "c2_nuit_recolte", delai_jours: 2, famille: "morts", cranes: 3, tuile: 22, but: "citadelle", prioritaire: true },
+    { id: "gardiens_lande", quand: "objectif", objectif: "cueillettes", delai_jours: 45, famille: "morts", cranes: 1, tuile: 15, but: "territoire" },
+    { id: "lande_rouverte", quand: "objectif", objectif: "remedes", delai_jours: 35, famille: "morts", cranes: 2, tuile: 6, but: "territoire" },
+    { id: "nuit_recolte_2", quand: "apres_evenement", evenement: "c2_nuit_recolte", delai_jours: 6, famille: "morts", cranes: 2, tuile: 6, but: "territoire" },
+    { id: "nuit_recolte", quand: "apres_evenement", evenement: "c2_nuit_recolte", delai_jours: 2, famille: "morts", cranes: 3, tuile: 15, but: "citadelle", prioritaire: true },
   ],
   evenements_cles: [
     { id: "c2_flacons", mois: 1 },
@@ -46,10 +50,10 @@ export const S07: Scenario = {
       id: "c2_flacons", t: "Les premiers flacons", th: "peuple", ty: "K", gravure: "cle_offrande",
       tx: "La guérisseuse Hersende a préparé des remèdes pour six malades, et onze attendent devant sa porte. Deux d'entre eux sont vos meilleurs bûcherons.",
       o: [
-        ["Soigner d'abord les deux bûcherons", {}, {}, { gain: { bois: 10 }, morts: 1, retour: { jours: [0, 0], ecran: true, texte: "Vous avez soigné les deux bûcherons avant les autres. Une lavandière qui attendait dehors est morte dans la nuit." } }],
+        ["Soigner d'abord les deux bûcherons", {}, {}, { gain: { bois: 10 }, retour: { jours: [0, 0], ecran: true, texte: "Vous avez soigné les deux bûcherons avant les autres. Une lavandière qui attendait dehors a perdu l'usage de ses mains." } }],
         ["Partager les doses et les repas", { nou: 8 }, {}, { retour: { jours: [20, 30], texte: "Les onze malades ont reçu une demi-dose et une soupe, car le pain manquait ce jour-là. Tous ont passé le mois." } }],
         ["Laisser les flacons sur la table", {}, {}, { mystere: { issues: [
-          { effets: { p: 1 }, morts: 1, texte: "Vous avez laissé les flacons sur la table, et les plus forts se sont servis. Un vieil homme est mort devant la porte." },
+          { effets: { p: 1 }, texte: "Vous avez laissé les flacons sur la table, et les plus forts se sont servis. Un vieil homme est reparti sans rien." },
           { effets: { p: 1, c: 1 }, maladie: { infecter: 1 }, texte: "Vous avez laissé les flacons sur la table. Les malades les ont partagés seuls, trop peu pour chacun, et le mal a gagné une autre région." },
         ] } }],
       ],
@@ -88,12 +92,12 @@ export const S07: Scenario = {
     },
     {
       id: "c2_nuit_recolte", t: "La nuit de la récolte", th: "morts", ty: "K", gravure: "horde",
-      tx: "Les cueilleurs ont arraché trop de racines en un jour. Des squelettes sortent de la lande et marchent vers l'Herboristerie.",
-      o: [["Défendre l'Herboristerie", {}, {}]],
+      tx: "Les cueilleurs ont arraché trop de racines en un jour. Des squelettes sortent de la lande et marchent vers la citadelle.",
+      o: [["Défendre la citadelle", {}, {}]],
     },
   ],
   devoilement: [
     ...TOUT_OUVERT,
-    fiche("lande_epuisee", "Une lande s'épuise", "Chaque récolte use la lande, et ses fruits jaunes disparaissent un à un sur la carte. Une lande sans fruits ne donne plus rien. Touchez la Cueillette pour ralentir la récolte, ou laissez-la vider la lande pour produire plus vite.", { objectif: "remedes", moment: "debut" }, "lie_landes"),
+    fiche("lande_epuisee", "Une lande s'épuise", "Chaque récolte use la lande, et ses fruits jaunes disparaissent un à un sur la carte. Une lande sans fruits ne donne presque plus rien. Touchez l'Herboristerie pour ralentir la récolte et faire durer la lande.", { objectif: "remedes", moment: "debut" }, "lie_landes"),
   ],
 };

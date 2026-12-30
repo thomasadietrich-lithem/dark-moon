@@ -11,6 +11,7 @@
  * à chaque image ne bougent que les lueurs, le rideau (fondu entre ses deux calques), les impulsions et les étincelles.
  * Unités : celles de la carte (1280 × 720), soit la moitié du script de la maquette.
  */
+import { RACINES_TRAJET_S } from "../data/foyer_os";
 
 /** D133 (Thomas, 2026-12-26 : « ralentir les pulsations des nids à squelettes ») : tous les rythmes deux fois plus lents. */
 const LENTEUR = 2;
@@ -278,7 +279,7 @@ export function dessinerFoyer(g: CanvasRenderingContext2D, C: Calques, k: number
       if (v.length < 3) return;
       const n = v.length;
       for (let m = 0; m < 3; m++) {
-        const f = ((((t / (1.8 * LENTEUR) + i * 0.07 + m / 3) % 1) + 1) % 1);
+        const f = ((((t / RACINES_TRAJET_S + i * 0.07 + m / 3) % 1) + 1) % 1);
         const q = Math.floor(f * (n - 1));
         for (let tr = 4; tr >= 1; tr--) {
           const qq = q - tr * 2;

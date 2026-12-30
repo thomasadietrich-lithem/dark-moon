@@ -1,17 +1,16 @@
 /**
- * Le mal des ardents (campagne 2, D233) : logique pure. Une région infectée ne produit plus, perd un habitant par mois et
- * gagne une voisine au bout de deux mois. On la soigne (remèdes), on la ferme, on la brûle, ou on attend. Les remèdes
- * viennent des Cueillettes posées sur les landes à mandragore. Le hasard est celui de la partie (alea), jamais Math.random.
+ * Le mal des ardents (campagne 2, D233) : logique pure. Une région infectée ne produit plus, perd des habitants et
+ * peut gagner une voisine. On la soigne (remèdes), on la brûle, ou on attend que le mal s'éteigne. Les remèdes
+ * viennent des Herboristeries bâties sur les landes à mandragore. Le hasard est celui de la partie (alea), jamais Math.random.
  */
 import { CUEILLETTE, MALADIE } from "../data/maladie";
 
 export interface Infection {
   depuis: number; morts: number;
+  /** Habitants du joueur morts ici, écrits sur la région (D309). */
+  tues?: number;
   /** Voisines déjà touchées par cette région. */
   contagions: number;
-  fermee?: boolean;
-  /** Jour de la fermeture : le mal s'éteint au bout de MALADIE.finFermee jours. */
-  fermeeLe?: number;
   /** Chapitre 5 : la Peur est haute, les familles cachent leurs malades ; on ne soigne pas ce qu'on ne trouve pas. */
   cachee?: boolean;
   /** Malades trouvés (escouade, enquête, plaie connue de tous) : la région ne se cache plus. */
@@ -33,13 +32,17 @@ export interface EtatMaladie {
   /** Villages : remèdes demandés pour soigner la région. */
   villages: Record<number, number>;
   /** Sort choisi pour une région : le chapitre 1 lit celui de Corvaux. */
-  sorts: Record<number, "soignee" | "fermee" | "brulee">;
+  sorts: Record<number, "soignee" | "brulee">;
   /** Durée du remède en jours ; 0 = tout le chapitre (chapitres 1 et 2). */
   dureeRemede: number;
   /** Régions du jour des rechutes (chapitre 3). */
   rechutees: number[];
+  /** Villages à barrière qui ont déjà rejoint le royaume : perdus ensuite, ils se reprennent comme une autre région. */
+  ouverts?: number[];
   /** Prochaine apparition spontanée du mal. */
   prochaine?: number;
+  /** Morts du mal pendant le mois en cours (onglet Population). */
+  mortsMois?: { mois: number; n: number };
   /** Maison de soins brûlée à moitié (chapitre 5) : elle ne sert plus avant sa réparation. */
   maisonAbimee?: boolean;
 }
@@ -49,13 +52,17 @@ export const JAMAIS = 1e9;
 export interface ReglageMaladie {
   infectees?: { region: number; age?: number }[];
   landes: number[];
-  /** Villages : remèdes demandés, habitants qui vous rejoignent une fois soignés. `brulable` : non, l'histoire en a besoin. */
-  villages?: { region: number; remedes: number; habitants?: number; brulable?: boolean }[];
+  /** `barriere` : le village n'ouvre à personne avant l'événement qui le fait rejoindre le royaume. Villages : remèdes demandés, habitants qui vous rejoignent une fois soignés. `brulable` : non, l'histoire en a besoin. */
+  villages?: { region: number; remedes: number; habitants?: number; brulable?: boolean; barriere?: boolean }[];
   remedes?: number;
   /** Le mal apparaît de lui-même dans une de vos régions, entre a et b jours après la fois d'avant. */
   apparitions?: { premier: number; tousLes: [number, number]; max: number };
-  /** Landes où une Cueillette travaille déjà au départ. */
+  /** Progression du mal dans ce chapitre (D306 : crescendo au fil de la campagne) : jours entre deux morts, entre deux contagions ; 0 = jamais. `max` : régions du joueur malades en même temps, au-delà le mal n'en gagne plus. */
+  rythme?: { mort: number; contagion: number; max?: number };
+  /** Landes où une Herboristerie travaille déjà au départ. */
   cueillettes?: number[];
+  /** Le joueur peut ralentir la récolte (à partir du chapitre 2). */
+  recolte_lente?: boolean;
   /** Durée du remède dès le début du chapitre (après le jour des rechutes) ; absente : tout le chapitre. */
   duree_remede?: number;
   /** Région où se bâtit la maison de soins (chapitres 4 et 5) ; `batie` : elle est là dès le départ. */
@@ -72,7 +79,7 @@ export interface EffetMaladie {
   regions?: number[];
   /** Régions guéries sans remède, les plus anciennes d'abord. */
   guerir?: number;
-  /** Lande perdue (tous ses fruits), ou Cueillette offerte sur cette lande. */
+  /** Lande perdue (tous ses fruits), ou Herboristerie offerte sur cette lande. */
   lande_perdue?: number;
   cueillette?: number;
   /** Des squelettes sortent de cette lande. */
@@ -83,6 +90,10 @@ export interface EffetMaladie {
   trouver?: number;
   /** La maison de soins est abîmée. */
   maison_abimee?: boolean;
+  /** D301 : cette région sort de la brume et la carte s'y arrête, pour qu'on voie le mal dont l'événement parle. */
+  montrer?: number;
+  /** Ce village, encore malade, rejoint le royaume avec ses habitants. */
+  rejoindre?: number;
 }
 
 export function maladieNeuve(r: ReglageMaladie, jour: number): EtatMaladie {
@@ -103,9 +114,11 @@ export interface ContexteMaladie {
   citadelle: number;
   /** Région qui ne peut pas tomber malade (corrompue, en feu, en cendres : un seul statut à la fois). */
   exclue: (id: number) => boolean;
+  /** D314 : seule source de nourriture ou de bois du joueur ; le mal ne la touche pas. */
+  vitale?: (id: number) => boolean;
   /** Ennemis sur la lande : la cueillette s'arrête. */
   occupee: (id: number) => boolean;
-  herboristerie: boolean;
+  rythme?: ReglageMaladie["rythme"];
   alea: () => number;
   apparitions?: ReglageMaladie["apparitions"];
   /** Régions où le mal peut apparaître de lui-même. */
@@ -118,16 +131,16 @@ export interface ContexteMaladie {
   gardee?: (id: number) => boolean;
 }
 export type FaitMaladie =
-  | { type: "mort" | "rechute" | "reveil" | "epuisee" | "cachee" | "trouvee" | "eteinte"; region: number }
+  | { type: "mort" | "reveil" | "epuisee" | "cachee" | "trouvee" | "eteinte"; region: number }
   | { type: "infection"; region: number; de?: number }
   | { type: "recolte"; region: number; n: number };
 
-export const prixSoin = (m: EtatMaladie, id: number): number => (!m.infectees[id] ? MALADIE.prolonger : m.villages[id] ?? MALADIE.soin);
+export const prixSoin = (m: EtatMaladie, id: number): number => m.villages[id] ?? MALADIE.soin;
 export const infectee = (m: EtatMaladie | undefined, id: number): boolean => !!m?.infectees[id];
 export const protegee = (m: EtatMaladie, id: number, jour: number): boolean => (m.protegees[id] ?? -1) > jour;
 
 function peutTomber(m: EtatMaladie, id: number, jour: number, c: ContexteMaladie): boolean {
-  return id !== c.citadelle && !m.infectees[id] && !protegee(m, id, jour) && !c.exclue(id);
+  return id !== c.citadelle && !m.infectees[id] && !protegee(m, id, jour) && !c.exclue(id) && !c.vitale?.(id);
 }
 
 /** Infecte une région, si elle peut l'être. */
@@ -140,43 +153,36 @@ export function infecter(m: EtatMaladie, id: number, jour: number, c: ContexteMa
 
 /** Avance la maladie jusqu'au jour donné ; renvoie ce qui s'est passé, dans l'ordre. */
 export function avancerMaladie(m: EtatMaladie, jour: number, c: ContexteMaladie): FaitMaladie[] {
-  const faits: FaitMaladie[] = [];
+  const faits: FaitMaladie[] = [], { mort, contagion } = c.rythme ?? { mort: MALADIE.mortTousLes, contagion: MALADIE.contagion };
   for (const [k, inf] of Object.entries(m.infectees)) {
     const id = Number(k);
     // une seule plaie à la fois : une région tombée aux morts ou en feu n'est plus infectée (un village du chapitre le reste)
     if (c.exclue(id) && !(id in m.villages)) { delete m.infectees[id]; continue; }
     if (c.onSeCache !== undefined) {
       if (!inf.trouvee && c.gardee?.(id)) { inf.trouvee = true; if (inf.cachee) faits.push({ type: "trouvee", region: id }); }
-      const cachee = c.onSeCache && !inf.trouvee && !inf.fermee && c.aNous(id);
+      const cachee = c.onSeCache && !inf.trouvee && c.aNous(id);
       if (cachee && !inf.cachee) faits.push({ type: "cachee", region: id });
       inf.cachee = cachee || undefined;
     }
-    if (inf.fermee) {
-      // une région fermée finit par guérir seule ; les villages du chapitre, eux, attendent un choix du joueur
-      if (!(id in m.villages) && jour >= (inf.fermeeLe ??= jour) + MALADIE.finFermee) { delete m.infectees[id]; faits.push({ type: "eteinte", region: id }); }
-      continue;
-    }
     const age = jour - inf.depuis;
+    if (!(id in m.villages) && !m.rechutees.includes(id) && age >= MALADIE.finSeule) { delete m.infectees[id]; faits.push({ type: "eteinte", region: id }); continue; }
     // les morts d'un village qui n'est pas à vous ne se comptent pas parmi vos habitants
-    while (age >= MALADIE.mortTousLes * (inf.morts + 1)) {
+    while (mort > 0 && age >= mort * (inf.morts + 1)) {
       inf.morts++;
-      if (c.aNous(id) && !c.accueillie?.(id)) faits.push({ type: "mort", region: id });
+      if (c.aNous(id) && !c.accueillie?.(id)) { inf.tues = (inf.tues ?? 0) + 1; faits.push({ type: "mort", region: id }); }
     }
-    while (age >= MALADIE.contagion * (inf.contagions + 1)) {
+    while (contagion > 0 && age >= contagion * (inf.contagions + 1)) {
       inf.contagions++;
+      if (nosMalades(m, c.aNous) >= (c.rythme?.max ?? Infinity)) continue;
       const saines = c.voisins(id).filter((v) => c.aNous(v) && peutTomber(m, v, jour, c));
       if (!saines.length) continue;
       const v = saines[Math.floor(c.alea() * saines.length)];
       if (infecter(m, v, jour, c)) faits.push({ type: "infection", region: v, de: id });
     }
   }
-  // le remède ne protège plus : le mal revient (chapitre 3)
-  for (const [k, fin] of Object.entries(m.protegees)) {
-    const id = Number(k);
-    if (fin > jour) continue;
-    delete m.protegees[id];
-    if (m.dureeRemede > 0 && infecter(m, id, jour, c)) faits.push({ type: "rechute", region: id });
-  }
+  // le remède ne protège plus : la région peut retomber malade, mais ne retombe pas d'elle-même (D321, Thomas, 30/12 : « frustrant » ;
+  // redonner un remède à chaque région tous les deux mois était une corvée)
+  for (const [k, fin] of Object.entries(m.protegees)) if (fin <= jour) delete m.protegees[Number(k)];
   const ap = c.apparitions;
   if (ap && m.prochaine !== undefined && jour >= m.prochaine) {
     m.prochaine = jour + ap.tousLes[0] + Math.floor(c.alea() * (ap.tousLes[1] - ap.tousLes[0] + 1));
@@ -184,36 +190,37 @@ export function avancerMaladie(m: EtatMaladie, jour: number, c: ContexteMaladie)
       const l = c.candidates().filter((id) => peutTomber(m, id, jour, c));
       const id = l[Math.floor(c.alea() * l.length)];
       if (id !== undefined && infecter(m, id, jour, c)) faits.push({ type: "infection", region: id });
+      // personne à toucher aujourd'hui : on réessaie bientôt, sinon le mal disparaît du chapitre (AUDIT, D321)
+      else m.prochaine = jour + MALADIE.reessai;
     }
   }
   for (const [k, q] of Object.entries(m.cueillettes)) {
-    const id = Number(k), r = q.lente ? CUEILLETTE.lente : CUEILLETTE.rapide;
-    if (c.occupee(id) || !c.herboristerie) { q.prochaine = Math.max(q.prochaine, jour + 1); continue; }
-    if (jour < q.prochaine || (m.landes[id] ?? 0) <= 0) continue;
+    const id = Number(k), vide = (m.landes[id] ?? 0) <= 0, r = vide ? CUEILLETTE.epuisee : q.lente ? CUEILLETTE.lente : CUEILLETTE.rapide;
+    if (c.occupee(id)) { q.prochaine = Math.max(q.prochaine, jour + 1); continue; }
+    if (jour < q.prochaine) continue;
     q.prochaine = jour + r.jours;
     m.landes[id] = Math.max(0, m.landes[id] - r.use);
     m.remedes++;
     m.produits++;
     faits.push({ type: "recolte", region: id, n: 1 });
+    if (vide) continue;
     if (m.landes[id] <= 0) faits.push({ type: "epuisee", region: id });
     else if (r.reveil && c.alea() < r.reveil) faits.push({ type: "reveil", region: id });
   }
   return faits;
 }
 
-/** Régions infectées qui comptent encore : une région fermée ne contamine plus. */
-export function nbInfectees(m: EtatMaladie): number {
-  return Object.values(m.infectees).filter((i) => !i.fermee).length;
-}
+export const nbInfectees = (m: EtatMaladie): number => Object.keys(m.infectees).length;
+const nosMalades = (m: EtatMaladie, aNous: (id: number) => boolean): number => Object.keys(m.infectees).filter((k) => aNous(Number(k))).length;
 /** Habitants malades : deux par région à vous infectée. */
 export function malades(m: EtatMaladie | undefined, aNous: (id: number) => boolean): number {
-  return m ? Object.keys(m.infectees).filter((k) => aNous(Number(k))).length * MALADIE.maladesParRegion : 0;
+  return m ? nosMalades(m, aNous) * MALADIE.maladesParRegion : 0;
 }
 
-/** Soigne une région infectée, ou prolonge le remède d'une région encore protégée. */
+/** Soigne une région infectée. */
 export function soigner(m: EtatMaladie, id: number, jour: number): boolean {
   const n = prixSoin(m, id);
-  if (m.remedes < n || m.infectees[id]?.cachee || (!m.infectees[id] && !(m.dureeRemede > 0 && protegee(m, id, jour)))) return false;
+  if (m.remedes < n || !m.infectees[id] || m.infectees[id].cachee) return false;
   m.remedes -= n;
   guerir(m, id, jour);
   return true;
@@ -224,14 +231,6 @@ export function guerir(m: EtatMaladie, id: number, jour: number): void {
   m.protegees[id] = m.dureeRemede > 0 ? jour + m.dureeRemede : JAMAIS;
   m.soignees[id] = jour;
   m.sorts[id] = "soignee";
-}
-export function fermer(m: EtatMaladie, id: number, jour: number): boolean {
-  const i = m.infectees[id];
-  if (!i || i.fermee || i.cachee) return false;
-  i.fermee = true;
-  i.fermeeLe = jour;
-  m.sorts[id] = "fermee";
-  return true;
 }
 /** La région brûle : plus de malades ; les cendres sont celles du jeu (jeu.cendres). */
 export function bruler(m: EtatMaladie, id: number): boolean {

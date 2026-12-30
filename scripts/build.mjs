@@ -82,6 +82,8 @@ if (process.argv.includes("--tests")) {
         sols: Object.fromEntries(["printemps", "ete", "automne", "hiver"].map((s) => [s, uri(existsSync(`${d}carte_sol_${s}.webp`) ? `${d}carte_sol_${s}.webp` : `${d}carte_sol_ete.webp`, "image/webp")])),
         canopee: existsSync(d + "canopee.png") ? uri(d + "canopee.png", "image/png") : vide,
         ponts: lire(d + "ponts.json", []), routes: ((r) => r.routes ?? r)(lire(d + "routes.json", [])), routesGroupes: lire(d + "routes_groupes.json", {}),
+        // D318 : une carte sans routes peintes dans ses sols (pas de routes_peintes.json) laisse le jeu dessiner toutes les routes
+        routesPeintes: existsSync(d + "routes_peintes.json"),
         ...(bat ? { batiments: { citadelle: meta.citadelle, images: bat, src: Object.fromEntries(Object.keys(bat).map((n) => [n, uri(`${d}batiments/${n}.webp`, "image/webp")])) } } : {}),
       }];
     }));
@@ -125,6 +127,8 @@ if (process.argv.includes("--tests")) {
       // carte des missions de la campagne (refonte des menus, maquettes v5 validées par Thomas le 2026-12-18) : une image
       // par avancement (k missions gagnées), art/menus/carte_camp.py
       __CAMPAGNE__: JSON.stringify([0, 1, 2, 3, 4, 5].map((k) => uri(`art/menus/camp_${k}.webp`, "image/webp"))),
+      // campagne 2 (D297) : carte dessinée et zones des dix chapitres, art/menus/carte_menu_c2.py
+      __CAMPAGNE2__: JSON.stringify({ image: uri("art/menus/camp2.webp", "image/webp"), zones: JSON.parse(readFileSync("art/menus/camp2_zones.json", "utf8")) }),
       // contours des régions de mission (fil CARTE) : le liseré doré suit la mission choisie
       __CAMPAGNE_ZONES__: readFileSync("art/menus/camp_zones.json", "utf8"),
       // carte de la région des parties du jour du mode libre (maquette v8, Thomas, 2026-12-21 ; art/menus/libre_region.py)
@@ -163,6 +167,8 @@ if (process.argv.includes("--tests")) {
         pisteur: { 64: uri("art/export/outils/pisteur_verre_64.webp", "image/webp"), 128: uri("art/export/outils/pisteur_verre_128.webp", "image/webp") },
         // feu de broussailles (I3) et mains jointes de Purifier (Thomas, 2026-12-22 10 h 23 et 10 h 35, fil PICTOS)
         incendie: { 64: uri("art/export/outils/incendie_verre_64.webp", "image/webp"), 128: uri("art/export/outils/incendie_verre_128.webp", "image/webp") },
+        // D313 : flacon carré à étiquette (R4, Thomas, 2026-12-30, fil PICTOS)
+        remede: { 64: uri("art/export/remede/remede_verre_64.webp", "image/webp"), 128: uri("art/export/remede/remede_verre_128.webp", "image/webp") },
         reparer: { 64: uri("art/export/outils/reparer_verre_64.webp", "image/webp"), 128: uri("art/export/outils/reparer_verre_128.webp", "image/webp") },
         purifier: { 64: uri("art/export/outils/purifier_verre_64.webp", "image/webp"), 128: uri("art/export/outils/purifier_verre_128.webp", "image/webp") },
         // D14 : porte-voix de « Provoquer » (Thomas, 2026-12-24 12 h 02, fil PICTOS)
@@ -183,6 +189,8 @@ if (process.argv.includes("--tests")) {
         // stèle ronde M3 dans le losange des morts (Thomas, 2026-12-19 14 h, fil PICTOS)
         tombe: { 64: uri("art/export/outils/tombe_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/tombe_couleur_128.webp", "image/webp") },
         // D200 : marteau de « Réparer », et ressources abîmées (une flèche) ou en ruine (deux flèches), choisis par Thomas le 2026-12-27
+        // D313 : flacon carré à étiquette (R4, Thomas, 2026-12-30, fil PICTOS)
+        remede: { 64: uri("art/export/remede/remede_couleur_64.webp", "image/webp"), 128: uri("art/export/remede/remede_couleur_128.webp", "image/webp") },
         reparer: { 64: uri("art/export/outils/reparer_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/reparer_couleur_128.webp", "image/webp") },
         ...Object.fromEntries(["abimee", "ruine"].flatMap((e) => ["nourriture", "elevage", "peche", "bois", "briques", "pierre", "fer"].map((r) => [`${e}_${r}`, { 64: uri(`art/export/production/${e}_${r}_64.webp`, "image/webp"), 128: uri(`art/export/production/${e}_${r}_128.webp`, "image/webp") }]))),
         artisan: { 64: uri("art/export/outils/artisan_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/artisan_couleur_128.webp", "image/webp") },

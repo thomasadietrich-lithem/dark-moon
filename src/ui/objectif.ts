@@ -426,6 +426,10 @@ export class WidgetObjectif {
   pose(): boolean {
     return !this.attente && !this.enCours && this.root.style.visibility !== "hidden";
   }
+  /** D300 (AUDIT, 30/12) : la fête d'un objectif atteint, ou l'annonce du suivant, est à l'écran ; une fenêtre d'événement attend. */
+  enFete(): boolean {
+    return !!this.fete || !!this.enCours;
+  }
   /** Une annonce est à l'écran ou sur le point d'y venir (les astuces attendent). */
   annonce(): boolean {
     return !!this.enCours || (!!this.attente && !this.bloque());
@@ -436,6 +440,7 @@ export class WidgetObjectif {
    * à son arrivée (Thomas, 2026-12-17 : le pré déjà possédé faisait sauter l'objectif sans rien montrer).
    */
   peutPasser(): boolean {
+    if (this.bloque()) { this.pleinDepuis = null; return false; }
     return this.pleinDepuis !== null && performance.now() / 1000 - this.pleinDepuis > FETE.avant;
   }
   private attente: { titre: string; texte: string; libre: number } | null = null;
@@ -531,7 +536,8 @@ export class WidgetObjectif {
     const i = index >= OBJECTIFS.length ? -1 : index;
     const o = OBJECTIFS[i < 0 ? OBJECTIFS.length - 1 : i];
     const v = Math.min(o.but, o.mesure(e));
-    const visible = !this.attente && !this.enCours && this.root.style.visibility !== "hidden";
+    // D300 (Thomas, 30/12) : pas de réussite derrière une fenêtre ouverte ; la jauge pleine se revoit à la fermeture
+    const visible = !this.attente && !this.enCours && this.root.style.visibility !== "hidden" && !this.bloque();
     if (i >= 0 && v >= o.but && visible) this.pleinDepuis ??= performance.now() / 1000;
     else this.pleinDepuis = null;
     const coches = o.parties ? e.partiesCochees?.(o.id) ?? [] : [];

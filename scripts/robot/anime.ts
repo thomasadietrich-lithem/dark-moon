@@ -32,6 +32,7 @@ export function recherchesUtiles(m: MesureGuide): Set<string> {
   };
   if (m.type === "age") ages(m.but ?? 1);
   if (m.type === "recherche") suivre(TECHNOS.some((t) => t.id === m.id) ? m.id! : `${m.id}${m.niveau ?? 1}`);
+  if (MAL.includes(m.type ?? "")) suivre("herboristerie1");
   if (m.id === "brasero" || m.type === "peur_sous") suivre("lumiere1");
   for (const b of batimentsDe(m)) if (LIGNE_BATIMENT[b]) suivre(`${LIGNE_BATIMENT[b]}1`);
   if (m.type === "batiment" || m.type === "population" || m.type === "sains") ages(5); // les Maisons demandent un âge
@@ -65,7 +66,7 @@ export function boutonUtile(b: { onglet?: string; recherche?: string; picto?: st
   if (b.picto === "maison") return m.type === "batiment" && m.id === "maisons" || m.type === "population" || m.type === "sains";
   if (b.picto === "purifier") return m.type === "purifier";
   if (b.picto === "maison_soins") return m.type === "maison_soins";
-  if (b.picto === "herboristerie") return m.id === "herboristerie" || MAL.includes(m.type ?? "");
+  if (b.picto === "herboristerie") return MAL.includes(m.type ?? "");
   if (b.picto === "mandragore" || b.picto === "remede") return MAL.includes(m.type ?? "");
   if (b.picto === "fermer" || b.picto === "incendie") return m.type === "sort_village";
   if (b.picto === "braseros") return m.id === "brasero" || m.type === "peur_sous";
