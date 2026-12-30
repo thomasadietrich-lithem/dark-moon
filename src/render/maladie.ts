@@ -200,14 +200,10 @@ export class RenduMaladie {
       const f = this.carte.foyersOs?.has(id) ? { x: f0.x, y: f0.y - 30 - R } : f0;
       rond(g, f.x, f.y, R + 1.5 * px, "rgba(10,8,16,0.55)"); rond(g, f.x, f.y, R, "rgba(26,22,36,0.95)");
       g.lineWidth = 2.4 * px;
-      g.strokeStyle = q ? "rgba(250,196,44,0.35)" : FRUIT;
+      g.strokeStyle = FRUIT;
       g.beginPath(); g.arc(f.x, f.y, R, 0, Math.PI * 2); g.stroke();
-      if (q) {
-        // Herboristerie bâtie : l'anneau se remplit jusqu'à la prochaine récolte
-        const r = q.lente ? CUEILLETTE.lente : CUEILLETTE.rapide, p = Math.max(0, Math.min(1, 1 - (q.prochaine - jour) / r.jours));
-        g.strokeStyle = FRUIT;
-        g.beginPath(); g.arc(f.x, f.y, R, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); g.stroke();
-      }
+      // D346 (Thomas, 30/12 : « plutôt qu'une jauge qui se remplit… un pictogramme avec un plus au-dessus ») : plus d'anneau qui
+      // se remplit ; chaque récolte fait monter un picto de remède « +1 » (Maison.o.gagner)
       picto(g, q ? "herboristerie" : "mandragore", f.x, f.y, 11.5 * px, 1);
     }
   }
