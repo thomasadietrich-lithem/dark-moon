@@ -6,13 +6,13 @@ import { SEUILS } from "../seuils";
 const MAISON = 8;
 
 export const S10: Scenario = {
-  id: "s10", revision: 1, campagne: CAMPAGNE, mission: 10, ile: "ardents_4",
+  id: "s10", revision: 2, campagne: CAMPAGNE, mission: 10, ile: "ardents_4",
   titre: "La cloche de Colin",
   tuile: "Trouvez les malades que la peur fait cacher.",
   recit: "La guérisseuse Hersende l'a dit sur la place : aucun lépreux n'a le mal. La foule en conclut que les lépreux l'ont donné aux autres.",
   fin_texte: "Les trois maisons malades n'avaient jamais vu un lépreux, et la foule n'a plus de coupable. Les vallées voisines vous accusent à votre tour : cette nuit, elles ont décidé de barrer les ponts.",
   depart: { or: 60, bois: 35, nourriture: 50, population: 28, argile: 34 },
-  age_depart: 3, base_depart: { maisons: 3, herboristerie: 1, depot_nourriture: 2, depot_bois: 1, depot_argile: 1 }, recherches_depart: ["argiliere1", "lumiere1", "elevage1", "champs2"], peur_depart: 52, influence_depart: { a: 35, m: 35, c: 30 },
+  age_depart: 3, base_depart: { maisons: 3, depot_nourriture: 2, depot_bois: 1, depot_argile: 1 }, recherches_depart: ["herboristerie1", "argiliere1", "lumiere1", "elevage1", "champs2"], peur_depart: 52, influence_depart: { a: 35, m: 35, c: 30 },
   defaites: ["citadelle", "famine_totale", "peur", "faction"],
   saisons: { mode: "normal", debut_jour: 578 },
   carte: citadelle("ardents_4", 47),
@@ -23,9 +23,9 @@ export const S10: Scenario = {
   recherches_bloquees: { ids: ["age4"] },
   maladie: {
     // la Peur est haute dès le départ : ces deux régions se cachent
-    infectees: [{ region: 9 }, { region: 58 }], landes: [4, 42], cueillettes: [4], remedes: 4, duree_remede: 60,
+    infectees: [{ region: 9 }, { region: 16 }], landes: [4, 42], cueillettes: [4], remedes: 4, duree_remede: 60,
     maison_soins: { region: MAISON, batie: true }, cachettes: SEUILS[0],
-    apparitions: { premier: 75, tousLes: [75, 110], max: 2 },
+    rythme: { mort: 50, contagion: 80, max: 4 }, apparitions: { premier: 75, tousLes: [75, 110], max: 2 },
   },
   objectifs: [
     { id: "peur30", texte: "Ramener la Peur à 30 ou moins", categorie: "mil", mesure: { type: "peur_sous" }, action_attendue: "construction" },

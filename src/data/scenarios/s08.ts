@@ -6,13 +6,13 @@ import PLAINE from "../../../art/export/iles/plaine_3/chapitre.json";
 const VILLAGES = [22, 24];
 
 export const S08: Scenario = {
-  id: "s08", revision: 1, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
+  id: "s08", revision: 2, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
   titre: "Le jour des rechutes",
   tuile: "Cueillez la racine dans la plaine et empêchez les malades de retomber.",
   recit: "Des hommes payés ont vidé les landes de la vallée avant vous. La guérisseuse Hersende vous emmène dans la plaine voisine, où deux landes sont intactes et où le duc garde ses greniers.",
   fin_texte: "Trois villages qui ne se parlent pas ont rechuté le même jour. Un mal passe d'un voisin à l'autre : comment celui-ci a-t-il pu frapper partout à la fois ?",
   depart: { or: 55, bois: 30, nourriture: 25, population: 16, argile: 0 },
-  age_depart: 2, base_depart: { maisons: 2, herboristerie: 1 }, recherches_depart: ["argiliere1"], peur_depart: 30, influence_depart: { a: 35, m: 30, c: 30 },
+  age_depart: 2, base_depart: { maisons: 2 }, recherches_depart: ["herboristerie1", "argiliere1"], peur_depart: 30, influence_depart: { a: 35, m: 30, c: 30 },
   defaites: ["citadelle", "famine_totale", "peur", "faction"],
   saisons: { mode: "normal", debut_jour: 257 },
   carte: citadelle("plaine_3", 13),
@@ -24,11 +24,11 @@ export const S08: Scenario = {
   maladie: {
     infectees: VILLAGES.map((region) => ({ region })), landes: [23, 47], remedes: 3,
     villages: VILLAGES.map((region) => ({ region, remedes: 3, habitants: 2, brulable: false })),
-    apparitions: { premier: 100, tousLes: [60, 90], max: 2 },
+    rythme: { mort: 75, contagion: 120, max: 3 }, apparitions: { premier: 100, tousLes: [80, 110], max: 2 },
   },
   objectifs: [
     { id: "villages", texte: "Soigner les deux villages de la plaine", categorie: "eco", mesure: { type: "soigner_villages", regions: VILLAGES }, action_attendue: "construction" },
-    { id: "cueillettes", texte: "Installer deux Cueillettes dans la plaine", categorie: "ter", mesure: { type: "cueillettes", but: 2 }, action_attendue: "construction" },
+    { id: "cueillettes", texte: "Bâtir deux Herboristeries dans la plaine", categorie: "ter", mesure: { type: "cueillettes", but: 2 }, action_attendue: "construction" },
     { id: "age3", texte: "Atteindre l'Âge III", categorie: "eco", mesure: { type: "age", but: 3 }, action_attendue: "construction" },
   ],
   objectif_final: "Soigner les trois régions retombées malades",

@@ -37,6 +37,8 @@ export const REGLES = {
   lune_noire_sans_assaut: "La Lune Noire dure, mais aucune bande n'attaque",
   lune_noire_trop_courte: "La Lune Noire s'arrête trop tôt",
   lune_noire_invisible: "La Lune Noire ne se voit pas sur le calendrier",
+  mal_sans_delai: "Le mal tue avant que le joueur ait eu le temps de réagir",
+  mal_vital: "Toute la nourriture ou tout le bois du royaume est infecté",
   provocation_sans_combat: "Une bande provoquée ne vient pas combattre",
 } as const;
 export type Regle = keyof typeof REGLES;
@@ -100,6 +102,34 @@ export class Controle {
     return this.p.horloge().jour - this.p.jeu().debutPartie;
   }
 
+  /**
+   * D314 (Thomas, 30/12 : « On a immédiatement des zones infectées sur la production de nourriture et de bois. Les gens meurent
+   * immédiatement ») : le robot gagnait quand même, parce qu'il ne comptait ni le jour du premier mort ni ce qui était malade.
+   */
+  readonly mal = { malades: 0, morts: 0, premierMort: null as number | null, sansRemede: 0 };
+  private malVu = -1;
+  private maladie(): void {
+    const j = this.p.jeu(), m = j.maladie, jour = this.jour(), map = this.p.map();
+    if (!m) return;
+    const morts = j.causesMorts?.maladie ?? 0;
+    if (morts > this.mal.morts) {
+      this.mal.premierMort ??= Math.round(jour);
+      this.mal.morts = morts;
+      if (jour < 45) this.signaler("mal_sans_delai", "", `Premier mort du mal au jour ${Math.round(jour)} du chapitre.`);
+    }
+    if (Math.floor(jour) === this.malVu) return;
+    this.malVu = Math.floor(jour);
+    const nous = [...j.batiments].filter(([id, b]) => b.niveau > 0 && map.statuts.get(id) === "possede");
+    const malades = Object.keys(m.infectees).map(Number).filter((id) => map.statuts.get(id) === "possede");
+    this.mal.malades = Math.max(this.mal.malades, malades.length);
+    if (malades.length && m.remedes < 2) this.mal.sansRemede++;
+    for (const r of ["nourriture", "bois"]) {
+      const l = nous.filter(([, b]) => b.produit === r);
+      // les rechutes du chapitre 3 sont écrites dans l'histoire
+      if (l.length && l.every(([id]) => m.infectees[id])) this.signaler("mal_vital", r, `Toutes les régions de ${r} sont infectées (${l.map(([id]) => id).join(", ")}).`, l[0][0]);
+    }
+  }
+
   mesure(i: number): Mesure {
     const sc = this.p.sc(), o = this.p.objectifs()[i];
     const m = !o ? {} : o.id === "final" ? (sc as { objectif_final_mesure?: Mesure }).objectif_final_mesure : sc.objectifs.find((x) => x.id === o.id)?.mesure;
@@ -108,6 +138,7 @@ export class Controle {
 
   /** Après chaque image du jeu. */
   image(): void {
+    this.maladie();
     const jour = this.p.horloge().jour, passe = jour > this.avant;
     this.avant = jour;
     const c = this.p.chevron();

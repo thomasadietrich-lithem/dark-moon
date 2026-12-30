@@ -388,6 +388,8 @@ function majFactions(): void {
 /** D233 : le mal des ardents (campagne 2) ; sans champ « maladie » dans le scénario, rien ne se passe. */
 const maladie = new Maladie({
   jeu: () => jeu, reglage: () => SC.maladie as ReglageMaladie | undefined, carte: map, jour: () => horloge.jour, ennemi: (id) => ennemiSur(id),
+  recherche: (id) => !!arbre?.acquis.has(id),
+  regarder: (id) => cam.focus(map.fiches[id].x, map.fiches[id].y, Math.max(cam.zoom, 2)),
   notifier: (genre, titre, texte) => journal.ajouter(genre, titre, texte),
   sonner: (nom) => son.jouer(nom),
   reveiller: (lande) => {
@@ -432,7 +434,6 @@ function pictoChantier(id: number, ch?: Chantier): string {
   if (c.type === "purification") return "purifier";
   if (c.type === "reparation") return "reparer";
   if (c.type === "tour" || c.type === "etage") return "tour";
-  if (c.batiment === "cueillette") return "mandragore";
   if (c.batiment === "herboristerie" || c.batiment === "maison_soins") return c.batiment;
   if (c.batiment === MAISONS.id) return MAISONS.picto;
   if (c.batiment === CITADELLE.id) return CITADELLE.picto;
@@ -1306,7 +1307,7 @@ function choixEscouades(id: number): Choix[] {
 }
 
 function choixPour(id: number): Choix[] {
-  // D233 : une région infectée ne propose que ses remèdes ; une lande à mandragore, sa Cueillette
+  // D233 : une région infectée ne propose que ses remèdes ; une lande à mandragore, son Herboristerie
   const mal = maladie.choixRegion(id);
   if (mal.length && maladie.infectee(id)) return mal;
   if (maladie.estLande(id)) return maladie.choixLande(id);
@@ -1324,8 +1325,6 @@ function choixRegion(id: number): Choix[] {
     const enChantier = new Set(jeu.chantiers.filter((c) => c.tuile === id).map((c) => c.batiment));
     const libre = (b: Batiment): boolean => !enChantier.has(b.id);
     const ch = BATIMENTS_CITADELLE.filter(libre).map((b) => construire(id, b, jeu.base[b.id] ?? 0)).filter((c): c is Choix => !!c);
-    const herbo = maladie.choixHerboristerie();
-    if (herbo) ch.push(herbo);
     // stockage : un bouton « caisse » qui ouvre un deuxième cercle, un dépôt par ressource débloquée
     const depots = Object.entries(DEPOTS)
       .filter(([k, b]) => AGE_STOCK[k as Stock] <= jeu.age && libre(b) && surLaCarte(k))
@@ -2091,7 +2090,7 @@ function finirChantiers(): void {
       // s05 : une case perdue revendiquée à nouveau compte comme reprise
       if (jeu.perdues?.includes(c.tuile)) { jeu.perdues = jeu.perdues.filter((x) => x !== c.tuile); (jeu.reprises ??= []).push(horloge.jour); caseReprise(c.tuile); }
     }
-    else if (c.type === "construction" && c.tuile !== map.citadelle && c.batiment !== "cueillette") {
+    else if (c.type === "construction" && c.tuile !== map.citadelle && c.batiment !== "herboristerie") {
       map.batiments.set(c.tuile, { picto: c.batiment === "maison_soins" ? c.batiment : map.fiches[c.tuile].ressource ?? "maison", niveau: c.niveau ?? 1 });
     }
   }
@@ -2100,7 +2099,7 @@ function finirChantiers(): void {
 /** Fin d'un chantier (lot 2 de l'audit joueur, Thomas, 2026-12-25) : poussière, reflet, puis ce qu'il rapporte. */
 function finVisible(c: Chantier, avant: { prod: Map<number, number>; logement: number }): void {
   const f = map.fiches[c.tuile];
-  if (!f || map.hidden.has(c.tuile) || c.batiment === "cueillette") return;
+  if (!f || map.hidden.has(c.tuile) || c.batiment === "herboristerie") return;
   const t = performance.now() / 1000;
   const cit = c.tuile === map.citadelle;
   const nom = c.type !== "construction" ? null
@@ -3334,7 +3333,7 @@ function etatEco(): EtatEco {
   const pb = jeu.productionParBatiment();
   const parBatiment = Object.fromEntries(STOCKS.map((k) => [k, pb[k].map((x) => ({ ...x, nom: nomBat(x.id) }))])) as NonNullable<EtatEco["parBatiment"]>;
   const bl = jeu.bilans[jeu.bilans.length - 1];
-  const sante = { malades: 0, maladie: 0, froid: bl?.froid ?? 0, faim: Math.max(0, (bl?.morts ?? 0) - (bl?.froid ?? 0)) };
+  const sante = { malades: jeu.maladie ? maladie.malades() : 0, maladie: jeu.maladie?.mortsMois?.n ?? 0, froid: bl?.froid ?? 0, faim: Math.max(0, (bl?.morts ?? 0) - (bl?.froid ?? 0)) };
   // Thomas (2026-12-23, mission 3 : « trop de ressources en bas à droite », après C512) : en campagne, une ressource
   // absente de la carte et sans stock ne prend pas de place dans la barre
   const absentes = new Set(STOCKS.filter((k) => !surLaCarte(k) && !debloque.has(k) && (jeu.stocks[k] ?? 0) < 1));
@@ -7399,7 +7398,6 @@ function nouvellePartie(mode?: "campagne" | "libre", mission?: number, graine?: 
   jeu.debutPartie = horloge.jour;
   dernierJour = horloge.jour;
   maladie.commencer();
-  if (jeu.maladie) jeu.base.herboristerie = bd?.herboristerie ?? 0;
   map.reinitialiser(ecrit ? SC.regions_visibles : undefined);
   cleFermees = "\u0000"; // C528 : forcer le premier setFermees, même vide (sinon les verrous de la mission d'avant restent)
   entreesCache.clear();
@@ -7418,6 +7416,7 @@ function startMap(): void {
     stocks: () => (jeu.infini ? (Object.fromEntries(STOCKS.map((k) => [k, 9999])) as Record<Stock, number>) : jeu.stocks),
     payer: (p) => jeu.payer(p, "Recherches"),
     cases: () => (jeu.infini ? 999 : jeu.casesPossedees),
+    maladie: () => !!jeu.maladie,
   });
   arbre.bloquees = jeu.mode === "libre" ? {} : blocagesScenario();
   // l'arbre règle le jeu : passages d'âge (nombre d'escouades, ressources), rang des escouades (Troupes I à III), moulin

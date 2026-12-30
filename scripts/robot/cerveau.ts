@@ -24,7 +24,7 @@ export interface Bilan {
   /** D99 : étoiles de fin et ce qui en retire (durée, Peur, morts comptés, sabliers). */
   etoiles?: { n: number; jours: number; reference: number; peur: number; morts: number; imposes: number; sabliers: number; causes?: Record<string, number> };
   scenario: string; graine: number; profil: string; issue: "victoire" | "défaite" | "pas fini"; cause: string | null;
-  jours: number; objectif: number; objectifs: number; bloque: string | null; peur: number; peurMax: number; population: number; morts: number;
+  jours: number; objectif: number; objectifs: number; bloque: string | null; peur: number; peurMax: number; population: number; morts: number; mal?: { malades: number; morts: number; premierMort: number | null; sansRemede: number };
   /** Terres tenues à la fin, et règles en plus de la partie libre. */
   terres: number; variateurs: string[];
   escouadesPerdues: number; gestes: number; etapes: Record<string, number>; causesPeur: Record<string, number>;
@@ -449,7 +449,7 @@ class Cerveau {
       issue: jeu.victoire ? "victoire" : fin ? "défaite" : "pas fini", cause: jeu.victoire ? null : fin?.cause ?? null,
       jours: Math.round(this.p.horloge().jour - jeu.debutPartie), objectif: Math.min(n, jeu.objectif), objectifs: n,
       bloque: jeu.victoire ? null : this.p.objectifs()[jeu.objectif]?.id ?? null,
-      peur: Math.round(jeu.peur), peurMax: Math.round(this.peurMax), population: Math.floor(jeu.stocks.population), morts: jeu.mortsMission,
+      peur: Math.round(jeu.peur), peurMax: Math.round(this.peurMax), population: Math.floor(jeu.stocks.population), morts: jeu.mortsMission, mal: jeu.maladie ? { ...this.controle.mal } : undefined,
       terres: jeu.casesPossedees, variateurs: jeu.variateurs, escouadesPerdues: this.escPerdues, gestes: this.gestes, etapes,
       causesPeur: Object.fromEntries(jeu.causesPeur().map((x) => [x.cause, Math.round(x.v)])),
       avantObj3: this.resume(0), apresObj3: this.resume(1), clergeMax: Math.round(this.clergeMax), contact: { premier: this.premierContact, calmeMax: this.calmeMax, marcheMaxAvant3: this.marcheMax },
