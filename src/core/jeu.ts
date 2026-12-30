@@ -3,6 +3,8 @@
  * niveaux des bâtiments, influence des trois factions. Logique pure, sans dessin ni hasard.
  * Le temps est celui de l'horloge (jours de jeu) : un chantier se termine quand le jour atteint sa fin.
  */
+import type { ChoixMoral } from "./moralite";
+import type { SuiviHautes } from "./reserves_hautes";
 import type { RegentId } from "../data/regents";
 import type { SuccesGagne } from "./succes";
 import { JOURS_REFERENCE_DEFAUT, PAS_ETOILE } from "../data/temps";
@@ -424,7 +426,11 @@ export class Jeu {
   siege: Record<number, number> = {};
   /** D200 : régions abîmées ou en ruine après un accident, et celui de la partie (un seul). */
   abimees?: Record<number, RegionAbimee>;
-  accident?: { id: string; region: number };
+  accident?: { id: string; region: number; jour?: number };
+  /** D357 : réserves trop hautes, et l'ennui de la partie (un seul). */
+  hautes?: SuiviHautes;
+  /** D339 : les choix qui comptent pour l'onglet « Vos choix » de la fin. */
+  choixMoraux?: ChoixMoral[];
   /** Campagne 2 : le mal des ardents (src/core/maladie.ts) ; absent ailleurs. */
   maladie?: EtatMaladie;
   /** Bâtiments en feu après la perte d'une case : détruits à la fin, sauvés si une escouade chasse l'ennemi avant. */

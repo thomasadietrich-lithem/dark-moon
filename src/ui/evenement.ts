@@ -303,7 +303,7 @@ export class FenetreEvenement {
         if (!v) continue;
         const sp = document.createElement("span");
         sp.className = "cc perte";
-        sp.append(icone(STOCK_DE[k] ?? k), `−${Math.abs(v)} %`);
+        sp.append(icone(k === "remedes" ? "remede" : STOCK_DE[k] ?? k), `−${Math.abs(v)} %`);
         gn.appendChild(sp);
       }
       for (const [k, v] of Object.entries(ppct?.perte ?? {})) {

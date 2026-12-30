@@ -11,6 +11,8 @@
 - D343 : une conséquence arrive après son délai (« La porte clouée »), jamais sur une autre fenêtre
 - D362, D348 : la tache d'une région infectée s'installe, s'aggrave puis recule après le soin ; l'étiquette dit seulement « Infectée »
 - D300 (rouvert) : la fenêtre « Conséquence » attend la fête de l'objectif atteint, 4 s au plus
+- D339 : onglet « Vos choix » sur l'écran de fin (jauge et trois choix qui ont compté)
+- D357 : cinq événements quand l'or, les remèdes, les briques ou la pierre restent trop hauts un mois
 - D336 : l'ombre qui bat au bord de l'écran quand la Peur passe 70, plus forte à 90
 
 ## 0.0.467

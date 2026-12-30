@@ -22,6 +22,8 @@ import "./reveil.test";
 import "./production.test";
 import "./fleches.test";
 import "./delais.test";
+import "./reserves_hautes.test";
+import "./moralite.test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { S01 as S01s } from "../src/data/scenarios/s01";
@@ -1620,6 +1622,7 @@ test("D99 : un mort qu'aucun choix n'évite ne coûte pas d'étoile, et les donn
   sc.forEach((s, i) => fouiller(s, `s0${i + 1}`));
   fouiller(EV_GENERIQUES, "generiques");
   fouiller(EV_PRODUCTION, "production");
+  fouiller((await import("../src/data/scenarios/reserves_hautes")).EV_RESERVES, "reserves");
   fouiller(EV_INFLUENCE, "influence");
   for (const t of TRAMES) fouiller(t, (t as { id?: string }).id ?? "trame");
   assert.deepEqual(fautes, []);
