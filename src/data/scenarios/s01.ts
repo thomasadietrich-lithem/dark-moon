@@ -72,7 +72,7 @@ export interface Scenario {
   ile?: string;
   maladie?: ReglageMaladie;
   paix_jours?: number;
-  objectif_final_mesure?: { type: string; id?: string; niveau?: number; attaque?: string; region?: number; but?: number };
+  objectif_final_mesure?: { type: string; id?: string; niveau?: number; attaque?: string; region?: number; but?: number; attaques?: string[] };
   /** Objectifs ajoutés par un choix d'événement (s02 rév. 24, les voyageurs du gué). */
   objectifs_conditionnels?: { id: string; texte: string; categorie?: string; difficulte?: number; ajoute_par?: { evenement: string; option: number }; place?: string; mesure?: string; defaite?: boolean; note?: string }[];
   recherches_bloquees?: { onglets?: string[]; ids?: string[]; note?: string };

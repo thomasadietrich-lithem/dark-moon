@@ -29,10 +29,9 @@ export const S12: Scenario = {
     { id: "briqueterie_route", texte: "Bâtir une Briqueterie", categorie: "eco", mesure: { type: "construit", id: "briqueterie", but: 1 }, action_attendue: "construction" },
     { id: "purifier_route", texte: "Purifier les trois régions infestées de la route", categorie: "ter", mesure: { type: "purifier", regions: INFESTEES }, action_attendue: "combat" },
     { id: "route", texte: "Tenir les quatre régions de la route", categorie: "ter", mesure: { type: "possede_tous", regions: ROUTE }, action_attendue: "construction" },
-    { id: "lune_nord", texte: "Repousser les squelettes venus du nord", categorie: "mil", mesure: { type: "attaque_detruite", attaque: "sang_nord" }, action_attendue: "combat" },
   ],
-  objectif_final: "Repousser les squelettes venus du sud",
-  objectif_final_mesure: { type: "attaque_detruite", attaque: "sang_sud" },
+  objectif_final: "Repousser les squelettes venus du nord, puis de l'est",
+  objectif_final_mesure: { type: "attaque_detruite", attaque: "sang_nord", attaques: ["sang_nord", "sang_est"] },
   objectif_final_action: "combat",
   attaques: [
     { id: "morts_neige", quand: "objectif", objectif: "briqueterie_route", delai_jours: 20, famille: "morts", cranes: 1, tuile: 16, but: "territoire" },
@@ -41,11 +40,12 @@ export const S12: Scenario = {
     { id: "retour_route", quand: "objectif", objectif: "route", delai_jours: 25, famille: "morts", cranes: 2, tuile: 33, but: "case_ressource" },
     { id: "sang_nord", quand: "lune_sang", rang: 1, famille: "morts", cranes: 3, tuile: 16, but: "citadelle", prioritaire: true },
     // le second côté attaque quelques jours après le premier : une seule escouade doit pouvoir traverser la plaine
-    { id: "sang_sud", quand: "apres_evenement", evenement: "c2_lune_route", delai_jours: 9, famille: "morts", cranes: 2, tuile: 47, but: "case_ressource", prioritaire: true },
+    { id: "sang_est", quand: "apres_evenement", evenement: "c2_lune_route", delai_jours: 9, famille: "morts", cranes: 2, tuile: 47, but: "case_ressource", prioritaire: true },
   ] as Scenario["attaques"],
   evenements_cles: [
     { id: "c2_pont_brule", objectif: "briqueterie_route", moment: "debut", delai_jours: 12 },
-    { id: "c2_charrette_neige", objectif: "purifier_route", moment: "debut", delai_jours: 35 },
+    // à date fixe, en janvier : il y a toujours de la neige
+    { id: "c2_charrette_neige", mois: 3 },
     { id: "c2_mains_charretier", objectif: "route", moment: "debut", delai_jours: 20 },
   ],
   lunes_sang: [
@@ -83,14 +83,14 @@ export const S12: Scenario = {
     },
     {
       id: "c2_mains_charretier", t: "Les mains du charretier", th: "peuple", ty: "K", gravure: "lie_route",
-      tx: "Un charretier du duc lâche ses rênes : ses doigts le brûlent et ne se ferment plus. Il accuse le froid et veut finir le voyage.",
+      tx: "Un charretier du duc lâche ses rênes : ses doigts le brûlent et ne se ferment plus. Il se croit seulement fatigué et veut finir le voyage.",
       o: [
         ["Le laisser conduire jusqu'à Corvaux", {}, {}, { mystere: { issues: [
           { effets: { p: 1 }, texte: "Le charretier a repris la route. Ses mains ont lâché dans la descente, et sa charrette s'est renversée sur lui." },
           { gain: { or: 5 }, texte: "Le charretier est allé jusqu'à Corvaux et vous a rapporté l'or du duc. Ses doigts sont devenus noirs." },
         ] } }],
         ["Le remplacer par un de vos paysans", {}, { p: 1 }, { gain: { pop: -1 }, retour: { jours: [15, 20], texte: "Un de vos paysans a pris les rênes. Il n'est pas revenu de Corvaux, et sa femme le cherche encore." } }],
-        ["Le garder au chaud et le nourrir", { nou: 7 }, {}, { retour: { jours: [20, 30], texte: "Vous avez gardé le charretier au chaud et partagé votre blé avec lui. Ses mains ont guéri en trois semaines." } }],
+        ["Le laisser se reposer et le nourrir", { nou: 7 }, {}, { retour: { jours: [20, 30], texte: "Vous avez laissé le charretier se reposer et partagé votre blé avec lui. Ses mains ont guéri en trois semaines." } }],
       ],
     },
   ],

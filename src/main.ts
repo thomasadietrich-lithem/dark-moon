@@ -81,7 +81,7 @@ import { TOUCHER_SECRET, dessinerSecret, posSecret } from "./ui/pastille_secret"
 import { regionEvenement, type RegionTenue } from "./core/lieu_evenement";
 import { lieuxMission, lieuxPoses, lieuxSecrets, type CarteLieux } from "./core/lieux";
 import { caseCible, maillonManquant, type CarteCible, type MesureCible } from "./core/cible";
-import { guider, mesureDe, type EtatGuide, type Guide, type MesureGuide } from "./core/guide";
+import { guider, mesureDe, viserBande, type EtatGuide, type Guide, type MesureGuide } from "./core/guide";
 import { variationDe } from "./data/cartes";
 import { Devoilement } from "./ui/devoilement";
 import { FINAL, OBJECTIFS, chargerObjectifs, type EtatObjectif } from "./data/objectifs";
@@ -5963,6 +5963,12 @@ let cartesDbg: { cle: string; bloque: boolean; ids: number[]; guide: Guide } | n
 
 /** Mesure de l'objectif en cours, la fin comprise (la fin sans mesure : découvrir le lieu final). */
 function mesureEnCours(): MesureGuide | undefined {
+  return viserBande(mesureEcrite(), (a) => {
+    const id = jeu.bandesEcrites?.[a];
+    return id !== undefined && !jeu.bataille.bandes.some((b) => b.id === id);
+  });
+}
+function mesureEcrite(): MesureGuide | undefined {
   const o = OBJECTIFS[jeu.objectif];
   if (!o) return undefined;
   if (o.id === "final") {

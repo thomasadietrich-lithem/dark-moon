@@ -29,14 +29,14 @@ export const S11: Scenario = {
     // les charrettes du duc passent pendant ce temps : céder sa part fait descendre la réserve et arrête le compte
     { id: "grain_duc", texte: "Garder 40 /f ou plus pendant deux mois pour le duc", categorie: "eco", mesure: { type: "garder", ressource: "nourriture", but: 40, jours: 60 }, action_attendue: "construction" },
   ],
-  objectif_final: "Éliminer les brigands venus voler le grain",
-  objectif_final_mesure: { type: "attaque_detruite", attaque: "voleurs_grain" },
+  objectif_final: "Éliminer les deux bandes venues voler le grain",
+  objectif_final_mesure: { type: "attaque_detruite", attaque: "voleurs_grain", attaques: ["voleurs_grain", "voleurs_ouest"] },
   objectif_final_action: "combat",
   attaques: [
     { id: "eclaireurs_brigands", quand: "objectif", objectif: "quatre_champs", delai_jours: 15, famille: "brigands", cranes: 1, tuile: 23, but: "case_ressource" },
     { id: "pillards_champs", quand: "objectif", objectif: "grain_duc", delai_jours: 20, famille: "brigands", cranes: 2, tuile: 19, but: "case_ressource" },
     { id: "voleurs_grain", quand: "apres_evenement", evenement: "c2_brigands_grain", delai_jours: 2, famille: "brigands", cranes: 2, tuile: 20, but: "case_ressource", prioritaire: true },
-    { id: "voleurs_ouest", quand: "apres_evenement", evenement: "c2_brigands_grain", delai_jours: 12, famille: "brigands", cranes: 2, tuile: 0, but: "case_ressource" },
+    { id: "voleurs_ouest", quand: "apres_evenement", evenement: "c2_brigands_grain", delai_jours: 12, famille: "brigands", cranes: 2, tuile: 0, but: "case_ressource", prioritaire: true },
   ],
   evenements_cles: [
     { id: "c2_grenier_interdit", objectif: "huit_regions", moment: "debut", delai_jours: 25 },
@@ -83,7 +83,7 @@ export const S11: Scenario = {
     },
     {
       id: "c2_brigands_grain", t: "Les charrettes vides", th: "mil", ty: "K", gravure: "mon_brigands",
-      tx: "Des brigands savent que votre réserve est pleine. Ils arrivent par les bois, avec des charrettes vides pour emporter le grain.",
+      tx: "Deux bandes de brigands arrivent avec des charrettes vides. Tant qu'une bande occupe une de vos régions, elle vole votre nourriture chaque jour.",
       o: [["Défendre la réserve et les champs", {}, {}]],
     },
   ],

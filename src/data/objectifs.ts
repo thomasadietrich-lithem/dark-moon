@@ -255,6 +255,7 @@ export function chargerObjectifs(sc: Scenario): void {
     // s03 rév. 21 (Thomas, 2026-12-19 18 h 21) : { type: "attaque_detruite", attaque } = la bande de cette attaque écrite est détruite
     // s04 rév. 7 : { type: "possede", region } = la région est à vous
     : fm?.type === "possede" && (fm as { region?: number }).region !== undefined ? { but: 1, mesure: (e: EtatObjectif) => (e.possede?.((fm as unknown as { region: number }).region) ? 1 : 0) }
+    : fm?.type === "attaque_detruite" && (fm as { attaques?: string[] }).attaques ? (() => { const l = (fm as { attaques: string[] }).attaques; return { but: l.length, mesure: (e: EtatObjectif) => l.filter((x) => (e.attaquesDetruites ?? []).includes(x)).length }; })()
     : fm?.type === "attaque_detruite" ? { but: 1, mesure: (e: EtatObjectif) => ((e.attaquesDetruites ?? []).includes((fm as { attaque?: string }).attaque ?? "") ? 1 : 0) }
     // s04 rév. 26 (C350) : { type: "renover_lieu", lieu } = le bouton « Rénover » du lieu a été payé
     : fm?.type === "renover_lieu" ? { but: 1, mesure: (e: EtatObjectif) => (e.renove?.((fm as { lieu?: string }).lieu ?? "") ? 1 : 0) }
