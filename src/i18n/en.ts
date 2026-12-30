@@ -2625,6 +2625,7 @@ export const EN: Record<string, string> = {
   "Guérie pour de bon.": "Healed for good.",
   "Tout y est détruit. La Peur monte fortement.": "Everything there is destroyed. Fear rises sharply.",
   "Recherchez d'abord l'Herboristerie": "Research the Apothecary first",
+  "Prépare un remède tous les 20 jours, sauf en hiver.": "Prepares a remedy every 20 days, except in winter.",
   "Prépare un remède tous les 15 jours.": "Makes one remedy every 15 days.",
   "Un remède tous les 15 jours, mais des squelettes peuvent se réveiller.": "One remedy every 15 days, but skeletons may wake.",
   "Un remède tous les 25 jours. Les squelettes dorment.": "One remedy every 25 days. The skeletons sleep.",

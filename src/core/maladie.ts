@@ -103,8 +103,8 @@ export function maladieNeuve(r: ReglageMaladie, jour: number): EtatMaladie {
   return {
     infectees: Object.fromEntries((r.infectees ?? []).map((x) => [x.region, { depuis: jour - (x.age ?? 0), morts: 0, contagions: 0 }])),
     protegees: {}, remedes: r.remedes ?? 0, produits: 0, soignees: {},
-    landes: Object.fromEntries(r.landes.map((l) => [l, CUEILLETTE.fruits])),
-    cueillettes: Object.fromEntries((r.cueillettes ?? []).map((l) => [l, { prochaine: jour + CUEILLETTE.rapide.jours }])),
+    landes: Object.fromEntries(r.landes.map((l) => [l, 1])),
+    cueillettes: Object.fromEntries((r.cueillettes ?? []).map((l) => [l, { prochaine: jour + CUEILLETTE.jours }])),
     villages: Object.fromEntries((r.villages ?? []).map((v) => [v.region, v.remedes])),
     sorts: {}, dureeRemede: r.duree_remede ?? 0, rechutees: [], prochaine: r.apparitions ? jour + r.apparitions.premier : undefined,
   };
@@ -121,6 +121,7 @@ export interface ContexteMaladie {
   vitale?: (id: number) => boolean;
   /** Ennemis sur la lande : la cueillette s'arrête. */
   occupee: (id: number) => boolean;
+  hiver?: boolean;
   rythme?: ReglageMaladie["rythme"];
   alea: () => number;
   apparitions?: ReglageMaladie["apparitions"];
@@ -198,17 +199,15 @@ export function avancerMaladie(m: EtatMaladie, jour: number, c: ContexteMaladie)
     }
   }
   for (const [k, q] of Object.entries(m.cueillettes)) {
-    const id = Number(k), vide = (m.landes[id] ?? 0) <= 0, r = vide ? CUEILLETTE.epuisee : q.lente ? CUEILLETTE.lente : CUEILLETTE.rapide;
-    if (c.occupee(id)) { q.prochaine = Math.max(q.prochaine, jour + 1); continue; }
+    const id = Number(k);
+    // l'hiver, la mandragore ne pousse pas ; des ennemis ou une réserve pleine arrêtent aussi la récolte
+    if (c.occupee(id) || c.hiver || m.remedes >= CUEILLETTE.reserve) { q.prochaine = Math.max(q.prochaine, jour + 1); continue; }
     if (jour < q.prochaine) continue;
-    q.prochaine = jour + r.jours;
-    m.landes[id] = Math.max(0, m.landes[id] - r.use);
+    q.prochaine = jour + CUEILLETTE.jours;
     m.remedes++;
     m.produits++;
     faits.push({ type: "recolte", region: id, n: 1 });
-    if (vide) continue;
-    if (m.landes[id] <= 0) faits.push({ type: "epuisee", region: id });
-    else if (r.reveil && c.alea() < r.reveil) faits.push({ type: "reveil", region: id });
+    if (c.alea() < CUEILLETTE.reveil) faits.push({ type: "reveil", region: id });
   }
   return faits;
 }

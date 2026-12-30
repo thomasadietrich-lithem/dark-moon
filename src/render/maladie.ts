@@ -175,7 +175,7 @@ export class RenduMaladie {
     for (const [k, reste] of Object.entries(m.landes)) {
       const id = Number(k);
       if (this.carte.hidden.has(id)) continue;
-      const l = this.places(id), n = Math.ceil((l.length * reste) / CUEILLETTE.fruits);
+      const l = this.places(id), n = Math.ceil((l.length * reste) / 1);
       for (let i = 0; i < n; i++) g.drawImage(this.imagePlant(), l[i][0] - 7, l[i][1] - 7, 14, 14);
     }
   }
@@ -206,7 +206,7 @@ export class RenduMaladie {
       g.beginPath(); g.arc(f.x, f.y, R, 0, Math.PI * 2); g.stroke();
       if (q) {
         // Herboristerie bâtie : l'anneau se remplit jusqu'à la prochaine récolte
-        const r = q.lente ? CUEILLETTE.lente : CUEILLETTE.rapide, p = Math.max(0, Math.min(1, 1 - (q.prochaine - jour) / r.jours));
+        const r = CUEILLETTE, p = Math.max(0, Math.min(1, 1 - (q.prochaine - jour) / r.jours));
         g.strokeStyle = FRUIT;
         g.beginPath(); g.arc(f.x, f.y, R, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); g.stroke();
       }

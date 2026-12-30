@@ -25,6 +25,9 @@ export interface Outils {
   recherche: (id: string) => boolean;
   /** Une bande est là (un sol souillé ne compte pas : la lande est maudite de toute façon). */
   bande: (id: number) => boolean;
+  hiver: () => boolean;
+  /** Recherche de l'Herboristerie, sur la roue de la lande comme sur les autres régions (C379). */
+  chercher: () => Choix | null;
   /** La carte s'arrête un instant sur cette région (D301). */
   regarder: (id: number) => void;
   notifier: (genre: "alerte" | "info", titre: string, texte: string) => void;
@@ -80,7 +83,7 @@ export class Maladie {
       gardee: (id) => j.escouades.some((e) => e.tuile === id && e.vers === undefined),
       aNous: this.aNous, voisins: (id) => c.voisinsTerre(id), citadelle: c.citadelle,
       exclue: (id) => c.caseDEau(id) || this.estMaison(id) || c.statuts.get(id) === "corrompu" || c.statuts.get(id) === "corruption" || !!j.feux?.[id] || j.cendres?.[id] !== undefined,
-      vitale: (id) => this.vitale(id), occupee: this.o.bande, rythme: this.o.reglage()?.rythme, alea: () => j.alea(),
+      vitale: (id) => this.vitale(id), occupee: this.o.bande, hiver: this.o.hiver(), rythme: this.o.reglage()?.rythme, alea: () => j.alea(),
       apparitions: this.o.reglage()?.apparitions, candidates: this.exposees,
     };
   }
@@ -145,7 +148,7 @@ export class Maladie {
       this.reparation = !!m.maisonAbimee && chantier;
     }
     // Herboristerie finie d'être bâtie
-    for (const l of Object.keys(m.landes).map(Number)) if (j.batiments.get(l)?.id === HERBORISTERIE.id) { j.batiments.delete(l); m.cueillettes[l] = { prochaine: this.o.jour() + CUEILLETTE.rapide.jours }; }
+    for (const l of Object.keys(m.landes).map(Number)) if (j.batiments.get(l)?.id === HERBORISTERIE.id) { j.batiments.delete(l); m.cueillettes[l] = { prochaine: this.o.jour() + CUEILLETTE.jours }; }
   }
   private annoncerInfection(id: number, de?: number): void {
     const j = this.o.jeu();
@@ -246,21 +249,14 @@ export class Maladie {
     const m = this.etat, j = this.o.jeu();
     if (!m || !(id in m.landes)) return [];
     const q = m.cueillettes[id];
-    if (q) {
-      // D321 : le chapitre d'introduction n'a pas ce réglage
-      if (m.landes[id] <= 0 || !this.o.reglage()?.recolte_lente) return [];
-      return [{
-        picto: "mandragore", nom: tr(q.lente ? "Récolte rapide" : "Récolte lente"), detail: tr(q.lente ? "Un remède tous les 15 jours, mais des squelettes peuvent se réveiller." : "Un remède tous les 25 jours. Les squelettes dorment."),
-        duree: 0, sansDuree: true, prix: {}, action: tr("Choisir"),
-        valider: () => { q.lente = !q.lente; const r = q.lente ? CUEILLETTE.lente : CUEILLETTE.rapide; q.prochaine = this.o.jour() + r.jours; },
-      }];
-    }
+    if (q) return [];
     if (m.landes[id] <= 0 || j.chantiers.some((c) => c.tuile === id)) return [];
     const attente = Math.ceil((m.attentes?.[id] ?? 0) - this.o.jour());
     const bloque = attente > 0 ? tr("La famille accepte dans {n} jours").replace("{n}", String(attente)) : !this.o.recherche(HERBORISTERIE.recherche) ? tr("Recherchez d'abord l'Herboristerie") : !this.atteinte(id) ? tr("Revendiquez une région voisine") : this.o.ennemi(id) ? tr("Ennemis sur la région") : undefined;
     const prix: Prix = { ...HERBORISTERIE.prix };
-    return [{
-      picto: "herboristerie", nom: tr("Herboristerie"), detail: tr("Prépare un remède tous les 15 jours."), duree: HERBORISTERIE.duree, prix, bloque, gris: !!bloque,
+    const r = this.o.recherche(HERBORISTERIE.recherche) ? null : this.o.chercher();
+    return [...(r ? [r] : []), {
+      picto: "herboristerie", nom: tr("Herboristerie"), detail: tr("Prépare un remède tous les 20 jours, sauf en hiver."), duree: HERBORISTERIE.duree, prix, bloque, gris: !!bloque,
       valider: () => { if (!bloque) j.lancer({ tuile: id, type: "construction", debut: this.o.jour(), duree: HERBORISTERIE.duree, batiment: HERBORISTERIE.id, niveau: 1 }, prix); },
     }];
   }
@@ -288,7 +284,7 @@ export class Maladie {
       (m.attentes ??= {})[region] = jour + jours;
       if (q) q.prochaine = Math.max(q.prochaine, jour + jours);
     }
-    if (e.cueillette !== undefined && e.cueillette in m.landes) { this.o.carte.setHidden(e.cueillette, false); m.cueillettes[e.cueillette] ??= { prochaine: jour + CUEILLETTE.rapide.jours }; }
+    if (e.cueillette !== undefined && e.cueillette in m.landes) { this.o.carte.setHidden(e.cueillette, false); m.cueillettes[e.cueillette] ??= { prochaine: jour + CUEILLETTE.jours }; }
     if (e.montrer !== undefined) { this.o.carte.setHidden(e.montrer, false); this.o.regarder(e.montrer); }
     if (e.rejoindre !== undefined && !this.aNous(e.rejoindre)) {
       this.o.carte.setHidden(e.rejoindre, false);
