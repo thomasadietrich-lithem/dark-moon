@@ -232,6 +232,7 @@ window.addEventListener("contextmenu", (e) => {
 });
 /** Dernier son de mort pendant une attaque (au plus un tous les 5 jours). */
 let sonMortRavage = -99;
+let sonMaladie = -1e9;
 // fil d'actualité (Thomas, 2026-12-18) : alertes, objectifs, astuces et messages, à relire
 const journal = new Journal(() => horloge.jour, dateTexte, dateMois);
 const paysage = new Paysage(); // C123 : paysage obligatoire
@@ -416,7 +417,11 @@ const maladie = new Maladie({
   bande: (id) => jeu.bataille.bandes.some((b) => b.tuile === id || b.vers === id) || jeu.bataille.combats.some((c) => c.tuile === id),
   regarder: (id) => cam.focus(map.fiches[id].x, map.fiches[id].y, Math.max(cam.zoom, 2)),
   notifier: (genre, titre, texte) => journal.ajouter(genre, titre, texte),
-  sonner: (nom) => son.jouer(nom),
+  sonner: (nom) => {
+    // D355 : la toux de la maladie se tait 30 s après avoir sonné, gain 0,8
+    if (nom === "maladie_gagne") { const t = performance.now(); if (t - sonMaladie < 30000) return; sonMaladie = t; son.jouer(nom, 0.8); return; }
+    son.jouer(nom);
+  },
   reveiller: (lande) => {
     if (plafondAtteint()) return;
     const b = jeu.bataille.ajouterBande("morts", plafonner(1), lande, horloge.jour);

@@ -28,7 +28,7 @@ export interface Outils {
   /** La carte s'arrête un instant sur cette région (D301). */
   regarder: (id: number) => void;
   notifier: (genre: "alerte" | "info", titre: string, texte: string) => void;
-  sonner: (nom: "alarme" | "mort_villageois" | "batiment_termine" | "action_impossible") => void;
+  sonner: (nom: "alarme" | "mort_villageois" | "batiment_termine" | "action_impossible" | "maladie_gagne") => void;
   /** Des squelettes sortent de cette lande. */
   reveiller: (lande: number) => void;
   /** Un village soigné rejoint le joueur, avec ses habitants. */
@@ -158,7 +158,7 @@ export class Maladie {
     this.o.notifier("alerte", tr("Région infectée"), (de === undefined
       ? tr("Le mal des ardents est apparu : {case}.").replace("{case}", this.nom(id))
       : tr("Le mal a gagné une région voisine : {case}.").replace("{case}", this.nom(id))) + (mort > 0 ? ` ${tr("Soignez-la avant {n} jours pour éviter des morts.").replace("{n}", String(mort))}` : ""));
-    this.o.sonner("alarme");
+    this.o.sonner("maladie_gagne"); // D355 : une toux au loin, une fois par région gagnée
   }
 
   /** Habitants en bonne santé. */
