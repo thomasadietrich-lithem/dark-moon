@@ -4904,22 +4904,27 @@ const fenetresOuvertes: { jour: number; id: string; lune: boolean }[] = [];
 /** Lance un événement du scénario : pause, fenêtre, puis coûts, effets et suite de l'option choisie. */
 /** D300 : événements qui attendent la fin de la fête d'un objectif. */
 const evtDiffere = new Set<string>();
+const evtTard = new Set<string>(); // D300 : attente de 4 s écoulée, la fenêtre s'ouvre même si l'annonce dure
 /**
  * Une fenêtre différée ne s'ouvre ni pendant la fête, ni par-dessus une autre fenêtre : celle du dessous disparaissait, son
  * choix ne revenait jamais et le temps restait arrêté (C2 ch. 1, graine 66, jour 158 : « La barrière » et « Le grain des réserves »).
  */
 const fenetrePrise = (): boolean => !!objectif?.enFete() || !!evenement?.ouvert;
+/** D300 : une fenêtre attend la fête de l'objectif, mais jamais plus de 4 s (une annonce retenue ne doit rien bloquer). */
+const ATTENTE_FETE_MS = 4000;
 function lancerEvenement(id: string, sur: string, alerte?: { debut: number; duree: number }, force = false): void {
   const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? evCommun(id) ?? secretDe(id)?.evenement;
   if (!e || jeu.evenementsFaits.includes(id) || !evenement) return;
   // D300 (AUDIT, 30/12 : une fenêtre cachait la fête de l'objectif dans 8 parties sur 10) : elle attend la fin de la fête
-  if (objectif?.enFete()) {
+  if (objectif?.enFete() && !evtTard.delete(id)) {
     if (!evtDiffere.has(id)) {
       evtDiffere.add(id);
-      const partie = numeroPartie;
+      const partie = numeroPartie, t0 = performance.now();
       const reessayer = () => {
         if (partie !== numeroPartie) { evtDiffere.delete(id); return; }
-        if (fenetrePrise()) { window.setTimeout(reessayer, 250); return; }
+        const tard = performance.now() - t0 > ATTENTE_FETE_MS;
+        if (fenetrePrise() && !(tard && !evenement?.ouvert)) { window.setTimeout(reessayer, 250); return; }
+        if (tard) evtTard.add(id);
         evtDiffere.delete(id);
         lancerEvenement(id, sur, alerte, force);
       };
@@ -4986,8 +4991,10 @@ function reagir(e: Evenement, i: number, sur: string): void {
   if (!r || !evenement) return;
   const cle = "reac:" + r.id;
   horloge.bloquer(cle, true);
+  const t0r = performance.now();
   const montrer = (): void => {
-    if (fenetrePrise()) { window.setTimeout(montrer, 250); return; } // D300 : après la fête de l'objectif
+    // D300 : après la fête de l'objectif (4 s au plus), et jamais par-dessus une autre fenêtre
+    if (evenement?.ouvert || (objectif?.enFete() && performance.now() - t0r < ATTENTE_FETE_MS)) { window.setTimeout(montrer, 250); return; }
     const ev: Evenement = { id: "r_" + r.id, t: r.t, th: r.th, ty: "R", tx: r.tx, o: [[r.bouton, {}, {}]], usure: r.usure, gravure: r.gravure };
     evenement!.ouvrir(ev, sur, () => {
       const eff = r.effets ?? {};
@@ -5156,7 +5163,8 @@ function appliquerOption(e: Evenement, i: number): void {
       }
       horloge.bloquer("suite_choix", true);
       // D300 : la suite attend la fin de la fête d'un objectif que ce choix vient de remplir
-      const suite = (): void => { if (fenetrePrise()) { setTimeout(suite, 250); return; } evenement?.consequence(e, i, it.texte, { effets: it.effets, stocks: delta }, () => horloge.bloquer("suite_choix", false)); };
+      const t0s = performance.now();
+      const suite = (): void => { if (evenement?.ouvert || (objectif?.enFete() && performance.now() - t0s < ATTENTE_FETE_MS)) { setTimeout(suite, 250); return; } evenement?.consequence(e, i, it.texte, { effets: it.effets, stocks: delta }, () => horloge.bloquer("suite_choix", false)); };
       setTimeout(suite, 450);
       return;
     }
@@ -5189,7 +5197,7 @@ function majConsequences(): void {
     // D121 : en partie libre, la fenêtre est réservée aux trois choix critiques ; les autres suites vont dans la cloche
     const e = r.ecran && (jeu.mode !== "libre" || (origine as { critique?: boolean } | undefined)?.critique) ? origine : undefined;
     if (e && r.o !== undefined && horloge.jour < r.jour + CONSEQUENCE_ATTENTE_MAX) {
-      if (evenement?.ouvert || jeu.alerteEvt || fenetreAttend() || agitation() || objectif?.enFete()) continue;
+      if (evenement?.ouvert || jeu.alerteEvt || fenetreAttend() || agitation()) continue;
       jeu.echos = jeu.echos!.filter((x) => x !== r);
       const stocks = appliquerRetour(r);
       jeu.derniereFenetre = horloge.jour;

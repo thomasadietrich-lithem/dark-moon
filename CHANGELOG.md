@@ -1,6 +1,7 @@
 # Journal des versions
 
 ## Prochain export
+- D300 (réglage) : une fenêtre attend la fête de l'objectif 4 s au plus ; les suites différées d'un choix n'attendent plus la fête (elles faisaient perdre « Insomnie »).
 - D332 : une flèche d'Influence vaut toujours la même baisse (5, 12, 20 points, puis 24, 28, 32) ; colonnes Factions et Peur élargies pour trois flèches ; contrôle « fleches_mensongeres ».
 - D315 (parties libres, STORY TELLING) : les lieux visés par un objectif tiennent compte de l'âge (236 parties sur 3 000 étaient impossibles, 0 après) ; une partie enregistrée avant la règle garde son objectif en cours faisable.
 - D331 : « La route d'Hautecombe », le chemin pour relier ne passe plus par une région encore fermée.
