@@ -7,7 +7,6 @@
 - D310 : les racines des landes maudites pulsent deux fois plus lentement.
 - D315 : une région dont la ressource ne s'exploite pas encore à l'âge en cours ne se revendique plus (« Exploitable à l'âge III ») ; la ressource reste masquée dans la barre tant qu'on n'en a aucune. Règle commune à toutes les parties, avec un contrôle du robot.
 - D320 : arbre d'économie, une ligne par activité : Élevage, Pêche, Argilière, Taille de pierre et Forge ne demandent plus la recherche du dessus, seulement leur âge (le Moulin demande toujours les Champs).
-- D303, D317, D318 : les pistes gardent leur tracé quand une région s'ajoute, ne passent que par nos terres ou un pont, et ont un seul trait par saison.
 
 ## 0.0.466
 - D218 : une escouade ne traverse plus un lac à pied en été en reprenant un trajet de l'hiver, quand le lac était gelé (contrôle du robot, chapitre 5).

@@ -13,7 +13,7 @@ type Batiments = { meta: { citadelle: number; images: Record<string, MetaImage> 
 type Chemins = Record<string, [number, number][][]>;
 interface DonneesIle {
   fiches: Fiche[]; regions: string; eau: string; glace: string; sols: Record<string, string>; canopee: string;
-  ponts: [number, number][]; routes: [number, number][][]; routesGroupes: Chemins; routesPeintes?: boolean; batiments?: { citadelle: number; images: Record<string, MetaImage>; src: Record<string, string> };
+  ponts: [number, number][]; routes: [number, number][][]; routesGroupes: Chemins; batiments?: { citadelle: number; images: Record<string, MetaImage>; src: Record<string, string> };
 }
 
 declare const __ILES__: Record<string, DonneesIle>;
@@ -58,8 +58,6 @@ export const CANOPEE: string = I?.canopee ?? __CANOPEE__;
 export const PONTS: [number, number][] = I?.ponts ?? __PONTS__;
 export const ROUTES: [number, number][][] = I?.routes ?? __ROUTES__;
 export const ROUTES_GROUPES: Chemins = I ? I.routesGroupes : __ROUTES_GROUPES__;
-/** D318 : les sols portent-ils déjà les routes peintes ? Sinon le jeu dessine toute la piste, d'un seul trait. */
-export const ROUTES_PEINTES: boolean = I ? I.routesPeintes !== false : true;
 export const EMPLACEMENTS: Record<string, [number, number]> = I ? {} : (EMPLACEMENTS_AVALUNE as unknown as Record<string, [number, number]>);
 export const BATIMENTS: Batiments = I ? batimentsDe(I) : __BATIMENTS__;
 

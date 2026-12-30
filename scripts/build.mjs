@@ -82,8 +82,6 @@ if (process.argv.includes("--tests")) {
         sols: Object.fromEntries(["printemps", "ete", "automne", "hiver"].map((s) => [s, uri(existsSync(`${d}carte_sol_${s}.webp`) ? `${d}carte_sol_${s}.webp` : `${d}carte_sol_ete.webp`, "image/webp")])),
         canopee: existsSync(d + "canopee.png") ? uri(d + "canopee.png", "image/png") : vide,
         ponts: lire(d + "ponts.json", []), routes: ((r) => r.routes ?? r)(lire(d + "routes.json", [])), routesGroupes: lire(d + "routes_groupes.json", {}),
-        // D318 : une carte sans routes peintes dans ses sols (pas de routes_peintes.json) laisse le jeu dessiner toutes les routes
-        routesPeintes: existsSync(d + "routes_peintes.json"),
         ...(bat ? { batiments: { citadelle: meta.citadelle, images: bat, src: Object.fromEntries(Object.keys(bat).map((n) => [n, uri(`${d}batiments/${n}.webp`, "image/webp")])) } } : {}),
       }];
     }));

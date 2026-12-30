@@ -12,7 +12,7 @@ import { calquesFoyer, dessinerFoyer, FONDU_PURIFIE, type FoyerVu } from "./foye
 import { CarteGL } from "./carte_gl";
 import { BRASERO_FX, dessinerFeuBrasero, haloFixe, poserFonte, poserHalo, vacille } from "./brasero_fx";
 import { TOUR_FX } from "../data/tour_guet";
-import { CANOPEE, EAU, EMPLACEMENTS, FICHES, GLACE, PONTS, REGIONS, ROUTES, ROUTES_GROUPES, ROUTES_PEINTES, SOLS } from "./ile";
+import { CANOPEE, EAU, EMPLACEMENTS, FICHES, GLACE, PONTS, REGIONS, ROUTES, ROUTES_GROUPES, SOLS } from "./ile";
 declare const __BRASERO__: {
   meta: {
     taille_px: [number, number]; px_par_px_sol_2560: number; ancrage_px: [number, number];
@@ -57,9 +57,9 @@ import { CENDRES_JOURS as CENDRES_JOURS_RUINE } from "../data/batiments";
 /** Routes peintes de la carte (art/batiments/routes_carte.json ÷ 2), en coordonnées 1280 × 720. */
 /** Chemins que chaque groupe peint trace jusqu'au réseau (art/batiments/routes_groupes.py), par nom d'image. */
 import { activerVariation, routesGroupeVariation, variationActive } from "./variation";
-import { ROUTE_TERRE, ROUTE_TRAIT, ROUTE_TRONCON_MIN } from "../data/routes";
 /** Masque des houppiers (art/carte/canopee.py), opacité = arbre (C188). */
 /** Trait des pistes, calé sur les routes peintes de la carte (C194). */
+const ROUTE_PEINTE = [[3.2, "rgba(44,30,24,.2)"], [2.2, "rgba(150,108,78,.6)"]] as const;
 declare const __NUAGES_TEX__: string;
 declare const __NUAGES_BRUIT__: string;
 
@@ -671,16 +671,14 @@ export class AnimatedMap {
   private grilleRoutes(): Uint8Array {
     // routes de la carte + chemins des groupes peints (C180 : la piste suit le chemin déjà peint par le bâtiment)
     const groupes = this.peintures.filter((n) => routesGroupeVariation(n, ROUTES_GROUPES)?.length);
-    const terres = [...this.statuts].filter(([, st]) => st === "possede").map(([i]) => i).sort((a, b) => a - b).join(",");
-    const cle = variationActive() + "|" + groupes.join(",") + "|" + terres;
+    const cle = variationActive() + "|" + groupes.join(",");
     if (this.routesGrille && cle === this.routesCle) return this.routesGrille;
     this.routesCle = cle;
     // C496 (Thomas, 2026-12-21 19 h 13 : « les routes se doublent parfois, puis apparaissent et disparaissent ») : les
     // anciennes pistes restent affichées jusqu'à ce que la nouvelle soit calculée (une par image), au lieu de toutes
     // disparaître d'un coup
-    // D303 (Thomas, 2026-12-30 : « On revoit les layouts de route au moment où je crée ») : une nouvelle case ne retrace
-    // plus toutes les pistes ; celles déjà tracées gardent leur chemin, et seules celles qui sortent de nos terres
-    // (case perdue) sont refaites
+    for (const [k, v] of this.pistes) this.pistesAnciennes.set(k, v);
+    this.pistes.clear();
     const S = 4, GW = Math.ceil(MW / S), GH = Math.ceil(MH / S);
     const R = new Uint8Array(GW * GH);
     for (const r of [...ROUTES, ...groupes.flatMap((n) => routesGroupeVariation(n, ROUTES_GROUPES) ?? [])]) {
@@ -698,19 +696,6 @@ export class AnimatedMap {
         }
       }
     }
-    // les pistes gardées comptent comme des routes : les suivantes les rejoignent (D216)
-    const M = new Uint8Array(GW * GH);
-    this.marquesPistes = M;
-    for (const [k, brut] of this.pistesBrutes) {
-      if (!this.pisteSurNosTerres(brut)) { this.pistes.delete(k); this.pistesBrutes.delete(k); continue; }
-      for (const q of brut) {
-        const gx = Math.round(q[0] / S), gy = Math.round(q[1] / S);
-        for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) {
-          const x = gx + ox, y = gy + oy;
-          if (x >= 0 && y >= 0 && x < GW && y < GH && ox * ox + oy * oy <= 5) R[y * GW + x] = M[y * GW + x] = 1;
-        }
-      }
-    }
     this.routesGrille = R;
     return R;
   }
@@ -721,15 +706,6 @@ export class AnimatedMap {
   pistesDe = new Set<number>();
   private pistes = new Map<string, [number, number][][]>();
   private pistesAnciennes = new Map<string, [number, number][][]>();
-  /** Chemin complet de chaque piste (D303), gardé quand une nouvelle case change la grille des routes. */
-  private pistesBrutes = new Map<string, [number, number][]>();
-  /** Cellules des pistes déjà tracées (D318) : sur une carte sans routes peintes, c'est là qu'une piste rejoint les autres. */
-  private marquesPistes: Uint8Array | null = null;
-  /** D317 : une piste reste sur nos terres (ou sur un pont). */
-  private pisteSurNosTerres(pts: [number, number][]): boolean {
-    const G = this.grilleBase(), S = 4, GW = Math.ceil(MW / S);
-    return pts.every((q) => { const m = Math.round(q[1] / S) * GW + Math.round(q[0] / S), r = G.rid[m]; return !r || G.pont[m] || this.statuts.get(r - 1) === "possede"; });
-  }
   private dessinerPistes(g: CanvasRenderingContext2D): void {
     if (this.citadelle < 0) return;
     this.grilleRoutes();
@@ -739,7 +715,6 @@ export class AnimatedMap {
     // D216 (Thomas, 2026-12-27 : « Route double ») : deux cases dans la même direction traçaient chacune sa piste, côte
     // à côte. Les cases proches de la citadelle d'abord ; chaque piste tracée devient une route pour les suivantes,
     // qui la rejoignent au lieu de la longer (et ne redessinent pas le tronçon commun)
-    for (const k of [...this.pistes.keys()]) if (!this.pistesDe.has(Number(k.split(">")[0]))) { this.pistes.delete(k); this.pistesBrutes.delete(k); }
     const ordre = [...this.pistesDe].sort((a, b) => Math.hypot(this.fiches[a].x - c.x, this.fiches[a].y - c.y) - Math.hypot(this.fiches[b].x - c.x, this.fiches[b].y - c.y));
     for (const id of ordre) {
       if (id === this.citadelle) continue;
@@ -754,7 +729,7 @@ export class AnimatedMap {
         this.budgetChemin--;
         // C484 (Thomas, 2026-12-21 18 h 32 : route d'une pêcherie à travers l'eau) : la piste part de la rive
         const [fx, fy] = this.terreProche(this.fiches[id].x, this.fiches[id].y, id);
-        const pts = this.cheminBrut(fx, fy, c.x, c.y, id, this.citadelle, true, false, true, true, true).pts;
+        const pts = this.cheminBrut(fx, fy, c.x, c.y, id, this.citadelle, true, false, true).pts;
         // pas de chemin à pied (case non reliée) : pas de piste, jamais une ligne droite à travers l'eau
         if (pts.length <= 2) { this.pistes.set(k, []); continue; }
         const R = this.grilleRoutes();
@@ -763,24 +738,15 @@ export class AnimatedMap {
             const gx = Math.round(q[0] / S), gy = Math.round(q[1] / S);
             for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) {
               const x = gx + ox, y = gy + oy;
-              if (x >= 0 && y >= 0 && x < GW && y * GW + x < R.length && ox * ox + oy * oy <= 5) { R[y * GW + x] = 1; if (this.marquesPistes) this.marquesPistes[y * GW + x] = 1; }
+              if (x >= 0 && y >= 0 && x < GW && y * GW + x < R.length && ox * ox + oy * oy <= 5) R[y * GW + x] = 1;
             }
           }
         };
         p = [];
         let cur: [number, number][] = [];
-        // D318 : sur une carte sans routes peintes, la piste est la route ; elle ne s'arrête qu'en rejoignant une piste
-        // déjà tracée, et finit alors SUR elle (point le plus proche), sans laisser de trou
-        const Mq = this.marquesPistes;
-        const surPiste = (q: [number, number]) => {
-          let best: [number, number] = q, d = Infinity;
-          for (const b of this.pistesBrutes.values()) for (const r of b) { const e = (r[0] - q[0]) ** 2 + (r[1] - q[1]) ** 2; if (e < d) { d = e; best = r; } }
-          return best;
-        };
         pts.forEach((q, i) => {
-          const m = Math.round(q[1] / S) * GW + Math.round(q[0] / S);
-          if (ROUTES_PEINTES ? R[m] : Mq?.[m]) {
-            if (cur.length) { cur.push(q); if (!ROUTES_PEINTES) cur.push(surPiste(q)); p!.push(cur); cur = []; }
+          if (R[Math.round(q[1] / S) * GW + Math.round(q[0] / S)]) {
+            if (cur.length) { cur.push(q); p!.push(cur); cur = []; }
           } else {
             if (!cur.length && i > 0) cur.push(pts[i - 1]);
             cur.push(q);
@@ -801,27 +767,17 @@ export class AnimatedMap {
           }
           return t;
         };
-        // D303 (Thomas, 2026-12-30 : « On revoit les layouts de route au moment où je crée ») : une piste qui longe une
-        // route peinte en sort et y rentre par à-coups ; chaque petit bout hors de la route se dessinait seul, en tirets
-        // qui ne mènent nulle part à côté de la route. Seul le bout qui part du bâtiment peut être court ; ailleurs, un
-        // tronçon de moins de 40 unités est la route elle-même (le tracé json et la peinture ne tombent pas au pixel près)
-        p = p.filter((t, i) => t.length > 1 && lg(t) > (i === 0 && t[0] === pts[0] ? 8 : ROUTE_TRONCON_MIN)).map(doux);
+        p = p.filter((t) => t.length > 1 && lg(t) > 8).map(doux);
         marquer();
-        this.pistesBrutes.set(k, pts);
         this.pistes.set(k, p);
         this.pistesAnciennes.delete(k);
       }
       traits.push(...p);
     }
-    // D318 : les chemins des groupes peints (routes_groupes) repris du même trait, pour qu'il n'y ait qu'une couleur
-    for (const n of this.peintures) for (const r of routesGroupeVariation(n, ROUTES_GROUPES) ?? []) if (r.length > 1) traits.push(r);
     if (!traits.length) return;
     // C188 (Thomas, 2026-12-18 : « les routes passent au-dessus des arbres ») : les pistes sont peintes à part, puis
     // effacées sous les houppiers (masque tiré du sol peint) ; de loin en loin, une trouée où la piste réapparaît.
-    // D318 : un seul trait, couleur de la saison mêlée comme le sol (arrondie, pour ne pas refaire le calque à chaque image)
-    const P = this.poids, rgb = [0, 1, 2].map((i) => Math.round((Object.keys(ROUTE_TERRE) as (keyof typeof ROUTE_TERRE)[]).reduce((a, k) => a + ROUTE_TERRE[k][i] * (P[k] ?? 0), 0) / 4) * 4);
-    const TRAIT = [[ROUTE_TRAIT.bord, ROUTE_TRAIT.bordCouleur], [ROUTE_TRAIT.terre, `rgba(${rgb.join(",")},${ROUTE_TRAIT.opacite})`]] as const;
-    const cle = rgb.join(",") + (this.canopeeA ? "c" : "-") + traits.map((t) => `${t.length}:${t[0][0] | 0},${t[0][1] | 0}`).join("|");
+    const cle = (this.canopeeA ? "c" : "-") + traits.map((t) => `${t.length}:${t[0][0] | 0},${t[0][1] | 0}`).join("|");
     if (cle !== this.pistesCle || !this.pistesCalque) {
       this.pistesCle = cle;
       const K = 2;
@@ -844,7 +800,7 @@ export class AnimatedMap {
       // C194 (Thomas, 2026-12-19) : même largeur et même terre battue que les routes peintes (carte_v15.py : 3 unités,
       // rgb(150,118,82) à 80 %, bord sombre)
       h.filter = "blur(0.5px)"; // bord doux, comme la route peinte (flou gaussien du générateur)
-      for (const [w, col] of TRAIT) {
+      for (const [w, col] of ROUTE_PEINTE) {
         h.lineWidth = w;
         h.strokeStyle = col;
         trace();
@@ -862,7 +818,7 @@ export class AnimatedMap {
           acc += Math.hypot(t[i][0] - t[i - 1][0], t[i][1] - t[i - 1][1]);
           if (acc < 30 || !sous(t[i][0], t[i][1])) continue;
           acc = 0;
-          for (const [w, col] of TRAIT) {
+          for (const [w, col] of ROUTE_PEINTE) {
             h.lineWidth = w;
             h.strokeStyle = col;
             h.beginPath();
@@ -1162,7 +1118,7 @@ export class AnimatedMap {
     return this.cheminBrut(x0, y0, x1, y1, a, b, bateau, barque, false, false);
   }
 
-  private cheminBrut(x0: number, y0: number, x1: number, y1: number, a: number, b: number, libre = false, bateau = false, piste = false, brume = true, nosTerres = false): { pts: [number, number][]; cum: number[] } {
+  private cheminBrut(x0: number, y0: number, x1: number, y1: number, a: number, b: number, libre = false, bateau = false, piste = false, brume = true): { pts: [number, number][]; cum: number[] } {
     const cache = (r: number) => brume && this.hidden.has(r);
     const S = 4, GW = Math.ceil(MW / S), GH = Math.ceil(MH / S);
     const G = this.grilleBase();
@@ -1178,8 +1134,6 @@ export class AnimatedMap {
       // C404 : en barque, nos escouades passent aussi un fleuve (plus lentement), là où il n'y a pas de pont
       // C574 (Thomas, 2026-12-22 19 h 13 : « une barque là où il y a clairement un pont ») : le tablier d'un pont
       // appartient souvent à la case du fleuve, jamais explorée ; la brume de cette case ne ferme pas le pont
-      // D317 : la piste d'une nouvelle case rejoint nos routes par nos terres, jamais par la brume ni chez les autres
-      if (nosTerres && r && !G.pont[m] && this.statuts.get(r - 1) !== "possede" && r !== a + 1 && r !== b + 1) { ok[m] = 0; continue; }
       ok[m] = r && (!cache(r - 1) || G.pont[m]) && (libre || r === a + 1 || r === b + 1 || G.pont[m] || lac) && (G.sec[m] || lac || bateau) ? (G.sec[m] ? 1 : lac ? 3 : 4) : 0;
     }
     const h = (gx: number, gy: number) => {
