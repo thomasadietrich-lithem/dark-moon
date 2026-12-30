@@ -25,6 +25,8 @@ const JOURS = Number(arg("jours", 1500)), EN_MEME_TEMPS = Number(arg("paralleles
 const journal = process.argv.includes("--journal");
 // D27 : --regent marechal|fossoyeuse|pisteuse|arpenteuse|chasseur (le Gouverneur par défaut)
 const regent = arg("regent", undefined);
+// D350 : --option 0, 1 ou 2 : le robot prend toujours ce choix
+const option = arg("option", undefined);
 const controle = process.argv.includes("--controle");
 // D267 (29/12) : passage de nuit seulement. Une défaite du robot y va en « À relire » ; l'échec reste si plus de
 // N % des parties sont perdues (nuits du 23 au 29/12 : 0 à 9 % perdues, d'où 10 %). Le contrôle de mise en ligne ne passe pas
@@ -56,6 +58,7 @@ const nav = await chromium.launch();
 async function jouer(quoi, graine) {
   const page = await nav.newPage({ viewport: { width: 1000, height: 500 }, locale: "fr-FR" });
   const erreurs = [];
+  if (option !== undefined) await page.addInitScript((n) => { window.__option = n; }, Number(option));
   page.on("pageerror", (e) => erreurs.push(e.message));
   // rien ne sort de la machine : une partie de robot ne doit pas compter dans les statistiques des joueurs
   await page.route((u) => !u.href.startsWith(adresse), (x) => x.abort());

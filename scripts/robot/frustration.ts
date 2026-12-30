@@ -9,6 +9,8 @@ import type { Choix } from "../../src/ui/radial";
 /** Seuils, au-delà desquels un point est signalé. Hypothèses à corriger avec les retours de Thomas. */
 export const SEUILS_FRUSTRATION = {
   premierMort: 60, infecteesDebut: 1, options: 2, motsDetail: 12, nouveautes: 2, attente: 45, partMalades: 0.34, contagions: 3,
+  /** D356 (Thomas, 30/12 : « C'est très long. J'arrive à 170 d'or, 20 potions ») : durée d'un objectif, or et remèdes qui dorment. */
+  objectifLong: 150, orDort: 100, remedesDorment: 8,
 };
 
 export interface Mort { jour: number; cause: string; n: number; dite: boolean; parade: boolean }
@@ -22,6 +24,8 @@ export interface Frustration {
   choix: { quoi: string; options: number; mots: number; texte: string }[];
   /** Nouveautés du chapitre, avec le jour ; `dite` : un texte l'avait nommée avant. */
   nouveautes: { nom: string; jour: number; dite: boolean }[];
+  /** D356 : objectifs trop longs, et le plus gros stock qui dort pendant chacun. */
+  objectifsLongs: { titre: string; jours: number; or: number; remedes: number }[];
   /** Objectifs réussis pendant qu'une fenêtre était ouverte. */
   objectifsCaches: string[];
   /** D342 (Thomas, 30/12) : objectifs déjà remplis, ou presque, au moment où ils s'ouvrent. */
@@ -38,10 +42,11 @@ const mots = (s: string): number => s.replace(/<[^>]+>/g, " ").split(/\s+/).filt
 const DIT: Record<string, RegExp> = { maladie: /mal des ardents|maladie|malade/i, faim: /faim|famine|nourriture/i, froid: /froid|bois/i };
 
 export class Mesures {
-  private f: Frustration = { premierMort: null, morts: [], mortsMuettes: 0, mortsSansParade: 0, courbe: [], pirePart: 0, infections: [], choix: [], nouveautes: [], objectifsCaches: [], objectifsRemplis: [], attente: { max: 0, jour: 0 }, fenetres: [], inutiles: [], points: [] };
+  private f: Frustration = { premierMort: null, morts: [], mortsMuettes: 0, mortsSansParade: 0, courbe: [], pirePart: 0, infections: [], choix: [], nouveautes: [], objectifsLongs: [], objectifsCaches: [], objectifsRemplis: [], attente: { max: 0, jour: 0 }, fenetres: [], inutiles: [], points: [] };
   private causes: Record<string, number> = {};
   private objectif: number;
   private ouvertLe = -1e9;
+  private dort = { or: 0, remedes: 0 };
   /** Heure de la dernière réussite : sa fête dure environ trois secondes. */
   private reussi = { a: -1e9, titre: "" };
   private feteVue = false;
@@ -90,6 +95,7 @@ export class Mesures {
       if (ouverte && o) this.f.objectifsCaches.push(o.titre);
       if (o) this.reussi = { a: performance.now(), titre: o.titre };
       if (o && jour - this.ouvertLe < 3) this.f.objectifsRemplis.push(o.titre);
+      if (o) this.longueur(o.titre, jour);
       this.ouvertLe = jour;
       this.objectif = jeu.objectif;
       this.feteVue = false;
@@ -107,8 +113,15 @@ export class Mesures {
     }
     if (this.recents.length && this.pas % 5 === 0) this.lireEcran(jour);
     if (this.pas++ % 10) return;
+    this.dort = { or: Math.max(this.dort.or, Math.floor(jeu.stocks.or)), remedes: Math.max(this.dort.remedes, jeu.maladie?.remedes ?? 0) };
     this.maladie(jour);
     this.ressources(jour);
+  }
+
+  private longueur(titre: string, jour: number): void {
+    const S = SEUILS_FRUSTRATION, jours = this.ouvertLe < 0 ? 0 : Math.round(jour - this.ouvertLe), { or, remedes } = this.dort;
+    if (jours > S.objectifLong || or > S.orDort || remedes > S.remedesDorment) this.f.objectifsLongs.push({ titre, jours, or, remedes });
+    this.dort = { or: 0, remedes: 0 };
   }
 
   private mourir(cause: string, n: number, jour: number): void {
@@ -206,6 +219,7 @@ export class Mesures {
     if (debut.length > S.nouveautes) P.push(`${debut.length} nouveautés dans les 10 premiers jours : ${debut.map((n) => n.nom).join(", ")}`);
     const muettes = f.nouveautes.filter((n) => !n.dite);
     if (muettes.length) P.push(`jamais expliqué avant d'apparaître : ${muettes.map((n) => n.nom).join(", ")}`);
+    for (const o of f.objectifsLongs) P.push(`objectif « ${o.titre} » : ${o.jours} jours, jusqu'à ${o.or} or et ${o.remedes} remèdes qui dorment`);
     for (const o of f.objectifsRemplis) P.push(`objectif « ${o} » déjà rempli en s'ouvrant`);
     for (const o of f.objectifsCaches) P.push(`objectif « ${o} » réussi derrière une fenêtre`);
     if (f.attente.max > S.attente) P.push(`${f.attente.max} jours sans rien à faire à partir du jour ${f.attente.jour}`);

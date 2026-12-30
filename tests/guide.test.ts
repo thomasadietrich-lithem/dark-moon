@@ -154,7 +154,7 @@ test("D263 : purifier : l'escouade et toutes les régions qui restent, puis le b
 test("le texte de l'objectif nomme ce que sa mesure demande", () => {
   const NOMS: [RegExp, (m: MesureGuide) => boolean][] = [
     [/[ÂâAa]ge (II|III|IV|V)\b/, () => true],
-    [/\bChamps?\b(?! de bataille)/i, (m) => m.id === "champs" || m.id === "moulin1"], [/Scierie/i, (m) => m.id === "scierie"], [/Briqueterie/i, (m) => m.id === "briqueterie"],
+    [/\bChamps?\b(?! de bataille)/i, (m) => m.id === "champs" || m.id === "moulin1" || m.id === "champs2"], [/Scierie/i, (m) => m.id === "scierie"], [/Briqueterie/i, (m) => m.id === "briqueterie"],
     [/Pêcheurs/i, (m) => m.id === "pecheurs"], [/Élevage/i, (m) => m.id === "elevage" || (m.type === "recherche" && /^elevage\d$/.test(m.id ?? ""))], [/Ouvrir une Carrière|construire une carrière/i, (m) => m.id === "carriere"],
     [/Bâtir une Forge|construire une forge/i, (m) => m.id === "mine"], [/Maisons/i, (m) => m.id === "maisons"], [/Réserve de nourriture/i, (m) => m.id === "depot_nourriture"],
     [/braseros/i, (m) => m.id === "brasero" || m.type === "peur_sous"], [/taxe/i, (m) => m.type === "impots_leves"],

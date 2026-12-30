@@ -26,12 +26,12 @@ export const TEMPS_CAMPAGNE: Record<string, Temps> = {
   "m5:soldats2": [40, 60, 110], "m5:reprendre": [47, 66, 98], "m5:final": [200, 285, 420],
   // campagne 2 (D233, 2026-12-27) : première mesure, robot moyen, 4 parties par chapitre
   "m6:terres": [32, 45, 67], "m6:moulin": [22, 32, 48], "m6:recherche": [22, 32, 48], "m6:herboristerie": [40, 55, 80], "m6:remedes": [50, 70, 104], "m6:maisons": [40, 60, 90], "m6:final": [32, 45, 67],
-  "m7:cueillettes": [86, 120, 178], "m7:champs": [36, 50, 74], "m7:moulin": [22, 32, 48], "m7:remedes": [173, 240, 355], "m7:final": [43, 60, 89],
-  "m8:villages": [72, 100, 148], "m8:champs": [58, 80, 118], "m8:cueillettes": [151, 210, 311], "m8:age3": [101, 140, 207], "m8:final": [79, 110, 163],
+  "m7:cueillettes": [86, 120, 178], "m7:age3": [36, 50, 74], "m7:remedes": [173, 240, 355], "m7:final": [43, 60, 89],
+  "m8:villages": [72, 100, 148], "m8:cueillettes": [151, 210, 311], "m8:champs2": [101, 140, 207], "m8:final": [79, 110, 163],
   "m9:maison": [48, 68, 100], "m9:elevages": [29, 42, 62], "m9:remedes10": [145, 205, 300], "m9:braseros5": [42, 60, 88], "m9:final": [100, 145, 210],
   "m10:peur30": [85, 120, 175], "m10:moulin": [22, 32, 48], "m10:sains20": [460, 655, 960], "m10:final": [180, 255, 375],
   // D326 (2026-12-30) : deux chapitres d'ouverture, robot moyen, 8 parties chacun
-  "m11:moulin_duc": [25, 45, 75], "m11:huit_regions": [97, 138, 202], "m11:quatre_champs": [61, 87, 128], "m11:grain_duc": [157, 222, 326], "m11:final": [68, 97, 143],
+  "m11:moulin_duc": [25, 45, 75], "m11:huit_regions": [97, 138, 202], "m11:reserve_duc": [61, 87, 128], "m11:grain_duc": [157, 222, 326], "m11:final": [68, 97, 143],
   "m12:escouade": [25, 45, 75], "m12:briqueterie_route": [80, 114, 168], "m12:purifier_route": [174, 246, 362], "m12:route": [42, 60, 88], "m12:final": [122, 174, 256],
 };
 

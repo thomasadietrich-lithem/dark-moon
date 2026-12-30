@@ -25,7 +25,8 @@ export const S11: Scenario = {
   objectifs: [
     { id: "moulin_duc", texte: "Rechercher le Moulin pour moudre plus de grain", categorie: "eco", mesure: { type: "recherche", id: "moulin1" }, action_attendue: "construction" },
     { id: "huit_regions", texte: "Tenir huit régions dans la plaine", categorie: "ter", mesure: { type: "regions", but: 8 }, action_attendue: "construction" },
-    { id: "quatre_champs", texte: "Bâtir quatre Champs de blé", categorie: "eco", mesure: { type: "construit", id: "champs", but: 4 }, action_attendue: "construction" },
+    // D354 (Thomas, 30/12) : améliorer plutôt que s'étendre
+    { id: "reserve_duc", texte: "Agrandir la Réserve de nourriture au niveau II", categorie: "eco", mesure: { type: "batiment", id: "depot_nourriture", niveau: 2 }, action_attendue: "construction" },
     // les charrettes du duc passent pendant ce temps : céder sa part fait descendre la réserve et arrête le compte
     { id: "grain_duc", texte: "Garder 40 /f ou plus pendant deux mois pour le duc", categorie: "eco", mesure: { type: "garder", ressource: "nourriture", but: 40, jours: 60 }, action_attendue: "construction" },
   ],
@@ -33,14 +34,14 @@ export const S11: Scenario = {
   objectif_final_mesure: { type: "attaque_detruite", attaque: "voleurs_grain", attaques: ["voleurs_grain", "voleurs_ouest"] },
   objectif_final_action: "combat",
   attaques: [
-    { id: "eclaireurs_brigands", quand: "objectif", objectif: "quatre_champs", delai_jours: 15, famille: "brigands", cranes: 1, tuile: 23, but: "case_ressource" },
+    { id: "eclaireurs_brigands", quand: "objectif", objectif: "reserve_duc", delai_jours: 15, famille: "brigands", cranes: 1, tuile: 23, but: "case_ressource" },
     { id: "pillards_champs", quand: "objectif", objectif: "grain_duc", delai_jours: 20, famille: "brigands", cranes: 2, tuile: 19, but: "case_ressource" },
     { id: "voleurs_grain", quand: "apres_evenement", evenement: "c2_brigands_grain", delai_jours: 2, famille: "brigands", cranes: 2, tuile: 20, but: "case_ressource", prioritaire: true },
     { id: "voleurs_ouest", quand: "apres_evenement", evenement: "c2_brigands_grain", delai_jours: 12, famille: "brigands", cranes: 2, tuile: 0, but: "case_ressource", prioritaire: true },
   ],
   evenements_cles: [
     { id: "c2_grenier_interdit", objectif: "huit_regions", moment: "debut", delai_jours: 25 },
-    { id: "c2_nuit_moisson", objectif: "quatre_champs", moment: "debut", delai_jours: 30 },
+    { id: "c2_nuit_moisson", objectif: "reserve_duc", moment: "debut", delai_jours: 30 },
     { id: "c2_part_duc", objectif: "grain_duc", moment: "debut", delai_jours: 15, obligatoire_avant: "_fin" },
     { id: "c2_brigands_grain", objectif: "grain_duc", moment: "fin", obligatoire_avant: "_fin" },
   ],

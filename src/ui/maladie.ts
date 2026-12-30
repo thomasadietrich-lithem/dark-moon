@@ -256,7 +256,8 @@ export class Maladie {
       }];
     }
     if (m.landes[id] <= 0 || j.chantiers.some((c) => c.tuile === id)) return [];
-    const bloque = !this.o.recherche(HERBORISTERIE.recherche) ? tr("Recherchez d'abord l'Herboristerie") : !this.atteinte(id) ? tr("Revendiquez une région voisine") : this.o.ennemi(id) ? tr("Ennemis sur la région") : undefined;
+    const attente = Math.ceil((m.attentes?.[id] ?? 0) - this.o.jour());
+    const bloque = attente > 0 ? tr("La famille accepte dans {n} jours").replace("{n}", String(attente)) : !this.o.recherche(HERBORISTERIE.recherche) ? tr("Recherchez d'abord l'Herboristerie") : !this.atteinte(id) ? tr("Revendiquez une région voisine") : this.o.ennemi(id) ? tr("Ennemis sur la région") : undefined;
     const prix: Prix = { ...HERBORISTERIE.prix };
     return [{
       picto: "herboristerie", nom: tr("Herboristerie"), detail: tr("Prépare un remède tous les 15 jours."), duree: HERBORISTERIE.duree, prix, bloque, gris: !!bloque,
@@ -282,7 +283,11 @@ export class Maladie {
       const id = l[Math.floor(j.alea() * l.length)];
       if (id !== undefined && infecter(m, id, jour, c)) { this.annoncerInfection(id); dit.push(tr("une région infectée")); }
     }
-    if (e.lande_perdue !== undefined && e.lande_perdue in m.landes) { m.landes[e.lande_perdue] = 0; delete m.cueillettes[e.lande_perdue]; }
+    if (e.lande_attente && e.lande_attente.region in m.landes) {
+      const { region, jours } = e.lande_attente, q = m.cueillettes[region];
+      (m.attentes ??= {})[region] = jour + jours;
+      if (q) q.prochaine = Math.max(q.prochaine, jour + jours);
+    }
     if (e.cueillette !== undefined && e.cueillette in m.landes) { this.o.carte.setHidden(e.cueillette, false); m.cueillettes[e.cueillette] ??= { prochaine: jour + CUEILLETTE.rapide.jours }; }
     if (e.montrer !== undefined) { this.o.carte.setHidden(e.montrer, false); this.o.regarder(e.montrer); }
     if (e.rejoindre !== undefined && !this.aNous(e.rejoindre)) {
@@ -316,7 +321,7 @@ export class Maladie {
     const m = this.etat;
     if (!m) return;
     if (couche === "sol") this.rendu.sol(g, m);
-    else this.rendu.dessus(g, px, m, this.o.jour(), new Set(this.o.jeu().chantiers.map((c) => c.tuile)), this.maison() === "abimee" ? this.o.reglage()?.maison_soins?.region : undefined);
+    else this.rendu.dessus(g, px, m, this.o.jour(), new Set(this.o.jeu().chantiers.map((c) => c.tuile)), this.maison() === "abimee" ? this.o.reglage()?.maison_soins?.region : undefined, this.o.bande);
   }
 
   /** Compteur de remèdes, juste avant la nourriture (D313) ; il paraît avec la recherche de l'Herboristerie. */

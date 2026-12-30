@@ -145,3 +145,29 @@ test("campagne 2 : soigner coûte 2 remèdes partout (D347), et l'Âge III n'est
     assert.ok(!(sc.recherches_bloquees?.ids ?? []).includes("age3"), sc.id);
   }
 });
+
+test("campagne 2 : aucun choix ne ferme la production de remèdes ni ne bloque un objectif (D350)", () => {
+  // effets qui se rattrapent toujours ; tout nouvel effet se pèse ici avant d'entrer dans un choix
+  const RATTRAPABLES = ["remedes", "infecter", "regions", "guerir", "lande_attente", "cueillette", "reveil", "rechute", "trouver", "maison_abimee", "montrer", "rejoindre"];
+  for (const sc of CAMPAGNE_2) {
+    const vus: Record<string, unknown>[] = [];
+    const lire = (x: unknown): void => {
+      if (!x || typeof x !== "object") return;
+      for (const [k, v] of Object.entries(x)) { if (k === "maladie") vus.push(v as Record<string, unknown>); lire(v); }
+    };
+    lire([sc.evenements, sc.lunes_sang]);
+    for (const e of vus) {
+      for (const k of Object.keys(e)) assert.ok(RATTRAPABLES.includes(k), `${sc.id} : l'effet « ${k} » n'est pas dans la liste des effets rattrapables`);
+      const a = e.lande_attente as { jours: number } | undefined;
+      if (a) assert.ok(a.jours <= 60, `${sc.id} : lande fermée plus de deux mois`);
+    }
+  }
+});
+
+test("une Herboristerie occupée par l'ennemi ne produit rien, puis reprend (D358)", () => {
+  const m = maladieNeuve({ landes: [5], cueillettes: [5] }, 0);
+  assert.equal(avancerMaladie(m, 100, ctx({ occupee: () => true })).length, 0);
+  assert.equal(m.produits, 0);
+  avancerMaladie(m, 102, ctx());
+  assert.equal(m.produits, 1);
+});

@@ -12,7 +12,7 @@ export const S08: Scenario = {
   recit: "Des hommes payés ont vidé les landes de la vallée avant vous. La guérisseuse Hersende vous ramène dans la plaine du duc, où deux landes sont intactes.",
   fin_texte: "Trois villages qui ne se parlent pas ont rechuté le même jour. Un mal passe d'un voisin à l'autre : comment celui-ci a-t-il pu frapper partout à la fois ?",
   depart: { or: 55, bois: 26, nourriture: 45, population: 16, argile: 0 },
-  age_depart: 2, base_depart: { maisons: 2, depot_nourriture: 1 }, recherches_depart: ["herboristerie1", "argiliere1"], peur_depart: 25, influence_depart: { a: 35, m: 30, c: 30 },
+  age_depart: 3, base_depart: { maisons: 2, depot_nourriture: 1 }, recherches_depart: ["herboristerie1", "argiliere1"], peur_depart: 25, influence_depart: { a: 35, m: 30, c: 30 },
   defaites: ["citadelle", "famine_totale", "peur", "faction"],
   saisons: { mode: "normal", debut_jour: 257 },
   carte: citadelle("plaine_3", 30),
@@ -29,24 +29,23 @@ export const S08: Scenario = {
   },
   objectifs: [
     { id: "villages", texte: "Soigner les deux villages de la plaine", categorie: "eco", mesure: { type: "soigner_villages", regions: VILLAGES }, action_attendue: "construction" },
-    // D319 (Thomas, 30/12) : un objectif d'économie par chapitre, « parce que sinon, on n'y pense pas forcément »
-    { id: "champs", texte: "Bâtir quatre Champs de blé dans la plaine", categorie: "eco", mesure: { type: "construit", id: "champs", but: 4 }, action_attendue: "construction" },
     { id: "cueillettes", texte: "Bâtir deux Herboristeries dans la plaine", categorie: "ter", mesure: { type: "cueillettes", but: 2 }, action_attendue: "construction" },
-    { id: "age3", texte: "Atteindre l'Âge III", categorie: "eco", mesure: { type: "age", but: 3 }, action_attendue: "construction" },
+    // D354 (Thomas, 30/12) : améliorer plutôt que s'étendre ; l'Âge III est déjà atteint au chapitre précédent
+    { id: "champs2", texte: "Rechercher les Champs de blé II", categorie: "eco", mesure: { type: "recherche", id: "champs2" }, action_attendue: "construction" },
   ],
   objectif_final: "Soigner les trois régions retombées malades",
   objectif_final_mesure: { type: "soigner_rechutes", but: 3 },
   objectif_final_action: "construction",
   attaques: [
     { id: "marche_plaine", quand: "objectif", objectif: "villages", delai_jours: 50, famille: "morts", cranes: 2, tuile: 43, but: "territoire" },
-    { id: "lande_est", quand: "objectif", objectif: "age3", delai_jours: 25, famille: "morts", cranes: 2, tuile: 33, but: "case_ressource" },
+    { id: "lande_est", quand: "objectif", objectif: "champs2", delai_jours: 25, famille: "morts", cranes: 2, tuile: 33, but: "case_ressource" },
     { id: "nuit_rechutes", quand: "apres_evenement", evenement: "c2_rechutes", delai_jours: 15, famille: "morts", cranes: 3, tuile: 16, but: "citadelle" },
   ],
   evenements_cles: [
     { id: "c2_greniers", mois: 1 },
     { id: "c2_bonne_dose", objectif: "villages", moment: "debut", delai_jours: 35 },
     { id: "c2_sacs", objectif: "villages", moment: "debut", delai_jours: 75 },
-    { id: "c2_rechutes", objectif: "age3", moment: "fin", obligatoire_avant: "_fin" },
+    { id: "c2_rechutes", objectif: "champs2", moment: "fin", obligatoire_avant: "_fin" },
     { id: "c2_deuxieme_flacon", objectif: "_fin", moment: "debut", delai_jours: 15 },
   ],
   evenements: [

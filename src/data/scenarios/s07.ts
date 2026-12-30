@@ -25,9 +25,9 @@ export const S07: Scenario = {
   objectifs: [
     { id: "cueillettes", texte: "Bâtir deux Herboristeries sur les landes du nord", categorie: "ter", mesure: { type: "cueillettes", but: 2 }, action_attendue: "construction" },
     // D342 : les remèdes avant les champs, sinon cet objectif était déjà rempli en s'ouvrant
-    { id: "remedes", texte: "Produire 10 remèdes à l'Herboristerie", categorie: "eco", mesure: { type: "remedes", but: 10 }, action_attendue: "construction" },
-    // D319 (Thomas, 30/12) : un objectif d'économie par chapitre, « parce que sinon, on n'y pense pas forcément »
-    { id: "champs", texte: "Bâtir trois Champs de blé", categorie: "eco", mesure: { type: "construit", id: "champs", but: 3 }, action_attendue: "construction" },
+    { id: "remedes", texte: "Produire 6 remèdes à l'Herboristerie", categorie: "eco", mesure: { type: "remedes", but: 6 }, action_attendue: "construction" },
+    // D353, D354 (Thomas, 30/12) : l'Âge III plutôt que trois champs de plus ; il donne une deuxième escouade avant l'attaque finale
+    { id: "age3", texte: "Atteindre l'Âge III", categorie: "eco", mesure: { type: "age", but: 3 }, action_attendue: "construction" },
   ],
   objectif_final: "Éliminer les squelettes qui marchent sur la citadelle",
   objectif_final_mesure: { type: "attaque_detruite", attaque: "nuit_recolte" },
@@ -43,7 +43,7 @@ export const S07: Scenario = {
     { id: "c2_maison_lande", objectif: "cueillettes", moment: "debut", delai_jours: 30 },
     { id: "c2_racines_marche", objectif: "cueillettes", moment: "debut", delai_jours: 65 },
     { id: "c2_trous", objectif: "remedes", moment: "debut", delai_jours: 20 },
-    { id: "c2_nuit_recolte", objectif: "champs", moment: "fin", obligatoire_avant: "_fin" },
+    { id: "c2_nuit_recolte", objectif: "age3", moment: "fin", obligatoire_avant: "_fin" },
   ],
   evenements: [
     {
@@ -64,7 +64,7 @@ export const S07: Scenario = {
       o: [
         ["Chasser la famille de la lande", {}, { p: 1, m: 1 }, { maladie: { cueillette: LANDE_FAMILLE }, retour: { jours: [25, 35], ecran: true, effets: { p: 1 }, texte: "Vous avez chassé la famille de la lande. Elle dort maintenant dans une grange, et ses trois enfants mendient à votre marché." } }],
         ["Acheter la maison de la famille", { or: 8 }, {}, { gain: { pop: 2 }, retour: { jours: [25, 35], texte: "Vous avez acheté la maison de la lande, et la famille vit à la citadelle. La grand-mère montre aux cueilleurs où creuser.", maladie: { remedes: 1 } } }],
-        ["Renoncer à cette lande", {}, { p: -1 }, { maladie: { lande_perdue: LANDE_FAMILLE }, retour: { jours: [25, 35], ecran: true, texte: "Vous avez renoncé à la lande, et la guérisseuse Hersende a manqué de racine. Une région de plus est infectée.", maladie: { infecter: 1 } } }],
+        ["Attendre deux mois que la famille accepte", {}, { p: -1 }, { maladie: { lande_attente: { region: LANDE_FAMILLE, jours: 60 } }, retour: { jours: [25, 35], ecran: true, texte: "Vous avez attendu l'accord de la famille, et la guérisseuse Hersende a manqué de racine. Une région de plus est infectée.", maladie: { infecter: 1 } } }],
       ],
     },
     {
