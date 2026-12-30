@@ -31,21 +31,21 @@ export const S10: Scenario = {
     { id: "peur30", texte: "Ramener la Peur à 30 ou moins", categorie: "mil", mesure: { type: "peur_sous" }, action_attendue: "construction" },
     // D319 (Thomas, 30/12) : un objectif d'économie par chapitre, « parce que sinon, on n'y pense pas forcément »
     { id: "moulin", texte: "Rechercher le Moulin pour nourrir le bourg", categorie: "eco", mesure: { type: "recherche", id: "moulin1" }, action_attendue: "construction" },
-    { id: "sains20", texte: "Atteindre 20 habitants en bonne santé", categorie: "eco", mesure: { type: "sains", but: 20 }, action_attendue: "construction" },
+    { id: "reserve3", texte: "Agrandir la Réserve de nourriture au niveau III", categorie: "eco", mesure: { type: "batiment", id: "depot_nourriture", niveau: 3 }, action_attendue: "construction" },
   ],
   objectif_final: "Soigner les trois régions malades du bourg",
   objectif_final_mesure: { type: "soigner_rechutes", but: 3 },
   objectif_final_action: "construction",
   attaques: [
     { id: "lande_ouest", quand: "objectif", objectif: "peur30", delai_jours: 50, famille: "morts", cranes: 2, tuile: 45, but: "territoire" },
-    { id: "pillards", quand: "objectif", objectif: "sains20", delai_jours: 40, famille: "brigands", cranes: 2, tuile: 19, but: "maison_soins" },
+    { id: "pillards", quand: "objectif", objectif: "reserve3", delai_jours: 40, famille: "brigands", cranes: 2, tuile: 19, but: "maison_soins" },
     { id: "nuit_maisons", quand: "apres_evenement", evenement: "c2_trois_maisons", delai_jours: 12, famille: "morts", cranes: 3, tuile: 9, but: "case_ressource" },
   ],
   evenements_cles: [
     { id: "c2_recompense", mois: 1 },
-    { id: "c2_colin", objectif: "peur30", moment: "debut", delai_jours: 25, obligatoire_avant: "sains20" },
-    { id: "c2_meneurs", evenement: "c2_colin", moment: "apres_evenement", delai_jours: 20, obligatoire_avant: "sains20" },
-    { id: "c2_trois_maisons", objectif: "sains20", moment: "fin", obligatoire_avant: "_fin" },
+    { id: "c2_colin", objectif: "peur30", moment: "debut", delai_jours: 25, obligatoire_avant: "reserve3" },
+    { id: "c2_meneurs", evenement: "c2_colin", moment: "apres_evenement", delai_jours: 20, obligatoire_avant: "reserve3" },
+    { id: "c2_trois_maisons", objectif: "reserve3", moment: "fin", obligatoire_avant: "_fin" },
   ],
   evenements: [
     {

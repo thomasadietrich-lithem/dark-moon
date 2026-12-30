@@ -29,7 +29,7 @@ export const TEMPS_CAMPAGNE: Record<string, Temps> = {
   "m7:cueillettes": [149, 211, 310], "m7:age3": [114, 162, 238], "m7:remedes": [25, 45, 75], "m7:final": [42, 60, 88],
   "m8:villages": [52, 73, 108], "m8:cueillettes": [92, 131, 192], "m8:champs2": [32, 46, 75], "m8:final": [40, 56, 82],
   "m9:maison": [48, 68, 100], "m9:elevages": [29, 42, 62], "m9:remedes10": [145, 205, 300], "m9:braseros5": [42, 60, 88], "m9:final": [100, 145, 210],
-  "m10:peur30": [85, 120, 175], "m10:moulin": [22, 32, 48], "m10:sains20": [460, 655, 960], "m10:final": [180, 255, 375],
+  "m10:peur30": [85, 120, 175], "m10:moulin": [22, 32, 48], "m10:reserve3": [111, 157, 231], "m10:final": [180, 255, 375],
   // D326 (2026-12-30) : deux chapitres d'ouverture, robot moyen, 8 parties chacun
   "m11:moulin_duc": [25, 45, 75], "m11:huit_regions": [97, 138, 202], "m11:reserve_duc": [37, 53, 78], "m11:grain_duc": [72, 102, 150], "m11:final": [76, 107, 158],
   "m12:escouade": [25, 45, 75], "m12:briqueterie_route": [80, 114, 168], "m12:purifier_route": [174, 246, 362], "m12:route": [42, 60, 88], "m12:final": [122, 174, 256],
