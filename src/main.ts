@@ -1231,7 +1231,11 @@ function choixAbandonner(id: number): Choix | null {
 function ageManquant(id: number): number {
   const r = map.fiches[id]?.ressource, k = r ? BATIMENT_RESSOURCE[r]?.produit : undefined;
   const a = k ? AGE_STOCK[k as Stock] ?? 1 : 1;
-  return a > jeu.age ? a : 0;
+  if (a <= jeu.age) return 0;
+  // D315 : une partie enregistrée avant la règle peut viser une telle région ; l'objectif en cours reste faisable
+  const m = mesureEnCours();
+  if (m && (m.type === "possede" ? m.region === id : m.type === "possede_tous" && (m.regions ?? []).includes(id))) return 0;
+  return a;
 }
 function tropTot(id: number): string | undefined {
   // C2 ch. 1 : Corvaux rejoint le royaume par son événement, on ne le revendique pas avant
@@ -6206,7 +6210,7 @@ function carteCible(): CarteCible {
     aRelier: relier !== undefined && !((jeu.contestees ?? []).includes(relier) || !relieesCitadelle().has(relier)) ? undefined : relier,
     possede: (id) => map.statuts.get(id) === "possede" && !(jeu.contestees ?? []).includes(id),
     purifiee: (id) => (jeu.purifiees ?? []).includes(id),
-    fermee: (id) => map.fermees.has(id), biome: (id) => map.fiches[id]?.biome ?? "", voisins: (id) => map.voisinsTerre(id),
+    fermee: (id) => map.fermees.has(id) || (map.statuts.get(id) !== "possede" && !!ageManquant(id)), biome: (id) => map.fiches[id]?.biome ?? "", voisins: (id) => map.voisinsTerre(id),
     // C550 : une bande ne se montre que sur une case découverte ou qui touche le territoire
     bande: (a) => {
       const b = jeu.bataille.bandes.find((x) => x.pv > 0 && x.id === jeu.bandesEcrites?.[a]);

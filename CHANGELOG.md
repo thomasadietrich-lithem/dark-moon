@@ -1,6 +1,8 @@
 # Journal des versions
 
 ## Prochain export
+- D315 (parties libres, STORY TELLING) : les lieux visés par un objectif tiennent compte de l'âge (236 parties sur 3 000 étaient impossibles, 0 après) ; une partie enregistrée avant la règle garde son objectif en cours faisable.
+- D331 : « La route d'Hautecombe », le chemin pour relier ne passe plus par une région encore fermée.
 - D315 (suite) : le compteur d'une ressource n'apparaît jamais avant l'âge qui l'exploite, même avec du stock ; la roue ne montre plus de prix pour ce qui attend un âge ; essai sur les prix des recherches ; le robot signale tout gain reçu trop tôt.
 - D328 : voile « Chargement de la carte… » pendant le rechargement d'un changement d'île (le menu ne s'affiche plus entre les deux).
 - D300 : un objectif ne se réalise plus derrière une fenêtre ouverte (événement, menu, roue) ; sa jauge pleine se montre après la fermeture, puis « Accompli ! ».

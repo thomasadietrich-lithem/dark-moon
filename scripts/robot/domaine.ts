@@ -1,7 +1,7 @@
 /** Le domaine : prévoir les réserves, trouver le prochain geste vers une ressource, une case, une recherche. */
 import type { Prises, Profil } from "./prises";
 import type { Choix } from "../../src/ui/radial";
-import { BATIMENT_RESSOURCE, CASES_DE, DEPOTS, EXPEDITION, MAISONS, gainExpedition, prixBatiment, productionNiveau, type Prix, type Stock } from "../../src/data/batiments";
+import { AGE_STOCK, BATIMENT_RESSOURCE, CASES_DE, DEPOTS, EXPEDITION, MAISONS, gainExpedition, prixBatiment, productionNiveau, type Prix, type Stock } from "../../src/data/batiments";
 import { LIGNE_BATIMENT, TECHNOS, type Techno } from "../../src/data/technologies";
 
 /** Un geste que le robot voudrait faire. `garder` : s'il manque de quoi payer, on met de côté au lieu de dépenser ailleurs. */
@@ -83,6 +83,12 @@ export class Domaine {
     return Number.isFinite(a) ? a : 9;
   }
 
+  /** D315 : une région découverte dont la ressource ne s'exploite pas encore à cet âge ne se revendique pas : la route passe ailleurs. */
+  private tropTot(id: number): boolean {
+    const r = this.p.map().fiches[id]?.ressource as string | undefined, k = r ? BATIMENT_RESSOURCE[r]?.produit : undefined;
+    return !!k && ((AGE_STOCK as Record<string, number>)[k] ?? 1) > this.p.jeu().age;
+  }
+
   /** Prochain geste pour voir une case (`prendre` faux) ou pour l'annexer (`prendre` vrai), par le chemin le moins cher. */
   versCase(but: number, prendre: boolean, garder = false): Envie | null {
     const map = this.p.map();
@@ -100,7 +106,7 @@ export class Domaine {
         if (map.fermees.has(b) || !map.accesVers(b).includes(a)) continue;
         const cachee = map.hidden.has(b);
         if (cachee && this.refusee(b) && b !== but) continue;
-        if (prendre && !cachee && f.biome === "landes") continue;
+        if (prendre && !cachee && (f.biome === "landes" || this.tropTot(b))) continue;
         const pas = (cachee ? 5 * (1 + 0.3 * this.anneau(b)) : 0) + (prendre ? 10 * (1 + 0.3 * this.anneau(b)) : 0) + (this.p.ennemiSur(b) ? 25 : 0);
         const c = cout.get(a)! + pas;
         if (c < (cout.get(b) ?? Infinity)) {
@@ -350,7 +356,7 @@ export class Domaine {
         return manque;
       }
       for (const v of map.voisinsTerre(a)) {
-        if (avant.has(v) || map.caseDEau(v) || map.fermees.has(v) || map.fiches[v].biome === "landes") continue;
+        if (avant.has(v) || map.caseDEau(v) || map.fermees.has(v) || map.fiches[v].biome === "landes" || (!this.possede(v) && !map.hidden.has(v) && this.tropTot(v))) continue;
         avant.set(v, a);
         if (this.possede(v)) file.unshift(v);
         else file.push(v);
