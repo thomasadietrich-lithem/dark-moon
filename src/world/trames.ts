@@ -82,6 +82,15 @@ export function rolesAccessibles(t: Terrain, citadelle: number, tr: Trame, roles
       const vus = aPied(t, citadelle, new Set((tr.roles ?? []).filter((r) => r.ferme_jusqu_a && rang(r.ferme_jusqu_a) > i).map((r) => roles[r.id])));
       return ((m as { regions?: string[] }).regions ?? []).every((r) => vus.has(roles[r.replace(/^@/, "")]));
     }
+    // D331 (Thomas, 30/12 : « Je ne peux pas traverser le pont avec mes troupes », « Partie non réalisable ») : « La route
+    // d'Hautecombe », Le Clos-Neuf (fermé jusqu'à un objectif suivant) barrait le seul chemin entre la citadelle et
+    // Hautecombe ; on ne pouvait ni le revendiquer ni y passer. Relier doit se faire sans les régions encore fermées.
+    if (m?.type === "aucune_case_isolee") {
+      const r = (m as { relier?: string }).relier;
+      if (typeof r !== "string") return true;
+      const fermees = new Set((tr.roles ?? []).filter((x) => x.ferme_jusqu_a && rang(x.ferme_jusqu_a) > i).map((x) => roles[x.id]));
+      return casesPrenables(t, [citadelle], fermees, true).has(roles[r.replace(/^@/, "")]);
+    }
     if ((m?.type !== "possede" && m?.type !== "lieu") || typeof m.region !== "string") return true;
     const fermees = new Set((tr.roles ?? []).filter((r) => r.ferme_jusqu_a && rang(r.ferme_jusqu_a) > i).map((r) => roles[r.id]));
     const vus = m.type === "possede" ? casesPrenables(t, [citadelle], fermees) : new Set([citadelle]);

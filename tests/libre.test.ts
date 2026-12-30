@@ -395,6 +395,20 @@ test("lieux des objectifs : jamais barrés par un lieu encore fermé", () => {
   }
 });
 
+test("D331 : « La route d'Hautecombe » se relie toujours sans passer par une région encore fermée (graines 5, 89, 488 bloquées en 0.0.466)", () => {
+  const tr = TRAMES.find((x) => x.id === "deux_moities")!;
+  let n = 0;
+  for (let g = 1; g < 3000; g++) {
+    const p = genererPartie(g);
+    if (p.trame !== "deux_moities" || !p.roles) continue;
+    n++;
+    const t = TERRAINS.find((x) => x.cle === p.terrain)!;
+    const fermees = new Set((tr.roles ?? []).filter((r) => r.ferme_jusqu_a).map((r) => p.roles![r.id]));
+    assert.ok(casesPrenables(t, [p.anneaux.indexOf(0)], fermees, true).has(p.roles.hautecombe), `graine ${g} : Hautecombe coupée par une région fermée`);
+  }
+  assert.ok(n > 100, `seulement ${n} parties « deux_moities »`);
+});
+
 test("lieux secrets (D108) : une friche sur deux environ, un ou deux rares, jamais sur un lieu de l'intrigue, tirés par la graine", () => {
   let vides = 0;
   for (let g = 1; g <= 300; g++) {
