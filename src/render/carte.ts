@@ -727,8 +727,7 @@ export class AnimatedMap {
   private marquesPistes: Uint8Array | null = null;
   /** D317 : une piste reste sur nos terres (ou sur un pont). */
   private pisteSurNosTerres(pts: [number, number][]): boolean {
-    const G = this.grilleBase(), S = 4, GW = Math.ceil(MW / S);
-    return pts.every((q) => { const m = Math.round(q[1] / S) * GW + Math.round(q[0] / S), r = G.rid[m]; return !r || G.pont[m] || this.statuts.get(r - 1) === "possede"; });
+    return pts.every((q) => { const r = this.regionAt(q[0], q[1]); return r === null || this.statuts.get(r) === "possede"; });
   }
   private dessinerPistes(g: CanvasRenderingContext2D): void {
     if (this.citadelle < 0) return;
@@ -1179,7 +1178,8 @@ export class AnimatedMap {
       // C574 (Thomas, 2026-12-22 19 h 13 : « une barque là où il y a clairement un pont ») : le tablier d'un pont
       // appartient souvent à la case du fleuve, jamais explorée ; la brume de cette case ne ferme pas le pont
       // D317 : la piste d'une nouvelle case rejoint nos routes par nos terres, jamais par la brume ni chez les autres
-      if (nosTerres && r && !G.pont[m] && this.statuts.get(r - 1) !== "possede" && r !== a + 1 && r !== b + 1) { ok[m] = 0; continue; }
+      // D317 : un pont ne fait pas exception : posé dans une région qui n'est pas à nous, il ne sert pas de passage aux pistes
+      if (nosTerres && r && this.statuts.get(r - 1) !== "possede" && r !== a + 1 && r !== b + 1) { ok[m] = 0; continue; }
       ok[m] = r && (!cache(r - 1) || G.pont[m]) && (libre || r === a + 1 || r === b + 1 || G.pont[m] || lac) && (G.sec[m] || lac || bateau) ? (G.sec[m] ? 1 : lac ? 3 : 4) : 0;
     }
     const h = (gx: number, gy: number) => {
@@ -1291,6 +1291,8 @@ export class AnimatedMap {
         const m = Math.round(y / S2 - 0.5) * GW + Math.round(x / S2 - 0.5);
         const r = this.regionAt(x, y);
         if (r !== null && r !== a && r !== b && cache(r)) return true;
+        // D317 : le lissage ne doit pas non plus mordre sur une région qui n'est pas à nous
+        if (nosTerres && r !== null && r !== a && r !== b && this.statuts.get(r) !== "possede") return true;
         return !bateau && !this.glace && this.surEau(x, y) && !G.pont[m] && !G.pont[m + 1] && !G.pont[m + GW];
       };
       let mauvais = false;
