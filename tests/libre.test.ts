@@ -391,7 +391,7 @@ test("parties libres : chaque événement qui tue garde une option sans mort (D9
 test("lieux des objectifs : jamais barrés par un lieu encore fermé", () => {
   for (let g = 5001; g < 8000; g++) {
     const p = genererPartie(g), tr = TRAMES.find((x) => x.id === p.trame);
-    if (tr) assert.ok(rolesAccessibles(TERRAINS.find((x) => x.cle === p.terrain)!, p.anneaux.indexOf(0), auNiveau(tr, p.niveau), p.roles ?? {}), `graine ${g}, ${tr.id}`);
+    if (tr) assert.ok(rolesAccessibles(TERRAINS.find((x) => x.cle === p.terrain)!, p.anneaux.indexOf(0), auNiveau(tr, p.niveau), p.roles ?? {}, p.age), `graine ${g}, ${tr.id}`);
   }
 });
 

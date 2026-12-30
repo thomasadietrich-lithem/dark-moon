@@ -6206,7 +6206,7 @@ function carteCible(): CarteCible {
     aRelier: relier !== undefined && !((jeu.contestees ?? []).includes(relier) || !relieesCitadelle().has(relier)) ? undefined : relier,
     possede: (id) => map.statuts.get(id) === "possede" && !(jeu.contestees ?? []).includes(id),
     purifiee: (id) => (jeu.purifiees ?? []).includes(id),
-    fermee: (id) => map.fermees.has(id), biome: (id) => map.fiches[id]?.biome ?? "", voisins: (id) => map.voisinsTerre(id),
+    fermee: (id) => map.fermees.has(id) || (map.statuts.get(id) !== "possede" && !!ageManquant(id)), biome: (id) => map.fiches[id]?.biome ?? "", voisins: (id) => map.voisinsTerre(id),
     // C550 : une bande ne se montre que sur une case découverte ou qui touche le territoire
     bande: (a) => {
       const b = jeu.bataille.bandes.find((x) => x.pv > 0 && x.id === jeu.bandesEcrites?.[a]);

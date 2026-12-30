@@ -17,7 +17,7 @@ import { S01, type Scenario } from "../data/scenarios/s01";
 import { COMMUNS, FAMILLES, TRAMES, type RoleTrame, type Trame } from "../data/trames";
 import { dessinsDeTrame, tirerSecrets } from "./secrets";
 import { poserVariateurs } from "./variateurs";
-import { agesTrame, aPied, auNiveau, casesPrenables, objectifsTrame, placerRoles, remplacer, rolesAccessibles, rolesVises } from "./trames";
+import { ageObjectif, agesTrame, aPied, auNiveau, casesPrenables, objectifsTrame, placerRoles, remplacer, rolesAccessibles, rolesVises, tropTot } from "./trames";
 
 /** Résultat d'un point de la règle, pour l'atelier et les tests. */
 export interface Controle {
@@ -168,10 +168,10 @@ function genererBase(graine: number, terrains: Terrain[], brute?: Trame): Partie
   for (const idx of trame ? ordre.slice(0, 40) : [ordre[0]]) {
     ({ t, d: citadelle } = lieux[idx]);
     an = anneauxDepuis(t, citadelle);
-    ({ cases, prises } = casesDepart(rng, t, an, citadelle, trame?.depart?.cases ? trame.depart.cases.flatMap((c) => Array.from({ length: c.min ?? 1 }, () => ({ ressources: c.ressources ?? [], niveau: c.niveau }))) : dep.cases, !!trame && age >= 3));
+    ({ cases, prises } = casesDepart(rng, t, an, citadelle, trame?.depart?.cases ? trame.depart.cases.flatMap((c) => Array.from({ length: c.min ?? 1 }, () => ({ ressources: c.ressources ?? [], niveau: c.niveau }))) : dep.cases, !!trame && age >= 3, tropTot(t, age)));
     if (!trame) break;
-    const r = placerRoles(rng, t, an, citadelle, prises, trame.roles, rolesVises(trame));
-    if (r && rolesAccessibles(t, citadelle, trame, r)) { roles = r; trouve = true; break; }
+    const r = placerRoles(rng, t, an, citadelle, prises, trame.roles, rolesVises(trame, age));
+    if (r && rolesAccessibles(t, citadelle, trame, r, age)) { roles = r; trouve = true; break; }
   }
   if (!trouve) return null;
   // rôles « possede » : la case est à vous au départ (avec son bâtiment si l'âge le permet)
@@ -203,7 +203,7 @@ function genererBase(graine: number, terrains: Terrain[], brute?: Trame): Partie
   const reg = cases.length >= 3 ? "reg8" : "reg6";
   objectifs.push({ id: reg, texte: TEXTES_OBJECTIFS.etendre[reg], categorie: "ter" });
   // 6. objectif final : une terre lointaine à prendre, ou tenir jusqu'au matin d'une lune de sang
-  const lointaines = t.cases.map((c, i) => ({ c, i })).filter(({ c, i }) => an[i] >= FINAUX.lointaine.anneauMin && c.b !== "lac" && c.b !== "landes");
+  const lointaines = t.cases.map((c, i) => ({ c, i })).filter(({ c, i }) => an[i] >= FINAUX.lointaine.anneauMin && !tropTot(t, age).has(i) && c.b !== "lac" && c.b !== "landes");
   const parLune = !lointaines.length || rng.chance(0.4);
   const loin = parLune ? null : choisir(rng, lointaines);
   const debut = choisir(rng, [64, 120, 165]);
@@ -339,7 +339,7 @@ function poserTrame(sc: Scenario, tr: Trame, rng: Rng, roles: Record<string, num
   const jusqua: RoleTrame[] = [];
   const departs = (tr.roles ?? []).filter((r) => r.possede).map((r) => roles[r.id]);
   for (const r of (tr.roles ?? []).filter((y) => y.ferme_jusqu_a)) {
-    const ouvertes = casesPrenables(t, [an.indexOf(0)], new Set([...jusqua, r].map((y) => roles[y.id])), true);
+    const ouvertes = casesPrenables(t, [an.indexOf(0)], new Set([...[...jusqua, r].map((y) => roles[y.id]), ...tropTot(t, age)]), true);
     if (departs.every((i) => ouvertes.has(i))) jusqua.push(r);
   }
   if (jusqua.length) x.fermees_jusqu_a = jusqua.map((r) => ({ regions: [roles[r.id]], objectif: r.ferme_jusqu_a! }));
@@ -351,7 +351,7 @@ function poserTrame(sc: Scenario, tr: Trame, rng: Rng, roles: Record<string, num
 }
 
 /** Cases déjà à vous : la plus proche possible de la citadelle, une par bâtiment demandé. */
-function casesDepart(rng: Rng, t: Terrain, an: number[], citadelle: number, demandes: CaseDepart[], relier = false): { cases: CaseDepartGeneree[]; prises: Set<number> } {
+function casesDepart(rng: Rng, t: Terrain, an: number[], citadelle: number, demandes: CaseDepart[], relier = false, bloquees: Set<number> = new Set()): { cases: CaseDepartGeneree[]; prises: Set<number> } {
   const prises = new Set<number>([citadelle]);
   const cases: CaseDepartGeneree[] = [];
   for (const cd of demandes) {
@@ -361,7 +361,7 @@ function casesDepart(rng: Rng, t: Terrain, an: number[], citadelle: number, dema
     const { c, i } = choisir(rng, cand.filter(({ i: j }) => an[j] === min));
     // D241 : un départ avancé ne commence pas avec une région isolée ; celle qui la relie à la citadelle est à vous aussi, sans bâtiment (jamais un lac)
     if (relier && an[i] === 2 && !t.voisins[i].some((v) => prises.has(v) && t.cases[v].r !== "peche")) {
-      const lien = t.voisins[i].filter((v) => an[v] === 1 && t.cases[v].r !== "peche").sort((a, b) => a - b)[0];
+      const lien = t.voisins[i].filter((v) => an[v] === 1 && t.cases[v].r !== "peche" && !bloquees.has(v)).sort((a, b) => a - b)[0];
       if (lien !== undefined) { prises.add(lien); cases.push({ region: lien, ressource: t.cases[lien].r ?? "", batiment: "", niveau: 0 }); }
     }
     prises.add(i);
@@ -385,6 +385,7 @@ export function problemes(p: PartieGeneree, terrains: Terrain[] = TERRAINS): str
   const out: string[] = controler(t, p.citadelle, p.exigences).filter((c) => !c.ok).map((c) => `règle ${c.regle} ${c.ressources.join("/")}`);
   if (fermees.size && !p.trame) out.push(`cases fermées : ${[...fermees].join(", ")}`);
   for (const f of sc.fermees_jusqu_a ?? []) if (f.objectif !== "final" && !p.scenario.objectifs.some((o) => o.id === f.objectif)) out.push(`cases ${f.regions.join(", ")} fermées jusqu'à un objectif absent (${f.objectif})`);
+  for (const c of p.cases) if (tropTot(t, p.age).has(c.region)) out.push(`case de départ ${c.region} pas encore exploitable`);
   // une case de départ peut être isolée exprès (deux_moities : Hautecombe coupée de la citadelle) : seulement sans trame
   if (!p.trame) for (const c of p.cases) if (!ok(c.region)) out.push(`case de départ ${c.region} hors d'atteinte`);
   for (const o of p.scenario.objectifs) {
@@ -396,10 +397,11 @@ export function problemes(p: PartieGeneree, terrains: Terrain[] = TERRAINS): str
   // Thomas, 2026-12-22 (« des objectifs irréalisables ») : une case à revendiquer n'est jamais une lande et se rejoint
   // de proche en proche depuis la citadelle (le jeu refuse une case non reliée) ; une case à explorer s'atteint
   const depart = p.cases.map((c) => c.region);
-  const prenables = casesPrenables(t, [p.citadelle], fermees);
-  const reliables = casesPrenables(t, [p.citadelle], fermees, true);
   const mesures = [...p.scenario.objectifs.map((o) => ({ id: o.id, m: o.mesure })), { id: "final", m: p.scenario.objectif_final_mesure }] as { id: string; m?: { type?: string; region?: number } }[];
-  for (const { id, m: me } of mesures) {
+  for (const [i, { id, m: me }] of mesures.entries()) {
+    // D315 : ce que l'âge ne permet pas encore d'exploiter ne se revendique pas, et ne sert pas de passage
+    const bloquees = new Set([...fermees, ...tropTot(t, ageObjectif(p.scenario.objectifs, p.age, i))]);
+    const prenables = casesPrenables(t, [p.citadelle], bloquees), reliables = casesPrenables(t, [p.citadelle], bloquees, true);
     if (me?.type === "possede" && !prenables.has(me.region!)) out.push(`objectif ${id} : la case ${me.region} ne peut pas être revendiquée`);
     if (me?.type === "possede_tous") for (const r of (me as { regions?: number[] }).regions ?? []) if (!prenables.has(r)) out.push(`objectif ${id} : la case ${r} ne peut pas être revendiquée`);
     if (me?.type === "purifier") for (const r of (me as { regions?: number[] }).regions ?? []) if (!aPied(t, p.citadelle, fermees).has(r)) out.push(`objectif ${id} : la région ${r} ne s'atteint pas à pied`);

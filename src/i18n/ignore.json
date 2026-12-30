@@ -771,6 +771,7 @@
   "carte {0} absente",
   "règle {0} {1}",
   "objectif {0} : la région {1} ne s'atteint pas à pied",
+  "case de départ {0} pas encore exploitable",
   "case de départ {0} hors d'atteinte",
   "terre lointaine {0} hors d'atteinte",
   "aucune case de {0} à atteindre",
