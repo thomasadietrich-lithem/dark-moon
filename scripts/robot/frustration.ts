@@ -41,6 +41,7 @@ export class Mesures {
   private objectif: number;
   /** Heure de la dernière réussite : sa fête dure environ trois secondes. */
   private reussi = { a: -1e9, titre: "" };
+  private feteVue = false;
   private mois = -1;
   private geste = 0;
   private lus = "";
@@ -86,6 +87,13 @@ export class Mesures {
       if (ouverte && o) this.f.objectifsCaches.push(o.titre);
       if (o) this.reussi = { a: performance.now(), titre: o.titre };
       this.objectif = jeu.objectif;
+      this.feteVue = false;
+    }
+    // D300 : une fenêtre d'événement par-dessus la fête de l'objectif (copie .objfete à l'écran) la cache aussi
+    if (ouverte && !this.feteVue && document.querySelector(".objfete")) {
+      this.feteVue = true;
+      const o = this.p.objectifs()[Math.max(0, jeu.objectif - 1)];
+      if (o && !this.f.objectifsCaches.includes(o.titre)) this.f.objectifsCaches.push(o.titre);
     }
     for (const [cause, n] of Object.entries(jeu.causesMorts ?? {})) {
       const d = n - (this.causes[cause] ?? 0);

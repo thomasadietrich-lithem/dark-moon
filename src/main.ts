@@ -1,3 +1,4 @@
+import { TRONC } from "./data/campagne2";
 import type { RegentId } from "./data/regents";
 import { volerPieces } from "./ui/pieces_or";
 import { PEUR_VICTOIRE_CRANE, cranesBande, INFLUENCE_DECLIN } from "./data/seuils";
@@ -12,10 +13,10 @@ import { surOuverture } from "./ui/panneaux";
 import { jourMeteo, meteoDu } from "./core/meteo";
 import { ECART_LUNE } from "./data/meteo";
 import { TELEPHONE } from "./data/interface";
-import { dessinerBrulages } from "./render/brulage";
 import { modeTelephone, zonesSures } from "./ui/ecran";
 import { installerHabillage } from "./ui/habillage";
 import { dessinerFeu } from "./render/feu";
+import { dessinerBrulages, incendierRegion } from "./render/brulage";
 import { Astuces } from "./ui/astuces";
 import { Cibles, PERIODE } from "./ui/cibles";
 import { fixerAgeCitadelle, picto, pictoSrc } from "./render/pictos";
@@ -70,7 +71,7 @@ import { scenarioDe, MISSIONS, DEF, ageDepart, chapitreDe, missionSuivante, rech
 import { Maladie } from "./ui/maladie";
 import type { EffetMaladie } from "./core/maladie";
 import type { ReglageMaladie } from "./core/maladie";
-import { ILE_ACTIVE, choisirIle, ileDe } from "./render/ile";
+import { ILE_ACTIVE, ROUTES, ROUTES_PEINTES, choisirIle, ileDe } from "./render/ile";
 import { niveauDe } from "./world/generation";
 import { PLUIES_MULT, VARIATEURS } from "./data/variateurs";
 import { variateursHtml } from "./ui/variateurs";
@@ -2980,7 +2981,7 @@ function draw(): void {
         reglerLunes();
       }
       // une fenêtre d'explication attend que l'annonce de l'objectif soit posée (l'objectif d'abord, puis la fenêtre)
-      if (fenetresEnAttente.length && evenement && !evenement.ouvert && !objectif?.annonceEnCours) {
+      if (fenetresEnAttente.length && evenement && !evenement.ouvert && !objectif?.annonceEnCours && !objectif?.enFete()) { // D300 : après la fête
         const fe = fenetresEnAttente.shift()!;
         horloge.bloquer("explication", true);
         const schema = fe.schema === "peur_explication" ? schemaPeur((fe as { schema_contenu?: SchemaPeur }).schema_contenu) : fe.schema === "jauges_influence" ? fiolesInfluence(jeu.influence) : fe.schema === "influence_paliers" ? fiolesInfluence(jeu.influence, true) : fe.schema === "calendrier" ? schemaCalendrier() : "";
@@ -3026,7 +3027,11 @@ function draw(): void {
         if (jeu.mode === "campagne") {
           // la campagne 2 garde sa propre avancée : « dm_campagne » ouvre les chapitres de la première et les parties libres
           const { campagne, chapitre } = chapitreDe(jeu.mission), cle = campagne === 1 ? "dm_campagne" : `dm_campagne${campagne}`;
-          localStorage.setItem(cle, String(Math.max(Number(localStorage.getItem(cle) ?? 0), chapitre)));
+          // D325 : passé le tronc commun, les deux branches de la campagne 2 se gagnent chapitre par chapitre, dans l'ordre choisi
+          if (campagne === 2 && chapitre > TRONC) {
+            const br = JSON.parse(localStorage.getItem("dm_campagne2_branches") ?? "[]") as number[];
+            if (!br.includes(chapitre - 1)) localStorage.setItem("dm_campagne2_branches", JSON.stringify([...br, chapitre - 1]));
+          } else localStorage.setItem(cle, String(Math.max(Number(localStorage.getItem(cle) ?? 0), chapitre)));
         }
         son.muette = true;
         son.jouer("victoire", 0.5);
@@ -4877,9 +4882,20 @@ function caseElement(el: ElementCarte): number | null {
 const evtOuverts = new Set<string>();
 const fenetresOuvertes: { jour: number; id: string; lune: boolean }[] = [];
 /** Lance un événement du scénario : pause, fenêtre, puis coûts, effets et suite de l'option choisie. */
+/** D300 : événements qui attendent la fin de la fête d'un objectif. */
+const evtDiffere = new Set<string>();
 function lancerEvenement(id: string, sur: string, alerte?: { debut: number; duree: number }, force = false): void {
   const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? evCommun(id) ?? secretDe(id)?.evenement;
   if (!e || jeu.evenementsFaits.includes(id) || !evenement) return;
+  // D300 (AUDIT, 30/12 : une fenêtre cachait la fête de l'objectif dans 8 parties sur 10) : elle attend la fin de la fête
+  if (objectif?.enFete()) {
+    if (!evtDiffere.has(id)) {
+      evtDiffere.add(id);
+      const reessayer = () => { if (objectif?.enFete()) { window.setTimeout(reessayer, 250); return; } evtDiffere.delete(id); lancerEvenement(id, sur, alerte, force); };
+      window.setTimeout(reessayer, 250);
+    }
+    return;
+  }
   if ((e.ty !== "L" || SC.metteur?.reglages) && !secretDe(id)) jeu.derniereFenetre = horloge.jour;
   // C507 : journal des fenêtres ouvertes (essais du robot : jour depuis le début de la partie, id)
   if (!evtOuverts.has(id)) fenetresOuvertes.push({ jour: Math.round(horloge.jour - jeu.debutPartie), id, lune: e.ty === "L" });
@@ -4939,7 +4955,8 @@ function reagir(e: Evenement, i: number, sur: string): void {
   if (!r || !evenement) return;
   const cle = "reac:" + r.id;
   horloge.bloquer(cle, true);
-  window.setTimeout(() => {
+  const montrer = (): void => {
+    if (objectif?.enFete()) { window.setTimeout(montrer, 250); return; } // D300 : après la fête de l'objectif
     const ev: Evenement = { id: "r_" + r.id, t: r.t, th: r.th, ty: "R", tx: r.tx, o: [[r.bouton, {}, {}]], usure: r.usure, gravure: r.gravure };
     evenement!.ouvrir(ev, sur, () => {
       const eff = r.effets ?? {};
@@ -4951,7 +4968,8 @@ function reagir(e: Evenement, i: number, sur: string): void {
       if (eff.p && dev.actif("peur")) jeu.effrayer(eff.p * k, "Événements");
       horloge.bloquer(cle, false);
     });
-  }, 900);
+  };
+  window.setTimeout(montrer, 900);
 }
 
 /** Coûts et effets de l'option prise. */
@@ -7644,6 +7662,10 @@ requestAnimationFrame(draw);
     joursRestants: b.vers === undefined ? 0 : Math.max(0, Math.round(((b.arrivee ?? horloge.jour) - horloge.jour) * 10) / 10),
   })),
   /** C474 : lance tout de suite une attaque à torches écrite du scénario (essai de la mission 5). */
+  /** D308 : jouer l'animation d'une région qu'on brûle (essais à l'écran ; le jeu l'appelle depuis la maladie). */
+  brulerEssai: (id: number) => incendierRegion(id),
+  /** D318 : routes du réseau de la carte et présence de routes peintes dans le sol (contrôle des routes). */
+  routesCarte: () => ({ routes: ROUTES, peintes: ROUTES_PEINTES }),
   lancerIncendie: (id: string) => {
     const a = (SC.attaques ?? []).find((x) => x.id === id);
     if (a) { jeu.attaquesEcrites[a.id] = -1; lancerIncendie(a as unknown as AttaqueIncendie); }
