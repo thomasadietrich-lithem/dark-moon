@@ -1,3 +1,4 @@
+import { TRONC } from "./data/campagne2";
 import type { RegentId } from "./data/regents";
 import { volerPieces } from "./ui/pieces_or";
 import { PEUR_VICTOIRE_CRANE, cranesBande, INFLUENCE_DECLIN } from "./data/seuils";
@@ -3023,7 +3024,11 @@ function draw(): void {
         if (jeu.mode === "campagne") {
           // la campagne 2 garde sa propre avancée : « dm_campagne » ouvre les chapitres de la première et les parties libres
           const { campagne, chapitre } = chapitreDe(jeu.mission), cle = campagne === 1 ? "dm_campagne" : `dm_campagne${campagne}`;
-          localStorage.setItem(cle, String(Math.max(Number(localStorage.getItem(cle) ?? 0), chapitre)));
+          // D325 : passé le tronc commun, les deux branches de la campagne 2 se gagnent chapitre par chapitre, dans l'ordre choisi
+          if (campagne === 2 && chapitre > TRONC) {
+            const br = JSON.parse(localStorage.getItem("dm_campagne2_branches") ?? "[]") as number[];
+            if (!br.includes(chapitre - 1)) localStorage.setItem("dm_campagne2_branches", JSON.stringify([...br, chapitre - 1]));
+          } else localStorage.setItem(cle, String(Math.max(Number(localStorage.getItem(cle) ?? 0), chapitre)));
         }
         son.muette = true;
         son.jouer("victoire", 0.5);

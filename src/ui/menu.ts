@@ -27,7 +27,7 @@ import type { ProfilSucces } from "../core/succes";
 import type { Place } from "../core/score";
 import type { SuccesGagne } from "../core/succes";
 import { hydrater } from "./pictostexte";
-import { actionsCampagne2, campagne2Html, CSS_C2, ligneCampagne2 } from "./menu_c2";
+import { actionsCampagne2, campagne2Html, CSS_C2, ligneCampagne2, voirChapitre2 } from "./menu_c2";
 import { chapitreDe } from "../data/missions";
 import { ILES_PRESENTES } from "../render/ile";
 import { DecorMenu } from "./decor";
@@ -957,7 +957,7 @@ ${pack("Campagne 2", "guetteur", "Le mal des ardents", ["cendre", "tourbe"], "No
     }
     if (e === "succes") return menuSuccesHtml(profilSucces(), this.familleVue);
     if (e === "libre") return libreHtml(partiesDuJour(Date.now()), this.jourVue, Date.now(), t, gravure, PREFS.lire<Record<string, number>>("etoiles", {}), __ATELIER__);
-    if (e === "campagne2") return campagne2Html(gravure);
+    if (e === "campagne2") return campagne2Html(gravure, CAD, adminActif());
     if (e === "campagne") {
       const cours = Math.min(gagnees, MISSIONS.length - 1);
       if (this.missionVue < 0) this.missionVue = Math.min(cours, ECRITES - 1);
@@ -1163,7 +1163,7 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause, s.place)}
       accordoui: () => (this.actions.statistiques?.choisir("yes", true), this.montrer("menu")),
       accordnon: () => (this.actions.statistiques?.choisir("no", true), this.montrer("menu")),
       effacerok: () => {
-        for (const k of ["dm_campagne", "dm_campagne2", "dm_campagne_gagnees", "dm_etoiles"]) localStorage.removeItem(k);
+        for (const k of ["dm_campagne", "dm_campagne2", "dm_campagne2_branches", "dm_campagne_gagnees", "dm_etoiles"]) localStorage.removeItem(k);
         this.actions.toast(tr("Progression effacée."));
         this.montrer("prm");
       },
@@ -1273,6 +1273,8 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause, s.place)}
         rafraichirRestes(sc, Date.now(), (x) => tr(x));
       }, 20_000);
     }
+    if (e === "campagne2")
+      sc.querySelectorAll<SVGElement>("[data-c2]").forEach((g) => g.addEventListener("click", () => (voirChapitre2(Number(g.dataset.c2)), this.montrer("campagne2"))));
     if (e === "campagne")
       sc.querySelectorAll<SVGElement>(".noeud, .zone").forEach((g) => {
         g.addEventListener("click", () => {
