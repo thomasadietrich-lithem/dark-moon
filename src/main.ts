@@ -5125,7 +5125,9 @@ function appliquerOption(e: Evenement, i: number): void {
         if (d) delta[k] = d;
       }
       horloge.bloquer("suite_choix", true);
-      setTimeout(() => evenement?.consequence(e, i, it.texte, { effets: it.effets, stocks: delta }, () => horloge.bloquer("suite_choix", false)), 450);
+      // D300 : la suite attend la fin de la fête d'un objectif que ce choix vient de remplir
+      const suite = (): void => { if (objectif?.enFete()) { setTimeout(suite, 250); return; } evenement?.consequence(e, i, it.texte, { effets: it.effets, stocks: delta }, () => horloge.bloquer("suite_choix", false)); };
+      setTimeout(suite, 450);
       return;
     }
     if (recus.length) journal.ajouter("info", tr(e.t), `${tr("Ce choix vous a rapporté :")} ${recus.join(", ")}`);
@@ -5157,7 +5159,7 @@ function majConsequences(): void {
     // D121 : en partie libre, la fenêtre est réservée aux trois choix critiques ; les autres suites vont dans la cloche
     const e = r.ecran && (jeu.mode !== "libre" || (origine as { critique?: boolean } | undefined)?.critique) ? origine : undefined;
     if (e && r.o !== undefined && horloge.jour < r.jour + CONSEQUENCE_ATTENTE_MAX) {
-      if (evenement?.ouvert || jeu.alerteEvt || fenetreAttend() || agitation()) continue;
+      if (evenement?.ouvert || jeu.alerteEvt || fenetreAttend() || agitation() || objectif?.enFete()) continue;
       jeu.echos = jeu.echos!.filter((x) => x !== r);
       const stocks = appliquerRetour(r);
       jeu.derniereFenetre = horloge.jour;
