@@ -123,7 +123,7 @@ export class Mesures {
       const cause = DIT[r.m.cause];
       if (/\bmorte?s?\b|meur|décès/i.test(t) && (!cause || t.split("\n").some((l) => cause.test(l) && /\bmorte?s?\b|meur/i.test(l)))) r.m.dite = true;
       // la famine et le froid ont leur propre alerte sur la citadelle, sans le mot « mort »
-      if (r.m.cause === "faim" || r.m.cause === "froid") r.m.dite ||= this.p.jeu().famine() || DIT[r.m.cause].test(t);
+      if (r.m.cause === "faim" || r.m.cause === "froid") r.m.dite ||= (this.p.jeu().mortsAlerte ?? 0) > 0 || this.p.jeu().famine() || DIT[r.m.cause].test(t); // losange à la stèle près de la citadelle
     }
     this.recents = this.recents.filter((r) => !r.m.dite && jour <= r.jusqua);
   }
