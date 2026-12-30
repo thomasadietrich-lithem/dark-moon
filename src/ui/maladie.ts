@@ -33,7 +33,7 @@ export interface Outils {
   /** Un village soigné rejoint le joueur, avec ses habitants. */
   rallier: (id: number, habitants: number) => void;
   /** Un habitant meurt du mal (compteurs, fantôme sur la citadelle). */
-  mourir: (n: number) => void;
+  mourir: (n: number, region: number) => void;
 }
 
 export class Maladie {
@@ -52,10 +52,10 @@ export class Maladie {
   private peuplees = (): number[] => [...this.o.jeu().batiments].filter(([id, b]) => id !== this.o.carte.citadelle && b.niveau > 0 && this.aNous(id)).map(([id]) => id);
 
   /** D314 : la dernière région saine qui donne de la nourriture (ou du bois) ; le mal l'épargne, le royaume peut toujours réagir. */
-  private vitale = (id: number): boolean => {
+  private vitale = (id: number, aussi?: Set<number>): boolean => {
     const j = this.o.jeu(), b = j.batiments.get(id)?.produit;
     if (b !== "nourriture" && b !== "bois") return false;
-    return ![...j.batiments].some(([k, x]) => k !== id && x.produit === b && x.niveau > 0 && this.aNous(k) && !this.etat?.infectees[k]);
+    return ![...j.batiments].some(([k, x]) => k !== id && x.produit === b && x.niveau > 0 && this.aNous(k) && !this.etat?.infectees[k] && !aussi?.has(k));
   };
 
   /** Début de chapitre. */
@@ -72,7 +72,7 @@ export class Maladie {
       gardee: (id) => j.escouades.some((e) => e.tuile === id && e.vers === undefined),
       aNous: this.aNous, voisins: (id) => c.voisinsTerre(id), citadelle: c.citadelle,
       exclue: (id) => c.caseDEau(id) || this.estMaison(id) || c.statuts.get(id) === "corrompu" || c.statuts.get(id) === "corruption" || !!j.feux?.[id] || j.cendres?.[id] !== undefined,
-      vitale: this.vitale, occupee: this.o.bande, rythme: this.o.reglage()?.rythme, alea: () => j.alea(),
+      vitale: (id) => this.vitale(id), occupee: this.o.bande, rythme: this.o.reglage()?.rythme, alea: () => j.alea(),
       apparitions: this.o.reglage()?.apparitions, candidates: this.peuplees,
     };
   }
@@ -117,7 +117,7 @@ export class Maladie {
     for (const f of avancerMaladie(m, this.o.jour(), this.contexte())) {
       if (f.type === "mort") {
         // D309 (Thomas, 30/12 : « des gens qui meurent, on ne sait pas pourquoi ») : la cause et la région
-        this.o.mourir(1);
+        this.o.mourir(1, f.region);
         m.mortsMois!.n++;
         this.o.notifier("alerte", tr("Un malade est mort"), tr("{case} : le mal des ardents y a tué un habitant. Soignez la région pour arrêter les morts.").replace("{case}", this.nom(f.region)));
       }
@@ -288,7 +288,12 @@ export class Maladie {
     if (e.rechute) {
       // les régions soignées d'abord (elles étaient à la même table), puis des régions bâties
       const soignees = Object.keys(m.soignees).map(Number).filter((id) => this.aNous(id));
-      const l = [...new Set([...soignees, ...this.peuplees()])].filter((id) => !m.infectees[id] && !this.contexte().exclue(id)).slice(0, e.rechute.regions);
+      const tri = [...new Set([...soignees, ...this.peuplees()])].filter((id) => !m.infectees[id] && !this.contexte().exclue(id));
+      // D314 : la dernière région de nourriture ou de bois ne retombe que s'il n'y en a pas d'autre
+      const choisies = new Set<number>();
+      for (const id of tri) if (choisies.size < e.rechute.regions && !this.vitale(id, choisies)) choisies.add(id);
+      for (const id of tri) if (choisies.size < e.rechute.regions) choisies.add(id);
+      const l = [...choisies];
       rechuter(m, l, jour, e.rechute.duree);
       this.o.sonner("alarme");
     }

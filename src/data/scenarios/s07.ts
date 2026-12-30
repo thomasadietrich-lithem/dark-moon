@@ -5,7 +5,7 @@ import { CAMPAGNE, TOUT_OUVERT, citadelle, fiche } from "./c2";
 const LANDE_FAMILLE = 38;
 
 export const S07: Scenario = {
-  id: "s07", revision: 2, campagne: CAMPAGNE, mission: 7, ile: "ardents_2",
+  id: "s07", revision: 3, campagne: CAMPAGNE, mission: 7, ile: "ardents_2",
   titre: "La racine",
   tuile: "Trouvez assez de mandragore pour soigner la vallée.",
   recit: "Aucun voyageur n'est entré à Corvaux, et le mal y est quand même. La guérisseuse Hersende ne cherche pas d'où il vient : les malades font la queue à sa porte, et elle n'a presque plus de racine.",
@@ -21,7 +21,7 @@ export const S07: Scenario = {
   recherches_bloquees: { ids: ["age3"] },
   // D314 (Thomas, 30/12 : « On a immédiatement des zones infectées sur la production de nourriture et de bois. Les gens meurent
   // immédiatement ») : au départ, seule l'argile est malade, avec de quoi la soigner ; premier mort trois mois après l'infection
-  maladie: { infectees: [{ region: 9 }], landes: [22, LANDE_FAMILLE], remedes: 2, recolte_lente: true, rythme: { mort: 90, contagion: 150, max: 2 }, apparitions: { premier: 80, tousLes: [70, 100], max: 2 } },
+  maladie: { infectees: [{ region: 9 }], landes: [22, LANDE_FAMILLE], remedes: 2, recolte_lente: true, rythme: { mort: 120, contagion: 150, max: 2 }, apparitions: { premier: 80, tousLes: [70, 100], max: 2 } },
   objectifs: [
     { id: "cueillettes", texte: "Bâtir deux Herboristeries sur les landes du nord", categorie: "ter", mesure: { type: "cueillettes", but: 2 }, action_attendue: "construction" },
     // D319 (Thomas, 30/12) : un objectif d'économie par chapitre, « parce que sinon, on n'y pense pas forcément »
@@ -49,10 +49,10 @@ export const S07: Scenario = {
       id: "c2_flacons", t: "Les premiers flacons", th: "peuple", ty: "K", gravure: "cle_offrande",
       tx: "La guérisseuse Hersende a préparé des remèdes pour six malades, et onze attendent devant sa porte. Deux d'entre eux sont vos meilleurs bûcherons.",
       o: [
-        ["Soigner d'abord les deux bûcherons", {}, {}, { gain: { bois: 10 }, morts: 1, retour: { jours: [0, 0], ecran: true, texte: "Vous avez soigné les deux bûcherons avant les autres. Une lavandière qui attendait dehors est morte dans la nuit." } }],
+        ["Soigner d'abord les deux bûcherons", {}, {}, { gain: { bois: 10 }, retour: { jours: [0, 0], ecran: true, texte: "Vous avez soigné les deux bûcherons avant les autres. Une lavandière qui attendait dehors a perdu l'usage de ses mains." } }],
         ["Partager les doses et les repas", { nou: 8 }, {}, { retour: { jours: [20, 30], texte: "Les onze malades ont reçu une demi-dose et une soupe, car le pain manquait ce jour-là. Tous ont passé le mois." } }],
         ["Laisser les flacons sur la table", {}, {}, { mystere: { issues: [
-          { effets: { p: 1 }, morts: 1, texte: "Vous avez laissé les flacons sur la table, et les plus forts se sont servis. Un vieil homme est mort devant la porte." },
+          { effets: { p: 1 }, texte: "Vous avez laissé les flacons sur la table, et les plus forts se sont servis. Un vieil homme est reparti sans rien." },
           { effets: { p: 1, c: 1 }, maladie: { infecter: 1 }, texte: "Vous avez laissé les flacons sur la table. Les malades les ont partagés seuls, trop peu pour chacun, et le mal a gagné une autre région." },
         ] } }],
       ],

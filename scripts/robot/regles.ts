@@ -9,6 +9,7 @@ import { lire } from "./lecture";
 import { Rythme } from "./rythme";
 import type { Prises } from "./prises";
 import { drawFrise } from "../../src/render/frise";
+import { AGE_STOCK, BATIMENT_RESSOURCE } from "../../src/data/batiments";
 
 export const REGLES = {
   fleche_sans_bande: "Une flèche ennemie est dessinée sans sa troupe",
@@ -40,6 +41,7 @@ export const REGLES = {
   mal_sans_delai: "Le mal tue avant que le joueur ait eu le temps de réagir",
   mal_vital: "Toute la nourriture ou tout le bois du royaume est infecté",
   provocation_sans_combat: "Une bande provoquée ne vient pas combattre",
+  ressource_trop_tot: "Ressource possédée ou montrée avant l'âge qui permet de l'exploiter",
 } as const;
 export type Regle = keyof typeof REGLES;
 
@@ -152,6 +154,7 @@ export class Controle {
       this.rythme.jour();
       this.luneNoire(jour);
       this.provocations(jour);
+      this.tropTot();
       if (Math.floor(jour) !== this.releve) { this.releve = Math.floor(jour); this.invisibles(jour); }
     }
     ecran.vider();
@@ -212,6 +215,20 @@ export class Controle {
     let violet = 0;
     for (let k = 0; k < px.length; k += 4) if (px[k + 2] > 140 && px[k + 2] - px[k + 1] > 60 && px[k + 2] - px[k] > 30) violet++;
     if (violet < 200) this.signaler("lune_noire_invisible", "", `${violet} points violets sur le calendrier, ${Math.round(n.jour - jour)} jours avant la Lune Noire.`);
+  }
+  /** D315 (Thomas, 30/12) : aucune région possédée ni aucune case de la barre pour une ressource que l'âge n'exploite pas encore. */
+  private tropTot(): void {
+    const jeu = this.p.jeu(), map = this.p.map();
+    for (const [id, st] of map.statuts) {
+      if (st !== "possede" && st !== "conquete") continue;
+      const r = map.fiches[id]?.ressource, k = r ? (BATIMENT_RESSOURCE as Record<string, { produit?: string }>)[r]?.produit : undefined;
+      const a = k ? (AGE_STOCK as Record<string, number>)[k] ?? 1 : 1;
+      if (a > jeu.age) this.signaler("ressource_trop_tot", String(id), `région ${id} (${r}) tenue à l'âge ${jeu.age}, exploitable à l'âge ${a}`, id);
+    }
+    document.querySelectorAll<HTMLElement>('.res button[data-k]').forEach((b) => {
+      const k = b.dataset.k ?? "", a = (AGE_STOCK as Record<string, number>)[k];
+      if (a && a > jeu.age && b.style.display !== "none" && ((jeu.stocks as Record<string, number>)[k] ?? 0) < 1) this.signaler("ressource_trop_tot", "barre:" + k, `${k} montré dans la barre à l'âge ${jeu.age}, exploitable à l'âge ${a}`);
+    });
   }
   private luneNoire(jour: number): void {
     this.friseNoire(jour);

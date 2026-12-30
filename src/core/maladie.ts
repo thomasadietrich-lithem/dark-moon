@@ -7,6 +7,8 @@ import { CUEILLETTE, MALADIE } from "../data/maladie";
 
 export interface Infection {
   depuis: number; morts: number;
+  /** Habitants du joueur morts ici, écrits sur la région (D309). */
+  tues?: number;
   /** Voisines déjà touchées par cette région. */
   contagions: number;
   /** Chapitre 5 : la Peur est haute, les familles cachent leurs malades ; on ne soigne pas ce qu'on ne trouve pas. */
@@ -165,7 +167,7 @@ export function avancerMaladie(m: EtatMaladie, jour: number, c: ContexteMaladie)
     // les morts d'un village qui n'est pas à vous ne se comptent pas parmi vos habitants
     while (mort > 0 && age >= mort * (inf.morts + 1)) {
       inf.morts++;
-      if (c.aNous(id) && !c.accueillie?.(id)) faits.push({ type: "mort", region: id });
+      if (c.aNous(id) && !c.accueillie?.(id)) { inf.tues = (inf.tues ?? 0) + 1; faits.push({ type: "mort", region: id }); }
     }
     while (contagion > 0 && age >= contagion * (inf.contagions + 1)) {
       inf.contagions++;

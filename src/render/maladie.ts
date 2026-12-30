@@ -182,10 +182,11 @@ export class RenduMaladie {
 
   /** Par-dessus la carte : pastilles et médaillons. */
   dessus(g: Ctx, px: number, m: EtatMaladie, jour: number, enChantier: Set<number>, maisonAbimee?: number): void {
-    if (maisonAbimee !== undefined && !enChantier.has(maisonAbimee)) { const f = this.carte.fiches[maisonAbimee]; this.pastille(g, f.x, f.y + 26 * px, px, tr("Abîmée"), "maison_soins"); }
+    this.posees = [];
+    if (maisonAbimee !== undefined && !enChantier.has(maisonAbimee)) { const f = this.carte.fiches[maisonAbimee]; this.pastille(g, f.x, f.y + 34 * px, px, tr("Abîmée"), "maison_soins"); }
     for (const [k, inf] of Object.entries(m.infectees)) {
       const id = Number(k), f = this.carte.fiches[id];
-      if (!this.carte.hidden.has(id)) this.pastille(g, f.x, f.y + 26 * px, px, tr(inf.cachee ? "Volets fermés" : "Infectée"), inf.cachee ? "volets" : "main_tachee");
+      if (!this.carte.hidden.has(id)) this.pastille(g, f.x, f.y + 34 * px, px, inf.cachee ? tr("Volets fermés") : inf.tues ? `${tr("Infectée")} · ${tr(inf.tues > 1 ? "{n} morts" : "{n} mort").replace("{n}", String(inf.tues))}` : tr("Infectée"), inf.cachee ? "volets" : "main_tachee");
     }
     for (const [k, fin] of Object.entries(m.protegees)) {
       const id = Number(k), f = this.carte.fiches[id];
@@ -211,9 +212,17 @@ export class RenduMaladie {
     }
   }
 
+  /** Pastilles déjà posées sur cette image : la suivante descend plutôt que d'en couvrir une (D321). */
+  private posees: { x: number; y: number; w: number }[] = [];
   private pastille(g: Ctx, x: number, y: number, px: number, txt: string, icone: string): void {
     g.font = `700 ${15 * px}px Georgia, serif`;
     const w = g.measureText(txt).width + 46 * px, h = 26 * px, x0 = x - w / 2;
+    for (let k = 0; k < 4; k++) {
+      const p = this.posees.find((q) => Math.abs(q.x - x) < (q.w + w) / 2 + 4 * px && Math.abs(q.y - y) < h + 4 * px);
+      if (!p) break;
+      y = p.y + h + 5 * px;
+    }
+    this.posees.push({ x, y, w });
     g.save();
     g.shadowColor = "rgba(0,0,0,0.45)"; g.shadowBlur = 6 * px; g.shadowOffsetY = 2 * px;
     g.fillStyle = NUIT;

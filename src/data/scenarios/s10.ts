@@ -6,7 +6,7 @@ import { SEUILS } from "../seuils";
 const MAISON = 8;
 
 export const S10: Scenario = {
-  id: "s10", revision: 2, campagne: CAMPAGNE, mission: 10, ile: "ardents_4",
+  id: "s10", revision: 3, campagne: CAMPAGNE, mission: 10, ile: "ardents_4",
   titre: "La cloche de Colin",
   tuile: "Trouvez les malades que la peur fait cacher.",
   recit: "La guérisseuse Hersende l'a dit sur la place : aucun lépreux n'a le mal. La foule en conclut que les lépreux l'ont donné aux autres.",
@@ -22,10 +22,10 @@ export const S10: Scenario = {
   paix_jours: 35, contact_jours: 40, bandes_max: [[0, 2], [1, 3]], plafond_cranes: [[0, 2], [1, 3]], surprises_max: 2, foyers: [50, 46],
   recherches_bloquees: { ids: ["age4"] },
   maladie: {
-    // la Peur est haute dès le départ : ces deux régions se cachent
-    infectees: [{ region: 9 }, { region: 16 }], landes: [4, 42], cueillettes: [4], remedes: 4, duree_remede: 60,
+    // la Peur est haute dès le départ : cette région se cache ; la fiche « Les malades cachés » l'explique d'abord
+    infectees: [{ region: 16 }], landes: [4, 42], cueillettes: [4], remedes: 4, duree_remede: 60,
     maison_soins: { region: MAISON, batie: true }, cachettes: SEUILS[0],
-    recolte_lente: true, rythme: { mort: 50, contagion: 80, max: 3 }, apparitions: { premier: 75, tousLes: [75, 110], max: 2 },
+    recolte_lente: true, rythme: { mort: 60, contagion: 75, max: 5 }, apparitions: { premier: 45, tousLes: [45, 70], max: 5 },
   },
   objectifs: [
     { id: "peur30", texte: "Ramener la Peur à 30 ou moins", categorie: "mil", mesure: { type: "peur_sous" }, action_attendue: "construction" },

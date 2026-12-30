@@ -142,7 +142,7 @@ export class AnimatedMap {
   private dernierTrou = 0;
   private nuagesVent: HTMLCanvasElement | null = null;
   private eclairciesBrume = new EclairciesBrume();
-  gains: { picto: string; quantite: number; t0: number; x?: number; y?: number; /** Écrit après le nombre (« / mois »). */ suffixe?: string }[] = [];
+  gains: { picto: string; quantite: number; t0: number; x?: number; y?: number; /** Écrit après le nombre (« / mois »). */ suffixe?: string; /** Un habitant est mort ici : « −1 » en rouge, plus gros et plus longtemps (D309). */ mort?: boolean }[] = [];
   /** Chantiers qui viennent de finir : poussière et reflet (lot 2 de l'audit de l'expérience du joueur). */
   fins: FinChantier[] = [];
   /** Caisses de prospection à ramasser (C219), en coordonnées de carte. */
@@ -3322,15 +3322,15 @@ export class AnimatedMap {
       g.restore();
     }
     if (this.fins.length) this.fins = dessinerFins(g, this.fins, t, imagePeinte);
-    this.gains = this.gains.filter((G) => t - G.t0 < 2.6);
+    this.gains = this.gains.filter((G) => t - G.t0 < (G.mort ? 5 : 2.6));
     // D262 : la pile de consommation (dessinerConso) remplace la pastille d'hiver de D138, même information en chiffres
     for (const G of this.gains) {
       const f = G.x !== undefined && G.y !== undefined ? { x: G.x, y: G.y + 28 * px } : this.fiches[this.citadelle];
       const age = t - G.t0;
       if (age < 0) continue; // gain qui attend la fin du reflet
-      const a = Math.min(1, age * 4, (2.6 - age) * 2);
-      const y = f.y - 40 * px - age * 22 * px;
-      const gros = G.quantite < 0 ? 1.35 : 1;
+      const a = Math.min(1, age * 4, ((G.mort ? 5 : 2.6) - age) * 2);
+      const y = f.y - 40 * px - age * (G.mort ? 10 : 22) * px;
+      const gros = G.mort ? 1.8 : G.quantite < 0 ? 1.35 : 1;
       picto(g, G.picto, f.x - 12 * px * gros, y, 13 * px * gros, a, "couleur");
       g.save();
       g.globalAlpha = a;
@@ -3341,7 +3341,7 @@ export class AnimatedMap {
       g.strokeStyle = "rgba(16,10,20,.9)";
       // C378 : un recul (Peur qui baisse) s'écrit « −N » en vert
       const txt = G.quantite < 0 ? `\u2212${-G.quantite}` : `+${G.quantite}${G.suffixe ?? ""}`;
-      g.fillStyle = G.quantite < 0 ? "#9fe39a" : G.picto === "crane" ? "#ff8a7a" : "#ffe6a0"; // D87 : Peur qui monte en rouge
+      g.fillStyle = G.mort ? "#ff6a4e" : G.quantite < 0 ? "#9fe39a" : G.picto === "crane" ? "#ff8a7a" : "#ffe6a0"; // D87 : Peur qui monte en rouge
       g.strokeText(txt, f.x + 4 * px * gros, y);
       g.fillText(txt, f.x + 4 * px * gros, y);
       g.restore();

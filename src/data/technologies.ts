@@ -64,16 +64,16 @@ export const LIGNES: Ligne[] = [
   // Économie : nourriture
   { id: "champs", nom: "Champs de blé", picto: "t_champs", onglet: "economie", groupe: "Nourriture", ages: [1, 3, 5], effets: ["Champs I sur les prés.", "Champs II.", "Champs III."] },
   { id: "moulin", nom: "Moulin", picto: "t_moulin", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 4], effets: ["+1 nourriture par mois et par champ.", "+2 nourriture par mois et par champ."] },
-  { id: "elevage", nom: "Élevage", picto: "t_elevage", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 3, 5], effets: ["Élevage I sur les pâturages.", "Élevage II.", "Élevage III."] },
-  { id: "peche", nom: "Pêche", picto: "t_peche", onglet: "economie", groupe: "Nourriture", parent: "champs", ages: [2, 4, 5], effets: ["Pêcheurs I sur les lacs.", "Pêcheurs II.", "Pêcheurs III."] },
+  { id: "elevage", nom: "Élevage", picto: "t_elevage", onglet: "economie", groupe: "Nourriture", ages: [2, 3, 5], effets: ["Élevage I sur les pâturages.", "Élevage II.", "Élevage III."] },
+  { id: "peche", nom: "Pêche", picto: "t_peche", onglet: "economie", groupe: "Nourriture", ages: [2, 4, 5], effets: ["Pêcheurs I sur les lacs.", "Pêcheurs II.", "Pêcheurs III."] },
   // Campagne 2 (D302, Thomas, 2026-12-30 : « L'herboristerie doit apparaître dans l'arbre technologique »)
   { id: "herboristerie", nom: "Herboristerie", noms: ["Herboristerie"], picto: "herboristerie", onglet: "economie", groupe: "Santé", ages: [2], effets: ["Herboristerie : bâtie sur une lande à mandragore, elle prépare des remèdes."], maladie: true },
   // Économie : matériaux
   { id: "bucheron", nom: "Bûcheronnage", picto: "t_bucheron", onglet: "economie", groupe: "Matériaux", ages: [1, 3, 5], effets: ["Scierie I dans les bois.", "Scierie II.", "Scierie III."] },
-  { id: "argiliere", nom: "Argilière", picto: "t_argiliere", onglet: "economie", groupe: "Matériaux", parent: "bucheron", ages: [2, 3, 5], effets: ["Briqueterie I sur l'argile.", "Briqueterie II.", "Briqueterie III."], matiere: "argile" },
+  { id: "argiliere", nom: "Argilière", picto: "t_argiliere", onglet: "economie", groupe: "Matériaux", ages: [2, 3, 5], effets: ["Briqueterie I sur l'argile.", "Briqueterie II.", "Briqueterie III."], matiere: "argile" },
   // C538 (Thomas, 2026-12-21 22 h 26) : carte de Thomas « Mine » : Taille de pierre à un seul niveau ; Mine I à l'âge IV, II à l'âge V, plus de III
-  { id: "taille", nom: "Taille de pierre", picto: "t_taille", onglet: "economie", groupe: "Matériaux", parent: "argiliere", ages: [3], effets: ["Carrière I sur les plateaux."], matiere: "pierre" },
-  { id: "mine", nom: "Forge", picto: "t_mine", onglet: "economie", groupe: "Matériaux", parent: "taille", ages: [4, 5], effets: ["Forge I sur les gisements de fer.", "Forge II."], matiere: "fer" },
+  { id: "taille", nom: "Taille de pierre", picto: "t_taille", onglet: "economie", groupe: "Matériaux", ages: [3], effets: ["Carrière I sur les plateaux."], matiere: "pierre" },
+  { id: "mine", nom: "Forge", picto: "t_mine", onglet: "economie", groupe: "Matériaux", ages: [4, 5], effets: ["Forge I sur les gisements de fer.", "Forge II."], matiere: "fer" },
   // Militaire : troupes, armes, lumière, fortifications
   { id: "troupes", nom: "Troupes", picto: "epees", onglet: "militaire", groupe: "Escouades", pictos: ["milice", "soldats", "chevaliers"], noms: ["Milice", "Soldats", "Chevaliers"], ages: [1, 3, 5], effets: ["La Milice : une escouade à fourches coûte 4 habitants.", "Les Soldats : 10 hommes, lances et boucliers.", "Les Chevaliers : 15 hommes, piques et écus."], matiere: "bois" },
   { id: "armes", nom: "Armement", picto: "fer", onglet: "militaire", groupe: "Escouades", parent: "troupes", pictos: ["armes1", "armes2", "armes3"], ages: [2, 4, 5], effets: ["Fers de lance : vos escouades frappent plus fort.", "Épées : vos escouades frappent encore plus fort.", "Acier trempé : vos escouades frappent bien plus fort."], matiere: "fer" }, // C537 (Thomas, 2026-12-21 22 h 25) : Épées décalées à l'âge IV, le fer n'arrive qu'avec la Mine

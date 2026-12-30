@@ -6,25 +6,26 @@ import PLAINE from "../../../art/export/iles/plaine_3/chapitre.json";
 const VILLAGES = [22, 24];
 
 export const S08: Scenario = {
-  id: "s08", revision: 2, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
+  id: "s08", revision: 3, campagne: CAMPAGNE, mission: 8, ile: "plaine_3",
   titre: "Le jour des rechutes",
   tuile: "Cueillez la racine dans la plaine et empêchez les malades de retomber.",
   recit: "Des hommes payés ont vidé les landes de la vallée avant vous. La guérisseuse Hersende vous emmène dans la plaine voisine, où deux landes sont intactes et où le duc garde ses greniers.",
   fin_texte: "Trois villages qui ne se parlent pas ont rechuté le même jour. Un mal passe d'un voisin à l'autre : comment celui-ci a-t-il pu frapper partout à la fois ?",
-  depart: { or: 55, bois: 30, nourriture: 25, population: 16, argile: 0 },
-  age_depart: 2, base_depart: { maisons: 2 }, recherches_depart: ["herboristerie1", "argiliere1"], peur_depart: 30, influence_depart: { a: 35, m: 30, c: 30 },
+  depart: { or: 55, bois: 30, nourriture: 38, population: 16, argile: 0 },
+  age_depart: 2, base_depart: { maisons: 2 }, recherches_depart: ["herboristerie1", "argiliere1"], peur_depart: 25, influence_depart: { a: 35, m: 30, c: 30 },
   defaites: ["citadelle", "famine_totale", "peur", "faction"],
   saisons: { mode: "normal", debut_jour: 257 },
   carte: citadelle("plaine_3", 13),
   regions_visibles: [13, 6, 7, 14, 20, 22],
   regions_fermees: PLAINE.regions_fermees,
   cases_depart: [{ region: 6, niveau: 1 }, { region: 7, niveau: 1 }],
-  paix_jours: 45, contact_jours: 40, bandes_max: [[0, 3]], plafond_cranes: [[0, 2], [2, 3]], surprises_max: 2, foyers: [8, 17],
+  // D321 (AUDIT, 30/12) : un joueur lent perdait ses terres avant d'avoir une escouade
+  paix_jours: 90, contact_jours: 60, bandes_max: [[0, 2], [6, 3]], plafond_cranes: [[0, 2], [2, 3]], surprises_max: 2, foyers: [8, 17],
   recherches_bloquees: { ids: ["age4"] },
   maladie: {
     infectees: VILLAGES.map((region) => ({ region })), landes: [23, 47], remedes: 3,
     villages: VILLAGES.map((region) => ({ region, remedes: 3, habitants: 2, brulable: false })),
-    recolte_lente: true, rythme: { mort: 75, contagion: 120, max: 3 }, apparitions: { premier: 100, tousLes: [80, 110], max: 2 },
+    recolte_lente: true, rythme: { mort: 105, contagion: 120, max: 3 }, apparitions: { premier: 100, tousLes: [80, 110], max: 2 },
   },
   objectifs: [
     { id: "villages", texte: "Soigner les deux villages de la plaine", categorie: "eco", mesure: { type: "soigner_villages", regions: VILLAGES }, action_attendue: "construction" },

@@ -5,7 +5,7 @@ import { CAMPAGNE, TOUT_OUVERT, citadelle, fiche } from "./c2";
 const CORVAUX = 45;
 
 export const S06: Scenario = {
-  id: "s06", revision: 2, campagne: CAMPAGNE, mission: 6, ile: "ardents_1",
+  id: "s06", revision: 3, campagne: CAMPAGNE, mission: 6, ile: "ardents_1",
   titre: "Le dernier village",
   tuile: "Arrêtez le mal des ardents avant qu'il ne vide la vallée de Corvaux.",
   recit: "La lettre du duc vous envoie dans la vallée de Corvaux, où la récolte a manqué, et promet du seigle pour ses habitants. Rien n'y explique pourquoi elle porte le sceau de messire Aymeric.",
@@ -26,13 +26,13 @@ export const S06: Scenario = {
     infectees: [{ region: CORVAUX }], landes: [42], villages: [{ region: CORVAUX, remedes: 4, habitants: 3, barriere: true }], rythme: { mort: 0, contagion: 0 },
   },
   objectifs: [
-    { id: "terres", texte: "Tenir six régions", categorie: "ter", mesure: { type: "regions", but: 6 }, action_attendue: "construction" },
-    // D319 (Thomas, 30/12) : un objectif d'économie par chapitre, « parce que sinon, on n'y pense pas forcément »
-    { id: "champs", texte: "Bâtir deux Champs de blé", categorie: "eco", mesure: { type: "construit", id: "champs", but: 2 }, action_attendue: "construction" },
+    { id: "terres", texte: "Tenir cinq régions", categorie: "ter", mesure: { type: "regions", but: 5 }, action_attendue: "construction" },
     // D316 (Thomas, 30/12 : « le premier scénario doit vraiment être sur l'introduction des nouvelles mécaniques ») : une à la
     // fois, la recherche, l'Herboristerie, les remèdes, les Maisons (D305), les malades, puis soigner ou brûler
     { id: "recherche", texte: "Rechercher l'Herboristerie", categorie: "eco", mesure: { type: "recherche", id: "herboristerie1" }, action_attendue: "construction" },
     { id: "herboristerie", texte: "Bâtir l'Herboristerie sur la lande à mandragore", categorie: "ter", mesure: { type: "cueillettes", but: 1 }, action_attendue: "construction" },
+    // D319 (Thomas, 30/12) : un objectif d'économie par chapitre, « parce que sinon, on n'y pense pas forcément »
+    { id: "champs", texte: "Bâtir un Champ de blé", categorie: "eco", mesure: { type: "construit", id: "champs", but: 1 }, action_attendue: "construction" },
     { id: "remedes", texte: "Produire 4 remèdes à l'Herboristerie", categorie: "eco", mesure: { type: "remedes", but: 4 }, action_attendue: "construction" },
     { id: "maisons", texte: "Agrandir les Maisons au niveau III", categorie: "eco", mesure: { type: "batiment", id: "maisons", niveau: 3 }, action_attendue: "construction" },
   ],
@@ -95,11 +95,11 @@ export const S06: Scenario = {
       id: "c2_porte_clouee", t: "La porte clouée", th: "peuple", ty: "K", gravure: "obj_cles",
       tx: "Trois malades vivent dans deux maisons de la citadelle. Le charpentier peut clouer les portes ce soir, mais sa sœur habite la deuxième maison.",
       o: [
-        ["Clouer les deux portes", {}, { p: -2 }, { morts: 3, retour: { jours: [0, 0], ecran: true, texte: "Le charpentier a cloué les deux portes. Les trois malades sont morts, dont sa sœur. Il ne veut plus travailler pour vous." } }],
+        ["Clouer les deux portes", {}, { p: -2 }, { morts: 1, retour: { jours: [0, 0], ecran: true, texte: "Le charpentier a cloué les deux portes. Sa sœur est morte, et les deux autres malades ont fui par le toit. Il refuse maintenant de travailler pour vous." } }],
         ["Faire garder les deux maisons", { or: 4, nou: 6 }, {}, { retour: { jours: [20, 30], texte: "Les gardes ont partagé leurs propres repas avec les trois malades. Deux marchent de nouveau, dont la sœur du charpentier." } }],
         ["Attendre quelques jours", {}, {}, { mystere: { issues: [
           { effets: { p: 2 }, morts: 1, texte: "Vous avez attendu. Un des trois malades est mort, et ses voisins ont quitté la rue par peur du mal." },
-          { effets: { p: 1 }, morts: 2, texte: "Vous avez attendu. Deux des trois malades sont morts, et le charpentier a cloué la porte vide lui-même." },
+          { effets: { p: 1 }, texte: "Vous avez attendu. Les trois malades ont quitté la citadelle la nuit, et personne ne les a retenus." },
         ] } }],
       ],
     },

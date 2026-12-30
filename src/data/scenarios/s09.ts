@@ -6,7 +6,7 @@ import { CAMPAGNE, TOUT_OUVERT, citadelle, fiche } from "./c2";
 const MAISON = 8;
 
 export const S09: Scenario = {
-  id: "s09", revision: 2, campagne: CAMPAGNE, mission: 9, ile: "ardents_4",
+  id: "s09", revision: 3, campagne: CAMPAGNE, mission: 9, ile: "ardents_4",
   titre: "La maison à l'écart",
   tuile: "Protégez les lépreux que toute la vallée accuse.",
   recit: "Le mal a frappé trois villages le même jour, et la vallée veut un coupable. Elle a choisi les lépreux, qui vivent à l'écart et que personne ne défend.",
@@ -23,14 +23,14 @@ export const S09: Scenario = {
   paix_jours: 40, contact_jours: 40, bandes_max: [[0, 2], [1, 3]], plafond_cranes: [[0, 2], [1, 3]], surprises_max: 2, foyers: [50, 46],
   recherches_bloquees: { ids: ["age4"] },
   maladie: {
-    infectees: [{ region: 16 }], landes: [4, 42], remedes: 2, duree_remede: 60,
+    infectees: [{ region: 16 }, { region: 10 }], landes: [4, 42], remedes: 3, duree_remede: 60,
     maison_soins: { region: MAISON },
-    recolte_lente: true, rythme: { mort: 60, contagion: 100, max: 2 }, apparitions: { premier: 60, tousLes: [60, 90], max: 3 },
+    recolte_lente: true, rythme: { mort: 80, contagion: 90, max: 4 }, apparitions: { premier: 50, tousLes: [45, 70], max: 4 },
   },
   objectifs: [
     { id: "maison", texte: "Bâtir la maison de soins entre les deux bras de la rivière", categorie: "eco", mesure: { type: "maison_soins", region: MAISON }, action_attendue: "construction" },
     // D319 (Thomas, 30/12) : un objectif d'économie par chapitre, « parce que sinon, on n'y pense pas forcément »
-    { id: "elevages", texte: "Bâtir deux Élevages dans la vallée", categorie: "eco", mesure: { type: "construit", id: "elevage", but: 2 }, action_attendue: "construction" },
+    { id: "elevages", texte: "Rechercher l'Élevage II", categorie: "eco", mesure: { type: "recherche", id: "elevage2" }, action_attendue: "construction" },
     { id: "remedes10", texte: "Produire 10 remèdes à l'Herboristerie", categorie: "eco", mesure: { type: "remedes", but: 10 }, action_attendue: "construction" },
     { id: "braseros5", texte: "Allumer 5 braseros dans la vallée", categorie: "mil", mesure: { type: "construit", id: "brasero", but: 5 }, action_attendue: "construction" },
   ],
