@@ -39,6 +39,8 @@ export interface Bilan {
   /** C564 : jours (depuis le début de la partie) du premier contact, plus long calme hors « tenir »/final, et bandes au
    * plus en marche vers nous en même temps avant l'objectif 3. Contact = bande vivante sur une de nos cases ou voisine. */
   contact: { premier: number | null; calmeMax: number; marcheMaxAvant3: number };
+  /** D330 : par objectif, sa durée, le nombre de bandes éveillées venues au contact et la plus longue attente sans elles, en jours. */
+  menace: Record<string, { jours: number; bandes: number; calme: number }>;
   /** Minutes réelles estimées pour un joueur (chrono.ts), en tout, par poste et par objectif. */
   minutes: Durees;
   factions: Record<string, number>;
@@ -70,6 +72,9 @@ class Cerveau {
   private premierContact: number | null = null;
   private dernierContact = 0;
   private calmeMax = 0;
+  /** D330 : la menace par objectif. Une bande compte quand elle est éveillée, sur une de nos terres ou juste à côté. */
+  private menace: Record<string, { debut: number; jours: number; bandes: Set<number>; calme: number }> = {};
+  private derniereMenace = 0;
   private marcheMax = 0;
 
   constructor(private p: Prises, private profil: Profil, private graine: number) {
@@ -120,6 +125,12 @@ class Cerveau {
       const vivantes = (jeu.bataille.bandes as { pv: number; tuile: number; vers?: number; gardien?: boolean }[]).filter((b) => b.pv > 0 && !b.gardien);
       const oid = this.p.objectifs()[jeu.objectif]?.id;
       const attente = oid === "tenir" || oid === "reserve80" || oid === "final";
+      const reveillees = (vivantes as unknown as { id: number; tuile: number; dort?: boolean }[]).filter((b) => !b.dort && pres(b.tuile));
+      const me = (this.menace[oid ?? "?"] ??= { debut: Math.round(j0), jours: 0, bandes: new Set(), calme: 0 });
+      me.jours = Math.round(j0) - me.debut;
+      for (const b of reveillees) me.bandes.add(b.id);
+      if (reveillees.length) this.derniereMenace = j0;
+      else me.calme = Math.max(me.calme, Math.round(j0 - this.derniereMenace));
       if (vivantes.some((b) => pres(b.tuile))) {
         this.premierContact ??= Math.round(j0);
         this.dernierContact = j0;
@@ -453,6 +464,7 @@ class Cerveau {
       terres: jeu.casesPossedees, variateurs: jeu.variateurs, escouadesPerdues: this.escPerdues, gestes: this.gestes, etapes,
       causesPeur: Object.fromEntries(jeu.causesPeur().map((x) => [x.cause, Math.round(x.v)])),
       avantObj3: this.resume(0), apresObj3: this.resume(1), clergeMax: Math.round(this.clergeMax), contact: { premier: this.premierContact, calmeMax: this.calmeMax, marcheMaxAvant3: this.marcheMax },
+      menace: Object.fromEntries(Object.entries(this.menace).map(([k, v]) => [k, { jours: v.jours, bandes: v.bandes.size, calme: v.calme }])),
       premierContact: this.controle.rythme.premier, calmeMax: this.controle.rythme.calmeMax,
       etoiles: this.etoiles(),
       minutes: this.chrono.bilan(), factions: Object.fromEntries(Object.entries(jeu.influence).map(([k, v]) => [k, Math.round(v)])),
