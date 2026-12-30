@@ -5080,19 +5080,28 @@ function appliquerOption(e: Evenement, i: number): void {
   let issueTiree: { texte: string; effets: Effets } | null = null;
   {
     const [, cout, eff0, suite0] = e.o[i];
+    const STOCK: Record<string, Stock> = { or: "or", nou: "nourriture", bois: "bois", pop: "population", pie: "pierre", bri: "argile" };
     let eff = eff0, suite = suite0;
     // C493 (Thomas, 2026-12-21 18 h 45 : « on avait prévu de mettre quelques ? en impact ») : option « ? » = une des
     // issues tirée au hasard (chance égale), puis une notification dit ce qui s'est passé
     type Issue = { effets?: typeof eff0; gain?: Record<string, number>; perte_pct?: Record<string, number>; texte?: string; morts?: number; maladie?: EffetMaladie; retour?: RetourChoix };
-    const mys = (suite0 as { mystere?: { issues?: Issue[] } } | undefined)?.mystere;
+    const mys = (suite0 as { mystere?: { jours?: [number, number]; issues?: (Issue & { jours?: [number, number] })[] } } | undefined)?.mystere;
     if (mys?.issues?.length) {
       // tirée par l'aléa de la partie : une même graine redonne la même issue
       const iss = mys.issues[Math.floor(jeu.alea() * mys.issues.length)];
+      const delai = iss.jours ?? mys.jours;
+      if (delai && delai[1] > 0 && iss.texte) {
+        // D343 (Thomas, 2026-12-30 18 h 00) : « Attendre quelques jours » : tirée maintenant, l'issue arrive et compte
+        // seulement quand le récit le demande, dans la fenêtre « Conséquence »
+        const [a, b] = delai;
+        const gain = iss.gain && Object.fromEntries(Object.entries(iss.gain).map(([k, v]) => [STOCK[k] ?? k, v]));
+        (jeu.echos ??= []).push({ jour: horloge.jour + a + Math.floor(jeu.alea() * (b - a + 1)), titre: e.t, texte: iss.texte, ev: e.id, o: i, ecran: true, tiree: true, proche: b <= SUITE_PROCHE, effets: iss.effets, gain, perte_pct: iss.perte_pct, morts: iss.morts, maladie: iss.maladie });
+      } else {
       eff = { ...eff0, ...(iss.effets ?? {}) };
       suite = { ...(suite0 ?? {}), gain: iss.gain, perte_pct: iss.perte_pct, morts: iss.morts, ...(iss.maladie ? { maladie: iss.maladie } : {}), ...(iss.retour ? { retour: iss.retour } : {}) } as typeof suite0;
       issueTiree = { texte: iss.texte ? tr(iss.texte) : "", effets: eff };
+      }
     }
-    const STOCK: Record<string, Stock> = { or: "or", nou: "nourriture", bois: "bois", pop: "population", pie: "pierre", bri: "argile" };
     for (const [k, v] of Object.entries(cout)) {
       const s = STOCK[k] ?? (k as Stock);
       const pris = Math.min(jeu.stocks[s], v);
@@ -5123,7 +5132,8 @@ function appliquerOption(e: Evenement, i: number): void {
     // choix durs (FORMAT_SCENARIO, 2026-12-22) : « morts » : n habitants meurent (jamais le dernier), comptés parmi les
     // morts de la mission ; « retour » : une ligne dans la cloche plus tard, sans effet
     const dur = suite as { morts?: number; retour?: RetourChoix } | undefined;
-    if (dur?.morts) {
+    const mortsPlusTard = !!dur?.retour?.avec_morts && !!dur.retour.jours?.[1];
+    if (dur?.morts && !mortsPlusTard) {
       const n = Math.max(0, Math.min(dur.morts, Math.floor(jeu.stocks.population) - 1));
       if (n > 0) {
         jeu.stocks.population -= n;
@@ -5147,7 +5157,7 @@ function appliquerOption(e: Evenement, i: number): void {
       const [a, b] = jours ?? [30, 45];
       // D114 : [0, 0] avec « ecran » = la fenêtre « Conséquence » s'ouvre juste après le choix
       if (ecran && b === 0) issueTiree = { texte: tr(texte), effets: eff };
-      else (jeu.echos ??= []).push({ jour: horloge.jour + a + Math.floor(jeu.alea() * (b - a + 1)), titre: e.t, texte, ev: e.id, o: i, ecran, effets, gain, morts, maladie: malR });
+      else (jeu.echos ??= []).push({ jour: horloge.jour + a + Math.floor(jeu.alea() * (b - a + 1)), titre: e.t, texte, ev: e.id, o: i, ecran, proche: b <= SUITE_PROCHE, effets, gain, morts: mortsPlusTard ? dur.morts : morts, maladie: malR });
     }
     for (const [g, v] of Object.entries({ ...(suite?.gain ?? {}), ...pertes })) {
       // gain « explore » = numéro de région (s01 rév. 34, le gué) : on la découvre ; si elle l'est déjà, une voisine
@@ -5243,17 +5253,20 @@ const ALERTE_DUREE = 30;
  * les fiches « Nouveau » et l'annonce d'objectif passent devant.
  */
 /** D114 : suite d'un choix, dans la cloche ou dans la fenêtre « Conséquence » (« ecran »), avec ou sans effet réel. */
-interface RetourChoix { jours?: [number, number]; texte: string; ecran?: boolean; effets?: Effets; gain?: Record<string, number>; morts?: number; maladie?: EffetMaladie }
+interface RetourChoix { jours?: [number, number]; texte: string; ecran?: boolean; /** D343 : les morts annoncées par le choix arrivent avec la suite, pas au moment du choix. */ avec_morts?: boolean; effets?: Effets; gain?: Record<string, number>; morts?: number; maladie?: EffetMaladie }
 /** Une fenêtre « Conséquence » qui ne trouve pas sa place en 30 jours finit dans la cloche ; son effet vaut quand même. */
 const CONSEQUENCE_ATTENTE_MAX = 30;
+/** D343 : une suite prévue dans ce délai (jours) arrive à l'heure, même si un autre losange attend. */
+const SUITE_PROCHE = 16;
 function majConsequences(): void {
   const dus = (jeu.echos ?? []).filter((x) => horloge.jour >= x.jour);
   for (const r of dus) {
     const origine = r.ev !== undefined ? evenementParId(r.ev) : undefined;
     // D121 : en partie libre, la fenêtre est réservée aux trois choix critiques ; les autres suites vont dans la cloche
-    const e = r.ecran && (jeu.mode !== "libre" || (origine as { critique?: boolean } | undefined)?.critique) ? origine : undefined;
+    const e = r.ecran && (r.tiree || jeu.mode !== "libre" || (origine as { critique?: boolean } | undefined)?.critique) ? origine : undefined;
     if (e && r.o !== undefined && horloge.jour < r.jour + CONSEQUENCE_ATTENTE_MAX) {
-      if (evenement?.ouvert || jeu.alerteEvt || fenetreAttend() || agitation()) continue;
+      // D343 : une suite attendue sous quinze jours n'attend ni le losange d'un autre événement, ni l'écart de quinze jours entre deux fenêtres
+      if (evenement?.ouvert || (!r.proche && (jeu.alerteEvt || fenetreAttend())) || agitation()) continue;
       jeu.echos = jeu.echos!.filter((x) => x !== r);
       const stocks = appliquerRetour(r);
       jeu.derniereFenetre = horloge.jour;
@@ -5278,7 +5291,7 @@ function texteEffets(effets: Effets, stocks: Record<string, number>): string {
   return l.length ? `(${l.join(", ")})` : "";
 }
 /** Effets réels d'une suite ; rend les stocks vraiment changés (une perte ne dépasse jamais le stock). */
-function appliquerRetour(r: { effets?: Effets; gain?: Record<string, number>; morts?: number; maladie?: EffetMaladie }): Record<string, number> {
+function appliquerRetour(r: { effets?: Effets; gain?: Record<string, number>; perte_pct?: Record<string, number>; morts?: number; maladie?: EffetMaladie }): Record<string, number> {
   const delta: Record<string, number> = {};
   if (r.maladie) maladie.appliquer(r.maladie);
   if (r.morts) {
@@ -5290,7 +5303,8 @@ function appliquerRetour(r: { effets?: Effets; gain?: Record<string, number>; mo
   }
   appliquerFactions(jeu.influence, r.effets ?? {}, horloge.jour);
   if (r.effets?.p) jeu.effrayer(pointsPeur(r.effets.p, horloge.jour), "Événements");
-  for (const [g, v] of Object.entries(r.gain ?? {})) {
+  const pertes = Object.entries(r.perte_pct ?? {}).map(([g, v]) => [g, -Math.ceil(((jeu.stocks[g as Stock] ?? 0) * Math.abs(v)) / 100)] as const);
+  for (const [g, v] of [...Object.entries(r.gain ?? {}), ...pertes]) {
     const s = g as Stock, avant = jeu.stocks[s];
     jeu.stocks[s] = Math.max(0, avant + v);
     const d = Math.round(jeu.stocks[s] - avant);

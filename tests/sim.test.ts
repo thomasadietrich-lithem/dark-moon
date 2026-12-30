@@ -21,6 +21,7 @@ import "./rangs.test";
 import "./reveil.test";
 import "./production.test";
 import "./fleches.test";
+import "./delais.test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { S01 as S01s } from "../src/data/scenarios/s01";

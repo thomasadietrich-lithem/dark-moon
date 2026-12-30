@@ -810,10 +810,9 @@
       "retour": {
        "texte": "Vous avez vendu la graisse retrouvée sur les gonds. L'acheteur en a fait des bougies, et elles éclairent votre temple.",
        "jours": [
-        0,
-        0
-       ],
-       "ecran": true
+        10,
+        20
+       ]
       }
      }
     ],
