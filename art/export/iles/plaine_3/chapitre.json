@@ -60,8 +60,8 @@
    42
   ],
   [
-   36,
-   47
+   37,
+   48
   ]
  ],
  "note": "Version de travail du 30/12 (D322-D324), pas validée par Thomas : sols d'été seulement (recopiés pour les 4 saisons), sans routes peintes (le jeu trace toutes les routes, D317/D318). Numéros de région = pixel de regions.png moins 1. Plaine : régions à plus de 3 pas de la citadelle fermées, proposition à régler par NARRATION."
