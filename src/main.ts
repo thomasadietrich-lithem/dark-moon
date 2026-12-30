@@ -3562,7 +3562,11 @@ const CONTACT_MAX = 45;
  */
 function contactJours(): number | null {
   const n = (SC as { contact_jours?: number }).contact_jours;
-  return jeu.mode === "campagne" && typeof n === "number" ? n : null;
+  return typeof n === "number" ? n : null;
+}
+/** D330 : une petite bande de contact reste à un crâne la première année d'une partie libre. */
+function paix1An(): boolean {
+  return (SC as { contact_des?: number }).contact_des !== undefined && horloge.jour < 360;
 }
 function garantirContact(paix: boolean): void {
   const B = jeu.bataille, d = distanceANous();
@@ -3579,7 +3583,7 @@ function garantirContact(paix: boolean): void {
   const tuile = caseApparition();
   if (tuile === null) return;
   if (ecoule < max - 6 * Math.max(0, (d.get(tuile) ?? 1) - 1)) { derniereApparition = avant; return; }
-  const nb = B.ajouterBande("morts", plafonner(1 + (B.hasard() < 0.5 ? 1 : 0)), tuile, horloge.jour);
+  const nb = B.ajouterBande("morts", paix1An() ? 1 : plafonner(1 + (B.hasard() < 0.5 ? 1 : 0)), tuile, horloge.jour);
   nb.dort = false;
   // D95 : elle part d'une région corrompue parfois loin : elle marche vers nos terres
   nb.but = "territoire";
@@ -4319,7 +4323,9 @@ function combats(): void {
   const sangACoté = map.sang && jeu.mode === "campagne" && (jeu.mission ?? 1) >= 3;
   if (pleine && !dejaPleine && !paix && !sangACoté && (map.sang || [1, 3, 8].includes(moisAn))) apparition("morts");
   dejaPleine = pleine;
-  garantirContact(paix);
+  // D330 : en partie libre, seules les petites bandes de contact viennent avant la fin de la première année ; les sorties au hasard attendent toujours l'an 2
+  const cd = (SC as { contact_des?: number }).contact_des;
+  garantirContact(paix && (cd === undefined || horloge.jour < jeu.debutPartie + cd));
   verifierPurifications();
   reveillerTerresMaudites();
   purificationsDuJour();

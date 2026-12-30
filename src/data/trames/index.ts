@@ -53,6 +53,8 @@ export interface Trame {
     cases?: { min?: number; ressources?: string[]; /** Niveau du bâtiment (I sinon) ; sa recherche est alors faite. */ niveau?: number }[];
     /** Cases fermées au-delà de N pas de la citadelle (sauf celles des rôles). */
     fermer_au_dela?: number;
+    /** D330 : jours sans ennemi au contact avant qu'une petite bande vienne (sinon, celui du niveau). */
+    contact_jours?: number;
     /** D241 : distances des ressources exigées comme pour cet âge (EXIGENCES), quand l'intrigue n'a pas besoin de fer sur la carte. */
     exigences?: number;
     /** Habitants au départ (10 sinon), et recherches déjà faites en plus de celles de l'âge. */
