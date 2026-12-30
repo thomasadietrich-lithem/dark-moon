@@ -5267,6 +5267,10 @@ function majConsequences(): void {
     if (e && r.o !== undefined && horloge.jour < r.jour + CONSEQUENCE_ATTENTE_MAX) {
       // D343 : une suite attendue sous quinze jours n'attend ni le losange d'un autre événement, ni l'écart de quinze jours entre deux fenêtres
       if (evenement?.ouvert || (!r.proche && (jeu.alerteEvt || fenetreAttend())) || agitation()) continue;
+      // D300 rouvert (AUDIT, 30/12 : 5 parties sur 63, la « Conséquence » couvrait la fête) : elle attend la fête des gains
+      // de l'objectif, 4 s au plus ; pas l'annonce de l'objectif suivant (attendre celle-ci faisait perdre « Insomnie »)
+      const fete = objectif?.feteDepuis() ?? null;
+      if (fete !== null && fete < ATTENTE_FETE_MS) continue;
       jeu.echos = jeu.echos!.filter((x) => x !== r);
       const stocks = appliquerRetour(r);
       jeu.derniereFenetre = horloge.jour;
