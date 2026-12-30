@@ -52,6 +52,7 @@ import { picto, ALPHA_CHOISI } from "./pictos";
 import "./pictos_extra";
 import { Meteo } from "./meteo";
 import { CENDRES_JOURS as CENDRES_JOURS_RUINE } from "../data/batiments";
+import { REGARD } from "../data/regard";
 
 /** Ponts des routes (art/export/ponts.json), en coordonnées 1280 × 720. */
 /** Routes peintes de la carte (art/batiments/routes_carte.json ÷ 2), en coordonnées 1280 × 720. */
@@ -1638,6 +1639,8 @@ export class AnimatedMap {
   baisses = new Map<number, [number, number, number]>();
   /** D215 : prix et secondes avant la prochaine baisse, par région (rempli à chaque image par main.ts). */
   prixAnnonce = new Map<number, { or: number; dans: number }>();
+  /** D329 : régions cachées regardées par une escouade au repos (région regardée → région de l'escouade). */
+  regardes = new Map<number, number>();
   private pieceOr = (() => { const i = new Image(); i.src = __PIECE_OR__; return i; })();
   /** D11 : patrouilles (2 soldats sous la loupe dans la case voisine) et leur étiquette « Explorer ». */
   patrouilles: { id: number; cible: number; x: number; y: number; lx: number; ly: number; rang: number; n: number; avant: number; prix: number }[] = [];
@@ -1747,13 +1750,68 @@ export class AnimatedMap {
    * saute de l'étiquette vers le haut, tourne, retombe un peu et s'efface seule (0,9 s) ; le prix perd 1 avec une
    * légère pulsation, puis l'étiquette s'efface 0,8 s après. Remplace la frontière dorée et le « −1 or » qui montait.
    */
-  private dessinerBaissesPrix(g: CanvasRenderingContext2D, px: number): void {
+  /** D329 : chemin de la lentille dans une région regardée (points sûrs dans la région, gardés par région). */
+  private cheminsLentille = new Map<number, [number, number][]>();
+  private cheminLentille(id: number): [number, number][] {
+    const deja = this.cheminsLentille.get(id);
+    if (deja) return deja;
+    const f = this.fiches[id], R = Math.min(this.largeurCase() * 0.55, 56), pts: [number, number][] = [];
+    for (let k = 0; k < 48; k++) {
+      const a = (k / 48) * Math.PI * 2;
+      // une boucle en huit, plus large que haute, qui garde le centre libre pour le prix
+      let r = R;
+      let x = f.x + Math.sin(a) * r, y = f.y + Math.sin(2 * a) * r * 0.42 + 6;
+      while (r > 6 && this.regionAt(x, y) !== id) { r *= 0.85; x = f.x + Math.sin(a) * r; y = f.y + Math.sin(2 * a) * r * 0.42 + 6; }
+      pts.push([x, y]);
+    }
+    this.cheminsLentille.set(id, pts);
+    return pts;
+  }
+  /**
+   * D329 : lentille de longue-vue qui se promène lentement sur la région regardée, par-dessus la brume : un verre teinté
+   * avec un reflet, cerclé de laiton. Elle ne dévoile rien (la brume reste), elle dit seulement « on regarde là ».
+   */
+  private dessinerLongueVue(g: CanvasRenderingContext2D, px: number, t: number): void {
+    for (const [id] of this.regardes) {
+      if (!this.hidden.has(id) || !this.fiches[id]) continue;
+      const pts = this.cheminLentille(id), n = pts.length;
+      const u = (((t + id * 1.7) / REGARD.tour) % 1) * n, i = Math.floor(u), q = u - i;
+      const [ax, ay] = pts[i % n], [bx, by] = pts[(i + 1) % n];
+      const x = ax + (bx - ax) * q, y = ay + (by - ay) * q, r = REGARD.rayon * px;
+      g.save();
+      // ombre douce sous le verre
+      g.fillStyle = "rgba(20,16,30,.22)";
+      g.beginPath(); g.ellipse(x + 2 * px, y + 3 * px, r * 1.05, r * 0.9, 0, 0, Math.PI * 2); g.fill();
+      // verre : un peu plus clair que la brume, bleuté
+      const gr = g.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r);
+      gr.addColorStop(0, "rgba(255,255,255,.55)"); gr.addColorStop(0.55, "rgba(214,226,240,.30)"); gr.addColorStop(1, "rgba(150,170,200,.38)");
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      // reflet en croissant
+      g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 1.6 * px; g.lineCap = "round";
+      g.beginPath(); g.arc(x, y, r * 0.68, Math.PI * 1.08, Math.PI * 1.45); g.stroke();
+      // cerclage de laiton, liseré sombre dehors
+      g.strokeStyle = "rgba(24,18,28,.9)"; g.lineWidth = 6 * px;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = "#d9b25a"; g.lineWidth = 3.6 * px;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
+      // second anneau, plus fin, comme la bague d'une lunette
+      g.strokeStyle = "rgba(122,86,34,.95)"; g.lineWidth = 1.4 * px;
+      g.beginPath(); g.arc(x, y, r * 0.8, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = "rgba(255,240,190,.7)"; g.lineWidth = 1 * px;
+      g.beginPath(); g.arc(x, y, r + 0.9 * px, Math.PI * 1.1, Math.PI * 1.6); g.stroke();
+      g.restore();
+    }
+  }
+
+  private dessinerBaissesPrix(g: CanvasRenderingContext2D, px: number, dessusBrume = false): void {
     const t = performance.now() / 1000; // même horloge que main.ts quand il note une baisse
     for (const [id, [t0]] of this.baisses) if (t - t0 > 2.2 || t < t0) this.baisses.delete(id);
     const ids = new Set<number>([...this.prixAnnonce.keys(), ...this.baisses.keys()]);
     const img = this.pieceOr, ok = img.complete && img.naturalWidth > 0, fw = ok ? img.naturalWidth / 16 : 0;
     for (const id of ids) {
-      if (this.hidden.has(id)) continue;
+      // D329 : le prix d'une région cachée regardée se dessine par-dessus la brume, à la même place que pour revendiquer
+      if (this.hidden.has(id) !== dessusBrume || (dessusBrume && !this.regardes.has(id))) continue;
       const f = this.fiches[id];
       if (!f) continue;
       const an = this.prixAnnonce.get(id), b = this.baisses.get(id);
@@ -3396,6 +3454,8 @@ export class AnimatedMap {
     }
     // dans la brume, seulement des ombres d'ennemis qui rôdent (dessinées par-dessus le brouillard)
     this.dessinerTroupes?.(g, px, t, "brume");
+    this.dessinerLongueVue(g, px, t);
+    this.dessinerBaissesPrix(g, px, true);
     this.dessinerConso(g, px);
     if (this.selected !== null) {
       const f = this.fiches[this.selected];

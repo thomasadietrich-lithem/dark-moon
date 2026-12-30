@@ -405,6 +405,8 @@ export class Jeu {
   /** Récoltes du mois case par case, pour les montrer sur la carte (Thomas, 2026-12-17). Le jeu les vide. */
   /** Jours passés par une escouade sur une case pas encore à nous : revendiquer y coûte moins cher (Thomas, 2026-12-17). */
   presence: Record<number, number> = {};
+  /** D329 : jours passés par une escouade au repos à côté d'une région cachée : l'explorer coûte moins cher. */
+  regards: Record<number, number> = {};
   /** D11 : remises d'exploration gagnées par les patrouilles (0 à 3), par case. */
   remises: Record<number, number> = {};
   /** D11 : patrouilles en cours, par escouade. */
