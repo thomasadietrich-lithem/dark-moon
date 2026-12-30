@@ -42,6 +42,7 @@ export const REGLES = {
   mal_vital: "Toute la nourriture ou tout le bois du royaume est infecté",
   provocation_sans_combat: "Une bande provoquée ne vient pas combattre",
   ressource_trop_tot: "Ressource possédée ou montrée avant l'âge qui permet de l'exploiter",
+  objectif_trop_tot: "Objectif qui demande de revendiquer une région pas encore revendicable à son âge",
 } as const;
 export type Regle = keyof typeof REGLES;
 
@@ -271,6 +272,12 @@ export class Controle {
       const l = lire(o.titre, m.type ?? "");
       if (l.motManquant) this.signaler("mot_du_jeu", o.id, `« ${o.titre} » : il faut « ${l.motManquant} », le texte ne le dit pas.`, m.region ?? null);
       if (m.type === "possede" && m.region !== undefined) this.faisable(o.titre, o.id, m.region);
+      // D315 : la règle reste stricte, c'est l'objectif qui doit viser une région exploitable à l'âge où il tombe
+      if (m.type === "possede" && m.region !== undefined) {
+        const r = this.p.map().fiches[m.region]?.ressource, k = r ? (BATIMENT_RESSOURCE as Record<string, { produit?: string }>)[r]?.produit : undefined;
+        const a = k ? (AGE_STOCK as Record<string, number>)[k] ?? 1 : 1;
+        if (a > this.p.jeu().age) this.signaler("objectif_trop_tot", o.id, `« ${o.titre} » vise la région ${m.region} (${r}), exploitable à l'âge ${a}, alors que la partie est à l'âge ${this.p.jeu().age}.`, m.region);
+      }
       return;
     }
     if (v > this.progres.v) this.progres = { v, jour };
