@@ -101,6 +101,7 @@ import { dureeReleve } from "./render/troupes";
 import { centrerGroupe, fumeesRuine, peintureCase, peintureCitadelle, peintureRuine } from "./render/batiments";
 import type { Chantier, Escouade } from "./core/jeu";
 import { ACQUIS_DEPART, LIGNE_BATIMENT, MAITRES_ARTISANS, TECHNOS, niveauLigne } from "./data/technologies";
+import { REGARD } from "./data/regard";
 import { PICTO_SOURCE, IMPOT_EXCEPTIONNEL, FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, COEF_PRISE_FRICHE, CENDRES_JOURS, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, gainExpedition, gainExpeditionMin, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr, getLang } from "./i18n/i18n";
 import { TELEMETRY } from "./data/telemetry";
@@ -931,7 +932,24 @@ function prixDecouverteBase(id: number): number {
 }
 function prixDecouverte(id: number): typeof PRIX_DECOUVERTE {
   // D11 : remise des patrouilles (−20 % par remise, 3 au plus) ; D76 : patrouille retirée, plus de remise
-  return { ...PRIX_DECOUVERTE, or: PATROUILLE_ACTIVE ? prixRemise(prixDecouverteBase(id), jeu.remises?.[id] ?? 0) : prixDecouverteBase(id) };
+  const base = PATROUILLE_ACTIVE ? prixRemise(prixDecouverteBase(id), jeu.remises?.[id] ?? 0) : prixDecouverteBase(id);
+  // D329 : 1 or de moins tous les 3 jours de regard, jamais sous le plancher (ni au-dessus de la base)
+  const vu = Math.floor((jeu.regards?.[id] ?? 0) / REGARD.joursParOr);
+  return { ...PRIX_DECOUVERTE, or: Math.max(Math.min(base, REGARD.plancherOr), base - vu) };
+}
+/**
+ * D329 : la région cachée que regarde une escouade au repos : voisine à pied, explorable, la plus proche de l'escouade ;
+ * celle dont le prix baisse encore d'abord. Aucune pendant une marche, un combat, un soutien ou sur la citadelle.
+ */
+function cibleRegard(e: { tuile: number; vers?: number }): number | null {
+  if (e.vers !== undefined || e.tuile === map.citadelle || escouadeEngagee(e)) return null;
+  const f = map.fiches[e.tuile];
+  if (!f) return null;
+  const c = map.voisinsAPied(e.tuile, false).filter((v) => map.explorable(v) && !map.caseDEau(v));
+  if (!c.length) return null;
+  const d = (v: number) => Math.hypot(map.fiches[v].x - f.x, map.fiches[v].y - f.y);
+  const baisse = (v: number) => (prixDecouverte(v).or ?? 0) > Math.min(prixDecouverteBase(v), REGARD.plancherOr);
+  return c.sort((a, b) => Number(baisse(b)) - Number(baisse(a)) || d(a) - d(b))[0];
 }
 /**
  * D76 (Thomas, 2026-12-24 16 h 41 : « On va retirer la loupe et les soldats pour l'instant […] Faut vraiment arracher tout
@@ -1025,6 +1043,17 @@ function majAnnoncesPrix(): void {
     pres[e.tuile] = p;
     if (apres >= or) continue;
     map.prixAnnonce.set(e.tuile, { or, dans: jps > 0 ? (3 - (p % 3)) / jps : Infinity });
+  }
+  // D329 : même annonce pour l'exploration de la région regardée, et la lentille qui s'y promène
+  map.regardes.clear();
+  for (const e of jeu.escouades) {
+    const v = cibleRegard(e);
+    if (v === null || map.regardes.has(v)) continue;
+    map.regardes.set(v, e.tuile);
+    const or = prixDecouverte(v).or ?? 0;
+    if (or <= Math.min(prixDecouverteBase(v), REGARD.plancherOr) || map.prixAnnonce.has(v)) continue;
+    const p = jeu.regards?.[v] ?? 0, k = REGARD.joursParOr;
+    map.prixAnnonce.set(v, { or, dans: jps > 0 ? (k - (p % k)) / jps : Infinity });
   }
 }
 
@@ -4754,6 +4783,15 @@ function combats(): void {
       // D215 : le prix baisse, une pièce saute par or perdu (dessin dans la carte)
       if (apres < avant) map.baisses.set(e.tuile, [performance.now() / 1000, avant - apres, apres]);
     }
+    // D329 : elle regarde aussi la région cachée voisine ; son exploration coûte de moins en moins
+    const vue = cibleRegard(e);
+    if (vue !== null) {
+      jeu.regards ??= {};
+      const avant = prixDecouverte(vue).or ?? 0;
+      jeu.regards[vue] = (jeu.regards[vue] ?? 0) + dj;
+      const apres = prixDecouverte(vue).or ?? 0;
+      if (apres < avant) map.baisses.set(vue, [performance.now() / 1000, avant - apres, apres]);
+    }
     const r = map.fiches[e.tuile]?.ressource;
     const stock = r ? (Object.keys(CASES_DE) as Stock[]).find((k) => CASES_DE[k].cases.includes(r)) : undefined;
     // C343 (Thomas, 2026-12-20 10 h 01) : l'escouade ne fait produire sa case que si un bâtiment de production y est construit
@@ -7646,6 +7684,9 @@ requestAnimationFrame(draw);
   animerTaxe: (gain: number) => animerTaxe(gain),
   /** D218 : dernière place dessinée d'une bande (essais du robot). */
   traceBande: (id: number) => traceBandes.get(id),
+  /** D329 : région regardée par une escouade et prix d'exploration (essais). */
+  regard: (tuile: number) => cibleRegard({ tuile }),
+  prixDecouverte: (id: number) => prixDecouverte(id),
   /** D211 : rejouer la fête d'un objectif avec un gain d'or (essais à l'écran). */
   feteOr: (n: number) => objectif?.celebrer([{ picto: "or", quantite: n, cible: ressources?.caseDe("or") ?? null }]),
   /**
