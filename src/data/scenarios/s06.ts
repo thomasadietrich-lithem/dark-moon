@@ -75,7 +75,7 @@ export const S06: Scenario = {
       id: "c2_colporteur", t: "Le colporteur", th: "peuple", ty: "K", gravure: "peu_marche",
       tx: "Un colporteur a acheté des couvertures aux malades de Corvaux, puis les a revendues dans six villages. Il demande s'il doit prévenir les acheteurs.",
       o: [
-        ["Lui ordonner de se taire", {}, {}, { mystere: { issues: [
+        ["Lui ordonner de se taire", {}, {}, { mystere: { jours: [10, 15], issues: [
           { effets: { p: 1 }, morts: 1, texte: "Le colporteur s'est tu. Un de vos habitants est mort du mal des ardents, et il n'avait acheté aucune couverture." },
           { effets: { p: -1 }, texte: "Le colporteur s'est tu, et aucun acheteur n'est tombé malade. Vos gens dorment tranquilles." },
         ] } }],
@@ -87,9 +87,9 @@ export const S06: Scenario = {
       id: "c2_sage_femme", t: "La sage-femme", th: "peuple", ty: "K", gravure: "bat_maisons",
       tx: "Cette nuit, la sage-femme a accouché une malade venue de Corvaux. Une autre femme l'attend ce soir, et le prêtre Odon craint que la sage-femme n'apporte le mal.",
       o: [
-        ["Enfermer la sage-femme chez elle", {}, { p: -1, c: 1 }, { morts: 1, retour: { jours: [0, 0], ecran: true, texte: "La sage-femme est restée enfermée et n'est jamais tombée malade. L'autre femme a accouché seule. Elle est morte, l'enfant a survécu." } }],
+        ["Enfermer la sage-femme chez elle", {}, { p: -1, c: 1 }, { morts: 1, retour: { jours: [7, 12], avec_morts: true, ecran: true, texte: "La sage-femme est restée enfermée et n'est jamais tombée malade. L'autre femme a accouché seule. Elle est morte, l'enfant a survécu." } }],
         ["Payer une autre sage-femme", { or: 6 }, {}, { retour: { jours: [5, 10], texte: "La sage-femme de la vallée voisine est arrivée à temps. La mère et l'enfant vont bien." } }],
-        ["Laisser la sage-femme décider", {}, {}, { mystere: { issues: [
+        ["Laisser la sage-femme décider", {}, {}, { mystere: { jours: [7, 9], issues: [
           { effets: { p: 1 }, texte: "La sage-femme est allée chez l'autre femme, et l'enfant va bien. Les voisins ont quitté la rue par peur du mal." },
           { effets: { p: 1, c: 1 }, morts: 1, texte: "La sage-femme est allée chez l'autre femme. Une semaine plus tard, toutes deux avaient les mains brûlées, et l'une d'elles est morte." },
         ] } }],
@@ -99,9 +99,9 @@ export const S06: Scenario = {
       id: "c2_porte_clouee", t: "La porte clouée", th: "peuple", ty: "K", gravure: "obj_cles",
       tx: "Trois malades vivent dans deux maisons de la citadelle. Le charpentier peut clouer les portes ce soir, mais sa sœur habite la deuxième maison.",
       o: [
-        ["Clouer les deux portes", {}, { p: -2 }, { morts: 1, retour: { jours: [0, 0], ecran: true, texte: "Le charpentier a cloué les deux portes. Sa sœur est morte, et les deux autres malades ont fui par le toit. Il refuse maintenant de travailler pour vous." } }],
+        ["Clouer les deux portes", {}, { p: -2 }, { morts: 1, retour: { jours: [4, 8], avec_morts: true, ecran: true, texte: "Le charpentier a cloué les deux portes. Sa sœur est morte, et les deux autres malades ont fui par le toit. Il refuse maintenant de travailler pour vous." } }],
         ["Faire garder les deux maisons", { or: 4, nou: 6 }, {}, { retour: { jours: [20, 30], texte: "Les gardes ont partagé leurs propres repas avec les trois malades. Deux marchent de nouveau, dont la sœur du charpentier." } }],
-        ["Attendre quelques jours", {}, {}, { mystere: { issues: [
+        ["Attendre quelques jours", {}, {}, { mystere: { jours: [4, 8], issues: [
           { effets: { p: 2 }, morts: 1, texte: "Vous avez attendu. Un des trois malades est mort, et ses voisins ont quitté la rue par peur du mal." },
           { effets: { p: 1 }, texte: "Vous avez attendu. Les trois malades ont quitté la citadelle la nuit, et personne ne les a retenus." },
         ] } }],

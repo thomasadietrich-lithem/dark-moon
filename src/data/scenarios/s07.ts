@@ -50,9 +50,9 @@ export const S07: Scenario = {
       id: "c2_flacons", t: "Les premiers flacons", th: "peuple", ty: "K", gravure: "cle_offrande",
       tx: "La guérisseuse Hersende a préparé des remèdes pour six malades, et onze attendent devant sa porte. Deux d'entre eux sont vos meilleurs bûcherons.",
       o: [
-        ["Soigner d'abord les deux bûcherons", {}, {}, { gain: { bois: 10 }, retour: { jours: [0, 0], ecran: true, texte: "Vous avez soigné les deux bûcherons avant les autres. Une lavandière qui attendait dehors a perdu l'usage de ses mains." } }],
-        ["Partager les doses et les repas", { nou: 8 }, {}, { retour: { jours: [20, 30], texte: "Les onze malades ont reçu une demi-dose et une soupe, car le pain manquait ce jour-là. Tous ont passé le mois." } }],
-        ["Laisser les flacons sur la table", {}, {}, { mystere: { issues: [
+        ["Soigner d'abord les deux bûcherons", {}, {}, { gain: { bois: 10 }, retour: { jours: [5, 10], avec_morts: true, ecran: true, texte: "Vous avez soigné les deux bûcherons avant les autres. Une lavandière qui attendait dehors a perdu l'usage de ses mains." } }],
+        ["Partager les doses et les repas", { nou: 8 }, {}, { retour: { jours: [30, 35], texte: "Les onze malades ont reçu une demi-dose et une soupe, car le pain manquait ce jour-là. Tous ont passé le mois." } }],
+        ["Laisser les flacons sur la table", {}, {}, { mystere: { jours: [2, 4], issues: [
           { effets: { p: 1 }, texte: "Vous avez laissé les flacons sur la table, et les plus forts se sont servis. Un vieil homme est reparti sans rien." },
           { effets: { p: 1, c: 1 }, maladie: { infecter: 1 }, texte: "Vous avez laissé les flacons sur la table. Les malades les ont partagés seuls, trop peu pour chacun, et le mal a gagné une autre région." },
         ] } }],
@@ -71,7 +71,7 @@ export const S07: Scenario = {
       id: "c2_racines_marche", t: "Les racines du marché", th: "peuple", ty: "K", gravure: "peu_paysanne",
       tx: "Des enfants vendent au marché un panier de racines ramassées sur la lande. La guérisseuse Hersende en reconnaît la moitié, mais pas les autres.",
       o: [
-        ["Acheter tout le panier", { or: 5 }, {}, { mystere: { issues: [
+        ["Acheter tout le panier", { or: 5 }, {}, { mystere: { jours: [3, 6], issues: [
           { maladie: { remedes: 3 }, texte: "Vous avez acheté tout le panier. Les racines étaient bonnes, et la guérisseuse Hersende en a tiré trois remèdes." },
           { effets: { p: 1 }, morts: 2, maladie: { remedes: 1 }, texte: "Vous avez acheté tout le panier. La moitié des racines étaient du poison, et deux malades en sont morts." },
         ] } }],
@@ -83,7 +83,7 @@ export const S07: Scenario = {
       id: "c2_trous", t: "Les trous dans la lande", th: "peuple", ty: "K", gravure: "lie_friche",
       tx: "Vos cueilleurs trouvent des dizaines de trous rebouchés. Quelqu'un a déjà récolté la racine ici, bien avant eux.",
       o: [
-        ["Creuser sous les anciens trous", { bois: 5 }, {}, { mystere: { issues: [
+        ["Creuser sous les anciens trous", { bois: 5 }, {}, { mystere: { jours: [2, 4], issues: [
           { maladie: { remedes: 2 }, texte: "Vos cueilleurs ont creusé plus profond. Les premiers venus avaient laissé des racines, assez pour deux remèdes." },
           { effets: { p: 1 }, morts: 1, texte: "Vos cueilleurs ont creusé plus profond. La terre s'est effondrée sur l'un d'eux, et des os sont remontés avec les pierres." },
         ] } }],

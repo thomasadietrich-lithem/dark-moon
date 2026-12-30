@@ -993,5 +993,11 @@
   "<path class=\"zone c2z {0}\" data-c2=\"{1}\" transform=\"translate({2} {3})\" d=\"{4}\"/>",
   "<path class=\"zone zsel\" style=\"pointer-events:none\" transform=\"translate({0} {1})\" d=\"{2}\"/>",
   "<g class=\"noeud {0}{1}\" data-c2=\"{2}\" transform=\"translate({3} {4})\"><circle r=\"{5}\"/>{6}</g><text class=\"nomz{7}\" x=\"{8}\" y=\"{9}\">{10}</text>",
-  "\"fx trois\""
+  "\"fx trois\"",
+  "<div class=\"fin parch{0}\">{1}<div class=\"tet\"><h2>{2}</h2>{3}</div>{4}\n<div class=\"fb\"><div class=\"fbh\"><span class=\"lab\">{5}</span><span class=\"note\">{6}</span></div><textarea class=\"com\" maxlength=\"500\" placeholder=\"{7}\"></textarea><div class=\"fbb\"><button class=\"btn sec\" data-fbretour>{8}</button><button class=\"btn\" data-fbenvoi>{9}</button></div></div>\n{10}\n{11}\n<div class=\"avis\"><span class=\"lab\">{12}</span><span class=\"note n1\">{13}</span><span class=\"sepv\"></span><button class=\"plume\" data-plume>{14}<span>{15}</span></button></div>\n{16}\n{17}\n<div class=\"act\">{18}<button class=\"btn{19}\" data-a=\"rejouer\">{20}</button><button class=\"btn sec\" data-a=\"voircarte\">{21}</button><button class=\"btn sec verrou\" disabled title=\"{22}\">{23}{24}</button><button class=\"btn sec\" data-a=\"principal\">{25}</button></div></div>",
+  "<svg viewBox=\"0 0 24 24\"><path d=\"M12 4v16M7 20h10M4 7h16M4 7l-3 7h6zM20 7l-3 7h6z\"/></svg>",
+  "{0}<button class=\"st-og g rst\" data-st=\"\">{1}{2}</button><button class=\"st-og d vst\" data-st=\"stat\">{3}{4}</button>",
+  "<button class=\"st-og g vc\" data-st=\"chx\">{0}{1}</button><button class=\"st-og d rvc\" data-st=\"\">{2}{3}</button>",
+  "<div class=\"lc{0}\"><div><small>{1}</small>{2}</div><span>{3}</span></div>",
+  "<div class=\"chf2\"><div class=\"jm\"><span>{0}</span><i><b style=\"left:{1}%\"></b></i><span>{2}</span></div>{3}</div>"
 ]

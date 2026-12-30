@@ -55,9 +55,9 @@ export const S09: Scenario = {
       id: "c2_registre", t: "Le registre", th: "peuple", ty: "K", gravure: "registre",
       tx: "Pour ouvrir la maison de soins, il faut les noms des lépreux. Une mère jure que la tache de sa fille est une brûlure.",
       o: [
-        ["Inscrire la fillette quand même", {}, { p: -1 }, { retour: { jours: [25, 35], ecran: true, texte: "Vous avez inscrit la fillette, et elle a vécu un mois chez les lépreux. C'était une brûlure. Elle refuse maintenant de rentrer chez sa mère." } }],
+        ["Inscrire la fillette quand même", {}, { p: -1 }, { retour: { jours: [30, 35], ecran: true, texte: "Vous avez inscrit la fillette, et elle a vécu un mois chez les lépreux. C'était une brûlure. Elle refuse maintenant de rentrer chez sa mère." } }],
         ["La faire examiner par la guérisseuse", { or: 6 }, {}, { retour: { jours: [7, 12], texte: "La guérisseuse Hersende a examiné la fillette pendant une semaine. C'était une brûlure, et sa mère travaille maintenant à la maison de soins." } }],
-        ["Fermer le registre sans décider", {}, {}, { mystere: { issues: [
+        ["Fermer le registre sans décider", {}, {}, { mystere: { jours: [14, 16], issues: [
           { effets: { p: 1 }, gain: { pop: -2 }, texte: "Vous avez fermé le registre sans décider. Des voisins ont marqué la porte de la mère à la craie, et elle a fui avec sa fille." },
           { effets: { c: 1 }, texte: "Vous avez fermé le registre sans décider. La mère a gardé sa fille chez elle, et la brûlure a guéri en deux semaines." },
         ] } }],
@@ -74,7 +74,7 @@ export const S09: Scenario = {
       o: [
         ["Prendre toute la récolte", {}, { m: 1, c: -1 }, { gain: { nou: 25 }, retour: { jours: [10, 15], ecran: true, texte: "Vos soldats ont pris toute la récolte, et les lépreux mendient sur la route. Les familles du bourg qui ont mangé ce blé vont mieux." } }],
         ["Acheter la moitié de la récolte", { or: 8 }, {}, { gain: { nou: 12 }, retour: { jours: [10, 15], texte: "Vous avez acheté la moitié de la récolte aux lépreux. Les familles du bourg qui ont mangé ce blé vont mieux." } }],
-        ["Laisser les affamés se servir", {}, {}, { mystere: { issues: [
+        ["Laisser les affamés se servir", {}, {}, { mystere: { jours: [1, 3], issues: [
           { effets: { p: 1 }, texte: "Des affamés ont pillé le champ des lépreux la nuit et piétiné le blé. Un lépreux qui gardait le champ a été battu." },
           { effets: { m: -1 }, gain: { nou: 8 }, texte: "Les affamés sont venus la nuit, et les lépreux leur ont donné des sacs de blé. Le capitaine Gautier dit que vous laissez n'importe qui commander." },
         ] } }],
@@ -86,7 +86,7 @@ export const S09: Scenario = {
       o: [
         ["Chasser un lépreux pour l'exemple", {}, { p: -2 }, { gain: { pop: -1 }, retour: { jours: [15, 25], ecran: true, texte: "Vous avez chassé un vieux lépreux pour calmer la foule. On l'a retrouvé mort sur la route, et l'eau du puits était bonne." } }],
         ["Vider le puits devant tous", { bois: 10 }, {}, { retour: { jours: [5, 10], texte: "Vos gens ont vidé le puits devant tout le bourg. Il n'y avait au fond qu'un seau et un chat noyé." } }],
-        ["Boire l'eau devant la foule", {}, {}, { mystere: { issues: [
+        ["Boire l'eau devant la foule", {}, {}, { mystere: { jours: [3, 4], issues: [
           { effets: { p: -2 }, texte: "Vous avez bu l'eau du puits devant la foule. Le lendemain vous alliez bien, et les femmes sont revenues avec leurs seaux." },
           { effets: { p: 2 }, texte: "Vous avez bu l'eau du puits devant la foule. Une mauvaise fièvre vous a couché trois jours, et tout le bourg accuse les lépreux." },
         ] } }],

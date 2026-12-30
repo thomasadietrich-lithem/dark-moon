@@ -58,9 +58,9 @@ export const S08: Scenario = {
       id: "c2_bonne_dose", t: "La bonne dose", th: "peuple", ty: "K", gravure: "obj_balance",
       tx: "La guérisseuse Hersende ignore à quelle dose la racine endort pour toujours. Un condamné propose d'essayer la plus forte contre sa grâce.",
       o: [
-        ["Accepter sans dire le risque", {}, { c: 1 }, { maladie: { remedes: 3 }, retour: { jours: [0, 0], ecran: true, texte: "Vous n'avez pas dit le risque au condamné. Il a survécu et il est libre, mais il ne reconnaît plus sa femme." } }],
+        ["Accepter sans dire le risque", {}, { c: 1 }, { maladie: { remedes: 3 }, retour: { jours: [2, 4], avec_morts: true, ecran: true, texte: "Vous n'avez pas dit le risque au condamné. Il a survécu et il est libre, mais il ne reconnaît plus sa femme." } }],
         ["Essayer d'abord sur des bêtes", { nou: 8 }, {}, { maladie: { remedes: 1 }, retour: { jours: [15, 25], texte: "La guérisseuse Hersende a essayé les doses sur six moutons. Elle connaît maintenant la bonne, et aucun malade n'en a souffert." } }],
-        ["Laisser la guérisseuse doser au jugé", {}, {}, { mystere: { issues: [
+        ["Laisser la guérisseuse doser au jugé", {}, {}, { mystere: { jours: [1, 3], issues: [
           { effets: { p: 1 }, morts: 2, texte: "La guérisseuse Hersende a dosé au jugé. Deux malades se sont endormis et ne se sont pas réveillés." },
           { maladie: { remedes: 1 }, texte: "La guérisseuse Hersende a dosé au jugé, et tous les malades se sont réveillés. Elle dit qu'elle n'osera pas recommencer." },
         ] } }],
@@ -70,9 +70,9 @@ export const S08: Scenario = {
       id: "c2_sacs", t: "La charrette renversée", th: "peuple", ty: "K", gravure: "obj_coffre",
       tx: "Une charrette du duc s'est renversée devant votre porte, et son conducteur est parti chercher de l'aide. Les sacs ouverts sont pleins de seigle foncé.",
       o: [
-        ["Rentrer les sacs avant son retour", {}, {}, { gain: { nou: 18 }, retour: { jours: [25, 35], ecran: true, texte: "Vous avez rentré les sacs du duc et fait du pain. Un mois plus tard, ceux qui en ont mangé ont les mains brûlées.", maladie: { infecter: 1 } } }],
+        ["Rentrer les sacs avant son retour", {}, {}, { gain: { nou: 18 }, retour: { jours: [30, 35], ecran: true, texte: "Vous avez rentré les sacs du duc et fait du pain. Un mois plus tard, ceux qui en ont mangé ont les mains brûlées.", maladie: { infecter: 1 } } }],
         ["Aider à relever la charrette", { bois: 6 }, { a: -1 }, { retour: { jours: [20, 30], texte: "Vos gens ont relevé la charrette. Le conducteur les a remerciés, puis il a livré ses sacs aux villages de la plaine." } }],
-        ["Laisser les sacs sur la route", {}, { a: 1 }, { mystere: { issues: [
+        ["Laisser les sacs sur la route", {}, { a: 1 }, { mystere: { jours: [4, 8], issues: [
           { effets: { a: 1, p: 1 }, texte: "Vous avez laissé les sacs sur la route. Les corbeaux les ont vidés, et on en trouve maintenant de morts le long du fossé." },
           { effets: { a: 1 }, maladie: { infecter: 1 }, texte: "Vous avez laissé les sacs sur la route. Des familles affamées les ont emportés la nuit, et leur région est tombée malade." },
         ] } }],
@@ -87,8 +87,8 @@ export const S08: Scenario = {
       id: "c2_deuxieme_flacon", t: "Le deuxième flacon", th: "peuple", ty: "K", gravure: "obj_sablier",
       tx: "Les remèdes manquent. Trois carriers qui rechutent réclament les derniers, et trois enfants du village voisin n'en ont jamais reçu.",
       o: [
-        ["Soigner les trois carriers", {}, { p: 1 }, { gain: { pie: 6 }, morts: 1, retour: { jours: [0, 0], ecran: true, texte: "Vous avez soigné les trois carriers, et ils ont repris le travail. Un des trois enfants est mort, et sa mère a quitté la plaine." } }],
-        ["Payer une cueillette de nuit", { or: 8 }, {}, { mystere: { issues: [
+        ["Soigner les trois carriers", {}, { p: 1 }, { gain: { pie: 6 }, morts: 1, retour: { jours: [5, 10], avec_morts: true, ecran: true, texte: "Vous avez soigné les trois carriers, et ils ont repris le travail. Un des trois enfants est mort, et sa mère a quitté la plaine." } }],
+        ["Payer une cueillette de nuit", { or: 8 }, {}, { mystere: { jours: [1, 1], issues: [
           { maladie: { remedes: 2 }, texte: "Vos cueilleurs ont travaillé toute la nuit à la torche. Les carriers et les enfants ont eu leur remède, et il en reste deux." },
           { effets: { p: 1 }, maladie: { reveil: 23 }, texte: "Vos cueilleurs ont travaillé toute la nuit à la torche. Les malades ont eu leur remède, mais la lumière a réveillé des squelettes dans la lande." },
         ] } }],

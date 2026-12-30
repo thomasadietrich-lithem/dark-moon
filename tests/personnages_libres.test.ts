@@ -8,6 +8,7 @@ import SECRETS from "../src/data/lieux_secrets.json";
 import { EV_INFLUENCE } from "../src/data/scenarios/influence";
 import { SUITES_LIBRES, versionLibre } from "../src/data/scenarios/influence_libre";
 import { EV_PRODUCTION } from "../src/data/scenarios/production";
+import { EV_RESERVES } from "../src/data/scenarios/reserves_hautes";
 import { EV_GENERIQUES } from "../src/data/scenarios/generiques";
 import { NOMS_CAMPAGNE, NOMS_DE_FAMILLE, NOMS_LIEUX_LIBRES, NOMS_RETIRES, MOTS_RETIRES, TITRES_LIBRES, tropProches } from "./noms_libres";
 
@@ -22,7 +23,7 @@ const mot = (n: string): RegExp => new RegExp(`(?<![\\p{L}-])${n}(?![\\p{L}-])`,
 const LIBRES = [...TRAMES, COMMUNS, SECRETS].map((x) => textes(x)).flat();
 
 test("partie libre : aucun nom de la campagne, suites des choix comprises", () => {
-  const vus = [...LIBRES, ...EV_INFLUENCE.flatMap((e) => textes(versionLibre(e))), ...textes(EV_GENERIQUES), ...textes(EV_PRODUCTION)];
+  const vus = [...LIBRES, ...EV_INFLUENCE.flatMap((e) => textes(versionLibre(e))), ...textes(EV_GENERIQUES), ...textes(EV_PRODUCTION), ...textes(EV_RESERVES)];
   for (let g = 1; g <= 120; g++) vus.push(...textes(genererPartie(g).scenario));
   for (const t of new Set(vus)) for (const n of NOMS_CAMPAGNE) assert.ok(!mot(n).test(t), `${n} : ${t}`);
 });

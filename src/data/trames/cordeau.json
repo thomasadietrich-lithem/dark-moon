@@ -653,10 +653,9 @@
       "retour": {
        "texte": "Vous avez confié la nourriture aux enfants. Leur première décision : les vieux ne mangent plus que le matin.",
        "jours": [
-        0,
-        0
-       ],
-       "ecran": true
+        3,
+        6
+       ]
       }
      }
     ],
