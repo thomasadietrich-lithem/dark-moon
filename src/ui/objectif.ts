@@ -426,6 +426,10 @@ export class WidgetObjectif {
   pose(): boolean {
     return !this.attente && !this.enCours && this.root.style.visibility !== "hidden";
   }
+  /** D300 (AUDIT, 30/12) : la fête d'un objectif atteint, ou l'annonce du suivant, est à l'écran ; une fenêtre d'événement attend. */
+  enFete(): boolean {
+    return !!this.fete || !!this.enCours;
+  }
   /** Une annonce est à l'écran ou sur le point d'y venir (les astuces attendent). */
   annonce(): boolean {
     return !!this.enCours || (!!this.attente && !this.bloque());

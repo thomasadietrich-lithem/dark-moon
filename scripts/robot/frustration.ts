@@ -39,6 +39,7 @@ export class Mesures {
   private f: Frustration = { premierMort: null, morts: [], mortsMuettes: 0, mortsSansParade: 0, courbe: [], pirePart: 0, infections: [], choix: [], nouveautes: [], objectifsCaches: [], attente: { max: 0, jour: 0 }, fenetres: [], inutiles: [], points: [] };
   private causes: Record<string, number> = {};
   private objectif: number;
+  private feteVue = false;
   private mois = -1;
   private geste = 0;
   private lus = "";
@@ -82,6 +83,13 @@ export class Mesures {
       const o = this.p.objectifs()[this.objectif];
       if (ouverte && o) this.f.objectifsCaches.push(o.titre);
       this.objectif = jeu.objectif;
+      this.feteVue = false;
+    }
+    // D300 : une fenêtre d'événement par-dessus la fête de l'objectif (copie .objfete à l'écran) la cache aussi
+    if (ouverte && !this.feteVue && document.querySelector(".objfete")) {
+      this.feteVue = true;
+      const o = this.p.objectifs()[Math.max(0, jeu.objectif - 1)];
+      if (o && !this.f.objectifsCaches.includes(o.titre)) this.f.objectifsCaches.push(o.titre);
     }
     for (const [cause, n] of Object.entries(jeu.causesMorts ?? {})) {
       const d = n - (this.causes[cause] ?? 0);

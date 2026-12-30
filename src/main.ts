@@ -2977,7 +2977,7 @@ function draw(): void {
         reglerLunes();
       }
       // une fenêtre d'explication attend que l'annonce de l'objectif soit posée (l'objectif d'abord, puis la fenêtre)
-      if (fenetresEnAttente.length && evenement && !evenement.ouvert && !objectif?.annonceEnCours) {
+      if (fenetresEnAttente.length && evenement && !evenement.ouvert && !objectif?.annonceEnCours && !objectif?.enFete()) { // D300 : après la fête
         const fe = fenetresEnAttente.shift()!;
         horloge.bloquer("explication", true);
         const schema = fe.schema === "peur_explication" ? schemaPeur((fe as { schema_contenu?: SchemaPeur }).schema_contenu) : fe.schema === "jauges_influence" ? fiolesInfluence(jeu.influence) : fe.schema === "influence_paliers" ? fiolesInfluence(jeu.influence, true) : fe.schema === "calendrier" ? schemaCalendrier() : "";
@@ -4872,9 +4872,20 @@ function caseElement(el: ElementCarte): number | null {
 const evtOuverts = new Set<string>();
 const fenetresOuvertes: { jour: number; id: string; lune: boolean }[] = [];
 /** Lance un événement du scénario : pause, fenêtre, puis coûts, effets et suite de l'option choisie. */
+/** D300 : événements qui attendent la fin de la fête d'un objectif. */
+const evtDiffere = new Set<string>();
 function lancerEvenement(id: string, sur: string, alerte?: { debut: number; duree: number }, force = false): void {
   const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? evCommun(id) ?? secretDe(id)?.evenement;
   if (!e || jeu.evenementsFaits.includes(id) || !evenement) return;
+  // D300 (AUDIT, 30/12 : une fenêtre cachait la fête de l'objectif dans 8 parties sur 10) : elle attend la fin de la fête
+  if (objectif?.enFete()) {
+    if (!evtDiffere.has(id)) {
+      evtDiffere.add(id);
+      const reessayer = () => { if (objectif?.enFete()) { window.setTimeout(reessayer, 250); return; } evtDiffere.delete(id); lancerEvenement(id, sur, alerte, force); };
+      window.setTimeout(reessayer, 250);
+    }
+    return;
+  }
   if ((e.ty !== "L" || SC.metteur?.reglages) && !secretDe(id)) jeu.derniereFenetre = horloge.jour;
   // C507 : journal des fenêtres ouvertes (essais du robot : jour depuis le début de la partie, id)
   if (!evtOuverts.has(id)) fenetresOuvertes.push({ jour: Math.round(horloge.jour - jeu.debutPartie), id, lune: e.ty === "L" });
@@ -4934,7 +4945,8 @@ function reagir(e: Evenement, i: number, sur: string): void {
   if (!r || !evenement) return;
   const cle = "reac:" + r.id;
   horloge.bloquer(cle, true);
-  window.setTimeout(() => {
+  const montrer = (): void => {
+    if (objectif?.enFete()) { window.setTimeout(montrer, 250); return; } // D300 : après la fête de l'objectif
     const ev: Evenement = { id: "r_" + r.id, t: r.t, th: r.th, ty: "R", tx: r.tx, o: [[r.bouton, {}, {}]], usure: r.usure, gravure: r.gravure };
     evenement!.ouvrir(ev, sur, () => {
       const eff = r.effets ?? {};
@@ -4946,7 +4958,8 @@ function reagir(e: Evenement, i: number, sur: string): void {
       if (eff.p && dev.actif("peur")) jeu.effrayer(eff.p * k, "Événements");
       horloge.bloquer(cle, false);
     });
-  }, 900);
+  };
+  window.setTimeout(montrer, 900);
 }
 
 /** Coûts et effets de l'option prise. */
