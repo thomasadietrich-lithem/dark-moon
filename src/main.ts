@@ -15,6 +15,7 @@ import { TELEPHONE } from "./data/interface";
 import { modeTelephone, zonesSures } from "./ui/ecran";
 import { installerHabillage } from "./ui/habillage";
 import { dessinerFeu } from "./render/feu";
+import { dessinerBrulages, incendierRegion } from "./render/brulage";
 import { Astuces } from "./ui/astuces";
 import { Cibles, PERIODE } from "./ui/cibles";
 import { fixerAgeCitadelle, picto, pictoSrc } from "./render/pictos";
@@ -69,7 +70,7 @@ import { scenarioDe, MISSIONS, DEF, ageDepart, chapitreDe, missionSuivante, rech
 import { Maladie } from "./ui/maladie";
 import type { EffetMaladie } from "./core/maladie";
 import type { ReglageMaladie } from "./core/maladie";
-import { ILE_ACTIVE, choisirIle, ileDe } from "./render/ile";
+import { ILE_ACTIVE, ROUTES, ROUTES_PEINTES, choisirIle, ileDe } from "./render/ile";
 import { niveauDe } from "./world/generation";
 import { PLUIES_MULT, VARIATEURS } from "./data/variateurs";
 import { variateursHtml } from "./ui/variateurs";
@@ -6794,6 +6795,8 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       }
     }
   }
+  // D308 : régions brûlées par le joueur (maladie), qui flambent puis retombent en cendres
+  if (couche === "sol") dessinerBrulages(g, t, centre, (id, x, y) => map.regionAt(x, y) === id, map.largeurCase());
   const [cxC, cyC] = centre(map.citadelle);
   if (couche === "sol" && assieges.length) fumeeCombat(g, cxC, cyC - 4, 40, t, true, map.citadelle);
   // vie de la citadelle : des habitants vont et viennent, et rentrent la nuit ou pendant un siège
@@ -7619,6 +7622,10 @@ requestAnimationFrame(draw);
     joursRestants: b.vers === undefined ? 0 : Math.max(0, Math.round(((b.arrivee ?? horloge.jour) - horloge.jour) * 10) / 10),
   })),
   /** C474 : lance tout de suite une attaque à torches écrite du scénario (essai de la mission 5). */
+  /** D308 : jouer l'animation d'une région qu'on brûle (essais à l'écran ; le jeu l'appelle depuis la maladie). */
+  brulerEssai: (id: number) => incendierRegion(id),
+  /** D318 : routes du réseau de la carte et présence de routes peintes dans le sol (contrôle des routes). */
+  routesCarte: () => ({ routes: ROUTES, peintes: ROUTES_PEINTES }),
   lancerIncendie: (id: string) => {
     const a = (SC.attaques ?? []).find((x) => x.id === id);
     if (a) { jeu.attaquesEcrites[a.id] = -1; lancerIncendie(a as unknown as AttaqueIncendie); }

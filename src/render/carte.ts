@@ -820,7 +820,7 @@ export class AnimatedMap {
     // effacées sous les houppiers (masque tiré du sol peint) ; de loin en loin, une trouée où la piste réapparaît.
     // D318 : un seul trait, couleur de la saison mêlée comme le sol (arrondie, pour ne pas refaire le calque à chaque image)
     const P = this.poids, rgb = [0, 1, 2].map((i) => Math.round((Object.keys(ROUTE_TERRE) as (keyof typeof ROUTE_TERRE)[]).reduce((a, k) => a + ROUTE_TERRE[k][i] * (P[k] ?? 0), 0) / 4) * 4);
-    const TRAIT = [[ROUTE_TRAIT.bord, ROUTE_TRAIT.bordCouleur], [ROUTE_TRAIT.terre, `rgba(${rgb.join(",")},${ROUTE_TRAIT.opacite})`]] as const;
+    const TRAIT = [[ROUTE_TRAIT.bord, ROUTE_TRAIT.bordCouleur], [ROUTE_TRAIT.terre, `rgba(${rgb.map((v) => Math.round(v * ROUTE_TRAIT.teinte)).join(",")},${ROUTE_TRAIT.opacite})`]] as const;
     const cle = rgb.join(",") + (this.canopeeA ? "c" : "-") + traits.map((t) => `${t.length}:${t[0][0] | 0},${t[0][1] | 0}`).join("|");
     if (cle !== this.pistesCle || !this.pistesCalque) {
       this.pistesCle = cle;
@@ -843,7 +843,7 @@ export class AnimatedMap {
       // pistes, puis effacées sous les houppiers
       // C194 (Thomas, 2026-12-19) : même largeur et même terre battue que les routes peintes (carte_v15.py : 3 unités,
       // rgb(150,118,82) à 80 %, bord sombre)
-      h.filter = "blur(0.5px)"; // bord doux, comme la route peinte (flou gaussien du générateur)
+      h.filter = `blur(${ROUTE_TRAIT.flou * K}px)`; // bord doux, comme la route peinte (flou gaussien du générateur)
       for (const [w, col] of TRAIT) {
         h.lineWidth = w;
         h.strokeStyle = col;
@@ -876,7 +876,7 @@ export class AnimatedMap {
     g.drawImage(this.pistesCalque, 0, 0, MW, MH);
   }
   private pistesCle = "";
-  private pistesCalque: HTMLCanvasElement | null = null;
+  pistesCalque: HTMLCanvasElement | null = null;
   /** Masque des houppiers (C188), et ses pixels pour savoir si un point est sous un arbre. */
   private canopee = (() => { const im = new Image(); im.src = CANOPEE; return im; })();
   /**
