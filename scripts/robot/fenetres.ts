@@ -2,6 +2,7 @@
 import type { Prises } from "./prises";
 import type { Evenement, Option } from "../../src/data/scenarios/s01";
 import { multAnnee } from "../../src/core/combat";
+import { pointsFaction } from "../../src/core/fleches";
 
 /** Raccourcis des coûts d'événement vers les réserves du jeu. */
 const STOCK_DE: Record<string, string> = { or: "or", nou: "nourriture", bois: "bois", pop: "population", pie: "pierre", bri: "argile" };
@@ -17,7 +18,7 @@ export const coutDe = (o: Option): Record<string, number> =>
 
 export class Fenetres {
   private derniereSuite = "";
-  constructor(private p: Prises, private noter: (s: string) => void, private neutre = false) {}
+  constructor(private p: Prises, private noter: (s: string) => void, private neutre = false, private mentir: (id: string, detail: string) => void = () => {}) {}
 
   /** Note d'une option : ce qu'elle rapporte moins ce qu'elle coûte, Peur et factions comprises. */
   note(e: Evenement, i: number): number {
@@ -43,7 +44,7 @@ export class Fenetres {
         // trop haute, une faction finit par prendre le pouvoir ; trop basse, elle s'en va
         // au-delà de 100, la faction prend le pouvoir : la partie est perdue
         if (inf + v >= 97) s -= 1000;
-        s -= v * k * (inf > 80 ? 4 : inf > 60 ? 1.5 : inf > 40 ? 0.7 : inf < 20 ? -0.8 : 0.1);
+        s -= pointsFaction(v, this.p.horloge().jour) * (inf > 80 ? 4 : inf > 60 ? 1.5 : inf > 40 ? 0.7 : inf < 20 ? -0.8 : 0.1);
       }
       return s;
     };
@@ -102,6 +103,15 @@ export class Fenetres {
     return a ? this.p.evenements().find((x) => x.id === a.id) : undefined;
   }
 
+  /** D332 (Thomas, 30/12 : « des évènements à 2 flèches baissent peu ») : la jauge baisse d'au moins ce que l'écran promet. */
+  private verifierFleches(e: Evenement, promis: number[], avant: Record<"aristocrates" | "miliciens" | "clerge", number>): void {
+    const MINIMUM = [0, 5, 12, 20];
+    (["aristocrates", "miliciens", "clerge"] as const).forEach((f, i) => {
+      const n = promis[i] ?? 0, baisse = avant[f] - this.p.jeu().influence[f];
+      if (n && baisse < Math.min(MINIMUM[Math.min(3, n)], avant[f]) - 0.01) this.mentir(e.id, `« ${e.t} » : ${n} flèche(s) vers le bas, mais ${f} ne perd que ${baisse.toFixed(1)}.`);
+    });
+  }
+
   /** Règle la fenêtre ouverte. Rend vrai tant qu'il y en a une. */
   regler(courant: Evenement | null): boolean {
     const f = this.p.evenement();
@@ -125,8 +135,11 @@ export class Fenetres {
       return true;
     }
     this.noter(`événement « ${courant.t} » : ${courant.o[i][0]}`);
+    const inf = this.p.jeu().influence, avant = { ...inf };
+    const promis = Array.from(b.querySelectorAll(".fx")).slice(0, 3).map((x) => (x.textContent ?? "").split("↘").length - 1);
     b.click();
     if (f.ouvert && b.isConnected) b.click();
+    if (this.p.dev().actif("influence")) this.verifierFleches(courant, promis, avant);
     return true;
   }
 }

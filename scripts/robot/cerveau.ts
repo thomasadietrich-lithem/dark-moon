@@ -83,7 +83,7 @@ class Cerveau {
 
   constructor(private p: Prises, private profil: Profil, private graine: number) {
     const noter = (s: string): void => this.noter(s);
-    this.fen = new Fenetres(p, noter, profil.neutre);
+    this.fen = new Fenetres(p, noter, profil.neutre, (id, d) => this.controle.signaler("fleches_mensongeres", id, d));
     this.dom = new Domaine(p, profil);
     this.mal = new Mal(p, this.dom);
     this.balance = new Balance(p, this.dom, profil, graine);

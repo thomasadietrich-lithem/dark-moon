@@ -42,6 +42,7 @@ export const REGLES = {
   mal_vital: "Toute la nourriture ou tout le bois du royaume est infecté",
   provocation_sans_combat: "Une bande provoquée ne vient pas combattre",
   ressource_trop_tot: "Ressource possédée ou montrée avant l'âge qui permet de l'exploiter",
+  fleches_mensongeres: "Un choix baisse une faction moins que ses flèches ne le promettent",
   objectif_trop_tot: "Objectif qui demande de revendiquer une région pas encore revendicable à son âge",
 } as const;
 export type Regle = keyof typeof REGLES;

@@ -89,6 +89,7 @@ import { WidgetObjectif } from "./ui/objectif";
 import type { GainFete } from "./ui/fete";
 import { AlerteFamine } from "./ui/alerte";
 import { ecrire, effacer, lire } from "./core/sauvegarde";
+import { appliquerFactions, pointsPeur } from "./core/fleches";
 import { ANNONCE_DEPART, ARMES_DEGATS, PROVOCATION_ATTENTE, Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
 import { avancerPatrouilles, prixRemise, type MondePatrouille } from "./sim/patrouille";
 import { chiffre, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie, typeBande } from "./render/troupes";
@@ -4990,12 +4991,8 @@ function reagir(e: Evenement, i: number, sur: string): void {
     const ev: Evenement = { id: "r_" + r.id, t: r.t, th: r.th, ty: "R", tx: r.tx, o: [[r.bouton, {}, {}]], usure: r.usure, gravure: r.gravure };
     evenement!.ouvrir(ev, sur, () => {
       const eff = r.effets ?? {};
-      const k = 3.5 * multAnnee(horloge.jour);
-      if (dev.actif("influence")) {
-        const F: ["a" | "m" | "c", "aristocrates" | "miliciens" | "clerge"][] = [["a", "aristocrates"], ["m", "miliciens"], ["c", "clerge"]];
-        for (const [c, f] of F) if (eff[c]) jeu.influence[f] = Math.max(0, Math.min(100, jeu.influence[f] + eff[c]! * k));
-      }
-      if (eff.p && dev.actif("peur")) jeu.effrayer(eff.p * k, "Événements");
+      if (dev.actif("influence")) appliquerFactions(jeu.influence, eff, horloge.jour);
+      if (eff.p && dev.actif("peur")) jeu.effrayer(pointsPeur(eff.p, horloge.jour), "Événements");
       horloge.bloquer(cle, false);
     });
   };
@@ -5039,11 +5036,9 @@ function appliquerOption(e: Evenement, i: number): void {
       jeu.stocks[s] -= pris;
       if (pris > 0) jeu.noter("Événements", { [s]: pris });
     }
-    // une flèche = 3,5 points, × l'année (brief événements, proposé)
-    const k = 3.5 * multAnnee(horloge.jour);
-    const F: [keyof typeof eff, "aristocrates" | "miliciens" | "clerge"][] = [["a", "aristocrates"], ["m", "miliciens"], ["c", "clerge"]];
-    for (const [c, f] of F) if (eff[c]) jeu.influence[f] = Math.max(0, Math.min(100, jeu.influence[f] + eff[c]! * k));
-    if (eff.p) jeu.effrayer(eff.p * k, "Événements");
+    // D332 : ce que vaut une flèche est dans src/data/fleches.ts
+    appliquerFactions(jeu.influence, eff, horloge.jour);
+    if (eff.p) jeu.effrayer(pointsPeur(eff.p, horloge.jour), "Événements");
     if (suite?.suite) jeu.suites.push({ id: suite.suite[0], jour: horloge.jour + suite.suite[1] * 30 });
     // s02 rév. 24 : l'option ajoute un objectif juste après celui en cours (« Loger les voyageurs »)
     if (suite?.objectif_ajoute && !(jeu.objAjoutes ??= []).some((x) => x.id === suite.objectif_ajoute)) {
@@ -5220,7 +5215,7 @@ function texteEffets(effets: Effets, stocks: Record<string, number>): string {
 }
 /** Effets réels d'une suite ; rend les stocks vraiment changés (une perte ne dépasse jamais le stock). */
 function appliquerRetour(r: { effets?: Effets; gain?: Record<string, number>; morts?: number; maladie?: EffetMaladie }): Record<string, number> {
-  const k = 3.5 * multAnnee(horloge.jour), delta: Record<string, number> = {};
+  const delta: Record<string, number> = {};
   if (r.maladie) maladie.appliquer(r.maladie);
   if (r.morts) {
     const n = Math.max(0, Math.min(r.morts, Math.floor(jeu.stocks.population) - 1));
@@ -5229,9 +5224,8 @@ function appliquerRetour(r: { effets?: Effets; gain?: Record<string, number>; mo
     jeu.compterMorts("evenement", n);
     if (n) delta.population = -n;
   }
-  const F: ["a" | "m" | "c", "aristocrates" | "miliciens" | "clerge"][] = [["a", "aristocrates"], ["m", "miliciens"], ["c", "clerge"]];
-  for (const [c, f] of F) if (r.effets?.[c]) jeu.influence[f] = Math.max(0, Math.min(100, jeu.influence[f] + r.effets[c]! * k));
-  if (r.effets?.p) jeu.effrayer(r.effets.p * k, "Événements");
+  appliquerFactions(jeu.influence, r.effets ?? {}, horloge.jour);
+  if (r.effets?.p) jeu.effrayer(pointsPeur(r.effets.p, horloge.jour), "Événements");
   for (const [g, v] of Object.entries(r.gain ?? {})) {
     const s = g as Stock, avant = jeu.stocks[s];
     jeu.stocks[s] = Math.max(0, avant + v);
