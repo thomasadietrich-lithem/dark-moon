@@ -6,6 +6,7 @@
  * paint ») : sans image, la colonne disparaît ; le code les reprendra dès qu'un define __GRAVURES__ existe. Le parchemin s'use selon la fiche (usure 0 à 3) :
  * bords plus déchirés, coins arrachés, taches, brûlure, sang.
  */
+import { nombreFleches } from "../core/fleches";
 import { PICTO_SOURCE } from "../data/batiments";
 import type { EffetProduction } from "../core/production_abimee";
 import type { EffetMaladie } from "../core/maladie";
@@ -57,7 +58,7 @@ const CSS = `
 .evt .sur{font-family:'IM Fell English SC',Georgia,serif;color:#7a5d3c;font-size:14px;letter-spacing:.06em}
 .evt h1{font-weight:normal;font-size:36px;margin:2px 0 6px;color:#2a1f16;font-style:italic;line-height:1.1}
 .evt p{font-size:19px;line-height:1.5;color:#33271c;margin:6px 0 0}
-.evt .grd{display:grid;grid-template-columns:minmax(0,1fr) 12px 84px 12px 74px 12px 42px 42px 42px 12px 48px;align-items:center}
+.evt .grd{display:grid;grid-template-columns:minmax(0,1fr) 12px 84px 12px 74px 12px 56px 56px 56px 12px 58px;align-items:center}
 .evt .grd>.nm{line-height:1.25}
 .evt .leg{font-family:'IM Fell English SC',Georgia,serif;font-size:14px;color:#8a6c48;padding:0 20px 0 24px;margin:14px 0 2px}
 .evt .leg .k,.evt .leg .f,.evt .leg .p{text-align:center;border-bottom:1px solid rgba(120,90,60,.45);line-height:1;padding-bottom:1px}
@@ -82,6 +83,7 @@ const CSS = `
 .evt .tel .leg{font-size:16px}
 .evt .tel .bil{font-size:21px}
 .evt .fx b{font-weight:normal;font-size:17px;letter-spacing:-3px}
+.evt .fx svg{flex:none}.evt .fx.trois svg,.evt .tel .fx.trois svg{width:22px;height:22px}.evt .fx.trois b{letter-spacing:-3px;padding-right:3px}
 .evt .fx.vide{color:#c2ab86;font-size:22px}
 .evt .ok{color:#3f6b2a}.evt .ko{color:#9b2a1e}
 .evt .sep{justify-self:center;width:1px;height:26px;background:rgba(120,90,60,.5)}
@@ -697,8 +699,9 @@ function fx(k: "a" | "m" | "c" | "p", e: Effets): string {
   if (!v) return `<span class="fx vide">·</span>`;
   const monte = v > 0;
   const bon = k === "p" ? !monte : monte;
-  const f = (monte ? "↗" : "↘").repeat(Math.abs(v) >= 3 ? 2 : 1);
-  return `<span class="fx">${embleme(k)}<b class="${bon ? "ok" : "ko"}">${f}</b></span>`;
+  const f = (monte ? "↗" : "↘").repeat(nombreFleches(v));
+  const h = `<span class="fx">${embleme(k)}<b class="${bon ? "ok" : "ko"}">${f}</b></span>`;
+  return nombreFleches(v) > 2 ? h.replace('"fx"', '"fx trois"') : h;
 }
 
 function icone(stock: string): HTMLCanvasElement {

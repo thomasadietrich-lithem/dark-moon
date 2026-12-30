@@ -771,6 +771,7 @@
   "carte {0} absente",
   "règle {0} {1}",
   "objectif {0} : la région {1} ne s'atteint pas à pied",
+  "case de départ {0} pas encore exploitable",
   "case de départ {0} hors d'atteinte",
   "terre lointaine {0} hors d'atteinte",
   "aucune case de {0} à atteindre",
@@ -991,5 +992,6 @@
   "<image href=\"{0}\" x=\"{1}\" y=\"{2}\" width=\"576\" height=\"336\"/>",
   "<path class=\"zone c2z {0}\" data-c2=\"{1}\" transform=\"translate({2} {3})\" d=\"{4}\"/>",
   "<path class=\"zone zsel\" style=\"pointer-events:none\" transform=\"translate({0} {1})\" d=\"{2}\"/>",
-  "<g class=\"noeud {0}{1}\" data-c2=\"{2}\" transform=\"translate({3} {4})\"><circle r=\"{5}\"/>{6}</g><text class=\"nomz{7}\" x=\"{8}\" y=\"{9}\">{10}</text>"
+  "<g class=\"noeud {0}{1}\" data-c2=\"{2}\" transform=\"translate({3} {4})\"><circle r=\"{5}\"/>{6}</g><text class=\"nomz{7}\" x=\"{8}\" y=\"{9}\">{10}</text>",
+  "\"fx trois\""
 ]

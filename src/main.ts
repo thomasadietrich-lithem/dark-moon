@@ -89,6 +89,7 @@ import { WidgetObjectif } from "./ui/objectif";
 import type { GainFete } from "./ui/fete";
 import { AlerteFamine } from "./ui/alerte";
 import { ecrire, effacer, lire } from "./core/sauvegarde";
+import { appliquerFactions, pointsPeur } from "./core/fleches";
 import { ANNONCE_DEPART, ARMES_DEGATS, PROVOCATION_ATTENTE, Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
 import { avancerPatrouilles, prixRemise, type MondePatrouille } from "./sim/patrouille";
 import { chiffre, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie, typeBande } from "./render/troupes";
@@ -100,6 +101,7 @@ import { dureeReleve } from "./render/troupes";
 import { centrerGroupe, fumeesRuine, peintureCase, peintureCitadelle, peintureRuine } from "./render/batiments";
 import type { Chantier, Escouade } from "./core/jeu";
 import { ACQUIS_DEPART, LIGNE_BATIMENT, MAITRES_ARTISANS, TECHNOS, niveauLigne } from "./data/technologies";
+import { REGARD } from "./data/regard";
 import { PICTO_SOURCE, IMPOT_EXCEPTIONNEL, FEU_DUREE, SIEGE_PAR_NIVEAU, SIEGE_PERTE, BOIS_CITADELLE, BATIMENT_RESSOURCE, BATIMENTS_CITADELLE, CITADELLE, DUREE_DECOUVERTE, DUREE_PRISE, MAISONS, PRIX_DECOUVERTE, PRIX_PRISE, COEF_PRISE_FRICHE, CENDRES_JOURS, dureeNiveau, prixBatiment, AGE_STOCK, CASES_DE, NOM_STOCK, EXPEDITION, gainExpedition, gainExpeditionMin, PICTO_STOCK, STOCKS, type Batiment, type Stock } from "./data/batiments";
 import { tr, getLang } from "./i18n/i18n";
 import { TELEMETRY } from "./data/telemetry";
@@ -173,6 +175,19 @@ studio.src = __STUDIO__;
 
 let game: Game = newGame(Date.now());
 let phase: "studio" | "carte" = "studio";
+// D328 (30/12) : changer d'ile recharge la page ; un voile couvre le rechargement pour que le menu n'apparaisse pas entre les deux
+function voileChargement(): HTMLElement {
+  let v = document.getElementById("dm-voile");
+  if (v) return v;
+  v = document.createElement("div");
+  v.id = "dm-voile";
+  v.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:#0c0b10;display:flex;align-items:center;justify-content:center;color:#d8c8a0;font:italic 20px Georgia,serif;letter-spacing:.04em";
+  v.textContent = tr("Chargement de la carte…");
+  document.body.appendChild(v);
+  return v;
+}
+function retirerVoile(): void { document.getElementById("dm-voile")?.remove(); }
+if (localStorage.getItem("dm_lancer")) { voileChargement(); setTimeout(retirerVoile, 30000); }
 const startedAt = performance.now();
 if (navigator.language && !navigator.language.startsWith("fr")) setLang("en");
 
@@ -917,8 +932,31 @@ function prixDecouverteBase(id: number): number {
 }
 function prixDecouverte(id: number): typeof PRIX_DECOUVERTE {
   // D11 : remise des patrouilles (−20 % par remise, 3 au plus) ; D76 : patrouille retirée, plus de remise
-  return { ...PRIX_DECOUVERTE, or: PATROUILLE_ACTIVE ? prixRemise(prixDecouverteBase(id), jeu.remises?.[id] ?? 0) : prixDecouverteBase(id) };
+  const base = PATROUILLE_ACTIVE ? prixRemise(prixDecouverteBase(id), jeu.remises?.[id] ?? 0) : prixDecouverteBase(id);
+  // D329 : 1 or de moins tous les 3 jours de regard, jamais sous le plancher (ni au-dessus de la base)
+  const vu = Math.floor((jeu.regards?.[id] ?? 0) / REGARD.joursParOr);
+  return { ...PRIX_DECOUVERTE, or: Math.max(Math.min(base, REGARD.plancherOr), base - vu) };
 }
+/**
+ * D329 : la région cachée que regarde une escouade au repos : voisine à pied, explorable, la plus proche de l'escouade ;
+ * celle dont le prix baisse encore d'abord. Aucune pendant une marche, un combat, un soutien ou sur la citadelle.
+ */
+function cibleRegard(e: { tuile: number; vers?: number }): number | null {
+  if (e.vers !== undefined || e.tuile === map.citadelle || escouadeEngagee(e)) return null;
+  const f = map.fiches[e.tuile];
+  if (!f) return null;
+  const c = map.voisinsAPied(e.tuile, false).filter((v) => map.explorable(v) && !map.caseDEau(v));
+  if (!c.length) return null;
+  const d = (v: number) => Math.hypot(map.fiches[v].x - f.x, map.fiches[v].y - f.y);
+  const baisse = (v: number) => (prixDecouverte(v).or ?? 0) > Math.min(prixDecouverteBase(v), REGARD.plancherOr);
+  // la même région tant que son prix baisse encore (la lentille ne saute pas d'une région à l'autre)
+  const avant = regardPrec.get(e.tuile);
+  if (avant !== undefined && c.includes(avant) && baisse(avant)) return avant;
+  const v = c.sort((a, b) => Number(baisse(b)) - Number(baisse(a)) || d(a) - d(b))[0];
+  regardPrec.set(e.tuile, v);
+  return v;
+}
+const regardPrec = new Map<number, number>();
 /**
  * D76 (Thomas, 2026-12-24 16 h 41 : « On va retirer la loupe et les soldats pour l'instant […] Faut vraiment arracher tout
  * ça ») : la patrouille D11 est coupée, loupe, soldats, étiquette et remise compris. Le code reste pour plus tard.
@@ -1011,6 +1049,17 @@ function majAnnoncesPrix(): void {
     pres[e.tuile] = p;
     if (apres >= or) continue;
     map.prixAnnonce.set(e.tuile, { or, dans: jps > 0 ? (3 - (p % 3)) / jps : Infinity });
+  }
+  // D329 : même annonce pour l'exploration de la région regardée, et la lentille qui s'y promène
+  map.regardes.clear();
+  for (const e of jeu.escouades) {
+    const v = cibleRegard(e);
+    if (v === null || map.regardes.has(v)) continue;
+    map.regardes.set(v, e.tuile);
+    const or = prixDecouverte(v).or ?? 0;
+    if (or <= Math.min(prixDecouverteBase(v), REGARD.plancherOr) || map.prixAnnonce.has(v)) continue;
+    const p = jeu.regards?.[v] ?? 0, k = REGARD.joursParOr;
+    map.prixAnnonce.set(v, { or, dans: jps > 0 ? (k - (p % k)) / jps : Infinity });
   }
 }
 
@@ -1218,7 +1267,11 @@ function choixAbandonner(id: number): Choix | null {
 function ageManquant(id: number): number {
   const r = map.fiches[id]?.ressource, k = r ? BATIMENT_RESSOURCE[r]?.produit : undefined;
   const a = k ? AGE_STOCK[k as Stock] ?? 1 : 1;
-  return a > jeu.age ? a : 0;
+  if (a <= jeu.age) return 0;
+  // D315 : une partie enregistrée avant la règle peut viser une telle région ; l'objectif en cours reste faisable
+  const m = mesureEnCours();
+  if (m && (m.type === "possede" ? m.region === id : m.type === "possede_tous" && (m.regions ?? []).includes(id))) return 0;
+  return a;
 }
 function tropTot(id: number): string | undefined {
   // C2 ch. 1 : Corvaux rejoint le royaume par son événement, on ne le revendique pas avant
@@ -3361,7 +3414,7 @@ function etatEco(): EtatEco {
   // Thomas (2026-12-23, mission 3 : « trop de ressources en bas à droite », après C512) : en campagne, une ressource
   // absente de la carte et sans stock ne prend pas de place dans la barre
   // D315 : une ressource que l'âge ne permet pas encore d'exploiter reste masquée tant qu'on n'en a aucune
-  const absentes = new Set(STOCKS.filter((k) => (jeu.stocks[k] ?? 0) < 1 && (AGE_STOCK[k] > jeu.age || (!surLaCarte(k) && !debloque.has(k)))));
+  const absentes = new Set(STOCKS.filter((k) => AGE_STOCK[k] > jeu.age || ((jeu.stocks[k] ?? 0) < 1 && !surLaCarte(k) && !debloque.has(k))));
   return { malus: jeu.malusProduction(), alertes: alertesReserves(), absentes, stocks: jeu.stocks, hiver: dev.etat("hiver") === "cache" ? new Set() : jeu.manqueHiver(), logement: jeu.logement(), sources: jeu.sources(), capacite, historique: jeu.historique, debloque, production: jeu.production(), consommation: conso, batiments, moisActuel: moisDu(horloge.jour), chaqueMois, depenses: jeu.depensesAn(), maisons: jeu.base.maisons, sante, parBatiment };
 }
 
@@ -4733,6 +4786,15 @@ function combats(): void {
       // D215 : le prix baisse, une pièce saute par or perdu (dessin dans la carte)
       if (apres < avant) map.baisses.set(e.tuile, [performance.now() / 1000, avant - apres, apres]);
     }
+    // D329 : elle regarde aussi la région cachée voisine ; son exploration coûte de moins en moins
+    const vue = cibleRegard(e);
+    if (vue !== null) {
+      jeu.regards ??= {};
+      const avant = prixDecouverte(vue).or ?? 0;
+      jeu.regards[vue] = (jeu.regards[vue] ?? 0) + dj;
+      const apres = prixDecouverte(vue).or ?? 0;
+      if (apres < avant) map.baisses.set(vue, [performance.now() / 1000, avant - apres, apres]);
+    }
     const r = map.fiches[e.tuile]?.ressource;
     const stock = r ? (Object.keys(CASES_DE) as Stock[]).find((k) => CASES_DE[k].cases.includes(r)) : undefined;
     // C343 (Thomas, 2026-12-20 10 h 01) : l'escouade ne fait produire sa case que si un bâtiment de production y est construit
@@ -4883,22 +4945,27 @@ const fenetresOuvertes: { jour: number; id: string; lune: boolean }[] = [];
 /** Lance un événement du scénario : pause, fenêtre, puis coûts, effets et suite de l'option choisie. */
 /** D300 : événements qui attendent la fin de la fête d'un objectif. */
 const evtDiffere = new Set<string>();
+const evtTard = new Set<string>(); // D300 : attente de 4 s écoulée, la fenêtre s'ouvre même si l'annonce dure
 /**
  * Une fenêtre différée ne s'ouvre ni pendant la fête, ni par-dessus une autre fenêtre : celle du dessous disparaissait, son
  * choix ne revenait jamais et le temps restait arrêté (C2 ch. 1, graine 66, jour 158 : « La barrière » et « Le grain des réserves »).
  */
 const fenetrePrise = (): boolean => !!objectif?.enFete() || !!evenement?.ouvert;
+/** D300 : une fenêtre attend la fête de l'objectif, mais jamais plus de 4 s (une annonce retenue ne doit rien bloquer). */
+const ATTENTE_FETE_MS = 4000;
 function lancerEvenement(id: string, sur: string, alerte?: { debut: number; duree: number }, force = false): void {
   const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? evCommun(id) ?? secretDe(id)?.evenement;
   if (!e || jeu.evenementsFaits.includes(id) || !evenement) return;
   // D300 (AUDIT, 30/12 : une fenêtre cachait la fête de l'objectif dans 8 parties sur 10) : elle attend la fin de la fête
-  if (objectif?.enFete()) {
+  if (objectif?.enFete() && !evtTard.delete(id)) {
     if (!evtDiffere.has(id)) {
       evtDiffere.add(id);
-      const partie = numeroPartie;
+      const partie = numeroPartie, t0 = performance.now();
       const reessayer = () => {
         if (partie !== numeroPartie) { evtDiffere.delete(id); return; }
-        if (fenetrePrise()) { window.setTimeout(reessayer, 250); return; }
+        const tard = performance.now() - t0 > ATTENTE_FETE_MS;
+        if (fenetrePrise() && !(tard && !evenement?.ouvert)) { window.setTimeout(reessayer, 250); return; }
+        if (tard) evtTard.add(id);
         evtDiffere.delete(id);
         lancerEvenement(id, sur, alerte, force);
       };
@@ -4965,17 +5032,15 @@ function reagir(e: Evenement, i: number, sur: string): void {
   if (!r || !evenement) return;
   const cle = "reac:" + r.id;
   horloge.bloquer(cle, true);
+  const t0r = performance.now();
   const montrer = (): void => {
-    if (fenetrePrise()) { window.setTimeout(montrer, 250); return; } // D300 : après la fête de l'objectif
+    // D300 : après la fête de l'objectif (4 s au plus), et jamais par-dessus une autre fenêtre
+    if (evenement?.ouvert || (objectif?.enFete() && performance.now() - t0r < ATTENTE_FETE_MS)) { window.setTimeout(montrer, 250); return; }
     const ev: Evenement = { id: "r_" + r.id, t: r.t, th: r.th, ty: "R", tx: r.tx, o: [[r.bouton, {}, {}]], usure: r.usure, gravure: r.gravure };
     evenement!.ouvrir(ev, sur, () => {
       const eff = r.effets ?? {};
-      const k = 3.5 * multAnnee(horloge.jour);
-      if (dev.actif("influence")) {
-        const F: ["a" | "m" | "c", "aristocrates" | "miliciens" | "clerge"][] = [["a", "aristocrates"], ["m", "miliciens"], ["c", "clerge"]];
-        for (const [c, f] of F) if (eff[c]) jeu.influence[f] = Math.max(0, Math.min(100, jeu.influence[f] + eff[c]! * k));
-      }
-      if (eff.p && dev.actif("peur")) jeu.effrayer(eff.p * k, "Événements");
+      if (dev.actif("influence")) appliquerFactions(jeu.influence, eff, horloge.jour);
+      if (eff.p && dev.actif("peur")) jeu.effrayer(pointsPeur(eff.p, horloge.jour), "Événements");
       horloge.bloquer(cle, false);
     });
   };
@@ -5019,11 +5084,9 @@ function appliquerOption(e: Evenement, i: number): void {
       jeu.stocks[s] -= pris;
       if (pris > 0) jeu.noter("Événements", { [s]: pris });
     }
-    // une flèche = 3,5 points, × l'année (brief événements, proposé)
-    const k = 3.5 * multAnnee(horloge.jour);
-    const F: [keyof typeof eff, "aristocrates" | "miliciens" | "clerge"][] = [["a", "aristocrates"], ["m", "miliciens"], ["c", "clerge"]];
-    for (const [c, f] of F) if (eff[c]) jeu.influence[f] = Math.max(0, Math.min(100, jeu.influence[f] + eff[c]! * k));
-    if (eff.p) jeu.effrayer(eff.p * k, "Événements");
+    // D332 : ce que vaut une flèche est dans src/data/fleches.ts
+    appliquerFactions(jeu.influence, eff, horloge.jour);
+    if (eff.p) jeu.effrayer(pointsPeur(eff.p, horloge.jour), "Événements");
     if (suite?.suite) jeu.suites.push({ id: suite.suite[0], jour: horloge.jour + suite.suite[1] * 30 });
     // s02 rév. 24 : l'option ajoute un objectif juste après celui en cours (« Loger les voyageurs »)
     if (suite?.objectif_ajoute && !(jeu.objAjoutes ??= []).some((x) => x.id === suite.objectif_ajoute)) {
@@ -5141,7 +5204,8 @@ function appliquerOption(e: Evenement, i: number): void {
       }
       horloge.bloquer("suite_choix", true);
       // D300 : la suite attend la fin de la fête d'un objectif que ce choix vient de remplir
-      const suite = (): void => { if (fenetrePrise()) { setTimeout(suite, 250); return; } evenement?.consequence(e, i, it.texte, { effets: it.effets, stocks: delta }, () => horloge.bloquer("suite_choix", false)); };
+      const t0s = performance.now();
+      const suite = (): void => { if (evenement?.ouvert || (objectif?.enFete() && performance.now() - t0s < ATTENTE_FETE_MS)) { setTimeout(suite, 250); return; } evenement?.consequence(e, i, it.texte, { effets: it.effets, stocks: delta }, () => horloge.bloquer("suite_choix", false)); };
       setTimeout(suite, 450);
       return;
     }
@@ -5174,7 +5238,7 @@ function majConsequences(): void {
     // D121 : en partie libre, la fenêtre est réservée aux trois choix critiques ; les autres suites vont dans la cloche
     const e = r.ecran && (jeu.mode !== "libre" || (origine as { critique?: boolean } | undefined)?.critique) ? origine : undefined;
     if (e && r.o !== undefined && horloge.jour < r.jour + CONSEQUENCE_ATTENTE_MAX) {
-      if (evenement?.ouvert || jeu.alerteEvt || fenetreAttend() || agitation() || objectif?.enFete()) continue;
+      if (evenement?.ouvert || jeu.alerteEvt || fenetreAttend() || agitation()) continue;
       jeu.echos = jeu.echos!.filter((x) => x !== r);
       const stocks = appliquerRetour(r);
       jeu.derniereFenetre = horloge.jour;
@@ -5200,7 +5264,7 @@ function texteEffets(effets: Effets, stocks: Record<string, number>): string {
 }
 /** Effets réels d'une suite ; rend les stocks vraiment changés (une perte ne dépasse jamais le stock). */
 function appliquerRetour(r: { effets?: Effets; gain?: Record<string, number>; morts?: number; maladie?: EffetMaladie }): Record<string, number> {
-  const k = 3.5 * multAnnee(horloge.jour), delta: Record<string, number> = {};
+  const delta: Record<string, number> = {};
   if (r.maladie) maladie.appliquer(r.maladie);
   if (r.morts) {
     const n = Math.max(0, Math.min(r.morts, Math.floor(jeu.stocks.population) - 1));
@@ -5209,9 +5273,8 @@ function appliquerRetour(r: { effets?: Effets; gain?: Record<string, number>; mo
     jeu.compterMorts("evenement", n);
     if (n) delta.population = -n;
   }
-  const F: ["a" | "m" | "c", "aristocrates" | "miliciens" | "clerge"][] = [["a", "aristocrates"], ["m", "miliciens"], ["c", "clerge"]];
-  for (const [c, f] of F) if (r.effets?.[c]) jeu.influence[f] = Math.max(0, Math.min(100, jeu.influence[f] + r.effets[c]! * k));
-  if (r.effets?.p) jeu.effrayer(r.effets.p * k, "Événements");
+  appliquerFactions(jeu.influence, r.effets ?? {}, horloge.jour);
+  if (r.effets?.p) jeu.effrayer(pointsPeur(r.effets.p, horloge.jour), "Événements");
   for (const [g, v] of Object.entries(r.gain ?? {})) {
     const s = g as Stock, avant = jeu.stocks[s];
     jeu.stocks[s] = Math.max(0, avant + v);
@@ -6196,7 +6259,7 @@ function carteCible(): CarteCible {
     aRelier: relier !== undefined && !((jeu.contestees ?? []).includes(relier) || !relieesCitadelle().has(relier)) ? undefined : relier,
     possede: (id) => map.statuts.get(id) === "possede" && !(jeu.contestees ?? []).includes(id),
     purifiee: (id) => (jeu.purifiees ?? []).includes(id),
-    fermee: (id) => map.fermees.has(id), biome: (id) => map.fiches[id]?.biome ?? "", voisins: (id) => map.voisinsTerre(id),
+    fermee: (id) => map.fermees.has(id) || (map.statuts.get(id) !== "possede" && !!ageManquant(id)), biome: (id) => map.fiches[id]?.biome ?? "", voisins: (id) => map.voisinsTerre(id),
     // C550 : une bande ne se montre que sur une case découverte ou qui touche le territoire
     bande: (a) => {
       const b = jeu.bataille.bandes.find((x) => x.pv > 0 && x.id === jeu.bandesEcrites?.[a]);
@@ -6565,6 +6628,8 @@ function oublierBandesVues(): void {
   bandesVues.clear();
 }
 let tGlisse = 0, jGlisse = 0;
+/** Distance (px de carte) au-delà de laquelle une bande ne glisse plus jusqu'à sa place : elle y apparaît. */
+const GLISSE_MAX = 120;
 /** Passe « brume » des bandes : ombres qui rôdent, bandes visibles sous les nuages (C521) et leurs flèches, « z z z ». */
 function bandesSurBrume(g: CanvasRenderingContext2D, liste: DispoBande[], annonces: AnnonceBande[], t: number, px: number, jour: number): void {
   dessinerElementsScenario(g, px, t);
@@ -6905,7 +6970,11 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     // sa case) glisse jusqu'à sa place au lieu d'y sauter
     if (b.vers === undefined) {
       const avant = glisseE.get(b.id);
-      if (avant && Math.hypot(avant[0] - x, avant[1] - y) > 0.5) {
+      // contrôle de la 0.0.467 (« troupe_loin », chapitre 4, graine 1) : une bande de lune née au bord de la carte marchait
+      // cachée jusqu'à une région visible ; à l'arrivée, elle glissait depuis sa dernière place vue, à 800 px, pendant plus
+      // d'un mois. Le glissement ne sert qu'à changer de place dans la région : au-delà, elle apparaît sur place en fondu.
+      if (avant && Math.hypot(avant[0] - x, avant[1] - y) > GLISSE_MAX) glisseE.delete(b.id);
+      else if (avant && Math.hypot(avant[0] - x, avant[1] - y) > 0.5) {
         // C535 : à allure de marche (25 px par jour de jeu), plus jamais un saut en 0,2 s
         const dist = Math.hypot(x - avant[0], y - avant[1]);
         const k = Math.min(1, (djGlisse * 25 + dtGlisse * 6) / dist);
@@ -7170,6 +7239,7 @@ function charger(): void {
     effacer();
     nouvellePartie(d.mode, d.mission, d.graine, d.regent);
     menu?.fermer();
+    retirerVoile();
     return;
   }
   const suite = Number(localStorage.getItem("dm_suite") ?? 0) || 0;
@@ -7368,6 +7438,7 @@ function changerIle(mode: "campagne" | "libre", mission: number, lancer = false,
   }
   choisirIle(ile);
   rechargement = true;
+  if (lancer) voileChargement();
   location.reload();
   return true;
 }
@@ -7622,6 +7693,9 @@ requestAnimationFrame(draw);
   animerTaxe: (gain: number) => animerTaxe(gain),
   /** D218 : dernière place dessinée d'une bande (essais du robot). */
   traceBande: (id: number) => traceBandes.get(id),
+  /** D329 : région regardée par une escouade et prix d'exploration (essais). */
+  regard: (tuile: number) => cibleRegard({ tuile }),
+  prixDecouverte: (id: number) => prixDecouverte(id),
   /** D211 : rejouer la fête d'un objectif avec un gain d'or (essais à l'écran). */
   feteOr: (n: number) => objectif?.celebrer([{ picto: "or", quantite: n, cible: ressources?.caseDe("or") ?? null }]),
   /**

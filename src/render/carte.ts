@@ -52,6 +52,7 @@ import { picto, ALPHA_CHOISI } from "./pictos";
 import "./pictos_extra";
 import { Meteo } from "./meteo";
 import { CENDRES_JOURS as CENDRES_JOURS_RUINE } from "../data/batiments";
+import { REGARD } from "../data/regard";
 
 /** Ponts des routes (art/export/ponts.json), en coordonnées 1280 × 720. */
 /** Routes peintes de la carte (art/batiments/routes_carte.json ÷ 2), en coordonnées 1280 × 720. */
@@ -1475,29 +1476,36 @@ export class AnimatedMap {
         g.filter = "none";
         g.restore();
       }
-      // vignette sombre au bord
-      const v = g.createRadialGradient(x, y, r * 0.6, x, y, r);
-      v.addColorStop(0, "rgba(10,8,16,0)");
-      v.addColorStop(1, "rgba(10,8,16,.5)");
-      g.fillStyle = v;
-      g.beginPath();
-      g.arc(x, y, r, 0, Math.PI * 2);
-      g.fill();
-      if (net >= 0.8) {
-        g.strokeStyle = "rgba(255,214,120,.35)";
-        g.lineWidth = 9 * px;
-        g.stroke();
-      }
-      g.strokeStyle = "rgba(16,12,24,.85)";
-      g.lineWidth = 4 * px;
-      g.stroke();
-      g.strokeStyle = "#ffd678";
-      g.lineWidth = 1.3 * px;
-      g.stroke();
+      this.lentille(g, x, y, r, px, net >= 0.8);
       // D89 (Thomas, 2026-12-24 17 h 03 : « une impression de la longue vue sur la citadelle ») : plus de petite longue-vue
       // posée sur la citadelle ; seule la lentille qui fouille la brume se voit
       g.restore();
     }
+  }
+
+  /**
+   * La lentille de la longue-vue des éclaireurs : verre vide, vignette sombre au bord, cerclage sombre et filet d'or.
+   * D329 : la même sert, en plus petit, à l'escouade qui regarde une région cachée.
+   */
+  private lentille(g: CanvasRenderingContext2D, x: number, y: number, r: number, px: number, halo = false): void {
+    const v = g.createRadialGradient(x, y, r * 0.6, x, y, r);
+    v.addColorStop(0, "rgba(10,8,16,0)");
+    v.addColorStop(1, "rgba(10,8,16,.5)");
+    g.fillStyle = v;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+    if (halo) {
+      g.strokeStyle = "rgba(255,214,120,.35)";
+      g.lineWidth = 9 * px;
+      g.stroke();
+    }
+    g.strokeStyle = "rgba(16,12,24,.85)";
+    g.lineWidth = 4 * px;
+    g.stroke();
+    g.strokeStyle = "#ffd678";
+    g.lineWidth = 1.3 * px;
+    g.stroke();
   }
 
   private lc = 0;
@@ -1638,6 +1646,8 @@ export class AnimatedMap {
   baisses = new Map<number, [number, number, number]>();
   /** D215 : prix et secondes avant la prochaine baisse, par région (rempli à chaque image par main.ts). */
   prixAnnonce = new Map<number, { or: number; dans: number }>();
+  /** D329 : régions cachées regardées par une escouade au repos (région regardée → région de l'escouade). */
+  regardes = new Map<number, number>();
   private pieceOr = (() => { const i = new Image(); i.src = __PIECE_OR__; return i; })();
   /** D11 : patrouilles (2 soldats sous la loupe dans la case voisine) et leur étiquette « Explorer ». */
   patrouilles: { id: number; cible: number; x: number; y: number; lx: number; ly: number; rang: number; n: number; avant: number; prix: number }[] = [];
@@ -1747,13 +1757,53 @@ export class AnimatedMap {
    * saute de l'étiquette vers le haut, tourne, retombe un peu et s'efface seule (0,9 s) ; le prix perd 1 avec une
    * légère pulsation, puis l'étiquette s'efface 0,8 s après. Remplace la frontière dorée et le « −1 or » qui montait.
    */
-  private dessinerBaissesPrix(g: CanvasRenderingContext2D, px: number): void {
+  /** D329 : chemin de la lentille dans une région regardée (points sûrs dans la région, gardés par région). */
+  private cheminsLentille = new Map<number, [number, number][]>();
+  private cheminLentille(id: number): [number, number][] {
+    const deja = this.cheminsLentille.get(id);
+    if (deja) return deja;
+    const f = this.fiches[id], R = Math.min(this.largeurCase() * 0.55, 56), pts: [number, number][] = [];
+    for (let k = 0; k < 48; k++) {
+      const a = (k / 48) * Math.PI * 2;
+      // une boucle en huit, plus large que haute, qui garde le centre libre pour le prix
+      let r = R;
+      let x = f.x + Math.sin(a) * r, y = f.y + Math.sin(2 * a) * r * 0.42 + 6;
+      while (r > 6 && this.regionAt(x, y) !== id) { r *= 0.85; x = f.x + Math.sin(a) * r; y = f.y + Math.sin(2 * a) * r * 0.42 + 6; }
+      pts.push([x, y]);
+    }
+    this.cheminsLentille.set(id, pts);
+    return pts;
+  }
+  /**
+   * D329 : lentille de longue-vue qui se promène lentement sur la région regardée, par-dessus la brume : un verre teinté
+   * avec un reflet, cerclé de laiton. Elle ne dévoile rien (la brume reste), elle dit seulement « on regarde là ».
+   */
+  private dessinerLongueVue(g: CanvasRenderingContext2D, px: number, t: number): void {
+    for (const [id] of this.regardes) {
+      if (!this.hidden.has(id) || !this.fiches[id]) continue;
+      const pts = this.cheminLentille(id), n = pts.length;
+      const u = (((t + id * 1.7) / REGARD.tour) % 1) * n, i = Math.floor(u), q = u - i;
+      const [ax, ay] = pts[i % n], [bx, by] = pts[(i + 1) % n];
+      const x = ax + (bx - ax) * q, y = ay + (by - ay) * q;
+      // Thomas (30/12 16 h 04 : « Fait passer la lentille en transparence à travers les nuages, et vérifie que c'est la
+      // même lentille en plus petite ») : la lentille des éclaireurs, plus petite, à demi fondue dans la brume ; le
+      // verre reste vide (rien de la région ne se dévoile)
+      const r = this.largeurCase() * 0.2 * REGARD.taille;
+      g.save();
+      g.globalAlpha = REGARD.opacite;
+      this.lentille(g, x, y, r, px);
+      g.restore();
+    }
+  }
+
+  private dessinerBaissesPrix(g: CanvasRenderingContext2D, px: number, dessusBrume = false): void {
     const t = performance.now() / 1000; // même horloge que main.ts quand il note une baisse
     for (const [id, [t0]] of this.baisses) if (t - t0 > 2.2 || t < t0) this.baisses.delete(id);
     const ids = new Set<number>([...this.prixAnnonce.keys(), ...this.baisses.keys()]);
     const img = this.pieceOr, ok = img.complete && img.naturalWidth > 0, fw = ok ? img.naturalWidth / 16 : 0;
     for (const id of ids) {
-      if (this.hidden.has(id)) continue;
+      // D329 : le prix d'une région cachée regardée se dessine par-dessus la brume, à la même place que pour revendiquer
+      if (this.hidden.has(id) !== dessusBrume || (dessusBrume && !this.regardes.has(id))) continue;
       const f = this.fiches[id];
       if (!f) continue;
       const an = this.prixAnnonce.get(id), b = this.baisses.get(id);
@@ -3396,6 +3446,8 @@ export class AnimatedMap {
     }
     // dans la brume, seulement des ombres d'ennemis qui rôdent (dessinées par-dessus le brouillard)
     this.dessinerTroupes?.(g, px, t, "brume");
+    this.dessinerLongueVue(g, px, t);
+    this.dessinerBaissesPrix(g, px, true);
     this.dessinerConso(g, px);
     if (this.selected !== null) {
       const f = this.fiches[this.selected];
