@@ -176,6 +176,15 @@ export function peintureCitadelle(tuile: number, citadelle: number, maisons: num
   return gen;
 }
 
+/** D361 : centre peint de la citadelle (le donjon, au milieu de ses braseros), en coordonnées de carte. */
+export function centrePeint(nom: string): [number, number] | null {
+  const m = META.images[nom];
+  if (!m) return null;
+  const br = m.lumieres.filter((l) => l[2] === "brasero");
+  if (br.length) return [br.reduce((a, l) => a + l[0], 0) / br.length, br.reduce((a, l) => a + l[1], 0) / br.length];
+  return [m.x + m.w / 2, m.y + m.h / 2];
+}
+
 /** Dessine les groupes construits, en coordonnées de carte (sous le brouillard et la nuit). */
 export function dessinerBatiments(g: CanvasRenderingContext2D, noms: Iterable<string>, jachere?: Set<string>, hiver = 0, enCours?: Map<string, number>): void {
   for (const nom of noms) {
