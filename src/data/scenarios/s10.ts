@@ -55,7 +55,7 @@ export const S10: Scenario = {
         ["Payer chaque dénonciation", { or: 5 }, { m: 1, p: 1 }, { maladie: { trouver: 9 }, retour: { jours: [3, 6], ecran: true, texte: "Vous avez payé vingt-deux dénonciations. Neuf personnes étaient malades. Les treize autres allaient bien, mais s'étaient fâchées avec un voisin." } }],
         ["Envoyer la guérisseuse frapper aux portes", {}, { c: 1 }, { maladie: { trouver: 2, remedes: -2 }, retour: { jours: [5, 10], texte: "La guérisseuse Hersende a frappé à toutes les portes, un remède à la main. Sept familles lui ont montré leur malade." } }],
         ["Refuser la liste", {}, { m: -1 }, { mystere: { issues: [
-          { effets: { p: 1 }, morts: 1, texte: "Vous avez refusé la liste. Une famille a caché son malade jusqu'à sa mort, et toute la rue a peur." },
+          { effets: { p: 2 }, texte: "Vous avez refusé la liste. Une famille cloue ses volets pour cacher un malade, et toute la rue a peur." },
           { effets: { p: -2 }, maladie: { trouver: 1 }, texte: "Vous avez refusé la liste. Une famille est venue vous montrer son malade, parce que vous ne payez pas ceux qui dénoncent." },
         ] } }],
       ],

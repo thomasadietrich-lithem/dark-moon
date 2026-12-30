@@ -4506,11 +4506,13 @@ function combats(): void {
   // cases à vous attaquées (Thomas, 2026-12-17) : une bande s'y tient → production en pause, frontière qui clignote ;
   // C505 (Thomas, 2026-12-21 19 h 25 : « si une case tombe on a un mort ») : chaque case qui tombe tue un habitant
   // (compté parmi les villageois morts : fantôme, stèle, étoiles de fin), avec une ligne dans la cloche
-  const caseTombee = (): void => {
+  const caseTombee = (t: number): void => {
     if (jeu.stocks.population > 0) jeu.stocks.population -= 1;
     jeu.mortsAlerte += 1;
     jeu.mortsMission += 1;
     jeu.compterMorts("region_tombee", 1);
+    // D321 : la mort se voit sur la région tombée
+    map.gains.push({ picto: "tombe", quantite: -1, mort: true, t0: performance.now() / 1000, x: map.fiches[t].x, y: map.fiches[t].y });
     ressources?.morts(1);
     son.jouer("mort_villageois");
   };
@@ -4538,7 +4540,7 @@ function combats(): void {
       jeu.feux[id] = { debut: horloge.jour, duree: FEU_DUREE + 5 * niv };
       jeu.effrayer(peurRegionPerdue(), "Régions perdues");
       const avant = jeu.mortsMission;
-      caseTombee();
+      caseTombee(id);
       // D131 : le feu d'une attaque écrite (feu_limite) prend même sous garde ; son mort est imposé, il ne coûte ni étoile ni succès
       if (jeu.feuLimite !== undefined) jeu.mortsImposes = (jeu.mortsImposes ?? 0) + Math.max(0, jeu.mortsMission - avant);
       jeu.contestees = jeu.contestees.filter((x) => x !== id);
@@ -4555,7 +4557,7 @@ function combats(): void {
         if (!(jeu.perdues ??= []).includes(id)) jeu.perdues.push(id);
         jeu.chantiers = jeu.chantiers.filter((c) => c.tuile !== id);
         jeu.effrayer(peurRegionPerdue(), "Régions perdues");
-        caseTombee();
+        caseTombee(id);
         if (jeu.batiments.has(id)) {
           jeu.feux[id] = { debut: horloge.jour, duree: FEU_DUREE + 5 * niv };
           journal.ajouter("alerte", tr("Région tombée"), tr("Un habitant est mort, les bâtiments brûlent."));

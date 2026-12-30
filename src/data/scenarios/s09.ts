@@ -19,13 +19,13 @@ export const S09: Scenario = {
   regions_visibles: [47, 58, MAISON, 11, 55, 16, 10, 15, 24, 29, 9],
   regions_fermees: [],
   // la citadelle est au bout de la vallée : le chemin des landes est déjà à vous
-  cases_depart: [{ region: 58, niveau: 1 }, { region: 11, niveau: 0 }, { region: 55, niveau: 0 }, { region: 16, niveau: 1 }, { region: 10, niveau: 1 }, { region: 15, niveau: 1 }],
+  cases_depart: [{ region: 58, niveau: 1 }, { region: 11, niveau: 0 }, { region: 55, niveau: 0 }, { region: 16, niveau: 1 }, { region: 10, niveau: 2 }, { region: 15, niveau: 1 }],
   paix_jours: 40, contact_jours: 40, bandes_max: [[0, 2], [1, 3]], plafond_cranes: [[0, 2], [1, 3]], surprises_max: 2, foyers: [50, 46],
   recherches_bloquees: { ids: ["age4"] },
   maladie: {
-    infectees: [{ region: 16 }, { region: 10 }], landes: [4, 42], remedes: 3, duree_remede: 60,
+    infectees: [{ region: 16 }], landes: [4, 42], remedes: 3, duree_remede: 60,
     maison_soins: { region: MAISON },
-    recolte_lente: true, rythme: { mort: 80, contagion: 90, max: 4 }, apparitions: { premier: 50, tousLes: [45, 70], max: 4 },
+    recolte_lente: true, rythme: { mort: 80, contagion: 90, max: 4 }, apparitions: { premier: 30, tousLes: [45, 70], max: 4 },
   },
   objectifs: [
     { id: "maison", texte: "Bâtir la maison de soins entre les deux bras de la rivière", categorie: "eco", mesure: { type: "maison_soins", region: MAISON }, action_attendue: "construction" },

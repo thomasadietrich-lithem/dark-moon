@@ -20,7 +20,7 @@ export const S08: Scenario = {
   regions_fermees: PLAINE.regions_fermees,
   cases_depart: [{ region: 6, niveau: 1 }, { region: 7, niveau: 1 }],
   // D321 (AUDIT, 30/12) : un joueur lent perdait ses terres avant d'avoir une escouade
-  paix_jours: 90, contact_jours: 60, bandes_max: [[0, 2], [6, 3]], plafond_cranes: [[0, 2], [2, 3]], surprises_max: 2, foyers: [8, 17],
+  paix_jours: 90, contact_jours: 60, bandes_max: [[0, 2], [6, 3]], plafond_cranes: [[0, 1], [5, 2], [10, 3]], surprises_max: 2, foyers: [8, 17],
   recherches_bloquees: { ids: ["age4"] },
   maladie: {
     infectees: VILLAGES.map((region) => ({ region })), landes: [23, 47], remedes: 3,

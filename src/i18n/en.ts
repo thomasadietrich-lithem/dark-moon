@@ -2829,7 +2829,7 @@ export const EN: Record<string, string> = {
   "Envoyer la guérisseuse frapper aux portes": "Send the healer to knock on doors",
   "La guérisseuse Hersende a frappé à toutes les portes, un remède à la main. Sept familles lui ont montré leur malade.": "Hersende the healer knocked on every door, a remedy in her hand. Seven families showed her their sick.",
   "Refuser la liste": "Refuse the list",
-  "Vous avez refusé la liste. Une famille a caché son malade jusqu'à sa mort, et toute la rue a peur.": "You refused the list. One family hid its sick until death came, and the whole street is afraid.",
+  "Vous avez refusé la liste. Une famille cloue ses volets pour cacher un malade, et toute la rue a peur.": "You refused the list. One family nails its shutters closed to hide a sick relative, and the whole street is afraid.",
   "Vous avez refusé la liste. Une famille est venue vous montrer son malade, parce que vous ne payez pas ceux qui dénoncent.": "You refused the list. One family came to show you its sick, because you do not pay those who inform.",
   "La foule veut brûler la maison de soins. Le petit Colin sonne sa cloche à la fenêtre pour dire qu'il y a du monde dedans.": "The crowd wants to burn the house of care. Little Colin rings his bell at the window to say that there are people inside.",
   "Laisser passer la foule": "Let the crowd through",
