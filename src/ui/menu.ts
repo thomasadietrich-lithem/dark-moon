@@ -1163,7 +1163,7 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause, s.place)}
       accordoui: () => (this.actions.statistiques?.choisir("yes", true), this.montrer("menu")),
       accordnon: () => (this.actions.statistiques?.choisir("no", true), this.montrer("menu")),
       effacerok: () => {
-        for (const k of ["dm_campagne", "dm_campagne2", "dm_campagne2_branches", "dm_campagne_gagnees", "dm_etoiles"]) localStorage.removeItem(k);
+        for (const k of ["dm_campagne", "dm_campagne2", "dm_c2_gagnees", "dm_campagne_gagnees", "dm_etoiles"]) localStorage.removeItem(k);
         this.actions.toast(tr("Progression effacée."));
         this.montrer("prm");
       },

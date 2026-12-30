@@ -88,10 +88,10 @@ test("chapitre 5 : la Peur cache les malades ; l'escouade ou l'enquête les trou
 
 test("les chapitres de la campagne 2 suivent la campagne 1 sans s'y mêler", () => {
   assert.deepEqual(chapitreDe(MISSIONS.length), { campagne: 1, chapitre: 5 });
-  assert.deepEqual(chapitreDe(6), { campagne: 2, chapitre: 1 });
+  assert.deepEqual(chapitreDe(6), { campagne: 2, chapitre: 3 });
   assert.equal(missionSuivante(MISSIONS.length), 0);
   assert.equal(missionSuivante(6), 7);
-  assert.equal(missionSuivante(5 + CAMPAGNE_2.length), 0);
+  assert.equal(missionSuivante(10), 0);
   assert.equal(scenarioDe("campagne", 8).id, "s08");
 });
 

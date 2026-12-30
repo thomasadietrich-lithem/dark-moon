@@ -23,6 +23,8 @@ Z=[(62,128,8,'village','N'),(150,72,0,'landes','N'),(130,248,14,'ble','O'),(222,
    (330,262,4,'marais','E'),(392,82,10,'foret','N'),(424,252,6,'jumeaux','E'),(486,82,-2,'collines','N'),(516,196,12,'greniers','E'),
    (78,52,0,'foret','N'),(255,40,6,'collines','N'),(322,60,-6,'landes','N'),(548,60,-4,'landes','N'),
    (40,250,-4,'foret','O'),(205,310,-2,'landes','O'),(372,322,4,'lac','E'),(470,318,0,'collines','E'),(556,270,-8,'ble','E')]
+# ordre des chapitres (D326) : tronc 1 à 7, puis 8 au sud et 9 au nord, puis 10
+Z=[Z[i] for i in (0,1,2,3,5,4,6,7,8,9)]+Z[10:]
 d=np.stack([np.hypot(X-x,Y-y)-p for x,y,p,_,_ in Z])
 cote={'N':nord,'O':~nord&ouest,'E':~nord&~ouest}
 for k,z in enumerate(Z): d[k][~cote[z[4]]]=1e4
