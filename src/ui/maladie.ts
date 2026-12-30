@@ -13,6 +13,7 @@ import {
 } from "../core/maladie";
 import { RenduMaladie, type CarteMaladie } from "../render/maladie";
 import { picto } from "../render/pictos";
+import { incendierRegion } from "../render/brulage";
 import type { Choix } from "./radial";
 
 export interface Outils {
@@ -205,6 +206,7 @@ export class Maladie {
         (j.cendres ??= {})[id] = this.o.jour();
         j.effrayer(MALADIE.peurBruler, "Le mal des ardents");
         this.o.sonner("alarme");
+        incendierRegion(id); // D308
       },
     });
     return l;

@@ -12,6 +12,7 @@ import { surOuverture } from "./ui/panneaux";
 import { jourMeteo, meteoDu } from "./core/meteo";
 import { ECART_LUNE } from "./data/meteo";
 import { TELEPHONE } from "./data/interface";
+import { dessinerBrulages } from "./render/brulage";
 import { modeTelephone, zonesSures } from "./ui/ecran";
 import { installerHabillage } from "./ui/habillage";
 import { dessinerFeu } from "./render/feu";
@@ -6816,6 +6817,8 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       }
     }
   }
+  // D308 : régions brûlées par le joueur (maladie), qui flambent puis retombent en cendres
+  if (couche === "sol") dessinerBrulages(g, t, centre, (id, x, y) => map.regionAt(x, y) === id, map.largeurCase());
   const [cxC, cyC] = centre(map.citadelle);
   if (couche === "sol" && assieges.length) fumeeCombat(g, cxC, cyC - 4, 40, t, true, map.citadelle);
   // vie de la citadelle : des habitants vont et viennent, et rentrent la nuit ou pendant un siège
