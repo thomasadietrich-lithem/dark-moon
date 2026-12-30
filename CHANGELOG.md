@@ -1,6 +1,7 @@
 # Journal des versions
 
-## Prochain export
+## 0.0.467
+- D329 : longue-vue : une escouade au repos à côté d'une région cachée fait baisser son prix d'exploration (1 or tous les 3 jours, jamais sous 2), avec la lentille des éclaireurs en plus petit.
 - D300 (réglage) : une fenêtre attend la fête de l'objectif 4 s au plus ; les suites différées d'un choix n'attendent plus la fête (elles faisaient perdre « Insomnie »).
 - D332 : une flèche d'Influence vaut toujours la même baisse (5, 12, 20 points, puis 24, 28, 32) ; colonnes Factions et Peur élargies pour trois flèches ; contrôle « fleches_mensongeres ».
 - D315 (parties libres, STORY TELLING) : les lieux visés par un objectif tiennent compte de l'âge (236 parties sur 3 000 étaient impossibles, 0 après) ; une partie enregistrée avant la règle garde son objectif en cours faisable.
