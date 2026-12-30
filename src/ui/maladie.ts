@@ -174,13 +174,13 @@ export class Maladie {
       picto: "volets", nom: tr("Malades cachés"), detail: tr("Faites baisser la Peur, ou envoyez une escouade ici pour trouver les malades."), duree: 0, sansDuree: true, prix: {}, bloque: tr("Volets fermés"), gris: true, valider: () => undefined,
     }];
     // D335 (Thomas, 30/12) : les deux gestes se montrent dès le début, grisés avec la raison tant que le village est fermé
-    const n = prixSoin(m, id), manque = m.remedes < n, attente = this.ferme(id) ? tr("Le village n'ouvre pas encore") : undefined;
+    const n = prixSoin(m, id), manque = m.remedes < n, attente = this.ferme(id) ? tr("Le village n'ouvre pas encore") : !this.aPortee(id) ? tr("Revendiquez une région voisine") : undefined;
     const l: Choix[] = [{
       picto: "remede", nom: tr("Soigner"), detail: tr(m.dureeRemede > 0 ? "Protégée deux mois." : "Guérie pour de bon."),
       duree: 0, sansDuree: true, prix: {}, action: tr("Soigner"), remedes: { n, a: m.remedes },
       bloque: attente ?? (manque ? tr("Pas assez de remèdes") : undefined), gris: manque || !!attente,
       valider: () => {
-        if (this.ferme(id) || !soigner(m, id, this.o.jour())) return;
+        if (this.ferme(id) || !this.aPortee(id) || !soigner(m, id, this.o.jour())) return;
         if (!this.aNous(id)) {
           delete j.bataille.corruption[id];
           this.o.rallier(id, this.village(id)?.habitants ?? 0);
@@ -195,7 +195,7 @@ export class Maladie {
       picto: "incendie", nom: tr("Brûler"), detail: tr("Tout y est détruit. La Peur monte fortement."),
       duree: 0, sansDuree: true, prix: {}, sansPrix: true, action: tr("Brûler"), bloque: attente, gris: !!attente,
       valider: () => {
-        if (this.ferme(id) || !bruler(m, id)) return;
+        if (this.ferme(id) || !this.aPortee(id) || !bruler(m, id)) return;
         const b = j.batiments.get(id);
         if (b && b.niveau > 0) (j.ruines ??= {})[id] = b.niveau;
         j.batiments.delete(id);

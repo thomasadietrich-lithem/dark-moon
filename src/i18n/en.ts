@@ -2850,7 +2850,6 @@ export const EN: Record<string, string> = {
   "Vous avez tiré les noms au sort. Un enfant et un carrier sont morts, et leurs familles disent que vous avez triché.": "You drew names by lot. A child and a quarryman died, and their families say you cheated.",
   "Le remède ne dure pas": "The Remedy Does Not Last",
   "Un remède protège maintenant une région pendant deux mois : un sablier vert-jaune y montre le temps qui reste. Ensuite, la région peut retomber malade.": "A remedy now protects a region for two months: a yellow-green hourglass on it shows the time left. After that, the region may fall ill again.",
-  "Revendiquez une région voisine pour agir ici.": "Claim a neighbouring region to act here.",
   "Fermée": "Closed",
   "Infectée": "Infected",
   "Des squelettes se réveillent": "Skeletons awake",

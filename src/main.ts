@@ -2015,11 +2015,9 @@ function jeuTap(mx: number, my: number): void {
   if (map.hidden.has(id)) return radial.proposer(sx, sy, fin(choixExplorer(id)), { x: cam.rx, y: cam.ry, w: cam.rw, h: cam.rh });
   // D233 : lande à mandragore, et village infecté qui n'est pas encore à vous
   if (maladie.estLande(id) || (maladie.infectee(id) && map.statuts.get(id) !== "possede")) {
-    const l = maladie.infectee(id) && !map.toucheTerritoire(id) ? [] : choixPour(id).map(fin);
-    if (!l.length) {
-      if (maladie.infectee(id)) toast(tr("Revendiquez une région voisine pour agir ici."), id);
-      return map.select(null);
-    }
+    // D335 (Thomas, 30/12) : la roue s'ouvre dès le début, même loin de nos terres ; ses boutons gris disent pourquoi
+    const l = choixPour(id).map(fin);
+    if (!l.length) return map.select(null);
     radial.source = () => (map.selected === id ? choixPour(id).map(fin) : []);
     return ouvrirRoue(id, sx, sy, l);
   }
