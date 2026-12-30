@@ -37,6 +37,8 @@ export interface EtatMaladie {
   dureeRemede: number;
   /** Régions du jour des rechutes (chapitre 3). */
   rechutees: number[];
+  /** Villages à barrière qui ont déjà rejoint le royaume : perdus ensuite, ils se reprennent comme une autre région. */
+  ouverts?: number[];
   /** Prochaine apparition spontanée du mal. */
   prochaine?: number;
   /** Morts du mal pendant le mois en cours (onglet Population). */

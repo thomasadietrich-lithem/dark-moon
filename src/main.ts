@@ -1221,6 +1221,8 @@ function ageManquant(id: number): number {
   return a > jeu.age ? a : 0;
 }
 function tropTot(id: number): string | undefined {
+  // C2 ch. 1 : Corvaux rejoint le royaume par son événement, on ne le revendique pas avant
+  if (maladie.ferme(id)) return tr("Barrière fermée");
   const a = ageManquant(id);
   return a ? tr("Exploitable à l'âge {n}").replace("{n}", ROMAIN_AGE[a]) : undefined;
 }
@@ -4884,6 +4886,11 @@ const fenetresOuvertes: { jour: number; id: string; lune: boolean }[] = [];
 /** Lance un événement du scénario : pause, fenêtre, puis coûts, effets et suite de l'option choisie. */
 /** D300 : événements qui attendent la fin de la fête d'un objectif. */
 const evtDiffere = new Set<string>();
+/**
+ * Une fenêtre différée ne s'ouvre ni pendant la fête, ni par-dessus une autre fenêtre : celle du dessous disparaissait, son
+ * choix ne revenait jamais et le temps restait arrêté (C2 ch. 1, graine 66, jour 158 : « La barrière » et « Le grain des réserves »).
+ */
+const fenetrePrise = (): boolean => !!objectif?.enFete() || !!evenement?.ouvert;
 function lancerEvenement(id: string, sur: string, alerte?: { debut: number; duree: number }, force = false): void {
   const e = SC.evenements.find((x) => x.id === id) ?? SC.lunes_sang?.find((x) => x.id === id) ?? evInfluence(id) ?? (id === EV_GATEE.id ? EV_GATEE : undefined) ?? evCommun(id) ?? secretDe(id)?.evenement;
   if (!e || jeu.evenementsFaits.includes(id) || !evenement) return;
@@ -4891,7 +4898,13 @@ function lancerEvenement(id: string, sur: string, alerte?: { debut: number; dure
   if (objectif?.enFete()) {
     if (!evtDiffere.has(id)) {
       evtDiffere.add(id);
-      const reessayer = () => { if (objectif?.enFete()) { window.setTimeout(reessayer, 250); return; } evtDiffere.delete(id); lancerEvenement(id, sur, alerte, force); };
+      const partie = numeroPartie;
+      const reessayer = () => {
+        if (partie !== numeroPartie) { evtDiffere.delete(id); return; }
+        if (fenetrePrise()) { window.setTimeout(reessayer, 250); return; }
+        evtDiffere.delete(id);
+        lancerEvenement(id, sur, alerte, force);
+      };
       window.setTimeout(reessayer, 250);
     }
     return;
@@ -4956,7 +4969,7 @@ function reagir(e: Evenement, i: number, sur: string): void {
   const cle = "reac:" + r.id;
   horloge.bloquer(cle, true);
   const montrer = (): void => {
-    if (objectif?.enFete()) { window.setTimeout(montrer, 250); return; } // D300 : après la fête de l'objectif
+    if (fenetrePrise()) { window.setTimeout(montrer, 250); return; } // D300 : après la fête de l'objectif
     const ev: Evenement = { id: "r_" + r.id, t: r.t, th: r.th, ty: "R", tx: r.tx, o: [[r.bouton, {}, {}]], usure: r.usure, gravure: r.gravure };
     evenement!.ouvrir(ev, sur, () => {
       const eff = r.effets ?? {};
@@ -5131,7 +5144,7 @@ function appliquerOption(e: Evenement, i: number): void {
       }
       horloge.bloquer("suite_choix", true);
       // D300 : la suite attend la fin de la fête d'un objectif que ce choix vient de remplir
-      const suite = (): void => { if (objectif?.enFete()) { setTimeout(suite, 250); return; } evenement?.consequence(e, i, it.texte, { effets: it.effets, stocks: delta }, () => horloge.bloquer("suite_choix", false)); };
+      const suite = (): void => { if (fenetrePrise()) { setTimeout(suite, 250); return; } evenement?.consequence(e, i, it.texte, { effets: it.effets, stocks: delta }, () => horloge.bloquer("suite_choix", false)); };
       setTimeout(suite, 450);
       return;
     }

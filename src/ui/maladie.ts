@@ -173,7 +173,7 @@ export class Maladie {
     if (inf.cachee) return [{
       picto: "volets", nom: tr("Malades cachés"), detail: tr("Faites baisser la Peur, ou envoyez une escouade ici pour trouver les malades."), duree: 0, sansDuree: true, prix: {}, bloque: tr("Volets fermés"), gris: true, valider: () => undefined,
     }];
-    if (!this.aNous(id) && this.village(id)?.barriere) return [{
+    if (this.ferme(id)) return [{
       picto: "volets", nom: tr("Barrière fermée"), detail: tr("Ce village infecté n'ouvre à personne pour l'instant."), duree: 0, sansDuree: true, prix: {}, bloque: tr("Barrière fermée"), gris: true, valider: () => undefined,
     }];
     const n = prixSoin(m, id), manque = m.remedes < n;
@@ -213,6 +213,8 @@ export class Maladie {
   }
 
   private village(id: number) { return this.o.reglage()?.villages?.find((v) => v.region === id); }
+  /** Village dont la barrière est encore fermée : ni soigné, ni brûlé, ni revendiqué. */
+  ferme(id: number): boolean { return !!this.village(id)?.barriere && !this.aNous(id) && !this.etat?.ouverts?.includes(id); }
   infectee(id: number): boolean { return infectee(this.etat, id); }
   /** Une région malade se soigne si elle est à vous, ou si elle touche vos terres. */
   aPortee(id: number): boolean { return this.aNous(id) || this.o.carte.toucheTerritoire(id); }
@@ -287,6 +289,7 @@ export class Maladie {
     if (e.montrer !== undefined) { this.o.carte.setHidden(e.montrer, false); this.o.regarder(e.montrer); }
     if (e.rejoindre !== undefined && !this.aNous(e.rejoindre)) {
       this.o.carte.setHidden(e.rejoindre, false);
+      (m.ouverts ??= []).push(e.rejoindre);
       delete j.bataille.corruption[e.rejoindre];
       this.o.rallier(e.rejoindre, this.village(e.rejoindre)?.habitants ?? 0);
       this.o.regarder(e.rejoindre);
