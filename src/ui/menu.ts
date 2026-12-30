@@ -164,6 +164,10 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .fond{position:absolute;inset:0;background:rgba(12,11,18,.86)}
 /* menu principal : nuit bleue, halo derrière la lune, étoiles fines (icône D1, 2026-12-18) */
 .m5:not(.jeu) .fond{background:radial-gradient(circle at 24% 38%,rgba(120,150,215,.30),rgba(60,85,150,.10) 22%,transparent 40%),linear-gradient(170deg,#0c1430,#1e2a4a)}
+/* D327 : ciel vert maladif des écrans de la Campagne 2, en fondu sur la nuit bleue */
+.m5 .fond{isolation:isolate}
+.m5 .fond .ciel{position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .9s;background:radial-gradient(circle at 24% 38%,rgba(205,215,110,.22),rgba(130,145,60,.10) 22%,transparent 40%),linear-gradient(170deg,#191f0e,#454f26)}
+.m5.vert:not(.jeu) .fond .ciel{opacity:1}
 .m5:not(.jeu) .fond:before{content:"";position:absolute;inset:0;opacity:.7;background-image:radial-gradient(1px 1px at 8% 12%,#fff,transparent),radial-gradient(1px 1px at 33% 6%,#fff,transparent),radial-gradient(1px 1px at 4% 45%,#dfe6ff,transparent),radial-gradient(1px 1px at 40% 30%,#fff,transparent),radial-gradient(1px 1px at 90% 9%,#fff,transparent),radial-gradient(1px 1px at 12% 74%,#dfe6ff,transparent),radial-gradient(1px 1px at 47% 82%,#fff,transparent),radial-gradient(1px 1px at 72% 88%,#dfe6ff,transparent),radial-gradient(1px 1px at 60% 4%,#fff,transparent),radial-gradient(1px 1px at 97% 52%,#fff,transparent),radial-gradient(1px 1px at 26% 92%,#fff,transparent),radial-gradient(1px 1px at 82% 30%,#dfe6ff,transparent)}
 .m5 .lunec{width:134px;height:134px;margin-bottom:14px;filter:drop-shadow(0 0 22px rgba(170,195,255,.35))}
 .m5.jeu .fond{background:rgba(12,11,18,.62)}
@@ -560,6 +564,7 @@ export class Menu {
     fond.className = "fond";
     this.sc.className = "sc";
     this.root.append(fond, this.sc);
+    fond.appendChild(document.createElement("div")).className = "ciel";
     this.decor = new DecorMenu(fond);
     document.body.append(this.root);
     window.addEventListener("resize", () => this.echelle());
@@ -816,6 +821,10 @@ export class Menu {
     this.ecran = e;
     const jeu = e === "pause" || e === "fin" || ((e === "prm" || e === "conf") && this.retourPrm === "pause") || (e === "bug" && this.retourBug === "pause");
     this.root.classList.toggle("jeu", jeu);
+    // D327 : le fond vert ne sert qu'à la Campagne 2 (sa carte, et le choix du régent ouvert depuis elle)
+    const vert = e === "campagne2" || (e === "regent" && this.depart?.retour === "campagne2");
+    this.root.classList.toggle("vert", vert);
+    this.decor.teindre(vert ? "vert" : "nuit");
     // D24/D31 : le décor arrive plan par plan à l'ouverture, puis glisse d'un écran à l'autre (fondu, 18 px, 0,9 s)
     if (!jeu) {
       this.root.classList.add("on");

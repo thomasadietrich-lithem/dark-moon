@@ -5,12 +5,18 @@
  */
 
 const N = 6;
-const LOIN = [36, 48, 84], PRES = [4, 6, 14];
+
+/** Teinte des collines : la nuit bleue partout, le vert maladif pour la Campagne 2 (D327, Thomas, 30/12 12 h 17). */
+export type Teinte = "nuit" | "vert";
+const TEINTES: Record<Teinte, { loin: number[]; pres: number[]; brume: string }> = {
+  nuit: { loin: [36, 48, 84], pres: [4, 6, 14], brume: "150,170,215" },
+  vert: { loin: [68, 80, 42], pres: [10, 13, 5], brume: "205,215,130" },
+};
 
 /** Dessine les plans dont l'alpha est > 0 (dec = glissement latéral, 0 au repos). */
-function dessiner(cv: HTMLCanvasElement, alpha: number[], dec = 0, brume = 1, graine = 7): void {
+function dessiner(cv: HTMLCanvasElement, alpha: number[], teinte: Teinte, dec = 0, brume = 1, graine = 7): void {
   const g = cv.getContext("2d")!;
-  const W = cv.width, H = cv.height;
+  const W = cv.width, H = cv.height, { loin, pres, brume: voile } = TEINTES[teinte];
   g.clearRect(0, 0, W, H);
   let s = graine;
   const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -33,7 +39,7 @@ function dessiner(cv: HTMLCanvasElement, alpha: number[], dec = 0, brume = 1, gr
       (u: number) => 0.7 * bosse(u, 0.05, 0.25) + 0.9 * bosse(u, 0.98, 0.2) + 0.2 * Math.sin(u * 6 + ph[1]) - 0.3,
     ];
     const Y = (x: number) => base - amp * 1.4 * FORME[k]((x + px) / W);
-    const col = mix(LOIN, PRES, Math.pow(t, 0.7));
+    const col = mix(loin, pres, Math.pow(t, 0.7));
     g.fillStyle = col;
     g.beginPath();
     g.moveTo(0, H);
@@ -65,8 +71,8 @@ function dessiner(cv: HTMLCanvasElement, alpha: number[], dec = 0, brume = 1, gr
     }
     if (brume && k < N - 1) {
       const gy = g.createLinearGradient(0, base - amp * 0.2, 0, base + H * 0.1);
-      gy.addColorStop(0, "rgba(150,170,215,0)");
-      gy.addColorStop(1, `rgba(150,170,215,${0.14 * (1 - t) * brume})`);
+      gy.addColorStop(0, `rgba(${voile},0)`);
+      gy.addColorStop(1, `rgba(${voile},${0.14 * (1 - t) * brume})`);
       g.fillStyle = gy;
       g.fillRect(0, base - amp, W, H * 0.25);
     }
@@ -80,7 +86,11 @@ const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 0.5 - 0.5 * Math.cos(Math
 export class DecorMenu {
   readonly cv = document.createElement("canvas");
   private ois = document.createElement("canvas");
-  private calques: HTMLCanvasElement[] = [];
+  private calques: Partial<Record<Teinte, HTMLCanvasElement[]>> = {};
+  private teinte: Teinte = "nuit";
+  private avant: Teinte = "nuit";
+  /** Passage d'une teinte à l'autre, de 0 (l'ancienne) à 1 (la nouvelle). */
+  private fondu = 1;
   private taille = "";
   private alpha = [1, 1, 1, 1, 1, 1];
   private dec = 0;
@@ -105,32 +115,52 @@ export class DecorMenu {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const W = Math.max(1, Math.round(r.width * dpr)), H = Math.max(1, Math.round(r.height * dpr));
     const cle = `${W}x${H}`;
-    if (cle === this.taille) return;
-    this.taille = cle;
-    for (const c of [this.cv, this.ois]) { c.width = W; c.height = H; }
-    this.calques = [];
+    if (cle !== this.taille) {
+      this.taille = cle;
+      for (const c of [this.cv, this.ois]) { c.width = W; c.height = H; }
+      this.calques = {};
+    }
+    this.peindre(this.teinte, W, H);
+    if (this.fondu < 1) this.peindre(this.avant, W, H);
+  }
+
+  /** Peint une fois les six plans d'une teinte, puis les garde. */
+  private peindre(teinte: Teinte, W: number, H: number): void {
+    if (this.calques[teinte]) return;
+    const plans: HTMLCanvasElement[] = [];
     for (let k = 0; k < N; k++) {
       const c = document.createElement("canvas");
       c.width = Math.ceil(W * 1.25);
       c.height = H;
       const a = [0, 0, 0, 0, 0, 0];
       a[k] = 1;
-      dessiner(c, a);
-      this.calques.push(c);
+      dessiner(c, a, teinte);
+      plans.push(c);
     }
+    this.calques[teinte] = plans;
   }
 
   private poser(): void {
     this.preparer();
     const g = this.cv.getContext("2d")!;
     g.clearRect(0, 0, this.cv.width, this.cv.height);
-    this.calques.forEach((c, k) => {
-      const a = this.alpha[k];
+    const poserPlans = (teinte: Teinte, force: number) => this.calques[teinte]!.forEach((c, k) => {
+      const a = this.alpha[k] * force;
       if (a <= 0) return;
       g.globalAlpha = a;
       g.drawImage(c, -this.dec * (0.15 + 0.85 * (k / 5)) * this.cv.width * 0.2, 0);
     });
+    if (this.fondu < 1) poserPlans(this.avant, 1);
+    poserPlans(this.teinte, this.fondu);
     g.globalAlpha = 1;
+  }
+
+  /** Choisit la teinte des collines ; le prochain glissement passe de l'une à l'autre. */
+  teindre(teinte: Teinte): void {
+    if (teinte === this.teinte) return;
+    this.avant = this.teinte;
+    this.teinte = teinte;
+    this.fondu = this.actif ? 0 : 1;
   }
 
   /** Montre ou cache le décor (caché par-dessus une partie : pause, fin). */
@@ -147,6 +177,7 @@ export class DecorMenu {
    */
   arrivee(): void {
     this.alpha = [0, 0, 0, 0, 0, 0];
+    this.fondu = 1;
     this.dec = 0;
     const t0 = performance.now();
     this.anim = t0;
@@ -165,10 +196,12 @@ export class DecorMenu {
     const de = this.dec, t0 = performance.now();
     this.anim = t0;
     this.alpha = this.alpha.map(() => 1);
+    const fondu = this.fondu;
     const pas = () => {
       if (this.anim !== t0) return;
       const u = Math.min(1, (performance.now() - t0) / 900);
       this.dec = de + (vers - de) * ease(u);
+      this.fondu = fondu + (1 - fondu) * ease(u);
       this.poser();
       if (u < 1) requestAnimationFrame(pas);
     };
