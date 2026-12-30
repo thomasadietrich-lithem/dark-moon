@@ -1,5 +1,11 @@
 # Journal des versions
 
+## Prochain export
+- D300 : un objectif ne se réalise plus derrière une fenêtre ouverte (événement, menu, roue) ; sa jauge pleine se montre après la fermeture, puis « Accompli ! ».
+- D311 : sur une lande maudite qui est aussi un foyer, la pastille de la mandragore se pose au-dessus du tas d'os au lieu de le recouvrir.
+- D285 (suite) : une bande attirée après la mi-chemin ne saute plus sur une de nos régions (combat ouvert dans la mauvaise région, 1 fois sur 428).
+- D310 : les racines des landes maudites pulsent deux fois plus lentement.
+
 ## 0.0.466
 - D218 : une escouade ne traverse plus un lac à pied en été en reprenant un trajet de l'hiver, quand le lac était gelé (contrôle du robot, chapitre 5).
 - D294 : la Lune Noire se voit sur le calendrier (bande violette) ; D295 : objectif « 80 de nourriture » avant la Lune Noire, qui se lève 4 mois après Armement II.
