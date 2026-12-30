@@ -52,7 +52,7 @@ export const S11: Scenario = {
       o: [
         ["Faire chasser les familles par vos soldats", {}, { m: 1, p: 1 }, { retour: { jours: [10, 15], ecran: true, texte: "Vos soldats ont chassé les familles du grenier. Une vieille femme est morte sur la route, et l'intendant du duc a posé un second cadenas." } }],
         ["Nourrir les familles avec votre réserve", { nou: 12 }, {}, { gain: { pop: 2 }, retour: { jours: [15, 25], texte: "Vous avez nourri les familles, et deux hommes travaillent maintenant pour vous. Ils ont vu ce seigle arriver la nuit, dans des charrettes sans blason." } }],
-        ["Forcer la porte du grenier", {}, {}, { mystere: { issues: [
+        ["Forcer la porte du grenier", {}, {}, { mystere: { jours: [2, 4], issues: [
           { effets: { a: 2 }, gain: { nou: 10 }, texte: "Vous avez forcé la porte du grenier, et les familles ont mangé. L'intendant du duc a envoyé votre nom à la cour." },
           { effets: { p: 1 }, morts: 1, texte: "Vous avez forcé la porte du grenier. Les gardes du duc se sont défendus, et un de vos hommes est mort." },
         ] } }],
@@ -64,7 +64,7 @@ export const S11: Scenario = {
       o: [
         ["Faire moissonner toute la nuit, enfants compris", {}, { p: 1 }, { gain: { nou: 14 }, retour: { jours: [2, 4], ecran: true, texte: "Vos familles ont moissonné toute la nuit et sauvé le blé. Un garçon de neuf ans s'est endormi dans le champ, et une faux lui a pris la main." } }],
         ["Payer des journaliers pour finir le champ", { or: 8 }, {}, { gain: { nou: 10 }, retour: { jours: [2, 4], texte: "Les journaliers ont fini le champ avant la pluie. Ils ont compté vos soldats en partant." } }],
-        ["Laisser dormir les familles", {}, {}, { mystere: { issues: [
+        ["Laisser dormir les familles", {}, {}, { mystere: { jours: [1, 2], issues: [
           { gain: { nou: -8 }, texte: "Vous avez laissé dormir les familles. L'orage a couché le blé, et une partie du grain est perdue." },
           { effets: { p: -1 }, texte: "Vous avez laissé dormir les familles. L'orage est passé plus au nord, et le blé est resté debout." },
         ] } }],
@@ -76,7 +76,7 @@ export const S11: Scenario = {
       o: [
         ["Livrer toute la part demandée", { nou: 14 }, { a: -2 }, { retour: { jours: [20, 30], texte: "Vous avez livré toute la part du duc. L'intendant du duc a trouvé vos sacs très propres, et il en a ri." } }],
         ["Livrer la moitié et payer le reste", { nou: 7, or: 6 }, {}, { retour: { jours: [20, 30], texte: "Vous avez livré la moitié du grain et payé le reste. L'intendant du duc a gardé l'or pour lui." } }],
-        ["Cacher vos sacs sous le foin", {}, {}, { mystere: { issues: [
+        ["Cacher vos sacs sous le foin", {}, {}, { mystere: { jours: [3, 6], issues: [
           { effets: { a: 1 }, texte: "Vous avez caché vos sacs sous le foin. L'intendant du duc est reparti sans rien trouver, mais il a promis de revenir." },
           { effets: { a: 3, p: 1 }, gain: { nou: -10 }, texte: "Vous avez caché vos sacs sous le foin. L'intendant du duc les a trouvés, et il a fait fouetter le gardien de la réserve." },
         ] } }],
