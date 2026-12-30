@@ -158,6 +158,13 @@ export class CarteGL {
     }
   }
 
+  /** D328 : nouvelle île sans recharger la page ; on garde le contexte (limité en nombre) mais pas les textures. */
+  oublierTextures(): void {
+    for (const { t } of this.tex.values()) this.gl.deleteTexture(t);
+    this.tex.clear();
+    if (this.neigeTex) { this.gl.deleteTexture(this.neigeTex); this.neigeTex = null; }
+  }
+
   private constructor() {
     const o = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false };
     const g2 = this.canvas.getContext("webgl2", o) as WebGLRenderingContext | null;

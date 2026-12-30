@@ -71,7 +71,7 @@ import { scenarioDe, MISSIONS, DEF, ageDepart, chapitreDe, missionSuivante, rech
 import { Maladie } from "./ui/maladie";
 import type { EffetMaladie } from "./core/maladie";
 import type { ReglageMaladie } from "./core/maladie";
-import { ILE_ACTIVE, ROUTES, ROUTES_PEINTES, choisirIle, ileDe } from "./render/ile";
+import { ILE_ACTIVE, ROUTES, ROUTES_PEINTES, activerIle, ileDe } from "./render/ile";
 import { niveauDe } from "./world/generation";
 import { PLUIES_MULT, VARIATEURS } from "./data/variateurs";
 import { variateursHtml } from "./ui/variateurs";
@@ -98,7 +98,7 @@ import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, ARMES_CO
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { rangRecherche } from "./core/rangs";
 import { dureeReleve } from "./render/troupes";
-import { centrerGroupe, fumeesRuine, peintureCase, peintureCitadelle, peintureRuine } from "./render/batiments";
+import { centrerGroupe, fumeesRuine, peintureCase, peintureCitadelle, peintureRuine, viderCachesBatiments } from "./render/batiments";
 import type { Chantier, Escouade } from "./core/jeu";
 import { ACQUIS_DEPART, LIGNE_BATIMENT, MAITRES_ARTISANS, TECHNOS, niveauLigne } from "./data/technologies";
 import { REGARD } from "./data/regard";
@@ -191,7 +191,8 @@ if (localStorage.getItem("dm_lancer")) { voileChargement(); setTimeout(retirerVo
 const startedAt = performance.now();
 if (navigator.language && !navigator.language.startsWith("fr")) setLang("en");
 
-const map = new AnimatedMap();
+/* D328 : la carte se refait en place quand l ile change (plus de rechargement de page) */
+let map = new AnimatedMap();
 // C464 : « ?gl=0 » dans l'adresse = ancien dessin de la carte (comparaison, appareil récalcitrant)
 if (typeof location !== "undefined" && /[?&]gl=0\b/.test(location.search)) map.options.webgl = false;
 if (typeof location !== "undefined" && /[?&](gl=1|mesure=1)\b/.test(location.search)) map.forcerWebGL = true;
@@ -404,7 +405,7 @@ function majFactions(): void {
 }
 /** D233 : le mal des ardents (campagne 2) ; sans champ « maladie » dans le scénario, rien ne se passe. */
 const maladie = new Maladie({
-  jeu: () => jeu, reglage: () => SC.maladie as ReglageMaladie | undefined, carte: map, jour: () => horloge.jour, ennemi: (id) => ennemiSur(id),
+  jeu: () => jeu, reglage: () => SC.maladie as ReglageMaladie | undefined, get carte() { return map; }, jour: () => horloge.jour, ennemi: (id) => ennemiSur(id),
   recherche: (id) => !!arbre?.acquis.has(id),
   bande: (id) => jeu.bataille.bandes.some((b) => b.tuile === id || b.vers === id) || jeu.bataille.combats.some((c) => c.tuile === id),
   regarder: (id) => cam.focus(map.fiches[id].x, map.fiches[id].y, Math.max(cam.zoom, 2)),
@@ -2423,6 +2424,16 @@ function draw(): void {
   const maintenant = performance.now() / 1000;
   if (econome && maintenant - derniereImage < 1 / 31) { requestAnimationFrame(draw); return; }
   derniereImage = maintenant;
+  // D328 : nouvelle île en cours de chargement sous le voile ; rien de la partie d'avant ne se dessine sur la nouvelle
+  // carte, puis la partie reprend comme au démarrage de la page
+  if (rechargement) {
+    if (!map.ready) { requestAnimationFrame(draw); return; }
+    centreAuDepart = true;
+    poserCitadelle();
+    charger();
+    menu?.rafraichirContinuer();
+    centrer();
+  }
   const r = canvas.getBoundingClientRect();
   const w = r.width;
   const h = r.height;
@@ -7227,6 +7238,8 @@ function sauver(): void {
 
 /** Reprend la partie sauvegardée, s'il y en a une (après une mise à jour de la démo, Thomas 2026-12-16). */
 function charger(): void {
+  rechargement = false; // D328 : la carte de la nouvelle île est prête
+  retirerVoile();
   const s = lire<Sauvegarde>();
   // D233 : partie demandée juste avant de changer d'île (la page vient de se recharger)
   const demande = localStorage.getItem("dm_lancer");
@@ -7425,7 +7438,22 @@ function compterSucces(victoire: boolean, cause: string | null, dejaGagne = fals
   sauver();
 }
 
-/** Île d'une partie (campagne 2) : si ce n'est pas celle de la page, on la choisit et la page se recharge. */
+/** D328 : ce que le jeu branche sur la carte (au démarrage, puis à chaque nouvelle île). */
+function brancherCarte(): void {
+  map.dessinerTroupes = dessinerTroupes;
+  map.dessinerMaladie = (g, px, couche) => maladie.dessiner(g, px, couche);
+  map.ressourceConnue = (r) => {
+    const bat = BATIMENT_RESSOURCE[r];
+    const ligne = bat && LIGNE_BATIMENT[bat.id];
+    return !ligne || !arbre || niveauLigne(arbre.acquis, ligne) >= 1;
+  };
+}
+
+/**
+ * Île d'une partie (campagne 2) : si ce n'est pas celle de la page, on la choisit et la carte se refait en place.
+ * D328 (Thomas, 30/12 : le rechargement faisait sauter le plein écran) : plus de location.reload ; la nouvelle carte se
+ * charge sous le voile, puis la boucle d'image rappelle charger() dès qu'elle est prête, comme au démarrage.
+ */
 function changerIle(mode: "campagne" | "libre", mission: number, lancer = false, graine?: number, regent?: RegentId): boolean {
   const ile = ileDe(mode === "campagne" ? (scenarioDe(mode, mission) as { ile?: string }).ile : undefined);
   if (ile === ILE_ACTIVE) return false;
@@ -7433,10 +7461,22 @@ function changerIle(mode: "campagne" | "libre", mission: number, lancer = false,
     effacer();
     localStorage.setItem("dm_lancer", JSON.stringify({ mode, mission, graine, regent }));
   }
-  choisirIle(ile);
   rechargement = true;
-  if (lancer) voileChargement();
-  location.reload();
+  voileChargement();
+  activerIle(ile);
+  viderCachesBatiments();
+  const ancienne = map;
+  map = new AnimatedMap();
+  Object.assign(map.options, ancienne.options); // météo, profondeur, WebGL… choisis par le joueur
+  map.forcerWebGL = ancienne.forcerWebGL;
+  map.reprendreGL(ancienne);
+  ancienne.liberer();
+  brancherCarte();
+  menu?.changerCarte(map);
+  atelier?.changerCarte(map);
+  centreAuDepart = false;
+  jeu = new Jeu(); // comme après un rechargement : rien de l'ancienne partie ne touche la nouvelle carte
+  // rechargement reste vrai jusqu'à ce que charger() reprenne la partie sur la nouvelle île
   return true;
 }
 let rechargement = false;
@@ -7636,8 +7676,7 @@ function startMap(): void {
     !!evenement?.ouvert || !!menu?.ouvert || !!radial?.ouvert ||
     [".evt", ".mnu", ".prm", ".facg", ".arb", ".eco", ".grand", ".objg"].some((q) =>
       Array.from(document.querySelectorAll<HTMLElement>(q)).some((el) => getComputedStyle(el).display !== "none"));
-  map.dessinerTroupes = dessinerTroupes;
-  map.dessinerMaladie = (g, px, couche) => maladie.dessiner(g, px, couche);
+  brancherCarte();
   alerte = new AlerteFamine();
   evenement = new FenetreEvenement(() => jeu.stocks, () => horloge.jour, () => jeu.evenementsFaits.length + 1);
   bandeau = new Bandeau(horloge, {
@@ -7646,11 +7685,6 @@ function startMap(): void {
     parametres: () => menu?.ouvrirMenuPartie(),
     defense: () => bandeau?.ouvrirDefense(jeu.age, jeu.rangMilitaire, jeu.escouades.length),
   });
-  map.ressourceConnue = (r) => {
-    const bat = BATIMENT_RESSOURCE[r];
-    const ligne = bat && LIGNE_BATIMENT[bat.id];
-    return !ligne || !arbre || niveauLigne(arbre.acquis, ligne) >= 1;
-  };
   bandeau.causesPeur = () => {
     const menaces: string[] = [];
     const prod = jeu.production(), conso = jeu.consommation();

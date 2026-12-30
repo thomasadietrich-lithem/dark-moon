@@ -19,6 +19,8 @@ export class Atelier {
   private pinceau: Statut | null = "possede";
   private root = document.createElement("div");
 
+  /** D328 : nouvelle carte quand l'île change sans recharger la page. */
+  changerCarte(m: AnimatedMap): void { this.map = m; }
   constructor(private map: AnimatedMap, private cam: Camera, private horloge: Horloge, private jeu: () => { infini: boolean; chantiers: { debut: number; duree: number }[]; age: number; rangMilitaire: number }, private peur: (svg: string) => void) {
     const css = document.createElement("style");
     css.textContent = `

@@ -549,6 +549,8 @@ export class Menu {
   private fin: { cause: string; jour: number; victoire: boolean; etoiles: number; texte?: string; gravure?: string; suivante?: () => void; morts?: number; reference?: number } | null = null;
   private victoireOpts: { texte?: string; gravure?: string; suivante?: () => void; morts?: number; reference?: number } = {};
 
+  /** D328 : nouvelle carte quand l'île change sans recharger la page. */
+  changerCarte(m: AnimatedMap): void { this.map = m; }
   constructor(private horloge: Horloge, private map: AnimatedMap, private actions: ActionsMenu) {
     enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
     poserRegistre();

@@ -102,7 +102,14 @@ export class RenduMaladie {
   private taches = new Map<number, { c: HTMLCanvasElement; x: number; y: number }>();
   private plants = new Map<number, [number, number][]>();
   private plant: HTMLCanvasElement | null = null;
-  constructor(private carte: CarteMaladie) {}
+  /** D328 : la carte peut changer avec l'île (sans recharger la page) ; on la relit à chaque usage. */
+  constructor(private source: () => CarteMaladie) {}
+  private vue: CarteMaladie | null = null;
+  private get carte(): CarteMaladie {
+    const c = this.source();
+    if (c !== this.vue) { this.vue = c; this.taches.clear(); this.plants.clear(); }
+    return c;
+  }
 
   private tache(id: number): { c: HTMLCanvasElement; x: number; y: number } | null {
     const deja = this.taches.get(id);

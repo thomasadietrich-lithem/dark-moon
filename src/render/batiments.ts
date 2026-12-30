@@ -8,7 +8,8 @@
 import { BATIMENTS } from "./ile";
 import { imageVariation, metaVariation, variationActive } from "./variation";
 
-const META_BASE = BATIMENTS.meta;
+/* D328 : lu a chaque appel, l ile peut changer sans recharger la page */
+const M = (): typeof BATIMENTS.meta => BATIMENTS.meta;
 /** Bâtiments de la variation de carte active d'abord (fil CARTE), sinon ceux de la carte de base. */
 /**
  * C314 (Thomas, 2026-12-19 19 h 43 : « Reprends les layouts sur lesquels on s'est positionné ») : la citadelle d'une
@@ -22,8 +23,8 @@ function metaAlias(nom: string): MetaImage | undefined {
   const a = ALIAS.get(nom);
   if (a) return a;
   // C320 : les niveaux 4 et 5 n'ont pas d'export propre aux autres missions ; on se cale sur le centre du niveau 1
-  const r = REF_CIT.exec(nom), propre = metaVariation(nom, META_BASE.images) ?? (r ? metaVariation(`cit${r[1]}_1_${r[3]}`, META_BASE.images) : undefined);
-  const ref = r && META_BASE.images[`citadelle_${r[2]}_${r[3]}`];
+  const r = REF_CIT.exec(nom), propre = metaVariation(nom, M().images) ?? (r ? metaVariation(`cit${r[1]}_1_${r[3]}`, M().images) : undefined);
+  const ref = r && M().images[`citadelle_${r[2]}_${r[3]}`];
   if (!r || !propre || !ref || !BATIMENTS.images[`citadelle_${r[2]}_${r[3]}`]) return propre;
   // centre des exports : boîte de 170 calée sur le point de la citadelle, rognée en bas ou à droite au besoin
   const cx = propre.x + 85, cy = propre.y + 85, rx = ref.x + ref.w / 2, ry = ref.y + ref.h / 2;
@@ -33,8 +34,8 @@ function metaAlias(nom: string): MetaImage | undefined {
   return m;
 }
 const META = {
-  get citadelle() { return META_BASE.citadelle; },
-  images: new Proxy({} as typeof META_BASE.images, {
+  get citadelle() { return M().citadelle; },
+  images: new Proxy({} as ReturnType<typeof M>["images"], {
     get: (_, nom: string) => metaAlias(nom),
     has: (_, nom: string) => !!metaAlias(nom),
   }),
@@ -166,7 +167,7 @@ export function peintureCitadelle(tuile: number, citadelle: number, maisons: num
   if (nom in META.images) return nom;
   // fil MODE LIBRE (Thomas, 2026-12-20 : « j'ai le pictogramme, mais pas de citadelle ») : partie tirée par une graine,
   // citadelle sur une case sans export propre : le dessin de référence posé sur le centre de la case
-  const ref = META_BASE.images[`citadelle_${c}_${m}`];
+  const ref = M().images[`citadelle_${c}_${m}`];
   if (!centre || !ref) return null;
   const gen = `citg${tuile}_${c}_${m}`;
   if (!ALIAS.has(gen)) {
@@ -298,3 +299,7 @@ export function centrerGroupe(nom: string, cx: number, cy: number, echelle = 1):
   for (const l of (m as { lumieres?: [number, number, string][] }).lumieres ?? []) { l[0] += dx; l[1] += dy; }
 }
 
+/** D328 : l'île change sans recharger la page ; les dessins et masques calculés pour l'ancienne sont oubliés. */
+export function viderCachesBatiments(): void {
+  for (const m of [ALIAS, CACHE, MURS, BOITES, MASQUES, JACHERE] as Map<string, unknown>[]) m.clear();
+}
