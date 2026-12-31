@@ -915,8 +915,13 @@ test("D14 : provoquer une bande endormie voisine l'attire sur la case de l'escou
   assert.equal(B.provoquer(b, 14, 2, carte), true);
   assert.equal(b.dort, false);
   assert.equal(b.vers, 14);
-  // attente avant une nouvelle provocation
-  assert.ok(B.refusProvocation(b, 14, 2 + PROVOCATION_ATTENTE - 1, carte));
+  // D399 : provoquée de nouveau alors qu'elle vient déjà, elle accourt (une fois) : départ tout de suite, marche raccourcie
+  void PROVOCATION_ATTENTE;
+  const avant = b.arrivee!;
+  assert.equal(B.refusProvocation(b, 14, 2.2, carte), null, "elle peut accourir");
+  assert.equal(B.provoquer(b, 14, 2.2, carte), true);
+  assert.ok(b.arrivee! < avant && b.depart! <= 2.2, `elle accourt (arrivée ${b.arrivee} au lieu de ${avant})`);
+  assert.equal(B.refusProvocation(b, 14, 2.3, carte), "Cette bande accourt déjà");
   let combat = false;
   for (let j = 3; j <= 40 && !combat; j++) {
     B.avance(j, allies, 1, carte);

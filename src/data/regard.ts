@@ -6,8 +6,13 @@
 export const REGARD = {
   /** Jours de présence pour 1 or de moins. */
   joursParOr: 6,
-  /** Jamais moins que ce prix (D76 : la patrouille allait jusqu'à la gratuité, l'Éclaireur ne servait plus). */
-  plancherOr: 2,
+  /** Jamais moins que ce prix. D374 (Thomas, 31/12 : « les soldats continuent à explorer sans jamais réussir à descendre en
+   *  dessous de 2 pièces d'or. Donc ça pourrait être une gratuité au bout d'un moment ») : 0, l'exploration finit gratuite
+   *  (avant : 2, à cause de D76, où la patrouille rendait l'Éclaireur inutile). */
+  plancherOr: 0,
+  /** D375 (Thomas, 31/12 : « diluer ses recherches entre plusieurs zones autour, de manière imprévisible ») : l'escouade
+   *  regarde une région voisine cachée pendant un nombre de jours tiré entre ces bornes, puis une autre. */
+  joursParRegion: [3, 7] as [number, number],
   /** Lentille : celle des éclaireurs (20 % d'une case) à cette taille, cette opacité sur la brume ; tour complet (s). */
   taille: 0.6,
   opacite: 0.6,

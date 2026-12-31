@@ -988,7 +988,7 @@ function prixDecouverteBase(id: number): number {
 function prixDecouverte(id: number): typeof PRIX_DECOUVERTE {
   // D11 : remise des patrouilles (−20 % par remise, 3 au plus) ; D76 : patrouille retirée, plus de remise
   const base = PATROUILLE_ACTIVE ? prixRemise(prixDecouverteBase(id), jeu.remises?.[id] ?? 0) : prixDecouverteBase(id);
-  // D329 : 1 or de moins tous les 3 jours de regard, jamais sous le plancher (ni au-dessus de la base)
+  // D329 : 1 or de moins tous les REGARD.joursParOr jours de regard, jamais sous le plancher (D374 : 0) ni au-dessus de la base
   const vu = Math.floor((jeu.regards?.[id] ?? 0) / REGARD.joursParOr);
   return { ...PRIX_DECOUVERTE, or: Math.max(Math.min(base, REGARD.plancherOr), base - vu) };
 }
@@ -1007,14 +1007,27 @@ function cibleRegard(e: { tuile: number; vers?: number }): number | null {
   if (!c.length) return null;
   const d = (v: number) => Math.hypot(map.fiches[v].x - f.x, map.fiches[v].y - f.y);
   const baisse = (v: number) => (prixDecouverte(v).or ?? 0) > Math.min(prixDecouverteBase(v), REGARD.plancherOr);
-  // la même région tant que son prix baisse encore (la lentille ne saute pas d'une région à l'autre)
+  // D375 (Thomas, 31/12 : « quand elle a fini d'explorer une zone, il faudrait qu'elle passe à la zone suivante, voire […]
+  // diluer ses recherches entre plusieurs zones autour, de manière imprévisible ») : elle garde une région quelques jours
+  // (tirés entre REGARD.joursParRegion), puis passe à une autre de celles dont le prix baisse encore ; une région finie
+  // (gratuite) est quittée tout de suite. Tirage fixé par la région de l'escouade et le jour : la même partie rejouée
+  // regarde les mêmes régions.
+  const jour = horloge.jour;
   const avant = regardPrec.get(e.tuile);
-  if (avant !== undefined && c.includes(avant) && baisse(avant)) return avant;
-  const v = c.sort((a, b) => Number(baisse(b)) - Number(baisse(a)) || d(a) - d(b))[0];
-  regardPrec.set(e.tuile, v);
+  // D414 : d'abord les régions qui touchent nos terres (au hasard parmi elles), puis les autres
+  const touche = (v: number) => map.voisinsAPied(v, false).some((x) => x === map.citadelle || map.statuts.get(x) === "possede");
+  const toutes = c.filter(baisse), proches = toutes.filter(touche);
+  const ouvertes = proches.length ? proches : toutes;
+  if (avant && c.includes(avant.v) && baisse(avant.v) && (jour < avant.jusqu || ouvertes.length < 2)) return avant.v;
+  if (!ouvertes.length) { regardPrec.delete(e.tuile); return null; }
+  const h = (n: number) => { let x = (Math.imul(e.tuile + 1, 2654435761) ^ Math.imul(Math.floor(jour) + 7, 40503) ^ n) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13; return x / 4294967296; };
+  const choix = ouvertes.length > 1 && avant ? ouvertes.filter((x) => x !== avant.v) : ouvertes;
+  const v = choix.sort((a, b) => d(a) - d(b))[Math.floor(h(1) * choix.length)];
+  const [mini, maxi] = REGARD.joursParRegion;
+  regardPrec.set(e.tuile, { v, jusqu: jour + mini + h(2) * (maxi - mini) });
   return v;
 }
-const regardPrec = new Map<number, number>();
+const regardPrec = new Map<number, { v: number; jusqu: number }>();
 /**
  * D76 (Thomas, 2026-12-24 16 h 41 : « On va retirer la loupe et les soldats pour l'instant […] Faut vraiment arracher tout
  * ça ») : la patrouille D11 est coupée, loupe, soldats, étiquette et remise compris. Le code reste pour plus tard.
@@ -1127,7 +1140,10 @@ function ennemiSur(id: number): boolean {
   const B = jeu.bataille;
   // D151 (Thomas, 2026-12-26 : la ferme aux six couverts demandait de purifier) : un sol seulement souillé (prise ennemie
   // interrompue) ne bloque plus rien ; la revendication le nettoie. Seule une région corrompue en entier se purifie.
-  return B.bandes.some((b) => b.tuile === id || b.vers === id) || B.combats.some((c) => c.tuile === id) || (B.corruption[id] ?? 0) >= 100 || map.statuts.get(id) === "corrompu";
+  // Thomas, 31/12 : « on devrait toujours pouvoir revendiquer, même si ça peut provoquer l'escalade du combat » : une bande
+  // qui s'avance vers la région n'empêche plus rien (elle combattra en arrivant) ; seule une bande qui s'y tient, ou un
+  // combat sur la région même, l'empêche
+  return B.bandes.some((b) => b.pv > 0 && b.tuile === id && (b.vers === undefined || b.vers === id)) || B.combats.some((c) => c.tuile === id) || (B.corruption[id] ?? 0) >= 100 || map.statuts.get(id) === "corrompu";
 }
 
 /** C547 : le foyer actif d'une case, s'il y en a un. */
@@ -1173,11 +1189,18 @@ function choixPurifier(id: number): Choix | null {
 function bandeProvocable(id: number): Bande | undefined {
   if (map.hidden.has(id) || map.statuts.get(id) === "possede") return undefined;
   // D154 : une bande en marche se provoque aussi (la case touchée est celle où elle se tient)
-  return jeu.bataille.bandes.find((b) => b.tuile === id && b.pv > 0 && !b.gardien);
+  // D383 (Thomas, 31/12 : « Il y a encore des fois où j'ai du mal à provoquer ») : une bande en marche se touche aussi sur
+  // la région où elle entre
+  return jeu.bataille.bandes.find((b) => b.tuile === id && b.pv > 0 && !b.gardien)
+    ?? jeu.bataille.bandes.find((b) => b.vers === id && b.pv > 0 && !b.gardien);
 }
 function escouadeVoisine(id: number) {
-  const v = graphe.voisins(id);
-  return jeu.escouades.find((e) => e.vers === undefined && (e.pv ?? 1) > 0 && e.tuile !== id && v.includes(e.tuile));
+  // D383 : l'escouade peut être voisine de la région de la bande ou de celle où la bande se rend ; celle qui est déjà la
+  // cible de la bande passe en premier (pour la faire accourir, D399)
+  const b = bandeProvocable(id);
+  const autour = new Set([...graphe.voisins(id), ...(b ? graphe.voisins(b.tuile) : []), ...(b?.vers !== undefined ? graphe.voisins(b.vers) : []), ...(b?.vers !== undefined ? [b.vers] : [])]);
+  const L = jeu.escouades.filter((e) => e.vers === undefined && (e.pv ?? 1) > 0 && e.tuile !== b?.tuile && autour.has(e.tuile));
+  return L.find((e) => e.tuile === b?.vers) ?? L.find((e) => b && !jeu.bataille.refusProvocation(b, e.tuile, horloge.jour, graphe)) ?? L[0];
 }
 function choixProvoquer(id: number): Choix | null {
   const b = bandeProvocable(id);
@@ -1288,7 +1311,8 @@ function empechement(id: number): string | undefined {
   const sansTroupe = !jeu.escouades.length && !ESCOUADES_PAR_AGE[jeu.age];
   // D91 : une région d'eau hors gel n'a jamais de bande (horsDuLac) : rien à chasser
   const lacLibre = map.caseDEau(id) && !map.gele;
-  if (!lacLibre && (B.bandes.some((b) => b.tuile === id || b.vers === id) || B.combats.some((c) => c.tuile === id))) return tr(sansTroupe ? "Passez à l'âge II pour recruter une escouade" : "Chassez l'ennemi d'abord");
+  // D407 (Thomas, 31/12 : « J'aime pas du tout le message "chasser l'ennemi" […] c'est pas clair ») : on dit quoi faire
+  if (!lacLibre && (B.bandes.some((b) => b.pv > 0 && b.tuile === id && (b.vers === undefined || b.vers === id)) || B.combats.some((c) => c.tuile === id))) return tr(sansTroupe ? "Passez à l'âge II pour recruter une escouade" : "Battez d'abord la bande qui s'y tient");
   if (foyerSur(id)) return tr(sansTroupe ? "Passez à l'âge II pour recruter une escouade" : "Purifiez d'abord");
   const c = B.corruption[id] ?? 0;
   // D152 (Thomas, 2026-12-26 : « la purification est toujours la même action. On doit cliquer sur la tuile, puis sur le
@@ -3348,12 +3372,26 @@ function revelerParGain(id: number): void {
 }
 
 function envoyerEclaireur(k: string): void {
-  const cit = map.fiches[map.citadelle];
   const enRoute = new Set([...jeu.chantiers.filter((c) => c.type === "decouverte").map((c) => c.tuile), ...map.fouilles()]);
+  // D414 (Thomas, 31/12 : « la cellule la plus proche du territoire, pas de la citadelle ») : la distance se compte en
+  // régions jusqu'à la plus proche de nos terres, puis à vol d'oiseau jusqu'à son centre
+  const cit = map.fiches[map.citadelle];
+  const terres = [map.citadelle, ...[...map.statuts].filter(([, s]) => s === "possede").map(([id]) => id)];
+  // nombre de régions à traverser depuis nos terres (à pied ou par un pont)
+  const pas = new Map<number, number>(terres.map((t) => [t, 0]));
+  for (let file = [...terres]; file.length; ) {
+    const a = file.shift()!;
+    for (const v of map.voisinsAPied(a, false)) if (!pas.has(v)) { pas.set(v, pas.get(a)! + 1); file.push(v); }
+  }
+  const distTerres = (f: { id: number; x: number; y: number }): number => {
+    let vol = Infinity;
+    for (const o of terres) { const fo = map.fiches[o]; if (fo) vol = Math.min(vol, Math.hypot(f.x - fo.x, f.y - fo.y)); }
+    return (pas.get(f.id) ?? 99) * 1e5 + vol;
+  };
   let meilleure: number | null = null, dMin = Infinity;
   for (const f of map.fiches) {
     if (!f.ressource || !CASES_DE[k].cases.includes(f.ressource) || jeu.batiments.has(f.id) || f.id === map.citadelle || map.fermees.has(f.id)) continue;
-    const d = Math.hypot(f.x - cit.x, f.y - cit.y);
+    const d = distTerres(f);
     if (d < dMin) { dMin = d; meilleure = f.id; }
   }
   // D261 : la ressource s'appelle « armes », mais la région cherchée est un gisement de fer
@@ -6369,9 +6407,9 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
 function etapeCible(id: number): string {
   const o = SC.objectifs[jeu.objectif];
   const type = ((o ? o.mesure : SC.objectif_final_mesure) as MesureCible | undefined)?.type;
-  if (type === "attaque_detruite") return tr("Chassez l'ennemi");
+  if (type === "attaque_detruite") return tr("Battez la bande qui attaque");
   if (map.hidden.has(id)) return map.explorable(id) ? tr("Explorez cette région") : tr("Explorez jusqu'ici");
-  if (map.statuts.get(id) === "possede") return (jeu.contestees ?? []).includes(id) ? tr("Chassez l'ennemi") : "";
+  if (map.statuts.get(id) === "possede") return (jeu.contestees ?? []).includes(id) ? tr("Battez la bande sur votre région") : "";
   if (type === "lieu") return "";
   if (map.statuts.get(id) === "conquete") return tr("Revendication en cours");
   return empechement(id) ?? (map.toucheTerritoire(id) && relieeSiAnnexee(id) ? tr("Revendiquez cette région") : tr("Revendiquez d'abord une région voisine"));
@@ -6739,7 +6777,10 @@ function dessinerAnnonce(g: CanvasRenderingContext2D, b: Bande, ch: { pts: [numb
   g.stroke();
   g.restore();
 }
-type DispoBande = { b: Bande; x: number; y: number; dir?: [number, number]; ombre: boolean; nuage?: boolean; a?: number; /** D253 : taille (apparition sur place) */ s?: number; /** D253 : brume noire d'apparition (0 à 1) */ brumeNoire?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number } };
+/** D400 : dernière place dessinée de chaque bande (pour savoir si elle se déplace à l'écran). */
+const posBandeVue = new Map<number, [number, number]>();
+const glisseVue = new Map<number, { dir: [number, number]; t: number }>();
+type DispoBande = { b: Bande; x: number; y: number; dir?: [number, number]; /** D400 : se déplace à l'écran hors colonne */ glisse?: boolean; ombre: boolean; nuage?: boolean; a?: number; /** D253 : taille (apparition sur place) */ s?: number; /** D253 : brume noire d'apparition (0 à 1) */ brumeNoire?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number } };
 type AnnonceBande = { b: Bande; ch: { pts: [number, number][]; cum: number[] } };
 let dispoBandes: { t: number; liste: DispoBande[]; annonces: AnnonceBande[] } = { t: -1, liste: [], annonces: [] };
 const tampOmbre = document.createElement("canvas");
@@ -6765,7 +6806,7 @@ function ombresBandes(g: CanvasRenderingContext2D, liste: DispoBande[], t: numbe
     gOmbre.globalCompositeOperation = "source-over";
     gOmbre.clearRect(0, 0, w, h);
     gOmbre.setTransform(s, 0, 0, s, -x0 * s, -y0 * s);
-    dessinerBande(gOmbre, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined, d.dir);
+    dessinerBande(gOmbre, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined || !!d.glisse, d.dir);
     gOmbre.setTransform(1, 0, 0, 1, 0, 0);
     gOmbre.globalCompositeOperation = "source-atop";
     gOmbre.fillStyle = "#4b4658";
@@ -6920,7 +6961,7 @@ function dessinerUneBande(g: CanvasRenderingContext2D, d: DispoBande, t: number,
   g.globalAlpha = d.a ?? 1;
   // C453 : endormie (bannière couchée, brume bleue, z z z), réveil (anneaux rouges et « ! »), active (œil rouge)
   const depuisEveil = d.b.eveilA !== undefined ? jour - d.b.eveilA : 99;
-  dessinerBande(g, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined || (d.a ?? 1) < 1, d.dir,
+  dessinerBande(g, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined || (d.a ?? 1) < 1 || !!d.glisse, d.dir,
     { dort: !!d.b.dort, eveil: depuisEveil < 2.5 ? depuisEveil / 2.5 : undefined, actif: !d.b.dort && (d.b.eveilJusqu ?? -1) > jour, px, sansOeil: true });
   cranesSous(g, d.b.cranes, d.x, d.y + 30, px);
   g.globalAlpha = 1;
@@ -7225,7 +7266,11 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       const [ux, uy] = entreeSurTerre(b.id, x, y, dx / n, dy / n);
       x += ux * (1 - e);
       y += uy * (1 - e);
-      dir ??= [-dx / n, -dy / n];
+      // D400 (Thomas, 31/12 : « les troupes qui apparaissent en venant d'une zone […] en dehors de la carte ou sur une tuile
+      // qu'on ne connaît pas, ils arrivent statiques et mal orientées ») : elles regardent où elles vont vraiment (l'entrée
+      // choisie sur la terre, pas l'axe de la citadelle) ; le pas de marche est donné plus bas
+      if (Math.hypot(ux, uy) > 1e-3) dir = [-ux, -uy];
+      else dir ??= [-dx / n, -dy / n];
       a = Math.min(1, k * 1.4);
     }
     // C562 : fondu d'apparition et de disparition ; une bande qui disparaît s'efface là où on l'a vue en dernier
@@ -7253,7 +7298,23 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     // sont que des ombres grises SOUS le brouillard, avec le vrai étendard visible à travers ; jamais en couleur dessus
     const rg = map.regionAt(x, y);
     const dansBrume = rg !== null && rg !== undefined ? map.hidden.has(rg) : sousNuages;
-    if (peint && (a > 0.01 || brumeNoire > 0.01)) aDessiner.push({ b, x, y, dir, ombre: dansBrume || !visible, nuage: sousNuages, colonne: a < 1 || dansBrume ? undefined : colonne, a, s: sTaille, brumeNoire });
+    // D400, D404 (Thomas, 31/12 : « des squelettes, quand ils se déplacent, ils font du moonwalk ») : une bande qui se
+    // déplace à l'écran sans être en colonne (entrée depuis la brume, glissement jusqu'à sa place, fondu) marche : elle
+    // regarde dans le sens où elle avance et fait ses pas ; avant, elle glissait figée, tournée ailleurs
+    // (mesuré une fois par image, à la passe « sol » ; la passe « brume » reprend le même résultat)
+    let glisse = false;
+    if (couche === "sol") {
+      const pp = posBandeVue.get(b.id);
+      posBandeVue.set(b.id, [x, y]);
+      const mx = pp ? x - pp[0] : 0, my = pp ? y - pp[1] : 0, m = Math.hypot(mx, my);
+      // un petit délai évite que le pas ne clignote d'une image à l'autre
+      const g0 = glisseVue.get(b.id);
+      if (pp && !colonne && m > 0.04 && m < GLISSE_MAX) glisseVue.set(b.id, { dir: [mx, my], t });
+      else if (g0 && t - g0.t > 0.25) glisseVue.delete(b.id);
+    }
+    const gv = glisseVue.get(b.id);
+    if (gv && !colonne) { dir = gv.dir; glisse = true; }
+    if (peint && (a > 0.01 || brumeNoire > 0.01)) aDessiner.push({ b, x, y, dir, ombre: dansBrume || !visible, nuage: sousNuages, colonne: a < 1 || dansBrume ? undefined : colonne, a, s: sTaille, brumeNoire, glisse });
   }
   aDessiner.sort((u, v) => u.y - v.y);
   dispoBandes = { t, liste: aDessiner, annonces };
