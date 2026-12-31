@@ -78,13 +78,15 @@ async function jouer(quoi, graine) {
       await page.goto(adresse);
       await page.waitForFunction(() => window.darkmoon?.map()?.ready && window.darkmoon.menu(), null, { polling: 200, timeout: 60000 });
     }
-    // aucun chapitre ne se joue sur l'île des parties libres : pas d'autre mission avant, elle changerait d'île
+    // aucun chapitre ne se joue sur l'île des parties libres (il ferait changer d'île) : la partie libre elle-même est lancée une
+    // première fois, avec le dessin, car le mode rapide coupe le dessin dont la carte a besoin pour se préparer
     const avant = ileLibre ? null : ile ? Number(quoi) : libre === null && Number(quoi) === 1 ? 2 : 1;
-    await page.evaluate(([m, g]) => {
+    await page.evaluate(([m, g, l]) => {
       window.horlogeRobot.semer(g);
       // une autre mission d'abord, comme un joueur qui sort de la campagne : rien d'elle ne doit rester (cadenas fantôme)
       if (m) window.darkmoon.mission("campagne", m);
-    }, [avant, graine]);
+      else window.darkmoon.mission("libre", 1, l);
+    }, [avant, graine, libre]);
     await page.waitForTimeout(1500);
     await page.waitForFunction(() => window.darkmoon.map().ready, null, { polling: 200, timeout: 60000 });
     await page.evaluate(([l, m, g, pr, ct, rg]) => {
