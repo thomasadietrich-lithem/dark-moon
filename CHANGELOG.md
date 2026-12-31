@@ -10,6 +10,7 @@
 - D396, D397, D391 : les dessins de lieux ne chevauchent plus les bâtiments (ils s'effacent si aucune place n'est libre) ; tour de guet sous les troupes et un peu plus grande (BÂTIMENTS)
 - D416 : une faction qui monte = flèche rouge, une faction qui baisse = flèche verte, partout (fenêtres d'événement, Purifier)
 - D377, D380, D387, D389, D390, D393 à D395, D398, D405, D406, D409 : parties libres, citadelle à dix places différentes, départs et intrigues qui tournent, régions fermées sous la brume jusqu'à leur objectif, flèche de « Détruire la bande » sur la bonne bande (STORY TELLING)
+- D421 : jamais plus de 8 bandes en même temps sur la carte (au-delà, la bande la plus faible se renforce) ; une bande au repos depuis 90 jours se renforce si elle est en retard sur l'année (TROUPES)
 - D378 : deuxième pisteur à 20 or, deuxième artisan à 30 or et 10 briques (EQUILIBRAGE)
 - D401, D402 : onglet Population, les morts de faim et de froid s'affichent (30 jours et toute la partie) (NARRATION)
 - D388 : la bougie de droite de la lettre au sceau est allumée
