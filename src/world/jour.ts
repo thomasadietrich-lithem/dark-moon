@@ -48,7 +48,7 @@ function graineDuJour(j: number, p: number): number {
     // l'intrigue tourne aussi : jamais la même deux jours de suite à la même place
     const m = groupeDe(g).length;
     while (m > 1 && premiere(g, m) !== ((j % m) + m) % m) g = tirerGraine(r, p);
-    const q = genererPartie(g), i = TOUR_DEPARTS.findIndex(([ile, d]) => ile === (q.scenario.ile ?? "") && d === q.citadelle);
+    const i = TOUR_DEPARTS.indexOf(genererPartie(g).citadelle);
     const d = i < 0 ? 0 : (i - rang + n) % n, ecart = i < 0 ? n : d && 1 + Math.abs(d - n / 2);
     if (ecart < mieux) { mieux = ecart; graine = g; }
   }

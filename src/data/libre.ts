@@ -17,10 +17,7 @@ export const DECALAGE_H = 1;
  * D389, D394 (Thomas, 2026-12-31 : « on commence très souvent au même endroit ») : régions de départ visées à tour de rôle
  * par les parties du jour, voisines éloignées dans la liste ; graines essayées pour tomber sur la bonne.
  */
-export const TOUR_DEPARTS: [ile: string, region: number][] = [
-  ["", 27], ["plaine_3", 9], ["", 5], ["plaine_3", 42], ["", 38], ["plaine_3", 2], ["", 12], ["plaine_3", 30], ["", 25], ["plaine_3", 19],
-  ["", 18], ["plaine_3", 12], ["", 42], ["plaine_3", 41], ["", 2], ["plaine_3", 1], ["", 28], ["plaine_3", 29], ["", 37], ["plaine_3", 25],
-];
+export const TOUR_DEPARTS = [27, 5, 38, 12, 25, 18, 42, 2, 28, 37];
 export const ESSAIS_DEPART = 48;
 
 /** Durée de vie d'une partie du jour, en heures. */

@@ -4219,7 +4219,7 @@ const BANDES_TOTAL_APRES = 3;
  */
 function plafondBandes(): number | null {
   const t = (SC as { bandes_max?: [number, number][] }).bandes_max;
-  if (Array.isArray(t) && t.length) {
+  if (jeu.mode === "campagne" && Array.isArray(t) && t.length) {
     let n: number | null = null;
     for (const [o, m] of [...t].sort((a, b) => a[0] - b[0])) if (jeu.objectif >= o) n = m;
     return n;
@@ -7533,7 +7533,7 @@ function charger(): void {
   // C431 (audit M6) : une sauvegarde d'une version inconnue est effacée avec un mot, jamais lue à moitié
   if (!lisible) { effacer(); toast(tr("Votre partie vient d'une ancienne version du jeu : une nouvelle partie commence.")); return; }
   if (s.jeu?.victoire) { effacer(); return; }
-  if (changerIle((s.jeu.mode as Jeu["mode"] | undefined) ?? "campagne", (s.jeu.mission as number | undefined) ?? 1, false, s.jeu.graine as number | undefined, undefined, s.jeu.scenarioLibre as { ile?: string } | undefined)) return;
+  if (changerIle((s.jeu.mode as Jeu["mode"] | undefined) ?? "campagne", (s.jeu.mission as number | undefined) ?? 1)) return;
   try {
     jeu = Object.assign(new Jeu(), s.jeu);
     jeu.bataille = Object.assign(new Bataille(), s.jeu.bataille ?? {});
@@ -7731,9 +7731,8 @@ function brancherCarte(): void {
  * D328 (Thomas, 30/12 : le rechargement faisait sauter le plein écran) : plus de location.reload ; la nouvelle carte se
  * charge sous le voile, puis la boucle d'image rappelle charger() dès qu'elle est prête, comme au démarrage.
  */
-function changerIle(mode: "campagne" | "libre", mission: number, lancer = false, graine?: number, regent?: RegentId, garde?: { ile?: string }): boolean {
-  // D379 : une partie libre peut se jouer sur une île de la campagne 2 ; une partie reprise garde la sienne
-  const ile = ileDe(((mode === "libre" ? garde : undefined) ?? scenarioDe(mode, mission, graine) as { ile?: string }).ile);
+function changerIle(mode: "campagne" | "libre", mission: number, lancer = false, graine?: number, regent?: RegentId): boolean {
+  const ile = ileDe(mode === "campagne" ? (scenarioDe(mode, mission) as { ile?: string }).ile : undefined);
   if (ile === ILE_ACTIVE) return false;
   if (lancer) {
     effacer();

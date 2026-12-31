@@ -47,10 +47,10 @@ test("Jouer en mode admin : la graine tirée ouvre l'intrigue choisie, et change
 
 test("D389, D394 : les parties du jour commencent ailleurs à chaque fois, et les départs se répartissent sur la carte", () => {
   const J = 24 * 3600_000, t0 = Date.UTC(2027, 0, 1, 22, 30);
-  let doublons = 0, avant: ReturnType<typeof genererPartie>[] = [];
+  let doublons = 0, avant: { citadelle: number; trame?: string }[] = [];
   for (let j = 0; j < 30; j++) {
     const jour = calendrier(t0 + j * J, 1)[0].map((p) => genererPartie(p.graine));
-    const lieux = [...jour, ...avant].map((p) => `${p.scenario.ile ?? ""}/${p.citadelle}`);
+    const lieux = [...jour, ...avant].map((p) => p.citadelle);
     if (new Set(lieux).size < lieux.length) doublons++;
     jour.forEach((p, k) => assert.notEqual(p.trame, avant[k]?.trame, `jour ${j}, place ${k} : même intrigue que la veille`));
     avant = jour;
