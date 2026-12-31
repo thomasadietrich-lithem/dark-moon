@@ -1,5 +1,12 @@
 # Journal des versions
 
+## Prochain export
+- D328 : la carte change sans recharger la page (plein écran gardé) ; plus d'écran de chargement, le menu s'efface en fondu, un croissant si l'attente dépasse 1,5 s
+- D351, D359, D360, D356 : nouvelle production de remèdes, objectifs raccourcis, bois du « Jour des rechutes », notification « Morts de faim » (NARRATION)
+- D345 : l'Herboristerie dessinée sur sa lande, fioles et plantations, les racines reculent autour (BÂTIMENTS)
+- D333 : au toucher d'une escouade qui regarde à la longue-vue, un fil d'or pâle ondulant la relie à la lentille (TROUPES)
+- D363 : six succès de moralité, famille « Conscience »
+
 ## 0.0.468
 - D329 v3 : longue-vue, le sol se voit à travers le verre ; le prix d'exploration baisse de 1 or tous les 6 jours
 - D337 : plus de « Aucun danger. » dans les notifications, la colonne reste vide
