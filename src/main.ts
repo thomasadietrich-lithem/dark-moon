@@ -6743,7 +6743,10 @@ function dessinerAnnonce(g: CanvasRenderingContext2D, b: Bande, ch: { pts: [numb
   g.stroke();
   g.restore();
 }
-type DispoBande = { b: Bande; x: number; y: number; dir?: [number, number]; ombre: boolean; nuage?: boolean; a?: number; /** D253 : taille (apparition sur place) */ s?: number; /** D253 : brume noire d'apparition (0 à 1) */ brumeNoire?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number } };
+/** D400 : dernière place dessinée de chaque bande (pour savoir si elle se déplace à l'écran). */
+const posBandeVue = new Map<number, [number, number]>();
+const glisseVue = new Map<number, { dir: [number, number]; t: number }>();
+type DispoBande = { b: Bande; x: number; y: number; dir?: [number, number]; /** D400 : se déplace à l'écran hors colonne */ glisse?: boolean; ombre: boolean; nuage?: boolean; a?: number; /** D253 : taille (apparition sur place) */ s?: number; /** D253 : brume noire d'apparition (0 à 1) */ brumeNoire?: number; colonne?: { ch: { pts: [number, number][]; cum: number[] }; L: number } };
 type AnnonceBande = { b: Bande; ch: { pts: [number, number][]; cum: number[] } };
 let dispoBandes: { t: number; liste: DispoBande[]; annonces: AnnonceBande[] } = { t: -1, liste: [], annonces: [] };
 const tampOmbre = document.createElement("canvas");
@@ -6769,7 +6772,7 @@ function ombresBandes(g: CanvasRenderingContext2D, liste: DispoBande[], t: numbe
     gOmbre.globalCompositeOperation = "source-over";
     gOmbre.clearRect(0, 0, w, h);
     gOmbre.setTransform(s, 0, 0, s, -x0 * s, -y0 * s);
-    dessinerBande(gOmbre, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined, d.dir);
+    dessinerBande(gOmbre, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined || !!d.glisse, d.dir);
     gOmbre.setTransform(1, 0, 0, 1, 0, 0);
     gOmbre.globalCompositeOperation = "source-atop";
     gOmbre.fillStyle = "#4b4658";
@@ -6924,7 +6927,7 @@ function dessinerUneBande(g: CanvasRenderingContext2D, d: DispoBande, t: number,
   g.globalAlpha = d.a ?? 1;
   // C453 : endormie (bannière couchée, brume bleue, z z z), réveil (anneaux rouges et « ! »), active (œil rouge)
   const depuisEveil = d.b.eveilA !== undefined ? jour - d.b.eveilA : 99;
-  dessinerBande(g, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined || (d.a ?? 1) < 1, d.dir,
+  dessinerBande(g, d.b.famille, d.b.cranes, d.x, d.y, t, d.b.id, d.b.vers !== undefined || (d.a ?? 1) < 1 || !!d.glisse, d.dir,
     { dort: !!d.b.dort, eveil: depuisEveil < 2.5 ? depuisEveil / 2.5 : undefined, actif: !d.b.dort && (d.b.eveilJusqu ?? -1) > jour, px, sansOeil: true });
   cranesSous(g, d.b.cranes, d.x, d.y + 30, px);
   g.globalAlpha = 1;
@@ -7229,7 +7232,11 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
       const [ux, uy] = entreeSurTerre(b.id, x, y, dx / n, dy / n);
       x += ux * (1 - e);
       y += uy * (1 - e);
-      dir ??= [-dx / n, -dy / n];
+      // D400 (Thomas, 31/12 : « les troupes qui apparaissent en venant d'une zone […] en dehors de la carte ou sur une tuile
+      // qu'on ne connaît pas, ils arrivent statiques et mal orientées ») : elles regardent où elles vont vraiment (l'entrée
+      // choisie sur la terre, pas l'axe de la citadelle) ; le pas de marche est donné plus bas
+      if (Math.hypot(ux, uy) > 1e-3) dir = [-ux, -uy];
+      else dir ??= [-dx / n, -dy / n];
       a = Math.min(1, k * 1.4);
     }
     // C562 : fondu d'apparition et de disparition ; une bande qui disparaît s'efface là où on l'a vue en dernier
@@ -7257,7 +7264,23 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     // sont que des ombres grises SOUS le brouillard, avec le vrai étendard visible à travers ; jamais en couleur dessus
     const rg = map.regionAt(x, y);
     const dansBrume = rg !== null && rg !== undefined ? map.hidden.has(rg) : sousNuages;
-    if (peint && (a > 0.01 || brumeNoire > 0.01)) aDessiner.push({ b, x, y, dir, ombre: dansBrume || !visible, nuage: sousNuages, colonne: a < 1 || dansBrume ? undefined : colonne, a, s: sTaille, brumeNoire });
+    // D400, D404 (Thomas, 31/12 : « des squelettes, quand ils se déplacent, ils font du moonwalk ») : une bande qui se
+    // déplace à l'écran sans être en colonne (entrée depuis la brume, glissement jusqu'à sa place, fondu) marche : elle
+    // regarde dans le sens où elle avance et fait ses pas ; avant, elle glissait figée, tournée ailleurs
+    // (mesuré une fois par image, à la passe « sol » ; la passe « brume » reprend le même résultat)
+    let glisse = false;
+    if (couche === "sol") {
+      const pp = posBandeVue.get(b.id);
+      posBandeVue.set(b.id, [x, y]);
+      const mx = pp ? x - pp[0] : 0, my = pp ? y - pp[1] : 0, m = Math.hypot(mx, my);
+      // un petit délai évite que le pas ne clignote d'une image à l'autre
+      const g0 = glisseVue.get(b.id);
+      if (pp && !colonne && m > 0.04 && m < GLISSE_MAX) glisseVue.set(b.id, { dir: [mx, my], t });
+      else if (g0 && t - g0.t > 0.25) glisseVue.delete(b.id);
+    }
+    const gv = glisseVue.get(b.id);
+    if (gv && !colonne) { dir = gv.dir; glisse = true; }
+    if (peint && (a > 0.01 || brumeNoire > 0.01)) aDessiner.push({ b, x, y, dir, ombre: dansBrume || !visible, nuage: sousNuages, colonne: a < 1 || dansBrume ? undefined : colonne, a, s: sTaille, brumeNoire, glisse });
   }
   aDessiner.sort((u, v) => u.y - v.y);
   dispoBandes = { t, liste: aDessiner, annonces };
