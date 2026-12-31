@@ -2,7 +2,7 @@ import { noterGagneeC2 } from "./ui/menu_c2";
 import { bilanMorts } from "./core/morts";
 import type { RegentId } from "./data/regents";
 import { volerPieces } from "./ui/pieces_or";
-import { PEUR_VICTOIRE_CRANE, cranesBande, INFLUENCE_DECLIN } from "./data/seuils";
+import { PEUR_VICTOIRE_CRANE, cranesBande, INFLUENCE_DECLIN, BANDES_CARTE } from "./data/seuils";
 /**
  * Point d'entrée de la démo : logo du studio au démarrage, puis la carte animée (prototype visuel) avec le zoom,
  * la sélection d'une zone, le temps qui passe (saisons, frise des mois et des pleines lunes) et, hors version
@@ -3689,6 +3689,7 @@ function garantirContact(paix: boolean): void {
   { const n = plafondBandes(); if (n !== null && B.bandes.filter((b) => b.pv > 0 && !b.gardien && bandeMenace(b)).length >= n) return; }
   // D95 : la petite bande sort d'une région corrompue, la plus proche de nos terres ; plus elle est loin, plus elle part
   // tôt (6 jours de marche par région), pour arriver vers CONTACT_MAX jours sans contact
+  if (carteSaturee()) return;
   const avant = derniereApparition;
   const tuile = caseApparition();
   if (tuile === null) return;
@@ -3710,7 +3711,7 @@ function garantirContact(paix: boolean): void {
 function releverMorts(): void {
   if (!jeu.regle("morts_relevent")) return;
   const n = Math.min(Math.floor(jeu.mortsMission - jeu.mortsReleves), MEMBRES_CRANES[5]);
-  if (n <= 0) return;
+  if (n <= 0 || carteSaturee()) return;
   const prises = new Set([...jeu.escouades.map((e) => e.tuile), ...jeu.bataille.bandes.map((b) => b.tuile)]);
   const l = [...map.statuts].filter(([id, s]) => s === "possede" && id !== map.citadelle && !map.caseDEau(id) && !prises.has(id)).map(([id]) => id).sort((a, b) => a - b);
   if (!l.length) return;
@@ -3844,6 +3845,7 @@ function banderLuneDeSang(rang: number): void {
     return;
   }
   // C362 : de préférence sur la lande maudite la plus proche de la citadelle
+  if (carteSaturee()) { renforcerPlusFaible(plafonner(cranesBande(annee + 1, 1, true, jeu.bataille.hasard()))); return; }
   const tuile = landeProche() ?? caseApparition();
   if (tuile === null) return;
   const b = jeu.bataille.ajouterBande("morts", plafonner(cranesBande(annee + 1, 1, true, jeu.bataille.hasard())), tuile, horloge.jour);
@@ -3863,7 +3865,25 @@ const ATTAQUES_MAX_S01 = 2;
 /** C443 : dès la mission 3 et en partie libre, au plus 2 bandes au hasard en même temps sur la carte. */
 const BANDES_HASARD_MAX = 2;
 /** Audit 0.0.347 : au plus 8 bandes vivantes sur la carte ; au-delà, les sorties des foyers renforcent les bandes là. */
-const BANDES_MAX = 8;
+const BANDES_MAX = BANDES_CARTE.max;
+/** D421 : la carte a déjà son plein de bandes vivantes. */
+function carteSaturee(): boolean {
+  return jeu.bataille.bandes.filter((b) => b.pv > 0).length >= BANDES_MAX;
+}
+/** D421 : au lieu d'une nouvelle bande, la plus faible (ni écrite, ni gardienne, ni en combat) grossit. */
+function renforcerPlusFaible(cranes: number): boolean {
+  const B = jeu.bataille, ecrites = new Set(Object.values(jeu.bandesEcrites ?? {}));
+  const f = B.bandes.filter((b) => b.pv > 0 && !b.gardien && !ecrites.has(b.id) && !B.combatSur(b.tuile) && b.cranes < plafondCranes()).sort((a, b) => a.cranes - b.cranes)[0];
+  if (!f) return false;
+  B.renforcer(f, Math.max(1, Math.min(cranes, plafondCranes() - f.cranes)), horloge.jour);
+  return true;
+}
+/** D421 : rotation : les vieilles bandes faibles au repos grossissent jusqu'au niveau du moment (année ou rang + 1). */
+function rotationBandes(): void {
+  if (jeu.mode === "campagne" && (jeu.mission ?? 1) <= 2) return;
+  const niveau = Math.max(cranesBande(anneeDu(horloge.jour) + 1, 1, false, 0), jeu.rangMilitaire + 1);
+  jeu.bataille.rajeunir(horloge.jour, niveau, BANDES_CARTE.jours, new Set(Object.values(jeu.bandesEcrites ?? {})));
+}
 /**
  * C514 : cases fermées pendant la mission (regions_fermees) et cases fermées jusqu'au début d'un objectif
  * (fermees_jusqu_a), sans jamais couper la route vers une case dont un objectif d'avant a besoin.
@@ -4250,6 +4270,7 @@ function silenceFinal(): boolean {
 function apparition(famille: Famille): void {
   jeu.bataille.plafondCranes = plafondCranes();
   if (!dev.actif("attaques") || silenceFinal()) return;
+  rotationBandes();
   // C555 bis, puis C564 (Thomas, 2026-12-22 10 h 55 : « année 3 février, pas vu un ennemi ») : sorties au hasard
   // 1,5 fois plus espacées (au lieu de 2) quand la mission a des paliers de crânes
   if (paliersCranes().length && jeu.bataille.hasard() < 1 / 3) return;
@@ -4281,6 +4302,7 @@ function apparition(famille: Famille): void {
     jeu.attaques = (jeu.attaques ?? 0) + 1;
     return;
   }
+  if (carteSaturee()) { renforcerPlusFaible(cranesDe(1, false)); return; }
   const tuile = caseApparition();
   if (tuile === null) return;
   jeu.premiereAttaque = true;
