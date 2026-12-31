@@ -118,6 +118,11 @@ function calculerDeparts(t: Terrain, age: number): number[] {
   return t.cases.map((c, i) => ({ c, i })).filter(({ c, i }) => BIOMES_CITADELLE.includes(c.b) && regleTenue(controler(t, i, age), i)).map(({ i }) => i);
 }
 
+/** La nourriture est tout près de cette place, sans tolérance. */
+export function nourritureProche(t: Terrain, depart: number, age: number): boolean {
+  return controler(t, depart, age).every((c) => c.ok || c.regle !== "exigence" || !c.ressources.includes("nourriture"));
+}
+
 function choisir<T>(rng: Rng, l: T[]): T {
   return l[rng.int(0, l.length - 1)];
 }
@@ -167,7 +172,10 @@ function genererBase(graine: number, terrains: Terrain[], brute?: Trame): Partie
   const possibles = new Map<number, { t: Terrain; d: number }[]>();
   const ageOk = trame ? agesTrame(trame) : () => true;
   for (const a of Object.keys(POIDS_AGE).map(Number).filter(ageOk)) {
-    const l = terrains.flatMap((t) => departsPossibles(t, trame?.depart?.exigences ?? a).map((d) => ({ t, d })));
+    // une histoire qui fait garder son or (« La régence ») ne laisse pas payer une nourriture éloignée : robot débutant,
+    // place 25, 4 défaites sur 7 dont deux par la faim (31/12) ; les autres histoires y gagnent 8 fois sur 8
+    const gardeOr = !!trame?.objectifs.some((o) => { const m = o.mesure as { type?: string; ressource?: string } | undefined; return m?.type === "garder" && m.ressource === "or"; });
+    const l = terrains.flatMap((t) => departsPossibles(t, trame?.depart?.exigences ?? a).filter((d) => !gardeOr || nourritureProche(t, d, trame?.depart?.exigences ?? a)).map((d) => ({ t, d })));
     if (l.length) possibles.set(a, l);
   }
   const ages = [...possibles.keys()];
