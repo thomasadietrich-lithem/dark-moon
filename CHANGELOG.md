@@ -7,6 +7,7 @@
 - D364, D369 à D371 : cabanes de pêcheurs du côté de la citadelle, sillage, virages doux, barques amarrées en hiver (BÂTIMENTS)
 - D410, D383, D399, D407, D374, D375, D414, D400, D404 : jamais deux bandes sur une région, citadelle comprise ; Provoquer trouve mieux la bande et fait accourir celle qui vient déjà ; « Battez la bande… » ; longue-vue gratuite au plancher, qui change de région tous les 3 à 7 jours ; l'Éclaireur vise près de nos terres ; bandes qui marchent dans le bon sens (TROUPES)
 - D412 : étoiles plus justes, une étoile perdue à partir de 5 morts évitables, Peur comptée à 40, 60 et 80, retard compté une seule fois
+- D396, D397, D391 : les dessins de lieux ne chevauchent plus les bâtiments (ils s'effacent si aucune place n'est libre) ; tour de guet sous les troupes et un peu plus grande (BÂTIMENTS)
 - D378 : deuxième pisteur à 20 or, deuxième artisan à 30 or et 10 briques (EQUILIBRAGE)
 - D401, D402 : onglet Population, les morts de faim et de froid s'affichent (30 jours et toute la partie) (NARRATION)
 - D388 : la bougie de droite de la lettre au sceau est allumée
