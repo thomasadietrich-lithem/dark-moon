@@ -7,8 +7,8 @@
  * jusqu'à 8 à la fois, chacun sur un toit tiré au hasard et à son propre rythme.
  */
 export const FEUX_PEUR = {
-  /** Éteint tant que Thomas n'a pas vu la vidéo (essai : darkmoon.feuxPeur(true)). */
-  actif: false,
+  /** Validé par Thomas (31/12, « Ok » sur la vidéo v2). */
+  actif: true,
   /** Peur à partir de laquelle un premier feu peut prendre. */
   seuil: 75,
   /** Un feu de plus tous les `pas` points de Peur au-delà du seuil, jusqu'à `max` à la fois. */
