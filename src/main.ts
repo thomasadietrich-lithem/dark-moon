@@ -1,4 +1,5 @@
 import { noterGagneeC2 } from "./ui/menu_c2";
+import { bilanMorts } from "./core/morts";
 import type { RegentId } from "./data/regents";
 import { volerPieces } from "./ui/pieces_or";
 import { PEUR_VICTOIRE_CRANE, cranesBande, INFLUENCE_DECLIN } from "./data/seuils";
@@ -475,7 +476,7 @@ const maladie = new Maladie({
     jeu.stocks.population -= m;
     jeu.mortsAlerte += m;
     jeu.mortsMission += m;
-    jeu.compterMorts("maladie", m);
+    jeu.compterMorts("maladie", m, horloge.jour);
     jeu.noter("Le mal des ardents", { population: m });
     ressources?.morts(m);
     // D309 : la perte se voit sur la région qui tue, pas seulement dans la cloche
@@ -3250,7 +3251,7 @@ function draw(): void {
       }
       for (const b of jeu.bilans.splice(0)) {
         ressources.morts(b.morts);
-        if (b.morts > 0) { jeu.mortsAlerte += b.morts; jeu.mortsMission += b.morts; jeu.compterMorts(b.froid ? "froid" : "faim", b.morts); son.jouer("mort_villageois"); }
+        if (b.morts > 0) { jeu.mortsAlerte += b.morts; jeu.mortsMission += b.morts; jeu.compterMorts("froid", b.froid ?? 0, horloge.jour); jeu.compterMorts("faim", b.morts - (b.froid ?? 0), horloge.jour); son.jouer("mort_villageois"); }
         if (b.froid) { jeu.froidMorts = b.froid; jeu.froidJusqua = horloge.jour + 30; }
         // C363 (Thomas, 2026-12-20 10 h 45) : une notification à chaque arrivée d'habitants ; une seule quand les Maisons sont pleines
         // C370 (Thomas, 2026-12-20 15 h 35) : un petit pion, comme celui du widget, monte au-dessus de la citadelle
@@ -3519,8 +3520,8 @@ function etatEco(): EtatEco {
   const nomBat = (id: string) => Object.values(BATIMENT_RESSOURCE).find((b) => b.id === id)?.nom ?? id;
   const pb = jeu.productionParBatiment();
   const parBatiment = Object.fromEntries(STOCKS.map((k) => [k, pb[k].map((x) => ({ ...x, nom: nomBat(x.id) }))])) as NonNullable<EtatEco["parBatiment"]>;
-  const bl = jeu.bilans[jeu.bilans.length - 1];
-  const sante = { malades: jeu.maladie ? maladie.malades() : 0, maladie: jeu.maladie?.mortsMois?.n ?? 0, froid: bl?.froid ?? 0, faim: Math.max(0, (bl?.morts ?? 0) - (bl?.froid ?? 0)) };
+  // D402 (Thomas, 31/12) : jeu.bilans est vidé à chaque image, ces chiffres restaient donc à zéro ; on lit les morts datés
+  const sante = { malades: jeu.maladie ? maladie.malades() : 0, morts: bilanMorts(jeu.mortsRecentes ?? [], jeu.causesMorts ?? {}, horloge.jour) };
   // Thomas (2026-12-23, mission 3 : « trop de ressources en bas à droite », après C512) : en campagne, une ressource
   // absente de la carte et sans stock ne prend pas de place dans la barre
   // D315 : une ressource que l'âge ne permet pas encore d'exploiter reste masquée tant qu'on n'en a aucune
@@ -4670,7 +4671,7 @@ function combats(): void {
     if (tombes > 0) {
       jeu.mortsAlerte += tombes;
       jeu.mortsMission += tombes;
-      jeu.compterMorts("escouade", tombes);
+      jeu.compterMorts("escouade", tombes, horloge.jour);
       ressources?.morts(tombes);
       son.jouer("mort_villageois");
     }
@@ -4684,7 +4685,7 @@ function combats(): void {
     if (jeu.stocks.population > 0) jeu.stocks.population -= 1;
     jeu.mortsAlerte += 1;
     jeu.mortsMission += 1;
-    jeu.compterMorts("region_tombee", 1);
+    jeu.compterMorts("region_tombee", 1, horloge.jour);
     // D321 : la mort se voit sur la région tombée
     map.gains.push({ picto: "tombe", quantite: -1, mort: true, t0: performance.now() / 1000, x: map.fiches[t].x, y: map.fiches[t].y });
     ressources?.morts(1);
@@ -4830,7 +4831,7 @@ function combats(): void {
     jeu.mortsFrac -= n;
     jeu.mortsAlerte += n;
     jeu.mortsMission += n;
-    jeu.compterMorts("ravages", n);
+    jeu.compterMorts("ravages", n, horloge.jour);
     ressources?.morts(n);
     if (horloge.jour - sonMortRavage >= 5) { sonMortRavage = horloge.jour; son.jouer("mort_villageois"); }
   }
@@ -5246,7 +5247,7 @@ function appliquerOption(e: Evenement, i: number): void {
         jeu.stocks.population -= n;
         jeu.mortsMission += n;
         jeu.mortsImposes = (jeu.mortsImposes ?? 0) + mortsInevitables(e.o, i, n);
-        jeu.compterMorts("evenement:" + e.id, n);
+        jeu.compterMorts("evenement:" + e.id, n, horloge.jour);
         jeu.noter("Événements", { population: n });
         // l'événement des corps ne se relance pas sur ses propres morts (« Murer la rue »)
         if (gen?.declencheur?.une_fois_par_vague) jeu.corpsBase = jeu.mortsMission;
@@ -5411,7 +5412,7 @@ function appliquerRetour(r: { effets?: Effets; gain?: Record<string, number>; pe
     const n = Math.max(0, Math.min(r.morts, Math.floor(jeu.stocks.population) - 1));
     jeu.stocks.population -= n;
     jeu.mortsMission += n;
-    jeu.compterMorts("evenement", n);
+    jeu.compterMorts("evenement", n, horloge.jour);
     if (n) delta.population = -n;
   }
   appliquerFactions(jeu.influence, r.effets ?? {}, horloge.jour);

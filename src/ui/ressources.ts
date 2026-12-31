@@ -1,3 +1,4 @@
+import { bilanMorts, type BilanMorts, type Cause } from "../core/morts";
 import { reserveRouge } from "../core/faits";
 import { MOIS } from "../core/calendrier";
 /**
@@ -69,7 +70,7 @@ export interface EtatEco {
   /** C591 : nombre de Maisons. */
   maisons?: number;
   /** C591 : santé du mois dernier (malades et maladies : pas encore dans le jeu, 0). */
-  sante?: { malades: number; faim: number; froid: number; maladie: number };
+  sante?: { malades: number; morts: BilanMorts };
 }
 
 const AGES = ["", "I", "II", "III", "IV", "V"];
@@ -191,7 +192,7 @@ export class BarreRessources {
       .eco .pl{color:#a8d88a}.eco .mo{color:#e9a070}.eco .rouge{color:#ff6a5a}
       .eco table{border-collapse:collapse;font-size:13px}
       .eco td,.eco th{padding:3px 10px;border-bottom:1px solid rgba(242,236,220,.08);text-align:center}
-      .eco th{font-weight:normal;opacity:.65}
+      .eco th{font-weight:normal;opacity:.65;white-space:nowrap}
       .eco table.dep td:not(:first-child){color:#e9a070}
       .eco td:first-child,.eco th:first-child{text-align:left}
       .eco .leg{display:flex;gap:14px;font-size:12px;opacity:.85;flex-wrap:wrap}
@@ -728,12 +729,13 @@ export class BarreRessources {
   private vuePopulation(e: EtatEco): void {
     const pop = Math.floor(e.stocks.population), log = e.logement ?? pop, n = e.maisons ?? 0;
     const loges = Math.min(pop, log), dehors = Math.max(0, pop - log);
-    const sa = e.sante ?? { malades: 0, faim: 0, froid: 0, maladie: 0 };
+    const sa = e.sante ?? { malades: 0, morts: bilanMorts([], {}, 0) };
+    const morts = (c: Cause): { v: string[]; cls: string } => ({ v: [String(sa.morts[c].mois), String(sa.morts[c].total)], cls: sa.morts[c].mois ? "perte" : "" });
     this.cartes([
       { titre: tr("Habitants"), val: fmt(pop), ecart: this.ecart("population", e) },
       { titre: tr("Maisons"), val: `${n} · ${log} ${tr("places")}` },
       { titre: tr("Sans logis"), val: fmt(dehors), alerte: dehors > 0 ? "orange" : undefined },
-      { titre: tr("Malades"), val: fmt(sa.malades), note: sa.malades ? undefined : tr("tout le monde va bien"), alerte: sa.malades > 0 ? "rouge" : undefined },
+      { titre: tr("Malades"), val: fmt(sa.malades), alerte: sa.malades > 0 ? "rouge" : undefined },
     ]);
     this.courbes(e, "population"); // D23 ; D72 (Thomas, 2026-12-24) : la population sur son propre graphe
     const flocon = document.createElement("span");
@@ -743,11 +745,12 @@ export class BarreRessources {
         { p: "maison", nom: n > 1 ? tr("Logés dans les {n} Maisons").replace("{n}", String(n)) : tr("Logés dans la Maison"), v: [`${loges} / ${log}`], cls: "gain" },
         ...(dehors > 0 ? [{ p: "population", nom: tr("Dorment dehors (sans impôt)"), v: [String(dehors)], cls: "orange" }] : []),
       ]),
-      this.tableau([tr("Santé"), tr("Ce mois")], [
-        { p: "population", nom: tr("Malades"), v: [String(sa.malades)], cls: sa.malades ? "perte" : "" },
-        { p: "nourriture", nom: tr("Morts de faim"), v: [String(sa.faim)], cls: sa.faim ? "perte" : "" },
-        { p: flocon, nom: tr("Morts de froid"), v: [String(sa.froid)], cls: sa.froid ? "perte" : "" },
-        { p: "tombe", nom: tr("Morts de maladie"), v: [String(sa.maladie)], cls: sa.maladie ? "perte" : "" },
+      this.tableau([tr("Santé"), tr("30 jours"), tr("Partie")], [
+        { p: "population", nom: tr("Malades en ce moment"), v: [String(sa.malades), ""], cls: sa.malades ? "perte" : "" },
+        { p: "nourriture", nom: tr("Morts de faim"), ...morts("faim") },
+        { p: flocon, nom: tr("Morts de froid"), ...morts("froid") },
+        { p: "tombe", nom: tr("Morts de maladie"), ...morts("maladie") },
+        { p: "epees", nom: tr("Autres morts"), ...morts("autres") },
       ]),
     );
   }

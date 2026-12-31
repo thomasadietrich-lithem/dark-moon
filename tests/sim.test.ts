@@ -1895,3 +1895,4 @@ test("D344 : une bande réveillée par un combat voisin le soutient, puis le rej
   for (let k = 0; k < 120 && !B.combatSur(3) && b.pv > 0; k++) { j += 0.25; B.avance(j, [e], 0, carte); }
   assert.ok(B.combatSur(3) || b.tuile === 3 || b.vers === 3, "elle rejoint le combat");
 });
+import "./population.test";
