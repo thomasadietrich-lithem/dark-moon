@@ -7099,9 +7099,9 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   // D308 : régions brûlées par le joueur (maladie), qui flambent puis retombent en cendres
   // D352 : les barques des Pêcheurs vont et viennent sur leur lac
   if (couche === "sol") {
-    const lacs: { id: number; niveau: number; x: number; y: number; port?: [number, number] }[] = [];
-    for (const [id, b] of jeu.batiments) if (b.id === "pecheurs" && b.niveau > 0 && !map.hidden.has(id)) { const f = map.fiches[id]; lacs.push({ id, niveau: b.niveau, x: f.x, y: f.y, port: portPecheurs(id) }); }
-    if (lacs.length) dessinerBarquesPeche(g, t, lacs, (id, x, y) => map.surEau(x, y) && map.regionAt(x, y) === id, map.largeurCase(), map.nuit);
+    const lacs: { id: number; niveau: number; x: number; y: number; port?: [number, number]; repos?: boolean }[] = [];
+    for (const [id, b] of jeu.batiments) if (b.id === "pecheurs" && b.niveau > 0 && !map.hidden.has(id)) { const f = map.fiches[id]; lacs.push({ id, niveau: b.niveau, x: f.x, y: f.y, port: portPecheurs(id), repos: jeu.caseArretee(id) }); }
+    if (lacs.length) dessinerBarquesPeche(g, t, lacs, (id, x, y) => map.surEau(x, y) && map.regionAt(x, y) === id, map.largeurCase(), map.nuit, undefined, px);
   }
   if (couche === "sol") dessinerBrulages(g, t, centre, (id, x, y) => map.regionAt(x, y) === id, map.largeurCase());
   const [cxC, cyC] = centre(map.citadelle);

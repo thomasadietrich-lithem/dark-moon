@@ -16,6 +16,8 @@ export const BARQUES_PECHE = {
   ecart: 16, tendu: 7,
   /** mouillage : temps moyen entre deux prises (s) */
   prise: 8,
+  /** D369 : rides du sillage (nombre) et vitesse à laquelle elles défilent vers l'arrière (tours par seconde) */
+  rides: 5, defile: 0.55,
   /** barques par niveau de Pêcheurs (I, II, III) */
   parNiveau: [2, 4, 6],
   /** vitesse, en unités de carte par seconde */
