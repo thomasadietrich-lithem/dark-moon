@@ -23,8 +23,11 @@ export function dessinerFeuxPeur(g: Ctx, t: number, peur: number, cadre: { x: nu
   if (!n) return;
   const F = FEUX_PEUR, cycle = F.duree + F.fumee + F.repos;
   for (let k = 0; k < n; k++) {
-    const u0 = t + k * (cycle / F.max) + hache(k, 7) * 3;
-    const tour = Math.floor(u0 / cycle), u = u0 - tour * cycle;
+    // chaque foyer a son propre rythme (cycle 70 à 130 %) : jamais deux feux qui prennent ensemble
+    const c = cycle * (0.7 + 0.6 * hache(k, 3)), u0 = t + hache(k, 7) * c;
+    const tour = Math.floor(u0 / c), u0c = u0 - tour * c;
+    const u = u0c * (cycle / c); // les phases (prendre, flamber, s'éteindre, fumer) gardent leur durée
+    if (u0c > c) continue;
     if (u > F.duree + F.fumee) continue; // repos
     // un toit de la citadelle, tiré au sort pour ce cycle (quelques essais)
     let x = NaN, y = NaN;
@@ -35,7 +38,7 @@ export function dessinerFeuxPeur(g: Ctx, t: number, peur: number, cadre: { x: nu
     }
     if (Number.isNaN(x)) continue;
     const force = u < F.monte ? u / F.monte : u < F.duree - F.tombe ? 1 : Math.max(0, (F.duree - u) / F.tombe);
-    if (u > F.duree * 0.4) fumeeCombat(g, x, y - 8, 10 * (u < F.duree ? 0.6 + 0.4 * force : Math.max(0, 1 - (u - F.duree) / F.fumee)), t, true, k * 101 + tour);
+    if (u > F.duree * 0.4) fumeeCombat(g, x, y - 5, 6 * (u < F.duree ? 0.6 + 0.4 * force : Math.max(0, 1 - (u - F.duree) / F.fumee)), t, true, k * 101 + tour);
     if (force > 0.02) dessinerFeu(g, x, y, F.taille * (0.6 + 0.4 * force), t, k * 53 + tour, force);
   }
 }

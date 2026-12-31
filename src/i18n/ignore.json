@@ -1001,5 +1001,13 @@
   "<div class=\"lc{0}\"><div><small>{1}</small>{2}</div><span>{3}</span></div>",
   "<div class=\"chf2\"><div class=\"jm\"><span>{0}</span><i><b style=\"left:{1}%\"></b></i><span>{2}</span></div>{3}</div>",
   "M30 6a18 18 0 1 0 12 30A15 15 0 0 1 30 6z",
-  "opacity .45s ease"
+  "opacity .45s ease",
+  "info : {0} barques sur {1} (lac trop petit)",
+  "info : {0} barques restent au quai",
+  "barque {0} hors de l'eau",
+  "barque {0} sous un pont ou sur la glace",
+  "barques {0} et {1} se touchent",
+  "barque {0} touche une barque d'escouade",
+  "info : dessins pas encore chargés, relancer",
+  "info : barque effacée au passage d'une escouade {0} s sur {1}"
 ]

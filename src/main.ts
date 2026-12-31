@@ -17,7 +17,7 @@ import { TELEPHONE } from "./data/interface";
 import { modeTelephone, zonesSures } from "./ui/ecran";
 import { installerHabillage } from "./ui/habillage";
 import { dessinerFeu } from "./render/feu";
-import { dessinerBarquesPeche } from "./render/barques_peche";
+import { controleBarques, dessinerBarquesPeche, oublierBarques } from "./render/barques_peche";
 import { BARQUES_PECHE, type SchemaBarques } from "./data/barques_peche";
 import { dessinerBrulages, incendierRegion } from "./render/brulage";
 import { Astuces } from "./ui/astuces";
@@ -7022,6 +7022,7 @@ function brumeApparition(g: CanvasRenderingContext2D, x: number, y: number, px: 
 }
 
 const chiffresSpeciaux: [number, number, number, "crit" | "rate", boolean, number][] = [];
+let signatureBarques = "";
 function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, couche: "sol" | "brume"): void {
   // C504 : pas de temps du glissement des bandes, compté une fois par image (passe « sol »)
   const dtGlisse = couche === "sol" ? Math.min(0.1, Math.max(0, t - tGlisse)) : 0;
@@ -7182,7 +7183,16 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   if (couche === "sol") {
     const lacs: { id: number; niveau: number; x: number; y: number; port?: [number, number]; repos?: boolean }[] = [];
     for (const [id, b] of jeu.batiments) if (b.id === "pecheurs" && b.niveau > 0 && !map.hidden.has(id)) { const f = map.fiches[id]; lacs.push({ id, niveau: b.niveau, x: f.x, y: f.y, port: portPecheurs(id), repos: jeu.caseArretee(id) }); }
-    if (lacs.length) dessinerBarquesPeche(g, t, lacs, (id, x, y) => map.surEau(x, y) && map.regionAt(x, y) === id, map.largeurCase(), map.nuit, undefined, px);
+    // D366 (Thomas, 31/12 : « attention aux collisions avec les autres barques et bâtiment ») : jamais sur un bâtiment
+    // peint (maisons sur pilotis, pontons, cabanes de la rive) ; on attend que leurs dessins soient chargés
+    const peints = map.peintures;
+    // un bâtiment construit ou agrandi change l'eau libre : trajets à refaire
+    const sig = peints.join(",");
+    if (sig !== signatureBarques) { signatureBarques = sig; oublierBarques(); }
+    const surPeint = (x: number, y: number): boolean | undefined => { let pret = true; for (const nom of peints) { const v = peintEn(nom, x, y); if (v) return true; if (v === undefined) pret = false; } return pret ? false : undefined; };
+    const prets = lacs.every((l) => surPeint(l.x, l.y) !== undefined);
+    if (lacs.length && prets) dessinerBarquesPeche(g, t, lacs, (id, x, y) => map.surEau(x, y) && (id < 0 || map.regionAt(x, y) === id) && !map.sousPont(x, y) && !surPeint(x, y), map.largeurCase(), map.nuit, undefined, px,
+      map.gele ? [] : [...positions().values()].filter((q) => map.surEau(q.x, q.y)).map((q): [number, number] => [q.x, q.y]));
   }
   if (couche === "sol") dessinerBrulages(g, t, centre, (id, x, y) => map.regionAt(x, y) === id, map.largeurCase());
   // D382 : petits feux sur les toits de la citadelle quand la Peur est très haute
@@ -8145,6 +8155,17 @@ requestAnimationFrame(draw);
   nuitEssai: (v: number | null) => { nuitEssai = v; },
   /** D366 : essai des façons de naviguer des barques (va_et_vient, ponton, filet_a_deux, mouillage). */
   barques: (s: SchemaBarques) => { BARQUES_PECHE.schema = s; },
+  /** D366 : contrôle des barques (schéma ponton) sur toutes les régions de pêche de la carte, au niveau n. */
+  // bâtiments : ceux des lacs au niveau n, et ceux des régions voisines au niveau III (le plus grand), dessins chargés d'abord
+  controleBarques: (n: number) => {
+    const lacs = map.fiches.filter((f) => f.ressource === "peche");
+    const noms = [...new Set(lacs.flatMap((f) => [peintureCase(f.id, n), ...map.voisins(f.id).map((v) => peintureCase(v, 3))]).filter((x): x is string => !!x))];
+    const surPeint = (x: number, y: number) => noms.some((nom) => peintEn(nom, x, y));
+    if (lacs.some((f) => noms.some((nom) => peintEn(nom, f.x, f.y) === undefined))) return [{ id: -1, t: 0, quoi: "info : dessins pas encore chargés, relancer" }, ...noms.filter((nom) => lacs.some((f) => peintEn(nom, f.x, f.y) === undefined)).map((nom) => ({ id: -1, t: 0, quoi: nom }))];
+    oublierBarques(); signatureBarques = ""; // le contrôle a ses propres bâtiments : le jeu refera ses trajets
+    return controleBarques(lacs.map((f) => ({ id: f.id, niveau: n, x: f.x, y: f.y, port: portPecheurs(f.id) })),
+      (id, x, y) => map.surEau(x, y) && (id < 0 || map.regionAt(x, y) === id) && !map.sousPont(x, y) && !surPeint(x, y), map.largeurCase(), (x, y) => map.sousPont(x, y) || surPeint(x, y));
+  },
   /** D382 : allume l'essai des petits feux de Peur (vidéo pour Thomas). */
   feuxPeur: (oui: boolean) => { FEUX_PEUR.actif = oui; },
   /** D397 : régions dont aucune place de lieu n'évite les trois niveaux du bâtiment peint (contrôle). */

@@ -9,7 +9,8 @@ export const BARQUES_PECHE = {
    * va_et_vient : d'un point à l'autre, halte au filet ; ponton : départ du hameau, pêche au large, retour décharger ;
    * filet_a_deux : deux barques tendent un long filet entre elles puis le referment ; mouillage : à l'ancre, à la ligne.
    */
-  schema: "va_et_vient" as SchemaBarques,
+  // D366 (Thomas, 31/12 14 h 41 : « Barques B mais attention aux Collision et améliore les vagues »)
+  schema: "ponton" as SchemaBarques,
   /** ponton : temps de pêche au large et de déchargement (s) */
   peche: 10, decharge: 3,
   /** filet à deux : écart entre les deux barques filet tendu (unités de carte), temps tendu (s) */
@@ -18,6 +19,8 @@ export const BARQUES_PECHE = {
   prise: 8,
   /** D369 : rides du sillage (nombre) et vitesse à laquelle elles défilent vers l'arrière (tours par seconde) */
   rides: 5, defile: 0.55,
+  /** D366 : trace dans l'eau, une ride toutes les `pasSillage` s, `ridesSillage` rides visibles */
+  pasSillage: 0.32, ridesSillage: 11,
   /** barques par niveau de Pêcheurs (I, II, III) */
   parNiveau: [2, 4, 6],
   /** vitesse, en unités de carte par seconde */
