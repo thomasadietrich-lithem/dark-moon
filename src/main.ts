@@ -103,7 +103,7 @@ import { ANNONCE_DEPART, ARMES_DEGATS, PROVOCATION_ATTENTE, Bataille, STATS_FAMI
 import { avancerPatrouilles, prixRemise, type MondePatrouille } from "./sim/patrouille";
 import { chiffre, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie, typeBande } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
-import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, ARMES_COMBAT, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, DEHORS_ESCOUADE } from "./data/batiments";
+import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, ARMES_COMBAT, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, DEHORS_ESCOUADE } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { rangRecherche } from "./core/rangs";
 import { dureeReleve } from "./render/troupes";
@@ -587,6 +587,9 @@ function prixEscouade(): typeof PRIX_ESCOUADE {
   return jeu.rangMilitaire >= 2 && mine ? { ...PRIX_ESCOUADE, fer: FER_CHEVALIERS } : PRIX_ESCOUADE;
 }
 
+/** D381 (Thomas, 2026-12-31 16 h 43 : « Juste revoir le texte ») : titre court du ruban, l'escouade qu'on lève. */
+const RANG_ESCOUADE = ["1re escouade", "2e escouade", "3e escouade", "4e escouade"];
+
 function choixEscouade(id: number): Choix | null {
   if (!dev.actif("escouade")) return null;
   const n = jeu.escouadesPrevues();
@@ -597,10 +600,11 @@ function choixEscouade(id: number): Choix | null {
   rangDuPicto(rangDe(jeu.rangMilitaire));
   return {
     picto: "epees",
-    // D277 (Thomas, 29/12) : le compte dit les escouades qu'on a (1 / 2), pas celle qu'on va lever
-    nom: `${tr("Escouades")} ${n} / ${max}`,
+    // D277 puis D381 (Thomas, 29 et 31/12) : plus de « Recruter 2/2 » ; des points disent les escouades qu'on a, et le
+    // ruban nomme celle qu'on lève (« 2e escouade »)
+    nom: tr("Escouades"), titre: tr(RANG_ESCOUADE[n] ?? "Escouade"), points: { a: n, n: max }, action: tr("Recruter"),
     // C255 (Thomas, 2026-12-19 14 h 13) : l'entretien en pictos (or, nourriture, flèche rouge), le prix d'achat en pictos sur la 1re ligne
-    detail: `${tr(RANGS[Math.min(2, jeu.rangMilitaire)])} · ${tr("{o} et {n} par mois").replace("{o}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].or)).replace("{n}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].nourriture))}`,
+    detail: tr("{o} et {n} par mois").replace("{o}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].or)).replace("{n}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].nourriture)),
     fleches: [{ picto: "or", haut: false }, { picto: "nourriture", haut: false }],
     // D83 (Thomas, 2026-12-24 16 h 50 : « La deuxième escouade doit prendre plus de temps à se construire que la
     // première ») : 15 j pour la 1re, 30 j pour la 2e, 45 j pour la 3e
@@ -616,10 +620,8 @@ function escouadesCompletes(): Choix | null {
   const max = jeu.maxEscouades();
   if (max === 0 || jeu.escouadesPrevues() < max) return null;
   const ageSuiv = ESCOUADES_PAR_AGE.findIndex((v, a) => a > jeu.age && v > max);
-  const pourquoi = ageSuiv > 0
-    ? tr("Toutes vos escouades sont recrutées. L'âge {a} en permet une de plus.").replace("{a}", ["", "I", "II", "III", "IV", "V"][ageSuiv])
-    : tr("Toutes vos escouades sont recrutées.");
-  return { picto: "epees", nom: `${tr("Escouade")} ${max} / ${max}`, detail: pourquoi, duree: DUREE_ESCOUADE, prix: PRIX_ESCOUADE, bloque: pourquoi, valider: () => undefined };
+  const verrou = ageSuiv > 0 ? `${tr("Âge")} ${["", "I", "II", "III", "IV", "V"][ageSuiv]}` : undefined;
+  return { picto: "epees", nom: tr("Escouades"), titre: tr("Complet"), points: { a: max, n: max }, detail: "", duree: 0, sansDuree: true, sansPrix: true, prix: {}, bloque: " ", verrou, valider: () => undefined };
 }
 
 /**
@@ -1464,7 +1466,8 @@ function choixEscouades(id: number): Choix[] {
   const e = choixEscouade(id) ?? escouadesCompletes();
   const dis = choixDissoudre(id);
   if (e && dis && jeu.maxEscouades() > 0) {
-    const grp: Choix = { picto: "epees", nom: tr("Escouades"), detail: `${jeu.escouades.length} / ${jeu.maxEscouades()}`, duree: 0, sansDuree: true, prix: {}, valider: () => undefined, sous: [{ ...e, nom: e.bloque ? `${tr("Complet")} ${jeu.maxEscouades()}/${jeu.maxEscouades()}` : `${tr("Recruter")} ${jeu.escouadesPrevues() + 1}/${jeu.maxEscouades()}` }, { ...dis, nom: tr("Dissoudre"), picto: "population" }] };
+    const n = jeu.escouadesPrevues(), max = jeu.maxEscouades();
+    const grp: Choix = { picto: "epees", nom: tr("Escouades"), detail: "", points: { a: n, n: max }, duree: 0, sansDuree: true, prix: {}, valider: () => undefined, sous: [{ ...e, nom: tr("Soldats") }, { ...dis, nom: tr("Dissoudre"), picto: "population" }] };
     return [grp];
   }
   return [...(e ? [e] : []), ...(dis ? [dis] : [])];
