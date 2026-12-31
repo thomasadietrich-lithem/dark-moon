@@ -104,8 +104,10 @@ import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, ARMES_CO
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { rangRecherche } from "./core/rangs";
 import { dureeReleve } from "./render/troupes";
-import { centrePeint, centrerGroupe, fumeesRuine, peintureCase, peintureCitadelle, peintureRuine, viderCachesBatiments } from "./render/batiments";
+import { cadrePeint, centrePeint, centrerGroupe, fumeesRuine, peintEn, peintureCase, peintureCitadelle, peintureRuine, viderCachesBatiments } from "./render/batiments";
 import { controleLieux } from "./render/lieux";
+import { dessinerFeuxPeur } from "./render/feux_peur";
+import { FEUX_PEUR } from "./data/feux_peur";
 import type { Chantier, Escouade } from "./core/jeu";
 import { ACQUIS_DEPART, LIGNE_BATIMENT, MAITRES_ARTISANS, TECHNOS, niveauLigne } from "./data/technologies";
 import { REGARD } from "./data/regard";
@@ -7105,6 +7107,13 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
     if (lacs.length) dessinerBarquesPeche(g, t, lacs, (id, x, y) => map.surEau(x, y) && map.regionAt(x, y) === id, map.largeurCase(), map.nuit, undefined, px);
   }
   if (couche === "sol") dessinerBrulages(g, t, centre, (id, x, y) => map.regionAt(x, y) === id, map.largeurCase());
+  // D382 : petits feux sur les toits de la citadelle quand la Peur est très haute
+  // (couche « brume » : après le voile de nuit, pour que les flammes éclairent la nuit)
+  if (couche === "brume" && FEUX_PEUR.actif && !map.hidden.has(map.citadelle)) {
+    const nomCit = peintureCitadelle(map.citadelle, jeu.base.citadelle ?? 1, jeu.base.maisons ?? 0, centreCase(map.citadelle));
+    const cadre = nomCit ? cadrePeint(nomCit) : null;
+    if (nomCit && cadre) dessinerFeuxPeur(g, t, jeu.peur, cadre, (x, y) => peintEn(nomCit, x, y));
+  }
   const [cxC, cyC] = centre(map.citadelle);
   if (couche === "sol" && assieges.length) fumeeCombat(g, cxC, cyC - 4, 40, t, true, map.citadelle);
   // vie de la citadelle : des habitants vont et viennent, et rentrent la nuit ou pendant un siège
@@ -8031,6 +8040,8 @@ requestAnimationFrame(draw);
   nuitEssai: (v: number | null) => { nuitEssai = v; },
   /** D366 : essai des façons de naviguer des barques (va_et_vient, ponton, filet_a_deux, mouillage). */
   barques: (s: SchemaBarques) => { BARQUES_PECHE.schema = s; },
+  /** D382 : allume l'essai des petits feux de Peur (vidéo pour Thomas). */
+  feuxPeur: (oui: boolean) => { FEUX_PEUR.actif = oui; },
   /** D397 : régions dont aucune place de lieu n'évite les trois niveaux du bâtiment peint (contrôle). */
   controleLieux: () => controleLieux(map, map.fiches.map((_, i) => i).filter((i) => !!peintureCase(i, 1))),
   fleche: () => [flecheDbg, cartesDbg],

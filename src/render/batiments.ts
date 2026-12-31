@@ -147,6 +147,11 @@ export function cadreRuine(nom: string): { x: number; y: number; w: number; h: n
  * (maison, champ) et pas seulement dans son rectangle. undefined tant que l'image n'est pas chargée.
  */
 const MASQUES = new Map<string, { l: number; h: number; a: Uint8Array } | null>();
+/** D382 : cadre d'un dessin de bâtiment, en coordonnées de carte. */
+export function cadrePeint(nom: string): { x: number; y: number; w: number; h: number } | null {
+  const m = META.images[nom];
+  return m ? { x: m.x, y: m.y, w: m.w, h: m.h } : null;
+}
 export function peintEn(nom: string, x: number, y: number): boolean | undefined {
   let mq = MASQUES.get(nom);
   const m = META.images[nom];
