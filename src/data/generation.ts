@@ -166,5 +166,11 @@ export const CONTACT_LIBRE: Record<number, { contact_des: number; contact_jours:
  */
 export const BANDES_ILE: Record<string, [number, number][]> = { plaine_3_libre: [[0, 2]] };
 
+/**
+ * D379 : intrigues qui ne se jouent pas sur cette île. « Personne ne dort » commence avec beaucoup de Peur : sur la plaine, le
+ * robot débutant n'en gagne que 11 sur 16 (9 sur 10 à Avalune), contre 32 sur 34 pour les autres intrigues.
+ */
+export const ILES_SANS_TRAME: Record<string, string[]> = { plaine_3_libre: ["insomnie"] };
+
 /** Plus grande graine (on l'affiche en entier : six chiffres au plus). */
 export const GRAINE_MAX = 999999;

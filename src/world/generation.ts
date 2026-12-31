@@ -9,7 +9,7 @@ import { Rng } from "../core/rng";
 import { BATIMENT_RESSOURCE } from "../data/batiments";
 import {
   BIOMES_CITADELLE, CAMPAGNE_LIBRE, DEPART_AGE, EXIGENCES, FINAUX, GRAINE_MAX, NIVEAUX, PLAFONDS, POIDS_AGE, RECHERCHE_RESSOURCE, HISTOIRES,
-  BANDES_ILE, DEPARTS_ILE, DEPARTS_TOLERES, ECART_REGLE, RESSOURCE_AGE, TERRAINS, TEXTES_OBJECTIFS, type Terrain,
+  BANDES_ILE, DEPARTS_ILE, ILES_SANS_TRAME, DEPARTS_TOLERES, ECART_REGLE, RESSOURCE_AGE, TERRAINS, TEXTES_OBJECTIFS, type Terrain,
   type CaseDepart,
   CONTACT_LIBRE,
 } from "../data/generation";
@@ -175,7 +175,7 @@ function genererBase(graine: number, terrains: Terrain[], brute?: Trame): Partie
     // une histoire qui fait garder son or (« La régence ») ne laisse pas payer une nourriture éloignée : robot débutant,
     // place 25, 4 défaites sur 7 dont deux par la faim (31/12) ; les autres histoires y gagnent 8 fois sur 8
     const gardeOr = !!trame?.objectifs.some((o) => { const m = o.mesure as { type?: string; ressource?: string } | undefined; return m?.type === "garder" && m.ressource === "or"; });
-    const l = terrains.flatMap((t) => departsPossibles(t, trame?.depart?.exigences ?? a).filter((d) => !gardeOr || nourritureProche(t, d, trame?.depart?.exigences ?? a)).map((d) => ({ t, d })));
+    const l = terrains.filter((t) => !trame || !ILES_SANS_TRAME[t.ile ?? ""]?.includes(trame.id)).flatMap((t) => departsPossibles(t, trame?.depart?.exigences ?? a).filter((d) => !gardeOr || nourritureProche(t, d, trame?.depart?.exigences ?? a)).map((d) => ({ t, d })));
     if (l.length) possibles.set(a, l);
   }
   const ages = [...possibles.keys()];
