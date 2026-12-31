@@ -1896,3 +1896,11 @@ test("D344 : une bande réveillée par un combat voisin le soutient, puis le rej
   for (let k = 0; k < 120 && !B.combatSur(3) && b.pv > 0; k++) { j += 0.25; B.avance(j, [e], 0, carte); }
   assert.ok(B.combatSur(3) || b.tuile === 3 || b.vers === 3, "elle rejoint le combat");
 });
+
+test("D378 : Deuxième pisteur 20 or, Deuxième artisan 30 or + 10 briques, Soldats 40 or + 34 bois", async () => {
+  const { TECHNOS } = await import("../src/data/technologies");
+  const prix = (id: string) => TECHNOS.find((x) => x.id === id)!.prix;
+  assert.deepEqual(prix("pisteurs1"), { or: 20 });
+  assert.deepEqual(prix("artisans1"), { or: 30, argile: 10 });
+  assert.deepEqual(prix("troupes2"), { or: 40, bois: 34 });
+});
