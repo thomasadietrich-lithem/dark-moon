@@ -11,8 +11,10 @@ let cache: Zones | null = null;
 const oublier = (): void => {
   cache = null;
 };
-window.addEventListener("resize", oublier);
-window.addEventListener("orientationchange", oublier);
+if (typeof window !== "undefined") { // les essais lisent ce fichier sans écran
+  window.addEventListener("resize", oublier);
+  window.addEventListener("orientationchange", oublier);
+}
 
 /** Marges imposées par l'encoche, la caméra ou la barre d'accueil (0 sur PC). */
 export function zonesSures(): Zones {
