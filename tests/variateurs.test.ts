@@ -170,3 +170,11 @@ test("D330 : une partie libre a sa petite bande de contact, et une longue route 
     if (p.trame === "deux_moities") { assert.equal(sc.contact_jours, 55); assert.ok(!sc.variateurs?.includes("partir_hiver"), `graine ${g}`); }
   }
 });
+
+test("règles en plus trop dures écartées (robot, 31/12) : hiver long s'il faut garder son or, exode sur une route à relier, ou les deux", () => {
+  for (let g = 1; g <= 1500; g++) {
+    const p = genererPartie(g), v = p.scenario.variateurs ?? [], ms = p.scenario.objectifs.map((o) => o.mesure as { type?: string; ressource?: string } | undefined);
+    if (v.includes("hiver_long")) assert.ok(!v.includes("exode") && !ms.some((m) => m?.type === "garder" && m.ressource === "or"), `graine ${g}`);
+    if (v.includes("exode")) assert.ok(!ms.some((m) => m?.type === "aucune_case_isolee"), `graine ${g}`);
+  }
+});
