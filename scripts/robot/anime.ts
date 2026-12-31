@@ -10,7 +10,7 @@ import type { MesureGuide } from "../../src/core/guide";
 
 export interface Case { id: number; ressource?: string | null; aNous: boolean; cachee: boolean; citadelle: boolean; batie: boolean; brasero: boolean; escouade: boolean; ennemi: boolean; feu: boolean; /** Le joueur a déjà une escouade. */ escouadesLevees: boolean }
 
-const COMBAT = ["purifier", "attaque_detruite", "bandes_detruites", "ennemis_elimines", "reprendre", "aucune_case_isolee", "tenir_lune", "survivre_lune", "lune"];
+const COMBAT = ["purifier", "attaque_detruite", "raids_chasses", "camp_vide", "bandes_detruites", "ennemis_elimines", "reprendre", "aucune_case_isolee", "tenir_lune", "survivre_lune", "lune"];
 /** Objectifs de la campagne 2 : ils passent par l'Herboristerie, les landes et les remèdes. */
 const MAL = ["sains", "remedes", "cueillettes", "soigner_villages", "soigner_rechutes", "sort_village"];
 const SOURCES: Record<string, string[]> = { nourriture: ["champs", "elevage", "pecheurs"], bois: ["scierie"], argile: ["briqueterie"], pierre: ["carriere"], fer: ["mine"] };

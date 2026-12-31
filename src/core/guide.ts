@@ -63,6 +63,8 @@ export interface EtatGuide {
   /** Lieu nommé d'où sort cette attaque (parties libres) : le texte le cite, on peut donc y mener le joueur avant de voir la bande. */
   lieuAttaque?(attaque: string): number | undefined;
   bandes: number[];
+  /** D425 : régions où un camp de brigands est debout. */
+  camps?: number[];
   /** L'attaque sort à la lune de sang. */
   attaqueDeLune(attaque: string): boolean;
   /** Case en feu ou perdue à reprendre. */
@@ -347,6 +349,9 @@ const REGLES: Record<string, (m: MesureGuide, e: EtatGuide) => Guide> = {
   },
   bandes_detruites: (_, e) => mener(e.bandes, e),
   ennemis_elimines: (_, e) => mener(e.bandes, e),
+  // D425 : les pillards sortis du camp, pas la garde qui y reste ; puis le camp, et la dernière bande s'il s'est rendu
+  raids_chasses: (_, e) => mener(e.bandes.filter((b) => !e.camps?.includes(b)), e),
+  camp_vide: (m, e) => mener(m.region !== undefined && e.camps?.includes(m.region) ? [m.region] : e.bandes, e),
   reprendre: (_, e) => mener(e.incendie === undefined ? e.bandes : [e.incendie], e),
   aucune_case_isolee: (m, e) => {
     const b = e.bande("coupe_route");

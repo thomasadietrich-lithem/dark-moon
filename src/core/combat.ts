@@ -10,6 +10,8 @@
  * Tout le hasard passe par Rng (graine de partie).
  */
 import { Rng } from "./rng";
+import { BRIGANDS } from "../data/brigands";
+import { decrocher, doitRentrer, type NouvelleBrigands } from "./brigands";
 import { CRITIQUES } from "../data/critiques";
 import { FORCE_CRANES } from "../data/force_bandes";
 /** D417 : dégâts par membre selon les crânes (squelettes de 4 et 5 crânes plus dangereux). */
@@ -89,6 +91,21 @@ export interface Bande {
   repos?: number;
   /** Jour d'apparition : la bande arrive de loin dans la brume au lieu de surgir (Thomas, 2026-12-17 20 h 16). */
   ne?: number;
+  /** D426 : reculs déjà faits, course en cours, jour du retour, région à reprendre, fuite sans retour. */
+  replis?: number;
+  course?: boolean;
+  retourA?: number;
+  retour?: number;
+  fuite?: boolean;
+  /** D426 : reculs permis avant la fuite (absent = réglage de src/data/brigands.ts). */
+  replisMax?: number;
+  /** D427 : camp d'où sort ce raid, jour où il a commencé à piller, nourriture volée, chemin du retour. */
+  camp?: string;
+  pilleDepuis?: number;
+  butin?: number;
+  rentre?: boolean;
+  /** Région du camp. */
+  origine?: number;
   /** Corruption v3 : la bande corrompt la case où elle se tient (sinon elle rôde puis repart). */
   corrompt?: boolean;
   /** C449 (s05 rév. 32) : la bande porte des torches : la case visée prend feu dès son arrivée. */
@@ -230,6 +247,8 @@ export class Bataille {
   /** C466 (s05 rév. 37) : bandes entièrement détruites, par famille. */
   detruitesFamille: Partial<Record<Famille, number>> = {};
   monstresTues = 0;
+  /** D426 : fuites, raids battus ou rentrés, à lire puis vider par le jeu. */
+  nouvelles: NouvelleBrigands[] = [];
   /** C463 (s05 rév. 35) : crânes abattus depuis le début de la partie (« Abattre 5 morts »). */
   cranesTues = 0;
   /** Défense restante des cases colonisées assiégées (absente = pleine). */
@@ -455,7 +474,7 @@ export class Bataille {
         // D367 suite (robot, chapitre 4) : la région visée était libre au départ (sa bande la quittait), mais cette bande a
         // été retenue par un combat et y reste. La marche ne finit pas l'une dans l'autre : en annonce, la bande renonce ;
         // en route, elle fait demi-tour sur place (même avancée), si sa région de départ est libre
-        const tenueParAutre = !b.assaut && this.bandes.some((o) => o !== b && o.pv > 0 && o.vers === undefined && o.tuile === b.vers);
+        const tenueParAutre = !b.assaut && !b.course && !(b.rentre && b.vers === b.retour) && this.bandes.some((o) => o !== b && o.pv > 0 && o.vers === undefined && o.tuile === b.vers);
         if (tenueParAutre && b.depart !== undefined && jour < b.depart) { b.vers = b.depart = b.arrivee = undefined; continue; }
         if (tenueParAutre && b.depart !== undefined && !this.prise(b.tuile, b, carte.citadelle)) {
           const D = Math.max(0.01, b.arrivee - b.depart), fait = Math.min(D, Math.max(0, jour - b.depart));
@@ -473,10 +492,24 @@ export class Bataille {
           if (b.surprise !== undefined && carte.possede(b.vers) && !this.surprises.includes(b.vers)) { this.surprises.push(b.vers); this.surprisesFaites++; b.surpriseDite = true; }
           b.tuile = b.vers;
           b.vers = b.depart = b.arrivee = undefined;
+          b.course = undefined;
           // D154 : une bande provoquée en chemin va d'abord à l'escouade
           if (b.ordre === undefined) this.choisir(b, jour, rng);
         }
         continue;
+      }
+      if (b.fuite) continue;
+      // D426 : après un recul, les brigands reprennent leur souffle, puis reviennent sur la même région
+      if (doitRentrer(b, jour, carte)) { b.rentre = true; b.retour = b.origine; b.retourA = jour; b.corrompt = false; b.pilleDepuis = undefined; }
+      if (b.retour !== undefined) {
+        if (b.tuile === b.retour) { if (!b.rentre) b.retour = b.retourA = undefined; }
+        else {
+          if (jour < (b.retourA ?? 0)) continue;
+          const pas = this.versCible(b.tuile, carte, (x) => x === b.retour);
+          if (pas === null) { if (!b.rentre) b.retour = undefined; }
+          else this.lancerPas(b, pas, jour, carte);
+        }
+        if (b.retour !== undefined) continue;
       }
       // C504 : un ordre reçu en marche (provocation) s'applique à l'arrivée, un pas à la fois, avec son annonce
       if (b.ordre !== undefined) {
@@ -616,7 +649,7 @@ export class Bataille {
             : (a: number) => carte.possede(a);
           const detour = this.versCible(b.tuile, carte, but, (x) => occupee(x, b));
           if (detour !== null && !occupee(detour, b)) pas = detour;
-          else if (bloqueur && !bloqueur.gardien && !bloqueur.dort && bloqueur.famille === b.famille && bloqueur.cranes + b.cranes <= this.plafondCranes) {
+          else if (bloqueur && b.camp === undefined && bloqueur.camp === undefined && !bloqueur.gardien && !bloqueur.dort && bloqueur.famille === b.famille && bloqueur.cranes + b.cranes <= this.plafondCranes) {
             this.fusionner(b, bloqueur, jour);
             continue;
           }
@@ -678,7 +711,7 @@ export class Bataille {
     // C297 (Thomas, 2026-12-19 18 h 12) : deux camps qui se retrouvent sur la même case, ou qui se croisent en chemin,
     // s'arrêtent et se battent tout de suite, même si l'un était en route vers une autre case
     for (const b of this.bandes) {
-      if (b.pv <= 0) continue;
+      if (b.pv <= 0 || b.course) continue;
       for (const e of allies) {
         if ((e.pv ?? 0) <= 0) continue;
         // C532 (Thomas, 2026-12-21 22 h 21, redemandé : « si je déplace des troupes, elles reculent ») : une escouade
@@ -807,6 +840,8 @@ export class Bataille {
         c.prochainE += pas;
       }
     }
+    // D426 : les brigands rompent le combat sous la moitié de leur vie (recul), puis fuient
+    decrocher(this, jour, allies, carte);
     // fins de combat
     for (const c of [...this.combats]) {
       const A = allies.filter((e) => e.tuile === c.tuile && e.vers === undefined);
@@ -814,7 +849,7 @@ export class Bataille {
       const aVivants = A.filter((e) => (e.pv ?? 0) > 0);
       const eVivants = E.filter((b) => b.pv > 0);
       if (aVivants.length && eVivants.length) continue;
-      if (!A.length && !E.length) {
+      if (!E.length) {
         this.combats.splice(this.combats.indexOf(c), 1);
         continue;
       }
@@ -836,7 +871,10 @@ export class Bataille {
       }
       for (const e of A) if ((e.pv ?? 0) <= 0) morts.push(e.id);
       { const n = this.bandes.length;
-        for (const b of this.bandes) if (b.tuile === c.tuile && b.pv <= 0) { this.cranesTues += b.cranes; this.compterDetruite(b); }
+        for (const b of this.bandes) if (b.tuile === c.tuile && b.pv <= 0) {
+          this.cranesTues += b.cranes; this.compterDetruite(b);
+          if (b.camp !== undefined) this.nouvelles.push({ quoi: "battue", bande: b.id, tuile: b.tuile, cranes: b.cranes, camp: b.camp, butin: b.butin ?? 0 });
+        }
         this.bandes = this.bandes.filter((b) => !(b.tuile === c.tuile && b.pv <= 0));
         this.bandesDetruites += n - this.bandes.length; }
       this.combats.splice(this.combats.indexOf(c), 1);
@@ -850,6 +888,14 @@ export class Bataille {
       if (carte.isolee?.(e.tuile)) continue;
       e.pv = Math.min(e.pvMax, e.pv + e.pvMax * 0.1 * this.pasJours);
     }
+    // D426 : une bande en fuite disparaît au bout de sa course (elle compte comme battue) ; un raid rentré se fond dans son camp
+    this.bandes = this.bandes.filter((b) => {
+      if (b.vers !== undefined) return true;
+      if (b.fuite) { this.compterDetruite(b); this.bandesDetruites++; return false; }
+      if (!b.rentre || b.tuile !== b.retour || this.combatSur(b.tuile)) return true;
+      this.nouvelles.push({ quoi: "rentree", bande: b.id, tuile: b.tuile, cranes: b.cranes, camp: b.camp, butin: b.butin ?? 0 });
+      return false;
+    });
     this.separer(jour, carte, arretees);
     if (this.coups.length > 200) this.coups.splice(0, this.coups.length - 200);
     if (this.fins.length > 20) this.fins.splice(0, this.fins.length - 20);
@@ -875,12 +921,18 @@ export class Bataille {
    * C504 : seul point d'entrée d'une marche de bande : une case VOISINE, après une annonce (flèche) de ANNONCE_DEPART
    * jours. Refuse (false) toute destination non voisine : jamais de saut.
    */
+  /** D427 : un raid sort de son camp : premier pas vers sa cible. Rend false si le passage est pris. */
+  partirVers(b: Bande, cible: number, jour: number, carte: { voisins(id: number): number[]; citadelle?: number }): boolean {
+    b.origine = b.tuile;
+    const pas = this.versCible(b.tuile, carte, (x) => x === cible, (x) => this.prise(x, b, carte.citadelle));
+    return pas !== null && this.lancerPas(b, pas, jour, carte);
+  }
   private lancerPas(b: Bande, pas: number, jour: number, carte: { voisins(id: number): number[]; citadelle?: number }, provoquee = false): boolean {
     if (b.vers !== undefined || pas === b.tuile || !carte.voisins(b.tuile).includes(pas)) return false;
     // D367 (Thomas, 31/12 : « des collisions entre des escouades d'ennemis […] tombées sur la même tuile ») : comme dans
     // la marche ordinaire (C549), aucune bande n'entre dans une région qu'une autre tient ou vise, quel que soit le motif
     // du départ (réveil, provocation, revendication voisine, combat entendu) ; elle attend, puis fusionne si elle reste bloquée
-    if (this.prise(pas, b, carte.citadelle)) return false;
+    if (this.prise(pas, b, carte.citadelle) && !(b.rentre && pas === b.retour)) return false; // D427 : un raid rentre dans son camp, gardé
     b.vers = pas;
     // D84 : une bande provoquée part vite (1 j d'annonce) et marche plus vite : avant, elle mettait près d'un mois
     // D172 (Thomas, 2026-12-26 : « Les 5 bandes n'attaquent pas ») : 15 jours s'écoulaient avant la première attaque
@@ -1126,7 +1178,11 @@ export class Bataille {
     const r = { nourriture: 0, population: 0, peur: 0 };
     for (const b of this.bandes) {
       if (b.vers !== undefined || !possede(b.tuile) || this.combatSur(b.tuile) || b.tuile === citadelle) continue;
-      if (b.famille === "brigands") r.nourriture += 0.8 * b.cranes;
+      if (b.famille === "brigands") {
+        const vol = BRIGANDS.vol * b.cranes;
+        r.nourriture += vol;
+        if (b.camp !== undefined) b.butin = (b.butin ?? 0) + vol * this.pasJours;
+      }
       if (b.famille === "betes") r.population += 0.15 * b.cranes;
       if (b.famille === "morts") r.peur += 0.08 * b.cranes;
       if (b.famille === "engeance") r.peur += 0.15 * b.cranes;

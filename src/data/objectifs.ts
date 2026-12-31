@@ -46,7 +46,7 @@ export interface EtatObjectif {
   lunesSangPassees?: number;
   /** s03 rév. 21 : attaques écrites dont la bande est détruite. */
   attaquesDetruites?: string[];
-  /** D425 : bandes de pillards chassées depuis l'ouverture de l'objectif, et camp de brigands vide (détruit ou rendu, plus aucune de ses bandes). */
+  /** D425 : bandes de pillards chassées depuis le début (un camp vidé avant vaut la mesure : plus aucun pillard n'en sortira), et camp de brigands vide (détruit ou rendu, plus aucune de ses bandes). */
   raidsChasses?: number;
   campVide?: boolean;
   /** s04 : impôts exceptionnels levés dans la mission. */
@@ -168,7 +168,7 @@ function mesureMal(m: { type?: string; but?: number; region?: number; regions?: 
 
 /** D425 : mesures du camp de brigands. */
 function mesureCamp(m?: { type?: string; but?: number }): { but: number; mesure: (e: EtatObjectif) => number } | undefined {
-  if (m?.type === "raids_chasses") { const but = m.but ?? 1; return { but, mesure: (e) => Math.min(but, e.raidsChasses ?? 0) }; }
+  if (m?.type === "raids_chasses") { const but = m.but ?? 1; return { but, mesure: (e) => (e.campVide ? but : Math.min(but, e.raidsChasses ?? 0)) }; }
   return m?.type === "camp_vide" ? { but: 1, mesure: (e) => (e.campVide ? 1 : 0) } : undefined;
 }
 
