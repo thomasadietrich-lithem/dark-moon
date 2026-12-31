@@ -623,8 +623,17 @@ export class AnimatedMap {
     this.partEau = null;
     this.routesGrille = null;
     // C531 : les trajets gardés en mémoire suivaient l'ancienne eau (ponts, lac drainé) : on les oublie
+    this.oublierTrajets();
+  }
+  /**
+   * Trajets gardés en mémoire : leur clé ne compte que le NOMBRE de régions cachées, qui ne fait que baisser pendant une
+   * partie. Dès que la brume est reposée (autre partie sans recharger la page, D328), on les oublie : sinon l'escouade suivait
+   * un trajet de la partie d'avant, à travers une région encore cachée (contrôle du 31/12, partie libre 4 après la 3).
+   */
+  private oublierTrajets(): void {
     this.chemins.clear();
     this.cheminsCases.clear();
+    this.derniersChemins.clear();
   }
   private async chargerEau(cle: string): Promise<void> {
     if (!this.eauBase || !this.glaceBase) return;
@@ -1438,7 +1447,7 @@ export class AnimatedMap {
       prev = canvas(MW, MH);
       prev.getContext("2d")!.drawImage(before, 0, 0);
     }
-    if (hide) this.hidden.add(id);
+    if (hide) { this.hidden.add(id); this.oublierTrajets(); }
     else this.hidden.delete(id);
     if (hide && this.selected === id) this.select(null);
     this.refreshFog();
@@ -1596,6 +1605,7 @@ export class AnimatedMap {
     // la case de la citadelle reste toujours visible, quelle que soit la liste (ÉVÉNEMENTS, 2026-12-18)
     const vus = [...(visibles?.length ? visibles : this.depart), this.citadelle];
     this.hidden = new Set(this.fiches.map((f) => f.id).filter((id) => !vus.includes(id)));
+    this.oublierTrajets();
     this.statuts.clear();
     this.batiments.clear();
     if (this.citadelle >= 0) {
@@ -1609,6 +1619,7 @@ export class AnimatedMap {
   /** Reprise d'une partie sauvegardée : cases découvertes, statuts et bâtiments, sans animation. */
   restaurer(cachees: Set<number>, statuts: Map<number, Statut>, batiments: Map<number, { picto: string; niveau: number }>): void {
     this.hidden = new Set(cachees);
+    this.oublierTrajets();
     this.statuts = new Map(statuts);
     this.batiments = new Map(batiments);
     this.select(null);
@@ -2082,6 +2093,7 @@ export class AnimatedMap {
 
   setAllHidden(hide: boolean): void {
     this.hidden = new Set(hide ? this.fiches.map((f) => f.id) : []);
+    this.oublierTrajets();
     if (hide) this.select(null);
     this.refreshFog();
   }
