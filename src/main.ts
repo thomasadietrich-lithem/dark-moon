@@ -3953,6 +3953,7 @@ function majFermees(ecrit = jeu.mode === "campagne" || !!jeu.graine): void {
     },
     (id) => map.statuts.get(id) === "possede", { voisins: (id) => map.voisinsAPied(id, false), citadelle: map.citadelle },
   ) : { fermees: base, refusees: [] };
+  if (map.citadelle >= 0) for (const f of jusqua) if (f.montre && jeu.objDebut[f.objectif] !== undefined) for (const i of f.regions) if (map.hidden.has(i)) map.setHidden(i, false);
   const cle = r.fermees.join(",") + (jusqua.length && map.citadelle < 0 ? "?" : "");
   if (cle === cleFermees) return;
   cleFermees = cle;
@@ -5331,7 +5332,8 @@ function appliquerOption(e: Evenement, i: number): void {
         let id: number | null = v >= 0 && v < map.fiches.length && map.hidden.has(v) && v !== tourId && !map.grises.has(v) ? v : null;
         if (id === null) {
           const base = tourId ?? v;
-          const ok = (j: number) => map.hidden.has(j) && j !== tourId && !map.grises.has(j);
+          // D377, D380 : partie libre, une région que l'histoire ouvrira plus tard ne s'offre pas en cadeau
+          const ok = (j: number) => map.hidden.has(j) && j !== tourId && !map.grises.has(j) && !(jeu.mode === "libre" && map.fermees.has(j));
           id = map.voisins(base).find(ok) ?? map.voisins(v).find(ok) ?? null;
         }
         if (id !== null) {
@@ -6256,10 +6258,17 @@ function regionLieuFinal(): number | undefined {
   return l ? l.region ?? map.regionAt(l.x * 0.8, l.y * 0.8) ?? undefined : undefined;
 }
 
-/** Partie libre : région nommée d'où sort une attaque (« la bande arrivée la première aux Trois-Routes »). */
+/** Partie libre : région d'où sort une attaque pas encore partie (« la bande arrivée la première aux Trois-Routes »). */
 function lieuDAttaque(a: string): number | undefined {
-  const t = jeu.mode === "libre" ? (SC.attaques ?? []).find((x) => x.id === a)?.tuile : undefined;
-  return typeof t === "number" && (SC as { noms_lieux?: Record<number, string> }).noms_lieux?.[t] ? t : undefined;
+  const t = jeu.mode === "libre" && jeu.bandesEcrites?.[a] === undefined ? (SC.attaques ?? []).find((x) => x.id === a)?.tuile : undefined;
+  return typeof t === "number" ? t : undefined;
+}
+/**
+ * D405 (Thomas, 2026-12-31 : « on n'arrive pas à comprendre quelle est la bande qu'il faut viser ») : partie libre, région de
+ * la bande que l'objectif demande d'abattre, même sous la brume. Le chevron la suit partout.
+ */
+function bandeVisee(a: string): number | undefined {
+  return jeu.mode === "libre" ? jeu.bataille.bandes.find((b) => b.pv > 0 && b.id === jeu.bandesEcrites?.[a])?.tuile : undefined;
 }
 
 /** Ce que le guide de l'objectif a besoin de savoir (src/core/guide.ts). */
@@ -6285,7 +6294,7 @@ function etatGuide(): EtatGuide {
     stock: (r) => (jeu.stocks as Record<string, number>)[r] ?? 0,
     escouades: jeu.escouades.map((x) => ({ id: x.id, tuile: x.tuile, enMarche: x.vers !== undefined })),
     escouadesPrevues: jeu.escouadesPrevues(), escouadesMax: jeu.maxEscouades(), choisie: escouadeChoisie,
-    bande: cc.bande, lieuAttaque: lieuDAttaque, bandes: vues, attaqueDeLune: (a) => (SC.attaques ?? []).find((x) => x.id === a)?.quand === "lune_sang",
+    bande: cc.bande, lieuAttaque: (a) => { const t = lieuDAttaque(a); return t !== undefined && (SC as { noms_lieux?: Record<number, string> }).noms_lieux?.[t] ? t : undefined; }, bandes: vues, attaqueDeLune: (a) => (SC.attaques ?? []).find((x) => x.id === a)?.quand === "lune_sang",
     incendie: ii !== undefined && (jeu.feux?.[ii] || (jeu.perdues ?? []).includes(ii)) ? ii : undefined,
     mal: jeu.maladie && maladie.pourGuide(),
     purifiee: cc.purifiee,
@@ -6410,6 +6419,11 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
 function etapeCible(id: number): string {
   const o = SC.objectifs[jeu.objectif];
   const type = ((o ? o.mesure : SC.objectif_final_mesure) as MesureCible | undefined)?.type;
+  if (type === "attaque_detruite" && jeu.mode === "libre") {
+    const a = ((o ? o.mesure : SC.objectif_final_mesure) as { attaque?: string }).attaque;
+    if (a && bandeVisee(a) === undefined) return tr("L'ennemi arrivera par ici");
+    return tr(map.hidden.has(id) ? "La bande à détruire est ici, dans la brume" : "La bande à détruire est ici");
+  }
   if (type === "attaque_detruite") return tr("Battez la bande qui attaque");
   if (map.hidden.has(id)) return map.explorable(id) ? tr("Explorez cette région") : tr("Explorez jusqu'ici");
   if (map.statuts.get(id) === "possede") return (jeu.contestees ?? []).includes(id) ? tr("Battez la bande sur votre région") : "";
@@ -6493,8 +6507,8 @@ function cibleDirection(fleche?: number): { x: number; y: number } | undefined {
   if (jeu.mode === "libre") {
     const r = caseCible(m as MesureCible | undefined, carteCible());
     const inc = m?.type === "reprendre" && jeu.incendieVise !== undefined && (jeu.feux?.[jeu.incendieVise] || (jeu.perdues ?? []).includes(jeu.incendieVise)) ? jeu.incendieVise : undefined;
-    const lieu = m?.type === "attaque_detruite" && m.attaque ? lieuDAttaque(m.attaque) : undefined;
-    return surCase(r ?? inc ?? bandeProche() ?? (lieu !== undefined && map.hidden.has(lieu) ? lieu : undefined) ?? fleche);
+    const lieu = m?.type === "attaque_detruite" && m.attaque ? bandeVisee(m.attaque) ?? lieuDAttaque(m.attaque) : undefined;
+    return surCase(r ?? inc ?? bandeProche() ?? lieu ?? fleche);
   }
   // M4 rév. 9 : toute mesure qui nomme une région (lieu, possede, explore…) donne la direction vers son centre
   // C309 : la tour de Malbuisson est à côté du picto de sa case : le chevron pointe sur son toit
