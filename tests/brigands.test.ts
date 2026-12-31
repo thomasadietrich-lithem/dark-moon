@@ -1,9 +1,9 @@
 /** D426, D427 : recul, fuite, encerclement, raids, camps et feu des brigands. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Bataille, type UniteAlliee, type Bande } from "../src/core/combat";
+import { Bataille, MEMBRES_CRANES, type UniteAlliee, type Bande } from "../src/core/combat";
 import { campVide, changerCamp, etatVide, jourDesCamps, poserCamp, rendreCamp, type NouvelleBrigands } from "../src/core/brigands";
-import { BRIGANDS, CAMPS } from "../src/data/brigands";
+import { BRIGANDS, CAMPS, reglageBrigands } from "../src/data/brigands";
 
 /** Une ligne de régions 0 (citadelle) à 5 ; 0 à 2 sont au joueur, sauf indication. */
 const ligne = (nous = [0, 1, 2], n = 6) => ({
@@ -74,7 +74,7 @@ test("camp : le raid vole, rentre avec son butin, et le camp grossit jusqu'à so
   vivre([], 1, 700, (j) => { vole += B.ravages(j, (i) => i <= 2, 0).nourriture * B.pasJours; });
   assert.ok(partis[0] >= 25 && partis[0] < 27, `premier raid au jour ${partis[0]}`);
   assert.ok(etat.raidsRentres >= 2 && tout.every((n) => n.quoi === "rentree"));
-  assert.ok(Math.abs(tout[0].butin - BRIGANDS.vol * 2 * CAMPS.pillage) < 2, `butin ${tout[0].butin}`);
+  assert.ok(Math.abs(tout[0].butin - reglageBrigands(2).vol * 2 * CAMPS.pillage) < 2, `butin ${tout[0].butin}`);
   assert.ok(vole > 0);
   assert.equal(etat.camps[0].force, 4, "force plafonnée");
   assert.equal(B.bandes.find((b) => b.id === etat.camps[0].garde)?.cranes, 4, "la garde suit la force");
@@ -125,4 +125,20 @@ test("camps : l'état se garde dans une sauvegarde, et la suite est la même", (
   vivre([], 60, 300);
   jouer(B2, carte, [], 60, 300, (j) => { jourDesCamps(e2, B2, j, B2.nouvelles.splice(0), () => 2, 1, 1, carte); });
   assert.deepEqual(e2, etat);
+});
+
+test("trois niveaux de brigands (D431) : plus de crânes, plus forts, plus voleurs, plus tenaces", () => {
+  const attendu = [[1, 9, 1], [2, 9, 1], [3, 11, 2], [4, 13, 2], [5, 13, 2]];
+  let vol = 0;
+  for (const [cranes, pv, reculs] of attendu) {
+    const B = new Bataille(), b = bande(B, 2, cranes);
+    assert.equal(b.pvMax, MEMBRES_CRANES[cranes] * pv);
+    B.avance(1, [], 0, ligne());
+    const v = B.ravages(1, (i) => i <= 2, 0).nourriture;
+    assert.ok(v > vol, `vol ${cranes}`); vol = v;
+    const E: UniteAlliee[] = [{ id: 1, tuile: 2, pv: 9000, pvMax: 9000 }];
+    let n = 0;
+    jouer(B, ligne(), E, 1, 600, () => { E[0].pv = E[0].pvMax = 9000; n = Math.max(n, b.fuite ? 0 : b.replis ?? 0); return !B.bandes.length; });
+    assert.equal(n, reculs, `reculs à ${cranes} crânes`);
+  }
 });

@@ -2,7 +2,7 @@
  * D426, D427 : recul, fuite, raids et camps des brigands. Rien ici ne dessine ; main.ts lit les nouvelles et les montre.
  * La marche et le combat restent dans combat.ts, qui appelle `decrocher` à chaque pas.
  */
-import { BRIGANDS, CAMPS, type CampEcrit } from "../data/brigands";
+import { BRIGANDS, CAMPS, reglageBrigands, type CampEcrit } from "../data/brigands";
 import { MEMBRES_CRANES, STATS_FAMILLE, type Bande, type Bataille, type UniteAlliee } from "./combat";
 
 export interface CarteBrigands { voisins(id: number): number[]; possede(id: number): boolean; distance(a: number, b: number): number; citadelle: number; eau?: (id: number) => boolean }
@@ -49,7 +49,7 @@ export function decrocher(B: Bataille, jour: number, allies: UniteAlliee[], cart
     const E = B.bandes.filter((b) => b.tuile === c.tuile && b.vers === undefined && b.pv > 0);
     if (!E.length || !E.every(recule)) continue;
     for (const b of E) {
-      const fuite = (b.replis ?? 0) >= (b.replisMax ?? BRIGANDS.replis);
+      const fuite = (b.replis ?? 0) >= (b.replisMax ?? reglageBrigands(b.cranes).replis);
       if (b.pv > b.pvMax * (fuite ? BRIGANDS.seuilFuite : BRIGANDS.seuil)) continue;
       const ou = carte.voisins(b.tuile)
         .filter((x) => x !== carte.citadelle && !carte.eau?.(x) && !carte.possede(x) && !B.bandes.some((o) => o !== b && o.pv > 0 && (o.vers ?? o.tuile) === x) && !allies.some((e) => (e.pv ?? 1) > 0 && (e.tuile === x || e.vers === x)))
@@ -90,7 +90,7 @@ export function doitRentrer(b: Bande, jour: number, carte: CarteBrigands): boole
 function reglerForce(b: Bande, force: number, annee: number): void {
   const part = b.pv / Math.max(1, b.pvMax);
   b.cranes = force;
-  b.pvMax = Math.round(MEMBRES_CRANES[force] * STATS_FAMILLE.brigands.pvMembre * annee);
+  b.pvMax = Math.round(MEMBRES_CRANES[force] * reglageBrigands(force).pv * annee);
   b.pv = Math.max(1, Math.round(b.pvMax * part));
 }
 
