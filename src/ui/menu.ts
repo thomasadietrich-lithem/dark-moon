@@ -20,7 +20,8 @@ import { CSS_BUG, ICONE_BUG, bugHtml, brancherBug } from "./bug";
 import { normaliserGraine } from "../world/generation";
 import { partiesDuJour } from "../world/jour";
 import { CSS_LIBRE, libreHtml, rafraichirRestes } from "./libre";
-import { brancherStats, CSS_FIN_STATS, chiffresHtml, choixFinHtml, ongletsHtml, statsFinHtml, type StatsPartie } from "./statistiques";
+import { brancherStats, CSS_FIN_STATS, chiffresHtml, choixFinHtml, jaugeFinHtml, ongletsHtml, statsFinHtml, type StatsPartie } from "./statistiques";
+import { CSS_PAGE_FIN, milieuHtml } from "./page_fin";
 import { brancherSucces, CSS_SUCCES, placesHtml } from "./succes";
 import { brancherMenuSucces, CSS_MENU_SUCCES, FAMILLE_DEPART, menuSuccesHtml } from "./menusucces";
 import type { ProfilSucces } from "../core/succes";
@@ -561,7 +562,7 @@ export class Menu {
     enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
     poserRegistre();
     const css = document.createElement("style");
-    css.textContent = CSS + CSS_STATS + CSS_FIN_STATS + CSS_SUCCES + CSS_MENU_SUCCES + CSS_BUG + CSS_LIBRE + CSS_ADMIN + CSS_REGENTS + CSS_C2;
+    css.textContent = CSS + CSS_STATS + CSS_FIN_STATS + CSS_SUCCES + CSS_PAGE_FIN + CSS_MENU_SUCCES + CSS_BUG + CSS_LIBRE + CSS_ADMIN + CSS_REGENTS + CSS_C2;
     document.head.appendChild(css);
     this.root.className = "m5";
     const fond = document.createElement("div");
@@ -1101,11 +1102,10 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
       et += "</div>";
       // C283, D412 : cinq villageois morts coûtent une étoile ; C306 (Thomas, 2026-12-19 19 h 24) : sans phrase d'explication
     }
-    return `<div class="fin parch${f.victoire ? "" : " def"}">${ongletsHtml(!!s.partie.morale)}<div class="tet"><h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}</div>${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>`}
+    const avis = `<div class="avis"><span class="lab">${t("Votre avis")}</span><span class="note n1">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span><span class="sepv"></span><button class="plume" data-plume>${PLUME}<span>${t("Écrire un commentaire")}</span></button></div>`;
+    return `<div class="fin parch pf${f.victoire ? "" : " def"}">${ongletsHtml(!!s.partie.morale)}<div class="tet"><h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}</div>${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>`}
 <div class="fb"><div class="fbh"><span class="lab">${t("Votre avis sur ce scénario")}</span><span class="note">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span></div><textarea class="com" maxlength="500" placeholder="${t("Écrire ici")}"></textarea><div class="fbb"><button class="btn sec" data-fbretour>${t("Retour")}</button><button class="btn" data-fbenvoi>${t("Envoyer mon avis")}</button></div></div>
-${chiffresHtml(s.partie)}
-${placesHtml(s.succes, s.place)}
-<div class="avis"><span class="lab">${t("Votre avis")}</span><span class="note n1">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span><span class="sepv"></span><button class="plume" data-plume>${PLUME}<span>${t("Écrire un commentaire")}</span></button></div>
+${milieuHtml(chiffresHtml(s.partie), jaugeFinHtml(s.partie.morale), placesHtml(s.succes, s.place), avis)}
 ${choixFinHtml(s.partie.morale)}
 ${statsFinHtml(s.partie, f.victoire ? null : f.cause, s.place)}
 <div class="act">${f.suivante ? `<button class="btn" data-a="suivante">${t("Chapitre suivant")}</button>` : ""}<button class="btn${f.suivante ? " sec" : ""}" data-a="rejouer">${t("Rejouer")}</button><button class="btn sec" data-a="voircarte">${t("Voir la carte")}</button><button class="btn sec verrou" disabled title="${t("Bientôt")}">${CADENAS}${t("Mode sans fin")}</button><button class="btn sec" data-a="principal">${t("Menu principal")}</button></div></div>`;
@@ -1259,7 +1259,7 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause, s.place)}
         const fait = !!lire()[cle]?.envoye;
         plume?.classList.toggle("fait", fait);
         const sp = plume?.querySelector("span");
-        if (sp) sp.textContent = lire()[cle]?.com ? tr("Merci, votre commentaire est envoyé. Le modifier") : fait ? tr("Merci ! Un commentaire ?") : tr("Écrire un commentaire");
+        if (sp) sp.textContent = lire()[cle]?.com ? tr("Merci ! Le modifier") : fait ? tr("Merci ! Commenter") : tr("Écrire un commentaire");
       };
       peindre(); etat();
       et.forEach((b) => (b.onclick = () => { note = Number(b.dataset.n); peindre(); }));

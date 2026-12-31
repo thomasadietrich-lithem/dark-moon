@@ -1009,5 +1009,9 @@
   "barques {0} et {1} se touchent",
   "barque {0} touche une barque d'escouade",
   "info : dessins pas encore chargés, relancer",
-  "info : barque effacée au passage d'une escouade {0} s sur {1}"
+  "info : barque effacée au passage d'une escouade {0} s sur {1}",
+  "<div class=\"avis\"><span class=\"lab\">{0}</span><span class=\"note n1\">{1}</span><span class=\"sepv\"></span><button class=\"plume\" data-plume>{2}<span>{3}</span></button></div>",
+  "<div class=\"fin parch pf{0}\">{1}<div class=\"tet\"><h2>{2}</h2>{3}</div>{4}\n<div class=\"fb\"><div class=\"fbh\"><span class=\"lab\">{5}</span><span class=\"note\">{6}</span></div><textarea class=\"com\" maxlength=\"500\" placeholder=\"{7}\"></textarea><div class=\"fbb\"><button class=\"btn sec\" data-fbretour>{8}</button><button class=\"btn\" data-fbenvoi>{9}</button></div></div>\n{10}\n{11}\n{12}\n<div class=\"act\">{13}<button class=\"btn{14}\" data-a=\"rejouer\">{15}</button><button class=\"btn sec\" data-a=\"voircarte\">{16}</button><button class=\"btn sec verrou\" disabled title=\"{17}\">{18}{19}</button><button class=\"btn sec\" data-a=\"principal\">{20}</button></div></div>",
+  "<div class=\"mid\"><div class=\"cg\">{0}{1}</div><div class=\"cd\">{2}{3}</div></div>",
+  "<button class=\"jm1\" data-st=\"chx\"><span>{0}</span><i><b style=\"left:{1}%\"></b></i><span>{2}</span></button>"
 ]

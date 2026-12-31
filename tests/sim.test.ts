@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import "./page_fin.test";
 import "./age_ressources.test";
 import "./libre.test";
 import "./personnages_libres.test";
