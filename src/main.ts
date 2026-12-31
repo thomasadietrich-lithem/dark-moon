@@ -986,7 +986,7 @@ function prixDecouverteBase(id: number): number {
 function prixDecouverte(id: number): typeof PRIX_DECOUVERTE {
   // D11 : remise des patrouilles (−20 % par remise, 3 au plus) ; D76 : patrouille retirée, plus de remise
   const base = PATROUILLE_ACTIVE ? prixRemise(prixDecouverteBase(id), jeu.remises?.[id] ?? 0) : prixDecouverteBase(id);
-  // D329 : 1 or de moins tous les 3 jours de regard, jamais sous le plancher (ni au-dessus de la base)
+  // D329 : 1 or de moins tous les REGARD.joursParOr jours de regard, jamais sous le plancher (D374 : 0) ni au-dessus de la base
   const vu = Math.floor((jeu.regards?.[id] ?? 0) / REGARD.joursParOr);
   return { ...PRIX_DECOUVERTE, or: Math.max(Math.min(base, REGARD.plancherOr), base - vu) };
 }
@@ -1005,14 +1005,24 @@ function cibleRegard(e: { tuile: number; vers?: number }): number | null {
   if (!c.length) return null;
   const d = (v: number) => Math.hypot(map.fiches[v].x - f.x, map.fiches[v].y - f.y);
   const baisse = (v: number) => (prixDecouverte(v).or ?? 0) > Math.min(prixDecouverteBase(v), REGARD.plancherOr);
-  // la même région tant que son prix baisse encore (la lentille ne saute pas d'une région à l'autre)
+  // D375 (Thomas, 31/12 : « quand elle a fini d'explorer une zone, il faudrait qu'elle passe à la zone suivante, voire […]
+  // diluer ses recherches entre plusieurs zones autour, de manière imprévisible ») : elle garde une région quelques jours
+  // (tirés entre REGARD.joursParRegion), puis passe à une autre de celles dont le prix baisse encore ; une région finie
+  // (gratuite) est quittée tout de suite. Tirage fixé par la région de l'escouade et le jour : la même partie rejouée
+  // regarde les mêmes régions.
+  const jour = horloge.jour;
   const avant = regardPrec.get(e.tuile);
-  if (avant !== undefined && c.includes(avant) && baisse(avant)) return avant;
-  const v = c.sort((a, b) => Number(baisse(b)) - Number(baisse(a)) || d(a) - d(b))[0];
-  regardPrec.set(e.tuile, v);
+  const ouvertes = c.filter(baisse);
+  if (avant && c.includes(avant.v) && baisse(avant.v) && (jour < avant.jusqu || ouvertes.length < 2)) return avant.v;
+  if (!ouvertes.length) { regardPrec.delete(e.tuile); return null; }
+  const h = (n: number) => { let x = (Math.imul(e.tuile + 1, 2654435761) ^ Math.imul(Math.floor(jour) + 7, 40503) ^ n) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13; return x / 4294967296; };
+  const choix = ouvertes.length > 1 && avant ? ouvertes.filter((x) => x !== avant.v) : ouvertes;
+  const v = choix.sort((a, b) => d(a) - d(b))[Math.floor(h(1) * choix.length)];
+  const [mini, maxi] = REGARD.joursParRegion;
+  regardPrec.set(e.tuile, { v, jusqu: jour + mini + h(2) * (maxi - mini) });
   return v;
 }
-const regardPrec = new Map<number, number>();
+const regardPrec = new Map<number, { v: number; jusqu: number }>();
 /**
  * D76 (Thomas, 2026-12-24 16 h 41 : « On va retirer la loupe et les soldats pour l'instant […] Faut vraiment arracher tout
  * ça ») : la patrouille D11 est coupée, loupe, soldats, étiquette et remise compris. Le code reste pour plus tard.
@@ -1125,7 +1135,10 @@ function ennemiSur(id: number): boolean {
   const B = jeu.bataille;
   // D151 (Thomas, 2026-12-26 : la ferme aux six couverts demandait de purifier) : un sol seulement souillé (prise ennemie
   // interrompue) ne bloque plus rien ; la revendication le nettoie. Seule une région corrompue en entier se purifie.
-  return B.bandes.some((b) => b.tuile === id || b.vers === id) || B.combats.some((c) => c.tuile === id) || (B.corruption[id] ?? 0) >= 100 || map.statuts.get(id) === "corrompu";
+  // Thomas, 31/12 : « on devrait toujours pouvoir revendiquer, même si ça peut provoquer l'escalade du combat » : une bande
+  // qui s'avance vers la région n'empêche plus rien (elle combattra en arrivant) ; seule une bande qui s'y tient, ou un
+  // combat sur la région même, l'empêche
+  return B.bandes.some((b) => b.pv > 0 && b.tuile === id && (b.vers === undefined || b.vers === id)) || B.combats.some((c) => c.tuile === id) || (B.corruption[id] ?? 0) >= 100 || map.statuts.get(id) === "corrompu";
 }
 
 /** C547 : le foyer actif d'une case, s'il y en a un. */
@@ -1171,11 +1184,18 @@ function choixPurifier(id: number): Choix | null {
 function bandeProvocable(id: number): Bande | undefined {
   if (map.hidden.has(id) || map.statuts.get(id) === "possede") return undefined;
   // D154 : une bande en marche se provoque aussi (la case touchée est celle où elle se tient)
-  return jeu.bataille.bandes.find((b) => b.tuile === id && b.pv > 0 && !b.gardien);
+  // D383 (Thomas, 31/12 : « Il y a encore des fois où j'ai du mal à provoquer ») : une bande en marche se touche aussi sur
+  // la région où elle entre
+  return jeu.bataille.bandes.find((b) => b.tuile === id && b.pv > 0 && !b.gardien)
+    ?? jeu.bataille.bandes.find((b) => b.vers === id && b.pv > 0 && !b.gardien);
 }
 function escouadeVoisine(id: number) {
-  const v = graphe.voisins(id);
-  return jeu.escouades.find((e) => e.vers === undefined && (e.pv ?? 1) > 0 && e.tuile !== id && v.includes(e.tuile));
+  // D383 : l'escouade peut être voisine de la région de la bande ou de celle où la bande se rend ; celle qui est déjà la
+  // cible de la bande passe en premier (pour la faire accourir, D399)
+  const b = bandeProvocable(id);
+  const autour = new Set([...graphe.voisins(id), ...(b ? graphe.voisins(b.tuile) : []), ...(b?.vers !== undefined ? graphe.voisins(b.vers) : []), ...(b?.vers !== undefined ? [b.vers] : [])]);
+  const L = jeu.escouades.filter((e) => e.vers === undefined && (e.pv ?? 1) > 0 && e.tuile !== b?.tuile && autour.has(e.tuile));
+  return L.find((e) => e.tuile === b?.vers) ?? L.find((e) => b && !jeu.bataille.refusProvocation(b, e.tuile, horloge.jour, graphe)) ?? L[0];
 }
 function choixProvoquer(id: number): Choix | null {
   const b = bandeProvocable(id);
@@ -1286,7 +1306,8 @@ function empechement(id: number): string | undefined {
   const sansTroupe = !jeu.escouades.length && !ESCOUADES_PAR_AGE[jeu.age];
   // D91 : une région d'eau hors gel n'a jamais de bande (horsDuLac) : rien à chasser
   const lacLibre = map.caseDEau(id) && !map.gele;
-  if (!lacLibre && (B.bandes.some((b) => b.tuile === id || b.vers === id) || B.combats.some((c) => c.tuile === id))) return tr(sansTroupe ? "Passez à l'âge II pour recruter une escouade" : "Chassez l'ennemi d'abord");
+  // D407 (Thomas, 31/12 : « J'aime pas du tout le message "chasser l'ennemi" […] c'est pas clair ») : on dit quoi faire
+  if (!lacLibre && (B.bandes.some((b) => b.pv > 0 && b.tuile === id && (b.vers === undefined || b.vers === id)) || B.combats.some((c) => c.tuile === id))) return tr(sansTroupe ? "Passez à l'âge II pour recruter une escouade" : "Battez d'abord la bande qui s'y tient");
   if (foyerSur(id)) return tr(sansTroupe ? "Passez à l'âge II pour recruter une escouade" : "Purifiez d'abord");
   const c = B.corruption[id] ?? 0;
   // D152 (Thomas, 2026-12-26 : « la purification est toujours la même action. On doit cliquer sur la tuile, puis sur le
@@ -6352,9 +6373,9 @@ function dessinerCibles(eo: EtatObjectif, t: number): void {
 function etapeCible(id: number): string {
   const o = SC.objectifs[jeu.objectif];
   const type = ((o ? o.mesure : SC.objectif_final_mesure) as MesureCible | undefined)?.type;
-  if (type === "attaque_detruite") return tr("Chassez l'ennemi");
+  if (type === "attaque_detruite") return tr("Battez la bande qui attaque");
   if (map.hidden.has(id)) return map.explorable(id) ? tr("Explorez cette région") : tr("Explorez jusqu'ici");
-  if (map.statuts.get(id) === "possede") return (jeu.contestees ?? []).includes(id) ? tr("Chassez l'ennemi") : "";
+  if (map.statuts.get(id) === "possede") return (jeu.contestees ?? []).includes(id) ? tr("Battez la bande sur votre région") : "";
   if (type === "lieu") return "";
   if (map.statuts.get(id) === "conquete") return tr("Revendication en cours");
   return empechement(id) ?? (map.toucheTerritoire(id) && relieeSiAnnexee(id) ? tr("Revendiquez cette région") : tr("Revendiquez d'abord une région voisine"));
