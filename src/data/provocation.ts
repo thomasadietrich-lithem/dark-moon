@@ -9,3 +9,7 @@ export const PROVOCATION_ATTENTE = 3;
 export const PROVOCATION_ANNONCE = 1;
 /** Durée de sa marche (fraction de la marche ordinaire). */
 export const PROVOCATION_MARCHE = 0.5;
+/** D399 (Thomas, 31/12 : « il faut pouvoir provoquer pour les faire venir plus vite, plus brutalement ») : provoquer une
+ *  bande qui vient déjà vers l'escouade la fait accourir : elle part tout de suite et ce qui reste de sa marche est
+ *  multiplié par ce nombre. Une fois par marche. */
+export const PROVOCATION_HATE = 0.5;

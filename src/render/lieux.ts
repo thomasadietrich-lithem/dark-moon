@@ -2,8 +2,8 @@
 import { EMPLACEMENTS } from "./ile";
 import DONNEES from "../data/lieux_libres.json";
 import type { LieuPose } from "../core/lieux";
-import { boiteCase } from "./batiments";
-import { placeLieu, type CarteDessin } from "../core/place_lieu";
+import { boiteCase, peintEn, peintureCase } from "./batiments";
+import { placeLieu, touchePeint, type CarteDessin, type Place } from "../core/place_lieu";
 
 declare const __LIEUX_LIBRES__: Record<string, string>;
 const CACHE = new Map<string, HTMLImageElement>();
@@ -16,20 +16,59 @@ function image(nom: string): HTMLImageElement | null {
 }
 
 /** Place du dessin autour du centre de sa région (règles : src/core/place_lieu.ts), calculée une fois par carte. */
+/** D397 : la carte dit aussi quelles régions ont un bâtiment construit, et lesquels sont peints. */
+export type CarteLieux = CarteDessin & { tuilesPeintes?: Set<number>; peintures?: string[] };
 let placesDe: CarteDessin["fiches"] | null = null;
-const places = new Map<number, [number, number]>();
+const places = new Map<number, Place>();
+const touches = new Map<string, boolean>();
 /** L'eau de la carte vient de changer (variation, chargement) : les places sont à recalculer. */
-export function oublierPlaces(): void { places.clear(); }
-function place(c: CarteDessin, id: number): [number, number] {
-  if (placesDe !== c.fiches) { places.clear(); placesDe = c.fiches; } // autre carte
+export function oublierPlaces(): void { places.clear(); touches.clear(); }
+/** Les dessins des trois niveaux du bâtiment de la région (D397). */
+const peintsDe = (id: number): string[] => [1, 2, 3].map((n) => peintureCase(id, n)).filter((n): n is string => !!n);
+const peintDans = (noms: string[]) => (x: number, y: number): boolean | undefined => {
+  let pret = true;
+  for (const nom of noms) { const v = peintEn(nom, x, y); if (v) return true; if (v === undefined) pret = false; }
+  return pret ? false : undefined;
+};
+function placeDe(c: CarteDessin, id: number): Place {
+  if (placesDe !== c.fiches) { places.clear(); touches.clear(); placesDe = c.fiches; } // autre carte
   let p = places.get(id);
   if (!p) {
     // le brasero et la tour de guet de la case ont leur emplacement fixe (px sol 2560 → ×0,5)
     const e = EMPLACEMENTS[String(id)];
-    p = placeLieu(c, id, boiteCase(id), e && [e[0] * 0.5, e[1] * 0.5]);
-    places.set(id, p);
+    const noms = peintsDe(id);
+    p = placeLieu(c, id, boiteCase(id), e && [e[0] * 0.5, e[1] * 0.5], noms.length ? peintDans(noms) : undefined);
+    if (p.pret) places.set(id, p); // dessins pas encore chargés : on recalculera
   }
   return p;
+}
+function place(c: CarteDessin, id: number): [number, number] { return placeDe(c, id).p; }
+/**
+ * D396 (Thomas, 2026-12-31 : « au moment d'annexer une forêt. Il y avait déjà physiquement une [scierie] dessus ») :
+ * quand le bâtiment construit sur la case couvre malgré tout la place du lieu, le lieu lui cède la place.
+ */
+function cache(c: CarteLieux, id: number): boolean {
+  if (!c.tuilesPeintes?.has(id)) return false;
+  const pl = placeDe(c, id);
+  if (pl.libre) return false;
+  const pre = `case${id}_`;
+  for (const nom of c.peintures ?? []) {
+    if (!nom.startsWith(pre)) continue;
+    const k = `${id}:${nom}`;
+    let v = touches.get(k);
+    if (v === undefined) { const t = touchePeint(c, id, pl.p, (x, y) => peintEn(nom, x, y)); if (t === undefined) return true; touches.set(k, t); v = t; }
+    if (v) return true;
+  }
+  return false;
+}
+/** D397, contrôle : pour chaque niveau, les régions où le lieu toucherait le bâtiment (il s'efface alors). */
+export function controleLieux(c: CarteDessin, ids: number[]): { niveau: number; touchent: number[]; prets: boolean }[] {
+  oublierPlaces(); placesDe = c.fiches;
+  return [1, 2, 3].map((n) => {
+    let prets = true;
+    const touchent = ids.filter((id) => { const nom = peintureCase(id, n); if (!nom) return false; const t = touchePeint(c, id, place(c, id), (x, y) => peintEn(nom, x, y)); if (t === undefined) prets = false; return !!t; });
+    return { niveau: n, touchent, prets };
+  });
 }
 
 /** D70 (Thomas, 2026-12-24 16 h 33 : « le relais de chasse, il est physiquement beaucoup trop grand ») : taille par dessin. */
@@ -62,8 +101,9 @@ function poser(g: CanvasRenderingContext2D, im: HTMLImageElement, c: CarteDessin
   g.drawImage(im, f.x + dx - w / 2, f.y + dy - h / 2, w, h);
 }
 
-export function dessinerLieux(g: CanvasRenderingContext2D, lieux: LieuPose[], carte: CarteDessin, hiver: number): void {
+export function dessinerLieux(g: CanvasRenderingContext2D, lieux: LieuPose[], carte: CarteLieux, hiver: number): void {
   for (const l of lieux) {
+    if (cache(carte, l.region)) continue;
     const im = image(`${l.lieu}_${l.etat}`);
     if (im && l.secret) {
       const [dx, dy] = place(carte, l.region), f = carte.fiches[l.region];
@@ -81,11 +121,12 @@ export function dessinerLieux(g: CanvasRenderingContext2D, lieux: LieuPose[], ca
 }
 
 /** Fenêtres et feux allumés, par-dessus la nuit (n : 0 jour, 1 nuit de pleine lune). */
-export function dessinerLumieresLieux(g: CanvasRenderingContext2D, lieux: LieuPose[], carte: CarteDessin, n: number): void {
+export function dessinerLumieresLieux(g: CanvasRenderingContext2D, lieux: LieuPose[], carte: CarteLieux, n: number): void {
   g.save();
   g.globalCompositeOperation = "screen";
   g.globalAlpha = Math.min(1, n);
   for (const l of lieux) {
+    if (cache(carte, l.region)) continue;
     const im = l.lumieres ? image(`${l.lieu}_${l.etat}_lumieres`) : null;
     if (im) poser(g, im, carte, l.region, l.lieu, l.secret);
   }

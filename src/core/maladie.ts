@@ -43,8 +43,6 @@ export interface EtatMaladie {
   ouverts?: number[];
   /** Prochaine apparition spontanée du mal. */
   prochaine?: number;
-  /** Morts du mal pendant le mois en cours (onglet Population). */
-  mortsMois?: { mois: number; n: number };
   /** Maison de soins brûlée à moitié (chapitre 5) : elle ne sert plus avant sa réparation. */
   maisonAbimee?: boolean;
 }

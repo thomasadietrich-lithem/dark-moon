@@ -120,7 +120,7 @@ export const LISTE: Succes[] = [
   { id: "portes_ouvertes", famille: "conscience", nom: "Portes ouvertes", cond: "Choix justes faits", compteur: "justes", seuils: [5, 25, 100, 250] },
   { id: "poids_couronne", famille: "conscience", nom: "Le poids de la couronne", cond: "Choix durs faits", compteur: "durs", seuils: [5, 25, 100, 250] },
   { id: "deux_plateaux", famille: "conscience", nom: "Les deux plateaux", cond: "Finir une partie à 75 ou plus et une autre à 25 ou moins" },
-  { id: "aucun_sang", famille: "conscience", nom: "Aucun sang versé", cond: "Chapitre gagné avec 5 étoiles : 4 choix justes ou plus, aucun dur" },
+  { id: "aucun_sang", famille: "conscience", nom: "Aucun sang versé", cond: "5 étoiles, aucun mort évitable, 4 choix justes ou plus, aucun dur" },
   { id: "def_peur", famille: "defaite", nom: "Le règne de la peur", cond: "Peur à 100 %", cause: "peur" },
   { id: "def_citadelle", famille: "defaite", nom: "Murs abattus", cond: "Citadelle tombée", cause: "citadelle" },
   { id: "def_palais", famille: "defaite", nom: "Coup de palais", cond: "Chassé par une faction", cause: "faction" },

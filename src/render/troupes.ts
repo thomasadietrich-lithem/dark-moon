@@ -356,7 +356,8 @@ export function dessinerBande(g: Ctx, famille: string, cranes: number, x: number
   const cranP = cranLisse(cleP, dir && marche ? cranDe(dir[0], dir[1]) : cranActuel(cleP) === undefined ? 0 : undefined, t);
   porteur(g, famille, x, y, dort ? 0 : t + graine, 1, 0, cranP);
   for (const m of items.sort((a, b) => Math.round(a.y / 4) - Math.round(b.y / 4))) {
-    if (planche) figure(g, type, 0, m.cran, m.x, m.y, dort ? 0.85 : 1);
+    // D400 : en marche hors colonne (entrée, glissement), elle fait aussi ses pas
+    if (planche) figure(g, type, marche && dir ? poseMarche(t, hash(graine * 37 + m.i) * 1.28, posesDe(type)) : 0, m.cran, m.x, m.y, dort ? 0.85 : 1);
     else sprite(g, `${type}_homme0`, m.x, m.y, m.flip, dort ? 0.85 : 1, m.rot);
   }
   // C498 : les « z z z » se dessinent à part, au-dessus des nuages (dessinerZzz)
