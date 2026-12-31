@@ -158,7 +158,11 @@ export function peintEn(nom: string, x: number, y: number): boolean | undefined 
   if (!m) return false;
   if (mq === undefined) {
     const im = image(nom);
-    if (!im) return undefined;
+    if (!im) {
+      // image introuvable (chargement fini sans pixels) : rien de peint ici
+      const v = imageVariation(nom, BATIMENTS.images), c = v && CACHE.get(v.cle);
+      return !v || (c && c.complete && !c.naturalWidth) ? false : undefined;
+    }
     const l = Math.max(1, Math.round(im.naturalWidth / 4)), h = Math.max(1, Math.round(im.naturalHeight / 4));
     const c = document.createElement("canvas");
     c.width = l; c.height = h;
