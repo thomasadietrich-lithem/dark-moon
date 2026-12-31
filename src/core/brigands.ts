@@ -20,7 +20,7 @@ export interface Camp {
   prochain: number;
   /** D425 : crânes de moins pour une bande de raid. */
   raidMoins?: number;
-  /** D432 : force de départ d'un camp qui perd un crâne quand un de ses raids est chassé (jamais en dessous). */
+  /** D432 : un raid chassé fait perdre un crâne au camp, jamais en dessous de cette force. */
   forceMin?: number;
   /** Bande qui garde le camp. */
   garde: number;
@@ -103,7 +103,7 @@ export function poserCamp(etat: EtatBrigands, B: Bataille, jour: number, c: Camp
   const g = bande ?? B.ajouterBande("brigands", c.force, c.region, jour);
   garder(g, c.region);
   etat.camps = etat.camps.filter((x) => x.id !== c.id && (x.region !== c.region || x.etat === "debout")); // l'ancien camp de cette région est oublié
-  const camp: Camp = { id: c.id, region: c.region, force: g.cranes, forceMax: Math.max(g.cranes, c.force_max ?? CAMPS.forceMax), raids: c.raids_jours ?? CAMPS.raids, prochain: jour + (c.premier_raid ?? c.raids_jours ?? CAMPS.raids), garde: g.id, ...(c.raid_perdu ? { forceMin: g.cranes } : {}), ...(c.raid_moins ? { raidMoins: c.raid_moins } : {}), etat: "debout" };
+  const camp: Camp = { id: c.id, region: c.region, force: g.cranes, forceMax: Math.max(g.cranes, c.force_max ?? CAMPS.forceMax), raids: c.raids_jours ?? CAMPS.raids, prochain: jour + (c.premier_raid ?? c.raids_jours ?? CAMPS.raids), garde: g.id, ...(c.force_min !== undefined ? { forceMin: c.force_min } : {}), ...(c.raid_moins ? { raidMoins: c.raid_moins } : {}), etat: "debout" };
   etat.camps.push(camp);
   return camp;
 }

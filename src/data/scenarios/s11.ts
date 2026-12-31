@@ -24,7 +24,8 @@ export const S11: Scenario = {
   // D425 (Thomas, 31/12 : « assez sans intérêt », puis « Ok » au camp et aux affamés) : ce chapitre n'a que des brigands,
   // venus d'un camp visible dès le départ ; chaque vol réussi le fait grossir, et les choix aussi (D426)
   paix_jours: 90, bandes_max: [[0, 0]], surprises_max: 0,
-  camps: [{ id: "affames", region: CAMP, force: 3, force_max: 4, raid_moins: 1, raid_perdu: true, premier_raid: 25, raids_jours: 35 }],
+  // D431, D432 : 3 crânes au départ ; un raid chassé en retire un (2 au moins), un vol réussi le rend. À 4 (pillards), la Milice ne passe plus
+  camps: [{ id: "affames", region: CAMP, force: 3, force_min: 2, force_max: 3, raid_moins: 1, premier_raid: 25, raids_jours: 35 }],
   recherches_bloquees: { ids: ["age4"] },
   cadence: { corps_max: 1 },
   objectifs: [
@@ -85,7 +86,7 @@ export const S11: Scenario = {
     },
     {
       id: "c2_brigands_grain", t: "Les charrettes vides", th: "mil", ty: "K", gravure: "mon_brigands",
-      tx: "Des brigands quittent le camp de la lande avec des charrettes vides. Si une bande rentre avec votre grain, le camp grossit.",
+      tx: "Des brigands quittent le camp de la lande avec des charrettes vides. Votre grain renforce leur camp, et chaque bande chassée l'affaiblit.",
       o: [
         ["Défendre la réserve et les champs", {}, {}],
       ],
