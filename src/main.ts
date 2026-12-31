@@ -5285,7 +5285,7 @@ function appliquerOption(e: Evenement, i: number): void {
     let eff = eff0, suite = suite0;
     // C493 (Thomas, 2026-12-21 18 h 45 : « on avait prévu de mettre quelques ? en impact ») : option « ? » = une des
     // issues tirée au hasard (chance égale), puis une notification dit ce qui s'est passé
-    type Issue = { effets?: typeof eff0; gain?: Record<string, number>; perte_pct?: Record<string, number>; texte?: string; morts?: number; maladie?: EffetMaladie; retour?: RetourChoix };
+    type Issue = { effets?: typeof eff0; gain?: Record<string, number>; perte_pct?: Record<string, number>; texte?: string; morts?: number; camp?: number | "rend"; maladie?: EffetMaladie; retour?: RetourChoix };
     const mys = (suite0 as { mystere?: { jours?: [number, number]; issues?: (Issue & { jours?: [number, number] })[] } } | undefined)?.mystere;
     if (mys?.issues?.length) {
       // tirée par l'aléa de la partie : une même graine redonne la même issue
