@@ -43,6 +43,7 @@ function merite(s: Succes, profil: ProfilSucces, partie: PartieFinie, liste: Suc
   const ok = s.mission !== undefined ? partie.victoire && s.mission === partie.mission
     : s.cause !== undefined ? !partie.victoire && (s.cause === partie.cause || (s.cause === "echeance" && partie.cause === "hiver"))
     : s.id === "aucune_tombe" ? (profil.sansMort ?? []).length >= SEUILS_SUCCES.chapitres
+    : s.id === "deux_plateaux" ? (profil.compteurs.moral_juste ?? 0) > 0 && (profil.compteurs.moral_dur ?? 0) > 0
     : s.id === "chapitre_complet" ? autres(liste.filter((x) => x.campagne === "lune"))
     : s.id === "toutes_couronnes" ? autres(liste)
     : partie.faits.includes(s.id);

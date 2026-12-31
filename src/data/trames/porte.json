@@ -1,9 +1,9 @@
 {
  "id": "porte",
- "revision": 11,
+ "revision": 12,
  "famille": "enqueter",
  "titre": "Qui a ouvert la porte ?",
- "synopsis": "Cette nuit, quelqu'un a ouvert la porte de l'intérieur, et rien n'a été volé. Trois personnes avaient la clé, dont une qui est morte.",
+ "synopsis": "Cette nuit, quelqu'un a ouvert la porte du village de l'intérieur, et des squelettes marchent maintenant vers vous. Trois personnes avaient la clé, dont une est morte au printemps. Trouvez qui a ouvert.",
  "regle": "On cherche au lieu de s'étendre. Trois lieux sont cachés dans la brume et donnent chacun un indice. Il faut nommer un coupable ou veiller soi-même, et la suite change selon ce choix. À chaque nuit manquée, ce qui entre est plus nombreux.",
  "depart": {
   "age": [
@@ -100,7 +100,7 @@
   },
   {
    "id": "qp_n1",
-   "texte": "Détruire la bande entrée par la porte",
+   "texte": "Détruire les squelettes attirés par la porte ouverte",
    "categorie": "mil",
    "difficulte": 2,
    "mesure": {
@@ -136,7 +136,7 @@
   },
   {
    "id": "qp_n2",
-   "texte": "Construire quatre braseros, pour éclairer la deuxième nuit",
+   "texte": "Construire quatre braseros sur vos terres, pour faire baisser la Peur",
    "categorie": "def",
    "difficulte": 2,
    "mesure": {
@@ -148,7 +148,7 @@
    "ampleur": "etape"
   }
  ],
- "objectif_final": "Détruire la dernière bande qui marche sur la porte",
+ "objectif_final": "Détruire la dernière bande de squelettes qui marche sur la citadelle",
  "objectif_final_mesure": {
   "type": "attaque_detruite",
   "attaque": "qp_n3"
@@ -810,10 +810,9 @@
       "retour": {
        "texte": "Vous avez vendu la graisse retrouvée sur les gonds. L'acheteur en a fait des bougies, et elles éclairent votre temple.",
        "jours": [
-        0,
-        0
-       ],
-       "ecran": true
+        10,
+        20
+       ]
       }
      }
     ],
@@ -999,7 +998,7 @@
  "rythme": "etapes",
  "en": {
   "Qui a ouvert la porte ?": "Who Opened the Gate?",
-  "Cette nuit, quelqu'un a ouvert la porte de l'intérieur, et rien n'a été volé. Trois personnes avaient la clé, dont une qui est morte.": "Last night someone opened the gate from the inside, and nothing was stolen. Three people had the key, and one of them is dead.",
+  "Cette nuit, quelqu'un a ouvert la porte du village de l'intérieur, et des squelettes marchent maintenant vers vous. Trois personnes avaient la clé, dont une est morte au printemps. Trouvez qui a ouvert.": "Last night someone opened the village gate from the inside, and skeletons are now marching toward you. Three people had the key, and one of them died in spring. Find out who opened it.",
   "La boue du matin": "The Morning Mud",
   "La porte a été ouverte de l'intérieur, puis refermée. Le veilleur, dix-sept ans, est assis dans la boue et ne sait plus son nom.": "The gate was opened from the inside, then closed again. The watchman, seventeen, sits in the mud and no longer knows his name.",
   "Le questionner jusqu'au soir": "Question him until evening",
@@ -1031,9 +1030,9 @@
   "Un verrou de plus": "One More Bolt",
   "Saisir les verrous pour la porte": "Seize the bolts for the gate",
   "Loger la nourrice au chaud": "Give the nurse a warm bed",
-  "Détruire la dernière bande qui marche sur la porte": "Destroy the last band marching on the gate",
+  "Détruire la dernière bande de squelettes qui marche sur la citadelle": "Destroy the last band of skeletons marching on the citadel",
   "Explorer la loge du portier, au bout des traces de boue": "Explore the Gatekeeper's Lodge, where the muddy tracks end",
-  "Détruire la bande entrée par la porte": "Destroy the band that came through the gate",
+  "Détruire les squelettes attirés par la porte ouverte": "Destroy the skeletons drawn by the open gate",
   "Explorer la tombe du portier Anselme, mort au printemps": "Explore the grave of Gatekeeper Anselme, who died in spring",
   "Revendiquer la Mare-Gelée, où brille la clé": "Claim Frozen Pool, where the key gleams",
   "La loge du portier": "The Gatekeeper's Lodge",
@@ -1087,6 +1086,6 @@
   "Les onze verrous des nobles ferment maintenant la porte. Ils ont mis leur vieille nourrice devant leur maison, pour garder.": "The nobles' eleven locks now secure the gate. They put their old nurse in front of their house, to keep watch.",
   "Au chaud, la vieille nourrice a retrouvé la raison. Elle a vu le portier mort, et elle sait à quelle heure il vient.": "Now that she is warm, the old nurse has her wits back. She has seen the dead gatekeeper, and knows when he comes.",
   "Vous avez laissé la nourrice dehors. Au matin, elle n'y était plus, et les onze verrous étaient ouverts.": "You left the nurse outside. In the morning she was gone, and the eleven locks were open.",
-  "Construire quatre braseros, pour éclairer la deuxième nuit": "Build four braziers, to light up the second night"
+  "Construire quatre braseros sur vos terres, pour faire baisser la Peur": "Build four braziers on your lands, to bring Fear down"
  }
 }

@@ -6,6 +6,7 @@
  * paint ») : sans image, la colonne disparaît ; le code les reprendra dès qu'un define __GRAVURES__ existe. Le parchemin s'use selon la fiche (usure 0 à 3) :
  * bords plus déchirés, coins arrachés, taches, brûlure, sang.
  */
+import { bonneNouvelle, nombreFleches } from "../core/fleches";
 import { PICTO_SOURCE } from "../data/batiments";
 import type { EffetProduction } from "../core/production_abimee";
 import type { EffetMaladie } from "../core/maladie";
@@ -57,7 +58,7 @@ const CSS = `
 .evt .sur{font-family:'IM Fell English SC',Georgia,serif;color:#7a5d3c;font-size:14px;letter-spacing:.06em}
 .evt h1{font-weight:normal;font-size:36px;margin:2px 0 6px;color:#2a1f16;font-style:italic;line-height:1.1}
 .evt p{font-size:19px;line-height:1.5;color:#33271c;margin:6px 0 0}
-.evt .grd{display:grid;grid-template-columns:minmax(0,1fr) 12px 84px 12px 74px 12px 42px 42px 42px 12px 48px;align-items:center}
+.evt .grd{display:grid;grid-template-columns:minmax(0,1fr) 12px 84px 12px 74px 12px 56px 56px 56px 12px 58px;align-items:center}
 .evt .grd>.nm{line-height:1.25}
 .evt .leg{font-family:'IM Fell English SC',Georgia,serif;font-size:14px;color:#8a6c48;padding:0 20px 0 24px;margin:14px 0 2px}
 .evt .leg .k,.evt .leg .f,.evt .leg .p{text-align:center;border-bottom:1px solid rgba(120,90,60,.45);line-height:1;padding-bottom:1px}
@@ -82,6 +83,7 @@ const CSS = `
 .evt .tel .leg{font-size:16px}
 .evt .tel .bil{font-size:21px}
 .evt .fx b{font-weight:normal;font-size:17px;letter-spacing:-3px}
+.evt .fx svg{flex:none}.evt .fx.trois svg,.evt .tel .fx.trois svg{width:22px;height:22px}.evt .fx.trois b{letter-spacing:-3px;padding-right:3px}
 .evt .fx.vide{color:#c2ab86;font-size:22px}
 .evt .ok{color:#3f6b2a}.evt .ko{color:#9b2a1e}
 .evt .sep{justify-self:center;width:1px;height:26px;background:rgba(120,90,60,.5)}
@@ -301,7 +303,7 @@ export class FenetreEvenement {
         if (!v) continue;
         const sp = document.createElement("span");
         sp.className = "cc perte";
-        sp.append(icone(STOCK_DE[k] ?? k), `−${Math.abs(v)} %`);
+        sp.append(icone(k === "remedes" ? "remede" : STOCK_DE[k] ?? k), `−${Math.abs(v)} %`);
         gn.appendChild(sp);
       }
       for (const [k, v] of Object.entries(ppct?.perte ?? {})) {
@@ -336,12 +338,13 @@ export class FenetreEvenement {
       if (((o as unknown[])[3] as { mystere?: { issues: { maladie?: unknown }[] } } | undefined)?.mystere?.issues.some((x) => x.maladie)) gn.insertAdjacentHTML("beforeend", `<span class="mys">?</span>`);
       // effets connus sur le mal des ardents (remèdes, régions infectées ou guéries)
       const mal = ((o as unknown[])[3] as { maladie?: EffetMaladie } | undefined)?.maladie;
-      for (const [cle, v] of [["remede", mal?.remedes ?? 0], ["main_tachee", (mal?.infecter ?? 0) - (mal?.guerir ?? 0)], ["mandragore", mal?.cueillette !== undefined ? 1 : mal?.lande_perdue !== undefined ? -1 : 0], ["volets", mal?.trouver ?? 0], ["maison_soins", mal?.maison_abimee ? -1 : 0]] as const) {
+      for (const [cle, v] of [["remede", mal?.remedes ?? 0], ["main_tachee", (mal?.infecter ?? 0) - (mal?.guerir ?? 0)], ["herboristerie", mal?.cueillette !== undefined ? 1 : 0], ["volets", mal?.trouver ?? 0], ["maison_soins", mal?.maison_abimee ? -1 : 0]] as const) {
         if (!v) continue;
         const sp = document.createElement("span");
         // une région infectée de plus est une perte, une région guérie un gain
         sp.className = (cle === "main_tachee" ? v < 0 : v > 0) ? "cc gain" : "cc perte";
-        sp.append(icone(cle), cle === "volets" ? (v >= 9 ? tr("tous trouvés") : tr("{n} trouvés").replace("{n}", String(v))) : cle === "maison_soins" ? tr("abîmée") : v > 0 ? `+${v}` : `−${-v}`);
+        // D349 (Thomas, 30/12 : « On devrait mettre la fiole directement ») : une Herboristerie offerte se lit « une fiole, chaque mois »
+        sp.append(icone(cle === "herboristerie" ? "remede" : cle), cle === "herboristerie" ? tr("chaque mois") : cle === "volets" ? (v >= 9 ? tr("tous trouvés") : tr("{n} trouvés").replace("{n}", String(v))) : cle === "maison_soins" ? tr("abîmée") : v > 0 ? `+${v}` : `−${-v}`);
         gn.appendChild(sp);
       }
       if (!gn.childElementCount) gn.innerHTML = `<span class="fr">—</span>`;
@@ -696,9 +699,9 @@ function fx(k: "a" | "m" | "c" | "p", e: Effets): string {
   const v = e[k] ?? 0;
   if (!v) return `<span class="fx vide">·</span>`;
   const monte = v > 0;
-  const bon = k === "p" ? !monte : monte;
-  const f = (monte ? "↗" : "↘").repeat(Math.abs(v) >= 3 ? 2 : 1);
-  return `<span class="fx">${embleme(k)}<b class="${bon ? "ok" : "ko"}">${f}</b></span>`;
+  const f = (monte ? "↗" : "↘").repeat(nombreFleches(v));
+  const h = `<span class="fx">${embleme(k)}<b class="${bonneNouvelle(v) ? "ok" : "ko"}">${f}</b></span>`;
+  return nombreFleches(v) > 2 ? h.replace('"fx"', '"fx trois"') : h;
 }
 
 function icone(stock: string): HTMLCanvasElement {

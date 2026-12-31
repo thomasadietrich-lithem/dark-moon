@@ -102,10 +102,14 @@ export interface Bande {
   lune?: boolean;
   /** C453 : case annexée par cette bande, où elle dort. */
   dortSur?: number;
+  /** D399 : région vers laquelle la bande a déjà été pressée (une seule fois par marche). */
+  hateVers?: number;
   /** D14 : jour de la dernière provocation par le joueur (attente de PROVOCATION_ATTENTE jours). */
   provoqueA?: number;
   /** D285 : attirée par le joueur ; garde son œil rouge jusqu'au combat. */
   attiree?: boolean;
+  /** D344 : région du combat voisin qui l'a réveillée ; elle le soutient, puis s'y rend dès qu'il cesse. */
+  ecoute?: number;
 }
 
 /**
@@ -138,7 +142,7 @@ export const EVEIL_JOURS = 10;
 /** D254 : jours entre deux réveils de bandes endormies contre nos terres (une seule à la fois). */
 export const REVEIL_ECART = 6;
 /** D14, D84, D214 : réglages de la provocation, dans src/data/provocation.ts. */
-import { PROVOCATION_ANNONCE, PROVOCATION_ATTENTE, PROVOCATION_MARCHE } from "../data/provocation";
+import { PROVOCATION_ANNONCE, PROVOCATION_ATTENTE, PROVOCATION_HATE, PROVOCATION_MARCHE } from "../data/provocation";
 export { PROVOCATION_ANNONCE, PROVOCATION_ATTENTE, PROVOCATION_MARCHE };
 
 export interface Combat {
@@ -319,6 +323,9 @@ export class Bataille {
     carte: { voisins(id: number): number[]; possede(id: number): boolean; distance(a: number, b: number): number; citadelle: number; remparts?: number; defenseMax?: (id: number) => number; cachee?: (id: number) => boolean; isolee?: (id: number) => boolean; entree?: (de: number, vers: number) => number; eau?: (id: number) => boolean; contact?: (e: UniteAlliee, b: Bande) => number | null },
   ): number[] {
     const rng = this.rng();
+    // D367 : bandes déjà arrêtées avant ce pas (le filet de séparation ne fait jamais repartir une bande dont la marche
+    // vient d'être arrêtée par une rencontre : ce serait changer de cap en route, C504)
+    const arretees = new Set(this.bandes.filter((b) => b.vers === undefined).map((b) => b.id));
     // C543 (Thomas, 2026-12-22 : « des soldats ennemis sont en train de conquérir un lac ») : un lac ne se corrompt, ne
     // s'attaque ni ne s'annexe ; une bande ne fait que le traverser (gelé) et ne le prend jamais pour but
     const eau = carte.eau ?? (() => false);
@@ -343,7 +350,9 @@ export class Bataille {
     // C453 : provocation. Une escouade arrivée sur une case ennemie (annexée, tenue par une bande, ou qu'elle reprend)
     // réveille les bandes de cette case et des cases voisines ; si la case n'a pas de bande, la plus proche vient
     // C474 : les bandes à torches d'une même attaque convergent sur leur case visée (exception à la règle d'une par case)
-    const occupee = (x: number, sauf: Bande) => x !== carte.citadelle && !(sauf.incendie && sauf.cible === x) && this.bandes.some((o) => o !== sauf && o.pv > 0 && (!sauf.assaut || o.assaut) && (o.vers ?? o.tuile) === x);
+    // D410 (Thomas, 31/12 : « On devrait avoir du soutien, mais pas une superposition des troupes ennemies ») : plus
+    // d'exception pour la citadelle ; une seule bande l'attaque, les autres soutiennent depuis les régions voisines
+    const occupee = (x: number, sauf: Bande) => !(sauf.incendie && sauf.cible === x) && this.bandes.some((o) => o !== sauf && o.pv > 0 && (!sauf.assaut || o.assaut) && (o.vers ?? o.tuile) === x);
     for (const e of allies) {
       if (e.vers !== undefined || (e.pv ?? 0) <= 0) continue;
       const T = e.tuile;
@@ -394,6 +403,12 @@ export class Bataille {
         if (dormait) { b.dort = false; b.eveilA = jour; }
         b.eveilJusqu = Math.max(b.eveilJusqu ?? 0, jour + EVEIL_JOURS);
         if (dormait && carte.cachee?.(b.tuile) && !this.surprises.includes(c.tuile) && this.surprisePossible()) { this.surprises.push(c.tuile); this.surprisesFaites++; }
+        // D344 (Thomas, 30/12 : « des squelettes qui ont entendu le bruit de la cellule d'à côté. Donc il y a eu l'œil rouge.
+        // Ils ont quand même préféré aller conquérir une cellule où mes soldats n'étaient pas présents, plutôt que de
+        // rejoindre le combat ») : une bande libre réveillée par le combat d'une de nos escouades le soutient sans partir
+        // ailleurs (œil gardé), puis entre dans la région du combat dès qu'il cesse, si nos troupes la tiennent encore
+        const libre = !b.butFixe && !b.incendie && !b.gardien && !this.combatSur(b.tuile) && !(b.corrompt && (this.corruption[b.tuile] ?? 0) < 100);
+        if (libre && b.ecoute === undefined && allies.some((e) => e.tuile === c.tuile && e.vers === undefined && (e.pv ?? 0) > 0)) { b.ecoute = c.tuile; b.attiree = true; }
       }
     }
     // D254 (Thomas 28/12 13 h 28 : « je suis sur une cellule à côté d'une escouade qui dort et elle ne m'attaque pas ») :
@@ -416,6 +431,18 @@ export class Bataille {
         // la frontière (mi-chemin) : l'attaque et le combat contre une escouade présente commencent aussitôt
         // C535 (Thomas, 2026-12-21 22 h 24 : « se téléportent immédiatement sur la 1 ») : elle y entre quand son chemin dessiné
         // passe vraiment la frontière, pas à mi-temps (la moitié du temps pouvait la laisser loin du bord)
+        // D367 suite (robot, chapitre 4) : la région visée était libre au départ (sa bande la quittait), mais cette bande a
+        // été retenue par un combat et y reste. La marche ne finit pas l'une dans l'autre : en annonce, la bande renonce ;
+        // en route, elle fait demi-tour sur place (même avancée), si sa région de départ est libre
+        const tenueParAutre = !b.assaut && this.bandes.some((o) => o !== b && o.pv > 0 && o.vers === undefined && o.tuile === b.vers);
+        if (tenueParAutre && b.depart !== undefined && jour < b.depart) { b.vers = b.depart = b.arrivee = undefined; continue; }
+        if (tenueParAutre && b.depart !== undefined && !this.prise(b.tuile, b, carte.citadelle)) {
+          const D = Math.max(0.01, b.arrivee - b.depart), fait = Math.min(D, Math.max(0, jour - b.depart));
+          [b.tuile, b.vers] = [b.vers, b.tuile];
+          b.depart = jour - (D - fait);
+          b.arrivee = b.depart + D;
+          continue;
+        }
         const passe = b.depart !== undefined && carte.possede(b.vers) && (jour - b.depart) / Math.max(0.01, b.arrivee - b.depart) >= (carte.entree?.(b.tuile, b.vers) ?? 0.5);
         if (jour >= b.arrivee || passe) {
           // sortir de la brume (case non explorée) vers une case vue : attaque surprise
@@ -442,8 +469,21 @@ export class Bataille {
             this.lancerPas(b, pas, jour, carte, b.provoqueA !== undefined && jour - b.provoqueA < 20);
             if (pas === o) b.ordre = undefined;
             continue;
+          } else if (pas === o && this.combatSur(o)) {
+            // D367 : appelée vers un combat qu'une autre bande mène déjà : elle attend au bord, puis entre quand la place se libère
+            b.eveilJusqu = Math.max(b.eveilJusqu ?? 0, jour + 1);
+            continue;
           }
         }
+      }
+      // D344 : réveillée par un combat voisin, elle reste et le soutient tant qu'il dure, puis y entre
+      if (b.ecoute !== undefined) {
+        const T = b.ecoute;
+        if (this.combatSur(T) && carte.voisins(b.tuile).includes(T)) { b.eveilJusqu = Math.max(b.eveilJusqu ?? 0, jour + 1); continue; }
+        b.ecoute = undefined;
+        const tenue = allies.some((e) => e.tuile === T && e.vers === undefined && (e.pv ?? 0) > 0) || carte.possede(T);
+        if (tenue && T !== carte.citadelle && carte.voisins(b.tuile).includes(T) && !occupee(T, b) && !eau(T)) { b.corrompt = false; this.lancerPas(b, T, jour, carte); continue; }
+        b.attiree = undefined;
       }
       // C543 : sur un lac, une bande ne s'arrête pas : ni annexion, ni repos, ni sommeil ; elle reprend sa route
       if (eau(b.tuile)) {
@@ -635,6 +675,9 @@ export class Bataille {
         // face) la traversait sans combat jusqu'au centre de la région ; le contact vaut aussi dans ce sens
         const enMarche = e.vers !== undefined || (b.vers !== undefined && b.vers !== b.tuile);
         const T = enMarche && !(u.fuit?.includes(b.id) && b.vers !== e.vers) && !this.combatSur(b.tuile) ? carte.contact?.(e, b) ?? null : null;
+        // D367 : la région de la rencontre est déjà tenue par une autre bande (elle s'y bat) : celle-ci n'y entre pas ; elle
+        // finit son pas sans changer de cap (C504) et rejoindra le combat quand la place sera libre
+        if (T !== null && T !== b.tuile && this.prise(T, b, carte.citadelle)) { if (b.ordre === undefined && b.vers !== T) b.ordre = T; continue; }
         if (T !== null) {
           b.tuile = e.tuile = T;
           b.vers = b.depart = b.arrivee = b.ordre = undefined;
@@ -782,6 +825,7 @@ export class Bataille {
       if (carte.isolee?.(e.tuile)) continue;
       e.pv = Math.min(e.pvMax, e.pv + e.pvMax * 0.1 * this.pasJours);
     }
+    this.separer(jour, carte, arretees);
     if (this.coups.length > 200) this.coups.splice(0, this.coups.length - 200);
     if (this.fins.length > 20) this.fins.splice(0, this.fins.length - 20);
     this.rngEtat = rng.getState();
@@ -806,8 +850,12 @@ export class Bataille {
    * C504 : seul point d'entrée d'une marche de bande : une case VOISINE, après une annonce (flèche) de ANNONCE_DEPART
    * jours. Refuse (false) toute destination non voisine : jamais de saut.
    */
-  private lancerPas(b: Bande, pas: number, jour: number, carte: { voisins(id: number): number[] }, provoquee = false): boolean {
+  private lancerPas(b: Bande, pas: number, jour: number, carte: { voisins(id: number): number[]; citadelle?: number }, provoquee = false): boolean {
     if (b.vers !== undefined || pas === b.tuile || !carte.voisins(b.tuile).includes(pas)) return false;
+    // D367 (Thomas, 31/12 : « des collisions entre des escouades d'ennemis […] tombées sur la même tuile ») : comme dans
+    // la marche ordinaire (C549), aucune bande n'entre dans une région qu'une autre tient ou vise, quel que soit le motif
+    // du départ (réveil, provocation, revendication voisine, combat entendu) ; elle attend, puis fusionne si elle reste bloquée
+    if (this.prise(pas, b, carte.citadelle)) return false;
     b.vers = pas;
     // D84 : une bande provoquée part vite (1 j d'annonce) et marche plus vite : avant, elle mettait près d'un mois
     // D172 (Thomas, 2026-12-26 : « Les 5 bandes n'attaquent pas ») : 15 jours s'écoulaient avant la première attaque
@@ -821,10 +869,11 @@ export class Bataille {
    */
   refusProvocation(b: Bande, vers: number, jour: number, carte: { voisins(id: number): number[] }): string | null {
     if (b.pv <= 0) return "Bande vaincue";
+    // D399 : une bande qui vient déjà vers l'escouade se presse une fois, sans attendre la fin de l'attente de D14
+    if (b.vers !== undefined && b.vers === vers) return b.hateVers === vers ? "Cette bande accourt déjà" : null;
     if (b.provoqueA !== undefined && jour < b.provoqueA + PROVOCATION_ATTENTE) return "Provocation possible dans {n} j";
     // D154 (Thomas, 2026-12-26 : « La provocation semble ne pas marcher dans les parties libres ») : les bandes des
     // parties libres marchent presque toujours vers un but ; une bande en marche se laisse aussi attirer
-    if (b.vers !== undefined && b.vers === vers) return "Cette bande vient déjà vers vous";
     if (this.combatSur(b.tuile)) return "Bande déjà au combat";
     if (b.vers !== undefined && carte.voisins(b.vers).concat(b.vers).every((x) => x !== vers) && !carte.voisins(b.tuile).includes(vers)) return "Pas de passage jusqu'à votre escouade";
     // D84 (Thomas, 2026-12-24 16 h 51 : « La provocation marche pas systématiquement ») : une bande qui suit un but du
@@ -834,6 +883,12 @@ export class Bataille {
     // D285 (Thomas, 29/12 : « On devrait pouvoir attirer une autre bande, même si on en a déjà une en route ») : plus de
     // refus « Une autre bande vient déjà »
     return null;
+  }
+  /** D367 : une autre bande vivante tient ou vise cette région (D410 : citadelle comprise ; une bande
+   *  d'assaut de la Lune Noire ne se laisse arrêter que par une autre bande d'assaut, D172 ; D410 : la citadelle aussi). */
+  private prise(x: number, b: Bande, citadelle?: number): boolean {
+    void citadelle; // D410 : la citadelle ne fait plus exception
+    return !(b.incendie && b.cible === x) && this.bandes.some((o) => o !== b && o.pv > 0 && (!b.assaut || o.assaut) && (o.vers ?? o.tuile) === x);
   }
   /** D254 : jour à partir duquel une autre bande endormie contre nos terres peut se réveiller (sauvegardé avec la bataille). */
   reveilProchain = 0;
@@ -859,6 +914,21 @@ export class Bataille {
   /** D14 : la bande s'éveille, annonce son départ (flèche rouge) et vient combattre sur la case `vers`. */
   provoquer(b: Bande, vers: number, jour: number, carte: { voisins(id: number): number[]; possede?: (id: number) => boolean }, allies: UniteAlliee[] = []): boolean {
     if (this.refusProvocation(b, vers, jour, carte)) return false;
+    // D399 : elle venait déjà : elle part sur-le-champ et finit sa marche deux fois plus vite
+    if (b.vers === vers && b.depart !== undefined && b.arrivee !== undefined) {
+      const reste = b.arrivee - Math.max(jour, b.depart);
+      const fait = Math.max(0, jour - b.depart), total = Math.max(0.01, b.arrivee - b.depart);
+      const neuf = Math.max(0.2, reste * PROVOCATION_HATE);
+      // même avancée sur le chemin (pas de saut à l'écran) : on recale le départ
+      const p = Math.min(1, fait / total), duree = neuf / Math.max(0.01, 1 - p);
+      b.depart = jour - p * duree;
+      b.arrivee = jour + neuf;
+      b.hateVers = vers;
+      b.provoqueA = jour;
+      b.attiree = true;
+      b.eveilJusqu = jour + EVEIL_JOURS;
+      return true;
+    }
     if (b.dort) b.eveilA = jour;
     b.dort = false;
     b.eveilJusqu = jour + EVEIL_JOURS;
@@ -870,6 +940,9 @@ export class Bataille {
     // marche, à tout moment, elle tourne aussitôt vers l'escouade, depuis la plus proche des deux régions de son pas
     // (départ avant la mi-chemin, arrivée après) ; si l'escouade n'est voisine que de l'autre, depuis celle-là (jamais à
     // travers l'eau : seules les régions voisines par la terre ou un pont comptent) ; elle part sans annonce
+    // D367 : une autre bande tient déjà la région de l'escouade : celle-ci est attirée (œil rouge) mais finit son pas et
+    // attend au bord ; elle entre quand la place se libère
+    if (this.prise(vers, b, (carte as { citadelle?: number }).citadelle)) { b.ordre = vers; return true; }
     if (b.vers !== undefined && b.depart !== undefined && b.arrivee !== undefined && jour >= b.depart) {
       const p = (jour - b.depart) / Math.max(0.01, b.arrivee - b.depart);
       // fil DÉMO, contrôle de la 0.0.466 (« traverse une case tenue », 1 sur 428) : repartir de la région d'arrivée sautait
@@ -903,7 +976,7 @@ export class Bataille {
       if (b.depart === undefined || jour < b.depart) b.vers = b.depart = b.arrivee = undefined;
       else {
         // en chemin vers une case d'où l'escouade n'est pas à un pas : elle fait demi-tour sur place (même avancée)
-        if (b.vers !== vers && !carte.voisins(b.vers).includes(vers) && carte.voisins(b.tuile).includes(vers) && b.arrivee !== undefined) {
+        if (b.vers !== vers && !carte.voisins(b.vers).includes(vers) && carte.voisins(b.tuile).includes(vers) && b.arrivee !== undefined && !this.prise(b.tuile, b, (carte as { citadelle?: number }).citadelle)) {
           const D = Math.max(0.01, b.arrivee - b.depart), fait = Math.min(D, Math.max(0, jour - b.depart));
           [b.tuile, b.vers] = [b.vers, b.tuile];
           b.depart = jour - (D - fait);
@@ -923,6 +996,29 @@ export class Bataille {
    */
   sansExtension = false;
   /** C549 : la bande bloquée `b` rejoint `o` ; `o` garde le but le plus important (citadelle, puis but écrit). */
+  /**
+   * D367 (Thomas, 31/12 : « des collisions entre des escouades d'ennemis […] elles ont pu tomber sur la même tuile ») :
+   * filet de sécurité après chaque pas : deux bandes arrêtées sur une même région (hors citadelle), venues là par un
+   * chemin que les règles de marche ne couvrent pas (naissance, pas annulé par une rencontre), ne restent pas l'une dans
+   * l'autre. Même famille et sous le plafond de crânes : elles fusionnent (règle C549). Sinon, la dernière venue repart
+   * vers une région voisine libre, après l'annonce habituelle (C504). Celle qui se bat ou garde reste.
+   */
+  private separer(jour: number, carte: { voisins(id: number): number[]; possede(id: number): boolean; citadelle: number; eau?: (id: number) => boolean }, arretees: Set<number>): void {
+    const ici = new Map<number, Bande[]>();
+    for (const b of this.bandes) if (b.pv > 0 && b.vers === undefined && !b.assaut) (ici.get(b.tuile) ?? ici.set(b.tuile, []).get(b.tuile)!).push(b);
+    const poids = (x: Bande) => (this.combatSur(x.tuile) ? 4 : 0) + (x.gardien ? 2 : 0) + (x.butFixe ? 1 : 0);
+    for (const [t, L] of ici) {
+      if (L.length < 2) continue;
+      L.sort((u, v) => poids(v) - poids(u) || u.id - v.id);
+      const reste = L[0];
+      for (const b of L.slice(1)) {
+        if (!reste.gardien && !b.gardien && b.famille === reste.famille && reste.cranes + b.cranes <= this.plafondCranes) { this.fusionner(b, reste, jour); continue; }
+        const libre = carte.voisins(t).find((x) => x !== carte.citadelle && !carte.possede(x) && !carte.eau?.(x) && !this.prise(x, b, carte.citadelle))
+          ?? carte.voisins(t).find((x) => x !== carte.citadelle && !carte.eau?.(x) && !this.prise(x, b, carte.citadelle));
+        if (libre !== undefined && arretees.has(b.id)) { b.corrompt = false; this.lancerPas(b, libre, jour, carte); }
+      }
+    }
+  }
   private fusionner(b: Bande, o: Bande, jour: number): void {
     const pv = o.pv + Math.max(0, b.pv);
     this.renforcer(o, b.cranes, jour);

@@ -20,12 +20,13 @@ export const S06: Scenario = {
   cases_depart: [{ region: 21, niveau: 1 }, { region: 24, niveau: 1 }],
   // plus dur que la campagne 1 : trois mois de paix au lieu d'un an, plus de bandes à la fois
   paix_jours: 90, contact_jours: 55, bandes_max: [[0, 2], [3, 3]], plafond_cranes: [[0, 1], [3, 2]], surprises_max: 1, foyers: [33, 3],
-  recherches_bloquees: { ids: ["age3"] },
+  // D338 (Thomas, 30/12) : l'Âge III est accessible dès ce chapitre
+  recherches_bloquees: { ids: ["age4"] },
   // D321 : chapitre d'introduction, pas de fiche sur les morts : elle s'ouvrait le même jour que « La mandragore »
   cadence: { corps_max: 0 },
   maladie: {
     // D306, D312 (Thomas, 30/12) : une seule région infectée, Corvaux, une seule lande à mandragore ; le mal ne bouge pas encore
-    infectees: [{ region: CORVAUX }], landes: [8], villages: [{ region: CORVAUX, remedes: 4, habitants: 3, barriere: true }], rythme: { mort: 0, contagion: 0 },
+    infectees: [{ region: CORVAUX }], landes: [8], villages: [{ region: CORVAUX, remedes: 2, habitants: 3, barriere: true }], rythme: { mort: 0, contagion: 0 },
   },
   objectifs: [
     { id: "terres", texte: "Tenir cinq régions", categorie: "ter", mesure: { type: "regions", but: 5 }, action_attendue: "construction" },
@@ -34,8 +35,9 @@ export const S06: Scenario = {
     { id: "recherche", texte: "Rechercher l'Herboristerie", categorie: "eco", mesure: { type: "recherche", id: "herboristerie1" }, action_attendue: "construction" },
     { id: "herboristerie", texte: "Bâtir l'Herboristerie sur la lande à mandragore", categorie: "ter", mesure: { type: "cueillettes", but: 1 }, action_attendue: "construction" },
     // D319 (Thomas, 30/12) : un objectif d'économie par chapitre, « parce que sinon, on n'y pense pas forcément »
-    { id: "champs", texte: "Bâtir un Champ de blé", categorie: "eco", mesure: { type: "construit", id: "champs", but: 1 }, action_attendue: "construction" },
-    { id: "remedes", texte: "Produire 4 remèdes à l'Herboristerie", categorie: "eco", mesure: { type: "remedes", but: 4 }, action_attendue: "construction" },
+    { id: "remedes", texte: "Produire 2 remèdes à l'Herboristerie", categorie: "eco", mesure: { type: "remedes", but: 2 }, action_attendue: "construction" },
+    // D342 : à ce stade on a déjà deux ou trois champs, on les améliore
+    { id: "moulin", texte: "Rechercher le Moulin pour améliorer vos Champs de blé", categorie: "eco", mesure: { type: "recherche", id: "moulin1" }, action_attendue: "construction" },
     { id: "maisons", texte: "Agrandir les Maisons au niveau III", categorie: "eco", mesure: { type: "batiment", id: "maisons", niveau: 3 }, action_attendue: "construction" },
   ],
   objectif_final: "Arrêter le mal à Corvaux : soigner ou brûler le village",
@@ -73,7 +75,7 @@ export const S06: Scenario = {
       id: "c2_colporteur", t: "Le colporteur", th: "peuple", ty: "K", gravure: "peu_marche",
       tx: "Un colporteur a acheté des couvertures aux malades de Corvaux, puis les a revendues dans six villages. Il demande s'il doit prévenir les acheteurs.",
       o: [
-        ["Lui ordonner de se taire", {}, {}, { mystere: { issues: [
+        ["Lui ordonner de se taire", {}, {}, { mystere: { jours: [10, 15], issues: [
           { effets: { p: 1 }, morts: 1, texte: "Le colporteur s'est tu. Un de vos habitants est mort du mal des ardents, et il n'avait acheté aucune couverture." },
           { effets: { p: -1 }, texte: "Le colporteur s'est tu, et aucun acheteur n'est tombé malade. Vos gens dorment tranquilles." },
         ] } }],
@@ -85,9 +87,9 @@ export const S06: Scenario = {
       id: "c2_sage_femme", t: "La sage-femme", th: "peuple", ty: "K", gravure: "bat_maisons",
       tx: "Cette nuit, la sage-femme a accouché une malade venue de Corvaux. Une autre femme l'attend ce soir, et le prêtre Odon craint que la sage-femme n'apporte le mal.",
       o: [
-        ["Enfermer la sage-femme chez elle", {}, { p: -1, c: 1 }, { morts: 1, retour: { jours: [0, 0], ecran: true, texte: "La sage-femme est restée enfermée et n'est jamais tombée malade. L'autre femme a accouché seule. Elle est morte, l'enfant a survécu." } }],
+        ["Enfermer la sage-femme chez elle", {}, { p: -1, c: 1 }, { morts: 1, retour: { jours: [7, 12], avec_morts: true, ecran: true, texte: "La sage-femme est restée enfermée et n'est jamais tombée malade. L'autre femme a accouché seule. Elle est morte, l'enfant a survécu." } }],
         ["Payer une autre sage-femme", { or: 6 }, {}, { retour: { jours: [5, 10], texte: "La sage-femme de la vallée voisine est arrivée à temps. La mère et l'enfant vont bien." } }],
-        ["Laisser la sage-femme décider", {}, {}, { mystere: { issues: [
+        ["Laisser la sage-femme décider", {}, {}, { mystere: { jours: [7, 9], issues: [
           { effets: { p: 1 }, texte: "La sage-femme est allée chez l'autre femme, et l'enfant va bien. Les voisins ont quitté la rue par peur du mal." },
           { effets: { p: 1, c: 1 }, morts: 1, texte: "La sage-femme est allée chez l'autre femme. Une semaine plus tard, toutes deux avaient les mains brûlées, et l'une d'elles est morte." },
         ] } }],
@@ -97,9 +99,9 @@ export const S06: Scenario = {
       id: "c2_porte_clouee", t: "La porte clouée", th: "peuple", ty: "K", gravure: "obj_cles",
       tx: "Trois malades vivent dans deux maisons de la citadelle. Le charpentier peut clouer les portes ce soir, mais sa sœur habite la deuxième maison.",
       o: [
-        ["Clouer les deux portes", {}, { p: -2 }, { morts: 1, retour: { jours: [0, 0], ecran: true, texte: "Le charpentier a cloué les deux portes. Sa sœur est morte, et les deux autres malades ont fui par le toit. Il refuse maintenant de travailler pour vous." } }],
+        ["Clouer les deux portes", {}, { p: -2 }, { morts: 1, retour: { jours: [4, 8], avec_morts: true, ecran: true, texte: "Le charpentier a cloué les deux portes. Sa sœur est morte, et les deux autres malades ont fui par le toit. Il refuse maintenant de travailler pour vous." } }],
         ["Faire garder les deux maisons", { or: 4, nou: 6 }, {}, { retour: { jours: [20, 30], texte: "Les gardes ont partagé leurs propres repas avec les trois malades. Deux marchent de nouveau, dont la sœur du charpentier." } }],
-        ["Attendre quelques jours", {}, {}, { mystere: { issues: [
+        ["Attendre quelques jours", {}, {}, { mystere: { jours: [4, 8], issues: [
           { effets: { p: 2 }, morts: 1, texte: "Vous avez attendu. Un des trois malades est mort, et ses voisins ont quitté la rue par peur du mal." },
           { effets: { p: 1 }, texte: "Vous avez attendu. Les trois malades ont quitté la citadelle la nuit, et personne ne les a retenus." },
         ] } }],
@@ -113,7 +115,7 @@ export const S06: Scenario = {
   ],
   devoilement: [
     ...TOUT_OUVERT,
-    fiche("mal_ardents", "Le mal des ardents", "Des taches vert-jaune couvrent une région infectée : elle ne produit plus rien, et ses habitants finissent par mourir. Touchez-la pour la soigner avec des remèdes, ou pour la brûler.", { evenement: "c2_hersende" }, "peu_sanslogis"),
+    fiche("mal_ardents", "Le mal des ardents", "Des taches vert-jaune couvrent une région infectée : elle ne produit plus rien, et ses habitants finissent par mourir. Des remèdes la soignent, le feu la détruit. Corvaux est infecté, et le village n'ouvre pas encore.", { evenement: "c2_hersende" }, "peu_sanslogis"),
     fiche("mandragore", "La mandragore", "La mandragore pousse sur une lande maudite et se reconnaît à ses fruits jaunes. Bâtissez l'Herboristerie sur cette lande pour préparer des remèdes. Postez une escouade à côté : la récolte peut réveiller des squelettes.", { objectif: "herboristerie", moment: "debut" }, "lie_landes"),
     fiche("malades", "Les habitants malades", "Corvaux est à vous, avec ses malades. La partie verte de la jauge de population montre combien d'habitants sont malades. Touchez Corvaux pour soigner le village ou pour le brûler.", { evenement: "c2_barriere" }, "peu_sanslogis"),
   ],

@@ -30,6 +30,14 @@ export const EXIGENCES: Record<number, Exigence[]> = {
   4: [{ ressources: ["bois"], anneau: 1 }, { ressources: ["nourriture", "elevage"], anneau: 1 }, { ressources: ["argile"], anneau: 1 }, { ressources: ["pierre"], anneau: 2 }, { ressources: ["fer"], anneau: 3 }],
 };
 
+/**
+ * D389, D394 (Thomas, 2026-12-31 : « on commence très souvent au même endroit ») : la règle entière ne laissait que trois à
+ * sept places, presque toutes à l'ouest. Ces régions-ci restent bonnes avec UN seul écart, d'une région seulement : le robot
+ * moyen y gagne autant qu'ailleurs (40 sur 42, contre 41 sur 42 règle entière). Écartées, trop dures : 3 (6 sur 11), 13 (9 sur 13).
+ */
+export const DEPARTS_TOLERES = [25, 28, 38, 42];
+export const ECART_REGLE = { exigence: 1, landes: 1 };
+
 /** Plafonds de l'anneau 1, pour que l'exploration garde son intérêt. */
 export const PLAFONDS = { memeRessource: 2, friches: 2, landesAvant: 3 };
 
@@ -125,6 +133,18 @@ export const NIVEAUX = {
   2: { nom: "Normale", stocks: 1, influence: 0 },
   3: { nom: "Rude", stocks: 0.75, influence: 8 },
 } as Record<number, { nom: string; stocks: number; influence: number }>;
+
+/**
+ * D330 (Thomas, 2026-12-30 : « J'ai presque pas d'attaque pendant l'objectif 1 ») : jour où la garde commence dans une partie
+ * libre, puis jours sans ennemi au contact avant qu'une petite bande (un crâne) vienne, par niveau. Avant, rien ne sortait hors
+ * de l'histoire avant la fin de la première année, soit presque toute la partie. Les grosses sorties attendent toujours l'an 2.
+ * Une intrigue peut demander moins de calme (depart.contact_jours, « La route d'Hautecombe » : 55).
+ */
+export const CONTACT_LIBRE: Record<number, { contact_des: number; contact_jours: number }> = {
+  1: { contact_des: 0, contact_jours: 110 },
+  2: { contact_des: 0, contact_jours: 95 },
+  3: { contact_des: 0, contact_jours: 80 },
+};
 
 /** Plus grande graine (on l'affiche en entier : six chiffres au plus). */
 export const GRAINE_MAX = 999999;

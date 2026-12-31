@@ -58,6 +58,11 @@ open(os.path.join(dst, 'production.ts'), 'w').write(
   '/** Accidents graves sur la production (D200). Généré par scripts/scenarios.py depuis claude/scenarios/evenements_production.json. */\n'
   'import type { EvProduction } from "../../core/production_abimee";\n\nexport const EV_PRODUCTION: EvProduction[] = ' + corps(pa['evenements']) + ';\n')
 print('s01', d1.get('revision'), 's02', d2.get('revision'), 'generiques', g.get('revision'))
+# D357 : ennuis d'une réserve trop haute (evenements_reserves.json)
+re_ = lit('evenements_reserves.json')
+open(os.path.join(dst, 'reserves_hautes.ts'), 'w').write(
+  '/** Ennuis d\'une réserve trop haute (D357). Généré par scripts/scenarios.py depuis claude/scenarios/evenements_reserves.json. */\n'
+  'import type { EvReserve } from "../../core/reserves_hautes";\n\nexport const EV_RESERVES: EvReserve[] = ' + corps(re_['evenements']) + ';\n')
 # D201 : terrain où chaque événement essaie de se déclencher (lieux_evenements.json), copié tel quel
 pl = os.path.join(src, 'lieux_evenements.json')
 if os.path.exists(pl):

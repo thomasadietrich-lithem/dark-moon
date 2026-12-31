@@ -1,6 +1,50 @@
 # Journal des versions
 
 ## Prochain export
+- D408 : flocons, feuilles et pétales ne tombent plus sur la brume ni sur les nuages autour de l'île ; ils s'effacent en 0,4 s en y entrant
+- D368 : un lieu se dessine loin de la côte et jamais sur la rivière (STORY TELLING)
+- D365, D367 : plus de ruban « Réveille la bande voisine » ; deux bandes ne s'arrêtent plus sur la même région (TROUPES)
+- D364, D369 à D371 : cabanes de pêcheurs du côté de la citadelle, sillage, virages doux, barques amarrées en hiver (BÂTIMENTS)
+- D410, D383, D399, D407, D374, D375, D414, D400, D404 : jamais deux bandes sur une région, citadelle comprise ; Provoquer trouve mieux la bande et fait accourir celle qui vient déjà ; « Battez la bande… » ; longue-vue gratuite au plancher, qui change de région tous les 3 à 7 jours ; l'Éclaireur vise près de nos terres ; bandes qui marchent dans le bon sens (TROUPES)
+- D412 : étoiles plus justes, une étoile perdue à partir de 5 morts évitables, Peur comptée à 40, 60 et 80, retard compté une seule fois
+- D396, D397, D391 : les dessins de lieux ne chevauchent plus les bâtiments (ils s'effacent si aucune place n'est libre) ; tour de guet sous les troupes et un peu plus grande (BÂTIMENTS)
+- D416 : une faction qui monte = flèche rouge, une faction qui baisse = flèche verte, partout (fenêtres d'événement, Purifier)
+- D377, D380, D387, D389, D390, D393 à D395, D398, D405, D406, D409 : parties libres, citadelle à dix places différentes, départs et intrigues qui tournent, régions fermées sous la brume jusqu'à leur objectif, flèche de « Détruire la bande » sur la bonne bande (STORY TELLING)
+- D378 : deuxième pisteur à 20 or, deuxième artisan à 30 or et 10 briques (EQUILIBRAGE)
+- D401, D402 : onglet Population, les morts de faim et de froid s'affichent (30 jours et toute la partie) (NARRATION)
+- D388 : la bougie de droite de la lettre au sceau est allumée
+
+## 0.0.469
+- D328 : la carte change sans recharger la page (plein écran gardé) ; plus d'écran de chargement, le menu s'efface en fondu, un croissant si l'attente dépasse 1,5 s
+- D351, D359, D360, D356 : nouvelle production de remèdes, objectifs raccourcis, bois du « Jour des rechutes », notification « Morts de faim » (NARRATION)
+- D345 : l'Herboristerie dessinée sur sa lande, fioles et plantations, les racines reculent autour (BÂTIMENTS)
+- D333 : au toucher d'une escouade qui regarde à la longue-vue, un fil d'or pâle ondulant la relie à la lentille (TROUPES)
+- D363 : six succès de moralité, famille « Conscience »
+
+## 0.0.468
+- D329 v3 : longue-vue, le sol se voit à travers le verre ; le prix d'exploration baisse de 1 or tous les 6 jours
+- D337 : plus de « Aucun danger. » dans les notifications, la colonne reste vide
+- D346 : une récolte de remèdes fait monter un picto « +1 », comme les autres productions (plus de jauge)
+- D344 : une bande réveillée par un combat voisin reste et le soutient, puis entre dans la région du combat
+- D340 : la longue-vue ne vise plus une région déjà en exploration
+- D352 : les pêcheurs se bâtissent sur pilotis quand le lac couvre la région (nouvelles cartes de la Campagne 2)
+- D361 : le trait de soutien de la citadelle part du centre de son dessin, à chaque niveau
+- D343 : une conséquence arrive après son délai (« La porte clouée »), jamais sur une autre fenêtre
+- D362, D348 : la tache d'une région infectée s'installe, s'aggrave puis recule après le soin ; l'étiquette dit seulement « Infectée »
+- D300 (rouvert) : la fenêtre « Conséquence » attend la fête de l'objectif atteint, 4 s au plus
+- D339 : onglet « Vos choix » sur l'écran de fin (jauge et trois choix qui ont compté)
+- D357 : cinq événements quand l'or, les remèdes, les briques ou la pierre restent trop hauts un mois
+- D355 : une toux au loin quand la maladie gagne une région (une fois par région, 30 s au moins entre deux ; BigSoundBank 0488, CC0)
+- D336 : l'ombre qui bat au bord de l'écran quand la Peur passe 70, plus forte à 90
+
+## 0.0.467
+- D329 : longue-vue : une escouade au repos à côté d'une région cachée fait baisser son prix d'exploration (1 or tous les 3 jours, jamais sous 2), avec la lentille des éclaireurs en plus petit.
+- D300 (réglage) : une fenêtre attend la fête de l'objectif 4 s au plus ; les suites différées d'un choix n'attendent plus la fête (elles faisaient perdre « Insomnie »).
+- D332 : une flèche d'Influence vaut toujours la même baisse (5, 12, 20 points, puis 24, 28, 32) ; colonnes Factions et Peur élargies pour trois flèches ; contrôle « fleches_mensongeres ».
+- D315 (parties libres, STORY TELLING) : les lieux visés par un objectif tiennent compte de l'âge (236 parties sur 3 000 étaient impossibles, 0 après) ; une partie enregistrée avant la règle garde son objectif en cours faisable.
+- D331 : « La route d'Hautecombe », le chemin pour relier ne passe plus par une région encore fermée.
+- D315 (suite) : le compteur d'une ressource n'apparaît jamais avant l'âge qui l'exploite, même avec du stock ; la roue ne montre plus de prix pour ce qui attend un âge ; essai sur les prix des recherches ; le robot signale tout gain reçu trop tôt.
+- D328 : voile « Chargement de la carte… » pendant le rechargement d'un changement d'île (le menu ne s'affiche plus entre les deux).
 - D300 : un objectif ne se réalise plus derrière une fenêtre ouverte (événement, menu, roue) ; sa jauge pleine se montre après la fermeture, puis « Accompli ! ».
 - D311 : sur une lande maudite qui est aussi un foyer, la pastille de la mandragore se pose au-dessus du tas d'os au lieu de le recouvrir.
 - D285 (suite) : une bande attirée après la mi-chemin ne saute plus sur une de nos régions (combat ouvert dans la mauvaise région, 1 fois sur 428).

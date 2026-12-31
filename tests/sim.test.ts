@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import "./age_ressources.test";
 import "./libre.test";
 import "./personnages_libres.test";
 import "./morts.test";
@@ -13,11 +14,17 @@ import "./guide.test";
 import "./eclaircies.test";
 import "./maladie.test";
 import "./campagne2.test";
+import "./bord_peur.test";
 import "./variateurs.test";
 import "./rythme_trames.test";
 import "./rangs.test";
 import "./reveil.test";
 import "./production.test";
+import "./fleches.test";
+import "./delais.test";
+import "./reserves_hautes.test";
+import "./moralite.test";
+import "./place_lieu.test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { S01 as S01s } from "../src/data/scenarios/s01";
@@ -195,7 +202,12 @@ test("corruption v3 : seule une bande qui corrompt fait monter la case, une case
 test("étoiles de fin : 5 pour une victoire rapide et calme, au moins 1", async () => {
   const { etoilesFin } = await import("../src/core/jeu");
   assert.equal(etoilesFin(400, 10), 5);
-  assert.equal(etoilesFin(400, 55), 3);
+  // D412 : Peur à 40, 60, 80 ; 5 morts ; retard compté une seule fois
+  assert.deepEqual([39, 40, 60, 80].map((p) => etoilesFin(400, p)), [5, 4, 3, 2]);
+  assert.deepEqual([1, 4, 5, 20].map((m) => etoilesFin(400, 10, m)), [5, 5, 4, 4]);
+  assert.deepEqual([1, 3].map((s) => etoilesFin(400, 10, 0, s)), [4, 4]);
+  assert.equal(etoilesFin(540 * 1.5, 10, 0, 2), 3);
+  assert.equal(etoilesFin(540 * 3, 10), 3);
   assert.equal(etoilesFin(1000, 90), 1);
   assert.ok(etoilesFin(700, 35) < 5);
   // audit 2026-12-23 : référence par mission ; une bonne partie de mission 5 (1 100 jours, Peur basse) garde ses 5 étoiles
@@ -517,7 +529,7 @@ test("statistiques : un bug ou un avis part même sans accord, et attend le rés
   assert.equal(sansAdresse.messagesEnAttente(), 0, "sans adresse : rien n'est gardé");
 });
 
-import { genererPartie, controler, anneauxDepuis, normaliserGraine } from "../src/world/generation";
+import { genererPartie, controler, regleTenue, anneauxDepuis, normaliserGraine } from "../src/world/generation";
 import { TERRAINS, EXIGENCES } from "../src/data/generation";
 import { BATIMENT_RESSOURCE as BAT_GEN } from "../src/data/batiments";
 
@@ -533,7 +545,7 @@ test("mode libre : 300 graines respectent la règle des anneaux", () => {
   for (let g = 1; g <= 300; g++) {
     const p = genererPartie(g * 7919);
     const t = TERRAINS.find((x) => x.cle === p.terrain)!;
-    assert.ok(controler(t, p.citadelle, p.exigences).every((c) => c.ok), `graine ${p.graine} : règle non tenue`);
+    assert.ok(regleTenue(controler(t, p.citadelle, p.exigences), p.citadelle), `graine ${p.graine} : règle non tenue`);
     const an = anneauxDepuis(t, p.citadelle);
     // une case de rôle d'une trame peut être plus loin (deux_moities : Hautecombe à 3 ou 4 pas)
     const roles = new Set(Object.values(p.roles ?? {}));
@@ -908,8 +920,13 @@ test("D14 : provoquer une bande endormie voisine l'attire sur la case de l'escou
   assert.equal(B.provoquer(b, 14, 2, carte), true);
   assert.equal(b.dort, false);
   assert.equal(b.vers, 14);
-  // attente avant une nouvelle provocation
-  assert.ok(B.refusProvocation(b, 14, 2 + PROVOCATION_ATTENTE - 1, carte));
+  // D399 : provoquée de nouveau alors qu'elle vient déjà, elle accourt (une fois) : départ tout de suite, marche raccourcie
+  void PROVOCATION_ATTENTE;
+  const avant = b.arrivee!;
+  assert.equal(B.refusProvocation(b, 14, 2.2, carte), null, "elle peut accourir");
+  assert.equal(B.provoquer(b, 14, 2.2, carte), true);
+  assert.ok(b.arrivee! < avant && b.depart! <= 2.2, `elle accourt (arrivée ${b.arrivee} au lieu de ${avant})`);
+  assert.equal(B.refusProvocation(b, 14, 2.3, carte), "Cette bande accourt déjà");
   let combat = false;
   for (let j = 3; j <= 40 && !combat; j++) {
     B.avance(j, allies, 1, carte);
@@ -1616,6 +1633,7 @@ test("D99 : un mort qu'aucun choix n'évite ne coûte pas d'étoile, et les donn
   sc.forEach((s, i) => fouiller(s, `s0${i + 1}`));
   fouiller(EV_GENERIQUES, "generiques");
   fouiller(EV_PRODUCTION, "production");
+  fouiller((await import("../src/data/scenarios/reserves_hautes")).EV_RESERVES, "reserves");
   fouiller(EV_INFLUENCE, "influence");
   for (const t of TRAMES) fouiller(t, (t as { id?: string }).id ?? "trame");
   assert.deepEqual(fautes, []);
@@ -1862,3 +1880,38 @@ test("D285 : on peut attirer une deuxième bande vers la même escouade", async 
   assert.equal(B.refusProvocation(b, 6, 1, carte), null, "pas de refus « Une autre bande vient déjà »");
   assert.ok(B.provoquer(b, 6, 1, carte));
 });
+
+test("D344 : une bande réveillée par un combat voisin le soutient, puis le rejoint, sans aller prendre une autre région", async () => {
+  const { Bataille } = await import("../src/core/combat");
+  // 3 = combat (escouade contre une bande) ; 5 voisine de 3 et de 7 ; 7 est à nous, sans escouade
+  const V: Record<number, number[]> = { 0: [1], 1: [0, 2], 2: [1, 3], 3: [2, 5], 5: [3, 6, 7], 6: [5], 7: [5, 8], 8: [7] };
+  const carte = { voisins: (id: number) => V[id] ?? [], possede: (id: number) => id <= 3 || id === 7 || id === 8, distance: (a: number, b: number) => Math.abs(a - b), citadelle: 0 };
+  const B = new Bataille();
+  const a = B.ajouterBande("morts", 2, 3, 0);
+  a.dort = false;
+  const b = B.ajouterBande("morts", 1, 5, 0);
+  b.dort = true; b.corrompt = false; B.corruption[5] = 100; b.dortSur = 5;
+  const e = { id: 1, tuile: 3, pv: 400, pvMax: 400, xp: 0 };
+  let j = 0, ailleurs = false, vuOeil = false;
+  while (j < 10 && !B.combatSur(3)) { j += 0.25; B.avance(j, [e], 0, carte); }
+  assert.ok(B.combatSur(3), "combat ouvert en 3");
+  while (j < 200 && B.combatSur(3)) {
+    j += 0.25; B.avance(j, [e], 0, carte);
+    if ((b.vers ?? b.tuile) === 7 || b.tuile === 7) ailleurs = true;
+    if (B.combatSur(3) && b.attiree) vuOeil = true;
+  }
+  assert.ok(!ailleurs, "elle ne part pas prendre la région 7");
+  assert.ok(vuOeil, "œil rouge pendant qu'elle soutient");
+  // le combat fini, notre escouade tient toujours la région : la bande y entre
+  for (let k = 0; k < 120 && !B.combatSur(3) && b.pv > 0; k++) { j += 0.25; B.avance(j, [e], 0, carte); }
+  assert.ok(B.combatSur(3) || b.tuile === 3 || b.vers === 3, "elle rejoint le combat");
+});
+
+test("D378 : Deuxième pisteur 20 or, Deuxième artisan 30 or + 10 briques, Soldats 40 or + 34 bois", async () => {
+  const { TECHNOS } = await import("../src/data/technologies");
+  const prix = (id: string) => TECHNOS.find((x) => x.id === id)!.prix;
+  assert.deepEqual(prix("pisteurs1"), { or: 20 });
+  assert.deepEqual(prix("artisans1"), { or: 30, argile: 10 });
+  assert.deepEqual(prix("troupes2"), { or: 40, bois: 34 });
+});
+import "./population.test";

@@ -1,0 +1,227 @@
+/**
+ * D352 : barques des Pêcheurs qui vont et viennent sur leur lac, rament, s'arrêtent pour relever le filet.
+ * Affichage seulement ; pas de hasard du jeu : les trajets se déduisent d'un mélange fixe (région, barque).
+ */
+import { BARQUES_PECHE as B, type SchemaBarques } from "../data/barques_peche";
+import { dessinerZzz } from "./troupes";
+
+type Ctx = CanvasRenderingContext2D;
+const points = new Map<number, [number, number][]>();
+
+function hache(a: number, b: number): number {
+  let h = (a * 374761393 + b * 668265263) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+/** D370 : virage en douceur de a0 vers a1 (par le plus court), u de 0 à 1. */
+function tourne(a0: number, a1: number, u: number): number {
+  let d = (a1 - a0) % (Math.PI * 2);
+  if (d > Math.PI) d -= Math.PI * 2;
+  if (d < -Math.PI) d += Math.PI * 2;
+  const v = Math.max(0, Math.min(1, u));
+  return a0 + d * v * v * (3 - 2 * v);
+}
+
+/** Points de passage : de l'eau de la région, pas trop près de la rive. */
+function passages(id: number, cx: number, cy: number, rayon: number, eau: (x: number, y: number) => boolean): [number, number][] {
+  const deja = points.get(id);
+  if (deja) return deja;
+  const pts: [number, number][] = [];
+  const loinDeLaRive = (x: number, y: number) => eau(x, y) && eau(x + 5, y) && eau(x - 5, y) && eau(x, y + 5) && eau(x, y - 5);
+  for (let k = 0; pts.length < B.points && k < 600; k++) {
+    const x = cx + (hache(id, k * 2) * 2 - 1) * rayon * 1.3, y = cy + (hache(id, k * 2 + 1) * 2 - 1) * rayon * 1.3;
+    if (loinDeLaRive(x, y)) pts.push([x, y]);
+  }
+  points.set(id, pts);
+  return pts;
+}
+
+/** Où est la barque b à l'instant t : en route d'un point à l'autre, ou arrêtée sur le filet. */
+function position(pts: [number, number][], id: number, b: number, t: number): { x: number; y: number; a: number; halte: number; rame: number } {
+  // durée d'un tour complet, puis place dans ce tour
+  const n = pts.length, ordre: number[] = [];
+  for (let i = 0; i < n; i++) ordre.push(i);
+  ordre.sort((i, j) => hache(id * 31 + b, i) - hache(id * 31 + b, j));
+  const etapes = ordre.map((i, k) => {
+    const p = pts[i], q = pts[ordre[(k + 1) % n]];
+    const d = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    return { p, q, route: d / B.vitesse, halte: B.halteMin + hache(id + b * 7, k) * (B.halteMax - B.halteMin) };
+  });
+  const tour = etapes.reduce((s, e) => s + e.route + e.halte, 0);
+  let r = (t + hache(id, b + 99) * tour) % tour;
+  for (let k = 0; k < etapes.length; k++) {
+    const e = etapes[k], av = etapes[(k + etapes.length - 1) % etapes.length];
+    const a = Math.atan2(e.q[1] - e.p[1], e.q[0] - e.p[0]), a0 = Math.atan2(av.q[1] - av.p[1], av.q[0] - av.p[0]);
+    // D370 : à la halte, la barque pivote lentement vers sa prochaine route (plus de demi-tour d'un coup)
+    if (r < e.halte) return { x: e.p[0], y: e.p[1], a: tourne(a0, a, (r / e.halte - 0.55) / 0.45), halte: r / e.halte, rame: 0 };
+    r -= e.halte;
+    if (r < e.route) {
+      // départ et arrivée en douceur
+      const u = r / e.route, s = u * u * (3 - 2 * u);
+      return { x: e.p[0] + (e.q[0] - e.p[0]) * s, y: e.p[1] + (e.q[1] - e.p[1]) * s, a, halte: -1, rame: Math.min(1, u * 4, (1 - u) * 4) };
+    }
+    r -= e.route;
+  }
+  return { x: pts[0][0], y: pts[0][1], a: 0, halte: 0, rame: 0 };
+}
+
+function barque(g: Ctx, x: number, y: number, a: number, rame: number, halte: number, t: number, nuit: number, graine: number, mode: "filet" | "aucun" | "ligne" = "filet", prise = 0): void {
+  const L = B.longueur, W = B.largeur;
+  // sillage quand elle avance, ronds dans l'eau quand elle relève le filet
+  if (rame > 0.05) {
+    // D369 (Thomas, 31/12 : « les vagues à l'arrière… moins figées, voir défiler ») : des rides en V qui naissent à la
+    // poupe, s'éloignent vers l'arrière en s'ouvrant et s'effacent ; un remous d'écume à chaque coup de rame
+    g.save();
+    g.translate(x, y); g.rotate(a);
+    for (let k = 0; k < B.rides; k++) {
+      const u = (t * B.defile + k / B.rides + graine * 0.37) % 1, d = L * 0.45 + u * L * 2.2, o = W * (0.35 + u * 1.6);
+      g.strokeStyle = `rgba(222,234,240,${0.55 * rame * (1 - u) * Math.min(1, u * 6)})`;
+      g.lineWidth = 0.45 + 0.25 * (1 - u);
+      g.beginPath();
+      g.moveTo(-d + L * 0.25, -o * 0.55); g.quadraticCurveTo(-d, -o * 0.8, -d - L * 0.2, -o);
+      g.moveTo(-d + L * 0.25, o * 0.55); g.quadraticCurveTo(-d, o * 0.8, -d - L * 0.2, o);
+      g.stroke();
+    }
+    const c = (t * 5 + graine) % (Math.PI * 2), r0 = (c / (Math.PI * 2));
+    g.fillStyle = `rgba(236,244,248,${0.35 * rame * (1 - r0)})`;
+    for (const sg of [-1, 1]) { g.beginPath(); g.ellipse(-1.4 - r0 * 2, sg * (W * 0.3 + 2.6), 0.5 + r0 * 0.9, 0.3 + r0 * 0.5, 0, 0, Math.PI * 2); g.fill(); }
+    g.restore();
+  } else if (halte >= 0 && mode === "ligne") {
+    // canne à pêche par le travers ; à la prise, elle plie et l'eau gicle
+    const bx = x + Math.cos(a + 1.57) * W * 3.2, by = y + Math.sin(a + 1.57) * W * 3.2;
+    g.strokeStyle = "rgba(70,52,36,.95)"; g.lineWidth = 0.3;
+    g.beginPath(); g.moveTo(x - Math.cos(a) * 0.9, y - Math.sin(a) * 0.9);
+    g.quadraticCurveTo(x + Math.cos(a + 1.57) * W * 2 + Math.cos(a) * prise * 1.5, y + Math.sin(a + 1.57) * W * 2 + Math.sin(a) * prise * 1.5 + prise * 0.8, bx, by); g.stroke();
+    g.strokeStyle = "rgba(230,236,240,.6)"; g.lineWidth = 0.15;
+    g.beginPath(); g.moveTo(bx, by); g.lineTo(bx, by + 0.4); g.stroke();
+    const u = (t * 0.5 + graine * 0.13) % 1;
+    g.strokeStyle = `rgba(214,228,236,${0.35 * (1 - u) + 0.5 * prise})`; g.lineWidth = 0.4;
+    g.beginPath(); g.ellipse(bx, by, 0.8 + u * 2.5 + prise * 2, (0.8 + u * 2.5 + prise * 2) * 0.55, 0, 0, Math.PI * 2); g.stroke();
+    if (prise > 0.2) { g.fillStyle = `rgba(236,244,248,${0.8 * prise})`; for (let k = 0; k < 5; k++) { const v = k * 1.26 + t * 3; g.beginPath(); g.arc(bx + Math.cos(v) * prise * 1.6, by + Math.sin(v) * prise * 0.9 - prise * 1.2, 0.3, 0, Math.PI * 2); g.fill(); } }
+  } else if (halte >= 0 && mode === "filet") {
+    for (let k = 0; k < 2; k++) {
+      const u = (halte * 2 + k * 0.5) % 1;
+      g.strokeStyle = `rgba(214,228,236,${0.5 * (1 - u)})`;
+      g.lineWidth = 0.45;
+      g.beginPath(); g.ellipse(x + Math.cos(a + 1.6) * W * 1.6, y + Math.sin(a + 1.6) * W * 1.6, 1 + u * 5, (1 + u * 5) * 0.55, 0, 0, Math.PI * 2); g.stroke();
+    }
+    // le filet : un arc de flotteurs le long du bord
+    g.fillStyle = "rgba(232,214,170,.9)";
+    for (let k = 0; k < 6; k++) {
+      const b = a + 1.6 + (k - 2.5) * 0.32;
+      g.beginPath(); g.arc(x + Math.cos(b) * W * 2.4, y + Math.sin(b) * W * 2.4, 0.35, 0, Math.PI * 2); g.fill();
+    }
+  }
+  g.save();
+  g.translate(x, y + Math.sin(t * 1.1 + graine) * 0.12); g.rotate(a);
+  // ombre sur l'eau, coque pointue aux deux bouts, bordé plus clair
+  g.fillStyle = "rgba(10,20,30,.28)";
+  g.beginPath(); g.ellipse(0.6, 0.8, L * 0.52, W * 0.55, 0, 0, Math.PI * 2); g.fill();
+  const coque = (k: number) => { g.beginPath(); g.moveTo(L * 0.5 * k, 0); g.quadraticCurveTo(L * 0.18 * k, -W * 0.62 * k, -L * 0.42 * k, -W * 0.45 * k); g.lineTo(-L * 0.5 * k, 0); g.lineTo(-L * 0.42 * k, W * 0.45 * k); g.quadraticCurveTo(L * 0.18 * k, W * 0.62 * k, L * 0.5 * k, 0); g.closePath(); };
+  g.fillStyle = "#6b4a30"; coque(1); g.fill();
+  g.fillStyle = "#9a7048"; coque(0.78); g.fill();
+  g.strokeStyle = "#3e2a1c"; g.lineWidth = 0.3; coque(1); g.stroke();
+  // banc et pêcheur ; rames qui battent quand elle avance
+  g.fillStyle = "#5a3e28"; g.fillRect(-0.3, -W * 0.42, 0.6, W * 0.84);
+  const bat = Math.sin(t * 5 + graine) * 0.6 * rame;
+  g.strokeStyle = "#4a3422"; g.lineWidth = 0.35;
+  for (const s of [-1, 1]) { g.beginPath(); g.moveTo(-0.2, s * W * 0.3); g.lineTo(-0.2 - Math.cos(bat) * 2.6 + 0.8, s * (W * 0.3 + 2.4 + Math.sin(bat) * 0.6)); g.stroke(); }
+  g.fillStyle = "#3c4a5a"; g.beginPath(); g.arc(-0.9, 0, 0.85, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#e0b48c"; g.beginPath(); g.arc(-0.9, 0, 0.5, 0, Math.PI * 2); g.fill();
+  // lanterne de proue, la nuit
+  if (nuit > 0.3) {
+    const gl = g.createRadialGradient(L * 0.38, 0, 0, L * 0.38, 0, 5);
+    gl.addColorStop(0, `rgba(255,214,140,${0.6 * nuit})`); gl.addColorStop(1, "rgba(255,214,140,0)");
+    g.fillStyle = gl; g.beginPath(); g.arc(L * 0.38, 0, 5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#ffe2a0"; g.beginPath(); g.arc(L * 0.38, 0, 0.5, 0, Math.PI * 2); g.fill();
+  }
+  g.restore();
+}
+
+/** D366 ponton : part du hameau, pêche au large, revient décharger. */
+function positionPonton(pts: [number, number][], port: [number, number], id: number, b: number, t: number) {
+  const spot = pts[Math.floor(hache(id * 7 + b, 3) * pts.length)];
+  const d = Math.hypot(spot[0] - port[0], spot[1] - port[1]), route = d / B.vitesse;
+  const tour = route * 2 + B.peche + B.decharge;
+  let r = (t + hache(id, b + 51) * tour) % tour;
+  const a = Math.atan2(spot[1] - port[1], spot[0] - port[0]);
+  const glisse = (p: [number, number], q: [number, number], u: number) => { const s2 = u * u * (3 - 2 * u); return [p[0] + (q[0] - p[0]) * s2, p[1] + (q[1] - p[1]) * s2]; };
+  if (r < route) { const u = r / route, [x, y] = glisse(port, spot, u); return { x, y, a, halte: -1, rame: Math.min(1, u * 4, (1 - u) * 4) }; }
+  r -= route;
+  if (r < B.peche) return { x: spot[0], y: spot[1], a: tourne(a, a + Math.PI, (r / B.peche - 0.6) / 0.4), halte: r / B.peche, rame: 0 };
+  r -= B.peche;
+  if (r < route) { const u = r / route, [x, y] = glisse(spot, port, u); return { x, y, a: a + Math.PI, halte: -1, rame: Math.min(1, u * 4, (1 - u) * 4) }; }
+  r -= route;
+  return { x: port[0], y: port[1], a: tourne(a + Math.PI, a, (r / B.decharge - 0.4) / 0.6), halte: -2, rame: 0 };
+}
+
+/** D366 filet à deux : la paire va au large côte à côte, s'écarte filet tendu, le referme, rentre. */
+function dessinerPaire(g: Ctx, pts: [number, number][], port: [number, number], id: number, k: number, t: number, nuit: number): void {
+  const spot = pts[Math.floor(hache(id * 11 + k, 5) * pts.length)];
+  const d = Math.hypot(spot[0] - port[0], spot[1] - port[1]), route = d / B.vitesse, ouvre = 3, ferme = 4;
+  const tour = route * 2 + ouvre + B.tendu + ferme;
+  let r = (t + hache(id, k + 77) * tour) % tour;
+  const a = Math.atan2(spot[1] - port[1], spot[0] - port[0]), nx = -Math.sin(a), ny = Math.cos(a);
+  let cx = port[0], cy = port[1], e = 1.6, dir = a, rame = 0, filet = 0, sac = 0;
+  const lisse = (u: number) => u * u * (3 - 2 * u);
+  if (r < route) { const u0 = r / route, u = lisse(u0); cx = port[0] + (spot[0] - port[0]) * u; cy = port[1] + (spot[1] - port[1]) * u; rame = Math.min(1, u0 * 4, (1 - u0) * 4); dir = tourne(a + Math.PI, a, u0 * 5); }
+  else if ((r -= route) < ouvre) { const u = lisse(r / ouvre); cx = spot[0]; cy = spot[1]; e = 1.6 + (B.ecart / 2 - 1.6) * u; rame = 0.25; filet = u; }
+  else if ((r -= ouvre) < B.tendu) { cx = spot[0]; cy = spot[1]; e = B.ecart / 2; filet = 1; }
+  else if ((r -= B.tendu) < ferme) { const u = lisse(r / ferme); cx = spot[0] + Math.cos(a) * 6 * u; cy = spot[1] + Math.sin(a) * 6 * u; e = B.ecart / 2 * (1 - u) + 1.6 * u; rame = 0.35; filet = 1; sac = u; dir = tourne(a, a + Math.PI, (u - 0.5) / 0.5); }
+  else { r -= ferme; const u = lisse(Math.min(1, r / route)); const sx = spot[0] + Math.cos(a) * 6, sy = spot[1] + Math.sin(a) * 6; cx = sx + (port[0] - sx) * u; cy = sy + (port[1] - sy) * u; dir = a + Math.PI; rame = Math.min(1, (1 - u) * 4); }
+  const p1 = [cx + nx * e, cy + ny * e], p2 = [cx - nx * e, cy - ny * e];
+  if (filet > 0) {
+    // le filet : une ligne de flotteurs qui pend derrière les deux barques, et se referme en poche
+    const creux = (4 + 4 * sac) * filet, mx = cx - Math.cos(a) * creux, my = cy - Math.sin(a) * creux;
+    g.fillStyle = "rgba(232,214,170,.9)";
+    for (let i = 0; i <= 12; i++) {
+      const u = i / 12, v = 1 - u, x = v * v * p1[0] + 2 * u * v * mx + u * u * p2[0], y = v * v * p1[1] + 2 * u * v * my + u * u * p2[1];
+      g.beginPath(); g.arc(x, y, 0.35, 0, Math.PI * 2); g.fill();
+    }
+    if (sac > 0.3) for (let i = 0; i < 3; i++) { const u2 = (t * 0.8 + i / 3) % 1; g.strokeStyle = `rgba(214,228,236,${0.5 * (1 - u2)})`; g.lineWidth = 0.4; g.beginPath(); g.ellipse(mx, my, 1 + u2 * 4, (1 + u2 * 4) * 0.55, 0, 0, Math.PI * 2); g.stroke(); }
+  }
+  barque(g, p1[0], p1[1], dir, rame, -1, t, nuit, id * 13 + k * 2, "aucun");
+  barque(g, p2[0], p2[1], dir, rame, -1, t, nuit, id * 13 + k * 2 + 1, "aucun");
+}
+
+/** Les barques de toutes les régions de Pêcheurs visibles. */
+export function dessinerBarquesPeche(g: Ctx, t: number, regions: { id: number; niveau: number; x: number; y: number; port?: [number, number]; repos?: boolean }[], eau: (id: number, x: number, y: number) => boolean, rayon: number, nuit: number, schema: SchemaBarques = B.schema, px = 1): void {
+  for (const r of regions) {
+    const pts = passages(r.id, r.x, r.y, rayon, (x, y) => eau(r.id, x, y));
+    if (pts.length < 3) continue;
+    const n = B.parNiveau[Math.max(0, Math.min(B.parNiveau.length - 1, r.niveau - 1))];
+    const port = r.port ?? pts[0];
+    if (r.repos) {
+      // D371 (Thomas, 31/12 : « en hiver, il faudrait des zzzzz aussi ») : pêche arrêtée, les barques restent amarrées
+      // côte à côte au hameau, et les « z » des troupes endormies montent au-dessus
+      const a = Math.atan2(r.y - port[1], r.x - port[0]);
+      for (let b = 0; b < n; b++) {
+        const k = b - (n - 1) / 2;
+        barque(g, port[0] + Math.cos(a + 1.57) * k * 3.4, port[1] + Math.sin(a + 1.57) * k * 3.4, a, 0, -1, t, nuit, r.id * 13 + b, "aucun");
+      }
+      dessinerZzz(g, port[0] - 8 * px, port[1], t, px);
+      continue;
+    }
+    if (schema === "filet_a_deux") {
+      for (let k = 0; k < Math.max(1, Math.floor(n / 2)); k++) dessinerPaire(g, pts, port, r.id, k, t, nuit);
+      continue;
+    }
+    for (let b = 0; b < n; b++) {
+      if (schema === "ponton") {
+        const p = positionPonton(pts, port, r.id, b, t);
+        // au ponton, les barques se rangent côte à côte
+        const dx = p.halte === -2 ? Math.cos(p.a + 1.57) * (b - n / 2) * 3.4 : 0, dy = p.halte === -2 ? Math.sin(p.a + 1.57) * (b - n / 2) * 3.4 : 0;
+        barque(g, p.x + dx, p.y + dy, p.a, p.rame, p.halte, t, nuit, r.id * 13 + b);
+      } else if (schema === "mouillage") {
+        const q = pts[(b * 5 + r.id) % pts.length], a = hache(r.id, b) * Math.PI * 2 + Math.sin(t * 0.15 + b) * 0.25;
+        const cyc = B.prise * (0.7 + 0.6 * hache(r.id * 3, b)), u = ((t + hache(r.id, b + 9) * cyc) % cyc) / cyc;
+        const prise = u > 0.85 ? Math.sin(((u - 0.85) / 0.15) * Math.PI) : 0;
+        barque(g, q[0] + Math.sin(t * 0.21 + b) * 0.8, q[1] + Math.cos(t * 0.17 + b) * 0.5, a, 0, u, t, nuit, r.id * 13 + b, "ligne", prise);
+      } else {
+        const p = position(pts, r.id, b, t);
+        barque(g, p.x, p.y, p.a, p.rame, p.halte, t, nuit, r.id * 13 + b);
+      }
+    }
+  }
+}

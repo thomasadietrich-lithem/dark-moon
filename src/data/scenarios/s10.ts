@@ -25,27 +25,27 @@ export const S10: Scenario = {
     // la Peur est haute dès le départ : cette région se cache ; la fiche « Les malades cachés » l'explique d'abord
     infectees: [{ region: 31 }], landes: [9, 45], cueillettes: [9], remedes: 4, duree_remede: 60,
     maison_soins: { region: MAISON, batie: true }, cachettes: SEUILS[0],
-    recolte_lente: true, rythme: { mort: 60, contagion: 75, max: 5 }, apparitions: { premier: 45, tousLes: [45, 70], max: 5 },
+    rythme: { mort: 70, contagion: 100, max: 4 }, apparitions: { premier: 45, tousLes: [60, 85], max: 5 },
   },
   objectifs: [
     { id: "peur30", texte: "Ramener la Peur à 30 ou moins", categorie: "mil", mesure: { type: "peur_sous" }, action_attendue: "construction" },
     // D319 (Thomas, 30/12) : un objectif d'économie par chapitre, « parce que sinon, on n'y pense pas forcément »
     { id: "moulin", texte: "Rechercher le Moulin pour nourrir le bourg", categorie: "eco", mesure: { type: "recherche", id: "moulin1" }, action_attendue: "construction" },
-    { id: "sains20", texte: "Atteindre 20 habitants en bonne santé", categorie: "eco", mesure: { type: "sains", but: 20 }, action_attendue: "construction" },
+    { id: "reserve3", texte: "Agrandir la Réserve de nourriture au niveau III", categorie: "eco", mesure: { type: "batiment", id: "depot_nourriture", niveau: 3 }, action_attendue: "construction" },
   ],
   objectif_final: "Soigner les trois régions malades du bourg",
   objectif_final_mesure: { type: "soigner_rechutes", but: 3 },
   objectif_final_action: "construction",
   attaques: [
     { id: "lande_ouest", quand: "objectif", objectif: "peur30", delai_jours: 50, famille: "morts", cranes: 2, tuile: 45, but: "territoire" },
-    { id: "pillards", quand: "objectif", objectif: "sains20", delai_jours: 40, famille: "brigands", cranes: 2, tuile: 19, but: "maison_soins" },
+    { id: "pillards", quand: "objectif", objectif: "reserve3", delai_jours: 40, famille: "brigands", cranes: 2, tuile: 19, but: "maison_soins" },
     { id: "nuit_maisons", quand: "apres_evenement", evenement: "c2_trois_maisons", delai_jours: 12, famille: "morts", cranes: 3, tuile: 9, but: "case_ressource" },
   ],
   evenements_cles: [
     { id: "c2_recompense", mois: 1 },
-    { id: "c2_colin", objectif: "peur30", moment: "debut", delai_jours: 25, obligatoire_avant: "sains20" },
-    { id: "c2_meneurs", evenement: "c2_colin", moment: "apres_evenement", delai_jours: 20, obligatoire_avant: "sains20" },
-    { id: "c2_trois_maisons", objectif: "sains20", moment: "fin", obligatoire_avant: "_fin" },
+    { id: "c2_colin", objectif: "peur30", moment: "debut", delai_jours: 25, obligatoire_avant: "reserve3" },
+    { id: "c2_meneurs", evenement: "c2_colin", moment: "apres_evenement", delai_jours: 20, obligatoire_avant: "reserve3" },
+    { id: "c2_trois_maisons", objectif: "reserve3", moment: "fin", obligatoire_avant: "_fin" },
   ],
   evenements: [
     {
@@ -54,7 +54,7 @@ export const S10: Scenario = {
       o: [
         ["Payer chaque dénonciation", { or: 5 }, { m: 1, p: 1 }, { maladie: { trouver: 9 }, retour: { jours: [3, 6], ecran: true, texte: "Vous avez payé vingt-deux dénonciations. Neuf personnes étaient malades. Les treize autres allaient bien, mais s'étaient fâchées avec un voisin." } }],
         ["Envoyer la guérisseuse frapper aux portes", {}, { c: 1 }, { maladie: { trouver: 2, remedes: -2 }, retour: { jours: [5, 10], texte: "La guérisseuse Hersende a frappé à toutes les portes, un remède à la main. Sept familles lui ont montré leur malade." } }],
-        ["Refuser la liste", {}, { m: -1 }, { mystere: { issues: [
+        ["Refuser la liste", {}, { m: -1 }, { mystere: { jours: [4, 8], issues: [
           { effets: { p: 2 }, texte: "Vous avez refusé la liste. Une famille cloue ses volets pour cacher un malade, et toute la rue a peur." },
           { effets: { p: -2 }, maladie: { trouver: 1 }, texte: "Vous avez refusé la liste. Une famille est venue vous montrer son malade, parce que vous ne payez pas ceux qui dénoncent." },
         ] } }],
@@ -64,9 +64,9 @@ export const S10: Scenario = {
       id: "c2_colin", t: "La cloche de Colin", th: "peuple", ty: "K", gravure: "horde",
       tx: "La foule veut brûler la maison de soins. Le petit Colin sonne sa cloche à la fenêtre pour dire qu'il y a du monde dedans.",
       o: [
-        ["Laisser passer la foule", {}, { p: -3, c: -1 }, { morts: 2, maladie: { maison_abimee: true }, retour: { jours: [0, 0], ecran: true, texte: "Vous avez laissé passer la foule. Deux lépreux sont morts dans l'incendie. Le petit Colin a guidé les autres dehors avec sa cloche." } }],
+        ["Laisser passer la foule", {}, { p: -3, c: -1 }, { morts: 2, maladie: { maison_abimee: true }, retour: { jours: [1, 1], avec_morts: true, ecran: true, texte: "Vous avez laissé passer la foule. Deux lépreux sont morts dans l'incendie. Le petit Colin a guidé les autres dehors avec sa cloche." } }],
         ["Payer trente nuits de garde", { or: 12 }, { m: 1 }, { retour: { jours: [30, 35], texte: "Vos gardes ont tenu la porte pendant trente nuits. La foule est rentrée chez elle, et la maison de soins est intacte." } }],
-        ["Attendre la fin de la nuit", {}, {}, { mystere: { issues: [
+        ["Attendre la fin de la nuit", {}, {}, { mystere: { jours: [1, 1], issues: [
           { effets: { p: 1 }, morts: 1, maladie: { maison_abimee: true }, texte: "Vous avez attendu la fin de la nuit. Un vieux lépreux est mort, et la foule a brûlé la moitié de la maison de soins." },
           { effets: { p: -1 }, texte: "Vous avez attendu la fin de la nuit. Le petit Colin a sonné jusqu'à l'aube, et la foule a fini par rentrer chez elle." },
         ] } }],
@@ -78,7 +78,7 @@ export const S10: Scenario = {
       o: [
         ["Pendre les trois meneurs", {}, { p: -3, m: 1 }, { morts: 3, retour: { jours: [15, 25], ecran: true, maladie: { infecter: 1 }, texte: "Vous avez pendu les trois meneurs, et la foule se tait. Les familles n'osent plus parler de leurs malades, et le mal a gagné une région." } }],
         ["Les faire travailler chez les lépreux", { nou: 6 }, { c: 1 }, { retour: { jours: [20, 30], texte: "Les trois meneurs travaillent à la maison de soins. Le petit Colin apprend au veuf à sonner la cloche." } }],
-        ["Laisser les meneurs en paix", {}, {}, { mystere: { issues: [
+        ["Laisser les meneurs en paix", {}, {}, { mystere: { jours: [5, 10], issues: [
           { effets: { p: 2 }, gain: { bois: -8 }, texte: "Vous avez laissé les meneurs en paix. Ils ont brûlé la grange d'une famille qu'ils disaient malade." },
           { effets: { p: -1 }, texte: "Vous avez laissé les meneurs en paix. Le veuf est venu seul à la maison de soins réparer la porte qu'il avait enfoncée." },
         ] } }],

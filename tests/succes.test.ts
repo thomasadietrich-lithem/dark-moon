@@ -95,13 +95,14 @@ test("comptes : la meilleure partie pour les maximums, la somme pour les autres"
 
 test("chaque succès de la liste peut se gagner, jusqu'à la Collection", () => {
   const p = neuf(), tout = { influence: [85, 85, 85], monstres: 5000, combats: 5000, explorations: 5000, popMax: 5000, nourriture: 1e6, batiments: 5000,
-    jour: 40000, morts: 0, taxes: 0, peurMax: 10, etoiles: [5, 5, 5, 5, 5], dejaGagne: true,
+    jour: 40000, morts: 0, taxes: 0, peurMax: 10, etoiles: [5, 5, 5, 5, 5], dejaGagne: true, etoilesPartie: 5, morale: { score: 95, justes: 10, durs: 0 },
     options: { journal: 0, passeur: 0 }, evenements: Array.from({ length: 200 }, (_, i) => `sec_${i}`), lunes: [100, 800, 890, 980, 1070, ...Array.from({ length: 200 }, (_, i) => 2000 + i)],
     regions: Object.keys(BIOME_NOM).map((biome) => ({ biome, exploree: true })) };
   const f = { ...faitsNeufs(), escouades: 500, niveau3: 500, trouvees: 500, impots: 1e6, barques: 500, glace: 1, terresMax: 50, decembre: 100 };
   for (let i = 0; i < 50; i++) for (let mission = 0; mission <= 5; mission++)
     decrocher(p, bilanDesFaits(fin({ ...tout, faits: f, mode: mission ? "campagne" : "libre", mission })), LISTE);
   decrocher(p, bilanDesFaits(fin({ ...tout, faits: f, mode: "campagne", mission: 4, influence: [40, 40, 40] })), LISTE);
+  decrocher(p, bilanDesFaits(fin({ morale: { score: 5, justes: 0, durs: 300 } })), LISTE);
   for (const cause of ["peur", "citadelle", "faction", "echeance"]) for (let i = 0; i < 13; i++) decrocher(p, bilanDesFaits(fin({ victoire: false, cause })), LISTE);
   assert.deepEqual(LISTE.filter((s) => (p.obtenus[s.id] ?? 0) < (s.seuils ? 4 : 1)).map((s) => s.id), []);
 });
@@ -110,4 +111,24 @@ test("D131 : « Trop tard » se gagne aussi par l'objectif manqué avant l'hiver
   const p = neuf();
   const g = decrocher(p, { ...partie, victoire: false, cause: "hiver" });
   assert.ok(g.some((x) => x.id === "def_echeance"));
+});
+
+test("D363 : succès de Conscience, assez de choix et le bon côté de la jauge", () => {
+  const juste = { score: 88, justes: 4, durs: 0 }, dur = { score: 12, justes: 0, durs: 4 };
+  assert.deepEqual(faits({ morale: juste }), ["pain_partage"]);
+  assert.deepEqual(faits({ morale: { score: 80, justes: 3, durs: 0 } }), []);
+  assert.deepEqual(faits({ morale: { score: 60, justes: 5, durs: 1 } }), []);
+  assert.deepEqual(faits({ morale: dur, victoire: false, cause: "peur" }), ["ce_qu_il_fallait"]);
+  assert.deepEqual(faits({ morale: null }), []);
+  assert.deepEqual(chapitre(3, { morale: juste, etoilesPartie: 5, morts: 0, lunes: [100], faits: { ...faitsNeufs(), pertes: [105] } }), ["pain_partage", "aucun_sang"]);
+  assert.deepEqual(chapitre(3, { morale: juste, etoilesPartie: 5, morts: 1, lunes: [100], faits: { ...faitsNeufs(), pertes: [105] } }), ["pain_partage"]);
+  assert.deepEqual(chapitre(3, { morale: juste, etoilesPartie: 4, lunes: [100], faits: { ...faitsNeufs(), pertes: [105] } }), ["pain_partage"]);
+  const p = neuf();
+  decrocher(p, bilanDesFaits(fin({ morale: juste })), LISTE);
+  assert.equal(p.obtenus.deux_plateaux ?? 0, 0);
+  assert.deepEqual([p.compteurs.justes, p.compteurs.moral_juste], [4, 1]);
+  assert.equal(p.obtenus.portes_ouvertes, undefined); // 4 < 5
+  decrocher(p, bilanDesFaits(fin({ morale: { score: 20, justes: 1, durs: 4 } })), LISTE);
+  assert.equal(p.obtenus.deux_plateaux, 1);
+  assert.equal(p.obtenus.portes_ouvertes, 1);
 });

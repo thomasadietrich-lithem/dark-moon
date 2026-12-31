@@ -35,9 +35,9 @@ import { dessinerEscouade } from "./escouades";
 import { barque, dessinerColonne, dessinerReleve, typeAllie } from "./troupes";
 import { rangRecherche } from "../core/rangs";
 import { PATROUILLE } from "../sim/patrouille";
-import { cadreRuine, dessinerBatiments, dessinerChantiers, dessinerLumieres, imagePeinte, peintEn, peintureCase } from "./batiments";
+import { cadreRuine, dessinerBatiments, dessinerChantiers, dessinerLumieres, imagePeinte, peintEn, peintureCase, choisirCitadellePeintures } from "./batiments";
 import { dessinerFins, type FinChantier } from "./fin_chantier";
-import { dessinerLieux, dessinerLumieresLieux } from "./lieux";
+import { dessinerLieux, oublierPlaces, dessinerLumieresLieux } from "./lieux";
 import type { LieuPose } from "../core/lieux";
 import { Rng } from "../core/rng";
 import { Fog } from "./brouillard";
@@ -52,6 +52,7 @@ import { picto, ALPHA_CHOISI } from "./pictos";
 import "./pictos_extra";
 import { Meteo } from "./meteo";
 import { CENDRES_JOURS as CENDRES_JOURS_RUINE } from "../data/batiments";
+import { REGARD } from "../data/regard";
 
 /** Ponts des routes (art/export/ponts.json), en coordonnées 1280 × 720. */
 /** Routes peintes de la carte (art/batiments/routes_carte.json ÷ 2), en coordonnées 1280 × 720. */
@@ -152,6 +153,8 @@ export class AnimatedMap {
   /** Bandes ennemies et mêlées : dessinées par le jeu (coordonnées de carte), avant les escouades. */
   /** Campagne 2 : le mal des ardents, au sol (taches, plants) puis par-dessus (pastilles). */
   dessinerMaladie: ((g: CanvasRenderingContext2D, px: number, couche: "sol" | "dessus") => void) | null = null;
+  /** D334 : la pastille « Infectée » est au même endroit que le nom de la région touchée. */
+  sansNom?: (id: number) => boolean;
   dessinerTroupes: ((g: CanvasRenderingContext2D, px: number, t: number, couche: "sol" | "brume") => void) | null = null;
   /** Cases reliées à une case (terre ou pont). */
   private anneaux: number[] = [];
@@ -274,6 +277,33 @@ export class AnimatedMap {
   private reprisesAnim = new Map<number, number>();
   /** C469 (Thomas, 2026-12-21, §9 du brief troupes) : la case reprise s'anime (cendre qui s'efface, liseré doré). */
   animerReprise(id: number): void { this.reprisesAnim.set(id, performance.now() / 1000); }
+  /**
+   * D328 : l'ancienne carte rend tout de suite la mémoire de ses calques (sinon elle attend le ramasse-miettes, et un
+   * téléphone peut fermer la page avant). Vide les canevas et les images qu'elle garde, à un ou deux niveaux.
+   */
+  liberer(): void {
+    const vus = new Set<object>();
+    const vider = (v: unknown, n: number): void => {
+      if (v instanceof HTMLCanvasElement) { v.width = 0; v.height = 0; return; }
+      if (v instanceof HTMLImageElement) { v.removeAttribute("src"); return; }
+      if (typeof ImageBitmap !== "undefined" && v instanceof ImageBitmap) { v.close(); return; }
+      if (n <= 0 || !v || typeof v !== "object" || vus.has(v) || v instanceof Node || ArrayBuffer.isView(v)) return;
+      vus.add(v);
+      if (v instanceof Map) { for (const x of v.values()) vider(x, n - 1); v.clear(); return; }
+      if (v instanceof Set) { for (const x of v) vider(x, n - 1); v.clear(); return; }
+      if (Array.isArray(v)) { for (const x of v) vider(x, n - 1); return; }
+      for (const x of Object.values(v)) vider(x, n - 1); // objets de la carte aussi (brouillard, météo…)
+    };
+    for (const v of Object.values(this)) vider(v, 4);
+    this.ready = false;
+  }
+  /** D328 : la carte d'une nouvelle île reprend le contexte WebGL de l'ancienne (un navigateur en limite le nombre). */
+  reprendreGL(ancienne: AnimatedMap): void {
+    if (ancienne.gl === undefined) return;
+    this.gl = ancienne.gl;
+    ancienne.gl = null;
+    this.gl?.oublierTextures();
+  }
   /** C464 : WebGL même sans vraie carte graphique (essais, « ?gl=1 »). */
   forcerWebGL = false;
   /** C464 : la carte est-elle dessinée en WebGL à cette image ? (essais, mesure) */
@@ -299,6 +329,8 @@ export class AnimatedMap {
   /** Couleur du ciel au-delà de la carte (lue sur la texture des nuages). */
   ciel = "#8e8aa8";
   private sols = new Map<Saison, HTMLImageElement>();
+  /** D328 : les sols de la carte sont là (sinon elle se dessine en noir) ; le voile du passage attend ce moment. */
+  get solsCharges(): boolean { return SAISONS.every((k) => this.sols.has(k)); }
   ready = false;
   private neighbors: Set<number>[] = [];
   /**
@@ -364,9 +396,11 @@ export class AnimatedMap {
     // D176 (fil BÂTIMENTS, 26/12) : places fixes là où la région est trop pleine (fosses de la briqueterie)
     const fixe = TOURS_FIXES[variationActive()]?.[id];
     if (fixe && Math.hypot(fixe[0] - br[0], (fixe[1] - br[1]) / 0.8) >= 26) { this.placesTours.set(id, fixe); return fixe; }
-    return this.placer(id, this.placesTours, br);
+    return this.placer(id, this.placesTours, br, this.placesTroupes?.(id));
   }
-  private placer(id: number, cache: Map<number, [number, number]>, eviter?: [number, number]): [number, number] {
+  /** D391 : où les escouades se tiennent sur une case (main.ts, placeSur) ; la tour de guet s'en écarte. */
+  placesTroupes?: (id: number) => [number, number][];
+  private placer(id: number, cache: Map<number, [number, number]>, eviter?: [number, number], troupes?: [number, number][]): [number, number] {
     const e = EMPLACEMENTS[String(id)];
     const f = this.fiches[id], ancien: [number, number] = e ? [e[0] * 0.5, e[1] * 0.5] : [f.x, f.y];
     // D132 (Thomas, 2026-12-26 : « toujours au milieu de la tuile, donc ils tombent dans les champs ») : seul le dessin
@@ -402,7 +436,10 @@ export class AnimatedMap {
       // sous le niveau 1, bien pire que sous les niveaux 2 et 3, qu'on ne bâtit pas toujours ; le feu et son halo
       let sous = 0;
       for (const [dx, dy] of [[0, 0], [7, 0], [-7, 0], [0, 6], [0, -6], [5, 4], [-5, 4], [5, -4], [-5, -4]]) sous += 10 * peint(x + dx, y + dy);
-      const s = -sous - Math.abs(r - 36) * 0.2 + (y > f.y ? 2 : 0); // plutôt en bas, devant la case
+      // D391 (coordinateur, 31/12 : la tour se perdait derrière une escouade) : hors des places des escouades
+      // (soldats et étendard : 28 de part et d'autre, 50 au-dessus du pied ; la tour : 12 et 50)
+      const gene = troupes ? troupes.reduce((n, [tx, ty]) => n + (Math.abs(x - tx) < 40 && y - ty > -50 && y - ty < 64 ? 1 : 0), 0) : 0;
+      const s = -sous - gene * 40 - Math.abs(r - 36) * 0.2 + (y > f.y ? 2 : 0); // plutôt en bas, devant la case
       if (s > note) { note = s; mieux = [x, y]; meilleurSous = sous; }
     }
     // D169 : aucune place sèche près du centre : la terre la plus proche de la case, plus loin s'il le faut
@@ -501,6 +538,11 @@ export class AnimatedMap {
       const r = this.regionAt(x, y);
       return r === null || !this.hidden.has(r);
     };
+    this.meteo.degage = (x, y) => {
+      if (x < 0 || y < 0 || x >= MW || y >= MH) return false;
+      const r = this.regionAt(x, y);
+      return r !== null && !this.hidden.has(r);
+    };
     this.fx = new FogFx(this.fog.ids, this.fog.noise);
     this.reinitialiser();
     this.ready = true;
@@ -523,6 +565,7 @@ export class AnimatedMap {
     g.drawImage(eau, 0, 0);
     const wd = g.getImageData(0, 0, MW, MH).data;
     this.eau = new Uint8Array(MW * MH);
+    oublierPlaces();
     for (let i = 0; i < MW * MH; i++) this.eau[i] = wd[i * 4] >= 76 ? 1 : 0;
     // liaisons par la terre : on compte les points de frontière hors de l'eau, puis on ajoute les ponts
     const terre = new Map<number, number>(), bord = new Map<number, number>();
@@ -580,8 +623,17 @@ export class AnimatedMap {
     this.partEau = null;
     this.routesGrille = null;
     // C531 : les trajets gardés en mémoire suivaient l'ancienne eau (ponts, lac drainé) : on les oublie
+    this.oublierTrajets();
+  }
+  /**
+   * Trajets gardés en mémoire : leur clé ne compte que le NOMBRE de régions cachées, qui ne fait que baisser pendant une
+   * partie. Dès que la brume est reposée (autre partie sans recharger la page, D328), on les oublie : sinon l'escouade suivait
+   * un trajet de la partie d'avant, à travers une région encore cachée (contrôle du 31/12, partie libre 4 après la 3).
+   */
+  private oublierTrajets(): void {
     this.chemins.clear();
     this.cheminsCases.clear();
+    this.derniersChemins.clear();
   }
   private async chargerEau(cle: string): Promise<void> {
     if (!this.eauBase || !this.glaceBase) return;
@@ -1395,7 +1447,7 @@ export class AnimatedMap {
       prev = canvas(MW, MH);
       prev.getContext("2d")!.drawImage(before, 0, 0);
     }
-    if (hide) this.hidden.add(id);
+    if (hide) { this.hidden.add(id); this.oublierTrajets(); }
     else this.hidden.delete(id);
     if (hide && this.selected === id) this.select(null);
     this.refreshFog();
@@ -1475,29 +1527,36 @@ export class AnimatedMap {
         g.filter = "none";
         g.restore();
       }
-      // vignette sombre au bord
-      const v = g.createRadialGradient(x, y, r * 0.6, x, y, r);
-      v.addColorStop(0, "rgba(10,8,16,0)");
-      v.addColorStop(1, "rgba(10,8,16,.5)");
-      g.fillStyle = v;
-      g.beginPath();
-      g.arc(x, y, r, 0, Math.PI * 2);
-      g.fill();
-      if (net >= 0.8) {
-        g.strokeStyle = "rgba(255,214,120,.35)";
-        g.lineWidth = 9 * px;
-        g.stroke();
-      }
-      g.strokeStyle = "rgba(16,12,24,.85)";
-      g.lineWidth = 4 * px;
-      g.stroke();
-      g.strokeStyle = "#ffd678";
-      g.lineWidth = 1.3 * px;
-      g.stroke();
+      this.lentille(g, x, y, r, px, net >= 0.8);
       // D89 (Thomas, 2026-12-24 17 h 03 : « une impression de la longue vue sur la citadelle ») : plus de petite longue-vue
       // posée sur la citadelle ; seule la lentille qui fouille la brume se voit
       g.restore();
     }
+  }
+
+  /**
+   * La lentille de la longue-vue des éclaireurs : verre vide, vignette sombre au bord, cerclage sombre et filet d'or.
+   * D329 : la même sert, en plus petit, à l'escouade qui regarde une région cachée.
+   */
+  private lentille(g: CanvasRenderingContext2D, x: number, y: number, r: number, px: number, halo = false): void {
+    const v = g.createRadialGradient(x, y, r * 0.6, x, y, r);
+    v.addColorStop(0, "rgba(10,8,16,0)");
+    v.addColorStop(1, "rgba(10,8,16,.5)");
+    g.fillStyle = v;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+    if (halo) {
+      g.strokeStyle = "rgba(255,214,120,.35)";
+      g.lineWidth = 9 * px;
+      g.stroke();
+    }
+    g.strokeStyle = "rgba(16,12,24,.85)";
+    g.lineWidth = 4 * px;
+    g.stroke();
+    g.strokeStyle = "#ffd678";
+    g.lineWidth = 1.3 * px;
+    g.stroke();
   }
 
   private lc = 0;
@@ -1537,6 +1596,7 @@ export class AnimatedMap {
       const nb = [...this.relies[this.citadelle]].sort((a, b) => pres(a) - pres(b));
       this.depart = [this.citadelle, ...veut.map((r) => nb.find((j) => this.fiches[j].ressource === r)).filter((j): j is number => j !== undefined)];
     }
+    choisirCitadellePeintures(this.citadelle);
   }
 
   /** Nouvelle partie : seules la citadelle (possédée) et ses deux voisines sont découvertes. */
@@ -1545,6 +1605,7 @@ export class AnimatedMap {
     // la case de la citadelle reste toujours visible, quelle que soit la liste (ÉVÉNEMENTS, 2026-12-18)
     const vus = [...(visibles?.length ? visibles : this.depart), this.citadelle];
     this.hidden = new Set(this.fiches.map((f) => f.id).filter((id) => !vus.includes(id)));
+    this.oublierTrajets();
     this.statuts.clear();
     this.batiments.clear();
     if (this.citadelle >= 0) {
@@ -1558,6 +1619,7 @@ export class AnimatedMap {
   /** Reprise d'une partie sauvegardée : cases découvertes, statuts et bâtiments, sans animation. */
   restaurer(cachees: Set<number>, statuts: Map<number, Statut>, batiments: Map<number, { picto: string; niveau: number }>): void {
     this.hidden = new Set(cachees);
+    this.oublierTrajets();
     this.statuts = new Map(statuts);
     this.batiments = new Map(batiments);
     this.select(null);
@@ -1638,6 +1700,10 @@ export class AnimatedMap {
   baisses = new Map<number, [number, number, number]>();
   /** D215 : prix et secondes avant la prochaine baisse, par région (rempli à chaque image par main.ts). */
   prixAnnonce = new Map<number, { or: number; dans: number }>();
+  /** D329 : régions cachées regardées par une escouade au repos (région regardée → région de l'escouade). */
+  regardes = new Map<number, number>();
+  /** D333 : escouade touchée (au repos) : son milieu dessiné et sa région, pour le lien vers sa lentille. */
+  lienRegard: { tuile: number; x: number; y: number } | null = null;
   private pieceOr = (() => { const i = new Image(); i.src = __PIECE_OR__; return i; })();
   /** D11 : patrouilles (2 soldats sous la loupe dans la case voisine) et leur étiquette « Explorer ». */
   patrouilles: { id: number; cible: number; x: number; y: number; lx: number; ly: number; rang: number; n: number; avant: number; prix: number }[] = [];
@@ -1666,17 +1732,27 @@ export class AnimatedMap {
   private foyersActifsVus = new Set<number>();
 
   /** D58 : vrilles, mur magique et tas d'os des cases foyers (sous la brume, sous les troupes). */
+  /** D345 : autour d'une Herboristerie bâtie, les racines maudites reculent (centre et demi-axes, unités de carte). */
+  clairieres = new Map<number, { x: number; y: number; rx: number; ry: number }>();
   private dessinerFoyersOs(g: CanvasRenderingContext2D): void {
     const now = performance.now(), t = now / 1000;
     for (const [id, f] of this.foyersOs) {
       if (this.hidden.has(id)) continue;
+      const cl = this.clairieres.get(id), b0 = this.bounds[id];
+      if (cl && b0) {
+        g.save();
+        g.beginPath();
+        g.rect(b0.x0 - 40, b0.y0 - 40, b0.x1 - b0.x0 + 80, b0.y1 - b0.y0 + 80);
+        g.ellipse(cl.x, cl.y, cl.rx, cl.ry, 0, 0, Math.PI * 2);
+        g.clip("evenodd");
+      }
       let C = this.calquesFoyers.get(id);
       if (C === undefined) {
         const b = this.bounds[id], fi = this.fiches[id];
         C = b && fi ? calquesFoyer(id, b.x0, b.y0, b.x1, b.y1, fi.x, fi.y, (x, y) => x >= 0 && y >= 0 && x < MW && y < MH && this.ids[y * MW + x] === id + 1) : null;
         this.calquesFoyers.set(id, C);
       }
-      if (!C) continue;
+      if (!C) { if (cl && b0) g.restore(); continue; }
       let k = 1;
       if (!f.eteint) this.foyersActifsVus.add(id);
       else if (this.foyersActifsVus.has(id)) {
@@ -1684,6 +1760,7 @@ export class AnimatedMap {
         k = Math.max(0, 1 - (now - this.purifieA.get(id)!) / FONDU_PURIFIE);
       } else k = 0;
       dessinerFoyer(g, C, k, t, f.force);
+      if (cl && b0) g.restore();
     }
   }
 
@@ -1747,13 +1824,88 @@ export class AnimatedMap {
    * saute de l'étiquette vers le haut, tourne, retombe un peu et s'efface seule (0,9 s) ; le prix perd 1 avec une
    * légère pulsation, puis l'étiquette s'efface 0,8 s après. Remplace la frontière dorée et le « −1 or » qui montait.
    */
-  private dessinerBaissesPrix(g: CanvasRenderingContext2D, px: number): void {
+  /** D329 : chemin de la lentille dans une région regardée (points sûrs dans la région, gardés par région). */
+  private cheminsLentille = new Map<number, [number, number][]>();
+  private cheminLentille(id: number): [number, number][] {
+    const deja = this.cheminsLentille.get(id);
+    if (deja) return deja;
+    const f = this.fiches[id], R = Math.min(this.largeurCase() * 0.55, 56), pts: [number, number][] = [];
+    for (let k = 0; k < 48; k++) {
+      const a = (k / 48) * Math.PI * 2;
+      // une boucle en huit, plus large que haute, qui garde le centre libre pour le prix
+      let r = R;
+      let x = f.x + Math.sin(a) * r, y = f.y + Math.sin(2 * a) * r * 0.42 + 6;
+      while (r > 6 && this.regionAt(x, y) !== id) { r *= 0.85; x = f.x + Math.sin(a) * r; y = f.y + Math.sin(2 * a) * r * 0.42 + 6; }
+      pts.push([x, y]);
+    }
+    this.cheminsLentille.set(id, pts);
+    return pts;
+  }
+  /**
+   * D329 : lentille de longue-vue qui se promène lentement sur la région regardée, par-dessus la brume : un verre teinté
+   * avec un reflet, cerclé de laiton. Elle ne dévoile rien (la brume reste), elle dit seulement « on regarde là ».
+   */
+  private dessinerLongueVue(g: CanvasRenderingContext2D, px: number, t: number): void {
+    for (const [id, de] of this.regardes) {
+      if (!this.hidden.has(id) || !this.fiches[id]) continue;
+      const pts = this.cheminLentille(id), n = pts.length;
+      const u = (((t + id * 1.7) / REGARD.tour) % 1) * n, i = Math.floor(u), q = u - i;
+      const [ax, ay] = pts[i % n], [bx, by] = pts[(i + 1) % n];
+      const x = ax + (bx - ax) * q, y = ay + (by - ay) * q;
+      // Thomas (30/12 16 h 04 : « Fait passer la lentille en transparence à travers les nuages, et vérifie que c'est la
+      // même lentille en plus petite ») : la lentille des éclaireurs, plus petite, à demi fondue dans la brume
+      const r = this.largeurCase() * 0.2 * REGARD.taille;
+      // Thomas (30/12 17 h 29 : « faut juste qu'on puisse voir à travers les nuages ») : dans le verre, la brume s'efface
+      // et le terrain de la région se voit, comme sous la lentille de l'Éclaireur ; seulement dans cette région (jamais
+      // une voisine grisée ou fermée), seulement le sol peint (ni troupes, ni lieux) ; rien ne reste après son passage
+      const sais = (Object.entries(this.poids) as [Saison, number][]).sort((a, b) => b[1] - a[1])[0][0];
+      const sol = this.sols.get(sais) ?? this.sols.get("ete"), bord = this.contourCase(id);
+      if (sol && bord.length > 3) {
+        g.save();
+        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip();
+        g.beginPath(); bord.forEach(([bx2, by2], k) => (k ? g.lineTo(bx2, by2) : g.moveTo(bx2, by2))); g.closePath(); g.clip();
+        g.globalAlpha = REGARD.net;
+        g.drawImage(sol, 0, 0, MW, MH);
+        g.restore();
+      }
+      // D333 (Thomas, 30/12 : « Ne l'afficher qu'au clic […] une forme arrondie qui fasse des vagues », « en doré »,
+      // « Tu peux faire onduler ? », force 2 choisie le 31/12) : seulement pour l'escouade touchée
+      if (this.lienRegard && this.lienRegard.tuile === de) this.dessinerLienRegard(g, px, t, this.lienRegard.x, this.lienRegard.y - 6, x, y, r);
+      g.save();
+      g.globalAlpha = REGARD.opacite;
+      this.lentille(g, x, y, r, px);
+      g.restore();
+    }
+  }
+
+  /** D333 : fil de petits points d'or pâle, en grande courbe souple, parcouru par une vague, de l'escouade au bord du verre. */
+  private dessinerLienRegard(g: CanvasRenderingContext2D, px: number, t: number, sx: number, sy: number, x: number, y: number, r: number): void {
+    const d = Math.hypot(x - sx, y - sy);
+    if (d <= r + 8) return;
+    const Lp = REGARD.lien, ux = (x - sx) / d, uy = (y - sy) / d, nx = -uy, ny = ux, L = d - r - 4, N = 48;
+    g.save();
+    g.beginPath();
+    for (let k = 0; k <= N; k++) {
+      const q = k / N, env = Math.sin(Math.PI * q);
+      const off = env * Lp.courbe * L * (1 + Lp.respire * Math.sin(t * 0.5)) + env * Lp.vague * Math.sin(2 * Math.PI * (q * Lp.vagues - t * Lp.vitesse));
+      const X = sx + ux * (6 + L * q) + nx * off, Y = sy + uy * (6 + L * q) + ny * off;
+      if (k) g.lineTo(X, Y); else g.moveTo(X, Y);
+    }
+    g.lineCap = "round"; g.lineJoin = "round";
+    g.setLineDash([0.1, Lp.ecart * px]); g.lineDashOffset = -t * 6 * px;
+    g.globalAlpha = 0.55; g.strokeStyle = "rgba(40,28,12,1)"; g.lineWidth = Lp.bord * px; g.stroke();
+    g.globalAlpha = 0.95; g.strokeStyle = "rgba(255,226,150,1)"; g.lineWidth = Lp.epaisseur * px; g.stroke();
+    g.restore();
+  }
+
+  private dessinerBaissesPrix(g: CanvasRenderingContext2D, px: number, dessusBrume = false): void {
     const t = performance.now() / 1000; // même horloge que main.ts quand il note une baisse
     for (const [id, [t0]] of this.baisses) if (t - t0 > 2.2 || t < t0) this.baisses.delete(id);
     const ids = new Set<number>([...this.prixAnnonce.keys(), ...this.baisses.keys()]);
     const img = this.pieceOr, ok = img.complete && img.naturalWidth > 0, fw = ok ? img.naturalWidth / 16 : 0;
     for (const id of ids) {
-      if (this.hidden.has(id)) continue;
+      // D329 : le prix d'une région cachée regardée se dessine par-dessus la brume, à la même place que pour revendiquer
+      if (this.hidden.has(id) !== dessusBrume || (dessusBrume && !this.regardes.has(id))) continue;
       const f = this.fiches[id];
       if (!f) continue;
       const an = this.prixAnnonce.get(id), b = this.baisses.get(id);
@@ -1941,6 +2093,7 @@ export class AnimatedMap {
 
   setAllHidden(hide: boolean): void {
     this.hidden = new Set(hide ? this.fiches.map((f) => f.id) : []);
+    this.oublierTrajets();
     if (hide) this.select(null);
     this.refreshFog();
   }
@@ -2701,6 +2854,30 @@ export class AnimatedMap {
     }
   }
 
+  /**
+   * D391 (Thomas, 2026-12-31 : « Tour de guet, il y a de la collision avec les troupes, elles devraient être derrière. Et un
+   * peu plus grande. ») : le corps de pierre de la tour se dessine avant les troupes, qui passent donc devant elle ;
+   * ses lumières de nuit (ouvertures, halo, lanterne, faisceau) restent dessinées plus haut.
+   */
+  private dessinerCorpsTours(g: CanvasRenderingContext2D): void {
+    if (!this.tours.length || !BRASERO.meta.poste_ancrage_px) return;
+    const sais = (Object.entries(this.poids) as [Saison, number][]).sort((a, b) => b[1] - a[1])[0][0];
+    const ip = imgPoste(sais), ifen = imgPoste("fenetres");
+    if (!ip?.complete) return;
+    const kt = (0.5 / BRASERO.meta.px_par_px_sol_2560) * 0.5 * TOUR_FX.taille;
+    const [px0, py0] = BRASERO.meta.poste_ancrage_px;
+    for (const id of this.tours) {
+      if (this.hidden.has(id)) continue;
+      const [x, y] = this.placeTour(id);
+      const w = ip.naturalWidth * kt, h = ip.naturalHeight * kt;
+      g.drawImage(ip, x - px0 * kt, y - py0 * kt, w, h);
+      // ses ouvertures allumées la nuit restent sur la tour, donc derrière les troupes elles aussi
+      if (this.nuit > 0.02 && ifen?.complete) {
+        g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = this.nuit * TOUR_FX.fenetres;
+        g.drawImage(ifen, x - px0 * kt, y - py0 * kt, w, h); g.restore();
+      }
+    }
+  }
   draw(g: CanvasRenderingContext2D, cam: Camera, t: number, dt: number): void {
     this.budgetChemin = 1;
     this.now = t;
@@ -2858,6 +3035,7 @@ export class AnimatedMap {
     }
 
     // troupes SOUS le brouillard (Thomas, 2026-12-16 : « les troupes sont visibles au-dessus des nuages »)
+    this.dessinerCorpsTours(g);
     this.dessinerTroupes?.(g, px, t, "sol");
     // escouades : le chemin de la marche en pointillés, un halo sous l'escouade choisie, puis les soldats (du nord au sud)
     for (const r of this.releves) dessinerReleve(g, r.x, r.y, r.n, r.age, r.graine);
@@ -3167,18 +3345,21 @@ export class AnimatedMap {
         dessinerFeuBrasero(g, gx, gy + 1, t, id, this.nuit);
       }
       // D170 : tours de guet en pierre (pignon d'ardoise), ouvertures et halos jaune-blanc allumés la nuit, lanterne et faisceau
-      const ifen = imgPoste("fenetres");
       // D217 (Thomas, 2026-12-27 : « trop petite, et trop brillante la nuit, et le faisceau est trop court »)
       const kt = k * TOUR_FX.taille;
       for (const { id, x, y } of toursSeules) {
         if (!ip?.complete || !BRASERO.meta.poste_ancrage_px) continue;
         const [px0, py0] = BRASERO.meta.poste_ancrage_px;
-        const w = ip.naturalWidth * kt, h = ip.naturalHeight * kt;
-        g.drawImage(ip, x - px0 * kt, y - py0 * kt, w, h);
+        // D391 : le corps de la tour est déjà dessiné sous les troupes (dessinerCorpsTours) ; ici, ses lumières.
+        // La nuit, le voile l'éteignait : on la redessine en partie par-dessus, comme avant D391
+        if (this.nuit > 0.02) {
+          g.globalAlpha = Math.min(1, this.nuit) * 0.7;
+          g.drawImage(ip, x - px0 * kt, y - py0 * kt, ip.naturalWidth * kt, ip.naturalHeight * kt);
+          g.globalAlpha = 1;
+        }
         if (this.nuit > 0.02) {
           g.save();
           g.globalCompositeOperation = "lighter";
-          if (ifen?.complete) { g.globalAlpha = this.nuit * TOUR_FX.fenetres; g.drawImage(ifen, x - px0 * kt, y - py0 * kt, w, h); g.globalAlpha = 1; }
           for (const hn of BRASERO.meta.halo_nuit_poste ?? []) {
             const hx = x + (hn.ancrage_px[0] - px0) * kt, hy = y + (hn.ancrage_px[1] - py0) * kt, r = hn.rayon_px_sol * 0.5 * TOUR_FX.taille;
             const [cr, cg, cb] = hn.couleur, a = hn.force * this.nuit * TOUR_FX.halo;
@@ -3396,6 +3577,8 @@ export class AnimatedMap {
     }
     // dans la brume, seulement des ombres d'ennemis qui rôdent (dessinées par-dessus le brouillard)
     this.dessinerTroupes?.(g, px, t, "brume");
+    this.dessinerLongueVue(g, px, t);
+    this.dessinerBaissesPrix(g, px, true);
     this.dessinerConso(g, px);
     if (this.selected !== null) {
       const f = this.fiches[this.selected];
@@ -3404,7 +3587,7 @@ export class AnimatedMap {
       const bat = this.batiments.get(f.id);
       const res = f.ressource ?? null;
       picto(g, this.hidden.has(f.id) ? "boussole" : (bat?.picto ?? res ?? (f.ressource ? "aucune" : "friche")), f.x, f.y, r * 0.8, ALPHA_CHOISI);
-      const label = this.hidden.has(f.id) ? "" : bat?.picto === "citadelle" ? tr("Citadelle") : res ? `${tr(BIOME_NOM[f.biome])} · ${tr(RESSOURCE_NOM[res])}` : tr(BIOME_NOM[f.biome]);
+      const label = this.hidden.has(f.id) || this.sansNom?.(f.id) ? "" : bat?.picto === "citadelle" ? tr("Citadelle") : res ? `${tr(BIOME_NOM[f.biome])} · ${tr(RESSOURCE_NOM[res])}` : tr(BIOME_NOM[f.biome]);
       g.font = `${13 * px}px Georgia, serif`;
       g.textAlign = "center";
       g.textBaseline = "alphabetic";

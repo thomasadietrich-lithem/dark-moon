@@ -3,8 +3,10 @@
  * la partie, production totale. Jamais de nombre de joueurs, de classement ni de mention du robot (Thomas, 2026-12-23).
  */
 import { type Point } from "../core/releves";
+import type { Moralite } from "../core/moralite";
 import type { Place } from "../core/score";
 import { getLang, tr } from "../i18n/i18n";
+import { htmlPictos } from "./pictostexte";
 
 export interface StatsPartie {
   points: Point[];
@@ -22,6 +24,8 @@ export interface StatsPartie {
   /** À la fin de la partie : Peur, et influence des trois factions (aristocrates, miliciens, clergé). */
   peur: number;
   factions: [number, number, number];
+  /** D339 : onglet « Vos choix » ; null si aucun choix ne compte. */
+  morale: Moralite | null;
 }
 
 type Serie = "peur" | "pop" | "or" | "factions" | "a" | "m" | "c";
@@ -36,6 +40,7 @@ const nb = (n: number): string => Math.round(n).toLocaleString(getLang() === "fr
 
 const FLECHE = '<svg viewBox="0 0 24 24"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>';
 const CRANE = '<svg viewBox="0 0 24 24"><path d="M12 3a7.5 7.5 0 0 0-7.5 7.5c0 2.5 1.2 4.2 3 5.3V19h9v-3.2c1.8-1.1 3-2.8 3-5.3A7.5 7.5 0 0 0 12 3z" fill="currentColor" fill-opacity=".25"/><circle cx="9" cy="11" r="1.6" fill="currentColor"/><circle cx="15" cy="11" r="1.6" fill="currentColor"/></svg>';
+const BALANCE = '<svg viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M4 7h16M4 7l-3 7h6zM20 7l-3 7h6z"/></svg>';
 const GRAPHE = '<svg viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-7"/></svg>';
 
 export const CSS_FIN_STATS = `
@@ -44,7 +49,16 @@ export const CSS_FIN_STATS = `
 .m5 .fin .st-og svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .m5 .fin .st-og.g{left:30px}.m5 .fin .st-og.d{right:30px}
 .m5 .fin .st-og.on{color:#3a2a1a;border-bottom-color:#8e2219;opacity:1}
-.m5 .fin:not(.stat)>.stf,.m5 .fin:not(.stat)>.st-og.g{display:none}
+.m5 .fin:not(.stat)>.stf,.m5 .fin:not(.stat)>.st-og.rst,.m5 .fin.stat>.st-og.vc,.m5 .fin:not(.chx)>.st-og.rvc,.m5 .fin.chx>.st-og.vst,.m5 .fin:not(.chx)>.chf2{display:none}
+.m5 .fin.chx>*:not(.st-og):not(.tet):not(.chf2):not(.act){display:none!important}
+.m5 .chf2{display:flex;flex-direction:column;gap:6px;color:#2a1f16}
+.m5 .chf2 .jm{display:flex;align-items:center;justify-content:center;gap:12px;font:15px 'IM Fell English SC',Georgia,serif;color:#5b4327;padding:2px 0 3px}
+.m5 .chf2 .jm i{position:relative;width:240px;height:5px;border-radius:3px;background:linear-gradient(90deg,#8e2219,#c9b28a 50%,#3f6b3a)}
+.m5 .chf2 .jm b{position:absolute;top:-5px;width:15px;height:15px;margin-left:-7px;box-sizing:border-box;border-radius:50%;background:#3a2a1a;border:2px solid #f3e6c8}
+.m5 .chf2 .lc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:center;min-height:52px;box-sizing:border-box;background:rgba(255,250,236,.55);border-left:3px solid #8e2219;padding:5px 14px;font:16px/1.22 'IM Fell English',Georgia,serif;text-align:left}
+.m5 .chf2 .lc.j{border-left-color:#4d7a45}
+.m5 .chf2 .lc small{display:block;font:13px/1.2 'IM Fell English SC',Georgia,serif;color:#6b5133}
+.m5 .chf2 .lc span{color:#4a3420}
 .m5 .fin.stat>*:not(.st-og):not(.tet):not(.stf):not(.act),.m5 .fin.stat .etoiles{display:none!important}
 .m5 .fin.parch.stat{padding:6px 30px 9px;gap:6px}
 .m5 .fin.stat .st-og{top:1px}
@@ -101,8 +115,15 @@ export const CSS_FIN_STATS = `
 `;
 
 /** « Statistiques » à droite du titre ; dans cet onglet, « Retour » à gauche (D250, Thomas, 2026-12-28). */
-export function ongletsHtml(): string {
-  return `<button class="st-og g" data-st="">${FLECHE}${tr("Retour")}</button><button class="st-og d" data-st="stat">${GRAPHE}${tr("Statistiques")}</button>`;
+export function ongletsHtml(choix = false): string {
+  return `${choix ? `<button class="st-og g vc" data-st="chx">${BALANCE}${tr("Vos choix")}</button><button class="st-og d rvc" data-st="">${FLECHE}${tr("Retour")}</button>` : ""}<button class="st-og g rst" data-st="">${FLECHE}${tr("Retour")}</button><button class="st-og d vst" data-st="stat">${GRAPHE}${tr("Statistiques")}</button>`;
+}
+
+/** D339 : la jauge et les trois choix les plus marquants, avec ce qu'ils ont causé ; aucun mot qui juge le joueur. */
+export function choixFinHtml(m: Moralite | null): string {
+  if (!m) return "";
+  const lignes = m.marquants.map((c) => `<div class="lc${c.v > 0 ? " j" : ""}"><div><small>${tr(c.titre)}</small>${htmlPictos(tr(c.option))}</div><span>${c.texte ? htmlPictos(tr(c.texte)) : ""}</span></div>`);
+  return `<div class="chf2"><div class="jm"><span>${tr("Impitoyable")}</span><i><b style="left:${m.score}%"></b></i><span>${tr("Juste")}</span></div>${lignes.join("")}</div>`;
 }
 
 /** Les chiffres de base sous le récit : durée, Peur et influences (D250 ; grisé si pas encore en jeu dans le chapitre, C154). */
@@ -184,6 +205,7 @@ export function brancherStats(fin: HTMLElement, s: StatsPartie, cause: string | 
   og.forEach((b) => (b.onclick = () => {
     fin.classList.remove("ecrit");
     fin.classList.toggle("stat", b.dataset.st === "stat");
+    fin.classList.toggle("chx", b.dataset.st === "chx");
     og.forEach((x) => x.classList.toggle("on", !!b.dataset.st && x === b));
   }));
   const pil = fin.querySelectorAll<HTMLElement>("[data-serie]");

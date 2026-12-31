@@ -8,6 +8,8 @@ export interface FermetureJusqua {
   regions: number[];
   /** Id de l'objectif qui les ouvre (à son début). */
   objectif: string;
+  /** D380 : la région sort de la brume quand son objectif commence. */
+  montre?: boolean;
 }
 
 export interface CarteFermetures {

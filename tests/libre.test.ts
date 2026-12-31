@@ -3,7 +3,7 @@ import { S01 } from "../src/data/scenarios/s01";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { partiesDuJour, resteTexte } from "../src/world/jour";
-import { genererPartie, niveauDe } from "../src/world/generation";
+import { genererPartie, niveauDe, nourritureProche } from "../src/world/generation";
 import { CRENEAUX, DECALAGE_H } from "../src/data/libre";
 import ESSAI from "./trames/essai.json";
 import { genererAvecTrame, problemes } from "../src/world/generation";
@@ -391,8 +391,22 @@ test("parties libres : chaque événement qui tue garde une option sans mort (D9
 test("lieux des objectifs : jamais barrés par un lieu encore fermé", () => {
   for (let g = 5001; g < 8000; g++) {
     const p = genererPartie(g), tr = TRAMES.find((x) => x.id === p.trame);
-    if (tr) assert.ok(rolesAccessibles(TERRAINS.find((x) => x.cle === p.terrain)!, p.anneaux.indexOf(0), auNiveau(tr, p.niveau), p.roles ?? {}), `graine ${g}, ${tr.id}`);
+    if (tr) assert.ok(rolesAccessibles(TERRAINS.find((x) => x.cle === p.terrain)!, p.anneaux.indexOf(0), auNiveau(tr, p.niveau), p.roles ?? {}, p.age), `graine ${g}, ${tr.id}`);
   }
+});
+
+test("D331 : « La route d'Hautecombe » se relie toujours sans passer par une région encore fermée (graines 5, 89, 488 bloquées en 0.0.466)", () => {
+  const tr = TRAMES.find((x) => x.id === "deux_moities")!;
+  let n = 0;
+  for (let g = 1; g < 3000; g++) {
+    const p = genererPartie(g);
+    if (p.trame !== "deux_moities" || !p.roles) continue;
+    n++;
+    const t = TERRAINS.find((x) => x.cle === p.terrain)!;
+    const fermees = new Set((tr.roles ?? []).filter((r) => r.ferme_jusqu_a).map((r) => p.roles![r.id]));
+    assert.ok(casesPrenables(t, [p.anneaux.indexOf(0)], fermees, true).has(p.roles.hautecombe), `graine ${g} : Hautecombe coupée par une région fermée`);
+  }
+  assert.ok(n > 100, `seulement ${n} parties « deux_moities »`);
 });
 
 test("lieux secrets (D108) : une friche sur deux environ, un ou deux rares, jamais sur un lieu de l'intrigue, tirés par la graine", () => {
@@ -433,4 +447,16 @@ test("parties libres : peu d'événements ordinaires (D121), la tour monte étag
   }
   const tour = (etages: number, aNous: boolean): string => lieuxPoses({ trame: "tour", noms_lieux: { 3: "La tour sans toit" } }, TRAMES, { cachee: () => false, possede: () => aNous, isolee: () => false, tenue: () => false, etages })[0].etat;
   assert.deepEqual([tour(0, false), tour(0, true), tour(2, true), tour(2, false), tour(5, true)], ["abandon", "e0", "e2", "e2", "repris"]);
+});
+
+test("une histoire qui fait garder son or commence toujours près de la nourriture", () => {
+  let vues = 0;
+  for (let g = 1; g <= 1500; g++) {
+    const p = genererPartie(g);
+    if (!p.scenario.objectifs.some((o) => { const m = o.mesure as { type?: string; ressource?: string }; return m?.type === "garder" && m.ressource === "or"; })) continue;
+    vues++;
+    const t = TERRAINS.find((x) => x.cle === p.terrain)!;
+    assert.ok(nourritureProche(t, p.citadelle, p.exigences), `graine ${g} : nourriture trop loin (région ${p.citadelle})`);
+  }
+  assert.ok(vues > 50);
 });

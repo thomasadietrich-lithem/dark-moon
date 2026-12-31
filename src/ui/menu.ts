@@ -20,7 +20,7 @@ import { CSS_BUG, ICONE_BUG, bugHtml, brancherBug } from "./bug";
 import { normaliserGraine } from "../world/generation";
 import { partiesDuJour } from "../world/jour";
 import { CSS_LIBRE, libreHtml, rafraichirRestes } from "./libre";
-import { brancherStats, CSS_FIN_STATS, chiffresHtml, ongletsHtml, statsFinHtml, type StatsPartie } from "./statistiques";
+import { brancherStats, CSS_FIN_STATS, chiffresHtml, choixFinHtml, ongletsHtml, statsFinHtml, type StatsPartie } from "./statistiques";
 import { brancherSucces, CSS_SUCCES, placesHtml } from "./succes";
 import { brancherMenuSucces, CSS_MENU_SUCCES, FAMILLE_DEPART, menuSuccesHtml } from "./menusucces";
 import type { ProfilSucces } from "../core/succes";
@@ -553,6 +553,8 @@ export class Menu {
   private fin: { cause: string; jour: number; victoire: boolean; etoiles: number; texte?: string; gravure?: string; suivante?: () => void; morts?: number; reference?: number } | null = null;
   private victoireOpts: { texte?: string; gravure?: string; suivante?: () => void; morts?: number; reference?: number } = {};
 
+  /** D328 : nouvelle carte quand l'île change sans recharger la page. */
+  changerCarte(m: AnimatedMap): void { this.map = m; }
   constructor(private horloge: Horloge, private map: AnimatedMap, private actions: ActionsMenu) {
     enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
     poserRegistre();
@@ -757,7 +759,18 @@ export class Menu {
     this.boutonBilan(false);
   }
 
+  /** D328 : le menu reste à l'écran pendant que la carte d'une autre île se prépare (plus d'écran de chargement). */
+  garder = false;
+  /** D328 : la nouvelle carte est prête : le menu s'efface en fondu. */
+  fermerEnFondu(): void {
+    this.garder = false;
+    if (!this.affiche) return;
+    this.root.style.transition = "opacity .45s ease";
+    this.root.style.opacity = "0";
+    setTimeout(() => { this.fermer(); this.root.style.opacity = ""; this.root.style.transition = ""; }, 460);
+  }
   fermer(): void {
+    if (this.garder) return;
     // D117 : de retour sur la carte d'une partie finie, le bouton du bilan revient ; sinon il n'existe pas
     this.boutonBilan(!!this.fin);
     this.ouvert = false;
@@ -1080,13 +1093,14 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
         ? `<span class="on" style="animation-delay:${(0.35 + i * 0.28).toFixed(2)}s">★</span>`
         : `<span class="vide" style="animation-delay:${apres.toFixed(2)}s">★</span>`;
       et += "</div>";
-      // C283 : des villageois morts coûtent une étoile ; C306 (Thomas, 2026-12-19 19 h 24) : sans phrase d'explication
+      // C283, D412 : cinq villageois morts coûtent une étoile ; C306 (Thomas, 2026-12-19 19 h 24) : sans phrase d'explication
     }
-    return `<div class="fin parch${f.victoire ? "" : " def"}">${ongletsHtml()}<div class="tet"><h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}</div>${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>`}
+    return `<div class="fin parch${f.victoire ? "" : " def"}">${ongletsHtml(!!s.partie.morale)}<div class="tet"><h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}</div>${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>`}
 <div class="fb"><div class="fbh"><span class="lab">${t("Votre avis sur ce scénario")}</span><span class="note">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span></div><textarea class="com" maxlength="500" placeholder="${t("Écrire ici")}"></textarea><div class="fbb"><button class="btn sec" data-fbretour>${t("Retour")}</button><button class="btn" data-fbenvoi>${t("Envoyer mon avis")}</button></div></div>
 ${chiffresHtml(s.partie)}
 ${placesHtml(s.succes, s.place)}
 <div class="avis"><span class="lab">${t("Votre avis")}</span><span class="note n1">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span><span class="sepv"></span><button class="plume" data-plume>${PLUME}<span>${t("Écrire un commentaire")}</span></button></div>
+${choixFinHtml(s.partie.morale)}
 ${statsFinHtml(s.partie, f.victoire ? null : f.cause, s.place)}
 <div class="act">${f.suivante ? `<button class="btn" data-a="suivante">${t("Chapitre suivant")}</button>` : ""}<button class="btn${f.suivante ? " sec" : ""}" data-a="rejouer">${t("Rejouer")}</button><button class="btn sec" data-a="voircarte">${t("Voir la carte")}</button><button class="btn sec verrou" disabled title="${t("Bientôt")}">${CADENAS}${t("Mode sans fin")}</button><button class="btn sec" data-a="principal">${t("Menu principal")}</button></div></div>`;
   }

@@ -1,9 +1,9 @@
 {
  "id": "bouches",
- "revision": 15,
+ "revision": 16,
  "famille": "survivre",
  "titre": "Le pain des autres",
- "synopsis": "Le pays voisin a brûlé, et tout le monde est venu dîner chez vous. La marmite est petite, et ce qui les suivait arrive aussi.",
+ "synopsis": "Des squelettes ont brûlé le pays voisin, et ses habitants se réfugient chez vous. Il faut les nourrir et les loger. Les squelettes les suivent, et ils arrivent.",
  "regle": "La nourriture commande tout. Chaque accueil donne des bras et une bouche de plus ; chaque refus nourrit la Peur. On choisit ses terres pour manger et se chauffer, pas pour grandir, pendant que des vagues suivent la piste des réfugiés.",
  "depart": {
   "age": [
@@ -102,7 +102,7 @@
   },
   {
    "id": "tb_reserve",
-   "texte": "Agrandir la réserve de nourriture à 80 places, avant les réfugiés",
+   "texte": "Agrandir la réserve de nourriture jusqu'à 80, avant les réfugiés",
    "categorie": "eco",
    "difficulte": 1,
    "mesure": {
@@ -153,7 +153,7 @@
    "ampleur": "etape"
   }
  ],
- "objectif_final": "Détruire la bande qui a brûlé le pays voisin",
+ "objectif_final": "Détruire la grosse bande de squelettes qui a brûlé le pays voisin",
  "objectif_final_mesure": {
   "type": "attaque_detruite",
   "attaque": "tb_v3"
@@ -337,8 +337,8 @@
       "retour": {
        "texte": "La cuisinière Berthe a gardé une partie de vos fèves pour les semer. La première récolte est arrivée ce matin.",
        "jours": [
-        15,
-        30
+        60,
+        90
        ],
        "ecran": true,
        "gain": {
@@ -968,7 +968,7 @@
  "fin_texte": "La file a disparu un matin, sans bruit. Sur la marmite, quelqu'un a gravé le trente-huitième couplet.",
  "rythme": "court",
  "en": {
-  "Le pays voisin a brûlé, et tout le monde est venu dîner chez vous. La marmite est petite, et ce qui les suivait arrive aussi.": "The next land over has burned, and everyone has come to dine with you. The pot is small, and what was following them is coming too.",
+  "Des squelettes ont brûlé le pays voisin, et ses habitants se réfugient chez vous. Il faut les nourrir et les loger. Les squelettes les suivent, et ils arrivent.": "Skeletons have burned the land next door, and its people are taking refuge with you. They must be fed and housed. The skeletons are following them, and they are on their way.",
   "La file a disparu un matin, sans bruit. Sur la marmite, quelqu'un a gravé le trente-huitième couplet.": "One morning the queue was gone, without a sound. On the cauldron, someone had engraved the thirty-eighth verse.",
   "Ils ont apporté leurs bols": "They Brought Their Bowls",
   "Le pays voisin a brûlé, et ses gens attendent à la porte, un bol à la main. Les mères ont mis les plus maigres devant.": "The next land over has burned, and its people wait at the gate, bowl in hand. The mothers put the thinnest ones in front.",
@@ -1015,7 +1015,7 @@
   "Mettre une deuxième marmite au feu": "Put a second cauldron on the fire",
   "Écouter jusqu'au bout": "Listen to the end",
   "Le pain des autres": "Other People's Bread",
-  "Détruire la bande qui a brûlé le pays voisin": "Destroy the band that burned the land next door",
+  "Détruire la grosse bande de squelettes qui a brûlé le pays voisin": "Destroy the large band of skeletons that burned the land next door",
   "Revendiquer les Terres-Grasses, pour nourrir tout le monde": "Claim Rich Acres, to feed everyone",
   "Revendiquer le Pré-aux-Bols, pour loger les réfugiés": "Claim Bowl Meadow, to house the refugees",
   "Les Terres-Grasses": "Rich Acres",
@@ -1051,6 +1051,6 @@
   "Il y a une deuxième marmite, et la chanson de la file n'a plus de nouveau couplet. Les gens recommencent à parler.": "There is a second pot, and the song of the line has no new verse. People are talking again.",
   "La chanson de la file en est au quarante-quatrième couplet. Le dernier porte votre nom.": "The song of the line has reached its forty-fourth verse. The last one bears your name.",
   "Garder 15 /f ou plus pendant deux mois": "Keep 15 /f or more for two months",
-  "Agrandir la réserve de nourriture à 80 places, avant les réfugiés": "Enlarge the food store to 80 places, before the refugees come"
+  "Agrandir la réserve de nourriture jusqu'à 80, avant les réfugiés": "Enlarge the food store to hold 80, before the refugees come"
  }
 }

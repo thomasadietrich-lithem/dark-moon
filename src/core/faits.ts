@@ -80,6 +80,10 @@ export interface EtatFinal {
   /** Étoiles du joueur par chapitre, cette partie comprise ; et ce chapitre était-il déjà gagné ? */
   etoiles: number[];
   dejaGagne: boolean;
+  /** Étoiles de cette partie (0 en défaite). */
+  etoilesPartie?: number;
+  /** D363 : bilan de la jauge « Vos choix » ; null si aucun choix ne compte. */
+  morale?: { score: number; justes: number; durs: number } | null;
 }
 
 /** Une lune de sang est tenue si aucune région ne tombe cette nuit-là ni les jours d'attaque qui la suivent. */
@@ -92,6 +96,7 @@ export function bilanDesFaits(e: EtatFinal): PartieFinie {
   const explorees = e.regions.filter((r) => r.exploree);
   const vus = new Set(explorees.map((r) => r.biome));
   const anTrois = e.lunes.filter((l) => Math.floor((l + e.debut) / JOURS_AN) === 2 && (e.victoire || e.jour >= l + S.joursApresLune));
+  const m = e.morale, assez = !!m && m.justes + m.durs >= S.morale.choix;
   const gagne = (n: number) => e.victoire && chapitre === n;
   const remplis: Record<string, boolean> = {
     pain: gagne(1) && !f.faim,
@@ -109,6 +114,9 @@ export function bilanDesFaits(e: EtatFinal): PartieFinie {
     pas_un_pas: lunesTenues(e, anTrois).length >= S.lunesAnTrois,
     nom_dalle: e.options.journal === 0,
     choix_passeur: e.options.passeur === 0,
+    pain_partage: !!m && m.justes >= S.morale.choix && m.durs === 0,
+    ce_qu_il_fallait: !!m && m.durs >= S.morale.choix && m.justes === 0,
+    aucun_sang: e.victoire && !!chapitre && (e.etoilesPartie ?? 0) >= 5 && e.morts <= 0 && !!m && m.justes >= S.morale.choix && m.durs === 0,
   };
   const comptes: Partial<Record<Compteur, number>> = {
     combats: e.combats, regions: e.explorations, batiments: e.batiments,
@@ -127,6 +135,8 @@ export function bilanDesFaits(e: EtatFinal): PartieFinie {
     monstres: e.monstres, escouades: f.escouades,
     terres_max: f.terresMax, nourriture: e.nourriture, impots: f.impots, habitants_max: e.popMax, niveau3: f.niveau3,
     defaites: e.victoire ? 0 : 1,
+    justes: m?.justes ?? 0, durs: m?.durs ?? 0,
+    moral_juste: assez && m!.score >= S.morale.haut ? 1 : 0, moral_dur: assez && m!.score <= S.morale.bas ? 1 : 0,
   };
   return { victoire: e.victoire, mission: chapitre, cause: e.cause, sansMort: e.victoire && e.morts <= 0, faits: Object.keys(remplis).filter((id) => remplis[id]), comptes };
 }

@@ -9,7 +9,9 @@ export const PALIERS: Palier[] = ["cuivre", "argent", "or", "sang"];
 export type Compteur =
   | "combats" | "regions" | "lunes" | "batiments" | "etoiles" | "rejoues" | "libres" | "annees" | "ysolde" | "gautier" | "odon"
   | "explorees_max" | "trouvees" | "traversees" | "lieux" | "monstres" | "escouades" | "terres_max" | "nourriture" | "impots"
-  | "habitants_max" | "niveau3" | "defaites" | "succes";
+  | "habitants_max" | "niveau3" | "defaites" | "succes"
+  /** D363 : choix justes et durs faits, et parties finies tout d'un côté de la jauge « Vos choix ». */
+  | "justes" | "durs" | "moral_juste" | "moral_dur";
 export const MAXIMA: Compteur[] = ["etoiles", "explorees_max", "terres_max", "habitants_max"];
 
 /** Chiffres des conditions écrites dans les succès simples. */
@@ -23,6 +25,8 @@ export const SEUILS_SUCCES = {
   lunesAnTrois: 4,
   /** Une région tombée dans ces jours-là est perdue à cause de la lune de sang. */
   joursApresLune: 10,
+  /** D363 : succès de « Conscience » ; il faut assez de choix qui comptent, sinon le score bouge trop (0 impitoyable, 100 juste). */
+  morale: { choix: 4, haut: 75, bas: 25 },
 };
 
 /** Campagne dont dépend un succès : son nom et sa couleur forment le bandeau en haut du jeton (Thomas, 2026-12-23). */
@@ -33,7 +37,7 @@ export const CAMPAGNES: Record<Campagne, { nom: string; haut: string; bas: strin
 };
 
 /** Catégories du menu Succès, dans l'ordre de l'écran ; une catégorie sans succès dans la liste ne s'affiche pas. */
-export type Famille = "campagne" | "maitrise" | "libre" | "factions" | "exploration" | "guerre" | "batir" | "exploits" | "defaite" | "collection" | "secrets";
+export type Famille = "campagne" | "maitrise" | "libre" | "factions" | "exploration" | "guerre" | "batir" | "exploits" | "conscience" | "defaite" | "collection" | "secrets";
 export const FAMILLES: { id: Famille; nom: string }[] = [
   { id: "campagne", nom: "Campagne" },
   { id: "maitrise", nom: "Maîtrise" },
@@ -43,6 +47,7 @@ export const FAMILLES: { id: Famille; nom: string }[] = [
   { id: "guerre", nom: "Guerre" },
   { id: "batir", nom: "Bâtir" },
   { id: "exploits", nom: "Exploits" },
+  { id: "conscience", nom: "Conscience" },
   { id: "defaite", nom: "Dans la défaite" },
   { id: "collection", nom: "Collection" },
   { id: "secrets", nom: "Secrets" },
@@ -109,6 +114,13 @@ export const LISTE: Succes[] = [
   { id: "aucune_tombe", famille: "exploits", nom: "Aucune tombe", cond: "Chaque chapitre gagné sans un mort", campagne: "lune" },
   { id: "couronne_lune", famille: "exploits", nom: "Couronne de lune", cond: "5 étoiles sur les 5 chapitres", campagne: "lune" },
   { id: "pas_un_pas", famille: "exploits", nom: "Pas un pas en arrière", cond: "An 3 : 4 lunes de sang sans perdre une région" },
+  // D363 (Thomas, 2026-12-31, « Ok » sur la liste v2) : jauge « Vos choix » (src/core/moralite.ts), lue seulement à la fin
+  { id: "pain_partage", famille: "conscience", nom: "Le pain partagé", cond: "Une partie : 4 choix justes ou plus, aucun dur" },
+  { id: "ce_qu_il_fallait", famille: "conscience", nom: "Ce qu'il fallait faire", cond: "Une partie : 4 choix durs ou plus, aucun juste" },
+  { id: "portes_ouvertes", famille: "conscience", nom: "Portes ouvertes", cond: "Choix justes faits", compteur: "justes", seuils: [5, 25, 100, 250] },
+  { id: "poids_couronne", famille: "conscience", nom: "Le poids de la couronne", cond: "Choix durs faits", compteur: "durs", seuils: [5, 25, 100, 250] },
+  { id: "deux_plateaux", famille: "conscience", nom: "Les deux plateaux", cond: "Finir une partie à 75 ou plus et une autre à 25 ou moins" },
+  { id: "aucun_sang", famille: "conscience", nom: "Aucun sang versé", cond: "5 étoiles, aucun mort évitable, 4 choix justes ou plus, aucun dur" },
   { id: "def_peur", famille: "defaite", nom: "Le règne de la peur", cond: "Peur à 100 %", cause: "peur" },
   { id: "def_citadelle", famille: "defaite", nom: "Murs abattus", cond: "Citadelle tombée", cause: "citadelle" },
   { id: "def_palais", famille: "defaite", nom: "Coup de palais", cond: "Chassé par une faction", cause: "faction" },

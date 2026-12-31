@@ -14,6 +14,14 @@ export interface MesureGuide {
   ressources?: Record<string, number>; attaque?: string; seuil?: number; par_region?: number; relier?: number;
   /** Villages à soigner (campagne 2), lieux à revendiquer (« possede_tous ») ou régions infestées (« purifier »). */
   regions?: number[];
+  /** D326 : plusieurs bandes à battre l'une après l'autre ; `attaque` est la première. */
+  attaques?: string[];
+}
+
+/** « attaque_detruite » à plusieurs bandes : la mesure vise la première qui n'est pas encore battue. */
+export function viserBande<T extends MesureGuide>(m: T | undefined, battue: (attaque: string) => boolean): T | undefined {
+  if (!m?.attaques) return m;
+  return { ...m, attaque: m.attaques.find((a) => !battue(a)) ?? m.attaques[m.attaques.length - 1] };
 }
 
 /** Ce que le jeu sait de la partie. */

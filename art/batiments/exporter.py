@@ -65,6 +65,8 @@ def rendre(tache):
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     cit = int(sys.argv[1])
+    # D364 : le hameau de pêcheurs se bâtit du côté de la citadelle la plus proche (celle de ce chapitre ou une autre)
+    os.environ.setdefault("DM_CITADELLE", ",".join([str(cit)] + [x for x in os.environ.get("CITADELLES_EN_PLUS", "").split(",") if x.strip()]))
     info = json.load(open(os.path.join(ICI, "..", "export", "regions.json")))
     taches = []
     for r in info:
@@ -88,6 +90,9 @@ if __name__ == "__main__":
         base = {r["id"]: r["ressource"] for r in json.load(open(os.path.join(ICI, "..", "export", "regions.json")))}
         vinfo = {r["id"]: r["ressource"] for r in json.load(open(var + "regions.json"))}
         taches = [(r, TYPE[vinfo[r]], N, f"case{r}_{N}") for r in sorted(vinfo) if vinfo[r] in TYPE and vinfo[r] != base[r] and r != cit for N in (1, 2, 3)]
+    # D364 : variante d'une case pour une autre citadelle (pêcheurs du côté de la citadelle du chapitre) : DM_SUFFIXE=_c5
+    if os.environ.get("DM_SUFFIXE"):
+        taches = [t[:3] + (t[3] + os.environ["DM_SUFFIXE"],) for t in taches]
     meta_path = OUT + "batiments.json"
     meta = json.load(open(meta_path)) if os.path.exists(meta_path) else {}
     meta["citadelle"] = cit

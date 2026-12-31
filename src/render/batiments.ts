@@ -8,7 +8,8 @@
 import { BATIMENTS } from "./ile";
 import { imageVariation, metaVariation, variationActive } from "./variation";
 
-const META_BASE = BATIMENTS.meta;
+/* D328 : lu a chaque appel, l ile peut changer sans recharger la page */
+const M = (): typeof BATIMENTS.meta => BATIMENTS.meta;
 /** Bâtiments de la variation de carte active d'abord (fil CARTE), sinon ceux de la carte de base. */
 /**
  * C314 (Thomas, 2026-12-19 19 h 43 : « Reprends les layouts sur lesquels on s'est positionné ») : la citadelle d'une
@@ -22,8 +23,8 @@ function metaAlias(nom: string): MetaImage | undefined {
   const a = ALIAS.get(nom);
   if (a) return a;
   // C320 : les niveaux 4 et 5 n'ont pas d'export propre aux autres missions ; on se cale sur le centre du niveau 1
-  const r = REF_CIT.exec(nom), propre = metaVariation(nom, META_BASE.images) ?? (r ? metaVariation(`cit${r[1]}_1_${r[3]}`, META_BASE.images) : undefined);
-  const ref = r && META_BASE.images[`citadelle_${r[2]}_${r[3]}`];
+  const r = REF_CIT.exec(nom), propre = metaVariation(nom, M().images) ?? (r ? metaVariation(`cit${r[1]}_1_${r[3]}`, M().images) : undefined);
+  const ref = r && M().images[`citadelle_${r[2]}_${r[3]}`];
   if (!r || !propre || !ref || !BATIMENTS.images[`citadelle_${r[2]}_${r[3]}`]) return propre;
   // centre des exports : boîte de 170 calée sur le point de la citadelle, rognée en bas ou à droite au besoin
   const cx = propre.x + 85, cy = propre.y + 85, rx = ref.x + ref.w / 2, ry = ref.y + ref.h / 2;
@@ -33,8 +34,8 @@ function metaAlias(nom: string): MetaImage | undefined {
   return m;
 }
 const META = {
-  get citadelle() { return META_BASE.citadelle; },
-  images: new Proxy({} as typeof META_BASE.images, {
+  get citadelle() { return M().citadelle; },
+  images: new Proxy({} as ReturnType<typeof M>["images"], {
     get: (_, nom: string) => metaAlias(nom),
     has: (_, nom: string) => !!metaAlias(nom),
   }),
@@ -87,9 +88,24 @@ function murs(nom: string, im: HTMLImageElement, m: { x: number; y: number; w: n
   return r;
 }
 
+/**
+ * D364 (Thomas, 2026-12-31 : « les cabanes de pêcheurs sont sur la rive opposée à celle de la citadelle ») : la
+ * citadelle change de région selon le chapitre ; une case de Pêcheurs a une image par côté du lac (case8_2_c5…),
+ * et pecheurs_cotes (batiments.json) dit quelle image sert quelle citadelle. Sans entrée : l'image de base.
+ */
+let citadelleCote = -1;
+export function choisirCitadellePeintures(id: number): void { citadelleCote = id; }
+function suffixeCote(tuile: number): string {
+  const c = (M() as { pecheurs_cotes?: Record<string, Record<string, number[]>> }).pecheurs_cotes?.[tuile];
+  if (!c || citadelleCote < 0) return "";
+  for (const [suf, cits] of Object.entries(c)) if (cits.includes(citadelleCote)) return suf;
+  return "";
+}
+
 /** Nom de l'image d'une case à ressource construite (niveau 1 à 3). */
 export function peintureCase(tuile: number, niveau: number): string | null {
-  const nom = `case${tuile}_${Math.min(3, Math.max(1, niveau))}`;
+  const nom = `case${tuile}_${Math.min(3, Math.max(1, niveau))}`, cote = nom + suffixeCote(tuile);
+  if (cote !== nom && cote in META.images) return cote;
   return nom in META.images ? nom : null;
 }
 
@@ -100,7 +116,8 @@ export function boiteCase(tuile: number): { x: number; y: number; w: number; h: 
 }
 /** C571 : ruine d'une case détruite par le feu (même cadrage que le bâtiment intact), ou null si elle n'existe pas. */
 export function peintureRuine(tuile: number, niveau: number): string | null {
-  const nom = `case${tuile}_${Math.min(3, Math.max(1, niveau))}_ruine`;
+  const base = `case${tuile}_${Math.min(3, Math.max(1, niveau))}`, nom = `${base}_ruine`, cote = `${base}${suffixeCote(tuile)}_ruine`;
+  if (cote !== nom && cote in META.images) return cote;
   return nom in META.images ? nom : null;
 }
 /**
@@ -130,6 +147,11 @@ export function cadreRuine(nom: string): { x: number; y: number; w: number; h: n
  * (maison, champ) et pas seulement dans son rectangle. undefined tant que l'image n'est pas chargée.
  */
 const MASQUES = new Map<string, { l: number; h: number; a: Uint8Array } | null>();
+/** D382 : cadre d'un dessin de bâtiment, en coordonnées de carte. */
+export function cadrePeint(nom: string): { x: number; y: number; w: number; h: number } | null {
+  const m = META.images[nom];
+  return m ? { x: m.x, y: m.y, w: m.w, h: m.h } : null;
+}
 export function peintEn(nom: string, x: number, y: number): boolean | undefined {
   let mq = MASQUES.get(nom);
   const m = META.images[nom];
@@ -166,7 +188,7 @@ export function peintureCitadelle(tuile: number, citadelle: number, maisons: num
   if (nom in META.images) return nom;
   // fil MODE LIBRE (Thomas, 2026-12-20 : « j'ai le pictogramme, mais pas de citadelle ») : partie tirée par une graine,
   // citadelle sur une case sans export propre : le dessin de référence posé sur le centre de la case
-  const ref = META_BASE.images[`citadelle_${c}_${m}`];
+  const ref = M().images[`citadelle_${c}_${m}`];
   if (!centre || !ref) return null;
   const gen = `citg${tuile}_${c}_${m}`;
   if (!ALIAS.has(gen)) {
@@ -174,6 +196,15 @@ export function peintureCitadelle(tuile: number, citadelle: number, maisons: num
     ALIAS.set(gen, { x: ref.x + dx, y: ref.y + dy, w: ref.w, h: ref.h, lumieres: ref.lumieres.map(([x, y, k]) => [x + dx, y + dy, k] as [number, number, string]) });
   }
   return gen;
+}
+
+/** D361 : centre peint de la citadelle (le donjon, au milieu de ses braseros), en coordonnées de carte. */
+export function centrePeint(nom: string): [number, number] | null {
+  const m = META.images[nom];
+  if (!m) return null;
+  const br = m.lumieres.filter((l) => l[2] === "brasero");
+  if (br.length) return [br.reduce((a, l) => a + l[0], 0) / br.length, br.reduce((a, l) => a + l[1], 0) / br.length];
+  return [m.x + m.w / 2, m.y + m.h / 2];
 }
 
 /** Dessine les groupes construits, en coordonnées de carte (sous le brouillard et la nuit). */
@@ -298,3 +329,7 @@ export function centrerGroupe(nom: string, cx: number, cy: number, echelle = 1):
   for (const l of (m as { lumieres?: [number, number, string][] }).lumieres ?? []) { l[0] += dx; l[1] += dy; }
 }
 
+/** D328 : l'île change sans recharger la page ; les dessins et masques calculés pour l'ancienne sont oubliés. */
+export function viderCachesBatiments(): void {
+  for (const m of [ALIAS, CACHE, MURS, BOITES, MASQUES, JACHERE] as Map<string, unknown>[]) m.clear();
+}
