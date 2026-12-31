@@ -25,7 +25,7 @@ export const S10: Scenario = {
     // la Peur est haute dès le départ : cette région se cache ; la fiche « Les malades cachés » l'explique d'abord
     infectees: [{ region: 31 }], landes: [9, 45], cueillettes: [9], remedes: 4, duree_remede: 60,
     maison_soins: { region: MAISON, batie: true }, cachettes: SEUILS[0],
-    recolte_lente: true, rythme: { mort: 60, contagion: 75, max: 5 }, apparitions: { premier: 45, tousLes: [45, 70], max: 5 },
+    rythme: { mort: 70, contagion: 100, max: 4 }, apparitions: { premier: 45, tousLes: [60, 85], max: 5 },
   },
   objectifs: [
     { id: "peur30", texte: "Ramener la Peur à 30 ou moins", categorie: "mil", mesure: { type: "peur_sous" }, action_attendue: "construction" },

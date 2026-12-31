@@ -25,12 +25,12 @@ export const S09: Scenario = {
   maladie: {
     infectees: [{ region: 24 }], landes: [9, 45], remedes: 3, duree_remede: 60,
     maison_soins: { region: MAISON },
-    recolte_lente: true, rythme: { mort: 80, contagion: 90, max: 4 }, apparitions: { premier: 30, tousLes: [45, 70], max: 4 },
+    rythme: { mort: 80, contagion: 90, max: 4 }, apparitions: { premier: 30, tousLes: [45, 70], max: 4 },
   },
   objectifs: [
     { id: "maison", texte: "Bâtir la maison de soins au bord de la rivière", categorie: "eco", mesure: { type: "maison_soins", region: MAISON }, action_attendue: "construction" },
     // D319 (Thomas, 30/12) : un objectif d'économie par chapitre, « parce que sinon, on n'y pense pas forcément »
-    { id: "remedes10", texte: "Produire 10 remèdes à l'Herboristerie", categorie: "eco", mesure: { type: "remedes", but: 10 }, action_attendue: "construction" },
+    { id: "remedes10", texte: "Produire 4 remèdes à l'Herboristerie", categorie: "eco", mesure: { type: "remedes", but: 4 }, action_attendue: "construction" },
     { id: "elevages", texte: "Rechercher l'Élevage II", categorie: "eco", mesure: { type: "recherche", id: "elevage2" }, action_attendue: "construction" },
     { id: "braseros5", texte: "Allumer 5 braseros dans la vallée", categorie: "mil", mesure: { type: "construit", id: "brasero", but: 5 }, action_attendue: "construction" },
   ],

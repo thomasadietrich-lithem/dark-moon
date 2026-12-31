@@ -31,11 +31,8 @@ export const HERBORISTERIE = { id: "herboristerie", recherche: "herboristerie1",
 /** Maison de soins (chapitres 4 et 5) : elle loge les lépreux et les malades des régions voisines. La réparer coûte moitié prix. */
 export const MAISON_SOINS: { id: string; prix: Prix; duree: number; reparer: Prix; dureeReparer: number } = { id: "maison_soins", prix: { bois: 20, argile: 10 }, duree: 25, reparer: { bois: 10, argile: 5 }, dureeReparer: 15 };
 
-/** Récolte de l'Herboristerie. `epuisee` : une lande vidée donne encore un peu (sans quoi des malades restent sans remède, D314). */
-export const CUEILLETTE = {
-  epuisee: { jours: 30, use: 0, reveil: 0 },
-  /** Fruits d'une lande intacte ; une récolte en use 3 (rapide) ou 2 (lente) et donne un remède : 10 remèdes en tout, ou 15. */
-  fruits: 30,
-  rapide: { jours: 15, use: 3, reveil: 0.22 },
-  lente: { jours: 25, use: 2, reveil: 0 },
-} as const;
+/**
+ * Récolte de l'Herboristerie (D351, D359, D360, accord de Thomas le 30/12, « Ok pour la production ») : comme un Champ de blé. Un remède tous les `jours`,
+ * rien en hiver, pas de vitesse à choisir, pas de lande qui s'épuise ; la réserve s'arrête à `reserve`.
+ */
+export const CUEILLETTE = { jours: 20, reveil: 0.1, reserve: 10 };

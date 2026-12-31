@@ -4,7 +4,6 @@
  */
 import { tr } from "../i18n/i18n";
 import { ajouterPictos, picto } from "./pictos";
-import { CUEILLETTE } from "../data/maladie";
 import { MALADIE_VISUEL as V } from "../data/maladie_visuel";
 import { JAMAIS, type EtatMaladie } from "../core/maladie";
 
@@ -267,16 +266,16 @@ export class RenduMaladie {
     for (const [k, reste] of Object.entries(m.landes)) {
       const id = Number(k);
       if (this.carte.hidden.has(id)) continue;
-      const l = this.places(id), n = Math.ceil((l.length * reste) / CUEILLETTE.fruits);
+      const l = this.places(id), n = Math.ceil((l.length * reste) / 1);
       for (let i = 0; i < n; i++) g.drawImage(this.imagePlant(), l[i][0] - 7, l[i][1] - 7, 14, 14);
     }
   }
 
   /** Par-dessus la carte : pastilles et médaillons. */
-  dessus(g: Ctx, px: number, m: EtatMaladie, jour: number, enChantier: Set<number>, maisonAbimee?: number, occupee?: (id: number) => boolean): void {
+  dessus(g: Ctx, px: number, m: EtatMaladie, jour: number, enChantier: Set<number>, maisonAbimee?: number, arret?: (id: number) => string | undefined): void {
     this.posees = [];
-    // D358 (Thomas, 30/12) : des ennemis ou un combat sur la lande arrêtent la production, et cela se lit
-    for (const id of Object.keys(m.cueillettes).map(Number)) if (occupee?.(id) && !this.carte.hidden.has(id)) { const f = this.carte.fiches[id]; this.pastille(g, f.x, f.y + 34 * px, px, tr("Arrêtée : ennemis"), "herboristerie"); }
+    // D358, D359 (Thomas, 30/12) : ennemis, hiver ou réserve pleine arrêtent la production, et cela se lit
+    for (const id of Object.keys(m.cueillettes).map(Number)) { const raison = arret?.(id), f = this.carte.fiches[id]; if (raison && !this.carte.hidden.has(id)) this.pastille(g, f.x, f.y + 34 * px, px, raison, "herboristerie"); }
     if (maisonAbimee !== undefined && !enChantier.has(maisonAbimee)) { const f = this.carte.fiches[maisonAbimee]; this.pastille(g, f.x, f.y + 34 * px, px, tr("Abîmée"), "maison_soins"); }
     for (const [k, inf] of Object.entries(m.infectees)) {
       const id = Number(k), f = this.carte.fiches[id];

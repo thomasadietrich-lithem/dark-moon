@@ -116,6 +116,7 @@ import { MW, MH } from "./ui/camera";
 import { fermeturesActives, type FermetureJusqua } from "./sim/fermetures";
 import { choisirFront, foyersActifs, majFoyers, secteur, tirerFoyer, type CaseFront, type Foyer } from "./sim/foyers";
 import { batirCalendrier, prochaine as prochaineMetteur, graineTexte, etiquette as etiquettePartie, reglagesDe, type Saison as SaisonMetteur } from "./sim/metteur";
+import { CUEILLETTE } from "./data/maladie";
 
 declare const __STUDIO__: string;
 declare const __PUBLIC__: boolean;
@@ -447,6 +448,8 @@ function majFactions(): void {
 const maladie = new Maladie({
   jeu: () => jeu, reglage: () => SC.maladie as ReglageMaladie | undefined, get carte() { return map; }, jour: () => horloge.jour, ennemi: (id) => ennemiSur(id),
   recherche: (id) => !!arbre?.acquis.has(id),
+  chercher: () => choixRecherche("herboristerie", 1, tr("Herboristerie")),
+  hiver: () => moisHiver(Math.floor(horloge.jour / 30)),
   bande: (id) => jeu.bataille.bandes.some((b) => b.tuile === id || b.vers === id) || jeu.bataille.combats.some((c) => c.tuile === id),
   regarder: (id) => cam.focus(map.fiches[id].x, map.fiches[id].y, Math.max(cam.zoom, 2)),
   notifier: (genre, titre, texte) => journal.ajouter(genre, titre, texte),
@@ -1757,7 +1760,7 @@ function accidentPossible(): { id: string; region: number } | null {
 /** D357 : chaque jour, depuis quand une réserve est trop haute. */
 function majHautes(): void {
   suivreHautes((jeu.hautes ??= { depuis: {} }), { or: jeu.stocks.or, argile: jeu.stocks.argile, pierre: jeu.stocks.pierre, remedes: jeu.maladie?.remedes ?? 0 },
-    { argile: jeu.capacite("argile"), pierre: jeu.capacite("pierre") }, horloge.jour);
+    { argile: jeu.capacite("argile"), pierre: jeu.capacite("pierre"), ...(jeu.maladie ? { remedes: CUEILLETTE.reserve } : {}) }, horloge.jour);
 }
 /** D357 : l'ennui d'une réserve trop haute peut-il venir maintenant ? Un seul par partie, dès le chapitre 3, jamais pendant le dernier objectif ni la Lune Noire. */
 function hautePossible(): string | null {
@@ -3255,6 +3258,9 @@ function draw(): void {
         if (b.plein && !jeu.pleinSignale) { jeu.pleinSignale = true; journal.ajouter("info", tr("Maisons pleines"), tr(jeu.mode === "libre" || (jeu.mission ?? 1) > 1 ? "Les nouveaux venus dormiront dehors : bâtissez des Maisons." : "Bâtissez des Maisons pour accueillir du monde.")); }
         if (!b.plein) jeu.pleinSignale = false;
         if (b.departs) journal.ajouter("alerte", tr("Des familles fuient la citadelle"), tr("La Terreur fait fuir des habitants."));
+        // AUDIT (30/12) : les morts de faim s'écrivent aussi, comme celles du froid
+        const faim = b.morts - (b.froid ?? 0);
+        if (faim > 0) journal.ajouter("alerte", tr("Morts de faim"), tr(faim > 1 ? "{n} habitants morts de faim ce mois-ci." : "Un habitant est mort de faim ce mois-ci.").replace("{n}", String(faim)));
         if (b.froid) journal.ajouter("alerte", tr("Morts de froid"), tr("{n} sans-abri morts de froid.").replace("{n}", String(b.froid)));
         // audit D42 (Thomas, 2026-12-24) : une alerte nette quand une faction atteint 75 % (à 100 %, elle prend le pouvoir)
         if (dev.actif("influence")) for (const f of ["aristocrates", "miliciens", "clerge"] as const) {

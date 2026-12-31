@@ -75,20 +75,12 @@ test("après le jour des rechutes, un remède protège sa durée ; ensuite la r�
   assert.ok(infecter(m, 1, 71, ctx()));
 });
 
-test("une lande vidée ne donne presque plus rien ; une seule suffit aux 10 remèdes du chapitre 2", () => {
-  const m = maladieNeuve({ landes: [5] }, 0);
-  m.cueillettes[5] = { prochaine: 0 };
-  for (let j = 0; m.landes[5] > 0; j++) avancerMaladie(m, j, ctx());
-  assert.equal(m.landes[5], 0);
-  assert.equal(m.produits, CUEILLETTE.fruits / CUEILLETTE.rapide.use);
-  assert.ok(m.produits >= 10);
-  const avant = m.produits;
-  avancerMaladie(m, 1000, ctx());
-  assert.equal(m.produits, avant + 1, "une lande vidée donne encore un remède de temps en temps");
-  const s = maladieNeuve({ landes: [5] }, 0);
-  s.cueillettes[5] = { prochaine: 0 };
-  avancerMaladie(s, 100, ctx({ occupee: () => true }));
-  assert.equal(s.produits, 0, "des ennemis sur la lande arrêtent la récolte");
+test("Herboristerie : comme un champ, rien en hiver, et la réserve s'arrête à sa limite", () => {
+  const m = maladieNeuve({ landes: [5], cueillettes: [5] }, 0);
+  avancerMaladie(m, 80, ctx({ hiver: true }));
+  assert.equal(m.produits, 0);
+  for (let j = 81; j < 1000; j++) avancerMaladie(m, j, ctx());
+  assert.equal(m.remedes, CUEILLETTE.reserve);
 });
 
 test("chapitre 4 : la maison de soins arrête les morts, pas la contagion", () => {
