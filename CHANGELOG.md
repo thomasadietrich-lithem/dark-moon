@@ -1,5 +1,13 @@
 # Journal des versions
 
+## Prochain export
+- D408 : flocons, feuilles et pétales ne tombent plus sur la brume ni sur les nuages autour de l'île ; ils s'effacent en 0,4 s en y entrant
+- D368 : un lieu se dessine loin de la côte et jamais sur la rivière (STORY TELLING)
+- D365, D367 : plus de ruban « Réveille la bande voisine » ; deux bandes ne s'arrêtent plus sur la même région (TROUPES)
+- D364, D369 à D371 : cabanes de pêcheurs du côté de la citadelle, sillage, virages doux, barques amarrées en hiver (BÂTIMENTS)
+- D378 : deuxième pisteur à 20 or, deuxième artisan à 30 or et 10 briques (EQUILIBRAGE)
+- D388 : la bougie de droite de la lettre au sceau est allumée
+
 ## 0.0.469
 - D328 : la carte change sans recharger la page (plein écran gardé) ; plus d'écran de chargement, le menu s'efface en fondu, un croissant si l'attente dépasse 1,5 s
 - D351, D359, D360, D356 : nouvelle production de remèdes, objectifs raccourcis, bois du « Jour des rechutes », notification « Morts de faim » (NARRATION)

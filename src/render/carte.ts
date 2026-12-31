@@ -533,6 +533,11 @@ export class AnimatedMap {
       const r = this.regionAt(x, y);
       return r === null || !this.hidden.has(r);
     };
+    this.meteo.degage = (x, y) => {
+      if (x < 0 || y < 0 || x >= MW || y >= MH) return false;
+      const r = this.regionAt(x, y);
+      return r !== null && !this.hidden.has(r);
+    };
     this.fx = new FogFx(this.fog.ids, this.fog.noise);
     this.reinitialiser();
     this.ready = true;
