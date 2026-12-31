@@ -1,6 +1,6 @@
 # Journal des versions
 
-## Prochain export
+## 0.0.471
 - D411 : coups critiques (dégâts doublés) et ratés, 6 % de chaque, des deux côtés, avec « Critique ! » et « Raté ! » au-dessus du combat (TROUPES)
 - D417 : squelettes de 4 et 5 crânes plus dangereux (+15 % et +40 % de dégâts) (TROUPES)
 - D366 : barques de pêche qui partent du ponton, sans collision avec les autres barques ni les bâtiments, sillage plus vivant (BÂTIMENTS)
