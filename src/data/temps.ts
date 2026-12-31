@@ -3,7 +3,7 @@
  * sablier validé). Temps bon / moyen / mauvais en jours de jeu, comptés depuis le début de l'objectif (fil EQUILIBRAGE,
  * fiche « Temps attendu par objectif » : 1,2 / 1,7 / 2,5 × la médiane des robots, au moins 25 / 45 / 75).
  * Sable clair jusqu'au bon, ambre jusqu'au moyen, rouge jusqu'au mauvais ; au mauvais : crâne, « Le peuple
- * s'impatiente », +1 Peur tous les 15 jours, −1 étoile.
+ * s'impatiente », +1 Peur tous les 15 jours, −1 étoile en tout, quel que soit le nombre d'objectifs en retard (D412).
  */
 export type Temps = [bon: number, moyen: number, mauvais: number];
 
@@ -74,6 +74,12 @@ export const JOURS_REFERENCE_CAMPAGNE: Record<number, number> = { 1: 370, 2: 420
 export const JOURS_REFERENCE_LIBRE: Record<string, number> = { regence: 580, deux_moities: 410, bouches: 440, pays_perdu: 495, insomnie: 430, course: 470, partage: 425, tour: 500, dette: 530, village: 340, cordeau: 510, porte: 455, fer_morts: 635 };
 export const JOURS_REFERENCE_DEFAUT = 540;
 export const PAS_ETOILE = 0.2;
+/** D412 (Thomas, 2026-12-31) : la durée retire 2 étoiles au plus, et ne s'ajoute pas aux sabliers écoulés. */
+export const DUREE_ETOILES_MAX = 2;
+/** D412 : −1 étoile à partir de ce nombre de morts évitables (avant : dès le premier). */
+export const MORTS_ETOILE = 5;
+/** D412 : −1 étoile par seuil de Peur atteint à la fin (avant : 30, 50, 70). */
+export const PEUR_ETOILES = [40, 60, 80];
 /**
  * Peur qui s'emballe (Thomas, 2026-12-23 : « On retire du jeu cette condition de défaite > La peur doit monter de manière
  * incontrôlable au bout d'un moment », fiche EQUILIBRAGE) : plus de défaite par le temps. Passé EMBALLEMENT_COEF fois la

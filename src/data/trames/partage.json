@@ -1,6 +1,6 @@
 {
  "id": "partage",
- "revision": 4,
+ "revision": 5,
  "famille": "etendre",
  "rythme": "crescendo",
  "titre": "Le partage",
@@ -84,7 +84,7 @@
   },
   {
    "id": "pa_reserve",
-   "texte": "Agrandir la réserve de bois à 80 places, avant de vous étendre",
+   "texte": "Agrandir la réserve de bois jusqu'à 80, avant de vous étendre",
    "categorie": "eco",
    "difficulte": 1,
    "mesure": {
@@ -849,7 +849,7 @@
   "Votre voisin a remesuré son pré, et il sait qu'on l'a trompé. Il a brûlé la récolte plutôt que de vous la laisser.": "Your neighbour measured his meadow again, and knows he was cheated. He burned the crop rather than leave it to you.",
   "L'arpenteur a mesuré les champs devant témoins. Votre voisin vous salue de nouveau, par-dessus la haie.": "The surveyor measured the fields before witnesses. Your neighbour greets you again over the hedge.",
   "Vous avez laissé faire l'arpenteur. Il a vendu ses grands pas à votre voisin, et vous avez perdu un chemin.": "You let the surveyor decide. He sold his long strides to your neighbour, and you lost a path.",
-  "Agrandir la réserve de bois à 80 places, avant de vous étendre": "Enlarge the wood store to 80 places, before you expand",
+  "Agrandir la réserve de bois jusqu'à 80, avant de vous étendre": "Enlarge the wood store to hold 80, before you expand",
   "Lever une taxe d'urgence, pour payer l'arpenteur": "Raise an emergency tax, to pay the surveyor"
  }
 }

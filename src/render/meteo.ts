@@ -9,7 +9,7 @@ import type { Saison } from "../core/calendrier";
 const MW = 1280;
 const MH = 720;
 
-interface Particle { kind: "feuille" | "neige" | "petale" | "aigrette" | "verte"; x: number; y: number; vx: number; vy: number; rot: number; spin: number; size: number; color: string; phase: number; a: number }
+interface Particle { kind: "feuille" | "neige" | "petale" | "aigrette" | "verte"; x: number; y: number; vx: number; vy: number; rot: number; spin: number; size: number; color: string; phase: number; a: number; /** D408 : 0 sous la brume, 1 sur nos terres, glisse doucement */ v: number }
 
 const FEUILLES = ["#e0602a", "#f09a2a", "#c8302a", "#f2c040", "#b8461c", "#e8782a"];
 const PETALES = ["#f0d4e4", "#ffffff", "#f4e2a0", "#e8b8d0"];
@@ -34,6 +34,8 @@ export class Meteo {
   cibles: CiblesMeteo = { pluie: 0, forte: 0, brume: 0 };
   /** C244 (Thomas, 2026-12-19 13 h 46) : la pluie ne tombe que sur les zones découvertes, pas sur la brume. */
   visible: (x: number, y: number) => boolean = () => true;
+  /** D408 : flocons, feuilles et pétales seulement sur nos terres découvertes (ni la brume, ni les nuages hors de l'île). */
+  degage: (x: number, y: number) => boolean = () => true;
   /** Jours de jeu écoulés depuis l'image précédente (0 en pause). */
   djour = 0;
   private E: CiblesMeteo = { pluie: 0, forte: 0, brume: 0 };
@@ -84,6 +86,10 @@ export class Meteo {
       q.x += (q.vx + sway) * dt - vx * dt * 0.25;
       q.y += q.vy * lourd * dt - vy * dt * 0.25;
       q.rot += q.spin * dt;
+      // D408 (Thomas, 31/12, déjà demandé le 19/12, C244) : pas de flocon ni de feuille par-dessus la brume. Ils s'effacent
+      // en 0,4 s en y entrant et reviennent en sortant, sans surgir d'un coup (D212)
+      const cible = this.degage(q.x, q.y) ? 1 : 0;
+      q.v += Math.max(-dt * 2.5, Math.min(dt * 2.5, cible - q.v));
     }
     // une particule d'une saison finie s'efface peu à peu (pas de neige qui traîne en été)
     const w = (q: Particle) => (q.kind === "neige" ? p.hiver : q.kind === "feuille" ? p.automne : q.kind === "petale" ? p.printemps : p.ete);
@@ -189,6 +195,7 @@ export class Meteo {
       color: kind === "feuille" ? FEUILLES[g.int(0, FEUILLES.length - 1)] : kind === "verte" ? VERTES[g.int(0, VERTES.length - 1)] : kind === "petale" ? PETALES[g.int(0, PETALES.length - 1)] : "#ffffff",
       phase: g.next() * 6,
       a: 1,
+      v: 1,
     };
   }
 
@@ -246,7 +253,8 @@ export class Meteo {
    */
   particules(g: CanvasRenderingContext2D): void {
     for (const q of this.parts) {
-      g.globalAlpha = Math.max(0, Math.min(1, q.a));
+      g.globalAlpha = Math.max(0, Math.min(1, q.a)) * q.v;
+      if (g.globalAlpha <= 0.01) continue;
       if (q.kind === "aigrette") {
         // aigrette de pissenlit : un point clair et ses fines soies
         g.strokeStyle = "rgba(255,252,236,0.55)";

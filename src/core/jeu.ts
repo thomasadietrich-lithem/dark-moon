@@ -3,11 +3,12 @@
  * niveaux des bâtiments, influence des trois factions. Logique pure, sans dessin ni hasard.
  * Le temps est celui de l'horloge (jours de jeu) : un chantier se termine quand le jour atteint sa fin.
  */
+import { JOURS_RECENTS, type MortDatee } from "./morts";
 import type { ChoixMoral } from "./moralite";
 import type { SuiviHautes } from "./reserves_hautes";
 import type { RegentId } from "../data/regents";
 import type { SuccesGagne } from "./succes";
-import { JOURS_REFERENCE_DEFAUT, PAS_ETOILE } from "../data/temps";
+import { DUREE_ETOILES_MAX, JOURS_REFERENCE_DEFAUT, MORTS_ETOILE, PAS_ETOILE, PEUR_ETOILES } from "../data/temps";
 import { relevesNeufs, type Releves } from "./releves";
 import { faitsNeufs, type Faits } from "./faits";
 import { etatMeteoNeuf, type EtatMeteo } from "./meteo";
@@ -60,15 +61,13 @@ export function mortsInevitables(options: readonly (readonly unknown[])[], chois
 
 export function etoilesFin(joursJoues: number, peur: number, morts = 0, impatiences = 0, reference = JOURS_REFERENCE_DEFAUT): number {
   let n = 5;
-  // sablier d'objectif (Thomas, 2026-12-22) : −1 étoile par objectif dont le sable s'est écoulé
-  n -= impatiences;
-  // C283 (Thomas, 2026-12-19 17 h 33) : au moins une étoile en moins si des villageois sont morts
-  if (morts > 0) n -= 1;
-  n -= [30, 50, 70].filter((s) => peur >= s).length;
-  // audit 2026-12-23 : durée de référence propre à chaque mission (data/temps), −1 étoile par tranche de 20 % au-delà
-  // D111 (Thomas, 2026-12-25 13 h 40 : « Faut donner un peu plus de temps non ? ») : une marge d'une tranche avant la
-  // première étoile perdue (jusqu'à +20 % sans perte, puis −1 par tranche de 20 %)
-  n -= Math.max(0, Math.floor((joursJoues - reference) / (reference * PAS_ETOILE)));
+  // D412 (Thomas, 2026-12-31, barème trop dur, mesuré sur 84 parties de robot) : quelques morts ne coûtent plus d'étoile
+  if (morts >= MORTS_ETOILE) n -= 1;
+  n -= PEUR_ETOILES.filter((seuil) => peur >= seuil).length;
+  // le retard compte une seule fois : le pire entre les sabliers écoulés (1 étoile en tout) et la durée (2 au plus).
+  // D111 (Thomas, 2026-12-25) : jusqu'à +20 % de la durée de référence sans perte, puis −1 par tranche de 20 %
+  const duree = Math.max(0, Math.floor((joursJoues - reference) / (reference * PAS_ETOILE)));
+  n -= Math.max(Math.min(1, impatiences), Math.min(DUREE_ETOILES_MAX, duree));
   return Math.max(1, Math.min(5, n));
 }
 
@@ -132,7 +131,10 @@ export class Jeu {
   mortsImposes = 0;
   /** D99 : morts par cause (faim et froid, escouade, région tombée, ravages, événement), pour le robot. */
   causesMorts: Record<string, number> = {};
-  compterMorts(cause: string, n: number): void {
+  /** D402 : les morts des 30 derniers jours, datés, pour l'onglet Population. */
+  mortsRecentes: MortDatee[] = [];
+  compterMorts(cause: string, n: number, jour = 0): void {
+    if (n > 0) this.mortsRecentes = [...(this.mortsRecentes ?? []).filter((m) => jour - m.j < JOURS_RECENTS), { j: jour, c: cause, n }];
     if (n > 0) (this.causesMorts ??= {})[cause] = ((this.causesMorts ??= {})[cause] ?? 0) + n;
   }
   /** C493 : morts déjà « réglés » par l'événement des corps, et jour du premier mort de la vague en cours. */

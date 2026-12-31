@@ -30,6 +30,14 @@ export const EXIGENCES: Record<number, Exigence[]> = {
   4: [{ ressources: ["bois"], anneau: 1 }, { ressources: ["nourriture", "elevage"], anneau: 1 }, { ressources: ["argile"], anneau: 1 }, { ressources: ["pierre"], anneau: 2 }, { ressources: ["fer"], anneau: 3 }],
 };
 
+/**
+ * D389, D394 (Thomas, 2026-12-31 : « on commence très souvent au même endroit ») : la règle entière ne laissait que trois à
+ * sept places, presque toutes à l'ouest. Ces régions-ci restent bonnes avec UN seul écart, d'une région seulement : le robot
+ * moyen y gagne autant qu'ailleurs (40 sur 42, contre 41 sur 42 règle entière). Écartées, trop dures : 3 (6 sur 11), 13 (9 sur 13).
+ */
+export const DEPARTS_TOLERES = [25, 28, 38, 42];
+export const ECART_REGLE = { exigence: 1, landes: 1 };
+
 /** Plafonds de l'anneau 1, pour que l'exploration garde son intérêt. */
 export const PLAFONDS = { memeRessource: 2, friches: 2, landesAvant: 3 };
 

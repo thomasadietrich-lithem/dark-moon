@@ -88,9 +88,24 @@ function murs(nom: string, im: HTMLImageElement, m: { x: number; y: number; w: n
   return r;
 }
 
+/**
+ * D364 (Thomas, 2026-12-31 : « les cabanes de pêcheurs sont sur la rive opposée à celle de la citadelle ») : la
+ * citadelle change de région selon le chapitre ; une case de Pêcheurs a une image par côté du lac (case8_2_c5…),
+ * et pecheurs_cotes (batiments.json) dit quelle image sert quelle citadelle. Sans entrée : l'image de base.
+ */
+let citadelleCote = -1;
+export function choisirCitadellePeintures(id: number): void { citadelleCote = id; }
+function suffixeCote(tuile: number): string {
+  const c = (M() as { pecheurs_cotes?: Record<string, Record<string, number[]>> }).pecheurs_cotes?.[tuile];
+  if (!c || citadelleCote < 0) return "";
+  for (const [suf, cits] of Object.entries(c)) if (cits.includes(citadelleCote)) return suf;
+  return "";
+}
+
 /** Nom de l'image d'une case à ressource construite (niveau 1 à 3). */
 export function peintureCase(tuile: number, niveau: number): string | null {
-  const nom = `case${tuile}_${Math.min(3, Math.max(1, niveau))}`;
+  const nom = `case${tuile}_${Math.min(3, Math.max(1, niveau))}`, cote = nom + suffixeCote(tuile);
+  if (cote !== nom && cote in META.images) return cote;
   return nom in META.images ? nom : null;
 }
 
@@ -101,7 +116,8 @@ export function boiteCase(tuile: number): { x: number; y: number; w: number; h: 
 }
 /** C571 : ruine d'une case détruite par le feu (même cadrage que le bâtiment intact), ou null si elle n'existe pas. */
 export function peintureRuine(tuile: number, niveau: number): string | null {
-  const nom = `case${tuile}_${Math.min(3, Math.max(1, niveau))}_ruine`;
+  const base = `case${tuile}_${Math.min(3, Math.max(1, niveau))}`, nom = `${base}_ruine`, cote = `${base}${suffixeCote(tuile)}_ruine`;
+  if (cote !== nom && cote in META.images) return cote;
   return nom in META.images ? nom : null;
 }
 /**
@@ -131,6 +147,11 @@ export function cadreRuine(nom: string): { x: number; y: number; w: number; h: n
  * (maison, champ) et pas seulement dans son rectangle. undefined tant que l'image n'est pas chargée.
  */
 const MASQUES = new Map<string, { l: number; h: number; a: Uint8Array } | null>();
+/** D382 : cadre d'un dessin de bâtiment, en coordonnées de carte. */
+export function cadrePeint(nom: string): { x: number; y: number; w: number; h: number } | null {
+  const m = META.images[nom];
+  return m ? { x: m.x, y: m.y, w: m.w, h: m.h } : null;
+}
 export function peintEn(nom: string, x: number, y: number): boolean | undefined {
   let mq = MASQUES.get(nom);
   const m = META.images[nom];

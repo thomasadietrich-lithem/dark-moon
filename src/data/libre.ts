@@ -13,6 +13,13 @@ export const NIVEAU_PLACE = [1, 2, 3];
 /** Décalage de l'heure de Paris sur le temps universel (heures) : les créneaux tombent aux mêmes heures pour tous. */
 export const DECALAGE_H = 1;
 
+/**
+ * D389, D394 (Thomas, 2026-12-31 : « on commence très souvent au même endroit ») : régions de départ visées à tour de rôle
+ * par les parties du jour, voisines éloignées dans la liste ; graines essayées pour tomber sur la bonne.
+ */
+export const TOUR_DEPARTS = [27, 5, 38, 12, 25, 18, 42, 2, 28, 37];
+export const ESSAIS_DEPART = 48;
+
 /** Durée de vie d'une partie du jour, en heures. */
 export const DUREE_H = 24;
 

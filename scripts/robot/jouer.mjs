@@ -218,8 +218,8 @@ if (controle) {
     if (b.issue === "victoire" && b.etoiles && b.etoiles.n < 5) {
       const e = b.etoiles, pourquoi = [];
       if (e.jours > e.reference * 1.2) pourquoi.push(`durée ${e.jours} jours pour ${e.reference} visés`);
-      if (e.peur >= 30) pourquoi.push(`Peur ${e.peur} à la fin`);
-      if (e.morts > 0) pourquoi.push(`${e.morts} morts (${Object.entries(e.causes ?? {}).map(([k, v]) => `${k} ${v}`).join(", ")})`);
+      if (e.peur >= 40) pourquoi.push(`Peur ${e.peur} à la fin`);
+      if (e.morts >= 5) pourquoi.push(`${e.morts} morts (${Object.entries(e.causes ?? {}).map(([k, v]) => `${k} ${v}`).join(", ")})`);
       if (e.sabliers > 0) pourquoi.push(`${e.sabliers} sablier(s) écoulé(s)`);
       b.defauts.push({ regle: "etoiles", titre: "Gagnée sans toutes les étoiles", bloque: false, detail: `${e.n} étoiles : ${pourquoi.join(" ; ")}.`, jour: b.jours, objectif: "", case: null, fois: 1, capture: null });
     }

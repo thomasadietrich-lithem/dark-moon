@@ -6,7 +6,7 @@
   "depart": { "age": [1, 3], "stocks": { "or": 50, "bois": 30, "nourriture": 30 }, "influence": { "a": 20 }, "peur": 10 },
   "roles": [
     { "id": "avant_poste", "anneau": [1, 2], "possede": true },
-    { "id": "repaire", "anneau": [3, 6], "biomes": ["landes", "friche", "bois", "pre"], "loin_de": "@avant_poste" },
+    { "id": "repaire", "nom": "Le repaire", "anneau": [3, 6], "biomes": ["landes", "friche", "bois", "pre"], "loin_de": "@avant_poste" },
     { "id": "cache", "anneau": [2, 5], "visible": false }
   ],
   "menaces": ["squelettes"],

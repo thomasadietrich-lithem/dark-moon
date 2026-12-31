@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { appliquerFactions, nombreFleches, pointsFaction, pointsPeur } from "../src/core/fleches";
+import { appliquerFactions, bonneNouvelle, nombreFleches, pointsFaction, pointsPeur } from "../src/core/fleches";
 
 test("D332 : une, deux, trois flèches vers le bas valent 5, 12 et au moins 20 points", () => {
   assert.deepEqual([-1, -2, -3].map((v) => pointsFaction(v, 0)), [-5, -12, -20]);
@@ -26,4 +26,15 @@ test("D332 : aucun autre endroit ne calcule l'effet ou les flèches d'un événe
   assert.ok(!/3\.5 \* multAnnee/.test(main));
   assert.equal(main.match(/appliquerFactions\(jeu/g)?.length, 3);
   assert.ok(ui.includes(".repeat(nombreFleches(v))"));
+});
+
+test("D416 : une faction ou la Peur qui monte a une flèche rouge, celle qui baisse une flèche verte, partout", () => {
+  assert.deepEqual([3, 1, -1, -3].map(bonneNouvelle), [false, false, true, true]);
+  const main = readFileSync("src/main.ts", "utf8"), ui = readFileSync("src/ui/evenement.ts", "utf8"), bandeau = readFileSync("src/ui/bandeau.ts", "utf8");
+  assert.ok(ui.includes('${bonneNouvelle(v) ? "ok" : "ko"}'), "fenêtre d'événement");
+  assert.match(ui, /\.evt \.ok\{color:#3f6b2a\}\.evt \.ko\{color:#9b2a1e\}/);
+  assert.ok(bandeau.includes('monte ? "#ff7a5a" : "#a8e08a"'), "jauge de la Peur");
+  // les flèches écrites à la main dans la roue : toujours une hausse, toujours rouge
+  for (const l of main.split("\n").filter((x) => /EMBLEME\.\w+\}<\/span>/.test(x) && /[↗↘]/.test(x))) assert.ok(l.includes('<b style="color:#ff7a66">↗</b>'), l.trim().slice(0, 80));
+  assert.ok(main.includes('tr("Aristocratie")} <b class="mal">'), "impôt exceptionnel");
 });

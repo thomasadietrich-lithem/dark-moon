@@ -1,6 +1,6 @@
 {
  "id": "tour",
- "revision": 3,
+ "revision": 4,
  "famille": "batir",
  "rythme": "grand_projet",
  "titre": "La tour de trop",
@@ -91,7 +91,7 @@
   },
   {
    "id": "to_reserve",
-   "texte": "Agrandir la réserve de bois à 80 places, pour le chantier",
+   "texte": "Agrandir la réserve de bois jusqu'à 80, pour le chantier",
    "categorie": "eco",
    "difficulte": 1,
    "mesure": {
@@ -1125,7 +1125,7 @@
   "Vous avez tué les corbeaux de la tour. Une bande est passée tout près, et rien ne vous a prévenu.": "You killed the crows in the tower. A band passed very close, and nothing warned you.",
   "Les corbeaux de la tour se sont envolés d'un coup. Une heure plus tard, une bande passait, et les portes étaient fermées.": "The crows in the tower all took flight at once. An hour later a band passed by, and the gates were shut.",
   "Vous avez chassé les corbeaux à coups de pierres. Ils se sont posés sur les toits du cimetière.": "You drove off the crows with stones. They have settled on the roofs of the graveyard.",
-  "Agrandir la réserve de bois à 80 places, pour le chantier": "Enlarge the wood store to 80 places, for the works",
+  "Agrandir la réserve de bois jusqu'à 80, pour le chantier": "Enlarge the wood store to hold 80, for the works",
   "Agrandir les Maisons au niveau III, pour loger les charpentiers": "Enlarge the Houses to level III, to house the carpenters",
   "Garder 15 /w ou plus pendant deux mois, pour le feu de la tour": "Keep 15 /w or more for two months, for the fire on the tower"
  }

@@ -6,7 +6,7 @@
  * paint ») : sans image, la colonne disparaît ; le code les reprendra dès qu'un define __GRAVURES__ existe. Le parchemin s'use selon la fiche (usure 0 à 3) :
  * bords plus déchirés, coins arrachés, taches, brûlure, sang.
  */
-import { nombreFleches } from "../core/fleches";
+import { bonneNouvelle, nombreFleches } from "../core/fleches";
 import { PICTO_SOURCE } from "../data/batiments";
 import type { EffetProduction } from "../core/production_abimee";
 import type { EffetMaladie } from "../core/maladie";
@@ -699,9 +699,8 @@ function fx(k: "a" | "m" | "c" | "p", e: Effets): string {
   const v = e[k] ?? 0;
   if (!v) return `<span class="fx vide">·</span>`;
   const monte = v > 0;
-  const bon = k === "p" ? !monte : monte;
   const f = (monte ? "↗" : "↘").repeat(nombreFleches(v));
-  const h = `<span class="fx">${embleme(k)}<b class="${bon ? "ok" : "ko"}">${f}</b></span>`;
+  const h = `<span class="fx">${embleme(k)}<b class="${bonneNouvelle(v) ? "ok" : "ko"}">${f}</b></span>`;
   return nombreFleches(v) > 2 ? h.replace('"fx"', '"fx trois"') : h;
 }
 

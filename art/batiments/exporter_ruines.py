@@ -124,6 +124,9 @@ if __name__ == "__main__":
         taches = [t for t in taches if base.get(t[0]) != next(r.get("ressource") for r in info if r["id"] == t[0])]
     if len(sys.argv) > 1:
         taches = [t for t in taches if t[3] in sys.argv[1:]]
+    # D364 : variante d'une case pour une autre citadelle (pêcheurs du côté de la citadelle du chapitre) : DM_SUFFIXE=_c5
+    if os.environ.get("DM_SUFFIXE"):
+        taches = [t[:3] + (t[3] + os.environ["DM_SUFFIXE"],) for t in taches]
     p = OUT + "ruines.json"
     res = json.load(open(p)) if os.path.exists(p) else {}
     with ProcessPoolExecutor(max(1, (os.cpu_count() or 2) - 1)) as ex:
