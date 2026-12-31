@@ -17,7 +17,7 @@ import { TELEPHONE } from "./data/interface";
 import { modeTelephone, zonesSures } from "./ui/ecran";
 import { installerHabillage } from "./ui/habillage";
 import { dessinerFeu } from "./render/feu";
-import { dessinerBarquesPeche } from "./render/barques_peche";
+import { controleBarques, dessinerBarquesPeche } from "./render/barques_peche";
 import { BARQUES_PECHE, type SchemaBarques } from "./data/barques_peche";
 import { dessinerBrulages, incendierRegion } from "./render/brulage";
 import { Astuces } from "./ui/astuces";
@@ -7159,7 +7159,7 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   if (couche === "sol") {
     const lacs: { id: number; niveau: number; x: number; y: number; port?: [number, number]; repos?: boolean }[] = [];
     for (const [id, b] of jeu.batiments) if (b.id === "pecheurs" && b.niveau > 0 && !map.hidden.has(id)) { const f = map.fiches[id]; lacs.push({ id, niveau: b.niveau, x: f.x, y: f.y, port: portPecheurs(id), repos: jeu.caseArretee(id) }); }
-    if (lacs.length) dessinerBarquesPeche(g, t, lacs, (id, x, y) => map.surEau(x, y) && map.regionAt(x, y) === id, map.largeurCase(), map.nuit, undefined, px);
+    if (lacs.length) dessinerBarquesPeche(g, t, lacs, (id, x, y) => map.surEau(x, y) && map.regionAt(x, y) === id && !map.sousPont(x, y), map.largeurCase(), map.nuit, undefined, px);
   }
   if (couche === "sol") dessinerBrulages(g, t, centre, (id, x, y) => map.regionAt(x, y) === id, map.largeurCase());
   // D382 : petits feux sur les toits de la citadelle quand la Peur est très haute
@@ -8116,6 +8116,9 @@ requestAnimationFrame(draw);
   nuitEssai: (v: number | null) => { nuitEssai = v; },
   /** D366 : essai des façons de naviguer des barques (va_et_vient, ponton, filet_a_deux, mouillage). */
   barques: (s: SchemaBarques) => { BARQUES_PECHE.schema = s; },
+  /** D366 : contrôle des barques (schéma ponton) sur toutes les régions de pêche de la carte, au niveau n. */
+  controleBarques: (n: number) => controleBarques(map.fiches.filter((f) => f.ressource === "peche").map((f) => ({ id: f.id, niveau: n, x: f.x, y: f.y, port: portPecheurs(f.id) })),
+    (id, x, y) => map.surEau(x, y) && map.regionAt(x, y) === id && !map.sousPont(x, y), map.largeurCase(), (x, y) => map.sousPont(x, y)),
   /** D382 : allume l'essai des petits feux de Peur (vidéo pour Thomas). */
   feuxPeur: (oui: boolean) => { FEUX_PEUR.actif = oui; },
   /** D397 : régions dont aucune place de lieu n'évite les trois niveaux du bâtiment peint (contrôle). */

@@ -6,7 +6,8 @@ import { BARQUES_PECHE as B, type SchemaBarques } from "../data/barques_peche";
 import { dessinerZzz } from "./troupes";
 
 type Ctx = CanvasRenderingContext2D;
-const points = new Map<number, [number, number][]>();
+// clé : région et centre (une autre carte a d'autres lacs sous le même numéro de région)
+const points = new Map<string, [number, number][]>();
 
 function hache(a: number, b: number): number {
   let h = (a * 374761393 + b * 668265263) | 0;
@@ -25,7 +26,7 @@ function tourne(a0: number, a1: number, u: number): number {
 
 /** Points de passage : de l'eau de la région, pas trop près de la rive. */
 function passages(id: number, cx: number, cy: number, rayon: number, eau: (x: number, y: number) => boolean): [number, number][] {
-  const deja = points.get(id);
+  const cle = `${id}:${Math.round(cx)}:${Math.round(cy)}`, deja = points.get(cle);
   if (deja) return deja;
   const pts: [number, number][] = [];
   const loinDeLaRive = (x: number, y: number) => eau(x, y) && eau(x + 5, y) && eau(x - 5, y) && eau(x, y + 5) && eau(x, y - 5);
@@ -33,7 +34,7 @@ function passages(id: number, cx: number, cy: number, rayon: number, eau: (x: nu
     const x = cx + (hache(id, k * 2) * 2 - 1) * rayon * 1.3, y = cy + (hache(id, k * 2 + 1) * 2 - 1) * rayon * 1.3;
     if (loinDeLaRive(x, y)) pts.push([x, y]);
   }
-  points.set(id, pts);
+  points.set(cle, pts);
   return pts;
 }
 
@@ -66,10 +67,18 @@ function position(pts: [number, number][], id: number, b: number, t: number): { 
   return { x: pts[0][0], y: pts[0][1], a: 0, halte: 0, rame: 0 };
 }
 
-function barque(g: Ctx, x: number, y: number, a: number, rame: number, halte: number, t: number, nuit: number, graine: number, mode: "filet" | "aucun" | "ligne" = "filet", prise = 0): void {
+function barque(g: Ctx, x: number, y: number, a: number, rame: number, halte: number, t: number, nuit: number, graine: number, mode: "filet" | "aucun" | "ligne" = "filet", prise = 0, trace = false): void {
   const L = B.longueur, W = B.largeur;
-  // sillage quand elle avance, ronds dans l'eau quand elle relève le filet
+  // vague d'étrave : un croissant d'écume devant la proue, qui gonfle à chaque coup de rame
   if (rame > 0.05) {
+    const p = 0.6 + 0.4 * Math.sin(t * 5 + graine);
+    g.save(); g.translate(x, y); g.rotate(a);
+    g.strokeStyle = `rgba(238,246,250,${0.55 * rame * p})`; g.lineWidth = 0.5;
+    g.beginPath(); g.ellipse(L * 0.5, 0, 0.9 + 0.5 * p, W * 0.75, 0, -1.25, 1.25); g.stroke();
+    g.restore();
+  }
+  // sillage quand elle avance (dans son repère, si la trace dans l'eau n'est pas dessinée), ronds quand elle relève le filet
+  if (rame > 0.05 && !trace) {
     // D369 (Thomas, 31/12 : « les vagues à l'arrière… moins figées, voir défiler ») : des rides en V qui naissent à la
     // poupe, s'éloignent vers l'arrière en s'ouvrant et s'effacent ; un remous d'écume à chaque coup de rame
     g.save();
@@ -139,13 +148,92 @@ function barque(g: Ctx, x: number, y: number, a: number, rame: number, halte: nu
   g.restore();
 }
 
-/** D366 ponton : part du hameau, pêche au large, revient décharger. */
-function positionPonton(pts: [number, number][], port: [number, number], id: number, b: number, t: number) {
-  const spot = pts[Math.floor(hache(id * 7 + b, 3) * pts.length)];
+/**
+ * D366, choix B (Thomas, 31/12 : « Barques B mais attention aux collisions ») : chaque barque a sa place au ponton et son
+ * coin de pêche à elle. Les places sont côte à côte, assez écartées pour les rames ; les coins sont pris en éventail dans
+ * le même ordre que les places, si bien que deux routes ne se croisent jamais ; une route ne passe que sur l'eau libre.
+ */
+interface Plan { quai: [number, number][]; coin: [number, number][]; aller: number[] }
+const plans = new Map<string, Plan>();
+/** L'eau de la carte vient de changer (variation, chargement) : trajets à recalculer. */
+export function oublierBarques(): void { points.clear(); plans.clear(); }
+/** Distance minimale entre deux barques, centre à centre (coque + rames de chaque bord). */
+export const ECART_BARQUES = 6.5;
+function libre(eau: (x: number, y: number) => boolean, x: number, y: number, m = B.longueur * 0.5 + 1): boolean {
+  if (!eau(x, y)) return false;
+  for (let k = 0; k < 8; k++) if (!eau(x + Math.cos((k * Math.PI) / 4) * m, y + Math.sin((k * Math.PI) / 4) * m)) return false;
+  return true;
+}
+/** Le bout d'une route, passé les premiers `d` (les barques quittent le quai en éventail). */
+function queue(p: [number, number], q: [number, number], d: number): [number, number] {
+  const l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+  return l <= d ? q : [p[0] + ((q[0] - p[0]) * d) / l, p[1] + ((q[1] - p[1]) * d) / l];
+}
+function routeLibre(eau: (x: number, y: number) => boolean, p: [number, number], q: [number, number]): boolean {
+  const d = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(2, Math.ceil(d / 2));
+  for (let i = 1; i < n; i++) { const u = i / n; if (!libre(eau, p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u)) return false; }
+  return true;
+}
+function planPonton(id: number, n: number, pts: [number, number][], port: [number, number], cx: number, cy: number, eau: (x: number, y: number) => boolean): Plan {
+  const cle = `${id}:${n}:${Math.round(cx)}:${Math.round(cy)}:${Math.round(port[0])}:${Math.round(port[1])}`, deja = plans.get(cle);
+  if (deja) return deja;
+  // axe du ponton vers le large, et sa perpendiculaire le long de la rive
+  let ax = cx - port[0], ay = cy - port[1];
+  const l = Math.hypot(ax, ay) || 1; ax /= l; ay /= l;
+  const nx = -ay, ny = ax;
+  // places au quai : les points d'eau libre les plus proches du hameau, écartés de la largeur de deux barques
+  const libres: [number, number][] = [];
+  for (let dy = -34; dy <= 34; dy += 1.5) for (let dx = -34; dx <= 34; dx += 1.5) {
+    const x = port[0] + dx, y = port[1] + dy;
+    if (dx * dx + dy * dy <= 34 * 34 && libre(eau, x, y)) libres.push([x, y]);
+  }
+  libres.sort((u, v) => Math.hypot(u[0] - port[0], u[1] - port[1]) - Math.hypot(v[0] - port[0], v[1] - port[1]));
+  const quai: [number, number][] = [];
+  for (const q of libres) { if (quai.length >= n) break; if (quai.every((o) => Math.hypot(o[0] - q[0], o[1] - q[1]) >= ECART_BARQUES)) quai.push(q); }
+  if (!quai.length) return (plans.set(cle, { quai: [], coin: [], aller: [] }), plans.get(cle)!);
+  // dans l'ordre de la rive : de gauche à droite vu du large
+  quai.sort((u, v) => ((u[0] - port[0]) * nx + (u[1] - port[1]) * ny) - ((v[0] - port[0]) * nx + (v[1] - port[1]) * ny));
+  // coins de pêche : loin du ponton, en éventail, écartés entre eux, atteignables en ligne droite
+  const cand = pts.filter((p) => Math.hypot(p[0] - port[0], p[1] - port[1]) > 14)
+    .map((p) => ({ p, ang: Math.atan2((p[0] - port[0]) * nx + (p[1] - port[1]) * ny, (p[0] - port[0]) * ax + (p[1] - port[1]) * ay) }))
+    .sort((u, v) => u.ang - v.ang);
+  const coin: [number, number][] = [];
+  for (let b = 0; b < quai.length; b++) {
+    // dans l'ordre des places : la barque de gauche pêche à gauche
+    const vise = cand.length ? (b + 0.5) / quai.length * cand.length : 0;
+    const ordre = cand.map((c, i) => ({ c, i })).sort((u, v) => Math.abs(u.i - vise) - Math.abs(v.i - vise));
+    const pris = ordre.find(({ c }) => routeLibre(eau, quai[b], c.p)
+      && quai.every((o, j) => j === b || distSegPoint(quai[b], c.p, o) >= ECART_BARQUES)
+      && coin.every((o, j) => !croise(quai[j], o, quai[b], c.p) && Math.hypot(o[0] - c.p[0], o[1] - c.p[1]) >= ECART_BARQUES * 1.5
+        && distSegSeg(queue(quai[j], o, 10), o, queue(quai[b], c.p, 10), c.p) >= ECART_BARQUES));
+    coin.push(pris ? pris.c.p : quai[b]); // aucun coin possible : elle reste au quai
+  }
+  const aller = coin.map((c, b) => Math.atan2(c[1] - quai[b][1], c[0] - quai[b][0]));
+  const plan = { quai, coin, aller };
+  plans.set(cle, plan);
+  return plan;
+}
+function distSegPoint(a: [number, number], b: [number, number], p: [number, number]): number {
+  const vx = b[0] - a[0], vy = b[1] - a[1], l2 = vx * vx + vy * vy || 1;
+  const u = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / l2));
+  return Math.hypot(a[0] + vx * u - p[0], a[1] + vy * u - p[1]);
+}
+function distSegSeg(a: [number, number], b: [number, number], c: [number, number], d: [number, number]): number {
+  if (croise(a, b, c, d)) return 0;
+  return Math.min(distSegPoint(a, b, c), distSegPoint(a, b, d), distSegPoint(c, d, a), distSegPoint(c, d, b));
+}
+function croise(a: [number, number], b: [number, number], c: [number, number], d: [number, number]): boolean {
+  const o = (p: [number, number], q: [number, number], r: [number, number]) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+  return o(a, b, c) !== o(a, b, d) && o(c, d, a) !== o(c, d, b);
+}
+/** D366 ponton : part de sa place au quai, pêche à son coin, revient décharger à sa place. */
+function positionPonton(plan: Plan, id: number, b: number, t: number) {
+  const port = plan.quai[b], spot = plan.coin[b], a = plan.aller[b];
+  if (!port) return null;
   const d = Math.hypot(spot[0] - port[0], spot[1] - port[1]), route = d / B.vitesse;
+  if (d < 1) return { x: port[0], y: port[1], a, halte: -2, rame: 0 };
   const tour = route * 2 + B.peche + B.decharge;
   let r = (t + hache(id, b + 51) * tour) % tour;
-  const a = Math.atan2(spot[1] - port[1], spot[0] - port[0]);
   const glisse = (p: [number, number], q: [number, number], u: number) => { const s2 = u * u * (3 - 2 * u); return [p[0] + (q[0] - p[0]) * s2, p[1] + (q[1] - p[1]) * s2]; };
   if (r < route) { const u = r / route, [x, y] = glisse(port, spot, u); return { x, y, a, halte: -1, rame: Math.min(1, u * 4, (1 - u) * 4) }; }
   r -= route;
@@ -154,6 +242,41 @@ function positionPonton(pts: [number, number][], port: [number, number], id: num
   if (r < route) { const u = r / route, [x, y] = glisse(spot, port, u); return { x, y, a: a + Math.PI, halte: -1, rame: Math.min(1, u * 4, (1 - u) * 4) }; }
   r -= route;
   return { x: port[0], y: port[1], a: tourne(a + Math.PI, a, (r / B.decharge - 0.4) / 0.6), halte: -2, rame: 0 };
+}
+
+/**
+ * D366 (Thomas, 31/12 : « améliore les vagues ») : la trace que la barque laisse dans l'eau. On repasse par ses positions
+ * des dernières secondes : chaque ride reste où elle est née, s'ouvre en V et pâlit pendant que la barque s'éloigne,
+ * et suit la courbe de sa route quand elle tourne. Une traînée d'écume relie la poupe aux rides les plus fraîches.
+ */
+function sillage(g: Ctx, ou: (t: number) => { x: number; y: number; a: number; rame: number }, t: number, graine: number): void {
+  const W = B.largeur, L = B.longueur, pas = B.pasSillage, n = B.ridesSillage;
+  const ph = (t / pas) % 1, t0 = t - ph * pas; // les rides naissent à des instants fixes : elles ne glissent pas
+  const ecume: [number, number, number][] = [];
+  g.save();
+  for (let k = 0; k <= n; k++) {
+    const tk = t0 - k * pas, p = ou(tk);
+    if (p.rame < 0.05) continue;
+    const age = (t - tk) / (pas * (n + 1)), f = Math.max(0, 1 - age) * p.rame;
+    if (f < 0.02) continue;
+    const cx = p.x - Math.cos(p.a) * L * 0.5, cy = p.y - Math.sin(p.a) * L * 0.5;
+    if (k < 4) ecume.push([cx, cy, f]);
+    const o = W * (0.5 + age * 2.4), nx = -Math.sin(p.a), ny = Math.cos(p.a), bx = -Math.cos(p.a), by = -Math.sin(p.a);
+    g.lineWidth = 0.35 + 0.35 * (1 - age);
+    g.strokeStyle = `rgba(226,238,244,${(0.6 * f * Math.min(1, age * 8 + 0.2)).toFixed(3)})`;
+    for (const sg of [-1, 1]) {
+      const x0 = cx + nx * sg * o * 0.6, y0 = cy + ny * sg * o * 0.6, x1 = cx + nx * sg * o + bx * (1.5 + age * 2), y1 = cy + ny * sg * o + by * (1.5 + age * 2);
+      g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x0 + nx * sg * o * 0.25, y0 + ny * sg * o * 0.25, x1, y1); g.stroke();
+    }
+  }
+  if (ecume.length > 1) {
+    g.lineCap = "round";
+    for (let i = 1; i < ecume.length; i++) {
+      g.strokeStyle = `rgba(240,248,250,${(0.4 * ecume[i][2]).toFixed(3)})`; g.lineWidth = 0.9 * (1 - i / ecume.length) + 0.3;
+      g.beginPath(); g.moveTo(ecume[i - 1][0], ecume[i - 1][1]); g.lineTo(ecume[i][0], ecume[i][1]); g.stroke();
+    }
+  }
+  g.restore();
 }
 
 /** D366 filet à deux : la paire va au large côte à côte, s'écarte filet tendu, le referme, rentre. */
@@ -209,10 +332,11 @@ export function dessinerBarquesPeche(g: Ctx, t: number, regions: { id: number; n
     }
     for (let b = 0; b < n; b++) {
       if (schema === "ponton") {
-        const p = positionPonton(pts, port, r.id, b, t);
-        // au ponton, les barques se rangent côte à côte
-        const dx = p.halte === -2 ? Math.cos(p.a + 1.57) * (b - n / 2) * 3.4 : 0, dy = p.halte === -2 ? Math.sin(p.a + 1.57) * (b - n / 2) * 3.4 : 0;
-        barque(g, p.x + dx, p.y + dy, p.a, p.rame, p.halte, t, nuit, r.id * 13 + b);
+        const plan = planPonton(r.id, n, pts, port, r.x, r.y, (x, y) => eau(r.id, x, y));
+        const p = positionPonton(plan, r.id, b, t);
+        if (!p) continue; // pas de place au quai pour elle : le lac est trop petit pour toutes
+        sillage(g, (u) => positionPonton(plan, r.id, b, u)!, t, r.id * 13 + b);
+        barque(g, p.x, p.y, p.a, p.rame, p.halte, t, nuit, r.id * 13 + b, "filet", 0, true);
       } else if (schema === "mouillage") {
         const q = pts[(b * 5 + r.id) % pts.length], a = hache(r.id, b) * Math.PI * 2 + Math.sin(t * 0.15 + b) * 0.25;
         const cyc = B.prise * (0.7 + 0.6 * hache(r.id * 3, b)), u = ((t + hache(r.id, b + 9) * cyc) % cyc) / cyc;
@@ -224,4 +348,37 @@ export function dessinerBarquesPeche(g: Ctx, t: number, regions: { id: number; n
       }
     }
   }
+}
+
+/**
+ * D366, contrôle : sur `duree` secondes, aucune barque hors de l'eau libre ni trop près d'une autre (schéma ponton).
+ * Renvoie les défauts trouvés (région, temps, raison).
+ */
+export function controleBarques(regions: { id: number; niveau: number; x: number; y: number; port?: [number, number] }[], eau: (id: number, x: number, y: number) => boolean, rayon: number, hors: (x: number, y: number) => boolean = () => false, duree = 240): { id: number; t: number; quoi: string }[] {
+  const defauts: { id: number; t: number; quoi: string }[] = [];
+  for (const r of regions) {
+    const e = (x: number, y: number) => eau(r.id, x, y);
+    const pts = passages(r.id, r.x, r.y, rayon, e);
+    if (pts.length < 3) continue;
+    const n = B.parNiveau[Math.max(0, Math.min(B.parNiveau.length - 1, r.niveau - 1))];
+    const plan = planPonton(r.id, n, pts, r.port ?? pts[0], r.x, r.y, e);
+    const vu = new Set<string>();
+    if (plan.quai.length < n) defauts.push({ id: r.id, t: 0, quoi: `info : ${plan.quai.length} barques sur ${n} (lac trop petit)` });
+    const immobiles = plan.coin.filter((c, b) => c === plan.quai[b]).length;
+    if (immobiles) defauts.push({ id: r.id, t: 0, quoi: `info : ${immobiles} barques restent au quai` });
+    for (let t = 0; t < duree; t += 0.25) {
+      const ps = Array.from({ length: plan.quai.length }, (_, b) => positionPonton(plan, r.id, b, t)!);
+      ps.forEach((p, b) => {
+        const k = `${b}`;
+        const bouts = [[p.x, p.y], [p.x + Math.cos(p.a) * B.longueur * 0.5, p.y + Math.sin(p.a) * B.longueur * 0.5], [p.x - Math.cos(p.a) * B.longueur * 0.5, p.y - Math.sin(p.a) * B.longueur * 0.5]];
+        if (!vu.has("t" + k) && bouts.some(([x, y]) => !e(x, y))) { vu.add("t" + k); defauts.push({ id: r.id, t, quoi: `barque ${b} hors de l'eau` }); }
+        if (!vu.has("h" + k) && hors(p.x, p.y)) { vu.add("h" + k); defauts.push({ id: r.id, t, quoi: `barque ${b} sous un pont ou sur la glace` }); }
+        for (let c = b + 1; c < ps.length; c++) {
+          const q = ps[c];
+          if (!vu.has(`c${b}-${c}`) && Math.hypot(p.x - q.x, p.y - q.y) < ECART_BARQUES * 0.9) { vu.add(`c${b}-${c}`); defauts.push({ id: r.id, t, quoi: `barques ${b} et ${c} se touchent` }); }
+        }
+      });
+    }
+  }
+  return defauts;
 }

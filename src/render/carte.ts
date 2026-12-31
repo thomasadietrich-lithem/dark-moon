@@ -12,6 +12,7 @@ import { calquesFoyer, dessinerFoyer, FONDU_PURIFIE, type FoyerVu } from "./foye
 import { CarteGL } from "./carte_gl";
 import { BRASERO_FX, dessinerFeuBrasero, haloFixe, poserFonte, poserHalo, vacille } from "./brasero_fx";
 import { TOUR_FX } from "../data/tour_guet";
+import { oublierBarques } from "./barques_peche";
 import { CANOPEE, EAU, EMPLACEMENTS, FICHES, GLACE, PONTS, REGIONS, ROUTES, ROUTES_GROUPES, ROUTES_PEINTES, SOLS } from "./ile";
 declare const __BRASERO__: {
   meta: {
@@ -555,6 +556,8 @@ export class AnimatedMap {
   private eauBase?: HTMLImageElement;
   private glaceBase?: HTMLImageElement;
   private ponts: [number, number][] = PONTS;
+  /** D366 : un point est-il sous un pont (barques) ? */
+  sousPont(x: number, y: number): boolean { return this.ponts.some(([px, py]) => (px - x) ** 2 + (py - y) ** 2 < 15 * 15); }
   private appliquerEau(eau: HTMLImageElement, glace: HTMLImageElement, ponts: [number, number][]): void {
     this.ponts = ponts;
     const c = canvas(MW, MH);
@@ -566,6 +569,7 @@ export class AnimatedMap {
     const wd = g.getImageData(0, 0, MW, MH).data;
     this.eau = new Uint8Array(MW * MH);
     oublierPlaces();
+    oublierBarques();
     for (let i = 0; i < MW * MH; i++) this.eau[i] = wd[i * 4] >= 76 ? 1 : 0;
     // liaisons par la terre : on compte les points de frontière hors de l'eau, puis on ajoute les ponts
     const terre = new Map<number, number>(), bord = new Map<number, number>();
