@@ -3374,11 +3374,10 @@ function revelerParGain(id: number): void {
   map.ouvrirFermee(id);
 }
 
-function envoyerEclaireur(k: string): void {
-  const enRoute = new Set([...jeu.chantiers.filter((c) => c.type === "decouverte").map((c) => c.tuile), ...map.fouilles()]);
+/** Région que l'Éclaireur montrerait pour cette ressource (le robot d'essai lit la même : jamais un deuxième calcul à côté). */
+function cibleEclaireur(k: string): number | null {
   // D414 (Thomas, 31/12 : « la cellule la plus proche du territoire, pas de la citadelle ») : la distance se compte en
   // régions jusqu'à la plus proche de nos terres, puis à vol d'oiseau jusqu'à son centre
-  const cit = map.fiches[map.citadelle];
   const terres = [map.citadelle, ...[...map.statuts].filter(([, s]) => s === "possede").map(([id]) => id)];
   // nombre de régions à traverser depuis nos terres (à pied ou par un pont)
   const pas = new Map<number, number>(terres.map((t) => [t, 0]));
@@ -3397,6 +3396,13 @@ function envoyerEclaireur(k: string): void {
     const d = distTerres(f);
     if (d < dMin) { dMin = d; meilleure = f.id; }
   }
+  return meilleure;
+}
+
+function envoyerEclaireur(k: string): void {
+  const enRoute = new Set([...jeu.chantiers.filter((c) => c.type === "decouverte").map((c) => c.tuile), ...map.fouilles()]);
+  const cit = map.fiches[map.citadelle];
+  const meilleure = cibleEclaireur(k);
   // D261 : la ressource s'appelle « armes », mais la région cherchée est un gisement de fer
   const nom = tr(k === "fer" ? "Fer" : NOM_STOCK[k as Stock]).toLowerCase();
   if (meilleure === null) { toast(tr("Aucune région de {r} connue.").replace("{r}", nom)); return; }
@@ -8109,6 +8115,7 @@ requestAnimationFrame(draw);
   camera: () => cam,
   horloge: () => horloge,
   eclaireur: (k: string) => envoyerEclaireur(k),
+  cibleEclaireur: (k: string) => cibleEclaireur(k),
   cam: () => cam,
   menu: () => menu,
   arbre: () => arbre,
