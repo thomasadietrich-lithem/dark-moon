@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S05: Scenario = {
  "id": "s05",
- "revision": 84,
+ "revision": 85,
  "campagne": "La Lune Noire",
  "mission": 5,
  "titre": "La Lune Noire",
@@ -14,10 +14,10 @@ export const S05: Scenario = {
   "or": 60,
   "bois": 25,
   "nourriture": 30,
-  "argile": 20,
+  "argile": 0,
   "pierre": 0,
   "note": "Âge III, citadelle III (fin de la mission 4). Pierre 0 au départ (Thomas, 9 h 30). Prix des âges de Thomas (2026-12-20 10 h 32, démo 0.0.257) : II 15 or + 15 bois ; III 40 or + 10 briques ; IV 70 or + 10 pierre ; V 110 or + 5 fer. Cases par défaut 4/6/8/10.",
-  "note_briques": "Thomas, 2026-12-24 16 h 55 (D86) : « Donne de la brique au début du scénario 5. Sinon on peut pas faire le premier objectif depuis le changement de coût. » 20 briques = 5 braseros à 4 briques. Remplace pour ce chapitre la règle du 2026-12-20 9 h 28 (briques à 0) ; pierre et fer partent toujours de 0.",
+  "note_briques": "ANNULÉ le 2026-12-31 (D415, « Ok » de Thomas à 14 h 37) : 0 brique au départ, le brasero coûte 10 bois et 5 or partout. Révision 84 gardée exprès : la changer change le calendrier des événements. Avant : Thomas, 2026-12-24 16 h 55 (D86) : « Donne de la brique au début du scénario 5. Sinon on peut pas faire le premier objectif depuis le changement de coût. » 20 briques = 5 braseros à 4 briques. Remplace pour ce chapitre la règle du 2026-12-20 9 h 28 (briques à 0) ; pierre et fer partent toujours de 0.",
   "note_depart": "Thomas, 2026-12-20 19 h 57 : base de niveau III plus large (forêt, viande, argilière), moins de ressources au départ, plus de stockage de nourriture, et des gens qui ont peur rejoignent la citadelle pour pousser à loger. Or 80→60, bois 40→25, nourriture 40→30."
  },
  "base_depart": {
@@ -100,7 +100,7 @@ export const S05: Scenario = {
     "construction",
     "choix"
    ],
-   "delai_jours": 165,
+   "delai_jours": 162,
    "si_manque": {
     "peur": 5,
     "titre": "La rumeur s'étend",
@@ -109,7 +109,7 @@ export const S05: Scenario = {
    "date_limite": {
     "mois": 12,
     "jour": 1,
-    "note": "Thomas, 2026-12-21 18 h 22 : « avant décembre plutôt que date limite ». Départ le 19 juin : 165 jours jusqu'au 1er décembre. La barre affiche les jours restants."
+    "note": "Thomas, 2026-12-21 18 h 22 : « avant décembre plutôt que date limite ». Départ le 19 juin : 162 jours jusqu'au 1er décembre (mois de 30 jours ; D418 : 165 finissait le 4). La barre affiche les jours restants."
    }
   },
   {
@@ -957,261 +957,289 @@ export const S05: Scenario = {
    "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
   },
   {
-   "id": "chiens",
-   "t": "Les chiens hurlent",
-   "th": "mil",
+   "id": "loyer",
+   "t": "Le loyer des veuves",
+   "th": "nob",
    "ty": "F",
+   "tx": "Trois veuves de soldats ne peuvent plus payer leur loyer. Dame Ysolde, à qui appartiennent leurs maisons, veut les chasser avant la nuit noire.",
    "an": [
     5,
     5
    ],
-   "tx": "Depuis trois nuits, tous les chiens hurlent vers la lande. Personne ne dort plus.",
+   "gravure": "ari_blason",
    "o": [
     [
-     "Doubler les rondes",
-     {
-      "nou": 5
-     },
-     {
-      "m": 1
-     },
-     {
-      "retour": {
-       "jours": [
-        30,
-        45
-       ],
-       "texte": "Vos rondes ont trouvé des traces de pas autour des murs. Les chiens ont arrêté de hurler la nuit suivante."
-      }
-     }
-    ],
-    [
-     "Faire bénir les chenils",
-     {
-      "or": 4
-     },
-     {
-      "c": 1
-     },
-     {
-      "retour": {
-       "jours": [
-        30,
-        45
-       ],
-       "texte": "Le prêtre Odon a béni les chenils. Les chiens ne hurlent plus, mais ils refusent de sortir la nuit."
-      }
-     }
-    ],
-    [
-     "Faire taire les chiens",
+     "Chasser les veuves contre une part du loyer",
      {},
      {
+      "a": 2,
       "p": 1
      },
      {
+      "gain": {
+       "or": 12
+      },
+      "role": "dur",
       "retour": {
+       "texte": "Vos hommes ont chassé les trois veuves. Dame Ysolde a loué leurs maisons à ses cousins.",
        "jours": [
-        30,
-        45
-       ],
-       "texte": "Vous avez fait taire les chiens. Un voleur en a profité, et aucun d'eux n'a aboyé.",
-       "gain": {
-        "or": -3
-       }
+        15,
+        30
+       ]
       }
      }
-    ]
-   ],
-   "gravure": "mil_garde"
-  },
-  {
-   "id": "noye",
-   "t": "Le noyé du lac",
-   "th": "rel",
-   "ty": "F",
-   "an": [
-    5,
-    5
-   ],
-   "tx": "Les pêcheurs ont remonté un noyé que personne ne connaît. Il porte une lune noire cousue sur la manche.",
-   "o": [
+    ],
     [
-     "Le brûler selon le rite",
+     "Payer le loyer des trois veuves",
      {
-      "bois": 4
+      "or": 8
      },
      {
-      "c": 1
+      "a": 1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Vous avez payé le loyer des trois veuves. Dame Ysolde vous a demandé si vous payiez aussi le mois prochain.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
-     "L'enterrer sans bruit",
-     {},
-     {}
-    ],
-    [
-     "Le rendre au lac",
-     {},
+     "Laisser le capitaine Gautier garder leurs portes",
      {},
      {
-      "mystere": {
-       "issues": [
-        {
-         "effets": {
-          "p": 1
-         },
-         "texte": "Le noyé est revenu trois fois contre les barques. Les pêcheurs ne sortent plus seuls.",
-         "jours": [
-          6,
-          10
-         ]
-        },
-        {
-         "effets": {},
-         "gain": {
-          "nourriture": 6
-         },
-         "texte": "Au matin, les filets sont pleins : les poissons étaient venus au corps. Les pêcheurs les ont vendus sans dire d'où ils venaient."
-        }
-       ],
-       "note": "Thomas, 2026-12-21 18 h 45 : « on avait prévu de mettre quelques ? en impact ». Option à effet caché : la fenêtre montre « ? » à la place des effets ; au choix, le jeu tire l'une des issues (chance égale), puis une notification dit ce qui s'est passé.",
+      "m": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Les soldats du capitaine Gautier ont gardé la porte des trois veuves. Ils disent maintenant que ces maisons sont à eux.",
        "jours": [
-        1,
-        2
+        15,
+        30
        ]
       }
      }
     ]
    ],
-   "gravure": "claude/maquettes_menus/parchemins_s01/g_peu_pecheur.png"
+   "note": "D419 (Thomas, 2026-12-31 17 h 30 : « Ok pour les événement ») : chaque choix fait monter une faction. Remplace « Les chiens hurlent »."
   },
   {
-   "id": "veillee",
-   "t": "La veillée des pêcheurs",
-   "th": "peu",
+   "id": "dons",
+   "t": "Les dons de la peur",
+   "th": "foi",
    "ty": "F",
+   "tx": "Le prêtre Odon dit que la nuit noire punira ceux qui ne donnent rien au temple. Des paysans lui apportent leur blé d'hiver.",
    "an": [
     5,
     5
    ],
-   "tx": "Les pêcheurs veulent allumer un grand feu au bord du lac et chanter jusqu'à l'aube, pour montrer à la nuit qu'ils ne la craignent pas.",
+   "gravure": "cle_offrande",
    "o": [
     [
-     "Fournir le /w du feu",
+     "Partager le blé avec le temple",
+     {},
      {
-      "bois": 6
+      "c": 2,
+      "p": 1
      },
      {
-      "p": -1
-     },
-     {
+      "gain": {
+       "nourriture": 12
+      },
+      "role": "dur",
       "retour": {
+       "texte": "Vous avez partagé le blé des paysans avec le temple. Ces familles mangent maintenant leurs semences.",
        "jours": [
-        30,
-        45
-       ],
-       "texte": "Le grand feu des pêcheurs s'est vu de tout le lac. Une barque perdue a retrouvé la rive, avec deux survivants.",
-       "gain": {
-        "population": 2
-       }
+        15,
+        30
+       ]
       }
      }
     ],
     [
-     "Leur laisser la soirée, sans /w",
-     {},
-     {},
+     "Payer le temple pour qu'il rende le blé",
      {
+      "or": 8
+     },
+     {
+      "c": 1
+     },
+     {
+      "role": "neutre",
       "retour": {
+       "texte": "Le prêtre Odon a rendu le blé aux paysans. Il raconte que l'idée vient de lui.",
        "jours": [
-        30,
-        45
-       ],
-       "texte": "Les pêcheurs ont brûlé leurs vieilles barques pour faire leur feu. Ils ont chanté jusqu'à l'aube."
+        15,
+        30
+       ]
       }
      }
     ],
     [
-     "Interdire le feu au bord du lac",
+     "Laisser le temple garder les dons",
      {},
      {
-      "m": 1
+      "c": 3
      },
      {
+      "role": "pire",
       "retour": {
+       "texte": "Le temple a gardé le blé des paysans. Les familles qui n'avaient rien à donner n'osent plus sortir de chez elles.",
        "jours": [
-        30,
-        45
-       ],
-       "texte": "Vous avez interdit le feu des pêcheurs. Ils ont veillé dans le noir, et l'un d'eux a disparu avant l'aube."
+        15,
+        30
+       ]
       }
      }
     ]
    ],
-   "gravure": "peu_sanslogis"
+   "note": "D419 (Thomas, 2026-12-31 17 h 30 : « Ok pour les événement ») : chaque choix fait monter une faction. Remplace « Le noyé du lac »."
   },
   {
-   "id": "conteur",
-   "t": "Le vieux conteur",
-   "th": "peu",
+   "id": "cave",
+   "t": "La cave des nobles",
+   "th": "nob",
    "ty": "F",
+   "tx": "Les nobles ont une cave solide pour s'abriter pendant la nuit noire. Dame Ysolde refuse d'y laisser entrer les familles de paysans.",
    "an": [
     5,
     5
    ],
-   "tx": "Un vieux conteur passe de feu en feu. Il raconte comment les anciens ont tenu une nuit sans lune, et les gens l'écoutent.",
+   "gravure": "ari_conseil",
    "o": [
     [
-     "Le payer pour rester l'hiver",
+     "Louer vos soldats pour garder la porte",
+     {},
      {
-      "or": 6
+      "a": 2,
+      "p": 1
      },
      {
-      "p": -1
-     },
-     {
+      "gain": {
+       "or": 12
+      },
+      "role": "dur",
       "retour": {
+       "texte": "Vos soldats gardent la cave des nobles. Une mère leur a tendu son bébé, et ils ont refusé de le prendre.",
        "jours": [
-        30,
-        45
-       ],
-       "texte": "Le vieux conteur est resté. Les enfants connaissent maintenant par cœur l'histoire de la nuit sans lune."
+        15,
+        30
+       ]
       }
      }
     ],
     [
-     "L'inviter à la table du conseil",
-     {},
+     "Payer l'abri des enfants de paysans",
+     {
+      "or": 8
+     },
      {
       "a": 1
      },
      {
+      "role": "neutre",
       "retour": {
+       "texte": "Les enfants des paysans dorment au fond de la cave des nobles. Dame Ysolde vous a envoyé la facture des couvertures.",
        "jours": [
-        30,
-        45
-       ],
-       "texte": "Le vieux conteur a mangé à la table du conseil. En voyant le sceau de messire Aymeric, il s'est tu."
+        15,
+        30
+       ]
       }
      }
     ],
     [
-     "Le laisser repartir",
-     {},
+     "Laisser dame Ysolde choisir qui entre",
      {},
      {
+      "a": 3
+     },
+     {
+      "role": "pire",
       "retour": {
+       "texte": "Dame Ysolde a choisi qui entrerait dans la cave des nobles. Ses chiens ont eu une place, et sa cuisinière non.",
        "jours": [
-        30,
-        45
-       ],
-       "texte": "Vous avez laissé partir le vieux conteur. Vos gardes ont retrouvé son bâton sur la route, mais pas lui."
+        15,
+        30
+       ]
       }
      }
     ]
    ],
-   "gravure": "obj_plume"
+   "note": "D419 (Thomas, 2026-12-31 17 h 30 : « Ok pour les événement ») : chaque choix fait monter une faction. Remplace « La veillée des pêcheurs »."
+  },
+  {
+   "id": "orphelins_temple",
+   "t": "Dix orphelins",
+   "th": "foi",
+   "ty": "F",
+   "tx": "Le prêtre Odon veut enfermer dix orphelins au temple. Il dit que leurs prières protégeront la citadelle pendant la nuit noire.",
+   "an": [
+    5,
+    5
+   ],
+   "gravure": "cle_preche",
+   "o": [
+    [
+     "Lui donner les dix orphelins",
+     {},
+     {
+      "c": 2,
+      "p": -1
+     },
+     {
+      "role": "dur",
+      "retour": {
+       "texte": "Les dix orphelins prient jour et nuit au temple. Les gens dorment mieux, et les enfants ne dorment plus.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Payer des familles pour les accueillir",
+     {
+      "or": 8
+     },
+     {
+      "c": 1
+     },
+     {
+      "role": "neutre",
+      "retour": {
+       "texte": "Des familles ont accueilli les dix orphelins. Le prêtre Odon garde dix petits lits vides au temple.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ],
+    [
+     "Les placer comme domestiques chez les nobles",
+     {},
+     {
+      "a": 3
+     },
+     {
+      "role": "pire",
+      "retour": {
+       "texte": "Les dix orphelins servent chez les nobles. Dame Ysolde se plaint qu'ils mangent trop.",
+       "jours": [
+        15,
+        30
+       ]
+      }
+     }
+    ]
+   ],
+   "note": "D419 (Thomas, 2026-12-31 17 h 30 : « Ok pour les événement ») : chaque choix fait monter une faction. Remplace « Le vieux conteur »."
   }
  ],
  "attaques": [
@@ -1884,16 +1912,12 @@ export const S05: Scenario = {
     "objectif": "mine"
    },
    {
-    "id": "veillee",
-    "reserve": "aide",
-    "objectif": "peur30",
-    "seuil": {
-     "peur_au_dessus": 34,
-     "mois_min": 3
-    }
+    "id": "cave",
+    "reserve": "histoire",
+    "objectif": "peur30"
    },
    {
-    "id": "conteur",
+    "id": "orphelins_temple",
     "reserve": "aide",
     "seuil": {
      "peur_au_dessus": 50,
@@ -1905,11 +1929,11 @@ export const S05: Scenario = {
     "reserve": "fond"
    },
    {
-    "id": "chiens",
+    "id": "loyer",
     "reserve": "fond"
    },
    {
-    "id": "noye",
+    "id": "dons",
     "reserve": "fond"
    }
   ],

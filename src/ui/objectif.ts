@@ -6,6 +6,7 @@ import { tr } from "../i18n/i18n";
 import { poserTexte } from "./pictostexte";
 import { OBJECTIFS, type EtatObjectif, type Objectif } from "../data/objectifs";
 import { poserRegistre } from "./registre";
+import { sableDessine } from "../core/sablier";
 import { pictosMesure } from "../core/guide";
 import { picto, quandPicto } from "../render/pictos";
 import { FETE } from "../data/recompenses";
@@ -483,7 +484,7 @@ export class WidgetObjectif {
       this.sab.addEventListener("click", (ev) => ev.stopPropagation());
       this.val.after(this.sab);
     }
-    const r = Math.round(s.r * 20) / 20;
+    const r = sableDessine(s.r);
     const cle = `${s.etat}:${r}`;
     if (cle === this.sabCle) return;
     this.sabCle = cle;

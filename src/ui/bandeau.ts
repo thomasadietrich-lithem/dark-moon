@@ -7,7 +7,7 @@ import { ESCOUADES_PAR_AGE, RANGS } from "../data/batiments";
 import { SEUILS, PALIERS_PEUR, palier } from "../data/seuils";
 import type { Horloge } from "../core/calendrier";
 import { tr } from "../i18n/i18n";
-import { drawFrise, drawGrandeLune } from "../render/frise";
+import { drawFrise, drawGrandeLune, placeGrandeLune } from "../render/frise";
 import { CommandesTemps } from "./temps";
 
 export const SVG = {
@@ -44,6 +44,7 @@ export class Bandeau {
   private kt = 1;
   private peur = document.createElement("div");
   private peurFill = document.createElement("div");
+  private peurPart: HTMLElement | null = null;
   private peurVal = -1;
   private peurAnim = 0;
   private grand = document.createElement("div");
@@ -139,14 +140,17 @@ export class Bandeau {
       .bdo .peur .pb{position:relative;flex:1;height:10px;border-radius:5px;background:rgba(242,236,220,.12);border:1px solid rgba(242,236,220,.22);overflow:hidden}
       .bdo .peur .pb div{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#7a6a9a,#c0504a);transition:width 1.6s cubic-bezier(.3,.8,.3,1)}
       .bdo .wid.peur{position:relative}
-      .bdo .wid.peur.monte{animation:peurMonte .9s ease-in-out 3}
-      .bdo .wid.peur.baisse{animation:peurBaisse .9s ease-in-out 3}
-      .bdo .wid.peur.monte svg{animation:trem .3s linear 9;color:#ff7a5a}
-      .bdo .wid.peur.baisse svg{color:#a8e08a}
-      @keyframes peurMonte{50%{box-shadow:0 0 22px rgba(230,70,50,.85);border-color:#e2604a}}
-      @keyframes peurBaisse{50%{box-shadow:0 0 22px rgba(130,210,100,.8);border-color:#8fd06a}}
-      .bdo .wid.peur .dlt{position:absolute;right:10px;top:4px;font-weight:bold;font-size:15px;pointer-events:none;animation:dlt 2.8s ease-out forwards}
-      @keyframes dlt{0%{opacity:0;transform:translateY(6px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+      /* D376: the share gained or lost lights up inside the bar, no figures */
+      .bdo .wid.peur.monte svg{color:#ff9a78;animation:cri .5s ease-in-out}
+      .bdo .wid.peur.baisse svg{color:#b5e8c4;animation:cri .5s ease-in-out}
+      @keyframes cri{50%{transform:scale(1.22)}}
+      .bdo .peur.monte .pb,.bdo .peur.baisse .pb{overflow:visible}
+      .bdo .peur.monte .pb .plein{transition:width 1.1s ease-in-out .9s}
+      .bdo .peur.baisse .pb .plein{transition:none}
+      .bdo .peur .pb .part{background:rgba(255,196,120,.95);border-radius:2px;box-shadow:0 0 12px rgba(255,110,60,.95);transition:none;animation:part 2.8s ease-in-out forwards}
+      .bdo .peur.baisse .pb .part{background:rgba(190,240,205,.92);box-shadow:0 0 9px rgba(120,220,160,.9);transform-origin:0 50%;animation:partBas 2.4s ease-in-out forwards}
+      @keyframes part{0%{opacity:0}8%,70%{opacity:1}100%{opacity:0}}
+      @keyframes partBas{0%,20%{opacity:1;transform:none}80%{opacity:.8;transform:scaleX(0)}100%{opacity:0;transform:scaleX(0)}}
       .tps{display:flex;flex-direction:column}
       .tps button{flex:1;font-family:Georgia,serif;color:#f2ecdc;background:none;border:0;cursor:pointer;padding:0}
       .tps button+button{border-top:1px solid rgba(255,214,120,.25)}
@@ -210,6 +214,7 @@ export class Bandeau {
     this.peur.title = tr("Peur");
     const pb = document.createElement("div");
     pb.className = "pb";
+    this.peurFill.className = "plein";
     pb.appendChild(this.peurFill);
     this.peur.innerHTML = SVG.cri;
     pb.append(...seuilsTraits());
@@ -447,18 +452,19 @@ export class Bandeau {
     const saut = this.peurBrut >= 0 && Math.abs(v - this.peurBrut) >= 0.9;
     this.peurBrut = v;
     if (r === this.peurVal) return;
-    // décision qui change la Peur (Thomas, 2026-12-16 soir) : la jauge s'anime quelques secondes, rouge si elle monte
+    // décision qui change la Peur (Thomas, 2026-12-16 soir) ; D376 (2026-12-31, « le 1 mais sans les chiffres ») : la part
+    // gagnée s'allume puis la jauge la rejoint ; la part perdue pâlit et se retire
     if (this.peurVal >= 0 && saut) {
-      const monte = r > this.peurVal;
+      const monte = r > this.peurVal, bas = Math.max(0, Math.min(r, this.peurVal)), haut = Math.min(100, Math.max(r, this.peurVal));
       this.peur.classList.remove("monte", "baisse");
+      this.peurPart?.remove();
       void this.peur.offsetWidth;
       this.peur.classList.add(monte ? "monte" : "baisse");
-      this.peur.querySelector(".dlt")?.remove();
-      const d = document.createElement("span");
-      d.className = "dlt";
-      d.style.color = monte ? "#ff7a5a" : "#a8e08a";
-      d.textContent = monte ? "↗" : "↘";
-      this.peur.appendChild(d);
+      const d = (this.peurPart = document.createElement("div"));
+      d.className = "part";
+      d.style.left = `${bas}%`;
+      d.style.width = `${Math.max(0.6, haut - bas)}%`;
+      this.peurFill.after(d);
       clearTimeout(this.peurAnim);
       this.peurAnim = window.setTimeout(() => {
         this.peur.classList.remove("monte", "baisse");
@@ -477,6 +483,12 @@ export class Bandeau {
     const pa = palier(r);
     for (let i = 1; i <= 3; i++) this.root.classList.toggle(`p${i}`, pa === i);
     this.peur.title = pa ? `${tr("Peur")} · ${tr(PALIERS_PEUR[pa - 1].nom)}` : tr("Peur");
+  }
+
+  /** Centre et rayon de la grande lune à l'écran (D385). */
+  centreLune(): [number, number, number] {
+    const b = this.lune.getBoundingClientRect(), [x, y, r] = placeGrandeLune(0, 0, this.fs, this.kt);
+    return [b.left + x, b.top + y, r];
   }
 
   /** Redessine la lune et la frise (à chaque image). */

@@ -138,7 +138,7 @@ export class BarreRessources {
       .res .cai svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
       .res .cai.o{background:rgba(70,38,10,.92);border:1px solid #f3a84a;box-shadow:0 0 8px rgba(243,168,74,.55)}
       .res .cai.r{background:rgba(80,18,12,.94);border:1px solid #ff6a4e;box-shadow:0 0 10px rgba(255,106,78,.85);animation:flk 1.4s ease-in-out infinite}
-      .res .cai.avec{right:19px}
+      .res .cai.avec{right:31px}
       .res button[data-k="population"]{position:relative}
       .res .j3 div.tr{left:auto;border-radius:0 4px 4px 0;background:repeating-linear-gradient(135deg,#f3a84a 0 4px,#b8741c 4px 8px);width:0}
       .res .logis2 .j3 div.tr{background:repeating-linear-gradient(135deg,#ff6a4e 0 4px,#b3301f 4px 8px)}
@@ -154,8 +154,8 @@ export class BarreRessources {
       .res .logis2 .nb .sl{background:#b3301f}
       .res button.logis1{border-color:rgba(243,168,74,.75)}
       .res button.logis2{border-color:rgba(255,106,78,.85);box-shadow:0 0 10px rgba(255,90,70,.4)}
-      .res .flk{position:absolute;top:-9px;right:-9px;box-sizing:border-box;width:24px;height:24px;border-radius:50%;background:rgba(20,40,70,.92);border:1px solid #8fc8ff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(120,190,255,.8);animation:flk 1.4s ease-in-out infinite;pointer-events:none}
-      .res .flk svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+      .res .flk{position:absolute;top:-11px;right:4px;box-sizing:border-box;width:24px;height:24px;border-radius:50%;background:rgba(20,40,70,.92);border:1px solid #8fc8ff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(120,190,255,.8);animation:flk 1.4s ease-in-out infinite;pointer-events:none}
+      .res .flk svg,.res .flk canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
       @keyframes flk{0%,100%{opacity:1}50%{opacity:.35}}
       .res .zero .nb,.res .zero .nb b{color:#ff5a46!important}
       .res button:not(.pop).trop .nb,.res button:not(.pop).trop .nb b{color:#ff5a46!important}
@@ -388,7 +388,7 @@ export class BarreRessources {
       // C357 : flocon clignotant si le stock ne tiendra pas jusqu'à la fin de l'hiver
       let fl = c.el.querySelector<HTMLElement>(".flk");
       const froid = ok && !!e.hiver?.has(s);
-      if (froid && !fl) { fl = document.createElement("i"); fl.className = "flk"; fl.innerHTML = FLOCON; fl.title = tr("Pas assez pour l'hiver"); c.el.appendChild(fl); }
+      if (froid && !fl) { fl = document.createElement("i"); fl.className = "flk"; fl.appendChild(dessin("flocon_hiver", 28, 1)); fl.title = tr("Pas assez pour l'hiver"); c.el.appendChild(fl); }
       if (!froid && fl) fl.remove();
       // Thomas, 2026-12-22 : caisse orange dès 80 % de la réserve, rouge clignotante dès 95 % (ni or ni population) ;
       // elle remplace l'ancien clignotement doré de la case pleine, et se place à gauche du flocon
@@ -460,7 +460,7 @@ export class BarreRessources {
           if (nm.dataset.n !== String(mal)) {
             nm.dataset.n = String(mal);
             nm.classList.toggle("on", mal > 0);
-            nm.replaceChildren(dessin("main_tachee", 14, 1), String(mal));
+            nm.replaceChildren(dessin("malade", 18, 1), String(mal));
             nm.title = tr("Malades");
           }
           const trD = jg.querySelector(".tr") as HTMLDivElement, lim = jg.querySelector("i") as HTMLElement;
@@ -746,7 +746,7 @@ export class BarreRessources {
         ...(dehors > 0 ? [{ p: "population", nom: tr("Dorment dehors (sans impôt)"), v: [String(dehors)], cls: "orange" }] : []),
       ]),
       this.tableau([tr("Santé"), tr("30 jours"), tr("Partie")], [
-        { p: "population", nom: tr("Malades en ce moment"), v: [String(sa.malades), ""], cls: sa.malades ? "perte" : "" },
+        { p: "malade", nom: tr("Malades en ce moment"), v: [String(sa.malades), ""], cls: sa.malades ? "perte" : "" },
         { p: "nourriture", nom: tr("Morts de faim"), ...morts("faim") },
         { p: flocon, nom: tr("Morts de froid"), ...morts("froid") },
         { p: "tombe", nom: tr("Morts de maladie"), ...morts("maladie") },

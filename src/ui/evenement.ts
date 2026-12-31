@@ -183,6 +183,8 @@ export class FenetreEvenement {
   ouvert = false;
   private let: HTMLDivElement | null = null;
 
+  /** D419 : remèdes en réserve ; un choix qui en donne plus qu'il n'y en a est grisé. */
+  remedes: () => number = () => Infinity;
   constructor(private stocks: () => Record<string, number>, private jour: () => number = () => 165, _folio: () => number = () => 1) {
     poserRegistre();
     const css = document.createElement("style");
@@ -343,6 +345,7 @@ export class FenetreEvenement {
         const sp = document.createElement("span");
         // une région infectée de plus est une perte, une région guérie un gain
         sp.className = (cle === "main_tachee" ? v < 0 : v > 0) ? "cc gain" : "cc perte";
+        if (cle === "remede" && v < 0 && e.o.length > 1 && this.remedes() < -v) { ok = false; sp.className = "cc non"; }
         // D349 (Thomas, 30/12 : « On devrait mettre la fiole directement ») : une Herboristerie offerte se lit « une fiole, chaque mois »
         sp.append(icone(cle === "herboristerie" ? "remede" : cle), cle === "herboristerie" ? tr("chaque mois") : cle === "volets" ? (v >= 9 ? tr("tous trouvés") : tr("{n} trouvés").replace("{n}", String(v))) : cle === "maison_soins" ? tr("abîmée") : v > 0 ? `+${v}` : `−${-v}`);
         gn.appendChild(sp);

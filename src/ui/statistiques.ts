@@ -119,6 +119,11 @@ export function ongletsHtml(choix = false): string {
   return `${choix ? `<button class="st-og g vc" data-st="chx">${BALANCE}${tr("Vos choix")}</button><button class="st-og d rvc" data-st="">${FLECHE}${tr("Retour")}</button>` : ""}<button class="st-og g rst" data-st="">${FLECHE}${tr("Retour")}</button><button class="st-og d vst" data-st="stat">${GRAPHE}${tr("Statistiques")}</button>`;
 }
 
+/** D413 (Thomas, 2026-12-31) : la même jauge dès la première page, victoire ou défaite ; la toucher ouvre « Vos choix ». */
+export function jaugeFinHtml(m: Moralite | null): string {
+  return m ? `<button class="jm1" data-st="chx"><span>${tr("Impitoyable")}</span><i><b style="left:${m.score}%"></b></i><span>${tr("Juste")}</span></button>` : "";
+}
+
 /** D339 : la jauge et les trois choix les plus marquants, avec ce qu'ils ont causé ; aucun mot qui juge le joueur. */
 export function choixFinHtml(m: Moralite | null): string {
   if (!m) return "";
@@ -206,7 +211,7 @@ export function brancherStats(fin: HTMLElement, s: StatsPartie, cause: string | 
     fin.classList.remove("ecrit");
     fin.classList.toggle("stat", b.dataset.st === "stat");
     fin.classList.toggle("chx", b.dataset.st === "chx");
-    og.forEach((x) => x.classList.toggle("on", !!b.dataset.st && x === b));
+    og.forEach((x) => x.classList.toggle("on", !!b.dataset.st && x.dataset.st === b.dataset.st));
   }));
   const pil = fin.querySelectorAll<HTMLElement>("[data-serie]");
   pil.forEach((b) => (b.onclick = () => {

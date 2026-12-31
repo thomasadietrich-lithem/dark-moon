@@ -376,7 +376,11 @@ class Cerveau {
     if (Object.keys(jeu.maladie?.infectees ?? {}).some((k) => d.possede(Number(k)))) mettre(POIDS.survie - 3, ...this.mal.cueillir(1));
     // une région en ruine se répare vite, une région abîmée quand on en a les moyens
     const ruine = Object.values(jeu.abimees ?? {}).some((x) => x.etat === "ruine");
-    if (jeu.abimees) mettre(ruine ? POIDS.objectif + 2 : POIDS.fonds + 1, d.reparer());
+    if (jeu.abimees) {
+      // une réparation que l'on peut payer passe devant l'objectif ; sinon on n'arrête pas tout pendant des mois pour l'économiser
+      const r = d.reparer(), payable = !!r && STOCKS.every((k) => jeu.stocks[k] >= (r.prix[k] ?? 0));
+      mettre(ruine ? (payable ? POIDS.objectif + 2 : POIDS.suivant) : POIDS.fonds + 1, r);
+    }
     // la défense : les troupes qui approchent, contre celles qu'on a
     const menace = this.armee.menace();
     if (dev.actif("escouade") && jeu.escouadesPrevues() < jeu.maxEscouades()) {
@@ -394,6 +398,8 @@ class Cerveau {
       const rare = d.financer(Object.fromEntries(RARES.map((k) => [k, pleines.prix[k] ?? 0])) as Prix);
       if (rare) out.push(this.balance.placement({ ...rare, prix: { or: d.valeur(pleines.prix) } }, 4.5, plan) && { ...rare, garder: true, poids: POIDS.preparer });
     }
+    // D415 : à l'âge IV, des Maisons pleines font chercher Urbanisme II (en briques) ; pas plus tôt, l'or manquerait au chapitre 3
+    if (pleines && jeu.age >= 4) mettre(POIDS.fonds + 2, d.recherche("urbanisme2"));
     // rouvrir la route d'une case coupée, puis l'objectif ; s'il attend, prendre de l'avance sur les suivants
     if (this.armee.passage !== null) mettre(POIDS.passage, this.pouvoirPurifier(this.armee.passage), d.versCase(this.armee.passage, true, true));
     for (let i = jeu.objectif, n = 0; n <= this.profil.avance && i < this.p.objectifs().length; i++, n++) {
@@ -503,7 +509,11 @@ class Cerveau {
 export function installerRobot(p: Prises): void {
   let c: Cerveau | null = null;
   (window as unknown as { robot: object }).robot = {
-    preparer: (profil: string, graine: number) => { c = new Cerveau(p, PROFILS[profil] ?? PROFILS.habile, graine); },
+    /** D420 : `bruit` ajoute de petites hésitations au même joueur, pour rejouer une partie perdue sans la répéter à l'identique. */
+    preparer: (profil: string, graine: number, bruit = 0) => {
+      const pr = PROFILS[profil] ?? PROFILS.habile;
+      c = new Cerveau(p, { ...pr, bruit: Math.max(pr.bruit ?? 0, bruit) }, graine);
+    },
     image: () => c?.image(),
     fini: () => !!c?.fini,
     jour: () => p.horloge().jour - p.jeu().debutPartie,

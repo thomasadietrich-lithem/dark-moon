@@ -99,8 +99,11 @@ async function unePartie(nav, adresse, qui) {
             combat = true;
             // D166 (Thomas, 26/12 : « le combat s'est téléporté sur la case du dessous ») : la mêlée s'ouvre dans la
             // région où l'on voyait l'une des deux troupes juste avant, jamais dans une troisième
+            // les places vues datent du pas d'avant (50 ms) : une troupe qui passe la frontière pendant ce pas compte dans la
+            // région où elle entre, à 6 unités au plus
+            const frole = (v, id) => !!v && [0, 1, 2, 3, 4, 5, 6, 7].some((k) => m.regionAt(v.x + 6 * Math.cos((k * Math.PI) / 4), v.y + 6 * Math.sin((k * Math.PI) / 4)) === id);
             const t = B.combats[0].tuile, ou = [vuP, vuQ].filter((v) => v).map((v) => m.regionAt(v.x, v.y));
-            if (ou.length && !ou.includes(t)) out.defauts.push({ qui: partie, quoi: `${TYPES[type]} : escouade ${a} vers ${vers}, bande ${de}${suite === undefined ? "" : ` vers ${suite}`}, vues sur ${ou.join(" et ")}, combat ouvert sur ${t}` });
+            if (ou.length && !ou.includes(t) && !frole(vuP, t) && !frole(vuQ, t)) out.defauts.push({ qui: partie, quoi: `${TYPES[type]} : escouade ${a} vers ${vers}, bande ${de}${suite === undefined ? "" : ` vers ${suite}`}, vues sur ${ou.join(" et ")}, combat ouvert sur ${t}` });
             break;
           }
           const p = d.positionsEscouades().find(([id]) => id === 77)?.[1], q = d.dispoBandes().find((x) => x.id === bd.id);

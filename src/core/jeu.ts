@@ -576,8 +576,8 @@ export class Jeu {
   /** C363 (Thomas, 2026-12-20 10 h 45) : nouveaux venus du mois ; en hiver, les gens emménagent mal (un seul par mois). */
   arrivees(): number {
     const hiver = !this.sansHiver && moisHiver(this.moisEnCours);
-    // variateur « Les portes ouvertes » : deux fois plus d'habitants, et il en vient même en hiver
-    if (this.regle("portes_ouvertes")) return hiver ? PORTES_OUVERTES.hiver : ARRIVEES_SANS_PLACE * PORTES_OUVERTES.mult;
+    // variateur « Les portes ouvertes » (D392) : 2 puis 1 habitant un mois sur deux, et il en vient même en hiver
+    if (this.regle("portes_ouvertes")) return hiver ? PORTES_OUVERTES.hiver : this.moisEnCours % 2 === 0 ? PORTES_OUVERTES.pair : PORTES_OUVERTES.impair;
     // D41 (Thomas, 2026-12-23 21 h 36) : hors mission 1, 1 habitant par mois, place ou pas, personne en hiver ;
     // ni bonus des greniers (« pas lisible »), ni coupure après une famine ou en Terreur (« Non »)
     if (this.mode === "libre" || !MISSIONS_PLAFONNEES.includes(this.mission)) return hiver ? ARRIVEES_HIVER_SANS_PLACE : ARRIVEES_SANS_PLACE;

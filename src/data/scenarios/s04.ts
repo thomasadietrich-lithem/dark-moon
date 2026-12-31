@@ -3,7 +3,7 @@ import type { Scenario } from "./s01";
 
 export const S04: Scenario = {
  "id": "s04",
- "revision": 49,
+ "revision": 50,
  "campagne": "La Lune Noire",
  "mission": 4,
  "titre": "Les trois voix",
@@ -606,72 +606,76 @@ export const S04: Scenario = {
    }
   },
   {
-   "id": "corbeaux",
-   "t": "Les corbeaux de la tour",
-   "th": "peu",
+   "id": "banc",
+   "t": "Le premier banc",
+   "th": "foi",
    "ty": "F",
+   "tx": "Dame Ysolde veut le premier banc du temple. Le prêtre Odon le garde pour les veuves des soldats, et tous les deux attendent votre décision.",
    "an": [
     4,
     4
    ],
-   "tx": "Les corbeaux de la tour ne se posent plus que sur le toit de la vieille Mahaut. Elle tousse, et les voisins veulent qu'elle parte.",
+   "gravure": "cle_temple",
    "o": [
     [
-     "Mettre Mahaut hors les murs",
+     "Vendre le banc à dame Ysolde",
      {},
      {
-      "p": -1
+      "a": 2,
+      "p": 1
      },
      {
-      "morts": 1,
-      "retour": {
-       "jours": [
-        30,
-        45
-       ],
-       "texte": "Les corbeaux ont suivi Mahaut sur la route. Ils sont revenus sans elle."
+      "gain": {
+       "or": 10
       },
-      "role": "dur"
+      "role": "dur",
+      "retour": {
+       "texte": "Dame Ysolde est assise au premier banc du temple. Les veuves des soldats restent debout pendant tout l'office.",
+       "jours": [
+        15,
+        30
+       ]
+      }
      }
     ],
     [
-     "Lui payer une garde-malade",
+     "Faire bâtir un second banc",
      {
-      "or": 4
+      "bois": 5
      },
-     {},
      {
+      "a": 1
+     },
+     {
+      "role": "neutre",
       "retour": {
+       "texte": "Le second banc du temple est prêt. Dame Ysolde a fait poser un coussin sur le sien.",
        "jours": [
-        30,
-        45
-       ],
-       "texte": "Mahaut tousse moins. Les corbeaux ont changé de toit."
-      },
-      "role": "neutre"
+        15,
+        30
+       ]
+      }
      }
     ],
     [
-     "Laisser les voisins décider",
+     "Laisser le prêtre Odon décider seul",
      {},
      {
-      "p": 2
+      "c": 3
      },
      {
-      "morts": 1,
+      "role": "pire",
       "retour": {
+       "texte": "Vous avez laissé le prêtre Odon choisir pour le banc. Il choisit maintenant qui a le droit d'entrer au temple.",
        "jours": [
-        30,
-        45
-       ],
-       "texte": "La porte de Mahaut était calée de l'extérieur."
-      },
-      "role": "pire"
+        15,
+        30
+       ]
+      }
      }
     ]
    ],
-   "gravure": "obj_plume",
-   "note_ton": "Ton noir validé par Thomas, 2026-12-22 10 h 28 (carte « Oui, tout envoyer »). Rôles : cruelle, sortie neutre, laisser faire."
+   "note": "D419 (Thomas, 2026-12-31 17 h 30 : « Ok pour les événement ») : chaque choix fait monter une faction. Remplace « Les corbeaux de la tour »."
   },
   {
    "id": "foire",
@@ -1176,7 +1180,7 @@ export const S04: Scenario = {
  ],
  "evenements_fond": {
   "ids": [
-   "corbeaux",
+   "banc",
    "foire",
    "forge_froide"
   ],

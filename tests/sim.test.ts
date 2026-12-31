@@ -1,4 +1,6 @@
 import { test } from "node:test";
+import "./hiver_long.test";
+import "./page_fin.test";
 import "./age_ressources.test";
 import "./libre.test";
 import "./personnages_libres.test";
@@ -1375,9 +1377,25 @@ test("sablier : chaque objectif de campagne et de trame a ses temps (sauf attent
   }
   assert.deepEqual(manquants, [], "objectifs sans temps");
   assert.deepEqual(etatSable([25, 45, 75], 10).etat, 1);
-  assert.deepEqual(etatSable([25, 45, 75], 30).etat, 2);
-  assert.deepEqual(etatSable([25, 45, 75], 50).etat, 3);
+  assert.deepEqual(etatSable([25, 45, 75], 30).etat, 1);
+  assert.deepEqual(etatSable([25, 45, 75], 40).etat, 2);
+  assert.deepEqual(etatSable([25, 45, 75], 62).etat, 3);
+  assert.deepEqual(etatSable([25, 45, 75], 74.9).etat, 3);
   assert.deepEqual(etatSable([25, 45, 75], 80), { etat: 4, r: 0 });
+});
+
+test("D418 : même sable, même couleur ; vide seulement à la fin ; « avant décembre » finit le 1er décembre", async () => {
+  const { couleurSable, etatSable, sableDessine } = await import("../src/core/sablier");
+  const { TEMPS_CAMPAGNE, TEMPS_LIBRE } = await import("../src/data/temps");
+  for (const t of [...Object.values(TEMPS_CAMPAGNE), ...Object.values(TEMPS_LIBRE)]) {
+    for (const p of [0.1, 0.45, 0.6, 0.75, 0.85, 0.99]) assert.equal(etatSable(t, t[2] * p).etat, couleurSable(1 - p));
+    assert.equal(etatSable(t, t[2] - 0.5).etat, 3);
+    assert.equal(etatSable(t, t[2]).etat, 4); // la Peur et l'étoile perdue ne dépendent que de ce seuil, inchangé
+  }
+  assert.equal(sableDessine(0), 0);
+  assert.ok(sableDessine(0.001) > 0);
+  const o = (S05s as unknown as { objectifs: { id: string; delai_jours?: number; date_limite?: { mois: number; jour: number } }[] }).objectifs[0];
+  assert.deepEqual([o.id, (168 + o.delai_jours!) % 360], ["peur30", (o.date_limite!.mois - 1) * 30 + o.date_limite!.jour - 1]);
 });
 
 test("Pisteurs : deux explorations en même temps, la troisième attend", () => {
@@ -1580,14 +1598,16 @@ test("D84 : une bande provoquée vient vite combattre l'escouade, même endormie
   }
 });
 
-test("D86 : chapitre 5, le départ paie assez de braseros pour le premier objectif (Peur sous le seuil)", async () => {
+test("D86 / D415 : chapitre 5, le départ paie assez de braseros (10 bois + 5 or) pour le premier objectif (Peur sous le seuil)", async () => {
   const { S05: S5 } = await import("../src/data/scenarios/s05");
   const sc = S5 as unknown as { depart: Record<string, number>; peur_depart: number; objectifs: { mesure?: { type?: string; seuil?: number } }[] };
   const m = sc.objectifs[0].mesure!;
   assert.equal(m.type, "peur_sous");
   // objectif atteint à Peur <= seuil (src/data/objectifs.ts), -3 par brasero
   const braseros = Math.ceil((sc.peur_depart - m.seuil!) / 3);
-  assert.ok((sc.depart.argile ?? 0) >= braseros * 4, `${braseros} braseros à 4 briques : il en faut ${braseros * 4}, le départ en donne ${sc.depart.argile ?? 0}`);
+  // D415 : la réserve de bois (30) ne tient pas les 5 braseros d'un coup ; le départ en paie au moins 2, la Scierie le reste
+  // (robot, 31/12 : objectif atteint entre le jour 36 et le jour 131)
+  assert.ok(braseros > 0 && (sc.depart.bois ?? 0) >= 2 * 10 && (sc.depart.or ?? 0) >= braseros * 5, `le départ donne ${sc.depart.bois} bois et ${sc.depart.or} or`);
 });
 
 test("D85 / D90 : un gardien de foyer reste sur sa région, puis rôde et ne garde plus le foyer (qui peut s'éteindre)", async () => {

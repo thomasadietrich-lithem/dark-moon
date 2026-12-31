@@ -20,7 +20,8 @@ import { CSS_BUG, ICONE_BUG, bugHtml, brancherBug } from "./bug";
 import { normaliserGraine } from "../world/generation";
 import { partiesDuJour } from "../world/jour";
 import { CSS_LIBRE, libreHtml, rafraichirRestes } from "./libre";
-import { brancherStats, CSS_FIN_STATS, chiffresHtml, choixFinHtml, ongletsHtml, statsFinHtml, type StatsPartie } from "./statistiques";
+import { brancherStats, CSS_FIN_STATS, chiffresHtml, choixFinHtml, jaugeFinHtml, ongletsHtml, statsFinHtml, type StatsPartie } from "./statistiques";
+import { CSS_PAGE_FIN, milieuHtml } from "./page_fin";
 import { brancherSucces, CSS_SUCCES, placesHtml } from "./succes";
 import { brancherMenuSucces, CSS_MENU_SUCCES, FAMILLE_DEPART, menuSuccesHtml } from "./menusucces";
 import type { ProfilSucces } from "../core/succes";
@@ -309,7 +310,9 @@ body.menuOn .evt,body.menuOn .objg,body.menuOn .obj,body.menuOn .ast,body.menuOn
 .m5 .act{display:flex;gap:10px;justify-content:center;margin-top:3px;flex-wrap:wrap}
 .m5 .act .verrou{opacity:.55;cursor:default;display:inline-flex;align-items:center;gap:6px}
 .m5 .act .verrou svg{width:13px;height:13px}
-.bilanfin{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:31;font:600 15px Georgia,serif;color:#f0e2be;background:rgba(20,24,48,.94);border:1.5px solid rgba(222,184,92,.95);border-radius:20px;padding:9px 20px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+/* D386 (Thomas, 2026-12-31) : carte regardée après la fin : widgets un peu transparents, bouton posé au-dessus d'eux */
+body.regarde :is(.bdo,.bdc,.res,.fac,.obj,.jnb){opacity:.6;transition:opacity .3s}
+.bilanfin{position:fixed;left:50%;bottom:var(--bas,16px);transform:translateX(-50%);z-index:31;font:600 15px Georgia,serif;color:#f0e2be;background:rgba(20,24,48,.94);border:1.5px solid rgba(222,184,92,.95);border-radius:20px;padding:9px 20px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 /* C391 (Thomas, 2026-12-20 18 h 28) : écran de fin sur parchemin, avis du joueur (étoiles + plume), places des succès */
 .m5 .fin.parch{width:720px;padding:12px 30px 12px;gap:6px;font-family:'IM Fell English',Georgia,serif;color:#2a1f16;border:0;border-radius:0;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .2  0 0 0 .175 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>"),radial-gradient(ellipse at 40% 40%,#f0e5ca,#e6d6b2 60%,#d3bb90);background-blend-mode:multiply;box-shadow:none;filter:drop-shadow(0 12px 24px rgba(0,0,0,.4))}
 .m5 .fin.parch h2{font-size:28px;line-height:1;color:#3a2a1a;text-shadow:none;font-family:'IM Fell English SC',Georgia,serif}
@@ -559,7 +562,7 @@ export class Menu {
     enregistrerPanneau("menu", () => { if (this.ouvert) this.fermer(); });
     poserRegistre();
     const css = document.createElement("style");
-    css.textContent = CSS + CSS_STATS + CSS_FIN_STATS + CSS_SUCCES + CSS_MENU_SUCCES + CSS_BUG + CSS_LIBRE + CSS_ADMIN + CSS_REGENTS + CSS_C2;
+    css.textContent = CSS + CSS_STATS + CSS_FIN_STATS + CSS_SUCCES + CSS_PAGE_FIN + CSS_MENU_SUCCES + CSS_BUG + CSS_LIBRE + CSS_ADMIN + CSS_REGENTS + CSS_C2;
     document.head.appendChild(css);
     this.root.className = "m5";
     const fond = document.createElement("div");
@@ -741,6 +744,7 @@ export class Menu {
   private bilanBtn: HTMLButtonElement | null = null;
   private boutonBilan(voir: boolean): void {
     document.querySelectorAll(".bilanfin").forEach((x) => { if (x !== this.bilanBtn) x.remove(); });
+    document.body.classList.toggle("regarde", voir && !!this.fin);
     if (!voir || !this.fin) { this.bilanBtn?.remove(); this.bilanBtn = null; return; }
     if (!this.bilanBtn) {
       const b = document.createElement("button");
@@ -750,6 +754,9 @@ export class Menu {
       this.bilanBtn = b;
     }
     if (!this.bilanBtn.isConnected) document.body.appendChild(this.bilanBtn);
+    // au-dessus de la barre d'objectif, qui occupe le bas de l'écran au téléphone
+    const h = document.querySelector(".obj")?.getBoundingClientRect();
+    this.bilanBtn.style.setProperty("--bas", `${h && h.height > 0 ? Math.round(innerHeight - h.top + 10) : 16}px`);
   }
 
   /** D118 : une nouvelle partie oublie tout de la fin de la précédente (bilan, bouton, options de victoire). */
@@ -1095,11 +1102,10 @@ ${mis(I.porte, "Sauvegarder et quitter", "", "quitter", "", false)}${this.action
       et += "</div>";
       // C283, D412 : cinq villageois morts coûtent une étoile ; C306 (Thomas, 2026-12-19 19 h 24) : sans phrase d'explication
     }
-    return `<div class="fin parch${f.victoire ? "" : " def"}">${ongletsHtml(!!s.partie.morale)}<div class="tet"><h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}</div>${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>`}
+    const avis = `<div class="avis"><span class="lab">${t("Votre avis")}</span><span class="note n1">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span><span class="sepv"></span><button class="plume" data-plume>${PLUME}<span>${t("Écrire un commentaire")}</span></button></div>`;
+    return `<div class="fin parch pf${f.victoire ? "" : " def"}">${ongletsHtml(!!s.partie.morale)}<div class="tet"><h2>${t(f.victoire ? "VICTOIRE" : "DÉFAITE")}</h2>${et}</div>${f.victoire && f.gravure ? `<div class="recit"><div class="grav"><img src="${f.gravure}" alt=""></div><div class="cause">${t(cause)}</div></div>` : `<div class="cause">${t(cause)}</div>`}
 <div class="fb"><div class="fbh"><span class="lab">${t("Votre avis sur ce scénario")}</span><span class="note">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span></div><textarea class="com" maxlength="500" placeholder="${t("Écrire ici")}"></textarea><div class="fbb"><button class="btn sec" data-fbretour>${t("Retour")}</button><button class="btn" data-fbenvoi>${t("Envoyer mon avis")}</button></div></div>
-${chiffresHtml(s.partie)}
-${placesHtml(s.succes, s.place)}
-<div class="avis"><span class="lab">${t("Votre avis")}</span><span class="note n1">${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n}">★</button>`).join("")}</span><span class="sepv"></span><button class="plume" data-plume>${PLUME}<span>${t("Écrire un commentaire")}</span></button></div>
+${milieuHtml(chiffresHtml(s.partie), jaugeFinHtml(s.partie.morale), placesHtml(s.succes, s.place), avis)}
 ${choixFinHtml(s.partie.morale)}
 ${statsFinHtml(s.partie, f.victoire ? null : f.cause, s.place)}
 <div class="act">${f.suivante ? `<button class="btn" data-a="suivante">${t("Chapitre suivant")}</button>` : ""}<button class="btn${f.suivante ? " sec" : ""}" data-a="rejouer">${t("Rejouer")}</button><button class="btn sec" data-a="voircarte">${t("Voir la carte")}</button><button class="btn sec verrou" disabled title="${t("Bientôt")}">${CADENAS}${t("Mode sans fin")}</button><button class="btn sec" data-a="principal">${t("Menu principal")}</button></div></div>`;
@@ -1253,7 +1259,7 @@ ${statsFinHtml(s.partie, f.victoire ? null : f.cause, s.place)}
         const fait = !!lire()[cle]?.envoye;
         plume?.classList.toggle("fait", fait);
         const sp = plume?.querySelector("span");
-        if (sp) sp.textContent = lire()[cle]?.com ? tr("Merci, votre commentaire est envoyé. Le modifier") : fait ? tr("Merci ! Un commentaire ?") : tr("Écrire un commentaire");
+        if (sp) sp.textContent = lire()[cle]?.com ? tr("Merci ! Le modifier") : fait ? tr("Merci ! Commenter") : tr("Écrire un commentaire");
       };
       peindre(); etat();
       et.forEach((b) => (b.onclick = () => { note = Number(b.dataset.n); peindre(); }));

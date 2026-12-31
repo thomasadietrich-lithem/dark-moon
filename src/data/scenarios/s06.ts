@@ -50,7 +50,7 @@ export const S06: Scenario = {
   evenements_cles: [
     { id: "c2_charrettes", mois: 1, priorite: 1 },
     { id: "c2_hersende", objectif: "terres", moment: "fin", obligatoire_avant: "recherche" },
-    { id: "c2_colporteur", objectif: "recherche", moment: "debut", delai_jours: 12 },
+    { id: "c2_aveux", objectif: "recherche", moment: "debut", delai_jours: 12 },
     { id: "c2_sage_femme", objectif: "herboristerie", moment: "debut", delai_jours: 15 },
     { id: "c2_porte_clouee", objectif: "remedes", moment: "debut", delai_jours: 20 },
     { id: "c2_barriere", objectif: "maisons", moment: "fin", obligatoire_avant: "_fin" },
@@ -72,15 +72,13 @@ export const S06: Scenario = {
       o: [["Voir les malades de Corvaux", {}, {}, { maladie: { montrer: CORVAUX } }]],
     },
     {
-      id: "c2_colporteur", t: "Le colporteur", th: "peuple", ty: "K", gravure: "peu_marche",
-      tx: "Un colporteur a acheté des couvertures aux malades de Corvaux, puis les a revendues dans six villages. Il demande s'il doit prévenir les acheteurs.",
+      // D419 (Thomas, 31/12) : chaque choix fait monter une faction
+      id: "c2_aveux", t: "Les aveux", th: "foi", ty: "K", gravure: "cle_preche",
+      tx: "Une famille malade venue de Corvaux dort devant votre porte. Le prêtre Odon dit que le mal punit les menteurs, et veut qu'elle avoue ses fautes sur la place.",
       o: [
-        ["Lui ordonner de se taire", {}, {}, { mystere: { jours: [10, 15], issues: [
-          { effets: { p: 1 }, morts: 1, texte: "Le colporteur s'est tu. Un de vos habitants est mort du mal des ardents, et il n'avait acheté aucune couverture." },
-          { effets: { p: -1 }, texte: "Le colporteur s'est tu, et aucun acheteur n'est tombé malade. Vos gens dorment tranquilles." },
-        ] } }],
-        ["Prévenir les six villages", { or: 6 }, {}, { retour: { jours: [20, 30], texte: "Les six villages ont brûlé leurs couvertures et vous remercient. Deux sont tombés malades quand même." } }],
-        ["Le laisser parler au marché", {}, { p: 2 }, { retour: { jours: [10, 15], texte: "Le colporteur a tout raconté au marché. La foule l'a chassé à coups de pierres." } }],
+        ["Forcer la famille à avouer sur la place", {}, { c: 2, p: -1 }, { retour: { jours: [15, 25], ecran: true, texte: "Le père a avoué un vol qu'il n'a pas commis. Vos gens dorment mieux, et plus personne ne parle à cette famille." } }],
+        ["Loger et nourrir la famille à l'écart", { nou: 7 }, { c: 1 }, { retour: { jours: [20, 30], texte: "Vous avez logé la famille dans une grange, et elle mange à sa faim. Le prêtre Odon y va chaque matin réclamer ses aveux." } }],
+        ["Laisser le prêtre Odon les interroger seul", {}, { c: 3 }, { retour: { jours: [20, 30], texte: "Le prêtre Odon a interrogé la famille toute la nuit. Il interroge maintenant vos habitants, une maison après l'autre." } }],
       ],
     },
     {
