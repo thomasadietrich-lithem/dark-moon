@@ -33,7 +33,9 @@ test("D416 : une faction ou la Peur qui monte a une flèche rouge, celle qui bai
   const main = readFileSync("src/main.ts", "utf8"), ui = readFileSync("src/ui/evenement.ts", "utf8"), bandeau = readFileSync("src/ui/bandeau.ts", "utf8");
   assert.ok(ui.includes('${bonneNouvelle(v) ? "ok" : "ko"}'), "fenêtre d'événement");
   assert.match(ui, /\.evt \.ok\{color:#3f6b2a\}\.evt \.ko\{color:#9b2a1e\}/);
-  assert.ok(bandeau.includes('monte ? "#ff7a5a" : "#a8e08a"'), "jauge de la Peur");
+  // D376 (Thomas, 2026-12-31 15 h 41) : la jauge de la Peur n'a plus de flèche ; crâne et part qui change gardent la règle, rouge en hausse, vert en baisse
+  assert.match(bandeau, /peur\.monte svg\{color:#ff9a78/, "jauge de la Peur, hausse");
+  assert.match(bandeau, /peur\.baisse svg\{color:#b5e8c4/, "jauge de la Peur, baisse");
   // les flèches écrites à la main dans la roue : toujours une hausse, toujours rouge
   for (const l of main.split("\n").filter((x) => /EMBLEME\.\w+\}<\/span>/.test(x) && /[↗↘]/.test(x))) assert.ok(l.includes('<b style="color:#ff7a66">↗</b>'), l.trim().slice(0, 80));
   assert.ok(main.includes('tr("Aristocratie")} <b class="mal">'), "impôt exceptionnel");

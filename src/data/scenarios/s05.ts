@@ -100,7 +100,7 @@ export const S05: Scenario = {
     "construction",
     "choix"
    ],
-   "delai_jours": 165,
+   "delai_jours": 162,
    "si_manque": {
     "peur": 5,
     "titre": "La rumeur s'étend",
@@ -109,7 +109,7 @@ export const S05: Scenario = {
    "date_limite": {
     "mois": 12,
     "jour": 1,
-    "note": "Thomas, 2026-12-21 18 h 22 : « avant décembre plutôt que date limite ». Départ le 19 juin : 165 jours jusqu'au 1er décembre. La barre affiche les jours restants."
+    "note": "Thomas, 2026-12-21 18 h 22 : « avant décembre plutôt que date limite ». Départ le 19 juin : 162 jours jusqu'au 1er décembre (mois de 30 jours ; D418 : 165 finissait le 4). La barre affiche les jours restants."
    }
   },
   {

@@ -2,9 +2,12 @@
  * Sablier d'objectif (Thomas, 2026-12-22 : « si la personne commence à traîner, on le voit » ; crânes seuls refusés,
  * sablier validé). Temps bon / moyen / mauvais en jours de jeu, comptés depuis le début de l'objectif (fil EQUILIBRAGE,
  * fiche « Temps attendu par objectif » : 1,2 / 1,7 / 2,5 × la médiane des robots, au moins 25 / 45 / 75).
- * Sable clair jusqu'au bon, ambre jusqu'au moyen, rouge jusqu'au mauvais ; au mauvais : crâne, « Le peuple
+ * La couleur suit le sable restant (D418, SABLE_COULEURS) ; au mauvais : crâne, « Le peuple
  * s'impatiente », +1 Peur tous les 15 jours, −1 étoile en tout, quel que soit le nombre d'objectifs en retard (D412).
  */
+/** D418 : part du sable restant où il devient ambre, puis rouge ; la même pour le temps attendu et les délais. */
+export const SABLE_COULEURS = { ambre: 0.5, rouge: 0.2 };
+
 export type Temps = [bon: number, moyen: number, mauvais: number];
 
 /** Campagne : « m<mission>:<objectif> ». */

@@ -49,6 +49,8 @@ import { adminActif } from "./ui/admin";
 import { Horloge, VITESSES, poids, nuitDeLune, ecartPleineLune, estLuneDeSang, CYCLE_LUNE, moisDu, MOIS, REGLAGES, saisonDu, prochaineLuneDeSang, SANG_DATE, pleineLuneDes, anneeDu, moisHiver, JOURS_AN, JOURS_MOIS, DEBUT_SAISON } from "./core/calendrier";
 import { Ambiance } from "./render/nuit";
 import { BordPeur } from "./ui/bord_peur";
+import { EnvolAge } from "./ui/envol_age";
+import { bulleAge } from "./render/age_pret";
 import { Bandeau, SVG } from "./ui/bandeau";
 import { ArbreTechno, dureeRecherche } from "./ui/arbre";
 import { Son } from "./audio/son";
@@ -60,7 +62,7 @@ import { MenuCirculaire, type Choix } from "./ui/radial";
 import { WidgetFactions, fiolesInfluence, EMBLEME, COUL } from "./ui/factions";
 import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu, HIVER_DEHORS } from "./core/jeu";
-import { etatSable, joursReference, tempsObjectif, pasEmballement, peurEmballement, seuilEmballement } from "./core/sablier";
+import { couleurSable, etatSable, joursReference, tempsObjectif, pasEmballement, peurEmballement, seuilEmballement } from "./core/sablier";
 import { IMPATIENCE_JOURS } from "./data/temps";
 import { FETE, FIN_CHANTIER, OR_OBJECTIF } from "./data/recompenses";
 import { etoilesFin, mortsInevitables } from "./core/jeu";
@@ -101,7 +103,7 @@ import { ANNONCE_DEPART, ARMES_DEGATS, PROVOCATION_ATTENTE, Bataille, STATS_FAMI
 import { avancerPatrouilles, prixRemise, type MondePatrouille } from "./sim/patrouille";
 import { chiffre, chiffreSpecial, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie, typeBande } from "./render/troupes";
 import { croixJauge, dessinerJauge } from "./render/jauges";
-import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, ARMES_COMBAT, RANGS, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, DEHORS_ESCOUADE } from "./data/batiments";
+import { DEPOTS, IMPOTS, DUREE_ESCOUADE, PRIX_ESCOUADE, FER_CHEVALIERS, ARMES_COMBAT, ENTRETIEN_ESCOUADE , ESCOUADES_PAR_AGE, MARCHE_PAR_JOUR, DEHORS_ESCOUADE } from "./data/batiments";
 import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { rangRecherche } from "./core/rangs";
 import { dureeReleve } from "./render/troupes";
@@ -256,6 +258,7 @@ const vignetteSang = document.createElement("div");
 }
 /** D336 : ombre qui bat au bord de l'écran quand la Peur est haute. */
 const bordPeur = new BordPeur();
+const envolAge = new EnvolAge();
 let bandeau: Bandeau | null = null;
 let arbre: ArbreTechno | null = null;
 let menu: Menu | null = null;
@@ -584,6 +587,9 @@ function prixEscouade(): typeof PRIX_ESCOUADE {
   return jeu.rangMilitaire >= 2 && mine ? { ...PRIX_ESCOUADE, fer: FER_CHEVALIERS } : PRIX_ESCOUADE;
 }
 
+/** D381 (Thomas, 2026-12-31 16 h 43 : « Juste revoir le texte ») : titre court du ruban, l'escouade qu'on lève. */
+const RANG_ESCOUADE = ["1re escouade", "2e escouade", "3e escouade", "4e escouade"];
+
 function choixEscouade(id: number): Choix | null {
   if (!dev.actif("escouade")) return null;
   const n = jeu.escouadesPrevues();
@@ -594,10 +600,11 @@ function choixEscouade(id: number): Choix | null {
   rangDuPicto(rangDe(jeu.rangMilitaire));
   return {
     picto: "epees",
-    // D277 (Thomas, 29/12) : le compte dit les escouades qu'on a (1 / 2), pas celle qu'on va lever
-    nom: `${tr("Escouades")} ${n} / ${max}`,
+    // D277 puis D381 (Thomas, 29 et 31/12) : plus de « Recruter 2/2 » ; des points disent les escouades qu'on a, et le
+    // ruban nomme celle qu'on lève (« 2e escouade »)
+    nom: tr("Escouades"), titre: tr(RANG_ESCOUADE[n] ?? "Escouade"), points: { a: n, n: max }, action: tr("Recruter"),
     // C255 (Thomas, 2026-12-19 14 h 13) : l'entretien en pictos (or, nourriture, flèche rouge), le prix d'achat en pictos sur la 1re ligne
-    detail: `${tr(RANGS[Math.min(2, jeu.rangMilitaire)])} · ${tr("{o} et {n} par mois").replace("{o}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].or)).replace("{n}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].nourriture))}`,
+    detail: tr("{o} et {n} par mois").replace("{o}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].or)).replace("{n}", String(ENTRETIEN_ESCOUADE[Math.min(2, jeu.rangMilitaire)].nourriture)),
     fleches: [{ picto: "or", haut: false }, { picto: "nourriture", haut: false }],
     // D83 (Thomas, 2026-12-24 16 h 50 : « La deuxième escouade doit prendre plus de temps à se construire que la
     // première ») : 15 j pour la 1re, 30 j pour la 2e, 45 j pour la 3e
@@ -613,10 +620,8 @@ function escouadesCompletes(): Choix | null {
   const max = jeu.maxEscouades();
   if (max === 0 || jeu.escouadesPrevues() < max) return null;
   const ageSuiv = ESCOUADES_PAR_AGE.findIndex((v, a) => a > jeu.age && v > max);
-  const pourquoi = ageSuiv > 0
-    ? tr("Toutes vos escouades sont recrutées. L'âge {a} en permet une de plus.").replace("{a}", ["", "I", "II", "III", "IV", "V"][ageSuiv])
-    : tr("Toutes vos escouades sont recrutées.");
-  return { picto: "epees", nom: `${tr("Escouade")} ${max} / ${max}`, detail: pourquoi, duree: DUREE_ESCOUADE, prix: PRIX_ESCOUADE, bloque: pourquoi, valider: () => undefined };
+  const verrou = ageSuiv > 0 ? `${tr("Âge")} ${["", "I", "II", "III", "IV", "V"][ageSuiv]}` : undefined;
+  return { picto: "epees", nom: tr("Escouades"), titre: tr("Complet"), points: { a: max, n: max }, detail: "", duree: 0, sansDuree: true, sansPrix: true, prix: {}, bloque: " ", verrou, valider: () => undefined };
 }
 
 /**
@@ -1461,7 +1466,8 @@ function choixEscouades(id: number): Choix[] {
   const e = choixEscouade(id) ?? escouadesCompletes();
   const dis = choixDissoudre(id);
   if (e && dis && jeu.maxEscouades() > 0) {
-    const grp: Choix = { picto: "epees", nom: tr("Escouades"), detail: `${jeu.escouades.length} / ${jeu.maxEscouades()}`, duree: 0, sansDuree: true, prix: {}, valider: () => undefined, sous: [{ ...e, nom: e.bloque ? `${tr("Complet")} ${jeu.maxEscouades()}/${jeu.maxEscouades()}` : `${tr("Recruter")} ${jeu.escouadesPrevues() + 1}/${jeu.maxEscouades()}` }, { ...dis, nom: tr("Dissoudre"), picto: "population" }] };
+    const n = jeu.escouadesPrevues(), max = jeu.maxEscouades();
+    const grp: Choix = { picto: "epees", nom: tr("Escouades"), detail: "", points: { a: n, n: max }, duree: 0, sansDuree: true, prix: {}, valider: () => undefined, sous: [{ ...e, nom: tr("Soldats") }, { ...dis, nom: tr("Dissoudre"), picto: "population" }] };
     return [grp];
   }
   return [...(e ? [e] : []), ...(dis ? [dis] : [])];
@@ -3032,7 +3038,11 @@ function draw(): void {
     if (bandeau) {
       if (tel) bandeau.place(gT - 10, cam.ry + zs.t + mt - 10, dT - gT + 20, fs, TELEPHONE.texte);
       else bandeau.place(cam.rx, cam.ry, cam.rw, fs);
-      bandeau.draw(horloge.jour, map.nuit, jeu.age);
+      bandeau.draw(horloge.jour, map.nuit, envolAge.age(jeu, jeu.age));
+      if (map.citadelle >= 0) {
+        const [ex, ey] = map.centreEcran(map.citadelle, cam);
+        envolAge.maj(jeu, phase === "carte" && !menu?.affiche, [ex, ey - 40], () => bandeau!.centreLune());
+      }
       bandeau.majPeur(jeu.peur);
       bandeau.majDefense(jeu.escouades.length);
     }
@@ -5035,14 +5045,14 @@ function combats(): void {
   const debS = oEnCours ? jeu.objDebut[oEnCours.id] : undefined;
   const finN = OBJECTIFS[jeu.objectif]?.id === "final" && !finDePartie ? finNoire() : null;
   if (finN !== null && noireCourante) {
-    // D178 : temps restant de la Lune Noire, dans le sablier de l'objectif
+    // D178 : temps restant de la Lune Noire, dans le sablier de l'objectif ; toujours doré (D418) : la fin approche, on gagne
     const r = Math.max(0, Math.min(1, (finN - horloge.jour) / (finN - noireCourante.jour)));
     objectif?.reste(null);
-    objectif?.sablier({ etat: r > 0.5 ? 1 : r > 0.2 ? 2 : 3, r, delai: Math.max(0, finN - horloge.jour) });
+    objectif?.sablier({ etat: 1, r, delai: Math.max(0, finN - horloge.jour) });
   } else if (delaiO && debutO !== undefined && !finDePartie) {
     const f = Math.max(0, Math.min(1, (horloge.jour - debutO) / delaiO));
     objectif?.reste(null);
-    objectif?.sablier({ etat: f < 0.5 ? 1 : f < 0.8 ? 2 : 3, r: 1 - f, delai: debutO + delaiO - horloge.jour });
+    objectif?.sablier({ etat: couleurSable(1 - f), r: 1 - f, delai: debutO + delaiO - horloge.jour });
   } else if (tS && debS !== undefined && ech === null && oEnCours) {
     objectif?.reste(null);
     const ec = horloge.jour - debS;
@@ -5623,7 +5633,7 @@ function posCitadelle(): [number, number] {
 /**
  * D143 (Thomas, 2026-12-26 : « Quand toutes les conditions sont réunies / stocks or et tuiles, fait apparaître un picto
  * age sur la citadelle avec les chiffres romains ») : le passage à l'âge suivant peut se lancer (régions, recherches,
- * réserves et or réunis, aucune recherche en cours) : médaillon doré rond, à gauche des losanges.
+ * réserves et or réunis, aucune recherche en cours) : blason (D384), à gauche des losanges.
  */
 function agePret(): number {
   if (!dev.actif("arbre") || !arbre || map.citadelle < 0) return 0;
@@ -5634,40 +5644,14 @@ function posAgePret(): [number, number] {
   const [x, y] = posCitadelle();
   return [x - ((jeu.alerteEvt && regionAlerte() === undefined) || jeu.famine() ? 62 : 0), y];
 }
+/** Depuis quand la bulle est là (elle grandit en arrivant). */
+let bulleAgeDepuis = -1;
 function dessinerAgePret(g: CanvasRenderingContext2D, t: number): void {
-  const a = agePret();
-  if (!a) return;
-  const [x0, y0] = posAgePret();
-  const y = y0 + 3 * Math.sin(t * 1.6);
-  const R = 26, k = 0.5 + 0.5 * Math.sin(t * 3.2);
-  g.save();
-  g.translate(x0, y);
-  g.shadowColor = `rgba(255,205,90,${0.45 + 0.4 * k})`;
-  g.shadowBlur = 10 + 10 * k;
-  g.beginPath();
-  g.arc(0, 0, R, 0, Math.PI * 2);
-  g.fillStyle = "#1c1826";
-  g.fill();
-  g.shadowBlur = 0;
-  g.lineWidth = 3;
-  g.strokeStyle = "#e8c164";
-  g.stroke();
-  g.beginPath();
-  g.arc(0, 0, R - 5, 0, Math.PI * 2);
-  g.lineWidth = 1;
-  g.strokeStyle = "rgba(232,193,100,.55)";
-  g.stroke();
-  // petite couronne au-dessus du chiffre
-  g.fillStyle = "#e8c164";
-  g.beginPath();
-  g.moveTo(-8, -9); g.lineTo(-8, -14); g.lineTo(-4, -11); g.lineTo(0, -16); g.lineTo(4, -11); g.lineTo(8, -14); g.lineTo(8, -9); g.closePath();
-  g.fill();
-  g.font = `bold ${a >= 4 ? 17 : 19}px Georgia, serif`;
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  g.fillStyle = "#f6e7b8";
-  g.fillText(ROMAIN[a], 0, 4);
-  g.restore();
+  const a = envolAge.enCours ? 0 : agePret();
+  if (!a) { bulleAgeDepuis = -1; return; }
+  if (bulleAgeDepuis < 0) bulleAgeDepuis = t;
+  const [x, y] = posAgePret();
+  bulleAge(g, x, y, ROMAIN[a], t, Math.min(1, 0.2 + (t - bulleAgeDepuis) / 0.35));
 }
 
 /** C249 : losange des morts, à droite du losange de l'événement quand les deux sont là. */
@@ -7925,6 +7909,7 @@ function startMap(): void {
   arbre.quandAcquis = (id) => {
     const age = { age2: 2, age3: 3, age4: 4, age5: 5 }[id];
     if (age && age > jeu.age) stats.track("age", { mode: jeu.mode, mission: jeu.mission, age, jour: Math.round(horloge.jour - jeu.debutPartie) });
+    if (age && age > jeu.age) envolAge.lancer(jeu, jeu.age, ROMAIN[age]);
     if (age) jeu.age = Math.max(jeu.age, age);
     const rang = { troupes2: 1, troupes3: 2 }[id];
     if (rang) jeu.rangMilitaire = Math.max(jeu.rangMilitaire, rang);

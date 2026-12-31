@@ -332,6 +332,12 @@ export function drawFrise(g: CanvasRenderingContext2D, jour: number, right: numb
   g.restore();
 }
 
+/** Centre et rayon de la grande lune (l'âge y arrive, D385). */
+export function placeGrandeLune(left: number, top: number, scale: number, kt = 1): [number, number, number] {
+  const h = 62 * scale, r = Math.min(22 * scale * (kt !== 1 ? 1.2 : 1), h * 0.42);
+  return [left + 9 * scale + r, top + h / 2, r];
+}
+
 /**
  * Grande lune en haut à gauche, collée au cadre comme la frise : la phase du jour, son halo la nuit de pleine lune,
  * rouge pour la lune de sang, et le nombre de jours avant la prochaine pleine lune.
@@ -342,9 +348,7 @@ export function drawGrandeLune(g: CanvasRenderingContext2D, jour: number, nuit: 
   const w = 140 * scale;
   // C545 (fil MENUS, 2026-12-22) : sur téléphone, lune et date environ +20 %
   const tg = kt !== 1 ? 1.2 : 1;
-  const r = Math.min(22 * scale * tg, h * 0.42);
-  const cx = left + 9 * scale + r;
-  const cy = top + h / 2;
+  const [cx, cy, r] = placeGrandeLune(left, top, scale, kt);
   const sang = estLuneDeSang(jour);
   // C396 (Thomas, 2026-12-20 18 h 42) : plus de clignotement blanc/rouge ; le mois d'une lune de sang, la lune rougit
   // peu à peu jusqu'à la nuit de sang, puis pâlit en quelques jours

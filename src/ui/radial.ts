@@ -58,7 +58,7 @@ function placerAngles(choix: Choix[], sx: number, sy: number, R: number, rx: num
   return out;
 }
 
-export interface Choix { picto: string; nom: string; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Cadenas avec ce texte (ex. « Mission 3 ») : règle grisée par la prise en main. */ verrou?: string; /** Mot du bouton du ruban (« Construire » par défaut, « Lancer », « Envoyer »…). */ action?: string; /** Prix en remèdes : demandés, possédés (campagne 2). */ remedes?: { n: number; a: number }; /** D334 : ce geste ne se paie pas en ressources, on n'écrit pas « Gratuit » (« Brûler »). */ sansPrix?: boolean; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string; /** Ce qu'apporte (flèche verte ↗) ou coûte chaque mois (flèche rouge ↘) le bâtiment (Thomas, 2026-12-19 10 h 17). */ fleches?: { picto: string; haut: boolean }[]; /** Cases revendiquées demandées et possédées (passage d'âge, C245). */ cases?: { n: number; a: number }; /** Prix majoré (case perdue à reprendre, C346) : affiché en orange. */ prixOrange?: boolean; /** C359 : pas encore débloqué par sa recherche : pastille en gris transparent. */ gris?: boolean; /** C379 : segment « Rechercher » (bordure bleue et marque du Domaine), placé avant « Construire ». */ recherche?: boolean; /** C441 : avancement (0 à 1) d'une recherche lancée, en anneau autour de la pastille ; null = pas lancée. */ progres?: () => number | null; /** C486 (Thomas, 2026-12-21 18 h 37 : « il me dit Gratuit ») : recherche mise en file, payée à son démarrage. */ prixPlusTard?: boolean; /** Annexion refusée : case non reliée à la citadelle (chaîne brisée et texte sous le bouton). */ isole?: boolean; /** D254 : œil rouge et ce texte sous le bouton (revendiquer réveille une bande voisine). */ reveil?: string }
+export interface Choix { picto: string; nom: string; /** Titre du ruban, quand le nom sous la pastille est plus court. */ titre?: string; /** D381 : points sous la pastille, pleins (ce qu'on a) puis vides (ce qu'on peut encore lever). */ points?: { a: number; n: number }; detail: string; duree: number; prix: Prix; valider(): void; sansDuree?: boolean; sous?: Choix[]; bloque?: string; /** Âge qu'il faut atteindre (cadenas et « Âge II » sur la roue). */ age?: number; /** Cadenas avec ce texte (ex. « Mission 3 ») : règle grisée par la prise en main. */ verrou?: string; /** Mot du bouton du ruban (« Construire » par défaut, « Lancer », « Envoyer »…). */ action?: string; /** Prix en remèdes : demandés, possédés (campagne 2). */ remedes?: { n: number; a: number }; /** D334 : ce geste ne se paie pas en ressources, on n'écrit pas « Gratuit » (« Brûler »). */ sansPrix?: boolean; /** Détail en lignes mises en forme (remplace detail). */ detailHtml?: string; /** Style du picto (« couleur » pour les âges). */ style?: string; /** Ce qu'apporte (flèche verte ↗) ou coûte chaque mois (flèche rouge ↘) le bâtiment (Thomas, 2026-12-19 10 h 17). */ fleches?: { picto: string; haut: boolean }[]; /** Cases revendiquées demandées et possédées (passage d'âge, C245). */ cases?: { n: number; a: number }; /** Prix majoré (case perdue à reprendre, C346) : affiché en orange. */ prixOrange?: boolean; /** C359 : pas encore débloqué par sa recherche : pastille en gris transparent. */ gris?: boolean; /** C379 : segment « Rechercher » (bordure bleue et marque du Domaine), placé avant « Construire ». */ recherche?: boolean; /** C441 : avancement (0 à 1) d'une recherche lancée, en anneau autour de la pastille ; null = pas lancée. */ progres?: () => number | null; /** C486 (Thomas, 2026-12-21 18 h 37 : « il me dit Gratuit ») : recherche mise en file, payée à son démarrage. */ prixPlusTard?: boolean; /** Annexion refusée : case non reliée à la citadelle (chaîne brisée et texte sous le bouton). */ isole?: boolean; /** D254 : œil rouge et ce texte sous le bouton (revendiquer réveille une bande voisine). */ reveil?: string }
 
 function dessin(p: string, d: number, alpha = 1, style?: string): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -135,6 +135,9 @@ export class MenuCirculaire {
       .rad .it.verr canvas{filter:grayscale(.8) brightness(.7);border-color:rgba(200,190,170,.35)}
       .rad .it em{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;white-space:nowrap;font-style:normal;font-size:10px;line-height:14px;padding:1px 6px 1px 4px;border-radius:8px;background:linear-gradient(#4a4540,#2c2824);color:#f2dca4;border:1px solid rgba(214,190,140,.55);box-shadow:0 1px 3px rgba(0,0,0,.6)}
       .rad .it em svg{width:10px;height:12px;flex:none}
+      .rad .it em.pts{gap:4px;padding:3px 6px}
+      .rad .it em.pts i{width:8px;height:8px;border-radius:50%;box-sizing:border-box;border:1.5px solid #ffd678;background:rgba(14,12,24,.9)}
+      .rad .it em.pts i.on{background:#ffd678}
       .rad .it canvas{border-radius:50%;background:rgba(14,12,24,.86);border:2px solid rgba(255,214,120,.55);box-shadow:0 2px 8px rgba(0,0,0,.5)}
       .rad .it.sel canvas{border-color:#ffd678;box-shadow:0 0 0 3px rgba(255,214,120,.45)}
       .rad .fi{position:absolute;width:210px;box-sizing:border-box;background:rgba(14,12,24,.94);border:1px solid rgba(255,214,120,.45);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;font-size:13px}
@@ -409,6 +412,14 @@ export class MenuCirculaire {
         g.innerHTML = `${CADENAS}${c.verrou ?? `${tr("Âge")} ${["", "I", "II", "III", "IV", "V"][c.age ?? 0]}`}`;
         // posé sur le bas de la pastille, pas en dessous (Thomas, 2026-12-18, C141)
         g.style.top = `${Math.round(50 * Math.max(0.88, k)) - 16}px`;
+        b.append(g);
+      }
+      if (c.points && !c.age && !c.verrou) {
+        // D381 (Thomas, 2026-12-31) : combien d'escouades on a, et combien on peut en avoir, sans chiffres à déchiffrer
+        const g = document.createElement("em");
+        g.className = "pts";
+        for (let q = 0; q < c.points.n; q++) g.append(Object.assign(document.createElement("i"), { className: q < c.points.a ? "on" : "" }));
+        g.style.top = `${Math.round(50 * Math.max(0.88, k)) - 11}px`;
         b.append(g);
       }
       b.onclick = () => {
@@ -699,7 +710,7 @@ export class MenuCirculaire {
     const l1 = document.createElement("div");
     l1.className = "l1";
     const nom = document.createElement("b");
-    nom.textContent = c.nom;
+    nom.textContent = c.titre ?? c.nom;
     const { el: px, ok } = this.prix(c);
     // C379 V2 : le ruban rappelle de quel côté on est (Recherche en bleu, Construction en doré)
     if (this.fendue && false) {
@@ -734,7 +745,7 @@ export class MenuCirculaire {
       }
     } else if (c.bloque) {
       l2.className = "l2 non";
-      l2.innerHTML = `${c.verrou ? CADENAS : ""}`;
+      l2.innerHTML = c.verrou && !c.points ? CADENAS : "";
       l2.append(c.bloque);
     } else if (manque) {
       // C230 (Thomas, 2026-12-19 11 h 37) : tout ce qui manque d'un coup, en pictos, sur une ligne
@@ -778,7 +789,7 @@ export class MenuCirculaire {
     txt.append(l1, l2);
     const bt = document.createElement("button");
     bt.className = "pil";
-    if (etatSeul(c)) bt.style.display = "none";
+    if (etatSeul(c) || (c.points && c.bloque)) bt.style.display = "none"; // D381 : « Complet », rien à recruter
     bt.textContent = c.action ?? tr("Construire");
     bt.disabled = !ok || !!c.bloque || !!c.age;
     marquerBouton(bt, c.prix, !!c.bloque || !!c.age);
