@@ -261,6 +261,19 @@ export class Bataille {
   }
 
   /** Audit 0.0.347 : ajoute `cranes` crânes à une bande existante (5 au plus), avec ses points de vie. */
+  /** D421 : les vieilles bandes faibles au repos grossissent jusqu'à `niveau` crânes. Rend le nombre de bandes touchées. */
+  rajeunir(jour: number, niveau: number, apresJours: number, exclues: Set<number>): number {
+    let n = 0;
+    for (const b of this.bandes) {
+      if (b.pv <= 0 || b.cranes >= Math.min(niveau, this.plafondCranes) || exclues.has(b.id) || b.gardien || b.attiree) continue;
+      if (b.vers !== undefined || this.combatSur(b.tuile) || jour - (b.ne ?? jour) < apresJours) continue;
+      this.renforcer(b, Math.min(niveau, this.plafondCranes) - b.cranes, jour);
+      b.ne = jour;
+      n++;
+    }
+    return n;
+  }
+
   renforcer(b: Bande, cranes: number, jour: number): void {
     const c = Math.min(5, b.cranes + Math.max(0, cranes));
     if (c === b.cranes) return;
