@@ -460,7 +460,7 @@ export class BarreRessources {
           if (nm.dataset.n !== String(mal)) {
             nm.dataset.n = String(mal);
             nm.classList.toggle("on", mal > 0);
-            nm.replaceChildren(dessin("main_tachee", 14, 1), String(mal));
+            nm.replaceChildren(dessin("malade", 18, 1), String(mal));
             nm.title = tr("Malades");
           }
           const trD = jg.querySelector(".tr") as HTMLDivElement, lim = jg.querySelector("i") as HTMLElement;
@@ -746,7 +746,7 @@ export class BarreRessources {
         ...(dehors > 0 ? [{ p: "population", nom: tr("Dorment dehors (sans impôt)"), v: [String(dehors)], cls: "orange" }] : []),
       ]),
       this.tableau([tr("Santé"), tr("30 jours"), tr("Partie")], [
-        { p: "population", nom: tr("Malades en ce moment"), v: [String(sa.malades), ""], cls: sa.malades ? "perte" : "" },
+        { p: "malade", nom: tr("Malades en ce moment"), v: [String(sa.malades), ""], cls: sa.malades ? "perte" : "" },
         { p: "nourriture", nom: tr("Morts de faim"), ...morts("faim") },
         { p: flocon, nom: tr("Morts de froid"), ...morts("froid") },
         { p: "tombe", nom: tr("Morts de maladie"), ...morts("maladie") },

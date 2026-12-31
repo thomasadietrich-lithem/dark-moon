@@ -8012,6 +8012,7 @@ function startMap(): void {
   brancherCarte();
   alerte = new AlerteFamine();
   evenement = new FenetreEvenement(() => jeu.stocks, () => horloge.jour, () => jeu.evenementsFaits.length + 1);
+  evenement.remedes = () => jeu.maladie?.remedes ?? 0;
   bandeau = new Bandeau(horloge, {
     centrer: centrer,
     arbre: () => arbre?.basculer(cam.rx, cam.ry, cam.rw, cam.rh),

@@ -189,6 +189,7 @@ if (process.argv.includes("--tests")) {
         caisses3: { 64: uri("art/export/outils/caisses3_64.webp", "image/webp"), 128: uri("art/export/outils/caisses3_128.webp", "image/webp") },
         // stèle ronde M3 dans le losange des morts (Thomas, 2026-12-19 14 h, fil PICTOS)
         tombe: { 64: uri("art/export/outils/tombe_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/tombe_couleur_128.webp", "image/webp") },
+        malade: { 64: uri("art/export/outils/malade_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/malade_couleur_128.webp", "image/webp") },
         // D200 : marteau de « Réparer », et ressources abîmées (une flèche) ou en ruine (deux flèches), choisis par Thomas le 2026-12-27
         // D313 : flacon carré à étiquette (R4, Thomas, 2026-12-30, fil PICTOS)
         remede: { 64: uri("art/export/remede/remede_couleur_64.webp", "image/webp"), 128: uri("art/export/remede/remede_couleur_128.webp", "image/webp") },
