@@ -277,6 +277,33 @@ export class AnimatedMap {
   private reprisesAnim = new Map<number, number>();
   /** C469 (Thomas, 2026-12-21, §9 du brief troupes) : la case reprise s'anime (cendre qui s'efface, liseré doré). */
   animerReprise(id: number): void { this.reprisesAnim.set(id, performance.now() / 1000); }
+  /**
+   * D328 : l'ancienne carte rend tout de suite la mémoire de ses calques (sinon elle attend le ramasse-miettes, et un
+   * téléphone peut fermer la page avant). Vide les canevas et les images qu'elle garde, à un ou deux niveaux.
+   */
+  liberer(): void {
+    const vus = new Set<object>();
+    const vider = (v: unknown, n: number): void => {
+      if (v instanceof HTMLCanvasElement) { v.width = 0; v.height = 0; return; }
+      if (v instanceof HTMLImageElement) { v.removeAttribute("src"); return; }
+      if (typeof ImageBitmap !== "undefined" && v instanceof ImageBitmap) { v.close(); return; }
+      if (n <= 0 || !v || typeof v !== "object" || vus.has(v) || v instanceof Node || ArrayBuffer.isView(v)) return;
+      vus.add(v);
+      if (v instanceof Map) { for (const x of v.values()) vider(x, n - 1); v.clear(); return; }
+      if (v instanceof Set) { for (const x of v) vider(x, n - 1); v.clear(); return; }
+      if (Array.isArray(v)) { for (const x of v) vider(x, n - 1); return; }
+      for (const x of Object.values(v)) vider(x, n - 1); // objets de la carte aussi (brouillard, météo…)
+    };
+    for (const v of Object.values(this)) vider(v, 4);
+    this.ready = false;
+  }
+  /** D328 : la carte d'une nouvelle île reprend le contexte WebGL de l'ancienne (un navigateur en limite le nombre). */
+  reprendreGL(ancienne: AnimatedMap): void {
+    if (ancienne.gl === undefined) return;
+    this.gl = ancienne.gl;
+    ancienne.gl = null;
+    this.gl?.oublierTextures();
+  }
   /** C464 : WebGL même sans vraie carte graphique (essais, « ?gl=1 »). */
   forcerWebGL = false;
   /** C464 : la carte est-elle dessinée en WebGL à cette image ? (essais, mesure) */
@@ -302,6 +329,8 @@ export class AnimatedMap {
   /** Couleur du ciel au-delà de la carte (lue sur la texture des nuages). */
   ciel = "#8e8aa8";
   private sols = new Map<Saison, HTMLImageElement>();
+  /** D328 : les sols de la carte sont là (sinon elle se dessine en noir) ; le voile du passage attend ce moment. */
+  get solsCharges(): boolean { return SAISONS.every((k) => this.sols.has(k)); }
   ready = false;
   private neighbors: Set<number>[] = [];
   /**

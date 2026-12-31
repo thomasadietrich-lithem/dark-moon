@@ -46,7 +46,7 @@ export class Maladie {
   /** La réparation de la maison de soins est en cours. */
   private reparation = false;
   constructor(private o: Outils) {
-    this.rendu = new RenduMaladie(o.carte);
+    this.rendu = new RenduMaladie(() => o.carte);
   }
   get etat() { return this.o.jeu().maladie; }
   private aNous = (id: number): boolean => this.o.carte.statuts.get(id) === "possede";

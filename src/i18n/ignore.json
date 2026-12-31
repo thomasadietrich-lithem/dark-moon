@@ -999,5 +999,7 @@
   "{0}<button class=\"st-og g rst\" data-st=\"\">{1}{2}</button><button class=\"st-og d vst\" data-st=\"stat\">{3}{4}</button>",
   "<button class=\"st-og g vc\" data-st=\"chx\">{0}{1}</button><button class=\"st-og d rvc\" data-st=\"\">{2}{3}</button>",
   "<div class=\"lc{0}\"><div><small>{1}</small>{2}</div><span>{3}</span></div>",
-  "<div class=\"chf2\"><div class=\"jm\"><span>{0}</span><i><b style=\"left:{1}%\"></b></i><span>{2}</span></div>{3}</div>"
+  "<div class=\"chf2\"><div class=\"jm\"><span>{0}</span><i><b style=\"left:{1}%\"></b></i><span>{2}</span></div>{3}</div>",
+  "M30 6a18 18 0 1 0 12 30A15 15 0 0 1 30 6z",
+  "opacity .45s ease"
 ]

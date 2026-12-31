@@ -1,6 +1,6 @@
 /** Traductions anglaises : clé = texte français du code, valeur = texte anglais. */
 export const EN: Record<string, string> = {
-  "Chargement de la carte…": "Loading the map…",
+  "Chargement de la carte": "Loading the map",
   "Réparer": "Repair",
   "La région ne produit plus rien jusqu'à sa réparation.": "The region produces nothing until it is repaired.",
   "La région produit moitié moins.": "The region produces half as much.",

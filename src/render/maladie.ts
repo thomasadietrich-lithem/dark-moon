@@ -103,7 +103,14 @@ export class RenduMaladie {
   private taches = new Map<number, { c: HTMLCanvasElement; x: number; y: number }>();
   private plants = new Map<number, [number, number][]>();
   private plant: HTMLCanvasElement | null = null;
-  constructor(private carte: CarteMaladie) {}
+  /** D328 : la carte peut changer avec l'île (sans recharger la page) ; on la relit à chaque usage. */
+  constructor(private source: () => CarteMaladie) {}
+  private carteVue: CarteMaladie | null = null;
+  private get carte(): CarteMaladie {
+    const c = this.source();
+    if (c !== this.carteVue) { this.carteVue = c; this.taches.clear(); this.plants.clear(); this.vue.clear(); this.champs.clear(); this.soins.clear(); }
+    return c;
+  }
 
   private champs = new Map<number, { n: Float32Array; w: number; h: number; x0: number; y0: number; pts: [number, number][] } | null>();
   /** D362 : gravité vue la dernière fois (le recul après le soin part de là) et soins en cours de dispersion (D348). */
