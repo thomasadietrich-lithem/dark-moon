@@ -23,7 +23,7 @@ Il faut Playwright et son Chromium sur la machine.
 
 ## Le contrôle
 
-`npm run controle` joue une partie de chaque mission et de chaque intrigue, en 2 minutes environ, avec un joueur
+`npm run controle` joue une partie de chaque mission et de chaque intrigue, en 25 minutes environ chez GitHub, avec un joueur
 « honnête » : il ne sait que ce que l'écran montre (texte de l'objectif, chevron, cases visibles). Pendant la partie, des
 règles sont vérifiées à chaque image. Résultat dans `dist/controle/` : `rapport.md`, `defauts.json`, une capture par défaut.
 
@@ -38,6 +38,8 @@ façon de jouer du robot : objectif rempli d'avance, objectif sans progrès, enn
 durée médiane hors de la cible de `cibles.json` (le passage rapide s'arrête à 450 jours : missions 4 et 5 jugées la nuit).
 
 Une défaite ne prouve pas qu'une mission est impossible. Une victoire prouve qu'elle est gagnable.
+- **Parties libres perdues** (D420, accord de Thomas du 31/12) : une partie libre perdue au contrôle est rejouée trois fois par le même joueur, avec de petites hésitations. Encore perdue au moins deux fois : elle bloque. Sinon elle va en « À relire ». Un chapitre de campagne perdu bloque toujours.
+- **Contrôle fait une seule fois** (D420) : `pages.yml` ne refait pas le contrôle si la pull request fusionnée contient exactement les mêmes fichiers et l'a déjà passé. Il faut donc une pull request par export, à jour avec main.
 - **Trajets (C576)** : `npm run controle` vérifie aussi, sur les missions 1 à 5 et 6 parties libres, que les trajets d'escouade ne passent ni sur l'eau hors d'un pont, ni en barque sans la recherche, ni sous la brume, et suivent l'axe des ponts (4 px au plus). Un défaut bloque la mise en ligne. Code : scripts/robot/trajets.mjs.
 - **Tirages** (D190) : `npm run controle` lance 18 parties libres depuis le mode admin et l'écran des parties du jour ; la partie et le parchemin doivent être ceux de l'intrigue choisie.
 - **Croisements** (Thomas, 23/12 18 h 06) : `npm run controle` lance aussi des centaines de rencontres entre une escouade et une bande (face à face, case traversée, sens inverse, bande qui entre pendant le départ). Deux troupes qui se touchent sans combat bloquent la mise en ligne ; seul le repli d'un combat engagé est permis. Code : scripts/robot/croisements.mjs.

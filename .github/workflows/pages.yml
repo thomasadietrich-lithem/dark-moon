@@ -6,6 +6,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
+  pull-requests: read
   pages: write
   id-token: write
 # Une seule publication à la fois : la suivante attend son tour au lieu de couper celle en cours.
@@ -15,11 +17,38 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
+  # D420 (accord de Thomas, 31/12 17 h 51) : si exactement les mêmes fichiers viennent de passer le contrôle dans leur pull
+  # request, on ne le refait pas. Au moindre doute (fichiers différents, réponse absente), on le refait.
+  deja:
+    runs-on: ubuntu-latest
+    outputs:
+      passe: ${{ steps.voir.outputs.passe }}
+    steps:
+      - id: voir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPOT: ${{ github.repository }}
+          ENVOI: ${{ github.sha }}
+        run: |
+          passe=false
+          if arbre=$(gh api "repos/$DEPOT/git/commits/$ENVOI" --jq .tree.sha); then
+            for tete in $(gh api "repos/$DEPOT/commits/$ENVOI/pulls" --jq '.[] | select(.merged_at != null) | .head.sha' || true); do
+              arbre_pr=$(gh api "repos/$DEPOT/git/commits/$tete" --jq .tree.sha || true)
+              reussis=$(gh api "repos/$DEPOT/actions/workflows/robot.yml/runs?head_sha=$tete&event=pull_request&status=success" --jq .total_count || echo 0)
+              echo "Pull request : fichiers $arbre_pr, contrôles réussis $reussis ; publication : fichiers $arbre"
+              if [ -n "$arbre" ] && [ "$arbre" = "$arbre_pr" ] && [ "${reussis:-0}" -gt 0 ] 2>/dev/null; then passe=true; fi
+            done
+          fi
+          echo "passe=$passe" >> "$GITHUB_OUTPUT"
+          echo "Contrôle déjà passé sur les mêmes fichiers : $passe" >> "$GITHUB_STEP_SUMMARY"
   # le robot joue chaque mission et chaque intrigue ; un défaut nouveau bloque la publication
   robot:
+    needs: deja
+    if: needs.deja.outputs.passe != 'true'
     uses: ./.github/workflows/robot.yml
   publier:
-    needs: robot
+    needs: [deja, robot]
+    if: ${{ !cancelled() && needs.deja.result == 'success' && (needs.robot.result == 'success' || needs.deja.outputs.passe == 'true') }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
