@@ -19,7 +19,7 @@ export const S11: Scenario = {
   regions_fermees: [4, 5, 6, 7, 14, 15, 16, 17, 18, 26, 27, 28, 29, 30, 31, 32, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48],
   lieux: [{ id: "grenier_nord", nom: "Grenier du duc", region: GRENIER }],
   cases_depart: [{ region: 2, niveau: 1 }, { region: 1 }, { region: 9 }, { region: 0, niveau: 1 }],
-  paix_jours: 90, contact_jours: 50, bandes_max: [[0, 2], [2, 3]], plafond_cranes: [[0, 1], [2, 2], [4, 3]], surprises_max: 2, foyers: [33],
+  paix_jours: 90, contact_jours: 50, bandes_max: [[0, 2], [2, 3]], plafond_cranes: [[0, 1], [2, 2], [4, 3]], surprises_max: 2, replis_brigands: 1, foyers: [33],
   recherches_bloquees: { ids: ["age4"] },
   cadence: { corps_max: 1 },
   objectifs: [

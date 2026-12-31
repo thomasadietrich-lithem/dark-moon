@@ -27,6 +27,7 @@ import "./delais.test";
 import "./reserves_hautes.test";
 import "./moralite.test";
 import "./place_lieu.test";
+import "./brigands.test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { S01 as S01s } from "../src/data/scenarios/s01";

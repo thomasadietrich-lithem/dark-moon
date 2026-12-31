@@ -5,7 +5,7 @@
 import DONNEES from "../data/lieux_libres.json";
 import type { Trame } from "../data/trames";
 
-export type EtatLieu = "occupe" | "souille" | "abandon" | "trouve" | "coupe" | "repris" | "e0" | "e1" | "e2" | "e3" | "e4";
+export type EtatLieu = "occupe" | "souille" | "abandon" | "trouve" | "coupe" | "repris" | "e0" | "e1" | "e2" | "e3" | "e4" | "tenu" | "ruine";
 export interface LieuPose { region: number; lieu: string; etat: EtatLieu; lumieres: boolean; /** D108 : lieu secret, dessiné plus petit. */ secret?: boolean }
 export interface CarteLieux {
   cachee: (id: number) => boolean;

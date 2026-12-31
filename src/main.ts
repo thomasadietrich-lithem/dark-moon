@@ -99,6 +99,8 @@ import type { GainFete } from "./ui/fete";
 import { AlerteFamine } from "./ui/alerte";
 import { ecrire, effacer, lire } from "./core/sauvegarde";
 import { appliquerFactions, pointsPeur } from "./core/fleches";
+import { campSur, etatVide, jourDesCamps, poserCamp } from "./core/brigands";
+import { BRIGANDS, type CampEcrit } from "./data/brigands";
 import { ANNONCE_DEPART, ARMES_DEGATS, PROVOCATION_ATTENTE, Bataille, STATS_FAMILLE, STATS_RANG, gradeDe, hommesDebout, MEMBRES_CRANES, multAnnee, type Famille, type Bande } from "./core/combat";
 import { avancerPatrouilles, prixRemise, type MondePatrouille } from "./sim/patrouille";
 import { chiffre, chiffreSpecial, cranesSous, dessinerBande, dessinerOeil, dessinerZzz, dessinerColonne, etendardHorsBrume, dessinerFin, dessinerMelee, fleche, fumeeCombat, habitants, typeAllie, typeBande } from "./render/troupes";
@@ -2931,6 +2933,7 @@ function draw(): void {
       etages: jeu.etages ?? 0,
     };
     map.lieux = jeu.mode === "libre" ? [...lieuxSecrets(SC.secrets ?? [], (id) => secretDe(id)?.dessin, jeu.optionsChoisies ?? {}, carteLieux), ...lieuxPoses(SC as Parameters<typeof lieuxPoses>[0], TRAMES, carteLieux)] : lieuxMission(SC as Parameters<typeof lieuxMission>[0], carteLieux);
+    for (const c of jeu.brigands?.camps ?? []) if (map.statuts.get(c.region) !== "possede" && !map.hidden.has(c.region)) map.lieux.push({ region: c.region, lieu: "camp_brigands", etat: c.etat === "debout" ? "tenu" : "ruine", lumieres: false });
     map.tours = jeu.tours ?? [];
     // C338 (Thomas, 2026-12-20 9 h 55) : une escouade au repos qui récolte sa case le montre : halo au sol sous les soldats
     // et « + » de la couleur de la production qui montent un peu partout sur la case
@@ -4018,15 +4021,33 @@ function foyersEnJeu(): boolean {
 /** Cases-foyers possibles, par priorité : scénario, cases perdues, cases corrompues, puis les 2 landes les plus proches. */
 function sourcesFoyers(): number[] {
   // C554 : jamais de foyer sur une case du joueur, même en cours de revendication
-  const libre = (id: number) => map.fiches[id] && !map.fermees.has(id) && map.fiches[id].biome !== "lac" && !map.statuts.get(id);
+  const libre = (id: number) => map.fiches[id] && !map.fermees.has(id) && map.fiches[id].biome !== "lac" && !map.statuts.get(id) && !campSur(jeu.brigands, id); // D427 : aucun mort ne sort d'un camp debout
   const ecrits = ((SC as { foyers?: number[] }).foyers ?? []).filter(libre);
-  const perdues = (jeu.perdues ?? []).filter(libre);
+  const perdues = (jeu.perdues ?? []).filter((id) => libre(id) && !jeu.brigands?.prises.includes(id)); // D427
   const B = jeu.bataille;
   const corrompues = Object.keys(B.corruption).map(Number).filter((id) => (B.corruption[id] ?? 0) >= 100 && libre(id));
   const cit = map.fiches[map.citadelle];
   const landes = map.fiches.filter((f) => f.biome === "landes" && f.id !== map.citadelle && libre(f.id))
     .sort((p, q) => Math.hypot(p.x - cit.x, p.y - cit.y) - Math.hypot(q.x - cit.x, q.y - cit.y)).slice(0, 2).map((f) => f.id);
   return [...new Set([...ecrits, ...perdues, ...corrompues, ...landes])];
+}
+/** Reculs des brigands avant la fuite, dans cette partie (champ `replis_brigands` du scénario). */
+const replisBrigands = (): number | undefined => (SC as { replis_brigands?: number }).replis_brigands;
+/** D426, D427 : caisses lâchées, camps battus, raids chassés ou rentrés, nouveaux raids. */
+function brigandsDuJour(): void {
+  const B = jeu.bataille, nouvelles = B.nouvelles.splice(0);
+  for (const n of nouvelles) {
+    if (n.quoi === "fuite") journal.ajouter("info", tr("Brigands en fuite"), tr("Ils lâchent une caisse de nourriture."));
+    if (n.quoi === "fuite" || (n.quoi === "battue" && n.butin > 0)) jeu.caisses.push({ stock: "nourriture", gain: BRIGANDS.caisse.base + BRIGANDS.caisse.parCrane * n.cranes, x: NaN, y: NaN, tuile: n.tuile, butin: true, pose: horloge.jour, clignote: false });
+  }
+  for (const b of B.bandes) if (b.famille === "brigands") b.replisMax ??= replisBrigands();
+  const ecrits = (SC as { camps?: CampEcrit[] }).camps ?? [];
+  if (ecrits.length && !jeu.brigands) for (const c of ecrits) poserCamp(jeu.brigands ??= etatVide(), B, horloge.jour, c);
+  if (!jeu.brigands) return;
+  const r = jourDesCamps(jeu.brigands, B, horloge.jour, nouvelles, caseRessourceProche, replisBrigands(), multAnnee(horloge.jour), graphe, !dev.actif("attaques") || silenceFinal());
+  if (r.partis.length) journal.ajouter("alerte", tr("Raid de brigands"), tr("Une bande quitte son camp pour voler votre nourriture."));
+  if (r.rentres.length) journal.ajouter("alerte", tr("Raid réussi"), tr("Les brigands rentrent au camp avec votre nourriture."));
+  if (r.detruits.length) journal.ajouter("info", tr("Camp détruit"), tr("Plus aucun raid ne partira de cette région."));
 }
 function verifierPurifications(): void {
   const B = jeu.bataille;
@@ -4734,6 +4755,7 @@ function combats(): void {
   B.sansExtension = jeu.mode === "campagne" && (jeu.mission ?? 1) <= 3;
   hordeIntrouvable();
   const morts = B.avance(horloge.jour, jeu.escouades, jeu.rangMilitaire, graphe);
+  brigandsDuJour();
   // C590 : une escouade croisée par une bande revient sur sa case en marchant, depuis l'endroit où elle est
   if (jeu.escouades.some((e) => e.demiTour)) {
     const pos = positions();
@@ -4808,6 +4830,7 @@ function combats(): void {
       if (!(jeu.perdues ??= []).includes(id)) jeu.perdues.push(id);
       jeu.chantiers = jeu.chantiers.filter((c) => c.tuile !== id);
       jeu.feux[id] = { debut: horloge.jour, duree: FEU_DUREE + 5 * niv };
+      if (B.bandes.some((b) => b.incendie && b.famille === "brigands" && b.tuile === id)) (jeu.brigands ??= etatVide()).prises.push(id);
       jeu.effrayer(peurRegionPerdue(), "Régions perdues");
       const avant = jeu.mortsMission;
       caseTombee(id);
@@ -4828,10 +4851,18 @@ function combats(): void {
         jeu.chantiers = jeu.chantiers.filter((c) => c.tuile !== id);
         jeu.effrayer(peurRegionPerdue(), "Régions perdues");
         caseTombee(id);
-        if (jeu.batiments.has(id)) {
+        // D426, D427 : seuls les brigands brûlent ce qu'ils prennent, puis y restent ; les squelettes laissent le bâtiment debout
+        // et arrêté, jusqu'à ce que la région soit entièrement corrompue
+        const pillards = B.bandes.find((b) => b.famille === "brigands" && b.tuile === id && b.vers === undefined);
+        if (pillards) {
+          (jeu.brigands ??= etatVide()).prises.push(id);
+          if (jeu.batiments.has(id)) pillards.gardien = pillards.butFixe = true;
+          else if (!pillards.incendie) poserCamp(jeu.brigands, B, horloge.jour, { id: `region${id}`, region: id, force: pillards.cranes }, pillards);
+        }
+        if (pillards && jeu.batiments.has(id)) {
           jeu.feux[id] = { debut: horloge.jour, duree: FEU_DUREE + 5 * niv };
           journal.ajouter("alerte", tr("Région tombée"), tr("Un habitant est mort, les bâtiments brûlent."));
-        } else journal.ajouter("alerte", tr("Région tombée"), tr("Un habitant est mort."));
+        } else journal.ajouter("alerte", tr("Région tombée"), jeu.batiments.has(id) ? tr("Un habitant est mort, le bâtiment ne produit plus.") : tr("Un habitant est mort."));
       }
     }
     for (const k of Object.keys(jeu.siege)) if (!jeu.contestees.includes(Number(k))) delete jeu.siege[Number(k)];
@@ -4853,11 +4884,15 @@ function combats(): void {
         map.batiments.delete(id);
         // C475 (Thomas, 2026-12-21 18 h 10) : la case reste en cendres 90 jours, puis repousse ; notification dans la cloche
         // C543 : un lac ne brûle pas ; une pêcherie incendiée est seulement détruite, sans cendres ni repousse
-        if (!map.caseDEau(id)) (jeu.cendres ??= {})[id] = horloge.jour;
+        // D427 : les brigands restés sur place y plantent leur camp, au lieu des cendres
+        const garde = B.bandes.find((b) => b.famille === "brigands" && b.gardien && !b.incendie && b.tuile === id && b.vers === undefined);
+        if (garde) poserCamp(jeu.brigands ??= etatVide(), B, horloge.jour, { id: `region${id}`, region: id, force: garde.cranes }, garde);
+        else if (!map.caseDEau(id)) (jeu.cendres ??= {})[id] = horloge.jour;
         // C571 : la ruine du bâtiment reste dessinée jusqu'au début de la reconstruction
-        if (!map.caseDEau(id) && bt && bt.niveau > 0 && id !== map.citadelle) (jeu.ruines ??= {})[id] = bt.niveau;
+        if (!garde && !map.caseDEau(id) && bt && bt.niveau > 0 && id !== map.citadelle) (jeu.ruines ??= {})[id] = bt.niveau;
         const nomCase = tr(BIOME_NOM[map.fiches[id]?.biome] ?? "Région");
-        journal.ajouter("alerte", tr("{case} en cendres").replace("{case}", nomCase),
+        if (garde) journal.ajouter("alerte", tr("Camp de brigands"), tr("Ils ont tout brûlé et plantent leurs tentes. Battez-les pour reprendre la région."));
+        else journal.ajouter("alerte", tr("{case} en cendres").replace("{case}", nomCase),
           (nomBt ? tr("Le feu a détruit : {bat}.").replace("{bat}", tr(nomBt)) + " " : "") + (map.caseDEau(id) ? "" : tr("Elle repousse en 3 mois.")));
       }
     }
@@ -4875,6 +4910,7 @@ function combats(): void {
       (jeu.reprises ??= []).push(horloge.jour);
       caseReprise(id);
     }
+    if (jeu.brigands) jeu.brigands.prises = jeu.brigands.prises.filter((id) => map.statuts.get(id) !== "possede");
     map.contestees = jeu.contestees;
     majIsolees(pasJ);
     revelerChenaux();
@@ -4900,6 +4936,10 @@ function combats(): void {
       map.batiments.delete(id);
       jeu.effrayer(peurRegionPerdue(), "Régions perdues");
       if (!(jeu.perdues ??= []).includes(id)) jeu.perdues.push(id);
+    } else if (jeu.perdues?.includes(id)) {
+      // D426 : le bâtiment laissé debout par les squelettes disparaît quand la région est entièrement corrompue
+      jeu.batiments.delete(id);
+      map.batiments.delete(id);
     }
     jeu.chantiers = jeu.chantiers.filter((c) => c.tuile !== id);
     map.setStatut(id, "corrompu");
@@ -4910,7 +4950,7 @@ function combats(): void {
   for (const k of Object.keys(B.corruption)) {
     const id = Number(k);
     const st = map.statuts.get(id);
-    if (B.corruption[id] < 100 && !st && B.enAnnexion(id)) map.setStatut(id, "corruption");
+    if (B.corruption[id] < 100 && !st && B.enAnnexion(id) && !B.bandes.some((b) => b.famille === "brigands" && b.tuile === id)) map.setStatut(id, "corruption");
   }
   const r = B.ravages(horloge.jour, graphe.possede, map.citadelle);
   const dj = B.pasJours;

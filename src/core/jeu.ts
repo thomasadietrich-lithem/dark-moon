@@ -3,6 +3,7 @@
  * niveaux des bâtiments, influence des trois factions. Logique pure, sans dessin ni hasard.
  * Le temps est celui de l'horloge (jours de jeu) : un chantier se termine quand le jour atteint sa fin.
  */
+import type { EtatBrigands } from "./brigands";
 import { JOURS_RECENTS, type MortDatee } from "./morts";
 import type { ChoixMoral } from "./moralite";
 import type { SuiviHautes } from "./reserves_hautes";
@@ -395,6 +396,8 @@ export class Jeu {
   /** s05 : cases perdues (siège, corruption) et jours où une case perdue ou en feu est revenue au joueur. */
   perdues: number[] = [];
   reprises: number[] = [];
+  /** D427 : camps de brigands, régions qu'ils ont prises, raids chassés ou rentrés. */
+  brigands?: EtatBrigands;
   /** C540 : foyers d'ennemis (brief troupes §14) et secteur de la dernière attaque. */
   foyers?: { tuile: number; force: number; depuis: number; eteint?: boolean }[];
   dernierSecteur?: number;
@@ -439,7 +442,7 @@ export class Jeu {
   feux: Record<number, { debut: number; duree: number }> = {};
   /** Production arrêtée sur cette case (combat, siège, bâtiment en feu ou case perdue). */
   enPause(tuile: number): boolean {
-    return (this.contestees ?? []).includes(tuile) || !!this.feux?.[tuile] || (this.isolees ?? []).includes(tuile) || !!this.maladie?.infectees[tuile];
+    return (this.contestees ?? []).includes(tuile) || !!this.feux?.[tuile] || (this.perdues ?? []).includes(tuile) || (this.isolees ?? []).includes(tuile) || !!this.maladie?.infectees[tuile];
   }
   /** D141 : le bâtiment de cette case ne produit pas en ce moment (hiver pour champs et pêcheurs, Lune Noire, pause). */
   caseArretee(tuile: number): boolean {

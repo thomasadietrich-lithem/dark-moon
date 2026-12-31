@@ -2,7 +2,7 @@
 // rencontres, lancé par `npm run controle` et bloquant. Des centaines de croisements entre une escouade et une bande, à
 // pied et par les ponts, avec des départs décalés : face à face, escouade qui traverse une case tenue, bande qui arrive
 // pendant que l'escouade traverse ou quitte la case. Dès que les deux troupes dessinées se touchent, un combat doit
-// s'ouvrir. Seule exception : une escouade qui se replie d'un combat déjà engagé (C532).
+// s'ouvrir. Exceptions : une escouade qui se replie d'un combat déjà engagé (C532), des brigands en plein recul (D426).
 export const PARTIES_CROISEMENTS = ["1", "3", "5", "L2"];
 const CAS = 110;
 
@@ -74,7 +74,8 @@ async function unePartie(nav, adresse, qui) {
         const [vers, de, but] = [[b, b, a], [c, b, undefined], [c, un([b, c]), undefined], [un([b, c]), b, a], [c, b, undefined]][type];
         const e = { id: 77, tuile: a, pv: 9e5, pvMax: 9e5 };
         j.escouades.push(e);
-        const bd = B.ajouterBande("morts", 1, de, jour - 30);
+        // D426 : une bande sur deux est de brigands ; à pleine vie, ils ne reculent pas et le contact vaut comme pour les morts
+        const bd = B.ajouterBande(n % 2 ? "brigands" : "morts", 1, de, jour - 30);
         bd.pv = bd.pvMax = 9e5; bd.dort = false; bd.butFixe = true; bd.corrompt = false; bd.but = "cible"; bd.cible = de; bd.ne = undefined;
         const suite = but ?? (type === 2 ? (de === c ? b : a) : undefined);
         // la bande part après sa flèche d'annonce, l'escouade à n'importe quel moment
