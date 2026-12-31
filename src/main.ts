@@ -1012,7 +1012,10 @@ function cibleRegard(e: { tuile: number; vers?: number }): number | null {
   // regarde les mêmes régions.
   const jour = horloge.jour;
   const avant = regardPrec.get(e.tuile);
-  const ouvertes = c.filter(baisse);
+  // D414 : d'abord les régions qui touchent nos terres (au hasard parmi elles), puis les autres
+  const touche = (v: number) => map.voisinsAPied(v, false).some((x) => x === map.citadelle || map.statuts.get(x) === "possede");
+  const toutes = c.filter(baisse), proches = toutes.filter(touche);
+  const ouvertes = proches.length ? proches : toutes;
   if (avant && c.includes(avant.v) && baisse(avant.v) && (jour < avant.jusqu || ouvertes.length < 2)) return avant.v;
   if (!ouvertes.length) { regardPrec.delete(e.tuile); return null; }
   const h = (n: number) => { let x = (Math.imul(e.tuile + 1, 2654435761) ^ Math.imul(Math.floor(jour) + 7, 40503) ^ n) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13; return x / 4294967296; };
@@ -3367,12 +3370,26 @@ function revelerParGain(id: number): void {
 }
 
 function envoyerEclaireur(k: string): void {
-  const cit = map.fiches[map.citadelle];
   const enRoute = new Set([...jeu.chantiers.filter((c) => c.type === "decouverte").map((c) => c.tuile), ...map.fouilles()]);
+  // D414 (Thomas, 31/12 : « la cellule la plus proche du territoire, pas de la citadelle ») : la distance se compte en
+  // régions jusqu'à la plus proche de nos terres, puis à vol d'oiseau jusqu'à son centre
+  const cit = map.fiches[map.citadelle];
+  const terres = [map.citadelle, ...[...map.statuts].filter(([, s]) => s === "possede").map(([id]) => id)];
+  // nombre de régions à traverser depuis nos terres (à pied ou par un pont)
+  const pas = new Map<number, number>(terres.map((t) => [t, 0]));
+  for (let file = [...terres]; file.length; ) {
+    const a = file.shift()!;
+    for (const v of map.voisinsAPied(a, false)) if (!pas.has(v)) { pas.set(v, pas.get(a)! + 1); file.push(v); }
+  }
+  const distTerres = (f: { id: number; x: number; y: number }): number => {
+    let vol = Infinity;
+    for (const o of terres) { const fo = map.fiches[o]; if (fo) vol = Math.min(vol, Math.hypot(f.x - fo.x, f.y - fo.y)); }
+    return (pas.get(f.id) ?? 99) * 1e5 + vol;
+  };
   let meilleure: number | null = null, dMin = Infinity;
   for (const f of map.fiches) {
     if (!f.ressource || !CASES_DE[k].cases.includes(f.ressource) || jeu.batiments.has(f.id) || f.id === map.citadelle || map.fermees.has(f.id)) continue;
-    const d = Math.hypot(f.x - cit.x, f.y - cit.y);
+    const d = distTerres(f);
     if (d < dMin) { dMin = d; meilleure = f.id; }
   }
   // D261 : la ressource s'appelle « armes », mais la région cherchée est un gisement de fer

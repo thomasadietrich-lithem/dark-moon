@@ -431,6 +431,18 @@ export class Bataille {
         // la frontière (mi-chemin) : l'attaque et le combat contre une escouade présente commencent aussitôt
         // C535 (Thomas, 2026-12-21 22 h 24 : « se téléportent immédiatement sur la 1 ») : elle y entre quand son chemin dessiné
         // passe vraiment la frontière, pas à mi-temps (la moitié du temps pouvait la laisser loin du bord)
+        // D367 suite (robot, chapitre 4) : la région visée était libre au départ (sa bande la quittait), mais cette bande a
+        // été retenue par un combat et y reste. La marche ne finit pas l'une dans l'autre : en annonce, la bande renonce ;
+        // en route, elle fait demi-tour sur place (même avancée), si sa région de départ est libre
+        const tenueParAutre = !b.assaut && this.bandes.some((o) => o !== b && o.pv > 0 && o.vers === undefined && o.tuile === b.vers);
+        if (tenueParAutre && b.depart !== undefined && jour < b.depart) { b.vers = b.depart = b.arrivee = undefined; continue; }
+        if (tenueParAutre && b.depart !== undefined && !this.prise(b.tuile, b, carte.citadelle)) {
+          const D = Math.max(0.01, b.arrivee - b.depart), fait = Math.min(D, Math.max(0, jour - b.depart));
+          [b.tuile, b.vers] = [b.vers, b.tuile];
+          b.depart = jour - (D - fait);
+          b.arrivee = b.depart + D;
+          continue;
+        }
         const passe = b.depart !== undefined && carte.possede(b.vers) && (jour - b.depart) / Math.max(0.01, b.arrivee - b.depart) >= (carte.entree?.(b.tuile, b.vers) ?? 0.5);
         if (jour >= b.arrivee || passe) {
           // sortir de la brume (case non explorée) vers une case vue : attaque surprise
