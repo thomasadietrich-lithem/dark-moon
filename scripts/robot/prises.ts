@@ -38,6 +38,7 @@ export interface Prises {
   /** D154 : bouton « Provoquer » de la roue d'une case où se tient une bande. */
   provoquer(id: number): Choix | null;
   envoyerEclaireur(k: string): void;
+  cibleEclaireur(k: string): number | null;
   toucher(x: number, y: number): void;
   prendreEscouade(id: number): void;
   vitesse(n: 1 | 2 | 3): void;

@@ -376,7 +376,11 @@ class Cerveau {
     if (Object.keys(jeu.maladie?.infectees ?? {}).some((k) => d.possede(Number(k)))) mettre(POIDS.survie - 3, ...this.mal.cueillir(1));
     // une région en ruine se répare vite, une région abîmée quand on en a les moyens
     const ruine = Object.values(jeu.abimees ?? {}).some((x) => x.etat === "ruine");
-    if (jeu.abimees) mettre(ruine ? POIDS.objectif + 2 : POIDS.fonds + 1, d.reparer());
+    if (jeu.abimees) {
+      // une réparation que l'on peut payer passe devant l'objectif ; sinon on n'arrête pas tout pendant des mois pour l'économiser
+      const r = d.reparer(), payable = !!r && STOCKS.every((k) => jeu.stocks[k] >= (r.prix[k] ?? 0));
+      mettre(ruine ? (payable ? POIDS.objectif + 2 : POIDS.suivant) : POIDS.fonds + 1, r);
+    }
     // la défense : les troupes qui approchent, contre celles qu'on a
     const menace = this.armee.menace();
     if (dev.actif("escouade") && jeu.escouadesPrevues() < jeu.maxEscouades()) {

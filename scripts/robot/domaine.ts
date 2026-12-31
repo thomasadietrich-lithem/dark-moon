@@ -367,14 +367,12 @@ export class Domaine {
 
   /** L'éclaireur montre la case la plus proche ; s'il n'a rien à montrer, on explore. */
   reperer(k: Stock, garder = false): Envie | null {
-    const map = this.p.map(), jeu = this.p.jeu();
+    const map = this.p.map();
     if (map.fouilles().length) return null;
-    const c = map.fiches.map((f) => f.id).filter((id) => CASES_DE[k].cases.includes(map.fiches[id].ressource as string) && !jeu.batiments.has(id) && !map.fermees.has(id));
-    // le jeu répond « déjà connue » sans faire payer si la plus proche est visible : le robot regarde donc avant d'envoyer
-    const cit = map.fiches[map.citadelle];
-    const d = (id: number) => Math.hypot(map.fiches[id].x - cit.x, map.fiches[id].y - cit.y);
-    const proche = c.sort((a, b) => d(a) - d(b))[0];
-    if (proche !== undefined && map.hidden.has(proche) && !this.occupee(proche)) return { nom: `éclaireur (${k})`, prix: { or: 3 }, garder, faire: () => { this.p.envoyerEclaireur(k); return true; } };
+    // le jeu répond « déjà connue » sans faire payer si la plus proche est visible : le robot regarde donc avant d'envoyer,
+    // avec le calcul du jeu (un deuxième calcul d'ici, resté d'avant D414, le faisait redonner l'ordre sans fin)
+    const proche = this.p.cibleEclaireur(k);
+    if (proche !== null && map.hidden.has(proche) && !this.occupee(proche)) return { nom: `éclaireur (${k})`, prix: { or: 3 }, garder, faire: () => { this.p.envoyerEclaireur(k); return true; } };
     return this.explorerUne(garder);
   }
 
