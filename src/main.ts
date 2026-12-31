@@ -105,6 +105,7 @@ import { boiteEscouade, rangDe, rangDuPicto } from "./render/escouades";
 import { rangRecherche } from "./core/rangs";
 import { dureeReleve } from "./render/troupes";
 import { centrePeint, centrerGroupe, fumeesRuine, peintureCase, peintureCitadelle, peintureRuine, viderCachesBatiments } from "./render/batiments";
+import { controleLieux } from "./render/lieux";
 import type { Chantier, Escouade } from "./core/jeu";
 import { ACQUIS_DEPART, LIGNE_BATIMENT, MAITRES_ARTISANS, TECHNOS, niveauLigne } from "./data/technologies";
 import { REGARD } from "./data/regard";
@@ -8030,6 +8031,8 @@ requestAnimationFrame(draw);
   nuitEssai: (v: number | null) => { nuitEssai = v; },
   /** D366 : essai des façons de naviguer des barques (va_et_vient, ponton, filet_a_deux, mouillage). */
   barques: (s: SchemaBarques) => { BARQUES_PECHE.schema = s; },
+  /** D397 : régions dont aucune place de lieu n'évite les trois niveaux du bâtiment peint (contrôle). */
+  controleLieux: () => controleLieux(map, map.fiches.map((_, i) => i).filter((i) => !!peintureCase(i, 1))),
   fleche: () => [flecheDbg, cartesDbg],
   centrer,
   jeu: () => jeu,

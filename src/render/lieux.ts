@@ -2,7 +2,7 @@
 import { EMPLACEMENTS } from "./ile";
 import DONNEES from "../data/lieux_libres.json";
 import type { LieuPose } from "../core/lieux";
-import { boiteCase } from "./batiments";
+import { peintEn, peintureCase } from "./batiments";
 
 declare const __LIEUX_LIBRES__: Record<string, string>;
 const CACHE = new Map<string, HTMLImageElement>();
@@ -15,7 +15,7 @@ function image(nom: string): HTMLImageElement | null {
 }
 
 /** Carte vue par le placement : centres des cases, et case sous un point. */
-export interface CarteDessin { fiches: { x: number; y: number }[]; regionAt: (x: number, y: number) => number | null }
+export interface CarteDessin { fiches: { x: number; y: number }[]; regionAt: (x: number, y: number) => number | null; tuilesPeintes?: Set<number>; peintures?: string[] }
 
 /**
  * Place du dessin autour du centre de sa case : celle du fil BÂTIMENTS (en bas à gauche du picto), ou une autre si le
@@ -23,29 +23,87 @@ export interface CarteDessin { fiches: { x: number; y: number }[]; regionAt: (x:
  */
 const PLACES: [number, number][] = [DONNEES.decalage as [number, number], [28, 20], [-28, -20], [28, -20], [-38, 0], [38, 0], [0, 34], [0, -34]];
 const RAYON = 27;
+/** D397 : rayon du cœur opaque d'un dessin de lieu (≈ 135 px de son image × l'échelle), pour les chevauchements. */
+const RAYON_TOUCHE = 16;
+// D397 : plus de places possibles, en deux couronnes autour du centre
+for (const r of [30, 44]) for (let a = 0; a < 12; a++) PLACES.push([Math.round(Math.cos((a * Math.PI) / 6) * r * 1.2), Math.round(Math.sin((a * Math.PI) / 6) * r)]);
 let placesDe: CarteDessin["fiches"] | null = null;
-const places = new Map<number, [number, number]>();
-function place(c: CarteDessin, id: number): [number, number] {
+const places = new Map<number, { p: [number, number]; libre: boolean }>();
+/**
+ * D397 (Thomas, 2026-12-31 : « collision entre les éléments esthétiques supplémentaires sur les tuiles et les bâtiments
+ * de production ») : la place évite les pixels peints des trois niveaux du bâtiment de la case (et plus seulement le
+ * cadre du niveau 1) ; `libre` dit si une place sans aucun chevauchement existe.
+ */
+function placeLieu(c: CarteDessin, id: number): { p: [number, number]; libre: boolean } {
   if (placesDe !== c.fiches) { places.clear(); placesDe = c.fiches; } // autre carte
-  let p = places.get(id);
-  if (!p) {
-    const f = c.fiches[id], b = boiteCase(id);
-    // le brasero et la tour de guet de la case ont leur emplacement fixe (px sol 2560 → ×0,5)
-    const e = EMPLACEMENTS[String(id)];
-    let mieux = -Infinity;
-    for (const [dx, dy] of PLACES) {
-      let note = 0;
-      for (const q of [0.5, 1]) for (let a = 0; a < 12; a++) {
-        const x = f.x + dx + Math.cos((a * Math.PI) / 6) * RAYON * q, y = f.y + dy + Math.sin((a * Math.PI) / 6) * RAYON * q;
-        if (c.regionAt(x, y) === id) note += 1;
-        if (b && x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h) note -= 0.5;
-      }
-      if (e && Math.hypot(e[0] * 0.5 - f.x - dx, e[1] * 0.5 - f.y - dy) < RAYON) note -= 6;
-      if (note > mieux + 0.99) { mieux = note; p = [dx, dy]; } // à peu près égal : la première place gagne
+  const deja = places.get(id);
+  if (deja) return deja;
+  const f = c.fiches[id];
+  // le brasero et la tour de guet de la case ont leur emplacement fixe (px sol 2560 → ×0,5)
+  const e = EMPLACEMENTS[String(id)];
+  const noms = [1, 2, 3].map((n) => peintureCase(id, n)).filter((n): n is string => !!n);
+  let pret = true, mieux = -Infinity, p: [number, number] = PLACES[0], libre = false;
+  for (const [dx, dy] of PLACES) {
+    let note = 0, touche = 0;
+    for (const q of [0, 0.5, 1]) for (let a = 0; a < (q ? 12 : 1); a++) {
+      const x = f.x + dx + Math.cos((a * Math.PI) / 6) * RAYON * q, y = f.y + dy + Math.sin((a * Math.PI) / 6) * RAYON * q;
+      if (c.regionAt(x, y) === id) note += 1;
     }
-    places.set(id, p!);
+    for (const q of [0, 0.5, 1]) for (let a = 0; a < (q ? 12 : 1); a++) {
+      const x = f.x + dx + Math.cos((a * Math.PI) / 6) * RAYON_TOUCHE * q, y = f.y + dy + Math.sin((a * Math.PI) / 6) * RAYON_TOUCHE * q;
+      for (const nom of noms) {
+        const v = peintEn(nom, x, y);
+        if (v === undefined) pret = false;
+        else if (v) { touche++; break; }
+      }
+    }
+    note -= touche * 3;
+    if (e && Math.hypot(e[0] * 0.5 - f.x - dx, e[1] * 0.5 - f.y - dy) < RAYON) note -= 6;
+    if (note > mieux + 0.99) { mieux = note; p = [dx, dy]; libre = touche === 0; } // à peu près égal : la première place gagne
   }
-  return p!;
+  const r = { p, libre };
+  if (pret) places.set(id, r); // dessins pas encore chargés : on recalculera
+  return r;
+}
+function place(c: CarteDessin, id: number): [number, number] {
+  return placeLieu(c, id).p;
+}
+/** Le lieu posé à sa place touche-t-il ce dessin de bâtiment ? (undefined : dessin pas encore chargé) */
+function touche(c: CarteDessin, id: number, nom: string): boolean | undefined {
+  const f = c.fiches[id], [dx, dy] = placeLieu(c, id).p;
+  let pret = true;
+  for (const q of [0, 0.5, 1]) for (let a = 0; a < (q ? 12 : 1); a++) {
+    const v = peintEn(nom, f.x + dx + Math.cos((a * Math.PI) / 6) * RAYON_TOUCHE * q, f.y + dy + Math.sin((a * Math.PI) / 6) * RAYON_TOUCHE * q);
+    if (v) return true;
+    if (v === undefined) pret = false;
+  }
+  return pret ? false : undefined;
+}
+const touches = new Map<string, boolean>();
+/**
+ * D396, D397 : quand le bâtiment construit sur la case couvre la place du lieu, le lieu lui cède la place (la scierie
+ * remplace la cabane des bûcherons) au lieu de se dessiner par-dessus.
+ */
+function cache(c: CarteDessin, id: number): boolean {
+  if (!c.tuilesPeintes?.has(id)) return false;
+  const pre = `case${id}_`;
+  for (const nom of c.peintures ?? []) {
+    if (!nom.startsWith(pre)) continue;
+    const k = `${id}:${nom}:${placeLieu(c, id).p.join(",")}`;
+    let v = touches.get(k);
+    if (v === undefined) { const t = touche(c, id, nom); if (t === undefined) return true; touches.set(k, t); v = t; }
+    if (v) return true;
+  }
+  return false;
+}
+/** D397, contrôle : pour chaque niveau, régions où un lieu toucherait le bâtiment (il s'efface alors) et où il tient. */
+export function controleLieux(c: CarteDessin, ids: number[]): { niveau: number; touchent: number[]; prets: boolean }[] {
+  places.clear(); placesDe = c.fiches;
+  return [1, 2, 3].map((n) => {
+    let prets = true;
+    const touchent = ids.filter((id) => { const nom = peintureCase(id, n); if (!nom) return false; const t = touche(c, id, nom); if (t === undefined) prets = false; return !!t; });
+    return { niveau: n, touchent, prets };
+  });
 }
 
 /** D70 (Thomas, 2026-12-24 16 h 33 : « le relais de chasse, il est physiquement beaucoup trop grand ») : taille par dessin. */
@@ -80,6 +138,7 @@ function poser(g: CanvasRenderingContext2D, im: HTMLImageElement, c: CarteDessin
 
 export function dessinerLieux(g: CanvasRenderingContext2D, lieux: LieuPose[], carte: CarteDessin, hiver: number): void {
   for (const l of lieux) {
+    if (cache(carte, l.region)) continue;
     const im = image(`${l.lieu}_${l.etat}`);
     if (im && l.secret) {
       const [dx, dy] = place(carte, l.region), f = carte.fiches[l.region];
@@ -102,6 +161,7 @@ export function dessinerLumieresLieux(g: CanvasRenderingContext2D, lieux: LieuPo
   g.globalCompositeOperation = "screen";
   g.globalAlpha = Math.min(1, n);
   for (const l of lieux) {
+    if (cache(carte, l.region)) continue;
     const im = l.lumieres ? image(`${l.lieu}_${l.etat}_lumieres`) : null;
     if (im) poser(g, im, carte, l.region, l.lieu, l.secret);
   }
