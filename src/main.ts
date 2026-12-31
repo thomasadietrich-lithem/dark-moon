@@ -2883,6 +2883,10 @@ function draw(): void {
     poserCaisses();
     map.caisses = jeu.caisses;
     // dernière place de chaque escouade hors combat : la mêlée part de là (Thomas, 2026-12-17 : pas de saut au contact)
+    // D333 : le lien de la longue-vue part de l'escouade touchée, telle qu'elle est dessinée
+    const touchee = escouadeChoisie === null ? undefined : jeu.escouades.find((x) => x.id === escouadeChoisie && x.vers === undefined);
+    const pt = touchee && pos.get(touchee.id);
+    map.lienRegard = touchee && pt ? { tuile: touchee.tuile, x: pt.x + MILIEU_ESCOUADE[0], y: pt.y + MILIEU_ESCOUADE[1] } : null;
     for (const e of jeu.escouades) if (!(e.vers === undefined && jeu.bataille.combatSur(e.tuile)) && pos.get(e.id)) derniereA.set(e.id, [pos.get(e.id)!.x, pos.get(e.id)!.y]);
     map.braseros = jeu.braseros;
     map.braserosEteints = jeu.braserosEteints;

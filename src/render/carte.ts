@@ -1679,6 +1679,8 @@ export class AnimatedMap {
   prixAnnonce = new Map<number, { or: number; dans: number }>();
   /** D329 : régions cachées regardées par une escouade au repos (région regardée → région de l'escouade). */
   regardes = new Map<number, number>();
+  /** D333 : escouade touchée (au repos) : son milieu dessiné et sa région, pour le lien vers sa lentille. */
+  lienRegard: { tuile: number; x: number; y: number } | null = null;
   private pieceOr = (() => { const i = new Image(); i.src = __PIECE_OR__; return i; })();
   /** D11 : patrouilles (2 soldats sous la loupe dans la case voisine) et leur étiquette « Explorer ». */
   patrouilles: { id: number; cible: number; x: number; y: number; lx: number; ly: number; rang: number; n: number; avant: number; prix: number }[] = [];
@@ -1821,7 +1823,7 @@ export class AnimatedMap {
    * avec un reflet, cerclé de laiton. Elle ne dévoile rien (la brume reste), elle dit seulement « on regarde là ».
    */
   private dessinerLongueVue(g: CanvasRenderingContext2D, px: number, t: number): void {
-    for (const [id] of this.regardes) {
+    for (const [id, de] of this.regardes) {
       if (!this.hidden.has(id) || !this.fiches[id]) continue;
       const pts = this.cheminLentille(id), n = pts.length;
       const u = (((t + id * 1.7) / REGARD.tour) % 1) * n, i = Math.floor(u), q = u - i;
@@ -1843,11 +1845,34 @@ export class AnimatedMap {
         g.drawImage(sol, 0, 0, MW, MH);
         g.restore();
       }
+      // D333 (Thomas, 30/12 : « Ne l'afficher qu'au clic […] une forme arrondie qui fasse des vagues », « en doré »,
+      // « Tu peux faire onduler ? », force 2 choisie le 31/12) : seulement pour l'escouade touchée
+      if (this.lienRegard && this.lienRegard.tuile === de) this.dessinerLienRegard(g, px, t, this.lienRegard.x, this.lienRegard.y - 6, x, y, r);
       g.save();
       g.globalAlpha = REGARD.opacite;
       this.lentille(g, x, y, r, px);
       g.restore();
     }
+  }
+
+  /** D333 : fil de petits points d'or pâle, en grande courbe souple, parcouru par une vague, de l'escouade au bord du verre. */
+  private dessinerLienRegard(g: CanvasRenderingContext2D, px: number, t: number, sx: number, sy: number, x: number, y: number, r: number): void {
+    const d = Math.hypot(x - sx, y - sy);
+    if (d <= r + 8) return;
+    const Lp = REGARD.lien, ux = (x - sx) / d, uy = (y - sy) / d, nx = -uy, ny = ux, L = d - r - 4, N = 48;
+    g.save();
+    g.beginPath();
+    for (let k = 0; k <= N; k++) {
+      const q = k / N, env = Math.sin(Math.PI * q);
+      const off = env * Lp.courbe * L * (1 + Lp.respire * Math.sin(t * 0.5)) + env * Lp.vague * Math.sin(2 * Math.PI * (q * Lp.vagues - t * Lp.vitesse));
+      const X = sx + ux * (6 + L * q) + nx * off, Y = sy + uy * (6 + L * q) + ny * off;
+      if (k) g.lineTo(X, Y); else g.moveTo(X, Y);
+    }
+    g.lineCap = "round"; g.lineJoin = "round";
+    g.setLineDash([0.1, Lp.ecart * px]); g.lineDashOffset = -t * 6 * px;
+    g.globalAlpha = 0.55; g.strokeStyle = "rgba(40,28,12,1)"; g.lineWidth = Lp.bord * px; g.stroke();
+    g.globalAlpha = 0.95; g.strokeStyle = "rgba(255,226,150,1)"; g.lineWidth = Lp.epaisseur * px; g.stroke();
+    g.restore();
   }
 
   private dessinerBaissesPrix(g: CanvasRenderingContext2D, px: number, dessusBrume = false): void {
