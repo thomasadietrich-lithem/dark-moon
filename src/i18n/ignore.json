@@ -1013,5 +1013,11 @@
   "<div class=\"avis\"><span class=\"lab\">{0}</span><span class=\"note n1\">{1}</span><span class=\"sepv\"></span><button class=\"plume\" data-plume>{2}<span>{3}</span></button></div>",
   "<div class=\"fin parch pf{0}\">{1}<div class=\"tet\"><h2>{2}</h2>{3}</div>{4}\n<div class=\"fb\"><div class=\"fbh\"><span class=\"lab\">{5}</span><span class=\"note\">{6}</span></div><textarea class=\"com\" maxlength=\"500\" placeholder=\"{7}\"></textarea><div class=\"fbb\"><button class=\"btn sec\" data-fbretour>{8}</button><button class=\"btn\" data-fbenvoi>{9}</button></div></div>\n{10}\n{11}\n{12}\n<div class=\"act\">{13}<button class=\"btn{14}\" data-a=\"rejouer\">{15}</button><button class=\"btn sec\" data-a=\"voircarte\">{16}</button><button class=\"btn sec verrou\" disabled title=\"{17}\">{18}{19}</button><button class=\"btn sec\" data-a=\"principal\">{20}</button></div></div>",
   "<div class=\"mid\"><div class=\"cg\">{0}{1}</div><div class=\"cd\">{2}{3}</div></div>",
-  "<button class=\"jm1\" data-st=\"chx\"><span>{0}</span><i><b style=\"left:{1}%\"></b></i><span>{2}</span></button>"
+  "<button class=\"jm1\" data-st=\"chx\"><span>{0}</span><i><b style=\"left:{1}%\"></b></i><span>{2}</span></button>",
+  "D419 (Thomas, 2026-12-31 17 h 30 : « Ok pour les événement ») : chaque choix fait monter une faction. Remplace « Les corbeaux de la tour ».",
+  "ANNULÉ le 2026-12-31 (D415, « Ok » de Thomas à 14 h 37) : 0 brique au départ, le brasero coûte 10 bois et 5 or partout. Révision 84 gardée exprès : la changer change le calendrier des événements. Avant : Thomas, 2026-12-24 16 h 55 (D86) : « Donne de la brique au début du scénario 5. Sinon on peut pas faire le premier objectif depuis le changement de coût. » 20 briques = 5 braseros à 4 briques. Remplace pour ce chapitre la règle du 2026-12-20 9 h 28 (briques à 0) ; pierre et fer partent toujours de 0.",
+  "D419 (Thomas, 2026-12-31 17 h 30 : « Ok pour les événement ») : chaque choix fait monter une faction. Remplace « Les chiens hurlent ».",
+  "D419 (Thomas, 2026-12-31 17 h 30 : « Ok pour les événement ») : chaque choix fait monter une faction. Remplace « Le noyé du lac ».",
+  "D419 (Thomas, 2026-12-31 17 h 30 : « Ok pour les événement ») : chaque choix fait monter une faction. Remplace « La veillée des pêcheurs ».",
+  "D419 (Thomas, 2026-12-31 17 h 30 : « Ok pour les événement ») : chaque choix fait monter une faction. Remplace « Le vieux conteur »."
 ]

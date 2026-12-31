@@ -24,12 +24,6 @@
   "voyageurs": [
    "lac"
   ],
-  "noye": [
-   "lac"
-  ],
-  "veillee": [
-   "lac"
-  ],
   "guet": [
    "lac"
   ],
@@ -75,9 +69,6 @@
   "guetteur": [
    "bois"
   ],
-  "chiens": [
-   "bois"
-  ],
   "bergers": [
    "elevage",
    "pre"
@@ -90,12 +81,6 @@
    "friche"
   ],
   "pierre_levee": [
-   "friche"
-  ],
-  "corbeaux": [
-   "bois"
-  ],
-  "conteur": [
    "friche"
   ],
   "exode": [
@@ -207,17 +192,11 @@
   "de_mulet": [
    "pre"
   ],
-  "fd_carte": [
-   "pre"
-  ],
   "ct_colporteur": [
    "pre"
   ],
   "dm_mariage": [
    "pre"
-  ],
-  "fd_hache": [
-   "bois"
   ],
   "fd_corbeaux": [
    "bois"
@@ -228,16 +207,9 @@
   "ct_or": [
    "bois"
   ],
-  "fd_scie": [
-   "scierie",
-   "bois"
-  ],
   "to_lits": [
    "scierie",
    "bois"
-  ],
-  "fd_filet": [
-   "lac"
   ],
   "av_marais": [
    "lac"
@@ -313,6 +285,21 @@
   ],
   "fd_bouc": [
    "elevage",
+   "pre"
+  ],
+  "dons": [
+   "champs",
+   "pre"
+  ],
+  "fd_proces": [
+   "pre"
+  ],
+  "fd_champ": [
+   "champs",
+   "pre"
+  ],
+  "fd_guerisseuse": [
+   "friche",
    "pre"
   ]
  }
