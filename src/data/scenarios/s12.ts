@@ -43,7 +43,7 @@ export const S12: Scenario = {
     { id: "sang_est", quand: "apres_evenement", evenement: "c2_lune_route", delai_jours: 9, famille: "morts", cranes: 2, tuile: 47, but: "case_ressource", prioritaire: true },
   ] as Scenario["attaques"],
   evenements_cles: [
-    { id: "c2_pont_brule", objectif: "briqueterie_route", moment: "debut", delai_jours: 12 },
+    { id: "c2_sac_vole", objectif: "briqueterie_route", moment: "debut", delai_jours: 12 },
     // à date fixe, en janvier : il y a toujours de la neige
     { id: "c2_charrette_neige", mois: 3 },
     { id: "c2_mains_charretier", objectif: "route", moment: "debut", delai_jours: 20 },
@@ -61,14 +61,15 @@ export const S12: Scenario = {
   ] as Scenario["lunes_sang"],
   evenements: [
     {
-      id: "c2_pont_brule", t: "Le bois du pont", th: "peuple", ty: "K", gravure: "lie_riviere",
-      tx: "Des familles sans bois arrachent les planches du pont pour se chauffer. Sans ce pont, les charrettes du duc ne passeront plus.",
+      // D419 (Thomas, 31/12) : chaque choix fait monter une faction
+      id: "c2_sac_vole", t: "Le sac volé", th: "nob", ty: "K", gravure: "obj_grain",
+      tx: "Une mère a volé un sac de seigle dans une charrette du duc. L'intendant du duc veut lui couper la main devant tout le monde.",
       o: [
-        ["Reprendre les planches aux familles", {}, { m: 1, p: 1 }, { gain: { bois: 5 }, retour: { jours: [10, 15], ecran: true, texte: "Vos soldats ont repris les planches aux familles. Deux enfants sont morts de froid la semaine suivante." } }],
-        ["Leur donner du bois de chauffage", { bois: 9 }, {}, { retour: { jours: [10, 15], texte: "Vous avez donné du bois aux familles. Elles ont remonté le pont elles-mêmes en une journée." } }],
-        ["Leur laisser les planches déjà prises", {}, {}, { mystere: { jours: [5, 10], issues: [
-          { gain: { bois: -6 }, texte: "Vous avez laissé les planches aux familles. Vos charpentiers ont dû réparer le pont avec votre bois." },
-          { effets: { a: 2 }, texte: "Vous avez laissé les planches aux familles. Une charrette du duc est tombée dans la rivière, et l'intendant du duc vous accuse." },
+        ["Livrer la mère contre une récompense", {}, { a: 2, p: 1 }, { gain: { or: 10 }, retour: { jours: [15, 25], ecran: true, texte: "Vous avez livré la mère à l'intendant du duc. Ses deux enfants mendient au bord de la route, et les charrettes ne s'arrêtent pas." } }],
+        ["Rembourser le sac volé", { or: 7 }, { a: 1 }, { retour: { jours: [20, 30], texte: "Vous avez remboursé le sac, et la mère est rentrée chez elle. L'intendant du duc compte maintenant ses sacs devant chaque famille." } }],
+        ["Laisser le prêtre Odon cacher la mère", {}, {}, { mystere: { jours: [20, 30], issues: [
+          { effets: { c: 3 }, texte: "Le prêtre Odon a caché la mère au temple. D'autres voleurs y dorment maintenant, et il interdit à vos soldats d'entrer." },
+          { effets: { c: 3, p: -1 }, texte: "Le prêtre Odon a caché la mère au temple et nourri ses deux enfants. Vos gens disent que lui, au moins, les protège." },
         ] } }],
       ],
     },

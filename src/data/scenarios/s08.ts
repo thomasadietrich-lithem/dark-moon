@@ -46,7 +46,7 @@ export const S08: Scenario = {
     { id: "c2_bonne_dose", objectif: "villages", moment: "debut", delai_jours: 35 },
     { id: "c2_sacs", objectif: "villages", moment: "debut", delai_jours: 75 },
     { id: "c2_rechutes", objectif: "champs2", moment: "fin", obligatoire_avant: "_fin" },
-    { id: "c2_deuxieme_flacon", objectif: "_fin", moment: "debut", delai_jours: 15 },
+    { id: "c2_mort_grange", objectif: "_fin", moment: "debut", delai_jours: 15 },
   ],
   evenements: [
     {
@@ -84,15 +84,13 @@ export const S08: Scenario = {
       o: [["Reprendre les soins", {}, { p: 1 }, { maladie: { rechute: { duree: 60, regions: 3 } } }]],
     },
     {
-      id: "c2_deuxieme_flacon", t: "Le deuxième flacon", th: "peuple", ty: "K", gravure: "obj_sablier",
-      tx: "Les remèdes manquent. Trois carriers qui rechutent réclament les derniers, et trois enfants du village voisin n'en ont jamais reçu.",
+      // D419 (Thomas, 31/12) : chaque choix fait monter une faction
+      id: "c2_mort_grange", t: "Le mort dans la grange", th: "foi", ty: "K", gravure: "cle_temple",
+      tx: "Le prêtre Odon refuse d'enterrer les morts du mal au cimetière. Depuis six jours, une veuve garde le corps de son mari dans sa grange.",
       o: [
-        ["Soigner les trois carriers", {}, { p: 1 }, { gain: { pie: 6 }, morts: 1, retour: { jours: [5, 10], avec_morts: true, ecran: true, texte: "Vous avez soigné les trois carriers, et ils ont repris le travail. Un des trois enfants est mort, et sa mère a quitté la plaine." } }],
-        ["Payer une cueillette de nuit", { or: 8 }, {}, { mystere: { jours: [1, 1], issues: [
-          { maladie: { remedes: 2 }, texte: "Vos cueilleurs ont travaillé toute la nuit à la torche. Les carriers et les enfants ont eu leur remède, et il en reste deux." },
-          { effets: { p: 1 }, maladie: { reveil: 23 }, texte: "Vos cueilleurs ont travaillé toute la nuit à la torche. Les malades ont eu leur remède, mais la lumière a réveillé des squelettes dans la lande." },
-        ] } }],
-        ["Tirer les noms au sort", {}, { p: 1 }, { morts: 2, retour: { jours: [5, 10], texte: "Vous avez tiré les noms au sort. Un enfant et un carrier sont morts, et leurs familles disent que vous avez triché." } }],
+        ["Brûler le corps pendant que la veuve dort", {}, { c: 2, p: -1 }, { retour: { jours: [15, 25], ecran: true, texte: "Vos hommes ont brûlé le corps pendant la nuit. La veuve porte encore un repas à la grange chaque soir." } }],
+        ["Payer une tombe hors du cimetière", { or: 7 }, { c: 1 }, { retour: { jours: [20, 30], texte: "Le mari de la veuve a sa tombe au bord du champ. Le prêtre Odon est venu prier, mais de l'autre côté de la route." } }],
+        ["Laisser le capitaine Gautier forcer le cimetière", {}, { m: 3 }, { retour: { jours: [20, 30], texte: "Le capitaine Gautier a forcé la grille, et le mari est enterré. Ses soldats gardent maintenant la clé et font payer l'entrée." } }],
       ],
     },
   ],

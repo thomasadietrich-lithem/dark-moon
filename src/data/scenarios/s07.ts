@@ -41,7 +41,7 @@ export const S07: Scenario = {
   evenements_cles: [
     { id: "c2_flacons", mois: 1 },
     { id: "c2_maison_lande", objectif: "cueillettes", moment: "debut", delai_jours: 30 },
-    { id: "c2_racines_marche", objectif: "cueillettes", moment: "debut", delai_jours: 65 },
+    { id: "c2_remedes_intendant", objectif: "remedes", moment: "debut", delai_jours: 5 },
     { id: "c2_trous", objectif: "remedes", moment: "debut", delai_jours: 20 },
     { id: "c2_nuit_recolte", objectif: "age3", moment: "fin", obligatoire_avant: "_fin" },
   ],
@@ -68,15 +68,13 @@ export const S07: Scenario = {
       ],
     },
     {
-      id: "c2_racines_marche", t: "Les racines du marché", th: "peuple", ty: "K", gravure: "peu_paysanne",
-      tx: "Des enfants vendent au marché un panier de racines ramassées sur la lande. La guérisseuse Hersende en reconnaît la moitié, mais pas les autres.",
+      // D419 (Thomas, 31/12) : chaque choix fait monter une faction
+      id: "c2_remedes_intendant", t: "Les remèdes de l'intendant", th: "nob", ty: "K", gravure: "ari_tresor",
+      tx: "L'intendant du duc n'est pas malade, mais il veut vous acheter deux remèdes d'avance. Un potier malade attend le sien devant l'Herboristerie.",
       o: [
-        ["Acheter tout le panier", { or: 5 }, {}, { mystere: { jours: [3, 6], issues: [
-          { maladie: { remedes: 3 }, texte: "Vous avez acheté tout le panier. Les racines étaient bonnes, et la guérisseuse Hersende en a tiré trois remèdes." },
-          { effets: { p: 1 }, morts: 2, maladie: { remedes: 1 }, texte: "Vous avez acheté tout le panier. La moitié des racines étaient du poison, et deux malades en sont morts." },
-        ] } }],
-        ["Trier les racines une par une", { nou: 7 }, {}, { maladie: { remedes: 1 }, retour: { jours: [15, 25], texte: "La guérisseuse Hersende a trié le panier pendant deux jours. Elle a gardé une racine sur deux et brûlé les autres." } }],
-        ["Renvoyer les enfants", {}, { p: 1 }, { retour: { jours: [15, 25], texte: "Vous avez renvoyé les enfants. Ils ont vendu leur panier dans la rue, et trois familles s'en sont rendues malades.", effets: { p: 1 } } }],
+        ["Vendre les deux remèdes à l'intendant", {}, { a: 2, p: 1 }, { gain: { or: 14 }, maladie: { remedes: -2 }, retour: { jours: [15, 25], ecran: true, texte: "L'intendant du duc garde ses deux remèdes dans un coffre. Le potier ne peut plus tenir ses outils, et son fils les vend au marché." } }],
+        ["Lui servir une tisane sans racine", { nou: 6 }, { a: 1 }, { retour: { jours: [20, 30], texte: "L'intendant du duc boit sa tisane chaque matin et la trouve très efficace. Le potier a reçu le vrai remède, et il travaille de nouveau." } }],
+        ["Laisser l'intendant choisir qui est soigné", {}, { a: 3 }, { retour: { jours: [20, 30], texte: "L'intendant du duc tient maintenant la liste des malades. Le cousin de son cocher est le premier, et le potier est le vingtième." } }],
       ],
     },
     {
