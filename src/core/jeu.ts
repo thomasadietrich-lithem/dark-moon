@@ -3,6 +3,7 @@
  * niveaux des bâtiments, influence des trois factions. Logique pure, sans dessin ni hasard.
  * Le temps est celui de l'horloge (jours de jeu) : un chantier se termine quand le jour atteint sa fin.
  */
+import { JOURS_RECENTS, type MortDatee } from "./morts";
 import type { ChoixMoral } from "./moralite";
 import type { SuiviHautes } from "./reserves_hautes";
 import type { RegentId } from "../data/regents";
@@ -132,7 +133,10 @@ export class Jeu {
   mortsImposes = 0;
   /** D99 : morts par cause (faim et froid, escouade, région tombée, ravages, événement), pour le robot. */
   causesMorts: Record<string, number> = {};
-  compterMorts(cause: string, n: number): void {
+  /** D402 : les morts des 30 derniers jours, datés, pour l'onglet Population. */
+  mortsRecentes: MortDatee[] = [];
+  compterMorts(cause: string, n: number, jour = 0): void {
+    if (n > 0) this.mortsRecentes = [...(this.mortsRecentes ?? []).filter((m) => jour - m.j < JOURS_RECENTS), { j: jour, c: cause, n }];
     if (n > 0) (this.causesMorts ??= {})[cause] = ((this.causesMorts ??= {})[cause] ?? 0) + n;
   }
   /** C493 : morts déjà « réglés » par l'événement des corps, et jour du premier mort de la vague en cours. */

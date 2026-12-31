@@ -125,13 +125,10 @@ export class Maladie {
     const m = this.etat, j = this.o.jeu();
     this.majCompteur();
     if (!m) return;
-    const mois = Math.floor(this.o.jour() / 30);
-    if (m.mortsMois?.mois !== mois) m.mortsMois = { mois, n: 0 };
     for (const f of avancerMaladie(m, this.o.jour(), this.contexte())) {
       if (f.type === "mort") {
         // D309 (Thomas, 30/12 : « des gens qui meurent, on ne sait pas pourquoi ») : la cause et la région
         this.o.mourir(1, f.region);
-        m.mortsMois!.n++;
         this.o.notifier("alerte", tr("Un malade est mort"), tr("{case} : le mal des ardents y a tué un habitant. Soignez la région pour arrêter les morts.").replace("{case}", this.nom(f.region)));
       }
       else if (f.type === "infection") this.annoncerInfection(f.region, f.de);

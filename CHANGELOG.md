@@ -6,6 +6,7 @@
 - D365, D367 : plus de ruban « Réveille la bande voisine » ; deux bandes ne s'arrêtent plus sur la même région (TROUPES)
 - D364, D369 à D371 : cabanes de pêcheurs du côté de la citadelle, sillage, virages doux, barques amarrées en hiver (BÂTIMENTS)
 - D378 : deuxième pisteur à 20 or, deuxième artisan à 30 or et 10 briques (EQUILIBRAGE)
+- D401, D402 : onglet Population, les morts de faim et de froid s'affichent (30 jours et toute la partie) (NARRATION)
 - D388 : la bougie de droite de la lettre au sceau est allumée
 
 ## 0.0.469

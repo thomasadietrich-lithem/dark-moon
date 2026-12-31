@@ -1904,3 +1904,4 @@ test("D378 : Deuxième pisteur 20 or, Deuxième artisan 30 or + 10 briques, Sold
   assert.deepEqual(prix("artisans1"), { or: 30, argile: 10 });
   assert.deepEqual(prix("troupes2"), { or: 40, bois: 34 });
 });
+import "./population.test";
