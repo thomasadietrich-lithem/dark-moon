@@ -3200,7 +3200,7 @@ function draw(): void {
         const dejaGagne = SC.id in meilleures;
         meilleures[SC.id] = Math.max(meilleures[SC.id] ?? 0, et);
         PREFS.ecrire("etoiles", meilleures);
-        compterSucces(true, null, dejaGagne);
+        compterSucces(true, null, dejaGagne, et);
         menu?.ouvrirVictoire(horloge.jour, et, {
           // fin en accroche, écrite par mission (champ fin_texte, Thomas, 2026-12-19 12 h 22)
           texte: SC.fin_texte ? tr(SC.fin_texte) : undefined,
@@ -7577,7 +7577,7 @@ if (typeof location !== "undefined" && /[?&]mesure=1\b/.test(location.search)) {
 }
 
 /** Fin de partie : l'ajoute aux comptes du joueur et retient les succès gagnés. La sauvegarde est effacée aussitôt : recharger la page ne la recompte pas. */
-function compterSucces(victoire: boolean, cause: string | null, dejaGagne = false): void {
+function compterSucces(victoire: boolean, cause: string | null, dejaGagne = false, etoilesPartie = 0): void {
   if (jeu.succesGagnes) return;
   const profil = PREFS.lire<ProfilSucces>("succes", { compteurs: {}, obtenus: {} });
   const etoiles = PREFS.lire<Record<string, number>>("etoiles", {}), { lunes } = jeu.releves;
@@ -7595,6 +7595,7 @@ function compterSucces(victoire: boolean, cause: string | null, dejaGagne = fals
     // D131 : seules les régions fermées ou grisées du chapitre sont hors de portée (les landes cachées au départ comptent)
     regions: map.fiches.filter((f) => !map.fermees.has(f.id) && !map.grises.has(f.id)).map((f) => ({ biome: f.biome, exploree: !map.hidden.has(f.id) })),
     etoiles: MISSIONS.map((m) => etoiles[m.id] ?? 0),
+    etoilesPartie, morale: moralite(jeu.choixMoraux),
   }));
   PREFS.ecrire("succes", profil);
   sauver();
