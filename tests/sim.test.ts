@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import "./hiver_long.test";
 import "./page_fin.test";
 import "./age_ressources.test";
 import "./libre.test";

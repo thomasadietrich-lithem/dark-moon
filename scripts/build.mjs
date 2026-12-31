@@ -190,6 +190,10 @@ if (process.argv.includes("--tests")) {
         // stèle ronde M3 dans le losange des morts (Thomas, 2026-12-19 14 h, fil PICTOS)
         tombe: { 64: uri("art/export/outils/tombe_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/tombe_couleur_128.webp", "image/webp") },
         malade: { 64: uri("art/export/outils/malade_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/malade_couleur_128.webp", "image/webp") },
+        // D372 : flocon 3D des widgets quand une réserve ne tiendra pas l'hiver (A, Thomas, 2026-12-31, fil PICTOS)
+        flocon_hiver: { 64: uri("art/export/outils/flocon_hiver_64.webp", "image/webp"), 128: uri("art/export/outils/flocon_hiver_128.webp", "image/webp") },
+        // D373 : charrette à bras des habitants qui fuient (G1, Thomas, 2026-12-31, fil PICTOS)
+        fuite: { 64: uri("art/export/outils/fuite_couleur_64.webp", "image/webp"), 128: uri("art/export/outils/fuite_couleur_128.webp", "image/webp") },
         // D200 : marteau de « Réparer », et ressources abîmées (une flèche) ou en ruine (deux flèches), choisis par Thomas le 2026-12-27
         // D313 : flacon carré à étiquette (R4, Thomas, 2026-12-30, fil PICTOS)
         remede: { 64: uri("art/export/remede/remede_couleur_64.webp", "image/webp"), 128: uri("art/export/remede/remede_couleur_128.webp", "image/webp") },
