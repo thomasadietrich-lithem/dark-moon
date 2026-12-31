@@ -116,7 +116,7 @@ export function bilanDesFaits(e: EtatFinal): PartieFinie {
     choix_passeur: e.options.passeur === 0,
     pain_partage: !!m && m.justes >= S.morale.choix && m.durs === 0,
     ce_qu_il_fallait: !!m && m.durs >= S.morale.choix && m.justes === 0,
-    aucun_sang: e.victoire && !!chapitre && (e.etoilesPartie ?? 0) >= 5 && !!m && m.justes >= S.morale.choix && m.durs === 0,
+    aucun_sang: e.victoire && !!chapitre && (e.etoilesPartie ?? 0) >= 5 && e.morts === 0 && !!m && m.justes >= S.morale.choix && m.durs === 0,
   };
   const comptes: Partial<Record<Compteur, number>> = {
     combats: e.combats, regions: e.explorations, batiments: e.batiments,

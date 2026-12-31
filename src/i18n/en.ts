@@ -1605,7 +1605,7 @@ export const EN: Record<string, string> = {
   "Les deux plateaux": "Both Scales",
   "Finir une partie à 75 ou plus et une autre à 25 ou moins": "Finish one game at 75 or more and another at 25 or less",
   "Aucun sang versé": "No Blood Spilled",
-  "Chapitre gagné avec 5 étoiles : 4 choix justes ou plus, aucun dur": "Chapter won with 5 stars: 4 or more just choices, no harsh ones",
+  "5 étoiles, aucun mort évitable, 4 choix justes ou plus, aucun dur": "5 stars, no avoidable deaths, 4 or more just choices, no harsh ones",
   "Collection": "Collection",
   "Secrets": "Secrets",
   "Succès secret": "Secret achievement",

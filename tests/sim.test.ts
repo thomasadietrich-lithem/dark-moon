@@ -201,7 +201,12 @@ test("corruption v3 : seule une bande qui corrompt fait monter la case, une case
 test("étoiles de fin : 5 pour une victoire rapide et calme, au moins 1", async () => {
   const { etoilesFin } = await import("../src/core/jeu");
   assert.equal(etoilesFin(400, 10), 5);
-  assert.equal(etoilesFin(400, 55), 3);
+  // D412 : Peur à 40, 60, 80 ; 5 morts ; retard compté une seule fois
+  assert.deepEqual([39, 40, 60, 80].map((p) => etoilesFin(400, p)), [5, 4, 3, 2]);
+  assert.deepEqual([1, 4, 5, 20].map((m) => etoilesFin(400, 10, m)), [5, 5, 4, 4]);
+  assert.deepEqual([1, 3].map((s) => etoilesFin(400, 10, 0, s)), [4, 4]);
+  assert.equal(etoilesFin(540 * 1.5, 10, 0, 2), 3);
+  assert.equal(etoilesFin(540 * 3, 10), 3);
   assert.equal(etoilesFin(1000, 90), 1);
   assert.ok(etoilesFin(700, 35) < 5);
   // audit 2026-12-23 : référence par mission ; une bonne partie de mission 5 (1 100 jours, Peur basse) garde ses 5 étoiles
