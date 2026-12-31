@@ -60,7 +60,7 @@ import { MenuCirculaire, type Choix } from "./ui/radial";
 import { WidgetFactions, fiolesInfluence, EMBLEME, COUL } from "./ui/factions";
 import { BarreRessources, type EtatEco } from "./ui/ressources";
 import { Jeu, HIVER_DEHORS } from "./core/jeu";
-import { etatSable, joursReference, tempsObjectif, pasEmballement, peurEmballement, seuilEmballement } from "./core/sablier";
+import { couleurSable, etatSable, joursReference, tempsObjectif, pasEmballement, peurEmballement, seuilEmballement } from "./core/sablier";
 import { IMPATIENCE_JOURS } from "./data/temps";
 import { FETE, FIN_CHANTIER, OR_OBJECTIF } from "./data/recompenses";
 import { etoilesFin, mortsInevitables } from "./core/jeu";
@@ -5007,14 +5007,14 @@ function combats(): void {
   const debS = oEnCours ? jeu.objDebut[oEnCours.id] : undefined;
   const finN = OBJECTIFS[jeu.objectif]?.id === "final" && !finDePartie ? finNoire() : null;
   if (finN !== null && noireCourante) {
-    // D178 : temps restant de la Lune Noire, dans le sablier de l'objectif
+    // D178 : temps restant de la Lune Noire, dans le sablier de l'objectif ; toujours doré (D418) : la fin approche, on gagne
     const r = Math.max(0, Math.min(1, (finN - horloge.jour) / (finN - noireCourante.jour)));
     objectif?.reste(null);
-    objectif?.sablier({ etat: r > 0.5 ? 1 : r > 0.2 ? 2 : 3, r, delai: Math.max(0, finN - horloge.jour) });
+    objectif?.sablier({ etat: 1, r, delai: Math.max(0, finN - horloge.jour) });
   } else if (delaiO && debutO !== undefined && !finDePartie) {
     const f = Math.max(0, Math.min(1, (horloge.jour - debutO) / delaiO));
     objectif?.reste(null);
-    objectif?.sablier({ etat: f < 0.5 ? 1 : f < 0.8 ? 2 : 3, r: 1 - f, delai: debutO + delaiO - horloge.jour });
+    objectif?.sablier({ etat: couleurSable(1 - f), r: 1 - f, delai: debutO + delaiO - horloge.jour });
   } else if (tS && debS !== undefined && ech === null && oEnCours) {
     objectif?.reste(null);
     const ec = horloge.jour - debS;

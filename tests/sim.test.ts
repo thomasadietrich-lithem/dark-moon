@@ -1375,9 +1375,25 @@ test("sablier : chaque objectif de campagne et de trame a ses temps (sauf attent
   }
   assert.deepEqual(manquants, [], "objectifs sans temps");
   assert.deepEqual(etatSable([25, 45, 75], 10).etat, 1);
-  assert.deepEqual(etatSable([25, 45, 75], 30).etat, 2);
-  assert.deepEqual(etatSable([25, 45, 75], 50).etat, 3);
+  assert.deepEqual(etatSable([25, 45, 75], 30).etat, 1);
+  assert.deepEqual(etatSable([25, 45, 75], 40).etat, 2);
+  assert.deepEqual(etatSable([25, 45, 75], 62).etat, 3);
+  assert.deepEqual(etatSable([25, 45, 75], 74.9).etat, 3);
   assert.deepEqual(etatSable([25, 45, 75], 80), { etat: 4, r: 0 });
+});
+
+test("D418 : même sable, même couleur ; vide seulement à la fin ; « avant décembre » finit le 1er décembre", async () => {
+  const { couleurSable, etatSable, sableDessine } = await import("../src/core/sablier");
+  const { TEMPS_CAMPAGNE, TEMPS_LIBRE } = await import("../src/data/temps");
+  for (const t of [...Object.values(TEMPS_CAMPAGNE), ...Object.values(TEMPS_LIBRE)]) {
+    for (const p of [0.1, 0.45, 0.6, 0.75, 0.85, 0.99]) assert.equal(etatSable(t, t[2] * p).etat, couleurSable(1 - p));
+    assert.equal(etatSable(t, t[2] - 0.5).etat, 3);
+    assert.equal(etatSable(t, t[2]).etat, 4); // la Peur et l'étoile perdue ne dépendent que de ce seuil, inchangé
+  }
+  assert.equal(sableDessine(0), 0);
+  assert.ok(sableDessine(0.001) > 0);
+  const o = (S05s as unknown as { objectifs: { id: string; delai_jours?: number; date_limite?: { mois: number; jour: number } }[] }).objectifs[0];
+  assert.deepEqual([o.id, (168 + o.delai_jours!) % 360], ["peur30", (o.date_limite!.mois - 1) * 30 + o.date_limite!.jour - 1]);
 });
 
 test("Pisteurs : deux explorations en même temps, la troisième attend", () => {
