@@ -35,7 +35,7 @@ import { dessinerEscouade } from "./escouades";
 import { barque, dessinerColonne, dessinerReleve, typeAllie } from "./troupes";
 import { rangRecherche } from "../core/rangs";
 import { PATROUILLE } from "../sim/patrouille";
-import { cadreRuine, dessinerBatiments, dessinerChantiers, dessinerLumieres, imagePeinte, peintEn, peintureCase } from "./batiments";
+import { cadreRuine, dessinerBatiments, dessinerChantiers, dessinerLumieres, imagePeinte, peintEn, peintureCase, choisirCitadellePeintures } from "./batiments";
 import { dessinerFins, type FinChantier } from "./fin_chantier";
 import { dessinerLieux, dessinerLumieresLieux } from "./lieux";
 import type { LieuPose } from "../core/lieux";
@@ -1576,6 +1576,7 @@ export class AnimatedMap {
       const nb = [...this.relies[this.citadelle]].sort((a, b) => pres(a) - pres(b));
       this.depart = [this.citadelle, ...veut.map((r) => nb.find((j) => this.fiches[j].ressource === r)).filter((j): j is number => j !== undefined)];
     }
+    choisirCitadellePeintures(this.citadelle);
   }
 
   /** Nouvelle partie : seules la citadelle (possédée) et ses deux voisines sont découvertes. */

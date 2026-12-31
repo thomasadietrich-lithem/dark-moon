@@ -13,6 +13,109 @@ from scene import ECH, GROW, GENERATEURS, Scene, _lumieres_communes, point_ancre
 
 
 # ======================= pêcheurs =======================
+def _vers_citadelle(case):
+    """D352 (Thomas, 30/12 : « on va construire du côté de la citadelle, et pas de l'autre côté dans la brume ») :
+    position de la citadelle dans la fenêtre de la case (DM_CITADELLE, posé par l'export), sinon le centre de l'île."""
+    import os
+    # D364 : plusieurs citadelles possibles (une par chapitre, « 18,12,27 ») : la plus proche de la case
+    ids = [int(v) for v in os.environ.get("DM_CITADELLE", "").split(",") if v.strip() and int(v) in case.carte.info]
+    if not ids:
+        return None
+    pts = [(case.carte.info[i]["x"] * 2 - case.x0, case.carte.info[i]["y"] * 2 - case.y0) for i in ids]
+    return min(pts, key=lambda p: (p[0] - case.cx) ** 2 + (p[1] - case.cy) ** 2)
+
+
+
+def _peche_pilotis(S, case, N, lac, libre, d_in, hiver):
+    """D352 : hameau sur pilotis le long d'une passerelle qui part de la rive et s'avance dans le lac, en coude,
+    cabanes de tailles et d'angles différents de part et d'autre, halle au bout ; barques amarrées et au travail."""
+    r = S.r("pilotis")
+    T = case.T
+    terre = case.terre
+    d_terre = ndimage.distance_transform_edt(~terre) if terre.any() else None
+    # départ : l'eau au ras de la rive, du côté où la terre de la région est la plus large
+    ys, xs = np.nonzero(lac & (d_in > 1) & (d_in < 4))
+    cit = _vers_citadelle(case)
+    if cit is not None and len(xs):
+        k = int(np.argmin(np.hypot(xs - cit[0], ys - cit[1])))          # la rive tournée vers la citadelle
+    elif d_terre is not None and len(xs):
+        dens = ndimage.uniform_filter(terre.astype(float), 41)
+        k = int(np.argmax(dens[ys, xs] + r.random() * 0.01))
+    else:
+        k = r.randrange(len(xs)) if len(xs) else 0
+    if not len(xs):
+        return S
+    x, y = float(xs[k]), float(ys[k])
+    gy, gx = np.gradient(d_in)
+    a = math.atan2(gy[int(y), int(x)], gx[int(y), int(x)])          # vers le large
+    pas = 7.5 * ECH
+    n_cab = [2, 4, 6][N - 1]
+    posees, cote = [], 1
+    chemin = [(x, y)]
+    for i in range(3 + n_cab):
+        a += r.uniform(-0.45, 0.45)
+        nx_, ny_ = x + math.cos(a) * pas, y + math.sin(a) * pas
+        xi, yi = int(nx_), int(ny_)
+        if not (0 <= xi < T and 0 <= yi < T and lac[yi, xi] and d_in[yi, xi] > 3):
+            a += 1.2 * cote
+            continue
+        S.obj("ponton", x, y, ang=math.atan2(ny_ - y, nx_ - x), l=math.hypot(nx_ - x, ny_ - y), gele=hiver)
+        x, y = nx_, ny_
+        chemin.append((x, y))
+        if i >= 1 and len(posees) < n_cab:
+            ab = a + cote * (math.pi / 2 + r.uniform(-0.35, 0.35))
+            dd = r.uniform(6, 8.5) * ECH
+            hx, hy = x + math.cos(ab) * dd, y + math.sin(ab) * dd
+            hxi, hyi = int(hx), int(hy)
+            if 0 <= hxi < T and 0 <= hyi < T and lac[hyi, hxi]:
+                S.obj("ponton", x, y, ang=ab, l=dd - 3 * ECH, gele=hiver)
+                w, l = r.uniform(6, 8) * ECH, r.uniform(8, 10.5) * ECH
+                S.obj("pilotis", hx, hy, ang=ab + r.uniform(-0.5, 0.5), w=w, l=l, h=r.uniform(3.8, 4.8) * ECH)
+                case.prendre(hx, hy, 6 * ECH)
+                posees.append(dict(x=hx, y=hy, ang=ab))
+                if len(posees) % 2:
+                    S.lumieres.append((hx, hy, 3, "lanterne"))
+            cote = -cote
+    # la halle aux poissons au bout de la passerelle
+    S.obj("pilotis", x, y, ang=a, w=9 * ECH, l=12 * ECH, h=5 * ECH)
+    case.prendre(x, y, 8 * ECH)
+    posees.append(dict(x=x, y=y, ang=a))
+    S.lumieres.append((x, y, 4, "feu"))
+    S.fumees.append((x, y, 7))
+    S.gens([2, 3, 5][N - 1], chemin[len(chemin) // 2], r, rayon=3 * ECH)
+    eau = libre if hiver else lac
+    # barques : amarrées le long de la passerelle, et d'autres au large qui pêchent
+    for i in range([3, 6, 9][N - 1]):
+        for _ in range(40):
+            if i % 3 == 0:
+                cx_, cy_ = chemin[r.randrange(len(chemin))]
+                a2, d2 = r.uniform(0, 6.28), r.uniform(4, 7) * ECH
+            else:
+                o = posees[r.randrange(len(posees))]
+                cx_, cy_ = o["x"], o["y"]
+                a2, d2 = r.uniform(0, 6.28), r.uniform(14, 40) * ECH
+            bx, by = cx_ + math.cos(a2) * d2, cy_ + math.sin(a2) * d2
+            bxi, byi = int(bx), int(by)
+            if 0 <= bxi < T and 0 <= byi < T and eau[byi, bxi] and d_in[byi, bxi] > 4 and all(math.hypot(bx - o["x"], by - o["y"]) > 6 * ECH for o in posees):
+                S.obj("barque", bx, by, ang=r.uniform(0, 6.28), derive=None if i % 3 == 0 else r.random(), rame=(i % 3 == 1))
+                break
+    pl = np.argwhere(lac & (d_in > 7))
+    for i in range([1, 2, 4][N - 1] if not hiver and len(pl) else 0):
+        yy, xx = pl[r.randrange(len(pl))]
+        S.obj("filet", float(xx), float(yy), r=5 + 1.5 * N, ang=r.uniform(0, 6.28), phase=r.random())
+    bord = np.argwhere(lac & (d_in > 2) & (d_in < 12))
+    for i in range([3, 6, 10][N - 1]):
+        if len(bord):
+            yy, xx = bord[r.randrange(len(bord))]
+            S.obj("nasse", float(xx), float(yy))
+    for i in range([1, 2, 3][N - 1]):
+        if len(bord):
+            yy, xx = bord[r.randrange(len(bord))]
+            S.obj("parc_poissons", float(xx), float(yy), ang=math.atan2(gy[yy, xx], gx[yy, xx]), l=9 + 2 * N)
+    return S
+
+
+
 def peche(case, N, g):
     """Les cabanes se posent là où l'eau reste libre l'hiver (calque de glace de la carte) :
     la même disposition sert toute l'année, et l'hiver la pêche continue sur la glace."""
@@ -33,12 +136,28 @@ def peche(case, N, g):
     d_in = ndimage.distance_transform_edt(lac)            # dans le lac : distance à la rive
     rive = case.terre & (d_lac > 2) & (d_lac < 7)
     ys, xs = np.nonzero(rive)
+    if lac.sum() > 400 and (len(xs) < 40 or lac.sum() > 0.85 * (case.M & ~case.hors).sum() if hasattr(case, "hors") else lac.sum() > 0.85 * case.M.sum()):
+        # D352 (Thomas, 30/12 : « je les vois absolument pas ») : un lac qui couvre toute sa région (D322) n'a pas de rive
+        # à lui ; le hameau se bâtit alors sur pilotis, au milieu de l'eau, relié par des passerelles
+        return _peche_pilotis(S, case, N, lac, libre, d_in, hiver)
     if len(xs) == 0:
         return S
     # ancre : la rive la plus proche de l'eau libre, du côté du centre de l'île
-    sc = -d_libre[ys, xs] * 1.0 - np.hypot(xs - case.cx, ys - case.cy) * 0.05
+    cit = _vers_citadelle(case)
+    if cit is not None:          # D352 : la rive du côté de la citadelle, jamais de l'autre côté dans la brume
+        sc = -d_libre[ys, xs] * 0.3 - np.hypot(xs - cit[0], ys - cit[1]) * 0.5
+    else:
+        sc = -d_libre[ys, xs] * 1.0 - np.hypot(xs - case.cx, ys - case.cy) * 0.05
     k = int(np.argmax(sc))
     ax, ay = float(xs[k]), float(ys[k])
+    # D364 (Thomas, 31/12 : « les cabanes de pêcheurs sont sur la rive opposée ») : aucune cabane plus loin de la
+    # citadelle que le milieu du lac (marge de 8 px pour la cabane elle-même)
+    if cit is not None:
+        ly_, lx_ = np.nonzero(lac)
+        d_lac_cit = math.hypot(lx_.mean() - cit[0], ly_.mean() - cit[1])
+        cote_cit = lambda x, y: math.hypot(x - cit[0], y - cit[1]) < d_lac_cit - 8
+    else:
+        cote_cit = lambda x, y: True
     gy, gx = np.gradient(d_lac)
     n_cab = [2, 4, 7][N - 1]
     posees = []
@@ -46,7 +165,7 @@ def peche(case, N, g):
         if len(posees) >= n_cab:
             break
         x, y = float(xs[i]), float(ys[i])
-        if any(math.hypot(x - o["x"], y - o["y"]) < 15 for o in posees):
+        if any(math.hypot(x - o["x"], y - o["y"]) < 15 for o in posees) or not cote_cit(x, y):
             continue
         nx, ny = gx[int(y), int(x)], gy[int(y), int(x)]
         n = math.hypot(nx, ny) or 1
@@ -61,6 +180,8 @@ def peche(case, N, g):
     villages = []
     ordre = list(range(len(xs)))
     rv.shuffle(ordre)
+    if cit is not None:          # D364 : les autres villages aussi, seulement sur la moitié du lac tournée vers la citadelle
+        ordre = [i for i in ordre if cote_cit(xs[i], ys[i])]
     for i in ordre:
         if len(villages) >= [0, 2, 4][N - 1]:
             break
@@ -72,7 +193,7 @@ def peche(case, N, g):
             if len(cab) >= 2 + len(villages) % 2:
                 break
             hx, hy = float(xs[j]), float(ys[j])
-            if any(math.hypot(hx - o["x"], hy - o["y"]) < 13 for o in cab + posees):
+            if any(math.hypot(hx - o["x"], hy - o["y"]) < 13 for o in cab + posees) or not cote_cit(hx, hy):
                 continue
             nx, ny = gx[int(hy), int(hx)], gy[int(hy), int(hx)]
             n = math.hypot(nx, ny) or 1

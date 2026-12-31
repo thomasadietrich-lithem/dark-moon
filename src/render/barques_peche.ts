@@ -2,7 +2,7 @@
  * D352 : barques des Pêcheurs qui vont et viennent sur leur lac, rament, s'arrêtent pour relever le filet.
  * Affichage seulement ; pas de hasard du jeu : les trajets se déduisent d'un mélange fixe (région, barque).
  */
-import { BARQUES_PECHE as B } from "../data/barques_peche";
+import { BARQUES_PECHE as B, type SchemaBarques } from "../data/barques_peche";
 
 type Ctx = CanvasRenderingContext2D;
 const points = new Map<number, [number, number][]>();
@@ -54,7 +54,7 @@ function position(pts: [number, number][], id: number, b: number, t: number): { 
   return { x: pts[0][0], y: pts[0][1], a: 0, halte: 0, rame: 0 };
 }
 
-function barque(g: Ctx, x: number, y: number, a: number, rame: number, halte: number, t: number, nuit: number, graine: number): void {
+function barque(g: Ctx, x: number, y: number, a: number, rame: number, halte: number, t: number, nuit: number, graine: number, mode: "filet" | "aucun" | "ligne" = "filet", prise = 0): void {
   const L = B.longueur, W = B.largeur;
   // sillage quand elle avance, ronds dans l'eau quand elle relève le filet
   if (rame > 0.05) {
@@ -67,7 +67,19 @@ function barque(g: Ctx, x: number, y: number, a: number, rame: number, halte: nu
     g.moveTo(-L * 0.45, W * 0.3); g.quadraticCurveTo(-L * 1.2, W * 0.9, -L * 2.1, W * 1.8);
     g.stroke();
     g.restore();
-  } else if (halte >= 0) {
+  } else if (halte >= 0 && mode === "ligne") {
+    // canne à pêche par le travers ; à la prise, elle plie et l'eau gicle
+    const bx = x + Math.cos(a + 1.57) * W * 3.2, by = y + Math.sin(a + 1.57) * W * 3.2;
+    g.strokeStyle = "rgba(70,52,36,.95)"; g.lineWidth = 0.3;
+    g.beginPath(); g.moveTo(x - Math.cos(a) * 0.9, y - Math.sin(a) * 0.9);
+    g.quadraticCurveTo(x + Math.cos(a + 1.57) * W * 2 + Math.cos(a) * prise * 1.5, y + Math.sin(a + 1.57) * W * 2 + Math.sin(a) * prise * 1.5 + prise * 0.8, bx, by); g.stroke();
+    g.strokeStyle = "rgba(230,236,240,.6)"; g.lineWidth = 0.15;
+    g.beginPath(); g.moveTo(bx, by); g.lineTo(bx, by + 0.4); g.stroke();
+    const u = (t * 0.5 + graine * 0.13) % 1;
+    g.strokeStyle = `rgba(214,228,236,${0.35 * (1 - u) + 0.5 * prise})`; g.lineWidth = 0.4;
+    g.beginPath(); g.ellipse(bx, by, 0.8 + u * 2.5 + prise * 2, (0.8 + u * 2.5 + prise * 2) * 0.55, 0, 0, Math.PI * 2); g.stroke();
+    if (prise > 0.2) { g.fillStyle = `rgba(236,244,248,${0.8 * prise})`; for (let k = 0; k < 5; k++) { const v = k * 1.26 + t * 3; g.beginPath(); g.arc(bx + Math.cos(v) * prise * 1.6, by + Math.sin(v) * prise * 0.9 - prise * 1.2, 0.3, 0, Math.PI * 2); g.fill(); } }
+  } else if (halte >= 0 && mode === "filet") {
     for (let k = 0; k < 2; k++) {
       const u = (halte * 2 + k * 0.5) % 1;
       g.strokeStyle = `rgba(214,228,236,${0.5 * (1 - u)})`;
@@ -107,15 +119,77 @@ function barque(g: Ctx, x: number, y: number, a: number, rame: number, halte: nu
   g.restore();
 }
 
+/** D366 ponton : part du hameau, pêche au large, revient décharger. */
+function positionPonton(pts: [number, number][], port: [number, number], id: number, b: number, t: number) {
+  const spot = pts[Math.floor(hache(id * 7 + b, 3) * pts.length)];
+  const d = Math.hypot(spot[0] - port[0], spot[1] - port[1]), route = d / B.vitesse;
+  const tour = route * 2 + B.peche + B.decharge;
+  let r = (t + hache(id, b + 51) * tour) % tour;
+  const a = Math.atan2(spot[1] - port[1], spot[0] - port[0]);
+  const glisse = (p: [number, number], q: [number, number], u: number) => { const s2 = u * u * (3 - 2 * u); return [p[0] + (q[0] - p[0]) * s2, p[1] + (q[1] - p[1]) * s2]; };
+  if (r < route) { const u = r / route, [x, y] = glisse(port, spot, u); return { x, y, a, halte: -1, rame: Math.min(1, u * 4, (1 - u) * 4) }; }
+  r -= route;
+  if (r < B.peche) return { x: spot[0], y: spot[1], a, halte: r / B.peche, rame: 0 };
+  r -= B.peche;
+  if (r < route) { const u = r / route, [x, y] = glisse(spot, port, u); return { x, y, a: a + Math.PI, halte: -1, rame: Math.min(1, u * 4, (1 - u) * 4) }; }
+  return { x: port[0], y: port[1], a: a + Math.PI, halte: -2, rame: 0 };
+}
+
+/** D366 filet à deux : la paire va au large côte à côte, s'écarte filet tendu, le referme, rentre. */
+function dessinerPaire(g: Ctx, pts: [number, number][], port: [number, number], id: number, k: number, t: number, nuit: number): void {
+  const spot = pts[Math.floor(hache(id * 11 + k, 5) * pts.length)];
+  const d = Math.hypot(spot[0] - port[0], spot[1] - port[1]), route = d / B.vitesse, ouvre = 3, ferme = 4;
+  const tour = route * 2 + ouvre + B.tendu + ferme;
+  let r = (t + hache(id, k + 77) * tour) % tour;
+  const a = Math.atan2(spot[1] - port[1], spot[0] - port[0]), nx = -Math.sin(a), ny = Math.cos(a);
+  let cx = port[0], cy = port[1], e = 1.6, dir = a, rame = 0, filet = 0, sac = 0;
+  const lisse = (u: number) => u * u * (3 - 2 * u);
+  if (r < route) { const u = lisse(r / route); cx = port[0] + (spot[0] - port[0]) * u; cy = port[1] + (spot[1] - port[1]) * u; rame = 1; }
+  else if ((r -= route) < ouvre) { const u = lisse(r / ouvre); cx = spot[0]; cy = spot[1]; e = 1.6 + (B.ecart / 2 - 1.6) * u; rame = 0.7; filet = u; }
+  else if ((r -= ouvre) < B.tendu) { cx = spot[0]; cy = spot[1]; e = B.ecart / 2; filet = 1; }
+  else if ((r -= B.tendu) < ferme) { const u = lisse(r / ferme); cx = spot[0] + Math.cos(a) * 6 * u; cy = spot[1] + Math.sin(a) * 6 * u; e = B.ecart / 2 * (1 - u) + 1.6 * u; rame = 0.7; filet = 1; sac = u; }
+  else { r -= ferme; const u = lisse(Math.min(1, r / route)); const sx = spot[0] + Math.cos(a) * 6, sy = spot[1] + Math.sin(a) * 6; cx = sx + (port[0] - sx) * u; cy = sy + (port[1] - sy) * u; dir = a + Math.PI; rame = 1; }
+  const p1 = [cx + nx * e, cy + ny * e], p2 = [cx - nx * e, cy - ny * e];
+  if (filet > 0) {
+    // le filet : une ligne de flotteurs qui pend derrière les deux barques, et se referme en poche
+    const creux = (4 + 4 * sac) * filet, mx = cx - Math.cos(a) * creux, my = cy - Math.sin(a) * creux;
+    g.fillStyle = "rgba(232,214,170,.9)";
+    for (let i = 0; i <= 12; i++) {
+      const u = i / 12, v = 1 - u, x = v * v * p1[0] + 2 * u * v * mx + u * u * p2[0], y = v * v * p1[1] + 2 * u * v * my + u * u * p2[1];
+      g.beginPath(); g.arc(x, y, 0.35, 0, Math.PI * 2); g.fill();
+    }
+    if (sac > 0.3) for (let i = 0; i < 3; i++) { const u2 = (t * 0.8 + i / 3) % 1; g.strokeStyle = `rgba(214,228,236,${0.5 * (1 - u2)})`; g.lineWidth = 0.4; g.beginPath(); g.ellipse(mx, my, 1 + u2 * 4, (1 + u2 * 4) * 0.55, 0, 0, Math.PI * 2); g.stroke(); }
+  }
+  barque(g, p1[0], p1[1], dir, rame, -1, t, nuit, id * 13 + k * 2, "aucun");
+  barque(g, p2[0], p2[1], dir, rame, -1, t, nuit, id * 13 + k * 2 + 1, "aucun");
+}
+
 /** Les barques de toutes les régions de Pêcheurs visibles. */
-export function dessinerBarquesPeche(g: Ctx, t: number, regions: { id: number; niveau: number; x: number; y: number }[], eau: (id: number, x: number, y: number) => boolean, rayon: number, nuit: number): void {
+export function dessinerBarquesPeche(g: Ctx, t: number, regions: { id: number; niveau: number; x: number; y: number; port?: [number, number] }[], eau: (id: number, x: number, y: number) => boolean, rayon: number, nuit: number, schema: SchemaBarques = B.schema): void {
   for (const r of regions) {
     const pts = passages(r.id, r.x, r.y, rayon, (x, y) => eau(r.id, x, y));
     if (pts.length < 3) continue;
     const n = B.parNiveau[Math.max(0, Math.min(B.parNiveau.length - 1, r.niveau - 1))];
+    const port = r.port ?? pts[0];
+    if (schema === "filet_a_deux") {
+      for (let k = 0; k < Math.max(1, Math.floor(n / 2)); k++) dessinerPaire(g, pts, port, r.id, k, t, nuit);
+      continue;
+    }
     for (let b = 0; b < n; b++) {
-      const p = position(pts, r.id, b, t);
-      barque(g, p.x, p.y, p.a, p.rame, p.halte, t, nuit, r.id * 13 + b);
+      if (schema === "ponton") {
+        const p = positionPonton(pts, port, r.id, b, t);
+        // au ponton, les barques se rangent côte à côte
+        const dx = p.halte === -2 ? Math.cos(p.a + 1.57) * (b - n / 2) * 3.4 : 0, dy = p.halte === -2 ? Math.sin(p.a + 1.57) * (b - n / 2) * 3.4 : 0;
+        barque(g, p.x + dx, p.y + dy, p.a, p.rame, p.halte, t, nuit, r.id * 13 + b);
+      } else if (schema === "mouillage") {
+        const q = pts[(b * 5 + r.id) % pts.length], a = hache(r.id, b) * Math.PI * 2 + Math.sin(t * 0.15 + b) * 0.25;
+        const cyc = B.prise * (0.7 + 0.6 * hache(r.id * 3, b)), u = ((t + hache(r.id, b + 9) * cyc) % cyc) / cyc;
+        const prise = u > 0.85 ? Math.sin(((u - 0.85) / 0.15) * Math.PI) : 0;
+        barque(g, q[0] + Math.sin(t * 0.21 + b) * 0.8, q[1] + Math.cos(t * 0.17 + b) * 0.5, a, 0, u, t, nuit, r.id * 13 + b, "ligne", prise);
+      } else {
+        const p = position(pts, r.id, b, t);
+        barque(g, p.x, p.y, p.a, p.rame, p.halte, t, nuit, r.id * 13 + b);
+      }
     }
   }
 }

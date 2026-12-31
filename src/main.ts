@@ -17,6 +17,7 @@ import { modeTelephone, zonesSures } from "./ui/ecran";
 import { installerHabillage } from "./ui/habillage";
 import { dessinerFeu } from "./render/feu";
 import { dessinerBarquesPeche } from "./render/barques_peche";
+import { BARQUES_PECHE, type SchemaBarques } from "./data/barques_peche";
 import { dessinerBrulages, incendierRegion } from "./render/brulage";
 import { Astuces } from "./ui/astuces";
 import { Cibles, PERIODE } from "./ui/cibles";
@@ -3844,6 +3845,21 @@ let noireEssai = false;
 let fondNoire = 0;
 /** Essais (window.darkmoon.nuitEssai) : force la nuit dessinée, pour mesurer l'aube image par image. */
 let nuitEssai: number | null = null;
+/** D366 : le « port » des barques : l'eau de la région la plus proche de la citadelle (là où le hameau se bâtit, D364). */
+const portsPecheurs = new Map<string, [number, number] | undefined>();
+function portPecheurs(id: number): [number, number] | undefined {
+  const cle = `${id}:${map.citadelle}`;
+  if (portsPecheurs.has(cle)) return portsPecheurs.get(cle);
+  const f = map.fiches[id], c = map.fiches[map.citadelle], R = map.largeurCase();
+  let best: [number, number] | undefined, bd = Infinity;
+  if (f && c) for (let y = f.y - R; y <= f.y + R; y += 3) for (let x = f.x - R; x <= f.x + R; x += 3) {
+    if (map.regionAt(x, y) !== id || !map.surEau(x, y) || !map.surEau(x + 4, y) || !map.surEau(x - 4, y) || !map.surEau(x, y + 4) || !map.surEau(x, y - 4)) continue;
+    const d = Math.hypot(x - c.x, y - c.y);
+    if (d < bd) { bd = d; best = [x, y]; }
+  }
+  portsPecheurs.set(cle, best);
+  return best;
+}
 /** D174 : départ et arrivée doux (0 → 1). */
 function lisse(x: number): number {
   const v = Math.max(0, Math.min(1, x));
@@ -7083,8 +7099,8 @@ function dessinerTroupes(g: CanvasRenderingContext2D, px: number, t: number, cou
   // D308 : régions brûlées par le joueur (maladie), qui flambent puis retombent en cendres
   // D352 : les barques des Pêcheurs vont et viennent sur leur lac
   if (couche === "sol") {
-    const lacs: { id: number; niveau: number; x: number; y: number }[] = [];
-    for (const [id, b] of jeu.batiments) if (b.id === "pecheurs" && b.niveau > 0 && !map.hidden.has(id)) { const f = map.fiches[id]; lacs.push({ id, niveau: b.niveau, x: f.x, y: f.y }); }
+    const lacs: { id: number; niveau: number; x: number; y: number; port?: [number, number] }[] = [];
+    for (const [id, b] of jeu.batiments) if (b.id === "pecheurs" && b.niveau > 0 && !map.hidden.has(id)) { const f = map.fiches[id]; lacs.push({ id, niveau: b.niveau, x: f.x, y: f.y, port: portPecheurs(id) }); }
     if (lacs.length) dessinerBarquesPeche(g, t, lacs, (id, x, y) => map.surEau(x, y) && map.regionAt(x, y) === id, map.largeurCase(), map.nuit);
   }
   if (couche === "sol") dessinerBrulages(g, t, centre, (id, x, y) => map.regionAt(x, y) === id, map.largeurCase());
@@ -8012,6 +8028,8 @@ requestAnimationFrame(draw);
   arbre: () => arbre,
   noireEssai: (v: boolean) => { noireEssai = v; },
   nuitEssai: (v: number | null) => { nuitEssai = v; },
+  /** D366 : essai des façons de naviguer des barques (va_et_vient, ponton, filet_a_deux, mouillage). */
+  barques: (s: SchemaBarques) => { BARQUES_PECHE.schema = s; },
   fleche: () => [flecheDbg, cartesDbg],
   centrer,
   jeu: () => jeu,
